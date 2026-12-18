@@ -109,8 +109,21 @@ def _map_xy(xpct: float, ypct: float) -> dict[str, int]:
     return {"x": int(round(xpct * 10.0)), "y": int(round(ypct * 6.56))}
 
 
-def _node(id_: str, name: str, xpct: float, ypct: float, type_: str, zids: list[int], match: list[str]) -> dict:
-    return {"id": id_, "name": name, **_map_xy(xpct, ypct), "type": type_, "zids": zids, "match": match}
+def _node(
+    id_: str,
+    name: str,
+    xpct: float,
+    ypct: float,
+    type_: str,
+    zids: list[int],
+    match: list[str],
+    *,
+    guide_anchor: str = "",
+) -> dict:
+    node = {"id": id_, "name": name, **_map_xy(xpct, ypct), "type": type_, "zids": zids, "match": match}
+    if guide_anchor:
+        node["guide_anchor"] = guide_anchor
+    return node
 
 
 UNOVA_NODES = [
@@ -138,7 +151,17 @@ UNOVA_NODES = [
     _node("twist-mountain", "Twist Mountain", 28.12, 32.14, "dungeon", [218], ["Twist Mountain"]),
     _node("icirrus", "Icirrus City & Dragonspiral", 28.91, 25.6, "city", [163, 224], ["Icirrus City", "Dragonspiral Tower"]),
     _node("r8", "Route 8 & Moor of Icirrus", 34.38, 21.43, "route", [370], ["Route 8", "Moor of Icirrus"]),
-    _node("tubeline", "Tubeline Bridge", 40.62, 25.0, "route", [250], ["Tubeline Bridge"]),
+    # No Tubeline Bridge route card — Opelucid is the east end of the crossing.
+    _node(
+        "tubeline",
+        "Tubeline Bridge",
+        40.62,
+        25.0,
+        "route",
+        [250],
+        ["Tubeline Bridge"],
+        guide_anchor="zone-120",
+    ),
     _node("r9", "Route 9", 46.88, 25.6, "route", [374], ["Route 9"]),
     _node("opelucid", "Opelucid City", 51.56, 25.6, "city", [174], ["Opelucid City"]),
     _node("r11", "Route 11", 57.03, 25.6, "route", [376], ["Route 11"]),
@@ -150,7 +173,17 @@ UNOVA_NODES = [
     _node("reversal-mtn", "Reversal Mountain", 80.47, 39.88, "dungeon", [465], ["Reversal Mountain"]),
     _node("undella", "Undella Town & Bay", 87.5, 39.88, "city", [275, 278], ["Undella Town", "Undella Bay", "Abyssal Ruins"]),
     _node("r14", "Route 14 & Abundant Shrine", 76.95, 45.83, "route", [383, 261], ["Route 14", "Abundant Shrine"]),
-    _node("black-city", "Black City / White Forest", 74.22, 54.17, "city", [283, 284], ["Black City", "White Forest", "Black Tower", "White Treehollow"]),
+    # Black City / Tower maps are not in MAPS_META; Benga’s dossier covers the climb.
+    _node(
+        "black-city",
+        "Black City / White Forest",
+        74.22,
+        54.17,
+        "city",
+        [283, 284],
+        ["Black City", "White Forest", "Black Tower", "White Treehollow"],
+        guide_anchor="sd-tr-201",
+    ),
     _node("r15", "Route 15 & Marvelous Bridge", 64.45, 54.17, "route", [385], ["Route 15", "Marvelous Bridge"]),
     _node("r21", "Route 21 & Seaside Cave", 91.8, 31.55, "dungeon", [495], ["Route 21", "Seaside Cave"]),
     _node("humilau", "Humilau City", 91.8, 21.43, "city", [503], ["Humilau City"]),
@@ -1040,7 +1073,10 @@ def build_world_map_json(pf_data: dict, core: dict) -> dict:
             # Johto encounter names and walkthrough zone numbers can disagree.
             # Route pins follow the actual guide articles, never a neighbouring encounter.
             explicit = region == "johto" and bool(zids)
-            anchor = f"zone-{zids[0]}" if explicit else ""
+            # Prefer a curated walkthrough id when the ROM map has no guide card.
+            anchor = str(nd.get("guide_anchor") or "")
+            if not anchor and explicit:
+                anchor = f"zone-{zids[0]}"
             # Match zoneDex entries
             for zd in zone_dex:
                 eid, znm, zanc, seasons = zd[0], str(zd[1]), str(zd[2]), zd[3]
@@ -1057,6 +1093,7 @@ def build_world_map_json(pf_data: dict, core: dict) -> dict:
             map_keys = []
             item_keys = []
             tr_keys = []
+            rendered_zids = {int(mk) for mk in maps_meta if mk.isdigit()}
             for mk, mm in maps_meta.items():
                 mt = str(mm.get("t", "")).lower()
                 if (mk.isdigit() and int(mk) in zids) or (not explicit and any(p in mt for p in pats)):
@@ -1087,8 +1124,12 @@ def build_world_map_json(pf_data: dict, core: dict) -> dict:
                         if any(p in tloc for p in pats):
                             tms.append(f"{tv[0]} {tv[1]}")
 
-            if not anchor and zids:
-                anchor = f"zone-{zids[0]}"
+            # Only invent zone-{zid} when that map actually has a walkthrough card.
+            if not anchor:
+                for zid in zids:
+                    if zid in rendered_zids:
+                        anchor = f"zone-{zid}"
+                        break
 
             out.append({
                 "id": nd["id"],

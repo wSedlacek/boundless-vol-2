@@ -5,7 +5,7 @@
 
 export const coverShortcuts = {
   start: { variant: 'default', class: 'h-10 px-3 text-[13px] font-bold hover:bg-amber-300' },
-  map: {
+  features: {
     variant: 'outline',
     class:
       'h-10 border-white/25 bg-white/5 px-3 text-[13px] font-semibold text-white hover:bg-white/15 hover:text-white dark:border-white/25 dark:bg-white/5 dark:hover:bg-white/15',

@@ -897,7 +897,7 @@ export default [
       ['.wm-dr-top', '[padding:4px_12px_8px] gap-[7px]'],
       ['.wm-dr-hdr', 'flex-row items-center gap-2.5'],
       ['.wm-dr-title-wrap', 'flex-auto min-w-0'],
-      ['.wm-dr-hdr h3', 'text-[16px] leading-[1.2] whitespace-nowrap overflow-hidden text-ellipsis'],
+      ['.wm-dr-hdr h3', 'text-[16px] leading-[1.25] whitespace-normal text-balance [overflow-wrap:anywhere]'],
       ['.wm-dr-hdr .gm-walk-btn', 'flex-[0_0_auto]'],
       ['.wm-dr-kpis', 'grid-cols-[repeat(2,_minmax(0,_1fr))] gap-[5px]'],
       ['.wm-kpi', 'flex items-center justify-between gap-1.5 py-1.5 px-[9px] text-left'],

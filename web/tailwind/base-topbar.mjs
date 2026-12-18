@@ -485,7 +485,7 @@ export default [
   [
     '@media (max-width: 900px) and (min-width: 721px)',
     [
-      ['.topbar', 'py-1.5 px-3'],
+      ['.topbar', '[--nav-pad:6px] pb-1.5 px-3'],
       ['.topbar-row1', 'grid-cols-[1fr_minmax(200px,_310px)_1fr] gap-2'],
       ['.topbar-left', 'gap-1.5'],
       ['.topbar-util', 'gap-[5px]'],
@@ -608,8 +608,13 @@ export default [
     '[outline:2px_solid_#22c55e] [outline-offset:2px] rounded-[8px] [animation:lsBattlePulse_1.6s_ease-out_1]',
   ],
 
-  // PWA Standalone Safe Area & Floating Install / Update Pills (outside header to prevent layout shift)
-  ['@media (display-mode: standalone)', [['.topbar', 'pt-[max(6px,_env(safe-area-inset-top))]']]],
+  // Keep the inset inside the measured nav height, including in regular Safari tabs.
+  ['.site-header .topbar', 'pt-[calc(env(safe-area-inset-top,_0px)_+_var(--nav-pad,_7px))]'],
+  // Give iOS a solid surface at the status bar so it can suppress its scroll-edge blur.
+  [
+    '@supports (-webkit-touch-callout: none)',
+    [['.site-header::before', '[background:var(--card)] [backdrop-filter:none]']],
+  ],
   [
     '@media (hover: hover) and (pointer: fine)',
     [['.pwa-fab-stack', 'top-auto bottom-[max(16px,_env(safe-area-inset-bottom))]']],

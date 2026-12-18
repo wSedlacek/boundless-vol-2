@@ -47,10 +47,10 @@ export default [
     '.rs-hdr',
     'flex flex-nowrap justify-between items-center gap-2 py-[9px] px-3.5 [background:linear-gradient(90deg,_#f8fafc_0%,_#f1f5f9_100%)] [border-bottom:1px_solid_#cbd5e1]',
   ],
-  ['.rs-hdr-left', 'flex flex-nowrap items-center gap-2 flex-auto min-w-0 w-full'],
+  ['.rs-hdr-left', 'flex flex-nowrap items-start gap-2 flex-auto min-w-0 w-full'],
   [
     '.rs-title',
-    'm-0 text-[16px] font-black text-slate-900 flex-auto min-w-0 whitespace-nowrap overflow-hidden text-ellipsis',
+    'm-0 text-[16px] font-black text-slate-900 leading-snug flex-auto min-w-0 whitespace-normal text-balance [overflow-wrap:anywhere]',
   ],
   ['.rs-sub, .rs-zid', 'hidden'],
   [
@@ -360,7 +360,7 @@ export default [
   ['.gift-page.is-trade .gp-lv-pill', 'bg-violet-700'],
   [
     '.gp-banner h3',
-    '[margin:0_0_4px] text-[19px] font-black text-white whitespace-nowrap overflow-hidden text-ellipsis',
+    '[margin:0_0_4px] text-[19px] font-black text-white leading-[1.2] whitespace-normal text-balance [overflow-wrap:anywhere]',
   ],
   [
     '.gp-claim',
@@ -636,7 +636,7 @@ export default [
   ],
   [
     '.sd-hdr h3',
-    '[margin:0_0_3px] text-[21px] font-black text-white leading-[1.14] whitespace-nowrap overflow-hidden text-ellipsis',
+    '[margin:0_0_3px] text-[21px] font-black text-white leading-[1.2] whitespace-normal text-balance [overflow-wrap:anywhere]',
   ],
   ['.sd-sub', 'text-[12.5px] font-bold text-slate-200 leading-[1.32] text-balance'],
   ['.sd-body', 'py-3.5 px-4.5'],
@@ -671,7 +671,7 @@ export default [
   ['.ev-map-jump:hover', '[background:rgba(2,132,199,.16)] border-sky-600'],
   [
     '.ev-beat-title',
-    'm-0 text-[14px] font-black text-slate-900 leading-[1.25] whitespace-nowrap overflow-hidden text-ellipsis',
+    'm-0 text-[14px] font-black text-slate-900 leading-[1.3] whitespace-normal text-balance [overflow-wrap:anywhere]',
   ],
   ['.ev-beat-body', 'm-0 text-[12.5px] leading-[1.56] text-slate-700'],
   [

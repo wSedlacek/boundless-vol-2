@@ -131,7 +131,7 @@ export function isLangPackLoaded(lang: GuideLang): boolean {
   return lang === 'en' || Boolean(loadedPacks[lang]);
 }
 
-const PACK_VERSION = '5';
+const PACK_VERSION = '6';
 
 function packUrlFor(lang: NonEnLang): string {
   const base = (import.meta as any)?.env?.BASE_URL || './';
@@ -638,19 +638,67 @@ function translateAttributes(el: Element, lang: GuideLang): void {
 // text) become the new source instead of being overwritten on the next switch.
 const renderedText = new WeakMap<Text, string>();
 
+export function originalText(node: Text): string {
+  const rendered = renderedText.get(node);
+  return rendered === undefined || rendered === node.data ? (ORIGIN_TEXT.get(node) ?? node.data) : node.data;
+}
+
+function iconGlyph(node: Node | null): string | null {
+  return node instanceof SVGElement ? node.getAttribute('data-ui-glyph') : null;
+}
+
+// The catalog contains the whole sentence before decorative icons become SVGs.
+// Reassemble only adjacent text and our own icons, never links or authored markup.
+function translateIconRun(node: Text, lang: NonEnLang): string | null {
+  let start: Node = node;
+  while (start.previousSibling) {
+    const previous = start.previousSibling;
+    if (!iconGlyph(previous) && !(previous instanceof Text && iconGlyph(start))) break;
+    start = previous;
+  }
+  const glyphs: string[] = [];
+  let source = '';
+  let index = 0;
+  for (let part: Node | null = start; part; part = part.nextSibling) {
+    if (part instanceof Text) {
+      if (part !== start && part.previousSibling instanceof Text) break;
+      if (part === node) index = glyphs.length;
+      source += originalText(part);
+    } else {
+      const glyph = iconGlyph(part);
+      if (!glyph) break;
+      glyphs.push(glyph);
+      source += glyph;
+    }
+  }
+  const translated = lookupInstantTranslation(source.trim(), lang);
+  if (!translated) return null;
+  const full = preserveEdgeSpace(source, translated);
+  let offset = 0;
+  for (const [i, glyph] of glyphs.entries()) {
+    const end = full.indexOf(glyph, offset);
+    if (end < 0) return null;
+    if (index === i) return full.slice(offset, end);
+    offset = end + glyph.length;
+  }
+  return full.slice(offset);
+}
+
 function translateText(node: Text, lang: GuideLang, refresh = false): void {
   const current = node.data;
   const rendered = renderedText.get(node);
   if (rendered === current && APPLIED_LANG.get(node) === lang && !refresh) return;
   if (!current && rendered === undefined) return;
-  const source = rendered === undefined || rendered === current ? (ORIGIN_TEXT.get(node) ?? current) : current;
+  const source = originalText(node);
   if (lang === 'en' && rendered === undefined && !ORIGIN_TEXT.has(node)) return;
   const trimmed = source.trim();
   const skip = shouldSkipText(trimmed);
-  if (rendered === undefined && skip) return;
+  const hasIcon = lang !== 'en' && (iconGlyph(node.previousSibling) || iconGlyph(node.nextSibling));
+  if (rendered === undefined && skip && !hasIcon) return;
   if (lang !== 'en' && isElementSkipped(node.parentElement)) return;
-  const translated = lang === 'en' || skip ? null : lookupInstantTranslation(trimmed, lang);
-  const next = translated ? preserveEdgeSpace(source, translated) : source;
+  const fragment = hasIcon ? translateIconRun(node, lang) : null;
+  const translated = lang === 'en' || skip || fragment !== null ? null : lookupInstantTranslation(trimmed, lang);
+  const next = fragment ?? (translated ? preserveEdgeSpace(source, translated) : source);
   if (current !== next) node.data = next;
   ORIGIN_TEXT.set(node, source);
   APPLIED_LANG.set(node, lang);

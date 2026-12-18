@@ -26,8 +26,8 @@ export function buildInteractiveCoverHtml(figuresHtml: string): string {
       <span class="min-[351px]:hidden">Start guide</span>
       <span aria-hidden="true" class="icon-[lucide--arrow-right] shrink-0 size-4"></span>
     </a>
-    <a href="#toc" data-slot="button" class="${shortcutClasses(coverShortcuts.map)}">
-      <span aria-hidden="true" class="icon-[lucide--map] shrink-0 size-4"></span> Map &amp; contents
+    <a href="#vol-features" data-slot="button" class="${shortcutClasses(coverShortcuts.features)}">
+      <span aria-hidden="true" class="icon-[lucide--sparkles] shrink-0 size-4"></span> Features
     </a>
     <a href="#vol2-dex" data-slot="button" class="${shortcutClasses(coverShortcuts.dex)}">
       Browse Pokédex <span aria-hidden="true" class="icon-[lucide--arrow-right] shrink-0 size-4"></span>

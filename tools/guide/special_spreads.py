@@ -143,11 +143,11 @@ def build_special_spread_plan(
     ``interior_manifest`` maps are scanned for static/gift pins; ``ea`` is written onto
     those interior pins, while pages and wild exclusions are keyed to the parent zone.
     """
-    hint_by_key: dict[tuple[str, int, str], str] = {}
+    events_by_key: dict[tuple[str, int, str], dict] = {}
     for ev in script_events:
         key = (_norm_name(ev['species']), int(ev.get('form', 0)), str(ev.get('zone', '')))
-        if ev.get('hint'):
-            hint_by_key[key] = str(ev['hint'])
+        if ev.get('hint') or ev.get('shiny'):
+            events_by_key[key] = ev
 
     curated_keys: set[tuple[int, int]] = set()
     curated_anchor_hint: dict[tuple[int, int], str] = {}
@@ -275,18 +275,19 @@ def build_special_spread_plan(
                 if not anchor_for_pin:
                     anchor_for_pin = anc
 
-                hint = hint_by_key.get((_norm_name(ent['name']), fm, zone_title), '')
-                if not hint and parent_title:
-                    hint = hint_by_key.get((_norm_name(ent['name']), fm, parent_title), '')
-                if not hint:
-                    for (hn, hf, hz), hv in hint_by_key.items():
+                event = events_by_key.get((_norm_name(ent['name']), fm, zone_title))
+                if not event and parent_title:
+                    event = events_by_key.get((_norm_name(ent['name']), fm, parent_title))
+                if not event:
+                    for (hn, hf, hz), hv in events_by_key.items():
                         if hn == _norm_name(ent['name']) and hf == fm and (
                             hz.lower() in zone_title.lower()
                             or zone_title.lower() in hz.lower()
                             or (parent_title and (hz.lower() in parent_title.lower() or parent_title.lower() in hz.lower()))
                         ):
-                            hint = hv
+                            event = hv
                             break
+                hint = (event or {}).get('hint', '')
                 kind_title = {
                     'static': 'STATIC ENCOUNTER',
                     'gift': 'GIFT POKÉMON',
@@ -295,14 +296,7 @@ def build_special_spread_plan(
                 emoji = {'static': '⭐', 'gift': '🎁', 'egg': '🥚'}[kind]
                 lv = int(ent['level'])
                 disp = ent['name']
-                lv_bit = f' (Lv {lv})' if lv > 0 else ''
-                summary = (
-                    f'{disp} is a one-time {kind_title.title()} at {display_zone}'
-                    f'{lv_bit}. It is called out on the area map and is not listed '
-                    f'in the wild encounter table below.'
-                )
-                if hint:
-                    summary = f'{hint}. {summary}'
+                availability = 'One-time encounter' if kind == 'static' else 'One-time gift'
                 page = {
                     'species_id': sid,
                     'form': fm,
@@ -311,18 +305,11 @@ def build_special_spread_plan(
                     'level': lv if lv > 0 else 1,
                     'badge': f'{kind_title} · {display_zone.upper()}',
                     'giver': display_zone,
-                    'when': hint or f'On this map · {display_zone}',
+                    'shiny': bool(event and event.get('shiny')),
+                    'when': hint or availability,
                     'headline': disp,
-                    'summary': summary,
+                    'availability': availability if hint else '',
                     'nature': 'Any Nature (0–31 IVs)' if kind == 'static' else 'Any Nature (gift IVs unless noted)',
-                    'ability_tip': (
-                        'Abilities shown above are the species’ ROM slots — Ability Capsule / '
-                        'Dream Patch can remint later when available.'
-                    ),
-                    'matchups': (
-                        f'Available from {display_zone} onward. Treat this like a classic '
-                        f'guidebook legendary/gift spread — catch or claim it before moving on.'
-                    ),
                     'key_tms': [],
                     'kind': kind,
                     'auto': True,

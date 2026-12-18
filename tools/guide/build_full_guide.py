@@ -455,6 +455,7 @@ def extract_scripted_encounters(rom_rx, lut, n016_rx) -> list[dict]:
                 'zone': zone_nm,
                 'hint': hint,
                 'scr_id': scr_id,
+                'shiny': (scr_id, sp_id) in {(1168, 612), (1389, 130), (880, 443), (880, 147)},
                 'is_johto': is_johto,
                 'is_ultra': zone_nm.startswith('Ultra '),
             })
@@ -750,9 +751,9 @@ UNOVA_CHAPTERS = [
             )
         ),
         'objectives': [
-            'Clear Seaside Cave and unlock Tier 4 Mart weather & tactical TMs.',
+            'Take the Marine Tube to Humilau City and shop for Tier 4 weather TMs.',
             'Defeat Marlon (Cap Lv 52) to earn the Wave Badge and Swampertite.',
-            'Repel Zinzolin and the Shadow Triad (Lv 52) on the Plasma Frigate.',
+            'Get the Colress Machine on Route 22, then take Route 21 to Seaside Cave and board the Plasma Frigate.',
         ],
         'boss_slugs': ['marlon'],
     },
@@ -2796,11 +2797,10 @@ def main() -> None:
         return out_p
 
     # Relocate zones whose chapter in maps_manifest differs from walkthrough chronology.
-    # Pledge Grove: Early Forest wilds belong in Ch. 1 (Floccesy warp); Keldeo/Zacian/Rusted Sword
+    # Pledge Grove: Early Forest wilds belong in Ch. 1 (after training at Alder’s house); Keldeo/Zacian/Rusted Sword
     # are tagged postgame by _declutter_map_pins and surface on the Ch. 10 return atlas.
     _MAP_CHAPTER_RELOCATE = {
         614: 'ch-1',
-        1207: 'ch-13',  # Bell Tower (1F) -> Johto Endgame Climax (5 Kimono Girls, Ho-Oh Lv 88 & AZ Lv 88)
     }
 
     if MAPS_MANIFEST.exists():
@@ -2817,7 +2817,7 @@ def main() -> None:
                 mm['ch'] = _MAP_CHAPTER_RELOCATE[zid_raw]
             if zid_raw == 614:
                 # Early-chapter framing (postgame Keldeo hunt moves to the Ch. 10 return atlas).
-                mm['subtitle'] = 'Early Forest Clearing west of Floccesy · Wild Grass & Seasonal Pond'
+                mm['subtitle'] = 'After training at Alder’s house · Wild Grass & Seasonal Pond'
                 mm['enc_title'] = 'Pledge Grove (Early Forest)'
 
             # Split Multi-Part Gated Routes into Literally Cropped Maps, Pins, Trainers & Encounters!
@@ -3061,7 +3061,7 @@ def main() -> None:
                     'title': f'{base_title} — {p1_lbl}',
                     'subtitle': p1_sub,
                     'file': f1, 'w': w1, 'h': h1, 'pins': pins1,
-                    'split_note': f'🗺 <b>Part 1 of 2 ({p1_lbl}):</b> Divided into two full-size maps for readability. Continue straight to <a href="#zone-{p2_zid}" style="color:#fde68a;font-weight:800">{base_title} — {p2_lbl} →</a> below.',
+                    'split_note': f'🗺 <b>Part 1 of 2 ({p1_lbl}):</b> <a href="#zone-{p2_zid}" style="color:#fde68a;font-weight:800">{base_title} — {p2_lbl} →</a>',
                 })
                 mm2 = dict(mm)
                 mm2.update({
@@ -3070,7 +3070,7 @@ def main() -> None:
                     'subtitle': p2_sub,
                     'enc_id': -1,
                     'file': f2, 'w': w2, 'h': h2, 'pins': pins2,
-                    'split_note': f'🗺 <b>Part 2 of 2 ({p2_lbl}):</b> Continues directly from <a href="#zone-{zid_raw}" style="color:#fde68a;font-weight:800">{base_title} — {p1_lbl} ↑</a> (wild encounters are listed in Part 1).',
+                    'split_note': f'🗺 <b>Part 2 of 2 ({p2_lbl}):</b> <a href="#zone-{zid_raw}" style="color:#fde68a;font-weight:800">{base_title} — {p1_lbl} ↑</a>',
                 })
                 expanded_manifest.append(mm1)
                 expanded_manifest.append(mm2)
@@ -3129,7 +3129,7 @@ def main() -> None:
                     'title': f'{base_title} — {p1_lbl}',
                     'subtitle': p1_sub,
                     'file': f1, 'w': w1, 'h': h1, 'pins': pins1,
-                    'split_note': f'🗺 <b>Part 1 of 2 ({p1_lbl}):</b> Cropped to trim unreachable forest and keep every pin crisp. Continue to <a href="#zone-{p2_zid}" style="color:#fde68a;font-weight:800">{base_title} — {p2_lbl} →</a> below.',
+                    'split_note': f'🗺 <b>Part 1 of 2 ({p1_lbl}):</b> <a href="#zone-{p2_zid}" style="color:#fde68a;font-weight:800">{base_title} — {p2_lbl} →</a>',
                 })
                 mm2 = dict(mm)
                 mm2.update({
@@ -3138,7 +3138,7 @@ def main() -> None:
                     'subtitle': p2_sub,
                     'enc_id': -1,
                     'file': f2, 'w': w2, 'h': h2, 'pins': pins2,
-                    'split_note': f'🗺 <b>Part 2 of 2 ({p2_lbl}):</b> Continues directly from <a href="#zone-{zid_raw}" style="color:#fde68a;font-weight:800">{base_title} — {p1_lbl} ↑</a> (wild encounters are listed in Part 1).',
+                    'split_note': f'🗺 <b>Part 2 of 2 ({p2_lbl}):</b> <a href="#zone-{zid_raw}" style="color:#fde68a;font-weight:800">{base_title} — {p1_lbl} ↑</a>',
                 })
                 expanded_manifest.append(mm1)
                 expanded_manifest.append(mm2)
@@ -4058,11 +4058,15 @@ def main() -> None:
         1108: [174],                                    # Sprout Tower -> 3F
         1113: [176, 177],                               # Union Cave -> B1F, B2F
         1123: [180],                                    # Slowpoke Well -> B2F
-        1238: [209, 210, 211],                          # Ice Path -> B1F-B3F
-        1207: [189, 190, 191, 192, 193, 194, 195, 196], # Bell Tower -> 2F-9F
+        1239: [210, 211],                          # Ice Path B1F -> B2F-B3F
+        1208: [190, 191, 192, 193, 194, 195, 196], # Bell Tower 2F -> 3F-9F
         1250: [217],                                    # Whirl Islands -> Deep
         1049: [218],                                    # Ruins of Alph -> Inner
     }
+
+    # Floors that now have their own map no longer need a duplicate table on the entrance.
+    primary_eids = {int(m.get('enc_id', -1)) for maps in maps_by_ch.values() for m in maps}
+    MAP_EXTRA_ENCS = {z: [eid for eid in extra if eid not in primary_eids] for z, extra in MAP_EXTRA_ENCS.items()}
 
     STAGE_ZID_MAP: dict[str, int] = {
         '1.1': 427, '1.2': 437, '1.3': 445, '1.4': 0, '1.5': 0,
@@ -4073,7 +4077,7 @@ def main() -> None:
         '6.1': 331, '6.2': 195, '6.3': 107,
         '7.1': 458, '7.2': 412, '7.3': 120,
         '8.1': 465, '8.2': 474,
-        '9.1': 231, '9.2': 232, '9.3': 475, '9.4': 137,
+        '9.1': 231, '9.2': 234, '9.3': 475, '9.4': 137,
         '10.1': 6,  '10.2': 508, '10.3': 0,
         '11.1': 1024, '11.2': 1079, '11.3': 1044, '11.4': 1028,
         '12.1': 1034, '12.2': 1052, '12.3': 1246,
@@ -4172,11 +4176,11 @@ def main() -> None:
     # 1) Mid-chapter & multi-Gym story bosses that occur immediately after a specific map (before later maps in the chapter!)
     _INLINE_BOSSES_AFTER_ZID: dict[int, list[str]] = {
         231:  ['colress'],                                    # Ch. 9: Plasma Frigate Colress right after Giant Chasm Cave (Stage 9.1), BEFORE Crater/Ghetsis!
-        232:  ['ghetsis'],                                    # Ch. 9: Giant Chasm Inner Cave Ghetsis (Stage 9.2) BEFORE Route 23 / Victory Road!
+        234:  ['ghetsis'],                                    # Ch. 9: Giant Chasm Inner Cave Ghetsis (Stage 9.2) BEFORE Route 23 / Victory Road!
         1079: ['chuck', 'jasmine'],                           # Ch. 11: Chuck at Cianwood City -> Stage 11.2 SecretPotion return to Olivine for Jasmine BEFORE Routes 38-39!
-        1092: ['morty'],                                      # Ch. 11: Morty at Ecruteak / Burned Tower BEFORE New Bark & Starter Countryside!
-        1108: ['falkner'],                                    # Ch. 12: Falkner right after Violet City & Sprout Tower!
-        1038: ['bugsy'],                                      # Ch. 12: Bugsy at Azalea Town!
+        1093: ['morty'],                                      # Ch. 11: Morty at Ecruteak / Burned Tower BEFORE New Bark & Starter Countryside!
+        1109: ['falkner'],                                    # Ch. 12: Falkner right after Violet City & Sprout Tower!
+        1123: ['bugsy'],                                      # Ch. 12: Bugsy at Azalea Town!
         1040: ['whitney'],                                    # Ch. 12: Whitney at Goldenrod City (BEFORE Lv 80 Goldenrod Underground return)!
         1051: ['pryce'],                                      # Ch. 12: Pryce right after Lake of Rage -> Mahogany Hideout BEFORE Route 44 & Ice Path!
         1055: ['clair'],                                      # Ch. 12: Clair at Blackthorn City BEFORE Routes 45-48!
@@ -4188,23 +4192,34 @@ def main() -> None:
     }
     # 1c) Canonical in-game geographic/story map ordering overrides (when raw manifest order differs from true playthrough order)
     _CH_MAP_ORDER_OVERRIDES: dict[str, list[int]] = {
-        # Ch. 1: Floccesy Town warps west into Pledge Grove (Early Forest) before Route 20 / Ranch.
-        'ch-1': [427, 437, 439, 614, 446, 445],
-        # Ch. 4: Route 4 -> Desert Resort/Relic Castle -> Route 16 -> Join Avenue (gateway directly into Nimbasa City)!
-        'ch-4': [326, 157, 158, 160, 161, 383, 490, 62, 66, 77, 64, 585],
-        # Ch. 7: Reversal Mountain Outer leads directly into Strange House (Lunar Wing) BEFORE Bianca escorts you through Reversal Mountain Inner to Undella!
-        'ch-7': [458, 461, 462, 533, 412, 240, 370, 37002, 374, 368, 255, 365, 120],
-        # Ch. 10: True Eastern Unova walk from Opelucid/Marvelous Bridge -> Striaton (Beat 1 Gladion) -> Dreamyard (Beat 2A/2B Plumeria/Guzma)
-        #         -> Nacrene -> Nuvema (Beat 3 Aether Intercept & Cosmog) -> Icirrus/Dragonspiral -> P2 Lab (Beat 4/5 Lusamine) -> Clay Tunnel (Cyrus)!
-        # Pledge Grove (614) lives in Ch. 1; its Keldeo/Zacian revisit is the pg-return atlas card (90614).
-        'ch-10': [378, 263, 26302, 37402, 376, 6, 152, 321, 324, 16, 154, 155, 15502, 319, 397, 317, 389, 199, 113, 206, 345, 346, 423, 387, 238, 508, 584, 635, 616, 636],
-        # Ch. 12: East Johto visits Route 43 -> Lake of Rage (Red Gyarados & Proton) BEFORE raiding Mahogany Hideout (Aliana/Xerosic/Calem) & Pryce!
-        'ch-12': [1034, 1108, 1038, 1039, 103902, 1040, 1041, 1129, 1042, 1043, 1050, 105002, 1222, 1052, 1053, 1051, 1054, 1238, 1055, 1168, 116802, 1048, 1246, 1228, 1225],
+        'ch-1': [427, 437, 439, 446, 445, 614],
+        # Reach Route 16 through Nimbasa's east gate.
+        'ch-4': [326, 157, 158, 160, 161, 490, 62, 66, 77, 64, 585, 383],
+        # Keep Surf detours with their entrances, before leaving for Mistralton.
+        'ch-6': [331, 44603, 517, 33102, 333, 334, 335, 195, 196, 197, 107, 337, 33702, 338, 339],
+        'ch-7': [458, 461, 462, 533, 531, 532, 534, 535, 536, 412, 240, 374, 370, 37002, 406, 368, 255, 365, 120],
+        'ch-10': [
+            378, 381, 263, 26302, 37402, 376, 6, 152, 321, 324, 16, 154, 155, 15502, 156,
+            319, 397, 317, 389, 199, 113, 206, 345, 346, 423, 387, 238, 552, 508, 565, 584, 635, 636, 616,
+        ],
+        'ch-12': [
+            1034, 1107, 1108, 1109, 1036, 103602, 1113, 1114, 1115, 1037, 1038, 1123, 1120, 1039, 103902, 1040, 1041, 1129, 1042, 1043,
+            1050, 1222, 105002, 1052, 1053, 1051, 1054, 1238, 1239, 1055, 1168, 116802,
+            1048, 1225, 1246, 1247, 1248, 1228, 1229,
+        ],
     }
-    # 2) Post-Gym maps that occur chronologically AFTER the chapter's Gym Leader (rendered inside Post-Gym section in exact order!)
-    _POST_GYM_MAP_ZIDS: dict[str, list[int]] = {
-        'ch-8': [474, 515, 516],  # Ch. 8: Route 22 (Colress Machine) -> Seaside Cave 1F -> Seaside Cave B1F (Plasma Frigate) AFTER Marlon!
+    # Maps reached immediately after a Gym, before the next stage.
+    _POST_GYM_MAP_ZIDS = {'ch-5': [191], 'ch-8': [474, 463, 515, 516]}
+    # A warp is not proof of access. Insert these complete spreads (including
+    # encounters) between the ordered events of the stage that opens the path.
+    _MAP_UNLOCKS = {
+        614: ('1.4', 30),   # After the pupils and Habitat List, before returning to Route 19.
+        566: ('2.4', 6),    # Studios open after Roxie, before Dawn.
+        505: ('5.5', 20), 504: ('5.5', 21),  # Driftveil side of Relic Passage after the harbor raid.
+        616: ('10.3', 6),   # Oak's Letter at Aspertia Lookout.
+        1207: ('13.2', 11), 1208: ('13.2', 12),  # Kimono Girls before the climb, AZ afterward.
     }
+    unlocked_maps: dict[str, list[tuple[int, str]]] = defaultdict(list)
     rendered_boss_slugs: set[str] = set()
 
     # Real overworld interior & sub-area trainers attached directly to their parent city/route/dungeon map!
@@ -4228,14 +4243,22 @@ def main() -> None:
         199:  ('🏛 Twist Mountain — Interior Tunnels', 'Twist Mountain Interior', [525, 526, 527, 528, 529, 530, 532, 533, 535]),
         508:  ('🏛 Clay Tunnel — Side Passages', 'Clay Tunnel Side Passages', [487, 488, 489, 490, 491]),
         1024: ('🏛 Glitter Lighthouse (2F–5F Interior)', 'Glitter Lighthouse', [1035, 1036, 1037, 1038, 1039, 1040, 1041, 1042, 1043]),
-        1044: ('🏛 Bell Tower — Upper Floors', 'Bell Tower', [1252, 1253]),
+        1208: ('🏛 Bell Tower — Upper Floors', 'Bell Tower', [1253]),
         1113: ('🏛 Union Cave (B1F–B2F Interior)', 'Union Cave B1F–B2F', [1097, 1098, 1099, 1100, 1101, 1102, 1103]),
         1034: ('🏛 Sprout Tower (2F–3F Interior)', 'Sprout Tower', [1075, 1078, 1079, 1080]),
         1040: ('🗼 Goldenrod Underground & Radio Tower Takeover', 'Goldenrod Radio Tower / Underground',
                [1142, 1143, 1144, 1145, 1215, 1216, 1217, 1218, 1219, 1220, 1221, 1222, 1223, 1224,
                 1226, 1227, 1228, 1229, 1230, 1231, 1232, 1233, 1234]),
         1222: ('🏛 Mt. Mortar — Upper Cavern', 'Mt. Mortar Upper', [1258]),
-        1051: ('🏛 Team Rocket HQ — Mahogany Basement', 'Team Rocket HQ', [1148, 1149, 1168, 1169, 1172, 1173, 1174, 1177, 1178]),
+        1051: ('🏛 Team Rocket HQ — Mahogany Basement', 'Team Rocket HQ', [1168, 1169, 1172, 1173, 1174, 1177, 1178]),
+    }
+
+    # A room with a walkthrough map owns its pinned trainers. Parent-area
+    # summaries cover only interiors without a standalone walkthrough spread.
+    pinned_trainers = {p['id'] for m in maps_manifest for p in m['pins'] if p['k'] == 'trainer' and 'id' in p}
+    MAP_INTERIOR_TRAINERS = {
+        zid: (title, location, [tid for tid in tids if tid not in pinned_trainers])
+        for zid, (title, location, tids) in MAP_INTERIOR_TRAINERS.items()
     }
 
     # Trainers owned by scripted mini-boss / story dossier cards (NPC-script battles now also pin as map trainers;
@@ -4308,7 +4331,10 @@ def main() -> None:
         _ov_ord = _CH_MAP_ORDER_OVERRIDES.get(ch_id)
         if _ov_ord:
             _rank = {z: i for i, z in enumerate(_ov_ord)}
-            cmaps_all.sort(key=lambda m: (_rank.get(int(m['zid']), 9999), int(m['zid'])))
+            actual = {int(m['zid']) for m in cmaps_all}
+            if actual != set(_rank) or len(_rank) != len(_ov_ord):
+                raise ValueError(f'{ch_id}: review walkthrough map order, changed zones: {actual ^ set(_rank)}')
+            cmaps_all.sort(key=lambda m: _rank[int(m['zid'])])
         pg_order = _POST_GYM_MAP_ZIDS.get(ch_id, [])
         pg_set = set(pg_order)
         cmaps_pre = [m for m in cmaps_all if int(m['zid']) not in pg_set]
@@ -4532,6 +4558,17 @@ def main() -> None:
                 f'{puzzles_html}'
                 f'{c_beats_html}'
                 '</article>'
+            )
+
+        def area_story(zid: int) -> list[str]:
+            return _weave_story_beats(
+                stages_by_zid.get(zid, []),
+                dossiers_by_zid.get(zid, []),
+                scripted_by_zid.get(zid, []),
+                gifts_by_zid.get(zid, []),
+                tips=tips_by_zid.get(zid, []),
+                events=events_by_zid.get(zid, []),
+                unattached_gifts_first=True,
             )
 
         for mm in cmaps:
@@ -4848,6 +4885,8 @@ def main() -> None:
                         th_w = p.get('th') or (f'zone-{int(p["tz"])}' if p.get('tz') else '')
                         tl_w = p.get('tl', '')
                         sub_w = f'Jump to {tl_w} →' if tl_w else ('Jump to Gym Leader Guide →' if th_w.startswith('boss-') else ('Jump to map →' if th_w else ''))
+                        if zid == 439 and th_w == 'zone-614':
+                            sub_w = 'Opens after training at Alder’s house (Stage 1.4) →'
                         oc_w = f"event.preventDefault();scrollToMapTarget('{html.escape(th_w)}')" if th_w else ''
                         wp_subs.append(sub_w)
                         wp_rows.append(_key_row(p, i, '#065f46', '#ecfdf5', sub_w, f'#{th_w}' if th_w else '', onclick_js=oc_w))
@@ -4856,7 +4895,7 @@ def main() -> None:
                         f'<div class="ak-rows">{"".join(wp_rows)}</div></div>'
                     ))
                 if not kp:
-                    return '<div class="ak-empty">No overworld item balls, triggers, or route trainers—check interiors, events, or wild encounters below.</div>'
+                    return ''
                 if is_wide:
                     if len(kp) == 1:
                         return f'<div class="ak-cols ak-cols-1">{kp[0][1]}</div>'
@@ -4951,15 +4990,8 @@ def main() -> None:
             # Assemble chronological area story beats, arrival gifts, dossiers, scripted cameos & trades RIGHT UNDER THIS AREA'S MAP!
             # Weaves each stage directly with any dossiers, scripted encounters, and gifts tagged via `after_stage`,
             # while keeping unattached arrival gifts (e.g. Starter Choice) ahead of unattached battles!
-            area_beats: list[str] = _weave_story_beats(
-                stages_by_zid.get(zid, []),
-                dossiers_by_zid.get(zid, []),
-                scripted_by_zid.get(zid, []),
-                gifts_by_zid.get(zid, []),
-                tips=tips_by_zid.get(zid, []),
-                events=events_by_zid.get(zid, []),
-                unattached_gifts_first=True,
-            )
+            # The opening of Chapter 13 spans both floors. Weave it once both maps exist.
+            area_beats = [] if zid == 1207 else area_story(zid)
             if trade_pages_by_zid.get(zid):
                 area_beats.extend(render_trade_page(tp) for tp in trade_pages_by_zid[zid])
             elif trades_by_zid.get(zid):
@@ -5117,10 +5149,16 @@ def main() -> None:
                 f'{area_beats_html}'
                 f'</article>'
             )
-            if zid in pg_set:
+            if zid in _MAP_UNLOCKS:
+                stage, order = _MAP_UNLOCKS[zid]
+                unlocked_maps[stage].append((order, spread_card_html))
+            elif zid in pg_set:
                 post_spreads_html.append(spread_card_html)
             else:
                 spreads_html.append(spread_card_html)
+
+        if 1207 in ch_zids:
+            spreads_html[:0] = area_story(1207)
 
         # Chapter-finale beats (e.g., Alder's House -> Aspertia Gym -> Cheren, Virbank Gym, Secrets box)
         tail_parts: list[str] = _weave_story_beats(
@@ -5694,6 +5732,7 @@ def main() -> None:
     def _build_gift_parts(g: dict) -> dict:
         if True:
             sid, fm = g['species_id'], g['form']
+            shiny = bool(g.get('shiny'))
             esid, efm = g.get('evo_sid', sid), g.get('evo_fm', fm)
             nm = lut.species_names[sid]
             pidx = get_personal_entry_idx(n016_rx, sid, fm)
@@ -5815,13 +5854,13 @@ def main() -> None:
                     tab_btn = (
                         f'<button type="button" class="gp-evo-tab{" active" if is_act else ""}" '
                         f'onclick="event.stopPropagation();switchGiftEvo(this,{pane_i})">'
-                        f'{mon_img_tag(enm, tfm, "", "gp-evo-tab-spr", tab_lbl)}'
+                        f'{mon_img_tag(enm, tfm, "", "gp-evo-tab-spr", tab_lbl, shiny=shiny)}'
                         f'<span class="gp-evo-tab-lbl">{html.escape(tab_lbl)}</span></button>'
                     )
                     pane_html = (
                         f'<div class="gp-evo-pane clk-card{" active" if is_act else ""}" data-ep="{pane_i}" data-dex="{epidx}">'
                         f'<div class="gp-evo-top">'
-                        f'{mon_img_tag(enm, tfm, "", "gp-evo-spr", edisp)}'
+                        f'{mon_img_tag(enm, tfm, "", "gp-evo-spr", edisp, shiny=shiny)}'
                         f'<div style="min-width:0;flex:1">'
                         f'<div class="gp-evo-nm">{html.escape(edisp)} {meth_pill}</div>'
                         f'<div style="margin:3px 0">{et_html}</div>'
@@ -5869,7 +5908,7 @@ def main() -> None:
                 mnm = lut.species_names[msid]
                 mega_note = (
                     f'<div class="gp-mega-banner clk-card" data-dex="{mpidx}">'
-                    f'{mon_img_tag(mnm, mfm, "", "gp-mega-spr", f"Mega {mnm}")}'
+                    f'{mon_img_tag(mnm, mfm, "", "gp-mega-spr", f"Mega {mnm}", shiny=shiny)}'
                     f'<div class="gp-mega-body"><div class="gp-mega-hd">'
                     f'<span class="gp-mega-ttl">💎 {html.escape(_form_disp_name(msid, mnm, mfm))}</span>'
                     f'<span class="gp-mega-stone clk-inline" data-item-link="{html.escape(norm_key(mstone))}" title="Hold {html.escape(mstone)} to Mega Evolve">{html.escape(mstone)}</span></div>'
@@ -5953,7 +5992,14 @@ def main() -> None:
                 '' if epr_short['type1'] == epr_short['type2'] else ' ' + type_badge_img(TYPES[epr_short['type2']], 't-img-sm')
             )
             has_evo = bool(evo_card or mega_note)
-            if has_evo:
+            if g.get('auto'):
+                # Generated encounters have facts, but no authored strategy.
+                tips_inline = ''.join(
+                    f'<p class="gp-tips-sum">{html.escape(fact)}</p>'
+                    for fact in (g['availability'], g['nature']) if fact
+                )
+                tips_footer = ''
+            elif has_evo:
                 tips_inline = ''
                 tips_footer = (
                     f'<div class="gp-tips gp-tips-wide">'
@@ -5981,7 +6027,7 @@ def main() -> None:
                 f'<div class="gp-grid">'
                 f'<div class="gp-col-left">'
                 f'<div class="gp-hero clk-card" data-dex="{pidx}">'
-                f'{mon_img_tag(nm, fm, "", "gp-hero-spr", _form_disp_name(sid, nm, fm))}'
+                f'{mon_img_tag(nm, fm, "", "gp-hero-spr", _form_disp_name(sid, nm, fm), shiny=shiny)}'
                 f'<div style="flex:1">'
                 f'<div class="gp-hero-nm">{html.escape(_form_disp_name(sid, nm, fm))} <span class="gp-lv-pill">Lv {g["level"]}</span></div>'
                 f'<div style="margin:4px 0">{t_html}</div>'
@@ -6372,8 +6418,7 @@ def main() -> None:
             f'<div class="gp-sbox">{_stat_bars_html(pr_t, pr_t)}</div>'
             f'<div class="gp-subhdr"><span class="gp-subhdr-t">📊 Received Stats</span>'
             f'<span class="gp-subhdr-meta">BST {pr_t["bst"]}</span></div>'
-            f'<p class="gp-tips-sum">Fixed nature, ability slot, and IV spread from compiled '
-            f'<code>a/1/6/3</code> — this trade is marked on the area map and kept out of wild tables.</p>'
+            f'<p class="gp-tips-sum">Nature, Ability and IVs are fixed.</p>'
             f'</div></div></article>'
         )
 
@@ -6837,7 +6882,8 @@ def main() -> None:
                 f'</div></div>'
             )
         return (
-            f'<div class="mb-card"{mb_id_attr}>'
+            (render_gym_floor(sc['gym_floor']) if sc.get('gym_floor') else '')
+            + f'<div class="mb-card"{mb_id_attr}>'
             f'<div class="mb-topbar card-stk-hdr" style="border-top:4px solid {accent}">'
             f'<div class="stk-swap">'
             f'<span class="stk-kicker"><span class="mb-kind-pill" title="{html.escape(kind_txt)}" style="background:{accent};color:{_contrast_fg(accent)}">{html.escape(kind_txt)}</span></span>'
@@ -6854,32 +6900,52 @@ def main() -> None:
             f'</div>'
         )
 
+    # Emit real zone anchors in reading order, even for small cards in the
+    # chapter shell. The web app fills each slot with its interactive layout.
+    gym_floors: dict[str, list[dict]] = defaultdict(list)
+    for room in interior_manifest:
+        if room.get('boss_anchor'):
+            gym_floors[room['boss_anchor']].append(room)
+    rendered_floors: set[int] = set()
+
+    def render_gym_floor(zid: int) -> str:
+        if zid in rendered_floors:
+            return ''
+        rendered_floors.add(zid)
+        return f'<div id="zone-{zid}" data-gym-layout="{zid}"></div>'
+
     def render_gym_interior_card(slug: str) -> str:
+        rooms = sorted(gym_floors.get(f'boss-{slug}', []), key=lambda room: room['zid'])
         ginfo = GYM_INTERIOR_TRAINERS.get(slug)
         if not ginfo:
-            return ''
-        t_cards = []
+            return ''.join(render_gym_floor(room['zid']) for room in rooms)
+        if not rooms:
+            raise ValueError(f'Missing gym layout for {slug}')
+        # Scripted battles may have no NPC pin. In that case use the arena.
+        floor_by_tid = {p['id']: room['zid'] for room in rooms for p in room['pins']
+                        if p['k'] == 'trainer' and 'id' in p}
+        cards = defaultdict(list)
         for tid in ginfo['tids']:
-            tid_i = int(tid)
-            if tid_i in rendered_trainer_ids:
+            zid = floor_by_tid.get(tid, rooms[-1]['zid'])
+            trainer = all_tr_by_id.get(tid) or get_live_trainer(tid)
+            if not trainer or tid in rendered_trainer_ids:
+                raise ValueError(f'Missing or misplaced {slug} gym trainer {tid}')
+            rendered_trainer_ids.add(tid)
+            cards[zid].append(render_trainer_row(trainer, zid=zid, loc_hint=ginfo['gym'], prio=1))
+        gym_short = re.sub(r'\s+(?:City|Town)\s+Gym\b.*$', ' Gym', ginfo['gym'])
+        parts = []
+        for room in rooms:
+            zid = room['zid']
+            parts.append(render_gym_floor(zid))
+            if not cards[zid]:
                 continue
-            t_obj = all_tr_by_id.get(tid_i) or get_live_trainer(tid_i)
-            if t_obj:
-                rendered_trainer_ids.add(tid_i)
-                t_cards.append(render_trainer_row(t_obj, loc_hint=ginfo['gym'], prio=1))
-        if not t_cards:
-            return ''
-        note_html = f'<div class="gym-lead-note">⚡ {_fmt_prose(ginfo["note"])}</div>' if ginfo.get('note') else ''
-        gym_short = re.sub(r'\s*\(Zone #\d+\)', '', ginfo['gym'])
-        gym_short = re.sub(r'\s+—.*$', '', gym_short)
-        gym_short = re.sub(r'\s+(?:City|Town)\s+Gym\b.*$', ' Gym', gym_short)
-        return (
-            f'<div class="gym-lead-card">'
-            f'<div class="gym-lead-hdr">🏛 {html.escape(gym_short)} Trainers ({len(t_cards)})</div>'
-            f'{note_html}'
-            f'<div class="rs-tr-grid">{"".join(t_cards)}</div>'
-            f'</div>'
-        )
+            note = f'<div class="gym-lead-note">⚡ {_fmt_prose(ginfo["note"])}</div>' if ginfo.get('note') else ''
+            parts.append(
+                f'<div class="gym-lead-card" data-gym-zone="{zid}">'
+                f'<div class="gym-lead-hdr">🏛 {html.escape(gym_short)} Trainers ({len(cards[zid])})</div>'
+                f'{note}<div class="rs-tr-grid">{"".join(cards[zid])}</div></div>'
+            )
+        return ''.join(parts)
 
     def render_key_item_tip_card(kt: dict) -> str:
         ic_html = item_img_tag(kt['icon'], 'ki-tip-spr') if kt.get('icon') else ''
@@ -6980,7 +7046,7 @@ def main() -> None:
             ak = ev.get('after_stage')
             (att_e[ak] if ak in stage_ids else rem_e).append(ev)
 
-        def _render_batch(ds: list[dict], scs: list[dict], gs: list[dict], kts: list[dict], evs: list[dict], gifts_first: bool = False) -> list[str]:
+        def _render_batch(ds: list[dict], scs: list[dict], gs: list[dict], kts: list[dict], evs: list[dict], gifts_first: bool = False, stage: str = '') -> list[str]:
             out: list[str] = []
             if gifts_first and gs:
                 out.append(render_gift_pages(gs))
@@ -6996,6 +7062,8 @@ def main() -> None:
                 mixed.append((int(sc.get('order', 60)), 3, _i, 's', sc))
             for _i, g in enumerate(gs):
                 mixed.append((int(g.get('order', 70)), 4, _i, 'g', g))
+            for _i, (order, spread) in enumerate(unlocked_maps.pop(stage, [])):
+                mixed.append((order, 5, _i, 'map', {'html': spread}))
             mixed.sort(key=lambda x: (x[0], x[1], x[2]))
             g_buf: list[dict] = []
             def _flush_gifts() -> None:
@@ -7007,7 +7075,9 @@ def main() -> None:
                     g_buf.append(_obj)
                 else:
                     _flush_gifts()
-                    if _k == 'e':
+                    if _k == 'map':
+                        out.append(_obj['html'])
+                    elif _k == 'e':
                         out.append(render_story_event_card(_obj))
                     elif _k == 't':
                         out.append(render_key_item_tip_card(_obj))
@@ -7023,7 +7093,7 @@ def main() -> None:
         out_parts: list[str] = []
         for st in stages:
             out_parts.append(render_walkthrough_stage_card(st))
-            out_parts.extend(_render_batch(att_d.get(st[0], []), att_s.get(st[0], []), att_g.get(st[0], []), att_t.get(st[0], []), att_e.get(st[0], []), gifts_first=False))
+            out_parts.extend(_render_batch(att_d.get(st[0], []), att_s.get(st[0], []), att_g.get(st[0], []), att_t.get(st[0], []), att_e.get(st[0], []), stage=st[0]))
         out_parts.extend(_render_batch(rem_d, rem_s, rem_g, rem_t, rem_e, gifts_first=unattached_gifts_first))
         return out_parts
 
@@ -8602,6 +8672,10 @@ def main() -> None:
     toc_johto_rows = []
     cap_ladder_items = []
     chapters_html = []
+    # Split/level bands cannot establish access. A table with a dedicated
+    # map must never leak into an earlier chapter's additional encounters.
+    mapped_eids = set(primary_eids)
+    mapped_eids.update(eid for zid, extras in MAP_EXTRA_ENCS.items() if str(zid) in map_img_b64 for eid in extras)
     globally_rendered_eids: set[int] = set()
     # Reserve all trainers explicitly pinned on ANY chapter's atlas map (including split sub-maps),
     # scripted encounter cards, or Gym interior cards so they never leak into an earlier chapter's fallback drawer!
@@ -8665,7 +8739,7 @@ def main() -> None:
 
         maps_html, attached_eids, tail_beats_html, post_maps_html = render_chapter_maps(ch['id'], ch_encs)
         globally_rendered_eids |= attached_eids
-        rem_encs = [loc for loc in ch_encs if int(loc['enc_id']) not in attached_eids]
+        rem_encs = [loc for loc in ch_encs if int(loc['enc_id']) not in mapped_eids]
         for loc in rem_encs:
             globally_rendered_eids.add(int(loc['enc_id']))
         enc_cards = ''.join(
@@ -9082,7 +9156,7 @@ def main() -> None:
             )
         maps_html, attached_eids, tail_beats_html, post_maps_html = render_chapter_maps(ch['id'], ch_encs)
         globally_rendered_eids |= attached_eids
-        rem_encs = [loc for loc in ch_encs if int(loc['enc_id']) not in attached_eids and int(loc['enc_id']) not in globally_rendered_eids]
+        rem_encs = [loc for loc in ch_encs if int(loc['enc_id']) not in mapped_eids and int(loc['enc_id']) not in globally_rendered_eids]
         for loc in rem_encs:
             globally_rendered_eids.add(int(loc['enc_id']))
         enc_cards = ''.join(
@@ -9735,7 +9809,7 @@ def main() -> None:
         legend_entries.append({
             'sid': sid, 'fm': fm, 'nm': ev['species'], 'disp': disp,
             'cat_key': cat_key, 'cat_lbl': cat_lbl, 'cat_col': cat_col, 'cat_bg': cat_bg,
-            'zone': ev['zone'], 'hint': ev['hint'], 'lv': ev['level'], 'kind': ev['kind'],
+            'zone': ev['zone'], 'hint': ev['hint'], 'lv': ev['level'], 'kind': ev['kind'], 'shiny': ev.get('shiny', False),
             'sort': (0 if is_leg else 1, 0 if cat_key == 'unova' else (1 if cat_key == 'ultra' else (2 if cat_key == 'johto' else 3)), ev['level'], sid, fm),
         })
 
@@ -9870,7 +9944,7 @@ def main() -> None:
             f'<input type="checkbox" class="trk-cb" data-trk="{html.escape(leg_trk)}" data-trk-also="mon:{pidx_l}"></label></div>'
             f'</div>'
             f'<div class="dex-card-body">'
-            f'{mon_img_tag(le["nm"], le["fm"], "", "dex-spr", le["disp"])}'
+            f'{mon_img_tag(le["nm"], le["fm"], "", "dex-spr", le["disp"], shiny=le.get("shiny", False))}'
             f'<div style="flex:1;min-width:0">'
             f'<div class="dex-cat">📍 {html.escape(le["zone"])} · <span class="leg-cat-tag" style="color:{le["cat_col"]}">{html.escape(le["cat_lbl"])}</span></div>'
             f'<div class="dex-abs">{ab_l_str}</div>'
@@ -11757,8 +11831,12 @@ def main() -> None:
             ('Stage 1.4 Alder House', 'STAGE 1.4</span>'),
             ('Alder’s House Pupils', 'id="mb-tr-169"'),
             ('Medal Box Tip', 'Medal Box — Tracking Achievements Across Unova'),
+            ('Pledge Grove', 'id="zone-614"'),
             ('Stage 1.5 Trainers School', 'STAGE 1.5</span>'),
+            ('Aspertia Gym lobby', 'id="zone-436"'),
             ('Kalos Trio Cameo', 'id="mb-tr-821"'),
+            ('Cheren courtyard', 'id="zone-489"'),
+            ('Aspertia Gym trainers', 'data-gym-zone="489"'),
             ('Cheren Milestone', 'id="boss-cheren"'),
             ('C-Gear Post-Gym Tip', 'C-Gear — Bottom-Screen Hub'),
         ],
@@ -11772,10 +11850,14 @@ def main() -> None:
             ('Virbank Complex Outer', 'id="zone-456"'),
             ('Virbank Complex Inner', 'id="zone-457"'),
             ('Foreman’s 3 Workers', 'id="mb-tr-203"'),
+            ('Virbank Gym lobby', 'id="zone-455"'),
             ('Lt. Surge Cameo', 'id="mb-tr-822"'),
+            ('Roxie stage', 'id="zone-502"'),
+            ('Virbank Gym trainers', 'data-gym-zone="502"'),
             ('Roxie Milestone', 'id="boss-roxie"'),
             ('Post-Gym Pokéstar Stage 2.4', 'STAGE 2.4</span>'),
             ('Pokéstar Opens Event', 'id="ev-448-e3"'),
+            ('Pokéstar Studios', 'id="zone-566"'),
             ('Dawn Cameo', 'id="mb-tr-867"'),
             ('Partner Pikachu Gift', 'STUDIO REWARD GIFT · POKÉSTAR STUDIOS'),
             ('Post-Gym Harbor Stage 2.5', 'STAGE 2.5</span>'),
@@ -11807,8 +11889,11 @@ def main() -> None:
             ('Relic Castle 1F', 'id="zone-160"'),
             ('Nimbasa City map', 'id="zone-62"'),
             ('Ingo & Emmet', 'id="sd-tr-732"'),
-            ('Valerie Cameo', 'id="mb-tr-823"'),
             ('Wattson Cameo', 'id="mb-tr-833"'),
+            ('Amusement Park', 'id="zone-64"'),
+            ('Old Nimbasa Gym', 'id="zone-585"'),
+            ('Valerie Cameo', 'id="mb-tr-823"'),
+            ('Route 16', 'id="zone-383"'),
             ('Elesa Milestone', 'id="boss-elesa"'),
         ],
         'ch-5': [
@@ -11817,16 +11902,20 @@ def main() -> None:
             ('Driftveil City map', 'id="zone-96"'),
             ('Sage Rood Dossier', 'id="sd-tr-346"'),
             ('Clay Milestone', 'id="boss-clay"'),
+            ('PWT plaza', 'id="zone-191"'),
             ('PWT Stage 5.4', 'STAGE 5.4</span>'),
             ('PWT Hugh #3', 'id="sd-hugh-pwt"'),
             ('Plasma Frigate Stage 5.5', 'STAGE 5.5</span>'),
             ('Plasma Frigate Raid #1', 'id="mb-tr-372"'),
+            ('Relic Passage center', 'id="zone-505"'),
+            ('Relic Passage north', 'id="zone-504"'),
         ],
         'ch-6': [
             ('Route 6 map', 'id="zone-331"'),
             ('HM03 Surf Tip', 'HM03 Surf — Water Exploration &amp; Backtracking'),
             ('Deerling Gift', 'SEASONAL GIFT · ROUTE 6 RESEARCH LAB'),
             ('Clemont Cameo', 'id="mb-tr-868"'),
+            ('Cave of Being', 'id="zone-517"'),
             ('Chargestone Cave 1F', 'id="zone-195"'),
             ('Mistralton City map', 'id="zone-107"'),
             ('Korrina Cameo', 'id="mb-tr-869"'),
@@ -11839,9 +11928,13 @@ def main() -> None:
             ('Strange House 1F', 'id="zone-462"'),
             ('Lunar Wing Tip', 'Lunar Wing — Summoning Cresselia'),
             ('Reversal Mountain Inner', 'id="zone-533"'),
+            ('Reversal Mountain side caves', 'id="zone-531"'),
             ('Undella Town map', 'id="zone-412"'),
             ('Rival Hugh #4', 'id="sd-tr-378"'),
             ('Misty Cameo', 'id="mb-tr-856"'),
+            ('Route 13 north', 'id="zone-37002"'),
+            ('Lacunosa Town', 'id="zone-406"'),
+            ('Route 12', 'id="zone-368"'),
             ('Opelucid City map', 'id="zone-120"'),
             ('Drayden Milestone', 'id="boss-drayden"'),
             ('Stage 7.4 Frozen Plaza', 'STAGE 7.4</span>'),
@@ -11853,14 +11946,15 @@ def main() -> None:
         ],
         'ch-8': [
             ('Route 9 map', 'id="zone-348"'),
+            ('Shopping Mall Nine', 'id="zone-350"'),
             ('Diantha Cameo', 'id="mb-tr-857"'),
-            ('Route 21 map', 'id="zone-463"'),
             ('Humilau City map', 'id="zone-465"'),
             ('Nessa Dossier', 'id="sd-tr-858"'),
             ('Marlon Milestone', 'id="boss-marlon"'),
             ('Route 22 Post-Gym map', 'id="zone-474"'),
             ('Stage 8.2 Route 22', 'STAGE 8.2</span>'),
             ('Colress Machine Tip', 'Colress Machine — Waking Sleeping Crustle'),
+            ('Route 21 map', 'id="zone-463"'),
             ('Seaside Cave 1F', 'id="zone-515"'),
             ('Seaside Cave B1F', 'id="zone-516"'),
             ('Stage 8.3 Frigate Bridge', 'STAGE 8.3</span>'),
@@ -11873,6 +11967,7 @@ def main() -> None:
             ('Stage 9.1 Plasma Frigate', 'STAGE 9.1</span>'),
             ('Colress Milestone', 'id="boss-colress"'),
             ('Giant Chasm Crater', 'id="zone-232"'),
+            ('Kyurem’s Cave', 'id="zone-234"'),
             ('Stage 9.2 Inner Cave', 'STAGE 9.2</span>'),
             ('Ghetsis Milestone', 'id="boss-ghetsis"'),
             ('Route 23 map', 'id="zone-475"'),
@@ -11913,6 +12008,7 @@ def main() -> None:
             ('Cynthia Undella', 'id="sd-tr-456"'),
             ('Aspertia Postgame Return map', 'id="zone-90427"'),
             ('Oak’s Letter Tip', 'Oak’s Letter — Sailing to Flower Paradise (Shaymin)'),
+            ('Flower Paradise', 'id="zone-616"'),
         ],
         'ch-11': [
             ('Olivine City map', 'id="zone-1024"'),
@@ -11922,23 +12018,33 @@ def main() -> None:
             ('Chuck Milestone', 'id="boss-chuck"'),
             ('Stage 11.2 Olivine Gym', 'STAGE 11.2</span>'),
             ('Jasmine Milestone', 'id="boss-jasmine"'),
+            ('Route 39', 'id="zone-1046"'),
+            ('Route 38', 'id="zone-1045"'),
             ('Ecruteak City map', 'id="zone-1044"'),
             ('Stage 11.3 Ecruteak', 'STAGE 11.3</span>'),
             ('Dance Theater Grunt', 'id="mb-tr-1073"'),
             ('Burned Tower 1F', 'id="zone-1092"'),
             ('Rival Silver #1', 'id="sd-tr-1083"'),
+            ('Burned Tower basement', 'id="zone-1093"'),
             ('Morty Milestone', 'id="boss-morty"'),
             ('New Bark Town map', 'id="zone-1028"'),
             ('Lyra First Duel', 'id="sd-tr-1113"'),
         ],
         'ch-12': [
             ('Violet City map', 'id="zone-1034"'),
+            ('Sprout Tower 1F', 'id="zone-1107"'),
             ('Sprout Tower 2F', 'id="zone-1108"'),
+            ('Sprout Tower 3F', 'id="zone-1109"'),
             ('Elder Li Sprout Tower', 'id="mb-tr-1081"'),
             ('Falkner Milestone', 'id="boss-falkner"'),
+            ('Route 32 north', 'id="zone-1036"'),
+            ('Union Cave', 'id="zone-1113"'),
+            ('Route 33', 'id="zone-1037"'),
             ('Azalea Town map', 'id="zone-1038"'),
+            ('Slowpoke Well', 'id="zone-1123"'),
             ('Slowpoke Well Mable', 'id="mb-tr-1112"'),
             ('Bugsy Milestone', 'id="boss-bugsy"'),
+            ('Ilex Forest', 'id="zone-1120"'),
             ('Goldenrod City map', 'id="zone-1040"'),
             ('Whitney Milestone', 'id="boss-whitney"'),
             ('Rival Silver #2', 'id="sd-tr-1244"'),
@@ -11952,17 +12058,20 @@ def main() -> None:
             ('Xerosic Mahogany', 'id="sd-tr-1179"'),
             ('Calem Crossover', 'id="sd-tr-1180"'),
             ('Pryce Milestone', 'id="boss-pryce"'),
+            ('Ice Path 1F', 'id="zone-1238"'),
+            ('Ice Path B1F', 'id="zone-1239"'),
             ('Blackthorn City map', 'id="zone-1055"'),
             ('Lyra Blackthorn', 'id="sd-tr-1251"'),
             ('Clair Milestone', 'id="boss-clair"'),
         ],
         'ch-13': [
-            ('Bell Tower 1F', 'id="zone-1207"'),
             ('Stage 13.1 Radio Tower', 'STAGE 13.1</span>'),
             ('Radio Tower Bryony', 'id="mb-tr-1225"'),
             ('Lysandre & Yveltal', 'id="sd-tr-1235"'),
             ('Stage 13.2 Bell Tower', 'STAGE 13.2</span>'),
             ('5 Kimono Girls', 'id="mb-tr-1271"'),
+            ('Bell Tower 1F', 'id="zone-1207"'),
+            ('Bell Tower 2F', 'id="zone-1208"'),
             ('AZ Courtyard', 'id="sd-tr-1262"'),
             ('AZ Floette Gift', 'BELL TOWER CLIMAX GIFT'),
             ('Stage 13.3 Mt. Mortar', 'STAGE 13.3</span>'),
@@ -11988,6 +12097,11 @@ def main() -> None:
         _se = _sec_bounds[_si + 1][0] if _si + 1 < len(_sec_bounds) else len(html_doc)
         _sec_pos_map[_sid] = (_sp, _se)
     _chrono_errs: list[str] = []
+    missing_encounters = set(enc_by_id) - globally_rendered_eids
+    if missing_encounters:
+        _chrono_errs.append(f'Missing walkthrough encounter tables: {sorted(missing_encounters)}')
+    if unlocked_maps:
+        _chrono_errs.append(f'No matching unlock stage for maps at {list(unlocked_maps)}')
     for _cid, _chain in _CHRONO_CHAINS.items():
         if _cid not in _sec_pos_map:
             _chrono_errs.append(f'{_cid}: missing section')

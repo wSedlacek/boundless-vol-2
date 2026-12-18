@@ -593,6 +593,7 @@ export function mountGuideEngine() {
     if (!frag) {
       return;
     }
+    insertGymLayouts(frag);
     if (typeof _upgradeAtlasChrome === 'function') {
       _upgradeAtlasChrome(frag);
     }
@@ -2050,7 +2051,7 @@ export function mountGuideEngine() {
       return false;
     }
     // Build the floor cards before the block is measured, including on cold deep links.
-    if (!coreReady && htmlStr.includes('id="boss-')) {
+    if (!coreReady && htmlStr.includes('data-gym-layout=')) {
       return ensureCoreLoaded().then(
         () => el.isConnected && _injectVBlockHtml(el, htmlStr, opts),
         () => {
@@ -2077,7 +2078,6 @@ export function mountGuideEngine() {
     preparedCards.delete(el);
     prepareQueue.delete(el);
     const fragment = prepared?.html === htmlStr ? prepared.fragment : parseCard(htmlStr);
-    if (htmlStr.includes('id="boss-')) insertGymLayouts(fragment);
     _prehydrateFragment(fragment);
     const arriving =
       rectBefore &&
@@ -2534,6 +2534,12 @@ export function mountGuideEngine() {
     }
   }
   function _finishHydrateSection(sec, frag, blocks, packs, opts) {
+    if (!coreReady && frag.querySelector('[data-gym-layout]')) {
+      return ensureCoreLoaded().then(() => {
+        if (!sec.classList.contains('lazy-sec') || (opts?.current && !opts.current())) return false;
+        return _finishHydrateSection(sec, frag, blocks, packs, opts);
+      });
+    }
     const skipAnchor = _suppressAboveAnchor || opts?.skipAnchor;
     const rectBefore = sec.getBoundingClientRect();
     const anchorCutoff = getTopbarHeight();
@@ -2935,13 +2941,7 @@ export function mountGuideEngine() {
       return el;
     }
     const map = await ensureIdMapLoaded();
-    // Each gym floor shares the virtual block of its leader.
-    let loc = map[id];
-    if (!loc && id.startsWith('zone-')) {
-      await ensureCoreLoaded();
-      const leader = MAPS_META[id.slice(5)]?.ba;
-      if (leader) loc = map[leader];
-    }
+    const loc = map[id];
     if (loc) {
       const parts = String(loc).split(':');
       const secId = parts[0];
@@ -2960,6 +2960,11 @@ export function mountGuideEngine() {
       el = ensureTargetHydrated(id);
       if (el) {
         return el;
+      }
+      // Id map still points here after a card rename/merge — land on the chapter
+      // instead of leaving the Safari page strip on the cover.
+      if (sec) {
+        return sec;
       }
     }
     return null;
@@ -5063,39 +5068,32 @@ export function mountGuideEngine() {
   }
 
   function insertGymLayouts(fragment) {
-    const leaders = fragment.querySelectorAll('.boss-spread[id^="boss-"]');
-    if (!leaders.length) return;
-    const maps = Object.entries(MAPS_META);
-    for (const leader of leaders) {
-      for (const [zone, map] of maps) {
-        if (map.ba !== leader.id) continue;
-        const zid = Number(zone);
-        const floors = _interiorNavHtml(zid);
-        const portrait = map.w < map.h * 1.15;
-        const layout = portrait ? 'rs-body-port' : 'rs-body-land';
-        const width = Math.min(map.w, (720 * map.w) / map.h);
-        const body =
-          zid === 29
-            ? casteliaGymRoute()
-            : `<div class="rs-body ${layout}" style="--port-w:${width}px">
-                 <div class="atlas-stage-col">${buildAtlasViewportHtml(zid, true)}</div>
-                 <div class="atlas-key">${buildInteriorKeyHtml(zid)}</div>
-               </div>`;
-        leader.insertAdjacentHTML(
-          'beforebegin',
-          replaceUiEmojis(
-            `<article class="route-spread mb-3.5" id="zone-${zid}" data-zid="${zid}">
-             <div class="rs-main-sec">
-               <div class="rs-hdr"><h4 class="rs-title">${esc(map.t)}</h4>
-                 <a class="bt-orig-link ak-link" href="#${leader.id}">Gym Leader →</a>
-               </div>
-               ${floors ? `<div class="atlas-var-bar">${floors}</div>` : ''}
-               ${body}
+    for (const slot of fragment.querySelectorAll('[data-gym-layout]')) {
+      const zid = Number(slot.dataset.gymLayout);
+      const map = MAPS_META[zid];
+      if (!map?.ba) continue;
+      const floors = _interiorNavHtml(zid);
+      const portrait = map.w < map.h * 1.15;
+      const layout = portrait ? 'rs-body-port' : 'rs-body-land';
+      const width = Math.min(map.w, (720 * map.w) / map.h);
+      const body =
+        zid === 29
+          ? casteliaGymRoute()
+          : `<div class="rs-body ${layout}" style="--port-w:${width}px">
+               <div class="atlas-stage-col">${buildAtlasViewportHtml(zid, true)}</div>
+               <div class="atlas-key">${buildInteriorKeyHtml(zid)}</div>
+             </div>`;
+      slot.outerHTML = replaceUiEmojis(
+        `<article class="route-spread mb-3.5" id="zone-${zid}" data-zid="${zid}">
+           <div class="rs-main-sec">
+             <div class="rs-hdr"><h4 class="rs-title">${esc(map.t)}</h4>
+               <a class="bt-orig-link ak-link" href="#${map.ba}">Gym Leader →</a>
              </div>
-           </article>`,
-          ),
-        );
-      }
+             ${floors ? `<div class="atlas-var-bar">${floors}</div>` : ''}
+             ${body}
+           </div>
+         </article>`,
+      );
     }
   }
 
@@ -5778,7 +5776,19 @@ export function mountGuideEngine() {
     );
   }
 
-  function renderTypeDefTable(p) {
+  // Share one grid cell across forms. Only the selected content is exposed,
+  // but the tallest variant sizes the cell at the current width and locale.
+  function formSlot([current, ...others], classes = '') {
+    const variants = new Set(others);
+    variants.delete(current);
+    variants.delete('');
+    if (!variants.size && !current) return '';
+    const layer = (html, hidden) =>
+      `<div class="min-w-0 [grid-area:1/1] ${classes}"${hidden ? ' inert aria-hidden="true" style="visibility:hidden"' : ''}>${html}</div>`;
+    return `<div class="grid min-w-0">${layer(current, false)}${[...variants].map((html) => layer(html, true)).join('')}</div>`;
+  }
+
+  function typeDefContent(p) {
     const g4 = [];
     const g2 = [];
     const gh = [];
@@ -5829,15 +5839,25 @@ export function mountGuideEngine() {
       abNotes.length > 0
         ? `<div class="bp-eff-ab flex items-center gap-1.5 text-[11px] text-blue-900 bg-slate-50 [border-top:1px_solid_#e2e8f0] [border-left:0] [border-right:0] [border-bottom:0] rounded-none py-1.5 px-[11px] mt-0 leading-[1.35]">⚡ <span><b>Ability:</b> ${abNotes.map(esc).join(' · ')}</span></div>`
         : '';
+    return { weakHtml, resHtml, abBox };
+  }
+
+  function renderTypeDefTable(forms) {
+    const panels = forms.map(typeDefContent);
+    const column = (key) =>
+      `<div class="bp-eff-col py-[9px] px-[11px] min-w-0">${formSlot(
+        panels.map((panel) => panel[key]),
+        'flex flex-col gap-1.5',
+      )}</div>`;
     return (
-      `<div class="bp-eff-box bg-white [border:1px_solid_#cbd5e1] rounded-[10px] overflow-hidden flex flex-col"><div class="bp-eff-grid">` +
-      `<div class="bp-eff-col flex flex-col gap-1.5 py-[9px] px-[11px] min-w-0">${weakHtml}</div>` +
-      `<div class="bp-eff-col flex flex-col gap-1.5 py-[9px] px-[11px] min-w-0">${resHtml}</div>` +
-      `</div>${abBox}</div>`
+      `<div class="bp-eff-box bg-white [border:1px_solid_#cbd5e1] rounded-[10px] overflow-hidden shrink-0"><div class="bp-eff-grid">` +
+      column('weakHtml') +
+      column('resHtml') +
+      `</div>${formSlot(panels.map((panel) => panel.abBox))}</div>`
     );
   }
 
-  function renderDexSheet(p, tm, activeTab) {
+  function renderDexSheet(p, tm, activeTab, initShiny = Boolean(tm?.sh)) {
     const snames = ['HP', 'Atk', 'Def', 'SpA', 'SpD', 'Spe'];
     const isGift = Boolean(tm?.kind === 'gift');
     const isStatic = Boolean(tm?.kind === 'static');
@@ -5895,9 +5915,15 @@ export function mountGuideEngine() {
       !tm && bstDelta !== 0
         ? `${p.ob} → <b>${p.st[6]}</b> <span style="color:${bstDelta > 0 ? '#15803d' : '#dc2626'}">(${bstDelta > 0 ? '+' : ''}${bstDelta})</span>`
         : `<b>${bstVal}</b>`;
-    const retypePill = p.r
-      ? `<span class="dex-retype-inline" title="Updated typing in Redux  -  originally ${p.ot.map((ti) => TYPES[ti]).join(' / ')}">✨ Was ${p.ot.map(tpill).join('')}</span>`
-      : '';
+    const siblings = DEX_BY_DEXNUM[p.d] || [];
+    const forms = [p, ...siblings.filter((form) => form.i !== p.i)];
+    const retypePill = formSlot(
+      forms.map((form) =>
+        form.r
+          ? `<span class="dex-retype-inline" title="Updated typing in Redux  -  originally ${form.ot.map((ti) => TYPES[ti]).join(' / ')}">✨ Was ${form.ot.map(tpill).join('')}</span>`
+          : '',
+      ),
+    );
 
     // Biology / Training / Breeding Infobox (Always pinned on Modal Footer!)
     const bi = p.bi || [0, 0, 0, 0, 70, 0, 127, 20, 0, 0, 'None', []];
@@ -6269,16 +6295,18 @@ export function mountGuideEngine() {
 
     const normUri = MON_IMG[p.s] || 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
     const shinyUri = getShinyImg(p.s) || normUri;
-    const initShiny = Boolean(tm?.sh);
     const initUri = initShiny ? shinyUri : normUri;
-    const catLeft = p.ct ? `📖 ${esc(p.ct)}` : '📖 Pokédex Entry';
-    const catRight = p.dg
-      ? `<span class="dex-flavor-sep text-slate-500 [opacity:.55] font-bold">·</span><span class="dex-flavor-src">Pokémon ${esc(p.dg)}</span>`
-      : '';
-    const catLine = `<div class="dex-flavor-cat flex items-baseline justify-start gap-[5px] flex-wrap text-[10.5px] font-black uppercase tracking-[.05em] text-sky-700 mb-0 leading-[1.25] pr-7"><span>${catLeft}</span>${catRight}</div>`;
-    const descLine = p.ds
-      ? `<p class="dex-flavor-txt">“${esc(p.ds)}”</p>`
-      : '<p class="dex-flavor-txt text-slate-600! dark:text-zinc-300!">No Pokédex entry recorded for this form.</p>';
+    const flavor = (form) => {
+      const catLeft = form.ct ? `📖 ${esc(form.ct)}` : '📖 Pokédex Entry';
+      const catRight = form.dg
+        ? `<span class="dex-flavor-sep text-slate-500 [opacity:.55] font-bold">·</span><span class="dex-flavor-src">Pokémon ${esc(form.dg)}</span>`
+        : '';
+      const catLine = `<div class="dex-flavor-cat flex items-baseline justify-start gap-[5px] flex-wrap text-[10.5px] font-black uppercase tracking-[.05em] text-sky-700 mb-0 leading-[1.25] pr-7"><span>${catLeft}</span>${catRight}</div>`;
+      const descLine = form.ds
+        ? `<p class="dex-flavor-txt">“${esc(form.ds)}”</p>`
+        : '<p class="dex-flavor-txt text-slate-600! dark:text-zinc-300!">No Pokédex entry recorded for this form.</p>';
+      return catLine + descLine;
+    };
     const abLinks = (p.ab || [])
       .filter((a, idx) => a && a !== '--' && (idx !== 1 || a !== p.ab[0]))
       .map((a, idx) => {
@@ -6293,7 +6321,6 @@ export function mountGuideEngine() {
         : '';
     const hasPreEvo = (EVO_PARENTS[p.i] || []).length > 0 && !p.m;
     const hasEvo = _hasEvoFamily(p.i);
-    const siblings = DEX_BY_DEXNUM[p.d] || [];
     const hasForms = siblings.length > 1;
     const findCount = p.lc.length + trApps.length;
 
@@ -6438,7 +6465,7 @@ export function mountGuideEngine() {
           <div class="dex-hero-lead"><div class="dex-hero-types inline-flex items-center gap-1 shrink-0">${p.t.map(tpill).join('')}</div><div class="dex-hero-abs">${abLinks}${msLink}${wildHeldMini}</div></div>
           ${heroChkHtml}
         </div>
-        ${tm ? tmLoadoutHtml : `<div class="dex-flavor-block">${catLine}${descLine}</div>`}
+        ${tm ? tmLoadoutHtml : `<div class="dex-flavor-block">${formSlot(forms.map(flavor), 'flex flex-col gap-[3px]')}</div>`}
       </div>
     </div>
     <div class="dex-cols grid grid-cols-[minmax(0,_0.94fr)_minmax(0,_1.18fr)] gap-3.5 items-stretch flex-[1_1_0] min-h-0">
@@ -6451,7 +6478,7 @@ export function mountGuideEngine() {
         </table>
         </div>
         <div class="bp-sec-hdr text-[12px] font-black text-slate-900 [margin:12px_0_5px] flex items-center justify-between gap-1.5 flex-wrap"><span>🛡 Type Effectiveness (Defensive)</span>${retypePill}</div>
-        ${renderTypeDefTable(p)}
+        ${renderTypeDefTable(forms)}
       </div>
       <div class="dex-col-r">
         <div class="dex-mv-bar flex items-center justify-between gap-2 [margin:0_0_6px] flex-nowrap min-w-0 shrink-0">
@@ -6680,6 +6707,8 @@ export function mountGuideEngine() {
     // Capture Forms/Evo pane scroll BEFORE swapping DOM so clicking forms or evos NEVER resets scroll!
     const prevFPane = gmBody ? gmBody.querySelector('.dex-forms-pane.active') : null;
     const prevFDex = prevFPane ? prevFPane.dataset.formDex || '' : '';
+    const formTop = prevFDex ? Math.max(gmBody.scrollTop, gmMain?.scrollTop || 0) : 0;
+    const statsTop = prevFDex ? gmBody.querySelector('.dex-col-l')?.scrollTop || 0 : 0;
     const prevEPane = gmBody ? gmBody.querySelector('.dex-evo-pane.active') : null;
     const prevLsw = prevFPane || prevEPane ? gmBody.querySelector('.dex-ls-wrap') : null;
     const prevPaneScrollY = prevLsw ? prevLsw.scrollTop : 0;
@@ -6712,7 +6741,8 @@ export function mountGuideEngine() {
       gmFoot.classList.toggle('has-foot', Boolean(fh));
     }
     document.querySelector('#gm-back').style.display = gmHistory.length > 1 ? 'inline-flex' : 'none';
-    const targetTop = typeof restoreScroll === 'number' && restoreScroll > 0 ? restoreScroll : 0;
+    const sameForms = prevFDex && gmBody?.querySelector('.dex-forms-pane.active')?.dataset.formDex === prevFDex;
+    const targetTop = restoreScroll ?? (sameForms ? formTop : 0);
     if (gm) {
       gm.dataset.mtype = mtype || pushEntry?.t || 'tracker';
       if (!wasOpen) {
@@ -6743,9 +6773,10 @@ export function mountGuideEngine() {
       if (!newLsw) {
         return;
       }
-      const newFP = gmBody.querySelector('.dex-forms-pane.active');
       const newEP = gmBody.querySelector('.dex-evo-pane.active');
-      if (newFP && prevFDex && newFP.dataset.formDex === prevFDex) {
+      if (sameForms) {
+        const stats = gmBody.querySelector('.dex-col-l');
+        if (stats) stats.scrollTop = statsTop;
         newLsw.scrollTop = prevPaneScrollY;
         _updateOneScrollEdge(newLsw);
       } else if (newEP && prevEPane) {
@@ -6865,7 +6896,7 @@ export function mountGuideEngine() {
     if (prev.t === 'static') {
       openStaticFromAtlasPin(prev.zid, prev.pinIdx);
     } else if (prev.t === 'dex') {
-      openDexModal(prev.i, prev.tr, st, prev.cm || null, false, prev.cardMode);
+      openDexModal(prev.i, prev.tr, st, prev.cm || null, false, prev.cardMode, prev.shiny);
     } else if (prev.t === 'tr') {
       openTrainerModal(prev.tid, prev.hi || '', st, false, prev.cardMode);
     } else if (prev.t === 'item') {
@@ -7964,6 +7995,7 @@ export function mountGuideEngine() {
       bs: (p.st || []).slice(0, 6),
       ab: (p.ab && p.ab[0]) || '',
       guideGift: o.guideGift,
+      sh: Boolean(o.shiny),
       hint: o.hint || (o.guideGift ? '' : encounterHint(p.i, lv, zone)),
       isEgg: o.kind === 'egg' || Boolean(o.isEgg),
       cat,
@@ -8085,7 +8117,15 @@ export function mountGuideEngine() {
       card.querySelector('.dex-desc-snip')?.textContent ||
       ''
     ).trim();
-    openStaticEncounterModal(pidx, { lv, zone, cat, kind, hint, title: cat || 'Static Encounter' });
+    openStaticEncounterModal(pidx, {
+      lv,
+      zone,
+      cat,
+      kind,
+      hint,
+      shiny: !!card.querySelector('[data-mon-shiny]'),
+      title: cat || 'Static Encounter',
+    });
   }
 
   /** @param {Readonly<{kind?: string;isEgg?:boolean;cat?:string;title?:string;tr:string;md:string;nat?:string}> | null} tm - Selected battle information.
@@ -8272,12 +8312,12 @@ export function mountGuideEngine() {
     );
   }
 
-  function openDexModal(pidx, trMonKey, restoreScroll, customMon, triedExtras = false, cardMode) {
+  function openDexModal(pidx, trMonKey, restoreScroll, customMon, triedExtras = false, cardMode, shiny = false) {
     const needExtras = !triedExtras && (!getTutorsSync() || !getWildHeldSync());
     if (!coreReady || !dexReady || (trMonKey && !trMonsReady) || needExtras) {
       prepareModal(
         () => {
-          openDexModal(pidx, trMonKey, restoreScroll, customMon, true, cardMode);
+          openDexModal(pidx, trMonKey, restoreScroll, customMon, true, cardMode, shiny);
         },
         {
           trainers: Boolean(trMonKey),
@@ -8302,9 +8342,11 @@ export function mountGuideEngine() {
     if (tm?.mvs?.length) {
       wantTab = 'act';
     }
+    const initShiny = shiny || Boolean(tm?.sh);
     const ready = preparedEncounter;
     const sheet =
       !tm &&
+      !initShiny &&
       !alreadyDex &&
       ready?.id === p.i &&
       ready.width === innerWidth &&
@@ -8312,7 +8354,7 @@ export function mountGuideEngine() {
       ready.lang === document.documentElement.lang &&
       ready.caught === isTrk('mon:' + p.i)
         ? ready.sheet
-        : renderDexSheet(p, tm, wantTab);
+        : renderDexSheet(p, tm, wantTab, initShiny);
     _dexActiveTab = sheet.activeTab;
     const isGift = Boolean(tm?.kind === 'gift');
     const isStatic = Boolean(tm?.kind === 'static');
@@ -8334,7 +8376,7 @@ export function mountGuideEngine() {
       kicker,
       title,
       sheet.body,
-      { t: 'dex', i: p.i, tr: trMonKey || '', cardMode, cm: customMon ? tm : null },
+      { t: 'dex', i: p.i, tr: trMonKey || '', cardMode, shiny, cm: customMon ? tm : null },
       'dex',
       restoreScroll,
       renderDexNavBars(p, tm),
@@ -8346,7 +8388,7 @@ export function mountGuideEngine() {
     }
     const heroSprBtn = document.querySelector('#dex-hero-spr-btn');
     if (heroSprBtn) {
-      _applyDexHeroSprite(heroSprBtn, Boolean(tm?.sh));
+      _applyDexHeroSprite(heroSprBtn, initShiny);
     }
     if (!prepared) balanceDexSheetCols();
   }
@@ -9054,6 +9096,7 @@ export function mountGuideEngine() {
         cat: gift ? 'Gift Pokémon' : 'Static Encounter',
         title: gift ? 'Gift Pokémon' : 'Static Encounter',
         guideGift: gift,
+        shiny: !!hero.querySelector('[data-mon-shiny]'),
       });
       return;
     }
@@ -9098,7 +9141,8 @@ export function mountGuideEngine() {
     const dexEl = e.target.closest('[data-dex]');
     if (dexEl && Number(dexEl.dataset.dex) > 0) {
       e.stopPropagation();
-      openDexModal(Number(dexEl.dataset.dex), '');
+      const shiny = !!dexEl.querySelector('.gp-mega-spr[data-mon-shiny], .gp-evo-spr[data-mon-shiny]');
+      openDexModal(Number(dexEl.dataset.dex), '', undefined, null, false, undefined, shiny);
       return;
     }
   });

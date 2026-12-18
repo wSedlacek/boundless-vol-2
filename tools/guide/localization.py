@@ -120,6 +120,9 @@ def legacy_row(key, unit):
 
 def assess(key, unit, lang, baseline, reviews):
     source, target = unit["source"], unit["targets"][lang]
+    # A missing translation is still missing when it matches the original inventory.
+    if not isinstance(target, str) or not target.strip():
+        return "missing or blank"
     old = baseline.get(key)
     review = reviews.get(key, {}).get(lang)
     if (
@@ -456,8 +459,6 @@ def main(argv=None):
             u["status"][lang] = state
             target = u["targets"][lang]
             counts[state] += 1
-            if state == "unknown" and not target:
-                counts[lang + " legacy gaps"] += 1
             if target == u["source"] and target not in POLICY["identical"]:
                 counts["identical"] += 1
             if target and len(target) > max(40, len(u["source"]) * 2):

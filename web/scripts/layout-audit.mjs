@@ -187,6 +187,25 @@ try {
       `${width}px nested header blur`,
     );
 
+    // Safari can change its safe area as browser controls collapse and expand.
+    if (width === 390) {
+      const session = await page.context().newCDPSession(page);
+      const row = page.locator('#app #site-header .topbar-row1');
+      const initialTop = await row.evaluate((el) => el.getBoundingClientRect().top);
+      for (const top of [59, 0]) {
+        await session.send('Emulation.setSafeAreaInsetsOverride', { insets: { top } });
+        await page.waitForFunction((expected) => {
+          const header = document.querySelector('#app #site-header');
+          return (
+            header.querySelector('.topbar-row1').getBoundingClientRect().top === expected &&
+            Math.floor(header.getBoundingClientRect().height) ===
+              Number.parseInt(document.documentElement.style.getPropertyValue('--topbar-h'), 10)
+          );
+        }, initialTop + top);
+      }
+      await session.detach();
+    }
+
     const spacing = await page.locator('#journey-dock').evaluate((dock) => {
       const step = dock.querySelector('.j-step.current');
       const chip = step.getBoundingClientRect();
@@ -259,6 +278,47 @@ try {
       await page.goto('about:blank');
       await page.goto(`/#${id}`);
       await page.waitForFunction(sectionInView, id);
+    }
+
+    // Long route titles must wrap on phones instead of one cramped edge-to-edge line.
+    if (width <= 720) {
+      await page.goto('/#zone-44602');
+      await page.locator('#zone-44602 .rs-title').waitFor();
+      const title = await page.locator('#zone-44602 .rs-title').evaluate((el) => {
+        const box = el.getBoundingClientRect();
+        const parent = el.closest('.rs-hdr')?.getBoundingClientRect();
+        const style = getComputedStyle(el);
+        return {
+          lines: Math.round(box.height / Number.parseFloat(style.lineHeight)),
+          whiteSpace: style.whiteSpace,
+          overflows: parent ? box.right > parent.right + 1 : false,
+        };
+      });
+      assert.equal(title.whiteSpace, 'normal', `${width}px route title white-space`);
+      assert.equal(title.overflows, false, `${width}px route title overflows header`);
+      if (width <= 430) {
+        assert.ok(title.lines >= 2, `${width}px route title should wrap (${title.lines} lines)`);
+      }
+    }
+
+    // Trainer loadout actions (Walkthrough / Calc / Full Team) stay on one compact row.
+    if (width === 390) {
+      await page.evaluate(() => window.openDexModal(0, '1237:0'));
+      await page.locator('#guide-modal[open] .dex-tm-bar-acts .gm-walk-btn').first().waitFor();
+      const loadout = await page.locator('#guide-modal[open] .dex-tm-bar-acts').evaluate((acts) => {
+        const buttons = [...acts.querySelectorAll('.gm-walk-btn')];
+        const tops = new Set(buttons.map((btn) => Math.round(btn.getBoundingClientRect().top)));
+        return {
+          count: buttons.length,
+          rows: tops.size,
+          barH: Math.round(acts.closest('.dex-tm-bar').getBoundingClientRect().height),
+        };
+      });
+      assert.ok(loadout.count >= 3, 'trainer loadout actions');
+      assert.equal(loadout.rows, 1, 'trainer loadout actions wrap to a second row');
+      assert.ok(loadout.barH <= 56, `trainer loadout bar ${loadout.barH}px`);
+      await page.locator('#guide-modal').press('Escape');
+      await page.locator('#guide-modal[open]').waitFor({ state: 'detached' });
     }
 
     // Tall chapter maps must fit even when the toolbar leaves little vertical space.
@@ -347,6 +407,43 @@ try {
     };
 
     await assertCitySelection();
+
+    // Walkthrough jumps must resolve every map pin, including cities without their own zone card.
+    if (width === 390) {
+      await page.addInitScript(() => {
+        document.documentElement.dataset.safari = '1';
+      });
+      for (const [name, anchor] of [
+        ['Black City / White Forest', 'sd-tr-201'],
+        ['Tubeline Bridge', 'zone-120'],
+        ['Nimbasa City', 'zone-62'],
+      ]) {
+        await page.goto('/map');
+        await frame.locator('picture img.wm-map-bg').waitFor();
+        const node = await page.evaluate(async (label) => {
+          const data = await (await fetch('/extras/world_map.json')).json();
+          for (const reg of Object.values(data.regions)) {
+            const hit = reg.nodes.find((entry) => entry.name === label);
+            if (hit) return hit;
+          }
+          return null;
+        }, name);
+        assert.equal(node?.anchor, anchor, `${name} map anchor`);
+        await page.evaluate((id) => window.jumpToGuideAnchor(id), anchor);
+        await page.waitForFunction(
+          (id) => {
+            const el = document.getElementById(id);
+            if (!el || document.documentElement.dataset.view !== 'guide') return false;
+            const top = el.getBoundingClientRect().top;
+            return top >= 40 && top <= 220;
+          },
+          anchor,
+          { timeout: 12_000 },
+        );
+      }
+      await page.goto('/map');
+      await frame.locator('picture img.wm-map-bg').waitFor();
+    }
 
     if (width <= 820) {
       const initial = await frame.boundingBox();

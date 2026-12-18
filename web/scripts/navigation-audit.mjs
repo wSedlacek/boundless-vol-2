@@ -139,6 +139,7 @@ try {
         }
       }
       await auditAnchors(page);
+      await auditForms(page);
       await page.close();
       console.log(width, routes.length, 'destinations checked via in-app navigation and direct load');
     }),
@@ -147,4 +148,32 @@ try {
 } finally {
   await browser.close();
   await server?.close();
+}
+
+// Samurott loses the retype badge, gains an immunity and has a longer entry
+// in its Hisuian form. None of those changes should move the comparison.
+async function auditForms(page) {
+  await page.goto('/pokedex');
+  await page.waitForFunction(() => typeof window.openDexModal === 'function');
+  await page.evaluate(() => window.openDexModal(503));
+  await page.locator('[data-mv-tab="forms"]').click();
+  await page.locator('.dex-form-card.cur').scrollIntoViewIfNeeded();
+  const geometry = () =>
+    page.evaluate(async () => {
+      await document.fonts.ready;
+      await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+      return ['.bp-eff-box', '.bp-eff-col:last-child', '.dex-forms-grid']
+        .map((selector) => {
+          const { x, y, width, height } = document.querySelector(selector).getBoundingClientRect();
+          return [x, y, width, height].join(',');
+        })
+        .join('/');
+    });
+  const before = await geometry();
+  for (const hisuian of [true, false]) {
+    await page.locator('.dex-form-card:not(.cur)').click();
+    await page.locator(hisuian ? '.bp-eff-0x:visible' : '.dex-retype-inline:visible').waitFor();
+    const after = await geometry();
+    if (before !== after) throw new Error(page.viewportSize().width + 'px form shift ' + before + ' → ' + after);
+  }
 }

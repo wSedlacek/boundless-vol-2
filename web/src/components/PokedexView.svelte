@@ -72,6 +72,7 @@
   }
 
   let query = $state('');
+  let filtersOpen = $state(false);
   let typeDdOpen = $state(false);
   let shinyView = $state(false);
   let spriteVer = $state(0);
@@ -325,7 +326,7 @@
         </h2>
       </div>
     </div>
-    <p class="text-[13px] text-muted-foreground m-0 mb-3.5">
+    <p class="text-[13px] text-muted-foreground m-0 mb-3.5 max-[721px]:hidden">
       Includes Normal &amp; <span aria-hidden="true" class="ui-ic ui-ic-gold icon-[lucide--sparkles]"></span> Shiny
       sprites and Pokédex entries for every playable Pokémon! Click any card to toggle Normal vs. Shiny animated sprites
       and view its <b>complete level-up learnset</b>, <b>TM01–TM199 compatibility</b>, <b>evolution chain</b>, and
@@ -337,7 +338,8 @@
         <Input
           id="dex-q"
           type="search"
-          placeholder="Search Pokémon, entry, ability, move, or route..."
+          aria-label="Search Pokémon, entry, ability, move, or route"
+          placeholder={compact.current ? 'Search the Pokédex' : 'Search Pokémon, entry, ability, move, or route...'}
           bind:value={query}
           oninput={resetResults}
         />
@@ -359,7 +361,7 @@
                   ></i>
                   <span>{TYPES[selectedType]}</span>
                 {:else}
-                  All 18 Types
+                  {compact.current ? 'All types' : 'All 18 Types'}
                 {/if}
               </span>
             </Select.Trigger>
@@ -392,12 +394,26 @@
           bind:pressed={shinyView}
         >
           <span aria-hidden="true" class="ui-ic ui-ic-gold icon-[lucide--sparkles]"></span>
-          {shinyView ? 'Shiny ON' : 'Shiny'}
+          {shinyView && !compact.current ? 'Shiny ON' : 'Shiny'}
         </Toggle>
+        {#if compact.current}
+          <Button
+            variant="outline"
+            size="auto"
+            class={['pill-toggle', { active: flags.size > 0 }]}
+            aria-expanded={filtersOpen}
+            aria-controls="dex-extra-filters"
+            onclick={() => (filtersOpen = !filtersOpen)}
+          >
+            Filters{flags.size ? ` (${flags.size})` : ''}
+            <span aria-hidden="true" class={['icon-[lucide--chevron-down] size-3.5', { 'rotate-180': filtersOpen }]}
+            ></span>
+          </Button>
+        {/if}
       </div>
 
       <div class="dex-fb-bot flex items-center gap-2 flex-wrap min-w-0 max-w-full">
-        <div class="dex-chip-sc">
+        <div class="dex-chip-sc" id="dex-extra-filters" hidden={compact.current && !filtersOpen}>
           <div class="dex-chip-rail">
             <Toggle
               size="auto"
@@ -407,7 +423,7 @@
               pressed={flags.has('retyped')}
               onPressedChange={() => toggleFlag('retyped')}
             >
-              Retyped ({META.dexCounts.retyped})
+              Retyped{compact.current ? '' : ` (${META.dexCounts.retyped})`}
             </Toggle>
             <Toggle
               size="auto"
@@ -417,7 +433,7 @@
               pressed={flags.has('changed')}
               onPressedChange={() => toggleFlag('changed')}
             >
-              Buffed/Edited ({META.dexCounts.changed})
+              Buffed/Edited{compact.current ? '' : ` (${META.dexCounts.changed})`}
             </Toggle>
             <Toggle
               size="auto"

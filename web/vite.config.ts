@@ -217,9 +217,7 @@ function encounterIndex() {
 // Discover artwork dependencies without fetching or parsing card HTML during a fling.
 function guideArtIndex() {
   const read = (file: string) => JSON.parse(fs.readFileSync(path.resolve(__dirname, file), 'utf8'));
-  const { guideSections, data } = read('src/generated/meta.json');
-  const { MAPS_META }: { MAPS_META: Record<string, { ba?: string }> } = read('public/' + data.core);
-  const gyms = Object.entries(MAPS_META).filter(([, map]) => map.ba);
+  const { guideSections } = read('src/generated/meta.json');
   const order: Record<string, number[]> = {};
   const maps: Record<string, string[][]> = {};
   const sprites: Record<string, string[][]> = {};
@@ -232,11 +230,7 @@ function guideArtIndex() {
       for (const [index, html] of read('public/' + pack.url).entries()) blocks[pack.start + index] = html;
     }
     maps[id] = blocks.map((html: string) => {
-      const keys = new Set(Array.from(html.matchAll(/data-map="([^"]+)"/gu), (match) => match[1]));
-      // These maps are inserted by insertGymLayouts, outside the static card HTML.
-      if (html.includes('id="boss-')) {
-        for (const [zone, map] of gyms) if (html.includes(`id="${map.ba}"`)) keys.add(zone);
-      }
+      const keys = new Set(Array.from(html.matchAll(/data-(?:map|gym-layout)="([^"]+)"/gu), (match) => match[1]));
       return [...keys];
     });
     sprites[id] = blocks.map((html: string) => [
