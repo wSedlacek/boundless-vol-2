@@ -449,7 +449,7 @@ export const CREDIT_GROUPS: ReadonlyArray<CreditGroup> = [
     kicker: 'Layer 2 · Redux Doctrine',
     title: 'Research & Inspiration',
     intro:
-      'Layer 2 Redux’s 13-Law Doctrine, species kits, ecology, difficulty modes, Battle Scan clarity, and Boundless AI/ability policy goals were informed by quantitative cross-generation study. Inspiration and research here means design lessons and comparative data  -  not imported third-party ROM code, scripts, or assets in the tracked build.',
+      'We compared trainer teams, wild encounters and move availability across ROM hacks, then read creator notes to understand the choices behind them. These projects informed the 13 laws of Redux. Their ROM code, scripts and assets stay with their authors.',
     iconId: 'book',
     tone: 'emerald',
     entries: [
@@ -517,12 +517,42 @@ export const CREDIT_GROUPS: ReadonlyArray<CreditGroup> = [
         tags: ['Field Leads', 'Move/Ability Buffs'],
       },
       {
+        id: 'heartfelt-gold',
+        name: 'Heartfelt Gold',
+        author: 'Trinsic64',
+        version: 'v1.0.15',
+        role: 'Level caps and evolution timing',
+        details:
+          'The Heartfelt Gold guide documents when players can find Starly and Staraptite, when Staravia evolves and when the level cap rises. That example helped us check when a Redux player can actually use a discovery. We now compare encounter locations, evolution requirements, moves and items before each major fight.',
+        url: 'https://github.com/Trinsic64/Heartfelt-Gold/blob/main/Docs/Guides/README.md',
+        urlLabel: 'Heartfelt Gold guides',
+        secondaryUrl:
+          'https://github.com/wSedlacek/bw2-boundless/blob/main/docs/legacy_research/PREP_WINDOW_LEARNINGS.md',
+        secondaryUrlLabel: 'Preparation research',
+        tags: ['Evolution timing', 'Mega Stones', 'Level caps'],
+      },
+      {
+        id: 'unbound-field-guide',
+        name: 'Pokémon Unbound',
+        author: 'Skeli & community authors',
+        version: 'v2.1.1.1',
+        role: 'Battle conditions and difficulty modes',
+        details:
+          'Skeli’s battles prompted us to ask whether a familiar counter still works under a special field effect. We compared team variants using the community trainer and location workbooks collected by jimineybillybob1 in the Pokémon Unbound Field Guide, alongside the Dynamic Pokémon Expansion and Complete FireRed Upgrade data.',
+        url: 'https://github.com/jimineybillybob1/pokemon-unbound-field-guide',
+        urlLabel: 'Unbound Field Guide',
+        secondaryUrl:
+          'https://github.com/wSedlacek/bw2-boundless/blob/main/docs/legacy_research/UNBOUND_HEARTFELT_STATS.md',
+        secondaryUrlLabel: 'Comparison and limitations',
+        tags: ['Field effects', 'Trainer teams', 'Difficulty'],
+      },
+      {
         id: 'community-romhacks',
         name: 'Reference Hacks',
-        author: 'soupercell, Skeli & dekzeh',
+        author: 'soupercell & dekzeh',
         role: 'Cross-Generation Comparative Analysis',
         details:
-          'Radical Red 4.1 (soupercell & JwowSquared): Gen 1–9 kit buffs, signature co-ownership precedent, boss synergy. Pokémon Unbound (Skeli): multi-difficulty scaling. Run & Bun (dekzeh): pivot/bait Challenge composition. Emerald Imperium, Elite Redux, Sterling Silver, Luminescent Platinum, Vintage White+, Emerald Kaizo: difficulty anatomy, ecology ceilings, and unfair-vs-fair matrices. Adapted into Laws 3/4/8/9/11, signature move/ability registries, lean marts, and facility sanitization.',
+          'Radical Red 4.1 (soupercell & JwowSquared): Gen 1–9 kit buffs, signature co-ownership precedent, boss synergy. Run & Bun (dekzeh): pivot/bait Challenge composition. Emerald Imperium, Elite Redux, Sterling Silver, Luminescent Platinum, Vintage White+, Emerald Kaizo: difficulty anatomy, ecology ceilings, and unfair-vs-fair matrices. Adapted into Laws 3/4/8/9/11, signature move/ability registries, lean marts, and facility sanitization.',
         url: 'https://github.com/JwowSquared/Radical-Red-Pokedex',
         urlLabel: 'Radical Red Dex',
         secondaryUrl: 'https://github.com/Skeli789/Dynamic-Pokemon-Expansion',
@@ -553,7 +583,7 @@ export const CREDIT_GROUPS: ReadonlyArray<CreditGroup> = [
     kicker: 'Strategy Guide, LiveSync & Stack',
     title: 'Guide Inspiration & Tooling',
     intro:
-      'Explicit credit for B4Ya’s Boundless Black 2 Community Guide (https://b4yaa.github.io/boundless-black-2/), Trainer Profile docs (https://b4yaa.github.io/boundless-black-2/docs/profile/), and Live Sync technology via BB2-LiveSync (https://github.com/B4Yaa/BB2-LiveSync)  -  alongside every open-source compiler, binary patching tool, emulator, Python package, and JavaScript library powering the build pipeline, headless test harnesses, and this offline PWA.',
+      'B4Ya’s community guide (https://b4yaa.github.io/boundless-black-2/), Trainer Profile documentation (https://b4yaa.github.io/boundless-black-2/docs/profile/) and BB2-LiveSync (https://github.com/B4Yaa/BB2-LiveSync) shaped the companion. The tools below help us build, translate and test it.',
     iconId: 'gear',
     tone: 'violet',
     entries: [
@@ -647,6 +677,32 @@ export const CREDIT_GROUPS: ReadonlyArray<CreditGroup> = [
         tags: ['Svelte 5', 'Vite', 'TypeScript', 'Bun', 'jsQR'],
       },
       {
+        id: 'guide-interface',
+        name: 'Guide Interface',
+        author: 'Open-source contributors',
+        role: 'Navigation, maps and trainer tools',
+        details:
+          'sv-router gives guide pages shareable addresses. TanStack Table and Virtual help display large reference lists. Bits UI supplies accessible controls, Tailwind CSS styles the guide, and Iconify supplies the Lucide icons. Effect and TanStack Query help manage asynchronous work and data loading.',
+        url: 'https://github.com/wSedlacek/bw2-boundless/blob/main/web/package.json',
+        urlLabel: 'Guide dependencies',
+        secondaryUrl: 'https://github.com/wSedlacek/bw2-boundless/pull/90',
+        secondaryUrlLabel: 'Guide and patcher update',
+        tags: ['Svelte', 'TanStack', 'Bits UI', 'Lucide', 'Tailwind CSS'],
+      },
+      {
+        id: 'guide-testing',
+        name: 'Guide Testing',
+        author: 'VoidZero, Vitest & Microsoft',
+        role: 'Builds, benchmarks and browser checks',
+        details:
+          'Vite+ runs the guide build and code checks. Vitest benchmarks search, rendering, save processing and patching. Playwright drives browser checks for navigation, contrast and layout at different screen sizes.',
+        url: 'https://github.com/wSedlacek/bw2-boundless/blob/main/web/BENCHMARKS.md',
+        urlLabel: 'Guide benchmarks',
+        secondaryUrl: 'https://github.com/wSedlacek/bw2-boundless/blob/main/web/scripts/contrast-audit.ts',
+        secondaryUrlLabel: 'Contrast checks',
+        tags: ['Vite+', 'Vitest', 'Playwright'],
+      },
+      {
         id: 'hosting-infra',
         name: 'Hosting',
         author: 'GitHub & Cloudflare',
@@ -668,7 +724,7 @@ export const CREDIT_GROUPS: ReadonlyArray<CreditGroup> = [
     kicker: 'Development Transparency',
     title: 'AI Attributions',
     intro:
-      'Boundless Black 2 Enhanced & Redux, the bw2-3ds 3DS builds, and this Strategy Guide PWA were directed, reviewed, and hardware-tested by William Sedlacek with extensive AI-assisted engineering, auditing, and UI iteration  -  alongside upstream 3DS projects that publish their own AI disclosures.',
+      'William Sedlacek directed the project and made the final balance decisions. Across 50+ rounds of feedback, GPT-6.1 Sol, GPT-6.3 Astra, Claude and Gemini helped challenge assumptions about what players could catch, afford and use before each battle. The in-game trainer AI runs native battle scripts and scoring rules.',
     iconId: 'sparkle',
     tone: 'rose',
     entries: [
@@ -695,6 +751,32 @@ export const CREDIT_GROUPS: ReadonlyArray<CreditGroup> = [
         tags: ['OpenAI', 'GPT-6.1 Sol', 'Audits', 'Verification'],
       },
       {
+        id: 'ai-astra',
+        name: 'GPT-6.3 Astra',
+        author: 'OpenAI',
+        role: 'Redux balance, trainer AI and guide development',
+        details:
+          'Assisted with encounter and reward tuning, checks for accessible counters, and trainer decisions about setup, switching and partner safety. Guide work included interior maps, LiveSync battle controls, the patcher, localization checks and the Redux Methodology charts.',
+        url: 'https://github.com/wSedlacek/bw2-boundless/pull/88',
+        urlLabel: 'Balance and preparation',
+        secondaryUrl: 'https://github.com/wSedlacek/bw2-boundless/pull/89',
+        secondaryUrlLabel: 'Trainer battle decisions',
+        tags: ['Codex', 'Battle AI', 'Redux Methodology'],
+      },
+      {
+        id: 'guide-localization',
+        name: 'Guide Translation',
+        author: 'PokéAPI, Qwen, OpenAI, Apple',
+        role: 'French, Italian, Spanish and Japanese',
+        details:
+          'The guide uses PokéAPI terminology, existing translations and recurring text templates. Local Qwen3 models and GPT-6.3 Astra helped draft translations. Apple Foundation Models reviewed batches of guide text. Automated checks protect numbers and game terms. Some translations still await bilingual review.',
+        url: 'https://github.com/PokeAPI/pokeapi/tree/master/data/v2/csv',
+        urlLabel: 'PokéAPI terminology',
+        secondaryUrl: 'https://github.com/wSedlacek/bw2-boundless/blob/main/web/i18n/README.md',
+        secondaryUrlLabel: 'Translation and review process',
+        tags: ['Qwen3', 'Apple Foundation Models', 'Localization'],
+      },
+      {
         id: 'ai-gemini',
         name: 'Gemini 4 Neon',
         author: 'Google DeepMind',
@@ -708,10 +790,10 @@ export const CREDIT_GROUPS: ReadonlyArray<CreditGroup> = [
       {
         id: 'ai-harnesses',
         name: 'Coding tools',
-        author: 'T3, Antigravity & Cursor',
+        author: 'T3, OpenAI & editor teams',
         role: 'Agentic Development',
         details:
-          'T3 Code orchestrated isolated git worktrees, multi-model delegation, and review loops across bw2-boundless and bw2-3ds; Antigravity and Cursor provided interactive agentic editing environments. Every change is verified by deterministic Python validators, Bun test suites, headless melonDS/Azahar tests, and physical New 3DS XL testing.',
+          'T3 Code coordinated worktrees and review rounds. OpenAI Codex, Antigravity and Cursor supported development. Depending on the change, verification included data validators, guide tests, emulator runs or physical New 3DS XL testing. The individual pull requests record which checks ran.',
         tags: ['T3 Code', 'Antigravity', 'Cursor', 'Human-Directed'],
       },
       {

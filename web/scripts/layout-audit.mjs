@@ -81,6 +81,57 @@ try {
   await journey.close();
   console.log('Cold journey track landing passed');
 
+  // Start outside the guide so we also exercise the first return to its shared header.
+  for (const width of [390, 1280]) {
+    const page = await browser.newPage({ baseURL, viewport: { width, height: 830 }, serviceWorkers: 'block' });
+    await page.goto('/methodology');
+    await page.waitForFunction(() => typeof window.setGuideView === 'function');
+    await page.locator('#methodology-odds figure button').first().waitFor();
+    await page.evaluate(() => document.fonts.ready);
+    for (const [section, clicks] of [
+      ['research', [1, 2, 0]],
+      ['odds', [0, 1, 0, 1]],
+    ]) {
+      const card = page.locator(`#methodology-${section} figure`).last();
+      const geometry = () =>
+        card.evaluate((el) => {
+          const box = (node) => {
+            const { x, y, width, height } = node.getBoundingClientRect();
+            return [x, y + scrollY, width, height].map(Math.round);
+          };
+          return [el, ...el.querySelectorAll('button, figcaption, [aria-live] .bg-muted'), el.nextElementSibling].map(
+            box,
+          );
+        });
+      const initial = await geometry();
+      for (const index of clicks) {
+        await card.locator('button').nth(index).click();
+        assert.deepEqual(await geometry(), initial, `${width}px ${section} option ${index}`);
+      }
+    }
+    for (const view of [
+      'methodology',
+      'guide',
+      'dex',
+      'profile',
+      'ref',
+      'map',
+      'features',
+      'credits',
+      'patcher',
+      'guide',
+    ]) {
+      if (view !== 'methodology') await page.evaluate((next) => window.setGuideView(next), view);
+      await page.waitForFunction((next) => document.documentElement.dataset.view === next, view);
+      for (const selector of ['#tracker-btn', '#journey-dock']) {
+        assert.equal(await page.locator(selector).isVisible(), view === 'guide', `${width}px ${view} ${selector}`);
+      }
+    }
+    await page.locator('#tracker-btn').click();
+    await page.locator('.guide-modal.is-open').waitFor();
+    await page.close();
+  }
+
   for (const width of [320, 390, 720, 768, 1280, 1440]) {
     const page = await browser.newPage({
       baseURL,

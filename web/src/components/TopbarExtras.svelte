@@ -113,7 +113,31 @@
     }
   }
 
-  function openInfoPage(view: 'features' | 'methodology' | 'credits') {
+  const aboutPages = [
+    {
+      view: 'features',
+      key: 'nav.features',
+      label: 'Features',
+      icon: 'icon-[lucide--sparkles]',
+      tone: 'bg-amber-500/15 text-amber-800 dark:text-amber-400',
+    },
+    {
+      view: 'methodology',
+      key: 'nav.methodology',
+      label: 'Methodology',
+      icon: 'icon-[lucide--chart-column]',
+      tone: 'bg-sky-500/15 text-sky-800 dark:text-sky-400',
+    },
+    {
+      view: 'credits',
+      key: 'nav.credits',
+      label: 'Credits & Sources',
+      icon: 'icon-[lucide--book-open]',
+      tone: 'bg-violet-500/15 text-violet-800 dark:text-violet-400',
+    },
+  ] as const;
+
+  function openInfoPage(view: (typeof aboutPages)[number]['view']) {
     closePopovers();
     w().closeAllTopMenus?.();
 
@@ -662,40 +686,31 @@
       >
         About
       </div>
-      <div class="qx-mob-grid grid grid-cols-[repeat(2,_minmax(0,_1fr))] gap-1.5">
-        <Button
-          variant="ghost"
-          size="auto"
-          type="button"
-          class={[`qx-mob-item`, { 'is-on': appState.view === 'features' }]}
-          aria-current={appState.view === 'features' ? 'page' : undefined}
-          onclick={() => openInfoPage('features')}
-        >
-          <span aria-hidden="true" class="ui-ic ui-ic-gold icon-[lucide--sparkles]"></span>
-          <span>{lang ? t('nav.features') : 'Features'}</span>
-        </Button>
-        <Button
-          variant="ghost"
-          size="auto"
-          type="button"
-          class={[`qx-mob-item`, { 'is-on': appState.view === 'methodology' }]}
-          aria-current={appState.view === 'methodology' ? 'page' : undefined}
-          onclick={() => openInfoPage('methodology')}
-        >
-          <span aria-hidden="true" class="ui-ic ui-ic-sky icon-[lucide--chart-column]"></span>
-          <span>{lang ? t('nav.methodology') : 'Methodology'}</span>
-        </Button>
-        <Button
-          variant="ghost"
-          size="auto"
-          type="button"
-          class={[`qx-mob-item`, { 'is-on': appState.view === 'credits' }]}
-          aria-current={appState.view === 'credits' ? 'page' : undefined}
-          onclick={() => openInfoPage('credits')}
-        >
-          <span aria-hidden="true" class="ui-ic ui-ic-sky icon-[lucide--book-open]"></span>
-          <span>{lang ? t('nav.credits') : 'Credits & Sources'}</span>
-        </Button>
+      <div class="grid overflow-hidden rounded-xl border border-solid border-border bg-card">
+        {#each aboutPages as page (page.view)}
+          <Button
+            variant="ghost"
+            size="auto"
+            type="button"
+            class="min-h-12 w-full justify-start gap-3 bg-transparent whitespace-normal rounded-none border-0 border-solid border-border px-3 py-2 text-left text-[13px] font-semibold text-foreground not-last:border-b active:bg-muted aria-[current=page]:bg-amber-500/10"
+            aria-current={appState.view === page.view ? 'page' : undefined}
+            onclick={() => openInfoPage(page.view)}
+          >
+            <span aria-hidden="true" class={['grid size-8 shrink-0 place-items-center rounded-lg', page.tone]}>
+              <span class={[page.icon, 'size-4']}></span>
+            </span>
+            <span class="min-w-0 flex-1">{lang ? t(page.key) : page.label}</span>
+            <span
+              aria-hidden="true"
+              class={[
+                'size-4 shrink-0',
+                appState.view === page.view
+                  ? 'icon-[lucide--check] text-amber-700 dark:text-amber-400'
+                  : 'icon-[lucide--chevron-right] text-muted-foreground',
+              ]}
+            ></span>
+          </Button>
+        {/each}
       </div>
       <div
         class="qx-mob-about-note flex items-start gap-[7px] py-2 px-[9px] rounded-[8px] bg-slate-50 [border:1px_solid_#e2e8f0]"
