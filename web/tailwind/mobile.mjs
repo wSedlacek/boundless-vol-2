@@ -39,7 +39,7 @@ export default [
       // Limit the blur radius on small screens.
       [
         '@media (prefers-reduced-transparency: no-preference) and (forced-colors: none)',
-        [['.site-header::before', '[backdrop-filter:blur(10px)]']],
+        [['@supports not (-webkit-touch-callout: none)', [['.site-header::before', '[backdrop-filter:blur(10px)]']]]],
       ],
       ['.ch-boss-chip, .btt-btn', '[backdrop-filter:none]'],
       ['.cover, .toc-section, .handbook, .ts-section, .chapter, .appendix, .footer', 'pl-5.5 pr-5.5'],
@@ -74,9 +74,8 @@ export default [
       ['.tb-mob-only', 'inline-flex'],
       [
         '.topbar',
-        '[padding:5px_10px_4px] pl-[max(10px,_env(safe-area-inset-left))] pr-[max(10px,_env(safe-area-inset-right))] [border-bottom:0] [box-shadow:none] gap-0',
+        '[--nav-pad:5px] pb-1 pl-[max(10px,_env(safe-area-inset-left))] pr-[max(10px,_env(safe-area-inset-right))] [border-bottom:0] [box-shadow:none] gap-0',
       ],
-      ['@media (display-mode: standalone)', [['.topbar', 'pt-[max(5px,_env(safe-area-inset-top))]']]],
       ['.topbar-row1', 'flex items-center justify-start flex-nowrap gap-1.5 min-h-7'],
       ['.topbar-left', 'mr-auto gap-1.5 min-w-0'],
       ['.topbar-brand', 'text-[12px] tracking-[.04em] min-w-0'],
@@ -149,7 +148,7 @@ export default [
   [
     '@media (max-width: 400px)',
     [
-      ['.topbar', '[padding:5px_8px_4px]'],
+      ['.topbar', 'pl-[max(8px,_env(safe-area-inset-left))] pr-[max(8px,_env(safe-area-inset-right))]'],
       ['.topbar-row1', 'gap-[5px]'],
       ['.tb-link', 'py-0 px-[7px] text-[10.5px] gap-[3px]'],
       ['.tb-link .tb-ico-svg', 'w-3 h-3'],

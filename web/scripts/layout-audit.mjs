@@ -187,6 +187,25 @@ try {
       `${width}px nested header blur`,
     );
 
+    // Safari can change its safe area as browser controls collapse and expand.
+    if (width === 390) {
+      const session = await page.context().newCDPSession(page);
+      const row = page.locator('#app #site-header .topbar-row1');
+      const initialTop = await row.evaluate((el) => el.getBoundingClientRect().top);
+      for (const top of [59, 0]) {
+        await session.send('Emulation.setSafeAreaInsetsOverride', { insets: { top } });
+        await page.waitForFunction((expected) => {
+          const header = document.querySelector('#app #site-header');
+          return (
+            header.querySelector('.topbar-row1').getBoundingClientRect().top === expected &&
+            Math.floor(header.getBoundingClientRect().height) ===
+              Number.parseInt(document.documentElement.style.getPropertyValue('--topbar-h'), 10)
+          );
+        }, initialTop + top);
+      }
+      await session.detach();
+    }
+
     const spacing = await page.locator('#journey-dock').evaluate((dock) => {
       const step = dock.querySelector('.j-step.current');
       const chip = step.getBoundingClientRect();
