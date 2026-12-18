@@ -5771,7 +5771,19 @@ export function mountGuideEngine() {
     );
   }
 
-  function renderTypeDefTable(p) {
+  // Share one grid cell across forms. Only the selected content is exposed,
+  // but the tallest variant sizes the cell at the current width and locale.
+  function formSlot([current, ...others], classes = '') {
+    const variants = new Set(others);
+    variants.delete(current);
+    variants.delete('');
+    if (!variants.size && !current) return '';
+    const layer = (html, hidden) =>
+      `<div class="min-w-0 [grid-area:1/1] ${classes}"${hidden ? ' inert aria-hidden="true" style="visibility:hidden"' : ''}>${html}</div>`;
+    return `<div class="grid min-w-0">${layer(current, false)}${[...variants].map((html) => layer(html, true)).join('')}</div>`;
+  }
+
+  function typeDefContent(p) {
     const g4 = [];
     const g2 = [];
     const gh = [];
@@ -5822,11 +5834,21 @@ export function mountGuideEngine() {
       abNotes.length > 0
         ? `<div class="bp-eff-ab flex items-center gap-1.5 text-[11px] text-blue-900 bg-slate-50 [border-top:1px_solid_#e2e8f0] [border-left:0] [border-right:0] [border-bottom:0] rounded-none py-1.5 px-[11px] mt-0 leading-[1.35]">⚡ <span><b>Ability:</b> ${abNotes.map(esc).join(' · ')}</span></div>`
         : '';
+    return { weakHtml, resHtml, abBox };
+  }
+
+  function renderTypeDefTable(forms) {
+    const panels = forms.map(typeDefContent);
+    const column = (key) =>
+      `<div class="bp-eff-col py-[9px] px-[11px] min-w-0">${formSlot(
+        panels.map((panel) => panel[key]),
+        'flex flex-col gap-1.5',
+      )}</div>`;
     return (
-      `<div class="bp-eff-box bg-white [border:1px_solid_#cbd5e1] rounded-[10px] overflow-hidden flex flex-col"><div class="bp-eff-grid">` +
-      `<div class="bp-eff-col flex flex-col gap-1.5 py-[9px] px-[11px] min-w-0">${weakHtml}</div>` +
-      `<div class="bp-eff-col flex flex-col gap-1.5 py-[9px] px-[11px] min-w-0">${resHtml}</div>` +
-      `</div>${abBox}</div>`
+      `<div class="bp-eff-box bg-white [border:1px_solid_#cbd5e1] rounded-[10px] overflow-hidden shrink-0"><div class="bp-eff-grid">` +
+      column('weakHtml') +
+      column('resHtml') +
+      `</div>${formSlot(panels.map((panel) => panel.abBox))}</div>`
     );
   }
 
@@ -5888,9 +5910,15 @@ export function mountGuideEngine() {
       !tm && bstDelta !== 0
         ? `${p.ob} → <b>${p.st[6]}</b> <span style="color:${bstDelta > 0 ? '#15803d' : '#dc2626'}">(${bstDelta > 0 ? '+' : ''}${bstDelta})</span>`
         : `<b>${bstVal}</b>`;
-    const retypePill = p.r
-      ? `<span class="dex-retype-inline" title="Updated typing in Redux  -  originally ${p.ot.map((ti) => TYPES[ti]).join(' / ')}">✨ Was ${p.ot.map(tpill).join('')}</span>`
-      : '';
+    const siblings = DEX_BY_DEXNUM[p.d] || [];
+    const forms = [p, ...siblings.filter((form) => form.i !== p.i)];
+    const retypePill = formSlot(
+      forms.map((form) =>
+        form.r
+          ? `<span class="dex-retype-inline" title="Updated typing in Redux  -  originally ${form.ot.map((ti) => TYPES[ti]).join(' / ')}">✨ Was ${form.ot.map(tpill).join('')}</span>`
+          : '',
+      ),
+    );
 
     // Biology / Training / Breeding Infobox (Always pinned on Modal Footer!)
     const bi = p.bi || [0, 0, 0, 0, 70, 0, 127, 20, 0, 0, 'None', []];
@@ -6263,14 +6291,17 @@ export function mountGuideEngine() {
     const normUri = MON_IMG[p.s] || 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
     const shinyUri = getShinyImg(p.s) || normUri;
     const initUri = initShiny ? shinyUri : normUri;
-    const catLeft = p.ct ? `📖 ${esc(p.ct)}` : '📖 Pokédex Entry';
-    const catRight = p.dg
-      ? `<span class="dex-flavor-sep text-slate-500 [opacity:.55] font-bold">·</span><span class="dex-flavor-src">Pokémon ${esc(p.dg)}</span>`
-      : '';
-    const catLine = `<div class="dex-flavor-cat flex items-baseline justify-start gap-[5px] flex-wrap text-[10.5px] font-black uppercase tracking-[.05em] text-sky-700 mb-0 leading-[1.25] pr-7"><span>${catLeft}</span>${catRight}</div>`;
-    const descLine = p.ds
-      ? `<p class="dex-flavor-txt">“${esc(p.ds)}”</p>`
-      : '<p class="dex-flavor-txt text-slate-600! dark:text-zinc-300!">No Pokédex entry recorded for this form.</p>';
+    const flavor = (form) => {
+      const catLeft = form.ct ? `📖 ${esc(form.ct)}` : '📖 Pokédex Entry';
+      const catRight = form.dg
+        ? `<span class="dex-flavor-sep text-slate-500 [opacity:.55] font-bold">·</span><span class="dex-flavor-src">Pokémon ${esc(form.dg)}</span>`
+        : '';
+      const catLine = `<div class="dex-flavor-cat flex items-baseline justify-start gap-[5px] flex-wrap text-[10.5px] font-black uppercase tracking-[.05em] text-sky-700 mb-0 leading-[1.25] pr-7"><span>${catLeft}</span>${catRight}</div>`;
+      const descLine = form.ds
+        ? `<p class="dex-flavor-txt">“${esc(form.ds)}”</p>`
+        : '<p class="dex-flavor-txt text-slate-600! dark:text-zinc-300!">No Pokédex entry recorded for this form.</p>';
+      return catLine + descLine;
+    };
     const abLinks = (p.ab || [])
       .filter((a, idx) => a && a !== '--' && (idx !== 1 || a !== p.ab[0]))
       .map((a, idx) => {
@@ -6285,7 +6316,6 @@ export function mountGuideEngine() {
         : '';
     const hasPreEvo = (EVO_PARENTS[p.i] || []).length > 0 && !p.m;
     const hasEvo = _hasEvoFamily(p.i);
-    const siblings = DEX_BY_DEXNUM[p.d] || [];
     const hasForms = siblings.length > 1;
     const findCount = p.lc.length + trApps.length;
 
@@ -6430,7 +6460,7 @@ export function mountGuideEngine() {
           <div class="dex-hero-lead"><div class="dex-hero-types inline-flex items-center gap-1 shrink-0">${p.t.map(tpill).join('')}</div><div class="dex-hero-abs">${abLinks}${msLink}${wildHeldMini}</div></div>
           ${heroChkHtml}
         </div>
-        ${tm ? tmLoadoutHtml : `<div class="dex-flavor-block">${catLine}${descLine}</div>`}
+        ${tm ? tmLoadoutHtml : `<div class="dex-flavor-block">${formSlot(forms.map(flavor), 'flex flex-col gap-[3px]')}</div>`}
       </div>
     </div>
     <div class="dex-cols grid grid-cols-[minmax(0,_0.94fr)_minmax(0,_1.18fr)] gap-3.5 items-stretch flex-[1_1_0] min-h-0">
@@ -6443,7 +6473,7 @@ export function mountGuideEngine() {
         </table>
         </div>
         <div class="bp-sec-hdr text-[12px] font-black text-slate-900 [margin:12px_0_5px] flex items-center justify-between gap-1.5 flex-wrap"><span>🛡 Type Effectiveness (Defensive)</span>${retypePill}</div>
-        ${renderTypeDefTable(p)}
+        ${renderTypeDefTable(forms)}
       </div>
       <div class="dex-col-r">
         <div class="dex-mv-bar flex items-center justify-between gap-2 [margin:0_0_6px] flex-nowrap min-w-0 shrink-0">
@@ -6672,6 +6702,8 @@ export function mountGuideEngine() {
     // Capture Forms/Evo pane scroll BEFORE swapping DOM so clicking forms or evos NEVER resets scroll!
     const prevFPane = gmBody ? gmBody.querySelector('.dex-forms-pane.active') : null;
     const prevFDex = prevFPane ? prevFPane.dataset.formDex || '' : '';
+    const formTop = prevFDex ? Math.max(gmBody.scrollTop, gmMain?.scrollTop || 0) : 0;
+    const statsTop = prevFDex ? gmBody.querySelector('.dex-col-l')?.scrollTop || 0 : 0;
     const prevEPane = gmBody ? gmBody.querySelector('.dex-evo-pane.active') : null;
     const prevLsw = prevFPane || prevEPane ? gmBody.querySelector('.dex-ls-wrap') : null;
     const prevPaneScrollY = prevLsw ? prevLsw.scrollTop : 0;
@@ -6704,7 +6736,8 @@ export function mountGuideEngine() {
       gmFoot.classList.toggle('has-foot', Boolean(fh));
     }
     document.querySelector('#gm-back').style.display = gmHistory.length > 1 ? 'inline-flex' : 'none';
-    const targetTop = typeof restoreScroll === 'number' && restoreScroll > 0 ? restoreScroll : 0;
+    const sameForms = prevFDex && gmBody?.querySelector('.dex-forms-pane.active')?.dataset.formDex === prevFDex;
+    const targetTop = restoreScroll ?? (sameForms ? formTop : 0);
     if (gm) {
       gm.dataset.mtype = mtype || pushEntry?.t || 'tracker';
       if (!wasOpen) {
@@ -6735,9 +6768,10 @@ export function mountGuideEngine() {
       if (!newLsw) {
         return;
       }
-      const newFP = gmBody.querySelector('.dex-forms-pane.active');
       const newEP = gmBody.querySelector('.dex-evo-pane.active');
-      if (newFP && prevFDex && newFP.dataset.formDex === prevFDex) {
+      if (sameForms) {
+        const stats = gmBody.querySelector('.dex-col-l');
+        if (stats) stats.scrollTop = statsTop;
         newLsw.scrollTop = prevPaneScrollY;
         _updateOneScrollEdge(newLsw);
       } else if (newEP && prevEPane) {
