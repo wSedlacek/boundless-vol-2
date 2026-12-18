@@ -26,7 +26,7 @@ describe('Features page completeness', () => {
 
     for (const required of [
       'portable pc',
-      'ui improvements',
+      'battle info hud',
       'instant ui',
       'mega evolve',
       'hex touch',
@@ -65,8 +65,46 @@ describe('Features page completeness', () => {
     );
     expect(n3ds?.entries.some((e) => e.id === 'n3ds-livesync')).toBe(true);
     // Mega Evolve touch UI is Layer 1 Enhanced  -  must not be filed under New 3DS.
-    expect(enhanced?.entries.some((e) => e.id === 'ui-improvements')).toBe(true);
+    expect(enhanced?.entries.some((e) => e.id === 'mega-evolve')).toBe(true);
     expect(n3ds?.entries.some((e) => /mega/i.test(`${e.id} ${e.name}`))).toBe(false);
+  });
+
+  it('lists independent features by name in the appropriate section', () => {
+    const names = (layer: string) =>
+      ALL_FEATURES_FLAT.filter((entry) => entry.layer === layer).map((entry) => entry.name);
+    const enhanced = names('enhanced');
+
+    for (const name of [
+      'Extended SELECT Quick Menu',
+      'Battle Scan',
+      'Redux AI',
+      'Native DexNav',
+      'Strategy Pokédex',
+      'Fast Pokémon Centers',
+      'Full-Party Capture Swap',
+      'Overworld Encounters',
+      'Complete OST',
+      'Definitive Moves',
+      'Instant UI',
+      'Fast Battles',
+      'Quick Save',
+      'Bag Auto-Sort',
+    ]) {
+      expect(enhanced).toContain(name);
+    }
+
+    expect(enhanced).not.toContain('Interactive Strategy Guide');
+    expect(names('redux')).toContain('Interactive Strategy Guide');
+    expect(names('redux')).toContain('Hidden Grottos');
+    expect(names('redux')).toContain('In-Game Trades');
+    expect(names('3ds')).toContain('Sprite Style');
+    expect(ALL_FEATURES_FLAT.find((entry) => entry.id === 'guide-pwa')?.guideHref).toBe('view-guide');
+
+    for (const entry of ALL_FEATURES_FLAT) {
+      expect(entry.name).not.toMatch(
+        /Boundless AI|^SELECT Quick Menu$|HOME Menu CIA from Your Dump|Trainer Profile & Save Tools/,
+      );
+    }
   });
 
   it('has unique feature IDs and features-* section anchors', () => {

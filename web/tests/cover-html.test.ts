@@ -31,7 +31,9 @@ describe('cover-html', () => {
     const html = buildInteractiveCoverHtml(extractCoverStatsHtml(introHtml));
     expect(html).toContain(COVER_SUB);
     expect(html).toContain('Start walkthrough');
-    expect(html).toContain('Map &amp; contents');
+    expect(html).toContain('href="#vol-features"');
+    expect(html).toContain('Features');
+    expect(html).not.toContain('href="#toc"');
     expect(html).toContain('Browse Pokédex');
     expect(html).toContain('class="cover-stats"');
     expect(html).not.toContain('Volume 1 Unova');

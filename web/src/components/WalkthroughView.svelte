@@ -41,8 +41,8 @@
         <span class="min-[351px]:hidden">Start guide</span>
         <span aria-hidden="true" class="icon-[lucide--arrow-right] shrink-0 size-4"></span>
       </Button>
-      <Button href="#toc" {...coverShortcuts.map}>
-        <span aria-hidden="true" class="icon-[lucide--map] shrink-0 size-4"></span> Map &amp; contents
+      <Button href="#vol-features" {...coverShortcuts.features}>
+        <span aria-hidden="true" class="icon-[lucide--sparkles] shrink-0 size-4"></span> Features
       </Button>
       <Button href="#vol2-dex" {...coverShortcuts.dex}>
         Browse Pokédex <span aria-hidden="true" class="icon-[lucide--arrow-right] shrink-0 size-4"></span>
