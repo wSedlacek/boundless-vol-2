@@ -1,0 +1,706 @@
+{
+  "enhanced": {
+    "rom_sha256": "90207e57278fe12ca538a9a78fb3f1a0d32332a166e170358cd43925b140342a",
+    "routes": [
+      975,
+      3.09,
+      17.4,
+      98.8,
+      19.7,
+      9.2,
+      4.3
+    ],
+    "modes": {
+      "Normal": {
+        "bosses": [
+          5.5,
+          88.9,
+          23.1,
+          30.7,
+          25.4,
+          12.0,
+          10.8
+        ],
+        "gyms": [
+          4,
+          5,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6
+        ]
+      },
+      "Challenge": {
+        "bosses": [
+          5.5,
+          90.1,
+          23.1,
+          31.6,
+          25.4,
+          12.0,
+          10.8
+        ],
+        "gyms": [
+          4,
+          5,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6
+        ]
+      }
+    },
+    "species": {
+      "name": "Boundless Black 2 · Gen I–V",
+      "count": 75,
+      "mean": 10.1,
+      "median": 10,
+      "retype": 29.3,
+      "ability": 10.7
+    },
+    "default_routes": 111,
+    "sample": "16ba6599bd796964a195ec6a57d61b00d32b0caabf9750dd99a03d39057532d0"
+  },
+  "redux": {
+    "name": "Redux · Gen I–V",
+    "count": 597,
+    "mean": 36.8,
+    "median": 40,
+    "retype": 29.1,
+    "ability": 95.5
+  },
+  "routes": [
+    {
+      "name": "Redux · Normal",
+      "values": [
+        975,
+        2.54,
+        9.2,
+        98.6,
+        4.6,
+        1.3,
+        4.6
+      ]
+    },
+    {
+      "name": "Redux · Challenge",
+      "values": [
+        975,
+        2.54,
+        11.1,
+        98.7,
+        5.4,
+        1.6,
+        4.8
+      ]
+    },
+    {
+      "name": "Boundless Black 2 · Normal",
+      "values": [
+        975,
+        3.09,
+        17.4,
+        98.8,
+        19.7,
+        9.2,
+        4.3
+      ]
+    },
+    {
+      "name": "Boundless Black 2 · Challenge",
+      "values": [
+        975,
+        3.09,
+        17.4,
+        98.8,
+        19.7,
+        9.2,
+        4.3
+      ]
+    },
+    {
+      "name": "X & Y Legacy · Normal",
+      "values": [
+        192.0,
+        1.91,
+        12.0,
+        18.8,
+        2.2,
+        2.5,
+        0.0
+      ]
+    },
+    {
+      "name": "Renegade Platinum · Normal",
+      "values": [
+        905.0,
+        2.45,
+        18.1,
+        91.2,
+        14.5,
+        2.9,
+        0.8
+      ]
+    },
+    {
+      "name": "Blaze Black 2 Redux 1.4 · Normal",
+      "values": [
+        658.0,
+        3.03,
+        18.9,
+        69.8,
+        14.4,
+        2.5,
+        1.0
+      ]
+    },
+    {
+      "name": "Sterling Silver · Normal",
+      "values": [
+        598.0,
+        2.61,
+        12.0,
+        97.2,
+        18.9,
+        6.0,
+        1.1
+      ]
+    },
+    {
+      "name": "Cascade White 2 · Normal",
+      "values": [
+        691.0,
+        2.72,
+        38.3,
+        57.0,
+        8.0,
+        3.8,
+        1.1
+      ]
+    },
+    {
+      "name": "Radical Red 4.1 · Normal",
+      "values": [
+        381.0,
+        2.91,
+        39.5,
+        91.4,
+        15.6,
+        8.7,
+        3.3
+      ]
+    },
+    {
+      "name": "Radical Red 4.1 · Hardcore",
+      "values": [
+        381.0,
+        3.11,
+        47.3,
+        92.2,
+        16.4,
+        10.4,
+        3.8
+      ]
+    },
+    {
+      "name": "Emerald Kaizo · Normal",
+      "values": [
+        322.0,
+        3.16,
+        82.0,
+        86.1,
+        21.4,
+        2.2,
+        1.3
+      ]
+    },
+    {
+      "name": "Run & Bun · Hardcore",
+      "values": [
+        318.0,
+        4.31,
+        99.6,
+        93.1,
+        20.3,
+        2.1,
+        6.2
+      ]
+    }
+  ],
+  "bosses": [
+    {
+      "name": "Redux · Normal",
+      "values": [
+        4.7,
+        90.1,
+        16.4,
+        40.3,
+        24.9,
+        18.4,
+        8.2
+      ]
+    },
+    {
+      "name": "Redux · Challenge",
+      "values": [
+        4.9,
+        98.0,
+        20.4,
+        43.1,
+        25.3,
+        18.8,
+        8.9
+      ]
+    },
+    {
+      "name": "Boundless Black 2 · Normal",
+      "values": [
+        5.5,
+        88.9,
+        23.1,
+        30.7,
+        25.4,
+        12.0,
+        10.8
+      ]
+    },
+    {
+      "name": "Boundless Black 2 · Challenge",
+      "values": [
+        5.5,
+        90.1,
+        23.1,
+        31.6,
+        25.4,
+        12.0,
+        10.8
+      ]
+    },
+    {
+      "name": "X & Y Legacy",
+      "values": [
+        3.0,
+        35.9,
+        5.1,
+        12.3,
+        15.7,
+        3.2,
+        8.5
+      ]
+    },
+    {
+      "name": "Renegade Platinum",
+      "values": [
+        3.6,
+        63.2,
+        28.1,
+        23.2,
+        22.0,
+        4.1,
+        7.6
+      ]
+    },
+    {
+      "name": "Blaze Black 2 Redux 1.4",
+      "values": [
+        4.1,
+        73.8,
+        16.2,
+        38.5,
+        23.2,
+        7.5,
+        12.4
+      ]
+    },
+    {
+      "name": "Cascade White 2",
+      "values": [
+        3.4,
+        51.7,
+        11.4,
+        20.0,
+        12.8,
+        3.1,
+        4.3
+      ]
+    },
+    {
+      "name": "Sterling Silver",
+      "values": [
+        4.7,
+        64.4,
+        11.8,
+        29.6,
+        21.3,
+        12.9,
+        11.3
+      ]
+    },
+    {
+      "name": "Radical Red 4.1 · Normal",
+      "values": [
+        5.1,
+        96.2,
+        11.4,
+        37.8,
+        25.4,
+        18.3,
+        8.1
+      ]
+    },
+    {
+      "name": "Radical Red 4.1 · Hardcore",
+      "values": [
+        5.4,
+        98.2,
+        12.4,
+        32.8,
+        20.2,
+        15.7,
+        8.4
+      ]
+    },
+    {
+      "name": "Run & Bun · Hardcore",
+      "values": [
+        5.4,
+        100.0,
+        11.0,
+        38.6,
+        19.3,
+        2.8,
+        11.8
+      ]
+    }
+  ],
+  "groups": [
+    {
+      "name": "Legacy Team",
+      "battles": 555,
+      "mean": 23.3,
+      "median": 15,
+      "retype": 0.0,
+      "ability": 50.5
+    },
+    {
+      "name": "Drayano",
+      "battles": 712,
+      "mean": 21.1,
+      "median": 10,
+      "retype": 54.4,
+      "ability": null
+    },
+    {
+      "name": "Buffel Saft",
+      "battles": 228,
+      "mean": 17.6,
+      "median": 15,
+      "retype": 59.6,
+      "ability": null
+    },
+    {
+      "name": "Tactical / Modern",
+      "battles": 645,
+      "mean": 38.9,
+      "median": 30,
+      "retype": 37.2,
+      "ability": 38.6
+    }
+  ],
+  "gyms": [
+    {
+      "mode": "Normal",
+      "sizes": [
+        3,
+        4,
+        4,
+        5,
+        5,
+        5,
+        5,
+        6
+      ]
+    },
+    {
+      "mode": "Challenge",
+      "sizes": [
+        4,
+        5,
+        5,
+        6,
+        6,
+        6,
+        6,
+        6
+      ]
+    }
+  ],
+  "seasons": [
+    [
+      {
+        "name": "Sewaddle",
+        "chance": 25
+      },
+      {
+        "name": "Rookidee",
+        "chance": 21
+      },
+      {
+        "name": "Lechonk",
+        "chance": 14
+      },
+      {
+        "name": "Pidove",
+        "chance": 10
+      },
+      {
+        "name": "Sunkern",
+        "chance": 10
+      },
+      {
+        "name": "Nickit",
+        "chance": 10
+      },
+      {
+        "name": "Applin",
+        "chance": 10
+      }
+    ],
+    [
+      {
+        "name": "Sewaddle",
+        "chance": 30
+      },
+      {
+        "name": "Rookidee",
+        "chance": 21
+      },
+      {
+        "name": "Lechonk",
+        "chance": 14
+      },
+      {
+        "name": "Sunkern",
+        "chance": 10
+      },
+      {
+        "name": "Nickit",
+        "chance": 10
+      },
+      {
+        "name": "Applin",
+        "chance": 10
+      },
+      {
+        "name": "Fidough",
+        "chance": 5
+      }
+    ],
+    [
+      {
+        "name": "Sewaddle",
+        "chance": 30
+      },
+      {
+        "name": "Rookidee",
+        "chance": 21
+      },
+      {
+        "name": "Lechonk",
+        "chance": 14
+      },
+      {
+        "name": "Sunkern",
+        "chance": 10
+      },
+      {
+        "name": "Nickit",
+        "chance": 10
+      },
+      {
+        "name": "Applin",
+        "chance": 10
+      },
+      {
+        "name": "Fidough",
+        "chance": 5
+      }
+    ],
+    [
+      {
+        "name": "Sewaddle",
+        "chance": 30
+      },
+      {
+        "name": "Rookidee",
+        "chance": 21
+      },
+      {
+        "name": "Lechonk",
+        "chance": 14
+      },
+      {
+        "name": "Sunkern",
+        "chance": 10
+      },
+      {
+        "name": "Nickit",
+        "chance": 10
+      },
+      {
+        "name": "Applin",
+        "chance": 10
+      },
+      {
+        "name": "Snom",
+        "chance": 5
+      }
+    ]
+  ],
+  "examples": [
+    {
+      "name": "Charizard",
+      "before": {
+        "stats": [
+          78,
+          84,
+          78,
+          109,
+          85,
+          100
+        ],
+        "types": "Fire/Flying",
+        "abilities": "Blaze"
+      },
+      "after": {
+        "stats": [
+          80,
+          90,
+          78,
+          112,
+          85,
+          100
+        ],
+        "types": "Fire/Dragon",
+        "abilities": "Solar Power / Tough Claws"
+      }
+    },
+    {
+      "name": "Arbok",
+      "before": {
+        "stats": [
+          60,
+          85,
+          69,
+          65,
+          79,
+          80
+        ],
+        "types": "Poison",
+        "abilities": "Intimidate / Shed Skin"
+      },
+      "after": {
+        "stats": [
+          82,
+          110,
+          82,
+          65,
+          90,
+          101
+        ],
+        "types": "Poison/Dark",
+        "abilities": "Intimidate / Strong Jaw"
+      }
+    },
+    {
+      "name": "Beedrill",
+      "before": {
+        "stats": [
+          65,
+          80,
+          40,
+          45,
+          80,
+          75
+        ],
+        "types": "Bug/Poison",
+        "abilities": "Swarm"
+      },
+      "after": {
+        "stats": [
+          80,
+          95,
+          55,
+          40,
+          90,
+          80
+        ],
+        "types": "Bug/Poison",
+        "abilities": "Technician / Sniper"
+      }
+    },
+    {
+      "name": "Archeops",
+      "before": {
+        "stats": [
+          75,
+          140,
+          65,
+          112,
+          65,
+          110
+        ],
+        "types": "Rock/Flying",
+        "abilities": "Defeatist"
+      },
+      "after": {
+        "stats": [
+          75,
+          130,
+          65,
+          100,
+          65,
+          110
+        ],
+        "types": "Rock/Flying",
+        "abilities": "Rock Head / Tough Claws"
+      }
+    }
+  ],
+  "changes": [
+    {
+      "name": "Cut",
+      "source": "Black 2",
+      "before": 50,
+      "after": 65
+    },
+    {
+      "name": "Pounce",
+      "source": "Scarlet / Violet",
+      "before": 50,
+      "after": 65
+    },
+    {
+      "name": "Aerial Ace",
+      "source": "Black 2",
+      "before": 60,
+      "after": 70
+    }
+  ],
+  "learn": [
+    886,
+    429,
+    187,
+    164
+  ],
+  "moves": 301,
+  "species": 1080,
+  "evolutions": 34,
+  "locations": 219,
+  "shops": 33,
+  "trades": 35
+}

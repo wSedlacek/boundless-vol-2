@@ -9364,22 +9364,22 @@
             "max": 6
           },
           {
-            "species": "Lillipup",
+            "species": "Psyduck",
             "min": 5,
             "max": 6
           },
           {
-            "species": "Lillipup",
+            "species": "Machop",
             "min": 5,
             "max": 6
           },
           {
-            "species": "Lillipup",
+            "species": "Psyduck",
             "min": 5,
             "max": 6
           },
           {
-            "species": "Lillipup",
+            "species": "Machop",
             "min": 5,
             "max": 6
           }
@@ -14497,7 +14497,7 @@
             "max": 18
           },
           {
-            "species": "Yamask",
+            "species": "Drilbur",
             "min": 16,
             "max": 18
           },
@@ -14513,7 +14513,7 @@
             "max": 18
           },
           {
-            "species": "Drilbur",
+            "species": "Yamask",
             "min": 16,
             "max": 18
           },
@@ -14523,7 +14523,7 @@
             "max": 18
           },
           {
-            "species": "Drilbur",
+            "species": "Yamask",
             "min": 16,
             "max": 18
           },
@@ -25074,7 +25074,7 @@
             "max": 5
           },
           {
-            "species": "Pidove",
+            "species": "Lechonk",
             "min": 4,
             "max": 5
           },
@@ -25085,7 +25085,7 @@
             "form": 0
           },
           {
-            "species": "Pidove",
+            "species": "Rookidee",
             "min": 4,
             "max": 5
           },
@@ -25340,12 +25340,12 @@
               "max": 5
             },
             {
-              "species": "Lechonk",
+              "species": "Rookidee",
               "min": 3,
               "max": 5
             },
             {
-              "species": "Rookidee",
+              "species": "Lechonk",
               "min": 3,
               "max": 5
             },
@@ -25377,7 +25377,7 @@
               "form": 0
             },
             {
-              "species": "Sewaddle",
+              "species": "Lechonk",
               "min": 3,
               "max": 5
             },
@@ -25387,7 +25387,7 @@
               "max": 5
             },
             {
-              "species": "Sewaddle",
+              "species": "Rookidee",
               "min": 3,
               "max": 5
             },
@@ -25406,12 +25406,12 @@
               "max": 5
             },
             {
-              "species": "Lechonk",
+              "species": "Rookidee",
               "min": 3,
               "max": 5
             },
             {
-              "species": "Rookidee",
+              "species": "Lechonk",
               "min": 3,
               "max": 5
             },
@@ -25443,7 +25443,7 @@
               "form": 0
             },
             {
-              "species": "Sewaddle",
+              "species": "Lechonk",
               "min": 3,
               "max": 5
             },
@@ -25453,7 +25453,7 @@
               "max": 5
             },
             {
-              "species": "Sewaddle",
+              "species": "Rookidee",
               "min": 3,
               "max": 5
             },
@@ -25472,12 +25472,12 @@
               "max": 5
             },
             {
-              "species": "Lechonk",
+              "species": "Rookidee",
               "min": 3,
               "max": 5
             },
             {
-              "species": "Rookidee",
+              "species": "Lechonk",
               "min": 3,
               "max": 5
             },
@@ -25509,7 +25509,7 @@
               "form": 0
             },
             {
-              "species": "Sewaddle",
+              "species": "Lechonk",
               "min": 3,
               "max": 5
             },
@@ -25519,7 +25519,7 @@
               "max": 5
             },
             {
-              "species": "Sewaddle",
+              "species": "Rookidee",
               "min": 3,
               "max": 5
             },
@@ -26507,7 +26507,7 @@
             "max": 6
           },
           {
-            "species": "Budew",
+            "species": "Riolu",
             "min": 4,
             "max": 6
           },
@@ -26522,7 +26522,7 @@
             "max": 6
           },
           {
-            "species": "Cottonee",
+            "species": "Budew",
             "min": 4,
             "max": 6
           },
@@ -26533,7 +26533,7 @@
             "form": 1
           },
           {
-            "species": "Riolu",
+            "species": "Cottonee",
             "min": 4,
             "max": 6
           },

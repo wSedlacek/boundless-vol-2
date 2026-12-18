@@ -220,14 +220,13 @@
       "pokemon": [
         {
           "species": "Patrat",
-          "level": 11,
+          "level": 10,
           "moves": [
             "Work Up",
             "Bite",
-            "Round",
+            "Tackle",
             "Detect"
           ],
-          "item": "Oran Berry",
           "ability": "Analytic"
         },
         {
@@ -250,7 +249,7 @@
             "Payback",
             "Baby-Doll Eyes"
           ],
-          "item": "Oran Berry",
+          "item": "Cheri Berry",
           "ability": "Fluffy"
         },
         {

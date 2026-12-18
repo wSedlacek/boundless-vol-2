@@ -335,10 +335,12 @@ def get_personal_entry_idx(n016: ndspy.narc.NARC, species_id: int, form: int = 0
     base = bytes(n016.files[species_id])
     form_base = struct.unpack_from('<H', base, 28)[0]
     form_cnt  = base[32]
+    if not 0 < form < form_cnt:
+        raise ValueError(f'Invalid form {form} for species {species_id} (form_cnt={form_cnt}, form_base={form_base})')
     if form_base == 0:
         # Cosmetic forms (Sawsbuck, Deerling, Shellos, Gastrodon, Unown, Vivillon, etc.) share base personal stats
         return species_id
-    if form < form_cnt and (form_base + form - 1) < len(n016.files):
+    if (form_base + form - 1) < len(n016.files):
         return form_base + form - 1
     raise ValueError(f'Invalid form {form} for species {species_id} (form_cnt={form_cnt}, form_base={form_base})')
 
@@ -1896,6 +1898,30 @@ def _decode_raw_n092_party(hdr: bytes, party: bytes) -> list[dict]:
     return out
 
 
+CHALLENGE_PARTIES = range(871, 931)
+
+
+def party_signature(party):
+    """Compare gameplay changes independently of encoding, IVs and move order."""
+    return tuple((frozenset(norm_key(m) for m in member['moves']), norm_key(member.get('item') or ''))
+                 for member in party)
+
+
+def challenge_team(tr):
+    """Keep encounter identity, species, ability, level and format fixed."""
+    plan = tr['challenge']
+    if not plan['title'] or not plan['plan'] or len(set(plan['responses'])) < 2:
+        raise ValueError(f"Incomplete challenge tactic tr_{tr['id']}")
+    party = []
+    for mon, edit in zip(tr['pokemon'], plan['sets'], strict=True):
+        if set(edit) != {'moves', 'item'} or not 1 <= len(set(edit['moves'])) == len(edit['moves']) <= 4:
+            raise ValueError(f"Invalid challenge set tr_{tr['id']}")
+        party.append({**mon, **edit})
+    if party_signature(party) == party_signature(tr['pokemon']):
+        raise ValueError(f"Law 19: tr_{tr['id']} must change a move or held item in Challenge")
+    return {**tr, 'pokemon': party, 'format_flag': 3, 'mode': 'Challenge'}
+
+
 def sync_boss_trainer_overrides(
     n092: ndspy.narc.NARC,
     arm9_raw: bytes,
@@ -1955,6 +1981,23 @@ def sync_boss_trainer_overrides(
                 out.extend(b'\x00' * 16)
         n092.files[n092_idx] = bytes(out)
         synced += 1
+
+    # Use genuinely empty trainer records in the gap between Unova and Johto.
+    # Reserve only the party data. No script, progression or map flag points here.
+    trainers_by_id = dict(trainers_by_id)
+    sources = {}
+    for origin, tr in list(trainers_by_id.items()):
+        if not tr.get('challenge'):
+            continue
+        dst = tr['challenge']['party_id']
+        if (dst not in CHALLENGE_PARTIES or dst in trainers_by_id or n091 is None
+                or any(n091.files[dst]) or any(n092.files[dst])):
+            raise ValueError(f'Challenge party record {dst} is not free')
+        alt = challenge_team(tr)
+        alt['money'] = n091.files[origin][17]
+        n091.files[dst], n092.files[dst] = encode_trainer(bytes(n091.files[origin]), alt, lut, n016)
+        trainers_by_id[dst] = alt
+        sources[origin] = dst
 
     # 2. Build complete 1,272-trainer x 3-difficulty Law 12 TR3D table at a/0/9/2[1329]
     tr3d = bytearray(struct.pack('<4sHHII', TR3D_MAGIC, 1, TR3D_TRAINER_COUNT, TR3D_STRIDE, 0))
@@ -2027,6 +2070,12 @@ def sync_boss_trainer_overrides(
                     avg_iv = sum(ivs_k) / 6.0
                     p_b[k * esz] = max(0, min(255, int(round(avg_iv * 255.0 / 31.0))))
                 n092.files[tid] = bytes(p_b)
+
+    for origin, dst in sources.items():
+        target = 16 + (origin * 3 + 2) * 96
+        source = 16 + (dst * 3 + 2) * 96
+        tr3d[target:target + 96] = tr3d[source:source + 96]
+        struct.pack_into('<H', tr3d, target + 14, dst)
 
     while len(n092.files) <= TR3D_FILE_IDX:
         n092.files.append(b'')

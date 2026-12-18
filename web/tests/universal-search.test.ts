@@ -493,6 +493,31 @@ describe('real unpacked guide dataset integration & SSR parity', () => {
     expect(fullIndex.length).toBeGreaterThan(4000);
     expect(buildMs).toBeLessThan(250);
 
+    const marked = fullIndex.filter((entry) => entry.cat === 'trainer' && entry.metaNorm.includes('tough challenging'));
+    expect(marked).toHaveLength(60);
+    expect(marked.filter((entry) => entry.badge?.toLowerCase().includes('miniboss'))).toHaveLength(22);
+    expect(fullIndex.filter((entry) => entry.cat === 'trainer' && entry.badge === 'Specialist')).toHaveLength(70);
+    expect(
+      marked
+        .filter((entry) => entry.badge === 'Miniboss')
+        .map((entry) => entry.uid)
+        .sort(),
+    ).toEqual(['tr:181', 'tr:226', 'tr:738']);
+    expect(marked.find((entry) => entry.uid === 'tr:1265')?.badge).toBe('Tough in Challenge');
+    expect(queryUniversalSearch(fullIndex, 'tr:miniboss').items.some((hit) => hit.entry.uid === 'tr:181')).toBe(true);
+
+    for (const phrase of [
+      'Helping Hand',
+      'Tail Slap',
+      'waste a boosted attack',
+      'Wake-Up Slap',
+      'Knock Off',
+      'Swablu Facade',
+    ]) {
+      expect(queryUniversalSearch(fullIndex, 'tr:' + phrase).items.some((hit) => hit.entry.uid === 'tr:252')).toBe(
+        true,
+      );
+    }
     const r1 = queryUniversalSearch(fullIndex, 'lucario');
 
     expect(r1.items[0]?.entry.title).toBe('Lucario');

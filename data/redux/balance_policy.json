@@ -1,5 +1,6 @@
 {
   "season_retention_pct": 60,
+  "opening_starter_gap_pct": 10,
   "capture_balls": 2,
   "max_mean_earned_levels_per_slot": 20,
   "max_battle_additional_levels": 155,

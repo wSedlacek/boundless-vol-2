@@ -7,6 +7,9 @@ export type Starter = 'none' | 'snivy' | 'tepig' | 'oshawott';
 export type ThemeMode = 'system' | 'light' | 'dark';
 
 export interface DexEntry {
+  rx?: string;
+  wildSplit?: number | null;
+  f?: number;
   i: number;
   d: number;
   n: string;
@@ -46,6 +49,21 @@ export interface DexEntry {
 }
 
 export interface TrainerRec {
+  loadouts?: string;
+  lesson?: string;
+  tough?: {
+    access: string;
+    rest: string;
+    tier: 'miniboss' | 'tough';
+    window: string;
+    prize: string;
+    recovery: boolean;
+    label: string;
+    title: string;
+    tip: string;
+    plan: string;
+    responses: Array<string>;
+  };
   n: string;
   r: string;
   f: string;

@@ -1712,7 +1712,12 @@
           "item": "Life Orb"
         }
       ],
-      "split": 9
+      "split": 9,
+      "lesson": {
+        "slot": 0,
+        "mechanic": "Thunder Wave",
+        "lesson": "Speed control"
+      }
     },
     {
       "id": 44,
@@ -1760,7 +1765,50 @@
           "item": "Sitrus Berry"
         }
       ],
-      "split": 7
+      "split": 7,
+      "victory_item": "Shuca Berry",
+      "victory_location": "Route 22",
+      "challenge": {
+        "party_id": 878,
+        "title": "Hazard pressure",
+        "plan": "Glimmora can lay Stealth Rock and punish physical hits with Toxic Debris. Starmie pressures switches.",
+        "responses": [
+          "Pop the Air Balloon before using a Ground attack.",
+          "Clear hazards or absorb Toxic Spikes with a grounded Poison type."
+        ],
+        "sets": [
+          {
+            "moves": [
+              "Power Gem",
+              "Sludge Wave",
+              "Energy Ball",
+              "Stealth Rock"
+            ],
+            "item": "Air Balloon"
+          },
+          {
+            "moves": [
+              "Surf",
+              "Psychic",
+              "Power Gem",
+              "Rapid Spin"
+            ],
+            "item": ""
+          },
+          {
+            "moves": [
+              "Poison Jab",
+              "Night Slash",
+              "Toxic Spikes",
+              "Knock Off"
+            ],
+            "item": "Sitrus Berry"
+          }
+        ],
+        "window": "Marlon",
+        "tier": "tough",
+        "tactic": "hazards"
+      }
     },
     {
       "id": 45,
@@ -2570,7 +2618,12 @@
           ]
         }
       ],
-      "split": 9
+      "split": 9,
+      "lesson": {
+        "slot": 0,
+        "mechanic": "Stealth Rock",
+        "lesson": "Entry damage"
+      }
     },
     {
       "id": 62,
@@ -3258,7 +3311,12 @@
           ]
         }
       ],
-      "split": 9
+      "split": 9,
+      "lesson": {
+        "slot": 3,
+        "mechanic": "U-turn",
+        "lesson": "Pivoting"
+      }
     },
     {
       "id": 75,
@@ -5501,7 +5559,50 @@
           "item": "Leftovers"
         }
       ],
-      "split": 6
+      "split": 6,
+      "victory_location": "Route 13",
+      "victory_item": "Magnet",
+      "challenge": {
+        "party_id": 897,
+        "title": "Two electric threats",
+        "plan": "Dry Skin deters Water attacks and Levitate keeps Eelektross safe from Ground moves.",
+        "responses": [
+          "Use Ground damage on Heliolisk.",
+          "Use strong neutral attacks on Eelektross."
+        ],
+        "sets": [
+          {
+            "moves": [
+              "Thunderbolt",
+              "Hyper Voice",
+              "Dragon Pulse",
+              "Volt Switch"
+            ],
+            "item": ""
+          },
+          {
+            "moves": [
+              "Double-Edge",
+              "Moonblast",
+              "Wild Charge",
+              "Fake Out"
+            ],
+            "item": ""
+          },
+          {
+            "moves": [
+              "Wild Charge",
+              "Aqua Tail",
+              "Close Combat",
+              "Thrash"
+            ],
+            "item": "Expert Belt"
+          }
+        ],
+        "window": "Drayden",
+        "tier": "miniboss",
+        "tactic": "immunity"
+      }
     },
     {
       "id": 135,
@@ -5865,7 +5966,50 @@
           "item": "Leftovers"
         }
       ],
-      "split": 8
+      "split": 8,
+      "victory_location": "Lostlorn Forest",
+      "victory_item": "Heracronite",
+      "challenge": {
+        "party_id": 892,
+        "title": "Web and blades",
+        "plan": "Return around level 58. Leavanny can lay Sticky Web before Scolipede and Volcarona attack.",
+        "responses": [
+          "Keep a Rock attack ready for Volcarona.",
+          "Use Flying moves on Leavanny."
+        ],
+        "sets": [
+          {
+            "moves": [
+              "X-Scissor",
+              "Leaf Blade",
+              "Sacred Sword",
+              "Sticky Web"
+            ],
+            "item": "Occa Berry"
+          },
+          {
+            "moves": [
+              "Megahorn",
+              "Poison Jab",
+              "Iron Head",
+              "Superpower"
+            ],
+            "item": ""
+          },
+          {
+            "moves": [
+              "Bug Buzz",
+              "Overheat",
+              "Roost",
+              "Giga Drain"
+            ],
+            "item": ""
+          }
+        ],
+        "window": "Unova return",
+        "tier": "miniboss",
+        "tactic": "sticky web"
+      }
     },
     {
       "id": 147,
@@ -6102,7 +6246,12 @@
           ]
         }
       ],
-      "split": 0
+      "split": 0,
+      "lesson": {
+        "slot": 0,
+        "mechanic": "Stun Spore",
+        "lesson": "Paralysis"
+      }
     },
     {
       "id": 176,
@@ -6224,7 +6373,7 @@
       "name": "Lass Molly",
       "mode": "Normal",
       "region": "Unova",
-      "role": "regular",
+      "role": "specialist_route",
       "format_flag": 1,
       "battle_format": "Single",
       "default_ivs": 110,
@@ -6237,7 +6386,7 @@
           "moves": [
             "Absorb",
             "Fairy Wind",
-            "Growth"
+            "Leech Seed"
           ]
         },
         {
@@ -6246,12 +6395,46 @@
           "ability": "Regenerator",
           "moves": [
             "Fairy Wind",
-            "Sweet Kiss",
+            "Echoed Voice",
             "Sweet Scent"
           ]
         }
       ],
-      "split": 0
+      "split": 0,
+      "victory_item": "Oran Berry",
+      "victory_location": "Floccesy Ranch",
+      "challenge": {
+        "party_id": 871,
+        "title": "Seed and switch",
+        "plan": "Cottonee can use Leech Seed and protect itself. Spritzee builds up Echoed Voice.",
+        "responses": [
+          "Switch out to shed the seed.",
+          "Grass types ignore Leech Seed. Pressure Spritzee early."
+        ],
+        "sets": [
+          {
+            "moves": [
+              "Absorb",
+              "Fairy Wind",
+              "Leech Seed",
+              "Protect"
+            ],
+            "item": ""
+          },
+          {
+            "moves": [
+              "Fairy Wind",
+              "Echoed Voice",
+              "Sweet Scent",
+              "Wish"
+            ],
+            "item": ""
+          }
+        ],
+        "window": "Cheren",
+        "tier": "miniboss",
+        "tactic": "drain"
+      }
     },
     {
       "id": 182,
@@ -6285,7 +6468,12 @@
           ]
         }
       ],
-      "split": 0
+      "split": 0,
+      "lesson": {
+        "slot": 1,
+        "mechanic": "Thunder Wave",
+        "lesson": "Speed control"
+      }
     },
     {
       "id": 183,
@@ -7778,7 +7966,12 @@
           ]
         }
       ],
-      "split": 1
+      "split": 1,
+      "lesson": {
+        "slot": 2,
+        "mechanic": "Yawn",
+        "lesson": "Forced switches"
+      }
     },
     {
       "id": 214,
@@ -7994,7 +8187,41 @@
           ]
         }
       ],
-      "split": 6
+      "split": 6,
+      "victory_location": "Route 9",
+      "victory_item": "Shuca Berry",
+      "challenge": {
+        "party_id": 900,
+        "title": "Accelerating steel",
+        "plan": "Revavroom gains Speed behind an Air Balloon. Bisharp turns a physical attacker’s strength against it.",
+        "responses": [
+          "Break the balloon before using Ground moves.",
+          "Use special Fire damage."
+        ],
+        "sets": [
+          {
+            "moves": [
+              "Iron Head",
+              "Gunk Shot",
+              "Zen Headbutt",
+              "Protect"
+            ],
+            "item": "Air Balloon"
+          },
+          {
+            "moves": [
+              "Foul Play",
+              "Iron Head",
+              "Poison Jab",
+              "Thunder Wave"
+            ],
+            "item": ""
+          }
+        ],
+        "window": "Marlon",
+        "tier": "tough",
+        "tactic": "speed boost"
+      }
     },
     {
       "id": 220,
@@ -8195,7 +8422,12 @@
           ]
         }
       ],
-      "split": 1
+      "split": 1,
+      "lesson": {
+        "slot": 2,
+        "mechanic": "Rapid Spin",
+        "lesson": "Hazard removal"
+      }
     },
     {
       "id": 225,
@@ -8225,38 +8457,72 @@
     {
       "id": 226,
       "name": "Twins Tara & Val",
+      "victory_item": "Pecha Berry",
+      "victory_location": "Route 4",
       "mode": "Normal",
       "region": "Unova",
-      "role": "regular",
+      "role": "specialist_route",
       "format_flag": 1,
       "battle_format": "Double",
       "default_ivs": 140,
       "ai_flags": 135,
       "pokemon": [
         {
-          "species": "Gossifleur",
-          "level": 17,
-          "ability": "Cotton Down",
+          "species": "Cleffa",
+          "level": 24,
+          "ability": "Friend Guard",
           "moves": [
-            "Razor Leaf",
-            "Leafage",
-            "Rapid Spin",
-            "Round"
+            "Disarming Voice",
+            "Magical Leaf",
+            "Charm",
+            "Encore"
           ]
         },
         {
           "species": "Petilil",
-          "level": 17,
+          "level": 24,
           "ability": "Triage",
           "moves": [
-            "Magical Leaf",
-            "Alluring Voice",
+            "Mega Drain",
+            "Disarming Voice",
             "Synthesis",
-            "Sleep Powder"
+            "Baby-Doll Eyes"
           ]
         }
       ],
-      "split": 1
+      "split": 3,
+      "challenge": {
+        "party_id": 874,
+        "title": "Protect the healer",
+        "plan": "Friend Guard supports Petilil while Triage gives Mega Drain priority.",
+        "responses": [
+          "Concentrate attacks on Cleffa.",
+          "Use a Poison attack on Petilil before it can keep healing."
+        ],
+        "sets": [
+          {
+            "moves": [
+              "Disarming Voice",
+              "Magical Leaf",
+              "Charm",
+              "Protect"
+            ],
+            "item": "Oran Berry"
+          },
+          {
+            "moves": [
+              "Mega Drain",
+              "Disarming Voice",
+              "Synthesis",
+              "Baby-Doll Eyes"
+            ],
+            "item": ""
+          }
+        ],
+        "window": "Elesa",
+        "tier": "miniboss",
+        "tactic": "friend guard"
+      }
     },
     {
       "id": 227,
@@ -9157,7 +9423,41 @@
           ]
         }
       ],
-      "split": 3
+      "split": 3,
+      "victory_location": "Route 5",
+      "victory_item": "Sitrus Berry",
+      "challenge": {
+        "party_id": 890,
+        "title": "Cover fire",
+        "plan": "Swablu can boost Minccino’s five-hit Tail Slap with Helping Hand.",
+        "responses": [
+          "Use Protect to waste a boosted attack.",
+          "Target Minccino with Fighting damage first."
+        ],
+        "sets": [
+          {
+            "moves": [
+              "Tail Slap",
+              "Wake-Up Slap",
+              "U-turn",
+              "Knock Off"
+            ],
+            "item": ""
+          },
+          {
+            "moves": [
+              "Disarming Voice",
+              "Dual Wingbeat",
+              "Take Down",
+              "Helping Hand"
+            ],
+            "item": ""
+          }
+        ],
+        "window": "Clay",
+        "tier": "miniboss",
+        "tactic": "multi-hit support"
+      }
     },
     {
       "id": 253,
@@ -9229,7 +9529,12 @@
           ]
         }
       ],
-      "split": 3
+      "split": 3,
+      "lesson": {
+        "slot": 0,
+        "mechanic": "Stun Spore",
+        "lesson": "Paralysis"
+      }
     },
     {
       "id": 255,
@@ -9265,7 +9570,12 @@
           ]
         }
       ],
-      "split": 3
+      "split": 3,
+      "lesson": {
+        "slot": 1,
+        "mechanic": "Toxic",
+        "lesson": "Escalating poison"
+      }
     },
     {
       "id": 256,
@@ -9337,7 +9647,41 @@
           ]
         }
       ],
-      "split": 3
+      "split": 3,
+      "victory_location": "Route 16",
+      "victory_item": "Chople Berry",
+      "challenge": {
+        "party_id": 889,
+        "title": "Protect the striker",
+        "plan": "Shieldon slows targets so Zangoose can land its coverage punches first.",
+        "responses": [
+          "Focus on Zangoose.",
+          "Use Fighting moves against Shieldon."
+        ],
+        "sets": [
+          {
+            "moves": [
+              "Double Hit",
+              "Brick Break",
+              "Fire Punch",
+              "Ice Punch"
+            ],
+            "item": ""
+          },
+          {
+            "moves": [
+              "Iron Head",
+              "AncientPower",
+              "Rock Tomb",
+              "Protect"
+            ],
+            "item": "Oran Berry"
+          }
+        ],
+        "window": "Elesa",
+        "tier": "tough",
+        "tactic": "speed drops"
+      }
     },
     {
       "id": 258,
@@ -9445,7 +9789,12 @@
           ]
         }
       ],
-      "split": 3
+      "split": 3,
+      "lesson": {
+        "slot": 0,
+        "mechanic": "U-turn",
+        "lesson": "Pivoting"
+      }
     },
     {
       "id": 261,
@@ -9481,7 +9830,12 @@
           ]
         }
       ],
-      "split": 3
+      "split": 3,
+      "lesson": {
+        "slot": 1,
+        "mechanic": "Toxic",
+        "lesson": "Escalating poison"
+      }
     },
     {
       "id": 262,
@@ -9625,7 +9979,12 @@
           ]
         }
       ],
-      "split": 3
+      "split": 3,
+      "lesson": {
+        "slot": 0,
+        "mechanic": "FirstImpression",
+        "lesson": "Opening priority"
+      }
     },
     {
       "id": 266,
@@ -9697,7 +10056,41 @@
           ]
         }
       ],
-      "split": 3
+      "split": 3,
+      "victory_item": "Mystic Water",
+      "victory_location": "Route 6",
+      "challenge": {
+        "party_id": 875,
+        "title": "Rain relay",
+        "plan": "Castform sets rain to strengthen Water moves. Brionne can use Flip Turn to return to Castform.",
+        "responses": [
+          "Replace the rain or stall it out.",
+          "Resist Water and hit Brionne with an Electric move."
+        ],
+        "sets": [
+          {
+            "moves": [
+              "Rain Dance",
+              "Hydro Pump",
+              "Fire Blast",
+              "Blizzard"
+            ],
+            "item": "Damp Rock"
+          },
+          {
+            "moves": [
+              "BubbleBeam",
+              "Flip Turn",
+              "Hyper Voice",
+              "Toxic"
+            ],
+            "item": ""
+          }
+        ],
+        "window": "Skyla",
+        "tier": "tough",
+        "tactic": "rain"
+      }
     },
     {
       "id": 268,
@@ -9780,7 +10173,12 @@
           ]
         }
       ],
-      "split": 5
+      "split": 5,
+      "lesson": {
+        "slot": 2,
+        "mechanic": "Roost",
+        "lesson": "Recovery"
+      }
     },
     {
       "id": 270,
@@ -9935,7 +10333,12 @@
           ]
         }
       ],
-      "split": 5
+      "split": 5,
+      "lesson": {
+        "slot": 1,
+        "mechanic": "Will-O-Wisp",
+        "lesson": "Burns"
+      }
     },
     {
       "id": 274,
@@ -9971,7 +10374,41 @@
           ]
         }
       ],
-      "split": 5
+      "split": 5,
+      "victory_item": "Pecha Berry",
+      "victory_location": "Route 7",
+      "challenge": {
+        "party_id": 876,
+        "title": "Poison pressure",
+        "plan": "Gumshoos can poison a target for Seviper’s Merciless and Venoshock. Switching risks Stakeout.",
+        "responses": [
+          "Keep a Steel type in front.",
+          "Use a Pecha Berry or remove Seviper first."
+        ],
+        "sets": [
+          {
+            "moves": [
+              "Toxic",
+              "Stomping Tantrum",
+              "Seed Bomb",
+              "Zen Headbutt"
+            ],
+            "item": ""
+          },
+          {
+            "moves": [
+              "Sludge Bomb",
+              "Venoshock",
+              "Stomping Tantrum",
+              "Knock Off"
+            ],
+            "item": "Black Sludge"
+          }
+        ],
+        "window": "Skyla",
+        "tier": "miniboss",
+        "tactic": "poison"
+      }
     },
     {
       "id": 275,
@@ -10080,7 +10517,12 @@
           ]
         }
       ],
-      "split": 5
+      "split": 5,
+      "lesson": {
+        "slot": 1,
+        "mechanic": "Fake Out",
+        "lesson": "Opening flinch"
+      }
     },
     {
       "id": 278,
@@ -10257,7 +10699,12 @@
           ]
         }
       ],
-      "split": 8
+      "split": 8,
+      "lesson": {
+        "slot": 1,
+        "mechanic": "Rock Tomb",
+        "lesson": "Speed control"
+      }
     },
     {
       "id": 282,
@@ -10617,7 +11064,41 @@
           ]
         }
       ],
-      "split": 6
+      "split": 6,
+      "victory_item": "Cheri Berry",
+      "victory_location": "Route 12",
+      "challenge": {
+        "party_id": 877,
+        "title": "Speed control",
+        "plan": "Plusle can slow a threat while Roserade poisons a target for Venoshock. Lightningrod draws single-target Electric moves.",
+        "responses": [
+          "Stop Plusle with a Ground attack.",
+          "Hit Roserade with a Flying move before it can use Toxic."
+        ],
+        "sets": [
+          {
+            "moves": [
+              "Thunderbolt",
+              "Flamethrower",
+              "Thunder Wave",
+              "Signal Beam"
+            ],
+            "item": "Shuca Berry"
+          },
+          {
+            "moves": [
+              "Energy Ball",
+              "Aura Sphere",
+              "Venoshock",
+              "Toxic"
+            ],
+            "item": ""
+          }
+        ],
+        "window": "Drayden",
+        "tier": "tough",
+        "tactic": "paralysis"
+      }
     },
     {
       "id": 292,
@@ -10689,7 +11170,41 @@
           ]
         }
       ],
-      "split": 3
+      "split": 3,
+      "victory_location": "Route 5",
+      "victory_item": "Cheri Berry",
+      "challenge": {
+        "party_id": 891,
+        "title": "Seed and drain",
+        "plan": "Pumpkaboo can seed a target. Roselia can use Toxic to double Venoshock’s power.",
+        "responses": [
+          "Switch to clear the seed.",
+          "Save a Flying attack for Roselia."
+        ],
+        "sets": [
+          {
+            "moves": [
+              "Shadow Ball",
+              "Magical Leaf",
+              "Leech Seed",
+              "Shadow Sneak"
+            ],
+            "item": ""
+          },
+          {
+            "moves": [
+              "Mega Drain",
+              "Venoshock",
+              "Toxic",
+              "Extrasensory"
+            ],
+            "item": "Pecha Berry"
+          }
+        ],
+        "window": "Clay",
+        "tier": "tough",
+        "tactic": "drain"
+      }
     },
     {
       "id": 294,
@@ -10737,7 +11252,12 @@
           ]
         }
       ],
-      "split": 6
+      "split": 6,
+      "lesson": {
+        "slot": 2,
+        "mechanic": "Volt Switch",
+        "lesson": "Pivoting"
+      }
     },
     {
       "id": 295,
@@ -10784,7 +11304,12 @@
           ]
         }
       ],
-      "split": 6
+      "split": 6,
+      "lesson": {
+        "slot": 2,
+        "mechanic": "Swords Dance",
+        "lesson": "Physical setup"
+      }
     },
     {
       "id": 296,
@@ -10856,7 +11381,12 @@
           ]
         }
       ],
-      "split": 3
+      "split": 3,
+      "lesson": {
+        "slot": 1,
+        "mechanic": "Sucker Punch",
+        "lesson": "Conditional priority"
+      }
     },
     {
       "id": 298,
@@ -11037,7 +11567,12 @@
           ]
         }
       ],
-      "split": 6
+      "split": 6,
+      "lesson": {
+        "slot": 1,
+        "mechanic": "Will-O-Wisp",
+        "lesson": "Burns"
+      }
     },
     {
       "id": 304,
@@ -11121,7 +11656,12 @@
           ]
         }
       ],
-      "split": 6
+      "split": 6,
+      "lesson": {
+        "slot": 0,
+        "mechanic": "Stealth Rock",
+        "lesson": "Entry damage"
+      }
     },
     {
       "id": 306,
@@ -11193,7 +11733,12 @@
           ]
         }
       ],
-      "split": 7
+      "split": 7,
+      "lesson": {
+        "slot": 0,
+        "mechanic": "Icy Wind",
+        "lesson": "Speed control"
+      }
     },
     {
       "id": 312,
@@ -11229,7 +11774,41 @@
           ]
         }
       ],
-      "split": 6
+      "split": 6,
+      "victory_location": "Route 21",
+      "victory_item": "Mystic Water",
+      "challenge": {
+        "party_id": 902,
+        "title": "Cut and flood",
+        "plan": "Sharpness powers Veluza’s cuts. A healthy Jellicent hits hard with Water Spout.",
+        "responses": [
+          "Chip Jellicent before it moves.",
+          "Use Grass attacks against both."
+        ],
+        "sets": [
+          {
+            "moves": [
+              "Aqua Cutter",
+              "Psycho Cut",
+              "Night Slash",
+              "Flip Turn"
+            ],
+            "item": ""
+          },
+          {
+            "moves": [
+              "Water Spout",
+              "Ominous Wind",
+              "Energy Ball",
+              "Sludge Wave"
+            ],
+            "item": "Mystic Water"
+          }
+        ],
+        "window": "Marlon",
+        "tier": "tough",
+        "tactic": "full HP"
+      }
     },
     {
       "id": 314,
@@ -11265,7 +11844,41 @@
           ]
         }
       ],
-      "split": 5
+      "split": 5,
+      "victory_location": "Undella Bay",
+      "victory_item": "Wacan Berry",
+      "challenge": {
+        "party_id": 898,
+        "title": "Break the screen",
+        "plan": "Psychic Fangs breaks screens. Mantine can absorb Water attacks.",
+        "responses": [
+          "Hit Bruxish with Dark damage.",
+          "Use Electric damage against Mantine."
+        ],
+        "sets": [
+          {
+            "moves": [
+              "Wave Crash",
+              "Psychic Fangs",
+              "Crunch",
+              "Ice Fang"
+            ],
+            "item": ""
+          },
+          {
+            "moves": [
+              "Surf",
+              "Air Slash",
+              "Ice Beam",
+              "Roost"
+            ],
+            "item": "Wacan Berry"
+          }
+        ],
+        "window": "Drayden",
+        "tier": "tough",
+        "tactic": "screen removal"
+      }
     },
     {
       "id": 315,
@@ -11301,7 +11914,12 @@
           ]
         }
       ],
-      "split": 5
+      "split": 5,
+      "lesson": {
+        "slot": 1,
+        "mechanic": "Toxic",
+        "lesson": "Escalating poison"
+      }
     },
     {
       "id": 316,
@@ -11373,7 +11991,12 @@
           ]
         }
       ],
-      "split": 5
+      "split": 5,
+      "lesson": {
+        "slot": 1,
+        "mechanic": "Knock Off",
+        "lesson": "Item removal"
+      }
     },
     {
       "id": 318,
@@ -11553,7 +12176,12 @@
           ]
         }
       ],
-      "split": 6
+      "split": 6,
+      "lesson": {
+        "slot": 1,
+        "mechanic": "Toxic",
+        "lesson": "Escalating poison"
+      }
     },
     {
       "id": 328,
@@ -11589,7 +12217,12 @@
           ]
         }
       ],
-      "split": 6
+      "split": 6,
+      "lesson": {
+        "slot": 1,
+        "mechanic": "Knock Off",
+        "lesson": "Item removal"
+      }
     },
     {
       "id": 329,
@@ -11625,7 +12258,12 @@
           ]
         }
       ],
-      "split": 6
+      "split": 6,
+      "lesson": {
+        "slot": 0,
+        "mechanic": "Intimidate",
+        "lesson": "Attack control"
+      }
     },
     {
       "id": 330,
@@ -11734,7 +12372,12 @@
           ]
         }
       ],
-      "split": 7
+      "split": 7,
+      "lesson": {
+        "slot": 1,
+        "mechanic": "Will-O-Wisp",
+        "lesson": "Burns"
+      }
     },
     {
       "id": 334,
@@ -11842,7 +12485,41 @@
           ]
         }
       ],
-      "split": 6
+      "split": 6,
+      "victory_location": "Village Bridge",
+      "victory_item": "Rindo Berry",
+      "challenge": {
+        "party_id": 899,
+        "title": "Rocks and revenge",
+        "plan": "Rhydon taxes switches with rocks before Sandslash covers Flying types.",
+        "responses": [
+          "Use special Water attacks.",
+          "Remove hazards before rotating your team."
+        ],
+        "sets": [
+          {
+            "moves": [
+              "High Horsepower",
+              "Stone Edge",
+              "Brick Break",
+              "Stealth Rock"
+            ],
+            "item": "Rindo Berry"
+          },
+          {
+            "moves": [
+              "Earthquake",
+              "Rock Slide",
+              "Rapid Spin",
+              "X-Scissor"
+            ],
+            "item": ""
+          }
+        ],
+        "window": "Drayden",
+        "tier": "tough",
+        "tactic": "hazards"
+      }
     },
     {
       "id": 337,
@@ -11860,7 +12537,7 @@
           "level": 60,
           "ability": "Drought",
           "moves": [
-            "Overheat",
+            "Flamethrower",
             "Moonblast",
             "Energy Ball",
             "Incinerate"
@@ -11882,14 +12559,57 @@
           "level": 60,
           "ability": "Psychic Surge",
           "moves": [
-            "Overheat",
+            "Flamethrower",
             "Future Sight",
             "Hyper Voice",
             "Focus Blast"
           ]
         }
       ],
-      "split": 9
+      "split": 9,
+      "victory_location": "Route 3",
+      "victory_item": "Charcoal",
+      "challenge": {
+        "party_id": 908,
+        "title": "Drought relay",
+        "plan": "Ninetales brings sun for Flareon. Delphox can block priority with Psychic Terrain.",
+        "responses": [
+          "Change the weather before using Water attacks.",
+          "Use Ground damage against Flareon."
+        ],
+        "sets": [
+          {
+            "moves": [
+              "Flamethrower",
+              "Energy Ball",
+              "Moonblast",
+              "Will-O-Wisp"
+            ],
+            "item": ""
+          },
+          {
+            "moves": [
+              "Flare Blitz",
+              "Iron Tail",
+              "Superpower",
+              "Protect"
+            ],
+            "item": ""
+          },
+          {
+            "moves": [
+              "Mystical Fire",
+              "Future Sight",
+              "Shadow Ball",
+              "Light Screen"
+            ],
+            "item": ""
+          }
+        ],
+        "window": "Unova east",
+        "tier": "miniboss",
+        "tactic": "sun"
+      }
     },
     {
       "id": 338,
@@ -11925,7 +12645,12 @@
           ]
         }
       ],
-      "split": 6
+      "split": 6,
+      "lesson": {
+        "slot": 0,
+        "mechanic": "Fake Out",
+        "lesson": "Opening flinch"
+      }
     },
     {
       "id": 339,
@@ -12211,7 +12936,12 @@
           "item": "Lum Berry"
         }
       ],
-      "split": 7
+      "split": 7,
+      "lesson": {
+        "slot": 2,
+        "mechanic": "Knock Off",
+        "lesson": "Item removal"
+      }
     },
     {
       "id": 354,
@@ -13013,7 +13743,12 @@
           ]
         }
       ],
-      "split": 5
+      "split": 5,
+      "lesson": {
+        "slot": 1,
+        "mechanic": "Rock Tomb",
+        "lesson": "Speed control"
+      }
     },
     {
       "id": 387,
@@ -13404,7 +14139,12 @@
           ]
         }
       ],
-      "split": 9
+      "split": 9,
+      "lesson": {
+        "slot": 1,
+        "mechanic": "FirstImpression",
+        "lesson": "Opening priority"
+      }
     },
     {
       "id": 397,
@@ -13592,7 +14332,12 @@
           ]
         }
       ],
-      "split": 9
+      "split": 9,
+      "lesson": {
+        "slot": 1,
+        "mechanic": "Dragon Dance",
+        "lesson": "Speed and Attack"
+      }
     },
     {
       "id": 401,
@@ -13719,7 +14464,12 @@
           ]
         }
       ],
-      "split": 9
+      "split": 9,
+      "lesson": {
+        "slot": 2,
+        "mechanic": "Intimidate",
+        "lesson": "Attack control"
+      }
     },
     {
       "id": 403,
@@ -13779,7 +14529,12 @@
           "item": "Expert Belt"
         }
       ],
-      "split": 9
+      "split": 9,
+      "lesson": {
+        "slot": 0,
+        "mechanic": "Sucker Punch",
+        "lesson": "Conditional priority"
+      }
     },
     {
       "id": 404,
@@ -13918,7 +14673,12 @@
           ]
         }
       ],
-      "split": 9
+      "split": 9,
+      "lesson": {
+        "slot": 0,
+        "mechanic": "Stealth Rock",
+        "lesson": "Entry damage"
+      }
     },
     {
       "id": 406,
@@ -14291,7 +15051,12 @@
           "item": "Leftovers"
         }
       ],
-      "split": 9
+      "split": 9,
+      "lesson": {
+        "slot": 1,
+        "mechanic": "Thunder Wave",
+        "lesson": "Speed control"
+      }
     },
     {
       "id": 412,
@@ -14582,7 +15347,12 @@
           ]
         }
       ],
-      "split": 9
+      "split": 9,
+      "lesson": {
+        "slot": 0,
+        "mechanic": "Toxic Spikes",
+        "lesson": "Poison hazards"
+      }
     },
     {
       "id": 417,
@@ -14698,7 +15468,12 @@
           ]
         }
       ],
-      "split": 9
+      "split": 9,
+      "lesson": {
+        "slot": 1,
+        "mechanic": "Icy Wind",
+        "lesson": "Speed control"
+      }
     },
     {
       "id": 419,
@@ -14756,7 +15531,12 @@
           ]
         }
       ],
-      "split": 9
+      "split": 9,
+      "lesson": {
+        "slot": 0,
+        "mechanic": "Rock Tomb",
+        "lesson": "Speed control"
+      }
     },
     {
       "id": 420,
@@ -15154,7 +15934,12 @@
           "item": "Heavy-Duty Boots"
         }
       ],
-      "split": 9
+      "split": 9,
+      "lesson": {
+        "slot": 1,
+        "mechanic": "Icy Wind",
+        "lesson": "Speed control"
+      }
     },
     {
       "id": 426,
@@ -15556,7 +16341,12 @@
           "item": "Sitrus Berry"
         }
       ],
-      "split": 7
+      "split": 7,
+      "lesson": {
+        "slot": 0,
+        "mechanic": "FirstImpression",
+        "lesson": "Opening priority"
+      }
     },
     {
       "id": 437,
@@ -15884,7 +16674,12 @@
           ]
         }
       ],
-      "split": 8
+      "split": 8,
+      "lesson": {
+        "slot": 0,
+        "mechanic": "Toxic Spikes",
+        "lesson": "Poison hazards"
+      }
     },
     {
       "id": 446,
@@ -16463,7 +17258,12 @@
           ]
         }
       ],
-      "split": 2
+      "split": 2,
+      "lesson": {
+        "slot": 0,
+        "mechanic": "Yawn",
+        "lesson": "Forced switches"
+      }
     },
     {
       "id": 462,
@@ -16536,7 +17336,41 @@
           ]
         }
       ],
-      "split": 2
+      "split": 2,
+      "victory_item": "Cheri Berry",
+      "victory_location": "Castelia Sewers",
+      "challenge": {
+        "party_id": 873,
+        "title": "Slow retaliation",
+        "plan": "Magnemite can set Light Screen. Both attackers get Analytic when they move last.",
+        "responses": [
+          "Use a physical Ground attack on Magnemite.",
+          "Finish Elgyem with a faster Dark attack."
+        ],
+        "sets": [
+          {
+            "moves": [
+              "Shock Wave",
+              "Flash Cannon",
+              "Thunder Wave",
+              "Light Screen"
+            ],
+            "item": ""
+          },
+          {
+            "moves": [
+              "Psybeam",
+              "Headbutt",
+              "Confusion",
+              "Reflect"
+            ],
+            "item": "Oran Berry"
+          }
+        ],
+        "window": "Burgh",
+        "tier": "miniboss",
+        "tactic": "screens"
+      }
     },
     {
       "id": 464,
@@ -16603,7 +17437,12 @@
           ]
         }
       ],
-      "split": 2
+      "split": 2,
+      "lesson": {
+        "slot": 0,
+        "mechanic": "Rapid Spin",
+        "lesson": "Hazard removal"
+      }
     },
     {
       "id": 466,
@@ -16675,7 +17514,41 @@
           ]
         }
       ],
-      "split": 5
+      "split": 5,
+      "victory_location": "Reversal Mountain",
+      "victory_item": "Sharp Beak",
+      "challenge": {
+        "party_id": 896,
+        "title": "Scout and finish",
+        "plan": "Cyclizar can pivot out of a bad matchup. Unfezant can pick off a weakened target with priority.",
+        "responses": [
+          "Resist Normal attacks with Steel.",
+          "Keep an Electric move for Unfezant."
+        ],
+        "sets": [
+          {
+            "moves": [
+              "Outrage",
+              "Double-Edge",
+              "Iron Head",
+              "U-turn"
+            ],
+            "item": ""
+          },
+          {
+            "moves": [
+              "Slash",
+              "Dual Wingbeat",
+              "Night Slash",
+              "Quick Attack"
+            ],
+            "item": "Sharp Beak"
+          }
+        ],
+        "window": "Drayden",
+        "tier": "tough",
+        "tactic": "pivot"
+      }
     },
     {
       "id": 468,
@@ -16711,7 +17584,12 @@
           ]
         }
       ],
-      "split": 5
+      "split": 5,
+      "lesson": {
+        "slot": 0,
+        "mechanic": "Toxic Spikes",
+        "lesson": "Poison hazards"
+      }
     },
     {
       "id": 469,
@@ -16747,7 +17625,41 @@
           ]
         }
       ],
-      "split": 6
+      "split": 6,
+      "victory_location": "Seaside Cave",
+      "victory_item": "Chople Berry",
+      "challenge": {
+        "party_id": 901,
+        "title": "Punish stat drops",
+        "plan": "Defiant punishes Intimidate leads. Scrafty lowers Attack when it enters.",
+        "responses": [
+          "Open with special damage.",
+          "Keep Fairy coverage for Scrafty."
+        ],
+        "sets": [
+          {
+            "moves": [
+              "Night Slash",
+              "Double-Edge",
+              "Close Combat",
+              "Knock Off"
+            ],
+            "item": ""
+          },
+          {
+            "moves": [
+              "Foul Play",
+              "Hi Jump Kick",
+              "Outrage",
+              "Crunch"
+            ],
+            "item": "Chople Berry"
+          }
+        ],
+        "window": "Marlon",
+        "tier": "miniboss",
+        "tactic": "stat drops"
+      }
     },
     {
       "id": 470,
@@ -16930,7 +17842,12 @@
           ]
         }
       ],
-      "split": 8
+      "split": 8,
+      "lesson": {
+        "slot": 0,
+        "mechanic": "Stealth Rock",
+        "lesson": "Entry damage"
+      }
     },
     {
       "id": 477,
@@ -17051,7 +17968,50 @@
           "item": "Lum Berry"
         }
       ],
-      "split": 8
+      "split": 8,
+      "victory_item": "Wacan Berry",
+      "victory_location": "Route 23",
+      "challenge": {
+        "party_id": 879,
+        "title": "Rain and Thunder",
+        "plan": "Swanna brings rain with Drizzle and can use U-turn to bring in Galvantula for Thunder.",
+        "responses": [
+          "Replace rain before facing Galvantula.",
+          "Switch a Ground type into Thunder and watch for Energy Ball."
+        ],
+        "sets": [
+          {
+            "moves": [
+              "Moonblast",
+              "Light Screen",
+              "Psyshock",
+              "Shadow Ball"
+            ],
+            "item": ""
+          },
+          {
+            "moves": [
+              "Surf",
+              "Air Slash",
+              "Ice Beam",
+              "U-turn"
+            ],
+            "item": "Damp Rock"
+          },
+          {
+            "moves": [
+              "Bug Buzz",
+              "Thunder",
+              "Energy Ball",
+              "Volt Switch"
+            ],
+            "item": "Lum Berry"
+          }
+        ],
+        "window": "Unova League",
+        "tier": "tough",
+        "tactic": "rain"
+      }
     },
     {
       "id": 480,
@@ -17099,7 +18059,12 @@
           "item": "Sitrus Berry"
         }
       ],
-      "split": 8
+      "split": 8,
+      "lesson": {
+        "slot": 1,
+        "mechanic": "Sucker Punch",
+        "lesson": "Conditional priority"
+      }
     },
     {
       "id": 481,
@@ -17540,7 +18505,50 @@
           ]
         }
       ],
-      "split": 9
+      "split": 9,
+      "victory_location": "Twist Mountain",
+      "victory_item": "Spell Tag",
+      "challenge": {
+        "party_id": 910,
+        "title": "Contact punishment",
+        "plan": "Future Sight pressures switches. Runerigus adds Rocky Helmet damage to Iron Barbs.",
+        "responses": [
+          "Avoid contact against Runerigus.",
+          "Use Dark moves against the Ghost types."
+        ],
+        "sets": [
+          {
+            "moves": [
+              "Future Sight",
+              "Air Slash",
+              "Energy Ball",
+              "Dark Pulse"
+            ],
+            "item": ""
+          },
+          {
+            "moves": [
+              "Headlong Rush",
+              "Poltergeist",
+              "Superpower",
+              "Earthquake"
+            ],
+            "item": ""
+          },
+          {
+            "moves": [
+              "Earthquake",
+              "Shadow Claw",
+              "Zen Headbutt",
+              "Will-O-Wisp"
+            ],
+            "item": "Rocky Helmet"
+          }
+        ],
+        "window": "Unova east",
+        "tier": "tough",
+        "tactic": "contact"
+      }
     },
     {
       "id": 493,
@@ -18059,7 +19067,50 @@
           ]
         }
       ],
-      "split": 9
+      "split": 9,
+      "victory_location": "Clay Tunnel",
+      "victory_item": "Passho Berry",
+      "challenge": {
+        "party_id": 905,
+        "title": "Sturdy anchor",
+        "plan": "Rock Head removes recoil from Golem. Sturdy lets Garganacl survive a single hit from full health.",
+        "responses": [
+          "Use special Water damage.",
+          "Chip Garganacl before committing a heavy attack."
+        ],
+        "sets": [
+          {
+            "moves": [
+              "Head Smash",
+              "Headlong Rush",
+              "Double-Edge",
+              "High Horsepower"
+            ],
+            "item": "Passho Berry"
+          },
+          {
+            "moves": [
+              "Stone Edge",
+              "Stomping Tantrum",
+              "Hammer Arm",
+              "Zen Headbutt"
+            ],
+            "item": ""
+          },
+          {
+            "moves": [
+              "Iron Head",
+              "Earthquake",
+              "Double-Edge",
+              "Stealth Rock"
+            ],
+            "item": ""
+          }
+        ],
+        "window": "Unova deep",
+        "tier": "tough",
+        "tactic": "sturdy"
+      }
     },
     {
       "id": 507,
@@ -18106,7 +19157,12 @@
           ]
         }
       ],
-      "split": 9
+      "split": 9,
+      "lesson": {
+        "slot": 0,
+        "mechanic": "Rock Tomb",
+        "lesson": "Speed control"
+      }
     },
     {
       "id": 508,
@@ -18296,7 +19352,12 @@
           ]
         }
       ],
-      "split": 2
+      "split": 2,
+      "lesson": {
+        "slot": 0,
+        "mechanic": "Reflect",
+        "lesson": "Physical screen"
+      }
     },
     {
       "id": 513,
@@ -18704,7 +19765,12 @@
           ]
         }
       ],
-      "split": 5
+      "split": 5,
+      "lesson": {
+        "slot": 2,
+        "mechanic": "Fake Out",
+        "lesson": "Opening flinch"
+      }
     },
     {
       "id": 524,
@@ -18915,7 +19981,12 @@
           ]
         }
       ],
-      "split": 9
+      "split": 9,
+      "lesson": {
+        "slot": 0,
+        "mechanic": "Icy Wind",
+        "lesson": "Speed control"
+      }
     },
     {
       "id": 528,
@@ -19280,7 +20351,12 @@
           "item": "Life Orb"
         }
       ],
-      "split": 9
+      "split": 9,
+      "lesson": {
+        "slot": 2,
+        "mechanic": "Thunder Wave",
+        "lesson": "Speed control"
+      }
     },
     {
       "id": 535,
@@ -19364,7 +20440,41 @@
           ]
         }
       ],
-      "split": 3
+      "split": 3,
+      "victory_location": "Chargestone Cave",
+      "victory_item": "Cheri Berry",
+      "challenge": {
+        "party_id": 893,
+        "title": "Paralysis and flinches",
+        "plan": "Phantump drains HP. Emolga can follow Thunder Wave with Air Slash.",
+        "responses": [
+          "Use an Electric immunity against Thunder Wave.",
+          "Save an Ice attack for Emolga."
+        ],
+        "sets": [
+          {
+            "moves": [
+              "Shadow Claw",
+              "Horn Leech",
+              "Astonish",
+              "Will-O-Wisp"
+            ],
+            "item": ""
+          },
+          {
+            "moves": [
+              "Charge Beam",
+              "Air Slash",
+              "Signal Beam",
+              "Thunder Wave"
+            ],
+            "item": "Charti Berry"
+          }
+        ],
+        "window": "Skyla",
+        "tier": "tough",
+        "tactic": "paralysis"
+      }
     },
     {
       "id": 538,
@@ -19663,7 +20773,12 @@
           ]
         }
       ],
-      "split": 5
+      "split": 5,
+      "lesson": {
+        "slot": 1,
+        "mechanic": "Intimidate",
+        "lesson": "Attack control"
+      }
     },
     {
       "id": 546,
@@ -19818,7 +20933,41 @@
           ]
         }
       ],
-      "split": 5
+      "split": 5,
+      "victory_location": "Celestial Tower",
+      "victory_item": "Lum Berry",
+      "challenge": {
+        "party_id": 894,
+        "title": "Deny setup",
+        "plan": "Intimidate weakens physical leads and Unaware limits offensive boosts against Clefable.",
+        "responses": [
+          "Lead with special damage.",
+          "Use direct Steel damage against Clefable."
+        ],
+        "sets": [
+          {
+            "moves": [
+              "Take Down",
+              "Wild Charge",
+              "Zen Headbutt",
+              "U-turn"
+            ],
+            "item": ""
+          },
+          {
+            "moves": [
+              "Moonblast",
+              "Flamethrower",
+              "Ice Beam",
+              "Thunder Wave"
+            ],
+            "item": "Babiri Berry"
+          }
+        ],
+        "window": "Skyla",
+        "tier": "tough",
+        "tactic": "anti-setup"
+      }
     },
     {
       "id": 550,
@@ -20117,7 +21266,50 @@
           ]
         }
       ],
-      "split": 8
+      "split": 8,
+      "victory_location": "Abundant Shrine",
+      "victory_item": "Charti Berry",
+      "challenge": {
+        "party_id": 904,
+        "title": "Finish with Speed Boost",
+        "plan": "Galvantula pressures Flying types before Scolipede starts gaining Speed.",
+        "responses": [
+          "Use Fire damage on Escavalier.",
+          "Save priority for Scolipede."
+        ],
+        "sets": [
+          {
+            "moves": [
+              "Megahorn",
+              "Iron Head",
+              "Double-Edge",
+              "Bug Bite"
+            ],
+            "item": ""
+          },
+          {
+            "moves": [
+              "Bug Buzz",
+              "Thunderbolt",
+              "Energy Ball",
+              "Volt Switch"
+            ],
+            "item": "Charti Berry"
+          },
+          {
+            "moves": [
+              "Megahorn",
+              "Poison Jab",
+              "Iron Head",
+              "Superpower"
+            ],
+            "item": ""
+          }
+        ],
+        "window": "Unova return",
+        "tier": "tough",
+        "tactic": "speed boost"
+      }
     },
     {
       "id": 558,
@@ -20164,7 +21356,12 @@
           ]
         }
       ],
-      "split": 8
+      "split": 8,
+      "lesson": {
+        "slot": 0,
+        "mechanic": "Will-O-Wisp",
+        "lesson": "Burns"
+      }
     },
     {
       "id": 559,
@@ -20258,7 +21455,12 @@
           ]
         }
       ],
-      "split": 8
+      "split": 8,
+      "lesson": {
+        "slot": 2,
+        "mechanic": "Roost",
+        "lesson": "Recovery"
+      }
     },
     {
       "id": 561,
@@ -20366,7 +21568,41 @@
           ]
         }
       ],
-      "split": 2
+      "split": 2,
+      "victory_location": "Relic Passage",
+      "victory_item": "Pecha Berry",
+      "challenge": {
+        "party_id": 887,
+        "title": "Echo into Retaliate",
+        "plan": "Hoothoot builds power with Echoed Voice. Herdier threatens Retaliate after a knockout.",
+        "responses": [
+          "Interrupt the echoes early.",
+          "Send a Ghost type into Retaliate."
+        ],
+        "sets": [
+          {
+            "moves": [
+              "Psybeam",
+              "Wing Attack",
+              "Tackle",
+              "Echoed Voice"
+            ],
+            "item": ""
+          },
+          {
+            "moves": [
+              "Retaliate",
+              "Bite",
+              "Rock Smash",
+              "Yawn"
+            ],
+            "item": "Oran Berry"
+          }
+        ],
+        "window": "Burgh",
+        "tier": "tough",
+        "tactic": "retaliate"
+      }
     },
     {
       "id": 564,
@@ -20449,7 +21685,12 @@
           ]
         }
       ],
-      "split": 4
+      "split": 4,
+      "lesson": {
+        "slot": 0,
+        "mechanic": "Fake Out",
+        "lesson": "Opening flinch"
+      }
     },
     {
       "id": 566,
@@ -20685,7 +21926,59 @@
           ]
         }
       ],
-      "split": 9
+      "split": 9,
+      "victory_location": "Route 8",
+      "victory_item": "Rindo Berry",
+      "challenge": {
+        "party_id": 909,
+        "title": "Water immunity chain",
+        "plan": "Every opponent can absorb Water attacks. Vaporeon covers Grass types with Ice Beam.",
+        "responses": [
+          "Use Grass against Seismitoad.",
+          "Keep Psychic damage for Toxicroak."
+        ],
+        "sets": [
+          {
+            "moves": [
+              "Wave Crash",
+              "Earthquake",
+              "Sludge Wave",
+              "Rain Dance"
+            ],
+            "item": ""
+          },
+          {
+            "moves": [
+              "Gunk Shot",
+              "Close Combat",
+              "Earthquake",
+              "Sludge Wave"
+            ],
+            "item": "Black Sludge"
+          },
+          {
+            "moves": [
+              "Gunk Shot",
+              "Earthquake",
+              "Megahorn",
+              "Zen Headbutt"
+            ],
+            "item": ""
+          },
+          {
+            "moves": [
+              "Hydro Pump",
+              "Hyper Voice",
+              "Ice Beam",
+              "Signal Beam"
+            ],
+            "item": ""
+          }
+        ],
+        "window": "Unova east",
+        "tier": "tough",
+        "tactic": "immunity"
+      }
     },
     {
       "id": 572,
@@ -20744,7 +22037,12 @@
           ]
         }
       ],
-      "split": 9
+      "split": 9,
+      "lesson": {
+        "slot": 0,
+        "mechanic": "Toxic Spikes",
+        "lesson": "Poison hazards"
+      }
     },
     {
       "id": 573,
@@ -20791,7 +22089,12 @@
           ]
         }
       ],
-      "split": 9
+      "split": 9,
+      "lesson": {
+        "slot": 0,
+        "mechanic": "Sunny Day",
+        "lesson": "Sun"
+      }
     },
     {
       "id": 574,
@@ -21072,7 +22375,12 @@
           "item": "Leftovers"
         }
       ],
-      "split": 9
+      "split": 9,
+      "lesson": {
+        "slot": 3,
+        "mechanic": "Knock Off",
+        "lesson": "Item removal"
+      }
     },
     {
       "id": 579,
@@ -21475,7 +22783,59 @@
           "item": "Leftovers"
         }
       ],
-      "split": 8
+      "split": 8,
+      "victory_location": "Victory Road",
+      "victory_item": "Kasib Berry",
+      "challenge": {
+        "party_id": 903,
+        "title": "Delayed pressure",
+        "plan": "Bronzong can line up Future Sight with the next attacker. Golurk threatens item holders.",
+        "responses": [
+          "Bring a Dark type for the delayed hit.",
+          "Use an itemless switch against Poltergeist."
+        ],
+        "sets": [
+          {
+            "moves": [
+              "Flash Cannon",
+              "Poltergeist",
+              "Close Combat",
+              "King's Shield"
+            ],
+            "item": ""
+          },
+          {
+            "moves": [
+              "Iron Head",
+              "Future Sight",
+              "Stomping Tantrum",
+              "Signal Beam"
+            ],
+            "item": "Leftovers"
+          },
+          {
+            "moves": [
+              "Future Sight",
+              "Air Slash",
+              "Energy Ball",
+              "Thunder Wave"
+            ],
+            "item": ""
+          },
+          {
+            "moves": [
+              "Earthquake",
+              "Poltergeist",
+              "Brick Break",
+              "Protect"
+            ],
+            "item": ""
+          }
+        ],
+        "window": "Unova League",
+        "tier": "miniboss",
+        "tactic": "delayed attacks"
+      }
     },
     {
       "id": 595,
@@ -22352,7 +23712,12 @@
           "item": "Lum Berry"
         }
       ],
-      "split": 8
+      "split": 8,
+      "lesson": {
+        "slot": 0,
+        "mechanic": "Sucker Punch",
+        "lesson": "Conditional priority"
+      }
     },
     {
       "id": 612,
@@ -23131,7 +24496,7 @@
           "ability": "Speed Boost",
           "moves": [
             "Bug Buzz",
-            "Draco Meteor",
+            "Air Slash",
             "Psychic",
             "Toxic"
           ]
@@ -23148,7 +24513,50 @@
           ]
         }
       ],
-      "split": 9
+      "split": 9,
+      "victory_location": "Pinwheel Forest",
+      "victory_item": "Pecha Berry",
+      "challenge": {
+        "party_id": 907,
+        "title": "Grounded switch tax",
+        "plan": "Venomoth lays Toxic Spikes and Vikavolt punishes Flying types.",
+        "responses": [
+          "Send in a grounded Poison type to absorb the spikes.",
+          "Use Fire damage against the bugs."
+        ],
+        "sets": [
+          {
+            "moves": [
+              "Bug Buzz",
+              "Psychic",
+              "Energy Ball",
+              "Toxic Spikes"
+            ],
+            "item": "Charti Berry"
+          },
+          {
+            "moves": [
+              "Bug Buzz",
+              "Air Slash",
+              "Detect",
+              "Psychic"
+            ],
+            "item": ""
+          },
+          {
+            "moves": [
+              "Bug Buzz",
+              "Thunderbolt",
+              "Energy Ball",
+              "Volt Switch"
+            ],
+            "item": ""
+          }
+        ],
+        "window": "Unova return",
+        "tier": "tough",
+        "tactic": "hazards"
+      }
     },
     {
       "id": 634,
@@ -24518,7 +25926,41 @@
           ]
         }
       ],
-      "split": 2
+      "split": 2,
+      "victory_location": "Desert Resort",
+      "victory_item": "Soft Sand",
+      "challenge": {
+        "party_id": 888,
+        "title": "Sand and speed drops",
+        "plan": "Sandile lowers Attack and Speed before Hippopotas brings sand.",
+        "responses": [
+          "Lead with a special attacker.",
+          "Use a Grass type against both Ground types."
+        ],
+        "sets": [
+          {
+            "moves": [
+              "Bulldoze",
+              "Bite",
+              "Thunder Fang",
+              "Fire Fang"
+            ],
+            "item": "Passho Berry"
+          },
+          {
+            "moves": [
+              "Bulldoze",
+              "Rock Slide",
+              "Bite",
+              "Tackle"
+            ],
+            "item": ""
+          }
+        ],
+        "window": "Elesa",
+        "tier": "tough",
+        "tactic": "sand"
+      }
     },
     {
       "id": 663,
@@ -24767,7 +26209,12 @@
           ]
         }
       ],
-      "split": 2
+      "split": 2,
+      "lesson": {
+        "slot": 1,
+        "mechanic": "Yawn",
+        "lesson": "Forced switches"
+      }
     },
     {
       "id": 671,
@@ -24922,7 +26369,50 @@
           ]
         }
       ],
-      "split": 9
+      "split": 9,
+      "victory_location": "Wellspring Cave",
+      "victory_item": "Soft Sand",
+      "challenge": {
+        "party_id": 911,
+        "title": "Sand endurance",
+        "plan": "Hippowdon extends sand for Rhyperior. Marowak avoids Head Smash recoil.",
+        "responses": [
+          "Replace the weather.",
+          "Use Grass attacks on Rhyperior."
+        ],
+        "sets": [
+          {
+            "moves": [
+              "Earthquake",
+              "Superpower",
+              "Double-Edge",
+              "Stealth Rock"
+            ],
+            "item": "Smooth Rock"
+          },
+          {
+            "moves": [
+              "High Horsepower",
+              "Stone Edge",
+              "Brick Break",
+              "Double-Edge"
+            ],
+            "item": ""
+          },
+          {
+            "moves": [
+              "Stomping Tantrum",
+              "Poltergeist",
+              "Double-Edge",
+              "Head Smash"
+            ],
+            "item": ""
+          }
+        ],
+        "window": "Unova deep",
+        "tier": "miniboss",
+        "tactic": "sand"
+      }
     },
     {
       "id": 675,
@@ -25184,7 +26674,41 @@
           ]
         }
       ],
-      "split": 5
+      "split": 5,
+      "victory_location": "Mistralton Cave",
+      "victory_item": "Hard Stone",
+      "challenge": {
+        "party_id": 895,
+        "title": "Recoil-free impact",
+        "plan": "Rock Head lets Tyrantrum fire off Head Smash without losing HP.",
+        "responses": [
+          "Use a Steel type against Rock attacks.",
+          "Hit Onix with a special Water move."
+        ],
+        "sets": [
+          {
+            "moves": [
+              "Head Smash",
+              "Outrage",
+              "Close Combat",
+              "Stealth Rock"
+            ],
+            "item": "Chople Berry"
+          },
+          {
+            "moves": [
+              "Head Smash",
+              "Earthquake",
+              "Iron Head",
+              "Rock Slide"
+            ],
+            "item": ""
+          }
+        ],
+        "window": "Skyla",
+        "tier": "tough",
+        "tactic": "recoil"
+      }
     },
     {
       "id": 681,
@@ -25611,7 +27135,12 @@
           ]
         }
       ],
-      "split": 2
+      "split": 2,
+      "lesson": {
+        "slot": 0,
+        "mechanic": "Roost",
+        "lesson": "Recovery"
+      }
     },
     {
       "id": 693,
@@ -26969,7 +28498,12 @@
           ]
         }
       ],
-      "split": 6
+      "split": 6,
+      "lesson": {
+        "slot": 2,
+        "mechanic": "Volt Switch",
+        "lesson": "Pivoting"
+      }
     },
     {
       "id": 727,
@@ -27167,7 +28701,7 @@
       "name": "Lass Daya",
       "mode": "Normal",
       "region": "Unova",
-      "role": "regular",
+      "role": "specialist_route",
       "format_flag": 1,
       "battle_format": "Single",
       "default_ivs": 110,
@@ -27178,10 +28712,10 @@
           "level": 13,
           "ability": "Infiltrator",
           "moves": [
-            "DragonBreath",
+            "Gust",
             "Mega Drain",
-            "Bite",
-            "Screech"
+            "U-turn",
+            "Bite"
           ]
         },
         {
@@ -27189,12 +28723,47 @@
           "level": 14,
           "ability": "Magic Guard",
           "moves": [
-            "Teleport",
-            "Hidden Power"
+            "Hidden Power",
+            "Reflect",
+            "Shock Wave"
           ]
         }
       ],
-      "split": 1
+      "split": 1,
+      "victory_item": "Cheri Berry",
+      "victory_location": "Virbank Complex",
+      "challenge": {
+        "party_id": 872,
+        "title": "Pivot into Reflect",
+        "plan": "Noibat can bring Abra in with U-turn. Reflect buys time against physical attackers.",
+        "responses": [
+          "Use a Dark attack on Abra before it sets both screens.",
+          "Use a Ground type against Shock Wave and watch for Hidden Power."
+        ],
+        "sets": [
+          {
+            "moves": [
+              "Gust",
+              "Mega Drain",
+              "U-turn",
+              "Roost"
+            ],
+            "item": ""
+          },
+          {
+            "moves": [
+              "Hidden Power",
+              "Reflect",
+              "Shock Wave",
+              "Light Screen"
+            ],
+            "item": "Oran Berry"
+          }
+        ],
+        "window": "Roxie",
+        "tier": "miniboss",
+        "tactic": "pivot"
+      }
     },
     {
       "id": 739,
@@ -27241,7 +28810,50 @@
           ]
         }
       ],
-      "split": 9
+      "split": 9,
+      "victory_location": "Dreamyard",
+      "victory_item": "Black Sludge",
+      "challenge": {
+        "party_id": 906,
+        "title": "Poison Heal opener",
+        "plan": "Breloom heals once its Toxic Orb activates. Amoonguss can punish contact.",
+        "responses": [
+          "Attack Breloom immediately.",
+          "Use special Flying moves to avoid contact."
+        ],
+        "sets": [
+          {
+            "moves": [
+              "Seed Bomb",
+              "Superpower",
+              "Protect",
+              "ThunderPunch"
+            ],
+            "item": "Toxic Orb"
+          },
+          {
+            "moves": [
+              "Leaf Storm",
+              "Stomping Tantrum",
+              "Poison Jab",
+              "Sludge Bomb"
+            ],
+            "item": ""
+          },
+          {
+            "moves": [
+              "Energy Ball",
+              "Sludge Bomb",
+              "Foul Play",
+              "Mega Drain"
+            ],
+            "item": ""
+          }
+        ],
+        "window": "Unova return",
+        "tier": "miniboss",
+        "tactic": "poison healing"
+      }
     },
     {
       "id": 740,
@@ -27511,7 +29123,12 @@
           ]
         }
       ],
-      "split": 0
+      "split": 0,
+      "lesson": {
+        "slot": 1,
+        "mechanic": "Rapid Spin",
+        "lesson": "Hazard removal"
+      }
     },
     {
       "id": 746,
@@ -27772,7 +29389,12 @@
           ]
         }
       ],
-      "split": 3
+      "split": 3,
+      "lesson": {
+        "slot": 0,
+        "mechanic": "U-turn",
+        "lesson": "Pivoting"
+      }
     },
     {
       "id": 753,
@@ -29491,7 +31113,7 @@
             "Fairy Wind",
             "Tackle",
             "Play Nice",
-            "Sweet Scent"
+            "Protect"
           ]
         },
         {
@@ -29506,7 +31128,9 @@
           ]
         }
       ],
-      "split": 0
+      "split": 0,
+      "victory_item": "Oran Berry",
+      "victory_location": "Aspertia Trainers’ School"
     },
     {
       "id": 818,
@@ -29527,7 +31151,7 @@
             "Fairy Wind",
             "Tackle",
             "Play Nice",
-            "Sweet Scent"
+            "Protect"
           ]
         },
         {
@@ -29542,7 +31166,9 @@
           ]
         }
       ],
-      "split": 0
+      "split": 0,
+      "victory_item": "Oran Berry",
+      "victory_location": "Aspertia Trainers’ School"
     },
     {
       "id": 819,
@@ -29563,7 +31189,7 @@
             "Fairy Wind",
             "Tackle",
             "Play Nice",
-            "Sweet Scent"
+            "Protect"
           ]
         },
         {
@@ -29578,7 +31204,9 @@
           ]
         }
       ],
-      "split": 0
+      "split": 0,
+      "victory_item": "Oran Berry",
+      "victory_location": "Aspertia Trainers’ School"
     },
     {
       "id": 820,
@@ -29596,7 +31224,8 @@
           "level": 7,
           "ability": "Contrary",
           "moves": [
-            "Tackle"
+            "Tackle",
+            "Copycat"
           ],
           "ivs": 60
         },
@@ -29608,7 +31237,7 @@
             "ViceGrip",
             "Bubble",
             "Leer",
-            "Harden"
+            "Metal Claw"
           ]
         }
       ],
@@ -29641,9 +31270,9 @@
           "ability": "Contrary",
           "moves": [
             "Peck",
-            "Tackle",
+            "Wrap",
             "Reflect",
-            "Constrict"
+            "Tackle"
           ]
         }
       ],
@@ -31918,7 +33547,41 @@
           ]
         }
       ],
-      "split": 9
+      "split": 9,
+      "victory_location": "Route 30",
+      "victory_item": "Coba Berry",
+      "challenge": {
+        "party_id": 914,
+        "title": "First Impression",
+        "plan": "Butterfree threatens flinches. Golisopod hits hardest on its first turn.",
+        "responses": [
+          "Protect when Golisopod enters.",
+          "Use Rock attacks against Butterfree."
+        ],
+        "sets": [
+          {
+            "moves": [
+              "Bug Buzz",
+              "Air Slash",
+              "Energy Ball",
+              "Stun Spore"
+            ],
+            "item": "Sharp Beak"
+          },
+          {
+            "moves": [
+              "FirstImpression",
+              "Liquidation",
+              "Close Combat",
+              "Pin Missile"
+            ],
+            "item": ""
+          }
+        ],
+        "window": "Falkner",
+        "tier": "tough",
+        "tactic": "opening priority"
+      }
     },
     {
       "id": 1001,
@@ -31954,7 +33617,12 @@
           ]
         }
       ],
-      "split": 9
+      "split": 9,
+      "lesson": {
+        "slot": 0,
+        "mechanic": "U-turn",
+        "lesson": "Pivoting"
+      }
     },
     {
       "id": 1002,
@@ -31990,7 +33658,12 @@
           ]
         }
       ],
-      "split": 9
+      "split": 9,
+      "lesson": {
+        "slot": 0,
+        "mechanic": "Roost",
+        "lesson": "Recovery"
+      }
     },
     {
       "id": 1003,
@@ -32236,7 +33909,7 @@
           "level": 65,
           "ability": "Intimidate",
           "moves": [
-            "Double-Edge",
+            "Facade",
             "Superpower",
             "Wild Charge",
             "Play Rough"
@@ -32265,7 +33938,50 @@
           ]
         }
       ],
-      "split": 9
+      "split": 9,
+      "victory_location": "Route 35",
+      "victory_item": "Rawst Berry",
+      "challenge": {
+        "party_id": 925,
+        "title": "Contact deterrent",
+        "plan": "Intimidate softens physical leads. Houndstone carries Rocky Helmet to punish contact.",
+        "responses": [
+          "Use special Dark attacks against Houndstone.",
+          "Avoid Fire moves when Arcanine comes in."
+        ],
+        "sets": [
+          {
+            "moves": [
+              "Facade",
+              "Play Rough",
+              "Thunder Wave",
+              "Superpower"
+            ],
+            "item": ""
+          },
+          {
+            "moves": [
+              "Shadow Claw",
+              "Double-Edge",
+              "Play Rough",
+              "Body Press"
+            ],
+            "item": "Rocky Helmet"
+          },
+          {
+            "moves": [
+              "Flare Blitz",
+              "ExtremeSpeed",
+              "Crunch",
+              "Close Combat"
+            ],
+            "item": ""
+          }
+        ],
+        "window": "Whitney",
+        "tier": "tough",
+        "tactic": "contact"
+      }
     },
     {
       "id": 1010,
@@ -32301,7 +34017,41 @@
           ]
         }
       ],
-      "split": 9
+      "split": 9,
+      "victory_location": "Route 36",
+      "victory_item": "Colbur Berry",
+      "challenge": {
+        "party_id": 926,
+        "title": "Race Speed Boost",
+        "plan": "Espathra gains Speed each turn. Alakazam covers Dark types with Aura Sphere.",
+        "responses": [
+          "Attack quickly with Bug damage.",
+          "Keep priority for Alakazam."
+        ],
+        "sets": [
+          {
+            "moves": [
+              "Psychic",
+              "Energy Ball",
+              "Flash Cannon",
+              "Protect"
+            ],
+            "item": "Colbur Berry"
+          },
+          {
+            "moves": [
+              "Future Sight",
+              "Energy Ball",
+              "Aura Sphere",
+              "Focus Blast"
+            ],
+            "item": ""
+          }
+        ],
+        "window": "Whitney",
+        "tier": "tough",
+        "tactic": "speed boost"
+      }
     },
     {
       "id": 1011,
@@ -32517,7 +34267,50 @@
           ]
         }
       ],
-      "split": 9
+      "split": 9,
+      "victory_location": "Route 38",
+      "victory_item": "Miracle Seed",
+      "challenge": {
+        "party_id": 916,
+        "title": "Deny recovery",
+        "plan": "Comfey disrupts support moves and Jumpluff can bypass screens.",
+        "responses": [
+          "Attack directly against Taunt.",
+          "Use Ice attacks against Jumpluff."
+        ],
+        "sets": [
+          {
+            "moves": [
+              "Draining Kiss",
+              "Petal Dance",
+              "Sparkly Swirl",
+              "Taunt"
+            ],
+            "item": ""
+          },
+          {
+            "moves": [
+              "Moonblast",
+              "Draco Meteor",
+              "Roost",
+              "Flamethrower"
+            ],
+            "item": ""
+          },
+          {
+            "moves": [
+              "Energy Ball",
+              "Aerial Ace",
+              "Double-Edge",
+              "U-turn"
+            ],
+            "item": "Coba Berry"
+          }
+        ],
+        "window": "Jasmine",
+        "tier": "tough",
+        "tactic": "taunt"
+      }
     },
     {
       "id": 1016,
@@ -32613,7 +34406,50 @@
           "item": "Leftovers"
         }
       ],
-      "split": 9
+      "split": 9,
+      "victory_location": "Ruins of Alph",
+      "victory_item": "TwistedSpoon",
+      "challenge": {
+        "party_id": 919,
+        "title": "Delayed hits",
+        "plan": "Sigilyph can set up delayed damage. Farigiraf pressures substitutes with Hyper Voice.",
+        "responses": [
+          "Catch Future Sight with a Dark type.",
+          "Use Ice coverage on Claydol."
+        ],
+        "sets": [
+          {
+            "moves": [
+              "Future Sight",
+              "Air Slash",
+              "Energy Ball",
+              "Dark Pulse"
+            ],
+            "item": ""
+          },
+          {
+            "moves": [
+              "Earth Power",
+              "Psychic",
+              "Ice Beam",
+              "Signal Beam"
+            ],
+            "item": ""
+          },
+          {
+            "moves": [
+              "Hyper Voice",
+              "Future Sight",
+              "Energy Ball",
+              "Trick Room"
+            ],
+            "item": "Silk Scarf"
+          }
+        ],
+        "window": "Falkner",
+        "tier": "tough",
+        "tactic": "delayed attacks"
+      }
     },
     {
       "id": 1018,
@@ -32733,7 +34569,41 @@
           "item": "Life Orb"
         }
       ],
-      "split": 9
+      "split": 9,
+      "victory_location": "Lake of Rage",
+      "victory_item": "Damp Rock",
+      "challenge": {
+        "party_id": 922,
+        "title": "Rain and Hurricane",
+        "plan": "Politoed sets rain for Gyarados to use Hurricane reliably.",
+        "responses": [
+          "Change the weather.",
+          "Target Gyarados with an Electric move. Life Orb costs it HP when it deals damage."
+        ],
+        "sets": [
+          {
+            "moves": [
+              "Hydro Pump",
+              "Earth Power",
+              "Hyper Voice",
+              "Ice Beam"
+            ],
+            "item": ""
+          },
+          {
+            "moves": [
+              "Thrash",
+              "Hurricane",
+              "Waterfall",
+              "Wave Crash"
+            ],
+            "item": "Life Orb"
+          }
+        ],
+        "window": "Pryce",
+        "tier": "tough",
+        "tactic": "rain"
+      }
     },
     {
       "id": 1021,
@@ -32900,7 +34770,41 @@
           ]
         }
       ],
-      "split": 9
+      "split": 9,
+      "victory_item": "Light Clay",
+      "victory_location": "Route 44",
+      "challenge": {
+        "party_id": 884,
+        "title": "Screens and delayed hits",
+        "plan": "Xatu and Espeon reflect status moves. Future Sight can land behind a screen.",
+        "responses": [
+          "Time a Dark switch for Future Sight.",
+          "Use Brick Break to clear the screens."
+        ],
+        "sets": [
+          {
+            "moves": [
+              "Future Sight",
+              "Air Slash",
+              "Heat Wave",
+              "Reflect"
+            ],
+            "item": "Light Clay"
+          },
+          {
+            "moves": [
+              "Future Sight",
+              "Aura Sphere",
+              "Power Gem",
+              "Light Screen"
+            ],
+            "item": ""
+          }
+        ],
+        "window": "Clair",
+        "tier": "miniboss",
+        "tactic": "screens"
+      }
     },
     {
       "id": 1025,
@@ -33067,7 +34971,41 @@
           ]
         }
       ],
-      "split": 9
+      "split": 9,
+      "victory_location": "Route 40",
+      "victory_item": "Pecha Berry",
+      "challenge": {
+        "party_id": 917,
+        "title": "Poisoned shoreline",
+        "plan": "Tentacruel punishes repeated switches before Dragalge fires off Adaptability attacks.",
+        "responses": [
+          "Use a grounded Poison type to absorb spikes.",
+          "Attack with Psychic moves."
+        ],
+        "sets": [
+          {
+            "moves": [
+              "Hydro Pump",
+              "Sludge Wave",
+              "Ice Beam",
+              "Toxic Spikes"
+            ],
+            "item": "Shuca Berry"
+          },
+          {
+            "moves": [
+              "Sludge Wave",
+              "Draco Meteor",
+              "Scald",
+              "Focus Blast"
+            ],
+            "item": ""
+          }
+        ],
+        "window": "Chuck",
+        "tier": "tough",
+        "tactic": "hazards"
+      }
     },
     {
       "id": 1029,
@@ -33320,7 +35258,50 @@
           ]
         }
       ],
-      "split": 9
+      "split": 9,
+      "victory_item": "Chople Berry",
+      "victory_location": "Route 39",
+      "challenge": {
+        "party_id": 880,
+        "title": "Absorb and pivot",
+        "plan": "Snorlax invites Fighting attacks. Hitmontop can weaken a physical attacker with Intimidate.",
+        "responses": [
+          "Use special damage after Intimidate.",
+          "Keep a Steel type ready for Togekiss."
+        ],
+        "sets": [
+          {
+            "moves": [
+              "Double-Edge",
+              "Iron Head",
+              "Superpower",
+              "Body Slam"
+            ],
+            "item": "Chople Berry"
+          },
+          {
+            "moves": [
+              "Close Combat",
+              "Drill Run",
+              "Spin Out",
+              "Fake Out"
+            ],
+            "item": ""
+          },
+          {
+            "moves": [
+              "Moonblast",
+              "Air Slash",
+              "Roost",
+              "Draining Kiss"
+            ],
+            "item": ""
+          }
+        ],
+        "window": "Jasmine",
+        "tier": "tough",
+        "tactic": "stat drops"
+      }
     },
     {
       "id": 1035,
@@ -33786,7 +35767,50 @@
           ]
         }
       ],
-      "split": 9
+      "split": 9,
+      "victory_location": "Route 41",
+      "victory_item": "Power Herb",
+      "challenge": {
+        "party_id": 918,
+        "title": "Charge and cover",
+        "plan": "Power Herb speeds up Meteor Beam. Pincurchin can absorb Electric attacks.",
+        "responses": [
+          "Use Grass damage against Omastar.",
+          "Use Ground damage against Pincurchin."
+        ],
+        "sets": [
+          {
+            "moves": [
+              "Meteor Beam",
+              "Surf",
+              "Earth Power",
+              "Stealth Rock"
+            ],
+            "item": "Power Herb"
+          },
+          {
+            "moves": [
+              "Gunk Shot",
+              "Liquidation",
+              "Ice Beam",
+              "Toxic"
+            ],
+            "item": ""
+          },
+          {
+            "moves": [
+              "Thunderbolt",
+              "Poison Jab",
+              "Scald",
+              "Sucker Punch"
+            ],
+            "item": ""
+          }
+        ],
+        "window": "Chuck",
+        "tier": "miniboss",
+        "tactic": "power herb"
+      }
     },
     {
       "id": 1046,
@@ -34732,7 +36756,50 @@
           "item": "Leftovers"
         }
       ],
-      "split": 9
+      "split": 9,
+      "victory_location": "Burned Tower",
+      "victory_item": "Passho Berry",
+      "challenge": {
+        "party_id": 912,
+        "title": "Turn up the heat",
+        "plan": "Coalossal can gain Speed from Fire or Water hits. Magmortar covers Water types with Energy Ball.",
+        "responses": [
+          "Use Ground damage on Coalossal.",
+          "Save a Rock move for Magmortar."
+        ],
+        "sets": [
+          {
+            "moves": [
+              "Burn Up",
+              "X-Scissor",
+              "Crunch",
+              "Coil"
+            ],
+            "item": ""
+          },
+          {
+            "moves": [
+              "Flash Cannon",
+              "Burn Up",
+              "High Horsepower",
+              "Flame Charge"
+            ],
+            "item": "Shuca Berry"
+          },
+          {
+            "moves": [
+              "Overheat",
+              "Flamethrower",
+              "Dragon Pulse",
+              "Energy Ball"
+            ],
+            "item": ""
+          }
+        ],
+        "window": "Morty",
+        "tier": "miniboss",
+        "tactic": "steam engine"
+      }
     },
     {
       "id": 1072,
@@ -34860,10 +36927,53 @@
             "Future Sight",
             "Earth Power"
           ],
-          "item": "Life Orb"
+          "item": ""
         }
       ],
-      "split": 9
+      "split": 9,
+      "victory_item": "Sitrus Berry",
+      "victory_location": "Route 37",
+      "challenge": {
+        "party_id": 881,
+        "title": "Thunder Wave and screens",
+        "plan": "Plusle can slow an opponent while Solrock sets Light Screen. Lunatone carries a Power Herb for Meteor Beam.",
+        "responses": [
+          "Remove the screen with Brick Break.",
+          "Target Lunatone as soon as it enters."
+        ],
+        "sets": [
+          {
+            "moves": [
+              "Thunderbolt",
+              "Flamethrower",
+              "Thunder Wave",
+              "Signal Beam"
+            ],
+            "item": ""
+          },
+          {
+            "moves": [
+              "Stone Edge",
+              "Flare Blitz",
+              "Zen Headbutt",
+              "Light Screen"
+            ],
+            "item": ""
+          },
+          {
+            "moves": [
+              "Meteor Beam",
+              "Moonblast",
+              "Future Sight",
+              "Earth Power"
+            ],
+            "item": "Power Herb"
+          }
+        ],
+        "window": "Morty",
+        "tier": "tough",
+        "tactic": "screens"
+      }
     },
     {
       "id": 1075,
@@ -35504,7 +37614,50 @@
           ]
         }
       ],
-      "split": 9
+      "split": 9,
+      "victory_location": "Route 33",
+      "victory_item": "Black Belt",
+      "challenge": {
+        "party_id": 915,
+        "title": "Scrappy opening",
+        "plan": "Scrappy lets Bewear hit Ghost types. Copperajah covers Fairy switches.",
+        "responses": [
+          "Use special Psychic attacks against Bewear.",
+          "Bring Water coverage for Golem."
+        ],
+        "sets": [
+          {
+            "moves": [
+              "Thrash",
+              "Close Combat",
+              "High Horsepower",
+              "Rock Slide"
+            ],
+            "item": "Chople Berry"
+          },
+          {
+            "moves": [
+              "Iron Head",
+              "Brick Break",
+              "Outrage",
+              "High Horsepower"
+            ],
+            "item": ""
+          },
+          {
+            "moves": [
+              "Head Smash",
+              "Headlong Rush",
+              "Superpower",
+              "Double-Edge"
+            ],
+            "item": ""
+          }
+        ],
+        "window": "Bugsy",
+        "tier": "tough",
+        "tactic": "scrappy"
+      }
     },
     {
       "id": 1092,
@@ -35541,7 +37694,41 @@
           "item": "Life Orb"
         }
       ],
-      "split": 9
+      "split": 9,
+      "victory_location": "Union Cave",
+      "victory_item": "Occa Berry",
+      "challenge": {
+        "party_id": 921,
+        "title": "Earth Eater reserve",
+        "plan": "Steelix sets rocks. Orthworm can recover HP from Ground attacks.",
+        "responses": [
+          "Use a special Fire move.",
+          "Keep Fighting coverage for Orthworm."
+        ],
+        "sets": [
+          {
+            "moves": [
+              "Iron Head",
+              "High Horsepower",
+              "Rock Slide",
+              "Stealth Rock"
+            ],
+            "item": "Occa Berry"
+          },
+          {
+            "moves": [
+              "Iron Head",
+              "Earthquake",
+              "Body Press",
+              "Brick Break"
+            ],
+            "item": "Life Orb"
+          }
+        ],
+        "window": "Bugsy",
+        "tier": "tough",
+        "tactic": "immunity"
+      }
     },
     {
       "id": 1093,
@@ -36183,7 +38370,50 @@
           ]
         }
       ],
-      "split": 9
+      "split": 9,
+      "victory_item": "Charti Berry",
+      "victory_location": "Azalea Town",
+      "challenge": {
+        "party_id": 882,
+        "title": "Break the switch",
+        "plan": "Volbeat can cut Special Attack with Struggle Bug. Spidops threatens switches with Stakeout.",
+        "responses": [
+          "Use physical Flying moves.",
+          "Focus on Spidops before switching."
+        ],
+        "sets": [
+          {
+            "moves": [
+              "Lunge",
+              "Wild Charge",
+              "Struggle Bug",
+              "Supercell Slam"
+            ],
+            "item": ""
+          },
+          {
+            "moves": [
+              "FirstImpression",
+              "Throat Chop",
+              "Poison Jab",
+              "Rock Tomb"
+            ],
+            "item": "Charti Berry"
+          },
+          {
+            "moves": [
+              "Bug Buzz",
+              "Moonblast",
+              "Energy Ball",
+              "Stun Spore"
+            ],
+            "item": ""
+          }
+        ],
+        "window": "Bugsy",
+        "tier": "tough",
+        "tactic": "switch punishment"
+      }
     },
     {
       "id": 1109,
@@ -36230,7 +38460,50 @@
           ]
         }
       ],
-      "split": 9
+      "split": 9,
+      "victory_location": "Slowpoke Well",
+      "victory_item": "Lum Berry",
+      "challenge": {
+        "party_id": 920,
+        "title": "Moxie into Contrary",
+        "plan": "Scrafty snowballs after a knockout. Contrary turns Malamar’s defensive drops into boosts.",
+        "responses": [
+          "Use Fairy damage on Scrafty.",
+          "Hit Malamar with Bug moves before it builds defenses."
+        ],
+        "sets": [
+          {
+            "moves": [
+              "Foul Play",
+              "Hi Jump Kick",
+              "Fake Out",
+              "Crunch"
+            ],
+            "item": ""
+          },
+          {
+            "moves": [
+              "Foul Play",
+              "Psycho Cut",
+              "Close Combat",
+              "Knock Off"
+            ],
+            "item": "Colbur Berry"
+          },
+          {
+            "moves": [
+              "Overheat",
+              "Hyper Voice",
+              "Dark Pulse",
+              "Fire Blast"
+            ],
+            "item": ""
+          }
+        ],
+        "window": "Bugsy",
+        "tier": "miniboss",
+        "tactic": "contrary"
+      }
     },
     {
       "id": 1110,
@@ -36624,7 +38897,12 @@
           ]
         }
       ],
-      "split": 9
+      "split": 9,
+      "lesson": {
+        "slot": 0,
+        "mechanic": "Rapid Spin",
+        "lesson": "Hazard removal"
+      }
     },
     {
       "id": 1120,
@@ -37198,7 +39476,50 @@
           ]
         }
       ],
-      "split": 9
+      "split": 9,
+      "victory_location": "National Park",
+      "victory_item": "Babiri Berry",
+      "challenge": {
+        "party_id": 924,
+        "title": "Fairy coverage",
+        "plan": "Alcremie attacks physical Defense with Psyshock. Slurpuff carries Fire coverage for Steel types.",
+        "responses": [
+          "Use Steel damage on Alcremie.",
+          "Save a Poison move for Slurpuff."
+        ],
+        "sets": [
+          {
+            "moves": [
+              "Moonblast",
+              "Energy Ball",
+              "Psychic",
+              "Psyshock"
+            ],
+            "item": ""
+          },
+          {
+            "moves": [
+              "Play Rough",
+              "Energy Ball",
+              "Flamethrower",
+              "Thunderbolt"
+            ],
+            "item": "Babiri Berry"
+          },
+          {
+            "moves": [
+              "Play Rough",
+              "Jaw Lock",
+              "Fire Fang",
+              "Crunch"
+            ],
+            "item": ""
+          }
+        ],
+        "window": "Whitney",
+        "tier": "miniboss",
+        "tactic": "coverage"
+      }
     },
     {
       "id": 1134,
@@ -38014,7 +40335,50 @@
           "item": "Leftovers"
         }
       ],
-      "split": 9
+      "split": 9,
+      "victory_item": "Kasib Berry",
+      "victory_location": "Route 42",
+      "challenge": {
+        "party_id": 883,
+        "title": "Slow special attacker",
+        "plan": "Delcatty can paralyze a target for Drampa. Berserk punishes leaving Drampa just below half health.",
+        "responses": [
+          "Use a Ground type to avoid Thunder Wave.",
+          "Finish Drampa in a single strong hit."
+        ],
+        "sets": [
+          {
+            "moves": [
+              "Double-Edge",
+              "Moonblast",
+              "Thunder Wave",
+              "Hyper Voice"
+            ],
+            "item": ""
+          },
+          {
+            "moves": [
+              "Hyper Voice",
+              "Draco Meteor",
+              "Energy Ball",
+              "Roost"
+            ],
+            "item": "Sitrus Berry"
+          },
+          {
+            "moves": [
+              "Shadow Claw",
+              "Play Rough",
+              "Wood Hammer",
+              "Shadow Sneak"
+            ],
+            "item": "Leftovers"
+          }
+        ],
+        "window": "Pryce",
+        "tier": "miniboss",
+        "tactic": "paralysis"
+      }
     },
     {
       "id": 1156,
@@ -38265,7 +40629,50 @@
           "item": "Leftovers"
         }
       ],
-      "split": 9
+      "split": 9,
+      "victory_location": "Route 45",
+      "victory_item": "Rawst Berry",
+      "challenge": {
+        "party_id": 927,
+        "title": "Punish burns",
+        "plan": "Machamp activates Guts with a Flame Orb. Rhyperior covers Flying types.",
+        "responses": [
+          "Use special Psychic damage on Machamp.",
+          "Save special Water moves for Rhyperior."
+        ],
+        "sets": [
+          {
+            "moves": [
+              "Close Combat",
+              "High Horsepower",
+              "Poison Jab",
+              "Protect"
+            ],
+            "item": "Flame Orb"
+          },
+          {
+            "moves": [
+              "High Horsepower",
+              "Stone Edge",
+              "Brick Break",
+              "Outrage"
+            ],
+            "item": ""
+          },
+          {
+            "moves": [
+              "Flash Cannon",
+              "Burn Up",
+              "High Horsepower",
+              "Flame Charge"
+            ],
+            "item": ""
+          }
+        ],
+        "window": "Clair",
+        "tier": "tough",
+        "tactic": "guts"
+      }
     },
     {
       "id": 1162,
@@ -39237,7 +41644,12 @@
           ]
         }
       ],
-      "split": 9
+      "split": 9,
+      "lesson": {
+        "slot": 0,
+        "mechanic": "Protect",
+        "lesson": "Scouting"
+      }
     },
     {
       "id": 1187,
@@ -39284,7 +41696,50 @@
           ]
         }
       ],
-      "split": 9
+      "split": 9,
+      "victory_location": "Route 27",
+      "victory_item": "Miracle Seed",
+      "challenge": {
+        "party_id": 930,
+        "title": "Grassy recovery",
+        "plan": "Meganium sets Grassy Terrain for Torterra’s recoil-free Wood Hammer.",
+        "responses": [
+          "Lead with Flying damage.",
+          "Save Ice attacks for Torterra."
+        ],
+        "sets": [
+          {
+            "moves": [
+              "Leaf Storm",
+              "Sludge Bomb",
+              "Earth Power",
+              "Double-Edge"
+            ],
+            "item": ""
+          },
+          {
+            "moves": [
+              "Petal Dance",
+              "Moonblast",
+              "Earth Power",
+              "Reflect"
+            ],
+            "item": ""
+          },
+          {
+            "moves": [
+              "Wood Hammer",
+              "Headlong Rush",
+              "Double-Edge",
+              "High Horsepower"
+            ],
+            "item": "Yache Berry"
+          }
+        ],
+        "window": "Indigo Plateau",
+        "tier": "miniboss",
+        "tactic": "terrain"
+      }
     },
     {
       "id": 1188,
@@ -39524,7 +41979,50 @@
           ]
         }
       ],
-      "split": 9
+      "split": 9,
+      "victory_location": "Route 26",
+      "victory_item": "Magnet",
+      "challenge": {
+        "party_id": 929,
+        "title": "Lure Electric attacks",
+        "plan": "Seaking absorbs Electric damage and threatens Electric types with Drill Run.",
+        "responses": [
+          "Use Grass attacks on Seaking.",
+          "Use Ground damage on Overqwil."
+        ],
+        "sets": [
+          {
+            "moves": [
+              "Throat Chop",
+              "Gunk Shot",
+              "Aqua Tail",
+              "Toxic Spikes"
+            ],
+            "item": ""
+          },
+          {
+            "moves": [
+              "Aqua Tail",
+              "Megahorn",
+              "Poison Jab",
+              "Drill Run"
+            ],
+            "item": ""
+          },
+          {
+            "moves": [
+              "Water Pulse",
+              "Dragon Pulse",
+              "Sludge Wave",
+              "Aura Sphere"
+            ],
+            "item": "Expert Belt"
+          }
+        ],
+        "window": "Indigo Plateau",
+        "tier": "tough",
+        "tactic": "hazards"
+      }
     },
     {
       "id": 1194,
@@ -39830,10 +42328,10 @@
           "level": 70,
           "ability": "Inner Focus",
           "moves": [
-            "Outrage",
+            "Dragon Claw",
             "Dual Wingbeat",
-            "Brick Break",
-            "Draco Meteor"
+            "Thunder Wave",
+            "Roost"
           ]
         },
         {
@@ -39841,8 +42339,8 @@
           "level": 71,
           "ability": "Regenerator",
           "moves": [
-            "Draco Meteor",
-            "Hydro Pump",
+            "Rain Dance",
+            "Muddy Water",
             "Sludge Bomb",
             "DragonBreath"
           ]
@@ -39853,13 +42351,56 @@
           "ability": "Rock Head",
           "moves": [
             "Head Smash",
-            "Outrage",
-            "Superpower",
-            "Stone Edge"
+            "Dragon Claw",
+            "Protect",
+            "Rock Slide"
           ]
         }
       ],
-      "split": 9
+      "split": 9,
+      "victory_location": "Dragon's Den",
+      "victory_item": "Yache Berry",
+      "challenge": {
+        "party_id": 928,
+        "title": "Dragon crossfire",
+        "plan": "Dragonite can Protect while Goodra spreads paralysis with Dragon Breath. Tyrantrum threatens both opponents with Rock Slide.",
+        "responses": [
+          "Focus Goodra before sending in a Fairy type. Watch for Sludge Bomb.",
+          "Use Wide Guard against Rock Slide."
+        ],
+        "sets": [
+          {
+            "moves": [
+              "Dragon Claw",
+              "Dual Wingbeat",
+              "Thunder Wave",
+              "Protect"
+            ],
+            "item": ""
+          },
+          {
+            "moves": [
+              "Muddy Water",
+              "Protect",
+              "Sludge Bomb",
+              "DragonBreath"
+            ],
+            "item": ""
+          },
+          {
+            "moves": [
+              "Crunch",
+              "Head Smash",
+              "Protect",
+              "Rock Slide"
+            ],
+            "item": ""
+          }
+        ],
+        "window": "Indigo Plateau",
+        "tier": "miniboss",
+        "tactic": "dragon crossfire"
+      }
     },
     {
       "id": 1202,
@@ -39943,7 +42484,50 @@
           "item": "Leftovers"
         }
       ],
-      "split": 9
+      "split": 9,
+      "victory_location": "Route 29",
+      "victory_item": "Metal Coat",
+      "challenge": {
+        "party_id": 913,
+        "title": "Mirror Armor lead",
+        "plan": "Skarmory reflects stat drops. Goodra can absorb Grass moves aimed at Ursaluna.",
+        "responses": [
+          "Use special Fire attacks on Skarmory.",
+          "Keep Fighting damage for Ursaluna."
+        ],
+        "sets": [
+          {
+            "moves": [
+              "Iron Head",
+              "Brave Bird",
+              "Spikes",
+              "Night Slash"
+            ],
+            "item": "Wacan Berry"
+          },
+          {
+            "moves": [
+              "Draco Meteor",
+              "Hydro Pump",
+              "Sludge Wave",
+              "DragonBreath"
+            ],
+            "item": ""
+          },
+          {
+            "moves": [
+              "Headlong Rush",
+              "Thrash",
+              "Close Combat",
+              "Double-Edge"
+            ],
+            "item": ""
+          }
+        ],
+        "window": "Falkner",
+        "tier": "miniboss",
+        "tactic": "hazards"
+      }
     },
     {
       "id": 1204,
@@ -41688,7 +44272,41 @@
           ]
         }
       ],
-      "split": 9
+      "split": 9,
+      "victory_location": "Mt. Mortar",
+      "victory_item": "Silk Scarf",
+      "challenge": {
+        "party_id": 923,
+        "title": "Scrappy cleanup",
+        "plan": "Nidoking sets rocks and Kangaskhan can hit Ghost types with Normal moves.",
+        "responses": [
+          "Pressure Nidoking with Water moves.",
+          "Use Fighting damage on Kangaskhan."
+        ],
+        "sets": [
+          {
+            "moves": [
+              "Sludge Wave",
+              "Earthquake",
+              "Brick Break",
+              "Stealth Rock"
+            ],
+            "item": ""
+          },
+          {
+            "moves": [
+              "Double-Edge",
+              "Fake Out",
+              "Earthquake",
+              "Hammer Arm"
+            ],
+            "item": "Silk Scarf"
+          }
+        ],
+        "window": "Pryce",
+        "tier": "tough",
+        "tactic": "hazards"
+      }
     },
     {
       "id": 1257,
@@ -41972,9 +44590,9 @@
           "ability": "Fluffy",
           "moves": [
             "Moonblast",
-            "Draco Meteor",
+            "Dragon Pulse",
             "Hyper Voice",
-            "Flamethrower"
+            "Roost"
           ]
         },
         {
@@ -41989,7 +44607,50 @@
           ]
         }
       ],
-      "split": 9
+      "split": 9,
+      "victory_item": "Yache Berry",
+      "victory_location": "Route 47",
+      "challenge": {
+        "party_id": 885,
+        "title": "Tailwind and Rock Slide",
+        "plan": "Altaria can set Tailwind so Steelix can move earlier with Rock Slide. High Horsepower targets one opponent without hitting Altaria.",
+        "responses": [
+          "Use Wide Guard against Rock Slide.",
+          "Remove Altaria before it sets Tailwind."
+        ],
+        "sets": [
+          {
+            "moves": [
+              "Iron Head",
+              "High Horsepower",
+              "Rock Slide",
+              "Stealth Rock"
+            ],
+            "item": ""
+          },
+          {
+            "moves": [
+              "Moonblast",
+              "Dragon Pulse",
+              "Tailwind",
+              "Protect"
+            ],
+            "item": ""
+          },
+          {
+            "moves": [
+              "Liquidation",
+              "Knock Off",
+              "Helping Hand",
+              "Protect"
+            ],
+            "item": ""
+          }
+        ],
+        "window": "Johto coast",
+        "tier": "tough",
+        "tactic": "tailwind"
+      }
     },
     {
       "id": 1266,
@@ -42007,10 +44668,10 @@
           "level": 70,
           "ability": "Iron Fist",
           "moves": [
-            "Supercell Slam",
-            "Hammer Arm",
+            "Thunder Punch",
+            "Low Kick",
             "Fire Punch",
-            "Ice Punch"
+            "Light Screen"
           ]
         },
         {
@@ -42018,9 +44679,9 @@
           "level": 71,
           "ability": "Mold Breaker",
           "moves": [
-            "High Horsepower",
-            "Iron Head",
-            "Poison Jab",
+            "Drill Run",
+            "Metal Claw",
+            "Protect",
             "X-Scissor"
           ]
         },
@@ -42029,15 +44690,58 @@
           "level": 72,
           "ability": "Super Luck",
           "moves": [
-            "Moonblast",
+            "Dazzling Gleam",
             "Air Slash",
             "Future Sight",
             "Draining Kiss"
           ],
-          "item": "Life Orb"
+          "item": ""
         }
       ],
-      "split": 9
+      "split": 9,
+      "victory_item": "Shuca Berry",
+      "victory_location": "Route 47",
+      "challenge": {
+        "party_id": 886,
+        "title": "Protect the pivot",
+        "plan": "Electivire can set Light Screen or Protect while Excadrill uses Rock Slide. Follow Me can redirect a single-target attack after a knockout.",
+        "responses": [
+          "Use a physical Ground attack on Electivire.",
+          "Use Wide Guard or target Excadrill with a Water move."
+        ],
+        "sets": [
+          {
+            "moves": [
+              "Thunder Punch",
+              "Fire Punch",
+              "Light Screen",
+              "Protect"
+            ],
+            "item": ""
+          },
+          {
+            "moves": [
+              "Drill Run",
+              "Metal Claw",
+              "Protect",
+              "Rock Slide"
+            ],
+            "item": ""
+          },
+          {
+            "moves": [
+              "Dazzling Gleam",
+              "Air Slash",
+              "Follow Me",
+              "Protect"
+            ],
+            "item": ""
+          }
+        ],
+        "window": "Johto coast",
+        "tier": "tough",
+        "tactic": "redirection"
+      }
     },
     {
       "id": 1267,

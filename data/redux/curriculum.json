@@ -182,10 +182,28 @@
             "Salandit": "Water Pulse"
           },
           "ready_level": 16
+        },
+        {
+          "species": "Lechonk",
+          "tier": 1,
+          "source": "Route 20 (enc_129)",
+          "moves": [
+            "Mud Shot",
+            "Covet",
+            "Disarming Voice"
+          ],
+          "role": "Use Mud Shot against Glimmet. It hits both weaknesses without triggering Toxic Debris. Avoid Brick Break from Sneasel on Challenge.",
+          "source_enc_id": 129,
+          "ability": "Thick Fat",
+          "ability_required": false,
+          "ready_level": 16,
+          "matchups": {
+            "Glimmet": "Mud Shot"
+          }
         }
       ],
       "category": "gym",
-      "first_encounter_tip": "Floccesy Ranch gives a separate chance at Psyduck. The four Virbank Complex options share one roll. If you missed both, Route 20 Lechonk blocks Nuzzle and can use Mud Shot. A hidden Ability Capsule in Virbank Complex can switch one regular ability. Save it for Levitate Koffing if you need to remove Toxic Spikes.",
+      "first_encounter_tip": "The four Virbank Complex options share one roll. Route 20 Lechonk can use Mud Shot against Glimmet. Floccesy Ranch gives a separate chance at Psyduck. Save the hidden Ability Capsule in Virbank Complex for Levitate Koffing if you need to remove Toxic Spikes.",
       "preview_move": "Toxic Spikes"
     },
     {
@@ -3289,9 +3307,24 @@
           "neutral_matchups": {
             "Pikachu": "Razor Leaf"
           }
+        },
+        {
+          "species": "Budew",
+          "tier": 2,
+          "source": "Pledge Grove (Early Forest) (enc_135)",
+          "moves": [
+            "Mega Drain",
+            "Acid",
+            "Growth"
+          ],
+          "role": "Resist Pikachu’s Electric attacks, Brick Break and Grass Knot. Recover with Mega Drain.",
+          "source_enc_id": 135,
+          "neutral_matchups": {
+            "Pikachu": "Mega Drain"
+          }
         }
       ],
-      "first_encounter_tip": "Route 20 gives one roll. Keep a healthy Floccesy Ranch Mareep for Electric resistance and use a Cheri Berry.",
+      "first_encounter_tip": "Route 20 gives one roll. Budew in Pledge Grove gives you a separate chance to resist both of Pikachu’s coverage moves.",
       "preview_move": "Quick Attack"
     },
     {

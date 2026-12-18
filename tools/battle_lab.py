@@ -685,6 +685,9 @@ def _evaluate_assertions(
     taken = _calc_damage_taken(p_before, p_after, int(f_id)) or 0
     foe_prev = (f_after or {}).get("previous_move_used", 0) if f_after else 0
 
+    if asserts.get("foe_survived") and (not f_after or f_after["hp"] <= 0):
+        failures.append(f"expected foe[{f_id}] to survive the turn")
+
     if asserts.get("foe_hp_dropped"):
         if not (f_before and f_after and f_after["hp"] < f_before["hp"]):
             failures.append(

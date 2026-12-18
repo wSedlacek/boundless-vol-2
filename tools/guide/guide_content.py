@@ -37,8 +37,8 @@ CHAPTER_WALKTHROUGHS: dict[str, dict] = {
             (
                 '1.3', 'Route 20 & Floccesy Ranch', 'Find Hugh and search the ranch',
                 (
-                    'Look for Rookidee, Mareep and Azurill on Route 20, then turn north into Floccesy Ranch. If you’re planning '
-                    'for Cheren, catch a Machop or train Riolu to Lv 13 for Force Palm. At the ranch, follow the trail past the '
+                    'Look for Rookidee on Route 20 and Mareep or Azurill at Floccesy Ranch. Switch out of Molly’s Leech Seed. For '
+                    'Cheren, catch a Machop or train Riolu to Lv 13 for Force Palm. At the ranch, follow the trail past the '
                     'pond and the Youngsters to the northeast clearing (Map Pins E2–E4).'
                 ),
                 'VILLAIN EVENT'
@@ -76,7 +76,7 @@ CHAPTER_WALKTHROUGHS: dict[str, dict] = {
             ),
             (
                 '2.2', 'Virbank Complex (Outer & Inner)', 'Scouting Poison Counters',
-                'Head south into Virbank Complex before the Gym—this two-tier industrial yard is packed with answers to Roxie’s Poison team. Both yards offer Magnemite, Koffing and Timburr. Magnemite ignores Toxic Spikes, but Corrosion lets Salandit poison it with Toxic. A grounded Koffing with Neutralizing Gas absorbs Toxic Spikes on entry. Look for Glimmet in the inner yard.',
+                'Head south into Virbank Complex before the Gym—this two-tier industrial yard is packed with answers to Roxie’s Poison team. Both yards offer Magnemite, Koffing and Timburr and share one Nuzlocke encounter. Daya’s Noibat can use U-turn to bring in Abra. Win a Cheri Berry here. Magnemite ignores Toxic Spikes, but Corrosion lets Salandit poison it with Toxic. A grounded Koffing with Neutralizing Gas absorbs Toxic Spikes on entry. Look for Glimmet in the inner yard.',
                 'DUNGEON + ITEM'
             ),
             (
@@ -2362,10 +2362,10 @@ SCRIPTED_ENCOUNTERS: dict[str, list[dict]] = {
             'title': 'Kalos Trio',
             'sub': 'Trevor, Tierno & Shauna',
             'loc': 'Aspertia Trainers’ School',
-            'reward': '🎁 Lumiose Galette',
+            'reward': '🎁 Lumiose Galette and Oran Berry',
             'desc': (
                 'Talk to the three visitors from Kalos before entering Cheren’s courtyard. Beat Trevor and Tierno (Lv 8), '
-                'then Shauna and her Kalos starter (Lv 9), for a Lumiose Galette.'
+                'then Shauna and her Kalos starter (Lv 9). Shauna awards an Oran Berry. The trio also gives you a Lumiose Galette.'
             ),
             'tids': [821, 820, 817, 818, 819],
         },

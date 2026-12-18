@@ -3,6 +3,84 @@
   "scope": "Parallel headless battle test suite for moves, abilities, stat stages, and damage telemetry (tools/battle_lab.py).",
   "cases": [
     {
+      "id": "twins-17",
+      "description": "Wing Attack from a level 24 Golbat into the original level 17 baseline.",
+      "tags": ["checkpoints", "twins"],
+      "patch_mons": {
+        "player": {"species": 42, "level": 24, "types": [3, 2], "ability": 151, "moves": [17, 44, 109, 150], "hp": 74, "max_hp": 74, "stats": {"atk": 55, "def": 42, "spe": 54, "spa": 40, "spd": 45}, "clear_conditions": true},
+        "foe_0": {"species": 173, "level": 17, "types": [17, 17], "ability": 132, "moves": [574, 345, 204, 227], "max_hp": 52, "hp": 52, "stats": {"atk": 19, "def": 20, "spe": 16, "spa": 28, "spd": 30}, "clear_conditions": true},
+        "foe_1": {"species": 548, "level": 17, "types": [11, 17], "ability": 205, "moves": [72, 574, 235, 608], "max_hp": 48, "hp": 48, "stats": {"atk": 21, "def": 26, "spe": 19, "spa": 35, "spd": 26}, "clear_conditions": true},
+        "ally": {"moves": [150, 150, 150, 150], "stats": {"spe": 1, "atk": 1, "spa": 1}}
+      },
+      "turns": [{"action": "fight", "move": 0, "target": "foe_0"}],
+      "assert": {"foe_hp_dropped": true, "no_crash": true, "min_damage": 1}
+    },
+    {
+      "id": "twins-24",
+      "description": "Wing Attack from a level 24 Golbat into the rebalanced level 24 Cleffa.",
+      "tags": ["checkpoints", "twins"],
+      "patch_mons": {
+        "player": {"species": 42, "level": 24, "types": [3, 2], "ability": 151, "moves": [17, 44, 109, 150], "hp": 74, "max_hp": 74, "stats": {"atk": 55, "def": 42, "spe": 54, "spa": 40, "spd": 45}, "clear_conditions": true},
+        "foe_0": {"species": 173, "level": 24, "types": [17, 17], "ability": 132, "moves": [574, 345, 204, 227], "max_hp": 69, "hp": 69, "stats": {"atk": 26, "def": 27, "spe": 21, "spa": 38, "spd": 40}, "clear_conditions": true},
+        "foe_1": {"species": 548, "level": 24, "types": [11, 17], "ability": 205, "moves": [72, 574, 235, 608], "max_hp": 64, "hp": 64, "stats": {"atk": 28, "def": 35, "spe": 26, "spa": 47, "spd": 35}, "clear_conditions": true},
+        "ally": {"moves": [150, 150, 150, 150], "stats": {"spe": 1, "atk": 1, "spa": 1}}
+      },
+      "turns": [{"action": "fight", "move": 0, "target": "foe_0"}],
+      "assert": {"foe_hp_dropped": true, "no_crash": true, "min_damage": 1, "foe_survived": true}
+    },
+    {
+      "id": "checkpoint-guard",
+      "description": "Friend Guard on the partner reduces Flamethrower damage to the first foe.",
+      "tags": ["checkpoints", "abilities"],
+      "patch_mons": {
+        "player": {"moves": [53, 33, 33, 33], "types": [9, 9], "ability": 50, "stats": {"spa": 140, "spe": 200}, "clear_conditions": true},
+        "foe_0": {"types": [0, 0], "ability": 4, "hp": 500, "max_hp": 500, "stats": {"spd": 80, "spe": 20}, "clear_conditions": true},
+        "foe_1": {"ability": 132, "moves": [150, 150, 150, 150], "stats": {"spe": 1}},
+        "ally": {"moves": [150, 150, 150, 150], "stats": {"spe": 1}}
+      },
+      "turns": [{"action": "fight", "move": 0, "target": "foe_0"}],
+      "assert": {"foe_hp_dropped": true, "no_crash": true, "min_damage": 33, "max_damage": 47}
+    },
+    {
+      "id": "checkpoint-control",
+      "description": "Control for Friend Guard with Run Away on the partner.",
+      "tags": ["checkpoints", "abilities"],
+      "patch_mons": {
+        "player": {"moves": [53, 33, 33, 33], "types": [9, 9], "ability": 50, "stats": {"spa": 140, "spe": 200}, "clear_conditions": true},
+        "foe_0": {"types": [0, 0], "ability": 4, "hp": 500, "max_hp": 500, "stats": {"spd": 80, "spe": 20}, "clear_conditions": true},
+        "foe_1": {"ability": 50, "moves": [150, 150, 150, 150], "stats": {"spe": 1}},
+        "ally": {"moves": [150, 150, 150, 150], "stats": {"spe": 1}}
+      },
+      "turns": [{"action": "fight", "move": 0, "target": "foe_0"}],
+      "assert": {"foe_hp_dropped": true, "no_crash": true, "min_damage": 48, "max_damage": 65}
+    },
+    {
+      "id": "route5-fighting",
+      "description": "Route 5 Minccino takes a super-effective Brick Break.",
+      "tags": ["checkpoints", "route5"],
+      "patch_mons": {
+        "player": {"moves": [280, 33, 33, 33], "types": [1, 1], "ability": 50, "stats": {"atk": 140, "spe": 200}, "clear_conditions": true},
+        "foe_0": {"species": 572, "types": [0, 0], "ability": 92, "hp": 500, "max_hp": 500, "stats": {"def": 80, "spe": 20}, "clear_conditions": true},
+        "foe_1": {"ability": 50, "moves": [150, 150, 150, 150], "stats": {"spe": 1}},
+        "ally": {"moves": [150, 150, 150, 150], "stats": {"spe": 1}}
+      },
+      "turns": [{"action": "fight", "move": 0, "target": "foe_0"}],
+      "assert": {"foe_hp_dropped": true, "no_crash": true, "min_damage": 40, "max_damage": 60}
+    },
+    {
+      "id": "route5-control",
+      "description": "Control against Minccino with neutral typing and the same Defense.",
+      "tags": ["checkpoints", "route5"],
+      "patch_mons": {
+        "player": {"moves": [280, 33, 33, 33], "types": [1, 1], "ability": 50, "stats": {"atk": 140, "spe": 200}, "clear_conditions": true},
+        "foe_0": {"species": 572, "types": [11, 11], "ability": 92, "hp": 500, "max_hp": 500, "stats": {"def": 80, "spe": 20}, "clear_conditions": true},
+        "foe_1": {"ability": 50, "moves": [150, 150, 150, 150], "stats": {"spe": 1}},
+        "ally": {"moves": [150, 150, 150, 150], "stats": {"spe": 1}}
+      },
+      "turns": [{"action": "fight", "move": 0, "target": "foe_0"}],
+      "assert": {"foe_hp_dropped": true, "no_crash": true, "min_damage": 20, "max_damage": 30}
+    },
+    {
       "id": "iron-fist-drain-punch",
       "description": "Verify Iron Fist (#89, native punch boost) + Drain Punch (#409) deals strong damage and heals player.",
       "tags": ["abilities", "moves", "smoke"],

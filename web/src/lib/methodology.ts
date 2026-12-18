@@ -20,7 +20,7 @@ export const findings = [
 // Match Law 11 in tools/validate_redux.py. Keep the full trainer file out of the browser.
 export const regions = [
   { name: 'Unova', trainers: 740, slots: 1923, items: 202 },
-  { name: 'Johto', trainers: 253, slots: 613, items: 83 },
+  { name: 'Johto', trainers: 253, slots: 613, items: 81 },
 ];
 
 export const laws = [
@@ -199,28 +199,153 @@ export const laws = [
     check:
       'We apply the edits to copies of the base tables for the audit. We can then compare the built game with those expectations. This catches cases where a carefully planned item exists in a design file but never reaches the shop.',
   },
+  {
+    title: 'Give route battles a purpose',
+    summary: 'Teach one tactic at a time. Keep optional fights short and give players a reason to try them.',
+    example:
+      'On Route 4, Cleffa’s Friend Guard reduces damage to Petilil while Mega Drain restores its HP. Target Cleffa first to take away that protection. Winning earns a Pecha Berry.',
+    check:
+      'We marked seven checkpoints from Floccesy Ranch to Route 7. The plan records which fights are required. We still need to walk each route to verify what players can skip.',
+    tests: [
+      'Check all 60 teams against their published tactics. Daya’s Abra needs both Reflect and Light Screen. Search covers both sets, even when the advice leaves a move unnamed.',
+      'Allow at most two designated route minibosses per stretch. Check the party, moves, battle format and prizes, including all three Shauna teams.',
+      'In a controlled Double Battle we changed only the partner’s ability. Friend Guard cut the first Flamethrower hit by about a quarter compared with Run Away. This tests the ability separately from the Route 4 trainers’ decisions.',
+    ],
+  },
+  {
+    title: 'Count independent catches',
+    summary: 'Count a starter once, then one ordinary grass encounter per named location in each season.',
+    example:
+      'The two yards of Virbank Complex share a location. Moving between them gives you different grass to search, but a Nuzlocke player still has only one first encounter there.',
+    check:
+      'We require at least four distinct grass locations before Cheren, five before Roxie and eight before Burgh. Those counts exclude the starter.',
+    tests: [
+      'Check that the grass is available by that point in the story and that even the highest level in each slot fits the cap.',
+      'Reject duplicate locations. Leave gifts, Eggs and fishing out of this estimate until their availability and encounter rules are verified.',
+    ],
+  },
+  {
+    title: 'Plan for a loss',
+    summary:
+      'Keep each catch and its ability as you progress. Then remove one area at a time to find the loss that hurts most.',
+    example:
+      'Without Virbank Complex, Psyduck at the Ranch and Lechonk on Route 20 still give you a 26.9% chance of a listed answer to Roxie. Lechonk’s Mud Shot hits Glimmet without triggering Toxic Debris.',
+    check:
+      'With all areas available, 25.17% of modeled runs find a listed answer at every Gym through Burgh. You can evolve Zubat or catch Golbat directly in Relic Passage. Both can learn the moves in Burgh’s plan by the cap.',
+    tests: [
+      'Use the grass slot weights and two equally likely regular ability slots. Assume successful catches and enough training. Exclude duplicate rerolls and Ability Capsules.',
+      'In each season, check the chance of a usable answer at the current Gym, after the worst single loss and across all Gyms so far. A drop below any minimum stops the build.',
+    ],
+  },
+  {
+    title: 'Keep the tactic intact',
+    summary: 'The guide marks 38 tough teams and 22 minibosses. Another 70 specialists demonstrate one mechanic each.',
+    example:
+      'On Route 47, Altaria can set Tailwind for Steelix. Stop Altaria early or use Wide Guard against Rock Slide.',
+    check:
+      'Steelix originally carried Earthquake. Altaria is Fairy/Dragon in Redux and would take the hit, so Steelix now uses High Horsepower for single targets.',
+    tests: [
+      'Check each key move in its intended party slot.',
+      'Each Gym stretch needs a tough team. We allow at most two minibosses per stretch and two tough teams per area. Every team member needs a damaging move.',
+    ],
+  },
+  {
+    title: 'Budget for consecutive fights',
+    summary: 'Separate optional detours from story milestones and record battles that run together.',
+    example: 'A team that handles Trevor at full health may reach Shauna with too little HP to survive another hit.',
+    check:
+      'The school script calls Trevor and Tierno in order. Your starter determines which Shauna team you face. Our trials carry HP through all three fights.',
+    tests: [
+      'Check the map, chapter and NPC scripts for each marked team. The guide lists a preparation stop. Sight lines and story flags can change which battles you can avoid.',
+      'Keep tag partners separate from consecutive opponents.',
+      'Check every starter branch and the order of scripted follow-ups.',
+    ],
+  },
+  {
+    title: 'Give Challenge its own teams',
+    summary: 'Change moves and held items without changing which trainer you meet.',
+    example:
+      'Molly’s Cottonee can stall for another turn with Protect in Challenge. We removed its Oran Berry so a successful hit sticks.',
+    check:
+      'All 60 alternate parties keep the original species, levels and abilities. Easy and Normal still select the ordinary parties.',
+    tests: [
+      'Read the party selection bytes for all three modes.',
+      'Check records 871–930. Compare actual moves and held items, ignoring move order, training and record layout.',
+    ],
+  },
+  {
+    title: 'Find a second source',
+    summary: 'Check how many different places supply a recommended answer in each season.',
+    example: 'Two counters from Virbank Complex still share a first encounter. Look for a backup on Route 20.',
+    check:
+      'All three original Surge answers came from Route 20. Budew in Pledge Grove resists Pikachu’s Grass Knot and Brick Break, giving players a second area to try.',
+    tests: [
+      'Group verified answers by named area and list their roles.',
+      'Report how many sources remain after losing one location. This measures options, not the chance of winning.',
+    ],
+  },
+  {
+    title: 'Show the prize',
+    summary: 'Let players weigh the reward before taking on a detour.',
+    example: 'The Route 4 twins give you a Pecha Berry. You can save it for a teammate vulnerable to poison.',
+    check:
+      'Cleffa holds an Oran Berry in Challenge. Winning still earns a Pecha Berry even if Cleffa uses its own berry.',
+    tests: [
+      'Match each trainer to an overworld map.',
+      'Read the reward from the trainer header separately from held items.',
+    ],
+  },
+  {
+    title: 'Teach battle formats',
+    summary: 'Introduce a format with a team that can use its extra positions.',
+    example: 'Route 4 rewards coordinated targeting. Route 7 offers Triple and Rotation battles.',
+    check:
+      'A Triple or Rotation battle needs three team members. A Doubles team needs a partner and the AI setting that handles both targets.',
+    tests: [
+      'Read the battle format from the compiled trainer header.',
+      'Count ready partners and keep the original map trigger.',
+    ],
+  },
+  {
+    title: 'Measure the opening stretch',
+    summary: 'Compare the same first catches across starters and difficulties before changing a team.',
+    example:
+      'We run 1,000 trials per starter and mode through Cheren. A fainted recruit stays out for the rest of the run.',
+    check:
+      'Using each starter’s own Shauna battle, the revised Cheren team reduced modeled Challenge wipes from 632 to 554 for Snivy, 720 to 599 for Tepig and 688 to 606 for Oshawott in 1,000 runs each. Deathless finishes fell slightly for all three.',
+    tests: [
+      'Review changes of more than 12 wipes in either direction, drops of more than 48 knockouts, fewer than 5 knockouts or more than 64 wipes in 96 trials.',
+      'Track losses by opponent and the average loss in the hardest quarter of runs. For each of 60 route fights, replay 96 draws with both sets at Challenge training. Score Doubles as separate duels.',
+      'The starter gap is 5.2 percentage points. Rotating all three Shauna teams for comparison gives 3.6 points. Only playable branches count toward the ten-point limit.',
+      'Track held items and entry turns. Poltergeist fails against an itemless target. First Impression expires even when the opponent faints.',
+      'Count each hit separately and check abilities such as Skill Link, Sturdy and Friend Guard. Most setup and switching costs are outside the model. These trials cannot predict player win rates.',
+    ],
+  },
+  {
+    title: 'Check what the AI can use',
+    summary: 'Check the battle settings before relying on a partner move.',
+    example:
+      'Cleffa can use Protect while Friend Guard helps Petilil survive. The effect can work even if Cleffa never attacks.',
+    check:
+      'A teammate can benefit from Helping Hand. A lone opponent spends the turn without a target, so we check the battle format when reviewing that move.',
+    tests: [
+      'Reject partner-only moves in Singles and check the Doubles AI flag.',
+      'Battle Lab compares damage with and without Friend Guard. Flags alone cannot tell us how often an opponent picks the right move.',
+    ],
+  },
 ];
 
 // The roster entries deliberately omit levels. Challenge applies an additional offset in battle.
 export const cheren = [
   {
     mode: 'Normal',
-    team: [
-      ['Patrat', 'Work Up · Bite · Tackle · Leer'],
-      ['Stufful', 'Mach Punch · Tackle · Leer · Baby-Doll Eyes'],
-      ['Lillipup', 'Work Up · Tackle · Bite · Baby-Doll Eyes', 'Oran Berry'],
-    ],
+    id: 156,
     takeaway:
       'Patrat can open with Work Up, and Stufful can pick off a weakened teammate with Mach Punch. Finish Stufful with someone who can pressure Lillipup right away. Give it a free turn and it can boost with Work Up, then heal with its Oran Berry.',
   },
   {
     mode: 'Challenge',
-    team: [
-      ['Patrat', 'Work Up · Bite · Round · Detect', 'Oran Berry'],
-      ['Aipom', 'Fake Out · Quick Attack · Astonish · Tail Whip'],
-      ['Stufful', 'Mach Punch · Brutal Swing · Payback · Baby-Doll Eyes', 'Oran Berry'],
-      ['Lillipup', 'Work Up · Retaliate · Bite · Rock Tomb', 'Sitrus Berry'],
-    ],
+    id: 764,
     takeaway:
       'Patrat still has Work Up, but now Aipom’s Fake Out can chip away at your team before Stufful arrives. Finish Stufful with someone who can survive Lillipup’s Retaliate. It hits twice as hard on the turn after a teammate faints.',
   },
@@ -308,40 +433,45 @@ export const forecast = [
 ];
 
 export const answerCounts = [
-  { answers: 3, battles: 40 },
-  { answers: 4, battles: 18 },
-  { answers: 5, battles: 2 },
-  { answers: 6, battles: 2 },
+  { answers: 3, battles: 39 },
+  { answers: 4, battles: 19 },
+  { answers: 5, battles: 1 },
+  { answers: 6, battles: 3 },
 ];
 
+export const virbankYards = [
+  { name: 'Outer yard', chance: 65 },
+  { name: 'Inner yard', chance: 60 },
+] as const;
+
 export const roxieAreas = [
-  { name: 'Virbank Complex', chance: 65, options: 'Magnemite · Koffing · Growlithe · Timburr' },
-  { name: 'Floccesy Ranch', chance: 10, options: 'Psyduck' },
-];
+  { name: 'Virbank Complex', chance: virbankYards[0].chance, options: 'Magnemite · Koffing · Growlithe · Timburr' },
+  { name: 'Floccesy Ranch', chance: 15, options: 'Psyduck' },
+  { name: 'Route 20', chance: 14, options: 'Lechonk' },
+] as const;
 
 export function firstEncounterChance(odds: number[]) {
   const miss = odds.reduce((product, chance) => product * (1 - chance / 100), 1);
-  return Math.round((1 - miss) * 1000) / 10;
+  return Math.round((1 - miss) * 10_000) / 100;
 }
 
 export const guideCopy = {
   primer:
     'A milestone is a fight we build toward. The stretch before it is where you learn the trick and find tools to deal with it. An answer can be as small as buying one safe turn for a teammate.',
-  vocabulary:
-    'The lead opens the fight. A utility move helps the team by doing something like slowing an opponent. The ace is the signature Pokémon. Setup means spending a turn making later attacks more dangerous.',
+  vocabulary: 'A lead can slow a foe with a utility move. An ace can use a setup move to power up its next attack.',
   research: 'How we counted the teams',
   roster: 'Same Gym, different decisions',
   preview:
     'The Gym trainers give you a preview. Litleo can use Work Up, then attack with Ember or Tackle. Buneary can open with Fake Out. Compare the two versions of Cheren below to see which lessons carry over.',
-  odds: 'Five suggestions, two places to look',
+  odds: 'Six suggestions, three places to look',
   story:
-    'Roxie uses Toxic Spikes to set up Venoshock. We found five possible recruits. Under a one-encounter-per-area rule, four of them share a single chance at Virbank Complex. Only Psyduck gives you a separate roll at the Ranch.',
-  prompt: 'Choose the areas where you still have a first encounter. Tap an area to include or remove it.',
+    'Roxie uses Toxic Spikes to set up Venoshock. Four of our six suggested Pokémon share one encounter at Virbank Complex. You may already have caught Psyduck at Floccesy Ranch or Lechonk on Route 20.',
+  prompt: 'Select the areas where you still have a first encounter. Turn off Virbank Complex to try the toughest loss.',
   chance: 'Chance of meeting at least one recommended Pokémon',
-  both: 'At Virbank you miss all four options 35% of the time. At the Ranch you miss Psyduck 90% of the time. Missing both takes 0.35 × 0.90, or 31.5%. The remaining 68.5% is your chance of seeing at least one option.',
+  all: 'These odds count the species you encounter before checking its ability. For example, Koffing needs Neutralizing Gas to clear Toxic Spikes.',
+  two: 'Multiply the chances of missing at each remaining location, then subtract that result from 100%. Each location gives you one independent roll.',
   one: 'With one area left, only that area’s odds count. Several eligible species in the same grass still share one encounter.',
-  neither:
-    'Both encounters are spent. Check your box before starting over. A Lechonk from Route 20 can block Nuzzle and use Mud Shot.',
+  none: 'All three encounters are spent. Check your party and boxes for a catch that can help against Roxie.',
   limit:
     'This estimate assumes independent first rolls in ordinary grass. It leaves out failed catches, duplicate rerolls, gifts and earlier losses. It cannot predict your chance of beating Roxie.',
   cases: 'How the same test changes from Gym to Gym',
@@ -349,7 +479,7 @@ export const guideCopy = {
   distribution: 'Each bar counts milestones with that many suggested builds. Some Pokémon appear in several fights.',
   unit: 'answers',
   meaning:
-    'We wrote down 214 builds for 62 milestones. A build includes a Pokémon, a place to get it and moves it can use in time. Three entries on paper still need to work together without competing for the same limited item.',
+    'We wrote down 216 builds for 62 milestones. A build includes a Pokémon, a place to get it and moves it can use in time. Three entries on paper still need to work together without competing for the same limited item.',
   mode: 'What can a trainer predict?',
   distinction:
     'The models we consulted during development have no role in your battle. The game uses its own rules to rank attacks and switches. Here is what those rules can consider when estimating a threat.',
