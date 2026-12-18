@@ -617,6 +617,7 @@ export function mountGuideEngine() {
 
   let _scrollSettleTimer = 0;
 
+  const anchorHoldMs = 1400;
   function _finishBootHashReveal() {
     const wasBoot = _isBootHydrating || document.documentElement.dataset.bootHash === '1';
     _isBootHydrating = false;
@@ -633,7 +634,14 @@ export function mountGuideEngine() {
     delete document.documentElement.dataset.pendingProgress;
     delete document.documentElement.dataset.bootFill;
     delete document.documentElement.dataset.bootSection;
-    delete document.documentElement.dataset.bootHash;
+    // A slow reload can spend the entire hold interval laying out the
+    // hidden chapter. Start the timer when the landing becomes visible.
+    if (_activeAnchor?.isBoot) _activeAnchor.until = performance.now() + anchorHoldMs;
+    const root = document.documentElement;
+    if (root.classList.contains('[overflow-anchor:none]')) {
+      setTimeout(() => root.classList.remove('[overflow-anchor:none]'), anchorHoldMs);
+    }
+    delete root.dataset.bootHash;
     document.querySelector('#chapter-loading')?.remove();
     requestAnimationFrame(() => {
       _flushVisibleLazy();
@@ -3436,12 +3444,9 @@ export function mountGuideEngine() {
         : o.behavior || 'smooth';
     // A fractional change above a deep link can round to a whole pixel of
     // native scroll adjustment. Let only the guide pin the initial landing.
-    if (isBoot) {
-      const root = document.documentElement;
-      root.classList.add('[overflow-anchor:none]');
-      setTimeout(() => root.classList.remove('[overflow-anchor:none]'), 1400);
-    }
-    _activeAnchor = { el, opts: o, token, isBoot, until: performance.now() + 1400 };
+    const awaitingReveal = isBoot && _isBootHydrating;
+    if (awaitingReveal) document.documentElement.classList.add('[overflow-anchor:none]');
+    _activeAnchor = { el, opts: o, token, isBoot, until: awaitingReveal ? Infinity : performance.now() + anchorHoldMs };
     if (o.milestone) {
       const anchor = _activeAnchor;
       anchor.painting = true;
