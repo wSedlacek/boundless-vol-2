@@ -133,6 +133,14 @@ describe('Credits & Attributions completeness', () => {
       'buffel saft',
       'radical red',
       'run & bun',
+      'heartfelt gold',
+      'trinsic64',
+      'jimineybillybob1',
+      'pokémon unbound',
+      'tanstack',
+      'lucide',
+      'playwright',
+      'vitest',
       'ndspy',
       'xdelta3',
       'melonds',
@@ -145,6 +153,10 @@ describe('Credits & Attributions completeness', () => {
       'claude opus 5.5',
       'openai',
       'gpt-6.1 sol',
+      'gpt-6.3 astra',
+      'qwen3',
+      'apple foundation models',
+      'pokéapi',
       'google deepmind',
       'gemini 4 neon',
       't3 code',
@@ -270,7 +282,7 @@ describe('Credits & Attributions completeness', () => {
     expect(routerTs).toContain("'/credits'");
     expect(baseCss).toContain('html[data-view="credits"]');
     expect(baseCss).toContain('#view-credits');
-    expect(mobCss).toContain('html[data-view="credits"]');
+    expect(mobCss).toContain('html:not([data-view="guide"])');
     expect(viteConfig).toContain('ft-disclaimer');
 
     const idx = buildUniversalSearchIndex({

@@ -144,10 +144,7 @@ export default [
     ':root',
     '[--nav-h:46px] [--qx-h:35px] [--journey-h:48px] [--topbar-h:129px] [--hdr-offset:141px] [--scroll-bot-pad:52px]',
   ],
-  [
-    'html[data-view="dex"], html[data-view="ref"], html[data-view="profile"], html[data-view="patcher"], html[data-view="credits"], html[data-view="features"]',
-    '[--journey-h:0px] [--topbar-h:81px] [--hdr-offset:93px]',
-  ],
+  ['html:not([data-view="guide"])', '[--journey-h:0px] [--topbar-h:81px] [--hdr-offset:93px]'],
   ['html', '[scroll-padding-top:var(--hdr-offset,_139px)] [scroll-padding-bottom:var(--scroll-bot-pad,_52px)]'],
   [
     '[id], .milestone-page, #vol-profile, #vol-patcher, #vol-credits, #vol-features, .atlas-card, .sd-card, .gift-page, .ref-parity-card, .pf-card',
@@ -174,10 +171,8 @@ export default [
   ['html[data-theme="dark"] img.atlas-img.img-shimmer', 'bg-[#0e131d]'],
   ['html.is-fast-scrolling img.img-shimmer, section.lazy-sec img.img-shimmer', 'animate-none'],
   ['@media (prefers-reduced-motion: reduce)', [['img.img-shimmer', 'animate-none']]],
-  [
-    'html[data-view="dex"] #journey-dock, html[data-view="ref"] #journey-dock, html[data-view="profile"] #journey-dock, html[data-view="patcher"] #journey-dock, html[data-view="credits"] #journey-dock, html[data-view="features"] #journey-dock, html[data-view="dex"] #journey-sc, html[data-view="ref"] #journey-sc, html[data-view="profile"] #journey-sc, html[data-view="patcher"] #journey-sc, html[data-view="credits"] #journey-sc, html[data-view="features"] #journey-sc, html[data-view="dex"] #journey-bar, html[data-view="ref"] #journey-bar, html[data-view="profile"] #journey-bar, html[data-view="patcher"] #journey-bar, html[data-view="credits"] #journey-bar, html[data-view="features"] #journey-bar',
-    'hidden',
-  ],
+  // Both the boot shell and the live header keep these nodes mounted for progress updates.
+  ['html:not([data-view="guide"]) :is(.tb-tracker-wrap, #journey-dock)', 'hidden!'],
   [
     'html[data-view="guide"] #view-ref, html[data-view="guide"] #view-dex, html[data-view="guide"] #view-profile, html[data-view="guide"] #view-patcher, html[data-view="guide"] #view-credits, html[data-view="guide"] #view-features',
     'hidden!',
@@ -222,7 +217,6 @@ export default [
     'html[data-view="map"] :is(#view-guide, #view-ref, #view-dex, #view-profile, #view-patcher, #view-methodology, #view-credits, #view-features)',
     'hidden!',
   ],
-  ['html[data-view="map"] :is(#journey-dock, #journey-sc, #journey-bar)', 'hidden'],
   ['.dex-view-hdr', 'flex items-start justify-between gap-3 flex-wrap mb-1.5'],
   [
     '.dex-back-btn',

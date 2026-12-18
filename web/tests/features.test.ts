@@ -141,7 +141,7 @@ describe('Features page completeness', () => {
     expect(routerTs).toContain("'/features'");
     expect(baseCss).toContain('html[data-view="features"]');
     expect(baseCss).toContain('#view-features');
-    expect(mobCss).toContain('html[data-view="features"]');
+    expect(mobCss).toContain('html:not([data-view="guide"])');
     expect(typesTs).toContain("'features'");
 
     const idx = buildUniversalSearchIndex({

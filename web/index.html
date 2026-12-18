@@ -116,6 +116,7 @@
           // The saved pixel offset belongs to a different set of mounted blocks.
           history.scrollRestoration = 'manual';
         }
+        if (!document.documentElement.dataset.ssrSkip) document.documentElement.dataset.view = 'guide';
       })();
     </script>
   </head>

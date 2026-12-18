@@ -56,10 +56,7 @@ export default [
     '@media (max-width: 720px)',
     [
       [':root', '[--nav-h:38px] [--qx-h:34px] [--journey-h:34px] [--topbar-h:106px] [--hdr-offset:118px]'],
-      [
-        'html[data-view="dex"], html[data-view="ref"], html[data-view="profile"], html[data-view="patcher"], html[data-view="methodology"], html[data-view="credits"], html[data-view="features"]',
-        '[--journey-h:0px] [--topbar-h:72px] [--hdr-offset:84px]',
-      ],
+      ['html:not([data-view="guide"])', '[--journey-h:0px] [--topbar-h:72px] [--hdr-offset:84px]'],
       ['body', 'bg-background'],
       ['html[data-theme="dark"] body', 'bg-zinc-950'],
       ['.page-shell', '[box-shadow:none] [border-left:0] [border-right:0]'],
