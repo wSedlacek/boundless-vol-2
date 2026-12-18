@@ -407,7 +407,9 @@ function _getMaxCachedPacks(): number {
     return 10;
   }
 
-  return 24;
+  // Desktop can retain the current walkthrough's 61 text packs without
+  // retaining the corresponding DOM, decoded images or event handlers.
+  return 64;
 }
 
 export function setPackEvictHandler(fn: (url: string) => void): void {

@@ -312,6 +312,10 @@ describe('modal-scroll boundary & overscroll guard', () => {
     expect(baseCss).toContain('@media (hover: hover) and (pointer: fine)');
     expect(toast).toContain('(hover: hover) and (pointer: fine)');
 
+    // Desktop gutters keep the same black backing through boot and scrolling.
+    expect(indexHtml).toContain("style.backgroundColor = eff === 'dark' ? '#000' : '#eae6dc'");
+    expect(baseCss).toContain('[--page-bg:#000]');
+    expect(mobileCss).toContain('[--page-bg:#09090b]');
     // Dark canvas == theme-color (#09090b) so a solid Safari bar cannot drift off-canvas.
     expect(darkCss).toContain('[--paper:#09090b]');
     expect(darkCss).toContain('html[data-theme="dark"] .page-shell bg-background');

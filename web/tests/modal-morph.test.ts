@@ -6,12 +6,14 @@ import { motion as motionRules } from '../tailwind/motion.mjs';
 import { dismissDialog, presentDialog } from '../src/lib/native-dialog';
 
 describe('shared dialog motion', () => {
-  test('dialog shells and backdrops share staged transitions without snapshots', () => {
+  test('dialog shells and backdrops appear together without waiting for transitions', () => {
     const css = utilityList(motionRules);
     expect(css).toContain('.atlas-modal-inner,.gm-shell,.qr-modal-card');
     expect(css).toContain('dialog[data-present]::backdrop');
     expect(css).toContain('.dialog-glass');
     expect(css).toContain('.dialog-panel');
+    expect(css).toContain('.atlas-modal-inner,.gm-shell,.qr-modal-card) transition-none');
+    expect(css).not.toContain('.dialog-panel[data-state=open] opacity-0');
     expect(css).not.toContain('view-transition-group(modal-shell)');
   });
 

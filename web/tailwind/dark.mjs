@@ -11,7 +11,7 @@ export default [
   ],
 
   // Desktop gutters stay true black; the guide canvas (paper/page-shell) matches theme-color.
-  ['html[data-theme="dark"] body', 'bg-black text-zinc-100'],
+  ['html[data-theme="dark"] body', 'text-zinc-100'],
   [
     'html[data-theme="dark"] .page-shell',
     'bg-background [border-left:1px_solid_#18181c] [border-right:1px_solid_#18181c] [box-shadow:none]',

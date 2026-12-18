@@ -1,3 +1,5 @@
+import { createGuidePages } from './guide-pages';
+import guideHeights from './guide-heights.json';
 import { casteliaGymRoute } from './castelia-gym';
 import { trainerLevel, trainerStages } from './level-caps-data';
 import { t } from './i18n';
@@ -110,7 +112,14 @@ import {
 } from './lazy-recovery';
 import { TRK, saveTrk, isTrk, savePref, appState, showGuideToast, hideGuideToast } from './state.svelte';
 import { saveTrkPct, getSavedTrkPct } from './boot-sync';
-import { loadTutors, getTutorsSync, loadWildHeld, getWildHeldSync } from './extras-data';
+import {
+  ensureTutorsLoaded,
+  ensureWildHeldLoaded,
+  loadTutors,
+  getTutorsSync,
+  loadWildHeld,
+  getWildHeldSync,
+} from './extras-data';
 import {
   REF_PAGE_BY_ID,
   TOOL_PAGE_BY_ID,
@@ -144,7 +153,8 @@ import {
   STK_CARD_HDR_SEL as _STK_CARD_HDR_SEL,
   computeStickyHeaderOffset,
 } from './sticky-scroll';
-import { canModalScrollInDirection, lockBodyScroll, unlockBodyScroll } from './modal-scroll';
+import { canModalScrollInDirection, isBodyScrollLocked, lockBodyScroll, unlockBodyScroll } from './modal-scroll';
+import { showGuideDialog } from './guide-dialog';
 import { dismissDialog, presentDialog } from './native-dialog';
 import { computeTopMenuPosition } from './topbar-dropdown';
 
@@ -195,6 +205,7 @@ export function mountGuideEngine() {
     return;
   }
   _engineMounted = true;
+  let guidePages = null;
 
   // Lazy Viewport Image Hydrator (decodes only sprites/maps near viewport  -  prevents mobile GPU RAM spikes)
   function _clearShimmerWhenReady(el) {
@@ -253,17 +264,10 @@ export function mountGuideEngine() {
         el.classList.remove('img-shimmer');
       }
       const vp = el.closest?.('.atlas-viewport');
-      if (vp) {
-        const runLay = () =>
-          requestAnimationFrame(() => {
-            layoutAtlasViewport(vp);
-          });
-        if (el.complete && el.naturalWidth > 0) {
-          runLay();
-        } else {
-          el.addEventListener('load', runLay, { once: true });
-        }
-      }
+      // The generated aspect ratio already reserves the final map size.
+      // Place pins in the first resize delivery before paint, even when
+      // the full-resolution map is still decoding.
+      if (vp) atlasObserver.observe(vp);
       return;
     }
     if (u) {
@@ -296,10 +300,19 @@ export function mountGuideEngine() {
     }
   }
   function _preloadUpcomingMaps(secId, idx) {
-    const list = _sectionBlocks[secId];
-    if (!list) {
+    const maps = guideMaps[secId];
+    if (maps) {
+      const direction = _scrollDir || 1;
+      const order = guideOrder[secId];
+      const position = order.indexOf(idx);
+      for (const offset of [-direction, direction, direction * 2]) {
+        const neighbor = order[position + offset];
+        if (neighbor !== undefined) warmArtwork(secId, neighbor);
+      }
       return;
     }
+    const list = _sectionBlocks[secId];
+    if (!list) return;
     if (list[idx + 1]) {
       _preloadMapsInHtml(list[idx + 1]);
     }
@@ -334,6 +347,8 @@ export function mountGuideEngine() {
   let _lastScrollY = 0;
   let _lastFlushScrollY = window.scrollY || window.pageYOffset || 0;
   let _lastScrollTs = 0;
+  let preparedScrollY = null;
+
   let _scrollSettleTimer = 0;
 
   function _finishBootHashReveal() {
@@ -365,10 +380,11 @@ export function mountGuideEngine() {
     if (rectBottom > anchorCutoff) {
       return false;
     }
-    // Never mutate DOM height strictly above the sticky header while idle,
-    // Right after an anchor jump, while scrolling down, or during fast flings:
-    // Mutating height above triggers window.scrollBy() coordinate jumps that
-    // Evict iOS Safari's compositor tile cache and flash black tiles.
+    // Measured guide slots preserve their footprint. Prepare the preceding
+    // cards before an upward gesture, including while the reader is at rest.
+    if (appState.view === 'guide' && !_isAnchorScrolling && !_isBootHydrating && !_activeAnchor?.painting) {
+      return _scrollDir > 0 && _isFastScrolling;
+    }
     return _scrollDir >= 0 || _isFastScrolling;
   }
 
@@ -479,8 +495,8 @@ export function mountGuideEngine() {
               if (!ent.isIntersecting) {
                 continue;
               }
-              if (_isFastScrolling && (ent.boundingClientRect.top >= innerHeight || ent.boundingClientRect.bottom <= 0))
-                continue;
+              // This observer only fires on entry to the margin. Skipping an
+              // image here can leave it unloaded until the gesture ends.
               const t = ent.target;
               _hydrateImgEl(t);
               _imgObs.unobserve(t);
@@ -490,12 +506,22 @@ export function mountGuideEngine() {
         )
       : null;
 
+  // During a scrollbar scrub the next frame can be an entire chapter away.
+  // Only mount its destination until the movement fits the lookahead window.
+  function skippingWindow() {
+    return (
+      _isFastScrolling && appState.view === 'guide' && Math.abs(lastScrollDelta) >= Math.min(blockMargin, innerHeight)
+    );
+  }
+
   function _trackScrollVelocity() {
     const now = performance.now();
     const y = window.scrollY || window.pageYOffset || 0;
     const dySigned = y - _lastScrollY;
     const dy = Math.abs(dySigned);
+    const wasSkipping = skippingWindow();
     lastScrollDelta = dySigned;
+    if (wasSkipping && !skippingWindow()) _scheduleMountDrain();
     const dt = now - _lastScrollTs;
     const prevDir = _scrollDir;
     const wasFast = _isFastScrolling;
@@ -503,6 +529,23 @@ export function mountGuideEngine() {
       _scrollDir = 1;
     } else if (dySigned < -2) {
       _scrollDir = -1;
+    }
+    if (
+      (prevDir !== _scrollDir || (_scrollVelocity === 0 && dy > 2)) &&
+      !_activeAnchor &&
+      appState.view === 'guide' &&
+      !_isBootHydrating &&
+      !_isAnchorScrolling
+    ) {
+      // A slot already inside the observer margin gets no new entry on reversal.
+      for (const chapter of document.querySelectorAll('#view-guide > .chapter')) {
+        if (guidePages && !chapter.hasAttribute('data-page-active')) continue;
+        const r = chapter.getBoundingClientRect();
+        if (r.bottom < -blockMargin) continue;
+        if (r.top > innerHeight + blockMargin) break;
+        if (chapter.classList.contains('lazy-sec')) _enqueueSectionHydrate(chapter);
+        else for (const slot of chapterSlots.get(chapter) ?? []) _enqueueVBlockMount(slot);
+      }
     }
     let vel = _scrollVelocity;
     if (_lastScrollTs > 0 && dt > 0 && dt < 240) {
@@ -518,7 +561,12 @@ export function mountGuideEngine() {
       _schedStickyCardTitles();
       _scheduleMountDrain();
     }
-    if (shouldFlushOnScrollProgress(y, _lastFlushScrollY, prevDir, _scrollDir, _isFastScrolling)) {
+    // Guide observers already track each slot and sprite. Reserve a full
+    // recovery sweep for settle instead of forcing layout every 400px.
+    if (
+      appState.view !== 'guide' &&
+      shouldFlushOnScrollProgress(y, _lastFlushScrollY, prevDir, _scrollDir, _isFastScrolling)
+    ) {
       _scheduleFlushVisibleLazy();
     }
     _lastScrollY = y;
@@ -526,8 +574,25 @@ export function mountGuideEngine() {
     if (_scrollSettleTimer) {
       clearTimeout(_scrollSettleTimer);
     }
+    // A scroll event precedes layout and intersection delivery. A jump can
+    // cross the entire preload margin between two frames, in either direction.
+    viewportRevision++;
+    const prepared = preparedScrollY === y;
+    preparedScrollY = null;
+    if (
+      !prepared &&
+      (viewportLoading || dy >= Math.min(480, innerHeight / 2)) &&
+      !_isBootHydrating &&
+      !_isAnchorScrolling &&
+      appState.view === 'guide'
+    ) {
+      coverCurrentViewport();
+    }
     const settleMs = scrollSettleDelayMs(wasFast || _isFastScrolling);
     _scrollSettleTimer = setTimeout(() => {
+      wheelOrigin = null;
+      coverCurrentViewport();
+      _schedEvictVBlocks();
       _scrollVelocity = 0;
       _setFastScrolling(false);
       // Always run a lightweight visible sweep on scroll settle so edge-triggered
@@ -610,7 +675,9 @@ export function mountGuideEngine() {
       .querySelectorAll('img.img-shimmer:not([data-mon]):not([data-map]):not([data-trspr]):not([data-item])')
       .forEach(_clearShimmerWhenReady);
     const imgs = scope.querySelectorAll('img[data-mon],img[data-map],img[data-trspr],img[data-item]');
-    if (!_imgObs) {
+    // A mounted walkthrough card is already bounded by the virtualizer.
+    // Resolve its local sprites now, including cards prepared by a deep link.
+    if (!_imgObs || (isSpritePackReady() && scope.matches?.('#view-guide .vblock'))) {
       imgs.forEach(_hydrateImgEl);
       return;
     }
@@ -691,11 +758,16 @@ export function mountGuideEngine() {
       }
       return;
     }
-    const tbH = getTopbarHeight();
+    const tbH = _lastTopbarH > 0 ? _lastTopbarH : getTopbarHeight();
     const vh = window.innerHeight || 900;
     const rootId = view === 'ref' ? 'view-ref' : view === 'profile' ? 'view-profile' : 'view-guide';
     const root = document.querySelector(`#${rootId}`) || document;
-    const containers = root.querySelectorAll(':scope > section, section.chapter, section.appendix');
+    // The walkthrough owns its chapter shells for the lifetime of the view.
+    // Its direct children stay stable while thousands of descendants change.
+    const containers =
+      view === 'guide' && root !== document
+        ? root.children
+        : root.querySelectorAll(':scope > section, section.chapter, section.appendix');
     const scopes = containers.length > 0 ? containers : [root];
 
     // Phase 1: Pure DOM layout reads (zero writes  -  eliminates forced synchronous reflow thrashing!)
@@ -706,6 +778,9 @@ export function mountGuideEngine() {
         continue;
       }
       const sr = sec.getBoundingClientRect();
+      // Guide sections are in document order. Only the section crossing
+      // the docking line can own a stuck header.
+      if (view === 'guide' && sr.top > tbH + 2) break;
       if (sr.height === 0 || sr.bottom <= tbH || sr.top >= vh + 120) {
         continue;
       }
@@ -716,7 +791,7 @@ export function mountGuideEngine() {
           continue;
         }
         const cr = it.card.getBoundingClientRect();
-        if (cr.height === 0 || cr.bottom <= tbH || cr.top >= vh) {
+        if (cr.height === 0 || cr.bottom <= tbH || cr.top >= tbH + 2) {
           continue;
         }
         const hr = it.hdr.getBoundingClientRect();
@@ -817,11 +892,46 @@ export function mountGuideEngine() {
     new ResizeObserver(syncHeaderOffsetVar).observe(_tbEl);
   }
 
+  const guideMaps = __GUIDE_MAPS__;
+  const guideOrder = __GUIDE_ORDER__;
+  let guideSprites = {};
+  import('./guide-sprites')
+    .then(({ default: index }) => {
+      guideSprites = index;
+    })
+    .catch(() => {});
+  // Blob URLs still require a first load and decode. Warm each sprite once
+  // across nearby cards, independently of the DOM and the map cache.
+  const warmSprites = new Map();
+  const spriteLimit = matchMedia('(max-width: 760px)').matches ? 96 : 256;
+  function warmArtwork(id, index) {
+    for (const key of guideMaps[id]?.[index] ?? []) preloadMapImg(key);
+    if (!isSpritePackReady()) return;
+    for (const key of guideSprites[id]?.[index] ?? []) {
+      if (warmSprites.has(key)) continue;
+      const group = key[0] === 'm' ? MON_IMG : key[0] === 't' ? TR_SPR_IMG : ITEM_ICONS;
+      const url = group[key.slice(1)];
+      if (!url?.startsWith('blob:')) continue;
+      const image = new Image();
+      image.decoding = 'async';
+      image.src = url;
+      // Let the browser schedule decoding alongside visible artwork.
+      // Explicitly decoding every icon here can stall a reversing gesture.
+      warmSprites.set(key, image);
+      if (warmSprites.size > spriteLimit) warmSprites.delete(warmSprites.keys().next().value);
+    }
+  }
   const _sectionBlocks = Object.create(null);
   const _sectionPacks = Object.create(null);
   const _packUrlToMeta = Object.create(null);
   const _mountedVBlocks = new Set();
+  const chapterSlots = new WeakMap();
   const _vbCapturedSpecs = new WeakMap();
+  // Keep one smaller window while reading. The outer observer still warms
+  // text and images, and the 2,000px observer promotes cards before arrival.
+  const readingMargin = 3400;
+  const blockMargin = 5600;
+  const sectionMargin = 6400;
   const _vbMountQueue = new Set();
   const _secHydQueue = new Set();
   let _mountDrainRaf = 0;
@@ -832,9 +942,9 @@ export function mountGuideEngine() {
     if (!el || el.dataset.vbMounted === '1' || el.dataset.vbSkel === '1') {
       return;
     }
-    // The slot already paints a static card pattern. Avoid building, laying
-    // out and then discarding a second tree while crossing multiple screens.
-    if (_isFastScrolling && el.closest('#view-guide')) return;
+    // Guide slots already reserve their measured height. Build real cards
+    // directly without constructing and discarding an intermediate tree.
+    if (guideMaps[el.dataset.vbSec]) return;
     const spec = _vbCapturedSpecs.get(el) || inferVBlockSpec(el);
     if (!spec || spec.length === 0) {
       return;
@@ -868,7 +978,7 @@ export function mountGuideEngine() {
               if (t.classList.contains('sec-skel')) {
                 // The section reserves its own height. Keep detailed skeletons out of
                 // hidden routes and distant chapters, even on a cold deep link.
-                if (ent.isIntersecting && !t.hasChildNodes() && t.parentElement) {
+                if (ent.isIntersecting && !t.hasChildNodes() && t.parentElement && !_isFastScrolling) {
                   t.innerHTML = buildSectionSkeletonHtml(t.parentElement.id);
                 } else if (!ent.isIntersecting && t.hasChildNodes()) {
                   t.replaceChildren();
@@ -899,6 +1009,92 @@ export function mountGuideEngine() {
         )
       : null;
 
+  // The outer ring only parses inert HTML. No connected nodes, observers,
+  // mutable tracker state or layout until a card enters the mount window.
+  const preparedCards = new Map();
+  const prepareQueue = new Set();
+  const prepareLimit = matchMedia('(max-width: 760px)').matches ? 3 : 8;
+  let preparing = false;
+  function parseCard(html) {
+    const template = document.createElement('template');
+    template.innerHTML = replaceUiEmojis(html);
+    return template.content;
+  }
+  function schedulePreparation() {
+    if (preparing || !prepareQueue.size) return;
+    preparing = true;
+    const prepare = (deadline) => {
+      preparing = false;
+      if (!deadline || deadline.timeRemaining() >= 3) {
+        // Predict one more step from the latest input. Do this in idle
+        // time, so reversals reprioritize work without a wheel-time reflow.
+        const lead = _scrollVelocity ? lastScrollDelta : 0;
+        const center = innerHeight / 2 + lead;
+        const candidates = [];
+        for (const el of prepareQueue) {
+          if (!el.isConnected || el.dataset.vbMounted || preparedCards.has(el)) {
+            prepareQueue.delete(el);
+            continue;
+          }
+          const r = el.getBoundingClientRect();
+          const distance = Math.max(0, r.top - center, center - r.bottom);
+          candidates.push({ el, distance });
+        }
+        candidates.sort((a, b) => a.distance - b.distance);
+        for (const { el } of candidates) {
+          prepareQueue.delete(el);
+
+          const id = el.dataset.vbSec;
+          const index = Number(el.dataset.vb);
+          const { pack } = _findPackForIndex(id, index);
+          const html = _sectionBlocks[id]?.[index] ?? (pack && getCachedBlockPackSync(pack.url)?.[index - pack.start]);
+          if (!html) continue;
+          if (preparedCards.size >= prepareLimit) preparedCards.delete(preparedCards.keys().next().value);
+          preparedCards.set(el, { html, fragment: parseCard(html) });
+          break;
+        }
+      }
+      schedulePreparation();
+    };
+    if (window.requestIdleCallback) window.requestIdleCallback(prepare);
+    else setTimeout(prepare, 32);
+  }
+  const nearCards = new WeakSet();
+  const preparationObserver =
+    globalThis.IntersectionObserver &&
+    new IntersectionObserver(
+      (entries) => {
+        for (const { target, isIntersecting } of entries) {
+          if (!isIntersecting || target.dataset.vbMounted) {
+            nearCards.delete(target);
+            prepareQueue.delete(target);
+            preparedCards.delete(target);
+            continue;
+          }
+          nearCards.add(target);
+          const id = target.dataset.vbSec;
+          const index = Number(target.dataset.vb);
+          warmArtwork(id, index);
+          const { pack } = _findPackForIndex(id, index);
+          if (pack && !_sectionBlocks[id]?.[index] && !getCachedBlockPackSync(pack.url)) {
+            if (navigator.connection?.saveData) continue;
+            // Re-check membership after I/O so a jump cannot fill the queue
+            // with stale work from the previous chapter.
+            fetchBlockPack(pack.url)
+              .then(() => {
+                if (target.isConnected && !target.dataset.vbMounted && nearCards.has(target)) {
+                  prepareQueue.add(target);
+                  schedulePreparation();
+                }
+              })
+              .catch(() => {});
+          } else prepareQueue.add(target);
+        }
+        schedulePreparation();
+      },
+      { rootMargin: '15000px 0px' },
+    );
+
   function _prefetchVBlockPack(el) {
     if (!el || el.dataset.vbMounted === '1') {
       return;
@@ -906,6 +1102,7 @@ export function mountGuideEngine() {
     const secId = el.dataset.vbSec;
     const idx = Number(el.dataset.vb);
     const list = _sectionBlocks[secId];
+    warmArtwork(secId, idx);
     if (list?.[idx]) {
       _prefetchAdjacentPacks(secId, idx);
       return;
@@ -1027,8 +1224,155 @@ export function mountGuideEngine() {
     }
   }
 
+  // Resolve all lanes intersecting a destination. Reads are batched before
+  // writes. A real card can be shorter than its measured size, so repeat
+  // after every batch until the bottom edge is covered too.
+  function mountScrollDestination(current, delta = 0, attempted = new Set()) {
+    const root = document.getElementById('view-guide');
+    if (!root || !current()) return;
+    const opts = { force: true, viewport: true, current };
+    while (current()) {
+      const top = getTopbarHeight() + delta;
+      const bottom = innerHeight + delta;
+      const visible = [];
+      for (const chapter of root.children) {
+        if (!chapter.classList.contains('chapter')) continue;
+        const bounds = chapter.getBoundingClientRect();
+        if (bounds.top >= bottom) break;
+        if (bounds.bottom <= top) continue;
+        if (chapter.classList.contains('lazy-sec')) {
+          if (!attempted.has(chapter)) visible.push(chapter);
+        } else {
+          for (const slot of chapterSlots.get(chapter) ?? []) {
+            if (slot.dataset.vbMounted || attempted.has(slot)) continue;
+            const r = slot.getBoundingClientRect();
+            if (r.width && r.height && r.top < bottom && r.bottom > top) visible.push(slot);
+          }
+        }
+        if (bounds.bottom >= bottom) break;
+      }
+      if (!visible.length) return;
+      const pending = [];
+      for (const node of visible) {
+        attempted.add(node);
+        const section = node.classList.contains('lazy-sec');
+        if (section) _secHydQueue.delete(node);
+        else _vbMountQueue.delete(node);
+        const result = section ? hydrateSection(node, opts) : _mountVBlock(node, opts);
+        if (result && (section ? node.classList.contains('lazy-sec') : !node.dataset.vbMounted)) pending.push(result);
+      }
+      if (pending.length) {
+        return Promise.allSettled(pending).then(() => {
+          if (current()) return mountScrollDestination(current, delta, attempted);
+        });
+      }
+    }
+  }
+
+  // Native scroll, scrollbar dragging and keyboard input can cross the
+  // observer margins without a wheel event. Invalidate old network work
+  // on every movement, even a one-pixel reversal.
+  let viewportRevision = 0;
+  let viewportLoading = false;
+  function coverCurrentViewport() {
+    const revision = viewportRevision;
+    const loading = mountScrollDestination(
+      () => revision === viewportRevision && appState.view === 'guide' && !_isAnchorScrolling && !_isBootHydrating,
+    );
+    viewportLoading = Boolean(loading);
+    loading?.finally(() => {
+      if (revision === viewportRevision) viewportLoading = false;
+    });
+  }
+
+  // WebKit can latch a wheel sequence to the element under its first event.
+  // Removing that subtree during the sequence drops subsequent input.
+  let wheelOrigin = null;
+  // Never queue movement or take over the tail of a gesture. Only
+  // individual large steps can outrun the compositor's painted margin.
+  // Apply each such delta once, in the input task, even on a cold cache.
+  function largeWheelStep(event) {
+    return Math.abs(event.deltaY) >= (safariWheel ? Math.max(1200, innerHeight) : 480);
+  }
+  function prepareLargeStep(event) {
+    if (
+      (!safariWheel && !largeWheelStep(event)) ||
+      !event.cancelable ||
+      event.defaultPrevented ||
+      event.ctrlKey ||
+      event.metaKey ||
+      event.shiftKey ||
+      event.deltaMode ||
+      Math.abs(event.deltaX) >= Math.abs(event.deltaY) ||
+      appState.view !== 'guide' ||
+      _isBootHydrating ||
+      isBodyScrollLocked() ||
+      document.querySelector('dialog[open]')
+    )
+      return;
+    for (const node of event.composedPath()) {
+      if (node === document.body || node === document.documentElement) break;
+      if (!(node instanceof HTMLElement)) continue;
+      if (node.scrollHeight > node.clientHeight && /auto|scroll/.test(getComputedStyle(node).overflowY)) return;
+    }
+    event.preventDefault();
+    // WebKit can drop the first delta when a blocking listener hands the
+    // gesture back. Apply that sample once without mounting or measuring
+    // the destination. All remaining trackpad samples are native.
+    if (safariWheel && !largeWheelStep(event)) {
+      window.scrollBy({ left: event.deltaX, top: event.deltaY, behavior: 'instant' });
+      return;
+    }
+    const revision = ++viewportRevision;
+    const delta = Math.max(-scrollY, Math.min(event.deltaY, _pageMaxScrollY() - scrollY));
+    const loading = mountScrollDestination(() => revision === viewportRevision && appState.view === 'guide', delta);
+    const before = scrollY;
+    window.scrollBy({ top: event.deltaY, behavior: 'instant' });
+    // A cold destination still needs the scroll listener to resume hydration
+    // at the new coordinates. A fully prepared one needs no second layout.
+    preparedScrollY = !loading && scrollY !== before ? scrollY : null;
+  }
+  // Keep sustained ordinary trackpad scrolling on the compositor thread.
+  let wheelIdle = 0;
+  let smallSteps = 0;
+  function armLargeSteps() {
+    wheelIdle = 0;
+    smallSteps = 0;
+    window.addEventListener('wheel', prepareLargeStep, { passive: false, capture: safariWheel });
+  }
+  // Only pre-mount full-screen Safari jumps. Hand ordinary gestures back
+  // after their first sample and leave the entire momentum tail alone.
+  const safariWheel = document.documentElement.dataset.safari === '1';
+  armLargeSteps();
+  window.addEventListener(
+    'wheel',
+    (event) => {
+      wheelOrigin = event.target.closest?.('.vblock');
+      if (wheelIdle) clearTimeout(wheelIdle);
+      if (largeWheelStep(event)) {
+        smallSteps = 0;
+        if (wheelIdle) armLargeSteps();
+        return;
+      }
+      // Reset even after a one- or two-sample tail. Otherwise the first
+      // small input of the next gesture disarms its accelerating step.
+      if (++smallSteps === (safariWheel ? 1 : 3)) window.removeEventListener('wheel', prepareLargeStep, safariWheel);
+      // A long paint can separate two samples in the same native gesture.
+      // Avoid rebuilding WebKit's blocking event region mid-scroll.
+      wheelIdle = setTimeout(armLargeSteps, safariWheel || smallSteps >= 3 ? 400 : scrollSettleDelayMs(true));
+    },
+    { passive: true },
+  );
+
+  // A modal can stay open indefinitely. Resume pending work on the final
+  // unlock instead of running an animation loop behind the dialog.
+  new MutationObserver(() => {
+    if (!isBodyScrollLocked() && (_vbMountQueue.size || _secHydQueue.size)) _scheduleMountDrain();
+  }).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
+
   function _drainMountQueue() {
     _mountDrainRaf = 0;
+    if (skippingWindow() || isBodyScrollLocked()) return;
     if (_isBootHydrating && document.documentElement.dataset.bootHash !== '1') {
       _finishBootHashReveal();
     }
@@ -1041,16 +1385,37 @@ export function mountGuideEngine() {
       _scheduleMountDrain();
       return;
     }
-    // During a fling, service the nearest visible slot each frame. Waiting for
-    // scrollend starves readers during a sustained swipe or trackpad scroll.
+    // Keep up with sustained gestures by mounting ahead of the viewport.
+    // The wide observers only signal once when a slot enters their margin.
     const flinging = _isFastScrolling;
     const vh = window.innerHeight || 900;
     const centerY = vh * 0.5;
     const anchorCutoff = getTopbarHeight();
     // Prefetch further ahead so steady scrolling hits real cards, not empty shells.
-    const ahead = Math.min(7200, Math.max(3600, _scrollVelocity * 0.22));
+    const reading = appState.view === 'guide' && !flinging && _scrollVelocity === 0;
+    const behind = reading ? readingMargin : blockMargin;
+    const ahead = reading
+      ? readingMargin
+      : flinging
+        ? sectionMargin
+        : Math.min(7200, Math.max(3600, _scrollVelocity * 0.22));
     const t0 = performance.now();
     const BUDGET_MS = flinging ? 4 : 8.5;
+
+    // An offscreen chapter must never consume the frame budget while
+    // another chapter still has an exposed slot. Check both grid lanes.
+    for (const slot of _vbMountQueue) {
+      if (!slot.isConnected || slot.dataset.vbMounted) continue;
+      const r = slot.getBoundingClientRect();
+      if (r.width && r.top < vh && r.bottom > anchorCutoff) {
+        coverCurrentViewport();
+        if (viewportLoading || performance.now() - t0 >= BUDGET_MS) {
+          _scheduleMountDrain();
+          return;
+        }
+        break;
+      }
+    }
 
     // 1. Hydrate at most 1 queued lazy section per frame (closest to viewport first)
     if (_secHydQueue.size > 0) {
@@ -1065,11 +1430,11 @@ export function mountGuideEngine() {
           _secHydQueue.delete(sec);
           return;
         }
-        if (r.bottom < -1400 || r.top > vh + Math.max(3200, ahead)) {
+        if (r.bottom < -sectionMargin || r.top > vh + Math.max(3200, ahead)) {
           _secHydQueue.delete(sec);
           return;
         }
-        // Defer strictly-above sections unless actively scrolling upward slowly (avoids scrollBy tile blackouts)
+        // Avoid mounting behind an active downward fling.
         if (_shouldDeferAbove(r.bottom, anchorCutoff)) {
           if (sec.dataset?.chunk) {
             prefetchSectionChunk(sec.dataset.chunk);
@@ -1108,7 +1473,7 @@ export function mountGuideEngine() {
           _vbMountQueue.delete(vb);
           return;
         }
-        if ((flinging && r.top >= vh) || r.bottom < -1400 || r.top > vh + ahead) {
+        if (r.bottom < -behind || r.top > vh + ahead || (flinging && lastScrollDelta >= blockMargin && r.top >= vh)) {
           _vbMountQueue.delete(vb);
           return;
         }
@@ -1116,15 +1481,16 @@ export function mountGuideEngine() {
         const idx = Number(vb.dataset.vb);
         const { pack } = _findPackForIndex(secId, idx);
         const isCached = Boolean(_sectionBlocks[secId]?.[idx]) || Boolean(pack && getCachedBlockPackSync(pack.url));
-        // Defer strictly-above vblocks unless actively scrolling upward slowly (avoids scrollBy tile blackouts)
+        // Warm the pack even if the card is behind the reader.
         if (_shouldDeferAbove(r.bottom, anchorCutoff)) {
           _prefetchVBlockPack(vb);
           _vbMountQueue.delete(vb);
           return;
         }
-        // When a single wheel event can cross a chapter boundary, give
-        // the incoming chapter priority over trailing cards being passed.
-        if (flinging && lastScrollDelta > vh && performance.now() - _lastScrollTs < SLOW_SCROLL_SETTLE_MS) {
+        // A multi-screen wheel jump can cross the next chapter boundary.
+        // Expanding the departing chapter would push the destination away.
+        // Keep the slot queued in case the gesture stops here.
+        if (flinging && lastScrollDelta >= blockMargin && performance.now() - _lastScrollTs < SLOW_SCROLL_SETTLE_MS) {
           const chapter = vb.closest('section.chapter');
           if (chapter && chapter.getBoundingClientRect().bottom < vh + lastScrollDelta) {
             _prefetchVBlockPack(vb);
@@ -1132,7 +1498,7 @@ export function mountGuideEngine() {
           }
         }
         const inView = r.top < vh && r.bottom > 0;
-        const dist = inView ? 0 : Math.min(Math.abs(r.top - centerY), Math.abs(r.bottom - centerY));
+        const dist = Math.max(0, r.top - centerY, centerY - r.bottom);
         vbCands.push({ vb, inView, dist, isCached });
       });
 
@@ -1236,9 +1602,44 @@ export function mountGuideEngine() {
           }
         }
       },
-      // The wider observers prefetch. This one must fire again at the
-      // viewport boundary, even when a fling skipped a queued mount.
-      { rootMargin: '0px' },
+      // A slow scroll can drop a candidate at the outer prefetch margin.
+      // Give it another chance while it is still a screen away, before
+      // the browser exposes the first strip at either edge.
+      { rootMargin: '2000px 0px' },
+    );
+
+  // Retire blocks as they leave the render window, even during a long fling.
+  // Keep a wider margin than _vbObs so eviction cannot immediately remount
+  // the same block. The observer supplies measured heights without a layout
+  // sweep over every mounted card on each scroll event.
+  const retentionMargin = blockMargin + 1000;
+  const retentionObserver =
+    globalThis.IntersectionObserver &&
+    new IntersectionObserver(
+      (entries) => {
+        if (
+          _isBootHydrating ||
+          _isAnchorScrolling ||
+          pendingLandingToken === _anchorJumpToken ||
+          (_activeAnchor && performance.now() < _activeAnchor.until) ||
+          appState.view !== 'guide'
+        )
+          return;
+        for (const { target, isIntersecting, boundingClientRect: rect } of entries) {
+          if (
+            target === wheelOrigin ||
+            isIntersecting ||
+            !rect.height ||
+            !target.isConnected ||
+            !target.closest('#view-guide')
+          )
+            continue;
+          if (rect.bottom < -retentionMargin || rect.top > innerHeight + retentionMargin) {
+            _evictVBlock(target, rect.height);
+          }
+        }
+      },
+      { rootMargin: retentionMargin + 'px 0px' },
     );
 
   function _evictVBlock(el, measuredH, capturedSpec) {
@@ -1258,12 +1659,14 @@ export function mountGuideEngine() {
     if (h > 0) {
       el.style.minHeight = h.toFixed(2) + 'px';
     }
+    for (const vp of el.querySelectorAll('.atlas-viewport')) atlasObserver.unobserve(vp);
     el.textContent = '';
     delete el.dataset.vbMounted;
     delete el.dataset.vbSkel;
     el.classList.remove('is-skel-vis');
     el.removeAttribute('aria-busy');
     el.dataset.vbEvicted = '1';
+    retentionObserver?.unobserve(el);
     _mountedVBlocks.delete(el);
     const hostSec = el.closest('section.chapter, section.appendix');
     if (hostSec) {
@@ -1275,7 +1678,7 @@ export function mountGuideEngine() {
     if (el instanceof Element) {
       viewportObserver?.observe(el);
     }
-    if (_skelObs) {
+    if (_skelObs && !guideMaps[el.dataset.vbSec]) {
       _skelObs.observe(el);
     }
   }
@@ -1285,7 +1688,7 @@ export function mountGuideEngine() {
       return;
     }
     const now = performance.now();
-    // Never measure or mutate the tree mid-fling  -  eviction waits for settle.
+    // The idle sweep catches protected anchors and browsers without observers.
     if (
       _isFastScrolling ||
       _isAnchorScrolling ||
@@ -1298,7 +1701,7 @@ export function mountGuideEngine() {
     }
     const vh = window.innerHeight || 900;
     const isNarrow = window.innerWidth <= 768;
-    const evictMargin = isNarrow ? 5200 : 7800;
+    const evictMargin = appState.view === 'guide' ? readingMargin + 200 : isNarrow ? blockMargin + 200 : 7800;
     // Phase 1: Pure layout reads (zero writes  -  avoids N forced reflows!)
     const toEvict = [];
     let hasAbove = false;
@@ -1308,10 +1711,10 @@ export function mountGuideEngine() {
         return;
       }
       if (r.bottom < -evictMargin) {
-        toEvict.push([el, r.height, captureVBlockSpec(el)]);
+        toEvict.push([el, r.height, guideMaps[el.dataset.vbSec] ? null : captureVBlockSpec(el)]);
         hasAbove = true;
       } else if (r.top > vh + evictMargin) {
-        toEvict.push([el, r.height, captureVBlockSpec(el)]);
+        toEvict.push([el, r.height, guideMaps[el.dataset.vbSec] ? null : captureVBlockSpec(el)]);
       }
     });
     if (toEvict.length === 0) {
@@ -1362,6 +1765,10 @@ export function mountGuideEngine() {
   }
 
   function _injectVBlockHtml(el, htmlStr, opts) {
+    if (opts?.current && !opts.current()) {
+      delete el.dataset.vbLoading;
+      return false;
+    }
     if (!el || el.dataset.vbMounted === '1' || !htmlStr) {
       return false;
     }
@@ -1371,7 +1778,7 @@ export function mountGuideEngine() {
         () => el.isConnected && _injectVBlockHtml(el, htmlStr, opts),
         () => {
           delete el.dataset.vbLoading;
-          _showVBlockErrorBtn(el, false);
+          if (!opts?.current || opts.current()) _showVBlockErrorBtn(el, false);
           return false;
         },
       );
@@ -1389,11 +1796,27 @@ export function mountGuideEngine() {
         prevAnchorTop = cand.getBoundingClientRect().top;
       }
     }
-    const tmp = document.createElement('template');
-    tmp.innerHTML = replaceUiEmojis(htmlStr);
-    if (htmlStr.includes('id="boss-')) insertGymLayouts(tmp.content);
-    _prehydrateFragment(tmp.content);
-    el.replaceChildren(tmp.content);
+    const prepared = preparedCards.get(el);
+    preparedCards.delete(el);
+    prepareQueue.delete(el);
+    const fragment = prepared?.html === htmlStr ? prepared.fragment : parseCard(htmlStr);
+    if (htmlStr.includes('id="boss-')) insertGymLayouts(fragment);
+    _prehydrateFragment(fragment);
+    const arriving =
+      rectBefore &&
+      rectBefore.bottom > anchorCutoff &&
+      rectBefore.top < innerHeight &&
+      !_isBootHydrating &&
+      !_isAnchorScrolling &&
+      !opts?.intent &&
+      el.closest('#view-guide');
+    if (
+      arriving ||
+      opts?.viewport ||
+      (rectBefore?.bottom > -blockMargin && rectBefore?.top < innerHeight + blockMargin)
+    )
+      hydrateImgsNow(fragment);
+    el.replaceChildren(fragment);
     el.style.minHeight = '';
     el.dataset.vbMounted = '1';
     delete el.dataset.vbEvicted;
@@ -1408,6 +1831,7 @@ export function mountGuideEngine() {
     el.classList.remove('is-skel-vis');
     el.removeAttribute('aria-busy');
     _mountedVBlocks.add(el);
+    retentionObserver?.observe(el);
     _vbMountQueue.delete(el);
     viewportObserver?.unobserve(el);
     if (_vbObs) {
@@ -1417,7 +1841,7 @@ export function mountGuideEngine() {
       _skelObs.unobserve(el);
     }
     // Preload & pre-decode upcoming 3D maps in adjacent blocks so scrolling into them has 0 pop-in!
-    _preloadUpcomingMaps(el.dataset.vbSec, Number(el.dataset.vb));
+    if (!skippingWindow()) _preloadUpcomingMaps(el.dataset.vbSec, Number(el.dataset.vb));
     const hostSec = el.closest('section.chapter, section.appendix');
     if (hostSec) {
       _invalidateStkCache(hostSec);
@@ -1447,6 +1871,7 @@ export function mountGuideEngine() {
       applyGuideSeason(el);
     }
     requestAnimationFrame(() => {
+      if (!el.dataset.vbMounted) return;
       _syncTrkRoot(el);
       if (typeof hydrateGiftChoices === 'function' && el.querySelector('.gift-choice-card')) {
         hydrateGiftChoices();
@@ -1510,6 +1935,7 @@ export function mountGuideEngine() {
         for (let k = 0; k < packBlocks.length; k++) {
           _sectionBlocks[secId][pack.start + k] = packBlocks[k];
         }
+        if (opts?.current && !opts.current()) return false;
         _prefetchAdjacentPacks(secId, idx);
         if (el.dataset.vbMounted === '1') {
           return true;
@@ -1520,8 +1946,8 @@ export function mountGuideEngine() {
           const anchorCutoff = getTopbarHeight();
           if (
             (r.width === 0 && r.height === 0) ||
-            r.bottom < -1600 ||
-            r.top > vh + 5600 ||
+            r.bottom < -blockMargin ||
+            r.top > vh + blockMargin ||
             _shouldDeferAbove(r.bottom, anchorCutoff)
           ) {
             if (_vbObs) {
@@ -1529,22 +1955,26 @@ export function mountGuideEngine() {
             }
             return false;
           }
+          if (r.top < vh && r.bottom > anchorCutoff && !_isAnchorScrolling && !_isBootHydrating) {
+            return _injectVBlockHtml(el, _sectionBlocks[secId][idx], opts);
+          }
           // Queue through the frame-budgeted drainer so 4 blocks from one pack never freeze a frame.
           _enqueueVBlockMount(el);
           return true;
         }
         // Forced anchor jump mounts immediately so scrollToAnchor resolves synchronously
-        return _injectVBlockHtml(el, _sectionBlocks[secId][idx], { skipAnchor: Boolean(opts?.skipAnchor) });
+        return _injectVBlockHtml(el, _sectionBlocks[secId][idx], opts);
       })
       .catch((error) => {
         delete el.dataset.vbLoading;
+        if (opts?.current && !opts.current()) return false;
         if (!el.isConnected || el.dataset.vbMounted === '1') {
           return false;
         }
         if (_vbObs) {
           _vbObs.observe(el);
         }
-        if (_skelObs) {
+        if (_skelObs && !guideMaps[el.dataset.vbSec]) {
           _skelObs.observe(el);
         }
         if (error?.isStaleAsset) {
@@ -1589,7 +2019,6 @@ export function mountGuideEngine() {
             if (_isAnchorScrolling || _isBootHydrating) {
               return;
             }
-            const vh = window.innerHeight || 900;
             const anchorCutoff = getTopbarHeight();
             for (const ent of entries) {
               if (!ent.isIntersecting) {
@@ -1601,20 +2030,14 @@ export function mountGuideEngine() {
                 continue;
               }
               // Always warm pack into RAM even when deferred; drain queue handles frame budgeting
-              const near = ent.boundingClientRect.top < vh + 5600;
-              if (near || !_isFastScrolling) {
-                _prefetchVBlockPack(vb);
-              }
-              if (_isFastScrolling) {
-                continue;
-              }
+              _prefetchVBlockPack(vb);
               if (_shouldDeferAbove(ent.boundingClientRect.bottom, anchorCutoff)) {
                 continue;
               }
               _enqueueVBlockMount(vb);
             }
           },
-          { rootMargin: '5600px 0px' },
+          { rootMargin: `${blockMargin}px 0px` },
         )
       : null;
 
@@ -1882,12 +2305,25 @@ export function mountGuideEngine() {
     replaceUiEmojisInNode(frag);
     _prehydrateFragment(frag);
     if (sec.id === 'app-grottos') addGrottoLinks(frag);
-    if (opts?.intent || opts?.milestone) {
-      // Start the chapter summary's small item icons before layout. The
-      // landing pass still waits for visible images, including any maps.
+    // Chapter summaries and end-of-chapter teams live outside the card
+    // slots. Resolve their local sprites before the first visible frame.
+    if (guideMaps[sec.id] && isSpritePackReady()) hydrateImgsNow(frag);
+    else if (opts?.intent || opts?.milestone || opts?.viewport) {
       frag.querySelectorAll('img[data-item]').forEach(_hydrateImgEl);
     }
+    // The build measures the fully laid out chapter at both breakpoints.
+    // Use its content hash so a new export falls back to its own estimates.
+    const sizes = guideHeights[sec.dataset.chunk];
+    if (sizes) {
+      for (const slot of frag.querySelectorAll('.vblock[data-vb]')) {
+        const index = Number(slot.dataset.vb) + 1;
+        slot.style.setProperty('--vb-desktop', sizes[0][index] + 'px');
+        slot.style.setProperty('--vb-mobile', sizes[1][index] + 'px');
+        slot.style.minHeight = 'var(--vb-size)';
+      }
+    }
     sec.append(frag);
+    guidePages?.divide(sec);
     sec.classList.remove('lazy-sec');
     viewportObserver?.unobserve(sec);
     if (_secObs) {
@@ -1945,26 +2381,28 @@ export function mountGuideEngine() {
     // Phase 1: Pure layout reads  -  find which .vblock slots are near viewport right now
     const vh = window.innerHeight || 900;
     const allVbs = [...sec.querySelectorAll('.vblock')];
+    chapterSlots.set(sec, allVbs);
+    if (guideMaps[sec.id]) for (const slot of allVbs) preparationObserver?.observe(slot);
     // One input event can cross multiple viewports. Prepare the first
     // incoming block in the same batch as its chapter shell.
     const lead =
       _isFastScrolling && rectBefore.top >= vh && !opts?.force ? Math.min(7200, Math.max(0, lastScrollDelta)) : 0;
     const vbToMount = [];
     const vbNearSkel = [];
-    allVbs.forEach((vb) => {
+    for (const vb of opts?.viewport ? [] : allVbs) {
       const vr = vb.getBoundingClientRect();
       if (_isFastScrolling && !opts?.force && (vr.top >= vh + lead || vr.bottom <= anchorCutoff)) {
         if (vr.top < vh + 1800 && vr.bottom > 0) _prefetchVBlockPack(vb);
-        return;
+        continue;
       }
       if ((vr.width > 0 || vr.height > 0) && vr.top < vh + Math.max(1800, lead) && vr.bottom > -800) {
         vbToMount.push(vb);
       } else if ((vr.width > 0 || vr.height > 0) && vr.top < vh + 2800 && vr.bottom > -2800) {
         vbNearSkel.push(vb);
       }
-    });
+    }
     // Phase 2: Pure DOM writes  -  mount on-screen head immediately on forced jumps, otherwise stream via budget queue!
-    const isImmediate = Boolean(opts && (opts.force || opts.skipAnchor));
+    const isImmediate = !opts?.viewport && Boolean(opts && (opts.force || opts.skipAnchor));
     for (let i = 0; i < vbToMount.length; i++) {
       if (isImmediate || i === 0 || (lead > 0 && i === 1)) {
         _mountVBlock(vbToMount[i], { skipAnchor: isImmediate });
@@ -1989,7 +2427,7 @@ export function mountGuideEngine() {
       if (_vbObs) {
         _vbObs.observe(vb);
       }
-      if (_skelObs) {
+      if (_skelObs && !guideMaps[sec.id]) {
         _skelObs.observe(vb);
       }
     }
@@ -2038,7 +2476,7 @@ export function mountGuideEngine() {
         if (typeof syncScrollEdgeFades === 'function') {
           syncScrollEdgeFades(sec);
         }
-        if (!opts?.intent && !_isBootHydrating && window._refreshJourneyBar) {
+        if (!opts?.intent && !_isFastScrolling && !_isBootHydrating && window._refreshJourneyBar) {
           window._refreshJourneyBar();
         }
         _schedEvictVBlocks();
@@ -2089,18 +2527,23 @@ export function mountGuideEngine() {
         if (!sec.dataset.chunk) {
           return true;
         }
+        if (opts?.current && !opts.current()) {
+          delete sec.dataset.chunkLoading;
+          sec.removeAttribute('aria-busy');
+          return false;
+        }
         // If the user already moved past or isn't scrolling up into this section while it was downloading,
         // Keep the payload cached in RAM and do NOT dump DOM above them (prevents Safari tile blackouts!).
         if (!force) {
-          if (_isFastScrolling) {
+          const r = sec.getBoundingClientRect();
+          if (_isFastScrolling && (r.top >= innerHeight || r.bottom < -sectionMargin)) {
             delete sec.dataset.chunkLoading;
             sec.removeAttribute('aria-busy');
             _enqueueSectionHydrate(sec);
             return false;
           }
-          const r = sec.getBoundingClientRect();
           const anchorCutoff = getTopbarHeight();
-          if (r.height > 0 && (r.bottom < -1400 || _shouldDeferAbove(r.bottom, anchorCutoff))) {
+          if (r.height > 0 && (r.bottom < -sectionMargin || _shouldDeferAbove(r.bottom, anchorCutoff))) {
             delete sec.dataset.chunkLoading;
             sec.removeAttribute('aria-busy');
             if (_secObs) {
@@ -2122,6 +2565,7 @@ export function mountGuideEngine() {
       .catch((error) => {
         delete sec.dataset.chunkLoading;
         sec.removeAttribute('aria-busy');
+        if (opts?.current && !opts.current()) return false;
         if (error?.isStaleAsset) {
           if (_triggerStaleAssetReload()) {
             throw error;
@@ -2182,11 +2626,11 @@ export function mountGuideEngine() {
   // Reserve the old chapter footprint while resolving a backward jump.
   // Its children can be measured offscreen without moving the outgoing page.
   const reservedChapters = new Map();
-  function reserveChapter(sec) {
-    if (!sec || reservedChapters.has(sec) || _isBootHydrating || appState.view !== 'guide') return;
+  function reserveChapter(sec, reservations = reservedChapters) {
+    if (!sec || reservations.has(sec) || _isBootHydrating || appState.view !== 'guide') return;
     const rect = sec.getBoundingClientRect();
     if (rect.bottom > 0 || !rect.height || !sec.matches('section.chapter')) return;
-    reservedChapters.set(sec, { height: sec.style.height, overflow: sec.style.overflow });
+    reservations.set(sec, { height: sec.style.height, overflow: sec.style.overflow });
     sec.style.height = rect.height + 'px';
     sec.style.overflow = 'clip';
   }
@@ -2412,6 +2856,7 @@ export function mountGuideEngine() {
         if (img.matches('[data-map],[data-mon],[data-trspr],[data-item]')) _hydrateImgEl(img);
         if (!img.currentSrc && !img.getAttribute('src')) continue;
         decoded.add(img);
+        if (img.complete && img.naturalWidth) continue;
         img.loading = 'eager';
         artwork.push(img);
       }
@@ -2430,6 +2875,31 @@ export function mountGuideEngine() {
     return null;
   });
 
+  function selectGuidePage(id, target, opts) {
+    if (!guidePages) return;
+    const next = guidePages.resolve(id, target);
+    if (next < 0 || next === guidePages.index) return;
+    const outgoing = document.querySelector('#view-guide > .chapter[data-page-active]');
+    const mounted = outgoing ? [..._mountedVBlocks].filter((slot) => outgoing.contains(slot)) : [];
+    const heights = mounted.map((slot) => slot.getBoundingClientRect().height);
+    guidePages.select(next);
+    // Warm only this page's text packs after the first paint. A later
+    // selection stops the queue without delaying a visible request.
+    const chapter = document.querySelector('#view-guide > .chapter[data-page-active]');
+    if (chapter) setTimeout(() => warmPageText(chapter, next), 120);
+    _activeAnchor = null;
+    viewportRevision++;
+    _endPinToken++;
+    for (const [i, slot] of mounted.entries()) {
+      if (!slot.getClientRects().length && heights[i]) _evictVBlock(slot, heights[i], null);
+    }
+    // Use the same sticky-header offset as the final landing before the
+    // browser paints this page. Decoding its artwork can span several frames.
+    syncHeaderOffsetVar();
+    const top = target?.getClientRects().length ? _computeAnchorY(target, opts) : 0;
+    window.scrollTo({ top, behavior: 'instant' });
+    window._refreshJourneyBar?.(true, true);
+  }
   function scrollToAnchor(targetOrId, opts) {
     const o = opts || {};
     if (typeof targetOrId === 'string') releaseChapters();
@@ -2479,6 +2949,9 @@ export function mountGuideEngine() {
       const topTarget = id === 'view-guide' || id === 'top' ? 'top' : id === 'vol-ref' || id === 'view-ref' ? '' : id;
       setGuideView(targetView, topTarget);
       return true;
+    }
+    if (curView === 'guide' && (id === 'top' || id === 'view-guide' || id === 'guide-end')) {
+      selectGuidePage(id);
     }
     if (id === 'view-guide' || id === 'view-ref' || id === 'vol-ref' || id === 'top') {
       _anchorJumpToken++;
@@ -2592,20 +3065,45 @@ export function mountGuideEngine() {
     if (el.classList?.contains('lazy-sec') && el.dataset?.chunk) {
       _suppressAboveAnchor = false;
       reserveChapter(el);
-      hydrateSection(el, { skipAnchor: isBoot, force: true, milestone: o.milestone })
+      hydrateSection(el, {
+        skipAnchor: isBoot,
+        force: true,
+        milestone: o.milestone,
+        current: guidePages ? () => token === _anchorJumpToken : undefined,
+      })
         .then(() => {
           if (token === _anchorJumpToken) {
             scrollToAnchor(el, o);
           }
         })
         .catch(() => {
-          if (token === _anchorJumpToken) releaseChapters();
+          if (token === _anchorJumpToken) {
+            releaseChapters();
+            // Show the chapter's retry control if its request failed.
+            if (curView === 'guide') selectGuidePage(id, el);
+          }
           if (isBoot && token === _anchorJumpToken) {
             _finishBootHashReveal();
           }
         });
       return true;
     }
+    // A chapter shell can arrive before its opening cards. Prepare them in
+    // the hidden chapter so switching pages never exposes that empty slot.
+    if (guidePages && curView === 'guide' && !o.openingReady && el.matches('.chapter:not([data-page-active])')) {
+      const first = el.querySelector(':scope > .vblock:not([data-page-tail])');
+      if (first && !first.dataset.vbMounted) {
+        _suppressAboveAnchor = false;
+        const current = () => token === _anchorJumpToken && el.isConnected && appState.view === 'guide';
+        const resume = () => {
+          if (current()) scrollToAnchor(el, { ...o, openingReady: true });
+        };
+        Promise.resolve(_mountVBlock(first, { force: true, skipAnchor: true, current })).then(resume, resume);
+        return true;
+      }
+    }
+    // Keep the outgoing page visible until the destination chapter has loaded.
+    if (curView === 'guide' && guidePages && !o.landingReady) selectGuidePage(id, el, o);
     // Open any enclosing <details> (e.g., route trainers or collapsed sections)
     let p = el.parentElement;
     while (p) {
@@ -2688,7 +3186,7 @@ export function mountGuideEngine() {
     _scrollDir = 0;
     _scrollVelocity = 0;
     _setFastScrolling(false);
-    if (el instanceof HTMLElement && o.updateHash && !document.querySelector('dialog:modal')) {
+    if (el instanceof HTMLElement && o.updateHash && !document.querySelector('dialog:modal, #guide-modal[open]')) {
       if (el.tabIndex < 0) {
         el.tabIndex = -1;
       }
@@ -2717,39 +3215,12 @@ export function mountGuideEngine() {
       el.classList.add(o.flashClass);
       setTimeout(() => el.classList.remove(o.flashClass), 1950);
     }
-    // Post-layout self-verification: corrects only clipped/large drift; aborted on real user input
-    let _userAborted = false;
-    const _abortOnUser = (ev) => {
-      if (
-        ev?.type === 'keydown' &&
-        !['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End', ' '].includes(ev.key)
-      ) {
-        return;
-      }
-      _userAborted = true;
-      _isAnchorScrolling = false;
-      if (_activeAnchor?.token === token) {
-        _activeAnchor = null;
-      }
-      _cleanupUserListeners();
-    };
-    const _cleanupUserListeners = () => {
-      window.removeEventListener('wheel', _abortOnUser, { passive: true });
-      window.removeEventListener('touchstart', _abortOnUser, { passive: true });
-      window.removeEventListener('pointerdown', _abortOnUser, { passive: true });
-      window.removeEventListener('keydown', _abortOnUser);
-    };
-    window.addEventListener('wheel', _abortOnUser, { passive: true });
-    window.addEventListener('touchstart', _abortOnUser, { passive: true });
-    window.addEventListener('pointerdown', _abortOnUser, { passive: true });
-    window.addEventListener('keydown', _abortOnUser);
-    setTimeout(_cleanupUserListeners, 1600);
-
+    // The permanent input listeners in _cancelAnchorAdjust invalidate this
+    // token. Adding wheel/touch listeners for every jump makes WebKit rebuild
+    // event regions across the entire guide before painting the destination.
     const verify = () => {
+      if (token !== _anchorJumpToken || !el.isConnected) return;
       _isAnchorScrolling = false;
-      if (_userAborted || token !== _anchorJumpToken || !document.body.contains(el)) {
-        return;
-      }
       syncHeaderOffsetVar();
       // Correct first (without flushing) so a lazy mount cannot invent a second jump.
       const desiredY = _anchorCorrectionY(el, o);
@@ -2776,7 +3247,9 @@ export function mountGuideEngine() {
             _finishBootHashReveal();
           });
         });
-      } else {
+      } else if (!o.milestone) {
+        // The scroll listener updates milestone progress. Reading layout
+        // immediately after a distant scroll forces a second layout in WebKit.
         _pinActiveAnchor();
         if (window._refreshJourneyBar) {
           window._refreshJourneyBar(true);
@@ -2822,11 +3295,9 @@ export function mountGuideEngine() {
                 _secObs.unobserve(sec);
                 continue;
               }
-              const near = ent.boundingClientRect.top < vh + 5600;
               if (sec.dataset?.chunk) {
                 prefetchSectionChunk(sec.dataset.chunk);
               }
-              if (!near && _isFastScrolling) continue;
               if (_shouldDeferAbove(ent.boundingClientRect.bottom, anchorCutoff)) {
                 continue;
               }
@@ -2834,6 +3305,7 @@ export function mountGuideEngine() {
               // next chapter on screen before another queued frame gets to run.
               if (
                 !prepared &&
+                !skippingWindow() &&
                 _isFastScrolling &&
                 lastScrollDelta > vh &&
                 ent.boundingClientRect.top >= vh &&
@@ -2848,7 +3320,7 @@ export function mountGuideEngine() {
               _enqueueSectionHydrate(sec);
             }
           },
-          { rootMargin: '6400px 0px' },
+          { rootMargin: `${sectionMargin}px 0px` },
         )
       : null;
   // Give the network a second input interval on large flings. Only warm
@@ -2859,14 +3331,37 @@ export function mountGuideEngine() {
           (entries, observer) => {
             for (const { target, isIntersecting } of entries) {
               if (!isIntersecting) continue;
-              if (target.dataset.chunk) prefetchSectionChunk(target.dataset.chunk);
+              if (target.dataset.chunk) {
+                // A fast landing often skips the two inline blocks. Fetch
+                // the next group with the shell, without constructing DOM.
+                fetchSectionChunk(target.dataset.chunk)
+                  .then(({ packs }) => {
+                    const above = target.getBoundingClientRect().bottom <= 0;
+                    const order = guideOrder[target.id];
+                    if (order) {
+                      for (const index of above ? order.slice(-3) : order.slice(0, 3)) {
+                        warmArtwork(target.id, index);
+                        const pack = packs?.find((p) => index >= p.start && index < p.start + p.count);
+                        if (pack) prefetchBlockPack(pack.url);
+                      }
+                    }
+                    const pack = above ? packs?.at(-1) : packs?.[0];
+                    if (pack) prefetchBlockPack(pack.url);
+                  })
+                  .catch(() => {});
+              }
               observer.unobserve(target);
             }
           },
-          { rootMargin: '0px 0px 14000px' },
+          { rootMargin: '10000px 0px 24000px' },
         )
       : null;
   document.querySelectorAll('section.lazy-sec').forEach((sec) => {
+    const sizes = guideHeights[sec.dataset.chunk];
+    if (sizes) {
+      sec.style.setProperty('--sec-h-d', sizes[0][0] + 'px');
+      sec.style.setProperty('--sec-h-m', sizes[1][0] + 'px');
+    }
     if (sec.id.startsWith('ch-')) chapterWarmup?.observe(sec);
     viewportObserver?.observe(sec);
     if (_secObs) {
@@ -5820,6 +6315,75 @@ export function mountGuideEngine() {
     );
   }
 
+  // Lay out one likely encounter while the pointer rests on it. The closed
+  // dialog stays hidden and unfocusable. Reuse only a matching ordinary
+  // encounter with unchanged tracker state, language and viewport.
+  let preparedEncounter;
+  let encounterTimer;
+  function discardEncounter() {
+    clearTimeout(encounterTimer);
+    encounterTimer = undefined;
+    if (!preparedEncounter) return;
+    const { dialog } = preparedEncounter;
+    preparedEncounter = undefined;
+    delete dialog.dataset.preparing;
+    if (!dialog.open) {
+      dialog.querySelector('#gm-body').replaceChildren();
+      dialog.querySelector('#gm-foot').replaceChildren();
+      dialog.querySelector('#gm-foot').classList.remove('has-foot');
+    }
+  }
+
+  function prepareEncounter(chip) {
+    if (preparedEncounter?.chip === chip) return;
+    discardEncounter();
+    const dialog = document.getElementById('guide-modal');
+    if (!dialog || dialog.open) return;
+    const id = chip.dataset.dex;
+    const current = () =>
+      encounterTimer === timer &&
+      !dialog.open &&
+      chip.isConnected &&
+      chip.matches(':hover, :focus-within') &&
+      chip.dataset.dex === id &&
+      !_isFastScrolling &&
+      appState.view === 'guide';
+    const timer = setTimeout(async () => {
+      if (!current()) return;
+      try {
+        await Promise.all([ensureCoreLoaded(), ensureDexLoaded(), ensureTutorsLoaded(), ensureWildHeldLoaded()]);
+      } catch {
+        return;
+      }
+      if (!current() || !DEX_BY_I[id]) return;
+      const sheet = renderDexSheet(DEX_BY_I[id], null, 'ls');
+      const { body, foot } = sheet;
+      dialog.dataset.mtype = 'dex';
+      dialog.querySelector('#gm-body').innerHTML = replaceUiEmojis(body);
+      const footer = dialog.querySelector('#gm-foot');
+      footer.innerHTML = replaceUiEmojis(foot || '');
+      footer.classList.toggle('has-foot', Boolean(foot));
+      dialog.dataset.preparing = '';
+      // Size the move list and bind its scroll edges once, while hidden.
+      balanceDexSheetCols();
+      preparedEncounter = {
+        dialog,
+        chip,
+        body,
+        foot,
+        sheet,
+        id: Number(id),
+        caught: isTrk('mon:' + id),
+        lang: document.documentElement.lang,
+        width: innerWidth,
+        height: innerHeight,
+      };
+      encounterTimer = setTimeout(discardEncounter, 3000);
+    }, 100);
+    encounterTimer = timer;
+  }
+
+  let releaseGuideFocus;
   function _showGuideModal(kicker, title, bodyHtml, pushEntry, mtype, restoreScroll, navHtml, footHtml) {
     cancelPendingModal();
     const gm = document.querySelector('#guide-modal');
@@ -5828,6 +6392,16 @@ export function mountGuideEngine() {
     const gmBody = document.querySelector('#gm-body');
     const gmFoot = document.querySelector('#gm-foot');
     const wasOpen = isModalOpen(gm);
+    const reuse =
+      preparedEncounter &&
+      preparedEncounter.width === innerWidth &&
+      preparedEncounter.height === innerHeight &&
+      preparedEncounter.body === bodyHtml &&
+      preparedEncounter.foot === footHtml;
+    if (reuse) {
+      preparedEncounter = undefined;
+    }
+    discardEncounter();
     // Capture Forms/Evo pane scroll BEFORE swapping DOM so clicking forms or evos NEVER resets scroll!
     const prevFPane = gmBody ? gmBody.querySelector('.dex-forms-pane.active') : null;
     const prevFDex = prevFPane ? prevFPane.dataset.formDex || '' : '';
@@ -5854,10 +6428,10 @@ export function mountGuideEngine() {
       gmNav.innerHTML = nh;
       gmNav.classList.toggle('has-nav', Boolean(nh));
     }
-    if (gmBody) {
+    if (gmBody && !reuse) {
       gmBody.innerHTML = replaceUiEmojis(bodyHtml || '');
     }
-    if (gmFoot) {
+    if (gmFoot && !reuse) {
       const fh = replaceUiEmojis(footHtml || '');
       gmFoot.innerHTML = fh;
       gmFoot.classList.toggle('has-foot', Boolean(fh));
@@ -5868,7 +6442,8 @@ export function mountGuideEngine() {
       gm.dataset.mtype = mtype || pushEntry?.t || 'tracker';
       if (!wasOpen) {
         gm.classList.add('is-open');
-        if (gm instanceof HTMLDialogElement) gm.showModal();
+        if (gm instanceof HTMLDialogElement) releaseGuideFocus = showGuideDialog(gm);
+        if (reuse) delete gm.dataset.preparing;
         lockBodyScroll();
       }
       presentDialog(gm);
@@ -5904,6 +6479,14 @@ export function mountGuideEngine() {
         _updateOneScrollEdge(newLsw);
       }
     };
+    if (reuse && !targetTop) {
+      // The prepared body is new. Only persistent containers can retain a
+      // previous offset. The closed dialog has no active pane to restore.
+      _gmScrollToken++;
+      gmMain.scrollTop = 0;
+      gmBody.scrollTop = 0;
+      return true;
+    }
     // Reset scroll AFTER opening so live scrollbox resets reliably across Chrome, Safari & iOS
     _resetModalScroll(gm, gmBody, targetTop);
     // Sync scroll shadows synchronously BEFORE first paint (no fade-in on initial open or form switch!)
@@ -5925,6 +6508,7 @@ export function mountGuideEngine() {
   }
   function closeGuideModal(opts = {}) {
     cancelPendingModal();
+    discardEncounter();
     _stopDexRomAnim();
     _trmLockedShellH = 0;
     const gm = document.querySelector('#guide-modal');
@@ -5938,6 +6522,8 @@ export function mountGuideEngine() {
         gm.classList.remove('is-open');
         if (gm instanceof HTMLDialogElement) {
           gm.close();
+          releaseGuideFocus?.();
+          releaseGuideFocus = undefined;
         }
         const sh = gm.querySelector('.gm-shell');
         if (sh) {
@@ -7604,7 +8190,17 @@ export function mountGuideEngine() {
     if (tm?.mvs?.length) {
       wantTab = 'act';
     }
-    const sheet = renderDexSheet(p, tm, wantTab);
+    const ready = preparedEncounter;
+    const sheet =
+      !tm &&
+      !alreadyDex &&
+      ready?.id === p.i &&
+      ready.width === innerWidth &&
+      ready.height === innerHeight &&
+      ready.lang === document.documentElement.lang &&
+      ready.caught === isTrk('mon:' + p.i)
+        ? ready.sheet
+        : renderDexSheet(p, tm, wantTab);
     _dexActiveTab = sheet.activeTab;
     const isGift = Boolean(tm?.kind === 'gift');
     const isStatic = Boolean(tm?.kind === 'static');
@@ -7622,7 +8218,7 @@ export function mountGuideEngine() {
             : tm
               ? `${p.n}  -  Lv ${tm.lv}`
               : `#${String(p.d).padStart(3, '0')} ${p.n}`;
-    _showGuideModal(
+    const prepared = _showGuideModal(
       kicker,
       title,
       sheet.body,
@@ -7640,7 +8236,7 @@ export function mountGuideEngine() {
     if (heroSprBtn) {
       _applyDexHeroSprite(heroSprBtn, Boolean(tm?.sh));
     }
-    balanceDexSheetCols();
+    if (!prepared) balanceDexSheetCols();
   }
 
   const _DEX_FORM_SUFFIX = {
@@ -9832,6 +10428,9 @@ export function mountGuideEngine() {
       return;
     }
 
+    const guide = document.getElementById('view-guide');
+    if (document.documentElement.dataset.safari === '1' && guide) guidePages = createGuidePages(guide, steps);
+
     const extraAnchors = [{ id: 'toc', title: 'Map & Table of Contents', color: '#fbbf24', area: 'intro' }];
     /** @type {{ el: HTMLElement, secEl: Element | null, bossEl: Element | null, title: string, color: string }[]} */
     let stepTargets = [];
@@ -9991,7 +10590,6 @@ export function mountGuideEngine() {
         return;
       }
 
-      let seekFrame = 0;
       // Viewport→content: getBoundingClientRect already reflects bar.scrollLeft.
       const contentX = (clientX) => clientX - inner.getBoundingClientRect().left;
       /** Paint fill + current step from track X while the destination loads. */
@@ -10020,9 +10618,17 @@ export function mountGuideEngine() {
           });
         }
       };
-      const seek = (x) => {
+      const seek = async (x) => {
         seekX = x;
         measure(false);
+        if (guidePages) {
+          const closest = cachedCenters.reduce(
+            (best, center, i) => (Math.abs(center - x) < Math.abs(cachedCenters[best] - x) ? i : best),
+            0,
+          );
+          scrollToAnchor(steps[closest].dataset.sec, { milestone: true, behavior: 'instant', updateHash: true });
+          return;
+        }
         const next = cachedCenters.findIndex((center) => center > x);
         const section = stepTargets[next < 0 ? stepTargets.length - 1 : Math.max(0, next - 1)]?.secEl;
         if (section?.dataset.chunk) prefetchSectionChunk(section.dataset.chunk);
@@ -10030,52 +10636,71 @@ export function mountGuideEngine() {
         const token = ++_anchorJumpToken;
         pendingSeek = token;
         const current = () => !signal.aborted && token === _anchorJumpToken && appState.view === 'guide';
-        cancelAnimationFrame(seekFrame);
-        seekFrame = requestAnimationFrame(async () => {
-          if (!current()) return;
-          // A seek prepares content far outside the current viewport. Protect it
-          // from the same eviction pass that chapter links already defer.
-          pendingLandingToken = token;
-          let y;
-          try {
-            y = await Effect.runPromise(prepareGuideLanding(() => trackXToScrollY(x), current));
-          } finally {
-            if (pendingLandingToken === token) pendingLandingToken = null;
-            if (pendingSeek === token) pendingSeek = 0;
-          }
-          if (!current() || y == null) return;
-          _scrollDir = 0;
-          _scrollVelocity = 0;
-          _setFastScrolling(false);
-          window.scrollTo({ top: y, behavior: 'instant' });
-          _lastScrollY = getScrollY();
-          _lastScrollTs = performance.now();
-          syncStickyCardTitles();
-          _scheduleFlushVisibleLazy();
-          _scheduleMountDrain();
-          update(true, true);
-        });
+        // A seek prepares content far outside the current viewport. Protect it
+        // from the same eviction pass that chapter links already defer.
+        pendingLandingToken = token;
+        let y;
+        try {
+          y = await Effect.runPromise(prepareGuideLanding(() => trackXToScrollY(x), current));
+        } finally {
+          if (pendingLandingToken === token) pendingLandingToken = null;
+          if (pendingSeek === token) pendingSeek = 0;
+        }
+        if (!current() || y == null) return;
+        _scrollDir = 0;
+        _scrollVelocity = 0;
+        _setFastScrolling(false);
+        window.scrollTo({ top: y, behavior: 'instant' });
+        _lastScrollY = getScrollY();
+        _lastScrollTs = performance.now();
+        syncStickyCardTitles();
+        _scheduleFlushVisibleLazy();
+        _scheduleMountDrain();
+        update(true, true);
       };
-      // The existing link prefetch warms the query cache. Only prepare
-      // markup after sustained intent, never above the reader or during a drag.
+      // Keep an earlier chapter at its original height until the click. If
+      // the pointer leaves, restore normal flow and preserve the reader's spot.
       let intentTimer;
       let intentId = 0;
+      const staged = new Map();
       const cancelIntent = () => {
         clearTimeout(intentTimer);
         intentId++;
+        for (const [chapter, style] of staged) {
+          const before = chapter.getBoundingClientRect();
+          Object.assign(chapter.style, style);
+          if (before.height && before.bottom <= 0) {
+            // The browser may already have anchored the viewport. Correct
+            // only the remaining displacement, not the full height change.
+            const delta = chapter.getBoundingClientRect().bottom - before.bottom;
+            if (Math.abs(delta) > 1) {
+              window.scrollBy({ top: delta, behavior: 'instant' });
+              _lastScrollY = window.scrollY;
+              _lastScrollTs = performance.now();
+            }
+          }
+        }
+        staged.clear();
       };
       const warmMilestone = (event) => {
         const step = event.target.closest('.j-step');
-        if (!step || event.pointerType === 'touch' || appState.view !== 'guide') return;
+        if (!step || step.contains(event.relatedTarget) || event.pointerType === 'touch' || appState.view !== 'guide')
+          return;
         const chapter = document.getElementById(step.dataset.sec);
+        if (guidePages) {
+          if (chapter?.dataset.chunk && !navigator.connection?.saveData) prefetchSectionChunk(chapter.dataset.chunk);
+          return;
+        }
         if (!chapter?.matches('section.chapter') || navigator.connection?.saveData) return;
+        if (staged.has(chapter)) return;
         cancelIntent();
         const intent = intentId;
-        const current = () =>
-          intent === intentId &&
-          appState.view === 'guide' &&
-          chapter.isConnected &&
-          chapter.getBoundingClientRect().top >= innerHeight;
+        const current = () => {
+          if (intent !== intentId || appState.view !== 'guide' || !chapter.isConnected || _isFastScrolling)
+            return false;
+          const rect = chapter.getBoundingClientRect();
+          return rect.top >= innerHeight || rect.bottom <= 0;
+        };
         const prepare = async () => {
           if (!current()) return;
           const url = chapter.dataset.chunk;
@@ -10083,15 +10708,31 @@ export function mountGuideEngine() {
             // A speculative failure must never show the route's retry UI.
             await fetchSectionChunk(url);
             if (!current() || chapter.dataset.chunk !== url) return;
+            reserveChapter(chapter, staged);
             await hydrateSection(chapter, { intent: true });
           }
           if (!current()) return;
           // Tall windows can include the first route map. Prepare that one
           // block only when it will be visible under the sticky header.
           const first = chapter.querySelector('.vblock');
-          if (!first || first.dataset.vbMounted) return;
+          const top = _computeAnchorY(chapter, {}) - window.scrollY;
+          if (first && !first.dataset.vbMounted && first.getBoundingClientRect().top < top + innerHeight) {
+            reserveChapter(chapter, staged);
+            await _mountVBlock(first, { intent: true, skipAnchor: staged.has(chapter) });
+          }
+          if (!current()) return;
           const bottom = _computeAnchorY(chapter, {}) - window.scrollY + innerHeight;
-          if (first.getBoundingClientRect().top < bottom) _mountVBlock(first, { intent: true });
+          const images = [...chapter.querySelectorAll('img')].filter((img) => {
+            const box = img.getBoundingClientRect();
+            return box.height && box.top < bottom;
+          });
+          for (const img of images) {
+            if (img.matches('[data-map],[data-mon],[data-trspr],[data-item]')) _hydrateImgEl(img);
+            if (img.getAttribute('src') && !img.complete) {
+              img.loading = 'eager';
+              img.decode().catch(() => {});
+            }
+          }
         };
         const warm = () => void prepare().catch(() => {});
         if (event.type === 'pointerdown') {
@@ -10103,7 +10744,23 @@ export function mountGuideEngine() {
       bar.addEventListener('pointerover', warmMilestone, { signal });
       bar.addEventListener('focusin', warmMilestone, { signal });
       bar.addEventListener('pointerdown', warmMilestone, { signal });
-      bar.addEventListener('pointerout', cancelIntent, { signal });
+      bar.addEventListener(
+        'pointerout',
+        (event) => {
+          if (!event.target.closest('.j-step')?.contains(event.relatedTarget)) cancelIntent();
+        },
+        { signal },
+      );
+      window.addEventListener('wheel', cancelIntent, { passive: true, signal });
+      window.addEventListener('resize', cancelIntent, { signal });
+      window.addEventListener(
+        'keydown',
+        (event) => {
+          if (event.key !== 'Enter') cancelIntent();
+        },
+        { signal },
+      );
+      window.addEventListener('touchstart', cancelIntent, { passive: true, signal });
       bar.addEventListener('focusout', cancelIntent, { signal });
       signal.addEventListener('abort', cancelIntent, { once: true });
       // A native touch pan cancels the pointer. A mouse drag can still produce
@@ -10151,9 +10808,13 @@ export function mountGuideEngine() {
           }
           e.preventDefault();
           e.stopPropagation();
+          const chapter = document.getElementById(id);
+          if (staged.has(chapter)) {
+            Object.assign(chapter.style, staged.get(chapter));
+            staged.delete(chapter);
+          }
           cancelIntent();
-          // A distant chapter may still be loading. Its landing updates the
-          // track synchronously once the new scroll position is committed.
+          // The scroll listener updates the track at the committed position.
           if (typeof scrollToAnchor === 'function') {
             scrollToAnchor(id, {
               milestone: true,
@@ -10166,7 +10827,6 @@ export function mountGuideEngine() {
         { signal },
       );
       const cancelSeek = () => {
-        cancelAnimationFrame(seekFrame);
         pendingSeek = 0;
       };
       globalThis.addEventListener('wheel', cancelSeek, { passive: true, signal });
@@ -10209,10 +10869,11 @@ export function mountGuideEngine() {
         return;
       }
       measure(!!forceMeasure);
-      const hdrOff = getStickyHeaderOffset();
+      const headerHeight = _lastTopbarH > 0 ? _lastTopbarH : getTopbarHeight();
+      const hdrOff = computeStickyHeaderOffset(headerHeight);
       // Chapters dock via scroll-margin ≈ topbar−14; spy used topbar+12 and needed a wide slop.
       // Match the chapter land offset so a chip jump isn't stuck on the previous step.
-      const spySlop = Math.max(24, Math.round(hdrOff - getTopbarHeight() + 18));
+      const spySlop = Math.max(24, Math.round(hdrOff - headerHeight + 18));
       const y = sy <= 2 ? 0 : sy + hdrOff;
       const ys = cachedYs;
       const n = ys.length;
@@ -10225,7 +10886,9 @@ export function mountGuideEngine() {
       const atBottom = sy >= maxScrollY - 6;
       let prog = 0;
       let curIdx = 0;
-      if (atBottom) {
+      if (guidePages && curView === 'guide') {
+        curIdx = guidePages.index;
+      } else if (atBottom) {
         curIdx = n - 1;
       } else {
         for (let i = 0; i < n; i++) {
@@ -10234,7 +10897,9 @@ export function mountGuideEngine() {
           }
         }
       }
-      if (curIdx >= n - 1) {
+      if (guidePages && curView === 'guide') {
+        prog = curIdx + (curIdx < n - 1 ? Math.min(1, Math.max(0, sy / Math.max(1, maxScrollY))) : 0);
+      } else if (curIdx >= n - 1) {
         prog = n - 1;
       } else if (curIdx === 0) {
         const seg = Math.max(1, ys[1] - hdrOff);
@@ -10263,6 +10928,11 @@ export function mountGuideEngine() {
       if (pendingSeek !== 0) {
         const px = Math.max(0, Math.min(cachedTrackW, seekX - cachedTrackLeft));
         fill.style.transform = `scaleX(${(cachedTrackW > 1 ? px / cachedTrackW : fillRatio).toFixed(4)})`;
+      } else if (guidePages) {
+        // The dock is hidden in other views. Use the painted width on Safari
+        // so returning to Intro cannot reuse a previously scaled fill layer.
+        fill.style.transform = 'none';
+        fill.style.width = (fillRatio * 100).toFixed(2) + '%';
       } else {
         fill.style.transform = `scaleX(${fillRatio.toFixed(4)})`;
       }
@@ -10277,6 +10947,7 @@ export function mountGuideEngine() {
           best = allLocs[i];
         }
       }
+      if (guidePages && curView === 'guide') best = stepTargets[curIdx];
       const curStepEl = steps[curIdx];
       const stepChanged = lastStep !== curIdx;
       if (!pendingSeek && stepChanged) {
@@ -10345,6 +11016,7 @@ export function mountGuideEngine() {
     window._refreshJourneyBar = (instant, resetSelection = false) => {
       if (resetSelection) {
         pendingSeek = 0;
+        lastStep = -1;
       }
       update(true, Boolean(instant));
     };
@@ -10476,6 +11148,56 @@ export function mountGuideEngine() {
       }
     }
   };
+  // Keep the serialized guide separate from the much smaller DOM window.
+  // Two background reads at a time leave connection slots for visible assets.
+  async function warmPageText(chapter, index) {
+    if (innerWidth <= 768 || !canWarmGuideText()) return;
+    for (const pack of _sectionPacks[chapter.id] ?? []) {
+      if (guidePages?.index !== index || appState.view !== 'guide' || document.hidden) return;
+      try {
+        await fetchBlockPack(pack.url);
+      } catch {
+        // Visible requests handle retry UI.
+        return;
+      }
+    }
+  }
+  function canWarmGuideText() {
+    const connection = navigator.connection;
+    return !(
+      connection?.saveData ||
+      /2g|3g/.test(connection?.effectiveType ?? '') ||
+      (navigator.deviceMemory && navigator.deviceMemory <= 4)
+    );
+  }
+  async function warmGuideText() {
+    if (!canWarmGuideText() || document.hidden || appState.view !== 'guide') return;
+    // The same resources are used by cold clicks, touch and keyboard opens.
+    // Share the query cache with prepareModal so input can join an in-flight
+    // read. Finish those four requests before filling distant text packs.
+    await Promise.allSettled([ensureDexLoaded(), ensureTutorsLoaded(), ensureWildHeldLoaded(), ensureTrMonsLoaded()]);
+    // Phones can warm the detail dialogs without retaining the whole book.
+    if (guidePages || innerWidth <= 768) return;
+    const chapters = [...document.querySelectorAll('#view-guide > .chapter')].filter((el) => guideMaps[el.id]);
+    const packs = [];
+    async function readNext() {
+      while (appState.view === 'guide' && !document.hidden) {
+        const chapter = chapters.shift();
+        const url = chapter?.dataset.chunk;
+        try {
+          if (chapter) {
+            const entries = url ? (await fetchSectionChunk(url)).packs : _sectionPacks[chapter.id];
+            for (const pack of entries ?? []) packs.push(pack.url);
+          } else if (packs.length) await fetchBlockPack(packs.shift());
+          else return;
+        } catch {
+          // Visible requests own retries and error UI.
+        }
+      }
+    }
+    void readNext();
+    void readNext();
+  }
   // Reference pages can use individual sprite URLs. Reserve the atlas and
   // map previews for the walkthrough, even when entered from a reference.
   const startGuideData = (view) => {
@@ -10487,6 +11209,8 @@ export function mountGuideEngine() {
       return;
     }
     guideStarted = true;
+    if (window.requestIdleCallback) window.requestIdleCallback(warmGuideText);
+    else setTimeout(warmGuideText, 120);
     prefetch(ensureCoreLoaded, ensureDexIndexLoaded, ensureMapLqipLoaded, ensureIdMapLoaded);
     ensureSpritePackLoaded()
       .then(() => {
@@ -10567,6 +11291,16 @@ export function mountGuideEngine() {
     // Keep the destination fully opaque. Only the selected navigation icon animates.
     // Commit visibility, header dimensions and scroll in one task. A document
     // snapshot would capture the destination before its scroll is restored.
+    // Discard the old highlight while the dock is still hidden. The active
+    // page and scroll position are applied below before the next paint.
+    if (guidePages && prev !== 'guide' && next === 'guide') {
+      const fill = document.getElementById('journey-fill');
+      if (fill) fill.style.width = '0%';
+      for (const step of document.querySelectorAll('#journey-bar .j-step.current, #journey-bar .j-step.passed')) {
+        step.classList.remove('current', 'passed');
+        step.removeAttribute('aria-current');
+      }
+    }
     document.documentElement.dataset.view = next;
     appState.view = next;
     vGuide.hidden = next !== 'guide';
@@ -10869,8 +11603,10 @@ export function mountGuideEngine() {
       });
     } else {
       const openGuideTarget = () => {
-        _writeViewUrl('guide', targetId && targetId !== 'top' && targetId !== 'view-guide' ? targetId : '');
+        const destination = targetId || vGuide?.dataset.milestone;
+        _writeViewUrl('guide', destination && destination !== 'top' && destination !== 'view-guide' ? destination : '');
         if (targetId === 'top' || targetId === 'view-guide') {
+          selectGuidePage('view-guide');
           window.scrollTo({ top: 0, behavior: 'instant' });
           document.documentElement.scrollTop = 0;
           document.body.scrollTop = 0;
@@ -10904,6 +11640,7 @@ export function mountGuideEngine() {
         });
       };
       openGuideTarget();
+      if (guidePages && prev !== 'guide' && !_isBootHydrating) window._refreshJourneyBar?.(true, true);
     }
     _lastScrollY = window.scrollY || window.pageYOffset || 0;
     _lastScrollTs = performance.now();
@@ -10990,7 +11727,9 @@ export function mountGuideEngine() {
       _skipUrlWrite = true;
     }
     try {
-      if (view === 'guide' && targetId && curView === 'guide') {
+      if (guidePages && view === 'guide' && !targetId && fromPop) {
+        setGuideView('guide', 'top');
+      } else if (view === 'guide' && targetId && curView === 'guide') {
         scrollToAnchor(targetId, { behavior: 'instant', updateHash: false });
       } else if (
         view === 'ref' &&
@@ -11104,7 +11843,8 @@ export function mountGuideEngine() {
     if (mtc) {
       mtc.setAttribute('content', eff === 'dark' ? '#09090b' : '#eae6dc');
     }
-    document.documentElement.style.backgroundColor = eff === 'dark' ? '#09090b' : '#eae6dc';
+    // Hand the initial inline canvas color back to the theme stylesheet.
+    document.documentElement.style.removeProperty('background-color');
     syncThemeBtn();
     if (!_isBootHydrating) {
       requestAnimationFrame(() =>
@@ -11444,9 +12184,10 @@ export function mountGuideEngine() {
     _dexBtn.addEventListener('touchstart', prewarmDex, { once: true, passive: true });
   }
 
-  // Start shared requests on interaction intent, without loading every detail pack on the guide.
+  // On constrained devices and before idle warmup, start shared reads on intent.
   const warmDetail = (event) => {
     if (navigator.connection?.saveData || !(event.target instanceof Element)) return;
+    if (event.type === 'pointerover' && _isFastScrolling && event.target.closest('#view-guide')) return;
     const target = event.target.closest(
       '[data-trainer-link],[data-trmon],[data-dex],[data-static-id],[data-move-link]',
     );
@@ -11456,6 +12197,7 @@ export function mountGuideEngine() {
       return;
     }
     if (target.hasAttribute('data-trmon') && !trMonsReady) prefetch(ensureTrMonsLoaded);
+    if (target.matches('.enc-chip[data-dex]') && event.pointerType !== 'touch') prepareEncounter(target);
     if (!dexReady) prefetch(ensureDexLoaded);
     if (!target.hasAttribute('data-move-link') && (!getTutorsSync() || !getWildHeldSync())) {
       Effect.runFork(Effect.all([Effect.ignore(loadTutors), Effect.ignore(loadWildHeld)], parallel));

@@ -5,6 +5,7 @@
   import { prepareBootIntroHtml } from '../lib/boot-sync';
   import { animateCompass } from '../lib/guide-motion';
   import { COVER_BADGE, COVER_COMPASS, COVER_SUB, coverShortcuts } from '../lib/cover-html';
+  import { guidePager } from '../lib/guide-pages';
   import { onIntroChunkMounted } from '../lib/guide-engine';
   import { GUIDE_TO_REF_SET } from '../lib/page-routes';
   import { appState } from '../lib/state.svelte';
@@ -42,7 +43,7 @@
     </nav>
     {@html figures}
   </header>
-  <div {@attach onIntroChunkMounted}>
+  <div class="guide-intro" {@attach onIntroChunkMounted}>
     {@html bootIntroHtml}
   </div>
 
@@ -53,5 +54,24 @@
     </section>
   {/each}
 
+  {#if $guidePager}
+    <nav aria-label="Walkthrough pages" class="guide-pager grid grid-cols-2 gap-3 px-4 py-6 sm:px-8">
+      {#if $guidePager.previous}
+        <a class="rounded-lg border border-border p-3 hover:bg-muted" href="#{$guidePager.previous.id}">
+          <span class="block text-xs font-bold text-muted-foreground">← Previous</span>
+          <span class="text-sm font-semibold">{$guidePager.previous.title}</span>
+        </a>
+      {/if}
+      {#if $guidePager.next}
+        <a
+          class="col-start-2 rounded-lg border border-border p-3 text-right hover:bg-muted"
+          href="#{$guidePager.next.id}"
+        >
+          <span class="block text-xs font-bold text-muted-foreground">Next →</span>
+          <span class="text-sm font-semibold">{$guidePager.next.title}</span>
+        </a>
+      {/if}
+    </nav>
+  {/if}
   <div id="guide-end"></div>
 </div>

@@ -29,6 +29,98 @@ const cases = {
   scanner: ['lsOpenQrScanner'],
   profile: ['ucInspectProfile', 'benchmark'],
 };
+// Bell Tower, as seen in the desktop guide. Time the settled frame, including
+// transitions and scroll unlock, instead of stopping at the first nonzero opacity.
+async function encounters(browser, baseURL) {
+  const page = await browser.newPage({
+    baseURL,
+    viewport: { width: 1280, height: 1613 },
+    colorScheme: 'dark',
+    serviceWorkers: 'block',
+  });
+  try {
+    await page.goto('/#ch-13');
+    await page.waitForFunction(
+      () => !document.documentElement.dataset.bootHash && typeof window.openDexModal === 'function',
+    );
+    const samples = [];
+    for (const id of [832, 196]) {
+      const chip = page.locator(`#ch-13 .enc-chip[data-dex="${id}"]`).first();
+      await chip.hover({ timeout: 8000 });
+      await page.waitForTimeout(250);
+      samples.push(
+        await chip.evaluate(async (button) => {
+          const dialog = document.querySelector('#guide-modal');
+          const shell = dialog.querySelector('.gm-shell');
+          const startY = scrollY;
+          const wait = async (done) => {
+            const start = performance.now();
+            do {
+              await new Promise(requestAnimationFrame);
+              if (done()) return;
+            } while (performance.now() - start < 5000);
+            throw new Error('Encounter dialog did not settle');
+          };
+          const start = performance.now();
+          button.click();
+          await wait(() => {
+            if (!dialog.open || !shell.querySelector('#dex-hero-spr-btn')) return false;
+            const image = shell.querySelector('#dex-hero-spr-img');
+            if (image && image.naturalWidth <= 1 && !shell.querySelector('#dex-hero-spr-cvs:not([hidden])'))
+              return false;
+            return (
+              getComputedStyle(shell).opacity === '1' &&
+              ![shell, dialog].some((el) => el.getAnimations().some((a) => a.playState === 'running'))
+            );
+          });
+          const open = performance.now() - start;
+          const title = dialog.querySelector('#gm-title').textContent;
+          await new Promise((resolve) => setTimeout(resolve, 300));
+          const exit = performance.now();
+          dialog.querySelector('.gm-close').click();
+          await wait(() => !dialog.open && !document.documentElement.classList.contains('modal-open'));
+          if (Math.abs(scrollY - startY) > 1) throw new Error('Guide moved on close');
+          return { title, open, close: performance.now() - exit };
+        }),
+      );
+    }
+    // Exercise real keyboard and pointer dismissal outside the timed samples.
+    const trigger = page.locator('#ch-13 .enc-chip[data-dex="832"]').first();
+    const origin = trigger.locator('input.trk-cb').first();
+    await origin.focus();
+    await trigger.evaluate((el) => el.click());
+    const panel = page.locator('#guide-modal[open]');
+    await panel.waitFor();
+    // Virtual card mutations are ignored by the shortcut observer. The
+    // visible dialog must still get its hint and update the original chip.
+    const caught = panel.locator('input.trk-cb[data-kbd="D"]');
+    await caught.waitFor({ state: 'attached', timeout: 3000 });
+    const initial = await origin.isChecked();
+    for (const expected of [!initial, initial]) {
+      await page.keyboard.press('d');
+      if ((await caught.isChecked()) !== expected || (await origin.isChecked()) !== expected)
+        throw new Error('Encounter shortcut lost tracker synchronization');
+    }
+    for (const key of ['Shift+Tab', 'Tab', 'Control+k']) {
+      await page.keyboard.press(key);
+      if (
+        !(await panel.evaluate((el) => el.contains(document.activeElement) && !document.querySelector('.us-backdrop')))
+      )
+        throw new Error('Focus escaped encounter on ' + key);
+    }
+    await page.keyboard.press('Escape');
+    await panel.waitFor({ state: 'hidden' });
+    if (!(await origin.evaluate((el) => el === document.activeElement))) throw new Error('Encounter focus was lost');
+    await trigger.click();
+    await panel.waitFor();
+    await page.mouse.click(6, 6);
+    await panel.waitFor({ state: 'hidden' });
+    return samples;
+  } finally {
+    await page.close();
+  }
+}
+
 async function measure(browser, width, name, call, baseURL) {
   const page = await browser.newPage({ baseURL, viewport: { width, height: 900 }, serviceWorkers: 'block' });
   try {
@@ -167,8 +259,12 @@ async function measure(browser, width, name, call, baseURL) {
 }
 if (!Number.isInteger(runs) || runs < 1 || !Number.isFinite(delay) || delay < 0)
   throw new Error('Invalid RUNS or DATA_DELAY');
-for (const name of process.argv.slice(2)) if (!Object.hasOwn(cases, name)) throw new Error('Unknown modal ' + name);
-console.log('Median milliseconds to first visible frame, content ready and largest frame gap', { runs, delay });
+for (const name of process.argv.slice(2))
+  if (name !== 'encounters' && !Object.hasOwn(cases, name)) throw new Error('Unknown modal ' + name);
+if (process.argv.includes('encounters'))
+  console.log('Bell Tower median milliseconds to settled open and close', { runs });
+if (process.argv.length === 2 || process.argv.slice(2).some((name) => name !== 'encounters'))
+  console.log('Median milliseconds to first visible frame, content ready and largest frame gap', { runs, delay });
 const server = await preview({
   build: { outDir: process.env.BENCH_DIST || 'dist' },
   preview: { host: '127.0.0.1', port: 0 },
@@ -181,6 +277,15 @@ try {
     if (process.env.ENGINE && process.env.ENGINE !== engine.name()) continue;
     const browser = await engine.launch();
     try {
+      if (process.argv.slice(2).includes('encounters')) {
+        const samples = [];
+        for (let i = 0; i < runs; i++) samples.push(await encounters(browser, server.resolvedUrls.local[0]));
+        for (const [index, { title }] of samples[0].entries()) {
+          const median = (key) =>
+            Math.round(10 * samples.map((pair) => pair[index][key]).sort((a, b) => a - b)[Math.floor(runs / 2)]) / 10;
+          console.log(engine.name(), title, { open: median('open'), close: median('close') });
+        }
+      }
       for (const [name, call] of Object.entries(cases)) {
         if (process.argv.length > 2 && !process.argv.slice(2).includes(name)) continue;
         const samples = [];

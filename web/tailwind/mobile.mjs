@@ -58,6 +58,7 @@ export default [
       [':root', '[--nav-h:38px] [--qx-h:34px] [--journey-h:34px] [--topbar-h:106px] [--hdr-offset:118px]'],
       ['html:not([data-view="guide"])', '[--journey-h:0px] [--topbar-h:72px] [--hdr-offset:84px]'],
       ['body', 'bg-background'],
+      ['html[data-theme="dark"]', '[--page-bg:#09090b]'],
       ['html[data-theme="dark"] body', 'bg-zinc-950'],
       ['.page-shell', '[box-shadow:none] [border-left:0] [border-right:0]'],
       ['.cover', 'px-3.5 pt-5 pb-[18px]'],

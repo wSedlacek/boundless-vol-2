@@ -26,6 +26,13 @@ export default [
     'fixed inset-0 z-2200 hidden items-center justify-center bg-transparent [contain:strict] overscroll-none',
   ],
   ['.guide-modal.is-open, .guide-modal[open]', 'flex'],
+  ['dialog.guide-modal[data-preparing]:not([open])', 'flex invisible pointer-events-none'],
+  // A single dim layer avoids recapturing the entire scrolling guide for blur.
+  [
+    'html:not([data-safari]) dialog.guide-modal[aria-modal="true"][open]',
+    '[backdrop-filter:none] [background:rgba(2,6,23,.78)]',
+  ],
+  ['html:not([data-safari]) dialog.guide-modal[aria-modal="true"] :is(.gm-shell,.gm-hdr)', '[backdrop-filter:none]'],
   ['.guide-modal .gm-shell', 'w-[min(1060px,_100%)] max-w-full max-h-[100%]'],
   ['.guide-modal[data-mtype="dex"] .gm-shell', 'h-[min(760px,_100%)]'],
   ['.guide-modal[data-mtype="dex"] .gm-body', 'flex flex-col overflow-hidden [padding:12px_18px_12px]'],
