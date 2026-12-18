@@ -1470,6 +1470,35 @@ def build_ost_sdat(old_sdat: bytes, ost_c: dict) -> bytes:
     return out_sdat
 
 
+OW_BUMP_CHECK_OFF = 0x0221F5D2 - OW_OLD_AL6_BASE   # `ldr r0, [sp, #0x60]` (bump flag test)
+OW_BUMP_CHECK_END = 0x0221F5FC - OW_OLD_AL6_BASE   # `str r7, [sp, #0x64]; b 0x0221F65E` (kept)
+
+
+def patch_ow_bump_check(al6: bytes) -> bytes:
+    """Route the OW tick's per-slot "player bumped this encounter" test through
+    c_hook_ow_bump_check(slot, tick_sp), so aggressive encounters can start the
+    battle themselves once they stand next to the player."""
+    buf = bytearray(al6)
+    orig = bytes.fromhex('18980028')  # ldr r0,[sp,#0x60]; cmp r0,#0 (then beq.n)
+    assert buf[OW_BUMP_CHECK_OFF:OW_BUMP_CHECK_OFF + 4] == orig[:4] and buf[OW_BUMP_CHECK_OFF + 5] == 0xD0, \
+        f'Unexpected OW bump check bytes: {buf[OW_BUMP_CHECK_OFF:OW_BUMP_CHECK_OFF + 6].hex()}'
+    assert buf[OW_BUMP_CHECK_END:OW_BUMP_CHECK_END + 4] == bytes.fromhex('19972ee0')
+    target = load_payload_symbols()['c_hook_ow_bump_check'] & ~1
+    base = OW_NEW_AL6_BASE + OW_BUMP_CHECK_OFF
+    code = bytearray()
+    code += struct.pack('<HH', 0x0038, 0x4669)          # movs r0, r7 ; mov r1, sp
+    code += encode_thumb_bl(base + len(code), target)    # bl c_hook_ow_bump_check
+    code += struct.pack('<HH', 0x2800, 0xD001)          # cmp r0, #0 ; beq +2
+    code += struct.pack('<HH', 0x950E, 0x9713)          # str r5,[sp,#0x38] ; str r7,[sp,#0x4c]
+    b_pc = base + len(code)
+    code += struct.pack('<H', 0xE000 | (((OW_NEW_AL6_BASE + OW_BUMP_CHECK_END - (b_pc + 4)) >> 1) & 0x7FF))
+    pad = (OW_BUMP_CHECK_END - OW_BUMP_CHECK_OFF) - len(code)
+    assert pad >= 0 and pad % 2 == 0
+    code += b'\xc0\x46' * (pad // 2)                     # nop
+    buf[OW_BUMP_CHECK_OFF:OW_BUMP_CHECK_END] = code
+    return bytes(buf)
+
+
 def build_ow_encounters_blobs() -> tuple[bytes, bytes]:
     """Build the relocated Overworld Encounters AL6 and AL7 blobs (chained with Collection wild-battle/Nuzlocke hook)."""
     with open('patches/ow_encounters_al6.bin', 'rb') as f:
@@ -1481,6 +1510,7 @@ def build_ow_encounters_blobs() -> tuple[bytes, bytes]:
     rel6, bl6, ptr6 = relocate_ow_segment(raw6, OW_OLD_AL6_BASE, OW_NEW_AL6_BASE)
     rel7, bl7, ptr7 = relocate_ow_segment(raw7, OW_OLD_AL7_BASE, OW_NEW_AL7_BASE)
     assert bl6 == 29 and bl7 == 14, f'Unexpected OW BL counts: {bl6}, {bl7}'
+    rel6 = patch_ow_bump_check(rel6)
     print(f'  Relocated Overworld Encounters AL6 -> {OW_NEW_AL6_BASE:#010x} ({bl6} BLs, {ptr6} ptrs)')
     print(f'  Relocated Overworld Encounters AL7 -> {OW_NEW_AL7_BASE:#010x} ({bl7} BLs, {ptr7} ptrs)')
     print(f'  Allocated Overworld Encounters BSS -> {OW_NEW_BSS_BASE:#010x} ({OW_BSS_SIZE:#x} bytes via AL[7].bss)')
