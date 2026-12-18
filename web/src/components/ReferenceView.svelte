@@ -2,7 +2,7 @@
   import { META, observeGuideIcons, replaceUiEmojis } from '../lib/assets';
   import { GUIDE_TO_REF_SET, PARITY_SUBPAGE_SET, REF_PAGE_BY_ID } from '../lib/page-routes';
   import { appState } from '../lib/state.svelte';
-  import DirectorySkeleton from './DirectorySkeleton.svelte';
+  import ReferenceDirectory from './ReferenceDirectory.svelte';
 
   const movedGuideSections = META.guideSections.filter((sec) => GUIDE_TO_REF_SET.has(sec.id));
 
@@ -32,14 +32,6 @@
   {/each}
 
   {#if appState.view === 'ref' && (activeSectionId === 'app-tutors' || activeSectionId === 'app-facilities')}
-    {#await import('./ReferenceExtras.svelte')}
-      <div class="appendix">
-        <DirectorySkeleton label="Loading directory" cards={activeSectionId === 'app-facilities'} />
-      </div>
-    {:then directory}
-      <directory.default activePage={activeSectionId} />
-    {:catch}
-      <p role="alert" class="p-5">The directory could not load. Reload the guide to try again.</p>
-    {/await}
+    <ReferenceDirectory activePage={activeSectionId} />
   {/if}
 </div>

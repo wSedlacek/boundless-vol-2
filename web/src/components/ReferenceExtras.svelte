@@ -3,6 +3,7 @@
   import { MediaQuery } from 'svelte/reactivity';
   import TutorLearners from './tutor-learners.svelte';
   import * as RadioGroup from '$lib/components/ui/radio-group';
+  import DirectoryHeader from './DirectoryHeader.svelte';
   import DirectorySkeleton from './DirectorySkeleton.svelte';
 
   import EffectTask from './EffectTask.svelte';
@@ -18,15 +19,13 @@
   import { loadCore, loadDex, DEX_BY_I, MOVES } from '../lib/data';
   import { MON_IMG, TYPES, CAT_LBL, BLANK_GIF, loadSpritePack } from '../lib/assets';
   import { appState } from '../lib/state.svelte';
-  import { t, onLangChange } from '../lib/i18n';
+  import { t } from '../lib/i18n';
   import { onMount, tick } from 'svelte';
 
-  let { activePage = '' }: { activePage?: string } = $props();
+  let { activePage, onLoad }: { activePage: string; onLoad: (loaded: boolean) => void } = $props();
 
   let tutorsData = $state.raw<Effect.Success<typeof loadTutors> | null>(null);
   let facilitiesData = $state.raw<Effect.Success<typeof loadFacilities> | null>(null);
-
-  let langTick = $state(0);
 
   // Move Tutors state
   let tutorFilter = $state<'all' | 'red' | 'blue' | 'yellow' | 'green' | 'special'>('all');
@@ -98,13 +97,8 @@
 
     window.addEventListener('bb2:ref-subtarget', onSub);
 
-    const unsubLang = onLangChange(() => {
-      langTick++;
-    });
-
     return () => {
       window.removeEventListener('bb2:ref-subtarget', onSub);
-      unsubLang();
     };
   });
 
@@ -116,6 +110,7 @@
 
     tutorsData = td;
     facilitiesData = fd;
+    onLoad(true);
     const sub = pendingSubtarget || (location.hash || '').replace(/^#/, '');
     pendingSubtarget = '';
 
@@ -126,7 +121,12 @@
     if (typeof w()._refreshJourneyBar === 'function') {
       requestAnimationFrame(() => w()._refreshJourneyBar());
     }
-  }).pipe(Effect.catch((error) => Effect.logWarning('Reference data unavailable', error)));
+  }).pipe(
+    Effect.catch((error) => {
+      onLoad(false);
+      return Effect.logWarning('Reference data unavailable', error);
+    }),
+  );
 
   const COLOR_LABELS: Record<string, string> = {
     red: 'Driftveil · Red Shard',
@@ -239,19 +239,10 @@
 {/if}
 
 <!-- Appendix J: Move Tutors Directory (69 Moves) + Shard Farming Helper -->
-<section class="appendix ref-extra-sec" id="app-tutors" hidden={activePage !== 'app-tutors'}>
-  <div class="sec-hdr">
-    <div class="sec-eyebrow">Volume 1 · Appendix J · ROM-Extracted Move Tutor Compendium</div>
-    <h2>{langTick >= 0 ? t('ref.tutors') : 'Move Tutors Directory (69 Moves)'}</h2>
-    <p class="sec-sub">
-      All 60 Shard Tutor moves across Driftveil, Lentimas, Humilau, and Nacrene Cities plus 9 Special Tutor moves, with
-      exact shard costs and live Layer 2a Redux compatibility across all 1,364 Pokémon &amp; forms.
-    </p>
-  </div>
+<section class="appendix ref-extra-sec" id="app-tutors" hidden={!tutorsData || activePage !== 'app-tutors'}>
+  <DirectoryHeader page="app-tutors" />
 
-  {#if !tutorsData}
-    <DirectorySkeleton label="Loading Move Tutors directory" heading={false} />
-  {:else if activePage === 'app-tutors'}
+  {#if tutorsData && activePage === 'app-tutors'}
     <div class="ref-toolbar">
       <RadioGroup.Root
         aria-label="Move tutor"
@@ -432,20 +423,10 @@
 </section>
 
 <!-- Appendix K: Battle Facilities Roster Browser (7 Venues · 230 Trainers) -->
-<section class="appendix ref-extra-sec" id="app-facilities" hidden={activePage !== 'app-facilities'}>
-  <div class="sec-hdr">
-    <div class="sec-eyebrow">Volume 1 · Appendix K · Battle Venues &amp; Competitive Rosters</div>
-    <h2>{langTick >= 0 ? t('ref.facilities') : 'Battle Facilities Roster Browser'}</h2>
-    <p class="sec-sub">
-      Searchable ROM-extracted trainer &amp; Pokémon sets across all 7 Unova Battle Venues (Battle Subway, PWT &amp;
-      Masters, Black Tower / White Treehollow, Big Stadium, Small Court, MS Royal Unova, and Ferris Wheel). Send any
-      roster directly into the Gen 5 Damage Calc &amp; Switch Estimate.
-    </p>
-  </div>
+<section class="appendix ref-extra-sec" id="app-facilities" hidden={!facilitiesData || activePage !== 'app-facilities'}>
+  <DirectoryHeader page="app-facilities" />
 
-  {#if !facilitiesData}
-    <DirectorySkeleton label="Loading Battle Facilities rosters" heading={false} cards />
-  {:else if activePage === 'app-facilities'}
+  {#if facilitiesData && activePage === 'app-facilities'}
     <div class="ref-toolbar">
       <RadioGroup.Root
         aria-label="Battle facility"
@@ -470,7 +451,7 @@
 
     {#if activeVenue}
       {#await import('./facility-roster.svelte')}
-        <DirectorySkeleton label="Loading trainers" heading={false} cards />
+        <DirectorySkeleton label="Loading trainers" cards />
       {:then roster}
         <roster.default venues={facilitiesData.venues} venueId={activeVenue.id} query={facQuery}>
           {#snippet children(filteredTrainers)}

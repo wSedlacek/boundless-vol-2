@@ -712,7 +712,7 @@ export default [
       ['.mob-bnav-btn .ui-ic', 'w-5 h-5'],
       ['.mob-bnav-btn.active', 'text-sky-600 [background:rgba(14,_165,_233,_0.1)]'],
       ['.mob-bnav-btn:focus-visible', '[outline:2px_solid_#0ea5e9] [outline-offset:-2px]'],
-      ['body', 'pb-[calc(60px_+_env(safe-area-inset-bottom))]'],
+      ['body', '[--guide-nav-space:calc(60px_+_env(safe-area-inset-bottom))] pb-[var(--guide-nav-space)]'],
       [
         'html[data-theme="dark"] .mob-bnav',
         '[background:color-mix(in_srgb,_#111114_88%,_transparent)] [border-top-color:#24242f] [box-shadow:0_-6px_18px_rgba(0,_0,_0,_0.5),_inset_0_1px_0_rgba(255,255,255,.06)]',

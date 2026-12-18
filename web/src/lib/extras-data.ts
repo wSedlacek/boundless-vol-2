@@ -131,4 +131,8 @@ export const {
   ensure: ensureWildHeldLoaded,
   current: getWildHeldSync,
 } = dataset<WildHeldDataset>('wild_held.json');
-export const { program: loadWorldMap, ensure: ensureWorldMapLoaded } = dataset<WorldMapDataset>('world_map.json');
+export const {
+  program: loadWorldMap,
+  ensure: ensureWorldMapLoaded,
+  current: getWorldMapSync,
+} = dataset<WorldMapDataset>('world_map.json');

@@ -14,12 +14,9 @@
   let width = $state(0);
   const columns = $derived(Math.max(1, Math.floor(width / 142)));
   const term = $derived(query.trim().toLowerCase());
-  const learners = $derived(
-    move.compat
-      .map((id) => DEX_BY_I[id])
-      .filter((mon) => mon !== undefined)
-      .filter((mon) => mon.n.toLowerCase().includes(term)),
-  );
+  const roster = $derived(move.compat.map((id) => DEX_BY_I[id]).filter((mon) => mon !== undefined));
+  const names = $derived(roster.map((mon) => mon.n.toLowerCase()));
+  const learners = $derived(term ? roster.filter((_, index) => names[index]?.includes(term)) : roster);
   const count = $derived(Math.ceil(learners.length / columns));
   const rowHeight = 52;
 

@@ -117,13 +117,13 @@ describe('Features page completeness', () => {
     const typesTs = fs.readFileSync(path.join(WEB_ROOT, 'src/lib/types.ts'), 'utf8');
 
     expect(layoutSvelte).toContain('id="view-features"');
-    expect(layoutSvelte).toContain('setFeaturesLoader(loadFeaturesSuite)');
+    expect(layoutSvelte).toContain('<FeaturesView />');
     expect(footerSvelte).toContain("goView('features')");
     expect(footerSvelte).toContain("t('nav.features')");
     expect(guideEngine).toContain("id === 'vol-features'");
     expect(guideEngine).toContain("next === 'features'");
     expect(guideEngine).toContain('migrateLegacyHashIfNeeded');
-    expect(guideEngine).toContain('__bb2EnsureFeatures');
+    expect(guideEngine).not.toContain('__bb2EnsureFeatures');
 
     const topbarExtras = fs.readFileSync(path.join(WEB_ROOT, 'src/components/TopbarExtras.svelte'), 'utf8');
     const topbarPatcher = fs.readFileSync(path.join(WEB_ROOT, 'src/lib/topbar-patcher-btn.ts'), 'utf8');

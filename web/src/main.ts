@@ -20,8 +20,10 @@ registerNavigator(navigate);
 const bootRoute = migrateLegacyHashIfNeeded();
 
 // Fetch only the visible route’s data during mount.
-if (bootRoute.view === 'guide' || bootRoute.view === 'ref') {
+if (bootRoute.view === 'guide') {
   prefetch(ensureCoreLoaded, ensureDexIndexLoaded, ensureSpritePackLoaded, ensureMapLqipLoaded);
+} else if (bootRoute.view === 'ref') {
+  prefetch(ensureCoreLoaded, ensureDexIndexLoaded);
 } else if (bootRoute.view === 'dex') {
   prefetch(ensureDexIndexLoaded, ensureSpritePackLoaded);
 }
@@ -133,6 +135,8 @@ import.meta.hot?.dispose(() => window.removeEventListener('pagehide', rememberJo
 const bootTrack = appRoot.querySelector<HTMLElement>('.journey-track.is-ready')?.style.cssText;
 const bootFill = appRoot.querySelector<HTMLElement>('#journey-fill')?.style.transform;
 const bootScroll = appRoot.querySelector('#journey-bar')?.scrollLeft;
+// Carry a slow LiveSync boot through the SSR handoff without replaying the delay.
+const syncReveal = appRoot.querySelector('.sync-loading-body')?.getAnimations()[0]?.currentTime;
 appRoot.textContent = '';
 
 delete document.documentElement.dataset['ssrSkip'];
@@ -163,6 +167,11 @@ if (bootTrack && isDeepGuideBoot) {
 mount(App, {
   target: appRoot,
 });
+
+if (typeof syncReveal === 'number') {
+  const reveal = appRoot.querySelector('.sync-loading-body')?.getAnimations()[0];
+  if (reveal) reveal.currentTime = syncReveal;
+}
 
 installPressFeedback();
 

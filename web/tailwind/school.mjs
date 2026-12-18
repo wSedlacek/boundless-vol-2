@@ -229,14 +229,8 @@ export default [
     // Desktop: capped panel with edge gutter from dialog padding  -  not viewport-fill.
     '[background:color-mix(in_srgb,_#ffffff_92%,_transparent)] [border:1px_solid_color-mix(in_srgb,_#cbd5e1_80%,_transparent)] rounded-[16px] w-[min(1100px,_100%)] h-[min(78dvh,_100%)] max-w-full max-h-full flex flex-col overflow-hidden [box-shadow:0_28px_72px_rgba(15,23,42,.38),_inset_0_1px_0_rgba(255,255,255,.5)]',
   ],
-  [
-    // Interior floors are small  -  hug the map + key instead of a giant empty stage.
-    '.atlas-modal-inner.is-interior',
-    'w-[var(--floor-width)] max-w-[min(960px,_100%)] min-w-[min(560px,_100%)] h-auto max-h-full',
-  ],
   ['.atlas-modal-inner.is-interior .atlas-modal-split', 'flex-auto items-stretch min-h-0 w-full'],
-  // The panel reserves the floor width, so the body can shrink beside the key.
-  ['.atlas-modal-inner.is-interior .atlas-modal-body', 'flex-auto min-w-0 w-auto p-4'],
+  ['.atlas-modal-inner.is-interior .atlas-modal-body', 'flex-1 min-w-0 w-auto p-4'],
   ['.atlas-modal-top', 'contents'],
   [
     '.atlas-modal-ttl-wrap b',
@@ -292,7 +286,7 @@ export default [
     'flex-auto min-h-0 p-5 overflow-auto overscroll-none flex flex-col items-center gap-3 bg-slate-200 cursor-grab select-none',
   ],
   ['.atlas-modal-body.dragging', 'cursor-grabbing'],
-  ['.atlas-modal-body .atlas-stage-shell', 'm-auto flex flex-col items-center gap-2.5'],
+  ['.atlas-modal-body .atlas-stage-shell', 'm-auto flex-none self-start flex flex-col items-center gap-2.5'],
   [
     '.atlas-modal-body .atlas-viewport',
     'block w-auto shrink-0 max-w-none [cursor:inherit] [box-shadow:0_12px_48px_rgba(0,0,0,.7)] [border:1px_solid_#334155] rounded-[6px]',

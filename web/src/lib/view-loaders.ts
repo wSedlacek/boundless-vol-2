@@ -8,9 +8,6 @@ export function importCredits() {
 export function importPatcher() {
   return import('../components/PatcherView.svelte');
 }
-export function importFeatures() {
-  return import('../components/FeaturesView.svelte');
-}
 export function importProfile() {
   return import('../components/ProfileView.svelte');
 }

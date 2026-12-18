@@ -1,14 +1,14 @@
 <script lang="ts">
+  import DirectoryHeader from './DirectoryHeader.svelte';
   import { scrollBehavior } from '$lib/guide-motion';
   import { Badge } from '$lib/components/ui/badge';
   import { Button } from '$lib/components/ui/button';
   import { Card } from '$lib/components/ui/card';
   import { onMount } from 'svelte';
   import { CREDIT_GROUPS, FAN_PROJECT_NOTICE } from '../lib/credits-data';
-  import { getLang, onLangChange, t } from '../lib/i18n';
-  import type { GuideLang } from '../lib/i18n';
+  import { getLang } from '../lib/i18n';
 
-  let lang = $state<GuideLang>(getLang());
+  const lang = $derived(getLang());
   let activeAnchor = $state<string>('credits-legal');
   let railEl = $state<HTMLElement | null>(null);
 
@@ -81,12 +81,6 @@
   });
 
   onMount(() => {
-    lang = getLang();
-
-    const offLang = onLangChange((next) => {
-      lang = next;
-    });
-
     // Highlight whichever section currently sits just below the fixed header.
     const targets = JUMP_ITEMS.map((it) => document.getElementById(it.anchor)).filter(Boolean) as Array<HTMLElement>;
     const visible = new Map<string, number>();
@@ -121,7 +115,6 @@
     targets.forEach((el) => io.observe(el));
 
     return () => {
-      offLang();
       io.disconnect();
     };
   });
@@ -133,41 +126,7 @@
   aria-label="Credits, Patch Sources and Attributions"
   data-lang={lang}
 >
-  <header class="cred-top-hdr flex flex-col gap-1.5 [padding:6px_2px_0] max-w-[760px]">
-    <div class="cred-kicker" data-no-translate>
-      {lang ? t('credits.kicker') : 'Boundless Black 2 Redux · Open Attribution'}
-    </div>
-    <h1
-      class="cred-title m-0 text-[26px] leading-[1.15] font-black text-foreground tracking-[-0.02em]"
-      data-no-translate
-    >
-      {lang ? t('credits.title') : 'Credits, Patch Sources & Attributions'}
-    </h1>
-    <p class="cred-sub">
-      Everyone whose work makes Boundless Black 2 Enhanced &amp; Redux possible - upstream ROM patches, base-hack
-      artists, the native 3DS stack, B4Ya’s Boundless Black 2 Community Guide (<a
-        class="cred-inline-link text-sky-700 font-bold underline [text-decoration-thickness:1px] [text-underline-offset:2px] [word-break:break-all]"
-        href="https://b4yaa.github.io/boundless-black-2/"
-        target="_blank"
-        rel="noopener noreferrer"
-      >
-        b4yaa.github.io/boundless-black-2/
-      </a>) for Live Sync tech (<a
-        class="cred-inline-link text-sky-700 font-bold underline [text-decoration-thickness:1px] [text-underline-offset:2px] [word-break:break-all]"
-        href="https://github.com/B4Yaa/BB2-LiveSync"
-        target="_blank"
-        rel="noopener noreferrer"
-      >
-        BB2-LiveSync
-      </a>) and Trainer Profile docs (<a
-        class="cred-inline-link text-sky-700 font-bold underline [text-decoration-thickness:1px] [text-underline-offset:2px] [word-break:break-all]"
-        href="https://b4yaa.github.io/boundless-black-2/docs/profile/"
-        target="_blank"
-        rel="noopener noreferrer"
-      >
-        docs/profile/
-      </a>), research sources, tooling, and AI assistance.
-    </p>
+  <DirectoryHeader page="credits">
     <p
       class="cred-meta [margin:2px_0_0] flex flex-wrap items-center gap-y-0.5 gap-x-2 text-[11.5px] font-bold text-slate-500 tabular-nums"
     >
@@ -177,7 +136,7 @@
       <span class="cred-meta-dot" aria-hidden="true">·</span>
       <span>{totalCredits} credits</span>
     </p>
-  </header>
+  </DirectoryHeader>
 
   <nav class="cred-jump min-w-0 border-b border-border" aria-label="Credits Sections">
     <div
@@ -187,8 +146,8 @@
     >
       {#each JUMP_ITEMS as item (item.anchor)}
         <Button
-          variant="ghost"
-          class="group/section relative h-11 gap-1.5 rounded-none border-0 bg-transparent px-2 text-[12.5px] font-semibold text-muted-foreground transition-colors hover:bg-transparent hover:text-foreground focus-visible:ring-0 aria-[current=location]:text-amber-800 dark:hover:bg-transparent dark:aria-[current=location]:text-amber-300 min-[960px]:gap-2 min-[960px]:px-3 min-[960px]:text-[13px] after:absolute after:inset-x-1 after:bottom-0 after:h-0.5 after:rounded-full after:bg-amber-500 after:opacity-0 after:transition-opacity aria-[current=location]:after:opacity-100 dark:after:bg-amber-400 motion-reduce:after:transition-none"
+          variant="section"
+          class="aria-[current=location]:text-amber-800 dark:aria-[current=location]:text-amber-300"
           aria-current={activeAnchor === item.anchor ? 'location' : undefined}
           data-jump={item.anchor}
           onclick={() => jumpToGroup(item.anchor)}

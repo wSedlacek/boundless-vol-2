@@ -10,7 +10,6 @@ export default [
   ['.cred-meta-dot', 'text-slate-300'],
 
   // Keep the global keyboard outline inside the horizontal scroll viewport.
-  ['#vol-credits .cred-jump-rail [data-jump]:focus-visible', '[outline-offset:-3px]! rounded-lg'],
 
   // Prominent Fan Project / Non-Affiliation Notice
   ['.cred-legal-head', 'flex items-center gap-3'],

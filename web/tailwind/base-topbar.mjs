@@ -23,7 +23,7 @@ export default [
   ],
   ['#ssr-shell', 'flex-[1_0_auto] flex flex-col w-full'],
   [
-    'html[data-ssr-skip="1"]:not([data-sync-boot]) #ssr-shell, html:not([data-sync-boot]) #ssr-shell .sync-loading',
+    'html[data-ssr-skip="1"]:not([data-sync-boot],[data-view="patcher"]) #ssr-shell, html:not([data-sync-boot]) #ssr-shell .sync-loading',
     'hidden',
   ],
   [
@@ -77,14 +77,14 @@ export default [
     'm-0 w-full h-full max-w-none max-h-none border-0 bg-transparent text-inherit open:flex [padding:max(1.5rem,_env(safe-area-inset-top))_max(1.5rem,_env(safe-area-inset-right))_max(1.5rem,_env(safe-area-inset-bottom))_max(1.5rem,_env(safe-area-inset-left))]',
   ],
   [
-    'dialog.guide-modal::backdrop, dialog.atlas-modal::backdrop, dialog.qr-modal::backdrop',
+    'dialog.guide-modal::backdrop, dialog.atlas-modal::backdrop, dialog.qr-modal::backdrop, .dialog-glass.us-backdrop, .dialog-glass.wm-backdrop',
     '[background:color-mix(in_srgb,_#020617_68%,_transparent)] [backdrop-filter:blur(14px)_saturate(1.25)]',
   ],
   [
     '@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)))',
     [
       [
-        'dialog.guide-modal::backdrop, dialog.atlas-modal::backdrop, dialog.qr-modal::backdrop',
+        'dialog.guide-modal::backdrop, dialog.atlas-modal::backdrop, dialog.qr-modal::backdrop, .dialog-glass.us-backdrop, .dialog-glass.wm-backdrop',
         '[background:rgba(2,6,23,.82)]',
       ],
     ],
@@ -93,7 +93,7 @@ export default [
     '@media (prefers-reduced-motion: reduce)',
     [
       [
-        'dialog.guide-modal::backdrop, dialog.atlas-modal::backdrop, dialog.qr-modal::backdrop',
+        'dialog.guide-modal::backdrop, dialog.atlas-modal::backdrop, dialog.qr-modal::backdrop, .dialog-glass.us-backdrop, .dialog-glass.wm-backdrop',
         '[backdrop-filter:none] [background:rgba(2,6,23,.78)]',
       ],
     ],
@@ -163,14 +163,8 @@ export default [
   // paint containment during hydration causes a full-viewport layout shift.
   ['.lazy-sec', 'min-h-[var(--sec-h-d,_16000px)]'],
 
-  // Sleek Image Loading Placeholder (GPU-composited pulse  -  zero main-thread paint invalidation)
-  ['@keyframes imgShimmer', { '0%, 100%': { opacity: '1' }, '50%': { opacity: '.58' } }],
-  ['img.img-shimmer', 'bg-slate-200 [animation:imgShimmer_1.4s_ease-in-out_infinite] rounded-[6px] text-transparent'],
-  ['img.atlas-img.img-shimmer', 'bg-slate-200 rounded-none'],
-  ['html[data-theme="dark"] img.img-shimmer', 'bg-[#16161b]'],
-  ['html[data-theme="dark"] img.atlas-img.img-shimmer', 'bg-[#0e131d]'],
-  ['html.is-fast-scrolling img.img-shimmer, section.lazy-sec img.img-shimmer', 'animate-none'],
-  ['@media (prefers-reduced-motion: reduce)', [['img.img-shimmer', 'animate-none']]],
+  // Keep image geometry without painting a second placeholder over the card or map preview.
+  ['img.img-shimmer', 'bg-transparent text-transparent'],
   // Both the boot shell and the live header keep these nodes mounted for progress updates.
   ['html:not([data-view="guide"]) :is(.tb-tracker-wrap, #journey-dock)', 'hidden!'],
   [
@@ -401,12 +395,11 @@ export default [
   ],
   ['.journey-sc', 'relative overflow-visible rounded-none w-full max-w-[1228px] my-0 mx-auto'],
 
-  // Guide track: click anywhere to seek, drag to scrub (guide-engine bindTrackScrub). Vertical gestures still scroll the document.
+  // Native horizontal swipes browse the rail. A tap selects a destination.
   [
     '.journey-bar',
-    'relative overflow-visible [-webkit-overflow-scrolling:touch] [scrollbar-width:none] [padding:4px_2px_0] select-none cursor-pointer touch-pan-y overscroll-x-contain',
+    'relative overflow-visible [-webkit-overflow-scrolling:touch] [scrollbar-width:none] [padding:4px_2px_0] select-none cursor-pointer touch-manipulation overscroll-x-contain',
   ],
-  ['.journey-bar.is-scrubbing, .journey-bar.is-scrubbing *', 'cursor-grabbing select-none'],
   ['.journey-bar::-webkit-scrollbar', 'hidden'],
   [
     '.journey-inner',
@@ -666,14 +659,7 @@ export default [
   ['.pf-skel-hero', 'rounded-[14px] py-4 px-4.5 mb-3.5 bg-white [border:1px_solid_#dbe2ec]'],
   ['.pf-skel-hero-txt', 'flex-1 flex flex-col gap-[7px]'],
   ['.pf-skel-grid', 'grid grid-cols-[repeat(2,_minmax(0,_1fr))] gap-3.5'],
-  ['.patch-skel-chips', 'flex flex-wrap gap-2 mt-1.5'],
-  ['.patch-sk-chip', 'h-7 w-[108px] rounded-full'],
-  ['.patch-skel-stepper', 'flex flex-col gap-2'],
-  ['.patch-sk-opt', 'h-19 rounded-[10px]'],
-  [
-    '.pf-sk',
-    'rounded-[8px] [background:linear-gradient(90deg,_rgba(148,163,184,.16)_25%,_rgba(148,163,184,.28)_50%,_rgba(148,163,184,.16)_75%)] [background-size:200%_100%] [animation:pfSkShimmer_1.3s_ease-in-out_infinite]',
-  ],
+  ['.pf-sk', 'rounded-[8px] bg-foreground/6'],
   ['.pf-sk-kicker', 'w-[240px] h-[11px]'],
   ['.pf-sk-title', 'w-[380px] max-w-[85%] h-6.5'],
   ['.pf-sk-sub', 'w-[520px] max-w-[95%] h-3.5'],
@@ -688,10 +674,7 @@ export default [
   ['.pf-sk-btn', 'h-12.5 rounded-[12px]'],
   ['.pf-sk-row', 'h-10 rounded-[10px]'],
   ['.pf-sk-drop', 'h-[142px] rounded-[12px]'],
-  [
-    '@keyframes pfSkShimmer',
-    { '0%': { 'background-position': '200% 0' }, '100%': { 'background-position': '-200% 0' } },
-  ],
+
   [
     'html[data-theme="dark"] .pf-skel-tabs, html[data-theme="dark"] .pf-skel-card, html[data-theme="dark"] .pf-skel-hero',
     'bg-[#131318] border-[#25252f]',

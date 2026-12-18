@@ -266,35 +266,53 @@ UNOVA_EDGES = [
 
 JOHTO_NODES = [
     # Johto has no Black 2 town map; final pins come from build_johto_town_map.JOHTO_PINS (HG/SS Pokégear map).
-    _node("new-bark", "New Bark Town", 88, 62, "city", [], ["New Bark"]),
-    _node("j-r29", "Route 29", 78, 62, "route", [], ["Route 29"]),
-    _node("cherrygrove", "Cherrygrove City", 68, 64, "city", [], ["Cherrygrove"]),
-    _node("j-r30", "Route 30 & Dark Cave", 68, 50, "route", [], ["Route 30", "Dark Cave"]),
-    _node("j-r31", "Route 31", 60, 42, "route", [], ["Route 31"]),
-    _node("violet", "Violet City & Sprout Tower", 52, 42, "city", [], ["Violet City", "Sprout Tower"]),
-    _node("ruins-alph", "Ruins of Alph", 48, 50, "dungeon", [], ["Ruins of Alph"]),
-    _node("j-r32", "Route 32 & Union Cave", 52, 58, "route", [], ["Route 32", "Union Cave"]),
-    _node("j-r33", "Route 33", 46, 72, "route", [], ["Route 33"]),
-    _node("azalea", "Azalea Town & Slowpoke Well", 40, 74, "city", [], ["Azalea", "Slowpoke Well"]),
-    _node("ilex", "Ilex Forest & Route 34", 32, 68, "dungeon", [], ["Ilex Forest", "Route 34"]),
-    _node("goldenrod", "Goldenrod City", 30, 54, "city", [], ["Goldenrod"]),
-    _node("j-r35", "Route 35 & National Park", 30, 42, "route", [], ["Route 35", "National Park"]),
-    _node("j-r36", "Route 36 & Route 37", 40, 36, "route", [], ["Route 36", "Route 37"]),
-    _node("ecruteak", "Ecruteak City & Bell / Burned Tower", 42, 26, "city", [], ["Ecruteak", "Burned Tower", "Bell Tower", "Tin Tower"]),
-    _node("j-r38", "Route 38 & Route 39", 28, 26, "route", [], ["Route 38", "Route 39"]),
-    _node("olivine", "Olivine City & Lighthouse", 18, 36, "city", [], ["Olivine"]),
-    _node("j-r40", "Route 40 & Route 41 (Whirl Islands)", 12, 48, "route", [], ["Route 40", "Route 41", "Whirl Islands"]),
-    _node("cianwood", "Cianwood City & Safari Zone", 8, 58, "city", [], ["Cianwood", "Safari Zone", "Route 47", "Route 48"]),
-    _node("j-r42", "Route 42 & Mt. Mortar", 54, 26, "dungeon", [], ["Route 42", "Mt. Mortar", "Mount Mortar"]),
-    _node("mahogany", "Mahogany Town", 64, 26, "city", [], ["Mahogany"]),
-    # Prefer Lake of Rage (zone-1053) as the jump target — Route 43 is the approach path south.
-    _node("lake-rage", "Route 43 & Lake of Rage", 64, 14, "landmark", [], ["Lake of Rage", "Route 43"]),
-    _node("j-r44", "Route 44 & Ice Path", 74, 26, "dungeon", [], ["Route 44", "Ice Path"]),
-    _node("blackthorn", "Blackthorn City & Dragon's Den", 82, 26, "city", [], ["Blackthorn", "Dragon's Den"]),
-    _node("j-r45", "Route 45 & Route 46", 82, 44, "route", [], ["Route 45", "Route 46"]),
-    _node("j-r27", "Route 27 & Tohjo Falls", 94, 58, "route", [], ["Route 27", "Tohjo", "Route 26"]),
-    _node("indigo", "Victory Road & Indigo Plateau", 96, 34, "landmark", [], ["Indigo Plateau", "Johto Victory"]),
-    _node("mt-silver", "Route 28 & Mt. Silver", 90, 12, "landmark", [], ["Mt. Silver", "Mount Silver", "Route 28"]),
+    _node("new-bark", "New Bark Town", 88, 62, "city", [1028], ["New Bark"]),
+    _node("j-r29", "Route 29", 78, 62, "route", [1027], ["Route 29"]),
+    _node("cherrygrove", "Cherrygrove City", 68, 64, "city", [1031], ["Cherrygrove"]),
+    _node("j-r30", "Route 30", 0, 0, "route", [1032, 103202], ["Route 30"]),
+    _node("j-r31", "Route 31", 60, 42, "route", [1033], ["Route 31"]),
+    _node("violet", "Violet City", 0, 0, "city", [1034], ["Violet City"]),
+    _node("ruins-alph", "Ruins of Alph", 48, 50, "dungeon", [1049], ["Ruins of Alph"]),
+    _node("j-r32", "Route 32", 0, 0, "route", [1036, 103602], ["Route 32"]),
+    _node("j-r33", "Route 33", 46, 72, "route", [1037], ["Route 33"]),
+    _node("azalea", "Azalea Town", 0, 0, "city", [1038], ["Azalea"]),
+    _node("ilex", "Ilex Forest", 0, 0, "dungeon", [1120], ["Ilex Forest"]),
+    _node("goldenrod", "Goldenrod City", 30, 54, "city", [1040], ["Goldenrod"]),
+    _node("j-r35", "Route 35", 0, 0, "route", [1041], ["Route 35"]),
+    _node("j-r36", "Route 36 & Route 37", 40, 36, "route", [1042, 1043], ["Route 36", "Route 37"]),
+    _node("ecruteak", "Ecruteak City", 0, 0, "city", [1044], ["Ecruteak City"]),
+    _node("j-r38", "Route 38 & Route 39", 28, 26, "route", [1045, 1046], ["Route 38", "Route 39"]),
+    _node("olivine", "Olivine City", 0, 0, "city", [1024], ["Olivine City"]),
+    _node("j-r40", "Route 40 & Route 41", 0, 0, "route", [1061, 1080], ["Route 40", "Route 41"]),
+    _node("cianwood", "Cianwood City & Route 47 & Route 48", 8, 58, "city", [1079, 1246, 1228], ["Cianwood", "Route 47", "Route 48"]),
+    _node("j-r42", "Route 42", 0, 0, "route", [1050, 105002], ["Route 42"]),
+    _node("mahogany", "Mahogany Town", 64, 26, "city", [1051], ["Mahogany"]),
+    _node("j-r43", "Route 43", 0, 0, "route", [1052], ["Route 43"]),
+    _node("safari-gate", "Safari Zone Gate", 0, 0, "landmark", [1229], ["Safari Zone"]),
+    _node("lake-rage", "Lake of Rage", 64, 14, "landmark", [1053], ["Lake of Rage"]),
+    _node("j-r44", "Route 44 & Ice Path", 74, 26, "dungeon", [1054, 1238, 1239], ["Route 44", "Ice Path"]),
+    _node("blackthorn", "Blackthorn City", 0, 0, "city", [1055], ["Blackthorn City"]),
+    _node("j-r45", "Route 45 & Route 46", 82, 44, "route", [1168, 116802, 1048], ["Route 45", "Route 46"]),
+    _node("j-r27", "Route 27", 0, 0, "route", [1178, 117802], ["Route 27"]),
+    _node("indigo", "Indigo Plateau", 0, 0, "landmark", [1180], ["Indigo Plateau"]),
+    _node("mt-silver", "Mt. Silver", 0, 0, "dungeon", [617, 622, 623, 624, 625, 621, 620, 619, 618], ["Mt. Silver", "Mount Silver"]),
+    _node("j-r34", "Route 34", 0, 0, "route", [1039, 103902], ["Route 34"]),
+    _node("j-r26", "Route 26", 0, 0, "route", [1179, 117902], ["Route 26"]),
+    _node("j-r28", "Route 28", 0, 0, "route", [1234], ["Route 28"]),
+    _node("j-victory-road", "Johto Victory Road", 0, 0, "dungeon", [1219, 1220, 1221], ["Johto Victory Road"]),
+    _node("national-park", "National Park", 0, 0, "landmark", [1129], ["National Park"]),
+    _node("sprout-tower", "Sprout Tower", 0, 0, "dungeon", [1107, 1108, 1109], ["Sprout Tower"]),
+    _node("slowpoke-well", "Slowpoke Well", 0, 0, "dungeon", [1123], ["Slowpoke Well"]),
+    _node("lighthouse", "Olivine Lighthouse", 0, 0, "dungeon", [1062], ["Olivine Lighthouse"]),
+    _node("burned-tower", "Burned Tower", 0, 0, "dungeon", [1092, 1093], ["Burned Tower"]),
+    _node("bell-tower", "Bell Tower", 0, 0, "dungeon", [1207, 1208], ["Bell Tower", "Tin Tower"]),
+    _node("dragons-den", "Dragon's Den", 0, 0, "dungeon", [1182], ["Dragon's Den", "Dragon’s Den"]),
+    _node("dark-cave", "Dark Cave (South)", 0, 0, "dungeon", [1225], ["Dark Cave (South)"]),
+    _node("dark-cave-north", "Dark Cave (North)", 0, 0, "dungeon", [], ["Dark Cave (North)"]),
+    _node("union-cave", "Union Cave", 0, 0, "dungeon", [1113, 1114, 1115], ["Union Cave"]),
+    _node("whirl-islands", "Whirl Islands", 0, 0, "dungeon", [1250], ["Whirl Islands"]),
+    _node("mt-mortar", "Mt. Mortar", 0, 0, "dungeon", [1222], ["Mt. Mortar", "Mount Mortar"]),
+    _node("tohjo-falls", "Tohjo Falls", 0, 0, "dungeon", [1218], ["Tohjo Falls"]),
 ]
 
 JOHTO_EDGES = [
@@ -308,7 +326,7 @@ JOHTO_EDGES = [
     ("j-r32", "ruins-alph"),  # Ruins sit off Route 32 / Union Cave, not Violet
     ("j-r33", "azalea"),
     ("azalea", "ilex"),
-    ("ilex", "goldenrod"),
+    ("ilex", "j-r34"), ("j-r34", "goldenrod"),
     ("goldenrod", "j-r35"),
     ("j-r35", "j-r36"),
     ("j-r36", "violet"),
@@ -320,15 +338,19 @@ JOHTO_EDGES = [
     ("j-r40", "cianwood"),
     ("ecruteak", "j-r42"),
     ("j-r42", "mahogany"),
-    ("mahogany", "lake-rage"),
+    ("mahogany", "j-r43"), ("j-r43", "lake-rage"), ("cianwood", "safari-gate"),
     ("mahogany", "j-r44"),
     ("j-r44", "blackthorn"),
     ("blackthorn", "j-r45"),
     ("j-r45", "j-r29"),
-    ("j-r45", "j-r30"),  # Dark Cave links Route 45/46 ↔ Route 30
-    ("new-bark", "j-r27"),
-    ("j-r27", "indigo"),  # Route 26 → Indigo Plateau
-    ("j-r27", "mt-silver"),  # Route 28 hangs off Route 26/27, not Indigo
+    ("j-r31", "dark-cave"), ("j-r45", "dark-cave"), ("j-r45", "dark-cave-north"),
+    ("violet", "sprout-tower"), ("azalea", "slowpoke-well"), ("olivine", "lighthouse"),
+    ("ecruteak", "burned-tower"), ("ecruteak", "bell-tower"), ("blackthorn", "dragons-den"),
+    ("j-r32", "union-cave"), ("union-cave", "j-r33"), ("j-r35", "national-park"),
+    ("j-r40", "whirl-islands"), ("j-r42", "mt-mortar"),
+    ("new-bark", "j-r27"), ("j-r27", "tohjo-falls"), ("j-r27", "j-r26"),
+    ("j-r26", "j-victory-road"), ("j-victory-road", "indigo"),
+    ("j-r26", "j-r28"), ("j-r28", "mt-silver"),
 ]
 
 # Evolution items lookup (normalized key -> display name & source summary)
@@ -850,36 +872,10 @@ _UNOVA_ZONE_PATTERNS: dict[str, list[str]] = {
     ],
 }
 
-_JOHTO_ZONE_PATTERNS: dict[str, list[str]] = {
-    "new-bark": ["New Bark"],
-    "j-r29": ["Route 29"],
-    "cherrygrove": ["Cherrygrove"],
-    "j-r30": ["Route 30", "Dark Cave"],
-    "j-r31": ["Route 31"],
-    "violet": ["Violet City", "Sprout Tower", "Violet Gym"],
-    "ruins-alph": ["Ruins of Alph"],
-    "j-r32": ["Route 32", "Union Cave"],
-    "j-r33": ["Route 33"],
-    "azalea": ["Azalea", "Slowpoke Well"],
-    "ilex": ["Ilex Forest", "Route 34"],
-    "goldenrod": ["Goldenrod"],
-    "j-r35": ["Route 35", "National Park"],
-    "j-r36": ["Route 36", "Route 37"],
-    "ecruteak": ["Ecruteak", "Burned Tower", "Bell Tower", "Tin Tower", "Kimono"],
-    "j-r38": ["Route 38", "Route 39"],
-    "olivine": ["Olivine"],
-    "j-r40": ["Route 40", "Route 41", "Whirl Islands"],
-    "cianwood": ["Cianwood", "Safari Zone", "Route 47", "Route 48", "Cliff Cave", "Embedded Tower"],
-    "j-r42": ["Route 42", "Mt. Mortar", "Mount Mortar"],
-    "mahogany": ["Mahogany"],
-    "lake-rage": ["Lake of Rage", "Route 43"],
-    "j-r44": ["Route 44", "Ice Path"],
-    "blackthorn": ["Blackthorn", "Dragon's Den", "Dragon’s Den"],
-    "j-r45": ["Route 45", "Route 46"],
-    "j-r27": ["Route 27", "Route 26", "Tohjo"],
-    "indigo": ["Indigo Plateau", "Johto Victory"],
-    "mt-silver": ["Route 28", "Mt. Silver", "Mount Silver"],
-}
+_JOHTO_ZONE_PATTERNS = {node["id"]: list(node["match"]) for node in JOHTO_NODES}
+_JOHTO_ZONE_PATTERNS["cianwood"] += ["Cliff Cave", "Embedded Tower"]
+_JOHTO_ZONE_PATTERNS["violet"] += ["Violet Gym"]
+_JOHTO_ZONE_PATTERNS["ecruteak"] += ["Kimono"]
 
 # Zones missing from MAPS_META titles but referenced by warps / geography.
 _HARD_ZONE_NODES: dict[int, str] = {
@@ -1041,14 +1037,19 @@ def build_world_map_json(pf_data: dict, core: dict) -> dict:
             zids = list(nd.get("zids", []))
             enc_ids = []
             wild_species: set[int] = set()
-            anchor = ""
+            # Johto encounter names and walkthrough zone numbers can disagree.
+            # Route pins follow the actual guide articles, never a neighbouring encounter.
+            explicit = region == "johto" and bool(zids)
+            anchor = f"zone-{zids[0]}" if explicit else ""
             # Match zoneDex entries
             for zd in zone_dex:
                 eid, znm, zanc, seasons = zd[0], str(zd[1]), str(zd[2]), zd[3]
                 zl = znm.lower()
+                if nd["id"] == "bell-tower" and zanc == "zone-1218":
+                    continue  # This article is Tohjo Falls, not a Bell Tower floor.
                 if any(p in zl for p in pats):
                     enc_ids.append(eid)
-                    if not anchor and zanc.startswith("zone-"):
+                    if not anchor and (zanc.startswith("zone-") or region == "johto"):
                         anchor = zanc
                     for sl in seasons:
                         wild_species.update(sl)
@@ -1058,7 +1059,7 @@ def build_world_map_json(pf_data: dict, core: dict) -> dict:
             tr_keys = []
             for mk, mm in maps_meta.items():
                 mt = str(mm.get("t", "")).lower()
-                if (mk.isdigit() and int(mk) in zids) or any(p in mt for p in pats):
+                if (mk.isdigit() and int(mk) in zids) or (not explicit and any(p in mt for p in pats)):
                     map_keys.append(mk)
                     if not anchor and mk.isdigit() and int(mk) < 10000:
                         anchor = f"zone-{mk}"
@@ -1103,7 +1104,7 @@ def build_world_map_json(pf_data: dict, core: dict) -> dict:
                 "trIds": sorted(tr_ids, key=lambda s: int(s) if s.isdigit() else 999999),
                 "itemKeys": sorted(set(item_keys)),
                 "tms": sorted(set(tms))[:12],
-                "mapKeys": sorted(set(map_keys))[:4],
+                "mapKeys": list(map(str, zids)) if explicit else sorted(set(map_keys))[:4],
             })
         return out
 
@@ -1136,6 +1137,7 @@ def build_world_map_json(pf_data: dict, core: dict) -> dict:
         maps_meta,
         _JOHTO_ZONE_PATTERNS,
         johto_ids,
+        manual_edges=JOHTO_EDGES,
     )
     if len(johto_edges) < 25:
         johto_edges = [list(e) for e in JOHTO_EDGES]

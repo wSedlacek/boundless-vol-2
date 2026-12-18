@@ -4,7 +4,7 @@
  * Source: each Pokédex entry's location list (`lc`), where static encounters are written as
  * `⭐ <Location>  -  Static Lv <n>||<tip>||#<anchor>`. Locations resolve to map nodes by matching the
  * node's own name parts ("Route 13 & Giant Chasm" → "Route 13", "Giant Chasm"), plus aliases for
- * places drawn inside another node (Bell Tower → Ecruteak, Nature Preserve → Mistralton…).
+ * places drawn inside another node (Nature Preserve → Mistralton…).
  * Places that aren't on either town map (Distortion World, Ultra Space…) are left out.
  */
 import { DEX } from './data';
@@ -18,7 +18,7 @@ export interface MapStatic {
   name: string;
   sprite: string;
   lv: string;
-  /** The specific place within the node (e.g. "Bell Tower" inside Ecruteak) */
+  /** The specific place within the node (e.g. "Nature Preserve" near Mistralton) */
   place: string;
   legendary: boolean;
 }
@@ -48,8 +48,6 @@ export function isLegendaryDex(d: number): boolean {
 
 /** Static-encounter places that live inside a differently named map node */
 const ALIASES: Record<string, string> = {
-  'bell tower': 'ecruteak',
-  'burned tower': 'ecruteak',
   'dragonspiral tower': 'icirrus',
   'clay tunnel': 'driftveil',
   'rock peak chamber': 'driftveil', // Underground Ruins via Clay Tunnel
@@ -63,7 +61,6 @@ const ALIASES: Record<string, string> = {
   'relic passage': 'castelia-sewers',
   'unova victory road': 'victory-road',
   'route 10': 'victory-road',
-  'johto victory road': 'indigo',
   dreamyard: 'striaton',
   'nacrene city': 'striaton',
   'pinwheel forest': 'striaton',
@@ -87,14 +84,14 @@ function nameParts(name: string): Array<string> {
     .filter(Boolean);
 }
 
-let _cache: { dexLen: number; nodesKey: string; byNode: Map<string, Array<MapStatic>> } | null = null;
+const cache = new WeakMap<Array<WorldMapNode>, { dexLen: number; byNode: Map<string, Array<MapStatic>> }>();
 
 /** Node id → static encounters there (legendaries first). Empty until the full dex is loaded. */
 export function staticsByNode(nodes: Array<WorldMapNode>): Map<string, Array<MapStatic>> {
-  const nodesKey = nodes.map((n) => n.id).join(',');
+  const cached = cache.get(nodes);
 
-  if (_cache && _cache.dexLen === DEX.length && _cache.nodesKey === nodesKey) {
-    return _cache.byNode;
+  if (cached?.dexLen === DEX.length) {
+    return cached.byNode;
   }
 
   const byPart = new Map<string, string>();
@@ -106,9 +103,9 @@ export function staticsByNode(nodes: Array<WorldMapNode>): Map<string, Array<Map
   }
 
   const resolve = (loc: string): string | null => {
-    const k = loc.trim().toLowerCase();
+    const k = loc.trim().toLowerCase().replaceAll('’', "'");
 
-    return ALIASES[k] ?? byPart.get(k) ?? null;
+    return byPart.get(k) ?? ALIASES[k] ?? null;
   };
 
   const byNode = new Map<string, Array<MapStatic>>();
@@ -152,7 +149,7 @@ export function staticsByNode(nodes: Array<WorldMapNode>): Map<string, Array<Map
     list.sort((a, b) => Number(b.legendary) - Number(a.legendary) || a.d - b.d);
   }
 
-  _cache = { dexLen: DEX.length, nodesKey, byNode };
+  cache.set(nodes, { dexLen: DEX.length, byNode });
 
   return byNode;
 }

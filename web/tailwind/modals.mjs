@@ -340,6 +340,12 @@ export default [
       ['.guide-modal[data-mtype="dex"] .gm-body', 'block overflow-visible flex-none [padding:12px_13px_14px]'],
       ['.guide-modal[data-mtype="dex"] .gm-foot', '[touch-action:pan-y]'],
       ['.gm-foot .bp-cell', 'py-2 px-[11px]'],
+      // Let the action stick to the full scrolling sheet, beyond the information grid.
+      ['.guide-modal[data-mtype="dex"] .gm-foot:has(> .gm-modal-foot)', 'contents'],
+      [
+        '.guide-modal[data-mtype="dex"] .gm-foot > .gm-modal-foot',
+        'sticky bottom-0 z-10 bg-inherit border-t [border-color:inherit]',
+      ],
     ],
   ],
   [

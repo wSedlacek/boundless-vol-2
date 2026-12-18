@@ -1,25 +1,35 @@
+const loadingSurfaces =
+  '.loading-preview, .sec-skel, #dex-grid[aria-busy="true"], #chapter-loading:not(.page-shell), .vblock[data-vb-skel="1"] > [data-vb-skel]';
+const previewPattern = 'bg-[url(./guide-placeholder.svg)] [background-size:100%_248px] bg-repeat-y';
 export default [
+  // A single tile covers reserved space before the observers can populate it.
+  ['#view-guide .vblock:not([data-vb-mounted]), #view-guide .sec-skel', previewPattern],
+  // Keep one viewport-sized layer under the opaque guide. WebKit can discard
+  // scrolling tiles before replacements are rasterized, even for mounted cards.
+  ['html[data-view="guide"] #main-content', 'isolate'],
+  // Paint opaque sections separately. A single opaque background on the
+  // whole scrolling surface makes Chromium substitute solid tiles on a miss.
+  [':where(#view-guide > *)', 'bg-background'],
+  ['#view-guide', 'pb-0'],
+  ['#view-guide::after', "content-[''] block shrink-0 h-10 bg-background"],
+  ['html.is-fast-scrolling #view-guide .vblock[data-vb-skel="1"] > .gs-card', 'invisible'],
   [
-    '@keyframes gsSweep',
-    { '0%': { transform: 'translate3d(-100%, 0, 0)' }, '100%': { transform: 'translate3d(100%, 0, 0)' } },
+    'html[data-view="guide"]:not([data-boot-hash],[data-ssr-hash]) #main-content::before',
+    `content-[''] fixed -z-1 bg-background pointer-events-none top-0 bottom-[var(--guide-nav-space,_0px)] inset-x-4 mx-auto max-w-[1180px] [transform:translateZ(0)] ${previewPattern}`,
   ],
+
+  // Keep space from frame one. Only pending surfaces fade, never the page or its heading.
+  ['@keyframes loadingReveal', { from: { opacity: '0' }, to: { opacity: '1' } }],
+  [loadingSurfaces, '[animation:loadingReveal_150ms_ease-out_150ms_both]'],
   ['.lazy-sec', 'flex flex-col'],
   ['.sec-skel', 'flex-auto flex flex-col gap-3.5 min-w-0 pointer-events-none select-none'],
   ['.gs-sec-tail-sticky', 'sticky top-[calc(var(--hdr-offset,_118px)_+_12px)] flex flex-col gap-4'],
 
-  // Base Shimmer Bar & Card Surface (static bars + GPU-composited card sweep)
-  ['.gs-sk', 'rounded-[7px] [background:rgba(148,_163,_184,_.22)] shrink-0'],
+  // Quiet placeholders stay static once revealed.
+  ['.gs-sk', 'rounded-[7px] bg-foreground/8 shrink-0'],
   [
     '.gs-card',
     'relative bg-none bg-white [border:1.5px_solid_#cbd5e1] rounded-[10px] overflow-clip [contain:layout_style] [box-shadow:0_3px_10px_rgba(15,_23,_42,_.05)] box-border min-w-0',
-  ],
-  [
-    '.is-skel-vis .gs-card::after, .gs-dex-card::after',
-    "[content:''] absolute inset-0 pointer-events-none [background:linear-gradient(_100deg,_rgba(255,_255,_255,_0)_24%,_rgba(255,_255,_255,_.42)_50%,_rgba(255,_255,_255,_0)_76%_)] [transform:translate3d(-100%,_0,_0)] [animation:gsSweep_1.35s_ease-in-out_infinite] [will-change:transform]",
-  ],
-  [
-    'html.is-fast-scrolling .is-skel-vis .gs-card::after, html.is-fast-scrolling .gs-dex-card::after',
-    '[animation-play-state:paused]',
   ],
 
   // The observer adds and removes skeletons outside the landing viewport.
@@ -194,10 +204,6 @@ export default [
   // ========================================================================= OLED Dark Theme Skeleton Surfaces =========================================================================
   ['html[data-theme="dark"] .gs-sk', '[background:rgba(255,_255,_255,_.075)]'],
   [
-    'html[data-theme="dark"] .is-skel-vis .gs-card::after, html[data-theme="dark"] .gs-dex-card::after',
-    '[background:linear-gradient(_100deg,_rgba(255,_255,_255,_0)_24%,_rgba(255,_255,_255,_.065)_50%,_rgba(255,_255,_255,_0)_76%_)]',
-  ],
-  [
     'html[data-theme="dark"] .gs-card',
     'bg-none bg-[#101012] border-[#26262a] [box-shadow:0_4px_14px_rgba(0,_0,_0,_.42)]',
   ],
@@ -243,6 +249,9 @@ export default [
   ],
   [
     '@media (prefers-reduced-motion: reduce)',
-    [['.is-skel-vis .gs-card::after, .gs-dex-card::after', 'animate-none hidden']],
+    [
+      // A discrete delay suppresses brief loading flashes without interpolating opacity.
+      [`html body :is(${loadingSurfaces})`, '[animation:loadingReveal_1ms_steps(1,end)_150ms_both]!'],
+    ],
   ],
 ];

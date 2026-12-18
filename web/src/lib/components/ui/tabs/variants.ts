@@ -11,7 +11,7 @@ export const tabsListVariants = tv({
     },
   },
   defaultVariants: {
-    variant: 'default',
+    variant: 'line',
   },
 });
 

@@ -24,7 +24,7 @@ const skipPress = (el: Element | null | undefined): boolean =>
   el instanceof SVGSVGElement ||
   // Gold brand mark  -  inset currentColor wash muddies the logo.
   Boolean(el.closest('.topbar-brand')) ||
-  // Scrub rail itself (not chapter .j-step chips inside it).
+  // Journey rail itself (not chapter .j-step chips inside it).
   isJourneyRail(el) ||
   Boolean(el.closest('[data-no-press]'));
 
@@ -33,7 +33,7 @@ const actionFor = (target: unknown): Element | null | false => {
     return false;
   }
 
-  // Prefer the chapter step chip; never promote the scrub rail behind it.
+  // Prefer the chapter step chip; never promote the journey rail behind it.
   const step = target.closest('.j-step');
 
   if (step) {

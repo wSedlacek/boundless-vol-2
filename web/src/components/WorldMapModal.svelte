@@ -19,13 +19,13 @@
   import { onMount } from 'svelte';
   import { loadWorldMap } from '../lib/extras-data';
   import type { WorldMapDataset, WorldMapNode } from '../lib/extras-data';
-  import { loadCore, loadDex, DEX_BY_DEXNUM } from '../lib/data';
+  import { getTrainers, loadCore, loadDexIndex, DEX_IDX } from '../lib/data';
   import { BASE, BLANK_GIF, MON_IMG, loadSpritePack, replaceUiEmojisInNode } from '../lib/assets';
   import { staticsByNode } from '../lib/map-statics';
   import type { MapStatic } from '../lib/map-statics';
   import { appState, isTrk } from '../lib/state.svelte';
-  import { t, onLangChange } from '../lib/i18n';
-  import { activateReusedMarkup, loadZoneParts } from '../lib/zone-content';
+  import { t } from '../lib/i18n';
+  import { activateReusedMarkup, loadEncounterCards, loadZoneParts } from '../lib/zone-content';
   import type { ZoneParts } from '../lib/zone-content';
   import { lockBodyScroll, unlockBodyScroll } from '$lib/modal-scroll';
 
@@ -44,16 +44,15 @@
   let open = $state(false);
   let loading = $state(false);
   let preparing = $state(false);
-  let showLoading = $state(false);
   let failed = $state(false);
-  let preparedRegion = $state<'unova' | 'johto' | null>(null);
-  let dataset = $state<WorldMapDataset | null>(null);
+  type Region = 'unova' | 'johto';
+  let dataset = $state.raw<WorldMapDataset | null>(null);
   let region = $state<'unova' | 'johto'>('unova');
   let selectedId = $state<string | null>(null);
   let hoveredId = $state<string | null>(null);
   let query = $state('');
   let activeTab = $state<DrawerTab>('wild');
-  let langTick = $state(0);
+  let preferredTab: DrawerTab = 'wild';
   let drawerScrollEl: HTMLDivElement | null = $state(null);
   let canvasWrapEl: HTMLDivElement | null = $state(null);
 
@@ -141,7 +140,6 @@
 
     if (!open) {
       preparing = true;
-      showLoading = false;
     }
     open = true;
     if (!viewportLocked) lockBodyScroll();
@@ -154,7 +152,7 @@
     loading = true;
 
     const [wm] = yield* Effect.all(
-      [loadWorldMap, loadCore, loadDex, Effect.orElseSucceed(loadSpritePack, () => null)],
+      [loadWorldMap, loadCore, loadDexIndex, Effect.orElseSucceed(loadSpritePack, () => null)],
       parallel,
     );
 
@@ -224,21 +222,16 @@
   });
 
   function selectNode(nd: WorldMapNode, part: number | null = null) {
+    if (selectedId !== nd.id) details = landingDetails.get(nd);
     selectedId = nd.id;
     selPart = part;
-    // Keep current tab if the new zone has content there; otherwise pick the first populated tab
-    const regNodes = dataset?.regions[nd.region as 'unova' | 'johto']?.nodes;
+    // A fallback for an empty tab only applies to this location.
+    const regNodes = dataset?.regions[nd.region]?.nodes;
     const hasWild = nd.wildIds.length > 0 || Boolean(regNodes && staticsByNode(regNodes).get(nd.id)?.length);
     const hasTr = nd.trIds.length > 0;
     const hasItems = nd.tms.length > 0 || nd.itemKeys.length > 0;
-
-    if (activeTab === 'wild' && !hasWild) {
-      activeTab = hasTr ? 'trainers' : hasItems ? 'items' : 'wild';
-    } else if (activeTab === 'trainers' && !hasTr) {
-      activeTab = hasWild ? 'wild' : hasItems ? 'items' : 'trainers';
-    } else if (activeTab === 'items' && !hasItems) {
-      activeTab = hasWild ? 'wild' : hasTr ? 'trainers' : 'items';
-    }
+    const available = { wild: hasWild, trainers: hasTr, items: hasItems };
+    activeTab = available[preferredTab] ? preferredTab : hasWild ? 'wild' : hasTr ? 'trainers' : 'items';
 
     if (drawerScrollEl) {
       drawerScrollEl.scrollTop = 0;
@@ -246,6 +239,8 @@
   }
 
   function switchRegion(next: 'unova' | 'johto') {
+    hoveredId = null;
+    hovPart = null;
     region = next;
 
     if (isPage) {
@@ -271,10 +266,6 @@
       };
     }
 
-    const unsub = onLangChange(() => {
-      langTick++;
-    });
-
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape' && open) {
         closeMap();
@@ -284,7 +275,6 @@
     window.addEventListener('keydown', onKey);
 
     return () => {
-      unsub();
       releaseMapViewport();
       window.removeEventListener('keydown', onKey);
     };
@@ -303,12 +293,8 @@
       }
     }
 
-    for (const [dexStr, forms] of Object.entries(DEX_BY_DEXNUM)) {
-      const d = Number(dexStr);
-
-      if (forms.some((f) => isTrk(`mon:${f.i}`))) {
-        set.add(d);
-      }
+    for (const entry of DEX_IDX) {
+      if (isTrk(`mon:${entry.i}`)) set.add(entry.d);
     }
 
     return set;
@@ -493,10 +479,10 @@
     hit: Uint16Array;
   }
 
-  let hitGrid = $state<TownMapHit | null>(null);
-  let overlayPixels = $state<ImageData | null>(null);
-  let selArt = $state<string | null>(null);
-  let hovArt = $state<string | null>(null);
+  type RegionArt = { grid: TownMapHit | null; pixels: ImageData | null };
+  let regions = $state.raw<Partial<Record<Region, RegionArt>>>({});
+  const hitGrid = $derived(regions[region]?.grid);
+  const overlayPixels = $derived(regions[region]?.pixels);
 
   // Highlight group (exact marker / route leg) for the selection + hover; null = node's primary group
   let selPart = $state<number | null>(null);
@@ -560,26 +546,22 @@
     ).pipe(Effect.orElseSucceed(() => null));
   }
 
-  const regionTask = $derived.by(() => {
-    const rd = regData;
-    const target = region;
+  // Keep the current region interactive while the other region warms in the background.
+  const prepareRegion = Effect.fn('WorldMap.prepareRegion')(function* (target: Region) {
+    const rd = dataset?.regions[target];
+    if (!rd?.hit || !rd.overlay || regions[target]) return;
+    const [grid, pixels] = yield* Effect.all([loadHit(rd.hit), loadOverlayPixels(rd.overlay)], parallel);
+    regions = { ...regions, [target]: { grid, pixels } };
+  });
 
-    return Effect.gen(function* loadRegion() {
-      if (preparedRegion === target) return;
-      preparedRegion = null;
-      hitGrid = null;
-      overlayPixels = null;
-
-      if (!rd?.hit || !rd.overlay) {
-        return;
-      }
-
-      const { hit, overlay } = rd;
-      const [grid, pixels] = yield* Effect.all([loadHit(hit), loadOverlayPixels(overlay)], parallel);
-
-      hitGrid = grid;
-      overlayPixels = pixels;
-      preparedRegion = target;
+  const regionTask = $derived(prepareRegion(region));
+  const otherRegion = $derived(region === 'unova' ? 'johto' : 'unova');
+  const warmRegion = $derived.by(() => {
+    const target = otherRegion;
+    const first = dataset?.regions[target].nodes[0];
+    return Effect.all([prepareRegion(target), first ? readDetails(first, target) : Effect.void], {
+      ...parallel,
+      discard: true,
     });
   });
 
@@ -600,8 +582,12 @@
     return k === -1 ? null : k;
   }
 
+  const highlights = new WeakMap<TownMapHit, Map<number, string>>();
   /** Recolor one highlight group of the overlay into the game's red selected state */
   function groupArt(h: TownMapHit, px: ImageData, group: number): string | null {
+    const cache = highlights.get(h) ?? new Map<number, string>();
+    const cached = cache.get(group);
+    if (cached) return cached;
     const out = new ImageData(px.width, px.height);
     const src = px.data;
     const dst = out.data;
@@ -640,7 +626,10 @@
     c.height = px.height;
     c.getContext('2d')?.putImageData(out, 0, 0);
 
-    return c.toDataURL();
+    const art = c.toDataURL();
+    cache.set(group, art);
+    highlights.set(h, cache);
+    return art;
   }
 
   let selPartIdx = $derived(hitGrid ? (selPart ?? primaryPart(hitGrid, selectedId)) : null);
@@ -648,20 +637,14 @@
   let selGroup = $derived(hitGrid && selPartIdx != null ? (hitGrid.parts[selPartIdx]?.g ?? null) : null);
   let hovGroup = $derived(hitGrid && hovPartIdx != null ? (hitGrid.parts[hovPartIdx]?.g ?? null) : null);
 
-  $effect(() => {
-    const h = hitGrid;
-    const px = overlayPixels;
-    const g = selGroup;
-    selArt = h && px && g != null ? groupArt(h, px, g) : null;
-  });
-
-  // Hover preview: same red, steady and dimmer, so you see exactly what a click will select
-  $effect(() => {
-    const h = hitGrid;
-    const px = overlayPixels;
-    const g = hovGroup;
-    hovArt = h && px && g != null && g !== selGroup ? groupArt(h, px, g) : null;
-  });
+  const selArt = $derived(
+    hitGrid && overlayPixels && selGroup != null ? groupArt(hitGrid, overlayPixels, selGroup) : null,
+  );
+  const hovArt = $derived(
+    hitGrid && overlayPixels && hovGroup != null && hovGroup !== selGroup
+      ? groupArt(hitGrid, overlayPixels, hovGroup)
+      : null,
+  );
 
   function partAtPointer(e: PointerEvent | MouseEvent): number | null {
     const h = hitGrid;
@@ -892,7 +875,10 @@
 
   // ── Drawer content = the Walkthrough's own zone markup (encounter tables, trainer cards, item rows)
   // Only show blocks resolved for the selected city, even before its Effect starts.
-  let details = $state.raw<{ node: WorldMapNode; parts: Array<ZoneParts> }>();
+  type Details = { node: WorldMapNode; parts: Array<ZoneParts> };
+  // Only retain the two landing locations, not every visited drawer.
+  const landingDetails = new WeakMap<WorldMapNode, Details>();
+  let details = $state.raw<Details>();
   const zoneLoading = $derived(details?.node !== selectedNode);
   const zoneParts = $derived((!zoneLoading && details?.parts) || []);
 
@@ -916,19 +902,25 @@
     return ids;
   }
 
+  const readDetails = Effect.fn('WorldMap.readDetails')(function* (node: WorldMapNode, target: Region) {
+    const cached = landingDetails.get(node);
+    if (cached) return cached;
+    const indexed = target === 'johto';
+    const reads = zoneIdsFor(node).map((id) => optional(() => loadZoneParts(id, 'wm-', !indexed)));
+    if (indexed && node.encIds.length) reads.unshift(optional(() => loadEncounterCards(node.encIds)));
+    const parts = yield* Effect.all(reads, {
+      concurrency: 4,
+    });
+    const result = { node, parts: parts.filter((part): part is ZoneParts => Boolean(part)) };
+    if (node === dataset?.regions[target].nodes[0] && parts.every(Boolean)) landingDetails.set(node, result);
+    return result;
+  });
+
   const zoneTask = $derived.by(() => {
     const node = selectedNode;
-
-    return Effect.gen(function* loadZones() {
-      if (!node) {
-        return;
-      }
-
-      const parts = yield* Effect.forEach(zoneIdsFor(node), (id) => optional(() => loadZoneParts(id)), {
-        concurrency: 4,
-      });
-
-      details = { node, parts: parts.filter((part): part is ZoneParts => Boolean(part)) };
+    if (!node || details?.node === node) return Effect.void;
+    return Effect.map(readDetails(node, region), (result) => {
+      if (selectedNode === node) details = result;
     });
   });
 
@@ -938,7 +930,7 @@
     regData &&
       !loading &&
       (!selectedNode || !zoneLoading) &&
-      (!regData.hit || !regData.overlay || preparedRegion === region) &&
+      (!regData.hit || !regData.overlay || regions[region]) &&
       mapFrameEl,
   );
   const revealMap = Effect.gen(function* revealMapProgram() {
@@ -947,24 +939,24 @@
     preparing = false;
   });
 
-  // On a slow connection show the frame and close control while the scene finishes.
-  const revealLoading = Effect.sleep('350 millis').pipe(
-    Effect.andThen(
-      Effect.sync(() => {
-        showLoading = true;
-      }),
-    ),
-  );
-
   let encBlocks = $derived(zoneParts.filter((z) => z.encounters));
   let trBlocks = $derived(zoneParts.filter((z) => z.trainers));
   let itemBlocks = $derived(zoneParts.filter((z) => z.items.length || z.links.length));
   let multiZone = $derived(zoneParts.length > 1);
 
   // Tab counts follow the reused content once loaded (falls back to the node summary)
+  // League battles live in their own guide articles outside the zone's trainer list.
+  const bossLinks = $derived.by(() => {
+    if (trBlocks.length || !selectedNode) return [];
+    const trainers = getTrainers();
+    return selectedNode.trIds.flatMap((id) => {
+      const trainer = trainers[id];
+      return trainer?.a?.startsWith('boss-') ? [{ id, name: trainer.n, location: trainer.loc, anchor: trainer.a }] : [];
+    });
+  });
   let trCount = $derived(
     zoneParts.length > 0
-      ? trBlocks.reduce((n, z) => n + (z.trainers?.querySelectorAll('.rt-card').length ?? 0), 0)
+      ? bossLinks.length + trBlocks.reduce((n, z) => n + (z.trainers?.querySelectorAll('.rt-card').length ?? 0), 0)
       : (selectedNode?.trIds.length ?? 0),
   );
 
@@ -1022,8 +1014,8 @@
 </script>
 
 <!-- Share one lossless image between the map and its blurred backdrop. Keep the native pixel grid at every zoom. -->
-{#snippet townArt(classes: string)}
-  {#if region === 'unova'}
+{#snippet townArt(classes: string, target: Region = region)}
+  {#if target === 'unova'}
     <enhanced:img
       src="../generated/maps/unova_town_map.png?w=256&format=webp;png&lossless=true"
       sizes="256px"
@@ -1046,11 +1038,14 @@
 
 {#if open}
   {#if preparing}
-    <EffectTask task={revealLoading} />
     {#if readyToReveal}<EffectTask task={revealMap} />{/if}
   {/if}
   {#if !dataset}<EffectTask task={prepareMap} />{/if}
   {#if regData?.hit && regData.overlay}<EffectTask task={regionTask} />{/if}
+  {#if !preparing && regions[region]}
+    <EffectTask task={warmRegion} />
+    {@render townArt('hidden', otherRegion)}
+  {/if}
   {#if selectedNode}
     {#key selectedNode}
       <EffectTask task={zoneTask} />
@@ -1063,7 +1058,7 @@
     <!-- Same header anatomy as every other modal: kicker + title + close (gm-hdr) -->
     <div class="gm-hdr wm-hdr-top">
       <div class="gm-title-wrap flex-[1_1_0] min-w-0 flex flex-col gap-px overflow-hidden">
-        <div class="gm-kicker">{langTick >= 0 ? t('map.titleShort') : ''}</div>
+        <div class="gm-kicker">{t('map.titleShort')}</div>
         <h2 class="gm-title" id="wm-title">{regData ? regData.name : region === 'johto' ? 'Johto' : 'Unova'} Region</h2>
       </div>
       {#if !isPage}
@@ -1094,7 +1089,7 @@
       class="wm-hdr-row wm-hdr-controls"
       inert={preparing}
       class:opacity-0={preparing}
-      class:transition-opacity={showLoading}
+      class:transition-opacity={!preparing}
     >
       <Tabs.Root class="contents" value={region} onValueChange={(v) => switchRegion(v as 'unova' | 'johto')}>
         <Tabs.List
@@ -1102,8 +1097,14 @@
           class="wm-reg-tabs inline-flex gap-0.5 bg-slate-200 [border:1px_solid_#cbd5e1] p-0.5 rounded-[8px]"
           aria-label="Region"
         >
-          <Tabs.Trigger value={'unova'} class={[`wm-reg-btn`, { active: region === 'unova' }]}>Unova (44)</Tabs.Trigger>
-          <Tabs.Trigger value={'johto'} class={[`wm-reg-btn`, { active: region === 'johto' }]}>Johto (28)</Tabs.Trigger>
+          <Tabs.Trigger value={'unova'} class={[`wm-reg-btn`, { active: region === 'unova' }]}>
+            Unova{#if dataset}
+              ({dataset.regions.unova.nodes.length}){/if}
+          </Tabs.Trigger>
+          <Tabs.Trigger value={'johto'} class={[`wm-reg-btn`, { active: region === 'johto' }]}>
+            Johto{#if dataset}
+              ({dataset.regions.johto.nodes.length}){/if}
+          </Tabs.Trigger>
         </Tabs.List>
       </Tabs.Root>
       <InputGroup.Root inset class="wm-search-wrap relative inline-flex items-center">
@@ -1119,12 +1120,12 @@
     </div>
   </div>
 
-  {#if preparing && showLoading}
-    <div class="absolute inset-0 pointer-events-none grid place-items-center">
+  {#if preparing}
+    <div class="loading-preview absolute inset-0 pointer-events-none grid place-items-center">
       <Spinner class="size-6" aria-label={t('map.titleShort')} />
     </div>
   {/if}
-  <div class="wm-body" inert={preparing} class:opacity-0={preparing} class:transition-opacity={showLoading}>
+  <div class="wm-body" inert={preparing} class:opacity-0={preparing} class:transition-opacity={!preparing}>
     <!-- Left Atlas Stage -->
     <div class="flex flex-col min-h-0 min-w-0 [@media(max-width:720px)]:contents">
       <div class="wm-stage relative isolate overflow-hidden flex flex-1 flex-col min-h-0 min-w-0 bg-[#0b1220]">
@@ -1219,7 +1220,9 @@
                 {#if failed}
                   {t('error.overlay')}
                 {:else}
-                  <Spinner class="inline-block align-middle" /> Loading interactive map…
+                  <span class="loading-preview">
+                    <Spinner class="inline-block align-middle" /> Loading interactive map…
+                  </span>
                 {/if}
               </div>
             {:else}
@@ -1486,7 +1489,8 @@
             class="contents"
             value={activeTab}
             onValueChange={(v) => {
-              activeTab = v as DrawerTab;
+              preferredTab = v as DrawerTab;
+              activeTab = preferredTab;
               if (drawerScrollEl) drawerScrollEl.scrollTop = 0;
             }}
           >
@@ -1532,14 +1536,14 @@
         <!-- Scrollable Tab Body -->
         <div class="wm-dr-scroll [scrollbar-gutter:stable]" aria-busy={zoneLoading} bind:this={drawerScrollEl}>
           {#snippet zoneTitle(z: ZoneParts)}
-            {#if multiZone}<h4
+            {#if multiZone && z.title}<h4
                 class="wm-zone-ttl [margin:0_0_8px] text-[11px] font-black tracking-[0.06em] uppercase [color:var(--muted,_#64748b)]"
               >
                 {z.title}
               </h4>{/if}
           {/snippet}
           {#if zoneLoading}
-            <Empty.Root class="wm-tab-empty box-border">
+            <Empty.Root class="loading-preview wm-tab-empty box-border">
               <Spinner class="inline-block align-middle" /> Loading area details…
             </Empty.Root>
           {:else if activeTab === 'wild'}
@@ -1611,6 +1615,23 @@
                   <div use:reuse={z.trainers}></div>
                 </div>
               {/each}
+            {:else if bossLinks.length}
+              <div class="grid gap-1.5">
+                {#each bossLinks as boss (boss.id)}
+                  <Button
+                    variant="outline"
+                    class="h-auto justify-between gap-2 py-2 text-left"
+                    onclick={() => jumpToZone(boss.anchor)}
+                  >
+                    <span class="flex min-w-0 flex-col items-start">
+                      <strong>{boss.name}</strong><span class="text-xs font-normal text-muted-foreground">
+                        {boss.location}
+                      </span>
+                    </span>
+                    <span class="icon-[lucide--arrow-right]" aria-hidden="true"></span>
+                  </Button>
+                {/each}
+              </div>
             {:else}
               <Empty.Root class="wm-tab-empty box-border">No trainer battles recorded for this area.</Empty.Root>
             {/if}
@@ -1654,7 +1675,7 @@
           ></div>
         </div>
         <div class="wm-dr-scroll [scrollbar-gutter:stable]" aria-busy="true">
-          <Empty.Root class="wm-tab-empty box-border">
+          <Empty.Root class="loading-preview wm-tab-empty box-border">
             <Spinner class="inline-block align-middle" /> Loading area details…
           </Empty.Root>
         </div>
@@ -1688,10 +1709,10 @@
     <Dialog.Content
       frameClass="wm-backdrop"
       class="wm-modal"
-      data-preparing={preparing && !showLoading ? '' : undefined}
       aria-labelledby="wm-title"
       showCloseButton={false}
       preventScroll={false}
+      preventOverflowTextSelection={false}
     >
       {@render mapBody()}
     </Dialog.Content>

@@ -162,10 +162,7 @@ export default [
   // Interactive World Map Modal (Fixed-Height Paper-Ink Light + OLED Obsidian Dark)
 
   // Backdrop + shell are portal siblings (bits-ui Overlay / Content)  -  Content self-centers.
-  [
-    '.wm-backdrop',
-    'fixed inset-0 z-2200 [background:color-mix(in_srgb,_#020617_68%,_transparent)] [backdrop-filter:blur(14px)_saturate(1.25)]',
-  ],
+  ['.wm-backdrop', 'fixed inset-0 z-2200'],
   [
     '.wm-modal',
     'top-1/2 left-1/2 z-2201 w-[min(1160px,_96vw)] h-[min(670px,_88dvh)] -translate-x-1/2 -translate-y-1/2 flex flex-col rounded-[16px] [background:color-mix(in_srgb,_#ffffff_92%,_transparent)] text-slate-900 [border:1px_solid_color-mix(in_srgb,_rgba(15,_23,_42,_0.16)_70%,_transparent)] [box-shadow:0_28px_72px_rgba(15,_23,_42,_0.36),_0_4px_18px_rgba(15,_23,_42,_0.12),_inset_0_1px_0_rgba(255,255,255,.55)] [backdrop-filter:blur(18px)_saturate(1.15)] overflow-hidden',
@@ -674,10 +671,7 @@ export default [
   ['html[data-theme="dark"] .wh-mini-chip', 'text-sky-300'],
 
   // ========================================================================= Universal Guide Search Modal (Spotlight / Command Palette) =========================================================================
-  [
-    '.us-backdrop',
-    'fixed inset-0 z-2350 [background:rgba(15,_23,_42,_0.56)] [backdrop-filter:blur(6px)] overscroll-none',
-  ],
+  ['.us-backdrop', 'fixed inset-0 z-2350 overscroll-none'],
   [
     '.us-modal',
     'top-[min(10dvh,_84px)] left-1/2 z-2351 w-[min(720px,_calc(100%_-_32px))] h-[min(640px,_calc(100dvh_-_110px))] -translate-x-1/2 flex flex-col rounded-[14px] bg-white text-slate-900 [border:1px_solid_#cbd5e1] [box-shadow:0_24px_64px_rgba(15,_23,_42,_0.24),_0_2px_8px_rgba(15,_23,_42,_0.08)] overflow-hidden',
@@ -773,7 +767,6 @@ export default [
   ],
 
   // Universal Search  -  OLED Obsidian Dark Mode
-  ['html[data-theme="dark"] .us-backdrop', '[background:rgba(4,_4,_8,_0.78)]'],
   [
     'html[data-theme="dark"] .us-modal',
     'bg-[#101016] text-zinc-100 border-[#272735] [box-shadow:0_24px_64px_rgba(0,_0,_0,_0.74)]',
@@ -981,9 +974,8 @@ export default [
       // Native touch-first mobile search sheet
       [
         '.us-backdrop',
-        'top-[var(--us-vv-top,_0px)] h-[var(--us-vv-h,_100dvh)] bottom-auto left-0 right-0 p-0 bg-white [backdrop-filter:none] touch-none',
+        'top-[var(--us-vv-top,_0px)] h-[var(--us-vv-h,_100dvh)] bottom-auto left-0 right-0 p-0 touch-none',
       ],
-      ['html[data-theme="dark"] .us-backdrop', 'bg-[#101016]'],
       [
         '.us-modal',
         'top-[var(--us-vv-top,_0px)] left-0 translate-none w-full h-[var(--us-vv-h,_100dvh)] max-h-[100%] rounded-none [border:0] [box-shadow:none]',

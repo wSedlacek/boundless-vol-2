@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { importProfile, importPatcher, importFeatures, importMethodology, importCredits } from '$lib/view-loaders';
+  import { importProfile, importPatcher, importMethodology, importCredits } from '$lib/view-loaders';
   import type { LayoutProps } from 'sv-router';
   import { QueryClientProvider } from '@tanstack/svelte-query';
   import { guideClient } from '$lib/guide-query';
@@ -7,7 +7,6 @@
   import { onMount } from 'svelte';
   import type { Component } from 'svelte';
   import Topbar from '../components/Topbar.svelte';
-  import TopbarExtras from '../components/TopbarExtras.svelte';
   import MobileBottomNav from '../components/MobileBottomNav.svelte';
   import WorldMapModal from '../components/WorldMapModal.svelte';
   import UniversalSearchModal from '../components/UniversalSearchModal.svelte';
@@ -15,9 +14,12 @@
   import ReferenceView from '../components/ReferenceView.svelte';
   import PokedexView from '../components/PokedexView.svelte';
   import LiveSyncBar from '../components/LiveSyncBar.svelte';
+  import FeaturesView from '../components/FeaturesView.svelte';
   import Footer from '../components/Footer.svelte';
   import PatcherSkeleton from '../components/PatcherSkeleton.svelte';
+  import DirectoryHeader from '../components/DirectoryHeader.svelte';
   import DirectorySkeleton from '../components/DirectorySkeleton.svelte';
+  import ToolHeader from '../components/ToolHeader.svelte';
   import ProfileSkeleton from '../components/ProfileSkeleton.svelte';
   import AtlasModal from '../components/AtlasModal.svelte';
   import GuideModal from '../components/GuideModal.svelte';
@@ -28,7 +30,6 @@
     mountGuideEngine,
     setMethodologyLoader,
     setCreditsLoader,
-    setFeaturesLoader,
     setPatcherLoader,
     setProfileLoader,
   } from '$lib/guide-engine';
@@ -71,12 +72,6 @@
     CreditsComp = module.default;
   });
 
-  let FeaturesComp = $state.raw<Component<any> | null>(null);
-
-  const loadFeaturesSuite = lazyModule(importFeatures, (module) => {
-    FeaturesComp = module.default;
-  });
-
   let globalDragActive = $state(false);
   let _globalDragDepth = 0;
 
@@ -95,10 +90,6 @@
 
   if (appState.view === 'credits') {
     loadCreditsSuite();
-  }
-
-  if (appState.view === 'features') {
-    loadFeaturesSuite();
   }
 
   function loadProfileSuite(): Promise<void> {
@@ -189,7 +180,6 @@
     setPatcherLoader(loadPatcherSuite);
     setMethodologyLoader(loadMethodologySuite);
     setCreditsLoader(loadCreditsSuite);
-    setFeaturesLoader(loadFeaturesSuite);
     mountGuideEngine();
 
     (window as any).__bb2HandleDroppedFiles = handleDroppedFiles;
@@ -302,9 +292,7 @@
   >
     Skip to main content
   </a>
-  <Topbar>
-    <TopbarExtras />
-  </Topbar>
+  <Topbar />
   <MobileBottomNav />
 
   <main id="main-content" class="page-shell" tabindex="-1" aria-label="Guide content">
@@ -313,6 +301,7 @@
     <PokedexView />
     <LiveSyncBar />
     <div id="view-profile" hidden={appState.view !== 'profile'}>
+      {#if appState.view === 'profile'}<ToolHeader />{/if}
       {#if ProfileComp}
         <ProfileComp onReady={handleProfileReady} onFailure={handleProfileFailure} />
       {/if}
@@ -340,7 +329,10 @@
       {#if CreditsComp}
         <CreditsComp />
       {:else if appState.view === 'credits'}
-        <div class="mx-auto mt-5 w-full max-w-[1120px] px-5">
+        <div
+          class="cred-wrap w-full max-w-[1120px] [margin:14px_auto_28px] py-0 px-5.5 flex flex-col gap-4.5 box-border"
+        >
+          <DirectoryHeader page="credits" />
           <DirectorySkeleton label="Loading credits" cards />
         </div>
       {/if}
@@ -350,12 +342,8 @@
       <WorldMapModal mode="page" />
     </div>
     <div id="view-features" hidden={appState.view !== 'features'}>
-      {#if FeaturesComp}
-        <FeaturesComp />
-      {:else if appState.view === 'features'}
-        <div class="mx-auto mt-5 w-full max-w-[1120px] px-5">
-          <DirectorySkeleton label="Loading features" cards />
-        </div>
+      {#if appState.view === 'features'}
+        <FeaturesView />
       {/if}
     </div>
     {#if appState.view !== 'map'}

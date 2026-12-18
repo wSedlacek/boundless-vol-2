@@ -1,50 +1,26 @@
 <script lang="ts">
+  import PatcherHeader from './PatcherHeader.svelte';
   import { Card } from '$lib/components/ui/card';
   import { Skeleton } from '$lib/components/ui/skeleton';
 </script>
 
-<div class="pf-skel patch-skel" aria-busy="true" aria-label="Loading ROM &amp; 3DS CIA Patcher">
-  <div class="pf-skel-hdr">
-    <Skeleton class="pf-sk pf-sk-kicker w-[240px]!" />
-    <Skeleton class="pf-sk pf-sk-title w-[300px]!" />
-    <Skeleton class="pf-sk pf-sk-sub w-[min(520px,100%)]!" />
-    <div class="patch-skel-chips">
-      <Skeleton class="pf-sk patch-sk-chip" />
-      <Skeleton class="pf-sk patch-sk-chip" />
-      <Skeleton class="pf-sk patch-sk-chip" />
+<div class="patch-wrap patch-skel" aria-busy="true" aria-label="Loading ROM &amp; 3DS CIA Patcher">
+  <PatcherHeader />
+  <div class="patch-pending loading-preview flex flex-col gap-3.5" aria-hidden="true">
+    <div class="patch-stepper flex gap-3 rounded-xl border border-border bg-card px-3.5 py-4">
+      {#each [1, 2, 3] as step (step)}
+        <Skeleton class="h-6 flex-1 animate-none bg-foreground/6" />
+      {/each}
     </div>
-  </div>
-  <div class="pf-skel-hero patch-skel-stepper">
-    <Skeleton class="pf-sk pf-sk-row h-10!" />
-    <Skeleton class="pf-sk pf-sk-row h-10!" />
-    <Skeleton class="pf-sk pf-sk-row h-10!" />
-  </div>
-  <div class="pf-skel-grid">
-    <Card
-      size="sm"
-      class="pf-skel-card rounded-[14px] py-4 px-4.5 bg-white [border:1px_solid_#e2e8f0] flex flex-col gap-3"
-    >
-      <Skeleton class="pf-sk pf-sk-ct" />
-      <div class="patch-skel-pair grid grid-cols-[repeat(2,_minmax(0,_1fr))] gap-2.5">
-        <Skeleton class="pf-sk patch-sk-opt" />
-        <Skeleton class="pf-sk patch-sk-opt" />
-      </div>
-      <div class="patch-skel-pair grid grid-cols-[repeat(2,_minmax(0,_1fr))] gap-2.5">
-        <Skeleton class="pf-sk patch-sk-opt" />
-        <Skeleton class="pf-sk patch-sk-opt" />
-      </div>
-      <Skeleton class="pf-sk pf-sk-drop h-[110px]!" />
-    </Card>
-    <Card
-      size="sm"
-      class="pf-skel-card rounded-[14px] py-4 px-4.5 bg-white [border:1px_solid_#e2e8f0] flex flex-col gap-3"
-    >
-      <Skeleton class="pf-sk pf-sk-ct" />
-      <div class="patch-skel-pair grid grid-cols-[repeat(2,_minmax(0,_1fr))] gap-2.5">
-        <Skeleton class="pf-sk pf-sk-drop h-[148px]!" />
-        <Skeleton class="pf-sk pf-sk-drop h-[148px]!" />
-      </div>
-      <Skeleton class="pf-sk pf-sk-btn h-12!" />
-    </Card>
+    <div class="patch-grid grid grid-cols-2 gap-3.5">
+      {#each [1, 2] as panel (panel)}
+        <Card size="sm" class="gap-4 p-4 shadow-none">
+          <Skeleton class="h-5 w-2/5 animate-none bg-foreground/10" />
+          <Skeleton class="h-3 w-4/5 animate-none bg-foreground/6" />
+          <Skeleton class="h-32 animate-none bg-foreground/6" />
+          <Skeleton class="h-24 animate-none bg-foreground/6" />
+        </Card>
+      {/each}
+    </div>
   </div>
 </div>

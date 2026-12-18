@@ -281,13 +281,13 @@ describe('modal-scroll boundary & overscroll guard', () => {
     expect(dialogRule).toContain('padding');
   });
 
-  test('desktop atlas modal hugs interiors and insets the key sidebar', () => {
+  test('desktop interiors share the viewport-sized atlas panel and inset the key sidebar', () => {
     const schoolCss = utilityList(schoolRules);
     const atlasCss = utilityList(atlasRules);
     expect(schoolCss).toContain('.atlas-modal-inner.is-interior');
     expect(schoolCss).toContain('h-[min(78dvh,_100%)]');
-    expect(schoolCss).toContain('w-[var(--floor-width)] max-w-[min(960px,_100%)]');
-    expect(schoolCss).toContain('flex-auto min-w-0 w-auto p-4');
+    expect(schoolCss).not.toContain('--floor-width');
+    expect(schoolCss).toContain('flex-1 min-w-0 w-auto p-4');
     // Bare viewport-fill height is gone; max-h-full is fine as a ceiling.
     expect(schoolCss).not.toMatch(/\.atlas-modal-inner [^\n]*[^-\w]h-full\b/);
     expect(atlasCss).toContain('self-stretch');

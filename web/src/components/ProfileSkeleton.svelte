@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { syncShell } from '$lib/sync-shell';
+  import { syncBody } from '$lib/sync-shell';
   import { appState } from '$lib/state.svelte';
   import { isProfileTabPage, TOOL_PAGE_BY_ID, TOOLS_INDEX } from '$lib/page-routes';
   import { Card } from '$lib/components/ui/card';
@@ -13,20 +13,9 @@
 </script>
 
 {#if isSync}
-  {@html syncShell}
+  {@html syncBody}
 {:else}
-  <div class="pf-skel" aria-busy="true" aria-label={`Loading ${title}`}>
-    <div class="pf-skel-hdr flex-row! justify-between! items-end! gap-3!">
-      <div class="flex flex-col gap-1.5 flex-1 min-w-0">
-        <Skeleton class="pf-sk pf-sk-kicker" />
-        <Skeleton class="pf-sk pf-sk-title" />
-        <Skeleton class="pf-sk pf-sk-sub" />
-      </div>
-      {#if page === 'profile'}
-        <Skeleton class="pf-sk pf-sk-chip" />
-      {/if}
-    </div>
-
+  <div class="pf-skel loading-preview" aria-busy="true" aria-label={`Loading ${title}`}>
     {#if isConnectStyle}
       <!-- Unova Connect: in-pane hero, subtabs, leaderboard-style panel -->
       <div class="pf-skel-hero">

@@ -1,11 +1,13 @@
 <script lang="ts">
   import { createStore, useSelector } from '@tanstack/svelte-store';
   import { tick } from 'svelte';
+  import { MediaQuery } from 'svelte/reactivity';
   import * as Select from '$lib/components/ui/select';
   import { Toggle } from '$lib/components/ui/toggle';
   import { Checkbox } from '$lib/components/ui/checkbox';
   import * as Empty from '$lib/components/ui/empty';
   import { Spinner } from '$lib/components/ui/spinner';
+  import { loadTutors, loadWildHeld } from '../lib/extras-data';
   import EffectTask from './EffectTask.svelte';
   import { Effect } from 'effect';
   import { parallel } from '$lib/tasks';
@@ -30,12 +32,44 @@
   import { buildDexCardSkeleton } from '../lib/guide-skeletons';
   import type { DexEntry } from '../lib/types';
 
-  const DEX_CARD_SKEL_HTML = buildDexCardSkeleton();
+  const skeleton = $derived(buildDexCardSkeleton());
   const DEX_BOOT_SKEL_SLOTS = Array.from({ length: 12 }, (_, i) => i);
 
-  const BATCH_SIZE = 24;
+  const compact = new MediaQuery('(max-width: 720px)');
   const FIRST_PAINT_COUNT = 16;
   const ST_LBLS = ['HP', 'Atk', 'Def', 'SpA', 'SpD', 'Spe'] as const;
+
+  // WebKit updates every descendant when a native dialog makes the page inert.
+  // Keep the actual button and measured grid row, releasing distant card details.
+  const cardWindows = new WeakMap<Element, CardWindow>();
+  const observer =
+    typeof IntersectionObserver === 'undefined'
+      ? null
+      : new IntersectionObserver(
+          (entries) => {
+            for (const entry of entries) {
+              const card = cardWindows.get(entry.target);
+              if (!card) continue;
+              if (entry.isIntersecting) card.height = 0;
+              else if (entry.boundingClientRect.height && !entry.target.contains(document.activeElement)) {
+                card.height = entry.boundingClientRect.height;
+              }
+            }
+          },
+          { rootMargin: '2400px 0px' },
+        );
+
+  class CardWindow {
+    height = $state(0);
+    observe = (node: HTMLElement) => {
+      cardWindows.set(node, this);
+      observer?.observe(node);
+      return () => {
+        observer?.unobserve(node);
+        cardWindows.delete(node);
+      };
+    };
+  }
 
   let query = $state('');
   let typeDdOpen = $state(false);
@@ -43,7 +77,6 @@
   let spriteVer = $state(0);
 
   let renderCap = $state(FIRST_PAINT_COUNT);
-  let boundary = $state<HTMLDivElement>();
 
   type DexFlag = 'retyped' | 'changed' | 'wild' | 'legend' | 'uncaught' | 'caught';
 
@@ -71,6 +104,24 @@
     });
 
     yield* Effect.all([Effect.ignore(sprites), Effect.ignore(index)], parallel);
+
+    // Let the grid paint first. Leaving the Dex interrupts this task during the dwell.
+    yield* Effect.sleep('80 millis');
+    const device = navigator as Navigator & {
+      connection?: { saveData?: boolean; effectiveType?: string };
+      deviceMemory?: number;
+    };
+    if (
+      document.hidden ||
+      device.connection?.saveData ||
+      device.connection?.effectiveType?.includes('2g') ||
+      (device.deviceMemory ?? 4) < 4
+    )
+      return;
+    yield* Effect.all(
+      [loadCore, loadDex, loadTutors, loadWildHeld].map((job) => Effect.ignore(job)),
+      parallel,
+    );
   });
 
   const prepareShiny = Effect.gen(function* prepareShinyProgram() {
@@ -119,7 +170,7 @@
   }
 
   function loadMore(): void {
-    renderCap = Math.min(filtered.length, renderCap + BATCH_SIZE);
+    renderCap = Math.min(filtered.length, renderCap + (compact.current ? 8 : 24));
   }
 
   async function loadNextAndFocus(): Promise<void> {
@@ -159,22 +210,21 @@
   }
 
   // Reactive filtered Pokédex list (uses lightweight DEX_IDX + cached lowercase search blobs for < 1ms filtering)
-  let filtered = $derived.by(() => {
-    const ready = appState.dexIdxReady;
-    const isDexView = appState.view === 'dex';
-    // Only subscribe to tracker/full-dex updates while in Pokédex view (or when caught filters active)
-    if (isDexView) {
-      void appState.trkVersion;
-    }
-    const _deepReady = isDexView ? appState.dexReady : false;
-
-    if (!ready || DEX_IDX.length === 0) {
+  const filtered = $derived.by(() => {
+    if (appState.view !== 'dex' || !appState.dexIdxReady || DEX_IDX.length === 0) {
       return [] as Array<DexEntry>;
     }
 
     const q = query.trim().toLowerCase();
     const ti = selectedType;
     const f = flags;
+    const caughtOnly = f.has('caught');
+    const uncaughtOnly = f.has('uncaught');
+    if (caughtOnly || uncaughtOnly) void appState.trkVersion;
+    const retyped = f.has('retyped');
+    const changed = f.has('changed');
+    const wild = f.has('wild');
+    const legend = f.has('legend');
 
     // Fast path: default unfiltered Pokédex  -  zero array copy or iteration!
     if (!q && ti < 0 && f.size === 0) {
@@ -182,35 +232,37 @@
     }
 
     const qBlobs = q ? getDexQuickBlobs() : null;
-    const dBlobs = q && _deepReady ? getDexDeepBlobs() : null;
+    const dBlobs = q && appState.dexReady ? getDexDeepBlobs() : null;
     const out: Array<DexEntry> = [];
 
-    for (const [k, p] of DEX_IDX.entries()) {
+    for (let k = 0; k < DEX_IDX.length; k++) {
+      const p = DEX_IDX[k];
+      if (!p) continue;
       if (ti >= 0 && !p.t.includes(ti)) {
         continue;
       }
 
-      if (f.has('retyped') && !p['r']) {
+      if (retyped && !p['r']) {
         continue;
       }
 
-      if (f.has('changed') && !p['c']) {
+      if (changed && !p['c']) {
         continue;
       }
 
-      if (f.has('wild') && !p['hw']) {
+      if (wild && !p['hw']) {
         continue;
       }
 
-      if (f.has('legend') && !p.lg) {
+      if (legend && !p.lg) {
         continue;
       }
 
-      if (f.has('uncaught') && (p.m || p.nt || isTrk(`mon:${p.i}`))) {
+      if (uncaughtOnly && (p.m || p.nt || isTrk(`mon:${p.i}`))) {
         continue;
       }
 
-      if (f.has('caught') && (p.m || p.nt || !isTrk(`mon:${p.i}`))) {
+      if (caughtOnly && (p.m || p.nt || !isTrk(`mon:${p.i}`))) {
         continue;
       }
 
@@ -232,43 +284,25 @@
     return out;
   });
 
-  const visible = $derived(appState.view === 'dex' ? filtered.slice(0, renderCap) : []);
+  const visible = $derived(filtered.slice(0, renderCap));
   const hasMore = $derived(visible.length < filtered.length);
 
-  // Check once per frame, including after appends that leave the end in view.
-  $effect(() => {
-    const end = boundary;
-
-    if (!end || !hasMore || visible.length === 0) {
-      return;
-    }
-
-    let frame = 0;
-
-    const check = () => {
-      frame = 0;
-
-      if (end.getBoundingClientRect().top <= window.innerHeight + 1600) {
-        loadMore();
-      }
-    };
-
-    const schedule = () => {
-      if (!frame) {
-        frame = requestAnimationFrame(check);
-      }
-    };
-
-    schedule();
-    window.addEventListener('scroll', schedule, { passive: true });
-    window.addEventListener('resize', schedule);
-
+  // Reobserve after each batch so a tall viewport keeps filling even if the
+  // sentinel never leaves the preload margin. No scroll-time layout reads.
+  function observeEnd(end: HTMLElement) {
+    void visible.length;
+    const next = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) loadMore();
+      },
+      { rootMargin: '0px 0px 1600px' },
+    );
+    next.observe(end);
     return () => {
-      cancelAnimationFrame(frame);
-      window.removeEventListener('scroll', schedule);
-      window.removeEventListener('resize', schedule);
+      next.takeRecords();
+      next.disconnect();
     };
-  });
+  }
 
   function spriteFor(p: DexEntry): string {
     return (shinyView ? getShinyImg(p.s) || MON_IMG[p.s] : MON_IMG[p.s]) || BLANK_GIF;
@@ -308,7 +342,7 @@
           oninput={resetResults}
         />
 
-        <div class="dex-type-dd" class:open={typeDdOpen} id="dex-type-dd">
+        <div class={['dex-type-dd', { open: typeDdOpen }]} id="dex-type-dd">
           <Select.Root
             type="single"
             bind:open={typeDdOpen}
@@ -437,18 +471,18 @@
           {#if appState.dexIdxReady}
             Showing {visible.length} of {filtered.length} species/forms
           {:else}
-            <Spinner class="inline-block align-middle" /> Loading Pokédex…
+            <span class="loading-preview"><Spinner class="inline-block align-middle" /> Loading Pokédex…</span>
           {/if}
         </span>
       </div>
     </div>
 
     <div class="dex-grid" id="dex-grid" aria-busy={!appState.dexIdxReady}>
-      {#if !appState.dexIdxReady}
+      {#if !appState.dexIdxReady && appState.view === 'dex'}
         {#each DEX_BOOT_SKEL_SLOTS as _idx (_idx)}
-          {@html DEX_CARD_SKEL_HTML}
+          {@html skeleton}
         {/each}
-      {:else}
+      {:else if appState.view === 'dex'}
         {#if filtered.length === 0}<Empty.Root class="col-span-full box-border">
             <Empty.Title>No matches found</Empty.Title>
           </Empty.Root>{/if}
@@ -457,102 +491,115 @@
           {@const canCatch = !(p.m || p.nt)}
           {@const caught = canCatch && appState.trkVersion >= 0 && isTrk('mon:' + p.i)}
           {@const sprUrl = spriteVer >= 0 ? spriteFor(p) : BLANK_GIF}
-          <Card size="sm" class={['dex-card relative', { 'trk-done': caught }]}>
+          {@const card = new CardWindow()}
+          <Card
+            size="sm"
+            {@attach card.observe}
+            style={card.height ? `height:${card.height}px` : undefined}
+            class={['dex-card relative', { 'trk-done': caught }]}
+          >
             <Button
               variant="ghost"
               size="auto"
               class="absolute inset-0 z-1 rounded-[inherit] border-0 bg-transparent! focus-visible:outline-offset-[-3px]!"
               aria-label={'View details for ' + p.n}
               aria-haspopup="dialog"
+              onfocus={() => (card.height = 0)}
               onclick={() => openCard(p)}
             ></Button>
-            <div class="dex-card-hdr">
-              <div class="dex-nm">
-                <span class="dex-num">#{String(p.d).padStart(3, '0')}</span>
-                {p.n}
-                {#if p.m}
-                  <Badge variant="outline" class="retype-tag bg-amber-500! text-slate-900!">MEGA</Badge>
-                {/if}
-              </div>
-              <div class="dex-card-hdr-r">
-                <div class="dex-card-types">
-                  {#each p.t as ti (ti)}
-                    <i class="t-img t-bg-{TYPES[ti]?.toLowerCase()}" role="img" aria-label={TYPES[ti]} title={TYPES[ti]}
-                    ></i>
-                  {/each}
-                </div>
-                {#if canCatch}
-                  <Checkbox
-                    class="relative z-2 size-4 cursor-pointer border-solid p-0"
-                    title="Mark as caught"
-                    aria-label={'Mark ' + p.n + ' as caught'}
-                    checked={caught}
-                    onclick={(e) => e.stopPropagation()}
-                    onCheckedChange={(v) => toggleCaught(p, v)}
-                  />
-                {/if}
-              </div>
-            </div>
-
-            <div class="dex-card-body">
-              <img
-                class={shinyView ? 'dex-spr shiny-on' : 'dex-spr'}
-                class:img-shimmer={sprUrl === BLANK_GIF}
-                src={sprUrl}
-                alt="{p.n}{shinyView ? ' (Shiny)' : ''}"
-                width="68"
-                height="68"
-                decoding="async"
-                onerror={(e) => {
-                  (e.currentTarget as HTMLImageElement).style.opacity = '0.2';
-                }}
-              />
-              <div class="flex-1 min-w-0">
-                <div class="dex-cat">{p['ct'] || 'Pokémon'}</div>
-                <div class="dex-abs">
+            {#if !card.height}
+              <div class="dex-card-hdr">
+                <div class="dex-nm">
+                  <span class="dex-num">#{String(p.d).padStart(3, '0')}</span>
+                  {p.n}
                   {#if p.m}
-                    <b>{p.ab[0]}</b> <span class="text-amber-700 dark:text-amber-300 font-bold">· Hold {p['ms']}</span>
-                  {:else}
-                    <b>{p.ab[0]}</b>{#if p.ab[1] && p.ab[1] !== p.ab[0] && p.ab[1] !== '--'}
-                      / <b>{p.ab[1]}</b>{/if}{#if p.ab[2] && p.ab[2] !== '--'}
-                      · <span class="text-violet-600 dark:text-violet-300 whitespace-nowrap">HA: {p.ab[2]}</span>{/if}
+                    <Badge variant="outline" class="retype-tag bg-amber-500! text-slate-900!">MEGA</Badge>
                   {/if}
                 </div>
-                <div class="dex-mini-stats">
-                  {#each ST_LBLS as lb, si (lb)}
-                    <div class="dex-ms"><span>{lb}</span><b>{p.st?.[si]}</b></div>
-                  {/each}
-                </div>
-                <div class="dex-desc-snip">
-                  {p['ds'] || 'View full entry for stats, learnset, evolution tree & locations.'}
+                <div class="dex-card-hdr-r">
+                  <div class="dex-card-types">
+                    {#each p.t as ti (ti)}
+                      <i
+                        class="t-img t-bg-{TYPES[ti]?.toLowerCase()}"
+                        role="img"
+                        aria-label={TYPES[ti]}
+                        title={TYPES[ti]}
+                      ></i>
+                    {/each}
+                  </div>
+                  {#if canCatch}
+                    <Checkbox
+                      class="relative z-2 size-4 cursor-pointer border-solid p-0"
+                      title="Mark as caught"
+                      aria-label={'Mark ' + p.n + ' as caught'}
+                      checked={caught}
+                      onclick={(e) => e.stopPropagation()}
+                      onCheckedChange={(v) => toggleCaught(p, v)}
+                    />
+                  {/if}
                 </div>
               </div>
-            </div>
 
-            <div class="dex-card-foot">
-              <span>
-                BST <b>{p.st?.[6] ?? 0}</b>
-                {#if bstDelta !== 0}
-                  <span
-                    class={[
-                      'font-extrabold',
-                      bstDelta > 0 ? 'text-green-700 dark:text-green-400' : 'text-red-600 dark:text-red-400',
-                    ]}
-                  >
-                    ({bstDelta > 0 ? '+' : ''}{bstDelta})
-                  </span>
-                {/if}
-                · {p['ml'] ?? (p.ls ? p.ls.length : 0)} Mvs
-              </span>
-              <span class="dex-card-cta">Details →</span>
-            </div>
+              <div class="dex-card-body">
+                <img
+                  class={['dex-spr', { 'shiny-on': shinyView, 'img-shimmer': sprUrl === BLANK_GIF }]}
+                  src={sprUrl}
+                  alt="{p.n}{shinyView ? ' (Shiny)' : ''}"
+                  width="68"
+                  height="68"
+                  decoding="async"
+                  onerror={(e) => {
+                    (e.currentTarget as HTMLImageElement).style.opacity = '0.2';
+                  }}
+                />
+                <div class="flex-1 min-w-0">
+                  <div class="dex-cat">{p['ct'] || 'Pokémon'}</div>
+                  <div class="dex-abs">
+                    {#if p.m}
+                      <b>{p.ab[0]}</b>
+                      <span class="text-amber-700 dark:text-amber-300 font-bold">· Hold {p['ms']}</span>
+                    {:else}
+                      <b>{p.ab[0]}</b>{#if p.ab[1] && p.ab[1] !== p.ab[0] && p.ab[1] !== '--'}
+                        / <b>{p.ab[1]}</b>{/if}{#if p.ab[2] && p.ab[2] !== '--'}
+                        · <span class="text-violet-600 dark:text-violet-300 whitespace-nowrap">HA: {p.ab[2]}</span>{/if}
+                    {/if}
+                  </div>
+                  <div class="dex-mini-stats">
+                    {#each ST_LBLS as lb, si (lb)}
+                      <div class="dex-ms"><span>{lb}</span><b>{p.st?.[si]}</b></div>
+                    {/each}
+                  </div>
+                  <div class="dex-desc-snip">
+                    {p['ds'] || 'View full entry for stats, learnset, evolution tree & locations.'}
+                  </div>
+                </div>
+              </div>
+
+              <div class="dex-card-foot">
+                <span>
+                  BST <b>{p.st?.[6] ?? 0}</b>
+                  {#if bstDelta !== 0}
+                    <span
+                      class={[
+                        'font-extrabold',
+                        bstDelta > 0 ? 'text-green-700 dark:text-green-400' : 'text-red-600 dark:text-red-400',
+                      ]}
+                    >
+                      ({bstDelta > 0 ? '+' : ''}{bstDelta})
+                    </span>
+                  {/if}
+                  · {p['ml'] ?? (p.ls ? p.ls.length : 0)} Mvs
+                </span>
+                <span class="dex-card-cta">Details →</span>
+              </div>
+            {/if}
           </Card>
         {/each}
       {/if}
     </div>
 
     {#if appState.view === 'dex' && hasMore}
-      <div bind:this={boundary} class="flex justify-center py-5">
+      <div {@attach observeEnd} class="flex justify-center py-5">
         <Button variant="outline" aria-controls="dex-grid" onclick={loadNextAndFocus}>Load more Pokémon</Button>
       </div>
     {/if}

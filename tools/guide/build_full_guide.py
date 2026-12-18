@@ -4477,9 +4477,9 @@ def main() -> None:
                 '<div class="cp-box cp-gym">'
                 '<div class="cp-hdr">🕸 Castelia Gym Maze (<code>B1</code>)</div>'
                 '<ol class="cp-steps">'
-                '<li><b>1F Entrance:</b> Talk to Clyde for Fresh Water &amp; Burgh’s Mega Scizor briefing, then step into the <b>center white cocoon</b> to launch up to 2F.</li>'
-                '<li><b>2F Web Platforms:</b> Walk along the silk bridges past the first Harlequins — take the <b>left cocoon</b> to clear the west platform, or cross right into the <b>far-right upper cocoon</b> to ascend to 3F.</li>'
-                '<li><b>3F → Burgh’s Studio:</b> Follow the elevated web walkway to the <b>central golden cocoon</b> — it fires you directly onto Burgh’s art studio floor (Cap Lv 24, Mega Scizor → <b>Scizorite</b>!).</li>'
+                '<li>Ride the middle cocoon to 2F, then take the right one to 3F.</li>'
+                '<li>Jack’s cocoon drops you back to 1F. Enter Gary’s cocoon from the right, then the west cocoon from the left.</li>'
+                '<li><a href="#zone-29" class="ak-link">Follow the five rides to Burgh →</a></li>'
                 '</ol></div>'
                 '</div>'
             )
@@ -10385,6 +10385,7 @@ def main() -> None:
         ('Stat Items',              'stat',   '💊 STAT / TRAINING','#166534', '#dcfce7'),
     ]
     key_item_rows: list[str] = []
+    key_item_ids: set[str] = set()
     ki_counts: dict[str, int] = defaultdict(int)
     for _sec_nm, _ckey, _clbl, _ccol, _cbg in _KI_CAT_META:
         for _ki_idx, _kr in enumerate(_official_extras.get('key_items', {}).get(_sec_nm, [])):
@@ -10399,6 +10400,7 @@ def main() -> None:
             _q = f'{_inm} {_iwhere} {_ireq} {_sec_nm} {_clbl}'.lower()
             _trk_id = f'ki_app:{_ckey}:{_ik}'
             ki_counts[_ckey] += 1
+            key_item_ids.add(_ik)
             _ki_id_attr = f' id="ki-{html.escape(_ik)}"'
             key_item_rows.append(
                 f'<article class="ki-card clk-card"{_ki_id_attr} data-item-link="{html.escape(_ik)}" data-kcat="{_ckey}" data-q="{html.escape(_q)}">'
@@ -10775,7 +10777,11 @@ def main() -> None:
             head = raw_s.split('||', 1)[0]
             tip = raw_s.split('||', 1)[1] if '||' in raw_s else ''
             anc = ''
-            if head.startswith(('🎁', '🥚')):
+            # Form changes name the required tool before the dash.
+            tool = norm_key(head.split(' — ', 1)[0])
+            if tool in key_item_ids:
+                anc = f'ki-{tool}'
+            elif head.startswith(('🎁', '🥚')):
                 _g_cands = gift_anchors_list_by_sp.get((sp_k, fm_i), [])
                 if len(_g_cands) > 1:
                     _hl = (head + ' ' + tip).lower()
