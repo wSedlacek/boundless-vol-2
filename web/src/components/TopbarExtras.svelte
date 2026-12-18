@@ -32,7 +32,6 @@
   }
 
   interface MiniProfileSummary {
-    source: string;
     trainer: string;
     firstLeague: boolean;
     johtoLeague: boolean;
@@ -44,7 +43,6 @@
 
   function readInitialSummary(): MiniProfileSummary {
     const empty: MiniProfileSummary = {
-      source: 'manual',
       trainer: '',
       firstLeague: false,
       johtoLeague: false,
@@ -62,7 +60,6 @@
 
         if (pf && (pf.trainer || (pf.caughtIds && pf.caughtIds.length > 0))) {
           return {
-            source: pf.source || 'manual',
             trainer: pf.trainer || '',
             firstLeague: Boolean(pf.firstLeague),
             johtoLeague: Boolean(pf.johtoLeague),

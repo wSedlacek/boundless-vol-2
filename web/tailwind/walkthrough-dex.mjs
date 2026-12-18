@@ -16,7 +16,7 @@ export default [
   [
     '.cover',
     // min-height keeps difficulty cards from jumping if CTA/font metrics differ slightly SSR↔hydrate.
-    '[background:radial-gradient(circle_at_80%_20%,_rgba(251,191,36,.22)_0%,_transparent_42%),_radial-gradient(circle_at_80%_20%,_#1e3a8a_0%,_#0f172a_55%,_#020617_100%)] relative overflow-clip isolate px-9 pt-9 pb-8 text-white [border-bottom:6px_solid_var(--gold)] min-h-[320px]',
+    '[background:radial-gradient(circle_at_80%_20%,_rgba(251,191,36,.22)_0%,_transparent_42%),_radial-gradient(circle_at_80%_20%,_#1e3a8a_0%,_#0f172a_55%,_#020617_100%)] shrink-0 relative overflow-clip isolate px-9 pt-9 pb-8 text-white [border-bottom:6px_solid_var(--gold)] min-h-[320px]',
   ],
   [
     '.cover-compass',

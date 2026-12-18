@@ -8589,7 +8589,8 @@ export function mountGuideEngine() {
         : pb?.source === 'save'
           ? `💾 Synced from Save File${pb.trainer ? ' · ' + esc(pb.trainer) : ''}`
           : 'Saved Automatically in Browser localStorage';
-    const syncBtnLbl = pb && pb.source !== 'manual' ? '📡 Manage Sync' : '📡 3DS LiveSync / .sav →';
+    const syncBtnLbl =
+      pb?.source === 'save' || pb?.source === 'livesync' ? '📡 Manage Sync' : '📡 3DS LiveSync / .sav →';
     const topBannerHtml =
       `<div class="trk-dash-top">` +
       `<div class="trk-dash-hdr"><div><div class="trk-dash-meta"><span class="trk-dash-eyebrow">${syncEyebrow}</span>` +

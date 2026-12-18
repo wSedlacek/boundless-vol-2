@@ -194,7 +194,7 @@ export function initProfileEngine(deps) {
 
     // Persistent Profile State
     const PF = {
-      source: 'manual', // 'manual' | 'save' | 'livesync'
+      source: null,
       trainer: null,
       tid: null,
       sid: null,
@@ -247,6 +247,7 @@ export function initProfileEngine(deps) {
           const parsed = JSON.parse(s);
           if (parsed && typeof parsed === 'object') {
             Object.assign(PF, parsed);
+            if (PF.source !== 'save' && PF.source !== 'livesync') PF.source = null;
           }
         }
       } catch {}
@@ -4174,7 +4175,7 @@ export function initProfileEngine(deps) {
 
     function pfResetSyncedData(opts) {
       const hadSynced =
-        PF.source !== 'manual' ||
+        PF.source != null ||
         PF.trainer != null ||
         PF.tid != null ||
         (PF.caughtIds && PF.caughtIds.length) ||
@@ -4190,7 +4191,7 @@ export function initProfileEngine(deps) {
       if (opts?.onlyIfSynced && !hadSynced) {
         return;
       }
-      PF.source = 'manual';
+      PF.source = null;
       PF.trainer = null;
       PF.tid = null;
       PF.sid = null;
@@ -4235,7 +4236,7 @@ export function initProfileEngine(deps) {
     window.pfClearSyncedData = function pfClearSyncedData() {
       confirmation.current = {
         title: 'Clear imported data?',
-        message: 'Clear imported save / LiveSync data from Profile? Manual guide checkboxes stay intact.',
+        message: 'Clear imported save / LiveSync data from Profile? Your guide progress will stay intact.',
         action: 'Clear data',
         accept: pfResetSyncedData,
       };
@@ -4270,6 +4271,7 @@ export function initProfileEngine(deps) {
     }
 
     function pfRenderHeaderCard() {
+      document.documentElement.toggleAttribute('data-has-trainer', Boolean(PF.source));
       const fmtTime = (s) => {
         if (!s) {
           return ' - ';
@@ -4285,7 +4287,7 @@ export function initProfileEngine(deps) {
         }
       };
       set('pf-tc-ava', PF.gender === 1 ? '🎀' : '🧢');
-      set('pf-tc-name', PF.trainer || 'Manual Checklist Profile');
+      set('pf-tc-name', (PF.source && PF.trainer) || 'Trainer Profile');
       set('pf-kv-tid', PF.tid == null ? ' - ' : String(PF.tid).padStart(5, '0'));
       set('pf-kv-time', fmtTime(PF.playSeconds));
       set('pf-kv-money', PF.money == null ? ' - ' : '₽' + PF.money.toLocaleString());
@@ -4302,13 +4304,14 @@ export function initProfileEngine(deps) {
       document.querySelector('#pf-star-j')?.classList.toggle('on', Boolean(PF.johtoLeague));
       const pill = document.querySelector('#pf-source-pill');
       if (pill) {
+        pill.hidden = !PF.source;
         pill.className = `pf-pill ${PF.source === 'livesync' ? 'is-ok' : PF.source === 'save' ? 'is-warn' : ''}`;
         pill.textContent =
-          PF.source === 'livesync' ? '📡 3DS LiveSync' : PF.source === 'save' ? '💾 Save Imported' : 'Manual Checklist';
+          PF.source === 'livesync' ? '📡 3DS LiveSync' : PF.source === 'save' ? '💾 Save Imported' : '';
       }
       const clr = document.querySelector('#pf-clear-sync-btn');
       if (clr) {
-        clr.hidden = PF.source === 'manual';
+        clr.hidden = !PF.source;
       }
       const sub = document.querySelector('#pf-tc-sub');
       if (sub) {
@@ -4316,8 +4319,8 @@ export function initProfileEngine(deps) {
           PF.source === 'livesync'
             ? 'Live connected to 3DS C-Gear · Pokédex, Party, Boxes, Badges & Location sync automatically'
             : PF.source === 'save'
-              ? 'Synced from Boundless Black 2 save file · Combined seamlessly with your manual guide checks'
-              : 'Connect 3DS LiveSync or import a .sav/.dsv/.srm save file to auto-sync your Trainer Card & progress';
+              ? 'Imported from your Boundless Black 2 save file'
+              : '';
       }
     }
 
@@ -4382,7 +4385,7 @@ export function initProfileEngine(deps) {
         });
       }
       return {
-        source: PF.source || 'manual',
+        source: PF.source,
         trainer: PF.trainer || '',
         caughtCount: caught.size,
         seenCount: seen.size,
@@ -7600,7 +7603,7 @@ export function initProfileEngine(deps) {
         pfToast('Import a .sav file or run a wireless 3DS backup first.', 'warn');
         return;
       }
-      if (!(await pfSaveBackupBytes(_lastRawSaveBytes, `${PF.trainer || 'manual'}.sav`))) {
+      if (!(await pfSaveBackupBytes(_lastRawSaveBytes, `${PF.trainer || 'trainer'}.sav`))) {
         pfToast(t('error.indexedDb'), 'warn');
         return;
       }

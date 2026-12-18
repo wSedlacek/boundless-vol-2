@@ -35,12 +35,12 @@ export const syncShell = `
           <div class="pf-tc-top flex items-center justify-between gap-2.5 flex-wrap mb-[11px]">
             <div class="pf-tc-id">
               <span class="pf-tc-ava pf-sk"></span>
-              <div><div class="pf-tc-name"><span class="pf-sk text-transparent">Manual Checklist Profile</span>
+              <div><div class="pf-tc-name"><span class="pf-sk text-transparent">Trainer Profile</span>
                 <span class="pf-tc-stars inline-flex gap-1 invisible"><span class="pf-star">U★</span><span class="pf-star">J★</span></span></div>
-                <div class="pf-tc-sub invisible">Connect 3DS LiveSync or import a .sav/.dsv/.srm save file to auto-sync your Trainer Card &amp; progress</div>
+                <div class="pf-tc-sub invisible">Imported from your Boundless Black 2 save file</div>
               </div>
             </div>
-            <div class="pf-sk w-43 h-5"></div>
+            <div class="pf-sk pf-tc-actions w-43 h-5"></div>
           </div>
           <div class="pf-tc-meta grid grid-cols-[repeat(5,_minmax(0,_1fr))] gap-2">${stats}</div>
         </div>

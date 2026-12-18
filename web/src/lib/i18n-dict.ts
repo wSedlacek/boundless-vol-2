@@ -154,14 +154,6 @@ export const PHRASE_DICT: Record<string, LangRow> = {
   'card png': { fr: 'Carte PNG', it: 'Scheda PNG', es: 'Tarjeta PNG', ja: 'カードPNG' },
 
   // Overview & Sync
-  'manual checklist profile': {
-    fr: 'Profil Liste Manuelle',
-    it: 'Profilo Checklist Manuale',
-    es: 'Perfil de Lista Manual',
-    ja: '手動チェックリストプロフィール',
-  },
-  'manual checklist': { fr: 'Liste Manuelle', it: 'Checklist Manuale', es: 'Lista Manual', ja: '手動モード' },
-  'manual mode': { fr: 'Mode Manuel', it: 'Modalità Manuale', es: 'Modo Manual', ja: '手動モード' },
   'trainer id': { fr: 'ID Dresseur', it: 'ID Allenatore', es: 'ID Entrenador', ja: 'トレーナーID' },
   'play time': { fr: 'Temps de jeu', it: 'Tempo di gioco', es: 'Tiempo de juego', ja: 'プレイ時間' },
   money: { fr: 'Argent', it: 'Soldi', es: 'Dinero', ja: 'おこづかい' },

@@ -36,6 +36,13 @@ async function measure({ path, menu, direct }) {
     await new Promise(requestAnimationFrame);
     const root = document.getElementById('view-' + view);
     if (!root || root.hidden) continue;
+    // This matrix starts without an imported save or LiveSync session.
+    if (path === '/tools/sync') {
+      const card = root.querySelector('#pf-trainer-card');
+      if (card?.offsetHeight && card.innerText.trim() !== 'Trainer Profile') {
+        issues.add('disconnected profile exposed trainer data');
+      }
+    }
     // The outgoing and incoming pages have different geometry by design. Begin
     // observing reflow after the swap paints, with frame one already measured.
     if (!direct && samples === 1) observer.observe({ type: 'layout-shift' });

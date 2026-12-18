@@ -1805,7 +1805,7 @@ export function initProfileEnhancements(ctx: ProfileEnhCtx): {
     window.dispatchEvent(
       new CustomEvent('bb2:profile-summary', {
         detail: {
-          source: PF.source || 'manual',
+          source: PF.source ?? null,
           trainer: PF.trainer || '',
           firstLeague: Boolean(PF.firstLeague),
           johtoLeague: Boolean(PF.johtoLeague),

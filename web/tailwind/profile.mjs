@@ -120,6 +120,10 @@ export default [
   ['html[data-theme="dark"] .pf-profile-tab', 'text-[#8b8b96]'],
   ['html[data-theme="dark"] .pf-profile-tab:hover', 'text-zinc-100 [background:rgba(255,_255,_255,_0.04)]'],
   ['html[data-theme="dark"] .pf-profile-tab.active', 'bg-[#1c1c24] text-zinc-50 [box-shadow:none]'],
+  // Without a save or LiveSync, the card is just a link to Trainer Profile.
+  ['html:not([data-has-trainer]) .pf-tc :is(.pf-tc-meta, .pf-tc-sub, .pf-tc-stars, .pf-tc-actions)', 'hidden!'],
+  ['html:not([data-has-trainer]) .pf-tc .pf-tc-top', 'mb-0!'],
+  ['html:not([data-has-trainer]) .pf-tc .pf-tc-id', 'w-full after:content-["→"] after:text-emerald-500'],
   ['.pf-tc-id', 'flex items-center gap-[11px]'],
   [
     '.pf-tc-ava',

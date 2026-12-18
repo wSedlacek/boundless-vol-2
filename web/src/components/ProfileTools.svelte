@@ -47,15 +47,13 @@
           </div>
           <div>
             <div class="pf-tc-name">
-              <span id="pf-tc-name">Manual Checklist Profile</span>
+              <span id="pf-tc-name">Trainer Profile</span>
               <span class="pf-tc-stars inline-flex gap-1">
                 <span class="pf-star" id="pf-star-u" title="Unova Champion Cleared">U★</span>
                 <span class="pf-star" id="pf-star-j" title="Johto Champion Cleared">J★</span>
               </span>
             </div>
-            <div class="pf-muted pf-tc-sub" id="pf-tc-sub">
-              Connect 3DS LiveSync or import a save file to auto-sync your Trainer Card &amp; progress
-            </div>
+            <div class="pf-muted pf-tc-sub" id="pf-tc-sub"></div>
           </div>
         </div>
         <div
@@ -68,7 +66,7 @@
             event.stopPropagation();
           }}
         >
-          <Badge variant="outline" class="pf-pill" id="pf-source-pill">Manual Mode</Badge>
+          <Badge variant="outline" class="pf-pill" id="pf-source-pill" hidden></Badge>
           <Button
             variant="ghost"
             size="auto"
@@ -276,7 +274,9 @@
             class="pf-ls-msg text-[11px] font-semibold text-slate-600 leading-[1.3] [display:-webkit-box] [-webkit-line-clamp:2] [-webkit-box-orient:vertical] overflow-hidden"
             id="ls-msg"
           >
-            Ready · Tap Connect to find pokebw.local on Wi-Fi, scan QR, or enter IP / Cloud Token
+            {location.protocol === 'https:'
+              ? 'Ready · Tap Connect to find pokebw.local on Wi-Fi, scan QR, or enter IP / Cloud Token'
+              : 'Ready · Ensure 3DS & browser are on the same Wi-Fi'}
           </span>
         </div>
       </Card>
