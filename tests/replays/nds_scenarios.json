@@ -23,6 +23,36 @@
         "min_shots": 3
       }
     },
+    "nds-party-rename": {
+      "description": "Tap the nickname in Summary, rename the starter FIN, then tap the nickname, cancel the edit and check FIN in Summary and Party.",
+      "save": "boundless-route19-starter",
+      "variant": "redux",
+      "tags": ["nds", "party", "menus"],
+      "crop": "both",
+      "cols": 3,
+      "steps": [
+        {"boot": "continue"},
+        {"tap": "X", "gap": 60},
+        {"touch": [64, 48], "gap": 100},
+        {"touch": [50, 30], "gap": 50},
+        {"touch": [180, 84], "gap": 120},
+        {"shot": "info"},
+        {"touch": [182, 8], "gap": 140},
+        {"shot": "keyboard"},
+        {"touch": [111, 52], "gap": 15},
+        {"touch": [159, 52], "gap": 15},
+        {"touch": [79, 76], "gap": 15},
+        {"touch": [202, 171], "gap": 120},
+        {"shot": "renamed"},
+        {"touch": [182, 8], "gap": 140},
+        {"shot": "second_edit"},
+        {"touch": [202, 171], "gap": 140},
+        {"shot": "cancelled"},
+        {"tap": "B", "gap": 100},
+        {"shot": "party"}
+      ],
+      "assert": {"no_black": true, "min_shots": 6}
+    },
     "nds-pokedex-moves-close": {
       "description": "Check all six category icons through Close press and fade. The first black frame should contain no sprites.",
       "save": "boundless-route19-starter",

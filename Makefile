@@ -154,6 +154,7 @@ base-roms:
 PAYLOAD_OBJS := $(EXTRA_PAYLOAD_OBJS) \
 	build/trampolines.o \
 	build/battle_scan.o \
+	build/party_rename.o \
 	build/difficulty_rules.o \
 	build/overworld_qol.o \
 	build/quick_save.o \
@@ -168,7 +169,7 @@ PAYLOAD_OBJS := $(EXTRA_PAYLOAD_OBJS) \
 	build/bw1_trainers.o \
 	build/item_restore.o
 
-build/battle_scan.o: src/battle_scan.c src/bw2_addrs.h
+build/battle_scan.o build/party_rename.o: build/%.o: src/%.c src/bw2_addrs.h
 	@mkdir -p build
 	$(ARM_CC) $(PAYLOAD_CFLAGS) -c $< -o $@
 

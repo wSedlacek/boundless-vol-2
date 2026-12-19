@@ -437,6 +437,16 @@ LAYER1_FEATURES: tuple[FeaturePatch, ...] = (
         ),
     ),
     FeaturePatch(
+        id='party_rename',
+        name='Party Rename',
+        source='src/party_rename.c',
+        ov_bl_hooks=(
+            (207, 0x021B4004, 'Hook_Rename_Touch', 0x021B41E0),
+            (12, 0x0215B69C, 'Hook_Rename_Open', 0x02016A98),
+            (12, 0x0215B6A8, 'Hook_Rename_Wait', 0x02016AD4),
+        ),
+    ),
+    FeaturePatch(
         id='capture_swap',
         name='Post-Capture Full-Party Swap',
         source='src/capture_swap.c',
