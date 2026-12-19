@@ -1,27 +1,33 @@
 #!/usr/bin/env python3
-"""Audit every species' overworld temperament for Aggressive Overworld Encounters.
+"""Audit every species' overworld temperament for Overworld Encounters.
 
-Each species gets one of four tiers:
+Each species gets one of seven tiers centered on calm (3):
 
-  0 calm        never chases the player
-  1 territorial chases if its level >= lead level - 3 (spots you within 3 tiles)
-  2 aggressive  chases if its level >= lead level - 7 (4 tiles)
-  3 ferocious   chases if its level >= lead level - 15 (5 tiles)
+  0 timid       (-3) flees readily (sight 5; flees when lead >= wild - 5)
+  1 shy         (-2) skittish (sight 4; flees when lead >= wild + 1)
+  2 wary        (-1) cautious (sight 3; flees when lead >= wild + 5)
+  3 calm        ( 0) placid / unbothered / static legendary: never chases or flees
+  4 territorial (+1) sight 3; chases if wild >= lead - 3, flees if lead >= wild + 12
+  5 aggressive  (+2) sight 4; chases if wild >= lead - 7, flees if lead >= wild + 20
+  6 ferocious   (+3) sight 5; chases if wild >= lead - 15, never flees
+
+(At runtime each spawned individual also gets a stable PID-derived personality offset.)
 
 The tier comes from evidence, then hand-curated overrides:
 
   * Pokédex text from every game (research/pokedex_entries_db.json): cue phrases for
-    aggression (vicious, territorial, attacks, hunts ...) and calmness (timid, gentle,
-    docile, runs away ...). Each unique entry counts once.
-  * The ROM's abilities (Intimidate, Moxie, Strong Jaw ... vs Run Away, Healer ...)
-    and types (Dark, Fighting, Dragon vs Fairy).
+    aggression (vicious, territorial, attacks, hunts ...), calmness/placidity (gentle,
+    lazy, sleeps ...), and fear/skittishness (timid, cowardly, runs away, flees ...).
+    Each unique entry counts once.
+  * The ROM's abilities (Intimidate, Moxie, Strong Jaw ... vs Run Away, Wimp Out,
+    Rattled vs Oblivious, Truant, Healer ...) and types (Dark, Fighting, Dragon vs Fairy).
   * Legendary, Mythical, Ultra Beast and Paradox species are always calm: they are
     static encounters, never roaming overworld spawns.
   * OVERRIDES below, each with a reason, for species whose reputation the text misses.
 
 Outputs (both checked in, so building the ROM does not need this script):
   data/ow_temperament.json   per-species tier, score and reasons (reviewable)
-  src/ow_temperament.h       packed 2-bit table indexed by internal species id
+  src/ow_temperament.h       packed 4-bit table indexed by internal species id
 
 Usage:
   .venv/bin/python3 tools/ow_temperament.py [--rom roms/boundless_black2_enhanced.nds]
@@ -41,7 +47,8 @@ HEADER_OUT = ROOT / 'src' / 'ow_temperament.h'
 DEX_DB = ROOT / 'research' / 'pokedex_entries_db.json'
 TABLE_LEN = 1086  # internal species ids 0..1085
 
-TIER_NAMES = ['calm', 'territorial', 'aggressive', 'ferocious']
+TIER_NAMES = ['timid', 'shy', 'wary', 'calm', 'territorial', 'aggressive', 'ferocious']
+CALM_IDX = 3
 
 # ---------------------------------------------------------------------------
 # Pokédex text cues. (pattern, weight). Patterns are matched case-insensitively
@@ -104,6 +111,30 @@ CALM_ABILITIES = {
     'early bird': -1, 'comatose': -2, 'curious medicine': -2, 'hospitality': -2, 'gluttony': -1,
     'cheek pouch': -1, 'fluffy': -1, 'shield dust': -1, 'leaf guard': -1, 'harvest': -1,
 }
+FEAR_CUES = [
+    (r'\btimid', 3), (r'\bcowardly', 3), (r'\bskittish', 3), (r'\bfearful', 3),
+    (r'\bteleports? away', 3), (r'\bfrightened', 2), (r'\bscared', 2), (r'\bnervous', 2),
+    (r'\bshy\b', 2), (r'\bstartled', 2), (r'\bpanics?\b', 2), (r'\bafraid', 2), (r'\bmeek', 2),
+    (r'(?<!foes )(?<!foe )(?<!enemies )(?<!opponents )(?<!predators )\bruns? away', 3),
+    (r'(?<!foes )(?<!foe )(?<!enemies )(?<!opponents )(?<!predators )\bflees?\b', 3),
+    (r'\bhides? (?:from|when|if|in|under|behind|away)', 2),
+    (r'\bescapes? (?:from|at|by)', 2), (r'\bwary\b', 1), (r'\bcautious', 1),
+]
+PLACID_CUES = [
+    (r'\blazy', 3), (r'\bsluggish', 3), (r'\bsleeps? (?:all|most|for|through)', 3),
+    (r'\bdozes?', 2), (r'\bnaps?\b', 2), (r'\bobedient', 2), (r'\bfond of people', 3),
+    (r'\bloves? people', 3), (r'\bhelps? (?:people|lost|those)', 3), (r'\bheals? (?:the |people|others)', 2),
+    (r'\bcalm\b', 2), (r'\bcarefree', 2), (r'\beasygoing', 2), (r'\bmellow', 2),
+    (r'\bdim[- ]witted', 3), (r'\boblivious', 3), (r'\bimmobile', 3), (r'\bhardens? its shell', 3),
+]
+FEAR_ABILITIES = {
+    'run away': 3, 'wimp out': 4, 'rattled': 3, 'emergency exit': 2, 'anticipation': 1,
+}
+PLACID_ABILITIES = {
+    'oblivious': 3, 'truant': 3, 'slow start': 3, 'comatose': 3, 'unaware': 2,
+    'healer': 2, 'hospitality': 2, 'own tempo': 2, 'simple': 1, 'regenerator': 1,
+}
+
 TYPE_NAMES = ['Normal', 'Fighting', 'Flying', 'Poison', 'Ground', 'Rock', 'Bug', 'Ghost', 'Steel',
               'Fire', 'Water', 'Grass', 'Electric', 'Psychic', 'Ice', 'Dragon', 'Dark', 'Fairy']
 TYPE_WEIGHT = {'Fighting': 2, 'Dark': 2, 'Dragon': 1, 'Fairy': -2, 'Psychic': -1}
@@ -309,11 +340,58 @@ STAGE_AUDIT: dict[int, dict[str, list[int]]] = {
 }
 
 
+# Curated fear/placidity tiers applied to species classified as non-aggressive (calm):
+#   -3 timid, -2 shy, -1 wary, 0 calm (explicitly unbothered / placid / lazy / cocoon).
+FEAR_AUDIT: dict[int, dict[str, list[int]]] = {
+    -3: {
+        'Famously flighty or cowardly; bolts on sight': [
+            63, 165, 172, 173, 174, 175, 191, 206, 280, 293, 298, 300, 349, 360,
+            433, 438, 440, 570, 664, 677, 742, 746, 767, 816, 829, 840, 848, 856,
+            868, 872, 924, 960, 999,
+        ],
+    },
+    -2: {
+        'Skittish or shy; flees from stronger trainers': [
+            10, 13, 25, 35, 36, 39, 43, 48, 77, 84, 133, 155, 161, 176, 187, 216,
+            231, 265, 290, 311, 312, 333, 401, 406, 415, 417, 420, 427, 458, 504,
+            531, 546, 548, 572, 585, 587, 659, 669, 678, 702, 704, 731, 743, 753,
+            755, 761, 764, 831, 832, 921, 928, 951, 955, 982,
+        ],
+    },
+    -1: {
+        'Cautious wild critter; flees when clearly outleveled': [
+            16, 27, 29, 30, 37, 46, 50, 54, 60, 69, 102, 116, 118, 120, 162, 163,
+            170, 177, 179, 183, 188, 190, 220, 222, 225, 255, 258, 263, 270, 273,
+            278, 283, 285, 313, 314, 315, 325, 327, 352, 361, 363, 366, 370, 399,
+            418, 422, 428, 431, 449, 456, 519, 522, 527, 535, 540, 542, 556, 573,
+            574, 580, 582, 586, 590, 613, 616, 660, 672, 682, 684, 686, 694, 705,
+            736, 751, 777, 819, 824, 835, 845, 915, 925, 926, 938, 940, 963,
+        ],
+    },
+    0: {
+        'Placid, lazy, sleepy or immobile; never flees': [
+            11, 14, 79, 80, 81, 82, 108, 113, 129, 131, 132, 137, 143, 149, 185,
+            194, 195, 199, 201, 202, 213, 233, 241, 242, 266, 268, 287, 289, 299,
+            320, 321, 322, 324, 337, 338, 343, 344, 412, 423, 436, 437, 446, 462,
+            463, 474, 476, 517, 518, 541, 564, 568, 569, 577, 578, 579, 594, 599,
+            600, 615, 622, 665, 706, 707, 712, 713, 765, 771, 775, 780, 837, 838,
+            839, 871, 874, 875, 876, 884, 980,
+        ],
+    },
+}
+
+FEAR_OVERRIDES: dict[int, tuple[int, str]] = {}
+
+
 def _apply_wild_audit() -> None:
     for tier, groups in [*WILD_AUDIT.items(), *STAGE_AUDIT.items()]:
         for reason, dexes in groups.items():
             for d in dexes:
                 OVERRIDES[d] = (tier, reason)
+    for ftier, groups in FEAR_AUDIT.items():
+        for reason, dexes in groups.items():
+            for d in dexes:
+                FEAR_OVERRIDES[d] = (ftier, reason)
 
 
 _apply_wild_audit()
@@ -351,6 +429,42 @@ def text_score(texts: list[str], name: str = '') -> tuple[float, list[str], list
     return total / n * 3.0, top(hit_pos), top(hit_neg)
 
 
+def fear_text_score(texts: list[str], name: str = '') -> tuple[float, list[str]]:
+    """Net fear vs placidity score from Pokédex entries for non-aggressive species."""
+    total = 0.0
+    own = re.compile(re.escape(name.lower()) + r"\w*") if name else None
+    hits: dict[str, int] = {}
+    for t in texts:
+        lt = t.lower()
+        if own:
+            lt = own.sub(' ', lt)
+        fear = 0
+        placid = 0
+        for pat, w in FEAR_CUES:
+            m = re.search(pat, lt)
+            if m:
+                fear = max(fear, w)
+                hits[m.group(0)] = hits.get(m.group(0), 0) + 1
+        for pat, w in PLACID_CUES:
+            if re.search(pat, lt):
+                placid = max(placid, w)
+        total += fear - placid
+    n = max(1, len(texts))
+    top = [k for k, _ in sorted(hits.items(), key=lambda kv: -kv[1])[:4]]
+    return total / n * 4.0, top
+
+
+def classify_fear(score: float) -> int:
+    """Return signed tier in {-3, -2, -1, 0} for a non-aggressive species."""
+    if score >= 4.0:
+        return -3
+    if score >= 2.0:
+        return -2
+    if score >= 0.6:
+        return -1
+    return 0
+
+
 def classify(score: float) -> int:
     if score >= 4.0:
         return 3
@@ -362,9 +476,9 @@ def classify(score: float) -> int:
 
 
 def pack(tiers: list[int]) -> bytes:
-    out = bytearray((len(tiers) + 3) // 4)
+    out = bytearray((len(tiers) + 1) // 2)
     for i, t in enumerate(tiers):
-        out[i >> 2] |= (t & 3) << ((i & 3) * 2)
+        out[i >> 1] |= (t & 0xF) << ((i & 1) * 4)
     return bytes(out)
 
 
@@ -375,14 +489,21 @@ def render_header(tiers: list[int]) -> str:
         lines.append('    ' + ' '.join(f'0x{b:02X},' for b in data[i:i + 16]))
     return (
         '// Generated by tools/ow_temperament.py from data/ow_temperament.json. Do not edit.\n'
-        '// Overworld temperament per internal species id, 2 bits each (little-endian within a byte):\n'
-        '//   0 calm, 1 territorial, 2 aggressive, 3 ferocious.\n'
+        '// Overworld temperament per internal species id, 4 bits each (little-endian within a byte):\n'
+        '//   0 timid, 1 shy, 2 wary, 3 calm, 4 territorial, 5 aggressive, 6 ferocious.\n'
         '#ifndef OW_TEMPERAMENT_H\n#define OW_TEMPERAMENT_H\n\n#include <stdint.h>\n\n'
-        f'#define OW_TEMPERAMENT_COUNT {len(tiers)}u\n\n'
+        f'#define OW_TEMPERAMENT_COUNT {len(tiers)}u\n'
+        '#define OW_TEMP_TIMID       0u\n'
+        '#define OW_TEMP_SHY         1u\n'
+        '#define OW_TEMP_WARY        2u\n'
+        '#define OW_TEMP_CALM        3u\n'
+        '#define OW_TEMP_TERRITORIAL 4u\n'
+        '#define OW_TEMP_AGGRESSIVE  5u\n'
+        '#define OW_TEMP_FEROCIOUS   6u\n\n'
         'static const uint8_t s_ow_temperament[] = {\n' + '\n'.join(lines) + '\n};\n\n'
         'static inline uint32_t ow_species_temperament(uint32_t species) {\n'
-        '    if (species >= OW_TEMPERAMENT_COUNT) return 0u;\n'
-        '    return (s_ow_temperament[species >> 2] >> ((species & 3u) * 2u)) & 3u;\n'
+        '    if (species >= OW_TEMPERAMENT_COUNT) return OW_TEMP_CALM;\n'
+        '    return (s_ow_temperament[species >> 1] >> ((species & 1u) * 4u)) & 0xFu;\n'
         '}\n\n#endif\n'
     )
 
@@ -393,7 +514,7 @@ def write_header(tiers: list[int]) -> None:
 
 def tiers_from_json() -> list[int]:
     doc = json.loads(JSON_OUT.read_text(encoding='utf-8'))
-    tiers = [0] * TABLE_LEN
+    tiers = [CALM_IDX] * TABLE_LEN
     for row in doc['species']:
         tiers[row['sid']] = TIER_NAMES.index(row['tier'])
     return tiers
@@ -442,6 +563,8 @@ def audit(rom_path: Path) -> dict:
     ability_names = [norm(a) for a in lut.ability_names]
     aggro_ab = {norm(k): v for k, v in AGGRO_ABILITIES.items()}
     calm_ab = {norm(k): v for k, v in CALM_ABILITIES.items()}
+    fear_ab = {norm(k): v for k, v in FEAR_ABILITIES.items()}
+    placid_ab = {norm(k): v for k, v in PLACID_ABILITIES.items()}
 
     wild = wild_species(rom, lut)
 
@@ -451,48 +574,70 @@ def audit(rom_path: Path) -> dict:
         name = info.get('species_name') or lut.species_names[sid]
         texts = sorted({e['text'] for e in info.get('entries', []) if e.get('text')})
         tscore, pos_hits, neg_hits = text_score(texts, name)
+        ftscore, fear_hits = fear_text_score(texts, name)
 
         p = read_personal(bytes(n016.files[sid]))
         abil = []
         ascore = 0
+        fascore = 0
         for key in ('ability1', 'ability2', 'ability_hidden'):
             a = p[key]
             if 0 < a < len(ability_names) and lut.ability_names[a] not in abil:
                 abil.append(lut.ability_names[a])
-                ascore += aggro_ab.get(ability_names[a], 0) + calm_ab.get(ability_names[a], 0)
+                an = ability_names[a]
+                ascore += aggro_ab.get(an, 0) + calm_ab.get(an, 0)
+                fascore += fear_ab.get(an, 0) - placid_ab.get(an, 0)
         types = sorted({TYPE_NAMES[t] for t in (p['type1'], p['type2']) if t < len(TYPE_NAMES)})
         tyscore = sum(TYPE_WEIGHT.get(t, 0) for t in types)
 
         score = round(tscore + 0.6 * ascore + 0.5 * tyscore, 2)
+        fscore = round(ftscore + fascore, 2)
         reasons = []
         if pos_hits:
             reasons.append('dex: ' + ', '.join(pos_hits))
         if neg_hits:
             reasons.append('dex calm: ' + ', '.join(neg_hits))
+        if fear_hits:
+            reasons.append('dex fear: ' + ', '.join(fear_hits))
         if ascore:
             reasons.append(f'abilities {ascore:+d}')
         if tyscore:
             reasons.append(f'types {tyscore:+d}')
 
         if nat in SPECIAL:
-            tier, source = 0, 'legendary/mythical: static encounter only'
+            signed, source = 0, 'legendary/mythical: static encounter only'
+        elif nat in OVERRIDES and OVERRIDES[nat][0] > 0:
+            signed, source = OVERRIDES[nat][0], 'curated: ' + OVERRIDES[nat][1]
+        elif nat in FEAR_OVERRIDES:
+            signed, source = FEAR_OVERRIDES[nat][0], 'curated: ' + FEAR_OVERRIDES[nat][1]
         elif nat in OVERRIDES:
-            tier, source = OVERRIDES[nat][0], 'curated: ' + OVERRIDES[nat][1]
+            # Non-aggressive curated override: refine with fear evidence if strong.
+            ft = classify_fear(fscore)
+            signed = ft
+            source = 'curated: ' + OVERRIDES[nat][1]
         else:
-            tier, source = classify(score), 'evidence'
+            agg = classify(score)
+            if agg > 0:
+                signed, source = agg, 'evidence'
+            else:
+                signed, source = classify_fear(fscore), 'evidence'
+        tier = CALM_IDX + signed
         rows.append({
             'sid': sid, 'dex': nat, 'name': name, 'tier': TIER_NAMES[tier], 'score': score,
-            'source': source, 'types': types, 'abilities': abil, 'evidence': reasons,
-            'dex_entries': len(texts), 'wild': sid in wild,
+            'fear_score': fscore, 'source': source, 'types': types, 'abilities': abil,
+            'evidence': reasons, 'dex_entries': len(texts), 'wild': sid in wild,
         })
     return {
-        'description': 'Overworld temperament for Aggressive Overworld Encounters. Generated by '
-                       'tools/ow_temperament.py; edit OVERRIDES there, then re-run.',
+        'description': 'Bidirectional overworld temperament for Overworld Encounters. Generated by '
+                       'tools/ow_temperament.py; edit OVERRIDES/FEAR_AUDIT there, then re-run.',
         'tiers': {
-            'calm': 'never chases',
-            'territorial': 'spots the player within 3 tiles; chases if wild level >= lead level - 3',
-            'aggressive': 'spots the player within 4 tiles; chases if wild level >= lead level - 7',
-            'ferocious': 'spots the player within 5 tiles; chases if wild level >= lead level - 15',
+            'timid': 'spots within 5 tiles; flees when lead >= wild - 5 (with individual PID noise)',
+            'shy': 'spots within 4 tiles; flees when lead >= wild + 1',
+            'wary': 'spots within 3 tiles; flees when lead >= wild + 5',
+            'calm': 'placid or static legendary; never chases or flees',
+            'territorial': 'spots within 3 tiles; chases if wild >= lead - 3, flees if lead >= wild + 12',
+            'aggressive': 'spots within 4 tiles; chases if wild >= lead - 7, flees if lead >= wild + 20',
+            'ferocious': 'spots within 5 tiles; chases if wild >= lead - 15, never flees',
         },
         'species': rows,
     }

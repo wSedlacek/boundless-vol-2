@@ -8,8 +8,8 @@ from tools.build_patch import (
 )
 from tools.patch_features import FeaturePatch, PAYLOAD_ADDR, OW_NEW_AL6_BASE
 
-ABILITY_PAYLOAD_ADDR = 0x0223E580
-ABILITY_PAYLOAD_LIMIT = 0x0223EB80
+ABILITY_PAYLOAD_ADDR = 0x0223ED80
+ABILITY_PAYLOAD_LIMIT = 0x0223F380
 ABILITY_BINARY = Path('build/redux_abilities.bin')
 ABILITY_ELF = Path('build/redux_abilities.elf')
 

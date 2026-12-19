@@ -21,7 +21,7 @@ SECTIONS {
     .data : ALIGN(4) {
         *(.data*)
     }
-    ASSERT(. <= 0x0223E580, "Layer 1 payload overflow into Redux-only ability slot")
+    ASSERT(. <= 0x0223ED80, "Layer 1 payload overflow into Redux-only ability slot")
     .bss 0x02236500 (NOLOAD) : {
         *(.bss*)
         *(COMMON)
@@ -48,6 +48,9 @@ Hook_Challenge_GetBattleStyle = c_hook_get_battle_style;
 Hook_Challenge_NoBattleItems = c_hook_challenge_no_battle_items;
 Hook_Collection_GetOptionFlags = c_hook_collection_get_option_flags;
 Hook_OW_FieldTick_Gate = c_hook_ow_field_tick;
+Hook_OW_GyoeInit = c_hook_ow_gyoe_init;
+Hook_OW_GyoeDel = c_hook_ow_gyoe_del;
+Hook_OW_GyoePos = c_hook_ow_gyoe_pos;
 Hook_BattleInfo_GaugeUpdate = c_hook_battle_info_gauge_update;
 Hook_BattleInfo_GaugeExit = c_hook_battle_info_gauge_exit;
 Hook_BattleInfo_DrawMoveTiles = c_hook_battle_info_draw_move_tiles;

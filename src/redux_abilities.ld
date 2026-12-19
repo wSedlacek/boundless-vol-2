@@ -11,13 +11,13 @@ EXTERN(ReduxAbility_HeavyMetalEvents)
 EXTERN(ReduxAbility_LightMetalEvents)
 EXTERN(ReduxAbility_PickupEvents)
 SECTIONS {
-    . = 0x0223E580;
+    . = 0x0223ED80;
     .text : { *(.text*) }
     .rodata : ALIGN(4) { *(.rodata*) }
     .data : ALIGN(4) { *(.data*) }
     .bss (NOLOAD) : { *(.bss*) *(COMMON) }
     ASSERT(SIZEOF(.data) == 0, "Redux ability rules must not have mutable initialized state")
     ASSERT(SIZEOF(.bss) == 0, "Redux ability rules must use native per-ability work")
-    ASSERT(. <= 0x0223EB80, "Redux ability rules exceed their reserved slot")
+    ASSERT(. <= 0x0223F380, "Redux ability rules exceed their reserved slot")
     /DISCARD/ : { *(.ARM.attributes) *(.ARM.exidx*) *(.ARM.extab*) *(.comment) *(.note*) }
 }

@@ -260,18 +260,18 @@ export const FEATURE_GROUPS: ReadonlyArray<FeatureGroup> = [
       },
       {
         id: 'aggressive-overworld',
-        name: 'Aggressive Overworld Encounters',
+        name: 'Wild Pokémon Temperaments',
         layer: 'enhanced',
         badge: 'Field',
-        blurb: 'Predators and territorial Pokémon spot you in the grass, give chase, and jump you into battle.',
+        blurb: 'Bold wild Pokémon spot you and give chase, while timid or outmatched ones get spooked and flee.',
         details:
-          'Every species has a temperament: calm, territorial, aggressive or ferocious. While you stand in their grass or water, bolder spawns notice you (3 / 4 / 5 tiles) and chase, as long as they are not outleveled by your lead Pokémon by more than 3 / 7 / 15 levels. They move faster than you walk but slower than you run, so running or stepping out of the grass gets you away. Reach you or your Following Pokémon and the battle starts. Legendaries and gentle species like Chansey or Snorlax never chase. Turning off OVERWORLD ENC. in Options disables it with the rest of the overworld encounters.',
+          'Every species has a temperament from timid to ferocious, with subtle per-Pokémon personality variance and a brief spawn grace window so newly spawned Pokémon never ambush you instantly. While you stand in their grass or water, bold spawns pause with … overhead while noticing you, then switch to an angry face as they chase. Leaving their terrain or sight switches them to ? while searching, and re-entering resumes the chase right away without the … pause. Chase speed scales with each Pokémon’s Base Speed and temperament effort: normal Pokémon can be outrun, while truly fast or ferocious sprinters run faster than your Running Shoes and chase far harder and longer before giving up. When a wild Pokémon pounces, it turns to face you (or your follower), other bubbles clear, and a bold ! pops over the exact one engaging you; when you walk into a wild Pokémon to attack it, ! pops over your head. Skittish or heavily outleveled spawns pause briefly with …, then switch to a scared face as they flee across their terrain (speed-scaled, still catchable by running). Calm species like Snorlax and legendaries stay unbothered. Turning off OVERWORLD ENC. in Options disables this with the rest of the overworld encounters.',
         highlights: [
-          { label: 'Temperaments', value: 'Calm → Ferocious' },
-          { label: 'Escape', value: 'Run or leave the grass' },
-          { label: 'Level check', value: 'Your lead vs. the wild' },
+          { label: 'Temperaments', value: 'Timid → Ferocious' },
+          { label: 'Indicators', value: '… Think · Angry Chase · ? Search · Scared Flee · ! Engage' },
+          { label: 'Speed & Tenacity', value: 'Base Speed + effort scaling' },
         ],
-        tags: ['Overworld', 'Wild Pokémon', 'Chase'],
+        tags: ['Overworld', 'Wild Pokémon', 'Chase', 'Flee'],
       },
       {
         id: 'nuzlocke',
