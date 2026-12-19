@@ -43,11 +43,12 @@ static inline uint32_t is_ow_encounters_enabled(void) {
 //   +0x0C/+0x0E step target x/z, +0x11 stepping flag.
 // BSS+0xBB8 counts field ticks (one per 2 vsync). Directions: 0 up, 1 down, 2 left, 3 right.
 //
-// Bold enough spawns (see ow_slot_sight) notice a nearby player standing on their
+// Bold enough spawns (see ow_slot_reaction) notice a nearby player standing on their
 // terrain, chase them while staying on that terrain, and start the battle once they stand
-// next to the player or the player's follower. Chasers cover a tile every 12 vsync: faster
-// than walking (16), slower than running (8). The original bump check (patched to call
-// c_hook_ow_bump_check) accepts these pounces.
+// next to the player or the player's follower. Chase speed and pursuit tenacity scale with
+// species Base Speed and temperament (normal mons are outrunnable at 5..9 field ticks/tile;
+// elite fast/ferocious mons sprint at 2..3 ticks/tile, faster than player running at 4).
+// The original bump check (patched to call c_hook_ow_bump_check) accepts these pounces.
 
 #define OW_SLOT_COUNT            12u
 #define OW_SLOT_BASE             (BB2_OW_BSS_BASE + 0x18u)
@@ -56,26 +57,65 @@ static inline uint32_t is_ow_encounters_enabled(void) {
 #define OW_MOVE_STRIDE           0x14u
 #define OW_FRAME_PTR             ((volatile uint32_t*)(BB2_OW_BSS_BASE + 0xBB8u))
 
-#define OW_AGGRO_GIVE_UP         3      // extra tiles beyond sight before a chaser loses interest
-#define OW_AGGRO_NOTICE_TICKS    8u     // pause after first spotting the player
-#define OW_AGGRO_WALK_KIND       16u    // walk acmd speed: 8 = 32 vsync/tile, 12 = 16 (walk), 16 = 8 (run)
-#define OW_AGGRO_STEP_TICKS      6u     // ticks between chase step starts (12 vsync per tile)
+#define OW_SPAWN_GRACE_TICKS     12u    // grace after spawning before reacting (~0.40s = 3 run tiles)
 #define OW_AGGRO_COOLDOWN        180u   // field ticks after a pounce before another
+
+#define OW_AGGRO_IDLE            0u
+#define OW_AGGRO_NOTICE          1u
+#define OW_AGGRO_CHASING         2u
+#define OW_AGGRO_SEARCHING       3u
+#define OW_AGGRO_SPOOKED         4u
+#define OW_AGGRO_FLEEING         5u
+#define OW_AGGRO_GRACE           6u     // newly spawned; cannot aggro, pounce, or spook yet
+
+#define OW_MARK_EXCLAIM          0u     // FLDEFF_GYOE type 0: '!' (player attacked wild mon)
+#define OW_MARK_QUESTION         1u     // FLDEFF_GYOE type 1: '?' (searching)
+#define OW_MARK_ELLIPSIS         3u     // FLDEFF_GYOE type 3: '...' (thinking: notice / spooked)
+#define OW_MARK_ANGRY            5u     // FLDEFF_GYOE ext +0x38: a/0/7/4[163] angry face (chasing)
+#define OW_MARK_ENGAGE           6u     // FLDEFF_GYOE ext +0x3C: a/0/7/4[175] bold '!' (combat start)
+#define OW_MARK_SCARED           7u     // FLDEFF_GYOE ext +0x40: a/0/7/4[179] scared face (fleeing)
+#define OW_MARK_CLEAR            0xFFu
+
+#define OW_GYOE_AUTO_UPDATE_FN   0x021B4035u
 
 typedef uint32_t (*fn_u32_ptr_ptr_u32)(void*, void*, uint32_t);
 typedef uint32_t (*fn_u32_ptr_4u32)(void*, uint32_t, uint32_t, uint32_t, uint32_t);
 typedef uint32_t (*fn_u32_3u32_ptr)(uint32_t, uint32_t, uint32_t, void*);
+typedef void*    (*fn_ptr_2ptr_2u32)(void*, void*, uint32_t, uint32_t);
+typedef void*    (*fn_ptr_ptr_u32_ptr)(void*, uint32_t, void*);
+typedef void*    (*fn_heap_alloc)(uint32_t, uint32_t, uint32_t, const void*, uint32_t);
 
-#define B2_OV36_GetPlayer               ((fn_ptr_ptr)0x021804F1u)
-#define B2_OV36_GetMMDLSys              ((fn_ptr_ptr)0x02180525u)
+#define B2_GFL_HeapAlloc                ((fn_heap_alloc)0x0203A1FDu)
+#define B2_G3D_ResLoad                  ((fn_ptr_ptr_u32)0x02049385u)
+#define B2_G3D_ResFree                  ((fn_void_ptr)0x02049405u)
+#define B2_G3D_ResSetup                 ((fn_void_ptr)0x020494ADu)
+#define B2_G3D_MdlCreate                ((fn_ptr_ptr_u32_ptr)0x0204972Du)
+#define B2_G3D_MdlFree                  ((fn_void_ptr)0x020497D5u)
+#define B2_G3D_MdlGetData               ((fn_ptr_ptr)0x02049809u)
+#define B2_G3D_ObjCreate                ((fn_ptr_ptr_2u32)0x020498B9u)
+#define B2_G3D_ObjFree                  ((fn_void_ptr)0x02049935u)
+#define B2_G3D_SetMaterialAlpha         ((fn_void_ptr_u32)0x02068435u)
+#define B2_FLDEFF_GetArc                ((fn_ptr_ptr)0x021A3731u)
+#define B2_GYOE_LoadVanillaModels       ((fn_void_ptr)0x021B3EA9u)
+#define B2_GYOE_DelOrig                 ((fn_void_2ptr)0x021B3E95u)
+#define B2_GYOE_CalcPosOrig             ((fn_void_2ptr)0x021B41F5u)
+
+#define B2_OV36_GetPlayer(fm)           (*(void* const*)((const uint8_t*)(fm) + 0x94u))
+#define B2_OV36_GetMMDLSys(fm)          (*(void* const*)((const uint8_t*)(fm) + 0x98u))
+#define B2_OV36_GetFldEff(fm)           (*(void* const*)((const uint8_t*)(fm) + 0x9Cu))
 #define B2_Player_GetMMDL               ((fn_ptr_ptr)0x0219A6A1u)
 #define B2_MMDLSYS_SearchGridPos        ((fn_u32_ptr_4u32)0x021A278Du)
 #define B2_Map_GetAttr                  ((fn_u32_2ptr)0x021A29D1u)
 #define B2_MapAttr_GetBehavior          ((fn_u32_2u32)0x021A1B15u)
+#define B2_FLDEFF_CheckRegist           ((fn_u32_ptr_u32)0x021A3799u)
+#define B2_FLDEFF_TaskDelete            ((fn_void_ptr)0x021A3A71u)
+#define B2_FLDEFF_GyoeCreateAuto        ((fn_ptr_2ptr_2u32)0x021B3F65u)
 #define B2_Field_GetEncountZone         ((fn_u32_3ptr)0x0215E8C9u)
 #define B2_MMDL_CanSetAcmd              ((fn_u32_ptr)0x02166E45u)
 #define B2_MMDL_SetAcmd                 ((fn_void_ptr_u32)0x02166E89u)
+#define B2_MMDL_SetDir                  ((fn_void_ptr_u32)0x0216708Du)
 #define B2_Acmd_WalkCode                ((fn_u32_2u32)0x0218EFBDu)
+#define B2_PML_PersonalGetParam         ((fn_u32_3u32)0x0201EF1Du)
 // GameData party getter (stub at 0x0201735C jumps to the Collection's handler); same as capture_swap.c.
 #define OW_GameData_GetParty            ((fn_ptr_ptr)0x0201735Du)
 
@@ -83,9 +123,15 @@ typedef uint32_t (*fn_u32_3u32_ptr)(uint32_t, uint32_t, uint32_t, void*);
 #define BB2_OW_MAP_CTX_INIT_FN          ((fn_void_3ptr)(BB2_OW_AL6_BASE + 0x0C3Cu + 1u))
 #define BB2_OW_SPACING_FN               ((fn_u32_3u32_ptr)(BB2_OW_AL6_BASE + 0x0C90u + 1u))
 
-static uint16_t s_ow_aggro_cooldown;
-static uint16_t s_ow_aggro_chasing;               // bit per slot
-static uint8_t  s_ow_aggro_wait[OW_SLOT_COUNT];   // ticks until next chase step
+static struct {
+    uint32_t field;
+    uint16_t cooldown;
+    uint16_t pad;
+    uint8_t  state[OW_SLOT_COUNT];   // +0x08: [7:3] 5-bit PID spawn tag (0=empty), [2:0] OW_AGGRO_*
+    uint8_t  wait[OW_SLOT_COUNT];    // +0x14: ticks remaining in grace / notice / step / search
+    void*    mark[OW_SLOT_COUNT];    // +0x20: live GYOE_AUTO FLDEFF_TASK* per slot
+    uint8_t  baseSpe[OW_SLOT_COUNT]; // +0x50: cached Personal Base Speed per slot (0 = uncached)
+} s_ow_aggro;
 
 static inline int32_t ow_abs(int32_t v) { return v < 0 ? -v : v; }
 
@@ -93,14 +139,66 @@ static inline uint8_t* ow_slot(uint32_t i) { return (uint8_t*)(OW_SLOT_BASE + i 
 static inline uint8_t* ow_move(uint32_t i) { return (uint8_t*)(OW_MOVE_BASE + i * OW_MOVE_STRIDE); }
 
 // Temperament (tools/ow_temperament.py -> src/ow_temperament.h) decides whether a spawn
-// chases, scaled by how its level compares with the player's lead:
-//   tier            sight   chases when wild level >= lead level - margin
-//   1 territorial   3       margin 3
-//   2 aggressive    4       margin 7
-//   3 ferocious     5       margin 15
-// Tier 0 (calm) never chases.
-static const uint8_t s_ow_tier_sight[4]  = { 0u, 3u, 4u, 5u };
-static const uint8_t s_ow_tier_margin[4] = { 0u, 3u, 7u, 15u };
+// chases or flees, scaled by how its level compares with the player's lead plus a stable
+// per-individual PID bias (-3..+3 levels, triangular) and sight variance (-1..+1):
+//   tier              sight   chases (effWild >= lead - m)   flees (lead >= effWild + f)
+//   0 timid (-3)      5       never                          -5
+//   1 shy (-2)        4       never                          +1
+//   2 wary (-1)       3       never                          +5
+//   3 calm (0)        0       never                          never
+//   4 territorial     3       -3                             +12
+//   5 aggressive      4       -7                             +20
+//   6 ferocious       5       -15                            never
+static const uint8_t s_ow_tier_sight[7]      = { 5u, 4u, 3u, 0u, 3u, 4u, 5u };
+static const int8_t  s_ow_tier_chase_diff[7] = { 127, 127, 127, 127, -3, -7, -15 };
+static const int8_t  s_ow_tier_flee_diff[7]  = { -5, 1, 5, 127, 12, 20, 127 };
+// Pursuit tenacity & effort scaled by temperament (territorial -> aggressive -> ferocious):
+//   give_up:    extra tiles beyond sight before dropping chase/flee
+//   notice_min: base '...' thinking ticks before moving (+0..7 PID jitter)
+//   search_min: base '?' searching ticks after losing sight (+0..49 PID jitter)
+//   spe_bias:   effective Base Speed bonus from temperament effort/panic
+static const uint8_t s_ow_tier_give_up[7]    = { 2u, 2u, 1u, 0u, 1u, 3u, 5u };
+static const uint8_t s_ow_tier_notice_min[7] = { 5u, 8u, 10u, 14u, 18u, 13u, 9u };
+static const uint8_t s_ow_tier_search_min[7] = { 0u, 0u, 0u, 0u, 64u, 96u, 144u };
+static const int8_t  s_ow_tier_spe_bias[7]   = { 8, 0, -8, 0, -10, 0, 12 };
+
+// Compute movement stride (`*outWalkKind`: 12=8-tick walk, 16=4-tick run, 20=2-tick bike blitz)
+// and minimum field ticks between step starts (player walk=8, player run=4, bike=2).
+// Normal chasers move at 5..9 ticks/tile (outrunnable); fast/ferocious mons hit 2..2.5 ticks/tile
+// (strictly faster than player running so they cannot be outrun in a straight line).
+__attribute__((noinline))
+static uint8_t ow_move_pace(uint32_t tier, uint32_t baseSpe, uint32_t h, uint32_t frame,
+                            uint32_t chasing, uint32_t* outWalkKind) {
+    static const uint8_t kChase[6][3] = {
+        { 135u, 20u, 2u }, { 118u, 20u, 0u }, { 104u, 16u, 5u },
+        {  82u, 16u, 6u }, {  58u, 16u, 7u }, {  38u, 12u, 8u },
+    };
+    static const uint8_t kFlee[3][3] = {
+        { 105u, 16u, 5u }, { 75u, 16u, 6u }, { 45u, 16u, 7u },
+    };
+    int32_t eff = (int32_t)baseSpe + (int32_t)s_ow_tier_spe_bias[tier] + ((int32_t)((h >> 12) & 7u) - 3);
+    const uint8_t (*tbl)[3] = chasing ? kChase : kFlee;
+    uint32_t n = chasing ? 6u : 3u;
+    uint8_t wk = 12u, wait = 9u;
+    for (uint32_t k = 0u; k < n; ++k) {
+        if (eff >= (int32_t)tbl[k][0]) {
+            wk = tbl[k][1];
+            wait = tbl[k][2] ? tbl[k][2] : (uint8_t)(2u + (frame & 1u));
+            break;
+        }
+    }
+    *outWalkKind = wk;
+    if (!chasing && ((frame ^ h) & 3u) == 0u) wait++;
+    return wait;
+}
+
+static inline uint32_t ow_pid_hash(const uint8_t* slot) {
+    uint32_t h = *(const uint32_t*)(slot + 0x1Cu);
+    h ^= h >> 16;
+    h *= 0x45D9F3Bu;
+    h ^= h >> 16;
+    return h;
+}
 
 // Level of the first party member that can battle (not an Egg, not fainted); 0 if none.
 static uint32_t ow_lead_level(void* gameSys) {
@@ -117,14 +215,25 @@ static uint32_t ow_lead_level(void* gameSys) {
     return 0u;
 }
 
-// Sight range (Chebyshev tiles) if this spawn is bold enough to chase the player's lead,
-// else 0.
-static uint32_t ow_slot_sight(const uint8_t* slot, uint32_t leadLevel) {
+// Signed reaction: +sight (Chebyshev tiles) to chase, -sight to flee, 0 if unbothered.
+// Uses the spawned PokePara's PID (+0x1C) for stable per-individual courage/sight noise.
+static int32_t ow_slot_reaction(const uint8_t* slot, uint32_t leadLevel) {
     uint32_t tier = ow_species_temperament(*(const uint16_t*)(slot + 0x10u));
-    if (tier == 0u) return 0u;
-    uint32_t wildLevel = *(const uint16_t*)(slot + 0x14u);
-    if (wildLevel + s_ow_tier_margin[tier] < leadLevel) return 0u;
-    return s_ow_tier_sight[tier];
+    if (tier >= 7u || tier == OW_TEMP_CALM) return 0;
+
+    uint32_t h = ow_pid_hash(slot);
+    int32_t bias = (int32_t)((h & 3u) + ((h >> 2) & 3u)) - 3;
+    int32_t effDiff = (int32_t)*(const uint16_t*)(slot + 0x14u) + bias - (int32_t)leadLevel;
+
+    int32_t sight = (int32_t)s_ow_tier_sight[tier];
+    uint32_t sv = (h >> 4) & 3u;
+    if (sv == 0u) sight -= 1;
+    else if (sv == 3u) sight += 1;
+    if (sight < 2) sight = 2;
+
+    if (effDiff >= (int32_t)s_ow_tier_chase_diff[tier]) return sight;
+    if (-effDiff >= (int32_t)s_ow_tier_flee_diff[tier]) return -sight;
+    return 0;
 }
 
 // Can the encounter in `slot` stand on grid tile (x, z)? Mirrors the wander checks in the
@@ -148,6 +257,35 @@ static uint32_t ow_tile_ok(uint8_t* slot, const uint8_t* actor, void* mmdlSys, c
     return zone[0] == *(const uint32_t*)(slot + 0x04u) ? 1u : 0u;
 }
 
+// Lazily cache Personal Base Speed (param 3) once per spawn so chasing/fleeing never hits NitroFS.
+__attribute__((noinline))
+static uint32_t ow_slot_base_spe(uint32_t i, uint8_t* slot) {
+    uint32_t spe = s_ow_aggro.baseSpe[i];
+    if (spe != 0u) return spe;
+    uint32_t sp = *(const uint16_t*)(slot + 0x10u);
+    void* pp = slot + 0x1Cu;
+    uint32_t form = (B2_PokePara_GetParam(pp, 5u, 0u) == sp) ? B2_PokePara_GetParam(pp, 0x6Fu, 0u) : 0u;
+    spe = B2_PML_PersonalGetParam(sp, form, 3u) & 0xFFu;
+    if (spe == 0u) spe = 50u;
+    s_ow_aggro.baseSpe[i] = (uint8_t)spe;
+    return spe;
+}
+
+static const int8_t s_ow_dx[4] = { 0, 0, -1, 1 };
+static const int8_t s_ow_dz[4] = { -1, 1, 0, 0 };
+
+__attribute__((noinline))
+static void ow_step_actor(uint8_t* mv, void* actor, int32_t mx, int32_t mz, uint32_t dir, uint32_t walkKind) {
+    int32_t nx = mx + s_ow_dx[dir & 3u];
+    int32_t nz = mz + s_ow_dz[dir & 3u];
+    mv[0x11u] = 1u;
+    *(int16_t*)(mv + 0x08u) = (int16_t)nx;   // drag the wander home along
+    *(int16_t*)(mv + 0x0Au) = (int16_t)nz;
+    *(int16_t*)(mv + 0x0Cu) = (int16_t)nx;
+    *(int16_t*)(mv + 0x0Eu) = (int16_t)nz;
+    B2_MMDL_SetAcmd(actor, B2_Acmd_WalkCode(dir, walkKind));
+}
+
 // The Following Pokémon (or a story partner) is the MMDL allocated right after the player
 // (MMDL stride 0x100) with status bit 15 set, standing on a tile next to the player.
 // Chasers treat touching it as touching the player, so the follower is never a shield.
@@ -165,6 +303,22 @@ static inline int32_t ow_grid_dist(int32_t x, int32_t z, const uint8_t* m) {
     return ow_abs(x - *(const int16_t*)(m + 0x3Cu)) + ow_abs(z - *(const int16_t*)(m + 0x40u));
 }
 
+// Cardinal direction (0 up, 1 down, 2 left, 3 right) from `actor` toward `tgt`.
+__attribute__((noinline))
+static uint32_t ow_dir_toward(const uint8_t* actor, const uint8_t* tgt) {
+    int32_t dx = (int32_t)*(const int16_t*)(tgt + 0x3Cu) - *(const int16_t*)(actor + 0x3Cu);
+    int32_t dz = (int32_t)*(const int16_t*)(tgt + 0x40u) - *(const int16_t*)(actor + 0x40u);
+    return (ow_abs(dx) > ow_abs(dz)) ? (dx < 0 ? 2u : 3u) : (dz < 0 ? 0u : 1u);
+}
+
+// Return `pm` or `follower` when `(x, z)` is orthogonally adjacent to either, else NULL.
+__attribute__((noinline))
+static const uint8_t* ow_adj_target(int32_t x, int32_t z, const uint8_t* pm, const uint8_t* follower) {
+    if (ow_grid_dist(x, z, pm) == 1) return pm;
+    if (follower && ow_grid_dist(x, z, follower) == 1) return follower;
+    return (const uint8_t*)0;
+}
+
 // Breadth-first search over the chaser's terrain (a 15x15 window centred on it) for the
 // shortest route to any tile next to the player or their follower. Returns the first
 // direction to step (0 up, 1 down, 2 left, 3 right) or 0xFF when no route exists.
@@ -172,10 +326,9 @@ static inline int32_t ow_grid_dist(int32_t x, int32_t z, const uint8_t* m) {
 #define OW_PATH_W    (2 * OW_PATH_R + 1)
 #define OW_PATH_N    (OW_PATH_W * 16)          // rows use a 16-wide stride (no divide)
 
+__attribute__((noinline))
 static uint32_t ow_path_dir(uint8_t* slot, const uint8_t* actor, void* mmdlSys, const uint32_t* ctx,
                             const uint8_t* pm, const uint8_t* follower) {
-    static const int8_t kDx[4] = { 0, 0, -1, 1 };
-    static const int8_t kDz[4] = { -1, 1, 0, 0 };
     volatile uint8_t seen[OW_PATH_N];    // volatile: keep clang from emitting memset
     uint8_t first[OW_PATH_N];
     uint8_t queue[OW_PATH_N];
@@ -192,7 +345,7 @@ static uint32_t ow_path_dir(uint8_t* slot, const uint8_t* actor, void* mmdlSys, 
         uint32_t cur = queue[head++];
         int32_t cx = (int32_t)(cur & 15u), cz = (int32_t)(cur >> 4);
         for (uint32_t d = 0u; d < 4u; ++d) {
-            int32_t nx = cx + kDx[d], nz = cz + kDz[d];
+            int32_t nx = cx + s_ow_dx[d], nz = cz + s_ow_dz[d];
             if (nx < 0 || nz < 0 || nx >= OW_PATH_W || nz >= OW_PATH_W) continue;
             uint32_t idx = ((uint32_t)nz << 4) | (uint32_t)nx;
             if (seen[idx]) continue;
@@ -200,13 +353,37 @@ static uint32_t ow_path_dir(uint8_t* slot, const uint8_t* actor, void* mmdlSys, 
             int32_t gx = ox + nx, gz = oz + nz;
             if (!ow_tile_ok(slot, actor, mmdlSys, ctx, (void*)pm, gx, gz)) continue;
             first[idx] = (cur == start) ? (uint8_t)d : first[cur];
-            if (ow_grid_dist(gx, gz, pm) == 1 || (follower && ow_grid_dist(gx, gz, follower) == 1)) {
-                return first[idx];
-            }
+            if (ow_adj_target(gx, gz, pm, follower)) return first[idx];
             queue[tail++] = (uint8_t)idx;
         }
     }
     return 0xFFu;
+}
+
+// Pick a legal neighbor tile on the spawn's terrain that strictly increases squared
+// distance from the player (avoiding the follower), using `seed` to break ties naturally.
+__attribute__((noinline))
+static uint32_t ow_flee_dir(uint8_t* slot, const uint8_t* actor, void* mmdlSys, const uint32_t* ctx,
+                            const uint8_t* pm, const uint8_t* follower, uint32_t seed) {
+    int32_t mx = *(const int16_t*)(actor + 0x3Cu);
+    int32_t mz = *(const int16_t*)(actor + 0x40u);
+    int32_t px = *(const int16_t*)(pm + 0x3Cu);
+    int32_t pz = *(const int16_t*)(pm + 0x40u);
+    int32_t bestSq = (mx - px) * (mx - px) + (mz - pz) * (mz - pz);
+    uint32_t bestDir = 0xFFu;
+
+    for (uint32_t k = 0u; k < 4u; ++k) {
+        uint32_t d = (k + seed) & 3u;
+        int32_t nx = mx + s_ow_dx[d];
+        int32_t nz = mz + s_ow_dz[d];
+        int32_t nSq = (nx - px) * (nx - px) + (nz - pz) * (nz - pz);
+        if (nSq <= bestSq) continue;
+        if (follower && ow_grid_dist(nx, nz, follower) == 0) continue;
+        if (!ow_tile_ok(slot, actor, mmdlSys, ctx, (void*)pm, nx, nz)) continue;
+        bestSq = nSq;
+        bestDir = d;
+    }
+    return bestDir;
 }
 
 // Terrain behavior under the player's current grid tile (the tile it is stepping onto).
@@ -218,12 +395,112 @@ static uint32_t ow_player_behavior(const uint32_t* ctx, const uint8_t* pm) {
     return B2_MapAttr_GetBehavior(B2_Map_GetAttr((void*)ctx[0], vec), 0u);
 }
 
-// `gameSys` is the GameSystem; `fieldMap` is the FIELDMAP the OW tick's 0x0218xxxx getters take.
-static void ow_aggro_tick(uint32_t gameSys, uint32_t fieldMap) {
-    if (s_ow_aggro_cooldown != 0u) s_ow_aggro_cooldown--;
-    if (*(volatile uint32_t*)BB2_OW_BSS_BASE != fieldMap) return;
+// Reset per-slot aggro state and cached mark pointers (called on map change or pounce).
+__attribute__((noinline))
+static void ow_aggro_reset(void) {
+    volatile uint32_t* p = (volatile uint32_t*)s_ow_aggro.state;
+    for (uint32_t k = 0u; k < (sizeof(s_ow_aggro) - 8u) >> 2; ++k) p[k] = 0u;
+}
 
-    void* actorSys = B2_OV36_GetActorSystem((void*)fieldMap);
+// Extend FLDEFF_GYOE module work (0x38 -> 0x5C bytes) to preload existing in-game bubbles
+// a/0/7/4[163, 175, 179] at +0x38/+0x3C/+0x40 (= +0x24 + {5,6,7}*4, drawn natively by GYOE_Draw).
+static const uint8_t kOwGyoeExtArcIds[3] = { 163u, 175u, 179u };
+
+__attribute__((used))
+void* c_hook_ow_gyoe_init(void* fldeff, uint32_t heapId) {
+    uint32_t* w = (uint32_t*)B2_GFL_HeapAlloc(heapId, 0x5Cu, 1u, "", 0x6Fu);
+    if (!w) return (void*)0;
+    w[0] = (uint32_t)fldeff;
+    B2_GYOE_LoadVanillaModels(w);
+    for (uint32_t k = 0u; k < 4u; ++k) {
+        uint32_t* md = (uint32_t*)B2_G3D_MdlGetData((void*)w[5u + k]);
+        B2_G3D_SetMaterialAlpha((void*)md[1], 0u);
+    }
+    void* arc = B2_FLDEFF_GetArc(fldeff);
+    for (uint32_t k = 0u; k < 3u; ++k) {
+        void* res = B2_G3D_ResLoad(arc, (uint32_t)kOwGyoeExtArcIds[k]);
+        B2_G3D_ResSetup(res);
+        void* mdl = B2_G3D_MdlCreate(res, 0u, res);
+        void* obj = B2_G3D_ObjCreate(mdl, 0u, 0u);
+        uint32_t* md = (uint32_t*)B2_G3D_MdlGetData(mdl);
+        B2_G3D_SetMaterialAlpha((void*)md[1], 0u);
+        w[(0x38u >> 2) + k] = (uint32_t)obj;
+        w[(0x44u >> 2) + k] = (uint32_t)mdl;
+        w[(0x50u >> 2) + k] = (uint32_t)res;
+    }
+    return w;
+}
+
+__attribute__((used))
+void c_hook_ow_gyoe_del(void* fldeff, void* work) {
+    if (work) {
+        uint32_t* w = (uint32_t*)work;
+        for (uint32_t k = 0u; k < 3u; ++k) {
+            if (w[(0x38u >> 2) + k]) B2_G3D_ObjFree((void*)w[(0x38u >> 2) + k]);
+            if (w[(0x44u >> 2) + k]) B2_G3D_MdlFree((void*)w[(0x44u >> 2) + k]);
+            if (w[(0x50u >> 2) + k]) B2_G3D_ResFree((void*)w[(0x50u >> 2) + k]);
+        }
+    }
+    B2_GYOE_DelOrig(fldeff, work);
+}
+
+// Lower FLDEFF_GYOE bubbles over shorter Overworld Encounter wild Pokémon (modelId 0xE000..0xEFFF)
+// along the camera-up axis and halve the pop-bounce arc so each mark sits right above its owner,
+// while keeping vanilla Trainer/Player bubble height untouched.
+__attribute__((used))
+void c_hook_ow_gyoe_pos(uint32_t* w, int32_t* vec) {
+    B2_GYOE_CalcPosOrig(w, vec);
+    const uint8_t* actor = (const uint8_t*)w[0x0Cu >> 2];
+    if (actor && (*(const uint16_t*)(actor + 0x0Cu) & 0xF000u) == 0xE000u) {
+        int32_t drop = 0x9000 + (int32_t)(w[0x28u >> 2] >> 1);
+        vec[1] -= drop;
+        vec[2] += (drop >> 1);
+    }
+}
+
+// Keep Black 2's built-in silent FLDEFF_GYOE mark (1='?', 3='...', 5=angry, 6=engage '!',
+// 7=scared, 8+=clear) above `actor`, validating the cached FLDEFF_TASK* so a recycled task
+// slot is never touched. Switching types updates the preloaded model in place with a pop bounce.
+__attribute__((noinline))
+static void ow_aggro_mark(uint32_t i, uint32_t fieldMap, void* actor, uint32_t type) {
+    uint32_t* t = (uint32_t*)s_ow_aggro.mark[i];
+    if (t && t[0] != 0u && t[0xC4u >> 2] == OW_GYOE_AUTO_UPDATE_FN) {
+        uint32_t* w = t + (0x18u >> 2);
+        if (w[0x0Cu >> 2] == (uint32_t)actor && w[0x18u >> 2] == fieldMap) {
+            if (type >= 8u) {
+                w[0x24u >> 2] = 1u;
+                s_ow_aggro.mark[i] = (void*)0;
+                return;
+            }
+            if (w[0] != type) {
+                w[0] = type;
+                w[0x1Cu >> 2] = 0u;
+                w[0x28u >> 2] = 0u;
+                w[0x2Cu >> 2] = 0x6000u;
+            }
+            w[0x20u >> 2] = 0u;
+            return;
+        }
+    }
+    s_ow_aggro.mark[i] = (void*)0;
+    if (type >= 8u) return;
+    void* fldeff = B2_OV36_GetFldEff((void*)fieldMap);
+    if (fldeff && B2_FLDEFF_CheckRegist(fldeff, 4u) != 0u) {
+        s_ow_aggro.mark[i] = B2_FLDEFF_GyoeCreateAuto(fldeff, actor, type, 0u);
+    }
+}
+
+// `gameSys` is the GameSystem; `fieldMap` is the FIELDMAP the OW tick's 0x0218xxxx getters take.
+__attribute__((noinline))
+static void ow_aggro_tick(uint32_t gameSys, uint32_t fieldMap) {
+    if (s_ow_aggro.cooldown != 0u) s_ow_aggro.cooldown--;
+    if (*(volatile uint32_t*)BB2_OW_BSS_BASE != fieldMap) return;
+    if (s_ow_aggro.field != fieldMap) {
+        s_ow_aggro.field = fieldMap;
+        ow_aggro_reset();
+    }
+
+    void* actorSys = *(void* const*)((const uint8_t*)fieldMap + 0x40u);
     void* player = B2_OV36_GetPlayer((void*)fieldMap);
     if (!actorSys || !player) return;
     uint8_t* pm = (uint8_t*)B2_Player_GetMMDL(player);
@@ -234,8 +511,7 @@ static void ow_aggro_tick(uint32_t gameSys, uint32_t fieldMap) {
     int32_t pz = *(const int16_t*)(pm + 0x40u);
     uint32_t frame = *OW_FRAME_PTR;
 
-    // Aggression only applies while the player stands on a chaser's own terrain (its grass,
-    // water, ...). Stepping off it makes every chaser lose interest.
+    // Reactions only apply while the player stands on the spawn's own terrain (grass, water...).
     uint32_t ctx[5];
     BB2_OW_MAP_CTX_INIT_FN(ctx, (void*)fieldMap, pm);
     if (ctx[0] == 0u) return;
@@ -246,18 +522,37 @@ static void ow_aggro_tick(uint32_t gameSys, uint32_t fieldMap) {
     for (uint32_t i = 0u; i < OW_SLOT_COUNT; ++i) {
         uint8_t* slot = ow_slot(i);
         uint8_t* mv = ow_move(i);
-        uint16_t bit = (uint16_t)(1u << i);
-        if (s_ow_aggro_wait[i] != 0u) s_ow_aggro_wait[i]--;
+        if (s_ow_aggro.wait[i] != 0u) s_ow_aggro.wait[i]--;
 
-        uint32_t sight = *(const uint16_t*)(slot + 0x0Eu) != 0u ? ow_slot_sight(slot, leadLevel) : 0u;
-        if (sight == 0u) {
-            s_ow_aggro_chasing &= (uint16_t)~bit;
+        int32_t react = *(const uint16_t*)(slot + 0x0Eu) != 0u ? ow_slot_reaction(slot, leadLevel) : 0;
+        uint32_t sight = (uint32_t)(react < 0 ? -react : react);
+        void* actor = (sight != 0u) ? (void*)BB2_OW_GET_SLOT_ACTOR_FN(actorSys, slot, i) : (void*)0;
+        if (!actor) {
+            s_ow_aggro.state[i] = 0u;
+            s_ow_aggro.mark[i] = (void*)0;
+            s_ow_aggro.baseSpe[i] = 0u;
             continue;
         }
-        void* actor = (void*)BB2_OW_GET_SLOT_ACTOR_FN(actorSys, slot, i);
-        if (!actor) {
-            s_ow_aggro_chasing &= (uint16_t)~bit;
+
+        uint32_t tier = ow_species_temperament(*(const uint16_t*)(slot + 0x10u));
+        if (tier >= 7u) tier = OW_TEMP_CALM;
+        uint32_t h = ow_pid_hash(slot);
+        uint32_t tag = (h >> 16) & 0x1Fu;
+        if (tag == 0u) tag = 1u;
+        uint32_t rawSt = s_ow_aggro.state[i];
+        uint32_t st = rawSt & 7u;
+        if ((rawSt >> 3) != tag) {
+            // Fresh spawn in this slot: grant a brief grace period before it can react or attack.
+            s_ow_aggro.state[i] = (uint8_t)((tag << 3) | OW_AGGRO_GRACE);
+            s_ow_aggro.wait[i] = (uint8_t)OW_SPAWN_GRACE_TICKS;
+            s_ow_aggro.mark[i] = (void*)0;
+            s_ow_aggro.baseSpe[i] = 0u;
             continue;
+        }
+        if (st == OW_AGGRO_GRACE) {
+            if (s_ow_aggro.wait[i] != 0u) continue;
+            st = OW_AGGRO_IDLE;
+            s_ow_aggro.state[i] = (uint8_t)((tag << 3) | OW_AGGRO_IDLE);
         }
 
         int32_t mx = *(const int16_t*)((const uint8_t*)actor + 0x3Cu);
@@ -265,43 +560,144 @@ static void ow_aggro_tick(uint32_t gameSys, uint32_t fieldMap) {
         int32_t dx = px - mx;
         int32_t dz = pz - mz;
         int32_t adx = ow_abs(dx), adz = ow_abs(dz);
-        int32_t range = (int32_t)sight + ((s_ow_aggro_chasing & bit) ? OW_AGGRO_GIVE_UP : 0);
-        if (*(const uint16_t*)((const uint8_t*)actor + 0x3Eu) != py || adx > range || adz > range ||
-            playerBehavior != *(const uint16_t*)(slot + 0x16u)) {
-            s_ow_aggro_chasing &= (uint16_t)~bit;
-            continue;
-        }
+        uint32_t active = (st != OW_AGGRO_IDLE && st != OW_AGGRO_SEARCHING) ? 1u : 0u;
+        int32_t range = (int32_t)sight + (active ? (int32_t)s_ow_tier_give_up[tier] : 0);
+        uint32_t sees = (*(const uint16_t*)((const uint8_t*)actor + 0x3Eu) == py &&
+                         adx <= range && adz <= range &&
+                         playerBehavior == *(const uint16_t*)(slot + 0x16u)) ? 1u : 0u;
 
-        // Keep chasers from despawning or wandering off mid-chase.
+        if (!sees && st == OW_AGGRO_IDLE) continue;
+
+        // Keep searching/active chasers and fleers from despawning or wandering off.
         if ((int32_t)(*(uint32_t*)(mv + 0x00u) - frame) < 120) *(uint32_t*)(mv + 0x00u) = frame + 120u;
         *(uint32_t*)(mv + 0x04u) = frame + 60u;
 
-        if ((s_ow_aggro_chasing & bit) == 0u) {
-            s_ow_aggro_chasing |= bit;
-            s_ow_aggro_wait[i] = (uint8_t)OW_AGGRO_NOTICE_TICKS;
+        if (!sees) {
+            // Fleeing Pokémon relax back to idle once the player leaves their terrain/sight.
+            if (st == OW_AGGRO_SPOOKED || st == OW_AGGRO_FLEEING) {
+                s_ow_aggro.state[i] = (uint8_t)((tag << 3) | OW_AGGRO_IDLE);
+                ow_aggro_mark(i, fieldMap, actor, OW_MARK_CLEAR);
+                continue;
+            }
+            if (st != OW_AGGRO_SEARCHING) {
+                s_ow_aggro.state[i] = (uint8_t)((tag << 3) | OW_AGGRO_SEARCHING);
+                s_ow_aggro.wait[i] = (uint8_t)(s_ow_tier_search_min[tier] + (((h >> 9) & 7u) * 7u));
+            } else if (s_ow_aggro.wait[i] == 0u) {
+                s_ow_aggro.state[i] = (uint8_t)((tag << 3) | OW_AGGRO_IDLE);
+                ow_aggro_mark(i, fieldMap, actor, OW_MARK_CLEAR);
+                continue;
+            }
+            ow_aggro_mark(i, fieldMap, actor, OW_MARK_QUESTION);
+            if ((s_ow_aggro.wait[i] & 31u) == 0u && B2_MMDL_CanSetAcmd(actor) != 0u) {
+                B2_MMDL_SetAcmd(actor, ((s_ow_aggro.wait[i] >> 5) + h) & 3u);
+            }
             continue;
         }
-        // Next to the player or their follower: the bump check pounces.
-        if (adx + adz <= 1 || (follower && ow_grid_dist(mx, mz, follower) <= 1)) continue;
-        if (s_ow_aggro_wait[i] != 0u || B2_MMDL_CanSetAcmd(actor) == 0u) continue;
+
+        if (react < 0) {
+            // Afraid: show '...' while startled/thinking, then scared face (#179) while fleeing.
+            if (st != OW_AGGRO_SPOOKED && st != OW_AGGRO_FLEEING) {
+                s_ow_aggro.state[i] = (uint8_t)((tag << 3) | OW_AGGRO_SPOOKED);
+                s_ow_aggro.wait[i] = (uint8_t)(s_ow_tier_notice_min[tier] + ((h >> 6) & 7u));
+                if (B2_MMDL_CanSetAcmd(actor) != 0u) {
+                    B2_MMDL_SetAcmd(actor, ow_dir_toward((const uint8_t*)actor, pm));
+                }
+                ow_aggro_mark(i, fieldMap, actor, OW_MARK_ELLIPSIS);
+                continue;
+            }
+            if (st == OW_AGGRO_SPOOKED) {
+                if (s_ow_aggro.wait[i] != 0u) {
+                    ow_aggro_mark(i, fieldMap, actor, OW_MARK_ELLIPSIS);
+                    continue;
+                }
+                s_ow_aggro.state[i] = (uint8_t)((tag << 3) | OW_AGGRO_FLEEING);
+            }
+            ow_aggro_mark(i, fieldMap, actor, OW_MARK_SCARED);
+            if (s_ow_aggro.wait[i] != 0u || B2_MMDL_CanSetAcmd(actor) == 0u) continue;
+            if (ctx[3] == 0u || ctx[4] == 0u) return;
+
+            uint32_t walkKind = 16u;
+            uint8_t stepWait = ow_move_pace(tier, ow_slot_base_spe(i, slot), h, frame, 0u, &walkKind);
+            uint32_t dir = ow_flee_dir(slot, (const uint8_t*)actor, mmdlSys, ctx, pm, follower, h >> 12);
+            if (dir != 0xFFu) ow_step_actor(mv, actor, mx, mz, dir, walkKind);
+            s_ow_aggro.wait[i] = stepWait;
+            continue;
+        }
+
+        // Aggressive: show '...' while sizing up/thinking, then angry face (#163) while chasing.
+        if (st == OW_AGGRO_IDLE || st == OW_AGGRO_SPOOKED || st == OW_AGGRO_FLEEING) {
+            s_ow_aggro.state[i] = (uint8_t)((tag << 3) | OW_AGGRO_NOTICE);
+            s_ow_aggro.wait[i] = (uint8_t)(s_ow_tier_notice_min[tier] + ((h >> 6) & 7u));
+            if (B2_MMDL_CanSetAcmd(actor) != 0u) {
+                B2_MMDL_SetAcmd(actor, ow_dir_toward((const uint8_t*)actor, pm));
+            }
+            ow_aggro_mark(i, fieldMap, actor, OW_MARK_ELLIPSIS);
+            continue;
+        }
+        if (st == OW_AGGRO_NOTICE) {
+            if (s_ow_aggro.wait[i] != 0u) {
+                ow_aggro_mark(i, fieldMap, actor, OW_MARK_ELLIPSIS);
+                continue;
+            }
+            s_ow_aggro.state[i] = (uint8_t)((tag << 3) | OW_AGGRO_CHASING);
+        } else if (st == OW_AGGRO_SEARCHING) {
+            // Re-entered grass/sight while searching: resume chasing immediately without delay.
+            s_ow_aggro.state[i] = (uint8_t)((tag << 3) | OW_AGGRO_CHASING);
+            s_ow_aggro.wait[i] = 0u;
+        }
+        ow_aggro_mark(i, fieldMap, actor, OW_MARK_ANGRY);
+
+        // Next to the player or their follower: must turn to face them before pouncing.
+        const uint8_t* adj = ow_adj_target(mx, mz, pm, follower);
+        if (adj || adx + adz == 0) {
+            if (adj && B2_MMDL_CanSetAcmd(actor) != 0u) {
+                uint32_t needDir = ow_dir_toward((const uint8_t*)actor, adj);
+                if (*(const uint16_t*)((const uint8_t*)actor + 0x18u) != needDir) {
+                    B2_MMDL_SetAcmd(actor, needDir);
+                    s_ow_aggro.wait[i] = 2u;   // let the turn sprite frame settle before pounce
+                }
+            }
+            continue;
+        }
+        if (s_ow_aggro.wait[i] != 0u || B2_MMDL_CanSetAcmd(actor) == 0u) continue;
 
         if (ctx[3] == 0u || ctx[4] == 0u) return;
 
+        uint32_t walkKind = 16u;
+        uint8_t stepWait = ow_move_pace(tier, ow_slot_base_spe(i, slot), h, frame, 1u, &walkKind);
         uint32_t dir = ow_path_dir(slot, (const uint8_t*)actor, mmdlSys, ctx, pm, follower);
-        if (dir == 0xFFu) {           // cut off for now: look again after a short pause
-            s_ow_aggro_wait[i] = (uint8_t)OW_AGGRO_STEP_TICKS;
-            continue;
-        }
-        int32_t nx = mx + ((dir == 2u) ? -1 : (dir == 3u) ? 1 : 0);
-        int32_t nz = mz + ((dir == 0u) ? -1 : (dir == 1u) ? 1 : 0);
+        if (dir != 0xFFu) ow_step_actor(mv, actor, mx, mz, dir, walkKind);
+        s_ow_aggro.wait[i] = stepWait;
+    }
+}
 
-        mv[0x11u] = 1u;
-        *(int16_t*)(mv + 0x08u) = (int16_t)nx;   // drag the wander home along
-        *(int16_t*)(mv + 0x0Au) = (int16_t)nz;
-        *(int16_t*)(mv + 0x0Cu) = (int16_t)nx;
-        *(int16_t*)(mv + 0x0Eu) = (int16_t)nz;
-        B2_MMDL_SetAcmd(actor, B2_Acmd_WalkCode(dir, OW_AGGRO_WALK_KIND));
-        s_ow_aggro_wait[i] = (uint8_t)OW_AGGRO_STEP_TICKS;
+// Highlight combat start: immediately delete all slots' overhead marks (FLDEFF_Update pauses
+// during the battle intro), then pop '!' (#50) over the player when the player initiated the
+// bump-attack, or bold '!' (#175) over the wild Pokémon when it pounced on the player/follower.
+__attribute__((noinline))
+static void ow_combat_start_mark(uint8_t* slot, const uint8_t* frame, uint32_t playerAttack) {
+    uint32_t fieldMap = *(const uint32_t*)(frame + 0x58u);
+    void* actor = *(void* const*)slot;
+    void* pm = *(void* const*)(frame + 0x54u);
+
+    for (uint32_t k = 0u; k < OW_SLOT_COUNT; ++k) {
+        uint32_t* t = (uint32_t*)s_ow_aggro.mark[k];
+        if (t && t[0] != 0u && t[0xC4u >> 2] == OW_GYOE_AUTO_UPDATE_FN) {
+            uint32_t* w = t + (0x18u >> 2);
+            if (w[0x18u >> 2] == fieldMap) B2_FLDEFF_TaskDelete(t);
+        }
+    }
+    s_ow_aggro.cooldown = (uint16_t)OW_AGGRO_COOLDOWN;
+    ow_aggro_reset();
+
+    void* markActor = (playerAttack && pm) ? pm : actor;
+    if (!markActor) return;
+    if (playerAttack && actor && pm) {
+        B2_MMDL_SetDir(actor, ow_dir_toward((const uint8_t*)actor, (const uint8_t*)pm));
+    }
+    void* fldeff = B2_OV36_GetFldEff((void*)fieldMap);
+    if (fldeff && B2_FLDEFF_CheckRegist(fldeff, 4u) != 0u) {
+        B2_FLDEFF_GyoeCreateAuto(fldeff, markActor, playerAttack ? OW_MARK_EXCLAIM : OW_MARK_ENGAGE, 0u);
     }
 }
 
@@ -314,14 +710,15 @@ uint32_t c_hook_ow_bump_check(uint8_t* slot, const uint8_t* frame) {
         *(const uint16_t*)(slot + 0x08u) == *(const uint16_t*)(frame + 0x70u) &&
         *(const uint16_t*)(slot + 0x0Au) == *(const uint16_t*)(frame + 0x6Cu) &&
         *(const uint16_t*)(slot + 0x0Cu) == *(const uint16_t*)(frame + 0x68u)) {
+        ow_combat_start_mark(slot, frame, 1u);
         return 1u;
     }
 
-    if (s_ow_aggro_cooldown != 0u) return 0u;
+    if (s_ow_aggro.cooldown != 0u) return 0u;
     uint32_t i = 0u;
     while (i < OW_SLOT_COUNT && ow_slot(i) != slot) ++i;
     if (i >= OW_SLOT_COUNT) return 0u;
-    if ((s_ow_aggro_chasing & (1u << i)) == 0u || s_ow_aggro_wait[i] != 0u) return 0u;
+    if ((s_ow_aggro.state[i] & 7u) != OW_AGGRO_CHASING || s_ow_aggro.wait[i] != 0u) return 0u;
     if (ow_move(i)[0x11u] != 0u) return 0u;
 
     const uint8_t* pm = *(const uint8_t* const*)(frame + 0x54u);
@@ -329,16 +726,17 @@ uint32_t c_hook_ow_bump_check(uint8_t* slot, const uint8_t* frame) {
     if (!pm || !actor || B2_MMDL_CanSetAcmd(actor) == 0u) return 0u;
     if (*(const uint16_t*)(slot + 0x0Au) != *(const uint16_t*)(pm + 0x3Eu)) return 0u;
     int32_t sx = *(const int16_t*)(slot + 0x08u), sz = *(const int16_t*)(slot + 0x0Cu);
-    const uint8_t* follower = ow_follower(pm);
-    if (ow_grid_dist(sx, sz, pm) != 1 && (!follower || ow_grid_dist(sx, sz, follower) != 1)) return 0u;
+    const uint8_t* tgt = ow_adj_target(sx, sz, pm, ow_follower(pm));
+    if (!tgt) return 0u;
+    // Wild Pokémon must visibly face the player (or follower) before starting combat.
+    if (*(const uint16_t*)((const uint8_t*)actor + 0x18u) != ow_dir_toward((const uint8_t*)actor, tgt)) return 0u;
 
     // The player may have just stepped out of the grass since the last chase update.
     uint32_t ctx[5];
     BB2_OW_MAP_CTX_INIT_FN(ctx, *(void* const*)(frame + 0x58u), (void*)pm);
     if (ctx[0] == 0u || ow_player_behavior(ctx, pm) != *(const uint16_t*)(slot + 0x16u)) return 0u;
 
-    s_ow_aggro_cooldown = (uint16_t)OW_AGGRO_COOLDOWN;
-    s_ow_aggro_chasing = 0u;
+    ow_combat_start_mark(slot, frame, 0u);
     return 1u;
 }
 
@@ -354,9 +752,9 @@ uint32_t c_hook_ow_field_tick(uint32_t a0, uint32_t a1, uint32_t a2) {
     volatile uint32_t* bss_field = (volatile uint32_t*)BB2_OW_BSS_BASE;
     if (*bss_field != 0u) {
         if (*bss_field == a2) {
-            void* actorSys = B2_OV36_GetActorSystem((void*)a2);
-            for (uint32_t i = 0u; i < 12u; ++i) {
-                uint8_t* slot = (uint8_t*)(BB2_OW_BSS_BASE + 0x18u + i * 0xF8u);
+            void* actorSys = *(void* const*)((const uint8_t*)a2 + 0x40u);
+            for (uint32_t i = 0u; i < OW_SLOT_COUNT; ++i) {
+                uint8_t* slot = ow_slot(i);
                 if (*(uint16_t*)(slot + 0x0Eu) != 0u) {
                     BB2_OW_DESPAWN_SLOT_FN(actorSys, slot, i);
                 }
