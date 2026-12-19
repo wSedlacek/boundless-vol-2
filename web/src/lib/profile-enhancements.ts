@@ -838,7 +838,7 @@ export function initProfileEnhancements(ctx: ProfileEnhCtx): {
       if (!m?.level || m.egg) continue;
       const entry = ctx.dexLookup(m.species, m.form || 0);
       const moves = (entry?.ls || [])
-        .filter(([lv]: number[]) => lv && lv > m.level && lv <= capNow)
+        .filter(([lv]: number[]) => !!lv && lv > m.level && capNow >= lv)
         .map(([lv, mid]: [number, number]) => (ctx.MOVES[mid]?.[0] ? ctx.MOVES[mid][0] + ' at ' + lv : ''))
         .filter(Boolean);
       if (moves.length) upcoming.push(entry.n + ' · ' + moves.join(', '));
