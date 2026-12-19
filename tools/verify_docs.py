@@ -109,11 +109,11 @@ def verify_docs() -> list[str]:
 
     expected_tokens = {
         'Makefile': [
-            'Verify all 27 Redux NARCs',
+            'Verify all 29 Redux NARCs',
             '57 boss overrides',
         ],
         'README.md': [
-            '27 NARCs',
+            '29 NARCs',
             'a/0/0/2',
             'a/0/1/2',
             'a/0/2/4',
@@ -154,7 +154,7 @@ def verify_docs() -> list[str]:
             f'`{n_dlg}` Law 2 Gym Guide, Cameo Mega & League briefings',
         ],
         'docs/FEATURE_CATALOG.md': [
-            '27 NARCs:',
+            '29 NARCs:',
             'a/0/0/2',
             'a/0/1/2',
             'a/0/2/4',

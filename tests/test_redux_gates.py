@@ -2330,6 +2330,79 @@ class TestReduxGates(unittest.TestCase):
         errs = self._validate_with_override('dialogue_hints.json', mut_scroll_first)
         self.assertTrue(any("scrolls after a box's first line" in e and '171:22' in e.replace(' ', '') for e in errs), errs)
 
+    def test_46_victory_item_trainers_have_reward_and_postbattle_dialogue(self):
+        """Every overworld trainer with a victory_item (a/0/9/1[18..19] != 0) must have contiguous
+        mt=15 (with trailing [PAGE]) and mt=16 (no trailing [PAGE]) entries in a/0/8/9, a/0/9/0 & a/0/0/2[381]
+        so BW2's shared trainer script (a/0/5/6[1239]) never opens a blank text box after battle."""
+        from tools.redux_lib import _decrypt_gen5_entry_codes, decode_gen5_text
+        rx_rom = ndspy.rom.NintendoDSRom.fromFile(str(REDUX_ROM))
+        n089 = bytes(ndspy.narc.NARC(rx_rom.getFileByName('a/0/8/9')).files[0])
+        n090 = bytes(ndspy.narc.NARC(rx_rom.getFileByName('a/0/9/0')).files[0])
+        n091 = ndspy.narc.NARC(rx_rom.getFileByName('a/0/9/1'))
+        n126 = ndspy.narc.NARC(rx_rom.getFileByName('a/1/2/6'))
+        raw_381 = bytes(ndspy.narc.NARC(rx_rom.getFileByName('a/0/0/2')).files[381])
+        lines_381 = decode_gen5_text(raw_381)
+
+        self.assertEqual(len(lines_381), len(n089) // 4)
+        self.assertLessEqual(len(n089), 0xFFFC)
+
+        ow_tids = set()
+        for ev in n126.files:
+            if len(ev) < 8:
+                continue
+            _, fc, nc, _, _ = struct.unpack_from('<IBBBB', ev, 0)
+            off = 8 + fc * 20
+            if off + nc * 36 > len(ev):
+                continue
+            for i in range(nc):
+                scr = struct.unpack_from('<H', ev, off + i * 36 + 10)[0]
+                if 3000 <= scr < 7000:
+                    ow_tids.add((scr - 3000) % 2000)
+
+        def trainer_mts(tid: int) -> dict[int, int]:
+            pos = struct.unpack_from('<H', n090, tid * 2)[0]
+            out: dict[int, int] = {}
+            while pos + 4 <= len(n089):
+                et, em = struct.unpack_from('<HH', n089, pos)
+                if et != tid:
+                    break
+                out[em] = pos // 4
+                pos += 4
+            return out
+
+        checked = 0
+        for tid in sorted(ow_tids):
+            hdr = n091.files[tid]
+            if len(hdr) < 20 or (hdr[16] & 1):
+                continue
+            rew = struct.unpack_from('<H', hdr, 18)[0]
+            if not rew:
+                continue
+            checked += 1
+            mts = trainer_mts(tid)
+            self.assertIn(15, mts, f'Overworld reward trainer tr_{tid} missing mt=15!')
+            self.assertIn(16, mts, f'Overworld reward trainer tr_{tid} missing mt=16!')
+            self.assertTrue(lines_381[mts[15]].strip(), f'tr_{tid} mt=15 is blank!')
+            self.assertTrue(lines_381[mts[16]].strip(), f'tr_{tid} mt=16 is blank!')
+            c15 = _decrypt_gen5_entry_codes(raw_381, 16, mts[15])
+            c16 = _decrypt_gen5_entry_codes(raw_381, 16, mts[16])
+            self.assertEqual(c15[-4:], [0xF000, 0xBE01, 0x0000, 0xFFFF], f'tr_{tid} mt=15 missing trailing [PAGE]!')
+            self.assertNotEqual(c16[-4:], [0xF000, 0xBE01, 0x0000, 0xFFFF], f'tr_{tid} mt=16 must not end with [PAGE]!')
+
+        self.assertGreaterEqual(checked, 68)
+
+        # Regression checks: Lass Daya (Virbank Complex), Triple/Rotation trainers (269, 270), and double trainers
+        daya = trainer_mts(738)
+        self.assertEqual(set(daya), {0, 1, 15, 16})
+        self.assertIn('Cheri Berry', lines_381[daya[15]])
+        self.assertEqual(lines_381[daya[16]], 'This is one of my favorite places!')
+        for tid_rot in (269, 270):
+            self.assertIn(24, trainer_mts(tid_rot), f'tr_{tid_rot} lost mt=24 party-count warning!')
+        for tid_dbl in (291, 1074, 1107, 1265, 1266):
+            dbl = trainer_mts(tid_dbl)
+            self.assertTrue({3, 1, 5, 6, 7, 9, 10, 15, 16} <= set(dbl), f'Double tr_{tid_dbl} incomplete: {sorted(dbl)}')
+            self.assertNotRegex(lines_381[dbl[16]], r'^[A-Z][a-z]+: ', f'Double tr_{tid_dbl} mt=16 has partner prefix!')
+
 
 if __name__ == '__main__':
     unittest.main()

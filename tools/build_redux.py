@@ -7,7 +7,7 @@ Compiles curated data/redux/*.json onto Layer 1 Base Enhanced
 Validator (tools/validate_redux.py), writes build/bb2_enhanced_redux.nds,
 and preserves exact TWL/DSi relocation + header CRC16.
 
-Modifies 27 data NARCs and installs the Redux-only ability rules in reserved
+Modifies 29 data NARCs and installs the Redux-only ability rules in reserved
 ARM9 space with OV 167 hooks. Layer 1 Base Enhanced retains native abilities.
 """
 from __future__ import annotations
@@ -29,7 +29,7 @@ from tools.redux_lib import (
     TML1_FILE_IDX, MEGA_TABLE_FILE_IDX, AL4_BOSS_TR_NUM,
     BB2Lookup, get_personal_entry_idx, write_personal, write_move,
     patch_evolution_levels, patch_learnset, patch_script_items, disable_infinite_repel_script,
-    patch_gen5_dialogue_table, encode_trainer, rescale_trainer_levels, patch_encounter_file,
+    patch_gen5_dialogue_table, patch_trainer_reward_dialogue, encode_trainer, rescale_trainer_levels, patch_encounter_file,
     build_tm_bit_map, build_ext_tm_bit_map, patch_tm_compat, patch_tml1_compat,
     rebuild_pokedex_habitat_narc, rebuild_pokedex_area_narc,
     sync_boss_trainer_overrides, patch_hidden_grotto, sync_mega_forms, sync_alternate_forms,
@@ -67,6 +67,8 @@ def build_redux(base_rom_path: str = BASE_ENHANCED_ROM, out_rom_path: str = REDU
     fid_056 = rom.filenames.idOf('a/0/5/6')
     fid_065 = rom.filenames.idOf('a/0/6/5')
     fid_085 = rom.filenames.idOf('a/0/8/5')
+    fid_089 = rom.filenames.idOf('a/0/8/9')
+    fid_090 = rom.filenames.idOf('a/0/9/0')
     fid_091 = rom.filenames.idOf('a/0/9/1')
     fid_092 = rom.filenames.idOf('a/0/9/2')
     fid_127 = rom.filenames.idOf('a/1/2/7')
@@ -92,6 +94,8 @@ def build_redux(base_rom_path: str = BASE_ENHANCED_ROM, out_rom_path: str = REDU
     n056 = ndspy.narc.NARC(rom.files[fid_056])
     n065 = ndspy.narc.NARC(rom.files[fid_065])
     n085 = ndspy.narc.NARC(rom.files[fid_085])
+    n089 = ndspy.narc.NARC(rom.files[fid_089])
+    n090 = ndspy.narc.NARC(rom.files[fid_090])
     n091 = ndspy.narc.NARC(rom.files[fid_091])
     n092 = ndspy.narc.NARC(rom.files[fid_092])
     n127 = ndspy.narc.NARC(rom.files[fid_127])
@@ -321,6 +325,17 @@ def build_redux(base_rom_path: str = BASE_ENHANCED_ROM, out_rom_path: str = REDU
         rom.files[fid_091] = n091.save()
         rom.files[fid_092] = n092.save()
         print(f'  Patched a/0/9/1 & a/0/9/2: {len(all_trainers)} curated trainers + {rescaled_count} Johto route trainers rescaled + {boss_synced}/{AL4_BOSS_TR_NUM} boss overrides + 1,272x3 Law 12 TR3D table')
+
+        new_089, new_090, new_381, patched_rew_tids = patch_trainer_reward_dialogue(
+            bytes(n089.files[0]), bytes(n090.files[0]), bytes(n002.files[381]), n091, lut,
+        )
+        if patched_rew_tids:
+            n089.files[0] = new_089
+            n090.files[0] = new_090
+            n002.files[381] = new_381
+            rom.files[fid_089] = n089.save()
+            rom.files[fid_090] = n090.save()
+            print(f'  Patched a/0/8/9, a/0/9/0 & a/0/0/2[381]: {len(patched_rew_tids)} victory_item trainers given mt=15/16 dialogue (0 blank boxes)')
 
     # Step 7b: Apply Law 2 Milestone Gym Guide Dialogue Hints (a/0/0/3)
     dlg_cfg = load_json('dialogue_hints.json', {'hints': []})
