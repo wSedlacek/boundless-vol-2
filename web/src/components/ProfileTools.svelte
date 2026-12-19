@@ -878,14 +878,16 @@
           >
             ‹
           </Button>
-          <NativeSelect.Root
-            inline
+          <select
             class="pf-select pf-select-sm"
             id="pf-box-sel"
+            aria-label="PC box"
             onchange={() => {
               api.pfOnBoxSelectChange?.();
             }}
-          ></NativeSelect.Root>
+          >
+            <option value="all">All Boxes</option>
+          </select>
           <Button
             variant="ghost"
             size="auto"
@@ -929,7 +931,7 @@
             type="search"
             class="pf-input"
             id="pf-box-q"
-            placeholder="Search species, nickname, #dex, move, ability, item…"
+            placeholder="Search stored Pokémon…"
             oninput={() => {
               api.pfRenderBoxes?.(true);
             }}
@@ -1258,7 +1260,9 @@
                   profileChecks['calc-doubles'] = checked;
                   api.calcRun?.();
                 }}
-              /> Spread / Doubles (0.75×)
+              />
+              <span class="calc-lbl-wide">Spread / Doubles (0.75×)</span>
+              <span class="calc-lbl-narrow">Doubles</span>
             </Label>
             <Label
               class="pf-chip-toggle inline-flex items-center gap-[5px] box-border h-7 py-0 px-2 rounded-[7px] [border:1px_solid_#cbd5e1] bg-slate-50 text-slate-600 text-[11px] font-bold cursor-pointer select-none whitespace-nowrap [transition:background_.12s,_border-color_.12s,_color_.12s]"
@@ -1602,7 +1606,7 @@
           <Tabs.Trigger class="pf-seg-btn pf-zmode" data-zmode="all" value="all">All Zones</Tabs.Trigger>
         </Tabs.List>
       </Tabs.Root>
-      <div class="pf-zx-stats flex gap-2 flex-wrap my-2.5 mx-0" id="pf-zrec-stats"></div>
+      <div class="pf-zx-stats grid grid-cols-3 gap-2 my-2.5 mx-0" id="pf-zrec-stats"></div>
       <InputGroup.Root inset class="pf-search-wrap pf-tool-subsearch">
         <span aria-hidden="true" class="ui-ic pf-search-ic icon-[lucide--search]"></span>
         <InputGroup.Input
@@ -1635,29 +1639,28 @@
 
   <!-- PAGE: TRAINER BATTLE POKEDEX -->
   <ToolRoute page="trainers">
-    <TrainerWorkbench />
-    <Card size="sm" class="gap-0 pf-card">
+    <Card size="sm" class="gap-0 pf-card pf-trdex-card">
       <CardHeader class="flex pf-card-hdr pf-hdr-inline">
         <h3>
           <span aria-hidden="true" class="ui-ic ui-ic-red icon-[lucide--swords]"></span> Trainer Battle Pokédex
         </h3>
       </CardHeader>
-      <div class="pf-zx-stats flex gap-2 flex-wrap my-2.5 mx-0" id="pf-trdex-kpis"></div>
+      <div class="pf-zx-stats grid grid-cols-3 gap-2 my-2.5 mx-0" id="pf-trdex-kpis"></div>
       <InputGroup.Root inset class="pf-search-wrap pf-tool-subsearch">
         <span aria-hidden="true" class="ui-ic pf-search-ic icon-[lucide--search]"></span>
         <InputGroup.Input
           type="search"
           class="pf-input"
           id="trdex-q"
-          placeholder="Search trainers, areas, tactics or prizes…"
+          placeholder="Search trainers or areas…"
           oninput={() => {
             api.pfRenderTrainerDex?.();
           }}
         />
       </InputGroup.Root>
-      <div class="pf-chip-toggles inline-flex items-center gap-[5px] flex-wrap">
+      <div class="pf-chip-toggles pf-trdex-filters flex w-full items-stretch gap-2 flex-wrap">
         <Label
-          class="pf-chip-toggle inline-flex items-center gap-[5px] box-border h-7 py-0 px-2 rounded-[7px] [border:1px_solid_#cbd5e1] bg-slate-50 text-slate-600 text-[11px] font-bold cursor-pointer select-none whitespace-nowrap [transition:background_.12s,_border-color_.12s,_color_.12s]"
+          class="pf-chip-toggle inline-flex items-center gap-[5px] box-border h-7 py-0 px-2 rounded-[7px] [border:1px_solid_#cbd5e1] bg-slate-50 text-slate-600 text-[11px] font-bold cursor-pointer select-none whitespace-nowrap [transition:background_.12s,_border-color_.12s,_color_.12s] [@media(max-width:720px)]:h-11 [@media(max-width:720px)]:px-3 [@media(max-width:720px)]:text-[13px]"
         >
           <Checkbox
             id="trdex-hide-done"
@@ -1670,7 +1673,7 @@
         </Label>
         <NativeSelect.Root
           inline
-          class="pf-select"
+          class="pf-select pf-trdex-tier min-w-0 [@media(max-width:720px)]:h-11 [@media(max-width:720px)]:min-h-11 [@media(max-width:720px)]:flex-1 [@media(max-width:720px)]:w-full"
           aria-label="Trainer tier"
           value={profileTabs.trainers}
           onchange={(event) => {
@@ -1689,6 +1692,7 @@
       </div>
       <div class="pf-zrec-list" id="pf-trdex-list"></div>
     </Card>
+    <TrainerWorkbench />
   </ToolRoute>
 
   <!-- PAGE: SESSION JOURNAL -->

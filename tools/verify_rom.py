@@ -771,6 +771,7 @@ def main():
         n056_exp.files[1244] = build_select_quick_menu_script(bytes(n056_exp.files[1244]))
         n056_exp.files[856] = build_wii_cheat_menu_script(bytes(n056_exp.files[856]))
         n056_exp.files[FAST_POKECENTER_SCRIPT_IDX] = build_fast_pokecenter_script(bytes(n056_exp.files[FAST_POKECENTER_SCRIPT_IDX]))
+        center_script = bytes(n056_exp.files[FAST_POKECENTER_SCRIPT_IDX])
         items_rx_cfg = load_redux_json('economy_items.json', {'items': []})
         tg_rx_cfg = load_redux_json('trades_gifts.json', {'trades': [], 'gift_patches': [], 'static_patches': []})
         if items_rx_cfg.get('items'):
@@ -780,6 +781,9 @@ def main():
         if tg_rx_cfg.get('static_patches'):
             patch_static_encounters(n056_exp, tg_rx_cfg['static_patches'], lut_rx)
         disable_infinite_repel_script(n056_exp)
+        assert bytes(n056_exp.files[FAST_POKECENTER_SCRIPT_IDX]) == center_script, (
+            'Redux may not change the shared Pokémon Center script'
+        )
 
         n163_exp = ndspy.narc.NARC(r_col.files[f_col['a/1/6/3']])
         for tr_s in tg_rx_cfg.get('trades', []):

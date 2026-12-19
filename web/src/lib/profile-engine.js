@@ -41,6 +41,7 @@ import {
   rankGen5SwitchIn,
 } from './damage-calc';
 import { buildSingleBoxGrid, countPerfectIvs, filterAndSortBoxMons, flattenBoxes, sumIvs } from './box-utils';
+import { compareTrainerGuideRanks, trainerGuideRankMap } from './trainer-guide-order';
 import { initProfileEnhancements } from './profile-enhancements';
 import {
   readHallOfFameCount,
@@ -50,6 +51,10 @@ import {
   readCustomBoxNames,
   evaluateSpecialRules,
 } from './save-flags';
+
+const TRAINER_GUIDE_RANKS = trainerGuideRankMap(
+  typeof __TRAINER_GUIDE_ORDER__ === 'undefined' ? [] : __TRAINER_GUIDE_ORDER__,
+);
 
 let _jsQrPromise = null;
 function __loadJsQr() {
@@ -5641,7 +5646,7 @@ export function initProfileEngine(deps) {
         opts.push(`<option value="${bi}">${esc(bnm)} (${cnt}/30)</option>`);
       }
       sel.innerHTML = opts.join('');
-      sel.value = prevVal;
+      sel.value = [...sel.options].some((opt) => opt.value === prevVal) ? prevVal : 'all';
 
       // Compact Inline Summary Ribbon (zero vertical bloat)
       if (kpisEl) {
@@ -6335,7 +6340,7 @@ export function initProfileEngine(deps) {
         `<div class="calc-mv-sec flex flex-col gap-1">` +
         `<div class="calc-mv-hdr">` +
         `<span class="calc-sec-lbl text-[9.5px] font-extrabold uppercase tracking-[.05em] text-slate-500 whitespace-nowrap">${isA ? 'Moves' : 'Counter Moves'}</span>` +
-        `<div class="calc-mv-add" id="calc-mv-combo-${sideKey}" data-placeholder="Swap / test move…"></div>` +
+        `<div class="calc-mv-add" id="calc-mv-combo-${sideKey}" data-placeholder="Swap or test move…"></div>` +
         `</div>` +
         `<div class="calc-mv-btns grid grid-cols-[repeat(2,_minmax(0,_1fr))] gap-[5px] mt-1.5">${mvBtnsHtml}</div>` +
         `</div>` +
@@ -6376,7 +6381,7 @@ export function initProfileEngine(deps) {
       pfMountCombo(document.getElementById(`calc-boss-combo-${sideKey}`), {
         mode: 'boss',
         clearOnSelect: true,
-        placeholder: 'Load Boss / Trainer mon…',
+        placeholder: 'Load Boss…',
         onSelect: (trKey) => {
           if (trKey) {
             calcLoadTrainerMonToSide(trKey, sideKey);
@@ -6386,7 +6391,7 @@ export function initProfileEngine(deps) {
       pfMountCombo(document.getElementById(`calc-mv-combo-${sideKey}`), {
         mode: 'move',
         clearOnSelect: true,
-        placeholder: 'Test or replace active move…',
+        placeholder: 'Swap or test move…',
         onSelect: (mid) => {
           if (!mid) {
             return;
@@ -7231,8 +7236,8 @@ export function initProfileEngine(deps) {
       if (statsEl) {
         const hasSave = Boolean(PF.caughtIds && PF.caughtIds.length) || caught.size > 0;
         statsEl.innerHTML =
-          `<div class="pf-zx-stat"><b>${doneZones}</b><span>/ ${all.length} zones done</span></div>` +
-          `<div class="pf-zx-stat"><b>${hasSave ? uniqCaught.size : ' - '}</b><span>/ ${uniq.size} wild species</span></div>` +
+          `<div class="pf-zx-stat"><b>${doneZones}<small>/${all.length}</small></b><span>zones</span></div>` +
+          `<div class="pf-zx-stat"><b>${hasSave ? uniqCaught.size : '-'}<small>/${uniq.size}</small></b><span>species</span></div>` +
           `<div class="pf-zx-stat"><b>${uniq.size > 0 ? Math.round((uniqCaught.size / uniq.size) * 100) : 0}%</b><span>complete</span></div>`;
       }
 
@@ -7393,8 +7398,8 @@ export function initProfileEngine(deps) {
       const kpi = document.querySelector('#pf-trdex-kpis');
       if (kpi) {
         kpi.innerHTML =
-          `<div class="pf-zx-stat"><b>${defeated}</b><span>/ ${total} trainers defeated</span></div>` +
-          `<div class="pf-zx-stat"><b>${bossDone}</b><span>/ ${bossTotal} bosses</span></div>` +
+          `<div class="pf-zx-stat"><b>${defeated}<small>/${total}</small></b><span>trainers</span></div>` +
+          `<div class="pf-zx-stat"><b>${bossDone}<small>/${bossTotal}</small></b><span>bosses</span></div>` +
           `<div class="pf-zx-stat"><b>${total ? Math.round((defeated / total) * 100) : 0}%</b><span>complete</span></div>`;
       }
       let out = rows;
@@ -7423,7 +7428,7 @@ export function initProfileEngine(deps) {
       if (tier !== 'all') {
         out = out.filter((r) => (tier === 'marked' ? r.tough : tier === 'boss' ? r.boss : r.tier === tier));
       }
-      out.sort((a, b) => b.boss - a.boss || a.done - b.done || a.tid - b.tid);
+      out.sort((a, b) => compareTrainerGuideRanks(a.tid, b.tid, TRAINER_GUIDE_RANKS));
       if (out.length === 0) {
         el.innerHTML = '<div class="pf-empty">No trainers match.</div>';
         return;
@@ -7435,8 +7440,16 @@ export function initProfileEngine(deps) {
           .map(
             (r) =>
               `<div class="pf-zrec-row pf-trdex-row${r.done ? ' is-complete' : ''}" onclick="pfOpenTrainerDexRow(${r.tid})">` +
-              `<div class="pf-zrec-main flex items-center gap-[9px] min-w-0 flex-1"><div class="pf-zrec-info min-w-0 flex-1"><div class="pf-zrec-name">${esc(r.name)}</div>${r.tough ? `<span class="tough-badge">${esc(r.tough.label)}</span>` : r.lesson ? '<span class="lesson-badge">Specialist</span>' : ''}` +
-              `<div class="pf-zrec-sub text-[11.5px] [color:var(--muted,_#64748b)] whitespace-nowrap overflow-hidden text-ellipsis mt-0.5">${esc(r.loc || (r.boss ? 'Boss / Rival' : 'Trainer'))} · #${r.tid}</div>${r.tough || r.lesson ? `<div class="text-xs mt-1">${esc(r.lesson || r.tough.title)}${r.tough ? ' · ' + esc(r.tough.prize) + ' · ' + esc(r.tough.access) : ''}</div>` : ''}</div></div>` +
+              `<div class="pf-zrec-main flex items-center gap-[9px] min-w-0 flex-1"><div class="pf-zrec-info min-w-0 flex-1">` +
+              `<div class="flex items-center gap-1.5"><div class="pf-zrec-name min-w-0" title="${esc(r.name)}">${esc(r.name)}</div>` +
+              (r.tough
+                ? `<span class="tough-badge" title="${esc([r.tough.label, r.tough.title, r.tough.prize, r.tough.access].join(' · '))}">${r.tough.tier === 'miniboss' ? 'Miniboss' : 'Challenge'}</span>`
+                : r.lesson
+                  ? `<span class="lesson-badge" title="${esc(r.lesson)}">Specialist</span>`
+                  : '') +
+              `</div><div class="pf-zrec-sub flex gap-1 text-[11.5px] [color:var(--muted,_#64748b)] mt-0.5">` +
+              `<span class="truncate" title="${esc(r.loc || '')}">${esc(r.loc || (r.boss ? 'Boss / Rival' : 'Trainer'))}</span>` +
+              `<span class="shrink-0">· #${r.tid}</span></div></div></div>` +
               `<div class="pf-zrec-right"><span class="pf-pill ${r.done ? 'is-ok' : 'is-warn'}">${r.done ? '✓ Defeated' : 'Pending'}</span><span class="pf-zrec-chev inline-flex items-center text-[15px] leading-[1] [color:var(--muted,_#94a3b8)] font-bold" aria-hidden="true">›</span></div></div>`,
           )
           .join('') +

@@ -1528,7 +1528,10 @@ export default [
     'html[data-theme="dark"] .trm-foot-kbd kbd',
     'bg-[#17171e] border-[#2c2c38] text-zinc-300 [box-shadow:0_1px_0_#2c2c38]',
   ],
-  ['html[data-theme="dark"] .clk-card:hover', 'border-amber-400! [box-shadow:0_4px_14px_rgba(251,191,36,.16)]'],
+  [
+    'html[data-theme="dark"] .clk-card:not(.rt-mon):hover',
+    'border-amber-400! [box-shadow:0_4px_14px_rgba(251,191,36,.16)]',
+  ],
   [
     'html[data-theme="dark"] .gp-evo-pane.clk-card:hover',
     '[background:rgba(45,212,191,.10)] [border-color:transparent]! [box-shadow:inset_0_0_0_1.5px_#2dd4bf]',
@@ -1541,6 +1544,7 @@ export default [
     '@media (hover: hover)',
     [['html[data-theme="dark"] .clk-inline:not(.tm-chip):not([style*="background"]):hover', 'text-amber-400!']],
   ],
+  ['html[data-theme="dark"] .clk-inline:not(.tm-chip):not([style*="background"]):active', 'text-amber-400!'],
 
   // Inline-style Dark Mode Safety Overrides (prevents dark text on dark surfaces)
   ['html[data-theme="dark"] [style*="background:#fff"]', '[background:#101012]!'],

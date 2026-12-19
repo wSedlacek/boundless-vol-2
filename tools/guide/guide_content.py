@@ -30,15 +30,17 @@ CHAPTER_WALKTHROUGHS: dict[str, dict] = {
                 '1.2', 'Route 19 & Floccesy Town', 'Catch your first wild Pokémon',
                 (
                     'Pick up a few Poké Balls (₽100 each) before Bianca’s lesson on Route 19. Repels cost ₽10 if you’d rather '
-                    'skip the tall grass on the way back. Follow the road east to the ledge above Floccesy Town.'
+                    'skip the tall grass on the way back. Purrloin learns Snarl at Lv 11 to weaken special attackers and Bite at Lv 12. '
+                    'Follow the road east to Floccesy Town.'
                 ),
                 'STORY'
             ),
             (
                 '1.3', 'Route 20 & Floccesy Ranch', 'Find Hugh and search the ranch',
                 (
-                    'Look for Rookidee on Route 20 and Mareep or Azurill at Floccesy Ranch. Switch out of Molly’s Leech Seed. For '
-                    'Cheren, catch a Machop or train Riolu to Lv 13 for Force Palm. At the ranch, follow the trail past the '
+                    'Look for Rookidee on Route 20. At the Ranch, aim for Lv 8 on Normal or 9 on Challenge for Hugh. '
+                    'Molly is optional. Try Lv 9 on Normal or 10 on Challenge and switch out to escape Leech Seed. For '
+                    'Cheren, train Riolu or Wooloo to Lv 13 for Force Palm or Double Kick. Keep Tackle on Wooloo for foes that resist Fighting. At the ranch, follow the trail past the '
                     'pond and the Youngsters to the northeast clearing (Map Pins E2–E4).'
                 ),
                 'VILLAIN EVENT'
@@ -55,15 +57,16 @@ CHAPTER_WALKTHROUGHS: dict[str, dict] = {
             (
                 '1.5', 'Aspertia Trainers’ School', 'Challenge Cheren at the Trainers’ School',
                 (
-                    'You’ll find the Kalos Trio in the lobby of **Aspertia City’s Trainers’ School**. Take the Fresh Water from the Gym '
-                    'Guide at the door. Two Lv 10 Trainers stand between you and Cheren in the courtyard. Once you’ve won the '
+                    'The Kalos trio in **Aspertia City’s Trainers’ School** is optional. Bring a team ready for three fights '
+                    'at about Lv 10 on Normal or 11 on Challenge. Take the Fresh Water from the Gym '
+                    'Guide at the door. Beat both courtyard Trainers, then face Cheren at Lv 13 on Normal or 14 on Challenge. Once you’ve won the '
                     'Basic Badge, meet Bianca outside for **TM27 Return**.'
                 ),
                 'GYM #1'
             ),
         ],
         'secrets': [
-            ('Opening supplies', 'Collect three Poké Balls on Route 19. The Aspertia specialty counter sells berries. Keep a Pecha Berry for Roxie and a Cheri Berry for paralysis.'),
+            ('Opening supplies', 'Collect three Poké Balls on Route 19. The Aspertia specialty counter sells berries. Keep a Pecha Berry for Roxie and a Cheri Berry for paralysis. Janitor Orville at the Ranch awards a Potion for field healing.'),
             ('Soothe Bell Early', 'Explore Floccesy Town’s northwest house to prepare happiness evolutions like Azurill → Marill. Riolu and Snom evolve at Lv 24 into Lucario and Frosmoth respectively. Look for Eevee in Castelia Park.'),
             ('SELECT Quick Menu', 'Press SELECT anytime in the overworld for Portable PC, Auto Run, and persistent Change Season (great for previewing seasonal spawns later!).'),
         ],
@@ -77,7 +80,7 @@ CHAPTER_WALKTHROUGHS: dict[str, dict] = {
             ),
             (
                 '2.2', 'Virbank Complex (Outer & Inner)', 'Scouting Poison Counters',
-                'Head south into Virbank Complex before the Gym—this two-tier industrial yard is packed with answers to Roxie’s Poison team. Both yards offer Magnemite, Koffing and Timburr and share one Nuzlocke encounter. Daya’s Noibat can use U-turn to bring in Abra. Win a Cheri Berry here. Magnemite ignores Toxic Spikes, but Corrosion lets Salandit poison it with Toxic. A grounded Koffing with Neutralizing Gas absorbs Toxic Spikes on entry. Look for Glimmet in the inner yard.',
+                'Both yards share one Nuzlocke encounter. In ordinary grass, choose the outer yard for Magnemite (25% vs 20%) or the inner yard for regular Growlithe (20% vs 10%). Either yard can give you Koffing or Timburr. If you caught Wooper in Route 20’s shimmering grass, Mud Bomb at Lv 18 hits Glimmet without triggering Toxic Debris. Daya’s Noibat can use U-turn to bring in Abra. Win a Cheri Berry here. Magnemite ignores Toxic Spikes, but Corrosion lets Salandit poison it with Toxic. A grounded Koffing with Neutralizing Gas absorbs Toxic Spikes on entry. Look for Glimmet in the inner yard.',
                 'DUNGEON + ITEM'
             ),
             (
@@ -125,7 +128,7 @@ CHAPTER_WALKTHROUGHS: dict[str, dict] = {
                 (
                     'If you want a Drilbur, Woobat or Roggenrola with Sturdy, take the north arch in the sewers to the southern '
                     'chamber of Relic Passage. Otherwise, head back to Castelia Gym. Ride the silk cocoons up to Burgh’s studio '
-                    'and be ready for Mega Scizor.'
+                    'and save a Fire attack for Mega Scizor. A Flying type can switch in without losing Speed to Sticky Web.'
                 ),
                 'GYM #3 + MEGA'
             ),
@@ -154,7 +157,7 @@ CHAPTER_WALKTHROUGHS: dict[str, dict] = {
                     'healing. For Elesa, look for Sandile with Intimidate, Gligar or Trapinch, which evolves into Vibrava at Lv '
                     '30. You can also find Maractus, TM39 Rock Tomb and Soft Sand here. In Relic Castle, **walk** around the '
                     'edges of the quicksand on 1F and B1F. Running can drop you through the floor. Choose a Cover or Plume Fossil '
-                    'from the Backpacker and keep it for Nacrene Museum.'
+                    'from the Backpacker and keep it for Nacrene Museum. In a Nuzlocke, compare the deeper rooms before using your one Relic Castle encounter.'
                 ),
                 'DUNGEON'
             ),
@@ -163,7 +166,8 @@ CHAPTER_WALKTHROUGHS: dict[str, dict] = {
                 (
                     'Follow Join Avenue into Nimbasa City. The Tier 2 PokéMart sells Ability Capsules for ₽10,000, all four '
                     'colors of Shards for ₽200 each and TM78 Bulldoze. Looking for Elesa? Leave the old roller coaster and head '
-                    'next door to the runway.'
+                    'next door to the runway. A Ground type can stop Volt Switch, but check for coverage first. '
+                    'Klink evolves at Lv 30. Route 4’s Litleo learns Fire Fang at Lv 23 and Flame Burst at Lv 24.'
                 ),
                 'GYM #4 + MEGA'
             ),
@@ -213,12 +217,18 @@ CHAPTER_WALKTHROUGHS: dict[str, dict] = {
                 '5.3', 'Driftveil Gym', 'Reach Clay’s platform',
                 (
                     'Ride the conveyor belts and minecarts down through Driftveil Gym. There are seven Lv 31 Workers along the '
-                    'way. Save a way to deal with Mega Excadrill for Clay’s fight at the Lv 35 cap.'
+                    'way. Change the weather or use priority against Sand Rush. After Mega Evolution, Excadrill trades '
+                    'Sand Rush for Piercing Drill.'
                 ),
                 'GYM #5'
             ),
         ],
         'secrets': [
+            ('Driftveil · Plasma Frigate', (
+                'After Clay and the PWT, prepare around Lv 35. The new ceiling is Lv 41 on Normal or 44 on Challenge. '
+                'Clear the solo Grunts before the partner fights. Check your ally before using Earthquake, Surf or Discharge. '
+                'Alongside Hugh, focus Pangoro with a Fairy or Flying attack. Drill Run targets Seviper without hitting your partner.'
+            )),
             ('Relic Passage via Driftveil', (
                 'Enter Relic Passage south of the PWT. The tunnel goes all the way back to Castelia Sewers. Bring Strength to '
                 'reach the hidden room in Relic Castle where Volcarona waits at Lv 35.'
@@ -271,7 +281,9 @@ CHAPTER_WALKTHROUGHS: dict[str, dict] = {
                     'Skyla’s at Celestial Tower. Head north along Route 7 and watch out for the two fake Poké Balls hiding '
                     'Foongus and Amoonguss. Get the Lucky Egg from Juniper on 2F, then climb to the top of the five-story tower '
                     'and ring the bell with Skyla. Back in Mistralton, you can buy Heavy-Duty Boots at the Tier 3 PokéMart. In '
-                    'the Gym, get behind a steel wall before the wind countdown reaches zero.'
+                    'the Gym, get behind a steel wall before the wind countdown reaches zero. Klang learns Discharge at Lv 41. '
+                    'Challenge also allows Klinklang at Lv 44. Check Route 7’s seasonal tables before using your encounter. '
+                    'Electabuzz is twice as common in spring grass as in summer.'
                 ),
                 'GYM #6 + MEGA'
             ),
@@ -307,7 +319,7 @@ CHAPTER_WALKTHROUGHS: dict[str, dict] = {
             ),
             (
                 '7.3', 'Opelucid Gym', 'Drayden’s Dragon Statues & Mega Drampa (Cap Lv 47)',
-                'Inside Opelucid Gym, climb the giant mechanical dragon statues—defeating each of the 5 Dragon Veterans (including a Triple and a Rotation Battle) rotates the dragon’s head to bridge the gap to the next platform.',
+                'Inside Opelucid Gym, climb the giant mechanical dragon statues—defeating each of the 5 Dragon Veterans (including a Triple and a Rotation Battle) rotates the dragon’s head to bridge the gap to the next platform. Keep a Fairy switch for Dragon attacks. Stop Dragon Dance before Haxorus gets ahead.',
                 'GYM #7'
             ),
         ],
@@ -341,7 +353,7 @@ CHAPTER_WALKTHROUGHS: dict[str, dict] = {
                 (
                     'Take the Marine Tube from Undella Town to Humilau City. Before the Gym, check the Tier 4 PokéMart for '
                     'coverage moves and weather TMs. Sunny Day, Sandstorm and Hail cost ₽10,000 each. Inside the Gym, step onto '
-                    'the lily pads to cross the pools and reach Marlon.'
+                    'the lily pads to cross the pools and reach Marlon. Overwrite Pelipper’s rain to take away Barraskewda’s Swift Swim boost.'
                 ),
                 'GYM #8 + CAMEO'
             ),
@@ -2352,8 +2364,8 @@ SCRIPTED_ENCOUNTERS: dict[str, list[dict]] = {
             'loc': 'Aspertia Trainers’ School',
             'reward': '🎁 Lumiose Galette and Oran Berry',
             'desc': (
-                'Talk to the three visitors from Kalos before entering Cheren’s courtyard. Beat Trevor and Tierno (Lv 8), '
-                'then Shauna and her Kalos starter (Lv 9). Shauna awards an Oran Berry. The trio also gives you a Lumiose Galette.'
+                'Trevor’s Inkay uses Reflect. Try a special attack. Purrloin gets Snarl at Lv 11, one level above the Normal training suggestion. Watch which move Tierno’s Spinda can copy. '
+                'Shauna’s starter depends on yours. Save a healthy answer for the last fight to earn the Oran Berry and Lumiose Galette.'
             ),
             'tids': [821, 820, 817, 818, 819],
         },
@@ -2835,7 +2847,7 @@ MILESTONE_DOSSIERS: dict[str, dict] = {
         ),
         'signature': (
             'Each Work Up raises both attacking stats by one stage. Put pressure on Cheren early with a Fighting move. '
-            'Intimidate helps against physical attacks, but it won’t undo the Special Attack boost.'
+            'On Challenge, keep a special attacker for Stufful’s Fluffy and plan for Lillipup’s Retaliate after a knockout.'
         ),
     },
     'roxie': {
@@ -2903,7 +2915,8 @@ MILESTONE_DOSSIERS: dict[str, dict] = {
             'Dragon/Fairy Pixilate Mega Altaria.'
         ),
         'signature': (
-            'Count down the turns of Tailwind. Electric attacks help against Skyla’s birds, but save Ice or Steel for '
+            'On Challenge, both Talonflame and Kilowattrel can set Tailwind. Avoid Intimidate against Competitive '
+            'Kilowattrel and Defiant Braviary. Count down Tailwind and save Ice or Steel for '
             'Mega Altaria. Pixilate turns its Normal moves into Fairy attacks.'
         ),
     },

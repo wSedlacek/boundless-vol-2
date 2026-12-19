@@ -312,11 +312,11 @@ export const laws = [
     example:
       'We run 1,000 trials per starter and mode through Cheren. A fainted recruit stays out for the rest of the run.',
     check:
-      'Using each starter’s own Shauna battle, the revised Cheren team reduced modeled Challenge wipes from 632 to 554 for Snivy, 720 to 599 for Tepig and 688 to 606 for Oshawott in 1,000 runs each. Deathless finishes fell slightly for all three.',
+      'Using each starter’s own Shauna battle, moving Double Kick to Lv 13 for Wooloo and adding Snarl at Lv 11 for Purrloin reduced modeled Challenge wipes from 554 to 528 for Snivy, 599 to 568 for Tepig and 606 to 584 for Oshawott in 1,000 runs each.',
     tests: [
       'Review changes of more than 12 wipes in either direction, drops of more than 48 knockouts, fewer than 5 knockouts or more than 64 wipes in 96 trials.',
       'Track losses by opponent and the average loss in the hardest quarter of runs. For each of 60 route fights, replay 96 draws with both sets at Challenge training. Score Doubles as separate duels.',
-      'The starter gap is 5.2 percentage points. Rotating all three Shauna teams for comparison gives 3.6 points. Only playable branches count toward the ten-point limit.',
+      'The starter gap is 5.6 percentage points. Rotating all three Shauna teams for comparison gives 3.4 points. Only playable branches count toward the ten-point limit.',
       'Track held items and entry turns. Poltergeist fails against an itemless target. First Impression expires even when the opponent faints.',
       'Count each hit separately and check abilities such as Skill Link, Sturdy and Friend Guard. Most setup and switching costs are outside the model. These trials cannot predict player win rates.',
     ],

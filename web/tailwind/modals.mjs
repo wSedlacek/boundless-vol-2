@@ -3,7 +3,7 @@ export default [
   ['.clk-link, .clk-card, .clk-row, .clk-inline', 'cursor-pointer'],
   ['.clk-inline[data-ab-link]', 'whitespace-nowrap'],
   ['.clk-link:hover', 'border-blue-600! [background:#eff6ff]!'],
-  ['.clk-card:hover', 'border-blue-600! [box-shadow:0_3px_10px_rgba(37,99,235,.14)]'],
+  ['.clk-card:not(.rt-mon):hover', 'border-blue-600! [box-shadow:0_3px_10px_rgba(37,99,235,.14)]'],
   ['.clk-row:hover', '[background:#eff6ff]!'],
   ['li.clk-row:hover, .mv-row.clk-row:hover, .mcb-mv.clk-row:hover', 'border-blue-300! [background:#eff6ff]!'],
   [
@@ -13,6 +13,8 @@ export default [
       ['.tm-chip.clk-inline:hover, .clk-inline[style*="background"]:hover', '[filter:brightness(1.1)]'],
     ],
   ],
+  ['.clk-inline:not(.tm-chip):not([style*="background"]):active', 'text-blue-700! underline'],
+  ['.tm-chip.clk-inline:active, .clk-inline[style*="background"]:active', '[filter:brightness(1.1)]'],
 
   // Colored chips keep their own contrast-checked text color in every state; no text selection on long-press
   [

@@ -2,7 +2,7 @@
 name: redux-and-guide
 description: >-
   Author, validate, and test Layer 2 Redux data specs (data/redux/*.json,
-  13-Law Doctrine validator, test_redux_gates.py) and build/preview the Svelte 5
+  24-Law Doctrine validator, test_redux_gates.py) and build/preview the Svelte 5
   Interactive Strategy Guide & Client-Side CIA/ROM Patcher PWA (web/). Use when
   modifying Pokémon stats/learnsets/encounters/trainers/marts or editing the web
   companion app.
@@ -15,8 +15,12 @@ description: >-
 All Redux balance, species, learnsets, evolutions, encounters, grottos, marts, items, trainers, and briefings are pure data specs under `data/redux/*.json` compiled into 27 NARCs with zero ARM9/overlay changes:
 
 ```sh
-# Validate all 13 Redux Doctrine Laws against data/redux/*.json
+# Validate all 24 Redux Doctrine Laws against data/redux/*.json
 make validate-redux
+
+# After an intentional planner change, regenerate and review the snapshot and audit.
+# Keep the reviewed floors independent of generation. See docs/REDUX_PHILOSOPHY.md.
+make refresh-progression
 
 # Run the Redux unit/gate test suite
 make test-redux
@@ -26,7 +30,8 @@ make redux verify-redux handoff
 
 # Regenerate player-facing Markdown guides in docs/redux/ and verify docs
 PYTHONPATH=. .venv/bin/python3 tools/generate_redux_docs.py
-make verify-docs
+# After rebuilding the ROM and guide, verify all forms and milestone windows.
+make verify-docs audit-progression
 ```
 
 ## 2. Interactive Strategy Guide & Patcher PWA (`web/`)

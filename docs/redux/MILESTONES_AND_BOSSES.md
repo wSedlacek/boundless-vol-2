@@ -1282,7 +1282,7 @@ Optional by design · Prepare at Blackthorn City · Victory prize · Yache Berry
 |---:|---|---|---|---|
 | 39 | **Skarmory** | Sturdy | Rocky Helmet | Iron Defense, Body Press, Brave Bird, Roost |
 | 39 | **Talonflame** | Gale Wings | Heavy-Duty Boots | Tailwind, Flare Blitz, Brave Bird, Will-O-Wisp |
-| 40 | **Kilowattrel** | Competitive | Focus Sash | Hurricane, Thunderbolt, Volt Switch, Weather Ball |
+| 40 | **Kilowattrel** | Competitive | Focus Sash | Hurricane, Thunderbolt, Volt Switch, Tailwind |
 | 40 | **Braviary** | Defiant | Choice Scarf | Brave Bird, Close Combat, Iron Head, U-turn |
 | 40 | **Altaria** | Natural Cure | Altarianite | Hyper Voice, Dragon Pulse, Calm Mind, Roost |
 | 41 | **Swanna** | No Guard | Life Orb | Hurricane, Hydro Pump, Ice Beam, Roost |

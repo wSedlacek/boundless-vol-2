@@ -21,6 +21,54 @@ from tools.redux_items import audit_items, special_rewards
 
 
 class BalanceTests(unittest.TestCase):
+    def test_progression_rejects_late_missing_and_displaced_moves(self):
+        from tools.redux_progression import check_windows, check_guide_sets
+        lut = SimpleNamespace(species_id=lambda name: 1, move_id=lambda name: 1)
+        policy = dict(moves=[[156, 'Example', 'Kick', 9]], evolutions=[], setters=[])
+        ms = dict(boss='Gym', verification_level=13, answers=[],
+                  ceilings=dict(Easy=None, Normal=[13], Challenge=[14]))
+        sets = SimpleNamespace(files=[b'', b''])
+        def check(levels):
+            sets.files[1] = b''.join(struct.pack('<HH', mid, at) for mid, at in levels + [(65535, 65535)])
+            check_windows({156: ms}, policy, lut, sets, None, {})
+        check([(1, 9)])
+        with self.assertRaisesRegex(ValueError, 'Stale guide'):
+            check_guide_sets([dict(i=1, n='Example', ls=[[10, 1]])], sets)
+        for levels in ([], [(1, 10)], [(1, 8)], [(1, 9), (2, 10), (3, 11), (4, 12), (5, 14)]):
+            with self.assertRaises(ValueError):
+                check(levels)
+        ms['answers'] = [dict(species='Example', ready_level=13, options=[dict(source='free tutor', move='Kick')])]
+        with self.assertRaisesRegex(ValueError, 'free tutor'):
+            check([(1, 9)])
+        ms['verification_level'] = 14
+        with self.assertRaisesRegex(ValueError, 'earliest cap'):
+            check([(1, 9)])
+
+    def test_campaign_grass_floors_cover_every_season_and_loss(self):
+        from tools.redux_progression import check_resilience, WINDOWS, SEASONS
+        floors = {str(tid): {s: [0.4, 0.1] for s in SEASONS} for tid, _ in WINDOWS}
+        rows = [dict(gym=tid, season=s, coverage=0.4, remaining=0.1, worst='Area')
+                for tid, _ in WINDOWS for s in SEASONS]
+        check_resilience(rows, floors)
+        with self.assertRaisesRegex(ValueError, 'every|Every'):
+            check_resilience(rows[:-1], floors)
+        for key in ('coverage', 'remaining'):
+            with self.assertRaisesRegex(ValueError, 'winter'):
+                check_resilience(rows[:-1] + [{**rows[-1], key: 0}], floors)
+
+    def test_new_prizes_require_location_and_preserve_inherited_rewards(self):
+        from tools.redux_progression import trainer_prizes
+        def header(item):
+            return SimpleNamespace(files=[bytes(3) + bytes([1]) + bytes(14) + struct.pack('<H', item)])
+        lut = SimpleNamespace(item_id=lambda name: 1, item_names=['', 'Potion', 'Berry'])
+        route = dict(id=0, role='regular', name='Trainer', split=0, victory_item='Potion')
+        with self.assertRaisesRegex(ValueError, 'location'):
+            list(trainer_prizes([route], header(1), header(0), lut))
+        route['victory_location'] = 'Route'
+        with self.assertRaisesRegex(ValueError, 'overwrites'):
+            list(trainer_prizes([route], header(1), header(2), lut))
+        self.assertEqual(list(trainer_prizes([route], header(1), header(0), lut))[0]['prize'], 'Potion')
+
     def test_challenge_must_change_actual_loadout(self):
         rows = json.loads((Path(REDUX_DATA_DIR) / 'trainers_routes.json').read_text())['trainers']
         molly = next(t for t in rows if t['id'] == 181)

@@ -139,12 +139,12 @@ export default [
   ['.qx-mob-item.is-on', 'bg-amber-100 border-amber-500 text-amber-800'],
   [
     '.qx-mob-seg',
-    'grid grid-cols-[repeat(3,_minmax(0,_1fr))] gap-1 p-[3px] rounded-[9px] bg-slate-100 [border:1px_solid_#e2e8f0]',
+    'grid grid-cols-[repeat(3,_minmax(0,_1fr))] gap-1 p-1 rounded-[9px] bg-slate-100 [border:1px_solid_#e2e8f0]',
   ],
   ['.qx-mob-lang-seg', 'grid-cols-[repeat(5,_minmax(0,_1fr))]'],
   [
     '.qx-mob-seg-btn',
-    'inline-flex items-center justify-center gap-1 h-7 py-0 px-1.5 rounded-[6px] [border:1px_solid_transparent] bg-transparent text-slate-600 text-[11px] font-extrabold cursor-pointer whitespace-nowrap [transition:background_0.12s,_border-color_0.12s,_color_0.12s]',
+    'inline-flex items-center justify-center gap-1 h-7 min-h-0 py-0 px-1.5 rounded-[6px] [border:1px_solid_transparent] bg-transparent text-slate-600 text-[11px] font-extrabold cursor-pointer whitespace-nowrap [appearance:none] [transition:background_0.12s,_border-color_0.12s,_color_0.12s]',
   ],
   ['.qx-mob-seg-btn .tb-ico-svg', 'w-3 h-3 opacity-85'],
   ['.qx-mob-seg-btn:hover', 'text-slate-900'],

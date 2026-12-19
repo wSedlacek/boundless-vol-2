@@ -1,6 +1,6 @@
 # Boundless Black 2 Redux — Move, Level-Up Learnset & TM Compatibility Changes
 
-> Auto-generated from `data/redux/balance_moves.json` (301 moves) and `data/redux/balance_learnsets.json` (886 custom level-up learnsets, 429 TM01–TM95 compatibility additions, 187 TML1 TM96–TM199 compatibility additions, 164 retyped breedable egg-move lines in `a/1/2/4`).
+> Auto-generated from `data/redux/balance_moves.json` (301 moves) and `data/redux/balance_learnsets.json` (888 custom level-up learnsets, 429 TM01–TM95 compatibility additions, 187 TML1 TM96–TM199 compatibility additions, 164 retyped breedable egg-move lines in `a/1/2/4`).
 > **Technician Note (`<= 60 BP`):** Because `Aerial Ace` is buffed to **70 BP** and `Pounce` to **65 BP**, both moves intentionally rise above Technician's `<= 60 BP` threshold—so Burgh's `Mega Scizor` receives Technician boosts strictly on `Bullet Punch` and `Dual Wingbeat`.
 > **Egg Moves & Breeding (`a/1/2/4`):** All **164** Redux-retyped breedable families receive matching STAB egg moves in `a/1/2/4`; mid-game **`Ditto` (`5%`)** is catchable in Split 5 **Chargestone Cave B2F (`enc_22`)**, while BW2's Route 3 Day Care unlocks in the Postgame.
 
@@ -315,7 +315,7 @@
 | **Volt Switch** | Electric | Spec | 70 | 100 | 20 → **10** | Tactical PP discipline (20->10 PP) |
 | **Wish** | Normal | Status | 0 | — | 10 → **5** | Champions 2026 nerf (10->5 PP, matches 50% recovery) |
 
-## 3. Custom Level-Up Learnset Additions (886 Pokémon/Forms)
+## 3. Custom Level-Up Learnset Additions (888 Pokémon/Forms)
 
 | Pokémon | Added Level-Up Moves | Trimmed Filler (25-Move Cap) | Rationale |
 |---|---|---|---|
@@ -517,8 +517,8 @@
 | **Sunkern** | Lv 8 Mega Drain, Lv 10 Ember, Lv 20 Flame Burst, Lv 34 Flamethrower, Lv 39 Scald, Lv 40 Weather Ball, Lv 46 Earth Power, Lv 50 Inferno, Lv 58 Overheat | Lv 25 Endeavor, Lv 31 Natural Gift |  |
 | **Sunflora** | Lv 8 Mega Drain, Lv 10 Ember, Lv 26 Flame Burst, Lv 29 Seed Bomb, Lv 34 Flamethrower, Lv 39 Scald, Lv 40 Weather Ball, Lv 46 Earth Power, Lv 50 Inferno, Lv 58 Overheat | Lv 1 Pound, Lv 1 Absorb, Lv 1 Flower Guard, Lv 19 Worry Seed, Lv 25 Bullet Seed, Lv 31 Natural Gift |  |
 | **Yanma** | Lv 12 Struggle Bug, Lv 25 Signal Beam, Lv 58 Boomburst | — |  |
-| **Wooper** | Lv 29 Waterfall, Lv 45 Dive | — |  |
-| **Quagsire** | Lv 30 Ice Punch, Lv 33 Waterfall, Lv 49 Dive | — |  |
+| **Wooper** | Lv 18 Mud Bomb, Lv 29 Waterfall, Lv 45 Dive | — |  |
+| **Quagsire** | Lv 18 Mud Bomb, Lv 30 Ice Punch, Lv 33 Waterfall, Lv 49 Dive | — |  |
 | **Espeon** | Lv 30 Psychic Noise, Lv 36 Hyper Voice, Lv 38 Power Gem, Lv 40 Psyshock, Lv 46 Aura Sphere, Lv 46 Calm Mind | — |  |
 | **Umbreon** | Lv 14 Snarl, Lv 15 Clear Smog, Lv 25 Venoshock, Lv 32 Foul Play, Lv 36 Hyper Voice, Lv 36 Sludge Bomb, Lv 38 Toxic, Lv 46 Calm Mind, Lv 46 Dark Pulse, Lv 46 Slack Off, Lv 58 Night Daze | Lv 1 Tail Whip, Lv 5 Sand-Attack, Lv 17 Confuse Ray, Lv 29 Screech |  |
 | **Murkrow** | Lv 34 Drill Peck, Lv 40 Sucker Punch, Lv 58 Brave Bird | — |  |
@@ -817,8 +817,8 @@
 | **Lillipup** | Lv 12 Headbutt, Lv 46 Double-Edge, Lv 54 Superpower | — |  |
 | **Herdier** | Lv 12 Headbutt, Lv 46 Double-Edge, Lv 54 Superpower | — |  |
 | **Stoutland** | Lv 12 Headbutt, Lv 50 Double-Edge, Lv 58 Superpower | — |  |
-| **Purrloin** | Lv 33 Foul Play, Lv 52 Knock Off, Lv 54 Night Daze | — |  |
-| **Liepard** | Lv 37 Foul Play, Lv 56 Knock Off, Lv 58 Night Daze | — |  |
+| **Purrloin** | Lv 11 Snarl, Lv 33 Foul Play, Lv 52 Knock Off, Lv 54 Night Daze | — |  |
+| **Liepard** | Lv 11 Snarl, Lv 37 Foul Play, Lv 56 Knock Off, Lv 58 Night Daze | — |  |
 | **Pansage** | Lv 32 Leech Seed, Lv 40 Knock Off, Lv 48 Power Whip | — |  |
 | **Simisage** | Lv 14 Leech Seed, Lv 17 Bite, Lv 20 Seed Bomb, Lv 26 Acrobatics, Lv 38 Knock Off, Lv 41 Crunch, Lv 48 Power Whip | — |  |
 | **Pansear** | Lv 28 Scorching Sands, Lv 31 Hyper Voice, Lv 40 Nasty Plot, Lv 50 Fire Pledge, Lv 58 Overheat | — |  |
@@ -910,9 +910,9 @@
 | **Galvantula** | Lv 40 Silk Trap, Lv 42 Bug Buzz, Lv 44 Thunder, Lv 45 Volt Switch, Lv 48 Sludge Bomb | Lv 1 Absorb, Lv 7 Screech |  |
 | **Ferroseed** | Lv 12 Razor Leaf, Lv 22 Leech Seed, Lv 31 Seed Bomb, Lv 50 Snap Trap | — |  |
 | **Ferrothorn** | Lv 12 Razor Leaf, Lv 26 Leech Seed, Lv 35 Seed Bomb, Lv 54 Snap Trap | — |  |
-| **Klink** | Lv 12 Spark, Lv 19 Zing Zap, Lv 26 Iron Head, Lv 28 Wild Charge | — |  |
-| **Klang** | Lv 12 Spark, Lv 19 Zing Zap, Lv 26 Iron Head, Lv 30 Wild Charge | — |  |
-| **Klinklang** | Lv 16 Spark, Lv 23 Zing Zap, Lv 30 Iron Head, Lv 40 Wild Charge | — |  |
+| **Klink** | Lv 12 Spark, Lv 19 Zing Zap, Lv 26 Iron Head, Lv 28 Wild Charge, Lv 39 Discharge | — |  |
+| **Klang** | Lv 12 Spark, Lv 19 Zing Zap, Lv 26 Iron Head, Lv 30 Wild Charge, Lv 41 Discharge | — |  |
+| **Klinklang** | Lv 16 Spark, Lv 23 Zing Zap, Lv 30 Iron Head, Lv 40 Wild Charge, Lv 41 Discharge | — |  |
 | **Tynamo** | Lv 1 Water Gun, Lv 12 Water Pulse, Lv 20 Aqua Jet | — |  |
 | **Eelektrik** | Lv 1 Water Gun, Lv 1 Water Pulse, Lv 10 Bite, Lv 18 Thunder Fang, Lv 20 Aqua Jet, Lv 24 Flip Turn, Lv 34 Scald, Lv 38 Liquidation, Lv 42 Giga Drain, Lv 47 Dive, Lv 50 Hydro Pump | Lv 9 Bind, Lv 19 Acid, Lv 64 Gastro Acid |  |
 | **Eelektross** | Lv 0 Crunch, Lv 1 Flip Turn, Lv 1 Spark, Lv 1 Water Gun, Lv 1 Water Pulse, Lv 10 Bite, Lv 16 Thunder Fang, Lv 20 Aqua Jet, Lv 34 Scald, Lv 36 Liquidation, Lv 42 Giga Drain, Lv 47 Dive, Lv 50 Hydro Pump, Lv 58 Close Combat | Lv 1 Headbutt, Lv 1 Acid, Lv 1 Poison Fang, Lv 1 Gastro Acid, Lv 1 Electro Ball |  |
@@ -1009,6 +1009,7 @@
 | **Fidough** | Lv 12 Disarming Voice, Lv 24 Fire Fang, Lv 32 Flare Blitz, Lv 40 Body Press | — |  |
 | **Dachsbun** | Lv 12 Disarming Voice, Lv 28 Fire Fang, Lv 36 Flare Blitz, Lv 40 Play Rough, Lv 44 Body Press | — |  |
 | **Dhelmise** | Lv 36 Liquidation, Lv 45 Slam | — |  |
+| **Wooloo** | Lv 13 Double Kick | — |  |
 | **Yamper** | Lv 14 Spark, Lv 26 Wild Charge, Lv 46 Supercell Slam | — |  |
 | **Boltund** | Lv 50 Supercell Slam | — |  |
 | **Spritzee** | Lv 12 Confusion, Lv 34 Psyshock, Lv 40 Trick Room | — |  |
@@ -1024,6 +1025,7 @@
 | **Vikavolt** | Lv 0 Charge, Lv 1 Bug Bite, Lv 34 Volt Switch, Lv 40 Energy Ball, Lv 46 Roost, Lv 50 Quiver Dance | — |  |
 | **Snom** | Lv 36 Freeze-Dry | — |  |
 | **Frosmoth** | Lv 38 Freeze-Dry | — |  |
+| **Litleo** | Lv 24 Flame Burst | — |  |
 | **Helioptile** | Lv 36 Surf, Lv 44 Focus Blast | — | Stone-evo family sync (pre-evo learns 2 levels later) |
 | **Heliolisk** | Lv 20 Bulldoze, Lv 20 Razor Wind, Lv 22 Volt Switch, Lv 23 Parabolic Charge, Lv 34 Surf, Lv 42 Focus Blast, ~~Bulldoze~~ *(removed)*, ~~Razor Wind~~ *(removed)*, ~~Volt Switch~~ *(removed)* | — | Stone/Item evolution full learnset progression (no dead learnset) |
 | **Maushold** | Lv 48 Population Bomb | — |  |

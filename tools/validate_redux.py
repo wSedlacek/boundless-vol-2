@@ -27,6 +27,7 @@ from pathlib import Path
 import ndspy.rom
 import ndspy.narc
 
+from tools.redux_progression import campaign_artifacts, check_learnsets, check_windows, sync_campaign
 from tools.redux_balance import Audit, item_issue
 from tools.guide.mart_directory import ROM_MART_DIRECTORY, validate_shop_directory
 from tools.redux_checkpoints import campaign, check_routes, route_access
@@ -95,7 +96,7 @@ def climate_requirement(species: str, form: int, eid: int, season: int) -> str |
 
 
 def validate_all(rom: ndspy.rom.NintendoDSRom | None = None, *, balance_report: dict | None = None,
-                 item_report: dict | None = None, route_proposal: dict | None = None) -> tuple[list[str], dict]:
+                 item_report: dict | None = None, refresh_progression: bool = False, route_proposal: dict | None = None) -> tuple[list[str], dict]:
     errors: list[str] = []
     stats: dict = {}
 
@@ -331,6 +332,8 @@ def validate_all(rom: ndspy.rom.NintendoDSRom | None = None, *, balance_report: 
     # 3b. Validate economy_items.json (Law 9: ground/hidden/Johto item preservation + exact u16 match in a/0/5/6)
     items_cfg = load_json('economy_items.json', {'items': []})
     n056 = ndspy.narc.NARC(rom.getFileByName('a/0/5/6'))
+    # Shared Unova and Johto Nurse script. Preserve Layer 1's existing service.
+    center_script = bytes(n056.files[1231])
     try:
         n_ground = patch_script_items(n056, items_cfg.get('items', []), lut)
         disable_infinite_repel_script(n056)
@@ -4456,6 +4459,21 @@ def validate_all(rom: ndspy.rom.NintendoDSRom | None = None, *, balance_report: 
                           n018_sim, n021, plans['windows'], tr3d_map, n056_gift_sim, _johto_enc_stage, milestone_stages)
             audit.report['route_balance']['access'] = access_rows
             report = audit.finish()
+            if bytes(n056_gift_sim.files[1231]) != center_script:
+                raise ValueError('Redux may not change the shared Pokémon Center script')
+            policy = load_json('progression_policy.json', {})
+            additions = check_learnsets(lut, n016_sim, n018_sim, ls_cfg['learnsets'])
+            milestones = {r['trainer']: r for r in report['laws']['2d-ii']}
+            if len(milestones) != len(milestones_list):
+                raise ValueError('Every milestone must have one distinct preparation window')
+            check_windows(milestones, policy, lut, n018_sim, n019, all_tr_by_id)
+            base_headers = ndspy.narc.NARC(rom.getFileByName('a/0/9/1'))
+            rows, snapshot, summary = campaign_artifacts(
+                audit, report, routes_cfg['trainers'], n091, base_headers, policy)
+            sync_campaign(snapshot, summary, refresh_progression)
+            report['encounter_resilience'] = rows
+            stats['progression'] = (f"{additions} learnset additions, {len(milestones)} milestones, "
+                                    f"{len(rows)} gym seasons, {len(snapshot['prizes'])} trainer prizes")
             stats['balance_audit'] = (f"{len(report['laws'])} audit sections, {len(report['warnings'])} advisory findings "
                                       "(make audit-redux for details)")
             if balance_report is not None:
@@ -4515,6 +4533,7 @@ def main():
     parser.add_argument('--balance-report', type=Path, help='Write detailed balance audit JSON on success')
     parser.add_argument('--item-report', type=Path, help='Write item sources, exceptions and open findings')
     route = parser.add_mutually_exclusive_group()
+    route.add_argument('--refresh-progression', action='store_true', help='Regenerate campaign planner and report after validation')
     route.add_argument('--export-route', type=int, metavar='ID', help='Print an editable party proposal as JSON')
     route.add_argument('--check-route', type=Path, metavar='FILE', help='Validate a proposed party in memory')
     args = parser.parse_args()
@@ -4536,7 +4555,7 @@ def main():
         except (OSError, ValueError, KeyError, TypeError, IndexError, AssertionError, struct.error) as exc:
             parser.error(f'Invalid route proposal: {exc}')
     else:
-        errors, stats = validate_all(balance_report=report, item_report=inventory)
+        errors, stats = validate_all(balance_report=report, item_report=inventory, refresh_progression=args.refresh_progression)
     if inventory and args.item_report:
         args.item_report.parent.mkdir(parents=True, exist_ok=True)
         args.item_report.write_text(json.dumps(inventory, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')

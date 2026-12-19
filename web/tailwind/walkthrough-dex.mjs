@@ -710,6 +710,8 @@ export default [
   ['.rt-role', 'text-slate-500 capitalize'],
   ['.rt-id', 'text-slate-500 [font-family:ui-monospace,_monospace]'],
   ['.rt-party', 'grid gap-[3px]'],
+  ['.rt-card > .rt-mvs + .rt-party', 'mt-1.5'],
+  ['.rt-party + .rt-mvs', 'mt-1.5'],
   [
     '.rt-mon',
     'text-[11px] bg-white [border:1px_solid_#f1f5f9] rounded-[4px] py-[3px] px-1.5 flex items-center gap-1.5',
@@ -724,6 +726,17 @@ export default [
   ['.rt-lv', 'text-sky-700 font-extrabold text-[10.5px]'],
   ['.rt-ab', 'text-slate-600 text-[10px]'],
   ['.rt-mvs', 'text-[10px] text-slate-500'],
+  [
+    '@media (hover: hover)',
+    [
+      ['.rt-mon.clk-card:hover', '[background:#f8fafc]!'],
+      ['html[data-theme="dark"] .rt-mon.clk-card:hover', '[background:#141418]!'],
+    ],
+  ],
+  // Compact mobile rows force a transparent rest fill. Press feedback has to
+  // beat that, and touch devices never match hover:hover.
+  ['.rt-mon.clk-card:active', '[background:#f8fafc]!'],
+  ['html[data-theme="dark"] .rt-mon.clk-card:active', '[background:#141418]!'],
   [
     '.rs-tr-wrap',
     'mt-0 bg-slate-50 [border:0] [border-top:2px_solid_#cbd5e1] rounded-none [padding:12px_14px_14px] text-slate-900',

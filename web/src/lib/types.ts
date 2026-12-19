@@ -96,6 +96,7 @@ export interface TrainerMon {
   iv: Array<number>;
   ev: Array<number>;
   mg?: number;
+  preMegaSpe?: number;
   tr3?: Array<any>;
   _slot?: string;
   baseLv?: number;

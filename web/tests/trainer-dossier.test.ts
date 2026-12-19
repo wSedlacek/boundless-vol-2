@@ -9,6 +9,7 @@ import {
   formatNatureHint,
   getFormatMeta,
   resolveDifficultyTid,
+  speedNotes,
 } from '../src/lib/trainer-dossier';
 import type { DexEntry, GymBadgeMeta, TrainerMon, TrainerRec } from '../src/lib/types';
 
@@ -224,5 +225,35 @@ describe('trainer-dossier helpers', () => {
     const rockEntry = summary.weaknesses.find((w) => w.ti === TYPES.indexOf('Rock'));
 
     expect(rockEntry?.count).toBe(2);
+  });
+});
+
+describe('trainer speed notes', () => {
+  const mon = {
+    st: [126, 138, 79, 49, 55, 102],
+    lv: 35,
+    pi: 5,
+    mi: 3,
+    iv: [14, 22, 14, 14, 14, 22],
+    ev: [0, 116, 0, 0, 0, 104],
+    ab: 'Sand Rush',
+    it: 'Excadrite',
+    mg: 1,
+    preMegaSpe: 88,
+  };
+  test('uses the original Speed and nature for Sand Rush before Mega Evolution', () => {
+    expect(speedNotes(mon)).toBe('Before Mega 91 · In sand 182 · Mega Speed 102');
+    expect(speedNotes({ ...mon, preMegaSpe: 0 })).toBe('Mega Speed 102');
+  });
+  test('reports ordinary and boosted speeds separately', () => {
+    const normal = { ...mon, mg: 0, st: [0, 0, 0, 0, 0, 35], it: '', ab: 'Technician' };
+    expect(speedNotes(normal)).toBe('Speed 35');
+    expect(speedNotes({ ...normal, it: 'Choice Scarf' }, false, true)).toContain('Tailwind 104');
+    expect(speedNotes(normal, false, false, true)).toContain('equal priority');
+    expect(speedNotes({ ...normal, ab: 'Competitive' })).toContain('Intimidate');
+    expect(speedNotes(normal, true)).toContain('bring 54 Speed');
+    expect(speedNotes({ ...normal, st: [0, 0, 0, 0, 0, 34] }, true)).toContain('bring 53 Speed');
+    expect(speedNotes({ ...normal, it: 'Choice Scarf' })).toBe('Speed 35 · With Scarf 52');
+    expect(speedNotes({ ...normal, ab: 'Swift Swim' })).toBe('Speed 35 · In rain 70');
   });
 });

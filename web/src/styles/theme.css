@@ -191,6 +191,12 @@ html[data-theme='dark'] .tough-badge {
   line-height: 1.4;
   font-weight: 800;
 }
+.pf-trdex-row :is(.lesson-badge, .tough-badge) {
+  flex-shrink: 0;
+  padding: 1px 4px;
+  font-size: 10px;
+  line-height: 1;
+}
 html[data-theme='dark'] .lesson-badge {
   background: #103f43;
   color: #abefec;
