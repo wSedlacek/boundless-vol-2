@@ -482,7 +482,7 @@ def main():
         expected_changed = [fn for fn in expected_changed if fn not in ('a/0/1/1', 'a/1/5/1')]
     if with_redux:
         expected_changed = sorted(set(expected_changed) | {
-            'a/0/1/2', 'a/0/1/9', 'a/0/9/1', 'a/1/2/7', 'a/1/6/3', 'a/1/7/6', 'a/2/7/3',
+            'a/0/1/2', 'a/0/1/9', 'a/0/8/9', 'a/0/9/0', 'a/0/9/1', 'a/1/2/7', 'a/1/6/3', 'a/1/7/6', 'a/2/7/3',
             'a/2/1/1', 'a/2/5/0', 'a/2/5/3', 'a/2/5/6', 'a/2/5/7', 'a/2/6/1',
         })
     assert changed_vs_col == expected_changed, f'Unexpected changed files vs Collection: {changed_vs_col}'
@@ -621,7 +621,7 @@ def main():
             from tools.redux_lib import souvenir_descriptions, patch_gen5_dialogue_table, BB2Lookup
             expected = patch_gen5_dialogue_table(bytes(n002_def.files[63]), souvenir_descriptions(BB2Lookup(r_enh)))
             assert bytes(n002_enh.files[63]) == expected, 'Redux souvenir descriptions differ'
-        elif with_redux and idx in (396, 402, 442, 444, 450, 451, 471):
+        elif with_redux and idx in (381, 396, 402, 442, 444, 450, 451, 471):
             if idx == 396:
                 _verify_gen5_forward_key(bytes(n002_enh.files[396]), [1, 312], 'a/0/0/2[396]')
             elif idx == 402:
@@ -677,7 +677,7 @@ def main():
             build_tm_bit_map, patch_tm_compat, patch_tml1_compat, patch_hidden_grotto,
             get_personal_entry_idx, BB2Lookup, write_move, write_personal, read_personal,
             patch_evolution_levels, patch_learnset, patch_script_items, disable_infinite_repel_script,
-            patch_gen5_dialogue_table, encode_trainer, rescale_trainer_levels, patch_encounter_file,
+            patch_gen5_dialogue_table, patch_trainer_reward_dialogue, encode_trainer, rescale_trainer_levels, patch_encounter_file,
             parse_mega_table, sync_mega_forms, sync_alternate_forms, patch_field_trade, patch_gift_scripts,
             patch_static_encounters, BATTLE_FACILITY_NARCS, sanitize_battle_facility_narc,
             patch_egg_moves, normalize_postgame_challenge_offsets,
@@ -685,10 +685,10 @@ def main():
         from tools.validate_redux import load_json as load_redux_json
         lut_rx = BB2Lookup(r_enh)
         n016_rx_cur = ndspy.narc.NARC(r_enh.files[f_enh['a/0/1/6']])
-        # Exhaustive inner-record, structural-bounds, AND byte-exact verification of ALL 27 Redux-modified NARCs!
+        # Exhaustive inner-record, structural-bounds, AND byte-exact verification of ALL 29 Redux-modified NARCs!
         redux_all_narcs = (
             'a/0/0/2', 'a/0/0/3', 'a/0/1/2', 'a/0/1/6', 'a/0/1/8', 'a/0/1/9', 'a/0/2/1', 'a/0/2/4', 'a/0/2/5',
-            'a/0/5/6', 'a/0/6/5', 'a/0/9/1', 'a/0/9/2', 'a/1/2/4', 'a/1/2/7', 'a/1/6/3', 'a/1/7/6',
+            'a/0/5/6', 'a/0/6/5', 'a/0/8/9', 'a/0/9/0', 'a/0/9/1', 'a/0/9/2', 'a/1/2/4', 'a/1/2/7', 'a/1/6/3', 'a/1/7/6',
             'a/2/7/3', 'a/2/8/2', 'a/2/8/3', 'a/2/9/6',
         ) + BATTLE_FACILITY_NARCS
         n021_rx = ndspy.narc.NARC(r_enh.files[f_enh['a/0/2/1']])
@@ -1115,6 +1115,69 @@ def main():
         _n012_exp = ndspy.narc.NARC(r_enh.files[f_enh['a/0/1/2']])
         sync_boss_trainer_overrides(n092_exp, bytes(r_enh.arm9), all_tr_rx, lut_rx, n016_exp, n021_exp, n091=n091_exp, n012=_n012_exp)
         assert len(n092_rx.files) == TR3D_FILE_IDX + 1 and bytes(n092_rx.files[TR3D_FILE_IDX]) == bytes(n092_exp.files[TR3D_FILE_IDX]), f'Redux Law 12 TR3D table a/0/9/2[{TR3D_FILE_IDX}] mismatch!'
+
+        # Verify trainer reward dialogue tables (a/0/8/9, a/0/9/0, a/0/0/2[381]) byte-for-byte & live overworld completeness!
+        n089_col = ndspy.narc.NARC(r_col.files[f_col['a/0/8/9']])
+        n090_col = ndspy.narc.NARC(r_col.files[f_col['a/0/9/0']])
+        exp_089, exp_090, exp_381, exp_rew_tids = patch_trainer_reward_dialogue(
+            bytes(n089_col.files[0]), bytes(n090_col.files[0]), bytes(n002_col.files[381]), n091_exp, lut_rx,
+        )
+        n089_rx = ndspy.narc.NARC(r_enh.files[f_enh['a/0/8/9']])
+        n090_rx = ndspy.narc.NARC(r_enh.files[f_enh['a/0/9/0']])
+        assert bytes(n089_rx.files[0]) == exp_089, 'Redux a/0/8/9[0] trainer dialogue table mismatch!'
+        assert bytes(n090_rx.files[0]) == exp_090, 'Redux a/0/9/0[0] trainer dialogue offset table mismatch!'
+        assert bytes(n002_enh.files[381]) == exp_381, 'Redux a/0/0/2[381] trainer dialogue text mismatch!'
+        _orig_381_cnt = struct.unpack_from('<HH', bytes(n002_col.files[381]), 0)[1]
+        _new_381_cnt = struct.unpack_from('<HH', bytes(n002_enh.files[381]), 0)[1]
+        assert _new_381_cnt == len(exp_089) // 4 and len(exp_089) <= 0xFFFC
+        _verify_gen5_forward_key(bytes(n002_enh.files[381]), list(range(_orig_381_cnt, _new_381_cnt)), 'Redux a/0/0/2[381]')
+        _dec_381 = decode_gen5_text(bytes(n002_enh.files[381]))
+        assert all(s.strip() for s in _dec_381), 'Redux a/0/0/2[381] contains an empty trainer dialogue line!'
+        # Independently scan every overworld trainer (3000..6999 in a/1/2/6) to guarantee 0 blank post-battle boxes!
+        _n126_rx = ndspy.narc.NARC(r_enh.files[f_enh['a/1/2/6']])
+        _ow_s, _ow_d = set(), set()
+        for _ev_raw in _n126_rx.files:
+            if len(_ev_raw) < 8:
+                continue
+            _, _fc_e, _nc_e, _, _ = struct.unpack_from('<IBBBB', _ev_raw, 0)
+            _ev_off = 8 + _fc_e * 20
+            if _ev_off + _nc_e * 36 > len(_ev_raw):
+                continue
+            for _ni in range(_nc_e):
+                _scr_e = struct.unpack_from('<H', _ev_raw, _ev_off + _ni * 36 + 10)[0]
+                if 3000 <= _scr_e < 5000:
+                    _ow_s.add(_scr_e - 3000)
+                elif 5000 <= _scr_e < 7000:
+                    _ow_d.add(_scr_e - 5000)
+        for _tid_ow in sorted(_ow_s | _ow_d):
+            if _tid_ow >= len(n091_rx.files) or len(n091_rx.files[_tid_ow]) < 20:
+                continue
+            _h_ow = n091_rx.files[_tid_ow]
+            _off_ow = struct.unpack_from('<H', exp_090, _tid_ow * 2)[0]
+            _mts_ow: dict[int, int] = {}
+            _p_ow = _off_ow
+            while _p_ow + 4 <= len(exp_089):
+                _et_ow, _em_ow = struct.unpack_from('<HH', exp_089, _p_ow)
+                if _et_ow != _tid_ow:
+                    break
+                _mts_ow[_em_ow] = _p_ow // 4
+                _p_ow += 4
+            _heal_ow = _h_ow[16] & 1
+            _rew_ow = struct.unpack_from('<H', _h_ow, 18)[0]
+            if _heal_ow:
+                assert 13 in _mts_ow and 14 in _mts_ow, f'Healer tr_{_tid_ow} missing mt=13/14 in a/0/8/9!'
+            elif _rew_ow:
+                assert 15 in _mts_ow and 16 in _mts_ow, f'Reward tr_{_tid_ow} missing mt=15/16 in a/0/8/9!'
+                # Verify mt=15 ends with [PAGE] (required before ActorMessageClose) and mt=16 does not
+                from tools.redux_lib import _decrypt_gen5_entry_codes
+                _c15 = _decrypt_gen5_entry_codes(exp_381, 16, _mts_ow[15])
+                _c16 = _decrypt_gen5_entry_codes(exp_381, 16, _mts_ow[16])
+                assert _c15[-4:] == [0xF000, 0xBE01, 0x0000, 0xFFFF], f'Reward tr_{_tid_ow} mt=15 missing trailing [PAGE]!'
+                assert _c16[-4:] != [0xF000, 0xBE01, 0x0000, 0xFFFF], f'Reward tr_{_tid_ow} mt=16 has unexpected trailing [PAGE]!'
+            elif _tid_ow in _ow_d:
+                assert {3, 5, 7, 9} <= set(_mts_ow), f'Double tr_{_tid_ow} missing mt=3/5/7/9!'
+            else:
+                assert {0, 2} <= set(_mts_ow), f'Single tr_{_tid_ow} missing mt=0/2!'
 
         for tid in range(len(n091_rx.files)):
             h = n091_rx.files[tid]

@@ -2,7 +2,7 @@
 """
 Shared binary codec & lookup library for Layer 2: Boundless Black 2 Redux.
 
-Reads and writes BB2 v1.1.0 + Layer 1 Base Enhanced NARCs cleanly (all 27 Redux NARCs):
+Reads and writes BB2 v1.1.0 + Layer 1 Base Enhanced NARCs cleanly (all 29 Redux NARCs):
   - a/0/1/6 : Personal data (stats, types, 16-bit BB2 extended abilities, forms)
   - a/0/1/8 : Level-up learnsets
   - a/0/1/9 : Evolution tables (7 x 6-byte entries = 42 B)
@@ -1118,7 +1118,7 @@ def encode_gen5_dialogue_codes(text: str) -> list[int]:
     return codes
 
 
-def patch_gen5_dialogue_table(raw: bytes, replacements: dict[int, str]) -> bytes:
+def patch_gen5_dialogue_table(raw: bytes, replacements: dict[int, str | list[int]]) -> bytes:
     """Replace or append specific strings in a single-section Gen 5 text container (a/0/0/2, a/0/0/3),
     preserving every untouched string verbatim and encrypting patched/appended strings cleanly."""
     sec_cnt, str_cnt, _, unk, sec_off = struct.unpack_from('<HHIII', raw, 0)
@@ -1127,7 +1127,12 @@ def patch_gen5_dialogue_table(raw: bytes, replacements: dict[int, str]) -> bytes
     entries: list[tuple[bytes, int, int]] = []
     for i in range(new_str_cnt):
         if i in replacements or i >= str_cnt:
-            codes = encode_gen5_dialogue_codes(replacements.get(i, ''))
+            val = replacements.get(i, '')
+            if isinstance(val, list):
+                assert val and val[-1] == 0xFFFF, f'Raw Gen 5 codeword list for idx {i} missing 0xFFFF terminator'
+                codes = val
+            else:
+                codes = encode_gen5_dialogue_codes(val)
             n_codes = len(codes)
             key = (0x2983 * (i + 3)) & 0xFFFF
             enc = []
@@ -1155,6 +1160,159 @@ def patch_gen5_dialogue_table(raw: bytes, replacements: dict[int, str]) -> bytes
     out.extend(table_buf)
     out.extend(str_buf)
     return bytes(out)
+
+
+def _decrypt_gen5_entry_codes(raw: bytes, sec_off: int, idx: int) -> list[int]:
+    """Decrypt string `idx` from a single-section Gen 5 text container into raw u16 codewords (incl. 0xFFFF)."""
+    off, length, _ = struct.unpack_from('<IHH', raw, sec_off + 4 + idx * 8)
+    assert length >= 1, f'Empty Gen 5 text entry at idx {idx}'
+    words = struct.unpack_from(f'<{length}H', raw, sec_off + off)
+    key = words[-1] ^ 0xFFFF
+    codes = [0] * length
+    for j in range(length - 1, -1, -1):
+        codes[j] = words[j] ^ key
+        key = ((key >> 3) | (key << 13)) & 0xFFFF
+    assert codes[-1] == 0xFFFF
+    return codes
+
+
+# Per-trainer overrides for Redux victory_item reward dialogue (a/0/8/9, a/0/9/0, a/0/0/2[381]).
+# In BW2's shared trainer script (a/0/5/6[1239]), any non-healer overworld trainer with a/0/9/1[18..19] != 0
+# displays msg_type 15 (with trailing [PAGE]) before granting the prize item, then msg_type 16 (no trailing
+# [PAGE]) both immediately after the prize and whenever the player talks to them again.
+_REWARD_MT15_TEMPLATES: dict[int, str] = {
+    1109: "Tch... Fine, take this {item}!\nJust stay out of our way![PAGE]",
+}
+# Speaker-neutral mt=16 choices for double trainers whose mt=5 line names one partner or has a "Name: " prefix
+# (both partners share mt=16 after battle when hdr[18..19] != 0).
+_REWARD_MT16_USE_MT: dict[int, int] = {
+    274: 9,   # Twins Sola & Ana
+    291: 9,   # Backers Cleo & Rio (mt=5 mentions "Rio"; mt=9 works for both)
+}
+_REWARD_MT16_TEXT: dict[int, str] = {
+    1074: "Even though we teamed up together,\nwe still lost...",
+    1107: "You're really strong!\nOur Bug Pokémon lost--what a shame.",
+    1265: "Thank you for the awe-inspiring\nbattle! Bye!",
+    1266: "It seems your power is impossible\nto predict!",
+}
+
+
+def _strip_speaker_prefix_codes(codes: list[int]) -> list[int]:
+    """Strip a leading 'Name: ' prefix from decrypted Gen 5 codewords when reusing a double-trainer line."""
+    colon = ord(':')
+    space = ord(' ')
+    limit = min(len(codes) - 2, 16)
+    for k in range(1, limit):
+        if codes[k] == colon and codes[k + 1] == space:
+            # Verify prefix is pure printable ASCII/Latin letters before ':'
+            if all(0x20 < c < 0x100 for c in codes[:k]):
+                return codes[k + 2 :]
+    return codes
+
+
+def patch_trainer_reward_dialogue(
+    raw_089: bytes,
+    raw_090: bytes,
+    raw_381: bytes,
+    n091: ndspy.narc.NARC,
+    lut: BB2Lookup,
+) -> tuple[bytes, bytes, bytes, list[int]]:
+    """Populate missing msg_type 15 (pre-reward) and 16 (post-reward) entries in a/0/8/9, a/0/9/0,
+    and a/0/0/2[381] for every overworld trainer with a non-zero victory_item (a/0/9/1[18..19]).
+
+    Matches Boundless Black 2's own Veteran Murphy (tid=142) layout: appends a contiguous block for each
+    affected trainer at the end of a/0/8/9 & a/0/0/2[381] and repoints a/0/9/0[tid], leaving all untouched
+    trainers and existing indices 0..str_cnt-1 byte-for-byte intact.
+    """
+    assert len(raw_089) % 4 == 0, f'a/0/8/9[0] length {len(raw_089)} not divisible by 4'
+    assert len(raw_090) % 2 == 0, f'a/0/9/0[0] length {len(raw_090)} not divisible by 2'
+    sec_cnt, str_cnt, _, _, sec_off = struct.unpack_from('<HHIII', raw_381, 0)
+    assert sec_cnt == 1 and sec_off == 16, f'Unexpected a/0/0/2[381] header: sec_cnt={sec_cnt}, sec_off={sec_off}'
+    assert str_cnt == len(raw_089) // 4, (
+        f'a/0/0/2[381] string count ({str_cnt}) != a/0/8/9[0] entry count ({len(raw_089) // 4})'
+    )
+
+    out_089 = bytearray(raw_089)
+    out_090 = bytearray(raw_090)
+    appended_codes: dict[int, list[int]] = {}
+    patched_tids: list[int] = []
+    n_tids = min(len(n091.files), len(raw_090) // 2)
+
+    for tid in range(n_tids):
+        hdr = n091.files[tid]
+        if len(hdr) < 20:
+            continue
+        if hdr[16] & 1:
+            continue  # Healer takes precedence over prize item in TrainerGetFieldAction (OV36 0x021A6A76)
+        reward_id = struct.unpack_from('<H', hdr, 18)[0]
+        if reward_id == 0:
+            continue
+
+        start_off = struct.unpack_from('<H', raw_090, tid * 2)[0]
+        existing: list[tuple[int, int]] = []
+        pos = start_off
+        while pos + 4 <= len(raw_089):
+            e_tid, e_mt = struct.unpack_from('<HH', raw_089, pos)
+            if e_tid != tid:
+                break
+            existing.append((e_mt, pos // 4))
+            pos += 4
+        if not existing:
+            continue  # Non-dialogue slot (e.g. TR3D Challenge-only shadow slots 871..930)
+
+        existing_by_mt = {mt: idx for mt, idx in existing}
+        if 15 in existing_by_mt and 16 in existing_by_mt:
+            continue  # Already has full reward dialogue (e.g. vanilla Rangers, Breeders, Veteran Murphy)
+        if not (set(existing_by_mt) & {0, 2, 3, 5, 7, 9}):
+            continue  # Scripted battle with in-battle-only entries [1, 19, 20] (e.g. Shauna 817..819, Diantha 857)
+
+        is_double = (2 not in existing_by_mt) and bool(set(existing_by_mt) & {5, 9})
+        item_name = lut.item_names[reward_id]
+        mt15_tpl = _REWARD_MT15_TEMPLATES.get(
+            tid,
+            "You beat both of us!\nHere, take this {item}![PAGE]"
+            if is_double
+            else "What a great battle!\nHere, take this {item}![PAGE]",
+        )
+        mt15_text = mt15_tpl.format(item=item_name)
+        mt15_codes = encode_gen5_dialogue_codes(mt15_text)
+
+        if tid in _REWARD_MT16_TEXT:
+            mt16_codes = encode_gen5_dialogue_codes(_REWARD_MT16_TEXT[tid])
+        elif tid in _REWARD_MT16_USE_MT and _REWARD_MT16_USE_MT[tid] in existing_by_mt:
+            mt16_codes = _decrypt_gen5_entry_codes(raw_381, sec_off, existing_by_mt[_REWARD_MT16_USE_MT[tid]])
+        elif 2 in existing_by_mt:
+            mt16_codes = _decrypt_gen5_entry_codes(raw_381, sec_off, existing_by_mt[2])
+        elif 5 in existing_by_mt:
+            mt16_codes = _strip_speaker_prefix_codes(_decrypt_gen5_entry_codes(raw_381, sec_off, existing_by_mt[5]))
+        elif 9 in existing_by_mt:
+            mt16_codes = _strip_speaker_prefix_codes(_decrypt_gen5_entry_codes(raw_381, sec_off, existing_by_mt[9]))
+        else:
+            raise ValueError(f'Trainer {tid} has victory_item {item_name!r} but no base post-battle dialogue!')
+
+        new_block: list[tuple[int, list[int]]] = []
+        for mt, old_idx in existing:
+            if mt == 2 and not is_double:
+                continue  # Promoted to mt=16, matching all 149 vanilla reward trainers
+            new_block.append((mt, _decrypt_gen5_entry_codes(raw_381, sec_off, old_idx)))
+        if 15 not in existing_by_mt:
+            new_block.append((15, mt15_codes))
+        if 16 not in existing_by_mt:
+            new_block.append((16, mt16_codes))
+
+        new_start_off = len(out_089)
+        assert new_start_off + len(new_block) * 4 <= 0xFFFC, (
+            f'a/0/8/9[0] exceeded u16 byte offset limit while patching tid={tid}'
+        )
+        struct.pack_into('<H', out_090, tid * 2, new_start_off)
+        for mt, codes in new_block:
+            new_idx = len(out_089) // 4
+            out_089.extend(struct.pack('<HH', tid, mt))
+            appended_codes[new_idx] = codes
+        patched_tids.append(tid)
+
+    patched_381 = patch_gen5_dialogue_table(raw_381, appended_codes) if appended_codes else raw_381
+    return bytes(out_089), bytes(out_090), patched_381, patched_tids
 
 
 # =============================================================================
