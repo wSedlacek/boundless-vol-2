@@ -81,6 +81,7 @@ static inline uint32_t is_ow_encounters_enabled(void) {
 typedef uint32_t (*fn_u32_ptr_ptr_u32)(void*, void*, uint32_t);
 typedef uint32_t (*fn_u32_ptr_4u32)(void*, uint32_t, uint32_t, uint32_t, uint32_t);
 typedef uint32_t (*fn_u32_3u32_ptr)(uint32_t, uint32_t, uint32_t, void*);
+typedef void     (*fn_void_2ptr_3u32)(void*, void*, uint32_t, uint32_t, uint32_t);
 typedef void*    (*fn_ptr_2ptr_2u32)(void*, void*, uint32_t, uint32_t);
 typedef void*    (*fn_ptr_ptr_u32_ptr)(void*, uint32_t, void*);
 typedef void*    (*fn_heap_alloc)(uint32_t, uint32_t, uint32_t, const void*, uint32_t);
@@ -116,6 +117,11 @@ typedef void*    (*fn_heap_alloc)(uint32_t, uint32_t, uint32_t, const void*, uin
 #define B2_MMDL_SetDir                  ((fn_void_ptr_u32)0x0216708Du)
 #define B2_Acmd_WalkCode                ((fn_u32_2u32)0x0218EFBDu)
 #define B2_PML_PersonalGetParam         ((fn_u32_3u32)0x0201EF1Du)
+#define B2_GameData_GetSaveData         ((fn_ptr_ptr)0x02017935u)
+#define B2_SaveData_GetEncountSave      ((fn_ptr_ptr)0x0200DCF1u)
+// ITCM Repel check (returns 0 if normal Repel steps > 0 OR Wii Infinite Repel 0x5011 == 1).
+#define B2_EncountSave_IsRepelInactive  ((fn_u32_ptr)0x01FFFEEDu)
+#define B2_OV36_EncCtx_Init             ((fn_void_2ptr_3u32)0x021A0A1Du)
 // GameData party getter (stub at 0x0201735C jumps to the Collection's handler); same as capture_swap.c.
 #define OW_GameData_GetParty            ((fn_ptr_ptr)0x0201735Du)
 
@@ -145,22 +151,39 @@ static inline uint8_t* ow_move(uint32_t i) { return (uint8_t*)(OW_MOVE_BASE + i 
 //   0 timid (-3)      5       never                          -5
 //   1 shy (-2)        4       never                          +1
 //   2 wary (-1)       3       never                          +5
-//   3 calm (0)        0       never                          never
+//   3 calm (0)        0       never                          never (flees at sight 3 under Repel)
 //   4 territorial     3       -3                             +12
-//   5 aggressive      4       -7                             +20
-//   6 ferocious       5       -15                            never
+//   5 aggressive      4       -7  (+ decaying base aggro)    +20
+//   6 ferocious       5       -15 (+ decaying base aggro)    never (unless Repel)
 static const uint8_t s_ow_tier_sight[7]      = { 5u, 4u, 3u, 0u, 3u, 4u, 5u };
 static const int8_t  s_ow_tier_chase_diff[7] = { 127, 127, 127, 127, -3, -7, -15 };
 static const int8_t  s_ow_tier_flee_diff[7]  = { -5, 1, 5, 127, 12, 20, 127 };
+// Residual aggression past the normal chase window for the higher tiers (aggressive, ferocious).
+// Probability out of 256 decays smoothly (half-life 16 levels) toward a small nonzero floor so
+// even at max level gap some bold individuals still pick a fight, while getting fewer and fewer
+// as the player's lead outlevels them (overridden by Repel for lower-level spawns).
+static const uint8_t s_ow_tier_base_floor[7] = { 0u, 0u, 0u, 0u, 0u, 8u, 20u };
+static const uint8_t s_ow_tier_base_span[7]  = { 0u, 0u, 0u, 0u, 0u, 112u, 160u };
 // Pursuit tenacity & effort scaled by temperament (territorial -> aggressive -> ferocious):
 //   give_up:    extra tiles beyond sight before dropping chase/flee
 //   notice_min: base '...' thinking ticks before moving (+0..7 PID jitter)
 //   search_min: base '?' searching ticks after losing sight (+0..49 PID jitter)
 //   spe_bias:   effective Base Speed bonus from temperament effort/panic
-static const uint8_t s_ow_tier_give_up[7]    = { 2u, 2u, 1u, 0u, 1u, 3u, 5u };
+static const uint8_t s_ow_tier_give_up[7]    = { 2u, 2u, 1u, 1u, 1u, 3u, 5u };
 static const uint8_t s_ow_tier_notice_min[7] = { 5u, 8u, 10u, 14u, 18u, 13u, 9u };
 static const uint8_t s_ow_tier_search_min[7] = { 0u, 0u, 0u, 0u, 64u, 96u, 144u };
 static const int8_t  s_ow_tier_spe_bias[7]   = { 8, 0, -8, 0, -10, 0, 12 };
+
+static inline uint32_t ow_base_aggro_chance(uint32_t tier, uint32_t excess) {
+    uint32_t fl = s_ow_tier_base_floor[tier];
+    uint32_t sp = s_ow_tier_base_span[tier];
+    if (fl == 0u && sp == 0u) return 0u;
+    uint32_t q = excess >> 4;
+    uint32_t r = excess & 15u;
+    uint32_t hi = (q < 8u) ? (sp >> q) : 0u;
+    uint32_t lo = (q + 1u < 8u) ? (sp >> (q + 1u)) : 0u;
+    return fl + hi - (((hi - lo) * r) >> 4);
+}
 
 // Compute movement stride (`*outWalkKind`: 12=8-tick walk, 16=4-tick run, 20=2-tick bike blitz)
 // and minimum field ticks between step starts (player walk=8, player run=4, bike=2).
@@ -215,23 +238,55 @@ static uint32_t ow_lead_level(void* gameSys) {
     return 0u;
 }
 
+// Returns 1 if any Repel (regular Repel/Super/Max Repel or Wii Infinite Repel) is active.
+static uint32_t ow_is_repel_active(void* gameSys) {
+    void* gd = gameSys ? B2_GameSys_GetGameData(gameSys) : (void*)0;
+    void* sd = gd ? B2_GameData_GetSaveData(gd) : B2_SAVEDATA_GLOBAL_PTR;
+    if (!sd) return 0u;
+    void* encSave = B2_SaveData_GetEncountSave(sd);
+    if (!encSave) return 0u;
+    return B2_EncountSave_IsRepelInactive(encSave) == 0u ? 1u : 0u;
+}
+
+// Initialize EncCtx for ambient Overworld Encounter spawning, clearing the Repel active bit
+// (bit 2 of encCtx->flags @ +0x28) so Repels never suppress overworld spawns; instead,
+// ow_slot_reaction makes lower-level wild Pokémon flee and refuse to attack.
+__attribute__((used))
+void c_hook_ow_spawn_enc_init(uint8_t* encCtx, void* gameData, uint32_t encType,
+                              uint32_t mode, uint32_t weather) {
+    B2_OV36_EncCtx_Init(encCtx, gameData, encType, mode, weather);
+    *(uint32_t*)(encCtx + 0x28u) &= ~4u;
+}
+
 // Signed reaction: +sight (Chebyshev tiles) to chase, -sight to flee, 0 if unbothered.
 // Uses the spawned PokePara's PID (+0x1C) for stable per-individual courage/sight noise.
-static int32_t ow_slot_reaction(const uint8_t* slot, uint32_t leadLevel) {
+// Under Repel, any spawn strictly lower-level than the lead refuses to chase and flees instead.
+static int32_t ow_slot_reaction(const uint8_t* slot, uint32_t leadLevel, uint32_t repelActive) {
     uint32_t tier = ow_species_temperament(*(const uint16_t*)(slot + 0x10u));
-    if (tier >= 7u || tier == OW_TEMP_CALM) return 0;
+    if (tier >= 7u) return 0;
+
+    uint32_t wildLevel = *(const uint16_t*)(slot + 0x14u);
+    uint32_t repelled = (repelActive != 0u && wildLevel < leadLevel) ? 1u : 0u;
+    if (tier == OW_TEMP_CALM && !repelled) return 0;
 
     uint32_t h = ow_pid_hash(slot);
-    int32_t bias = (int32_t)((h & 3u) + ((h >> 2) & 3u)) - 3;
-    int32_t effDiff = (int32_t)*(const uint16_t*)(slot + 0x14u) + bias - (int32_t)leadLevel;
-
-    int32_t sight = (int32_t)s_ow_tier_sight[tier];
+    int32_t sight = (int32_t)(tier == OW_TEMP_CALM ? 3u : s_ow_tier_sight[tier]);
     uint32_t sv = (h >> 4) & 3u;
     if (sv == 0u) sight -= 1;
     else if (sv == 3u) sight += 1;
     if (sight < 2) sight = 2;
 
-    if (effDiff >= (int32_t)s_ow_tier_chase_diff[tier]) return sight;
+    if (repelled) return -sight;
+
+    int32_t bias = (int32_t)((h & 3u) + ((h >> 2) & 3u)) - 3;
+    int32_t effDiff = (int32_t)wildLevel + bias - (int32_t)leadLevel;
+    int32_t chaseDiff = (int32_t)s_ow_tier_chase_diff[tier];
+
+    if (effDiff >= chaseDiff) return sight;
+    if (s_ow_tier_base_floor[tier] != 0u) {
+        uint32_t excess = (uint32_t)(chaseDiff - effDiff);
+        if (((h >> 24) & 0xFFu) < ow_base_aggro_chance(tier, excess)) return sight;
+    }
     if (-effDiff >= (int32_t)s_ow_tier_flee_diff[tier]) return -sight;
     return 0;
 }
@@ -517,6 +572,7 @@ static void ow_aggro_tick(uint32_t gameSys, uint32_t fieldMap) {
     if (ctx[0] == 0u) return;
     uint32_t playerBehavior = ow_player_behavior(ctx, pm);
     uint32_t leadLevel = ow_lead_level((void*)gameSys);
+    uint32_t repelActive = ow_is_repel_active((void*)gameSys);
     const uint8_t* follower = ow_follower(pm);
 
     for (uint32_t i = 0u; i < OW_SLOT_COUNT; ++i) {
@@ -524,7 +580,7 @@ static void ow_aggro_tick(uint32_t gameSys, uint32_t fieldMap) {
         uint8_t* mv = ow_move(i);
         if (s_ow_aggro.wait[i] != 0u) s_ow_aggro.wait[i]--;
 
-        int32_t react = *(const uint16_t*)(slot + 0x0Eu) != 0u ? ow_slot_reaction(slot, leadLevel) : 0;
+        int32_t react = *(const uint16_t*)(slot + 0x0Eu) != 0u ? ow_slot_reaction(slot, leadLevel, repelActive) : 0;
         uint32_t sight = (uint32_t)(react < 0 ? -react : react);
         void* actor = (sight != 0u) ? (void*)BB2_OW_GET_SLOT_ACTOR_FN(actorSys, slot, i) : (void*)0;
         if (!actor) {
@@ -597,8 +653,10 @@ static void ow_aggro_tick(uint32_t gameSys, uint32_t fieldMap) {
         if (react < 0) {
             // Afraid: show '...' while startled/thinking, then scared face (#179) while fleeing.
             if (st != OW_AGGRO_SPOOKED && st != OW_AGGRO_FLEEING) {
+                uint32_t noticeMin = s_ow_tier_notice_min[tier];
+                if (repelActive && noticeMin > 8u) noticeMin = 8u;
                 s_ow_aggro.state[i] = (uint8_t)((tag << 3) | OW_AGGRO_SPOOKED);
-                s_ow_aggro.wait[i] = (uint8_t)(s_ow_tier_notice_min[tier] + ((h >> 6) & 7u));
+                s_ow_aggro.wait[i] = (uint8_t)(noticeMin + ((h >> 6) & 7u));
                 if (B2_MMDL_CanSetAcmd(actor) != 0u) {
                     B2_MMDL_SetAcmd(actor, ow_dir_toward((const uint8_t*)actor, pm));
                 }
@@ -720,6 +778,8 @@ uint32_t c_hook_ow_bump_check(uint8_t* slot, const uint8_t* frame) {
     if (i >= OW_SLOT_COUNT) return 0u;
     if ((s_ow_aggro.state[i] & 7u) != OW_AGGRO_CHASING || s_ow_aggro.wait[i] != 0u) return 0u;
     if (ow_move(i)[0x11u] != 0u) return 0u;
+    void* gameSys = *(void* const*)(frame + 0x50u);
+    if (ow_is_repel_active(gameSys) && *(const uint16_t*)(slot + 0x14u) < ow_lead_level(gameSys)) return 0u;
 
     const uint8_t* pm = *(const uint8_t* const*)(frame + 0x54u);
     void* actor = *(void* const*)slot;

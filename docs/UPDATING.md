@@ -52,7 +52,7 @@ Upstream: `https://github.com/teezgo/Boundless-Black-2-OST-Patch-Trainers-Legend
 3. What `tools/build_patch.py` automatically checks for you:
    - SHA-256 of OST's `v11` ARM9, `OV 36`, `a/2/4/7`, and compacted `swan_sound_data.sdat`.
    - Zero-conflict byte merge onto Collection's `AL[4]` and `OV 36`.
-   - `AL[4]` length & end address (`0x02222164` in `V25`; Overworld Encounters now live in `AL[7]` at `0x0223F380`, so OST `AL[4]` tail growth no longer collides with OW).
+   - `AL[4]` length & end address (`0x02222164` in `V25`; Overworld Encounters now live in `AL[7]` at `0x0223F780`, so OST `AL[4]` tail growth no longer collides with OW).
    - Whether the compacted SDAT pushed packed NTR past `TWL_NEW_BASE` (`0x1F800000`).
 4. Update the version string in `patches/manifest.json`, refresh hashes, and commit:
    ```bash
