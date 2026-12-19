@@ -13482,8 +13482,8 @@
     {
       "species": "Klink",
       "target": "Klang",
-      "new_level": 32,
-      "note": "38 -> 32"
+      "new_level": 30,
+      "note": "Evolve at the Normal Elesa cap so both capped modes can use Klang."
     },
     {
       "species": "Klang",

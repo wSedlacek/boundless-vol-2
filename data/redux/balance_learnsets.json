@@ -4702,6 +4702,10 @@
       "species": "Wooper",
       "add_moves": [
         {
+          "level": 18,
+          "move": "Mud Bomb"
+        },
+        {
           "level": 29,
           "move": "Waterfall"
         },
@@ -4714,6 +4718,10 @@
     {
       "species": "Quagsire",
       "add_moves": [
+        {
+          "level": 18,
+          "move": "Mud Bomb"
+        },
         {
           "level": 30,
           "move": "Ice Punch"
@@ -11403,8 +11411,30 @@
       ]
     },
     {
+      "species": "Wooloo",
+      "add_moves": [
+        {
+          "level": 13,
+          "move": "Double Kick"
+        }
+      ]
+    },
+    {
+      "species": "Litleo",
+      "add_moves": [
+        {
+          "level": 24,
+          "move": "Flame Burst"
+        }
+      ]
+    },
+    {
       "species": "Purrloin",
       "add_moves": [
+        {
+          "level": 11,
+          "move": "Snarl"
+        },
         {
           "level": 33,
           "move": "Foul Play"
@@ -11422,6 +11452,10 @@
     {
       "species": "Liepard",
       "add_moves": [
+        {
+          "level": 11,
+          "move": "Snarl"
+        },
         {
           "level": 37,
           "move": "Foul Play"
@@ -13255,6 +13289,10 @@
         {
           "level": 26,
           "move": "Iron Head"
+        },
+        {
+          "level": 39,
+          "move": "Discharge"
         }
       ]
     },
@@ -13276,6 +13314,10 @@
         {
           "level": 30,
           "move": "Wild Charge"
+        },
+        {
+          "level": 41,
+          "move": "Discharge"
         }
       ]
     },
@@ -13297,6 +13339,10 @@
         {
           "level": 40,
           "move": "Wild Charge"
+        },
+        {
+          "level": 41,
+          "move": "Discharge"
         }
       ]
     },

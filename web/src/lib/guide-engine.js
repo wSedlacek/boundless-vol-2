@@ -146,6 +146,7 @@ import {
   resolveDifficultyTid,
   formatNatureHint,
   computeTeamScouting,
+  speedNotes,
 } from './trainer-dossier';
 import { findNatureId, getNatureMultipliers } from './damage-calc';
 import {
@@ -230,11 +231,16 @@ function renderBattleMove(mid, mv, types, compact = false) {
   const stabTag = isStab
     ? '<span class="trm-stab text-[8px] font-black tracking-[.04em] leading-[1.3] py-0 px-1 rounded-[4px] shrink-0 bg-amber-100 text-amber-800 [border:1px_solid_#f59e0b]" title="1.5× Same-Type Attack Bonus">STAB</span>'
     : '';
-  const mvTip = `${mv[0]} · ${TYPES[mv[1]] || ''} ${CAT_LBL[mv[2]] || ''} · BP ${bp} · Acc ${acc} · PP ${mv[5] || ' - '}${mv[6] ? `\n${mv[6]}` : ''}`;
+  const priority = Number(mv[9] ?? 0);
+  const rank = priority > 0 ? `+${priority}` : String(priority);
+  const priorityTag = priority
+    ? ` <small class="font-bold tabular-nums" title="Move priority ${rank}" aria-label="Priority ${rank}">${rank}</small>`
+    : '';
+  const mvTip = `${mv[0]} · Priority ${rank} · ${TYPES[mv[1]] || ''} ${CAT_LBL[mv[2]] || ''} · BP ${bp} · Acc ${acc} · PP ${mv[5] || ' - '}${mv[6] ? `\n${mv[6]}` : ''}`;
   if (compact) {
-    return `<button type="button" data-move-link="${Number(mid)}" title="${esc(mvTip)}">${tpill(mv[1])}${catImg(mv[2])}<span>${esc(mv[0])}</span></button>`;
+    return `<button type="button" data-move-link="${Number(mid)}" title="${esc(mvTip)}">${tpill(mv[1])}${catImg(mv[2])}<span>${esc(mv[0])}${priorityTag}</span></button>`;
   }
-  return `<div class="trm-mv" role="button" tabindex="0" data-move-link="${mid}" title="${esc(mvTip)}">${tpill(mv[1])}<span class="trm-mv-nm inline-flex items-center gap-[5px] min-w-0 font-bold text-slate-900"><span class="trm-mv-txt">${esc(mv[0])}</span>${stabTag}</span>${catImg(mv[2])}<span class="trm-mv-bp${bpCls}">${bp}</span><span class="trm-mv-acc${accCls}">${acc}</span></div>`;
+  return `<div class="trm-mv" role="button" tabindex="0" data-move-link="${mid}" title="${esc(mvTip)}">${tpill(mv[1])}<span class="trm-mv-nm inline-flex items-center gap-[5px] min-w-0 font-bold text-slate-900"><span class="trm-mv-txt">${esc(mv[0])}</span>${priorityTag}${stabTag}</span>${catImg(mv[2])}<span class="trm-mv-bp${bpCls}">${bp}</span><span class="trm-mv-acc${accCls}">${acc}</span></div>`;
 }
 
 /**
@@ -246,12 +252,20 @@ function renderBattleMove(mid, mv, types, compact = false) {
 function renderTeamCards(mons, scouting, { highlightTmk, activeDiff, fmtMeta, compact = false }) {
   const _trCalcSvg =
     '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="14.5 17.5 3 6 3 3 6 3 17.5 14.5"/><line x1="13" y1="19" x2="19" y2="13"/><line x1="16" y1="16" x2="20" y2="20"/><line x1="19" y1="21" x2="21" y2="19"/><polyline points="14.5 6.5 18 3 21 3 21 6 17.5 9.5"/><line x1="5" y1="14" x2="9" y2="18"/><line x1="7" y1="17" x2="4" y2="20"/><line x1="3" y1="19" x2="5" y2="21"/></svg>';
+  const tailwind = mons.some(({ tm }) => tm.mvs?.includes(366));
+  const trickRoom = mons.some(({ tm }) => tm.mvs?.includes(433));
+  const stickyWeb = mons.some(({ tm }) => tm.mvs?.includes(564));
   const spanAceCard = mons.length >= 3 && mons.length % 2 === 1;
 
   return mons
     .map(({ k, tm, p }, idx) => {
       if (!p) {
         return '';
+      }
+      const cautions = [];
+      if (tm.mvs?.some((id) => [78, 86, 137, 609].includes(id))) cautions.push('Paralysis can halve Speed');
+      if (['double', 'triple', 'multi'].includes(fmtMeta.key) && tm.mvs?.some((id) => [57, 89, 435].includes(id))) {
+        cautions.push('Spread damage can hit adjacent allies');
       }
       const isHi = Boolean(highlightTmk && k === highlightTmk);
       const isAce = mons.length > 1 && idx === mons.length - 1;
@@ -362,7 +376,7 @@ function renderTeamCards(mons, scouting, { highlightTmk, activeDiff, fmtMeta, co
         `<div class="trm-mon-ped" style="--mon-tcol:${monTint}">${slotBadge}<img class="trm-mon-spr" src="${spr}" width="52" height="52" alt="${esc(p.n)}"></div>` +
         `<div class="trm-mon-info flex-1 min-w-0 flex flex-col gap-1">` +
         `<div class="trm-mon-nm"><span class="trm-mon-name whitespace-nowrap overflow-hidden text-ellipsis min-w-0">${esc(p.n)}</span><span class="trm-lv-pill${lvCls}" title="${esc(lvTitle)}">Lv&nbsp;${tm.lv}</span>${aceTag}${shTag}${hiTag}</div>` +
-        `<div class="trm-mon-sub flex items-center gap-[5px] flex-wrap text-[10.5px] text-slate-600 font-semibold leading-[1.2]"><span class="trm-mon-types">${p.t.map(tpill).join('')}</span>${compact ? ability + item : `<span class="trm-sub-dot w-[3px] h-[3px] rounded-[50%] bg-slate-300 shrink-0" aria-hidden="true"></span><span class="trm-bst whitespace-nowrap tabular-nums">BST <b>${p.st[6]}</b></span><span class="trm-sub-dot w-[3px] h-[3px] rounded-[50%] bg-slate-300 shrink-0" aria-hidden="true"></span>${natHtml}`}</div>` +
+        `<div class="trm-mon-sub flex items-center gap-[5px] flex-wrap text-[10.5px] text-slate-600 font-semibold leading-[1.2]"><span class="trm-mon-types">${p.t.map(tpill).join('')}</span>${tm.kind === 'static' ? '' : `<span class="tabular-nums">${esc([speedNotes(tm, stickyWeb, tailwind, trickRoom), ...cautions].join(' · '))}</span>`}${compact ? ability + item : `<span class="trm-sub-dot w-[3px] h-[3px] rounded-[50%] bg-slate-300 shrink-0" aria-hidden="true"></span><span class="trm-bst whitespace-nowrap tabular-nums">BST <b>${p.st[6]}</b></span><span class="trm-sub-dot w-[3px] h-[3px] rounded-[50%] bg-slate-300 shrink-0" aria-hidden="true"></span>${natHtml}`}</div>` +
         `</div>${
           compact
             ? `<button type="button" class="trm-open" data-trmon="${esc(k)}" data-card-mode="${esc(activeDiff)}" aria-haspopup="dialog" aria-label="View ${esc(p.n)} at level ${tm.lv}"><i class="icon-[lucide--chevron-right] size-4" aria-hidden="true"></i></button>`
@@ -5044,25 +5058,31 @@ export function mountGuideEngine() {
     return secs.join('');
   }
 
-  function _interiorNavHtml(zid) {
+  function _mapAlreadyInlineInGuide(zid) {
+    // Gym floors with a boss anchor are inserted as their own walkthrough layouts.
+    return Boolean(MAPS_META[String(zid)]?.ba);
+  }
+
+  function _interiorNavHtml(zid, skipInlineMaps) {
     const m = MAPS_META[String(zid)];
     if (!m) {
       return '';
     }
-    let h = '';
-    if (m.fl && m.fl.length > 1) {
-      h += `<span class="atlas-var-lbl"><svg class="ui-ic ui-ic-sky" aria-hidden="true"><use href="#ic-map"/></svg><span>Floor:</span></span>`;
-      h += m.fl
-        .map((f) => {
-          const fm = MAPS_META[String(f.z)];
-          if (!fm) {
-            return '';
-          }
-          const cnt = (fm.p || []).filter((p) => p.k === 'trainer' || p.k === 'item' || p.k === 'hidden').length;
-          return `<button type="button" class="atlas-var-btn${Number(f.z) === Number(zid) ? ' active' : ''}" onclick="openInteriorMap(${Number(f.z)})">${esc(f.l)}${cnt ? `<span class="aiv-cnt">${cnt}</span>` : ''}</button>`;
-        })
-        .join('');
+    const floors = (m.fl || []).filter((f) => !skipInlineMaps || !_mapAlreadyInlineInGuide(f.z));
+    if (floors.length < (skipInlineMaps ? 1 : 2)) {
+      return '';
     }
+    let h = `<span class="atlas-var-lbl"><svg class="ui-ic ui-ic-sky" aria-hidden="true"><use href="#ic-map"/></svg><span>Floor:</span></span>`;
+    h += floors
+      .map((f) => {
+        const fm = MAPS_META[String(f.z)];
+        if (!fm) {
+          return '';
+        }
+        const cnt = (fm.p || []).filter((p) => p.k === 'trainer' || p.k === 'item' || p.k === 'hidden').length;
+        return `<button type="button" class="atlas-var-btn${Number(f.z) === Number(zid) ? ' active' : ''}" onclick="openInteriorMap(${Number(f.z)})">${esc(f.l)}${cnt ? `<span class="aiv-cnt">${cnt}</span>` : ''}</button>`;
+      })
+      .join('');
     return h;
   }
 
@@ -5079,7 +5099,7 @@ export function mountGuideEngine() {
       const zid = Number(slot.dataset.gymLayout);
       const map = MAPS_META[zid];
       if (!map?.ba) continue;
-      const floors = _interiorNavHtml(zid);
+      const floors = _interiorNavHtml(zid, true);
       const portrait = map.w < map.h * 1.15;
       const layout = portrait ? 'rs-body-port' : 'rs-body-land';
       const width = Math.min(map.w, (720 * map.w) / map.h);

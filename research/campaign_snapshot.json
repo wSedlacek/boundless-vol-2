@@ -1,0 +1,2951 @@
+{
+  "caps": [
+    [
+      13,
+      14
+    ],
+    [
+      18,
+      19
+    ],
+    [
+      24,
+      26
+    ],
+    [
+      30,
+      32
+    ],
+    [
+      35,
+      38
+    ],
+    [
+      41,
+      44
+    ],
+    [
+      47,
+      51
+    ],
+    [
+      52,
+      56
+    ],
+    [
+      57,
+      61
+    ],
+    [
+      62,
+      66
+    ],
+    [
+      66,
+      70
+    ],
+    [
+      68,
+      72
+    ],
+    [
+      70,
+      74
+    ],
+    [
+      72,
+      76
+    ],
+    [
+      74,
+      78
+    ],
+    [
+      76,
+      80
+    ],
+    [
+      78,
+      82
+    ],
+    [
+      80,
+      84
+    ],
+    [
+      87,
+      91
+    ],
+    [
+      90,
+      94
+    ],
+    [
+      95,
+      99
+    ]
+  ],
+  "gyms": [
+    {
+      "name": "Cheren",
+      "id": 156,
+      "answers": [
+        {
+          "species": "Riolu",
+          "recruit": "Riolu",
+          "area": "Floccesy Ranch",
+          "method": "shimmering grass",
+          "ability": "",
+          "seasons": [
+            "autumn",
+            "spring",
+            "summer",
+            "winter"
+          ],
+          "level": 13
+        },
+        {
+          "species": "Machop",
+          "recruit": "Machop",
+          "area": "Floccesy Ranch",
+          "method": "shimmering grass",
+          "ability": "",
+          "seasons": [
+            "autumn",
+            "spring",
+            "summer",
+            "winter"
+          ],
+          "level": 13
+        },
+        {
+          "species": "Rookidee",
+          "recruit": "Rookidee",
+          "area": "Route 20",
+          "method": "shimmering grass",
+          "ability": "",
+          "seasons": [
+            "autumn",
+            "spring",
+            "summer",
+            "winter"
+          ],
+          "level": 13
+        },
+        {
+          "species": "Mareep",
+          "recruit": "Mareep",
+          "area": "Floccesy Ranch",
+          "method": "shimmering grass",
+          "ability": "",
+          "seasons": [
+            "autumn",
+            "spring",
+            "summer",
+            "winter"
+          ],
+          "level": 13
+        }
+      ],
+      "seasons": [
+        {
+          "Route 20": 0.21,
+          "Pledge Grove": 0.2,
+          "Floccesy Ranch": 0.45
+        },
+        {
+          "Route 20": 0.21,
+          "Pledge Grove": 0.2,
+          "Floccesy Ranch": 0.45
+        },
+        {
+          "Route 20": 0.21,
+          "Pledge Grove": 0.2,
+          "Floccesy Ranch": 0.45
+        },
+        {
+          "Route 20": 0.21,
+          "Pledge Grove": 0.2,
+          "Floccesy Ranch": 0.45
+        }
+      ]
+    },
+    {
+      "name": "Roxie",
+      "id": 157,
+      "answers": [
+        {
+          "species": "Magnemite",
+          "recruit": "Magnemite",
+          "area": "Virbank Complex",
+          "method": "grass",
+          "ability": "",
+          "seasons": [
+            "autumn",
+            "spring",
+            "summer",
+            "winter"
+          ],
+          "level": 18
+        },
+        {
+          "species": "Koffing",
+          "recruit": "Koffing",
+          "area": "Virbank Complex",
+          "method": "shimmering grass",
+          "ability": "Neutralizing Gas",
+          "seasons": [
+            "autumn",
+            "spring",
+            "summer",
+            "winter"
+          ],
+          "level": 18
+        },
+        {
+          "species": "Growlithe",
+          "recruit": "Growlithe",
+          "area": "Virbank Complex",
+          "method": "shimmering grass",
+          "ability": "",
+          "seasons": [
+            "autumn",
+            "spring",
+            "summer",
+            "winter"
+          ],
+          "level": 18
+        },
+        {
+          "species": "Timburr",
+          "recruit": "Timburr",
+          "area": "Virbank Complex",
+          "method": "shimmering grass",
+          "ability": "Guts",
+          "seasons": [
+            "autumn",
+            "spring",
+            "summer",
+            "winter"
+          ],
+          "level": 18
+        },
+        {
+          "species": "Psyduck",
+          "recruit": "Psyduck",
+          "area": "Floccesy Ranch",
+          "method": "grass",
+          "ability": "",
+          "seasons": [
+            "autumn",
+            "spring",
+            "summer",
+            "winter"
+          ],
+          "level": 16
+        },
+        {
+          "species": "Lechonk",
+          "recruit": "Lechonk",
+          "area": "Route 20",
+          "method": "grass",
+          "ability": "",
+          "seasons": [
+            "autumn",
+            "spring",
+            "summer",
+            "winter"
+          ],
+          "level": 16
+        }
+      ],
+      "seasons": [
+        {
+          "Route 20": 0.14,
+          "Floccesy Ranch": 0.15,
+          "Virbank Complex": 0.5
+        },
+        {
+          "Route 20": 0.14,
+          "Floccesy Ranch": 0.15,
+          "Virbank Complex": 0.5
+        },
+        {
+          "Route 20": 0.14,
+          "Floccesy Ranch": 0.15,
+          "Virbank Complex": 0.5
+        },
+        {
+          "Route 20": 0.14,
+          "Floccesy Ranch": 0.15,
+          "Virbank Complex": 0.5
+        }
+      ]
+    },
+    {
+      "name": "Burgh",
+      "id": 154,
+      "answers": [
+        {
+          "species": "Fletchinder",
+          "recruit": "Fletchling",
+          "area": "Castelia City",
+          "method": "shimmering grass",
+          "ability": "",
+          "seasons": [
+            "autumn",
+            "spring",
+            "summer",
+            "winter"
+          ],
+          "level": 24
+        },
+        {
+          "species": "Growlithe",
+          "recruit": "Growlithe",
+          "area": "Virbank Complex",
+          "method": "shimmering grass",
+          "ability": "Intimidate",
+          "seasons": [
+            "autumn",
+            "spring",
+            "summer",
+            "winter"
+          ],
+          "level": 24
+        },
+        {
+          "species": "Golbat",
+          "recruit": "Zubat",
+          "area": "Castelia Sewers",
+          "method": "grass",
+          "ability": "",
+          "seasons": [
+            "autumn",
+            "spring",
+            "summer",
+            "winter"
+          ],
+          "level": 24
+        },
+        {
+          "species": "Roggenrola",
+          "recruit": "Roggenrola",
+          "area": "Relic Passage",
+          "method": "shimmering grass",
+          "ability": "Sturdy",
+          "seasons": [
+            "autumn",
+            "spring",
+            "summer",
+            "winter"
+          ],
+          "level": 24
+        },
+        {
+          "species": "Drilbur",
+          "recruit": "Drilbur",
+          "area": "Relic Passage",
+          "method": "shimmering grass",
+          "ability": "",
+          "seasons": [
+            "autumn",
+            "spring",
+            "summer",
+            "winter"
+          ],
+          "level": 24
+        },
+        {
+          "species": "Koffing",
+          "recruit": "Koffing",
+          "area": "Castelia Sewers",
+          "method": "grass",
+          "ability": "Neutralizing Gas",
+          "seasons": [
+            "autumn",
+            "spring",
+            "summer",
+            "winter"
+          ],
+          "level": 24
+        }
+      ],
+      "seasons": [
+        {
+          "Route 19": 0.2,
+          "Virbank Complex": 0.1,
+          "Castelia City": 0.05,
+          "Castelia Sewers": 0.1,
+          "Relic Passage": 0.375
+        },
+        {
+          "Route 19": 0.2,
+          "Virbank Complex": 0.1,
+          "Castelia City": 0.05,
+          "Castelia Sewers": 0.1,
+          "Relic Passage": 0.375
+        },
+        {
+          "Route 19": 0.2,
+          "Virbank Complex": 0.1,
+          "Castelia City": 0.05,
+          "Castelia Sewers": 0.1,
+          "Relic Passage": 0.375
+        },
+        {
+          "Route 19": 0.2,
+          "Virbank Complex": 0.1,
+          "Castelia City": 0.05,
+          "Castelia Sewers": 0.1,
+          "Relic Passage": 0.375
+        }
+      ]
+    },
+    {
+      "name": "Elesa",
+      "id": 153,
+      "answers": [
+        {
+          "species": "Krokorok",
+          "recruit": "Sandile",
+          "area": "Desert Resort",
+          "method": "grass",
+          "ability": "Intimidate",
+          "seasons": [
+            "autumn",
+            "spring",
+            "summer",
+            "winter"
+          ],
+          "level": 30
+        },
+        {
+          "species": "Vibrava",
+          "recruit": "Trapinch",
+          "area": "Relic Castle",
+          "method": "grass",
+          "ability": "Levitate",
+          "seasons": [
+            "autumn",
+            "spring",
+            "summer",
+            "winter"
+          ],
+          "level": 30
+        },
+        {
+          "species": "Gligar",
+          "recruit": "Gligar",
+          "area": "Desert Resort",
+          "method": "grass",
+          "ability": "",
+          "seasons": [
+            "autumn",
+            "spring",
+            "summer",
+            "winter"
+          ],
+          "level": 30
+        },
+        {
+          "species": "Lilligant",
+          "recruit": "Petilil",
+          "area": "Route 16",
+          "method": "dark grass",
+          "ability": "",
+          "seasons": [
+            "autumn",
+            "spring",
+            "summer",
+            "winter"
+          ],
+          "level": 30
+        }
+      ],
+      "seasons": [
+        {
+          "Pledge Grove": 0.05,
+          "Route 4": 0.2,
+          "Desert Resort": 0.1,
+          "Relic Castle": 0.15,
+          "Route 16": 0.1
+        },
+        {
+          "Pledge Grove": 0.05,
+          "Route 4": 0.2,
+          "Desert Resort": 0.1,
+          "Relic Castle": 0.15,
+          "Route 16": 0.1
+        },
+        {
+          "Pledge Grove": 0.05,
+          "Route 4": 0.2,
+          "Desert Resort": 0.1,
+          "Relic Castle": 0.15,
+          "Route 16": 0.1
+        },
+        {
+          "Pledge Grove": 0.05,
+          "Route 4": 0.2,
+          "Desert Resort": 0.1,
+          "Relic Castle": 0.15,
+          "Route 16": 0.1
+        }
+      ]
+    },
+    {
+      "name": "Clay",
+      "id": 158,
+      "answers": [
+        {
+          "species": "Azumarill",
+          "recruit": "Marill",
+          "area": "Floccesy Ranch",
+          "method": "shimmering grass",
+          "ability": "Huge Power",
+          "seasons": [
+            "autumn",
+            "spring",
+            "summer",
+            "winter"
+          ],
+          "level": 35
+        },
+        {
+          "species": "Ferroseed",
+          "recruit": "Ferroseed",
+          "area": "Route 5",
+          "method": "dark grass",
+          "ability": "Iron Barbs",
+          "seasons": [
+            "autumn",
+            "spring",
+            "summer",
+            "winter"
+          ],
+          "level": 35
+        },
+        {
+          "species": "Roselia",
+          "recruit": "Budew",
+          "area": "Pledge Grove",
+          "method": "shimmering grass",
+          "ability": "Natural Cure",
+          "seasons": [
+            "autumn",
+            "spring",
+            "summer",
+            "winter"
+          ],
+          "level": 35
+        },
+        {
+          "species": "Palpitoad",
+          "recruit": "Tympole",
+          "area": "Lostlorn Forest",
+          "method": "grass",
+          "ability": "Water Absorb",
+          "seasons": [
+            "autumn",
+            "spring",
+            "summer",
+            "winter"
+          ],
+          "level": 35
+        }
+      ],
+      "seasons": [
+        {
+          "Pledge Grove": 0.05,
+          "Lostlorn Forest": 0.025,
+          "Route 5": 0.05
+        },
+        {
+          "Pledge Grove": 0.05,
+          "Lostlorn Forest": 0.025,
+          "Route 5": 0.05
+        },
+        {
+          "Pledge Grove": 0.05,
+          "Lostlorn Forest": 0.025,
+          "Route 5": 0.05
+        },
+        {
+          "Pledge Grove": 0.05,
+          "Lostlorn Forest": 0.025,
+          "Route 5": 0.05
+        }
+      ]
+    },
+    {
+      "name": "Skyla",
+      "id": 155,
+      "answers": [
+        {
+          "species": "Magnezone",
+          "recruit": "Magnemite",
+          "area": "Virbank Complex",
+          "method": "grass",
+          "ability": "Analytic",
+          "seasons": [
+            "autumn",
+            "spring",
+            "summer",
+            "winter"
+          ],
+          "level": 41
+        },
+        {
+          "species": "Galvantula",
+          "recruit": "Joltik",
+          "area": "Chargestone Cave",
+          "method": "shimmering grass",
+          "ability": "Compoundeyes",
+          "seasons": [
+            "autumn",
+            "spring",
+            "summer",
+            "winter"
+          ],
+          "level": 41
+        },
+        {
+          "species": "Ferrothorn",
+          "recruit": "Ferroseed",
+          "area": "Route 5",
+          "method": "dark grass",
+          "ability": "Iron Barbs",
+          "seasons": [
+            "autumn",
+            "spring",
+            "summer",
+            "winter"
+          ],
+          "level": 41
+        },
+        {
+          "species": "Gigalith",
+          "recruit": "Roggenrola",
+          "area": "Relic Passage",
+          "method": "shimmering grass",
+          "ability": "Sturdy",
+          "seasons": [
+            "autumn",
+            "spring",
+            "summer",
+            "winter"
+          ],
+          "level": 41
+        }
+      ],
+      "seasons": [
+        {
+          "Virbank Complex": 0.125,
+          "Relic Passage": 0.075,
+          "Desert Resort": 0.1,
+          "Relic Castle": 0.1,
+          "Route 5": 0.05
+        },
+        {
+          "Virbank Complex": 0.125,
+          "Relic Passage": 0.075,
+          "Desert Resort": 0.1,
+          "Relic Castle": 0.1,
+          "Route 5": 0.05
+        },
+        {
+          "Virbank Complex": 0.125,
+          "Relic Passage": 0.075,
+          "Desert Resort": 0.1,
+          "Relic Castle": 0.1,
+          "Route 5": 0.05
+        },
+        {
+          "Virbank Complex": 0.125,
+          "Relic Passage": 0.075,
+          "Desert Resort": 0.1,
+          "Relic Castle": 0.1,
+          "Route 5": 0.05
+        }
+      ]
+    },
+    {
+      "name": "Drayden",
+      "id": 159,
+      "answers": [
+        {
+          "species": "Clefable",
+          "recruit": "Clefairy",
+          "area": "Route 13",
+          "method": "shimmering grass",
+          "ability": "Magic Guard",
+          "seasons": [
+            "autumn",
+            "spring",
+            "summer",
+            "winter"
+          ],
+          "level": 47
+        },
+        {
+          "species": "Weavile",
+          "recruit": "Sneasel",
+          "area": "Route 11",
+          "method": "grass",
+          "ability": "",
+          "seasons": [
+            "autumn",
+            "spring",
+            "summer",
+            "winter"
+          ],
+          "level": 47
+        },
+        {
+          "species": "Skarmory",
+          "recruit": "Skarmory",
+          "area": "Reversal Mountain",
+          "method": "dark grass",
+          "ability": "",
+          "seasons": [
+            "autumn",
+            "spring",
+            "summer",
+            "winter"
+          ],
+          "level": 47
+        },
+        {
+          "species": "Jellicent",
+          "recruit": "Frillish",
+          "area": "Virbank Complex",
+          "method": "surf",
+          "ability": "",
+          "seasons": [
+            "autumn",
+            "spring",
+            "summer",
+            "winter"
+          ],
+          "level": 47
+        }
+      ],
+      "seasons": [
+        {
+          "Castelia City": 0.05,
+          "Reversal Mountain": 0.1,
+          "Route 13": 0.075,
+          "Route 11": 0.2
+        },
+        {
+          "Castelia City": 0.05,
+          "Reversal Mountain": 0.1,
+          "Route 13": 0.075,
+          "Route 11": 0.2
+        },
+        {
+          "Castelia City": 0.05,
+          "Reversal Mountain": 0.1,
+          "Route 13": 0.075,
+          "Route 11": 0.2
+        },
+        {
+          "Castelia City": 0.05,
+          "Reversal Mountain": 0.1,
+          "Route 13": 0.075,
+          "Route 11": 0.2
+        }
+      ]
+    },
+    {
+      "name": "Marlon",
+      "id": 160,
+      "answers": [
+        {
+          "species": "Gastrodon",
+          "recruit": "Shellos",
+          "area": "Castelia Sewers",
+          "method": "surf",
+          "ability": "Storm Drain",
+          "seasons": [
+            "autumn",
+            "spring",
+            "summer",
+            "winter"
+          ],
+          "level": 52
+        },
+        {
+          "species": "Amoonguss",
+          "recruit": "Foongus",
+          "area": "Lostlorn Forest",
+          "method": "grass",
+          "ability": "Regenerator",
+          "seasons": [
+            "autumn",
+            "spring",
+            "summer",
+            "winter"
+          ],
+          "level": 52
+        },
+        {
+          "species": "Torkoal",
+          "recruit": "Torkoal",
+          "area": "Reversal Mountain",
+          "method": "dark grass",
+          "ability": "Drought",
+          "seasons": [
+            "autumn",
+            "spring",
+            "summer",
+            "winter"
+          ],
+          "level": 52
+        },
+        {
+          "species": "Eelektross",
+          "recruit": "Tynamo",
+          "area": "Chargestone Cave",
+          "method": "shimmering grass",
+          "ability": "Levitate",
+          "seasons": [
+            "autumn",
+            "spring",
+            "summer",
+            "winter"
+          ],
+          "level": 52
+        }
+      ],
+      "seasons": [
+        {
+          "Lostlorn Forest": 0.05,
+          "Route 6": 0.1,
+          "Chargestone Cave": 0.025,
+          "Route 7": 0.025,
+          "Reversal Mountain": 0.1
+        },
+        {
+          "Lostlorn Forest": 0.05,
+          "Route 6": 0.125,
+          "Chargestone Cave": 0.025,
+          "Reversal Mountain": 0.1
+        },
+        {
+          "Lostlorn Forest": 0.05,
+          "Route 6": 0.125,
+          "Chargestone Cave": 0.025,
+          "Reversal Mountain": 0.1
+        },
+        {
+          "Lostlorn Forest": 0.05,
+          "Route 6": 0.125,
+          "Chargestone Cave": 0.025,
+          "Reversal Mountain": 0.1
+        }
+      ]
+    },
+    {
+      "name": "Chuck",
+      "id": 1059,
+      "answers": [
+        {
+          "species": "Sigilyph",
+          "recruit": "Sigilyph",
+          "area": "Dreamyard",
+          "method": "grass",
+          "ability": "Magic Guard",
+          "seasons": [
+            "autumn",
+            "spring",
+            "summer",
+            "winter"
+          ],
+          "level": 66
+        },
+        {
+          "species": "Drifblim",
+          "recruit": "Drifblim",
+          "area": "Reversal Mountain",
+          "method": "dark grass",
+          "ability": "Unburden",
+          "seasons": [
+            "autumn",
+            "spring",
+            "summer",
+            "winter"
+          ],
+          "level": 66
+        },
+        {
+          "species": "Noivern",
+          "recruit": "Noivern",
+          "area": "Dragonspiral Tower",
+          "method": "grass",
+          "ability": "Infiltrator",
+          "seasons": [
+            "autumn",
+            "spring",
+            "summer",
+            "winter"
+          ],
+          "level": 66
+        }
+      ],
+      "seasons": [
+        {
+          "Reversal Mountain": 0.05,
+          "Route 13": 0.05,
+          "Dreamyard": 0.05,
+          "Dragonspiral Tower": 0.05
+        },
+        {
+          "Reversal Mountain": 0.05,
+          "Route 13": 0.05,
+          "Dreamyard": 0.05,
+          "Dragonspiral Tower": 0.025
+        },
+        {
+          "Reversal Mountain": 0.05,
+          "Route 13": 0.05,
+          "Dreamyard": 0.05,
+          "Dragonspiral Tower": 0.025
+        },
+        {
+          "Reversal Mountain": 0.05,
+          "Route 13": 0.05,
+          "Dreamyard": 0.05,
+          "Dragonspiral Tower": 0.1,
+          "Burned Tower": 0.045
+        }
+      ]
+    },
+    {
+      "name": "Jasmine",
+      "id": 1061,
+      "answers": [
+        {
+          "species": "Chandelure",
+          "recruit": "Litwick",
+          "area": "Celestial Tower",
+          "method": "grass",
+          "ability": "Flash Fire",
+          "seasons": [
+            "autumn",
+            "spring",
+            "summer",
+            "winter"
+          ],
+          "level": 68
+        },
+        {
+          "species": "Houndoom",
+          "recruit": "Houndour",
+          "area": "Virbank Complex",
+          "method": "grass",
+          "ability": "Flash Fire",
+          "seasons": [
+            "autumn",
+            "spring",
+            "summer",
+            "winter"
+          ],
+          "level": 68
+        },
+        {
+          "species": "Zebstrika",
+          "recruit": "Zebstrika",
+          "area": "Route 3",
+          "method": "grass",
+          "ability": "Motor Drive",
+          "seasons": [
+            "autumn",
+            "spring",
+            "summer",
+            "winter"
+          ],
+          "level": 68
+        }
+      ],
+      "seasons": [
+        {
+          "Mistralton Cave": 0.1,
+          "Celestial Tower": 0.05,
+          "Route 3": 0.075,
+          "Burned Tower": 0.1
+        },
+        {
+          "Mistralton Cave": 0.1,
+          "Celestial Tower": 0.05,
+          "Route 3": 0.075,
+          "Burned Tower": 0.05
+        },
+        {
+          "Mistralton Cave": 0.1,
+          "Celestial Tower": 0.05,
+          "Route 3": 0.075,
+          "Burned Tower": 0.05
+        },
+        {
+          "Mistralton Cave": 0.1,
+          "Route 7": 0.1,
+          "Celestial Tower": 0.05,
+          "Route 3": 0.075,
+          "Burned Tower": 0.05
+        }
+      ]
+    },
+    {
+      "name": "Morty",
+      "id": 1070,
+      "answers": [
+        {
+          "species": "Banette",
+          "recruit": "Banette",
+          "area": "Strange House",
+          "method": "grass",
+          "ability": "Prankster",
+          "seasons": [
+            "autumn",
+            "spring",
+            "summer",
+            "winter"
+          ],
+          "level": 70
+        },
+        {
+          "species": "Obstagoon",
+          "recruit": "Obstagoon",
+          "area": "Route 9",
+          "method": "dark grass",
+          "ability": "Guts",
+          "seasons": [
+            "autumn",
+            "spring",
+            "summer",
+            "winter"
+          ],
+          "level": 70
+        },
+        {
+          "species": "Delcatty",
+          "recruit": "Skitty",
+          "area": "Castelia City",
+          "method": "dark grass",
+          "ability": "Pixilate",
+          "seasons": [
+            "autumn",
+            "spring",
+            "summer",
+            "winter"
+          ],
+          "level": 70
+        }
+      ],
+      "seasons": [
+        {
+          "Strange House": 0.1
+        },
+        {
+          "Strange House": 0.1
+        },
+        {
+          "Strange House": 0.1
+        },
+        {
+          "Strange House": 0.1
+        }
+      ]
+    },
+    {
+      "name": "Falkner",
+      "id": 1086,
+      "answers": [
+        {
+          "species": "Abomasnow",
+          "recruit": "Abomasnow",
+          "area": "Giant Chasm",
+          "method": "grass",
+          "ability": "Snow Warning",
+          "seasons": [
+            "autumn",
+            "spring",
+            "summer",
+            "winter"
+          ],
+          "level": 72
+        },
+        {
+          "species": "Froslass",
+          "recruit": "Froslass",
+          "area": "Giant Chasm",
+          "method": "grass",
+          "ability": "Infiltrator",
+          "seasons": [
+            "autumn",
+            "spring",
+            "summer",
+            "winter"
+          ],
+          "level": 72
+        },
+        {
+          "species": "Bastiodon",
+          "recruit": "Bastiodon",
+          "area": "Seaside Cave",
+          "method": "grass",
+          "ability": "Bulletproof",
+          "seasons": [
+            "autumn",
+            "spring",
+            "summer",
+            "winter"
+          ],
+          "level": 72
+        }
+      ],
+      "seasons": [
+        {
+          "Giant Chasm": 0.05
+        },
+        {
+          "Giant Chasm": 0.05
+        },
+        {
+          "Giant Chasm": 0.05
+        },
+        {
+          "Giant Chasm": 0.05,
+          "Dragonspiral Tower": 0.025
+        }
+      ]
+    },
+    {
+      "name": "Bugsy",
+      "id": 1108,
+      "answers": [
+        {
+          "species": "Bastiodon",
+          "recruit": "Bastiodon",
+          "area": "Seaside Cave",
+          "method": "grass",
+          "ability": "Bulletproof",
+          "seasons": [
+            "autumn",
+            "spring",
+            "summer",
+            "winter"
+          ],
+          "level": 72
+        },
+        {
+          "species": "Unfezant",
+          "recruit": "Unfezant",
+          "area": "Route 27",
+          "method": "grass",
+          "ability": "Gale Wings",
+          "seasons": [
+            "autumn",
+            "spring",
+            "summer",
+            "winter"
+          ],
+          "level": 72
+        },
+        {
+          "species": "Mothim",
+          "recruit": "Mothim",
+          "area": "Route 12",
+          "method": "dark grass",
+          "ability": "Tinted Lens",
+          "seasons": [
+            "autumn",
+            "spring",
+            "summer",
+            "winter"
+          ],
+          "level": 72
+        }
+      ],
+      "seasons": [
+        {
+          "Mistralton Cave": 0.1,
+          "Route 12": 0.1,
+          "Route 3": 0.1,
+          "Route 27": 0.05
+        },
+        {
+          "Mistralton Cave": 0.1,
+          "Route 12": 0.1,
+          "Dragonspiral Tower": 0.05,
+          "Route 3": 0.1,
+          "Route 27": 0.05
+        },
+        {
+          "Mistralton Cave": 0.1,
+          "Route 12": 0.1,
+          "Route 3": 0.1,
+          "Route 27": 0.05
+        },
+        {
+          "Mistralton Cave": 0.1,
+          "Route 12": 0.1,
+          "Route 3": 0.1,
+          "Route 27": 0.05
+        }
+      ]
+    },
+    {
+      "name": "Whitney",
+      "id": 1141,
+      "answers": [
+        {
+          "species": "Lucario",
+          "recruit": "Lucario",
+          "area": "Victory Road",
+          "method": "grass",
+          "ability": "Adaptability",
+          "seasons": [
+            "autumn",
+            "spring",
+            "summer",
+            "winter"
+          ],
+          "level": 72
+        },
+        {
+          "species": "Annihilape",
+          "recruit": "Annihilape",
+          "area": "Route 42",
+          "method": "grass",
+          "ability": "Defiant",
+          "seasons": [
+            "autumn",
+            "spring",
+            "summer",
+            "winter"
+          ],
+          "level": 72
+        },
+        {
+          "species": "Primarina",
+          "recruit": "Primarina",
+          "area": "Lake of Rage",
+          "method": "super rod",
+          "ability": "Liquid Voice",
+          "seasons": [
+            "autumn",
+            "spring",
+            "summer",
+            "winter"
+          ],
+          "level": 72
+        }
+      ],
+      "seasons": [
+        {
+          "Route 23": 0.075,
+          "Victory Road": 0.15,
+          "Route 42": 0.1,
+          "Mt. Mortar": 0.025
+        },
+        {
+          "Route 23": 0.075,
+          "Victory Road": 0.15,
+          "Route 42": 0.1,
+          "Mt. Mortar": 0.1
+        },
+        {
+          "Route 23": 0.075,
+          "Victory Road": 0.15,
+          "Route 42": 0.1,
+          "Mt. Mortar": 0.05
+        },
+        {
+          "Route 23": 0.075,
+          "Victory Road": 0.15,
+          "Route 42": 0.1,
+          "Mt. Mortar": 0.05
+        }
+      ]
+    },
+    {
+      "name": "Pryce",
+      "id": 1153,
+      "answers": [
+        {
+          "species": "Sirfetch'd",
+          "recruit": "Farfetch'd:1",
+          "area": "Ilex Forest",
+          "method": "grass",
+          "ability": "Scrappy",
+          "seasons": [
+            "autumn",
+            "spring",
+            "summer",
+            "winter"
+          ],
+          "level": 72
+        },
+        {
+          "species": "Beartic",
+          "recruit": "Beartic",
+          "area": "Ice Path",
+          "method": "grass",
+          "ability": "Slush Rush",
+          "seasons": [
+            "autumn",
+            "spring",
+            "summer",
+            "winter"
+          ],
+          "level": 72
+        },
+        {
+          "species": "Blaziken",
+          "recruit": "Combusken",
+          "area": "Route 35",
+          "method": "grass",
+          "ability": "Speed Boost",
+          "seasons": [
+            "autumn",
+            "spring",
+            "summer",
+            "winter"
+          ],
+          "level": 72
+        }
+      ],
+      "seasons": [
+        {
+          "Pledge Grove": 0.025,
+          "Victory Road": 0.05,
+          "Twist Mountain": 0.1,
+          "Route 35": 0.025,
+          "Ilex Forest": 0.025
+        },
+        {
+          "Pledge Grove": 0.025,
+          "Victory Road": 0.05,
+          "Twist Mountain": 0.025,
+          "Route 35": 0.025,
+          "Ilex Forest": 0.025
+        },
+        {
+          "Pledge Grove": 0.025,
+          "Victory Road": 0.05,
+          "Twist Mountain": 0.025,
+          "Route 35": 0.025,
+          "Ilex Forest": 0.025
+        },
+        {
+          "Pledge Grove": 0.025,
+          "Victory Road": 0.05,
+          "Twist Mountain": 0.1,
+          "Route 35": 0.025,
+          "Ilex Forest": 0.025
+        }
+      ]
+    },
+    {
+      "name": "Clair",
+      "id": 1213,
+      "answers": [
+        {
+          "species": "Altaria",
+          "recruit": "Altaria",
+          "area": "Route 44",
+          "method": "grass",
+          "ability": "Natural Cure",
+          "seasons": [
+            "autumn",
+            "spring",
+            "summer",
+            "winter"
+          ],
+          "level": 72
+        },
+        {
+          "species": "Haxorus",
+          "recruit": "Haxorus",
+          "area": "Dragonspiral Tower",
+          "method": "grass",
+          "ability": "Mold Breaker",
+          "seasons": [
+            "autumn",
+            "spring",
+            "summer",
+            "winter"
+          ],
+          "level": 72
+        },
+        {
+          "species": "Sceptile",
+          "recruit": "Treecko",
+          "area": "Flower Paradise",
+          "method": "grass",
+          "ability": "Sharpness",
+          "seasons": [
+            "autumn",
+            "spring",
+            "summer",
+            "winter"
+          ],
+          "level": 72
+        }
+      ],
+      "seasons": [
+        {
+          "Dragonspiral Tower": 0.15,
+          "Flower Paradise": 0.025,
+          "Route 44": 0.025
+        },
+        {
+          "Dragonspiral Tower": 0.075,
+          "Flower Paradise": 0.025,
+          "Route 44": 0.025
+        },
+        {
+          "Dragonspiral Tower": 0.075,
+          "Flower Paradise": 0.025,
+          "Route 44": 0.025
+        },
+        {
+          "Dragonspiral Tower": 0.025,
+          "Flower Paradise": 0.025,
+          "Route 44": 0.025
+        }
+      ]
+    }
+  ],
+  "prizes": [
+    {
+      "id": 817,
+      "name": "Pokémon Trainer Shauna",
+      "location": "Aspertia Trainers’ School",
+      "prize": "Oran Berry",
+      "split": 0
+    },
+    {
+      "id": 818,
+      "name": "Pokémon Trainer Shauna",
+      "location": "Aspertia Trainers’ School",
+      "prize": "Oran Berry",
+      "split": 0
+    },
+    {
+      "id": 819,
+      "name": "Pokémon Trainer Shauna",
+      "location": "Aspertia Trainers’ School",
+      "prize": "Oran Berry",
+      "split": 0
+    },
+    {
+      "id": 181,
+      "name": "Lass Molly",
+      "location": "Floccesy Ranch",
+      "prize": "Oran Berry",
+      "split": 0
+    },
+    {
+      "id": 182,
+      "name": "Janitor Orville",
+      "location": "Floccesy Ranch",
+      "prize": "Potion",
+      "split": 0
+    },
+    {
+      "id": 745,
+      "name": "Youngster Masahiro",
+      "location": "Virbank Complex",
+      "prize": "Magnet",
+      "split": 0
+    },
+    {
+      "id": 738,
+      "name": "Lass Daya",
+      "location": "Virbank Complex",
+      "prize": "Cheri Berry",
+      "split": 1
+    },
+    {
+      "id": 666,
+      "name": "Pokémon Ranger Jaden",
+      "location": "",
+      "prize": "Rawst Berry",
+      "split": 2
+    },
+    {
+      "id": 667,
+      "name": "Pokémon Ranger Anja",
+      "location": "",
+      "prize": "Rawst Berry",
+      "split": 2
+    },
+    {
+      "id": 461,
+      "name": "Janitor Felix",
+      "location": "Castelia Sewers",
+      "prize": "Black Sludge",
+      "split": 2
+    },
+    {
+      "id": 463,
+      "name": "Scientist Clarke",
+      "location": "Castelia Sewers",
+      "prize": "Cheri Berry",
+      "split": 2
+    },
+    {
+      "id": 662,
+      "name": "Backpacker Walt",
+      "location": "Desert Resort",
+      "prize": "Soft Sand",
+      "split": 2
+    },
+    {
+      "id": 663,
+      "name": "Backpacker Sam",
+      "location": "Desert Resort",
+      "prize": "Smooth Rock",
+      "split": 2
+    },
+    {
+      "id": 563,
+      "name": "Backpacker Kendall",
+      "location": "Relic Passage",
+      "prize": "Pecha Berry",
+      "split": 2
+    },
+    {
+      "id": 567,
+      "name": "Scientist Terrance",
+      "location": "Relic Passage",
+      "prize": "Hard Stone",
+      "split": 2
+    },
+    {
+      "id": 220,
+      "name": "Hooligans Rob & Sal",
+      "location": "Route 4",
+      "prize": "Mental Herb",
+      "split": 2
+    },
+    {
+      "id": 1,
+      "name": "Smasher Elena",
+      "location": "",
+      "prize": "Potion",
+      "split": 3
+    },
+    {
+      "id": 2,
+      "name": "Linebacker Dan",
+      "location": "",
+      "prize": "Potion",
+      "split": 3
+    },
+    {
+      "id": 8,
+      "name": "Hoopster Bobby",
+      "location": "",
+      "prize": "Potion",
+      "split": 3
+    },
+    {
+      "id": 13,
+      "name": "Striker Tony",
+      "location": "",
+      "prize": "Potion",
+      "split": 3
+    },
+    {
+      "id": 29,
+      "name": "Infielder Alex",
+      "location": "",
+      "prize": "Potion",
+      "split": 3
+    },
+    {
+      "id": 227,
+      "name": "Linebacker Bob",
+      "location": "",
+      "prize": "Potion",
+      "split": 3
+    },
+    {
+      "id": 228,
+      "name": "Linebacker Jonah",
+      "location": "",
+      "prize": "Potion",
+      "split": 3
+    },
+    {
+      "id": 233,
+      "name": "Infielder Todd",
+      "location": "",
+      "prize": "Potion",
+      "split": 3
+    },
+    {
+      "id": 237,
+      "name": "Striker Roberto",
+      "location": "",
+      "prize": "Potion",
+      "split": 3
+    },
+    {
+      "id": 238,
+      "name": "Striker Marco",
+      "location": "",
+      "prize": "Potion",
+      "split": 3
+    },
+    {
+      "id": 242,
+      "name": "Hoopster John",
+      "location": "",
+      "prize": "Potion",
+      "split": 3
+    },
+    {
+      "id": 243,
+      "name": "Hoopster Lamarcus",
+      "location": "",
+      "prize": "Potion",
+      "split": 3
+    },
+    {
+      "id": 247,
+      "name": "Smasher Aspen",
+      "location": "",
+      "prize": "Potion",
+      "split": 3
+    },
+    {
+      "id": 248,
+      "name": "Smasher Mari",
+      "location": "",
+      "prize": "Potion",
+      "split": 3
+    },
+    {
+      "id": 292,
+      "name": "Pokémon Ranger Richard",
+      "location": "",
+      "prize": "Pecha Berry",
+      "split": 3
+    },
+    {
+      "id": 297,
+      "name": "Pokémon Ranger Serenity",
+      "location": "",
+      "prize": "Pecha Berry",
+      "split": 3
+    },
+    {
+      "id": 298,
+      "name": "Pokémon Ranger Forrest",
+      "location": "",
+      "prize": "Cheri Berry",
+      "split": 3
+    },
+    {
+      "id": 537,
+      "name": "Guitarist Anna",
+      "location": "Chargestone Cave",
+      "prize": "Cheri Berry",
+      "split": 3
+    },
+    {
+      "id": 257,
+      "name": "Backers Stu & Art",
+      "location": "Route 16",
+      "prize": "Chople Berry",
+      "split": 3
+    },
+    {
+      "id": 226,
+      "name": "Twins Tara & Val",
+      "location": "Route 4",
+      "prize": "Pecha Berry",
+      "split": 3
+    },
+    {
+      "id": 252,
+      "name": "Backers Ava & Aya",
+      "location": "Route 5",
+      "prize": "Sitrus Berry",
+      "split": 3
+    },
+    {
+      "id": 254,
+      "name": "Artist Horton",
+      "location": "Route 5",
+      "prize": "Light Clay",
+      "split": 3
+    },
+    {
+      "id": 293,
+      "name": "Pokémon Ranger Lois",
+      "location": "Route 5",
+      "prize": "Cheri Berry",
+      "split": 3
+    },
+    {
+      "id": 267,
+      "name": "Parasol Lady Nicole",
+      "location": "Route 6",
+      "prize": "Mystic Water",
+      "split": 3
+    },
+    {
+      "id": 268,
+      "name": "Parasol Lady Tihana",
+      "location": "Route 6",
+      "prize": "Absorb Bulb",
+      "split": 3
+    },
+    {
+      "id": 49,
+      "name": "Smasher Elena",
+      "location": "",
+      "prize": "Super Potion",
+      "split": 4
+    },
+    {
+      "id": 54,
+      "name": "Infielder Alex",
+      "location": "",
+      "prize": "Super Potion",
+      "split": 4
+    },
+    {
+      "id": 59,
+      "name": "Striker Tony",
+      "location": "",
+      "prize": "Super Potion",
+      "split": 4
+    },
+    {
+      "id": 64,
+      "name": "Linebacker Dan",
+      "location": "",
+      "prize": "Super Potion",
+      "split": 4
+    },
+    {
+      "id": 69,
+      "name": "Hoopster Bobby",
+      "location": "",
+      "prize": "Super Potion",
+      "split": 4
+    },
+    {
+      "id": 229,
+      "name": "Linebacker Bob",
+      "location": "",
+      "prize": "Super Potion",
+      "split": 4
+    },
+    {
+      "id": 230,
+      "name": "Linebacker Jonah",
+      "location": "",
+      "prize": "Super Potion",
+      "split": 4
+    },
+    {
+      "id": 234,
+      "name": "Infielder Connor",
+      "location": "",
+      "prize": "Super Potion",
+      "split": 4
+    },
+    {
+      "id": 235,
+      "name": "Infielder Todd",
+      "location": "",
+      "prize": "Super Potion",
+      "split": 4
+    },
+    {
+      "id": 239,
+      "name": "Striker Roberto",
+      "location": "",
+      "prize": "Super Potion",
+      "split": 4
+    },
+    {
+      "id": 240,
+      "name": "Striker Marco",
+      "location": "",
+      "prize": "Super Potion",
+      "split": 4
+    },
+    {
+      "id": 244,
+      "name": "Hoopster John",
+      "location": "",
+      "prize": "Super Potion",
+      "split": 4
+    },
+    {
+      "id": 245,
+      "name": "Hoopster Lamarcus",
+      "location": "",
+      "prize": "Super Potion",
+      "split": 4
+    },
+    {
+      "id": 249,
+      "name": "Smasher Aspen",
+      "location": "",
+      "prize": "Super Potion",
+      "split": 4
+    },
+    {
+      "id": 250,
+      "name": "Smasher Mari",
+      "location": "",
+      "prize": "Super Potion",
+      "split": 4
+    },
+    {
+      "id": 516,
+      "name": "Pokémon Ranger Lewis",
+      "location": "",
+      "prize": "Rawst Berry",
+      "split": 4
+    },
+    {
+      "id": 518,
+      "name": "Pokémon Ranger Eliza",
+      "location": "",
+      "prize": "Rawst Berry",
+      "split": 4
+    },
+    {
+      "id": 386,
+      "name": "Pokémon Ranger Leaf",
+      "location": "",
+      "prize": "Sitrus Berry",
+      "split": 5
+    },
+    {
+      "id": 387,
+      "name": "Pokémon Ranger Naoko",
+      "location": "",
+      "prize": "Sitrus Berry",
+      "split": 5
+    },
+    {
+      "id": 388,
+      "name": "Pokémon Ranger Bret",
+      "location": "",
+      "prize": "Leppa Berry",
+      "split": 5
+    },
+    {
+      "id": 389,
+      "name": "Pokémon Ranger Malory",
+      "location": "",
+      "prize": "Leppa Berry",
+      "split": 5
+    },
+    {
+      "id": 515,
+      "name": "Pokémon Ranger Lewis",
+      "location": "",
+      "prize": "Persim Berry",
+      "split": 5
+    },
+    {
+      "id": 517,
+      "name": "Pokémon Ranger Eliza",
+      "location": "",
+      "prize": "Persim Berry",
+      "split": 5
+    },
+    {
+      "id": 543,
+      "name": "Pokémon Ranger Briana",
+      "location": "",
+      "prize": "Chesto Berry",
+      "split": 5
+    },
+    {
+      "id": 544,
+      "name": "Pokémon Ranger Louis",
+      "location": "",
+      "prize": "Chesto Berry",
+      "split": 5
+    },
+    {
+      "id": 549,
+      "name": "Pokéfan Jude",
+      "location": "Celestial Tower",
+      "prize": "Lum Berry",
+      "split": 5
+    },
+    {
+      "id": 680,
+      "name": "Hiker Jebediah",
+      "location": "Mistralton Cave",
+      "prize": "Hard Stone",
+      "split": 5
+    },
+    {
+      "id": 467,
+      "name": "Cyclist Adelaide",
+      "location": "Reversal Mountain",
+      "prize": "Sharp Beak",
+      "split": 5
+    },
+    {
+      "id": 269,
+      "name": "Lass Flo",
+      "location": "Route 7",
+      "prize": "Sharp Beak",
+      "split": 5
+    },
+    {
+      "id": 270,
+      "name": "Youngster Cody",
+      "location": "Route 7",
+      "prize": "White Herb",
+      "split": 5
+    },
+    {
+      "id": 274,
+      "name": "Twins Sola & Ana",
+      "location": "Route 7",
+      "prize": "Pecha Berry",
+      "split": 5
+    },
+    {
+      "id": 314,
+      "name": "Swimmer ⑭ Matt",
+      "location": "Undella Bay",
+      "prize": "Wacan Berry",
+      "split": 5
+    },
+    {
+      "id": 3,
+      "name": "Smasher Aspen",
+      "location": "",
+      "prize": "Hyper Potion",
+      "split": 6
+    },
+    {
+      "id": 9,
+      "name": "Hoopster John",
+      "location": "",
+      "prize": "Hyper Potion",
+      "split": 6
+    },
+    {
+      "id": 14,
+      "name": "Striker Roberto",
+      "location": "",
+      "prize": "Hyper Potion",
+      "split": 6
+    },
+    {
+      "id": 26,
+      "name": "Linebacker Bob",
+      "location": "",
+      "prize": "Hyper Potion",
+      "split": 6
+    },
+    {
+      "id": 30,
+      "name": "Infielder Connor",
+      "location": "",
+      "prize": "Hyper Potion",
+      "split": 6
+    },
+    {
+      "id": 50,
+      "name": "Smasher Elena",
+      "location": "",
+      "prize": "Hyper Potion",
+      "split": 6
+    },
+    {
+      "id": 55,
+      "name": "Infielder Alex",
+      "location": "",
+      "prize": "Hyper Potion",
+      "split": 6
+    },
+    {
+      "id": 60,
+      "name": "Striker Tony",
+      "location": "",
+      "prize": "Hyper Potion",
+      "split": 6
+    },
+    {
+      "id": 65,
+      "name": "Linebacker Dan",
+      "location": "",
+      "prize": "Hyper Potion",
+      "split": 6
+    },
+    {
+      "id": 70,
+      "name": "Hoopster Bobby",
+      "location": "",
+      "prize": "Hyper Potion",
+      "split": 6
+    },
+    {
+      "id": 231,
+      "name": "Linebacker Jonah",
+      "location": "",
+      "prize": "Hyper Potion",
+      "split": 6
+    },
+    {
+      "id": 236,
+      "name": "Infielder Todd",
+      "location": "",
+      "prize": "Hyper Potion",
+      "split": 6
+    },
+    {
+      "id": 241,
+      "name": "Striker Marco",
+      "location": "",
+      "prize": "Hyper Potion",
+      "split": 6
+    },
+    {
+      "id": 246,
+      "name": "Hoopster Lamarcus",
+      "location": "",
+      "prize": "Hyper Potion",
+      "split": 6
+    },
+    {
+      "id": 251,
+      "name": "Smasher Mari",
+      "location": "",
+      "prize": "Hyper Potion",
+      "split": 6
+    },
+    {
+      "id": 294,
+      "name": "Pokémon Ranger Daryl",
+      "location": "",
+      "prize": "Sitrus Berry",
+      "split": 6
+    },
+    {
+      "id": 295,
+      "name": "Pokémon Ranger Dianne",
+      "location": "",
+      "prize": "Sitrus Berry",
+      "split": 6
+    },
+    {
+      "id": 305,
+      "name": "Pokémon Ranger Crofton",
+      "location": "",
+      "prize": "Aspear Berry",
+      "split": 6
+    },
+    {
+      "id": 291,
+      "name": "Backers Cleo & Rio",
+      "location": "Route 12",
+      "prize": "Cheri Berry",
+      "split": 6
+    },
+    {
+      "id": 134,
+      "name": "Ace Trainer Miguel",
+      "location": "Route 13",
+      "prize": "Magnet",
+      "split": 6
+    },
+    {
+      "id": 312,
+      "name": "Fisherman Kenzo",
+      "location": "Route 21",
+      "prize": "Mystic Water",
+      "split": 6
+    },
+    {
+      "id": 219,
+      "name": "Biker Zeke",
+      "location": "Route 9",
+      "prize": "Shuca Berry",
+      "split": 6
+    },
+    {
+      "id": 469,
+      "name": "Black Belt Drago",
+      "location": "Seaside Cave",
+      "prize": "Chople Berry",
+      "split": 6
+    },
+    {
+      "id": 336,
+      "name": "Youngster Karl",
+      "location": "Village Bridge",
+      "prize": "Rindo Berry",
+      "split": 6
+    },
+    {
+      "id": 95,
+      "name": "Pokémon Breeder Owen",
+      "location": "",
+      "prize": "Rare Candy",
+      "split": 7
+    },
+    {
+      "id": 96,
+      "name": "Pokémon Breeder Brooke",
+      "location": "",
+      "prize": "Rare Candy",
+      "split": 7
+    },
+    {
+      "id": 108,
+      "name": "Pokéfan Darcy",
+      "location": "",
+      "prize": "Max Potion",
+      "split": 7
+    },
+    {
+      "id": 113,
+      "name": "Clerk ⑭ Nelson",
+      "location": "",
+      "prize": "Ultra Ball",
+      "split": 7
+    },
+    {
+      "id": 44,
+      "name": "Ace Trainer Shel",
+      "location": "Route 22",
+      "prize": "Shuca Berry",
+      "split": 7
+    },
+    {
+      "id": 857,
+      "name": "Champion Diantha",
+      "location": "Shopping Mall Nine",
+      "prize": "Power Herb",
+      "split": 7
+    },
+    {
+      "id": 7,
+      "name": "Worker Matthew",
+      "location": "",
+      "prize": "Blue Shard",
+      "split": 8
+    },
+    {
+      "id": 15,
+      "name": "Roughneck Fletcher",
+      "location": "",
+      "prize": "Dusk Ball",
+      "split": 8
+    },
+    {
+      "id": 17,
+      "name": "Youngster Kevin",
+      "location": "",
+      "prize": "Ultra Ball",
+      "split": 8
+    },
+    {
+      "id": 18,
+      "name": "Fisherman Devon",
+      "location": "",
+      "prize": "Dive Ball",
+      "split": 8
+    },
+    {
+      "id": 20,
+      "name": "Clerk ⑭ Fredric",
+      "location": "",
+      "prize": "Ultra Ball",
+      "split": 8
+    },
+    {
+      "id": 27,
+      "name": "Pokémon Ranger Alain",
+      "location": "",
+      "prize": "Max Repel",
+      "split": 8
+    },
+    {
+      "id": 28,
+      "name": "Pokémon Ranger Heidi",
+      "location": "",
+      "prize": "Max Repel",
+      "split": 8
+    },
+    {
+      "id": 88,
+      "name": "Lass Dana",
+      "location": "",
+      "prize": "Ultra Ball",
+      "split": 8
+    },
+    {
+      "id": 89,
+      "name": "School Kid Alan",
+      "location": "",
+      "prize": "Ultra Ball",
+      "split": 8
+    },
+    {
+      "id": 90,
+      "name": "School Kid Sally",
+      "location": "",
+      "prize": "Ultra Ball",
+      "split": 8
+    },
+    {
+      "id": 91,
+      "name": "Ace Trainer Lucille",
+      "location": "",
+      "prize": "PP Up",
+      "split": 8
+    },
+    {
+      "id": 92,
+      "name": "Ace Trainer Charlie",
+      "location": "",
+      "prize": "PP Up",
+      "split": 8
+    },
+    {
+      "id": 93,
+      "name": "Veteran Arlen",
+      "location": "",
+      "prize": "PP Max",
+      "split": 8
+    },
+    {
+      "id": 94,
+      "name": "Veteran Sayuri",
+      "location": "",
+      "prize": "PP Max",
+      "split": 8
+    },
+    {
+      "id": 98,
+      "name": "Waitress Bonita",
+      "location": "",
+      "prize": "Moomoo Milk",
+      "split": 8
+    },
+    {
+      "id": 99,
+      "name": "Scientist Simon",
+      "location": "",
+      "prize": "Ether",
+      "split": 8
+    },
+    {
+      "id": 100,
+      "name": "Scientist Blythe",
+      "location": "",
+      "prize": "Ether",
+      "split": 8
+    },
+    {
+      "id": 101,
+      "name": "Lady Sophie",
+      "location": "",
+      "prize": "Pearl",
+      "split": 8
+    },
+    {
+      "id": 102,
+      "name": "Rich Boy Anthony",
+      "location": "",
+      "prize": "Stardust",
+      "split": 8
+    },
+    {
+      "id": 103,
+      "name": "Socialite Emilia",
+      "location": "",
+      "prize": "Big Pearl",
+      "split": 8
+    },
+    {
+      "id": 104,
+      "name": "Gentleman Renaud",
+      "location": "",
+      "prize": "Nugget",
+      "split": 8
+    },
+    {
+      "id": 105,
+      "name": "Black Belt Lao",
+      "location": "",
+      "prize": "Energy Root",
+      "split": 8
+    },
+    {
+      "id": 106,
+      "name": "Battle Girl Janie",
+      "location": "",
+      "prize": "Energy Root",
+      "split": 8
+    },
+    {
+      "id": 107,
+      "name": "Pokéfan Colin",
+      "location": "",
+      "prize": "Max Potion",
+      "split": 8
+    },
+    {
+      "id": 109,
+      "name": "Pilot Leonard",
+      "location": "",
+      "prize": "Quick Ball",
+      "split": 8
+    },
+    {
+      "id": 110,
+      "name": "Worker Tyler",
+      "location": "",
+      "prize": "Yellow Shard",
+      "split": 8
+    },
+    {
+      "id": 111,
+      "name": "Baker Lilly",
+      "location": "",
+      "prize": "Moomoo Milk",
+      "split": 8
+    },
+    {
+      "id": 112,
+      "name": "Nursery Aide Leah",
+      "location": "",
+      "prize": "Rare Candy",
+      "split": 8
+    },
+    {
+      "id": 114,
+      "name": "Clerk ⑮ Wren",
+      "location": "",
+      "prize": "Ultra Ball",
+      "split": 8
+    },
+    {
+      "id": 115,
+      "name": "Janitor Caleb",
+      "location": "",
+      "prize": "Green Shard",
+      "split": 8
+    },
+    {
+      "id": 116,
+      "name": "Backpacker Patty",
+      "location": "",
+      "prize": "Max Repel",
+      "split": 8
+    },
+    {
+      "id": 117,
+      "name": "Backpacker Alexander",
+      "location": "",
+      "prize": "Max Repel",
+      "split": 8
+    },
+    {
+      "id": 118,
+      "name": "Doctor Jules",
+      "location": "",
+      "prize": "Max Revive",
+      "split": 8
+    },
+    {
+      "id": 119,
+      "name": "Nurse Kirsten",
+      "location": "",
+      "prize": "Full Restore",
+      "split": 8
+    },
+    {
+      "id": 120,
+      "name": "Psychic Gerard",
+      "location": "",
+      "prize": "Ultra Ball",
+      "split": 8
+    },
+    {
+      "id": 121,
+      "name": "Psychic Madhu",
+      "location": "",
+      "prize": "Ultra Ball",
+      "split": 8
+    },
+    {
+      "id": 122,
+      "name": "Depot Agent Josh",
+      "location": "",
+      "prize": "Ultra Ball",
+      "split": 8
+    },
+    {
+      "id": 123,
+      "name": "Dancer Davey",
+      "location": "",
+      "prize": "Ultra Ball",
+      "split": 8
+    },
+    {
+      "id": 124,
+      "name": "Musician Boris",
+      "location": "",
+      "prize": "Ultra Ball",
+      "split": 8
+    },
+    {
+      "id": 125,
+      "name": "Harlequin Charley",
+      "location": "",
+      "prize": "Ultra Ball",
+      "split": 8
+    },
+    {
+      "id": 126,
+      "name": "Artist Pierre",
+      "location": "",
+      "prize": "Ultra Ball",
+      "split": 8
+    },
+    {
+      "id": 127,
+      "name": "Policeman Jeff",
+      "location": "",
+      "prize": "Ultra Ball",
+      "split": 8
+    },
+    {
+      "id": 128,
+      "name": "Maid Alica",
+      "location": "",
+      "prize": "Ultra Ball",
+      "split": 8
+    },
+    {
+      "id": 129,
+      "name": "Parasol Lady Gwyneth",
+      "location": "",
+      "prize": "Ultra Ball",
+      "split": 8
+    },
+    {
+      "id": 130,
+      "name": "Hiker Russel",
+      "location": "",
+      "prize": "Red Shard",
+      "split": 8
+    },
+    {
+      "id": 131,
+      "name": "Preschooler Mia",
+      "location": "",
+      "prize": "Poké Doll",
+      "split": 8
+    },
+    {
+      "id": 132,
+      "name": "Preschooler Evan",
+      "location": "",
+      "prize": "Poké Toy",
+      "split": 8
+    },
+    {
+      "id": 304,
+      "name": "Pokémon Ranger Thalia",
+      "location": "",
+      "prize": "Aspear Berry",
+      "split": 8
+    },
+    {
+      "id": 483,
+      "name": "Pokémon Ranger Lena",
+      "location": "",
+      "prize": "Sitrus Berry",
+      "split": 8
+    },
+    {
+      "id": 484,
+      "name": "Pokémon Ranger Steve",
+      "location": "",
+      "prize": "Sitrus Berry",
+      "split": 8
+    },
+    {
+      "id": 658,
+      "name": "Pokémon Ranger Eddie",
+      "location": "",
+      "prize": "Cheri Berry",
+      "split": 8
+    },
+    {
+      "id": 659,
+      "name": "Pokémon Ranger Elle",
+      "location": "",
+      "prize": "Rawst Berry",
+      "split": 8
+    },
+    {
+      "id": 557,
+      "name": "Youngster Jaye",
+      "location": "Abundant Shrine",
+      "prize": "Charti Berry",
+      "split": 8
+    },
+    {
+      "id": 142,
+      "name": "Veteran Murphy",
+      "location": "Lostlorn Forest",
+      "prize": "Heracronite",
+      "split": 8
+    },
+    {
+      "id": 479,
+      "name": "Ace Trainer Juliet",
+      "location": "Route 23",
+      "prize": "Wacan Berry",
+      "split": 8
+    },
+    {
+      "id": 594,
+      "name": "Ace Trainer Billy",
+      "location": "Victory Road",
+      "prize": "Kasib Berry",
+      "split": 8
+    },
+    {
+      "id": 48,
+      "name": "Smasher Mari",
+      "location": "",
+      "prize": "Zinc",
+      "split": 9
+    },
+    {
+      "id": 51,
+      "name": "Smasher Elena",
+      "location": "",
+      "prize": "Zinc",
+      "split": 9
+    },
+    {
+      "id": 52,
+      "name": "Smasher Aspen",
+      "location": "",
+      "prize": "Zinc",
+      "split": 9
+    },
+    {
+      "id": 53,
+      "name": "Infielder Todd",
+      "location": "",
+      "prize": "Iron",
+      "split": 9
+    },
+    {
+      "id": 56,
+      "name": "Infielder Alex",
+      "location": "",
+      "prize": "Iron",
+      "split": 9
+    },
+    {
+      "id": 57,
+      "name": "Infielder Connor",
+      "location": "",
+      "prize": "Iron",
+      "split": 9
+    },
+    {
+      "id": 58,
+      "name": "Striker Marco",
+      "location": "",
+      "prize": "Carbos",
+      "split": 9
+    },
+    {
+      "id": 61,
+      "name": "Striker Tony",
+      "location": "",
+      "prize": "Carbos",
+      "split": 9
+    },
+    {
+      "id": 62,
+      "name": "Striker Roberto",
+      "location": "",
+      "prize": "Carbos",
+      "split": 9
+    },
+    {
+      "id": 63,
+      "name": "Linebacker Jonah",
+      "location": "",
+      "prize": "Protein",
+      "split": 9
+    },
+    {
+      "id": 66,
+      "name": "Linebacker Dan",
+      "location": "",
+      "prize": "Protein",
+      "split": 9
+    },
+    {
+      "id": 67,
+      "name": "Linebacker Bob",
+      "location": "",
+      "prize": "Protein",
+      "split": 9
+    },
+    {
+      "id": 68,
+      "name": "Hoopster Lamarcus",
+      "location": "",
+      "prize": "Calcium",
+      "split": 9
+    },
+    {
+      "id": 71,
+      "name": "Hoopster Bobby",
+      "location": "",
+      "prize": "Calcium",
+      "split": 9
+    },
+    {
+      "id": 72,
+      "name": "Hoopster John",
+      "location": "",
+      "prize": "Calcium",
+      "split": 9
+    },
+    {
+      "id": 97,
+      "name": "Waiter Clint",
+      "location": "",
+      "prize": "Moomoo Milk",
+      "split": 9
+    },
+    {
+      "id": 409,
+      "name": "Pokémon Ranger Rick",
+      "location": "",
+      "prize": "Lum Berry",
+      "split": 9
+    },
+    {
+      "id": 410,
+      "name": "Pokémon Ranger Audra",
+      "location": "",
+      "prize": "Lum Berry",
+      "split": 9
+    },
+    {
+      "id": 508,
+      "name": "Pokémon Ranger Maxwell",
+      "location": "",
+      "prize": "Lum Berry",
+      "split": 9
+    },
+    {
+      "id": 509,
+      "name": "Pokémon Ranger Katie",
+      "location": "",
+      "prize": "Lum Berry",
+      "split": 9
+    },
+    {
+      "id": 578,
+      "name": "Pokémon Ranger Parker",
+      "location": "",
+      "prize": "Lum Berry",
+      "split": 9
+    },
+    {
+      "id": 579,
+      "name": "Pokémon Ranger Elaine",
+      "location": "",
+      "prize": "Lum Berry",
+      "split": 9
+    },
+    {
+      "id": 639,
+      "name": "Pokémon Ranger Ralph",
+      "location": "",
+      "prize": "Lum Berry",
+      "split": 9
+    },
+    {
+      "id": 640,
+      "name": "Pokémon Ranger Dwayne",
+      "location": "",
+      "prize": "Sitrus Berry",
+      "split": 9
+    },
+    {
+      "id": 641,
+      "name": "Pokémon Ranger Melita",
+      "location": "",
+      "prize": "Lum Berry",
+      "split": 9
+    },
+    {
+      "id": 642,
+      "name": "Pokémon Ranger Hillary",
+      "location": "",
+      "prize": "Sitrus Berry",
+      "split": 9
+    },
+    {
+      "id": 1107,
+      "name": "Twins Amy & Mimi",
+      "location": "Azalea Town",
+      "prize": "Charti Berry",
+      "split": 9
+    },
+    {
+      "id": 1071,
+      "name": "Firebreather Richard",
+      "location": "Burned Tower",
+      "prize": "Passho Berry",
+      "split": 9
+    },
+    {
+      "id": 506,
+      "name": "Worker Leo",
+      "location": "Clay Tunnel",
+      "prize": "Passho Berry",
+      "split": 9
+    },
+    {
+      "id": 1201,
+      "name": "Twins Clea & Gil",
+      "location": "Dragon's Den",
+      "prize": "Yache Berry",
+      "split": 9
+    },
+    {
+      "id": 739,
+      "name": "School Kid William",
+      "location": "Dreamyard",
+      "prize": "Black Sludge",
+      "split": 9
+    },
+    {
+      "id": 1020,
+      "name": "Fisherman Andre",
+      "location": "Lake of Rage",
+      "prize": "Damp Rock",
+      "split": 9
+    },
+    {
+      "id": 1256,
+      "name": "Poké Maniac Harrison",
+      "location": "Mt. Mortar",
+      "prize": "Silk Scarf",
+      "split": 9
+    },
+    {
+      "id": 1133,
+      "name": "Pokéfan Beverly",
+      "location": "National Park",
+      "prize": "Babiri Berry",
+      "split": 9
+    },
+    {
+      "id": 633,
+      "name": "School Kid Keston",
+      "location": "Pinwheel Forest",
+      "prize": "Pecha Berry",
+      "split": 9
+    },
+    {
+      "id": 1193,
+      "name": "Fisherman Scott",
+      "location": "Route 26",
+      "prize": "Magnet",
+      "split": 9
+    },
+    {
+      "id": 1187,
+      "name": "Ace Trainer Megan",
+      "location": "Route 27",
+      "prize": "Miracle Seed",
+      "split": 9
+    },
+    {
+      "id": 1203,
+      "name": "Veteran Odette",
+      "location": "Route 29",
+      "prize": "Metal Coat",
+      "split": 9
+    },
+    {
+      "id": 337,
+      "name": "Lass Shannon",
+      "location": "Route 3",
+      "prize": "Charcoal",
+      "split": 9
+    },
+    {
+      "id": 1000,
+      "name": "Bug Catcher Don",
+      "location": "Route 30",
+      "prize": "Coba Berry",
+      "split": 9
+    },
+    {
+      "id": 1091,
+      "name": "Hiker Anthony",
+      "location": "Route 33",
+      "prize": "Black Belt",
+      "split": 9
+    },
+    {
+      "id": 1009,
+      "name": "Policeman Dirk",
+      "location": "Route 35",
+      "prize": "Rawst Berry",
+      "split": 9
+    },
+    {
+      "id": 1010,
+      "name": "Psychic Mark",
+      "location": "Route 36",
+      "prize": "Colbur Berry",
+      "split": 9
+    },
+    {
+      "id": 1074,
+      "name": "Twins Tori & Til",
+      "location": "Route 37",
+      "prize": "Sitrus Berry",
+      "split": 9
+    },
+    {
+      "id": 1015,
+      "name": "Beauty Valerie",
+      "location": "Route 38",
+      "prize": "Miracle Seed",
+      "split": 9
+    },
+    {
+      "id": 1034,
+      "name": "Pokéfan Ruth",
+      "location": "Route 39",
+      "prize": "Chople Berry",
+      "split": 9
+    },
+    {
+      "id": 1028,
+      "name": "Swimmer♂ Simon",
+      "location": "Route 40",
+      "prize": "Pecha Berry",
+      "split": 9
+    },
+    {
+      "id": 1045,
+      "name": "Swimmer♂ Charlie",
+      "location": "Route 41",
+      "prize": "Power Herb",
+      "split": 9
+    },
+    {
+      "id": 1155,
+      "name": "Poké Maniac Shane",
+      "location": "Route 42",
+      "prize": "Kasib Berry",
+      "split": 9
+    },
+    {
+      "id": 1024,
+      "name": "Psychic Phil",
+      "location": "Route 44",
+      "prize": "Light Clay",
+      "split": 9
+    },
+    {
+      "id": 1161,
+      "name": "Hiker Erik",
+      "location": "Route 45",
+      "prize": "Rawst Berry",
+      "split": 9
+    },
+    {
+      "id": 1265,
+      "name": "Young Couple Duff & Eda",
+      "location": "Route 47",
+      "prize": "Yache Berry",
+      "split": 9
+    },
+    {
+      "id": 1266,
+      "name": "Double Team Thom & Kae",
+      "location": "Route 47",
+      "prize": "Shuca Berry",
+      "split": 9
+    },
+    {
+      "id": 571,
+      "name": "Youngster Astor",
+      "location": "Route 8",
+      "prize": "Rindo Berry",
+      "split": 9
+    },
+    {
+      "id": 1017,
+      "name": "Psychic Nathan",
+      "location": "Ruins of Alph",
+      "prize": "TwistedSpoon",
+      "split": 9
+    },
+    {
+      "id": 1109,
+      "name": "Team Flare Grunt",
+      "location": "Slowpoke Well",
+      "prize": "Lum Berry",
+      "split": 9
+    },
+    {
+      "id": 492,
+      "name": "Worker Cliff",
+      "location": "Twist Mountain",
+      "prize": "Spell Tag",
+      "split": 9
+    },
+    {
+      "id": 1092,
+      "name": "Hiker Daniel",
+      "location": "Union Cave",
+      "prize": "Occa Berry",
+      "split": 9
+    },
+    {
+      "id": 674,
+      "name": "Hiker Zaiem",
+      "location": "Wellspring Cave",
+      "prize": "Soft Sand",
+      "split": 9
+    }
+  ]
+}

@@ -22,3 +22,7 @@ python3 .agents/check-skills.py
 ```
 
 Web-app Svelte MCP notes: [`web/AGENTS.md`](web/AGENTS.md).
+
+## Redux progression
+
+Apply the [campaign rules](docs/REDUX_PHILOSOPHY.md#campaign-progression-checks) to every region, form and difficulty. Keep the current caps, Poké Center services and paid tutor model. Treat practice levels as advice. Check changes against the earliest legal cap and story access, including alternate routes, seasons and starter branches. Run `make validate-redux` before building. Use `make refresh-progression` for intentional planner changes, then review the generated diff. Never regenerate the reviewed coverage floors to clear a failure.

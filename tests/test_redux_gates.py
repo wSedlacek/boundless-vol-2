@@ -1575,6 +1575,35 @@ class TestReduxGates(unittest.TestCase):
         rules_src = (Path(__file__).resolve().parents[1] / 'src/difficulty_rules.c').read_text(encoding='utf-8')
         self.assertIn('(1u << 4)', rules_src, 'GetOptionFlags must mask Collection fast-overworld bit 4')
 
+    def test_opening_move_and_evolution_timing(self):
+        """The compiled sets must be usable by the intended level in both capped modes."""
+        from tools.redux_preparation import capture_moves
+
+        rom = ndspy.rom.NintendoDSRom.fromFile(str(REDUX_ROM))
+        sets = ndspy.narc.NARC(rom.getFileByName('a/0/1/8'))
+        for species, move, level, ready in (
+            ('Wooloo', 'Double Kick', 13, (13, 14)),
+            ('Purrloin', 'Snarl', 11, (13, 14)),
+            ('Liepard', 'Snarl', 11, (11,)),
+            ('Litleo', 'Flame Burst', 24, (24, 26)),
+            ('Wooper', 'Mud Bomb', 18, (18, 19)),
+            ('Quagsire', 'Mud Bomb', 18, (18,)),
+            ('Klink', 'Discharge', 39, (41, 44)),
+            ('Klang', 'Discharge', 41, (41, 44)),
+            ('Klinklang', 'Discharge', 41, (44,)),
+        ):
+            with self.subTest(species=species):
+                raw = sets.files[self.lut.species_id(species)]
+                mid = self.lut.move_id(move)
+                self.assertNotIn(mid, rl.read_levelup_moves(raw, level - 1))
+                self.assertIn(mid, rl.read_levelup_moves(raw, level))
+                for cap in ready:
+                    self.assertIn(mid, capture_moves(raw, cap))
+        evolutions = ndspy.narc.NARC(rom.getFileByName('a/0/1/9'))
+        for source, target, level in [('Klink', 'Klang', 30), ('Klang', 'Klinklang', 44)]:
+            record = evolutions.files[self.lut.species_id(source)]
+            self.assertIn((4, level, self.lut.species_id(target)), struct.iter_unpack('<HHH', record))
+
     def test_31_mega_evolution_parity(self):
         """Verify Law 8q: all 128 Mega forms synced across a/0/6/5[1017], a/0/1/6, a/0/1/8, and TML1."""
         from tools.redux_lib import (

@@ -123,7 +123,7 @@
 </script>
 
 <details
-  class="mb-4 rounded-xl border border-border bg-card p-4"
+  class="mt-4 mb-4 rounded-xl border border-border bg-card p-4"
   ontoggle={(e) => {
     if (e.currentTarget.open && !routes.length && !loading) void load();
   }}

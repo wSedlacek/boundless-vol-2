@@ -20,6 +20,7 @@ import ndspy.narc
 import ndspy.rom
 
 from tools.generate_redux_docs import generate_all
+from tools.redux_progression import check_guide_sets, guide_tables, check_learnsets
 from tools.redux_lib import BASE_ENHANCED_ROM, BB2Lookup
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -78,6 +79,13 @@ def verify_docs() -> list[str]:
         return errs
     _rom_rx = ndspy.rom.NintendoDSRom.fromFile(str(COMPILED_REDUX_ROM))
     _lut_rx = BB2Lookup(_rom_rx)
+    try:
+        dex, _ = guide_tables()
+        sets = ndspy.narc.NARC(_rom_rx.getFileByName('a/0/1/8'))
+        check_guide_sets(dex, sets)
+        check_learnsets(_lut_rx, ndspy.narc.NARC(_rom_rx.getFileByName('a/0/1/6')), sets, ls['learnsets'])
+    except (ValueError, KeyError, OSError) as exc:
+        errs.append(f'[Progression] {exc}')
     _n282_rx = ndspy.narc.NARC(_rom_rx.files[_rom_rx.filenames.idOf('a/2/8/2')])
     _n024_rx = ndspy.narc.NARC(_rom_rx.files[_rom_rx.filenames.idOf('a/0/2/4')])
     _counts = ndspy.narc.NARC(_rom_rx.getFileByName('a/2/8/3')).files[0]

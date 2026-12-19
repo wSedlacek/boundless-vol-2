@@ -255,7 +255,7 @@
 | **Tynamo** | Eelektrik | **Lv 30** | 39 -> 30 |
 | **Litwick** | Lampent | **Lv 34** | 41 -> 34 |
 | **Vanillish** | Vanilluxe | **Lv 42** | 47 -> 42 |
-| **Klink** | Klang | **Lv 32** | 38 -> 32 |
+| **Klink** | Klang | **Lv 30** | Evolve at the Normal Elesa cap so both capped modes can use Klang. |
 | **Klang** | Klinklang | **Lv 44** | 49 -> 44 |
 | **Elgyem** | Beheeyem | **Lv 36** | 42 -> 36 |
 | **Scraggy** | Scrafty | **Lv 34** | 39 -> 34 |

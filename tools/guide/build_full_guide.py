@@ -6651,6 +6651,7 @@ def main() -> None:
                     'nat': sp_info_r['nature'], 'pi': sp_info_r['plus_i'], 'mi': sp_info_r['minus_i'],
                     'iv': sp_info_r['ivs'], 'ev': sp_info_r['evs'], 'mg': 1 if sp_info_r['is_mega'] else 0,
                     **({'tr3': sp_info_r['tr3']} if sp_info_r.get('tr3') else {}),
+                    **({'preMegaSpe': n016_rx.files[get_personal_entry_idx(n016_rx, sid_r, fm)][3]} if sp_info_r['is_mega'] else {}),
                     **({'sh': 1} if sp_info_r.get('is_shiny') else {}),
                 }
             it_str = f' @ <span class="clk-inline" data-item-link="{html.escape(norm_key(it))}">{html.escape(it)}</span>' if it else ''
@@ -6719,8 +6720,9 @@ def main() -> None:
                 tactics = f'<div class="route-standard rt-mvs">{html.escape(watch["tip"])}</div>'
         if plan := tr.get('challenge'):
             tactics += (f'<div class="route-challenge rt-mvs">'
-                       f'{html.escape(plan["plan"])} {html.escape(" ".join(plan["responses"]))}</div>'
-                       f'<div class="rt-mvs">Prize · {html.escape(tr["victory_item"])}</div>')
+                       f'{html.escape(plan["plan"])} {html.escape(" ".join(plan["responses"]))}</div>')
+        if tr.get('victory_item'):
+            tactics += f'<div class="rt-mvs">Prize · {html.escape(tr["victory_item"])}</div>'
         return (
             f'<div class="rt-card"{id_attr} data-tid="{tid}" data-fmt="{flbl.lower()}" data-q="{html.escape(search_txt)}"{hi_attrs}>'
             f'<div class="rt-hdr clk-tr-hdr" data-trainer-link="{tid}" title="Click to view trainer sprite, location &amp; full team">'
@@ -7402,6 +7404,7 @@ def main() -> None:
                 'nat': sp_info['nature'], 'pi': sp_info['plus_i'], 'mi': sp_info['minus_i'],
                 'iv': sp_info['ivs'], 'ev': sp_info['evs'], 'mg': 1 if sp_info['is_mega'] else 0,
                 **({'tr3': sp_info['tr3']} if sp_info.get('tr3') else {}),
+                **({'preMegaSpe': n016_rx.files[pidx][3]} if sp_info['is_mega'] else {}),
                 **({'sh': 1} if is_sh_b else {}),
             }
             if card_mode in ('big3', 'ace2', 'ace2x2'):
@@ -10269,14 +10272,14 @@ def main() -> None:
         move_meta_js[mid] = [lut.move_names[mid], md['type'], md['category'], md['power'], md['accuracy']]
 
     # (n002_dex, dex_desc_442, dex_cat_464, item_desc_63, ab_names_374, ab_desc_375, move_desc_402, _clean_rom_desc decoded above)
-    # Enrich MOVES JS table: mid -> [name, type, cat, bp, acc, pp, desc, redux_note, tm_label]
+    # Enrich MOVES JS table: mid -> [name, type, cat, bp, acc, pp, desc, redux_note, tm_label, priority]
     tm_label_by_mid: dict[int, str] = {t['mid']: f'TM{t["num"]:02d}' for t in tm_entries}
     for mid in list(move_meta_js.keys()):
         md = read_move(bytes(n021_rx.files[mid]))
         mdesc = _clean_rom_desc(move_desc_402[mid]) if mid < len(move_desc_402) else ''
         move_meta_js[mid] = [
             lut.move_names[mid], md['type'], md['category'], md['power'], md['accuracy'], md['pp'],
-            mdesc, redux_move_notes.get(mid, ''), tm_label_by_mid.get(mid, ''),
+            mdesc, redux_move_notes.get(mid, ''), tm_label_by_mid.get(mid, ''), md['priority'],
         ]
 
     # Build ABILITIES_DB (norm_key -> [displayName, desc])

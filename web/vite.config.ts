@@ -14,6 +14,7 @@ import { svelte } from '@sveltejs/vite-plugin-svelte';
 import { router } from 'sv-router/vite-plugin';
 import { extractCoverStatsHtml, stripCoverHeader } from './src/lib/cover-html';
 import { movesAtLevel } from './src/lib/static-encounters';
+import { assembleSectionHtml, collectTrainerGuideOrder, overlayPackedBlocks } from './src/lib/trainer-guide-order';
 import { syncShell } from './src/lib/sync-shell';
 import { extractTopbarParts } from './src/lib/topbar-patcher-btn';
 import lintDebt from './tools/oxlint/lint-debt.json' with { type: 'json' };
@@ -246,12 +247,34 @@ function guideArtIndex() {
 }
 
 const guideArt = guideArtIndex();
+
+function trainerGuideOrder(): number[] {
+  const read = (file: string) => JSON.parse(fs.readFileSync(path.resolve(__dirname, file), 'utf8'));
+  const meta = read('src/generated/meta.json');
+  const trainers = read('public/' + meta.data.core).trainers;
+  const sections = meta.guideSections.map((sec: { chunkUrl: string; vblockCount?: number }) => {
+    const chunk = read('public/' + sec.chunkUrl);
+    const blocks = overlayPackedBlocks(
+      [...(chunk.blocks || [])],
+      (chunk.packs || []).map((pack: { start: number; url: string }) => ({
+        start: pack.start,
+        html: read('public/' + pack.url),
+      })),
+    );
+    return {
+      html: assembleSectionHtml(String(chunk.shell || ''), blocks, sec.vblockCount || 0),
+    };
+  });
+  return collectTrainerGuideOrder(sections, trainers, meta.trTidToKey || {});
+}
+
 export default defineConfig({
   define: {
     __GUIDE_MAPS__: JSON.stringify(guideArt.maps),
     __GUIDE_ORDER__: JSON.stringify(guideArt.order),
     __GUIDE_SPRITES__: JSON.stringify(guideArt.sprites),
     __GUIDE_ENCOUNTERS__: JSON.stringify(encounterIndex()),
+    __TRAINER_GUIDE_ORDER__: JSON.stringify(trainerGuideOrder()),
   },
   base: '/',
   test: {

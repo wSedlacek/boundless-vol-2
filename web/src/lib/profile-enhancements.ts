@@ -14,6 +14,7 @@ import type { LivingDexPlan } from './living-dex';
 import { ensureFacilitiesLoaded, getFacilitiesSync } from './extras-data';
 import type { FacilityMon } from './extras-data';
 import { evaluateNextStoryObjective, STORY_MILESTONES } from './save-flags';
+import { mountPlanner } from './campaign-planner';
 import { LEVEL_CAP_ROWS, activeCapIndex } from './level-caps-data';
 import type { CapDifficulty } from './level-caps-data';
 import { t, applyDomI18n } from './i18n';
@@ -67,6 +68,12 @@ const ENH_CSS = `
 .pf-obs-ctl{display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap}
 .pf-obs-ctl label{font-size:11px;font-weight:700;color:var(--muted,#64748b);display:inline-flex;align-items:center;gap:4px}
 html[data-theme="dark"] .pf-adv-row,html[data-theme="dark"] .pf-adv-list,html[data-theme="dark"] .pf-cap-tbl th,html[data-theme="dark"] .pf-cap-tbl td{border-color:#24242f}
+@media (max-width:720px){
+.pf-obs-ctl{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;width:100%;max-width:100%;min-width:0}
+.pf-obs-ctl label{display:grid;grid-template-columns:minmax(0,1fr);align-items:stretch;gap:4px;width:100%;min-width:0;font-size:12px}
+.pf-obs-ctl .pf-select{width:100%;max-width:none;min-width:0;min-height:44px;height:44px;font-size:16px}
+.pf-obs-ctl .pf-btn{width:100%;min-height:44px}
+}
 `;
 
 const progressIcons = {
@@ -768,7 +775,7 @@ export function initProfileEnhancements(ctx: ProfileEnhCtx): {
         ${progressCard('badge', ctx.esc(t('pf.gymBadges')), uCount + jCount, `${uCount}/8 Unova <span class="whitespace-nowrap">· ${jCount}/8 Johto</span>`, 16, 'tracker')}
         ${progressCard('swords', 'Trainers', trainersDone, 'Wins in save + tracker', trainersTotal, 'trainers')}
         ${progressCard('bag', 'Items owned', itemsOwned, hasSaveBag ? 'Unique items in Bag, Party &amp; PC' : 'Import save for Bag data')}
-      </section>${levelCapsCardHtml}${
+      </section>${levelCapsCardHtml}<div class="pf-card pf-dash-card text-sm" data-planner></div>${
         dexNavHeldCardHtml
         // 16-Badge Shelf Card
       }<div class="pf-card pf-dash-card">` +
@@ -826,6 +833,26 @@ export function initProfileEnhancements(ctx: ProfileEnhCtx): {
           : `<div class="pf-muted col-span-full! p-3!">No Pokémon match this filter in ${ctx.esc(genRow[1])}.</div>`
       }</div>` +
       `</div>`;
+    const upcoming: string[] = [];
+    for (const m of capDiff === 'easy' || capIdx < 0 ? [] : PF.party || []) {
+      if (!m?.level || m.egg) continue;
+      const entry = ctx.dexLookup(m.species, m.form || 0);
+      const moves = (entry?.ls || [])
+        .filter(([lv]: number[]) => !!lv && lv > m.level && capNow >= lv)
+        .map(([lv, mid]: [number, number]) => (ctx.MOVES[mid]?.[0] ? ctx.MOVES[mid][0] + ' at ' + lv : ''))
+        .filter(Boolean);
+      if (moves.length) upcoming.push(entry.n + ' · ' + moves.join(', '));
+    }
+    mountPlanner(
+      root.querySelector('[data-planner]'),
+      JSON.stringify([PF.trainer, PF.tid]),
+      capIdx < 8 ? capIdx : 8,
+      (id) => defeatedTrKeys.has(trkKeyFn(id)),
+      ctx.esc,
+      upcoming,
+      new Set([...living].map((id) => ctx.dexLookup(id, 0)?.n).filter(Boolean)),
+      ctx.getTrainers(),
+    );
   }
 
   w.pfDashSetGen = (g: number) => {

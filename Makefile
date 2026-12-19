@@ -81,6 +81,8 @@ help:
 	@echo "  make xdelta           Build & round-trip verify Layer 1 Base .xdelta patches"
 	@echo "  make audit-design     Check the compiled ROM against the preparation and item reports"
 	@echo "  make audit-items      Write build/redux_items.json and fail on any unresolved source"
+	@echo "  make audit-progression  Check gym seasons, caps, move windows and rewards against the guide"
+	@echo "  make refresh-progression  Regenerate planner data after reviewed balance changes"
 	@echo "  make audit-redux      Write detailed balance findings to build/redux_balance.json"
 	@echo "  make validate-redux   Run 24-Law Doctrine validator against data/redux/*.json"
 	@echo "  make redux            Compile Layer 2 Optional Redux ROM (build/bb2_enhanced_redux.nds)"
@@ -335,6 +337,13 @@ audit-design:
 audit-items:
 	PYTHONPATH=. $(PYTHON) tools/validate_redux.py --item-report build/redux_items.json
 
+.PHONY: audit-progression refresh-progression
+refresh-progression:
+	PYTHONPATH=. $(PYTHON) tools/validate_redux.py --refresh-progression --balance-report build/redux_balance.json
+
+audit-progression: audit-redux
+	PYTHONPATH=. $(PYTHON) tools/redux_progression.py
+
 audit-redux:
 	PYTHONPATH=. $(PYTHON) tools/validate_redux.py --balance-report build/redux_balance.json
 
@@ -346,7 +355,7 @@ verify-docs:
 	PYTHONPATH=. $(PYTHON) tools/verify_docs.py
 
 test-redux: redux-abilities
-	PYTHONPATH=. $(PYTHON) -m unittest tests/test_redux_balance.py tests/test_redux_gates.py -v
+	PYTHONPATH=. $(PYTHON) -m unittest tests/test_redux_balance.py tests/test_campaign_snapshot.py tests/test_redux_gates.py -v
 
 test-web:
 	@if [ ! -f web/src/generated/meta.json ]; then \
@@ -368,7 +377,7 @@ audit-contrast:
 ci-core:
 	$(ARM_CC) $(CFLAGS) -fsyntax-only src/*.c
 	$(PYTHON) -m unittest -v tests.test_battle_ai_policy tests.test_redux_abilities tests.test_ow_temperament \
-		tests.test_local_extensions tests.test_guide_chronology tests.test_json research.test_analyze_tracked_hacks
+		tests.test_local_extensions tests.test_guide_chronology tests.test_campaign_snapshot tests.test_json research.test_analyze_tracked_hacks
 
 test-fast:
 	PYTHONPATH=. $(PYTHON) tools/validate_redux.py

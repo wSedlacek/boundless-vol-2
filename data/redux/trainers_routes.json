@@ -6473,7 +6473,9 @@
         "slot": 1,
         "mechanic": "Thunder Wave",
         "lesson": "Speed control"
-      }
+      },
+      "victory_location": "Floccesy Ranch",
+      "victory_item": "Potion"
     },
     {
       "id": 183,
@@ -8257,7 +8259,9 @@
           ]
         }
       ],
-      "split": 2
+      "split": 2,
+      "victory_location": "Route 4",
+      "victory_item": "Mental Herb"
     },
     {
       "id": 221,
@@ -9534,7 +9538,9 @@
         "slot": 0,
         "mechanic": "Stun Spore",
         "lesson": "Paralysis"
-      }
+      },
+      "victory_location": "Route 5",
+      "victory_item": "Light Clay"
     },
     {
       "id": 255,
@@ -10126,7 +10132,9 @@
           ]
         }
       ],
-      "split": 3
+      "split": 3,
+      "victory_location": "Route 6",
+      "victory_item": "Absorb Bulb"
     },
     {
       "id": 269,
@@ -10178,7 +10186,9 @@
         "slot": 2,
         "mechanic": "Roost",
         "lesson": "Recovery"
-      }
+      },
+      "victory_location": "Route 7",
+      "victory_item": "Sharp Beak"
     },
     {
       "id": 270,
@@ -10225,7 +10235,9 @@
           ]
         }
       ],
-      "split": 5
+      "split": 5,
+      "victory_location": "Route 7",
+      "victory_item": "White Herb"
     },
     {
       "id": 271,
@@ -17263,7 +17275,9 @@
         "slot": 0,
         "mechanic": "Yawn",
         "lesson": "Forced switches"
-      }
+      },
+      "victory_location": "Castelia Sewers",
+      "victory_item": "Black Sludge"
     },
     {
       "id": 462,
@@ -21762,7 +21776,9 @@
           ]
         }
       ],
-      "split": 2
+      "split": 2,
+      "victory_location": "Relic Passage",
+      "victory_item": "Hard Stone"
     },
     {
       "id": 568,
@@ -25993,7 +26009,9 @@
           ]
         }
       ],
-      "split": 2
+      "split": 2,
+      "victory_location": "Desert Resort",
+      "victory_item": "Smooth Rock"
     },
     {
       "id": 664,
@@ -29128,7 +29146,9 @@
         "slot": 1,
         "mechanic": "Rapid Spin",
         "lesson": "Hazard removal"
-      }
+      },
+      "victory_location": "Virbank Complex",
+      "victory_item": "Magnet"
     },
     {
       "id": 746,
