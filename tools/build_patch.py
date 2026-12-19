@@ -1472,6 +1472,8 @@ def build_ost_sdat(old_sdat: bytes, ost_c: dict) -> bytes:
 
 OW_BUMP_CHECK_OFF = 0x0221F5D2 - OW_OLD_AL6_BASE   # `ldr r0, [sp, #0x60]` (bump flag test)
 OW_BUMP_CHECK_END = 0x0221F5FC - OW_OLD_AL6_BASE   # `str r7, [sp, #0x64]; b 0x0221F65E` (kept)
+OW_SPAWN_ENC_INIT_OFF = 0x0221FB46 - OW_OLD_AL6_BASE  # `ldr r6,[pc,#0xc0]; movs r0,r5; movs r1,r4; movs r2,r7; blx r6`
+OW_SPAWN_ENC_INIT_END = 0x0221FB50 - OW_OLD_AL6_BASE  # `movs r0, #0x28; ldrb r0, [r5, r0]` (kept)
 
 
 def patch_ow_bump_check(al6: bytes) -> bytes:
@@ -1499,6 +1501,25 @@ def patch_ow_bump_check(al6: bytes) -> bytes:
     return bytes(buf)
 
 
+def patch_ow_spawn_repel(al6: bytes) -> bytes:
+    """Route the OW ambient spawner's EncCtx_Init call through c_hook_ow_spawn_enc_init,
+    clearing the Repel active flag so Repels never suppress overworld spawns (instead,
+    ow_slot_reaction makes lower-level wild spawns flee and refuse to attack)."""
+    buf = bytearray(al6)
+    orig = bytes.fromhex('304e280021003a00b047')  # ldr r6,[pc,#0xc0]; movs r0,r5; movs r1,r4; movs r2,r7; blx r6
+    assert buf[OW_SPAWN_ENC_INIT_OFF:OW_SPAWN_ENC_INIT_END] == orig, \
+        f'Unexpected OW spawn EncCtx_Init bytes: {buf[OW_SPAWN_ENC_INIT_OFF:OW_SPAWN_ENC_INIT_END].hex()}'
+    assert buf[OW_SPAWN_ENC_INIT_END:OW_SPAWN_ENC_INIT_END + 4] == bytes.fromhex('2820285c')
+    target = load_payload_symbols()['c_hook_ow_spawn_enc_init'] & ~1
+    base = OW_NEW_AL6_BASE + OW_SPAWN_ENC_INIT_OFF
+    code = bytearray()
+    code += struct.pack('<HHH', 0x0028, 0x0021, 0x003A)  # movs r0,r5 ; movs r1,r4 ; movs r2,r7
+    code += encode_thumb_bl(base + len(code), target)     # bl c_hook_ow_spawn_enc_init
+    assert len(code) == OW_SPAWN_ENC_INIT_END - OW_SPAWN_ENC_INIT_OFF
+    buf[OW_SPAWN_ENC_INIT_OFF:OW_SPAWN_ENC_INIT_END] = code
+    return bytes(buf)
+
+
 def build_ow_encounters_blobs() -> tuple[bytes, bytes]:
     """Build the relocated Overworld Encounters AL6 and AL7 blobs (chained with Collection wild-battle/Nuzlocke hook)."""
     with open('patches/ow_encounters_al6.bin', 'rb') as f:
@@ -1511,6 +1532,7 @@ def build_ow_encounters_blobs() -> tuple[bytes, bytes]:
     rel7, bl7, ptr7 = relocate_ow_segment(raw7, OW_OLD_AL7_BASE, OW_NEW_AL7_BASE)
     assert bl6 == 29 and bl7 == 14, f'Unexpected OW BL counts: {bl6}, {bl7}'
     rel6 = patch_ow_bump_check(rel6)
+    rel6 = patch_ow_spawn_repel(rel6)
     print(f'  Relocated Overworld Encounters AL6 -> {OW_NEW_AL6_BASE:#010x} ({bl6} BLs, {ptr6} ptrs)')
     print(f'  Relocated Overworld Encounters AL7 -> {OW_NEW_AL7_BASE:#010x} ({bl7} BLs, {ptr7} ptrs)')
     print(f'  Allocated Overworld Encounters BSS -> {OW_NEW_BSS_BASE:#010x} ({OW_BSS_SIZE:#x} bytes via AL[7].bss)')

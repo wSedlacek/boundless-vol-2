@@ -6,10 +6,10 @@ Each species gets one of seven tiers centered on calm (3):
   0 timid       (-3) flees readily (sight 5; flees when lead >= wild - 5)
   1 shy         (-2) skittish (sight 4; flees when lead >= wild + 1)
   2 wary        (-1) cautious (sight 3; flees when lead >= wild + 5)
-  3 calm        ( 0) placid / unbothered / static legendary: never chases or flees
+  3 calm        ( 0) placid / unbothered / static legendary: never chases or flees (unless repelled)
   4 territorial (+1) sight 3; chases if wild >= lead - 3, flees if lead >= wild + 12
-  5 aggressive  (+2) sight 4; chases if wild >= lead - 7, flees if lead >= wild + 20
-  6 ferocious   (+3) sight 5; chases if wild >= lead - 15, never flees
+  5 aggressive  (+2) sight 4; chases if wild >= lead - 7 (+ decaying base aggro), flees if lead >= wild + 20
+  6 ferocious   (+3) sight 5; chases if wild >= lead - 15 (+ decaying base aggro), never flees (unless repelled)
 
 (At runtime each spawned individual also gets a stable PID-derived personality offset.)
 
@@ -634,10 +634,10 @@ def audit(rom_path: Path) -> dict:
             'timid': 'spots within 5 tiles; flees when lead >= wild - 5 (with individual PID noise)',
             'shy': 'spots within 4 tiles; flees when lead >= wild + 1',
             'wary': 'spots within 3 tiles; flees when lead >= wild + 5',
-            'calm': 'placid or static legendary; never chases or flees',
+            'calm': 'placid or static legendary; never chases or flees (unless repelled)',
             'territorial': 'spots within 3 tiles; chases if wild >= lead - 3, flees if lead >= wild + 12',
-            'aggressive': 'spots within 4 tiles; chases if wild >= lead - 7, flees if lead >= wild + 20',
-            'ferocious': 'spots within 5 tiles; chases if wild >= lead - 15, never flees',
+            'aggressive': 'spots within 4 tiles; chases if wild >= lead - 7 (plus decaying base aggro), flees if lead >= wild + 20',
+            'ferocious': 'spots within 5 tiles; chases if wild >= lead - 15 (plus decaying base aggro), never flees (unless repelled)',
         },
         'species': rows,
     }

@@ -41,15 +41,15 @@ NUZ_AL4_FLAG_ADDR = 0x02216370         # 1 B: 0x0F (Nuzlocke intro script table 
 NUZ_BATTLE_STYLE_ADDR = 0x02233D5C     # B2_Nuzlocke_GetBattleStyle in Collection r29.1 AL[6]
 
 # Autoload[7] payload + Overworld Encounters layout:
-# - payload.bin:  0x02236780..0x0223F380 (35,840 B max slot; 0x0223ED80..0x0223F380 Redux abilities)
-# - OW AL6:       0x0223F380..0x02240134 (0x0DB4 B)
-# - OW AL7:       0x02240140..0x02240780 (0x0640 B)
-# - OW BSS:       0x02240780..0x022414C0 (0x0D40 B via Autoload[7].bss)
+# - payload.bin:  0x02236780..0x0223F780 (36,864 B max slot; 0x0223F180..0x0223F780 Redux abilities)
+# - OW AL6:       0x0223F780..0x02240534 (0x0DB4 B)
+# - OW AL7:       0x02240540..0x02240B80 (0x0640 B)
+# - OW BSS:       0x02240B80..0x022418C0 (0x0D40 B via Autoload[7].bss)
 PAYLOAD_ADDR = 0x02236780
 ARENALO_ARM9_ADDR = 0x0207B3F0
 NDS_HEAP1_SIZE_ADDR = 0x0208EE70
 NDS_HEAP1_COL_SIZE = 0x001A1D00        # Collection r29.1 Heap 1 size
-NDS_HEAP1_NEW_SIZE = 0x00195600        # Layer 1 Base (ArenaLo 0x02242A00 + 0x6000 + Heap1 = 0x023DE000)
+NDS_HEAP1_NEW_SIZE = 0x00195200        # Layer 1 Base (ArenaLo 0x02242E00 + 0x6000 + Heap1 = 0x023DE000)
 
 OV170_OPCODE_TABLE_ADDR = 0x02181CB4
 
@@ -60,9 +60,9 @@ OW_AL7_SIZE     = 0x00000640
 OW_OLD_BSS_BASE = 0x02220300
 OW_BSS_SIZE     = 0x00000D40
 
-OW_NEW_AL6_BASE = 0x0223F380
-OW_NEW_AL7_BASE = 0x02240140
-OW_NEW_BSS_BASE = 0x02240780
+OW_NEW_AL6_BASE = 0x0223F780
+OW_NEW_AL7_BASE = 0x02240540
+OW_NEW_BSS_BASE = 0x02240B80
 
 # Verified BB2 v1.0.9 -> v1.1.0 Autoload[4] + ITCM symbol relocations + Collection r29.1 wild-battle chain
 OW_AL4_V9_TO_V10 = {
@@ -77,9 +77,9 @@ OW_AL4_HOOK_ADDR = 0x0220E48A
 OW_AL4_HOOK_ORIG = 0x0220F62C
 
 # Relocated Definitive Edition v1.1.0.5 Moves + TM96-TM199 Table layout (6 self-contained blobs in Autoload[8])
-DEF_MOVES_BASE       = 0x022414C0
-DEF_MOVES_TOTAL_SIZE = 0x000011F0      # 0x022414C0..0x022426B0
-DEF_MOVES_BSS_SIZE   = 0x00000340      # DEF_AL13_TMTBL trailing BSS (0x022426B0..0x022429F0)
+DEF_MOVES_BASE       = 0x022418C0
+DEF_MOVES_TOTAL_SIZE = 0x000011F0      # 0x022418C0..0x02242AB0
+DEF_MOVES_BSS_SIZE   = 0x00000340      # DEF_AL13_TMTBL trailing BSS (0x02242AB0..0x02242DF0)
 DEF_MOVE_BLOBS = (
     # (name, def_seg_idx, src_off_in_seg, old_base, size, rel_off, code_start_rel, code_end_rel, exp_bls, exp_ptrs)
     ('DEF_AL4_TAIL',   12, 0x00000, 0x02235340, 0x007C, 0x0000, 0x0000, 0x007C,  0, 0),

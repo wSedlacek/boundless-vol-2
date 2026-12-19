@@ -48,48 +48,96 @@ class ChaseRuleTests(unittest.TestCase):
         source = (ROOT / 'src' / 'overworld_qol.c').read_text(encoding='utf-8')
         rule = source[source.index('static const uint8_t s_ow_tier_sight'):source.index('// Level of the first party')]
         rule += source[source.index('static int32_t ow_slot_reaction'):source.index('// Can the encounter')]
-        # Pick a PID whose hash gives bias == 0 and sight delta == 0 (sv in {1, 2}) for deterministic boundary tests.
+        # Pick a PID whose hash gives bias == 0, sight delta == 0 (sv in {1, 2}),
+        # and high upper byte (>= 0xF0) so baseline boundary tests do not roll base-aggro.
         neutral_pid = None
-        for pid in range(1, 10000):
+        for pid in range(1, 50000):
             h = (pid ^ (pid >> 16)) & 0xFFFFFFFF
             h = (h * 0x45D9F3B) & 0xFFFFFFFF
             h = (h ^ (h >> 16)) & 0xFFFFFFFF
             bias = (h & 3) + ((h >> 2) & 3) - 3
             sv = (h >> 4) & 3
-            if bias == 0 and sv in (1, 2):
+            if bias == 0 and sv in (1, 2) and (h >> 24) >= 0xF0:
                 neutral_pid = pid
                 break
         self.assertIsNotNone(neutral_pid)
         cases = []
-        for dex, level, lead, want in [
-            # Aggressive tiers: chase & outleveled intimidation
-            (130, 20, 35, 5), (130, 20, 36, 0), (130, 20, 60, 0),   # ferocious: chases -15, never flees
-            (510, 20, 27, 4), (510, 20, 28, 0), (510, 20, 40, -4),  # aggressive: chases -7, flees at +20
-            (509, 20, 23, 3), (509, 20, 24, 0), (509, 20, 32, -3),  # territorial: chases -3, flees at +12
-            # Calm: never chases, never flees
-            (143, 50, 1, 0), (143, 1, 50, 0),
+        for dex, level, lead, repel, want in [
+            # Aggressive tiers: chase & outleveled intimidation (repel off, non-defiant PID)
+            (130, 20, 35, 0, 5), (130, 20, 36, 0, 0), (130, 20, 60, 0, 0),   # ferocious: chases -15, never flees
+            (510, 20, 27, 0, 4), (510, 20, 28, 0, 0), (510, 20, 40, 0, -4),  # aggressive: chases -7, flees at +20
+            (509, 20, 23, 0, 3), (509, 20, 24, 0, 0), (509, 20, 32, 0, -3),  # territorial: chases -3, flees at +12
+            # Calm: never chases, never flees without Repel
+            (143, 50, 1, 0, 0), (143, 1, 50, 0, 0),
             # Fearful inverse tiers
-            (819, 20, 24, 0), (819, 20, 25, -3),                    # wary: flees at +5
-            (133, 20, 20, 0), (133, 20, 21, -4),                    # shy: flees at +1
-            (63,  20, 15, -5), (63, 20, 14, 0),                     # timid: flees at -5 (even weaker leads)
+            (819, 20, 24, 0, 0), (819, 20, 25, 0, -3),                       # wary: flees at +5
+            (133, 20, 20, 0, 0), (133, 20, 21, 0, -4),                       # shy: flees at +1
+            (63,  20, 15, 0, -5), (63, 20, 14, 0, 0),                        # timid: flees at -5 (even weaker leads)
+            # Repel ON: any spawn strictly lower-level than lead flees (even calm & ferocious)
+            (130, 19, 20, 1, -5), (130, 20, 20, 1, 5), (130, 25, 20, 1, 5),  # ferocious
+            (510, 19, 20, 1, -4), (510, 20, 20, 1, 4),                       # aggressive
+            (509, 19, 20, 1, -3), (509, 20, 20, 1, 3),                       # territorial
+            (143, 19, 20, 1, -3), (143, 20, 20, 1, 0),                       # calm
+            (819, 19, 20, 1, -3), (819, 20, 20, 1, 0),                       # wary
+            (133, 19, 20, 1, -4), (133, 20, 20, 1, 0),                       # shy
+            (63,  19, 20, 1, -5),                                            # timid
         ]:
-            cases.append(f'    check({BY_DEX[dex]["sid"]}u, {level}u, {lead}u, {neutral_pid}u, {want});')
-        # Also verify PID noise produces varied individual outcomes near a boundary (e.g. shy at equal level)
+            cases.append(f'    check({BY_DEX[dex]["sid"]}u, {level}u, {lead}u, {repel}u, {neutral_pid}u, {want});')
+        # Also verify PID noise, higher-tier base aggression decay + nonzero floor, and Repel override across PIDs
         shy_sid = BY_DEX[133]['sid']
+        ter_sid = BY_DEX[509]['sid']
+        agg_sid = BY_DEX[510]['sid']
+        fer_sid = BY_DEX[130]['sid']
+        calm_sid = BY_DEX[143]['sid']
         noise_check = f'''
     int flee_cnt = 0, calm_cnt = 0;
     for (uint32_t p = 1u; p <= 256u; ++p) {{
-        uint8_t slot[0x24] = {{0}};
-        slot[0x10] = (uint8_t)({shy_sid}u); slot[0x11] = (uint8_t)({shy_sid}u >> 8);
-        slot[0x14] = 20u;
-        slot[0x1C] = (uint8_t)p; slot[0x1D] = (uint8_t)(p >> 8);
-        slot[0x1E] = (uint8_t)(p >> 16); slot[0x1F] = (uint8_t)(p >> 24);
-        int32_t r = ow_slot_reaction(slot, 20u);
+        int32_t r = eval({shy_sid}u, 20u, 20u, 0u, p);
         if (r < 0) flee_cnt++; else if (r == 0) calm_cnt++;
     }}
     if (flee_cnt == 0 || calm_cnt == 0) {{
         printf("expected PID noise mix near boundary, got flee=%d calm=%d\\n", flee_cnt, calm_cnt);
         exit(1);
+    }}
+    // Higher-tier base aggression: strictly fewer chasers as level gap grows, never hits 0 even at Lv1 vs Lv100.
+    int agg_10 = count_chase({agg_sid}u, 20u, 30u, 0u, 4096u);
+    int agg_25 = count_chase({agg_sid}u, 20u, 45u, 0u, 4096u);
+    int agg_50 = count_chase({agg_sid}u, 20u, 70u, 0u, 4096u);
+    int agg_99 = count_chase({agg_sid}u,  1u, 100u, 0u, 4096u);
+    if (!(agg_10 > agg_25 && agg_25 > agg_50 && agg_50 > agg_99 && agg_99 > 0)) {{
+        printf("expected strictly decreasing nonzero aggressive chase counts: %d %d %d %d\\n", agg_10, agg_25, agg_50, agg_99);
+        exit(1);
+    }}
+    int fer_20 = count_chase({fer_sid}u, 20u, 40u, 0u, 4096u);
+    int fer_40 = count_chase({fer_sid}u, 20u, 60u, 0u, 4096u);
+    int fer_60 = count_chase({fer_sid}u, 20u, 80u, 0u, 4096u);
+    int fer_99 = count_chase({fer_sid}u,  1u, 100u, 0u, 4096u);
+    if (!(fer_20 > fer_40 && fer_40 > fer_60 && fer_60 > fer_99 && fer_99 > agg_99)) {{
+        printf("expected strictly decreasing nonzero ferocious chase counts > aggressive: %d %d %d %d (agg_99=%d)\\n",
+               fer_20, fer_40, fer_60, fer_99, agg_99);
+        exit(1);
+    }}
+    // Territorial stays 0% chase when heavily outleveled (base floor is higher tiers only).
+    if (count_chase({ter_sid}u, 20u, 40u, 0u, 4096u) != 0) {{
+        printf("expected territorial to stop chasing at +20 levels\\n");
+        exit(1);
+    }}
+    // Repel ON: zero lower-level spawns chase (even ferocious across all PIDs), and all lower-level spawns flee.
+    const uint32_t repel_sids[5] = {{ {shy_sid}u, {calm_sid}u, {ter_sid}u, {agg_sid}u, {fer_sid}u }};
+    for (int t = 0; t < 5; ++t) {{
+        for (uint32_t p = 1u; p <= 512u; ++p) {{
+            int32_t r_low = eval(repel_sids[t], 19u, 20u, 1u, p);
+            if (r_low >= 0) {{
+                printf("expected Repel to force flee for sid=%u L19 vs L20 pid=%u, got %d\\n", repel_sids[t], p, r_low);
+                exit(1);
+            }}
+            int32_t r_eq_on  = eval(repel_sids[t], 20u, 20u, 1u, p);
+            int32_t r_eq_off = eval(repel_sids[t], 20u, 20u, 0u, p);
+            if (r_eq_on != r_eq_off) {{
+                printf("expected Repel to leave equal-level sid=%u untouched: %d vs %d\\n", repel_sids[t], r_eq_on, r_eq_off);
+                exit(1);
+            }}
+        }}
     }}
     // Verify chase speed & temperament scaling (neutral PID jitter: ((h>>12)&7)==3 -> 0x3000)
     uint32_t wk = 0;
@@ -105,14 +153,24 @@ class ChaseRuleTests(unittest.TestCase):
 '''
         program = ('#include <stdint.h>\n#include <stdio.h>\n#include <stdlib.h>\n'
                    f'#include "{ROOT / "src" / "ow_temperament.h"}"\n' + rule + r'''
-static void check(uint32_t species, uint32_t level, uint32_t lead, uint32_t pid, int32_t want) {
+static int32_t eval(uint32_t species, uint32_t level, uint32_t lead, uint32_t repel, uint32_t pid) {
     uint8_t slot[0x24] = {0};
     slot[0x10] = (uint8_t)species; slot[0x11] = (uint8_t)(species >> 8);
     slot[0x14] = (uint8_t)level;
     slot[0x1C] = (uint8_t)pid; slot[0x1D] = (uint8_t)(pid >> 8);
     slot[0x1E] = (uint8_t)(pid >> 16); slot[0x1F] = (uint8_t)(pid >> 24);
-    int32_t got = ow_slot_reaction(slot, lead);
-    if (got != want) { printf("species %u L%u vs lead L%u: react %d, want %d\n", species, level, lead, got, want); exit(1); }
+    return ow_slot_reaction(slot, lead, repel);
+}
+static int count_chase(uint32_t species, uint32_t level, uint32_t lead, uint32_t repel, uint32_t n) {
+    int c = 0;
+    for (uint32_t p = 1u; p <= n; ++p) {
+        if (eval(species, level, lead, repel, p) > 0) c++;
+    }
+    return c;
+}
+static void check(uint32_t species, uint32_t level, uint32_t lead, uint32_t repel, uint32_t pid, int32_t want) {
+    int32_t got = eval(species, level, lead, repel, pid);
+    if (got != want) { printf("species %u L%u vs lead L%u (repel=%u): react %d, want %d\n", species, level, lead, repel, got, want); exit(1); }
 }
 int main(void) {
 ''' + '\n'.join(cases) + noise_check + '\n    return 0;\n}\n')
