@@ -8110,7 +8110,14 @@ def main() -> None:
     for _sid_w in _sp_wild_locs:
         _sp_wild_locs[_sid_w].sort(key=lambda x: x[0])
 
-    _rev_evo_parent: dict[int, int] = {}
+    def _evo_min_level(method: int, param: int) -> int:
+        if method in (4, 9, 10, 11, 12, 13, 14, 15, 23, 24, 32, 33, 35, 43):
+            return int(param)
+        if method in (34, 45):
+            return int(param & 0xFF)
+        return 0
+
+    _rev_evo_parents: dict[int, list[tuple[int, int]]] = defaultdict(list)
     for _es_p in range(1, min(len(n019_rx.files), len(lut.species_names))):
         _eraw = bytes(n019_rx.files[_es_p])
         for _eo in range(0, len(_eraw) - 5, 6):
@@ -8118,23 +8125,48 @@ def main() -> None:
             if _em != 0 and _etw != 0:
                 _et_sid = _etw & 0x7FF
                 if 0 < _et_sid < len(lut.species_names) and _et_sid != _es_p:
-                    _rev_evo_parent.setdefault(_et_sid, _es_p)
+                    _edge = (_es_p, _evo_min_level(_em, _ep))
+                    if _edge not in _rev_evo_parents[_et_sid]:
+                        _rev_evo_parents[_et_sid].append(_edge)
 
-    def _find_sp_earliest_and_src(sid: int) -> tuple[int, str]:
+    def _is_evo_legal_at_cap(sid: int, cap: int | None, boss_split: int | None = None, _depth: int = 0) -> bool:
+        if cap is None or _depth > 3:
+            return True
+        if _sp_wild_locs.get(sid):
+            if boss_split is None or any(spl <= boss_split for spl, _ in _sp_wild_locs[sid]):
+                return True
+        parents = _rev_evo_parents.get(sid)
+        if not parents:
+            return True
+        return any(
+            req_lv <= cap and _is_evo_legal_at_cap(par, cap, boss_split, _depth + 1)
+            for par, req_lv in parents
+        )
+
+    def _find_sp_earliest_and_src(sid: int, cap: int | None = None) -> tuple[int, str]:
         best_spl, best_src = 99, ''
         if _sp_wild_locs.get(sid):
             best_spl, best_src = _sp_wild_locs[sid][0]
-        cur = sid
+        frontier = [sid]
+        seen_anc = {sid}
         for _ in range(2):
-            par = _rev_evo_parent.get(cur)
-            if not par:
+            nxt: list[int] = []
+            for cur in frontier:
+                for par, req_lv in _rev_evo_parents.get(cur, ()):
+                    if cap is not None and req_lv > cap:
+                        continue
+                    if par in seen_anc:
+                        continue
+                    seen_anc.add(par)
+                    nxt.append(par)
+                    if _sp_wild_locs.get(par):
+                        pspl, pzn = _sp_wild_locs[par][0]
+                        if pspl < best_spl:
+                            best_spl = pspl
+                            best_src = f'{pzn} (catch {lut.species_names[par]})'
+            frontier = nxt
+            if not frontier:
                 break
-            if _sp_wild_locs.get(par):
-                pspl, pzn = _sp_wild_locs[par][0]
-                if pspl < best_spl:
-                    best_spl = pspl
-                    best_src = f'{pzn} (catch {lut.species_names[par]})'
-            cur = par
         if best_src:
             return best_spl, best_src
         if sid == 479:
@@ -8168,12 +8200,22 @@ def main() -> None:
                 all_mvs.add(lut.move_names[ext_mid])
         return lvl_mvs, all_mvs
 
-    def _synth_sol_mon(sp_label: str, strat_ttl: str, strat_need: str, strat_exec: str, boss_lv: int = 100) -> dict | None:
+    def _synth_sol_mon(
+        sp_label: str,
+        strat_ttl: str,
+        strat_need: str,
+        strat_exec: str,
+        boss_lv: int = 100,
+        cap: int | None = None,
+        boss_split: int | None = None,
+    ) -> dict | None:
         info = _strat_mon_by_nm.get(sp_label)
         if not info:
             return None
         sid, fm, pidx = info
         if pidx >= len(n016_rx.files):
+            return None
+        if not _is_evo_legal_at_cap(sid, cap, boss_split):
             return None
         pr = read_personal(bytes(n016_rx.files[pidx]))
         abs_raw = [lut.ability_names[pr[k]] for k in ('ability1', 'ability2', 'ability_hidden') if pr[k] < len(lut.ability_names) and lut.ability_names[pr[k]] not in ('', '--')]
@@ -8191,9 +8233,10 @@ def main() -> None:
                     picked_mvs.append(rom_mnm)
                     if len(picked_mvs) >= 3:
                         break
-        # Fill remaining move slots with level-appropriate moves (<= boss_lv + 4 first, then lowest level)
+        # Fill remaining move slots with cap-legal level-up moves first, then lowest level
+        mv_ceiling = cap if cap is not None else boss_lv + 4
         if len(picked_mvs) < 3:
-            avail_lvl = [(lv, mn) for lv, mn in lvl_mvs if mn not in picked_mvs and lv <= boss_lv + 4]
+            avail_lvl = [(lv, mn) for lv, mn in lvl_mvs if mn not in picked_mvs and lv <= mv_ceiling]
             if not avail_lvl:
                 avail_lvl = [(lv, mn) for lv, mn in lvl_mvs if mn not in picked_mvs][:6]
             scored_lvl = []
@@ -8219,7 +8262,7 @@ def main() -> None:
         role_txt = strat_ttl.strip()
         if len(role_txt) > 58:
             role_txt = role_txt[:55].rsplit(' ', 1)[0] + '…'
-        earliest_spl, src_str = _find_sp_earliest_and_src(sid)
+        earliest_spl, src_str = _find_sp_earliest_and_src(sid, cap=cap)
         return {
             'species': lut.species_names[sid],
             'display': disp_nm,
@@ -8240,24 +8283,6 @@ def main() -> None:
         ('clair', 2): ['Whimsicott', 'Weavile'],
         ('will', 2): ['Metagross', 'Aggron'],
         ('karen', 2): ['Crobat', 'Whimsicott'],
-        ('cheren', 1): ['Herdier', 'Pidove'],
-        ('cheren', 2): ['Mareep', 'Psyduck'],
-        ('roxie', 1): ['Timburr', 'Koffing'],
-        ('roxie', 2): ['Magnemite', 'Growlithe'],
-        ('burgh', 0): ['Fletchinder', 'Charmeleon'],
-        ('burgh', 1): ['Growlithe', 'Darumaka'],
-        ('elesa', 1): ['Vibrava', 'Krokorok'],
-        ('skyla', 1): ['Galvantula', 'Eelektrik'],
-        ('skyla', 2): ['Boldore', 'Vanillish'],
-        ('drayden', 0): ['Beartic', 'Vanilluxe'],
-        ('drayden', 1): ['Haxorus', 'Flygon'],
-        ('marlon', 0): ['Lilligant', 'Ferrothorn'],
-        ('colress', 1): ['Excadrill', 'Krookodile'],
-        ('marshal', 1): ['Reuniclus', 'Sigilyph'],
-        ('chuck', 0): ['Alakazam', 'Gardevoir'],
-        ('falkner', 1): ['Magnezone', 'Jolteon'],
-        ('koga', 0): ['Excadrill', 'Krookodile'],
-        ('bruno', 0): ['Alakazam', 'Togekiss'],
     }
 
     from tools.guide.redux_facts import validate_battle_advice
@@ -8512,8 +8537,11 @@ def main() -> None:
                     if len(buckets[best_i]) < 2:
                         buckets[best_i].append(r)
 
-            # Cap every strategy at 2 cards, and auto-synthesize ROM-verified counter cards for ANY empty or under-filled strategy!
+            # Cap every strategy at 2 cards; synthesize only cap-legal picks named in "What You'll Need",
+            # and fall back to _FALLBACK_STRAT_COUNTERS only for pure-mechanic strategies naming no Pokémon.
             boss_lv_est = max((int(pm['level']) for pm in (n_tr or c_tr or {}).get('pokemon', [])), default=50)
+            boss_cap = int((curr.get('cap') if curr else None) or spec.get('cap') or boss_lv_est)
+            boss_split = int(curr['split']) if (curr and curr.get('split') is not None) else None
             target_per_strat = min(2, max(1, max((len(b) for b in buckets), default=1)))
             for i, st in enumerate(strats):
                 if len(buckets[i]) >= target_per_strat:
@@ -8522,20 +8550,46 @@ def main() -> None:
                 st_need = st[1] if len(st) >= 2 else ''
                 st_exec = st[2] if len(st) >= 3 else ''
                 existing_sp = {r['species'].lower() for r in buckets[i]}
-                # Extract playable species explicitly named in "What You'll Need" first, sorted by earliest route availability!
-                cand_labels: list[str] = []
+
+                def _ancestors_of(sid_a: int) -> set[int]:
+                    out, cur = {sid_a}, [sid_a]
+                    for _ in range(3):
+                        nxt = [par for c in cur for par, _ in _rev_evo_parents.get(c, ()) if par not in out]
+                        out.update(nxt)
+                        cur = nxt
+                        if not cur:
+                            break
+                    return out
+
+                existing_fam: set[int] = set()
+                for r in buckets[i]:
+                    info_e = _strat_mon_by_nm.get(r['species'])
+                    if info_e:
+                        existing_fam.update(_ancestors_of(info_e[0]))
+                need_labels: list[str] = []
                 for m in _STRAT_LINK_RE.finditer(st_need):
                     tok = m.group(1)
                     ent = _strat_tok_map.get(tok)
                     if ent and ent[0] == 'mon' and not tok.startswith('Mega '):
-                        if tok not in cand_labels:
-                            cand_labels.append(tok)
-                for fb_sp in _FALLBACK_STRAT_COUNTERS.get((slug, i), []):
-                    if fb_sp not in cand_labels:
-                        cand_labels.append(fb_sp)
+                        if tok not in need_labels:
+                            need_labels.append(tok)
+                cand_labels = list(need_labels)
+                if not buckets[i] and not cand_labels:
+                    cand_labels = list(_FALLBACK_STRAT_COUNTERS.get((slug, i), []))
                 cand_syns: list[dict] = []
                 for lbl_c in cand_labels:
-                    syn = _synth_sol_mon(lbl_c, st_ttl, st_need, st_exec, boss_lv=boss_lv_est)
+                    info_l = _strat_mon_by_nm.get(lbl_c)
+                    if info_l and (_ancestors_of(info_l[0]) & existing_fam):
+                        continue
+                    syn = _synth_sol_mon(
+                        lbl_c,
+                        st_ttl,
+                        st_need,
+                        st_exec,
+                        boss_lv=boss_lv_est,
+                        cap=boss_cap,
+                        boss_split=boss_split,
+                    )
                     if syn and syn['species'].lower() not in existing_sp:
                         cand_syns.append(syn)
                 # Prefer earliest catchable candidates (especially important for early gyms like Cheren/Roxie!)
@@ -8543,9 +8597,22 @@ def main() -> None:
                 for syn in cand_syns:
                     if len(buckets[i]) >= target_per_strat:
                         break
+                    info_s = _strat_mon_by_nm.get(syn['species'])
+                    if info_s and (_ancestors_of(info_s[0]) & existing_fam):
+                        continue
                     if syn['species'].lower() not in existing_sp:
                         existing_sp.add(syn['species'].lower())
+                        if info_s:
+                            existing_fam.update(_ancestors_of(info_s[0]))
                         buckets[i].append(syn)
+            for s_idx, b_recs in enumerate(buckets):
+                for rec in b_recs:
+                    info_c = _strat_mon_by_nm.get(rec['species'])
+                    if info_c and not _is_evo_legal_at_cap(info_c[0], boss_cap, boss_split):
+                        raise ValueError(
+                            f"{slug} strategy {s_idx + 1} recommends {rec['species']} "
+                            f"which cannot evolve by Lv {boss_cap} cap"
+                        )
             return buckets
 
         sol_parts: list[str] = [prep_summary(curr)] if curr else []

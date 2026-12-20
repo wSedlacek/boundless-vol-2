@@ -7,7 +7,7 @@ from collections import Counter
 from itertools import permutations
 
 from tools.guide.mart_directory import validate_shop_directory
-from tools.guide.redux_facts import validate_battle_advice
+from tools.guide.redux_facts import validate_battle_advice, validate_strategy_card_caps
 from tools.redux_matchups import blocked_by, check_battle_facts, check_campaign, multiplier
 from tools.redux_preparation import training_ledger, recovery_budget, ACT_II, overworld_routes, battles, campaign_wallet, ceilings, feasible_party
 from pathlib import Path
@@ -340,6 +340,24 @@ class BalanceTests(unittest.TestCase):
         spec['strategies'] = [('Burn', 'Togekiss (Route 14) or Jellicent with TM61 Will-O-Wisp.', '')]
         with self.assertRaisesRegex(ValueError, 'Togekiss cannot learn'):
             verify('Mega Gardevoir')
+
+    def test_strategy_card_caps_rejects_over_cap_evolutions(self):
+        dex = [
+            {'n': 'Lillipup', 'f': 0, 'ev': ['Lv 16 → Herdier']},
+            {'n': 'Herdier', 'f': 0, 'ev': ['Evolves from Lillipup', 'Lv 32 → Stoutland']},
+            {'n': 'Rookidee', 'f': 0, 'ev': ['Lv 18 → Corvisquire']},
+        ]
+        bad_html = (
+            '<div id="boss-cheren">Training target Lv 13'
+            '<div class="sol-plan-card"><span class="sol-name">Herdier</span></div></div>'
+        )
+        with self.assertRaisesRegex(ValueError, 'boss-cheren.*Herdier.*Lv 13'):
+            validate_strategy_card_caps(bad_html, dex, [])
+        good_html = (
+            '<div id="boss-cheren">Training target Lv 13'
+            '<div class="sol-plan-card"><span class="sol-name">Rookidee</span></div></div>'
+        )
+        validate_strategy_card_caps(good_html, dex, [])
 
     def test_priority_tracks_type_and_grounding(self):
         self.assertIsNone(priority_defense('Fighting', True, {'flying', 'steel'}))
