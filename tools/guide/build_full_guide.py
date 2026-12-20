@@ -2270,7 +2270,7 @@ def main() -> None:
         if diff_tier is None:
             diff_tier = 2 if tid in TR3D_CHALLENGE_BOSS_TIDS else 1
 
-        # Read compiled Law 12 TR3D table (a/0/9/2[1327]) for ALL 3 difficulties (0=Easy, 1=Normal, 2=Challenge)!
+        # Read compiled Law 3 TR3D table (a/0/9/2[1327]) for ALL 3 difficulties (0=Easy, 1=Normal, 2=Challenge)!
         tr3_tiers = tr3d_by_tid.get(tid)
         tr3_packs = None
         is_shiny_b = bool(p.get('shiny'))
@@ -12711,10 +12711,10 @@ def main() -> None:
     for _sp_z in (47502, 37002, 33102, 33702, 15502):
         assert f'id="zone-{_sp_z}"' in html_doc, f'Missing split route Part 2 zone-{_sp_z}!'
 
-    # Gate 5: Law 2 Important Trainer Strategy Coverage (all 62/62 curriculum milestones must render strategies in the guide!)
+    # Gate 5: Law 13 Important Trainer Strategy Coverage (all 62/62 curriculum milestones must render strategies in the guide!)
     _missing_curr = [m['name'] for m in curr_cfg if m['name'] not in rendered_curriculum_names]
     if _missing_curr:
-        raise RuntimeError(f'Law 2 Strategy Guide coverage FAILED ({len(_missing_curr)} missing): {_missing_curr}')
+        raise RuntimeError(f'Law 13 Strategy Guide coverage FAILED ({len(_missing_curr)} missing): {_missing_curr}')
 
     # Gate 6: Form Display Name Hygiene (zero raw "F1" / "(F1)" / "(Form N)" labels in encounters, legendaries, or Pokédex!)
     _bad_form_names = [r['n'] for r in dex_json_records if re.search(r'(?:\bF\d+\b|\(Form\s+\d+\))', r['n'])]
@@ -12810,7 +12810,7 @@ def main() -> None:
     )
 
     print(f'  CSS syntax & integrity gate: PASSED ({len(_css_files)} Svelte CSS files: balanced braces/quotes, 0 vh units)')
-    print(f'  Law 2 important trainer strategy coverage: PASSED ({len(rendered_curriculum_names)}/{len(curr_cfg)} trainers)')
+    print(f'  Law 13 important trainer strategy coverage: PASSED ({len(rendered_curriculum_names)}/{len(curr_cfg)} trainers)')
     print(f'  Chronological order gate: PASSED ({sum(len(v) for v in _CHRONO_CHAINS.values())} checkpoints + {len(_arc_beats_seen)} multi-beat arcs + Rival #1-5/#1-3 + ROM script anchors)')
     print(f'  Extracted ROM sprites: {len(rom_mon_cache)} genuine in-game Gen 1-9/Form/Mega PNGs in {MON_DIR}')
     print(f'  Decoded in-game Item Icons: {sum(1 for v in item_icon_cache.values() if v)}')

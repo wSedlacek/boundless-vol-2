@@ -165,7 +165,6 @@ export interface TeamCardScouting {
 }
 
 export interface RenderTeamCardsOptions {
-  compact?: boolean;
   highlightTmk?: string;
   activeDiff?: string;
   readonly fmtMeta: Readonly<ReturnType<typeof getFormatMeta>>;

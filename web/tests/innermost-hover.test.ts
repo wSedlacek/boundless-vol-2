@@ -58,7 +58,7 @@ describe('innermost hover targeting', () => {
   });
 
   test('keeps full-card hit layers from cancelling the card highlight', () => {
-    expect(src).toContain("const CARD_HIT_SURFACE = ':is(button.inset-0,.trm-open)'");
+    expect(src).toContain("const CARD_HIT_SURFACE = 'button.inset-0'");
     expect(src).toContain(':not(${CARD_HIT_SURFACE})');
   });
 

@@ -52,7 +52,7 @@
   {:else if kind === 'type'}
     <i class="t-img t-bg-{name.toLowerCase()}" aria-hidden="true"></i>
   {:else if kind === 'move'}
-    <span class="inline-flex w-10 shrink-0 gap-1">
+    <span class="inline-flex shrink-0 items-center gap-1">
       {#if move}
         <i
           class="t-img-sm t-bg-{TYPES[move.type]?.toLowerCase()}"
@@ -81,7 +81,7 @@
     variant="ghost"
     size="auto"
     type="button"
-    class="inline-flex h-auto max-w-full cursor-pointer items-center gap-1 rounded border-0 bg-transparent! p-0 text-left align-middle font-inherit tracking-inherit text-inherit hover:underline focus-visible:outline-2"
+    class="inline-flex h-auto max-w-full cursor-pointer items-center gap-1.5 rounded border-0 bg-transparent! p-0 text-left align-middle [font-size:inherit]! [font-weight:inherit]! font-inherit tracking-inherit text-inherit hover:underline focus-visible:outline-2"
     data-dex={mon?.i}
     data-move-link={move?.id}
     data-item-link={item}
@@ -90,5 +90,5 @@
     {@render label()}
   </Button>
 {:else}
-  <span class="inline-flex max-w-full items-center gap-1 align-middle">{@render label()}</span>
+  <span class="inline-flex max-w-full items-center gap-1.5 align-middle">{@render label()}</span>
 {/if}

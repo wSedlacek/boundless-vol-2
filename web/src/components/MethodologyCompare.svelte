@@ -60,31 +60,49 @@
 </script>
 
 <section id="methodology-compare" class="grid gap-4 scroll-mt-[calc(var(--topbar-h)+16px)]">
-  <h2>How does Redux compare?</h2>
-  <p>
-    Here, Boundless Black 2 means the Layer 1 patch without Redux. On Challenge, average route parties drop from
-    {data.enhanced.routes[1]} Pokémon in Boundless Black 2 to {data.routes[1]!.values[1]} in Redux. At milestones,
-    {data.bosses[1]!.values[1]}% of Redux Challenge Pokémon hold items, up from {data.enhanced.modes.Challenge
-      .bosses[1]}% in Boundless Black 2.
+  <h2>Where Redux sits vs. other ROM hacks</h2>
+  <p class="max-w-3xl">
+    Before tuning a single team, we ingested 21 ROM hacks across eight generations into one database (covering 15,576
+    trainer records, 3,213 milestone battles, 19,439 encounter tables and 301,472 movepool entries) alongside creator
+    intent from the Legacy series, Pokémon Unbound and Heartfelt Gold. Here, Boundless Black 2 means the base edition
+    without Redux. On Challenge, average route parties drop from {data.enhanced.routes[1]} Pokémon in Boundless Black 2 to
+    {data.routes[1]!.values[1]} in Redux, while milestone held-item coverage climbs from {data.enhanced.modes.Challenge
+      .bosses[1]}% to {data.bosses[1]!.values[1]}%.
   </p>
+  <div
+    class="grid grid-cols-2 gap-px overflow-hidden rounded-[8px] border border-solid border-border bg-border tabular-nums sm:grid-cols-4"
+  >
+    {#each [['15,576', 'trainer records'], ['3,213', 'milestone battles'], ['19,439', 'encounter records'], ['301,472', 'movepool entries']] as stat (stat[1])}
+      <div class="bg-card px-3 py-3 text-xs font-medium text-muted-foreground sm:px-4">
+        <strong class="mb-0.5 block font-mono text-xl font-extrabold tracking-tight text-foreground sm:text-2xl">
+          {stat[0]}
+        </strong>{stat[1]}
+      </div>
+    {/each}
+  </div>
   <MethodologyQuadrant />
   <div class="rounded-[8px] border border-solid border-border bg-card shadow-none min-w-0 overflow-hidden">
-    <div class="flex flex-wrap gap-2 border-b border-border bg-[var(--background)]/60 px-4 py-2.5">
-      {#each panels as group, i (group.name)}
-        <Button
-          variant={panel === i ? 'default' : 'secondary'}
-          size="sm"
-          type="button"
-          class="rounded-[6px] font-bold"
-          aria-pressed={panel === i}
-          onclick={() => {
-            if (panel !== i) descending = null;
-            panel = i;
-          }}
-        >
-          {group.name}
-        </Button>
-      {/each}
+    <div class="flex flex-wrap items-center gap-2 border-b border-border bg-[var(--surface-elevated)] px-4 py-2.5">
+      <div class="inline-flex flex-wrap gap-0.5 rounded-[6px] border border-border bg-[var(--background)] p-0.5">
+        {#each panels as group, i (group.name)}
+          <button
+            type="button"
+            aria-pressed={panel === i}
+            class={[
+              'cursor-pointer rounded-[4px] border px-2.5 py-1 font-mono text-[11px] font-bold transition-colors',
+              panel === i
+                ? 'border-[color-mix(in_oklch,var(--primary)_52%,var(--border))] bg-[var(--surface-elevated)] text-foreground'
+                : 'border-transparent bg-transparent text-muted-foreground hover:text-foreground',
+            ]}
+            onclick={() => {
+              if (panel !== i) descending = null;
+              panel = i;
+            }}
+          >
+            {group.name}
+          </button>
+        {/each}
+      </div>
     </div>
     <p class="grid px-4 pt-3 pb-3 text-sm text-muted-foreground">
       {#each panels as group, i (group.name)}
@@ -210,7 +228,7 @@
     role="region"
     aria-label="Species changes by creator group"
   >
-    <table>
+    <table class="species-table">
       <caption class="sr-only">Species edits in Redux, Boundless Black 2 and four historical creator groups</caption>
       <thead>
         <tr>
@@ -226,9 +244,21 @@
           <tr
             class={[group.name === data.redux.name && 'ours', group.name === data.enhanced.species.name && 'baseline']}
           >
-            <th scope="row">{group.name}</th><td>+{group.mean.toFixed(1)}</td><td>+{group.median}</td><td>
-              {group.retype.toFixed(1)}%
-            </td><td>{group.ability === null ? 'Varies' : group.ability.toFixed(1) + '%'}</td>
+            <th scope="row">{group.name}</th>
+            <td>
+              <span class="species-k">Mean BST gain</span>+{group.mean.toFixed(1)}
+            </td>
+            <td>
+              <span class="species-k">Median gain</span>+{group.median}
+            </td>
+            <td>
+              <span class="species-k">Type changed</span>{group.retype.toFixed(1)}%
+            </td>
+            <td>
+              <span class="species-k">Ability changed</span>{group.ability === null
+                ? 'Varies'
+                : group.ability.toFixed(1) + '%'}
+            </td>
           </tr>
         {/each}
       </tbody>
@@ -297,12 +327,12 @@
   }
   tr.baseline,
   tr.baseline th {
-    background: var(--teal-bg);
+    background: color-mix(in oklch, var(--teal-fg) 10%, var(--card));
     font-weight: 700;
   }
   tr.ours,
   tr.ours th {
-    background: var(--warning-bg);
+    background: color-mix(in oklch, var(--primary) 11%, var(--card));
     font-weight: 700;
   }
   .track {
@@ -319,5 +349,50 @@
   }
   .ours .track div {
     background: var(--primary);
+  }
+  .species-k {
+    display: none;
+  }
+  @media (max-width: 639px) {
+    .species-table thead {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+    .species-table tbody {
+      display: grid;
+    }
+    .species-table tr {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      border-bottom: 1px solid var(--border);
+    }
+    .species-table tr:last-child {
+      border-bottom: 0;
+    }
+    .species-table th[scope='row'] {
+      grid-column: 1 / -1;
+      position: static;
+      min-width: 0;
+      box-shadow: none;
+      padding: 10px 12px 6px;
+      border-bottom: 0;
+      font-weight: 700;
+    }
+    .species-table td {
+      text-align: left;
+      white-space: normal;
+      padding: 4px 12px 10px;
+      border-bottom: 0;
+    }
+    .species-k {
+      display: block;
+      font-size: 0.6875rem;
+      font-weight: 500;
+      color: var(--muted-foreground);
+    }
   }
 </style>

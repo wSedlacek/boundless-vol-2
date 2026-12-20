@@ -19,14 +19,14 @@ PLAYS = {int(k): v for k, v in json.loads((DATA / 'route_tactics.json').read_tex
 def check_tactic(tid, team):
     slots = PLAYS[tid]
     if len(slots) != len(team):
-        raise ValueError(f'Law 17: tr_{tid} changed team size')
+        raise ValueError(f'Law 18b: tr_{tid} changed team size')
     for mon, required in zip(team, slots, strict=True):
         for key in ('species', 'ability', 'item'):
             if key in required and mon.get(key) != required[key]:
-                raise ValueError(f'Law 17: tr_{tid} lost {required[key]}')
+                raise ValueError(f'Law 18b: tr_{tid} lost {required[key]}')
         for move in required['moves']:
             if move not in mon['moves']:
-                raise ValueError(f'Law 17: tr_{tid} lost {move}')
+                raise ValueError(f'Law 18b: tr_{tid} lost {move}')
 
 
 def check_partners(tid, team, typing, move_id):
@@ -43,7 +43,7 @@ def check_partners(tid, team, typing, move_id):
                 if slot == other or not multiplier(kind, typing(ally)):
                     continue
                 if not blocked_by(kind, move_id(move), user['ability'], ally['ability'], None):
-                    raise ValueError(f'Law 24: tr_{tid} slot {slot+1} {move} hits partner {other+1}')
+                    raise ValueError(f'Law 23b: tr_{tid} slot {slot+1} {move} hits partner {other+1}')
 
 
 SCHOOL_ENDINGS = {'Snivy': 817, 'Tepig': 818, 'Oshawott': 819}
@@ -55,12 +55,12 @@ def school_sequence(raw):
     ids = (821, 820, *SCHOOL_ENDINGS.values())
     for off, tid in zip(offsets, ids, strict=True):
         if unpack_from('<4H', raw, off) != (0x85, tid, 0, 1):
-            raise ValueError(f'Law 18: school battle changed at {off}')
+            raise ValueError(f'Law 18c: school battle changed at {off}')
     for off, starter in ((1215, 0), (1248, 1)):
         if unpack_from('<4H', raw, off) != (9, 0x4030, 8, starter):
-            raise ValueError(f'Law 18: school starter condition changed at {off}')
+            raise ValueError(f'Law 18c: school starter condition changed at {off}')
     if unpack_from('<8H', raw, 1377) != (42, 0x8000, 1000, 42, 0x8001, 1, 28, 0xaf5):
-        raise ValueError('Law 21: missing school completion reward')
+        raise ValueError('Law 19a: missing school completion reward')
     return dict(script=872, order=list(ids[:2]), endings=list(ids[2:]), reward_id=1000)
 
 
@@ -69,7 +69,7 @@ def check_journey(audit, trainers, headers, parties, milestones, personal, learn
     audit.report['school'] = school_sequence(scripts.files[872])
     records = parties.files[TR3D_FILE_IDX]
     if set(PLAYS) != {tid for tid, t in trainers.items() if t.get('challenge') and int(t['challenge'].get('party_id', 0)) <= 930}:
-        raise ValueError('Law 17: missing or unreviewed Challenge team')
+        raise ValueError('Law 18b: missing or unreviewed Challenge team')
     for tid, play in PLAYS.items():
         t = trainers[tid]
         plan = t['challenge']
@@ -84,52 +84,52 @@ def check_journey(audit, trainers, headers, parties, milestones, personal, learn
             check_partners(tid, team, typing, lut.move_id)
         for mon in team:
             if not any(moves.files[lut.move_id(m)][2] for m in mon['moves']):
-                raise ValueError(f'Law 17: tr_{tid} needs a damaging move')
+                raise ValueError(f'Law 18b: tr_{tid} needs a damaging move')
             reason = item_issue(norm_key(mon.get('item') or ''), {norm_key(m) for m in mon['moves']})
             if reason:
-                raise ValueError(f'Law 17: tr_{tid} {reason}')
+                raise ValueError(f'Law 18b: tr_{tid} {reason}')
             if fmt == 'Single' and ALLY_ONLY.intersection(mon['moves']):
-                raise ValueError(f'Law 24: unusable partner move tr_{tid}')
-        audit.rows['17'].append(dict(trainer=tid, title=plan['title'], requirements=play,
+                raise ValueError(f'Law 23b: unusable partner move tr_{tid}')
+        audit.rows['18b'].append(dict(trainer=tid, title=plan['title'], requirements=play,
                                      moves=[m for slot in play for m in slot['moves']], responses=plan['responses']))
         ids = [unpack_from('<H', records, 16 + (tid * 3 + mode) * 96 + 14)[0] for mode in range(3)]
         if ids != [0, 0, plan['party_id']] or ids[2] not in CHALLENGE_PARTIES:
-            raise ValueError(f'Law 19: Challenge party selection tr_{tid}')
+            raise ValueError(f'Law 4: Challenge party selection tr_{tid}')
         decoded = _decode_raw_n092_party(headers.files[ids[2]], parties.files[ids[2]])
         ordinary = _decode_raw_n092_party(header, parties.files[tid])
         def loadout(party):
             return [(row['item_id'], sorted(row['move_ids'])) for row in party]
         if loadout(decoded) == loadout(ordinary):
-            raise ValueError(f'Law 19: identical encoded loadouts tr_{tid}')
+            raise ValueError(f'Law 4: identical encoded loadouts tr_{tid}')
         for source, actual in zip(team, decoded, strict=True):
             expected = dict(species_id=lut.species_id(source['species']), form=source.get('form', 0),
                             level=source['level'], item_id=lut.item_id(source.get('item')),
                             move_ids=[lut.move_id(m) for m in source['moves']])
             if actual != expected:
-                raise ValueError(f'Law 19: alternate party mismatch tr_{tid}')
-        audit.rows['19'].append(dict(trainer=tid, sources=[tid, tid, ids[2]]))
+                raise ValueError(f'Law 4: alternate party mismatch tr_{tid}')
+        audit.rows['4'].append(dict(trainer=tid, sources=[tid, tid, ids[2]]))
         area = t['victory_location']
         prize = unpack_from('<H', header, 18)[0]
         if tid not in audit.routes.get(area, ()) or not prize or prize != lut.item_id(t['victory_item']):
-            raise ValueError(f'Law 21: check reward and map tr_{tid}')
-        audit.rows['21'].append(dict(trainer=tid, location=area, prize=t['victory_item']))
+            raise ValueError(f'Law 19a: check reward and map tr_{tid}')
+        audit.rows['19a'].append(dict(trainer=tid, location=area, prize=t['victory_item']))
         if header[12] & 7 != 7 or (fmt in ('Double', 'Triple') and not header[12] & 128):
-            raise ValueError(f'Law 24: missing AI flags tr_{tid}')
-        audit.rows['24'].append(dict(trainer=tid, flags=header[12], format=fmt))
+            raise ValueError(f'Law 23b: missing AI flags tr_{tid}')
+        audit.rows['23b'].append(dict(trainer=tid, flags=header[12], format=fmt))
     predecessors = {}
     for order in branch_orders():
         previous = None
-        for event in campaign_order(audit.rows['2d-ii'], order, include_optional=False):
+        for event in campaign_order(audit.rows['13d'], order, include_optional=False):
             predecessors.setdefault(event['trainer'], set()).add(previous)
             previous = event['trainer']
     for ms in milestones:
         tid = ms['trainer_ids']['Normal']
         encounters = list(battles(ms))
-        audit.rows['18'].append(dict(trainer=tid, optional=tid in OPTIONAL, battles=encounters,
+        audit.rows['18c'].append(dict(trainer=tid, optional=tid in OPTIONAL, battles=encounters,
                                      prior_core=sorted(predecessors.get(tid, ())),
                                      consecutive=ms.get('followup_trainers', [])))
-    opening_areas = {(w['gym'], w['season']): w for w in audit.rows['15']}
-    for row in audit.rows['2d-ii']:
+    opening_areas = {(w['gym'], w['season']): w for w in audit.rows['20a']}
+    for row in audit.rows['13d']:
         for season in SEASONS:
             # Only count complete, in-cap ordinary grass pools. For the opening,
             # prefer the explicitly reviewed list over the broader split estimate.
@@ -153,8 +153,8 @@ def check_journey(audit, trainers, headers, parties, milestones, personal, learn
                     roles = {o['tag'] for o in a['options']} or set(a['tools'])
                     sources.setdefault(next(iter(names)), set()).update(roles)
             if len(sources) < 2:
-                raise ValueError(f"Law 20: tr_{row['trainer']} needs two independent sources in {season}")
-            audit.rows['20'].append(dict(trainer=row['trainer'], season=season,
+                raise ValueError(f"Law 20b: tr_{row['trainer']} needs two independent sources in {season}")
+            audit.rows['20b'].append(dict(trainer=row['trainer'], season=season,
                                          grass_by_split=sorted(named_grass),
                                          roster_after_one_loss=min(6, len(named_grass)),
                                          areas={k: sorted(v) for k, v in sources.items()},
@@ -163,21 +163,21 @@ def check_journey(audit, trainers, headers, parties, milestones, personal, learn
         t = trainers[tid]
         fmt = t['battle_format']
         if headers.files[tid][2] != BATTLE_FORMAT_TO_ID[fmt.lower()] or len(t['pokemon']) < (2 if fmt == 'Double' else 3):
-            raise ValueError(f'Law 22: incomplete format lesson tr_{tid}')
-        audit.rows['22'].append(dict(trainer=tid, format=fmt, split=t['split']))
+            raise ValueError(f'Law 19b: incomplete format lesson tr_{tid}')
+        audit.rows['19b'].append(dict(trainer=tid, format=fmt, split=t['split']))
     check_route_tiers(audit, trainers, personal, learnsets, moves, windows, spreads, stage)
     args = audit, trainers, personal, learnsets, moves, windows[0]['grass'], spreads
     runs = list(opening(*args))
     # Counterfactual control only. It must never decide the starter fairness gate.
     audit.report['opening_matched_endings'] = list(opening(*args, matched=True))
-    audit.rows['23'].extend(runs)
+    audit.rows['22'].extend(runs)
     for mode in ('Normal', 'Challenge'):
         cohort = [r for r in runs if r['mode'] == mode]
         rates = [r['wiped'] / r['trials'] for r in cohort]
         gap = round(100 * (max(rates) - min(rates)), 2)
         audit.report.setdefault('opening_starter_gap_pct', {})[mode] = gap
         if gap > audit.policy['opening_starter_gap_pct']:
-            audit.warn('23', mode, f'Opening starter gap of {gap} percentage points needs replay review')
+            audit.warn('22', mode, f'Opening starter gap of {gap} percentage points needs replay review')
 
 
 # Use the ROM move ID so that shortened and localized names are immaterial.
@@ -404,10 +404,10 @@ def route_density(trainers):
         if lesson := t.get('lesson'):
             slot = lesson['slot']
             if t.get('challenge') or not 0 <= slot < len(t['pokemon']):
-                raise ValueError(f'Law 17: invalid specialist tr_{tid}')
+                raise ValueError(f'Law 18b: invalid specialist tr_{tid}')
             mon = t['pokemon'][slot]
             if lesson['mechanic'] not in [mon.get('ability'), *mon['moves']] or not lesson['lesson'].strip():
-                raise ValueError(f'Law 17: missing specialist mechanic tr_{tid}')
+                raise ValueError(f'Law 18b: missing specialist mechanic tr_{tid}')
             lessons[tid] = lesson
         if not (plan := t.get('challenge')) or int(plan.get('party_id', 0)) > 930:
             continue
@@ -415,20 +415,20 @@ def route_density(trainers):
         tactic = window, plan['tactic']
         if window not in (*GYM_WINDOWS, 'Unova League', 'Unova return', 'Unova east', 'Unova deep',
                           'Johto coast', 'Indigo Plateau'):
-            raise ValueError(f'Law 18: unknown window tr_{tid}')
+            raise ValueError(f'Law 18c: unknown window tr_{tid}')
         if tactic in tactics or not tactic[1] or plan['tier'] not in ('miniboss', 'tough'):
-            raise ValueError(f'Law 17: repeated or invalid tactic tr_{tid} in {window}')
+            raise ValueError(f'Law 18b: repeated or invalid tactic tr_{tid} in {window}')
         tactics.add(tactic)
         windows[window] += 1
         areas[t['victory_location']] += 1
         if plan['tier'] == 'miniboss':
             bosses[window] += 1
     if set(GYM_WINDOWS) - windows.keys() or max(bosses.values(), default=0) > 2:
-        raise ValueError('Law 18: missing Gym window or more than two minibosses per window')
+        raise ValueError('Law 18c: missing Gym window or more than two minibosses per window')
     if not (50 <= sum(windows.values()) <= len(CHALLENGE_PARTIES) and 18 <= sum(bosses.values()) <= 24 and 50 <= len(lessons) <= 90):
-        raise ValueError('Law 18: route tier counts outside pacing budget')
+        raise ValueError('Law 18c: route tier counts outside pacing budget')
     if max(areas.values()) > 2:
-        raise ValueError('Law 18: more than two tough fights in one area')
+        raise ValueError('Law 18c: more than two tough fights in one area')
     return dict(windows=windows, minibosses=bosses, specialists=lessons, areas=areas)
 
 
@@ -477,7 +477,7 @@ def check_route_tiers(audit, trainers, personal, learnsets, moves, windows, spre
                 if sum(c.pct for c in available) == 100:
                     named.setdefault(next(iter(names)), available)
             if len(named) < 2:
-                raise ValueError(f'Law 20: insufficient earlier grass for tr_{tid} in {season}')
+                raise ValueError(f'Law 20b: insufficient earlier grass for tr_{tid} in {season}')
             pools[season] = named
             if t['challenge']['tier'] == 'miniboss':
                 answers[season] = []
@@ -490,7 +490,7 @@ def check_route_tiers(audit, trainers, personal, learnsets, moves, windows, spre
                             answers[season].append([area, audit.name(c.sid, c.form)])
                             break
                 if len(answers[season]) < 2:
-                    raise ValueError(f'Law 20: missing second lead answer for tr_{tid} in {season}: {answers[season]}')
+                    raise ValueError(f'Law 20b: missing second lead answer for tr_{tid} in {season}: {answers[season]}')
 
         other = next((i for i in PLAYS if i != tid and trainers[i]['victory_location'] == t['victory_location']), None)
         if other:
@@ -557,14 +557,14 @@ def check_route_tiers(audit, trainers, personal, learnsets, moves, windows, spre
         if supported:
             results[tid]['helping_hand_wipes'] = support_wipes
             if support_wipes > trials * 2 // 3:
-                audit.warn('23', tid, 'Repeated Helping Hand wiped over two thirds of samples')
+                audit.warn('22', tid, 'Repeated Helping Hand wiped over two thirds of samples')
         if losses[1] < (trials + 19) // 20:
-            audit.warn('23', tid, 'Marked team averaged fewer than one knockout in twenty samples')
+            audit.warn('22', tid, 'Marked team averaged fewer than one knockout in twenty samples')
         if wipes[0] - wipes[1] > trials // 8 or losses[0] - losses[1] > trials // 2:
-            audit.warn('23', tid, 'Alternate team lost over 12.5 points of wipe pressure or half a knockout per trial')
+            audit.warn('22', tid, 'Alternate team lost over 12.5 points of wipe pressure or half a knockout per trial')
         if other and max(recovery['heal_survivors'], recovery.get('boosted_heal_survivors', 0)) > trials * 2 // 3:
-            audit.warn('18', tid, 'Paired fights wiped over two thirds of teams even after healing survivors')
+            audit.warn('18c', tid, 'Paired fights wiped over two thirds of teams even after healing survivors')
         if wipes[1] > trials * 2 // 3:
-            audit.warn('23', tid, 'Route set wiped over two thirds of the sampled teams')
+            audit.warn('22', tid, 'Route set wiped over two thirds of the sampled teams')
         if wipes[1] - wipes[0] > trials // 8:
-            audit.warn('23', tid, 'Alternate route set increased modeled wipes by more than 12.5 points')
+            audit.warn('22', tid, 'Alternate route set increased modeled wipes by more than 12.5 points')

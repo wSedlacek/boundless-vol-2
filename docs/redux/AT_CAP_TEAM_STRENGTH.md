@@ -41,7 +41,7 @@ Full export (all 62 milestones): [BOUNDLESS_PREP_WINDOWS.md](../../research/note
 
 | Mode | Typical player-facing enemy band | Source |
 | --- | --- | --- |
-| Easy | Light organic IVs / low EVs | Law 12 / [DIFFICULTY_ANATOMY.md](DIFFICULTY_ANATOMY.md) |
+| Easy | Light organic IVs / low EVs | Law 3 / [DIFFICULTY_ANATOMY.md](DIFFICULTY_ANATOMY.md) |
 | Normal | Mid-tier `TR3D` (ramps to high EVs late) | [MILESTONES_AND_BOSSES.md](MILESTONES_AND_BOSSES.md) |
 | Challenge | Competitive spreads; late **508 EV** on pinnacle aces | Same |
 

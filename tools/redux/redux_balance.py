@@ -21,8 +21,13 @@ from tools.redux.redux_lib import (
     get_personal_entry_idx, norm_key, read_levelup_moves, read_personal,
 )
 
-LAWS = ('8z', '8aa', '8ab', '8ac', '8ad', '2d-ii', '2e', '2f',
-        '4f-ii', '4g-ii', '4h', '11d', '11e', '11f', '14', '15', '16', '17', '18', '19', '20', '21', '22', '23', '24')
+LAWS = (
+    '4',
+    '9d', '9e', '10a', '10e', '10f',
+    '12d', '12e', '13d', '13e', '13f',
+    '15b-ii', '15d', '15e', '15f', '18a', '18b', '18c', '19a', '19b',
+    '20a', '20b', '21', '22', '23b',
+)
 DROP = set('shellsmash closecombat overheat dracometeor leafstorm superpower vcreate '
            'hammerarm icehammer makeitrain headlongrush armorCannon psychoboost spinout'.lower().split())
 
@@ -337,7 +342,7 @@ class Audit:
                     aligned.add(root)
                 allowed = profiles['specialists'].get(name)
                 if allowed and tags.isdisjoint(allowed):
-                    self.warn('8z', where, f'{name} prefers {allowed}')
+                    self.warn('10a', where, f'{name} prefers {allowed}')
                 raw = self.personal.files[slot.idx]
                 pr = read_personal(raw)
                 types.add(tuple(sorted(raw[6:8])))
@@ -355,36 +360,36 @@ class Audit:
                     viable += slot.pct
                 record = dict(source=where, split=slot.split, species=name, pct=slot.pct, levels=[slot.low, slot.high],
                               catch_rate=raw[8], cap=cap, exp_from_best_roll=cost, **search_cost(slot.pct))
-                self.rows['8ac'].append(record)
-            self.rows['8z'].append(dict(source=where, tags=sorted(tags), classified_pct=known))
-            self.rows['8ab'].append(dict(source=where, families=len(families), roles=sorted(roles),
+                self.rows['9d'].append(record)
+            self.rows['10a'].append(dict(source=where, tags=sorted(tags), classified_pct=known))
+            self.rows['10f'].append(dict(source=where, families=len(families), roles=sorted(roles),
                                          type_pairs=len(types), dominant_pct=max(families.values()),
                                          repeated_family_forms=len(pool)-len(families)))
             if method != 'grass':
                 continue
             puzzle = eid == 218 and {self.name(x.sid) for x in pool} == {'Unown'}
             if puzzle:
-                self.resolve('8ab', where, 'Ruins of Alph preserves its dedicated Unown puzzle habitat')
-                self.resolve('8aa', where, 'One puzzle family is intentional here')
+                self.resolve('10f', where, 'Ruins of Alph preserves its dedicated Unown puzzle habitat')
+                self.resolve('10e', where, 'One puzzle family is intentional here')
             elif len(roles) < 2 or len(types) < 2:
-                self.warn('8ab', where, f'limited role or type diversity: {sorted(roles)}, {len(types)} type pairs')
+                self.warn('10f', where, f'limited role or type diversity: {sorted(roles)}, {len(types)} type pairs')
             if not puzzle and (max(families.values()) >= p['dominant_family_pct'] or len(families) < 3):
-                self.warn('8ab', where, f'{len(families)} families, largest share {max(families.values())}%')
+                self.warn('10f', where, f'{len(families)} families, largest share {max(families.values())}%')
             if not puzzle and (share < p['habitat_share_pct'] or len(aligned) < p['habitat_families']):
-                self.warn('8aa', where, f'weak habitat identity: {share}% confirmed, {len(aligned)} families')
+                self.warn('10e', where, f'weak habitat identity: {share}% confirmed, {len(aligned)} families')
             if known != 100:
-                self.warn('8aa', where, f'{100-known}% missing habitat classification')
+                self.warn('10e', where, f'{100-known}% missing habitat classification')
             ordinary[eid, season] = set(families)
-            self.rows['8aa'].append(dict(source=where, aligned_pct=share, unknown_pct=100-known,
+            self.rows['10e'].append(dict(source=where, aligned_pct=share, unknown_pct=100-known,
                                          families=len(aligned), unclassified=sorted(
                                              self.name(x.sid, x.form) for x in pool
                                              if self.name(x.sid, x.form) not in preference)))
-            self.rows['8ad'].append(dict(source=where, cap=cap, near_cap_pct=viable,
+            self.rows['9e'].append(dict(source=where, cap=cap, near_cap_pct=viable,
                                          segment_training_estimate=training.get(c.split)))
             if not viable and puzzle:
-                self.resolve('8ad', where, 'Unown puzzle room, excluded from party recruitment')
+                self.resolve('9e', where, 'Unown puzzle room, excluded from party recruitment')
             elif not viable:
-                # At high caps even the local Law 8p limit (20 in
+                # At high caps even the local Law 9c limit (20 in
                 # peaceful Johto) can leave a gap. Price an actual catch-up route.
                 distinct = {}
                 for recruit in sorted(pool, key=lambda x: (-x.low, -x.pct)):
@@ -395,19 +400,19 @@ class Audit:
                 total = cost + len(picks) * ball_price * p['capture_balls']
                 if (len(picks) == p['replacement_team_size'] and c.split >= candy_split
                         and candy_price > 0 and total <= self.budget[c.split]):
-                    self.resolve('8ad', where, dict(recruits=[self.name(x.sid, x.form) for x in picks],
+                    self.resolve('9e', where, dict(recruits=[self.name(x.sid, x.form) for x in picks],
                                  from_levels=[x.low for x in picks], target=cap, candy_cost=cost,
                                  team_cost=total, budget=self.budget[c.split]))
                 else:
-                    self.warn('8ad', where, f'no affordable replacement party ({len(picks)} lines, ₽{total})')
+                    self.warn('9e', where, f'no affordable replacement party ({len(picks)} lines, ₽{total})')
         self.recruitment()
         for (eid, season), roots in ordinary.items():
             if season not in ('all', 'spring') and (eid, 'spring') in ordinary:
                 base = ordinary[eid, 'spring']
                 retained = round(100 * len(roots & base) / len(base), 1)
-                self.rows['8aa'].append(dict(area=eid, season=season, retained_pct=retained))
+                self.rows['10e'].append(dict(area=eid, season=season, retained_pct=retained))
                 if retained < p['season_retention_pct']:
-                    self.warn('8aa', f'enc_{eid}/{season}', f'{retained}% of spring families retained')
+                    self.warn('10e', f'enc_{eid}/{season}', f'{retained}% of spring families retained')
             shared = set()
             for other in sorted(neighbors[eid]):
                 for s in (SEASONS if season == 'all' else [season]):
@@ -417,17 +422,17 @@ class Audit:
                     shared.update(alt)
                     if eid < other and (season != 'all' or (other, 'all') not in ordinary or s == 'spring'):
                         pct = round(100*len(roots & alt)/len(roots | alt), 1)
-                        self.rows['8aa'].append(dict(edge=[eid, other], season=s, overlap_pct=pct))
+                        self.rows['10e'].append(dict(edge=[eid, other], season=s, overlap_pct=pct))
                         if pct >= p['neighbor_overlap_pct']:
-                            self.warn('8aa', f'{eid}/{other}/{s}', f'{pct}% family overlap')
+                            self.warn('10e', f'{eid}/{other}/{s}', f'{pct}% family overlap')
             if shared and not roots - shared:
-                self.warn('8aa', f'enc_{eid}/{season}', 'no family distinct from surveyed neighbors')
+                self.warn('10e', f'enc_{eid}/{season}', 'no family distinct from surveyed neighbors')
 
     def recruitment(self):
         """A secondary rare slot is safe only with a concrete, timely alternative."""
         floor, low = self.policy['common_pct'], self.policy['low_catch_rate']
         by_form = defaultdict(list)
-        for row in self.rows['8ac']:
+        for row in self.rows['9d']:
             by_form[row['species']].append(row)
         for name, rows in by_form.items():
             for r in rows:
@@ -440,10 +445,10 @@ class Audit:
                               and x['levels'][0] <= r['cap']]
                 if candidates:
                     alt = max(candidates, key=lambda x: (x['pct'], x['levels'][1]))
-                    self.resolve('8ac', r['source'], dict(species=name, alternative=alt['source'],
+                    self.resolve('9d', r['source'], dict(species=name, alternative=alt['source'],
                                  pct=alt['pct'], split=alt['split'], p90_rolls=alt['p90_rolls']))
                 else:
-                    self.warn('8ac', r['source'], f"{name} at {r['pct']}% with catch rate {r['catch_rate']}")
+                    self.warn('9d', r['source'], f"{name} at {r['pct']}% with catch rate {r['catch_rate']}")
 
     def teams_and_income(self, trainers, routes, headers, moves, abilities):
         policy = self.policy['income']
@@ -519,8 +524,8 @@ class Audit:
                 if item == 'Terrain Extender' and 'terrain' not in tags:
                     reason = 'holder has no terrain setter'
                 if reason:
-                    self.warn('4f-ii', f'tr_{tid}/{mon["species"]}', reason)
-                self.rows['4f-ii'].append(dict(trainer=tid, species=mon['species'], item=item,
+                    self.warn('15b-ii', f'tr_{tid}/{mon["species"]}', reason)
+                self.rows['15b-ii'].append(dict(trainer=tid, species=mon['species'], item=item,
                                                ability=ability, moves=mon['moves'], review=reason))
             self.teams[tid] = team
             cash = header[17] * tr['pokemon'][-1]['level'] * policy['payout_scale']
@@ -545,7 +550,7 @@ class Audit:
             extra = sum(v for k, v in optional.items() if k < split)
             reserve = split * policy['reserve_per_split']
             self.budget[split] = max(0, core + extra * policy['optional_completion_pct']//100 - reserve)
-            self.rows['11e'].append(dict(split=split, prior_core=core, prior_route_pool=extra,
+            self.rows['12d'].append(dict(split=split, prior_core=core, prior_route_pool=extra,
                                           reserve=reserve, modeled_budget=self.budget[split]))
         return {s: n * policy['training_share_pct']//100 for s, n in training.items()}
 
@@ -601,7 +606,7 @@ class Audit:
             if any(not struct.unpack_from('<I', headers.files[i], 12)[0] & 7 for i in ids):
                 issues.append('no basic AI scoring flags')
             for issue in issues:
-                self.warn('4g-ii', where, f'{plan}: {issue}')
+                self.warn('15d', where, f'{plan}: {issue}')
             leads = {'Double': 2, 'Triple': 3}.get(trainers[tid].get('battle_format'), 1)
             opening = [self.teams[i][0] for i in ids] if len(ids) > 1 else team[:leads]
             path = activation_path(plan, team, opening=opening)
@@ -612,13 +617,13 @@ class Audit:
                                                          for t in team[i-1] & payoff)]
             if path == 'order dependent':
                 raise ValueError(f'{where} review order-dependent {plan} plan')
-            self.rows['4g-ii'].append(dict(boss=where, trainer=tid, participants=ids,
+            self.rows['15d'].append(dict(boss=where, trainer=tid, participants=ids,
                                            plan=plan, activation=path, enablers=enablers,
                                            beneficiaries=beneficiaries, pre_mega_only=base_only,
                                            ai_flags=flags, issues=issues))
             kinds = ('setup', 'hazards', 'weather', 'terrain', 'screens', 'pivot', 'status',
                      'tailwind', 'trickroom', 'accelerated', 'priority', 'recovery', 'ally_support')
-            self.rows['4h'].append(dict(boss=where, mode=mode, size=len(team),
+            self.rows['15e'].append(dict(boss=where, mode=mode, size=len(team),
                                         format='Multi' if len(ids) > 1 else trainers[tid].get('battle_format', 'Single'),
                                         unova_gym=ms['region'] == 'Unova' and ms['category'] == 'gym',
                                         counts={k: sum(k in t for t in team) for k in kinds}))
@@ -670,12 +675,12 @@ class Audit:
                                        and TYPES.index('Steel') in self.personal.files[c.idx][6:8] for c in self.catches[46]):
                                     reserve = dict(species='Magnemite', source=46, type='Steel')
                                     defense['Magnemite'] = 'resist Normal only'
-                            self.rows['11d'].append(dict(boss=where, threat=threat, foe=foe['species'],
+                            self.rows['15f'].append(dict(boss=where, threat=threat, foe=foe['species'],
                                 move=move, attack_type=kind, counters=list(defense), mitigation=defense,
                                 items=[i for i in rule['items'] if kind == 'Fighting' and norm_key(i) in stock],
                                 move_options=swaps, reserve=reserve))
                             if not defense and not swaps:
-                                self.warn('11d', where, f"no mitigation for {foe['species']} {move}")
+                                self.warn('15f', where, f"no mitigation for {foe['species']} {move}")
                     continue
                 # Ground immunities stop Electric Terrain's boosted Electric attacks.
                 if threat == 'terrain' and any({'electricsurge', 'electerrain', 'electricterrain'} & t for t in team):
@@ -688,7 +693,7 @@ class Audit:
                         if candidate['species'] not in counters:
                             counters.append(candidate['species'])
                     if len({r['species'] for r in reserves}) < 2:
-                        self.warn('11d', where, 'fewer than two independent hazard removal reserves')
+                        self.warn('15f', where, 'fewer than two independent hazard removal reserves')
                 if reserve:
                     for c in self.catches[reserve['source']]:
                         if (self.name(c.sid, c.form) != reserve['species'] or c.method != 'grass'
@@ -703,14 +708,14 @@ class Audit:
                             counters.append(reserve['species'])
                             break
                     else:
-                        self.warn('11d', where, f'unverified reserve for {threat}: {reserve}')
+                        self.warn('15f', where, f'unverified reserve for {threat}: {reserve}')
                 swaps = [dict(species=a['species'], **move) for a in answers if not a['unverified']
                          for move in a['options'] if move['tag'] in tools]
                 items = [i for i in rule['items'] if norm_key(i) in stock]
-                self.rows['11d'].append(dict(boss=where, threat=threat, counters=counters, items=items,
+                self.rows['15f'].append(dict(boss=where, threat=threat, counters=counters, items=items,
                                              move_options=swaps, reserve=reserve, reserves=reserves))
                 if not counters and not swaps:
-                    self.warn('11d', where, f'no documented answer to {threat} among candidates or move options')
+                    self.warn('15f', where, f'no documented answer to {threat} among candidates or move options')
 
     def rewards(self, trainers, shops, prices, items, stones):
         by_name = {norm_key(self.item_name(i)): i for i in shops if i}
@@ -729,21 +734,21 @@ class Audit:
                          and 0 < prices(i) <= self.policy['cheap_reward']]
                 kind = reward_kind(text)
                 if cheap and not (where == 'Lt. Surge' and cheap == ['Pecha Berry'] and '3× Pecha Berry' in text):
-                    self.warn('11f', where, f'earlier cheap shop stock {cheap}')
+                    self.warn('12e', where, f'earlier cheap shop stock {cheap}')
                 if not text or not location:
-                    self.warn('11f', where, 'missing reward or return location')
+                    self.warn('12e', where, 'missing reward or return location')
                 if cheap and where == 'Lt. Surge' and '3× Pecha Berry' in text:
-                    self.resolve('11f', where, 'Three free poison cures before Roxie, usable by three holders')
+                    self.resolve('12e', where, 'Three free poison cures before Roxie, usable by three holders')
                 if not matched and not kind:
-                    self.warn('11f', where, 'review value of non-stock or unclassified reward')
-                self.rows['11f'].append(dict(event=where, chapter=chapter, location=location, split=split,
+                    self.warn('12e', where, 'review value of non-stock or unclassified reward')
+                self.rows['12e'].append(dict(event=where, chapter=chapter, location=location, split=split,
                                              reward=text, purpose=kind or ('item' if matched else None), trainers=tids, prior_cheap=cheap,
                                              peak_level=max(p['level'] for t in tids for p in trainers[t]['pokemon'])))
         for item in items:
             iid = self.lut.item_id(item['new_item'])
             if shops.get(iid, 99) < item['split'] and 0 < prices(iid) <= self.policy['cheap_reward']:
-                self.warn('11f', item['zone'], f'{item["new_item"]} already inexpensive in shops')
-            self.rows['11f'].append(dict(zone=item['zone'], split=item['split'], item=item['new_item'],
+                self.warn('12e', item['zone'], f'{item["new_item"]} already inexpensive in shops')
+            self.rows['12e'].append(dict(zone=item['zone'], split=item['split'], item=item['new_item'],
                                          quantity=item['new_qty'], purpose=item['reason'], shop_split=shops.get(iid)))
 
     def progression(self, edges, forms, level_methods, item_methods, earliest, stones, learnsets, moves, windows):
@@ -813,7 +818,7 @@ class Audit:
                     verified[name] = dict(parent=parent_name, move=move, at_cap=cap, requirement=requirement,
                                           parent_split=available, activation=max(available, gate))
         for name in sorted(windows.keys() - verified.keys()):
-            self.warn('2e', name, 'planned parent, attack or evolution deadline no longer verified')
+            self.warn('13e', name, 'planned parent, attack or evolution deadline no longer verified')
 
         for idx, split in sorted(self.arrival.items()):
             if idx not in forms:
@@ -835,45 +840,45 @@ class Audit:
                     method in {1, 2, 3, 36, 37, 39, 42} and self.arrival.get(parent, 99) < 2
                     for parent, method, _ in edges.get(idx, ())):
                 raise ValueError(f'{name} early friendship evolution bypasses the opening power curve')
-            self.rows['2e'].append(dict(species=name, bst=bst, family_discovery=family_first,
+            self.rows['13e'].append(dict(species=name, bst=bst, family_discovery=family_first,
                                          branch_discovery=found, direct=self.first.get(idx), grotto=self.grotto.get(idx),
                                          parents=[(self.name(*forms[i]), self.arrival.get(i), m, v)
                                                   for i, m, v in edges.get(idx, ()) if i in forms],
                                          payoff=split, first_60bp_level_move=development))
             if split - found > self.policy['development_splits']:
                 if name in verified:
-                    self.resolve('2e', name, verified[name])
+                    self.resolve('13e', name, verified[name])
                 elif name not in windows:
-                    self.warn('2e', name, f'branch split {found}, form available split {split}')
+                    self.warn('13e', name, f'branch split {found}, form available split {split}')
             if idx in self.first and (development is None or development - split > self.policy['development_splits']):
                 # Verify the actual non-damaging kit at the incoming cap.
                 role = {'Ditto': 'Transform', 'Smeargle': 'Sketch', 'Wynaut': 'Counter',
                         'Happiny': 'Softboiled', 'Magikarp': 'Flail'}.get(name)
                 incoming = UNOVA_BADGE_CAPS[split] if split < 9 else 100
                 if role and self.lut.move_id(role) in read_levelup_moves(learnsets.files[idx], max_level=incoming):
-                    self.resolve('2e', name, dict(alternative=role, cap=incoming))
+                    self.resolve('13e', name, dict(alternative=role, cap=incoming))
                 else:
-                    self.warn('2e', name, 'late or absent 60 BP level-up attack; review support role and TMs')
+                    self.warn('13e', name, 'late or absent 60 BP level-up attack; review support role and TMs')
         parents = defaultdict(list)
         for child, links in edges.items():
             for parent, method, param in links:
                 if method in item_methods and param in earliest and parent in self.arrival:
                     parents[param].append(self.arrival[parent])
-                    self.rows['2e'].append(dict(item=self.item_name(param), item_split=earliest[param],
+                    self.rows['13e'].append(dict(item=self.item_name(param), item_split=earliest[param],
                                                  parent=self.name(*forms[parent]), parent_split=self.arrival[parent],
                                                  target=self.name(*forms[child])))
         for iid, dates in parents.items():
             if min(dates) - earliest[iid] > self.policy['development_splits']:
-                self.warn('2e', self.item_name(iid), f'first compatible parent at split {min(dates)}')
+                self.warn('13e', self.item_name(iid), f'first compatible parent at split {min(dates)}')
         for stone, name, split in stones:
             ready = self.arrival.get(self.lut.species_id(name))
-            self.rows['2e'].append(dict(mega=stone, species=name, unlock=split, evolved=ready,
+            self.rows['13e'].append(dict(mega=stone, species=name, unlock=split, evolved=ready,
                                          activation=max(3, split, ready) if ready is not None else None))
             if ready is None or ready > split:
                 if ready is not None and name in verified:
-                    self.resolve('2e', stone, dict(unlock=split, holder=name, **verified[name]))
+                    self.resolve('13e', stone, dict(unlock=split, holder=name, **verified[name]))
                 else:
-                    self.warn('2e', stone, 'check evolved holder availability, including non-wild sources')
+                    self.warn('13e', stone, 'check evolved holder availability, including non-wild sources')
 
     # A later baby, sibling or regional form is not a delayed evolution
     # of the first relative. Walk actual incoming form-specific edges.
@@ -1109,15 +1114,15 @@ class Audit:
                     answers[-1]['training'] = scenario
                     if shortfall == 0 or (candy_cost is not None and cash + (capture or 0)
                                           + prices(candy) * shortfall <= self.budget[split]):
-                        self.resolve('8ad', where, scenario)
+                        self.resolve('9e', where, scenario)
                     else:
-                        self.warn('8ad', where, f'{sol["species"]} short {shortfall} levels after split training')
+                        self.warn('9e', where, f'{sol["species"]} short {shortfall} levels after split training')
             self.report.setdefault('battle_answers', {})[ms['trainer_ids']['Normal']] = check_variants(
                 ms, variants, self.lut, self.personal, moves, self.mega)
             cap = preparation_level
             aces = {mode: max(mon['level'] for tid in ids for mon in trainers[tid]['pokemon'])
                     for mode, ids in battles(ms)}
-            self.rows['2d-ii'].append(dict(boss=where, trainer=ms["trainer_ids"]["Normal"], split=split, access_split=unlocked, cap=target_level, verification_level=cap, candy_available=shops.get(candy, 99) <= unlocked, answers=answers, aces=aces, ceilings=limits,
+            self.rows['13d'].append(dict(boss=where, trainer=ms["trainer_ids"]["Normal"], split=split, access_split=unlocked, cap=target_level, verification_level=cap, candy_available=shops.get(candy, 99) <= unlocked, answers=answers, aces=aces, ceilings=limits,
                                            tm_inventory=sorted(self.item_name(i) for i in tms.values()),
                                            field_items=sorted(supply), supply=dict(supply),
                                            available_tms=len(tms), modeled_budget=self.budget[split]))
@@ -1186,21 +1191,21 @@ class Audit:
                         raise ValueError(f'{where} cannot fund three fresh {season} recruits with zero trainer XP')
                     fresh[season] = party
             if not all(witnesses.values()):
-                self.warn('2f', where, 'missing simultaneous seasonal party within budget')
+                self.warn('13f', where, 'missing simultaneous seasonal party within budget')
             for a in regular:
                 if not a['within_budget']:
-                    self.warn('11e', where, a['species'] + ' exceeds individual budget')
+                    self.warn('12d', where, a['species'] + ' exceeds individual budget')
             count = independent_count(regular, supply)
             shared = Counter(i for a in regular for i in a['limited'])
             conflicts = {i: n for i, n in shared.items() if n > supply[i]}
-            self.rows['2f'].append(dict(boss=where, independent=count, seasonal_parties=witnesses, fresh_no_exp=fresh, first_roll=first_roll, ability_rolls=ability_rolls, areas=dict(areas), common=len({a['family'] for a in common}),
+            self.rows['13f'].append(dict(boss=where, independent=count, seasonal_parties=witnesses, fresh_no_exp=fresh, first_roll=first_roll, ability_rolls=ability_rolls, areas=dict(areas), common=len({a['family'] for a in common}),
                                         straightforward=len(simple), alternatives=alternatives, conflicts=conflicts))
             if conflicts or count < p['independent_families']:
-                self.warn('2f', where, f'{count} independent lines, resource conflicts {conflicts}')
+                self.warn('13f', where, f'{count} independent lines, resource conflicts {conflicts}')
             if len({a['family'] for a in common}) < p['common_answers'] or not simple or not alternatives:
-                self.warn('2f', where, 'review common, straightforward or non-damage options')
+                self.warn('13f', where, 'review common, straightforward or non-damage options')
             if regular and not any(a['within_budget'] for a in regular):
-                self.warn('11e', where, 'no candidate within modeled budget' if split else 'opening cash and gift balls unmodeled')
+                self.warn('12d', where, 'no candidate within modeled budget' if split else 'opening cash and gift balls unmodeled')
             self.strategy(dict(ms, cap=preparation_level), strategy, trainers, headers, answers, stock, learnsets, moves)
 
         # Summer is an alternate, not a year-round Jynx witness. Verify the
@@ -1209,23 +1214,23 @@ class Audit:
         for species, source, low, high in [('Jynx', 'enc_210/summer/grass', 68, 72),
                                            ('Chimecho', 'enc_216/all/grass', 58, 62)]:
             if not any(row['source'] == source and row['species'] == species and
-                       list(row['levels']) == [low, high] for row in self.rows['8ac']):
+                       list(row['levels']) == [low, high] for row in self.rows['9d']):
                 raise ValueError(f'Review Koga replacement route for {species}')
             if f'Lv {low}–{high}' not in koga['arrival_tip']:
                 raise ValueError(f'Missing Koga replacement levels for {species}')
         self.report['wallets'] = {
-            season: campaign_wallet(self.rows['2d-ii'], p['independent_families'], season)
+            season: campaign_wallet(self.rows['13d'], p['independent_families'], season)
             for season in SEASONS
         }
 
         self.report['recovery'] = recovery_budget(
-            self.rows['2d-ii'], self.report['wallets'], prices(self.lut.item_id('Rare Candy')))
+            self.rows['13d'], self.report['wallets'], prices(self.lut.item_id('Rare Candy')))
 
         by_id = {ms['trainer_ids']['Normal']: ms for ms in milestones}
         self.report['league_parties'] = {}
         for name, ids in [('Unova', (38, 40, 39, 41, 341)), ('Indigo', INDIGO)]:
             group = [by_id[i] for i in ids]
-            sets, budgets = league_party(group, self.rows['2d-ii'], self.report['wallets'],
+            sets, budgets = league_party(group, self.rows['13d'], self.report['wallets'],
                                          prices(self.lut.item_id('Rare Candy')))
             coverage = {}
             for ms in group:
@@ -1239,7 +1244,7 @@ class Audit:
         price = prices(self.lut.item_id('Rare Candy'))
         for season, wallet in self.report['wallets'].items():
             reserve = sum(row['cost'] for row in self.report['recovery'][season]['consecutive'])
-            ledger = training_ledger(self.rows['2d-ii'], wallet, price, reserve)
+            ledger = training_ledger(self.rows['13d'], wallet, price, reserve)
             red = next(row for row in ledger if row['trainer'] == 834)
             limit = p['max_red_additional_levels']
             if sum(red['gaps'].values()) > limit:
@@ -1252,8 +1257,8 @@ class Audit:
             for branch in branch_orders():
                 for optional in (False, True):
                     scenario = dict(branch=branch, include_optional=optional)
-                    plan = campaign_wallet(self.rows['2d-ii'], p['independent_families'], season, **scenario)
-                    replay = training_ledger(self.rows['2d-ii'], plan, price, reserve, **scenario)
+                    plan = campaign_wallet(self.rows['13d'], p['independent_families'], season, **scenario)
+                    replay = training_ledger(self.rows['13d'], plan, price, reserve, **scenario)
                     if optional and replay[-1]['cumulative_earned_required'] > slots * p['max_mean_earned_levels_per_slot']:
                         raise ValueError(f'{season} {branch} exceeds mean training budget')
                     for row in replay:
@@ -1266,7 +1271,7 @@ class Audit:
 
     def finish(self):
         for mode in ('Normal', 'Challenge'):
-            teams = [r for r in self.rows['4h'] if r['mode'] == mode and r['unova_gym']]
+            teams = [r for r in self.rows['15e'] if r['mode'] == mode and r['unova_gym']]
             if not teams:
                 continue
             pct = round(100*sum(t['counts']['setup'] for t in teams)/sum(t['size'] for t in teams), 1)

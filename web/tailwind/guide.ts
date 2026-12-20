@@ -31,8 +31,8 @@ type CssInJs = {
 // Nested cards and inline links share one pointer. Hover and press styles should
 // paint the innermost control, not every clickable ancestor around it.
 // Full-card hit layers activate the card itself, so they must not count as a
-// nested control: Pokédex overlay buttons and compact trainer stretched opens.
-const CARD_HIT_SURFACE = ':is(button.inset-0,.trm-open)';
+// nested control: Pokédex overlay buttons.
+const CARD_HIT_SURFACE = 'button.inset-0';
 const INNERMOST_TARGET = `:where(a[href],button,summary,input,select,textarea,label,[role="button"],[data-move-link],[data-ab-link],[data-item-link],[data-trainer-link],[data-trmon],[data-dex],[data-guide-jump],[data-gift-id],[data-party-idx],[data-where-map],[data-static-id],.clk-inline,.clk-row,.clk-link,.clk-card):not(${CARD_HIT_SURFACE})`;
 const HOVER_GATE = `:hover:not(:has(${INNERMOST_TARGET}:is(:hover,:active)))`;
 const ACTIVE_GATE = `:active:not(:has(${INNERMOST_TARGET}:active))`;
@@ -160,7 +160,7 @@ export default plugin((api: PluginAPI) => {
   // shifts hit boxes or triggers inset box-shadow repaint artifacts).
   addBaseRules(api, [
     [
-      ':where(button, [data-slot="button"]):not(:disabled):not([aria-disabled="true"]):not([data-no-press]):not(.inset-0):not(.trm-open):active',
+      ':where(button, [data-slot="button"]):not(:disabled):not([aria-disabled="true"]):not([data-no-press]):not(.inset-0):active',
       'opacity-85',
     ],
     [

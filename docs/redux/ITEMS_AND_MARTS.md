@@ -1,7 +1,7 @@
 # Boundless Black 2 Redux — PokéMarts & Overworld Items Guide
 
 > Auto-generated from `data/redux/economy_marts.json` (33 PokéMarts) and `data/redux/economy_items.json` (147 ground/hidden/Johto items).
-> **Law 9 Player Item Preservation:** All unique held items (`BrightPowder`, `Sticky Barb`, `Grip Claw`, `Smoke Ball`), all 9 Driftveil Breeding Incenses, all 8 Shopping Mall Nine X-Items, all Mega Stones, Evolution Items, Key Items, and HMs are 100% preserved.
+> **Law 12a Player Item Preservation:** All unique held items (`BrightPowder`, `Sticky Barb`, `Grip Claw`, `Smoke Ball`), all 9 Driftveil Breeding Incenses, all 8 Shopping Mall Nine X-Items, all Mega Stones, Evolution Items, Key Items, and HMs are 100% preserved.
 
 ## 1. Curated PokéMarts (33)
 

@@ -3,7 +3,7 @@
 Layer 2 Compiler: Boundless Black 2 Optional Redux Patch.
 
 Compiles curated data/redux/*.json onto Layer 1 Base Enhanced
-(roms/boundless_black2_enhanced.nds) after passing the full 25-Law Doctrine
+(roms/boundless_black2_enhanced.nds) after passing the full 23-Law Doctrine
 Validator (tools/redux/validate_redux.py), writes build/nds/bb2_enhanced_redux.nds,
 and preserves exact TWL/DSi relocation + header CRC16.
 
@@ -50,7 +50,7 @@ def build_redux(base_rom_path: str = BASE_ENHANCED_ROM, out_rom_path: str = REDU
     print(f'=== Step 1: Load Layer 1 Base Enhanced ROM ({base_rom_path}) ===')
     rom = ndspy.rom.NintendoDSRom.fromFile(base_rom_path)
 
-    print('=== Step 2: Run 25-Law Doctrine Validation Gate ===')
+    print('=== Step 2: Run 23-Law Doctrine Validation Gate ===')
     errors, stats = validate_all(ndspy.rom.NintendoDSRom.fromFile(base_rom_path))
     if errors:
         print(f'[FAIL] Aborting build — {len(errors)} doctrine violation(s):')
@@ -206,7 +206,7 @@ def build_redux(base_rom_path: str = BASE_ENHANCED_ROM, out_rom_path: str = REDU
         print(f'  Patched a/0/2/5[{TML1_FILE_IDX}] TML1 compat: {len(ext_tm_adds)} species ({ext_grants} TM96-TM199 grants)')
 
     # Step 4c: Audit & Sync Non-Mega Alternate Forms FIRST (so alt base forms like Tatsugiri f1/f2 are synced),
-    # then Sync All 128 Mega / G-Max / Ultra Forms against their true base_form u0 (Law 8q & Law 8t)
+    # then Sync All 128 Mega / G-Max / Ultra Forms against their true base_form u0 (Law 5f & Law 5g)
     tml_mega_buf = bytearray(n025.files[TML1_FILE_IDX])
     alt_stats = sync_alternate_forms(
         n065, n016, n018, tml_mega_buf,
@@ -227,7 +227,7 @@ def build_redux(base_rom_path: str = BASE_ENHANCED_ROM, out_rom_path: str = REDU
         f'{mega_stats["stats_updated"]} stat-delta syncs, {mega_stats["types_synced"]} retype syncs)'
     )
     print(
-        f'  Synced Alternate Forms (Law 8t a/0/1/8 + TM01-TM199): '
+        f'  Synced Alternate Forms (Law 5g a/0/1/8 + TM01-TM199): '
         f'{alt_stats["forms_synced"]} forms ({alt_stats["ls_synced"]} learnsets, '
         f'{alt_stats["tm_synced"]} TM01-TM95, {alt_stats["tml_synced"]} TML1)'
     )
@@ -348,7 +348,7 @@ def build_redux(base_rom_path: str = BASE_ENHANCED_ROM, out_rom_path: str = REDU
         )
         rom.files[fid_091] = n091.save()
         rom.files[fid_092] = n092.save()
-        print(f'  Patched a/0/9/1 & a/0/9/2: {len(all_trainers)} curated trainers + {rescaled_count} Johto route trainers rescaled + {boss_synced}/{AL4_BOSS_TR_NUM} boss overrides + 1,272x3 Law 12 TR3D table')
+        print(f'  Patched a/0/9/1 & a/0/9/2: {len(all_trainers)} curated trainers + {rescaled_count} Johto route trainers rescaled + {boss_synced}/{AL4_BOSS_TR_NUM} boss overrides + 1,272x3 Law 3 TR3D table')
 
         new_089, new_090, new_381, patched_rew_tids = patch_trainer_reward_dialogue(
             bytes(n089.files[0]), bytes(n090.files[0]), bytes(n002.files[381]), n091, lut,
@@ -361,7 +361,7 @@ def build_redux(base_rom_path: str = BASE_ENHANCED_ROM, out_rom_path: str = REDU
             rom.files[fid_090] = n090.save()
             print(f'  Patched a/0/8/9, a/0/9/0 & a/0/0/2[381]: {len(patched_rew_tids)} victory_item trainers given mt=15/16 dialogue (0 blank boxes)')
 
-    # Step 7b: Apply Law 2 Milestone Gym Guide Dialogue Hints (a/0/0/3)
+    # Step 7b: Apply Law 13 Milestone Gym Guide Dialogue Hints (a/0/0/3)
     dlg_cfg = load_json('dialogue_hints.json', {'hints': []})
     if dlg_cfg.get('hints'):
         by_bank: dict[int, dict[int, str]] = {}
@@ -370,7 +370,7 @@ def build_redux(base_rom_path: str = BASE_ENHANCED_ROM, out_rom_path: str = REDU
         for bid, repl in by_bank.items():
             n003.files[bid] = patch_gen5_dialogue_table(bytes(n003.files[bid]), repl)
         rom.files[fid_003] = n003.save()
-        print(f'  Patched a/0/0/3: {len(dlg_cfg["hints"])} Law 2 Gym Guide dialogue briefings updated')
+        print(f'  Patched a/0/0/3: {len(dlg_cfg["hints"])} Law 13 Gym Guide dialogue briefings updated')
 
     # Step 7c: Apply Curated All-Game Pokédex Entries (a/0/0/2[442], [444], [450] names, [451] heights, [471] weights) + Battle Description Clarifications (402, 396)
     dex_cfg = load_json('pokedex_entries.json', {'bank442_overrides': {}, 'bank450_overrides': {}, 'megas': {}})
@@ -413,7 +413,7 @@ def build_redux(base_rom_path: str = BASE_ENHANCED_ROM, out_rom_path: str = REDU
         f'+ {len(dex_ov_450)} Mega form names/heights/weights + Psyshock/Eelevate descriptions updated'
     )
 
-    # Step 7d: Law 3 Battle Facilities Sanitization (Battle Subway + PWT: 6 NARCs, zero RNG cheese)
+    # Step 7d: Law 14 Battle Facilities Sanitization (Battle Subway + PWT: 6 NARCs, zero RNG cheese)
     fac_items_tot = fac_moves_tot = 0
     _tm_bit_fac = build_tm_bit_map(rom)
     for fac_path in BATTLE_FACILITY_NARCS:

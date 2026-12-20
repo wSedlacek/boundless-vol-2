@@ -21,131 +21,128 @@
   };
 </script>
 
-<div class="rounded-[8px] border border-solid border-border bg-card shadow-none min-w-0 p-3 sm:p-5">
-  <h3>Where does each game put the pressure?</h3>
-  <p class="pt-2 text-sm">
-    Moving right means more pressure on routes. Moving up means more at milestones. The dashed lines mark the middle of
-    the comparison games on each axis. Pick a number or a name to inspect a game.
-  </p>
-  <div class="options">
-    {#each measures as label, i (label)}
-      <Button
-        variant={metric === i ? 'default' : 'outline'}
-        size="sm"
-        type="button"
-        class="font-bold"
-        aria-pressed={metric === i}
-        onclick={() => (metric = i)}
-      >
-        {label}
-      </Button>
-    {/each}
+<div class="rounded-[8px] border border-solid border-border bg-card shadow-none min-w-0 overflow-hidden">
+  <div class="border-b border-border bg-[var(--surface-elevated)] px-4 py-2.5 sm:px-5">
+    <h3>Where does each game put the pressure?</h3>
   </div>
-  <div class="chart">
-    <div class="min-w-0">
-      <div class="axis flex items-center gap-1">
-        <span aria-hidden="true" class="icon-[lucide--arrow-up] size-3.5 shrink-0 text-muted-foreground"></span>
-        <span>Milestones</span>
-      </div>
-      <div class="plot" bind:clientWidth={plotWidth} style:height={height + 'px'}>
-        <div class="shade" style:width={x.split + '%'} style:height={100 - y.split + '%'}></div>
-        <div class="shade opposite" style:width={100 - x.split + '%'} style:height={y.split + '%'}></div>
-        <div class="cross vertical" style:left={x.split + '%'}></div>
-        <div class="cross horizontal" style:bottom={y.split + '%'}></div>
-        {#each x.ticks as tick, i (`${i}-${tick}`)}
-          <span class="tick bottom" style:left={6 + 22 * i + '%'}>{format(tick)}</span>
-          <span class="tick left" style:bottom={6 + 22 * i + '%'}>{format(y.ticks[i]!)}</span>
-        {/each}
-        <svg width="100%" {height} aria-hidden="true">
-          {#each dots as point, i (games[i]!.name)}
-            <line
-              x1={x.positions[i] + '%'}
-              y1={100 - y.positions[i]! + '%'}
-              x2={point.x}
-              y2={point.y}
-              stroke="currentColor"
-            />
-            <circle cx={x.positions[i] + '%'} cy={100 - y.positions[i]! + '%'} r="3" fill="currentColor" />
+  <div class="p-3 sm:p-5">
+    <p class="text-sm text-muted-foreground">
+      Moving right means more pressure on routes. Moving up means more at milestones. The dashed lines mark the middle
+      of the comparison games on each axis. Pick a number or a name to inspect a game.
+    </p>
+    <div class="options">
+      {#each measures as label, i (label)}
+        <button type="button" class="metric-btn" aria-pressed={metric === i} onclick={() => (metric = i)}>
+          {label}
+        </button>
+      {/each}
+    </div>
+    <div class="chart">
+      <div class="min-w-0">
+        <div class="axis flex items-center gap-1">
+          <span aria-hidden="true" class="icon-[lucide--arrow-up] size-3.5 shrink-0 text-muted-foreground"></span>
+          <span>Milestones</span>
+        </div>
+        <div class="plot" bind:clientWidth={plotWidth} style:height={height + 'px'}>
+          <div class="shade" style:width={x.split + '%'} style:height={100 - y.split + '%'}></div>
+          <div class="shade opposite" style:width={100 - x.split + '%'} style:height={y.split + '%'}></div>
+          <div class="cross vertical" style:left={x.split + '%'}></div>
+          <div class="cross horizontal" style:bottom={y.split + '%'}></div>
+          {#each x.ticks as tick, i (`${i}-${tick}`)}
+            <span class="tick bottom" style:left={6 + 22 * i + '%'}>{format(tick)}</span>
+            <span class="tick left" style:bottom={6 + 22 * i + '%'}>{format(y.ticks[i]!)}</span>
           {/each}
-        </svg>
-        {#each dots as point, i (games[i]!.name)}
+          <svg width="100%" {height} aria-hidden="true">
+            {#each dots as point, i (games[i]!.name)}
+              <line
+                x1={x.positions[i] + '%'}
+                y1={100 - y.positions[i]! + '%'}
+                x2={point.x}
+                y2={point.y}
+                stroke="currentColor"
+              />
+              <circle cx={x.positions[i] + '%'} cy={100 - y.positions[i]! + '%'} r="3" fill="currentColor" />
+            {/each}
+          </svg>
+          {#each dots as point, i (games[i]!.name)}
+            <Button
+              variant="ghost"
+              size="auto"
+              type="button"
+              class={['point p-0', games[i]!.ours && 'ours', games[i]!.baseline && 'baseline']}
+              aria-pressed={selected === i}
+              aria-label={summary(i)}
+              title={summary(i)}
+              style="left: {point.x}px; top: {point.y}px;"
+              onclick={() => (selected = i)}
+            >
+              {i + 1}
+            </Button>
+          {/each}
+        </div>
+        <div class="axis flex items-center justify-end gap-1">
+          <span>Routes</span>
+          <span aria-hidden="true" class="icon-[lucide--arrow-right] size-3.5 shrink-0 text-muted-foreground"></span>
+        </div>
+        <div class="text-xs text-muted-foreground text-center tabular-nums mt-2">
+          Reference medians · Routes {format(x.median)} · Milestones {format(y.median)}
+        </div>
+      </div>
+      <div class="key">
+        {#each games as game, i (game.name)}
           <Button
             variant="ghost"
             size="auto"
             type="button"
-            class={['point p-0', games[i]!.ours && 'ours', games[i]!.baseline && 'baseline']}
+            class="key-btn h-auto justify-start rounded-[6px] px-1.5 py-1.5 font-normal text-foreground"
             aria-pressed={selected === i}
-            aria-label={summary(i)}
-            title={summary(i)}
-            style="left: {point.x}px; top: {point.y}px;"
             onclick={() => (selected = i)}
           >
-            {i + 1}
+            <b class={[game.ours && 'ours', game.baseline && 'baseline']}>{i + 1}</b><span>{game.name}</span>
           </Button>
         {/each}
       </div>
-      <div class="axis flex items-center justify-end gap-1">
-        <span>Routes</span>
-        <span aria-hidden="true" class="icon-[lucide--arrow-right] size-3.5 shrink-0 text-muted-foreground"></span>
-      </div>
-      <div class="text-xs text-muted-foreground text-center tabular-nums mt-2">
-        Reference medians · Routes {format(x.median)} · Milestones {format(y.median)}
-      </div>
     </div>
-    <div class="key">
-      {#each games as game, i (game.name)}
-        <Button
-          variant="ghost"
-          size="auto"
-          type="button"
-          class="key-btn h-auto justify-start rounded-[6px] px-1.5 py-1.5 font-normal text-foreground"
-          aria-pressed={selected === i}
-          onclick={() => (selected = i)}
-        >
-          <b class={[game.ours && 'ours', game.baseline && 'baseline']}>{i + 1}</b><span>{game.name}</span>
-        </Button>
-      {/each}
-    </div>
-  </div>
-  <div class="readout" aria-live="polite">
-    <div class="grid">
-      {#each games as game, i (game.name)}
-        <b class={['row-start-1 col-start-1', selected !== i && 'invisible']}>{game.name}</b>
-      {/each}
-    </div>
-    {#each ['Routes', 'Milestones'] as label, i (label)}
-      {@const score = (i === 0 ? selectedGame?.route : selectedGame?.boss)?.[metric] ?? 0}
-      {@const median = i === 0 ? x.median : y.median}
+    <div class="readout" aria-live="polite">
       <div class="grid">
-        {#each ['Below', 'At or above'] as relation, j (relation)}
-          <span class={['row-start-1 col-start-1', score >= median !== (j === 1) && 'invisible']}>
-            <span class="block">{label}</span> <b class="block text-xl">{format(score)}</b>
-            <span class="text-muted-foreground">{relation} median</span>
-          </span>
+        {#each games as game, i (game.name)}
+          <b class={['row-start-1 col-start-1', selected !== i && 'invisible']}>{game.name}</b>
         {/each}
       </div>
-    {/each}
+      {#each ['Routes', 'Milestones'] as label, i (label)}
+        {@const score = (i === 0 ? selectedGame?.route : selectedGame?.boss)?.[metric] ?? 0}
+        {@const median = i === 0 ? x.median : y.median}
+        <div class="grid">
+          {#each ['Below', 'At or above'] as relation, j (relation)}
+            <span class={['row-start-1 col-start-1', score >= median !== (j === 1) && 'invisible']}>
+              <span class="block">{label}</span> <b class="block text-xl">{format(score)}</b>
+              <span class="text-muted-foreground">{relation} median</span>
+            </span>
+          {/each}
+        </div>
+      {/each}
+    </div>
+    <p class="pt-3 text-sm">
+      <b>Redux and Boundless Black 2.</b> Both Redux modes land in the upper left on team pressure. Boundless Black 2 has
+      larger parties on average both on routes and at milestones. Redux Challenge gives a higher share of milestone Pokémon
+      held items and pivot moves, but its smaller parties still score lower overall.
+    </p>
+    <footer class="mt-3 grid gap-2 border-t border-border pt-3">
+      <p>
+        <strong>How we calculate pressure.</strong> Each opposing Pokémon scores one point, plus one each for a held item,
+        a priority move and a pivot move. We average the total per fight using the rounded figures below. Protect counts as
+        priority. A Berry and a Life Orb each count once.
+      </p>
+      <p>
+        The score cannot predict losses. It leaves out levels, AI, move strength, available encounters, healing and
+        which battles you can skip.
+      </p>
+      <p>
+        Each external mode with both samples counts once toward the medians. We exclude Redux, Boundless Black 2 and
+        Emerald Kaizo, which has only route data. Axes adjust to the selected measure and may start above zero.
+      </p>
+    </footer>
   </div>
-  <p class="pt-3 text-sm">
-    <b>Redux and Boundless Black 2.</b> Both Redux modes land in the upper left on team pressure. Boundless Black 2 has larger
-    parties on average both on routes and at milestones. Redux Challenge gives a higher share of milestone Pokémon held items
-    and pivot moves, but its smaller parties still score lower overall.
-  </p>
-  <footer class="mt-3 grid gap-2 border-t border-border pt-3">
-    <p>
-      <strong>How we calculate pressure.</strong> Each opposing Pokémon scores one point, plus one each for a held item, a
-      priority move and a pivot move. We average the total per fight using the rounded figures below. Protect counts as priority.
-      A Berry and a Life Orb each count once.
-    </p>
-    <p>
-      The score cannot predict losses. It leaves out levels, AI, move strength, available encounters, healing and which
-      battles you can skip.
-    </p>
-    <p>
-      Each external mode with both samples counts once toward the medians. We exclude Redux, Boundless Black 2 and
-      Emerald Kaizo, which has only route data. Axes adjust to the selected measure and may start above zero.
-    </p>
-  </footer>
 </div>
 
 <style>
@@ -251,10 +248,38 @@
     font-size: var(--method-label);
   }
   .options {
-    display: flex;
-    gap: 6px;
+    display: inline-flex;
+    gap: 2px;
     flex-wrap: wrap;
     margin: 14px 0;
+    padding: 2px;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    background: var(--background);
+  }
+  .metric-btn {
+    appearance: none;
+    border: 1px solid transparent;
+    border-radius: 4px;
+    padding: 5px 10px;
+    background: transparent;
+    color: var(--muted-foreground);
+    font-family: var(--font-mono, ui-monospace, monospace);
+    font-size: 0.71875rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition:
+      background-color 120ms ease,
+      color 120ms ease,
+      border-color 120ms ease;
+  }
+  .metric-btn:hover {
+    color: var(--foreground);
+  }
+  .metric-btn[aria-pressed='true'] {
+    background: var(--surface-elevated);
+    color: var(--foreground);
+    border-color: color-mix(in oklch, var(--primary) 52%, var(--border));
   }
   .key :global(.key-btn[aria-pressed='true']),
   .key :global(.key-btn:hover),

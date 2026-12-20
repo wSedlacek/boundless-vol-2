@@ -10,7 +10,7 @@ Every trainer receives:
   - Explicit Full-Sandbox Redux Slot 1/2 ability (zero dud rolls)
   - Legal, stat-matched, STAB-prioritized, ability-synergized 4-move kit
     sourced from patched a/0/1/8 + BB2/Champions SQLite movepools
-  - Zero Law 3 banned moves/items, smart AI flags, calibrated IVs & lean Law 11 items
+  - Zero Law 14 banned moves/items, smart AI flags, calibrated IVs & lean Law 17 items
 """
 from __future__ import annotations
 
@@ -193,7 +193,7 @@ def main() -> None:
         sp_name = lut.species_names[sp_id]
         ab_nk = norm_key(ab_name)
 
-        # Law 4d Early-Game Move Legality & Power Curve:
+        # Law 15b Early-Game Move Legality & Power Curve:
         # - Lv <= 15: STRICT level-up moves at Lv <= lv (zero future moves, zero TMs, zero unchecked vanilla leaks!)
         # - Lv 16..23: Level-up moves at Lv <= lv + 2 (still zero high-BP TM nukes)
         # - Lv >= 24: Level-up moves at Lv <= lv + 2 + legal TM/Tutor coverage scaled by BP
@@ -217,7 +217,7 @@ def main() -> None:
                         continue
                     cands.add(mid)
 
-        # Stepped Law 4d early-game BP ceiling so low-level fights stay fair against starter power!
+        # Stepped Law 15b early-game BP ceiling so low-level fights stay fair against starter power!
         if lv <= 5:
             hard_bp_cap = 45
         elif lv <= 8:
@@ -409,7 +409,7 @@ def main() -> None:
                 for mn in mv_names if lut.move_id(mn) in move_meta
             )
 
-            # Lean Law 11 item logic: preserve clean non-banned existing items, else give ace-only berry/gear on elites/specialists
+            # Lean Law 17 item logic: preserve clean non-banned existing items, else give ace-only berry/gear on elites/specialists
             item_name = ''
             if use_items:
                 if m['item_id'] and m['item_id'] < len(lut.item_names):
@@ -469,7 +469,7 @@ def main() -> None:
         'description': (
             f'Boundless Black 2 Redux — 100% ROM-Wide Route, Dungeon, Plasma & Johto Trainer Overhaul '
             f'({len(route_trainers)} trainers complementing trainers_unova.json & trainers_johto.json for 1,138/1,138 coverage). '
-            f'Explicit Full-Sandbox Redux abilities, ability-synergized 4-move kits, smoothed evolutions, Law 3 zero-cheese, Law 11 lean items.'
+            f'Explicit Full-Sandbox Redux abilities, ability-synergized 4-move kits, smoothed evolutions, Law 14 zero-cheese, Law 17 lean items.'
         ),
         'trainers': route_trainers,
     }, indent=2) + '\n')

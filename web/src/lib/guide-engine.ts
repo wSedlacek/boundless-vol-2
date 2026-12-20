@@ -52,7 +52,6 @@ import {
   getScaledMon,
   initTypeChart,
   pinTooltipHtml,
-  renderTrainerCards,
   routeGateTooltipHtml,
   scrollFormBar,
   selectNatureCell,
@@ -80,8 +79,6 @@ import {
   switchLocalVar,
 } from './guide/engine-preferences';
 import { closeAllTopMenus, createJourneyController, toggleRefMenu } from './guide/engine-journey';
-
-export { renderTrainerCards };
 
 let _profileLoader: () => Promise<void> = async () => {};
 export function setProfileLoader(fn: () => Promise<void>): void {

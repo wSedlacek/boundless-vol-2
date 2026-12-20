@@ -4,7 +4,7 @@ import hashlib
 import json
 import struct
 import sys
-from collections import Counter
+from collections import Counter, defaultdict
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -13,6 +13,8 @@ if str(ROOT) not in sys.path:
 
 from research.scripts.analyze_difficulty import (HAZARD_MOVES, OFFENSIVE_ITEMS, PIVOT_MOVES,
                                          PRIORITY_MOVES, SPEED_CTRL, SURVIVAL_ITEMS)
+from tools.redux.redux_lib import (_challenge_tier_params, _easy_tier_params, _normal_tier_params,
+                                   classify_trainer_tier)
 
 OUT = ROOT / 'research/snapshots/methodology_snapshot.json'
 
@@ -212,10 +214,155 @@ def build(refresh_base=False):
         edit = next(m for m in moves if m['move'] == name)
         changes.append(dict(name=name, source=original['base_game'], before=original['power'], after=edit['power']))
     counts = [len(learn[k]) for k in ('learnsets', 'tm_additions', 'ext_tm_additions', 'egg_move_additions')]
+
+    # 1. Campaign curve across Unova + Johto (19 major stops) with TR3D EV/IV scaling and tool unlocks.
+    campaign_stops = [
+        ('Cheren', 156, 13, 'Unova', False, ''),
+        ('Roxie', 157, 18, 'Unova', False, ''),
+        ('Burgh', 154, 24, 'Unova', False, 'Castelia: Mints, Ability Capsule, Rare Candy'),
+        ('Elesa', 153, 30, 'Unova', False, ''),
+        ('Clay', 158, 35, 'Unova', False, 'Driftveil: Power Items, Vitamins, EV Berries'),
+        ('Skyla', 155, 41, 'Unova', False, ''),
+        ('Drayden', 159, 47, 'Unova', False, ''),
+        ('Marlon', 160, 52, 'Unova', False, ''),
+        ('Ghetsis', 345, 57, 'Unova', False, ''),
+        ('Iris', 341, 62, 'Unova', False, ''),
+        ('Chuck', 1059, 66, 'Johto', False, ''),
+        ('Jasmine', 1061, 68, 'Johto', False, ''),
+        ('Morty', 1070, 70, 'Johto', False, ''),
+        ('Act II #1', 1086, 72, 'Johto', True, ''),
+        ('Act II #3', 1141, 76, 'Johto', True, ''),
+        ('Act II #5', 1213, 80, 'Johto', True, ''),
+        ('Johto VR', 1235, 87, 'Johto', False, ''),
+        ('Lance', 1254, 90, 'Johto', False, ''),
+        ('Red', 1255, 95, 'Johto', False, ''),
+    ]
+    campaign = []
+    for name, tid, cap, region, dynamic, unlock in campaign_stops:
+        spec = trainers[tid]
+        tier = classify_trainer_tier(tid, spec, cap)
+        e_slot = _easy_tier_params(tier, cap, False)
+        n_slot = _normal_tier_params(tier, cap, False)
+        n_ace = _normal_tier_params(tier, cap, True)
+        c_slot = _challenge_tier_params(tier, cap, False)
+        e_ace = _easy_tier_params(tier, cap, True)
+        c_ace = _challenge_tier_params(tier, cap, True)
+        campaign.append(dict(
+            name=name, region=region, cap=cap, dynamic=dynamic, pinnacle=(tier == 'pinnacle'),
+            easyEv=e_slot[2], normalEv=n_slot[2], normalAceEv=n_ace[2], challengeEv=c_slot[2],
+            easyIv=e_ace[1], normalIv=n_ace[1], challengeIv=c_ace[1], unlock=unlock,
+        ))
+
+    # 2. Before vs. after BST distribution across all edited Form-0 base species.
+    by_nf = {}
+    for k, v in sorted(base['species'].items(), key=lambda kv: (kv[1].get('dex', 99999), kv[0])):
+        part = k.split(':')[1]
+        if not part.isdigit():
+            continue
+        key = (v['name'], int(part))
+        if key not in by_nf:
+            by_nf[key] = v
+    bst_ranges = [
+        (0, 399, '<400'), (400, 439, '400–439'), (440, 479, '440–479'),
+        (480, 519, '480–519'), (520, 559, '520–559'), (560, 599, '560–599'), (600, 999, '600+'),
+    ]
+    b_counts, a_counts = Counter(), Counter()
+    redux_bst = {k: v['bst'] for k, v in by_nf.items()}
+    edited_base_total = 0
+    for e in species['species']:
+        fm = int(e.get('form', 0) or 0)
+        orig = by_nf.get((e['species'], fm)) or by_nf.get((e['species'], 0))
+        if not orig:
+            continue
+        a_bst = sum(e.get(k, orig[k]) for k in stats)
+        redux_bst[(e['species'], fm)] = a_bst
+        if fm == 0 and (e['species'], 0) in by_nf:
+            edited_base_total += 1
+            b_bst = by_nf[(e['species'], 0)]['bst']
+            for lo, hi, lbl in bst_ranges:
+                if lo <= b_bst <= hi:
+                    b_counts[lbl] += 1
+                if lo <= a_bst <= hi:
+                    a_counts[lbl] += 1
+    bst_bins = [dict(label=lbl, before=b_counts[lbl], after=a_counts[lbl]) for _, _, lbl in bst_ranges]
+
+    # 3. Wild land BST per split (0..7) against Law 9a ceilings + documented Base BB2 leaks plugged.
+    enc_locs = read('encounters')['locations']
+    split_bsts = defaultdict(list)
+    sp_counts = []
+    for loc in enc_locs:
+        seen = set()
+        for m, slots in loc.get('methods', {}).items():
+            for s in slots:
+                fm = int(s.get('form', 0) or 0)
+                seen.add((s['species'], fm))
+                sp = loc.get('split')
+                if sp is not None and sp <= 7 and 'rod' not in m and 'surf' not in m:
+                    b = redux_bst.get((s['species'], fm)) or redux_bst.get((s['species'], 0))
+                    if b:
+                        split_bsts[sp].append((b, s['species']))
+        if seen:
+            sp_counts.append(len(seen))
+    ceilings = [410, 425, 460, 490, 505, 520, 540, 555]
+    split_labels = ['Cheren', 'Roxie', 'Burgh', 'Elesa', 'Clay', 'Skyla', 'Drayden', 'Marlon']
+    base_leaks = {
+        0: dict(species='Miltank', bst=490),
+        2: dict(species='Excadrill', bst=508),
+        6: dict(species='Goodra', bst=600),
+        7: dict(species='Metagross', bst=600),
+    }
+    wild_splits = []
+    for sp in range(8):
+        vals = sorted(split_bsts[sp])
+        wild_splits.append(dict(
+            split=sp, label=split_labels[sp], ceiling=ceilings[sp],
+            max=vals[-1][0], maxSpecies=vals[-1][1], median=vals[len(vals) // 2][0],
+            leak=base_leaks.get(sp),
+        ))
+    ecology_stats = dict(
+        baseAvgSpecies=21.05,
+        reduxAvgSpecies=round(sum(sp_counts) / len(sp_counts), 2),
+        baseMaxAreas=19,
+        reduxMaxAreas=8,
+        zeroBreedingBase=354,
+        ultraRareCount=16,
+    )
+
+    # 4. Unova Gym first-encounter reliability floors (full vs. after losing strongest area).
+    policy = read('progression_policy')
+    unova_gyms = [
+        ('Cheren', '156'), ('Roxie', '157'), ('Burgh', '154'), ('Elesa', '153'),
+        ('Clay', '158'), ('Skyla', '155'), ('Drayden', '159'), ('Marlon', '160'),
+    ]
+    gym_floors = []
+    for gname, gid in unova_gyms:
+        seasons_data = policy['grass_floors'][gid]
+        worst_full = min(v[0] for v in seasons_data.values())
+        worst_loss = min(v[1] for v in seasons_data.values())
+        gym_floors.append(dict(name=gname, full=round(worst_full * 100, 1), afterLoss=round(worst_loss * 100, 1)))
+
+    # 5. Opening 30,000-run Monte Carlo simulation results (reproducible via
+    # research/scripts/opening_preview.py against pre-change rev 4347e48).
+    opening_sim = dict(
+        totalRuns=30000,
+        runsPerStarter=1000,
+        totalBefore=1759,
+        totalAfter=1680,
+        normalDeathlessBefore=2416,
+        normalDeathlessAfter=2464,
+        starters=[
+            dict(name='Snivy', before=554, after=528),
+            dict(name='Tepig', before=599, after=568),
+            dict(name='Oshawott', before=606, after=584),
+        ],
+    )
+
     return dict(enhanced=enhanced, redux=species_sample(base['species'], 'Redux', redux_species()), routes=routes, bosses=bosses, groups=groups, gyms=gyms[::-1], seasons=seasons, examples=examples,
                 changes=changes, learn=counts, moves=len(moves), species=len(species['species']),
-                evolutions=len(species['evolutions']), locations=len(read('encounters')['locations']),
-                shops=len(read('economy_marts')['marts']), trades=len(read('trades_gifts')['trades']))
+                evolutions=len(species['evolutions']), locations=len(enc_locs),
+                shops=len(read('economy_marts')['marts']), trades=len(read('trades_gifts')['trades']),
+                campaign=campaign, bstBins=bst_bins, editedBaseTotal=edited_base_total,
+                wildSplits=wild_splits, ecologyStats=ecology_stats, gymFloors=gym_floors, openingSim=opening_sim)
 
 
 if __name__ == '__main__':

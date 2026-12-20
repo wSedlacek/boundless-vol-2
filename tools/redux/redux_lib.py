@@ -33,7 +33,7 @@ TYPE_TO_ID = {t.lower(): i for i, t in enumerate(TYPES)}
 CATEGORY_TO_ID = {'status': 0, 'physical': 1, 'special': 2}
 BATTLE_FORMAT_TO_ID = {'single': 0, 'double': 1, 'triple': 2, 'rotation': 3}
 
-# Doctrine Law 3: Permanently banned RNG-robbery items & OHKO/evasion cheese moves
+# Doctrine Law 14: Permanently banned RNG-robbery items & OHKO/evasion cheese moves
 BANNED_ITEMS = {
     'brightpowder', 'bright powder', 'lax incense', 'quick claw', "king's rock", 'kings rock', 'razor fang',
 }
@@ -71,7 +71,7 @@ CAPPED_BOSS_ACE_BONUS_TIDS = frozenset({
     834,                     # Trainer Red (Cap 95 -> Normal Ace 96 / Challenge 99)
 })
 
-# Law 8p is keyed by ROM encounter table, never by a mutable display name.
+# Law 9c is keyed by ROM encounter table, never by a mutable display name.
 UNOVA_VICTORY_ROAD = frozenset({31, *range(71, 81)})
 JOHTO_ACT1_WILD = frozenset({147, 158, 159, 160, 168, 169, 170, 171, 172, 214, 215, 216, 217})
 JOHTO_VICTORY_ROAD = frozenset({187, 198, 199, 200, 207, 212})
@@ -99,7 +99,7 @@ def wild_level_ceiling(eid, split, method):
     return 56 if split == 8 else 52
 
 
-# Doctrine Law 8: Strict wild encounter BST ceilings per Unova split (0..7)
+# Doctrine Law 9a: Strict wild encounter BST ceilings per Unova split (0..7)
 SPLIT_WILD_BST_CEILINGS = {
     0: 410,
     1: 425,
@@ -655,7 +655,7 @@ _LEARNSET_EARLY_ATTACK_MOVES = {
 # Early attacks are not filler by default: early levels matter more, and a later
 # replacement does not erase the job those moves had before it was learned.
 # Distinct combo payoffs (Rollout, Ice Ball, Spit Up) and utility moves kept by
-# Law 8z (False Swipe, Rest, Endeavor, Fury Cutter, Wring Out) stay out of Tier 0.
+# Law 6c (False Swipe, Rest, Endeavor, Fury Cutter, Wring Out) stay out of Tier 0.
 _LEARNSET_FILLER_MOVES = {
     'growl', 'tailwhip', 'leer', 'splash', 'playnice', 'holdhands',
     'watersport', 'mudsport', 'foresight', 'odorsleuth', 'miracleeye', 'bide', 'flash',
@@ -982,7 +982,7 @@ def dedupe_learnset_bytes(raw: bytes, lut: BB2Lookup) -> bytes:
     return bytes(out)
 
 
-# Law 8z: compiled a/0/1/8 level-up purpose. TM/egg/tutor pools are out of scope.
+# Law 6c: compiled a/0/1/8 level-up purpose. TM/egg/tutor pools are out of scope.
 _LAW8Z_FIELD_MOVES = {
     'cut', 'fly', 'surf', 'strength', 'rocksmash', 'waterfall', 'dive', 'rockclimb',
 }
@@ -1361,7 +1361,7 @@ def describe_levelup_move(raw: bytes, mid: int, name: str) -> dict:
 
 
 def law8z_kit_from_personal(pr: dict, lut: BB2Lookup, learnset_keys: set[str] | None = None) -> dict:
-    """Species context for Law 8z: types, individual ability slots, and the compiled learnset."""
+    """Species context for Law 6c: types, individual ability slots, and the compiled learnset."""
     abilities: set[str] = set()
     ability_ids: set[int] = set()
     ability_slots: list[tuple[int, str]] = []
@@ -1501,7 +1501,7 @@ def law8z_kit_for_learnset(
     battle_ctx: tuple[dict[int, list[int]], dict[int, dict]] | None = None,
     n016_base: ndspy.narc.NARC | None = None,
 ) -> dict | None:
-    """Law 8z kit for a compiled learnset, including Mega and in-battle forms."""
+    """Law 6c kit for a compiled learnset, including Mega and in-battle forms."""
     if pidx >= len(n016.files) or len(n016.files[pidx]) < 27:
         return None
 
@@ -2011,7 +2011,7 @@ _LAW8Z_NON_MOVE_ABILITIES = {
 
 
 def law8z_ability_account_kind(ability: str) -> str | None:
-    """Return how Law 8z accounts for a kit ability, or None if it is unclassified."""
+    """Return how Law 6c accounts for a kit ability, or None if it is unclassified."""
     key = norm_key(ability)
     if key in _LAW8Z_MOVE_AFFECTING_ABILITIES:
         return 'move'
@@ -2284,7 +2284,7 @@ def _law8z_conditional_missing_trigger(key: str, described: list[tuple[int, dict
 
 
 def find_redundant_levelup_moves(raw: bytes, n021, lut, kit: dict | None = None) -> list[dict]:
-    """Return availability-aware redundant compiled level-up moves for Law 8z."""
+    """Return availability-aware redundant compiled level-up moves for Law 6c."""
     if kit:
         scenarios = law8z_scenario_kits(kit)
         if len(scenarios) > 1:
@@ -2600,7 +2600,7 @@ PROTECTED_ITEM_EXACT = {
     'prisonbottle', 'tealmask', 'droppeditem', 'oaksletter', 'infrarecandy', 'masterball',
     'hm01', 'hm02', 'hm03', 'hm04', 'hm05', 'hm06', 'reinsofunity', 'adamantcrystal',
     'lustrousglobe', 'rustedshield', 'rustedsword', 'ovalcharm', 'shinycharm',
-    # Law 9 Player Item Preservation: never overwrite unique held items on the ground!
+    # Law 12a Player Item Preservation: never overwrite unique held items on the ground!
     'brightpowder', 'stickybarb', 'gripclaw', 'smokeball', 'quickclaw', 'kingsrock', 'razorfang',
     'leftovers', 'blacksludge', 'eviolite', 'rockyhelmet', 'lightclay', 'widelens', 'scopelens',
     'expertbelt', 'muscleband', 'wiseglasses', 'lifeorb', 'focussash', 'shellbell',
@@ -3198,7 +3198,7 @@ def rebuild_pokedex_area_narc(
 
 
 # =============================================================================
-# Law 12: Three-Tier Difficulty Nature / IV / EV Engine (a/0/9/2[1329] 'TR3D')
+# Law 3: Three-Tier Difficulty Nature / IV / EV Engine (a/0/9/2[1329] 'TR3D')
 #   + Legacy Boss Override Sync (a/0/9/2[1272..1328] via AL[4])
 # =============================================================================
 
@@ -3210,13 +3210,13 @@ TR3D_MAGIC = b'TR3D'
 TR3D_TRAINER_COUNT = 1272
 TR3D_STRIDE = 288  # 3 difficulties (Easy=0, Normal=1, Challenge=2) * 6 slots * 16 B
 
-# Story-incompetent trainers (Law 12: intentionally modest/unfocused even late-game)
+# Story-incompetent trainers (Law 3: intentionally modest/unfocused even late-game)
 TR3D_INCOMPETENT_TIDS: frozenset[int] = frozenset({4, 706, 707, 708})  # Bianca (all fights)
 
 # Forced Lv 5 opening starter mirror duel (before the player can catch or buy anything!)
 TR3D_OPENING_DUEL_TIDS: frozenset[int] = frozenset({161, 162, 163})  # Aspertia Hugh #1
 
-# Elite-elite-elite Normal Mode apex trainers (Law 12: ONLY these may have at most 1 perfect Ace mon in Normal!)
+# Elite-elite-elite Normal Mode apex trainers (Law 3: ONLY these may have at most 1 perfect Ace mon in Normal!)
 TR3D_PINNACLE_TIDS: frozenset[int] = frozenset({
     341,   # Unova Champion Iris
     536,   # Unova Champion Iris (Rematch)
@@ -3241,12 +3241,12 @@ TR3D_ICONIC_ROLES: frozenset[str] = frozenset({
 # Dedicated B2W2 Challenge Mode Gym / E4 / Champion trainer IDs (always battled in Challenge Mode)
 TR3D_CHALLENGE_BOSS_TIDS: frozenset[int] = frozenset(range(764, 782))
 
-# Aspertia Trainers' School gauntlet (Law 14 opening checkpoint)
+# Aspertia Trainers' School gauntlet (Law 18a opening checkpoint)
 TR3D_SCHOOL_TIDS: frozenset[int] = frozenset({817, 818, 819, 820, 821})
 
 
 def classify_trainer_tier(tid: int, tr: dict | None = None, max_lv: int = 0) -> str:
-    """Classify any trainer ID into its Law 12 archetype tier."""
+    """Classify any trainer ID into its Law 3 archetype tier."""
     if tid in TR3D_INCOMPETENT_TIDS:
         return 'incompetent'
     if tid in TR3D_OPENING_DUEL_TIDS:
@@ -3270,7 +3270,7 @@ def classify_trainer_tier(tid: int, tr: dict | None = None, max_lv: int = 0) -> 
 
 
 def _easy_tier_params(tier: str, lv_ref: int, is_ace: bool) -> tuple[int, int, int, bool]:
-    """Return (base_iv, key_iv, ev_budget, use_nature) for Easy Mode ('Classic Rules', diff=0) under Law 12.
+    """Return (base_iv, key_iv, ev_budget, use_nature) for Easy Mode ('Classic Rules', diff=0) under Law 3.
 
     Easy Mode uses 0 EVs, gentle IVs (0..12), and neutral natures so story players never face EV-trained walls.
     """
@@ -3313,7 +3313,7 @@ def _easy_tier_params(tier: str, lv_ref: int, is_ace: bool) -> tuple[int, int, i
 
 
 def _normal_tier_params(tier: str, lv_ref: int, is_ace: bool) -> tuple[int, int, int, bool]:
-    """Return (base_iv, key_iv, ev_budget, use_nature) for Normal Mode (diff=1) under Law 12."""
+    """Return (base_iv, key_iv, ev_budget, use_nature) for Normal Mode (diff=1) under Law 3."""
     if tier == 'incompetent':
         if lv_ref <= 50:
             return (10, 10, 0, False)
@@ -3403,7 +3403,7 @@ def _normal_tier_params(tier: str, lv_ref: int, is_ace: bool) -> tuple[int, int,
 
 
 def _challenge_tier_params(tier: str, lv_ref: int, is_ace: bool) -> tuple[int, int, int, bool]:
-    """Return (base_iv, key_iv, ev_budget, use_nature) for Challenge Mode (diff=2) under Law 12."""
+    """Return (base_iv, key_iv, ev_budget, use_nature) for Challenge Mode (diff=2) under Law 3."""
     if tier == 'incompetent':
         if lv_ref <= 50:
             return (18, 22, 160, True)
@@ -3508,7 +3508,7 @@ def compute_trainer_slot_spread(
     zone_off: int | None = None,
     ability_nk: str = '',
 ) -> bytes:
-    """Compute a 16-byte Law 12 (flags, nature, ivs[6], evs[6], 0, 0) record for (slot, diff=0|1|2)."""
+    """Compute a 16-byte Law 3 (flags, nature, ivs[6], evs[6], 0, 0) record for (slot, diff=0|1|2)."""
     pidx = get_personal_entry_idx(n016, sid, form)
     pr = read_personal(bytes(n016.files[pidx]))
 
@@ -3720,7 +3720,7 @@ def compute_boss_slot_override(
     trainer_spec: dict | None = None,
     is_ace: bool = False,
 ) -> bytes:
-    """Compute a 16-byte a/0/9/2 override record using Law 12's unified 3-tier engine."""
+    """Compute a 16-byte a/0/9/2 override record using Law 3's unified 3-tier engine."""
     orig_flags = orig_entry[0] if len(orig_entry) >= 16 else 0x07
     is_shiny = bool(mon['shiny']) if 'shiny' in mon else bool(orig_flags & 8)
     sid = lut.species_id(mon['species'])
@@ -3785,7 +3785,7 @@ def challenge_team(tr):
             raise ValueError(f"Invalid challenge set tr_{tr['id']}")
         party.append({**mon, **edit})
     if party_signature(party) == party_signature(tr['pokemon']):
-        raise ValueError(f"Law 19: tr_{tr['id']} must change a move or held item in Challenge")
+        raise ValueError(f"Law 4: tr_{tr['id']} must change a move or held item in Challenge")
     return {**tr, 'pokemon': party, 'format_flag': 3, 'mode': 'Challenge'}
 
 
@@ -3800,7 +3800,7 @@ def sync_boss_trainer_overrides(
     n012: ndspy.narc.NARC | None = None,
     *, validation_errors: list[str] | None = None,
 ) -> int:
-    """Sync legacy 55 boss overrides (a/0/9/2[1272..1326]) AND build full 1,272x3 Law 12 TR3D table at a/0/9/2[1329]."""
+    """Sync legacy 55 boss overrides (a/0/9/2[1272..1326]) AND build full 1,272x3 Law 3 TR3D table at a/0/9/2[1329]."""
     _z012_buf = bytes(n012.files[0]) if (n012 is not None and n012.files) else b''
     def _zone_off_for_tid(t_spec: dict | None, tid_: int) -> int | None:
         if not _z012_buf:
@@ -3876,7 +3876,7 @@ def sync_boss_trainer_overrides(
         trainers_by_id[dst] = alt
         sources[origin] = dst
 
-    # 2. Build complete 1,272-trainer x 3-difficulty Law 12 TR3D table at a/0/9/2[1329]
+    # 2. Build complete 1,272-trainer x 3-difficulty Law 3 TR3D table at a/0/9/2[1329]
     tr3d = bytearray(struct.pack('<4sHHII', TR3D_MAGIC, 1, TR3D_TRAINER_COUNT, TR3D_STRIDE, 0))
     for tid in range(TR3D_TRAINER_COUNT):
         t = trainers_by_id.get(tid)
@@ -4187,7 +4187,7 @@ def sync_mega_forms(
 
 
 # =============================================================================
-# Non-Mega Alternate Form Learnset & TM Parity (Law 8t)
+# Non-Mega Alternate Form Learnset & TM Parity (Law 5g)
 # =============================================================================
 # Forms explicitly exempt from inheriting Form 0's Redux-added level-up moves / TMs
 # because they have intentionally distinct elemental types or combat roles.
@@ -4240,7 +4240,7 @@ def is_distinct_non_mega_form(
     n018_vanilla: ndspy.narc.NARC,
     lut: BB2Lookup,
 ) -> bool:
-    """Return True iff non-Mega form (sp, fm) is intentionally exempt from Law 8t Form 0 move/TM parity."""
+    """Return True iff non-Mega form (sp, fm) is intentionally exempt from Law 5g Form 0 move/TM parity."""
     sp_name = lut.species_names[sp] if sp < len(lut.species_names) else ''
     if (sp_name, fm) in INTENTIONAL_DISTINCT_FORMS:
         return True
@@ -4275,7 +4275,7 @@ def sync_alternate_forms(
     lut: BB2Lookup,
 ) -> dict:
     """Propagate Redux Form 0 level-up moves, TM01-TM95, and TML1 TM96-TM125 additions onto all
-    non-Mega cosmetic/alternate/mid-battle forms (Law 8t) unless intentionally distinct
+    non-Mega cosmetic/alternate/mid-battle forms (Law 5g) unless intentionally distinct
     (regional forms or explicitly declared in INTENTIONAL_DISTINCT_FORMS).
 
     - Forms whose vanilla learnset was identical to Form 0 receive Redux Form 0's exact learnset.
@@ -4523,7 +4523,7 @@ def patch_static_encounters(n056, static_patches: list[dict], lut: BB2Lookup) ->
 
 
 # =============================================================================
-# Compiled-ROM HM & Zone-Split Reachability Analyzer (Law 8s & Strategy Maps)
+# Compiled-ROM HM & Zone-Split Reachability Analyzer (Law 12c & Strategy Maps)
 # =============================================================================
 # Canonical Unova HM unlock splits in B2W2 / Boundless Black 2 Redux:
 #   Cut (HM01): Split 1 (Virbank City / Complex)
@@ -4868,7 +4868,7 @@ class ZoneHMAnalyzer:
 
 
 # =============================================================================
-# Law 8y: Canonical Logical-Area Map, Base-Stage Catchability, Multi-Area Floor
+# Law 11b: Canonical Logical-Area Map, Base-Stage Catchability, Multi-Area Floor
 # & Anti-Monoculture Constants (all 212 reachable Black 2 encounter tables)
 # =============================================================================
 # 7 unreachable White 2 version-exclusive tables (W2 Reversal Mtn 55..60 & W2 Route 4 105)
@@ -4960,11 +4960,11 @@ ENC_TO_LOGICAL_AREA: dict[int, str] = build_enc_to_logical_area()
 
 LAW8Y_MAX_AREAS_PER_SPECIES: int = 8
 
-# Principled Law 8y-ii Multi-Route Floor (>=2 logical areas) exemptions:
-# Starters (Law 8m), Johto Paradox landmarks, Fossils, Law 8c non-pseudo Ultra-Rares, & 6 Lore Specials.
+# Principled Law 11b-ii Multi-Route Floor (>=2 logical areas) exemptions:
+# Starters (Law 10c), Johto Paradox landmarks, Fossils, Law 9b non-pseudo Ultra-Rares, & 6 Lore Specials.
 LAW8Y_MULTI_AREA_EXEMPT_FAMILIES: frozenset[str] = frozenset(
     norm_key(x) for x in (
-        # 27 Starters (governed by Law 8m)
+        # 27 Starters (governed by Law 10c)
         'Bulbasaur', 'Charmander', 'Squirtle', 'Chikorita', 'Cyndaquil', 'Totodile',
         'Treecko', 'Torchic', 'Mudkip', 'Turtwig', 'Chimchar', 'Piplup',
         'Snivy', 'Tepig', 'Oshawott', 'Chespin', 'Fennekin', 'Froakie',
@@ -4976,19 +4976,19 @@ LAW8Y_MULTI_AREA_EXEMPT_FAMILIES: frozenset[str] = frozenset(
         # 15 Fossil lines
         'Omanyte', 'Kabuto', 'Aerodactyl', 'Lileep', 'Anorith', 'Cranidos', 'Shieldon',
         'Tirtouga', 'Archen', 'Tyrunt', 'Amaura', 'Dracozolt', 'Arctozolt', 'Dracovish', 'Arctovish',
-        # 6 Law 8c non-pseudo Ultra-Rares (all 10 Pseudos satisfy >=2 logical areas!)
+        # 6 Law 9b non-pseudo Ultra-Rares (all 10 Pseudos satisfy >=2 logical areas!)
         'Feebas', 'Larvesta', 'Spiritomb', 'Rotom', 'Zorua', 'Gimmighoul',
         # 6 Lore / Gimmick Specials
         'Unown', 'Smeargle', 'Type: Null', 'Meltan', 'Castform', 'Kecleon',
     )
 )
 
-# Evolving Legendaries/Mythicals exempt from Law 8y-i wild base-stage catchability
+# Evolving Legendaries/Mythicals exempt from Law 11b-i wild base-stage catchability
 LAW8Y_BASE_STAGE_EXEMPT: frozenset[str] = frozenset(
     norm_key(x) for x in ('Cosmog', 'Type: Null', 'Poipole', 'Kubfu', 'Meltan')
 )
 
-# Regional base forms explicitly required by Law 8y-i alongside all Form-0 evolving base stages
+# Regional base forms explicitly required by Law 11b-i alongside all Form-0 evolving base stages
 LAW8Y_REQUIRED_REGIONAL_BASES: tuple[tuple[str, int], ...] = (
     ('Rattata', 1), ('Sandshrew', 1), ('Vulpix', 1), ('Diglett', 1), ('Meowth', 1), ('Meowth', 2),
     ('Growlithe', 1), ('Geodude', 1), ('Ponyta', 1), ('Slowpoke', 1), ("Farfetch'd", 1),
@@ -4999,7 +4999,7 @@ LAW8Y_REQUIRED_REGIONAL_BASES: tuple[tuple[str, int], ...] = (
 
 
 # =============================================================================
-# Law 3 (Battle Facilities): Battle Subway & PWT RNG-Cheese Sanitizer
+# Law 14 (Battle Facilities): Battle Subway & PWT RNG-Cheese Sanitizer
 #   Eliminates BrightPowder, Lax Incense, Quick Claw, King's Rock, Razor Fang,
 #   Double Team, Minimize, Swagger, and OHKO moves across all 6 facility NARCs.
 # =============================================================================
@@ -5068,7 +5068,7 @@ CHARGE = set('solarblade solarbeam phantomforce shadowforce skyattack geomancy s
              'razorwind meteorbeam electroshot freezeshock iceburn fly dig dive bounce'.lower().split())
 
 
-# Law 4d covers duplicate effects and items whose trigger the ability prevents.
+# Law 15b covers duplicate effects and items whose trigger the ability prevents.
 _REDUNDANT_ITEMS = {
     'focussash': {'sturdy'},
     'airballoon': {'levitate', 'eartheater'},
@@ -5170,7 +5170,7 @@ def sanitize_battle_facility_narc(
     n021: ndspy.narc.NARC,
     tm_bit_by_move: dict[int, int] | None = None,
 ) -> tuple[int, int]:
-    """Sanitize Law 3 RNG-cheese items & moves in-place across a 16-byte Battle Subway/PWT NARC.
+    """Sanitize Law 14 RNG-cheese items & moves in-place across a 16-byte Battle Subway/PWT NARC.
 
     Returns (items_replaced, moves_replaced).
     """
@@ -5631,7 +5631,7 @@ def normalize_postgame_challenge_offsets(n012: ndspy.narc.NARC) -> int:
 
 
 # =============================================================================
-# Law 8ae: Zero Unaccounted Unused Abilities & Moves
+# Law 6d: Zero Unaccounted Unused Abilities & Moves
 #   Every non-placeholder ability and move in the ROM must have at least one
 #   playable learner/holder (across a/0/1/6, a/0/6/5[1017] incl. special Megas,
 #   a/0/1/8, TM01-TM199/HM01-HM06, Gen 5 special tutors, and a/1/2/4 egg moves)
@@ -5694,7 +5694,7 @@ def audit_unused_abilities_and_moves(
     ext_tm_map: dict[int, int],
     lut: BB2Lookup,
 ) -> dict:
-    """Audit Law 8ae: every non-placeholder ability & move must either be used by a playable
+    """Audit Law 6d: every non-placeholder ability & move must either be used by a playable
     species/form/Mega or explicitly registered in EXEMPT_UNUSED_ABILITIES / EXEMPT_UNUSED_MOVES,
     with zero stale exemptions.
     """
