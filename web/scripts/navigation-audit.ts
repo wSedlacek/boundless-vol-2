@@ -1,5 +1,6 @@
 // Run against the production build. Route markers keep this matrix in sync with the router.
 import { readFileSync } from 'node:fs';
+import { availableParallelism } from 'node:os';
 import type { Browser, Page } from 'playwright-core';
 import type { Plugin } from 'vite-plus';
 import { auditAnchors } from './anchor-audit.ts';
@@ -116,7 +117,7 @@ async function measure({
     if (readyAt && performance.now() - readyAt >= 600) {
       break;
     }
-  } while (performance.now() - start < 6000);
+  } while (performance.now() - start < 15_000);
   observer.disconnect();
   if (!readyAt || performance.now() - readyAt < 600) {
     issues.add('did not settle at ' + path + ' (at ' + location.pathname + ')');
@@ -149,51 +150,62 @@ const splitHeader: Plugin = {
 
 const runAudit = async (browser: Browser, baseURL: string): Promise<void> => {
   const failures: string[] = [];
+  const queue = [320, 390, 869, 1440];
+  // Avoid starving 2-vCPU CI runners with 4 simultaneous Chromium renderers.
+  const workers = Math.min(queue.length, Math.max(2, Math.floor(availableParallelism() / 2)));
+  const runViewport = async (width: number): Promise<void> => {
+    const page = await browser.newPage({
+      baseURL,
+      viewport: { width, height: width === 869 ? 1040 : 900 },
+      serviceWorkers: 'block',
+    });
+    // Exercise the longer online label even when CI cannot reach the relay.
+    await page.route('https://unova-link.arcanus-studio.workers.dev/health', async (route) => {
+      await new Promise<void>((resolve) => {
+        setTimeout(resolve, 180);
+      });
+      await route.fulfill({ headers: { 'Access-Control-Allow-Origin': '*' }, json: { ok: true } });
+    });
+    await page.goto('/patcher');
+    await page.locator('#vol-patcher .patch-top-hdr').waitFor();
+    await page.evaluate(async () => {
+      await document.fonts.ready;
+    });
+    // Repeat the recorded journey after the profile bundle is already mounted.
+    for (const path of [...routes, '/patcher', '/tools/shiny']) {
+      const menu = width === 869 && path === '/tools/shiny';
+      if (menu) {
+        await page.locator('#tb-tools-btn').click();
+        await page.locator('#tb-tools-pop [data-tool="shiny"]').waitFor();
+      }
+      const issues = await page.evaluate(measure, { path, menu });
+      if (issues.length) {
+        console.error(width, path, issues);
+        failures.push(path);
+      }
+    }
+    // Direct URLs take a separate boot path, including async storage and data loading.
+    for (const path of routes) {
+      await page.goto(path, { waitUntil: 'domcontentloaded' });
+      const issues = await page.evaluate(measure, { path, direct: true });
+      if (issues.length) {
+        console.error(width, 'direct', path, issues);
+        failures.push(path);
+      }
+    }
+    await auditAnchors(page);
+    await auditForms(page);
+    await page.close();
+    console.log(width, routes.length, 'destinations checked via in-app navigation and direct load');
+  };
   await Promise.all(
-    [320, 390, 869, 1440].map(async (width) => {
-      const page = await browser.newPage({
-        baseURL,
-        viewport: { width, height: width === 869 ? 1040 : 900 },
-        serviceWorkers: 'block',
-      });
-      // Exercise the longer online label even when CI cannot reach the relay.
-      await page.route('https://unova-link.arcanus-studio.workers.dev/health', async (route) => {
-        await new Promise<void>((resolve) => {
-          setTimeout(resolve, 180);
-        });
-        await route.fulfill({ headers: { 'Access-Control-Allow-Origin': '*' }, json: { ok: true } });
-      });
-      await page.goto('/patcher');
-      await page.locator('#vol-patcher .patch-top-hdr').waitFor();
-      await page.evaluate(async () => {
-        await document.fonts.ready;
-      });
-      // Repeat the recorded journey after the profile bundle is already mounted.
-      for (const path of [...routes, '/patcher', '/tools/shiny']) {
-        const menu = width === 869 && path === '/tools/shiny';
-        if (menu) {
-          await page.locator('#tb-tools-btn').click();
-          await page.locator('#tb-tools-pop [data-tool="shiny"]').waitFor();
-        }
-        const issues = await page.evaluate(measure, { path, menu });
-        if (issues.length) {
-          console.error(width, path, issues);
-          failures.push(path);
+    Array.from({ length: workers }, async () => {
+      while (queue.length) {
+        const width = queue.shift();
+        if (width !== undefined) {
+          await runViewport(width);
         }
       }
-      // Direct URLs take a separate boot path, including async storage and data loading.
-      for (const path of routes) {
-        await page.goto(path, { waitUntil: 'domcontentloaded' });
-        const issues = await page.evaluate(measure, { path, direct: true });
-        if (issues.length) {
-          console.error(width, 'direct', path, issues);
-          failures.push(path);
-        }
-      }
-      await auditAnchors(page);
-      await auditForms(page);
-      await page.close();
-      console.log(width, routes.length, 'destinations checked via in-app navigation and direct load');
     }),
   );
   if (failures.length) {

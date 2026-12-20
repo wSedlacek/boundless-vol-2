@@ -81,18 +81,19 @@ export function createScrollController(ctx: GuideEngineContext): ScrollControlle
     delete document.documentElement.dataset['pendingProgress'];
     delete document.documentElement.dataset['bootFill'];
     delete document.documentElement.dataset['bootSection'];
-    // A slow reload can spend the entire hold interval laying out the
-    // hidden chapter. Start the timer when the landing becomes visible.
-    if (state.activeAnchor?.isBoot) {
-      state.activeAnchor.until = performance.now() + ANCHOR_HOLD_MS;
-    }
+    // Start hold timers on the first painted frame after reveal so slow initial
+    // layout/paint never consumes the hold window before Frame 0 lands.
+    const bootAnchor = state.activeAnchor?.isBoot ? state.activeAnchor : null;
     const root = document.documentElement;
-    if (root.classList.contains('[overflow-anchor:none]')) {
-      setTimeout(() => root.classList.remove('[overflow-anchor:none]'), ANCHOR_HOLD_MS);
-    }
     delete root.dataset['bootHash'];
     document.querySelector('#chapter-loading')?.remove();
     requestAnimationFrame(() => {
+      if (bootAnchor && state.activeAnchor === bootAnchor) {
+        bootAnchor.until = performance.now() + ANCHOR_HOLD_MS;
+      }
+      if (root.classList.contains('[overflow-anchor:none]')) {
+        setTimeout(() => root.classList.remove('[overflow-anchor:none]'), ANCHOR_HOLD_MS);
+      }
       ctx.virtualizer.flushVisibleLazy();
       requestAnimationFrame(() => {
         document.documentElement.classList.remove('no-trans');
@@ -104,13 +105,9 @@ export function createScrollController(ctx: GuideEngineContext): ScrollControlle
       return false;
     }
     // A measured slot can differ from the final card by a fraction of a
-    // pixel. Keep preceding slots reserved during a deep-link landing.
-    // The first scroll input releases the anchor and resumes mounting.
-    if (
-      state.activeAnchor?.isBoot &&
-      state.activeAnchor.token === state.anchorJumpToken &&
-      performance.now() < state.activeAnchor.until
-    ) {
+    // pixel. Keep preceding slots reserved during a deep-link landing until
+    // the reader scrolls or interacts (which cancels state.activeAnchor).
+    if (state.activeAnchor?.isBoot && state.activeAnchor.token === state.anchorJumpToken) {
       return true;
     }
     if (
@@ -228,6 +225,9 @@ export function createScrollController(ctx: GuideEngineContext): ScrollControlle
     const dt = now - state.lastScrollTs;
     const prevDir = state.scrollDir;
     const wasFast = state.isFastScrolling;
+    if (dy > 2 && state.activeAnchor?.isBoot && !state.isBootHydrating && !state.isAnchorScrolling) {
+      _cancelAnchorAdjust();
+    }
     if (dySigned > 2) {
       state.scrollDir = 1;
     } else if (dySigned < -2) {
@@ -522,6 +522,7 @@ export function createScrollController(ctx: GuideEngineContext): ScrollControlle
     state.activeAnchor = null;
     state.deepLinkPinUntil = 0;
     state.deepLinkPinnedVb = null;
+    document.documentElement.classList.remove('[overflow-anchor:none]');
     if (state.isAnchorScrolling) {
       state.isAnchorScrolling = false;
       requestAnimationFrame(ctx.virtualizer.flushVisibleLazy);
@@ -1905,7 +1906,10 @@ export function createScrollController(ctx: GuideEngineContext): ScrollControlle
             }
             syncHeaderOffsetVar();
             if (anchorEl.isConnected) {
-              window.scrollTo({ top: _computeAnchorY(anchorEl, o), behavior: 'instant' });
+              const targetY = _computeAnchorY(anchorEl, o);
+              window.scrollTo({ top: targetY, behavior: 'instant' });
+              state.lastScrollY = window.scrollY || window.pageYOffset || targetY;
+              state.lastScrollTs = performance.now();
             }
             _finishBootHashReveal();
           });
