@@ -526,11 +526,11 @@ export const PHRASE_DICT: Record<string, LangRow> = {
     es: 'ROM verificada · añade el parche BB2',
     ja: 'ROM検証済 · BB2パッチを追加',
   },
-  'level 1 · main redux (no 3d backgrounds)': {
-    fr: 'Niveau 1 · Redux principal (Sans fonds 3D)',
-    it: 'Livello 1 · Redux principale (Senza sfondi 3D)',
-    es: 'Nivel 1 · Redux principal (Sin fondos 3D)',
-    ja: 'レベル1 · メインRedux (3D背景なし)',
+  'level 1 · main vol. ii (no 3d backgrounds)': {
+    fr: 'Niveau 1 · Vol. II principal (Sans fonds 3D)',
+    it: 'Livello 1 · Vol. II principale (Senza sfondi 3D)',
+    es: 'Nivel 1 · Vol. II principal (Sin fondos 3D)',
+    ja: 'レベル1 · メインVol. II (3D背景なし)',
   },
   'level 2 · full build + 3d backgrounds': {
     fr: 'Niveau 2 · Version complète + Fonds 3D',
@@ -618,7 +618,7 @@ export const PHRASE_DICT: Record<string, LangRow> = {
     es: 'Parche BB2 v1.1.0',
     ja: 'BB2 v1.1.0 パッチ',
   },
-  '+ redux delta': { fr: '+ Delta Redux', it: '+ Delta Redux', es: '+ Delta Redux', ja: '+ Redux差分' },
+  '+ vol. ii delta': { fr: '+ Delta Vol. II', it: '+ Delta Vol. II', es: '+ Delta Vol. II', ja: '+ Vol. II差分' },
   'no-3d build': { fr: 'Build sans 3D', it: 'Build senza 3D', es: 'Build sin 3D', ja: '3Dなしビルド' },
   '3-way merge delta': {
     fr: 'Delta fusion 3 voies',
@@ -626,11 +626,11 @@ export const PHRASE_DICT: Record<string, LangRow> = {
     es: 'Delta fusión 3 vías',
     ja: '3ウェイ統合差分',
   },
-  'full redux + 3d bgs': {
-    fr: 'Redux complet + Fonds 3D',
-    it: 'Redux completo + Sfondi 3D',
-    es: 'Redux completo + Fondos 3D',
-    ja: '完全版Redux + 3D背景',
+  'full vol. ii + 3d bgs': {
+    fr: 'Vol. II complet + Fonds 3D',
+    it: 'Vol. II completo + Sfondi 3D',
+    es: 'Vol. II completo + Fondos 3D',
+    ja: '完全版Vol. II + 3D背景',
   },
   'use custom local patch →': {
     fr: 'Utiliser un patch local →',
@@ -972,6 +972,192 @@ export const PHRASE_DICT: Record<string, LangRow> = {
     es: 'Filtrar objeto o Pokémon…',
     ja: 'どうぐ・ポケモンで絞り込み…',
   },
+  // Cover & Obsidian v2 Walkthrough Chrome
+  'unova & johto · field edition': {
+    fr: 'UNYS & JOHTO · ÉDITION DE TERRAIN',
+    it: 'UNIMA & JOHTO · EDIZIONE DA CAMPO',
+    es: 'TESELIA & JOHTO · EDICIÓN DE CAMPO',
+    ja: 'イッシュ＆ジョウト · フィールド版',
+  },
+  'follow the walkthrough from aspertia city to mt. silver. explore route maps, find seasonal encounters, and plan your team for all 16 badges.':
+    {
+      fr: 'Suivez le guide de Pavonnay au Mont Argenté. Explorez les cartes des routes, trouvez les rencontres saisonnières et préparez votre équipe pour les 16 badges.',
+      it: 'Segui la guida da Alisopoli al Monte Argento. Esplora le mappe dei percorsi, trova gli incontri stagionali e prepara la tua squadra per tutte e 16 le medaglie.',
+      es: 'Sigue la guía desde Ciudad Engobe hasta el Monte Plateado. Explora mapas de rutas, descubre encuentros estacionales y planifica tu equipo para las 16 medallas.',
+      ja: 'ヒオウギシティからシロガネやままで攻略ガイドを進めよう。ルートマップを探索し、季節ごとの出現ポケモンを見つけ、全16バッジに向けてパーティを編成しよう。',
+    },
+  'start guide': { fr: 'Ouvrir le guide', it: 'Avvia guida', es: 'Iniciar guía', ja: 'ガイドを開始' },
+  'start walkthrough': {
+    fr: 'Commencer le guide',
+    it: 'Inizia la guida',
+    es: 'Comenzar guía',
+    ja: '攻略を始める',
+  },
+  'walkthrough quick shortcuts': {
+    fr: 'Raccourcis rapides du guide',
+    it: 'Scorciatoie rapide della guida',
+    es: 'Accesos rápidos de la guía',
+    ja: '攻略クイックショートカット',
+  },
+  'loading guide section…': {
+    fr: 'Chargement de la section…',
+    it: 'Caricamento della sezione…',
+    es: 'Cargando sección de la guía…',
+    ja: 'ガイドのセクションを読み込み中…',
+  },
+  'no cap': { fr: 'SANS LIMITE', it: 'SENZA LIMITE', es: 'SIN LÍMITE', ja: '上限なし' },
+  'no cap · easy': {
+    fr: 'SANS LIMITE · FACILE',
+    it: 'SENZA LIMITE · FACILE',
+    es: 'SIN LÍMITE · FÁCIL',
+    ja: '上限なし · イージー',
+  },
+  defeated: { fr: 'Vaincu', it: 'Sconfitto', es: 'Derrotado', ja: '撃破済' },
+  scouting: { fr: 'Analyse', it: 'Analisi', es: 'Análisis', ja: '偵察' },
+  dossier: { fr: 'Dossier', it: 'Dossier', es: 'Dossier', ja: '詳細' },
+  'dossier & lore': { fr: 'Dossier & Lore', it: 'Dossier e storia', es: 'Dossier e historia', ja: '詳細・背景' },
+  'arena · briefing': { fr: 'Arène · Briefing', it: 'Arena · Briefing', es: 'Arena · Resumen', ja: '戦場・概要' },
+  'reward · unlock': {
+    fr: 'Récompense · Déblocage',
+    it: 'Ricompensa · Sblocco',
+    es: 'Recompensa · Desbloqueo',
+    ja: '報酬・解放',
+  },
+  'speed tiers (spe)': {
+    fr: 'PALIERS DE VITESSE (VIT)',
+    it: 'FASCE VELOCITÀ (VEL)',
+    es: 'NIVELES DE VELOCIDAD (VEL)',
+    ja: '素早さライン (SPE)',
+  },
+  'offense & gear': {
+    fr: 'ATTAQUE & ÉQUIPEMENT',
+    it: 'ATTACCO E STRUMENTI',
+    es: 'OFENSIVA Y EQUIPO',
+    ja: '攻撃構成・持ち物',
+  },
+  'damage split': {
+    fr: 'RÉPARTITION DES DÉGÂTS',
+    it: 'RIPARTIZIONE DANNI',
+    es: 'REPARTO DE DAÑO',
+    ja: '物理・特殊比率',
+  },
+  'incoming coverage': {
+    fr: 'COUVERTURE ADVERSE',
+    it: 'COPERTURA AVVERSARIA',
+    es: 'COBERTURA ENEMIGA',
+    ja: '相手の技範囲',
+  },
+  'items & abilities': {
+    fr: 'OBJETS & TALENTS',
+    it: 'STRUMENTI E ABILITÀ',
+    es: 'OBJETOS Y HABILIDADES',
+    ja: '持ち物・特性',
+  },
+  prep: { fr: 'PRÉPA', it: 'PREP', es: 'PREP', ja: '準備' },
+  'key picks': { fr: 'CHOIX CLÉS', it: 'SCELTE CHIAVE', es: 'ELECCIONES CLAVE', ja: '注目ポケモン' },
+  gameplan: { fr: 'PLAN DE JEU', it: 'STRATEGIA', es: 'PLAN DE COMBATE', ja: '立ち回り' },
+  'counterplay picks': {
+    fr: 'CONTRES RECOMMANDÉS',
+    it: 'COUNTER CONSIGLIATI',
+    es: 'COUNTERS RECOMENDADOS',
+    ja: '対策おすすめ',
+  },
+  'battle profile & gameplan': {
+    fr: 'Profil de combat & Stratégie',
+    it: 'Profilo lotta e strategia',
+    es: 'Perfil de combate y estrategia',
+    ja: 'バトル構成・攻略プラン',
+  },
+  'battle progression': {
+    fr: 'Progression de combat',
+    it: 'Progressione lotta',
+    es: 'Progreso de combate',
+    ja: 'バトル進行',
+  },
+  'special battle': { fr: 'Combat spécial', it: 'Lotta speciale', es: 'Combate especial', ja: 'スペシャルバトル' },
+  'boundless encounter': {
+    fr: 'RENCONTRE BOUNDLESS',
+    it: 'INCONTRO BOUNDLESS',
+    es: 'ENCUENTRO BOUNDLESS',
+    ja: 'バウンドレス・イベント戦',
+  },
+  'kanto cameo': { fr: 'CAMÉO KANTO', it: 'CAMEO KANTO', es: 'CAMEO KANTO', ja: 'カントーゲスト' },
+  'johto cameo': { fr: 'CAMÉO JOHTO', it: 'CAMEO JOHTO', es: 'CAMEO JOHTO', ja: 'ジョウトゲスト' },
+  'hoenn cameo': { fr: 'CAMÉO HOENN', it: 'CAMEO HOENN', es: 'CAMEO HOENN', ja: 'ホウエンゲスト' },
+  'sinnoh cameo': { fr: 'CAMÉO SINNOH', it: 'CAMEO SINNOH', es: 'CAMEO SINNOH', ja: 'シンオウゲスト' },
+  'kalos cameo': { fr: 'CAMÉO KALOS', it: 'CAMEO KALOS', es: 'CAMEO KALOS', ja: 'カロスゲスト' },
+  'alola cameo': { fr: 'CAMÉO ALOLA', it: 'CAMEO ALOLA', es: 'CAMEO ALOLA', ja: 'アローラゲスト' },
+  'galar cameo': { fr: 'CAMÉO GALAR', it: 'CAMEO GALAR', es: 'CAMEO GALAR', ja: 'ガラルゲスト' },
+  'paldea cameo': { fr: 'CAMÉO PALDEA', it: 'CAMEO PALDEA', es: 'CAMEO PALDEA', ja: 'パルデアゲスト' },
+  'unova cameo': { fr: 'CAMÉO UNYS', it: 'CAMEO UNIMA', es: 'CAMEO TESELIA', ja: 'イッシュゲスト' },
+  'story event': { fr: 'ÉVÉNEMENT HISTOIRE', it: 'EVENTO STORIA', es: 'EVENTO DE HISTORIA', ja: 'ストーリーイベント' },
+  'mega stone': { fr: 'MÉGA-GEMME', it: 'MEGAPIETRA', es: 'MEGAPEDRA', ja: 'メガストーン' },
+  'legendary climax': {
+    fr: 'SOMMET LÉGENDAIRE',
+    it: 'CLIMAX LEGGENDARIO',
+    es: 'CLÍMAX LEGENDARIO',
+    ja: '伝説イベント',
+  },
+  'stats & moves': { fr: 'STATS & CAPACITÉS', it: 'STATS E MOSSE', es: 'STATS Y MOVS', ja: '種族値・技構成' },
+  'switch your starter above to inspect their matching teams.': {
+    fr: 'Changez votre starter ci-dessus pour voir leurs équipes correspondantes.',
+    it: 'Cambia il tuo starter qui sopra per vedere le loro squadre corrispondenti.',
+    es: 'Cambia tu inicial arriba para ver sus equipos correspondientes.',
+    ja: '上で最初のパートナーを切り替えると対応するパーティを確認できます。',
+  },
+  'switch your starter above to inspect the matching team branch.': {
+    fr: 'Changez votre starter ci-dessus pour voir la variante d’équipe correspondante.',
+    it: 'Cambia il tuo starter qui sopra per vedere la variante della squadra corrispondente.',
+    es: 'Cambia tu inicial arriba para ver la variante de equipo correspondiente.',
+    ja: '上で最初のパートナーを切り替えると対応する分岐パーティを確認できます。',
+  },
+  'zoom map': { fr: 'Agrandir la carte', it: 'Ingrandisci mappa', es: 'Ampliar mapa', ja: 'マップを拡大' },
+  'interior map': { fr: 'Carte intérieure', it: 'Mappa interna', es: 'Mapa interior', ja: '屋内マップ' },
+  'open interior map': {
+    fr: 'Ouvrir la carte intérieure',
+    it: 'Apri mappa interna',
+    es: 'Abrir mapa interior',
+    ja: '屋内マップを開く',
+  },
+  'gym leader': { fr: 'Champion d’Arène', it: 'Capopalestra', es: 'Líder de Gimnasio', ja: 'ジムリーダー' },
+  'choose 1': { fr: 'Choisissez-en 1', it: 'Scegline 1', es: 'Elige 1', ja: '1匹選択' },
+  'acc.': { fr: 'Préc.', it: 'Prec.', es: 'Prec.', ja: '命中' },
+  lobby: { fr: 'Hall', it: 'Ingresso', es: 'Vestíbulo', ja: 'ロビー' },
+  bag: { fr: 'Sac', it: 'Borsa', es: 'Mochila', ja: 'バッグ' },
+  'key items': { fr: 'Objets Rares', it: 'Strumenti Base', es: 'Objetos Clave', ja: 'たいせつなもの' },
+  'bag · key items': {
+    fr: 'Sac · Objets Rares',
+    it: 'Borsa · Strumenti Base',
+    es: 'Mochila · Objetos Clave',
+    ja: 'バッグ · たいせつなもの',
+  },
+  'x · bag': { fr: 'X · SAC', it: 'X · BORSA', es: 'X · MOCHILA', ja: 'X · バッグ' },
+  'bag auto-sort': {
+    fr: 'TRI AUTO DU SAC',
+    it: 'ORDINA BORSA AUTO',
+    es: 'AUTO-ORDEN MOCHILA',
+    ja: 'バッグ自動並び替え',
+  },
+  'moveset & team': {
+    fr: 'CAPACITÉS & ÉQUIPE',
+    it: 'MOSSE E SQUADRA',
+    es: 'MOVIMIENTOS Y EQUIPO',
+    ja: '技構成・パーティ',
+  },
+  '1v1 mirror test': { fr: 'Duel miroir 1v1', it: 'Sfida speculare 1v1', es: 'Duelo espejo 1v1', ja: '1対1ミラー戦' },
+  'which unova starter did you pick?': {
+    fr: 'Quel starter d’Unys avez-vous choisi ?',
+    it: 'Quale starter di Unima hai scelto?',
+    es: '¿Qué inicial de Teselia elegiste?',
+    ja: '最初のパートナーにどのポケモンを選びましたか？',
+  },
+  'pick your starter once to reveal the exact opposing team and counterplay across every rival battle in the guide.': {
+    fr: 'Choisissez votre starter une seule fois pour révéler l’équipe adverse exacte et les contres de chaque combat contre le rival dans le guide.',
+    it: 'Scegli il tuo starter una sola volta per mostrare la squadra avversaria esatta e i counter in ogni lotta con il rivale nella guida.',
+    es: 'Elige tu inicial una vez para revelar el equipo rival exacto y la estrategia en cada combate contra tu rival de la guía.',
+    ja: '最初のパートナーを一度選ぶと、ガイド内のすべてのライバル戦の相手パーティと対策が自動で表示されます。',
+  },
+  'supply files': { fr: 'Fournir les fichiers', it: 'Fornisci i file', es: 'Aportar archivos', ja: 'ファイルを指定' },
 };
 
 type NonEnGuideLang = Exclude<GuideLang, 'en'>;
@@ -1356,6 +1542,279 @@ export function translatePattern(raw: string, lang: NonEnGuideLang): string | nu
     const dn = statMap[m[2] ?? '']?.[lang] || (m[2] ?? '');
 
     return m[3] ? `+${up} / −${dn} · ${m[3]}` : `+${up} / −${dn}`;
+  }
+
+  // Obsidian v2 difficulty caps & pills: "NORMAL 13", "CHALLENGE 18", "EASY 19", "CAP LV 18 · CHALLENGE"
+  const diffLblMap: Readonly<Record<'easy' | 'normal' | 'challenge', Record<NonEnGuideLang, string>>> = {
+    easy: { fr: 'FACILE', it: 'FACILE', es: 'FÁCIL', ja: 'イージー' },
+    normal: { fr: 'NORMAL', it: 'NORMALE', es: 'NORMAL', ja: 'ノーマル' },
+    challenge: { fr: 'CHALLENGE', it: 'SFIDA', es: 'DESAFÍO', ja: 'チャレンジ' },
+  };
+  if ((m = /^(EASY|NORMAL|CHALLENGE)\s+(\d+)$/i.exec(s))) {
+    const key = (m[1] ?? '').toLowerCase() as 'easy' | 'normal' | 'challenge';
+    return `${diffLblMap[key][lang]} ${m[2]}`;
+  }
+  if ((m = /^CAP\s+LV\.?\s*(\d+)\s*·\s*(EASY|NORMAL|CHALLENGE)$/i.exec(s))) {
+    const key = (m[2] ?? '').toLowerCase() as 'easy' | 'normal' | 'challenge';
+    const capPfx: Record<NonEnGuideLang, string> = {
+      fr: `LIMITE NIV. ${m[1]}`,
+      it: `LIMITE LV ${m[1]}`,
+      es: `LÍMITE NV. ${m[1]}`,
+      ja: `上限 LV ${m[1]}`,
+    };
+    return `${capPfx[lang]} · ${diffLblMap[key][lang]}`;
+  }
+
+  // "GYM 01"
+  if ((m = /^GYM\s+(\d+)$/i.exec(s))) {
+    const pfx: Record<NonEnGuideLang, string> = { fr: 'ARÈNE', it: 'PALESTRA', es: 'GIMNASIO', ja: 'ジム' };
+    return `${pfx[lang]} ${m[1]}`;
+  }
+
+  // "ATLAS · #27" / "SECTOR 27 · PIXEL ATLAS"
+  if ((m = /^ATLAS\s*·\s*#(\d+)$/i.exec(s))) {
+    return lang === 'ja' ? `アトラス · #${m[1]}` : `ATLAS · #${m[1]}`;
+  }
+  if ((m = /^SECTOR\s+(\d+)\s*·\s*PIXEL ATLAS$/i.exec(s))) {
+    const map: Record<NonEnGuideLang, string> = {
+      fr: `SECTEUR ${m[1]} · ATLAS PIXEL`,
+      it: `SETTORE ${m[1]} · ATLANTE PIXEL`,
+      es: `SECTOR ${m[1]} · ATLAS PÍXEL`,
+      ja: `セクター ${m[1]} · ピクセルマップ`,
+    };
+    return map[lang];
+  }
+
+  // "0 / 4 DONE"
+  if ((m = /^(\d+)\s*\/\s*(\d+)\s+DONE$/i.exec(s))) {
+    const suf: Record<NonEnGuideLang, string> = { fr: 'FAITS', it: 'FATTI', es: 'HECHOS', ja: '完了' };
+    return `${m[1]} / ${m[2]} ${suf[lang]}`;
+  }
+
+  // "FASTEST · 24 SPE"
+  if ((m = /^FASTEST\s*·\s*(\d+)\s*SPE$/i.exec(s))) {
+    const map: Record<NonEnGuideLang, string> = {
+      fr: `PLUS RAPIDE · ${m[1]} VIT`,
+      it: `PIÙ VELOCE · ${m[1]} VEL`,
+      es: `MÁS RÁPIDO · ${m[1]} VEL`,
+      ja: `最速 · 素早さ ${m[1]}`,
+    };
+    return map[lang];
+  }
+
+  // "2 MONS" / "TACTICAL ROSTER · 2 MONS"
+  if ((m = /^(\d+)\s+MONS?$/i.exec(s))) {
+    return lang === 'ja' ? `${m[1]}匹` : `${m[1]} POKÉMON`;
+  }
+  if ((m = /^TACTICAL ROSTER\s*·\s*(\d+)\s+MONS?$/i.exec(s))) {
+    const map: Record<NonEnGuideLang, string> = {
+      fr: `ÉQUIPE TACTIQUE · ${m[1]} POKÉMON`,
+      it: `SQUADRA TATTICA · ${m[1]} POKÉMON`,
+      es: `EQUIPO TÁCTICO · ${m[1]} POKÉMON`,
+      ja: `相手パーティ構成 · ${m[1]}匹`,
+    };
+    return map[lang];
+  }
+
+  // "3 PLANS · ACCORDION" / "1 PLAN · ACCORDION"
+  if ((m = /^(\d+)\s+PLANS?\s*·\s*ACCORDION$/i.exec(s))) {
+    const n = m[1] ?? '';
+    const map: Record<NonEnGuideLang, string> = {
+      fr: `${n} PLAN${n === '1' ? '' : 'S'} · DÉPLIABLE`,
+      it: `${n} PIAN${n === '1' ? 'O' : 'I'} · ESPANDIBILE`,
+      es: `${n} PLAN${n === '1' ? '' : 'ES'} · DESPLEGABLE`,
+      ja: `${n}プラン · 展開式`,
+    };
+    return map[lang];
+  }
+
+  // "2 PICKS" / "1 PICK"
+  if ((m = /^(\d+)\s+PICKS?$/i.exec(s))) {
+    const n = m[1] ?? '';
+    const map: Record<NonEnGuideLang, string> = {
+      fr: `${n} CHOIX`,
+      it: `${n} SCELT${n === '1' ? 'A' : 'E'}`,
+      es: `${n} OPCI${n === '1' ? 'ÓN' : 'ONES'}`,
+      ja: `おすすめ ${n}体`,
+    };
+    return map[lang];
+  }
+
+  // "· Lv 18 Cap Unlock" / "Lv 18 Cap Unlock"
+  if ((m = /^(·\s*)?Lv\.?\s*(\d+)\s+Cap\s+Unlock$/i.exec(s))) {
+    const dot = m[1] ? '· ' : '';
+    const map: Record<NonEnGuideLang, string> = {
+      fr: `${dot}Débloque limite Niv. ${m[2]}`,
+      it: `${dot}Sblocca limite Lv ${m[2]}`,
+      es: `${dot}Desbloquea límite Nv. ${m[2]}`,
+      ja: `${dot}Lv ${m[2]} 上限解放`,
+    };
+    return map[lang];
+  }
+
+  // "3 Choices · Lv 5" / "Gift moves · Lv 5"
+  if ((m = /^(\d+)\s+Choices?\s*·\s*Lv\.?\s*(\d+)$/i.exec(s))) {
+    const map: Record<NonEnGuideLang, string> = {
+      fr: `${m[1]} choix · Niv. ${m[2]}`,
+      it: `${m[1]} scelte · Lv ${m[2]}`,
+      es: `${m[1]} opciones · Nv. ${m[2]}`,
+      ja: `${m[1]}体から選択 · Lv ${m[2]}`,
+    };
+    return map[lang];
+  }
+  if ((m = /^Gift moves\s*·\s*Lv\.?\s*(\d+)$/i.exec(s))) {
+    const map: Record<NonEnGuideLang, string> = {
+      fr: `Capacités du cadeau · Niv. ${m[1]}`,
+      it: `Mosse regalo · Lv ${m[1]}`,
+      es: `Movimientos del regalo · Nv. ${m[1]}`,
+      ja: `受取時の技 · Lv ${m[1]}`,
+    };
+    return map[lang];
+  }
+
+  // "RIVAL BATTLE #1"
+  if ((m = /^RIVAL BATTLE\s*#(\d+)$/i.exec(s))) {
+    const map: Record<NonEnGuideLang, string> = {
+      fr: `COMBAT RIVAL #${m[1]}`,
+      it: `LOTTA RIVALE #${m[1]}`,
+      es: `COMBATE RIVAL #${m[1]}`,
+      ja: `ライバル戦 #${m[1]}`,
+    };
+    return map[lang];
+  }
+
+  // "2 Floors" / "1 Item · 2 Floors"
+  if ((m = /^(\d+)\s+Floors?$/i.exec(s))) {
+    const n = m[1] ?? '';
+    const map: Record<NonEnGuideLang, string> = {
+      fr: `${n} étage${n === '1' ? '' : 's'}`,
+      it: `${n} pian${n === '1' ? 'o' : 'i'}`,
+      es: `${n} planta${n === '1' ? '' : 's'}`,
+      ja: `${n}フロア`,
+    };
+    return map[lang];
+  }
+  if ((m = /^(\d+)\s+Items?\s*·\s*(\d+)\s+Floors?$/i.exec(s))) {
+    const items = m[1] ?? '';
+    const floors = m[2] ?? '';
+    const map: Record<NonEnGuideLang, string> = {
+      fr: `${items} objet${items === '1' ? '' : 's'} · ${floors} étage${floors === '1' ? '' : 's'}`,
+      it: `${items} strument${items === '1' ? 'o' : 'i'} · ${floors} pian${floors === '1' ? 'o' : 'i'}`,
+      es: `${items} objeto${items === '1' ? '' : 's'} · ${floors} planta${floors === '1' ? '' : 's'}`,
+      ja: `道具 ${items}個 · ${floors}フロア`,
+    };
+    return map[lang];
+  }
+
+  // Atlas Key band headers with counts: "Buildings & Interiors (7)", "Trainers (3)", "Stairs, Floors & Rooms (1)"
+  if (
+    (m =
+      /^(Buildings & Interiors|Trainers|Stairs, Floors & Rooms|Items|Events|Encounters|Wild Encounters|Gifts & Trades)\s*\((\d+)\)$/i.exec(
+        s,
+      ))
+  ) {
+    const hdrMap: Readonly<Record<string, Record<NonEnGuideLang, string>>> = {
+      'buildings & interiors': {
+        fr: 'Bâtiments & Intérieurs',
+        it: 'Edifici e Interni',
+        es: 'Edificios e Interiores',
+        ja: '建物・施設',
+      },
+      trainers: { fr: 'Dresseurs', it: 'Allenatori', es: 'Entrenadores', ja: 'トレーナー' },
+      'stairs, floors & rooms': {
+        fr: 'Escaliers, Étages & Salles',
+        it: 'Scale, Piani e Stanze',
+        es: 'Escaleras, Plantas y Salas',
+        ja: '階段・フロア・部屋',
+      },
+      items: { fr: 'Objets', it: 'Strumenti', es: 'Objetos', ja: 'どうぐ' },
+      events: { fr: 'Événements', it: 'Eventi', es: 'Eventos', ja: 'イベント' },
+      encounters: { fr: 'Rencontres', it: 'Incontri', es: 'Encuentros', ja: '出現ポケモン' },
+      'wild encounters': {
+        fr: 'Rencontres sauvages',
+        it: 'Incontri selvatici',
+        es: 'Encuentros salvajes',
+        ja: '野生のポケモン',
+      },
+      'gifts & trades': {
+        fr: 'Cadeaux & Échanges',
+        it: 'Regali e Scambi',
+        es: 'Regalos e Intercambios',
+        ja: 'ギフト・交換',
+      },
+    };
+    const key = (m[1] ?? '').toLowerCase();
+    const tr = hdrMap[key]?.[lang];
+    if (tr) {
+      return `${tr} (${m[2]})`;
+    }
+  }
+
+  // Pokédex filter counters & card snippets: "Retyped (240)", "Buffed/Edited (1260)", "Showing 40 of 1,372 forms", "· 23 Mvs"
+  if ((m = /^Retyped\s*\((\d+)\)$/i.exec(s))) {
+    const map: Record<NonEnGuideLang, string> = {
+      fr: `Type modifié (${m[1]})`,
+      it: `Tipo cambiato (${m[1]})`,
+      es: `Tipo cambiado (${m[1]})`,
+      ja: `タイプ変更 (${m[1]})`,
+    };
+    return map[lang];
+  }
+  if ((m = /^Buffed\/Edited\s*\((\d+)\)$/i.exec(s))) {
+    const map: Record<NonEnGuideLang, string> = {
+      fr: `Améliorés / Modifiés (${m[1]})`,
+      it: `Potenziati / Modificati (${m[1]})`,
+      es: `Mejorados / Editados (${m[1]})`,
+      ja: `強化・調整済 (${m[1]})`,
+    };
+    return map[lang];
+  }
+  if ((m = /^Showing\s+([\d,]+)\s+of\s+([\d,]+)\s+forms$/i.exec(s))) {
+    const map: Record<NonEnGuideLang, string> = {
+      fr: `Affichage de ${m[1]} sur ${m[2]} formes`,
+      it: `${m[1]} di ${m[2]} forme mostrate`,
+      es: `Mostrando ${m[1]} de ${m[2]} formas`,
+      ja: `${m[2]}フォルム中 ${m[1]}件を表示`,
+    };
+    return map[lang];
+  }
+  if ((m = /^·\s*(\d+)\s+Mvs$/i.exec(s))) {
+    const map: Record<NonEnGuideLang, string> = {
+      fr: `· ${m[1]} cap.`,
+      it: `· ${m[1]} mosse`,
+      es: `· ${m[1]} movs`,
+      ja: `· 技${m[1]}`,
+    };
+    return map[lang];
+  }
+
+  // Patcher status helpers
+  if ((m = /^Expected\s+([\d.]+\s*MB)\s*·\s*Required for all official builds$/i.exec(s))) {
+    const map: Record<NonEnGuideLang, string> = {
+      fr: `Attendu ${m[1]} · Requis pour toutes les versions officielles`,
+      it: `Attesi ${m[1]} · Richiesto per tutte le build ufficiali`,
+      es: `Esperado ${m[1]} · Obligatorio para todas las compilaciones oficiales`,
+      ja: `想定サイズ ${m[1]} · すべての公式ビルドに必須`,
+    };
+    return map[lang];
+  }
+  if ((m = /^Waiting for\s+(.+)$/i.exec(s))) {
+    const map: Record<NonEnGuideLang, string> = {
+      fr: `En attente de ${m[1]}`,
+      it: `In attesa di ${m[1]}`,
+      es: `Esperando ${m[1]}`,
+      ja: `${m[1]} を待機中`,
+    };
+    return map[lang];
+  }
+  if ((m = /^Select or drop your\s+(.+?)\s+in Step\s+(\d+)\s+first\.$/i.exec(s))) {
+    const map: Record<NonEnGuideLang, string> = {
+      fr: `Sélectionnez ou déposez d’abord votre ${m[1]} à l’étape ${m[2]}.`,
+      it: `Seleziona o trascina prima ${m[1]} al passaggio ${m[2]}.`,
+      es: `Selecciona o suelta primero tu ${m[1]} en el paso ${m[2]}.`,
+      ja: `先にステップ${m[2]}で ${m[1]} を選択またはドロップしてください。`,
+    };
+    return map[lang];
   }
 
   return null;

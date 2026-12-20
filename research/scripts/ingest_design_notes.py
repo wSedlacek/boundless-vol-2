@@ -91,7 +91,7 @@ DESIGN_NOTES = [
      'Silver keeps Golbat all the way through Victory Road (Lv45) because he views Pokemon purely as tools; only in his post-redemption Mt. Moon rematch (Lv64) does it evolve into Crobat@Leftovers, encoding character growth directly in his roster alongside Giovanni-echoing Larvitar -> Tyranitar.',
      'https://github.com/cRz-Shadows/Pokemon_Crystal_Legacy', 'rom_analysis'),
 
-    # BB2 Redux & RenPlat — Signature Synergy & Character Identity
+    # BB2 Vol. II & RenPlat — Signature Synergy & Character Identity
     ('bb2_redux_1_4', 'trainers', 'Elesa 5x Volt Switch runway strut & Colress artificial/tech roster',
      'Elesa equips all 5 mons with Volt Switch (Emolga@Flying Gem, Ampharos@Shuca, Lanturn@Air Balloon, Electabuzz@Life Orb, Zebstrika@White Herb Overheat) turning her fashion runway into a literal tag-out momentum exam; Colress uses strictly cybernetic/magnetic/alien-tech mons (Magnezone, Rotom, Metagross, Porygon-Z, Klinklang, Beheeyem).',
      'https://github.com/hzla/Dynamic-Calc/blob/master/backups/bb2redux1-4.json', 'rom_analysis'),

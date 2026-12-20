@@ -1,5 +1,8 @@
+import { existsSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { describe, expect, test } from 'bun:test';
-import { BASE, esc, getSpriteNetworkUrl, replaceUiEmojis } from '../src/lib/assets';
+import { BASE, esc, getSpriteNetworkUrl, ITEM_ICONS, replaceUiEmojis } from '../src/lib/assets';
 import { normalizeKey } from '../src/lib/text-utils';
 
 describe('normalizeKey', () => {
@@ -122,5 +125,45 @@ describe('getSpriteNetworkUrl', () => {
     expect(getSpriteNetworkUrl('shiny', '')).toBe('');
     expect(getSpriteNetworkUrl('tr', '')).toBe('');
     expect(getSpriteNetworkUrl('items', '')).toBe('');
+  });
+});
+
+describe('ITEM_ICONS', () => {
+  test('resolves linkingcord to a bundled asset rather than a missing public/items path', () => {
+    const iconUrl = ITEM_ICONS['linkingcord'] ?? '';
+    expect(iconUrl).toBeTruthy();
+    expect(iconUrl.startsWith(`${BASE}items/`)).toBe(false);
+    expect(getSpriteNetworkUrl('items', 'linkingcord')).toBe(iconUrl);
+  });
+
+  test('every exposed ITEM_ICONS key maps to an existing public sprite or bundled asset', () => {
+    const webRoot = fileURLToPath(new URL('..', import.meta.url));
+    const publicItemsDir = resolve(webRoot, 'public/items');
+    const missing: Array<string> = [];
+
+    for (const key of Object.keys(ITEM_ICONS)) {
+      const url = ITEM_ICONS[key];
+      if (!url) {
+        missing.push(key);
+        continue;
+      }
+
+      const publicPrefix = `${BASE}items/`;
+      if (url.startsWith(publicPrefix)) {
+        const filename = url.slice(publicPrefix.length).split('?')[0] ?? '';
+        if (!existsSync(resolve(publicItemsDir, filename))) {
+          missing.push(`${key} -> ${url}`);
+        }
+      } else if (
+        !url.startsWith('data:') &&
+        !url.startsWith('blob:') &&
+        !existsSync(url) &&
+        !existsSync(resolve(webRoot, url.replace(/^\//, '').split('?')[0] ?? ''))
+      ) {
+        missing.push(`${key} -> ${url}`);
+      }
+    }
+
+    expect(missing).toEqual([]);
   });
 });

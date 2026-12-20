@@ -1,6 +1,6 @@
 # Boundless Enemy AI
 
-How Layer 1 (and Redux, which shares Layer 1 AI) chooses moves and switches.
+How Layer 1 (and Vol. II, which shares Layer 1 AI) chooses moves and switches.
 Sources: `nds/payload/battle_ai.c`, `shared/battle_ai_policy.c`, native scripts `a/1/6/9`,
 feature registry in `tools/nds/patch_features.py` (`battle_ai`).
 
@@ -26,12 +26,12 @@ when a move is wasted, which bench mon looks best after hazards). Tracked builds
 keep `a/1/6/9` native; they do not ship foreign AI bytecode.
 
 **Not this system:** Battle Scan (player UI), trainer team data / TR3D, bag and
-Set-mode difficulty rules, or Redux ability modernization.
+Set-mode difficulty rules, or Vol. II ability modernization.
 
 ## Fourteen battle AI laws
 
-These rules apply to the shared Enhanced and Redux hooks. They are separate
-from the Redux content laws. The [host scenarios](../../tests/native/battle_ai_strategy.c)
+These rules apply to the shared Vol. I and Vol. II hooks. They are separate
+from the Vol. II content laws. The [host scenarios](../../tests/native/battle_ai_strategy.c)
 exercise the same C decisions as the ROM with controlled engine responses.
 [Policy tests](../../tests/nds/test_battle_ai_policy.py) run under `make ci-nds`.
 `make dev` also verifies both compiled ROMs.
@@ -102,7 +102,7 @@ The extension must end by overlay 29 at `0x021922C0`. The ROM verifier
 compares the entire extension and checks the original trainer getters.
 `NOCROSSREFS_TO` prevents permanent code and data from referencing this
 temporary section. The switch hooks, shared damage code and battle memory
-stay resident. ArenaLo and Heap 1 keep their addresses. Redux ability handlers
+stay resident. ArenaLo and Heap 1 keep their addresses. Vol. II ability handlers
 occupy the final 1,536 bytes of the payload slot starting at `0x0223F180`.
 
 ## Damage forecasting (`Hook_AI_CalcDamage`)

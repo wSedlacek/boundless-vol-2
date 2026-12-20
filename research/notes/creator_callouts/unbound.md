@@ -69,7 +69,7 @@ Skeli frames Unbound as a **story-and-puzzle-first** CFRU showcase with a **sepa
 
 - Skeli explicitly **segments audiences**: casual/story (Vanilla), standard challenge (Difficult), optimization expected (Expert), masochism/achievement (Insane + True Insane caps).
 - **Fairness** is defined as “readable rules + opt-in pain”; Insane is allowed to be **unfair by design**, with Frontier Demo as the honest competitive sandbox.
-- **Mission Log as dex** for secrets is a deliberate substitute for external spreadsheets—relevant for Redux guide/patcher companion design.
+- **Mission Log as dex** for secrets is a deliberate substitute for external spreadsheets—relevant for Vol. II guide/patcher companion design.
 
 ### Gaps
 
@@ -140,7 +140,7 @@ Praise clusters on **polish**, **mission-diversified exploration**, **level caps
 
 ---
 
-## Which callouts are concrete enough to inform Boundless Black 2 / Redux design?
+## Which callouts are concrete enough to inform Boundless Black 2 / Vol. II design?
 
 ### Takeaway
 
@@ -148,16 +148,16 @@ Borrow **difficulty ladder copy**, **separate “unfair” tier with honest labe
 
 ### Cited Findings (design-forward)
 
-| Theme | Unbound pattern | Source label | BB2/Redux lever |
+| Theme | Unbound pattern | Source label | BB2/Vol. II lever |
 | --- | --- | --- | --- |
-| Difficulty truth-in-advertising | Insane labeled *"inherently unfun"* / *"no one to blame but yourself"*; fair play routed to Frontier Demo | `[creator]` FAQ | If Redux has extreme tier, pair with explicit warning + lower-stakes practice facility |
-| Optimization gating | Vanilla hides Stat Scanner/IVs; Difficult shows letters; Expert defaults caps + EV expectation | `[creator]` FAQ + wiki | Match stat transparency to doctrine tier; avoid hiding mechanics players need on “standard” Redux |
-| Level caps | Optional Capped Share; Expert/Insane default; True Insane achievement | `[creator]` + `[secondary]` | Caps as optional Nuz/Redux gate with badge table already researched in-repo |
+| Difficulty truth-in-advertising | Insane labeled *"inherently unfun"* / *"no one to blame but yourself"*; fair play routed to Frontier Demo | `[creator]` FAQ | If Vol. II has extreme tier, pair with explicit warning + lower-stakes practice facility |
+| Optimization gating | Vanilla hides Stat Scanner/IVs; Difficult shows letters; Expert defaults caps + EV expectation | `[creator]` FAQ + wiki | Match stat transparency to doctrine tier; avoid hiding mechanics players need on “standard” Vol. II |
+| Level caps | Optional Capped Share; Expert/Insane default; True Insane achievement | `[creator]` + `[secondary]` | Caps as optional Nuz/Vol. II gate with badge table already researched in-repo |
 | Boss scaling + cap synergy | Boss tops player highest by 1; caps stop overlevel stomp | `[creator]` FAQ | Align gym minimum levels with cap table; document expected “at cap” teams |
 | Mission Log as guide | Collectibles auto-log; v2.0 overworld markers | `[creator]` + `[secondary]` | Strategy guide / in-game quest mirror for item & encounter proofs |
 | DexNav / early exploitation | Delay powerful DexNav until after early gyms | `[creator]` FAQ | Any scanner mechanic: gate by badge or flag |
-| EV tool timeline | Community pain: EVs matter gym 2–3, tools gym 5+ | `[community]` | Cluster Power items + Destiny Knot by first EV-critical boss in Redux gates |
-| Power item scatter | Repeated ask to unify unlock point | `[community]` | Single “training kit” moment in Redux economy |
+| EV tool timeline | Community pain: EVs matter gym 2–3, tools gym 5+ | `[community]` | Cluster Power items + Destiny Knot by first EV-critical boss in Vol. II gates |
+| Power item scatter | Repeated ask to unify unlock point | `[community]` | Single “training kit” moment in Vol. II economy |
 | Insane AI transparency | Public anti-abuse switch rules reduce “input read” myths | `[community]` Discord mirror | Document AI trigger rules in guide; avoid unexplained pivot punishment |
 | Frontier as retention | 6v6, tiers, serious sets—post-game motor | `[community]` | Layer 2 endgame facilities parity narrative |
 | Pacing | Front-loaded gyms vs rushed E4 | `[community]` | Act structure / badge spacing for BB2 enhanced campaign |

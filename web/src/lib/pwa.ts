@@ -29,7 +29,7 @@ export const observePwa = Effect.callback<never>((_resume, signal) => {
       _deferredPrompt = null;
       appState.pwaCanInstall = false;
       appState.pwaStandalone = true;
-      showGuideToast('BB2 Redux Strategy Guide installed!', 'ok');
+      showGuideToast('BB2 Vol. II Strategy Guide installed!', 'ok');
     },
     { signal },
   );

@@ -140,6 +140,20 @@ export default [
     `:is(${unifiedMicroCatPills})::after`,
     'inline! content-[var(--battle-code)] [font-family:var(--font-mono)] text-[7.5px] font-extrabold tracking-[0.04em] uppercase leading-none',
   ],
+  [
+    '@media (max-width: 720px)',
+    [
+      ['.gp-ls-wrap .ls-tbl .cat-img-sm, .ls-tbl .cat-img-sm, .ls-tbl .cat-img', 'h-[15px]! px-[3.5px]! gap-[1.5px]!'],
+      [
+        '.gp-ls-wrap .ls-tbl .cat-img-sm::before, .ls-tbl .cat-img-sm::before, .ls-tbl .cat-img::before',
+        'size-[8.5px]!',
+      ],
+      [
+        '.gp-ls-wrap .ls-tbl .cat-img-sm::after, .ls-tbl .cat-img-sm::after, .ls-tbl .cat-img::after',
+        'text-[7px]! tracking-[0.02em]!',
+      ],
+    ],
+  ],
 
   // Universal Search move thumbnail: type-tinted tile carrying an explicit Move Category Lucide icon
   ['.us-mv-thumb', 'size-7 rounded-[5px] p-0 gap-0'],

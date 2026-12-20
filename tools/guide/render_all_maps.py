@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Batch-render all Unova & Johto route, city, and major dungeon 3D maps
-directly from build/nds/bb2_enhanced_redux.nds using scratch/nds_map_render,
+directly from build/nds/bb2_vol2.nds using scratch/nds_map_render,
 and extract exact pixel-aligned a/1/2/6 POI pins (Trainers, Item Balls,
 Hidden Items, Hidden Grottos, and Route/Dungeon Exits).
 
@@ -26,14 +26,14 @@ GUIDE_DIR = Path(__file__).resolve().parent
 REPO = GUIDE_DIR.parent.parent
 RENDERER = REPO / 'build' / 'nds' / 'nds_map_render'
 MAPS_DIR = REPO / 'build' / 'guide_assets' / 'maps'
-ROM_PATH = REPO / 'build' / 'nds' / 'bb2_enhanced_redux.nds'
+ROM_PATH = REPO / 'build' / 'nds' / 'bb2_vol2.nds'
 
 if str(REPO) not in sys.path:
     sys.path.insert(0, str(REPO))
 
 import ndspy.narc
 import ndspy.rom
-from tools.redux.redux_lib import (
+from tools.vol2.vol2_lib import (
     BB2Lookup,
     TR3D_CHALLENGE_BOSS_TIDS,
     ZoneHMAnalyzer,
@@ -1022,17 +1022,17 @@ def main() -> None:
     f1240 = bytes(scr_narc.files[1240])
     f1241 = bytes(scr_narc.files[1241])
 
-    # Load Redux trainer JSONs for rich trainer metadata (name, format, moves, items, abilities)
+    # Load Vol. II trainer JSONs for rich trainer metadata (name, format, moves, items, abilities)
     tr_json_by_id: dict[int, dict] = {}
     for fname in ('trainers_unova.json', 'trainers_johto.json', 'trainers_routes.json'):
-        p = REPO / 'data' / 'redux' / fname
+        p = REPO / 'data' / 'vol2' / fname
         if p.exists():
             d = json.load(open(p))
             for t in d.get('trainers', []):
                 tr_json_by_id[int(t['id'])] = t
 
     # Load encounters JSON to attach enc_id metadata if present
-    enc_data = json.load(open(REPO / 'data' / 'redux' / 'encounters.json'))
+    enc_data = json.load(open(REPO / 'data' / 'vol2' / 'encounters.json'))
     enc_ids_valid = {int(e['enc_id']) for e in enc_data['locations']}
 
     # Pre-parse AB prop bundles cache

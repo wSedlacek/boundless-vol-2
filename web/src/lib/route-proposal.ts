@@ -1,6 +1,6 @@
 import { t } from './i18n';
-import rules from '../../../data/redux/route_tactics.json';
-import hits from '../../../data/redux/move_hits.json';
+import rules from '../../../data/vol2/route_tactics.json';
+import hits from '../../../data/vol2/move_hits.json';
 import type { CalcSideState } from './damage-calc';
 import { calculateDamage, computeAllRawStats } from './damage-calc';
 import type { DexEntry } from './types';

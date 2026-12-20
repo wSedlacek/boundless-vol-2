@@ -14,13 +14,13 @@ const featureNamesForLayer = (layer: string) =>
   ALL_FEATURES_FLAT.filter((entry) => entry.layer === layer).map((entry) => entry.name);
 
 describe('Features page completeness', () => {
-  it('has three sections: Enhanced, Redux, then New 3DS', () => {
-    expect(FEATURE_GROUPS.map((g) => g.id)).toEqual(['enhanced', 'redux', '3ds']);
-    expect(FEATURE_GROUPS[0]?.anchor).toBe('features-enhanced');
-    expect(FEATURE_GROUPS[1]?.anchor).toBe('features-redux');
+  it('has three sections: Vol. I, Vol. II, then New 3DS', () => {
+    expect(FEATURE_GROUPS.map((g) => g.id)).toEqual(['vol1', 'vol2', '3ds']);
+    expect(FEATURE_GROUPS[0]?.anchor).toBe('features-vol1');
+    expect(FEATURE_GROUPS[1]?.anchor).toBe('features-vol2');
     expect(FEATURE_GROUPS[2]?.anchor).toBe('features-3ds');
-    expect(FEATURE_GROUPS[0]?.entries.every((e) => e.layer === 'enhanced')).toBe(true);
-    expect(FEATURE_GROUPS[1]?.entries.every((e) => e.layer === 'redux')).toBe(true);
+    expect(FEATURE_GROUPS[0]?.entries.every((e) => e.layer === 'vol1')).toBe(true);
+    expect(FEATURE_GROUPS[1]?.entries.every((e) => e.layer === 'vol2')).toBe(true);
     expect(FEATURE_GROUPS[2]?.entries.every((e) => e.layer === '3ds')).toBe(true);
 
     const blob = ALL_FEATURES_FLAT.map((e) => `${e.name} ${e.blurb} ${e.details} ${(e.tags || []).join(' ')}`)
@@ -62,31 +62,29 @@ describe('Features page completeness', () => {
     expect(FEATURES_BASE_NOTE.href).toBe('https://magickappy.github.io/boundless-black-2/');
     expect(FEATURES_BASE_NOTE.stack.map((step) => step.name)).toEqual([
       'Boundless Black 2',
-      'Enhanced',
-      'Redux',
+      'Vol. I',
+      'Vol. II',
       'New 3DS',
     ]);
 
-    const enhanced = FEATURE_GROUPS.find((g) => g.id === 'enhanced');
+    const vol1 = FEATURE_GROUPS.find((g) => g.id === 'vol1');
     const n3ds = FEATURE_GROUPS.find((g) => g.id === '3ds');
 
-    // LiveSync is New 3DS hardware only  -  must not appear as an Enhanced feature card.
-    expect(enhanced?.entries.some((e) => /livesync/i.test(`${e.id} ${e.name} ${(e.tags || []).join(' ')}`))).toBe(
-      false,
-    );
+    // LiveSync is New 3DS hardware only  -  must not appear as an Vol. I feature card.
+    expect(vol1?.entries.some((e) => /livesync/i.test(`${e.id} ${e.name} ${(e.tags || []).join(' ')}`))).toBe(false);
     expect(n3ds?.entries.some((e) => e.id === 'n3ds-livesync')).toBe(true);
-    // Mega Evolve touch UI is Layer 1 Enhanced  -  must not be filed under New 3DS.
-    expect(enhanced?.entries.some((e) => e.id === 'mega-evolve')).toBe(true);
+    // Mega Evolve touch UI is Layer 1 Vol. I  -  must not be filed under New 3DS.
+    expect(vol1?.entries.some((e) => e.id === 'mega-evolve')).toBe(true);
     expect(n3ds?.entries.some((e) => /mega/i.test(`${e.id} ${e.name}`))).toBe(false);
   });
 
   it('lists independent features by name in the appropriate section', () => {
-    const enhanced = featureNamesForLayer('enhanced');
+    const vol1 = featureNamesForLayer('vol1');
 
     for (const name of [
       'Extended SELECT Quick Menu',
       'Battle Scan',
-      'Redux AI',
+      'Vol. II AI',
       'Native DexNav',
       'Strategy Pokédex',
       'Fast Pokémon Centers',
@@ -98,13 +96,13 @@ describe('Features page completeness', () => {
       'Quick Save',
       'Bag Auto-Sort',
     ]) {
-      expect(enhanced).toContain(name);
+      expect(vol1).toContain(name);
     }
 
-    expect(enhanced).not.toContain('Interactive Strategy Guide');
-    expect(featureNamesForLayer('redux')).toContain('Interactive Strategy Guide');
-    expect(featureNamesForLayer('redux')).toContain('Hidden Grottos');
-    expect(featureNamesForLayer('redux')).toContain('In-Game Trades');
+    expect(vol1).not.toContain('Interactive Strategy Guide');
+    expect(featureNamesForLayer('vol2')).toContain('Interactive Strategy Guide');
+    expect(featureNamesForLayer('vol2')).toContain('Hidden Grottos');
+    expect(featureNamesForLayer('vol2')).toContain('In-Game Trades');
     expect(featureNamesForLayer('3ds')).toContain('Sprite Style');
     expect(ALL_FEATURES_FLAT.find((entry) => entry.id === 'guide-pwa')?.guideHref).toBe('view-guide');
 

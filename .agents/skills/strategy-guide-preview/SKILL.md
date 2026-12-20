@@ -1,7 +1,7 @@
 ---
 name: strategy-guide-preview
 description: >-
-  Start, view, and interactively inspect the Boundless Black 2 Redux Strategy
+  Start, view, and interactively inspect the Boundless Black 2 Vol. II Strategy
   Guide & Companion PWA (bw2-boundless/web/) in a local Vite HMR dev server or
   production preview server. Use whenever the user asks to preview, view, open,
   debug, or visually verify the Strategy Guide in a dev server or browser.
@@ -9,7 +9,7 @@ description: >-
 
 # Strategy Guide Dev Server & Live Browser Preview (`bw2-boundless/web/`)
 
-The Interactive Strategy Guide, National Pokédex, LiveSync Companion, and Client-Side 3DS CIA / NDS ROM Patcher PWA is a **Svelte 5 + Vite 6 + Bun** app located at `web/` inside the `bw2-boundless` repository (legacy folder name `boundless-black2-enhanced`).
+The Interactive Strategy Guide, National Pokédex, LiveSync Companion, and Client-Side 3DS CIA / NDS ROM Patcher PWA is a **Svelte 5 + Vite 6 + Bun** app located at `web/` inside the `bw2-boundless` repository (legacy folder name `boundless-black2-vol1`).
 
 ## 1. Locate `web/`
 
@@ -34,7 +34,7 @@ if [ ! -d web/node_modules ]; then
 fi
 ```
 
-> **Note:** If you edited `data/redux/*.json` or want freshly compiled ROM sprites/maps/data reflected in the guide, run `make guide` in `bw2-boundless` instead of `--unpack`.
+> **Note:** If you edited `data/vol2/*.json` or want freshly compiled ROM sprites/maps/data reflected in the guide, run `make guide` in `bw2-boundless` instead of `--unpack`.
 
 ## 3. Start the Dev Server (HMR) or Production Preview
 

@@ -835,11 +835,11 @@ class CiaRecipeTests(unittest.TestCase):
     def test_compat_recipe_and_staged_romfs_version_guards(self):
         # 1. Stale compat-package recipe (1.0.10) is rejected against compat/boundless-b2 (1.1.0)
         example = json.loads((ROOT / "compat" / "boundless-b2" / "recipe.example.json").read_text(encoding="utf-8"))
-        self.assertEqual(build_cia.verify_compat_recipe_version(example), "1.1.0-enhanced-redux")
+        self.assertEqual(build_cia.verify_compat_recipe_version(example), "1.1.0-vol2")
 
         stale = json.loads(json.dumps(example))
-        stale["content_version"] = "1.0.10-enhanced-redux"
-        stale["compatibility_package"]["version"] = "1.0.10-enhanced-redux"
+        stale["content_version"] = "1.0.10-vol2"
+        stale["compatibility_package"]["version"] = "1.0.10-vol2"
         with self.assertRaisesRegex(ValueError, "compat package version mismatch"):
             build_cia.verify_compat_recipe_version(stale)
 
@@ -862,28 +862,28 @@ class CiaRecipeTests(unittest.TestCase):
             # Stale report.json must be rejected even if AL4 were updated
             (romfs / "boundless_al4.bin").write_bytes(make_al_bin(b"BB2AL4\0\0", 0x021FD080, 151780))
             (cia_dir / "report.json").write_text(
-                json.dumps({"recipe": {"content_version": "1.0.10-enhanced-redux"}}),
+                json.dumps({"recipe": {"content_version": "1.0.10-vol2"}}),
                 encoding="utf-8",
             )
-            with self.assertRaisesRegex(ValueError, "1.0.10-enhanced-redux"):
+            with self.assertRaisesRegex(ValueError, "1.0.10-vol2"):
                 build_cia.verify_staged_compat_romfs(cia_dir, "boundless-b2")
 
             # Mismatched compat_version.txt must be rejected
             (cia_dir / "report.json").write_text(
-                json.dumps({"recipe": {"content_version": "1.1.0-enhanced-redux"}}),
+                json.dumps({"recipe": {"content_version": "1.1.0-vol2"}}),
                 encoding="utf-8",
             )
-            (romfs / "compat_version.txt").write_text("boundless-b2 1.0.10-enhanced-redux\n", encoding="utf-8")
+            (romfs / "compat_version.txt").write_text("boundless-b2 1.0.10-vol2\n", encoding="utf-8")
             with self.assertRaisesRegex(ValueError, "compat_version.txt"):
                 build_cia.verify_staged_compat_romfs(cia_dir, "boundless-b2")
 
             # Matching compat_version.txt + v1.1.0 AL4/AL6 succeeds
-            (romfs / "compat_version.txt").write_text("boundless-b2 1.1.0-enhanced-redux\n", encoding="utf-8")
-            self.assertEqual(build_cia.verify_staged_compat_romfs(cia_dir, "boundless-b2"), "1.1.0-enhanced-redux")
+            (romfs / "compat_version.txt").write_text("boundless-b2 1.1.0-vol2\n", encoding="utf-8")
+            self.assertEqual(build_cia.verify_staged_compat_romfs(cia_dir, "boundless-b2"), "1.1.0-vol2")
 
             # Pre-stamp v1.1.0 staged RomFS (without compat_version.txt) also succeeds
             (romfs / "compat_version.txt").unlink()
-            self.assertEqual(build_cia.verify_staged_compat_romfs(cia_dir, "boundless-b2"), "1.1.0-enhanced-redux")
+            self.assertEqual(build_cia.verify_staged_compat_romfs(cia_dir, "boundless-b2"), "1.1.0-vol2")
 
         # 3. stage_romfs stamps compat_version.txt when compat_id + compat_version are provided
         with tempfile.TemporaryDirectory() as directory:
@@ -901,11 +901,11 @@ class CiaRecipeTests(unittest.TestCase):
                     manifest,
                     game="black2",
                     compat_id="boundless-b2",
-                    compat_version="1.1.0-enhanced-redux",
+                    compat_version="1.1.0-vol2",
                 )
                 self.assertEqual(
                     (staged / "compat_version.txt").read_text(encoding="utf-8"),
-                    "boundless-b2 1.1.0-enhanced-redux\n",
+                    "boundless-b2 1.1.0-vol2\n",
                 )
 
     @mock.patch.object(build_cia, "boundless_scene", mock.Mock(return_value=None))
@@ -931,7 +931,7 @@ class CiaRecipeTests(unittest.TestCase):
                         "variant_id": "boundless-b2-cascade",
                         "unique_id": "0xB2D61",
                         "product_code": "CTR-H-BB2C",
-                        "rsf_title": "Pokemon Boundless Black 2 Enhanced Redux",
+                        "rsf_title": "Pokemon Boundless Black 2 Vol. II",
                         "save_size_bytes": 1048576,
                     }
                 )
@@ -949,7 +949,7 @@ class CiaRecipeTests(unittest.TestCase):
                 b"BB2AL4\0\0" + struct.pack("<II", 0x021FD080, 151780) + b"\x00" * 16
             )
             (romfs / "boundless_al6.bin").write_bytes(b"BB2AL6\0\0" + b"\x00" * 16)
-            (romfs / "compat_version.txt").write_text("boundless-b2 1.1.0-enhanced-redux\n", encoding="utf-8")
+            (romfs / "compat_version.txt").write_text("boundless-b2 1.1.0-vol2\n", encoding="utf-8")
             legacy_rsf = staged / "boundless-b2-cascade.rsf"
             legacy_rsf_text = RSF.read_text(encoding="utf-8")
             legacy_rsf.write_text(legacy_rsf_text, encoding="utf-8")
@@ -963,7 +963,7 @@ class CiaRecipeTests(unittest.TestCase):
                         "game_id": "black2",
                         "variant_id": "boundless-b2-cascade",
                         "compat_id": "boundless-b2",
-                        "compat_version": "1.1.0-enhanced-redux",
+                        "compat_version": "1.1.0-vol2",
                         "cia_filename": "boundless-b2-cascade.cia",
                         "banner_sha256": bnr_sha,
                         "banner": {

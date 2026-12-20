@@ -1,5 +1,5 @@
-// Reference snapshots from docs/redux/REDUX_PHILOSOPHY.md §1 and
-// docs/redux/BALANCE_AUDIT.md, “Outcome of the first review”.
+// Reference snapshots from docs/vol2/VOL2_PHILOSOPHY.md §1 and
+// docs/vol2/BALANCE_AUDIT.md, “Outcome of the first review”.
 export const schools = [
   { name: 'Legacy Team', battles: 555, utility: 33.9, item: 50.1, setup: 13.9 },
   { name: 'Drayano', battles: 712, utility: 34.4, item: 62.5, setup: 18.5 },
@@ -17,7 +17,7 @@ export const findings = [
   { label: 'Preparation and independent answers', count: 6 + 31 },
 ];
 
-// Match Law 17 in tools/redux/validate_redux.py. Keep the full trainer file out of the browser.
+// Match Law 17 in tools/vol2/validate_vol2.py. Keep the full trainer file out of the browser.
 export const regions = [
   { name: 'Unova', trainers: 740, slots: 1927, items: 125 },
   { name: 'Johto', trainers: 251, slots: 609, items: 65 },
@@ -274,7 +274,7 @@ export const laws = [
     summary:
       'Give route checkpoints clear lessons and fair prizes, verify Challenge route tactics by slot and budget back-to-back fights so detours never ambush depleted teams.',
     example:
-      'On Route 47, Altaria sets Tailwind for Steelix; because Redux Altaria is Fairy/Dragon, Steelix uses High Horsepower instead of Earthquake so the plan stays intact.',
+      'On Route 47, Altaria sets Tailwind for Steelix; because Vol. II Altaria is Fairy/Dragon, Steelix uses High Horsepower instead of Earthquake so the plan stays intact.',
     check:
       'We audit all 60 marked Challenge route teams, cap minibosses at 2 per split and 2 tough teams per area, and carry HP across consecutive scripted battles (Laws 18a to 18c).',
     tests: [
@@ -408,7 +408,7 @@ export const pipelineStages = [
   {
     step: '02',
     title: 'Codified laws',
-    detail: '23 Redux + 14 AI laws',
+    detail: '23 Vol. II + 14 AI laws',
   },
   {
     step: '03',
@@ -467,11 +467,11 @@ export const guideHonestyChecks = [
   ],
   [
     'Compiled straight from the ROM',
-    'Every Pokédex stat, learnset, effective Speed, item price, trainer team and encounter slot is extracted directly from the compiled Redux NARCs.',
+    'Every Pokédex stat, learnset, effective Speed, item price, trainer team and encounter slot is extracted directly from the compiled Vol. II NARCs.',
   ],
   [
     'Damage calculator synced to OV 167',
-    'The interactive battle workbench mirrors Redux’s exact custom ability rules and move edits so your in-browser calc matches what happens on hardware.',
+    'The interactive battle workbench mirrors Vol. II’s exact custom ability rules and move edits so your in-browser calc matches what happens on hardware.',
   ],
 ] as const;
 
@@ -508,7 +508,7 @@ export const researchNotes: [string, string, string][] = [
     'For access we linked 2,299 evolution steps to the ways a Pokémon learns moves. A damage calculator can show that an attack works. To recommend it, we also need to know where the tutor stands, what the lesson costs and whether you can get there yet. An unknown source leaves that question open.',
   ],
   [
-    'Which ideas made it into Redux?',
+    'Which ideas made it into Vol. II?',
     'From the Legacy games we took the rhythm of short routes and Gyms built around one idea. Drayano’s teams showed how much a small level edge or a Berry can do for a signature Pokémon. Buffel Saft’s teams gave us examples of leads that change the conditions for everyone who follows.',
     'Consider a rain team. One Pokémon spends its turn starting rain. Another uses the weather to attack. You can interrupt the first, replace the weather or defend until it ends. We liked how one visible change gave several different teams a reason to play differently.',
   ],

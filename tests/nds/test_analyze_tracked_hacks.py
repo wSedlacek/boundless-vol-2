@@ -15,7 +15,7 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-from research.scripts.analyze_tracked_hacks import OUT_JSON, analyze_boundless_redux, main
+from research.scripts.analyze_tracked_hacks import OUT_JSON, analyze_boundless_vol2, main
 
 ROOT = Path(__file__).resolve().parents[2]
 SQLITE = Path(__file__).resolve().parent / "romhack_analysis.sqlite"
@@ -27,17 +27,17 @@ class TrackedHacksJsonTests(unittest.TestCase):
             self.skipTest(f"missing {OUT_JSON}")
         data = json.loads(OUT_JSON.read_text(encoding="utf-8"))
         self.assertIsInstance(data, dict)
-        # Analyzer historically nests hacks / datapoints / redux summaries.
+        # Analyzer historically nests hacks / datapoints / vol2 summaries.
         self.assertTrue(
-            any(k in data for k in ("hacks", "datapoints", "boundless_redux", "generated")),
+            any(k in data for k in ("hacks", "datapoints", "boundless_vol2", "generated")),
             f"unexpected top-level keys: {sorted(data.keys())[:20]}",
         )
 
-    def test_analyze_boundless_redux_from_specs(self) -> None:
+    def test_analyze_boundless_vol2_from_specs(self) -> None:
         # Pure filesystem path — no sqlite required.
-        redux = analyze_boundless_redux()
-        self.assertIsInstance(redux, dict)
-        self.assertTrue(redux, "expected non-empty Boundless Redux summary")
+        vol2 = analyze_boundless_vol2()
+        self.assertIsInstance(vol2, dict)
+        self.assertTrue(vol2, "expected non-empty Boundless Vol. II summary")
 
 
 @unittest.skipUnless(SQLITE.is_file(), "research/romhack_analysis.sqlite not present")

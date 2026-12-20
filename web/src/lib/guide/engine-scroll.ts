@@ -29,6 +29,7 @@ import { writeRoute } from '../router';
 import { resolveTmAnchor } from '../specific-anchors';
 import { buildSectionSkeletonHtml } from '../guide-skeletons';
 import { STICKY_SCROLL_GAP as _STICKY_SCROLL_GAP, STK_CARD_HDR_SEL as _STK_CARD_HDR_SEL } from '../sticky-scroll';
+import { setPlaybookPlanExpanded } from './editorial-bosses';
 import {
   ANCHOR_HOLD_MS,
   BLOCK_MARGIN,
@@ -1745,6 +1746,8 @@ export function createScrollController(ctx: GuideEngineContext): ScrollControlle
           if (!p.open) {
             p.open = true;
           }
+        } else if (p.classList.contains('v2-pb-plan') && p.dataset['open'] !== 'true') {
+          setPlaybookPlanExpanded(p, true);
         }
         p = p.parentElement;
       }

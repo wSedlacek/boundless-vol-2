@@ -6,7 +6,7 @@ background builds (`--local-3d-bgs` / `LOCAL_3D_BGS=1`):
   - Default: reads/refreshes `build/handoff.json`, builds incremental 3DS resident ELF
     (`--compat boundless-b2`), and packages/repackages `build/cia-variants/boundless-b2/boundless-b2.cia`
     with animated 3D Kyurem banner, 60 FPS HD intro FMVs, and pre-xBRZ `texcache.bin`.
-  - `--local-3d-bgs`: builds `build/nds/bb2_enhanced_redux_3d.nds` via untracked
+  - `--local-3d-bgs`: builds `build/nds/bb2_vol2_3d.nds` via untracked
     `patches/local/battle_bg_3d_ext.py`, overlays untracked `patches/local/bb2_cascade_3d.c`
     into the 3DS ELF build workspace, and packages the CIA without ever touching
     tracked files or public `build/handoff.json`.
@@ -219,13 +219,13 @@ def cmd_recipe(args: argparse.Namespace) -> int:
 
 
 def _build_local_3d_handoff_and_variant(repo: Path, vanilla_rom: Path) -> tuple[dict, dict]:
-    """Construct an in-memory local-only handoff/variant spec for `build/nds/bb2_enhanced_redux_3d.nds`."""
+    """Construct an in-memory local-only handoff/variant spec for `build/nds/bb2_vol2_3d.nds`."""
     from tools.nds.emit_handoff import CLEAN_B2_SHA1, CLEAN_B2_SHA256, diff_exec_hashes
 
-    rom_path = (repo / "build" / "nds" / "bb2_enhanced_redux_3d.nds").resolve()
+    rom_path = (repo / "build" / "nds" / "bb2_vol2_3d.nds").resolve()
     if not rom_path.is_file():
         raise FileNotFoundError(
-            f"Missing local 3D-BG Redux ROM: {rom_path}. Run `make nds LOCAL_3D_BGS=1` first."
+            f"Missing local 3D-BG Vol. II ROM: {rom_path}. Run `make nds LOCAL_3D_BGS=1` first."
         )
     raw = rom_path.read_bytes()
     rom_sha256 = hashlib.sha256(raw).hexdigest()
@@ -254,7 +254,7 @@ def _build_local_3d_handoff_and_variant(repo: Path, vanilla_rom: Path) -> tuple[
     variant_spec = {
         "key": "redux-3d",
         "content_version": "1.1.0-enhanced-redux",
-        "title_long": "Pokémon Boundless Black 2 Redux",
+        "title_long": "Pokémon Boundless Black 2 Vol. II",
         "rom_path": str(rom_path),
         "rom_sha256": rom_sha256,
         "rom_sha1": rom_sha1,
@@ -395,7 +395,7 @@ def main() -> int:
 
     p_sync = sub.add_parser("sync", help="Build/sync NDS ROM + 3DS resident ELF + 3DS CIA")
     add_common(p_sync)
-    p_sync.add_argument("--build-nds", action="store_true", help="Rebuild NDS Enhanced + Redux ROM first")
+    p_sync.add_argument("--build-nds", action="store_true", help="Rebuild NDS Vol. I + Vol. II ROM first")
     p_sync.add_argument("--rebuild-elf", action="store_true", help="Rebuild incremental 3DS resident ELF")
     p_sync.add_argument("--clean-elf", action="store_true", help="Force clean 3DS ELF build")
     p_sync.add_argument("--also-debug", action="store_true", help="Also rebuild boundless-b2 debug ELF")

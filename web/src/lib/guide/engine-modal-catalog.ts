@@ -34,7 +34,13 @@ import {
 } from '../data';
 import { isTrk } from '../state.svelte';
 import { linkifyRewardItemsInDom } from './editorial';
-import { resolveGrottoAnchor, resolveMartAnchor, resolveTmAnchor } from '../specific-anchors';
+import {
+  formatItemSourceLabel,
+  resolveGrottoAnchor,
+  resolveMartAnchor,
+  resolveSpecificItemAnchor,
+  resolveTmAnchor,
+} from '../specific-anchors';
 import {
   getFormatMeta,
   cleanTrainerName,
@@ -85,6 +91,10 @@ export function createModalCatalogController(ctx: GuideEngineContext): ModalCata
     if (!s) {
       return '';
     }
+    const specificAnc = resolveSpecificItemAnchor(s, itemKey, tip, getTrainers());
+    if (specificAnc) {
+      return specificAnc;
+    }
     if (/Hidden Grotto|Grotto\s*#/i.test(s)) {
       return resolveGrottoAnchor(`${s} ${tip}`);
     }
@@ -102,7 +112,7 @@ export function createModalCatalogController(ctx: GuideEngineContext): ModalCata
       }
       return 'app-econ';
     }
-    if (/^[💎🔮]/u.test(s) && /₽|market|mall\s*nine|goldenrod|pwt/i.test(`${s} ${tip}`)) {
+    if (/^[💎🔮]/u.test(s) && /₽|\bbp\b/i.test(`${s} ${tip}`)) {
       const martAnc = resolveMartAnchor(s, tip, itemKey);
       if (martAnc) {
         return martAnc;
@@ -189,7 +199,7 @@ export function createModalCatalogController(ctx: GuideEngineContext): ModalCata
       return 'zone-348';
     }
     if (/pwt|world\s*tournament|battle\s*subway/i.test(s)) {
-      return 'ch-5';
+      return 'zone-191';
     }
     if (/castelia['’]?s?\s*park/i.test(s)) {
       return 'zone-500';
@@ -306,10 +316,10 @@ export function createModalCatalogController(ctx: GuideEngineContext): ModalCata
         continue;
       }
       const host = hero.closest('.trc-swap, .tr-swap') || hero;
-      const hostCard = hero.closest('.trc-card, .gift-page');
+      const hostScope = hero.closest('.gp-choice-pane, .trc-card, .gift-page');
       if (
         host.nextElementSibling?.classList.contains('encounter-moves') ||
-        hostCard?.querySelector('.encounter-moves')
+        hostScope?.querySelector('.encounter-moves')
       ) {
         continue;
       }
@@ -909,12 +919,14 @@ export function createModalCatalogController(ctx: GuideEngineContext): ModalCata
         (/^mart$|^shop$|^vendor$|^bp$/i.test(prefix) ||
           /^(?:🛒|🏪|🏬|🏛)/u.test(st) ||
           /\b(?:PokéMart|Department Store|Dept\.|Shopping Mall|PWT)\b/i.test(cleanLead));
+      const isTrainerDrop = st.startsWith('🏆');
       const isSpecial =
         !isShop &&
         !isHidden &&
         !isPickup &&
         !isGrotto &&
-        (/^(?:⭐|🎁|🤝|💎|🔮|🗝|👗|🧬|⚔|💊|🪶)/u.test(st) ||
+        (isTrainerDrop ||
+          /^(?:⭐|🎁|🤝|💎|🔮|🗝|👗|🧬|⚔|💊|🪶)/u.test(st) ||
           /\b(?:Gift|Reward|Mega|Boss|Trade|Event)\b/i.test(cleanLead));
 
       const cat = isShop ? 'shop' : isSpecial ? 'special' : 'world';
@@ -937,6 +949,10 @@ export function createModalCatalogController(ctx: GuideEngineContext): ModalCata
         badgeLbl = 'Pickup';
         badgeCls = 'is-pickup';
         badgeIc = 'bag';
+      } else if (isTrainerDrop) {
+        badgeLbl = 'Trainer';
+        badgeCls = 'is-special';
+        badgeIc = 'swords';
       } else if (isSpecial) {
         badgeLbl = st.startsWith('💎') ? 'Mega' : /Gift|Reward/i.test(cleanLead) ? 'Gift' : 'Event';
         badgeCls = 'is-special';
@@ -954,64 +970,8 @@ export function createModalCatalogController(ctx: GuideEngineContext): ModalCata
         bodyTxt = bodyTxt.slice(0, qtyM.index).trim();
       }
 
-      // Split parenthetical subtitle (including nested parens) or dash subtitle cleanly for fast scanning
-      let mainTitle = bodyTxt;
-      let subTitle = '';
-      const openParenIdx = bodyTxt.indexOf('(');
-      let matchedOuterParen = false;
-      if (openParenIdx >= 3 && bodyTxt.endsWith(')')) {
-        let depth = 0;
-        let closeIdx = -1;
-        for (let i = openParenIdx; i < bodyTxt.length; i++) {
-          const ch = bodyTxt[i];
-          if (ch === '(') {
-            depth++;
-          } else if (ch === ')') {
-            depth--;
-            if (depth === 0) {
-              closeIdx = i;
-              break;
-            }
-          }
-        }
-        if (closeIdx === bodyTxt.length - 1) {
-          const candidateMain = bodyTxt.slice(0, openParenIdx).trim();
-          const candidateSub = bodyTxt.slice(openParenIdx + 1, closeIdx).trim();
-          if (candidateMain.length >= 3 && candidateSub.length >= 3) {
-            mainTitle = candidateMain;
-            subTitle = candidateSub
-              .replaceAll(/\(([^()]+)\)/g, (full, inner: string) => {
-                if (!inner.includes('/')) {
-                  return full;
-                }
-                const seen = new Set<string>();
-                const deduped: string[] = [];
-                for (const part of inner.split('/')) {
-                  const trimmed = part.trim();
-                  if (!trimmed) {
-                    continue;
-                  }
-                  const key = trimmed.toLowerCase();
-                  if (!seen.has(key)) {
-                    seen.add(key);
-                    deduped.push(trimmed);
-                  }
-                }
-                return deduped.length > 0 ? `(${deduped.join(' / ')})` : full;
-              })
-              .replace(/,\s*(Visible\s*&\s*Hidden|Visible|Hidden)$/i, ' · $1');
-            matchedOuterParen = true;
-          }
-        }
-      }
-      if (!matchedOuterParen && bodyTxt.includes('  -  ')) {
-        const idxDash = bodyTxt.indexOf('  -  ');
-        mainTitle = bodyTxt.slice(0, idxDash).trim();
-        subTitle = bodyTxt.slice(idxDash + 5).trim();
-      }
-      if (fullTip && fullTip !== mainTitle && fullTip !== bodyTxt && !subTitle && mainTitle.endsWith('…')) {
-        mainTitle = fullTip;
-      }
+      // Format concise 1-line primary title + concise subtitle so mobile rows stay compact
+      const { mainTitle, subTitle } = formatItemSourceLabel(bodyTxt, fullTip);
 
       const anc =
         _resolveItemSourceAnchor(st, ik, fullTip) || (fullTip ? _resolveItemSourceAnchor(fullTip, ik, st) : '');

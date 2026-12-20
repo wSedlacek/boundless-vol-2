@@ -82,7 +82,12 @@ export function shouldSkipText(trimmed: string): boolean {
 }
 
 export function normalizeKey(s: string): string {
-  return s.trim().replaceAll(/\s+/g, ' ').toLowerCase();
+  return s
+    .trim()
+    .replaceAll(/[\u201c\u201d]/g, '"')
+    .replaceAll(/[\u2018\u2019]/g, "'")
+    .replaceAll(/\s+/g, ' ')
+    .toLowerCase();
 }
 
 export function preserveEdgeSpace(original: string, translatedCore: string): string {
@@ -407,7 +412,7 @@ if (typeof document === 'undefined' && !import.meta.env?.PROD) {
 }
 
 export function lookupSingleTerm(collapsed: string, lang: Exclude<GuideLang, 'en'>): string | null {
-  const norm = collapsed.toLowerCase();
+  const norm = normalizeKey(collapsed);
 
   // 1. Hand-crafted UI chrome dictionary takes precedence for crisp game terminology
   const exact = phrases?.get(norm);
@@ -652,6 +657,101 @@ function translateContent(enTrim: string, lang: NonEnLang): string | null {
     }
   }
 
+  // Quoted dialogue fallback: `"..."` / `“...”`
+  const quotedM = /^["\u201c](.+?)["\u201d]$/u.exec(collapsed);
+  if (quotedM) {
+    const inner = (quotedM[1] ?? '').trim();
+    const innerTr = lookupSingleTerm(inner, lang);
+    if (innerTr) {
+      if (lang === 'ja') {
+        return `「${innerTr}」`;
+      }
+      if (lang === 'fr') {
+        return `« ${innerTr} »`;
+      }
+      return `“${innerTr}”`;
+    }
+  }
+
+  // "vs. Tepig" / "vs. Snivy" / "vs. Oshawott"
+  const vsM = /^vs\.\s+(.+)$/i.exec(collapsed);
+  if (vsM) {
+    const target = lookupInstantTranslation((vsM[1] ?? '').trim(), lang);
+    if (target) {
+      return lang === 'ja' ? `vs. ${target}` : `vs. ${target}`;
+    }
+  }
+
+  // "SELECT YOUR STARTER · HUGH #1"
+  const selStartM = /^SELECT YOUR STARTER\s*·\s*(.+)$/i.exec(collapsed);
+  if (selStartM) {
+    const pfx: Record<NonEnLang, string> = {
+      fr: 'CHOISISSEZ VOTRE STARTER',
+      it: 'SCEGLI IL TUO STARTER',
+      es: 'ELIGE TU INICIAL',
+      ja: '最初のパートナーを選択',
+    };
+    const tailRaw = (selStartM[1] ?? '').trim();
+    const tail = lookupInstantTranslation(tailRaw, lang) || tailRaw;
+    return `${pfx[lang]} · ${tail}`;
+  }
+
+  // "Target Grass (1/1 weak)"
+  const targetWeakM = /^Target\s+([A-Za-z]+)\s*\((\d+\/\d+)\s+weak\)$/i.exec(collapsed);
+  if (targetWeakM) {
+    const tpRaw = (targetWeakM[1] ?? '').trim();
+    const tp = lookupInstantTranslation(tpRaw, lang) || tpRaw;
+    const ratio = targetWeakM[2] ?? '';
+    const map: Record<NonEnLang, string> = {
+      fr: `Viser ${tp} (${ratio} faibles)`,
+      it: `Punta su ${tp} (${ratio} deboli)`,
+      es: `Apuntar a ${tp} (${ratio} débiles)`,
+      ja: `${tp}が弱点 (${ratio})`,
+    };
+    return map[lang];
+  }
+
+  // "WATER 2×" / "FIRE 4×"
+  const typeMultM = /^([A-Za-z]+)\s+([24]×)$/i.exec(collapsed);
+  if (typeMultM) {
+    const tpRaw = (typeMultM[1] ?? '').trim();
+    const tp = lookupInstantTranslation(tpRaw, lang);
+    if (tp) {
+      return `${tp.toUpperCase()} ${typeMultM[2]}`;
+    }
+  }
+
+  // "· Hold Venusaurite" / "Hold Charizardite X"
+  const holdM = /^(·\s*)?Hold\s+(.+)$/i.exec(collapsed);
+  if (holdM) {
+    const dot = holdM[1] ? '· ' : '';
+    const itemRaw = (holdM[2] ?? '').trim();
+    const item = lookupInstantTranslation(itemRaw, lang) || itemRaw;
+    const map: Record<NonEnLang, string> = {
+      fr: `${dot}Tenir ${item}`,
+      it: `${dot}Tieni ${item}`,
+      es: `${dot}Equipar ${item}`,
+      ja: `${dot}${item}所持`,
+    };
+    return map[lang];
+  }
+
+  // "Emboar Mega" -> "Méga-Roitiflam" / "メガエンブオー"
+  const megaTrailM = /^(.+?)\s+Mega$/i.exec(collapsed);
+  if (megaTrailM) {
+    const spRaw = (megaTrailM[1] ?? '').trim();
+    const sp = lookupInstantTranslation(spRaw, lang);
+    if (sp) {
+      if (lang === 'ja') {
+        return `メガ${sp}`;
+      }
+      if (lang === 'fr') {
+        return `Méga-${sp}`;
+      }
+      return `Mega ${sp}`;
+    }
+  }
+
   return null;
 }
 
@@ -863,6 +963,32 @@ function translateText(node: Text, lang: GuideLang, refresh = false): void {
   if (current !== next) {
     node.data = next;
   }
+  const parent = node.parentElement;
+  if (parent?.classList.contains('ev-beat-badge-full')) {
+    const badge = parent.parentElement;
+    if (badge?.classList.contains('ev-beat-badge')) {
+      const sepIdx = next.indexOf('·');
+      if (sepIdx > 0) {
+        const cat = next.slice(0, sepIdx).trim();
+        if (cat) {
+          badge.dataset['cat'] = cat;
+        }
+      }
+    }
+  } else if (parent?.classList.contains('rt-sum-title-full')) {
+    const titleEl = parent.parentElement;
+    if (titleEl?.classList.contains('rt-sum-title')) {
+      const withoutCount = next
+        .trim()
+        .replace(/\s*\(\d+\s+[^)]+\)\s*$/u, '')
+        .trim();
+      const dashIdx = withoutCount.indexOf(String.fromCharCode(0x20_14));
+      const shortTitle = (dashIdx > 0 ? withoutCount.slice(0, dashIdx) : withoutCount).trim();
+      if (shortTitle) {
+        titleEl.dataset['shortTitle'] = shortTitle;
+      }
+    }
+  }
   ORIGIN_TEXT.set(node, source);
   APPLIED_LANG.set(node, lang);
   renderedText.set(node, next);
@@ -947,10 +1073,214 @@ function translatePage(lang: GuideLang): void {
   }
 }
 
+const compoundSelector = '[data-i18n-headline],[data-i18n-mb-deck],[data-i18n-stage-grid]';
+const APPLIED_COMPOUND_LANG = new WeakMap<Element, GuideLang>();
+
+function renderHeadlineWithItalic(el: Element, text: string): void {
+  const clean = text.replaceAll(/\s+/g, ' ').trim();
+  const doc = el.ownerDocument;
+  el.replaceChildren();
+  if (!clean) {
+    return;
+  }
+  const ampIdx = clean.indexOf(' & ');
+  if (ampIdx > 0) {
+    el.append(doc.createTextNode(`${clean.slice(0, ampIdx)} `));
+    const em = doc.createElement('em');
+    em.textContent = clean.slice(ampIdx + 1);
+    el.append(em);
+    return;
+  }
+  const colonIdx = clean.indexOf(': ');
+  if (colonIdx > 0) {
+    el.append(doc.createTextNode(`${clean.slice(0, colonIdx + 1)} `));
+    const em = doc.createElement('em');
+    em.textContent = clean.slice(colonIdx + 2);
+    el.append(em);
+    return;
+  }
+  const waveIdx = clean.indexOf('〜');
+  if (waveIdx > 0) {
+    el.append(doc.createTextNode(clean.slice(0, waveIdx + 1)));
+    const em = doc.createElement('em');
+    em.textContent = clean.slice(waveIdx + 1);
+    el.append(em);
+    return;
+  }
+  const words = clean.split(' ');
+  if (words.length >= 4) {
+    const splitAt = Math.ceil(words.length / 2);
+    el.append(doc.createTextNode(`${words.slice(0, splitAt).join(' ')} `));
+    const em = doc.createElement('em');
+    em.textContent = words.slice(splitAt).join(' ');
+    el.append(em);
+    return;
+  }
+  if (words.length >= 2) {
+    el.append(doc.createTextNode(`${words.slice(0, -1).join(' ')} `));
+    const em = doc.createElement('em');
+    em.textContent = words.at(-1) ?? '';
+    el.append(em);
+    return;
+  }
+  const em = doc.createElement('em');
+  em.textContent = clean;
+  el.append(em);
+}
+
+function splitLocalizedSentences(html: string): Array<string> {
+  const sentences: Array<string> = [];
+  let inTag = false;
+  let tagDepth = 0;
+  let startIdx = 0;
+  let i = 0;
+
+  while (i < html.length) {
+    const ch = html[i] ?? '';
+    if (ch === '<') {
+      inTag = true;
+      const nextCh = html[i + 1] ?? '';
+      if (nextCh === '/') {
+        tagDepth = Math.max(0, tagDepth - 1);
+      } else if (nextCh !== '!' && !/^<(?:br|hr|img|input|use)\b/i.test(html.slice(i, i + 12))) {
+        tagDepth += 1;
+      }
+      i += 1;
+      continue;
+    }
+    if (ch === '>') {
+      inTag = false;
+      i += 1;
+      continue;
+    }
+    if (!inTag && tagDepth === 0) {
+      // CJK sentence boundary
+      if (ch === '。' || ch === '！' || ch === '？') {
+        const nextCh = html[i + 1] ?? '';
+        if (nextCh && !/[」』）)\s]/.test(nextCh)) {
+          const piece = html.slice(startIdx, i + 1).trim();
+          if (piece) {
+            sentences.push(piece);
+          }
+          startIdx = i + 1;
+          i += 1;
+          continue;
+        }
+      }
+      // Latin sentence boundary
+      if ((ch === '.' || ch === '!' || ch === '?') && /\s/.test(html[i + 1] ?? '')) {
+        const prefix = html.slice(startIdx, i + 1);
+        const abbrevHit = /(?:^|[\s(>])(?:Lv|Mr|Ms|Mrs|Dr|Prof|St|Mt|Ch|No|vs|etc|e\.g|i\.e|Pt|Lt|Jr|Sr)\.$/i.test(
+          prefix,
+        );
+        const nextNonSpace = html.slice(i + 1).match(/^\s*(.)/)?.[1] ?? '';
+        if (!abbrevHit && /[A-Z0-9(“"«<À-ÖØ-Þ]/.test(nextNonSpace)) {
+          const piece = prefix.trim();
+          if (piece) {
+            sentences.push(piece);
+          }
+          i += 1;
+          while (i < html.length && /\s/.test(html[i] ?? '')) {
+            i += 1;
+          }
+          startIdx = i;
+          continue;
+        }
+      }
+    }
+    i += 1;
+  }
+
+  const tail = html.slice(startIdx).trim();
+  if (tail) {
+    sentences.push(tail);
+  }
+  return sentences;
+}
+
+function translateCompoundElement(el: Element, lang: GuideLang, refresh: boolean): void {
+  if (!refresh && APPLIED_COMPOUND_LANG.get(el) === lang) {
+    return;
+  }
+  const headlineSrc = el.getAttribute('data-i18n-headline');
+  if (headlineSrc !== null) {
+    const next = lang === 'en' ? headlineSrc : (lookupInstantTranslation(headlineSrc, lang) ?? headlineSrc);
+    renderHeadlineWithItalic(el, next);
+    APPLIED_COMPOUND_LANG.set(el, lang);
+    return;
+  }
+
+  const deckSrc = el.getAttribute('data-i18n-mb-deck');
+  if (deckSrc !== null) {
+    const doc = el.ownerDocument;
+    const tmp = doc.createElement('div');
+    tmp.innerHTML = deckSrc;
+    if (lang !== 'en') {
+      applyPackToTree(tmp, lang, true);
+    }
+    const translatedHtml = tmp.innerHTML.trim();
+    const quoteMatch =
+      /^(?:“([^”]{6,260})”|"([^"]{6,260})"|«\s*([^»]{6,260})\s*»|「([^」]{4,260})」)\s*([\s\S]*)$/.exec(translatedHtml);
+    const quoteBody = (quoteMatch?.[1] || quoteMatch?.[2] || quoteMatch?.[3] || quoteMatch?.[4] || '').trim();
+    const remaining = (quoteMatch?.[5] || '').trim();
+    el.replaceChildren();
+    if (quoteBody && remaining.length >= 10) {
+      const p = doc.createElement('p');
+      const startsWithQ = /^["'\u201c\u2018«「]/.test(remaining.replace(/^<[^>]+>/, '').trim());
+      p.className = `v2-deck${startsWithQ ? ' no-dropcap' : ''}`;
+      p.innerHTML = remaining;
+      const bq = doc.createElement('blockquote');
+      bq.className = 'v2-pullquote';
+      if (lang === 'ja') {
+        bq.innerHTML = `「${quoteBody}」`;
+      } else if (lang === 'fr') {
+        bq.innerHTML = `« ${quoteBody} »`;
+      } else {
+        bq.innerHTML = `\u201c${quoteBody}\u201d`;
+      }
+      el.append(p, bq);
+    } else {
+      const p = doc.createElement('p');
+      const startsWithQ = /^["'\u201c\u2018«「]/.test(translatedHtml.replace(/^<[^>]+>/, '').trim());
+      p.className = `v2-deck${startsWithQ ? ' no-dropcap' : ''}`;
+      p.innerHTML = translatedHtml;
+      el.append(p);
+    }
+    APPLIED_COMPOUND_LANG.set(el, lang);
+    return;
+  }
+
+  const stageSrc = el.getAttribute('data-i18n-stage-grid');
+  if (stageSrc !== null) {
+    const doc = el.ownerDocument;
+    const tmp = doc.createElement('p');
+    tmp.innerHTML = stageSrc;
+    if (lang !== 'en') {
+      applyPackToTree(tmp, lang, true);
+    }
+    const sentences = splitLocalizedSentences(tmp.innerHTML.trim());
+    const items = sentences.length > 0 ? sentences : [tmp.innerHTML.trim()];
+    const isOdd = items.length % 2 === 1;
+    el.innerHTML = items
+      .map((sentHtml, idx) => {
+        const num = String(idx + 1).padStart(2, '0');
+        const spanCls = isOdd && idx === items.length - 1 ? ' is-span' : '';
+        return (
+          `<div class="v2-stage-item${spanCls}">` +
+          `<span class="v2-stage-idx" aria-hidden="true">${num}</span>` +
+          `<span class="v2-stage-txt">${sentHtml}</span>` +
+          '</div>'
+        );
+      })
+      .join('');
+    APPLIED_COMPOUND_LANG.set(el, lang);
+  }
+}
+
 const textTreeFilter: NodeFilter = {
   acceptNode(node: Node): number {
     if (isElement(node)) {
-      if (skipTags.has(node.tagName) || node.matches(excluded)) {
+      if (skipTags.has(node.tagName) || node.matches(excluded) || node.matches(compoundSelector)) {
         return NodeFilter.FILTER_REJECT;
       }
 
@@ -963,6 +1293,9 @@ const textTreeFilter: NodeFilter = {
 
 function applyPackToTree(root: Node, lang: GuideLang, refresh = true): void {
   if (isTextNode(root)) {
+    if (root.parentElement?.closest(compoundSelector)) {
+      return;
+    }
     translateText(root, lang, refresh);
     return;
   }
@@ -972,9 +1305,21 @@ function applyPackToTree(root: Node, lang: GuideLang, refresh = true): void {
   if (root.matches(excluded)) {
     return;
   }
+  if (root.matches(compoundSelector)) {
+    translateCompoundElement(root, lang, refresh);
+    return;
+  }
+  if (root.closest(compoundSelector)) {
+    return;
+  }
   if (isHtmlElement(root) && root.classList.contains('chapter') && root.lang !== lang) {
     root.lang = lang;
   }
+  root.querySelectorAll(compoundSelector).forEach((el) => {
+    if (!isElementSkipped(el)) {
+      translateCompoundElement(el, lang, refresh);
+    }
+  });
   if (!skipTags.has(root.tagName) && !(lang !== 'en' && isElementSkipped(root.parentElement))) {
     const walker = document.createTreeWalker(root, NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT, textTreeFilter);
     let node: Node | null;

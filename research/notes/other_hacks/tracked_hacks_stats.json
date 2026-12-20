@@ -2698,11 +2698,11 @@
       "sterling_silver",
       "vintage_white_plus"
     ],
-    "dynamic_calc_bias_note": "Dynamic-Calc JSON packs are trainer/move/species oriented; encounters=0 is common (Renegade, BB2 Redux 1.4, etc.). Low synergy % or held/setup tags may reflect sparse move/item fields, not weaker design."
+    "dynamic_calc_bias_note": "Dynamic-Calc JSON packs are trainer/move/species oriented; encounters=0 is common (Renegade, BB2 Vol. II 1.4, etc.). Low synergy % or held/setup tags may reflect sparse move/item fields, not weaker design."
   },
-  "boundless_redux": {
-    "slug": "boundless_redux",
-    "name": "Boundless Black 2 Layer 2 Redux",
+  "boundless_vol2": {
+    "slug": "boundless_vol2",
+    "name": "Boundless Black 2 Layer 2 Vol. II",
     "version": "source specs",
     "base_game": "Black 2",
     "category": "boundless",

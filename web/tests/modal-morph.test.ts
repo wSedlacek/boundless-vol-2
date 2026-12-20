@@ -7,14 +7,17 @@ import { dismissDialog, presentDialog } from '../src/lib/native-dialog';
 import { readGuideEngineSource } from './fixtures';
 
 describe('shared dialog motion', () => {
-  test('dialog shells and backdrops appear together without waiting for transitions', () => {
+  test('dialog shells and backdrops animate smoothly with Safari-safe GPU keyframes and exit transitions', () => {
     const css = utilityList(motionRules);
     expect(css).toContain('.atlas-modal-inner,.gm-shell,.qr-modal-card');
-    expect(css).toContain('dialog[data-present]::backdrop');
-    expect(css).toContain('.dialog-glass');
-    expect(css).toContain('.dialog-panel');
-    expect(css).toContain('.atlas-modal-inner,.gm-shell,.qr-modal-card) transition-none');
-    expect(css).not.toContain('.dialog-panel[data-state=open] opacity-0');
+    expect(css).toContain('dialog[open][data-present]::backdrop');
+    expect(css).toContain('.dialog-glass[data-state=open]');
+    expect(css).toContain('.dialog-panel[data-state=open]');
+    expect(css).toContain('modal-panel-in');
+    expect(css).toContain('modal-backdrop-in');
+    expect(css).toContain('dialog-panel-in');
+    expect(css).toContain('dialog-panel-out');
+    expect(css).not.toContain('.atlas-modal-inner,.gm-shell,.qr-modal-card) transition-none');
     expect(css).not.toContain('view-transition-group(modal-shell)');
   });
 

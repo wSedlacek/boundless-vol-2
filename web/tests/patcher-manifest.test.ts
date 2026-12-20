@@ -94,4 +94,9 @@ describe('Public patcher releases', () => {
     expect(resolvePatcherRelease([fixture], 'nds-rom', true)).toBeNull();
     expect(resolvePatcherRelease([fixture], '3ds-cia', false)).toBeNull();
   });
+
+  test('format radio cards keep stable copy across tab switches (0 CLS)', () => {
+    const patcherSrc = readFileSync(join(import.meta.dirname, '../src/components/PatcherView.svelte'), 'utf8');
+    expect(patcherSrc).not.toContain("outputPlatform === '3ds-cia' && !hasHostedParts");
+  });
 });

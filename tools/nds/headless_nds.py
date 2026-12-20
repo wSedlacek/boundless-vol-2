@@ -15,7 +15,7 @@ Guarantees:
 
 Usage:
   python3 tools/nds/headless_nds.py \
-    --rom roms/boundless_black2_enhanced.nds \
+    --rom roms/boundless_black2_vol1.nds \
     --sav /path/to/save.sav \
     --out-dir build/headless_out/my_run \
     wait 240 tap A 1 wait 180 shot screen.png

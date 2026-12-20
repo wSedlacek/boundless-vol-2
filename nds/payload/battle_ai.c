@@ -971,7 +971,7 @@ static uint32_t adjust_switch_move_power(void* btlClient, void* candMon, void* e
         val += (val >> 1);
     }
 
-    // Redux Pinch abilities (Overgrow/Blaze/Torrent/Swarm: always-on 1.15x, 1.5x at <= 1/3 HP)
+    // Vol. II Pinch abilities (Overgrow/Blaze/Torrent/Swarm: always-on 1.15x, 1.5x at <= 1/3 HP)
     if ((candAbil == ABIL_OVERGROW && moveType == TYPE_GRASS) ||
         (candAbil == ABIL_BLAZE && moveType == TYPE_FIRE) ||
         (candAbil == ABIL_TORRENT && moveType == TYPE_WATER) ||
@@ -982,7 +982,7 @@ static uint32_t adjust_switch_move_power(void* btlClient, void* candMon, void* e
         else val += (val >> 3) + (val >> 5); /* ~1.156x without udiv/overflow */
     }
 
-    // Redux Rivalry (1.25x whenever attacker and defender share any type)
+    // Vol. II Rivalry (1.25x whenever attacker and defender share any type)
     if (candAbil == ABIL_RIVALRY) {
         uint32_t cPair = B2_GetPokeType(candMon);
         uint32_t ct1 = B2_PokeTypePair_GetType1(cPair);
@@ -1022,7 +1022,7 @@ static uint32_t adjust_switch_move_power(void* btlClient, void* candMon, void* e
         } else if (enemyAbil == ABIL_FLUFFY && moveType == TYPE_FIRE) {
             val <<= 1;
         } else if (B2_PML_MoveGetParam(moveId, 2) == 1) {
-            // Redux Heavy Metal (+25% Def -> ~0.8x phys dmg) / Light Metal (-20% Def -> 1.25x phys dmg)
+            // Vol. II Heavy Metal (+25% Def -> ~0.8x phys dmg) / Light Metal (-20% Def -> 1.25x phys dmg)
             if (enemyAbil == ABIL_HEAVY_METAL) val -= (val >> 3) + (val >> 4);
             else if (enemyAbil == ABIL_LIGHT_METAL) val += (val >> 2);
         }

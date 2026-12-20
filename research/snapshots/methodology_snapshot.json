@@ -1,5 +1,5 @@
 {
-  "enhanced": {
+  "vol1": {
     "rom_sha256": "41c92aea1a89d3631c1d352d4677080c72346fbf8df6997afcaed3ae9bc3780e",
     "routes": [
       974,
@@ -65,8 +65,8 @@
     "default_routes": 111,
     "sample": "2f0caa5f35c5d8aafb6016a77e02cfbb9c28454f6a4bbfa51617cb2b0858a089"
   },
-  "redux": {
-    "name": "Redux · Gen I–V",
+  "vol2": {
+    "name": "Vol. II · Gen I–V",
     "count": 596,
     "mean": 36.2,
     "median": 38,
@@ -75,7 +75,7 @@
   },
   "routes": [
     {
-      "name": "Redux · Normal",
+      "name": "Vol. II · Normal",
       "values": [
         974,
         2.55,
@@ -87,7 +87,7 @@
       ]
     },
     {
-      "name": "Redux · Challenge",
+      "name": "Vol. II · Challenge",
       "values": [
         974,
         2.55,
@@ -233,7 +233,7 @@
   ],
   "bosses": [
     {
-      "name": "Redux · Normal",
+      "name": "Vol. II · Normal",
       "values": [
         4.7,
         97.3,
@@ -245,7 +245,7 @@
       ]
     },
     {
-      "name": "Redux · Challenge",
+      "name": "Vol. II · Challenge",
       "values": [
         4.9,
         98.4,

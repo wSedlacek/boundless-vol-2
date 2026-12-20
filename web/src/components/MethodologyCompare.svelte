@@ -60,13 +60,13 @@
 </script>
 
 <section id="methodology-compare" class="grid gap-4 scroll-mt-[calc(var(--topbar-h)+16px)]">
-  <h2>Where Redux sits vs. other ROM hacks</h2>
+  <h2>Where Vol. II sits vs. other ROM hacks</h2>
   <p class="max-w-3xl">
     Before tuning a single team, we ingested 21 ROM hacks across eight generations into one database (covering 15,576
     trainer records, 3,213 milestone battles, 19,439 encounter tables and 301,472 movepool entries) alongside creator
     intent from the Legacy series, Pokémon Unbound and Heartfelt Gold. Here, Boundless Black 2 means the base edition
-    without Redux. On Challenge, average route parties drop from {data.enhanced.routes[1]} Pokémon in Boundless Black 2 to
-    {data.routes[1]!.values[1]} in Redux, while milestone held-item coverage climbs from {data.enhanced.modes.Challenge
+    without Vol. II. On Challenge, average route parties drop from {data.vol1.routes[1]} Pokémon in Boundless Black 2 to
+    {data.routes[1]!.values[1]} in Vol. II, while milestone held-item coverage climbs from {data.vol1.modes.Challenge
       .bosses[1]}% to {data.bosses[1]!.values[1]}%.
   </p>
   <div
@@ -166,7 +166,7 @@
             {@const values = row.sets[panel]}
             <tr
               class={[
-                row.name.startsWith('Redux ·') && 'ours',
+                row.name.startsWith('Vol. II ·') && 'ours',
                 row.name.startsWith('Boundless Black 2 ·') && 'baseline',
               ]}
             >
@@ -195,14 +195,14 @@
     </p>
     <footer class="mx-4 grid gap-3 border-t border-border pt-3 pb-4 sm:grid-cols-2">
       <p>
-        <b>Matched samples.</b> We read Boundless Black 2 parties from the Layer 1 ROM using the same {data.enhanced
-          .routes[0]} route records and 62 milestone fights as Redux. Both Boundless Black 2 modes share route parties. The
-        Unova Gyms and League use separate Challenge records.
+        <b>Matched samples.</b> We read Boundless Black 2 parties from the Layer 1 ROM using the same {data.vol1
+          .routes[0]} route records and 62 milestone fights as Vol. II. Both Boundless Black 2 modes share route parties.
+        The Unova Gyms and League use separate Challenge records.
       </p>
       <p>
-        <b>Default moves.</b> For {data.enhanced.default_routes} Boundless Black 2 route parties without explicit moves, we
-        estimate the last four moves learned at each Pokémon’s stored level. We leave out difficulty level adjustments, AI
-        and training spreads.
+        <b>Default moves.</b> For {data.vol1.default_routes} Boundless Black 2 route parties without explicit moves, we estimate
+        the last four moves learned at each Pokémon’s stored level. We leave out difficulty level adjustments, AI and training
+        spreads.
       </p>
       <p>
         <b>Priority</b> includes defensive moves such as Protect and Detect alongside faster attacks such as Fake Out.
@@ -229,7 +229,7 @@
     aria-label="Species changes by creator group"
   >
     <table class="species-table">
-      <caption class="sr-only">Species edits in Redux, Boundless Black 2 and four historical creator groups</caption>
+      <caption class="sr-only">Species edits in Vol. II, Boundless Black 2 and four historical creator groups</caption>
       <thead>
         <tr>
           <th scope="col">Creator group</th><th scope="col">Mean BST gain</th><th scope="col">Median gain</th><th
@@ -240,10 +240,8 @@
         </tr>
       </thead>
       <tbody>
-        {#each [data.redux, data.enhanced.species, ...data.groups] as group (group.name)}
-          <tr
-            class={[group.name === data.redux.name && 'ours', group.name === data.enhanced.species.name && 'baseline']}
-          >
+        {#each [data.vol2, data.vol1.species, ...data.groups] as group (group.name)}
+          <tr class={[group.name === data.vol2.name && 'ours', group.name === data.vol1.species.name && 'baseline']}>
             <th scope="row">{group.name}</th>
             <td>
               <span class="species-k">Mean BST gain</span>+{group.mean.toFixed(1)}
@@ -271,7 +269,7 @@
       when the total stays the same. We use the upper middle value for the median.
     </p>
     <p>
-      Compared with Black 2, {data.redux.count} Gen I–V base forms meet that filter in Redux and {data.enhanced.species
+      Compared with Black 2, {data.vol2.count} Gen I–V base forms meet that filter in Vol. II and {data.vol1.species
         .count} in Boundless Black 2. Each percentage uses its own qualifying group. Later generations and alternate forms
       have different baselines, so we leave them out here. The other rows pool the original study’s games by creator group.
       “Varies” means no single rate was published.

@@ -257,9 +257,9 @@ const CHEREN_SPREAD: GymSpreadData = {
         role: 'Checks Pidove & slows Stoutland',
       },
     ],
-    dossierTitle: 'Redux Challenge Balance Note',
+    dossierTitle: 'Vol. II Challenge Balance Note',
     dossierNarrative:
-      'In Boundless Redux Challenge Mode, Cheren fields a full 6-slot team that tests basic switching fundamentals before Virbank Complex opens.',
+      'In Boundless Vol. II Challenge Mode, Cheren fields a full 6-slot team that tests basic switching fundamentals before Virbank Complex opens.',
   },
 };
 

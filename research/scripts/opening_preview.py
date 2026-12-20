@@ -6,16 +6,16 @@ from types import SimpleNamespace
 from ndspy.narc import NARC
 from ndspy.rom import NintendoDSRom
 
-from tools.redux.audit_redux_design import spec
-from tools.redux.redux_balance import pools
-from tools.redux.redux_journey import opening
-from tools.redux.redux_lib import BB2Lookup, TR3D_FILE_IDX, parse_tr3d_table, patch_learnset
-from tools.redux.redux_preparation import capture_moves
+from tools.vol2.audit_vol2_design import spec
+from tools.vol2.vol2_balance import pools
+from tools.vol2.vol2_journey import opening
+from tools.vol2.vol2_lib import BB2Lookup, TR3D_FILE_IDX, parse_tr3d_table, patch_learnset
+from tools.vol2.vol2_preparation import capture_moves
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('rom', help='Compiled Redux ROM for this revision')
+    parser.add_argument('rom', help='Compiled Vol. II ROM for this revision')
     args = parser.parse_args()
     rom = NintendoDSRom.fromFile(args.rom)
     lut = BB2Lookup(rom)

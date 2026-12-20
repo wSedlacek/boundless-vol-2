@@ -301,7 +301,7 @@ export function createModalDexController(ctx: GuideEngineContext): ModalDexContr
     const retypePill = formSlot(
       forms.map((form) =>
         form.r && form.ot
-          ? `<span class="dex-retype-inline" title="Updated typing in Redux  -  originally ${form.ot.map((ti) => TYPES[ti]).join(' / ')}">✨ Was ${form.ot.map(tpill).join('')}</span>`
+          ? `<span class="dex-retype-inline" title="Updated typing in Vol. II  -  originally ${form.ot.map((ti) => TYPES[ti]).join(' / ')}">✨ Was ${form.ot.map(tpill).join('')}</span>`
           : '',
       ),
     );
@@ -1232,7 +1232,7 @@ export function createModalDexController(ctx: GuideEngineContext): ModalDexContr
         })
         .catch(() => {});
     }
-    // Priority 1: 100% genuine in-game Boundless Black 2 Redux B2ST pixel-art animation from ROM!
+    // Priority 1: 100% genuine in-game Boundless Black 2 Vol. II B2ST pixel-art animation from ROM!
     if (hasRomAnimation(monKey)) {
       loadRomAnimation(monKey)
         .then((anim) => {

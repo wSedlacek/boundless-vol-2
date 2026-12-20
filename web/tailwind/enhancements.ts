@@ -1009,7 +1009,7 @@ export default [
   ['html[data-theme="dark"] .wm-static-ok', 'text-emerald-400'],
 
   // ── Phones: no footer under the tab bar; its content lives in the top-right menu's About section ──
-  ['@media (max-width: 720px)', [['.footer.ft-compact', 'hidden']]],
+  ['@media (max-width: 760px)', [['.footer.ft-compact', 'hidden']]],
   ['.qx-mob-about', 'pt-2 [border-top:1px_solid_#e2e8f0]'],
   ['.qx-mob-about-note .ui-ic', 'w-[13px] h-[13px] flex-none mt-px text-amber-600'],
   ['.qx-mob-about-note p', 'm-0 text-[10.5px] leading-[1.45] text-slate-500'],

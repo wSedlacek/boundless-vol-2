@@ -41,7 +41,7 @@ import {
 import { TRK, saveTrk, isTrk, appState, showGuideToast, hideGuideToast } from './state.svelte';
 import { loadTutors, getTutorsSync, loadWildHeld, getWildHeldSync } from './extras-data';
 import { resolveToolPageId } from './page-routes';
-import { handleEditorialPlaybookTabClick } from './guide';
+import { handleEditorialPlaybookPlanClick, handleEditorialPlaybookTabClick } from './guide';
 import { handleEditorialBossTabClick } from './guide/editorial';
 import { createEngineContext, isHtmlImageElement } from './guide/engine-context';
 import type { GuideDomRoot, GuideWindow, StaticEncounterOpts, StubbedCalcFn } from './guide/engine-context';
@@ -179,7 +179,7 @@ export function mountGuideEngine(): void {
     }
     if (
       tgt.closest(
-        'a[href], button:not([data-trainer-link]):not([data-move-link]):not([data-item-link]):not([data-ab-link]):not([data-dex]):not([data-trmon]):not([data-guide-jump]):not([data-gift-id]):not([data-party-idx]):not([data-where-map]):not([data-ed-diff]):not([data-ed-pb-tab]):not([data-ed-art-toggle]):not([data-ed-calc]):not([data-ed-hide-done]):not([data-ed-boss-tab]), input, select, summary, label.trk-pill-lbl, label.trk-obj-lbl',
+        'a[href], button:not([data-trainer-link]):not([data-move-link]):not([data-item-link]):not([data-ab-link]):not([data-dex]):not([data-trmon]):not([data-guide-jump]):not([data-gift-id]):not([data-party-idx]):not([data-where-map]):not([data-ed-diff]):not([data-ed-pb-tab]):not([data-v2-pb-toggle]):not([data-ed-art-toggle]):not([data-ed-calc]):not([data-ed-hide-done]):not([data-ed-boss-tab]), input, select, summary, label.trk-pill-lbl, label.trk-obj-lbl',
       )
     ) {
       return;
@@ -224,6 +224,10 @@ export function mountGuideEngine(): void {
           openAtlasZoomByZid: atlas.openAtlasZoomByZid,
         });
       }
+      return;
+    }
+    if (handleEditorialPlaybookPlanClick(tgt)) {
+      e.stopPropagation();
       return;
     }
     if (handleEditorialPlaybookTabClick(tgt)) {
@@ -749,10 +753,10 @@ export function mountGuideEngine(): void {
     const hasSavedProfile = ((): boolean => {
       try {
         return Boolean(
-          localStorage.getItem('bb2_redux_livesync_host') ||
+          localStorage.getItem('bb2_vol2_livesync_host') ||
           localStorage.getItem('bb2_ls_host_v1') ||
           (appState.view !== 'patcher' &&
-            (localStorage.getItem('bb2_redux_profile_v1') || localStorage.getItem('bb2_pf_v1'))),
+            (localStorage.getItem('bb2_vol2_profile_v1') || localStorage.getItem('bb2_pf_v1'))),
         );
       } catch {
         return false;

@@ -4,9 +4,11 @@ import { resolve } from 'node:path';
 import { isRefSubAnchor, resolveRefPageId } from '../src/lib/page-routes';
 import {
   ZONE_TO_GROTTO_IDS,
+  formatItemSourceLabel,
   resolveDexSpecialAnchor,
   resolveGrottoAnchor,
   resolveMartAnchor,
+  resolveSpecificItemAnchor,
   resolveTmAnchor,
 } from '../src/lib/specific-anchors';
 
@@ -142,5 +144,107 @@ describe('specific-anchors: shop, grotto, TM, legendary, mega & note deep links'
     }
 
     expect(unresolved).toEqual([]);
+  });
+
+  test('resolves event, battle dossier, mini-boss, boss, static/legendary, and trainer-drop item sources to specific card anchors in id_map', () => {
+    const dataDir = resolve(import.meta.dirname, '../public/data');
+    const coreFile = readdirSync(dataDir).find((f) => /^core\..+\.json$/.test(f));
+    const idMapFile = readdirSync(dataDir).find((f) => /^id_map\..+\.json$/.test(f));
+
+    if (!coreFile || !idMapFile) {
+      return;
+    }
+
+    const core = JSON.parse(readFileSync(resolve(dataDir, coreFile), 'utf8'));
+    const idMap: Record<string, string> = JSON.parse(readFileSync(resolve(dataDir, idMapFile), 'utf8'));
+    const trainers = core.trainers || {};
+
+    // Key representative event / battle / static / trainer links must jump directly to the specific card, never the generic zone map
+    expect(
+      resolveSpecificItemAnchor(
+        '💎 Reversal Mountain: beat the Snorlax that…',
+        'snorlaxiteg',
+        'Reversal Mountain: beat the Snorlax that Ethan wakes (Lv 50) (6 badges (after Skyla))',
+        trainers,
+      ),
+    ).toBe('ev-461-e1');
+    const em = String.fromCharCode(0x20_14);
+    expect(
+      resolveSpecificItemAnchor(
+        `💎 Diantha ${em} Mall Nine (6 Badges)`,
+        'gardevoirite',
+        'Diantha, after her battle in Shopping Mall Nine (6 badges (after Skyla))',
+        trainers,
+      ),
+    ).toBe('mb-tr-857');
+    expect(resolveSpecificItemAnchor(`💎 Nessa ${em} Humilau City (7 Badges)`, 'blastoisiniteg', '', trainers)).toBe(
+      'sd-tr-858',
+    );
+    expect(resolveSpecificItemAnchor(`💎 Leon ${em} Opelucid City (8 Badges)`, 'charizarditeg', '', trainers)).toBe(
+      'mb-tr-859',
+    );
+    expect(resolveSpecificItemAnchor('💎 Hugh, after your battle in Victory Road', 'scraftinite', '', trainers)).toBe(
+      'sd-tr-684',
+    );
+    expect(
+      resolveSpecificItemAnchor("💎 Shadow Triad, after Ghetsis's battle in Giant…", 'malamarite', '', trainers),
+    ).toBe('sd-tr-348');
+    expect(
+      resolveSpecificItemAnchor('💎 Colress, after his battle on the Plasma Frigate', 'metagrossite', '', trainers),
+    ).toBe('boss-colress');
+    expect(
+      resolveSpecificItemAnchor("🔮 Giant Chasm, after Ghetsis's battle (8 Badges)", 'dnasplicers', '', trainers),
+    ).toBe('boss-ghetsis');
+    expect(resolveSpecificItemAnchor(`💎 Veteran Murphy ${em} Lostlorn Forest…`, 'heracronite', '', trainers)).toBe(
+      'tr-z385-142',
+    );
+    expect(resolveSpecificItemAnchor("💎 Strange House, Psychic Lynette's room", 'banettite', '', trainers)).toBe(
+      'tr-id-391',
+    );
+    expect(resolveSpecificItemAnchor('🏆 Parasol Lady Tihana · Route 6', 'absorbbulb', '', trainers)).toBe(
+      'tr-z33102-268',
+    );
+
+    // Every resolved specific anchor across the entire ITEMS_DB must point to a real ID in id_map,
+    // and all 72 🏆 trainer drops must resolve to an exact trainer anchor.
+    const invalid: Array<string> = [];
+    const unresolvedTrainerDrops: Array<string> = [];
+
+    for (const [ik, rec] of Object.entries<any>(core.ITEMS_DB || {})) {
+      const srcs: Array<string> = Array.isArray(rec?.[4]) ? rec[4] : [];
+      for (const raw of srcs) {
+        const [st = '', tip = ''] = String(raw).split('||');
+        const anc = resolveSpecificItemAnchor(st, ik, tip, trainers);
+        if (st.startsWith('🏆') && !anc) {
+          unresolvedTrainerDrops.push(`${ik}: ${st}`);
+        }
+        if (anc && !(anc in idMap)) {
+          invalid.push(`${ik}: ${st} -> ${anc}`);
+        }
+      }
+    }
+
+    expect(unresolvedTrainerDrops).toEqual([]);
+    expect(invalid).toEqual([]);
+  });
+
+  test('formatItemSourceLabel produces compact 1-line titles and clean subtitles for verbose sources', () => {
+    const snorlax = formatItemSourceLabel(
+      'Reversal Mountain: beat the Snorlax that…',
+      'Reversal Mountain: beat the Snorlax that Ethan wakes (Lv 50) (6 badges (after Skyla))',
+    );
+    expect(snorlax.mainTitle).toBe('Reversal Mountain');
+    expect(snorlax.subTitle).toBe('Beat the Snorlax that Ethan wakes (Lv 50) · 6 Badges');
+
+    const trainerDrop = formatItemSourceLabel('Parasol Lady Tihana · Route 6');
+    expect(trainerDrop.mainTitle).toBe('Parasol Lady Tihana');
+    expect(trainerDrop.subTitle).toBe('Route 6');
+
+    const barbaracite = formatItemSourceLabel(
+      'Gentleman Stonewall on Village Bridge, after…',
+      'Gentleman Stonewall on Village Bridge, after you break his 999-win streak (6 badges (after Skyla))',
+    );
+    expect(barbaracite.mainTitle).toBe('Gentleman Stonewall on Village Bridge');
+    expect(barbaracite.subTitle).toBe('After you break his 999-win streak · 6 Badges');
   });
 });

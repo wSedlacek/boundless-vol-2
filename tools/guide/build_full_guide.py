@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build the Ultimate Boundless Black 2 Redux Official Two-Volume Strategy Guide.
+"""Build the Ultimate Boundless Black 2 Vol. II Official Two-Volume Strategy Guide.
 
 Volume 1: Deluxe Walkthrough & Reference Manual
   - Collector's Cover + Print-Style Table of Contents + Interactive In-Game Unova Map (a/0/8/4)
@@ -23,7 +23,7 @@ Volume 1: Deluxe Walkthrough & Reference Manual
 Volume 2: National Pokédex Companion (All 1,062+ Playable Species & Alternate Forms)
   - Real in-game Gen 1-5 96x96 battle sprites decoded directly from a/0/0/4 (+ crisp Gen 6-9/Form art)
   - Live search by Name / Type / Ability / Move / Catch Zone + quick filters
-  - Expandable full datasheet for every Pokémon: Base->Redux stats & bars, retypes, abilities,
+  - Expandable full datasheet for every Pokémon: Base->Vol. II stats & bars, retypes, abilities,
     complete compiled Evolution Chain (a/0/1/9), exact Wild & Grotto catch locations across all
     seasons, COMPLETE compiled level-up learnset (a/0/1/8), and COMPLETE TM01-TM125 compatibility
     (a/0/1/6 + a/0/2/5[1535] TML1).
@@ -63,11 +63,11 @@ import ndspy.narc
 import ndspy.rom
 
 from research.scripts.ingest_nds_roms import TYPES
-from tools.redux.redux_matchups import TYPE_EFFECTIVENESS as _TYPE_EFF_MAP
+from tools.vol2.vol2_matchups import TYPE_EFFECTIVENESS as _TYPE_EFF_MAP
 from tools.nds.build_patch import extract_autoloads
 from tools.guide.mart_directory import ROM_MART_DIRECTORY
-from tools.redux.redux_lib import (
-    BASE_ENHANCED_ROM,
+from tools.vol2.vol2_lib import (
+    BASE_VOL1_ROM,
     BB2_DEX_FORM_RUNS,
     BB2Lookup,
     build_ext_tm_bit_map,
@@ -1527,8 +1527,8 @@ def aggregate_pool(method_name: str, slots: list[dict]) -> list[tuple[str, int, 
 
 def main() -> None:
     print('[1/6] Loading compiled ROMs & archives...')
-    rom_rx = ndspy.rom.NintendoDSRom.fromFile(str(REPO / 'build' / 'nds' / 'bb2_enhanced_redux.nds'))
-    rom_base = ndspy.rom.NintendoDSRom.fromFile(str(REPO / BASE_ENHANCED_ROM))
+    rom_rx = ndspy.rom.NintendoDSRom.fromFile(str(REPO / 'build' / 'nds' / 'bb2_vol2.nds'))
+    rom_base = ndspy.rom.NintendoDSRom.fromFile(str(REPO / BASE_VOL1_ROM))
     lut = BB2Lookup(rom_rx)
     sid_to_nat, _ = build_sid_nat_dex_maps(lut, REPO)
 
@@ -1811,18 +1811,18 @@ def main() -> None:
         except Exception:
             return 0
 
-    print('[3/6] Loading Redux JSON datasets & compiling TM/Learnset/Evolution tables...')
-    enc_all = json.load(open(REPO / 'data/redux/encounters.json'))['locations']
-    from tools.guide.redux_facts import wild_grass
+    print('[3/6] Loading Vol. II JSON datasets & compiling TM/Learnset/Evolution tables...')
+    enc_all = json.load(open(REPO / 'data/vol2/encounters.json'))['locations']
+    from tools.guide.vol2_facts import wild_grass
     meltan_area, meltan_hint, meltan_level = wild_grass(enc_all, 'Meltan')
-    econ_marts = json.load(open(REPO / 'data/redux/economy_marts.json'))
+    econ_marts = json.load(open(REPO / 'data/vol2/economy_marts.json'))
     marts_all = econ_marts['marts']
-    items_all = json.load(open(REPO / 'data/redux/economy_items.json'))['items']
-    grottos_all = json.load(open(REPO / 'data/redux/hidden_grottos.json'))['grottos']
-    tr_unova = json.load(open(REPO / 'data/redux/trainers_unova.json'))['trainers']
-    tr_johto = json.load(open(REPO / 'data/redux/trainers_johto.json'))['trainers']
-    tr_routes = json.load(open(REPO / 'data/redux/trainers_routes.json'))['trainers']
-    route_plans = json.loads((REPO / 'data/redux/checkpoints.json').read_text())
+    items_all = json.load(open(REPO / 'data/vol2/economy_items.json'))['items']
+    grottos_all = json.load(open(REPO / 'data/vol2/hidden_grottos.json'))['grottos']
+    tr_unova = json.load(open(REPO / 'data/vol2/trainers_unova.json'))['trainers']
+    tr_johto = json.load(open(REPO / 'data/vol2/trainers_johto.json'))['trainers']
+    tr_routes = json.load(open(REPO / 'data/vol2/trainers_routes.json'))['trainers']
+    route_plans = json.loads((REPO / 'data/vol2/checkpoints.json').read_text())
     checkpoints = route_plans['checkpoints']
     minibosses = {tid: c['tip'] for c in checkpoints if c['kind'] == 'miniboss' for tid in c['ids']}
     from collections import Counter
@@ -1852,8 +1852,8 @@ def main() -> None:
                 'tip': minibosses.get(tid, 'Switch to Challenge to see this trainer’s alternate moves and items.'),
                 'title': plan['title'], 'plan': plan['plan'], 'responses': plan['responses'],
             }
-    curr_cfg = json.load(open(REPO / 'data/redux/curriculum.json'))['milestones']
-    hints_cfg = json.load(open(REPO / 'data/redux/dialogue_hints.json'))['hints']
+    curr_cfg = json.load(open(REPO / 'data/vol2/curriculum.json'))['milestones']
+    hints_cfg = json.load(open(REPO / 'data/vol2/dialogue_hints.json'))['hints']
 
     # Build TM01-TM199 complete map
     tm_move_map = build_tm_move_map(rom_rx)       # item_id -> move_id
@@ -2317,7 +2317,7 @@ def main() -> None:
             'is_mega': is_mega_form, 'is_shiny': is_shiny_b, 'bst': sum(bases),
             'tr3': tr3_packs,
         }
-    from tools.redux.redux_preparation import battles, ceilings
+    from tools.vol2.vol2_preparation import battles, ceilings
     curr_by_tid = {}
     for m in curr_cfg:
         for _, opponents in battles(m):
@@ -6477,7 +6477,7 @@ def main() -> None:
     # ------------------------------------------------------------------
     # Rebalanced In-Game Trades Renderer (Live from compiled a/1/6/3 + trades_gifts.json)
     # ------------------------------------------------------------------
-    tg_data = json.loads((REPO / 'data' / 'redux' / 'trades_gifts.json').read_text()) if (REPO / 'data' / 'redux' / 'trades_gifts.json').exists() else {'trades': []}
+    tg_data = json.loads((REPO / 'data' / 'vol2' / 'trades_gifts.json').read_text()) if (REPO / 'data' / 'vol2' / 'trades_gifts.json').exists() else {'trades': []}
     n163_rx = ndspy.narc.NARC(rom_rx.files[rom_rx.filenames.idOf('a/1/6/3')])
     _TRADE_CH_MAP = {
         24: 'ch-4', 25: 'ch-4',
@@ -8501,7 +8501,7 @@ def main() -> None:
         ('karen', 2): ['Crobat', 'Whimsicott'],
     }
 
-    from tools.guide.redux_facts import validate_battle_advice
+    from tools.guide.vol2_facts import validate_battle_advice
     advice_machines = {entry['num']: entry for entry in tm_entries}
 
     def compatible_machine(sid, mid):
@@ -10071,7 +10071,7 @@ def main() -> None:
     _MV_CAT_WORD = {0: 'status', 1: 'physical', 2: 'special'}
     move_rows: list[str] = []
     mv_cat_counts: dict[str, int] = defaultdict(int)
-    redux_move_notes: dict[int, str] = {}
+    vol2_move_notes: dict[int, str] = {}
     _all_moves_list: list[tuple[str, int]] = []
     for _mid_a in range(1, min(len(n021_rx.files), len(lut.move_names))):
         _mnm_a = (lut.move_names[_mid_a] or '').strip()
@@ -10703,14 +10703,14 @@ def main() -> None:
         move_meta_js[mid] = [lut.move_names[mid], md['type'], md['category'], md['power'], md['accuracy']]
 
     # (n002_dex, dex_desc_442, dex_cat_464, item_desc_63, ab_names_374, ab_desc_375, move_desc_402, _clean_rom_desc decoded above)
-    # Enrich MOVES JS table: mid -> [name, type, cat, bp, acc, pp, desc, redux_note, tm_label, priority]
+    # Enrich MOVES JS table: mid -> [name, type, cat, bp, acc, pp, desc, vol2_note, tm_label, priority]
     tm_label_by_mid: dict[int, str] = {t['mid']: f'TM{t["num"]:02d}' for t in tm_entries}
     for mid in list(move_meta_js.keys()):
         md = read_move(bytes(n021_rx.files[mid]))
         mdesc = _clean_rom_desc(move_desc_402[mid]) if mid < len(move_desc_402) else ''
         move_meta_js[mid] = [
             lut.move_names[mid], md['type'], md['category'], md['power'], md['accuracy'], md['pp'],
-            mdesc, redux_move_notes.get(mid, ''), tm_label_by_mid.get(mid, ''), md['priority'],
+            mdesc, vol2_move_notes.get(mid, ''), tm_label_by_mid.get(mid, ''), md['priority'],
         ]
 
     # Build ABILITIES_DB (norm_key -> [displayName, desc])
@@ -10727,7 +10727,7 @@ def main() -> None:
             else:
                 abilities_db_js[ak] = [anm, desc_s]
 
-    # Build ITEMS_DB (norm_key -> [name, reduxPrice, basePrice, desc, sources, tmMid, megaPidx])
+    # Build ITEMS_DB (norm_key -> [name, vol2Price, basePrice, desc, sources, tmMid, megaPidx])
     n024_bs = ndspy.narc.NARC(rom_base.getFileByName('a/0/2/4'))
     item_sources_map: dict[str, list[str]] = defaultdict(list)
     def _add_item_src(iname: str, src: str) -> None:
@@ -11230,7 +11230,7 @@ def main() -> None:
 
     # Load curated all-game Pokédex entries (for full official entry + source game badge)
     # and canonical vanilla base-game baseline (Gen 1–5 -> Vanilla Black 2; Gen 6–9 -> Native-Gen Base Game)
-    _curated_dex_path = REPO / 'data' / 'redux' / 'pokedex_entries.json'
+    _curated_dex_path = REPO / 'data' / 'vol2' / 'pokedex_entries.json'
     _curated_dex_raw = (
         json.loads(_curated_dex_path.read_text(encoding='utf-8'))
         if _curated_dex_path.is_file() else {}
@@ -11638,7 +11638,7 @@ def main() -> None:
     topbar_html = f'''<nav class="topbar" id="guide-topbar">
   <div class="topbar-row1">
     <div class="topbar-left">
-      <a href="#view-guide" class="topbar-brand" title="Back to Top of Strategy Guide">📘 <span>BB2 Redux</span><span class="topbar-brand-full"> · Strategy Guide</span></a>
+      <a href="#view-guide" class="topbar-brand" title="Back to Top of Strategy Guide">📘 <span>BB2 Vol. II</span><span class="topbar-brand-full"> · Strategy Guide</span></a>
       <span class="topbar-now" id="hdr-now" title="Current Section in Guide">
         <span class="topbar-now-dot" id="hdr-now-dot"></span>
         <span class="topbar-now-txt" id="hdr-now-txt">Map &amp; Contents</span>
@@ -11759,7 +11759,7 @@ def main() -> None:
     min_counters = min(len(battle['intended_solutions']) for battle in curr_cfg)
     view_guide_inner = f'''<header class="cover">
   <div class="cover-badge">Collector’s Edition · Unova &amp; Johto</div>
-  <h1>Pokémon Boundless Black&nbsp;2&nbsp;Redux<br>Complete Official Strategy Guide</h1>
+  <h1>Pokémon Boundless Black&nbsp;2&nbsp;Vol.&nbsp;II<br>Complete Official Strategy Guide</h1>
   <p class="cover-sub">
     Volume 1 Unova &amp; Johto Walkthrough + Volume 2 National Pokédex Companion — featuring the interactive
     Unova Region Map, full 3D route &amp; dungeon maps with every item and event marked, all 219 wild encounter
@@ -11901,7 +11901,7 @@ def main() -> None:
   <div class="sec-eyebrow">New-Player Quick Start · Controls, Menus &amp; Custom Features</div>
   <h2>Controls, Quick Menus, Bag &amp; In-Game Options</h2>
   <p class="ctl-lead">
-    Boundless Black 2 Redux blends classic Nintendo DS shortcuts with built-in quality-of-life upgrades. Here’s everything you can press and customize from the very start of your adventure—plus we’ll spotlight each major Key Item right when you earn it along the way.
+    Boundless Black 2 Vol. II blends classic Nintendo DS shortcuts with built-in quality-of-life upgrades. Here’s everything you can press and customize from the very start of your adventure—plus we’ll spotlight each major Key Item right when you earn it along the way.
   </p>
 
   <div class="ctl-grid">
@@ -11970,7 +11970,7 @@ def main() -> None:
         <div class="opt-row"><span class="opt-name">Button Mode</span><span class="opt-desc"><b>Normal</b> or <b>L=A</b> (lets the left shoulder button act as <b>A</b>).</span></div>
       </div>
       <div class="opt-col opt-col-rx">
-        <div class="opt-col-ttl">Boundless Redux Upgrades</div>
+        <div class="opt-col-ttl">Boundless Vol. II Upgrades</div>
         <div class="opt-row"><span class="opt-name">INSTANT UI <span class="opt-badge opt-badge-hot">QoL</span></span><span class="opt-desc">Enables instant text and instant HP/EXP bars across menus and battles.</span></div>
         <div class="opt-row"><span class="opt-name">FAST BATTLES <span class="opt-badge opt-badge-hot">QoL</span></span><span class="opt-desc">Runs battle animations at snappy <b>2X</b> speed. Overworld movement stays at normal speed.</span></div>
         <div class="opt-row"><span class="opt-name">3D BACKDROPS</span><span class="opt-desc">Toggles animated 3D battle backgrounds (<b>OFF</b> uses classic 2D Gen 5 arenas).</span></div>
@@ -12003,7 +12003,7 @@ def main() -> None:
     </div>
   </div>
   <p style="font-size:13px;color:#475569;margin:0">
-    Every Technical Machine, Hidden Grotto, PokéMart &amp; shop inventory, move, static Legendary &amp; gift, in-game trade, Mega Stone, key item, secret, battle venue, wild held item, shiny rate, and Nature in Boundless Black 2 Redux—compiled live from the ROM.
+    Every Technical Machine, Hidden Grotto, PokéMart &amp; shop inventory, move, static Legendary &amp; gift, in-game trade, Mega Stone, key item, secret, battle venue, wild held item, shiny rate, and Nature in Boundless Black 2 Vol. II—compiled live from the ROM.
   </p>
   <nav class="ref-jump-bar" id="ref-jump-bar" aria-label="Jump to Appendix">
     <a class="ref-jump-pill" href="#app-tms" data-ref-sec="app-tms">💿 TM01–TM199</a>
@@ -12074,7 +12074,7 @@ def main() -> None:
   <h2 style="margin:0 0 10px;font-size:22px;font-weight:900">Complete Moves Directory ({len(move_rows)} Moves)</h2>
   <template class="sec-tpl">
   <p style="font-size:13px;color:#475569;margin:0 0 12px">
-    Every playable move in Boundless Black 2 Redux with its type, category, power, accuracy, PP, and in-game description. Click any row to inspect which Pokémon learn the move.
+    Every playable move in Boundless Black 2 Vol. II with its type, category, power, accuracy, PP, and in-game description. Click any row to inspect which Pokémon learn the move.
   </p>
   <div class="filter-bar">
     <input id="mv-q" type="search" placeholder="Filter moves by name, type, category, or effect (e.g. Rock Slide, Fairy, Drain)..." oninput="filterMoves()">
@@ -12725,7 +12725,7 @@ def main() -> None:
         raise RuntimeError(f'Raw form-number labels found in Encounter cards ({len(_bad_enc_forms)}): {_bad_enc_forms[:10]}')
 
     # Standardize ALL ROM 10-char/12-char truncated display names & raw Trainer glyphs across rendered HTML
-    from tools.redux.redux_lib import ROM_TRUNCATED_FULL_NAMES as _ROM_FULL_NAMES
+    from tools.vol2.vol2_lib import ROM_TRUNCATED_FULL_NAMES as _ROM_FULL_NAMES
     _sp_re = re.compile(r'\b(' + '|'.join(re.escape(k) for k in _ROM_FULL_NAMES) + r')\b', re.IGNORECASE)
     def _clean_rom_names(html_str: str) -> str:
         _parts = re.split(r'(data:image/[^"\')\s]+)', html_str)

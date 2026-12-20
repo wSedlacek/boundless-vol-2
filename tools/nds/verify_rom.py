@@ -46,30 +46,30 @@ from tools.nds.patch_features import (
 
 
 def main():
-    parser = argparse.ArgumentParser(description='Verify Boundless Black 2 Enhanced ROM (Layer 1 Base or Layer 2 Redux)')
-    parser.add_argument('--with-redux', action='store_true',
-                        help='Verify all 27 Layer 2 Redux data NARCs in addition to Layer 1 Base Enhanced')
+    parser = argparse.ArgumentParser(description='Verify Boundless Black 2 Vol. I ROM (Layer 1 Base or Layer 2 Vol. II)')
+    parser.add_argument('--with-vol2', action='store_true',
+                        help='Verify all 27 Layer 2 Vol. II data NARCs in addition to Layer 1 Vol. I')
     parser.add_argument('--rom', default=None,
-                        help='ROM path to verify (default: roms/boundless_black2_enhanced.nds, or build/nds/boundless_black2_enhanced_3d.nds with BOUNDLESS_LOCAL_EXTENSION)')
+                        help='ROM path to verify (default: roms/boundless_black2_vol1.nds, or build/nds/boundless_black2_vol1_3d.nds with BOUNDLESS_LOCAL_EXTENSION)')
     parser.add_argument('--no-3d-bgs', action='store_true',
                         help='Verify a --no-3d-bgs build (native BB2 a/0/1/1 & a/1/5/1, 3D backdrop flags zeroed)')
     args = parser.parse_args()
     from tools.nds.local_extensions import validate_payload_configuration
     from tools.workspace import find_boundless_black2
     validate_payload_configuration()
-    with_redux = args.with_redux
+    with_vol2 = args.with_vol2
     has_local_ext = bool(os.environ.get("BOUNDLESS_LOCAL_EXTENSION"))
     bg_mode = 'local' if (has_local_ext and not args.no_3d_bgs) else ('none' if args.no_3d_bgs else 'definitive')
     enh_path = args.rom or (
-        'build/nds/boundless_black2_enhanced_3d.nds' if has_local_ext
-        else ('roms/boundless_black2_enhanced_no3d.nds' if args.no_3d_bgs
-              else 'roms/boundless_black2_enhanced.nds')
+        'build/nds/boundless_black2_vol1_3d.nds' if has_local_ext
+        else ('roms/boundless_black2_vol1_no3d.nds' if args.no_3d_bgs
+              else 'roms/boundless_black2_vol1.nds')
     )
     def_moves_base = DEF_MOVES_BASE
     bb2_found = find_boundless_black2()
     assert bb2_found is not None, 'Missing roms/boundless_black2.nds. Run `make base-roms` first.'
     bb_path = str(bb2_found)
-    print(f'=== Verifying {enh_path} (with_redux={with_redux}, 3d_bgs={bg_mode}) ===')
+    print(f'=== Verifying {enh_path} (with_vol2={with_vol2}, 3d_bgs={bg_mode}) ===')
 
     # 1. Raw NDS header checks
     new_arm9i_off = TWL_ORIG_ARM9I_OFF + TWL_SHIFT_DELTA
@@ -103,15 +103,15 @@ def main():
     ost_v11 = ost_c['v11']
     syms = load_payload_symbols()
     features = LAYER1_FEATURES
-    from tools.redux.redux_abilities import (
+    from tools.vol2.vol2_abilities import (
         REDUX_ABILITY_FEATURE, ABILITY_DESCRIPTIONS, load_ability_symbols, verify_ability_slot,
     )
-    if with_redux:
+    if with_vol2:
         features += (REDUX_ABILITY_FEATURE,)
         syms.update(load_ability_symbols())
     validate_feature_registry(features, syms)
     hooks = collect_hooks(features)
-    verify_ability_slot(r_enh, with_redux)
+    verify_ability_slot(r_enh, with_vol2)
 
     # The battle hooks call these Thumb functions and use the field layout
     # from OV167. Refuse a new base that moves the field or changes its ABI.
@@ -520,7 +520,7 @@ def main():
         expected_changed = sorted(set(expected_changed) | {'a/0/1/4'})
     elif bg_mode == 'none':
         expected_changed = [fn for fn in expected_changed if fn not in ('a/0/1/1', 'a/1/5/1')]
-    if with_redux:
+    if with_vol2:
         expected_changed = sorted(set(expected_changed) | {
             'a/0/1/2', 'a/0/1/9', 'a/0/8/9', 'a/0/9/0', 'a/0/9/1', 'a/1/2/7', 'a/1/6/3', 'a/1/7/6', 'a/2/7/3',
             'a/2/1/1', 'a/2/5/0', 'a/2/5/3', 'a/2/5/6', 'a/2/5/7', 'a/2/6/1',
@@ -586,7 +586,7 @@ def main():
     expected_dxnv, expected_dxnp = load_dexnav_binaries()
     assert bytes(n296_enh.files[58]) == expected_dxnv, 'a/2/9/6[58] (DXNV) binary mismatch!'
     assert bytes(n296_enh.files[59]) == expected_dxnp, 'a/2/9/6[59] (DXNP) binary mismatch!'
-    if not with_redux:
+    if not with_vol2:
         for idx in range(len(n296_enh.files)):
             if idx not in (58, 59):
                 assert bytes(n296_enh.files[idx]) == bytes(n296_col.files[idx]), f'Unintended a/2/9/6[{idx}] change!'
@@ -616,7 +616,7 @@ def main():
     expected_173 = patch_gen5_text_table(bytes(n003_col.files[173]), WII_MENU_TEXT_ENTRIES)
     assert bytes(n003_enh.files[173]) == expected_173, 'a/0/0/3[173] Home Wii Menu text mismatch!'
     _verify_gen5_forward_key(bytes(n003_enh.files[173]), [79, 80] + list(WII_MENU_TEXT_ENTRIES.keys()), 'a/0/0/3[173]')
-    if not with_redux:
+    if not with_vol2:
         for idx in range(len(n003_enh.files)):
             if idx not in (479, 173):
                 assert bytes(n003_enh.files[idx]) == bytes(n003_col.files[idx]), f'Unintended a/0/0/3[{idx}] change!'
@@ -629,7 +629,7 @@ def main():
     assert bytes(n056_enh.files[856]) == expected_856, 'a/0/5/6[856] Home Wii Cheat Menu script mismatch!'
     expected_1231 = build_fast_pokecenter_script(bytes(n056_col.files[FAST_POKECENTER_SCRIPT_IDX]))
     assert bytes(n056_enh.files[FAST_POKECENTER_SCRIPT_IDX]) == expected_1231, 'a/0/5/6[1231] Fast Pokémon Center Nurse script mismatch!'
-    if not with_redux:
+    if not with_vol2:
         for idx in range(len(n056_enh.files)):
             if idx not in (1244, 856, FAST_POKECENTER_SCRIPT_IDX):
                 assert bytes(n056_enh.files[idx]) == bytes(n056_col.files[idx]), f'Unintended a/0/5/6[{idx}] change!'
@@ -646,7 +646,7 @@ def main():
             assert bytes(n002_enh.files[54]) == expected_54, 'a/0/0/2[54] BW1 intro trainer prompt mismatch!'
             _verify_gen5_forward_key(bytes(n002_enh.files[54]), [11, 40, 41, 49, 50], 'a/0/0/2[54]')
         elif idx == 375:
-            expected_375 = patch_gen5_text_table(bytes(n002_col.files[375]), ABILITY_DESCRIPTIONS if with_redux else ABILITY_DESC_UPDATES)
+            expected_375 = patch_gen5_text_table(bytes(n002_col.files[375]), ABILITY_DESCRIPTIONS if with_vol2 else ABILITY_DESC_UPDATES)
             assert bytes(n002_enh.files[375]) == expected_375, 'a/0/0/2[375] ability description mismatch!'
             _verify_gen5_forward_key(bytes(n002_enh.files[375]), [1] + list(ABILITY_DESC_UPDATES.keys()), 'a/0/0/2[375]')
         elif idx == 67:
@@ -657,11 +657,11 @@ def main():
             expected_371 = patch_gen5_text_table(bytes(n002_col.files[371]), START_MENU_TEXT_UPDATES)
             assert bytes(n002_enh.files[371]) == expected_371, 'a/0/0/2[371] New Game overwrite warning mismatch!'
             _verify_gen5_forward_key(bytes(n002_enh.files[371]), [0, 1] + list(START_MENU_TEXT_UPDATES.keys()), 'a/0/0/2[371]')
-        elif with_redux and idx == 63:
-            from tools.redux.redux_lib import souvenir_descriptions, patch_gen5_dialogue_table, BB2Lookup
+        elif with_vol2 and idx == 63:
+            from tools.vol2.vol2_lib import souvenir_descriptions, patch_gen5_dialogue_table, BB2Lookup
             expected = patch_gen5_dialogue_table(bytes(n002_def.files[63]), souvenir_descriptions(BB2Lookup(r_enh)))
-            assert bytes(n002_enh.files[63]) == expected, 'Redux souvenir descriptions differ'
-        elif with_redux and idx in (381, 396, 402, 442, 444, 450, 451, 471):
+            assert bytes(n002_enh.files[63]) == expected, 'Vol. II souvenir descriptions differ'
+        elif with_vol2 and idx in (381, 396, 402, 442, 444, 450, 451, 471):
             if idx == 396:
                 _verify_gen5_forward_key(bytes(n002_enh.files[396]), [1, 312], 'a/0/0/2[396]')
             elif idx == 402:
@@ -672,7 +672,7 @@ def main():
         else:
             assert bytes(n002_enh.files[idx]) == bytes(n002_col.files[idx]), f'Unintended a/0/0/2[{idx}] change!'
 
-    redux_override_narcs = {'a/0/1/6', 'a/0/1/8', 'a/0/2/1', 'a/0/2/4', 'a/0/2/5', 'a/0/6/5', 'a/0/9/1', 'a/0/9/2', 'a/1/2/4', 'a/2/8/2', 'a/2/8/3'} if with_redux else set()
+    redux_override_narcs = {'a/0/1/6', 'a/0/1/8', 'a/0/2/1', 'a/0/2/4', 'a/0/2/5', 'a/0/6/5', 'a/0/9/1', 'a/0/9/2', 'a/1/2/4', 'a/2/8/2', 'a/2/8/3'} if with_vol2 else set()
     for fn in ('a/0/1/6', 'a/0/1/8', 'a/0/2/1', 'a/1/2/4'):
         if fn in redux_override_narcs:
             continue
@@ -708,8 +708,8 @@ def main():
                 expected_entry = nd.files[idx] if idx in target_indices else nc.files[idx]
             assert bytes(ne.files[idx]) == bytes(expected_entry), f'{fn}[{idx}] mismatch!'
 
-    if with_redux:
-        from tools.redux.redux_lib import (
+    if with_vol2:
+        from tools.vol2.vol2_lib import (
             wild_level_ceiling, TML1_FILE_IDX, MEGA_TABLE_FILE_IDX, SCN1_PRIMARY_FILE_IDX, SCN1_SECONDARY_FILE_IDX,
             TR3D_FILE_IDX, AL4_BOSS_TR_NUM,
             decode_gen5_text, ENC_SLOTS, rebuild_pokedex_habitat_narc, rebuild_pokedex_area_narc,
@@ -724,10 +724,10 @@ def main():
             patch_custom_mart_prices,
             patch_egg_moves, normalize_postgame_challenge_offsets,
         )
-        from tools.redux.validate_redux import load_json as load_redux_json
+        from tools.vol2.validate_redux import load_json as load_redux_json
         lut_rx = BB2Lookup(r_enh)
         n016_rx_cur = ndspy.narc.NARC(r_enh.files[f_enh['a/0/1/6']])
-        # Exhaustive inner-record, structural-bounds, AND byte-exact verification of ALL 29 Redux-modified NARCs!
+        # Exhaustive inner-record, structural-bounds, AND byte-exact verification of ALL 29 Vol. II-modified NARCs!
         redux_all_narcs = (
             'a/0/0/2', 'a/0/0/3', 'a/0/1/2', 'a/0/1/6', 'a/0/1/8', 'a/0/1/9', 'a/0/2/1', 'a/0/2/4', 'a/0/2/5',
             'a/0/5/6', 'a/0/6/5', 'a/0/8/9', 'a/0/9/0', 'a/0/9/1', 'a/0/9/2', 'a/1/2/4', 'a/1/2/7', 'a/1/6/3', 'a/1/7/6',
@@ -739,7 +739,7 @@ def main():
         n012_enh = ndspy.narc.NARC(r_enh.files[f_enh['a/0/1/2']])
         n085_enh = ndspy.narc.NARC(r_enh.files[f_enh['a/0/8/5']])
 
-        # Independent expected NARC reconstruction from clean base ROMs + data/redux/*.json
+        # Independent expected NARC reconstruction from clean base ROMs + data/vol2/*.json
         n021_exp = ndspy.narc.NARC(r_def.files[f_def['a/0/2/1']])
         for m in load_redux_json('balance_moves.json', {'moves': []}).get('moves', []):
             mid = lut_rx.move_id(m['move'])
@@ -833,7 +833,7 @@ def main():
             patch_static_encounters(n056_exp, tg_rx_cfg['static_patches'], lut_rx)
         disable_infinite_repel_script(n056_exp)
         assert bytes(n056_exp.files[FAST_POKECENTER_SCRIPT_IDX]) == center_script, (
-            'Redux may not change the shared Pokémon Center script'
+            'Vol. II may not change the shared Pokémon Center script'
         )
 
         n163_exp = ndspy.narc.NARC(r_col.files[f_col['a/1/6/3']])
@@ -886,15 +886,15 @@ def main():
 
         for fn in redux_all_narcs:
             raw_narc_bytes = bytes(r_enh.files[f_enh[fn]])
-            assert len(raw_narc_bytes) >= 16 and raw_narc_bytes[:4] == b'NARC', f'Redux {fn} invalid NARC magic!'
+            assert len(raw_narc_bytes) >= 16 and raw_narc_bytes[:4] == b'NARC', f'Vol. II {fn} invalid NARC magic!'
             n_bom, n_ver, n_declared_sz, n_hdr_sz, n_chunks = struct.unpack_from('<HHIHH', raw_narc_bytes, 4)
-            assert n_bom == 0xFFFE and n_hdr_sz == 16 and n_chunks == 3, f'Redux {fn} corrupt NARC header {(n_bom, n_hdr_sz, n_chunks)}'
-            assert n_declared_sz == len(raw_narc_bytes), f'Redux {fn} NARC container file_size mismatch ({n_declared_sz} != {len(raw_narc_bytes)})!'
+            assert n_bom == 0xFFFE and n_hdr_sz == 16 and n_chunks == 3, f'Vol. II {fn} corrupt NARC header {(n_bom, n_hdr_sz, n_chunks)}'
+            assert n_declared_sz == len(raw_narc_bytes), f'Vol. II {fn} NARC container file_size mismatch ({n_declared_sz} != {len(raw_narc_bytes)})!'
             n_rx = ndspy.narc.NARC(raw_narc_bytes)
-            assert raw_narc_bytes == n_rx.save(), f'Redux {fn} NARC container bytes deviate from canonical serialization!'
+            assert raw_narc_bytes == n_rx.save(), f'Vol. II {fn} NARC container bytes deviate from canonical serialization!'
             n_ref = ndspy.narc.NARC(r_col.files[f_col[fn]])
             exp_cnt = len(n_ref.files) + (1 if fn == 'a/0/9/2' else 0)
-            assert len(n_rx.files) == exp_cnt, f'Redux {fn} file count mismatch: {len(n_rx.files)} vs {exp_cnt}'
+            assert len(n_rx.files) == exp_cnt, f'Vol. II {fn} file count mismatch: {len(n_rx.files)} vs {exp_cnt}'
             if fn == 'a/0/0/2':
                 dex_cfg_rx = load_redux_json('pokedex_entries.json', {'bank442_overrides': {}, 'bank450_overrides': {}, 'megas': {}})
                 dex_ov_rx = {int(k): str(v) for k, v in dex_cfg_rx.get('bank442_overrides', {}).items()}
@@ -916,21 +916,21 @@ def main():
                 exp_450 = patch_gen5_dialogue_table(bytes(n002_col.files[450]), dex_ov_450_rx) if dex_ov_450_rx else bytes(n002_col.files[450])
                 exp_451 = patch_gen5_dialogue_table(bytes(n002_col.files[451]), dex_ov_451_rx) if dex_ov_451_rx else bytes(n002_col.files[451])
                 exp_471 = patch_gen5_dialogue_table(bytes(n002_col.files[471]), dex_ov_471_rx) if dex_ov_471_rx else bytes(n002_col.files[471])
-                assert bytes(n_rx.files[442]) == exp_442, 'Redux a/0/0/2[442] curated Pokédex entries mismatch!'
-                assert bytes(n_rx.files[444]) == exp_444, 'Redux a/0/0/2[444] curated Pokédex entries mismatch!'
-                assert bytes(n_rx.files[450]) == exp_450, 'Redux a/0/0/2[450] Mega form names mismatch!'
-                assert bytes(n_rx.files[451]) == exp_451, 'Redux a/0/0/2[451] Mega heights mismatch!'
-                assert bytes(n_rx.files[471]) == exp_471, 'Redux a/0/0/2[471] Mega weights mismatch!'
+                assert bytes(n_rx.files[442]) == exp_442, 'Vol. II a/0/0/2[442] curated Pokédex entries mismatch!'
+                assert bytes(n_rx.files[444]) == exp_444, 'Vol. II a/0/0/2[444] curated Pokédex entries mismatch!'
+                assert bytes(n_rx.files[450]) == exp_450, 'Vol. II a/0/0/2[450] Mega form names mismatch!'
+                assert bytes(n_rx.files[451]) == exp_451, 'Vol. II a/0/0/2[451] Mega heights mismatch!'
+                assert bytes(n_rx.files[471]) == exp_471, 'Vol. II a/0/0/2[471] Mega weights mismatch!'
                 if dex_ov_rx:
-                    _verify_gen5_forward_key(bytes(n_rx.files[442]), sorted(dex_ov_rx.keys()), 'Redux a/0/0/2[442]')
-                    _verify_gen5_forward_key(bytes(n_rx.files[444]), sorted(dex_ov_444.keys()), 'Redux a/0/0/2[444]')
+                    _verify_gen5_forward_key(bytes(n_rx.files[442]), sorted(dex_ov_rx.keys()), 'Vol. II a/0/0/2[442]')
+                    _verify_gen5_forward_key(bytes(n_rx.files[444]), sorted(dex_ov_444.keys()), 'Vol. II a/0/0/2[444]')
                     if dex_ov_450_rx:
-                        _verify_gen5_forward_key(bytes(n_rx.files[450]), sorted(dex_ov_450_rx.keys()), 'Redux a/0/0/2[450]')
+                        _verify_gen5_forward_key(bytes(n_rx.files[450]), sorted(dex_ov_450_rx.keys()), 'Vol. II a/0/0/2[450]')
                     if dex_ov_451_rx:
-                        _verify_gen5_forward_key(bytes(n_rx.files[451]), sorted(dex_ov_451_rx.keys()), 'Redux a/0/0/2[451]')
+                        _verify_gen5_forward_key(bytes(n_rx.files[451]), sorted(dex_ov_451_rx.keys()), 'Vol. II a/0/0/2[451]')
                     if dex_ov_471_rx:
-                        _verify_gen5_forward_key(bytes(n_rx.files[471]), sorted(dex_ov_471_rx.keys()), 'Redux a/0/0/2[471]')
-                    from tools.redux.redux_lib import build_sid_nat_dex_maps
+                        _verify_gen5_forward_key(bytes(n_rx.files[471]), sorted(dex_ov_471_rx.keys()), 'Vol. II a/0/0/2[471]')
+                    from tools.vol2.vol2_lib import build_sid_nat_dex_maps
                     _, _nat_to_sid = build_sid_nat_dex_maps(lut_rx)
                     for _dn_s, _sp_rec in dex_cfg_rx.get('species', {}).items():
                         _dn = int(_dn_s)
@@ -956,54 +956,54 @@ def main():
                             exp_hdr = (1, max(s_old[1], max(WII_MENU_TEXT_ENTRIES) + 1))
                         else:
                             exp_hdr = s_old
-                        assert (sec_cnt, str_cnt) == exp_hdr, f'Redux a/0/0/3[{idx}] text header mismatch'
-                        assert sec_cnt == 1 and sec_off == 16 and sec_off + 4 <= len(rec), f'Redux a/0/0/3[{idx}] bad section offset {sec_off:#x}'
+                        assert (sec_cnt, str_cnt) == exp_hdr, f'Vol. II a/0/0/3[{idx}] text header mismatch'
+                        assert sec_cnt == 1 and sec_off == 16 and sec_off + 4 <= len(rec), f'Vol. II a/0/0/3[{idx}] bad section offset {sec_off:#x}'
                         sec_size = struct.unpack_from('<I', rec, sec_off)[0]
-                        assert sec_off + sec_size <= len(rec), f'Redux a/0/0/3[{idx}] section overflow'
+                        assert sec_off + sec_size <= len(rec), f'Vol. II a/0/0/3[{idx}] section overflow'
                         for si in range(str_cnt):
                             soff, slen, _ = struct.unpack_from('<IHH', rec, sec_off + 4 + si * 8)
-                            assert soff + slen * 2 <= sec_size, f'Redux a/0/0/3[{idx}][{si}] string bounds overflow'
+                            assert soff + slen * 2 <= sec_size, f'Vol. II a/0/0/3[{idx}][{si}] string bounds overflow'
                         decoded = decode_gen5_text(rec)
-                        assert len(decoded) == str_cnt, f'Redux a/0/0/3[{idx}] decode count mismatch'
+                        assert len(decoded) == str_cnt, f'Vol. II a/0/0/3[{idx}] decode count mismatch'
                         if idx in by_bank_rx:
-                            _verify_gen5_forward_key(rec, list(by_bank_rx[idx].keys()), f'Redux a/0/0/3[{idx}]')
-                    assert bytes(n_rx.files[idx]) == bytes(n003_exp.files[idx]), f'Redux a/0/0/3[{idx}] dialogue mismatch vs dialogue_hints.json!'
+                            _verify_gen5_forward_key(rec, list(by_bank_rx[idx].keys()), f'Vol. II a/0/0/3[{idx}]')
+                    assert bytes(n_rx.files[idx]) == bytes(n003_exp.files[idx]), f'Vol. II a/0/0/3[{idx}] dialogue mismatch vs dialogue_hints.json!'
             elif fn == 'a/0/1/6':
                 for idx, rec in enumerate(n_rx.files):
-                    assert len(rec) >= 76, f'Redux a/0/1/6[{idx}] truncated ({len(rec)} B)'
+                    assert len(rec) >= 76, f'Vol. II a/0/1/6[{idx}] truncated ({len(rec)} B)'
                     if idx != 709:  # 709 is BB2's untouched Gen-6 boundary metadata table
-                        assert rec[6] < 18 and rec[7] < 18, f'Redux a/0/1/6[{idx}] invalid personal types ({rec[6]}, {rec[7]})'
-                    assert bytes(rec) == bytes(n016_exp.files[idx]), f'Redux a/0/1/6[{idx}] personal record mismatch!'
+                        assert rec[6] < 18 and rec[7] < 18, f'Vol. II a/0/1/6[{idx}] invalid personal types ({rec[6]}, {rec[7]})'
+                    assert bytes(rec) == bytes(n016_exp.files[idx]), f'Vol. II a/0/1/6[{idx}] personal record mismatch!'
             elif fn == 'a/0/1/8':
                 for idx, rec in enumerate(n_rx.files):
-                    assert len(rec) <= 104 and len(rec) >= 4 and len(rec) % 4 == 0, f'Redux a/0/1/8[{idx}] invalid learnset length {len(rec)} B'
+                    assert len(rec) <= 104 and len(rec) >= 4 and len(rec) % 4 == 0, f'Vol. II a/0/1/8[{idx}] invalid learnset length {len(rec)} B'
                     end_m, end_l = struct.unpack_from('<HH', rec, len(rec) - 4)
-                    assert (end_m, end_l) == (0xFFFF, 0xFFFF), f'Redux a/0/1/8[{idx}] missing 0xFFFF terminator'
+                    assert (end_m, end_l) == (0xFFFF, 0xFFFF), f'Vol. II a/0/1/8[{idx}] missing 0xFFFF terminator'
                     for off in range(0, len(rec) - 4, 4):
                         mid, lv = struct.unpack_from('<HH', rec, off)
-                        assert 1 <= mid < max_move_id, f'Redux a/0/1/8[{idx}] invalid move ID {mid} (>= {max_move_id})'
-                        assert lv <= 100, f'Redux a/0/1/8[{idx}] invalid level {lv}'
-                    assert bytes(rec) == bytes(n018_exp.files[idx]), f'Redux a/0/1/8[{idx}] learnset mismatch!'
+                        assert 1 <= mid < max_move_id, f'Vol. II a/0/1/8[{idx}] invalid move ID {mid} (>= {max_move_id})'
+                        assert lv <= 100, f'Vol. II a/0/1/8[{idx}] invalid level {lv}'
+                    assert bytes(rec) == bytes(n018_exp.files[idx]), f'Vol. II a/0/1/8[{idx}] learnset mismatch!'
             elif fn == 'a/0/1/9':
                 for idx, rec in enumerate(n_rx.files):
-                    assert len(rec) % 6 == 0, f'Redux a/0/1/9[{idx}] non-6B evo table ({len(rec)} B)'
+                    assert len(rec) % 6 == 0, f'Vol. II a/0/1/9[{idx}] non-6B evo table ({len(rec)} B)'
                     for off in range(0, len(rec), 6):
                         m, _p, tw = struct.unpack_from('<HHH', rec, off)
                         if m != 0:
-                            assert tw != 0, f'Redux a/0/1/9[{idx}] active evo method {m} has zero target species'
+                            assert tw != 0, f'Vol. II a/0/1/9[{idx}] active evo method {m} has zero target species'
                             base_t = tw & 0x7FF
-                            assert 1 <= base_t <= 1085 and not (650 <= base_t <= 699), f'Redux a/0/1/9[{idx}] invalid evo target {tw:#x} (base={base_t})'
-                    assert bytes(rec) == bytes(n019_exp.files[idx]), f'Redux a/0/1/9[{idx}] evolution table mismatch!'
+                            assert 1 <= base_t <= 1085 and not (650 <= base_t <= 699), f'Vol. II a/0/1/9[{idx}] invalid evo target {tw:#x} (base={base_t})'
+                    assert bytes(rec) == bytes(n019_exp.files[idx]), f'Vol. II a/0/1/9[{idx}] evolution table mismatch!'
             elif fn == 'a/0/2/1':
                 for idx, rec in enumerate(n_rx.files):
-                    assert len(rec) == 36, f'Redux a/0/2/1[{idx}] invalid move length {len(rec)} B'
+                    assert len(rec) == 36, f'Vol. II a/0/2/1[{idx}] invalid move length {len(rec)} B'
                     if idx > 0:
-                        assert rec[0] < 18, f'Redux a/0/2/1[{idx}] invalid move type {rec[0]}'
-                        assert rec[2] <= 2, f'Redux a/0/2/1[{idx}] invalid move category {rec[2]}'
-                    assert bytes(rec) == bytes(n021_exp.files[idx]), f'Redux a/0/2/1[{idx}] move record mismatch!'
-                # Verify Redux Cut/Rock Smash & Rock Slide balance parity (runtime Redux cap layer marker is TR3D @ a/0/9/2[1329])
+                        assert rec[0] < 18, f'Vol. II a/0/2/1[{idx}] invalid move type {rec[0]}'
+                        assert rec[2] <= 2, f'Vol. II a/0/2/1[{idx}] invalid move category {rec[2]}'
+                    assert bytes(rec) == bytes(n021_exp.files[idx]), f'Vol. II a/0/2/1[{idx}] move record mismatch!'
+                # Verify Vol. II Cut/Rock Smash & Rock Slide balance parity (runtime Vol. II cap layer marker is TR3D @ a/0/9/2[1329])
                 assert n_rx.files[15][3] == 65 and n_rx.files[249][3] == 60, (
-                    f'Redux HM balance mismatch in a/0/2/1: Cut={n_rx.files[15][3]} (need 65), Rock Smash={n_rx.files[249][3]} (need 60)'
+                    f'Vol. II HM balance mismatch in a/0/2/1: Cut={n_rx.files[15][3]} (need 65), Rock Smash={n_rx.files[249][3]} (need 60)'
                 )
                 assert n_ref.files[15][3] == 50 and n_ref.files[249][3] == 40, (
                     f'Base HM balance unexpected in a/0/2/1: Cut={n_ref.files[15][3]}, Rock Smash={n_ref.files[249][3]}'
@@ -1013,19 +1013,19 @@ def main():
                 )
             elif fn == 'a/0/2/4':
                 for idx, rec in enumerate(n_rx.files):
-                    assert bytes(rec) == bytes(n024_exp.files[idx]), f'Redux a/0/2/4[{idx}] item data/price mismatch!'
+                    assert bytes(rec) == bytes(n024_exp.files[idx]), f'Vol. II a/0/2/4[{idx}] item data/price mismatch!'
             elif fn == 'a/0/2/5':
                 for idx in range(len(n_rx.files)):
                     if idx != TML1_FILE_IDX:
-                        assert bytes(n_rx.files[idx]) == bytes(n_ref.files[idx]), f'Redux a/0/2/5[{idx}] unintended modification!'
+                        assert bytes(n_rx.files[idx]) == bytes(n_ref.files[idx]), f'Vol. II a/0/2/5[{idx}] unintended modification!'
                 tml = bytes(n_rx.files[TML1_FILE_IDX])
-                assert len(tml) == len(n025_def.files[TML1_FILE_IDX]) == 29884, f'Redux TML1 length {len(tml)} != 29884'
+                assert len(tml) == len(n025_def.files[TML1_FILE_IDX]) == 29884, f'Vol. II TML1 length {len(tml)} != 29884'
                 magic, entries, stride = struct.unpack_from('<4sHH', tml, 0)
-                assert magic == b'TML1' and entries == 1547 and stride == 194, f'Redux TML1 corrupt header {(magic, entries, stride)}'
-                assert tml == bytes(exp_tml), f'Redux a/0/2/5[{TML1_FILE_IDX}] TML1 compiled bitfield does not match declared ext_tm_additions + Mega sync!'
+                assert magic == b'TML1' and entries == 1547 and stride == 194, f'Vol. II TML1 corrupt header {(magic, entries, stride)}'
+                assert tml == bytes(exp_tml), f'Vol. II a/0/2/5[{TML1_FILE_IDX}] TML1 compiled bitfield does not match declared ext_tm_additions + Mega sync!'
             elif fn == 'a/0/6/5':
                 for idx in range(len(n_rx.files)):
-                    assert bytes(n_rx.files[idx]) == bytes(n065_exp.files[idx]), f'Redux a/0/6/5[{idx}] mismatch!'
+                    assert bytes(n_rx.files[idx]) == bytes(n065_exp.files[idx]), f'Vol. II a/0/6/5[{idx}] mismatch!'
                 # Independent compiled-ROM Law 5f Mega Evolution parity checks across all 128 Megas
                 mega_recs_cur = parse_mega_table(bytes(n_rx.files[MEGA_TABLE_FILE_IDX]), lut_rx)
                 n018_rx_cur = ndspy.narc.NARC(r_enh.files[f_enh['a/0/1/8']])
@@ -1056,31 +1056,31 @@ def main():
             elif fn == 'a/0/5/6':
                 for idx in range(len(n_rx.files)):
                     if idx not in (1244, 856):
-                        assert len(n_rx.files[idx]) == len(n_ref.files[idx]), f'Redux a/0/5/6[{idx}] script byte-length drift!'
-                    assert bytes(n_rx.files[idx]) == bytes(n056_exp.files[idx]), f'Redux a/0/5/6[{idx}] overworld/reward script mismatch!'
+                        assert len(n_rx.files[idx]) == len(n_ref.files[idx]), f'Vol. II a/0/5/6[{idx}] script byte-length drift!'
+                    assert bytes(n_rx.files[idx]) == bytes(n056_exp.files[idx]), f'Vol. II a/0/5/6[{idx}] overworld/reward script mismatch!'
                 # Independent hardcoded byte check for Infinite Repel removal in Xtransceiver script a/0/5/6[1286]
                 sc_repel = bytes(n_rx.files[1286])
-                assert len(sc_repel) == 949, f'Redux a/0/5/6[1286] unexpected len {len(sc_repel)}'
+                assert len(sc_repel) == 949, f'Vol. II a/0/5/6[1286] unexpected len {len(sc_repel)}'
                 assert sc_repel[0x0304:0x0310] == bytes.fromhex('1E 00 1D 00 00 00 00 00 00 00 00 00'), (
-                    f'Redux a/0/5/6[1286]@0x0304 Infinite Repel skip jump mismatch: {sc_repel[0x0304:0x0310].hex()}'
+                    f'Vol. II a/0/5/6[1286]@0x0304 Infinite Repel skip jump mismatch: {sc_repel[0x0304:0x0310].hex()}'
                 )
                 assert sc_repel[0x0391:0x0397] == bytes.fromhex('28 00 11 50 00 00'), (
-                    f'Redux a/0/5/6[1286]@0x0391 Infinite Repel setter mismatch: {sc_repel[0x0391:0x0397].hex()}'
+                    f'Vol. II a/0/5/6[1286]@0x0391 Infinite Repel setter mismatch: {sc_repel[0x0391:0x0397].hex()}'
                 )
             elif fn == 'a/1/6/3':
-                assert len(n_rx.files) == 35, f'Redux a/1/6/3 trade count {len(n_rx.files)} != 35'
+                assert len(n_rx.files) == 35, f'Vol. II a/1/6/3 trade count {len(n_rx.files)} != 35'
                 for idx, rec in enumerate(n_rx.files):
-                    assert len(rec) == 108, f'Redux a/1/6/3[{idx}] invalid length {len(rec)}'
+                    assert len(rec) == 108, f'Vol. II a/1/6/3[{idx}] invalid length {len(rec)}'
                     u_tr = struct.unpack('<27I', rec)
-                    assert u_tr[0] == idx, f'Redux a/1/6/3[{idx}] index mismatch {u_tr[0]}'
-                    assert u_tr[11] not in (0, 6, 12, 18, 24, 255), f'Redux a/1/6/3[{idx}] neutral/random nature {u_tr[11]}'
-                    assert all(15 <= v <= 31 for v in u_tr[4:10]), f'Redux a/1/6/3[{idx}] invalid IVs {u_tr[4:10]}'
-                    assert u_tr[19] != 0, f'Redux a/1/6/3[{idx}] missing held item'
-                    assert bytes(rec) == bytes(n163_exp.files[idx]), f'Redux a/1/6/3[{idx}] compiled trade mismatch vs trades_gifts.json!'
+                    assert u_tr[0] == idx, f'Vol. II a/1/6/3[{idx}] index mismatch {u_tr[0]}'
+                    assert u_tr[11] not in (0, 6, 12, 18, 24, 255), f'Vol. II a/1/6/3[{idx}] neutral/random nature {u_tr[11]}'
+                    assert all(15 <= v <= 31 for v in u_tr[4:10]), f'Vol. II a/1/6/3[{idx}] invalid IVs {u_tr[4:10]}'
+                    assert u_tr[19] != 0, f'Vol. II a/1/6/3[{idx}] missing held item'
+                    assert bytes(rec) == bytes(n163_exp.files[idx]), f'Vol. II a/1/6/3[{idx}] compiled trade mismatch vs trades_gifts.json!'
             elif fn == 'a/1/2/7':
                 rate_off = {'grass': 0, 'dark_grass': 1, 'shimmering_grass': 2, 'surf': 3, 'rippling_surf': 4, 'super_rod': 5, 'rippling_rod': 6}
                 for idx, rec in enumerate(n_rx.files):
-                    assert len(rec) in (232, 928) or len(rec) == len(n_ref.files[idx]), f'Redux a/1/2/7[{idx}] invalid length {len(rec)}'
+                    assert len(rec) in (232, 928) or len(rec) == len(n_ref.files[idx]), f'Vol. II a/1/2/7[{idx}] invalid length {len(rec)}'
                     if len(rec) in (232, 928):
                         for s in range(len(rec) // 232):
                             b = s * 232
@@ -1091,34 +1091,34 @@ def main():
                                     w, mn, mx = struct.unpack_from('<HBB', rec, b + moff + k * 4)
                                     sp = w & 0x7FF
                                     if sp != 0:
-                                        assert 1 <= sp <= 1085 and not (650 <= sp <= 699), f'Redux a/1/2/7[{idx}] s={s} invalid species {sp}'
+                                        assert 1 <= sp <= 1085 and not (650 <= sp <= 699), f'Vol. II a/1/2/7[{idx}] s={s} invalid species {sp}'
                                         ceiling = wild_level_ceiling(idx, encounter_splits.get(idx), mname)
-                                        assert 1 <= mn <= mx <= ceiling, f'Redux a/1/2/7[{idx}] s={s} wild levels {mn}-{mx} exceed Law 9c Lore Cap Lv {ceiling}'
-                    assert bytes(rec) == bytes(n127_exp.files[idx]), f'Redux a/1/2/7[{idx}] encounter table mismatch!'
+                                        assert 1 <= mn <= mx <= ceiling, f'Vol. II a/1/2/7[{idx}] s={s} wild levels {mn}-{mx} exceed Law 9c Lore Cap Lv {ceiling}'
+                    assert bytes(rec) == bytes(n127_exp.files[idx]), f'Vol. II a/1/2/7[{idx}] encounter table mismatch!'
             elif fn == 'a/2/9/6':
                 n296_exp, hab_cnts = rebuild_pokedex_habitat_narc(n127_rx, n_ref)
                 for hidx in range(58):
-                    assert bytes(n_rx.files[hidx]) == bytes(n296_exp.files[hidx]), f'Redux Pokédex Habitat a/2/9/6[{hidx}] out of sync with a/1/2/7!'
-                    assert hab_cnts[hidx] <= 30, f'Redux Pokédex Habitat a/2/9/6[{hidx}] exceeds 30 species ({hab_cnts[hidx]})'
+                    assert bytes(n_rx.files[hidx]) == bytes(n296_exp.files[hidx]), f'Vol. II Pokédex Habitat a/2/9/6[{hidx}] out of sync with a/1/2/7!'
+                    assert hab_cnts[hidx] <= 30, f'Vol. II Pokédex Habitat a/2/9/6[{hidx}] exceeds 30 species ({hab_cnts[hidx]})'
                 assert bytes(n_rx.files[58]) == expected_dxnv, (
-                    'Redux a/2/9/6[58] (DXNV) binary mismatch!'
+                    'Vol. II a/2/9/6[58] (DXNV) binary mismatch!'
                 )
                 assert bytes(n_rx.files[59]) == expected_dxnp, (
-                    'Redux a/2/9/6[59] (DXNP) binary mismatch!'
+                    'Vol. II a/2/9/6[59] (DXNP) binary mismatch!'
                 )
                 for extra_i in range(60, len(n_rx.files)):
-                    assert bytes(n_rx.files[extra_i]) == bytes(n_ref.files[extra_i]), f'Redux a/2/9/6[{extra_i}] (VFLP/PLST) modified!'
+                    assert bytes(n_rx.files[extra_i]) == bytes(n_ref.files[extra_i]), f'Vol. II a/2/9/6[{extra_i}] (VFLP/PLST) modified!'
             elif fn == 'a/1/7/6':
                 n176_exp, _ = rebuild_pokedex_area_narc(n127_rx, n012_enh, n085_enh, n_ref)
                 for fid_a in range(len(n_rx.files)):
-                    assert len(n_rx.files[fid_a]) == 345, f'Redux Pokédex Area a/1/7/6[{fid_a}] bad len {len(n_rx.files[fid_a])}'
-                    assert bytes(n_rx.files[fid_a]) == bytes(n176_exp.files[fid_a]), f'Redux Pokédex Area a/1/7/6[{fid_a}] out of sync with a/1/2/7!'
+                    assert len(n_rx.files[fid_a]) == 345, f'Vol. II Pokédex Area a/1/7/6[{fid_a}] bad len {len(n_rx.files[fid_a])}'
+                    assert bytes(n_rx.files[fid_a]) == bytes(n176_exp.files[fid_a]), f'Vol. II Pokédex Area a/1/7/6[{fid_a}] out of sync with a/1/2/7!'
             elif fn == 'a/2/7/3':
                 gr_cfg = load_redux_json('hidden_grottos.json', {'grottos': []})
                 gr_by_id = {int(g['grotto_id']): g for g in gr_cfg.get('grottos', [])}
                 for gi in range(len(n_rx.files)):
                     rec_g = bytes(n_rx.files[gi])
-                    assert len(rec_g) == 220, f'Redux Hidden Grotto a/2/7/3[{gi}] bad len {len(rec_g)}'
+                    assert len(rec_g) == 220, f'Vol. II Hidden Grotto a/2/7/3[{gi}] bad len {len(rec_g)}'
                     for ver_base in (0x00, 0x4E):
                         for t_idx in range(3):
                             off_g = ver_base + t_idx * 26
@@ -1128,23 +1128,23 @@ def main():
                                 mn_g = rec_g[off_g + 12 + k_g]
                                 if sp_g != 0:
                                     assert 1 <= mn_g <= mx_g <= 58, (
-                                        f'Redux Hidden Grotto a/2/7/3[{gi}] tier {t_idx} slot {k_g} Lv {mn_g}-{mx_g} exceeds Law 9c Lore Cap Lv 58!'
+                                        f'Vol. II Hidden Grotto a/2/7/3[{gi}] tier {t_idx} slot {k_g} Lv {mn_g}-{mx_g} exceeds Law 9c Lore Cap Lv 58!'
                                     )
                     exp_g = patch_hidden_grotto(bytes(n_ref.files[gi]), gr_by_id[gi], lut_rx) if gi in gr_by_id else bytes(n_ref.files[gi])
-                    assert rec_g == exp_g, f'Redux Hidden Grotto a/2/7/3[{gi}] mismatch!'
+                    assert rec_g == exp_g, f'Vol. II Hidden Grotto a/2/7/3[{gi}] mismatch!'
             elif fn == 'a/2/8/2':
                 for idx, rec in enumerate(n_rx.files):
-                    assert len(rec) % 2 == 0, f'Redux a/2/8/2[{idx}] odd mart byte length {len(rec)}'
-                    assert bytes(rec) == bytes(n282_exp.files[idx]), f'Redux a/2/8/2[{idx}] mart inventory mismatch!'
+                    assert len(rec) % 2 == 0, f'Vol. II a/2/8/2[{idx}] odd mart byte length {len(rec)}'
+                    assert bytes(rec) == bytes(n282_exp.files[idx]), f'Vol. II a/2/8/2[{idx}] mart inventory mismatch!'
             elif fn == 'a/2/8/3':
                 n282_rx = ndspy.narc.NARC(r_enh.files[f_enh['a/2/8/2']])
                 counts = n_rx.files[0]
-                assert len(counts) == len(n_ref.files[0]), f'Redux a/2/8/3[0] length mismatch'
+                assert len(counts) == len(n_ref.files[0]), f'Vol. II a/2/8/3[0] length mismatch'
                 for midx in range(min(len(counts), len(n282_rx.files))):
-                    assert counts[midx] <= len(n282_rx.files[midx]) // 2, f'Redux a/2/8/3[0][{midx}] count {counts[midx]} > {len(n282_rx.files[midx])//2}'
+                    assert counts[midx] <= len(n282_rx.files[midx]) // 2, f'Vol. II a/2/8/3[0][{midx}] count {counts[midx]} > {len(n282_rx.files[midx])//2}'
                     if counts[midx] != n_ref.files[0][midx]:
-                        assert counts[midx] == len(n282_rx.files[midx]) // 2, f'Redux modified mart {midx} count {counts[midx]} != {len(n282_rx.files[midx])//2}'
-                assert bytes(counts) == bytes(n283_exp.files[0]), 'Redux a/2/8/3[0] mart counts mismatch!'
+                        assert counts[midx] == len(n282_rx.files[midx]) // 2, f'Vol. II modified mart {midx} count {counts[midx]} != {len(n282_rx.files[midx])//2}'
+                assert bytes(counts) == bytes(n283_exp.files[0]), 'Vol. II a/2/8/3[0] mart counts mismatch!'
         # Cross-check ALL a/0/9/1 headers & a/0/9/2 party blobs (structural bounds + byte-exact match + 55 boss overrides!)
         n091_rx = ndspy.narc.NARC(r_enh.files[f_enh['a/0/9/1']])
         n092_rx = ndspy.narc.NARC(r_enh.files[f_enh['a/0/9/2']])
@@ -1168,7 +1168,7 @@ def main():
                 n092_exp.files[tid] = rescale_trainer_levels(bytes(n091_exp.files[tid]), bytes(n092_exp.files[tid]), tmin, tmax)
         _n012_exp = ndspy.narc.NARC(r_enh.files[f_enh['a/0/1/2']])
         sync_boss_trainer_overrides(n092_exp, bytes(r_enh.arm9), all_tr_rx, lut_rx, n016_exp, n021_exp, n091=n091_exp, n012=_n012_exp)
-        assert len(n092_rx.files) == TR3D_FILE_IDX + 1 and bytes(n092_rx.files[TR3D_FILE_IDX]) == bytes(n092_exp.files[TR3D_FILE_IDX]), f'Redux Law 3 TR3D table a/0/9/2[{TR3D_FILE_IDX}] mismatch!'
+        assert len(n092_rx.files) == TR3D_FILE_IDX + 1 and bytes(n092_rx.files[TR3D_FILE_IDX]) == bytes(n092_exp.files[TR3D_FILE_IDX]), f'Vol. II Law 3 TR3D table a/0/9/2[{TR3D_FILE_IDX}] mismatch!'
 
         # Verify trainer reward dialogue tables (a/0/8/9, a/0/9/0, a/0/0/2[381]) byte-for-byte & live overworld completeness!
         n089_col = ndspy.narc.NARC(r_col.files[f_col['a/0/8/9']])
@@ -1178,15 +1178,15 @@ def main():
         )
         n089_rx = ndspy.narc.NARC(r_enh.files[f_enh['a/0/8/9']])
         n090_rx = ndspy.narc.NARC(r_enh.files[f_enh['a/0/9/0']])
-        assert bytes(n089_rx.files[0]) == exp_089, 'Redux a/0/8/9[0] trainer dialogue table mismatch!'
-        assert bytes(n090_rx.files[0]) == exp_090, 'Redux a/0/9/0[0] trainer dialogue offset table mismatch!'
-        assert bytes(n002_enh.files[381]) == exp_381, 'Redux a/0/0/2[381] trainer dialogue text mismatch!'
+        assert bytes(n089_rx.files[0]) == exp_089, 'Vol. II a/0/8/9[0] trainer dialogue table mismatch!'
+        assert bytes(n090_rx.files[0]) == exp_090, 'Vol. II a/0/9/0[0] trainer dialogue offset table mismatch!'
+        assert bytes(n002_enh.files[381]) == exp_381, 'Vol. II a/0/0/2[381] trainer dialogue text mismatch!'
         _orig_381_cnt = struct.unpack_from('<HH', bytes(n002_col.files[381]), 0)[1]
         _new_381_cnt = struct.unpack_from('<HH', bytes(n002_enh.files[381]), 0)[1]
         assert _new_381_cnt == len(exp_089) // 4 and len(exp_089) <= 0xFFFC
-        _verify_gen5_forward_key(bytes(n002_enh.files[381]), list(range(_orig_381_cnt, _new_381_cnt)), 'Redux a/0/0/2[381]')
+        _verify_gen5_forward_key(bytes(n002_enh.files[381]), list(range(_orig_381_cnt, _new_381_cnt)), 'Vol. II a/0/0/2[381]')
         _dec_381 = decode_gen5_text(bytes(n002_enh.files[381]))
-        assert all(s.strip() for s in _dec_381), 'Redux a/0/0/2[381] contains an empty trainer dialogue line!'
+        assert all(s.strip() for s in _dec_381), 'Vol. II a/0/0/2[381] contains an empty trainer dialogue line!'
         # Independently scan every overworld trainer (3000..6999 in a/1/2/6) to guarantee 0 blank post-battle boxes!
         _n126_rx = ndspy.narc.NARC(r_enh.files[f_enh['a/1/2/6']])
         _ow_s, _ow_d = set(), set()
@@ -1223,7 +1223,7 @@ def main():
             elif _rew_ow:
                 assert 15 in _mts_ow and 16 in _mts_ow, f'Reward tr_{_tid_ow} missing mt=15/16 in a/0/8/9!'
                 # Verify mt=15 ends with [PAGE] (required before ActorMessageClose) and mt=16 does not
-                from tools.redux.redux_lib import _decrypt_gen5_entry_codes
+                from tools.vol2.vol2_lib import _decrypt_gen5_entry_codes
                 _c15 = _decrypt_gen5_entry_codes(exp_381, 16, _mts_ow[15])
                 _c16 = _decrypt_gen5_entry_codes(exp_381, 16, _mts_ow[16])
                 assert _c15[-4:] == [0xF000, 0xBE01, 0x0000, 0xFFFF], f'Reward tr_{_tid_ow} mt=15 missing trailing [PAGE]!'
@@ -1241,48 +1241,48 @@ def main():
                 if tid < len(n091_base.files) and len(n091_base.files[tid]) >= 4:
                     base_btype = n091_base.files[tid][2]
                     if base_btype != 0:
-                        assert btype == base_btype, f'Redux tr_{tid} altered Base BB2 battle format {base_btype} -> {btype}!'
+                        assert btype == base_btype, f'Vol. II tr_{tid} altered Base BB2 battle format {base_btype} -> {btype}!'
                 if btype == 1:
-                    assert h[3] >= 2, f'Redux Double trainer tr_{tid} has only {h[3]} mons (min 2)!'
+                    assert h[3] >= 2, f'Vol. II Double trainer tr_{tid} has only {h[3]} mons (min 2)!'
                 elif btype in (2, 3):
-                    assert h[3] >= 3, f'Redux Triple/Rotation trainer tr_{tid} has only {h[3]} mons (min 3)!'
+                    assert h[3] >= 3, f'Vol. II Triple/Rotation trainer tr_{tid} has only {h[3]} mons (min 3)!'
                 base_ai = struct.unpack_from('<I', n091_base.files[tid], 12)[0] if (tid < len(n091_base.files) and len(n091_base.files[tid]) >= 16) else 0
                 if btype in (1, 2) or (base_ai & 0x80):
                     ai_val = struct.unpack_from('<I', h, 12)[0]
-                    assert (ai_val & 0x80) != 0, f'Redux Multi/Double/Triple trainer tr_{tid} missing 0x80 AI flag ({ai_val:#x})!'
-            assert bytes(h) == bytes(n091_exp.files[tid]), f'Redux trainer header a/0/9/1[{tid}] mismatch!'
+                    assert (ai_val & 0x80) != 0, f'Vol. II Multi/Double/Triple trainer tr_{tid} missing 0x80 AI flag ({ai_val:#x})!'
+            assert bytes(h) == bytes(n091_exp.files[tid]), f'Vol. II trainer header a/0/9/1[{tid}] mismatch!'
             if len(h) >= 4 and h[3] > 0:
                 fmt = h[0]
                 rec_sz = {0: 8, 1: 16, 2: 10, 3: 18}.get(fmt)
-                assert rec_sz is not None, f'Redux tr_{tid} invalid format flag {fmt}'
+                assert rec_sz is not None, f'Vol. II tr_{tid} invalid format flag {fmt}'
                 pblob = bytes(n092_rx.files[tid])
-                assert len(pblob) >= h[3] * rec_sz, f'Redux tr_{tid} truncated party blob'
+                assert len(pblob) >= h[3] * rec_sz, f'Vol. II tr_{tid} truncated party blob'
                 for k in range(h[3]):
                     off = k * rec_sz
                     lv = struct.unpack_from('<H', pblob, off + 2)[0]
                     sp = struct.unpack_from('<H', pblob, off + 4)[0]
-                    assert 1 <= lv <= 100, f'Redux tr_{tid} slot {k} invalid level {lv}'
-                    assert 1 <= sp <= 1085 and not (650 <= sp <= 699), f'Redux tr_{tid} slot {k} invalid species ID {sp}'
+                    assert 1 <= lv <= 100, f'Vol. II tr_{tid} slot {k} invalid level {lv}'
+                    assert 1 <= sp <= 1085 and not (650 <= sp <= 699), f'Vol. II tr_{tid} slot {k} invalid species ID {sp}'
                     if fmt in (1, 3):
                         mv_off = off + (10 if fmt == 3 else 8)
                         for m_i in range(4):
                             mid = struct.unpack_from('<H', pblob, mv_off + m_i * 2)[0]
-                            assert mid < max_move_id, f'Redux tr_{tid} slot {k} invalid move ID {mid}'
-            assert bytes(n092_rx.files[tid]) == bytes(n092_exp.files[tid]), f'Redux trainer party a/0/9/2[{tid}] mismatch!'
+                            assert mid < max_move_id, f'Vol. II tr_{tid} slot {k} invalid move ID {mid}'
+            assert bytes(n092_rx.files[tid]) == bytes(n092_exp.files[tid]), f'Vol. II trainer party a/0/9/2[{tid}] mismatch!'
 
         boss_tbl = read_boss_override_table(bytes(r_enh.arm9))
         assert len(boss_tbl) == AL4_BOSS_TR_NUM, f'Unexpected boss override table length {len(boss_tbl)}'
         for b_idx, (btid, max_slots) in enumerate(boss_tbl):
             ovr = bytes(n092_rx.files[1272 + b_idx])
-            assert len(ovr) >= max_slots * 16 and len(ovr) % 16 == 0, f'Redux boss override a/0/9/2[{1272+b_idx}] bad len {len(ovr)}'
+            assert len(ovr) >= max_slots * 16 and len(ovr) % 16 == 0, f'Vol. II boss override a/0/9/2[{1272+b_idx}] bad len {len(ovr)}'
             for k in range(len(ovr) // 16):
                 e = ovr[k * 16 : (k + 1) * 16]
                 if e[0] == 0:
                     continue
-                assert e[1] < 25, f'Redux boss tr_{btid} slot {k} invalid nature {e[1]}'
-                assert all(v <= 31 or v == 0xFF for v in e[2:8]), f'Redux boss tr_{btid} slot {k} invalid IVs {list(e[2:8])}'
-                assert sum(e[8:14]) <= 510 and all(v <= 252 for v in e[8:14]), f'Redux boss tr_{btid} slot {k} invalid EVs {list(e[8:14])}'
-            assert ovr == bytes(n092_exp.files[1272 + b_idx]), f'Redux boss override a/0/9/2[{1272+b_idx}] (tr_{btid}) does not match expected Nature/IV/EV spread!'
+                assert e[1] < 25, f'Vol. II boss tr_{btid} slot {k} invalid nature {e[1]}'
+                assert all(v <= 31 or v == 0xFF for v in e[2:8]), f'Vol. II boss tr_{btid} slot {k} invalid IVs {list(e[2:8])}'
+                assert sum(e[8:14]) <= 510 and all(v <= 252 for v in e[8:14]), f'Vol. II boss tr_{btid} slot {k} invalid EVs {list(e[8:14])}'
+            assert ovr == bytes(n092_exp.files[1272 + b_idx]), f'Vol. II boss override a/0/9/2[{1272+b_idx}] (tr_{btid}) does not match expected Nature/IV/EV spread!'
 
         # Verify all 6 Battle Facility (Subway + PWT) NARCs byte-for-byte against Law 14 sanitization!
         for _fac_fn in BATTLE_FACILITY_NARCS:
@@ -1291,21 +1291,21 @@ def main():
             _nfac_rx = ndspy.narc.NARC(r_enh.files[f_enh[_fac_fn]])
             assert len(_nfac_rx.files) == len(_nfac_exp.files), f'{_fac_fn} file count mismatch!'
             for _fi_idx in range(len(_nfac_exp.files)):
-                assert bytes(_nfac_rx.files[_fi_idx]) == bytes(_nfac_exp.files[_fi_idx]), f'Redux {_fac_fn}[{_fi_idx}] mismatch!'
+                assert bytes(_nfac_rx.files[_fi_idx]) == bytes(_nfac_exp.files[_fi_idx]), f'Vol. II {_fac_fn}[{_fi_idx}] mismatch!'
 
-        # Verify a/1/2/4 Egg Moves byte-for-byte against Definitive + Redux egg_move_additions!
+        # Verify a/1/2/4 Egg Moves byte-for-byte against Definitive + Vol. II egg_move_additions!
         n124_exp = ndspy.narc.NARC(r_def.files[f_def['a/1/2/4']])
         patch_egg_moves(n124_exp, load_redux_json('balance_learnsets.json', {}).get('egg_move_additions', []), lut_rx)
         n124_rx = ndspy.narc.NARC(r_enh.files[f_enh['a/1/2/4']])
         assert len(n124_rx.files) == len(n124_exp.files), 'a/1/2/4 file count mismatch!'
         for _ei in range(len(n124_exp.files)):
-            assert bytes(n124_rx.files[_ei]) == bytes(n124_exp.files[_ei]), f'Redux a/1/2/4[{_ei}] mismatch!'
+            assert bytes(n124_rx.files[_ei]) == bytes(n124_exp.files[_ei]), f'Vol. II a/1/2/4[{_ei}] mismatch!'
 
         # Verify a/0/1/2 native B2W2 Challenge Mode zone level offsets (byte 35 >> 5) byte-for-byte & 0 Unova +5 leaks!
         n012_exp = ndspy.narc.NARC(r_col.files[f_col['a/0/1/2']])
         normalize_postgame_challenge_offsets(n012_exp)
         _zd_narc = ndspy.narc.NARC(r_enh.files[f_enh['a/0/1/2']])
-        assert bytes(_zd_narc.files[0]) == bytes(n012_exp.files[0]), 'Redux a/0/1/2 ZoneData normalization mismatch!'
+        assert bytes(_zd_narc.files[0]) == bytes(n012_exp.files[0]), 'Vol. II a/0/1/2 ZoneData normalization mismatch!'
         _zd_raw = bytes(_zd_narc.files[0])
         _unova_plus5 = [z for z in range(min(640, len(_zd_raw) // 48)) if (_zd_raw[z * 48 + 35] >> 5) == 5]
         assert not _unova_plus5, f'Unova postgame zones still at +5 Challenge offset: {_unova_plus5[:10]}'
@@ -1326,7 +1326,7 @@ def main():
             assert lut_rx.item_id(_req_m14) in _m14_items, f'Opelucid Mart a/2/8/2[14] missing {_req_m14}!'
 
         # Verify compiled cosmetic/mid-battle alt forms (Cramorant f1/f2, Flabébé line, Mimikyu f1, etc.) mirror Form 0 learnsets
-        from tools.redux.redux_lib import EXACT_MIRROR_COSMETIC_FORMS as _COSMETIC_FORMS_V
+        from tools.vol2.vol2_lib import EXACT_MIRROR_COSMETIC_FORMS as _COSMETIC_FORMS_V
         _n018_cos_v = ndspy.narc.NARC(r_enh.files[f_enh['a/0/1/8']])
         for _csp_nm, _cfm in sorted(_COSMETIC_FORMS_V):
             _csid = lut_rx.species_id(_csp_nm)
@@ -1336,7 +1336,7 @@ def main():
             )
 
         # Verify ALL 6 compiled Battle Facility NARCs have 0 antisynergistic natures & <=2 severe Atk/SpA mismatches
-        from tools.redux.redux_lib import norm_key as _norm_key_sub, BATTLE_FACILITY_NARCS as _FAC_NARCS_V
+        from tools.vol2.vol2_lib import norm_key as _norm_key_sub, BATTLE_FACILITY_NARCS as _FAC_NARCS_V
         _sub_exempt = {'bodypress', 'foulplay', 'knockoff', 'uturn', 'flipturn', 'voltswitch', 'rapidspin', 'fakeout', 'icywind', 'bulldoze', 'nightshade', 'seismictoss'}
         for _fac_narc in _FAC_NARCS_V:
             _nfac_rx = ndspy.narc.NARC(r_enh.files[f_enh[_fac_narc]])
@@ -1369,7 +1369,7 @@ def main():
             assert not _sub_bad_nat, f'Compiled facility {_fac_narc} has {len(_sub_bad_nat)} antisynergistic natures: {_sub_bad_nat[:8]}'
             assert not _sub_mis, f'Compiled facility {_fac_narc} still has {len(_sub_mis)} severe Atk/SpA mismatches: {_sub_mis[:8]}'
 
-        print(f'[PASS] All {len(redux_all_narcs)} Redux NARCs verified byte-for-byte & structurally bounded (0 corruptions across personal, moves, learnsets, egg moves, evos, TML1, scripts, dialogue, encounters, grottos, marts, trainers, {len(boss_tbl)} boss overrides, {len(_expected_zone_offsets)}/{len(_expected_zone_offsets)} Challenge zone offsets + 0 Unova +5 leaks, Pokédex Habitats & Areas, and 6 Battle Facility NARCs)!')
+        print(f'[PASS] All {len(redux_all_narcs)} Vol. II NARCs verified byte-for-byte & structurally bounded (0 corruptions across personal, moves, learnsets, egg moves, evos, TML1, scripts, dialogue, encounters, grottos, marts, trainers, {len(boss_tbl)} boss overrides, {len(_expected_zone_offsets)}/{len(_expected_zone_offsets)} Challenge zone offsets + 0 Unova +5 leaks, Pokédex Habitats & Areas, and 6 Battle Facility NARCs)!')
 
     # Verify Pokédex Strategy Guide live data invariants (Egg-form table, Mega SCN1 table, Mew 206 TMs/HMs)
     dexnav_egg_tbl = bytes(n296_col.files[58][0x1474 : 0x1474 + 50 * 6])

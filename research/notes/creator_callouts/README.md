@@ -35,8 +35,8 @@ Related: prep-window citations [PREP_WINDOW_LEARNINGS.md](../other_hacks/PREP_WI
 
 ### Boundless takeaways (grounded)
 
-- If Redux offers an extreme tier, Skeli’s Insane labeling (*“inherently unfun”*) plus a **fair alternative facility** (Frontier Demo analogue) is an explicit creator pattern ([FAQ](https://www.pokecommunity.com/threads/pok%C3%A9mon-unbound-completed.382178/)).
-- Community pain on **clustering EV/breeding tools** before first EV-critical bosses mirrors cited Unbound vs RR comparisons—relevant if Redux expects mid-game EV relevance ([candid review](https://www.reddit.com/r/PokemonROMhacks/comments/q2a3ia/a_candid_review_of_pokemon_unbound/)).
+- If Vol. II offers an extreme tier, Skeli’s Insane labeling (*“inherently unfun”*) plus a **fair alternative facility** (Frontier Demo analogue) is an explicit creator pattern ([FAQ](https://www.pokecommunity.com/threads/pok%C3%A9mon-unbound-completed.382178/)).
+- Community pain on **clustering EV/breeding tools** before first EV-critical bosses mirrors cited Unbound vs RR comparisons—relevant if Vol. II expects mid-game EV relevance ([candid review](https://www.reddit.com/r/PokemonROMhacks/comments/q2a3ia/a_candid_review_of_pokemon_unbound/)).
 - **Mission Log**-style in-game discoverability is a cited substitute for external spreadsheets ([FAQ](https://www.pokecommunity.com/threads/pok%C3%A9mon-unbound-completed.382178/)).
 
 ---
@@ -85,7 +85,7 @@ Related: prep-window citations [PREP_WINDOW_LEARNINGS.md](../other_hacks/PREP_WI
 ### Boundless takeaways (grounded)
 
 - **Optional Hard as player contract** without editing enemy tables is a stated Legacy doctrine ([FAQ megathread](https://www.reddit.com/r/PokemonLegacy/comments/1jxr7ne/faqmegathread_pok%C3%A9mon_legacy_faqs_and_resources/))—useful contrast to RR/Unbound trainer-buff tiers.
-- Player praise for caps **without** enemy level bumps supports documenting Redux cap modes as fairness tools when trainer data stays fixed ([drygnfyre](https://www.reddit.com/r/PokemonLegacy/comments/1mkhb2i/is_crystalemerald_legacy_worth_it/)).
+- Player praise for caps **without** enemy level bumps supports documenting Vol. II cap modes as fairness tools when trainer data stays fixed ([drygnfyre](https://www.reddit.com/r/PokemonLegacy/comments/1mkhb2i/is_crystalemerald_legacy_worth_it/)).
 
 ---
 
@@ -106,7 +106,7 @@ Related: prep-window citations [PREP_WINDOW_LEARNINGS.md](../other_hacks/PREP_WI
 
 ### Boundless takeaways (grounded)
 
-- **Soft cap + published boss milestones** as pacing contract ([RR thread](https://www.pokecommunity.com/threads/pok%C3%A9mon-radical-red-version-4-1-released-gen-9-dlc-pokemon-character-customization-now-available.437688/))—cited benchmark in BB2 Redux announcement discourse ([Redux announcement](https://www.reddit.com/r/PokemonROMhacks/comments/rb264e/pok%C3%A9mon_blaze_black_2_and_volt_white_2_redux/)).
+- **Soft cap + published boss milestones** as pacing contract ([RR thread](https://www.pokecommunity.com/threads/pok%C3%A9mon-radical-red-version-4-1-released-gen-9-dlc-pokemon-character-customization-now-available.437688/))—cited benchmark in BB2 Vol. II announcement discourse ([Vol. II announcement](https://www.reddit.com/r/PokemonROMhacks/comments/rb264e/pok%C3%A9mon_blaze_black_2_and_volt_white_2_redux/)).
 - Separate **Restrict/Normal** from **Hardcore** rather than one knob ([RR thread](https://www.pokecommunity.com/threads/pok%C3%A9mon-radical-red-version-4-1-released-gen-9-dlc-pokemon-character-customization-now-available.437688/)).
 
 ---
@@ -125,7 +125,7 @@ Related: prep-window citations [PREP_WINDOW_LEARNINGS.md](../other_hacks/PREP_WI
 
 ### Boundless takeaways (grounded)
 
-- **Identity-rich bosses without caps** is a documented alternative pacing model ([Project Pokémon RP](https://projectpokemon.org/home/forums/topic/52294-pok%C3%A9mon-renegade-platinum/))—parallels enhancement-layer Redux goals in cited comparison notes.
+- **Identity-rich bosses without caps** is a documented alternative pacing model ([Project Pokémon RP](https://projectpokemon.org/home/forums/topic/52294-pok%C3%A9mon-renegade-platinum/))—parallels enhancement-layer Vol. II goals in cited comparison notes.
 
 ---
 
@@ -207,7 +207,7 @@ Related: prep-window citations [PREP_WINDOW_LEARNINGS.md](../other_hacks/PREP_WI
 
 ### Creator callouts
 
-- **Upcoming White 2 difficulty hack**; Expressive Backgrounds shared with BB2 Redux v2; backgrounds optional ([Mar 2026 thread](https://www.reddit.com/r/PokemonROMhacks/comments/1rodagv/unova_has_never_looked_so_good_introducing/)).
+- **Upcoming White 2 difficulty hack**; Expressive Backgrounds shared with BB2 Vol. II v2; backgrounds optional ([Mar 2026 thread](https://www.reddit.com/r/PokemonROMhacks/comments/1rodagv/unova_has_never_looked_so_good_introducing/)).
 
 ### Community callouts
 

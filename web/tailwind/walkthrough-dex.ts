@@ -902,11 +902,11 @@ export default [
   // Full-Page Collector's Edition Milestone Boss Spreads (All 29 Gym Leaders, E4, Champions & Legends)
   [
     '.boss-spread.milestone-page',
-    'bg-white [border:1px_solid_#cbd5e1] [border-top:3px_solid_var(--milestone-border,_#f59e0b)] rounded-lg p-0 [margin:24px_0_26px] overflow-clip [box-shadow:0_10px_28px_rgba(15,23,42,.10)]',
+    'bg-white [border:1px_solid_#cbd5e1] [border-top:3px_solid_var(--gym,_var(--milestone-border,_#f59e0b))] rounded-lg p-0 [margin:24px_0_26px] overflow-clip [box-shadow:0_10px_28px_rgba(15,23,42,.10)]',
   ],
   [
     'html[data-theme="dark"] .chapter .boss-spread.milestone-page',
-    'bg-[var(--card)] border-[var(--border)] [border-top:3px_solid_var(--milestone-border)] [box-shadow:0_10px_28px_rgba(0,0,0,.55)]',
+    'bg-[var(--card)] border-[var(--border)] [border-top:3px_solid_var(--gym,_var(--milestone-border))] [box-shadow:0_10px_28px_rgba(0,0,0,.55)]',
   ],
   [
     '.mp-hero',

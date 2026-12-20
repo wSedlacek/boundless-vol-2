@@ -63,9 +63,9 @@
 <section id="methodology-pokemon">
   <h2>Full-sandbox Pokémon & purposeful movesets</h2>
   <p class="max-w-3xl">
-    Veteran muscle memory is explicitly a non-goal for Redux. Across {data.species.toLocaleString('en-US')} species and form
-    records, we reshape stats, retype underperformers when theme and kit agree, eliminate dead regular-ability pairs and audit
-    every level-up move so catching a favorite feels rewarding from the moment you find it.
+    Veteran muscle memory is explicitly a non-goal for Vol. II. Across {data.species.toLocaleString('en-US')} species and
+    form records, we reshape stats, retype underperformers when theme and kit agree, eliminate dead regular-ability pairs
+    and audit every level-up move so catching a favorite feels rewarding from the moment you find it.
   </p>
 
   <figure class="overflow-hidden p-0!">
@@ -73,7 +73,7 @@
       class="flex flex-wrap items-center justify-between gap-2 border-b border-border bg-[var(--surface-elevated)] px-4 py-2.5 sm:px-5"
     >
       <h3>Base stat shift across {data.editedBaseTotal} edited base species</h3>
-      <div class="v2-stat-legend"><span>Before (Vanilla baseline)</span><span>After (Redux)</span></div>
+      <div class="v2-stat-legend"><span>Before (Vanilla baseline)</span><span>After (Vol. II)</span></div>
     </div>
     <div class="overflow-x-auto p-4 sm:p-5">
       <svg
@@ -191,7 +191,7 @@
             class="flex flex-wrap items-center justify-between gap-2 border-b border-border bg-[var(--surface-elevated)] px-4 py-2.5"
           >
             <h3>{example.name} · Base stats</h3>
-            <div class="v2-stat-legend"><span>Black 2</span><span>Redux</span></div>
+            <div class="v2-stat-legend"><span>Black 2</span><span>Vol. II</span></div>
           </div>
           <div class="divide-y divide-border/60 px-4 py-1">
             {#each names as title, i (title)}
@@ -208,7 +208,7 @@
                     <span class="font-mono text-[11px] text-muted-foreground">{beforeVal}</span>
                   </div>
                   <div class="line">
-                    <span class="sr-only">Redux</span>
+                    <span class="sr-only">Vol. II</span>
                     <div class="rail">
                       <div class="gold" style:width={(100 * afterVal) / 150 + '%'}></div>
                     </div>
@@ -257,7 +257,7 @@
                     i === 0 ? 'text-muted-foreground' : 'text-milestone-fg',
                   ]}
                 >
-                  {i === 0 ? 'Black 2' : 'Redux'}
+                  {i === 0 ? 'Black 2' : 'Vol. II'}
                 </b>
                 <div class="flex flex-wrap gap-1.5 text-sm">
                   {#each version.types.split('/') as type (type)}
@@ -364,7 +364,7 @@
         viewBox="0 0 {wildW} {wildH}"
         class="h-auto w-full min-w-[560px]"
         role="img"
-        aria-label="Stepped wild land base stat total ceiling rising from 410 before Cheren to 555 before Marlon. Every Redux split maximum bar stays at or below the ceiling, while four plugged Base Boundless Black 2 leaks (Miltank 490, Excadrill 508, Goodra 600 and Metagross 600) extend above the line."
+        aria-label="Stepped wild land base stat total ceiling rising from 410 before Cheren to 555 before Marlon. Every Vol. II split maximum bar stays at or below the ceiling, while four plugged Base Boundless Black 2 leaks (Miltank 490, Excadrill 508, Goodra 600 and Metagross 600) extend above the line."
       >
         <text
           x={wildPadL - 8}
@@ -436,7 +436,7 @@
             </text>
           {/if}
 
-          <!-- Strongest legal Redux wild encounter bar (strictly <= ceiling) -->
+          <!-- Strongest legal Vol. II wild encounter bar (strictly <= ceiling) -->
           <rect
             x={bx}
             y={yMax}
@@ -448,7 +448,7 @@
             stroke-width="1.5"
           >
             <title>
-              Before {s.label}: strongest Redux wild is {s.maxSpecies} ({s.max} BST; Law 9a cap {s.ceiling})
+              Before {s.label}: strongest Vol. II wild is {s.maxSpecies} ({s.max} BST; Law 9a cap {s.ceiling})
             </title>
           </rect>
           <text
@@ -492,7 +492,7 @@
           <line x1="0" y1="-4" x2="18" y2="-4" stroke="var(--primary)" stroke-width="2.5" stroke-dasharray="5 3" />
           <text x="24" y="0" fill="var(--foreground)">Law 9a BST ceiling</text>
           <rect x="166" y="-10" width="12" height="11" rx="2" fill="#0ea5e929" stroke="#0ea5e9" stroke-width="1.5" />
-          <text x="184" y="0" fill="var(--foreground)">Strongest Redux wild Pokémon</text>
+          <text x="184" y="0" fill="var(--foreground)">Strongest Vol. II wild Pokémon</text>
           <rect
             x="398"
             y="-10"
@@ -509,7 +509,7 @@
       </svg>
     </div>
     <figcaption class="m-0! border-t border-border bg-[var(--background)]/55 px-4 py-2.5 sm:px-5">
-      Each blue bar shows the strongest wild land Pokémon available before that Gym in Redux; every split stays at or
+      Each blue bar shows the strongest wild land Pokémon available before that Gym in Vol. II; every split stays at or
       below its dashed gold Law 9a ceiling, cutting off early stat-stick leaks like Split 0 Miltank (+80 over cap),
       Split 2 Excadrill (+48) and mid-game 600-BST pseudo-legendaries.
     </figcaption>
@@ -642,7 +642,7 @@
       </div>
       <div class="p-4">
         <div class="legend mt-0!">
-          <span>Redux · Normal</span><span>Redux · Challenge</span><span class="base">
+          <span>Vol. II · Normal</span><span>Vol. II · Challenge</span><span class="base">
             Boundless Black 2 · Both modes
           </span>
         </div>
@@ -655,7 +655,7 @@
             <div class="sizes">
               {#each data.gyms as team, j (team.mode)}
                 <div class="line">
-                  <span class="sr-only">Redux · {team.mode}</span>
+                  <span class="sr-only">Vol. II · {team.mode}</span>
                   <div class="rail">
                     <div class={[j === 1 && 'gold']} style:width={(100 * team.sizes[i]!) / 6 + '%'}></div>
                   </div>
@@ -665,17 +665,17 @@
               <div class="line">
                 <span class="sr-only">Boundless Black 2 · Both modes</span>
                 <div class="rail">
-                  <div class="base" style:width={(100 * data.enhanced.modes.Normal.gyms[i]!) / 6 + '%'}></div>
+                  <div class="base" style:width={(100 * data.vol1.modes.Normal.gyms[i]!) / 6 + '%'}></div>
                 </div>
-                {data.enhanced.modes.Normal.gyms[i]}
+                {data.vol1.modes.Normal.gyms[i]}
               </div>
             </div>
           </div>
         {/each}
       </div>
       <figcaption class="m-0! border-t border-border bg-[var(--background)]/55 px-4 py-2.5">
-        Boundless Black 2 jumps to six Pokémon by Burgh in both modes. Redux Challenge reaches six at Elesa and Redux
-        Normal at Marlon, keeping early pacing tight and escalating through moves, items and synergy.
+        Boundless Black 2 jumps to six Pokémon by Burgh in both modes. Vol. II Challenge reaches six at Elesa and Vol.
+        II Normal at Marlon, keeping early pacing tight and escalating through moves, items and synergy.
       </figcaption>
     </figure>
   </div>
@@ -707,7 +707,7 @@
             data-trainer-link={fight.id}
             data-card-mode={fight.mode.toLowerCase()}
             aria-haspopup="dialog"
-            aria-label={'Open Cheren’s Redux ' + fight.mode + ' team'}
+            aria-label={'Open Cheren’s Vol. II ' + fight.mode + ' team'}
             class="h-auto w-full justify-start gap-2 rounded-none bg-[var(--background)]/60 px-3 py-2 text-left font-bold focus-visible:outline-offset-[-3px]!"
           >
             <span
@@ -716,7 +716,7 @@
                 'size-4',
                 fight.mode === 'Normal' ? 'icon-[lucide--shield] text-info' : 'icon-[lucide--flame] text-warning',
               ]}
-            ></span><Asset kind="trainer" name={String(fight.id)} size={42} />Redux · {fight.mode}
+            ></span><Asset kind="trainer" name={String(fight.id)} size={42} />Vol. II · {fight.mode}
             <span class="icon-[lucide--arrow-up-right] ml-auto size-4 text-muted-foreground" aria-hidden="true"></span>
           </Button>
         </h4>

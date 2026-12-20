@@ -96,7 +96,7 @@ bool bb2_breed_is_ext_baby_form(uint16_t species, uint16_t form);
 void bb2_set_active_field_party_param(void *param);
 void *bb2_get_active_field_party_param(void);
 
-/* Rename from the overworld party Summary (Redux #103, event_proc_link.c): whether
+/* Rename from the overworld party Summary (Vol. II #103, event_proc_link.c): whether
  * this Summary's parameter (a PokemonStatusParam) may start a rename, and to start
  * one, the Summary then leaving as with Back on the page it shows */
 bool bb2_party_rename_allowed(const void *summaryParam);

@@ -55,7 +55,7 @@
     {
       label: 'text-base (16px)',
       className: 'text-base font-bold',
-      sample: 'Boundless Black 2 Redux Editorial Strategy Guide',
+      sample: 'Boundless Black 2 Vol. II Editorial Strategy Guide',
     },
     {
       label: 'text-lg (18px)',

@@ -1,9 +1,9 @@
 """Comprehensive Official Story Walkthroughs (Chapters 1-13) and
 Full-Page Upcoming Gift Pokémon Spotlight Specifications for
-Boundless Black 2 Redux Strategy Guide.
+Boundless Black 2 Vol. II Strategy Guide.
 
 All Pokémon stats, abilities, types, level-up moves, evolutions, Megas, and
-TM compatibility are pulled LIVE from build/nds/bb2_enhanced_redux.nds by
+TM compatibility are pulled LIVE from build/nds/bb2_vol2.nds by
 build_full_guide.py using these chapter placements and tactical write-ups.
 """
 from __future__ import annotations
@@ -411,7 +411,7 @@ CHAPTER_WALKTHROUGHS: dict[str, dict] = {
             ),
             (
                 '9.3', 'Route 23 & Unova Victory Road', 'Final Gauntlet, Hugh’s Climax & Tier 5 League Mart',
-                'Pass the Badge Check Gates and march up Route 23 (high-tier veterans, a Hidden Grotto, and strong TM pickups) into Unova Victory Road. Each sector (Outer Cliffs, Ruin Grove, Main Cavern, Summit Trail) has its own wild pool. Wild encounters reach Lv 62 before Iris and Lv 65 with the postgame Super Rod. A Doctor near the grove heals for free. At the Pokémon League courtyard, the **Tier 5 League Mart** stocks unlimited Evolution Stones, Linking Cords, and competitive items, and the **League Plaza Statue** gives Redux briefings on every Elite Four member and Champion Iris.',
+                'Pass the Badge Check Gates and march up Route 23 (high-tier veterans, a Hidden Grotto, and strong TM pickups) into Unova Victory Road. Each sector (Outer Cliffs, Ruin Grove, Main Cavern, Summit Trail) has its own wild pool. Wild encounters reach Lv 62 before Iris and Lv 65 with the postgame Super Rod. A Doctor near the grove heals for free. At the Pokémon League courtyard, the **Tier 5 League Mart** stocks unlimited Evolution Stones, Linking Cords, and competitive items, and the **League Plaza Statue** gives Vol. II briefings on every Elite Four member and Champion Iris.',
                 'FINAL DUNGEON'
             ),
             (
@@ -640,7 +640,7 @@ CHAPTER_WALKTHROUGHS: dict[str, dict] = {
 # ---------------------------------------------------------------------------
 # Full-Page "Upcoming Gift Pokémon" Spotlight Spreads (Embedded inside Chapters!)
 # Stats, types, abilities, evolutions, Mega forms, level-up moves, and TMs are
-# dynamically compiled from build/nds/bb2_enhanced_redux.nds at guide build time!
+# dynamically compiled from build/nds/bb2_vol2.nds at guide build time!
 # ---------------------------------------------------------------------------
 CHAPTER_GIFT_PAGES: dict[str, list[dict]] = {
     'ch-1': [
@@ -651,7 +651,7 @@ CHAPTER_GIFT_PAGES: dict[str, list[dict]] = {
             'giver': 'Bianca · Aspertia Lookout',
             'when': 'Start of Chapter 1',
             'headline': 'Snivy → Serperior',
-            'summary': 'Serperior gains Dragon as a second type in Redux. With Contrary, its two strongest attacks also set up the next hit.',
+            'summary': 'Serperior gains Dragon as a second type in Vol. II. With Contrary, its two strongest attacks also set up the next hit.',
             'nature': 'Timid (+Spe / -Atk) or Modest (+SpA / -Atk)',
             'ability_tip': (
                 'Leaf Storm and Draco Meteor usually lower Special Attack. Contrary raises it by two stages instead. Overgrow '
@@ -670,7 +670,7 @@ CHAPTER_GIFT_PAGES: dict[str, list[dict]] = {
             'giver': 'Bianca · Aspertia Lookout',
             'when': 'Start of Chapter 1',
             'headline': 'Tepig → Emboar',
-            'summary': 'Emboar and Mega Emboar are Fire/Ground in Redux. Earthquake and Headlong Rush get the same type bonus as Flare Blitz.',
+            'summary': 'Emboar and Mega Emboar are Fire/Ground in Vol. II. Earthquake and Headlong Rush get the same type bonus as Flare Blitz.',
             'nature': 'Adamant (+Atk / -SpA) or Jolly (+Spe / -SpA)',
             'ability_tip': 'Reckless boosts Flare Blitz, Wild Charge and Head Smash. Keep an eye on your HP if you’re using several recoil moves in a row.',
             'matchups': (
@@ -970,7 +970,7 @@ CHAPTER_GIFT_PAGES: dict[str, list[dict]] = {
 # Complete Beginner-to-Master Pokémon Fundamentals & Trainer's School HTML
 # Assumes only a very high-level understanding of Pokémon ("catch, 4 moves,
 # fire beats grass") and teaches every stat, Nature, IV, EV, Status, Weather,
-# Terrain, Hazard, Item, Catching, Breeding, and Redux QoL mechanic cleanly.
+# Terrain, Hazard, Item, Catching, Breeding, and Vol. II QoL mechanic cleanly.
 # ---------------------------------------------------------------------------
 def build_trainers_school_html(cat_logo_fn, item_img_fn, status_icon_fn=None) -> str:
     st_ico = status_icon_fn or (lambda code, title=None: f'<span class="st-badge">{code}</span>')
@@ -1309,7 +1309,7 @@ def build_trainers_school_html(cat_logo_fn, item_img_fn, status_icon_fn=None) ->
         </ul>
       </div>
       <div>
-        <h5 class="ts-sub">✨ Evolution, Move Relearner &amp; Redux Shortcuts</h5>
+        <h5 class="ts-sub">✨ Evolution, Move Relearner &amp; Vol. II Shortcuts</h5>
         <ul class="ts-ul">
           <li><b>No Trade-Evo Hassle:</b> Classic trade evolutions work solo using a {item_img_fn('Linking Cord')} <b>Linking Cord</b> (or by using the evolution item directly—like Metal Coat on Onix/Scyther!).</li>
           <li><b>Delayed Evolution vs. Evolution Stones:</b> Delaying a level-up evolution often lets your Pokémon learn key moves <b>2–5 levels earlier</b>. By contrast, evolving with an <b>Evolution Stone or Item</b> never slows down your level-up moves—and the built-in <b>Pokémon Summary Move Relearner</b> can recall moves from earlier evolutionary stages anytime (no trip to Mistralton required)!</li>
@@ -2890,7 +2890,7 @@ MILESTONE_DOSSIERS: dict[str, dict] = {
         'quote': '“My Bug-type Pokémon are living masterpieces—and now, let me unveil the brilliance of Mega Evolution!”',
         'bio': (
             'Eccentric, compassionate, and endlessly inspired by the natural forms of Bug-type Pokémon, Burgh splits his time between his Castelia City art studio '
-            'and protecting the metropolis’s parks and sewers alongside Iris. In Boundless Black 2 Redux, Burgh marks a landmark turning point of the entire campaign: '
+            'and protecting the metropolis’s parks and sewers alongside Iris. In Boundless Black 2 Vol. II, Burgh marks a landmark turning point of the entire campaign: '
             'he is the VERY FIRST Gym Leader to unleash Mega Evolution on BOTH Normal and Challenge modes, rewarding Scizorite to launch your own Mega journey.'
         ),
         'signature': (
@@ -3112,7 +3112,7 @@ MILESTONE_DOSSIERS: dict[str, dict] = {
         'quote': '“People say Bird Pokémon can be clipped by a single jolt—I’ll show you the true majesty of the sky!”',
         'bio': (
             'Inheriting Violet City’s Gym from his father, Falkner prides himself on graceful, lightning-fast aerial offense. '
-            'In Boundless Black 2 Redux’s Johto Act II, his squad has leveled into a full Lv 72 Sky-Dominance team spearheaded by No Guard Mega Pidgeot firing 100%-accurate Hurricanes.'
+            'In Boundless Black 2 Vol. II’s Johto Act II, his squad has leveled into a full Lv 72 Sky-Dominance team spearheaded by No Guard Mega Pidgeot firing 100%-accurate Hurricanes.'
         ),
         'signature': (
             'No Guard means Mega Pidgeot’s Hurricane won’t miss. A sturdy Electric, Rock or Steel type can take the hit '
@@ -3249,7 +3249,7 @@ MILESTONE_DOSSIERS: dict[str, dict] = {
         'quote': '“. . . . . .”',
         'bio': (
             'Three years after toppling Team Rocket and conquering Kanto’s Pokémon League as a ten-year-old prodigy, Red ascended the frozen summit of Mt. Silver '
-            'to train in utter silence far above the world. At up to Lv 96—the pinnacle encounter of Boundless Black 2 Redux—his legendary Kanto dream team (Light Ball Pikachu, '
+            'to train in utter silence far above the world. At up to Lv 96—the pinnacle encounter of Boundless Black 2 Vol. II—his legendary Kanto dream team (Light Ball Pikachu, '
             'Mewtwo, Snorlax, Venusaur, Blastoise, and Mega Charizard Y) demands every ounce of strategy you mastered across both regions.'
         ),
         'signature': (

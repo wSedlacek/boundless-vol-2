@@ -1,4 +1,4 @@
-# Boundless Black 2 Enhanced — NDS ARM9 & Overlay C/ASM Payload Rules
+# Boundless Black 2 Vol. I — NDS ARM9 & Overlay C/ASM Payload Rules
 # Included from the root Makefile.
 
 NDS_BUILD := build/nds
@@ -52,7 +52,7 @@ $(NDS_BUILD)/trampolines.o: nds/payload/trampolines.s
 	@mkdir -p $(NDS_BUILD)
 	$(ARM_CC) -target armv5te-none-eabi -mthumb -march=armv5te -c $< -o $@
 
-.PHONY: force-payload-link payload redux-abilities
+.PHONY: force-payload-link payload vol2-abilities
 force-payload-link:
 
 $(NDS_BUILD)/payload.elf: $(PAYLOAD_OBJS) nds/payload/linker.ld force-payload-link
@@ -118,18 +118,18 @@ $(NDS_BUILD)/dexnav_panel.bin: $(NDS_BUILD)/dexnav_panel.elf
 
 payload: $(NDS_BUILD)/payload.bin $(NDS_BUILD)/ov140_ext.bin $(NDS_BUILD)/pokedex_ext.bin $(NDS_BUILD)/dexnav_app.bin $(NDS_BUILD)/dexnav_panel.bin
 
-$(NDS_BUILD)/redux_abilities.o: nds/overlays/redux_abilities.c nds/overlays/redux_abilities.h
+$(NDS_BUILD)/vol2_abilities.o: nds/overlays/vol2_abilities.c nds/overlays/vol2_abilities.h
 	@mkdir -p $(NDS_BUILD)
 	$(ARM_CC) $(NDS_PAYLOAD_CFLAGS) -c $< -o $@
 
-$(NDS_BUILD)/redux_abilities_native.o: nds/overlays/redux_abilities_native.c nds/overlays/redux_abilities.h
+$(NDS_BUILD)/vol2_abilities_native.o: nds/overlays/vol2_abilities_native.c nds/overlays/vol2_abilities.h
 	@mkdir -p $(NDS_BUILD)
 	$(ARM_CC) $(NDS_PAYLOAD_CFLAGS) -c $< -o $@
 
-$(NDS_BUILD)/redux_abilities.elf: $(NDS_BUILD)/redux_abilities.o $(NDS_BUILD)/redux_abilities_native.o nds/overlays/redux_abilities.ld
-	$(ARM_LD) -T nds/overlays/redux_abilities.ld $(NDS_BUILD)/redux_abilities.o $(NDS_BUILD)/redux_abilities_native.o -o $@
+$(NDS_BUILD)/vol2_abilities.elf: $(NDS_BUILD)/vol2_abilities.o $(NDS_BUILD)/vol2_abilities_native.o nds/overlays/vol2_abilities.ld
+	$(ARM_LD) -T nds/overlays/vol2_abilities.ld $(NDS_BUILD)/vol2_abilities.o $(NDS_BUILD)/vol2_abilities_native.o -o $@
 
-$(NDS_BUILD)/redux_abilities.bin: $(NDS_BUILD)/redux_abilities.elf
+$(NDS_BUILD)/vol2_abilities.bin: $(NDS_BUILD)/vol2_abilities.elf
 	$(ARM_OBJCOPY) -O binary $< $@
 
-redux-abilities: $(NDS_BUILD)/redux_abilities.bin
+vol2-abilities: $(NDS_BUILD)/vol2_abilities.bin

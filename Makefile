@@ -1,4 +1,4 @@
-# bw2-boundless — Unified NDS Enhanced + Redux, Native New 3DS Port & Strategy Guide
+# bw2-boundless — Unified NDS Vol. I + Vol. II, Native New 3DS Port & Strategy Guide
 SHELL := /bin/zsh
 .DEFAULT_GOAL := help
 
@@ -25,17 +25,17 @@ LOCAL_3D_BGS          ?= 0
 ifeq ($(LOCAL_3D_BGS),1)
 NDS_EXT_ENV           := BOUNDLESS_LOCAL_EXTENSION=patches/local/battle_bg_3d_ext.py
 PORT_3D_FLAG          := --local-3d-bgs
-ENH_ROM               := build/nds/boundless_black2_enhanced_3d.nds
-REDUX_ROM             := build/nds/bb2_enhanced_redux_3d.nds
+VOL1_ROM               := build/nds/boundless_black2_vol1_3d.nds
+VOL2_ROM             := build/nds/bb2_vol2_3d.nds
 else
 NDS_EXT_ENV           :=
 PORT_3D_FLAG          :=
-ENH_ROM               := roms/boundless_black2_enhanced.nds
-REDUX_ROM             := build/nds/bb2_enhanced_redux.nds
+VOL1_ROM               := roms/boundless_black2_vol1.nds
+VOL2_ROM             := build/nds/bb2_vol2.nds
 endif
-OUT_BB2_XDELTA        := build/release/boundless-black-2-v1.1.0-enhanced.xdelta
-OUT_B2_XDELTA         := build/release/boundless-black-2-v1.1.0-enhanced-from-black2.xdelta
-OUT_REDUX_XDELTA      := build/release/boundless-black2-redux.xdelta
+OUT_BB2_XDELTA        := build/release/boundless-black-2-v1.1.0-vol1.xdelta
+OUT_B2_XDELTA         := build/release/boundless-black-2-v1.1.0-vol1-from-black2.xdelta
+OUT_VOL2_XDELTA      := build/release/boundless-black2-vol2.xdelta
 
 CIA_TOOLS := $(CURDIR)/build/cia-tools
 VARIANT   ?= boundless
@@ -46,19 +46,19 @@ include nds/Makefile
 
 .NOTPARALLEL:
 .PHONY: help doctor setup bootstrap import-check check-patches update-upstream clean \
-	base-roms rom redux nds dev release handoff verify verify-redux \
-	xdelta redux-xdelta validate-redux audit-redux audit-items audit-design audit-progression refresh-progression \
+	base-roms rom vol2 nds dev release handoff verify verify-vol2 \
+	xdelta vol2-xdelta validate-vol2 audit-vol2 audit-items audit-design audit-progression refresh-progression \
 	baseline sdk core game resident resident-debug 3ds 3ds-elf 3ds-debug 3ds-cia install-3ds \
 	boundless boundless-debug boundless-clean boundless-cia \
 	boundless-status boundless-sync boundless-full resident-test cia-tools game-cia game-cia-validate repackage \
-	ci-nds ci-3ds ci-core test-ci test test-3ds-host test-fast test-nds test-3ds test-parity test-battles test-redux test-banner test-web audit-contrast verify-docs \
+	ci-nds ci-3ds ci-core test-ci test test-3ds-host test-fast test-nds test-3ds test-parity test-battles test-vol2 test-banner test-web audit-contrast verify-docs \
 	guide-maps guide guide-pages serve-pages web-dev release-web release-web-local research-charts research-stats
 
 help:
-	@echo "bw2-boundless (NDS Enhanced + Redux · Native New 3DS · Strategy Guide)"
+	@echo "bw2-boundless (NDS Vol. I + Vol. II · Native New 3DS · Strategy Guide)"
 	@echo "  Default Builds:  nds | 3ds | 3ds-cia | install-3ds   (add LOCAL_3D_BGS=1 for local 3D battle backgrounds)"
 	@echo "  Health & Setup:  doctor | setup | bootstrap | import-check | check-patches | clean"
-	@echo "  NDS & Redux:     base-roms | payload | rom | redux | nds | release | verify | verify-redux | validate-redux | audit-redux"
+	@echo "  NDS & Vol. II:     base-roms | payload | rom | vol2 | nds | release | verify | verify-vol2 | validate-vol2 | audit-vol2"
 	@echo "  Native 3DS:      3ds | 3ds-elf | 3ds-debug | 3ds-cia | install-3ds | boundless-clean | game | resident-debug | game-cia | cia-tools"
 	@echo "  Tests & Parity:  ci-nds | ci-3ds | test | test-fast | test-nds | test-3ds | test-parity | test-battles | test-banner | test-web | verify-docs"
 	@echo "  Guide & Web:     guide | guide-maps | guide-pages | web-dev | serve-pages | release-web | release-web-local"
@@ -86,7 +86,7 @@ update-upstream:
 clean:
 	rm -rf build output
 
-# ---- NDS Layer 1 & Layer 2 Redux ----
+# ---- NDS Layer 1 & Layer 2 Vol. II ----
 base-roms:
 	@mkdir -p roms
 	@test -f "$(BLACK2_ROM)" || (echo "ERROR: Clean Black 2 ROM not found." && exit 1)
@@ -95,73 +95,73 @@ base-roms:
 rom:
 	@test -n "$(BB2_ROM)" && test -f "$(BB2_ROM)" || (echo "ERROR: Missing base ROM roms/boundless_black2.nds. Run 'make base-roms' first." && exit 1)
 	$(NDS_EXT_ENV) $(MAKE) payload
-	$(NDS_EXT_ENV) LLVM_NM="$(LLVM_NM)" PYTHONPATH=. $(PYTHON) tools/nds/build_patch.py --out "$(ENH_ROM)"
+	$(NDS_EXT_ENV) LLVM_NM="$(LLVM_NM)" PYTHONPATH=. $(PYTHON) tools/nds/build_patch.py --out "$(VOL1_ROM)"
 
-redux: redux-abilities
-	@test -f "$(ENH_ROM)" || (echo "ERROR: $(ENH_ROM) not found. Run 'make rom' first." && exit 1)
-	PYTHONPATH=. $(PYTHON) tools/redux/build_redux.py --base "$(ENH_ROM)" --out "$(REDUX_ROM)"
+vol2: vol2-abilities
+	@test -f "$(VOL1_ROM)" || (echo "ERROR: $(VOL1_ROM) not found. Run 'make rom' first." && exit 1)
+	PYTHONPATH=. $(PYTHON) tools/vol2/build_vol2.py --base "$(VOL1_ROM)" --out "$(VOL2_ROM)"
 
 ifeq ($(LOCAL_3D_BGS),1)
-nds dev: rom redux verify-redux
+nds dev: rom vol2 verify-vol2
 else
-nds dev: rom redux verify-redux handoff
+nds dev: rom vol2 verify-vol2 handoff
 endif
 
 release:
 	@test "$(LOCAL_3D_BGS)" != "1" || (echo "ERROR: Public 'make release' must never use LOCAL_3D_BGS=1." && exit 1)
-	@$(MAKE) LOCAL_3D_BGS=0 rom verify xdelta redux-xdelta handoff
+	@$(MAKE) LOCAL_3D_BGS=0 rom verify xdelta vol2-xdelta handoff
 
 handoff:
 	PYTHONPATH=. $(PYTHON) tools/nds/emit_handoff.py
 
 verify:
-	$(NDS_EXT_ENV) LLVM_NM="$(LLVM_NM)" PYTHONPATH=. $(PYTHON) tools/nds/verify_rom.py --rom "$(ENH_ROM)"
+	$(NDS_EXT_ENV) LLVM_NM="$(LLVM_NM)" PYTHONPATH=. $(PYTHON) tools/nds/verify_rom.py --rom "$(VOL1_ROM)"
 
-verify-redux: redux-abilities
-	@test -f "$(REDUX_ROM)" || (echo "ERROR: $(REDUX_ROM) not found. Run 'make redux' first." && exit 1)
-	$(NDS_EXT_ENV) LLVM_NM="$(LLVM_NM)" PYTHONPATH=. $(PYTHON) tools/nds/verify_rom.py --rom "$(REDUX_ROM)" --with-redux
+verify-vol2: vol2-abilities
+	@test -f "$(VOL2_ROM)" || (echo "ERROR: $(VOL2_ROM) not found. Run 'make vol2' first." && exit 1)
+	$(NDS_EXT_ENV) LLVM_NM="$(LLVM_NM)" PYTHONPATH=. $(PYTHON) tools/nds/verify_rom.py --rom "$(VOL2_ROM)" --with-vol2
 
-validate-redux:
-	PYTHONPATH=. $(PYTHON) tools/redux/validate_redux.py
+validate-vol2:
+	PYTHONPATH=. $(PYTHON) tools/vol2/validate_vol2.py
 
-audit-redux:
-	PYTHONPATH=. $(PYTHON) tools/redux/validate_redux.py --balance-report build/nds/redux_balance.json
+audit-vol2:
+	PYTHONPATH=. $(PYTHON) tools/vol2/validate_vol2.py --balance-report build/nds/vol2_balance.json
 
 audit-items:
-	PYTHONPATH=. $(PYTHON) tools/redux/validate_redux.py --item-report build/nds/redux_items.json
+	PYTHONPATH=. $(PYTHON) tools/vol2/validate_vol2.py --item-report build/nds/vol2_items.json
 
 audit-design:
-	PYTHONPATH=. $(PYTHON) tools/redux/validate_redux.py --balance-report build/nds/redux_balance.json --item-report build/nds/redux_items.json
-	PYTHONPATH=. $(PYTHON) tools/redux/audit_redux_design.py > build/nds/redux_design_audit.json.tmp
-	mv build/nds/redux_design_audit.json.tmp build/nds/redux_design_audit.json
+	PYTHONPATH=. $(PYTHON) tools/vol2/validate_vol2.py --balance-report build/nds/vol2_balance.json --item-report build/nds/vol2_items.json
+	PYTHONPATH=. $(PYTHON) tools/vol2/audit_vol2_design.py > build/nds/vol2_design_audit.json.tmp
+	mv build/nds/vol2_design_audit.json.tmp build/nds/vol2_design_audit.json
 
-audit-progression: audit-redux
-	PYTHONPATH=. $(PYTHON) tools/redux/redux_progression.py
+audit-progression: audit-vol2
+	PYTHONPATH=. $(PYTHON) tools/vol2/vol2_progression.py
 
 refresh-progression:
-	PYTHONPATH=. $(PYTHON) tools/redux/validate_redux.py --refresh-progression --balance-report build/nds/redux_balance.json
+	PYTHONPATH=. $(PYTHON) tools/vol2/validate_vol2.py --refresh-progression --balance-report build/nds/vol2_balance.json
 
 xdelta:
 	@mkdir -p build/release
-	@test -f "$(ENH_ROM)" || (echo "ERROR: $(ENH_ROM) not found. Run 'make rom' first." && exit 1)
-	$(XDELTA3) -f -e -9 -B 536870912 -s "$(BB2_ROM)" "$(ENH_ROM)" "$(OUT_BB2_XDELTA)"
+	@test -f "$(VOL1_ROM)" || (echo "ERROR: $(VOL1_ROM) not found. Run 'make rom' first." && exit 1)
+	$(XDELTA3) -f -e -9 -B 536870912 -s "$(BB2_ROM)" "$(VOL1_ROM)" "$(OUT_BB2_XDELTA)"
 	$(XDELTA3) -f -d -B 536870912 -s "$(BB2_ROM)" "$(OUT_BB2_XDELTA)" build/nds/_verify_bb2.nds
-	@cmp -s "$(ENH_ROM)" build/nds/_verify_bb2.nds || (echo "ERROR: BB2 xdelta mismatch!" && rm -f build/nds/_verify_bb2.nds && exit 1)
+	@cmp -s "$(VOL1_ROM)" build/nds/_verify_bb2.nds || (echo "ERROR: BB2 xdelta mismatch!" && rm -f build/nds/_verify_bb2.nds && exit 1)
 	@rm -f build/nds/_verify_bb2.nds
 	@if [ -f "$(BLACK2_ROM)" ]; then \
-		$(XDELTA3) -f -e -9 -B 536870912 -s "$(BLACK2_ROM)" "$(ENH_ROM)" "$(OUT_B2_XDELTA)"; \
+		$(XDELTA3) -f -e -9 -B 536870912 -s "$(BLACK2_ROM)" "$(VOL1_ROM)" "$(OUT_B2_XDELTA)"; \
 		$(XDELTA3) -f -d -B 536870912 -s "$(BLACK2_ROM)" "$(OUT_B2_XDELTA)" build/nds/_verify_b2.nds; \
-		cmp -s "$(ENH_ROM)" build/nds/_verify_b2.nds || (echo "ERROR: Black 2 xdelta mismatch!" && rm -f build/nds/_verify_b2.nds && exit 1); \
+		cmp -s "$(VOL1_ROM)" build/nds/_verify_b2.nds || (echo "ERROR: Black 2 xdelta mismatch!" && rm -f build/nds/_verify_b2.nds && exit 1); \
 		rm -f build/nds/_verify_b2.nds; \
 	fi
 
-redux-xdelta: redux
+vol2-xdelta: vol2
 	@mkdir -p build/release
-	$(XDELTA3) -f -e -9 -B 536870912 -s "$(ENH_ROM)" "$(REDUX_ROM)" "$(OUT_REDUX_XDELTA)"
-	$(XDELTA3) -f -d -B 536870912 -s "$(ENH_ROM)" "$(OUT_REDUX_XDELTA)" build/nds/_verify_redux.nds
-	@cmp -s "$(REDUX_ROM)" build/nds/_verify_redux.nds || (echo "ERROR: Redux xdelta mismatch!" && rm -f build/nds/_verify_redux.nds && exit 1)
-	@rm -f build/nds/_verify_redux.nds
-	@$(MAKE) PYTHON="$(PYTHON)" verify-redux
+	$(XDELTA3) -f -e -9 -B 536870912 -s "$(VOL1_ROM)" "$(VOL2_ROM)" "$(OUT_VOL2_XDELTA)"
+	$(XDELTA3) -f -d -B 536870912 -s "$(VOL1_ROM)" "$(OUT_VOL2_XDELTA)" build/nds/_verify_vol2.nds
+	@cmp -s "$(VOL2_ROM)" build/nds/_verify_vol2.nds || (echo "ERROR: Vol. II xdelta mismatch!" && rm -f build/nds/_verify_vol2.nds && exit 1)
+	@rm -f build/nds/_verify_vol2.nds
+	@$(MAKE) PYTHON="$(PYTHON)" verify-vol2
 
 # ---- Native New 3DS Engine & CIA Packaging ----
 baseline:
@@ -231,7 +231,7 @@ repackage:
 ci-nds:
 	$(ARM_CC) $(NDS_CFLAGS) -fsyntax-only nds/payload/*.c nds/overlays/*.c shared/*.c
 	PYTHONPATH=. $(PYTHON) -m unittest -v \
-		tests.nds.test_battle_ai_policy tests.nds.test_redux_abilities tests.nds.test_ow_temperament \
+		tests.nds.test_battle_ai_policy tests.nds.test_vol2_abilities tests.nds.test_ow_temperament \
 		tests.nds.test_local_extensions tests.nds.test_layer1_backports tests.nds.test_guide_chronology \
 		tests.nds.test_campaign_snapshot tests.nds.test_json tests.nds.test_analyze_tracked_hacks
 
@@ -241,7 +241,7 @@ ci-3ds:
 	$(PORT_ENV) python3 -m unittest -v \
 		tests.port.test_build_baseline tests.port.test_build_policy tests.port.test_demo3d_opt \
 		tests.port.test_import_ezequiel tests.port.test_pack_cache_budget tests.port.test_save_abi_layout \
-		tests.port.test_save_image tests.port.test_redux_ai_policy tests.port.test_replay_clock \
+		tests.port.test_save_image tests.port.test_vol2_ai_policy tests.port.test_replay_clock \
 		tests.port.test_replay_frames tests.port.test_rom_hack_recipe tests.port.test_release_safety \
 		tests.port.test_unified_testbed
 	$(PORT_ENV) python3 tools/port/build_cia.py --validate-only
@@ -264,10 +264,10 @@ test-banner:
 	fi
 
 test-fast:
-	PYTHONPATH=. $(PYTHON) tools/redux/validate_redux.py
-	PYTHONPATH=. $(PYTHON) tools/redux/verify_docs.py
+	PYTHONPATH=. $(PYTHON) tools/vol2/validate_vol2.py
+	PYTHONPATH=. $(PYTHON) tools/vol2/verify_docs.py
 	PYTHONPATH=. $(PYTHON) -m unittest -v \
-		tests.nds.test_redux_balance tests.nds.test_battle_ai_policy tests.nds.test_redux_abilities \
+		tests.nds.test_vol2_balance tests.nds.test_battle_ai_policy tests.nds.test_vol2_abilities \
 		tests.nds.test_redux_gates.TestReduxGates.test_01_clean_baseline_and_docs_pass \
 		tests.nds.test_redux_gates.TestReduxGates.test_40_legacy_upgrades_facilities_lean_marts_and_engine_hooks \
 		tests.nds.test_redux_gates.TestReduxGates.test_41_cameo_held_mega_stones_ether_and_c_payload_sync \
@@ -287,12 +287,12 @@ test-parity:
 test-battles:
 	PYTHONPATH=. $(PYTHON) tools/nds/battle_lab.py run all $(BATTLE_FLAGS)
 
-test-redux: redux-abilities
-	PYTHONPATH=. $(PYTHON) -m unittest tests.nds.test_redux_balance tests.nds.test_campaign_snapshot tests.nds.test_redux_gates -v
+test-vol2: vol2-abilities
+	PYTHONPATH=. $(PYTHON) -m unittest tests.nds.test_vol2_balance tests.nds.test_campaign_snapshot tests.nds.test_redux_gates -v
 
 verify-docs:
 	PYTHONPATH=. $(PYTHON) tools/guide/methodology_data.py --check
-	PYTHONPATH=. $(PYTHON) tools/redux/verify_docs.py
+	PYTHONPATH=. $(PYTHON) tools/vol2/verify_docs.py
 
 # ---- Strategy Guide & Client-Side Patcher PWA ----
 build/nds/nds_map_render: tools/guide/nds_map_render.c
@@ -300,20 +300,20 @@ build/nds/nds_map_render: tools/guide/nds_map_render.c
 	$(ARM_CC) -O3 -Wall -Wextra tools/guide/nds_map_render.c -o $@ -lz -lm
 
 guide-maps: build/nds/nds_map_render
-	@test -f "$(REDUX_ROM)" || (echo "ERROR: $(REDUX_ROM) not found. Run 'make redux' first." && exit 1)
+	@test -f "$(VOL2_ROM)" || (echo "ERROR: $(VOL2_ROM) not found. Run 'make vol2' first." && exit 1)
 	PYTHONPATH=. $(PYTHON) tools/guide/render_all_maps.py
 
 guide: build/nds/nds_map_render
 	PYTHONPATH=. $(PYTHON) tools/guide/methodology_data.py
-	@test -f "$(REDUX_ROM)" || (echo "ERROR: $(REDUX_ROM) not found. Run 'make redux' first." && exit 1)
-	@if [ ! -f build/guide_assets/maps/maps_manifest.json ] || [ tools/guide/render_all_maps.py -nt build/guide_assets/maps/maps_manifest.json ] || [ "$(REDUX_ROM)" -nt build/guide_assets/maps/maps_manifest.json ]; then \
+	@test -f "$(VOL2_ROM)" || (echo "ERROR: $(VOL2_ROM) not found. Run 'make vol2' first." && exit 1)
+	@if [ ! -f build/guide_assets/maps/maps_manifest.json ] || [ tools/guide/render_all_maps.py -nt build/guide_assets/maps/maps_manifest.json ] || [ "$(VOL2_ROM)" -nt build/guide_assets/maps/maps_manifest.json ]; then \
 		PYTHONPATH=. $(PYTHON) tools/guide/render_all_maps.py; \
 	fi
-	@if [ ! -f data/guide/rom_ani.bin ] || [ "$(REDUX_ROM)" -nt data/guide/rom_ani.bin ]; then \
+	@if [ ! -f data/guide/rom_ani.bin ] || [ "$(VOL2_ROM)" -nt data/guide/rom_ani.bin ]; then \
 		PYTHONPATH=. $(PYTHON) tools/guide/export_rom_ani.py; \
 	fi
 	PYTHONPATH=. $(PYTHON) tools/guide/build_full_guide.py
-	PYTHONPATH=. $(PYTHON) tools/guide/export_guide_extras.py --rom "$(REDUX_ROM)"
+	PYTHONPATH=. $(PYTHON) tools/guide/export_guide_extras.py --rom "$(VOL2_ROM)"
 	@cd web && (test -d node_modules || bun install) && bun run check && bun run build
 
 guide-pages:

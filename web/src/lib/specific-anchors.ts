@@ -522,3 +522,386 @@ export function resolveDexSpecialAnchor(rawAnchor: string, locText: string, full
 
   return anc;
 }
+
+export interface TrainerAnchorEntry {
+  readonly n?: string | undefined;
+  readonly loc?: string | undefined;
+  readonly a?: string | undefined;
+}
+
+function normTrainerName(raw: string): string {
+  return String(raw || '')
+    .replaceAll('⑭', '♂')
+    .replaceAll('⑮', '♀')
+    .replaceAll(/\s+/g, ' ')
+    .trim()
+    .toLowerCase();
+}
+
+function stripTrainerGender(raw: string): string {
+  return normTrainerName(raw)
+    .replaceAll(/\s*[♂♀]\s*/g, ' ')
+    .replaceAll(/\s+/g, ' ')
+    .trim();
+}
+
+/**
+ * Resolves event, story dossier, mini-boss, gym/story boss, static/legendary
+ * encounter, and trainer-drop item sources directly to their specific guide card
+ * anchor (`ev-*`, `sd-*`, `mb-*`, `boss-*`, `static-*`, `leg-*`, `tr-*`) instead
+ * of dumping the user at a generic zone map or chapter top.
+ */
+export function resolveSpecificItemAnchor(
+  srcText: string,
+  itemKey = '',
+  fullTip = '',
+  trainers?: Readonly<Record<string, TrainerAnchorEntry>> | null,
+): string {
+  const s = String(srcText || '').trim();
+  const tip = String(fullTip || '').trim();
+  const both = `${s} ${tip}`;
+  const low = both.toLowerCase().replaceAll(/[’‘]/g, "'");
+  const ik = normItemAnchorKey(itemKey);
+
+  // 1. Overworld trainer drop rewards ("🏆 Parasol Lady Tihana · Route 6") -> exact trainer card
+  if (s.startsWith('🏆') && trainers) {
+    const clean = s.replace(/^🏆\s*/u, '');
+    const [rawName = '', rawLoc = ''] = clean.split(/\s*·\s*/);
+    const wantName = normTrainerName(rawName);
+    const wantNoGender = stripTrainerGender(rawName);
+    const wantLoc = rawLoc.trim().toLowerCase();
+    const candidates: Array<TrainerAnchorEntry> = [];
+
+    for (const tr of Object.values(trainers)) {
+      if (!tr?.a || !tr.n) {
+        continue;
+      }
+      const trNorm = normTrainerName(tr.n);
+      if (trNorm === wantName || stripTrainerGender(tr.n) === wantNoGender) {
+        candidates.push(tr);
+      }
+    }
+
+    if (candidates.length === 1 && candidates[0]?.a) {
+      return candidates[0].a;
+    }
+
+    if (candidates.length > 1) {
+      const locHit = wantLoc ? candidates.find((tr) => (tr.loc || '').toLowerCase().includes(wantLoc)) : undefined;
+      return locHit?.a || candidates[0]?.a || '';
+    }
+  }
+
+  // Shop rows (with ₽ or BP price) belong to resolveMartAnchor, never event/boss overrides.
+  if (/^[🛒🏛]/u.test(s) || /₽|\bbp\b/i.test(both)) {
+    return '';
+  }
+
+  // 2. Story Event Beat cards (`ev-*`)
+  if (ik === 'snorlaxiteg' || (low.includes('snorlax') && low.includes('ethan'))) {
+    return 'ev-461-e1';
+  }
+  if (ik === 'popstarcostume' || (/\bmay\b/.test(low) && /musical\s*theater/.test(low))) {
+    return 'ev-62-e1';
+  }
+  if (ik === 'dexnav' || (low.includes('bianca') && low.includes('catching'))) {
+    return 'ev-437-e1';
+  }
+  if (ik === 'revealglass' || (low.includes('abundant shrine') && low.includes('landorus'))) {
+    return 'ev-376-e1';
+  }
+  if (ik === 'heatranite' || /beside\s+heatran/.test(low)) {
+    return 'ev-534-e1';
+  }
+
+  // 3. Cameo & Story Battle Dossiers / Mini-Bosses (`sd-tr-*` / `mb-tr-*`)
+  if (ik === 'gardevoirite' || /\bdiantha\b/.test(low)) {
+    return 'mb-tr-857';
+  }
+  if (ik === 'blastoisiniteg' || /\bnessa\b/.test(low)) {
+    return 'sd-tr-858';
+  }
+  if (ik === 'charizarditeg' || (/\bleon\b/.test(low) && low.includes('opelucid'))) {
+    return 'mb-tr-859';
+  }
+  if (ik === 'bellecostume' || ik === 'rockstarcostume' || (/\bdawn\b/.test(low) && /pok[eé]star/.test(low))) {
+    return 'mb-tr-867';
+  }
+  if (ik === 'crabominite' || /\bbrycen\b/.test(low)) {
+    return 'mb-tr-855';
+  }
+  if (ik === 'floettite' || (/\baz\b/.test(low) && low.includes('ecruteak'))) {
+    return 'sd-tr-1262';
+  }
+  if (ik === 'garchompitez' || (/\bcynthia\b/.test(low) && low.includes('villa'))) {
+    return 'sd-tr-456';
+  }
+  if (ik === 'gyaradosite' || (/\bmisty\b/.test(low) && low.includes('undella'))) {
+    return 'mb-tr-856';
+  }
+  if (ik === 'keystone' || (low.includes('colress') && /route\s*4\b/.test(low))) {
+    return 'sd-tr-358';
+  }
+  if (ik === 'librecostume' || /\bkorrina\b/.test(low)) {
+    return 'mb-tr-869';
+  }
+  if (ik === 'malamarite' || (low.includes('shadow triad') && /ghetsis|giant\s*chasm|frigate/.test(low))) {
+    return 'sd-tr-348';
+  }
+  if (ik === 'manectite' || /\bwattson\b/.test(low)) {
+    return 'mb-tr-833';
+  }
+  if (ik === 'mawilite' || (/\bvalerie\b/.test(low) && /elesa|gym|nimbasa/.test(low))) {
+    return 'mb-tr-823';
+  }
+  if (ik === 'phdcostume' || /\bclemont\b/.test(low)) {
+    return 'mb-tr-868';
+  }
+  if (ik === 'pikachuniteg' || /\bpippa\b/.test(low)) {
+    return 'mb-tr-827';
+  }
+  if (ik === 'scraftinite' || (/\bhugh\b/.test(low) && low.includes('victory road'))) {
+    return 'sd-tr-684';
+  }
+  if (ik === 'pixieplate' || (low.includes('sinjoh ruins') && low.includes('mystri'))) {
+    return 'sd-tr-1261';
+  }
+  if (ik === 'darknessscroll' || ik === 'scrollofwaters' || (/\balder\b/.test(low) && low.includes('floccesy'))) {
+    return 'sd-tr-582';
+  }
+  if (
+    ik === 'ultranecroziumz' ||
+    ik === 'nlunarizer' ||
+    ik === 'nsolarizer' ||
+    (/\blillie\b/.test(low) && low.includes('juniper'))
+  ) {
+    return 'mb-tr-846';
+  }
+
+  // 4. Gym Leader & Story Boss Battle Rewards (`boss-*`)
+  if (ik === 'dnasplicers' || /ghetsis(?:'s)?\s+battle/.test(low)) {
+    return 'boss-ghetsis';
+  }
+  if (ik === 'metagrossite' || (low.includes('colress') && low.includes('plasma frigate'))) {
+    return 'boss-colress';
+  }
+  const gymRewardM = /\b(cheren|roxie|burgh|elesa|clay|skyla|drayden|marlon)\b[^.]*\bgym\s*battle/.exec(low);
+  if (gymRewardM?.[1]) {
+    return `boss-${gymRewardM[1]}`;
+  }
+
+  // 5. Named Overworld Trainers (`tr-*`)
+  if (ik === 'heracronite' || /veteran\s+murphy/.test(low)) {
+    return 'tr-z385-142';
+  }
+  if (ik === 'banettite' || /psychic\s+lynette/.test(low)) {
+    return 'tr-id-391';
+  }
+
+  // 6. Walkthrough Static & Legendary Encounter Cards (`static-*` / `leg-*`)
+  if (ik === 'adamantcrystal' || ik === 'lustrousglobe' || low.includes('regidrago')) {
+    return 'static-1071-0';
+  }
+  if (ik === 'blueorb' || ik === 'redorb' || /behind\s+rayquaza/.test(low)) {
+    return 'static-384-0';
+  }
+  if (
+    ik === 'burndrive' ||
+    ik === 'chilldrive' ||
+    ik === 'dousedrive' ||
+    ik === 'shockdrive' ||
+    (low.includes('p2 lab') && low.includes('genesect'))
+  ) {
+    return 'static-649-0';
+  }
+  if (ik === 'diancite' || /beside\s+diancie/.test(low)) {
+    return 'static-967-0';
+  }
+  if ((ik === 'gracidea' || low.includes('flower paradise')) && /^flower\s*paradise/i.test(s.replace(/^[^\w]+/u, ''))) {
+    return 'static-492-0';
+  }
+  if (ik === 'hearthflamemask' || low.includes('fezandipiti')) {
+    return 'static-1029-0';
+  }
+  if (ik === 'prisonbottle' || /beside\s+hoopa/.test(low)) {
+    return 'static-1065-0';
+  }
+  if (ik === 'reinsofunity' || /beside\s+calyrex/.test(low)) {
+    return 'static-1048-0';
+  }
+  if (ik === 'rustedshield' || /beside\s+zamazenta/.test(low)) {
+    return 'static-1004-0';
+  }
+  if (ik === 'rustedsword' || /beside\s+zacian/.test(low)) {
+    return 'leg-1003-0';
+  }
+  if (ik === 'cornerstonemask' || low.includes('okidogi')) {
+    return 'leg-1081-0';
+  }
+  if (ik === 'magearnite' || /beside\s+magearna/.test(low)) {
+    return 'leg-1013-0';
+  }
+  if (ik === 'tealmask' || low.includes('ogerpon')) {
+    return 'static-1051-0';
+  }
+  if (ik === 'terapagosite' || low.includes('terapagos')) {
+    return 'static-1084-0';
+  }
+  if (ik === 'tyranitarite' || /shiny\s+tyranitar/.test(low)) {
+    return 'static-248-0';
+  }
+  if (ik === 'wellspringmask' || low.includes('munkidori')) {
+    return 'static-968-0';
+  }
+  if (ik === 'zeraorite' || /beside\s+zeraora/.test(low)) {
+    return 'static-1032-0';
+  }
+  if (ik === 'zygardite' || /beside\s+zygarde/.test(low)) {
+    return 'static-1008-0';
+  }
+
+  return '';
+}
+
+function compactRequirementTag(raw: string): string {
+  const s = raw.trim();
+  const badgeM = /^(\d+)\s+badges?\b/i.exec(s);
+  if (badgeM?.[1]) {
+    const n = Number(badgeM[1]);
+    return `${n} ${n === 1 ? 'Badge' : 'Badges'}`;
+  }
+  if (/^after\s+the\s+champion$/i.test(s)) {
+    return 'Post-Game';
+  }
+  if (/^after\s+unova\s+league$/i.test(s)) {
+    return 'Post-League';
+  }
+  return s;
+}
+
+function splitOuterParen(text: string): { main: string; sub: string } | null {
+  if (!text.endsWith(')')) {
+    return null;
+  }
+  let depth = 0;
+  let openIdx = -1;
+  for (let i = text.length - 1; i >= 0; i--) {
+    const ch = text[i];
+    if (ch === ')') {
+      depth++;
+    } else if (ch === '(') {
+      depth--;
+      if (depth === 0) {
+        openIdx = i;
+        break;
+      }
+    }
+  }
+  if (openIdx < 3) {
+    return null;
+  }
+  const main = text.slice(0, openIdx).trim();
+  const sub = text.slice(openIdx + 1, -1).trim();
+  if (main.length < 3 || sub.length < 2) {
+    return null;
+  }
+  return { main, sub };
+}
+
+function capFirst(text: string): string {
+  if (!text) {
+    return '';
+  }
+  return text.charAt(0).toUpperCase() + text.slice(1);
+}
+
+/**
+ * Formats an item-modal source label into a crisp 1-line primary title and an
+ * optional concise subtitle so long event/NPC descriptions stay compact on mobile.
+ */
+export function formatItemSourceLabel(rawBody: string, fullTip = ''): { mainTitle: string; subTitle: string } {
+  let working = String(rawBody || '').trim();
+  const tip = String(fullTip || '').trim();
+
+  // Expand pre-truncated "…" labels from fullTip BEFORE splitting so badge requirements
+  // and prose details land cleanly in the secondary subtitle line instead of a 3-line bold title.
+  if (working.endsWith('…') && tip && tip.length > working.length) {
+    working = tip;
+  }
+  working = working.replace(/\.+$/, '').trim();
+
+  // Peel trailing balanced parenthetical requirement/meta (e.g. "(6 badges (after Skyla))", "(Post-Game)")
+  let trailingSub = '';
+  const outer = splitOuterParen(working);
+  if (outer) {
+    const cleanSub = outer.sub
+      .replaceAll(/\(([^()]+)\)/g, (full, inner: string) => {
+        if (!inner.includes('/')) {
+          return full;
+        }
+        const seen = new Set<string>();
+        const deduped: string[] = [];
+        for (const part of inner.split('/')) {
+          const trimmed = part.trim();
+          if (!trimmed) {
+            continue;
+          }
+          const key = trimmed.toLowerCase();
+          if (!seen.has(key)) {
+            seen.add(key);
+            deduped.push(trimmed);
+          }
+        }
+        return deduped.length > 0 ? `(${deduped.join(' / ')})` : full;
+      })
+      .replace(/,\s*(Visible\s*&\s*Hidden|Visible|Hidden)$/i, ' · $1');
+    working = outer.main;
+    trailingSub = compactRequirementTag(cleanSub);
+  }
+
+  let mainTitle = working;
+  let detail = '';
+
+  const emDashSep = ` ${String.fromCharCode(0x20_14)} `;
+
+  if (working.includes('  -  ')) {
+    const idx = working.indexOf('  -  ');
+    mainTitle = working.slice(0, idx).trim();
+    detail = working.slice(idx + 5).trim();
+  } else if (working.includes(' · ') && working.length > 26) {
+    const idx = working.indexOf(' · ');
+    mainTitle = working.slice(0, idx).trim();
+    detail = working.slice(idx + 3).trim();
+  } else if (working.includes(emDashSep) && working.length > 26) {
+    const idx = working.indexOf(emDashSep);
+    mainTitle = working.slice(0, idx).trim();
+    detail = capFirst(working.slice(idx + 3).trim());
+  } else if (working.includes(': ') && working.length > 26) {
+    const idx = working.indexOf(': ');
+    mainTitle = working.slice(0, idx).trim();
+    detail = capFirst(working.slice(idx + 2).trim());
+  } else if (working.includes(', ') && working.length > 30) {
+    const idx = working.indexOf(', ');
+    mainTitle = working.slice(0, idx).trim();
+    detail = capFirst(working.slice(idx + 2).trim());
+  } else if (working.length > 36) {
+    const splitM = /\s+(after|once|while|with|where)\s+/i.exec(working);
+    if (splitM && splitM.index >= 8) {
+      mainTitle = working.slice(0, splitM.index).trim();
+      detail = capFirst(working.slice(splitM.index).trim());
+    }
+  }
+
+  const subParts: string[] = [];
+  if (detail) {
+    subParts.push(detail);
+  }
+  if (trailingSub && !detail.toLowerCase().includes(trailingSub.toLowerCase())) {
+    subParts.push(trailingSub);
+  }
+
+  return {
+    mainTitle: mainTitle || working,
+    subTitle: subParts.join(' · '),
+  };
+}

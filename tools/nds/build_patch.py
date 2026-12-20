@@ -2546,7 +2546,7 @@ def merge_narcs(rom_bb: ndspy.rom.NintendoDSRom, rom_clean: ndspy.rom.NintendoDS
     for fn in ('a/0/9/1', 'a/0/9/2'):
         fid = rom_bb.filenames.idOf(fn)
         rom_bb.files[fid] = rom_clean.files[fid]
-    # Append empty TR3D stub as a/0/9/2[1329] (count=0) so Layer 1 Base Enhanced ROM runs untouched while Layer 2 Redux populates all 1,272 trainers x 3 tiers
+    # Append empty TR3D stub as a/0/9/2[1329] (count=0) so Layer 1 Vol. I ROM runs untouched while Layer 2 Vol. II populates all 1,272 trainers x 3 tiers
     fid_092 = rom_bb.filenames.idOf('a/0/9/2')
     n092_bb = ndspy.narc.NARC(rom_bb.files[fid_092])
     assert len(n092_bb.files) == 1329, f'Expected 1329 files in clean BB2 v1.1.0 a/0/9/2, got {len(n092_bb.files)}'
@@ -2682,9 +2682,9 @@ def crc16_modbus(data: bytes) -> int:
 
 
 def main():
-    parser = argparse.ArgumentParser(description='Build Boundless Black 2 Enhanced Layer 1 ROM (with built-in opt-in Nuzlocke Challenge)')
+    parser = argparse.ArgumentParser(description='Build Boundless Black 2 Vol. I Layer 1 ROM (with built-in opt-in Nuzlocke Challenge)')
     parser.add_argument('--out', default=None,
-                        help='Output ROM path (default: roms/boundless_black2_enhanced.nds, or build/nds/boundless_black2_enhanced_3d.nds with BOUNDLESS_LOCAL_EXTENSION)')
+                        help='Output ROM path (default: roms/boundless_black2_vol1.nds, or build/nds/boundless_black2_vol1_3d.nds with BOUNDLESS_LOCAL_EXTENSION)')
     parser.add_argument('--no-3d-bgs', action='store_true',
                         help='Build without 3D battle backgrounds (native BB2 a/0/1/1 & a/1/5/1)')
     args = parser.parse_args()
@@ -2696,9 +2696,9 @@ def main():
         parser.error('Local extensions cannot be combined with --no-3d-bgs')
     bg_mode = 'local' if has_local_ext else ('none' if args.no_3d_bgs else 'definitive')
     default_out = (
-        'build/nds/boundless_black2_enhanced_3d.nds' if has_local_ext
-        else ('roms/boundless_black2_enhanced_no3d.nds' if args.no_3d_bgs
-              else 'roms/boundless_black2_enhanced.nds')
+        'build/nds/boundless_black2_vol1_3d.nds' if has_local_ext
+        else ('roms/boundless_black2_vol1_no3d.nds' if args.no_3d_bgs
+              else 'roms/boundless_black2_vol1.nds')
     )
     out_rom = args.out or default_out
     Path(out_rom).parent.mkdir(parents=True, exist_ok=True)

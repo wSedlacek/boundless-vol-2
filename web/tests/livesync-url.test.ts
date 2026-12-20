@@ -188,7 +188,7 @@ describe('parseLiveSyncQrPayload', () => {
 
     expect(
       parseLiveSyncQrPayload(
-        'https://wsedlacek.github.io/boundless-black2-enhanced/?lanWss=wss://10-0-0-46.lan.pokebw.dev:8765/ws&token=pokebw-6cb9fe22',
+        'https://wsedlacek.github.io/boundless-black2-vol1/?lanWss=wss://10-0-0-46.lan.pokebw.dev:8765/ws&token=pokebw-6cb9fe22',
         { isHttps: true },
       ),
     ).toBe('wss://10-0-0-46.lan.pokebw.dev:8765/ws');

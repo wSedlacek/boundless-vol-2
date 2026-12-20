@@ -236,7 +236,7 @@
     <aside class="gs-spine gs-mono" aria-hidden="true">
       <span>{spread.chapterLabel}</span>
       <strong>{spread.badgeName ? `${spread.badgeName} · ` : ''}{spread.trainerName}</strong>
-      <span>CAP {effectiveCap}</span>
+      <span>{currentDiff === 'easy' ? 'NO CAP' : `CAP ${effectiveCap}`}</span>
     </aside>
 
     <!-- LEFT PAGE: 3-Layer Depth Sandwich + Alpha Silhouette Wrap + 2-Col Brief + Scouting -->
@@ -270,7 +270,7 @@
           <p class="gs-deck">
             {spread.playbook.dossierNarrative ??
               spread.playbook.arenaMechanicBody ??
-              `${spread.trainerName} leads the ${spread.location ?? 'Gym'} encounter at Level Cap ${effectiveCap}. Prepare type counters and speed control before committing your lead.`}
+              `${spread.trainerName} leads the ${spread.location ?? 'Gym'} encounter${currentDiff === 'easy' ? ' (Easy · Uncapped)' : ` at Level Cap ${effectiveCap}`}. Prepare type counters and speed control before committing your lead.`}
           </p>
 
           {#if spread.epithet || spread.location}
@@ -305,7 +305,7 @@
         <div class="gs-scout-hdr">
           <span class="gs-scout-kicker gs-mono">WEAKNESS HEAT &amp; SPEED TIERS</span>
           <span class={cn('gs-cap-stamp gs-mono', `is-${currentDiff}`)}>
-            CAP {effectiveCap} · {currentDiff.toUpperCase()}
+            {currentDiff === 'easy' ? 'NO CAP · EASY' : `CAP ${effectiveCap} · ${currentDiff.toUpperCase()}`}
           </span>
         </div>
 
@@ -369,7 +369,9 @@
       <div class="gs-playbook-block" data-pane="playbook">
         <div class="gs-pb-head gs-mono">
           <span>STRATEGY PLAYBOOK · {spread.playbook.phases.length} PHASES</span>
-          <span>{spread.playbook.prepLevelTarget ?? `CAP LV ${effectiveCap}`}</span>
+          <span>
+            {spread.playbook.prepLevelTarget ?? (currentDiff === 'easy' ? 'NO CAP · EASY' : `CAP LV ${effectiveCap}`)}
+          </span>
         </div>
 
         {#if spread.playbook.prepItems && spread.playbook.prepItems.length > 0}

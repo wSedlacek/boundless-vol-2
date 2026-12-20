@@ -516,7 +516,7 @@ def extract_pokeapi_entries(sp_names: dict[int, str]) -> list[tuple[int, str, st
 # =============================================================================
 
 # Canonical 84-entry BB2 form description runs in a/0/0/2[442] starting at index 1109
-from tools.redux.redux_lib import BB2_DEX_FORM_RUNS
+from tools.vol2.vol2_lib import BB2_DEX_FORM_RUNS
 
 
 # =============================================================================
@@ -774,7 +774,7 @@ def extract_mega_entries_from_bulbapedia(
 def extract_bb2_entries(sp_names: dict[int, str]) -> list[tuple[int, str, str, str, str, int, str, str]]:
     if not BB2_ROM.is_file():
         return []
-    from tools.redux.redux_lib import BB2Lookup, build_sid_nat_dex_maps
+    from tools.vol2.vol2_lib import BB2Lookup, build_sid_nat_dex_maps
     rom = ndspy.rom.NintendoDSRom.fromFile(str(BB2_ROM))
     sid_to_nat, _ = build_sid_nat_dex_maps(BB2Lookup(rom), ROOT)
     n002 = ndspy.narc.NARC(rom.files[rom.filenames.idOf('a/0/0/2')])
@@ -1006,10 +1006,10 @@ def update_megas_in_db_json() -> None:
     sp_names = {int(k): v['species_name'] for k, v in db['species'].items()}
 
     # Also pull all BB2_DEX_FORM_RUNS regional/alternate forms (bank 442 slots 1109..1270)
-    rom_path = BB2_ROM if BB2_ROM.is_file() else (ROOT / 'roms' / 'boundless_black2_enhanced.nds')
+    rom_path = BB2_ROM if BB2_ROM.is_file() else (ROOT / 'roms' / 'boundless_black2_vol1.nds')
     forms_out: dict[str, dict] = {}
     if rom_path.is_file():
-        from tools.redux.redux_lib import BB2Lookup, build_sid_nat_dex_maps
+        from tools.vol2.vol2_lib import BB2Lookup, build_sid_nat_dex_maps
         rom = ndspy.rom.NintendoDSRom.fromFile(str(rom_path))
         lut = BB2Lookup(rom)
         sid_to_nat, _ = build_sid_nat_dex_maps(lut, ROOT)

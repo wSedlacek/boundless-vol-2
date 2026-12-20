@@ -262,6 +262,10 @@ describe('fast-scroll compositor safety', () => {
     expect(skelCss).toContain('.vblock[data-vb-skel="1"] > [data-vb-skel]');
     expect(skelCss).not.toContain('infinite');
     expect(skelCss).toContain('html.is-fast-scrolling');
+    // Keep the Chromium root scrolling layer uniform (--page-bg only) so missed tiles
+    // during fast scroll never flash the center sheet's --background in the outer gutters.
+    expect(skelCss).toContain('bg-transparent! [border-inline-color:transparent]!');
+    expect(skelCss).toContain('[border-left:1px_solid_var(--border)] [border-right:1px_solid_var(--border)]');
     expect(baseCss).not.toContain('imgShimmer');
     expect(baseCss).toContain('img.img-shimmer bg-transparent');
 

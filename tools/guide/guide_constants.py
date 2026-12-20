@@ -927,7 +927,7 @@ CHAPTER_META = [
     dict(
         part='III', key='red', title='Chapter 29: Mt. Silver Summit — Living Legend Red',
         badge='Ultimate Boss', theme='#dc2626', split='Mt. Silver Peak', cap=95,
-        location='Mt. Silver Peak (Final Challenge)', reward='True Completion of Boundless Black 2 Redux!',
+        location='Mt. Silver Peak (Final Challenge)', reward='True Completion of Boundless Black 2 Vol. II!',
         normal_tid=834, challenge_tid=948, curr_match=None, hint_bank=None,
         gimmick='Lv 93–96 Kanto dream team: Curse Snorlax, Chlorophyll Venusaur, White Herb Shell Smash Blastoise, Expert Belt Mewtwo, Underdog Light Ball Pikachu & Drought Mega Charizard Y.',
         prep='Venusaur can use Sunny Day itself. Mega Charizard Y also sets sun with Drought, doubling Chlorophyll Venusaur’s Speed and supercharging SolarBeam/Weather Ball—pack Stealth Rock, a weather override, and a Dark/Ghost answer for Mewtwo!',

@@ -8,7 +8,7 @@
 extern "C" {
 #endif
 
-/* Self-gated Mega / Primal / Ultra / Gigantamax Pokédex support (Layer 2 Redux):
+/* Self-gated Mega / Primal / Ultra / Gigantamax Pokédex support (Layer 2 Vol. II):
  * Maps all 130 Mega forms to a/0/0/2[442] (entries) & a/0/0/2[450] (form names)
  * indices 1271..1400 whenever a/0/0/2[442] has >= 1401 strings. */
 bool bb2_mega_dex_bank_ready(void);

@@ -20,7 +20,7 @@ export const games = studies.flatMap(({ name, sets }) =>
     ? [
         {
           name,
-          ours: name.startsWith('Redux ·'),
+          ours: name.startsWith('Vol. II ·'),
           baseline: name.startsWith('Boundless Black 2 ·'),
           route: scores(required(sets[0]), false),
           boss: scores(sets[1], true),

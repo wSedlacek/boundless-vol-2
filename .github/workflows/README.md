@@ -37,9 +37,9 @@ dispatch. Keep proprietary ROMs, saves, private extensions and emulator runs loc
 
 Run the checks relevant to your PR locally before merging into `main`:
 
-- **Layer 1 (Base Enhanced incl. built-in Nuzlocke):** `make payload && make rom && make verify`
-- **Layer 2 (Redux):** `make validate-redux && make redux && make verify-redux && make verify-docs`
+- **Layer 1 (Vol. I incl. built-in Nuzlocke):** `make payload && make rom && make verify`
+- **Layer 2 (Vol. II):** `make validate-vol2 && make vol2 && make verify-vol2 && make verify-docs`
 - **Fast dev loop (Layer 1 + Layer 2 + handoff):** `make dev`
-- **Redux gate tests:** `make test-redux` (or `.venv/bin/pytest tests/test_redux_gates.py`)
+- **Vol. II gate tests:** `make test-vol2` (or `.venv/bin/pytest tests/test_vol2_gates.py`)
 - **Strategy Guide Web PWA:** `make guide-pages` (or `cd web && bun run verify`)
 - **Headless NDS & Battle verification:** `make test-nds` (`tools/nds_harness.py`) and `make test-battles` (`tools/battle_lab.py`)

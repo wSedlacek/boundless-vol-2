@@ -77,6 +77,14 @@
 
   const w = () => window as any;
 
+  function formatChapterTabLabel(id: string, fallback: string): string {
+    const match = /^ch-(\d+)$/.exec(id);
+    if (match?.[1]) {
+      return `Ch. ${match[1]}`;
+    }
+    return fallback;
+  }
+
   const CHAPTER_LIST = milestones.flatMap((step) => {
     const id = (step.sec || step.hash || '').replace(/^#/, '');
     if (!id.startsWith('ch-')) {
@@ -85,7 +93,7 @@
     return [
       {
         id,
-        label: step.label,
+        label: formatChapterTabLabel(id, step.label),
         title: step.title || step.tip,
       },
     ];
@@ -351,19 +359,31 @@
             href="#view-guide"
             class="topbar-brand masthead-wordmark"
             data-no-press
-            title="Back to Top of Strategy Guide"
+            title="Boundless Black 2 Vol. II · Back to Top of Strategy Guide"
             onclick={goGuideTop}
           >
-            <svg class="wm-emblem" width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-              <path d="M12 2L22 12L12 22L2 12Z" stroke="currentColor" stroke-width="1.65" stroke-linejoin="miter" />
+            <svg class="wm-emblem" width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
               <path
-                d="M12 2.4V5.2M12 18.8V21.6M4.2 12H8.4M15.6 12H19.8"
+                d="M12 1.75L22.25 12L12 22.25L1.75 12Z"
+                fill="var(--wm-accent)"
+                fill-opacity="0.1"
                 stroke="currentColor"
-                stroke-width="1.5"
+                stroke-width="1.6"
+                stroke-linejoin="miter"
+              />
+              <path
+                d="M12 4.6L19.4 12L12 19.4L4.6 12Z"
+                stroke="var(--wm-accent)"
+                stroke-opacity="0.45"
+                stroke-width="0.9"
+              />
+              <path d="M2.2 12H5.6M18.4 12H21.8" stroke="currentColor" stroke-width="1.4" stroke-linecap="square" />
+              <path
+                d="M8.5 8.5H15.5M8.5 15.5H15.5M10.1 8.5V15.5M13.9 8.5V15.5"
+                stroke="var(--wm-accent)"
+                stroke-width="1.75"
                 stroke-linecap="square"
               />
-              <circle cx="12" cy="12" r="3.4" stroke="currentColor" stroke-width="1.6" />
-              <circle cx="12" cy="12" r="1.55" fill="var(--primary)" />
             </svg>
             <span class="wm-serif">Boundless</span>
             <span class="wm-vol">VOL.II</span>
@@ -596,7 +616,7 @@
           class="w-full justify-between font-mono text-[11px] font-bold uppercase tracking-[0.06em] text-milestone-fg"
           onclick={() => jumpToAnchor(selectedChapterId)}
         >
-          <span>Top of {formatChapterChip(selectedChapterId)}</span>
+          <span>Top of {selectedChapterMeta.label}</span>
           <span aria-hidden="true" class="icon-[lucide--chevron-right] size-3.5 shrink-0"></span>
         </Button>
       </div>
@@ -633,7 +653,7 @@
             </div>
           {:else if activeBossItems.length === 0}
             <div class="p-3 text-xs text-muted-foreground">
-              Select Top of {formatChapterChip(selectedChapterId)} to jump directly to this chapter.
+              Select Top of {selectedChapterMeta.label} to jump directly to this chapter.
             </div>
           {/if}
         </div>
@@ -665,7 +685,7 @@
           class="zi-jump-ch inline-flex items-center gap-1"
           onclick={() => jumpToAnchor(selectedChapterId)}
         >
-          <span>Top of {formatChapterChip(selectedChapterId)}</span>
+          <span>Top of {selectedChapterMeta.label}</span>
           <span aria-hidden="true" class="icon-[lucide--chevron-right] size-3 shrink-0"></span>
         </button>
       </div>
@@ -716,7 +736,7 @@
             </div>
           {:else if activeBossItems.length === 0}
             <div class="p-2 text-xs text-muted-foreground">
-              Select Top of {formatChapterChip(selectedChapterId)} to jump directly to this chapter.
+              Select Top of {selectedChapterMeta.label} to jump directly to this chapter.
             </div>
           {/if}
         </div>
@@ -808,6 +828,7 @@
     font-family: var(--font-mono, ui-monospace, monospace);
     font-size: 10.5px;
     font-weight: 700;
+    white-space: nowrap;
     cursor: pointer;
     min-height: 28px;
   }

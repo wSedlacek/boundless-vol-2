@@ -8,6 +8,7 @@ import { binary, json } from './requests';
 import { normalizeKey } from './text-utils';
 import { isElement, isTextNode } from './dom-guards';
 import rawMeta from '../generated/meta.json';
+import linkingCordIcon from '../assets/items/linkingcord.webp';
 import type { GuideMeta } from './types';
 
 export const META: GuideMeta = rawMeta;
@@ -170,10 +171,20 @@ function _extractAssetHash(relUrl: string | undefined): string {
 const _CORE_SPR_VER = _extractAssetHash(META.data && META.data.spritesCore);
 const _SHINY_SPR_VER = _extractAssetHash(META.data && META.data.spritesShiny);
 
-function makeSetProxy(keys: Array<string>, dir: string, grp: string, ver = ''): Record<string, string> {
+function makeSetProxy(
+  keys: Array<string>,
+  dir: string,
+  grp: string,
+  ver = '',
+  staticAssets?: Readonly<Record<string, string>>,
+): Record<string, string> {
   const ks = new Set(keys);
   const pfx = BASE + dir;
   const qs = ver ? `?v=${ver}` : '';
+  const resolveUrl = (k: string): string => {
+    const fallbackUrl = staticAssets?.[k] || `${pfx}${k}.webp${qs}`;
+    return _resolvePackUrl(grp, k, fallbackUrl);
+  };
 
   return new Proxy(
     {},
@@ -183,7 +194,7 @@ function makeSetProxy(keys: Array<string>, dir: string, grp: string, ver = ''): 
           return '';
         }
 
-        return _resolvePackUrl(grp, k, `${pfx}${k}.webp${qs}`);
+        return resolveUrl(k);
       },
       has(_, k) {
         return typeof k === 'string' && ks.has(k);
@@ -193,22 +204,34 @@ function makeSetProxy(keys: Array<string>, dir: string, grp: string, ver = ''): 
       },
       getOwnPropertyDescriptor(_, k) {
         return typeof k === 'string' && ks.has(k)
-          ? { enumerable: true, configurable: true, value: _resolvePackUrl(grp, k, `${pfx}${k}.webp${qs}`) }
+          ? { enumerable: true, configurable: true, value: resolveUrl(k) }
           : undefined;
       },
     },
   );
 }
 
-const EXTRA_ITEM_KEYS = ['linkingcord'] as const;
+const STATIC_ITEM_ICONS: Readonly<Record<string, string>> = {
+  linkingcord: linkingCordIcon,
+};
 
 export const MON_IMG = makeSetProxy(META.monKeys, 'mon/', 'm', _CORE_SPR_VER);
 export const TR_SPR_IMG = makeSetProxy(META.trSprKeys, 'tr/', 't', _CORE_SPR_VER);
-export const ITEM_ICONS = makeSetProxy([...META.itemKeys, ...EXTRA_ITEM_KEYS], 'items/', 'i', _CORE_SPR_VER);
+export const ITEM_ICONS = makeSetProxy(
+  [...META.itemKeys, ...Object.keys(STATIC_ITEM_ICONS)],
+  'items/',
+  'i',
+  _CORE_SPR_VER,
+  STATIC_ITEM_ICONS,
+);
 
 /** Canonical non-blob sprite URL safe for OBS browser sources and external consumers. */
 export function getSpriteNetworkUrl(grp: 'mon' | 'shiny' | 'tr' | 'items', key: string): string {
   const s = String(key || '');
+
+  if (grp === 'items' && s && STATIC_ITEM_ICONS[s]) {
+    return STATIC_ITEM_ICONS[s];
+  }
 
   return s ? `${BASE}${grp}/${s}.webp` : '';
 }
@@ -415,7 +438,7 @@ function toShowdownSpriteSlug(name: string): string {
   return clean(s);
 }
 
-// Genuine in-game Boundless Black 2 Redux B2ST animated sprite decoder (.b2a)
+// Genuine in-game Boundless Black 2 Vol. II B2ST animated sprite decoder (.b2a)
 export interface RomSpriteAnim {
   w: number;
   h: number;

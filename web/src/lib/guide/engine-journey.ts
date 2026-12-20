@@ -1143,7 +1143,7 @@ export function createJourneyController(ctx: GuideEngineContext): JourneyControl
         refBtn.classList.remove('active');
       }
       if (nowTxt && isHtmlElement(nowDot)) {
-        nowTxt.textContent = 'Features & Redux';
+        nowTxt.textContent = 'Features & Vol. II';
         nowDot.style.background = '#38bdf8';
         nowDot.style.boxShadow = '0 0 8px #38bdf8';
       }
@@ -1169,7 +1169,7 @@ export function createJourneyController(ctx: GuideEngineContext): JourneyControl
         refBtn.classList.remove('active');
       }
       if (nowTxt && isHtmlElement(nowDot)) {
-        nowTxt.textContent = next === 'methodology' ? 'Redux Methodology' : 'Credits & Attributions';
+        nowTxt.textContent = next === 'methodology' ? 'Vol. II Methodology' : 'Credits & Attributions';
         nowDot.style.background = '#fbbf24';
         nowDot.style.boxShadow = '0 0 8px #fbbf24';
       }

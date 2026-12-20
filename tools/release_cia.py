@@ -86,7 +86,7 @@ CLASSIC_2D_COMPANION_PATCH = {
     "downloadLabel": "Boundless Black 2 Download",
     "description": (
         f"Stage 1 applies your {BB2_PATCH_FILENAME} onto clean Black 2 locally, then Stage 2 layers our "
-        "lightweight Enhanced + Redux delta on top — zero Boundless Black 2 v1.1.0 or 3D BG assets redistributed."
+        "lightweight Vol. I + Vol. II delta on top — zero Boundless Black 2 v1.1.0 or 3D BG assets redistributed."
     ),
 }
 
@@ -460,7 +460,7 @@ def generate_recipe(
         },
         "presentation": {
             "title_short": "Boundless Black 2",
-            "title_long": "Pokemon Boundless Black 2 Enhanced Redux",
+            "title_long": "Pokemon Boundless Black 2 Vol. I Vol. II",
             "publisher": "bw2-3ds",
             "banner_mode": "3d",
             "kyurem": "black",
@@ -751,7 +751,7 @@ def main() -> int:
     print(f"Building clean native-2D NDS artifacts in {ROOT}: make {' '.join(make_targets)} LOCAL_3D_BGS=0 ...", flush=True)
     run_cmd(["make", *make_targets, "LOCAL_3D_BGS=0"], cwd=ROOT, env=clean_env)
 
-    clean_nds_rom = ROOT / "build" / "nds" / "bb2_enhanced_redux.nds"
+    clean_nds_rom = ROOT / "build" / "nds" / "bb2_vol2.nds"
     verify_clean_nds_rom(clean_nds_rom)
     clean_nds_sha = sha256_file(clean_nds_rom)
     print(f"Verified clean native-2D NDS ROM: {clean_nds_rom} ({clean_nds_sha[:16]}…)", flush=True)
@@ -768,7 +768,7 @@ def main() -> int:
     rel_url_prefix = f"./patcher/releases/{content_version}"
 
     releases_manifest: list[dict] = []
-    label_core = "Boundless Black 2 Enhanced + Redux"
+    label_core = "Boundless Black 2 Vol. I + Vol. II"
     fname_core = "boundless-black2-enhanced-redux"
 
     # 3. Emit clean public NDS ROM browser delta.
@@ -788,7 +788,7 @@ def main() -> int:
         "id": "boundless-b2-redux-nds",
         "title": f"{label_core} (DS ROM)",
         "subtitle": (
-            f"Official Redux build with native battle backgrounds — chains your {BB2_PATCH_FILENAME} "
+            f"Official Vol. II build with native battle backgrounds — chains your {BB2_PATCH_FILENAME} "
             "onto clean Pokémon Black 2, then applies our lightweight delta."
         ),
         "badge": "NDS .ROM",
@@ -810,8 +810,8 @@ def main() -> int:
         "patchSha256": n_sha,
         "parts": n_parts,
         "highlights": [
-            "Official public Redux build — native 2D battle backgrounds (zero BB2 v1.1.0 or 3D BG redistribution)",
-            "All Layer 1 engine features, Battle Scan, Native AI, DexNav, OST & 29 Redux NARCs",
+            "Official public Vol. II build — native 2D battle backgrounds (zero BB2 v1.1.0 or 3D BG redistribution)",
+            "All Layer 1 engine features, Battle Scan, Native AI, DexNav, OST & 29 Vol. II NARCs",
             f"Tiny Stage 2 delta over Boundless Black 2 v{BB2_PATCH_VERSION} ({n_gz / 1048576:.1f} MB → {clean_nds_rom.stat().st_size / 1048576:.1f} MB .nds)",
         ],
     })
@@ -819,7 +819,7 @@ def main() -> int:
     # 4. Build and emit clean public New 3DS CIA browser delta (default unless --nds-only).
     if not args.nds_only:
         base_xdelta = ROOT / "build" / "release" / f"boundless-black-2-v{base_ver}-enhanced-from-black2.xdelta"
-        redux_xdelta = ROOT / "build" / "release" / "boundless-black2-redux.xdelta"
+        redux_xdelta = ROOT / "build" / "release" / "boundless-black2-vol2.xdelta"
         for p in (base_xdelta, redux_xdelta):
             if not p.is_file():
                 raise FileNotFoundError(f"Expected freshly built xdelta not found: {p}")
@@ -871,7 +871,7 @@ def main() -> int:
             "patchSha256": c_sha,
             "parts": c_parts,
             "highlights": [
-                f"Official public Redux build ({content_version}) — native 2D battle backgrounds, zero local extensions",
+                f"Official public Vol. II build ({content_version}) — native 2D battle backgrounds, zero local extensions",
                 "400×240 widescreen, stereoscopic 3D, 1×–4× speed-up & LiveSync",
                 f"Streamed in {len(c_parts)} chunk(s) ({c_gz / 1048576:.1f} MB → {built_cia.stat().st_size / 1048576:.1f} MB .cia)",
             ],

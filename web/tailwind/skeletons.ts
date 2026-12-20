@@ -1,6 +1,7 @@
 import type { CssRuleList } from './types.ts';
 
-const guideBackdrop = 'html[data-view="guide"]:not([data-boot-hash],[data-ssr-hash]) #main-content::before';
+const guideShell = 'html[data-view="guide"]:not([data-boot-hash],[data-ssr-hash]) #main-content';
+const guideBackdrop = `${guideShell}::before`;
 const loadingSurfaces =
   '.loading-preview, .sec-skel, #dex-grid[aria-busy="true"], #chapter-loading:not(.page-shell), .vblock[data-vb-skel="1"] > [data-vb-skel]';
 const previewPattern = 'bg-[url(./guide-placeholder.svg)] [background-size:100%_248px] bg-repeat-y';
@@ -9,6 +10,13 @@ export default [
   [
     '#view-guide[data-milestone] > .chapter:not([data-page-active]), #view-guide[data-milestone]:not([data-milestone="view-guide"]) > :is(.cover,.guide-intro), #view-guide[data-milestone]:not([data-page-battles]) > .chapter > [data-page-tail], #view-guide[data-page-battles] > .chapter:not(.lazy-sec) > :not([data-page-tail])',
     'hidden!',
+  ],
+  // Paginated pages sit flush below the sticky header; align top spacing to STICKY_SCROLL_GAP (12px)
+  // so scroll-to-page lands at scrollY = 0 with no extra blank space above the top card.
+  ['#view-guide[data-milestone] > .chapter[data-page-active]', 'pt-3!'],
+  [
+    '#view-guide[data-page-battles] > .chapter > [data-page-tail-first] > :first-child, #view-guide[data-page-battles] > .chapter > .sec-subhdr[data-page-tail]',
+    'mt-0!',
   ],
   ['#view-guide .vblock:not([data-vb-mounted])', '[--vb-size:var(--vb-desktop)]'],
   ['@media (max-width: 720px)', [['#view-guide .vblock:not([data-vb-mounted])', '[--vb-size:var(--vb-mobile)]']]],
@@ -19,6 +27,7 @@ export default [
   [':where(#view-guide > *)', 'bg-background'],
   ['#view-guide', 'pb-0'],
   ['#view-guide::after', "content-[''] block shrink-0 h-10 bg-background"],
+  ['@media (max-width: 760px)', [['#view-guide::after', 'hidden']]],
   ['html.is-fast-scrolling #view-guide .vblock[data-vb-skel="1"] > .gs-card', 'invisible'],
   // Keep WebKit's composited surfaces local to the live virtual window.
   // Clip horizontal overflow at the viewport instead of the full-height shell.
@@ -30,15 +39,22 @@ export default [
       ['#view-guide .vblock[data-vb-mounted]', 'bg-background [transform:translateZ(0)]'],
     ],
   ],
-  // WebKit already paints the paper on .page-shell. Avoid putting the entire
-  // scrolling guide above a fixed, GPU-backed layer in an isolated stack.
+  // In Chromium, let the fixed ::before layer paint the center sheet and borders so
+  // #main-content never paints bg-background onto the root scrolling layer's gutter tiles.
   [
     '@supports not (-webkit-nbsp-mode: space)',
     [
-      ['html[data-view="guide"] #main-content', 'isolate'],
       [
-        guideBackdrop,
-        "content-[''] fixed -z-1 bg-background pointer-events-none top-0 bottom-[var(--guide-nav-space,_0px)] inset-x-0 mx-auto box-border max-w-[1260px] [border-inline:inherit] [transform:translateZ(0)]",
+        '@media screen',
+        [
+          ['html[data-view="guide"] #main-content', 'isolate'],
+          [guideShell, 'bg-transparent! [border-inline-color:transparent]!'],
+          [
+            guideBackdrop,
+            "content-[''] fixed -z-1 bg-background pointer-events-none top-0 bottom-[var(--guide-nav-space,_0px)] inset-x-0 mx-auto box-border max-w-[1260px] [border-left:1px_solid_var(--border)] [border-right:1px_solid_var(--border)] [transform:translateZ(0)]",
+          ],
+          ['@media (max-width: 760px)', [[guideBackdrop, '[border-left:0] [border-right:0]']]],
+        ],
       ],
     ],
   ],

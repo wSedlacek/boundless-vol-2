@@ -1,4 +1,4 @@
-// Layer 1 Base Enhanced — Battle Info HUD Redesign (Backported from 3DS Port)
+// Layer 1 Vol. I — Battle Info HUD Redesign (Backported from 3DS Port)
 //
 // Upgrades Boundless Collection r29.1's Battle Info (OV 168 + AL[6]) with:
 //   1. Compact 9x9 Rounded Type Badges with 5x5 Pokemon HOME-style white emblems

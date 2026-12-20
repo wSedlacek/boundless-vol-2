@@ -49,12 +49,12 @@ void bb2_battle_on_turn_start(void);
 
 /* Difficulty gates: Easy (0) = caps OFF, Switch/Bag ON; Normal (1) & Challenge (2) =
  * full-game Edge EXP caps ON, forced Set, Trainer Battle Bag OFF (Challenge adds native
- * Redux zone offsets +1..+4). */
+ * Vol. II zone offsets +1..+4). */
 u32 bb2_battle_get_difficulty_mode(void);
 BOOL bb2_battle_is_easy_difficulty(void);
 BOOL bb2_battle_check_event_flag(u16 flagId);
-u32 bb2_battle_get_post_unova_cap(bool is_redux);
-void bb2_battle_apply_tr3d_scaling(u32 trainerId, PokemonParty *party, bool is_redux);
+u32 bb2_battle_get_post_unova_cap(bool is_vol2);
+void bb2_battle_apply_tr3d_scaling(u32 trainerId, PokemonParty *party, bool is_vol2);
 
 /* 18x18 Fairy Type Chart (AL4 0x02210F6A) + Delta Stream */
 u32 bb2_get_type_effectiveness(u8 atkType, u8 defType);

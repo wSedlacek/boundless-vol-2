@@ -24,9 +24,9 @@
     <div class="meth-cover-main">
       <div class="meth-cover-kicker">
         <span class="meth-cover-kicker-rule" aria-hidden="true"></span>
-        <span>Boundless Black 2 Redux</span>
+        <span>Boundless Black 2 Vol. II</span>
       </div>
-      <h1>Redux Methodology</h1>
+      <h1>Vol. II Methodology</h1>
       <p class="meth-cover-sub">
         Gen 5’s full sandbox rebuilt for harder, fairer milestones: codified into 23 executable laws, stress-tested with
         30,000 simulated runs, and paired with a Strategy Guide compiled straight from the ROM.
@@ -43,7 +43,7 @@
       <svg
         viewBox="0 0 264 220"
         role="img"
-        aria-label="Beedrill base stats from Black 2 to Redux. {stats
+        aria-label="Beedrill base stats from Black 2 to Vol. II. {stats
           .map((stat, i) => stat + ' ' + sample.before.stats[i] + ' to ' + sample.after.stats[i])
           .join(', ')}"
       >
@@ -100,7 +100,7 @@
         <div class="sprite"><Asset kind="pokemon" name={sample.name} size={56} link={false} /></div>
         <span class="legend-sub">Base stats</span>
         <div><i class="is-base"></i>Black 2</div>
-        <div><i class="is-redux"></i>Redux</div>
+        <div><i class="is-redux"></i>Vol. II</div>
       </div>
     </div>
   </div>

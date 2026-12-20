@@ -27,6 +27,12 @@ const GYM_ACCENTS: ReadonlyArray<readonly [slug: string, light: string, lightInk
   ['dark', '#3f3f46', '#18181b', '#a1a1aa'],
   ['psychic', '#db2777', '#9d174d', '#f472b6'],
   ['fighting', '#b91c1c', '#7f1d1d', '#fb7185'],
+  ['steel', '#475569', '#1e293b', '#94a3b8'],
+  ['ice', '#0284c7', '#0c4a6e', '#67e8f9'],
+  ['fire', '#dc2626', '#991b1b', '#fb923c'],
+  ['grass', '#15803d', '#14532d', '#4ade80'],
+  ['rock', '#a16207', '#713f12', '#d6b47c'],
+  ['fairy', '#db2777', '#9d174d', '#f0abfc'],
   ['champion', '#b45309', '#78350f', '#fbbf24'],
 ];
 

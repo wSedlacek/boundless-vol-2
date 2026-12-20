@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Extract Redux-exact Move Tutors, Battle Facilities, Wild Held Items & World Map datasets.
+"""Extract Vol. II-exact Move Tutors, Battle Facilities, Wild Held Items & World Map datasets.
 
-Reads directly from the compiled Layer 2 Redux ROM (`build/nds/bb2_enhanced_redux.nds`) and
+Reads directly from the compiled Layer 2 Vol. II ROM (`build/nds/bb2_vol2.nds`) and
 the unpacked guide data in `web/public/data/`, writing compact JSON files into
 `web/public/extras/` (which is preserved across `make guide-pages` and `make guide`).
 """
@@ -22,7 +22,7 @@ if str(REPO) not in sys.path:
 
 import ndspy.narc
 import ndspy.rom
-from tools.redux.redux_lib import BB2Lookup, decode_gen5_text, norm_key
+from tools.vol2.vol2_lib import BB2Lookup, decode_gen5_text, norm_key
 
 # Exact BW2 60 Shard Tutor bit positions, move IDs, shard colors, and costs (verified vs a/0/1/6)
 SHARD_TUTORS = [
@@ -71,7 +71,7 @@ SHARD_SOURCES = [
     {"shard": "All Shards", "method": "Cave Dust Clouds", "detail": "Relic Passage, Chargestone Cave, Mistralton Cave, Clay Tunnel, Twist Mountain, Reversal Mountain, Seaside Cave, Victory Road (high spawn rate in every swirling dust cloud)."},
     {"shard": "All Shards", "method": "Pokémon World Tournament (PWT)", "detail": "Earn BP or lose early rounds in PWT tournaments for guaranteed Shard consolation prizes; Driftveil Market stalls also rotate Shards."},
     {"shard": "All Shards", "method": "Hidden Grottos & Funfest / Join Avenue", "detail": "All 20 Unova Hidden Grottos frequently drop hidden Shards; Antique Shop in Join Avenue sells Hard/Dusty/Rough Stones that appraise into Shards."},
-    {"shard": "All Shards", "method": "Redux Specialty Marts & Overworld Pickups", "detail": "Check Driftveil, Lentimas, Humilau, and Nacrene exploration spots and Dowsing Machine tiles for free Shard stashes."},
+    {"shard": "All Shards", "method": "Vol. II Specialty Marts & Overworld Pickups", "detail": "Check Driftveil, Lentimas, Humilau, and Nacrene exploration spots and Dowsing Machine tiles for free Shard stashes."},
 ]
 
 REFERENCE_NOTES = {
@@ -793,8 +793,8 @@ def build_facilities_json(rom: ndspy.rom.NintendoDSRom, lut: BB2Lookup, dex: lis
 
 
 def evolution_item_hints():
-    """Prefer documented Redux pickups and stock over the legacy location hints."""
-    data = REPO / "data" / "redux"
+    """Prefer documented Vol. II pickups and stock over the legacy location hints."""
+    data = REPO / "data" / "vol2"
     sources = defaultdict(list)
     for item in json.loads((data / "economy_items.json").read_text())["items"]:
         if item.get("split") is not None and item.get("zone"):
@@ -1215,22 +1215,22 @@ def build_world_map_json(pf_data: dict, core: dict) -> dict:
 
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--rom", default=str(REPO / "build" / "nds" / "bb2_enhanced_redux.nds"))
+    ap.add_argument("--rom", default=str(REPO / "build" / "nds" / "bb2_vol2.nds"))
     ap.add_argument("--out", default=str(REPO / "web" / "public" / "extras"))
     args = ap.parse_args()
 
     rom_path = Path(args.rom)
     if not rom_path.exists():
-        alt = REPO / "build" / "nds" / "bb2_enhanced_redux.nds"
+        alt = REPO / "build" / "nds" / "bb2_vol2.nds"
         if alt.exists():
             rom_path = alt
         else:
-            raise SystemExit(f"Redux ROM not found at {rom_path}")
+            raise SystemExit(f"Vol. II ROM not found at {rom_path}")
 
     out_dir = Path(args.out)
     out_dir.mkdir(parents=True, exist_ok=True)
 
-    print(f"Loading Redux ROM: {rom_path}")
+    print(f"Loading Vol. II ROM: {rom_path}")
     rom = ndspy.rom.NintendoDSRom.fromFile(str(rom_path))
     lut = BB2Lookup(rom)
 

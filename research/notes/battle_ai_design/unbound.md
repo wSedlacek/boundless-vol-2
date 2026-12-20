@@ -21,8 +21,8 @@ Synthesized from [`unbound.md`](../creator_callouts/unbound.md) only. Not a play
 
 ## Boundless contrast (in-repo context)
 
-- Boundless targets **symmetric Set + no bag** and deterministic **Boundless forecast/switch AI** with **Battle Scan** ([BATTLE_AI_PLAYER_FAQ.md](../../../docs/redux/BATTLE_AI_PLAYER_FAQ.md)).
-- Unbound lesson: **label unfair tiers honestly** and **publish AI trigger rules** to reduce myth-spread — relevant if Redux ever documents boss-specific AI quirks.
+- Boundless targets **symmetric Set + no bag** and deterministic **Boundless forecast/switch AI** with **Battle Scan** ([BATTLE_AI_PLAYER_FAQ.md](../../../docs/vol2/BATTLE_AI_PLAYER_FAQ.md)).
+- Unbound lesson: **label unfair tiers honestly** and **publish AI trigger rules** to reduce myth-spread — relevant if Vol. II ever documents boss-specific AI quirks.
 
 ## Gaps
 

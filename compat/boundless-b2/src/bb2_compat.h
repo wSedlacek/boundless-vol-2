@@ -16,7 +16,7 @@ extern "C" {
 #define BB2_AL4_BASE 0x021FD080u
 #define BB2_AL6_BASE 0x02232080u
 
-#define BB2_COMPAT_VERSION_STAMP "boundless-b2 1.1.0-enhanced-redux"
+#define BB2_COMPAT_VERSION_STAMP "boundless-b2 1.1.0-vol2"
 #define BB2_V11_AL4_MIN_SIZE     150000u
 
 /* Initialize Boundless Black 2 compat tables from an in-memory romfs:/boundless_al4.bin image. */

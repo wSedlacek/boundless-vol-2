@@ -3,9 +3,9 @@
 </script>
 
 <section id="methodology-goals" class="grid scroll-mt-[calc(var(--topbar-h)+16px)] gap-5">
-  <h2>What Redux is built to be</h2>
+  <h2>What Vol. II is built to be</h2>
   <p class="max-w-3xl">
-    Boundless Black 2 already puts Gens 1–9, Megas and a second region inside Generation V. Redux asks a different
+    Boundless Black 2 already puts Gens 1–9, Megas and a second region inside Generation V. Vol. II asks a different
     question: what happens when you min-max that full sandbox around curated progression, satisfying milestone fights
     and an integrated Strategy Guide, then codify every design rule so the game can prove its own fairness?
   </p>
@@ -47,7 +47,7 @@
         viewBox="0 0 880 182"
         class="h-auto w-full"
         role="img"
-        aria-label="Closed loop from 21-hack empirical research to 23 Redux laws and 14 AI laws, compiled ROM across 29 archives, 30,000-run simulations and 50+ multi-model audits, and the 1:1 Strategy Guide with honesty gates feeding back into the laws."
+        aria-label="Closed loop from 21-hack empirical research to 23 Vol. II laws and 14 AI laws, compiled ROM across 29 archives, 30,000-run simulations and 50+ multi-model audits, and the 1:1 Strategy Guide with honesty gates feeding back into the laws."
       >
         <defs>
           <marker id="meth-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">

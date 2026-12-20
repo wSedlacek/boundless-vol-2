@@ -1,7 +1,7 @@
 import type { CssRuleList } from './types.ts';
 
 export default [
-  ['#view-credits', 'w-full max-w-full min-w-0 flex-[1_0_auto] flex flex-col pb-10'],
+  ['#view-credits', 'w-full max-w-full min-w-0 flex-[1_0_auto] flex flex-col'],
 
   // Header
   ['.cred-kicker', 'font-mono text-[10px] font-bold tracking-[0.12em] uppercase text-[var(--milestone-fg)]'],
@@ -61,7 +61,7 @@ export default [
   [
     '@media (max-width: 720px)',
     [
-      ['.cred-wrap', '[margin:10px_auto_20px] py-0 px-3 gap-3.5'],
+      ['.cred-wrap', '[margin:10px_auto_16px] py-0 px-3 gap-3.5'],
       ['.cred-sub', 'text-[12.2px]'],
       ['.cred-sec-hdr', 'px-4 py-3'],
       ['.cred-legal-head', 'px-4 py-3'],

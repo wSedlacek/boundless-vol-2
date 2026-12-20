@@ -35,7 +35,10 @@
 <svelte:window onguide:milestone={celebrate} />
 
 {#if activeBurst}
-  <div class="pointer-events-none fixed inset-0 z-[100000] overflow-hidden motion-reduce:hidden" aria-hidden="true">
+  <div
+    class="pointer-events-none fixed inset-0 z-[100000] overflow-clip [contain:strict] motion-reduce:hidden"
+    aria-hidden="true"
+  >
     {#key activeBurst}
       <div
         class="absolute! left-1/2 top-1/3"
@@ -45,7 +48,7 @@
           particleCount: 48,
           particleSize: 8,
           duration,
-          stageWidth: Math.min(window.innerWidth * 1.2, 960),
+          stageWidth: Math.min(window.innerWidth, 960),
           stageHeight: window.innerHeight * 0.75,
         }}
       ></div>

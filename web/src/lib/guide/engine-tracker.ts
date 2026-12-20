@@ -70,7 +70,12 @@ export function syncBadgeBars(): void {
     bar.classList.toggle('is-earned', on);
     const btn = bar.querySelector('.bo-claim-btn');
     if (btn) {
-      btn.textContent = on ? '✓ Obtained' : 'Obtained';
+      const nextHtml = on
+        ? '<span class="ui-ic icon-[lucide--check]" aria-hidden="true"></span><span>Obtained</span>'
+        : '<span>Obtained</span>';
+      if (btn.innerHTML !== nextHtml) {
+        btn.innerHTML = nextHtml;
+      }
     }
   });
 }
@@ -190,8 +195,8 @@ export function resetAllTrk(): void {
 }
 
 export function createTrackerController(ctx: GuideEngineContext): TrackerController {
-  const TRK_STORE_KEY = 'bb2_redux_tracker_v1';
-  const TRK_HIDE_KEY = 'bb2_redux_tracker_hide_v1';
+  const TRK_STORE_KEY = 'bb2_vol2_tracker_v1';
+  const TRK_HIDE_KEY = 'bb2_vol2_tracker_hide_v1';
 
   // Cache total counts for each tracker category once on page init (precomputed across ALL lazy sections!)
   const TRK_TOTALS: TrackerTotals = {
@@ -271,7 +276,12 @@ export function createTrackerController(ctx: GuideEngineContext): TrackerControl
     if (!dexIdxReady) {
       const saved = getSavedTrkPct();
       if (saved !== '0') {
-        btn.innerHTML = _trackerBtnHtml(saved);
+        const pctLbl = btn.querySelector('.trk-pct-lbl');
+        if (pctLbl) {
+          pctLbl.textContent = `${saved}%`;
+        } else {
+          btn.innerHTML = _trackerBtnHtml(saved);
+        }
         btn.style.setProperty('--trk-pct', `${saved}%`);
         appState.trackerPct = saved;
         if (opts?.userCheck) {
@@ -288,7 +298,12 @@ export function createTrackerController(ctx: GuideEngineContext): TrackerControl
     const pct = st.guideTotal > 0 ? Math.round(ratio * 1000) / 10 : 0;
     saveTrkPct(pct);
     appState.trackerPct = String(pct);
-    btn.innerHTML = _trackerBtnHtml(pct);
+    const pctLbl = btn.querySelector('.trk-pct-lbl');
+    if (pctLbl) {
+      pctLbl.textContent = `${pct}%`;
+    } else {
+      btn.innerHTML = _trackerBtnHtml(pct);
+    }
     btn.style.setProperty('--trk-pct', `${pct}%`);
     btn.setAttribute('aria-label', `Completion tracker, ${pct}% complete`);
     btn.title = `Completion Tracker: ${st.guideDone.toLocaleString()} / ${st.guideTotal.toLocaleString()} (${pct}%)  -  Click for Dashboard`;
@@ -592,14 +607,14 @@ export function createTrackerController(ctx: GuideEngineContext): TrackerControl
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = 'bb2-redux-guide-progress.json';
+    a.download = 'bb2-vol2-guide-progress.json';
     document.body.append(a);
     a.click();
     a.remove();
     setTimeout(() => {
       URL.revokeObjectURL(url);
     }, 1000);
-    showGuideToast('Progress backup exported (bb2-redux-guide-progress.json).', 'ok');
+    showGuideToast('Progress backup exported (bb2-vol2-guide-progress.json).', 'ok');
   }
 
   function importTrkJson(): void {

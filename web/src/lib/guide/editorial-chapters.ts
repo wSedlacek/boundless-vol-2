@@ -540,7 +540,7 @@ export function buildUnifiedChapterCardHtml(
     `<div class="v2-ch-kicker-group">${badgesHtml}<span class="v2-ch-kicker v2-mono">${escHtml(kickerText)}</span></div>` +
     metaRightHtml +
     '</div>' +
-    `<h2 class="v2-ch-title">${formatItalicHeadlineHtml(titleText)}</h2>` +
+    `<h2 class="v2-ch-title" data-i18n-headline="${escHtml(titleText)}">${formatItalicHeadlineHtml(titleText)}</h2>` +
     (subText ? `<p class="v2-ch-subtitle">${escHtml(subText)}</p>` : '') +
     `<div class="v2-ch-wrap">${artHtml}${leadParagraphHtml}</div>` +
     multiBossStripHtml +
@@ -829,8 +829,11 @@ export function syncChapterTransitRailsV2(root: ParentNode = document): void {
       }
 
       const progEl = stopEl.querySelector<HTMLElement>('[data-v2-stop-prog]');
-      if (progEl) {
-        progEl.textContent = total > 0 ? `${done}/${total}` : '';
+      if (progEl && total > 0) {
+        const nextText = `${done}/${total}`;
+        if (progEl.textContent !== nextText) {
+          progEl.textContent = nextText;
+        }
       }
       if (total > 0) {
         stopEl.title = `${stopEl.querySelector('.v2-stop-name')?.textContent || targetId}: ${done}/${total} completed`;

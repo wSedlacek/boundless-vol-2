@@ -1,5 +1,5 @@
 /*
- * Boundless Black 2 Enhanced — Native In-Game Strategy Guide Pokédex (3DS Port)
+ * Boundless Black 2 Vol. I — Native In-Game Strategy Guide Pokédex (3DS Port)
  *
  * Seamlessly integrates live Strategy Guide data into the native BW2 Pokédex
  * with a unified 5-tab bottom navigation bar [ INFO | AREA | MOVES | CRY | FORMS ],

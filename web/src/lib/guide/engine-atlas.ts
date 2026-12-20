@@ -2345,12 +2345,12 @@ export function createAtlasController(ctx: GuideEngineContext): AtlasController 
     if (!atlasWasOpen) {
       _atlasOpener = isHtmlElement(document.activeElement) ? document.activeElement : null;
     }
+    if (!atlasWasOpen) {
+      lockBodyScroll();
+    }
     modal.className = 'atlas-modal is-open';
     if (isHtmlDialogElement(modal) && !modal.open) {
       modal.showModal();
-    }
-    if (!atlasWasOpen) {
-      lockBodyScroll();
     }
     if (box) {
       ['event', 'special', 'trainer', 'item', 'hidden', 'later', 'grotto', 'warp'].forEach((k) => {

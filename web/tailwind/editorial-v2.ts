@@ -60,7 +60,7 @@ export default [
   // 1. V2 Gym Boss Magazine Spread (01-gym-spread-v2)
   [
     '.v2-plate',
-    '[container-type:inline-size] bg-background text-foreground border border-border rounded-[8px] overflow-clip relative [font-family:var(--font-sans)]',
+    '[container-type:inline-size] bg-background text-foreground border border-border [border-top:3px_solid_var(--gym,_var(--milestone-border))]! rounded-[8px] overflow-clip relative [font-family:var(--font-sans)]',
   ],
   [
     '.v2-folio-bar',
@@ -554,20 +554,18 @@ export default [
   ['.v2-pb-dossier', 'p-3.5 flex flex-col gap-2.5 text-[11.5px] leading-[1.52] [color:var(--body-ink)] bg-background'],
   ['.v2-pb-plan', 'border-b border-border bg-background last:border-b-0 overflow-hidden'],
   [
-    '.v2-pb-plan::details-content',
-    '[block-size:0] opacity-0 overflow-hidden [transition:block-size_220ms_cubic-bezier(0.22,1,0.36,1),opacity_200ms_cubic-bezier(0.22,1,0.36,1),content-visibility_220ms_allow-discrete]',
-  ],
-  ['.v2-pb-plan[open]::details-content', '[block-size:auto] opacity-100'],
-  [
-    '.v2-pb-plan > summary',
-    'list-none py-2.5 px-3.5 cursor-pointer flex items-center gap-2 text-[11.5px] font-bold text-foreground select-none transition-colors hover:bg-card',
+    '.v2-pb-plan > .v2-pb-trigger, .v2-pb-plan > summary',
+    'appearance-none w-full border-0 bg-transparent text-left list-none py-2.5 px-3.5 cursor-pointer flex items-center gap-2 text-[11.5px] font-bold text-foreground select-none transition-colors hover:bg-card',
   ],
   ['.v2-pb-plan > summary::-webkit-details-marker', 'hidden'],
   [
-    '.v2-pb-plan > summary::after',
+    '.v2-pb-plan > .v2-pb-trigger::after, .v2-pb-plan > summary::after',
     'content-[""] w-3.5 h-3.5 bg-current text-muted-foreground shrink-0 [mask:url("data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%2024%2024%27%20fill=%27none%27%20stroke=%27black%27%20stroke-width=%272%27%20stroke-linecap=%27round%27%20stroke-linejoin=%27round%27%3E%3Cpath%20d=%27m9%2018%206-6-6-6%27/%3E%3C/svg%3E")_center/contain_no-repeat] [transition:transform_220ms_cubic-bezier(0.22,1,0.36,1),color_180ms_ease]',
   ],
-  ['.v2-pb-plan[open] > summary::after', 'rotate-90 [color:var(--gym-ink,_var(--milestone-fg))]'],
+  [
+    '.v2-pb-plan[data-open="true"] > .v2-pb-trigger::after, .v2-pb-plan[open] > summary::after',
+    'rotate-90 [color:var(--gym-ink,_var(--milestone-fg))]',
+  ],
   ['.v2-pb-sum-l', 'inline-flex items-baseline gap-1 min-w-0 flex-1'],
   ['.v2-pttl', 'truncate'],
   [
@@ -579,15 +577,21 @@ export default [
     'ml-auto [font-family:var(--font-mono)] text-[8.5px] text-muted-foreground uppercase tracking-[0.06em] whitespace-nowrap shrink-0',
   ],
   [
+    '.v2-pb-panel',
+    'grid [grid-template-rows:0fr] opacity-0 [transition:grid-template-rows_240ms_cubic-bezier(0.22,1,0.36,1),opacity_200ms_cubic-bezier(0.22,1,0.36,1)]',
+  ],
+  ['.v2-pb-plan[data-open="true"] > .v2-pb-panel', '[grid-template-rows:1fr] opacity-100'],
+  ['.v2-pb-panel-inner', 'overflow-hidden min-h-0'],
+  [
     '.v2-pb-body',
     'pt-0.5 px-3.5 pb-3 text-[11.5px] leading-[1.52] [color:var(--body-ink)] flex flex-col gap-2 opacity-0 -translate-y-1 [transition:opacity_220ms_cubic-bezier(0.22,1,0.36,1),transform_220ms_cubic-bezier(0.22,1,0.36,1)]',
   ],
-  ['.v2-pb-plan[open] > .v2-pb-body', 'opacity-100 translate-y-0'],
+  ['.v2-pb-plan[data-open="true"] .v2-pb-body, .v2-pb-plan[open] > .v2-pb-body', 'opacity-100 translate-y-0'],
   [
     '@media (prefers-reduced-motion: reduce)',
     [
       [
-        '.v2-pb-plan::details-content, .v2-pb-plan > .v2-pb-body, .v2-pb-plan > summary::after, .v2-rival-roster::details-content, .v2-rival-chev',
+        '.v2-pb-panel, .v2-pb-body, .v2-pb-plan > .v2-pb-trigger::after, .v2-pb-plan > summary::after, .v2-rival-roster::details-content, .v2-rival-chev',
         'transition-none!',
       ],
     ],
@@ -701,7 +705,7 @@ export default [
   // Cohesive Swiss Hairline Obsidian Badge Unlock Strip (replaces legacy green badge card)
   [
     '.v2-plate > .badge-obtain-bar, .badge-obtain-bar',
-    'm-0! rounded-none! border-0! border-t! border-border! bg-card! bg-none! shadow-none! py-2.5! px-3.5! grid! grid-cols-[36px_minmax(0,_1fr)_auto]! items-center! gap-3! [box-shadow:inset_3px_0_0_var(--gym,_var(--gb-accent,_var(--primary)))]!',
+    'm-0! rounded-none! border-0! border-t! border-border! bg-card! bg-none! shadow-none! py-2.5! px-3.5! grid! grid-cols-[36px_minmax(0,_1fr)_auto]! items-center! gap-3! [contain:layout_style] [box-shadow:inset_3px_0_0_var(--gym,_var(--gb-accent,_var(--primary)))]!',
   ],
   [
     'html[data-theme="dark"] .v2-plate > .badge-obtain-bar, html[data-theme="dark"] .badge-obtain-bar',
@@ -727,7 +731,7 @@ export default [
   ['.badge-obtain-bar .bo-sub', 'text-[10.5px]! text-muted-foreground! leading-snug!'],
   [
     '.badge-obtain-bar .bo-claim-btn',
-    'appearance-none border! border-border! bg-[var(--surface-elevated)]! text-foreground! [font-family:var(--font-mono)]! text-[9.5px]! font-bold! tracking-[0.06em]! uppercase! py-1.5! px-3! rounded-[5px]! cursor-pointer whitespace-nowrap transition-colors hover:border-primary',
+    'appearance-none border! border-border! bg-[var(--surface-elevated)]! text-foreground! [font-family:var(--font-mono)]! text-[9.5px]! font-bold! tracking-[0.06em]! uppercase! h-7! py-0! px-3! rounded-[5px]! cursor-pointer whitespace-nowrap transition-colors hover:border-primary',
   ],
   ['.badge-obtain-bar.is-earned .bo-claim-btn', 'bg-success-bg! border-success-border! text-success!'],
 
@@ -863,11 +867,12 @@ export default [
       ],
       ['.v2-transit-rail::-webkit-scrollbar', 'hidden'],
       ['.v2-stop', 'shrink-0! min-w-max!'],
+      ['.v2-plate > .badge-obtain-bar, .badge-obtain-bar', 'grid-cols-[36px_minmax(0,_1fr)]!'],
     ],
   ],
   [
     '.v2-transit-rail',
-    'border-t border-border bg-card pt-3 px-[18px] pb-[11px] grid grid-cols-[repeat(auto-fit,_minmax(74px,_1fr))] gap-2 relative',
+    'border-t border-border bg-card pt-3 px-[18px] pb-[11px] grid grid-cols-[repeat(auto-fit,_minmax(74px,_1fr))] gap-2 relative [contain:layout_style]',
   ],
   [
     '.v2-transit-rail::before',
@@ -878,13 +883,13 @@ export default [
   ['.v2-stop.is-boss .v2-stop-dot', 'bg-primary border-primary'],
   [
     '.v2-stop-meta',
-    'inline-flex items-center flex-nowrap whitespace-nowrap gap-1 leading-[1.2] max-w-full overflow-hidden',
+    'inline-flex items-center flex-nowrap whitespace-nowrap gap-1 h-[11px] leading-[11px] max-w-full overflow-hidden',
   ],
   [
     '.v2-stop-num',
-    '[font-family:var(--font-mono)] text-[8px] leading-[1.2] text-muted-foreground font-bold uppercase shrink-0',
+    '[font-family:var(--font-mono)] text-[8px] leading-[11px] text-muted-foreground font-bold uppercase shrink-0',
   ],
-  ['.v2-stop-prog', 'leading-[1.2] whitespace-nowrap shrink-0'],
+  ['.v2-stop-prog', 'text-[8px] leading-[11px] h-[11px] whitespace-nowrap shrink-0'],
   ['.v2-stop-name', 'text-[10px] font-bold text-foreground whitespace-nowrap truncate max-w-full'],
   ['.v2-stop.is-boss .v2-stop-name', 'text-milestone-fg'],
 
@@ -898,26 +903,86 @@ export default [
     '.v2-leg-host > .gp-topbar, .v2-leg-host > .v2-leg-plate, .gift-page > .v2-leg-plate',
     'rounded-none! border-0! border-b! border-border!',
   ],
+  ['.v2-leg-host.is-unified > .v2-leg-plate', 'border-b-0!'],
   [
     '.v2-leg-plate > .v2-leg-top-rule, .v2-leg-plate > .v2-leg-inner, .v2-leg-plate > .v2-tele-ledger, .v2-leg-plate > .dex-card-hdr, .v2-leg-plate > .dex-card-body, .v2-leg-plate > .dex-card-foot',
     'rounded-none!',
   ],
+  ['.v2-leg-stage', 'grid grid-cols-1 gap-4 items-center mt-1'],
+  ['.v2-leg-copy', 'min-w-0 text-[12px] leading-[1.52] [color:var(--body-ink)] [text-wrap:pretty]'],
+  ['.v2-leg-copy p', 'mt-0 mr-0 mb-2 ml-0 last:mb-0'],
+  [
+    '.v2-leg-copy p.v2-leg-story::first-letter',
+    '[font-family:var(--font-display)] [font-variation-settings:"opsz"_72,_"wght"_850,_"SOFT"_0,_"WONK"_0] text-[30px] font-extrabold leading-[0.78] float-left pt-[2px] pr-1 pb-0 pl-0 text-accent',
+  ],
+  ['.v2-leg-title-row', 'flex items-baseline flex-wrap gap-x-2 gap-y-1 mb-1.5'],
+  [
+    '.v2-leg-bst-pill',
+    'inline-flex items-center px-1.5 py-0.5 rounded-[4px] border border-border bg-[var(--surface-elevated)] text-[9.5px] font-bold tracking-[0.06em] uppercase text-muted-foreground tabular-nums leading-none',
+  ],
+  ['.v2-leg-header-meta', 'flex items-center flex-wrap gap-x-2.5 gap-y-1.5 mb-2.5'],
+  ['.v2-leg-stats-card', 'relative z-2 min-w-0 bg-transparent border-0 rounded-none p-0 flex flex-col gap-1'],
+  [
+    '.v2-leg-stats-hdr',
+    'flex items-center justify-between gap-2 pb-1 mb-0.5 [border-bottom:1px_solid_color-mix(in_oklch,_var(--foreground)_18%,_transparent)] [font-family:var(--font-mono)] text-[9px] font-bold tracking-[0.12em] uppercase [color:color-mix(in_oklch,_var(--foreground)_78%,_transparent)]',
+  ],
+  ['.v2-leg-stats-bst', 'text-foreground tabular-nums'],
+  ['.v2-leg-srow', 'grid-cols-[30px_28px_minmax(0,_1fr)]! gap-2! text-[10.5px]! py-0.5!'],
+  ['.v2-leg-srow b', '[color:color-mix(in_oklch,_var(--foreground)_80%,_transparent)]!'],
+  ['html[data-theme="dark"] .v2-leg-stats-card', '[text-shadow:0_1px_2px_rgba(0,0,0,0.48)]'],
+  [
+    'html[data-theme="dark"] .v2-leg-stats-hdr',
+    '[color:rgba(255,255,255,0.92)]! [border-bottom-color:rgba(255,255,255,0.28)]!',
+  ],
+  ['html[data-theme="dark"] .v2-leg-stats-bst', '[color:#ffffff]!'],
+  ['html[data-theme="dark"] .v2-leg-srow b', '[color:rgba(255,255,255,0.92)]!'],
+  ['html[data-theme="dark"] .v2-leg-srow .gp-snum', '[color:#ffffff]!'],
+  [
+    'html[data-theme="dark"] .v2-leg-srow .v2-sbar-track',
+    '[background:rgba(0,0,0,0.48)]! [box-shadow:inset_0_0_0_1px_rgba(255,255,255,0.12)]',
+  ],
+  ['.v2-leg-art-col', 'flex items-center justify-center self-center min-w-0'],
+  [
+    '@container (min-width: 560px)',
+    [
+      ['.v2-leg-stage', 'grid-cols-[minmax(0,_1fr)_188px] items-end'],
+      ['.v2-leg-copy', 'col-span-2'],
+    ],
+  ],
+  [
+    '@container (min-width: 820px)',
+    [
+      [
+        '.v2-leg-stage',
+        'grid-cols-[minmax(250px,_0.76fr)_minmax(204px,_240px)_minmax(216px,_0.58fr)] gap-x-4 gap-y-4 items-end min-h-[224px]',
+      ],
+      ['.v2-leg-copy', 'col-span-1 self-start'],
+      ['.v2-leg-copy p', 'max-w-[42ch]'],
+      ['.v2-leg-stats-card', 'self-end justify-self-start w-full max-w-[238px] pt-10 pb-0.5'],
+      ['.v2-leg-art-col', 'justify-end pr-2'],
+    ],
+  ],
+  [
+    '.v2-leg-art.is-staged',
+    'float-none! [shape-outside:none]! m-0! w-[188px] h-[188px] sm:w-[204px] sm:h-[204px] object-contain [filter:drop-shadow(0_0_1.5px_rgba(186,230,253,.72))_drop-shadow(0_16px_22px_rgba(0,0,0,.85))] pointer-events-none select-none',
+  ],
   [
     '.v2-leg-top-rule',
-    'h-0.5 [background:linear-gradient(90deg,_var(--legendary-border),_var(--primary),_var(--accent))]',
+    'h-0.5 [background:linear-gradient(90deg,_var(--leg-accent,_var(--legendary-border)),_var(--legendary-border),_var(--accent))]',
   ],
   [
     '.v2-leg-slash',
-    'pointer-events-none absolute inset-0 [background:radial-gradient(circle_at_80%_44%,_color-mix(in_oklch,_var(--accent)_34%,_transparent),_transparent_48%),_radial-gradient(circle_at_64%_72%,_color-mix(in_oklch,_var(--legendary-border)_32%,_transparent),_transparent_52%),_linear-gradient(135deg,_transparent_42%,_color-mix(in_oklch,_var(--legendary-border)_22%,_var(--background))_100%)] [clip-path:polygon(52%_0,_100%_0,_100%_100%,_36%_100%)]',
+    'pointer-events-none absolute inset-0 [background:radial-gradient(circle_at_80%_44%,_color-mix(in_oklch,_var(--accent)_34%,_transparent),_transparent_48%),_radial-gradient(circle_at_64%_72%,_color-mix(in_oklch,_var(--legendary-border)_32%,_transparent),_transparent_52%),_linear-gradient(135deg,_transparent_42%,_color-mix(in_oklch,_var(--legendary-border)_22%,_var(--background))_100%)] [clip-path:polygon(47%_0,_100%_0,_100%_100%,_31%_100%)]',
   ],
   [
     '.v2-leg-halftone',
-    'pointer-events-none absolute inset-0 text-accent opacity-[0.28] [background-image:radial-gradient(circle,_currentColor_1.25px,_transparent_1.35px)] [background-size:6px_6px] [clip-path:polygon(52%_0,_100%_0,_100%_100%,_36%_100%)] [-webkit-mask-image:linear-gradient(210deg,_black_18%,_transparent_82%)] [mask-image:linear-gradient(210deg,_black_18%,_transparent_82%)]',
+    'pointer-events-none absolute inset-0 text-accent opacity-[0.28] [background-image:radial-gradient(circle,_currentColor_1.25px,_transparent_1.35px)] [background-size:6px_6px] [clip-path:polygon(47%_0,_100%_0,_100%_100%,_31%_100%)] [-webkit-mask-image:linear-gradient(210deg,_black_18%,_transparent_82%)] [mask-image:linear-gradient(210deg,_black_18%,_transparent_82%)]',
   ],
   [
     '.v2-leg-bleed',
-    'pointer-events-none select-none absolute -right-2.5 top-[18px] [font-family:var(--font-display)] [font-variation-settings:"opsz"_144,_"wght"_900,_"SOFT"_0,_"WONK"_0] text-[clamp(4.5rem,_13cqi,_7rem)] font-black leading-[0.82] tracking-[-0.05em] text-transparent [-webkit-text-stroke:1.2px_color-mix(in_oklch,_var(--accent)_42%,_transparent)] opacity-55 z-1 uppercase whitespace-nowrap',
+    'pointer-events-none select-none absolute -right-2.5 top-[12px] [font-family:var(--font-display)] [font-variation-settings:"opsz"_144,_"wght"_900,_"SOFT"_0,_"WONK"_0] text-[clamp(3.6rem,_10.5cqi,_5.75rem)] font-black leading-[0.82] tracking-[-0.05em] text-transparent [-webkit-text-stroke:1.2px_color-mix(in_oklch,_var(--accent)_42%,_transparent)] opacity-42 z-1 uppercase whitespace-nowrap',
   ],
+  ['html[data-theme="dark"] .v2-leg-bleed', 'opacity-32'],
   ['.v2-leg-inner', 'relative z-2 pt-4 px-5 pb-3.5'],
   ['.v2-leg-hdr', 'flex items-center justify-between gap-2 mb-1.5 flex-wrap'],
   [
@@ -1337,7 +1402,7 @@ export default [
   ['.v2-rf-bot.is-stacked, .v2-rf-bot.is-single', 'grid-cols-1!'],
   [
     '.v2-rf-bot.is-stacked .v2-tr-rows, .v2-rf-bot.is-single .v2-tr-rows',
-    'block! [column-count:1]! lg:[column-count:2]! [column-gap:12px]! [padding:12px_12px_0_12px]! bg-background!',
+    'block! [column-count:1]! lg:[column-count:2]! [column-gap:12px]! [orphans:1]! [widows:1]! [padding:12px_12px_0_12px]! bg-background!',
   ],
   [
     '.v2-rf-bot.is-stacked .v2-tr-rows:not(:has(> .rt-card:nth-child(2))), .v2-rf-bot.is-single .v2-tr-rows:not(:has(> .rt-card:nth-child(2)))',
@@ -1350,7 +1415,7 @@ export default [
   ],
   [
     '.v2-rf-bot.is-stacked .v2-tr-rows > .rt-card, .v2-rf-bot.is-single .v2-tr-rows > .rt-card',
-    'inline-flex! flex-col! align-top! w-full! [margin:0_0_12px_0]! [break-inside:avoid]! [-webkit-column-break-inside:avoid]!',
+    'flex! flex-col! w-full! [margin:0_0_12px_0]! [break-inside:avoid]! [-webkit-column-break-inside:avoid]!',
   ],
   [
     '@container (min-width: 760px)',
@@ -1539,7 +1604,7 @@ export default [
   ],
   [
     '.rt-summary, .sports-tr-box > summary, details.rs-tr-collapse > summary',
-    'list-none! py-2.5! px-3.5! bg-surface-elevated! text-foreground! border-0! border-b! border-transparent! [font-family:var(--font-sans)]! text-[12.5px]! font-bold! flex! items-center! justify-between! gap-2.5! flex-wrap! cursor-pointer! select-none! transition-colors! hover:bg-card!',
+    'list-none! py-2! px-3! bg-surface-elevated! text-foreground! border-0! border-b! border-transparent! [font-family:var(--font-sans)]! text-[12.5px]! font-bold! flex! items-center! justify-between! gap-2! flex-nowrap! min-w-0! cursor-pointer! select-none! transition-colors! hover:bg-card!',
   ],
   [
     '.rt-details[open] > .rt-summary, .sports-tr-box[open] > summary, details.rs-tr-collapse[open] > summary',
@@ -1549,9 +1614,25 @@ export default [
     '.rt-summary::-webkit-details-marker, .sports-tr-box > summary::-webkit-details-marker, details.rs-tr-collapse > summary::-webkit-details-marker',
     'hidden!',
   ],
+  ['.rt-summary > .rt-sum-title', 'inline-flex! items-center! gap-1.5! min-w-0! flex-1! overflow-hidden!'],
+  ['.rt-summary > .rt-sum-title .ui-ic', 'shrink-0!'],
+  ['.rt-summary > .rt-sum-title[data-short-title] > .rt-sum-title-full', 'hidden!'],
+  ['.rt-summary > .rt-sum-title[data-short-title]::after', '[content:attr(data-short-title)] truncate min-w-0'],
   [
     '.rt-sum-meta',
-    '[font-family:var(--font-mono)]! text-[9.5px]! font-bold! tracking-[0.06em]! uppercase! text-muted-foreground! ml-auto! whitespace-nowrap!',
+    'inline-flex! items-center! gap-1.5! [font-family:var(--font-mono)]! text-[9.5px]! font-bold! tracking-[0.06em]! uppercase! text-muted-foreground! ml-auto! shrink-0! whitespace-nowrap!',
+  ],
+  ['.rt-sum-meta-full', 'hidden!'],
+  ['.rt-sum-fmt', 'hidden! sm:inline! text-[9.5px]! font-semibold! tracking-[0.04em]! text-muted-foreground!'],
+  [
+    '.rt-sum-count',
+    'inline-flex! items-center! justify-center! min-w-[24px]! h-[20px]! px-1.5! rounded-[4px]! border! border-border! bg-card! text-[10px]! font-bold! text-foreground! tabular-nums! leading-none!',
+  ],
+  ['.rt-sum-chev', 'text-muted-foreground! transition-transform! duration-150! shrink-0!'],
+  ['.rt-details[open] > .rt-summary .rt-sum-chev', 'rotate-180!'],
+  [
+    '@media (max-width: 640px)',
+    [['.rt-summary, .sports-tr-box > summary, details.rs-tr-collapse > summary', 'px-2.5! text-[12px]!']],
   ],
   [
     '.rt-controls',
@@ -1888,6 +1969,14 @@ export default [
 
   // 5. V2 Mini-Boss & Cameo Tactical Plates (.v2-mb-plate inherits full 2-page .v2-boss-spread)
   ['.v2-mb-plate', 'mb-4!'],
+  [
+    '.v2-mb-plate:not([data-gym-accent])',
+    '[--gym-ink:color-mix(in_oklch,_var(--gym)_82%,_var(--foreground))] [--gym-wash:color-mix(in_oklch,_var(--gym)_11%,_var(--background))] [--gym-rule:color-mix(in_oklch,_var(--gym)_38%,_var(--border))]',
+  ],
+  [
+    'html[data-theme="dark"] .v2-mb-plate:not([data-gym-accent])',
+    '[--gym-ink:color-mix(in_oklch,_var(--gym)_86%,_var(--foreground))] [--gym-wash:color-mix(in_oklch,_var(--gym)_15%,_var(--background))] [--gym-rule:color-mix(in_oklch,_var(--gym)_44%,_var(--border))]',
+  ],
   ['.v2-mb-plate .v2-boss-spread', 'grid grid-cols-1'],
   [
     '.v2-mb-plate .v2-boss-left',
@@ -1974,7 +2063,13 @@ export default [
     '.v2-mb-ledger > div strong',
     'block [font-family:var(--font-mono)] text-[8.5px] tracking-[0.12em] uppercase [color:var(--gym-ink,_var(--milestone-fg))] mb-[3px]',
   ],
-  ['@container (max-width: 520px)', [['.v2-mb-ledger', 'grid-cols-1']]],
+  [
+    '@container (max-width: 520px)',
+    [
+      ['.v2-mb-ledger', 'grid-cols-1'],
+      ['.v2-mb-ledger > div', 'py-1.5! px-3! leading-[1.35]!'],
+    ],
+  ],
   ['.v2-mb-rosters', 'flex flex-col flex-1 min-h-0 bg-background'],
   ['.v2-mb-roster-group, .v2-mb-roster-block', 'flex flex-col flex-1 min-h-0'],
   ['.v2-mb-plate .v2-ledger-grid', 'flex-1!'],
@@ -2019,7 +2114,7 @@ export default [
   ['.v2-rt-lead-cb', 'mr-1.5 shrink-0'],
   [
     '.gym-lead-card, .gym-tr-box, html[data-theme="dark"] .gym-lead-card, html[data-theme="dark"] .gym-tr-box',
-    'bg-background! text-foreground! border! border-border! [border-top:2px_solid_var(--primary)]! rounded-[6px]! p-0! my-3! overflow-hidden! shadow-none!',
+    'bg-background! text-foreground! border! border-border! [border-top:2px_solid_var(--gym,_var(--primary))]! rounded-[6px]! p-0! my-3! overflow-hidden! shadow-none!',
   ],
   [
     '.gym-lead-card > .gym-lead-hdr, .gym-tr-box > .gym-lead-hdr, html[data-theme="dark"] .gym-lead-card > .gym-lead-hdr',
@@ -2031,7 +2126,7 @@ export default [
   ],
   [
     '.gym-lead-card > .rs-tr-grid, .gym-tr-box > .rs-tr-grid',
-    'block! [column-count:1]! lg:[column-count:2]! [column-gap:12px]! [padding:12px_12px_0_12px]! bg-background! m-0!',
+    'block! [column-count:1]! lg:[column-count:2]! [column-gap:12px]! [orphans:1]! [widows:1]! [padding:12px_12px_0_12px]! bg-background! m-0!',
   ],
   [
     '.gym-lead-card > .rs-tr-grid:not(:has(> .rt-card:nth-child(2))), .gym-tr-box > .rs-tr-grid:not(:has(> .rt-card:nth-child(2)))',
@@ -2039,7 +2134,7 @@ export default [
   ],
   [
     '.gym-lead-card > .rs-tr-grid > .rt-card, .gym-tr-box > .rs-tr-grid > .rt-card',
-    'inline-flex! flex-col! align-top! w-full! [margin:0_0_12px_0]! [break-inside:avoid]! [-webkit-column-break-inside:avoid]! border! [border-color:color-mix(in_oklch,_var(--border)_78%,_var(--foreground)_22%)]! rounded-[8px]! bg-card! overflow-hidden!',
+    'flex! flex-col! w-full! [margin:0_0_12px_0]! [break-inside:avoid]! [-webkit-column-break-inside:avoid]! border! [border-color:color-mix(in_oklch,_var(--border)_78%,_var(--foreground)_22%)]! rounded-[8px]! bg-card! overflow-hidden!',
   ],
   [
     '.rs-tr-wrap:not(.v2-bot-col)',
@@ -2052,13 +2147,13 @@ export default [
   ['.rs-tr-wrap:not(.v2-bot-col) > .rs-tr-hdr', 'border-t-0!'],
   [
     '.rs-tr-wrap > .rs-tr-grid',
-    'block! [column-count:1]! lg:[column-count:2]! [column-gap:12px]! [padding:12px_12px_0_12px]! bg-background! m-0!',
+    'block! [column-count:1]! lg:[column-count:2]! [column-gap:12px]! [orphans:1]! [widows:1]! [padding:12px_12px_0_12px]! bg-background! m-0!',
   ],
   ['.rs-tr-wrap > .rs-tr-grid:not(:has(> .rt-card:nth-child(2)))', 'lg:[column-count:1]!'],
   ['.wm-reuse .rs-tr-wrap > .rs-tr-grid', '[column-count:1]! lg:[column-count:1]! [padding:0]!'],
   [
     '.rs-tr-wrap > .rs-tr-grid > .rt-card',
-    'inline-flex! flex-col! align-top! w-full! [margin:0_0_12px_0]! [break-inside:avoid]! [-webkit-column-break-inside:avoid]!',
+    'flex! flex-col! w-full! [margin:0_0_12px_0]! [break-inside:avoid]! [-webkit-column-break-inside:avoid]!',
   ],
   [
     '.rt-card, .rt-card.v2-tr-entry',
@@ -2083,15 +2178,28 @@ export default [
   ['.rt-card.v2-tr-entry .rt-meta, .rt-hdr .rt-meta', 'ml-auto inline-flex items-center gap-1.5 shrink-0'],
   [
     '.v2-tr-note',
-    'm-0! py-1.5! px-3.5! border-b! [border-bottom-color:color-mix(in_oklch,_var(--border)_65%,_transparent)]! bg-background/55! flex! flex-wrap! items-center! gap-x-2! gap-y-1! text-[11px]! leading-[1.35]! text-muted-foreground!',
+    'm-0! py-1! px-3! border-b! [border-bottom-color:color-mix(in_oklch,_var(--border)_65%,_transparent)]! bg-background/55! block! text-[10.5px]! leading-[1.3]! text-muted-foreground!',
   ],
+  [
+    '.v2-tr-note .v2-tr-note-badge',
+    'inline-flex! align-middle! py-0! px-1! mr-1.5! text-[8.5px]! leading-[1.25]! tracking-[0.04em]! -translate-y-[0.5px]',
+  ],
+  ['.v2-tr-note .v2-tr-note-prize', 'whitespace-nowrap font-medium text-foreground/85'],
   [
     'html:not([data-diff="challenge"]) .v2-tr-note:not(:has(> :not(.route-challenge))), html[data-diff="challenge"] .v2-tr-note:not(:has(> :not(.route-standard)))',
     'hidden!',
   ],
   [
     'html:not([data-diff="challenge"]) .v2-tr-note > .v2-tr-note-part:not(.route-challenge) ~ .v2-tr-note-part:not(.route-challenge)::before, html[data-diff="challenge"] .v2-tr-note > .v2-tr-note-part:not(.route-standard) ~ .v2-tr-note-part:not(.route-standard)::before',
-    'content-["·"] mr-2 text-muted-foreground/70',
+    'content-["·"] mx-1.5 text-muted-foreground/60',
+  ],
+  [
+    '@media (max-width: 640px)',
+    [
+      ['.rt-hdr, .rt-card.v2-tr-entry .rt-hdr', 'py-1.5! px-2.5!'],
+      ['.v2-tr-note', 'py-[3px]! px-2.5! text-[10px]! leading-[1.28]!'],
+      ['.v2-tr-note .v2-tr-note-badge', 'text-[8px]! px-1! mr-1!'],
+    ],
   ],
   ['.rt-party, .rt-mons, .rt-card.v2-tr-entry .rt-party', 'flex! flex-col! gap-0! p-0! m-0!'],
   [

@@ -1,8 +1,8 @@
-# `bw2-boundless` — Boundless Black 2 Enhanced, Redux & Native New 3DS Port
+# `bw2-boundless` — Boundless Black 2 Vol. I, Vol. II & Native New 3DS Port
 
 A unified monorepo combining:
-- **NDS Layer 1 & Layer 2 (`nds/`, `data/redux/`, `patches/nds/`, `tools/nds/`, `tools/redux/`):** Reproducible two-layer ARM9/overlay/NARC build pipeline on top of **Pokémon Boundless Black 2 `v1.1.0`** with zero memory, overlay, or NitroFS conflicts, emitting round-trip-verified `.xdelta` patches under `build/release/` and `build/handoff.json`.
-- **Native New 3DS Port (`3ds_port/`, `compat/boundless-b2/`, `builder/`, `patches/{pokebw2,port}/`, `tools/port/`, `wideart/`, `relay/`):** Standalone 60 FPS widescreen New 3DS builds and animated 3D-banner CIAs for Black 2, White 2, and Boundless Black 2 Enhanced/Redux, sharing pure C AI policy logic in `shared/`.
+- **NDS Layer 1 & Layer 2 (`nds/`, `data/vol2/`, `patches/nds/`, `tools/nds/`, `tools/vol2/`):** Reproducible two-layer ARM9/overlay/NARC build pipeline on top of **Pokémon Boundless Black 2 `v1.1.0`** with zero memory, overlay, or NitroFS conflicts, emitting round-trip-verified `.xdelta` patches under `build/release/` and `build/handoff.json`.
+- **Native New 3DS Port (`3ds_port/`, `compat/boundless-b2/`, `builder/`, `patches/{pokebw2,port}/`, `tools/port/`, `wideart/`, `relay/`):** Standalone 60 FPS widescreen New 3DS builds and animated 3D-banner CIAs for Black 2, White 2, and Boundless Black 2 Vol. I/Vol. II, sharing pure C AI policy logic in `shared/`.
 - **Interactive Strategy Guide & Client-Side Patcher PWA (`web/`, `data/guide/`, `tools/guide/`):** Offline-first Svelte 5 + Vite + Bun guide, National Pokédex, LiveSync, and browser VCDIFF patcher.
 
 > **Important:** This repository tracks **only** source code, data specs, build/verification tooling, documentation, and allowed upstream patches/submodules. **No proprietary ROMs (`.nds`, `.3ds`, `.cia`, `.pak`), save files (`.sav`), or private extensions (`patches/local/`) are committed.**
@@ -14,12 +14,12 @@ A unified monorepo combining:
 ```text
 Clean Pokémon Black 2 (USA, Europe)
   └── Boundless Black 2 v1.1.0 (base hack)
-        └── [Layer 1] Base Enhanced Patch  (core engine, opt-in Nuzlocke Challenge, QoL, OST, moves, Boundless AI policy)
-              └── [Layer 2 — Optional] Redux Patch  (balance, encounters, trainers, economy, briefings & rebuilt ability rules)
+        └── [Layer 1] Vol. I Patch  (core engine, opt-in Nuzlocke Challenge, QoL, OST, moves, Boundless AI policy)
+              └── [Layer 2 — Optional] Vol. II Patch  (balance, encounters, trainers, economy, briefings & rebuilt ability rules)
 ```
 
-- **Layer 1: Base Enhanced** (`build/release/boundless-black-2-v1.1.0-enhanced.xdelta`, `~21 MB` on BB2 `v1.1.0`; or `~74 MB` all-in-one from clean Black 2) — All engine, QoL, visual, audio, AI, Definitive move, and **built-in opt-in Nuzlocke Challenge** (chosen at New Game after appearance selection: first encounter per area, fainted=dead with no healing/reviving/PC-heal, forced nicknames, whiteout game-over menu, plus optional Dupes Clause, Shiny Clause, and Gifts/Statics/DexNav count — with Set battle style left to Difficulty Mode; stays completely off on NO) features while preserving vanilla BB2 progression/species balance.
-- **Layer 2: Optional Redux** (`build/release/boundless-black2-redux.xdelta`) — Full-sandbox overhaul across **29 NARCs** plus Redux-only ability rules (reserved ARM9 slot + `OV 167` hooks; Layer 1 keeps native abilities). Includes `a/0/0/2` curated Mega/Regional Pokédex entries & trainer reward dialogue (`a/0/8/9`, `a/0/9/0`), `a/0/1/2` Challenge offset normalization, `a/1/2/4` Egg Moves, and all 6 Battle Subway/PWT facility NARCs. **Starting a New Save (Required for Redux):** always start a fresh save file (Gen 5 saves store caught ability IDs per Pokémon); switch difficulty anytime via **Choosing & Switching Difficulty** (`Unova Link → Key System → Difficulty`). See the **[Player Reference Hub](docs/redux/README.md)**:
+- **Layer 1: Vol. I** (`build/release/boundless-black-2-v1.1.0-vol1.xdelta`, `~21 MB` on BB2 `v1.1.0`; or `~74 MB` all-in-one from clean Black 2) — All engine, QoL, visual, audio, AI, Definitive move, and **built-in opt-in Nuzlocke Challenge** (chosen at New Game after appearance selection: first encounter per area, fainted=dead with no healing/reviving/PC-heal, forced nicknames, whiteout game-over menu, plus optional Dupes Clause, Shiny Clause, and Gifts/Statics/DexNav count — with Set battle style left to Difficulty Mode; stays completely off on NO) features while preserving vanilla BB2 progression/species balance.
+- **Layer 2: Optional Vol. II** (`build/release/boundless-black2-vol2.xdelta`) — Full-sandbox overhaul across **29 NARCs** plus Vol. II-only ability rules (reserved ARM9 slot + `OV 167` hooks; Layer 1 keeps native abilities). Includes `a/0/0/2` curated Mega/Regional Pokédex entries & trainer reward dialogue (`a/0/8/9`, `a/0/9/0`), `a/0/1/2` Challenge offset normalization, `a/1/2/4` Egg Moves, and all 6 Battle Subway/PWT facility NARCs. **Starting a New Save (Required for Vol. II):** always start a fresh save file (Gen 5 saves store caught ability IDs per Pokémon); switch difficulty anytime via **Choosing & Switching Difficulty** (`Unova Link → Key System → Difficulty`). See the **[Player Reference Hub](docs/vol2/README.md)**:
   - **Species, Retypes & Kits:** `1,080` species/forms (`46` Legendaries/Mythicals), `201` 3-pillar audited base retypes (`216` total w/ forms), `14` surgical outlier trims, smoothed wild catch rates (`Beldum`/`Metang`/`Meltan`/`Type: Null` `3 → 45`, `Metagross`/endgame wilds `>= 30`), EV-yield coherence, **Law 5f** `128/128` Mega Evolution parity (`a/0/6/5[1017]`), **Law 5g** non-Mega Alternate Form parity, **Law 6a** Zero-Dead-Ability-Pair parity (`359/359` FE `<540` BST), **Law 6b** Universal Kit Viability (`570/570` non-gimmick FE National Dex species, `0` broken kits), and **1,308 curated Mega & Regional Pokédex entries (`a/0/0/2[442, 444, 450, 451, 471]`, `1,372` synced to the Strategy Guide)**.
   - **Moves, Learnsets, TMs & Egg Moves:** `301` rebalanced moves (100% Champions 2026, anti-RNG accuracy wave, consensus retypes, `5–10 PP` tactical setup/stall discipline), `916` bio/anatomy-audited custom level-up learnsets (`102/102` stone/item evos accelerated, `338/359` delayed-evo rewards, `41` evolution adjustments), `434` TM01–TM95 upgrades with `647` grants + `200` TML1 TM96–TM199 upgrades with `434` grants (`a/0/2/5[1687]`), **`171` retyped breedable egg-move lines (`a/1/2/4`)**, **Law 7a** (`140` governed signature moves, `0` leaks), and **Law 7b** (`154` governed signature abilities, `0` leaks).
   - **Wild Ecology & Pokédex Sync:** All `219/219` encounter tables (`881` active seasonal pools / `629` active zone-method pairs, `532` audited evolution edges), **100% Pokédex obtainability**, **Law 11b** (`354/354` zero-breeding base stages wild, `371/371` families in `>= 2` logical areas, `<= 8` areas/species across `109` areas), **Law 11c** (`438/438` 100% pre-evo visibility in both modes), **Law 9c** (ordinary zones and Hidden Grottos `<= Lv 58`, Victory Road `<= Lv 65`, Mt. Silver `<= Lv 70`, 16 Starter Johto zones `Lv 8–15`), **Law 10a / 10b** (ecological purity + distinct multi-floor dungeon land pools), **18/18 Monotype early viability (`>= 4` land lines by Burgh)**, Split 5 `Ditto` (Chargestone Cave B2F), `27/27` 4-season wild Starters (`0` Splits 0–3, `1/split` Splits 4–8), `20/20` zero-grind Hidden Grottos (`a/2/7/3`), `>= 5%` standard floor (`0` 1%-only grinds), `29/29` 4-season tables, `76/76` Rippling Surf/Rod, `48/48` Dark Grass, `124/124` Shimmering pools, and 100% synced Habitat List (`a/2/9/6`, 58/58 areas) & Unova Area Map (`a/1/7/6`, `133/133` Unova Town-Map tables).
@@ -76,7 +76,7 @@ make import-check
 # 4. Build untracked intermediate base ROMs from your local vanilla ROMs in roms/
 make base-roms
 
-# 5. Fast dev loop (Layer 1 Enhanced + Layer 2 Redux + verify + build/handoff.json)
+# 5. Fast dev loop (Layer 1 Vol. I + Layer 2 Vol. II + verify + build/handoff.json)
 make nds
 
 # 6. Native New 3DS builds, CIA packaging & wireless NSA install
@@ -86,7 +86,7 @@ make 3ds              # end-to-end NDS -> 3DS ELF -> direct-ROM CIA
 make install-3ds      # build + install wirelessly to 3DS via NSA
 
 # 7. Automated tests & headless parity suites
-make ci-nds           # ROM-free ARM5TE syntax check + NDS/Redux unit tests
+make ci-nds           # ROM-free ARM5TE syntax check + NDS/Vol. II unit tests
 make ci-3ds           # ROM-free 3DS host tests + CIA recipe validation
 make test-nds         # headless libretro melonDS DS smoke suite
 make test-3ds         # hidden Azahar 3DS smoke replay suite
@@ -96,7 +96,7 @@ make test-web         # Strategy Guide typecheck, lint, unit tests, and build
 # 8. Clean public release & website delta replace (always native 2D backgrounds)
 make release
 make release-web-local
-PYTHONPATH=. .venv/bin/python3 tools/redux/generate_redux_docs.py
+PYTHONPATH=. .venv/bin/python3 tools/vol2/generate_vol2_docs.py
 ```
 
 ---
@@ -104,7 +104,7 @@ PYTHONPATH=. .venv/bin/python3 tools/redux/generate_redux_docs.py
 ## Emulator, Save & Difficulty Notes
 
 - Run in **Nintendo DS mode** (e.g., melonDS DS mode), **not DSi/TWL mode**.
-- **Starting a New Save (Required for Redux):** Start a fresh save file when adopting **Layer 2 Redux**—Gen 5 saves store each caught Pokémon's raw ability ID, so mid-run non-Redux saves keep pre-Redux abilities and mismatched retyped movesets. *(Layer 1 Base Enhanced saves stay forward-compatible across Base updates.)*
+- **Starting a New Save (Required for Vol. II):** Start a fresh save file when adopting **Layer 2 Vol. II**—Gen 5 saves store each caught Pokémon's raw ability ID, so mid-run non-Vol. II saves keep pre-Vol. II abilities and mismatched retyped movesets. *(Layer 1 Vol. I saves stay forward-compatible across Base updates.)*
 - **Choosing & Switching Difficulty (`Unova Link → Key System → Difficulty`):** Easy (Classic Rules: Caps OFF, Shift/Set & Bag items ON), Normal (Shared Edge EXP Caps `13→62 / 66→80→87→90 / 95` with major boss Aces `+1` above cap, Forced Set, No Bag Items in Trainer battles), Challenge (Same shared Edge EXP Caps `13→62 / 66→80→87→90 / 95` so native `+1..+4` bonus levels stay active above your cap [`+1..+4` on boss Aces, up to Lv 99 Red], Forced Set, No Bag Items, 18 bespoke boss rosters). Mid-run switching is supported anytime—over-capped Pokémon safely pause EXP until the next badge.
 - **Rename a Pokémon** by opening **Party → Summary** and tapping its nickname on the lower screen. Leave the keyboard blank and tap **OK** to keep the current name.
 - **Battle Scan:** Hold **L** or **R** when opening **Pokémon** or **Summary** in battle to inspect an opponent.
@@ -116,11 +116,11 @@ PYTHONPATH=. .venv/bin/python3 tools/redux/generate_redux_docs.py
 ## Documentation
 
 - **Documentation Index:** [docs/README.md](docs/README.md)
-- **Interactive Redux Strategy Guide, National Pokédex & Client-Side Patcher (GitHub Pages PWA):** [boundless.pokebw.dev](https://boundless.pokebw.dev/) *(Unified Svelte 5 + Vite + Bun offline PWA in `web/` with 3DS LiveSync LAN/Cloud support and client-side VCDIFF 3DS CIA / NDS ROM patching, fed by ROM assets in `data/guide/guide_assets.zip` + `data/guide/rom_ani.bin`; run `make guide` to rebuild from the ROM, `make web-dev` for live HMR, or `make serve-pages` to preview the production PWA locally)*
-- **Player Reference Guides (Layer 2 Redux):** [docs/redux/README.md](docs/redux/README.md) ([Pokémon](docs/redux/POKEMON_CHANGES.md), [Moves & Learnsets](docs/redux/MOVE_AND_LEARNSET_CHANGES.md), [Wild Encounters](docs/redux/WILD_ENCOUNTERS.md), [Items & Marts](docs/redux/ITEMS_AND_MARTS.md), [Milestones & Bosses](docs/redux/MILESTONES_AND_BOSSES.md), [Level Caps & Prep](docs/redux/LEVEL_CAPS_AND_PREP.md), [Battle AI FAQ](docs/redux/BATTLE_AI_PLAYER_FAQ.md))
+- **Interactive Vol. II Strategy Guide, National Pokédex & Client-Side Patcher (GitHub Pages PWA):** [boundless.pokebw.dev](https://boundless.pokebw.dev/) *(Unified Svelte 5 + Vite + Bun offline PWA in `web/` with 3DS LiveSync LAN/Cloud support and client-side VCDIFF 3DS CIA / NDS ROM patching, fed by ROM assets in `data/guide/guide_assets.zip` + `data/guide/rom_ani.bin`; run `make guide` to rebuild from the ROM, `make web-dev` for live HMR, or `make serve-pages` to preview the production PWA locally)*
+- **Player Reference Guides (Layer 2 Vol. II):** [docs/vol2/README.md](docs/vol2/README.md) ([Pokémon](docs/vol2/POKEMON_CHANGES.md), [Moves & Learnsets](docs/vol2/MOVE_AND_LEARNSET_CHANGES.md), [Wild Encounters](docs/vol2/WILD_ENCOUNTERS.md), [Items & Marts](docs/vol2/ITEMS_AND_MARTS.md), [Milestones & Bosses](docs/vol2/MILESTONES_AND_BOSSES.md), [Level Caps & Prep](docs/vol2/LEVEL_CAPS_AND_PREP.md), [Battle AI FAQ](docs/vol2/BATTLE_AI_PLAYER_FAQ.md))
 - **NDS Architecture & Patch Matrix:** [docs/nds/ARCHITECTURE.md](docs/nds/ARCHITECTURE.md), [docs/nds/FEATURE_CATALOG.md](docs/nds/FEATURE_CATALOG.md), [docs/nds/AI.md](docs/nds/AI.md), [docs/nds/UPDATING.md](docs/nds/UPDATING.md)
 - **Native New 3DS Port Docs:** [docs/3ds/ARCHITECTURE.md](docs/3ds/ARCHITECTURE.md), [docs/3ds/PIPELINE_PORT.md](docs/3ds/PIPELINE_PORT.md), [docs/3ds/ENGINE_FEATURES.md](docs/3ds/ENGINE_FEATURES.md), [docs/3ds/WIDESCREEN_UI.md](docs/3ds/WIDESCREEN_UI.md), [docs/3ds/FEATURE_STATUS.md](docs/3ds/FEATURE_STATUS.md)
-- **Redux Design Philosophy, Audits & Research:** [docs/redux/REDUX_PHILOSOPHY.md](docs/redux/REDUX_PHILOSOPHY.md), [docs/redux/TEAM_DESIGN_CASE_STUDIES.md](docs/redux/TEAM_DESIGN_CASE_STUDIES.md), [docs/redux/DIFFICULTY_ANATOMY.md](docs/redux/DIFFICULTY_ANATOMY.md), [docs/redux/BALANCE_AUDIT.md](docs/redux/BALANCE_AUDIT.md), [docs/guide/DESIGN_PRINCIPLES.md](docs/guide/DESIGN_PRINCIPLES.md), [research/README.md](research/README.md) ([Pokémon Legacy Series](research/notes/legacy/README.md), [Redux vs. Legacy Comparison](research/notes/legacy/REDUX_VS_LEGACY_COMPARISON.md))
+- **Vol. II Design Philosophy, Audits & Research:** [docs/vol2/VOL2_PHILOSOPHY.md](docs/vol2/VOL2_PHILOSOPHY.md), [docs/vol2/TEAM_DESIGN_CASE_STUDIES.md](docs/vol2/TEAM_DESIGN_CASE_STUDIES.md), [docs/vol2/DIFFICULTY_ANATOMY.md](docs/vol2/DIFFICULTY_ANATOMY.md), [docs/vol2/BALANCE_AUDIT.md](docs/vol2/BALANCE_AUDIT.md), [docs/guide/DESIGN_PRINCIPLES.md](docs/guide/DESIGN_PRINCIPLES.md), [research/README.md](research/README.md) ([Pokémon Legacy Series](research/notes/legacy/README.md), [Vol. II vs. Legacy Comparison](research/notes/legacy/VOL2_VS_LEGACY_COMPARISON.md))
 
 ---
 

@@ -48,7 +48,7 @@
     };
 
     try {
-      const raw = typeof localStorage === 'undefined' ? null : localStorage.getItem('bb2_redux_profile_v1');
+      const raw = typeof localStorage === 'undefined' ? null : localStorage.getItem('bb2_vol2_profile_v1');
 
       if (raw) {
         const pf = JSON.parse(raw);
@@ -857,17 +857,23 @@
 {/snippet}
 
 {#snippet moreMenuFooter()}
-  <div class="grid grid-cols-3 gap-px rounded-[6px] border border-border bg-border overflow-hidden">
+  <div class="grid grid-cols-3 gap-2">
     {#each aboutPages as page (page.view)}
       <Button
         variant="ghost"
         size="auto"
         type="button"
-        class="min-h-9 rounded-none justify-center gap-1 bg-background px-1.5 py-1 text-xs font-semibold text-foreground hover:bg-surface-elevated aria-[current=page]:bg-surface-elevated aria-[current=page]:text-primary"
+        class="qx-mob-about-btn flex-col justify-center items-center gap-1 min-h-0 rounded-[8px] border border-border bg-surface-elevated px-2 py-2 text-[11px] font-semibold leading-tight text-foreground transition-[background-color,border-color,color,transform] duration-150 hover:border-primary/45 hover:bg-secondary active:scale-[0.98] aria-[current=page]:border-primary/60 aria-[current=page]:bg-primary/10 aria-[current=page]:text-primary"
         aria-current={appState.view === page.view ? 'page' : undefined}
         onclick={() => openInfoPage(page.view)}
       >
-        <span>{page.view === 'credits' ? 'Credits' : t(page.key, page.label)}</span>
+        <span
+          class={['inline-flex size-6 shrink-0 items-center justify-center rounded-[6px]', page.tone]}
+          aria-hidden="true"
+        >
+          <span class={[page.icon, 'size-3.5']}></span>
+        </span>
+        <span class="max-w-full truncate">{page.view === 'credits' ? 'Credits' : t(page.key, page.label)}</span>
       </Button>
     {/each}
   </div>
@@ -896,14 +902,37 @@
     >
       <div class="qx-fs-hdr">
         <div class="flex items-center gap-2.5 min-w-0">
-          <svg class="size-5 shrink-0 text-foreground" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-            <path d="M12 2L22 12L12 22L2 12Z" stroke="currentColor" stroke-width="1.65" stroke-linejoin="miter" />
-            <circle cx="12" cy="12" r="3.4" stroke="currentColor" stroke-width="1.6" />
-            <circle cx="12" cy="12" r="1.55" fill="var(--primary)" />
+          <svg
+            class="size-6 shrink-0 text-foreground [--wm-accent:var(--milestone-fg)] dark:[--wm-accent:var(--primary)]"
+            viewBox="0 0 24 24"
+            fill="none"
+            aria-hidden="true"
+          >
+            <path
+              d="M12 1.75L22.25 12L12 22.25L1.75 12Z"
+              fill="var(--wm-accent)"
+              fill-opacity="0.1"
+              stroke="currentColor"
+              stroke-width="1.6"
+              stroke-linejoin="miter"
+            />
+            <path
+              d="M12 4.6L19.4 12L12 19.4L4.6 12Z"
+              stroke="var(--wm-accent)"
+              stroke-opacity="0.45"
+              stroke-width="0.9"
+            />
+            <path d="M2.2 12H5.6M18.4 12H21.8" stroke="currentColor" stroke-width="1.4" stroke-linecap="square" />
+            <path
+              d="M8.5 8.5H15.5M8.5 15.5H15.5M10.1 8.5V15.5M13.9 8.5V15.5"
+              stroke="var(--wm-accent)"
+              stroke-width="1.75"
+              stroke-linecap="square"
+            />
           </svg>
           <div class="flex flex-col min-w-0">
             <span class="font-mono text-[9.5px] font-bold uppercase tracking-[0.12em] text-muted-foreground">
-              Navigation &amp; Settings
+              Boundless Black 2 · Vol. II
             </span>
             <span class="font-display text-[17px] font-extrabold leading-tight text-foreground truncate">
               Guide Menu

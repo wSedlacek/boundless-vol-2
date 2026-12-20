@@ -256,8 +256,8 @@ def build_handoff(vanilla_rom: Path | None = None) -> dict:
     b2_rom = vanilla_rom if (vanilla_rom and vanilla_rom.is_file()) else find_vanilla_black2()
 
     # Locate built ROMs
-    enh_rom = _find_first(("roms/boundless_black2_enhanced.nds",))
-    redux_rom = _find_first(("build/nds/bb2_enhanced_redux.nds",))
+    enh_rom = _find_first(("roms/boundless_black2_vol1.nds",))
+    redux_rom = _find_first(("build/nds/bb2_vol2.nds",))
 
     def _fresh_patch(patch_path: Path | None, *roms: Path | None) -> Path | None:
         if patch_path is None:
@@ -272,7 +272,7 @@ def build_handoff(vanilla_rom: Path | None = None) -> dict:
         _find_first((f"build/release/boundless-black-2-v{base_ver}-enhanced-from-black2.xdelta",)),
         enh_rom,
     )
-    xdelta_redux = _fresh_patch(_find_first(("build/release/boundless-black2-redux.xdelta",)), enh_rom, redux_rom)
+    xdelta_redux = _fresh_patch(_find_first(("build/release/boundless-black2-vol2.xdelta",)), enh_rom, redux_rom)
 
     enh_info = cached_hashes(enh_rom, cache) if enh_rom else None
     redux_info = cached_hashes(redux_rom, cache) if redux_rom else None
@@ -331,7 +331,7 @@ def build_handoff(vanilla_rom: Path | None = None) -> dict:
         variants["enhanced"] = _variant_entry(
             variant_key="enhanced",
             content_version=f"{base_ver}-enhanced",
-            title_long="Pokemon Boundless Black 2 Enhanced",
+            title_long="Pokemon Boundless Black 2 Vol. I",
             rom_path=enh_rom,
             rom_info=enh_info,
             patches=patches,
@@ -360,7 +360,7 @@ def build_handoff(vanilla_rom: Path | None = None) -> dict:
         variants["redux"] = _variant_entry(
             variant_key="redux",
             content_version=f"{base_ver}-enhanced-redux",
-            title_long="Pokemon Boundless Black 2 Enhanced Redux",
+            title_long="Pokemon Boundless Black 2 Vol. I Vol. II",
             rom_path=redux_rom,
             rom_info=redux_info,
             patches=patches,

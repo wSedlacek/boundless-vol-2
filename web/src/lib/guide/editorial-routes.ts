@@ -1940,7 +1940,8 @@ export function upgradeRouteTrainerCardV2(card: HTMLElement): void {
           : noteEl.classList.contains('route-standard')
             ? 'route-standard '
             : '';
-        span.className = `${modeCls}v2-tr-note-part`;
+        const isPrize = /^Prize\b/iu.test((noteEl.textContent ?? '').trim());
+        span.className = `${modeCls}v2-tr-note-part${isPrize ? ' v2-tr-note-prize' : ''}`;
         span.innerHTML = html;
         noteFragments.push(span);
       }

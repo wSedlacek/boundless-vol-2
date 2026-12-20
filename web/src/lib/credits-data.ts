@@ -43,7 +43,7 @@ export interface CreditGroup {
 export const FAN_PROJECT_NOTICE = {
   headline: 'Unofficial, Non-Commercial Fan Project',
   summary:
-    'Pokémon Boundless Black 2 Redux, the companion native New 3DS builds (bw2-3ds), and this Strategy Guide & Client-Side Patcher are independent fan projects created for educational and community enjoyment. They are not affiliated with, endorsed by, sponsored by, or associated with Nintendo, Game Freak, Creatures Inc., or The Pokémon Company.',
+    'Pokémon Boundless Black 2 Vol. II, the companion native New 3DS builds (bw2-3ds), and this Strategy Guide & Client-Side Patcher are independent fan projects created for educational and community enjoyment. They are not affiliated with, endorsed by, sponsored by, or associated with Nintendo, Game Freak, Creatures Inc., or The Pokémon Company.',
   trademarks:
     'Pokémon, Nintendo DS, Nintendo 3DS, and all related game titles, characters, sprites, music, and trademarks are the property of Nintendo, Game Freak, Creatures Inc., and The Pokémon Company.',
   noRoms:
@@ -53,7 +53,7 @@ export const FAN_PROJECT_NOTICE = {
     {
       label: 'wSedlacek/bw2-boundless',
       url: 'https://github.com/wSedlacek/bw2-boundless',
-      note: 'Layer 1 Base Enhanced, Layer 2 Redux & Strategy Guide PWA',
+      note: 'Layer 1 Vol. I, Layer 2 Vol. II & Strategy Guide PWA',
     },
     {
       label: 'wSedlacek/bw2-3ds',
@@ -71,7 +71,7 @@ export const CREDIT_GROUPS: ReadonlyArray<CreditGroup> = [
     kicker: 'Layer 1 · ROM Foundation',
     title: 'Upstream Patch Sources',
     intro:
-      'Every community ROM patch and feature suite integrated into Boundless Black 2 Enhanced & Redux, pinned and verified by SHA-256 in patches/nds/manifest.json.',
+      'Every community ROM patch and feature suite integrated into Boundless Black 2 Vol. I & Vol. II, pinned and verified by SHA-256 in patches/nds/manifest.json.',
     iconId: 'install',
     tone: 'amber',
     entries: [
@@ -127,7 +127,7 @@ export const CREDIT_GROUPS: ReadonlyArray<CreditGroup> = [
           {
             label: 'Move & Learnset References',
             names:
-              'soupercell & the Radical Red team (4.1 move data), JwowSquared (Radical Red Pokédex), iriv24 (Emerald Imperium), Elite Redux team (ER-nextdex), Buffel Saft (Inclement Emerald), Skeli (Unbound / Dynamic Pokémon Expansion), DS Pokémon Hacking',
+              'soupercell & the Radical Red team (4.1 move data), JwowSquared (Radical Red Pokédex), iriv24 (Emerald Imperium), Elite Vol. II team (ER-nextdex), Buffel Saft (Inclement Emerald), Skeli (Unbound / Dynamic Pokémon Expansion), DS Pokémon Hacking',
           },
           {
             label: 'Showcase & Sprites',
@@ -268,7 +268,7 @@ export const CREDIT_GROUPS: ReadonlyArray<CreditGroup> = [
     kicker: 'Native Hardware · bw2-3ds',
     title: 'Native New 3DS Builds',
     intro:
-      'Every native New 3DS engine layer, decompilation upstream, CIA/3D-banner builder, upscaler, embedded C library, and recursive dependency powering standalone Pokémon Black 2, White 2, and Boundless Black 2 Redux 3DS builds (bw2-3ds, GPL-3.0).',
+      'Every native New 3DS engine layer, decompilation upstream, CIA/3D-banner builder, upscaler, embedded C library, and recursive dependency powering standalone Pokémon Black 2, White 2, and Boundless Black 2 Vol. II 3DS builds (bw2-3ds, GPL-3.0).',
     iconId: 'gamepad',
     tone: 'sky',
     entries: [
@@ -279,7 +279,7 @@ export const CREDIT_GROUPS: ReadonlyArray<CreditGroup> = [
         license: 'GPL-3.0',
         role: 'Native New 3DS Engine',
         details:
-          'Integrates the 4-core resident PICA200 display pipeline, 320×192 to 400×240 widescreen, 480×800 supersampling, HD filter_2d/filter_3d, animated 3D Kyurem HOME Menu banners, 60 FPS HD intro FMVs, C-Gear LiveSync, and the isolated compat/boundless-b2 runtime for Boundless Black 2 Enhanced & Redux.',
+          'Integrates the 4-core resident PICA200 display pipeline, 320×192 to 400×240 widescreen, 480×800 supersampling, HD filter_2d/filter_3d, animated 3D Kyurem HOME Menu banners, 60 FPS HD intro FMVs, C-Gear LiveSync, and the isolated compat/boundless-b2 runtime for Boundless Black 2 Vol. I & Vol. II.',
         url: 'https://github.com/wSedlacek/bw2-3ds',
         urlLabel: 'GitHub',
         tags: ['New 3DS', 'PICA200', 'CIA / 3DSX', 'LiveSync'],
@@ -441,10 +441,10 @@ export const CREDIT_GROUPS: ReadonlyArray<CreditGroup> = [
     id: 'research',
     shortTitle: 'Research',
     anchor: 'credits-research',
-    kicker: 'Layer 2 · Redux Doctrine',
+    kicker: 'Layer 2 · Vol. II Doctrine',
     title: 'Research & Inspiration',
     intro:
-      'We compared trainer teams, wild encounters and move availability across ROM hacks, then read creator notes to understand the choices behind them. These projects informed the 23 design laws of Redux. Their ROM code, scripts and assets stay with their authors.',
+      'We compared trainer teams, wild encounters and move availability across ROM hacks, then read creator notes to understand the choices behind them. These projects informed the 23 design laws of Vol. II. Their ROM code, scripts and assets stay with their authors.',
     iconId: 'book',
     tone: 'emerald',
     entries: [
@@ -463,13 +463,13 @@ export const CREDIT_GROUPS: ReadonlyArray<CreditGroup> = [
       },
       {
         id: 'drayano-aphexcubed',
-        name: 'Drayano’s Redux Hacks',
+        name: 'Drayano’s Vol. II Hacks',
         author: 'Drayano & AphexCubed',
         role: 'Gen 5 Benchmark & Difficulty Structure',
         details:
           'Blaze Black 2 / Volt White 2 Redux, Renegade Platinum, Sacred Gold / Storm Silver, and related titles benchmarked B2W2 encounter variety, Easy/Normal/Challenge structure, ace spotlighting, and modernizing neglected lines. Adapted into Law 1a/3 difficulty tiers, Edge EXP caps, Forced Set + no bag items on Normal/Challenge, and Signature Pokémon elevation rules.',
         url: 'https://drive.google.com/drive/folders/1xGtMbYtM2JIsTGg9PeRBvr5NBghBUqJ5',
-        urlLabel: 'BB2 / VW2 Redux',
+        urlLabel: 'BB2 / VW2 Vol. II',
         secondaryUrl: 'https://www.pokecommunity.com/threads/290429/',
         secondaryUrlLabel: 'Original BB2 / VW2',
         tags: ['Gen 5 Benchmark', 'Difficulty Tiers', 'Ace Design'],
@@ -480,7 +480,7 @@ export const CREDIT_GROUPS: ReadonlyArray<CreditGroup> = [
         author: 'Trusty Peaches & team',
         role: 'Tactical Team Design & Policy Research',
         details:
-          'Studied as same-engine (B2W2) research for curated synergistic gyms/bosses, held-item discipline, trainer-class fingerprints, TM overhaul lessons (replace filler with real tools without gutting Protect/U-turn), Battle Scan clarity, doubles ally-synergy design, and ability-modernization ideas. Informed Redux team engines, Law 9/13/15/17 doctrine, Boundless AI policy goals (hazard-aware switching, absorber penalties, difficulty-gated knowledge), and Redux-only ability rules (Iron Fist 1.3×, Regenerator 1/4, pinch boosts, Heatproof burn immunity, Rivalry, Truant, metals, Pickup, Run Away, Harvest). Tracked builds do not ship Cascade scripts, models, or assets.',
+          'Studied as same-engine (B2W2) research for curated synergistic gyms/bosses, held-item discipline, trainer-class fingerprints, TM overhaul lessons (replace filler with real tools without gutting Protect/U-turn), Battle Scan clarity, doubles ally-synergy design, and ability-modernization ideas. Informed Vol. II team engines, Law 9/13/15/17 doctrine, Boundless AI policy goals (hazard-aware switching, absorber penalties, difficulty-gated knowledge), and Vol. II-only ability rules (Iron Fist 1.3×, Regenerator 1/4, pinch boosts, Heatproof burn immunity, Rivalry, Truant, metals, Pickup, Run Away, Harvest). Tracked builds do not ship Cascade scripts, models, or assets.',
         url: 'https://drive.google.com/drive/folders/1CTip_CtDnC70qqGL6Q1F-or6sohbg7kk',
         urlLabel: 'Cascade White 2',
         secondaryUrl: 'https://discord.gg/5fcymZt9',
@@ -496,7 +496,7 @@ export const CREDIT_GROUPS: ReadonlyArray<CreditGroup> = [
           {
             label: 'Engine features inspired (Boundless-owned)',
             names:
-              'Battle Scan opponent inspection; Boundless enemy AI policy hooks on native scripts; Redux-only ability modernization with Boundless tuning ratios',
+              'Battle Scan opponent inspection; Boundless enemy AI policy hooks on native scripts; Vol. II-only ability modernization with Boundless tuning ratios',
           },
         ],
       },
@@ -506,7 +506,7 @@ export const CREDIT_GROUPS: ReadonlyArray<CreditGroup> = [
         author: 'Buffel Saft',
         role: 'Systematic Balance & Field Leads',
         details:
-          'Inclement Emerald, Eternal X, and Photonic Sun demonstrated systematic Gen 1–7 buffs, dedicated utility/field leads, and transparent tactical depth. Adapted into Redux species/move kit cohesion, weather/terrain lead design, and coverage that answers mono-type snowballing.',
+          'Inclement Emerald, Eternal X, and Photonic Sun demonstrated systematic Gen 1–7 buffs, dedicated utility/field leads, and transparent tactical depth. Adapted into Vol. II species/move kit cohesion, weather/terrain lead design, and coverage that answers mono-type snowballing.',
         url: 'https://github.com/BuffelSaft/pokeemerald',
         urlLabel: 'Inclement Emerald',
         tags: ['Field Leads', 'Move/Ability Buffs'],
@@ -518,7 +518,7 @@ export const CREDIT_GROUPS: ReadonlyArray<CreditGroup> = [
         version: 'v1.0.15',
         role: 'Level caps and evolution timing',
         details:
-          'The Heartfelt Gold guide documents when players can find Starly and Staraptite, when Staravia evolves and when the level cap rises. That example helped us check when a Redux player can actually use a discovery. We now compare encounter locations, evolution requirements, moves and items before each major fight.',
+          'The Heartfelt Gold guide documents when players can find Starly and Staraptite, when Staravia evolves and when the level cap rises. That example helped us check when a Vol. II player can actually use a discovery. We now compare encounter locations, evolution requirements, moves and items before each major fight.',
         url: 'https://github.com/Trinsic64/Heartfelt-Gold/blob/main/Docs/Guides/README.md',
         urlLabel: 'Heartfelt Gold guides',
         secondaryUrl:
@@ -547,7 +547,7 @@ export const CREDIT_GROUPS: ReadonlyArray<CreditGroup> = [
         author: 'soupercell & dekzeh',
         role: 'Cross-Generation Comparative Analysis',
         details:
-          'Radical Red 4.1 (soupercell & JwowSquared): Gen 1–9 kit buffs, signature co-ownership precedent, boss synergy. Run & Bun (dekzeh): pivot/bait Challenge composition. Emerald Imperium, Elite Redux, Sterling Silver, Luminescent Platinum, Vintage White+, Emerald Kaizo: difficulty anatomy, ecology ceilings, and unfair-vs-fair matrices. Adapted into Laws 3/4/8/9/11, signature move/ability registries, lean marts, and facility sanitization.',
+          'Radical Red 4.1 (soupercell & JwowSquared): Gen 1–9 kit buffs, signature co-ownership precedent, boss synergy. Run & Bun (dekzeh): pivot/bait Challenge composition. Emerald Imperium, Elite Vol. II, Sterling Silver, Luminescent Platinum, Vintage White+, Emerald Kaizo: difficulty anatomy, ecology ceilings, and unfair-vs-fair matrices. Adapted into Laws 3/4/8/9/11, signature move/ability registries, lean marts, and facility sanitization.',
         url: 'https://github.com/JwowSquared/Radical-Red-Pokedex',
         urlLabel: 'Radical Red Dex',
         secondaryUrl: 'https://github.com/Skeli789/Dynamic-Pokemon-Expansion',
@@ -562,7 +562,7 @@ export const CREDIT_GROUPS: ReadonlyArray<CreditGroup> = [
         license: 'MIT / Docs',
         role: 'Move Data & Gen 5 Docs',
         details:
-          'Pokémon Showdown (MIT), Smogon University, projectpokemon/champout, and data.pkmn.cc supplied the Pokémon Champions (2026) move & competitive baseline (100% Champions move sync in Redux). DS Pokémon Hacking documented B2W2 NARC, sprite, and script formats used throughout the build and research pipeline.',
+          'Pokémon Showdown (MIT), Smogon University, projectpokemon/champout, and data.pkmn.cc supplied the Pokémon Champions (2026) move & competitive baseline (100% Champions move sync in Vol. II). DS Pokémon Hacking documented B2W2 NARC, sprite, and script formats used throughout the build and research pipeline.',
         url: 'https://github.com/smogon/pokemon-showdown',
         urlLabel: 'Pokémon Showdown',
         secondaryUrl: 'https://ds-pokemon-hacking.github.io/',
@@ -729,7 +729,7 @@ export const CREDIT_GROUPS: ReadonlyArray<CreditGroup> = [
         author: 'Anthropic',
         role: 'ARM9 C & 3DS Porting',
         details:
-          'Assisted with modular ARM9/overlay C implementations (In-Game Strategy Pokédex, Native DexNav, Battle Info HUD, Quick Throw Poké Ball, Fake RTC, Themes, Bag Auto-Sort, Capture Swap), native 3DS engine porting in bw2-3ds, Redux validation scripts, and Strategy Guide architecture.',
+          'Assisted with modular ARM9/overlay C implementations (In-Game Strategy Pokédex, Native DexNav, Battle Info HUD, Quick Throw Poké Ball, Fake RTC, Themes, Bag Auto-Sort, Capture Swap), native 3DS engine porting in bw2-3ds, Vol. II validation scripts, and Strategy Guide architecture.',
         url: 'https://www.anthropic.com/claude',
         urlLabel: 'Anthropic Claude',
         tags: ['Anthropic', 'Claude Opus 5.5', 'C / ARM9', '3DS'],
@@ -740,7 +740,7 @@ export const CREDIT_GROUPS: ReadonlyArray<CreditGroup> = [
         author: 'OpenAI',
         role: 'Balance & Parity Audits',
         details:
-          'Conducted deep multi-pass technical and balance audits across Layer 2 Redux (ecology, bio/anatomy learnsets, Johto DAG progression, Mega reward loops, Battle Subway/PWT sanitization, and Trainer 3-tier parity) as well as bw2-3ds save-ABI and DS-vs-3DS parity reviews.',
+          'Conducted deep multi-pass technical and balance audits across Layer 2 Vol. II (ecology, bio/anatomy learnsets, Johto DAG progression, Mega reward loops, Battle Subway/PWT sanitization, and Trainer 3-tier parity) as well as bw2-3ds save-ABI and DS-vs-3DS parity reviews.',
         url: 'https://openai.com/',
         urlLabel: 'OpenAI',
         tags: ['OpenAI', 'GPT-6.1 Sol', 'Audits', 'Verification'],
@@ -749,14 +749,14 @@ export const CREDIT_GROUPS: ReadonlyArray<CreditGroup> = [
         id: 'ai-astra',
         name: 'GPT-6.3 Astra',
         author: 'OpenAI',
-        role: 'Redux balance, trainer AI and guide development',
+        role: 'Vol. II balance, trainer AI and guide development',
         details:
-          'Assisted with encounter and reward tuning, checks for accessible counters, and trainer decisions about setup, switching and partner safety. Guide work included interior maps, LiveSync battle controls, the patcher, localization checks and the Redux Methodology charts.',
+          'Assisted with encounter and reward tuning, checks for accessible counters, and trainer decisions about setup, switching and partner safety. Guide work included interior maps, LiveSync battle controls, the patcher, localization checks and the Vol. II Methodology charts.',
         url: 'https://github.com/wSedlacek/bw2-boundless/pull/88',
         urlLabel: 'Balance and preparation',
         secondaryUrl: 'https://github.com/wSedlacek/bw2-boundless/pull/89',
         secondaryUrlLabel: 'Trainer battle decisions',
-        tags: ['Codex', 'Battle AI', 'Redux Methodology'],
+        tags: ['Codex', 'Battle AI', 'Vol. II Methodology'],
       },
       {
         id: 'guide-localization',

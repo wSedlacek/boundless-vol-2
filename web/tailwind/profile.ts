@@ -463,7 +463,7 @@ export default [
       ['.pf-page-hdr', '[padding:12px_0_10px]! mb-2.5! gap-2'],
       ['.pf-page-hdr h2', 'text-[1.28rem]! leading-[1.12]!'],
       ['.pf-page-hdr .pf-top-sub', 'hidden!'],
-      ['.pf-shell', '[margin:8px_auto_88px] py-0 px-2.5'],
+      ['.pf-shell', '[margin:8px_auto_16px] py-0 px-2.5'],
       ['.pf-host > .pf-shell', 'mt-0! pt-0.5!'],
       ['.pf-top-sub', 'hidden!'],
 

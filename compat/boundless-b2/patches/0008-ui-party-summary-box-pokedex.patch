@@ -3048,7 +3048,7 @@ index 408b128..83b5cbc 100644
          PokemonStatus_HandleKeys(work) == FALSE) {
 +        u32 x, y;
 +
-+        // Redux #103: a tap on the nickname, at the top right, renames the Pokémon (not an egg): leave as Back does,
++        // Vol. II #103: a tap on the nickname, at the top right, renames the Pokémon (not an egg): leave as Back does,
 +        // and the field's app call opens the name entry, then this screen again (bb2_party_rename_request)
 +        if (work->touchHit == TOUCH_RECT_NONE && work->isEgg == FALSE && bb2_party_rename_allowed(work->param) &&
 +            GFL_HIDGetTouchPressedPoint(&x, &y) == TRUE && x >= 174 && y < 18) {

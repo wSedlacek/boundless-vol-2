@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Compare Pokémon Champions (2026) data against Boundless Black 2 & Redux.
+"""Compare Pokémon Champions (2026) data against Boundless Black 2 & Vol. II.
 
 Queries research/romhack_analysis.sqlite (hack='pokemon_champions' vs 'bb2_v10_definitive')
-and data/redux/ to surface:
-  1. Official Champions move balance tweaks vs BB2 & Redux balance_moves.json
+and data/vol2/ to surface:
+  1. Official Champions move balance tweaks vs BB2 & Vol. II balance_moves.json
   2. Champions new/adjusted abilities & Mega Evolutions
   3. High-signal competitive movesets (OU / BSS / VGC 2026 / Official Rentals)
      whose moves exist in BB2 but are missing from the species' BB2 movepool!
@@ -34,17 +34,17 @@ def main() -> None:
     ch_id = cur.execute("SELECT id FROM hacks WHERE slug = 'pokemon_champions'").fetchone()[0]
     bb2_id = cur.execute("SELECT id FROM hacks WHERE slug = 'bb2_v10_definitive'").fetchone()[0]
 
-    redux_moves = {
+    vol2_moves = {
         norm(m['move']): m
-        for m in json.loads((ROOT / 'data/redux/balance_moves.json').read_text())['moves']
+        for m in json.loads((ROOT / 'data/vol2/balance_moves.json').read_text())['moves']
     }
-    redux_learnsets = {
+    vol2_learnsets = {
         norm(e['species']): {norm(x['move']) for x in e.get('add_moves', [])}
-        for e in json.loads((ROOT / 'data/redux/balance_learnsets.json').read_text())['learnsets']
+        for e in json.loads((ROOT / 'data/vol2/balance_learnsets.json').read_text())['learnsets']
     }
 
     print('=' * 78)
-    print('1. OFFICIAL POKÉMON CHAMPIONS MOVE BALANCE CHANGES vs BB2 & REDUX')
+    print('1. OFFICIAL POKÉMON CHAMPIONS MOVE BALANCE CHANGES vs BB2 & VOL. II')
     print('=' * 78)
     rows = cur.execute(
         """SELECT move_name, power_old, power_new, accuracy_old, accuracy_new,
@@ -62,9 +62,9 @@ def main() -> None:
             diffs.append(f'PP {ppo}->{ppn}')
         if prn is not None and pro != prn:
             diffs.append(f'Prio {pro}->{prn}')
-        in_redux = ' [IN REDUX]' if norm(name) in redux_moves else ''
+        in_vol2 = ' [IN VOL. II]' if norm(name) in vol2_moves else ''
         diff_str = ', '.join(diffs) if diffs else eff[:75]
-        print(f'  {name:22s}: {diff_str}{in_redux}')
+        print(f'  {name:22s}: {diff_str}{in_vol2}')
 
     print('\n' + '=' * 78)
     print('2. POKÉMON CHAMPIONS NEW / REWORKED ABILITIES')
@@ -130,7 +130,7 @@ def main() -> None:
         sp_k = norm(base_sp)
         if sp_k not in bb2_sp_pool:
             continue
-        pool = bb2_sp_pool[sp_k] | redux_learnsets.get(sp_k, set())
+        pool = bb2_sp_pool[sp_k] | vol2_learnsets.get(sp_k, set())
         for mv in (m1, m2, m3, m4):
             if not mv:
                 continue
@@ -143,7 +143,7 @@ def main() -> None:
                 missing_move_counts[bb2_all_moves[mk]] += 1
 
     print(f'  Analyzed {len(set_rows)} Champions competitive & rental sets.')
-    print(f'  Unique (Species, Move) staple combos missing from BB2+Redux full pool (while move exists in BB2): {len(missing_in_bb2_pool)}')
+    print(f'  Unique (Species, Move) staple combos missing from BB2+Vol. II full pool (while move exists in BB2): {len(missing_in_bb2_pool)}')
     print('\n  Top missing staple moves across Champions competitive sets (move EXISTS in BB2):')
     for mv, cnt in missing_move_counts.most_common(25):
         sps = sorted({sp for (sp, m) in missing_in_bb2_pool if m == mv})

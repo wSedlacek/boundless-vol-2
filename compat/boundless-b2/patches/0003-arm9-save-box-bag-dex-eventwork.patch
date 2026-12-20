@@ -721,7 +721,7 @@ index e9e7d74..cc5da8b 100644
 -    if (SaveControl_GetStatus(save) == TRUE && SaveControl_IsDataAlreadyPresent(save) == TRUE) {
 -        return TRUE;
 -    }
-+    /* Redux #75: always allow New Game to overwrite an existing save (NDS ARM9 stub). */
++    /* Vol. II #75: always allow New Game to overwrite an existing save (NDS ARM9 stub). */
 +    (void)save;
      return FALSE;
  }

@@ -15,11 +15,15 @@
   color: var(--foreground);
 }
 #site-header .wm-emblem {
+  --wm-accent: var(--milestone-fg, #92400e);
   display: block;
-  width: 20px;
-  height: 20px;
+  width: 22px;
+  height: 22px;
   flex-shrink: 0;
   color: var(--foreground);
+}
+html[data-theme='dark'] #site-header .wm-emblem {
+  --wm-accent: var(--primary, #fbbf24);
 }
 #site-header .wm-serif {
   display: inline-block;
@@ -114,18 +118,20 @@ html[data-theme='dark'] #site-header .wm-vol {
 
 @media (max-width: 760px) {
   #site-header .masthead-wordmark {
-    gap: 6px;
+    gap: 5px;
   }
   #site-header .wm-emblem {
-    width: 19px;
-    height: 19px;
+    width: 20px;
+    height: 20px;
   }
   #site-header .wm-serif {
     font-size: 0.8125rem;
-    letter-spacing: 0.06em;
+    letter-spacing: 0.05em;
   }
   #site-header .wm-vol {
-    display: none;
+    font-size: 8px;
+    letter-spacing: 0.1em;
+    padding: 2px 4.5px;
   }
   #site-header .topbar-util {
     gap: 6px;
@@ -210,12 +216,15 @@ html[data-theme='dark'] #site-header .wm-vol {
 
 @media (max-width: 360px) {
   #site-header .wm-emblem {
-    width: 17px;
-    height: 17px;
+    width: 18px;
+    height: 18px;
   }
   #site-header .wm-serif {
     font-size: 0.75rem;
     letter-spacing: 0.04em;
+  }
+  #site-header .wm-vol {
+    display: none;
   }
   #site-header .topbar-util {
     gap: 4px;
@@ -2558,6 +2567,10 @@ html[data-theme='dark'] #view-guide .map-hdr b {
     box-shadow: none !important;
   }
 
+  :is(#view-guide, #view-ref) .gift-page.v2-leg-host.is-unified > .v2-leg-plate {
+    border-bottom: 0 !important;
+  }
+
   :is(#view-guide, #view-ref) .v2-leg-stats > *,
   :is(#view-guide, #view-ref) .v2-tele-ledger,
   :is(#view-guide, #view-ref) .v2-tele-cell {
@@ -3570,6 +3583,60 @@ html[data-theme='dark'] #view-guide .map-hdr b {
       padding: 0 !important;
       margin: 0 !important;
       box-shadow: none !important;
+    }
+
+    #view-guide .ev-beat-card .ev-beat-top {
+      flex-wrap: nowrap !important;
+      align-items: center !important;
+      gap: 6px !important;
+    }
+
+    #view-guide .ev-beat-card .ev-beat-badge {
+      display: inline-flex !important;
+      align-items: center !important;
+      gap: 5px !important;
+      letter-spacing: 0.06em !important;
+      flex: 1 1 auto !important;
+      min-width: 0 !important;
+      white-space: nowrap !important;
+      overflow: hidden !important;
+      text-overflow: ellipsis !important;
+    }
+
+    #view-guide .ev-beat-card .ev-beat-badge[data-cat] .ev-beat-badge-full {
+      display: none !important;
+    }
+
+    #view-guide .ev-beat-card .ev-beat-badge[data-cat]::after {
+      content: attr(data-cat);
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    #view-guide .ev-beat-card .ev-beat-badge .ui-ic {
+      flex-shrink: 0;
+    }
+
+    #view-guide .ev-beat-card .ev-beat-acts {
+      gap: 6px !important;
+    }
+
+    #view-guide .ev-beat-card .ev-map-jump {
+      padding: 0 8px !important;
+      gap: 4px !important;
+      font-size: 11.5px !important;
+    }
+
+    #view-guide .ev-beat-card .ev-beat-acts > label.trk-pill-lbl.trk-action-pill {
+      width: var(--control-h, 28px) !important;
+      min-width: var(--control-h, 28px) !important;
+      padding: 0 !important;
+      gap: 0 !important;
+      justify-content: center !important;
+    }
+
+    #view-guide .ev-beat-card .ev-beat-acts > label.trk-pill-lbl.trk-action-pill .trk-pill-txt {
+      display: none !important;
     }
   }
 

@@ -189,7 +189,7 @@ void bb2_battle_on_turn_start(void) {
  * Difficulty Gate:
  *   Easy (0):      Level caps OFF; Switch & Trainer Battle Bag ON
  *   Normal (1):    Full-game Edge EXP caps ON; forced Set & Trainer Battle Bag OFF
- *   Challenge (2): Full-game Edge EXP caps ON (+1..+4 Redux offsets); forced Set &
+ *   Challenge (2): Full-game Edge EXP caps ON (+1..+4 Vol. II offsets); forced Set &
  *                  Trainer Battle Bag OFF
  * ============================================================================ */
 
@@ -1488,7 +1488,7 @@ BOOL bb2_is_assault_vest_blocked(BattleMon *mon, u16 move, BattleViewStringParam
  * Level Cap & Exp. Share All
  * ============================================================================ */
 
-/* Redux Johto smooth +2 ladder: Chuck 66 -> Jasmine 68 -> Morty 70 -> Falkner 72 ->
+/* Vol. II Johto smooth +2 ladder: Chuck 66 -> Jasmine 68 -> Morty 70 -> Falkner 72 ->
  * Bugsy 74 -> Pryce 76 -> Whitney 78 -> Clair & Radio Tower 80 -> Act III / Lance 90 */
 static const uint8_t kJohtoReduxCaps[9] = { 66u, 68u, 70u, 72u, 74u, 76u, 78u, 80u, 90u };
 static const uint8_t kJohtoBaseCaps[9]  = { 76u, 78u, 80u, 82u, 84u, 86u, 88u, 90u, 95u };

@@ -1,5 +1,5 @@
 /**
- * Redux Edge EXP caps mirroring `src/difficulty_rules.c` (`kUnovaRedux`, `kJohtoReduxCaps`).
+ * Vol. II Edge EXP caps mirroring `src/difficulty_rules.c` (`kUnovaVol2`, `kJohtoVol2Caps`).
  * Easy has caps OFF; Normal/Challenge share the player cap (Lv 100 after Red).
  */
 export type CapDifficulty = 'easy' | 'normal' | 'challenge';

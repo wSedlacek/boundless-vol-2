@@ -16,7 +16,7 @@
         <span>{COVER_KICKER}</span>
       </div>
       <h1>
-        {COVER_TITLE_PREFIX}<em class="cover-title-em">Redux</em>
+        {COVER_TITLE_PREFIX}<em class="cover-title-em">Vol.&nbsp;II</em>
       </h1>
       <p class="cover-sub">{COVER_SUB}</p>
       <nav aria-label="Walkthrough quick shortcuts" class="cover-actions flex flex-wrap items-center gap-2">

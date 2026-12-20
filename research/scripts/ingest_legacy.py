@@ -66,7 +66,7 @@ def ingest_yellow_legacy(conn: sqlite3.Connection):
         (
             slug, 'Pokemon Yellow Legacy', 'Yellow', 1, 1, 'legacy',
             json.dumps(['Normal', 'Hard']), 'mode_dependent', 'mode_dependent',
-            'Enhanced Gen 1 trainer AI (smart move selection, switching on Hard)',
+            'Vol. I Gen 1 trainer AI (smart move selection, switching on Hard)',
             'https://github.com/cRz-Shadows/Pokemon_Yellow_Legacy',
             'Faithful Gen 1 enhancement: fix weak types/moves (Bug/Ghost/Dragon), make all 151 obtainable, tighten gym & rival pacing.',
             '1.0.x',

@@ -257,7 +257,7 @@
 
   const outputName = $derived<string>(
     selectedRelease?.outputFilename ||
-      `boundless-black2-enhanced-redux${use3dBackgrounds ? '-3d' : ''}${outputPlatform === '3ds-cia' ? '.cia' : '.nds'}`,
+      `boundless-black2-vol2${use3dBackgrounds ? '-3d' : ''}${outputPlatform === '3ds-cia' ? '.cia' : '.nds'}`,
   );
 
   const outputExt = $derived<'.nds' | '.cia'>(outputPlatform === '3ds-cia' ? '.cia' : '.nds');
@@ -319,7 +319,7 @@
       }
 
       if (!selectedRelease) {
-        return `The Redux ${outputPlatform === '3ds-cia' ? 'New 3DS CIA' : 'DS ROM'} patch is not published yet. Your files are verified and ready.`;
+        return `The Vol. II ${outputPlatform === '3ds-cia' ? 'New 3DS CIA' : 'DS ROM'} patch is not published yet. Your files are verified and ready.`;
       }
 
       return '';
@@ -830,7 +830,7 @@
             <ul class="pform-ch-feats">
               <li>Native DS resolution &amp; timing</li>
               <li>Clean <code>Black 2.nds</code> + BB2 <code>.xdelta</code></li>
-              <li>Chained BB2 + Redux patch</li>
+              <li>Chained BB2 + Vol. II patch</li>
             </ul>
           </RadioGroup.Item>
 
@@ -848,10 +848,10 @@
               <li>Installable New 3DS CIA</li>
               <li>Clean <code>Black 2.nds</code> + BB2 <code>.xdelta</code></li>
               <li>
-                {#if manifestLoaded && (!hasCiaOption || (outputPlatform === '3ds-cia' && !hasHostedParts))}
-                  Chained BB2 + Redux · <span class="text-warning font-semibold">Coming soon</span>
+                {#if manifestLoaded && !hasCiaOption}
+                  <span class="text-warning font-semibold">Coming soon</span>
                 {:else}
-                  Chained BB2 + Redux patch
+                  Chained BB2 + Vol. II patch
                 {/if}
               </li>
             </ul>
@@ -925,7 +925,7 @@
                 <span class="pl2-sep" aria-hidden="true">+</span>
                 <span class="pl2-node">BB2 v1.1.0</span>
                 <span aria-hidden="true" class="ui-ic pl2-chev icon-[lucide--chevron-right]"></span>
-                <span class="pl2-node is-accent">Redux Delta</span>
+                <span class="pl2-node is-accent">Vol. II Delta</span>
                 <span aria-hidden="true" class="ui-ic pl2-chev icon-[lucide--chevron-right]"></span>
                 <span class="pl2-node is-done">Boundless Build</span>
               {/if}

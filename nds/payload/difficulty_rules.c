@@ -27,7 +27,7 @@ uint32_t bb2_get_difficulty_mode(void) {
     return B2_KeySystem_GetDifficulty(ks);
 }
 
-static uint16_t s_tr3d_count = 0xFFFFu; // 0xFFFF=unknown, 0=Base Enhanced, 1272=Redux
+static uint16_t s_tr3d_count = 0xFFFFu; // 0xFFFF=unknown, 0=Vol. I, 1272=Vol. II
 
 static uint32_t bb2_get_tr3d_count(void) {
     if (s_tr3d_count == 0xFFFFu) {
@@ -39,7 +39,7 @@ static uint32_t bb2_get_tr3d_count(void) {
     return (uint32_t)s_tr3d_count;
 }
 
-static uint32_t bb2_is_redux_layer(void) {
+static uint32_t bb2_is_vol2_layer(void) {
     return bb2_get_tr3d_count() > 0u;
 }
 
@@ -51,14 +51,14 @@ static uint32_t count_johto_badges(void* ev) {
     return jb;
 }
 
-// Redux Johto smooth +2 ladder: Chuck 66 -> Jasmine 68 -> Morty 70 -> Falkner 72 -> Bugsy 74 -> Pryce 76 -> Whitney 78 -> Clair & Radio Tower 80 -> Act III / Lance 90
-static const uint8_t kJohtoReduxCaps[9] = { 66u, 68u, 70u, 72u, 74u, 76u, 78u, 80u, 90u };
+// Vol. II Johto smooth +2 ladder: Chuck 66 -> Jasmine 68 -> Morty 70 -> Falkner 72 -> Bugsy 74 -> Pryce 76 -> Whitney 78 -> Clair & Radio Tower 80 -> Act III / Lance 90
+static const uint8_t kJohtoVol2Caps[9] = { 66u, 68u, 70u, 72u, 74u, 76u, 78u, 80u, 90u };
 
 __attribute__((used))
 uint32_t c_hook_get_difficulty_level_cap(void) {
     uint32_t diff = bb2_get_difficulty_mode();
     if (diff == 0u) return 0u; // Easy Mode: level caps OFF
-    uint32_t is_redux = bb2_is_redux_layer();
+    uint32_t is_vol2 = bb2_is_vol2_layer();
     void* sd = B2_SAVEDATA_GLOBAL_PTR;
     void* ev = sd ? B2_SaveData_GetEventWork(sd) : (void*)0;
     // Flag 0x0960 = Unova Hall of Fame (Post-Unova Champion); keeps Level Caps ON through Johto & Mt. Silver!
@@ -69,8 +69,8 @@ uint32_t c_hook_get_difficulty_level_cap(void) {
         if (B2_EventWork_CheckFlag(ev, 0x352Bu)) return 95u;
         uint32_t jb = count_johto_badges(ev);
         // Normal & Challenge share the exact same player cap (66..80, VR 87, Lance 90) so Challenge +4 enemy bonus levels stay above the cap!
-        if (is_redux) {
-            uint32_t jcap = (uint32_t)kJohtoReduxCaps[jb];
+        if (is_vol2) {
+            uint32_t jcap = (uint32_t)kJohtoVol2Caps[jb];
             // Work 0x5182 >= 1 = Johto Victory Road Silver #3 (tr_1260, Ace Lv 88) defeated -> Indigo Plateau cap 90!
             if (jb >= 8u) {
                 uint16_t* vr_done = B2_EventWork_GetWorkPtr(ev, 0x5182u);
@@ -82,13 +82,13 @@ uint32_t c_hook_get_difficulty_level_cap(void) {
     }
 
     uint32_t cap = B2_GetActiveLevelCap();
-    if (is_redux) {
+    if (is_vol2) {
         static const uint8_t kUnovaBase[8]  = { 15u, 21u, 28u, 34u, 38u, 45u, 53u, 58u };
-        static const uint8_t kUnovaRedux[8] = { 13u, 18u, 24u, 30u, 35u, 41u, 47u, 52u };
+        static const uint8_t kUnovaVol2[8] = { 13u, 18u, 24u, 30u, 35u, 41u, 47u, 52u };
         for (uint32_t i = 0u; i < 8u; ++i) {
             if (cap == (uint32_t)kUnovaBase[i]) {
-                // Normal & Challenge share kUnovaRedux[i] so Challenge +1..+4 native zone offsets sit above the player's cap!
-                return (uint32_t)kUnovaRedux[i];
+                // Normal & Challenge share kUnovaVol2[i] so Challenge +1..+4 native zone offsets sit above the player's cap!
+                return (uint32_t)kUnovaVol2[i];
             }
         }
         // Flag 0x0375 = Ghetsis defeated: Lv 57 for Colress/Ghetsis -> Lv 62 for E4/Iris (shared Normal & Challenge)
@@ -168,7 +168,7 @@ void c_hook_challenge_no_battle_items(void* client) {
 }
 
 // 3-Difficulty Trainer Nature / IV / EV / Shiny Override (a/0/9/2[1329] 'TR3D')
-// Header (16 B): u32 magic ('TR3D'), u16 version (1), u16 trainer_count (0 in Base, 1272 in Redux), u32 stride (288), u32 rsv
+// Header (16 B): u32 magic ('TR3D'), u16 version (1), u16 trainer_count (0 in Base, 1272 in Vol. II), u32 stride (288), u32 rsv
 // Body: trainer_count * 3 tiers (0=Easy, 1=Normal, 2=Challenge) * 6 slots * 16 B:
 //   [0]=flags (bit0=Nature, bit1=IVs, bit2=EVs, bit3=Shiny), [1]=nature, [2..7]=ivs[6], [8..13]=evs[6], [14..15]=pad
 __attribute__((used))
@@ -194,7 +194,7 @@ void c_hook_trainer_party_difficulty(uint32_t trainerId, void* pokeParty, uint32
         // Columns: { lo_tid, hi_tid, base_cap } for every Chapter 12 (Act II, 3..7 Johto Badges) trainer.
         // Excludes Act I (0..2 badges: Chuck/Jasmine/Morty/Olivine/Cianwood/Ecruteak/Silver #1/Lyra #1)
         // and Act III (8+ badges: Route 26/27/Dragon's Den 1187..1201, Lysandre 1235..1236, E4/Lance, VR/Mt. Silver).
-        // Shifting every slot by kJohtoReduxCaps[eff_jb] - base_cap preserves each Gym Leader's +1 Ace bonus in any order.
+        // Shifting every slot by kJohtoVol2Caps[eff_jb] - base_cap preserves each Gym Leader's +1 Ace bonus in any order.
         static const uint16_t kAct2Gyms[18][3] = {
             { 1002u, 1010u, 72u }, // Routes 32/34/35/36 Act II early trainers (excl. Act I Route 37 tr_1011/1013/1014/1074)
             { 1016u, 1016u, 74u }, // Route 46 Act II trainer
@@ -230,7 +230,7 @@ void c_hook_trainer_party_difficulty(uint32_t trainerId, void* pokeParty, uint32
                 if (jb >= 3u) {
                     // Clamp jb >= 8 to 7 (Cap 80) so skipped Act II trainers never snap back to delta=0 post-8th-badge.
                     uint32_t eff_jb = (jb > 7u) ? 7u : jb;
-                    j_lv_delta = (int32_t)kJohtoReduxCaps[eff_jb] - (int32_t)base_cap;
+                    j_lv_delta = (int32_t)kJohtoVol2Caps[eff_jb] - (int32_t)base_cap;
                 }
             }
         }

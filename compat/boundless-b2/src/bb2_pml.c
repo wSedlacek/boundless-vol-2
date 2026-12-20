@@ -336,7 +336,7 @@ uint32_t bb2_get_level_cap(uint32_t badge_mask)
     if (diff == 0u) {
         return 0u; /* Easy Mode: level caps disabled */
     }
-    /* Layer 2a Redux EXP-calibrated level caps (auto-detected from a/0/2/1:
+    /* Layer 2a Vol. II EXP-calibrated level caps (auto-detected from a/0/2/1:
      * Cut (15) == 65 BP && Rock Smash (249) == 60 BP; Layer 1 Base stays vanilla). */
     static int sReduxCapDetect = -1;
     if (sReduxCapDetect < 0) {

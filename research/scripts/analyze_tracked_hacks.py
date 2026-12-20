@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Cross-hack inventory + milestone composition stats for the research DB + Boundless Redux specs."""
+"""Cross-hack inventory + milestone composition stats for the research DB + Boundless Vol. II specs."""
 
 from __future__ import annotations
 
@@ -71,7 +71,7 @@ def build_datapoints_section(db_hacks: dict[str, dict | None]) -> dict:
         "hacks_with_zero_encounters": sorted(zero_enc),
         "dynamic_calc_bias_note": (
             "Dynamic-Calc JSON packs are trainer/move/species oriented; "
-            "encounters=0 is common (Renegade, BB2 Redux 1.4, etc.). Low synergy % "
+            "encounters=0 is common (Renegade, BB2 Vol. II 1.4, etc.). Low synergy % "
             "or held/setup tags may reflect sparse move/item fields, not weaker design."
         ),
     }
@@ -214,9 +214,9 @@ def analyze_hack(conn: sqlite3.Connection, slug: str) -> dict | None:
     }
 
 
-def analyze_boundless_redux() -> dict:
+def analyze_boundless_vol2() -> dict:
     trainers: list[dict] = []
-    for p in Path("data/redux").glob("trainers*.json"):
+    for p in Path("data/vol2").glob("trainers*.json"):
         data = json.loads(p.read_text())
         trainers.extend(data.get("trainers", []))
     normal = [t for t in trainers if t.get("mode") == "Normal"]
@@ -226,18 +226,18 @@ def analyze_boundless_redux() -> dict:
         if t.get("role")
         in ("gym_leader", "elite_four", "champion", "evil_boss", "rival", "postgame_boss")
     ]
-    species = json.loads(Path("data/redux/balance_species.json").read_text())["species"]
+    species = json.loads(Path("data/vol2/balance_species.json").read_text())["species"]
     bst_re = re.compile(r"BST\s+(\d+)\s*->\s*(\d+)", re.I)
     deltas = []
     for s in species:
         m = bst_re.search(s.get("note") or "")
         if m:
             deltas.append(int(m.group(2)) - int(m.group(1)))
-    enc = json.loads(Path("data/redux/encounters.json").read_text())
+    enc = json.loads(Path("data/vol2/encounters.json").read_text())
     slots = sum(len(v) for loc in enc["locations"] for v in (loc.get("methods") or {}).values())
-    sig_ab = len(json.loads(Path("data/redux/signature_abilities.json").read_text())["signatures"])
-    sig_mv = len(json.loads(Path("data/redux/signature_moves.json").read_text())["signatures"])
-    curriculum = json.loads(Path("data/redux/curriculum.json").read_text())["milestones"]
+    sig_ab = len(json.loads(Path("data/vol2/signature_abilities.json").read_text())["signatures"])
+    sig_mv = len(json.loads(Path("data/vol2/signature_moves.json").read_text())["signatures"])
+    curriculum = json.loads(Path("data/vol2/curriculum.json").read_text())["milestones"]
 
     syn_c: Counter[str] = Counter()
     sizes: list[int] = []
@@ -283,8 +283,8 @@ def analyze_boundless_redux() -> dict:
                 syn_c[tag] += 1
     n = len(sizes) or 1
     return {
-        "slug": "boundless_redux",
-        "name": "Boundless Black 2 Layer 2 Redux",
+        "slug": "boundless_vol2",
+        "name": "Boundless Black 2 Layer 2 Vol. II",
         "version": "source specs",
         "base_game": "Black 2",
         "category": "boundless",
@@ -300,10 +300,10 @@ def analyze_boundless_redux() -> dict:
             "encounter_slots": slots,
             "curriculum_milestones": len(curriculum),
             "economy_items": len(
-                json.loads(Path("data/redux/economy_items.json").read_text()).get("items", [])
+                json.loads(Path("data/vol2/economy_items.json").read_text()).get("items", [])
             ),
             "marts": len(
-                json.loads(Path("data/redux/economy_marts.json").read_text()).get("marts", [])
+                json.loads(Path("data/vol2/economy_marts.json").read_text()).get("marts", [])
             ),
         },
         "caps": {
@@ -340,7 +340,7 @@ def main() -> None:
         "db_path": str(DEFAULT_DB_PATH),
         "db_hacks": db_hacks,
         "datapoints": build_datapoints_section(db_hacks),
-        "boundless_redux": analyze_boundless_redux(),
+        "boundless_vol2": analyze_boundless_vol2(),
         "documentary_only": {
             k: v
             for k, v in {
@@ -374,7 +374,7 @@ def main() -> None:
     }
     OUT_JSON.parent.mkdir(parents=True, exist_ok=True)
     OUT_JSON.write_text(json.dumps(payload, indent=2) + "\n")
-    print(f"Wrote {OUT_JSON} ({len(payload['db_hacks'])} DB hacks + boundless_redux)")
+    print(f"Wrote {OUT_JSON} ({len(payload['db_hacks'])} DB hacks + boundless_vol2)")
 
 
 if __name__ == "__main__":

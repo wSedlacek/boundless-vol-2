@@ -194,13 +194,13 @@
   <div class="kicker">Research comparison · teams &amp; mons</div>
   <h2>Species changes · team composition · synergies</h2>
   <p class="lede">
-    Milestone cohorts: Heartfelt (54), Unbound Expert (92), Redux gym/E4/champ/rival/boss roles (71).
+    Milestone cohorts: Heartfelt (54), Unbound Expert (92), Vol. II gym/E4/champ/rival/boss roles (71).
     Synergy tags come from the shared classifier in <code>research/synergy_and_story_study.py</code>
     (weather engines, hazards, pivot chains, item combos, etc.).
   </p>
 
   <h3><span class="step">1</span> How the mons were changed</h3>
-  <p class="note">Heartfelt/Unbound imports store <b>configured</b> species (no vanilla <code>*_old</code> diffs). Redux <code>balance_species.json</code> notes explicit BST buffs; signatures are Boundless identity tools.</p>
+  <p class="note">Heartfelt/Unbound imports store <b>configured</b> species (no vanilla <code>*_old</code> diffs). Vol. II <code>balance_species.json</code> notes explicit BST buffs; signatures are Boundless identity tools.</p>
   <div class="grid3">
     <div class="card accent hf">
       <div class="label">Heartfelt Gold</div>
@@ -213,7 +213,7 @@
       <div class="sub">Median BST 465 · mean 444.5<br>DPE Base_Stats + ability tables<br>125 move_changes rows also imported</div>
     </div>
     <div class="card accent rx">
-      <div class="label">Boundless Redux</div>
+      <div class="label">Boundless Vol. II</div>
       <div class="value">1,073<span class="unit">balanced</span></div>
       <div class="sub">55 explicit BST notes · mean +68 BST<br>154 signature abilities · 140 signature moves<br>Identity buffs for underused lines</div>
     </div>
@@ -222,7 +222,7 @@
     <table>
       <thead>
         <tr>
-          <th>Redux top BST buffs</th>
+          <th>Vol. II top BST buffs</th>
           <th class="num">Old → new</th>
           <th class="num">Δ</th>
           <th>Design note</th>
@@ -242,13 +242,13 @@
   </div>
 
   <h3><span class="step">2</span> Team composition breakdown</h3>
-  <p class="note">Milestone-focused. Redux “all trainers” skew small (many 1–3 mon route fillers); gym leaders are the fair boss comparison.</p>
+  <p class="note">Milestone-focused. Vol. II “all trainers” skew small (many 1–3 mon route fillers); gym leaders are the fair boss comparison.</p>
   <div class="card chart-box">
     <div class="legend">
       <span><i style="background:var(--chart-1)"></i>Heartfelt milestones</span>
       <span><i style="background:var(--chart-2)"></i>Unbound Expert milestones</span>
-      <span><i style="background:var(--chart-3)"></i>Redux milestones</span>
-      <span><i style="background:var(--chart-4)"></i>Redux gym leaders</span>
+      <span><i style="background:var(--chart-3)"></i>Vol. II milestones</span>
+      <span><i style="background:var(--chart-4)"></i>Vol. II gym leaders</span>
     </div>
     <svg viewBox="0 0 700 210" height="210" role="img" aria-label="Composition metrics">
       <!-- metrics rows: avg team(scaled*40), six%, held%, setup%, pivot%, hazard%, synergy% -->
@@ -316,7 +316,7 @@
   </div>
 
   <h3><span class="step">3</span> Synergy fingerprint</h3>
-  <p class="note">% of teams in cohort carrying each tag. Heartfelt leans weather + Power Herb. Unbound leans hazards/sash/doubles support. Redux leans hazards + pivot chains.</p>
+  <p class="note">% of teams in cohort carrying each tag. Heartfelt leans weather + Power Herb. Unbound leans hazards/sash/doubles support. Vol. II leans hazards + pivot chains.</p>
   <div class="table-wrap">
     <table>
       <thead>
@@ -350,7 +350,7 @@
       <div class="sub" style="margin-top:8px">Abilities: Quark Drive / Protosynthesis / Intimidate / Sand Stream — paradox + weather identity.</div>
     </div>
     <div class="card accent rx">
-      <div class="label">Redux item diet (milestones)</div>
+      <div class="label">Vol. II item diet (milestones)</div>
       <div class="sub">Leftovers 34 · Life Orb 33 · Focus Sash 31 · Sitrus 24 · Heavy-Duty Boots 21 · Assault Vest 18</div>
       <div class="sub" style="margin-top:8px">Abilities: Intimidate / Levitate / Sturdy / Technician / Sharpness — pivot + hazard-safe cores.</div>
     </div>
@@ -401,7 +401,7 @@
       </ul>
     </div>
     <div class="card accent rx">
-      <div class="label">Redux · Clay</div>
+      <div class="label">Vol. II · Clay</div>
       <div class="sub"><span class="pill rx">weather_engine</span><span class="pill rx">hazards</span><span class="pill rx">anti_weakness</span></div>
       <ul class="team">
         <li><b>Hippowdon</b>@Smooth Rock — Stealth Rock / Slack Off</li>
@@ -410,12 +410,12 @@
       </ul>
     </div>
     <div class="card accent rx">
-      <div class="label">Redux · Marlon</div>
+      <div class="label">Vol. II · Marlon</div>
       <div class="sub"><span class="pill rx">pivot_chain</span><span class="pill rx">weather</span><span class="pill rx">white_herb</span></div>
       <ul class="team">
         <li><b>Pelipper</b>@Damp Rock — U-turn / Hurricane</li>
         <li><b>Barraskewda</b> Flip Turn · <b>Carracosta</b>@White Herb Shell Smash</li>
-        <li><b>Jellicent</b>@Sitrus ace — exemplifies Redux pivot rate</li>
+        <li><b>Jellicent</b>@Sitrus ace — exemplifies Vol. II pivot rate</li>
       </ul>
     </div>
   </div>
@@ -431,14 +431,14 @@
       <div class="sub">Doubles support roles and explicit field rules create readable puzzles. Sash leads + screens appear as coherent openers. Separate difficulty modes change item density, not just levels.</div>
     </div>
     <div class="card">
-      <div class="label">Redux today</div>
+      <div class="label">Vol. II today</div>
       <div class="sub">Already strong on hazards + pivots at gym level (56% / 25%). Setup rate trails Heartfelt milestones (31% vs 56%). Species buffs + signatures are the “mons changed” story; team synergy audit should keep chasing Heartfelt’s intentional item/move pairs.</div>
     </div>
   </div>
 
   <p class="sources">
     Data: <code>docs/legacy_research/unbound_heartfelt_team_comparison.json</code> ·
-    research DB Heartfelt/Unbound · Redux <code>data/redux/trainers_*.json</code>, <code>balance_species.json</code>, signatures ·
+    research DB Heartfelt/Unbound · Vol. II <code>data/vol2/trainers_*.json</code>, <code>balance_species.json</code>, signatures ·
     classifier <code>research/synergy_and_story_study.py</code>
   </p>
 </div>

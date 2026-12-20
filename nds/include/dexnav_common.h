@@ -839,7 +839,7 @@ static u32 dn_calc_shiny_denom(u16 search_lv, u32 next_chain, u32 wild_rolls, bo
     u32 dexnav_rolls = tier_rolls + (next_chain >= 100u ? 12u : (next_chain >= 50u ? 4u : 0u));
     u32 p_not = dn_q32_mul_hi(dn_q32_pow(0xFFF00000u, dexnav_rolls), dn_q32_pow(0xFFF80000u, wild_rolls));
 
-    /* ORAS DexNav shiny is always hard-locked ON in Boundless Black 2 Enhanced */
+    /* ORAS DexNav shiny is always hard-locked ON in Boundless Black 2 Vol. I */
     u32 target = dn_dexnav_oras_target(search_lv);
     u32 q_oras = ~(target * 0x00068DB9u);
     u32 charm_rolls = has_charm ? 3u : 1u;

@@ -1159,20 +1159,9 @@ function cleanMiniBossRewardHtml(rawHtml: string | undefined): string {
   return cleaned || 'Battle Progression';
 }
 
-function cleanMiniBossDescHtml(descHtml: string, hasStarterBranch: boolean): string {
-  if (!descHtml) {
-    return '';
-  }
-  if (!hasStarterBranch) {
-    return descHtml;
-  }
-  return descHtml
-    .replaceAll(
-      /\s*Set your starter[^<.]*(?:in the header|to see their teams)[^<.]*\./gi,
-      ' Switch your starter above to inspect their matching teams.',
-    )
-    .replaceAll(/\s*(?:here or )?in the header\b/gi, ' using the starter toggle above')
-    .trim();
+function cleanMiniBossDescHtml(descHtml: string, _hasStarterBranch: boolean): string {
+  // Preserve original prose verbatim so static i18n packs match exact paragraph keys.
+  return descHtml ? descHtml.trim() : '';
 }
 
 function cleanTrainerGroupLabel(raw: string): string {
@@ -1662,8 +1651,10 @@ function buildMiniBossDeckBodyHtml(descHtml: string): string {
   if (extractedQuote && remainingNarrative.length >= 16) {
     const remStartsWithQuote = /^["'\u201c\u2018]/.test(remainingNarrative.replace(/^<[^>]+>/, '').trim());
     return (
+      `<div class="v2-mb-deck-host contents" data-i18n-mb-deck="${esc(descHtml)}">` +
       `<p class="v2-deck${remStartsWithQuote ? ' no-dropcap' : ''}">${remainingNarrative}</p>` +
-      `<blockquote class="v2-pullquote">"${extractedQuote}"</blockquote>`
+      `<blockquote class="v2-pullquote">\u201c${extractedQuote}\u201d</blockquote>` +
+      '</div>'
     );
   }
   const startsWithQuote = /^["'\u201c\u2018]/.test(descHtml.replace(/^<[^>]+>/, '').trim());
@@ -1684,8 +1675,21 @@ function mountMiniBossCardSpec(
   },
 ): void {
   const { extracted, displayTitle } = spec;
-  targetCard.style.setProperty('--mb-plate-accent', shared.accent);
-  targetCard.style.setProperty('--gym', shared.accent);
+  const normalizedAccent = shared.accent.trim().toLowerCase();
+  const isNearBlackAccent =
+    normalizedAccent === '#1e293b' ||
+    normalizedAccent === '#0f172a' ||
+    normalizedAccent === '#334155' ||
+    normalizedAccent === '#111827' ||
+    normalizedAccent === '#09090b';
+  if (isNearBlackAccent) {
+    targetCard.dataset['gymAccent'] = 'dark';
+    targetCard.style.removeProperty('--gym');
+    targetCard.style.removeProperty('--mb-plate-accent');
+  } else {
+    targetCard.style.setProperty('--mb-plate-accent', shared.accent);
+    targetCard.style.setProperty('--gym', shared.accent);
+  }
 
   const activeGroups = getActiveMiniBossGroups(extracted, shared.initialStarter);
   const { resolved, allMons, maxLv } = resolveMiniBossGroupMons(activeGroups, shared.diff, shared.ctx);
@@ -2390,12 +2394,131 @@ function upgradeChapterChecklistsAndStoryBeats(root: ParentNode): void {
     card.querySelector('.ev-beat-code')?.classList.add('ed-story-code');
     card.querySelector('.ev-beat-rew')?.classList.add('ed-story-reward');
 
+    const badge = card.querySelector<HTMLElement>(':scope > .ev-beat-top > .ev-beat-badge');
+    if (badge && !badge.querySelector('.ev-beat-badge-full')) {
+      const textNodes = [...badge.childNodes].filter(
+        (node) => node.nodeType === 3 && Boolean(node.textContent?.trim()),
+      );
+      if (textNodes.length > 0) {
+        const fullSpan = card.ownerDocument.createElement('span');
+        fullSpan.className = 'ev-beat-badge-full';
+        const firstText = textNodes[0];
+        if (firstText) {
+          badge.insertBefore(fullSpan, firstText);
+          for (const textNode of textNodes) {
+            fullSpan.append(textNode);
+          }
+          const raw = (fullSpan.textContent ?? '').trim();
+          const sepIdx = raw.indexOf('·');
+          if (sepIdx > 0) {
+            const cat = raw.slice(0, sepIdx).trim();
+            if (cat) {
+              badge.dataset['cat'] = cat;
+            }
+          }
+        }
+      }
+    }
+
     const actionLbl = card.querySelector<HTMLLabelElement>(':scope > .ev-beat-top .ev-beat-acts > label.trk-pill-lbl');
     if (actionLbl) {
       ensureUnifiedActionPill(actionLbl, 'Done', 'Done');
     }
 
     card.dataset['edExtrasV2'] = '1';
+  });
+
+  const emDash = String.fromCharCode(0x20_14);
+  const fmtShort: Readonly<Record<string, string>> = {
+    SINGLE: 'S',
+    DOUBLE: 'D',
+    TRIPLE: 'T',
+    ROTATION: 'R',
+  };
+
+  collectNodes<HTMLElement>(root, 'details.rt-details > summary.rt-summary').forEach((summary) => {
+    if (summary.dataset['v2SummaryCompact'] === '1') {
+      return;
+    }
+
+    const titleSpan = summary.querySelector<HTMLElement>(':scope > span:not(.rt-sum-meta)');
+    const metaSpan = summary.querySelector<HTMLElement>(':scope > .rt-sum-meta');
+    let fallbackCount = 0;
+
+    if (titleSpan && !titleSpan.querySelector('.rt-sum-title-full')) {
+      titleSpan.classList.add('rt-sum-title');
+      const textNodes = [...titleSpan.childNodes].filter(
+        (node) => node.nodeType === 3 && Boolean(node.textContent?.trim()),
+      );
+      const firstText = textNodes[0];
+      if (firstText) {
+        const fullSpan = summary.ownerDocument.createElement('span');
+        fullSpan.className = 'rt-sum-title-full';
+        titleSpan.insertBefore(fullSpan, firstText);
+        for (const textNode of textNodes) {
+          fullSpan.append(textNode);
+        }
+        const rawTitle = (fullSpan.textContent ?? '').trim();
+        const countMatch = /\((\d+)\s+[^)]+\)\s*$/u.exec(rawTitle);
+        if (countMatch?.[1]) {
+          fallbackCount = Number.parseInt(countMatch[1], 10) || 0;
+        }
+        const withoutCount = rawTitle.replace(/\s*\(\d+\s+[^)]+\)\s*$/u, '').trim();
+        const dashIdx = withoutCount.indexOf(emDash);
+        const shortTitle = (dashIdx > 0 ? withoutCount.slice(0, dashIdx) : withoutCount).trim();
+        if (shortTitle) {
+          titleSpan.dataset['shortTitle'] = shortTitle;
+        }
+      }
+    }
+
+    if (metaSpan && !metaSpan.querySelector('.rt-sum-count')) {
+      const rawMeta = (metaSpan.textContent ?? '').trim();
+      const fmtMatches = [...rawMeta.matchAll(/\b(SINGLE|DOUBLE|TRIPLE|ROTATION)\s*:\s*(\d+)/giu)];
+      let total = 0;
+      const fmtParts: Array<string> = [];
+      for (const m of fmtMatches) {
+        const key = (m[1] ?? '').toUpperCase();
+        const count = Number.parseInt(m[2] ?? '0', 10) || 0;
+        total += count;
+        const suffix = fmtShort[key];
+        if (suffix && count > 0) {
+          fmtParts.push(`${count}${suffix}`);
+        }
+      }
+      if (total <= 0) {
+        total = fallbackCount;
+      }
+
+      const fullMeta = summary.ownerDocument.createElement('span');
+      fullMeta.className = 'rt-sum-meta-full';
+      while (metaSpan.firstChild) {
+        fullMeta.append(metaSpan.firstChild);
+      }
+      metaSpan.append(fullMeta);
+
+      if (fmtParts.length > 1) {
+        const fmtEl = summary.ownerDocument.createElement('span');
+        fmtEl.className = 'rt-sum-fmt';
+        fmtEl.textContent = fmtParts.join(' · ');
+        metaSpan.append(fmtEl);
+      }
+
+      if (total > 0) {
+        const countEl = summary.ownerDocument.createElement('span');
+        countEl.className = 'rt-sum-count';
+        countEl.textContent = String(total);
+        countEl.setAttribute('aria-label', `${total} trainers`);
+        metaSpan.append(countEl);
+      }
+
+      const chev = summary.ownerDocument.createElement('span');
+      chev.className = 'rt-sum-chev icon-[lucide--chevron-down] size-3.5';
+      chev.setAttribute('aria-hidden', 'true');
+      metaSpan.append(chev);
+    }
+
+    summary.dataset['v2SummaryCompact'] = '1';
   });
 }
 
@@ -2478,7 +2601,8 @@ function upgradeWalkthroughStagesV2(root: ParentNode): void {
     if (plainLen <= 320 && !/choose your next legendary hunt/i.test(h4Text)) {
       return;
     }
-    const sentences = splitStageHtmlSentences(p.innerHTML.trim());
+    const origHtml = p.innerHTML.trim();
+    const sentences = splitStageHtmlSentences(origHtml);
     if (sentences.length < 3) {
       return;
     }
@@ -2486,6 +2610,7 @@ function upgradeWalkthroughStagesV2(root: ParentNode): void {
     const doc = stage.ownerDocument;
     const grid = doc.createElement('div');
     grid.className = 'v2-stage-grid';
+    grid.dataset['i18nStageGrid'] = origHtml;
     const isOdd = sentences.length % 2 === 1;
     grid.innerHTML = sentences
       .map((sentHtml, idx) => {

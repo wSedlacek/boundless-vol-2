@@ -1,6 +1,6 @@
 /*
  * bb2_mega.c — Native 3DS In-Battle Mega Evolution, Primal Reversion,
- * Ultra Burst, and Crowned Form engine for Boundless Black 2 Enhanced + Redux.
+ * Ultra Burst, and Crowned Form engine for Boundless Black 2 Vol. I + Vol. II.
  *
  * Reads the official 135-entry SCN1 transformation table directly from
  * a/0/6/5[1017] (offsets 6156..8586, 18 bytes/entry) so all Mega Stones,

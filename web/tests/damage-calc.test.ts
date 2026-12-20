@@ -320,7 +320,7 @@ describe('Gen 5 Damage Calculator engine', () => {
   });
 });
 
-describe('Redux boss mechanics', () => {
+describe('Vol. II boss mechanics', () => {
   const zone: CalcMonSpec = {
     id: 462,
     name: 'Magnezone',
@@ -331,7 +331,7 @@ describe('Redux boss mechanics', () => {
   const eq = { id: 89, name: 'Earthquake', cat: 1, type: TYPE_ID.Ground, bp: 100 };
   const press = { id: 776, name: 'Body Press', cat: 1, type: TYPE_ID.Fighting, bp: 80 };
   it('keeps Jasmine’s Balloon through Mold Breaker and handles Sturdy after it pops', async () => {
-    const { trainers } = (await import('../../data/redux/trainers_johto.json')).default;
+    const { trainers } = (await import('../../data/vol2/trainers_johto.json')).default;
     const mon = trainers.find((t) => t.id === 1061)!.pokemon.find((p) => p.species === 'Magnezone')!;
     expect(mon.moves).toContain('Body Press');
     const side = makeSide({ lv: mon.level, ab: mon.ability, item: mapItemNameToCalcKey(mon.item) });
@@ -380,7 +380,7 @@ describe('Redux boss mechanics', () => {
     expect(boostedDef).toBeGreaterThan(base);
   });
 
-  it('models Redux custom Pinch (1.15×), Rivalry (1.25×), and Heavy/Light Metal Def & Speed', () => {
+  it('models Vol. II custom Pinch (1.15×), Rivalry (1.25×), and Heavy/Light Metal Def & Speed', () => {
     const flamethrower = { id: 53, name: 'Flamethrower', cat: 2, type: TYPE_ID.Fire, bp: 90 };
     const baseFire = calculateDamage(GARCHOMP, makeSide({ ab: '' }), BRONZONG, makeSide(), flamethrower, makeField());
     const blazeFire = calculateDamage(

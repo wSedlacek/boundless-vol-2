@@ -119,7 +119,7 @@ export const REF_PAGES: ReadonlyArray<RefPageDef> = [
     title: 'Complete Moves Directory',
     shortTitle: 'Moves Directory',
     badge: 'Appendix D',
-    subtitle: 'Searchable table of all 822 moves with power, accuracy, priority & Redux buffs.',
+    subtitle: 'Searchable table of all 822 moves with power, accuracy, priority & Vol. II buffs.',
     icon: 'bolt',
     iconTone: 'ui-ic-gold',
   },

@@ -17,7 +17,7 @@ The hardware, program, pack, builder, and build-support imports come from Ezequi
 
 Emerald 3DS (CC BY-NC-SA 4.0) is studied for ideas only; none of its code is used.
 
-## NDS Enhanced + Redux & Strategy Guide (`nds/`, `shared/`, `data/`, `patches/nds/`, `web/`)
+## NDS Vol. I + Vol. II & Strategy Guide (`nds/`, `shared/`, `data/`, `patches/nds/`, `web/`)
 
 - **magickappy** — *Pokémon Boundless Black 2* (`v1.1.0`)
 - **mymicrowaveisdry-web** — *Boundless Black 2 Extra Patch Collection* (`r29.1`)

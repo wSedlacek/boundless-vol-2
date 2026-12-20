@@ -1,7 +1,7 @@
 import type { CssRuleList } from './types.ts';
 
 export default [
-  ['#view-features', 'w-full max-w-full min-w-0 flex-[1_0_auto] flex flex-col pb-10'],
+  ['#view-features', 'w-full max-w-full min-w-0 flex-[1_0_auto] flex flex-col'],
 
   // Header metadata
   ['.feat-kicker', 'font-mono text-[10px] font-bold tracking-[0.12em] uppercase text-info'],

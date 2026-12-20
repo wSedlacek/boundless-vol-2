@@ -13,14 +13,14 @@ if str(ROOT) not in sys.path:
 
 from research.scripts.analyze_difficulty import (HAZARD_MOVES, OFFENSIVE_ITEMS, PIVOT_MOVES,
                                          PRIORITY_MOVES, SPEED_CTRL, SURVIVAL_ITEMS)
-from tools.redux.redux_lib import (_challenge_tier_params, _easy_tier_params, _normal_tier_params,
+from tools.vol2.vol2_lib import (_challenge_tier_params, _easy_tier_params, _normal_tier_params,
                                    classify_trainer_tier)
 
 OUT = ROOT / 'research/snapshots/methodology_snapshot.json'
 
 
 def read(name):
-    return json.loads((ROOT / 'data/redux' / (name + '.json')).read_text())
+    return json.loads((ROOT / 'data/vol2' / (name + '.json')).read_text())
 
 
 def published(text, heading, size):
@@ -30,7 +30,7 @@ def published(text, heading, size):
         if not line.startswith('| **'):
             continue
         name, *values = line.strip('|').replace('*', '').replace('`', '').split('|')
-        name = name.strip().replace('BB2 Redux', 'Blaze Black 2 Redux').replace(' (Norm)', ' · Normal').replace(' (Hard)', ' · Hardcore')
+        name = name.strip().replace('BB2 Vol. II', 'Blaze Black 2 Redux').replace(' (Norm)', ' · Normal').replace(' (Hard)', ' · Hardcore')
         if name.startswith('Radical Red ·'):
             name = name.replace('Radical Red', 'Radical Red 4.1')
         rows.append(dict(name=name, values=[float(v.strip().rstrip('%')) for v in values[:size]]))
@@ -57,7 +57,7 @@ def metrics(teams, bosses):
 
 
 def redux_species():
-    guide = (ROOT / 'docs/redux/POKEMON_CHANGES.md').read_text().split('## 4. Complete Rebalanced')[1]
+    guide = (ROOT / 'docs/vol2/POKEMON_CHANGES.md').read_text().split('## 4. Complete Rebalanced')[1]
     for line in guide.splitlines():
         if '| Black 2 |' not in line or '(Form ' in line:
             continue
@@ -92,7 +92,7 @@ def extract_base(route_ids, boss_ids, vanilla):
     """Extract Layer 1 aggregates once. The web build and documentation checks need no ROM."""
     import ndspy.narc
     import ndspy.rom
-    from tools.redux.redux_lib import (BASE_ENHANCED_ROM, BB2Lookup, TYPES, _read_ls_pairs,
+    from tools.vol2.vol2_lib import (BASE_ENHANCED_ROM, BB2Lookup, TYPES, _read_ls_pairs,
                                  get_personal_entry_idx, read_personal)
 
     path = ROOT / BASE_ENHANCED_ROM
@@ -142,10 +142,10 @@ def extract_base(route_ids, boss_ids, vanilla):
 
 
 def build(refresh_base=False):
-    source = (ROOT / 'docs/redux/DIFFICULTY_ANATOMY.md').read_text()
+    source = (ROOT / 'docs/vol2/DIFFICULTY_ANATOMY.md').read_text()
     routes = published(source, '### A. "Route Tax"', 7)
     bosses = published(source, '### B. Milestone Action Economy', 7)
-    study = (ROOT / 'docs/redux/REDUX_PHILOSOPHY.md').read_text().split('### Core Synthesis')[0]
+    study = (ROOT / 'docs/vol2/VOL2_PHILOSOPHY.md').read_text().split('### Core Synthesis')[0]
     groups = []
     for line in study.splitlines():
         if line.startswith('| **'):
@@ -180,7 +180,7 @@ def build(refresh_base=False):
             return t['pokemon']
         teams = [party(trainers[i]) for i in boss_ids[mode]]
         gyms.append(dict(mode=mode, sizes=[len(team) for team in teams[:8]]))
-        label = 'Redux · ' + mode
+        label = 'Vol. II · ' + mode
         routes.insert(0, dict(name=label, values=metrics([party(t) for t in active], False)))
         bosses.insert(0, dict(name=label, values=metrics(teams, True)))
     for index, (mode, stats) in enumerate(enhanced['modes'].items(), 2):
@@ -357,7 +357,7 @@ def build(refresh_base=False):
         ],
     )
 
-    return dict(enhanced=enhanced, redux=species_sample(base['species'], 'Redux', redux_species()), routes=routes, bosses=bosses, groups=groups, gyms=gyms[::-1], seasons=seasons, examples=examples,
+    return dict(enhanced=enhanced, redux=species_sample(base['species'], 'Vol. II', redux_species()), routes=routes, bosses=bosses, groups=groups, gyms=gyms[::-1], seasons=seasons, examples=examples,
                 changes=changes, learn=counts, moves=len(moves), species=len(species['species']),
                 evolutions=len(species['evolutions']), locations=len(enc_locs),
                 shops=len(read('economy_marts')['marts']), trades=len(read('trades_gifts')['trades']),
@@ -368,7 +368,7 @@ def build(refresh_base=False):
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--check', action='store_true')
-    parser.add_argument('--refresh-base', action='store_true', help='Re-extract the local Layer 1 Enhanced ROM')
+    parser.add_argument('--refresh-base', action='store_true', help='Re-extract the local Layer 1 Vol. I ROM')
     args = parser.parse_args()
     if args.check and args.refresh_base:
         parser.error('Use --refresh-base separately from --check')

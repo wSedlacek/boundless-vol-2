@@ -92,7 +92,7 @@ BAG_POCKETS = {
 }
 
 # Boundless Collection option bits in Config::padding2 (stored as (opts << 3) | 1)
-OPT_BIT_INSTANT_UI = 0x003F      # bits 0..5 combined in Enhanced
+OPT_BIT_INSTANT_UI = 0x003F      # bits 0..5 combined in Vol. I
 OPT_BIT_BATTLE_INFO = 1 << 12
 OPT_BIT_3D_BACKDROPS = 1 << 11
 OPT_HARDLOCKED = (1 << 8) | (1 << 9) | (1 << 10)  # Shiny Sparkle + DexNav ORAS + Shiny Odds

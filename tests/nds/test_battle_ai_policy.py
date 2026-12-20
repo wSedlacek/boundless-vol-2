@@ -237,7 +237,7 @@ int main(void) {
 
 class BattleAIPolicyTests(unittest.TestCase):
     def test_faq_matches_information_policy(self):
-        faq = (ROOT / 'docs/redux/BATTLE_AI_PLAYER_FAQ.md').read_text()
+        faq = (ROOT / 'docs/vol2/BATTLE_AI_PLAYER_FAQ.md').read_text()
         for mode, detail in [('Easy', 'revealed'), ('Normal', 'match the user’s type'),
                              ('Challenge', 'full current moveset')]:
             row = next(line for line in faq.splitlines() if line.startswith(f'| {mode} |'))
@@ -664,13 +664,13 @@ int main(void) {
             subprocess.run([str(binary)], check=True)
 
     def test_c_ai_commented_ids_match_rom(self):
-        rom_path = ROOT / 'build/nds/bb2_enhanced_redux.nds'
+        rom_path = ROOT / 'build/nds/bb2_vol2.nds'
         if not rom_path.exists():
-            rom_path = ROOT / 'roms/boundless_black2_enhanced.nds'
+            rom_path = ROOT / 'roms/boundless_black2_vol1.nds'
         if not rom_path.exists():
             self.skipTest('Compiled ROM not present')
         import ndspy.rom
-        from tools.redux.redux_lib import BB2Lookup, norm_key
+        from tools.vol2.vol2_lib import BB2Lookup, norm_key
         lut = BB2Lookup(ndspy.rom.NintendoDSRom.fromFile(str(rom_path)))
         # Verify every inline `NNNu /* MoveOrAbil */` and `case NNN: ... /* Names */` in AI headers/policy
         strat = (ROOT / 'shared/battle_ai_strategy.h').read_text()

@@ -23,8 +23,8 @@
       class="sec-sub ed-dir-sub m-0 mt-1.5 text-[13.5px] font-normal text-muted-foreground leading-[1.55] max-w-[74ch]"
     >
       All 60 Shard Tutor moves across Driftveil, Lentimas, Humilau, and Nacrene Cities plus 9 Special Tutor moves, with
-      exact shard costs and live Layer 2a Redux compatibility across all {META.dexCounts.total.toLocaleString()} Pokémon &amp;
-      forms.
+      exact shard costs and live Layer 2a Vol. II compatibility across all {META.dexCounts.total.toLocaleString()} Pokémon
+      &amp; forms.
     </p>
   </header>
 {:else if page === 'app-facilities'}
@@ -60,7 +60,7 @@
       {t('credits.title')}
     </h1>
     <p class="cred-sub ed-dir-sub m-0 text-[13.5px] font-normal text-muted-foreground leading-[1.58]">
-      Everyone whose work makes Boundless Black 2 Enhanced &amp; Redux possible - upstream ROM patches, base-hack
+      Everyone whose work makes Boundless Black 2 Vol. I &amp; Vol. II possible - upstream ROM patches, base-hack
       artists, the native 3DS stack, B4Ya’s Boundless Black 2 Community Guide (<a
         class="cred-inline-link text-sky-700 dark:text-sky-400 font-semibold underline [text-decoration-thickness:1px] [text-underline-offset:2px] [word-break:break-all]"
         href="https://b4yaa.github.io/boundless-black-2/"
@@ -99,9 +99,9 @@
     </h1>
     <p class="feat-sub ed-dir-sub m-0 text-[13.5px] font-normal text-muted-foreground leading-[1.58]">
       {FEATURES_BASE_NOTE.headerLead}
-      <strong class="font-semibold text-foreground">Enhanced</strong> for UI polish and QoL on the vanilla Boundless
+      <strong class="font-semibold text-foreground">Vol. I</strong> for UI polish and QoL on the vanilla Boundless
       curve;
-      <strong class="font-semibold text-foreground">Redux</strong> for difficulty and the balance overhaul (new save);
+      <strong class="font-semibold text-foreground">Vol. II</strong> for difficulty and the balance overhaul (new save);
       <strong class="font-semibold text-foreground">New 3DS</strong> for widescreen, 60 FPS, stereo 3D, and HOME Menu CIA
       presentation.
     </p>
