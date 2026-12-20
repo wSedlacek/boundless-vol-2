@@ -670,8 +670,64 @@ index de834c9..cc224d3 100644
          if (work->noBlackout == FALSE && EventBattleCall_IsResultDefeat(work) == TRUE) {
              GameEvent_ChainNext(event, EventBGMFadeStop_Create(gsys, 30));
          } else {
+diff --git a/src/field/event/event_fishing.c b/src/field/event/event_fishing.c
+index 1ed54f4..a9086d0 100644
+--- a/src/field/event/event_fishing.c
++++ b/src/field/event/event_fishing.c
+@@ -187,12 +187,25 @@ GameEventReturnCode EventFieldFishing_Callback(GameEvent *event, u32 *state, voi
+             *state = FISHING_STEP_TOO_EARLY;
+         } else if (result == FISHING_WAIT_TIMEOUT) {
+             Fishing_ShowBite(work);
++#if defined(SDK_PORT_3DS)
++            {
++                extern void NitroPort_SpeedHold(unsigned bit, int on);
++                /* Hold 1x during the 30-frame hook window so fast-forward never skips the bite prompt. */
++                NitroPort_SpeedHold(256u, 1);
++            }
++#endif
+             ++*state;
+         }
+         break;
+     case FISHING_STEP_WAIT_HOOK:
+         result = Fishing_WaitBite(work, 30);
+         if (result != FISHING_WAIT_NONE) {
++#if defined(SDK_PORT_3DS)
++            {
++                extern void NitroPort_SpeedHold(unsigned bit, int on);
++                NitroPort_SpeedHold(256u, 0);
++            }
++#endif
+             Fishing_DeleteBubble(work);
+             if (result == FISHING_WAIT_PRESSED) {
+                 Fishing_DeleteLine(work);
+@@ -231,6 +244,12 @@ GameEventReturnCode EventFieldFishing_Callback(GameEvent *event, u32 *state, voi
+         *state = FISHING_STEP_RETURN_FORM;
+         break;
+     case FISHING_STEP_RETURN_FORM:
++#if defined(SDK_PORT_3DS)
++        {
++            extern void NitroPort_SpeedHold(unsigned bit, int on);
++            NitroPort_SpeedHold(256u, 0);
++        }
++#endif
+         FieldPlayer_SetSpecialSequence(work->player, 8);
+         *state = FISHING_STEP_WAIT_RETURN_FORM;
+     case FISHING_STEP_WAIT_RETURN_FORM:
+@@ -240,6 +259,12 @@ GameEventReturnCode EventFieldFishing_Callback(GameEvent *event, u32 *state, voi
+         SetActorReflectionHidden(work->actor, 0);
+         return GAMEEVENT_DONE;
+     case FISHING_STEP_BATTLE:
++#if defined(SDK_PORT_3DS)
++        {
++            extern void NitroPort_SpeedHold(unsigned bit, int on);
++            NitroPort_SpeedHold(256u, 0);
++        }
++#endif
+         RecordAddOne(work->records, 8);
+         JoinAvenue_RecordActivity(13);
+         battleMode = work->isPhenomenon == 1 ? ENCOUNTER_MODE_EFFECT : ENCOUNTER_MODE_FISHING;
 diff --git a/src/field/event/event_map_change.c b/src/field/event/event_map_change.c
-index 72a38a0..2aaf15a 100644
+index 72a38a0..ade624e 100644
 --- a/src/field/event/event_map_change.c
 +++ b/src/field/event/event_map_change.c
 @@ -168,7 +168,7 @@ GameEventReturnCode EventMapChangeBlackout_Callback(GameEvent *event, u32 *state
@@ -683,6 +739,42 @@ index 72a38a0..2aaf15a 100644
      GX_DisableBankForLCDC();
  }
  
+@@ -284,10 +284,22 @@ GameEventReturnCode EventFieldFirst_Callback(GameEvent *event, u32 *state, void
+         (*state)++;
+         break;
+     case FIRST_RUN_POST_FADE_SCRIPT:
++#if defined(SDK_PORT_3DS)
++        {
++            extern void NitroPort_SpeedHold(unsigned bit, int on);
++            NitroPort_SpeedHold(128u, 0);
++        }
++#endif
+         EventScriptCall_Start(event, 0x1e, NULL, 0, HEAPID_USER);
+         (*state)++;
+         break;
+     case FIRST_DONE:
++#if defined(SDK_PORT_3DS)
++        {
++            extern void NitroPort_SpeedHold(unsigned bit, int on);
++            NitroPort_SpeedHold(128u, 0);
++        }
++#endif
+         return GAMEEVENT_DONE;
+     }
+     return GAMEEVENT_CONTINUE;
+@@ -395,6 +407,12 @@ GameEventReturnCode EventFieldContinue_Callback(GameEvent *event, u32 *state, vo
+     case CONTINUE_SHOW_PLACE_NAME: {
+         Field *field = GSYS_GetField(gsys);
+ 
++#if defined(SDK_PORT_3DS)
++        {
++            extern void NitroPort_SpeedHold(unsigned bit, int on);
++            NitroPort_SpeedHold(128u, 0);
++        }
++#endif
+         if (Field_GetPlaceName(field) != NULL) {
+             BeginContinuePlaceNameDisplay(Field_GetPlaceName(field), work->zoneId);
+         }
 diff --git a/src/field/event/event_menu.c b/src/field/event/event_menu.c
 index da6efdd..270a3fc 100644
 --- a/src/field/event/event_menu.c
@@ -697,6 +789,35 @@ index da6efdd..270a3fc 100644
      work->gameSystem = gsys;
      work->event = event;
      work->field = field;
+diff --git a/src/field/event/event_pokemon_status.c b/src/field/event/event_pokemon_status.c
+index db12c1c..6fe0ba9 100644
+--- a/src/field/event/event_pokemon_status.c
++++ b/src/field/event/event_pokemon_status.c
+@@ -180,6 +180,9 @@ GameEvent *EventPokemonMoveReplace_Create(GameSystem *gsys, void *args) {
+     summaryParam->fromFieldMenu = FALSE;
+     summaryParam->gameData = gameData;
+     event = GameEvent_Create(gsys, NULL, EventPokemonMoveReplace_Callback, sizeof(PokemonMoveReplaceWork));
++#if defined(SDK_PORT_3DS)
++    GameEvent_HoldNormalSpeed(event);
++#endif
+     work = GameEvent_GetData(event);
+     work->gsys = gsys;
+     work->field = GSYS_GetField(gsys);
+diff --git a/src/field/event/event_proc_link.c b/src/field/event/event_proc_link.c
+index b468409..f5fe138 100644
+--- a/src/field/event/event_proc_link.c
++++ b/src/field/event/event_proc_link.c
+@@ -86,6 +86,10 @@ GameEvent *EventFieldAppCall_Create(FieldAppCallInput *input, u16 code) {
+         GameEvent_Create(input->gameSystem, input->parent, EventFieldAppCall_Callback, sizeof(FieldAppCallWork));
+     FieldAppCallWork *work = GameEvent_GetData(event);
+ 
++#if defined(SDK_PORT_3DS)
++    GameEvent_HoldNormalSpeed(event);
++#endif
++
+     MI_CpuFill8(work, 0, sizeof(FieldAppCallWork));
+     work->code = code;
+     work->input = input;
 diff --git a/src/field/event/event_season_banner.c b/src/field/event/event_season_banner.c
 index 3ad7fd6..9574194 100644
 --- a/src/field/event/event_season_banner.c
@@ -737,6 +858,20 @@ index 3ad7fd6..9574194 100644
      switch (EventSeasonBanner_GetType(work)) {
      case SEASON_BANNER_TYPE_FIELD:
          EventSeasonBanner_FreeRendererFieldOpen(work);
+diff --git a/src/field/event/event_shortcut_menu.c b/src/field/event/event_shortcut_menu.c
+index ec56363..9904730 100644
+--- a/src/field/event/event_shortcut_menu.c
++++ b/src/field/event/event_shortcut_menu.c
+@@ -81,6 +81,9 @@ GameEvent *CallYButtonShortcutMenu(GameSystem *gsys, Field *field, u16 code) {
+         event = GameEvent_Create(gsys, NULL, EventShortcutCallDirect_Callback, sizeof(ShortcutMenuWork));
+     } else {
+         event = GameEvent_Create(gsys, NULL, EventShortcutChoicePopup_Callback, sizeof(ShortcutMenuWork));
++#if defined(SDK_PORT_3DS)
++        GameEvent_HoldNormalSpeed(event);
++#endif
+     }
+     work = GameEvent_GetData(event);
+     MI_CpuFill8(work, 0, sizeof(ShortcutMenuWork));
 diff --git a/src/field/map/map_build_model.c b/src/field/map/map_build_model.c
 index 40a8a8f..97aae0e 100644
 --- a/src/field/map/map_build_model.c
@@ -2379,15 +2514,42 @@ index 6e28899..4f3b791 100644
      }
      return FALSE;
  }
+diff --git a/src/field/script/script_command_menu.c b/src/field/script/script_command_menu.c
+index 5581ae8..0685306 100644
+--- a/src/field/script/script_command_menu.c
++++ b/src/field/script/script_command_menu.c
+@@ -76,6 +76,10 @@ static GameEvent *ScriptCommandMessageWindow_CreateYesNoEvent(GameSystem *gsys,
+     GameEvent *event = GameEvent_Create(gsys, NULL, ScriptCommandMessageWindow_YesNoEventMain, sizeof(YesNoEvent));
+     YesNoEvent *yesNumber = GameEvent_GetData(event);
+ 
++#if defined(SDK_PORT_3DS)
++    GameEvent_HoldNormalSpeed(event);
++#endif
++
+     yesNumber->env = env;
+     yesNumber->result = result;
+     return event;
+@@ -122,6 +126,10 @@ static GameEvent *CreateListMenuCallEvent(GameSystem *gsys, FieldScriptEnv *env,
+     GameEvent *event = GameEvent_Create(gsys, NULL, ListMenuEvent_Callback, sizeof(ListMenuEvent));
+     ListMenuEvent *menu = GameEvent_GetData(event);
+ 
++#if defined(SDK_PORT_3DS)
++    GameEvent_HoldNormalSpeed(event);
++#endif
++
+     menu->env = env;
+     menu->ex = ex;
+     return event;
 diff --git a/src/field/script/script_command_shop.c b/src/field/script/script_command_shop.c
-index 059f02c..b62e766 100644
+index 059f02c..d0a9416 100644
 --- a/src/field/script/script_command_shop.c
 +++ b/src/field/script/script_command_shop.c
-@@ -55,6 +55,53 @@
+@@ -55,6 +55,54 @@
  #include "system/ui/ui_text_speed.h"
  #include "system/ui/ui_word_set.h"
  #include "text/script/scrcmd_shop.h"
 +#if defined(SDK_PORT_3DS)
++#include "nitro_port_options.h"
 +#include "port_wide_layout.h"
 +
 +/* Browse and amount states reuse BG1 rows 112..143 with different
@@ -2437,7 +2599,7 @@ index 059f02c..b62e766 100644
  
  // The command's shop IDs past the Poké Marts', whose items are in file ID + 6 of ARCID_SHOP_ITEMS. The special marts'
  // stock grows with a level that KeyDataSave_GetProgress keeps in the key system's data, its value 0 for 0xf7 to 0xfa
-@@ -313,7 +360,7 @@ static void ShopUI_PrintTMBuyMessage(ShopUIWork *work, u32 messageId, u16 item,
+@@ -313,7 +361,7 @@ static void ShopUI_PrintTMBuyMessage(ShopUIWork *work, u32 messageId, u16 item,
  static void ShopUI_SetupMoveBuyMessage(ShopUIWork *work, u32 messageId, u16 move, u32 price);
  static u32 ShopUI_ChangeItemAmount(s16 *amount, u16 max, s32 delta);
  static u8 ShopUI_UpdateInput(ShopUIWork *work);
@@ -2446,7 +2608,34 @@ index 059f02c..b62e766 100644
  static void GetMoveTutorShopSortimentBits(GameSystem *gsys, u32 moveIndex, u32 tutor, u8 *learnable);
  
  static const u8 BP_SHOP_ITEM_COUNTS[] = { 42, 18 };
-@@ -985,6 +1032,9 @@ static BOOL ShopUI_Update(GameSystem *gsys, ShopUIWork *work, u32 shopId, u32 su
+@@ -705,10 +753,16 @@ static BOOL ScriptNative_UpdateShopUI(VM *vm, void *env) {
+             shop->state++;
+             shop->work.state = SHOP_UI_SEQUENCE_INIT;
+             setAlphaBlend_wrapper(FALSE);
++#if defined(SDK_PORT_3DS)
++            NitroPort_SpeedHold(64u, 1);
++#endif
+         }
+         break;
+     case SHOP_SEQUENCE_UPDATE_UI:
+         if (ShopUI_Update(gsys, &shop->work, shop->shopId, shop->subId)) {
++#if defined(SDK_PORT_3DS)
++            NitroPort_SpeedHold(64u, 0);
++#endif
+             if (shop->work.boughtMove == TRUE) {
+                 shop->state = SHOP_SEQUENCE_CHOOSE_POKEMON;
+             } else {
+@@ -735,6 +789,9 @@ static BOOL ScriptNative_UpdateShopUI(VM *vm, void *env) {
+         }
+         break;
+     case SHOP_SEQUENCE_END:
++#if defined(SDK_PORT_3DS)
++        NitroPort_SpeedHold(64u, 0);
++#endif
+         GFL_HeapFree(*heapPtr);
+         return TRUE;
+     case SHOP_SEQUENCE_CHOOSE_POKEMON: {
+@@ -985,6 +1042,9 @@ static BOOL ShopUI_Update(GameSystem *gsys, ShopUIWork *work, u32 shopId, u32 su
          ShopUI_UpdateItemBrowse(work);
          break;
      case SHOP_UI_SEQUENCE_SHOW_AMOUNT:
@@ -2456,7 +2645,7 @@ index 059f02c..b62e766 100644
          ShopUI_PrintBagCount(work, work->item);
          ShopUI_UpdateItemAmountDisplay(work, work->amount, work->price);
          CellActor_SetVisible(work->actors[3], TRUE);
-@@ -994,7 +1044,10 @@ static BOOL ShopUI_Update(GameSystem *gsys, ShopUIWork *work, u32 shopId, u32 su
+@@ -994,7 +1054,10 @@ static BOOL ShopUI_Update(GameSystem *gsys, ShopUIWork *work, u32 shopId, u32 su
          work->state = ShopUI_UpdateInput(work);
          break;
      case SHOP_UI_SEQUENCE_RETURN_TO_LIST:
@@ -2468,7 +2657,7 @@ index 059f02c..b62e766 100644
          BmpWindow_FlushMap(work->windows[2]);
          BmpWindow_FlushMap(work->windows[5]);
          GFL_BGSystemQueueScriptLoad(1);
-@@ -1003,7 +1056,10 @@ static BOOL ShopUI_Update(GameSystem *gsys, ShopUIWork *work, u32 shopId, u32 su
+@@ -1003,7 +1066,10 @@ static BOOL ShopUI_Update(GameSystem *gsys, ShopUIWork *work, u32 shopId, u32 su
          work->state = SHOP_UI_SEQUENCE_BROWSE;
          break;
      case SHOP_UI_SEQUENCE_CONFIRM_ONE:
@@ -2480,7 +2669,7 @@ index 059f02c..b62e766 100644
          BmpWindow_FlushMap(work->windows[2]);
          CellActor_SetVisible(work->actors[3], FALSE);
          work->confirmDialog = ShopUI_CreateConfirmDialog(&sConfirmDialogSetup, 1, 9, 0, work->heapId);
-@@ -1013,7 +1069,7 @@ static BOOL ShopUI_Update(GameSystem *gsys, ShopUIWork *work, u32 shopId, u32 su
+@@ -1013,7 +1079,7 @@ static BOOL ShopUI_Update(GameSystem *gsys, ShopUIWork *work, u32 shopId, u32 su
          work->state = SHOP_UI_SEQUENCE_WAIT_CONFIRM;
          break;
      case SHOP_UI_SEQUENCE_CONFIRM:
@@ -2489,7 +2678,7 @@ index 059f02c..b62e766 100644
          BmpWindow_FlushMap(work->windows[2]);
          CellActor_SetVisible(work->actors[3], FALSE);
          work->confirmDialog = ShopUI_CreateConfirmDialog(&sConfirmDialogSetup, 1, 9, 0, work->heapId);
-@@ -1030,7 +1086,10 @@ static BOOL ShopUI_Update(GameSystem *gsys, ShopUIWork *work, u32 shopId, u32 su
+@@ -1030,7 +1096,10 @@ static BOOL ShopUI_Update(GameSystem *gsys, ShopUIWork *work, u32 shopId, u32 su
              } else {
                  work->state = SHOP_UI_SEQUENCE_BUY_ITEM;
              }
@@ -2501,7 +2690,7 @@ index 059f02c..b62e766 100644
              BmpMenuList_Redraw(work->list);
              BmpWindow_FlushMap(work->windows[2]);
              GFL_BGSystemQueueScriptLoad(1);
-@@ -1264,9 +1323,15 @@ static void ShopUI_LoadG2D(ShopUIWork *work) {
+@@ -1264,9 +1333,15 @@ static void ShopUI_LoadG2D(ShopUIWork *work) {
      LoadSystemMessageBox(1, 228, 9, 0, work->heapId);
      GFL_BGSystemClearScript(1);
      GFL_BGSystemSetBGPriority(2, 1);
@@ -2517,7 +2706,7 @@ index 059f02c..b62e766 100644
      GFL_BGSystemClearScript(1);
      GFL_BGSystemClearScript(2);
      GFL_BGSystemSetBGPriority(2, 0);
-@@ -1450,6 +1515,20 @@ static void ShopUI_PrintBagCount(ShopUIWork *work, u16 item) {
+@@ -1450,6 +1525,20 @@ static void ShopUI_PrintBagCount(ShopUIWork *work, u16 item) {
      GFL_StringBufFree(format);
  }
  
@@ -2538,7 +2727,7 @@ index 059f02c..b62e766 100644
  // The description of the item or move at the cursor
  static void ShopUI_PrintDescription(ShopUIWork *work, u16 item) {
      GFLBitmap *bitmap = BmpWindow_GetBitmap(work->windows[5]);
-@@ -1464,8 +1543,16 @@ static void ShopUI_PrintDescription(ShopUIWork *work, u16 item) {
+@@ -1464,8 +1553,16 @@ static void ShopUI_PrintDescription(ShopUIWork *work, u16 item) {
              stringBuffer = GFL_MessageDataLoadStringBufferNew(work->itemInfoMessageData, item);
          }
          GFL_TextRendererDrawToBitmapEx(bitmap, 0, 0, stringBuffer, work->font, PRINT_COLOR(15, 2, 0));
@@ -2555,7 +2744,7 @@ index 059f02c..b62e766 100644
      BmpWindow_TransferNow(work->windows[5]);
  }
  
-@@ -1775,7 +1862,18 @@ static u8 ShopUI_UpdateInput(ShopUIWork *work) {
+@@ -1775,7 +1872,18 @@ static u8 ShopUI_UpdateInput(ShopUIWork *work) {
      return SHOP_UI_SEQUENCE_CHOOSE_AMOUNT;
  }
  

@@ -165,7 +165,7 @@ index ac9b5bb..1a458b9 100644
  // A queue of 0x400 bytes, or of size bytes
  PrintQueue *PrintQueue_CreateDefault(HeapID heapId);
 diff --git a/src/app/name_input/name_input.c b/src/app/name_input/name_input.c
-index abe0f9e..f87bbb9 100644
+index abe0f9e..267995b 100644
 --- a/src/app/name_input/name_input.c
 +++ b/src/app/name_input/name_input.c
 @@ -169,6 +169,10 @@ enum {
@@ -607,6 +607,41 @@ index 783e5c7..b1e6a0b 100644
  }
  
  void GFL_HeapDTCMInit(u32 size) {
+diff --git a/src/gfl/input/input_key.c b/src/gfl/input/input_key.c
+index 5ff7743..f90689d 100644
+--- a/src/gfl/input/input_key.c
++++ b/src/gfl/input/input_key.c
+@@ -71,9 +71,17 @@ KeypadManager *GFL_HIDCreateKeypadManager(HeapID heapId) {
+     return keypad;
+ }
+ 
++#if defined(SDK_PORT_3DS)
++#include "nitro_port_options.h"
++#endif
++
+ static void GFL_HIDUpdateKeypad(SystemUI *ui) {
+     KeypadManager *keypad = GFL_HIDGetKeypadManager(ui);
+     u16 keys;
++#if defined(SDK_PORT_3DS)
++    static int sPrevMenuSpeedHold;
++    int menuSpeedHold = (NitroPort_SpeedHeld() & ~2) != 0;
++#endif
+ 
+     if (PAD_DetectFold()) {
+         keypad->pressed = 0;
+@@ -89,6 +97,12 @@ static void GFL_HIDUpdateKeypad(SystemUI *ui) {
+     keys = keys & ~((keys & PAD_KEY_UP) << 1) & ~((keys & PAD_KEY_LEFT) >> 1);
+     keypad->pressedRaw = keys & (keys ^ keypad->previousHeld);
+     keypad->typedRaw = keys & (keys ^ keypad->previousHeld);
++#if defined(SDK_PORT_3DS)
++    if (menuSpeedHold && !sPrevMenuSpeedHold) {
++        keypad->repeatCounter = keypad->repeatStart;
++    }
++    sPrevMenuSpeedHold = menuSpeedHold;
++#endif
+     if (keys != 0 && keypad->previousHeld == keys) {
+         if (--keypad->repeatCounter == 0) {
+             keypad->typedRaw = keys;
 diff --git a/src/gfl/input/input_ui.c b/src/gfl/input/input_ui.c
 index 28738cc..67a141d 100644
 --- a/src/gfl/input/input_ui.c
@@ -1225,6 +1260,46 @@ index f7cc911..1f2ea86 100644
      event->state = 0;
      event->callback = callback;
      if (event->data != NULL) {
+diff --git a/src/system/game/game_field_event.c b/src/system/game/game_field_event.c
+index b23018d..8c42af3 100644
+--- a/src/system/game/game_field_event.c
++++ b/src/system/game/game_field_event.c
+@@ -291,12 +291,24 @@ GameEvent *EventFieldSubprocessTransition_Create(GameSystem *gsys, Field *field,
+     return event;
+ }
+ 
++#if defined(SDK_PORT_3DS)
++#include "gfl/task/task_gf_overlay.h"
++#endif
++
+ GameEvent *EventFieldSubprocessCall_Create(GameSystem *gsys, Field *field, s32 overlayId,
+                                            const GameProcFunctions *functions, void *param) {
+     GameEvent *event =
+         GameEvent_Create(gsys, NULL, EventFieldSubprocessCall_Callback, sizeof(EventFieldSubprocessWork));
+     EventFieldSubprocessWork *work = GameEvent_GetData(event);
+ 
++#if defined(SDK_PORT_3DS)
++    /* Keep field UI subprocesses (PC Box, Name Entry, Town Map, DexNav, etc.) at 1x;
++     * Xtransceiver (overlay 259) video call cutscenes remain fast-forwardable. */
++    if (overlayId != (s32)OVERLAY_ID(259)) {
++        GameEvent_HoldNormalSpeed(event);
++    }
++#endif
++
+     work->gsys = gsys;
+     work->field = field;
+     work->overlayId = overlayId;
+@@ -460,6 +472,10 @@ GameEvent *EventPokemonList_Create(GameSystem *gsys, Field *field, PokemonListPa
+     GameEvent *event = GameEvent_Create(gsys, NULL, EventPokemonList_Callback, sizeof(EventPokemonListWork));
+     EventPokemonListWork *work = GameEvent_GetData(event);
+ 
++#if defined(SDK_PORT_3DS)
++    GameEvent_HoldNormalSpeed(event);
++#endif
++
+     work->gsys = gsys;
+     work->field = field;
+     work->param = param;
 diff --git a/src/system/game/game_machine_use.c b/src/system/game/game_machine_use.c
 index 9d9d7fa..87a6753 100644
 --- a/src/system/game/game_machine_use.c
@@ -1242,7 +1317,7 @@ index 9d9d7fa..87a6753 100644
  #define SCFG_EXT_VRAM 0x2000
  
 diff --git a/src/system/game/game_main.c b/src/system/game/game_main.c
-index ce49f4d..fc38269 100644
+index ce49f4d..dffce5d 100644
 --- a/src/system/game/game_main.c
 +++ b/src/system/game/game_main.c
 @@ -37,6 +37,10 @@ static BOOL IsMainMemoryPriorityFree(void);
@@ -1273,8 +1348,23 @@ index ce49f4d..fc38269 100644
          if (!OS_IsThreadTerminated(&g_GFLSoundThread)) {
              OS_WakeupThreadDirect(&g_GFLSoundThread);
          }
+@@ -133,6 +145,14 @@ static void GameInit(void) {
+     setupDownloadPlayConfig(12);
+     downloadPlayConfigForWifi();
+     GCTX_ProcManagerQueueProc(OVERLAY_NONE, &EVENT_TITLE_FUNCS, NULL);
++#if defined(SDK_PORT_3DS)
++    {
++        extern void NitroPort_SpeedHold(unsigned bit, int on);
++        /* Disable fast-forward across boot logos, opening FMV, title, start menu,
++         * New Game intro, and pre-game prompts until gameplay begins in the field. */
++        NitroPort_SpeedHold(128u, 1);
++    }
++#endif
+ 
+     SaveControl_Create(7);
+     Config_ApplyMessageLanguage(&getTrainerDataBlkAddress(SaveControl_GetInstance())->config);
 diff --git a/src/system/game/game_system.c b/src/system/game/game_system.c
-index 30b63fc..35c3b57 100644
+index 30b63fc..1b54ab2 100644
 --- a/src/system/game/game_system.c
 +++ b/src/system/game/game_system.c
 @@ -123,6 +123,9 @@ static BOOL GameSystem_Init(GameProc *proc, u32 *state, void *param, void *work)
@@ -1313,6 +1403,19 @@ index 30b63fc..35c3b57 100644
      }
      GFL_OvlUnload(OVERLAY_DSPROT);
  
+@@ -186,6 +194,12 @@ static BOOL GameSystem_End(GameProc *proc, u32 *state, void *param, void *work)
+     GFL_HeapDelete(HEAPID_GAME_SYSTEM);
+     GFL_HeapDelete(HEAPID_GAME_EVENT);
+     GFL_HeapDelete(HEAPID_GAME_SYSTEM_SMALL);
++#if defined(SDK_PORT_3DS)
++    {
++        extern void NitroPort_SpeedHold(unsigned bit, int on);
++        NitroPort_SpeedHold(128u, 1);
++    }
++#endif
+     OS_ResetSystem(0);
+     return TRUE;
+ }
 diff --git a/src/system/save_data/save_data_trainer_game_info.c b/src/system/save_data/save_data_trainer_game_info.c
 index c73b70d..7c6e86e 100644
 --- a/src/system/save_data/save_data_trainer_game_info.c
