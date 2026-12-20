@@ -123,6 +123,7 @@ static struct {
     u32 pauseUntilTick;
     u32 pounceAfter;
     u8 aBuf;
+    u8 holdSlot;
     OwEncSlotMotion motion[BB2_OW_ENC_MAX_SLOTS];
 } sOwWander;
 
@@ -268,6 +269,8 @@ void bb2_ow_enc_on_map_unload(EncounterSystem *encSys)
             ow_despawn_actor(actorSystem, &sOwState.slots[i], i);
             sOwWander.motion[i].isMoving = 0;
         }
+        sOwWander.aBuf = 0;
+        sOwWander.holdSlot = 0;
         sOwRt.lastActor = NULL;
         sOwState.field = NULL;
     }
@@ -893,6 +896,29 @@ static int ow_flee_direction(const OwEncMapCtx *ctx, OwEncSlot *slot, FieldActor
     return bestDir;
 }
 
+static void ow_halt_slot_on_tile(OwEncSlot *slot, u32 slotIdx, s16 tx, s16 ty, s16 tz, u16 faceDir)
+{
+    FieldActor *actor = slot->actor;
+    if (actor != NULL) {
+        VecFx32 pos;
+        pos.x = ow_interact_tile_center_fx32(tx);
+        pos.y = actor->wPosition.y;
+        pos.z = ow_interact_tile_center_fx32(tz);
+        SetActorWPositionAll(actor, &pos, faceDir);
+        ChangeActorDirection(actor, faceDir);
+        FieldActor_SetDrawStatus(actor, DRAW_STATUS_STOP);
+    }
+    slot->gridX = tx;
+    slot->gridY = ty;
+    slot->gridZ = tz;
+    sOwWander.motion[slotIdx].anchorX = tx;
+    sOwWander.motion[slotIdx].anchorZ = tz;
+    sOwWander.motion[slotIdx].targetX = tx;
+    sOwWander.motion[slotIdx].targetZ = tz;
+    sOwWander.motion[slotIdx].facingDir = (u8)(faceDir & 3u);
+    sOwWander.motion[slotIdx].isMoving = 0u;
+}
+
 static void ow_step_actor(OwEncSlot *s, OwEncSlotMotion *m, int dir, u16 walkCmd)
 {
     m->isMoving = TRUE;
@@ -1118,6 +1144,7 @@ GameEvent *bb2_ow_enc_check_for_event(void *work_ctx, GameSystem *gsys, Field *f
         sOwWander.pauseUntilTick = 0;
         sOwWander.pounceAfter = 0;
         sOwWander.aBuf = 0;
+        sOwWander.holdSlot = 0;
         sOwWander.tick = 1u;
         prevTick = 0;
         curTick = 1u;
@@ -1126,16 +1153,25 @@ GameEvent *bb2_ow_enc_check_for_event(void *work_ctx, GameSystem *gsys, Field *f
     }
 
     /* 2. Actor Sync, Respawn, and A-Button detection */
-    BOOL interactA;
-    {
-        u32 rawA = (GCTX_HIDGetPressedKeys() & PAD_BUTTON_A) != 0u ? 1u : 0u;
-        u32 moveStatus = FieldPlayer_GetMoveStatus(player);
-        u32 observeStatus = FieldPlayer_GetMoveObserveStatus(player);
-        u16 faceDir = GetActorFaceDirection(playerActor);
-        u16 moveDir = FieldPlayer_GetMoveDirectionByKey(player, GCTX_HIDGetHeldKeys());
-        u32 pendingTurn = (moveDir <= 3u && moveDir != (faceDir & 3u)) ? 1u : 0u;
-        interactA = ow_interact_a_step(rawA, aPressed ? 1u : 0u,
-                                       moveStatus, observeStatus, pendingTurn, &sOwWander.aBuf) != 0u;
+    u32 rawA = (GCTX_HIDGetPressedKeys() & PAD_BUTTON_A) != 0u ? 1u : 0u;
+    u32 moveStatus = FieldPlayer_GetMoveStatus(player);
+    u32 observeStatus = FieldPlayer_GetMoveObserveStatus(player);
+    u16 faceDir = GetActorFaceDirection(playerActor);
+    u16 moveDir = FieldPlayer_GetMoveDirectionByKey(player, GCTX_HIDGetHeldKeys());
+    u32 pendingTurn = (moveDir <= 3u && moveDir != (faceDir & 3u)) ? 1u : 0u;
+    BOOL interactA = ow_interact_a_step(rawA, aPressed ? 1u : 0u,
+                                        moveStatus, observeStatus, pendingTurn, &sOwWander.aBuf) != 0u;
+    u16 targetDir = ow_interact_target_dir(faceDir, moveDir, pendingTurn);
+    s16 targetX = 0, targetY = 0, targetZ = 0;
+    u32 interactBestRank = 0u;
+    u32 holdBestRank = 0u;
+    u32 holdBestIdx = 0u;
+    if (!interactA && sOwWander.aBuf == 0u) {
+        sOwWander.holdSlot = 0u;
+    }
+    if (!interactA && rawA != 0u && sOwWander.aBuf != 0u) {
+        ow_interact_front_tile(playerActor->gPos.x, playerActor->gPos.y, playerActor->gPos.z,
+                               targetDir, &targetX, &targetY, &targetZ);
     }
     FieldPlayer_GetGPositionInFront(player, &frontX, &frontY, &frontZ);
     for (i = 0; i < BB2_OW_ENC_MAX_SLOTS; i++) {
@@ -1173,14 +1209,39 @@ GameEvent *bb2_ow_enc_check_for_event(void *work_ctx, GameSystem *gsys, Field *f
             s16 ix = isMoving ? act->initGPosition.x : s->gridX;
             s16 iy = isMoving ? act->initGPosition.y : s->gridY;
             s16 iz = isMoving ? act->initGPosition.z : s->gridZ;
-            if (ow_interact_tile_match(frontX, frontY, frontZ,
-                                       s->gridX, s->gridY, s->gridZ,
-                                       isMoving, ix, iy, iz) != 0u) {
+            u32 rank = ow_interact_tile_rank(frontX, frontY, frontZ,
+                                             s->gridX, s->gridY, s->gridZ,
+                                             isMoving, ix, iy, iz);
+            if (rank > interactBestRank) {
+                interactBestRank = rank;
                 interactIdx = i;
                 interactSlot = s;
             }
+        } else if (rawA != 0u && sOwWander.aBuf != 0u) {
+            const FieldActor *act = s->actor;
+            u32 isMoving = (act != NULL && sOwWander.motion[i].isMoving != 0u) ? 1u : 0u;
+            s16 ix = isMoving ? act->initGPosition.x : s->gridX;
+            s16 iy = isMoving ? act->initGPosition.y : s->gridY;
+            s16 iz = isMoving ? act->initGPosition.z : s->gridZ;
+            u32 rank = ow_interact_tile_rank(targetX, targetY, targetZ,
+                                             s->gridX, s->gridY, s->gridZ,
+                                             isMoving, ix, iy, iz);
+            if (rank > holdBestRank) {
+                holdBestRank = rank;
+                holdBestIdx = i;
+            }
         }
         lastValidSlot = s;
+    }
+
+    if (!interactA && holdBestRank != 0u) {
+        OwEncSlot *hs = &sOwState.slots[holdBestIdx];
+        ow_halt_slot_on_tile(hs, holdBestIdx, targetX, targetY, targetZ, ow_opposite_dir(targetDir));
+        sOwWander.holdSlot = (u8)(holdBestIdx + 1u);
+        sOwWander.motion[holdBestIdx].nextMoveTick = curTick + 60u;
+        if (sOwWander.motion[holdBestIdx].expireTick < curTick + 30u) {
+            sOwWander.motion[holdBestIdx].expireTick = curTick + 30u;
+        }
     }
 
     /* Explicit interaction takes priority over a pounce. */
@@ -1191,6 +1252,7 @@ GameEvent *bb2_ow_enc_check_for_event(void *work_ctx, GameSystem *gsys, Field *f
         BOOL repelActive = ow_is_repel_active(gsys);
         for (i = 0; i < BB2_OW_ENC_MAX_SLOTS; i++) {
             OwEncSlot *s = &sOwState.slots[i];
+            if (sOwWander.holdSlot == i + 1u) continue;
             if (s->objCode && s->actor && ow_react_tick(field, playerActor, i, lead, terrain, repelActive)) {
                 interactSlot = s;
                 interactIdx = i;
@@ -1224,12 +1286,14 @@ GameEvent *bb2_ow_enc_check_for_event(void *work_ctx, GameSystem *gsys, Field *f
                 if (ev != NULL) {
                     sOwWander.pounceAfter = curTick + OW_AGGRO_COOLDOWN;
                     sOwWander.aBuf = 0u;
+                    sOwWander.holdSlot = 0u;
                     for (i = 0; i < BB2_OW_ENC_MAX_SLOTS; i++) {
                         sOwWander.motion[i].aggroState = OW_AGGRO_IDLE;
                         sOwWander.motion[i].aggroWait = 0u;
                     }
                     if (!pounce && interactSlot->actor != NULL && playerActor != NULL) {
-                        SetActorFaceDirection(interactSlot->actor, ow_opposite_dir(playerActor->faceDirection));
+                        ow_halt_slot_on_tile(interactSlot, interactIdx, frontX, frontY, frontZ,
+                                             ow_opposite_dir(playerActor->faceDirection));
                         bb2_ow_emotion_combat_start(field, playerActor, OW_MARK_EXCLAIM);
                     } else if (interactSlot->actor != NULL) {
                         bb2_ow_emotion_combat_start(field, interactSlot->actor, OW_MARK_ENGAGE);
@@ -1278,6 +1342,10 @@ GameEvent *bb2_ow_enc_check_for_event(void *work_ctx, GameSystem *gsys, Field *f
             OwEncMapCtx ctx;
 
             if (s->objCode == 0u) continue;
+            if (sOwWander.holdSlot == i + 1u) {
+                lastAlive = s;
+                continue;
+            }
             if (curTick >= mot->expireTick && mot->isMoving == 0u) {
                 ow_despawn_actor(actorSystem, s, i);
                 s->objCode = 0u;

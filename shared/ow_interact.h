@@ -32,13 +32,57 @@ static inline uint32_t ow_interact_a_step(uint32_t rawA, uint32_t vanillaA,
     if (rawA != 0u) {
         *aBuf = canInteractNow ? 1u : (uint8_t)OW_INTERACT_A_BUF_TICKS;
     }
-    uint32_t trigger = (vanillaA != 0u || (canInteractNow != 0u && *aBuf != 0u)) ? 1u : 0u;
+    uint32_t trigger = ((canInteractNow != 0u) && (vanillaA != 0u || *aBuf != 0u)) ? 1u : 0u;
     if (canInteractNow != 0u) {
         *aBuf = 0u;
     } else if (*aBuf != 0u) {
         (*aBuf)--;
     }
     return trigger;
+}
+
+/*
+ * Resolve which cardinal direction the player is aiming A toward on this tick:
+ * if a direction key just requested a turn (pendingTurn != 0), aim along moveDir
+ * so buffered same-frame DIR+A can immediately halt the wild Pokémon on that tile.
+ */
+static inline uint16_t ow_interact_target_dir(uint16_t faceDir, uint16_t moveDir,
+                                              uint32_t pendingTurn) {
+    return (uint16_t)(((pendingTurn != 0u) ? moveDir : faceDir) & 3u);
+}
+
+/* Compute the grid tile 1 step ahead of (px, py, pz) along cardinal direction `dir`. */
+static inline void ow_interact_front_tile(int16_t px, int16_t py, int16_t pz,
+                                          uint16_t dir,
+                                          int16_t *outX, int16_t *outY, int16_t *outZ) {
+    uint16_t d = (uint16_t)(dir & 3u);
+    *outX = (int16_t)(px + (d == 2u ? -1 : (d == 3u ? 1 : 0)));
+    *outY = py;
+    *outZ = (int16_t)(pz + (d == 0u ? -1 : (d == 1u ? 1 : 0)));
+}
+
+/* Center world coordinate (fx32) for a grid X or Z tile index. */
+static inline int32_t ow_interact_tile_center_fx32(int16_t gridCoord) {
+    return ((int32_t)gridCoord << 16) + 0x8000;
+}
+
+/*
+ * Rank how well a roaming wild encounter slot matches the player's target tile:
+ *   2 = exact gPos match (preferred if two slots ever touch the same tile transiently)
+ *   1 = mid-step initGPosition match (the tile the wild Pokémon is stepping out of)
+ *   0 = no match
+ */
+static inline uint32_t ow_interact_tile_rank(int16_t frontX, int16_t frontY, int16_t frontZ,
+                                             int16_t gridX, int16_t gridY, int16_t gridZ,
+                                             uint32_t isMoving,
+                                             int16_t initX, int16_t initY, int16_t initZ) {
+    if (gridX == frontX && gridY == frontY && gridZ == frontZ) {
+        return 2u;
+    }
+    if (isMoving != 0u && initX == frontX && initY == frontY && initZ == frontZ) {
+        return 1u;
+    }
+    return 0u;
 }
 
 /*
@@ -49,13 +93,9 @@ static inline uint32_t ow_interact_tile_match(int16_t frontX, int16_t frontY, in
                                               int16_t gridX, int16_t gridY, int16_t gridZ,
                                               uint32_t isMoving,
                                               int16_t initX, int16_t initY, int16_t initZ) {
-    if (gridX == frontX && gridY == frontY && gridZ == frontZ) {
-        return 1u;
-    }
-    if (isMoving != 0u && initX == frontX && initY == frontY && initZ == frontZ) {
-        return 1u;
-    }
-    return 0u;
+    return ow_interact_tile_rank(frontX, frontY, frontZ,
+                                 gridX, gridY, gridZ,
+                                 isMoving, initX, initY, initZ) != 0u ? 1u : 0u;
 }
 
 static inline uint16_t ow_opposite_dir(uint16_t dir) {

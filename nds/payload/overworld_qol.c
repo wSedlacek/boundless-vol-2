@@ -11,22 +11,54 @@
 //   5. Fake RTC 1h Full Day Cycle (ARM9 GFL_RTCGetTime/Seconds, EventWork 0x5015)
 // ============================================================================
 
-typedef void* (*fn_ptr_evscript)(void*, uint32_t, void*, uint32_t);
-typedef void  (*fn_actor_init)(void*);
-typedef uint32_t (*fn_actor_iter_save)(void*, void**, uint32_t*);
-typedef void  (*fn_actor_save_one)(void*, void*);
-typedef void* (*fn_actor_iter_load)(void*);
-typedef void  (*fn_actor_load_one)(void*, void*, void*);
+extern void*    B2_OV12_EvScriptCall_FN(void*, uint32_t, void*, uint32_t);
+extern void*    B2_OV33_FieldEvCheckArea_FN(void*, void*, void*);
+extern void     B2_ActorSave_Init_FN(void*);
+extern uint32_t B2_ActorSave_IterSave_FN(void*, void**, uint32_t*);
+extern void     B2_ActorSave_SaveOne_FN(void*, void*);
+extern void*    B2_ActorSave_IterLoad_FN(void*);
+extern void     B2_ActorSave_LoadOne_FN(void*, void*, void*);
+extern void*    B2_OW_GameSys_GetData_FN(void*);
+extern uint32_t B2_OW_PokePara_GetParam_FN(void*, uint32_t, uint32_t);
+extern uint32_t B2_OW_PokeParty_Count_FN(void*);
+extern void*    B2_OW_PokeParty_GetPkm_FN(void*, uint32_t);
+extern uint16_t* B2_OW_EventWork_GetPtr_FN(void*, uint32_t);
+extern uint32_t B2_OW_HID_Pressed_FN(void);
+extern uint32_t B2_OW_Field_CanMenu_FN(void);
+extern void     B2_OW_RTC_GetDate_FN(void*);
+extern void*    B2_OW_SaveData_GetConfig_FN(void*);
 
-#define B2_OV12_EventScriptCall_Create  ((fn_ptr_evscript)0x0215366Du)
-#define B2_OV33_FieldEventCheckArea     ((fn_ptr_3ptr)0x02176EC5u)
-#define B2_OV36_GetActorSystem          ((fn_ptr_ptr)0x021804B9u)
+#define B2_OV12_EventScriptCall_Create  B2_OV12_EvScriptCall_FN
+#define B2_OV33_FieldEventCheckArea     B2_OV33_FieldEvCheckArea_FN
+#undef  B2_GameSys_GetGameData
+#define B2_GameSys_GetGameData          B2_OW_GameSys_GetData_FN
+#undef  B2_PokePara_GetParam
+#define B2_PokePara_GetParam            B2_OW_PokePara_GetParam_FN
+#undef  B2_PokeParty_GetPkmCount
+#define B2_PokeParty_GetPkmCount        B2_OW_PokeParty_Count_FN
+#undef  B2_PokeParty_GetPkm
+#define B2_PokeParty_GetPkm             B2_OW_PokeParty_GetPkm_FN
+#undef  B2_EventWork_GetWorkPtr
+#define B2_EventWork_GetWorkPtr         B2_OW_EventWork_GetPtr_FN
+#undef  B2_GCTX_HIDGetPressedKeys
+#define B2_GCTX_HIDGetPressedKeys       B2_OW_HID_Pressed_FN
+#undef  B2_Field_CanOpenMenu
+#define B2_Field_CanOpenMenu            B2_OW_Field_CanMenu_FN
+#undef  B2_RTC_GetDate
+#define B2_RTC_GetDate                  B2_OW_RTC_GetDate_FN
+#undef  B2_SaveData_GetConfig
+#define B2_SaveData_GetConfig           B2_OW_SaveData_GetConfig_FN
 
-#define BB2_OW_FIELD_TICK_FN            ((fn_u32_3u32)(BB2_OW_AL6_BASE + 0x005Cu + 1u))
-#define BB2_OW_DESPAWN_SLOT_FN          ((fn_void_ptr_cptr_u32)(BB2_OW_AL6_BASE + 0x0804u + 1u))
-#define BB2_OW_WILD_ENCOUNTER_FN        ((fn_u32_6u32)(BB2_OW_AL6_BASE + 0x0990u + 1u))
+extern uint32_t BB2_OW_FIELD_TICK_SYM(uint32_t, uint32_t, uint32_t);
+extern void     BB2_OW_DESPAWN_SLOT_SYM(void*, const void*, uint32_t);
+extern uint32_t BB2_OW_WILD_ENCOUNTER_SYM(uint32_t, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t);
+#define BB2_OW_FIELD_TICK_FN            BB2_OW_FIELD_TICK_SYM
+#define BB2_OW_DESPAWN_SLOT_FN          BB2_OW_DESPAWN_SLOT_SYM
+#define BB2_OW_WILD_ENCOUNTER_FN        BB2_OW_WILD_ENCOUNTER_SYM
+extern uint32_t BB2_OW_ORIG_FIELD_TICK_SYM(uint32_t, uint32_t, uint32_t);
+extern uint32_t B2_OW_RepelInactive_SYM(void*);
 #define BB2_OW_ORIG_WILD_FN_PTR         ((const uint32_t*)(BB2_OW_AL6_BASE + 0x0AE0u))
-#define BB2_OW_ORIG_FIELD_TICK_FN       ((fn_u32_3u32)0x01FFFE5Du)
+#define BB2_OW_ORIG_FIELD_TICK_FN       BB2_OW_ORIG_FIELD_TICK_SYM
 
 static inline uint32_t is_ow_encounters_enabled(void) {
     uint16_t* cfg = bb2_get_config_ptr();
@@ -79,62 +111,94 @@ static inline uint32_t is_ow_encounters_enabled(void) {
 
 #define OW_GYOE_AUTO_UPDATE_FN   0x021B4035u
 
-typedef uint32_t (*fn_u32_ptr_ptr_u32)(void*, void*, uint32_t);
-typedef uint32_t (*fn_u32_ptr_4u32)(void*, uint32_t, uint32_t, uint32_t, uint32_t);
-typedef uint32_t (*fn_u32_3u32_ptr)(uint32_t, uint32_t, uint32_t, void*);
-typedef void     (*fn_void_2ptr_3u32)(void*, void*, uint32_t, uint32_t, uint32_t);
-typedef void*    (*fn_ptr_2ptr_2u32)(void*, void*, uint32_t, uint32_t);
-typedef void*    (*fn_ptr_ptr_u32_ptr)(void*, uint32_t, void*);
-typedef void*    (*fn_heap_alloc)(uint32_t, uint32_t, uint32_t, const void*, uint32_t);
+extern void*    B2_GFL_HeapAlloc_FN(uint32_t, uint32_t, uint32_t, const void*, uint32_t);
+extern void*    B2_G3D_ResLoad_FN(void*, uint32_t);
+extern void     B2_G3D_ResFree_FN(void*);
+extern void     B2_G3D_ResSetup_FN(void*);
+extern void*    B2_G3D_MdlCreate_FN(void*, uint32_t, void*);
+extern void     B2_G3D_MdlFree_FN(void*);
+extern void*    B2_G3D_MdlGetData_FN(void*);
+extern void*    B2_G3D_ObjCreate_FN(void*, uint32_t, uint32_t);
+extern void     B2_G3D_ObjFree_FN(void*);
+extern void     B2_G3D_SetMaterialAlpha_FN(void*, uint32_t);
+extern void*    B2_FLDEFF_GetArc_FN(void*);
+extern void     B2_GYOE_LoadVanillaModels_FN(void*);
+extern void     B2_GYOE_DelOrig_FN(void*, void*);
+extern void     B2_GYOE_CalcPosOrig_FN(void*, void*);
+extern void*    B2_Player_GetMMDL_FN(void*);
+extern uint32_t B2_MMDLSYS_SearchGridPos_FN(void*, uint32_t, uint32_t, uint32_t, uint32_t);
+extern uint32_t B2_Map_GetAttr_FN(void*, void*);
+extern uint32_t B2_MapAttr_GetBehavior_FN(uint32_t, uint32_t);
+extern uint32_t B2_FLDEFF_CheckRegist_FN(void*, uint32_t);
+extern void     B2_FLDEFF_TaskDelete_FN(void*);
+extern void*    B2_FLDEFF_GyoeCreateAuto_FN(void*, void*, uint32_t, uint32_t);
+extern uint32_t B2_Field_GetEncountZone_FN(void*, void*, void*);
+extern uint32_t B2_MMDL_CanSetAcmd_FN(void*);
+extern void     B2_MMDL_SetAcmd_FN(void*, uint32_t);
+extern void     B2_MMDL_SetWPosAll_FN(void*, const void*, uint32_t);
+extern uint32_t B2_Acmd_WalkCode_FN(uint32_t, uint32_t);
+extern uint32_t B2_PML_PersonalGetParam_FN(uint32_t, uint32_t, uint32_t);
+extern void*    B2_GameData_GetSaveData_FN(void*);
+extern void*    B2_SaveData_GetEncountSave_FN(void*);
+extern void     B2_OV36_EncCtx_Init_FN(void*, void*, uint32_t, uint32_t, uint32_t);
+extern void*    OW_GameData_GetParty_FN(void*);
+extern uint32_t BB2_OW_GET_SLOT_ACTOR_SYM(void*, void*, uint32_t);
+extern void     BB2_OW_MAP_CTX_INIT_SYM(void*, void*, void*);
+extern uint32_t BB2_OW_SPACING_SYM(uint32_t, uint32_t, uint32_t, void*);
 
-#define B2_GFL_HeapAlloc                ((fn_heap_alloc)0x0203A1FDu)
-#define B2_G3D_ResLoad                  ((fn_ptr_ptr_u32)0x02049385u)
-#define B2_G3D_ResFree                  ((fn_void_ptr)0x02049405u)
-#define B2_G3D_ResSetup                 ((fn_void_ptr)0x020494ADu)
-#define B2_G3D_MdlCreate                ((fn_ptr_ptr_u32_ptr)0x0204972Du)
-#define B2_G3D_MdlFree                  ((fn_void_ptr)0x020497D5u)
-#define B2_G3D_MdlGetData               ((fn_ptr_ptr)0x02049809u)
-#define B2_G3D_ObjCreate                ((fn_ptr_ptr_2u32)0x020498B9u)
-#define B2_G3D_ObjFree                  ((fn_void_ptr)0x02049935u)
-#define B2_G3D_SetMaterialAlpha         ((fn_void_ptr_u32)0x02068435u)
-#define B2_FLDEFF_GetArc                ((fn_ptr_ptr)0x021A3731u)
-#define B2_GYOE_LoadVanillaModels       ((fn_void_ptr)0x021B3EA9u)
-#define B2_GYOE_DelOrig                 ((fn_void_2ptr)0x021B3E95u)
-#define B2_GYOE_CalcPosOrig             ((fn_void_2ptr)0x021B41F5u)
+#define B2_GFL_HeapAlloc                B2_GFL_HeapAlloc_FN
+#define B2_G3D_ResLoad                  B2_G3D_ResLoad_FN
+#define B2_G3D_ResFree                  B2_G3D_ResFree_FN
+#define B2_G3D_ResSetup                 B2_G3D_ResSetup_FN
+#define B2_G3D_MdlCreate                B2_G3D_MdlCreate_FN
+#define B2_G3D_MdlFree                  B2_G3D_MdlFree_FN
+#define B2_G3D_MdlGetData               B2_G3D_MdlGetData_FN
+#define B2_G3D_ObjCreate                B2_G3D_ObjCreate_FN
+#define B2_G3D_ObjFree                  B2_G3D_ObjFree_FN
+#define B2_G3D_SetMaterialAlpha         B2_G3D_SetMaterialAlpha_FN
+#define B2_FLDEFF_GetArc                B2_FLDEFF_GetArc_FN
+#define B2_GYOE_LoadVanillaModels       B2_GYOE_LoadVanillaModels_FN
+#define B2_GYOE_DelOrig                 B2_GYOE_DelOrig_FN
+#define B2_GYOE_CalcPosOrig             B2_GYOE_CalcPosOrig_FN
 
 #define B2_OV36_GetPlayer(fm)           (*(void* const*)((const uint8_t*)(fm) + 0x94u))
 #define B2_OV36_GetMMDLSys(fm)          (*(void* const*)((const uint8_t*)(fm) + 0x98u))
 #define B2_OV36_GetFldEff(fm)           (*(void* const*)((const uint8_t*)(fm) + 0x9Cu))
-#define B2_Player_GetMMDL               ((fn_ptr_ptr)0x0219A6A1u)
-#define B2_MMDLSYS_SearchGridPos        ((fn_u32_ptr_4u32)0x021A278Du)
-#define B2_Map_GetAttr                  ((fn_u32_2ptr)0x021A29D1u)
-#define B2_MapAttr_GetBehavior          ((fn_u32_2u32)0x021A1B15u)
-#define B2_FLDEFF_CheckRegist           ((fn_u32_ptr_u32)0x021A3799u)
-#define B2_FLDEFF_TaskDelete            ((fn_void_ptr)0x021A3A71u)
-#define B2_FLDEFF_GyoeCreateAuto        ((fn_ptr_2ptr_2u32)0x021B3F65u)
-#define B2_Field_GetEncountZone         ((fn_u32_3ptr)0x0215E8C9u)
-#define B2_MMDL_CanSetAcmd              ((fn_u32_ptr)0x02166E45u)
-#define B2_MMDL_SetAcmd                 ((fn_void_ptr_u32)0x02166E89u)
-#define B2_MMDL_SetDir                  ((fn_void_ptr_u32)0x0216708Du)
-#define B2_Acmd_WalkCode                ((fn_u32_2u32)0x0218EFBDu)
-#define B2_PML_PersonalGetParam         ((fn_u32_3u32)0x0201EF1Du)
-#define B2_GameData_GetSaveData         ((fn_ptr_ptr)0x02017935u)
-#define B2_SaveData_GetEncountSave      ((fn_ptr_ptr)0x0200DCF1u)
+#define B2_Player_GetMMDL               B2_Player_GetMMDL_FN
+#define B2_MMDLSYS_SearchGridPos        B2_MMDLSYS_SearchGridPos_FN
+#define B2_Map_GetAttr                  B2_Map_GetAttr_FN
+#define B2_MapAttr_GetBehavior          B2_MapAttr_GetBehavior_FN
+#define B2_FLDEFF_CheckRegist           B2_FLDEFF_CheckRegist_FN
+#define B2_FLDEFF_TaskDelete            B2_FLDEFF_TaskDelete_FN
+#define B2_FLDEFF_GyoeCreateAuto        B2_FLDEFF_GyoeCreateAuto_FN
+#define B2_Field_GetEncountZone         B2_Field_GetEncountZone_FN
+#define B2_MMDL_CanSetAcmd              B2_MMDL_CanSetAcmd_FN
+#define B2_MMDL_SetAcmd                 B2_MMDL_SetAcmd_FN
+#define B2_MMDL_SetWPosAll              B2_MMDL_SetWPosAll_FN
+#define B2_Acmd_WalkCode                B2_Acmd_WalkCode_FN
+#define B2_PML_PersonalGetParam         B2_PML_PersonalGetParam_FN
+#define B2_GameData_GetSaveData         B2_GameData_GetSaveData_FN
+#define B2_SaveData_GetEncountSave      B2_SaveData_GetEncountSave_FN
 // ITCM Repel check (returns 0 if normal Repel steps > 0 OR Wii Infinite Repel 0x5011 == 1).
-#define B2_EncountSave_IsRepelInactive  ((fn_u32_ptr)0x01FFFEEDu)
-#define B2_OV36_EncCtx_Init             ((fn_void_2ptr_3u32)0x021A0A1Du)
+#define B2_EncountSave_IsRepelInactive  B2_OW_RepelInactive_SYM
+#define B2_OV36_EncCtx_Init             B2_OV36_EncCtx_Init_FN
 // GameData party getter (stub at 0x0201735C jumps to the Collection's handler); same as capture_swap.c.
-#define OW_GameData_GetParty            ((fn_ptr_ptr)0x0201735Du)
+#define OW_GameData_GetParty            OW_GameData_GetParty_FN
 
-#define BB2_OW_GET_SLOT_ACTOR_FN        ((fn_u32_ptr_ptr_u32)(BB2_OW_AL6_BASE + 0x0820u + 1u))
-#define BB2_OW_MAP_CTX_INIT_FN          ((fn_void_3ptr)(BB2_OW_AL6_BASE + 0x0C3Cu + 1u))
-#define BB2_OW_SPACING_FN               ((fn_u32_3u32_ptr)(BB2_OW_AL6_BASE + 0x0C90u + 1u))
+#define BB2_OW_GET_SLOT_ACTOR_FN        BB2_OW_GET_SLOT_ACTOR_SYM
+#define BB2_OW_MAP_CTX_INIT_FN          BB2_OW_MAP_CTX_INIT_SYM
+#define BB2_OW_SPACING_FN               BB2_OW_SPACING_SYM
+
+#define OW_AFLAG_READY           0x80u
+#define OW_AFLAG_WANT_HOLD       0x40u
+#define OW_AFLAG_DIR_SHIFT       4u
+#define OW_AFLAG_HOLD_MASK       0x0Fu
 
 static struct {
     uint32_t field;
     uint16_t cooldown;
     uint8_t  aBuf;                   // +0x06: buffered A-press ticks across step/turn
-    uint8_t  aReady;                 // +0x07: 1 when A-interact is active on this tick
+    uint8_t  aFlags;                 // +0x07: b7=aReady, b6=wantHold, b5..4=aimDir, b3..0=holdSlot
     uint8_t  state[OW_SLOT_COUNT];   // +0x08: [7:3] 5-bit PID spawn tag (0=empty), [2:0] OW_AGGRO_*
     uint8_t  wait[OW_SLOT_COUNT];    // +0x14: ticks remaining in grace / notice / step / search
     void*    mark[OW_SLOT_COUNT];    // +0x20: live GYOE_AUTO FLDEFF_TASK* per slot
@@ -263,6 +327,7 @@ void c_hook_ow_spawn_enc_init(uint8_t* encCtx, void* gameData, uint32_t encType,
 // Signed reaction: +sight (Chebyshev tiles) to chase, -sight to flee, 0 if unbothered.
 // Uses the spawned PokePara's PID (+0x1C) for stable per-individual courage/sight noise.
 // Under Repel, any spawn strictly lower-level than the lead refuses to chase and flees instead.
+__attribute__((noinline))
 static int32_t ow_slot_reaction(const uint8_t* slot, uint32_t leadLevel, uint32_t repelActive) {
     uint32_t tier = ow_species_temperament(*(const uint16_t*)(slot + 0x10u));
     if (tier >= 7u) return 0;
@@ -330,6 +395,17 @@ static uint32_t ow_slot_base_spe(uint32_t i, uint8_t* slot) {
 
 static const int8_t s_ow_dx[4] = { 0, 0, -1, 1 };
 static const int8_t s_ow_dz[4] = { -1, 1, 0, 0 };
+
+__attribute__((noinline))
+static void ow_keep_alive(uint8_t* mv, uint32_t frame) {
+    if ((int32_t)(*(uint32_t*)(mv + 0x00u) - frame) < 120) *(uint32_t*)(mv + 0x00u) = frame + 120u;
+    *(uint32_t*)(mv + 0x04u) = frame + 60u;
+}
+
+__attribute__((noinline))
+static void ow_try_set_acmd(void* actor, uint32_t acmd) {
+    if (B2_MMDL_CanSetAcmd(actor) != 0u) B2_MMDL_SetAcmd(actor, acmd);
+}
 
 __attribute__((noinline))
 static void ow_step_actor(uint8_t* mv, void* actor, int32_t mx, int32_t mz, uint32_t dir, uint32_t walkKind) {
@@ -491,11 +567,11 @@ void* c_hook_ow_gyoe_init(void* fldeff, uint32_t heapId) {
 __attribute__((used))
 void c_hook_ow_gyoe_del(void* fldeff, void* work) {
     if (work) {
-        uint32_t* w = (uint32_t*)work;
-        for (uint32_t k = 0u; k < 3u; ++k) {
-            if (w[(0x38u >> 2) + k]) B2_G3D_ObjFree((void*)w[(0x38u >> 2) + k]);
-            if (w[(0x44u >> 2) + k]) B2_G3D_MdlFree((void*)w[(0x44u >> 2) + k]);
-            if (w[(0x50u >> 2) + k]) B2_G3D_ResFree((void*)w[(0x50u >> 2) + k]);
+        uint32_t* p = (uint32_t*)work + (0x38u >> 2);
+        for (uint32_t k = 0u; k < 3u; ++k, ++p) {
+            if (p[0]) B2_G3D_ObjFree((void*)p[0]);
+            if (p[3]) B2_G3D_MdlFree((void*)p[3]);
+            if (p[6]) B2_G3D_ResFree((void*)p[6]);
         }
     }
     B2_GYOE_DelOrig(fldeff, work);
@@ -513,6 +589,15 @@ void c_hook_ow_gyoe_pos(uint32_t* w, int32_t* vec) {
         vec[1] -= drop;
         vec[2] += (drop >> 1);
     }
+}
+
+__attribute__((noinline))
+static void* ow_gyoe_spawn(uint32_t fieldMap, void* actor, uint32_t type) {
+    void* fldeff = B2_OV36_GetFldEff((void*)fieldMap);
+    if (fldeff && B2_FLDEFF_CheckRegist(fldeff, 4u) != 0u) {
+        return B2_FLDEFF_GyoeCreateAuto(fldeff, actor, type, 0u);
+    }
+    return (void*)0;
 }
 
 // Keep Black 2's built-in silent FLDEFF_GYOE mark (1='?', 3='...', 5=angry, 6=engage '!',
@@ -541,10 +626,7 @@ static void ow_aggro_mark(uint32_t i, uint32_t fieldMap, void* actor, uint32_t t
     }
     s_ow_aggro.mark[i] = (void*)0;
     if (type >= 8u) return;
-    void* fldeff = B2_OV36_GetFldEff((void*)fieldMap);
-    if (fldeff && B2_FLDEFF_CheckRegist(fldeff, 4u) != 0u) {
-        s_ow_aggro.mark[i] = B2_FLDEFF_GyoeCreateAuto(fldeff, actor, type, 0u);
-    }
+    s_ow_aggro.mark[i] = ow_gyoe_spawn(fieldMap, actor, type);
 }
 
 // `gameSys` is the GameSystem; `fieldMap` is the FIELDMAP the OW tick's 0x0218xxxx getters take.
@@ -555,7 +637,7 @@ static void ow_aggro_tick(uint32_t gameSys, uint32_t fieldMap) {
     if (s_ow_aggro.field != fieldMap) {
         s_ow_aggro.field = fieldMap;
         s_ow_aggro.aBuf = 0u;
-        s_ow_aggro.aReady = 0u;
+        s_ow_aggro.aFlags = 0u;
         ow_aggro_reset();
     }
 
@@ -580,6 +662,7 @@ static void ow_aggro_tick(uint32_t gameSys, uint32_t fieldMap) {
     const uint8_t* follower = ow_follower(pm);
 
     for (uint32_t i = 0u; i < OW_SLOT_COUNT; ++i) {
+        if ((s_ow_aggro.aFlags & OW_AFLAG_HOLD_MASK) == i + 1u) continue;
         uint8_t* slot = ow_slot(i);
         uint8_t* mv = ow_move(i);
         if (s_ow_aggro.wait[i] != 0u) s_ow_aggro.wait[i]--;
@@ -599,11 +682,12 @@ static void ow_aggro_tick(uint32_t gameSys, uint32_t fieldMap) {
         uint32_t h = ow_pid_hash(slot);
         uint32_t tag = (h >> 16) & 0x1Fu;
         if (tag == 0u) tag = 1u;
+        uint32_t tagBits = tag << 3;
         uint32_t rawSt = s_ow_aggro.state[i];
         uint32_t st = rawSt & 7u;
-        if ((rawSt >> 3) != tag) {
+        if ((rawSt & ~7u) != tagBits) {
             // Fresh spawn in this slot: grant a brief grace period before it can react or attack.
-            s_ow_aggro.state[i] = (uint8_t)((tag << 3) | OW_AGGRO_GRACE);
+            s_ow_aggro.state[i] = (uint8_t)(tagBits | OW_AGGRO_GRACE);
             s_ow_aggro.wait[i] = (uint8_t)OW_SPAWN_GRACE_TICKS;
             s_ow_aggro.mark[i] = (void*)0;
             s_ow_aggro.baseSpe[i] = 0u;
@@ -612,7 +696,7 @@ static void ow_aggro_tick(uint32_t gameSys, uint32_t fieldMap) {
         if (st == OW_AGGRO_GRACE) {
             if (s_ow_aggro.wait[i] != 0u) continue;
             st = OW_AGGRO_IDLE;
-            s_ow_aggro.state[i] = (uint8_t)((tag << 3) | OW_AGGRO_IDLE);
+            s_ow_aggro.state[i] = (uint8_t)(tagBits | OW_AGGRO_IDLE);
         }
 
         int32_t mx = *(const int16_t*)((const uint8_t*)actor + 0x3Cu);
@@ -629,27 +713,26 @@ static void ow_aggro_tick(uint32_t gameSys, uint32_t fieldMap) {
         if (!sees && st == OW_AGGRO_IDLE) continue;
 
         // Keep searching/active chasers and fleers from despawning or wandering off.
-        if ((int32_t)(*(uint32_t*)(mv + 0x00u) - frame) < 120) *(uint32_t*)(mv + 0x00u) = frame + 120u;
-        *(uint32_t*)(mv + 0x04u) = frame + 60u;
+        ow_keep_alive(mv, frame);
 
         if (!sees) {
             // Fleeing Pokémon relax back to idle once the player leaves their terrain/sight.
             if (st == OW_AGGRO_SPOOKED || st == OW_AGGRO_FLEEING) {
-                s_ow_aggro.state[i] = (uint8_t)((tag << 3) | OW_AGGRO_IDLE);
+                s_ow_aggro.state[i] = (uint8_t)(tagBits | OW_AGGRO_IDLE);
                 ow_aggro_mark(i, fieldMap, actor, OW_MARK_CLEAR);
                 continue;
             }
             if (st != OW_AGGRO_SEARCHING) {
-                s_ow_aggro.state[i] = (uint8_t)((tag << 3) | OW_AGGRO_SEARCHING);
+                s_ow_aggro.state[i] = (uint8_t)(tagBits | OW_AGGRO_SEARCHING);
                 s_ow_aggro.wait[i] = (uint8_t)(s_ow_tier_search_min[tier] + (((h >> 9) & 7u) * 7u));
             } else if (s_ow_aggro.wait[i] == 0u) {
-                s_ow_aggro.state[i] = (uint8_t)((tag << 3) | OW_AGGRO_IDLE);
+                s_ow_aggro.state[i] = (uint8_t)(tagBits | OW_AGGRO_IDLE);
                 ow_aggro_mark(i, fieldMap, actor, OW_MARK_CLEAR);
                 continue;
             }
             ow_aggro_mark(i, fieldMap, actor, OW_MARK_QUESTION);
-            if ((s_ow_aggro.wait[i] & 31u) == 0u && B2_MMDL_CanSetAcmd(actor) != 0u) {
-                B2_MMDL_SetAcmd(actor, ((s_ow_aggro.wait[i] >> 5) + h) & 3u);
+            if ((s_ow_aggro.wait[i] & 31u) == 0u) {
+                ow_try_set_acmd(actor, ((s_ow_aggro.wait[i] >> 5) + h) & 3u);
             }
             continue;
         }
@@ -659,11 +742,9 @@ static void ow_aggro_tick(uint32_t gameSys, uint32_t fieldMap) {
             if (st != OW_AGGRO_SPOOKED && st != OW_AGGRO_FLEEING) {
                 uint32_t noticeMin = s_ow_tier_notice_min[tier];
                 if (repelActive && noticeMin > 8u) noticeMin = 8u;
-                s_ow_aggro.state[i] = (uint8_t)((tag << 3) | OW_AGGRO_SPOOKED);
+                s_ow_aggro.state[i] = (uint8_t)(tagBits | OW_AGGRO_SPOOKED);
                 s_ow_aggro.wait[i] = (uint8_t)(noticeMin + ((h >> 6) & 7u));
-                if (B2_MMDL_CanSetAcmd(actor) != 0u) {
-                    B2_MMDL_SetAcmd(actor, ow_dir_toward((const uint8_t*)actor, pm));
-                }
+                ow_try_set_acmd(actor, ow_dir_toward((const uint8_t*)actor, pm));
                 ow_aggro_mark(i, fieldMap, actor, OW_MARK_ELLIPSIS);
                 continue;
             }
@@ -672,65 +753,80 @@ static void ow_aggro_tick(uint32_t gameSys, uint32_t fieldMap) {
                     ow_aggro_mark(i, fieldMap, actor, OW_MARK_ELLIPSIS);
                     continue;
                 }
-                s_ow_aggro.state[i] = (uint8_t)((tag << 3) | OW_AGGRO_FLEEING);
+                s_ow_aggro.state[i] = (uint8_t)(tagBits | OW_AGGRO_FLEEING);
             }
             ow_aggro_mark(i, fieldMap, actor, OW_MARK_SCARED);
-            if (s_ow_aggro.wait[i] != 0u || B2_MMDL_CanSetAcmd(actor) == 0u) continue;
-            if (ctx[3] == 0u || ctx[4] == 0u) return;
-
-            uint32_t walkKind = 16u;
-            uint8_t stepWait = ow_move_pace(tier, ow_slot_base_spe(i, slot), h, frame, 0u, &walkKind);
-            uint32_t dir = ow_flee_dir(slot, (const uint8_t*)actor, mmdlSys, ctx, pm, follower, h >> 12);
-            if (dir != 0xFFu) ow_step_actor(mv, actor, mx, mz, dir, walkKind);
-            s_ow_aggro.wait[i] = stepWait;
-            continue;
-        }
-
-        // Aggressive: show '...' while sizing up/thinking, then angry face (#163) while chasing.
-        if (st == OW_AGGRO_IDLE || st == OW_AGGRO_SPOOKED || st == OW_AGGRO_FLEEING) {
-            s_ow_aggro.state[i] = (uint8_t)((tag << 3) | OW_AGGRO_NOTICE);
-            s_ow_aggro.wait[i] = (uint8_t)(s_ow_tier_notice_min[tier] + ((h >> 6) & 7u));
-            if (B2_MMDL_CanSetAcmd(actor) != 0u) {
-                B2_MMDL_SetAcmd(actor, ow_dir_toward((const uint8_t*)actor, pm));
-            }
-            ow_aggro_mark(i, fieldMap, actor, OW_MARK_ELLIPSIS);
-            continue;
-        }
-        if (st == OW_AGGRO_NOTICE) {
-            if (s_ow_aggro.wait[i] != 0u) {
+        } else {
+            // Aggressive: show '...' while sizing up/thinking, then angry face (#163) while chasing.
+            if (st == OW_AGGRO_IDLE || st == OW_AGGRO_SPOOKED || st == OW_AGGRO_FLEEING) {
+                s_ow_aggro.state[i] = (uint8_t)(tagBits | OW_AGGRO_NOTICE);
+                s_ow_aggro.wait[i] = (uint8_t)(s_ow_tier_notice_min[tier] + ((h >> 6) & 7u));
+                ow_try_set_acmd(actor, ow_dir_toward((const uint8_t*)actor, pm));
                 ow_aggro_mark(i, fieldMap, actor, OW_MARK_ELLIPSIS);
                 continue;
             }
-            s_ow_aggro.state[i] = (uint8_t)((tag << 3) | OW_AGGRO_CHASING);
-        } else if (st == OW_AGGRO_SEARCHING) {
-            // Re-entered grass/sight while searching: resume chasing immediately without delay.
-            s_ow_aggro.state[i] = (uint8_t)((tag << 3) | OW_AGGRO_CHASING);
-            s_ow_aggro.wait[i] = 0u;
-        }
-        ow_aggro_mark(i, fieldMap, actor, OW_MARK_ANGRY);
-
-        // Next to the player or their follower: must turn to face them before pouncing.
-        const uint8_t* adj = ow_adj_target(mx, mz, pm, follower);
-        if (adj || adx + adz == 0) {
-            if (adj && B2_MMDL_CanSetAcmd(actor) != 0u) {
-                uint32_t needDir = ow_dir_toward((const uint8_t*)actor, adj);
-                if (*(const uint16_t*)((const uint8_t*)actor + 0x18u) != needDir) {
-                    B2_MMDL_SetAcmd(actor, needDir);
-                    s_ow_aggro.wait[i] = 2u;   // let the turn sprite frame settle before pounce
+            if (st == OW_AGGRO_NOTICE) {
+                if (s_ow_aggro.wait[i] != 0u) {
+                    ow_aggro_mark(i, fieldMap, actor, OW_MARK_ELLIPSIS);
+                    continue;
                 }
+                s_ow_aggro.state[i] = (uint8_t)(tagBits | OW_AGGRO_CHASING);
+            } else if (st == OW_AGGRO_SEARCHING) {
+                // Re-entered grass/sight while searching: resume chasing immediately without delay.
+                s_ow_aggro.state[i] = (uint8_t)(tagBits | OW_AGGRO_CHASING);
+                s_ow_aggro.wait[i] = 0u;
             }
-            continue;
+            ow_aggro_mark(i, fieldMap, actor, OW_MARK_ANGRY);
+
+            // Next to the player or their follower: must turn to face them before pouncing.
+            const uint8_t* adj = ow_adj_target(mx, mz, pm, follower);
+            if (adj || adx + adz == 0) {
+                if (adj && B2_MMDL_CanSetAcmd(actor) != 0u) {
+                    uint32_t needDir = ow_dir_toward((const uint8_t*)actor, adj);
+                    if (*(const uint16_t*)((const uint8_t*)actor + 0x18u) != needDir) {
+                        B2_MMDL_SetAcmd(actor, needDir);
+                        s_ow_aggro.wait[i] = 2u;   // let the turn sprite frame settle before pounce
+                    }
+                }
+                continue;
+            }
         }
         if (s_ow_aggro.wait[i] != 0u || B2_MMDL_CanSetAcmd(actor) == 0u) continue;
-
         if (ctx[3] == 0u || ctx[4] == 0u) return;
 
+        uint32_t chasing = (react >= 0) ? 1u : 0u;
         uint32_t walkKind = 16u;
-        uint8_t stepWait = ow_move_pace(tier, ow_slot_base_spe(i, slot), h, frame, 1u, &walkKind);
-        uint32_t dir = ow_path_dir(slot, (const uint8_t*)actor, mmdlSys, ctx, pm, follower);
+        uint8_t stepWait = ow_move_pace(tier, ow_slot_base_spe(i, slot), h, frame, chasing, &walkKind);
+        uint32_t dir = chasing
+            ? ow_path_dir(slot, (const uint8_t*)actor, mmdlSys, ctx, pm, follower)
+            : ow_flee_dir(slot, (const uint8_t*)actor, mmdlSys, ctx, pm, follower, h >> 12);
         if (dir != 0xFFu) ow_step_actor(mv, actor, mx, mz, dir, walkKind);
         s_ow_aggro.wait[i] = stepWait;
     }
+}
+
+// Cancel any active walk/turn action command on an overworld encounter actor,
+// snap it onto grid tile tgt[0..2] preserving world height, stop its walk anim,
+// and turn it to face `faceDir` so it stays planted on the interacted tile.
+__attribute__((noinline))
+static void ow_halt_slot_on_tile(uint8_t* slot, uint8_t* mv, const int16_t tgt[3], uint16_t faceDir) {
+    uint8_t* actor = *(uint8_t* const*)slot;
+    int16_t tx = tgt[0], ty = tgt[1], tz = tgt[2];
+    int32_t pos[3];
+    pos[0] = ow_interact_tile_center_fx32(tx);
+    pos[1] = *(const int32_t*)(actor + 0x48u);
+    pos[2] = ow_interact_tile_center_fx32(tz);
+    B2_MMDL_SetWPosAll(actor, pos, faceDir);
+    *(uint16_t*)(actor + 0x1Au) = faceDir;
+    *(uint16_t*)(actor + 0x2Au) = 0u;
+    *(int16_t*)(slot + 0x08u) = tx;
+    *(int16_t*)(slot + 0x0Au) = ty;
+    *(int16_t*)(slot + 0x0Cu) = tz;
+    uint32_t xz = ((uint32_t)(uint16_t)tz << 16) | (uint16_t)tx;
+    *(uint32_t*)(mv + 0x08u) = xz;
+    *(uint32_t*)(mv + 0x0Cu) = xz;
+    mv[0x10u] = (uint8_t)(faceDir & 3u);
+    mv[0x11u] = 0u;
 }
 
 // Highlight combat start: immediately delete all slots' overhead marks (FLDEFF_Update pauses
@@ -751,46 +847,16 @@ static void ow_combat_start_mark(uint8_t* slot, const uint8_t* frame, uint32_t p
     }
     s_ow_aggro.cooldown = (uint16_t)OW_AGGRO_COOLDOWN;
     s_ow_aggro.aBuf = 0u;
-    s_ow_aggro.aReady = 0u;
+    s_ow_aggro.aFlags = 0u;
     ow_aggro_reset();
 
     void* markActor = (playerAttack && pm) ? pm : actor;
     if (!markActor) return;
-    if (playerAttack && actor && pm) {
-        B2_MMDL_SetDir(actor, ow_opposite_dir(*(const uint16_t*)((const uint8_t*)pm + 0x18u)));
-    }
-    void* fldeff = B2_OV36_GetFldEff((void*)fieldMap);
-    if (fldeff && B2_FLDEFF_CheckRegist(fldeff, 4u) != 0u) {
-        B2_FLDEFF_GyoeCreateAuto(fldeff, markActor, playerAttack ? OW_MARK_EXCLAIM : OW_MARK_ENGAGE, 0u);
-    }
+    ow_gyoe_spawn(fieldMap, markActor, playerAttack ? OW_MARK_EXCLAIM : OW_MARK_ENGAGE);
 }
 
-// Replaces the original "player bumped into this encounter" test inside the OW tick.
-// `frame` is the tick's stack frame: +0x54 player MMDL, +0x58 FIELDMAP, +0x60 bump flag,
-// +0x68/+0x6C/+0x70 player front tile z/layer/x.
-__attribute__((used))
-uint32_t c_hook_ow_bump_check(uint8_t* slot, const uint8_t* frame) {
-    uint32_t i = 0u;
-    while (i < OW_SLOT_COUNT && ow_slot(i) != slot) ++i;
-
-    if (*(const uint32_t*)(frame + 0x60u) != 0u || s_ow_aggro.aReady != 0u) {
-        const uint8_t* act = *(const uint8_t* const*)slot;
-        uint32_t isMoving = (act != (const uint8_t*)0 && i < OW_SLOT_COUNT && ow_move(i)[0x11u] != 0u) ? 1u : 0u;
-        int16_t gx = *(const int16_t*)(slot + 0x08u);
-        int16_t gy = *(const int16_t*)(slot + 0x0Au);
-        int16_t gz = *(const int16_t*)(slot + 0x0Cu);
-        int16_t ix = isMoving ? *(const int16_t*)(act + 0x36u) : gx;
-        int16_t iy = isMoving ? *(const int16_t*)(act + 0x38u) : gy;
-        int16_t iz = isMoving ? *(const int16_t*)(act + 0x3Au) : gz;
-        if (ow_interact_tile_match(*(const int16_t*)(frame + 0x70u),
-                                   *(const int16_t*)(frame + 0x6Cu),
-                                   *(const int16_t*)(frame + 0x68u),
-                                   gx, gy, gz, isMoving, ix, iy, iz) != 0u) {
-            ow_combat_start_mark(slot, frame, 1u);
-            return 1u;
-        }
-    }
-
+__attribute__((noinline))
+static uint32_t ow_pounce_check(uint8_t* slot, const uint8_t* frame, uint32_t i) {
     if (s_ow_aggro.cooldown != 0u) return 0u;
     if (i >= OW_SLOT_COUNT) return 0u;
     if ((s_ow_aggro.state[i] & 7u) != OW_AGGRO_CHASING || s_ow_aggro.wait[i] != 0u) return 0u;
@@ -817,6 +883,61 @@ uint32_t c_hook_ow_bump_check(uint8_t* slot, const uint8_t* frame) {
     return 1u;
 }
 
+// Replaces the original "player bumped into this encounter" test inside the OW tick.
+// `frame` is the tick's stack frame: +0x54 player MMDL, +0x58 FIELDMAP, +0x60 bump flag,
+// +0x68/+0x6C/+0x70 player front tile z/layer/x.
+__attribute__((used))
+uint32_t c_hook_ow_bump_check(uint8_t* slot, const uint8_t* frame) {
+    if (*(const uint32_t*)(frame + 0x4Cu) != 0u) return 0u;
+    uint32_t i = 0u;
+    while (i < OW_SLOT_COUNT && ow_slot(i) != slot) ++i;
+
+    uint32_t flags = s_ow_aggro.aFlags;
+    uint32_t immediate = ((flags & OW_AFLAG_READY) != 0u) ? 1u : 0u;
+    uint32_t wantHold  = (!immediate && (flags & OW_AFLAG_WANT_HOLD) != 0u &&
+                          (flags & OW_AFLAG_HOLD_MASK) == 0u) ? 1u : 0u;
+    if (immediate || wantHold) {
+        uint8_t* act = *(uint8_t* const*)slot;
+        const uint8_t* pm = *(const uint8_t* const*)(frame + 0x54u);
+        if (act && pm && i < OW_SLOT_COUNT) {
+            int16_t tgt[3];
+            uint16_t aimDir;
+            if (immediate) {
+                tgt[0] = *(const int16_t*)(frame + 0x70u);
+                tgt[1] = *(const int16_t*)(frame + 0x6Cu);
+                tgt[2] = *(const int16_t*)(frame + 0x68u);
+                aimDir = *(const uint16_t*)(pm + 0x18u);
+            } else {
+                aimDir = (uint16_t)((flags >> OW_AFLAG_DIR_SHIFT) & 3u);
+                ow_interact_front_tile(*(const int16_t*)(pm + 0x3Cu),
+                                       *(const int16_t*)(pm + 0x3Eu),
+                                       *(const int16_t*)(pm + 0x40u),
+                                       aimDir, &tgt[0], &tgt[1], &tgt[2]);
+            }
+            uint8_t* mv = ow_move(i);
+            uint32_t isMoving = (mv[0x11u] != 0u) ? 1u : 0u;
+            if (ow_interact_tile_rank(tgt[0], tgt[1], tgt[2],
+                                      *(const int16_t*)(slot + 0x08u),
+                                      *(const int16_t*)(slot + 0x0Au),
+                                      *(const int16_t*)(slot + 0x0Cu),
+                                      isMoving,
+                                      *(const int16_t*)(act + 0x36u),
+                                      *(const int16_t*)(act + 0x38u),
+                                      *(const int16_t*)(act + 0x3Au)) != 0u) {
+                ow_halt_slot_on_tile(slot, mv, tgt, ow_opposite_dir(aimDir));
+                if (immediate) {
+                    ow_combat_start_mark(slot, frame, 1u);
+                    return 1u;
+                }
+                ow_keep_alive(mv, *OW_FRAME_PTR);
+                s_ow_aggro.aFlags = (uint8_t)((flags & ~OW_AFLAG_HOLD_MASK) | (i + 1u));
+                return 0u;
+            }
+        }
+    }
+    return ow_pounce_check(slot, frame, i);
+}
+
 // --- 1b. Overworld Encounters Settings Toggle Runtime Gates (OV 36) ---
 
 __attribute__((used))
@@ -830,15 +951,24 @@ uint32_t c_hook_ow_field_tick(uint32_t a0, uint32_t a1, uint32_t a2) {
         uint16_t moveDir = *(const uint16_t*)(work + 0x30u);
         uint32_t vanillaA = (*(const uint32_t*)(work + 0x3Cu) & 1u);
         uint32_t pendingTurn = (moveDir <= 3u && moveDir != (faceDir & 3u)) ? 1u : 0u;
-        s_ow_aggro.aReady = (uint8_t)ow_interact_a_step(rawA, vanillaA, moveStatus, observeStatus,
-                                                        pendingTurn, &s_ow_aggro.aBuf);
+        uint32_t aReady = ow_interact_a_step(rawA, vanillaA, moveStatus, observeStatus,
+                                             pendingTurn, &s_ow_aggro.aBuf);
+        uint32_t hold = (s_ow_aggro.aBuf != 0u) ? (s_ow_aggro.aFlags & OW_AFLAG_HOLD_MASK) : 0u;
+        if (aReady != 0u) {
+            s_ow_aggro.aFlags = (uint8_t)(OW_AFLAG_READY | hold);
+        } else if (rawA != 0u && s_ow_aggro.aBuf != 0u) {
+            uint16_t aimDir = ow_interact_target_dir(faceDir, moveDir, pendingTurn);
+            s_ow_aggro.aFlags = (uint8_t)(OW_AFLAG_WANT_HOLD | (aimDir << OW_AFLAG_DIR_SHIFT));
+        } else {
+            s_ow_aggro.aFlags = (uint8_t)hold;
+        }
         uint32_t ev = BB2_OW_FIELD_TICK_FN(a0, a1, a2);
-        s_ow_aggro.aReady = 0u;
+        s_ow_aggro.aFlags &= (uint8_t)(s_ow_aggro.aBuf != 0u ? OW_AFLAG_HOLD_MASK : 0u);
         if (ev == 0u) ow_aggro_tick(a1, a2);
         return ev;
     }
     s_ow_aggro.aBuf = 0u;
-    s_ow_aggro.aReady = 0u;
+    s_ow_aggro.aFlags = 0u;
     volatile uint32_t* bss_field = (volatile uint32_t*)BB2_OW_BSS_BASE;
     if (*bss_field != 0u) {
         if (*bss_field == a2) {
@@ -873,15 +1003,15 @@ uint32_t c_hook_ow_wild_encounter(uint32_t a0, uint32_t a1, uint32_t a2, uint32_
 __attribute__((used))
 void c_hook_actor_save_save(void* system, void* save) {
     // ARM9 0x0200FC06 copies zone +0x0A to +0x10 and model +0x0C to +0x12.
-    ((fn_actor_init)0x0200FB5Du)(save);
+    B2_ActorSave_Init_FN(save);
     uint32_t index = 0u;
     void* actor = (void*)0;
     uint8_t* entry = (uint8_t*)save;
-    while (((fn_actor_iter_save)0x0200FDD9u)(system, &actor, &index) == 1u) {
+    while (B2_ActorSave_IterSave_FN(system, &actor, &index) == 1u) {
         uint32_t moveFlags = *(const uint32_t*)((const uint8_t*)actor + 4u);
         uint16_t modelId   = *(const uint16_t*)((const uint8_t*)actor + 0x0Cu);
         if ((moveFlags & 0x00100000u) == 0u && (modelId & 0xF000u) != 0xE000u) {
-            ((fn_actor_save_one)0x0200FBE5u)(actor, entry);
+            B2_ActorSave_SaveOne_FN(actor, entry);
             entry += 0x50u;
         }
     }
@@ -894,8 +1024,8 @@ void c_hook_actor_save_load(void* system, void* save) {
         uint32_t flags   = *(const uint32_t*)(entry + 0u);
         uint16_t modelId = *(const uint16_t*)(entry + 0x12u);
         if ((flags & 1u) != 0u && (modelId & 0xF000u) != 0xE000u) {
-            void* actor = ((fn_actor_iter_load)0x0200FE11u)(system);
-            ((fn_actor_load_one)0x0200FC85u)(actor, entry, system);
+            void* actor = B2_ActorSave_IterLoad_FN(system);
+            B2_ActorSave_LoadOne_FN(actor, entry, system);
         }
     }
     *(uint16_t*)((uint8_t*)system + 6u) = 64u;
