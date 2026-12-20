@@ -60,7 +60,6 @@ extern void NitroPort_Gx3dDrainStats(uint32_t *drains, uint64_t *micros);
 
 uint8_t NitroPort_IoReg[0x1000];
 volatile uint32_t NitroPort_VBlankSerial;
-const char *volatile NitroPort_Where[8];
 void NitroPort_Log(const char *fmt, ...) { (void)fmt; }
 uint64_t NitroPortPlatform_Nanoseconds(void) { return 0; }
 uint64_t NitroPortPlatform_Ticks(void) { return 0; }
@@ -194,7 +193,7 @@ int main(void) {
 """)
             binary = src / 'test_sync'
             subprocess.run([
-                'cc', '-std=c11', '-O2', '-Wall',
+                'cc', '-std=c11', '-O2', '-fno-common', '-Wall',
                 '-Wno-unused-function', '-Wno-unused-variable', '-Wno-unused-but-set-variable',
                 '-I' + str(src / 'port/nitro/include'),
                 '-I' + str(ROOT / '3ds_port/nitro/include'),
