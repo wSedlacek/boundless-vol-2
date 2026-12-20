@@ -2006,6 +2006,18 @@ uint32_t Hook_AI_Op81_IfTargetIsAlly(void* vm, uint8_t* ai) {
                 }
             }
         }
+    } else if (ai[0x45] == 0 && atkSide == defSide && (*(uint32_t*)(ai + 0x40) & 0x80u) == 0u) {
+        // Without Double/Multi Battle AI (0x80 / a/1/6/9[7]), scripts 0..2 all skip ally targets
+        // and leave selectable moves at score 100, which passes OV170's `< 100` ally filter.
+        uint32_t moveId = (uint32_t)(*(uint16_t*)(ai + 2));
+        uint32_t slot = (uint32_t)ai[1];
+        if (slot < 4 && moveId && is_opponent_targeting_move(moveId)) {
+            int32_t* scorePtr = (int32_t*)(ai + 4 + slot * 4);
+            const int32_t* initial = (const int32_t*)(ai + 0x14);
+            if (initial[slot] > 0 && *scorePtr > 0) {
+                *scorePtr = bai_apply_immunity_score_penalty(*scorePtr, 1);
+            }
+        }
     }
 
     B2_AIConditionalJump(vm, 2 /* EQ */, (int32_t)atkSide, (int32_t)defSide, jumpOff);

@@ -117,6 +117,7 @@ def validate_all(rom: ndspy.rom.NintendoDSRom | None = None, *, balance_report: 
     n085 = ndspy.narc.NARC(rom.files[rom.filenames.idOf('a/0/8/5')])
     n091 = ndspy.narc.NARC(rom.files[rom.filenames.idOf('a/0/9/1')])
     base_n091_fmts = {i: n091.files[i][2] for i in range(len(n091.files)) if len(n091.files[i]) >= 3}
+    base_n091_ai = {i: struct.unpack_from('<I', n091.files[i], 12)[0] for i in range(len(n091.files)) if len(n091.files[i]) >= 16}
     n092 = ndspy.narc.NARC(rom.files[rom.filenames.idOf('a/0/9/2')])
     n127 = ndspy.narc.NARC(rom.files[rom.filenames.idOf('a/1/2/7')])
     base_n127_files = [bytes(f) for f in n127.files]
@@ -1609,10 +1610,11 @@ def validate_all(rom: ndspy.rom.NintendoDSRom | None = None, *, balance_report: 
             errors.append(f"[Law 4f Party Size] Double trainer tr_{tid} ({tr_obj.get('name')}) has only {mons_cnt_f} Pokémon (min 2)!")
         if rf_id in (2, 3) and mons_cnt_f < 3:
             errors.append(f"[Law 4f Party Size] Triple/Rotation trainer tr_{tid} ({tr_obj.get('name')}) has only {mons_cnt_f} Pokémon (min 3)!")
-        if rf_id in (1, 2):
+        base_ai = base_n091_ai.get(tid, 0)
+        if rf_id in (1, 2) or (base_ai & 0x80):
             tr_ai_f = int(tr_obj.get('ai_flags', 0x87))
             if (tr_ai_f & 0x80) == 0:
-                errors.append(f"[Law 4f Multi-Battle AI] Double/Triple trainer tr_{tid} ({tr_obj.get('name')}) missing 0x80 multi-battle AI flag (got {tr_ai_f:#x})!")
+                errors.append(f"[Law 4f Multi-Battle AI] Multi/Double/Triple trainer tr_{tid} ({tr_obj.get('name')}) missing 0x80 multi-battle AI flag (got {tr_ai_f:#x})!")
         mons = tr_obj.get('pokemon', [])
         team_mvs = {norm_key(m) for p in mons for m in p.get('moves', [])}
         resolved_abs = [_effective_ability_nk(p, tid) for p in mons]

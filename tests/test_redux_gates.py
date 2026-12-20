@@ -1170,7 +1170,7 @@ class TestReduxGates(unittest.TestCase):
         e2 = self._validate_with_override('trainers_unova.json', mut_rot_to_dbl)
         self.assertTrue(any('[Law 4f Battle Format]' in x and '385' in x for x in e2))
 
-        # 3. Dropping 0x80 multi-battle AI flag on Triple tr_384 -> rejected by Law 4f Multi-Battle AI!
+        # 3. Dropping 0x80 multi-battle AI flag on Triple tr_384 or Single-format multi-battle partner tr_589 -> rejected by Law 4f Multi-Battle AI!
         def mut_drop_ai80(u):
             for t in u['trainers']:
                 if t['id'] == 384:
@@ -1178,6 +1178,14 @@ class TestReduxGates(unittest.TestCase):
                     break
         e3 = self._validate_with_override('trainers_unova.json', mut_drop_ai80)
         self.assertTrue(any('[Law 4f Multi-Battle AI]' in x and '384' in x for x in e3))
+
+        def mut_drop_partner_ai80(u):
+            for t in u['trainers']:
+                if t['id'] == 589:
+                    t['ai_flags'] = 7
+                    break
+        e3b = self._validate_with_override('trainers_unova.json', mut_drop_partner_ai80)
+        self.assertTrue(any('[Law 4f Multi-Battle AI]' in x and '589' in x for x in e3b))
 
         # 4. Removing '(on Challenge)' qualifier from Grimsley's Sucker Punch on Plaza Statue -> rejected by Law 2b Briefing Mode!
         def mut_statue_mode(d):

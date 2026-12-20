@@ -1192,9 +1192,10 @@ def main():
                     assert h[3] >= 2, f'Redux Double trainer tr_{tid} has only {h[3]} mons (min 2)!'
                 elif btype in (2, 3):
                     assert h[3] >= 3, f'Redux Triple/Rotation trainer tr_{tid} has only {h[3]} mons (min 3)!'
-                if btype in (1, 2):
+                base_ai = struct.unpack_from('<I', n091_base.files[tid], 12)[0] if (tid < len(n091_base.files) and len(n091_base.files[tid]) >= 16) else 0
+                if btype in (1, 2) or (base_ai & 0x80):
                     ai_val = struct.unpack_from('<I', h, 12)[0]
-                    assert (ai_val & 0x80) != 0, f'Redux Double/Triple trainer tr_{tid} missing 0x80 AI flag ({ai_val:#x})!'
+                    assert (ai_val & 0x80) != 0, f'Redux Multi/Double/Triple trainer tr_{tid} missing 0x80 AI flag ({ai_val:#x})!'
             assert bytes(h) == bytes(n091_exp.files[tid]), f'Redux trainer header a/0/9/1[{tid}] mismatch!'
             if len(h) >= 4 and h[3] > 0:
                 fmt = h[0]
