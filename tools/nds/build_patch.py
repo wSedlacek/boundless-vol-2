@@ -898,15 +898,28 @@ def build_select_quick_menu_script(orig_1244: bytes) -> bytes:
         fixups.append((len(buf), target))
         emit(b'\x00\x00\x00\x00')
 
+    def set_cursor_row(tag: str, row_with_pc: int) -> None:
+        # Row index shifts up by 1 when Portable PC is hidden (party count == 0)
+        cmp_var(0x8027, 0); jump_eq(f'{tag}_cur_nopc')
+        set_var(0x8026, row_with_pc); jump(f'{tag}_cur_done')
+        label(f'{tag}_cur_nopc')
+        set_var(0x8026, row_with_pc - 1)
+        label(f'{tag}_cur_done')
+
     # Entry of script 10091
-    emit(struct.pack('<H', 0x002E))  # LockAll
-    set_var(0x8026, 0)               # main menu initial cursor = 0
+    emit(struct.pack('<H', 0x002E))                   # LockAll
+    emit(struct.pack('<HHH', 0x0103, 0x8027, 0))      # PokemonPartyGetCount(0x8027, POKEMON_PARTY_COUNT_ALL)
+    emit(struct.pack('<HHH', 0x0025, 0x0963, 0x8028)) # FlagGet(EVENT_FLAG_RUNNING_SHOES, 0x8028)
+    set_var(0x8026, 0)                                # main menu initial cursor = 0
 
     label('main_loop')
     msg(42)                          # "Quick Menu — What would you like to use?"
-    set_var(0x8025, 0)               # result var
+    set_var(0x8025, 3)               # default result = Close
     list_create(0x8026, 0x8025)
+    # Hide Portable PC until the player has at least one Pokemon in their party
+    cmp_var(0x8027, 0); jump_eq('pc_lbl_done')
     list_add(43, 0)                  # 0: Portable PC
+    label('pc_lbl_done')
 
     # Dynamic Season label from EventWork 0x5014 (0=Auto, 1=Spring, 2=Summer, 3=Autumn, 4=Winter)
     cmp_var(0x5014, 1); jump_eq('s_lbl_1')
@@ -926,7 +939,8 @@ def build_select_quick_menu_script(orig_1244: bytes) -> bytes:
     label('dc_lbl_real'); list_add(60, 4)
     label('dc_lbl_done')
 
-    # Dynamic Auto Run label from EventWork 0x500F (0=OFF, 1=ON)
+    # Dynamic Auto Run label (shown only after obtaining Running Shoes: flag 0x0963)
+    cmp_var(0x8028, 0); jump_eq('ar_lbl_done')
     cmp_var(0x500F, 1); jump_eq('ar_lbl_on')
     list_add(49, 2); jump('ar_lbl_done')
     label('ar_lbl_on'); list_add(50, 2)
@@ -951,28 +965,39 @@ def build_select_quick_menu_script(orig_1244: bytes) -> bytes:
     jump('do_close')                 # Close (3) or B-cancel (0xFFFE)
 
     label('toggle_daycycle')
-    set_var(0x8026, 2)
+    set_cursor_row('dc', 2)
     cmp_var(0x5015, 1); jump_eq('dc_turn_1h')
     set_var(0x5015, 1); jump('main_loop')
     label('dc_turn_1h')
     set_var(0x5015, 0); jump('main_loop')
 
     label('toggle_autorun')
-    set_var(0x8026, 3)
+    set_cursor_row('ar', 3)
     cmp_var(0x500F, 1); jump_eq('ar_turn_off')
     set_var(0x500F, 1); jump('main_loop')
     label('ar_turn_off')
     set_var(0x500F, 0); jump('main_loop')
 
     label('toggle_infrepel')
-    set_var(0x8026, 4)
+    # Row index = 2 (Season + Day Cycle) + (has_pc != 0) + (has_shoes != 0)
+    cmp_var(0x8027, 0); jump_eq('ir_cur_nopc')
+    cmp_var(0x8028, 0); jump_eq('ir_cur_pc_noshoes')
+    set_var(0x8026, 4); jump('ir_cur_done')
+    label('ir_cur_pc_noshoes')
+    set_var(0x8026, 3); jump('ir_cur_done')
+    label('ir_cur_nopc')
+    cmp_var(0x8028, 0); jump_eq('ir_cur_nopc_noshoes')
+    set_var(0x8026, 3); jump('ir_cur_done')
+    label('ir_cur_nopc_noshoes')
+    set_var(0x8026, 2)
+    label('ir_cur_done')
     cmp_var(0x5011, 1); jump_eq('ir_turn_off')
     set_var(0x5011, 1); jump('main_loop')
     label('ir_turn_off')
     set_var(0x5011, 0); jump('main_loop')
 
     label('season_menu')
-    set_var(0x8026, 1)
+    set_cursor_row('season', 1)
     set_var(0x8024, 0)
     msg(52)                          # "Choose a season (applies on next area change)."
     set_var(0x8025, 0)
@@ -1000,6 +1025,8 @@ def build_select_quick_menu_script(orig_1244: bytes) -> bytes:
 
     label('do_close')
     set_var(0x8026, 0)
+    set_var(0x8027, 0)
+    set_var(0x8028, 0)
     emit(struct.pack('<HHH', 0x0030, 0x002F, 0x0002))  # CloseWait, UnlockAll, End
 
     # Resolve all relative 32-bit jump offsets

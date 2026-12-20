@@ -1,5 +1,5 @@
 diff --git a/include/field/event/event_proc_link.h b/include/field/event/event_proc_link.h
-index e7f1321..4024276 100644
+index e7f1321..55d9f14 100644
 --- a/include/field/event/event_proc_link.h
 +++ b/include/field/event/event_proc_link.h
 @@ -62,6 +62,9 @@ enum {
@@ -1418,7 +1418,7 @@ index 2aaf15a..08f152b 100644
  
  void *EventMapChange_DSProtNop(void *arg0, void *arg1) {
 diff --git a/src/field/event/event_proc_link.c b/src/field/event/event_proc_link.c
-index b468409..d000761 100644
+index b468409..6ac83fb 100644
 --- a/src/field/event/event_proc_link.c
 +++ b/src/field/event/event_proc_link.c
 @@ -40,6 +40,110 @@
@@ -1950,7 +1950,7 @@ index 88884f6..9028554 100644
      FieldPlayer_UpdateRailMovement(controller->player, pressedKeys, heldKeys);
  }
 diff --git a/src/field/map/map_event.c b/src/field/map/map_event.c
-index ed6ecf6..f262591 100644
+index ed6ecf6..6fd56fa 100644
 --- a/src/field/map/map_event.c
 +++ b/src/field/map/map_event.c
 @@ -13,7 +13,14 @@
@@ -2047,13 +2047,12 @@ index ed6ecf6..f262591 100644
          if (scriptId != SCRIPT_ID_NONE) {
              return EventScriptCall_Create(gsys, scriptId, NULL, work.heapId);
          }
-@@ -361,6 +410,18 @@ static GameEvent *FieldEventProvider_Grid_CheckForEvent(GameSystem *gsys, Field
+@@ -361,6 +410,17 @@ static GameEvent *FieldEventProvider_Grid_CheckForEvent(GameSystem *gsys, Field
          if (event != NULL) {
              return event;
          }
 +        if ((work.pressed & PAD_BUTTON_SELECT) && GFL_WipeIsFinished() &&
-+            FieldSubscreen_GetScreenID(Field_GetSubscreen(field)) != 6 &&
-+            PokemonParty_GetPkmCount(GameData_GetParty(work.gameData)) > 0) {
++            FieldSubscreen_GetScreenID(Field_GetSubscreen(field)) != 6) {
 +            /* Layer 1 Vol. I SELECT Quick Menu (Portable PC / Season Override / Auto Run / Auto Fast Forward) */
 +            GameEvent *selectEvent = EventScriptCall_Create(gsys, 10091, NULL, work.heapId);
 +#if defined(SDK_PORT_3DS)
@@ -2066,7 +2065,7 @@ index ed6ecf6..f262591 100644
      }
      if (work.directionHeld) {
          event = CheckWallWarpEvent(&work, gsys, field);
-@@ -563,7 +624,7 @@ static GameEvent *FieldEventProvider_NoGrid_CheckForEvent(GameSystem *gsys, Fiel
+@@ -563,7 +623,7 @@ static GameEvent *FieldEventProvider_NoGrid_CheckForEvent(GameSystem *gsys, Fiel
              return event;
          }
      }
@@ -2075,14 +2074,13 @@ index ed6ecf6..f262591 100644
      if (event != NULL) {
          return event;
      }
-@@ -591,6 +652,19 @@ static GameEvent *FieldEventProvider_NoGrid_CheckForEvent(GameSystem *gsys, Fiel
+@@ -591,6 +651,18 @@ static GameEvent *FieldEventProvider_NoGrid_CheckForEvent(GameSystem *gsys, Fiel
              return EventScriptCall_Create(gsys, scriptId, NULL, work.heapId);
          }
      }
 +    if ((work.observeStatus == PLAYER_OBSERVE_END || work.observeStatus == PLAYER_OBSERVE_NONE) &&
 +        (work.pressed & PAD_BUTTON_SELECT) && GFL_WipeIsFinished() &&
-+        FieldSubscreen_GetScreenID(Field_GetSubscreen(field)) != 6 &&
-+        PokemonParty_GetPkmCount(GameData_GetParty(work.gameData)) > 0) {
++        FieldSubscreen_GetScreenID(Field_GetSubscreen(field)) != 6) {
 +        /* Layer 1 Vol. I SELECT Quick Menu on No-Grid (Rail) maps */
 +        GameEvent *selectEvent = EventScriptCall_Create(gsys, 10091, NULL, work.heapId);
 +#if defined(SDK_PORT_3DS)
@@ -2095,7 +2093,7 @@ index ed6ecf6..f262591 100644
      if (work.directionHeld) {
          if (!CanMoveOnRail(Field_GetPlayer(field), &work)) {
              event = CheckRailWallWarpEvent(&work, gsys, field, &frontPosition);
-@@ -723,6 +797,9 @@ static void StopXtransceiverRinging(GameSystem *gsys, Field *field) {
+@@ -723,6 +795,9 @@ static void StopXtransceiverRinging(GameSystem *gsys, Field *field) {
  
  static void GameData_UpdateGlobalStepCounter(GameData *gameData) {
      int steps;
@@ -2105,7 +2103,7 @@ index ed6ecf6..f262591 100644
  
      RecordAddOne(GameData_GetRecords(gameData), 0);
      steps = getCurrentStepTotal(gameData) + 1;
-@@ -730,6 +807,30 @@ static void GameData_UpdateGlobalStepCounter(GameData *gameData) {
+@@ -730,6 +805,30 @@ static void GameData_UpdateGlobalStepCounter(GameData *gameData) {
          steps = 0;
      }
      setCurrentStepTotal(gameData, steps);
@@ -2136,7 +2134,7 @@ index ed6ecf6..f262591 100644
  }
  
  static void GameData_UpdateUserStepCounter(GameData *gameData) {
-@@ -751,6 +852,28 @@ static GameEvent *CheckReserveEventScriptCall(FieldInteractWork *work) {
+@@ -751,6 +850,28 @@ static GameEvent *CheckReserveEventScriptCall(FieldInteractWork *work) {
      if (event != NULL) {
          return event;
      }
@@ -2165,7 +2163,7 @@ index ed6ecf6..f262591 100644
      return NULL;
  }
  
-@@ -774,6 +897,9 @@ static GameEvent *CheckTriggerScriptEvent(FieldInteractWork *work, u16 dir) {
+@@ -774,6 +895,9 @@ static GameEvent *CheckTriggerScriptEvent(FieldInteractWork *work, u16 dir) {
          return NULL;
      }
      scriptId = GetTriggerSCRIDAtPositionGrid(work->eventData, eventWork, &pos, dir);
@@ -2175,7 +2173,7 @@ index ed6ecf6..f262591 100644
      if (scriptId != SCRIPT_ID_NONE) {
          return EventScriptCall_Create(work->gsys, scriptId, NULL, work->heapId);
      }
-@@ -1052,11 +1178,9 @@ static void hollowSet(GameData *gameData) {
+@@ -1052,11 +1176,9 @@ static void hollowSet(GameData *gameData) {
      if (steps % HIDDEN_HOLLOW_STEPS == 0) {
          for (i = 0; i < HIDDEN_HOLLOW_COUNT; i++) {
              if (!isHollowFilled(rivalData, i)) {
@@ -2190,7 +2188,7 @@ index ed6ecf6..f262591 100644
              }
          }
      }
-@@ -1069,11 +1193,12 @@ static GameEvent *CheckPhenomenonEvent(Field *field, GameSystem *gsys, GameData
+@@ -1069,11 +1191,12 @@ static GameEvent *CheckPhenomenonEvent(Field *field, GameSystem *gsys, GameData
      // The original reads the save and drops it
      GameData_GetSaveControl(gameData);
      system = Field_GetEncounterSystem(field);
@@ -2205,7 +2203,7 @@ index ed6ecf6..f262591 100644
      return NULL;
  }
  
-@@ -1542,6 +1667,14 @@ static u32 GameData_FindPartyPkmByMove(GameData *gameData, u16 move) {
+@@ -1542,6 +1665,14 @@ static u32 GameData_FindPartyPkmByMove(GameData *gameData, u16 move) {
              return i;
          }
      }
@@ -3094,7 +3092,7 @@ index 11a0e51..523b300 100644
  static BOOL loadAllItemText(VM *vm, FieldScriptEnv *env, WordSetLoadFunction load);
  static BOOL loadAllPkmNameText(VM *vm, FieldScriptEnv *env, WordSetLoadFunction load);
 diff --git a/src/field/script/script_command_work.c b/src/field/script/script_command_work.c
-index f045c0c..34f4627 100644
+index f045c0c..73d9dcc 100644
 --- a/src/field/script/script_command_work.c
 +++ b/src/field/script/script_command_work.c
 @@ -243,11 +243,37 @@ void InitListMenu(FieldScriptEnv *env, u16 x, u16 y, u16 cursor, u16 flags, u32

@@ -1460,7 +1460,12 @@ class TestReduxGates(unittest.TestCase):
         self.assertEqual(sc[s10091_off : s10091_off + 2], b'\x2e\x00')  # LockAll of script 10091
         tail = sc[s10091_off:]
         # All 5 Season override setters (0x5014, 0..4), Day Cycle (0x5015), Auto Run (0x500F),
-        # and Wii-gated Infinite Repel (0x5017 gate + 0x5011 toggle)
+        # Wii-gated Infinite Repel (0x5017 gate + 0x5011 toggle), party-count Portable PC gate (0x8027),
+        # and Running Shoes Auto Run gate (flag 0x0963 -> 0x8028)
+        self.assertIn(struct.pack('<HHH', 0x0103, 0x8027, 0), tail)
+        self.assertIn(struct.pack('<HHH', 0x0019, 0x8027, 0), tail)
+        self.assertIn(struct.pack('<HHH', 0x0025, 0x0963, 0x8028), tail)
+        self.assertIn(struct.pack('<HHH', 0x0019, 0x8028, 0), tail)
         for sv in range(5):
             self.assertIn(struct.pack('<HHH', 0x0028, 0x5014, sv), tail)
         self.assertIn(struct.pack('<HHH', 0x0028, 0x5015, 0), tail)
