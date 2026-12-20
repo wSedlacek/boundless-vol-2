@@ -2612,32 +2612,76 @@ html[data-theme='dark'] #view-guide .map-hdr b {
     text-decoration-color: var(--milestone-fg) !important;
   }
 
-  /* Starter Triptych Choice Header Strip & Exact-Fit Active Pane (Zero Dead Bottom Space) */
-  #view-guide .gift-page .gp-choice-bar-wrap {
+  /* Starter Triptych Choice Header Strip & Zero-Shift Stacked Panes */
+  :is(#view-guide, #view-ref) .gift-page .gp-choice-bar-wrap {
     background: var(--background) !important;
     border-bottom: 1px solid var(--border) !important;
   }
 
-  #view-guide .gift-page .gp-choice-panes {
-    display: block !important;
+  :is(#view-guide, #view-ref) .gift-page .gp-choice-panes {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) !important;
   }
 
-  #view-guide .gift-page .gp-choice-pane {
-    display: none !important;
+  :is(#view-guide, #view-ref) .gift-page .gp-choice-pane {
+    grid-area: 1 / 1 !important;
+    display: flex !important;
     flex-direction: column !important;
     min-width: 0 !important;
+    visibility: hidden !important;
+    opacity: 0 !important;
+    pointer-events: none !important;
+    z-index: 0 !important;
   }
 
-  #view-guide .gift-page .gp-choice-pane.active {
-    display: flex !important;
+  :is(#view-guide, #view-ref) .gift-page .gp-choice-pane.active {
     visibility: visible !important;
     opacity: 1 !important;
     pointer-events: auto !important;
+    z-index: 1 !important;
   }
 
-  #view-guide .gift-page .gp-choice-pane > .gp-grid {
-    flex: 0 0 auto !important;
-    grid-template-rows: auto !important;
+  :is(#view-guide, #view-ref) .gift-page .gp-choice-pane > .gp-grid {
+    flex: 1 1 auto !important;
+    grid-template-rows: minmax(0, 1fr) !important;
+  }
+
+  :is(#view-guide, #view-ref) .gift-page .gp-choice-pane > .gp-grid:has(> .gp-tips-wide) {
+    grid-template-rows: minmax(0, 1fr) auto !important;
+  }
+
+  :is(#view-guide, #view-ref)
+    .gift-page
+    .gp-choice-pane
+    .gp-col-left
+    > .gp-evo-box:last-child:not(:has(> .gp-evo-tabs)) {
+    flex: 1 1 auto !important;
+    display: flex !important;
+    flex-direction: column !important;
+  }
+
+  :is(#view-guide, #view-ref)
+    .gift-page
+    .gp-choice-pane
+    .gp-col-left
+    > .gp-evo-box:last-child:not(:has(> .gp-evo-tabs))
+    > .gp-evo-pane {
+    flex: 1 1 auto !important;
+  }
+
+  :is(#view-guide, #view-ref) .gift-page .gp-choice-pane .gp-col-left > .gp-evo-box:last-child:has(> .gp-evo-tabs) {
+    flex: 1 1 auto !important;
+    grid-template-rows: auto auto minmax(0, 1fr) !important;
+  }
+
+  @media (max-width: 880px) {
+    :is(#view-guide, #view-ref) .gift-page .gp-choice-pane > .gp-grid {
+      grid-template-rows: auto minmax(0, 1fr) !important;
+    }
+
+    :is(#view-guide, #view-ref) .gift-page .gp-choice-pane > .gp-grid:has(> .gp-tips-wide) {
+      grid-template-rows: auto auto minmax(0, 1fr) !important;
+    }
   }
 
   /* Two-Column Swiss 1px Hairline Plate Body */
