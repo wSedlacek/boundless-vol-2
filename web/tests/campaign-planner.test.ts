@@ -1,7 +1,7 @@
 import { LEVEL_CAP_ROWS, capFor } from '../src/lib/level-caps-data';
 import { expect, test } from 'bun:test';
 import { openingAdvice, remainingChance, remainingPrizes } from '../src/lib/campaign-planner';
-import campaign from '../../research/campaign_snapshot.json';
+import campaign from '../../research/snapshots/campaign_snapshot.json';
 
 test('one catch per area, including previously used locations', () => {
   expect(campaign.gyms).toHaveLength(16);

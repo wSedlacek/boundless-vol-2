@@ -6,8 +6,8 @@ on:
     paths:
       - '.prototools'
       - '.github/actions/setup-proto/**'
-      - 'docs/redux/guide_assets.zip'
-      - 'docs/redux/rom_ani.bin'
+      - 'data/guide/guide_assets.zip'
+      - 'data/guide/rom_ani.bin'
       - 'tools/guide/export_web_data.py'
       - 'web/**'
       - '.github/workflows/pages.yml'

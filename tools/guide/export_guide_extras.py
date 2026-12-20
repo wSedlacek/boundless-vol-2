@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Extract Redux-exact Move Tutors, Battle Facilities, Wild Held Items & World Map datasets.
 
-Reads directly from the compiled Layer 2 Redux ROM (`build/bb2_enhanced_redux.nds`) and
+Reads directly from the compiled Layer 2 Redux ROM (`build/nds/bb2_enhanced_redux.nds`) and
 the unpacked guide data in `web/public/data/`, writing compact JSON files into
 `web/public/extras/` (which is preserved across `make guide-pages` and `make guide`).
 """
@@ -22,7 +22,7 @@ if str(REPO) not in sys.path:
 
 import ndspy.narc
 import ndspy.rom
-from tools.redux_lib import BB2Lookup, decode_gen5_text, norm_key
+from tools.redux.redux_lib import BB2Lookup, decode_gen5_text, norm_key
 
 # Exact BW2 60 Shard Tutor bit positions, move IDs, shard colors, and costs (verified vs a/0/1/6)
 SHARD_TUTORS = [
@@ -1215,13 +1215,13 @@ def build_world_map_json(pf_data: dict, core: dict) -> dict:
 
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--rom", default=str(REPO / "build" / "bb2_enhanced_redux.nds"))
+    ap.add_argument("--rom", default=str(REPO / "build" / "nds" / "bb2_enhanced_redux.nds"))
     ap.add_argument("--out", default=str(REPO / "web" / "public" / "extras"))
     args = ap.parse_args()
 
     rom_path = Path(args.rom)
     if not rom_path.exists():
-        alt = REPO / "build" / "bb2_enhanced_redux.nds"
+        alt = REPO / "build" / "nds" / "bb2_enhanced_redux.nds"
         if alt.exists():
             rom_path = alt
         else:

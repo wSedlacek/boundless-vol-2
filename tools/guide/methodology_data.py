@@ -11,10 +11,10 @@ ROOT = Path(__file__).resolve().parents[2]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from research.analyze_difficulty import (HAZARD_MOVES, OFFENSIVE_ITEMS, PIVOT_MOVES,
+from research.scripts.analyze_difficulty import (HAZARD_MOVES, OFFENSIVE_ITEMS, PIVOT_MOVES,
                                          PRIORITY_MOVES, SPEED_CTRL, SURVIVAL_ITEMS)
 
-OUT = ROOT / 'research/methodology_snapshot.json'
+OUT = ROOT / 'research/snapshots/methodology_snapshot.json'
 
 
 def read(name):
@@ -83,14 +83,14 @@ def species_sample(baseline, name, rows):
                 median=sorted(deltas)[n//2], retype=round(100*retyped/n, 1), ability=round(100*abilities/n, 1))
 
 
-BASE = ROOT / 'research/methodology_base.json'
+BASE = ROOT / 'research/snapshots/methodology_base.json'
 
 
 def extract_base(route_ids, boss_ids, vanilla):
     """Extract Layer 1 aggregates once. The web build and documentation checks need no ROM."""
     import ndspy.narc
     import ndspy.rom
-    from tools.redux_lib import (BASE_ENHANCED_ROM, BB2Lookup, TYPES, _read_ls_pairs,
+    from tools.redux.redux_lib import (BASE_ENHANCED_ROM, BB2Lookup, TYPES, _read_ls_pairs,
                                  get_personal_entry_idx, read_personal)
 
     path = ROOT / BASE_ENHANCED_ROM
@@ -140,10 +140,10 @@ def extract_base(route_ids, boss_ids, vanilla):
 
 
 def build(refresh_base=False):
-    source = (ROOT / 'docs/DIFFICULTY_ANATOMY.md').read_text()
+    source = (ROOT / 'docs/nds/DIFFICULTY_ANATOMY.md').read_text()
     routes = published(source, '### A. "Route Tax"', 7)
     bosses = published(source, '### B. Milestone Action Economy', 7)
-    study = (ROOT / 'docs/REDUX_PHILOSOPHY.md').read_text().split('### Core Synthesis')[0]
+    study = (ROOT / 'docs/nds/REDUX_PHILOSOPHY.md').read_text().split('### Core Synthesis')[0]
     groups = []
     for line in study.splitlines():
         if line.startswith('| **'):
@@ -158,7 +158,7 @@ def build(refresh_base=False):
     primary = {t['trainer_ids']['Normal'] for t in milestones}
     active = [t for t in read('trainers_routes')['trainers']
               if t['id'] in trainers and t['id'] not in primary]
-    vanilla = json.loads((ROOT / 'research/vanilla_base_baseline.json').read_text())
+    vanilla = json.loads((ROOT / 'research/snapshots/vanilla_base_baseline.json').read_text())
     route_ids = sorted(t['id'] for t in active)
     boss_ids = {mode: [m['trainer_ids'].get(mode, m['trainer_ids']['Normal']) for m in milestones]
                 for mode in ('Normal', 'Challenge')}

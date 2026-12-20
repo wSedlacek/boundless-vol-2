@@ -1,4 +1,4 @@
-import campaign from '../../../research/campaign_snapshot.json';
+import campaign from '../../../research/snapshots/campaign_snapshot.json';
 import { isHtmlInputElement } from './dom-guards';
 
 const seasons = ['spring', 'summer', 'autumn', 'winter'];

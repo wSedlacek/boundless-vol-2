@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Export all genuine in-game Boundless Black 2 Redux B2ST pixel-art Pokémon animations
-from build/bb2_enhanced_redux.nds (a/0/0/4 sub=8) into a single compact binary archive:
-  docs/redux/rom_ani.bin
+from build/nds/bb2_enhanced_redux.nds (a/0/0/4 sub=8) into a single compact binary archive:
+  data/guide/rom_ani.bin
 
 Archive format:
   [uint32_le hdrLen][UTF-8 JSON {mkey: [off, len]}][raw concatenated .b2a payloads]
@@ -29,7 +29,7 @@ import ndspy.narc
 import ndspy.rom
 from tools.guide.build_full_guide import decomp_ds, load_al4_form_sprite_table
 
-ROM_PATH = REPO / 'build' / 'bb2_enhanced_redux.nds'
+ROM_PATH = REPO / 'build' / 'nds' / 'bb2_enhanced_redux.nds'
 OUT_PATH = REPO / 'docs' / 'redux' / 'rom_ani.bin'
 
 

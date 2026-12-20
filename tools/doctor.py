@@ -81,7 +81,7 @@ def main() -> int:
     for label, rel in (
         ("Base BB2 ROM", "roms/boundless_black2.nds"),
         ("Layer 1 Enhanced ROM", "roms/boundless_black2_enhanced.nds"),
-        ("Layer 2 Redux ROM", "build/bb2_enhanced_redux.nds"),
+        ("Layer 2 Redux ROM", "build/nds/bb2_enhanced_redux.nds"),
     ):
         found_rom = next((base / rel for base in search_roots() if (base / rel).is_file()), None)
         if found_rom is not None:
@@ -102,7 +102,7 @@ def main() -> int:
         row(False, "Handoff contract", "missing — run `make handoff`")
 
     core = find_libretro_core()
-    row(core is not None, "libretro melonDS core", str(core) if core else "run `tools/headless_nds.py --ensure-core`")
+    row(core is not None, "libretro melonDS core", str(core) if core else "run `tools/nds/headless_nds.py --ensure-core`")
 
     repo_3ds = find_bw2_3ds()
     row(repo_3ds is not None, "Sibling bw2-3ds repo", str(repo_3ds) if repo_3ds else "not found (set BW2_3DS_DIR)")

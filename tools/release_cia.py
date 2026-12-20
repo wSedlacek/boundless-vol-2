@@ -398,7 +398,7 @@ def parse_args() -> argparse.Namespace:
     p.add_argument("--bw2-3ds", "--pokebw3ds", dest="pokebw3ds", default=None, help="Path to local bw2-3ds repository")
     p.add_argument("--vanilla-rom", default=None, help="Path to clean Pokémon Black 2 (USA, Europe).nds")
     p.add_argument("--bb2-rom", default=None, help="Path to Boundless Black 2 v1.1.0 .nds ROM (default: roms/boundless_black2.nds)")
-    p.add_argument("--bb2-patch", default=None, help=f"Path to {BB2_PATCH_FILENAME} (default: patches/upstream/{BB2_PATCH_FILENAME})")
+    p.add_argument("--bb2-patch", default=None, help=f"Path to {BB2_PATCH_FILENAME} (default: patches/nds/upstream/{BB2_PATCH_FILENAME})")
     p.add_argument("--xdelta3", default="xdelta3", help="Path to xdelta3 binary")
     p.add_argument("--nds-only", action="store_true", help="Emit multi-level NDS ROM web patches only (skip 3DS CIA builds)")
     p.add_argument("--skip-nds-build", action="store_true", help="Reuse existing ROMs/xdeltas instead of running `make`")
@@ -495,7 +495,7 @@ def main() -> int:
     bb2_patch = find_boundless_black2_patch(args.bb2_patch, search_roots)
     if bb2_patch is None:
         raise FileNotFoundError(
-            f"Could not locate {BB2_PATCH_FILENAME} in patches/upstream/. Pass --bb2-patch."
+            f"Could not locate {BB2_PATCH_FILENAME} in patches/nds/upstream/. Pass --bb2-patch."
         )
     bb2_patch_sha = sha256_file(bb2_patch)
     if bb2_patch_sha != BB2_PATCH_SHA256:
@@ -565,8 +565,8 @@ def main() -> int:
         #   Level 1: Chained (Black 2 + BB2 v1.1.0 patch -> Stage 1 -> our No-3D delta)
         # ------------------------------------------------------------------
         if emit_nds:
-            no3d_rel = "build/bb2_enhanced_redux_no3d.nds" if is_redux else "roms/boundless_black2_enhanced_no3d.nds"
-            full3d_rel = "build/bb2_enhanced_redux.nds" if is_redux else "roms/boundless_black2_enhanced.nds"
+            no3d_rel = "build/nds/bb2_enhanced_redux_no3d.nds" if is_redux else "roms/boundless_black2_enhanced_no3d.nds"
+            full3d_rel = "build/nds/bb2_enhanced_redux.nds" if is_redux else "roms/boundless_black2_enhanced.nds"
 
             no3d_nds = find_built_rom(no3d_rel, search_roots)
             if no3d_nds is None:
