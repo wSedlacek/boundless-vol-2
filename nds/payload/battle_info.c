@@ -1542,7 +1542,7 @@ uint32_t c_hook_quick_throw_check_root_menu(void* viewCore, void* client) {
     if (!triggered) return 0u;
 
     uint16_t ballId = s_qt.ballId;
-    QT_Snd_PlaySE(0x558u);
+    QT_Snd_PlaySE(0x54Du); // SEQ_SE_DECIDE2 (battle bag item selection SE)
     qt_clear_hud();
     QT_OV167_CloseRootMenu(viewCore);
 
