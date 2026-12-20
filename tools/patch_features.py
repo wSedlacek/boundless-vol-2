@@ -365,6 +365,28 @@ LAYER1_FEATURES: tuple[FeaturePatch, ...] = (
              'FindScriptActor(SCRIPT_ACTOR_SELF): store returned actor in r6'),
             (197, 0x021BCC24, b'\xc9\x68', b'\xc0\x46',
              'MysteryAlbum_LoadIcon: pass NNSG2dPaletteData* instead of pRawData'),
+            # Move Relearner (OV 258) opens Summary (OV 207, 0xFC000) while still alive on Heap 1 (0x195200).
+            # OV 258 actually uses ~0x16500 of its 0x3F800 (0x7F<<11) child heap, leaving Heap 1 ~37 KB short
+            # of 0xFC000 on 4-move Pokémon. Trimming OV 258 to 0x28000 (0x50<<11) gives +71 KB inside OV 258
+            # and +57 KB free on Heap 1 above Summary's 0xFC000 child heap.
+            (258, 0x021998C4, b'\x7f\x22', b'\x50\x22',
+             'MoveTutorProc_Init: trim HEAPID_MOVE_TUTOR 0x3F800 -> 0x28000 so 4-move Summary fits in Heap 1'),
+        ),
+    ),
+    FeaturePatch(
+        id='default_qwerty_keyboard',
+        name='Default Name Input Keyboard to QWERTY (Backported from 3DS)',
+        source='tools/patch_features.py',
+        arm9_byte_patches=(
+            # TrainerGameInfo_ClearKeyboardTypes @ 0x0200C858: fill keyboardTypes[12] with 3 (QWERTY)
+            (0x0200C858, b'\x00\x21', b'\x03\x21',
+             'TrainerGameInfo_ClearKeyboardTypes: initialize saved keyboard slots to KEYBOARD_TYPE_QWERTY (3)'),
+        ),
+        ov_byte_patches=(
+            # NameEntry_ProcInit @ 0x021D96F8: after NAME_ENTRY_GAME_SYNC_ID (12) branches out on UPPERCASE (0),
+            # force every other keyboard entry to open on QWERTY (3): movs r0,#3; str r0,[sp,#0x18]; b 0x021D972A
+            (280, 0x021D96F8, b'\xa8\x6a\x00\x28\x15\xd0', b'\x03\x20\x06\x90\x15\xe0',
+             'NameEntry_ProcInit: open all non-Game-Sync keyboards on KEYBOARD_TYPE_QWERTY (3)'),
         ),
     ),
     FeaturePatch(

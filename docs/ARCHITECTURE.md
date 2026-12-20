@@ -6,7 +6,7 @@ This document details how all seven feature suites coexist inside **Boundless Bl
 
 ## 1. ARM9 9-Segment Autoload Layout (Layer 1 Base)
 
-`tools/build_patch.py` (driven by the declarative 18-feature registry in `tools/patch_features.py`) starts from Boundless Black 2 `v1.1.0` patched with **Boundless Collection `r29.1`** (with its opt-in Nuzlocke Challenge, Static Re-roll, and C-Gear Encounter Counter built directly into Layer 1), decompresses ARM9 (`comp_end = 0`), merges **OST `V25`**, **Definitive Edition `v1.1.0.5` moves/TM96–TM199**, and **Overworld Encounters** into `AL[4]` / `AL[5]` / `AL[7]` / `AL[8]`, and appends two autoload segments (`AL[7]`, `AL[8]`):
+`tools/build_patch.py` (driven by the declarative 21-feature registry in `tools/patch_features.py`) starts from Boundless Black 2 `v1.1.0` patched with **Boundless Collection `r29.1`** (with its opt-in Nuzlocke Challenge, Static Re-roll, and C-Gear Encounter Counter built directly into Layer 1), decompresses ARM9 (`comp_end = 0`), merges **OST `V25`**, **Definitive Edition `v1.1.0.5` moves/TM96–TM199**, and **Overworld Encounters** into `AL[4]` / `AL[5]` / `AL[7]` / `AL[8]`, and appends two autoload segments (`AL[7]`, `AL[8]`):
 
 | Segment | RAM Start | RAM End | Code/Data Size | BSS Size | Owner / Contents |
 |---|---|---|---|---|---|
@@ -27,7 +27,7 @@ This document details how all seven feature suites coexist inside **Boundless Bl
 
 ### `AL[4]` Disjointness Verification
 
-`tools/patch_features.py`, `tools/build_patch.py`, and `tools/verify_rom.py` enforce byte-level disjointness across all 19 Layer 1 features and inside `AL[4]`:
+`tools/patch_features.py`, `tools/build_patch.py`, and `tools/verify_rom.py` enforce byte-level disjointness across all 21 Layer 1 features and inside `AL[4]`:
 - **Collection `r29.1`:** in-place hooks across `AL[4]` (including Nuzlocke intro hook `0x02216370`).
 - **OST `V25`:** in-place bytes + appended `+0x670 B` tail ending at `0x02222164`.
 - **Definitive `v1.1.0.5`:** moves/TM96–TM199 in-place diff (14 remapped pointers into `AL[8]`).
@@ -46,6 +46,7 @@ All modified ARM9 static sites, autoload hooks, and overlays beyond Collection `
 |---|---|---|---|---|
 | **ARM9** | `0x0200746C` | 4-byte Thumb stub | **Overwrite Existing Save** | `SaveControl_IsNewGameOverSave` always returns `FALSE` so New Game can save over an existing file (`a/0/0/2[371]` warning updated) |
 | **ARM9** | `0x020074A8/4B0` | 4-byte Thumb ptr swaps (×2) | **Save RAM Hygiene** | `Hook_SaveControl_InitNewGame` / `Hook_SaveControl_Erase` zero `B2DEXEXT`, `B2DEXNAV`, and all 6 extended RAM buffers on New Game / Save Erase |
+| **ARM9** | `0x0200C858` | 2-byte immediate | **Default QWERTY Keyboard** | `TrainerGameInfo_ClearKeyboardTypes`: initializes saved keyboard slots to `KEYBOARD_TYPE_QWERTY` (`3`) |
 | **ARM9** | `0x0200FB70/BB8` | 16-byte entry jumps (×2) | **OW Save Hygiene** | `Hook_ActorSave_Save` / `Hook_ActorSave_Load` exclude transient `0xE000..0xEFFF` Overworld Encounter actors from save/load |
 | **ARM9** | `0x020304C2`, `0x02041DB0` | Byte patches (×2) | **Vanilla BW2 Bugfixes** | Clamps `GetFieldPokemonActorLUTIndex` unsigned `0xFFFF → 0`; returns early in `NetState_End` when `_pNetState == NULL` |
 | **ARM9** | `0x020308C4` | 4-byte Thumb ptr swap | **3-Difficulty Trainer Overrides** | `Hook_TrainerParty_Difficulty` loads `a/0/9/2[1329]` (`TR3D`) to apply Easy / Normal / Challenge Nature, IV, EV, and Shiny overrides |
@@ -60,7 +61,7 @@ All modified ARM9 static sites, autoload hooks, and overlays beyond Collection `
 | **AL[6]** | `0x02233348/360` | 16-byte entry jumps (×2) | **Difficulty / DexNav Caps** | `Hook_Difficulty_GetLevelCap` & `Hook_DexNav_ClampLevel` (auto-detecting Redux vs Base via `a/0/2/1`) |
 | **AL[6]** | `0x02233468/720/760` | 16-byte entry jumps (×3) | **Battle Info HUD** | Replaces Collection `r29.1` gauge update/exit & move effectiveness with always-on 9×9 rounded dual-type badges (VRAM rows 13–15 `0x1A0..0x1FF`) + rounded Gen 5 pills (`src/battle_info.c`) |
 | **AL[6]** | `0x02235A64` | In-place script patch | **Built-in Nuzlocke** | Skips Nuzlocke's Set battle style intro question (leaving Set battle style governed by Difficulty Mode) |
-| **OV 12** | `0x0215C54E`, `0x02168C68` | Thumb `BL` (×2) | **Quick Save & Capture Swap** | `Hook_EventSave_Update` (direct fast save skipping animation) & `Hook_CapSwap_OV12_AfterBattle` (post-capture full-party swap event wrapper) |
+| **OV 12** | `0x0215C54E`, `0x02168C68` | Thumb `BL` (×2) | **Always-On Quick Save & Capture Swap** | `Hook_EventSave_Update` (always-on direct fast save skipping animation; `Config[0]` bit 13 preserved for DS↔3DS parity) & `Hook_CapSwap_OV12_AfterBattle` (post-capture full-party swap event wrapper) |
 | **OV 36** | *(0x196 bytes)* | Byte diff merge | **OST `V25`** | Custom battle music selector (asserted 0 conflicts with Collection `r29.1`) |
 | **OV 36** | `0x0217F622` | 2-byte immediate | **DS-Mode Heap Fix** | `movs r1, #0x0f` → `#0x16` (`FieldHeap 0x15` = `R0 - 0x16000`, `-28 KB`), keeping `Heap 1` (`0x195200`) safely above `SubScreen 0x70` (`0xF000`) in 4 MB DS mode |
 | **OV 36** | `0x0218022C`, `0x021815E6`, `0x021A18CA` | Thumb `BL` (×3) | **Overworld Encounters** | `Hook_OW_FieldInit`, `Hook_OW_FieldTick_Gate` (was `0x01FFFE5C`), and chained `Hook_OW_WildEncounter_Gate` → Collection `r29.1` wild-battle/Nuzlocke hook |
@@ -68,7 +69,7 @@ All modified ARM9 static sites, autoload hooks, and overlays beyond Collection `
 | **OV 36** | `0x02183AE8`, `0x02188EB4`, `0x021A98E0/8E4` | Thumb `BL` + Byte patches | **Vanilla BW2 Bugfixes** | NULL `framePtr` zero-frame guard, `DeleteAllSubMessageWindow` NOP fix, `FindScriptActor(SCRIPT_ACTOR_SELF)` parent-actor fix |
 | **OV 36** | `0x021B4F46`, `0x021B6B22`, `0x021A037C`, `0x021C6D78` | Thumb `BL` (×4) | **UI Theme & Accent Color** | PlaceName banner + text color, X-Menu Pokédex icon & Save Ring accent |
 | **OV 79** | `0x021EC6C8` | Thumb `BL` | **Accent Color** | `Hook_CGear_InitBaseGender` sets C-Gear base gender & recolors `sDarkColors` (`0x021ED7F4`) in-place |
-| **OV 140** | `0x0219CEC0..0x0219EAF0` (13 sites) + ext `@ 0x0219F314` | Entry + Thumb `BL` + Overlay ext | **Options Menu** | Consolidated Options menu (`src/ov140_options.c`, 0 B permanent Main RAM) adding `INSTANT UI`, `FAST BATTLES`, `OVERWORLD ENC.`, `QUICK SAVE`, `BAG AUTO-SORT`, `UI THEME`, and `< COLOR >` (`COLOR THEME`) cycle button |
+| **OV 140** | `0x0219CEC0..0x0219EAF0` (13 sites) + ext `@ 0x0219F314` | Entry + Thumb `BL` + Overlay ext | **Options Menu** | Consolidated Options menu (`src/ov140_options.c`, 0 B permanent Main RAM) adding `INSTANT UI`, `FAST BATTLES`, `OVERWORLD ENC.`, `BAG AUTO-SORT`, `UI THEME`, and `< COLOR >` (`COLOR THEME`) cycle button |
 | **OV 142** | `0x0219D932`, `0x0219D82C`, `0x0219C4BA`, `0x0219CDEA`, `0x0219CE06` | Immediate + Thumb `BL` (×4) | **Bag Auto-Sort, Fix & Accent Color** | `CellActorUnit_Create` `54 → 60` (Fairy icon overflow fix), Bag gender-accent hook, `Hook_Bag_InitAutoSort` (auto-sorts all 5 pockets on Bag open via `Config[0]` bit 14 default ON), and `Hook_Bag_MenuSort` (remembers per-pocket sort preference in `EventWork 0x50BF` + live `a/0/0/2[64]/[403]` A–Z sort supporting all 1,179+ BB2 items) |
 | **OV 144** | `0x0219F5E0` | 2-byte immediate | **Town Map Fix** | `movs r0, #128` (`0x80`) → `movs r0, #192` (`0xC0`) in `CellActorUnit_Create` |
 | **OV 145/162/186/187/294** | *(12 BL + 1 data ptr)* | Thumb `BL` + data ptr | **UI Theme, Accent Color & BW1 Intro** | Medal Box rank palette (`OV 145`), Start Menu BGs 3&6 + player name (`OV 162`), Trainer Card display without SaveData mutation (`OV 186`), Medal Info Viewer (`OV 187`), Intro 3D cutscene & 18-entry `Hook_Intro_ScriptTable` (`OV 294 @ 0x021A3064`) |
@@ -81,6 +82,8 @@ All modified ARM9 static sites, autoload hooks, and overlays beyond Collection `
 | **OV 167** *(Redux only)* | Pinch entry, Iron Fist/Regenerator immediates, Trapping/Harvest BLs, 6 ability event-table ptrs | Thumb entry/`BL`/ptr/byte | **Redux Ability Rules** | Layer 2 installs rebuilt handlers from reserved ARM9 `0x0223F180..0x0223F780`; Layer 1 leaves these sites at native Boundless/BW2 targets |
 | **OV 168** | `0x021EAE44`, `0x021EBABE/ED0`, `0x021EDAB6`, `0x021EDD70`, `0x021F0F82` | Thumb `BL` (×6) | **Battle Info HUD & Quick Throw** | Caught wild foe `[Ball] [Type] Name` layout, move-name right-clamping, Double/Triple target-select effectiveness pills, ally nickname `-4px` shift & native `Infowin` top status bar Quick Throw render |
 | **OV 197** | `0x021BCC24` | 2-byte `nop` | **Vanilla BW2 Bugfix** | `MysteryAlbum_LoadIcon`: passes `NNSG2dPaletteData*` instead of `pRawData` |
+| **OV 258** | `0x021998C4` | 2-byte immediate | **Move Relearner Heap Fix** | `MoveTutorProc_Init`: trims `HEAPID_MOVE_TUTOR` from `0x3F800` to `0x28000` so opening `OV 207` Summary to forget a move on a 4-move Pokémon fits inside `Heap 1` (`0x195200`) |
+| **OV 280** | `0x021D96F8` | 6-byte Thumb patch | **Default QWERTY Keyboard** | `NameEntry_ProcInit`: opens all non-Game-Sync Name Entry keyboards directly on `KEYBOARD_TYPE_QWERTY` (`3`) |
 | **OV 286** | `0x021F4830/BF0`, `0x021F4D5E`, `0x021F6DDB..6E77` | Thumb `BL` (×3) + 13 byte patches | **Battle Bag Capture `%` & Auto-Sort** | `Hook_BattleBag_DrawQty` renders native 4-tier color-coded Gen 5 Capture `%` pills on widened list card (`w=6`) & detail header (`w=10`) BMPWINs; `Hook_BattleBag_AutoSort` auto-sorts Items, Medicine & Berries pockets before populating Battle Bag lists |
 | **OV 287** | `0x021F6308/6688`, `0x021F6CF8/8C32/9D10/9D4E/9D76/A170` | Thumb `BL` (×8) | **Battle Summary & Scan** | Pixel-measured word-wrapping for long Gen 6–9 ability/move descriptions + Battle Scan party inspection hooks |
 | **OV 296** | `0x0219FAF8` | 4-byte layout patch | **Pokédex Description Box** | Widens Pokédex INFO description `BmpWin[3]` from `x=2, w=28` (`224px`) to `x=1, w=30` (`240px`, symmetric `10px` margins) |
