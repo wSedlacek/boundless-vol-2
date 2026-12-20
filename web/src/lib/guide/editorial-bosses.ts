@@ -1,5 +1,6 @@
 import { BLANK_GIF, MON_IMG, TYPES, TYPE_EFF, esc } from '../assets';
-import { MOVES } from '../data';
+import { MOVES, getTrainerMons } from '../data';
+import { formatGenderBadgeHtml } from '../profile/battle-wire';
 import { isElement, isHtmlElement } from '../dom-guards';
 import {
   BOSS_ACE_ART,
@@ -49,6 +50,7 @@ export interface V2RosterMon {
   readonly dexId: number;
   readonly monKey: string;
   readonly name: string;
+  readonly gender?: number | undefined;
   readonly lv: number;
   readonly lvBase: number;
   readonly lvTid: string;
@@ -331,6 +333,16 @@ function parseSingleMonCard(card: HTMLElement, domIdx: number): V2RosterMon {
   }
 
   const dexId = parseLeadingInt(card.dataset['dex']) || resolveDexIdFromMonKey(monKey);
+  const rawDomGender = card.dataset['gender'];
+  let parsedGender: number | undefined;
+  if (rawDomGender === '0' || rawDomGender === '1' || rawDomGender === '2') {
+    parsedGender = Number(rawDomGender);
+  } else if (trMonKey) {
+    const tmGender = getTrainerMons()[trMonKey]?.g;
+    if (tmGender === 0 || tmGender === 1 || tmGender === 2) {
+      parsedGender = tmGender;
+    }
+  }
 
   return {
     trMonKey,
@@ -338,6 +350,7 @@ function parseSingleMonCard(card: HTMLElement, domIdx: number): V2RosterMon {
     dexId,
     monKey,
     name,
+    gender: parsedGender,
     lv,
     lvBase: lvBase || lv,
     lvTid,
@@ -512,6 +525,7 @@ function buildRosterFromDossierMons(
     const ability = cleanInlineText(tm.ab) || domFallback?.ability || '';
     const heldItem = cleanInlineText(tm.it) || domFallback?.item || '';
     const isAce = i === lastIdx && mons.length > 0;
+    const monGender = tm.g ?? domFallback?.gender;
 
     out.push({
       trMonKey: k,
@@ -519,6 +533,7 @@ function buildRosterFromDossierMons(
       dexId: p?.d ?? domFallback?.dexId ?? resolveDexIdFromMonKey(p?.s || domFallback?.monKey || ''),
       monKey: p?.s || domFallback?.monKey || '',
       name: p?.n || domFallback?.name || `Slot ${slotIdx + 1}`,
+      gender: monGender,
       lv: Number(tm.lv) || domFallback?.lv || 0,
       lvBase: Number(tm.baseLv ?? tm.lv) || domFallback?.lvBase || 0,
       lvTid: String(tm.tid || domFallback?.lvTid || ''),
@@ -1230,7 +1245,7 @@ export function renderV2LedgerGridHtml(
           ? ` data-dex="${mon.dexId}"`
           : '';
       const hdrCls = hasMonClick ? 'v2-mc-hdr is-interactive cursor-pointer' : 'v2-mc-hdr';
-      const mediaCls = hasMonClick ? 'v2-mc-media transition-colors' : 'v2-mc-media';
+      const mediaCls = hasMonClick ? 'v2-mc-media relative transition-colors' : 'v2-mc-media relative';
 
       const nameEl =
         mon.dexId > 0
@@ -1238,6 +1253,12 @@ export function renderV2LedgerGridHtml(
           : hasMonClick
             ? `<span class="v2-mc-name transition-colors">${esc(mon.name)}</span>`
             : `<span class="v2-mc-name">${esc(mon.name)}</span>`;
+
+      const resolvedGender = mon.gender ?? (mon.trMonKey ? getTrainerMons()[mon.trMonKey]?.g : undefined);
+      const genderBadgeHtml = formatGenderBadgeHtml(
+        resolvedGender,
+        'absolute bottom-[2px] right-[3px] text-[9px]! pointer-events-none',
+      );
 
       const lvAttrs =
         mon.lvBase > 0 && mon.lvTid
@@ -1333,7 +1354,7 @@ export function renderV2LedgerGridHtml(
         '<div class="v2-mc-grid">' +
         '<div class="v2-mc-left">' +
         `<div class="${hdrCls}"${hdrClickAttr}>` +
-        `<div class="${mediaCls}">${renderMonMediaHtml(mon, bossSlug)}</div>` +
+        `<div class="${mediaCls}">${renderMonMediaHtml(mon, bossSlug)}${genderBadgeHtml}</div>` +
         '<div class="v2-mc-id min-w-0">' +
         `<div class="v2-mc-name-row flex items-center gap-1.5 min-w-0">${nameEl}${lvTagHtml}${roleBadges.join('')}</div>` +
         `<div class="v2-mc-types">${typeTags}</div>` +

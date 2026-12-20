@@ -85,32 +85,9 @@ export interface StoredBox extends BoxEntry {
   mons: Array<ParsedMon>;
 }
 
-export interface LiveBattleOpponent {
-  species: number;
-  form?: number;
-  level?: number;
-  hp?: number;
-  maxHp?: number;
-  shiny?: boolean;
-  slot?: number;
-}
-
-export interface LiveBattleState {
-  active?: boolean;
-  kind?: string;
-  trainerId?: number;
-  trainerName?: string;
-  trainers?: Array<number>;
-  zoneId?: number;
-  opponents?: Array<LiveBattleOpponent>;
-  enemy?: LiveBattleOpponent;
-  species?: number;
-  form?: number;
-  level?: number;
-  hp?: number;
-  maxHp?: number;
-  shiny?: boolean;
-}
+import type { LiveBattleMon, LiveBattleState } from './battle-wire';
+export type { LiveBattleMon, LiveBattleState };
+export type LiveBattleOpponent = Partial<LiveBattleMon> & { species: number };
 
 export interface ParsedSave {
   source: 'save' | 'livesync';

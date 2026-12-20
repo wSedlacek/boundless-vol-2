@@ -6,12 +6,12 @@ import { closeNativeDialog, isNativeDialogOpen, openNativeDialog } from '../nati
 import { profileChecks, profileTabs } from '../profile-controls.svelte';
 import { deviceCommand, deviceJson } from '../requests';
 import type { DexEntry } from '../types';
+import { formatGenderBadgeHtml, formatGenderSuffix, normalizeMonGender } from './battle-wire';
 import {
   cleanAbilityName,
   closeUcProfileDialog,
   closeUcSettingsDialog,
   defaultLeaderboardMetric,
-  genderSymbol,
   getButtonEl,
   getDialogEl,
   getEl,
@@ -22,6 +22,16 @@ import {
   ucSetGiftFilter,
 } from './dom-helpers';
 import type { ProfileRuntimeCtx, UnovaConnectController } from './dom-helpers';
+
+function gtsGenderToCode(g: number | undefined): 0 | 1 | 2 {
+  if (g === 1) {
+    return 0;
+  }
+  if (g === 2) {
+    return 1;
+  }
+  return 2;
+}
 
 function ucBytesToB64(bytes: Uint8Array): string {
   let bin = '';
@@ -369,6 +379,7 @@ export function createUnovaConnectController(ctx: ProfileRuntimeCtx): UnovaConne
       .map((m) => ({
         species: m.species,
         form: m.form || 0,
+        gender: m.egg ? 2 : normalizeMonGender(m.gender),
         shiny: Boolean(m.shiny),
         level: m.level || 50,
       }));
@@ -450,8 +461,9 @@ export function createUnovaConnectController(ctx: ProfileRuntimeCtx): UnovaConne
             .map((m: any) => {
               const sp = dexLookup(m.species, m.form || 0);
               const spr = ucMonSpr(m.species, m.form || 0, m.shiny);
+              const gTxt = formatGenderSuffix(m.gender);
               return spr
-                ? `<img src="${spr}" alt="${esc(sp?.n || '')}" title="${esc(`${(m.shiny ? '✨ ' : '') + (sp?.n || '')} Lv ${m.level || '?'}`)}">`
+                ? `<img src="${spr}" alt="${esc(sp?.n || '')}" title="${esc(`${(m.shiny ? '✨ ' : '') + (sp?.n || '') + gTxt} Lv ${m.level || '?'}`)}">`
                 : '';
             })
             .join('');
@@ -539,10 +551,11 @@ export function createUnovaConnectController(ctx: ProfileRuntimeCtx): UnovaConne
           if (!p) {
             return '';
           }
+          const gBadge = formatGenderBadgeHtml(m.gender, 'ml-0.5');
           return (
             `<div class="uc-gts-side cursor-pointer!" role="button" tabindex="0" data-keyboard-action data-dex="${p.i}" onclick="ucCloseProfileModal()">` +
             `<img src="${spr}" alt="${esc(p.n)}">` +
-            `<div class="min-w-0"><div class="font-black text-[12.5px]">${m.shiny ? '✨ ' : ''}${esc(p.n)}</div>` +
+            `<div class="min-w-0"><div class="font-black text-[12.5px]">${m.shiny ? '✨ ' : ''}${esc(p.n)}${gBadge}</div>` +
             `<div class="pf-muted text-[11px]!">Lv ${m.level || '?'}</div></div></div>`
           );
         })
@@ -787,7 +800,30 @@ export function createUnovaConnectController(ctx: ProfileRuntimeCtx): UnovaConne
     const mvIds = ((g.moves || []) as Array<number>).filter((m) => m > 0 && Boolean(MOVES[m])).slice(0, 4);
     const st = g.status || (g.active ? 'active' : 'upcoming');
     const dateTxt = g.startsAt && g.endsAt ? `${g.startsAt} to ${g.endsAt}` : g.startsAt || 'Always Active';
-    openDexModal(p.i, '', undefined, {
+    const giftPayload: {
+      kind: string;
+      tr: string;
+      title: string;
+      eventName: string;
+      lv: number;
+      ab: string;
+      isHa: boolean;
+      it: string;
+      itKey: string;
+      ball: string;
+      ballKey: string;
+      otName: string;
+      trainerId: number;
+      mvs: Array<number>;
+      bs: Array<number>;
+      sh: number;
+      gender?: number;
+      perfectIvs: boolean;
+      isEgg: boolean;
+      status: string;
+      dateTxt: string;
+      text: string;
+    } = {
       kind: 'gift',
       tr: g.title || 'Mystery Gift',
       title: g.title || 'Mystery Gift',
@@ -809,7 +845,11 @@ export function createUnovaConnectController(ctx: ProfileRuntimeCtx): UnovaConne
       status: st,
       dateTxt,
       text: (g.text || '').replaceAll(/\s+/g, ' ').trim(),
-    });
+    };
+    if (g.gender === 0 || g.gender === 1) {
+      giftPayload.gender = g.gender;
+    }
+    openDexModal(p.i, '', undefined, giftPayload);
   };
   window.ucSetGiftFilter = ucSetGiftFilter;
   window.ucLoadGifts = async function ucLoadGifts(): Promise<void> {
@@ -1015,6 +1055,8 @@ export function createUnovaConnectController(ctx: ProfileRuntimeCtx): UnovaConne
           `<div class="uc-gift-hdr-l flex items-center gap-1.5 flex-wrap min-w-0">` +
           `<span class="font-mono text-[11px] font-bold text-muted-foreground tabular-nums shrink-0">#${String(p.d).padStart(3, '0')}</span>` +
           `<span class="uc-gift-sp-nm font-bold text-[14px] text-foreground truncate min-w-0">${esc(p.n)}</span>${
+            g.gender === 0 || g.gender === 1 ? formatGenderBadgeHtml(g.gender, 'shrink-0 text-[10px]') : ''
+          }${
             g.level
               ? `<span class="uc-gift-lv font-mono text-[10px] font-bold px-1.5 py-0.5 rounded-[4px] bg-[var(--surface-elevated)] border border-border text-muted-foreground whitespace-nowrap shrink-0 leading-none">Lv ${g.level}</span>`
               : ''
@@ -1103,12 +1145,16 @@ export function createUnovaConnectController(ctx: ProfileRuntimeCtx): UnovaConne
         const itInfo = r.heldItem ? itemsById[String(r.heldItem)] : null;
         const abNm = r.ability ? abilities[r.ability] || '' : '';
         const wantLv = !r.wantMinLv && !r.wantMaxLv ? 'Any Lv' : `Lv ${r.wantMinLv || 1}–${r.wantMaxLv || 100}`;
+        const offerG = formatGenderBadgeHtml(gtsGenderToCode(r.gender), 'ml-0.5');
+        const wantG =
+          formatGenderBadgeHtml(gtsGenderToCode(r.wantGender), 'ml-0.5') ||
+          ' <span class="text-muted-foreground font-semibold text-[11px]">Any</span>';
         return (
           `<div class="uc-gts-card rounded-[13px] py-3 px-[13px] flex flex-col gap-[9px] [background:var(--bg-soft,_#f8fafc)] [border:1px_solid_var(--border,_#e2e8f0)] min-w-0">` +
           `<div class="uc-gts-pair grid grid-cols-[minmax(0,_1fr)_auto_minmax(0,_1fr)] gap-2 items-center">` +
           `<div class="uc-gts-side cursor-pointer!"${op ? ` role="button" tabindex="0" data-keyboard-action data-dex="${op.i}"` : ''}>${
             oSpr ? `<img src="${oSpr}" alt="${esc(op?.n || '')}">` : ''
-          }<div class="min-w-0"><div class="font-black text-[12.5px]">${r.shiny ? '✨ ' : ''}${esc(op?.n || '#' + r.species)} ${genderSymbol(r.gender)}</div>` +
+          }<div class="min-w-0"><div class="font-black text-[12.5px]">${r.shiny ? '✨ ' : ''}${esc(op?.n || '#' + r.species)}${offerG}</div>` +
           `<div class="pf-muted text-[11px]!">Lv ${r.level || '?'}${abNm ? ' · ' + esc(abNm) : ''}</div>${
             itInfo
               ? `<div class="pf-muted text-[10.5px]!">🎒 <span class="clk-inline" role="button" tabindex="0" data-item-link="${esc(itInfo[1])}">${esc(itInfo[0])}</span></div>`
@@ -1117,7 +1163,7 @@ export function createUnovaConnectController(ctx: ProfileRuntimeCtx): UnovaConne
           `<div class="uc-gts-arr inline-flex flex-col items-center gap-0.5 font-mono text-[9.5px] font-bold uppercase text-milestone-fg"><span class="icon-[lucide--arrow-right-left] size-3.5" aria-hidden="true"></span><span>Wants</span></div>` +
           `<div class="uc-gts-side cursor-pointer!"${wp ? ` role="button" tabindex="0" data-keyboard-action data-dex="${wp.i}"` : ''}>${
             wSpr ? `<img src="${wSpr}" alt="${esc(wp?.n || '')}">` : ''
-          }<div class="min-w-0"><div class="font-black text-[12.5px]">${esc(wp?.n || '#' + r.wantSpecies)} ${genderSymbol(r.wantGender) || 'Any'}</div>` +
+          }<div class="min-w-0"><div class="font-black text-[12.5px]">${esc(wp?.n || '#' + r.wantSpecies)}${wantG}</div>` +
           `<div class="pf-muted text-[11px]!">${esc(wantLv)}</div></div></div>` +
           `</div>` +
           `<div class="pf-row justify-between! text-[11px]!">` +

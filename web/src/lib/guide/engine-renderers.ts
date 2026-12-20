@@ -7,6 +7,7 @@ import { resolveRouteGate, resolveRouteGatePin } from '../route-gates';
 import { warpAngle, warpLabel } from '../warp-label';
 import { encounterHint } from '../atlas-statics';
 import { encounterStatRange, movesAtLevel } from '../static-encounters';
+import { formatGenderBadgeHtml } from '../profile/battle-wire';
 import { isElement, isHtmlElement } from '../dom-guards';
 import type { BattleCard, DexEntry, Difficulty, EvoEdge, MoveRow, TrainerMon, TrainerRec, ViewId } from '../types';
 import {
@@ -313,9 +314,13 @@ export function renderTeamCards(
         compact && tm.it
           ? `<button type="button" data-item-link="${itKey}" title="${esc(itTip)}">${itIc}${esc(tm.it)}</button>`
           : '';
+      const gBadge = formatGenderBadgeHtml(
+        tm.gender ?? tm.g,
+        'absolute bottom-[2px] right-[3px] text-[9px]! pointer-events-none z-1',
+      );
       const identityBlock =
         `<div class="trm-card-top flex items-center gap-2.5 min-w-0">` +
-        `<div class="trm-mon-ped" style="--mon-tcol:${monTint}">${slotBadge}<img class="trm-mon-spr" src="${spr}" width="52" height="52" alt="${esc(p.n)}"></div>` +
+        `<div class="trm-mon-ped" style="--mon-tcol:${monTint}">${slotBadge}<img class="trm-mon-spr" src="${spr}" width="52" height="52" alt="${esc(p.n)}">${gBadge}</div>` +
         `<div class="trm-mon-info flex-1 min-w-0 flex flex-col gap-1">` +
         `<div class="trm-mon-nm"><span class="trm-mon-name whitespace-nowrap overflow-hidden text-ellipsis min-w-0">${esc(p.n)}</span><span class="trm-lv-pill${lvCls}" title="${esc(lvTitle)}">Lv&nbsp;${tm.lv}</span>${aceTag}${shTag}${hiTag}</div>` +
         `<div class="trm-mon-sub flex items-center gap-[5px] flex-wrap text-[10.5px] text-muted-foreground font-semibold leading-[1.2]"><span class="trm-mon-types">${p.t.map(tpill).join('')}</span>${tm.kind === 'static' ? '' : `<span class="tabular-nums">${esc([speedNotes(tm as Parameters<typeof speedNotes>[0], stickyWeb, tailwind, trickRoom), ...cautions].join(' · '))}</span>`}${compact ? ability + item : `<span class="trm-bst-row basis-full flex items-center gap-1.5 flex-wrap"><span class="trm-bst whitespace-nowrap tabular-nums">BST <b>${p.st?.[6] ?? ''}</b></span><span class="trm-sub-dot w-[3px] h-[3px] rounded-[50%] bg-[var(--border)] shrink-0" aria-hidden="true"></span>${natHtml}</span>`}</div>` +

@@ -47,6 +47,7 @@ export interface ManualPartyMon {
   species: number;
   form: number;
   level: number;
+  gender?: number | string | null;
   shiny?: boolean;
   nickname?: string;
   heldItem?: number;

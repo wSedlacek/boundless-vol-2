@@ -13,6 +13,7 @@ import {
   onDexReady,
 } from '../data';
 import { isElement, isHtmlElement } from '../dom-guards';
+import { formatGenderBadgeHtml } from '../profile/battle-wire';
 import { computeMonDefense } from '../trainer-dossier';
 
 export interface AtlasKeyNodeLike {
@@ -1142,6 +1143,50 @@ function upgradeMoveListContainer(
  * Paints unpainted `.v2-tr-bar` move type bars and injects missing `.v2-rt-types`, `.v2-rt-weak`,
  * STAB stars, and move category/power badges on route and gym trainers once registries load.
  */
+function ensureRouteMonGenderBadge(mon: HTMLElement, doc: Document): void {
+  const mediaSlot = mon.querySelector<HTMLElement>('.v2-rt-media');
+  if (mediaSlot) {
+    if (mediaSlot.querySelector('.pf-g-badge')) {
+      return;
+    }
+    const existing = mon.querySelector<HTMLElement>('.rt-mon-top .pf-g-badge');
+    if (existing) {
+      existing.className = `${existing.className} absolute bottom-[1px] right-[2px] text-[9px]! pointer-events-none`;
+      mediaSlot.append(existing);
+      return;
+    }
+  }
+  const monTop = mon.querySelector<HTMLElement>('.rt-mon-top');
+  if (mon.querySelector('.pf-g-badge')) {
+    return;
+  }
+  const rawDom = mon.dataset['gender'];
+  const tmk = mon.dataset['trmon'] || '';
+  const gVal =
+    rawDom === '0' || rawDom === '1' || rawDom === '2' ? Number(rawDom) : tmk ? getTrainerMons()[tmk]?.g : undefined;
+  const html = formatGenderBadgeHtml(
+    gVal,
+    mediaSlot ? 'absolute bottom-[1px] right-[2px] text-[9px]! pointer-events-none' : 'shrink-0 text-[9px]! ml-0.5',
+  );
+  if (!html) {
+    return;
+  }
+  const tpl = doc.createElement('template');
+  tpl.innerHTML = html;
+  const node = tpl.content.firstElementChild;
+  if (!node) {
+    return;
+  }
+  if (mediaSlot) {
+    mediaSlot.append(node);
+    return;
+  }
+  const nameBold = monTop?.querySelector<HTMLElement>(':scope > b');
+  if (nameBold) {
+    nameBold.after(node);
+  }
+}
+
 export function refreshRouteTrainerMovesV2(
   root: ParentNode | null | undefined = typeof document !== 'undefined' ? document : undefined,
 ): void {
@@ -1160,6 +1205,7 @@ export function refreshRouteTrainerMovesV2(
   for (const mon of mons) {
     const doc = mon.ownerDocument;
     stripAbilityBrackets(mon);
+    ensureRouteMonGenderBadge(mon, doc);
     const monTypeIds = resolveMonTypesForEl(mon, deps);
     injectMonTypePills(mon, doc, deps, monTypeIds);
     injectMonStatStrip(mon, doc, deps);
@@ -1672,8 +1718,13 @@ function styleRouteTrainerMonCellV2(mon: HTMLElement, doc: Document): void {
 
   if (spr) {
     const sprSlot = doc.createElement('div');
-    sprSlot.className = 'v2-rt-media w-[52px] h-[52px] grid place-items-center shrink-0';
+    sprSlot.className = 'v2-rt-media relative w-[52px] h-[52px] grid place-items-center shrink-0';
     sprSlot.append(spr);
+    const existingG = monTop?.querySelector<HTMLElement>('.pf-g-badge');
+    if (existingG) {
+      existingG.classList.add('absolute', 'bottom-[1px]', 'right-[2px]', 'text-[9px]!', 'pointer-events-none');
+      sprSlot.append(existingG);
+    }
     hdrRow.append(sprSlot);
   }
 
@@ -1681,6 +1732,7 @@ function styleRouteTrainerMonCellV2(mon: HTMLElement, doc: Document): void {
   metaStack.className = 'v2-rt-meta-stack flex flex-col gap-1 min-w-0';
 
   if (monTop) {
+    ensureRouteMonGenderBadge(mon, doc);
     monTop.classList.add('v2-tr-mon-line');
     monTop.style.setProperty('margin-bottom', '0', 'important');
     metaStack.append(monTop);

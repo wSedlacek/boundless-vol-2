@@ -15,7 +15,7 @@
 extern "C" {
 #endif
 
-#define NITRO_LIVESYNC_PROTOCOL_VERSION 1
+#define NITRO_LIVESYNC_PROTOCOL_VERSION 2
 #define NITRO_LIVESYNC_DEFAULT_PORT     8765
 #define NITRO_LIVESYNC_MAX_PARTY        6
 #define NITRO_LIVESYNC_MAX_BOXES        40
@@ -25,7 +25,9 @@ extern "C" {
 #define NITRO_LIVESYNC_MAX_OWNED_SHINY  256
 #define NITRO_LIVESYNC_MAX_OWNED_FORMS  384
 #define NITRO_LIVESYNC_MAX_PC_HELD      256
-#define NITRO_LIVESYNC_MAX_BATTLE_OPPS  6
+#define NITRO_LIVESYNC_MAX_BATTLE_ALLY  9
+#define NITRO_LIVESYNC_MAX_BATTLE_SIDE  6
+#define NITRO_LIVESYNC_MAX_BATTLE_OPPS  NITRO_LIVESYNC_MAX_BATTLE_SIDE
 #define NITRO_LIVESYNC_QR_MAX_SIZE      33 /* QR Versions 1..4 (21..33 modules) */
 
 enum {
@@ -94,6 +96,27 @@ enum {
     NITRO_LS_DEST_BOX = 1
 };
 
+enum {
+    NITRO_LS_STATUS_NONE = 0,
+    NITRO_LS_STATUS_PAR = 1,
+    NITRO_LS_STATUS_SLP = 2,
+    NITRO_LS_STATUS_FRZ = 3,
+    NITRO_LS_STATUS_BRN = 4,
+    NITRO_LS_STATUS_PSN = 5,
+    NITRO_LS_STATUS_TOX = 6
+};
+
+enum {
+    NITRO_LS_BMON_EGG            = 1u << 0,
+    NITRO_LS_BMON_HIDDEN_ABILITY = 1u << 1,
+    NITRO_LS_BMON_TRANSFORMED    = 1u << 2,
+    NITRO_LS_BMON_ILLUSION       = 1u << 3,
+    NITRO_LS_BMON_APPEARED       = 1u << 4,
+    NITRO_LS_BMON_SUBSTITUTE     = 1u << 5,
+    NITRO_LS_BMON_PARTNER        = 1u << 6,
+    NITRO_LS_BMON_NICKNAMED      = 1u << 7
+};
+
 typedef struct NitroLiveSyncStatus {
     uint8_t state;
     uint8_t clientCount;
@@ -124,6 +147,10 @@ typedef struct NitroLiveSyncMon {
     uint8_t level;
     uint8_t shiny;
     uint8_t egg;
+    uint8_t hiddenAbility;
+    uint8_t status; /* NITRO_LS_STATUS_* */
+    uint8_t friendship;
+    uint8_t pokerus;
     uint8_t ball;
     uint8_t nature;
     uint8_t ivs[6]; /* HP, Atk, Def, SpA, SpD, Spe */
@@ -133,20 +160,50 @@ typedef struct NitroLiveSyncMon {
     char otName[24];
 } NitroLiveSyncMon;
 
-typedef struct NitroLiveSyncBattleOpp {
+typedef struct NitroLiveSyncBattleMon {
     uint16_t species;
+    uint16_t heldItem;
+    uint16_t ability;
+    uint16_t hp;
+    uint16_t maxHp;
+    uint16_t stats[5];     /* Atk, Def, SpA, SpD, Spe (live battle stats) */
+    uint16_t moves[4];     /* Live moves */
+    uint16_t metLocation;
+    uint32_t exp;
+    uint32_t pid;
+    uint8_t slot;          /* Stable team slot 0..5 */
+    int8_t activeSlot;     /* 0..2 if on field on this side, -1 if benched */
     uint8_t form;
+    uint8_t gender;        /* 0=male, 1=female, 2=genderless */
     uint8_t level;
-} NitroLiveSyncBattleOpp;
+    uint8_t shiny;
+    uint8_t flags;         /* NITRO_LS_BMON_* bitmask */
+    uint8_t status;        /* NITRO_LS_STATUS_* */
+    uint8_t types[2];      /* Live type1, type2 (0xFF if unset) */
+    uint8_t ball;
+    uint8_t nature;
+    uint8_t friendship;
+    uint8_t pokerus;
+    int8_t stages[7];      /* Stat stage deltas -6..+6: Atk, Def, SpA, SpD, Spe, Acc, Eva */
+    uint8_t ivs[6];        /* HP, Atk, Def, SpA, SpD, Spe */
+    uint8_t evs[6];        /* HP, Atk, Def, SpA, SpD, Spe */
+    uint8_t pp[4];
+    uint8_t maxPp[4];
+    char nickname[28];
+    char otName[24];
+} NitroLiveSyncBattleMon;
 
 typedef struct NitroLiveSyncBattleInfo {
     uint8_t kind;  /* NITRO_LS_BATTLE_* */
     uint8_t style; /* NITRO_LS_STYLE_* */
-    uint8_t oppCount;
+    uint8_t allyCount;
+    uint8_t foeCount;
     uint8_t result; /* NITRO_LS_RESULT_* (for battle_end) */
     uint16_t zoneId;
+    uint16_t turn;
     uint16_t trainers[2];
-    NitroLiveSyncBattleOpp opps[NITRO_LIVESYNC_MAX_BATTLE_OPPS];
+    NitroLiveSyncBattleMon ally[NITRO_LIVESYNC_MAX_BATTLE_ALLY];
+    NitroLiveSyncBattleMon foe[NITRO_LIVESYNC_MAX_BATTLE_SIDE];
 } NitroLiveSyncBattleInfo;
 
 typedef struct NitroLiveSyncExtForm {
@@ -158,6 +215,7 @@ typedef struct NitroLiveSyncExtForm {
 typedef struct NitroLiveSyncOwnedShiny {
     uint16_t species;
     uint8_t form;
+    uint8_t gender; /* 0=male, 1=female, 2=genderless */
     uint8_t box; /* 0 = party, 1..40 = PC box */
     uint8_t slot;
 } NitroLiveSyncOwnedShiny;
@@ -296,6 +354,7 @@ typedef struct NitroLiveSyncEvent {
         struct {
             uint8_t starter;
             uint16_t species;
+            uint8_t gender; /* 0=male, 1=female, 2=genderless */
         } starter;
         struct {
             uint8_t region;
@@ -320,7 +379,11 @@ typedef struct NitroLiveSyncEvent {
             uint8_t season;
             uint8_t timeOfDay;
         } world;
-        NitroLiveSyncBattleInfo battle;
+        struct {
+            uint8_t result;
+            uint8_t kind;
+            uint16_t trainers[2];
+        } battleEnd;
         struct {
             NitroLiveSyncMon mon;
             uint16_t zoneId;
@@ -333,12 +396,16 @@ typedef struct NitroLiveSyncEvent {
             uint8_t slot;
             uint16_t fromSpecies;
             uint16_t toSpecies;
+            uint8_t form;
+            uint8_t gender;
+            uint8_t shiny;
         } evolve;
         struct {
             uint8_t slot;
             uint16_t species;
             uint16_t zoneId;
             uint8_t form;
+            uint8_t gender;
             uint8_t shiny;
         } egg;
         struct {
@@ -361,6 +428,9 @@ typedef struct NitroLiveSyncEvent {
             uint8_t tradeId;
             uint16_t species;
             uint16_t zoneId;
+            uint8_t form;
+            uint8_t gender;
+            uint8_t shiny;
         } npcTrade;
     } u;
 } NitroLiveSyncEvent;
@@ -388,25 +458,28 @@ void NitroPort_LiveSyncShutdown(void);
 void NitroPort_LiveSyncEmitSimple(uint8_t type);
 void NitroPort_LiveSyncEmitZone(uint16_t zoneId, uint16_t prevZoneId);
 void NitroPort_LiveSyncEmitDifficulty(uint8_t difficulty);
-void NitroPort_LiveSyncEmitStarter(uint8_t starter, uint16_t species);
+void NitroPort_LiveSyncEmitStarter(uint8_t starter, uint16_t species, uint8_t gender);
 void NitroPort_LiveSyncEmitBadge(uint8_t region, uint8_t badge, uint8_t unovaMask, uint8_t johtoMask);
 void NitroPort_LiveSyncEmitFlag(uint16_t flagId, uint8_t value);
 void NitroPort_LiveSyncEmitWork(uint16_t workId, uint16_t oldValue, uint16_t value);
 void NitroPort_LiveSyncEmitScript(uint16_t zoneId, uint16_t scriptId);
 void NitroPort_LiveSyncEmitWorldState(uint8_t season, uint8_t timeOfDay);
 void NitroPort_LiveSyncEmitBattleStart(const NitroLiveSyncBattleInfo *info);
+void NitroPort_LiveSyncEmitBattleUpdate(const NitroLiveSyncBattleInfo *info);
 void NitroPort_LiveSyncEmitBattleEnd(uint8_t result, uint8_t kind, uint16_t trainer0, uint16_t trainer1);
 void NitroPort_LiveSyncEmitCatch(const NitroLiveSyncMon *mon, uint8_t newDex, uint8_t dest, uint8_t box, uint8_t slot,
                                  uint16_t zoneId);
 void NitroPort_LiveSyncEmitReceiveMon(const NitroLiveSyncMon *mon, uint8_t dest, uint8_t box, uint8_t slot,
                                       uint16_t zoneId);
-void NitroPort_LiveSyncEmitEvolve(uint8_t slot, uint16_t fromSpecies, uint16_t toSpecies);
-void NitroPort_LiveSyncEmitEgg(uint8_t hatched, uint8_t slot, uint16_t species, uint8_t form, uint8_t shiny,
-                               uint16_t zoneId);
+void NitroPort_LiveSyncEmitEvolve(uint8_t slot, uint16_t fromSpecies, uint16_t toSpecies, uint8_t form,
+                                  uint8_t gender, uint8_t shiny);
+void NitroPort_LiveSyncEmitEgg(uint8_t hatched, uint8_t slot, uint16_t species, uint8_t form, uint8_t gender,
+                               uint8_t shiny, uint16_t zoneId);
 void NitroPort_LiveSyncEmitDexSeen(uint16_t species, uint8_t form, uint8_t gender, uint8_t shiny);
 void NitroPort_LiveSyncEmitItem(uint16_t itemId, int32_t delta, uint16_t total, uint16_t zoneId);
 void NitroPort_LiveSyncEmitGrotto(uint8_t grottoId, uint32_t visitedMask);
-void NitroPort_LiveSyncEmitNpcTrade(uint8_t tradeId, uint16_t species, uint16_t zoneId);
+void NitroPort_LiveSyncEmitNpcTrade(uint8_t tradeId, uint16_t species, uint8_t form, uint8_t gender, uint8_t shiny,
+                                    uint16_t zoneId);
 void NitroPort_LiveSyncNotifyPartyDirty(void);
 void NitroPort_LiveSyncNotifyBoxDirty(uint8_t boxIndex);
 
@@ -430,6 +503,11 @@ int NitroLiveSync_WriteHelloJson(NitroLiveSyncWriteFn writeFn, void *ctx, uint32
                                  const char *game, const char *hostname, uint8_t boxCount);
 int NitroLiveSync_WriteEventJson(NitroLiveSyncWriteFn writeFn, void *ctx, uint32_t seq, const char *session,
                                  const NitroLiveSyncEvent *ev);
+int NitroLiveSync_WriteBattleStartJson(NitroLiveSyncWriteFn writeFn, void *ctx, uint32_t seq, const char *session,
+                                       const NitroLiveSyncBattleInfo *battle);
+int NitroLiveSync_BattleHasDiff(const NitroLiveSyncBattleInfo *prev, const NitroLiveSyncBattleInfo *curr);
+int NitroLiveSync_WriteBattleUpdateJson(NitroLiveSyncWriteFn writeFn, void *ctx, uint32_t seq, const char *session,
+                                        const NitroLiveSyncBattleInfo *prev, const NitroLiveSyncBattleInfo *curr);
 int NitroLiveSync_WritePartyJson(NitroLiveSyncWriteFn writeFn, void *ctx, uint32_t seq, const char *session,
                                  const NitroLiveSyncMon *party, uint8_t count);
 int NitroLiveSync_WriteBoxJson(NitroLiveSyncWriteFn writeFn, void *ctx, uint32_t seq, const char *session,

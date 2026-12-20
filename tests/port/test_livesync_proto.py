@@ -299,28 +299,182 @@ int main(void)
     strcpy(snap.boxNames[0], "Shinies");
     snap.ownedShinyCount = 1;
     snap.ownedShinies[0].species = 501;
+    snap.ownedShinies[0].gender = 1;
     snap.ownedFormCount = 1;
     snap.ownedForms[0].species = 585;
     snap.ownedForms[0].form = 2;
     snap.pcHeldItemCount = 1;
     snap.pcHeldItems[0] = 661;
+    /* 4b. Snapshot with activeBattle */
+    snap.hasActiveBattle = 1;
+    snap.activeBattle.kind = NITRO_LS_BATTLE_WILD;
+    snap.activeBattle.style = NITRO_LS_STYLE_SINGLE;
+    snap.activeBattle.zoneId = 445;
+    snap.activeBattle.turn = 1;
+    snap.activeBattle.allyCount = 1;
+    snap.activeBattle.ally[0].slot = 0;
+    snap.activeBattle.ally[0].activeSlot = 0;
+    snap.activeBattle.ally[0].species = 501;
+    snap.activeBattle.ally[0].gender = 0;
+    snap.activeBattle.ally[0].level = 15;
+    snap.activeBattle.ally[0].shiny = 1;
+    snap.activeBattle.ally[0].hp = 42;
+    snap.activeBattle.ally[0].maxHp = 45;
+    snap.activeBattle.ally[0].ability = 67;
+    snap.activeBattle.ally[0].nature = 3;
+    snap.activeBattle.ally[0].types[0] = 10;
+    snap.activeBattle.ally[0].types[1] = 10;
+    snap.activeBattle.ally[0].stats[0] = 24;
+    snap.activeBattle.ally[0].stats[1] = 20;
+    snap.activeBattle.ally[0].stats[2] = 26;
+    snap.activeBattle.ally[0].stats[3] = 19;
+    snap.activeBattle.ally[0].stats[4] = 21;
+    snap.activeBattle.ally[0].moves[0] = 55;
+    snap.activeBattle.ally[0].pp[0] = 25;
+    snap.activeBattle.ally[0].maxPp[0] = 25;
+    snap.activeBattle.ally[0].ivs[0] = 31;
+    snap.activeBattle.ally[0].ivs[1] = 28;
+    snap.activeBattle.ally[0].ivs[2] = 20;
+    snap.activeBattle.ally[0].ivs[3] = 31;
+    snap.activeBattle.ally[0].ivs[4] = 15;
+    snap.activeBattle.ally[0].ivs[5] = 30;
+    snap.activeBattle.foeCount = 1;
+    snap.activeBattle.foe[0].slot = 0;
+    snap.activeBattle.foe[0].activeSlot = 0;
+    snap.activeBattle.foe[0].species = 447;
+    snap.activeBattle.foe[0].gender = 1;
+    snap.activeBattle.foe[0].level = 7;
+    snap.activeBattle.foe[0].shiny = 1;
+    snap.activeBattle.foe[0].hp = 24;
+    snap.activeBattle.foe[0].maxHp = 24;
+    snap.activeBattle.foe[0].ability = 39;
+    snap.activeBattle.foe[0].nature = 13;
+    snap.activeBattle.foe[0].types[0] = 1;
+    snap.activeBattle.foe[0].types[1] = 0xFF;
+    snap.activeBattle.foe[0].stats[0] = 16;
+    snap.activeBattle.foe[0].stats[1] = 12;
+    snap.activeBattle.foe[0].stats[2] = 11;
+    snap.activeBattle.foe[0].stats[3] = 12;
+    snap.activeBattle.foe[0].stats[4] = 15;
+    snap.activeBattle.foe[0].moves[0] = 98;
+    snap.activeBattle.foe[0].moves[1] = 68;
+    snap.activeBattle.foe[0].pp[0] = 30;
+    snap.activeBattle.foe[0].pp[1] = 20;
+    snap.activeBattle.foe[0].maxPp[0] = 30;
+    snap.activeBattle.foe[0].maxPp[1] = 20;
+    snap.activeBattle.foe[0].ivs[0] = 31;
+    snap.activeBattle.foe[0].ivs[1] = 31;
+    snap.activeBattle.foe[0].ivs[2] = 18;
+    snap.activeBattle.foe[0].ivs[3] = 4;
+    snap.activeBattle.foe[0].ivs[4] = 22;
+    snap.activeBattle.foe[0].ivs[5] = 31;
+    snap.activeBattle.foe[0].pid = 0xCAFEBABEu;
+    snap.activeBattle.foe[0].metLocation = 445;
+
     assert(NitroLiveSync_WriteSnapshotJson(buf_write, &b, 2, "deadbeef", &snap) == 0);
     print_buf("SNAP", &b);
 
-    NitroLiveSyncEvent ev;
-    memset(&ev, 0, sizeof(ev));
-    ev.type = NITRO_LS_EVT_BATTLE_START;
-    ev.u.battle.kind = NITRO_LS_BATTLE_TRAINER;
-    ev.u.battle.style = NITRO_LS_STYLE_DOUBLE;
-    ev.u.battle.zoneId = 14;
-    ev.u.battle.trainers[0] = 108;
-    ev.u.battle.oppCount = 2;
-    ev.u.battle.opps[0].species = 506;
-    ev.u.battle.opps[0].level = 11;
-    ev.u.battle.opps[1].species = 504;
-    ev.u.battle.opps[1].level = 13;
-    assert(NitroLiveSync_WriteEventJson(buf_write, &b, 3, "deadbeef", &ev) == 0);
+    /* 4c. Compact battle_start + delta battle_update */
+    NitroLiveSyncBattleInfo bStart, bNext;
+    memset(&bStart, 0, sizeof(bStart));
+    bStart.kind = NITRO_LS_BATTLE_TRAINER;
+    bStart.style = NITRO_LS_STYLE_DOUBLE;
+    bStart.zoneId = 14;
+    bStart.turn = 1;
+    bStart.trainers[0] = 108;
+    bStart.allyCount = 2;
+    bStart.ally[0].slot = 0;
+    bStart.ally[0].activeSlot = 0;
+    bStart.ally[0].species = 501;
+    bStart.ally[0].gender = 0;
+    bStart.ally[0].level = 15;
+    bStart.ally[0].shiny = 1;
+    bStart.ally[0].hp = 45;
+    bStart.ally[0].maxHp = 45;
+    bStart.ally[0].heldItem = 234;
+    bStart.ally[0].ability = 67;
+    bStart.ally[0].nature = 3;
+    bStart.ally[0].types[0] = 10;
+    bStart.ally[0].types[1] = 10;
+    bStart.ally[0].moves[0] = 55;
+    bStart.ally[0].pp[0] = 25;
+    bStart.ally[0].maxPp[0] = 25;
+    bStart.ally[0].ivs[0] = 31;
+    strcpy(bStart.ally[0].nickname, "Shell");
+    bStart.ally[1].slot = 1;
+    bStart.ally[1].activeSlot = -1;
+    bStart.ally[1].species = 447;
+    bStart.ally[1].gender = 1;
+    bStart.ally[1].level = 14;
+    bStart.ally[1].hp = 38;
+    bStart.ally[1].maxHp = 38;
+    bStart.ally[1].ability = 39;
+    bStart.ally[1].nature = 13;
+    bStart.ally[1].types[0] = 1;
+    bStart.ally[1].types[1] = 0xFF;
+
+    bStart.foeCount = 2;
+    bStart.foe[0].slot = 0;
+    bStart.foe[0].activeSlot = 0;
+    bStart.foe[0].species = 506;
+    bStart.foe[0].gender = 1;
+    bStart.foe[0].level = 11;
+    bStart.foe[0].hp = 34;
+    bStart.foe[0].maxHp = 34;
+    bStart.foe[0].ability = 22;
+    bStart.foe[0].nature = 3;
+    bStart.foe[0].types[0] = 0;
+    bStart.foe[0].types[1] = 0xFF;
+    bStart.foe[0].moves[0] = 33;
+    bStart.foe[0].moves[1] = 43;
+    bStart.foe[0].pp[0] = 35;
+    bStart.foe[0].pp[1] = 30;
+    bStart.foe[0].maxPp[0] = 35;
+    bStart.foe[0].maxPp[1] = 30;
+    bStart.foe[0].ivs[0] = 20;
+    bStart.foe[1].slot = 1;
+    bStart.foe[1].activeSlot = 1;
+    bStart.foe[1].species = 504;
+    bStart.foe[1].gender = 0;
+    bStart.foe[1].level = 13;
+    bStart.foe[1].hp = 36;
+    bStart.foe[1].maxHp = 36;
+    bStart.foe[1].ability = 50;
+    bStart.foe[1].nature = 0;
+    bStart.foe[1].types[0] = 0;
+    bStart.foe[1].types[1] = 0xFF;
+    bStart.foe[1].moves[0] = 44;
+    bStart.foe[1].pp[0] = 25;
+    bStart.foe[1].maxPp[0] = 25;
+
+    assert(NitroLiveSync_WriteBattleStartJson(buf_write, &b, 3, "deadbeef", &bStart) == 0);
     print_buf("BATTLE", &b);
+
+    /* Identical state has no diff */
+    bNext = bStart;
+    assert(NitroLiveSync_BattleHasDiff(&bStart, &bNext) == 0);
+
+    /* Damage + PP drop + status + stage boost + switch produces tiny delta */
+    bNext.turn = 2;
+    bNext.ally[0].activeSlot = -1;
+    bNext.ally[0].pp[0] = 24;
+    bNext.ally[1].activeSlot = 0;
+    bNext.ally[1].stages[0] = 2;
+    bNext.foe[0].hp = 12;
+    bNext.foe[0].status = NITRO_LS_STATUS_PAR;
+    assert(NitroLiveSync_BattleHasDiff(&bStart, &bNext) == 1);
+    assert(NitroLiveSync_WriteBattleUpdateJson(buf_write, &b, 4, "deadbeef", &bStart, &bNext) == 0);
+    print_buf("BUPDATE", &b);
+
+    /* Reset stages + cure status + consume item */
+    NitroLiveSyncBattleInfo bReset = bNext;
+    bReset.ally[1].stages[0] = 0;
+    bReset.foe[0].status = NITRO_LS_STATUS_NONE;
+    bReset.ally[0].heldItem = 0;
+    assert(NitroLiveSync_WriteBattleUpdateJson(buf_write, &b, 5, "deadbeef", &bNext, &bReset) == 0);
+    print_buf("BRESET", &b);
+
+    NitroLiveSyncEvent ev;
 
     memset(&ev, 0, sizeof(ev));
     ev.type = NITRO_LS_EVT_WORLD_STATE_CHANGED;
@@ -348,6 +502,9 @@ int main(void)
     ev.type = NITRO_LS_EVT_NPC_TRADE_COMPLETED;
     ev.u.npcTrade.tradeId = 12u;
     ev.u.npcTrade.species = 52u;
+    ev.u.npcTrade.form = 1u;
+    ev.u.npcTrade.gender = 1u;
+    ev.u.npcTrade.shiny = 1u;
     ev.u.npcTrade.zoneId = 102u;
     assert(NitroLiveSync_WriteEventJson(buf_write, &b, 7, "deadbeef", &ev) == 0);
     print_buf("TRADE", &b);
@@ -356,6 +513,7 @@ int main(void)
     ev.type = NITRO_LS_EVT_POKEMON_CAUGHT;
     ev.u.monEvent.mon.species = 650u;
     ev.u.monEvent.mon.form = 0u;
+    ev.u.monEvent.mon.gender = 1u;
     ev.u.monEvent.mon.shiny = 1u;
     ev.u.monEvent.newDex = 1u;
     ev.u.monEvent.destination = NITRO_LS_DEST_PARTY;
@@ -369,10 +527,48 @@ int main(void)
     ev.u.egg.slot = 1u;
     ev.u.egg.species = 175u;
     ev.u.egg.form = 0u;
+    ev.u.egg.gender = 1u;
     ev.u.egg.shiny = 1u;
     ev.u.egg.zoneId = 439u;
     assert(NitroLiveSync_WriteEventJson(buf_write, &b, 9, "deadbeef", &ev) == 0);
     print_buf("EGG", &b);
+
+    memset(&ev, 0, sizeof(ev));
+    ev.type = NITRO_LS_EVT_STARTER_CHOSEN;
+    ev.u.starter.starter = 2u;
+    ev.u.starter.species = 501u;
+    ev.u.starter.gender = 1u;
+    assert(NitroLiveSync_WriteEventJson(buf_write, &b, 10, "deadbeef", &ev) == 0);
+    print_buf("STARTER", &b);
+
+    memset(&ev, 0, sizeof(ev));
+    ev.type = NITRO_LS_EVT_POKEMON_EVOLVED;
+    ev.u.evolve.slot = 0u;
+    ev.u.evolve.fromSpecies = 501u;
+    ev.u.evolve.toSpecies = 502u;
+    ev.u.evolve.form = 1u;
+    ev.u.evolve.gender = 0u;
+    ev.u.evolve.shiny = 1u;
+    assert(NitroLiveSync_WriteEventJson(buf_write, &b, 11, "deadbeef", &ev) == 0);
+    print_buf("EVOLVE", &b);
+
+    memset(&ev, 0, sizeof(ev));
+    ev.type = NITRO_LS_EVT_ITEM_USED;
+    ev.u.item.itemId = 4u;
+    ev.u.item.delta = -1;
+    ev.u.item.total = 9u;
+    ev.u.item.zoneId = 445u;
+    assert(NitroLiveSync_WriteEventJson(buf_write, &b, 12, "deadbeef", &ev) == 0);
+    print_buf("ITEM_USED", &b);
+
+    memset(&ev, 0, sizeof(ev));
+    ev.type = NITRO_LS_EVT_ITEM_OBTAINED;
+    ev.u.item.itemId = 4u;
+    ev.u.item.delta = 1;
+    ev.u.item.total = 10u;
+    ev.u.item.zoneId = 445u;
+    assert(NitroLiveSync_WriteEventJson(buf_write, &b, 13, "deadbeef", &ev) == 0);
+    print_buf("ITEM_OBT", &b);
 
     /* 5. QR encoding across versions 1..4 */
     const char *urls[] = {
@@ -457,6 +653,7 @@ int main(void)
                 parsed[tag] = json.loads(body)
 
         self.assertEqual(parsed['HELLO']['type'], 'hello')
+        self.assertEqual(parsed['HELLO']['protocol'], 2)
         self.assertEqual(parsed['HELLO']['boxCount'], 40)
 
         snap = parsed['SNAP']
@@ -500,12 +697,60 @@ int main(void)
         self.assertEqual(snap['boxesMeta']['total'], 40)
         self.assertEqual(snap['boxesMeta']['names'][0], 'Shinies')
 
+        # Active wild battle in snapshot includes full wild & ally details
+        ab = snap['activeBattle']
+        self.assertEqual(ab['kind'], 'wild')
+        self.assertNotIn('trainers', ab)  # omitted when empty
+        self.assertEqual(len(ab['ally']), 1)
+        self.assertEqual(len(ab['foe']), 1)
+        wild = ab['foe'][0]
+        self.assertEqual(wild['sp'], 447)
+        self.assertEqual(wild['g'], 1)
+        self.assertEqual(wild['sh'], 1)
+        self.assertEqual(wild['p'], 0)
+        self.assertEqual(wild['h'], [24, 24])
+        self.assertEqual(wild['iv'], [31, 31, 18, 4, 22, 31])
+        self.assertEqual(wild['mv'], [98, 68])
+        self.assertEqual(wild['pid'], 'cafebabe')
+        self.assertNotIn('ev', wild)  # all-zero EVs omitted for payload size
+
         battle = parsed['BATTLE']
         self.assertEqual(battle['type'], 'battle_start')
         self.assertEqual(battle['kind'], 'trainer')
         self.assertEqual(battle['style'], 'double')
+        self.assertEqual(battle['turn'], 1)
         self.assertEqual(battle['trainers'], [108])
-        self.assertEqual(len(battle['opponents']), 2)
+        self.assertEqual(len(battle['ally']), 2)
+        self.assertEqual(len(battle['foe']), 2)
+        self.assertEqual(battle['ally'][0]['p'], 0)
+        self.assertEqual(battle['ally'][0]['sh'], 1)
+        self.assertEqual(battle['ally'][0]['nk'], 'Shell')
+        self.assertNotIn('p', battle['ally'][1])  # benched slot omits active pos
+        self.assertEqual(battle['foe'][0]['g'], 1)
+        self.assertNotIn('sh', battle['foe'][0])  # non-shiny omits sh
+
+        # Delta update is tiny and sends only changed fields
+        bupdate_raw = next(line.split(':', 1)[1] for line in self.output if line.startswith('BUPDATE:'))
+        self.assertLess(len(bupdate_raw), 240)
+        bupdate = parsed['BUPDATE']
+        self.assertEqual(bupdate['type'], 'battle_update')
+        self.assertEqual(bupdate['turn'], 2)
+        self.assertEqual(bupdate['a'], [
+            {'i': 0, 'p': -1, 'pp': [24]},
+            {'i': 1, 'p': 0, 'sg': [2, 0, 0, 0, 0, 0, 0]},
+        ])
+        self.assertEqual(bupdate['f'], [
+            {'i': 0, 'h': [12, 34], 'st': 1},
+        ])
+
+        breset = parsed['BRESET']
+        self.assertEqual(breset['a'], [
+            {'i': 0, 'it': 0},
+            {'i': 1, 'sg': []},
+        ])
+        self.assertEqual(breset['f'], [
+            {'i': 0, 'st': 0},
+        ])
 
         world = parsed['WORLD']
         self.assertEqual(world['type'], 'world_state_changed')
@@ -529,19 +774,55 @@ int main(void)
         self.assertEqual(trade['type'], 'npc_trade_completed')
         self.assertEqual(trade['tradeId'], 12)
         self.assertEqual(trade['species'], 52)
+        self.assertEqual(trade['form'], 1)
+        self.assertEqual(trade['gender'], 1)
+        self.assertTrue(trade['shiny'])
         self.assertEqual(trade['zoneId'], 102)
 
         catch = parsed['CATCH']
         self.assertEqual(catch['type'], 'pokemon_caught')
         self.assertEqual(catch['pokemon']['species'], 650)
+        self.assertEqual(catch['pokemon']['gender'], 1)
         self.assertTrue(catch['pokemon']['shiny'])
         self.assertEqual(catch['zoneId'], 14)
 
         egg = parsed['EGG']
         self.assertEqual(egg['type'], 'egg_hatched')
         self.assertEqual(egg['species'], 175)
+        self.assertEqual(egg['gender'], 1)
         self.assertTrue(egg['shiny'])
         self.assertEqual(egg['zoneId'], 439)
+
+        starter = parsed['STARTER']
+        self.assertEqual(starter['type'], 'starter_chosen')
+        self.assertEqual(starter['starter'], 'oshawott')
+        self.assertEqual(starter['species'], 501)
+        self.assertEqual(starter['gender'], 1)
+
+        evo = parsed['EVOLVE']
+        self.assertEqual(evo['type'], 'pokemon_evolved')
+        self.assertEqual(evo['fromSpecies'], 501)
+        self.assertEqual(evo['toSpecies'], 502)
+        self.assertEqual(evo['form'], 1)
+        self.assertEqual(evo['gender'], 0)
+        self.assertTrue(evo['shiny'])
+
+        item_used = parsed['ITEM_USED']
+        self.assertEqual(item_used['type'], 'item_used')
+        self.assertEqual(item_used['itemId'], 4)
+        self.assertEqual(item_used['delta'], -1)
+        self.assertEqual(item_used['total'], 9)
+        self.assertEqual(item_used['zoneId'], 445)
+
+        item_obt = parsed['ITEM_OBT']
+        self.assertEqual(item_obt['type'], 'item_obtained')
+        self.assertEqual(item_obt['itemId'], 4)
+        self.assertEqual(item_obt['delta'], 1)
+        self.assertEqual(item_obt['total'], 10)
+        self.assertEqual(item_obt['zoneId'], 445)
+
+        snap = parsed['SNAP']
+        self.assertEqual(snap['ownedSummary']['shinies'][0]['gender'], 1)
 
     def test_qr_codes_decode_and_pass_rs_and_bch(self):
         expected = [
@@ -598,6 +879,9 @@ int main(void)
         # Title Start Menu Game Sync Settings direct access
         self.assertIn('work->liveSyncEvent.directLiveSync = TRUE;', p14)
         self.assertIn('START_MENU_PROC_FUNCTIONS', p14)
+        # Battle bag reservation/restoration must suppress spurious bag events
+        self.assertIn('LiveSyncGame_BeginSuppressBagEvents', p14)
+        self.assertIn('LiveSyncGame_EndSuppressBagEvents', p14)
 
 
 if __name__ == '__main__':

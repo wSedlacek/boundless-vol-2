@@ -390,19 +390,6 @@
             <span class="topbar-now-dot" id="hdr-now-dot"></span>
             <span class="topbar-now-txt" id="hdr-now-txt">Map &amp; Contents</span>
           </span>
-          <button
-            type="button"
-            class="tb-live-battle"
-            id="tb-live-battle"
-            hidden
-            onclick={() => w().pfOpenLiveBattleModal?.()}
-            title="Open modal for current live battle"
-          >
-            <span class="tb-lb-dot" aria-hidden="true"></span>
-            <span class="tb-lb-txt" id="tb-lb-txt">
-              <svg class="ui-ic ui-ic-red" aria-hidden="true"><use href="#ic-swords" /></svg> Battle
-            </span>
-          </button>
         </div>
 
         <Button

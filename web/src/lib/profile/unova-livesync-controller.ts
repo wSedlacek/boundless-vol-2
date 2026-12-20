@@ -22,6 +22,7 @@ import {
   liveSyncReconnectSchedule,
 } from './livesync-service';
 import { buildQrCropPasses, createCameraSessionController } from './qr-scanner';
+import { applyLiveBattleUpdate, formatGenderSuffix, normalizeLiveBattle, normalizeWireMon } from './battle-wire';
 import { trainerIdFromFlag } from './save-parser';
 import type { LiveBattleOpponent, LiveBattleState, ParsedMon, StoredBox } from './save-parser';
 import {
@@ -359,19 +360,18 @@ export function createUnovaLiveSyncController(ctx: ProfileRuntimeCtx): UnovaLive
         items.add(iid);
       }
     });
-    (s.party || []).forEach((m: ParsedMon) => {
-      const sp = normWireSpecies(m.species);
-      if (sp) {
-        m.species = sp;
-      }
+    const normalizedParty: Array<ParsedMon> = Array.isArray(s.party)
+      ? s.party.map((rawMon: any, idx: number) => normalizeWireMon(rawMon, normWireSpecies, idx))
+      : [];
+    normalizedParty.forEach((m: ParsedMon) => {
       if (m.heldItem > 0) {
         items.add(m.heldItem);
       }
-      if (m.shiny && sp) {
-        shiny.add(sp);
+      if (m.shiny && m.species) {
+        shiny.add(m.species);
       }
-      if (m.form > 0 && sp) {
-        forms.add(sp + '-' + m.form);
+      if (m.form > 0 && m.species) {
+        forms.add(m.species + '-' + m.form);
       }
     });
     const megaStones = PF_DATA.megaStones || {};
@@ -480,7 +480,7 @@ export function createUnovaLiveSyncController(ctx: ProfileRuntimeCtx): UnovaLive
       });
     }
 
-    ctx.setActiveBattle(s.activeBattle || s.battle || null);
+    ctx.setActiveBattle(normalizeLiveBattle(s.activeBattle || s.battle || null, normWireSpecies));
     applySyncedProfile(
       {
         source: 'livesync',
@@ -507,7 +507,7 @@ export function createUnovaLiveSyncController(ctx: ProfileRuntimeCtx): UnovaLive
         workVars,
         grottoVisitedMask,
         completedTradeIds: [...completedTradeIds],
-        party: s.party || [],
+        party: normalizedParty,
         boxes,
         boxesTotal: s.boxesMeta?.total || 40,
       },
@@ -700,18 +700,19 @@ export function createUnovaLiveSyncController(ctx: ProfileRuntimeCtx): UnovaLive
         if (typeof setStarter === 'function') {
           setStarter(msg.starter);
         }
+        const stGender = formatGenderSuffix(msg.gender);
         const newlyAdded: Array<string> = [];
         const newlyLabels: Array<string> = [];
         pfMarkStarterChosen(msg.starter, newlyAdded, newlyLabels);
         pfSyncChapterObjectives(newlyAdded, newlyLabels);
         if (newlyAdded.length > 0) {
           pfCommitTrkUpdates(newlyAdded);
-          pfToast(`Starter chosen: ${msg.starter}  -  gift & objective checked!`, 'ok');
+          pfToast(`Starter chosen: ${msg.starter}${stGender}  -  gift & objective checked!`, 'ok');
         }
         savePfState();
         pfMarkDirty('topbar', 'header', 'dashboard', 'kpis');
         pfFlushDirtyPanels();
-        addJournal('🌱', `Starter chosen: ${msg.starter}`);
+        addJournal('🌱', `Starter chosen: ${msg.starter}${stGender}`);
         break;
       }
       case 'badge_earned': {
@@ -833,9 +834,13 @@ export function createUnovaLiveSyncController(ctx: ProfileRuntimeCtx): UnovaLive
           pfMarkPairList((sync.tradeIdToTrk || {})[String(tid)], _lsBurst.newlyAdded, _lsBurst.newlyLabels);
         }
         const sp = normWireSpecies(msg.species);
+        const trGender = formatGenderSuffix(msg.gender);
         if (sp > 0) {
           pfAddSortedUnique('caughtIds', ctx.indexSets.caught, sp);
           pfAddSortedUnique('seenIds', ctx.indexSets.seen, sp);
+          if (msg.shiny) {
+            pfAddSortedUnique('shinySpeciesIds', ctx.indexSets.shiny, sp);
+          }
           const b = DEX_BASE_BY_ID.get(sp);
           if (b && !b.m && !b.nt) {
             pfMarkTrk('mon:' + b.i, b.n, _lsBurst.newlyAdded, _lsBurst.newlyLabels);
@@ -848,10 +853,10 @@ export function createUnovaLiveSyncController(ctx: ProfileRuntimeCtx): UnovaLive
           const lbl = _lsBurst.newlyLabels[prevLbls] || `Trade #${tid}`;
           _lsBurst.journalEntries.push([
             '<svg class="ui-ic ui-ic-emerald" aria-hidden="true"><use href="#ic-check"/></svg>',
-            `Completed ${lbl} - checked off!`,
+            `Completed ${lbl}${trGender} - checked off!`,
           ]);
           if (!_lsBurst.toastMsg) {
-            _lsBurst.toastMsg = `${lbl}  -  checked off!`;
+            _lsBurst.toastMsg = `${lbl}${trGender}  -  checked off!`;
           }
         }
         _lsBurst.dirtyPanels.add('dashboard');
@@ -868,7 +873,9 @@ export function createUnovaLiveSyncController(ctx: ProfileRuntimeCtx): UnovaLive
         break;
       }
       case 'party_changed': {
-        PF.party = msg.party || [];
+        PF.party = Array.isArray(msg.party)
+          ? msg.party.map((rawMon: any, idx: number) => normalizeWireMon(rawMon, normWireSpecies, idx))
+          : [];
         savePfState();
         pfMarkDirty('party', 'dashboard', 'livingdex', 'topbar');
         pfFlushDirtyPanels();
@@ -877,7 +884,12 @@ export function createUnovaLiveSyncController(ctx: ProfileRuntimeCtx): UnovaLive
       case 'box_data':
       case 'box_changed': {
         if (msg.box !== null && msg.box !== undefined) {
-          PF.boxes[msg.box] = { name: msg.name || 'Box ' + (msg.box + 1), mons: msg.mons || [] };
+          PF.boxes[msg.box] = {
+            name: msg.name || 'Box ' + (msg.box + 1),
+            mons: Array.isArray(msg.mons)
+              ? msg.mons.map((rawMon: any, idx: number) => normalizeWireMon(rawMon, normWireSpecies, idx))
+              : [],
+          };
           _lsBurst.dirtyPanels.add('boxes');
           _lsBurst.dirtyPanels.add('livingdex');
           _lsBurst.dirtyPanels.add('dashboard');
@@ -886,18 +898,25 @@ export function createUnovaLiveSyncController(ctx: ProfileRuntimeCtx): UnovaLive
         break;
       }
       case 'battle_start': {
-        ctx.setActiveBattle(msg);
+        const battle = normalizeLiveBattle(msg, normWireSpecies);
+        ctx.setActiveBattle(battle);
         pfUpdateLiveBar();
-        if (msg.kind === 'wild' && Array.isArray(msg.opponents)) {
-          shOnLiveWildEncounter(msg.opponents);
-          pfScrollToActiveBattle(msg, false);
-        } else if (msg.kind === 'trainer' && Array.isArray(msg.trainers) && msg.trainers[0]) {
-          const tid = msg.trainers[0];
+        if (battle?.kind === 'wild' && Array.isArray(battle.foe) && battle.foe.length > 0) {
+          shOnLiveWildEncounter(battle.foe);
+          pfScrollToActiveBattle(battle, false);
+        } else if (battle?.kind === 'trainer' && Array.isArray(battle.trainers) && battle.trainers[0]) {
+          const tid = battle.trainers[0];
           const bInfo = (sync.tidToBoss || {})[String(tid)];
           const tn = bInfo?.[1] || getTrainers()[String(tid)]?.n || 'Trainer #' + tid;
           addJournal('⚔', `Battle started vs ${tn}`);
-          pfScrollToActiveBattle(msg, false);
+          pfScrollToActiveBattle(battle, false);
         }
+        break;
+      }
+      case 'battle_update': {
+        const nextBattle = applyLiveBattleUpdate(ctx.getActiveBattle(), msg, normWireSpecies);
+        ctx.setActiveBattle(nextBattle);
+        pfUpdateLiveBar();
         break;
       }
       case 'battle_end': {
@@ -944,6 +963,7 @@ export function createUnovaLiveSyncController(ctx: ProfileRuntimeCtx): UnovaLive
         const sid = normWireSpecies(mon.species);
         const fmIdx = Number(mon.form || 0);
         const isSh = Boolean(mon.shiny);
+        const gTxt = formatGenderSuffix(mon.gender ?? mon.g);
         if (sid > 0) {
           const mName = dexLookup(sid, fmIdx)?.n || `#${sid}`;
           if (msg.type === 'egg_received') {
@@ -952,9 +972,9 @@ export function createUnovaLiveSyncController(ctx: ProfileRuntimeCtx): UnovaLive
             pfMarkPairList((sync.spToTrk || {})[String(sid)], newlyAdded, newlyLabels);
             if (newlyAdded.length > 0) {
               pfCommitTrkUpdates(newlyAdded);
-              pfToast(`Received ${mName} Egg  -  checked off!`, 'ok');
+              pfToast(`Received ${mName}${gTxt} Egg  -  checked off!`, 'ok');
             }
-            addJournal('🥚', `Received ${mName} Egg`);
+            addJournal('🥚', `Received ${mName}${gTxt} Egg`);
             break;
           }
           const formKey = fmIdx > 0 ? `${sid}-${fmIdx}` : '';
@@ -968,10 +988,10 @@ export function createUnovaLiveSyncController(ctx: ProfileRuntimeCtx): UnovaLive
                 : PF.shinySpeciesIds,
               ownedForms: formKey ? appendUniqueCopy(PF.ownedForms, ctx.indexSets.ownedForms, formKey) : PF.ownedForms,
             },
-            `${isSh ? '✨ SHINY ' : ''}${verb} ${mName}${mon.level ? ` (Lv ${mon.level})` : ''}`,
+            `${isSh ? '✨ SHINY ' : ''}${verb} ${mName}${gTxt}${mon.level ? ` (Lv ${mon.level})` : ''}`,
             { silent: true },
           );
-          pfToast(`${isSh ? 'SHINY ' : ''}${verb} ${mName}  -  Pokédex updated!`, 'ok');
+          pfToast(`${isSh ? 'SHINY ' : ''}${verb} ${mName}${gTxt}  -  Pokédex updated!`, 'ok');
           if (isSh) {
             shOnLiveShinyCaught(sid);
           }
@@ -981,22 +1001,29 @@ export function createUnovaLiveSyncController(ctx: ProfileRuntimeCtx): UnovaLive
       case 'pokemon_evolved': {
         const toSp = normWireSpecies(msg.toSpecies);
         const fromSp = normWireSpecies(msg.fromSpecies);
+        const fmIdx = Number(msg.form || 0);
+        const evoGender = formatGenderSuffix(msg.gender);
+        const isSh = Boolean(msg.shiny);
         if (toSp) {
-          const toNm = dexLookup(toSp, 0)?.n || `#${toSp}`;
+          const toNm = dexLookup(toSp, fmIdx)?.n || `#${toSp}`;
           applySyncedProfile(
             {
               caughtIds: insertSortedCopy(PF.caughtIds, ctx.indexSets.caught, toSp),
               seenIds: insertSortedCopy(PF.seenIds, ctx.indexSets.seen, toSp),
+              shinySpeciesIds: isSh
+                ? insertSortedCopy(PF.shinySpeciesIds, ctx.indexSets.shiny, toSp)
+                : PF.shinySpeciesIds,
             },
-            `Evolved ${dexLookup(fromSp, 0)?.n || ''} into ${toNm}`,
+            `Evolved ${dexLookup(fromSp, 0)?.n || ''} into ${isSh ? '✨ SHINY ' : ''}${toNm}${evoGender}`,
             { silent: true },
           );
-          pfToast(`Evolved into ${toNm}  -  Pokédex updated!`, 'ok');
+          pfToast(`Evolved into ${isSh ? 'SHINY ' : ''}${toNm}${evoGender}  -  Pokédex updated!`, 'ok');
         }
         break;
       }
       case 'item_obtained': {
-        if (msg.itemId > 0) {
+        const delta = Number(msg.delta ?? 1);
+        if (msg.itemId > 0 && delta > 0 && !ctx.getActiveBattle()) {
           pfAddUnique('ownedItemIds', ctx.indexSets.ownedItems, msg.itemId);
           const ms = (PF_DATA.megaStones || {})[String(msg.itemId)];
           if (ms) {
@@ -1027,10 +1054,20 @@ export function createUnovaLiveSyncController(ctx: ProfileRuntimeCtx): UnovaLive
           if (_lsBurst.newlyAdded.length > prevAdded && !_lsBurst.toastMsg) {
             _lsBurst.toastMsg = `Picked up ${inm}  -  checked off!`;
           }
-          _lsBurst.journalEntries.push(['🎒', `Obtained ${inm}${msg.delta > 1 ? ' ×' + msg.delta : ''}`]);
+          _lsBurst.journalEntries.push(['🎒', `Obtained ${inm}${delta > 1 ? ' ×' + delta : ''}`]);
           _lsBurst.dirtyPanels.add('kpis');
           _lsBurst.dirtyPanels.add('dashboard');
           _lsBurst.dirtyPanels.add('topbar');
+          lsScheduleBurstFlush();
+        }
+        break;
+      }
+      case 'item_used': {
+        const delta = Number(msg.delta ?? -1);
+        if (msg.itemId > 0 && delta < 0) {
+          const inm = (PF_DATA.itemsById || {})[String(msg.itemId)]?.[0] || 'Item #' + msg.itemId;
+          const usedQty = Math.abs(delta);
+          _lsBurst.journalEntries.push(['🎒', `Used ${inm}${usedQty > 1 ? ' ×' + usedQty : ''}`]);
           lsScheduleBurstFlush();
         }
         break;

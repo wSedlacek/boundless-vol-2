@@ -92,6 +92,7 @@ export interface TrainerMon {
   i: number;
   lv: number;
   dd?: number;
+  g?: number;
   ab: string;
   it: string;
   mvs: Array<number>;
@@ -288,8 +289,9 @@ export interface BattleCard {
   readonly k?: string;
   readonly p: Readonly<Pick<DexEntry, 's' | 'n'> & { t: ReadonlyArray<number>; st: ReadonlyArray<number> }>;
   readonly tm: Readonly<
-    Partial<Pick<TrainerMon, 'nat' | 'pi' | 'mi' | 'mg' | 'ab' | 'it' | 'baseLv' | 'lvDelta'>> & {
+    Partial<Pick<TrainerMon, 'g' | 'nat' | 'pi' | 'mi' | 'mg' | 'ab' | 'it' | 'baseLv' | 'lvDelta'>> & {
       lv: number;
+      gender?: number;
       sh?: boolean;
       kind?: 'static';
       action?: string;

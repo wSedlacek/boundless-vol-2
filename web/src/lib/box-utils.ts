@@ -5,6 +5,7 @@ export interface StoredBoxMon {
   form?: number;
   slot: number;
   level?: number;
+  gender?: number | string | null;
   shiny?: boolean;
   egg?: boolean;
   nickname?: string;
