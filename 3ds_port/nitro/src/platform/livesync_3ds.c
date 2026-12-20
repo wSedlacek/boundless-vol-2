@@ -198,6 +198,12 @@ static uint8_t sBattleStartPending;             /* Protected by sLock */
 static uint8_t sBattleUpdatePending;            /* Protected by sLock */
 static uint8_t sBattleHasLastSent;              /* Server thread only */
 
+/* ---- Coalesced player position staging (rate-limited latest state) ---- */
+static NitroLiveSyncPlayerPos sPosStage;        /* Protected by sLock */
+static uint8_t sPosPending;                     /* Protected by sLock */
+static u64 sPosLastSentMs;                      /* Server thread only */
+static uint16_t sPosLastSentZone = 0xFFFFu;     /* Server thread only */
+
 /* ---------------------------------------------------------------- helpers */
 
 static void ls_ensure_init(void)
@@ -2963,6 +2969,52 @@ static void ws_broadcast_events(void)
         }
         __atomic_store_n(&sBoxEvtReady, 0, __ATOMIC_RELEASE);
     }
+
+    /* Coalesced player_position (rate-limited ~12.5 Hz, immediate on zone change) */
+    {
+        NitroLiveSyncPlayerPos posTx;
+        int sendPos = 0;
+        u64 nowMs = osGetTime();
+
+        LightLock_Lock(&sLock);
+        if (sPosPending) {
+            if (!hasSink) {
+                sPosPending = 0;
+            } else if (sPosStage.zoneId != sPosLastSentZone || nowMs - sPosLastSentMs >= 80u) {
+                posTx = sPosStage;
+                sPosPending = 0;
+                sendPos = 1;
+            }
+        }
+        LightLock_Unlock(&sLock);
+
+        if (sendPos) {
+            int i;
+            sPosLastSentMs = nowMs;
+            sPosLastSentZone = posTx.zoneId;
+            ++sSeq;
+            for (i = 0; i < LS_MAX_WS_CLIENTS; i++) {
+                WsStreamCtx w;
+                if (sWs[i].conn == NULL) {
+                    continue;
+                }
+                memset(&w, 0, sizeof(w));
+                w.conn = sWs[i].conn;
+                NitroLiveSync_WritePlayerPosJson(ws_stream_write, &w, sSeq, sSession, &posTx);
+                if (ws_stream_finish(&w) != 0) {
+                    ls_close_ws_slot(i);
+                } else {
+                    sEventsSent++;
+                    __atomic_store_n(&sActivityFlag, 1, __ATOMIC_RELEASE);
+                }
+            }
+            if (sCloudWs != NULL) {
+                CloudBufCtx cb = { sCloudJsonBuf, 0, sizeof(sCloudJsonBuf) };
+                NitroLiveSync_WritePlayerPosJson(cloud_buf_write, &cb, sSeq, sSession, &posTx);
+                cloud_mirror_send_buf(cb.buf, cb.len);
+            }
+        }
+    }
 }
 
 /* ----------------------------------------------------------- Server loop */
@@ -3649,4 +3701,20 @@ void NitroPort_LiveSyncNotifyBoxDirty(uint8_t boxIndex)
 {
     if (!__atomic_load_n(&sEnabled, __ATOMIC_ACQUIRE) || boxIndex >= NITRO_LIVESYNC_MAX_BOXES) return;
     __atomic_fetch_or(&sBoxDirtyMask, 1ull << boxIndex, __ATOMIC_ACQ_REL);
+}
+
+void NitroPort_LiveSyncUpdatePlayerPos(uint16_t zoneId, int32_t x, int32_t y, int32_t z, uint8_t facing)
+{
+    if (!sInited || !__atomic_load_n(&sEnabled, __ATOMIC_ACQUIRE)) return;
+    LightLock_Lock(&sLock);
+    sPosStage.zoneId = zoneId;
+    sPosStage.x = x;
+    sPosStage.y = y;
+    sPosStage.z = z;
+    sPosStage.facing = facing;
+    sPosPending = 1;
+    LightLock_Unlock(&sLock);
+    if (ls_count_clients() > 0 || sCloudWs != NULL) {
+        LightEvent_Signal(&sWake);
+    }
 }

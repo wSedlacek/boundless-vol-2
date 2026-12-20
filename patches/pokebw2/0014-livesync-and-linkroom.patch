@@ -1656,10 +1656,10 @@ index 0000000..d3e0d8e
 +#endif /* SDK_PORT_3DS */
 diff --git a/src/system/livesync_game.c b/src/system/livesync_game.c
 new file mode 100644
-index 0000000..d5ad70e
+index 0000000..ca2828c
 --- /dev/null
 +++ b/src/system/livesync_game.c
-@@ -0,0 +1,2484 @@
+@@ -0,0 +1,2522 @@
 +#include "types.h"
 +#if defined(SDK_PORT_3DS)
 +
@@ -1777,6 +1777,12 @@ index 0000000..d5ad70e
 +static NitroLiveSyncBattleInfo sActiveBattle;
 +static uint32_t sSessionGrottoVisitedMask;
 +static uint32_t sSessionTradeMask;
++static uint8_t sPosInit;
++static uint16_t sLastPosZone;
++static int32_t sLastPosX;
++static int32_t sLastPosY;
++static int32_t sLastPosZ;
++static uint8_t sLastPosFacing;
 +
 +/* Convert Gen V UTF-16LE (0xFFFF terminated) string to clean UTF-8. */
 +static void ls_u16_to_utf8(const u16 *src, size_t maxUnits, char *dst, size_t dstSize) {
@@ -2279,6 +2285,17 @@ index 0000000..d5ad70e
 +
 +    ps = GameData_GetPlayerState(gd);
 +    out->zoneId = ps != NULL ? PlayerState_GetZoneID(ps) : 0;
++    if (ps != NULL) {
++        VecFx32 *wpos = PlayerState_GetWPosition(ps);
++        if (wpos != NULL) {
++            out->hasPlayerPos = 1u;
++            out->playerPos.zoneId = out->zoneId;
++            out->playerPos.x = (int32_t)wpos->x;
++            out->playerPos.y = (int32_t)wpos->y;
++            out->playerPos.z = (int32_t)wpos->z;
++            out->playerPos.facing = (uint8_t)PlayerState_CalculationDirection(ps);
++        }
++    }
 +    out->season = GameData_GetSeason(gd);
 +    out->timeOfDay = (uint8_t)GameData_GetDayPeriod(gd);
 +
@@ -3228,6 +3245,7 @@ index 0000000..d5ad70e
 +    sInBattle = 0;
 +    sBattleTurnCount = 0;
 +    sLastZone = 0xFFFFu;
++    sPosInit = 0u;
 +    sSessionGrottoVisitedMask = 0;
 +    sSessionTradeMask = 0;
 +    gd = gsys != NULL ? GSYS_GetGameData(gsys) : NULL;
@@ -3274,18 +3292,38 @@ index 0000000..d5ad70e
 +            uint16_t zPlace = zid < 0xFE00u ? ZoneData_GetPlaceNameID(zid) : 0u;
 +            uint8_t onRail = PlayerState_IsRail(psPos) ? 1u : 0u;
 +            RailPosition *rp = onRail ? PlayerState_GetRailPosition(psPos) : NULL;
++            int32_t px = pos != NULL ? (int32_t)pos->x : 0;
++            int32_t py = pos != NULL ? (int32_t)pos->y : 0;
++            int32_t pz = pos != NULL ? (int32_t)pos->z : 0;
++            uint8_t facing = (uint8_t)PlayerState_CalculationDirection(psPos);
 +            NitroPort_OtelUpdatePlayerPosition(
 +                zid, zParent, zArea, zPlace,
-+                pos != NULL ? (int32_t)pos->x : 0,
-+                pos != NULL ? (int32_t)pos->y : 0,
-+                pos != NULL ? (int32_t)pos->z : 0,
-+                (uint8_t)PlayerState_CalculationDirection(psPos),
++                px, py, pz,
++                facing,
 +                (uint16_t)PlayerState_GetRotation(psPos),
 +                onRail ? 4u : (uint8_t)FieldPlayerState_GetExState(psPos),
 +                onRail,
 +                rp != NULL ? rp->componentId : 0u,
 +                rp != NULL ? rp->positionFront : 0u,
 +                rp != NULL ? rp->positionSide : 0);
++            if (pos != NULL && NitroPort_LiveSyncIsEnabled()) {
++                int32_t dx = px - sLastPosX;
++                int32_t dy = py - sLastPosY;
++                int32_t dz = pz - sLastPosZ;
++                if (dx < 0) dx = -dx;
++                if (dy < 0) dy = -dy;
++                if (dz < 0) dz = -dz;
++                if (!sPosInit || zid != sLastPosZone || facing != sLastPosFacing ||
++                    (dx + dy + dz) >= 0x2000) {
++                    sPosInit = 1u;
++                    sLastPosZone = zid;
++                    sLastPosX = px;
++                    sLastPosY = py;
++                    sLastPosZ = pz;
++                    sLastPosFacing = facing;
++                    NitroPort_LiveSyncUpdatePlayerPos(zid, px, py, pz, facing);
++                }
++            }
 +        }
 +    }
 +    if (gsys != NULL && ++sOtelFrameCounter >= (NitroPort_OtelIsVerbose() ? 15u : 60u)) {

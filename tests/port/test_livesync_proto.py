@@ -236,6 +236,12 @@ int main(void)
     snap.difficulty = 2;
     snap.starter = 2;
     snap.zoneId = 14;
+    snap.hasPlayerPos = 1;
+    snap.playerPos.zoneId = 14;
+    snap.playerPos.x = (12 << 16) + 0x8000;
+    snap.playerPos.y = 0;
+    snap.playerPos.z = (25 << 16) + 0x8000;
+    snap.playerPos.facing = 1;
     snap.season = 1;
     snap.timeOfDay = 2;
     snap.unovaBadgeMask = 0xFF;
@@ -570,6 +576,17 @@ int main(void)
     assert(NitroLiveSync_WriteEventJson(buf_write, &b, 13, "deadbeef", &ev) == 0);
     print_buf("ITEM_OBT", &b);
 
+    {
+        NitroLiveSyncPlayerPos ppos;
+        ppos.zoneId = 427u;
+        ppos.x = (18 << 16) + 0x8000;
+        ppos.y = 16 << 12;
+        ppos.z = (31 << 16) + 0x8000;
+        ppos.facing = 3u;
+        assert(NitroLiveSync_WritePlayerPosJson(buf_write, &b, 14, "deadbeef", &ppos) == 0);
+        print_buf("POS", &b);
+    }
+
     /* 5. QR encoding across versions 1..4 */
     const char *urls[] = {
         "http://10.0.0.46",
@@ -662,6 +679,23 @@ int main(void)
         self.assertEqual(snap['starter'], 'oshawott')
         self.assertEqual(snap['season'], 1)
         self.assertEqual(snap['seasonName'], 'summer')
+        self.assertEqual(snap['playerPos'], {
+            'zoneId': 14,
+            'x': (12 << 16) + 0x8000,
+            'y': 0,
+            'z': (25 << 16) + 0x8000,
+            'facing': 1,
+        })
+        self.assertEqual(parsed['POS'], {
+            'seq': 14,
+            'session': 'deadbeef',
+            'type': 'player_position',
+            'zoneId': 427,
+            'x': (18 << 16) + 0x8000,
+            'y': 16 << 12,
+            'z': (31 << 16) + 0x8000,
+            'facing': 3,
+        })
         self.assertEqual(snap['badges']['unovaMask'], 255)
         self.assertEqual(snap['badges']['johtoMask'], 5)
         self.assertTrue(snap['badges']['firstLeague'])

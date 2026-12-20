@@ -16,6 +16,24 @@ import { closeNativeDialog, isNativeDialogOpen, openNativeDialog } from '../nati
 import { deviceJson, deviceSave } from '../requests';
 import { evaluateSpecialRules } from '../save-flags';
 import {
+  getLivePeersSnapshot,
+  pickPeerColor,
+  pickPrimaryAtlasMapKey,
+  removeLivePeer,
+  setLiveSessionMeta,
+  setLiveSyncConnected,
+  updateLivePeerPos,
+  updateLivePeerZone,
+  updateLivePlayerPos,
+  updateLiveZone,
+  upsertLivePeer,
+} from '../live-location';
+import { createLiveSyncBus } from '../livesync-bus';
+import { openSharedLiveSocket } from '../livesync-shared-socket';
+import type { SharedLiveSocket } from '../livesync-shared-socket';
+import { MAPS_META, ensureCoreLoaded } from '../data';
+import { ensureMapBoundsLoaded, getMapBoundsSync } from '../extras-data';
+import {
   LIVESYNC_BURST_MS,
   createBurstCoalescer,
   createReconnectController,
@@ -28,6 +46,7 @@ import type { LiveBattleOpponent, LiveBattleState, ParsedMon, StoredBox } from '
 import {
   JOHTO_BADGES,
   LS_HOST_KEY,
+  LS_PEERS_KEY,
   SEASON_LABELS,
   UNOVA_BADGES,
   __loadJsQr,
@@ -58,6 +77,38 @@ function lsIsHttpsPage(): boolean {
 
 function lsIsLoopbackWs(url: string): boolean {
   return isLoopbackWsUrl(url);
+}
+
+function lsFocusPeerOnMapImpl(id: string): void {
+  const peer = getLivePeersSnapshot().find((p) => p.id === id);
+  if (!peer || peer.zoneId === null) {
+    (window as any).openWorldMapModal?.();
+    return;
+  }
+  const openForPeer = () => {
+    const mapKey = pickPrimaryAtlasMapKey(peer.zoneId, peer.pos, getMapBoundsSync(), MAPS_META);
+    const meta = mapKey ? MAPS_META[mapKey] : undefined;
+    if (mapKey && meta) {
+      if (meta.int && typeof (window as any).openInteriorMap === 'function') {
+        (window as any).openInteriorMap(Number(mapKey));
+        return;
+      }
+      if (typeof (window as any).openAtlasZoomByZid === 'function') {
+        (window as any).openAtlasZoomByZid(Number(mapKey), '');
+        return;
+      }
+    }
+    (window as any).openWorldMapModal?.();
+  };
+  if (!getMapBoundsSync() || !Object.keys(MAPS_META).length) {
+    void Promise.all([ensureCoreLoaded(), ensureMapBoundsLoaded()])
+      .then(openForPeer)
+      .catch(() => {
+        (window as any).openWorldMapModal?.();
+      });
+    return;
+  }
+  openForPeer();
 }
 
 function lsQrSetStatus(msg: string, cls?: string): void {
@@ -138,17 +189,35 @@ export function createUnovaLiveSyncController(ctx: ProfileRuntimeCtx): UnovaLive
   const ucBase = () => unova.ucBase();
   const ucDiscoverFromLiveSync = () => unova.ucDiscoverFromLiveSync();
 
-  // 3. 3DS C-Gear LiveSync WebSocket + HTTP Client (Direct LAN TLS / Cloud / LAN)
-  let _ws: WebSocket | null = null;
+  // 3. 3DS C-Gear LiveSync WebSocket + HTTP Client (Direct LAN TLS / Cloud / LAN, shared across tabs)
+  const _lsBus = createLiveSyncBus();
+  let _ws: SharedLiveSocket | null = null;
   let _wsConnSeq = 0;
   let _wsDiscovering = false;
   let _wsHost = '';
   let _wsIntentional = false;
   let _wsMode = 'lan';
   let _wsResolvedUrl = '';
+  let _wsSharedFollower = false;
   const _wsReconnect = createReconnectController(() => {
     lsConnect(_wsHost);
   }, liveSyncReconnectSchedule);
+
+  // Additional watched 3DS peer sessions (map-only — never mutates primary PF profile/checklist)
+  interface StoredPeer {
+    readonly id: string;
+    readonly host: string;
+    readonly label: string;
+    readonly color: string;
+  }
+  interface PeerRuntime {
+    readonly spec: StoredPeer;
+    socket: SharedLiveSocket | null;
+    reconnect: ReturnType<typeof createReconnectController>;
+    seq: number;
+  }
+  const MAX_PEER_SESSIONS = 6;
+  const _peerRuntimes = new Map<string, PeerRuntime>();
 
   function lsRelayBase(): string {
     return typeof ucBase === 'function' ? ucBase() : 'https://unova-link.arcanus-studio.workers.dev';
@@ -252,6 +321,7 @@ export function createUnovaLiveSyncController(ctx: ProfileRuntimeCtx): UnovaLive
       liveBar.hidden = !on;
     }
     document.body.classList.toggle('ls-bar-open', Boolean(on));
+    setLiveSyncConnected(Boolean(on), { sharedFollower: Boolean(on && _wsSharedFollower) });
     pfSyncTopDot(isRetrying ? 'connecting' : state);
   }
 
@@ -513,6 +583,33 @@ export function createUnovaLiveSyncController(ctx: ProfileRuntimeCtx): UnovaLive
       },
       `Synced live 3DS snapshot (${s.trainer?.name || 'Trainer'})`,
     );
+    {
+      const snapZone = s.zoneId === null || s.zoneId === undefined ? null : Number(s.zoneId);
+      const zEntry = snapZone !== null ? (PF_DATA.zones || {})[String(snapZone)] : undefined;
+      const pp = s.playerPos && typeof s.playerPos === 'object' ? s.playerPos : null;
+      const snapPos =
+        pp && Number.isFinite(Number(pp.x)) && Number.isFinite(Number(pp.y)) && Number.isFinite(Number(pp.z))
+          ? {
+              x: Number(pp.x),
+              y: Number(pp.y),
+              z: Number(pp.z),
+              facing:
+                pp.facing !== null && pp.facing !== undefined && Number.isFinite(Number(pp.facing))
+                  ? Number(pp.facing)
+                  : null,
+            }
+          : null;
+      updateLiveZone({
+        zoneId: snapZone,
+        zoneName: snapZone !== null ? pfZoneName(snapZone) : '',
+        zoneAnchor: zEntry?.[1] || '',
+        source: 'livesync',
+        connected: true,
+        sessionId: typeof s.session === 'string' ? s.session : undefined,
+        label: typeof s.trainer?.name === 'string' && s.trainer.name ? s.trainer.name : undefined,
+        pos: snapPos,
+      });
+    }
     pfUpdateLiveBar();
     const curBattle = ctx.getActiveBattle();
     if (curBattle && ctx.getLsAutoFollow()) {
@@ -650,9 +747,14 @@ export function createUnovaLiveSyncController(ctx: ProfileRuntimeCtx): UnovaLive
     switch (msg.type) {
       case 'hello': {
         const prefix = WS_MODE_PREFIX[_wsMode] || 'Connected to ';
+        const sharedPrefix = _wsSharedFollower ? 'Shared tab · ' : '';
+        setLiveSessionMeta({
+          sessionId: typeof msg.session === 'string' ? msg.session : undefined,
+          label: typeof msg.hostname === 'string' && msg.hostname ? msg.hostname : undefined,
+        });
         lsSetUi(
           'live',
-          `${prefix}${msg.hostname || '3DS'} (${msg.game || 'boundless-b2'}, ${msg.boxCount || 40} boxes)`,
+          `${sharedPrefix}${prefix}${msg.hostname || '3DS'} (${msg.game || 'boundless-b2'}, ${msg.boxCount || 40} boxes)`,
         );
         break;
       }
@@ -664,6 +766,18 @@ export function createUnovaLiveSyncController(ctx: ProfileRuntimeCtx): UnovaLive
         PF.zoneId = msg.zoneId;
         if (msg.zoneId !== null && msg.zoneId !== undefined) {
           pfAddUnique('visitedZones', ctx.indexSets.visitedZones, Number(msg.zoneId));
+        }
+        {
+          const zId = msg.zoneId === null || msg.zoneId === undefined ? null : Number(msg.zoneId);
+          const zEntry = zId !== null ? (PF_DATA.zones || {})[String(zId)] : undefined;
+          updateLiveZone({
+            zoneId: zId,
+            zoneName: zId !== null ? pfZoneName(zId) : '',
+            zoneAnchor: zEntry?.[1] || '',
+            source: 'livesync',
+            connected: true,
+            keepPosIfSameZone: true,
+          });
         }
         const newlyAdded: Array<string> = [];
         const newlyLabels: Array<string> = [];
@@ -864,10 +978,40 @@ export function createUnovaLiveSyncController(ctx: ProfileRuntimeCtx): UnovaLive
         lsScheduleBurstFlush();
         break;
       }
+      case 'player_position': {
+        if (msg.zoneId !== null && msg.zoneId !== undefined) {
+          const zId = Number(msg.zoneId);
+          const zEntry = (PF_DATA.zones || {})[String(zId)];
+          updateLivePlayerPos({
+            zoneId: zId,
+            x: Number(msg.x),
+            y: Number(msg.y),
+            z: Number(msg.z),
+            facing: msg.facing === null || msg.facing === undefined ? null : Number(msg.facing),
+            zoneName: pfZoneName(zId),
+            zoneAnchor: zEntry?.[1] || '',
+            sessionId: typeof msg.session === 'string' ? msg.session : undefined,
+          });
+          if (PF.zoneId !== zId) {
+            PF.zoneId = zId;
+            pfUpdateLiveBar();
+          }
+        }
+        break;
+      }
       case 'script_started': {
         // Optional cutscene/story-event tracking: if zone has a non-trainer story event, highlight/sync gracefully
         if (msg.zoneId !== null && msg.zoneId !== undefined && PF.zoneId !== msg.zoneId) {
           PF.zoneId = msg.zoneId;
+          const zEntry = (PF_DATA.zones || {})[String(msg.zoneId)];
+          updateLiveZone({
+            zoneId: Number(msg.zoneId),
+            zoneName: pfZoneName(msg.zoneId),
+            zoneAnchor: zEntry?.[1] || '',
+            source: 'livesync',
+            connected: true,
+            keepPosIfSameZone: true,
+          });
           pfUpdateLiveBar();
         }
         break;
@@ -1111,6 +1255,7 @@ export function createUnovaLiveSyncController(ctx: ProfileRuntimeCtx): UnovaLive
       isLanTls && displayHint && displayHint !== conn.label ? `${displayHint} · ${conn.label}` : conn.label;
     _wsResolvedUrl = url;
     _wsMode = conn.mode;
+    _wsSharedFollower = false;
     lsSetUi(
       'connecting',
       isLanTls
@@ -1119,79 +1264,88 @@ export function createUnovaLiveSyncController(ctx: ProfileRuntimeCtx): UnovaLive
           ? 'Connecting via Cloud Mirror (' + shortLbl + ')…'
           : 'Connecting to ' + url + '…',
     );
-    let sock: WebSocket;
-    try {
-      sock = new WebSocket(url);
-    } catch (error) {
-      lsSetUi(
-        'error',
-        'WebSocket blocked or invalid URL (' +
-          getErrMessage(error) +
-          '). Enter pokebw.local, a 3DS LAN IP, or Cloud Token.',
-      );
-      return;
-    }
-    _ws = sock;
-    sock.onopen = () => {
-      if (seq !== _wsConnSeq) {
-        try {
-          sock.close();
-        } catch {
-          /* ignore close error */
+    const shared = openSharedLiveSocket(_lsBus, url, {
+      onState: (state, errDetail, role) => {
+        if (seq !== _wsConnSeq || _ws !== shared) {
+          return;
         }
-        return;
-      }
-      _wsReconnect.reset();
-      _wsMode = conn.mode;
-      lsSetUi(
-        'live',
-        isLanTls
-          ? `Direct LAN TLS · ${shortLbl}`
-          : isCloud
-            ? 'Live via Cloud Mirror · ' + shortLbl
-            : 'Connected to ' + url,
-      );
-      try {
-        sock.send(JSON.stringify({ type: 'request_snapshot' }));
-      } catch {
-        /* ignore send error */
-      }
-      if (!isCloud && typeof ucDiscoverFromLiveSync === 'function') {
-        void ucDiscoverFromLiveSync();
-      }
-    };
-    sock.onmessage = lsHandleMessage;
-    sock.onerror = () => {
-      if (seq !== _wsConnSeq || _wsIntentional) {
-        return;
-      }
-      lsSetUi(
-        'error',
-        isLanTls
-          ? `Could not reach 3DS at ${
-              conn.lanHost || conn.label
-            }. Check same Wi-Fi, LiveSync ON, DNS rebind, or Cloud Token.`
-          : isCloud
-            ? 'Could not reach Cloud Mirror (' + shortLbl + '). Check 3DS Wi-Fi & C-Gear ONLINE.'
-            : 'Could not reach ' + url + '. Make sure C-Gear is ON and both devices are on the same Wi-Fi.',
-      );
-    };
-    sock.onclose = () => {
-      if (seq !== _wsConnSeq) {
-        return;
-      }
-      _ws = null;
-      ctx.setActiveBattle(null);
-      pfUpdateLiveBar();
-      if (_wsIntentional) {
-        _wsResolvedUrl = '';
-        lsSetUi('off', 'Disconnected.');
-      } else {
-        const delayMs = _wsReconnect.scheduleNext();
-        const waitSec = Math.max(1, Math.round(delayMs / 1000));
-        lsSetUi('error', `Connection closed  -  retrying in ${waitSec}s…`);
-      }
-    };
+        _wsSharedFollower = role === 'follower';
+        const sharedTag = role === 'follower' ? 'Shared tab · ' : '';
+        if (state === 'live') {
+          _wsReconnect.reset();
+          _wsMode = conn.mode;
+          lsSetUi(
+            'live',
+            isLanTls
+              ? `${sharedTag}Direct LAN TLS · ${shortLbl}`
+              : isCloud
+                ? `${sharedTag}Live via Cloud Mirror · ${shortLbl}`
+                : `${sharedTag}Connected to ${url}`,
+          );
+          return;
+        }
+        if (state === 'connecting') {
+          lsSetUi(
+            'connecting',
+            isLanTls
+              ? `Connecting directly over LAN TLS (${shortLbl})…`
+              : isCloud
+                ? 'Connecting via Cloud Mirror (' + shortLbl + ')…'
+                : 'Connecting to ' + url + '…',
+          );
+          return;
+        }
+        if (state === 'error' && !_wsIntentional) {
+          lsSetUi(
+            'error',
+            errDetail
+              ? `WebSocket blocked or invalid URL (${errDetail}). Enter pokebw.local, a 3DS LAN IP, or Cloud Token.`
+              : isLanTls
+                ? `Could not reach 3DS at ${
+                    conn.lanHost || conn.label
+                  }. Check same Wi-Fi, LiveSync ON, DNS rebind, or Cloud Token.`
+                : isCloud
+                  ? 'Could not reach Cloud Mirror (' + shortLbl + '). Check 3DS Wi-Fi & C-Gear ONLINE.'
+                  : 'Could not reach ' + url + '. Make sure C-Gear is ON and both devices are on the same Wi-Fi.',
+          );
+        }
+      },
+      onOpen: (role) => {
+        if (seq !== _wsConnSeq || _ws !== shared) {
+          return;
+        }
+        if (role === 'leader') {
+          shared.send(JSON.stringify({ type: 'request_snapshot' }));
+        }
+        if (!isCloud && typeof ucDiscoverFromLiveSync === 'function') {
+          void ucDiscoverFromLiveSync();
+        }
+      },
+      onMessage: (raw) => {
+        if (seq !== _wsConnSeq || _ws !== shared) {
+          return;
+        }
+        lsHandleMessage({ data: raw });
+      },
+      onClose: (intentional) => {
+        if (seq !== _wsConnSeq || _ws !== shared) {
+          return;
+        }
+        _ws = null;
+        _wsSharedFollower = false;
+        ctx.setActiveBattle(null);
+        pfUpdateLiveBar();
+        if (intentional || _wsIntentional) {
+          _wsResolvedUrl = '';
+          lsSetUi('off', 'Disconnected.');
+        } else {
+          const delayMs = _wsReconnect.scheduleNext();
+          const waitSec = Math.max(1, Math.round(delayMs / 1000));
+          lsSetUi('error', `Connection closed  -  retrying in ${waitSec}s…`);
+        }
+      },
+    });
+    _ws = shared;
   }
 
   function lsConnect(hostOverride?: string | null): void {
@@ -1354,16 +1508,317 @@ export function createUnovaLiveSyncController(ctx: ProfileRuntimeCtx): UnovaLive
     }
   };
   window.lsRequestSnapshot = function lsRequestSnapshot(): void {
-    if (_ws?.readyState === 1) {
+    if (_ws?.isLive()) {
       _ws.send(JSON.stringify({ type: 'request_snapshot' }));
     }
   };
   window.lsFetchBoxes = function lsFetchBoxes(): void {
-    if (_ws?.readyState === 1) {
+    if (_ws?.isLive()) {
       _ws.send(JSON.stringify({ type: 'get_boxes' }));
       addJournal('📦', 'Requested all 40 PC boxes from 3DS…');
     }
   };
+
+  // Multi-session peer helpers (map-only overlays for additional 3DS consoles)
+  function _readStoredPeers(): Array<StoredPeer> {
+    try {
+      const raw = localStorage.getItem(LS_PEERS_KEY);
+      if (!raw) {
+        return [];
+      }
+      const parsed = JSON.parse(raw);
+      if (!Array.isArray(parsed)) {
+        return [];
+      }
+      const out: Array<StoredPeer> = [];
+      for (const item of parsed) {
+        if (item && typeof item === 'object' && typeof item.id === 'string' && typeof item.host === 'string') {
+          out.push({
+            id: item.id,
+            host: item.host,
+            label: typeof item.label === 'string' && item.label ? item.label : item.host,
+            color: typeof item.color === 'string' && item.color ? item.color : pickPeerColor(out.length),
+          });
+        }
+      }
+      return out.slice(0, MAX_PEER_SESSIONS);
+    } catch {
+      return [];
+    }
+  }
+
+  function _saveStoredPeers(peers: ReadonlyArray<StoredPeer>): void {
+    try {
+      localStorage.setItem(LS_PEERS_KEY, JSON.stringify(peers));
+    } catch {
+      /* ignore storage error */
+    }
+  }
+
+  function _handlePeerMessage(peerId: string, raw: string): void {
+    let msg: any;
+    try {
+      msg = JSON.parse(raw);
+    } catch {
+      return;
+    }
+    if (!msg?.type) {
+      return;
+    }
+    const sid = typeof msg.session === 'string' ? msg.session : undefined;
+    switch (msg.type) {
+      case 'hello': {
+        upsertLivePeer({
+          id: peerId,
+          host: _peerRuntimes.get(peerId)?.spec.host ?? '',
+          sessionId: sid,
+          label:
+            !_peerRuntimes.get(peerId)?.spec.label ||
+            _peerRuntimes.get(peerId)?.spec.label === _peerRuntimes.get(peerId)?.spec.host
+              ? typeof msg.hostname === 'string' && msg.hostname
+                ? msg.hostname
+                : undefined
+              : undefined,
+          connected: true,
+          status: 'live',
+        });
+        break;
+      }
+      case 'snapshot': {
+        if (msg.inGame === false) {
+          upsertLivePeer({
+            id: peerId,
+            host: _peerRuntimes.get(peerId)?.spec.host ?? '',
+            sessionId: sid,
+            connected: true,
+            status: 'live',
+          });
+          break;
+        }
+        const snapZone = msg.zoneId === null || msg.zoneId === undefined ? null : Number(msg.zoneId);
+        const pp = msg.playerPos && typeof msg.playerPos === 'object' ? msg.playerPos : null;
+        const snapPos =
+          pp && Number.isFinite(Number(pp.x)) && Number.isFinite(Number(pp.y)) && Number.isFinite(Number(pp.z))
+            ? {
+                x: Number(pp.x),
+                y: Number(pp.y),
+                z: Number(pp.z),
+                facing:
+                  pp.facing !== null && pp.facing !== undefined && Number.isFinite(Number(pp.facing))
+                    ? Number(pp.facing)
+                    : null,
+              }
+            : null;
+        const trainerName = typeof msg.trainer?.name === 'string' && msg.trainer.name ? msg.trainer.name : undefined;
+        const spec = _peerRuntimes.get(peerId)?.spec;
+        const autoLabel = !spec?.label || spec.label === spec.host ? trainerName : undefined;
+        updateLivePeerZone({
+          id: peerId,
+          zoneId: snapZone,
+          zoneName: snapZone !== null ? pfZoneName(snapZone) : '',
+          sessionId: sid,
+          label: autoLabel,
+          connected: true,
+          status: 'live',
+          pos: snapPos,
+        });
+        break;
+      }
+      case 'zone_changed': {
+        const zId = msg.zoneId === null || msg.zoneId === undefined ? null : Number(msg.zoneId);
+        updateLivePeerZone({
+          id: peerId,
+          zoneId: zId,
+          zoneName: zId !== null ? pfZoneName(zId) : '',
+          sessionId: sid,
+          connected: true,
+          status: 'live',
+          keepPosIfSameZone: true,
+        });
+        break;
+      }
+      case 'player_position': {
+        if (msg.zoneId !== null && msg.zoneId !== undefined) {
+          const zId = Number(msg.zoneId);
+          updateLivePeerPos({
+            id: peerId,
+            zoneId: zId,
+            x: Number(msg.x),
+            y: Number(msg.y),
+            z: Number(msg.z),
+            facing: msg.facing === null || msg.facing === undefined ? null : Number(msg.facing),
+            zoneName: pfZoneName(zId),
+            sessionId: sid,
+          });
+        }
+        break;
+      }
+      default:
+        break;
+    }
+  }
+
+  function _connectPeerRuntime(rt: PeerRuntime): void {
+    const seq = ++rt.seq;
+    rt.reconnect.cancel();
+    if (rt.socket) {
+      rt.socket.close();
+      rt.socket = null;
+    }
+    const url = lsWsUrl(rt.spec.host);
+    if (!url || (lsIsHttpsPage() && /^ws:\/\//i.test(url) && !lsIsLoopbackWs(url))) {
+      upsertLivePeer({
+        id: rt.spec.id,
+        host: rt.spec.host,
+        label: rt.spec.label,
+        color: rt.spec.color,
+        connected: false,
+        status: 'error',
+      });
+      return;
+    }
+    upsertLivePeer({
+      id: rt.spec.id,
+      host: rt.spec.host,
+      label: rt.spec.label,
+      color: rt.spec.color,
+      connected: false,
+      status: 'connecting',
+    });
+    const sock = openSharedLiveSocket(_lsBus, url, {
+      onState: (state) => {
+        if (seq !== rt.seq || rt.socket !== sock) {
+          return;
+        }
+        if (state === 'live') {
+          rt.reconnect.reset();
+        }
+        upsertLivePeer({
+          id: rt.spec.id,
+          host: rt.spec.host,
+          connected: state === 'live',
+          status: state,
+        });
+      },
+      onOpen: (role) => {
+        if (seq !== rt.seq || rt.socket !== sock) {
+          return;
+        }
+        if (role === 'leader') {
+          sock.send(JSON.stringify({ type: 'request_snapshot' }));
+        }
+      },
+      onMessage: (raw) => {
+        if (seq !== rt.seq || rt.socket !== sock) {
+          return;
+        }
+        _handlePeerMessage(rt.spec.id, raw);
+      },
+      onClose: (intentional) => {
+        if (seq !== rt.seq || rt.socket !== sock) {
+          return;
+        }
+        rt.socket = null;
+        upsertLivePeer({
+          id: rt.spec.id,
+          host: rt.spec.host,
+          connected: false,
+          status: intentional ? 'off' : 'error',
+        });
+        if (!intentional && _peerRuntimes.has(rt.spec.id)) {
+          rt.reconnect.scheduleNext();
+        }
+      },
+    });
+    rt.socket = sock;
+  }
+
+  function _syncPeersFromStorage(): void {
+    const desired = _readStoredPeers();
+    const desiredIds = new Set(desired.map((p) => p.id));
+    for (const [id, rt] of _peerRuntimes) {
+      if (!desiredIds.has(id)) {
+        rt.seq++;
+        rt.reconnect.reset();
+        rt.socket?.close();
+        rt.socket = null;
+        _peerRuntimes.delete(id);
+        removeLivePeer(id);
+      }
+    }
+    for (const spec of desired) {
+      if (!_peerRuntimes.has(spec.id)) {
+        const rt: PeerRuntime = {
+          spec,
+          socket: null,
+          seq: 0,
+          reconnect: createReconnectController(() => {
+            if (_peerRuntimes.has(spec.id)) {
+              _connectPeerRuntime(rt);
+            }
+          }, liveSyncReconnectSchedule),
+        };
+        _peerRuntimes.set(spec.id, rt);
+        _connectPeerRuntime(rt);
+      }
+    }
+  }
+
+  _lsBus.subscribe((msg) => {
+    if (msg.kind === 'peers_sync') {
+      _syncPeersFromStorage();
+    }
+  });
+  _syncPeersFromStorage();
+
+  window.lsAddPeer = function lsAddPeer(rawHost: string, rawLabel?: string): boolean {
+    const host = String(rawHost || '').trim();
+    if (!host) {
+      pfToast('Enter a 3DS IP, hostname, or Cloud Token to watch', 'warn');
+      return false;
+    }
+    const url = lsWsUrl(host);
+    if (!url) {
+      pfToast('Invalid 3DS host or Cloud Token', 'warn');
+      return false;
+    }
+    const cur = _readStoredPeers();
+    if (cur.length >= MAX_PEER_SESSIONS) {
+      pfToast(`Up to ${MAX_PEER_SESSIONS} additional 3DS sessions can be watched at once`, 'warn');
+      return false;
+    }
+    const normHost = host.toLowerCase();
+    if (cur.some((p) => p.host.toLowerCase() === normHost)) {
+      pfToast(`Already watching ${host}`, 'warn');
+      return false;
+    }
+    const usedColors = new Set(cur.map((p) => p.color));
+    let color = pickPeerColor(cur.length);
+    for (let i = 0; i < 6; i++) {
+      const cand = pickPeerColor(i);
+      if (!usedColors.has(cand)) {
+        color = cand;
+        break;
+      }
+    }
+    const id = `peer-${Date.now().toString(36)}-${Math.floor(Math.random() * 1e4).toString(36)}`;
+    const label = String(rawLabel || '').trim() || host;
+    const next: Array<StoredPeer> = [...cur, { id, host, label, color }];
+    _saveStoredPeers(next);
+    _syncPeersFromStorage();
+    _lsBus.post({ kind: 'peers_sync', tabId: _lsBus.tabId });
+    pfToast(`Watching ${label} on the map`, 'ok');
+    return true;
+  };
+
+  window.lsRemovePeer = function lsRemovePeer(id: string): void {
+    const next = _readStoredPeers().filter((p) => p.id !== id);
+    _saveStoredPeers(next);
+    _syncPeersFromStorage();
+    _lsBus.post({ kind: 'peers_sync', tabId: _lsBus.tabId });
+  };
+
+  window.lsFocusPeerOnMap = lsFocusPeerOnMapImpl;
   window.lsDownload3dsSave = async function lsDownload3dsSave(): Promise<void> {
     if (_wsMode === 'cloud') {
       lsSetUi(
@@ -1777,17 +2232,12 @@ export function createUnovaLiveSyncController(ctx: ProfileRuntimeCtx): UnovaLive
 
   return {
     unova,
-    isWsOpen: () => _ws?.readyState === 1,
+    isWsOpen: () => Boolean(_ws?.isLive()),
     sendWsJson: (payload: { type: string }) => {
-      if (_ws?.readyState !== 1) {
+      if (!_ws?.isLive()) {
         return false;
       }
-      try {
-        _ws.send(JSON.stringify(payload));
-        return true;
-      } catch {
-        return false;
-      }
+      return _ws.send(JSON.stringify(payload));
     },
     lsIsHttpsPage,
     lsDefaultIdleMsg,

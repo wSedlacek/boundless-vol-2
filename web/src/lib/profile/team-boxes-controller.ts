@@ -1,6 +1,9 @@
 import { Effect, Fiber } from 'effect';
 import { EMPTY_BATTLE_HUD, liveBattleHud, liveOpponents } from '../live-opponents';
 import type { LiveBattleHudState, LiveOpponent } from '../live-opponents';
+import { clearLiveLocation, getLiveLocationSnapshot, pickPrimaryAtlasMapKey } from '../live-location';
+import { MAPS_META, ensureCoreLoaded } from '../data';
+import { ensureMapBoundsLoaded, getMapBoundsSync } from '../extras-data';
 import {
   BATTLE_STATUS_LABELS,
   GENDER_GLYPHS,
@@ -405,9 +408,9 @@ export function createTeamBoxesController(ctx: ProfileRuntimeCtx): TeamBoxesCont
     const lsSessionSynced = ctx.getLsSessionSynced();
     if (sPill) {
       if (lsSessionSynced > 0) {
-        sPill.innerHTML = `<svg class="ui-ic ui-ic-emerald" aria-hidden="true"><use href="#ic-check"/></svg> ${
+        sPill.innerHTML = `<svg class="ui-ic ui-ic-emerald" aria-hidden="true"><use href="#ic-check"/></svg><span>${
           lsSessionSynced
-        }<span class="synced-label"> synced</span>`;
+        }<span class="synced-label"> synced</span></span>`;
         sPill.title = lsSessionSynced + ' synced';
         sPill.hidden = false;
       } else {
@@ -452,6 +455,39 @@ export function createTeamBoxesController(ctx: ProfileRuntimeCtx): TeamBoxesCont
     } else {
       setGuideView('guide');
     }
+  };
+  window.pfOpenLiveMap = function pfOpenLiveMap(): void {
+    const loc = getLiveLocationSnapshot();
+    const zid = loc.zoneId ?? PF.zoneId;
+    if (zid === null || zid === undefined) {
+      (window as any).openWorldMapModal?.();
+      return;
+    }
+    const openForZid = () => {
+      const bounds = getMapBoundsSync();
+      const mapKey = pickPrimaryAtlasMapKey(zid, loc.pos, bounds, MAPS_META);
+      const meta = mapKey ? MAPS_META[mapKey] : undefined;
+      if (mapKey && meta) {
+        if (meta.int && typeof (window as any).openInteriorMap === 'function') {
+          (window as any).openInteriorMap(Number(mapKey));
+          return;
+        }
+        if (typeof (window as any).openAtlasZoomByZid === 'function') {
+          (window as any).openAtlasZoomByZid(Number(mapKey), '');
+          return;
+        }
+      }
+      (window as any).openWorldMapModal?.();
+    };
+    if (!getMapBoundsSync() || !Object.keys(MAPS_META).length) {
+      void Promise.all([ensureCoreLoaded(), ensureMapBoundsLoaded()])
+        .then(openForZid)
+        .catch(() => {
+          (window as any).openWorldMapModal?.();
+        });
+      return;
+    }
+    openForZid();
   };
   window.pfOpenLiveBattleModal = function pfOpenLiveBattleModal(): void {
     const activeBattle = ctx.getActiveBattle();
@@ -691,6 +727,7 @@ export function createTeamBoxesController(ctx: ProfileRuntimeCtx): TeamBoxesCont
     PF.johtoBadgeMask = 0;
     PF.firstLeague = false;
     PF.johtoLeague = false;
+    clearLiveLocation();
     pfRebuildIndexSets();
     if (opts?.silent && (!PF.manualParty || PF.manualParty.length === 0) && (!PF.journal || PF.journal.length === 0)) {
       try {

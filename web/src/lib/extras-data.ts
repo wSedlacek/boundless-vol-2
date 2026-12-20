@@ -103,6 +103,15 @@ export interface WorldMapDataset {
   };
 }
 
+/** [minX, minZ, spanX, spanZ, tilt] in renderer world units for one atlas image. */
+export type MapBoundsTuple = readonly [minX: number, minZ: number, spanX: number, spanZ: number, tilt: number];
+
+export interface MapBoundsDataset {
+  schema: number;
+  maps: Record<string, MapBoundsTuple>;
+  byZone: Record<string, Array<string>>;
+}
+
 function dataset<A>(file: string) {
   const url = `${BASE}extras/${file}`;
   const program = cachedRead('extras', url, json<A>(url));
@@ -136,3 +145,9 @@ export const {
   ensure: ensureWorldMapLoaded,
   current: getWorldMapSync,
 } = dataset<WorldMapDataset>('world_map.json');
+
+export const {
+  program: loadMapBounds,
+  ensure: ensureMapBoundsLoaded,
+  current: getMapBoundsSync,
+} = dataset<MapBoundsDataset>('map_bounds.json');

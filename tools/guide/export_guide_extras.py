@@ -1213,10 +1213,150 @@ def build_world_map_json(pf_data: dict, core: dict) -> dict:
     }
 
 
+# Exact split-route crop rectangles matching tools/guide/build_full_guide.py so
+# world-to-image projection stays pixel-aligned on every split walkthrough map.
+_SPLIT_MAP_CROPS: dict[int, list[tuple[int, tuple[float, float, float, float]]]] = {
+    326: [(32601, (0.0, 79.0, 100.0, 100.0)), (326, (0.0, 0.0, 100.0, 87.0))],
+    446: [(446, (0.0, 0.0, 54.0, 48.0)), (44602, (42.0, 0.0, 100.0, 56.0)), (44603, (0.0, 42.0, 100.0, 100.0))],
+    374: [(374, (34.0, 0.0, 100.0, 100.0)), (37402, (0.0, 26.0, 58.0, 92.0))],
+    475: [(475, (68.0, 0.0, 100.0, 100.0)), (47502, (0.0, 0.0, 75.0, 46.0))],
+    370: [(370, (22.0, 48.0, 100.0, 100.0)), (37002, (0.0, 0.0, 56.0, 62.0))],
+    331: [(331, (45.0, 0.0, 100.0, 100.0)), (33102, (0.0, 0.0, 70.0, 46.0))],
+    337: [(337, (0.0, 0.0, 50.0, 100.0)), (33702, (36.0, 0.0, 100.0, 44.0))],
+    155: [(155, (50.0, 4.0, 100.0, 88.0)), (15502, (4.0, 6.0, 60.0, 96.0))],
+}
+
+_LONG_ROUTE_SPLIT_SPECS: dict[int, tuple[str, str, float]] = {
+    1036: ("v", "N", 50.5),
+    1168: ("v", "N", 50.0),
+    1179: ("v", "S", 50.0),
+    1032: ("v", "S", 50.0),
+    1039: ("v", "S", 50.0),
+    1178: ("h", "W", 50.0),
+    263: ("h", "W", 50.0),
+    1050: ("h", "W", 50.0),
+    253: ("h", "E", 50.0),
+    589: ("h", "W", 50.0),
+}
+
+
+def _split_crops_for_zone(zid: int) -> list[tuple[int, tuple[float, float, float, float]]] | None:
+    if zid in _SPLIT_MAP_CROPS:
+        return _SPLIT_MAP_CROPS[zid]
+    if zid not in _LONG_ROUTE_SPLIT_SPECS:
+        return None
+    axis, first_side, sp_t = _LONG_ROUTE_SPLIT_SPECS[zid]
+    ov = 1.5
+    p2_zid = zid * 100 + 2
+    if axis == "v":
+        box_n = (0.0, 0.0, 100.0, min(100.0, sp_t + ov))
+        box_s = (0.0, max(0.0, sp_t - ov), 100.0, 100.0)
+        b1, b2 = (box_n, box_s) if first_side == "N" else (box_s, box_n)
+    else:
+        box_w = (0.0, 0.0, min(100.0, sp_t + ov), 100.0)
+        box_e = (max(0.0, sp_t - ov), 0.0, 100.0, 100.0)
+        b1, b2 = (box_w, box_e) if first_side == "W" else (box_e, box_w)
+    return [(zid, b1), (p2_zid, b2)]
+
+
+def _crop_bounds(
+    w: int, h: int, w_min_x: float, w_min_z: float, scale: float, tilt: float,
+    box: tuple[float, float, float, float],
+) -> list[float]:
+    x0_pct, y0_pct, x1_pct, y1_pct = box
+    px0 = max(0, min(w - 1, int(round(w * x0_pct / 100.0))))
+    px1 = max(px0 + 1, min(w, int(round(w * x1_pct / 100.0))))
+    py0 = max(0, min(h - 1, int(round(h * y0_pct / 100.0))))
+    py1 = max(py0 + 1, min(h, int(round(h * y1_pct / 100.0))))
+    return [
+        round(w_min_x + px0 / scale, 3),
+        round(w_min_z + py0 / scale, 3),
+        round((px1 - px0) / scale, 3),
+        round((py1 - py0) / scale, 3),
+        round(tilt, 4),
+    ]
+
+
+def build_map_bounds_json(rom_path: Path, core: dict) -> dict:
+    """Export exact [minX, minZ, spanX, spanZ, tilt] projection bounds for every rendered map."""
+    import subprocess
+    import tempfile
+
+    maps_meta = core.get("MAPS_META", {})
+    manifest_path = REPO / "build" / "guide_assets" / "maps" / "maps_manifest.json"
+    entries: list[dict] = []
+    if manifest_path.exists():
+        raw = json.loads(manifest_path.read_text(encoding="utf-8"))
+        if raw and all("w_min_x" in item for item in raw):
+            entries = raw
+    if not entries:
+        with tempfile.TemporaryDirectory() as td:
+            dump_path = Path(td) / "pins_dump.json"
+            subprocess.run(
+                [sys.executable, str(REPO / "tools" / "guide" / "render_all_maps.py"),
+                 "--rom", str(rom_path), "--pins-dump", str(dump_path)],
+                cwd=str(REPO),
+                check=True,
+            )
+            entries = json.loads(dump_path.read_text(encoding="utf-8"))
+
+    maps_out: dict[str, list[float]] = {}
+    by_zone: dict[str, list[str]] = {}
+
+    def _register(map_key: str, rom_zid: int, bounds: list[float]) -> None:
+        maps_out[map_key] = bounds
+        zk = str(rom_zid)
+        lst = by_zone.setdefault(zk, [])
+        if map_key not in lst:
+            lst.append(map_key)
+
+    for item in entries:
+        zid = int(item["zid"])
+        w = int(item["w"])
+        h = int(item["h"])
+        w_min_x = float(item["w_min_x"])
+        w_min_z = float(item["w_min_z"])
+        scale = float(item["scale"])
+        tilt = float(item["tilt"])
+        crops = _split_crops_for_zone(zid)
+        if crops:
+            for split_zid, box in crops:
+                sk = str(split_zid)
+                if sk in maps_meta:
+                    _register(sk, zid, _crop_bounds(w, h, w_min_x, w_min_z, scale, tilt, box))
+        elif str(zid) in maps_meta:
+            _register(
+                str(zid),
+                zid,
+                [
+                    round(w_min_x, 3),
+                    round(w_min_z, 3),
+                    round(w / scale, 3),
+                    round(h / scale, 3),
+                    round(tilt, 4),
+                ],
+            )
+
+    # Mirror postgame revisit aliases (90xxx with ik pointing to base map key)
+    for mk, mm in maps_meta.items():
+        if mk in maps_out:
+            continue
+        ik = str(mm.get("ik") or "")
+        if ik and ik in maps_out and ik.isdigit():
+            _register(mk, int(ik), maps_out[ik])
+
+    return {
+        "schema": 1,
+        "maps": maps_out,
+        "byZone": by_zone,
+    }
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--rom", default=str(REPO / "build" / "nds" / "bb2_vol2.nds"))
     ap.add_argument("--out", default=str(REPO / "web" / "public" / "extras"))
+    ap.add_argument("--only-map-bounds", action="store_true")
     args = ap.parse_args()
 
     rom_path = Path(args.rom)
@@ -1230,12 +1370,18 @@ def main() -> None:
     out_dir = Path(args.out)
     out_dir.mkdir(parents=True, exist_ok=True)
 
+    core = load_latest_json("web/public/data/core.*.json")
+    if args.only_map_bounds:
+        map_bounds = build_map_bounds_json(rom_path, core)
+        (out_dir / "map_bounds.json").write_text(json.dumps(map_bounds, separators=(",", ":")), encoding="utf-8")
+        print(f"Wrote map_bounds.json ({len(map_bounds['maps'])} maps across {len(map_bounds['byZone'])} ROM zones)")
+        return
+
     print(f"Loading Vol. II ROM: {rom_path}")
     rom = ndspy.rom.NintendoDSRom.fromFile(str(rom_path))
     lut = BB2Lookup(rom)
 
     dex = load_latest_json("web/public/data/dex.*.json")
-    core = load_latest_json("web/public/data/core.*.json")
     pf_data = load_latest_json("web/public/data/pf.*.json")
 
     tutors = build_tutors_json(rom, lut, dex, core.get("MOVES", {}))
@@ -1261,6 +1407,10 @@ def main() -> None:
 
     (out_dir / "reference_notes.json").write_text(json.dumps(REFERENCE_NOTES, separators=(",", ":")), encoding="utf-8")
     print(f"Wrote reference_notes.json ({len(REFERENCE_NOTES['keyItems'])} items, {len(REFERENCE_NOTES['mechanicsNotes'])} mechanics notes)")
+
+    map_bounds = build_map_bounds_json(rom_path, core)
+    (out_dir / "map_bounds.json").write_text(json.dumps(map_bounds, separators=(",", ":")), encoding="utf-8")
+    print(f"Wrote map_bounds.json ({len(map_bounds['maps'])} maps across {len(map_bounds['byZone'])} ROM zones)")
 
 
 if __name__ == "__main__":

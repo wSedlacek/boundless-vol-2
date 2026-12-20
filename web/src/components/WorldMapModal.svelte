@@ -19,9 +19,18 @@
 
   import { onMount } from 'svelte';
   import type { Attachment } from 'svelte/attachments';
-  import { loadWorldMap } from '../lib/extras-data';
-  import type { WorldMapDataset, WorldMapNode } from '../lib/extras-data';
-  import { getTrainers, loadCore, loadDexIndex, DEX_IDX } from '../lib/data';
+  import { loadMapBounds, loadWorldMap } from '../lib/extras-data';
+  import type { MapBoundsDataset, WorldMapDataset, WorldMapNode } from '../lib/extras-data';
+  import { getTrainers, loadCore, loadDexIndex, loadPfData, DEX_IDX, MAPS_META, PF_DATA } from '../lib/data';
+  import {
+    getLiveLocationSnapshot,
+    getLivePeersSnapshot,
+    liveLocation,
+    livePeers,
+    pickPrimaryAtlasMapKey,
+    resolveLiveWorldMapNode,
+  } from '../lib/live-location';
+  import type { LiveLocationState, LivePeerSession } from '../lib/live-location';
   import { BASE, BLANK_GIF, MON_IMG, loadSpritePack, replaceUiEmojisInNode } from '../lib/assets';
   import { staticsByNode } from '../lib/map-statics';
   import type { MapStatic } from '../lib/map-statics';
@@ -52,10 +61,15 @@
   let failed = $state(false);
   type Region = 'unova' | 'johto';
   let dataset = $state.raw<WorldMapDataset | null>(null);
+  let mapBounds = $state.raw<MapBoundsDataset | null>(null);
+  let pfDataReady = $state(false);
+  let liveLoc = $state.raw<LiveLocationState>(getLiveLocationSnapshot());
+  let peersList = $state.raw<ReadonlyArray<LivePeerSession>>(getLivePeersSnapshot());
   let modalRegion = $state<Region>('unova');
   const region = $derived<Region>(isPage ? (appState.mapRegion === 'johto' ? 'johto' : 'unova') : modalRegion);
   let selectedId = $state<string | null>(null);
   let hoveredId = $state<string | null>(null);
+  let lastFollowedKey = '';
   let query = $state('');
   let activeTab = $state<DrawerTab>('wild');
   let preferredTab: DrawerTab = 'wild';
@@ -163,6 +177,8 @@
 
     if (initialRegion && region !== initialRegion) {
       switchRegion(initialRegion);
+    } else if (!initialRegion && liveTarget) {
+      focusLiveLocation();
     }
 
     if (isPage) {
@@ -184,16 +200,35 @@
     failed = false;
     loading = true;
 
-    const [wm] = yield* Effect.all(
-      [loadWorldMap, loadCore, loadDexIndex, Effect.orElseSucceed(loadSpritePack, () => null)],
+    const [wm, mb] = yield* Effect.all(
+      [
+        loadWorldMap,
+        Effect.orElseSucceed(loadMapBounds, () => null),
+        loadCore,
+        loadDexIndex,
+        Effect.orElseSucceed(loadPfData, () => null),
+        Effect.orElseSucceed(loadSpritePack, () => null),
+      ],
       parallel,
     );
 
     dataset = wm;
-    const first = wm.regions[region].nodes[0];
-
-    if (!selectedId && first) {
-      selectNode(first);
+    mapBounds = mb;
+    pfDataReady = true;
+    const live = resolveLiveWorldMapNode(liveLoc.zoneId, liveLoc.zoneName, wm, PF_DATA.zones, MAPS_META);
+    if (live && !selectedId) {
+      if (isPage) {
+        appState.mapRegion = live.region;
+      } else {
+        modalRegion = live.region;
+      }
+      selectNode(live.node);
+      lastFollowedKey = `${live.region}:${live.node.id}`;
+    } else {
+      const first = wm.regions[region].nodes[0];
+      if (!selectedId && first) {
+        selectNode(first);
+      }
     }
   }).pipe(
     Effect.catch((error) => {
@@ -278,7 +313,40 @@
       };
     }
 
+    const unsubLive = liveLocation.subscribe((loc) => {
+      liveLoc = loc;
+      if (!open || !loc.connected || !dataset) {
+        return;
+      }
+      const nextTarget = resolveLiveWorldMapNode(loc.zoneId, loc.zoneName, dataset, PF_DATA.zones, MAPS_META);
+      if (!nextTarget) {
+        return;
+      }
+      const nextKey = `${nextTarget.region}:${nextTarget.node.id}`;
+      if (nextKey === lastFollowedKey) {
+        return;
+      }
+      const wasFollowing = !lastFollowedKey || `${region}:${selectedId ?? ''}` === lastFollowedKey;
+      lastFollowedKey = nextKey;
+      if (wasFollowing) {
+        if (region !== nextTarget.region) {
+          if (isPage) {
+            appState.mapRegion = nextTarget.region;
+          } else {
+            modalRegion = nextTarget.region;
+          }
+        }
+        selectNode(nextTarget.node);
+      }
+    });
+
+    const unsubPeers = livePeers.subscribe((peers) => {
+      peersList = peers;
+    });
+
     return () => {
+      unsubLive();
+      unsubPeers();
       releaseMapViewport();
     };
   });
@@ -379,6 +447,85 @@
   let activeNodeId = $derived(selectedNode?.id ?? null);
   let selStatics = $derived(activeNodeId ? (statics.get(activeNodeId) ?? []) : []);
   let hoveredNode = $derived(hoveredId ? nodeById.get(hoveredId) || null : null);
+
+  let liveTarget = $derived.by(() => {
+    void pfDataReady;
+    return resolveLiveWorldMapNode(liveLoc.zoneId, liveLoc.zoneName, dataset, PF_DATA.zones, MAPS_META);
+  });
+  let liveIsConnected = $derived(liveLoc.connected && Boolean(liveTarget));
+  let liveDisplayName = $derived(liveLoc.zoneName || liveTarget?.node.name || '');
+  let liveTileText = $derived(liveLoc.pos ? `(${liveLoc.pos.x >> 16}, ${liveLoc.pos.z >> 16})` : '');
+  let liveAtlasMapKey = $derived(
+    liveLoc.zoneId !== null ? pickPrimaryAtlasMapKey(liveLoc.zoneId, liveLoc.pos, mapBounds, MAPS_META) : null,
+  );
+  let liveOnThisRegion = $derived(Boolean(liveTarget && liveTarget.region === region));
+  let selectedIsLiveNode = $derived(Boolean(liveTarget && selectedNode && liveTarget.node.id === selectedNode.id));
+
+  let resolvedPeers = $derived.by(() => {
+    void pfDataReady;
+    const items: Array<{
+      readonly peer: LivePeerSession;
+      readonly region: 'unova' | 'johto';
+      readonly node: WorldMapNode;
+      readonly offsetX: number;
+      readonly offsetY: number;
+    }> = [];
+    const perNodeCount = new Map<string, number>();
+    if (liveTarget) {
+      perNodeCount.set(`${liveTarget.region}:${liveTarget.node.id}`, 1);
+    }
+    for (const peer of peersList) {
+      const target = resolveLiveWorldMapNode(peer.zoneId, peer.zoneName, dataset, PF_DATA.zones, MAPS_META);
+      if (!target) {
+        continue;
+      }
+      const key = `${target.region}:${target.node.id}`;
+      const slot = perNodeCount.get(key) ?? 0;
+      perNodeCount.set(key, slot + 1);
+      // Gently offset peer markers sharing a city/route node so stacked pins stay clickable.
+      const offsetX = slot === 0 ? 0 : (slot % 2 === 1 ? 1 : -1) * Math.ceil(slot / 2) * 18;
+      const offsetY = slot === 0 ? 0 : -8;
+      items.push({ peer, region: target.region, node: target.node, offsetX, offsetY });
+    }
+    return items;
+  });
+
+  let regionPeers = $derived(resolvedPeers.filter((p) => p.region === region));
+  let selectedNodePeers = $derived(
+    selectedNode ? resolvedPeers.filter((p) => p.region === region && p.node.id === selectedNode.id) : [],
+  );
+
+  function focusLiveLocation() {
+    if (!liveTarget) {
+      return;
+    }
+    hoveredId = null;
+    hovPart = null;
+    if (region !== liveTarget.region) {
+      if (isPage) {
+        appState.mapRegion = liveTarget.region;
+      } else {
+        modalRegion = liveTarget.region;
+      }
+    }
+    selectNode(liveTarget.node);
+    lastFollowedKey = `${liveTarget.region}:${liveTarget.node.id}`;
+  }
+
+  function openLiveZoneAtlas() {
+    const key = liveAtlasMapKey;
+    if (!key) {
+      return;
+    }
+    const meta = MAPS_META[key];
+    closeMap();
+    releaseMapViewport();
+    if (meta?.int && typeof w().openInteriorMap === 'function') {
+      w().openInteriorMap(Number(key));
+    } else if (typeof w().openAtlasZoomByZid === 'function') {
+      w().openAtlasZoomByZid(Number(key), '');
+    }
+  }
 
   let matchedIds = $derived.by(() => {
     if (!regData) {
@@ -1191,11 +1338,17 @@
             aria-label="Region"
           >
             <Tabs.Trigger value="unova" class={[`wm-reg-btn`, { active: region === 'unova' }]}>
+              {#if liveTarget?.region === 'unova'}
+                <span class={['wm-reg-live-dot', { 'is-live': liveIsConnected }]} aria-hidden="true"></span>
+              {/if}
               Unova<span class="inline-block w-[5ch] text-center tabular-nums">
                 {#if dataset}({dataset.regions.unova.nodes.length}){/if}
               </span>
             </Tabs.Trigger>
             <Tabs.Trigger value="johto" class={[`wm-reg-btn`, { active: region === 'johto' }]}>
+              {#if liveTarget?.region === 'johto'}
+                <span class={['wm-reg-live-dot', { 'is-live': liveIsConnected }]} aria-hidden="true"></span>
+              {/if}
               Johto<span class="inline-block w-[5ch] text-center tabular-nums">
                 {#if dataset}({dataset.regions.johto.nodes.length}){/if}
               </span>
@@ -1285,6 +1438,22 @@
             </span>
           </div>
         {/if}
+
+        <!-- LiveSync / Saved Location quick-locate pill -->
+        {#if !loading && regData && liveTarget}
+          <button
+            type="button"
+            class={['wm-live-pill', { 'is-live': liveIsConnected, 'is-here': selectedIsLiveNode && liveOnThisRegion }]}
+            onclick={focusLiveLocation}
+            title="{liveIsConnected ? 'Live 3DS location' : 'Saved location'}: {liveDisplayName}{liveTileText
+              ? ` ${liveTileText}`
+              : ''} · Click to center on your location"
+          >
+            <span class={['wm-live-pill-dot', { 'is-live': liveIsConnected }]} aria-hidden="true"></span>
+            <span class="wm-live-pill-k">{liveIsConnected ? 'LIVE' : 'SAVED'}</span>
+            <span class="wm-live-pill-name">{liveDisplayName}</span>
+          </button>
+        {/if}
         {#if !loading && regData}
           <ButtonGroup orientation="vertical" class="wm-zoom-ctl hidden" aria-label="Map zoom">
             <Button
@@ -1316,6 +1485,46 @@
             >
               <svg viewBox="0 0 16 16" aria-hidden="true">
                 <path d="M2.5 6V2.5H6M10 2.5h3.5V6M13.5 10v3.5H10M6 13.5H2.5V10" />
+                {#each regionPeers as rp (rp.peer.id)}
+                  {@const px = rp.node.x + rp.offsetX}
+                  {@const py = rp.node.y + rp.offsetY}
+                  {@const tagBelow = py < 58}
+                  {@const tagY = tagBelow ? 22 : -28}
+                  {@const shortName = (rp.peer.label || rp.peer.host).slice(0, 10)}
+                  {@const tagW = Math.max(46, shortName.length * 7 + 16)}
+                  <g
+                    class={['wm-player-marker wm-peer-marker', { 'is-live': rp.peer.connected }]}
+                    style:--pin-color={rp.peer.color}
+                    transform="translate({px},{py})"
+                    role="button"
+                    tabindex="0"
+                    aria-label="{rp.peer.label}: {rp.peer.zoneName || rp.node.name}"
+                    onclick={(e) => {
+                      e.stopPropagation();
+                      if (selectedNode?.id === rp.node.id) {
+                        w().lsFocusPeerOnMap?.(rp.peer.id);
+                      } else {
+                        selectNode(rp.node);
+                      }
+                    }}
+                    onkeydown={(e) => {
+                      if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        selectNode(rp.node);
+                      }
+                    }}
+                  >
+                    <circle class="wm-player-pulse" r="16" />
+                    <circle class="wm-player-halo" r="11.5" />
+                    <circle class="wm-player-core" r="6.5" />
+                    <circle class="wm-player-pip" r="2.2" />
+                    <g class="wm-player-tag" transform="translate(0,{tagY})" pointer-events="none">
+                      <rect x={-tagW / 2} y="-10" width={tagW} height="18" rx="4" />
+                      <text x="0" y="3" text-anchor="middle">{shortName}</text>
+                    </g>
+                  </g>
+                {/each}
               </svg>
             </Button>
           </ButtonGroup>
@@ -1521,6 +1730,84 @@
                     {/if}
                   </g>
                 {/each}
+
+                {#if liveTarget && liveTarget.region === region}
+                  {@const lx = liveTarget.node.x}
+                  {@const ly = liveTarget.node.y}
+                  {@const tagBelow = ly < 58}
+                  {@const tagY = tagBelow ? 22 : -30}
+                  <g
+                    class={['wm-player-marker', { 'is-live': liveIsConnected }]}
+                    transform="translate({lx},{ly})"
+                    role="button"
+                    tabindex="0"
+                    aria-label="Your current location: {liveDisplayName}"
+                    onclick={(e) => {
+                      e.stopPropagation();
+                      if (selectedIsLiveNode && liveAtlasMapKey) {
+                        openLiveZoneAtlas();
+                      } else {
+                        focusLiveLocation();
+                      }
+                    }}
+                    onkeydown={(e) => {
+                      if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        focusLiveLocation();
+                      }
+                    }}
+                  >
+                    <circle class="wm-player-pulse" r="18" />
+                    <circle class="wm-player-halo" r="13" />
+                    <circle class="wm-player-core" r="7.5" />
+                    <circle class="wm-player-pip" r="2.6" />
+                    <g class="wm-player-tag" transform="translate(0,{tagY})" pointer-events="none">
+                      <rect x="-24" y="-10" width="48" height="19" rx="4" />
+                      <text x="0" y="3.5" text-anchor="middle">YOU</text>
+                    </g>
+                  </g>
+                {/if}
+                {#each regionPeers as rp (rp.peer.id)}
+                  {@const px = rp.node.x + rp.offsetX}
+                  {@const py = rp.node.y + rp.offsetY}
+                  {@const tagBelow = py < 58}
+                  {@const tagY = tagBelow ? 22 : -28}
+                  {@const shortName = (rp.peer.label || rp.peer.host).slice(0, 10)}
+                  {@const tagW = Math.max(46, shortName.length * 7 + 16)}
+                  <g
+                    class={['wm-player-marker wm-peer-marker', { 'is-live': rp.peer.connected }]}
+                    style:--pin-color={rp.peer.color}
+                    transform="translate({px},{py})"
+                    role="button"
+                    tabindex="0"
+                    aria-label="{rp.peer.label}: {rp.peer.zoneName || rp.node.name}"
+                    onclick={(e) => {
+                      e.stopPropagation();
+                      if (selectedNode?.id === rp.node.id) {
+                        w().lsFocusPeerOnMap?.(rp.peer.id);
+                      } else {
+                        selectNode(rp.node);
+                      }
+                    }}
+                    onkeydown={(e) => {
+                      if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        selectNode(rp.node);
+                      }
+                    }}
+                  >
+                    <circle class="wm-player-pulse" r="16" />
+                    <circle class="wm-player-halo" r="11.5" />
+                    <circle class="wm-player-core" r="6.5" />
+                    <circle class="wm-player-pip" r="2.2" />
+                    <g class="wm-player-tag" transform="translate(0,{tagY})" pointer-events="none">
+                      <rect x={-tagW / 2} y="-10" width={tagW} height="18" rx="4" />
+                      <text x="0" y="3" text-anchor="middle">{shortName}</text>
+                    </g>
+                  </g>
+                {/each}
               </svg>
             {/if}
           </div>
@@ -1537,6 +1824,18 @@
           {:else}
             <span><i class="wm-dot bg-[#2a8fb0]! shadow-[0_0_0_2px_#ffbd31]!"></i>Town</span>
             <span><i class="wm-dot wm-dot-sq bg-[#008442]! shadow-[0_0_0_1px_#94c621]!"></i>Landmark</span>
+          {/if}
+          {#if liveTarget}
+            <span class="wm-legend-you">
+              <i
+                class={[
+                  'wm-dot',
+                  liveIsConnected
+                    ? 'bg-[#10b981]! shadow-[0_0_0_2px_rgba(16,185,129,0.4)]!'
+                    : 'bg-[#38bdf8]! shadow-[0_0_0_2px_rgba(56,189,248,0.4)]!',
+                ]}
+              ></i>You
+            </span>
           {/if}
         </div>
       </div>
@@ -1576,26 +1875,66 @@
         <div class="wm-dr-top">
           <div class="wm-dr-hdr flex justify-between items-center gap-2.5">
             <div class="wm-dr-title-wrap">
-              <div class="wm-dr-eyebrow text-2xs font-extrabold tracking-wider text-warning">
-                {selectedNode.region.toUpperCase()} · {selectedNode.type.toUpperCase()}
+              <div
+                class="wm-dr-eyebrow text-2xs font-extrabold tracking-wider text-warning flex items-center gap-1.5 flex-wrap"
+              >
+                <span>{selectedNode.region.toUpperCase()} · {selectedNode.type.toUpperCase()}</span>
+                {#if selectedIsLiveNode}
+                  <span class={['wm-here-badge', { 'is-live': liveIsConnected }]}>
+                    <i aria-hidden="true"></i>
+                    <span>{liveIsConnected ? 'YOU ARE HERE' : 'SAVED HERE'}</span>
+                    {#if liveTileText}
+                      <span class="wm-here-coords">{liveTileText}</span>
+                    {/if}
+                  </span>
+                {/if}
+                {#each selectedNodePeers as rp (rp.peer.id)}
+                  <button
+                    type="button"
+                    class="wm-here-badge wm-peer-badge"
+                    style:--pin-color={rp.peer.color}
+                    onclick={() => w().lsFocusPeerOnMap?.(rp.peer.id)}
+                    title="Open zoomed map for {rp.peer.label}"
+                  >
+                    <i aria-hidden="true"></i>
+                    <span>{rp.peer.label}</span>
+                  </button>
+                {/each}
               </div>
               <h3 title={selectedNode.name}>{selectedNode.name}</h3>
+              {#if selectedIsLiveNode && liveDisplayName && liveDisplayName.toLowerCase() !== selectedNode.name.toLowerCase()}
+                <div class="wm-here-sub">Current spot: {liveDisplayName}</div>
+              {/if}
             </div>
-            {#if selectedNode.anchor}
-              <Button
-                variant="ghost"
-                size="auto"
-                class="gm-walk-btn is-sm wm-walk-btn"
-                data-kbd="J"
-                onclick={() => jumpToZone(selectedNode.anchor)}
-                title={t('map.jumpGuide')}
-              >
-                <span aria-hidden="true" class="ui-ic icon-[lucide--target]"></span>
-                <span>{t('map.jumpGuideShort')}</span>
-                <span class="gm-walk-arr icon-[lucide--chevron-right] size-3 shrink-0 opacity-70" aria-hidden="true"
-                ></span>
-              </Button>
-            {/if}
+            <div class="flex items-center gap-1.5 shrink-0">
+              {#if selectedIsLiveNode && liveAtlasMapKey}
+                <Button
+                  variant="ghost"
+                  size="auto"
+                  class={['wm-exact-btn', { 'is-live': liveIsConnected }]}
+                  onclick={openLiveZoneAtlas}
+                  title="Open zoomed route map with your exact tile pin"
+                >
+                  <span aria-hidden="true" class="ui-ic icon-[lucide--map-pin]"></span>
+                  <span>Exact Map</span>
+                </Button>
+              {/if}
+              {#if selectedNode.anchor}
+                <Button
+                  variant="ghost"
+                  size="auto"
+                  class="gm-walk-btn is-sm wm-walk-btn"
+                  data-kbd="J"
+                  onclick={() => jumpToZone(selectedNode.anchor)}
+                  title={t('map.jumpGuide')}
+                >
+                  <span aria-hidden="true" class="ui-ic icon-[lucide--target]"></span>
+                  <span>{t('map.jumpGuideShort')}</span>
+                  <span class="gm-walk-arr icon-[lucide--chevron-right] size-3 shrink-0 opacity-70" aria-hidden="true"
+                  ></span>
+                </Button>
+              {/if}
+            </div>
           </div>
 
           <div class="wm-dr-kpis grid grid-cols-4 gap-px bg-border border-b border-border rounded-none">
@@ -2065,12 +2404,13 @@
     background: var(--card) !important;
   }
 
-  /* Unified compact xs Obsidian Walkthrough button */
-  :global(.wm-modal .wm-dr-hdr .gm-walk-btn.wm-walk-btn) {
+  /* Unified compact xs Obsidian Walkthrough & Exact Map buttons */
+  :global(.wm-modal .wm-dr-hdr .gm-walk-btn.wm-walk-btn),
+  :global(.wm-modal .wm-dr-hdr .wm-exact-btn) {
     display: inline-flex !important;
     align-items: center !important;
     justify-content: center !important;
-    gap: 4px !important;
+    gap: 5px !important;
     height: 24px !important;
     min-height: 24px !important;
     padding: 0 8px !important;
@@ -2085,16 +2425,32 @@
     box-shadow: none !important;
   }
 
-  :global(.wm-modal .wm-dr-hdr .gm-walk-btn.wm-walk-btn:hover) {
+  :global(.wm-modal .wm-dr-hdr .gm-walk-btn.wm-walk-btn:hover),
+  :global(.wm-modal .wm-dr-hdr .wm-exact-btn:hover) {
     background: var(--secondary) !important;
     border-color: var(--primary) !important;
     color: var(--foreground) !important;
   }
 
-  :global(.wm-modal .wm-dr-hdr .gm-walk-btn.wm-walk-btn .ui-ic) {
+  :global(.wm-modal .wm-dr-hdr .wm-exact-btn.is-live) {
+    border-color: rgba(16, 185, 129, 0.5) !important;
+    background: rgba(16, 185, 129, 0.1) !important;
+  }
+
+  :global(.wm-modal .wm-dr-hdr .wm-exact-btn.is-live:hover) {
+    border-color: #34d399 !important;
+    background: rgba(16, 185, 129, 0.18) !important;
+  }
+
+  :global(.wm-modal .wm-dr-hdr .gm-walk-btn.wm-walk-btn .ui-ic),
+  :global(.wm-modal .wm-dr-hdr .wm-exact-btn .ui-ic) {
     width: 12px !important;
     height: 12px !important;
     color: var(--muted-foreground) !important;
+  }
+
+  :global(.wm-modal .wm-dr-hdr .wm-exact-btn.is-live .ui-ic) {
+    color: #10b981 !important;
   }
 
   /* Flush 4-KPI Swiss Hairline Ledger */
@@ -2628,6 +2984,256 @@
     :global(.wm-modal .wm-walk-btn[data-kbd]::after) {
       display: none !important;
       content: none !important;
+    }
+  }
+
+  /* ── LiveSync / Saved Location Marker & Locate Pill ── */
+  .wm-reg-live-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 999px;
+    background: #38bdf8;
+    flex-shrink: 0;
+  }
+
+  .wm-reg-live-dot.is-live {
+    background: #10b981;
+    box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.35);
+  }
+
+  .wm-live-pill {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    z-index: 5;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    max-width: min(260px, calc(100% - 20px));
+    height: 28px;
+    padding: 0 10px 0 8px;
+    border-radius: 6px;
+    border: 1px solid rgba(56, 189, 248, 0.55);
+    background: rgba(9, 9, 11, 0.9);
+    color: #f8fafc;
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.48);
+    backdrop-filter: blur(6px);
+    transition:
+      border-color 0.14s ease,
+      background-color 0.14s ease;
+  }
+
+  .wm-live-pill.is-live {
+    border-color: rgba(16, 185, 129, 0.72);
+  }
+
+  .wm-live-pill:hover {
+    background: rgba(24, 24, 27, 0.96);
+    border-color: #34d399;
+  }
+
+  .wm-live-pill-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 999px;
+    background: #38bdf8;
+    flex-shrink: 0;
+  }
+
+  .wm-live-pill-dot.is-live {
+    background: #10b981;
+    box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.32);
+    animation: wmLiveDotPulse 1.8s ease-in-out infinite;
+  }
+
+  .wm-live-pill-k {
+    font-family: var(--font-mono);
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    color: #7dd3fc;
+    flex-shrink: 0;
+  }
+
+  .wm-live-pill.is-live .wm-live-pill-k {
+    color: #6ee7b7;
+  }
+
+  .wm-live-pill-name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    min-width: 0;
+  }
+
+  .wm-player-marker {
+    cursor: pointer;
+  }
+
+  .wm-player-pulse {
+    fill: rgba(56, 189, 248, 0.28);
+    stroke: #38bdf8;
+    stroke-width: 2;
+    transform-origin: 0 0;
+    animation: wmPlayerRipple 2s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+  }
+
+  .wm-player-marker.is-live .wm-player-pulse {
+    fill: rgba(16, 185, 129, 0.32);
+    stroke: #34d399;
+  }
+
+  .wm-player-halo {
+    fill: rgba(9, 9, 11, 0.82);
+    stroke: #ffffff;
+    stroke-width: 2.4;
+  }
+
+  .wm-player-core {
+    fill: #38bdf8;
+  }
+
+  .wm-player-marker.is-live .wm-player-core {
+    fill: #10b981;
+  }
+
+  .wm-player-pip {
+    fill: #ffffff;
+  }
+
+  .wm-player-tag rect {
+    fill: #09090b;
+    stroke: #38bdf8;
+    stroke-width: 1.8;
+  }
+
+  .wm-player-marker.is-live .wm-player-tag rect {
+    stroke: #34d399;
+  }
+
+  .wm-peer-marker .wm-player-pulse {
+    fill: color-mix(in srgb, var(--pin-color, #f59e0b) 26%, transparent);
+    stroke: var(--pin-color, #f59e0b);
+  }
+
+  .wm-peer-marker .wm-player-core {
+    fill: var(--pin-color, #f59e0b);
+  }
+
+  .wm-peer-marker .wm-player-tag rect {
+    stroke: var(--pin-color, #f59e0b);
+  }
+
+  .wm-peer-badge {
+    border-color: color-mix(in srgb, var(--pin-color, #f59e0b) 55%, transparent);
+    background: color-mix(in srgb, var(--pin-color, #f59e0b) 14%, transparent);
+    color: var(--pin-color, #f59e0b);
+    cursor: pointer;
+  }
+
+  .wm-peer-badge:hover {
+    background: color-mix(in srgb, var(--pin-color, #f59e0b) 24%, transparent);
+  }
+
+  .wm-player-tag text {
+    fill: #f8fafc;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 900;
+    letter-spacing: 0.09em;
+  }
+
+  .wm-here-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 2px 7px;
+    border-radius: 4px;
+    border: 1px solid rgba(56, 189, 248, 0.45);
+    background: rgba(56, 189, 248, 0.12);
+    color: #0284c7;
+    font-family: var(--font-mono);
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    white-space: nowrap;
+  }
+
+  .wm-here-coords {
+    opacity: 0.78;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .wm-legend-dots > span {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .wm-legend-dots .wm-dot {
+    margin-right: 0 !important;
+  }
+
+  :global(html[data-theme='dark']) .wm-here-badge {
+    color: #7dd3fc;
+  }
+
+  .wm-here-badge.is-live {
+    border-color: rgba(16, 185, 129, 0.5);
+    background: rgba(16, 185, 129, 0.14);
+    color: #059669;
+  }
+
+  :global(html[data-theme='dark']) .wm-here-badge.is-live {
+    color: #6ee7b7;
+  }
+
+  .wm-here-badge i {
+    width: 6px;
+    height: 6px;
+    border-radius: 999px;
+    background: currentColor;
+  }
+
+  .wm-here-sub {
+    margin-top: 2px;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--muted-foreground);
+  }
+
+  @keyframes wmPlayerRipple {
+    0% {
+      transform: scale(0.75);
+      opacity: 0.9;
+    }
+    70% {
+      transform: scale(2.05);
+      opacity: 0;
+    }
+    100% {
+      transform: scale(2.05);
+      opacity: 0;
+    }
+  }
+
+  @keyframes wmLiveDotPulse {
+    0%,
+    100% {
+      box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.35);
+    }
+    50% {
+      box-shadow: 0 0 0 5px rgba(16, 185, 129, 0.08);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .wm-player-pulse,
+    .wm-live-pill-dot.is-live {
+      animation: none;
     }
   }
 </style>
