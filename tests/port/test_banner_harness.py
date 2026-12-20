@@ -134,10 +134,10 @@ class BannerHarnessTests(unittest.TestCase):
         self.assertEqual(finding.code, "azahar_probe")
 
     def test_cli_bnr_from_fixture_build(self):
-        # Build a tiny scene via make_banner path if pack exists; otherwise skip.
-        pack = Path.home() / "Code/pokebw-3ds/build/cia-variants/boundless-b2-cascade/romfs/black2-nitrofs-1.pak"
-        man = Path.home() / "Code/pokebw-3ds/build/cia-variants/boundless-b2-cascade/romfs/manifest.json"
-        if not (pack.is_file() and man.is_file()):
+        # Build a tiny scene via make_banner path if staged pack exists; otherwise skip.
+        try:
+            pack, man, _ = harness.resolve_cia_variant_paths("boundless-b2")
+        except FileNotFoundError:
             self.skipTest("staged Boundless pack not available")
         cgfx, meta = harness.build_cgfx_from_pack(pack, man, kyurem="black")
         self.assertGreater(meta["cgfx_bytes"], 1000)

@@ -38,6 +38,8 @@ screenshots/
 *.png
 !tools/guide/assets/badges/*.png
 !tools/port/banner3d/art/*.png
+!tools/upstream/banner3d/art/*.png
+!3ds_port/game/cia/*.png
 !compat/*/art/*.png
 !wideart/**/*.png
 !web/public/extras/*.png

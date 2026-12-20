@@ -9,8 +9,8 @@ Builds a Boundless Black 2 v1.1.0 ROM enhanced with seven feature suites:
      stylist, EV/IV editor, and overworld catching)
   3. Complete Trainers & Legendary OST Patch (V25)
   4. Battle Scan (hold L/R when opening Pokémon/Summary in battle to inspect enemy teams)
-  5. 3D Animated Battle Backgrounds (all Unova locations up through Clay split)
-  6. Boundless Enemy AI Policy hooks (native a/1/6/9 scripts + src/battle_ai*.c)
+  5. Native Battle Backgrounds (private local 3D backgrounds opt-in via LOCAL_3D_BGS=1)
+  6. Boundless Enemy AI Policy hooks (native a/1/6/9 scripts + nds/payload/battle_ai*.c + shared/battle_ai_strategy.h)
   7. Overworld Encounters (ported & relocated cleanly from BB2 v1.0.9 Overworld Encounters BPS,
      chained cleanly with Boundless Collection r29.1's wild-battle/Nuzlocke hook @ 0x02234440)
 
@@ -26,8 +26,14 @@ import re
 import shutil
 import struct
 import subprocess
+import sys
+from pathlib import Path
 import ndspy.rom
 import ndspy.narc
+
+_ROOT = str(Path(__file__).resolve().parents[2])
+if _ROOT not in sys.path:
+    sys.path.insert(0, _ROOT)
 
 from tools.workspace import find_vanilla_black1
 from tools.nds.patch_features import (
@@ -2428,17 +2434,21 @@ def crc16_modbus(data: bytes) -> int:
 def main():
     parser = argparse.ArgumentParser(description='Build Boundless Black 2 Enhanced Layer 1 ROM (with built-in opt-in Nuzlocke Challenge)')
     parser.add_argument('--out', default=None,
-                        help='Output ROM path (default: roms/boundless_black2_enhanced.nds, or *_no3d.nds with --no-3d-bgs)')
-    parser.add_argument('--no-3d-bgs', action='store_true',
-                        help='Use native battle backgrounds')
+                        help='Output ROM path (default: roms/boundless_black2_enhanced.nds, or build/nds/boundless_black2_enhanced_3d.nds with BOUNDLESS_LOCAL_EXTENSION)')
     args = parser.parse_args()
     from tools.nds.local_extensions import validate_payload_configuration
+    from tools.workspace import find_boundless_black2
     validate_payload_configuration()
     include_3d_bgs = bool(os.environ.get("BOUNDLESS_LOCAL_EXTENSION"))
-    if include_3d_bgs and (args.no_3d_bgs or not args.out):
-        parser.error('Local extensions require an explicit --out and cannot use --no-3d-bgs')
-    default_out = 'roms/boundless_black2_enhanced.nds' if not args.no_3d_bgs else 'roms/boundless_black2_enhanced_no3d.nds'
+    default_out = (
+        'build/nds/boundless_black2_enhanced_3d.nds' if include_3d_bgs
+        else 'roms/boundless_black2_enhanced.nds'
+    )
     out_rom = args.out or default_out
+    Path(out_rom).parent.mkdir(parents=True, exist_ok=True)
+    bb2_path = find_boundless_black2()
+    assert bb2_path is not None, 'Missing roms/boundless_black2.nds. Run `make base-roms` first.'
+    bb2_str = str(bb2_path)
 
     print(f'=== Step 1: Load compiled payload, validate Layer 1 feature registry & relocate Overworld Encounters (3D BGs={include_3d_bgs}) ===')
     with open('build/nds/payload.bin', 'rb') as f:
@@ -2454,16 +2464,16 @@ def main():
 
     print('\n=== Step 2: Apply Boundless Collection r29.1 & Definitive Edition bases & load Clean BB2 ===')
     subprocess.run(
-        ['xdelta3', '-f', '-d', '-B', '536870912', '-s', 'roms/boundless_black2.nds', COL_XDELTA_PATH, COL_BASE_ROM_PATH],
+        ['xdelta3', '-f', '-d', '-B', '536870912', '-s', bb2_str, COL_XDELTA_PATH, COL_BASE_ROM_PATH],
         check=True,
     )
-    apply_bps_patch('roms/boundless_black2.nds', DEF_BPS_PATH, DEF_BASE_ROM_PATH, DEF_EXPECTED_ROM_SHA256)
+    apply_bps_patch(bb2_str, DEF_BPS_PATH, DEF_BASE_ROM_PATH, DEF_EXPECTED_ROM_SHA256)
     bw1_path = find_vanilla_black1()
     assert bw1_path is not None, (
         'Missing clean Pokémon Black/White 1 ROM (set BLACK1_ROM or place in ~/ROMS/Pokémon/NDS/)'
     )
     rom_bb    = ndspy.rom.NintendoDSRom.fromFile(COL_BASE_ROM_PATH)
-    rom_clean = ndspy.rom.NintendoDSRom.fromFile('roms/boundless_black2.nds')
+    rom_clean = ndspy.rom.NintendoDSRom.fromFile(bb2_str)
     rom_def   = ndspy.rom.NintendoDSRom.fromFile(DEF_BASE_ROM_PATH)
     rom_bw1   = ndspy.rom.NintendoDSRom.fromFile(str(bw1_path))
 
@@ -2494,7 +2504,7 @@ def main():
     rom_bb.pad200 = bytes(rom_bb.pad200[:0x3E00])
     ntr_data = bytearray(rom_bb.save(updateDeviceCapacity=True))
 
-    with open('roms/boundless_black2.nds', 'rb') as f:
+    with open(bb2_str, 'rb') as f:
         f.seek(0x1C0)
         arm9i_off = struct.unpack('<I', f.read(4))[0]
         f.seek(0x210)

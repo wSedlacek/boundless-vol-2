@@ -126,3 +126,116 @@ class ReleaseSafetyTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'changed since'):
                 commit_install({save: b'converted old save'}, backup, expected=expected)
             self.assertEqual(save.read_bytes(), b'new player progress')
+
+    def test_web_release_refuses_and_strips_local_build_settings(self):
+        import tools.release_cia as release_cia
+
+        release_cia.assert_no_local_build_env({'LOCAL_3D_BGS': '0'})
+        for bad_env in (
+            {'LOCAL_3D_BGS': '1'},
+            {'BOUNDLESS_LOCAL_3D_BGS': '1'},
+            {'BOUNDLESS_LOCAL_EXTENSION': 'patches/local/battle_bg_3d_ext.py'},
+            {'LOCAL_FEATURES_MK': 'patches/local/battle_bg_3d_local.mk'},
+        ):
+            with self.assertRaisesRegex(RuntimeError, 'NEVER use local build settings'):
+                release_cia.assert_no_local_build_env(bad_env)
+
+        clean = release_cia.sanitized_public_env({
+            'PATH': '/usr/bin',
+            'LOCAL_3D_BGS': '1',
+            'BOUNDLESS_LOCAL_EXTENSION': 'patches/local/battle_bg_3d_ext.py',
+            'BOUNDLESS_LOCAL_3D_BGS': '1',
+            'LOCAL_FEATURES_MK': 'patches/local/foo.mk',
+        })
+        self.assertEqual(clean['LOCAL_3D_BGS'], '0')
+        self.assertNotIn('BOUNDLESS_LOCAL_EXTENSION', clean)
+        self.assertNotIn('BOUNDLESS_LOCAL_3D_BGS', clean)
+        self.assertNotIn('LOCAL_FEATURES_MK', clean)
+
+    def test_web_release_rejects_local_3d_bg_elf_and_narcs(self):
+        import tools.release_cia as release_cia
+
+        def make_narc(member_sizes: list[int]) -> bytes:
+            btaf = bytearray(struct.pack('<4sII', b'BTAF', 12 + 8 * len(member_sizes), len(member_sizes)))
+            off = 0
+            for sz in member_sizes:
+                btaf.extend(struct.pack('<II', off, off + sz))
+                off += sz
+            hdr = struct.pack('<4sHHIHH', b'NARC', 0xFFFE, 0x0100, 16 + len(btaf), 16, 1)
+            return hdr + bytes(btaf)
+
+        native_bg = make_narc([4] * release_cia.NATIVE_BATTLE_BG_FILE_COUNT)
+        native_tbl = make_narc([release_cia.NATIVE_BATTLE_BG_TABLE_MEMBER0_BYTES, 16])
+        release_cia._assert_native_battle_bg_narcs(native_bg, native_tbl, 'native.nds')
+
+        cascade_bg = make_narc([4] * 890)
+        with self.assertRaisesRegex(RuntimeError, 'a/0/1/1 has 890 files'):
+            release_cia._assert_native_battle_bg_narcs(cascade_bg, native_tbl, 'local3d.nds')
+
+        cascade_tbl = make_narc([84 * 44, 16])
+        with self.assertRaisesRegex(RuntimeError, 'a/1/5/1\\[0\\] is 3696 bytes'):
+            release_cia._assert_native_battle_bg_narcs(native_bg, cascade_tbl, 'local3d.nds')
+
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            rep_path = root / 'report.json'
+            rep_path.write_text(json.dumps({
+                'game': 'black2',
+                'build': 'pass',
+                'exit_code': 0,
+                'debug': False,
+                'local_3d_bgs': True,
+            }))
+            with self.assertRaisesRegex(RuntimeError, 'local 3D backgrounds'):
+                release_cia.verify_clean_elf_report(rep_path)
+
+            # Verify staged CIA pak inspection catches 3D BGs in RomFS even if report looks clean.
+            stage = root / 'stage'
+            romfs = stage / 'romfs'
+            romfs.mkdir(parents=True)
+            pak = romfs / 'black2-nitrofs-1.pak'
+            with pak.open('wb') as f:
+                write_pak(f, [(10, cascade_bg), (11, native_tbl)], build_id='black2-nitrofs-1', rom_sha1=ROM_SHA1['black2'])
+            (romfs / 'manifest.json').write_text(json.dumps({
+                'rom_sha1': ROM_SHA1['black2'],
+                'files': [
+                    {'id': 10, 'size': len(cascade_bg), 'path': 'a/0/1/1'},
+                    {'id': 11, 'size': len(native_tbl), 'path': 'a/1/5/1'},
+                ],
+            }))
+            clean_elf_rep = root / 'clean_elf_report.json'
+            clean_elf_rep.write_text(json.dumps({
+                'game': 'black2',
+                'build': 'pass',
+                'exit_code': 0,
+                'debug': False,
+                'local_3d_bgs': False,
+                'elf_sha256': 'abc123',
+            }))
+            (stage / 'report.json').write_text(json.dumps({
+                'build_report_sha256': sha256(clean_elf_rep),
+                'elf_sha256': 'abc123',
+                'recipe': {'final_rom_sha256': 'nds-sha-ok'},
+            }))
+            with mock.patch.object(release_cia, 'verify_clean_elf_report', return_value={'elf_sha256': 'abc123'}):
+                with self.assertRaisesRegex(RuntimeError, 'a/0/1/1 has 890 files'):
+                    release_cia.verify_clean_cia_stage(
+                        stage,
+                        expected_nds_sha256='nds-sha-ok',
+                        expected_elf_report_path=clean_elf_rep,
+                    )
+                # Replace with native 2D pak -> passes!
+                with pak.open('wb') as f:
+                    write_pak(f, [(10, native_bg), (11, native_tbl)], build_id='black2-nitrofs-1', rom_sha1=ROM_SHA1['black2'])
+                (romfs / 'manifest.json').write_text(json.dumps({
+                    'rom_sha1': ROM_SHA1['black2'],
+                    'files': [
+                        {'id': 10, 'size': len(native_bg), 'path': 'a/0/1/1'},
+                        {'id': 11, 'size': len(native_tbl), 'path': 'a/1/5/1'},
+                    ],
+                }))
+                release_cia.verify_clean_cia_stage(
+                    stage,
+                    expected_nds_sha256='nds-sha-ok',
+                    expected_elf_report_path=clean_elf_rep,
+                )

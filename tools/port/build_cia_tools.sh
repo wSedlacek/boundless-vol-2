@@ -2,7 +2,7 @@
 # Build the two tools that make the HOME Menu version of the program (a
 # .cia), from source, at fixed versions:
 #
-#   bash tools/build_cia_tools.sh DEST
+#   bash tools/port/build_cia_tools.sh DEST
 #
 # makerom (3DSGuy/Project_CTR, makerom-v0.18.4): the .cia itself.
 # bannertool (diasurgical/bannertool, 1.2.0): the HOME Menu's banner.

@@ -11,13 +11,9 @@ description: >-
 
 The Interactive Strategy Guide, National Pokédex, LiveSync Companion, and Client-Side 3DS CIA / NDS ROM Patcher PWA is a **Svelte 5 + Vite 6 + Bun** app located at `web/` inside the `bw2-boundless` repository (legacy folder name `boundless-black2-enhanced`).
 
-## 1. Locate `bw2-boundless/web/`
+## 1. Locate `web/`
 
-- Inside `bw2-boundless`: use `web/` directly.
-- Inside `bw2-3ds`: discover the sibling checkout automatically:
-  ```sh
-  BOUNDLESS_DIR="$(python3 -c 'import sys; sys.path.insert(0, "tools"); import workspace_paths as wp; print(wp.find_boundless_repo() or "")')"
-  ```
+`web/` lives directly at the root of the unified `bw2-boundless` monorepo (`BOUNDLESS_DIR="$(pwd)"`).
 
 ## 2. Ensure Generated Guide Data & Dependencies Exist
 
@@ -59,7 +55,7 @@ cd "$BOUNDLESS_DIR/web" && bun run dev -- --host 127.0.0.1 --port 5173
 
 ### Option B: Production PWA Preview (Service Worker, Offline, & Local Patcher Testing)
 
-Use `vite preview` when testing the compiled bundle, Service Worker caching, or local CIA/ROM patcher chunks staged via `make release-cia-local`:
+Use `vite preview` when testing the compiled bundle, Service Worker caching, or local CIA/ROM patcher chunks staged via `make release-web-local`:
 
 ```sh
 cd "$BOUNDLESS_DIR" && make serve-pages   # serves http://127.0.0.1:4173/
@@ -76,7 +72,7 @@ When the user asks to see or visually verify the Strategy Guide:
    - **Theme & Responsive layout:** Dark / Light / Auto toggle; check both desktop (`1280×800`) and mobile (`390×844`) layouts.
    - **Pokédex & Modals:** Open a species card, test form switches / animated sprites, move links, and search filters.
    - **Tracker / Profile & LiveSync:** Check progress bar, JSON import/export, and LiveSync panel.
-   - **Patcher modal:** Verify ROM/CIA patcher UI loads cleanly (requires `make release-cia-local` + `make serve-pages` for local chunk downloads).
+   - **Patcher modal:** Verify ROM/CIA patcher UI loads cleanly (requires `make release-web-local` + `make serve-pages` for local chunk downloads).
 
 ## 5. Typecheck, Unit Tests & Cleanup
 

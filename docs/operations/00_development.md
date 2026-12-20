@@ -1,0 +1,93 @@
+# Development
+
+## First checkout
+
+Install Python 3, LLVM (`clang`, `ld.lld`, `llvm-objcopy`, `llvm-nm`), `xdelta3`, Bun (for `web/`), and devkitPro/devkitARM (for native 3DS builds). From the repository root:
+
+```sh
+make setup          # create .venv (ndspy, capstone, pillow)
+make bootstrap      # clone pinned 3DS upstreams into build/upstream/ (optional if NDS-only)
+make doctor         # verify toolchains, base ROMs, libretro core, and handoff state
+```
+
+Place your clean `Pokémon Black 2 (USA, Europe).nds` under `roms/` (or set `BLACK2_ROM`), then generate the untracked intermediate base ROM:
+
+```sh
+make base-roms      # patches clean Black 2 + patches/nds/upstream/boundless-black-2-v1.1.0.xdelta -> roms/boundless_black2.nds
+```
+
+When working in a linked git worktree, `tools/workspace.py` automatically discovers `roms/`, `build/upstream/`, `build/cia-tools/`, `build/save-collection/`, and `patches/local/` from the main checkout—do not duplicate ROMs into the worktree.
+
+## Daily builds (NDS & New 3DS)
+
+Default targets always build the clean public configuration (native 2D battle backgrounds, resident 3DS runtime, animated 3D Kyurem banner, 60 FPS HD intro FMVs, and pre-xBRZ `texcache.bin`):
+
+```sh
+make nds            # Layer 1 Enhanced + Layer 2 Redux + verify + build/handoff.json
+make 3ds            # End-to-end NDS -> incremental 3DS resident ELF -> 3DS CIA
+make 3ds-cia        # Incremental 3DS resident ELF + smart CIA sync/repackage (~4s if RomFS unchanged)
+make 3ds-elf        # Incremental Boundless Black 2 3DS resident ELF only
+make 3ds-debug      # Debug 3DS resident ELF (enables replay scripts, shots, OTel telemetry)
+make install-3ds    # Build 3DS CIA + wireless install via NSA (default NSA_HOST=10.0.0.46:8080)
+```
+
+### Local-only 3D battle backgrounds (`LOCAL_3D_BGS=1`)
+
+Private 3D battle background extensions live strictly in gitignored `patches/local/` (`battle_bg_3d_ext.py` and `bb2_cascade_3d.c`). Pass `LOCAL_3D_BGS=1` for local personal builds:
+
+```sh
+make nds LOCAL_3D_BGS=1
+make 3ds LOCAL_3D_BGS=1
+make install-3ds LOCAL_3D_BGS=1
+```
+
+`LOCAL_3D_BGS=1` overlays `patches/local/bb2_cascade_3d.c` inside `build/workspaces/` without ever modifying tracked `compat/boundless-b2/src/bb2_cascade.c`, writes NDS outputs to `build/nds/*_3d.nds`, and never touches public `build/handoff.json`.
+
+## Wireless 3DS install, logs, and saves (NSA)
+
+Open **NSA (Network SD Access)** on the 3DS (default `10.0.0.46:8080`, override with `NSA_HOST=<ip>:8080`):
+
+```sh
+python3 .agents/skills/install-to-3ds/scripts/nsa_tool.py info --host 10.0.0.46:8080
+make install-3ds LOCAL_3D_BGS=1
+python3 .agents/skills/install-to-3ds/scripts/nsa_tool.py pull \
+  /3ds/pokebw-3ds/boundless-b2/log.txt build/logs/3ds-log.txt --host 10.0.0.46:8080
+python3 tools/testbed.py saves pull-nsa --id <slug> --host 10.0.0.46:8080 --save-dir boundless-b2
+```
+
+Keep the 3DS awake on NSA while installing (~4–6 min for ~575 MB CIAs). Game data lives at `/3ds/pokebw-3ds/boundless-b2/`.
+
+## Strategy Guide & Patcher PWA (`web/`)
+
+```sh
+make web-dev        # unpack committed snapshot if missing + Vite HMR dev server
+make serve-pages    # unpack + production build + vite preview (http://127.0.0.1:4173)
+make guide          # regenerate ROM-derived maps/sprites/extras from built Redux ROM + build web/
+make test-web       # svelte-check, TypeScript, lint, format, Bun/Vitest tests, lib + prod build
+```
+
+## Public releases & website delta replace
+
+Public releases **never** use local settings (`LOCAL_3D_BGS=1`, `BOUNDLESS_LOCAL_EXTENSION`, `BOUNDLESS_LOCAL_3D_BGS`, `LOCAL_FEATURES_MK`). Both `Makefile` and `tools/release_cia.py` refuse active local env vars, sanitize subprocess environments, build in isolated public staging directories (`build/release/cia-stage/boundless-b2`), and verify native-2D NARC counts (`a/0/1/1` = 593 files, `a/1/5/1[0]` = 968 bytes) and clean ELF provenance (`local_3d_bgs == false`) before emitting deltas:
+
+```sh
+# Public NDS ROM + round-trip-verified desktop .xdelta patches + handoff.json
+make release
+
+# Rebuild, round-trip verify, and replace BOTH website deltas (New 3DS .cia + NDS .nds)
+# and update web/public/patcher/manifest.json:
+make release-web BASE_URL=https://your-cdn.example.com
+
+# Same + cleanly replace web/public/patcher/releases/<ver>/ for local `make serve-pages` preview:
+make release-web-local && make serve-pages
+```
+
+## Checks
+
+- `make import-check` — verify byte-exact 3DS upstream imports against `upstream.lock`.
+- `make ci-nds` — ARM5TE syntax check + ROM-free NDS/Redux unit tests.
+- `make ci-3ds` — fast 3DS host tests + unified testbed + release safety + CIA recipe validation.
+- `make test-3ds-host` — full 3DS host C/Python test suite + `.pak` cross-check.
+- `make test-nds` / `make test-3ds` / `make test-parity` — unified headless testbed (`tools/testbed.py`).
+- `make test-battles` — parallel live-RAM Battle Lab (`tools/nds/battle_lab.py`).
+- `make test-web` — full Strategy Guide & patcher verification.

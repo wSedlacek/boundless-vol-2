@@ -1,107 +1,260 @@
 {
-  "schema": 1,
-  "scope": "Deterministic in-emulator replay scenarios (hidden Azahar, zero host keyboard input, pixel-exact framebuffer shots).",
+  "schema": 2,
+  "scope": "Unified declarative headless replay scenarios for NDS (libretro melonDS DS) and New 3DS (hidden Azahar). Dual-platform scenarios run identically in parity mode.",
   "scenarios": {
-    "boundless-kalos-transition": {
-      "description": "Play Trevor into Tierno with ZL and check the checkerboard fade for exposed side columns.",
-      "save": "boundless-trevor-tierno",
-      "target": "boundless-b2-debug",
-      "tags": ["boundless", "battle", "transition"],
-      "crop": "top",
-      "timeout": 240,
-      "steps": [
-        {"wait": 300, "zl": true},
-        {"tap": "A", "frames": 8, "gap": 150, "repeat": 8, "zl": true},
-        {"wait": 720},
-        {"hold": "UP", "frames": 90},
-        {"hold": "LEFT", "frames": 16},
-        {"hold": "UP", "frames": 32},
-        {"tap": "A", "frames": 6, "gap": 24, "repeat": 226, "zl": true},
-        {"wait": 20, "zl": true},
-        {"tap": "A", "frames": 6, "gap": 40, "repeat": 10, "zl": true},
-        {"wait": 30, "zl": true},
-        {"shot_range": {"step": 2, "prefix": "wipe"}, "actions": [{"wait": 200, "zl": true}]},
-        {"wait": 100, "zl": true},
-        {"shot": "arena"}
-      ],
-      "assert": {"min_shots": 100, "min_overlays": {"ov168": 2}, "black_wipe_edges": true}
-    },
-    "boundless-pokedex-moves-close": {
-      "description": "Switch Moves to Cry and back, then close. The six category icons should fade with the rows while the touch bar stays lit during tab changes.",
+    "boundless-route19-overworld": {
+      "description": "Boot Route 19 starter save into overworld and verify X-Menu + Party / SELECT Quick Menu parity.",
+      "platforms": ["nds", "3ds"],
+      "aliases": ["nds-route19-overworld", "route19-overworld"],
       "save": "boundless-route19-starter",
+      "variant": "redux",
       "target": "boundless-b2-debug",
-      "tags": ["boundless", "pokedex", "moves"],
-      "crop": "bottom",
-      "cols": 5,
-      "steps": [
-        {"wait": 300, "zl": true},
-        {"tap": "A", "frames": 8, "gap": 150, "repeat": 8, "zl": true},
-        {"wait": 180},
-        {"tap": "X", "frames": 5, "gap": 100, "zl": true},
-        {"tap": "RIGHT", "frames": 5, "gap": 100, "repeat": 2, "zl": true},
-        {"tap": "A", "frames": 5, "gap": 100, "repeat": 2, "zl": true},
-        {"tap": "T31_134", "frames": 5, "gap": 100, "zl": true},
-        {"tap": "A", "frames": 5, "gap": 100, "zl": true},
-        {"tap": "T128_180", "frames": 5, "gap": 100, "zl": true},
-        {"shot_range": {"step": 1, "prefix": "to-cry"}, "actions": [
-          {"tap": "T152_180", "frames": 6, "gap": 27}
-        ]},
-        {"wait": 60, "zl": true},
-        {"shot_range": {"step": 1, "prefix": "to-moves"}, "actions": [
-          {"tap": "T120_180", "frames": 6, "gap": 42}
-        ]},
-        {"wait": 60, "zl": true},
-        {"shot_range": {"step": 1, "prefix": "close"}, "actions": [
-          {"tap": "T220_180", "frames": 8, "gap": 36}
-        ]}
-      ],
-      "assert": {"no_fatal": true, "min_shots": 128}
+      "tags": ["boundless", "nds", "overworld", "menus", "smoke", "parity"],
+      "crop": "both",
+      "cols": 3,
+      "steps_by_platform": {
+        "nds": [
+          {"boot": "continue"},
+          {"shot": "01_overworld"},
+          {"tap": "X", "frames": 6, "gap": 60},
+          {"shot": "02_x_menu"},
+          {"tap": "B", "frames": 6, "gap": 45},
+          {"tap": "SELECT", "frames": 6, "gap": 60},
+          {"shot": "03_select_quick_menu"}
+        ],
+        "3ds": [
+          {"boot": "continue", "wait_after": 480},
+          {"shot": "01_overworld"},
+          {"tap": "X", "frames": 8, "gap": 60, "zl": false},
+          {"shot": "02_x_menu"},
+          {"tap": "A", "frames": 8, "gap": 24, "zl": false},
+          {"tap": "A", "frames": 8, "gap": 90, "zl": false},
+          {"shot": "03_party"}
+        ]
+      },
+      "assert": {
+        "min_shots": 3
+      },
+      "assert_by_platform": {
+        "nds": {
+          "no_black": true
+        },
+        "3ds": {
+          "no_fatal": true,
+          "min_overlays": {"ov035": 1},
+          "min_display_fps_p50": 45
+        }
+      }
     },
     "boundless-target-select-info": {
-      "description": "Enter Castelia Sewers double battle, open Move Select and Target Select, and capture bottom-screen effectiveness pills.",
+      "description": "Enter Castelia Sewers double battle, open Move Select and Target Select, and verify Battle Info HUD parity.",
+      "platforms": ["nds", "3ds"],
+      "aliases": ["nds-castelia-double-battle", "castelia-double-battle"],
       "save": "boundless-castelia-double",
+      "variant": "redux",
       "target": "boundless-b2-debug",
-      "tags": ["boundless", "battle", "battle-info", "target-select", "smoke"],
+      "tags": ["boundless", "nds", "battle", "battle-info", "target-select", "smoke", "parity"],
       "crop": "both",
       "cols": 2,
-      "steps": [
-        {"wait": 300, "zl": true},
-        {"tap": "A", "frames": 8, "gap": 150, "repeat": 8, "zl": true},
-        {"wait": 120, "zl": true},
-        {"hold": "UP", "frames": 90, "zl": true},
-        {"tap": "A", "frames": 8, "gap": 34, "repeat": 32, "zl": true},
-        {"wait": 920, "zl": true},
-        {"shot": "01_command"},
-        {"tap": "A", "frames": 8, "gap": 24, "zl": false},
-        {"tap": "A", "frames": 8, "gap": 60, "zl": false},
-        {"shot": "02_move_select"},
-        {"tap": "A", "frames": 8, "gap": 60, "zl": false},
-        {"shot": "03_target_rollout"},
-        {"tap": "B", "frames": 8, "gap": 60, "zl": false},
-        {"tap": "DOWN", "frames": 8, "gap": 16, "zl": false},
-        {"tap": "RIGHT", "frames": 8, "gap": 16, "zl": false},
-        {"tap": "A", "frames": 8, "gap": 60, "zl": false},
-        {"shot": "04_target_bodyslam"}
-      ],
-      "assert": {
-        "no_fatal": true,
-        "min_overlays": {
-          "ov167": 1
+      "steps_by_platform": {
+        "nds": [
+          {"boot": "cgear_no"},
+          {"hold": "UP", "frames": 90, "gap": 25},
+          {"tap": "A", "frames": 6, "gap": 28, "repeat": 45},
+          {"tap": "B", "frames": 6, "gap": 28, "repeat": 55},
+          {"shot": "01_command"},
+          {"touch": [128, 96], "frames": 6, "gap": 60},
+          {"shot": "02_move_select"}
+        ],
+        "3ds": [
+          {"boot": "cgear_no"},
+          {"hold": "UP", "frames": 90, "zl": true},
+          {"tap": "A", "frames": 8, "gap": 34, "repeat": 32, "zl": true},
+          {"wait": 920, "zl": true},
+          {"shot": "01_command"},
+          {"tap": "A", "frames": 8, "gap": 24, "zl": false},
+          {"tap": "A", "frames": 8, "gap": 60, "zl": false},
+          {"shot": "02_move_select"},
+          {"tap": "A", "frames": 8, "gap": 60, "zl": false},
+          {"shot": "03_target_rollout"},
+          {"tap": "B", "frames": 8, "gap": 60, "zl": false},
+          {"tap": "DOWN", "frames": 8, "gap": 16, "zl": false},
+          {"tap": "RIGHT", "frames": 8, "gap": 16, "zl": false},
+          {"tap": "A", "frames": 8, "gap": 60, "zl": false},
+          {"shot": "04_target_bodyslam"}
+        ]
+      },
+      "assert_by_platform": {
+        "nds": {
+          "no_black": true,
+          "min_shots": 2
         },
-        "min_shots": 4
+        "3ds": {
+          "no_fatal": true,
+          "min_overlays": {"ov167": 1},
+          "min_shots": 4
+        }
       }
+    },
+    "boundless-pokedex-moves-close": {
+      "description": "Check all six Pokédex Moves category icons through tab fade and Close fade.",
+      "platforms": ["nds", "3ds"],
+      "aliases": ["nds-pokedex-moves-close", "pokedex-moves-close"],
+      "save": "boundless-route19-starter",
+      "variant": "redux",
+      "target": "boundless-b2-debug",
+      "tags": ["boundless", "nds", "pokedex", "moves", "parity"],
+      "crop": "bottom",
+      "cols_by_platform": {"nds": 3, "3ds": 5},
+      "steps_by_platform": {
+        "nds": [
+          {"boot": "continue"},
+          {"tap": "X", "frames": 6, "gap": 100},
+          {"touch": [192, 48], "frames": 6, "gap": 260},
+          {"tap": "A", "frames": 6, "gap": 200},
+          {"touch": [30, 132], "frames": 10, "gap": 160},
+          {"tap": "A", "frames": 6, "gap": 160},
+          {"touch": [127, 178], "frames": 8, "gap": 140},
+          {"shot": "moves"},
+          {"touch": [220, 180], "frames": 8, "gap": 0},
+          {"shot": "pressed"},
+          {"wait": 10},
+          {"shot": "before_fade"},
+          {"wait": 4},
+          {"shot": "fading"},
+          {"wait": 4},
+          {"shot": "last_dim"},
+          {"wait": 1},
+          {"shot": "list_black"},
+          {"wait": 1},
+          {"shot": "black"}
+        ],
+        "3ds": [
+          {"boot": "continue"},
+          {"tap": "X", "frames": 5, "gap": 100, "zl": true},
+          {"tap": "RIGHT", "frames": 5, "gap": 100, "repeat": 2, "zl": true},
+          {"tap": "A", "frames": 5, "gap": 100, "repeat": 2, "zl": true},
+          {"touch": [31, 134], "frames": 5, "gap": 100, "zl": true},
+          {"tap": "A", "frames": 5, "gap": 100, "zl": true},
+          {"touch": [128, 180], "frames": 5, "gap": 100, "zl": true},
+          {"shot_range": {"step": 1, "prefix": "to-cry"}, "actions": [
+            {"touch": [152, 180], "frames": 6, "gap": 27}
+          ]},
+          {"wait": 60, "zl": true},
+          {"shot_range": {"step": 1, "prefix": "to-moves"}, "actions": [
+            {"touch": [120, 180], "frames": 6, "gap": 42}
+          ]},
+          {"wait": 60, "zl": true},
+          {"shot_range": {"step": 1, "prefix": "close"}, "actions": [
+            {"touch": [220, 180], "frames": 8, "gap": 36}
+          ]}
+        ]
+      },
+      "assert_by_platform": {
+        "nds": {"no_black": false, "min_shots": 7},
+        "3ds": {"no_fatal": true, "min_shots": 128}
+      }
+    },
+    "boundless-party-rename": {
+      "description": "Tap the nickname in Summary, rename the starter FIN, then tap the nickname, cancel the edit and check FIN in Summary and Party.",
+      "platforms": ["nds"],
+      "aliases": ["nds-party-rename"],
+      "save": "boundless-route19-starter",
+      "variant": "redux",
+      "tags": ["boundless", "nds", "party", "menus"],
+      "crop": "both",
+      "cols": 3,
+      "steps": [
+        {"boot": "continue"},
+        {"tap": "X", "gap": 60},
+        {"touch": [64, 48], "gap": 100},
+        {"touch": [50, 30], "gap": 50},
+        {"touch": [180, 84], "gap": 120},
+        {"shot": "info"},
+        {"touch": [182, 8], "gap": 140},
+        {"shot": "keyboard"},
+        {"touch": [111, 52], "gap": 15},
+        {"touch": [159, 52], "gap": 15},
+        {"touch": [79, 76], "gap": 15},
+        {"touch": [202, 171], "gap": 120},
+        {"shot": "renamed"},
+        {"touch": [182, 8], "gap": 140},
+        {"shot": "second_edit"},
+        {"touch": [202, 171], "gap": 140},
+        {"shot": "cancelled"},
+        {"tap": "B", "gap": 100},
+        {"shot": "party"}
+      ],
+      "assert": {"no_black": true, "min_shots": 6}
+    },
+    "boundless-pokedex-moves-tab-fade": {
+      "description": "Moves -> Cry -> Moves. All six category icons should dim and brighten with their rows while the touch bar stays lit.",
+      "platforms": ["nds"],
+      "aliases": ["nds-pokedex-moves-tab-fade"],
+      "save": "boundless-route19-starter",
+      "variant": "redux",
+      "tags": ["boundless", "nds", "pokedex", "moves"],
+      "crop": "bottom",
+      "cols": 3,
+      "steps": [
+        {"boot": "continue"},
+        {"tap": "X", "frames": 6, "gap": 100},
+        {"touch": [192, 48], "frames": 6, "gap": 260},
+        {"tap": "A", "frames": 6, "gap": 200},
+        {"touch": [30, 132], "frames": 10, "gap": 160},
+        {"tap": "A", "frames": 6, "gap": 160},
+        {"touch": [127, 178], "frames": 8, "gap": 140},
+        {"shot": "moves"},
+        {"touch": [167, 180], "frames": 8, "gap": 0},
+        {"wait": 8},
+        {"shot": "out_early"},
+        {"wait": 3},
+        {"shot": "out_mid"},
+        {"wait": 3},
+        {"shot": "out_late"},
+        {"wait": 120},
+        {"shot": "cry"},
+        {"touch": [127, 180], "frames": 8, "gap": 0},
+        {"wait": 10},
+        {"shot": "in_early"},
+        {"wait": 3},
+        {"shot": "in_mid"},
+        {"wait": 3},
+        {"shot": "in_late"},
+        {"wait": 60},
+        {"shot": "moves_again"}
+      ],
+      "assert": {"no_black": false, "min_shots": 9}
+    },
+    "boundless-pokedex-strategy": {
+      "description": "Open Pokédex on Route 19 save, inspect Habitat List, and verify 5-tab Strategy Pokédex.",
+      "platforms": ["nds"],
+      "aliases": ["nds-pokedex-strategy"],
+      "save": "boundless-route19-starter",
+      "variant": "redux",
+      "tags": ["boundless", "nds", "pokedex", "ui", "smoke"],
+      "crop": "both",
+      "cols": 3,
+      "steps": [
+        {"boot": "continue"},
+        {"tap": "X", "frames": 6, "gap": 50},
+        {"touch": [192, 48], "frames": 6, "gap": 180},
+        {"shot": "01_pokedex_entry"},
+        {"tap": "A", "frames": 6, "gap": 150},
+        {"shot": "02_pokedex_detail"}
+      ],
+      "assert": {"no_black": true, "min_shots": 2}
     },
     "boundless-plasma-dialogue-zl": {
       "description": "High-speed ZL pre-battle dialogue borders, Team Plasma 3D cut-in clean GPU capture, and double-battle entry.",
+      "platforms": ["3ds"],
       "save": "boundless-castelia-double",
       "target": "boundless-b2-debug",
       "tags": ["boundless", "dialogue", "transitions", "cutin", "battle", "smoke"],
       "crop": "top",
       "cols": 5,
       "steps": [
-        {"wait": 300, "zl": true},
-        {"tap": "A", "frames": 8, "gap": 150, "repeat": 8, "zl": true},
-        {"wait": 120, "zl": true},
+        {"boot": "cgear_no"},
         {
           "shot_range": {"step": 60, "prefix": "dlg"},
           "actions": [
@@ -116,40 +269,33 @@
         "must_contain": [
           "[capture] the clean wide GPU capture copied for an effect (320x192)"
         ],
-        "min_overlays": {
-          "ov147": 1,
-          "ov167": 1
-        },
+        "min_overlays": {"ov147": 1, "ov167": 1},
         "min_game_fps_max": 180,
         "min_shots": 5
       }
     },
-    "boundless-route19-overworld": {
-      "description": "Boot early-game Route 19 save, verify overworld FPS, and open X menu + Party.",
-      "save": "boundless-route19-starter",
+    "boundless-kalos-transition": {
+      "description": "Play Trevor into Tierno with ZL and check the checkerboard fade for exposed side columns.",
+      "platforms": ["3ds"],
+      "save": "boundless-trevor-tierno",
       "target": "boundless-b2-debug",
-      "tags": ["boundless", "overworld", "menus", "smoke"],
-      "crop": "both",
-      "cols": 3,
+      "tags": ["boundless", "battle", "transition"],
+      "crop": "top",
+      "timeout": 240,
       "steps": [
-        {"wait": 300, "zl": true},
-        {"tap": "A", "frames": 8, "gap": 150, "repeat": 8, "zl": true},
-        {"wait": 480, "zl": false},
-        {"shot": "01_overworld"},
-        {"tap": "X", "frames": 8, "gap": 60, "zl": false},
-        {"shot": "02_x_menu"},
-        {"tap": "A", "frames": 8, "gap": 24, "zl": false},
-        {"tap": "A", "frames": 8, "gap": 90, "zl": false},
-        {"shot": "03_party"}
+        {"boot": "continue", "wait_after": 720},
+        {"hold": "UP", "frames": 90},
+        {"hold": "LEFT", "frames": 16},
+        {"hold": "UP", "frames": 32},
+        {"tap": "A", "frames": 6, "gap": 24, "repeat": 226, "zl": true},
+        {"wait": 20, "zl": true},
+        {"tap": "A", "frames": 6, "gap": 40, "repeat": 10, "zl": true},
+        {"wait": 30, "zl": true},
+        {"shot_range": {"step": 2, "prefix": "wipe"}, "actions": [{"wait": 200, "zl": true}]},
+        {"wait": 100, "zl": true},
+        {"shot": "arena"}
       ],
-      "assert": {
-        "no_fatal": true,
-        "min_overlays": {
-          "ov035": 1
-        },
-        "min_display_fps_p50": 45,
-        "min_shots": 3
-      }
+      "assert": {"min_shots": 100, "min_overlays": {"ov168": 2}, "black_wipe_edges": true}
     }
   }
 }

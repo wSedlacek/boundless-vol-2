@@ -27,6 +27,7 @@ Bb2TerrainKind bb2_terrain_get(void);
 void bb2_terrain_set(BattleServerFlow *flow, Bb2TerrainKind kind, u8 setterMonId);
 void bb2_terrain_clear(BattleServerFlow *flow);
 void bb2_sticky_web_clear(BattleServerFlow *flow, u8 side);
+BOOL bb2_sticky_web_is_active(u8 side);
 void bb2_aurora_veil_clear(BattleServerFlow *flow, u8 side);
 BOOL bb2_aurora_veil_is_active(u8 side);
 BOOL bb2_terrain_blocks_status(BattleServerFlow *flow, BattleMon *target, u32 condition);

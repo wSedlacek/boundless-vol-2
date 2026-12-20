@@ -5,11 +5,16 @@ from __future__ import annotations
 
 import json
 import struct
+import sys
 from collections import Counter
 from pathlib import Path
 
 import ndspy.narc
 import ndspy.rom
+
+ROOT = Path(__file__).resolve().parents[2]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
 
 from research.scripts.ingest_nds_roms import ENC_SLOTS, TYPES
 from tools.redux.redux_lib import (
@@ -30,7 +35,6 @@ from tools.redux.redux_lib import (
     write_personal,
 )
 
-ROOT = Path(__file__).resolve().parents[2]
 OUT_DIR = ROOT / 'docs' / 'redux'
 CAT_NAMES = {0: 'Status', 1: 'Phys', 2: 'Spec'}
 
@@ -915,6 +919,9 @@ Detailed mode rules, Edge EXP vs. soft/hard caps & prep checklist: **[LEVEL_CAPS
 
 
 def main() -> None:
+    import argparse
+
+    argparse.ArgumentParser(description=__doc__).parse_args()
     generate_all(OUT_DIR)
 
 

@@ -10,7 +10,7 @@ Usage:
   python3 tools/port/banner3d/harness.py --bnr path/to/banner.bnr
   python3 tools/port/banner3d/harness.py --cgfx path/to/banner.cgfx
   python3 tools/port/banner3d/harness.py --pack romfs/black2-nitrofs-1.pak --manifest romfs/manifest.json
-  python3 tools/port/banner3d/harness.py --cia-variant boundless-b2-cascade
+  python3 tools/port/banner3d/harness.py --cia-variant boundless-b2
   python3 tools/port/banner3d/harness.py --bnr banner.bnr --azahar-probe
 """
 from __future__ import annotations
@@ -446,10 +446,11 @@ def build_cgfx_from_pack(
 
 def resolve_cia_variant_paths(variant: str) -> tuple[Path, Path, Path | None]:
     """Return (pack, manifest, bnr_or_none) for a staged CIA variant."""
-    candidates = [
-        ROOT / "build" / "cia-variants" / variant,
-        Path.home() / "Code" / "pokebw-3ds" / "build" / "cia-variants" / variant,
-    ]
+    if str(ROOT) not in sys.path:
+        sys.path.insert(0, str(ROOT))
+    from tools.workspace import search_roots
+
+    candidates = [base / "build" / "cia-variants" / variant for base in search_roots(ROOT)]
     # Prefer a worktree-local variant that has romfs; fall back to main checkout.
     for base in candidates:
         pack = base / "romfs" / "black2-nitrofs-1.pak"

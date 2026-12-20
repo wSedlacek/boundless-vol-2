@@ -32,7 +32,7 @@ jobs:
         with:
           version: '0.17.7'
           args: check --select E9,F63,F7,F82
-          src: tools/nds tools/redux tools/guide tools/workspace.py tools/doctor.py tools/parity_test.py tools/release_cia.py tests/nds research/scripts
+          src: tools/nds tools/redux tools/guide tools/workspace.py tools/doctor.py tools/testbed.py tools/parity_test.py tools/release_cia.py tests/nds research/scripts
 
       - name: Check ARM sources, JSON and ROM-free NDS/Redux tests
         run: make ci-nds SHELL=/bin/bash PYTHON=python3 ARM_CC=clang

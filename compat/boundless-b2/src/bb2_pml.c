@@ -343,7 +343,6 @@ uint32_t bb2_get_level_cap(uint32_t badge_mask)
         sReduxCapDetect = (PML_MoveGetBasePower(15u) == 65u && PML_MoveGetBasePower(249u) == 60u) ? 1 : 0;
     }
     bool is_redux = (sReduxCapDetect > 0);
-    bool chal_rx = is_redux && (diff == 2u);
     uint32_t johto_cap = bb2_battle_get_post_unova_cap(is_redux);
     if (johto_cap != 0u) {
         return johto_cap;
@@ -369,13 +368,12 @@ uint32_t bb2_get_level_cap(uint32_t badge_mask)
         static const uint8_t kUnovaRedux[8] = { 13u, 18u, 24u, 30u, 35u, 41u, 47u, 52u };
         for (uint32_t i = 0u; i < 8u; ++i) {
             if (cap == (uint32_t)kUnovaBase[i]) {
-                /* Challenge Mode adds B2W2's native Unova zone offset (+1/+1/+2/+2/+3/+3/+4/+4) */
-                return (uint32_t)kUnovaRedux[i] + (chal_rx ? (1u + (i >> 1)) : 0u);
+                /* Normal & Challenge share kUnovaRedux[i] so Challenge +1..+4 native zone offsets sit above the player's cap! */
+                return (uint32_t)kUnovaRedux[i];
             }
         }
-        /* Flag 0x0375 = Ghetsis defeated: Lv 57 (Challenge 61) for Colress/Ghetsis -> Lv 62 (Challenge 66) for E4/Iris */
-        uint32_t late = (cap == 74u && !bb2_battle_check_event_flag(0x0375u)) ? 57u : 62u;
-        return late + (chal_rx ? 4u : 0u);
+        /* Flag 0x0375 = Ghetsis defeated: Lv 57 for Colress/Ghetsis -> Lv 62 for E4/Iris (shared Normal & Challenge) */
+        return (cap == 74u && !bb2_battle_check_event_flag(0x0375u)) ? 57u : 62u;
     }
     return cap;
 }

@@ -93,7 +93,7 @@ class BoundlessEnhancedReduxTests(unittest.TestCase):
         self.assertIn("hdr[0] == 0x44335254u", p0004)
         self.assertIn("int mapTrainerId = trainerId;", p0004)
         self.assertIn("slots[14] | ((u32)slots[15] << 8)", p0004)
-        redirect = "if (diff == 2u && source >= 871u && source <= 930u) trainerId = source;"
+        redirect = "if (diff == 2u && source >= 871u && source <= 999u) trainerId = source;"
         self.assertLess(p0004.index(redirect), p0004.index("TrainerData_ReadParty(trainerId, pokes);"))
         self.assertIn("bb2_battle_apply_tr3d_scaling((u32)mapTrainerId, party, true);", p0004)
         self.assertIn("GFL_ArcSystemGetDataMax(ARCID_ITEMGRA)", p0004)
@@ -316,7 +316,7 @@ int main(void) {
         self.assertIn("{ BATTLE_EVENT_CALCULATION_DAMAGE, bb2_handler_fluffy },", btl_c)
 
         ai_c = (ROOT / "compat/boundless-b2/src/bb2_cascade_ai.c").read_text()
-        self.assertIn("bb2_cascade_ai_calc_damage(sf, GetMonID(atk), GetMonID(def), moveId, FALSE, 0)", ai_c)
+        self.assertIn("bb2_cascade_ai_calc_damage(sf, GetMonID(atk), GetMonID(def), moveId, TRUE, 0)", ai_c)
         self.assertIn("if (sf == NULL || targetMon == NULL || atk == NULL)", ai_c)
         self.assertIn("if (mainMod == NULL || mainMod->server == NULL)", ai_c)
 

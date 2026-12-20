@@ -69,9 +69,22 @@ class CiaRecipeTests(unittest.TestCase):
 
     def test_makefile_wires_cia_targets(self):
         makefile = (ROOT / "Makefile").read_text(encoding="utf-8")
-        for target in ("cia-tools", "game-cia", "game-cia-validate", "boundless", "boundless-debug", "boundless-cia", "repackage"):
+        for target in (
+            "cia-tools",
+            "game-cia",
+            "game-cia-validate",
+            "3ds",
+            "3ds-elf",
+            "3ds-debug",
+            "3ds-cia",
+            "install-3ds",
+            "boundless",
+            "boundless-debug",
+            "boundless-cia",
+            "repackage",
+        ):
             self.assertRegex(makefile, rf"(?m)^{re.escape(target)}:")
-        self.assertRegex(makefile, r"(?m)^BANNER\s*\?=\s*3d\b")
+        self.assertIn("--banner 3d", makefile)
         self.assertRegex(makefile, r"(?m)^sdk:\s*\n\t.*tools/port/build_sdk\.py .*--stage sdk\s*$")
 
     def test_build_cia_validate_only(self):

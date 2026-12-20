@@ -224,10 +224,35 @@ index 7d26314..ac60d10 100644
          return TRUE;
      }
 diff --git a/src/field/effect/effect_emotion_bubble.c b/src/field/effect/effect_emotion_bubble.c
-index cc4463e..b4a26ba 100644
+index cc4463e..27980b6 100644
 --- a/src/field/effect/effect_emotion_bubble.c
 +++ b/src/field/effect/effect_emotion_bubble.c
-@@ -53,9 +53,9 @@ static void FieldEffectEmotionBubble_InitResource(FieldEffectEmotionBubble *emot
+@@ -20,6 +20,9 @@ enum {
+     EMOTION_BUBBLE_STATE_DONE,
+ };
+ 
++#define BB2_OW_EMOTION_EXT_COUNT 3
++#define BB2_OW_EMOTION_SLOTS     12
++
+ typedef struct {
+     FieldEffects *effects;
+     G3DResource *resources[EMOTION_BUBBLE_KIND_COUNT];
+@@ -27,8 +30,14 @@ typedef struct {
+     G3DActor *actors[EMOTION_BUBBLE_KIND_COUNT];
+     // How far the bubbles are drawn toward the camera, so that nothing hides them
+     u16 depthOffset;
++    G3DResource *extResources[BB2_OW_EMOTION_EXT_COUNT];
++    G3DModel *extModels[BB2_OW_EMOTION_EXT_COUNT];
++    G3DActor *extActors[BB2_OW_EMOTION_EXT_COUNT];
+ } FieldEffectEmotionBubble;
+ 
++static const u32 BB2_OW_EMOTION_EXT_FILES[BB2_OW_EMOTION_EXT_COUNT] = { 163, 175, 179 };
++static FieldEffectTask *sBb2OwEmotionTasks[BB2_OW_EMOTION_SLOTS];
++
+ // What a bubble starts from
+ typedef struct {
+     u32 kind;
+@@ -53,9 +62,9 @@ static void FieldEffectEmotionBubble_InitResource(FieldEffectEmotionBubble *emot
  static void FieldEffectEmotionBubble_DeleteResource(FieldEffectEmotionBubble *emotionBubble);
  static void FieldEffectEmotionBubble_InitHeldTask(FieldEffectTask *task, void *work);
  static void FieldEffectEmotionBubble_DeleteTask(FieldEffectTask *task, void *work);
@@ -239,7 +264,60 @@ index cc4463e..b4a26ba 100644
  static void FieldEffectEmotionBubble_PlaySe(u32 kind);
  static void FieldEffectEmotionBubble_RotateByCamera(G3DCamera *camera, const VecFx32 *src, VecFx32 *dest);
  static void FieldEffectEmotionBubble_StepAnimation(EmotionBubbleTask *emotionBubbleTask, VecFx32 *pos);
-@@ -180,7 +180,7 @@ static void FieldEffectEmotionBubble_DeleteTask(FieldEffectTask *task, void *wor
+@@ -97,10 +106,17 @@ void *FieldEffectEmotionBubble_Create(FieldEffects *effects, HeapID heapId) {
+     for (i = 0; i < EMOTION_BUBBLE_KIND_COUNT; i++) {
+         NNS_G3dMdlSetMdlFogEnableFlagAll(GFL_G3DMdlGetEngineModel(emotionBubble->models[i])->resMdl, FALSE);
+     }
++    for (i = 0; i < BB2_OW_EMOTION_EXT_COUNT; i++) {
++        NNS_G3dMdlSetMdlFogEnableFlagAll(GFL_G3DMdlGetEngineModel(emotionBubble->extModels[i])->resMdl, FALSE);
++    }
+     return emotionBubble;
+ }
+ 
+ void FieldEffectEmotionBubble_Delete(FieldEffects *effects, void *data) {
++    int i;
++    for (i = 0; i < BB2_OW_EMOTION_SLOTS; i++) {
++        sBb2OwEmotionTasks[i] = NULL;
++    }
+     FieldEffectEmotionBubble_DeleteResource(data);
+     GFL_HeapFree(data);
+ }
+@@ -115,6 +131,12 @@ static void FieldEffectEmotionBubble_InitResource(FieldEffectEmotionBubble *emot
+         emotionBubble->models[i] = GFL_G3DMdlCreate(emotionBubble->resources[i], 0, emotionBubble->resources[i]);
+         emotionBubble->actors[i] = GFL_G3DActorCreate(emotionBubble->models[i], NULL, 0);
+     }
++    for (i = 0; i < BB2_OW_EMOTION_EXT_COUNT; i++) {
++        emotionBubble->extResources[i] = GFL_G3DSystemReadArcToolResource(arc, BB2_OW_EMOTION_EXT_FILES[i]);
++        GFL_G3DResourceUploadTexData(emotionBubble->extResources[i]);
++        emotionBubble->extModels[i] = GFL_G3DMdlCreate(emotionBubble->extResources[i], 0, emotionBubble->extResources[i]);
++        emotionBubble->extActors[i] = GFL_G3DActorCreate(emotionBubble->extModels[i], NULL, 0);
++    }
+     emotionBubble->depthOffset = 4;
+ }
+ 
+@@ -126,6 +148,11 @@ static void FieldEffectEmotionBubble_DeleteResource(FieldEffectEmotionBubble *em
+         GFL_G3DMdlFree(emotionBubble->models[i]);
+         GFL_G3DResourceFree(emotionBubble->resources[i]);
+     }
++    for (i = 0; i < BB2_OW_EMOTION_EXT_COUNT; i++) {
++        GFL_G3DActorFree(emotionBubble->extActors[i]);
++        GFL_G3DMdlFree(emotionBubble->extModels[i]);
++        GFL_G3DResourceFree(emotionBubble->extResources[i]);
++    }
+ }
+ 
+ FieldEffectTask *FieldEffectEmotionBubble_SetActor(FieldEffects *effects, FieldActor *actor, u32 kind, BOOL playSE) {
+@@ -177,10 +204,17 @@ static void FieldEffectEmotionBubble_InitHeldTask(FieldEffectTask *task, void *w
+ }
+ 
+ static void FieldEffectEmotionBubble_DeleteTask(FieldEffectTask *task, void *work) {
++    int i;
++    (void)work;
++    for (i = 0; i < BB2_OW_EMOTION_SLOTS; i++) {
++        if (sBb2OwEmotionTasks[i] == task) {
++            sBb2OwEmotionTasks[i] = NULL;
++        }
++    }
  }
  
  // Follow the actor; when it is gone, the bubble is done
@@ -248,7 +326,7 @@ index cc4463e..b4a26ba 100644
      EmotionBubbleTask *emotionBubbleTask = work;
      VecFx32 pos;
  
-@@ -209,7 +209,7 @@ static void FieldEffectEmotionBubble_UpdateTask(FieldEffectTask *task, void *wor
+@@ -209,13 +243,24 @@ static void FieldEffectEmotionBubble_UpdateTask(FieldEffectTask *task, void *wor
  }
  
  // Draw the bubble moved toward the camera by its depth offset, through the projection matrix
@@ -257,6 +335,98 @@ index cc4463e..b4a26ba 100644
      EmotionBubbleTask *emotionBubbleTask = work;
      SRTMatrix status = { { 0, 0, 0 }, { FX32_ONE, FX32_ONE, FX32_ONE } };
      const MtxFx44 *proj = NNS_G3dGlbGetProjectionMtx();
+     MtxFx44 saved;
+     MtxFx44 mtx;
+     fx32 offset = FX32_CONST(emotionBubbleTask->params.emotionBubble->depthOffset);
++    u32 kind = emotionBubbleTask->params.kind;
++    G3DActor *drawActor = NULL;
++
++    if (kind < EMOTION_BUBBLE_KIND_COUNT) {
++        drawActor = emotionBubbleTask->params.emotionBubble->actors[kind];
++    } else if (kind >= 5u && kind < 5u + BB2_OW_EMOTION_EXT_COUNT) {
++        drawActor = emotionBubbleTask->params.emotionBubble->extActors[kind - 5u];
++    }
++    if (drawActor == NULL) {
++        return;
++    }
+ 
+     saved = *proj;
+     mtx = saved;
+@@ -225,8 +270,7 @@ static void FieldEffectEmotionBubble_DrawTask(FieldEffectTask *task, void *work)
+     NNS_G3dGeFlushBuffer();
+     MTX_Identity33_(&status.rotation);
+     FieldEffects_GetObjectPosition(task, &status.translation);
+-    GFL_G3DSystemDrawObjBBoxCull(emotionBubbleTask->params.emotionBubble->actors[emotionBubbleTask->params.kind],
+-                                 &status);
++    GFL_G3DSystemDrawObjBBoxCull(drawActor, &status);
+     NNS_G3dGlbSetProjectionMtx(&saved);
+     NNS_G3dGlbFlushP();
+     NNS_G3dGeFlushBuffer();
+@@ -299,4 +343,64 @@ static void FieldEffectEmotionBubble_StepAnimation(EmotionBubbleTask *emotionBub
+     }
+     FieldEffectEmotionBubble_RotateByCamera(camera, &vec, &vec);
+     VEC_Add(&vec, pos, pos);
++    if (emotionBubbleTask->params.actor != NULL &&
++        (FieldActor_GetObjCode(emotionBubbleTask->params.actor) & 0xF000u) == 0xE000u) {
++        fx32 drop = 0x9000 + (emotionBubbleTask->height >> 1);
++        pos->y -= drop;
++        pos->z += (drop >> 1);
++    }
++}
++
++void bb2_ow_emotion_set(u32 slot, Field *field, FieldActor *actor, u32 kind) {
++    if (slot >= BB2_OW_EMOTION_SLOTS) {
++        return;
++    }
++    FieldEffectTask *t = sBb2OwEmotionTasks[slot];
++    if (t != NULL) {
++        EmotionBubbleTask *w = FieldEffects_GetObjectWork(t);
++        if (w != NULL && w->params.actor == actor && w->params.field == field) {
++            if (kind >= 8u) {
++                w->done = TRUE;
++                sBb2OwEmotionTasks[slot] = NULL;
++                return;
++            }
++            if (w->params.kind != kind) {
++                w->params.kind = kind;
++                w->state = EMOTION_BUBBLE_STATE_HOP;
++                w->height = 0;
++                w->speed = FX32_CONST(6);
++            }
++            w->timer = 0;
++            return;
++        }
++        if (w != NULL) {
++            w->done = TRUE;
++        }
++        sBb2OwEmotionTasks[slot] = NULL;
++    }
++    if (kind >= 8u || field == NULL || actor == NULL) {
++        return;
++    }
++    FieldEffects *effects = Field_GetFieldEffects(field);
++    if (effects != NULL && FieldEffects_IsLoaded(effects, FIELD_EFFECT_EMOTION_BUBBLE)) {
++        sBb2OwEmotionTasks[slot] = FieldEffectEmotionBubble_StartHeld(effects, actor, kind, FALSE);
++    }
++}
++
++void bb2_ow_emotion_combat_start(Field *field, FieldActor *markActor, u32 kind) {
++    int i;
++    for (i = 0; i < BB2_OW_EMOTION_SLOTS; i++) {
++        FieldEffectTask *t = sBb2OwEmotionTasks[i];
++        if (t != NULL) {
++            sBb2OwEmotionTasks[i] = NULL;
++            FieldEffects_DeleteObject(t);
++        }
++    }
++    if (field == NULL || markActor == NULL || kind >= 8u) {
++        return;
++    }
++    FieldEffects *effects = Field_GetFieldEffects(field);
++    if (effects != NULL && FieldEffects_IsLoaded(effects, FIELD_EFFECT_EMOTION_BUBBLE)) {
++        FieldEffectEmotionBubble_StartHeld(effects, markActor, kind, FALSE);
++    }
+ }
 diff --git a/src/field/effect/effect_encounter_effect.c b/src/field/effect/effect_encounter_effect.c
 index 6c42700..ddb918e 100644
 --- a/src/field/effect/effect_encounter_effect.c

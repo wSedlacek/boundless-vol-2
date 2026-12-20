@@ -89,7 +89,7 @@ def _check_cia_banner_freshness(cia_path: Path, *, allow_stale: bool) -> None:
     bnr_path = cia_path.parent / f"{cia_path.stem}.bnr"
     reason: str | None = None
     repo_root = Path(__file__).resolve().parents[4]
-    tools_dir = repo_root / "tools"
+    tools_dir = repo_root / "tools" / "port"
     if (tools_dir / "build_cia.py").is_file():
         if str(repo_root) not in sys.path:
             sys.path.insert(0, str(repo_root))
@@ -107,7 +107,7 @@ def _check_cia_banner_freshness(cia_path: Path, *, allow_stale: bool) -> None:
     if reason:
         msg = (
             f"Stale 3D banner in {cia_path.name}: {reason}.\n"
-            f"Run: python3 tools/build_cia.py --repackage {cia_path.parent}\n"
+            f"Run: python3 tools/port/build_cia.py --repackage {cia_path.parent}\n"
             "Or pass --allow-stale-banner to install anyway."
         )
         if not allow_stale:

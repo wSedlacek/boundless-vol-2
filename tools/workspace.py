@@ -184,6 +184,32 @@ def find_vanilla_black1(explicit: str | Path | None = None) -> Path | None:
     return _find_vanilla_rom(explicit, "BLACK1_ROM", _B1_FILENAMES)
 
 
+def find_boundless_black2(explicit: str | Path | None = None) -> Path | None:
+    """Locate base `roms/boundless_black2.nds` across worktree or main checkout."""
+    candidates: list[Path] = []
+    if explicit:
+        candidates.append(Path(explicit).expanduser())
+    if os.environ.get("BB2_ROM"):
+        candidates.append(Path(os.environ["BB2_ROM"]).expanduser())
+    for base in search_roots():
+        candidates.append(base / "roms" / "boundless_black2.nds")
+    for c in candidates:
+        if c.is_file():
+            return c.resolve()
+    return None
+
+
+def find_local_patch_file(name: str) -> Path | None:
+    """Locate an untracked file under gitignored `patches/local/` across worktree or main checkout."""
+    for base in search_roots():
+        cand = (base / "patches" / "local" / name)
+        if cand.is_file():
+            resolved = cand.resolve()
+            if resolved.is_relative_to((base / "patches" / "local").resolve()):
+                return resolved
+    return None
+
+
 def find_shared_save_collection(explicit: str | Path | None = None) -> Path | None:
     """Locate the shared save-collection directory (`build/save-collection`)."""
     if explicit:

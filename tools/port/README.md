@@ -1,26 +1,26 @@
 # tools/port
 
 Native New 3DS port build, bootstrap, testing, replay, save-inspection, telemetry, deployment, and CIA packaging scripts.
-Shared cross-layer entrypoints (`workspace.py`, `doctor.py`, `parity_test.py`, `release_cia.py`) live in [`tools/`](../README.md).
+Shared cross-layer entrypoints (`workspace.py`, `doctor.py`, `testbed.py`, `parity_test.py`, `release_cia.py`) live in [`tools/`](../README.md).
 
 ## Bootstrap, Preparation & Build
 
 - `boundless_bridge.py {status,recipe,sync}`: Formal `build/handoff.json` consumer connecting the NDS build pipeline to
-  the native 3DS CIA packager with zero manual hash editing (supports fast direct verified ROM packaging via
-  `build_cia.py --patched-rom` or full `--xdelta` release provenance; invoked via `make boundless-status`,
-  `make boundless-sync`, and `make boundless-full`).
+  the native 3DS CIA packager with zero manual hash editing (invoked via `make 3ds`, `make 3ds-cia`, and
+  `make boundless-status`; supports `--local-3d-bgs` / `LOCAL_3D_BGS=1` locally without modifying tracked files).
 - `bootstrap.py`: Fetch the exact commits pinned in `upstream.lock` into ignored `build/upstream/`. Refuses dirty
   checkouts or unexpected remotes.
 - `import_ezequiel.py --source build/upstream/ezequiel --component all --check`: Verify byte-for-byte provenance, file
   modes, and excluded files across all imported upstream components (worktree-aware).
 - `prepare_project.py`: Export pinned `pokebw2` sources beneath ignored `build/`, reconstruct the `port/` tree from our
-  verified imports, and apply ordered base + optional `--compat` patches. Provides `sync_prepared_tree()` for
-  byte-diff incremental workspace syncing under `build/workspaces/`.
-- `build_sdk.py [--game black2|white2|both] [--compat <name>] [--debug] [--clean] [--stage resident|app|core|sdk]`:
-  Incremental compiler for the default resident PICA200 application (or classic `--stage app`, `core`, `sdk`) using
-  persistent workspaces under `build/workspaces/` (pass `--clean` for a fresh build). Automatically uses CPU count for
-  `--jobs` and infers `--game` from the compat manifest when `--compat` is given. Records full provenance in
-  `report.json`, verifies zero required undefined symbols, and requires a strong `NitroPort_HeapFree` override.
+  verified imports, and apply ordered base + optional `--compat` patches (and optional `--local-3d-bgs` overlay inside
+  `build/workspaces/`). Provides `sync_prepared_tree()` for byte-diff incremental workspace syncing.
+- `build_sdk.py [--game black2|white2|both] [--compat <name>] [--debug] [--clean] [--local-3d-bgs] [--stage resident|core|sdk]`:
+  Incremental compiler for the canonical resident PICA200 application (or `core`, `sdk`) using persistent workspaces
+  under `build/workspaces/` (pass `--clean` for a fresh build). Automatically uses CPU count for `--jobs` and infers
+  `--game` from the compat manifest when `--compat` is given. Records full provenance (including `git_commit` and
+  `local_3d_bgs`) in `report.json`, verifies zero required undefined symbols, and requires a strong `NitroPort_HeapFree`
+  override.
 - `build_artifact.py`: Validate local resident build provenance before packaging or deploying.
 - `build_baseline.py --game both`: Build untouched pinned reference exports under `build/baselines/` for comparison.
 - `build_resident_test.py`: Build the resident PICA200 pixel-oracle test binary (`make resident-test`).

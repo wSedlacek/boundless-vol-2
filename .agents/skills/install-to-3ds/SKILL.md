@@ -19,26 +19,28 @@ A zero-dependency CLI helper is bundled at [`scripts/nsa_tool.py`](./scripts/nsa
 
 Animated 3D Kyurem banner (official in-game logo from `a/0/2/6`, crystalline backdrop, and 2.95 s ROM title music chime), 60 FPS HD intro FMVs, and pre-xBRZ `texcache.bin` are all enabled and cached by default.
 
-### Boundless Black 2 CIA (Synced from `bw2-boundless/build/handoff.json`)
+### Boundless Black 2 CIA (Streamlined Monorepo Defaults)
 
 No manual recipe JSON editing or overlay hash copying is needed:
 
 ```sh
-# Check if staged CIA RomFS is in sync with bw2-boundless's latest ROM
-make boundless-status
+# Full end-to-end: rebuild NDS Enhanced + Redux + incremental 3DS resident ELF + 3DS CIA
+make 3ds
 
-# Fast sync: incremental ELF + smart CIA update
-# - If NDS ROM is unchanged -> fast --repackage (~4s)
-# - If NDS ROM changed -> direct verified ROM repack (skips slow xdelta decode)
-make boundless-sync
+# Build & install wirelessly to your 3DS via NSA in one command
+make install-3ds
 
-# Full end-to-end: rebuild bw2-boundless (`make dev`) + incremental 3DS ELF + CIA
-make boundless-full
+# Local-only 3D battle backgrounds (overlays untracked patches/local/bb2_cascade_3d.c & battle_bg_3d_ext.py)
+make 3ds LOCAL_3D_BGS=1
+make install-3ds LOCAL_3D_BGS=1
 
-# Fast ELF/banner-only repackage when only 3DS C code or banner3d changed
-make boundless-cia
+# Fast CIA sync / repackage when NDS ROM is already built
+make 3ds-cia                   # incremental ELF + smart CIA update (~4s repackage if RomFS unchanged)
+make 3ds-elf                   # incremental resident ELF only
+make 3ds-debug                 # debug resident ELF
+make boundless-status          # check NDS <-> staged 3DS CIA sync status
 
-# Release build pinning cryptographic .xdelta patch stages
+# Release build pinning cryptographic .xdelta patch stages (always native 2D backgrounds)
 python3 tools/port/boundless_bridge.py sync --rebuild-elf --xdelta
 ```
 

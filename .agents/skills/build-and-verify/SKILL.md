@@ -24,24 +24,27 @@ make doctor
 ### Fast Dev Iteration (`~13–18 seconds`, skips slow `-9` xdelta compression)
 
 ```sh
-# Compile src/*.c payloads -> build Layer 1 Enhanced -> build Layer 2 Redux -> verify -> emit build/handoff.json
-make dev
+# Compile nds/payload/*.c -> build Layer 1 Enhanced -> build Layer 2 Redux -> verify -> emit build/handoff.json
+make nds
 
-# Push the fresh ROM directly into sibling bw2-3ds (direct verified ROM path, zero manual hashes!)
-make boundless-sync
-# Or also rebuild the 3DS ELF + debug ELF:
-make boundless-sync SYNC_FLAGS="--rebuild-elf --also-debug"
+# Full end-to-end 3DS build (NDS ROM + incremental 3DS resident ELF + 3DS CIA)
+make 3ds
+
+# Local-only 3D battle backgrounds (uses untracked patches/local/, never touches tracked files or public handoff.json)
+make nds LOCAL_3D_BGS=1
+make 3ds LOCAL_3D_BGS=1
+make install-3ds LOCAL_3D_BGS=1
 ```
 
-### Full Release Build (with round-trip-verified `.xdelta` patches)
+### Full Release & Website Delta Replace (ALWAYS clean native 2D backgrounds, never local settings)
 
 ```sh
-# Full Layer 1 (incl. built-in Nuzlocke) + Redux validation + round-trip .xdelta patches + handoff.json
+# Full public Layer 1 + Redux validation + round-trip .xdelta patches + handoff.json (refuses LOCAL_3D_BGS=1)
 make release
 
-# End-to-end 3DS CIA + browser VCDIFF patcher chunks for the Strategy Guide PWA
-make release-cia              # writes output/cia-release/<ver>/ + web/public/patcher/manifest.json
-make release-cia-local        # also stages chunks in web/public/patcher/releases/ for `make serve-pages`
+# Rebuild & replace BOTH clean public NDS + New 3DS CIA browser VCDIFF deltas + web/public/patcher/manifest.json
+make release-web BASE_URL=https://your-cdn.example.com
+make release-web-local        # also replaces chunks in web/public/patcher/releases/ for `make serve-pages`
 ```
 
 ## Granular Targets
