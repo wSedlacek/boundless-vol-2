@@ -180,5 +180,82 @@ int main(void) {
             subprocess.run([exe], check=True)
 
 
+class OwInteractRuleTests(unittest.TestCase):
+    def test_shared_ow_interact_helpers(self):
+        program = f'''#include <stdint.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include "{ROOT / "shared" / "ow_interact.h"}"
+
+static void expect_eq(const char *name, uint32_t got, uint32_t want) {{
+    if (got != want) {{
+        printf("FAIL %s: got=%u want=%u\\n", name, got, want);
+        exit(1);
+    }}
+}}
+
+int main(void) {{
+    uint8_t buf = 0;
+
+    /* 1. Idle A-press triggers immediately and clears buffer. */
+    expect_eq("idle_a", ow_interact_a_step(1u, 1u, OW_PLAYER_MOVE_NONE, OW_PLAYER_OBSERVE_NONE, 0u, &buf), 1u);
+    expect_eq("idle_buf", buf, 0u);
+
+    /* 2. Mid-turn (GRID_STATE_TURN with observe=MOVING) accepts A immediately even when vanillaA=0. */
+    expect_eq("turn_a", ow_interact_a_step(1u, 0u, OW_PLAYER_MOVE_TURN, OW_PLAYER_OBSERVE_MOVING, 0u, &buf), 1u);
+    expect_eq("turn_buf", buf, 0u);
+
+    /* 3. Same-frame DIR+A (pendingTurn=1) defers by 1 tick until faceDirection updates, then fires once. */
+    expect_eq("same_frame_t0", ow_interact_a_step(1u, 0u, OW_PLAYER_MOVE_NONE, OW_PLAYER_OBSERVE_NONE, 1u, &buf), 0u);
+    expect_eq("same_frame_buf", buf, OW_INTERACT_A_BUF_TICKS - 1u);
+    expect_eq("same_frame_t1", ow_interact_a_step(0u, 0u, OW_PLAYER_MOVE_TURN, OW_PLAYER_OBSERVE_MOVING, 0u, &buf), 1u);
+    expect_eq("same_frame_cleared", buf, 0u);
+    expect_eq("same_frame_t2", ow_interact_a_step(0u, 0u, OW_PLAYER_MOVE_TURN, OW_PLAYER_OBSERVE_MOVING, 0u, &buf), 0u);
+
+    /* 4. Mid-step early A buffers across moving ticks and fires on observe=END. */
+    expect_eq("step_a_t0", ow_interact_a_step(1u, 0u, OW_PLAYER_MOVE_STEP, OW_PLAYER_OBSERVE_MOVING, 0u, &buf), 0u);
+    expect_eq("step_a_t1", ow_interact_a_step(0u, 0u, OW_PLAYER_MOVE_STEP, OW_PLAYER_OBSERVE_MOVING, 0u, &buf), 0u);
+    expect_eq("step_a_end", ow_interact_a_step(0u, 0u, OW_PLAYER_MOVE_STEP, OW_PLAYER_OBSERVE_END, 0u, &buf), 1u);
+    expect_eq("step_a_cleared", buf, 0u);
+
+    /* 5. Buffered A expires after OW_INTERACT_A_BUF_TICKS moving ticks without firing. */
+    expect_eq("exp_start", ow_interact_a_step(1u, 0u, OW_PLAYER_MOVE_STEP, OW_PLAYER_OBSERVE_MOVING, 0u, &buf), 0u);
+    for (uint32_t t = 1u; t < OW_INTERACT_A_BUF_TICKS; ++t) {{
+        expect_eq("exp_tick", ow_interact_a_step(0u, 0u, OW_PLAYER_MOVE_STEP, OW_PLAYER_OBSERVE_MOVING, 0u, &buf), 0u);
+    }}
+    expect_eq("exp_done_buf", buf, 0u);
+    expect_eq("exp_no_fire", ow_interact_a_step(0u, 0u, OW_PLAYER_MOVE_NONE, OW_PLAYER_OBSERVE_NONE, 0u, &buf), 0u);
+
+    /* 6. Tile match accepts gPos directly, and initGPosition ONLY while isMoving != 0. */
+    expect_eq("tile_gpos", ow_interact_tile_match(10, 1, 20, 10, 1, 20, 0u, 9, 1, 20), 1u);
+    expect_eq("tile_init_stopped", ow_interact_tile_match(9, 1, 20, 10, 1, 20, 0u, 9, 1, 20), 0u);
+    expect_eq("tile_init_moving", ow_interact_tile_match(9, 1, 20, 10, 1, 20, 1u, 9, 1, 20), 1u);
+    expect_eq("tile_layer_mismatch", ow_interact_tile_match(9, 2, 20, 10, 1, 20, 1u, 9, 1, 20), 0u);
+
+    /* 7. Opposite direction helper (UP<->DOWN, LEFT<->RIGHT). */
+    expect_eq("opp_up", ow_opposite_dir(0u), 1u);
+    expect_eq("opp_down", ow_opposite_dir(1u), 0u);
+    expect_eq("opp_left", ow_opposite_dir(2u), 3u);
+    expect_eq("opp_right", ow_opposite_dir(3u), 2u);
+
+    return 0;
+}}
+'''
+        with tempfile.TemporaryDirectory() as directory:
+            exe = Path(directory) / 'ow_interact_test'
+            subprocess.run(['cc', '-std=c11', '-Wall', '-Wextra', '-Werror', '-x', 'c', '-', '-o', exe],
+                           input=program, text=True, check=True)
+            subprocess.run([exe], check=True)
+
+    def test_nds_and_3ds_share_ow_interact_header(self):
+        nds_src = (ROOT / 'nds' / 'payload' / 'overworld_qol.c').read_text(encoding='utf-8')
+        ctr_src = (ROOT / 'compat' / 'boundless-b2' / 'src' / 'bb2_ow_encounters.c').read_text(encoding='utf-8')
+        for label, src in (('NDS', nds_src), ('3DS', ctr_src)):
+            self.assertIn('#include "ow_interact.h"', src, label)
+            self.assertIn('ow_interact_a_step(', src, label)
+            self.assertIn('ow_interact_tile_match(', src, label)
+            self.assertIn('ow_opposite_dir(', src, label)
+
+
 if __name__ == '__main__':
     unittest.main()
