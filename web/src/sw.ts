@@ -267,7 +267,11 @@ self.addEventListener('fetch', (event) => {
         ['/mon/', '/shiny/', '/tr/', '/items/', '/ani/', '/extras/'].some((p) => url.pathname.startsWith(p));
 
       return fetch(req, isUnhashedAsset ? { cache: 'no-cache' } : undefined).then((res) => {
-        if (res.ok) {
+        const contentType = (res.headers.get('content-type') ?? '').toLowerCase();
+        const isHtml = contentType.includes('text/html') || contentType.includes('application/xhtml');
+
+        // Never cache SPA HTML fallback responses under JS/CSS/JSON/asset URLs.
+        if (res.ok && !isHtml) {
           putBounded(targetCache, maxEntries, req, res.clone()).catch(() => {});
         }
 

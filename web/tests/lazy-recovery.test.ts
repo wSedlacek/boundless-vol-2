@@ -7,7 +7,9 @@ import {
   SLOW_SCROLL_SETTLE_MS,
   STALE_RELOAD_COOLDOWN_MS,
   STALE_RELOAD_STORAGE_KEY,
+  buildShellCacheKeys,
   computeRetryDelayMs,
+  isLikelyDynamicImportError,
   isLikelyStaleChunkResponse,
   scrollSettleDelayMs,
   shouldAutoReloadForStaleAsset,
@@ -106,5 +108,37 @@ describe('mobile lazy-loading recovery helpers', () => {
     expect(scrollSettleDelayMs(true)).toBe(FAST_SCROLL_SETTLE_MS);
     expect(scrollSettleDelayMs(false)).toBe(SLOW_SCROLL_SETTLE_MS);
     expect(FAST_SCROLL_SETTLE_MS).toBeGreaterThan(SLOW_SCROLL_SETTLE_MS);
+  });
+
+  test('identifies stale dynamic module and CSS preload failures across browsers', () => {
+    expect(
+      isLikelyDynamicImportError(
+        new TypeError(
+          'Failed to fetch dynamically imported module: https://boundless.pokebw.dev/assets/PatcherView.js',
+        ),
+      ),
+    ).toBe(true);
+    expect(isLikelyDynamicImportError(new TypeError('Importing a module script failed.'))).toBe(true);
+    expect(isLikelyDynamicImportError(new TypeError('error loading dynamically imported module'))).toBe(true);
+    expect(isLikelyDynamicImportError(new Error('Unable to preload CSS for /assets/PatcherView-abc.css'))).toBe(true);
+    expect(isLikelyDynamicImportError(new Error('504 (Outdated Optimize Dep)'))).toBe(true);
+    expect(isLikelyDynamicImportError({ isStaleAsset: true, message: 'HTTP 404' })).toBe(true);
+    expect(
+      isLikelyDynamicImportError({
+        message: 'wrapper',
+        cause: { isStaleAsset: true },
+      }),
+    ).toBe(true);
+    expect(isLikelyDynamicImportError(new Error('Syntax error in user input'))).toBe(false);
+    expect(isLikelyDynamicImportError(null)).toBe(false);
+  });
+
+  test('purges root index.html cache keys even when reloading from nested routes', () => {
+    const keys = buildShellCacheKeys('https://boundless.pokebw.dev', '/tools/calc');
+    expect(keys).toContain('/');
+    expect(keys).toContain('/index.html');
+    expect(keys).toContain('https://boundless.pokebw.dev/');
+    expect(keys).toContain('https://boundless.pokebw.dev/index.html');
+    expect(keys).toContain('https://boundless.pokebw.dev/tools/calc');
   });
 });

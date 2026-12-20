@@ -14,8 +14,7 @@
   import type { LayoutProps } from 'sv-router';
   import { initModalShortcuts } from '$lib/modal-shortcuts';
   import { isHtmlElement } from '$lib/dom-guards';
-  import { Effect } from 'effect';
-  import { onMount, tick } from 'svelte';
+  import { onMount, tick, untrack } from 'svelte';
   import type { Component } from 'svelte';
   import Topbar from '../components/Topbar.svelte';
   import MobileBottomNav from '../components/MobileBottomNav.svelte';
@@ -40,7 +39,10 @@
     setProfileLoader,
   } from '$lib/guide-engine';
   import EffectTask from '../components/EffectTask.svelte';
-  import { lazyModule, optional, prefetch } from '$lib/tasks';
+  import PatcherHeader from '../components/PatcherHeader.svelte';
+  import ViewLoadError from '../components/ViewLoadError.svelte';
+  import { lazyModule, prefetch, resilientLazyModule } from '$lib/tasks';
+  import { isStaleReloadPending } from '$lib/lazy-recovery';
   import { observePwa } from '$lib/pwa';
   import { appState, queuePatcherDrop, showGuideToast } from '$lib/state.svelte';
   import { classifyDroppedFiles, extractDroppedFiles, isFileDragEvent } from '$lib/drop-router';
@@ -48,64 +50,191 @@
 
   let { children }: LayoutProps = $props();
 
-  let PokedexComp = $state.raw<Component<any> | null>(null);
-  const loadPokedexSuite = lazyModule(importPokedex, (module) => {
-    PokedexComp = module.default;
+  type LazyViewKey = 'dex' | 'profile' | 'patcher' | 'methodology' | 'credits' | 'map' | 'features';
+  type ViewLoadErrorState = { readonly stale: boolean } | null;
+
+  let viewErrors = $state<Record<LazyViewKey, ViewLoadErrorState>>({
+    dex: null,
+    profile: null,
+    patcher: null,
+    methodology: null,
+    credits: null,
+    map: null,
+    features: null,
   });
-  const loadPokedexTask = optional(loadPokedexSuite).pipe(Effect.asVoid);
+
+  function setViewError(view: LazyViewKey, stale: boolean): void {
+    if (!isStaleReloadPending()) {
+      viewErrors[view] = { stale };
+    }
+  }
+
+  let PokedexComp = $state.raw<Component<any> | null>(null);
+  const pokedexModule = resilientLazyModule(
+    importPokedex,
+    (module) => {
+      viewErrors.dex = null;
+      PokedexComp = module.default;
+    },
+    {
+      isActive: () => appState.view === 'dex',
+      onStart: () => {
+        viewErrors.dex = null;
+      },
+      onError: (stale) => {
+        setViewError('dex', stale);
+      },
+    },
+  );
+  const loadPokedexSuite = () => pokedexModule.load();
 
   let ProfileComp = $state.raw<Component<any> | null>(null);
   let _profileLoadPromise: Promise<void> | null = null;
   let _resolveProfileReady: (() => void) | null = null;
+  const profileModule = resilientLazyModule(
+    importProfile,
+    (module) => {
+      ProfileComp = module.default;
+    },
+    {
+      isActive: () => appState.view === 'profile',
+      onStart: () => {
+        viewErrors.profile = null;
+      },
+      onError: (stale) => {
+        handleProfileFailure(stale);
+      },
+    },
+  );
 
   let PatcherComp = $state.raw<Component<any> | null>(null);
-
   let patcherRequested = $state(false);
-  const preloadPatcher = lazyModule(importPatcher, (module) => {
-    PatcherComp = module.default;
-  });
+  const patcherModule = resilientLazyModule(
+    importPatcher,
+    (module) => {
+      viewErrors.patcher = null;
+      PatcherComp = module.default;
+    },
+    {
+      isActive: () => appState.view === 'patcher',
+      onStart: () => {
+        viewErrors.patcher = null;
+      },
+      onError: (stale) => {
+        setViewError('patcher', stale);
+      },
+    },
+  );
 
   // A warm import can render on the first route commit. Keep file cleanup
   // and the manifest query dormant until the user actually opens the patcher.
   function loadPatcherSuite() {
     patcherRequested = true;
-    return preloadPatcher();
+    return patcherModule.load();
   }
 
   let MethodologyComp = $state.raw<Component<any> | null>(null);
-
-  const loadMethodologySuite = lazyModule(importMethodology, (module) => {
-    MethodologyComp = module.default;
-  });
+  const methodologyModule = resilientLazyModule(
+    importMethodology,
+    (module) => {
+      viewErrors.methodology = null;
+      MethodologyComp = module.default;
+    },
+    {
+      isActive: () => appState.view === 'methodology',
+      onStart: () => {
+        viewErrors.methodology = null;
+      },
+      onError: (stale) => {
+        setViewError('methodology', stale);
+      },
+    },
+  );
+  const loadMethodologySuite = () => methodologyModule.load();
 
   let CreditsComp = $state.raw<Component<any> | null>(null);
-
-  const loadCreditsSuite = lazyModule(importCredits, (module) => {
-    CreditsComp = module.default;
-  });
+  const creditsModule = resilientLazyModule(
+    importCredits,
+    (module) => {
+      viewErrors.credits = null;
+      CreditsComp = module.default;
+    },
+    {
+      isActive: () => appState.view === 'credits',
+      onStart: () => {
+        viewErrors.credits = null;
+      },
+      onError: (stale) => {
+        setViewError('credits', stale);
+      },
+    },
+  );
+  const loadCreditsSuite = () => creditsModule.load();
 
   let WorldMapComp = $state.raw<Component<{ mode?: 'modal' | 'page' }> | null>(null);
   let worldMapModalLoaded = $state(false);
   let pendingMapOpen: { region: 'unova' | 'johto' | undefined } | null = null;
-
-  const loadWorldMapSuite = lazyModule(importWorldMap, (module) => {
-    WorldMapComp = module.default;
-  });
-
-  const loadWorldMapTask = optional(loadWorldMapSuite).pipe(Effect.asVoid);
+  const worldMapModule = resilientLazyModule(
+    importWorldMap,
+    (module) => {
+      viewErrors.map = null;
+      WorldMapComp = module.default;
+    },
+    {
+      isActive: () => appState.view === 'map' || pendingMapOpen !== null,
+      onStart: () => {
+        viewErrors.map = null;
+      },
+      onError: (stale) => {
+        if (appState.view === 'map') {
+          setViewError('map', stale);
+        } else if (pendingMapOpen) {
+          pendingMapOpen = null;
+          showGuideToast('World Map could not load. Reload or try again.', 'err');
+        }
+      },
+    },
+  );
+  const loadWorldMapSuite = () => worldMapModule.load();
 
   let FeaturesComp = $state.raw<Component<any> | null>(null);
-  const loadFeaturesSuite = lazyModule(importFeatures, (module) => {
-    FeaturesComp = module.default;
-  });
-  const loadFeaturesTask = optional(loadFeaturesSuite).pipe(Effect.asVoid);
+  const featuresModule = resilientLazyModule(
+    importFeatures,
+    (module) => {
+      viewErrors.features = null;
+      FeaturesComp = module.default;
+    },
+    {
+      isActive: () => appState.view === 'features',
+      onStart: () => {
+        viewErrors.features = null;
+      },
+      onError: (stale) => {
+        setViewError('features', stale);
+      },
+    },
+  );
+  const loadFeaturesSuite = () => featuresModule.load();
 
   let UniversalSearchModal = $state.raw<Component<any> | null>(null);
   let universalSearchLoaded = $state(false);
   let pendingSearchOpen: { query: string | undefined } | null = null;
-  const loadUniversalSearchSuite = lazyModule(importUniversalSearch, (module) => {
-    UniversalSearchModal = module.default;
-  });
+  const universalSearchModule = resilientLazyModule(
+    importUniversalSearch,
+    (module) => {
+      UniversalSearchModal = module.default;
+    },
+    {
+      isActive: () => pendingSearchOpen !== null,
+      onError: () => {
+        if (pendingSearchOpen) {
+          pendingSearchOpen = null;
+          showGuideToast('Search could not load. Reload or try again.', 'err');
+        }
+      },
+    },
+  );
+  const loadUniversalSearchSuite = () => universalSearchModule.load();
 
   let ConfettiComp = $state.raw<Component<{ initialCount?: number }> | null>(null);
   let confettiInitialCount = $state(0);
@@ -158,33 +287,125 @@
     }
 
     if (!_profileLoadPromise) {
+      viewErrors.profile = null;
       // Kick off data JSONs in parallel with lazy ProfileView JS chunk download
       prefetch(ensureCoreLoaded, ensureDexLoaded, ensureTrMonsLoaded, ensurePfDataLoaded);
       _profileLoadPromise = new Promise<void>((resolve) => {
         _resolveProfileReady = resolve;
-        importProfile()
-          .then((mod) => {
-            ProfileComp = mod.default;
-          })
-          .catch(handleProfileFailure);
+        void profileModule.load();
       });
     }
 
     return _profileLoadPromise;
   }
 
-  function handleProfileFailure() {
-    _profileLoadPromise = null;
-    ProfileComp = null;
-    handleProfileReady();
-  }
-
-  function handleProfileReady() {
+  function resolveProfileWaiter() {
     if (_resolveProfileReady) {
       _resolveProfileReady();
       _resolveProfileReady = null;
     }
   }
+
+  function handleProfileFailure(stale = false) {
+    _profileLoadPromise = null;
+    ProfileComp = null;
+
+    if (appState.view === 'profile') {
+      setViewError('profile', stale);
+    }
+
+    resolveProfileWaiter();
+  }
+
+  function handleProfileReady() {
+    viewErrors.profile = null;
+    resolveProfileWaiter();
+  }
+
+  function retryView(view: LazyViewKey): void {
+    viewErrors[view] = null;
+
+    switch (view) {
+      case 'dex': {
+        void loadPokedexSuite();
+        break;
+      }
+      case 'profile': {
+        void loadProfileSuite();
+        break;
+      }
+      case 'patcher': {
+        void loadPatcherSuite();
+        break;
+      }
+      case 'methodology': {
+        void loadMethodologySuite();
+        break;
+      }
+      case 'credits': {
+        void loadCreditsSuite();
+        break;
+      }
+      case 'map': {
+        void loadWorldMapSuite();
+        break;
+      }
+      case 'features': {
+        void loadFeaturesSuite();
+        break;
+      }
+    }
+  }
+
+  // Guarantee every lazy view loads whenever it becomes active, even if reached via
+  // browser history or after a failed background prewarm.
+  $effect(() => {
+    const active = appState.view;
+
+    if (active === 'dex' && !PokedexComp && !viewErrors.dex) {
+      untrack(() => void loadPokedexSuite());
+    } else if (active === 'profile' && !ProfileComp && !appState.profileLoaded && !viewErrors.profile) {
+      untrack(() => void loadProfileSuite());
+    } else if (active === 'patcher' && !PatcherComp && !viewErrors.patcher) {
+      untrack(() => void loadPatcherSuite());
+    } else if (active === 'methodology' && !MethodologyComp && !viewErrors.methodology) {
+      untrack(() => void loadMethodologySuite());
+    } else if (active === 'credits' && !CreditsComp && !viewErrors.credits) {
+      untrack(() => void loadCreditsSuite());
+    } else if (active === 'map' && !WorldMapComp && !viewErrors.map) {
+      untrack(() => void loadWorldMapSuite());
+    } else if (active === 'features' && !FeaturesComp && !viewErrors.features) {
+      untrack(() => void loadFeaturesSuite());
+    }
+  });
+
+  function retryActiveFailedView(): void {
+    if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+      return;
+    }
+
+    const active = appState.view;
+
+    if (
+      active === 'dex' ||
+      active === 'profile' ||
+      active === 'patcher' ||
+      active === 'methodology' ||
+      active === 'credits' ||
+      active === 'map' ||
+      active === 'features'
+    ) {
+      if (viewErrors[active]) {
+        retryView(active);
+      }
+    }
+  }
+
+  const onVisibilityChange = () => {
+    if (document.visibilityState === 'visible') {
+      retryActiveFailedView();
+    }
+  };
 
   async function handleDroppedFiles(files: Array<File>): Promise<void> {
     if (files.length === 0) {
@@ -227,15 +448,15 @@
   }
 
   const prewarmDex = () => {
-    void loadPokedexSuite();
+    void pokedexModule.preload();
   };
 
   const prewarm = () => {
-    importProfile().catch(() => {});
+    void profileModule.preload();
   };
 
   const prewarmPatch = () => {
-    void preloadPatcher();
+    void patcherModule.preload();
   };
 
   const resetGlobalDrag = () => {
@@ -508,19 +729,12 @@
   ondrop={onWinDrop}
   onblur={resetGlobalDrag}
   onkeydown={onWinKeydown}
+  ononline={retryActiveFailedView}
   onguide:milestone={onMilestoneEvent}
 />
+<svelte:document onvisibilitychange={onVisibilityChange} />
 
 <EffectTask task={observePwa} />
-{#if appState.view === 'dex' && !PokedexComp}
-  <EffectTask task={loadPokedexTask} />
-{/if}
-{#if appState.view === 'map' && !WorldMapComp}
-  <EffectTask task={loadWorldMapTask} />
-{/if}
-{#if appState.view === 'features' && !FeaturesComp}
-  <EffectTask task={loadFeaturesTask} />
-{/if}
 
 <a
   href="#main-content"
@@ -545,7 +759,11 @@
       <PokedexComp />
     {:else if appState.view === 'dex'}
       <div class="mx-auto mt-5 w-full max-w-[1120px] px-5">
-        <DirectorySkeleton label="Loading National Pokédex" cards />
+        {#if viewErrors.dex}
+          <ViewLoadError stale={viewErrors.dex.stale} onRetry={() => retryView('dex')} />
+        {:else}
+          <DirectorySkeleton label="Loading National Pokédex" cards />
+        {/if}
       </div>
     {/if}
   </div>
@@ -556,14 +774,27 @@
       <ProfileComp onReady={handleProfileReady} onFailure={handleProfileFailure} />
     {/if}
     {#if appState.view === 'profile' && !appState.profileLoaded}
-      <ProfileSkeleton />
+      {#if viewErrors.profile}
+        <div class="mx-auto my-5 w-full max-w-[1200px] px-4.5">
+          <ViewLoadError stale={viewErrors.profile.stale} onRetry={() => retryView('profile')} />
+        </div>
+      {:else}
+        <ProfileSkeleton />
+      {/if}
     {/if}
   </div>
   <div id="view-patcher" hidden={appState.view !== 'patcher'}>
-    {#if patcherRequested && PatcherComp}
+    {#if (patcherRequested || appState.view === 'patcher') && PatcherComp}
       <PatcherComp />
     {:else if appState.view === 'patcher'}
-      <PatcherSkeleton />
+      {#if viewErrors.patcher}
+        <div class="patch-wrap">
+          <PatcherHeader />
+          <ViewLoadError stale={viewErrors.patcher.stale} onRetry={() => retryView('patcher')} />
+        </div>
+      {:else}
+        <PatcherSkeleton />
+      {/if}
     {/if}
   </div>
   <div id="view-methodology" hidden={appState.view !== 'methodology'}>
@@ -571,7 +802,11 @@
       <MethodologyComp />
     {:else if appState.view === 'methodology'}
       <div class="mx-auto mt-5 w-full max-w-[1120px] px-5">
-        <DirectorySkeleton label="Loading methodology" cards />
+        {#if viewErrors.methodology}
+          <ViewLoadError stale={viewErrors.methodology.stale} onRetry={() => retryView('methodology')} />
+        {:else}
+          <DirectorySkeleton label="Loading methodology" cards />
+        {/if}
       </div>
     {/if}
   </div>
@@ -581,7 +816,11 @@
     {:else if appState.view === 'credits'}
       <div class="cred-wrap w-full max-w-[1120px] [margin:14px_auto_28px] py-0 px-5.5 flex flex-col gap-4.5 box-border">
         <DirectoryHeader page="credits" />
-        <DirectorySkeleton label="Loading credits" cards />
+        {#if viewErrors.credits}
+          <ViewLoadError stale={viewErrors.credits.stale} onRetry={() => retryView('credits')} />
+        {:else}
+          <DirectorySkeleton label="Loading credits" cards />
+        {/if}
       </div>
     {/if}
   </div>
@@ -589,6 +828,14 @@
   <div id="view-map" hidden={appState.view !== 'map'}>
     {#if appState.view === 'map' && WorldMapComp}
       <WorldMapComp mode="page" />
+    {:else if appState.view === 'map'}
+      <div class="mx-auto mt-5 w-full max-w-[1120px] px-5">
+        {#if viewErrors.map}
+          <ViewLoadError stale={viewErrors.map.stale} onRetry={() => retryView('map')} />
+        {:else}
+          <DirectorySkeleton label="Loading World Map" />
+        {/if}
+      </div>
     {/if}
   </div>
   <div id="view-features" hidden={appState.view !== 'features'}>
@@ -596,7 +843,11 @@
       <FeaturesComp />
     {:else if appState.view === 'features'}
       <div class="mx-auto mt-5 w-full max-w-[1120px] px-5">
-        <DirectorySkeleton label="Loading features" cards />
+        {#if viewErrors.features}
+          <ViewLoadError stale={viewErrors.features.stale} onRetry={() => retryView('features')} />
+        {:else}
+          <DirectorySkeleton label="Loading features" cards />
+        {/if}
       </div>
     {/if}
   </div>

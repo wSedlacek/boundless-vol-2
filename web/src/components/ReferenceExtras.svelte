@@ -1,13 +1,17 @@
 <script lang="ts">
+  import type { Component } from 'svelte';
   import { MediaQuery } from 'svelte/reactivity';
   import TutorLearners from './tutor-learners.svelte';
   import * as RadioGroup from '$lib/components/ui/radio-group';
   import DirectoryHeader from './DirectoryHeader.svelte';
   import DirectorySkeleton from './DirectorySkeleton.svelte';
+  import ViewLoadError from './ViewLoadError.svelte';
 
   import EffectTask from './EffectTask.svelte';
   import { Effect } from 'effect';
-  import { parallel } from '$lib/tasks';
+  import { parallel, resilientLazyModule } from '$lib/tasks';
+  import { isLikelyDynamicImportError, triggerStaleAssetReload } from '$lib/lazy-recovery';
+  import type { LazyErrorInput } from '$lib/lazy-recovery';
   import { Badge } from '$lib/components/ui/badge';
   import { Button } from '$lib/components/ui/button';
   import { Card } from '$lib/components/ui/card';
@@ -20,7 +24,32 @@
   import { appState } from '../lib/state.svelte';
   import { tick } from 'svelte';
 
-  let { activePage, onLoad }: { activePage: string; onLoad: (loaded: boolean) => void } = $props();
+  let { activePage, onLoad }: { activePage: string; onLoad: (loaded: boolean, stale?: boolean) => void } = $props();
+
+  let FacilityRosterComp = $state.raw<Component<any> | null>(null);
+  let rosterError = $state<{ readonly stale: boolean } | null>(null);
+  const facilityRosterModule = resilientLazyModule(
+    () => import('./facility-roster.svelte'),
+    (mod) => {
+      rosterError = null;
+      FacilityRosterComp = mod.default;
+    },
+    {
+      isActive: () => appState.view === 'ref' && activePage === 'app-facilities',
+      onStart: () => {
+        rosterError = null;
+      },
+      onError: (stale) => {
+        rosterError = { stale };
+      },
+    },
+  );
+
+  $effect(() => {
+    if (activePage === 'app-facilities' && facilitiesData && !FacilityRosterComp && !rosterError) {
+      void facilityRosterModule.load();
+    }
+  });
 
   let tutorsData = $state.raw<Effect.Success<typeof loadTutors> | null>(null);
   let facilitiesData = $state.raw<Effect.Success<typeof loadFacilities> | null>(null);
@@ -113,7 +142,13 @@
     }
   }).pipe(
     Effect.catch((error) => {
-      onLoad(false);
+      const stale = isLikelyDynamicImportError(error as LazyErrorInput);
+
+      if (stale && triggerStaleAssetReload()) {
+        return Effect.void;
+      }
+
+      onLoad(false, stale);
       return Effect.logWarning('Reference data unavailable', error);
     }),
   );
@@ -548,11 +583,9 @@
     </div>
 
     {#if activeVenue}
-      {#await import('./facility-roster.svelte')}
-        <DirectorySkeleton label="Loading trainers" cards />
-      {:then roster}
-        <roster.default venues={facilitiesData.venues} venueId={activeVenue.id} query={facQuery}>
-          {#snippet children(filteredTrainers)}
+      {#if FacilityRosterComp}
+        <FacilityRosterComp venues={facilitiesData.venues} venueId={activeVenue.id} query={facQuery}>
+          {#snippet children(filteredTrainers: typeof activeVenue.trainers)}
             <div
               class="fac-banner flex justify-between items-center gap-3 flex-wrap py-3 px-4 rounded-[8px] border border-border bg-card mb-3.5 text-xs shadow-none"
             >
@@ -815,10 +848,18 @@
               <p role="status">No matching trainers.</p>
             {/if}
           {/snippet}
-        </roster.default>
-      {:catch}
-        <p role="alert">Could not open the roster. Reload the guide to try again.</p>
-      {/await}
+        </FacilityRosterComp>
+      {:else if rosterError}
+        <ViewLoadError
+          stale={rosterError.stale}
+          onRetry={() => {
+            rosterError = null;
+            void facilityRosterModule.load();
+          }}
+        />
+      {:else}
+        <DirectorySkeleton label="Loading trainers" cards />
+      {/if}
     {/if}
   {/if}
 </section>

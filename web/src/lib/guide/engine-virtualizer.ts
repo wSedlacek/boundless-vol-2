@@ -25,7 +25,7 @@ import {
   computeRetryDelayMs,
   scrollSettleDelayMs,
   SLOW_SCROLL_SETTLE_MS,
-  shouldAutoReloadForStaleAsset,
+  triggerStaleAssetReload,
 } from '../lazy-recovery';
 import { appState } from '../state.svelte';
 import { upgradeWhereMapLinks } from '../where-map';
@@ -58,6 +58,10 @@ import {
   getTopbarHeight,
   parseCard,
 } from './engine-renderers';
+
+function _triggerStaleAssetReload(): boolean {
+  return triggerStaleAssetReload();
+}
 
 export function createVirtualizerController(ctx: GuideEngineContext): VirtualizerController {
   const state = ctx.scrollState;
@@ -525,29 +529,6 @@ export function createVirtualizerController(ctx: GuideEngineContext): Virtualize
       _flushLazyRaf = 0;
       _flushVisibleLazy();
     });
-  }
-
-  let _staleReloadPending = false;
-
-  function _triggerStaleAssetReload(): boolean {
-    if (_staleReloadPending) {
-      return true;
-    }
-    if (typeof navigator !== 'undefined' && navigator.onLine === false) {
-      return false;
-    }
-    let store: Storage | null = null;
-    try {
-      store = window.sessionStorage;
-    } catch {
-      // sessionStorage may be inaccessible in restricted contexts.
-    }
-    if (!shouldAutoReloadForStaleAsset(Date.now(), store)) {
-      return false;
-    }
-    _staleReloadPending = true;
-    _clearCachedIndexAndReload();
-    return true;
   }
 
   function _showVBlockErrorBtn(el: HTMLElement | null | undefined, isStale: boolean): void {

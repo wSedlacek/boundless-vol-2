@@ -13,6 +13,8 @@
   import EffectTask from './EffectTask.svelte';
   import { Effect } from 'effect';
   import { optional, parallel } from '$lib/tasks';
+  import { isLikelyDynamicImportError, triggerStaleAssetReload } from '$lib/lazy-recovery';
+  import type { LazyErrorInput } from '$lib/lazy-recovery';
   import { Button } from '$lib/components/ui/button';
 
   import { onMount } from 'svelte';
@@ -195,6 +197,10 @@
     }
   }).pipe(
     Effect.catch((error) => {
+      if (isLikelyDynamicImportError(error as LazyErrorInput) && triggerStaleAssetReload()) {
+        return Effect.void;
+      }
+
       failed = true;
       preparing = false;
       return Effect.logWarning('Map data unavailable', error);

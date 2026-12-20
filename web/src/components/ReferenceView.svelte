@@ -4,8 +4,9 @@
   import { upgradeAppendixTradeCards } from '../lib/guide/editorial-extras';
   import { GUIDE_TO_REF_SET, PARITY_SUBPAGE_SET, REF_PAGE_BY_ID } from '../lib/page-routes';
   import { appState } from '../lib/state.svelte';
-  import { lazyModule } from '$lib/tasks';
+  import { resilientLazyModule } from '$lib/tasks';
   import DirectorySkeleton from './DirectorySkeleton.svelte';
+  import ViewLoadError from './ViewLoadError.svelte';
 
   const movedGuideSections = META.guideSections.filter((sec) => GUIDE_TO_REF_SET.has(sec.id));
 
@@ -49,20 +50,43 @@
   let activeParityPage = $derived(PARITY_SUBPAGE_SET.has(appState.activeRefPage) ? appState.activeRefPage : undefined);
 
   let ReferenceDirectoryComp = $state.raw<Component<{ activePage: 'app-tutors' | 'app-facilities' }> | null>(null);
-  const loadReferenceDirectory = lazyModule(
-    () => import('./ReferenceDirectory.svelte'),
-    (mod) => {
-      ReferenceDirectoryComp = mod.default;
-    },
-  );
+  let refDirError = $state<{ readonly stale: boolean } | null>(null);
 
   let needsExtraDirectory = $derived(
     appState.view === 'ref' && (activeSectionId === 'app-tutors' || activeSectionId === 'app-facilities'),
   );
 
+  const referenceDirectoryModule = resilientLazyModule(
+    () => import('./ReferenceDirectory.svelte'),
+    (mod) => {
+      refDirError = null;
+      ReferenceDirectoryComp = mod.default;
+    },
+    {
+      isActive: () => needsExtraDirectory,
+      onStart: () => {
+        refDirError = null;
+      },
+      onError: (stale) => {
+        refDirError = { stale };
+      },
+    },
+  );
+
+  function retryReferenceDirectory(): void {
+    refDirError = null;
+    void referenceDirectoryModule.load();
+  }
+
+  function onRefOnline(): void {
+    if (needsExtraDirectory && !ReferenceDirectoryComp && refDirError) {
+      retryReferenceDirectory();
+    }
+  }
+
   $effect(() => {
-    if (needsExtraDirectory && !ReferenceDirectoryComp) {
-      void loadReferenceDirectory();
+    if (needsExtraDirectory && !ReferenceDirectoryComp && !refDirError) {
+      void referenceDirectoryModule.load();
     }
   });
 
@@ -464,6 +488,8 @@
   }
 </script>
 
+<svelte:window ononline={onRefOnline} />
+
 <div id="view-ref" {@attach observeGuideIcons} {@attach enhanceReferenceView} hidden={appState.view !== 'ref'}>
   {#each allRefSections as sec (sec.id)}
     <section
@@ -502,6 +528,10 @@
   {#if needsExtraDirectory}
     {#if ReferenceDirectoryComp}
       <ReferenceDirectoryComp activePage={activeSectionId as 'app-tutors' | 'app-facilities'} />
+    {:else if refDirError}
+      <div class="mx-auto mt-5 w-full max-w-[1120px] px-5">
+        <ViewLoadError stale={refDirError.stale} onRetry={retryReferenceDirectory} />
+      </div>
     {:else}
       <div class="mx-auto mt-5 w-full max-w-[1120px] px-5">
         <DirectorySkeleton label="Loading reference directory" cards />

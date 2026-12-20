@@ -870,9 +870,15 @@ export function __loadJsQr(): Promise<void> {
     return Promise.resolve();
   }
   if (!_jsQrPromise) {
-    _jsQrPromise = import('jsqr').then((m) => {
-      window.jsQR = (m.default || m) as JsQrFn;
-    });
+    _jsQrPromise = (async () => {
+      try {
+        const m = await import('jsqr');
+        window.jsQR = (m.default || m) as JsQrFn;
+      } catch (error) {
+        _jsQrPromise = null;
+        throw error;
+      }
+    })();
   }
   return _jsQrPromise;
 }

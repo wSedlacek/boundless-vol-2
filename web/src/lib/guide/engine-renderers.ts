@@ -1,8 +1,7 @@
-import { Effect } from 'effect';
 import { normalizeKey } from '../text-utils';
 import { canonicalTrainerId, trainerLevel } from '../level-caps-data';
 import { scrollBehavior } from '../guide-motion';
-import { load, optional, parallel } from '../tasks';
+import { clearCachedShellAndReload } from '../lazy-recovery';
 import { resolveRouteGate, resolveRouteGatePin } from '../route-gates';
 import { warpAngle, warpLabel } from '../warp-label';
 import { encounterHint } from '../atlas-statics';
@@ -582,32 +581,7 @@ export function parseCard(html: string): DocumentFragment {
 }
 
 export function _clearCachedIndexAndReload(): void {
-  const purge = Effect.gen(function* purgeShell() {
-    if (typeof caches === 'undefined') {
-      return;
-    }
-    const keys = yield* load(async () => caches.keys());
-    const urls = ['./', './index.html', location.origin + location.pathname];
-    yield* Effect.forEach(
-      keys,
-      (key) =>
-        Effect.gen(function* purgeCache() {
-          const cache = yield* load(async () => caches.open(key));
-          yield* Effect.forEach(urls, (url) => optional(async () => cache.delete(url)), parallel);
-        }).pipe(Effect.ignore),
-      { concurrency: 3 },
-    );
-  });
-  Effect.runFork(
-    purge.pipe(
-      Effect.ignore,
-      Effect.ensuring(
-        Effect.sync(() => {
-          window.location.reload();
-        }),
-      ),
-    ),
-  );
+  clearCachedShellAndReload();
 }
 
 export function _isEditableTarget(t: EventTarget | null): boolean {

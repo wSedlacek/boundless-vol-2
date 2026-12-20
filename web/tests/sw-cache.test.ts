@@ -581,4 +581,25 @@ describe('sw.js service worker caching and routing', () => {
     expect(offlineRes.handled).toBe(true);
     expect(await offlineRes.response?.text()).toBe('{"version":2}');
   });
+
+  test('does not poison asset or data caches with 200 text/html SPA fallback responses', async () => {
+    const sw = createSwHarness(
+      async () =>
+        new Response('<!doctype html><div id="app"></div>', {
+          status: 200,
+          headers: { 'content-type': 'text/html; charset=utf-8' },
+        }),
+    );
+
+    const jsRes = await sw.dispatchFetch(`${ORIGIN}/assets/PatcherView-stale.js`, 'GET', 'cors');
+    const jsonRes = await sw.dispatchFetch(`${ORIGIN}/data/dex_idx.stale.json`, 'GET', 'cors');
+    await flushMicrotasks();
+
+    expect(jsRes.handled).toBe(true);
+    expect(jsonRes.handled).toBe(true);
+    expect(
+      await (await sw.caches.open(ASSET_CACHE_NAME)).match(`${ORIGIN}/assets/PatcherView-stale.js`),
+    ).toBeUndefined();
+    expect(await (await sw.caches.open(DATA_CACHE_NAME)).match(`${ORIGIN}/data/dex_idx.stale.json`)).toBeUndefined();
+  });
 });
