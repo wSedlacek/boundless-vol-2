@@ -59,17 +59,17 @@ test('wild stats use encounter level with no EV investment', () => {
 });
 
 test('static links prefer the matching walkthrough spread and preserve form-specific fallbacks', () => {
-  const locations = ['⭐ Giant Chasm — Static Lv 66||||#leg-646-0'];
+  const locations = ['⭐ Giant Chasm - Static Lv 66||||#leg-646-0'];
   const cards = { 'leg-646-0': 'app-legends', 'static-646-0': 'ch-9:2' };
   expect(staticGuideAnchor(locations, 66, 'Giant Chasm', cards)).toBe('static-646-0');
   expect(staticGuideAnchor(locations, 65, 'Giant Chasm', cards)).toBe('');
   expect(
-    staticGuideAnchor(['⭐ Ice Path — Static Lv 72||||#leg-144-1'], 72, 'Ice Path', {
+    staticGuideAnchor(['⭐ Ice Path - Static Lv 72||||#leg-144-1'], 72, 'Ice Path', {
       'leg-144-1': 'app-legends',
       'static-144-0': 'ch-9:2',
     }),
   ).toBe('leg-144-1');
   expect(
-    staticGuideAnchor(['⭐ Route 4 — Static Lv 25||||#zone-32601'], 25, 'Route 4', { 'zone-32601': 'ch-4:0' }),
+    staticGuideAnchor(['⭐ Route 4 - Static Lv 25||||#zone-32601'], 25, 'Route 4', { 'zone-32601': 'ch-4:0' }),
   ).toBe('zone-32601');
 });

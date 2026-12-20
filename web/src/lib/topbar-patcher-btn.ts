@@ -260,11 +260,17 @@ export function enrichRefMenuHtml(refHtml: string): string {
 
   let out = refHtml;
 
-  // No "Open Page →" hub link: every reference item is its own page
+  // No "Open Page" hub link: every reference item is its own page
   out = out.replaceAll(/\s*<a\b[^>]*class="[^"]*\btb-ref-open-all\b[^"]*"[^>]*>[\s\S]*?<\/a>/gi, '');
 
-  // "Map & TOC" (#toc jump) → "Map", which opens the World Map modal
+  // "Map & TOC" (#toc jump) becomes "Map", which opens the World Map modal
   out = out.replace(/<a\b[^>]*href="#toc"[^>]*>[\s\S]*?<\/a>/i, WORLD_MAP_REF_ITEM);
+
+  // Replace missing #ic-gem sprite symbol with Lucide gem icon so Mega & Key Items always displays an icon
+  out = out.replaceAll(
+    /<svg\b([^>]*)>\s*<use\b[^>]*href=["']#ic-gem["'][^>]*\/?>\s*<\/svg>/gi,
+    '<span aria-hidden="true" class="ui-ic ui-ic-violet icon-[lucide--gem]"></span>',
+  );
 
   // Move Controls, Type Chart, and Trainer's School out of the Walkthrough group
   // When they appear before the Reference Compendium separator.
@@ -365,7 +371,7 @@ export function extractTopbarParts(rawHtml: string): TopbarParts {
   const diffHtml = extractBalancedElementByAttr(navHtml, 'div', /\bid=["']tb-diff-wrap["']/);
   const profHtml = extractBalancedElementByAttr(navHtml, 'button', /\bid=["']tb-prof-btn["']/);
   const trackerHtml = extractBalancedElementByAttr(navHtml, 'button', /\bid=["']tracker-btn["']/);
-  const ready = Boolean(leftHtml && refHtml && dexHtml && starterHtml && diffHtml);
+  const ready = Boolean(leftHtml && refHtml && dexHtml && diffHtml);
 
   return {
     ready,

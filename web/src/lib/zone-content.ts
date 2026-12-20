@@ -1,11 +1,6 @@
 /**
- * Reuse the Walkthrough's own zone markup (encounter tables, trainer cards, map-key item rows)
- * outside the guide  -  e.g. the World Map drawer  -  instead of re-implementing those views.
- *
- * Zones live in lazily-loaded section chunks: `id_map["zone-<zid>"] = "<sectionId>:<blockIdx>"`,
- * where block 0..n-1 are inline in the section chunk and later blocks sit in `packs`.
- * Clones get every id prefixed (and inline handler references rewritten) so they never
- * collide with the same zone hydrated in the Walkthrough (`switchSeason` uses getElementById).
+ * Reuse Walkthrough zone markup in external views (such as the World Map drawer).
+ * Clones prefix every id and rewrite inline handler references so they never collide with hydrated Walkthrough zones.
  */
 import { META } from './assets';
 import { ensureIdMapLoaded, fetchBlockPack, fetchSectionChunk } from './data';
@@ -110,7 +105,7 @@ function cloneScoped(el: Element, prefix: string): HTMLElement {
     // Walkthrough jump helpers must keep real guide anchors (zone-1051 etc.)  -
     // rewriting them to wm-zone-* makes World Map connection rows dead.
     const JUMP_CALL =
-      /\b(?:scrollToMapTarget|scrollToMapZone|scrollToAnchor|jumpToGuideAnchor|jumpToAtlasPin)\s*\(\s*'[^']*'\s*\)/g;
+      /\b(?:scrollToMapTarget|scrollToMapZone|scrollToAnchor|jumpToGuideAnchor|jumpToAtlasPin|jumpToRouteGate)\s*\(\s*'[^']*'\s*\)/g;
 
     const walk = (root: ParentNode) => {
       root.querySelectorAll<HTMLElement>('[onclick],[for],[aria-controls],[aria-labelledby]').forEach((n) => {
@@ -172,12 +167,16 @@ function cloneScoped(el: Element, prefix: string): HTMLElement {
 /** Johto tables can be standalone or embedded in an unrelated walkthrough zone.
  * Parse each indexed block once per selection and keep only the requested cards. */
 export async function loadEncounterCards(ids: readonly number[]): Promise<ZoneParts | null> {
-  if (!ids.length) return null;
+  if (!ids.length) {
+    return null;
+  }
   const index = await ensureIdMapLoaded();
   const groups = new Map<string, number[]>();
   for (const id of ids) {
     const location = index[`enc-card-${id}`];
-    if (!location) continue;
+    if (!location) {
+      continue;
+    }
     const group = groups.get(location) ?? [];
     group.push(id);
     groups.set(location, group);
@@ -190,7 +189,9 @@ export async function loadEncounterCards(ids: readonly number[]): Promise<ZonePa
       template.innerHTML = (await blockHtml(section, Number(block))) ?? '';
       for (const id of group) {
         const card = template.content.getElementById(`enc-card-${id}`);
-        if (card) cards.set(id, cloneScoped(card, 'wm-'));
+        if (card) {
+          cards.set(id, cloneScoped(card, 'wm-'));
+        }
       }
     }),
   );
@@ -201,7 +202,9 @@ export async function loadEncounterCards(ids: readonly number[]): Promise<ZonePa
   encounters.append(grid);
   for (const id of ids) {
     const card = cards.get(id);
-    if (card) grid.append(card);
+    if (card) {
+      grid.append(card);
+    }
   }
   return cards.size ? { zid: 'encounters', title: '', encounters, trainers: null, items: [], links: [] } : null;
 }
@@ -248,5 +251,9 @@ export function activateReusedMarkup(root: HTMLElement): void {
 
   if (typeof w.__bb2SyncTrkRoot === 'function') {
     w.__bb2SyncTrkRoot(root);
+  }
+
+  if (typeof w.__bb2UpgradeRouteGates === 'function') {
+    w.__bb2UpgradeRouteGates(root);
   }
 }

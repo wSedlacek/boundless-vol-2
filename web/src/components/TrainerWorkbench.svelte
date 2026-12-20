@@ -1,9 +1,21 @@
 <script lang="ts">
+  import { Button } from '$lib/components/ui/button';
+  import { CopyButton } from '$lib/components/ui-extras/copy-button/index.js';
   import { DEX, ITEMS_DB, MOVES, ensureCoreLoaded, ensureDexLoaded } from '$lib/data';
+  import { t } from '$lib/i18n';
   import type { Member, Proposal, Route } from '$lib/route-proposal';
-  import { draft, key, preview, readProposal } from '$lib/route-proposal';
+  import { draft, key, minimum, preview, readProposal, routeTactics } from '$lib/route-proposal';
   import type { DexEntry } from '$lib/types';
+  let { autoOpen = false }: { autoOpen?: boolean } = $props();
+  const ALLOWED_PROPOSAL_KEYS = new Set(['id', 'pokemon', 'mode']);
+  const ALLOWED_MEMBER_KEYS = new Set(['species', 'ability', 'level', 'item', 'moves', 'form', 'shiny', 'ivs']);
+
   let routes = $state.raw<Route[]>([]);
+  let nonMegaDex = $state.raw<DexEntry[]>([]);
+  let dexBySpeciesForm = new Map<string, DexEntry>();
+  let validMoveKeys = new Set<string>();
+  let moveOptions = $state.raw<Array<[string, string]>>([]);
+  let itemOptions = $state.raw<Array<[string, string]>>([]);
   let proposal = $state<Proposal>();
   let slot = $state(0);
   let targetId = $state(495);
@@ -11,32 +23,152 @@
   let status = $state('');
   let loading = $state(false);
   let format = $state('');
-  const route = $derived(routes.find((t) => t.id === proposal?.id));
+  const route = $derived(routes.find((r) => r.id === proposal?.id));
   const mon = $derived(proposal?.pokemon[slot]);
-  const findEntry = (m: Member) => DEX.find((p) => p.f === (m.form ?? 0) && (p.rx ?? p.n) === m.species);
+  const findEntry = (m: Member) => dexBySpeciesForm.get(`${m.form ?? 0}:${m.species}`);
   const entry = $derived(mon && findEntry(mon));
   const target = $derived(proposal && DEX.find((p) => p.i === targetId));
   const damage = $derived(
     mon && entry && target && mon.level >= 1 && mon.level <= 100 ? preview(mon, entry, target, MOVES) : null,
   );
-  const json = $derived(JSON.stringify(proposal, null, 2));
-  const problem = $derived.by(() => {
-    if (!proposal || !route) return '';
-    if (format !== route.battle_format) return 'Preview only. Export requires the existing map format.';
-    try {
-      readProposal(json, routes);
-    } catch (error) {
-      return String(error);
+
+  function sameLoadout(a: Member, b: Member) {
+    if (key(a.item ?? '') !== key(b.item ?? '') || a.moves.length !== b.moves.length) {
+      return false;
     }
-    for (const member of proposal.pokemon) {
-      const p = findEntry(member);
-      if (!p || !p.ab.some((a) => key(a) === key(member.ability)))
+    const aMoves = a.moves.map(key).sort();
+    const bMoves = b.moves.map(key).sort();
+    return aMoves.every((mv, idx) => mv === bMoves[idx]);
+  }
+
+  function validateProposal(p: Proposal, currentRoute: Route): string {
+    if (format !== currentRoute.battle_format) {
+      return 'Preview only. Export requires the existing map format.';
+    }
+    if (
+      Object.keys(p).some((k) => !ALLOWED_PROPOSAL_KEYS.has(k)) ||
+      ('mode' in p && (p.mode !== 'Challenge' || !currentRoute.challenge))
+    ) {
+      return t('proposal.trainer');
+    }
+    if (
+      !Array.isArray(p.pokemon) ||
+      p.pokemon.length < (minimum[currentRoute.battle_format] ?? 1) ||
+      p.pokemon.length > 5
+    ) {
+      return t('proposal.size');
+    }
+
+    for (const [i, member] of p.pokemon.entries()) {
+      if (
+        !member ||
+        Object.keys(member).some((k) => !ALLOWED_MEMBER_KEYS.has(k)) ||
+        !Number.isInteger(member.level) ||
+        member.level < 1 ||
+        member.level > 100 ||
+        !Array.isArray(member.moves) ||
+        !member.moves.length ||
+        member.moves.length > 4 ||
+        new Set(member.moves.map((v) => (typeof v === 'string' ? key(v) : ''))).size !== member.moves.length ||
+        ![member.species, member.ability, ...member.moves, ...('item' in member ? [member.item] : [])].every(
+          (v) => typeof v === 'string' && v.trim(),
+        ) ||
+        ('shiny' in member && typeof member.shiny !== 'boolean') ||
+        [member.form, member.ivs].some((n) => n !== undefined && (!Number.isInteger(n) || n < 0 || n > 255))
+      ) {
+        return 'Check the level, fields and distinct moves for slot ' + (i + 1) + '.';
+      }
+
+      const base = currentRoute.pokemon[i];
+      if (
+        currentRoute.challenge &&
+        (!base ||
+          currentRoute.pokemon.length !== p.pokemon.length ||
+          member.species !== base.species ||
+          (member.form ?? 0) !== (base.form ?? 0) ||
+          member.ability !== base.ability ||
+          member.level !== base.level ||
+          member.shiny !== base.shiny ||
+          member.ivs !== base.ivs)
+      ) {
+        return t('proposal.paired');
+      }
+
+      const entryMatch = findEntry(member);
+      if (!entryMatch || !entryMatch.ab.some((a) => key(a) === key(member.ability))) {
         return 'Check the species and ability for ' + member.species + '.';
-      if (member.item && !ITEMS_DB[key(member.item)]) return 'Unknown item on ' + member.species + '.';
-      if (member.moves.some((n) => !Object.values(MOVES).some((row) => key(row[0]) === key(n))))
+      }
+      if (member.item && !ITEMS_DB[key(member.item)]) {
+        return 'Unknown item on ' + member.species + '.';
+      }
+      if (member.moves.some((n) => !validMoveKeys.has(key(n)))) {
         return 'Unknown move on ' + member.species + '.';
+      }
     }
+
+    if (currentRoute.challenge) {
+      const opposite = draft(currentRoute, p.mode !== 'Challenge');
+      if (
+        p.pokemon.every((m, i) => {
+          const opp = opposite.pokemon[i];
+          return opp !== undefined && sameLoadout(m, opp);
+        })
+      ) {
+        return t('proposal.change');
+      }
+    }
+
+    if (p.mode === 'Challenge') {
+      const slots = routeTactics[p.id];
+      if (slots?.length !== p.pokemon.length) {
+        return t('proposal.missing');
+      }
+      for (const [i, rule] of slots.entries()) {
+        const slotMon = p.pokemon[i];
+        if (!slotMon) {
+          return t('proposal.missing');
+        }
+        const missing = rule.moves.find((move) => !slotMon.moves.includes(move));
+        if (
+          missing ||
+          (rule.item && rule.item !== slotMon.item) ||
+          (rule.ability && rule.ability !== slotMon.ability) ||
+          rule.species !== slotMon.species
+        ) {
+          return (
+            'Slot ' +
+            (i + 1) +
+            ' needs ' +
+            (missing || (rule.item !== slotMon.item && rule.item) || rule.ability || rule.species) +
+            ' for the published tactic.'
+          );
+        }
+      }
+    }
+
     return '';
+  }
+
+  const problem = $derived(proposal && route ? validateProposal(proposal, route) : '');
+  const json = $derived(proposal && !problem ? JSON.stringify(proposal, null, 2) : '');
+  const teamShareText = $derived.by(() => {
+    if (!route || !proposal) {
+      return '';
+    }
+    return [
+      route.name + ' · ' + format + ' · ' + (proposal.mode ?? 'Standard'),
+      ...proposal.pokemon.map(
+        (m) =>
+          m.species +
+          ' Lv ' +
+          m.level +
+          ' · ' +
+          m.ability +
+          (m.item ? ' @ ' + m.item : '') +
+          '\n' +
+          m.moves.join(' / '),
+      ),
+    ].join('\n');
   });
   function select(t: Route, alternate = false) {
     proposal = draft(t, alternate);
@@ -53,8 +185,15 @@
         ensureDexLoaded(),
       ]);
       routes = data.default.trainers.filter((t) => t.role !== 'unused_placeholder');
+      dexBySpeciesForm = new Map(DEX.map((p) => [`${p.f}:${p.rx ?? p.n}`, p]));
+      nonMegaDex = DEX.filter((p) => !p.m);
+      validMoveKeys = new Set(Object.values(MOVES).map((row) => key(row[0])));
+      moveOptions = Object.entries(MOVES).map(([id, m]) => [id, m[0]]);
+      itemOptions = Object.entries(ITEMS_DB).map(([id, item]) => [id, item[0]]);
       const first = routes.find((t) => t.id === 181) ?? routes[0];
-      if (first) select(first);
+      if (first) {
+        select(first);
+      }
     } catch {
       status = 'Could not load trainer data. Try again.';
     }
@@ -62,8 +201,11 @@
   }
   function changeSpecies(m: Member, p: DexEntry) {
     m.species = p.rx ?? p.n;
-    if (p.f) m.form = p.f;
-    else delete m.form;
+    if (p.f) {
+      m.form = p.f;
+    } else {
+      delete m.form;
+    }
     m.ability = p.ab[0] ?? '';
   }
   function restore(raw: string) {
@@ -90,40 +232,33 @@
   function reopen() {
     try {
       const saved = localStorage.getItem('redux.trainer.draft');
-      if (saved) restore(saved);
-      else status = 'No saved draft.';
+      if (saved) {
+        restore(saved);
+      } else {
+        status = 'No saved draft.';
+      }
     } catch {
       status = 'Storage unavailable.';
     }
   }
-  async function share() {
-    if (!route || !proposal) return;
-    const text = [
-      route.name + ' · ' + format + ' · ' + (proposal.mode ?? 'Standard'),
-      ...proposal.pokemon.map(
-        (m) =>
-          m.species +
-          ' Lv ' +
-          m.level +
-          ' · ' +
-          m.ability +
-          (m.item ? ' @ ' + m.item : '') +
-          '\n' +
-          m.moves.join(' / '),
-      ),
-    ].join('\n');
-    try {
-      await navigator.clipboard.writeText(text);
+  function handleShareCopy(copyStatus: 'success' | 'failure') {
+    if (copyStatus === 'success') {
       status = 'Team copied.';
-    } catch {
-      paste = text;
+    } else {
+      paste = teamShareText;
       status = 'Copy the team from the text box below.';
     }
   }
+  $effect(() => {
+    if (autoOpen && !routes.length && !loading) {
+      void load();
+    }
+  });
 </script>
 
 <details
-  class="mt-4 mb-4 rounded-xl border border-border bg-card p-4"
+  open={autoOpen}
+  class="mt-4 mb-4 rounded-[8px] border border-border bg-card p-4 shadow-none"
   ontoggle={(e) => {
     if (e.currentTarget.open && !routes.length && !loading) void load();
   }}
@@ -150,9 +285,9 @@
           {#each ['Single', 'Double', 'Triple', 'Rotation'] as name (name)}<option>{name}</option>{/each}
         </select>
       </label>
-      {#if route.challenge}<button onclick={() => route && select(route, !proposal?.mode)}>
+      {#if route.challenge}<Button variant="outline" size="sm" onclick={() => route && select(route, !proposal?.mode)}>
           Load {proposal.mode ? 'standard' : 'Challenge'} team
-        </button>{/if}
+        </Button>{/if}
     </div>
     {#if route.challenge}
       <p class="my-2 text-sm">
@@ -166,11 +301,18 @@
         {route.challenge.responses.join(' ')}
       </p>{/if}
     <div class="my-3 flex flex-wrap gap-2">
-      {#each proposal.pokemon as member, i (i)}<button aria-pressed={i === slot} onclick={() => (slot = i)}>
+      {#each proposal.pokemon as member, i (i)}<Button
+          variant={i === slot ? 'default' : 'outline'}
+          size="sm"
+          aria-pressed={i === slot}
+          onclick={() => (slot = i)}
+        >
           {i + 1} · {member.species}
-        </button>{/each}
+        </Button>{/each}
       {#if !route.challenge}
-        <button
+        <Button
+          variant="outline"
+          size="sm"
           disabled={proposal.pokemon.length >= 5}
           onclick={() => {
             if (proposal && mon) {
@@ -180,8 +322,10 @@
           }}
         >
           Add slot
-        </button>
-        <button
+        </Button>
+        <Button
+          variant="outline"
+          size="sm"
           disabled={proposal.pokemon.length === 1}
           onclick={() => {
             proposal?.pokemon.splice(slot, 1);
@@ -189,7 +333,7 @@
           }}
         >
           Remove
-        </button>
+        </Button>
       {/if}
     </div>
     <div class="grid gap-3 sm:grid-cols-2">
@@ -202,7 +346,7 @@
             if (mon && p) changeSpecies(mon, p);
           }}
         >
-          {#each DEX.filter((p) => !p.m) as p (p.i)}<option value={p.i}>{p.n}</option>{/each}
+          {#each nonMegaDex as p (p.i)}<option value={p.i}>{p.n}</option>{/each}
         </select>
       </label>
       <label>
@@ -243,12 +387,12 @@
       {/each}
     </div>
     <datalist id="route-moves">
-      {#each Object.entries(MOVES) as [id, m] (id)}<option value={m[0]}></option>{/each}
+      {#each moveOptions as [id, name] (id)}<option value={name}></option>{/each}
     </datalist>
     <datalist id="route-items">
-      {#each Object.entries(ITEMS_DB) as [id, item] (id)}<option value={item[0]}></option>{/each}
+      {#each itemOptions as [id, name] (id)}<option value={name}></option>{/each}
     </datalist>
-    <div class="my-4 rounded-lg bg-muted p-3 text-sm">
+    <div class="my-4 rounded-[6px] border border-border bg-[var(--surface-elevated)] p-3 text-sm">
       <label>
         Compare against<select bind:value={targetId}>
           {#each DEX as p (p.i)}<option value={p.i}>{p.n}</option>{/each}
@@ -277,25 +421,39 @@
         Paired teams share species, levels and abilities. Edit their moves and held items here.
       </p>{/if}
     {#if problem}<p role="alert">{problem}</p>{/if}
-    <div class="my-3 flex flex-wrap gap-2">
-      <button disabled={!!problem} onclick={save}>Save draft</button><button onclick={reopen}>
+    <div class="my-3 flex flex-wrap items-center gap-2">
+      <Button variant="outline" size="sm" disabled={!!problem} onclick={save}>Save draft</Button><Button
+        variant="outline"
+        size="sm"
+        onclick={reopen}
+      >
         Restore draft
-      </button><button onclick={share}>Copy team</button>
-      {#if !problem}<a
-          class="underline"
+      </Button><CopyButton
+        text={teamShareText}
+        variant="outline"
+        size="sm"
+        ariaLabel="Copy team"
+        onCopy={handleShareCopy}
+      >
+        Copy team
+      </CopyButton>
+      {#if !problem}<Button
+          variant="outline"
+          size="sm"
+          class="no-underline"
           href={'data:application/json;charset=utf-8,' + encodeURIComponent(json)}
           download={'route-' + route.id + '.json'}
         >
           Download JSON
-        </a>{/if}
+        </Button>{/if}
     </div>
     <label>Import proposal<textarea rows="3" bind:value={paste}></textarea></label>
-    <button onclick={() => restore(paste)}>Load JSON</button>
-    <p class="mt-2 text-xs">
+    <Button variant="outline" size="sm" class="mt-2" onclick={() => restore(paste)}>Load JSON</Button>
+    <p class="mt-2 text-xs text-muted-foreground">
       Run tools/validate_redux.py --check-route FILE to check learnsets and progression before submitting.
     </p>
   {/if}
-  <p role="status">{status}</p>
+  <p role="status" class="mt-2 text-xs text-muted-foreground">{status}</p>
 </details>
 
 <style>
@@ -307,24 +465,14 @@
   }
   select,
   input,
-  textarea,
-  button {
+  textarea {
     border: 1px solid var(--border);
-    border-radius: 0.5rem;
+    border-radius: 6px;
     padding: 0.5rem;
     background: var(--background);
     color: inherit;
     min-width: 0;
     max-width: 100%;
-  }
-  button {
-    cursor: pointer;
-    font-weight: 600;
-    font-size: 0.875rem;
-  }
-  button[aria-pressed='true'] {
-    background: var(--primary);
-    color: var(--primary-foreground);
   }
   :disabled {
     opacity: 0.65;

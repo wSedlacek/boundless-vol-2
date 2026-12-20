@@ -1,10 +1,11 @@
 import { Effect } from 'effect';
 import { guideClient, guideKey, resource } from './guide-query';
 import { request, checked, HttpTransport } from './requests';
+import { isElement, isHtmlElement, isSvgElement, isTextNode } from './dom-guards';
 // Language packs are fetched on menu intent or directly for a saved locale.
 // English snapshots stay attached to their nodes across language changes.
 import type { GuideLang } from './i18n';
-import { PHRASE_DICT, translatePattern } from './i18n-dict';
+import type { LangRow } from './i18n-dict';
 
 const skipTags = new Set(
   'SCRIPT STYLE NOSCRIPT svg path use CODE PRE TEXTAREA INPUT SELECT OPTION KBD SAMP CANVAS'.split(' '),
@@ -91,9 +92,7 @@ export function preserveEdgeSpace(original: string, translatedCore: string): str
   return `${lead}${translatedCore.trim()}${trail}`;
 }
 
-// =========================================================================
 // Lazy On-Demand Per-Language Static Pack Loader (0 bytes upfront for EN!)
-// =========================================================================
 interface LoadedPack {
   exact: Record<string, string>;
   lower: Map<string, string>;
@@ -104,25 +103,33 @@ type NonEnLang = Exclude<GuideLang, 'en'>;
 const NON_EN_LANGS: ReadonlyArray<NonEnLang> = ['fr', 'it', 'es', 'ja'];
 
 const loadedPacks: Partial<Record<NonEnLang, LoadedPack>> = {};
+const translations = new Map<NonEnLang, Map<string, string | null>>();
 const languageKey = (lang: NonEnLang) => guideKey('language', packUrlFor(lang));
 
 export function registerStaticLangPack(lang: NonEnLang, entries: Record<string, string>): LoadedPack {
   const pack = { exact: entries, lower: new Map<string, string>() };
-  for (const key of Object.keys(entries)) indexKey(pack, key);
+  for (const key of Object.keys(entries)) {
+    indexKey(pack, key);
+  }
   return installPack(lang, pack);
 }
 
 function indexKey(pack: LoadedPack, key: string): void {
   const value = pack.exact[key];
-  if (typeof value !== 'string' || !value) return;
+  if (typeof value !== 'string' || !value) {
+    return;
+  }
   const normalized = normalizeKey(key);
-  if (!pack.lower.has(normalized)) pack.lower.set(normalized, value);
+  if (!pack.lower.has(normalized)) {
+    pack.lower.set(normalized, value);
+  }
 }
 
 function installPack(lang: NonEnLang, pack: LoadedPack): LoadedPack {
   loadedPacks[lang] = pack;
   translations.delete(lang);
   guideClient.removeQueries({ queryKey: languageKey(lang), exact: true });
+  notifyTranslationDataChange();
 
   return pack;
 }
@@ -165,7 +172,9 @@ function getOrderedPreloadLangs(): Array<NonEnLang> {
         preferred.push(code);
       }
     }
-  } catch {}
+  } catch {
+    /* ignore storage error */
+  }
 
   for (const l of NON_EN_LANGS) {
     if (!preferred.includes(l)) {
@@ -198,14 +207,20 @@ export function materializePrefetchedPack(lang: NonEnLang): LoadedPack | null {
   }
 
   const work = indexing?.lang === lang ? indexing : beginIndex(lang);
-  if (!work) return null;
-  while (work.cursor < work.keys.length) indexBatch(work);
+  if (!work) {
+    return null;
+  }
+  while (work.cursor < work.keys.length) {
+    indexBatch(work);
+  }
   return installPack(lang, work.pack);
 }
 
 function beginIndex(lang: NonEnLang): typeof indexing {
   const rawText = guideClient.getQueryData<string>(languageKey(lang));
-  if (rawText === undefined) return undefined;
+  if (rawText === undefined) {
+    return undefined;
+  }
   try {
     const exact = JSON.parse(rawText) as Record<string, string>;
     if (!exact || typeof exact !== 'object' || Array.isArray(exact)) {
@@ -221,7 +236,12 @@ function beginIndex(lang: NonEnLang): typeof indexing {
 
 function indexBatch(work: NonNullable<typeof indexing>): void {
   const end = Math.min(work.cursor + 256, work.keys.length);
-  while (work.cursor < end) indexKey(work.pack, work.keys[work.cursor++]!);
+  while (work.cursor < end) {
+    const key = work.keys[work.cursor++];
+    if (key !== undefined) {
+      indexKey(work.pack, key);
+    }
+  }
 }
 
 // Index one pack at a time between frames. A click can finish the current
@@ -239,7 +259,9 @@ function scheduleIndex(): void {
 
 function indexSlice(): void {
   const lang = queued.values().next().value;
-  if (!lang) return;
+  if (!lang) {
+    return;
+  }
   if (!loadedPacks[lang]) {
     if (!indexing) {
       indexing = beginIndex(lang);
@@ -247,16 +269,22 @@ function indexSlice(): void {
       const until = performance.now() + 3;
       while (indexing.cursor < indexing.keys.length) {
         indexBatch(indexing);
-        if (performance.now() >= until) break;
+        if (performance.now() >= until) {
+          break;
+        }
       }
-      if (indexing.cursor === indexing.keys.length) installPack(lang, indexing.pack);
+      if (indexing.cursor === indexing.keys.length) {
+        installPack(lang, indexing.pack);
+      }
     }
   }
   if (!indexing || loadedPacks[lang]) {
     queued.delete(lang);
     indexing = undefined;
   }
-  if (queued.size) scheduleIndex();
+  if (queued.size) {
+    scheduleIndex();
+  }
 }
 
 export function preloadLangPacks(fetchImpl: typeof fetch = fetch): void {
@@ -264,6 +292,7 @@ export function preloadLangPacks(fetchImpl: typeof fetch = fetch): void {
     return;
   }
 
+  void ensureDictLoaded();
   watchChapters();
   for (const lang of getOrderedPreloadLangs()) {
     if (loadedPacks[lang]) {
@@ -271,9 +300,13 @@ export function preloadLangPacks(fetchImpl: typeof fetch = fetch): void {
     }
 
     void fetchRawLangPack(lang, fetchImpl).then(() => {
-      if (typeof window === 'undefined' || loadedPacks[lang] || queued.has(lang)) return;
+      if (typeof window === 'undefined' || loadedPacks[lang] || queued.has(lang)) {
+        return;
+      }
       queued.add(lang);
-      if (queued.size === 1) scheduleIndex();
+      if (queued.size === 1) {
+        scheduleIndex();
+      }
     });
   }
 }
@@ -282,31 +315,109 @@ export async function ensureLangPackLoaded(
   lang: NonEnLang,
   fetchImpl: typeof fetch = fetch,
 ): Promise<LoadedPack | null> {
+  const dictReady = ensureDictLoaded();
   const ready = materializePrefetchedPack(lang);
 
   if (ready) {
+    await dictReady;
+
     return ready;
   }
 
-  await fetchRawLangPack(lang, fetchImpl);
+  await Promise.all([dictReady, fetchRawLangPack(lang, fetchImpl)]);
 
   return materializePrefetchedPack(lang);
 }
 
-const phrases = new Map(Object.entries(PHRASE_DICT).map(([key, row]) => [normalizeKey(key), row]));
+interface PhraseDictModule {
+  readonly PHRASE_DICT: Record<string, LangRow>;
+  readonly translatePattern: (s: string, lang: Exclude<GuideLang, 'en'>) => string | null;
+}
+
+let phrases: Map<string, LangRow> | null = null;
+let patternTranslator: PhraseDictModule['translatePattern'] | null = null;
+let dictLoadPromise: Promise<void> | null = null;
+
+const dataListeners = new Set<() => void>();
+
+function notifyTranslationDataChange(): void {
+  for (const fn of dataListeners) {
+    fn();
+  }
+}
+
+export function onTranslationDataChange(fn: () => void): () => void {
+  dataListeners.add(fn);
+
+  return () => {
+    dataListeners.delete(fn);
+  };
+}
+
+export function registerPhraseDict(mod: PhraseDictModule): void {
+  phrases = new Map(Object.entries(mod.PHRASE_DICT).map(([key, row]) => [normalizeKey(key), row]));
+  patternTranslator = mod.translatePattern;
+  translations.clear();
+  notifyTranslationDataChange();
+}
+
+export function isPhraseDictLoaded(): boolean {
+  return phrases !== null && patternTranslator !== null;
+}
+
+export function ensureDictLoaded(): Promise<void> {
+  if (isPhraseDictLoaded()) {
+    return Promise.resolve();
+  }
+
+  dictLoadPromise ??= import('./i18n-dict')
+    .then((mod) => {
+      registerPhraseDict(mod);
+    })
+    .catch(() => {
+      dictLoadPromise = null;
+    });
+
+  return dictLoadPromise;
+}
+
+// Keep non-browser test/CLI callers synchronous while Vite production builds tree-shake this branch.
+if (typeof document === 'undefined' && !import.meta.env?.PROD) {
+  const dictSpec = './i18n-dict.ts';
+  const metaReq = (import.meta as { require?: (id: string) => PhraseDictModule }).require;
+
+  if (typeof metaReq === 'function') {
+    registerPhraseDict(metaReq(dictSpec));
+  } else {
+    const getBuiltin = (
+      globalThis as {
+        process?: {
+          getBuiltinModule?: (id: string) => { createRequire?: (url: string) => (spec: string) => PhraseDictModule };
+        };
+      }
+    ).process?.getBuiltinModule;
+    const nodeReq = getBuiltin?.('node:module')?.createRequire?.(import.meta.url);
+
+    if (typeof nodeReq === 'function') {
+      registerPhraseDict(nodeReq(dictSpec));
+    } else {
+      void ensureDictLoaded();
+    }
+  }
+}
 
 export function lookupSingleTerm(collapsed: string, lang: Exclude<GuideLang, 'en'>): string | null {
   const norm = collapsed.toLowerCase();
 
   // 1. Hand-crafted UI chrome dictionary takes precedence for crisp game terminology
-  const exact = phrases.get(norm);
+  const exact = phrases?.get(norm);
 
   if (exact && exact[lang]) {
     return exact[lang];
   }
 
   // 2. Structured recurring patterns (Chapter N, Appendix X, Level Caps, Counts)
-  const pat = translatePattern(collapsed, lang);
+  const pat = patternTranslator ? patternTranslator(collapsed, lang) : null;
 
   if (pat) {
     return pat;
@@ -331,7 +442,6 @@ export function lookupSingleTerm(collapsed: string, lang: Exclude<GuideLang, 'en
  * Synchronous lookup: built-in UI dictionary -> structured patterns -> loaded static pack,
  * plus compound game-label decomposition ("Adaptability / Contrary", "HA: Overgrow", "(Intimidate)").
  */
-const translations = new Map<NonEnLang, Map<string, string | null>>();
 export function lookupInstantTranslation(enTrim: string, lang: NonEnLang): string | null {
   let cache = translations.get(lang);
   if (!cache) {
@@ -339,14 +449,67 @@ export function lookupInstantTranslation(enTrim: string, lang: NonEnLang): strin
     translations.set(lang, cache);
   }
   const cached = cache.get(enTrim);
-  if (cached !== undefined) return cached;
+  if (cached !== undefined) {
+    return cached;
+  }
   const value = translateContent(enTrim, lang);
   if (enTrim.length <= 128) {
-    if (cache.size >= 2048) cache.clear();
+    if (cache.size >= 2048) {
+      cache.clear();
+    }
     cache.set(enTrim, value);
   }
   return value;
 }
+const HA_PREFIX: Readonly<Record<NonEnLang, string>> = {
+  fr: 'TC : ',
+  it: 'AN: ',
+  es: 'HO: ',
+  ja: '夢特性: ',
+};
+
+const LATER_LABEL: Readonly<Record<NonEnLang, string>> = {
+  fr: 'Plus tard',
+  it: 'Più avanti',
+  es: 'Más tarde',
+  ja: '後日',
+};
+
+const UNOVA_PREFIX: Readonly<Record<NonEnLang, string>> = {
+  fr: 'Unys ',
+  it: 'Unima ',
+  es: 'Teselia ',
+  ja: 'イッシュ',
+};
+
+const MART_LABEL: Readonly<Record<NonEnLang, string>> = {
+  fr: 'Boutiques Pokémon',
+  it: 'Pokémon Market',
+  es: 'Tiendas Pokémon',
+  ja: 'フレンドリィショップ',
+};
+
+const BADGES_PLUS_FORMAT: Readonly<Record<NonEnLang, (n: string) => string>> = {
+  fr: (n) => `${n}+ Badges`,
+  it: (n) => `${n}+ Medaglie`,
+  es: (n) => `${n}+ Medallas`,
+  ja: (n) => `バッジ${n}個以上`,
+};
+
+const HIDDEN_GROTTO_PREFIX: Readonly<Record<NonEnLang, string>> = {
+  fr: 'Trouée Cachée',
+  it: 'Radura Nascosta',
+  es: 'Claro Oculto',
+  ja: '隠し穴',
+};
+
+const STATIC_PREFIX: Readonly<Record<NonEnLang, string>> = {
+  fr: 'Fixe : ',
+  it: 'Fisso: ',
+  es: 'Fijo: ',
+  ja: '固定シンボル: ',
+};
+
 function translateContent(enTrim: string, lang: NonEnLang): string | null {
   const collapsed = enTrim.trim().replaceAll(/\s+/g, ' ');
   const direct = lookupSingleTerm(collapsed, lang);
@@ -371,9 +534,7 @@ function translateContent(enTrim: string, lang: NonEnLang): string | null {
     const inner = lookupSingleTerm((haMatch[1] ?? '').trim(), lang);
 
     if (inner) {
-      const pfx = lang === 'fr' ? 'TC : ' : lang === 'it' ? 'AN: ' : lang === 'es' ? 'HO: ' : '夢特性: ';
-
-      return `${pfx}${inner}`;
+      return `${HA_PREFIX[lang]}${inner}`;
     }
   }
 
@@ -434,7 +595,7 @@ function translateContent(enTrim: string, lang: NonEnLang): string | null {
   if (laterM) {
     const loc = lookupInstantTranslation((laterM[1] ?? '').trim(), lang) || (laterM[1] ?? '').trim();
     const req = lookupInstantTranslation((laterM[2] ?? '').trim(), lang) || (laterM[2] ?? '').trim();
-    const laterLbl = lang === 'fr' ? 'Plus tard' : lang === 'it' ? 'Più avanti' : lang === 'es' ? 'Más tarde' : '後日';
+    const laterLbl = LATER_LABEL[lang];
 
     return `${loc} [${laterLbl}: ${req}]`;
   }
@@ -443,34 +604,9 @@ function translateContent(enTrim: string, lang: NonEnLang): string | null {
   const martM = /^(Unova\s+)?PokéMarts\s*\((.+)\)$/i.exec(collapsed);
 
   if (martM) {
-    const uPfx = martM[1]
-      ? lang === 'fr'
-        ? 'Unys '
-        : lang === 'it'
-          ? 'Unima '
-          : lang === 'es'
-            ? 'Teselia '
-            : 'イッシュ'
-      : '';
-
-    const martLbl =
-      lang === 'fr'
-        ? 'Boutiques Pokémon'
-        : lang === 'it'
-          ? 'Pokémon Market'
-          : lang === 'es'
-            ? 'Tiendas Pokémon'
-            : 'フレンドリィショップ';
-
-    const inner = (martM[2] ?? '').replace(/(\d+)\+\s*Badges/i, (_, n) =>
-      lang === 'fr'
-        ? `${n}+ Badges`
-        : lang === 'it'
-          ? `${n}+ Medaglie`
-          : lang === 'es'
-            ? `${n}+ Medallas`
-            : `バッジ${n}個以上`,
-    );
+    const uPfx = martM[1] ? UNOVA_PREFIX[lang] : '';
+    const martLbl = MART_LABEL[lang];
+    const inner = (martM[2] ?? '').replace(/(\d+)\+\s*Badges/i, (_, n: string) => BADGES_PLUS_FORMAT[lang](n));
 
     const innerTr = lookupInstantTranslation(inner, lang) || inner;
 
@@ -483,13 +619,7 @@ function translateContent(enTrim: string, lang: NonEnLang): string | null {
   if (grottoM) {
     const n = grottoM[1];
 
-    return lang === 'fr'
-      ? `Trouée Cachée #${n}`
-      : lang === 'it'
-        ? `Radura Nascosta #${n}`
-        : lang === 'es'
-          ? `Claro Oculto #${n}`
-          : `隠し穴 #${n}`;
+    return `${HIDDEN_GROTTO_PREFIX[lang]} #${n}`;
   }
 
   // Static encounter label: "Static: Articuno (Lv 66)" -> "Fixe : Artikodin (Lv 66)" / "固定シンボル: フリーザー (Lv 66)"
@@ -498,9 +628,8 @@ function translateContent(enTrim: string, lang: NonEnLang): string | null {
   if (staticM) {
     const target = lookupInstantTranslation((staticM[1] ?? '').trim(), lang) || (staticM[1] ?? '').trim();
     const lvPart = staticM[2] ? ` (${staticM[2]})` : '';
-    const pfx = lang === 'fr' ? 'Fixe : ' : lang === 'it' ? 'Fisso: ' : lang === 'es' ? 'Fijo: ' : '固定シンボル: ';
 
-    return `${pfx}${target}${lvPart}`;
+    return `${STATIC_PREFIX[lang]}${target}${lvPart}`;
   }
 
   // Trailing level suffix on species/trainer/location: "Arceus (Lv 72)" -> "アルセウス (Lv 72)"
@@ -526,10 +655,8 @@ function translateContent(enTrim: string, lang: NonEnLang): string | null {
   return null;
 }
 
-// =========================================================================
 // Live Reversible Synchronous DOM Translator
 // Persist WeakMaps on globalThis so Vite HMR never drops original English snapshots
-// =========================================================================
 const localAttrs = ['placeholder', 'aria-label', 'title', 'alt'] as const;
 
 type LocalAttr = (typeof localAttrs)[number];
@@ -543,7 +670,7 @@ interface GlobalI18nMaps {
   appliedAttrLang: WeakMap<Element, GuideLang>;
 }
 
-const _g = globalThis as unknown as { __bb2I18nMaps?: GlobalI18nMaps };
+const _g = globalThis as typeof globalThis & { __bb2I18nMaps?: GlobalI18nMaps };
 
 const _maps: GlobalI18nMaps =
   _g.__bb2I18nMaps ||
@@ -586,9 +713,13 @@ export function onTranslateBusyChange(fn: (busy: boolean) => void): () => void {
 // translatable and excluded containers without leaving stale decisions behind.
 const skipped = new Map<Element, boolean>();
 function isElementSkipped(el: Element | null): boolean {
-  if (!el) return false;
+  if (!el) {
+    return false;
+  }
   const known = skipped.get(el);
-  if (known !== undefined) return known;
+  if (known !== undefined) {
+    return known;
+  }
   const skip = skipTags.has(el.tagName) || el.matches(excluded) || isElementSkipped(el.parentElement);
   skipped.set(el, skip);
   return skip;
@@ -614,7 +745,13 @@ function translateAttributes(el: Element, lang: GuideLang): void {
     const original = originals[name];
 
     const expected =
-      original && previous && previous !== 'en' ? (lookupInstantTranslation(original, previous) ?? original) : original;
+      original !== undefined && previous && previous !== 'en'
+        ? (lookupInstantTranslation(original, previous) ?? original)
+        : original;
+
+    if (previous === lang && current === expected) {
+      continue;
+    }
 
     if (current !== expected) {
       originals[name] = current;
@@ -644,7 +781,7 @@ export function originalText(node: Text): string {
 }
 
 function iconGlyph(node: Node | null): string | null {
-  return node instanceof SVGElement ? node.getAttribute('data-ui-glyph') : null;
+  return isSvgElement(node) ? node.getAttribute('data-ui-glyph') : null;
 }
 
 // The catalog contains the whole sentence before decorative icons become SVGs.
@@ -653,32 +790,46 @@ function translateIconRun(node: Text, lang: NonEnLang): string | null {
   let start: Node = node;
   while (start.previousSibling) {
     const previous = start.previousSibling;
-    if (!iconGlyph(previous) && !(previous instanceof Text && iconGlyph(start))) break;
+    if (!iconGlyph(previous) && !(isTextNode(previous) && iconGlyph(start))) {
+      break;
+    }
     start = previous;
   }
   const glyphs: string[] = [];
   let source = '';
   let index = 0;
   for (let part: Node | null = start; part; part = part.nextSibling) {
-    if (part instanceof Text) {
-      if (part !== start && part.previousSibling instanceof Text) break;
-      if (part === node) index = glyphs.length;
+    if (isTextNode(part)) {
+      if (part !== start && isTextNode(part.previousSibling)) {
+        break;
+      }
+      if (part === node) {
+        index = glyphs.length;
+      }
       source += originalText(part);
     } else {
       const glyph = iconGlyph(part);
-      if (!glyph) break;
+      if (!glyph) {
+        break;
+      }
       glyphs.push(glyph);
       source += glyph;
     }
   }
   const translated = lookupInstantTranslation(source.trim(), lang);
-  if (!translated) return null;
+  if (!translated) {
+    return null;
+  }
   const full = preserveEdgeSpace(source, translated);
   let offset = 0;
   for (const [i, glyph] of glyphs.entries()) {
     const end = full.indexOf(glyph, offset);
-    if (end < 0) return null;
-    if (index === i) return full.slice(offset, end);
+    if (end < 0) {
+      return null;
+    }
+    if (index === i) {
+      return full.slice(offset, end);
+    }
     offset = end + glyph.length;
   }
   return full.slice(offset);
@@ -687,19 +838,31 @@ function translateIconRun(node: Text, lang: NonEnLang): string | null {
 function translateText(node: Text, lang: GuideLang, refresh = false): void {
   const current = node.data;
   const rendered = renderedText.get(node);
-  if (rendered === current && APPLIED_LANG.get(node) === lang && !refresh) return;
-  if (!current && rendered === undefined) return;
+  if (rendered === current && APPLIED_LANG.get(node) === lang && !refresh) {
+    return;
+  }
+  if (!current && rendered === undefined) {
+    return;
+  }
   const source = originalText(node);
-  if (lang === 'en' && rendered === undefined && !ORIGIN_TEXT.has(node)) return;
+  if (lang === 'en' && rendered === undefined && !ORIGIN_TEXT.has(node)) {
+    return;
+  }
   const trimmed = source.trim();
   const skip = shouldSkipText(trimmed);
   const hasIcon = lang !== 'en' && (iconGlyph(node.previousSibling) || iconGlyph(node.nextSibling));
-  if (rendered === undefined && skip && !hasIcon) return;
-  if (lang !== 'en' && isElementSkipped(node.parentElement)) return;
+  if (rendered === undefined && skip && !hasIcon) {
+    return;
+  }
+  if (lang !== 'en' && isElementSkipped(node.parentElement)) {
+    return;
+  }
   const fragment = hasIcon ? translateIconRun(node, lang) : null;
   const translated = lang === 'en' || skip || fragment !== null ? null : lookupInstantTranslation(trimmed, lang);
   const next = fragment ?? (translated ? preserveEdgeSpace(source, translated) : source);
-  if (current !== next) node.data = next;
+  if (current !== next) {
+    node.data = next;
+  }
   ORIGIN_TEXT.set(node, source);
   APPLIED_LANG.set(node, lang);
   renderedText.set(node, next);
@@ -713,7 +876,9 @@ let proximity: IntersectionObserver | undefined;
 let drainTimer: ReturnType<typeof setTimeout> | undefined;
 
 function watchChapters(): void {
-  if (proximity || typeof IntersectionObserver === 'undefined') return;
+  if (proximity || typeof IntersectionObserver === 'undefined') {
+    return;
+  }
   proximity = new IntersectionObserver(
     (entries) => {
       for (const entry of entries) {
@@ -721,7 +886,9 @@ function watchChapters(): void {
           distant.add(entry.target);
         } else {
           distant.delete(entry.target);
-          if (deferred.delete(entry.target)) applyPackToTree(entry.target, activeLang);
+          if (deferred.delete(entry.target)) {
+            applyPackToTree(entry.target, activeLang);
+          }
         }
       }
       skipped.clear();
@@ -738,11 +905,17 @@ function watchChapters(): void {
 
 function drainChapters(): void {
   const chapter = deferred.values().next().value;
-  if (!chapter) return;
+  if (!chapter) {
+    return;
+  }
   deferred.delete(chapter);
-  if (chapter.isConnected) applyPackToTree(chapter, activeLang);
+  if (chapter.isConnected) {
+    applyPackToTree(chapter, activeLang);
+  }
   skipped.clear();
-  if (deferred.size) drainTimer = setTimeout(drainChapters, 16);
+  if (deferred.size) {
+    drainTimer = setTimeout(drainChapters, 16);
+  }
 }
 
 // Split at the walkthrough's boundaries only. Keep the rest of the app,
@@ -752,10 +925,14 @@ function translatePage(lang: GuideLang): void {
   deferred.clear();
   const guide = document.getElementById('view-guide');
   const visit = (node: Node): void => {
-    if (node instanceof Element && guide && node.contains(guide)) {
-      if (node.matches(attrSelector)) translateAttributes(node, lang);
-      for (const child of node.childNodes) visit(child);
-    } else if (node instanceof Element && distant.has(node)) {
+    if (isElement(node) && guide && node.contains(guide)) {
+      if (node.matches(attrSelector)) {
+        translateAttributes(node, lang);
+      }
+      for (const child of node.childNodes) {
+        visit(child);
+      }
+    } else if (isElement(node) && distant.has(node)) {
       deferred.add(node);
     } else {
       applyPackToTree(node, lang);
@@ -765,20 +942,49 @@ function translatePage(lang: GuideLang): void {
   skipped.clear();
   // Complete offscreen content for Find and assistive technology even
   // when the reader never scrolls. A new selection replaces the queue.
-  if (deferred.size) drainTimer = setTimeout(drainChapters, 150);
+  if (deferred.size) {
+    drainTimer = setTimeout(drainChapters, 150);
+  }
 }
 
-function applyPackToTree(root: Node, lang: GuideLang): void {
-  if (root instanceof Text) {
-    translateText(root, lang);
+const textTreeFilter: NodeFilter = {
+  acceptNode(node: Node): number {
+    if (isElement(node)) {
+      if (skipTags.has(node.tagName) || node.matches(excluded)) {
+        return NodeFilter.FILTER_REJECT;
+      }
+
+      return NodeFilter.FILTER_SKIP;
+    }
+
+    return NodeFilter.FILTER_ACCEPT;
+  },
+};
+
+function applyPackToTree(root: Node, lang: GuideLang, refresh = true): void {
+  if (isTextNode(root)) {
+    translateText(root, lang, refresh);
     return;
   }
-  if (!(root instanceof Element)) return;
-  if (root instanceof HTMLElement && root.classList.contains('chapter') && root.lang !== lang) root.lang = lang;
-  const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
-  let node: Node | null;
-  while ((node = walker.nextNode())) translateText(node as Text, lang, true);
-  if (root.matches(attrSelector)) translateAttributes(root, lang);
+  if (!isElement(root)) {
+    return;
+  }
+  if (root.matches(excluded)) {
+    return;
+  }
+  if (isHtmlElement(root) && root.classList.contains('chapter') && root.lang !== lang) {
+    root.lang = lang;
+  }
+  if (!skipTags.has(root.tagName) && !(lang !== 'en' && isElementSkipped(root.parentElement))) {
+    const walker = document.createTreeWalker(root, NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT, textTreeFilter);
+    let node: Node | null;
+    while ((node = walker.nextNode())) {
+      translateText(node as Text, lang, refresh);
+    }
+  }
+  if (root.matches(attrSelector)) {
+    translateAttributes(root, lang);
+  }
   root.querySelectorAll(attrSelector).forEach((el) => translateAttributes(el, lang));
 }
 
@@ -787,15 +993,25 @@ function observeChanges(): void {
     const roots = new Set<Node>();
     const attributes = new Set<Element>();
     for (const record of records) {
-      if (record.type === 'attributes' && record.target instanceof Element) attributes.add(record.target);
-      else if (record.type === 'characterData') roots.add(record.target);
-      else for (const node of record.addedNodes) roots.add(node);
+      if (record.type === 'attributes' && isElement(record.target)) {
+        attributes.add(record.target);
+      } else if (record.type === 'characterData') {
+        roots.add(record.target);
+      } else {
+        for (const node of record.addedNodes) {
+          roots.add(node);
+        }
+      }
     }
     for (const root of roots) {
-      if (root.isConnected) applyPackToTree(root, activeLang);
+      if (root.isConnected) {
+        applyPackToTree(root, activeLang, false);
+      }
     }
     for (const el of attributes) {
-      if (el.isConnected) translateAttributes(el, activeLang);
+      if (el.isConnected) {
+        translateAttributes(el, activeLang);
+      }
     }
     // Discard only our own writes, before returning control to the app.
     skipped.clear();
@@ -823,28 +1039,36 @@ export function applyFullGuideTranslation(lang: GuideLang): void {
   const epoch = ++langEpoch;
 
   mutObserver?.disconnect();
-  if (lang !== 'en') materializePrefetchedPack(lang);
+  if (lang !== 'en') {
+    materializePrefetchedPack(lang);
+  }
   translatePage(lang);
-  const pending = !isLangPackLoaded(lang);
+  const pending = lang !== 'en' && (!isLangPackLoaded(lang) || !isPhraseDictLoaded());
   if (loadingPack !== pending) {
     loadingPack = pending;
     notifyBusy();
   }
-  if (lang === 'en') return;
+  if (lang === 'en') {
+    return;
+  }
   observeChanges();
 
-  // Revisit dictionary-only translations when the selected download completes.
-  if (!loadedPacks[lang]) {
-    void ensureLangPackLoaded(lang)
-      .then((pack) => {
-        if (pack && epoch === langEpoch && activeLang === lang) {
+  // Revisit dictionary-only translations when the lazy phrase dict or selected pack completes.
+  if (!loadedPacks[lang] || !isPhraseDictLoaded()) {
+    const loadPack = loadedPacks[lang] ? Promise.resolve(loadedPacks[lang]) : ensureLangPackLoaded(lang);
+
+    void Promise.all([ensureDictLoaded(), loadPack])
+      .then(([, pack]) => {
+        if ((pack || isPhraseDictLoaded()) && epoch === langEpoch && activeLang === lang) {
           mutObserver?.disconnect();
           translatePage(lang);
           observeChanges();
         }
       })
       .finally(() => {
-        if (epoch !== langEpoch) return;
+        if (epoch !== langEpoch) {
+          return;
+        }
         loadingPack = false;
         notifyBusy();
       });

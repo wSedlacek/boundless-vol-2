@@ -2,8 +2,9 @@ import { describe, expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { utilityList } from './tailwind';
-import { motion as motionRules } from '../tailwind/motion.mjs';
+import { motion as motionRules } from '../tailwind/motion.ts';
 import { dismissDialog, presentDialog } from '../src/lib/native-dialog';
+import { readGuideEngineSource } from './fixtures';
 
 describe('shared dialog motion', () => {
   test('dialog shells and backdrops appear together without waiting for transitions', () => {
@@ -18,7 +19,7 @@ describe('shared dialog motion', () => {
   });
 
   test('native and Bits UI dialogs use the shared motion rules', () => {
-    const engine = readFileSync(resolve(import.meta.dirname, '../src/lib/guide-engine.js'), 'utf8');
+    const engine = readGuideEngineSource();
     expect(engine).toContain('presentDialog(gm)');
     expect(engine).toContain('dismissDialog(modal');
     const wm = readFileSync(resolve(import.meta.dirname, '../src/components/WorldMapModal.svelte'), 'utf8');
@@ -54,7 +55,7 @@ describe('shared dialog motion', () => {
   });
 
   test('Escape follows the same exit as backdrop dismissal', () => {
-    const engine = readFileSync(resolve(import.meta.dirname, '../src/lib/guide-engine.js'), 'utf8');
+    const engine = readGuideEngineSource();
     const cancel = engine.slice(
       engine.indexOf("dlg.addEventListener('cancel'"),
       engine.indexOf("dlg.addEventListener('close'"),
@@ -71,7 +72,7 @@ describe('shared dialog motion', () => {
       querySelector: () => null,
       removeAttribute: () => undefined,
       hasAttribute: () => true,
-    } as unknown as HTMLElement;
+    };
     let count = 0;
     const finish = () => {
       count += 1;
@@ -79,11 +80,21 @@ describe('shared dialog motion', () => {
     dismissDialog(dialog, finish);
     presentDialog(dialog);
     completed.resolve();
-    await new Promise<void>((resolve) => setTimeout(resolve, 0));
+    await new Promise<void>((resolve) => {
+      queueMicrotask(resolve);
+    });
+    await new Promise<void>((resolve) => {
+      queueMicrotask(resolve);
+    });
     expect(count).toBe(0);
     dismissDialog(dialog, finish);
     dismissDialog(dialog, finish);
-    await new Promise<void>((resolve) => setTimeout(resolve, 0));
+    await new Promise<void>((resolve) => {
+      queueMicrotask(resolve);
+    });
+    await new Promise<void>((resolve) => {
+      queueMicrotask(resolve);
+    });
     expect(count).toBe(1);
   });
 
@@ -93,7 +104,7 @@ describe('shared dialog motion', () => {
       getAnimations: () => [{ transitionProperty: 'scale', finished: completed.promise }],
       querySelector: () => null,
       removeAttribute: () => undefined,
-    } as unknown as HTMLElement;
+    };
     let count = 0;
     const finish = () => {
       count += 1;
@@ -102,7 +113,12 @@ describe('shared dialog motion', () => {
     dismissDialog(dialog, finish, true);
     expect(count).toBe(1);
     completed.resolve();
-    await new Promise<void>((resolve) => setTimeout(resolve, 0));
+    await new Promise<void>((resolve) => {
+      queueMicrotask(resolve);
+    });
+    await new Promise<void>((resolve) => {
+      queueMicrotask(resolve);
+    });
     expect(count).toBe(1);
   });
 
@@ -111,7 +127,7 @@ describe('shared dialog motion', () => {
       getAnimations: () => [{ transitionProperty: 'color', finished: new Promise(() => {}) }],
       querySelector: () => null,
       removeAttribute: () => undefined,
-    } as unknown as HTMLElement;
+    };
     let closed = false;
     dismissDialog(dialog, () => {
       closed = true;

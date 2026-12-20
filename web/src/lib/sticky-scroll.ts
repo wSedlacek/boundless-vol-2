@@ -27,23 +27,23 @@ export interface StickyStopRoots {
 
 export function getEnclosingStickyBottom(
   el: StickyNodeLike | null | undefined,
-  getStyle: (node: StickyNodeLike) => StickyStyleLike = (n) => getComputedStyle(n as unknown as Element),
+  getStyle: (node: StickyNodeLike) => StickyStyleLike = (n) => getComputedStyle(n as Element),
   stopAt?: StickyStopRoots,
 ): number {
   if (el?.nodeType !== 1) {
     return 0;
   }
 
-  const body = stopAt
+  const body: StickyNodeLike | null | undefined = stopAt
     ? stopAt.body
     : typeof document !== 'undefined'
-      ? (document.body as unknown as StickyNodeLike)
+      ? document.body
       : null;
 
-  const docEl = stopAt
+  const docEl: StickyNodeLike | null | undefined = stopAt
     ? stopAt.documentElement
     : typeof document !== 'undefined'
-      ? (document.documentElement as unknown as StickyNodeLike)
+      ? document.documentElement
       : null;
 
   let maxBottom = 0;
@@ -99,7 +99,7 @@ export function getEnclosingStickyBottom(
 export function computeStickyHeaderOffset(
   topbarHeight: number,
   el?: StickyNodeLike | null,
-  getStyle: (node: StickyNodeLike) => StickyStyleLike = (n) => getComputedStyle(n as unknown as Element),
+  getStyle: (node: StickyNodeLike) => StickyStyleLike = (n) => getComputedStyle(n as Element),
   stopAt?: StickyStopRoots,
 ): number {
   const base = topbarHeight + STICKY_SCROLL_GAP;

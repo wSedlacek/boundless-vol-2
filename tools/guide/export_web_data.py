@@ -172,7 +172,15 @@ UI_EMOJI_MAP: dict[str, tuple[str, str]] = {
     '🪶': ('sparkle', 'ui-ic-amber'),
 }
 _UI_EMOJI_RE = re.compile('(' + '|'.join(re.escape(k) for k in UI_EMOJI_MAP) + ')\uFE0F?')
-_HTML_TAG_SPLIT_RE = re.compile(r'(<[^>]+>)')
+_HTML_TAG_SPLIT_RE = re.compile(r'(<(?:[^>"\']|"[^"]*"|\'[^\']*\')*>)')
+_HTML_ELEM_TAG_RE = re.compile(r'<(/?)([a-zA-Z0-9-]+)([^>]*)>')
+_HTML_VOID_TAGS = frozenset({
+    'img', 'br', 'hr', 'input', 'meta', 'link', 'source',
+    'col', 'area', 'base', 'embed', 'param', 'track', 'wbr',
+})
+_DIV_TOKEN_RE = re.compile(r'<div\b|</div>')
+_STACK_OPEN_RE = re.compile(r'<div class="(atlas-stack|bt-stack|ch-tail-beats)">')
+_CLASS_ATTR_RE = re.compile(r'\bclass="([^"]*)"')
 
 
 def replace_ui_emojis(html: str) -> str:
@@ -368,21 +376,19 @@ def build_map_lqip_json(pub_dir: Path, map_keys: list[str], workers: int) -> str
 
 def split_html_top_level(html: str) -> list[tuple[str, str]]:
     """Split an HTML fragment into its top-level element blocks [(tag_sig, full_html), ...]."""
-    tag_re = re.compile(r'<(/?)([a-zA-Z0-9-]+)([^>]*)>')
-    voids = {'img', 'br', 'hr', 'input', 'meta', 'link', 'source', 'col', 'area', 'base', 'embed', 'param', 'track', 'wbr'}
     blocks: list[tuple[str, str]] = []
     depth = 0
     start = None
     cur_sig = ''
-    for m in tag_re.finditer(html):
+    for m in _HTML_ELEM_TAG_RE.finditer(html):
         is_close = m.group(1) == '/'
         tag = m.group(2).lower()
         attrs = m.group(3)
-        self_close = attrs.rstrip().endswith('/') or tag in voids
+        self_close = attrs.rstrip().endswith('/') or tag in _HTML_VOID_TAGS
         if not is_close:
             if depth == 0:
                 start = m.start()
-                id_m = re.search(r'\bid="([^"]+)"', attrs)
+                id_m = ID_ATTR_RE.search(attrs)
                 cur_sig = f'{tag}#{id_m.group(1)}' if id_m else tag
             if not self_close:
                 depth += 1
@@ -396,18 +402,16 @@ def split_html_top_level(html: str) -> list[tuple[str, str]]:
 
 def _iter_top_level_spans(html: str) -> list[tuple[int, int, str, str]]:
     """Return exact `(start, end, tag, attrs)` spans of every top-level HTML element."""
-    tag_re = re.compile(r'<(/?)([a-zA-Z0-9-]+)([^>]*)>')
-    voids = {'img', 'br', 'hr', 'input', 'meta', 'link', 'source', 'col', 'area', 'base', 'embed', 'param', 'track', 'wbr'}
     spans: list[tuple[int, int, str, str]] = []
     depth = 0
     start: int | None = None
     cur_tag = ''
     cur_attrs = ''
-    for m in tag_re.finditer(html):
+    for m in _HTML_ELEM_TAG_RE.finditer(html):
         is_close = m.group(1) == '/'
         tag = m.group(2).lower()
         attrs = m.group(3)
-        self_close = attrs.rstrip().endswith('/') or (tag in voids)
+        self_close = attrs.rstrip().endswith('/') or (tag in _HTML_VOID_TAGS)
         if not is_close:
             if depth == 0:
                 if self_close:
@@ -436,12 +440,11 @@ def virtualize_atlas_stacks(sec_id: str, body_html: str, target_bytes: int = 480
     Returns `(shell_html, blocks_list, block_id_map)` where `block_id_map[anchorId] = f'{sec_id}:{idx}'`."""
     blocks: list[str] = []
     block_id_map: dict[str, str] = {}
-    div_re = re.compile(r'<div\b|</div>')
 
     def _classify_vblock_cards(b_html: str) -> str:
         kinds: list[str] = []
         for _st, _en, _tag, attrs in _iter_top_level_spans(b_html):
-            cm = re.search(r'\bclass="([^"]*)"', attrs)
+            cm = _CLASS_ATTR_RE.search(attrs)
             toks = set((cm.group(1) if cm else '').split())
             if 'diff-challenge' in toks:
                 continue
@@ -523,11 +526,10 @@ def virtualize_atlas_stacks(sec_id: str, body_html: str, target_bytes: int = 480
         return ''.join(slots)
 
     # Pass 1: Virtualize vertical flex stacks (.atlas-stack, .bt-stack, .ch-tail-beats)
-    stack_open_re = re.compile(r'<div class="(atlas-stack|bt-stack|ch-tail-beats)">')
     p1_out: list[str] = []
     pos = 0
     while True:
-        m = stack_open_re.search(body_html, pos)
+        m = _STACK_OPEN_RE.search(body_html, pos)
         if not m:
             p1_out.append(body_html[pos:])
             break
@@ -535,7 +537,7 @@ def virtualize_atlas_stacks(sec_id: str, body_html: str, target_bytes: int = 480
         scan = m.end()
         depth = 1
         end_inner = -1
-        for dm in div_re.finditer(body_html, scan):
+        for dm in _DIV_TOKEN_RE.finditer(body_html, scan):
             if dm.group(0) == '</div>':
                 depth -= 1
                 if depth == 0:
@@ -565,7 +567,7 @@ def virtualize_atlas_stacks(sec_id: str, body_html: str, target_bytes: int = 480
         p2_out.append(stage1[cursor:st])
         elem_html = stage1[st:en]
         cursor = en
-        cls_m = re.search(r'\bclass="([^"]*)"', attrs)
+        cls_m = _CLASS_ATTR_RE.search(attrs)
         cls_tokens = set((cls_m.group(1) if cls_m else '').split())
         if 'data-vb-sec=' in elem_html:
             p2_out.append(elem_html)
@@ -1096,17 +1098,25 @@ def unpack_snapshot(
         shutil.rmtree(gen_dir)
     gen_dir.mkdir(parents=True, exist_ok=True)
 
+    pub_root = pub_dir.resolve()
+    gen_root = gen_dir.resolve()
+
     with zipfile.ZipFile(snapshot_zip, 'r') as zf:
         for zi in zf.infolist():
             if zi.is_dir():
                 continue
             name = zi.filename
             if name.startswith('public/'):
-                dest = pub_dir / name[len('public/'):]
+                root = pub_root
+                rel = name[len('public/'):]
             elif name.startswith('generated/'):
-                dest = gen_dir / name[len('generated/'):]
+                root = gen_root
+                rel = name[len('generated/'):]
             else:
                 continue
+            dest = (root / rel).resolve()
+            if not dest.is_relative_to(root):
+                raise ValueError(f'Unsafe archive member path outside target directory: {name!r}')
             dest.parent.mkdir(parents=True, exist_ok=True)
             dest.write_bytes(zf.read(zi))
 

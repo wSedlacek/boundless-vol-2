@@ -1,30 +1,82 @@
+import { lockBodyScroll, unlockBodyScroll } from './modal-scroll';
+import { isHtmlElement } from './dom-guards';
+
+export interface DialogAnimationLike {
+  readonly transitionProperty?: string;
+  readonly finished: Promise<unknown>;
+}
+
+export interface DialogSurface {
+  getAnimations?: () => ReadonlyArray<DialogAnimationLike>;
+  querySelector?: (selector: string) => DialogSurface | null;
+  removeAttribute: (name: string) => void;
+  setAttribute?: (name: string, value: string) => void;
+  hasAttribute?: (name: string) => boolean;
+}
+
+export interface NativeDialogLike extends DialogSurface {
+  open?: boolean;
+  hidden?: boolean | string;
+  showModal?: () => void;
+  close?: () => void;
+  addEventListener?: (type: string, listener: () => void, options?: { once?: boolean }) => void;
+}
+
+interface DialogElementLike extends NativeDialogLike {
+  open: boolean;
+  showModal: () => void;
+  close: () => void;
+}
+
 // A new open invalidates the previous exit even if its finished promise
 // has already queued a microtask. CSS transitions reverse from live values.
-const exits = new WeakMap<HTMLElement, () => void>();
+const exits = new WeakMap<DialogSurface, () => void>();
+const openers = new WeakMap<DialogElementLike, HTMLElement>();
+const lockedDialogs = new WeakSet<NativeDialogLike>();
 
-const dialogShell = (dialog: HTMLElement) =>
-  dialog.querySelector(':scope > :is(.atlas-modal-inner,.gm-shell,.qr-modal-card)');
+const releaseDialogLockAndFocus = (el: NativeDialogLike): void => {
+  if (lockedDialogs.has(el)) {
+    lockedDialogs.delete(el);
+    unlockBodyScroll();
+  }
 
-export const presentDialog = (dialog: HTMLElement): void => {
-  exits.delete(dialog);
-  if (dialog.hasAttribute?.('data-present')) return;
-  dialog.setAttribute('data-present', '');
+  if (isDialogElement(el)) {
+    const opener = openers.get(el);
+    openers.delete(el);
+
+    if (opener && opener.isConnected && typeof opener.focus === 'function') {
+      opener.focus({ preventScroll: true });
+    }
+  }
 };
 
-export const dismissDialog = (dialog: HTMLElement, finish: () => void, immediate = false): void => {
+const dialogShell = (dialog: DialogSurface) =>
+  dialog.querySelector?.(':scope > :is(.atlas-modal-inner,.gm-shell,.qr-modal-card)') ?? null;
+
+export const presentDialog = (dialog: DialogSurface): void => {
+  exits.delete(dialog);
+  if (dialog.hasAttribute?.('data-present')) {
+    return;
+  }
+  dialog.setAttribute?.('data-present', '');
+};
+
+export const dismissDialog = (dialog: DialogSurface, finish: () => void, immediate = false): void => {
   if (immediate || !dialog.getAnimations) {
     exits.delete(dialog);
     dialog.removeAttribute('data-present');
     finish();
     return;
   }
-  if (exits.has(dialog)) return;
+  if (exits.has(dialog)) {
+    return;
+  }
   dialog.removeAttribute('data-present');
   const shell = dialogShell(dialog);
   const motion = [dialog, shell].flatMap(
     (element) =>
       element
-        ?.getAnimations()
+        ?.getAnimations?.()
         .filter(
           (animation) =>
             'transitionProperty' in animation &&
@@ -39,29 +91,48 @@ export const dismissDialog = (dialog: HTMLElement, finish: () => void, immediate
   }
   exits.set(dialog, finish);
   void Promise.allSettled(motion.map((animation) => animation.finished)).then(() => {
-    if (exits.get(dialog) !== finish) return;
+    if (exits.get(dialog) !== finish) {
+      return;
+    }
     exits.delete(dialog);
     finish();
   });
 };
 
-const isDialogElement = (el: HTMLElement): el is HTMLDialogElement =>
-  typeof (el as HTMLDialogElement).showModal === 'function' &&
-  typeof (el as HTMLDialogElement).close === 'function' &&
-  'open' in el;
+const isDialogElement = (el: NativeDialogLike): el is DialogElementLike =>
+  typeof el.showModal === 'function' && typeof el.close === 'function' && 'open' in el;
 
 /** Open a native <dialog> in the top layer (with a hidden= fallback). */
-export const openNativeDialog = (el: HTMLElement | null | undefined): void => {
+export const openNativeDialog = (el: NativeDialogLike | null | undefined): void => {
   if (!el) {
     return;
   }
 
   if (isDialogElement(el)) {
     if (!el.open) {
+      if (typeof document !== 'undefined' && isHtmlElement(document.activeElement)) {
+        openers.set(el, document.activeElement);
+      }
+
+      if (!lockedDialogs.has(el)) {
+        lockedDialogs.add(el);
+        lockBodyScroll();
+      }
+
+      if (typeof el.addEventListener === 'function') {
+        el.addEventListener(
+          'close',
+          () => {
+            releaseDialogLockAndFocus(el);
+          },
+          { once: true },
+        );
+      }
+
       try {
         el.showModal();
       } catch {
-        el.setAttribute('open', '');
+        el.setAttribute?.('open', '');
       }
     }
 
@@ -69,29 +140,39 @@ export const openNativeDialog = (el: HTMLElement | null | undefined): void => {
     return;
   }
 
+  if (el.hidden && !lockedDialogs.has(el)) {
+    lockedDialogs.add(el);
+    lockBodyScroll();
+  }
+
   el.hidden = false;
 };
 
 /** Close a native <dialog> (or legacy hidden backdrop). */
-export const closeNativeDialog = (el: HTMLElement | null | undefined): void => {
+export const closeNativeDialog = (el: NativeDialogLike | null | undefined): void => {
   if (!el) {
     return;
   }
 
   if (isDialogElement(el)) {
     if (el.open) {
-      dismissDialog(el, () => el.close());
+      dismissDialog(el, () => {
+        el.close();
+        releaseDialogLockAndFocus(el);
+      });
     } else {
       el.removeAttribute('open');
+      releaseDialogLockAndFocus(el);
     }
 
     return;
   }
 
   el.hidden = true;
+  releaseDialogLockAndFocus(el);
 };
 
-export const isNativeDialogOpen = (el: HTMLElement | null | undefined): boolean => {
+export const isNativeDialogOpen = (el: NativeDialogLike | null | undefined): boolean => {
   if (!el) {
     return false;
   }

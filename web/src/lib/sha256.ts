@@ -1,4 +1,3 @@
-import { required } from './required';
 // Streaming SHA-256 (FIPS 180-4)  -  zero dependencies, constant ~1 KB RAM for 500+ MB files.
 
 const K = new Uint32Array([
@@ -84,18 +83,18 @@ export class Sha256 {
 
   private compress(buf: Uint8Array, off: number): void {
     const { w } = this;
-    const block = new DataView(buf.buffer, buf.byteOffset + off, 64);
 
     for (let i = 0; i < 16; i++) {
-      w[i] = block.getUint32(i * 4);
+      const p = off + i * 4;
+      w[i] = ((buf[p] ?? 0) << 24) | ((buf[p + 1] ?? 0) << 16) | ((buf[p + 2] ?? 0) << 8) | (buf[p + 3] ?? 0);
     }
 
     for (let i = 16; i < 64; i++) {
-      const w15 = required(w[i - 15]);
+      const w15 = w[i - 15] ?? 0;
       const s0 = ((w15 >>> 7) | (w15 << 25)) ^ ((w15 >>> 18) | (w15 << 14)) ^ (w15 >>> 3);
-      const w2 = required(w[i - 2]);
+      const w2 = w[i - 2] ?? 0;
       const s1 = ((w2 >>> 17) | (w2 << 15)) ^ ((w2 >>> 19) | (w2 << 13)) ^ (w2 >>> 10);
-      w[i] = (required(w[i - 16]) + s0 + required(w[i - 7]) + s1) >>> 0;
+      w[i] = ((w[i - 16] ?? 0) + s0 + (w[i - 7] ?? 0) + s1) >>> 0;
     }
 
     let a = this.h0;
@@ -110,7 +109,7 @@ export class Sha256 {
     for (let i = 0; i < 64; i++) {
       const S1 = ((e >>> 6) | (e << 26)) ^ ((e >>> 11) | (e << 21)) ^ ((e >>> 25) | (e << 7));
       const ch = (e & f) ^ (~e & g);
-      const temp1 = (h + S1 + ch + required(K[i]) + required(w[i])) >>> 0;
+      const temp1 = (h + S1 + ch + (K[i] ?? 0) + (w[i] ?? 0)) >>> 0;
       const S0 = ((a >>> 2) | (a << 30)) ^ ((a >>> 13) | (a << 19)) ^ ((a >>> 22) | (a << 10));
       const maj = (a & b) ^ (a & c) ^ (b & c);
       const temp2 = (S0 + maj) >>> 0;

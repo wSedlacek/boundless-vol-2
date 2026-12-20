@@ -1,4 +1,4 @@
-import { Context, Data, Effect } from 'effect';
+import { Context, Data, Effect, Predicate } from 'effect';
 
 export class RequestTimeout extends Data.TaggedError('RequestTimeout') {}
 
@@ -27,7 +27,7 @@ function requestFailureMessage(cause: unknown): string {
     }
   }
 
-  if (cause == null) {
+  if (cause === null || cause === undefined) {
     return 'Request failed';
   }
 
@@ -67,8 +67,15 @@ export function request<A>(
 
         return read(response);
       },
-      catch: (cause) =>
-        cause instanceof RequestTimeout || cause instanceof RequestFailure ? cause : new RequestFailure({ cause }),
+      catch: (cause): RequestError => {
+        if (Predicate.isTagged(cause, 'RequestTimeout')) {
+          return cause as RequestTimeout;
+        }
+        if (Predicate.isTagged(cause, 'RequestFailure')) {
+          return cause as RequestFailure;
+        }
+        return new RequestFailure({ cause });
+      },
     }),
   );
 

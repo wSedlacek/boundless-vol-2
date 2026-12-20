@@ -1,10 +1,6 @@
 /**
- * Guide route helpers + sv-router navigation bridge.
- * Pathname selects the page; hash is reserved for in-page scroll anchors.
- * File-based routes live in `src/routes/` (see sv-router).
- *
- * main.ts supplies the initialized navigator to avoid a
- * generated → layout → guide-engine → router → generated cycle.
+ * Guide route helpers and sv-router bridge. Pathname selects the page; hash is for scroll anchors.
+ * main.ts registers the navigator to avoid a generated -> layout -> guide-engine -> router -> generated cycle.
  */
 import { t } from './i18n';
 import type { navigate as routerNavigate } from 'sv-router/generated';
@@ -62,14 +58,14 @@ export function getNavigator(): Navigator {
   }
   return routeNavigator;
 }
-let _programmaticNav = false;
+let _programmaticNavDepth = 0;
 
 export function registerNavigator(navigateTo: Navigator): void {
   routeNavigator = navigateTo;
 }
 
 export function isProgrammaticNav(): boolean {
-  return _programmaticNav;
+  return _programmaticNavDepth > 0;
 }
 
 function normalizePathname(pathname: string): string {
@@ -114,7 +110,9 @@ export function routeFromLegacyHash(rawHash: string, idMap?: Record<string, stri
     return { view: 'guide' };
   }
 
-  if (id.startsWith('zone-')) return { view: 'guide', anchor: id };
+  if (id.startsWith('zone-')) {
+    return { view: 'guide', anchor: id };
+  }
 
   if (id === 'vol2-dex' || id === 'view-dex') {
     return { view: 'dex' };
@@ -221,15 +219,15 @@ export function parseLocation(
   }
 
   if (parts[0] === 'methodology') {
-    return { view: 'methodology', anchor: hash.startsWith('methodology-') ? hash : hash || undefined };
+    return { view: 'methodology', anchor: hash || undefined };
   }
 
   if (parts[0] === 'credits') {
-    return { view: 'credits', anchor: hash.startsWith('credits-') ? hash : hash || undefined };
+    return { view: 'credits', anchor: hash || undefined };
   }
 
   if (parts[0] === 'features') {
-    return { view: 'features', anchor: hash.startsWith('features-') ? hash : hash || undefined };
+    return { view: 'features', anchor: hash || undefined };
   }
 
   if (parts[0] === 'tools') {
@@ -448,28 +446,42 @@ export function writeRoute(route: GuideRoute, opts: NavigateOpts = {}): void {
   // sv-router clears search/hash unless we pass them through.
   const search = keepSearch && location.search ? location.search : undefined;
   const viewTransition = opts.viewTransition ?? false;
-  _programmaticNav = true;
+  const navigateTo = getNavigator();
+  _programmaticNavDepth += 1;
   // The generated router is already loaded at boot. A second async import
   // can leave the old URL visible for a frame after a tool pane has changed.
-  const go = (navigateTo: Navigator) =>
-    navigateTo(path as never, {
+  const go = (nav: Navigator) =>
+    nav(path as never, {
       replace: opts.replace ?? false,
       search: search ?? '',
       hash,
       scrollToTop: false,
       viewTransition,
     });
-  const navigation = go(getNavigator());
-  void navigation.finally(() => {
+  let navigation: ReturnType<Navigator>;
+  try {
+    navigation = go(navigateTo);
+  } catch (error) {
+    _programmaticNavDepth = Math.max(0, _programmaticNavDepth - 1);
+    throw error;
+  }
+  const done = () => {
+    _programmaticNavDepth = Math.max(0, _programmaticNavDepth - 1);
+  };
+  const scheduleDone = () => {
     // Hold past navigate + a frame so afterLoad ignores the echo even when
     // hash-only warp sync races navigation (otherwise deliverRoute
     // re-seeks mid-scroll and map connection jumps look dead / land wrong).
-    queueMicrotask(() => {
-      requestAnimationFrame(() => {
-        _programmaticNav = false;
+    if ((typeof document !== 'undefined' && document.hidden) || typeof requestAnimationFrame !== 'function') {
+      setTimeout(done, 16);
+    } else {
+      queueMicrotask(() => {
+        requestAnimationFrame(done);
       });
-    });
-  });
+    }
+  };
+  // Handle both resolution and rejection in one microtask hop (avoiding unhandled rejections & extra ticks).
+  void navigation.then(scheduleDone, scheduleDone);
 }
 
 export function navigate(route: GuideRoute, opts: NavigateOpts = {}): GuideRoute {
@@ -550,12 +562,4 @@ export function isNonGuidePath(pathname?: string): boolean {
     head === 'credits' ||
     head === 'features'
   );
-}
-
-export function toolIdFromRoute(route: GuideRoute): ToolPageId | null {
-  return route.view === 'profile' ? route.tool || 'profile' : null;
-}
-
-export function refPageFromRoute(route: GuideRoute): string | null {
-  return route.view === 'ref' ? route.page || DEFAULT_REF_PAGE_ID : null;
 }

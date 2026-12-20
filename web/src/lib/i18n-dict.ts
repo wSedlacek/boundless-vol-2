@@ -3,10 +3,7 @@ import type { GuideLang } from './i18n';
 export type LangRow = Record<Exclude<GuideLang, 'en'>, string>;
 
 /**
- * Comprehensive built-in exact-phrase translation dictionary (FR, IT, ES, JA)
- * for instant 0ms offline localization of all Guide navigation, Walkthrough headings,
- * Reference Appendices, Pokédex, Trainer Profile, Damage Calc, PC Boxes,
- * Shiny Hunt, World Map, and 3DS Patcher chrome.
+ * Built-in exact-phrase translation dictionary (FR, IT, ES, JA) for offline guide chrome localization.
  * Keep the original casing of protected identifiers for the translation inventory.
  */
 export const PHRASE_DICT: Record<string, LangRow> = {
@@ -977,11 +974,162 @@ export const PHRASE_DICT: Record<string, LangRow> = {
   },
 };
 
+type NonEnGuideLang = Exclude<GuideLang, 'en'>;
+
+const PATTERN_FMT: {
+  readonly chapter: Readonly<Record<NonEnGuideLang, (n: string) => string>>;
+  readonly appendix: Readonly<Record<NonEnGuideLang, (x: string) => string>>;
+  readonly trainers: Readonly<Record<NonEnGuideLang, (n: string) => string>>;
+  readonly earned: Readonly<Record<NonEnGuideLang, (a: string, b: string) => string>>;
+  readonly arcs: Readonly<Record<NonEnGuideLang, (a: string, b: string) => string>>;
+  readonly all: Readonly<Record<NonEnGuideLang, (n: string) => string>>;
+  readonly special: Readonly<Record<NonEnGuideLang, (n: string) => string>>;
+  readonly unova: Readonly<Record<NonEnGuideLang, string>>;
+  readonly unovaLeague: Readonly<Record<NonEnGuideLang, string>>;
+  readonly johtoLeague: Readonly<Record<NonEnGuideLang, string>>;
+  readonly locations: Readonly<Record<NonEnGuideLang, (n: string) => string>>;
+  readonly moves: Readonly<Record<NonEnGuideLang, (n: string) => string>>;
+  readonly levelCap: Readonly<Record<NonEnGuideLang, (lv: string) => string>>;
+  readonly synced: Readonly<Record<NonEnGuideLang, (n: string) => string>>;
+  readonly switchLevel: Readonly<Record<NonEnGuideLang, (n: string) => string>>;
+  readonly building: Readonly<Record<NonEnGuideLang, (pct: string) => string>>;
+  readonly complete: Readonly<Record<NonEnGuideLang, (sz: string) => string>>;
+  readonly output: Readonly<Record<NonEnGuideLang, string>>;
+  readonly black2: Readonly<Record<NonEnGuideLang, string>>;
+  readonly verifiedVerb: Readonly<Record<NonEnGuideLang, string>>;
+  readonly trimmedSuffix: Readonly<Record<NonEnGuideLang, string>>;
+  readonly baseRomStep: Readonly<Record<NonEnGuideLang, (step: string) => string>>;
+  readonly boundlessPatchStep: Readonly<Record<NonEnGuideLang, (step: string) => string>>;
+  readonly trainerDossierHeader: Readonly<Record<NonEnGuideLang, string>>;
+  readonly stage: Readonly<Record<NonEnGuideLang, (n: string) => string>>;
+} = {
+  chapter: {
+    fr: (n) => `Chapitre ${n}`,
+    it: (n) => `Capitolo ${n}`,
+    es: (n) => `Capítulo ${n}`,
+    ja: (n) => `第${n}章`,
+  },
+  appendix: {
+    fr: (x) => `Annexe ${x}`,
+    it: (x) => `Appendice ${x}`,
+    es: (x) => `Apéndice ${x}`,
+    ja: (x) => `付録 ${x}`,
+  },
+  trainers: {
+    fr: (n) => `${n} Dresseurs`,
+    it: (n) => `${n} Allenatori`,
+    es: (n) => `${n} Entrenadores`,
+    ja: (n) => `トレーナー ${n}人`,
+  },
+  earned: {
+    fr: (a, b) => `${a} / ${b} obtenus`,
+    it: (a, b) => `${a} / ${b} ottenute`,
+    es: (a, b) => `${a} / ${b} obtenidas`,
+    ja: (a, b) => `${a} / ${b} 獲得`,
+  },
+  arcs: {
+    fr: (a, b) => `${a}/${b} Arcs`,
+    it: (a, b) => `${a}/${b} Archi`,
+    es: (a, b) => `${a}/${b} Arcos`,
+    ja: (a, b) => `${a}/${b} 章進行`,
+  },
+  all: {
+    fr: (n) => `Tous (${n})`,
+    it: (n) => `Tutti (${n})`,
+    es: (n) => `Todos (${n})`,
+    ja: (n) => `すべて (${n})`,
+  },
+  special: {
+    fr: (n) => `Spécial (${n})`,
+    it: (n) => `Speciali (${n})`,
+    es: (n) => `Especial (${n})`,
+    ja: (n) => `特別 (${n})`,
+  },
+  unova: { fr: 'Unys', it: 'Unima', es: 'Teselia', ja: 'イッシュ' },
+  unovaLeague: { fr: 'Ligue d’Unys', it: 'Lega di Unima', es: 'Liga de Teselia', ja: 'イッシュリーグ' },
+  johtoLeague: { fr: 'Ligue de Johto', it: 'Lega di Johto', es: 'Liga de Johto', ja: 'ジョウトリーグ' },
+  locations: {
+    fr: (n) => `${n} Lieu${n === '1' ? '' : 'x'}`,
+    it: (n) => `${n} Luog${n === '1' ? 'o' : 'hi'}`,
+    es: (n) => `${n} Ubicaci${n === '1' ? 'ón' : 'ones'}`,
+    ja: (n) => `${n}か所`,
+  },
+  moves: {
+    fr: (n) => `${n} Capacités`,
+    it: (n) => `${n} Mosse`,
+    es: (n) => `${n} Movimientos`,
+    ja: (n) => `技 ${n}種`,
+  },
+  levelCap: {
+    fr: (lv) => `Limite Niv. ${lv}`,
+    it: (lv) => `Limite Lv ${lv}`,
+    es: (lv) => `Límite Nv. ${lv}`,
+    ja: (lv) => `レベル上限 Lv.${lv}`,
+  },
+  synced: {
+    fr: (n) => `✓ ${n} synchronisés`,
+    it: (n) => `✓ ${n} sincronizzati`,
+    es: (n) => `✓ ${n} sincronizados`,
+    ja: (n) => `✓ ${n}件 同期済`,
+  },
+  switchLevel: {
+    fr: (n) => `Passer au Niveau ${n} →`,
+    it: (n) => `Passa al Livello ${n} →`,
+    es: (n) => `Cambiar a Nivel ${n} →`,
+    ja: (n) => `レベル${n}へ切替 →`,
+  },
+  building: {
+    fr: (pct) => `Génération ${pct} %`,
+    it: (pct) => `Creazione ${pct}%`,
+    es: (pct) => `Generando ${pct}%`,
+    ja: (pct) => `ビルド中 ${pct}%`,
+  },
+  complete: {
+    fr: (sz) => `Terminé · ${sz}`,
+    it: (sz) => `Completato · ${sz}`,
+    es: (sz) => `Completado · ${sz}`,
+    ja: (sz) => `完了 · ${sz}`,
+  },
+  output: { fr: 'Sortie', it: 'Output', es: 'Salida', ja: '出力' },
+  black2: { fr: 'Noir 2', it: 'Nero 2', es: 'Negro 2', ja: 'ブラック2' },
+  verifiedVerb: { fr: 'Vérifié :', it: 'Verificato:', es: 'Verificado:', ja: '検証済:' },
+  trimmedSuffix: {
+    fr: ' (Complété auto)',
+    it: ' (Auto-padded)',
+    es: ' (Relleno auto)',
+    ja: ' (自動パディング)',
+  },
+  baseRomStep: {
+    fr: (step) => `${step}. ROM Pokémon Noir 2 de base`,
+    it: (step) => `${step}. ROM base Pokémon Nero 2`,
+    es: (step) => `${step}. ROM base Pokémon Negro 2`,
+    ja: (step) => `${step}. ベース ポケットモンスター ブラック2 ROM`,
+  },
+  boundlessPatchStep: {
+    fr: (step) => `${step}. Patch Boundless Black 2 v1.1.0`,
+    it: (step) => `${step}. Patch Boundless Black 2 v1.1.0`,
+    es: (step) => `${step}. Parche Boundless Black 2 v1.1.0`,
+    ja: (step) => `${step}. Boundless Black 2 v1.1.0 パッチ`,
+  },
+  trainerDossierHeader: {
+    fr: 'DOSSIER DRESSEUR',
+    it: 'DOSSIER ALLENATORE',
+    es: 'DOSSIER ENTRENADOR',
+    ja: 'トレーナー詳細',
+  },
+  stage: {
+    fr: (n) => `ÉTAPE ${n}`,
+    it: (n) => `FASE ${n}`,
+    es: (n) => `ETAPA ${n}`,
+    ja: (n) => `ステージ ${n}`,
+  },
+};
+
 /**
  * Pattern-based instant offline translator for structured recurring game labels
  * (Chapters, Appendices, Counts, Generations, Level Caps, Badges, etc.).
  */
-export function translatePattern(raw: string, lang: Exclude<GuideLang, 'en'>): string | null {
+export function translatePattern(raw: string, lang: NonEnGuideLang): string | null {
   const s = raw.trim();
 
   if (!s) {
@@ -992,109 +1140,42 @@ export function translatePattern(raw: string, lang: Exclude<GuideLang, 'en'>): s
 
   // "Chapter N" or "Chapter N · ..."
   if ((m = /^Chapter\s+(\d+)$/i.exec(s))) {
-    const n = m[1];
-
-    return lang === 'fr'
-      ? `Chapitre ${n}`
-      : lang === 'it'
-        ? `Capitolo ${n}`
-        : lang === 'es'
-          ? `Capítulo ${n}`
-          : `第${n}章`;
+    return PATTERN_FMT.chapter[lang](m[1] ?? '');
   }
 
   // "Appendix X"
   if ((m = /^Appendix\s+([A-Z])$/i.exec(s))) {
-    const x = (m[1] ?? '').toUpperCase();
-
-    return lang === 'fr'
-      ? `Annexe ${x}`
-      : lang === 'it'
-        ? `Appendice ${x}`
-        : lang === 'es'
-          ? `Apéndice ${x}`
-          : `付録 ${x}`;
+    return PATTERN_FMT.appendix[lang]((m[1] ?? '').toUpperCase());
   }
 
   // "N Trainers"
   if ((m = /^(\d+)\s+Trainers$/i.exec(s))) {
-    const n = m[1];
-
-    return lang === 'fr'
-      ? `${n} Dresseurs`
-      : lang === 'it'
-        ? `${n} Allenatori`
-        : lang === 'es'
-          ? `${n} Entrenadores`
-          : `トレーナー ${n}人`;
+    return PATTERN_FMT.trainers[lang](m[1] ?? '');
   }
 
   // "N / 16 Earned"
   if ((m = /^(\d+)\s*\/\s*(\d+)\s+Earned$/i.exec(s))) {
-    const [, a, b] = m;
-
-    return lang === 'fr'
-      ? `${a} / ${b} obtenus`
-      : lang === 'it'
-        ? `${a} / ${b} ottenute`
-        : lang === 'es'
-          ? `${a} / ${b} obtenidas`
-          : `${a} / ${b} 獲得`;
+    return PATTERN_FMT.earned[lang](m[1] ?? '', m[2] ?? '');
   }
 
   // "N/21 Arcs"
   if ((m = /^(\d+)\s*\/\s*(\d+)\s+Arcs$/i.exec(s))) {
-    const [, a, b] = m;
-
-    return lang === 'fr'
-      ? `${a}/${b} Arcs`
-      : lang === 'it'
-        ? `${a}/${b} Archi`
-        : lang === 'es'
-          ? `${a}/${b} Arcos`
-          : `${a}/${b} 章進行`;
+    return PATTERN_FMT.arcs[lang](m[1] ?? '', m[2] ?? '');
   }
 
   // "All (69)"
   if ((m = /^All\s*\((\d+)\)$/i.exec(s))) {
-    const n = m[1];
-
-    return lang === 'fr'
-      ? `Tous (${n})`
-      : lang === 'it'
-        ? `Tutti (${n})`
-        : lang === 'es'
-          ? `Todos (${n})`
-          : `すべて (${n})`;
+    return PATTERN_FMT.all[lang](m[1] ?? '');
   }
 
   // "Special (9)"
   if ((m = /^Special\s*\((\d+)\)$/i.exec(s))) {
-    const n = m[1];
-
-    return lang === 'fr'
-      ? `Spécial (${n})`
-      : lang === 'it'
-        ? `Speciali (${n})`
-        : lang === 'es'
-          ? `Especial (${n})`
-          : `特別 (${n})`;
+    return PATTERN_FMT.special[lang](m[1] ?? '');
   }
 
   // "Unova (44)" / "Johto (28)"
   if ((m = /^(Unova|Johto)\s*\((\d+)\)$/i.exec(s))) {
-    const reg =
-      (m[1] ?? '').toLowerCase() === 'unova'
-        ? lang === 'fr'
-          ? 'Unys'
-          : lang === 'it'
-            ? 'Unima'
-            : lang === 'es'
-              ? 'Teselia'
-              : 'イッシュ'
-        : lang === 'ja'
-          ? 'ジョウト'
-          : 'Johto';
+    const reg = (m[1] ?? '').toLowerCase() === 'unova' ? PATTERN_FMT.unova[lang] : lang === 'ja' ? 'ジョウト' : 'Johto';
 
     return `${reg} (${m[2]})`;
   }
@@ -1102,22 +1183,7 @@ export function translatePattern(raw: string, lang: Exclude<GuideLang, 'en'>): s
   // "Unova League (X/8)" / "Johto League (X/8)"
   if ((m = /^(Unova|Johto)\s+League\s*\((\d+\/\d+)\)$/i.exec(s))) {
     const isU = (m[1] ?? '').toLowerCase() === 'unova';
-
-    const reg = isU
-      ? lang === 'fr'
-        ? 'Ligue d’Unys'
-        : lang === 'it'
-          ? 'Lega di Unima'
-          : lang === 'es'
-            ? 'Liga de Teselia'
-            : 'イッシュリーグ'
-      : lang === 'fr'
-        ? 'Ligue de Johto'
-        : lang === 'it'
-          ? 'Lega di Johto'
-          : lang === 'es'
-            ? 'Liga de Johto'
-            : 'ジョウトリーグ';
+    const reg = isU ? PATTERN_FMT.unovaLeague[lang] : PATTERN_FMT.johtoLeague[lang];
 
     return `${reg} (${m[2]})`;
   }
@@ -1144,15 +1210,7 @@ export function translatePattern(raw: string, lang: Exclude<GuideLang, 'en'>): s
 
   // "N Locations" / "1 Location"
   if ((m = /^(\d+)\s+Locations?$/i.exec(s))) {
-    const n = m[1];
-
-    return lang === 'fr'
-      ? `${n} Lieu${n === '1' ? '' : 'x'}`
-      : lang === 'it'
-        ? `${n} Luog${n === '1' ? 'o' : 'hi'}`
-        : lang === 'es'
-          ? `${n} Ubicaci${n === '1' ? 'ón' : 'ones'}`
-          : `${n}か所`;
+    return PATTERN_FMT.locations[lang](m[1] ?? '');
   }
 
   // "N Pokémon"
@@ -1164,28 +1222,12 @@ export function translatePattern(raw: string, lang: Exclude<GuideLang, 'en'>): s
 
   // "N Moves"
   if ((m = /^(\d+)\s+Moves$/i.exec(s))) {
-    const n = m[1];
-
-    return lang === 'fr'
-      ? `${n} Capacités`
-      : lang === 'it'
-        ? `${n} Mosse`
-        : lang === 'es'
-          ? `${n} Movimientos`
-          : `技 ${n}種`;
+    return PATTERN_FMT.moves[lang](m[1] ?? '');
   }
 
   // "Level Cap: Lv XX" / "Cap Lv XX"
   if ((m = /^Level Cap:\s*Lv\.?\s*(\d+)$/i.exec(s))) {
-    const lv = m[1];
-
-    return lang === 'fr'
-      ? `Limite Niv. ${lv}`
-      : lang === 'it'
-        ? `Limite Lv ${lv}`
-        : lang === 'es'
-          ? `Límite Nv. ${lv}`
-          : `レベル上限 Lv.${lv}`;
+    return PATTERN_FMT.levelCap[lang](m[1] ?? '');
   }
 
   // "(N Pokémon)"
@@ -1216,109 +1258,48 @@ export function translatePattern(raw: string, lang: Exclude<GuideLang, 'en'>): s
 
   // "✓ N synced"
   if ((m = /^✓\s*(\d+)\s+synced$/i.exec(s))) {
-    const n = m[1];
-
-    return lang === 'fr'
-      ? `✓ ${n} synchronisés`
-      : lang === 'it'
-        ? `✓ ${n} sincronizzati`
-        : lang === 'es'
-          ? `✓ ${n} sincronizados`
-          : `✓ ${n}件 同期済`;
+    return PATTERN_FMT.synced[lang](m[1] ?? '');
   }
 
   // "Switch to Level N →"
   if ((m = /^Switch to Level\s+(\d+)\s*→$/i.exec(s))) {
-    const n = m[1];
-
-    return lang === 'fr'
-      ? `Passer au Niveau ${n} →`
-      : lang === 'it'
-        ? `Passa al Livello ${n} →`
-        : lang === 'es'
-          ? `Cambiar a Nivel ${n} →`
-          : `レベル${n}へ切替 →`;
+    return PATTERN_FMT.switchLevel[lang](m[1] ?? '');
   }
 
   // "Building N%"
   if ((m = /^Building\s+(\d+)%$/i.exec(s))) {
-    const pct = m[1];
-
-    return lang === 'fr'
-      ? `Génération ${pct} %`
-      : lang === 'it'
-        ? `Creazione ${pct}%`
-        : lang === 'es'
-          ? `Generando ${pct}%`
-          : `ビルド中 ${pct}%`;
+    return PATTERN_FMT.building[lang](m[1] ?? '');
   }
 
   // "Complete · X MB"
   if ((m = /^Complete\s*·\s*(.+)$/i.exec(s))) {
-    const sz = m[1];
-
-    return lang === 'fr'
-      ? `Terminé · ${sz}`
-      : lang === 'it'
-        ? `Completato · ${sz}`
-        : lang === 'es'
-          ? `Completado · ${sz}`
-          : `完了 · ${sz}`;
+    return PATTERN_FMT.complete[lang](m[1] ?? '');
   }
 
   // "Delta X MB" / "Output X MB"
   if ((m = /^(Delta|Output)\s+([\d.,]+\s*(?:B|KB|MB|GB))$/i.exec(s))) {
     const isOut = (m[1] ?? '').toLowerCase() === 'output';
-
-    const lbl = isOut
-      ? lang === 'fr'
-        ? 'Sortie'
-        : lang === 'it'
-          ? 'Output'
-          : lang === 'es'
-            ? 'Salida'
-            : '出力'
-      : lang === 'ja'
-        ? '差分'
-        : 'Delta';
+    const lbl = isOut ? PATTERN_FMT.output[lang] : lang === 'ja' ? '差分' : 'Delta';
 
     return `${lbl} ${m[2]}`;
   }
 
   if ((m = /^Base:\s*(Black 2)\s*\(([^)]+)\)$/i.exec(s))) {
-    const name =
-      (m[1] ?? '').toLowerCase() === 'black 2'
-        ? lang === 'fr'
-          ? 'Noir 2'
-          : lang === 'it'
-            ? 'Nero 2'
-            : lang === 'es'
-              ? 'Negro 2'
-              : 'ブラック2'
-        : m[1];
-
+    const name = (m[1] ?? '').toLowerCase() === 'black 2' ? PATTERN_FMT.black2[lang] : m[1];
     const pfx = lang === 'ja' ? 'ベース:' : 'Base :';
 
     return lang === 'fr' ? `${pfx} ${name} (${m[2]})` : `${lang === 'ja' ? 'ベース' : 'Base'}: ${name} (${m[2]})`;
   }
 
   // "Verified <Name>" / "Verified <Name> (Trimmed Auto-Padded)"
-  if ((m = /^Verified\s+(.+?)(?:\s+\(Trimmed Auto-Padded\))?$/i.exec(s))) {
+  if (
+    (m = /^Verified\s+(.+?)(?:\s+\(Trimmed Auto-Padded\))?$/i.exec(s)) &&
+    !/^\(Trimmed Auto-Padded\)$/i.test(m[1] ?? '')
+  ) {
     const trimmed = /\(Trimmed Auto-Padded\)$/i.test(s);
     const what = (m[1] ?? '').trim();
-
-    const verb =
-      lang === 'fr' ? 'Vérifié :' : lang === 'it' ? 'Verificato:' : lang === 'es' ? 'Verificado:' : '検証済:';
-
-    const suf = trimmed
-      ? lang === 'fr'
-        ? ' (Complété auto)'
-        : lang === 'it'
-          ? ' (Auto-padded)'
-          : lang === 'es'
-            ? ' (Relleno auto)'
-            : ' (自動パディング)'
-      : '';
+    const verb = PATTERN_FMT.verifiedVerb[lang];
+    const suf = trimmed ? PATTERN_FMT.trimmedSuffix[lang] : '';
 
     return `${verb} ${what}${suf}`;
   }
@@ -1328,23 +1309,11 @@ export function translatePattern(raw: string, lang: Exclude<GuideLang, 'en'>): s
     const rest = (m[2] ?? '').trim();
 
     if (/^Base Pokémon Black 2 ROM$/i.test(rest)) {
-      return lang === 'fr'
-        ? `${step}. ROM Pokémon Noir 2 de base`
-        : lang === 'it'
-          ? `${step}. ROM base Pokémon Nero 2`
-          : lang === 'es'
-            ? `${step}. ROM base Pokémon Negro 2`
-            : `${step}. ベース ポケットモンスター ブラック2 ROM`;
+      return PATTERN_FMT.baseRomStep[lang](step);
     }
 
     if (/^Boundless Black 2 v1\.1\.0 Patch$/i.test(rest)) {
-      return lang === 'fr'
-        ? `${step}. Patch Boundless Black 2 v1.1.0`
-        : lang === 'it'
-          ? `${step}. Patch Boundless Black 2 v1.1.0`
-          : lang === 'es'
-            ? `${step}. Parche Boundless Black 2 v1.1.0`
-            : `${step}. Boundless Black 2 v1.1.0 パッチ`;
+      return PATTERN_FMT.boundlessPatchStep[lang](step);
     }
   }
 
@@ -1353,17 +1322,9 @@ export function translatePattern(raw: string, lang: Exclude<GuideLang, 'en'>): s
     const chRaw = m[1]?.trim() || '';
     const chTr = chRaw ? translatePattern(chRaw, lang) || chRaw : '';
     const fmt = (m[2] ?? '').toLowerCase();
+    const hdr = PATTERN_FMT.trainerDossierHeader[lang];
 
-    const hdr =
-      lang === 'fr'
-        ? 'DOSSIER DRESSEUR'
-        : lang === 'it'
-          ? 'DOSSIER ALLENATORE'
-          : lang === 'es'
-            ? 'DOSSIER ENTRENADOR'
-            : 'トレーナー詳細';
-
-    const fmtMap: Record<string, Record<Exclude<GuideLang, 'en'>, string>> = {
+    const fmtMap: Record<string, Record<NonEnGuideLang, string>> = {
       single: { fr: 'COMBAT SOLO', it: 'LOTTA IN SINGOLO', es: 'COMBATE INDIVIDUAL', ja: 'シングルバトル' },
       double: { fr: 'COMBAT DUO', it: 'LOTTA IN DOPPIO', es: 'COMBATE DOBLE', ja: 'ダブルバトル' },
       triple: { fr: 'COMBAT TRIO', it: 'LOTTA IN TRIPLO', es: 'COMBATE TRIPLE', ja: 'トリプルバトル' },
@@ -1377,9 +1338,7 @@ export function translatePattern(raw: string, lang: Exclude<GuideLang, 'en'>): s
 
   // "STAGE 5.4"
   if ((m = /^STAGE\s+([\d.]+)$/i.exec(s))) {
-    const n = m[1];
-
-    return lang === 'fr' ? `ÉTAPE ${n}` : lang === 'it' ? `FASE ${n}` : lang === 'es' ? `ETAPA ${n}` : `ステージ ${n}`;
+    return PATTERN_FMT.stage[lang](m[1] ?? '');
   }
 
   // "+Atk / −SpA" or "+Atk / −SpA · 1010"

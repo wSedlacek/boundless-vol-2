@@ -129,24 +129,38 @@ export function lanDiscoverUrl(mdnsHost = '', relayBaseUrl = LS_DEFAULT_RELAY_UR
   return `${base}/api/v1/lan/discover${mdns ? '?mdns=' + encodeURIComponent(mdns) : ''}`;
 }
 
-function normalizeDiscoveredDevice(raw: unknown): LanDiscoveredDevice | null {
+export interface RawLanDiscoveredDevice {
+  readonly ip?: string | null;
+  readonly port?: number | string | null;
+  readonly hostname?: string | null;
+  readonly wssUrl?: string | null;
+  readonly mdns?: string | null;
+  readonly lastSeenMs?: number | string | null;
+}
+
+export interface LanDiscoverPayload {
+  readonly ok?: boolean | null;
+  readonly devices?: ReadonlyArray<RawLanDiscoveredDevice | null | undefined> | null;
+  readonly matched?: RawLanDiscoveredDevice | null;
+}
+
+function normalizeDiscoveredDevice(raw: RawLanDiscoveredDevice | null | undefined): LanDiscoveredDevice | null {
   if (!raw || typeof raw !== 'object') {
     return null;
   }
 
-  const d = raw as Record<string, unknown>;
-  const ip = typeof d['ip'] === 'string' && isRfc1918Ipv4(d['ip']) ? d['ip'].trim() : '';
-  const portNum = Number(d['port']) || Number(LS_DEFAULT_PORT);
+  const ip = typeof raw.ip === 'string' && isRfc1918Ipv4(raw.ip) ? raw.ip.trim() : '';
+  const portNum = Number(raw.port) || Number(LS_DEFAULT_PORT);
   const port = Number.isInteger(portNum) && portNum > 0 && portNum <= 65_535 ? portNum : 8765;
 
   const hostname =
-    typeof d['hostname'] === 'string' && isLanTlsHost(d['hostname'])
-      ? d['hostname'].trim().toLowerCase()
+    typeof raw.hostname === 'string' && isLanTlsHost(raw.hostname)
+      ? raw.hostname.trim().toLowerCase()
       : ip
         ? formatLanTlsHost(ip)
         : '';
 
-  const rawWss = typeof d['wssUrl'] === 'string' ? d['wssUrl'].trim() : '';
+  const rawWss = typeof raw.wssUrl === 'string' ? raw.wssUrl.trim() : '';
 
   const wssUrl = rawWss
     ? resolveLiveSyncWsUrl(rawWss, { isHttps: true })
@@ -158,8 +172,8 @@ function normalizeDiscoveredDevice(raw: unknown): LanDiscoveredDevice | null {
     return null;
   }
 
-  const mdns = typeof d['mdns'] === 'string' ? extractMdnsHost(d['mdns']) || d['mdns'].trim().toLowerCase() : '';
-  const lastSeenMs = Number(d['lastSeenMs']) || 0;
+  const mdns = typeof raw.mdns === 'string' ? extractMdnsHost(raw.mdns) || raw.mdns.trim().toLowerCase() : '';
+  const lastSeenMs = Number(raw.lastSeenMs) || 0;
 
   return {
     ip: ip || parseLanTlsIp(wssUrl),
@@ -171,21 +185,25 @@ function normalizeDiscoveredDevice(raw: unknown): LanDiscoveredDevice | null {
   };
 }
 
-export function selectDiscoveredLanDevice(payload: unknown, preferredMdns = ''): LanDiscoveredDevice | null {
+export function selectDiscoveredLanDevice(
+  payload: LanDiscoverPayload | null | undefined,
+  preferredMdns = '',
+): LanDiscoveredDevice | null {
   if (!payload || typeof payload !== 'object') {
     return null;
   }
 
-  const obj = payload as Record<string, unknown>;
-
-  if (obj['ok'] === false) {
+  if (payload.ok === false) {
     return null;
   }
 
   const want = extractMdnsHost(preferredMdns);
 
-  const list = Array.isArray(obj['devices'])
-    ? obj['devices'].map(normalizeDiscoveredDevice).filter((x): x is LanDiscoveredDevice => x !== null)
+  const list = Array.isArray(payload.devices)
+    ? payload.devices.flatMap((entry) => {
+        const device = normalizeDiscoveredDevice(entry);
+        return device ? [device] : [];
+      })
     : [];
 
   if (want) {
@@ -196,7 +214,7 @@ export function selectDiscoveredLanDevice(payload: unknown, preferredMdns = ''):
     }
   }
 
-  const matched = normalizeDiscoveredDevice(obj['matched']);
+  const matched = normalizeDiscoveredDevice(payload.matched);
 
   if (matched) {
     return matched;

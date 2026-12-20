@@ -1,7 +1,12 @@
 import { createSubscriber } from 'svelte/reactivity';
 /** UI messages shared by the guide and companion. */
 
-import { applyFullGuideTranslation, onTranslateBusyChange, preloadLangPacks } from './i18n-content';
+import {
+  applyFullGuideTranslation,
+  onTranslateBusyChange,
+  onTranslationDataChange,
+  preloadLangPacks,
+} from './i18n-content';
 
 export { onTranslateBusyChange, preloadLangPacks };
 
@@ -383,6 +388,13 @@ export const DICT: Record<string, Record<GuideLang, string>> = {
     ja: 'イッシュ・ジョウト インタラクティブマップ',
   },
   'map.titleShort': { en: 'World Map', fr: 'Carte', it: 'Mappa', es: 'Mapa', ja: 'マップ' },
+  'map.search': {
+    en: 'Filter zone or TM…',
+    fr: 'Filtrer une zone ou CT…',
+    it: 'Filtra zona o MT…',
+    es: 'Filtrar zona o MT…',
+    ja: 'エリアや技マシンを絞り込む…',
+  },
   'map.explore': {
     en: 'Explore Area',
     fr: 'Explorer la zone',
@@ -590,7 +602,9 @@ function readSavedLang(): GuideLang {
         return saved;
       }
     }
-  } catch {}
+  } catch {
+    /* ignore storage error */
+  }
 
   return 'en';
 }
@@ -602,7 +616,9 @@ export function initLang(): GuideLang {
   const saved = readSavedLang();
   if (saved !== currentLang) {
     currentLang = saved;
-    for (const listener of listeners) listener(currentLang);
+    for (const listener of listeners) {
+      listener(currentLang);
+    }
   }
 
   if (typeof document !== 'undefined') {
@@ -619,7 +635,15 @@ export function initLang(): GuideLang {
 }
 
 // Svelte shares one listener across all mounted readers and releases it on teardown.
-const trackLanguage = createSubscriber((update) => onLangChange(update));
+const trackLanguage = createSubscriber((update) => {
+  const stopLang = onLangChange(update);
+  const stopData = onTranslationDataChange(update);
+
+  return () => {
+    stopLang();
+    stopData();
+  };
+});
 
 export function getLang(): GuideLang {
   trackLanguage();
@@ -635,7 +659,9 @@ export function setLang(lang: GuideLang): void {
 
   try {
     localStorage.setItem(LANG_KEY, lang);
-  } catch {}
+  } catch {
+    /* ignore storage error */
+  }
 
   if (typeof document !== 'undefined') {
     document.documentElement.lang = lang;

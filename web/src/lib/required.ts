@@ -3,7 +3,7 @@
  * through binary arithmetic or trusting an unchecked array index.
  */
 export function required<T>(value: T | undefined | null): T {
-  if (value == null) {
+  if (value === null || value === undefined) {
     throw new RangeError('Missing required entry');
   }
   return value;

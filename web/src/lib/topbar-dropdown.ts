@@ -10,11 +10,8 @@ export interface FixedDropdownPos {
 }
 
 /**
- * Computes viewport-fixed coordinates for a mobile topbar dropdown so it opens
- * beneath its trigger button with clear air below the header chrome
- * (left-aligned for left-half triggers like Reference, right-aligned for
- * right-half triggers like Starter & Difficulty), while clamping cleanly
- * inside the viewport margins.
+ * Viewport-fixed position for a mobile topbar dropdown beneath its trigger,
+ * left- or right-aligned by trigger half and clamped inside viewport margins.
  */
 export function computeTopMenuPosition(
   triggerRect: RectLike,

@@ -82,21 +82,73 @@ function indexAtlas() {
   const interiors = new Map<number, Array<{ zid: number; title: string }>>();
   for (const [id, meta] of Object.entries(MAPS_META)) {
     const zid = Number(id);
-    if (!Number.isFinite(zid)) continue;
+    if (!Number.isFinite(zid)) {
+      continue;
+    }
     const title = norm(meta.t);
-    if (meta.pz != null) {
+    if (meta.pz !== null && meta.pz !== undefined) {
       const parent = Number(meta.pz);
       const children = interiors.get(parent) ?? [];
       children.push({ zid, title });
       interiors.set(parent, children);
     } else if (title) {
-      const base = title.split(/\s*[ - –(]/)[0]?.trim() || title;
+      const base = title.split(/\s*(?:\(|\u2014|\u2013|\s-\s)/u)[0]?.trim() || title;
       parents.push({ zid, title, base });
     }
   }
   return { parents, interiors };
 }
 let atlas: ReturnType<typeof indexAtlas> | undefined;
+const ensureAtlas = (): ReturnType<typeof indexAtlas> | null => {
+  if (!atlas) {
+    const loaded = indexAtlas();
+    if (!loaded.parents.length) {
+      return null;
+    }
+    atlas = loaded;
+  }
+  return atlas;
+};
+
+/** Prefer exact / qualified top-level atlas title matches (e.g. "Relic Passage (Driftveil)" -> 504) before stripping "(...)". */
+const findQualifiedAtlasZid = (fullLabel: string): number | null => {
+  const want = norm(fullLabel);
+  if (!want) {
+    return null;
+  }
+  const idx = ensureAtlas();
+  if (!idx) {
+    return null;
+  }
+  let exactBest: number | null = null;
+  let prefixBest: { zid: number; len: number } | null = null;
+  const hasParen = want.includes('(');
+
+  for (const { zid: n, title } of idx.parents) {
+    if (title === want) {
+      if (
+        exactBest === null ||
+        (n < 90_000 && exactBest >= 90_000) ||
+        (n < exactBest && n < 90_000 === exactBest < 90_000)
+      ) {
+        exactBest = n;
+      }
+      continue;
+    }
+    if (hasParen && title.startsWith(want)) {
+      if (
+        !prefixBest ||
+        (n < 90_000 && prefixBest.zid >= 90_000) ||
+        (n < 90_000 === prefixBest.zid < 90_000 && title.length < prefixBest.len)
+      ) {
+        prefixBest = { zid: n, len: title.length };
+      }
+    }
+  }
+
+  return exactBest ?? prefixBest?.zid ?? null;
+};
+
 const findParentZid = (parentLabel: string): number | null => {
   const want = norm(parentLabel);
 
@@ -104,13 +156,12 @@ const findParentZid = (parentLabel: string): number | null => {
     return null;
   }
 
-  if (!atlas) {
-    const loaded = indexAtlas();
-    if (!loaded.parents.length) return null;
-    atlas = loaded;
+  const idx = ensureAtlas();
+  if (!idx) {
+    return null;
   }
   let best: { zid: number; len: number; exact: boolean } | null = null;
-  for (const { zid: n, base, title } of atlas.parents) {
+  for (const { zid: n, base, title } of idx.parents) {
     const exact = base === want || title === want;
     const hit = exact || base.startsWith(want) || title.startsWith(want) || want.startsWith(base);
 
@@ -165,19 +216,24 @@ export const resolveWhereMapTarget = (locText: string): WhereMapTarget | null =>
     return curated;
   }
 
+  const directZid = findQualifiedAtlasZid(raw);
+  if (directZid !== null) {
+    return { mode: 'atlas', zid: directZid };
+  }
+
   const m = raw.match(/^(.+?)\s*\((.+)\)\s*$/u);
   const parent = (m?.[1] || raw).trim();
   const detail = (m?.[2] || '').trim();
   const parentZid = findParentZid(parent);
 
-  if (parentZid == null) {
+  if (parentZid === null || parentZid === undefined) {
     return null;
   }
 
   if (detail) {
     const intZid = findInteriorUnder(parentZid, detail);
 
-    if (intZid != null) {
+    if (intZid !== null && intZid !== undefined) {
       return { mode: 'interior', zid: intZid };
     }
   }
@@ -244,7 +300,9 @@ const wireValueEl = (el: HTMLElement, target: WhereMapTarget): void => {
 export function grottoMapTarget(id: number) {
   for (const [zone, ids] of Object.entries(ZONE_TO_GROTTO_IDS)) {
     const ordinal = ids.indexOf(id);
-    if (ordinal !== -1) return { zid: Number(zone.slice(5)), ordinal };
+    if (ordinal !== -1) {
+      return { zid: Number(zone.slice(5)), ordinal };
+    }
   }
   return null;
 }
@@ -253,10 +311,14 @@ export function addGrottoLinks(root: ParentNode) {
   let count = 0;
   for (const card of root.querySelectorAll<HTMLElement>('.grotto-card[id]')) {
     const actions = card.querySelector('.gr-hdr-r');
-    if (!actions || actions.querySelector('[data-where-map]')) continue;
+    if (!actions || actions.querySelector('[data-where-map]')) {
+      continue;
+    }
     const id = Number(card.id.slice('grotto-'.length));
     const target = grottoMapTarget(id);
-    if (!target) continue;
+    if (!target) {
+      continue;
+    }
     const button = document.createElement('button');
     button.type = 'button';
     button.className = 'gr-map';
@@ -284,11 +346,32 @@ export function addGrottoLinks(root: ParentNode) {
 export const upgradeWhereMapLinks = async (
   root: ParentNode | Document | null | undefined = document,
 ): Promise<number> => {
-  if (!root) return 0;
+  if (!root) {
+    return 0;
+  }
   let count = addGrottoLinks(root);
-  if (!root.querySelector('.gp-claim-row, .trc-loc, .tr-loc')) return count;
+  if (!root.querySelector('.gp-claim-row, .trc-loc, .tr-loc, .where-map-link[data-where-map]')) {
+    return count;
+  }
 
   await ensureCoreLoaded();
+
+  // Reconcile pre-baked atlas links whose label exactly matches a more specific top-level zone
+  // (e.g., "Relic Passage (Driftveil)" baked as Driftveil City 96 -> Relic Passage (Driftveil) 504).
+  for (const link of root.querySelectorAll<HTMLElement>('.where-map-link[data-where-map]')) {
+    const cur = parseWhereMapAttr(link.dataset['whereMap']);
+    if (!cur || cur.mode !== 'atlas') {
+      continue;
+    }
+    const exactZid = findQualifiedAtlasZid(link.textContent || '');
+    if (exactZid !== null && exactZid !== cur.zid) {
+      link.dataset['whereMap'] = whereMapAttr({ mode: 'atlas', zid: exactZid });
+      if (link.hasAttribute('onclick')) {
+        link.setAttribute('onclick', `event.stopPropagation();openAtlasZoomByZid(${exactZid},'')`);
+      }
+      count += 1;
+    }
+  }
 
   for (const row of root.querySelectorAll<HTMLElement>('.gp-claim-row')) {
     const keyEl = row.querySelector('.gp-claim-k');

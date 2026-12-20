@@ -7,7 +7,6 @@
   import { Spinner } from '$lib/components/ui/spinner';
   import * as Tabs from '$lib/components/ui/tabs';
   import { Progress } from '$lib/components/ui/progress';
-  import * as Tooltip from '$lib/components/ui/tooltip';
   import { cachedRead } from '$lib/guide-query';
   import { decodeImage } from '$lib/image-effects';
   import { json } from '$lib/requests';
@@ -17,6 +16,7 @@
   import { Button } from '$lib/components/ui/button';
 
   import { onMount } from 'svelte';
+  import type { Attachment } from 'svelte/attachments';
   import { loadWorldMap } from '../lib/extras-data';
   import type { WorldMapDataset, WorldMapNode } from '../lib/extras-data';
   import { getTrainers, loadCore, loadDexIndex, DEX_IDX } from '../lib/data';
@@ -28,6 +28,8 @@
   import { activateReusedMarkup, loadEncounterCards, loadZoneParts } from '../lib/zone-content';
   import type { ZoneParts } from '../lib/zone-content';
   import { lockBodyScroll, unlockBodyScroll } from '$lib/modal-scroll';
+  import { required } from '$lib/required';
+  import { isSet } from '$lib/dom-guards';
 
   type DrawerTab = 'wild' | 'trainers' | 'items';
 
@@ -41,35 +43,52 @@
   // Phones get the /map page instead of the modal
   const MOBILE_MQ = '(max-width: 720px)';
 
-  let open = $state(false);
+  let modalOpen = $state(false);
+  const open = $derived(isPage ? appState.view === 'map' : modalOpen);
   let loading = $state(false);
   let preparing = $state(false);
   let failed = $state(false);
   type Region = 'unova' | 'johto';
   let dataset = $state.raw<WorldMapDataset | null>(null);
-  let region = $state<'unova' | 'johto'>('unova');
+  let modalRegion = $state<Region>('unova');
+  const region = $derived<Region>(isPage ? (appState.mapRegion === 'johto' ? 'johto' : 'unova') : modalRegion);
   let selectedId = $state<string | null>(null);
   let hoveredId = $state<string | null>(null);
   let query = $state('');
   let activeTab = $state<DrawerTab>('wild');
   let preferredTab: DrawerTab = 'wild';
-  let drawerScrollEl: HTMLDivElement | null = $state(null);
-  let canvasWrapEl: HTMLDivElement | null = $state(null);
+  let drawerScrollEl: HTMLDivElement | null = null;
+  let canvasWrapEl: HTMLDivElement | null = null;
+  let modalContentEl = $state<HTMLDivElement | null>(null);
 
   // Mobile: details live in a bottom sheet over the full-screen map (peek ↔ expanded)
-  let sheetOpen = $state(false);
+  let sheetExpanded = $state(false);
+  const sheetOpen = $derived(open && sheetExpanded);
+
+  const trackDrawerScroll: Attachment<HTMLDivElement> = (node) => {
+    drawerScrollEl = node;
+
+    return () => {
+      if (drawerScrollEl === node) {
+        drawerScrollEl = null;
+      }
+    };
+  };
 
   /** Vertical swipe on the sheet's handle/header opens (up) or collapses (down) it.
    *  Ignores swipes that start inside the scrolling body or on a button, so taps still work. */
-  function sheetSwipe(node: HTMLElement) {
+  const sheetSwipe: Attachment<HTMLElement> = (node) => {
     let tracking = false;
     let x0 = 0;
     let y0 = 0;
 
     const start = (e: TouchEvent) => {
-      const t = e.target as HTMLElement;
+      const target = e.target as HTMLElement;
 
-      if (t.closest('.wm-dr-scroll') || (t.closest('button, a, input') && !t.closest('.wm-sheet-handle'))) {
+      if (
+        target.closest('.wm-dr-scroll') ||
+        (target.closest('button, a, input') && !target.closest('.wm-sheet-handle'))
+      ) {
         tracking = false;
 
         return;
@@ -99,25 +118,37 @@
         return;
       }
 
-      sheetOpen = dy < 0;
+      sheetExpanded = dy < 0;
     };
 
     node.addEventListener('touchstart', start, { passive: true });
     node.addEventListener('touchend', end, { passive: true });
 
-    return {
-      destroy() {
-        node.removeEventListener('touchstart', start);
-        node.removeEventListener('touchend', end);
-      },
+    return () => {
+      node.removeEventListener('touchstart', start);
+      node.removeEventListener('touchend', end);
     };
-  }
+  };
 
   const w = () => window as any;
 
   let viewportLocked = false;
 
   function openMap(initialRegion?: 'unova' | 'johto') {
+    if (!isPage && appState.view === 'map') {
+      if (initialRegion) {
+        appState.mapRegion = initialRegion;
+      }
+
+      const viewMap = document.getElementById('view-map');
+      viewMap?.scrollIntoView({ behavior: scrollBehavior(), block: 'start' });
+      (viewMap?.querySelector<HTMLElement>('button, [tabindex="0"], input, a') ?? viewMap)?.focus({
+        preventScroll: true,
+      });
+
+      return;
+    }
+
     if (!isPage && window.matchMedia?.(MOBILE_MQ).matches) {
       if (initialRegion) {
         appState.mapRegion = initialRegion;
@@ -133,16 +164,16 @@
     }
 
     if (isPage) {
-      open = true;
-
       return;
     }
 
-    if (!open) {
+    if (!modalOpen) {
       preparing = true;
     }
-    open = true;
-    if (!viewportLocked) lockBodyScroll();
+    modalOpen = true;
+    if (!viewportLocked) {
+      lockBodyScroll();
+    }
     viewportLocked = true;
     appState.mapOpen = true;
   }
@@ -176,53 +207,27 @@
   );
 
   function closeMap() {
-    if (isPage) {
+    if (isPage || !modalOpen) {
       return;
     }
 
-    if (!open) {
-      return;
-    }
-
-    open = false;
+    modalOpen = false;
     appState.mapOpen = false;
   }
 
   function releaseMapViewport() {
-    if (!viewportLocked) return;
+    if (!viewportLocked) {
+      return;
+    }
     viewportLocked = false;
-    sheetOpen = false;
+    sheetExpanded = false;
     unlockBodyScroll();
   }
 
-  // Page mode: live while the /map view is active; follows region requests (e.g. TOC expand → Unova)
-  $effect(() => {
-    if (!isPage) {
-      return;
-    }
-
-    const active = appState.view === 'map';
-    open = active;
-
-    if (!active) {
-      sheetOpen = false;
-
-      return;
-    }
-
-    const want = appState.mapRegion;
-
-    if ((want === 'unova' || want === 'johto') && want !== region) {
-      if (dataset) {
-        switchRegion(want);
-      } else {
-        region = want;
-      }
-    }
-  });
-
   function selectNode(nd: WorldMapNode, part: number | null = null) {
-    if (selectedId !== nd.id) details = landingDetails.get(nd);
+    if (activeNodeId !== nd.id) {
+      details = landingDetails.get(nd);
+    }
     selectedId = nd.id;
     selPart = part;
     // A fallback for an empty tab only applies to this location.
@@ -241,10 +246,11 @@
   function switchRegion(next: 'unova' | 'johto') {
     hoveredId = null;
     hovPart = null;
-    region = next;
 
     if (isPage) {
       appState.mapRegion = next;
+    } else {
+      modalRegion = next;
     }
 
     const first = dataset?.regions[next].nodes[0];
@@ -266,38 +272,32 @@
       };
     }
 
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && open) {
-        closeMap();
-      }
-    };
-
-    window.addEventListener('keydown', onKey);
-
     return () => {
       releaseMapViewport();
-      window.removeEventListener('keydown', onKey);
     };
   });
 
   function getCaughtSpeciesSet(): Set<number> {
     void appState.trkVersion;
-    const set = new Set<number>();
     const pfApi = w().BB2Profile;
 
     if (pfApi && typeof pfApi.getProgressBreakdown === 'function') {
       const pb = pfApi.getProgressBreakdown();
 
-      if (pb && pb.caughtSet instanceof Set) {
+      if (pb && isSet<number>(pb.caughtSet)) {
         return pb.caughtSet;
       }
     }
 
+    const caughtIds: Array<number> = [];
+
     for (const entry of DEX_IDX) {
-      if (isTrk(`mon:${entry.i}`)) set.add(entry.d);
+      if (isTrk(`mon:${entry.i}`)) {
+        caughtIds.push(entry.d);
+      }
     }
 
-    return set;
+    return new Set(caughtIds);
   }
 
   function nodeProgress(nd: WorldMapNode, caught: Set<number>) {
@@ -354,7 +354,6 @@
 
   // Static & legendary encounters per location (from the Pokédex's "⭐ …  -  Static" entries)
   let statics = $derived(regData ? staticsByNode(regData.nodes) : new Map<string, Array<MapStatic>>());
-  let selStatics = $derived(selectedId ? (statics.get(selectedId) ?? []) : []);
 
   function staticCaught(st: MapStatic): boolean {
     void appState.trkVersion;
@@ -368,19 +367,11 @@
     return open ? getCaughtSpeciesSet() : new Set<number>();
   });
 
-  let nodeById = $derived.by(() => {
-    const map = new Map<string, WorldMapNode>();
+  let nodeById = $derived(new Map(regData ? regData.nodes.map((n) => [n.id, n] as const) : []));
 
-    if (regData) {
-      for (const n of regData.nodes) {
-        map.set(n.id, n);
-      }
-    }
-
-    return map;
-  });
-
-  let selectedNode = $derived(selectedId ? nodeById.get(selectedId) || null : null);
+  let selectedNode = $derived((selectedId ? nodeById.get(selectedId) : null) ?? regData?.nodes[0] ?? null);
+  let activeNodeId = $derived(selectedNode?.id ?? null);
+  let selStatics = $derived(activeNodeId ? (statics.get(activeNodeId) ?? []) : []);
   let hoveredNode = $derived(hoveredId ? nodeById.get(hoveredId) || null : null);
 
   let matchedIds = $derived.by(() => {
@@ -394,11 +385,13 @@
       return new Set(regData.nodes.map((n) => n.id));
     }
 
-    return new Set(
-      regData.nodes
-        .filter((n) => n.name.toLowerCase().includes(q) || n.tms.some((tm) => tm.toLowerCase().includes(q)))
-        .map((n) => n.id),
-    );
+    const matched = new Set<string>();
+    for (const n of regData.nodes) {
+      if (n.name.toLowerCase().includes(q) || n.tms.some((tm) => tm.toLowerCase().includes(q))) {
+        matched.add(n.id);
+      }
+    }
+    return matched;
   });
 
   // Paint selected & hovered nodes last so their labels never collide underneath neighboring cities
@@ -411,7 +404,7 @@
     const elevated: Array<WorldMapNode> = [];
 
     for (const n of regData.nodes) {
-      if (n.id === selectedId || n.id === hoveredId) {
+      if (n.id === activeNodeId || n.id === hoveredId) {
         elevated.push(n);
       } else {
         normal.push(n);
@@ -441,7 +434,7 @@
   // ── In-game Town Map hit grid + red selected state ─────────────────────────
   // Selected-state colors come straight from the town-map OBJ palette (a/0/8/4 #2):
   // The game swaps the teal town center / green landmark fill for these reds
-  // (cells 4→5, 20→21, 23→24 in a/0/8/4 #12).
+  // (cells 4 to 5, 20 to 21, 23 to 24 in a/0/8/4 #12).
   const SEL_RED: [number, number, number] = [255, 32, 65];
   const SEL_RED_LIGHT: [number, number, number] = [255, 115, 65];
 
@@ -452,7 +445,7 @@
     '0,132,66': SEL_RED, // Landmark square fill
   };
 
-  // Route pixels: orange line ramp → the palette's red ramp (a/0/8/4 #2 pal 1–2)
+  // Route pixels: orange line ramp to the palette's red ramp (a/0/8/4 #2 pal 1–2)
   const ROUTE_RECOLOR: Record<string, [number, number, number]> = {
     '255,189,49': SEL_RED,
     '214,165,57': [222, 49, 32],
@@ -538,7 +531,9 @@
           c.width = img.naturalWidth;
           c.height = img.naturalHeight;
           const ctx = c.getContext('2d');
-          if (!ctx) throw new Error(t('error.canvas'));
+          if (!ctx) {
+            throw new Error(t('error.canvas'));
+          }
           ctx.drawImage(img, 0, 0);
           return ctx.getImageData(0, 0, c.width, c.height);
         }),
@@ -549,7 +544,9 @@
   // Keep the current region interactive while the other region warms in the background.
   const prepareRegion = Effect.fn('WorldMap.prepareRegion')(function* (target: Region) {
     const rd = dataset?.regions[target];
-    if (!rd?.hit || !rd.overlay || regions[target]) return;
+    if (!rd?.hit || !rd.overlay || regions[target]) {
+      return;
+    }
     const [grid, pixels] = yield* Effect.all([loadHit(rd.hit), loadOverlayPixels(rd.overlay)], parallel);
     regions = { ...regions, [target]: { grid, pixels } };
   });
@@ -582,12 +579,14 @@
     return k === -1 ? null : k;
   }
 
-  const highlights = new WeakMap<TownMapHit, Map<number, string>>();
+  const highlights = new WeakMap<TownMapHit, Record<number, string>>();
   /** Recolor one highlight group of the overlay into the game's red selected state */
   function groupArt(h: TownMapHit, px: ImageData, group: number): string | null {
-    const cache = highlights.get(h) ?? new Map<number, string>();
-    const cached = cache.get(group);
-    if (cached) return cached;
+    const cache = highlights.get(h) ?? (Object.create(null) as Record<number, string>);
+    const cached = cache[group];
+    if (cached) {
+      return cached;
+    }
     const out = new ImageData(px.width, px.height);
     const src = px.data;
     const dst = out.data;
@@ -627,21 +626,21 @@
     c.getContext('2d')?.putImageData(out, 0, 0);
 
     const art = c.toDataURL();
-    cache.set(group, art);
+    cache[group] = art;
     highlights.set(h, cache);
     return art;
   }
 
-  let selPartIdx = $derived(hitGrid ? (selPart ?? primaryPart(hitGrid, selectedId)) : null);
+  let selPartIdx = $derived(hitGrid ? (selPart ?? primaryPart(hitGrid, activeNodeId)) : null);
   let hovPartIdx = $derived(hitGrid && hoveredId ? (hovPart ?? primaryPart(hitGrid, hoveredId)) : null);
-  let selGroup = $derived(hitGrid && selPartIdx != null ? (hitGrid.parts[selPartIdx]?.g ?? null) : null);
-  let hovGroup = $derived(hitGrid && hovPartIdx != null ? (hitGrid.parts[hovPartIdx]?.g ?? null) : null);
+  let selGroup = $derived(hitGrid && selPartIdx !== null ? (hitGrid.parts[selPartIdx]?.g ?? null) : null);
+  let hovGroup = $derived(hitGrid && hovPartIdx !== null ? (hitGrid.parts[hovPartIdx]?.g ?? null) : null);
 
   const selArt = $derived(
-    hitGrid && overlayPixels && selGroup != null ? groupArt(hitGrid, overlayPixels, selGroup) : null,
+    hitGrid && overlayPixels && selGroup !== null ? groupArt(hitGrid, overlayPixels, selGroup) : null,
   );
   const hovArt = $derived(
-    hitGrid && overlayPixels && hovGroup != null && hovGroup !== selGroup
+    hitGrid && overlayPixels && hovGroup !== null && hovGroup !== selGroup
       ? groupArt(hitGrid, overlayPixels, hovGroup)
       : null,
   );
@@ -677,7 +676,7 @@
   function nodeOfPart(k: number | null): WorldMapNode | null {
     const h = hitGrid;
 
-    if (!h || k == null || !h.parts[k]) {
+    if (!h || k === null || !h.parts[k]) {
       return null;
     }
 
@@ -706,7 +705,7 @@
     if (nd) {
       selectNode(nd, k);
     } else {
-      sheetOpen = false;
+      sheetExpanded = false;
     }
   }
 
@@ -714,8 +713,24 @@
   // Zoom is relative to the largest whole-region rectangle that fits the canvas.
   // Container units keep that baseline current during rotation and browser resizing.
   const ZOOM_MAX = 6;
-  let zoom = $state(1);
-  let mapFrameEl: HTMLDivElement | null = $state(null);
+  // Opening the viewer or switching regions resets to the whole-map view.
+  let zoom = $derived.by(() => {
+    void open;
+    void region;
+
+    return 1;
+  });
+  let mapFrameEl = $state.raw<HTMLDivElement | null>(null);
+
+  const trackMapFrame: Attachment<HTMLDivElement> = (node) => {
+    mapFrameEl = node;
+
+    return () => {
+      if (mapFrameEl === node) {
+        mapFrameEl = null;
+      }
+    };
+  };
 
   function isPannable(wrap: HTMLElement): boolean {
     const ox = getComputedStyle(wrap).overflowX;
@@ -725,8 +740,8 @@
 
   /** Frame offset inside the wrap's scroll area (it centres itself when smaller than the wrap) */
   function frameBox(z: number) {
-    const wrap = canvasWrapEl!;
-    const rd = regData!;
+    const wrap = required(canvasWrapEl);
+    const rd = required(regData);
     const aspect = rd.width / rd.height;
     const w = Math.min(wrap.clientWidth, wrap.clientHeight * aspect) * z;
     const h = w / aspect;
@@ -765,16 +780,18 @@
     setZoom(1);
   }
 
+  const touchDist = (t: TouchList) =>
+    t[0] && t[1] ? Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY) : 0;
+
   /** Pinch (two fingers) + ctrl/⌘-wheel (trackpad pinch) zoom on the canvas */
-  function pinchZoom(node: HTMLElement) {
+  const pinchZoom: Attachment<HTMLDivElement> = (node) => {
+    canvasWrapEl = node;
     let d0 = 0;
     let z0 = 1;
-    const dist = (t: TouchList) =>
-      t[0] && t[1] ? Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY) : 0;
 
     const start = (e: TouchEvent) => {
       if (e.touches.length === 2) {
-        d0 = dist(e.touches);
+        d0 = touchDist(e.touches);
         z0 = zoom;
       }
     };
@@ -787,7 +804,7 @@
       e.preventDefault();
       const mx = (e.touches[0].clientX + e.touches[1].clientX) / 2;
       const my = (e.touches[0].clientY + e.touches[1].clientY) / 2;
-      setZoom(z0 * (dist(e.touches) / d0), mx, my);
+      setZoom(z0 * (touchDist(e.touches) / d0), mx, my);
     };
 
     const end = (e: TouchEvent) => {
@@ -811,39 +828,28 @@
     node.addEventListener('touchcancel', end, { passive: true });
     node.addEventListener('wheel', wheel, { passive: false });
 
-    return {
-      destroy() {
-        node.removeEventListener('touchstart', start);
-        node.removeEventListener('touchmove', move);
-        node.removeEventListener('touchend', end);
-        node.removeEventListener('touchcancel', end);
-        node.removeEventListener('wheel', wheel);
-      },
+    return () => {
+      if (canvasWrapEl === node) {
+        canvasWrapEl = null;
+      }
+      node.removeEventListener('touchstart', start);
+      node.removeEventListener('touchmove', move);
+      node.removeEventListener('touchend', end);
+      node.removeEventListener('touchcancel', end);
+      node.removeEventListener('wheel', wheel);
     };
-  }
-
-  // Opening the viewer or switching regions starts at the whole-map view.
-  $effect(() => {
-    if (!open) {
-      return;
-    }
-
-    void region;
-    zoom = 1;
-    mapFrameEl?.style.setProperty('--wm-zoom', '1');
-  });
+  };
 
   // Keep a newly selected place in view (both axes) when it's off-screen  -  selection only, never on zoom
-  $effect(() => {
-    const wrap = canvasWrapEl;
+  const scrollSelectedIntoView: Attachment<HTMLDivElement> = (wrap) => {
     const nd = selectedNode;
     const rd = regData;
 
-    if (!wrap || !nd || !rd) {
+    if (!nd || !rd) {
       return;
     }
 
-    requestAnimationFrame(() => {
+    const raf = requestAnimationFrame(() => {
       // Only the mobile page pans; never scroll a clipped (overflow: hidden) desktop stage
       if (!wrap.isConnected || !regData) {
         return;
@@ -871,7 +877,11 @@
         });
       }
     });
-  });
+
+    return () => {
+      cancelAnimationFrame(raf);
+    };
+  };
 
   // ── Drawer content = the Walkthrough's own zone markup (encounter tables, trainer cards, item rows)
   // Only show blocks resolved for the selected city, even before its Effect starts.
@@ -904,23 +914,33 @@
 
   const readDetails = Effect.fn('WorldMap.readDetails')(function* (node: WorldMapNode, target: Region) {
     const cached = landingDetails.get(node);
-    if (cached) return cached;
+    if (cached) {
+      return cached;
+    }
     const indexed = target === 'johto';
     const reads = zoneIdsFor(node).map((id) => optional(() => loadZoneParts(id, 'wm-', !indexed)));
-    if (indexed && node.encIds.length) reads.unshift(optional(() => loadEncounterCards(node.encIds)));
+    if (indexed && node.encIds.length) {
+      reads.unshift(optional(() => loadEncounterCards(node.encIds)));
+    }
     const parts = yield* Effect.all(reads, {
       concurrency: 4,
     });
     const result = { node, parts: parts.filter((part): part is ZoneParts => Boolean(part)) };
-    if (node === dataset?.regions[target].nodes[0] && parts.every(Boolean)) landingDetails.set(node, result);
+    if (node === dataset?.regions[target].nodes[0] && parts.every(Boolean)) {
+      landingDetails.set(node, result);
+    }
     return result;
   });
 
   const zoneTask = $derived.by(() => {
     const node = selectedNode;
-    if (!node || details?.node === node) return Effect.void;
+    if (!node || details?.node === node) {
+      return Effect.void;
+    }
     return Effect.map(readDetails(node, region), (result) => {
-      if (selectedNode === node) details = result;
+      if (selectedNode === node) {
+        details = result;
+      }
     });
   });
 
@@ -935,7 +955,9 @@
   );
   const revealMap = Effect.gen(function* revealMapProgram() {
     const art = mapFrameEl?.querySelector<HTMLImageElement>('img.wm-map-bg');
-    if (art) yield* optional(() => art.decode());
+    if (art) {
+      yield* optional(() => art.decode());
+    }
     preparing = false;
   });
 
@@ -945,15 +967,35 @@
   let multiZone = $derived(zoneParts.length > 1);
 
   // Tab counts follow the reused content once loaded (falls back to the node summary)
-  // League battles live in their own guide articles outside the zone's trainer list.
+  // League & Gym boss battles live in their own guide articles outside the zone's route trainer cards.
   const bossLinks = $derived.by(() => {
-    if (trBlocks.length || !selectedNode) return [];
+    if (!selectedNode) {
+      return [];
+    }
     const trainers = getTrainers();
+    const seenAnchors = new Set<string>();
+    const renderedIds = new Set<string>();
+    for (const z of trBlocks) {
+      z.trainers?.querySelectorAll<HTMLElement>('[data-tr-id], .rt-card[id]').forEach((el) => {
+        const tid = el.dataset['trId'] || el.id.replace(/^tr-id-/, '');
+        if (tid) {
+          renderedIds.add(tid);
+        }
+      });
+    }
     return selectedNode.trIds.flatMap((id) => {
+      if (renderedIds.has(String(id))) {
+        return [];
+      }
       const trainer = trainers[id];
-      return trainer?.a?.startsWith('boss-') ? [{ id, name: trainer.n, location: trainer.loc, anchor: trainer.a }] : [];
+      if (!trainer?.a?.startsWith('boss-') || seenAnchors.has(trainer.a)) {
+        return [];
+      }
+      seenAnchors.add(trainer.a);
+      return [{ id, name: trainer.n, location: trainer.loc, anchor: trainer.a }];
     });
   });
+
   let trCount = $derived(
     zoneParts.length > 0
       ? bossLinks.length + trBlocks.reduce((n, z) => n + (z.trainers?.querySelectorAll('.rt-card').length ?? 0), 0)
@@ -972,17 +1014,86 @@
       : (selectedNode?.tms.length ?? 0) + (selectedNode?.itemKeys.length ?? 0),
   );
 
+  const RAW_ARROW_RE = /\s*(?:→|➜|->|↗)\s*/g;
+  const LEAD_ARROW_RE = /^\s*(?:→|➜|->|↗)\s*/;
+  const TRAIL_ARROW_RE = /\s*(?:→|➜|->|↗)\s*$/;
+  const CHEVRON_RIGHT_HTML =
+    '<span class="icon-[lucide--chevron-right] size-3 shrink-0 opacity-70" aria-hidden="true"></span>';
+  const CODE_ARROW_SVG =
+    '<svg class="size-3 shrink-0" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 8h9"/><path d="M9 4.5 12.5 8 9 11.5"/></svg>';
+
+  /** Strip raw unicode arrows and em-dashes from reused walkthrough zone markup */
+  function cleanReusedArrows(root: HTMLElement): void {
+    root.querySelectorAll<HTMLElement>('.enc-defer-link').forEach((link) => {
+      const txt = (link.textContent || '').replace(TRAIL_ARROW_RE, '').replace(LEAD_ARROW_RE, '').trim();
+      if (txt) {
+        link.textContent = txt;
+        link.insertAdjacentHTML('beforeend', CHEVRON_RIGHT_HTML);
+      }
+    });
+    root.querySelectorAll<HTMLElement>('.ak-code').forEach((code) => {
+      const raw = (code.textContent || '').trim();
+      if (/^(?:\u2192|\u279C|->|\u2197)$/u.test(raw)) {
+        code.innerHTML = CODE_ARROW_SVG;
+      }
+    });
+    root.querySelectorAll<HTMLElement>('.ak-hdr, .rs-enc-hdr, .rs-tr-hdr').forEach((hdr) => {
+      for (const child of hdr.childNodes) {
+        if (child.nodeType === 3 && child.nodeValue) {
+          const next = child.nodeValue
+            .replace(LEAD_ARROW_RE, '')
+            .replace(TRAIL_ARROW_RE, '')
+            .replaceAll(/\s*—\s*/g, ' · ');
+          if (next !== child.nodeValue) {
+            child.nodeValue = next;
+          }
+        }
+      }
+    });
+    root.querySelectorAll<HTMLElement>('.ak-gate-btn, .ak-interior-btn').forEach((btn) => {
+      if (btn.childElementCount === 0 && btn.textContent) {
+        const cleaned = btn.textContent.replace(TRAIL_ARROW_RE, '').trim();
+        if (cleaned !== btn.textContent) {
+          btn.textContent = cleaned;
+        }
+      }
+    });
+    root.querySelectorAll<HTMLElement>('.ak-sub').forEach((sub) => {
+      if (sub.childElementCount === 0 && sub.textContent) {
+        const cleaned = sub.textContent
+          .replaceAll(/\s*—\s*/g, ' · ')
+          .replaceAll(/\s*(?:→|➜|->|↗)\s*(?=·)/g, ' ')
+          .replace(TRAIL_ARROW_RE, '')
+          .trim();
+        if (cleaned !== sub.textContent) {
+          sub.textContent = cleaned;
+        }
+      }
+    });
+    root.querySelectorAll<HTMLElement>('.ak-link > b, .ak-jump > b, .ak-link').forEach((el) => {
+      const first = el.firstChild;
+      if (first && first.nodeType === 3 && first.nodeValue && RAW_ARROW_RE.test(first.nodeValue)) {
+        first.nodeValue = first.nodeValue.replace(LEAD_ARROW_RE, '').replace(TRAIL_ARROW_RE, '');
+      }
+    });
+  }
+
   /** Mount a reused (scoped) Walkthrough element and wire images / tracker / icons */
-  function reuse(node: HTMLElement, el: HTMLElement | Array<HTMLElement> | null) {
-    const mount = (v: HTMLElement | Array<HTMLElement> | null) => {
-      node.replaceChildren(...(Array.isArray(v) ? v : v ? [v] : []));
+  function reuse(el: HTMLElement | Array<HTMLElement> | null, dedupName = ''): Attachment<HTMLElement> {
+    return (node) => {
+      node.replaceChildren(...(Array.isArray(el) ? el : el ? [el] : []));
       activateReusedMarkup(node);
       replaceUiEmojisInNode(node);
+      cleanReusedArrows(node);
+      if (dedupName) {
+        const norm = dedupName.trim().toLowerCase();
+        node.querySelectorAll<HTMLElement>('.enc-zone-ttl, .zone-sub-hdr, .atlas-key-title, h4, h5').forEach((hdr) => {
+          if ((hdr.textContent || '').trim().toLowerCase() === norm) {
+            hdr.hidden = true;
+          }
+        });
+      }
     };
-
-    mount(el);
-
-    return { update: mount };
   }
 
   // Half-size (viewBox units) of the in-game marker a node sits on; 1 town-map px ≈ 3.9 units
@@ -1047,36 +1158,86 @@
     {@render townArt('hidden', otherRegion)}
   {/if}
   {#if selectedNode}
-    {#key selectedNode}
-      <EffectTask task={zoneTask} />
-    {/key}
+    <EffectTask task={zoneTask} />
   {/if}
 {/if}
 
 {#snippet mapBody()}
-  <div class="wm-hdr flex flex-col shrink-0">
-    <!-- Same header anatomy as every other modal: kicker + title + close (gm-hdr) -->
-    <div class="gm-hdr wm-hdr-top">
-      <div class="gm-title-wrap flex-[1_1_0] min-w-0 flex flex-col gap-px overflow-hidden">
-        <div class="gm-kicker">{t('map.titleShort')}</div>
-        <h2 class="gm-title" id="wm-title">{regData ? regData.name : region === 'johto' ? 'Johto' : 'Unova'} Region</h2>
+  <div
+    class="wm-hdr flex flex-row items-center justify-between gap-4 shrink-0 h-[48px] min-h-[48px] px-4 border-b border-border bg-card"
+  >
+    <div class="wm-hdr-left flex items-center self-stretch gap-3 min-w-0">
+      <h2 class="wm-hdr-title shrink-0 m-0 max-[720px]:sr-only" id="wm-title">
+        {t('map.titleShort', 'World Map')}
+      </h2>
+      <span class="wm-hdr-sep h-4 w-px bg-border shrink-0 max-[720px]:hidden" aria-hidden="true"></span>
+      <div
+        class={[
+          'wm-hdr-tabs-wrap flex items-stretch self-stretch',
+          { 'opacity-0': preparing, 'transition-opacity': !preparing },
+        ]}
+        inert={preparing}
+      >
+        <Tabs.Root class="contents" value={region} onValueChange={(v) => switchRegion(v as 'unova' | 'johto')}>
+          <Tabs.List
+            variant="guide"
+            class="wm-reg-tabs inline-flex items-stretch gap-0 bg-transparent border-0 p-0 rounded-none"
+            aria-label="Region"
+          >
+            <Tabs.Trigger value="unova" class={[`wm-reg-btn`, { active: region === 'unova' }]}>
+              Unova<span class="inline-block w-[5ch] text-center tabular-nums">
+                {#if dataset}({dataset.regions.unova.nodes.length}){/if}
+              </span>
+            </Tabs.Trigger>
+            <Tabs.Trigger value="johto" class={[`wm-reg-btn`, { active: region === 'johto' }]}>
+              Johto<span class="inline-block w-[5ch] text-center tabular-nums">
+                {#if dataset}({dataset.regions.johto.nodes.length}){/if}
+              </span>
+            </Tabs.Trigger>
+          </Tabs.List>
+        </Tabs.Root>
       </div>
+    </div>
+    <div class="wm-hdr-right flex items-center gap-2 shrink-0 min-w-0">
+      <InputGroup.Root
+        inset
+        class={[
+          'wm-search-wrap relative inline-flex items-center my-auto',
+          { 'opacity-0': preparing, 'transition-opacity': !preparing },
+        ]}
+      >
+        <InputGroup.Input
+          type="search"
+          class="wm-search"
+          placeholder={t('map.search', 'Filter zone or TM…')}
+          aria-label={t('map.search', 'Filter zone or TM…')}
+          disabled={preparing}
+          bind:value={query}
+        />
+        {#if query.trim()}
+          <span
+            class="wm-search-cnt absolute right-2 py-0 px-1.5 rounded-[3px] bg-secondary text-muted-foreground font-mono text-[10px] font-bold tabular-nums pointer-events-none"
+          >
+            {matchedIds.size}
+          </span>
+        {/if}
+      </InputGroup.Root>
       {#if !isPage}
         <Button
           variant="ghost"
           size="auto"
-          class="gm-close modal-x-btn"
+          class="gm-close modal-x-btn shrink-0"
           onclick={closeMap}
           aria-label="Close World Map"
           title="Close (Esc)"
         >
           <svg
-            width="16"
-            height="16"
+            width="15"
+            height="15"
             viewBox="0 0 16 16"
             fill="none"
             stroke="currentColor"
-            stroke-width="2.2"
+            stroke-width="2"
             stroke-linecap="round"
             aria-hidden="true"
           >
@@ -1085,41 +1246,6 @@
         </Button>
       {/if}
     </div>
-    <div
-      class="wm-hdr-row wm-hdr-controls"
-      inert={preparing}
-      class:opacity-0={preparing}
-      class:transition-opacity={!preparing}
-    >
-      <Tabs.Root class="contents" value={region} onValueChange={(v) => switchRegion(v as 'unova' | 'johto')}>
-        <Tabs.List
-          variant="guide"
-          class="wm-reg-tabs inline-flex gap-0.5 bg-slate-200 [border:1px_solid_#cbd5e1] p-0.5 rounded-[8px]"
-          aria-label="Region"
-        >
-          <Tabs.Trigger value={'unova'} class={[`wm-reg-btn`, { active: region === 'unova' }]}>
-            Unova<span class="inline-block w-[5ch] text-center tabular-nums">
-              {#if dataset}({dataset.regions.unova.nodes.length}){/if}
-            </span>
-          </Tabs.Trigger>
-          <Tabs.Trigger value={'johto'} class={[`wm-reg-btn`, { active: region === 'johto' }]}>
-            Johto<span class="inline-block w-[5ch] text-center tabular-nums">
-              {#if dataset}({dataset.regions.johto.nodes.length}){/if}
-            </span>
-          </Tabs.Trigger>
-        </Tabs.List>
-      </Tabs.Root>
-      <InputGroup.Root inset class="wm-search-wrap relative inline-flex items-center">
-        <InputGroup.Input type="search" class="wm-search" placeholder="Filter zone or TM…" bind:value={query} />
-        {#if query.trim()}
-          <span
-            class="wm-search-cnt absolute right-[7px] py-0 px-[5px] rounded-full bg-slate-200 text-slate-600 text-[9.5px] font-extrabold tabular-nums pointer-events-none"
-          >
-            {matchedIds.size}
-          </span>
-        {/if}
-      </InputGroup.Root>
-    </div>
   </div>
 
   {#if preparing}
@@ -1127,97 +1253,77 @@
       <Spinner class="size-6" aria-label={t('map.titleShort')} />
     </div>
   {/if}
-  <div class="wm-body" inert={preparing} class:opacity-0={preparing} class:transition-opacity={!preparing}>
+  <div class={['wm-body', { 'opacity-0': preparing, 'transition-opacity': !preparing }]} inert={preparing}>
     <!-- Left Atlas Stage -->
     <div class="flex flex-col min-h-0 min-w-0 [@media(max-width:720px)]:contents">
-      <div class="wm-stage relative isolate overflow-hidden flex flex-1 flex-col min-h-0 min-w-0 bg-[#0b1220]">
-        <!--
-            Blurred cover bleed fills letterbox bars when the stage aspect ≠ map aspect. It lives in the
-            (clipped) stage, not the canvas wrap, so its scale-up never adds scroll width to the map.
-          -->
+      <div
+        class="wm-stage relative isolate overflow-hidden flex flex-1 flex-col min-h-0 min-w-0 bg-[#050507]"
+        style="--wm-ar: {frameAr}"
+      >
+        <!-- Subtle ambient edge bleed on wide desktop stages; hidden on mobile where stage hugs map aspect ratio. -->
         {#if !loading && regData?.bg}
           {@render townArt(
-            'wm-bleed absolute inset-0 w-full h-full object-cover [object-position:center] [filter:blur(32px)_saturate(1.2)_brightness(0.92)] [transform:scale(1.22)] [transform-origin:center] pointer-events-none select-none z-0',
+            'wm-bleed absolute inset-0 w-full h-full object-cover [object-position:center] [filter:blur(32px)_saturate(0.8)_brightness(0.5)] opacity-25 [transform:scale(1.22)] [transform-origin:center] pointer-events-none select-none z-0',
           )}
         {/if}
 
-        <!-- Fixed nameplate (crisp HTML, never covers the art under the cursor). Hover wins over selection. -->
-        {#if !loading && regData && (hoveredNode || selectedNode)}
-          {@const plate = hoveredNode ?? selectedNode}
-          {#if plate}
-            <div
-              class="wm-plate absolute top-2.5 left-2.5 z-4 max-w-[calc(100%_-_20px)] inline-flex items-center gap-2 [padding:6px_11px_6px_8px] rounded-[9px] [background:rgba(9,_12,_20,_0.78)] [border:1px_solid_rgba(255,_255,_255,_0.12)] [box-shadow:0_4px_14px_rgba(0,_0,_0,_0.3)] [backdrop-filter:blur(8px)] [-webkit-backdrop-filter:blur(8px)] text-slate-50 pointer-events-none"
-              class:is-sel={plate.id === selectedId}
-              aria-live="polite"
-            >
-              <span class="wm-plate-kind">{plate.type}</span>
-              <span
-                class="wm-plate-name min-w-0 text-[13px] font-extrabold whitespace-nowrap overflow-hidden text-ellipsis"
-              >
-                {shortLabel(plate.name)}
-              </span>
-            </div>
-          {/if}
+        <!-- Hover nameplate: only shown when previewing a different node so the selected city heading never duplicates -->
+        {#if !loading && regData && hoveredNode && hoveredNode.id !== activeNodeId}
+          <div
+            class="wm-plate absolute top-2.5 left-2.5 z-4 max-w-[calc(100%_-_20px)] inline-flex items-center gap-2 [padding:6px_11px_6px_8px] rounded-[9px] [background:rgba(9,_12,_20,_0.78)] [border:1px_solid_rgba(255,_255,_255,_0.12)] [box-shadow:0_4px_14px_rgba(0,_0,_0,_0.3)] [backdrop-filter:blur(8px)] [-webkit-backdrop-filter:blur(8px)] text-slate-50 pointer-events-none"
+            aria-live="polite"
+          >
+            <span class="wm-plate-kind">{hoveredNode.type}</span>
+            <span class="wm-plate-name min-w-0 text-sm font-extrabold whitespace-nowrap overflow-hidden text-ellipsis">
+              {shortLabel(hoveredNode.name)}
+            </span>
+          </div>
         {/if}
         {#if !loading && regData}
-          <Tooltip.Provider>
-            <ButtonGroup orientation="vertical" class="wm-zoom-ctl hidden" aria-label="Map zoom">
-              <Tooltip.Root>
-                <Tooltip.Trigger>
-                  {#snippet child({ props })}<Button
-                      {...props}
-                      variant="ghost"
-                      size="auto"
-                      onclick={() => zoomBy(1.4)}
-                      aria-label="Zoom in"
-                      disabled={zoom >= ZOOM_MAX - 0.001}
-                    >
-                      <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3v10M3 8h10" /></svg>
-                    </Button>{/snippet}
-                </Tooltip.Trigger><Tooltip.Content side="left" class="z-[2400]">Zoom in</Tooltip.Content>
-              </Tooltip.Root>
-              <Tooltip.Root>
-                <Tooltip.Trigger>
-                  {#snippet child({ props })}<Button
-                      {...props}
-                      variant="ghost"
-                      size="auto"
-                      onclick={() => zoomBy(1 / 1.4)}
-                      aria-label="Zoom out"
-                      disabled={zoom <= 1}
-                    >
-                      <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10" /></svg>
-                    </Button>{/snippet}
-                </Tooltip.Trigger><Tooltip.Content side="left" class="z-[2400]">Zoom out</Tooltip.Content>
-              </Tooltip.Root>
-              <Tooltip.Root>
-                <Tooltip.Trigger>
-                  {#snippet child({ props })}<Button
-                      {...props}
-                      variant="ghost"
-                      size="auto"
-                      onclick={zoomFit}
-                      aria-label="Show whole region"
-                    >
-                      <svg viewBox="0 0 16 16" aria-hidden="true">
-                        <path d="M2.5 6V2.5H6M10 2.5h3.5V6M13.5 10v3.5H10M6 13.5H2.5V10" />
-                      </svg>
-                    </Button>{/snippet}
-                </Tooltip.Trigger><Tooltip.Content side="left" class="z-[2400]">Show whole region</Tooltip.Content>
-              </Tooltip.Root>
-            </ButtonGroup>
-          </Tooltip.Provider>
+          <ButtonGroup orientation="vertical" class="wm-zoom-ctl hidden" aria-label="Map zoom">
+            <Button
+              variant="ghost"
+              size="auto"
+              onclick={() => zoomBy(1.4)}
+              aria-label="Zoom in"
+              title="Zoom in"
+              disabled={zoom >= ZOOM_MAX - 0.001}
+            >
+              <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3v10M3 8h10" /></svg>
+            </Button>
+            <Button
+              variant="ghost"
+              size="auto"
+              onclick={() => zoomBy(1 / 1.4)}
+              aria-label="Zoom out"
+              title="Zoom out"
+              disabled={zoom <= 1}
+            >
+              <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10" /></svg>
+            </Button>
+            <Button
+              variant="ghost"
+              size="auto"
+              onclick={zoomFit}
+              aria-label="Show whole region"
+              title="Show whole region"
+            >
+              <svg viewBox="0 0 16 16" aria-hidden="true">
+                <path d="M2.5 6V2.5H6M10 2.5h3.5V6M13.5 10v3.5H10M6 13.5H2.5V10" />
+              </svg>
+            </Button>
+          </ButtonGroup>
         {/if}
-        <div class="wm-canvas-wrap" bind:this={canvasWrapEl} use:pinchZoom>
+        <div class="wm-canvas-wrap" {@attach pinchZoom} {@attach scrollSelectedIntoView}>
           <div
             class="wm-map-frame"
-            bind:this={mapFrameEl}
+            {@attach trackMapFrame}
             style="aspect-ratio: {frameSize.width} / {frameSize.height}; --wm-ar: {frameAr}; --wm-zoom: {zoom}"
             aria-busy={loading || !regData}
           >
             {#if loading || !regData}
               <div
-                class="wm-loading absolute inset-0 z-2 flex items-center justify-center gap-2 text-[12px] text-slate-400 font-bold"
+                class="wm-loading absolute inset-0 z-2 flex items-center justify-center gap-2 text-xs text-muted-foreground font-bold"
               >
                 {#if failed}
                   {t('error.overlay')}
@@ -1298,7 +1404,7 @@
                 {/if}
 
                 {#each orderedNodes as nd (nd.id)}
-                  {@const isSel = selectedId === nd.id}
+                  {@const isSel = activeNodeId === nd.id}
                   {@const isHov = hoveredId === nd.id}
                   {@const isMatch = matchedIds.has(nd.id)}
                   {@const hasQuery = query.trim().length > 0}
@@ -1307,12 +1413,14 @@
                   {@const s = markSize(nd)}
                   {@const hit = Math.max(s + 4, 16)}
                   <g
-                    class="wm-node cursor-pointer [transition:opacity_0.14s_ease]"
-                    class:is-sel={isSel}
-                    class:is-dim={!baked && hasQuery && !isMatch && !isSel}
+                    class={[
+                      'wm-node cursor-pointer [transition:opacity_0.14s_ease]',
+                      { 'is-sel': isSel, 'is-dim': !baked && hasQuery && !isMatch && !isSel },
+                    ]}
                     role="button"
                     tabindex="0"
                     aria-label={nd.name}
+                    aria-pressed={isSel}
                     transform="translate({nd.x},{nd.y})"
                     onkeydown={(e) => {
                       if (e.key === 'Enter' || e.key === ' ') {
@@ -1331,8 +1439,26 @@
                     onmouseleave={() => {
                       if (!artSel && hoveredId === nd.id) hoveredId = null;
                     }}
+                    onfocus={() => {
+                      hoveredId = nd.id;
+                      hovPart = null;
+                    }}
+                    onblur={() => {
+                      if (hoveredId === nd.id) {
+                        hoveredId = null;
+                        hovPart = null;
+                      }
+                    }}
                   >
-                    {#if !artSel}
+                    <rect
+                      x={-s - 3}
+                      y={-s - 3}
+                      width={(s + 3) * 2}
+                      height={(s + 3) * 2}
+                      fill="transparent"
+                      pointer-events={artSel ? 'none' : undefined}
+                    />
+                    {#if !artSel && hit > s + 3}
                       <rect x={-hit} y={-hit} width={hit * 2} height={hit * 2} fill="transparent" />
                     {/if}
 
@@ -1396,7 +1522,7 @@
       </div>
       <!-- Static legend (fixed height, never wraps): hover / selection detail lives in the nameplate -->
       <div
-        class="wm-stage-foot relative z-1 flex items-center justify-between gap-2.5 shrink-0 h-8 box-border py-0 px-3.5 text-[11px] whitespace-nowrap bg-slate-50 [border-top:1px_solid_#e2e8f0] text-slate-500"
+        class="wm-stage-foot relative z-1 flex items-center justify-between gap-2.5 shrink-0 h-8 box-border py-0 px-3.5 text-xs whitespace-nowrap bg-muted border-t border-border text-muted-foreground"
       >
         <div class="wm-legend-dots">
           {#if region === 'johto'}
@@ -1412,9 +1538,11 @@
 
     <!-- Fixed-Height Right Inspector Drawer -->
     <aside
-      class="wm-drawer flex flex-col min-h-0 min-w-0 [border-left:1px_solid_#e2e8f0] bg-white overflow-hidden"
-      class:is-open={sheetOpen}
-      use:sheetSwipe
+      class={[
+        'wm-drawer flex flex-col min-h-0 min-w-0 border-l border-border bg-card overflow-hidden',
+        { 'is-open': sheetOpen },
+      ]}
+      {@attach sheetSwipe}
     >
       <Button
         variant="ghost"
@@ -1424,19 +1552,25 @@
         aria-expanded={sheetOpen}
         aria-label={sheetOpen ? 'Collapse location details' : 'Expand location details'}
         onclick={() => {
-          sheetOpen = !sheetOpen;
+          sheetExpanded = !sheetOpen;
         }}
       >
         <i aria-hidden="true"></i>
       </Button>
       {#if selectedNode}
         {@const pr = nodeProgress(selectedNode, caughtSet)}
+        {@const resolvedTrTot = zoneLoading ? pr.trTot : trCount}
+        {@const resolvedTrDone = Math.min(pr.trDone, resolvedTrTot)}
+        {@const resolvedWildTot = selectedNode.wildIds.length + selStatics.length}
+        {@const resolvedWildDone = pr.wildDone + selStatics.filter((st) => staticCaught(st)).length}
+        {@const resolvedItemTot = zoneLoading ? pr.itemTot : itemCount}
+        {@const resolvedItemDone = Math.min(pr.itemDone, resolvedItemTot)}
 
         <!-- Pinned Zone Header & Tabs -->
         <div class="wm-dr-top">
-          <div class="wm-dr-hdr flex justify-between items-start gap-2.5">
+          <div class="wm-dr-hdr flex justify-between items-center gap-2.5">
             <div class="wm-dr-title-wrap">
-              <div class="wm-dr-eyebrow text-[9.5px] font-extrabold tracking-[0.08em] text-amber-700">
+              <div class="wm-dr-eyebrow text-2xs font-extrabold tracking-wider text-warning">
                 {selectedNode.region.toUpperCase()} · {selectedNode.type.toUpperCase()}
               </div>
               <h3 title={selectedNode.name}>{selectedNode.name}</h3>
@@ -1445,33 +1579,34 @@
               <Button
                 variant="ghost"
                 size="auto"
-                class="gm-walk-btn"
+                class="gm-walk-btn is-sm wm-walk-btn"
                 data-kbd="J"
                 onclick={() => jumpToZone(selectedNode.anchor)}
                 title={t('map.jumpGuide')}
               >
                 <span aria-hidden="true" class="ui-ic icon-[lucide--target]"></span>
                 <span>{t('map.jumpGuideShort')}</span>
-                <span class="gm-walk-arr" aria-hidden="true">→</span>
+                <span class="gm-walk-arr icon-[lucide--chevron-right] size-3 shrink-0 opacity-70" aria-hidden="true"
+                ></span>
               </Button>
             {/if}
           </div>
 
-          <div class="wm-dr-kpis grid grid-cols-[repeat(4,_minmax(0,_1fr))] gap-1.5">
+          <div class="wm-dr-kpis grid grid-cols-4 gap-px bg-border border-b border-border rounded-none">
             <div class="wm-kpi">
               <span class="wm-kpi-long">{t('map.wild')}</span>
               <span class="wm-kpi-short">{t('map.wildShort')}</span>
-              <b>{pr.wildDone}/{pr.wildTot}</b>
+              <b>{resolvedWildDone}/{resolvedWildTot}</b>
             </div>
             <div class="wm-kpi">
               <span class="wm-kpi-long">{t('map.trainers')}</span>
               <span class="wm-kpi-short">{t('map.trainersShort')}</span>
-              <b>{pr.trDone}/{pr.trTot}</b>
+              <b>{resolvedTrDone}/{resolvedTrTot}</b>
             </div>
             <div class="wm-kpi">
               <span class="wm-kpi-long">{t('map.items')}</span>
               <span class="wm-kpi-short">{t('map.itemsShort')}</span>
-              <b>{pr.itemDone}/{pr.itemTot}</b>
+              <b>{resolvedItemDone}/{resolvedItemTot}</b>
             </div>
             <div class="wm-kpi is-pct">
               <span>{t('map.done')}</span>
@@ -1481,7 +1616,7 @@
 
           <!-- Always rendered (empty when nothing is trackable) so the tabs below never jump -->
           <Progress
-            class="wm-dr-prog h-[3px] bg-slate-200 [&_[data-slot=progress-indicator]]:bg-(--zone-fill)"
+            class="wm-dr-prog h-[3px] rounded-none bg-surface-elevated [&_[data-slot=progress-indicator]]:bg-(--zone-fill)"
             style="--zone-fill:{fillForPct(pr.pct)}"
             value={Math.max(pr.pct, 0)}
             aria-label={t('map.done')}
@@ -1498,36 +1633,30 @@
           >
             <Tabs.List
               variant="guide"
-              class="wm-dr-tabs grid grid-cols-[repeat(3,_minmax(0,_1fr))] gap-[3px] p-[3px] rounded-[8px] bg-slate-200"
+              class="wm-dr-tabs grid grid-cols-3 gap-0 p-0 rounded-none border-0 border-t border-border bg-background"
               aria-label="Area Details"
             >
-              <Tabs.Trigger value={'wild'} class={[`wm-dr-tab transition-none!`, { active: activeTab === 'wild' }]}>
+              <Tabs.Trigger value="wild" class={[`wm-dr-tab transition-none!`, { active: activeTab === 'wild' }]}>
                 <span class="wm-tab-long">{t('map.wild')}</span>
                 <span class="wm-tab-short">{t('map.wildShort')}</span>
-                <i
-                  class="wm-tab-cnt min-w-6 text-center [font-style:normal] py-0 px-[5px] rounded-full text-[9.5px] font-extrabold tabular-nums [background:rgba(100,_116,_139,_0.16)] [color:inherit]"
-                >
+                <i class="wm-tab-cnt not-italic text-2xs font-bold tabular-nums">
                   {selectedNode.wildIds.length + selStatics.length}
                 </i>
               </Tabs.Trigger>
               <Tabs.Trigger
-                value={'trainers'}
+                value="trainers"
                 class={[`wm-dr-tab transition-none!`, { active: activeTab === 'trainers' }]}
               >
                 <span class="wm-tab-long">{t('map.trainers')}</span>
                 <span class="wm-tab-short">{t('map.trainersShort')}</span>
-                <i
-                  class="wm-tab-cnt min-w-6 text-center [font-style:normal] py-0 px-[5px] rounded-full text-[9.5px] font-extrabold tabular-nums [background:rgba(100,_116,_139,_0.16)] [color:inherit]"
-                >
+                <i class="wm-tab-cnt not-italic text-2xs font-bold tabular-nums">
                   {zoneLoading ? '…' : trCount}
                 </i>
               </Tabs.Trigger>
-              <Tabs.Trigger value={'items'} class={[`wm-dr-tab transition-none!`, { active: activeTab === 'items' }]}>
+              <Tabs.Trigger value="items" class={[`wm-dr-tab transition-none!`, { active: activeTab === 'items' }]}>
                 <span class="wm-tab-long">{t('map.items')}</span>
                 <span class="wm-tab-short">{t('map.itemsShort')}</span>
-                <i
-                  class="wm-tab-cnt min-w-6 text-center [font-style:normal] py-0 px-[5px] rounded-full text-[9.5px] font-extrabold tabular-nums [background:rgba(100,_116,_139,_0.16)] [color:inherit]"
-                >
+                <i class="wm-tab-cnt not-italic text-2xs font-bold tabular-nums">
                   {zoneLoading ? '…' : itemCount}
                 </i>
               </Tabs.Trigger>
@@ -1536,10 +1665,12 @@
         </div>
 
         <!-- Scrollable Tab Body -->
-        <div class="wm-dr-scroll [scrollbar-gutter:stable]" aria-busy={zoneLoading} bind:this={drawerScrollEl}>
+        <div class="wm-dr-scroll [scrollbar-gutter:stable]" aria-busy={zoneLoading} {@attach trackDrawerScroll}>
           {#snippet zoneTitle(z: ZoneParts)}
-            {#if multiZone && z.title}<h4
-                class="wm-zone-ttl [margin:0_0_8px] text-[11px] font-black tracking-[0.06em] uppercase [color:var(--muted,_#64748b)]"
+            {#if multiZone && z.title && z.title.trim().toLowerCase() !== (selectedNode?.name || '')
+                  .trim()
+                  .toLowerCase()}<h4
+                class="wm-zone-ttl mt-0 mb-2 text-xs font-black tracking-wider uppercase text-muted-foreground"
               >
                 {z.title}
               </h4>{/if}
@@ -1550,11 +1681,13 @@
             </Empty.Root>
           {:else if activeTab === 'wild'}
             {#if selStatics.length}
-              <section class="wm-statics [margin:0_0_12px]" aria-label="Legendary and static encounters">
+              <section class="wm-statics" aria-label="Legendary and static encounters">
                 <h4 class="wm-statics-ttl">
                   {selStatics.some((st) => st.legendary) ? 'Legendary & Static' : 'Static Encounters'}
                 </h4>
-                <div class="wm-statics-list grid grid-cols-[repeat(auto-fill,_minmax(150px,_1fr))] gap-1.5">
+                <div
+                  class="wm-statics-list grid grid-cols-[repeat(auto-fill,_minmax(150px,_1fr))] gap-0 bg-card border-b border-border rounded-none -mr-px"
+                >
                   {#each selStatics as st (`${st.i}-${st.place}-${st.lv}`)}
                     {@const caught = staticCaught(st)}
                     <Button
@@ -1589,7 +1722,7 @@
                         </small>
                       </span>
                       {#if caught}<span
-                          class="wm-static-ok absolute top-[3px] right-[5px] text-[11px] font-black text-emerald-600"
+                          class="wm-static-ok absolute top-1 right-1.5 text-xs font-black text-success"
                           aria-label="Caught"
                         >
                           ✓
@@ -1603,38 +1736,45 @@
               {#each encBlocks as z (z.zid)}
                 <div class="wm-reuse">
                   {@render zoneTitle(z)}
-                  <div use:reuse={z.encounters}></div>
+                  <div {@attach reuse(z.encounters, selectedNode.name)}></div>
                 </div>
               {/each}
             {:else if !selStatics.length}
               <Empty.Root class="wm-tab-empty box-border">No wild encounters recorded for this area.</Empty.Root>
             {/if}
           {:else if activeTab === 'trainers'}
+            {#if bossLinks.length}
+              <div class="wm-boss-links grid gap-px bg-border border-b border-border rounded-none">
+                {#each bossLinks as boss (boss.id)}
+                  <Button
+                    variant="ghost"
+                    size="auto"
+                    class="wm-boss-link flex w-full items-center justify-between gap-2 rounded-none border-0 bg-card px-3.5 py-2.5 text-left hover:bg-surface-elevated"
+                    onclick={() => jumpToZone(boss.anchor)}
+                  >
+                    <span class="flex min-w-0 flex-col items-start">
+                      <strong class="text-xs font-extrabold text-foreground">{boss.name}</strong><span
+                        class="text-[11px] font-normal text-muted-foreground"
+                      >
+                        {boss.location}
+                      </span>
+                    </span>
+                    <span
+                      class="icon-[lucide--chevron-right] size-3.5 shrink-0 text-muted-foreground"
+                      aria-hidden="true"
+                    ></span>
+                  </Button>
+                {/each}
+              </div>
+            {/if}
             {#if trBlocks.length}
               {#each trBlocks as z (z.zid)}
                 <div class="wm-reuse">
                   {@render zoneTitle(z)}
-                  <div use:reuse={z.trainers}></div>
+                  <div {@attach reuse(z.trainers, selectedNode.name)}></div>
                 </div>
               {/each}
-            {:else if bossLinks.length}
-              <div class="grid gap-1.5">
-                {#each bossLinks as boss (boss.id)}
-                  <Button
-                    variant="outline"
-                    class="h-auto justify-between gap-2 py-2 text-left"
-                    onclick={() => jumpToZone(boss.anchor)}
-                  >
-                    <span class="flex min-w-0 flex-col items-start">
-                      <strong>{boss.name}</strong><span class="text-xs font-normal text-muted-foreground">
-                        {boss.location}
-                      </span>
-                    </span>
-                    <span class="icon-[lucide--arrow-right]" aria-hidden="true"></span>
-                  </Button>
-                {/each}
-              </div>
-            {:else}
+            {:else if !bossLinks.length}
               <Empty.Root class="wm-tab-empty box-border">No trainer battles recorded for this area.</Empty.Root>
             {/if}
           {:else}
@@ -1643,10 +1783,10 @@
                 <div class="wm-reuse">
                   {@render zoneTitle(z)}
                   {#if z.items.length}
-                    <div class="atlas-key wm-reuse-key" use:reuse={z.items}></div>
+                    <div class="atlas-key wm-reuse-key" {@attach reuse(z.items, selectedNode.name)}></div>
                   {/if}
                   {#if z.links.length}
-                    <div class="atlas-key wm-reuse-key" use:reuse={z.links}></div>
+                    <div class="atlas-key wm-reuse-key" {@attach reuse(z.links, selectedNode.name)}></div>
                   {/if}
                 </div>
               {/each}
@@ -1658,22 +1798,20 @@
       {:else if loading}
         <!-- Match the pinned header + tabs height so the stage doesn't reflow when the first zone lands. -->
         <div class="wm-dr-top" aria-hidden="true">
-          <div class="wm-dr-hdr flex justify-between items-start gap-2.5">
+          <div class="wm-dr-hdr flex justify-between items-center gap-2.5">
             <div class="wm-dr-title-wrap min-w-0 flex-auto">
-              <div class="wm-dr-eyebrow text-[9.5px] font-extrabold tracking-[0.08em] text-transparent">
-                REGION · CITY
-              </div>
+              <div class="wm-dr-eyebrow text-2xs font-extrabold tracking-wider text-transparent">REGION · CITY</div>
               <h3 class="text-transparent">Loading location</h3>
             </div>
           </div>
-          <div class="wm-dr-kpis grid grid-cols-[repeat(4,_minmax(0,_1fr))] gap-1.5">
+          <div class="wm-dr-kpis grid grid-cols-4 gap-px bg-border border-b border-border rounded-none">
             {#each ['a', 'b', 'c', 'd'] as k (k)}
               <div class="wm-kpi"><span>&nbsp;</span><b>&nbsp;</b></div>
             {/each}
           </div>
-          <Progress class="wm-dr-prog h-[3px] bg-slate-200" value={0} />
+          <Progress class="wm-dr-prog h-[3px] rounded-none bg-surface-elevated" value={0} />
           <div
-            class="wm-dr-tabs grid grid-cols-[repeat(3,_minmax(0,_1fr))] gap-[3px] p-[3px] rounded-[8px] bg-slate-200 min-h-8"
+            class="wm-dr-tabs grid grid-cols-3 gap-0 p-0 rounded-none border-0 border-t border-border bg-background min-h-[34px]"
           ></div>
         </div>
         <div class="wm-dr-scroll [scrollbar-gutter:stable]" aria-busy="true">
@@ -1709,14 +1847,781 @@
     }}
   >
     <Dialog.Content
+      bind:ref={modalContentEl}
       frameClass="wm-backdrop"
       class="wm-modal"
       aria-labelledby="wm-title"
       showCloseButton={false}
       preventScroll={false}
       preventOverflowTextSelection={false}
+      onOpenAutoFocus={(e) => {
+        e.preventDefault();
+        modalContentEl?.focus({ preventScroll: true });
+      }}
+      onEscapeKeydown={(e) => {
+        if (document.querySelector('dialog[open]')) e.preventDefault();
+      }}
     >
       {@render mapBody()}
     </Dialog.Content>
   </Dialog.Root>
 {/if}
+
+<style>
+  /* Obsidian v2 Swiss Hairline outer shell (overrides legacy enhancements.ts glass/16px modal) */
+  :global(.wm-modal) {
+    border-radius: var(--radius-modal, 8px) !important;
+    border: 1px solid var(--border) !important;
+    background: var(--card) !important;
+    color: var(--foreground) !important;
+    box-shadow: var(--shadow-modal) !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+
+  :global(.wm-modal:focus) {
+    outline: none !important;
+    box-shadow: var(--shadow-modal) !important;
+  }
+
+  :global(.wm-modal .modal-x-btn:focus:not(:focus-visible)),
+  :global(.wm-modal .wm-reg-btn:focus:not(:focus-visible)),
+  :global(.wm-modal .wm-dr-tab:focus:not(:focus-visible)),
+  :global(.wm-modal .wm-walk-btn:focus:not(:focus-visible)) {
+    outline: none !important;
+    box-shadow: none !important;
+  }
+
+  :global(.wm-modal .gm-close.modal-x-btn) {
+    width: 28px !important;
+    height: 28px !important;
+    border-radius: var(--radius-control, 6px) !important;
+    border: 1px solid var(--border) !important;
+    background: var(--surface-elevated) !important;
+    color: var(--muted-foreground) !important;
+    box-shadow: none !important;
+  }
+
+  :global(.wm-modal .gm-close.modal-x-btn:hover) {
+    background: var(--secondary) !important;
+    border-color: var(--primary) !important;
+    color: var(--foreground) !important;
+  }
+
+  /* Single sleek 48px desktop header bar (title + flush underline region tabs + search + close) */
+  :global(.wm-hdr) {
+    height: 48px !important;
+    min-height: 48px !important;
+    padding: 0 14px 0 16px !important;
+    background: var(--card) !important;
+    border-bottom: 1px solid var(--border) !important;
+    color: var(--foreground) !important;
+    backdrop-filter: none !important;
+  }
+
+  :global(.wm-hdr-title),
+  :global(.wm-dr-hdr h3) {
+    font-family: var(--font-display) !important;
+    font-variation-settings:
+      'opsz' 48,
+      'wght' 750,
+      'SOFT' 0,
+      'WONK' 0 !important;
+    font-weight: 750 !important;
+    letter-spacing: -0.025em !important;
+    color: var(--foreground) !important;
+  }
+
+  :global(.wm-hdr-title) {
+    font-size: 15px !important;
+    line-height: 1 !important;
+    white-space: nowrap;
+  }
+
+  :global(.wm-reg-tabs) {
+    display: inline-flex !important;
+    align-items: stretch !important;
+    height: 100% !important;
+    gap: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+  }
+
+  :global(.wm-reg-btn) {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 4px !important;
+    height: 100% !important;
+    padding: 0 12px !important;
+    border: 0 !important;
+    border-bottom: 2px solid transparent !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    color: var(--muted-foreground) !important;
+    font-family: var(--font-mono) !important;
+    font-size: 10.5px !important;
+    font-weight: 700 !important;
+    letter-spacing: 0.08em !important;
+    text-transform: uppercase !important;
+    box-shadow: none !important;
+    transition:
+      color 0.14s ease,
+      background-color 0.14s ease,
+      border-color 0.14s ease;
+  }
+
+  :global(.wm-reg-btn:hover) {
+    color: var(--foreground) !important;
+    background: transparent !important;
+    border-bottom-color: color-mix(in srgb, var(--foreground) 22%, transparent) !important;
+  }
+
+  :global(.wm-reg-btn.active),
+  :global(.wm-reg-btn[data-state='active']) {
+    border-bottom-color: var(--primary) !important;
+    color: var(--foreground) !important;
+    background: transparent !important;
+    box-shadow: none !important;
+  }
+
+  :global(.wm-reg-btn.active span),
+  :global(.wm-reg-btn[data-state='active'] span) {
+    color: var(--milestone-fg) !important;
+  }
+
+  :global(.wm-search) {
+    height: 28px !important;
+    width: 220px !important;
+    border-radius: var(--radius-control, 6px) !important;
+    border: 1px solid var(--border) !important;
+    background: var(--surface-elevated) !important;
+    color: var(--foreground) !important;
+    font-size: 12px !important;
+    box-shadow: none !important;
+  }
+
+  :global(.wm-search:focus) {
+    border-color: var(--primary) !important;
+    outline: none !important;
+    box-shadow: none !important;
+  }
+
+  :global(.wm-stage) {
+    background: #050507 !important;
+  }
+
+  :global(.wm-map-frame) {
+    box-shadow:
+      0 0 0 1px rgba(255, 255, 255, 0.12),
+      0 12px 32px rgba(0, 0, 0, 0.55) !important;
+  }
+
+  :global(.wm-plate) {
+    background: rgba(9, 9, 11, 0.92) !important;
+    border: 1px solid rgba(255, 255, 255, 0.16) !important;
+    border-radius: 4px !important;
+    box-shadow: none !important;
+    backdrop-filter: blur(6px);
+  }
+
+  :global(.wm-plate-kind),
+  :global(.wm-dr-eyebrow),
+  :global(.wm-statics-ttl) {
+    font-family: var(--font-mono) !important;
+    letter-spacing: 0.12em !important;
+    text-transform: uppercase;
+  }
+
+  :global(.wm-dr-eyebrow) {
+    color: var(--milestone-fg) !important;
+  }
+
+  :global(.wm-drawer) {
+    background: var(--background) !important;
+    border-left: 1px solid var(--border) !important;
+  }
+
+  /* Flush Swiss Hairline Drawer Top Plate (Zero floating cards or rounded pills) */
+  :global(.wm-dr-top) {
+    padding: 0 !important;
+    gap: 0 !important;
+    background: var(--card) !important;
+    border-bottom: 1px solid var(--border) !important;
+  }
+
+  :global(.wm-dr-hdr) {
+    padding: 11px 14px 10px !important;
+    border-bottom: 1px solid var(--border) !important;
+    background: var(--card) !important;
+  }
+
+  /* Unified compact xs Obsidian Walkthrough button */
+  :global(.wm-modal .wm-dr-hdr .gm-walk-btn.wm-walk-btn) {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 4px !important;
+    height: 24px !important;
+    min-height: 24px !important;
+    padding: 0 8px !important;
+    border-radius: 4px !important;
+    border: 1px solid var(--border) !important;
+    background: var(--surface-elevated) !important;
+    color: var(--foreground) !important;
+    font-family: var(--font-sans) !important;
+    font-size: 11px !important;
+    font-weight: 600 !important;
+    line-height: 1 !important;
+    box-shadow: none !important;
+  }
+
+  :global(.wm-modal .wm-dr-hdr .gm-walk-btn.wm-walk-btn:hover) {
+    background: var(--secondary) !important;
+    border-color: var(--primary) !important;
+    color: var(--foreground) !important;
+  }
+
+  :global(.wm-modal .wm-dr-hdr .gm-walk-btn.wm-walk-btn .ui-ic) {
+    width: 12px !important;
+    height: 12px !important;
+    color: var(--muted-foreground) !important;
+  }
+
+  /* Flush 4-KPI Swiss Hairline Ledger */
+  :global(.wm-dr-kpis) {
+    gap: 1px !important;
+    background: var(--border) !important;
+    border-bottom: 1px solid var(--border) !important;
+    border-radius: 0 !important;
+  }
+
+  :global(.wm-kpi) {
+    background: var(--card) !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    padding: 7px 6px !important;
+    text-align: center;
+  }
+
+  :global(.wm-kpi span) {
+    font-family: var(--font-mono) !important;
+    font-size: 9px !important;
+    font-weight: 700 !important;
+    letter-spacing: 0.08em !important;
+    color: var(--muted-foreground) !important;
+  }
+
+  :global(.wm-kpi b) {
+    font-family: var(--font-mono) !important;
+    font-variant-numeric: tabular-nums;
+    font-size: 12.5px !important;
+    font-weight: 800 !important;
+    color: var(--foreground) !important;
+  }
+
+  :global(.wm-kpi.is-pct b) {
+    color: var(--milestone-fg) !important;
+  }
+
+  :global(.wm-dr-prog) {
+    border-radius: 0 !important;
+    background: var(--surface-elevated) !important;
+  }
+
+  /* Flush 34px Swiss Mono Underline Detail Tabs */
+  :global(.wm-dr-tabs) {
+    gap: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+    border-top: 1px solid var(--border) !important;
+    border-radius: 0 !important;
+    background: var(--background) !important;
+  }
+
+  :global(.wm-dr-tab) {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 5px !important;
+    height: 34px !important;
+    padding: 0 8px !important;
+    border: 0 !important;
+    border-right: 1px solid var(--border) !important;
+    border-bottom: 2px solid transparent !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    color: var(--muted-foreground) !important;
+    font-family: var(--font-mono) !important;
+    font-size: 10px !important;
+    font-weight: 700 !important;
+    letter-spacing: 0.06em !important;
+    text-transform: uppercase !important;
+    box-shadow: none !important;
+  }
+
+  :global(.wm-dr-tab:last-child) {
+    border-right: 0 !important;
+  }
+
+  :global(.wm-dr-tab:hover) {
+    color: var(--foreground) !important;
+    background: var(--surface-elevated) !important;
+  }
+
+  :global(.wm-dr-tab.active),
+  :global(.wm-dr-tab[data-state='active']) {
+    border-bottom-color: var(--primary) !important;
+    color: var(--foreground) !important;
+    background: var(--surface-elevated) !important;
+    box-shadow: none !important;
+  }
+
+  :global(.wm-tab-cnt),
+  :global(.wm-reg-btn span) {
+    font-family: var(--font-mono) !important;
+    font-variant-numeric: tabular-nums;
+  }
+
+  :global(.wm-dr-tab .wm-tab-cnt) {
+    min-width: auto !important;
+    padding: 0 !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    color: var(--muted-foreground) !important;
+    font-size: 9.5px !important;
+    font-weight: 700 !important;
+  }
+
+  :global(.wm-dr-tab.active .wm-tab-cnt),
+  :global(.wm-dr-tab[data-state='active'] .wm-tab-cnt) {
+    color: var(--milestone-fg) !important;
+  }
+
+  :global(.wm-stage-foot) {
+    background: var(--card) !important;
+    border-top: 1px solid var(--border) !important;
+    color: var(--muted-foreground) !important;
+    font-family: var(--font-mono) !important;
+    font-size: 10px !important;
+    letter-spacing: 0.04em;
+  }
+
+  /* Flatten nested inner containers inside drawer scroll body */
+  :global(.wm-dr-scroll) {
+    padding: 0 !important;
+    background: var(--background) !important;
+  }
+
+  :global(.wm-zone-ttl) {
+    margin: 0 !important;
+    padding: 7px 14px !important;
+    background: var(--surface-elevated) !important;
+    border-bottom: 1px solid var(--border) !important;
+    font-family: var(--font-mono) !important;
+    font-size: 9.5px !important;
+    font-weight: 700 !important;
+    letter-spacing: 0.1em !important;
+    color: var(--muted-foreground) !important;
+  }
+
+  :global(.wm-statics) {
+    margin: 0 !important;
+  }
+
+  :global(.wm-statics-ttl) {
+    margin: 0 !important;
+    padding: 7px 14px !important;
+    background: var(--surface-elevated) !important;
+    border-bottom: 1px solid var(--border) !important;
+    font-size: 9.5px !important;
+    font-weight: 700 !important;
+    color: var(--muted-foreground) !important;
+  }
+
+  :global(.wm-static) {
+    border: 0 !important;
+    border-radius: 0 !important;
+    background: var(--card) !important;
+    color: var(--foreground) !important;
+    box-shadow:
+      inset -1px 0 0 var(--border),
+      inset 0 -1px 0 var(--border) !important;
+  }
+
+  :global(.wm-static:hover) {
+    background: var(--surface-elevated) !important;
+    box-shadow:
+      inset 2px 0 0 var(--primary),
+      inset -1px 0 0 var(--border),
+      inset 0 -1px 0 var(--border) !important;
+  }
+
+  :global(.wm-static.is-leg) {
+    box-shadow:
+      inset 2px 0 0 var(--primary),
+      inset -1px 0 0 var(--border),
+      inset 0 -1px 0 var(--border) !important;
+  }
+
+  :global(.wm-static.is-caught) {
+    box-shadow:
+      inset 2px 0 0 var(--success-border),
+      inset -1px 0 0 var(--border),
+      inset 0 -1px 0 var(--border) !important;
+  }
+
+  :global(.wm-static img) {
+    image-rendering: pixelated;
+  }
+
+  /* Flatten reused walkthrough encounter / trainer / item blocks to Swiss Hairline */
+  :global(.wm-reuse .rs-enc-wrap),
+  :global(.wm-reuse .rs-tr-wrap),
+  :global(.wm-reuse .rs-enc-grid),
+  :global(.wm-reuse .area-card),
+  :global(.wm-reuse .rt-card),
+  :global(.wm-reuse .atlas-key),
+  :global(.wm-reuse .ak-sec),
+  :global(.wm-reuse .enc-defer-bar) {
+    border-radius: 0 !important;
+    box-shadow: none !important;
+  }
+
+  :global(.wm-reuse .rs-enc-wrap),
+  :global(.wm-reuse .rs-tr-wrap),
+  :global(.wm-reuse .atlas-key.wm-reuse-key) {
+    margin: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+    background: transparent !important;
+  }
+
+  :global(.wm-reuse .rs-enc-hdr),
+  :global(.wm-reuse .rs-tr-hdr),
+  :global(.wm-reuse .ak-hdr) {
+    margin: 0 !important;
+    padding: 7px 14px !important;
+    border: 0 !important;
+    border-bottom: 1px solid var(--border) !important;
+    border-radius: 0 !important;
+    background: var(--surface-elevated) !important;
+    font-family: var(--font-mono) !important;
+    font-size: 9.5px !important;
+    font-weight: 700 !important;
+    letter-spacing: 0.08em !important;
+    text-transform: uppercase !important;
+    color: var(--muted-foreground) !important;
+  }
+
+  :global(.wm-reuse .rs-enc-grid) {
+    gap: 0 !important;
+    margin: 0 !important;
+  }
+
+  :global(.wm-reuse .area-card),
+  :global(.wm-reuse .rt-card),
+  :global(.wm-reuse .ak-sec) {
+    margin: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+    border-bottom: 1px solid var(--border) !important;
+    background: var(--card) !important;
+  }
+
+  :global(.wm-reuse .area-hdr) {
+    margin: 0 !important;
+    padding: 9px 14px !important;
+    border-radius: 0 !important;
+    background: var(--card) !important;
+    border-bottom: 1px solid var(--border) !important;
+  }
+
+  :global(.wm-reuse .enc-method) {
+    margin: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+  }
+
+  :global(.wm-reuse .enc-mhdr) {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 8px !important;
+    margin: 0 !important;
+    padding: 8px 14px !important;
+    border: 0 !important;
+    border-bottom: 1px solid var(--border) !important;
+    border-radius: 0 !important;
+    background: color-mix(in oklch, var(--surface-elevated) 65%, var(--card)) !important;
+    background-image: none !important;
+    box-shadow: inset 2px 0 0 color-mix(in oklch, var(--enc-acc, var(--muted-foreground)) 72%, transparent) !important;
+  }
+
+  :global(.wm-reuse .enc-badge) {
+    display: inline-flex !important;
+    align-items: center !important;
+    padding: 2px 6px !important;
+    border-radius: 4px !important;
+    border: 1px solid var(--border) !important;
+    background: var(--card) !important;
+    color: var(--foreground) !important;
+    font-family: var(--font-mono) !important;
+    font-size: 9.5px !important;
+    font-weight: 700 !important;
+    letter-spacing: 0.08em !important;
+    text-transform: uppercase !important;
+    line-height: 1.2 !important;
+    box-shadow: none !important;
+  }
+
+  :global(.wm-reuse .enc-mcnt) {
+    font-family: var(--font-mono) !important;
+    font-size: 10px !important;
+    font-weight: 600 !important;
+    font-variant-numeric: tabular-nums !important;
+    color: var(--muted-foreground) !important;
+  }
+
+  :global(.wm-reuse .enc-chips) {
+    display: grid !important;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 190px), 1fr)) !important;
+    gap: 1px !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    background: var(--border) !important;
+    border-bottom: 1px solid var(--border) !important;
+  }
+
+  :global(.wm-reuse .enc-method:last-child .enc-chips) {
+    border-bottom: 0 !important;
+  }
+
+  :global(.wm-reuse .enc-chip) {
+    border: 0 !important;
+    border-radius: 0 !important;
+    background: var(--card) !important;
+    box-shadow: none !important;
+  }
+
+  :global(.wm-reuse .enc-chip:hover) {
+    background: var(--surface-elevated) !important;
+    box-shadow: inset 2px 0 0 var(--primary) !important;
+  }
+
+  :global(.wm-reuse .enc-defer-bar) {
+    border: 0 !important;
+    border-left: 2px solid var(--primary) !important;
+    background: var(--surface-elevated) !important;
+    padding: 8px 14px !important;
+    gap: 8px !important;
+  }
+
+  :global(.wm-reuse .enc-defer-link) {
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 4px !important;
+    height: 24px !important;
+    padding: 0 8px !important;
+    border-radius: 4px !important;
+    border: 1px solid var(--border) !important;
+    background: var(--card) !important;
+    color: var(--foreground) !important;
+    font-family: var(--font-sans) !important;
+    font-size: 11px !important;
+    font-weight: 600 !important;
+    letter-spacing: normal !important;
+    text-transform: none !important;
+    text-decoration: none !important;
+    box-shadow: none !important;
+  }
+
+  :global(.wm-reuse .enc-defer-link:hover) {
+    background: var(--secondary) !important;
+    border-color: var(--primary) !important;
+    color: var(--foreground) !important;
+  }
+
+  :global(.wm-reuse .ak-row) {
+    border-radius: 0 !important;
+    border-bottom: 1px solid var(--border) !important;
+    background: var(--card) !important;
+  }
+
+  :global(.wm-reuse .ak-row:last-child) {
+    border-bottom: 0 !important;
+  }
+
+  @media (max-width: 820px) {
+    :global(.wm-modal) {
+      border-radius: 0 !important;
+    }
+
+    :global(.wm-hdr) {
+      height: 44px !important;
+      min-height: 44px !important;
+      padding: 0 10px 0 6px !important;
+      gap: 8px !important;
+    }
+
+    :global(.wm-hdr-left) {
+      gap: 0 !important;
+      flex: 0 0 auto !important;
+    }
+
+    :global(.wm-hdr-right) {
+      flex: 1 1 0 !important;
+      justify-content: flex-end !important;
+      gap: 6px !important;
+    }
+
+    :global(.wm-reg-btn) {
+      height: 100% !important;
+      padding: 0 9px !important;
+      font-size: 10.5px !important;
+      letter-spacing: 0.05em !important;
+    }
+
+    :global(.wm-search-wrap) {
+      flex: 1 1 auto !important;
+      min-width: 0 !important;
+    }
+
+    :global(.wm-search) {
+      width: 100% !important;
+      height: 30px !important;
+      font-size: 16px !important;
+      border-radius: var(--radius-control, 6px) !important;
+    }
+
+    /* Stacked mobile split: snug aspect-ratio matte map stage on top, full scrollable zone drawer below */
+    :global(.wm-body) {
+      display: flex !important;
+      flex-direction: column !important;
+      flex: 1 1 0 !important;
+      min-height: 0 !important;
+      overflow: hidden !important;
+      position: relative !important;
+    }
+
+    :global(.wm-stage) {
+      position: relative !important;
+      inset: auto !important;
+      flex: 0 0 auto !important;
+      width: 100% !important;
+      height: auto !important;
+      max-height: 40dvh !important;
+      aspect-ratio: var(--wm-ar, 1.524) !important;
+      background: var(--background) !important;
+      border-bottom: 1px solid var(--border) !important;
+    }
+
+    :global(.wm-bleed) {
+      display: none !important;
+    }
+
+    :global(.wm-canvas-wrap) {
+      width: 100% !important;
+      height: 100% !important;
+      display: flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      padding: 0 !important;
+      background: #050507 !important;
+    }
+
+    :global(.wm-map-frame) {
+      width: calc(min(100cqw, 100cqh * var(--wm-ar, 1.524)) * var(--wm-zoom, 1)) !important;
+      height: auto !important;
+      max-width: none !important;
+      max-height: none !important;
+      margin: auto !important;
+      box-shadow: none !important;
+    }
+
+    :global(.wm-sheet-handle) {
+      display: none !important;
+    }
+
+    :global(.wm-drawer) {
+      position: relative !important;
+      inset: auto !important;
+      transform: none !important;
+      flex: 1 1 0 !important;
+      min-height: 0 !important;
+      height: auto !important;
+      width: 100% !important;
+      border-left: 0 !important;
+      border-top: 0 !important;
+      border-radius: 0 !important;
+      box-shadow: none !important;
+      background: var(--card) !important;
+    }
+
+    :global(.wm-dr-top) {
+      padding: 0 !important;
+      gap: 0 !important;
+    }
+
+    :global(.wm-dr-hdr) {
+      padding: 9px 12px 8px !important;
+    }
+
+    :global(.wm-dr-hdr h3) {
+      font-size: 15.5px !important;
+      line-height: 1.2 !important;
+    }
+
+    /* Compact single-row 4-cell Swiss hairline KPI strip on mobile */
+    :global(.wm-dr-kpis) {
+      grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+      gap: 1px !important;
+      border-radius: 0 !important;
+    }
+
+    :global(.wm-kpi) {
+      display: flex !important;
+      flex-direction: column !important;
+      align-items: center !important;
+      justify-content: center !important;
+      gap: 1px !important;
+      padding: 6px 4px !important;
+      text-align: center !important;
+      border-radius: 0 !important;
+    }
+
+    :global(.wm-kpi span) {
+      font-size: 8.5px !important;
+      letter-spacing: 0.06em !important;
+    }
+
+    :global(.wm-kpi b) {
+      font-size: 12px !important;
+    }
+
+    :global(.wm-dr-tabs) {
+      padding: 0 !important;
+      gap: 0 !important;
+    }
+
+    :global(.wm-dr-tab) {
+      height: 34px !important;
+      border-radius: 0 !important;
+      font-size: 10.5px !important;
+    }
+
+    :global(.wm-dr-scroll) {
+      padding: 0 0 max(16px, env(safe-area-inset-bottom)) 0 !important;
+    }
+  }
+
+  @media (max-width: 720px) {
+    :global(.wm-modal .wm-walk-btn[data-kbd]::after) {
+      display: none !important;
+      content: none !important;
+    }
+  }
+</style>

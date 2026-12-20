@@ -1,11 +1,11 @@
 import { required } from '../src/lib/required';
 import { rejects } from 'node:assert/strict';
 import { expect, test } from 'bun:test';
-import { Effect } from 'effect';
+import { Effect, Stream } from 'effect';
 import { request, RequestTimeout, HttpTransport } from '../src/lib/requests';
-import { createMultiPartStream } from '../src/lib/patch-stream';
+import { patchBytes } from '../src/lib/patch-stream';
 import { loadPatchManifest } from '../src/lib/patcher-client';
-import { ensureWorldMapLoaded } from '../src/lib/extras-data';
+import { loadWorldMap } from '../src/lib/extras-data';
 import { lazyModule, optional, parallel } from '../src/lib/tasks';
 
 test('the request deadline interrupts stalled body reads', async () => {
@@ -42,9 +42,8 @@ test('optional datasets can fail without cancelling siblings', async () => {
 });
 
 test('concurrent map consumers share a request and retry after failure', async () => {
-  const original = globalThis.fetch;
   let count = 0;
-  globalThis.fetch = Object.assign(async () => {
+  const transport = async (): Promise<Response> => {
     count += 1;
 
     if (count === 1) {
@@ -52,109 +51,106 @@ test('concurrent map consumers share a request and retry after failure', async (
     }
 
     return Response.json({ schema: 1, regions: {} });
-  }, original);
+  };
+  const readMap = () => Effect.runPromise(loadWorldMap.pipe(Effect.provideService(HttpTransport, transport)));
 
-  try {
-    const first = ensureWorldMapLoaded();
+  const first = readMap();
 
-    await Promise.all([rejects(first, /HTTP 503/u), rejects(ensureWorldMapLoaded(), /HTTP 503/u)]);
+  await Promise.all([rejects(first, /HTTP 503/u), rejects(readMap(), /HTTP 503/u)]);
 
-    expect(count).toBe(1);
+  expect(count).toBe(1);
 
-    const map = await ensureWorldMapLoaded();
+  const map = await readMap();
 
-    expect(map.schema).toBe(1);
-    expect(await ensureWorldMapLoaded()).toBe(map);
-    expect(count).toBe(2);
-  } finally {
-    globalThis.fetch = original;
-  }
+  expect(map.schema).toBe(1);
+  expect(await readMap()).toBe(map);
+  expect(count).toBe(2);
 });
 
 test('the patcher rejects malformed parts and preserves valid metadata', async () => {
-  const original = globalThis.fetch;
-
   const manifest = {
     schemaVersion: 1,
     updatedAt: 'today',
     releases: [{ id: 'a', platform: 'nds-rom', parts: [{ url: 'a', size: 2, sha256: 'hash' }] }],
   };
+  const readManifest = () =>
+    Effect.runPromise(
+      loadPatchManifest.pipe(Effect.provideService(HttpTransport, async () => Response.json(manifest))),
+    );
 
-  globalThis.fetch = Object.assign(async () => Response.json(manifest), original);
+  expect(await readManifest()).toMatchObject(manifest);
 
-  try {
-    expect(await Effect.runPromise(loadPatchManifest)).toMatchObject(manifest);
+  required(required(manifest.releases[0]).parts[0]).size = -1;
 
-    required(required(manifest.releases[0]).parts[0]).size = -1;
-
-    await rejects(Effect.runPromise(loadPatchManifest));
-  } finally {
-    globalThis.fetch = original;
-  }
+  await rejects(readManifest());
 });
 
-test('patch downloads stay ordered and verify each part before continuing', async () => {
-  const original = globalThis.fetch;
+const echoTransport = async (url: string): Promise<Response> => new Response(url);
 
+test('patch downloads stay ordered and verify each part before continuing', async () => {
   const parts = [
     { url: 'a', size: 1, sha256: 'ca978112ca1bbdcafac231b39a23dc4da786eff8147c4e72b9807785afee48bb' },
     { url: 'b', size: 1, sha256: '3e23e8160039594a33894f6564e1b1348bbd7a0088d42c4acb73eeaed59c009d' },
   ];
 
   const progress: Array<number> = [];
-  globalThis.fetch = Object.assign(async (url: string) => new Response(url), original);
 
-  const read = async (): Promise<string> =>
-    new Response(
-      createMultiPartStream(parts, new AbortController().signal, (bytes) => {
-        progress.push(bytes);
-      }),
-    ).text();
+  const read = async (): Promise<string> => {
+    const stream = await Effect.runPromise(
+      Stream.toReadableStreamEffect(
+        patchBytes(parts, (bytes) => {
+          progress.push(bytes);
+        }),
+      ).pipe(Effect.provideService(HttpTransport, echoTransport)),
+    );
+    return new Response(stream).text();
+  };
 
-  try {
-    expect(await read()).toBe('ab');
-    expect(progress).toEqual([1, 2]);
+  expect(await read()).toBe('ab');
+  expect(progress).toEqual([1, 2]);
 
-    required(parts[0]).sha256 = 'bad';
-    await rejects(read(), /SHA-256 mismatch/u);
+  required(parts[0]).sha256 = 'bad';
+  await rejects(read(), /SHA-256 mismatch/u);
 
-    expect(progress).toEqual([1, 2, 1]);
-  } finally {
-    globalThis.fetch = original;
-  }
+  expect(progress).toEqual([1, 2, 1]);
 });
 
 test('cancelling the patcher interrupts the transport and rejects the reader', async () => {
-  const original = globalThis.fetch;
   const controller = new AbortController();
   let interrupted = false;
-  globalThis.fetch = Object.assign(
-    async (_url: string, init: RequestInit) =>
-      new Promise<Response>((_resolve, reject) => {
-        if (!init.signal) {
-          throw new Error('Expected an abort signal');
-        }
-        init.signal.addEventListener('abort', () => {
-          interrupted = true;
-          reject(new DOMException('Cancelled', 'AbortError'));
-        });
-      }),
-    original,
-  );
-
-  try {
-    const stream = createMultiPartStream([{ url: 'pending', size: 1, sha256: '' }], controller.signal, () => {
-      throw new Error('Unexpected progress');
+  const transport = async (_url: string, init: RequestInit): Promise<Response> =>
+    new Promise<Response>((_resolve, reject) => {
+      if (!init.signal) {
+        throw new Error('Expected an abort signal');
+      }
+      init.signal.addEventListener('abort', () => {
+        interrupted = true;
+        reject(new DOMException('Cancelled', 'AbortError'));
+      });
     });
 
-    const pending = stream.getReader().read();
-    controller.abort();
-    await rejects(pending, { name: 'AbortError' });
+  const cancelled = Effect.callback<never, DOMException>((resume) => {
+    const abort = () => resume(Effect.fail(new DOMException('Patch cancelled', 'AbortError')));
+    if (controller.signal.aborted) {
+      return abort();
+    }
+    controller.signal.addEventListener('abort', abort, { once: true });
+    return Effect.sync(() => controller.signal.removeEventListener('abort', abort));
+  });
 
-    expect(interrupted).toBe(true);
-  } finally {
-    globalThis.fetch = original;
-  }
+  const stream = await Effect.runPromise(
+    Stream.toReadableStreamEffect(
+      patchBytes([{ url: 'pending', size: 1, sha256: '' }], () => {
+        throw new Error('Unexpected progress');
+      }).pipe(Stream.interruptWhen(cancelled)),
+    ).pipe(Effect.provideService(HttpTransport, transport)),
+  );
+
+  const pending = stream.getReader().read();
+  controller.abort();
+  await rejects(pending, { name: 'AbortError' });
+
+  expect(interrupted).toBe(true);
 });
 
 test('hover and navigation share a lazy import and recover on a later attempt', async () => {

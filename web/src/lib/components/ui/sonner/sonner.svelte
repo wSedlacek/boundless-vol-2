@@ -10,6 +10,7 @@
   toastOptions={{
     classes: {
       toast: 'rounded-xl! border-solid! text-sm! shadow-lg!',
+      closeButton: 'pointer-events-auto! [&_svg]:pointer-events-none!',
     },
   }}
   {...restProps}

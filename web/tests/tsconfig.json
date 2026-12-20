@@ -1,5 +1,5 @@
 {
   "extends": "../tsconfig.json",
-  "compilerOptions": { "types": ["bun", "vite-plus/client"] },
-  "include": ["**/*.ts"]
+  "compilerOptions": { "types": ["bun", "node", "vite-plus/client"], "allowImportingTsExtensions": true },
+  "include": ["**/*.ts", "../src/**/*.d.ts"]
 }

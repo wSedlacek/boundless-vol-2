@@ -1,7 +1,7 @@
 import { utilityList } from './tailwind';
-import baseRules from '../tailwind/base-topbar.mjs';
-import mobileRules from '../tailwind/mobile.mjs';
-import enhRules from '../tailwind/enhancements.mjs';
+import baseRules from '../tailwind/base-topbar.ts';
+import mobileRules from '../tailwind/mobile.ts';
+import enhRules from '../tailwind/enhancements.ts';
 import { describe, expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
@@ -175,28 +175,73 @@ describe('splitTopbarNavRowHtml & 2-row mobile header layout', () => {
     expect(enrichRefMenuHtml(parts.refHtml)).toBe(parts.refHtml);
   });
 
-  test('2-tier header keeps dead-center desktop search, clean Row 2 nav, and minimal 3-icon mobile Row 1', () => {
+  test('2-row publication masthead keeps dead-center search, promoted World Map, and centered-search 5-tab mobile bottom nav', () => {
     const baseCss = utilityList(baseRules);
     const mobileCss = utilityList(mobileRules);
     const enhCss = utilityList(enhRules);
+    const themeCss = readFileSync(resolve(import.meta.dirname, '../src/styles/theme.css'), 'utf8');
     const topbarSvelte = readFileSync(resolve(import.meta.dirname, '../src/components/Topbar.svelte'), 'utf8');
     const extrasSvelte = readFileSync(resolve(import.meta.dirname, '../src/components/TopbarExtras.svelte'), 'utf8');
+    const bottomNavSvelte = readFileSync(
+      resolve(import.meta.dirname, '../src/components/MobileBottomNav.svelte'),
+      'utf8',
+    );
 
-    expect(baseCss).toContain('grid-cols-[1fr_minmax(260px,_440px)_1fr]');
+    // Strict symmetric 3-column desktop grid keeps Universal Search dead-center (0 CLS)
+    expect(baseCss).toContain('grid-cols-[minmax(0,_1fr)_minmax(280px,_460px)_minmax(0,_1fr)]');
     expect(mobileCss).toContain('.tb-desk-only hidden');
     expect(mobileCss).toContain('.tb-search-wide, .tb-search-txt, .tb-search-short, .tb-search-kbd hidden');
+    expect(mobileCss).toContain('#journey-dock hidden!');
     expect(enhCss).toContain('.qx-mob-pop');
     expect(enhCss).toContain('.qx-mob-only-sec');
+
+    // Metric-adjusted font fallbacks and fixed header geometry prevent boot-time CLS
+    expect(themeCss).toContain("font-family: 'Fraunces Fallback'");
+    expect(themeCss).toContain("font-family: 'Instrument Sans Fallback'");
+    expect(themeCss).toContain('height: calc(48px + env(safe-area-inset-top, 0px))');
+    expect(themeCss).toContain('height: 40px');
+    expect(themeCss).toContain('height: calc(52px + env(safe-area-inset-top, 0px))');
+
+    // Row 1 publication masthead: Boundless VOL.II wordmark, mobile Ch. XX chip, centered Search, persistent tracker (no starter or difficulty picker in header)
+    expect(topbarSvelte).toContain('masthead-wordmark');
+    expect(topbarSvelte).toContain('Boundless');
+    expect(topbarSvelte).toContain('VOL.II');
+    expect(topbarSvelte).toContain('id="tb-mob-ch-btn"');
+    expect(topbarSvelte).not.toContain('id="tb-starter-dot"');
+    expect(topbarSvelte).not.toContain('id="tb-diff-pill"');
+    expect(topbarSvelte).toContain('id="tb-trk-btn"');
+    expect(topbarSvelte).toContain('tb-tracker-persistent');
     expect(topbarSvelte).toContain('id="tb-search-btn"');
+    expect(topbarSvelte).toContain('tb-search-kbd-slash');
     expect(topbarSvelte).toContain('id="tb-team-btn"');
     expect(topbarSvelte).toContain('id="tb-menu-btn"');
+    expect(extrasSvelte).not.toContain('qx-mob-starter-seg');
+
+    // Row 2 nav: Walkthrough, Pokédex, World Map, Reference (2 groups), Tools (incl. 3DS Patcher), Zone Index right trigger
     expect(extrasSvelte).toContain('id="tb-guide-tab"');
+    expect(extrasSvelte).toContain('id="tb-world-map-tab"');
     expect(extrasSvelte).toContain('id="tb-tools-btn"');
-    // World Map moved into the Reference menu ("Map"), so no separate desktop tab
-    expect(extrasSvelte).not.toContain('id="tb-worldmap-btn"');
-    expect(extrasSvelte).toContain('id="tb-patch-btn"');
+    expect(extrasSvelte).toContain('id="tb-zone-index-btn"');
+    expect(extrasSvelte).not.toContain('id="tb-patch-btn"');
+    expect(extrasSvelte).toContain("id: 'patcher'");
+    expect(extrasSvelte).toContain("path: '/patcher'");
     expect(extrasSvelte).toContain('class="qx-mob-pop"');
     expect(extrasSvelte).toContain('class="qx-team-pop qx-mob-team-pop"');
+    expect(extrasSvelte).toContain('qx-mob-ref-link');
+
+    // 5-tab mobile bottom nav in exact order: Guide | Dex | Search (dead-center hero pill) | Map | Tools
+    expect(bottomNavSvelte).toContain('mob-bnav-5');
+    expect(bottomNavSvelte).toContain('mob-bnav-search');
+    const guideIdx = bottomNavSvelte.indexOf("go('guide')");
+    const dexIdx = bottomNavSvelte.indexOf("go('dex')");
+    const searchIdx = bottomNavSvelte.indexOf('onclick={openSearch}');
+    const mapIdx = bottomNavSvelte.indexOf('onclick={openMap}');
+    const toolsIdx = bottomNavSvelte.indexOf("go('tools')");
+    expect(guideIdx).toBeGreaterThan(-1);
+    expect(dexIdx).toBeGreaterThan(guideIdx);
+    expect(searchIdx).toBeGreaterThan(dexIdx);
+    expect(mapIdx).toBeGreaterThan(searchIdx);
+    expect(toolsIdx).toBeGreaterThan(mapIdx);
   });
 
   test('normalizes topbar brand link to top of guide (#view-guide) and shortens uniform difficulty subtitles', () => {

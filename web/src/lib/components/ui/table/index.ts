@@ -1,7 +1,5 @@
 export { default as Body, default as TableBody } from './table-body.svelte';
 
-export { default as Caption, default as TableCaption } from './table-caption.svelte';
-
 export { default as Cell, default as TableCell } from './table-cell.svelte';
 
 export { default as Footer, default as TableFooter } from './table-footer.svelte';

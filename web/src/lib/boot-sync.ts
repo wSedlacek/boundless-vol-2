@@ -42,7 +42,9 @@ export function getSavedTrkPct(): string {
     if (v && /^\d+(?:\.\d+)?$/.test(v)) {
       return v;
     }
-  } catch {}
+  } catch {
+    /* ignore storage error */
+  }
 
   return '0';
 }
@@ -50,7 +52,9 @@ export function getSavedTrkPct(): string {
 export function saveTrkPct(pct: number): void {
   try {
     localStorage.setItem('bb2_trk_pct_v1', String(pct));
-  } catch {}
+  } catch {
+    /* ignore storage error */
+  }
 }
 
 /**
@@ -87,7 +91,7 @@ export function prepareBootTopbarHtml(rawHtml: string): string {
 
   const stRaw = document.documentElement.dataset['starter'] || 'none';
   const stLbl = root.querySelector('#tb-st-lbl');
-  const stRst = root.querySelector('#tb-st-reset') as HTMLElement | null;
+  const stRst = root.querySelector<HTMLElement>('#tb-st-reset');
 
   if (stLbl && STARTER_LABELS[stRaw]) {
     stLbl.textContent = STARTER_LABELS[stRaw];
@@ -107,13 +111,14 @@ export function prepareBootTopbarHtml(rawHtml: string): string {
   const isDark = document.documentElement.dataset['theme'] === 'dark';
   const themeBtn = root.querySelector('#theme-btn');
 
+  const themeHtml: Readonly<Record<string, string>> = {
+    dark: `${SVG_DARK}<span>Dark</span>`,
+    light: `${SVG_LIGHT}<span>Light</span>`,
+    system: `${SVG_AUTO}<span>Auto</span>`,
+  };
+
   if (themeBtn) {
-    themeBtn.innerHTML =
-      mode === 'dark'
-        ? `${SVG_DARK}<span>Dark</span>`
-        : mode === 'light'
-          ? SVG_LIGHT + '<span>Light</span>'
-          : SVG_AUTO + '<span>Auto</span>';
+    themeBtn.innerHTML = themeHtml[mode] ?? `${SVG_AUTO}<span>Auto</span>`;
     themeBtn.setAttribute('aria-pressed', isDark ? 'true' : 'false');
   }
 
@@ -154,7 +159,7 @@ export function prepareBootTopbarHtml(rawHtml: string): string {
       step.classList.toggle('passed', i < curIdx);
     }
 
-    const jFill = root.querySelector('#journey-fill') as HTMLElement | null;
+    const jFill = root.querySelector<HTMLElement>('#journey-fill');
 
     if (jFill) {
       const ratio = curIdx / (jSteps.length - 1);
@@ -216,13 +221,13 @@ export function prepareBootIntroHtml(rawHtml: string) {
     const on = card.dataset['diffCard'] === d;
     card.classList.toggle('active', on);
     card.setAttribute('aria-checked', on ? 'true' : 'false');
-    const cta = card.querySelector('.dc-cta') as HTMLElement | null;
+    const cta = card.querySelector<HTMLElement>('.dc-cta');
 
     if (!cta) {
       return;
     }
 
-    let lbl = cta.querySelector('.dc-cta-lbl') as HTMLElement | null;
+    let lbl = cta.querySelector<HTMLElement>('.dc-cta-lbl');
 
     if (!lbl) {
       const idle = cta.dataset['ctaIdle'] || cta.textContent?.trim() || 'Select';
@@ -249,7 +254,7 @@ export function prepareBootIntroHtml(rawHtml: string) {
     }
   });
 
-  const mobDet = root.querySelector('#diff-mob-detail') as HTMLElement | null;
+  const mobDet = root.querySelector<HTMLElement>('#diff-mob-detail');
 
   if (mobDet && cards.length > 0) {
     mobDet.dataset['diffCard'] = d;
@@ -277,22 +282,32 @@ export function prepareBootIntroHtml(rawHtml: string) {
 // Keep preview nodes out of live tracking, keyboard and anchor queries.
 export function previewChapterCards(shell: string): void {
   const preview = document.querySelector('#chapter-loading .chapter');
-  if (!preview || !document.documentElement.dataset['bootHash']) return;
+  if (!preview || !document.documentElement.dataset['bootHash']) {
+    return;
+  }
   const start = shell.indexOf('<div class="ch-bento">');
-  if (start < 0) return;
+  if (start < 0) {
+    return;
+  }
   const template = document.createElement('template');
   const end = shell.indexOf('<div class="atlas-box"', start);
   template.innerHTML = replaceUiEmojis(shell.slice(start, end < 0 ? undefined : end));
   const cards = template.content.firstElementChild;
-  if (!cards) return;
+  if (!cards) {
+    return;
+  }
   for (const input of cards.querySelectorAll<HTMLInputElement>('input[data-trk]')) {
     input.checked = Boolean(TRK[input.dataset['trk'] ?? '']);
     input.removeAttribute('data-trk');
   }
-  for (const node of cards.querySelectorAll('[id]')) node.removeAttribute('id');
+  for (const node of cards.querySelectorAll('[id]')) {
+    node.removeAttribute('id');
+  }
   for (const img of cards.querySelectorAll<HTMLImageElement>('img[data-item]')) {
     const src = ITEM_ICONS[img.dataset['item'] ?? ''];
-    if (src) img.src = src;
+    if (src) {
+      img.src = src;
+    }
   }
   preview.append(cards);
 }

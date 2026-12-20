@@ -107,15 +107,18 @@ test('guide hot paths', { timeout: 90_000 }, async ({ bench }) => {
     buildUniversalSearchIndex(input);
   });
   await run('search / typing and typo', () => {
-    for (const q of ['l', 'lu', 'luc', 'luca', 'lucar', 'lucario', 'lucaro', 'ice beam'])
+    for (const q of ['l', 'lu', 'luc', 'luca', 'lucar', 'lucario', 'lucaro', 'ice beam']) {
       queryUniversalSearch(index, q);
+    }
   });
   await run('search / category change', () => {
     queryUniversalSearch(index, 'fire', 'move');
     queryUniversalSearch(index, 'fire', 'pokemon');
   });
   await run('search / highlight 48', () => {
-    for (const t of titles.slice(0, 48)) highlightSegments(t, ['ar', 'ch']);
+    for (const t of titles.slice(0, 48)) {
+      highlightSegments(t, ['ar', 'ch']);
+    }
   });
   await run('atlas / dense mobile layout', () => {
     placeMarkers(markers, 360, 480);
@@ -124,15 +127,21 @@ test('guide hot paths', { timeout: 90_000 }, async ({ bench }) => {
     locations.map(resolveWhereMapTarget);
   });
   await run('guide / section placeholders', () => {
-    for (let j = 0; j < 20; j++)
-      for (const id of ['ch-1', 'ch-2', 'app-tms', 'app-moves', 'app-grottos']) buildSectionSkeletonHtml(id);
+    for (let j = 0; j < 20; j++) {
+      for (const id of ['ch-1', 'ch-2', 'app-tms', 'app-moves', 'app-grottos']) {
+        buildSectionSkeletonHtml(id);
+      }
+    }
   });
   await run('guide / four route cards', () => {
-    for (let j = 0; j < 50; j++)
+    for (let j = 0; j < 50; j++) {
       buildVBlockSkeletonHtml([{ kind: 'route' }, { kind: 'route' }, { kind: 'route' }, { kind: 'route' }]);
+    }
   });
   await run('guide / icon substitution', () => {
-    for (let i = 0; i < 5; i++) replaceUiEmojis(html);
+    for (let i = 0; i < 5; i++) {
+      replaceUiEmojis(html);
+    }
   });
   await run('guide / escape 500 titles', () => {
     titles.map(esc);
@@ -144,10 +153,14 @@ test('guide hot paths', { timeout: 90_000 }, async ({ bench }) => {
     }
   });
   await run('routing / 100 anchors', () => {
-    for (let i = 0; i < 100; i++) routeFromLegacyHash('#zone-' + i);
+    for (let i = 0; i < 100; i++) {
+      routeFromLegacyHash('#zone-' + i);
+    }
   });
   await run('calculator / nature lookup', () => {
-    for (let j = 0; j < 10; j++) NATURE_LIST.map(findNatureId);
+    for (let j = 0; j < 10; j++) {
+      NATURE_LIST.map(findNatureId);
+    }
   });
   await run('boxes / sort 1200 by IV', () => {
     filterAndSortBoxMons(roster, options, () => {
@@ -161,7 +174,9 @@ test('guide hot paths', { timeout: 90_000 }, async ({ bench }) => {
     crc16Ccitt(bytes, 0, bytes.length);
   });
   await run('patcher / 1 MiB in 4 KiB reads', () => {
-    for (let i = 0; i < bytes.length; i += 4096) source.read(i, 4096, dest, i);
+    for (let i = 0; i < bytes.length; i += 4096) {
+      source.read(i, 4096, dest, i);
+    }
   });
   await run('patcher / decode 2048 instructions', async () => {
     await decodeVcdiffStream({
@@ -173,7 +188,9 @@ test('guide hot paths', { timeout: 90_000 }, async ({ bench }) => {
         },
       }),
       onWindow(data) {
-        if (data.length !== 2048) throw new Error('Invalid window');
+        if (data.length !== 2048) {
+          throw new Error('Invalid window');
+        }
       },
     });
   });
@@ -181,6 +198,8 @@ test('guide hot paths', { timeout: 90_000 }, async ({ bench }) => {
     registerStaticLangPack('fr', pack);
   });
   await run('i18n / 500 terms', () => {
-    for (const t of titles) lookupInstantTranslation(t, 'fr');
+    for (const t of titles) {
+      lookupInstantTranslation(t, 'fr');
+    }
   });
 });

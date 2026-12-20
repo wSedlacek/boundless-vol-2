@@ -82,12 +82,3 @@ export function pickInitialFormState(releases: ReadonlyArray<PatchReleaseEntry> 
     use3dBackgrounds: Boolean(preferred.has3dBackgrounds),
   };
 }
-
-export function formatBuildSummaryLabel(
-  _source: BuildSource,
-  platform: OutputPlatform,
-  _use3dBackgrounds?: boolean,
-  _localPatchName?: string | null,
-): string {
-  return platform === '3ds-cia' ? 'New 3DS CIA' : 'DS ROM';
-}

@@ -45,7 +45,9 @@
       .map((law, index) => ({ law, index }))
       .filter(({ law, index }) => {
         const query = lawQuery.trim().toLowerCase();
-        if (/^\d+$/.test(query)) return Number(query) === index + 1;
+        if (/^\d+$/.test(query)) {
+          return Number(query) === index + 1;
+        }
         return [law.title, law.summary, law.example, law.check, ...law.tests].join(' ').toLowerCase().includes(query);
       }),
   );
@@ -73,7 +75,7 @@
   const fullChance = $derived(firstEncounterChance(areas.map((area) => area.chance)));
   let metric = $state<(typeof metrics)[number]>(metrics[0]);
   let available = $state(roxieAreas.map(() => true));
-  const rolls = $derived(areas.filter((_, i) => available[i]).map((area) => area.chance));
+  const rolls = $derived(areas.flatMap((area, i) => (available[i] ? [area.chance] : [])));
   const chance = $derived(firstEncounterChance(rolls));
   const sources = [
     ['Study and laws', 'docs/REDUX_PHILOSOPHY.md'],
@@ -147,10 +149,10 @@
             turn one, what the ace can do at the end, and how the rest of the team connects them.
           </p>
           <div
-            class="totals grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-solid border-border bg-border tabular-nums"
+            class="totals grid grid-cols-2 gap-px overflow-hidden rounded-[8px] border border-solid border-border bg-border tabular-nums"
           >
             {#each [['15,576', 'trainer records'], ['3,213', 'milestone battles'], ['19,439', 'encounter records'], ['301,472', 'movepool entries']] as stat (stat[1])}
-              <div class="bg-card px-3 py-3 text-[13px] font-medium text-muted-foreground sm:px-4">
+              <div class="bg-card px-3 py-3 text-xs font-medium text-muted-foreground sm:px-4">
                 <strong class="mb-1 block text-2xl font-extrabold tracking-tight text-foreground">
                   {stat[0]}
                 </strong>{stat[1]}
@@ -168,18 +170,17 @@
             rises from 29 to 34 after Whitney.
           </div>
         </div>
-        <figure class="rounded-xl border border-border bg-card p-4">
+        <figure class="rounded-[8px] border border-border bg-card p-4 shadow-none">
           <h3>Inside 2,140 milestone teams</h3>
-          <p class="pt-1 pb-3 text-[13px] text-muted-foreground">Share of battles in each group · 0 to 100%</p>
+          <p class="pt-1 pb-3 text-xs text-muted-foreground">Share of battles in each group · 0 to 100%</p>
           <p class="pb-3 text-sm leading-relaxed">{copy.vocabulary}</p>
-          <div class="mb-3 grid grid-cols-3 gap-0.5 rounded-xl bg-muted p-1">
+          <div
+            class="mb-3 grid grid-cols-3 gap-0.5 rounded-[6px] border border-border bg-[var(--surface-elevated)] p-0.5"
+          >
             {#each metrics as option (option.key)}
               <Button
-                size="auto"
-                class={[
-                  'min-h-10 min-w-0 rounded-lg px-1 py-2 text-center text-[13px] font-bold leading-tight [overflow-wrap:anywhere]',
-                  metric.key === option.key ? 'shadow-sm' : 'bg-transparent text-foreground',
-                ]}
+                size="sm"
+                class="min-h-8 min-w-0 whitespace-normal px-1.5 py-1 text-center leading-tight [overflow-wrap:anywhere]"
                 variant={metric.key === option.key ? 'default' : 'ghost'}
                 aria-pressed={metric.key === option.key}
                 onclick={() => (metric = option)}
@@ -222,12 +223,16 @@
           We planned 62 major encounters this way. First we wrote down what the boss should teach. Then we walked
           backward through everything a player could catch, learn, buy or earn between the last milestone and this one.
         </p>
-        <div class="grid gap-px overflow-hidden rounded-xl border border-solid border-border bg-border md:grid-cols-3">
+        <div
+          class="grid gap-px overflow-hidden rounded-[8px] border border-solid border-border bg-border md:grid-cols-3"
+        >
           {#each [['Teach', 'Work Up raises both attacking stats. Give Cheren a free turn and an ordinary Normal attack suddenly hurts. Earlier trainers introduce the danger while the stakes are lower.'], ['Equip', 'At the Normal cap of 13, Rookidee can already know Taunt from level 11. Mareep can slow an opponent with Thunder Wave or undo a physical Attack boost with Growl. Machop can hit Patrat with Karate Chop.'], ['Test', 'Do you stop Work Up, soften the next hit or attack immediately? On Challenge, Aipom’s Fake Out can cost you a turn. Riolu can punish a physical hit with Counter, but only if it survives.']] as step, index (step[0])}
             <div class="bg-card p-4 text-sm leading-relaxed">
               <h3 class="flex items-center gap-2 pb-2">
-                <span class="grid size-6 place-items-center rounded-full bg-primary text-xs text-primary-foreground">
-                  {index + 1}
+                <span
+                  class="grid size-6 place-items-center rounded-[4px] bg-primary font-mono text-xs tabular-nums text-primary-foreground"
+                >
+                  {String(index + 1).padStart(2, '0')}
                 </span>{step[0]}
               </h3>
               {step[1]}
@@ -238,28 +243,30 @@
         <p class="max-w-3xl">{copy.preview}</p>
         <div class="grid gap-3 md:grid-cols-2">
           {#each cheren as fight (fight.mode)}
-            <div class="min-w-0 self-start overflow-hidden rounded-xl border border-solid border-border bg-card">
-              <h4 class="rounded-t-[inherit]">
-                <button
+            <div
+              class="min-w-0 self-start overflow-hidden rounded-[8px] border border-solid border-border bg-card shadow-none"
+            >
+              <h4 class="rounded-t-[inherit] border-b border-border">
+                <Button
+                  variant="ghost"
+                  size="lg"
                   type="button"
                   data-trainer-link={fight.id}
-                  style:outline-offset|important="-3px"
                   data-card-mode={fight.mode.toLowerCase()}
                   aria-haspopup="dialog"
                   aria-label={'Open Cheren’s Redux ' + fight.mode + ' team'}
-                  class="flex w-full cursor-pointer items-center gap-2 bg-muted px-3 py-2 text-left appearance-none rounded-t-[inherit] border-0 [font:inherit] text-inherit hover:bg-muted-foreground/15"
+                  class="h-auto w-full justify-start gap-2 rounded-none bg-[var(--background)]/60 px-3 py-2 text-left font-bold focus-visible:outline-offset-[-3px]!"
                 >
                   <span
                     aria-hidden="true"
                     class={[
                       'size-4',
-                      fight.mode === 'Normal'
-                        ? 'icon-[lucide--shield] text-sky-600 dark:text-sky-400'
-                        : 'icon-[lucide--flame] text-orange-600 dark:text-orange-400',
+                      fight.mode === 'Normal' ? 'icon-[lucide--shield] text-info' : 'icon-[lucide--flame] text-warning',
                     ]}
                   ></span><Asset kind="trainer" name={String(fight.id)} size={42} />Redux · {fight.mode}
-                  <span class="icon-[lucide--arrow-up-right] ml-auto size-4" aria-hidden="true"></span>
-                </button>
+                  <span class="icon-[lucide--arrow-up-right] ml-auto size-4 text-muted-foreground" aria-hidden="true"
+                  ></span>
+                </Button>
               </h4>
               <div class="p-2">
                 <TrainerTeamCards
@@ -268,7 +275,11 @@
                   compact
                 />
               </div>
-              <p class="bg-amber-500/5 p-4 text-sm leading-relaxed">{fight.takeaway}</p>
+              <p
+                class="border-t border-border bg-[var(--surface-elevated)]/65 p-4 text-sm leading-relaxed text-[var(--body-ink)]"
+              >
+                {fight.takeaway}
+              </p>
             </div>
           {/each}
         </div>
@@ -278,9 +289,9 @@
           Points and postgame rewards sit higher. We look for three independent answers in those first two tiers. Two
           builds that both need your only evolution item compete for the same resource.
         </p>
-        <figure class="rounded-xl border border-border bg-card p-4">
+        <figure class="rounded-[8px] border border-border bg-card p-4 shadow-none">
           <h3>How often does a regular opponent hold an item?</h3>
-          <p class="text-[13px] text-muted-foreground">Active route trainer records · each bar ends at our 15% limit</p>
+          <p class="text-xs text-muted-foreground">Active route trainer records · each bar ends at our 15% limit</p>
           {#each regions as region (region.name)}
             <div class="mt-3">
               <div class="flex justify-between gap-2">
@@ -308,9 +319,9 @@
         <h2>{copy.odds}</h2>
         <div class="flex min-w-0 flex-col gap-3">
           <p>{copy.story}</p>
-          <figure class="w-full rounded-xl border border-border bg-card">
+          <figure class="w-full rounded-[8px] border border-border bg-card shadow-none">
             <h3>{copy.coverage}</h3>
-            <p class="pt-1 pb-2 text-[13px] text-muted-foreground">{copy.distribution}</p>
+            <p class="pt-1 pb-2 text-xs text-muted-foreground">{copy.distribution}</p>
             {#each answerCounts as row (row.answers)}
               <div class="mt-2 grid grid-cols-[auto_1fr_2ch] items-center gap-3 text-sm tabular-nums">
                 <span>{row.answers} {copy.unit}</span>
@@ -330,7 +341,7 @@
             </p>
           </div>
         </div>
-        <figure class="rounded-xl border border-border bg-card">
+        <figure class="rounded-[8px] border border-border bg-card shadow-none">
           <h3>Roxie encounter calculator</h3>
           <p class="pt-1 pb-3 text-sm text-muted-foreground">{copy.prompt}</p>
           <fieldset class="m-0 mb-3 min-w-0 border-0 p-0">
@@ -338,7 +349,7 @@
             <div class="flex flex-wrap gap-2">
               {#each virbankYards as option (option.name)}
                 <label
-                  class="flex cursor-pointer items-center gap-2 rounded-lg border border-solid border-border p-2 text-sm"
+                  class="flex cursor-pointer items-center gap-2 rounded-[6px] border border-solid border-border bg-[var(--surface-elevated)] px-2.5 py-1.5 text-sm"
                 >
                   <input type="radio" bind:group={yardChance} value={option.chance} />
                   {option.name} · {option.chance}%
@@ -349,11 +360,11 @@
           <div class="mb-2 grid auto-rows-fr gap-2">
             {#each areas as area, i (area.name)}
               <Button
-                variant="ghost"
-                size="auto"
+                variant="outline"
+                size="default"
                 aria-pressed={available[i]}
                 onclick={() => (available[i] = !available[i])}
-                class="flex h-full w-full flex-col items-stretch justify-center gap-0 whitespace-normal rounded-xl border border-solid border-border bg-transparent px-3 py-2 text-left text-foreground aria-pressed:border-teal-600 aria-pressed:bg-teal-500/10"
+                class="h-full w-full flex-col items-stretch justify-center gap-0 whitespace-normal px-3 py-2 text-left aria-pressed:border-teal-600 aria-pressed:bg-teal-500/10"
               >
                 <span class="flex items-center gap-2">
                   <span
@@ -368,7 +379,7 @@
                   <b class="min-w-0 flex-1">{area.name}</b>
                   <strong class="tabular-nums">{area.chance}%</strong>
                 </span>
-                <span class="flex flex-wrap gap-x-2 text-[13px] leading-relaxed text-muted-foreground">
+                <span class="flex flex-wrap gap-x-2 text-xs leading-relaxed text-muted-foreground">
                   {#each area.options.split(' · ') as name (name)}
                     <Asset kind="pokemon" {name} link={false} size={24} />
                   {/each}
@@ -412,23 +423,33 @@
           <span aria-live="polite">{matchingLaws.length} of {laws.length} laws</span>
         </div>
         {#if !matchingLaws.length}
-          <p>
-            No matching laws. <button type="button" class="underline cursor-pointer" onclick={() => (lawQuery = '')}>
+          <p class="text-sm text-muted-foreground">
+            No matching laws.
+            <Button
+              variant="link"
+              size="sm"
+              type="button"
+              class="h-auto p-0 align-baseline text-sm"
+              onclick={() => (lawQuery = '')}
+            >
               Clear search
-            </button>
+            </Button>
           </p>
         {/if}
-        <Accordion.Root type="multiple" class="overflow-hidden rounded-xl border border-solid border-border bg-card">
+        <Accordion.Root
+          type="multiple"
+          class="overflow-hidden rounded-[8px] border border-solid border-border bg-card shadow-none"
+        >
           {#each matchingLaws as { law, index } (law.title)}
             <Accordion.Item
               value={'law-' + (index + 1)}
-              class="border-0 border-b last:border-b-0 border-solid border-border data-open:bg-amber-500/5"
+              class="border-0 border-b last:border-b-0 border-solid border-border data-open:bg-[var(--surface-elevated)]/65"
             >
               <Accordion.Trigger
                 class="min-h-12 cursor-pointer text-[15px] items-center gap-3 rounded-none bg-transparent px-3 py-3 font-bold leading-snug text-foreground hover:bg-muted hover:no-underline focus-visible:ring-inset sm:px-5"
               >
                 <span
-                  class="grid size-8 shrink-0 place-items-center rounded-lg bg-muted text-xs font-extrabold tabular-nums group-aria-expanded/accordion-trigger:bg-primary group-aria-expanded/accordion-trigger:text-primary-foreground"
+                  class="grid size-7 shrink-0 place-items-center rounded-[4px] border border-border bg-[var(--surface-elevated)] font-mono text-xs font-bold tabular-nums group-aria-expanded/accordion-trigger:border-primary group-aria-expanded/accordion-trigger:bg-primary group-aria-expanded/accordion-trigger:text-primary-foreground"
                 >
                   {String(index + 1).padStart(2, '0')}
                 </span>
@@ -460,14 +481,16 @@
       <section id="methodology-testing" class="grid scroll-mt-[calc(var(--topbar-h)+16px)] gap-5">
         <h2>{doctrine.heading}</h2>
         <p class="max-w-3xl">{doctrine.intro}</p>
-        <div class="grid gap-2 sm:grid-cols-3">
+        <div
+          class="grid gap-px overflow-hidden rounded-[8px] border border-solid border-border bg-border sm:grid-cols-3"
+        >
           {#each doctrine.outcomes as [title, body], i (title)}
-            <div class="rounded-xl border border-solid border-border bg-card p-4">
+            <div class="bg-card p-4">
               <h3 class="flex items-center gap-2 pb-2">
                 <span
                   aria-hidden="true"
                   class={[
-                    'size-5 shrink-0',
+                    'size-4 shrink-0',
                     [
                       'icon-[lucide--circle-x] text-rose-500',
                       'icon-[lucide--search] text-amber-500',
@@ -476,15 +499,15 @@
                   ]}
                 ></span>{title}
               </h3>
-              <p class="text-sm leading-relaxed">{body}</p>
+              <p class="text-sm leading-relaxed text-[var(--body-ink)]">{body}</p>
             </div>
           {/each}
         </div>
-        <figure class="grid gap-4 rounded-xl border border-border bg-card lg:grid-cols-2 lg:gap-8">
+        <figure class="grid gap-4 rounded-[8px] border border-border bg-card shadow-none lg:grid-cols-2 lg:gap-8">
           <figcaption class="chart-intro grid content-start gap-2">
             <h3>{doctrine.chart}</h3>
             <p>{doctrine.caption}</p>
-            <p class="text-[13px] text-muted-foreground">{doctrine.takeaway}</p>
+            <p class="text-xs text-muted-foreground">{doctrine.takeaway}</p>
           </figcaption>
           <dl class="m-0 grid content-center gap-3">
             {#each doctrine.odds as [label, pct], i (label)}
@@ -504,11 +527,14 @@
         <div>
           <h3>{doctrine.audit}</h3>
           <p class="max-w-3xl pt-2 pb-3">{doctrine.scope}</p>
-          <Accordion.Root type="multiple" class="overflow-hidden rounded-xl border border-solid border-border bg-card">
+          <Accordion.Root
+            type="multiple"
+            class="overflow-hidden rounded-[8px] border border-solid border-border bg-card shadow-none"
+          >
             {#each audits as group (group.title)}
               <Accordion.Item
                 value={group.title}
-                class="border-0 border-b last:border-b-0 border-solid border-border data-open:bg-amber-500/5"
+                class="border-0 border-b last:border-b-0 border-solid border-border data-open:bg-[var(--surface-elevated)]/65"
               >
                 <Accordion.Trigger
                   class="min-h-12 cursor-pointer text-[15px] items-center gap-2 rounded-none bg-transparent px-4 py-3 font-bold leading-snug text-foreground hover:bg-muted hover:no-underline focus-visible:ring-inset"
@@ -519,7 +545,11 @@
                   {#each group.rows as [id, name, count, detail] (id)}
                     <div class="grid gap-1">
                       <h4 class="flex items-center gap-2">
-                        <span class="rounded bg-muted px-2 py-1 font-mono text-xs">{id}</span>{name}
+                        <span
+                          class="rounded-[4px] border border-border bg-[var(--surface-elevated)] px-2 py-0.5 font-mono text-xs"
+                        >
+                          {id}
+                        </span>{name}
                         <span class="ml-auto text-muted-foreground tabular-nums">{count.toLocaleString('en-US')}</span>
                       </h4>
                       <p>{detail}</p>
@@ -537,7 +567,7 @@
         <h2>{copy.mode}</h2>
         <div class="grid content-start gap-3">
           <p>{copy.distinction}</p>
-          <dl class="m-0 grid gap-px overflow-hidden rounded-xl border border-solid border-border bg-border">
+          <dl class="m-0 grid gap-px overflow-hidden rounded-[8px] border border-solid border-border bg-border">
             {#each forecast as [mode, rule] (mode)}
               <div class="bg-card p-4 text-sm leading-relaxed">
                 <dt class="font-extrabold">{mode}</dt>
@@ -547,7 +577,7 @@
           </dl>
           <p>{copy.prediction}</p>
         </div>
-        <figure class="rounded-xl border border-border bg-card">
+        <figure class="rounded-[8px] border border-border bg-card shadow-none">
           <h3>{copy.speed}</h3>
           {#each [[copy.slow, copy.first, 100], [copy.fast, copy.second, 150]] as turn (turn[0])}
             <div class="pt-4">
@@ -559,7 +589,11 @@
               <p class="text-sm leading-relaxed">{turn[1]}</p>
             </div>
           {/each}
-          <figcaption class="mt-4 rounded-lg bg-amber-500/10 p-3">{copy.priority}</figcaption>
+          <figcaption
+            class="mt-4 rounded-[6px] border border-border border-l-[3px] border-l-[var(--milestone-border)] bg-[var(--surface-elevated)] p-3 text-foreground!"
+          >
+            {copy.priority}
+          </figcaption>
         </figure>
       </section>
       <section id="methodology-review" class="grid scroll-mt-[calc(var(--topbar-h)+16px)] gap-5 lg:grid-cols-2">
@@ -597,17 +631,10 @@
             Model feedback gave us leads. The audit checked whether the pieces fit. Neither measures how easily a
             first-time player will notice the clue.
           </p>
-          <div class="field-note">
-            <strong>Timing matters</strong>
-            In Heartfelt Gold, you can find Staraptite before you can evolve Staravia. Evolution takes level 34. The cap only
-            rises from 29 to 34 after Whitney.
-          </div>
         </div>
-        <figure class="rounded-xl border border-border bg-card p-4">
+        <figure class="rounded-[8px] border border-border bg-card p-4 shadow-none">
           <h3>Where the first 1,040 findings came from</h3>
-          <p class="pt-1 pb-2 text-[13px] text-muted-foreground">
-            Balance audit · counts grouped by topic · scale 0–500
-          </p>
+          <p class="pt-1 pb-2 text-xs text-muted-foreground">Balance audit · counts grouped by topic · scale 0–500</p>
           {#each findings as finding (finding.label)}
             <div class="mt-2">
               <div class="flex justify-between gap-2"><span>{finding.label}</span><strong>{finding.count}</strong></div>
@@ -650,8 +677,10 @@
           <div class="sources self-start">
             <h3>{group.title}</h3>
             {#each group.links as source (source[1])}
-              <a
-                class="flex min-h-10 items-center justify-between gap-2 border-0 border-b border-solid border-border px-2 py-2 text-[13px] font-semibold text-foreground! no-underline! hover:bg-muted"
+              <Button
+                variant="ghost"
+                size="default"
+                class="h-auto min-h-10 w-full justify-between rounded-none border-0 border-b border-solid border-border px-2 py-2 text-xs no-underline last:border-b-0"
                 href={repo + source[1]}
                 target="_blank"
                 rel="noopener noreferrer"
@@ -673,7 +702,7 @@
                   aria-hidden="true"
                   class="icon-[lucide--arrow-up-right] size-4 shrink-0 text-muted-foreground"
                 ></span>
-              </a>
+              </Button>
             {/each}
           </div>
         {/each}
@@ -767,25 +796,26 @@
     line-height: 1;
     letter-spacing: 0;
     font-variant-numeric: tabular-nums;
-    border-radius: 9px;
-    background: #fbbf24;
-    color: #172033;
+    border-radius: 6px;
+    background: var(--primary);
+    color: var(--primary-foreground);
   }
   article :global(figure),
   article :global(.bg-card.border) {
-    box-shadow: 0 2px 4px #0f172a05;
+    box-shadow: none;
   }
   article :global(footer strong) {
-    color: var(--ink);
+    color: var(--foreground);
   }
   .study-notes {
     padding-top: 16px;
   }
   .field-note {
     padding: 12px 14px;
-    border-radius: 0 9px 9px 0;
-    background: color-mix(in srgb, #0891b2 7%, var(--card));
-    border-left: 3px solid #0891b2;
+    border-radius: 0 6px 6px 0;
+    background: var(--surface-elevated);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--info-fg);
     font-size: 0.875rem;
     line-height: 1.55;
   }
@@ -811,14 +841,14 @@
   .law-search label {
     background: var(--card);
     padding: 8px 12px;
-    border: 1px solid var(--line);
-    border-radius: 9px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
     flex: 1;
     max-width: 440px;
     min-width: 0;
   }
   .law-search label:focus-within {
-    outline: 2px solid #0284c7;
+    outline: 2px solid var(--ring);
   }
   .law-search input {
     width: 100%;
@@ -846,15 +876,12 @@
   }
   .sources {
     background: var(--card);
-    border: 1px solid var(--line);
-    border-radius: 12px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
     padding: 16px;
   }
   .sources h3 {
     padding: 0 8px 8px;
-  }
-  .sources a:last-child {
-    border: 0;
   }
   @media (max-width: 1179px) {
     .book {

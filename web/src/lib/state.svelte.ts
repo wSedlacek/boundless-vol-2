@@ -19,13 +19,17 @@ function loadTrk(): Record<string, 1> {
 export function savePref(k: string, v: string): void {
   try {
     localStorage.setItem(k, v);
-  } catch {}
+  } catch {
+    /* ignore storage error */
+  }
 
   try {
     const wn = window.name && window.name.trim().startsWith('{') ? JSON.parse(window.name) : {};
     wn[k] = v;
     window.name = JSON.stringify(wn);
-  } catch {}
+  } catch {
+    /* ignore storage error */
+  }
 }
 
 export const TRK: Record<string, 1> = loadTrk();
@@ -33,7 +37,9 @@ export const TRK: Record<string, 1> = loadTrk();
 export function saveTrk(): void {
   try {
     localStorage.setItem(TRK_KEY, JSON.stringify(TRK));
-  } catch {}
+  } catch {
+    /* ignore storage error */
+  }
 
   appState.trkVersion++;
 }
@@ -58,15 +64,16 @@ function bootRoute(): GuideRoute {
 }
 
 const _boot = bootRoute();
+const _docDataset = typeof document !== 'undefined' ? document.documentElement.dataset : undefined;
 
 export const appState = $state({
   view: _boot.view,
   activeRefPage: _boot.view === 'ref' ? _boot.page || '' : '',
   activeToolPage: _boot.view === 'profile' ? _boot.tool || 'profile' : 'all',
-  themeMode: (document.documentElement.dataset['themeMode'] as ThemeMode) || 'system',
-  effectiveTheme: (document.documentElement.dataset['theme'] as 'light' | 'dark') || 'light',
-  diff: (document.documentElement.dataset['diff'] as Difficulty) || 'normal',
-  starter: (document.documentElement.dataset['starter'] as Starter) || 'none',
+  themeMode: (_docDataset?.['themeMode'] as ThemeMode) || 'system',
+  effectiveTheme: (_docDataset?.['theme'] as 'light' | 'dark') || 'light',
+  diff: (_docDataset?.['diff'] as Difficulty) || 'normal',
+  starter: (_docDataset?.['starter'] as Starter) || 'none',
   season: 0,
   trkVersion: 0,
   dexIdxReady: false,
@@ -95,7 +102,9 @@ export const appState = $state({
       if (v && /^\d+(?:\.\d+)?$/.test(v)) {
         return v;
       }
-    } catch {}
+    } catch {
+      /* ignore storage error */
+    }
 
     return '0';
   })(),
@@ -131,9 +140,14 @@ export function consumePendingPatcherDrop(): { rom: File | null; patch: File | n
 
 const toastId = 'guide-toast';
 
+const TOAST_HANDLERS: Readonly<Record<string, typeof toast.success>> = {
+  err: toast.error,
+  warn: toast.warning,
+  info: toast.info,
+};
+
 export function showGuideToast(msg: string, kind = ''): void {
-  const notify =
-    kind === 'err' ? toast.error : kind === 'warn' ? toast.warning : kind === 'info' ? toast.info : toast.success;
+  const notify = TOAST_HANDLERS[kind] ?? toast.success;
   notify(msg, { id: toastId, duration: 3600 });
 }
 

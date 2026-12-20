@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { inspectFrame, stride, width } from '../scripts/fling-coverage.mjs';
+import { inspectFrame, stride, width } from '../scripts/fling-coverage.ts';
 
 const bounds = { left: 2, right: 198, top: 20, bottom: 150 };
 const tiles = [245, 6, 240];

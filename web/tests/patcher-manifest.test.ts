@@ -34,6 +34,22 @@ describe('Public patcher releases', () => {
   });
 
   test('falls back to the canonical Boundless Black 2 v1.1.0 companion patch when no release is published yet', () => {
+    const baseRelease: PatchReleaseEntry = {
+      id: 'public-nds',
+      title: 'Test',
+      subtitle: 'Test',
+      version: '1.0.0',
+      platform: 'nds-rom',
+      outputFilename: 'out.nds',
+      outputSize: 0,
+      outputSha256: '',
+      expectedInputTitle: 'POKEMON B2',
+      expectedInputGameCode: 'IREO',
+      expectedInputSize: 0,
+      expectedInputSha256: '',
+      patchSize: 0,
+      parts: [],
+    };
     const fallback = resolveCompanionSpec(null);
 
     expect(fallback).toEqual(DEFAULT_BB2_COMPANION_SPEC);
@@ -42,26 +58,37 @@ describe('Public patcher releases', () => {
     expect(fallback?.size).toBe(76_218_083);
     expect(fallback?.sha256).toBe('f5114662588c1c8862e413168b35009b1ee5835ee36e0a6254e30b060523d516');
 
-    const withCompanion = {
-      id: 'public-nds',
+    const withCompanion: PatchReleaseEntry = {
+      ...baseRelease,
       companionPatch: { ...DEFAULT_BB2_COMPANION_SPEC, filename: 'custom-bb2.xdelta' },
-    } as unknown as PatchReleaseEntry;
+    };
 
     expect(resolveCompanionSpec(withCompanion)?.filename).toBe('custom-bb2.xdelta');
 
-    const vanillaRelease = { id: 'vanilla-b2-cia' } as unknown as PatchReleaseEntry;
+    const vanillaRelease: PatchReleaseEntry = { ...baseRelease, id: 'vanilla-b2-cia' };
 
     expect(resolveCompanionSpec(vanillaRelease)).toBeNull();
   });
 
   test('resolves available platforms without selecting a private build', () => {
-    const fixture = {
+    const fixture: PatchReleaseEntry = {
       id: 'public-nds',
+      title: 'Test',
+      subtitle: 'Test',
+      version: '1.0.0',
       platform: 'nds-rom',
       has3dBackgrounds: false,
       featured: true,
+      outputFilename: 'out.nds',
+      outputSize: 0,
+      outputSha256: '',
+      expectedInputTitle: 'POKEMON B2',
+      expectedInputGameCode: 'IREO',
+      expectedInputSize: 0,
+      expectedInputSha256: '',
+      patchSize: 0,
       parts: [],
-    } as unknown as PatchReleaseEntry;
+    };
 
     expect(resolvePatcherRelease([fixture], 'nds-rom', false)?.id).toBe('public-nds');
     expect(resolvePatcherRelease([fixture], 'nds-rom', true)).toBeNull();

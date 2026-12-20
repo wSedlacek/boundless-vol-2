@@ -1,7 +1,4 @@
 <script lang="ts">
-  import { createCollection, eq, ilike, localOnlyCollectionOptions, useLiveQuery } from '@tanstack/svelte-db';
-  import { createDebouncedValue } from '@tanstack/svelte-pacer';
-  import { untrack } from 'svelte';
   import type { Snippet } from 'svelte';
   import { DEX_BY_I } from '$lib/data';
   import type { FacilityTrainer, FacilityVenue } from '$lib/extras-data';
@@ -18,48 +15,56 @@
     children: Snippet<[Array<FacilityTrainer>]>;
   } = $props();
 
-  // Query owns the immutable ROM snapshot. Index just the searchable fields once per visit.
-  const rows = untrack(() =>
-    venues.flatMap((venue) =>
-      venue.trainers.map((trainer, position) => ({
-        venue: venue.id,
-        position,
-        key: `${venue.id}/${trainer.id}`,
-        search: [trainer.name, trainer.sub, ...trainer.mons.flatMap((mon) => [DEX_BY_I[mon.i]?.n, mon.it])].join('\n'),
-        trainer,
-      })),
+  const byVenue = $derived(
+    new Map(
+      venues.map((venue) => [
+        venue.id,
+        {
+          trainers: venue.trainers,
+          rows: venue.trainers.map((trainer) => ({
+            search: [trainer.name, trainer.sub, ...trainer.mons.flatMap((mon) => [DEX_BY_I[mon.i]?.n, mon.it])]
+              .join('\n')
+              .toLowerCase(),
+            trainer,
+          })),
+        },
+      ]),
     ),
   );
 
-  const trainers = createCollection(
-    localOnlyCollectionOptions({
-      initialData: rows,
-      getKey: (row: (typeof rows)[number]) => row.key,
-    }),
-  );
+  let debounced = $state('');
 
-  const [debouncedQuery] = createDebouncedValue(() => query.trim(), { wait: 80 });
-  const term = $derived(query.trim() && debouncedQuery());
+  $effect(() => {
+    const trimmed = query.trim().toLowerCase();
 
-  const matches = useLiveQuery(
-    (builder) =>
-      builder
-        .from({ trainers })
-        .where(({ trainers: row }) => eq(row.venue, venueId))
-        .where(({ trainers: row }) => ilike(row.search, `%${term}%`))
-        .orderBy(({ trainers: row }) => row.position, 'asc'),
-    [(): string => venueId, (): string => term],
-  );
-
-  // LIKE treats percent and underscore as wildcards. Keep user searches literal.
-  const roster = $derived.by(() => {
-    const results = matches.data;
-
-    if (!/[%_]/u.test(term)) {
-      return results.map((row) => row.trainer);
+    if (!trimmed) {
+      debounced = '';
+      return;
     }
 
-    return results.filter((row) => row.search.toLowerCase().includes(term.toLowerCase())).map((row) => row.trainer);
+    const timer = setTimeout(() => {
+      debounced = trimmed;
+    }, 80);
+
+    return () => {
+      clearTimeout(timer);
+    };
+  });
+
+  const term = $derived(query.trim() ? debounced : '');
+
+  const roster = $derived.by(() => {
+    const entry = byVenue.get(venueId);
+
+    if (!entry) {
+      return [];
+    }
+
+    if (!term) {
+      return entry.trainers;
+    }
+
+    return entry.rows.filter((row) => row.search.includes(term)).map((row) => row.trainer);
   });
 </script>
 

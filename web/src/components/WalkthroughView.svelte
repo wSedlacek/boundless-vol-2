@@ -1,10 +1,7 @@
 <script lang="ts">
-  import { Button } from '$lib/components/ui/button';
-  import { Badge } from '$lib/components/ui/badge';
+  import WalkthroughCover from './WalkthroughCover.svelte';
   import { META, observeGuideIcons, replaceUiEmojis } from '../lib/assets';
   import { prepareBootIntroHtml } from '../lib/boot-sync';
-  import { animateCompass } from '../lib/guide-motion';
-  import { COVER_BADGE, COVER_COMPASS, COVER_SUB, coverShortcuts } from '../lib/cover-html';
   import { getLang, t } from '../lib/i18n';
   import { lookupInstantTranslation } from '../lib/i18n-content';
   import { guidePager } from '../lib/guide-pages';
@@ -17,39 +14,22 @@
     return lang === 'en' ? label : (lookupInstantTranslation(label, lang) ?? label);
   }
 
-  const { figures, bootIntroHtml } = prepareBootIntroHtml(META.introHtml);
+  const { bootIntroHtml } = prepareBootIntroHtml(META.introHtml);
 
-  const walkthroughSections = META.guideSections
-    .filter((sec) => !GUIDE_TO_REF_SET.has(sec.id))
-    .map((sec) => ({
-      ...sec,
-      headerHtml: replaceUiEmojis(sec.headerHtml || ''),
-    }));
+  const walkthroughSections = META.guideSections.flatMap((sec) =>
+    GUIDE_TO_REF_SET.has(sec.id)
+      ? []
+      : [
+          {
+            ...sec,
+            headerHtml: replaceUiEmojis(sec.headerHtml || ''),
+          },
+        ],
+  );
 </script>
 
 <div id="view-guide" {@attach observeGuideIcons} hidden={appState.view !== 'guide'}>
-  <!-- No stagger/reveal on the cover: opacity-0 springs remount on every view
-       re-render and fight the SSR twin (measurable CLS on load / Patcher↔Guide). -->
-  <header class="cover" {@attach animateCompass}>
-    {@html COVER_COMPASS}
-    <Badge class="cover-badge">{COVER_BADGE}</Badge>
-    <h1>Pokémon Boundless Black&nbsp;2&nbsp;Redux<br />Complete Official Strategy Guide</h1>
-    <p class="cover-sub">{COVER_SUB}</p>
-    <nav aria-label="Guide shortcuts" class="mb-5 flex flex-wrap items-center gap-2">
-      <Button href="#ch-1" {...coverShortcuts.start}>
-        <span class="max-[351px]:hidden">Start walkthrough</span>
-        <span class="min-[351px]:hidden">Start guide</span>
-        <span aria-hidden="true" class="icon-[lucide--arrow-right] shrink-0 size-4"></span>
-      </Button>
-      <Button href="#vol-features" {...coverShortcuts.features}>
-        <span aria-hidden="true" class="icon-[lucide--sparkles] shrink-0 size-4"></span> Features
-      </Button>
-      <Button href="#vol2-dex" {...coverShortcuts.dex}>
-        Browse Pokédex <span aria-hidden="true" class="icon-[lucide--arrow-right] shrink-0 size-4"></span>
-      </Button>
-    </nav>
-    {@html figures}
-  </header>
+  <WalkthroughCover />
   <div class="guide-intro" {@attach onIntroChunkMounted}>
     {@html bootIntroHtml}
   </div>
@@ -74,6 +54,7 @@
           stroke-width="2.4"
           stroke-linecap="round"
           stroke-linejoin="round"
+          aria-hidden="true"
         >
           <path d={next ? 'M4 12h16m-7-7 7 7-7 7' : 'M20 12H4m7-7-7 7 7 7'} />
         </svg>
@@ -102,6 +83,12 @@
 </div>
 
 <style>
+  /* Cover, difficulty cards, TOC, specimen plates, mini-boss plates, checklists & story beats live in
+     src/styles/editorial-shell.css (imported by theme.css) so SSR first paint matches 1:1 (0 CLS). */
+
+  /* ==========================================================================
+     4. Chapter Pager
+     ========================================================================== */
   .guide-pager {
     --accent: #92400e;
     --highlight: #fbbf24;
@@ -118,7 +105,7 @@
     min-width: 0;
     padding: 0.75rem 0.875rem;
     border: 1px solid var(--line);
-    border-radius: 0.875rem;
+    border-radius: var(--radius-plate, 8px);
     background: var(--card);
     color: var(--ink);
     text-decoration: none;

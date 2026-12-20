@@ -13,6 +13,40 @@ import {
 } from '../src/lib/trainer-dossier';
 import type { DexEntry, GymBadgeMeta, TrainerMon, TrainerRec } from '../src/lib/types';
 
+const mkMon = (name: string, t: Array<number>, ab: string, lv: number, spe: number, bst: number, mg = 0) => ({
+  k: name,
+  tm: {
+    tr: 'Bugsy',
+    md: '',
+    f: 'SINGLE',
+    tid: 1108,
+    i: 1,
+    lv,
+    dd: 4,
+    ab,
+    it: '',
+    mvs: [],
+    st: [200, 150, 150, 100, 150, spe],
+    bs: [70, 70, 70, 70, 70, 70],
+    nat: 'Adamant',
+    pi: 1,
+    mi: 3,
+    iv: [31, 31, 31, 31, 31, 31],
+    ev: [0, 0, 0, 0, 0, 0],
+    mg,
+  } as TrainerMon,
+  p: {
+    i: 1,
+    d: 1,
+    n: name,
+    s: name,
+    t,
+    bs: [70, 70, 70, 70, 70, 70],
+    st: [70, 70, 70, 70, 70, 70, bst],
+    ab: [ab],
+  } satisfies DexEntry,
+});
+
 // Minimal 18-type matrix subset for deterministic unit testing
 const TYPES = [
   'Normal',
@@ -204,40 +238,6 @@ describe('trainer-dossier helpers', () => {
 
   test('aggregates team scouting metrics and shared weaknesses', () => {
     const eff = makeTypeEff();
-
-    const mkMon = (name: string, t: Array<number>, ab: string, lv: number, spe: number, bst: number, mg = 0) => ({
-      k: name,
-      tm: {
-        tr: 'Bugsy',
-        md: '',
-        f: 'SINGLE',
-        tid: 1108,
-        i: 1,
-        lv,
-        dd: 4,
-        ab,
-        it: '',
-        mvs: [],
-        st: [200, 150, 150, 100, 150, spe],
-        bs: [70, 70, 70, 70, 70, 70],
-        nat: 'Adamant',
-        pi: 1,
-        mi: 3,
-        iv: [31, 31, 31, 31, 31, 31],
-        ev: [0, 0, 0, 0, 0, 0],
-        mg,
-      } as TrainerMon,
-      p: {
-        i: 1,
-        d: 1,
-        n: name,
-        s: name,
-        t,
-        bs: [70, 70, 70, 70, 70, 70],
-        st: [70, 70, 70, 70, 70, 70, bst],
-        ab: [ab],
-      } as unknown as DexEntry,
-    });
 
     const summary = computeTeamScouting(
       [

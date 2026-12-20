@@ -1,5 +1,6 @@
 <script lang="ts">
   import { scrollBehavior } from '$lib/guide-motion';
+  import type { Attachment } from 'svelte/attachments';
   import { MediaQuery } from 'svelte/reactivity';
 
   import { Button } from '$lib/components/ui/button';
@@ -8,18 +9,56 @@
 
   const desktop = new MediaQuery('(hover: hover) and (pointer: fine)');
   const top = 'calc(var(--topbar-h, 128px) + var(--toast-gap, 10px))';
+
+  /** Keep the toast host inside the topmost open <dialog> so showModal() inertness never blocks toast close clicks. */
+  const toastTopLayer: Attachment<HTMLDivElement> = (host) => {
+    const homeParent = host.parentElement;
+    const anchor = document.createComment('toast-top-layer-home');
+    homeParent?.insertBefore(anchor, host);
+
+    const syncHost = () => {
+      const openDialogs = [...document.querySelectorAll<HTMLDialogElement>('dialog[open]')];
+      const activeDialog = openDialogs.at(-1) ?? null;
+      if (activeDialog) {
+        if (host.parentElement !== activeDialog) {
+          activeDialog.append(host);
+        }
+      } else if (homeParent && host.parentElement !== homeParent) {
+        homeParent.insertBefore(host, anchor.nextSibling);
+      }
+    };
+
+    const obs = new MutationObserver(syncHost);
+    obs.observe(document.body, {
+      subtree: true,
+      childList: true,
+      attributes: true,
+      attributeFilter: ['open'],
+    });
+    syncHost();
+
+    return () => {
+      obs.disconnect();
+      if (homeParent && host.parentElement !== homeParent) {
+        homeParent.insertBefore(host, anchor.nextSibling);
+      }
+      anchor.remove();
+    };
+  };
 </script>
 
 <div id="atlas-tip" class="atlas-tip"></div>
 
-<Toaster
-  theme={appState.effectiveTheme}
-  position={desktop.current ? 'bottom-center' : 'top-center'}
-  visibleToasts={1}
-  closeButton
-  offset={{ top, bottom: 64 }}
-  mobileOffset={{ top, bottom: 64 }}
-/>
+<div class="toast-top-layer" {@attach toastTopLayer}>
+  <Toaster
+    theme={appState.effectiveTheme}
+    position={desktop.current ? 'bottom-center' : 'top-center'}
+    visibleToasts={1}
+    closeButton
+    offset={{ top, bottom: 64 }}
+    mobileOffset={{ top, bottom: 64 }}
+  />
+</div>
 <Button
   variant="ghost"
   size="auto"
@@ -44,3 +83,25 @@
   </svg>
   <span>Top</span>
 </Button>
+
+<style>
+  .toast-top-layer {
+    position: fixed;
+    inset: 0;
+    z-index: 999999999;
+    width: 100vw;
+    height: 100vh;
+    max-width: none;
+    max-height: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    overflow: visible;
+    pointer-events: none;
+  }
+
+  .toast-top-layer :global([data-sonner-toaster]) {
+    pointer-events: auto;
+  }
+</style>

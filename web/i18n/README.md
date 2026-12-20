@@ -12,7 +12,7 @@ bun run i18n:check
 
 The **Boundless quality** CI job checks localization on every pull request to main, merge group and manual run. It needs no translation credentials.
 
-CI also runs `node scripts/icon-translation-audit.mjs` after building the app and checking the catalogs. It opens Hugh’s first battle in Chromium, switches through all four languages and back to English, and compares icon-bearing text with the inventory after the browser replaces the icons.
+CI also runs `bun scripts/icon-translation-audit.ts` after building the app and checking the catalogs. It opens Hugh’s first battle in Chromium, switches through all four languages and back to English, and compares icon-bearing text with the inventory after the browser replaces the icons.
 
 ## Read a failure
 

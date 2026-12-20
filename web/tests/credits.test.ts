@@ -1,13 +1,14 @@
 import { utilityList } from './tailwind';
-import baseRules from '../tailwind/base-topbar.mjs';
-import mobRules from '../tailwind/mobile.mjs';
-import cssRules from '../tailwind/credits.mjs';
+import baseRules from '../tailwind/base-topbar.ts';
+import mobRules from '../tailwind/mobile.ts';
+import cssRules from '../tailwind/credits.ts';
 import fs from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'bun:test';
 import { ALL_CREDITS_FLAT, CREDIT_GROUPS, FAN_PROJECT_NOTICE } from '../src/lib/credits-data';
 import { SUPPORTED_LANGS, setLang, t } from '../src/lib/i18n';
 import { buildUniversalSearchIndex, queryUniversalSearch } from '../src/lib/universal-search';
+import { readGuideEngineSource } from './fixtures';
 
 const WEB_ROOT = path.resolve(import.meta.dirname, '..');
 const REPO_ROOT = path.resolve(WEB_ROOT, '..');
@@ -260,7 +261,7 @@ describe('Credits & Attributions completeness', () => {
   it('wires credits view routing, Footer link, CSS view guards, and Universal Search consistently', () => {
     const layoutSvelte = fs.readFileSync(path.join(WEB_ROOT, 'src/routes/layout.svelte'), 'utf8');
     const footerSvelte = fs.readFileSync(path.join(WEB_ROOT, 'src/components/Footer.svelte'), 'utf8');
-    const guideEngine = fs.readFileSync(path.join(WEB_ROOT, 'src/lib/guide-engine.js'), 'utf8');
+    const guideEngine = readGuideEngineSource();
     const indexHtml = fs.readFileSync(path.join(WEB_ROOT, 'index.html'), 'utf8');
     const mainTs = fs.readFileSync(path.join(WEB_ROOT, 'src/main.ts'), 'utf8');
     const baseCss = utilityList(baseRules);
@@ -285,7 +286,10 @@ describe('Credits & Attributions completeness', () => {
     expect(baseCss).toContain('html[data-view="credits"]');
     expect(baseCss).toContain('#view-credits');
     expect(mobCss).toContain('html:not([data-view="guide"])');
-    expect(viteConfig).toContain('ft-disclaimer');
+    expect(viteConfig).toContain('/src/lib/ssr-boot-shell.ts');
+    const ssrBootTs = fs.readFileSync(path.join(WEB_ROOT, 'src/lib/ssr-boot-shell.ts'), 'utf8');
+    expect(ssrBootTs).toContain('render(Footer)');
+    expect(footerSvelte).toContain('ft-disclaimer');
 
     const idx = buildUniversalSearchIndex({
       dexList: [],

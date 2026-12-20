@@ -1,14 +1,17 @@
 import { utilityList } from './tailwind';
-import baseRules from '../tailwind/base-topbar.mjs';
-import mobRules from '../tailwind/mobile.mjs';
+import baseRules from '../tailwind/base-topbar.ts';
+import mobRules from '../tailwind/mobile.ts';
 import fs from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'bun:test';
 import { ALL_FEATURES_FLAT, FEATURE_GROUPS, FEATURES_BASE_NOTE, FEATURES_START_NOTE } from '../src/lib/features-data';
 import { SUPPORTED_LANGS, setLang, t } from '../src/lib/i18n';
 import { buildUniversalSearchIndex, queryUniversalSearch } from '../src/lib/universal-search';
+import { readGuideEngineSource } from './fixtures';
 
 const WEB_ROOT = path.resolve(import.meta.dirname, '..');
+const featureNamesForLayer = (layer: string) =>
+  ALL_FEATURES_FLAT.filter((entry) => entry.layer === layer).map((entry) => entry.name);
 
 describe('Features page completeness', () => {
   it('has three sections: Enhanced, Redux, then New 3DS', () => {
@@ -78,9 +81,7 @@ describe('Features page completeness', () => {
   });
 
   it('lists independent features by name in the appropriate section', () => {
-    const names = (layer: string) =>
-      ALL_FEATURES_FLAT.filter((entry) => entry.layer === layer).map((entry) => entry.name);
-    const enhanced = names('enhanced');
+    const enhanced = featureNamesForLayer('enhanced');
 
     for (const name of [
       'Extended SELECT Quick Menu',
@@ -101,10 +102,10 @@ describe('Features page completeness', () => {
     }
 
     expect(enhanced).not.toContain('Interactive Strategy Guide');
-    expect(names('redux')).toContain('Interactive Strategy Guide');
-    expect(names('redux')).toContain('Hidden Grottos');
-    expect(names('redux')).toContain('In-Game Trades');
-    expect(names('3ds')).toContain('Sprite Style');
+    expect(featureNamesForLayer('redux')).toContain('Interactive Strategy Guide');
+    expect(featureNamesForLayer('redux')).toContain('Hidden Grottos');
+    expect(featureNamesForLayer('redux')).toContain('In-Game Trades');
+    expect(featureNamesForLayer('3ds')).toContain('Sprite Style');
     expect(ALL_FEATURES_FLAT.find((entry) => entry.id === 'guide-pwa')?.guideHref).toBe('view-guide');
 
     for (const entry of ALL_FEATURES_FLAT) {
@@ -156,7 +157,7 @@ describe('Features page completeness', () => {
     const footerSvelte = fs.readFileSync(path.join(WEB_ROOT, 'src/components/Footer.svelte'), 'utf8');
     const featuresView = fs.readFileSync(path.join(WEB_ROOT, 'src/components/FeaturesView.svelte'), 'utf8');
     const directoryHeader = fs.readFileSync(path.join(WEB_ROOT, 'src/components/DirectoryHeader.svelte'), 'utf8');
-    const guideEngine = fs.readFileSync(path.join(WEB_ROOT, 'src/lib/guide-engine.js'), 'utf8');
+    const guideEngine = readGuideEngineSource();
     const indexHtml = fs.readFileSync(path.join(WEB_ROOT, 'index.html'), 'utf8');
     const mainTs = fs.readFileSync(path.join(WEB_ROOT, 'src/main.ts'), 'utf8');
     const baseCss = utilityList(baseRules);
@@ -164,7 +165,7 @@ describe('Features page completeness', () => {
     const typesTs = fs.readFileSync(path.join(WEB_ROOT, 'src/lib/types.ts'), 'utf8');
 
     expect(layoutSvelte).toContain('id="view-features"');
-    expect(layoutSvelte).toContain('<FeaturesView />');
+    expect(layoutSvelte).toContain('<FeaturesComp />');
     expect(featuresView).toContain('id="features-base"');
     expect(featuresView).toContain('FEATURES_BASE_NOTE.href');
     expect(directoryHeader).toContain('FEATURES_BASE_NOTE.headerLead');

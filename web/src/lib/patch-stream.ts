@@ -24,7 +24,9 @@ function partStream(part: PatchPart, label: string) {
         evaluate: () => body,
         onError: (cause) => new RequestFailure({ cause }),
       });
-      if (!hash) return bytes;
+      if (!hash) {
+        return bytes;
+      }
 
       // Concat runs only on normal EOF. A partial read must never verify or open the next part.
       const verify = Effect.suspend(() => {
@@ -49,7 +51,9 @@ export function patchBytes(parts: ReadonlyArray<PatchPart>, progress: Progress) 
   return Stream.suspend(() => {
     let downloaded = 0;
     let total = 0;
-    for (const part of parts) total += part.size;
+    for (const part of parts) {
+      total += part.size;
+    }
     return Stream.fromIterable(parts.entries()).pipe(
       Stream.flatMap(([index, part]) =>
         partStream(part, `${index + 1}/${parts.length}`).pipe(
@@ -72,7 +76,9 @@ export function createMultiPartStream(
 ): ReadableStream<Uint8Array> {
   const cancelled = Effect.callback<never, DOMException>((resume) => {
     const abort = () => resume(Effect.fail(new DOMException('Patch cancelled', 'AbortError')));
-    if (signal.aborted) return abort();
+    if (signal.aborted) {
+      return abort();
+    }
     signal.addEventListener('abort', abort, { once: true });
     return Effect.sync(() => signal.removeEventListener('abort', abort));
   });

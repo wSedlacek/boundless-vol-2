@@ -1,11 +1,6 @@
 /**
- * Structured Credits, Upstream Patch Sources, 3DS Build Dependencies,
- * Recursive Upstream Credits, AI Attributions & Legal Notice for:
- *   - Pokémon Boundless Black 2 Enhanced & Redux (bw2-boundless)
- *   - Native New Nintendo 3DS Builds & CIA Engine (bw2-3ds)
- *   - Interactive Strategy Guide & Client-Side Patcher PWA (web/)
- *
- * Single source of truth rendered by CreditsView.svelte and verified by web/tests/credits.test.ts.
+ * Single source of truth for Credits, upstream patches, 3DS dependencies, and legal notices.
+ * Rendered by CreditsView.svelte and verified by web/tests/credits.test.ts.
  */
 
 export interface CreditRosterRow {
@@ -284,7 +279,7 @@ export const CREDIT_GROUPS: ReadonlyArray<CreditGroup> = [
         license: 'GPL-3.0',
         role: 'Native New 3DS Engine',
         details:
-          'Integrates the 4-core resident PICA200 display pipeline, 320×192→400×240 widescreen, 480×800 supersampling, HD filter_2d/filter_3d, animated 3D Kyurem HOME Menu banners, 60 FPS HD intro FMVs, C-Gear LiveSync, and the isolated compat/boundless-b2 runtime for Boundless Black 2 Enhanced & Redux.',
+          'Integrates the 4-core resident PICA200 display pipeline, 320×192 to 400×240 widescreen, 480×800 supersampling, HD filter_2d/filter_3d, animated 3D Kyurem HOME Menu banners, 60 FPS HD intro FMVs, C-Gear LiveSync, and the isolated compat/boundless-b2 runtime for Boundless Black 2 Enhanced & Redux.',
         url: 'https://github.com/wSedlacek/bw2-3ds',
         urlLabel: 'GitHub',
         tags: ['New 3DS', 'PICA200', 'CIA / 3DSX', 'LiveSync'],

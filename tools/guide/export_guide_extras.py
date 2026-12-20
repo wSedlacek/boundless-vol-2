@@ -17,7 +17,8 @@ from collections import defaultdict
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parent.parent.parent
-sys.path.insert(0, str(REPO))
+if str(REPO) not in sys.path:
+    sys.path.insert(0, str(REPO))
 
 import ndspy.narc
 import ndspy.rom
@@ -531,6 +532,7 @@ def build_tutors_json(rom: ndspy.rom.NintendoDSRom, lut: BB2Lookup, dex: list[di
     return {
         "schema": 1,
         "count": len(tutors_list),
+        "speciesCount": len(dex),
         "tutors": tutors_list,
         "byMon": by_mon_clean,
         "shardSources": SHARD_SOURCES,
@@ -679,8 +681,6 @@ def build_facilities_json(rom: ndspy.rom.NintendoDSRom, lut: BB2Lookup, dex: lis
 
     # Scan a/0/9/1 + a/0/9/2 for venue trainers by class/name heuristics
     pwt_trs, stadium_trs, court_trs, royal_trs, ferris_trs, tower_trs = [], [], [], [], [], []
-    STADIUM_CLASSES = {"Infielder", "Linebacker", "Striker", "Backer", "Clerk", "Veteran"}
-    COURT_CLASSES = {"Smasher", "Hoopster", "Tennis", "Basketball"}
 
     for tid in range(1, min(len(n091.files), len(n092.files))):
         hdr = bytes(n091.files[tid])
@@ -1152,8 +1152,7 @@ def build_world_map_json(pf_data: dict, core: dict) -> dict:
     unova_nodes = enrich_nodes(UNOVA_NODES, "unova")
     johto_nodes = enrich_nodes(JOHTO_NODES, "johto")
     # Johto sits on the HG/SS Pokégear map (240×160) — pins live with its builder
-    sys.path.insert(0, str(Path(__file__).resolve().parent))
-    from build_johto_town_map import JOHTO_PINS, W as JOHTO_W, H as JOHTO_H  # noqa: E402
+    from tools.guide.build_johto_town_map import JOHTO_PINS, W as JOHTO_W, H as JOHTO_H
     johto_h = round(1000 * JOHTO_H / JOHTO_W)
     for n in johto_nodes:
         if n["id"] in JOHTO_PINS:
@@ -1254,8 +1253,7 @@ def main() -> None:
     world_map = build_world_map_json(pf_data, core)
     (out_dir / "world_map.json").write_text(json.dumps(world_map, separators=(",", ":")), encoding="utf-8")
     # Content-hash the map asset URLs so browsers / the service worker never mix stale art with new pins
-    sys.path.insert(0, str(Path(__file__).resolve().parent))
-    from build_town_map_hit import stamp_world_map  # noqa: E402
+    from tools.guide.build_town_map_hit import stamp_world_map
     stamp_world_map(out_dir)
     u_cnt = len(world_map["regions"]["unova"]["nodes"])
     j_cnt = len(world_map["regions"]["johto"]["nodes"])

@@ -1,0 +1,24 @@
+@import '@fontsource-variable/fraunces/full.css';
+@import '@fontsource-variable/fraunces/full-italic.css';
+@import '@fontsource-variable/instrument-sans/wdth.css';
+@import '@fontsource-variable/instrument-sans/wdth-italic.css';
+@import '@fontsource-variable/jetbrains-mono';
+@import 'tailwindcss/utilities.css' layer(utilities) source(none);
+@reference '../src/styles/theme.css';
+
+@source '../src/lib/components/ui-extras';
+@source '../src/lib/components/guide';
+@source '../src/stories';
+
+html,
+body {
+  font-family: var(--font-sans);
+  background-color: var(--page-bg, var(--background));
+  color: var(--foreground);
+}
+
+#storybook-root {
+  min-height: 100%;
+  background-color: var(--page-bg, var(--background));
+  color: var(--foreground);
+}

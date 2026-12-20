@@ -29,10 +29,12 @@ from pathlib import Path
 
 from PIL import Image
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-from build_town_map_hit import _rle, _seg_dist, chebyshev_zone, layered_hit, stamp_world_map  # noqa: E402
-
 REPO = Path(__file__).resolve().parents[2]
+if str(REPO) not in sys.path:
+    sys.path.insert(0, str(REPO))
+
+from tools.guide.build_town_map_hit import _rle, _seg_dist, chebyshev_zone, layered_hit, stamp_world_map  # noqa: E402
+
 EXTRAS = REPO / "web" / "public" / "extras"
 
 PRET_COMMIT = "cc6319b4efcdd98a80d9e13f38849f9e1150dacb"

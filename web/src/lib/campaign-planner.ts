@@ -1,4 +1,5 @@
 import campaign from '../../../research/campaign_snapshot.json';
+import { isHtmlInputElement } from './dom-guards';
 
 const seasons = ['spring', 'summer', 'autumn', 'winter'];
 
@@ -21,16 +22,25 @@ export function remainingPrizes(won: (id: number) => boolean) {
 export function openingAdvice(team: ReadonlySet<string>, used: ReadonlySet<string>) {
   const tips = [];
   if (team.has('Tepig')) {
-    if (team.has('Smoliv')) tips.push('Switch Smoliv into Water attacks aimed at Tepig.');
-    else if (!used.has('Route 19')) tips.push('Smoliv on Route 19 resists Water attacks aimed at Tepig.');
+    if (team.has('Smoliv')) {
+      tips.push('Switch Smoliv into Water attacks aimed at Tepig.');
+    } else if (!used.has('Route 19')) {
+      tips.push('Smoliv on Route 19 resists Water attacks aimed at Tepig.');
+    }
   }
   if (team.has('Snivy') || team.has('Oshawott')) {
-    if (team.has('Mareep')) tips.push('Use Mareep against Flying types and slow fast opponents with Thunder Wave.');
-    else if (!used.has('Floccesy Ranch'))
+    if (team.has('Mareep')) {
+      tips.push('Use Mareep against Flying types and slow fast opponents with Thunder Wave.');
+    } else if (!used.has('Floccesy Ranch')) {
       tips.push('Look for Mareep at Floccesy Ranch for Flying coverage and speed control.');
+    }
   }
-  if (team.has('Wooloo')) tips.push('Keep Tackle alongside Double Kick at Lv 13. Avoid contact against Stufful.');
-  if (team.has('Purrloin')) tips.push('Snarl at Lv 11 lowers Special Attack. Use Bite at Lv 12 for physical damage.');
+  if (team.has('Wooloo')) {
+    tips.push('Keep Tackle alongside Double Kick at Lv 13. Avoid contact against Stufful.');
+  }
+  if (team.has('Purrloin')) {
+    tips.push('Snarl at Lv 11 lowers Special Attack. Use Bite at Lv 12 for physical damage.');
+  }
   return tips;
 }
 
@@ -44,12 +54,20 @@ export function mountPlanner(
   team: ReadonlySet<string>,
   trainers: Record<string, { loc?: string }>,
 ) {
-  if (!root) return;
+  if (!root) {
+    return;
+  }
   const key = 'redux-used-areas-' + profile;
   const used = new Set<string>();
   try {
     const saved: unknown = JSON.parse(localStorage.getItem(key) ?? '[]');
-    if (Array.isArray(saved)) for (const area of saved) if (typeof area === 'string') used.add(area);
+    if (Array.isArray(saved)) {
+      for (const area of saved) {
+        if (typeof area === 'string') {
+          used.add(area);
+        }
+      }
+    }
   } catch {
     /* Storage may be unavailable. */
   }
@@ -79,17 +97,21 @@ export function mountPlanner(
   const [gym, season] = root.querySelectorAll('select');
   const choices = root.querySelector<HTMLElement>('[data-options]');
   const result = root.querySelector<HTMLElement>('[aria-live]');
-  if (!gym || !season || !choices || !result) return;
+  if (!gym || !season || !choices || !result) {
+    return;
+  }
   const update = () => {
     const data = campaign.gyms[gym.selectedIndex];
-    if (!data) return;
+    if (!data) {
+      return;
+    }
     const rolls = data.seasons[season.selectedIndex] as Record<string, number>;
     choices.innerHTML =
       data.answers
         .filter((a) => a.seasons.includes(season.value))
         .map(
           (a) =>
-            `<p class="mb-2"><b>${esc(a.recruit === a.species ? a.species : a.recruit + ' → ' + a.species)}</b> · Prepared at Lv ${a.level}${a.ability ? ' · ' + esc(a.ability) : ''} · ${esc(a.area)} (${esc(a.method)})</p>`,
+            `<p class="mb-2"><b>${esc(a.recruit === a.species ? a.species : a.recruit + ' into ' + a.species)}</b> · Prepared at Lv ${a.level}${a.ability ? ' · ' + esc(a.ability) : ''} · ${esc(a.area)} (${esc(a.method)})</p>`,
         )
         .join('') +
       '<h4 class="font-bold mt-3">Used areas</h4>' +
@@ -106,16 +128,23 @@ export function mountPlanner(
         .join('');
     const recalculate = () => {
       const advice = root.querySelector<HTMLElement>('[data-advice]');
-      if (advice) advice.textContent = gym.selectedIndex === 0 ? openingAdvice(team, used).join(' ') : '';
+      if (advice) {
+        advice.textContent = gym.selectedIndex === 0 ? openingAdvice(team, used).join(' ') : '';
+      }
       result.textContent =
         (100 * remainingChance(rolls, used)).toFixed(2) +
         '% chance of at least one listed counter from unused grass areas';
     };
     recalculate();
     choices.onchange = (e) => {
-      if (!(e.target instanceof HTMLInputElement)) return;
-      if (e.target.checked) used.add(e.target.value);
-      else used.delete(e.target.value);
+      if (!isHtmlInputElement(e.target)) {
+        return;
+      }
+      if (e.target.checked) {
+        used.add(e.target.value);
+      } else {
+        used.delete(e.target.value);
+      }
       try {
         localStorage.setItem(key, JSON.stringify([...used]));
       } catch {

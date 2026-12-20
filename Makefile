@@ -475,6 +475,7 @@ guide: build/nds_map_render
 		PYTHONPATH=. $(PYTHON) tools/guide/export_rom_ani.py; \
 	fi
 	PYTHONPATH=. $(PYTHON) tools/guide/build_full_guide.py
+	PYTHONPATH=. $(PYTHON) tools/guide/export_guide_extras.py --rom "$(REDUX_ROM)"
 	@cd web && (test -d node_modules || bun install) && bun run check && bun run build
 
 guide-pages:

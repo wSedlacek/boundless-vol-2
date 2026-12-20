@@ -9,7 +9,7 @@
     child,
     ...restProps
   }: WithElementRef<HTMLAttributes<HTMLDivElement>> & {
-    child?: Snippet<[{ props: Record<string, unknown> }]>;
+    child?: Snippet<[{ props: HTMLAttributes<HTMLDivElement> & { 'data-slot': string } }]>;
   } = $props();
 
   const mergedProps = $derived({

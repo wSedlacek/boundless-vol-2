@@ -1,9 +1,6 @@
 /**
- * Redux Edge EXP Level Caps by Difficulty Mode, mirroring `src/difficulty_rules.c`
- * (`kUnovaRedux`, `kJohtoReduxCaps`) and docs/FEATURE_CATALOG.md.
- * Easy Mode has caps OFF; Normal and Challenge share the exact same player cap so
- * boss Ace (+1 Normal) and native Challenge (+1..+4) bonus levels stay active above you.
- * Lv 100 after Red in every mode.
+ * Redux Edge EXP caps mirroring `src/difficulty_rules.c` (`kUnovaRedux`, `kJohtoReduxCaps`).
+ * Easy has caps OFF; Normal/Challenge share the player cap (Lv 100 after Red).
  */
 export type CapDifficulty = 'easy' | 'normal' | 'challenge';
 
@@ -158,13 +155,19 @@ const ACT_II_GROUPS: [number, number, number][] = [
   [1263, 1266, 76],
 ];
 
-// Challenge Mode inline party IDs for Johto Act II Gym Leaders -> their base Normal trainer ID.
+// Challenge Mode inline party IDs for Johto Act II Gym Leaders (Falkner, Bugsy, Pryce, Whitney, Clair) to base Normal TID.
 const ACT_II_CHALLENGE_BASE_TID: Record<number, number> = {
-  936: 1086, // Falkner
-  937: 1108, // Bugsy
-  938: 1153, // Pryce
-  939: 1141, // Whitney
-  940: 1213, // Clair
+  936: 1086,
+  937: 1108,
+  938: 1153,
+  939: 1141,
+  940: 1213,
+};
+
+const DIFF_DELTA_SIGN: Readonly<Record<CapDifficulty, number>> = {
+  easy: -1,
+  normal: 0,
+  challenge: 1,
 };
 
 export function canonicalTrainerId(tid: number): number {
@@ -174,11 +177,12 @@ export function canonicalTrainerId(tid: number): number {
 export function trainerStages(tid: number, mode: CapDifficulty) {
   const effTid = ACT_II_CHALLENGE_BASE_TID[tid] ?? tid;
   const tower = (effTid >= 183 && effTid <= 202) || effTid === 504 || effTid === 505;
-  if (tower && mode !== 'easy')
+  if (tower && mode !== 'easy') {
     return [
       ...LEVEL_CAP_ROWS.filter((r) => r.region !== 'Unova'),
       { id: 'clear', label: 'After Red', normal: 100, challenge: 100, normalAce: 100, challengeAce: 100 },
     ];
+  }
   return ACT_II_GROUPS.some(([lo, hi]) => effTid >= lo && effTid <= hi)
     ? LEVEL_CAP_ROWS.filter((r) => /^j-[3-7]$/.test(r.id))
     : [];
@@ -186,7 +190,7 @@ export function trainerStages(tid: number, mode: CapDifficulty) {
 
 export function trainerLevel(tid: number, level: number, delta: number, mode: CapDifficulty, stage = '') {
   const effTid = ACT_II_CHALLENGE_BASE_TID[tid] ?? tid;
-  const base = level + (mode === 'challenge' ? delta : mode === 'easy' ? -delta : 0);
+  const base = level + DIFF_DELTA_SIGN[mode] * delta;
   const row = trainerStages(tid, mode).find((r) => r.id === stage);
   const group = ACT_II_GROUPS.find(([lo, hi]) => effTid >= lo && effTid <= hi);
   const scaled = !row

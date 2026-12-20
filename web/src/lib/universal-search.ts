@@ -1,5 +1,6 @@
 import { required } from './required';
-import type { DexEntry, GuideMeta, MapMeta, TrainerRec } from './types';
+import { isSet } from './dom-guards';
+import type { AbilityRow, DexEntry, GuideMeta, ItemRow, MapMeta, MoveRow, TmRow, TrainerRec } from './types';
 import type { TutorsDataset, WorldMapDataset } from './extras-data';
 import { cleanTrainerName, cleanTrainerRole } from './trainer-dossier';
 import { isLangPackLoaded, lookupInstantTranslation } from './i18n-content';
@@ -24,7 +25,7 @@ export interface SearchEntry {
   subtitle: string;
   badge?: string | undefined;
   badgeTone?: 'default' | 'gold' | 'sky' | 'emerald' | 'violet' | 'red' | 'amber' | undefined;
-  /** Normalized exact aliases/codes (e.g. "tm26", "445", "#445", "ch5") */
+  /** Normalized exact aliases/codes (e.g. `tm26`, `445`, `#445`, `ch5`) */
   codes: Array<string>;
   /** Primary searchable text (normalized) */
   titleNorm: string;
@@ -54,11 +55,11 @@ export interface SearchEntry {
 
 export interface SearchBuildInput {
   dexList: Array<DexEntry>;
-  moves: Record<string, any>;
-  tmStd: Record<string, any>;
-  tmExt: Record<string, any>;
-  itemsDb: Record<string, any>;
-  abilitiesDb: Record<string, any>;
+  moves: Record<string, MoveRow>;
+  tmStd: Record<string, TmRow>;
+  tmExt: Record<string, TmRow>;
+  itemsDb: Record<string, ItemRow>;
+  abilitiesDb: Record<string, AbilityRow>;
   trainers: Record<string, TrainerRec>;
   mapsMeta: Record<string, MapMeta>;
   types: Array<string>;
@@ -135,11 +136,15 @@ const CATEGORY_PREFIXES: Record<string, ConcreteSearchCategory> = {
   'guide:': 'section',
 };
 
+type SearchTextInput = string | number | null | undefined;
+
 // Most guide fields are ASCII. Only pay for decomposition and gender
 // expansion when the input can contain accents or symbols.
-function foldSearchText(raw: unknown, compact: boolean): string {
+function foldSearchText(raw: SearchTextInput, compact: boolean): string {
   const text = String(raw ?? '');
-  if (!/\P{ASCII}/u.test(text)) return text.toLowerCase();
+  if (!/\P{ASCII}/u.test(text)) {
+    return text.toLowerCase();
+  }
   return text
     .normalize('NFD')
     .replaceAll(/[\u0300-\u036F]/g, '')
@@ -149,13 +154,13 @@ function foldSearchText(raw: unknown, compact: boolean): string {
 }
 
 /** Normalize strings for diacritic-, punctuation-, and case-insensitive search. */
-export function normalizeSearchText(raw: unknown): string {
+export function normalizeSearchText(raw: SearchTextInput): string {
   return foldSearchText(raw, false)
     .replaceAll(/[^a-z0-9#]+/g, ' ')
     .trim();
 }
 
-export function compactSearchText(raw: unknown): string {
+export function compactSearchText(raw: SearchTextInput): string {
   return foldSearchText(raw, true).replaceAll(/[^a-z0-9]+/g, '');
 }
 
@@ -228,7 +233,7 @@ export function parseSearchQuery(rawQuery: string): {
  * Unicode-preserving normalizer for localized aliases (kana/kanji survive, Latin diacritics fold),
  * so "フシギダネ" and "Bulbizarre" both stay matchable.
  */
-export function normalizeAliasText(raw: unknown): string {
+export function normalizeAliasText(raw: SearchTextInput): string {
   return String(raw ?? '')
     .normalize('NFKC')
     .normalize('NFD')
@@ -306,13 +311,19 @@ function hasFuzzyWordMatch(haystack: string, tok: string): boolean {
         i++;
         j++;
       }
-      if (length >= tok.length) i++;
-      if (length <= tok.length) j++;
+      if (length >= tok.length) {
+        i++;
+      }
+      if (length <= tok.length) {
+        j++;
+      }
       while (i < end && haystack.charCodeAt(i) === tok.charCodeAt(j)) {
         i++;
         j++;
       }
-      if (i >= end) return true;
+      if (i >= end) {
+        return true;
+      }
     }
     start = end + 1;
   }
@@ -362,12 +373,18 @@ function isWordBoundaryMatch(haystack: string, needle: string): boolean {
 // One scan preserves the best of exact word, prefix and substring matches.
 function wordScore(text: string, token: string, exact: number, prefix: number, substring: number): number {
   let score = 0;
-  if (!token) return 0;
+  if (!token) {
+    return 0;
+  }
   for (let i = text.indexOf(token); i >= 0; i = text.indexOf(token, i + 1)) {
     if (i === 0 || text[i - 1] === ' ') {
-      if (i + token.length === text.length || text[i + token.length] === ' ') return exact;
+      if (i + token.length === text.length || text[i + token.length] === ' ') {
+        return exact;
+      }
       score = prefix;
-    } else if (!score) score = substring;
+    } else if (!score) {
+      score = substring;
+    }
   }
   return score;
 }
@@ -909,12 +926,22 @@ function buildStaticGuideEntries(
   return entries;
 }
 
+function cleanSrcLabel(rawSrc: string): string {
+  return (
+    rawSrc
+      .split('||')[0]
+      ?.replace(/^[^\w#]+/u, '')
+      .replace(/\s*\(PokéMart\s*#\d+\)\s*$/i, '')
+      .trim() || ''
+  );
+}
+
 /** Build the unified in-memory search index across all loaded datasets. */
 export function buildUniversalSearchIndex(input: SearchBuildInput): Array<SearchEntry> {
   const entries: Array<SearchEntry> = [];
   const types = input.types || [];
   const catLabels = input.catLabels || CAT_LABELS_DEFAULT;
-  const mapKeySet = input.mapKeys instanceof Set ? input.mapKeys : new Set(input.mapKeys || []);
+  const mapKeySet = isSet(input.mapKeys) ? input.mapKeys : new Set(input.mapKeys || []);
   const resolveAliases =
     input.speciesAliases ?? (ALIAS_LANGS.some((lang) => isLangPackLoaded(lang)) ? loadedSpeciesAliases : undefined);
 
@@ -922,13 +949,13 @@ export function buildUniversalSearchIndex(input: SearchBuildInput): Array<Search
   const moveToTm = new Map<number, string>();
 
   for (const rec of Object.values(input.tmStd || {})) {
-    if (Array.isArray(rec) && rec[3] != null) {
+    if (Array.isArray(rec) && rec[3] !== null && rec[3] !== undefined) {
       moveToTm.set(Number(rec[3]), String(rec[0]));
     }
   }
 
   for (const rec of Object.values(input.tmExt || {})) {
-    if (Array.isArray(rec) && rec[3] != null) {
+    if (Array.isArray(rec) && rec[3] !== null && rec[3] !== undefined) {
       moveToTm.set(Number(rec[3]), String(rec[0]));
     }
   }
@@ -938,6 +965,67 @@ export function buildUniversalSearchIndex(input: SearchBuildInput): Array<Search
   if (input.tutors?.tutors) {
     for (const tu of input.tutors.tutors) {
       moveToTutor.set(Number(tu.id), { location: tu.location, color: tu.color, cost: tu.cost });
+    }
+  }
+
+  // Build TM/HM location lookups from ITEMS_DB (and MAPS_META pins as fallback) so TM search results always show exact pickup/mart/gym sources.
+  const tmCodeToLocation = new Map<string, string>();
+  const moveToTmLocation = new Map<number, string>();
+
+  for (const [ik, it] of Object.entries(input.itemsDb || {})) {
+    if (!Array.isArray(it) || !it[0]) {
+      continue;
+    }
+    const nameStr = String(it[0]);
+    const tmMatch = /^(TM|HM)0?(\d{1,3})\b/i.exec(nameStr);
+    const srcs: Array<string> = Array.isArray(it[4]) ? it[4].map(String) : [];
+    const tmMid = Number(it[5] || 0);
+    const firstLoc = srcs.length > 0 ? cleanSrcLabel(srcs[0] || '') : '';
+    if (firstLoc) {
+      if (tmMid > 0 && !moveToTmLocation.has(tmMid)) {
+        moveToTmLocation.set(tmMid, firstLoc);
+      }
+      if (tmMatch) {
+        const canonical = `${(tmMatch[1] ?? '').toLowerCase()}${(tmMatch[2] ?? '').padStart(2, '0')}`;
+        if (!tmCodeToLocation.has(canonical)) {
+          tmCodeToLocation.set(canonical, firstLoc);
+        }
+        if (!tmCodeToLocation.has(ik)) {
+          tmCodeToLocation.set(ik, firstLoc);
+        }
+      }
+    }
+  }
+
+  for (const mapMeta of Object.values(input.mapsMeta || {})) {
+    const zoneTitle = String(mapMeta?.t || '').trim();
+    if (!zoneTitle || !Array.isArray(mapMeta?.p)) {
+      continue;
+    }
+    for (const pin of mapMeta.p) {
+      const candidates: Array<string> = [];
+      if (pin?.it) {
+        candidates.push(String(pin.it));
+      }
+      if (pin?.l) {
+        candidates.push(String(pin.l));
+      }
+      if (Array.isArray(pin?.its)) {
+        for (const row of pin.its) {
+          if (row?.[1]) {
+            candidates.push(String(row[1]));
+          }
+        }
+      }
+      for (const raw of candidates) {
+        const m = /\b(TM|HM)0?(\d{1,3})\b/i.exec(raw);
+        if (m) {
+          const canonical = `${(m[1] ?? '').toLowerCase()}${(m[2] ?? '').padStart(2, '0')}`;
+          if (!tmCodeToLocation.has(canonical)) {
+            tmCodeToLocation.set(canonical, zoneTitle);
+          }
+        }
+      }
     }
   }
 
@@ -992,8 +1080,12 @@ export function buildUniversalSearchIndex(input: SearchBuildInput): Array<Search
     let aliases: Array<string> = [];
 
     try {
-      if (resolveAliases) aliases = resolveAliases(p.n);
-    } catch {}
+      if (resolveAliases) {
+        aliases = resolveAliases(p.n);
+      }
+    } catch {
+      /* ignore storage error */
+    }
 
     entries.push({
       uid: `mon:${p.i}`,
@@ -1033,6 +1125,9 @@ export function buildUniversalSearchIndex(input: SearchBuildInput): Array<Search
     const bpStr = bp > 1 ? `BP ${bp}` : bp === 1 ? 'Var' : 'Status';
     const accStr = acc >= 1 && acc <= 100 ? `${acc}%` : ' - ';
 
+    const tmCodeNorm = tmCode ? compactSearchText(tmCode) : '';
+    const tmLoc = moveToTmLocation.get(mid) || (tmCodeNorm ? tmCodeToLocation.get(tmCodeNorm) : undefined) || '';
+
     const subParts = [
       typeName,
       catName,
@@ -1040,6 +1135,10 @@ export function buildUniversalSearchIndex(input: SearchBuildInput): Array<Search
       acc >= 1 && acc <= 100 ? `Acc ${accStr}` : '',
       pp ? `PP ${pp}` : '',
     ].filter(Boolean);
+
+    if (tmCode && tmLoc) {
+      subParts.push(`${tmCode}: ${tmLoc}`);
+    }
 
     if (tutor) {
       subParts.push(`Tutor: ${tutor.location}`);
@@ -1071,7 +1170,7 @@ export function buildUniversalSearchIndex(input: SearchBuildInput): Array<Search
       titleNorm: normalizeSearchText(nm),
       titleCompact: compactSearchText(nm),
       metaNorm: normalizeSearchText(
-        `${typeName} ${catName} ${tmCode} ${tutor ? `tutor ${tutor.location} ${tutor.color} shard` : ''} ${rxNote || ''}`,
+        `${typeName} ${catName} ${tmCode} ${tmLoc} ${rxNote || ''} ${tutor ? `tutor ${tutor.location} ${tutor.color} shard` : ''}`,
       ),
       descNorm: normalizeSearchText(desc || ''),
       boost: tmCode ? 13 : tutor ? 11 : 9,
@@ -1091,20 +1190,24 @@ export function buildUniversalSearchIndex(input: SearchBuildInput): Array<Search
     const nameStr = String(nm);
     const srcList: Array<string> = Array.isArray(srcs) ? srcs.map(String) : [];
 
-    const firstSrc = srcList[0]
-      ? srcList[0]
-          .split('||')[0]
-          ?.replace(/^[^\w#]+/u, '')
-          .trim()
+    const firstSrcRaw = srcList[0] ? cleanSrcLabel(srcList[0]) : '';
+    const tmMatchEarly = /^(TM|HM)0?(\d{1,3})\b/i.exec(nameStr);
+    const tmCanonical = tmMatchEarly
+      ? `${(tmMatchEarly[1] ?? '').toLowerCase()}${(tmMatchEarly[2] ?? '').padStart(2, '0')}`
       : '';
+    const firstSrc =
+      firstSrcRaw ||
+      (tmCanonical ? tmCodeToLocation.get(tmCanonical) || '' : '') ||
+      (Number(tmMid) > 0 ? moveToTmLocation.get(Number(tmMid)) || '' : '');
 
     const isTm = /^(TM|HM)\d+/i.test(nameStr);
     const isMegaStone = Number(megaPidx) > 0;
 
     let tmMoveName = '';
+    const tmMoveRow = Number(tmMid) > 0 ? input.moves?.[String(tmMid)] : undefined;
 
-    if (Number(tmMid) > 0 && input.moves?.[String(tmMid)]?.[0]) {
-      tmMoveName = String(input.moves[String(tmMid)][0]);
+    if (tmMoveRow?.[0]) {
+      tmMoveName = String(tmMoveRow[0]);
     }
 
     const subParts: Array<string> = [];
@@ -1256,7 +1359,7 @@ export function buildUniversalSearchIndex(input: SearchBuildInput): Array<Search
       subtitle: subParts.join(' · ') || 'Trainer Battle',
       badge: tr.tough?.label || (tr.lesson ? 'Specialist' : isMajor ? 'Boss' : isMid ? 'Key Battle' : ch || 'Trainer'),
       badgeTone: isMajor ? 'gold' : isMid || tr.tough ? 'amber' : 'default',
-      codes: [tid, anchor].filter(Boolean).map(compactSearchText),
+      codes: [tid, anchor].flatMap((code) => (code ? [compactSearchText(code)] : [])),
       titleNorm: normalizeSearchText(baseName),
       titleCompact: compactSearchText(baseName),
       metaNorm: normalizeSearchText(
@@ -1264,7 +1367,7 @@ export function buildUniversalSearchIndex(input: SearchBuildInput): Array<Search
       ),
       descNorm: normalizeSearchText(tr.loadouts ?? ''),
       boost: isMajor ? 18 : isMid ? 12 : tr.tough ? 9 : prio === 1 ? 6 : 2,
-      trSprite: tr.s != null && tr.s >= 0 ? String(tr.s) : undefined,
+      trSprite: tr.s !== null && tr.s !== undefined && tr.s >= 0 ? String(tr.s) : undefined,
       iconId: 'user',
       trkKey: anchor.startsWith('boss-') ? `boss:${anchor.slice(5)}` : `tr:${tid}`,
       action: { kind: 'trainer', id: tid, anchor: anchor || undefined },
@@ -1349,46 +1452,114 @@ export function buildUniversalSearchIndex(input: SearchBuildInput): Array<Search
   }
 
   // Merge any WorldMap nodes whose anchor isn't already represented in MAPS_META
-  if (input.worldMap?.regions) {
-    for (const regKey of ['unova', 'johto'] as const) {
-      const reg = input.worldMap.regions[regKey];
+  appendWorldMapEntries(entries, seenLocAnchors, input.worldMap);
 
-      if (!reg) {
+  return entries;
+}
+
+function appendWorldMapEntries(
+  entries: Array<SearchEntry>,
+  seenLocAnchors: Set<string>,
+  worldMap?: WorldMapDataset | null,
+): void {
+  if (!worldMap?.regions) {
+    return;
+  }
+
+  for (const regKey of ['unova', 'johto'] as const) {
+    const reg = worldMap.regions[regKey];
+
+    if (!reg) {
+      continue;
+    }
+
+    const regLabel = regKey === 'johto' ? 'Johto' : 'Unova';
+
+    for (const node of reg.nodes || []) {
+      if (!node.name || (node.anchor && seenLocAnchors.has(node.anchor))) {
         continue;
       }
 
-      const regLabel = regKey === 'johto' ? 'Johto' : 'Unova';
-
-      for (const node of reg.nodes || []) {
-        if (!node.name || (node.anchor && seenLocAnchors.has(node.anchor))) {
-          continue;
-        }
-
-        if (node.anchor) {
-          seenLocAnchors.add(node.anchor);
-        }
-
-        entries.push({
-          uid: `loc:wm:${node.id}`,
-          cat: 'location',
-          title: node.name,
-          subtitle: `${regLabel} · ${node.type.charAt(0).toUpperCase() + node.type.slice(1)}`,
-          badge: regLabel,
-          badgeTone: regKey === 'johto' ? 'amber' : 'sky',
-          codes: [compactSearchText(node.id)],
-          titleNorm: normalizeSearchText(node.name),
-          titleCompact: compactSearchText(node.name),
-          metaNorm: normalizeSearchText(`${regLabel} ${node.type} ${(node.tms || []).join(' ')}`),
-          descNorm: '',
-          boost: 10,
-          iconId: 'map',
-          action: { kind: 'anchor', anchor: node.anchor || 'toc' },
-        });
+      if (node.anchor) {
+        seenLocAnchors.add(node.anchor);
       }
+
+      entries.push({
+        uid: `loc:wm:${node.id}`,
+        cat: 'location',
+        title: node.name,
+        subtitle: `${regLabel} · ${node.type.charAt(0).toUpperCase() + node.type.slice(1)}`,
+        badge: regLabel,
+        badgeTone: regKey === 'johto' ? 'amber' : 'sky',
+        codes: [compactSearchText(node.id)],
+        titleNorm: normalizeSearchText(node.name),
+        titleCompact: compactSearchText(node.name),
+        metaNorm: normalizeSearchText(`${regLabel} ${node.type} ${(node.tms || []).join(' ')}`),
+        descNorm: '',
+        boost: 10,
+        iconId: 'map',
+        action: { kind: 'anchor', anchor: node.anchor || 'toc' },
+      });
+    }
+  }
+}
+
+/**
+ * Incrementally enrich an existing base search index with Move Tutor metadata and
+ * World Map location nodes without rebuilding Pokémon, items, abilities, or trainers.
+ */
+export function enrichUniversalSearchIndex(
+  baseIndex: ReadonlyArray<SearchEntry>,
+  opts: { tutors?: TutorsDataset | null | undefined; worldMap?: WorldMapDataset | null | undefined },
+): Array<SearchEntry> {
+  const moveToTutor = new Map<number, { location: string; color: string; cost: number }>();
+
+  if (opts.tutors?.tutors) {
+    for (const tu of opts.tutors.tutors) {
+      moveToTutor.set(Number(tu.id), { location: tu.location, color: tu.color, cost: tu.cost });
     }
   }
 
-  return entries;
+  const hasWorldMap = Boolean(opts.worldMap?.regions);
+
+  if (moveToTutor.size === 0 && !hasWorldMap) {
+    return baseIndex.slice();
+  }
+
+  const seenLocAnchors = hasWorldMap ? new Set<string>() : null;
+  const out: Array<SearchEntry> = [];
+
+  for (const entry of baseIndex) {
+    if (seenLocAnchors && entry.cat === 'location' && entry.action.anchor) {
+      seenLocAnchors.add(entry.action.anchor);
+    }
+
+    if (entry.cat === 'move' && moveToTutor.size > 0 && !entry.subtitle.includes('Tutor: ')) {
+      const tutor = moveToTutor.get(Number(entry.action.id));
+
+      if (tutor) {
+        const hasTm = entry.badgeTone === 'sky';
+        const tutorMeta = normalizeSearchText(`tutor ${tutor.location} ${tutor.color} shard`);
+        out.push({
+          ...entry,
+          subtitle: entry.subtitle ? `${entry.subtitle} · Tutor: ${tutor.location}` : `Tutor: ${tutor.location}`,
+          badge: hasTm ? entry.badge : 'Tutor',
+          badgeTone: hasTm ? 'sky' : 'emerald',
+          metaNorm: entry.metaNorm ? `${entry.metaNorm} ${tutorMeta}` : tutorMeta,
+          boost: hasTm ? 13 : 11,
+        });
+        continue;
+      }
+    }
+
+    out.push(entry);
+  }
+
+  if (seenLocAnchors) {
+    appendWorldMapEntries(out, seenLocAnchors, opts.worldMap);
+  }
+
+  return out;
 }
 
 /** Score a single entry against parsed query tokens; returns 0 if it does not match. */
@@ -1428,7 +1599,7 @@ export function scoreSearchEntry(
 
   for (const tok of tokens) {
     const tokCompact = tok.includes('#') ? tok.replaceAll('#', '') : tok;
-    let best = 0;
+    let best: number;
 
     if (entry.titleNorm === tok || (tokCompact.length >= 2 && entry.titleCompact === tokCompact)) {
       best = 320;
@@ -1438,12 +1609,16 @@ export function scoreSearchEntry(
       best = 240;
     } else {
       best = wordScore(entry.titleNorm, tok, 220, 185, 135);
-      if (best < 140 && tokCompact.length >= 3 && entry.titleCompact.includes(tokCompact)) best = 140;
+      if (best < 140 && tokCompact.length >= 3 && entry.titleCompact.includes(tokCompact)) {
+        best = 140;
+      }
     }
     if (best === 0) {
       allInTitle = false;
       best = wordScore(entry.metaNorm, tok, 95, 75, 50);
-      if (!best && entry.descNorm) best = wordScore(entry.descNorm, tok, 36, 36, 22);
+      if (!best && entry.descNorm) {
+        best = wordScore(entry.descNorm, tok, 36, 36, 22);
+      }
       if (best === 0 && hasFuzzyWordMatch(entry.titleNorm, tok)) {
         best = 40;
       }
@@ -1485,6 +1660,23 @@ export function scoreSearchEntry(
   return Math.max(1, score + entry.boost - lengthPenalty);
 }
 
+function compareSearchResults(a: SearchResultItem, b: SearchResultItem): number {
+  const scoreDiff = b.score - a.score;
+
+  if (scoreDiff !== 0) {
+    return scoreDiff;
+  }
+
+  const at = a.entry.titleNorm;
+  const bt = b.entry.titleNorm;
+
+  if (at !== bt) {
+    return at < bt ? -1 : 1;
+  }
+
+  return a.entry.title < b.entry.title ? -1 : a.entry.title > b.entry.title ? 1 : 0;
+}
+
 // Index snapshots are replaced on rebuild. Retain only the latest ranking for the category tabs.
 const rankings = new WeakMap<
   Array<SearchEntry>,
@@ -1520,12 +1712,14 @@ export function queryUniversalSearch(
     const items: Array<SearchResultItem> = [];
     for (const entry of index) {
       const score = scoreSearchEntry(entry, normQuery, compactQuery, tokens, aliasQuery);
-      if (score <= 0) continue;
+      if (score <= 0) {
+        continue;
+      }
       counts.all++;
       counts[entry.cat]++;
       items.push({ entry, score });
     }
-    items.sort((a, b) => b.score - a.score || a.entry.title.localeCompare(b.entry.title));
+    items.sort(compareSearchResults);
     ranking = { rawQuery, length: index.length, counts, items };
     rankings.set(index, ranking);
   }
@@ -1533,8 +1727,12 @@ export function queryUniversalSearch(
   const take = limit < 0 ? Math.max(0, totalMatches + limit) : Math.trunc(limit);
   const items: Array<SearchResultItem> = [];
   for (const item of ranking.items) {
-    if (items.length >= take) break;
-    if (effectiveCat === 'all' || item.entry.cat === effectiveCat) items.push({ ...item });
+    if (items.length >= take) {
+      break;
+    }
+    if (effectiveCat === 'all' || item.entry.cat === effectiveCat) {
+      items.push({ ...item });
+    }
   }
   return { items, counts: { ...ranking.counts }, totalMatches, tokens };
 }
@@ -1542,8 +1740,10 @@ export function queryUniversalSearch(
 let lastHighlight: { tokens: Array<string>; re: RegExp | null } | undefined;
 function highlightPattern(tokens: Array<string>) {
   const cleanTokens = tokens
-    .map((t) => t.replace(/^#/, '').trim())
-    .filter((t) => t.length >= 2)
+    .flatMap((t) => {
+      const clean = t.replace(/^#/, '').trim();
+      return clean.length >= 2 ? [clean] : [];
+    })
     .sort((a, b) => b.length - a.length);
 
   if (cleanTokens.length === 0) {
@@ -1567,10 +1767,12 @@ export function highlightSegments(text: string, tokens: Array<string>): Array<{ 
     lastHighlight = { tokens: tokens.slice(), re: highlightPattern(tokens) };
   }
   const { re } = lastHighlight;
-  if (!re) return [{ text, hit: false }];
+  if (!re) {
+    return [{ text, hit: false }];
+  }
   re.lastIndex = 0;
   // Match on accent-stripped shadow string of equal character length for basic Latin/accents
-  const plain = text.normalize('NFD').replaceAll(/[\u0300-\u036F]/g, '');
+  const plain = /\P{ASCII}/u.test(text) ? text.normalize('NFD').replaceAll(/[\u0300-\u036F]/g, '') : text;
 
   if (plain.length !== text.length) {
     const parts = text.split(re).filter(Boolean);
@@ -1664,7 +1866,9 @@ export function pushRecentSearch(entry: SearchEntry | RecentSearchRecord): Array
     if (typeof localStorage !== 'undefined') {
       localStorage.setItem(RECENT_STORAGE_KEY, JSON.stringify(next));
     }
-  } catch {}
+  } catch {
+    /* ignore storage error */
+  }
 
   return next;
 }
@@ -1674,5 +1878,7 @@ export function clearRecentSearches(): void {
     if (typeof localStorage !== 'undefined') {
       localStorage.removeItem(RECENT_STORAGE_KEY);
     }
-  } catch {}
+  } catch {
+    /* ignore storage error */
+  }
 }

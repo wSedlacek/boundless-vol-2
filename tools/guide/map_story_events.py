@@ -507,7 +507,7 @@ MAP_EVENT_SPECS: dict[int, list[dict]] = {
         {
             'match': ('Hugh', 'Unfezant'),
             'label': 'Rival Hugh #4 (Undella Town)',
-            'sub': 'Hugh ambushes you with a full 6-Pokémon squad upon arriving in Undella Town.',
+            'sub': 'Hugh ambushes you with a 5-Pokémon squad upon arriving in Undella Town.',
             'link_to': 'sd-tr-378',
         },
         {
@@ -1311,7 +1311,7 @@ MAP_EVENT_SPECS: dict[int, list[dict]] = {
     228: [
         {
             'match': ('Hugh', ''),
-            'label': 'Rival Hugh — Victory Road Final Test',
+            'label': 'Rival Hugh #5 — Victory Road Final Test',
             'sub': 'Final pre-League showdown against Rival Hugh at Victory Road’s Upper Exit (Lv 59 Ace)!',
             'link_to': 'sd-tr-684',
         },
@@ -1361,6 +1361,78 @@ MAP_EVENT_SPECS: dict[int, list[dict]] = {
                 'badge': 'RIVAL BATTLE · SPROUT TOWER 3F', 'title': 'Rival Silver at the Summit of Sprout Tower!',
                 'body': 'Climbing to **Sprout Tower (3F)**, **Rival Silver** confronts you before Elder Li with a blistering Lv 65–67 squad (**Weavile**, **Talonflame**, **Magnezone**, **Mimikyu**, **Mega Alakazam**, **Life Orb Feraligatr**). Defeat him and Elder Li to earn **HM05 Flash** / **TM70** and clear the way to **Violet Gym**!',
             },
+        },
+    ],
+
+    # =========================================================================
+    # MODAL INTERIOR MAPS — CURATED EVENT & GIFT COPY (REPLACES RAW ROM SNIPPETS)
+    # =========================================================================
+    428: [
+        {
+            'match': ('Max Revive', ''),
+            'label': 'Mom’s Care Package (Max Revive)',
+            'sub': 'Check in with Mom at home to receive a free Max Revive and full party rest.',
+        },
+        {
+            'match': ('Full Party Healer', ''),
+            'label': 'Home Party Healer (Mom)',
+            'sub': 'Talk to Mom anytime for a free full party HP & PP heal.',
+        },
+    ],
+    438: [
+        {
+            'match': ('Potion', ''),
+            'label': 'Gate Attendant Gift (Potion)',
+            'sub': 'Gate attendant gifts a free Potion before you head onto Route 19.',
+        },
+    ],
+    447: [
+        {
+            'match': ('Great Ball', ''),
+            'label': 'Gate Attendant Gift (Great Ball)',
+            'sub': 'Gate attendant gifts a free Great Ball as you enter Virbank City.',
+        },
+    ],
+    455: [
+        {
+            'match': ('Fresh Water', ''),
+            'label': 'Gym Guide Gift (Fresh Water)',
+            'sub': 'Clyde greets you at the Virbank rock club and gifts a free Fresh Water.',
+        },
+    ],
+    51: [
+        {
+            'match': ('Dowsing MCHN', ''),
+            'label': 'Bianca’s Gift (Dowsing MCHN)',
+            'sub': 'Bianca stops you inside Route 4 Gate and hands over the Dowsing MCHN for hidden items.',
+        },
+    ],
+    63: [
+        {
+            'match': ('Fresh Water', ''),
+            'label': 'Gym Guide Gift (Fresh Water)',
+            'sub': 'Clyde welcomes you to Elesa’s Nimbasa runway and gifts a free Fresh Water.',
+        },
+    ],
+    108: [
+        {
+            'match': ('Fresh Water', ''),
+            'label': 'Gym Guide Gift (Fresh Water)',
+            'sub': 'Clyde braves Mistralton Gym’s wind fans to gift you a free Fresh Water.',
+        },
+    ],
+    121: [
+        {
+            'match': ('Fresh Water', ''),
+            'label': 'Gym Guide Gift (Fresh Water)',
+            'sub': 'Clyde welcomes you to Drayden’s Dragon Spire and gifts a free Fresh Water.',
+        },
+    ],
+    632: [
+        {
+            'match': ('Coin Case', ''),
+            'label': 'Game Corner Gift (Coin Case)',
+            'sub': 'Attendant gifts the Coin Case so you can play the Alley Game Corner machines.',
         },
     ],
 }

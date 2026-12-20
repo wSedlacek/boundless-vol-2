@@ -267,7 +267,7 @@ export const FEATURE_GROUPS: ReadonlyArray<FeatureGroup> = [
         details:
           'Every species has a temperament from timid to ferocious, with subtle per-Pokémon personality variance and a brief spawn grace window so newly spawned Pokémon never ambush you instantly. While you stand in their grass or water, bold spawns pause with … overhead while noticing you, then switch to an angry face as they chase. Leaving their terrain or sight switches them to ? while searching, and re-entering resumes the chase right away without the … pause. Aggressive and ferocious species also keep a shrinking base chance to pick a fight no matter how high your level gets, so fewer and fewer challenge you as you outlevel them without ever disappearing completely. Chase speed scales with each Pokémon’s Base Speed and temperament effort: normal Pokémon can be outrun, while truly fast or ferocious sprinters run faster than your Running Shoes and chase far harder and longer before giving up. When a wild Pokémon pounces, it turns to face you (or your follower), other bubbles clear, and a bold ! pops over the exact one engaging you; when you walk into a wild Pokémon to attack it, ! pops over your head. Skittish or heavily outleveled spawns pause briefly with …, then switch to a scared face as they flee across their terrain (speed-scaled, still catchable by running). Spraying any Repel (or using Infinite Repel) keeps overworld Pokémon spawning normally, stops every lower-level wild Pokémon from attacking you, and makes them run away instead. Calm species like Snorlax and legendaries stay unbothered unless repelled. Turning off OVERWORLD ENC. in Options disables this and restores classic Repel behavior.',
         highlights: [
-          { label: 'Temperaments', value: 'Timid → Ferocious' },
+          { label: 'Temperaments', value: 'Timid to Ferocious' },
           { label: 'Indicators', value: '… Think · Angry Chase · ? Search · Scared Flee · ! Engage' },
           { label: 'Speed & Tenacity', value: 'Base Speed + effort scaling' },
           { label: 'Repels', value: 'Lower-level spawns flee instead of vanishing' },
@@ -304,7 +304,7 @@ export const FEATURE_GROUPS: ReadonlyArray<FeatureGroup> = [
         badge: 'Caps OFF',
         blurb: 'Shift/Set choice, bag items allowed, softer enemy levels and light organic IVs/EVs.',
         details:
-          'Level caps stay off. Foes sit roughly −1…−5 levels with light IVs (1–20) and EVs (0–240). New Game defaults Battle Style to Set; you can still pick Shift in Options. Switch modes anytime under Unova Link → Key System → Difficulty.',
+          'Level caps stay off. Foes sit roughly −1…−5 levels with light IVs (1–20) and EVs (0–240). New Game defaults Battle Style to Set; you can still pick Shift in Options. Switch modes anytime under Unova Link · Key System · Difficulty.',
         tags: ['Casual', 'Items ON', 'Shift/Set'],
       },
       {
@@ -314,7 +314,7 @@ export const FEATURE_GROUPS: ReadonlyArray<FeatureGroup> = [
         badge: 'Edge EXP caps',
         blurb: 'Forced Set, no bag items in trainer battles, and major boss aces sit +1 above your cap.',
         details:
-          'Full-game Edge EXP caps (Unova 13→62, Johto through Red 66→95, then Lv 100) with major boss aces sitting +1 level above your cap. Trainer battles lock Set style and block battle bag items; wild catches still allow Poké Balls. AI uses balanced spreads and smart move knowledge.',
+          'Full-game Edge EXP caps (Unova 13–62, Johto through Red 66–95, then Lv 100) with major boss aces sitting +1 level above your cap. Trainer battles lock Set style and block battle bag items; wild catches still allow Poké Balls. AI uses balanced spreads and smart move knowledge.',
         tags: ['Set only', 'No items', 'Caps ON'],
       },
       {
@@ -324,7 +324,7 @@ export const FEATURE_GROUPS: ReadonlyArray<FeatureGroup> = [
         badge: '+1…+4 foes',
         blurb: 'Same player cap as Normal, with +1…+4 enemy bonus levels active above you and bespoke boss rosters.',
         details:
-          'Shares the exact same Edge EXP cap table as Normal (Unova 13→62, Johto through Red 66→95) so native +1…+4 Challenge bonus levels stay active above your cap (boss aces reach +1…+4 above you, up to Lv 99 Red). Eighteen Unova Gym / Elite Four / Champion pairs get unique Challenge kits with full EV spreads and move-knowledge AI. Mid-run: stepping up from Easy pauses EXP on over-capped Pokémon until your next badge; dropping to Easy lifts caps immediately.',
+          'Shares the exact same Edge EXP cap table as Normal (Unova 13–62, Johto through Red 66–95) so native +1…+4 Challenge bonus levels stay active above your cap (boss aces reach +1…+4 above you, up to Lv 99 Red). Eighteen Unova Gym / Elite Four / Champion pairs get unique Challenge kits with full EV spreads and move-knowledge AI. Mid-run: stepping up from Easy pauses EXP on over-capped Pokémon until your next badge; dropping to Easy lifts caps immediately.',
         tags: ['Hardest', 'Bespoke bosses'],
       },
       {
@@ -608,19 +608,3 @@ export const FEATURE_GROUPS: ReadonlyArray<FeatureGroup> = [
 ];
 
 export const ALL_FEATURES_FLAT: ReadonlyArray<FeatureEntry> = FEATURE_GROUPS.flatMap((g) => g.entries);
-
-export function featureLayerLabel(layer: FeatureLayer): string {
-  switch (layer) {
-    case 'enhanced': {
-      return 'Enhanced';
-    }
-
-    case 'redux': {
-      return 'Redux';
-    }
-
-    case '3ds': {
-      return 'New 3DS';
-    }
-  }
-}

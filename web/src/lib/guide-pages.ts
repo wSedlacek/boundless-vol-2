@@ -14,9 +14,13 @@ export function createGuidePages(root: HTMLElement, steps: HTMLElement[]) {
   let index = -1;
 
   function divide(section: HTMLElement) {
-    if (!stops.some((stop) => stop.chapter === section.id && stop.id !== section.id)) return;
+    if (!stops.some((stop) => stop.chapter === section.id && stop.id !== section.id)) {
+      return;
+    }
     const first = section.querySelector(':scope > .vblock[data-vb-cards="milestone"]');
-    if (!first) return;
+    if (!first) {
+      return;
+    }
     const heading = first.previousElementSibling;
     let item: Element | null = heading?.matches('.sec-subhdr') ? heading : first;
     while (item) {
@@ -28,17 +32,24 @@ export function createGuidePages(root: HTMLElement, steps: HTMLElement[]) {
   function resolve(id: string, target?: Element | null) {
     const chapter = target?.closest('.chapter');
     let next = stops.findIndex((stop) => stop.id === id);
-    if (id === 'guide-end') next = stops.length - 1;
+    if (id === 'guide-end') {
+      next = stops.length - 1;
+    }
     if (next < 0 && chapter) {
       const tail = Boolean(target?.closest('[data-page-tail]'));
       next = stops.findIndex((stop) => stop.chapter === chapter.id && (stop.id !== stop.chapter) === tail);
     }
-    if (next < 0 && (id === 'top' || (target && root.contains(target)))) next = 0;
+    if (next < 0 && (id === 'top' || (target && root.contains(target)))) {
+      next = 0;
+    }
     return next;
   }
 
   function select(next: number) {
-    const page = stops[next]!;
+    const page = stops[next];
+    if (!page) {
+      return;
+    }
     index = next;
     root.dataset['milestone'] = page.id;
     for (const section of root.querySelectorAll(':scope > .chapter')) {
@@ -48,7 +59,9 @@ export function createGuidePages(root: HTMLElement, steps: HTMLElement[]) {
     guidePager.set({ previous: stops[index - 1], next: stops[index + 1] });
   }
 
-  for (const section of root.querySelectorAll<HTMLElement>(':scope > .chapter:not(.lazy-sec)')) divide(section);
+  for (const section of root.querySelectorAll<HTMLElement>(':scope > .chapter:not(.lazy-sec)')) {
+    divide(section);
+  }
   select(Math.max(0, resolve(root.dataset['milestone'] || 'view-guide')));
   return {
     divide,

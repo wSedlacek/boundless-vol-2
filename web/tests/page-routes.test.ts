@@ -1,6 +1,6 @@
 import { utilityList } from './tailwind';
-import walkRules from '../tailwind/walkthrough-dex.mjs';
-import enhRules from '../tailwind/enhancements.mjs';
+import walkRules from '../tailwind/walkthrough-dex.ts';
+import enhRules from '../tailwind/enhancements.ts';
 import { describe, expect, test } from 'bun:test';
 import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
@@ -132,7 +132,9 @@ describe('page-routes: separate appendices and tool pages', () => {
     const refSvelte = readFileSync(resolve(import.meta.dirname, '../src/components/ReferenceView.svelte'), 'utf8');
     const profHtml = readFileSync(resolve(import.meta.dirname, '../src/components/ProfileTools.svelte'), 'utf8');
 
-    // Difficulty cards: CSS grid stack prevents vertical layout shift on switch
+    // Difficulty cards: single-column mobile stack below 640px + zero-CLS grid stack on switch
+    expect(walkCss).toContain('@media (max-width: 640px)');
+    expect(walkCss).toContain('.diff-cards grid-cols-1 gap-2');
     expect(walkCss).toContain('.diff-mob-pane');
     expect(walkCss).toContain('[grid-area:1_/_1]');
     expect(walkCss).toContain('@media (hover: hover)');
@@ -187,7 +189,8 @@ describe('page-routes: separate appendices and tool pages', () => {
 
     const topbar = readFileSync(resolve(import.meta.dirname, '../src/components/TopbarExtras.svelte'), 'utf8');
 
-    expect(topbar).toContain('href={page.path}');
+    expect(topbar).toContain('href={item.path}');
+    expect(topbar).toContain('href={`/ref/${page.id}`}');
     expect(topbar).not.toContain('href="#{page.hash}"');
     // Header Tools menu lists playthrough pages; Completion is a deep link to the tracker modal, never a tab
     expect(TOOL_PAGES.filter((p) => p.group === 'sync' && !p.menuHidden).map((p) => p.id)).toEqual([
@@ -221,5 +224,38 @@ describe('page-routes: separate appendices and tool pages', () => {
     expect(frameAt).toBeGreaterThan(0);
     expect(loadingAt).toBeGreaterThan(frameAt);
     expect(mapSvelte).toContain('aria-busy={loading || !regData}');
+  });
+
+  test('desktop masthead and mobile 5-tab nav keep search centered with full reference & tools parity', () => {
+    const topbarSvelte = readFileSync(resolve(import.meta.dirname, '../src/components/Topbar.svelte'), 'utf8');
+    const extrasSvelte = readFileSync(resolve(import.meta.dirname, '../src/components/TopbarExtras.svelte'), 'utf8');
+    const bottomNavSvelte = readFileSync(
+      resolve(import.meta.dirname, '../src/components/MobileBottomNav.svelte'),
+      'utf8',
+    );
+
+    // Desktop Row 1 keeps centered Universal Search + uniform utility cluster (no starter or difficulty pill in header)
+    expect(topbarSvelte).toContain('id="tb-search-btn"');
+    expect(topbarSvelte).not.toContain('id="tb-starter-dot"');
+    expect(topbarSvelte).not.toContain('id="tb-diff-pill"');
+    expect(topbarSvelte).toContain('id="tb-trk-btn"');
+    expect(extrasSvelte).not.toContain('qx-mob-starter-seg');
+
+    // Desktop Row 2 & Mobile Sheet both expose 2-group Reference links and 3DS Patcher
+    expect(extrasSvelte).toContain('id="tb-zone-index-btn"');
+    expect(extrasSvelte).toContain('qx-mob-ref-link');
+    expect(extrasSvelte).toContain('Damage Calc');
+    expect(extrasSvelte).toContain('LiveSync');
+
+    // Mobile bottom bar centers Search between Guide/Dex and Map/Tools
+    const order = [
+      bottomNavSvelte.indexOf("go('guide')"),
+      bottomNavSvelte.indexOf("go('dex')"),
+      bottomNavSvelte.indexOf('id="mob-bnav-search"'),
+      bottomNavSvelte.indexOf('onclick={openMap}'),
+      bottomNavSvelte.indexOf("go('tools')"),
+    ];
+    expect(order.every((idx) => idx > 0)).toBe(true);
+    expect(order).toEqual([...order].sort((a, b) => a - b));
   });
 });

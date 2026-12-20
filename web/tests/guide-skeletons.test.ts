@@ -1,9 +1,10 @@
 import { required } from '../src/lib/required';
 import { readFileSync } from 'node:fs';
+import { readGuideEngineSource } from './fixtures';
 import { utilityList } from './tailwind';
-import skelRules from '../tailwind/skeletons.mjs';
-import baseRules from '../tailwind/base-topbar.mjs';
-import enhRules from '../tailwind/enhancements.mjs';
+import skelRules from '../tailwind/skeletons.ts';
+import baseRules from '../tailwind/base-topbar.ts';
+import enhRules from '../tailwind/enhancements.ts';
 import { describe, expect, test } from 'bun:test';
 import {
   buildDexCardSkeleton,
@@ -13,6 +14,7 @@ import {
   inferVBlockSpec,
   parseVBlockCardsAttr,
 } from '../src/lib/guide-skeletons';
+import type { SkeletonElementLike } from '../src/lib/guide-skeletons';
 
 const GUIDE_SECTION_IDS = [
   'controls-options',
@@ -47,6 +49,12 @@ const FORBIDDEN_LIVE_CLASSES = [
   'card-stk-hdr',
 ];
 
+const mkClassList = (list: Array<string> = []) => {
+  const s = new Set(list);
+
+  return { contains: (c: string) => s.has(c) };
+};
+
 function makeMockEl(opts: {
   tagName?: string;
   classes?: Array<string>;
@@ -57,24 +65,16 @@ function makeMockEl(opts: {
   prevTag?: string;
   prevText?: string;
   children?: Array<{ classes: string[]; height: number; vbSkel?: boolean }>;
-}): HTMLElement {
-  const mkClassList = (list: Array<string> = []) => {
-    const s = new Set(list);
-
-    return { contains: (c: string) => s.has(c) };
-  };
-
-  const parentElement = opts.parentClasses
-    ? ({ classList: mkClassList(opts.parentClasses) } as unknown as HTMLElement)
-    : null;
+}): SkeletonElementLike {
+  const parentElement = opts.parentClasses ? { classList: mkClassList(opts.parentClasses) } : null;
 
   const previousElementSibling =
     opts.prevClasses || opts.prevTag
-      ? ({
+      ? {
           tagName: (opts.prevTag || 'DIV').toUpperCase(),
           textContent: opts.prevText || '',
           classList: mkClassList(opts.prevClasses || []),
-        } as unknown as Element)
+        }
       : null;
 
   const children = (opts.children || []).map((c) => ({
@@ -91,7 +91,7 @@ function makeMockEl(opts: {
     parentElement,
     previousElementSibling,
     children,
-  } as unknown as HTMLElement;
+  };
 }
 
 describe('buildSectionSkeletonHtml', () => {
@@ -254,7 +254,7 @@ describe('fast-scroll compositor safety', () => {
   test('loading previews reveal once without repeated sweeps or synchronous sprite decoding', async () => {
     const skelCss = utilityList(skelRules);
     const baseCss = utilityList(baseRules);
-    const engineJs = readFileSync(new URL('../src/lib/guide-engine.js', import.meta.url), 'utf8');
+    const engineJs = readGuideEngineSource();
 
     expect(skelCss).not.toContain('background-position');
     expect(skelCss).toContain('loadingReveal_150ms_ease-out_150ms_both');
@@ -287,6 +287,7 @@ describe('fast-scroll compositor safety', () => {
     const layoutSvelte = readFileSync(new URL('../src/routes/layout.svelte', import.meta.url), 'utf8');
     const topbarSvelte = readFileSync(new URL('../src/components/Topbar.svelte', import.meta.url), 'utf8');
     const viteCfg = readFileSync(new URL('../vite.config.ts', import.meta.url), 'utf8');
+    const ssrBootTs = readFileSync(new URL('../src/lib/ssr-boot-shell.ts', import.meta.url), 'utf8');
 
     // Single viewport-fixed header shell outside .page-shell
     expect(layoutSvelte).toContain('<Topbar />');
@@ -295,7 +296,8 @@ describe('fast-scroll compositor safety', () => {
       layoutSvelte.indexOf('<main id="main-content" class="page-shell"'),
     );
     expect(topbarSvelte).toContain('<header class="site-header" id="site-header">');
-    expect(viteCfg).toContain('<header class="site-header" id="site-header">');
+    expect(viteCfg).toContain('/src/lib/ssr-boot-shell.ts');
+    expect(ssrBootTs).toContain('render(Topbar)');
 
     // .site-header is fixed; .topbar, .qx-ribbon, and .journey-dock are NOT sticky
     const siteHdrBlock = /^\.site-header .+$/m.exec(baseCss)?.[0] ?? '';
@@ -330,7 +332,7 @@ describe('fast-scroll compositor safety', () => {
   });
 
   test('direction-aware hydration defers strictly-above DOM mutations and preserves boot images', async () => {
-    const engineJs = readFileSync(new URL('../src/lib/guide-engine.js', import.meta.url), 'utf8');
+    const engineJs = readGuideEngineSource();
 
     // Must guard above-viewport lazy hydration with _shouldDeferAbove across observers, flushes, and async fetches
     expect(engineJs).toContain('function _shouldDeferAbove(');
@@ -358,16 +360,21 @@ describe('fast-scroll compositor safety', () => {
     expect(indexHtml).toContain('href="/src/styles/theme.css"');
 
     const viteCfg = readFileSync(new URL('../vite.config.ts', import.meta.url), 'utf8');
+    const ssrBootTs = readFileSync(new URL('../src/lib/ssr-boot-shell.ts', import.meta.url), 'utf8');
+    const topbarSvelte = readFileSync(new URL('../src/components/Topbar.svelte', import.meta.url), 'utf8');
     const mainTs = readFileSync(new URL('../src/main.ts', import.meta.url), 'utf8');
-    const engineJs = readFileSync(new URL('../src/lib/guide-engine.js', import.meta.url), 'utf8');
+    const engineJs = readGuideEngineSource();
     const bootSyncTs = readFileSync(new URL('../src/lib/boot-sync.ts', import.meta.url), 'utf8');
     const topbarExtras = readFileSync(new URL('../src/components/TopbarExtras.svelte', import.meta.url), 'utf8');
 
-    // SSR 2-tier header placeholder must match Topbar.svelte + TopbarExtras.svelte markup for zero layout shift
-    expect(viteCfg).toContain('<div class="topbar-util">');
-    expect(viteCfg).toContain('<div class="qx-nav">');
+    // SSR boot shell renders real Svelte components for guaranteed 1:1 parity and zero layout shift
+    expect(viteCfg).toContain('/src/lib/ssr-boot-shell.ts');
+    expect(ssrBootTs).toContain('render(Topbar)');
+    expect(ssrBootTs).toContain('render(WalkthroughCover)');
+    expect(topbarSvelte).toContain('<div class="topbar-util">');
+    expect(topbarExtras).toContain('<div class="qx-nav">');
     // Difficulty moved into the settings menu  -  no ribbon run slot to reserve
-    expect(viteCfg).not.toContain('<div class="qx-run">');
+    expect(topbarExtras).not.toContain('<div class="qx-run">');
     expect(viteCfg).toContain('getBoundingClientRect().height');
     expect(viteCfg).not.toContain('nav.offsetHeight');
 
@@ -381,16 +388,17 @@ describe('fast-scroll compositor safety', () => {
     expect(mainTs).toContain("document.documentElement.dataset['bootHash'] = '1'");
     expect(mainTs).toContain('prefetchSectionChunk(directSec.chunkUrl)');
     expect(engineJs).toContain('function _finishBootHashReveal()');
-    expect(engineJs).toMatch(/if \(_isAnchorScrolling \|\| _isBootHydrating\) \{\s*return;\s*\}/u);
-    expect(engineJs).toMatch(/if \(!_isBootHydrating\) \{\s*update\(true, true\);\s*\}/u);
+    expect(engineJs).toMatch(/if \(state\.isAnchorScrolling \|\| state\.isBootHydrating\) \{\s*return;\s*\}/u);
+    expect(engineJs).toMatch(/if \(!sstate\.isBootHydrating\) \{\s*update\(true, true\);\s*\}/u);
 
     // TopbarExtras must initialize lang & cached summary synchronously (no post-mount pop-in)
     expect(topbarExtras).toContain('const lang = $derived(getLang());');
-    expect(topbarExtras).toContain('let summary = $state.raw<MiniProfileSummary>(readInitialSummary());');
+    expect(topbarExtras).toContain('const initialSummary = readInitialSummary();');
+    expect(topbarExtras).toContain('let summary = $state.raw<MiniProfileSummary>(initialSummary);');
   });
 
   test('mobile lazy-loading recovery prevents stuck skeletons across scroll-settle, retries, and stale deploys', async () => {
-    const engineJs = readFileSync(new URL('../src/lib/guide-engine.js', import.meta.url), 'utf8');
+    const engineJs = readGuideEngineSource();
     const dataTs = readFileSync(new URL('../src/lib/data.ts', import.meta.url), 'utf8');
     const mainTs = readFileSync(new URL('../src/main.ts', import.meta.url), 'utf8');
     const swJs = readFileSync(new URL('../public/sw.js', import.meta.url), 'utf8');
@@ -413,12 +421,12 @@ describe('fast-scroll compositor safety', () => {
     expect(engineJs).toContain("window.addEventListener('online'");
     expect(engineJs).toMatch(/window\.addEventListener\(\s*'orientationchange'/u);
 
-    // Boot failsafe must stay in sync with guide-engine's _isBootHydrating flag
-    expect(engineJs).toContain('__bb2FinishBootHashReveal: _finishBootHashReveal');
+    // Boot failsafe must stay in sync with guide-engine's isBootHydrating flag
+    expect(engineJs).toContain('__bb2FinishBootHashReveal: scroll.finishBootHashReveal');
     expect(mainTs).toContain('__bb2FinishBootHashReveal');
 
     // Data.ts must abort hung mobile fetches, detect stale 404/HTML chunks, and share dataset fills
-    expect(dataTs).toContain('error instanceof RequestTimeout');
+    expect(dataTs).toContain('RequestTimeout: (error) =>');
     expect(dataTs).toContain('isLikelyStaleChunkResponse(');
 
     // Service worker must allow enough network headroom for mobile cold handshakes on navigation

@@ -1,5 +1,6 @@
 <script lang="ts">
   import data from '../../../research/methodology_snapshot.json';
+  import { Button } from '$lib/components/ui/button';
   import MethodologyQuadrant from './MethodologyQuadrant.svelte';
   import { studies } from '$lib/methodology-comparison';
   const panels = [
@@ -17,32 +18,44 @@
 
       note: 'Each of our 62 milestones contributes one primary party. We use its Challenge version when present. A partner, follow-up or alternate starter team gets no extra vote. The other studies count their own milestone records.',
     },
-  ];
+  ] as const;
   let panel = $state(0);
   let column = $state(1);
   let descending = $state<boolean | null>(null);
-  const current = $derived(panels[panel]!);
-  const maxTeams = Math.max(...data.routes.map((row) => row.values[0]!));
+  const current = $derived(panel === 1 ? panels[1] : panels[0]);
+  const maxTeams = Math.max(...data.routes.map((row) => row.values[0] ?? 0));
   // Keep the game order when switching tabs, including a user-defined sort.
   let ordered = $state.raw(studies);
   function sort(i: number) {
     descending = column !== i || descending !== true;
     column = i;
-    const key = current.order[i]!;
+    const key = current.order[i];
+    if (key === undefined) {
+      return;
+    }
     ordered = [...studies].sort((a, b) => {
       const x = a.sets[panel]?.[key];
       const y = b.sets[panel]?.[key];
-      if (x === undefined || y === undefined) return Number(x === undefined) - Number(y === undefined);
+      if (x === undefined || y === undefined) {
+        return Number(x === undefined) - Number(y === undefined);
+      }
       return descending ? y - x : x - y;
     });
   }
   function value(n: number, title: string) {
-    if (title === 'Teams') return String(n);
-    if (title === 'Party size') return n.toFixed(panel === 0 ? 2 : 1);
+    if (title === 'Teams') {
+      return String(n);
+    }
+    if (title === 'Party size') {
+      return n.toFixed(panel === 0 ? 2 : 1);
+    }
     return n.toFixed(1) + '%';
   }
   function width(n: number, title: string) {
-    return (100 * n) / (title === 'Teams' ? maxTeams : title === 'Party size' ? 6 : 100);
+    if (title === 'Teams') {
+      return (100 * n) / maxTeams;
+    }
+    return (100 * n) / (title === 'Party size' ? 6 : 100);
   }
 </script>
 
@@ -55,12 +68,14 @@
       .bosses[1]}% in Boundless Black 2.
   </p>
   <MethodologyQuadrant />
-  <div class="rounded-xl border border-solid border-border bg-card min-w-0 overflow-hidden">
-    <div class="flex flex-wrap gap-2 p-3">
+  <div class="rounded-[8px] border border-solid border-border bg-card shadow-none min-w-0 overflow-hidden">
+    <div class="flex flex-wrap gap-2 border-b border-border bg-[var(--background)]/60 px-4 py-2.5">
       {#each panels as group, i (group.name)}
-        <button
+        <Button
+          variant={panel === i ? 'default' : 'secondary'}
+          size="sm"
           type="button"
-          class="choice"
+          class="rounded-[6px] font-bold"
           aria-pressed={panel === i}
           onclick={() => {
             if (panel !== i) descending = null;
@@ -68,12 +83,12 @@
           }}
         >
           {group.name}
-        </button>
+        </Button>
       {/each}
     </div>
-    <p class="grid px-4 pb-3 text-sm text-muted-foreground">
+    <p class="grid px-4 pt-3 pb-3 text-sm text-muted-foreground">
       {#each panels as group, i (group.name)}
-        <span class="col-start-1 row-start-1" class:invisible={panel !== i} aria-hidden={panel !== i}>
+        <span class={['col-start-1 row-start-1', panel !== i && 'invisible']} aria-hidden={panel !== i}>
           {group.note}
         </span>
       {/each}
@@ -84,27 +99,46 @@
         <thead>
           <tr>
             <th scope="col">
-              <button
+              <Button
+                variant="ghost"
+                size="auto"
                 type="button"
+                class="inline-flex h-auto items-center gap-1 bg-transparent p-0 font-inherit text-inherit"
                 onclick={() => {
                   descending = null;
                   ordered = studies;
                 }}
               >
-                Study order ↺
-              </button>
+                <span>Study order</span>
+                <span aria-hidden="true" class="icon-[lucide--rotate-ccw] size-3.5 shrink-0 text-muted-foreground"
+                ></span>
+              </Button>
             </th>
             {#each current.columns as title, i (title)}
               <th
                 scope="col"
                 aria-sort={descending === null || column !== i ? 'none' : descending ? 'descending' : 'ascending'}
               >
-                <button type="button" onclick={() => sort(i)}>
-                  {title}
-                  <span class="inline-block w-3">
-                    {column === i && descending !== null ? (descending ? '↓' : '↑') : '↕'}
-                  </span>
-                </button>
+                <Button
+                  variant="ghost"
+                  size="auto"
+                  type="button"
+                  class="inline-flex h-auto items-center justify-end gap-1 bg-transparent p-0 font-inherit text-inherit whitespace-normal"
+                  onclick={() => sort(i)}
+                >
+                  <span>{title}</span>
+                  <span
+                    aria-hidden="true"
+                    class={[
+                      'size-3.5 shrink-0',
+                      column === i && descending !== null
+                        ? descending
+                          ? 'icon-[lucide--arrow-down] text-foreground'
+                          : 'icon-[lucide--arrow-up] text-foreground'
+                        : 'icon-[lucide--arrow-up-down] text-muted-foreground/75',
+                    ]}
+                  ></span>
+                </Button>
               </th>
             {/each}
           </tr>
@@ -112,16 +146,21 @@
         <tbody>
           {#each ordered as row (row.name)}
             {@const values = row.sets[panel]}
-            <tr class:ours={row.name.startsWith('Redux ·')} class:baseline={row.name.startsWith('Boundless Black 2 ·')}>
+            <tr
+              class={[
+                row.name.startsWith('Redux ·') && 'ours',
+                row.name.startsWith('Boundless Black 2 ·') && 'baseline',
+              ]}
+            >
               <th scope="row">{row.name}</th>
-              {#each current.columns as title, i (i)}
+              {#each current.columns as title, i (title)}
                 <td>
                   {#if values}
                     {@const n = values[current.order[i]!]!}
                     <span>{value(n, title)}</span>
                     <div class="track"><div style:width={width(n, title) + '%'}></div></div>
                   {:else}
-                    <span aria-label="Not reported">—</span>
+                    <span aria-label="Not reported">-</span>
                     <div class="track invisible"></div>
                   {/if}
                 </td>
@@ -131,7 +170,7 @@
         </tbody>
       </table>
     </div>
-    <p class="p-4 text-[13px] text-muted-foreground">
+    <p class="p-4 text-xs text-muted-foreground">
       Select a heading to sort. A dash means no data was reported. Party size is the mean out of six. The other rates
       count Pokémon, once per category. One Pokémon can appear in several categories. These numbers describe team
       composition and do not measure win rates.
@@ -167,7 +206,7 @@
   </div>
   <h3>How much do species change?</h3>
   <div
-    class="min-w-0 overflow-x-auto rounded-xl border border-solid border-border"
+    class="min-w-0 overflow-x-auto rounded-[8px] border border-solid border-border bg-card shadow-none"
     role="region"
     aria-label="Species changes by creator group"
   >
@@ -184,7 +223,9 @@
       </thead>
       <tbody>
         {#each [data.redux, data.enhanced.species, ...data.groups] as group (group.name)}
-          <tr class:ours={group.name === data.redux.name} class:baseline={group.name === data.enhanced.species.name}>
+          <tr
+            class={[group.name === data.redux.name && 'ours', group.name === data.enhanced.species.name && 'baseline']}
+          >
             <th scope="row">{group.name}</th><td>+{group.mean.toFixed(1)}</td><td>+{group.median}</td><td>
               {group.retype.toFixed(1)}%
             </td><td>{group.ability === null ? 'Varies' : group.ability.toFixed(1) + '%'}</td>
@@ -216,7 +257,7 @@
   .metrics th:first-child {
     width: 22%;
   }
-  .metrics thead button {
+  .metrics thead :global(button) {
     white-space: normal;
     line-height: 1.2;
     min-height: 3.5em;
@@ -236,7 +277,7 @@
   td,
   th {
     padding: 10px 12px;
-    border-bottom: 1px solid var(--line);
+    border-bottom: 1px solid var(--border);
     white-space: nowrap;
   }
   th:first-child {
@@ -247,55 +288,36 @@
     text-align: left;
     white-space: normal;
     min-width: 135px;
-    box-shadow: 1px 0 var(--line);
+    box-shadow: 1px 0 var(--border);
   }
   thead th,
   thead th:first-child {
-    background: color-mix(in srgb, var(--line) 55%, var(--card));
+    background: var(--surface-elevated);
     font-size: var(--method-label);
   }
   tr.baseline,
   tr.baseline th {
-    background: color-mix(in srgb, #0d9488 10%, var(--card));
+    background: var(--teal-bg);
     font-weight: 700;
   }
   tr.ours,
   tr.ours th {
-    background: color-mix(in srgb, #f59e0b 11%, var(--card));
+    background: var(--warning-bg);
     font-weight: 700;
-  }
-  button {
-    cursor: pointer;
-    color: inherit;
-    background: transparent;
-    font: inherit;
-    border: 0;
-    padding: 5px 0;
-  }
-  .choice {
-    padding: 8px 14px;
-    border-radius: 8px;
-    background: color-mix(in srgb, var(--line) 55%, var(--card));
-    font-size: var(--method-control);
-    font-weight: 700;
-  }
-  .choice[aria-pressed='true'] {
-    background: #fbbf24;
-    color: #0f172a;
   }
   .track {
     height: 4px;
     min-width: 54px;
-    background: color-mix(in srgb, var(--line) 55%, var(--card));
+    background: var(--surface-elevated);
     margin-top: 4px;
     border-radius: 3px;
     overflow: hidden;
   }
   .track div {
-    background: #0284c7;
+    background: var(--info-fg);
     height: 100%;
   }
   .ours .track div {
-    background: #d97706;
+    background: var(--primary);
   }
 </style>

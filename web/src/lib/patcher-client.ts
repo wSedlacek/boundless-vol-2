@@ -131,7 +131,9 @@ export const workerTask = Effect.fn('patcher.workerTask')(function* <K extends k
       'message',
       (event: MessageEvent<Reply<WorkerResults[K]>>) => {
         const msg = event.data;
-        if (msg?.id !== id) return;
+        if (msg?.id !== id) {
+          return;
+        }
         if (msg.type === 'progress') {
           progress?.(msg.progress);
         } else if (msg.type === 'done') {
@@ -154,6 +156,13 @@ export const workerTask = Effect.fn('patcher.workerTask')(function* <K extends k
       },
       options,
     );
+    worker.addEventListener(
+      'messageerror',
+      () => {
+        resume(Effect.fail(new WorkerFailure({ message: 'Failed to decode patcher worker message' })));
+      },
+      options,
+    );
     if (cancel?.aborted) {
       resume(Effect.fail(new DOMException('Patch cancelled', 'AbortError')));
       return;
@@ -165,7 +174,9 @@ export const workerTask = Effect.fn('patcher.workerTask')(function* <K extends k
       resume(Effect.fail(new WorkerFailure({ message: 'Failed to send patcher request', cause: error })));
     }
     return Effect.sync(() => {
-      if (type === 'apply-patch' && !cancel?.aborted) sendCancel();
+      if (type === 'apply-patch' && !cancel?.aborted) {
+        sendCancel();
+      }
     });
   });
 }, Effect.scoped);
@@ -211,7 +222,9 @@ export async function triggerResultDownload(result: PatchDoneResult): Promise<vo
     cleanupOpfs = async () => {
       try {
         await root.removeEntry(opfsPath);
-      } catch {}
+      } catch {
+        /* ignore OPFS cleanup error */
+      }
     };
   } else if (result.blob) {
     url = URL.createObjectURL(result.blob);
@@ -230,9 +243,7 @@ export async function triggerResultDownload(result: PatchDoneResult): Promise<vo
   // Keep ObjectURL + OPFS file alive long enough for the browser download manager to finish reading
   setTimeout(() => {
     URL.revokeObjectURL(url);
-    cleanupOpfs?.().catch((error) => {
-      console.warn('Temporary file cleanup failed', error);
-    });
+    cleanupOpfs?.().catch(() => undefined);
   }, 120_000);
 }
 
@@ -252,10 +263,14 @@ export async function cleanupStaleOpfsTempFiles(): Promise<void> {
       if (typeof name === 'string' && (name.startsWith('bb2-patch-out-') || name.startsWith('bb2-patch-stage1-'))) {
         try {
           await root.removeEntry(name);
-        } catch {}
+        } catch {
+          /* ignore OPFS cleanup error */
+        }
       }
     }
-  } catch {}
+  } catch {
+    /* ignore OPFS cleanup error */
+  }
 }
 
 export function formatBytes(bytes: number): string {

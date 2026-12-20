@@ -1,8 +1,9 @@
 <script lang="ts">
   import data from '../../../research/methodology_snapshot.json';
+  import { required } from '../lib/required';
   import Asset from './MethodologyAsset.svelte';
 
-  const sample = data.examples.find((example) => example.name === 'Beedrill')!;
+  const sample = required(data.examples.find((example) => example.name === 'Beedrill'));
   const stats = ['HP', 'Atk', 'Def', 'SpA', 'SpD', 'Spe'];
   function vertex(index: number, radius: number) {
     const angle = (index * Math.PI) / 3;
@@ -61,7 +62,7 @@
         stroke-dasharray="4 3"
       />
       <polygon points={polygon(sample.after.stats)} fill="#fbbf2428" stroke="#fbbf24" stroke-width="2" />
-      {#each sample.after.stats as value, i (i)}
+      {#each sample.after.stats as value, i (stats[i])}
         {@const point = vertex(i, value * 0.79)}
         <circle cx={point.x} cy={point.y} r="3.5" fill="#fcd34d" stroke="#17243a" />
       {/each}

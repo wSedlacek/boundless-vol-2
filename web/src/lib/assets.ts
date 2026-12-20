@@ -3,7 +3,10 @@ import { Effect } from 'effect';
 import { t } from './i18n';
 import { originalText } from './i18n-content';
 import { asLoader, guideClient, resource, installDataset, boundedResources } from './guide-query';
+import { GUIDE_TO_REF_SECTION_IDS } from './page-routes';
 import { binary, json } from './requests';
+import { normalizeKey } from './text-utils';
+import { isElement, isTextNode } from './dom-guards';
 import rawMeta from '../generated/meta.json';
 import type { GuideMeta } from './types';
 
@@ -12,8 +15,31 @@ export const BASE: string = import.meta.env.BASE_URL || './';
 
 export const BLANK_GIF = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
 
+const CANONICAL_TYPE_COLORS: Readonly<Record<string, string>> = {
+  normal: '#52525b',
+  fire: '#dc2626',
+  water: '#2563eb',
+  electric: '#ca8a04',
+  grass: '#16a34a',
+  ice: '#0284c7',
+  fighting: '#b91c1c',
+  poison: '#9333ea',
+  ground: '#b45309',
+  flying: '#6366f1',
+  psychic: '#db2777',
+  bug: '#65a30d',
+  rock: '#78716c',
+  ghost: '#6d28d9',
+  dragon: '#4f46e5',
+  dark: '#3f3f46',
+  steel: '#475569',
+  fairy: '#c026d3',
+};
+
 export const TYPES: Array<string> = META.types;
-export const TCOL: Array<string> = META.tcol;
+export const TCOL: Array<string> = TYPES.map(
+  (name, i) => CANONICAL_TYPE_COLORS[name.toLowerCase()] ?? META.tcol[i] ?? '#52525b',
+);
 
 export const TYPE_EFF: Array<number>[] = META.typeEff;
 export const CAT_LBL = ['Status', 'Physical', 'Special'] as const;
@@ -21,11 +47,9 @@ export const GYM_BADGES = META.gymBadges;
 export const TRK_TOTALS_INIT = META.trkTotalsInit;
 export const TR_TID_TO_KEY = META.trTidToKey;
 
-const MAP_KEY_SET = new Set(META.mapKeys);
+const MAP_KEY_SET = new Set([...META.mapKeys, '97', '1111']);
 const SHINY_KEY_SET = new Set(META.shinyKeys);
 const ANI_KEY_SET = new Set(META.aniKeys || []);
-
-import { GUIDE_TO_REF_SECTION_IDS } from './page-routes';
 
 export const REF_SEC_SET = new Set([...META.refSecIds, ...GUIDE_TO_REF_SECTION_IDS]);
 
@@ -37,6 +61,14 @@ interface PackGroup {
 
 const _packGroups: Record<string, PackGroup> = Object.create(null);
 const _blobCache: Record<string, string> = Object.create(null);
+
+if (import.meta.hot) {
+  import.meta.hot.dispose(() => {
+    for (const url of Object.values(_blobCache)) {
+      URL.revokeObjectURL(url);
+    }
+  });
+}
 let _corePackReady = false;
 let _shinyPackReady = false;
 let _mapLqip: Record<string, string> | null = null;
@@ -71,7 +103,9 @@ export function isShinyPackReady(): boolean {
 }
 
 function spriteDataset(path: string, ready: () => void) {
-  if (!path) return Effect.void;
+  if (!path) {
+    return Effect.void;
+  }
   return installDataset(path, binary(BASE + path), (buf) => {
     _parseBinPack(buf);
     ready();
@@ -166,9 +200,18 @@ function makeSetProxy(keys: Array<string>, dir: string, grp: string, ver = ''): 
   );
 }
 
+const EXTRA_ITEM_KEYS = ['linkingcord'] as const;
+
 export const MON_IMG = makeSetProxy(META.monKeys, 'mon/', 'm', _CORE_SPR_VER);
 export const TR_SPR_IMG = makeSetProxy(META.trSprKeys, 'tr/', 't', _CORE_SPR_VER);
-export const ITEM_ICONS = makeSetProxy(META.itemKeys, 'items/', 'i', _CORE_SPR_VER);
+export const ITEM_ICONS = makeSetProxy([...META.itemKeys, ...EXTRA_ITEM_KEYS], 'items/', 'i', _CORE_SPR_VER);
+
+/** Canonical non-blob sprite URL safe for OBS browser sources and external consumers. */
+export function getSpriteNetworkUrl(grp: 'mon' | 'shiny' | 'tr' | 'items', key: string): string {
+  const s = String(key || '');
+
+  return s ? `${BASE}${grp}/${s}.webp` : '';
+}
 
 export function getMapImg(k: string | number): string {
   const s = String(k || '');
@@ -179,7 +222,7 @@ export function getMapImg(k: string | number): string {
 // Keep a bounded adaptive ring of pre-decoded 3D map Images so Safari keeps them hot in GPU/RAM
 // Without blowing mobile Safari's Jetsam RAM budget (6 maps ~15-20MB on mobile, 20 on desktop).
 const _preloadedMapKeys = new Set<string>();
-const _decodedMapRing: Array<HTMLImageElement> = [];
+const _decodedMapRing: Array<[string, HTMLImageElement]> = [];
 
 function _getMaxDecodedMaps(): number {
   if (typeof navigator !== 'undefined') {
@@ -227,18 +270,14 @@ export function preloadMapImg(k: string | number): void {
     im.decode().catch(() => {});
   }
 
-  _decodedMapRing.push(im);
+  _decodedMapRing.push([s, im]);
   const maxMaps = _getMaxDecodedMaps();
 
   while (_decodedMapRing.length > maxMaps) {
     const old = _decodedMapRing.shift();
 
     if (old) {
-      const m = /\/maps\/([^/.]+)\.webp$/.exec(old.src);
-
-      if (m) {
-        _preloadedMapKeys.delete(m[1] ?? '');
-      }
+      _preloadedMapKeys.delete(old[0]);
     }
   }
 }
@@ -257,6 +296,8 @@ export function getShinyImg(k: string | number): string {
 
 // Animated Pokémon sprite resolver (Gen 5 pixel-art `gen5ani` -> `ani` fallback -> static ROM sprite)
 
+const clean = (x: string) => normalizeKey(x);
+
 function toShowdownSpriteSlug(name: string): string {
   let s = String(name || '').trim();
 
@@ -266,8 +307,6 @@ function toShowdownSpriteSlug(name: string): string {
 
   s = s.normalize('NFD').replaceAll(/[\u0300-\u036F]/g, '');
   s = s.replaceAll('♀', 'f').replaceAll('♂', 'm');
-
-  const clean = (x: string) => x.toLowerCase().replaceAll(/[^a-z0-9]/g, '');
 
   // Mega / Gigantamax / Primal / Regional prefixes
   let m: RegExpMatchArray | null;
@@ -400,7 +439,7 @@ async function _inflateZlib(bytes: Uint8Array): Promise<Uint8Array> {
 
   const [out] = await Promise.all([
     new Response(ds.readable).arrayBuffer(),
-    writer.write(bytes as unknown as BufferSource),
+    writer.write(new Uint8Array(bytes)),
     writer.close(),
   ]);
 
@@ -497,10 +536,17 @@ export function trkKeyForTid(tid: string | number): string {
   return TR_TID_TO_KEY[s] || `tr:${s}`;
 }
 
-export function esc(s: unknown): string {
+export function esc(s: string | number | boolean | null | undefined): string {
   const text = String(s ?? '');
-  if (!/[&<>"]/.test(text)) return text;
-  return text.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;');
+  if (!/[&<>"']/.test(text)) {
+    return text;
+  }
+  return text
+    .replaceAll('&', '&amp;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;')
+    .replaceAll('"', '&quot;')
+    .replaceAll("'", '&#39;');
 }
 
 function battleIcon(classes: string, label: string): string {
@@ -674,35 +720,110 @@ const _UI_EMOJI_MAP: Record<string, [string, string]> = {
 };
 
 const _UI_EMOJI_RE = new RegExp(`(${Object.keys(_UI_EMOJI_MAP).join('|')})\\uFE0F?`, 'g');
+const _HTML_TAG_SPLIT_RE = /(<(?:[^>"']|"[^"]*"|'[^']*')*>)/g;
 
 export function replaceUiEmojis(html: string): string {
   if (!html) {
     return html;
   }
 
-  // Track tag boundaries only when an icon matches. Keep attributes and SVG untouched.
-  let tagStart = html.indexOf('<');
-  let tagEnd = -1;
-  return html.replace(_UI_EMOJI_RE, (match: string, em: string, offset: number) => {
-    while (tagStart !== -1 && tagStart < offset) {
-      const end = html.indexOf('>', tagStart + 1);
-      if (end === -1) {
-        tagStart = -1;
-        break;
-      }
-      tagEnd = end;
-      tagStart = html.indexOf('<', end + 1);
+  _UI_EMOJI_RE.lastIndex = 0;
+
+  if (!_UI_EMOJI_RE.test(html)) {
+    return html;
+  }
+
+  const swap = (segment: string) =>
+    segment.replace(_UI_EMOJI_RE, (match: string, em: string) => {
+      const pair = _UI_EMOJI_MAP[em];
+      return pair ? uiIc(pair[0], pair[1], match) : em;
+    });
+
+  if (!html.includes('<')) {
+    return swap(html);
+  }
+
+  // Split by HTML tags respecting quoted attributes so `>` inside attributes is never misread.
+  return html
+    .split(_HTML_TAG_SPLIT_RE)
+    .map((part, idx) => (idx % 2 === 1 ? part : swap(part)))
+    .join('');
+}
+
+function hydrateMissingItemIcons(root: Node): void {
+  if (typeof document === 'undefined') {
+    return;
+  }
+
+  const container =
+    root.nodeType === Node.ELEMENT_NODE || root.nodeType === Node.DOCUMENT_FRAGMENT_NODE
+      ? (root as Element | DocumentFragment)
+      : null;
+
+  if (!container) {
+    return;
+  }
+
+  const targets: Array<Element> = [];
+
+  if (isElement(container) && container.getAttribute('data-item-link') === 'linkingcord') {
+    targets.push(container);
+  }
+
+  for (const el of container.querySelectorAll('[data-item-link="linkingcord"]')) {
+    targets.push(el);
+  }
+
+  if (targets.length === 0) {
+    return;
+  }
+
+  const src = ITEM_ICONS['linkingcord'];
+
+  if (!src) {
+    return;
+  }
+
+  for (const el of targets) {
+    if (el.classList.contains('atlas-pin') || el.querySelector('img.it-ic, img[data-item="linkingcord"]')) {
+      continue;
     }
-    if (offset <= tagEnd) return match;
-    const pair = _UI_EMOJI_MAP[em];
-    return pair ? uiIc(pair[0], pair[1], match) : em;
-  });
+
+    const img = document.createElement('img');
+    img.className = 'it-ic';
+    img.dataset['item'] = 'linkingcord';
+    img.src = src;
+    img.width = 24;
+    img.height = 24;
+    img.decoding = 'async';
+    img.alt = '';
+
+    if (el.classList.contains('ki-card')) {
+      const wrap = el.querySelector('.ki-nm-wrap');
+
+      if (wrap) {
+        wrap.prepend(img);
+      }
+
+      continue;
+    }
+
+    const cb = el.querySelector(':scope > input[type="checkbox"]');
+
+    if (cb) {
+      cb.after(img);
+    } else {
+      el.prepend(img);
+    }
+  }
 }
 
 export function replaceUiEmojisInNode(root: Node | null): void {
   if (!root || typeof document === 'undefined') {
     return;
   }
+
+  hydrateMissingItemIcons(root);
 
   const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
   const targets: Array<Text> = [];
@@ -743,7 +864,15 @@ export function replaceUiEmojisInNode(root: Node | null): void {
  * tracker or virtual block update makes scroll cost grow with reading depth. */
 export function observeGuideIcons(root: HTMLElement): () => void {
   const pending = new Set<Element>();
+  const observerOpts: MutationObserverInit = { childList: true, subtree: true, characterData: true };
+  let selfMutating = false;
+  let stopped = false;
+
   const observer = new MutationObserver((records) => {
+    if (selfMutating) {
+      return;
+    }
+
     for (const record of records) {
       if (record.type === 'characterData') {
         if (record.target.parentElement) {
@@ -753,26 +882,60 @@ export function observeGuideIcons(root: HTMLElement): () => void {
       }
 
       for (const node of record.addedNodes) {
-        if (node instanceof Element) {
+        if (isElement(node)) {
           pending.add(node);
-        } else if (node instanceof Text && node.parentElement) {
+        } else if (isTextNode(node) && node.parentElement) {
           pending.add(node.parentElement);
         }
       }
     }
 
-    // MutationObserver already batches changes before paint. A second frame
-    // would briefly expose the text glyph at a different width from its icon.
-    for (const branch of pending) {
-      if (root.contains(branch)) replaceUiEmojisInNode(branch);
+    if (!pending.size) {
+      return;
     }
-    pending.clear();
+
+    // MutationObserver already batches changes before paint. Disconnect while replacing
+    // text nodes so our own DOM writes never enqueue a redundant follow-up callback.
+    selfMutating = true;
+    observer.disconnect();
+    try {
+      for (const branch of pending) {
+        if (!root.contains(branch)) {
+          continue;
+        }
+
+        const text = branch.textContent;
+
+        if (!text) {
+          continue;
+        }
+
+        if (text.includes('Linking Cord')) {
+          hydrateMissingItemIcons(branch);
+        }
+
+        _UI_EMOJI_RE.lastIndex = 0;
+
+        if (!_UI_EMOJI_RE.test(text)) {
+          continue;
+        }
+
+        replaceUiEmojisInNode(branch);
+      }
+    } finally {
+      pending.clear();
+      selfMutating = false;
+      if (!stopped) {
+        observer.observe(root, observerOpts);
+      }
+    }
   });
 
   replaceUiEmojisInNode(root);
-  observer.observe(root, { childList: true, subtree: true, characterData: true });
+  observer.observe(root, observerOpts);
 
   return () => {
+    stopped = true;
     observer.disconnect();
     pending.clear();
   };

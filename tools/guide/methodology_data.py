@@ -3,13 +3,17 @@ import argparse
 import hashlib
 import json
 import struct
+import sys
 from collections import Counter
 from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
 
 from research.analyze_difficulty import (HAZARD_MOVES, OFFENSIVE_ITEMS, PIVOT_MOVES,
                                          PRIORITY_MOVES, SPEED_CTRL, SURVIVAL_ITEMS)
 
-ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / 'research/methodology_snapshot.json'
 
 
@@ -143,7 +147,7 @@ def build(refresh_base=False):
     groups = []
     for line in study.splitlines():
         if line.startswith('| **'):
-            name, _, n, lead, item, setup, ace, gap, lift, retype, ability = [
+            name, _, n, _lead, _item, _setup, _ace, _gap, lift, retype, ability = [
                 x.strip().strip('*') for x in line.strip('|').replace('`', '').split('|')]
             groups.append(dict(name=name, battles=int(n), mean=float(lift.split('/')[0]),
                                median=int(lift.split('/')[1]), retype=float(retype.rstrip('%')),

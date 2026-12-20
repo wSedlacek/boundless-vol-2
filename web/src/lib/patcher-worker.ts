@@ -17,8 +17,21 @@ import type {
 } from './patcher-types';
 
 const activeControllers = new Map<number, AbortController>();
+let opfsTempSeq = 0;
 
-function postMsg(payload: Record<string, unknown>, transfer?: Array<Transferable>): void {
+function makeOpfsTempName(prefix: string): string {
+  opfsTempSeq += 1;
+  const rand = Math.random().toString(36).slice(2, 8);
+
+  return `${prefix}-${Date.now()}-${opfsTempSeq}-${rand}.bin`;
+}
+
+type WorkerOutMsg =
+  | { type: 'progress'; id: number; progress: PatchProgressEvent }
+  | { type: 'done'; id: number; result: RomInspectResult | FileInspectResult | PatchDoneResult }
+  | { type: 'error'; id: number; aborted: boolean; error: string };
+
+function postMsg(payload: WorkerOutMsg, transfer?: Array<Transferable>): void {
   if (transfer && transfer.length > 0) {
     self.postMessage(payload, transfer);
   } else {
@@ -132,7 +145,7 @@ function inspectRom(req: Extract<WorkerReq, { type: 'inspect-rom' }>): RomInspec
 
       const progress: PatchProgressEvent = {
         phase: 'verify-rom',
-        fraction: end / expectedSize,
+        fraction: expectedSize > 0 ? end / expectedSize : 1,
         bytesDone: end,
         bytesTotal: expectedSize,
         speedBps: end / elapsed,
@@ -287,12 +300,10 @@ async function applyPatch(req: Extract<WorkerReq, { type: 'apply-patch' }>): Pro
       }
     }
 
-    // -----------------------------------------------------------------------
     // Build the effective RandomAccessSource for the final delta:
     //   - default:     baseSource (single ROM)
     //   - 'composite': CompositeSource([baseSource, companionPatchSource]) (true 3-way merge!)
     //   - 'chain':     Stage 1 applies companionFile to baseSource -> temp OPFS -> Stage 2 reads it
-    // -----------------------------------------------------------------------
     let finalSource: RandomAccessSource = baseSource;
     let stage1Windows = 0;
 
@@ -320,8 +331,8 @@ async function applyPatch(req: Extract<WorkerReq, { type: 'apply-patch' }>): Pro
       if (opfsDir) {
         try {
           stage1Dir = opfsDir;
-          stage1Path = `bb2-patch-stage1-${Date.now()}.bin`;
-          const s1Handle = (await stage1Dir.getFileHandle(stage1Path, { create: true })) as unknown as FileHandleLike;
+          stage1Path = makeOpfsTempName('bb2-patch-stage1');
+          const s1Handle = (await stage1Dir.getFileHandle(stage1Path, { create: true })) as FileHandleLike;
 
           if (typeof s1Handle.createSyncAccessHandle === 'function') {
             stage1Sync = await s1Handle.createSyncAccessHandle();
@@ -444,16 +455,14 @@ async function applyPatch(req: Extract<WorkerReq, { type: 'apply-patch' }>): Pro
       emitStage1(s1Res.outputBytes, `Stage 1/2 complete (${stage1Label} verified)  -  starting Stage 2/2...`, true);
     }
 
-    // -----------------------------------------------------------------------
     // Prepare final output sink
-    // -----------------------------------------------------------------------
     if (req.saveHandle && typeof req.saveHandle.createWritable === 'function') {
       writable = await req.saveHandle.createWritable();
       delivery = 'fs-handle';
     } else if (opfsDir) {
       try {
-        opfsPath = `bb2-patch-out-${Date.now()}.bin`;
-        const handle = (await opfsDir.getFileHandle(opfsPath, { create: true })) as unknown as FileHandleLike;
+        opfsPath = makeOpfsTempName('bb2-patch-out');
+        const handle = (await opfsDir.getFileHandle(opfsPath, { create: true })) as FileHandleLike;
 
         if (typeof handle.createSyncAccessHandle === 'function') {
           opfsSync = await handle.createSyncAccessHandle();
@@ -637,19 +646,25 @@ async function applyPatch(req: Extract<WorkerReq, { type: 'apply-patch' }>): Pro
         } else {
           await writable.close();
         }
-      } catch {}
+      } catch {
+        /* ignore cleanup error */
+      }
     }
 
     if (opfsSync) {
       try {
         opfsSync.close();
-      } catch {}
+      } catch {
+        /* ignore cleanup error */
+      }
     }
 
     if (opfsDir && opfsPath) {
       try {
         await opfsDir.removeEntry(opfsPath);
-      } catch {}
+      } catch {
+        /* ignore cleanup error */
+      }
     }
 
     throw error;
@@ -658,7 +673,9 @@ async function applyPatch(req: Extract<WorkerReq, { type: 'apply-patch' }>): Pro
     if (stage1Sync) {
       try {
         stage1Sync.close();
-      } catch {}
+      } catch {
+        /* ignore cleanup error */
+      }
 
       stage1Sync = null;
     }
@@ -666,7 +683,9 @@ async function applyPatch(req: Extract<WorkerReq, { type: 'apply-patch' }>): Pro
     if (stage1Dir && stage1Path) {
       try {
         await stage1Dir.removeEntry(stage1Path);
-      } catch {}
+      } catch {
+        /* ignore cleanup error */
+      }
     }
 
     activeControllers.delete(req.id);

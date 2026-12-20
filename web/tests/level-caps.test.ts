@@ -94,7 +94,7 @@ describe('Redux party scaling', () => {
       [1153, 77],
       [1213, 81],
     ];
-    for (let i = 0; i < 4; i++)
+    for (let i = 0; i < 4; i++) {
       for (let j = i + 1; j < 5; j++) {
         const route = [...west];
         route.splice(i, 0, east[0]);
@@ -102,12 +102,14 @@ describe('Redux party scaling', () => {
         route.forEach(([tid, ace], slot) => {
           for (const mode of ['easy', 'normal', 'challenge'] as const) {
             const stage = 'j-' + (slot + 3);
-            const expected = 72 + 2 * slot + 1 + (mode === 'easy' ? -4 : mode === 'challenge' ? 4 : 0);
+            const modeDelta = { easy: -4, normal: 0, challenge: 4 } as const;
+            const expected = 72 + 2 * slot + 1 + modeDelta[mode];
             expect(trainerLevel(tid, ace, 4, mode, stage)).toBe(expected);
             expect(trainerLevel(tid - 1, ace - 3, 4, mode, stage)).toBe(expected - 3);
           }
         });
       }
+    }
   });
   it('scales Silver and Route 44, clamps Tower bosses to shared cap and leaves unrelated trainers alone', () => {
     expect(trainerLevel(1244, 80, 4, 'normal', 'j-3')).toBe(72);

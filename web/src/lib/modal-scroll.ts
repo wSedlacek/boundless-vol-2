@@ -1,5 +1,5 @@
 export const MODAL_SCROLL_SEL =
-  '.gm-main, .gm-body, .trm-team-scroll, .dex-col-l, .atlas-modal-body, .atlas-modal-vars, .atlas-modal-key, .ls-wrap, .gm-chip-wrap, .gm-loc-list, .dex-loc-list, .gm-tr-list, .tm-bag, .gm-list-scroll, .dex-form-track, .evo-scroll, .tbl-scroll, .wm-dr-scroll, .wm-map-wrap, .us-results';
+  '.gm-main, .gm-body, .trm-team-scroll, .dex-col-l, .dex-mv-tabs, .atlas-modal-body, .atlas-modal-vars, .atlas-modal-key, .ls-wrap, .gm-chip-wrap, .gm-loc-list, .dex-loc-list, .gm-tr-list, .tm-bag, .gm-list-scroll, .dex-form-track, .evo-scroll, .tbl-scroll, .wm-dr-scroll, .wm-map-wrap, .wm-canvas-wrap, .us-results, .us-body, .qr-modal-body';
 
 /** Ref-counted body scroll lock shared by World Map, search, guide, and atlas modals. */
 let _bodyLockCount = 0;
@@ -87,7 +87,7 @@ export interface ModalScrollNodeLike {
   scrollWidth: number;
   clientWidth: number;
   matches?: (selector: string) => boolean;
-  closest?: (selector: string) => unknown;
+  closest?: (selector: string) => ModalScrollNodeLike | Element | null;
 }
 
 export interface ModalScrollStyleLike {
@@ -112,7 +112,7 @@ export function canModalScrollInDirection(
   target: ModalScrollNodeLike | null | undefined,
   dlg: ModalScrollNodeLike | null | undefined,
   touchDelta: TouchDelta | null = null,
-  getStyle: (node: ModalScrollNodeLike) => ModalScrollStyleLike = (n) => getComputedStyle(n as unknown as Element),
+  getStyle: (node: ModalScrollNodeLike) => ModalScrollStyleLike = (n) => getComputedStyle(n as Element),
 ): boolean {
   if (!target || !dlg) {
     return false;

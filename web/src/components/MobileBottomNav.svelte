@@ -1,12 +1,11 @@
 <script lang="ts">
   import { Button } from '$lib/components/ui/button';
+  import { t } from '../lib/i18n';
   import { appState } from '../lib/state.svelte';
-  import { isProfileTabPage } from '../lib/page-routes';
 
   const w = () => window as any;
 
-  // Profile tab = Trainer Profile pages only; other tools live under Quick Tools › All Tools
-  let profileActive = $derived(appState.view === 'profile' && isProfileTabPage(appState.activeToolPage));
+  let toolsActive = $derived(appState.view === 'profile' || appState.view === 'patcher');
 
   function closePopovers() {
     appState.mobTeamOpen = false;
@@ -14,20 +13,25 @@
     w().closeAllTopMenus?.();
   }
 
-  function go(view: 'guide' | 'dex' | 'profile') {
+  function go(view: 'guide' | 'dex' | 'tools') {
     closePopovers();
 
     if (typeof w().setGuideView !== 'function') {
       return;
     }
 
-    if (view === 'profile') {
-      w().setGuideView('profile', 'profile');
+    if (view === 'tools') {
+      w().setGuideView('profile', 'all');
     } else if (view === 'guide' && appState.view === 'guide') {
       w().setGuideView('guide', 'top');
     } else {
       w().setGuideView(view);
     }
+  }
+
+  function openSearch() {
+    closePopovers();
+    w().openUniversalSearch?.();
   }
 
   function openMap() {
@@ -39,7 +43,7 @@
   }
 </script>
 
-<nav class="mob-bnav hidden" aria-label="Primary">
+<nav class="mob-bnav mob-bnav-5 hidden" aria-label="Primary">
   <Button
     variant="ghost"
     size="auto"
@@ -48,7 +52,7 @@
     onclick={() => go('guide')}
   >
     <span aria-hidden="true" class="ui-ic icon-[lucide--book-open]"></span>
-    <span>Guide</span>
+    <span>{t('search.cat.section', 'Guide')}</span>
   </Button>
   <Button
     variant="ghost"
@@ -58,7 +62,18 @@
     onclick={() => go('dex')}
   >
     <svg class="ui-ic" aria-hidden="true"><use href="#ic-pokeball" /></svg>
-    <span>Dex</span>
+    <span>{t('nav.pokedex', 'Dex')}</span>
+  </Button>
+  <Button
+    variant="ghost"
+    size="auto"
+    id="mob-bnav-search"
+    class="mob-bnav-btn mob-bnav-search"
+    aria-label={t('nav.search', 'Search')}
+    onclick={openSearch}
+  >
+    <span aria-hidden="true" class="ui-ic icon-[lucide--search]"></span>
+    <span>{t('nav.search', 'Search')}</span>
   </Button>
   <Button
     variant="ghost"
@@ -68,16 +83,72 @@
     onclick={openMap}
   >
     <span aria-hidden="true" class="ui-ic icon-[lucide--map]"></span>
-    <span>Map</span>
+    <span>{t('map.short', 'Map')}</span>
   </Button>
   <Button
     variant="ghost"
     size="auto"
-    class={['mob-bnav-btn', { active: profileActive }]}
-    aria-current={profileActive ? 'page' : undefined}
-    onclick={() => go('profile')}
+    class={['mob-bnav-btn', { active: toolsActive }]}
+    aria-current={toolsActive ? 'page' : undefined}
+    onclick={() => go('tools')}
   >
-    <span aria-hidden="true" class="ui-ic icon-[lucide--user]"></span>
-    <span>Profile</span>
+    <span aria-hidden="true" class="ui-ic icon-[lucide--wrench]"></span>
+    <span>Tools</span>
   </Button>
 </nav>
+
+<style>
+  .mob-bnav-5 {
+    grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+  }
+
+  .mob-bnav-5 :global(.mob-bnav-btn) {
+    min-height: 48px;
+    height: 48px;
+    color: var(--muted-foreground);
+  }
+
+  /* Dead-center Universal Search elevated monochrome capsule (mirrors desktop center search) */
+  .mob-bnav-5 :global(.mob-bnav-search) {
+    background: var(--surface-elevated);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    color: var(--foreground);
+    box-shadow:
+      0 2px 8px rgba(9, 9, 11, 0.08),
+      inset 0 1px 0 rgba(255, 255, 255, 0.65);
+  }
+
+  .mob-bnav-5 :global(.mob-bnav-search:hover),
+  .mob-bnav-5 :global(.mob-bnav-search:active) {
+    border-color: color-mix(in oklch, var(--primary) 55%, var(--border));
+    background: var(--card);
+    color: var(--foreground);
+  }
+
+  :global(html[data-theme='dark']) .mob-bnav-5 :global(.mob-bnav-search) {
+    background: var(--surface-elevated);
+    border-color: var(--border);
+    color: var(--foreground);
+    box-shadow:
+      0 2px 10px rgba(0, 0, 0, 0.48),
+      inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  }
+
+  :global(html[data-theme='dark']) .mob-bnav-5 :global(.mob-bnav-search:hover),
+  :global(html[data-theme='dark']) .mob-bnav-5 :global(.mob-bnav-search:active) {
+    border-color: color-mix(in oklch, var(--primary) 55%, var(--border));
+    background: var(--secondary);
+  }
+
+  /* Single-accent monochrome thumb bar: ONLY the active route tab carries primary gold */
+  .mob-bnav-5 :global(.mob-bnav-btn.active),
+  :global(html[data-theme='dark']) .mob-bnav-5 :global(.mob-bnav-btn.active) {
+    color: var(--milestone-fg, #b45309) !important;
+    background: color-mix(in oklch, var(--primary, #fbbf24) 14%, transparent) !important;
+  }
+
+  :global(html[data-theme='dark']) .mob-bnav-5 :global(.mob-bnav-btn.active) {
+    color: #fcd34d !important;
+  }
+</style>

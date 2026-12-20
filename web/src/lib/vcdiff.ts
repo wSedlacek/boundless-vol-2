@@ -322,7 +322,7 @@ class AddressCache {
     } else if (mode < 2 + S_NEAR) {
       // NEAR
       const m = mode - 2;
-      addr = required(this.near[m]) + readVarintBuf(addrBuf, state);
+      addr = (this.near[m] ?? 0) + readVarintBuf(addrBuf, state);
     } else {
       // SAME
       const m = mode - (2 + S_NEAR);
@@ -331,8 +331,8 @@ class AddressCache {
         throw new Error(patcherErrors.addressEnd);
       }
 
-      const b = required(addrBuf[state.pos++]);
-      addr = required(this.same[m * 256 + b]);
+      const b = addrBuf[state.pos++] ?? 0;
+      addr = this.same[m * 256 + b] ?? 0;
     }
 
     this.update(addr);
@@ -349,7 +349,7 @@ function readVarintBuf(buf: Uint8Array, state: { pos: number }): number {
       throw new Error(patcherErrors.integerEnd);
     }
 
-    const b = required(buf[state.pos++]);
+    const b = buf[state.pos++] ?? 0;
     value = value * 128 + (b & 0x7f);
 
     if ((b & 0x80) === 0) {
@@ -371,7 +371,7 @@ function computeAdler32(buf: Uint8Array): number {
     const end = Math.min(len, i + 5552);
 
     while (i < end) {
-      s1 += required(buf[i++]);
+      s1 += buf[i++] ?? 0;
       s2 += s1;
     }
 
@@ -499,7 +499,9 @@ class AsyncByteReader {
   async cancel(): Promise<void> {
     try {
       await this.reader.cancel();
-    } catch {}
+    } catch {
+      /* ignore stream cancel error */
+    }
   }
 }
 
@@ -537,7 +539,7 @@ export async function maybeGunzipStream(
 
   const isGzip = head.length >= 2 && head[0] === 0x1f && head[1] === 0x8b;
 
-  const replay = new ReadableStream<Uint8Array>({
+  const replay = new ReadableStream<Uint8Array<ArrayBuffer>>({
     start(controller) {
       if (head.length > 0) {
         controller.enqueue(head);
@@ -549,7 +551,7 @@ export async function maybeGunzipStream(
       if (done) {
         controller.close();
       } else if (value && value.length > 0) {
-        controller.enqueue(value);
+        controller.enqueue(new Uint8Array(value));
       }
     },
     async cancel(reason) {
@@ -563,9 +565,7 @@ export async function maybeGunzipStream(
     }
 
     return {
-      stream: replay.pipeThrough(
-        new DecompressionStream('gzip') as unknown as ReadableWritablePair<Uint8Array, Uint8Array>,
-      ),
+      stream: replay.pipeThrough(new DecompressionStream('gzip')),
       isGzip: true,
     };
   }
@@ -710,10 +710,16 @@ export async function decodeVcdiffStream(opts: VcdiffDecodeOptions): Promise<Vcd
             throw new Error(`Window ${windowIndex}: ADD out of data section bounds`);
           }
 
-          if (outPos + size > targetWinLen) throw new RangeError('ADD exceeds target window');
+          if (outPos + size > targetWinLen) {
+            throw new RangeError('ADD exceeds target window');
+          }
           if (size <= 8) {
-            for (let k = 0; k < size; k++) targetWin[outPos + k] = dataSec[dataPos + k] ?? 0;
-          } else targetWin.set(dataSec.subarray(dataPos, dataPos + size), outPos);
+            for (let k = 0; k < size; k++) {
+              targetWin[outPos + k] = dataSec[dataPos + k] ?? 0;
+            }
+          } else {
+            targetWin.set(dataSec.subarray(dataPos, dataPos + size), outPos);
+          }
           dataPos += size;
           outPos += size;
         } else if (opType === OP_RUN) {
@@ -721,7 +727,7 @@ export async function decodeVcdiffStream(opts: VcdiffDecodeOptions): Promise<Vcd
             throw new Error(`Window ${windowIndex}: RUN out of data section bounds`);
           }
 
-          const b = required(dataSec[dataPos++]);
+          const b = dataSec[dataPos++] ?? 0;
           targetWin.fill(b, outPos, outPos + size);
           outPos += size;
         } else if (opType === OP_COPY) {
@@ -760,7 +766,7 @@ export async function decodeVcdiffStream(opts: VcdiffDecodeOptions): Promise<Vcd
               outPos += size;
             } else {
               for (let k = 0; k < size; k++) {
-                targetWin[outPos++] = required(targetWin[srcOff++]);
+                targetWin[outPos++] = targetWin[srcOff++] ?? 0;
               }
             }
           } else {
@@ -769,7 +775,9 @@ export async function decodeVcdiffStream(opts: VcdiffDecodeOptions): Promise<Vcd
 
             const finishCopy = () => {
               outPos += firstPart;
-              for (let k = 0; k < size - firstPart; k++) targetWin[outPos++] = required(targetWin[k]);
+              for (let k = 0; k < size - firstPart; k++) {
+                targetWin[outPos++] = targetWin[k] ?? 0;
+              }
             };
             if (hasSource) {
               opts.source.read(copyWinOff + addr, firstPart, targetWin, outPos);
@@ -779,7 +787,9 @@ export async function decodeVcdiffStream(opts: VcdiffDecodeOptions): Promise<Vcd
               }
 
               const pending = opts.readTarget(copyWinOff + addr, firstPart, targetWin, outPos);
-              if (pending) return pending.then(finishCopy);
+              if (pending) {
+                return pending.then(finishCopy);
+              }
             }
             finishCopy();
           }
@@ -789,13 +799,19 @@ export async function decodeVcdiffStream(opts: VcdiffDecodeOptions): Promise<Vcd
       while (instState.pos < instSec.length) {
         // Each opcode is one byte and all six tables have exactly 256 entries.
         const opcode = instSec[instState.pos++];
-        if (opcode === undefined) throw new RangeError('Missing VCDIFF opcode');
+        if (opcode === undefined) {
+          throw new RangeError('Missing VCDIFF opcode');
+        }
         const first = execOp(type1[opcode] ?? OP_NOOP, size1[opcode] ?? 0, mode1[opcode] ?? 0);
-        if (first) await first;
+        if (first) {
+          await first;
+        }
         const next = type2[opcode] ?? OP_NOOP;
         if (next !== OP_NOOP) {
           const second = execOp(next, size2[opcode] ?? 0, mode2[opcode] ?? 0);
-          if (second) await second;
+          if (second) {
+            await second;
+          }
         }
       }
 

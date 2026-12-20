@@ -1,9 +1,10 @@
 {
+  "id": "/",
   "name": "Boundless Black 2 Redux — Official Strategy Guide & National Pokédex",
   "short_name": "BB2 Redux Guide",
   "description": "Complete Official Two-Volume Strategy Guide, Interactive 3D Map Atlas, 1,372-Entry National Pokédex, and Save/LiveSync Trainer Profile for Pokémon Boundless Black 2 Redux.",
-  "start_url": "./",
-  "scope": "./",
+  "start_url": "/",
+  "scope": "/",
   "display": "standalone",
   "orientation": "any",
   "theme_color": "#09090b",

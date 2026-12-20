@@ -1,10 +1,11 @@
 import { describe, expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
+import { readGuideEngineSource } from './fixtures';
 
 describe('trade receive → full mon modal', () => {
   test('guide-engine opens trade mons with nature, IVs, ability, held item, and moves', () => {
-    const src = readFileSync(resolve(import.meta.dirname, '../src/lib/guide-engine.js'), 'utf8');
+    const src = readGuideEngineSource();
     expect(src).toContain('function openTradeMonFromEl');
     expect(src).toContain("kind: 'trade'");
     expect(src).toContain('tradeIvsToDisplay');

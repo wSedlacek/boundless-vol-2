@@ -1,5 +1,4 @@
 import { t } from './lib/i18n';
-import { installPressFeedback, disposePressFeedback } from './lib/press-feedback';
 import { prefetch } from './lib/tasks';
 import { mount } from 'svelte';
 import App from './App.svelte';
@@ -28,8 +27,7 @@ if (bootRoute.view === 'guide') {
   prefetch(ensureDexIndexLoaded, ensureSpritePackLoaded);
 }
 
-const bootAnchor =
-  bootRoute.view === 'guide' ? bootRoute.anchor || '' : bootRoute.view === 'ref' ? bootRoute.anchor || '' : '';
+const bootAnchor = bootRoute.view === 'guide' || bootRoute.view === 'ref' ? bootRoute.anchor || '' : '';
 
 const NON_DEEP_HASHES = new Set([
   '',
@@ -115,7 +113,9 @@ if (!appRoot) {
 function rememberJourneyFill() {
   const anchor = document.getElementById(location.hash.slice(1));
   const section = document.querySelector<HTMLElement>('#journey-bar .j-step.current')?.dataset['sec'];
-  if (!anchor || !section || document.documentElement.dataset['bootHash']) return;
+  if (!anchor || !section || document.documentElement.dataset['bootHash']) {
+    return;
+  }
   const header = document.getElementById('site-header');
   const fill = document.getElementById('journey-fill');
   const width = fill?.parentElement?.getBoundingClientRect().width;
@@ -124,8 +124,9 @@ function rememberJourneyFill() {
     !fill ||
     !width ||
     Math.abs(anchor.getBoundingClientRect().top - header.getBoundingClientRect().bottom) > 48
-  )
+  ) {
     return;
+  }
   try {
     sessionStorage.setItem(
       'bb2:journey',
@@ -168,8 +169,12 @@ if (bootTrack && isDeepGuideBoot) {
         track.classList.add('is-ready');
       }
       const fill = appRoot.querySelector<HTMLElement>('#journey-fill');
-      if (fill && bootFill) fill.style.transform = bootFill;
-      if (bar && bootScroll) bar.scrollLeft = bootScroll;
+      if (fill && bootFill) {
+        fill.style.transform = bootFill;
+      }
+      if (bar && bootScroll) {
+        bar.scrollLeft = bootScroll;
+      }
     },
     { once: true },
   );
@@ -181,9 +186,7 @@ mount(App, {
 
 if (typeof syncReveal === 'number') {
   const reveal = appRoot.querySelector('.sync-loading-body')?.getAnimations()[0];
-  if (reveal) reveal.currentTime = syncReveal;
+  if (reveal) {
+    reveal.currentTime = syncReveal;
+  }
 }
-
-installPressFeedback();
-
-import.meta.hot?.dispose(disposePressFeedback);

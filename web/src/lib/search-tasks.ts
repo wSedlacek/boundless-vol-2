@@ -21,8 +21,12 @@ export const searchUpdates = Effect.fn('Search.index')(function* (publish: () =>
   yield* Stream.merge(Stream.fromEffect(base), Stream.fromEffect(aliases)).pipe(
     Stream.runForEach((part) =>
       Effect.sync(() => {
-        if (part === 'base') baseSettled = true;
-        if (baseSettled) publish();
+        if (part === 'base') {
+          baseSettled = true;
+        }
+        if (baseSettled) {
+          publish();
+        }
       }),
     ),
   );
@@ -33,7 +37,9 @@ type NetworkNavigator = Navigator & { readonly connection?: { readonly saveData?
 // SER interrupts the dwell timer when selection changes. Once started, reads
 // share Query's cache with the real click, including in-flight requests.
 export function warmSearchDetail(kind: SearchItemAction['kind']): Effect.Effect<void> {
-  if ((navigator as NetworkNavigator).connection?.saveData) return Effect.void;
+  if ((navigator as NetworkNavigator).connection?.saveData) {
+    return Effect.void;
+  }
 
   const jobs = [Effect.ignore(loadDex)];
   switch (kind) {

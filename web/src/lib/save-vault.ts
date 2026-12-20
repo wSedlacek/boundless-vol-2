@@ -29,8 +29,11 @@ const open = Effect.flatMap(VaultStorage, (storage) =>
       request.onerror = () => resume(Effect.fail(new VaultFailure({ cause: request.error })));
       request.onsuccess = () => {
         // An IDB open cannot be aborted once scheduled.
-        if (signal.aborted) request.result.close();
-        else resume(Effect.succeed(request.result));
+        if (signal.aborted) {
+          request.result.close();
+        } else {
+          resume(Effect.succeed(request.result));
+        }
       };
     } catch (error) {
       resume(Effect.fail(new VaultFailure({ cause: error })));
@@ -73,7 +76,9 @@ export const saveSnapshot = Effect.fn('vault.save')(function* (snapshot: Omit<Sn
     const added = store.add({ ...snapshot, ts });
     const keys = store.getAllKeys();
     keys.onsuccess = () => {
-      for (const key of keys.result.slice(0, -limit)) store.delete(key);
+      for (const key of keys.result.slice(0, -limit)) {
+        store.delete(key);
+      }
     };
     return () => added.result;
   });
@@ -85,7 +90,9 @@ export const listSnapshots = transaction('readonly', (store) => {
   const cursor = store.openCursor(null, 'prev');
   cursor.onsuccess = () => {
     const entry = cursor.result;
-    if (!entry) return;
+    if (!entry) {
+      return;
+    }
     const { id, ts, label, trainer, badges } = entry.value as Snapshot;
     rows.push({ id, ts, label, trainer, badges });
     entry.continue();

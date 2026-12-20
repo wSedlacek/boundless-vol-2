@@ -9,8 +9,13 @@ import subprocess
 import sys
 import urllib.request
 from collections import Counter, defaultdict
+from pathlib import Path
 
-from build_i18n_packs import LANGS, OUT_DIR, PROTECTED_TOKEN_RE, WEB, collect_sources
+REPO = Path(__file__).resolve().parents[2]
+if str(REPO) not in sys.path:
+    sys.path.insert(0, str(REPO))
+
+from tools.guide.build_i18n_packs import LANGS, OUT_DIR, PROTECTED_TOKEN_RE, WEB, collect_sources
 
 DATA = WEB / "i18n"
 WORK = DATA / "work"
@@ -19,6 +24,8 @@ TOKEN = re.compile(
     r"https?://[^\s<>]+|\$?\{[\w.-]+\}|\[\[T\d+\]\]|"
     r"`[^`]+`|</?[a-zA-Z][^>]*>|\d+|%[sdif%]|%|₽"
 )
+# Compile with re.ASCII once so boundaries still recognize game identifiers adjacent to Japanese.
+PROTECTED_TOKEN_ASCII_RE = re.compile(PROTECTED_TOKEN_RE.pattern, re.ASCII)
 
 
 def digest(value):
@@ -42,8 +49,7 @@ def write(path, data, compact=False):
 
 
 def tokens(text):
-    # ASCII boundaries still recognize game identifiers adjacent to Japanese.
-    game = re.findall(PROTECTED_TOKEN_RE.pattern, text, re.ASCII)
+    game = PROTECTED_TOKEN_ASCII_RE.findall(text)
     terms = [term for term in POLICY["protected"] for _ in range(text.count(term))]
     return Counter(TOKEN.findall(text) + game + terms)
 
@@ -277,21 +283,41 @@ def request(role, context):
     return json.loads(result["choices"][0]["message"]["content"])
 
 
-def context_for(units, key, lang):
+def build_context_index(units, langs=LANGS):
+    """Pre-index units by origin location and approved/phrase glossary terms to avoid O(N²) scans."""
+    by_location = defaultdict(list)
+    glossary_by_lang = {lang: [] for lang in langs}
+    for k, v in units.items():
+        source = v["source"]
+        seen_locs = set()
+        for origin in v["origins"]:
+            loc = re.sub(r":\d+$", "", origin)
+            if loc not in seen_locs:
+                seen_locs.add(loc)
+                by_location[loc].append(source)
+        src_lower = source.lower()
+        status = v.get("status", {})
+        targets = v.get("targets", {})
+        is_phrase = k.startswith("phrases/")
+        for lang in langs:
+            if is_phrase or status.get(lang) == "approved":
+                glossary_by_lang[lang].append((src_lower, source, targets[lang]))
+    return {"by_location": by_location, "glossary_by_lang": glossary_by_lang}
+
+
+def context_for(units, key, lang, index=None):
     u = units[key]
     source = u["source"]
     location = re.sub(r":\d+$", "", u["origins"][0])
-    nearby = [
-        v["source"]
-        for v in units.values()
-        if any(o == location or o.startswith(location + ":") for o in v["origins"])
-    ]
+    if index is None:
+        index = build_context_index(units, langs=(lang,))
+    nearby = index["by_location"].get(location, [])
     i = nearby.index(source)
+    source_lower = source.lower()
     glossary = {
-        v["source"]: v["targets"][lang]
-        for k, v in units.items()
-        if (k.startswith("phrases/") or v["status"][lang] == "approved")
-        and v["source"].lower() in source.lower()
+        term_src: term_tgt
+        for term_lower, term_src, term_tgt in index["glossary_by_lang"].get(lang, ())
+        if term_lower in source_lower
     }
     return {
         "key": key,
@@ -340,6 +366,7 @@ def process(args, langs, units, reviews):
         return
 
     count = 0
+    ctx_index = build_context_index(units, langs=langs)
     for key, u in units.items():
         if args.key and args.key != key:
             continue
@@ -357,7 +384,7 @@ def process(args, langs, units, reviews):
             if args.action == "translate":
                 if target or (state == "unknown" and not args.legacy) or path.exists():
                     continue
-                context = context_for(units, key, lang)
+                context = context_for(units, key, lang, index=ctx_index)
                 result = request("translator", context)
                 tr = result.get("translation")
                 problem = validate(source, tr)
@@ -375,7 +402,7 @@ def process(args, langs, units, reviews):
                 tr = draft["translation"]
                 if (
                     target
-                    or draft["context"] != context_for(units, key, lang)
+                    or draft["context"] != context_for(units, key, lang, index=ctx_index)
                     or validate(source, tr)
                 ):
                     sys.exit(f"Stale or invalid draft: {path}")

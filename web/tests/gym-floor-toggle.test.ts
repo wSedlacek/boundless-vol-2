@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'bun:test';
 import { readdirSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
+import { readGuideEngineSource } from './fixtures';
 
 const webRoot = resolve(import.meta.dirname, '..');
 
@@ -19,10 +20,10 @@ function loadMapsMeta() {
 
 describe('gym floor toggle', () => {
   test('walkthrough gym layouts hide floors that already have their own inline maps', () => {
-    const src = readFileSync(resolve(webRoot, 'src/lib/guide-engine.js'), 'utf8');
+    const src = readGuideEngineSource();
     expect(src).toContain('function _mapAlreadyInlineInGuide');
     expect(src).toContain('MAPS_META[String(zid)]?.ba');
-    expect(src).toContain('_interiorNavHtml(zid, true)');
+    expect(src).toContain('_interiorNavHtml(renderZid, true)');
     expect(src).toContain('const nh = _interiorNavHtml(zid);');
   });
 

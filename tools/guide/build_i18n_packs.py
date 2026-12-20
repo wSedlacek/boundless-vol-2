@@ -282,6 +282,8 @@ def collect_sources() -> dict[str, list[str]]:
 if __name__ == "__main__":
     import sys
 
-    from localization import main
+    if str(ROOT) not in sys.path:
+        sys.path.insert(0, str(ROOT))
+    from tools.guide.localization import main
 
     main(["translate", *sys.argv[1:]])

@@ -1,7 +1,12 @@
-import { buildInteractiveCoverHtml } from '../src/lib/cover-shell';
 import { readFileSync } from 'node:fs';
-import { describe, expect, test } from 'vite-plus/test';
-import { COVER_SUB, extractCoverStatsHtml, stripCoverHeader } from '../src/lib/cover-html';
+import { describe, expect, test } from 'bun:test';
+import {
+  COVER_KICKER,
+  COVER_SUB,
+  COVER_TITLE_PREFIX,
+  extractCoverStatsHtml,
+  stripCoverHeader,
+} from '../src/lib/cover-html';
 
 const introHtml = JSON.parse(readFileSync(new URL('../src/generated/meta.json', import.meta.url), 'utf8'))
   .introHtml as string;
@@ -27,15 +32,14 @@ describe('cover-html', () => {
     expect(stripped).toContain('id="difficulty-select"');
   });
 
-  test('interactive cover matches WalkthroughView copy and keeps CTAs + stats', () => {
-    const html = buildInteractiveCoverHtml(extractCoverStatsHtml(introHtml));
-    expect(html).toContain(COVER_SUB);
-    expect(html).toContain('Start walkthrough');
-    expect(html).toContain('href="#vol-features"');
-    expect(html).toContain('Features');
-    expect(html).not.toContain('href="#toc"');
-    expect(html).toContain('Browse Pokédex');
-    expect(html).toContain('class="cover-stats"');
-    expect(html).not.toContain('Volume 1 Unova');
+  test('WalkthroughCover shares cover copy constants and keeps primary CTAs', () => {
+    const coverSrc = readFileSync(new URL('../src/components/WalkthroughCover.svelte', import.meta.url), 'utf8');
+    expect(COVER_KICKER).toBeTruthy();
+    expect(COVER_TITLE_PREFIX).toContain('Boundless Black');
+    expect(COVER_SUB).toContain('Aspertia City');
+    expect(coverSrc).toContain('href="#ch-1"');
+    expect(coverSrc).toContain('href="/patcher"');
+    expect(coverSrc).toContain('href="#vol-features"');
+    expect(coverSrc).toContain('href="#vol2-dex"');
   });
 });

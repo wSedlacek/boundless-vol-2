@@ -1,11 +1,11 @@
 import { utilityList } from './tailwind';
-import cssRules from '../tailwind/modals.mjs';
-import mobileRules from '../tailwind/mobile.mjs';
-import baseRules from '../tailwind/base-topbar.mjs';
-import schoolRules from '../tailwind/school.mjs';
-import atlasRules from '../tailwind/atlas.mjs';
+import cssRules from '../tailwind/modals.ts';
+import mobileRules from '../tailwind/mobile.ts';
+import baseRules from '../tailwind/base-topbar.ts';
+import schoolRules from '../tailwind/school.ts';
+import atlasRules from '../tailwind/atlas.ts';
 
-import darkRules from '../tailwind/dark.mjs';
+import darkRules from '../tailwind/dark.ts';
 import { describe, expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
@@ -16,6 +16,7 @@ import {
   isBodyScrollLocked,
 } from '../src/lib/modal-scroll';
 import type { ModalScrollNodeLike, ModalScrollStyleLike } from '../src/lib/modal-scroll';
+import { readGuideEngineSource } from './fixtures';
 
 interface FakeScrollEl extends ModalScrollNodeLike {
   classes: Set<string>;
@@ -200,7 +201,7 @@ describe('modal-scroll boundary & overscroll guard', () => {
     expect(canModalScrollInDirection(btn, dlg, { dx: -10, dy: 0 }, readStyle)).toBe(false);
 
     const atlasSvelte = readFileSync(resolve(import.meta.dirname, '../src/components/AtlasModal.svelte'), 'utf8');
-    const engineJs = readFileSync(resolve(import.meta.dirname, '../src/lib/guide-engine.js'), 'utf8');
+    const engineJs = readGuideEngineSource();
 
     expect(atlasSvelte.indexOf('id="atlas-modal-vars"')).toBeLessThan(atlasSvelte.indexOf('id="atlas-modal-body"'));
     expect(engineJs).toContain('function buildAtlasModalVarsHtml(');
@@ -291,8 +292,8 @@ describe('modal-scroll boundary & overscroll guard', () => {
     // Bare viewport-fill height is gone; max-h-full is fine as a ceiling.
     expect(schoolCss).not.toMatch(/\.atlas-modal-inner [^\n]*[^-\w]h-full\b/);
     expect(atlasCss).toContain('self-stretch');
-    expect(atlasCss).toContain('m-3');
-    expect(atlasCss).toContain('rounded-[12px]');
+    expect(atlasCss).toContain('m-0!');
+    expect(atlasCss).toContain('rounded-none!');
   });
 
   test('floating chrome defaults off the bottom edge so iOS Safari keeps a matching URL-bar tint', () => {
