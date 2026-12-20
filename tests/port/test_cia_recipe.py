@@ -72,7 +72,7 @@ class CiaRecipeTests(unittest.TestCase):
         for target in ("cia-tools", "game-cia", "game-cia-validate", "boundless", "boundless-debug", "boundless-cia", "repackage"):
             self.assertRegex(makefile, rf"(?m)^{re.escape(target)}:")
         self.assertRegex(makefile, r"(?m)^BANNER\s*\?=\s*3d\b")
-        self.assertRegex(makefile, r"(?m)^sdk:\s*\n\tpython3 tools/build_sdk\.py .*--stage sdk\s*$")
+        self.assertRegex(makefile, r"(?m)^sdk:\s*\n\t.*tools/port/build_sdk\.py .*--stage sdk\s*$")
 
     def test_build_cia_validate_only(self):
         completed = subprocess.run(

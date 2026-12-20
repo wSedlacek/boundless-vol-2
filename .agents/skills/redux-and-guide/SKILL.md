@@ -29,7 +29,7 @@ make test-redux
 make redux verify-redux handoff
 
 # Regenerate player-facing Markdown guides in docs/redux/ and verify docs
-PYTHONPATH=. .venv/bin/python3 tools/generate_redux_docs.py
+PYTHONPATH=. .venv/bin/python3 tools/redux/generate_redux_docs.py
 # After rebuilding the ROM and guide, verify all forms and milestone windows.
 make verify-docs audit-progression
 ```

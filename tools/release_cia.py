@@ -113,7 +113,7 @@ def find_boundless_black2_patch(explicit: str | None, search_roots: list[Path]) 
 
 def find_latest_xdelta(pattern: str, fallback_roots: list[Path]) -> Path | None:
     for base in fallback_roots:
-        out_dir = base / "output"
+        out_dir = base / "build" / "release"
         if not out_dir.is_dir():
             continue
         matches = sorted(out_dir.glob(pattern), key=lambda p: p.stat().st_mtime, reverse=True)
@@ -161,7 +161,7 @@ def generate_recipe(
     has_3d_bgs: bool = False,
 ) -> Path:
     """Build a verified pokebw-3ds compat recipe JSON pointing at our latest patches."""
-    sys.path.insert(0, str(pokebw3ds / "tools"))
+    sys.path[:0] = [str(pokebw3ds), str(pokebw3ds / "tools" / "port")]
     import cia_inputs  # type: ignore
 
     print(f"Applying patch chain into temporary workspace for {variant_id}...", flush=True)
@@ -450,13 +450,13 @@ def _build_single_cia(
     if rebuild_elf or not elf_path.is_file():
         print("Building native 3DS resident ELF in bw2-3ds...", flush=True)
         run_cmd(
-            [sys.executable, "tools/build_sdk.py", "--game", "black2", "--stage", "resident", "--compat", "boundless-b2"],
+            [sys.executable, "tools/port/build_sdk.py", "--game", "black2", "--stage", "resident", "--compat", "boundless-b2"],
             cwd=pokebw3ds,
         )
 
     cia_cmd = [
         sys.executable,
-        "tools/build_cia.py",
+        "tools/port/build_cia.py",
         "--recipe",
         str(recipe_path),
         "--rom",
@@ -548,7 +548,7 @@ def main() -> int:
 
     content_version = args.version or detect_version_from_patch_name(None, redux=not args.no_redux)
     now_iso = dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
-    release_dir = ROOT / "output" / "cia-release" / content_version
+    release_dir = ROOT / "build" / "release" / "cia-release" / content_version
     release_dir.mkdir(parents=True, exist_ok=True)
     parts_dir = release_dir / "web-chunks"
     rel_url_prefix = f"./patcher/releases/{content_version}"

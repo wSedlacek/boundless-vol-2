@@ -1,0 +1,54 @@
+---
+name: patch-authoring
+description: >-
+  Author, edit, rebase, and verify clean zero-overlap feature patches across
+  patches/port/, patches/pokebw2/, and compat/boundless-b2/patches/, or add new
+  3DS options to settings.bin and the in-game Options menu. Use when changing
+  game or port C code in bw2-3ds.
+---
+
+# Patch Authoring & Adding 3DS Options
+
+All game and 3DS-port source modifications live in ordered, feature-scoped patch stacks applied by `tools/port/prepare_project.py`:
+
+1. `patches/pokebw2/0001..0015` — **explicitly registered** in `PATCHES` inside `tools/port/prepare_project.py` (see `patches/pokebw2/README.md`).
+2. `patches/port/0001..0010` — **zero-overlap** feature patches for `3ds_port/` (every modified `port/` file belongs to exactly one patch; see `patches/port/README.md`).
+3. `compat/<name>/patches/` (e.g. `compat/boundless-b2/patches/0001..0009`) — optional ROM-hack compatibility patches applied **after** the base stacks, paired with modular `compat/boundless-b2/src/bb2_*.c/h` sources.
+
+## Fast Incremental Compile Loop
+
+`tools/port/build_sdk.py` keeps a persistent incremental workspace under `build/workspaces/<target>/`. Editing a `compat/boundless-b2/src/*.c` file or regenerating a single patch syncs **only** changed bytes (preserving untouched `.o`/`.d` files), so `make boundless` / `make boundless-debug` typically finishes in **~3–6 seconds** instead of a full clean rebuild. Pass `--clean` (or `make boundless-clean`) if you need a fresh workspace.
+
+## Safe Patch Editing Workflow (Temp Git Tree)
+
+Avoid hand-editing large unified diffs or guessing hunk line counts. Instead, edit real C files inside a disposable temp git repo and export exact `git diff` output:
+
+```python
+# Pattern for editing patches/pokebw2/ (and checking compat/boundless-b2/ cleanly):
+# 1. git init /tmp/patch_work && git -C build/upstream/pokebw2 archive HEAD | tar -x -C /tmp/patch_work
+# 2. Commit base, then apply patches/pokebw2/0001..N as one commit per patch.
+# 3. Edit the target C files cleanly, amend or commit, and export `git diff HEAD^ HEAD`.
+# 4. Run `git apply --check` on every downstream patch AND on compat/boundless-b2/patches/*.patch.
+# 5. Clean up /tmp/patch_work when done.
+```
+
+For `patches/port/`, seed the temp repo from `git -C build/upstream/ezequiel archive HEAD port` plus `3ds_port/game/resident` → `port/game/resident`, apply `patches/port/0001..0010`, edit, export `git diff`, and verify `git apply --check` from scratch.
+
+## Avoiding Conflicts with `compat/boundless-b2/`
+
+- **Avoid line 1–10 `#include` collisions:** Several Boundless compat patches insert `#include "bb2_*.h"` at the top of game `.c` files (`select_bag_main.c`, `select_party_list_main.c`, `view_input.c`, `report.c`, `intro_command.c`). When adding a 3DS header in a base `patches/pokebw2/` patch to a shared file, place `#if defined(SDK_PORT_3DS) / #include "..." / #endif` right above the usage site or after an untouched anchor further down.
+- **Always register new base patches** in `PATCHES` in `tools/port/prepare_project.py` and document them in `patches/pokebw2/README.md` or `patches/port/README.md`.
+- **Keep upstream imports pristine:** Never edit files inside `3ds_port/` or `tools/upstream/` directly; verify with `make import-check`.
+
+## Adding a New 3DS Option (`settings.bin` + In-Game Options Menu)
+
+1. **Port option & persistence (`patches/port/0002-nitro-platform-fs-os-options.patch`):**
+   - Add `NITRO_OPT_<NAME>` before `NITRO_OPT_COUNT` in `port/nitro/include/nitro_port_options.h` (and any helper getter if needed).
+   - Assign a new stable `TAG_<NAME>` and add `{ "key_name", TAG_<NAME>, num_values, default_value }` to `sDefs[]` in `port/nitro/src/port_options.c`. Use `#if defined(WHITE2)` / `#else` if the default depends on ROM version (`port/common.mk` defines `-DBLACK2` or `-DWHITE2`).
+2. **Runtime listener (if needed, `patches/port/0008-resident-3ds-runtime-and-threading.patch`):**
+   - Wire `OnOptionChanged` and startup init in `port/game/resident/main_3ds.c` if the resident display/compositor must react immediately.
+3. **In-game Options menu (`src/app/config/config_panel.c`):**
+   - Update **both** `patches/pokebw2/0003-wide-layout-header-and-options-menu.patch` (base B2/W2, 9 rows) **and** `compat/boundless-b2/patches/0009-ui-bag-menus-intro-and-facilities.patch` (appends 5 Boundless rows for 14 rows total / 13 when Battle Style is locked, well within the 20-row `BGRES_256x512` 64-tile BG height cap).
+4. **Host unit test (`tests/test_options_preference.py`):**
+   - Compile `port_options.c` on the host with `-Werror` to test default values, clamping, binary `settings.bin` CRC round-trip persistence, and patch contract assertions.
+5. **Verification:** Run `make import-check`, `make test`, build debug & release resident ELFs (`--compat boundless-b2`), and visually verify the Options menu via the `headless-replays` skill.

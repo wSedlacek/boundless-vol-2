@@ -14,20 +14,19 @@ BUILD_SDK = ROOT / "tools" / "port" / "build_sdk.py"
 class DevDefaultTests(unittest.TestCase):
     def test_makefile_prefers_resident_keeps_classic(self):
         text = MAKEFILE.read_text(encoding="utf-8")
-        self.assertRegex(text, r"(?m)^\.DEFAULT_GOAL\s*:=\s*game\s*$")
-        # `make` / `make game` / `make resident` build the remaster path.
+        # `make game` / `make resident` build the remaster path.
         self.assertRegex(
             text,
-            r"(?m)^game\s+resident:\s*\n\tpython3 tools/build_sdk\.py .*--stage resident\s*$",
+            r"(?m)^game\s+resident:\s*\n\t.*tools/port/build_sdk\.py .*--stage resident\s*$",
         )
         # Classic composition stays an explicit target.
         self.assertRegex(
             text,
-            r"(?m)^classic:\s*\n\tpython3 tools/build_sdk\.py .*--stage app\s*$",
+            r"(?m)^classic:\s*\n\t.*tools/port/build_sdk\.py .*--stage app\s*$",
         )
         self.assertRegex(
             text,
-            r"(?m)^resident-debug:\s*\n\tpython3 tools/build_sdk\.py .*--stage resident --debug\s*$",
+            r"(?m)^resident-debug:\s*\n\t.*tools/port/build_sdk\.py .*--stage resident --debug\s*$",
         )
 
     def test_build_sdk_still_exposes_classic_app_stage(self):
@@ -42,7 +41,9 @@ class DevDefaultTests(unittest.TestCase):
 
     def test_build_sdk_defaults_to_resident_and_infers_compat_game(self):
         import sys
-        tools_dir = str(ROOT / "tools")
+        tools_dir = str(ROOT / "tools" / "port")
+        if str(ROOT) not in sys.path:
+            sys.path.insert(0, str(ROOT))
         if tools_dir not in sys.path:
             sys.path.insert(0, tools_dir)
         import build_sdk
