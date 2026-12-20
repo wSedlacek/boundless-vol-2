@@ -75,13 +75,13 @@ class TestReduxGates(unittest.TestCase):
 
         errors = self._validate_with_override('trainers_routes.json', mutate)
         for mode in ('Normal', 'Challenge'):
-            self.assertIn(f'[Law 4d Ability/Item] tr_506 {mode} Garganacl Sturdy + Focus Sash', str(errors))
+            self.assertIn(f'[Law 15b Ability/Item] tr_506 {mode} Garganacl Sturdy + Focus Sash', str(errors))
 
     def test_challenge_copy_and_missing_tactic(self):
         molly = next(t for t in _ORIG_LOAD_JSON('trainers_routes.json', {})['trainers'] if t['id'] == 181)
         proposal = dict(id=181, mode='Challenge', pokemon=molly['pokemon'])
         errors, _ = vr.validate_all(self.rom, route_proposal=proposal)
-        self.assertIn('Law 19', str(errors))
+        self.assertIn('Law 4', str(errors))
 
         def remove_protect(cfg):
             team = next(t for t in cfg['trainers'] if t['id'] == 181)
@@ -229,34 +229,34 @@ class TestReduxGates(unittest.TestCase):
         self.assertIn(452, {r['id'] for r in inventory['exceptions']})
         self.assertEqual(sum(map(len, inventory.values())), len(self.lut.item_names))
         resolutions = {(r['law'], r['where']): r['evidence'] for r in report['resolutions']}
-        self.assertEqual(resolutions['2e', 'Garchompite']['activation'], 7)
-        self.assertEqual(resolutions['2e', 'Garchomp']['move'], 'Dragon Claw')
-        self.assertIn(('11f', 'Lt. Surge'), resolutions)
+        self.assertEqual(resolutions['13e', 'Garchompite']['activation'], 7)
+        self.assertEqual(resolutions['13e', 'Garchomp']['move'], 'Dragon Claw')
+        self.assertIn(('12e', 'Lt. Surge'), resolutions)
         laws = report['laws']
-        development = {r['species']: r for r in laws['2e'] if 'species' in r}
+        development = {r['species']: r for r in laws['13e'] if 'species' in r}
         for child, parent in [('Lucario', 'Riolu'), ('Frosmoth', 'Snom')]:
             self.assertIn((parent, 0, 4, 28), development[child]['parents'])
             self.assertEqual(development[child]['payoff'], 3)
         self.assertEqual(development['Eevee']['payoff'], 3)
         for form in ('Toxtricity', 'Toxtricity:1'):
             self.assertEqual(development[form]['payoff'], 3)
-        plans = {r['trainer']: r for r in laws['4g-ii']}
+        plans = {r['trainer']: r for r in laws['15d']}
         self.assertEqual(plans[834]['activation'], 'self setup')
         self.assertEqual(plans[158]['pre_mega_only'], [5])
         self.assertEqual(plans[158]['beneficiaries'], [2, 5])
         self.assertEqual(plans[768]['pre_mega_only'], plans[768]['beneficiaries'])
-        cheren, roxie = [r['ability_rolls']['winter'] for r in laws['2f'][:2]]
+        cheren, roxie = [r['ability_rolls']['winter'] for r in laws['13f'][:2]]
         self.assertEqual((cheren['exact'], cheren['functional'], cheren['free_capsules']), (.3656, .5875, 0))
         self.assertEqual((roxie['exact'], roxie['functional'], roxie['with_free_capsule']), (.5444, .7, .79))
         self.assertEqual(roxie['free_capsules'], 1)
         self.assertTrue(any(r.get('reserve', {}).get('ability') == 'Cloud Nine'
-                            for r in laws['11d'] if r.get('reserve')))
+                            for r in laws['15f'] if r.get('reserve')))
         self.assertEqual(set(laws), set('8z 8aa 8ab 8ac 8ad 2d-ii 2e 2f 4f-ii 4g-ii 4h 11d 11e 11f 14 15 16 17 18 19 20 21 22 23 24'.split()))
         self.assertTrue(all(laws.values()))
-        self.assertEqual(len(laws['20']), 62 * 4)
-        self.assertTrue(all(row['remaining_after_loss'] >= 1 for row in laws['20']))
+        self.assertEqual(len(laws['20b']), 62 * 4)
+        self.assertTrue(all(row['remaining_after_loss'] >= 1 for row in laws['20b']))
         self.assertEqual(report['school']['endings'], [817, 818, 819])
-        self.assertEqual(len({row['sources'][2] for row in laws['19']}), 60)
+        self.assertEqual(len({row['sources'][2] for row in laws['4']}), 60)
         tiers = report['route_balance']
         self.assertEqual(len(tiers['specialists']), 70)
         self.assertEqual(sum(tiers['minibosses'].values()), 22)
@@ -282,9 +282,9 @@ class TestReduxGates(unittest.TestCase):
             if 252 in (pair['first'], pair['second']):
                 self.assertLessEqual(pair['boosted_heal_survivors'], 64)
                 self.assertGreater(pair['boosted_no_heal'], pair['no_heal'])
-        self.assertEqual({row['format'] for row in laws['22']}, {'Double', 'Triple', 'Rotation'})
-        self.assertEqual(len(laws['23']), 6)
-        for run in laws['23']:
+        self.assertEqual({row['format'] for row in laws['19b']}, {'Double', 'Triple', 'Rotation'})
+        self.assertEqual(len(laws['22']), 6)
+        for run in laws['22']:
             self.assertEqual(run['trials'], 1000)
             self.assertEqual(run['reached'][181], 1000)
             ending = {'Snivy': 817, 'Tepig': 818, 'Oshawott': 819}[run['starter']]
@@ -294,11 +294,11 @@ class TestReduxGates(unittest.TestCase):
         for run in report['opening_matched_endings']:
             self.assertEqual([run['reached'][i] for i in (817, 818, 819)], [334, 333, 333])
         for mode in ('Normal', 'Challenge'):
-            wipes = [r['wiped'] for r in laws['23'] if r['mode'] == mode]
+            wipes = [r['wiped'] for r in laws['22'] if r['mode'] == mode]
             self.assertEqual(report['opening_starter_gap_pct'][mode], (max(wipes) - min(wipes)) / 10)
-        self.assertEqual([len(row['areas']) for row in laws['15']], [4, 5, 8] * 4)
-        self.assertEqual([r['gym'] for r in laws['16']], [156, 157, 154] * 4)
-        for row in laws['16']:
+        self.assertEqual([len(row['areas']) for row in laws['20a']], [4, 5, 8] * 4)
+        self.assertEqual([r['gym'] for r in laws['21']], [156, 157, 154] * 4)
+        for row in laws['21']:
             self.assertLessEqual(row['all_gyms'], row['coverage'])
             if row['gym'] == 157:
                 self.assertEqual(row['after_loss']['Virbank Complex'], .4 if row['season'] == 'winter' else .3625)
@@ -307,8 +307,8 @@ class TestReduxGates(unittest.TestCase):
                 self.assertEqual(row['after_loss']['Relic Passage'], .487)
                 self.assertEqual(min(row['after_loss'].values()), .487)
                 self.assertEqual(row['all_gyms'], .283511 if row['season'] == 'winter' else .27603)
-        self.assertEqual(len(laws['2d-ii']), 62)
-        by_trainer = {row['trainer']: row['answers'] for row in laws['2d-ii']}
+        self.assertEqual(len(laws['13d']), 62)
+        by_trainer = {row['trainer']: row['answers'] for row in laws['13d']}
         for answers in by_trainer.values():
             for answer in answers:
                 self.assertEqual(answer['relearn_cost'], 0)
@@ -324,13 +324,13 @@ class TestReduxGates(unittest.TestCase):
             answer = next(a for a in by_trainer[tid] if a['species'] == name)
             self.assertEqual(answer['free_select_moves'], moves)
             self.assertFalse(set(moves).intersection(answer['known_at_low_roll']))
-        self.assertEqual(sum(len(r['answers']) for r in laws['2d-ii']), 216)
+        self.assertEqual(sum(len(r['answers']) for r in laws['13d']), 216)
         self.assertEqual({x['species'] for x in report['arrival_exceptions']}, {'Ditto', 'Smeargle'})
-        self.assertTrue(all(t['counters'] or t['move_options'] for t in laws['11d']))
-        self.assertTrue(all(a['within_budget'] for w in laws['2d-ii'] for a in w['answers']))
+        self.assertTrue(all(t['counters'] or t['move_options'] for t in laws['15f']))
+        self.assertTrue(all(a['within_budget'] for w in laws['13d'] for a in w['answers']))
         route = report['overworld_pacing']['Route 6']
         self.assertEqual((route['battles'], route['opponents'], route['held_items']), (8, 16, 0))
-        for window, plans in zip(laws['2d-ii'], laws['2f']):
+        for window, plans in zip(laws['13d'], laws['13f']):
             if window['boss'].startswith(('Dawn', 'Colress (Route')):
                 self.assertEqual(window['verification_level'], 18 if window['boss'].startswith('Dawn') else 24)
                 self.assertTrue(all(a['training']['additional_candies'] == 0 for a in window['answers']))
@@ -344,26 +344,26 @@ class TestReduxGates(unittest.TestCase):
             for party in plans['seasonal_parties'].values():
                 self.assertGreaterEqual(len(party['team']), 3)
                 self.assertLessEqual(party['cost'], window['modeled_budget'])
-        self.assertEqual(len(laws['4g-ii']), len(laws['4h']))
-        self.assertEqual(len(laws['4g-ii']), 82)
-        self.assertTrue({498, 499, 1236} <= {r['trainer'] for r in laws['4g-ii']})
-        self.assertEqual(laws['11e'][1]['prior_route_pool'], 5540)
-        self.assertEqual(laws['11e'][1]['modeled_budget'], 1761)
+        self.assertEqual(len(laws['15d']), len(laws['15e']))
+        self.assertEqual(len(laws['15d']), 82)
+        self.assertTrue({498, 499, 1236} <= {r['trainer'] for r in laws['15d']})
+        self.assertEqual(laws['12d'][1]['prior_route_pool'], 5540)
+        self.assertEqual(laws['12d'][1]['modeled_budget'], 1761)
         self.assertTrue(any(r['boss'].startswith('Legend Trainer Red') and r['threat'] == 'sun'
-                            for r in laws['11d']))
-        hazards = [r for r in laws['11d'] if r['threat'] == 'hazards' and r['reserves']]
+                            for r in laws['15f']))
+        hazards = [r for r in laws['15f'] if r['threat'] == 'hazards' and r['reserves']]
         self.assertTrue(hazards)
         self.assertTrue(all(len(set(r['counters'])) >= 2 for r in hazards))
         for row in hazards:
             if row['boss'].startswith(('Ghetsis', 'Jasmine', 'AZ ', 'Former Champion Alder')):
                 self.assertNotIn('Rapid Spin', [a['move'] for a in row['reserves']])
-        self.assertTrue(all('training' in a for w in laws['2d-ii'] if w['split'] == 9 for a in w['answers']))
-        moves = {r['move']: r['mitigation'] for r in laws['11d']
+        self.assertTrue(all('training' in a for w in laws['13d'] if w['split'] == 9 for a in w['answers']))
+        moves = {r['move']: r['mitigation'] for r in laws['15f']
                  if r['boss'].startswith('Cheren') and 'move' in r}
         self.assertEqual(moves['Mach Punch']['Rookidee'], 'resist')
         self.assertNotEqual(moves['Quick Attack']['Rookidee'], 'resist')
         self.assertIn('Fake Out', moves)
-        self.assertEqual(sum(len(w['participants']) == 2 for w in laws['4g-ii']), 3)
+        self.assertEqual(sum(len(w['participants']) == 2 for w in laws['15d']), 3)
         self.assertEqual(set(report['multi_battles']), {342, 732, 376, 833, 858, 1254, 1255})
         self.assertEqual(len(report['recovery']), 4)
         for stress in report['recovery'].values():
@@ -374,8 +374,8 @@ class TestReduxGates(unittest.TestCase):
         for ledger in report['wallets'].values():
             self.assertEqual(len(ledger), 62)
             self.assertTrue(all(w['remaining'] >= 0 for w in ledger))
-        self.assertEqual(laws['2f'][1]['areas'], {'Virbank Complex': 4, 'Floccesy Ranch': 1, 'Route 20': 1})
-        self.assertEqual(laws['2f'][1]['first_roll']['winter'], 0.79)
+        self.assertEqual(laws['13f'][1]['areas'], {'Virbank Complex': 4, 'Floccesy Ranch': 1, 'Route 20': 1})
+        self.assertEqual(laws['13f'][1]['first_roll']['winter'], 0.79)
         for season, ledger in report['readiness'].items():
             self.assertEqual(len(ledger), 62)
             red = next(row for row in ledger if row['trainer'] == 834)
@@ -397,17 +397,17 @@ class TestReduxGates(unittest.TestCase):
             self.assertGreater(ledger[-1]['cash_only_shortfall'], 0)
             reserve = sum(row['cost'] for row in report['recovery'][season]['consecutive'])
             self.assertGreaterEqual(ledger[-1]['remaining_after_training'], reserve)
-        grass = [w for w in laws['8aa'] if 'aligned_pct' in w and not w['source'].startswith('enc_218/')]
+        grass = [w for w in laws['10e'] if 'aligned_pct' in w and not w['source'].startswith('enc_218/')]
         self.assertEqual(len(grass), 270)
         self.assertTrue(all(w['unknown_pct'] == 0 and w['aligned_pct'] >= 60 and w['families'] >= 3 for w in grass))
-        parties = [e for (law, _), e in resolutions.items() if law == '8ad' and 'team_cost' in e]
+        parties = [e for (law, _), e in resolutions.items() if law == '9e' and 'team_cost' in e]
         self.assertTrue(parties)
         self.assertTrue(all(len(e['recruits']) >= 3 and e['team_cost'] <= e['budget'] for e in parties))
         self.assertEqual(set(report['gym_setup_pct']), {'Normal', 'Challenge'})
-        self.assertEqual(laws['11e'][0]['prior_core'], 360)  # lowest payout across Alder pupil pairs
-        self.assertTrue(any(r.get('event') for r in laws['11f']))
-        self.assertTrue(any(r.get('mega') for r in laws['2e']))
-        route = {(r['source'], r['species']): r['pct'] for r in laws['8ac']
+        self.assertEqual(laws['12d'][0]['prior_core'], 360)  # lowest payout across Alder pupil pairs
+        self.assertTrue(any(r.get('event') for r in laws['12e']))
+        self.assertTrue(any(r.get('mega') for r in laws['13e']))
+        route = {(r['source'], r['species']): r['pct'] for r in laws['9d']
                  if r['source'].startswith('enc_107/') and r['species'] in ('Vulpix:1', 'Sandshrew:1')}
         for species in ('Vulpix:1', 'Sandshrew:1'):
             self.assertEqual(route['enc_107/winter/grass', species], 5)
@@ -503,7 +503,7 @@ class TestReduxGates(unittest.TestCase):
             cfg['milestones'][0]['foreshadowing_trainers'] = [1254]
 
         for mutation, expected in [(desert_before_colress, 'first-contact'), (stale_briefing, 'outside roster'),
-                                   (wrong_item, 'incorrect equipment'), (missing_preview, 'Law 2 Lesson'),
+                                   (wrong_item, 'incorrect equipment'), (missing_preview, 'Law 13 Lesson'),
                                    (late_preview, 'cites unavailable')]:
             with self.subTest(mutation=mutation):
                 errors = self._validate_with_override('curriculum.json', mutation)
@@ -514,7 +514,7 @@ class TestReduxGates(unittest.TestCase):
             next(m for m in cfg['marts'] if m['mart_id'] == 10)['add_items'].remove('TM87')
 
         errors = self._validate_with_override('economy_marts.json', remove_tm)
-        self.assertTrue(any('[Law 9a]' in e and '#414 TM87' in e for e in errors), errors)
+        self.assertTrue(any('[Law 12a]' in e and '#414 TM87' in e for e in errors), errors)
 
     def test_01b_item_purpose_is_enforced(self):
         def mutate(cfg):
@@ -522,7 +522,7 @@ class TestReduxGates(unittest.TestCase):
             leader['pokemon'][0]['item'] = 'Power Herb'
 
         errors = self._validate_with_override('trainers_unova.json', mutate)
-        self.assertTrue(any('[Law 4f-ii Item Purpose]' in e for e in errors), errors[:5])
+        self.assertTrue(any('[Law 15b-ii Item Purpose]' in e for e in errors), errors[:5])
 
     def test_development_deadline_requires_a_real_evolution_and_attack(self):
         def mutate(cfg):
@@ -531,7 +531,7 @@ class TestReduxGates(unittest.TestCase):
 
         report = {}
         self.assertEqual(self._validate_with_override('development_windows.json', mutate, report), [])
-        flagged = {r['where'] for r in report['warnings'] if r['law'] == '2e'}
+        flagged = {r['where'] for r in report['warnings'] if r['law'] == '13e'}
         self.assertTrue({'Garchomp', 'Garchompite', 'Roserade'} <= flagged)
 
     def test_02_zero_positive_priority_trims_offset_6(self):
@@ -552,14 +552,14 @@ class TestReduxGates(unittest.TestCase):
 
     def test_03_reject_curriculum_empty_and_all_tier3(self):
         e_empty = self._validate_with_override('curriculum.json', lambda c: c['milestones'].clear())
-        self.assertTrue(any('[Law 2' in e for e in e_empty))
+        self.assertTrue(any('[Law 13' in e for e in e_empty))
 
         def set_tier3(c):
             for s in c['milestones'][0]['intended_solutions']:
                 s['tier'] = 3
 
         e_t3 = self._validate_with_override('curriculum.json', set_tier3)
-        self.assertTrue(any('[Law 2 Tier<=2]' in e for e in e_t3))
+        self.assertTrue(any('[Law 13 Tier<=2]' in e for e in e_t3))
 
     def test_04_reject_curriculum_dup_move_and_fictional_source(self):
         def mut(c):
@@ -568,8 +568,8 @@ class TestReduxGates(unittest.TestCase):
             s0['source'] = 'Mars Crater (fictional)'
 
         errs = self._validate_with_override('curriculum.json', mut)
-        self.assertTrue(any('[Law 2 Moves]' in e for e in errs))
-        self.assertTrue(any('[Law 2 Source]' in e for e in errs))
+        self.assertTrue(any('[Law 13 Moves]' in e for e in errs))
+        self.assertTrue(any('[Law 13 Source]' in e for e in errs))
 
     def test_05_reject_expensive_tm_sneaked_under_moves(self):
         def mut(c):
@@ -582,7 +582,7 @@ class TestReduxGates(unittest.TestCase):
                     break
 
         errs = self._validate_with_override('curriculum.json', mut)
-        self.assertTrue(any('[Law 2 Move TM Price]' in e for e in errs))
+        self.assertTrue(any('[Law 13 Move TM Price]' in e for e in errs))
 
     def test_06_reject_swapped_pokedex_habitats(self):
         orig_55, orig_56 = vr.HABITAT_ENC_MAP[55], vr.HABITAT_ENC_MAP[56]
@@ -592,7 +592,7 @@ class TestReduxGates(unittest.TestCase):
             errs, _ = vr.validate_all(self.rom)
         finally:
             vr.HABITAT_ENC_MAP[55], vr.HABITAT_ENC_MAP[56] = orig_55, orig_56
-        self.assertEqual(len([e for e in errs if '[Law 8i Habitat Zone Map]' in e]), 2)
+        self.assertEqual(len([e for e in errs if '[Law 10d Habitat Zone Map]' in e]), 2)
 
     def test_07_reject_anatomy_violations_including_tail_shell_tml1(self):
         def mut(ls):
@@ -602,9 +602,9 @@ class TestReduxGates(unittest.TestCase):
             ls['ext_tm_additions'].append({'species': 'Blastoise', 'add_tms': ['Steel Wing']})
 
         errs = self._validate_with_override('balance_learnsets.json', mut)
-        self.assertTrue(any('Corphish' in e and '[Law 8j Anatomy]' in e for e in errs))
-        self.assertTrue(any('Feraligatr' in e and '[Law 8j Anatomy]' in e for e in errs))
-        self.assertTrue(any('Blastoise' in e and '[Law 8j Anatomy]' in e for e in errs))
+        self.assertTrue(any('Corphish' in e and '[Law 5d Anatomy]' in e for e in errs))
+        self.assertTrue(any('Feraligatr' in e and '[Law 5d Anatomy]' in e for e in errs))
+        self.assertTrue(any('Blastoise' in e and '[Law 5d Anatomy]' in e for e in errs))
 
     def test_08_reject_identical_rippling_surf(self):
         def mut(enc):
@@ -614,7 +614,7 @@ class TestReduxGates(unittest.TestCase):
                     break
 
         errs = self._validate_with_override('encounters.json', mut)
-        self.assertTrue(any('[Law 8k Rippling]' in e for e in errs))
+        self.assertTrue(any('[Law 10b Rippling]' in e for e in errs))
 
     def test_09_reject_ai_antisynergy_and_difficulty_collapse(self):
         def mut_unova(u):
@@ -626,8 +626,8 @@ class TestReduxGates(unittest.TestCase):
             by_id[155]['pokemon'][0]['moves'][0] = 'Acrobatics'
 
         errs = self._validate_with_override('trainers_unova.json', mut_unova)
-        self.assertTrue(any('[Law 6b Difficulty]' in e for e in errs))
-        self.assertTrue(any('[Law 4d AI Synergy]' in e for e in errs))
+        self.assertTrue(any('[Law 3e Difficulty]' in e for e in errs))
+        self.assertTrue(any('[Law 15b AI Synergy]' in e for e in errs))
 
     def test_10_reject_law11_route_bloat(self):
         def mut_routes(r):
@@ -637,7 +637,7 @@ class TestReduxGates(unittest.TestCase):
                 t0['pokemon'].append(copy.deepcopy(t0['pokemon'][0]))
 
         errs = self._validate_with_override('trainers_routes.json', mut_routes)
-        self.assertTrue(any('[Law 11 Route Pacing' in e for e in errs))
+        self.assertTrue(any('[Law 17 Route Pacing' in e for e in errs))
 
     def test_11_verify_rom_rejects_evo_zero_target_tml1_and_boss_ev_overflow(self):
         self.assertTrue(REDUX_ROM.exists(), 'Build build/nds/bb2_enhanced_redux.nds first')
@@ -681,7 +681,7 @@ class TestReduxGates(unittest.TestCase):
             'curriculum.json',
             lambda c: c['milestones'].__setitem__(slice(None), [m for m in c['milestones'] if 'Red' not in m['name']]),
         )
-        self.assertTrue(any('[Law 2 Curriculum]' in e and 'Red' in e for e in e_red))
+        self.assertTrue(any('[Law 13 Curriculum]' in e and 'Red' in e for e in e_red))
 
         # b) tier: 0, spoofed source prefix, duplicate move in 3-move list
         def mut_bypasses(c):
@@ -691,9 +691,9 @@ class TestReduxGates(unittest.TestCase):
             s0['moves'] = [s0['moves'][0], s0['moves'][1], s0['moves'][0]]
 
         errs = self._validate_with_override('curriculum.json', mut_bypasses)
-        self.assertTrue(any('[Law 2 Tier]' in e for e in errs))
-        self.assertTrue(any('[Law 2 Source]' in e for e in errs))
-        self.assertTrue(any('[Law 2 Moves]' in e for e in errs))
+        self.assertTrue(any('[Law 13 Tier]' in e for e in errs))
+        self.assertTrue(any('[Law 13 Source]' in e for e in errs))
+        self.assertTrue(any('[Law 13 Moves]' in e for e in errs))
 
     def test_13_reject_sol_anatomy_alias_ai_and_johto_bloat(self):
         # a) Ledyba + Sky Uppercut
@@ -701,7 +701,7 @@ class TestReduxGates(unittest.TestCase):
             'balance_learnsets.json',
             lambda ls: ls['learnsets'].append({'species': 'Ledyba', 'add_moves': [{'level': 20, 'move': 'Sky Uppercut'}]}),
         )
-        self.assertTrue(any('Ledyba' in e and '[Law 8j Anatomy]' in e for e in e_ledyba))
+        self.assertTrue(any('Ledyba' in e and '[Law 5d Anatomy]' in e for e in e_ledyba))
 
         # b) Spelling-alias identical rippling_rod ('Barrskewda' vs 'Barraskewda')
         def mut_alias(enc):
@@ -714,7 +714,7 @@ class TestReduxGates(unittest.TestCase):
                     break
 
         e_alias = self._validate_with_override('encounters.json', mut_alias)
-        self.assertTrue(any('[Law 8k Rippling]' in e for e in e_alias))
+        self.assertTrue(any('[Law 10b Rippling]' in e for e in e_alias))
 
         # c) Default Slot-1 Iron Fist, Choice Specs + Unburden, Skill Link + fixed 2-hit Double Hit
         def mut_ai(r):
@@ -738,7 +738,7 @@ class TestReduxGates(unittest.TestCase):
                         m['item'] = 'Sitrus Berry'
 
         e_jp = self._validate_with_override('trainers_routes.json', mut_johto_items)
-        self.assertTrue(any('[Law 11 Route Pacing (Johto)]' in e for e in e_jp))
+        self.assertTrue(any('[Law 17 Route Pacing (Johto)]' in e for e in e_jp))
 
     def test_14_verify_rom_rejects_cleared_tml1_bit_and_wrong_boss_nature(self):
         self.assertTrue(REDUX_ROM.exists(), 'Build build/nds/bb2_enhanced_redux.nds first')
@@ -790,7 +790,7 @@ class TestReduxGates(unittest.TestCase):
         self.assertTrue(any('ITEMS_AND_MARTS.md' in e and 'byte-for-byte drift' in e for e in errs))
 
     def test_16_reject_mega_loop_drift_grotto_junk_and_johto_dag_inversion(self):
-        # a) Law 6c Mega-Boss -> Mega-Stone Reward Loop drift (strip Normal Burgh's Scizorite)
+        # a) Law 8a Mega-Boss -> Mega-Stone Reward Loop drift (strip Normal Burgh's Scizorite)
         def mut_burgh(u):
             for t in u['trainers']:
                 if t['id'] == 154:
@@ -798,22 +798,22 @@ class TestReduxGates(unittest.TestCase):
                         if p['species'] == 'Scizor':
                             p['item'] = 'Sitrus Berry'
         e_mega = self._validate_with_override('trainers_unova.json', mut_burgh)
-        self.assertTrue(any('[Law 6c Mega Reward Loop]' in e and 'tr_154' in e for e in e_mega))
+        self.assertTrue(any('[Law 8a Mega Reward Loop]' in e and 'tr_154' in e for e in e_mega))
 
-        # b) Law 8m Junk item in Hidden Grotto
+        # b) Law 10c Junk item in Hidden Grotto
         def mut_grotto(g):
             g['grottos'][0]['visible_items'][0] = 'Potion'
         e_gr = self._validate_with_override('hidden_grottos.json', mut_grotto)
-        self.assertTrue(any('[Law 8m Grotto Loot]' in e for e in e_gr))
+        self.assertTrue(any('[Law 10c Grotto Loot]' in e for e in e_gr))
 
-        # c) Law 11 Johto Olivine-first DAG inversion (make Chuck > Jasmine)
+        # c) Law 2a Johto Olivine-first DAG inversion (make Chuck > Jasmine)
         def mut_johto(j):
             for t in j['trainers']:
                 if t['id'] == 1059:
                     for p in t['pokemon']:
                         p['level'] = 90
         e_jh = self._validate_with_override('trainers_johto.json', mut_johto)
-        self.assertTrue(any('[Law 11 Johto Inversion]' in e for e in e_jh))
+        self.assertTrue(any('[Law 2a Johto Inversion]' in e for e in e_jh))
 
     def test_17_verify_rom_rejects_species_65535_ai0_type255_power0_script_and_dialogue_drift(self):
         self.assertTrue(REDUX_ROM.exists(), 'Build build/nds/bb2_enhanced_redux.nds first')
@@ -851,20 +851,20 @@ class TestReduxGates(unittest.TestCase):
         self.assertTrue(any('out-of-range form' in e for e in e_g))
         self.assertTrue(any('invalid levels' in e for e in e_g))
 
-        # b) Law 4d ability_slot masking (ability string disagrees with compiled ability_slot!)
+        # b) Law 15b ability_slot masking (ability string disagrees with compiled ability_slot!)
         def mut_mask(u):
             u['trainers'][0]['pokemon'][0]['ability_slot'] = 1
             u['trainers'][0]['pokemon'][0]['ability'] = 'Levitate'
         e_m = self._validate_with_override('trainers_unova.json', mut_mask)
-        self.assertTrue(any('[Law 4d Ability Mask]' in e for e in e_m))
+        self.assertTrue(any('[Law 15b Ability Mask]' in e for e in e_m))
 
-        # c) Law 2 Cheren cap inflated to 100
+        # c) Law 13 Cheren cap inflated to 100
         def mut_cap(c):
             c['milestones'][0]['cap'] = 100
         e_c = self._validate_with_override('curriculum.json', mut_cap)
-        self.assertTrue(any('[Law 2 Cap Binding]' in e for e in e_c))
+        self.assertTrue(any('[Law 13 Cap Binding]' in e for e in e_c))
 
-        # d) Law 11 Renamed Chuck at Lv 100 (bound by trainer ID 1059, not name!)
+        # d) Law 17 Renamed Chuck at Lv 100 (bound by trainer ID 1059, not name!)
         def mut_chuck(j):
             for t in j['trainers']:
                 if t['id'] == 1059:
@@ -872,26 +872,26 @@ class TestReduxGates(unittest.TestCase):
                     for p in t['pokemon']:
                         p['level'] = 100
         e_j = self._validate_with_override('trainers_johto.json', mut_chuck)
-        self.assertTrue(any('[Law 11 Johto Inversion]' in e for e in e_j))
+        self.assertTrue(any('[Law 2a Johto Inversion]' in e for e in e_j))
 
-        # e) Law 11 Route trainer with empty region tag
+        # e) Law 17 Route trainer with empty region tag
         def mut_reg(r):
             r['trainers'][0]['region'] = ''
         e_r = self._validate_with_override('trainers_routes.json', mut_reg)
-        self.assertTrue(any('[Law 11 Route Region]' in e for e in e_r))
+        self.assertTrue(any('[Law 17 Route Region]' in e for e in e_r))
 
-        # f) Law 2b Deleting Burgh's Gym Guide (bank 35)
+        # f) Law 13a Deleting Burgh's Gym Guide (bank 35)
         def mut_del_burgh(d):
             d['hints'] = [h for h in d['hints'] if int(h['bank_id']) != 35]
         e_d = self._validate_with_override('dialogue_hints.json', mut_del_burgh)
-        self.assertTrue(any('[Law 2b Missing Briefing]' in e and '35' in e for e in e_d))
+        self.assertTrue(any('[Law 13a Missing Briefing]' in e and '35' in e for e in e_d))
 
     def test_19_law_8n_ecology_and_option1_starter_pacing(self):
         # a) Strict fish on land -> rejected
         def mut_fish_land(e):
             e['locations'][1]['methods']['grass'][0]['species'] = 'Seaking'
         e1 = self._validate_with_override('encounters.json', mut_fish_land)
-        self.assertTrue(any('[Law 8n Ecology] Land table' in x for x in e1))
+        self.assertTrue(any('[Law 10a Ecology] Land table' in x for x in e1))
 
         # b) Grounded terrestrial Fire mon in Surf -> rejected
         def mut_land_surf(e):
@@ -900,7 +900,7 @@ class TestReduxGates(unittest.TestCase):
                     loc['methods']['surf'][0]['species'] = 'Magby'
                     break
         e2 = self._validate_with_override('encounters.json', mut_land_surf)
-        self.assertTrue(any('[Law 8n Ecology] Surf table' in x for x in e2))
+        self.assertTrue(any('[Law 10a Ecology] Surf table' in x for x in e2))
 
         # c) Bird on Fishing Rod -> rejected
         def mut_bird_rod(e):
@@ -909,7 +909,7 @@ class TestReduxGates(unittest.TestCase):
                     loc['methods']['super_rod'][0]['species'] = 'Pelipper'
                     break
         e3 = self._validate_with_override('encounters.json', mut_bird_rod)
-        self.assertTrue(any('[Law 8n Ecology] Fishing table' in x for x in e3))
+        self.assertTrue(any('[Law 10a Ecology] Fishing table' in x for x in e3))
 
         # d) Early wild starter in Split 0 -> rejected
         def mut_early_starter(e):
@@ -918,7 +918,7 @@ class TestReduxGates(unittest.TestCase):
                     loc['methods']['grass'][0]['species'] = 'Snivy'
                     break
         e4 = self._validate_with_override('encounters.json', mut_early_starter)
-        self.assertTrue(any('[Law 8m Starter Pacing]' in x for x in e4))
+        self.assertTrue(any('[Law 10c Starter Pacing]' in x for x in e4))
 
     def test_19b_climate_tracks_forms_and_active_seasons(self):
         for species in ('ponyta', 'vulpix', 'sandshrew', 'minun', 'goldeen'):
@@ -942,11 +942,11 @@ class TestReduxGates(unittest.TestCase):
                     slot['species'] = 'Snover'
 
         errors = self._validate_with_override('encounters.json', misplaced)
-        climate = [e for e in errors if '[Law 8n Climate]' in e]
+        climate = [e for e in errors if '[Law 10a Climate]' in e]
         for detail in ('enc_107, Spring) grass Vulpix form 1', 'enc_107, Spring) grass Sandshrew form 1',
                        'enc_107, Winter) grass Slugma', 'enc_40, All year) grass Snorunt'):
             self.assertTrue(any(detail in e for e in climate), climate)
-        self.assertTrue(any('[Law 2 Source]' in e and 'Beartic' in e and 'enc_111' in e for e in errors))
+        self.assertTrue(any('[Law 13 Source]' in e and 'Beartic' in e and 'enc_111' in e for e in errors))
 
     def test_20_verify_docs_rejects_stale_difficulty_claims_in_hand_maintained_doctrine(self):
         orig_read_text = Path.read_text
@@ -966,26 +966,26 @@ class TestReduxGates(unittest.TestCase):
         self.assertTrue(any('REDUX_PHILOSOPHY.md' in e and '510 EVs' in e for e in errs))
 
     def test_21_seasonal_overrides_cannot_bypass_ecology_or_starter_pacing(self):
-        # Summer-only Magikarp in Twist Mountain grass (enc_23) -> rejected by Law 8n
+        # Summer-only Magikarp in Twist Mountain grass (enc_23) -> rejected by Law 10a
         def mut_summer_fish(e):
             for loc in e['locations']:
                 if loc['enc_id'] == 23:
                     loc['season_methods']['1']['grass'][0]['species'] = 'Magikarp'
                     break
         e1 = self._validate_with_override('encounters.json', mut_summer_fish)
-        self.assertTrue(any('[Law 8n Ecology]' in x and 'Magikarp' in x for x in e1))
+        self.assertTrue(any('[Law 10a Ecology]' in x and 'Magikarp' in x for x in e1))
 
-        # Summer-only Snivy in Split 0 Route 20 grass (enc_129) -> rejected by Law 8m
+        # Summer-only Snivy in Split 0 Route 20 grass (enc_129) -> rejected by Law 10c
         def mut_summer_starter(e):
             for loc in e['locations']:
                 if loc['enc_id'] == 129:
                     loc['season_methods']['1']['grass'][0]['species'] = 'Snivy'
                     break
         e2 = self._validate_with_override('encounters.json', mut_summer_starter)
-        self.assertTrue(any('[Law 8m Starter Pacing]' in x and 'Snivy' in x for x in e2))
+        self.assertTrue(any('[Law 10c Starter Pacing]' in x and 'Snivy' in x for x in e2))
 
     def test_22_canonical_milestone_id_and_briefing_anchors_resist_tampering(self):
-        # Rebinding Cheren to Red tr_834 at cap 100 -> rejected by Law 2 canonical ID check
+        # Rebinding Cheren to Red tr_834 at cap 100 -> rejected by Law 13 canonical ID check
         def mut_rebind_cheren(c):
             for ms in c['milestones']:
                 if 'Cheren' in ms['name']:
@@ -993,34 +993,34 @@ class TestReduxGates(unittest.TestCase):
                     ms['cap'] = 100
                     break
         e1 = self._validate_with_override('curriculum.json', mut_rebind_cheren)
-        self.assertTrue(any('[Law 2 Trainer Binding]' in x for x in e1))
+        self.assertTrue(any('[Law 13 Trainer Binding]' in x for x in e1))
 
-        # Relocating Burgh briefing from bank 35 line 6 to line 0 -> rejected by Law 2b
+        # Relocating Burgh briefing from bank 35 line 6 to line 0 -> rejected by Law 13a
         def mut_reloc_burgh(d):
             for h in d['hints']:
                 if h.get('bank_id') == 35 and h.get('line_id') == 6:
                     h['line_id'] = 0
                     break
         e2 = self._validate_with_override('dialogue_hints.json', mut_reloc_burgh)
-        self.assertTrue(any('[Law 2b' in x and '35][6]' in x for x in e2))
+        self.assertTrue(any('[Law 13a' in x and '35][6]' in x for x in e2))
 
-        # Replacing Plaza Statue with unrelated prose -> rejected by Law 2b
+        # Replacing Plaza Statue with unrelated prose -> rejected by Law 13a
         def mut_statue_prose(d):
             for h in d['hints']:
                 if h.get('bank_id') == 156 and h.get('line_id') == 0:
                     h['text'] = 'Welcome to the Unova Pokemon League plaza!'
                     break
         e3 = self._validate_with_override('dialogue_hints.json', mut_statue_prose)
-        self.assertTrue(any('[Law 2b' in x and '156][0]' in x for x in e3))
+        self.assertTrue(any('[Law 13a' in x and '156][0]' in x for x in e3))
 
-        # Mentioning phantom Pursuit on Plaza Statue (not on Grimsley) -> rejected by Law 2b
+        # Mentioning phantom Pursuit on Plaza Statue (not on Grimsley) -> rejected by Law 13a
         def mut_statue_pursuit(d):
             for h in d['hints']:
                 if h.get('bank_id') == 156 and h.get('line_id') == 0:
                     h['text'] = h['text'].replace('Knock Off', 'Pursuit')
                     break
         e4 = self._validate_with_override('dialogue_hints.json', mut_statue_pursuit)
-        self.assertTrue(any('[Law 2b' in x and 'Pursuit' in x for x in e4))
+        self.assertTrue(any('[Law 13a' in x and 'Pursuit' in x for x in e4))
 
     def test_23_rom_verifier_checks_item_prices_and_docs_verifier_checks_facts(self):
         # 1. Mutate a/0/2/4 Poké Ball price in compiled Redux ROM -> verify_rom rejects
@@ -1065,7 +1065,7 @@ class TestReduxGates(unittest.TestCase):
                     h['text'] = h['text'].replace('NW - Grimsley: Knock Off', 'NW - Grimsley: Sacred Fire, Knock Off')
                     break
         e1 = self._validate_with_override('dialogue_hints.json', mut_sacred_fire)
-        self.assertTrue(any('[Law 2b Briefing Move]' in x and 'Sacred Fire' in x for x in e1))
+        self.assertTrue(any('[Law 13a Briefing Move]' in x and 'Sacred Fire' in x for x in e1))
 
         # 2. Statue "Grimsley uses Calm Mind" (belongs to Caitlin, NOT Grimsley!) -> rejected!
         def mut_calm_mind(d):
@@ -1074,27 +1074,27 @@ class TestReduxGates(unittest.TestCase):
                     h['text'] = h['text'].replace('NW - Grimsley: Knock Off', 'NW - Grimsley: Calm Mind, Knock Off')
                     break
         e2 = self._validate_with_override('dialogue_hints.json', mut_calm_mind)
-        self.assertTrue(any('[Law 2b Briefing Move]' in x and 'Calm Mind' in x and 'Grimsley' in x for x in e2))
+        self.assertTrue(any('[Law 13a Briefing Move]' in x and 'Calm Mind' in x and 'Grimsley' in x for x in e2))
 
-        # 3. Changing Cheren's split from 0 -> 9 -> rejected by Law 2 Split Binding!
+        # 3. Changing Cheren's split from 0 -> 9 -> rejected by Law 13 Split Binding!
         def mut_cheren_split(c):
             for ms in c['milestones']:
                 if 'Cheren' in ms['name']:
                     ms['split'] = 9
                     break
         e3 = self._validate_with_override('curriculum.json', mut_cheren_split)
-        self.assertTrue(any('[Law 2 Split Binding]' in x for x in e3))
+        self.assertTrue(any('[Law 13 Split Binding]' in x for x in e3))
 
-        # 4. Eviolite on fully-evolved Gigalith (tr_580) -> rejected by Law 4d Item Coherence!
+        # 4. Eviolite on fully-evolved Gigalith (tr_580) -> rejected by Law 15b Item Coherence!
         def mut_eviolite_fe(r):
             for t in r['trainers']:
                 if t['id'] == 580:
                     t['pokemon'][1]['item'] = 'Eviolite'
                     break
         e4 = self._validate_with_override('trainers_routes.json', mut_eviolite_fe)
-        self.assertTrue(any('[Law 4d AI Synergy]' in x and 'Eviolite' in x for x in e4))
+        self.assertTrue(any('[Law 15b AI Synergy]' in x and 'Eviolite' in x for x in e4))
 
-        # 5. Removing Popplio from Twist Mountain Winter grass (season 3) -> rejected by Law 8m 4-season starter gate!
+        # 5. Removing Popplio from Twist Mountain Winter grass (season 3) -> rejected by Law 10c 4-season starter gate!
         def mut_spring_only_starter(e):
             for loc in e['locations']:
                 if loc['enc_id'] == 23:
@@ -1103,7 +1103,7 @@ class TestReduxGates(unittest.TestCase):
                             sl['species'] = 'Beartic'
                     break
         e5 = self._validate_with_override('encounters.json', mut_spring_only_starter)
-        self.assertTrue(any('[Law 8m Seasonal Starters]' in x and 'Popplio' in x for x in e5))
+        self.assertTrue(any('[Law 10c Seasonal Starters]' in x and 'Popplio' in x for x in e5))
 
     def test_25_verify_rom_rejects_narc_container_header_corruption_and_readme_pool_drift(self):
         # 1. Corrupt declared NARC file_size byte in a/0/2/4 container header in-place via FAT offset (zero RAM spike!)
@@ -1128,14 +1128,14 @@ class TestReduxGates(unittest.TestCase):
             self.assertNotEqual(r.returncode, 0)
             self.assertIn('NARC container file_size mismatch', r.stdout + r.stderr)
 
-        # 2. Downgrading Base BB2 Triple battle tr_384 to Single -> rejected by Law 4f!
+        # 2. Downgrading Base BB2 Triple battle tr_384 to Single -> rejected by Law 15b!
         def mut_downgrade_fmt(u):
             for t in u['trainers']:
                 if t['id'] == 384:
                     t['battle_format'] = 'single'
                     break
         ef = self._validate_with_override('trainers_unova.json', mut_downgrade_fmt)
-        self.assertTrue(any('[Law 4f Battle Format]' in x and '384' in x for x in ef))
+        self.assertTrue(any('[Law 15b Battle Format]' in x and '384' in x for x in ef))
 
         # 3. Mutate 881 -> 999 in README.md -> verify_docs rejects!
         orig_read_text = Path.read_text
@@ -1155,32 +1155,32 @@ class TestReduxGates(unittest.TestCase):
         self.assertTrue(any('README.md' in e and '881' in e for e in errs))
 
     def test_26_reject_opus_efd91ab_findings_party_size_format_swap_ai80_statue_mode_and_muk_rod(self):
-        # 1. Trimming Triple trainer tr_269 to 2 mons -> rejected by Law 4f Party Size!
+        # 1. Trimming Triple trainer tr_269 to 2 mons -> rejected by Law 15b Party Size!
         def mut_triple_2mon(r):
             for t in r['trainers']:
                 if t['id'] == 269:
                     t['pokemon'] = t['pokemon'][:2]
                     break
         e1 = self._validate_with_override('trainers_routes.json', mut_triple_2mon)
-        self.assertTrue(any('[Law 4f Party Size]' in x and '269' in x for x in e1))
+        self.assertTrue(any('[Law 15b Party Size]' in x and '269' in x for x in e1))
 
-        # 2. Swapping Rotation tr_385 -> Double -> rejected by Law 4f Battle Format!
+        # 2. Swapping Rotation tr_385 -> Double -> rejected by Law 15b Battle Format!
         def mut_rot_to_dbl(u):
             for t in u['trainers']:
                 if t['id'] == 385:
                     t['battle_format'] = 'double'
                     break
         e2 = self._validate_with_override('trainers_unova.json', mut_rot_to_dbl)
-        self.assertTrue(any('[Law 4f Battle Format]' in x and '385' in x for x in e2))
+        self.assertTrue(any('[Law 15b Battle Format]' in x and '385' in x for x in e2))
 
-        # 3. Dropping 0x80 multi-battle AI flag on Triple tr_384 or Single-format multi-battle partner tr_589 -> rejected by Law 4f Multi-Battle AI!
+        # 3. Dropping 0x80 multi-battle AI flag on Triple tr_384 or Single-format multi-battle partner tr_589 -> rejected by Law 15b Multi-Battle AI!
         def mut_drop_ai80(u):
             for t in u['trainers']:
                 if t['id'] == 384:
                     t['ai_flags'] = 7
                     break
         e3 = self._validate_with_override('trainers_unova.json', mut_drop_ai80)
-        self.assertTrue(any('[Law 4f Multi-Battle AI]' in x and '384' in x for x in e3))
+        self.assertTrue(any('[Law 15b Multi-Battle AI]' in x and '384' in x for x in e3))
 
         def mut_drop_partner_ai80(u):
             for t in u['trainers']:
@@ -1188,25 +1188,25 @@ class TestReduxGates(unittest.TestCase):
                     t['ai_flags'] = 7
                     break
         e3b = self._validate_with_override('trainers_unova.json', mut_drop_partner_ai80)
-        self.assertTrue(any('[Law 4f Multi-Battle AI]' in x and '589' in x for x in e3b))
+        self.assertTrue(any('[Law 15b Multi-Battle AI]' in x and '589' in x for x in e3b))
 
-        # 4. Removing '(on Challenge)' qualifier from Grimsley's Sucker Punch on Plaza Statue -> rejected by Law 2b Briefing Mode!
+        # 4. Removing '(on Challenge)' qualifier from Grimsley's Sucker Punch on Plaza Statue -> rejected by Law 13a Briefing Mode!
         def mut_statue_mode(d):
             for h in d['hints']:
                 if h.get('bank_id') == 156 and h.get('line_id') == 0:
                     h['text'] = h['text'].replace('Knock Off, Dark pivots', 'Knock Off, Sucker Punch, Dark pivots')
                     break
         e4 = self._validate_with_override('dialogue_hints.json', mut_statue_mode)
-        self.assertTrue(any('[Law 2b Briefing Mode]' in x and 'Sucker Punch' in x for x in e4))
+        self.assertTrue(any('[Law 13a Briefing Mode]' in x and 'Sucker Punch' in x for x in e4))
 
-        # 5. Putting Muk on Castelia Sewers Fishing Rod -> rejected by Law 8n Ecology!
+        # 5. Putting Muk on Castelia Sewers Fishing Rod -> rejected by Law 10a Ecology!
         def mut_muk_rod(e):
             for loc in e['locations']:
                 if loc['enc_id'] == 37:
                     loc['methods']['super_rod'][0]['species'] = 'Muk'
                     break
         e5 = self._validate_with_override('encounters.json', mut_muk_rod)
-        self.assertTrue(any('[Law 8n Ecology]' in x and 'Muk' in x for x in e5))
+        self.assertTrue(any('[Law 10a Ecology]' in x and 'Muk' in x for x in e5))
 
         # 6. Stale separate Layer 2b Nuzlocke patch reference in FEATURE_CATALOG.md -> rejected by verify_docs!
         orig_read_text = Path.read_text
@@ -1226,17 +1226,17 @@ class TestReduxGates(unittest.TestCase):
         self.assertTrue(any('FEATURE_CATALOG.md' in x for x in e6))
 
     def test_27_reject_law4d_dups_ability_synergy_law8o_preevo_law8p_wild_cap_rom_fmt_and_contradicting_docs(self):
-        # 1. Duplicate move & missing Rock move on Rocky Payload Bombirdier -> rejected by Law 4d!
+        # 1. Duplicate move & missing Rock move on Rocky Payload Bombirdier -> rejected by Law 15b!
         def mut_dup_and_rock(r):
             for t in r['trainers']:
                 if t['id'] == 1224:
                     t['pokemon'][1]['moves'] = ['Dual Wingbeat', 'Foul Play', 'Drill Run', 'Dual Wingbeat']
                     break
         e1 = self._validate_with_override('trainers_routes.json', mut_dup_and_rock)
-        self.assertTrue(any('[Law 4d Duplicate Move]' in x and '1224' in x for x in e1))
-        self.assertTrue(any('[Law 4d AI Synergy]' in x and 'Rocky Payload' in x for x in e1))
+        self.assertTrue(any('[Law 15b Duplicate Move]' in x and '1224' in x for x in e1))
+        self.assertTrue(any('[Law 15b AI Synergy]' in x and 'Rocky Payload' in x for x in e1))
 
-        # 2. Removing Aipom from Normal-mode route trainer tr_565 AND wild encounters (leaving it only on Challenge Cheren tr_764) -> rejected by per-mode Law 8o!
+        # 2. Removing Aipom from Normal-mode route trainer tr_565 AND wild encounters (leaving it only on Challenge Cheren tr_764) -> rejected by per-mode Law 11c!
         tr_obj = json.loads((DATA_DIR / 'trainers_routes.json').read_text(encoding='utf-8'))
         for t in tr_obj['trainers']:
             if t['id'] == 565:
@@ -1265,15 +1265,15 @@ class TestReduxGates(unittest.TestCase):
             e2, _ = vr.validate_all(self.rom)
         finally:
             vr.load_json = _ORIG_LOAD_JSON
-        self.assertTrue(any('[Law 8o Pre-Evo Visibility (Easy/Normal)]' in x and 'Aipom' in x for x in e2))
+        self.assertTrue(any('[Law 11c Pre-Evo Visibility (Easy/Normal)]' in x and 'Aipom' in x for x in e2))
 
-        # 3. Setting a wild encounter slot to Lv 90 -> rejected by Law 8p Wild Level Cap (Mt. Silver <=70)!
+        # 3. Setting a wild encounter slot to Lv 90 -> rejected by Law 9c Wild Level Cap (Mt. Silver <=70)!
         def mut_lv90_wild(e):
             loc = next(x for x in e['locations'] if x['enc_id'] == 138)
             loc['methods']['grass'][0]['min'] = 90
             loc['methods']['grass'][0]['max'] = 92
         e3 = self._validate_with_override('encounters.json', mut_lv90_wild)
-        self.assertTrue(any('[Law 8p Wild Level Cap]' in x and 'enc_138' in x for x in e3))
+        self.assertTrue(any('[Law 9c Wild Level Cap]' in x and 'enc_138' in x for x in e3))
 
         # 4. Mutating Base Rotation trainer tr_385 -> Double directly in ROM a/0/9/1 bytes -> rejected by verify_rom!
         self.assertTrue(REDUX_ROM.exists(), 'Build build/nds/bb2_enhanced_redux.nds first')
@@ -1327,14 +1327,14 @@ class TestReduxGates(unittest.TestCase):
         e1 = self._validate_with_override('balance_moves.json', mut_cut70)
         self.assertTrue(any('[HM Balance Parity]' in x and 'Cut=70' in x for x in e1))
 
-        # 2. Raising Hidden Grotto 11 to Lv 73 -> rejected by Law 8p Grotto Level Cap!
+        # 2. Raising Hidden Grotto 11 to Lv 73 -> rejected by Law 9c Grotto Level Cap!
         def mut_grotto73(g):
             g11 = next(x for x in g['grottos'] if x['grotto_id'] == 11)
             g11['pokemon_tiers'][0][0]['max_level'] = 73
         e2 = self._validate_with_override('hidden_grottos.json', mut_grotto73)
-        self.assertTrue(any('[Law 8p Grotto Level Cap]' in x and 'Grotto 11' in x for x in e2))
+        self.assertTrue(any('[Law 9c Grotto Level Cap]' in x and 'Grotto 11' in x for x in e2))
 
-        # 3. Creating a >=12-level intra-table evo-clamp outlier OR exceeding Johto Act II ceiling Lv 74 -> rejected by Law 8p!
+        # 3. Creating a >=12-level intra-table evo-clamp outlier OR exceeding Johto Act II ceiling Lv 74 -> rejected by Law 9c!
         def mut_johto_wild(e):
             e148 = next(x for x in e['locations'] if x['enc_id'] == 148)
             e148['methods']['grass'][0]['min'] = 20
@@ -1343,15 +1343,15 @@ class TestReduxGates(unittest.TestCase):
             e149['methods']['grass'][0]['min'] = 73
             e149['methods']['grass'][0]['max'] = 76
         e3 = self._validate_with_override('encounters.json', mut_johto_wild)
-        self.assertTrue(any('[Law 8p-iii Wild Spread]' in x and 'enc_148' in x for x in e3))
-        self.assertTrue(any('[Law 8p Wild Level Cap]' in x and 'enc_149' in x for x in e3))
+        self.assertTrue(any('[Law 9c-iii Wild Spread]' in x and 'enc_148' in x for x in e3))
+        self.assertTrue(any('[Law 9c Wild Level Cap]' in x and 'enc_149' in x for x in e3))
 
-        # 4. Raising Split 4 story rival Hugh (tr_368) to Lv 36 (> cap 35) -> rejected by Law 4c Story Cap!
+        # 4. Raising Split 4 story rival Hugh (tr_368) to Lv 36 (> cap 35) -> rejected by Law 15a Story Cap!
         def mut_hugh36(u):
             t368 = next(x for x in u['trainers'] if x['id'] == 368)
             t368['pokemon'][-1]['level'] = 36
         e4 = self._validate_with_override('trainers_unova.json', mut_hugh36)
-        self.assertTrue(any('[Law 4c Story Cap]' in x and 'tr_368' in x for x in e4))
+        self.assertTrue(any('[Law 15a Story Cap]' in x and 'tr_368' in x for x in e4))
 
         # 5. All 7 Sol + Opus prose patch-order paraphrases -> rejected by verify_docs!
         bad_sentences = [
@@ -1407,7 +1407,7 @@ class TestReduxGates(unittest.TestCase):
         dst = struct.unpack_from('<I', stub, 12)[0]
         self.assertEqual(dst, syms['Hook_Season_GetRTC'] | 1)
 
-        # 2. Text bank a/0/0/3[479], a/0/0/2[375], and Law 2 briefings decrypt cleanly with BW2's exact
+        # 2. Text bank a/0/0/3[479], a/0/0/2[375], and Law 13 briefings decrypt cleanly with BW2's exact
         #    forward engine key ((messageId + 3) * 0x2983) & 0xFFFF (preventing ???????? corruption in-game)
         from tools.nds.build_patch import ABILITY_DESC_UPDATES
         from tools.redux.redux_abilities import ABILITY_DESCRIPTIONS
@@ -1617,7 +1617,7 @@ class TestReduxGates(unittest.TestCase):
             self.assertIn((4, level, self.lut.species_id(target)), struct.iter_unpack('<HHH', record))
 
     def test_31_mega_evolution_parity(self):
-        """Verify Law 8q: all 128 Mega forms synced across a/0/6/5[1017], a/0/1/6, a/0/1/8, and TML1."""
+        """Verify Law 5f: all 128 Mega forms synced across a/0/6/5[1017], a/0/1/6, a/0/1/8, and TML1."""
         from tools.redux.redux_lib import (
             BB2Lookup, get_personal_entry_idx, parse_mega_table, read_personal,
             build_ext_tm_bit_map, read_tml1_compat,
@@ -1691,7 +1691,7 @@ class TestReduxGates(unittest.TestCase):
             self.assertIn(mid, mids, f'{sp_nm} missing {mv_nm} in compiled a/0/1/8')
 
     def test_32_trade_and_gift_parity(self):
-        """Verify Law 8r: all 35 in-game trades (a/1/6/3) and 9 scripted gift patches (a/0/5/6) compiled cleanly."""
+        """Verify Law 12b: all 35 in-game trades (a/1/6/3) and 9 scripted gift patches (a/0/5/6) compiled cleanly."""
         from tools.redux.redux_lib import BB2Lookup, TRADE_NATURE_NAMES
 
         rx_rom = ndspy.rom.NintendoDSRom.fromFile(str(REDUX_ROM))
@@ -1737,18 +1737,18 @@ class TestReduxGates(unittest.TestCase):
         # Dragon's Den Dratini: Lv 29 (1 level below Lv 30 Dragonair evolution)
         self.assertEqual(struct.unpack_from('<H', n056.files[1649], 1680 + 8)[0], 29)
 
-        # Negative mutation: Law 8r Gift Evo Level gate rejects any gift at or above a level-up evolution threshold
+        # Negative mutation: Law 12b Gift Evo Level gate rejects any gift at or above a level-up evolution threshold
         def mut_gift_breaks_evo(cfg):
             gp = next(x for x in cfg['gift_patches'] if x.get('scr_id') == 1731)
             gp['new_level'] = 20
         e_gevo = self._validate_with_override('trades_gifts.json', mut_gift_breaks_evo)
-        self.assertTrue(any('[Law 8r Gift Evo Level]' in x and 'Tyrogue' in x for x in e_gevo), e_gevo)
+        self.assertTrue(any('[Law 12b Gift Evo Level]' in x and 'Tyrogue' in x for x in e_gevo), e_gevo)
 
         def mut_dratini_breaks_evo(cfg):
             gp = next(x for x in cfg['gift_patches'] if x.get('scr_id') == 1649)
             gp['new_level'] = 30
         e_devo = self._validate_with_override('trades_gifts.json', mut_dratini_breaks_evo)
-        self.assertTrue(any('[Law 8r Gift Evo Level]' in x and 'Dratini' in x for x in e_devo), e_devo)
+        self.assertTrue(any('[Law 12b Gift Evo Level]' in x and 'Dratini' in x for x in e_devo), e_devo)
 
         # Guide script-scanner regression: scr_478 temp var 0x8024=1 (Genesect battle flag) must not bleed phantom Bulbasaur gift
         from tools.guide.build_full_guide import extract_scripted_encounters
@@ -1764,7 +1764,7 @@ class TestReduxGates(unittest.TestCase):
         )
 
     def test_33_hm_item_reachability_and_split_gate(self):
-        """Verify Law 8s: compiled-ROM HM & zone-split item reachability + solo-overworld stone gate."""
+        """Verify Law 12c: compiled-ROM HM & zone-split item reachability + solo-overworld stone gate."""
         from tools.redux.redux_lib import ZoneHMAnalyzer, ENTRALINK_FUNFEST_ZIDS
 
         rx_rom = ndspy.rom.NintendoDSRom.fromFile(str(REDUX_ROM))
@@ -1783,18 +1783,18 @@ class TestReduxGates(unittest.TestCase):
             self.assertNotIn(zid, ENTRALINK_FUNFEST_ZIDS, f'scr={walk_scr} still in Entralink z{zid}')
             self.assertEqual(ana.required_hm(zid, gx, gz), ('NONE', 0), f'scr={walk_scr} not walkable on foot')
 
-        # 3. Negative mutations: Law 8s actively rejects HM-gated early splits, premature zone splits, & Entralink stones
+        # 3. Negative mutations: Law 12c actively rejects HM-gated early splits, premature zone splits, & Entralink stones
         def mut_strength_early(cfg):
             it = next(x for x in cfg['items'] if x.get('script_id') == 7020)
             it['split'] = 1
         e_str = self._validate_with_override('economy_items.json', mut_strength_early)
-        self.assertTrue(any('[Law 8s HM Gate]' in x and '7020' in x and 'Strength' in x for x in e_str), e_str)
+        self.assertTrue(any('[Law 12c HM Gate]' in x and '7020' in x and 'Strength' in x for x in e_str), e_str)
 
         def mut_surf_early(cfg):
             it = next(x for x in cfg['items'] if x.get('script_id') == 7035)
             it['split'] = 2
         e_surf = self._validate_with_override('economy_items.json', mut_surf_early)
-        self.assertTrue(any('[Law 8s HM Gate]' in x and '7035' in x and 'Surf' in x for x in e_surf), e_surf)
+        self.assertTrue(any('[Law 12c HM Gate]' in x and '7035' in x and 'Surf' in x for x in e_surf), e_surf)
 
         def mut_r19_surf_s0(cfg):
             cfg['items'].append({
@@ -1803,19 +1803,19 @@ class TestReduxGates(unittest.TestCase):
                 'new_item': 'Expert Belt', 'new_qty': 1,
             })
         e_r19 = self._validate_with_override('economy_items.json', mut_r19_surf_s0)
-        self.assertTrue(any('[Law 8s HM Gate]' in x and '7001' in x and 'Surf' in x for x in e_r19), e_r19)
+        self.assertTrue(any('[Law 12c HM Gate]' in x and '7001' in x and 'Surf' in x for x in e_r19), e_r19)
 
         def mut_zone_split(cfg):
             it = next(x for x in cfg['items'] if x.get('script_id') == 8012)
             it['split'] = 4
         e_zn = self._validate_with_override('economy_items.json', mut_zone_split)
-        self.assertTrue(any('[Law 8s Zone Split]' in x and '8012' in x for x in e_zn), e_zn)
+        self.assertTrue(any('[Law 12c Zone Split]' in x and '8012' in x for x in e_zn), e_zn)
 
         def mut_entralink_stone(cfg):
             it = next(x for x in cfg['items'] if x.get('script_id') == 8013)
             it['new_item'] = 'Fire Stone'
         e_ent = self._validate_with_override('economy_items.json', mut_entralink_stone)
-        self.assertTrue(any('[Law 8s Entralink]' in x and '8013' in x for x in e_ent), e_ent)
+        self.assertTrue(any('[Law 12c Entralink]' in x and '8013' in x for x in e_ent), e_ent)
 
     def test_33a_curated_pinnacle_boss_shiny_aces(self):
         self.assertTrue(REDUX_ROM.exists(), 'Build build/nds/bb2_enhanced_redux.nds first')
@@ -1844,7 +1844,7 @@ class TestReduxGates(unittest.TestCase):
         self.assertEqual(seen_tids, set(expected_shiny.keys()))
 
     def test_33b_law_6d_mega_stone_pre_obtainability(self):
-        # Negative mutation: removing Electrike from Split <=3 must fail Law 6d for Manectite!
+        # Negative mutation: removing Electrike from Split <=3 must fail Law 8b for Manectite!
         def mut_drop_electrike(cfg):
             for loc in cfg['locations']:
                 if loc.get('split') is not None and int(loc['split']) <= 3:
@@ -1854,11 +1854,11 @@ class TestReduxGates(unittest.TestCase):
                                 if sl.get('species') in ('Electrike', 'Manectric'):
                                     sl['species'] = 'Blitzle'
         errs = self._validate_with_override('encounters.json', mut_drop_electrike)
-        self.assertTrue(any('[Law 6d Mega Stone Pre-Obtainability]' in e and 'Manectite' in e for e in errs), errs)
+        self.assertTrue(any('[Law 8b Mega Stone Pre-Obtainability]' in e and 'Manectite' in e for e in errs), errs)
 
     def test_33c_law_2_expanded_important_trainers_coverage(self):
         # Negative mutations: dropping any Rival, Cameo, Villain Admin, individual Johto Gym, Superboss,
-        # or emptying a milestone's tactical gimmick MUST fail Law 2 validation!
+        # or emptying a milestone's tactical gimmick MUST fail Law 13 validation!
         for target_nm in (
             'Rival Hugh #4 (Undella Town)',
             'Nessa (Humilau Boardwalk Cameo)',
@@ -1871,15 +1871,15 @@ class TestReduxGates(unittest.TestCase):
                 'curriculum.json',
                 lambda c, _n=target_nm: c.__setitem__('milestones', [m for m in c['milestones'] if m['name'] != _n]),
             )
-            self.assertTrue(any('[Law 2 Curriculum]' in e and target_nm in e for e in errs), f'Missing {target_nm} not caught: {errs}')
+            self.assertTrue(any('[Law 13 Curriculum]' in e and target_nm in e for e in errs), f'Missing {target_nm} not caught: {errs}')
 
         def mut_empty_gimmick(cfg):
             cfg['milestones'][0]['gimmick'] = ''
         errs_g = self._validate_with_override('curriculum.json', mut_empty_gimmick)
-        self.assertTrue(any('[Law 2 Strategy]' in e for e in errs_g), errs_g)
+        self.assertTrue(any('[Law 13 Strategy]' in e for e in errs_g), errs_g)
 
     def test_33d_law12_three_tier_difficulty_iv_ev_nature_doctrine(self):
-        # Verify compiled TR3D table in Redux ROM enforces Law 12 across Easy < Normal < Challenge:
+        # Verify compiled TR3D table in Redux ROM enforces Law 3 across Easy < Normal < Challenge:
         #   - Easy ('Classic Rules') uses light organic IVs/EVs (<=20 IV, <=240 EV, Neutral except Pinnacle Aces)
         #     strictly below Normal on every trainer and slot
         #   - Bianca (4, 706..708) stays modest/incompetent in Easy & Normal
@@ -1944,26 +1944,26 @@ class TestReduxGates(unittest.TestCase):
         self.assertGreaterEqual(ptr, PAYLOAD_ADDR)
 
     def test_34_law_8u_signature_move_exclusivity_timing_and_viability(self):
-        """Verify Law 8u: signature move exclusivity (learnsets + trainers), owner timing, and >=90% accuracy floor."""
-        # 1. Negative mutation: leaking a Tier-1 Sacred signature (Aeroblast) onto Pidgeot must fail Law 8u-i
+        """Verify Law 7a: signature move exclusivity (learnsets + trainers), owner timing, and >=90% accuracy floor."""
+        # 1. Negative mutation: leaking a Tier-1 Sacred signature (Aeroblast) onto Pidgeot must fail Law 7a-i
         def mut_leak_sacred(cfg):
             cfg['learnsets'].append({
                 'species': 'Pidgeot',
                 'add_moves': [{'level': 35, 'move': 'Aeroblast'}],
             })
         errs_sac = self._validate_with_override('balance_learnsets.json', mut_leak_sacred)
-        self.assertTrue(any('[Law 8u-i Exclusivity]' in e and 'Aeroblast' in e for e in errs_sac), errs_sac)
+        self.assertTrue(any('[Law 7a-i Exclusivity]' in e and 'Aeroblast' in e for e in errs_sac), errs_sac)
 
-        # 2. Negative mutation: leaking a Tier-2 Canonical signature (Clanging Scales) onto Kingdra must fail Law 8u-i
+        # 2. Negative mutation: leaking a Tier-2 Canonical signature (Clanging Scales) onto Kingdra must fail Law 7a-i
         def mut_leak_canon(cfg):
             cfg['learnsets'].append({
                 'species': 'Kingdra',
                 'add_moves': [{'level': 45, 'move': 'Clanging Scales'}],
             })
         errs_can = self._validate_with_override('balance_learnsets.json', mut_leak_canon)
-        self.assertTrue(any('[Law 8u-i Exclusivity]' in e and 'Clanging Scales' in e for e in errs_can), errs_can)
+        self.assertTrue(any('[Law 7a-i Exclusivity]' in e and 'Clanging Scales' in e for e in errs_can), errs_can)
 
-        # 3. Negative mutation: delaying Sirfetch'd Meteor Assault past Tier-2 cap (Lv 52 -> Lv 70) must fail Law 8u-ii
+        # 3. Negative mutation: delaying Sirfetch'd Meteor Assault past Tier-2 cap (Lv 52 -> Lv 70) must fail Law 7a-ii
         def mut_late_sig(cfg):
             for entry in cfg['learnsets']:
                 if entry.get('species') == "Sirfetch'd" and int(entry.get('form', 0)) == 0:
@@ -1973,9 +1973,9 @@ class TestReduxGates(unittest.TestCase):
                     ]
                     return
         errs_late = self._validate_with_override('balance_learnsets.json', mut_late_sig)
-        self.assertTrue(any('[Law 8u-ii Timing]' in e and 'Meteor Assault' in e for e in errs_late), errs_late)
+        self.assertTrue(any('[Law 7a-ii Timing]' in e and 'Meteor Assault' in e for e in errs_late), errs_late)
 
-        # 4. Negative mutation: dropping damaging Tier-1 signature Bolt Strike below 90% acc must fail Law 8u-iii
+        # 4. Negative mutation: dropping damaging Tier-1 signature Bolt Strike below 90% acc must fail Law 7a-iii
         def mut_low_acc(cfg):
             for m in cfg['moves']:
                 if m.get('move') == 'Bolt Strike':
@@ -1983,51 +1983,51 @@ class TestReduxGates(unittest.TestCase):
                     return
             cfg['moves'].append({'move': 'Bolt Strike', 'accuracy': 85})
         errs_acc = self._validate_with_override('balance_moves.json', mut_low_acc)
-        self.assertTrue(any('[Law 8u-iii Viability]' in e and 'Bolt Strike' in e for e in errs_acc), errs_acc)
+        self.assertTrue(any('[Law 7a-iii Viability]' in e and 'Bolt Strike' in e for e in errs_acc), errs_acc)
 
-        # 5. Negative mutation: putting a leaked signature (Aeroblast) on a non-owner trainer mon must fail Law 8u-i Trainer
+        # 5. Negative mutation: putting a leaked signature (Aeroblast) on a non-owner trainer mon must fail Law 7a-i Trainer
         def mut_trainer_leak(cfg):
             cfg['trainers'][0]['pokemon'][0]['moves'] = ['Aeroblast', 'Tackle']
         errs_tr = self._validate_with_override('trainers_unova.json', mut_trainer_leak)
-        self.assertTrue(any('[Law 8u-i Trainer]' in e and 'Aeroblast' in e for e in errs_tr), errs_tr)
+        self.assertTrue(any('[Law 7a-i Trainer]' in e and 'Aeroblast' in e for e in errs_tr), errs_tr)
 
     def test_35_law_8v_signature_ability_exclusivity(self):
-        """Verify Law 8v: signature ability exclusivity across a/0/1/6 personal, a/0/6/5 Megas, and curated trainers."""
-        # 1. Negative mutation: leaking a Tier-1 Sacred ability (Transistor) onto Jolteon must fail Law 8v-i
+        """Verify Law 7b: signature ability exclusivity across a/0/1/6 personal, a/0/6/5 Megas, and curated trainers."""
+        # 1. Negative mutation: leaking a Tier-1 Sacred ability (Transistor) onto Jolteon must fail Law 7b-i
         def mut_sacred_ab(cfg):
             for s in cfg['species']:
                 if s.get('species') == 'Jolteon' and int(s.get('form', 0)) == 0:
                     s['ability2'] = 'Transistor'
                     return
         errs_sac = self._validate_with_override('balance_species.json', mut_sacred_ab)
-        self.assertTrue(any('[Law 8v-i Exclusivity]' in e and 'Transistor' in e for e in errs_sac), errs_sac)
+        self.assertTrue(any('[Law 7b-i Exclusivity]' in e and 'Transistor' in e for e in errs_sac), errs_sac)
 
-        # 2. Negative mutation: leaking a Tier-2 Canonical ability (Thermal Exchange) onto Kyurem must fail Law 8v-i
+        # 2. Negative mutation: leaking a Tier-2 Canonical ability (Thermal Exchange) onto Kyurem must fail Law 7b-i
         def mut_canon_ab(cfg):
             for s in cfg['species']:
                 if s.get('species') == 'Kyurem' and int(s.get('form', 0)) == 0:
                     s['ability1'] = 'Thermal Exchange'
                     return
         errs_can = self._validate_with_override('balance_species.json', mut_canon_ab)
-        self.assertTrue(any('[Law 8v-i Exclusivity]' in e and 'Thermal Exchange' in e for e in errs_can), errs_can)
+        self.assertTrue(any('[Law 7b-i Exclusivity]' in e and 'Thermal Exchange' in e for e in errs_can), errs_can)
 
-        # 3. Negative mutation: leaking a Tier-1 Sacred ability via Mega table (Fairy Aura on Audino f=1) must fail Law 8v-ii
+        # 3. Negative mutation: leaking a Tier-1 Sacred ability via Mega table (Fairy Aura on Audino f=1) must fail Law 7b-ii
         def mut_mega_ab(cfg):
             for m in cfg['mega_overrides']:
                 if m.get('species') == 'Audino' and int(m.get('form', 0)) == 1:
                     m['ability'] = 'Fairy Aura'
                     return
         errs_mega = self._validate_with_override('balance_species.json', mut_mega_ab)
-        self.assertTrue(any('[Law 8v-ii Mega]' in e and 'Fairy Aura' in e for e in errs_mega), errs_mega)
+        self.assertTrue(any('[Law 7b-ii Mega]' in e and 'Fairy Aura' in e for e in errs_mega), errs_mega)
 
-        # 4. Negative mutation: putting a leaked signature ability (Bad Dreams) on a non-owner trainer mon must fail Law 8v-iii
+        # 4. Negative mutation: putting a leaked signature ability (Bad Dreams) on a non-owner trainer mon must fail Law 7b-iii
         def mut_tr_ab(cfg):
             cfg['trainers'][0]['pokemon'][0]['ability'] = 'Bad Dreams'
         errs_tr = self._validate_with_override('trainers_unova.json', mut_tr_ab)
-        self.assertTrue(any('[Law 8v-iii Trainer]' in e and 'Bad Dreams' in e for e in errs_tr), errs_tr)
+        self.assertTrue(any('[Law 7b-iii Trainer]' in e and 'Bad Dreams' in e for e in errs_tr), errs_tr)
 
     def test_36_law_8w_zero_dead_ability_pair(self):
-        """Verify Law 8w: no non-gimmick FE species <540 BST carries >=2 filler/RNG-banned abilities."""
+        """Verify Law 6a: no non-gimmick FE species <540 BST carries >=2 filler/RNG-banned abilities."""
         def mut_dead_pair(cfg):
             for s in cfg['species']:
                 if s.get('species') == 'Pyroar' and int(s.get('form', 0)) == 0:
@@ -2035,21 +2035,21 @@ class TestReduxGates(unittest.TestCase):
                     s['ability_hidden'] = 'Unnerve'
                     return
         errs = self._validate_with_override('balance_species.json', mut_dead_pair)
-        self.assertTrue(any('[Law 8w Dead-Ability Pair]' in e and 'Pyroar' in e for e in errs), errs)
+        self.assertTrue(any('[Law 6a Dead-Ability Pair]' in e and 'Pyroar' in e for e in errs), errs)
 
     def test_37_law_8x_universal_kit_viability_floor(self):
-        """Verify Law 8x: zero broken kits (STAB>=75BP, >=3 cov types, >=12 moves, eff BST>=470, no <600BST negative lock)."""
-        # 1. Stripping Wobbuffet's expanded learnset & TMs must fail Law 8x-i, 8x-ii, and 8x-v!
+        """Verify Law 6b: zero broken kits (STAB>=75BP, >=3 cov types, >=12 moves, eff BST>=470, no <600BST negative lock)."""
+        # 1. Stripping Wobbuffet's expanded learnset & TMs must fail Law 6b-i, 8x-ii, and 8x-v!
         def mut_strip_wobbuffet(cfg):
             cfg['learnsets'] = [e for e in cfg['learnsets'] if e.get('species') != 'Wobbuffet']
             cfg['tm_additions'] = [e for e in cfg.get('tm_additions', []) if e.get('species') != 'Wobbuffet']
             cfg['ext_tm_additions'] = [e for e in cfg.get('ext_tm_additions', []) if e.get('species') != 'Wobbuffet']
         errs_w = self._validate_with_override('balance_learnsets.json', mut_strip_wobbuffet)
-        self.assertTrue(any('[Law 8x-i STAB]' in e and 'Wobbuffet' in e for e in errs_w), errs_w)
-        self.assertTrue(any('[Law 8x-ii Coverage]' in e and 'Wobbuffet' in e for e in errs_w), errs_w)
-        self.assertTrue(any('[Law 8x-v Movepool]' in e and 'Wobbuffet' in e for e in errs_w), errs_w)
+        self.assertTrue(any('[Law 6b-i STAB]' in e and 'Wobbuffet' in e for e in errs_w), errs_w)
+        self.assertTrue(any('[Law 6b-ii Coverage]' in e and 'Wobbuffet' in e for e in errs_w), errs_w)
+        self.assertTrue(any('[Law 6b-v Movepool]' in e and 'Wobbuffet' in e for e in errs_w), errs_w)
 
-        # 2. Locking Archeops solely to Defeatist must fail Law 8x-iii!
+        # 2. Locking Archeops solely to Defeatist must fail Law 6b-iii!
         def mut_defeatist(cfg):
             for s in cfg['species']:
                 if s.get('species') == 'Archeops' and int(s.get('form', 0)) == 0:
@@ -2058,9 +2058,9 @@ class TestReduxGates(unittest.TestCase):
                     s['ability_hidden'] = 'Defeatist'
                     return
         errs_a = self._validate_with_override('balance_species.json', mut_defeatist)
-        self.assertTrue(any('[Law 8x-iii Ability]' in e and 'Archeops' in e for e in errs_a), errs_a)
+        self.assertTrue(any('[Law 6b-iii Ability]' in e and 'Archeops' in e for e in errs_a), errs_a)
 
-        # 3. Dropping Delibird below 435 effective BST must fail Law 8x-iv!
+        # 3. Dropping Delibird below 435 effective BST must fail Law 6b-iv!
         def mut_weak_delibird(cfg):
             for s in cfg['species']:
                 if s.get('species') == 'Delibird' and int(s.get('form', 0)) == 0:
@@ -2069,13 +2069,13 @@ class TestReduxGates(unittest.TestCase):
                     s['spa'] = 65
                     return
         errs_d = self._validate_with_override('balance_species.json', mut_weak_delibird)
-        self.assertTrue(any('[Law 8x-iv Stat Floor]' in e and 'Delibird' in e for e in errs_d), errs_d)
+        self.assertTrue(any('[Law 6b-iv Stat Floor]' in e and 'Delibird' in e for e in errs_d), errs_d)
 
     def test_38a_law_8z_levelup_move_purpose(self):
-        """Verify Law 8z: compiled level-up moves need a remaining job, with availability and conditional secondaries respected."""
+        """Verify Law 6c: compiled level-up moves need a remaining job, with availability and conditional secondaries respected."""
         # 1. Early Bubble on Squirtle / Water Pulse on Oshawott stay legal; a later Water Gun does not.
         errs_ok_early, _ = vr.validate_all(self.rom)
-        self.assertFalse(any('[Law 8z Level-Up Purpose]' in e and 'Oshawott' in e for e in errs_ok_early), errs_ok_early)
+        self.assertFalse(any('[Law 6c Level-Up Purpose]' in e and 'Oshawott' in e for e in errs_ok_early), errs_ok_early)
 
         def mut_oshawott_late_water_gun(cfg):
             entry = next((e for e in cfg['learnsets'] if e.get('species') == 'Oshawott' and int(e.get('form', 0)) == 0), None)
@@ -2084,11 +2084,11 @@ class TestReduxGates(unittest.TestCase):
                 cfg['learnsets'].append(entry)
             entry.setdefault('add_moves', []).append({'level': 20, 'move': 'Water Gun', 'replace_level': True})
         errs_o = self._validate_with_override('balance_learnsets.json', mut_oshawott_late_water_gun)
-        self.assertTrue(any('[Law 8z Level-Up Purpose]' in e and 'Oshawott' in e and 'Water Gun' in e for e in errs_o), errs_o)
+        self.assertTrue(any('[Law 6c Level-Up Purpose]' in e and 'Oshawott' in e and 'Water Gun' in e for e in errs_o), errs_o)
 
         # 2. Tepig must not learn Temper Flare beside Flame Wheel: the fail-double is a TM/tutor option.
         errs_ok, _ = vr.validate_all(self.rom)
-        self.assertFalse(any('[Law 8z Level-Up Purpose]' in e and 'Tepig' in e for e in errs_ok), errs_ok)
+        self.assertFalse(any('[Law 6c Level-Up Purpose]' in e and 'Tepig' in e for e in errs_ok), errs_ok)
 
         def mut_tepig_temper_flare(cfg):
             entry = next((e for e in cfg['learnsets'] if e.get('species') == 'Tepig' and int(e.get('form', 0)) == 0), None)
@@ -2097,7 +2097,7 @@ class TestReduxGates(unittest.TestCase):
                 cfg['learnsets'].append(entry)
             entry.setdefault('add_moves', []).append({'level': 13, 'move': 'Temper Flare'})
         errs_tf = self._validate_with_override('balance_learnsets.json', mut_tepig_temper_flare)
-        self.assertTrue(any('[Law 8z Level-Up Purpose]' in e and 'Tepig' in e and 'Temper Flare' in e for e in errs_tf), errs_tf)
+        self.assertTrue(any('[Law 6c Level-Up Purpose]' in e and 'Tepig' in e and 'Temper Flare' in e for e in errs_tf), errs_tf)
 
         # 3. A later plain Scratch after Headbutt is already available must fail. Tepig still has room under the 25-move cap.
         def mut_tepig_late_scratch(cfg):
@@ -2107,7 +2107,7 @@ class TestReduxGates(unittest.TestCase):
                 cfg['learnsets'].append(entry)
             entry.setdefault('add_moves', []).append({'level': 20, 'move': 'Scratch'})
         errs_t = self._validate_with_override('balance_learnsets.json', mut_tepig_late_scratch)
-        self.assertTrue(any('[Law 8z Level-Up Purpose]' in e and 'Tepig' in e and 'Scratch' in e for e in errs_t), errs_t)
+        self.assertTrue(any('[Law 6c Level-Up Purpose]' in e and 'Tepig' in e and 'Scratch' in e for e in errs_t), errs_t)
 
         # 4. Similar-move secondaries and their trigger conditions.
         n021 = ndspy.narc.NARC(self.rom.files[self.rom.filenames.idOf('a/0/2/1')])
@@ -2379,11 +2379,11 @@ class TestReduxGates(unittest.TestCase):
                 if not (e.get('species') == 'Zacian' and int(e.get('form', 0)) == 1)
             ]
         errs_mv = self._validate_with_override('balance_learnsets.json', mut_drop_behemoth_blade)
-        self.assertTrue(any('[Law 8ae Unused Move]' in e and 'Behemoth Blade' in e for e in errs_mv), errs_mv)
+        self.assertTrue(any('[Law 6d Unused Move]' in e and 'Behemoth Blade' in e for e in errs_mv), errs_mv)
 
     def test_38_law_8y_distribution_catchability_and_antimonoculture(self):
-        """Verify Law 8y: 100% base stages wild (8y-i), >=2 logical areas/governed family (8y-ii), <=8 areas/species (8y-iii)."""
-        # 1. Replacing all wild Pichu with Pikachu must fail Law 8y-i (Base Catchability)!
+        """Verify Law 11b: 100% base stages wild (8y-i), >=2 logical areas/governed family (8y-ii), <=8 areas/species (8y-iii)."""
+        # 1. Replacing all wild Pichu with Pikachu must fail Law 11b-i (Base Catchability)!
         def mut_remove_pichu(cfg):
             for loc in cfg['locations']:
                 for mn, sls in loc.get('methods', {}).items():
@@ -2396,9 +2396,9 @@ class TestReduxGates(unittest.TestCase):
                             if sl.get('species') == 'Pichu':
                                 sl['species'] = 'Pikachu'
         errs_b = self._validate_with_override('encounters.json', mut_remove_pichu)
-        self.assertTrue(any('[Law 8y-i Base Catchability]' in e and 'Pichu' in e for e in errs_b), errs_b)
+        self.assertTrue(any('[Law 11b-i Base Catchability]' in e and 'Pichu' in e for e in errs_b), errs_b)
 
-        # 2. Removing Tropius from all logical areas except Route 18 must fail Law 8y-ii (Multi-Route Floor)!
+        # 2. Removing Tropius from all logical areas except Route 18 must fail Law 11b-ii (Multi-Route Floor)!
         def mut_single_area_tropius(cfg):
             for loc in cfg['locations']:
                 if int(loc['enc_id']) == 127:  # Route 18
@@ -2413,9 +2413,9 @@ class TestReduxGates(unittest.TestCase):
                             if sl.get('species') == 'Tropius':
                                 sl['species'] = 'Bellossom'
         errs_m = self._validate_with_override('encounters.json', mut_single_area_tropius)
-        self.assertTrue(any('[Law 8y-ii Multi-Route Floor]' in e and 'Tropius' in e for e in errs_m), errs_m)
+        self.assertTrue(any('[Law 11b-ii Multi-Route Floor]' in e and 'Tropius' in e for e in errs_m), errs_m)
 
-        # 3. Flooding 9 distinct logical areas with Gyarados must fail Law 8y-iii (Anti-Monoculture)!
+        # 3. Flooding 9 distinct logical areas with Gyarados must fail Law 11b-iii (Anti-Monoculture)!
         def mut_monoculture_gyarados(cfg):
             seen_areas = set()
             for loc in cfg['locations']:
@@ -2431,38 +2431,38 @@ class TestReduxGates(unittest.TestCase):
                     if len(seen_areas) >= 10:
                         break
         errs_c = self._validate_with_override('encounters.json', mut_monoculture_gyarados)
-        self.assertTrue(any('[Law 8y-iii Anti-Monoculture]' in e and 'Gyarados' in e for e in errs_c), errs_c)
+        self.assertTrue(any('[Law 11b-iii Anti-Monoculture]' in e and 'Gyarados' in e for e in errs_c), errs_c)
 
     def test_39_law_8c_1pct_ultra_rare_only_and_zero_2_to_4pct(self):
-        """Verify Law 8c: 1% is restricted strictly to the 16 curated ultra-rares and 2%-4% is forbidden."""
-        # 1. Putting a non-rare species (Rattata, absent from Route 19) in a 1% slot must fail Law 8c Ultra-Rare Only!
+        """Verify Law 9b: 1% is restricted strictly to the 16 curated ultra-rares and 2%-4% is forbidden."""
+        # 1. Putting a non-rare species (Rattata, absent from Route 19) in a 1% slot must fail Law 9b Ultra-Rare Only!
         def mut_nonrare_1pct(cfg):
             loc = next(x for x in cfg['locations'] if int(x['enc_id']) == 128)
             loc['methods']['grass'][11]['species'] = 'Rattata'
             loc['methods']['grass'][9]['species'] = loc['methods']['grass'][0]['species']
         errs_1 = self._validate_with_override('encounters.json', mut_nonrare_1pct)
-        self.assertTrue(any('[Law 8c Ultra-Rare Only]' in e and 'Rattata' in e for e in errs_1), errs_1)
+        self.assertTrue(any('[Law 9b Ultra-Rare Only]' in e and 'Rattata' in e for e in errs_1), errs_1)
 
-        # 2. Putting a species (Bidoof, absent from Route 19) at 4% (disallowed 2%-4% twilight band) must fail Law 8c!
+        # 2. Putting a species (Bidoof, absent from Route 19) at 4% (disallowed 2%-4% twilight band) must fail Law 9b!
         def mut_4pct_band(cfg):
             loc = next(x for x in cfg['locations'] if int(x['enc_id']) == 128)
             loc['methods']['grass'][9]['species'] = 'Bidoof'
             loc['methods']['grass'][11]['species'] = loc['methods']['grass'][0]['species']
         errs_4 = self._validate_with_override('encounters.json', mut_4pct_band)
-        self.assertTrue(any('[Law 8c Disallowed Rate 2%-4%]' in e and 'Bidoof' in e for e in errs_4), errs_4)
+        self.assertTrue(any('[Law 9b Disallowed Rate 2%-4%]' in e and 'Bidoof' in e for e in errs_4), errs_4)
 
     def test_40_legacy_upgrades_facilities_lean_marts_and_engine_hooks(self):
-        """Verify Battle Facility Law 3 sanitization, Law 9 lean standard marts, and Hidden Grotto 100% respawn hook."""
-        # 1. Negative mutation: bloating Standard PokéMart mart_2 past 12 added items must fail Law 9 Lean Standard Mart!
+        """Verify Battle Facility Law 14 sanitization, Law 12a lean standard marts, and Hidden Grotto 100% respawn hook."""
+        # 1. Negative mutation: bloating Standard PokéMart mart_2 past 12 added items must fail Law 12a Lean Standard Mart!
         def mut_bloat_mart2(cfg):
             m2 = next(m for m in cfg['marts'] if m['mart_id'] == 2)
             m2['add_items'] = list(m2['add_items']) + [
                 'TM01', 'TM02', 'TM03', 'TM04', 'TM06', 'TM07', 'TM08',
             ]
         errs_m = self._validate_with_override('economy_marts.json', mut_bloat_mart2)
-        self.assertTrue(any('[Law 9 Lean Standard Mart]' in e and 'mart_2' in e for e in errs_m), errs_m)
+        self.assertTrue(any('[Law 12a Lean Standard Mart]' in e and 'mart_2' in e for e in errs_m), errs_m)
 
-        # 2. Verify all 6 compiled Battle Subway & PWT NARCs in Redux ROM have 0 Law 3 banned items/moves & 0 dup moves!
+        # 2. Verify all 6 compiled Battle Subway & PWT NARCs in Redux ROM have 0 Law 14 banned items/moves & 0 dup moves!
         self.assertTrue(REDUX_ROM.exists(), 'Build build/nds/bb2_enhanced_redux.nds first')
         rx_rom = ndspy.rom.NintendoDSRom.fromFile(str(REDUX_ROM))
         lut = rl.BB2Lookup(rx_rom)
@@ -2517,7 +2517,7 @@ class TestReduxGates(unittest.TestCase):
                          syms_ab['ReduxAbility_Trapping'])
 
     def test_41_cameo_held_mega_stones_ether_and_c_payload_sync(self):
-        """Verify Law 6c-ii held Mega Stones on all 6 restored Cameo bosses, League Ether stock, Beldum catch rate 45, and C-vs-JSON sync."""
+        """Verify Law 8a-ii held Mega Stones on all 6 restored Cameo bosses, League Ether stock, Beldum catch rate 45, and C-vs-JSON sync."""
         self.assertTrue(REDUX_ROM.exists(), 'Build build/nds/bb2_enhanced_redux.nds first')
         rx_rom = ndspy.rom.NintendoDSRom.fromFile(str(REDUX_ROM))
         lut = rl.BB2Lookup(rx_rom)
@@ -2541,7 +2541,7 @@ class TestReduxGates(unittest.TestCase):
             held_items = [struct.unpack_from('<H', party, k * 18 + 8)[0] for k in range(n_mons)]
             self.assertIn(lut.item_id(stone_nm), held_items, f'tr_{tid} missing held {stone_nm} in compiled a/0/9/2!')
 
-        # Negative mutation: stripping Mawilite from Valerie (823) must trigger Law 6c-ii!
+        # Negative mutation: stripping Mawilite from Valerie (823) must trigger Law 8a-ii!
         def mut_strip_mawilite(cfg):
             for t in cfg['trainers']:
                 if int(t['id']) == 823:
@@ -2549,7 +2549,7 @@ class TestReduxGates(unittest.TestCase):
                         if m.get('item') == 'Mawilite':
                             m['item'] = None
         errs_m = self._validate_with_override('trainers_routes.json', mut_strip_mawilite)
-        self.assertTrue(any('[Law 6c-ii Held Mega Stone]' in e and 'Mawilite' in e for e in errs_m), errs_m)
+        self.assertTrue(any('[Law 8a-ii Held Mega Stone]' in e and 'Mawilite' in e for e in errs_m), errs_m)
 
         # Verify League Mart 5 stocks Ether (out-of-battle E4 PP refill) & Beldum catch rate == 45
         n282 = ndspy.narc.NARC(rx_rom.getFileByName('a/2/8/2'))
@@ -2585,23 +2585,23 @@ class TestReduxGates(unittest.TestCase):
                 self.assertLessEqual(off_ch, 4, f'Zone {z} (place {pname}) has Challenge offset +{off_ch} > +4!')
 
     def test_43_distinct_dungeon_land_pools_and_johto_stage_reachability(self):
-        """Verify Law 8n-ii rejects identical multi-floor land pools and Law 2c rejects out-of-order Johto curriculum citations."""
+        """Verify Law 10a-ii rejects identical multi-floor land pools and Law 13b rejects out-of-order Johto curriculum citations."""
         def mut_dup_sewers(cfg):
             e38 = next(x for x in cfg['locations'] if int(x['enc_id']) == 38)
             e39 = next(x for x in cfg['locations'] if int(x['enc_id']) == 39)
             e39['methods']['grass'] = copy.deepcopy(e38['methods']['grass'])
         errs_s = self._validate_with_override('encounters.json', mut_dup_sewers)
-        self.assertTrue(any('[Law 8n-ii Identical Dungeon Land Floor]' in e for e in errs_s), errs_s)
+        self.assertTrue(any('[Law 10a-ii Identical Dungeon Land Floor]' in e for e in errs_s), errs_s)
 
         def mut_oob_johto(cfg):
             falk = next(m for m in cfg['milestones'] if 'falkner' in m['name'].lower())
             falk['intended_solutions'][0]['source'] = 'Mt. Silver (Summit)'
             falk['intended_solutions'][0]['source_enc_id'] = 137
         errs_j = self._validate_with_override('curriculum.json', mut_oob_johto)
-        self.assertTrue(any('[Law 2c Johto Order]' in e for e in errs_j), errs_j)
+        self.assertTrue(any('[Law 13b Johto Order]' in e for e in errs_j), errs_j)
 
     def test_44_mart_prices_catch_rates_hygiene_and_belly_drum_hp(self):
-        """Verify compiled mart prices (Law 11c), wild catch rates (Law 8q), Belly Drum even-HP parity, 0 facility Metronome, and Law 4f negative gates."""
+        """Verify compiled mart prices (Law 12a), wild catch rates (Law 5f), Belly Drum even-HP parity, 0 facility Metronome, and Law 15b negative gates."""
         from tools.redux.redux_lib import BB2Lookup, read_personal
         rx_rom = ndspy.rom.NintendoDSRom.fromFile(str(REDUX_ROM))
         lut = BB2Lookup(rx_rom)
@@ -2638,13 +2638,13 @@ class TestReduxGates(unittest.TestCase):
                 max_hp = ((2 * base_hp + hp_iv + (hp_ev >> 2)) * lv) // 100 + lv + 10
                 self.assertEqual(max_hp % 2, 0, f'diff={diff_idx} tr_{tid} (party {party_tid}) {sp_nm} Lv{lv} max_hp={max_hp} must be even for Belly Drum + Sitrus Berry!')
 
-        # Negative mutation test: Law 4f rejects No Guard + DynamicPunch
+        # Negative mutation test: Law 15b rejects No Guard + DynamicPunch
         def mut_ngdp(cfg):
             sh = next(t for t in cfg['trainers'] if t['id'] == 38)
             g = next(p for p in sh['pokemon'] if p['species'] == 'Golurk')
             g['moves'][2] = 'DynamicPunch'
         errs_ng = self._validate_with_override('trainers_unova.json', mut_ngdp)
-        self.assertTrue(any('[Law 4f Guaranteed Confusion]' in e for e in errs_ng), errs_ng)
+        self.assertTrue(any('[Law 15b Guaranteed Confusion]' in e for e in errs_ng), errs_ng)
 
     def test_45_hint_boxes_never_scroll_after_their_first_line(self):
         # [SCROLL] scrolls a two-line box up a line: after a box's first line it pushes that line out
@@ -2736,14 +2736,14 @@ class TestReduxGates(unittest.TestCase):
             for mon in albert['pokemon']:
                 mon['level'] = 11
         errs = self._validate_with_override('trainers_routes.json', lower_albert)
-        self.assertTrue(any('[Law 25' in e and 'tr_173' in e for e in errs), errs)
+        self.assertTrue(any('[Law 2' in e and 'tr_173' in e for e in errs), errs)
 
         def cliff_albert(routes):
             albert = next(t for t in routes['trainers'] if t['id'] == 173)
             for mon in albert['pokemon']:
                 mon['level'] = 18
         errs = self._validate_with_override('trainers_routes.json', cliff_albert)
-        self.assertTrue(any('[Law 25 Cliff]' in e and 'tr_173' in e for e in errs), errs)
+        self.assertTrue(any('[Law 2 Cliff]' in e and 'tr_173' in e for e in errs), errs)
 
         # Gym trainers must sit strictly below their Gym Leader (no inverted boss hierarchy).
         def invert_gym_trainer(unova):
@@ -2751,14 +2751,14 @@ class TestReduxGates(unittest.TestCase):
             for mon in nicky['pokemon']:
                 mon['level'] = 18
         errs = self._validate_with_override('trainers_unova.json', invert_gym_trainer)
-        self.assertTrue(any('[Law 25 Boss Hierarchy]' in e and 'tr_178' in e for e in errs), errs)
+        self.assertTrue(any('[Law 2 Boss Hierarchy]' in e and 'tr_178' in e for e in errs), errs)
 
         # Trainer JSON split must match access_splits honestly (no hidden split loopholes).
         def fudge_route4_split(routes):
             dell = next(t for t in routes['trainers'] if t['id'] == 214)
             dell['split'] = 2
         errs = self._validate_with_override('trainers_routes.json', fudge_route4_split)
-        self.assertTrue(any('[Law 25 Access]' in e and 'tr_214' in e for e in errs), errs)
+        self.assertTrue(any('[Law 2 Access]' in e and 'tr_214' in e for e in errs), errs)
 
         # All 10 campaign windows (including Split 8a cap 57 & Split 8b cap 62) must separate Weak < On-Par <= Strong.
         import tools.redux.redux_level_curve as lc

@@ -93,7 +93,7 @@ async function runAudit(browser: Browser, baseURL: string): Promise<void> {
       await document.fonts.ready;
     });
     const methodologyCases: ReadonlyArray<readonly [string, readonly number[]]> = [
-      ['research', [1, 2, 0]],
+      ['campaign', [1, 0]],
       ['odds', [0, 1, 0, 1]],
     ];
     for (const [section, clicks] of methodologyCases) {

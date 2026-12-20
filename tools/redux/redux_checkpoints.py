@@ -24,9 +24,9 @@ LESSONS = {
 def check_lesson(tid, party):
     for slot, species, move in LESSONS.get(tid, ()):
         if slot >= len(party) or party[slot]['species'] != species or move not in party[slot]['moves']:
-            raise ValueError(f'Law 14: tr_{tid} needs {species} with {move} in slot {slot + 1}')
+            raise ValueError(f'Law 18a: tr_{tid} needs {species} with {move} in slot {slot + 1}')
     if tid == 226 and min(m['level'] for m in party) < UNOVA_BADGE_CAPS[2]:
-        raise ValueError('Law 14: Route 4 twins must meet the previous Gym cap')
+        raise ValueError('Law 18a: Route 4 twins must meet the previous Gym cap')
 
 
 def check_routes(audit, plans, trainers, headers):
@@ -39,51 +39,51 @@ def check_routes(audit, plans, trainers, headers):
                 or not 0 <= split < len(UNOVA_BADGE_CAPS) or not plan['moves']
                 or (kind == 'school' and len(plan['moves']) != 3)
                 or (kind == 'gym' and (ids != [171, 172] or len(plan['moves']) != len(ids)))):
-            raise ValueError(f'Law 14: incomplete checkpoint at {area}')
+            raise ValueError(f'Law 18a: incomplete checkpoint at {area}')
         if plan['access'] != ('required' if kind == 'gym' else 'optional'):
-            raise ValueError(f'Law 14: unexpected access at {area}')
+            raise ValueError(f'Law 18a: unexpected access at {area}')
         if kind == 'miniboss':
             counts[split] += 1
         if kind in ('miniboss', 'format'):
             if counts[split] > 2 or not set(ids) <= audit.routes.get(area, set()) or len(ids) != 1:
-                raise ValueError(f'Law 14: check map and miniboss density at {area}')
+                raise ValueError(f'Law 18a: check map and miniboss density at {area}')
         if kind == 'school' and (ids[:2] != [821, 820] or ids[2:] != audit.policy['income']['alternative_groups'][0]):
-            raise ValueError('Law 14: preserve Trevor, Tierno and all three Shauna branches')
+            raise ValueError('Law 18a: preserve Trevor, Tierno and all three Shauna branches')
         for index, tid in enumerate(ids):
             tr, hdr = trainers[tid], headers.files[tid]
             party = tr['pokemon']
             if (tid in seen or tr['split'] != split or tr['battle_format'] != fmt
                     or hdr[2] != BATTLE_FORMAT_TO_ID[fmt.lower()] or hdr[3] != len(party)
                     or len(party) > 3 or max(m['level'] for m in party) > UNOVA_BADGE_CAPS[split]):
-                raise ValueError(f'Law 14: invalid checkpoint tr_{tid}')
+                raise ValueError(f'Law 18a: invalid checkpoint tr_{tid}')
             seen.add(tid)
             check_lesson(tid, party)
             if kind == 'miniboss' and tr['role'] != 'specialist_route':
-                raise ValueError(f'Law 14: tr_{tid} must retain route move limits')
+                raise ValueError(f'Law 18a: tr_{tid} must retain route move limits')
             if tid == 226 and fmt != 'Double':
-                raise ValueError('Law 14: preserve the Route 4 Double Battle')
+                raise ValueError('Law 18a: preserve the Route 4 Double Battle')
             if fmt == 'Double':
                 if len(party) < 2 or not hdr[12] & 128:
-                    raise ValueError(f'Law 14: missing doubles partner or AI tr_{tid}')
+                    raise ValueError(f'Law 18a: missing doubles partner or AI tr_{tid}')
                 if tid == 226 and (party[0]['ability'] != 'Friend Guard' or party[1]['ability'] != 'Triage'
                                    or 'Giga Drain' not in party[1]['moves']):
-                    raise ValueError(f'Law 14: broken support pair tr_{tid}')
+                    raise ValueError(f'Law 18a: broken support pair tr_{tid}')
             elif kind == 'format':
                 if (fmt not in ('Triple', 'Rotation') or len(party) < 3
                         or (fmt == 'Triple' and not hdr[12] & 128)):
-                    raise ValueError(f'Law 14: invalid format lesson tr_{tid}')
+                    raise ValueError(f'Law 18a: invalid format lesson tr_{tid}')
             elif fmt != 'Single':
-                raise ValueError(f'Law 14: unreviewed format for tr_{tid}')
+                raise ValueError(f'Law 18a: unreviewed format for tr_{tid}')
             if kind == 'miniboss' or (kind == 'school' and index >= 2):
                 if (tr.get('victory_item') != plan.get('reward') or tr.get('victory_location') != area
                         or struct.unpack_from('<H', hdr, 18)[0] != audit.lut.item_id(plan['reward'])):
-                    raise ValueError(f'Law 14: missing prize tr_{tid}')
+                    raise ValueError(f'Law 18a: missing prize tr_{tid}')
             expected = plan['moves'] if kind in ('miniboss', 'format') else [plan['moves'][min(index, 2)]]
             if not set(expected) <= {move for mon in party for move in mon['moves']}:
-                raise ValueError(f'Law 14: missing lesson tr_{tid}')
-        audit.rows['14'].append(plan)
+                raise ValueError(f'Law 18a: missing lesson tr_{tid}')
+        audit.rows['18a'].append(plan)
     if not {181, 738, 226, 269, 270, 171, 172, 820, 821, 817, 818, 819} <= seen:
-        raise ValueError('Law 14: missing opening checkpoint')
+        raise ValueError('Law 18a: missing opening checkpoint')
 
 
 def coverage(rolls):
@@ -117,9 +117,9 @@ def area_roll(audit, pool, split, season, gyms):
 
 
 def campaign(audit, windows):
-    answers = {w['trainer']: w for w in audit.rows['2d-ii']}
+    answers = {w['trainer']: w for w in audit.rows['13d']}
     if [w['gym'] for w in windows] != [156, 157, 154]:
-        raise ValueError('Law 15: keep the opening three gyms in story order')
+        raise ValueError('Law 20a: keep the opening three gyms in story order')
     gyms = [answers[w['gym']]['answers'] for w in windows]
     for season in SEASONS:
         rolls = {}
@@ -128,15 +128,15 @@ def campaign(audit, windows):
             for eid in window['grass']:
                 names = audit.zones.get(eid, set())
                 if len(names) != 1 or next(iter(names)) in rolls:
-                    raise ValueError(f'Law 15: duplicate or ambiguous area enc_{eid}')
+                    raise ValueError(f'Law 20a: duplicate or ambiguous area enc_{eid}')
                 pool = [c for c in audit.catches[eid] if c.method == 'grass' and
                         c.season in ('all', season) and c.split <= split and c.high <= UNOVA_BADGE_CAPS[split]]
                 if sum(c.pct for c in pool) != 100:
-                    raise ValueError(f'Law 15: inaccessible grass enc_{eid} in {season}')
+                    raise ValueError(f'Law 20a: inaccessible grass enc_{eid} in {season}')
                 rolls[next(iter(names))] = area_roll(audit, pool, split, season, gyms)
             if len(rolls) < window['min_areas']:
-                raise ValueError(f'Law 15: insufficient areas before tr_{gym}')
-            audit.rows['15'].append(dict(gym=gym, season=season, starter=1, areas=list(rolls),
+                raise ValueError(f'Law 20a: insufficient areas before tr_{gym}')
+            audit.rows['20a'].append(dict(gym=gym, season=season, starter=1, areas=list(rolls),
                                          party_after_loss=min(6, len(rolls))))
             bit = 1 << split
             states = coverage(rolls.values())
@@ -152,8 +152,8 @@ def campaign(audit, windows):
             for metric, value in [('coverage', current), ('after_loss', worst), ('campaign', together)]:
                 floor = window[f'min_{metric}_pct']
                 if not 0 < floor <= 100 or round(value * 100, 8) < floor:
-                    raise ValueError(f'Law 16: tr_{gym} {season} {metric} {value:.2%}, floor {floor}%')
-            audit.rows['16'].append(dict(gym=gym, season=season, coverage=round(current, 6),
+                    raise ValueError(f'Law 21: tr_{gym} {season} {metric} {value:.2%}, floor {floor}%')
+            audit.rows['21'].append(dict(gym=gym, season=season, coverage=round(current, 6),
                                          all_gyms=round(together, 6),
                                          after_loss={k: round(v, 6) for k, v in losses.items()}))
 
@@ -162,20 +162,20 @@ def route_access(plans, trainers, zones, entities, labels):
     """Bind each planning window to an independent ROM map and its actual NPC script(s)."""
     marked = {tid for tid, t in trainers.items() if t.get('challenge') and int(t['challenge'].get('party_id', 0)) <= 930}
     if {str(tid) for tid in marked} != set(plans):
-        raise ValueError('Law 18: every marked trainer needs an access review')
+        raise ValueError('Law 18c: every marked trainer needs an access review')
     reviewed = {}
     for tid in sorted(marked):
         plan, trainer = plans[str(tid)], trainers[tid]
         zone = plan['zone']
         if not 0 <= zone < len(zones) // 48:
-            raise ValueError(f'Law 18: invalid zone for tr_{tid}')
+            raise ValueError(f'Law 18c: invalid zone for tr_{tid}')
         entity = struct.unpack_from('<H', zones, zone * 48 + 22)[0]
         area = labels[struct.unpack_from('<H', zones, zone * 48 + 26)[0] & 1023]
         if (area != plan['area'] or area != trainer['victory_location']
                 or trainer['challenge']['window'] != plan['window']
                 or plan['access'] not in ('required', 'optional') or not plan['prepare'].strip()
                 or not 1 <= plan['chapter'] <= 13 or entity >= len(entities)):
-            raise ValueError(f'Law 18: inconsistent access review for tr_{tid}')
+            raise ValueError(f'Law 18c: inconsistent access review for tr_{tid}')
         raw = entities[entity]
         actors = []
         for i in range(raw[5]):
@@ -186,6 +186,6 @@ def route_access(plans, trainers, zones, entities, labels):
         if trainer['battle_format'] == 'Double':
             scripts.add(5000 + tid)
         if {a['script'] for a in actors} != scripts:
-            raise ValueError(f'Law 18: missing overworld actor for tr_{tid} in zone {zone}')
+            raise ValueError(f'Law 18c: missing overworld actor for tr_{tid} in zone {zone}')
         reviewed[tid] = dict(**plan, actors=actors, path_verified=False)
     return reviewed

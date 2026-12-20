@@ -55,6 +55,32 @@
       "translator": "gpt-6.3-astra"
     }
   },
+  "text/00c325777cd71c66644eb97ec2058d8912d299f0ea98d22640f02f1a1aab6ba8": {
+    "es": {
+      "reviewer": "Antigravity",
+      "sourceHash": "00c325777cd71c66644eb97ec2058d8912d299f0ea98d22640f02f1a1aab6ba8",
+      "status": "approved",
+      "targetHash": "07ae44665792cb952e0f468925bbde235b1390358f4010bde5879a079e7d24a9"
+    },
+    "fr": {
+      "reviewer": "Antigravity",
+      "sourceHash": "00c325777cd71c66644eb97ec2058d8912d299f0ea98d22640f02f1a1aab6ba8",
+      "status": "approved",
+      "targetHash": "72b60e3afe461171619c78682d3fa74762c8ff4f1b731dfd70ce6e1af2eeb20d"
+    },
+    "it": {
+      "reviewer": "Antigravity",
+      "sourceHash": "00c325777cd71c66644eb97ec2058d8912d299f0ea98d22640f02f1a1aab6ba8",
+      "status": "approved",
+      "targetHash": "ad303a4e38c8299dcc9def51a746521c48d7fe841fed0e3062a5b1677ded9e43"
+    },
+    "ja": {
+      "reviewer": "Antigravity",
+      "sourceHash": "00c325777cd71c66644eb97ec2058d8912d299f0ea98d22640f02f1a1aab6ba8",
+      "status": "approved",
+      "targetHash": "a3bc1504447e9bcd87d22a2c0ae2b26dcc1e6effc6a0f53e9aed756b16acfe9f"
+    }
+  },
   "text/00c9f6c8df87e7475c401fdb2d142d0c4054baff3f26f4012bd21b87b1ae9efe": {
     "es": {
       "evaluator": "Apple Foundation Models (macOS 26.5.1)",
@@ -139,6 +165,32 @@
       "sourceHash": "010696611abc684f4f2f5233a9cc915045a15fbc27f514c36da8345e332fcc39",
       "status": "approved",
       "targetHash": "010696611abc684f4f2f5233a9cc915045a15fbc27f514c36da8345e332fcc39"
+    }
+  },
+  "text/01536ebef516093003fadea351d95fa1d9c5627d3ec21b00ab8de027de2053bf": {
+    "es": {
+      "reviewer": "Antigravity",
+      "sourceHash": "01536ebef516093003fadea351d95fa1d9c5627d3ec21b00ab8de027de2053bf",
+      "status": "approved",
+      "targetHash": "6af707092fc3bad400a681b82fee183245846c5ba52474714565086e0f6ea8eb"
+    },
+    "fr": {
+      "reviewer": "Antigravity",
+      "sourceHash": "01536ebef516093003fadea351d95fa1d9c5627d3ec21b00ab8de027de2053bf",
+      "status": "approved",
+      "targetHash": "805983e3429cbe47a2db10f745c83d2e77527105b3a11ef779eec2007ab35cf8"
+    },
+    "it": {
+      "reviewer": "Antigravity",
+      "sourceHash": "01536ebef516093003fadea351d95fa1d9c5627d3ec21b00ab8de027de2053bf",
+      "status": "approved",
+      "targetHash": "4f84fb51d24e03c029a6bb2e24531dc22b60ebca23ccf0790c237cdec4187f6b"
+    },
+    "ja": {
+      "reviewer": "Antigravity",
+      "sourceHash": "01536ebef516093003fadea351d95fa1d9c5627d3ec21b00ab8de027de2053bf",
+      "status": "approved",
+      "targetHash": "280fa7a441d2f200d9da89ec1949233e5d730ed852ce5de65cabbf2670d9957e"
     }
   },
   "text/01a34990504cee658629c26e858f4d61eaa04bb865225da689db0ae936fd6f46": {
@@ -877,6 +929,32 @@
       "targetHash": "4ed64c7f0dc98f4b251633f97ca468eb159eda67650c6314ecc8524ee5bd1690"
     }
   },
+  "text/0aace2adb0f97ef588acac2ee9920334bb0fcf1216c019b4da3651e8904e056f": {
+    "es": {
+      "reviewer": "Antigravity",
+      "sourceHash": "0aace2adb0f97ef588acac2ee9920334bb0fcf1216c019b4da3651e8904e056f",
+      "status": "approved",
+      "targetHash": "4fd671ce5a8ccf6896b1b50e84dd1da5559d7020e81b0eb333fc051f3db7f2ca"
+    },
+    "fr": {
+      "reviewer": "Antigravity",
+      "sourceHash": "0aace2adb0f97ef588acac2ee9920334bb0fcf1216c019b4da3651e8904e056f",
+      "status": "approved",
+      "targetHash": "5b4f486372d81de399d6857e7db58d8da30f217c90dfe17ef2b1318f0fe26bb2"
+    },
+    "it": {
+      "reviewer": "Antigravity",
+      "sourceHash": "0aace2adb0f97ef588acac2ee9920334bb0fcf1216c019b4da3651e8904e056f",
+      "status": "approved",
+      "targetHash": "c22d908d5ff7c630c16d5d18ab79dc84bccdf809f040f0ecf730effe7927b2fa"
+    },
+    "ja": {
+      "reviewer": "Antigravity",
+      "sourceHash": "0aace2adb0f97ef588acac2ee9920334bb0fcf1216c019b4da3651e8904e056f",
+      "status": "approved",
+      "targetHash": "2cd0646b5832299cdb91e78ce6d8c690e448bfbcf78f23efbca61935a014163b"
+    }
+  },
   "text/0ae96c6ba368dff27549ef1c234852487e85a649a80d2b1b9f8ff37e48877f37": {
     "es": {
       "reviewer": "ui-polish-review",
@@ -1149,6 +1227,32 @@
       "targetHash": "e30861d5be48eaac7b5a7c60ae1e31d82754138d637d328b0170c6473afcbd65"
     }
   },
+  "text/0c4598a69971a218938ce8287bdc3e835acf0f0429718f0f93ead317390f014b": {
+    "es": {
+      "reviewer": "Antigravity",
+      "sourceHash": "0c4598a69971a218938ce8287bdc3e835acf0f0429718f0f93ead317390f014b",
+      "status": "approved",
+      "targetHash": "ff37fca35449a8063906437b6ac9f746dadb1fb782ce7eeb54e8806e1ebae2f4"
+    },
+    "fr": {
+      "reviewer": "Antigravity",
+      "sourceHash": "0c4598a69971a218938ce8287bdc3e835acf0f0429718f0f93ead317390f014b",
+      "status": "approved",
+      "targetHash": "e391552a6fc86e25c457958899a13092d872c7756c9971e9c1c3d424d222840c"
+    },
+    "it": {
+      "reviewer": "Antigravity",
+      "sourceHash": "0c4598a69971a218938ce8287bdc3e835acf0f0429718f0f93ead317390f014b",
+      "status": "approved",
+      "targetHash": "0e55f7adc292f6445eaa4023ea605cee4fe1b4680958bf29a5902bf001bd36c5"
+    },
+    "ja": {
+      "reviewer": "Antigravity",
+      "sourceHash": "0c4598a69971a218938ce8287bdc3e835acf0f0429718f0f93ead317390f014b",
+      "status": "approved",
+      "targetHash": "d895f907522df39719014db33f73a9310d53ba3187c3318f0c2f4fd9fceb06d4"
+    }
+  },
   "text/0c4d7e3b07a6f93ad2503cd3b7adbb8dd851cfdfd2286a1dde3dc1b238ec8484": {
     "es": {
       "evaluator": "Apple Foundation Models (macOS 26.5.1)",
@@ -1203,6 +1307,32 @@
       "sourceHash": "0c793331f31f721c4578b1ca952bbc12d09e8d12f06963290e55496f8c4ed5fc",
       "status": "approved",
       "targetHash": "1d1cddb98d4980c9d21b60abce864119923553d8cd762214397bf748722e73a3"
+    }
+  },
+  "text/0d0416c6fff3459153163d224667d2b7052e3f0e950705a75327de82a9f7a1fa": {
+    "es": {
+      "reviewer": "Antigravity",
+      "sourceHash": "0d0416c6fff3459153163d224667d2b7052e3f0e950705a75327de82a9f7a1fa",
+      "status": "approved",
+      "targetHash": "ef1084c8d716a0ddaa261e6108e84bbea3dcf05f5256ea88f687778eccd30363"
+    },
+    "fr": {
+      "reviewer": "Antigravity",
+      "sourceHash": "0d0416c6fff3459153163d224667d2b7052e3f0e950705a75327de82a9f7a1fa",
+      "status": "approved",
+      "targetHash": "b68969c336c772debe25e1c1c0a225a5086a765f8909658804551d5271df6cfc"
+    },
+    "it": {
+      "reviewer": "Antigravity",
+      "sourceHash": "0d0416c6fff3459153163d224667d2b7052e3f0e950705a75327de82a9f7a1fa",
+      "status": "approved",
+      "targetHash": "9a7fde4ee19ceb32e35ff9ebfa97a1aa2dd01f34c0ece479d518061ae263a462"
+    },
+    "ja": {
+      "reviewer": "Antigravity",
+      "sourceHash": "0d0416c6fff3459153163d224667d2b7052e3f0e950705a75327de82a9f7a1fa",
+      "status": "approved",
+      "targetHash": "d71c61d8c828088c888301b3c443548fc3a0376db52d37542f91ab4640f6f2c0"
     }
   },
   "text/0e91610117029a62a478b7fa7df0b8598bebe3ab1e192d4b1882e310719c9671": {
@@ -1455,6 +1585,32 @@
       "translator": "gpt-6.3-astra"
     }
   },
+  "text/109236e9922fb22afc227b1051be1e0decb5589d838c5f86a9430afe6c1cf05f": {
+    "es": {
+      "reviewer": "Antigravity",
+      "sourceHash": "109236e9922fb22afc227b1051be1e0decb5589d838c5f86a9430afe6c1cf05f",
+      "status": "approved",
+      "targetHash": "8e2c3c92a86b8f4a85a28ea51559f27d7e761ccfadc056b25e481d6cc307581f"
+    },
+    "fr": {
+      "reviewer": "Antigravity",
+      "sourceHash": "109236e9922fb22afc227b1051be1e0decb5589d838c5f86a9430afe6c1cf05f",
+      "status": "approved",
+      "targetHash": "e5a7676160de6013d7dbdca54013a0dad61e6c1541665b141adef582ac437663"
+    },
+    "it": {
+      "reviewer": "Antigravity",
+      "sourceHash": "109236e9922fb22afc227b1051be1e0decb5589d838c5f86a9430afe6c1cf05f",
+      "status": "approved",
+      "targetHash": "2b6bfa611d507ba4850f5d9223ac22bea78b4244c1c67af464edf0d57834de93"
+    },
+    "ja": {
+      "reviewer": "Antigravity",
+      "sourceHash": "109236e9922fb22afc227b1051be1e0decb5589d838c5f86a9430afe6c1cf05f",
+      "status": "approved",
+      "targetHash": "a4c535c909165dc73a70667019e993c4afd6fd0fbe944e5c8c0adbc3f42d478a"
+    }
+  },
   "text/111e207b072e8abf4d20b403026b167fa875d590fb797031356ff7994ee81edd": {
     "es": {
       "reviewer": "Antigravity",
@@ -1537,6 +1693,32 @@
       "targetHash": "8e7ddbeee310a5a53a0888c8559776357674f5297cf60b1db9debd07af0efb1d"
     }
   },
+  "text/11b66cd3ca3224e4394d7e953e7fe25d198178250071965dc27c538c9685b807": {
+    "es": {
+      "reviewer": "Antigravity",
+      "sourceHash": "11b66cd3ca3224e4394d7e953e7fe25d198178250071965dc27c538c9685b807",
+      "status": "approved",
+      "targetHash": "b840ff4adecd2edc3034ebbaec6a832fd96ec14d32c7ab4250cd308f8cb87a72"
+    },
+    "fr": {
+      "reviewer": "Antigravity",
+      "sourceHash": "11b66cd3ca3224e4394d7e953e7fe25d198178250071965dc27c538c9685b807",
+      "status": "approved",
+      "targetHash": "5592f4bc2a347698c0f7560b094b240456fc7a2a37a9d7becc70fe813f8b9e47"
+    },
+    "it": {
+      "reviewer": "Antigravity",
+      "sourceHash": "11b66cd3ca3224e4394d7e953e7fe25d198178250071965dc27c538c9685b807",
+      "status": "approved",
+      "targetHash": "b6f1f3ca834ac39ed78c00c3c8ef70d2704dc54017683bbd0055d3d865631847"
+    },
+    "ja": {
+      "reviewer": "Antigravity",
+      "sourceHash": "11b66cd3ca3224e4394d7e953e7fe25d198178250071965dc27c538c9685b807",
+      "status": "approved",
+      "targetHash": "b594c04f031a97fc90d45028c1950c704d7de2b1f265b079e3977a186cba05c4"
+    }
+  },
   "text/11e6d7352ff776d81ce14cd427731f1c8c91d41482e96ba8b72a55814b1b149e": {
     "es": {
       "reviewer": "Antigravity",
@@ -1587,6 +1769,58 @@
       "sourceHash": "1257ac04471db97becf0cd70818dbd6e4437f11afefd321065f199a14d986cb9",
       "status": "approved",
       "targetHash": "8e7ddbeee310a5a53a0888c8559776357674f5297cf60b1db9debd07af0efb1d"
+    }
+  },
+  "text/12846fc6890ef147fc176eb7d6c9be246f01db8da9a905634094fb36a834fd23": {
+    "es": {
+      "reviewer": "Antigravity",
+      "sourceHash": "12846fc6890ef147fc176eb7d6c9be246f01db8da9a905634094fb36a834fd23",
+      "status": "approved",
+      "targetHash": "76da973c246384c960949acdb611689c437bca23fe32b14240468c7862e64d20"
+    },
+    "fr": {
+      "reviewer": "Antigravity",
+      "sourceHash": "12846fc6890ef147fc176eb7d6c9be246f01db8da9a905634094fb36a834fd23",
+      "status": "approved",
+      "targetHash": "a6e51ffd112aa95343a26f2c0b32b2368febb04c7b3f81ca4a7f4f88d36c910f"
+    },
+    "it": {
+      "reviewer": "Antigravity",
+      "sourceHash": "12846fc6890ef147fc176eb7d6c9be246f01db8da9a905634094fb36a834fd23",
+      "status": "approved",
+      "targetHash": "64481c4ae9e350692c60afecbcfeb955d43e1838b4486e32891c910f4b2a1d1d"
+    },
+    "ja": {
+      "reviewer": "Antigravity",
+      "sourceHash": "12846fc6890ef147fc176eb7d6c9be246f01db8da9a905634094fb36a834fd23",
+      "status": "approved",
+      "targetHash": "4f13908aa5d5ea763770dd595926595a273f8f5e805e6cefd92527b469f10200"
+    }
+  },
+  "text/128da1c570daaf42db1306568329194a57399c6bef4cba6c874242727ed676bc": {
+    "es": {
+      "reviewer": "Antigravity",
+      "sourceHash": "128da1c570daaf42db1306568329194a57399c6bef4cba6c874242727ed676bc",
+      "status": "approved",
+      "targetHash": "5f2348b431cd0d892fb8db891a72c08ff3594381b1da0865e9c5fb1f9d9f4a86"
+    },
+    "fr": {
+      "reviewer": "Antigravity",
+      "sourceHash": "128da1c570daaf42db1306568329194a57399c6bef4cba6c874242727ed676bc",
+      "status": "approved",
+      "targetHash": "3824693ea81faa2d6b27917ccdc6428232bbcfd9ffdea6a0b7ce2e44934ad458"
+    },
+    "it": {
+      "reviewer": "Antigravity",
+      "sourceHash": "128da1c570daaf42db1306568329194a57399c6bef4cba6c874242727ed676bc",
+      "status": "approved",
+      "targetHash": "f995e46c179fd6605e292f7442ae05a637baeb9fef5098d297bada90f36af076"
+    },
+    "ja": {
+      "reviewer": "Antigravity",
+      "sourceHash": "128da1c570daaf42db1306568329194a57399c6bef4cba6c874242727ed676bc",
+      "status": "approved",
+      "targetHash": "4eb6b1a207315ec17c29393e4f7d2786304660933430fd57f117c5355dfdfa44"
     }
   },
   "text/12b401f5aa17d1b075bb64cfedd37e09bd23b99d9f326dd923f4685e5a58bb86": {
@@ -1695,6 +1929,32 @@
       "status": "ai-reviewed",
       "targetHash": "6b4e6515ce23b5d5bfa76af5f05efa1bb730ae745fa6fd7b63b772b9a2419e8d",
       "translator": "gpt-6.3-astra"
+    }
+  },
+  "text/13774815555a2e58899302602c569f6d47fd97c53c80a0b46f27e2aa7ce5d466": {
+    "es": {
+      "reviewer": "Antigravity",
+      "sourceHash": "13774815555a2e58899302602c569f6d47fd97c53c80a0b46f27e2aa7ce5d466",
+      "status": "approved",
+      "targetHash": "f7eb3f85bdf1055bc174bd346ef121f96d84f063e8d7b0e419e4540743b0cf53"
+    },
+    "fr": {
+      "reviewer": "Antigravity",
+      "sourceHash": "13774815555a2e58899302602c569f6d47fd97c53c80a0b46f27e2aa7ce5d466",
+      "status": "approved",
+      "targetHash": "21404ec43717093b26544f0125888ba961af9120cfecea65b22e6c4b1984f6bf"
+    },
+    "it": {
+      "reviewer": "Antigravity",
+      "sourceHash": "13774815555a2e58899302602c569f6d47fd97c53c80a0b46f27e2aa7ce5d466",
+      "status": "approved",
+      "targetHash": "48882fd38e2000dd0e520415ee8dc9ae783d4416e0dd0cc6a44dc5afa144135f"
+    },
+    "ja": {
+      "reviewer": "Antigravity",
+      "sourceHash": "13774815555a2e58899302602c569f6d47fd97c53c80a0b46f27e2aa7ce5d466",
+      "status": "approved",
+      "targetHash": "3bcfdd361a5db876a6656b120db00379880a98949764a5826073313bdb2a5db7"
     }
   },
   "text/13931b6a1fd32f546d3b06535286b1a1b7ceacfc510ca484de5a485633ef29d5": {
@@ -1939,6 +2199,32 @@
       "targetHash": "828d4cec1f3c370d76b912ed6787626802f9c4839812798912fefe46eb79ab7d"
     }
   },
+  "text/1619a0e51fa4be43d552ff0372959c0353c54c709f952f37647e22b4bfce3140": {
+    "es": {
+      "reviewer": "Antigravity",
+      "sourceHash": "1619a0e51fa4be43d552ff0372959c0353c54c709f952f37647e22b4bfce3140",
+      "status": "approved",
+      "targetHash": "3685dcea7c76b465d39bc1fb329dfc2e063f923f80d5f63d4676e55b2a4f873e"
+    },
+    "fr": {
+      "reviewer": "Antigravity",
+      "sourceHash": "1619a0e51fa4be43d552ff0372959c0353c54c709f952f37647e22b4bfce3140",
+      "status": "approved",
+      "targetHash": "0ec316f5a70ae0be28696aa1317d3834348581e6775b3e33e41c869e52d10863"
+    },
+    "it": {
+      "reviewer": "Antigravity",
+      "sourceHash": "1619a0e51fa4be43d552ff0372959c0353c54c709f952f37647e22b4bfce3140",
+      "status": "approved",
+      "targetHash": "56fc13751e4fb4e769cfd7f9524c9df662a3e78925abeb5e0bc5d8af0f0adafb"
+    },
+    "ja": {
+      "reviewer": "Antigravity",
+      "sourceHash": "1619a0e51fa4be43d552ff0372959c0353c54c709f952f37647e22b4bfce3140",
+      "status": "approved",
+      "targetHash": "fc169c2ee2b7b368a3617afa6ba876cfe9a98ee026dee599bf4b93596e95e87b"
+    }
+  },
   "text/161abeb6fcd9f5ad1c06988f7e7329e6ef70645aa358936b4b02e6f979b6424a": {
     "es": {
       "evaluator": "Apple Foundation Models (macOS 26.5.1)",
@@ -2023,6 +2309,32 @@
       "sourceHash": "169e2f9560ffd2c246c1121d5cd11ecf7d510b30ebdbb9a01279af3c16e9e30d",
       "status": "approved",
       "targetHash": "939d7ad0a1881007ab9eb66042f8ed0ca217e5accc63ba4da2d1e483abc35b89"
+    }
+  },
+  "text/174f03dd59e54ccf5276a68aff91eb4dc08fdde1823e421d22a679eebfd17de3": {
+    "es": {
+      "reviewer": "Antigravity",
+      "sourceHash": "174f03dd59e54ccf5276a68aff91eb4dc08fdde1823e421d22a679eebfd17de3",
+      "status": "approved",
+      "targetHash": "b5446eb617e5afb448b2183cf04840a7d1f6394c990f99808dede6e5bc4e1249"
+    },
+    "fr": {
+      "reviewer": "Antigravity",
+      "sourceHash": "174f03dd59e54ccf5276a68aff91eb4dc08fdde1823e421d22a679eebfd17de3",
+      "status": "approved",
+      "targetHash": "a73c80b13a39409ac0b45ff001513312b93f772e54d31f8e986ef42624150003"
+    },
+    "it": {
+      "reviewer": "Antigravity",
+      "sourceHash": "174f03dd59e54ccf5276a68aff91eb4dc08fdde1823e421d22a679eebfd17de3",
+      "status": "approved",
+      "targetHash": "a39e7cc1722dba577d0102b41ea9f129274318a357612558597dd93ec3ab525f"
+    },
+    "ja": {
+      "reviewer": "Antigravity",
+      "sourceHash": "174f03dd59e54ccf5276a68aff91eb4dc08fdde1823e421d22a679eebfd17de3",
+      "status": "approved",
+      "targetHash": "e4a95ada34ab0b08fba7c5952672c175f1ab550ffecfe1b1784238fc7c001712"
     }
   },
   "text/17536d47b660d630e2a45837fe9a8798eb08f90ddc5fd487d53fcd5b0c52876b": {
@@ -2137,6 +2449,32 @@
       "targetHash": "a4d86ca0e30d47dce31387ddee5b7d7444bae0dedea065534754d9d3044ad893"
     }
   },
+  "text/190176592e66741e3804d1d2cdc67543d56bd7a57984ce9006c03a3b966e3383": {
+    "es": {
+      "reviewer": "Antigravity",
+      "sourceHash": "190176592e66741e3804d1d2cdc67543d56bd7a57984ce9006c03a3b966e3383",
+      "status": "approved",
+      "targetHash": "0e074bab0784ef586baaeaef8991eefb0b7170291a2c1d4907d93f4719169ac5"
+    },
+    "fr": {
+      "reviewer": "Antigravity",
+      "sourceHash": "190176592e66741e3804d1d2cdc67543d56bd7a57984ce9006c03a3b966e3383",
+      "status": "approved",
+      "targetHash": "be769b691557ba4788e1fc8dd740f56bb1a39f839a3c9f1191ff9222dfdc6a0e"
+    },
+    "it": {
+      "reviewer": "Antigravity",
+      "sourceHash": "190176592e66741e3804d1d2cdc67543d56bd7a57984ce9006c03a3b966e3383",
+      "status": "approved",
+      "targetHash": "ea02ebd058ccb1e79e2a9f1ac3e3b7d536ed7ad31574f6bc94b50812ebfee655"
+    },
+    "ja": {
+      "reviewer": "Antigravity",
+      "sourceHash": "190176592e66741e3804d1d2cdc67543d56bd7a57984ce9006c03a3b966e3383",
+      "status": "approved",
+      "targetHash": "e486f812f278c09e5fb8e4130433b8781f1c709e2b664f73d563b3ff6d883a36"
+    }
+  },
   "text/192d9af90d49ef7f22a43693a9bbee1442e636dce749dedf9338cac4c952d3f7": {
     "es": {
       "reviewer": "Antigravity",
@@ -2161,6 +2499,32 @@
       "sourceHash": "192d9af90d49ef7f22a43693a9bbee1442e636dce749dedf9338cac4c952d3f7",
       "status": "approved",
       "targetHash": "4a30af8e8884384c56c9f46271f63d39e719b2845e9652c4eff47673bb98b372"
+    }
+  },
+  "text/196a27768e213544ad505a0b46e05e2b9395b9b7487fee82f3ff547690eea4d9": {
+    "es": {
+      "reviewer": "Antigravity",
+      "sourceHash": "196a27768e213544ad505a0b46e05e2b9395b9b7487fee82f3ff547690eea4d9",
+      "status": "approved",
+      "targetHash": "b84e2e01dd2dd2c7d05fbfd76ade687222ed2e2d9b9895e18290e969cf18b71b"
+    },
+    "fr": {
+      "reviewer": "Antigravity",
+      "sourceHash": "196a27768e213544ad505a0b46e05e2b9395b9b7487fee82f3ff547690eea4d9",
+      "status": "approved",
+      "targetHash": "e73fd24ffb2d59c7b339c4cdd271680402484caf6b2ebe742584a1aa830dd720"
+    },
+    "it": {
+      "reviewer": "Antigravity",
+      "sourceHash": "196a27768e213544ad505a0b46e05e2b9395b9b7487fee82f3ff547690eea4d9",
+      "status": "approved",
+      "targetHash": "b5888dafa59422b12d85e7c2f9b12fb32ad26c682bd7f7f79c78db0ad33af63c"
+    },
+    "ja": {
+      "reviewer": "Antigravity",
+      "sourceHash": "196a27768e213544ad505a0b46e05e2b9395b9b7487fee82f3ff547690eea4d9",
+      "status": "approved",
+      "targetHash": "a7118fc01dc6f271e165f978a854f2e7fc9ab24f719dcc3c6e711ac71d076eef"
     }
   },
   "text/1990df2a6415a84a4768522ec66043368a54e5ed676a2973b7c16d820e7fb2ee": {
@@ -2267,6 +2631,32 @@
       "sourceHash": "19d3e8ba6e593f2b55cb4196a28137a55e8ada338dd328a5d656edacdf3f8b2a",
       "status": "approved",
       "targetHash": "19d3e8ba6e593f2b55cb4196a28137a55e8ada338dd328a5d656edacdf3f8b2a"
+    }
+  },
+  "text/1a54fda1437a9e7793af3aad7822bc5a4692dddf9aa9582bed28376ad61dec96": {
+    "es": {
+      "reviewer": "Antigravity",
+      "sourceHash": "1a54fda1437a9e7793af3aad7822bc5a4692dddf9aa9582bed28376ad61dec96",
+      "status": "approved",
+      "targetHash": "295fda2e04bc8cb2122acaee76a6db71a5c12018a1ab69068a179442cf23f6e3"
+    },
+    "fr": {
+      "reviewer": "Antigravity",
+      "sourceHash": "1a54fda1437a9e7793af3aad7822bc5a4692dddf9aa9582bed28376ad61dec96",
+      "status": "approved",
+      "targetHash": "d27b0593633bebd5ccb04e425bd6734f1789db297c7cd089ec103dfa92800803"
+    },
+    "it": {
+      "reviewer": "Antigravity",
+      "sourceHash": "1a54fda1437a9e7793af3aad7822bc5a4692dddf9aa9582bed28376ad61dec96",
+      "status": "approved",
+      "targetHash": "f87bfe2a0df8fb169d30c2c2f2335d5d274445bb3e55000b1c7b59f0e9e74647"
+    },
+    "ja": {
+      "reviewer": "Antigravity",
+      "sourceHash": "1a54fda1437a9e7793af3aad7822bc5a4692dddf9aa9582bed28376ad61dec96",
+      "status": "approved",
+      "targetHash": "b7af6267dbfe08d5b7ad9f804cb8dda8c4a57e1a97bbf11eab47be21ad004627"
     }
   },
   "text/1b18ebbc3f490c845c2ebeca8853fcc82daefc66068eb984a445f8b1b7068438": {
@@ -2393,6 +2783,32 @@
       "sourceHash": "1bed524ccb6adafa383c60dce9b8d8707b72df0794b5b000fccd869e073dd490",
       "status": "approved",
       "targetHash": "47a963364ae0449364d47269bff2636a30cbfb81e06bd1c590bcb8856d32b3c7"
+    }
+  },
+  "text/1cdaf544150f631c40670a085eef3f5ed54d4ad7cc5396dd03c5f8ec0b1cf77a": {
+    "es": {
+      "reviewer": "Antigravity",
+      "sourceHash": "1cdaf544150f631c40670a085eef3f5ed54d4ad7cc5396dd03c5f8ec0b1cf77a",
+      "status": "approved",
+      "targetHash": "1cdaf544150f631c40670a085eef3f5ed54d4ad7cc5396dd03c5f8ec0b1cf77a"
+    },
+    "fr": {
+      "reviewer": "Antigravity",
+      "sourceHash": "1cdaf544150f631c40670a085eef3f5ed54d4ad7cc5396dd03c5f8ec0b1cf77a",
+      "status": "approved",
+      "targetHash": "1cdaf544150f631c40670a085eef3f5ed54d4ad7cc5396dd03c5f8ec0b1cf77a"
+    },
+    "it": {
+      "reviewer": "Antigravity",
+      "sourceHash": "1cdaf544150f631c40670a085eef3f5ed54d4ad7cc5396dd03c5f8ec0b1cf77a",
+      "status": "approved",
+      "targetHash": "1cdaf544150f631c40670a085eef3f5ed54d4ad7cc5396dd03c5f8ec0b1cf77a"
+    },
+    "ja": {
+      "reviewer": "Antigravity",
+      "sourceHash": "1cdaf544150f631c40670a085eef3f5ed54d4ad7cc5396dd03c5f8ec0b1cf77a",
+      "status": "approved",
+      "targetHash": "c4ccba41d15b76b8aa465686b6ad0f2e2fbc8f4c5214dc952de5cb933f96bb11"
     }
   },
   "text/1cf4605e1aa2dc7a30e515fdf4caee28404a228d19c447ef64ec980c2ce69313": {
@@ -2615,6 +3031,32 @@
       "targetHash": "5f1e8a153fcf4b93d86d5c7ce5f8e4f3e5fbf354901d4bb91c640c0541938216"
     }
   },
+  "text/1f6fc0ac60e24c68fe33b395ee104e8cf1c17134d30a6cd65c784add18322be7": {
+    "es": {
+      "reviewer": "Antigravity",
+      "sourceHash": "1f6fc0ac60e24c68fe33b395ee104e8cf1c17134d30a6cd65c784add18322be7",
+      "status": "approved",
+      "targetHash": "7f84ee3ec5e6891ee1c39fe36d8c0b72098025777993dec7de80e269e48245c0"
+    },
+    "fr": {
+      "reviewer": "Antigravity",
+      "sourceHash": "1f6fc0ac60e24c68fe33b395ee104e8cf1c17134d30a6cd65c784add18322be7",
+      "status": "approved",
+      "targetHash": "ec1daf20ffb2aff6c74df92bd49a5ba23d24302abdaa5cef25279e3b244ff783"
+    },
+    "it": {
+      "reviewer": "Antigravity",
+      "sourceHash": "1f6fc0ac60e24c68fe33b395ee104e8cf1c17134d30a6cd65c784add18322be7",
+      "status": "approved",
+      "targetHash": "d13c1887b03f8a1385c487c46602ab307c4606d3c43e8012b07bb4092dd6a246"
+    },
+    "ja": {
+      "reviewer": "Antigravity",
+      "sourceHash": "1f6fc0ac60e24c68fe33b395ee104e8cf1c17134d30a6cd65c784add18322be7",
+      "status": "approved",
+      "targetHash": "b9abaa7c940e6a2e4c143d13cc8d3d6b42eb6904229ef579d2b5b2c7f482cd89"
+    }
+  },
   "text/1fffb20c7b7bd1f21c7b17ecd89959cf994765550bcb26dba238a6bb7d089c97": {
     "es": {
       "evaluator": "Apple Foundation Models (macOS 26.5.1)",
@@ -2643,6 +3085,32 @@
       "status": "ai-reviewed",
       "targetHash": "02c4215e85cdb52b3eae280c2091aa63f8a2bff23ed226785a445340046e7cf1",
       "translator": "gpt-6.3-astra"
+    }
+  },
+  "text/204978d88b49575b0c5676f0a9b92cb0f9fae34a4318224688fdf8812f0a2b48": {
+    "es": {
+      "reviewer": "Antigravity",
+      "sourceHash": "204978d88b49575b0c5676f0a9b92cb0f9fae34a4318224688fdf8812f0a2b48",
+      "status": "approved",
+      "targetHash": "f684f997388d7c695e85657ad998b6602399d8c12a87858710fef94c20179bd4"
+    },
+    "fr": {
+      "reviewer": "Antigravity",
+      "sourceHash": "204978d88b49575b0c5676f0a9b92cb0f9fae34a4318224688fdf8812f0a2b48",
+      "status": "approved",
+      "targetHash": "b9d8d568ed936379e5cf202a32eb50c824232c9e884486423e107870330d8618"
+    },
+    "it": {
+      "reviewer": "Antigravity",
+      "sourceHash": "204978d88b49575b0c5676f0a9b92cb0f9fae34a4318224688fdf8812f0a2b48",
+      "status": "approved",
+      "targetHash": "f2dc580bc7ed5d573bb7dc875eef97bef5a6aa6296397d5a290ed07fbff44a90"
+    },
+    "ja": {
+      "reviewer": "Antigravity",
+      "sourceHash": "204978d88b49575b0c5676f0a9b92cb0f9fae34a4318224688fdf8812f0a2b48",
+      "status": "approved",
+      "targetHash": "c4e2bb493ec2c80f511ce5873bfb61b0ae5a45d694ca7698db0ddcf4e076b592"
     }
   },
   "text/209eb9059fb880d788088e3efa7803dee91401c4f88e732f46f6a237dcd38429": {
@@ -2755,6 +3223,32 @@
       "sourceHash": "214453d90eb7b1f57c85a39eeae019cfe7f9e2013dc3ff55406c25f9dc2a07d4",
       "status": "approved",
       "targetHash": "01e2b8aeb02d09c545fcbece7a6126cddb00667960b64c82067ec110dddb34ab"
+    }
+  },
+  "text/2148342ac7a936363771d5d9bac5425c2a69df28ed5ca12c6b7f8cb808ca323d": {
+    "es": {
+      "reviewer": "Antigravity",
+      "sourceHash": "2148342ac7a936363771d5d9bac5425c2a69df28ed5ca12c6b7f8cb808ca323d",
+      "status": "approved",
+      "targetHash": "ddb445cb5bcecf35cf123177fbc241770fb188b4b7bb52f5b6fecd46509fe789"
+    },
+    "fr": {
+      "reviewer": "Antigravity",
+      "sourceHash": "2148342ac7a936363771d5d9bac5425c2a69df28ed5ca12c6b7f8cb808ca323d",
+      "status": "approved",
+      "targetHash": "643eb4f76beb11b6d3dbe3017eff5e8b20aa5bb75dce617d34c694309c1e33ce"
+    },
+    "it": {
+      "reviewer": "Antigravity",
+      "sourceHash": "2148342ac7a936363771d5d9bac5425c2a69df28ed5ca12c6b7f8cb808ca323d",
+      "status": "approved",
+      "targetHash": "875bce6c9ec956718613a507d24d1ee864955a14df1b2a3e8abb945cd1422a3a"
+    },
+    "ja": {
+      "reviewer": "Antigravity",
+      "sourceHash": "2148342ac7a936363771d5d9bac5425c2a69df28ed5ca12c6b7f8cb808ca323d",
+      "status": "approved",
+      "targetHash": "5657961f49410e1f543d02bfc9b206869d5b49a9facc95475738c45a1700c4fa"
     }
   },
   "text/217bc18df5645edee87d546f678a0095ae1d11352eb23829250eda44b43e3e2e": {
@@ -3089,6 +3583,58 @@
       "targetHash": "91cc86a30c2ac5a7d92e0aa16754ea646d4960c8eaf6167b61cd492aa07cb607"
     }
   },
+  "text/23a60f9292c8647277862419657eed325f999c69d433447eab1ad4dcdd0268c5": {
+    "es": {
+      "reviewer": "Antigravity",
+      "sourceHash": "23a60f9292c8647277862419657eed325f999c69d433447eab1ad4dcdd0268c5",
+      "status": "approved",
+      "targetHash": "38ec88c7ffa505afd7a55b2132493d8f59cc914eefb48901407d433263067d41"
+    },
+    "fr": {
+      "reviewer": "Antigravity",
+      "sourceHash": "23a60f9292c8647277862419657eed325f999c69d433447eab1ad4dcdd0268c5",
+      "status": "approved",
+      "targetHash": "6f301a6f127378d41a3675f698866541b6b189fc68474b96abeaa3f73ad03852"
+    },
+    "it": {
+      "reviewer": "Antigravity",
+      "sourceHash": "23a60f9292c8647277862419657eed325f999c69d433447eab1ad4dcdd0268c5",
+      "status": "approved",
+      "targetHash": "c1576c5ff4a5e53645b59718baa015b0ce1037e6e3ab1228f2e04b6145d531f7"
+    },
+    "ja": {
+      "reviewer": "Antigravity",
+      "sourceHash": "23a60f9292c8647277862419657eed325f999c69d433447eab1ad4dcdd0268c5",
+      "status": "approved",
+      "targetHash": "fe1cd5d131ddeb67da0f4310e5b0cfdfb3978ecc44fdaa775058198cd1cf0a1a"
+    }
+  },
+  "text/23d79a9004e1beb12034ce5be4db0d65769142a1c295801a53ed6b3e695ab21c": {
+    "es": {
+      "reviewer": "Antigravity",
+      "sourceHash": "23d79a9004e1beb12034ce5be4db0d65769142a1c295801a53ed6b3e695ab21c",
+      "status": "approved",
+      "targetHash": "5d5815f3597e28f49f52a5cc00bd918988843dd99ab5ac7e4fbb05415ee5f978"
+    },
+    "fr": {
+      "reviewer": "Antigravity",
+      "sourceHash": "23d79a9004e1beb12034ce5be4db0d65769142a1c295801a53ed6b3e695ab21c",
+      "status": "approved",
+      "targetHash": "13e074d9cff8fc0c57d5accd98e55190e6e1b569f50446dd0f2dfcb206b43de6"
+    },
+    "it": {
+      "reviewer": "Antigravity",
+      "sourceHash": "23d79a9004e1beb12034ce5be4db0d65769142a1c295801a53ed6b3e695ab21c",
+      "status": "approved",
+      "targetHash": "ef8fa1b2f5f31fd63ce86b7f4d70468ad326f8883d3bf67e4a5a3752aca212c1"
+    },
+    "ja": {
+      "reviewer": "Antigravity",
+      "sourceHash": "23d79a9004e1beb12034ce5be4db0d65769142a1c295801a53ed6b3e695ab21c",
+      "status": "approved",
+      "targetHash": "dc5e7c11e612d15992e9a5885d3d21dfe6f6e91d5b9056ad7e1df5adc82a78ac"
+    }
+  },
   "text/247fe353ff150ad739b1f08c689dfb0c9148b74a378a4691569497a071c083da": {
     "es": {
       "reviewer": "Antigravity",
@@ -3291,6 +3837,32 @@
       "translator": "existing guide catalog"
     }
   },
+  "text/2732beea4aeffe822ea6bbd4606d44710ca61caf4364013bf5912cc84d37bcaf": {
+    "es": {
+      "reviewer": "Antigravity",
+      "sourceHash": "2732beea4aeffe822ea6bbd4606d44710ca61caf4364013bf5912cc84d37bcaf",
+      "status": "approved",
+      "targetHash": "6f602015a47fd2aa0a0b340c3756d57693225151053bc57e83497d95d8e4c3cd"
+    },
+    "fr": {
+      "reviewer": "Antigravity",
+      "sourceHash": "2732beea4aeffe822ea6bbd4606d44710ca61caf4364013bf5912cc84d37bcaf",
+      "status": "approved",
+      "targetHash": "9ffdd6f05645a053fd67b68d8c574ae6607f465783e04d165e05e08e58f7a8ed"
+    },
+    "it": {
+      "reviewer": "Antigravity",
+      "sourceHash": "2732beea4aeffe822ea6bbd4606d44710ca61caf4364013bf5912cc84d37bcaf",
+      "status": "approved",
+      "targetHash": "bb57d19f13fb118ca58414d71fa8e71a5b156c167dfc9f371ed8d0ab50bf36de"
+    },
+    "ja": {
+      "reviewer": "Antigravity",
+      "sourceHash": "2732beea4aeffe822ea6bbd4606d44710ca61caf4364013bf5912cc84d37bcaf",
+      "status": "approved",
+      "targetHash": "8144ebe22f9a076b69651cb5c57d96d06ae93677627b20746e7411a748dfe68e"
+    }
+  },
   "text/27b1d1827f76bd7987fddc828042770448884f6c19a2e6f86830ed368a5646aa": {
     "es": {
       "reviewer": "Antigravity",
@@ -3315,6 +3887,58 @@
       "sourceHash": "27b1d1827f76bd7987fddc828042770448884f6c19a2e6f86830ed368a5646aa",
       "status": "approved",
       "targetHash": "c47cd60a95563c49c299d926e06e865cb7a598bce5a47feaae5cec3f7b5a8ecb"
+    }
+  },
+  "text/27b58b10cf32688ef32f4584a7be1a01d14cc0c6e72d8dcd65670999dbe58f49": {
+    "es": {
+      "reviewer": "Antigravity",
+      "sourceHash": "27b58b10cf32688ef32f4584a7be1a01d14cc0c6e72d8dcd65670999dbe58f49",
+      "status": "approved",
+      "targetHash": "08b376635376cb79d5dd782e3feed1c68116290354ed2c2367edbc32583c7e36"
+    },
+    "fr": {
+      "reviewer": "Antigravity",
+      "sourceHash": "27b58b10cf32688ef32f4584a7be1a01d14cc0c6e72d8dcd65670999dbe58f49",
+      "status": "approved",
+      "targetHash": "e336f259cf3f6940d62edc7bfdbed2efd8abf6de3bf0b11616fc3ba2036d9c7f"
+    },
+    "it": {
+      "reviewer": "Antigravity",
+      "sourceHash": "27b58b10cf32688ef32f4584a7be1a01d14cc0c6e72d8dcd65670999dbe58f49",
+      "status": "approved",
+      "targetHash": "d9aaf804165fcc710ab8de9b1d48904d68e8c54380ce43a1c5bbb6fa4b204a07"
+    },
+    "ja": {
+      "reviewer": "Antigravity",
+      "sourceHash": "27b58b10cf32688ef32f4584a7be1a01d14cc0c6e72d8dcd65670999dbe58f49",
+      "status": "approved",
+      "targetHash": "cab3ed0c1dc4d0b45dfc92ee7e04ef0f839642b379e44ac18062950b2016b1a7"
+    }
+  },
+  "text/27cf1792f7bb4da955117bb4a15cb33f4e4705984cacfac9055a2884b061e4e1": {
+    "es": {
+      "reviewer": "Antigravity",
+      "sourceHash": "27cf1792f7bb4da955117bb4a15cb33f4e4705984cacfac9055a2884b061e4e1",
+      "status": "approved",
+      "targetHash": "ea48678de6b96c251d02fc33c34f80481a2de29aecdb310aafedfbcb747dd7ec"
+    },
+    "fr": {
+      "reviewer": "Antigravity",
+      "sourceHash": "27cf1792f7bb4da955117bb4a15cb33f4e4705984cacfac9055a2884b061e4e1",
+      "status": "approved",
+      "targetHash": "98d9f76da62a9b1cb9b379eda7cc2e0fb09bf5f565c9d7776ead2b8515ea1a9e"
+    },
+    "it": {
+      "reviewer": "Antigravity",
+      "sourceHash": "27cf1792f7bb4da955117bb4a15cb33f4e4705984cacfac9055a2884b061e4e1",
+      "status": "approved",
+      "targetHash": "57434a85ba8220ccae59e67c0ff4306c1a2f947ba239ae5c7817f54b4235e12f"
+    },
+    "ja": {
+      "reviewer": "Antigravity",
+      "sourceHash": "27cf1792f7bb4da955117bb4a15cb33f4e4705984cacfac9055a2884b061e4e1",
+      "status": "approved",
+      "targetHash": "3d60fd17936366cd8aecbc63fbd11ecba77a6567ac46e208d69589f1abbe1c3d"
     }
   },
   "text/27dd662347f7d4cef044015fa7fea95c149258b0f63e74ac58137c3027ce3a86": {
@@ -3345,6 +3969,32 @@
       "status": "ai-reviewed",
       "targetHash": "eea034e0700d75d7c35a0fb3c6dbfa3b08ec60d1ff22849d3a68d20342c454a0",
       "translator": "gpt-6.3-astra"
+    }
+  },
+  "text/281220271c7da8965904b9ef0d4e3e9b9c02afb3e89c5cf24e38530b75d61de7": {
+    "es": {
+      "reviewer": "Antigravity",
+      "sourceHash": "281220271c7da8965904b9ef0d4e3e9b9c02afb3e89c5cf24e38530b75d61de7",
+      "status": "approved",
+      "targetHash": "321703664ce80af0390c3825427a68416746a78915848a0282238f9fbf900e15"
+    },
+    "fr": {
+      "reviewer": "Antigravity",
+      "sourceHash": "281220271c7da8965904b9ef0d4e3e9b9c02afb3e89c5cf24e38530b75d61de7",
+      "status": "approved",
+      "targetHash": "f7c4c443f09c8c943844a60b693bab42c67de6a48135f9aa0a7710e97d5f7097"
+    },
+    "it": {
+      "reviewer": "Antigravity",
+      "sourceHash": "281220271c7da8965904b9ef0d4e3e9b9c02afb3e89c5cf24e38530b75d61de7",
+      "status": "approved",
+      "targetHash": "516c8f9f9c81623565f06b9030580285b0498a7a522599be118ecab97abb45ad"
+    },
+    "ja": {
+      "reviewer": "Antigravity",
+      "sourceHash": "281220271c7da8965904b9ef0d4e3e9b9c02afb3e89c5cf24e38530b75d61de7",
+      "status": "approved",
+      "targetHash": "09d632733f470bc2de435b7c0c82c2d29327798e1077bd9e1ec3485db24be803"
     }
   },
   "text/283e91eb85d58ffc2ad922884b644c41b54140660f6d1fda3c403d543eedd839": {
@@ -3449,6 +4099,32 @@
       "translator": "gpt-6.3-astra"
     }
   },
+  "text/2a55a8760465f9e0a5f7ad78e2bece517306dbf8893d397e87b6d4d9c8e4b6c7": {
+    "es": {
+      "reviewer": "Antigravity",
+      "sourceHash": "2a55a8760465f9e0a5f7ad78e2bece517306dbf8893d397e87b6d4d9c8e4b6c7",
+      "status": "approved",
+      "targetHash": "606484b2d3bf5628b4114a831d66a1c18510dc6fa494fb852dc8287fd063b8ec"
+    },
+    "fr": {
+      "reviewer": "Antigravity",
+      "sourceHash": "2a55a8760465f9e0a5f7ad78e2bece517306dbf8893d397e87b6d4d9c8e4b6c7",
+      "status": "approved",
+      "targetHash": "687ecf1111c5e4f7e2c8970f46ca63cc87e40a5b8243c85195b51fb3393d0d3b"
+    },
+    "it": {
+      "reviewer": "Antigravity",
+      "sourceHash": "2a55a8760465f9e0a5f7ad78e2bece517306dbf8893d397e87b6d4d9c8e4b6c7",
+      "status": "approved",
+      "targetHash": "a6b348aa6dec4d765834e6b71a50715052e169bc41583ff39de43f0519528ccc"
+    },
+    "ja": {
+      "reviewer": "Antigravity",
+      "sourceHash": "2a55a8760465f9e0a5f7ad78e2bece517306dbf8893d397e87b6d4d9c8e4b6c7",
+      "status": "approved",
+      "targetHash": "9e883f97a9819188e3c1f577ffd5d72d739e6a18cf165b37b7682119f8bfcdfd"
+    }
+  },
   "text/2a5a4e0fdb7be5b0d0e63c3b383c277e33a9dc7d24bbddcb56a47d05980400d4": {
     "es": {
       "evaluator": "Apple Foundation Models (macOS 26.5.1)",
@@ -3479,6 +4155,32 @@
       "translator": "gpt-6.3-astra"
     }
   },
+  "text/2a5aa85d864878edf624186b2a267fe1c54ae23c7ac2647ac32738f90864fafa": {
+    "es": {
+      "reviewer": "Antigravity",
+      "sourceHash": "2a5aa85d864878edf624186b2a267fe1c54ae23c7ac2647ac32738f90864fafa",
+      "status": "approved",
+      "targetHash": "d4209469217dc6bee196311f370a12a68906fb1c2ef94970ab654d7ae108d953"
+    },
+    "fr": {
+      "reviewer": "Antigravity",
+      "sourceHash": "2a5aa85d864878edf624186b2a267fe1c54ae23c7ac2647ac32738f90864fafa",
+      "status": "approved",
+      "targetHash": "a24f7b095149382ba9ddfe11e690c2048f80ba2a9d8196d3f3cc39513200d2e9"
+    },
+    "it": {
+      "reviewer": "Antigravity",
+      "sourceHash": "2a5aa85d864878edf624186b2a267fe1c54ae23c7ac2647ac32738f90864fafa",
+      "status": "approved",
+      "targetHash": "32fa5ddd89f7b7726060e603f51898d5424bf4f76ba959d97142fd5a4f898c85"
+    },
+    "ja": {
+      "reviewer": "Antigravity",
+      "sourceHash": "2a5aa85d864878edf624186b2a267fe1c54ae23c7ac2647ac32738f90864fafa",
+      "status": "approved",
+      "targetHash": "03d3ed4c718f4bd2226733e0a31f072393be602f0d13488a1430ee2f7ba35bf0"
+    }
+  },
   "text/2a6b24ad287220345e96eb8021fe29d42b0785766c8df658827e7251da2d36dc": {
     "es": {
       "reviewer": "Antigravity",
@@ -3503,6 +4205,32 @@
       "sourceHash": "2a6b24ad287220345e96eb8021fe29d42b0785766c8df658827e7251da2d36dc",
       "status": "approved",
       "targetHash": "bbbf41ef1055e5758faaf7d13d12511e017d2145001f726c603a22be1df80f61"
+    }
+  },
+  "text/2a868672c603a3905633252d0bf4acfd84e74c915e5534778ca67c752312e010": {
+    "es": {
+      "reviewer": "Antigravity",
+      "sourceHash": "2a868672c603a3905633252d0bf4acfd84e74c915e5534778ca67c752312e010",
+      "status": "approved",
+      "targetHash": "529c0a782eb0899fcc81ffc728925dd5948eda0b0fc99a5933b4babd94f9d057"
+    },
+    "fr": {
+      "reviewer": "Antigravity",
+      "sourceHash": "2a868672c603a3905633252d0bf4acfd84e74c915e5534778ca67c752312e010",
+      "status": "approved",
+      "targetHash": "56d1090f8729a7e418f72202d58503eab0b414c3a5934a4d45779fc862ea36d0"
+    },
+    "it": {
+      "reviewer": "Antigravity",
+      "sourceHash": "2a868672c603a3905633252d0bf4acfd84e74c915e5534778ca67c752312e010",
+      "status": "approved",
+      "targetHash": "30e0bc43b0efd9b5625b8fb715cb5aad24a69feae605c55ee14d10328723e397"
+    },
+    "ja": {
+      "reviewer": "Antigravity",
+      "sourceHash": "2a868672c603a3905633252d0bf4acfd84e74c915e5534778ca67c752312e010",
+      "status": "approved",
+      "targetHash": "cdaaa361877cc9bb20724a197ea25b81e4cb53392c2376e038865b12bd5d0814"
     }
   },
   "text/2a9e6b0af0a570e9cccb3c484f95ae55a9133a0ce1ad5e6e935ecfddd80e8e05": {
@@ -3563,6 +4291,32 @@
       "status": "ai-reviewed",
       "targetHash": "b68c8a6b0d77d9148b64e869ec884d597c7571b34a8939fc7fcee88d83cd8b2e",
       "translator": "gpt-6.3-astra"
+    }
+  },
+  "text/2b45618ba8d680006cc1a94751b835e9c42b386e72d2ac4880322680e3fa1774": {
+    "es": {
+      "reviewer": "Antigravity",
+      "sourceHash": "2b45618ba8d680006cc1a94751b835e9c42b386e72d2ac4880322680e3fa1774",
+      "status": "approved",
+      "targetHash": "ca9aed600c3de1bae783b5ea6324ce6344cea70522a67635b6348088608a67d0"
+    },
+    "fr": {
+      "reviewer": "Antigravity",
+      "sourceHash": "2b45618ba8d680006cc1a94751b835e9c42b386e72d2ac4880322680e3fa1774",
+      "status": "approved",
+      "targetHash": "2b04a233acf8643ee0644e1479340f4b7121803b521e178ba7535305ca2b1656"
+    },
+    "it": {
+      "reviewer": "Antigravity",
+      "sourceHash": "2b45618ba8d680006cc1a94751b835e9c42b386e72d2ac4880322680e3fa1774",
+      "status": "approved",
+      "targetHash": "db35d0d5bb8d664b3c80ab77107a415f648c6a2001ca0d4dc1ea192c6a01845b"
+    },
+    "ja": {
+      "reviewer": "Antigravity",
+      "sourceHash": "2b45618ba8d680006cc1a94751b835e9c42b386e72d2ac4880322680e3fa1774",
+      "status": "approved",
+      "targetHash": "a48e7d422e315d7fddd3ed7572dcd672bfbbeef97d38f38121cd57b6e3298f92"
     }
   },
   "text/2b5126ec24dee685565713803dadcc97cbc00584aded9126c0d48ccf54a4296a": {
@@ -3655,6 +4409,32 @@
       "targetHash": "2c81cb0f98385bcd34cb5b57c951744a54475f46b2338c11c068810548980a19"
     }
   },
+  "text/2c8ab147e8e6ae7d49866c8e02b4127c785a68c5cba163529cd540842c3741cf": {
+    "es": {
+      "reviewer": "Antigravity",
+      "sourceHash": "2c8ab147e8e6ae7d49866c8e02b4127c785a68c5cba163529cd540842c3741cf",
+      "status": "approved",
+      "targetHash": "68e2d9c5fd80cd5a2e1dbbe5e748e6792c170b73dc096c358569bd53056c0cf9"
+    },
+    "fr": {
+      "reviewer": "Antigravity",
+      "sourceHash": "2c8ab147e8e6ae7d49866c8e02b4127c785a68c5cba163529cd540842c3741cf",
+      "status": "approved",
+      "targetHash": "18564db180221559180b91c8646c7cf2115ad9e58498bd38c70c1aa5c2f2c58f"
+    },
+    "it": {
+      "reviewer": "Antigravity",
+      "sourceHash": "2c8ab147e8e6ae7d49866c8e02b4127c785a68c5cba163529cd540842c3741cf",
+      "status": "approved",
+      "targetHash": "2370dfdf8f9fa85a1d34f4ff1908500a3e2d0cbe1bc83d33b4658298943b40e6"
+    },
+    "ja": {
+      "reviewer": "Antigravity",
+      "sourceHash": "2c8ab147e8e6ae7d49866c8e02b4127c785a68c5cba163529cd540842c3741cf",
+      "status": "approved",
+      "targetHash": "be614f64e977d2b01223ce4a8b2c6319a543076d16ed29bb3da7925a09a2e23f"
+    }
+  },
   "text/2cf0f0a87a33701dc955898404c8db4efb26418a85946c8b1dd9847e97bb39ca": {
     "es": {
       "evaluator": "Apple Foundation Models (macOS 26.5.1)",
@@ -3685,6 +4465,32 @@
       "translator": "gpt-6.3-astra"
     }
   },
+  "text/2d6b5b76fd5724aa3fa5561044687bce4c6602d62bb793b6688d2ba40127e437": {
+    "es": {
+      "reviewer": "Antigravity",
+      "sourceHash": "2d6b5b76fd5724aa3fa5561044687bce4c6602d62bb793b6688d2ba40127e437",
+      "status": "approved",
+      "targetHash": "1b3a04f6d86a6cf9c804ea078d3c9458002d75a6805af60fe3dadbabe5953e66"
+    },
+    "fr": {
+      "reviewer": "Antigravity",
+      "sourceHash": "2d6b5b76fd5724aa3fa5561044687bce4c6602d62bb793b6688d2ba40127e437",
+      "status": "approved",
+      "targetHash": "e44f7bc3106445c7368d0595782c17419b4b91da327269063d0dd28713d1f7f4"
+    },
+    "it": {
+      "reviewer": "Antigravity",
+      "sourceHash": "2d6b5b76fd5724aa3fa5561044687bce4c6602d62bb793b6688d2ba40127e437",
+      "status": "approved",
+      "targetHash": "99217865510acfcaee3d604f4aa0a429d4e65c5095ba152354a51045ac483b2e"
+    },
+    "ja": {
+      "reviewer": "Antigravity",
+      "sourceHash": "2d6b5b76fd5724aa3fa5561044687bce4c6602d62bb793b6688d2ba40127e437",
+      "status": "approved",
+      "targetHash": "65385bc1e9c30477097ec4e8c467c13337c465c0f8564f47cfc2e4de1a4e6365"
+    }
+  },
   "text/2d963a88ff0cb376af1b955b6c5a8b4617cd7b6047d7becbee3cd8af90751341": {
     "es": {
       "evaluator": "Apple Foundation Models (macOS 26.5.1)",
@@ -3713,6 +4519,32 @@
       "status": "ai-reviewed",
       "targetHash": "9e57f456cddd1d5d20b5df373eed743fef66416b212c6eb177ddd0bbb456348f",
       "translator": "gpt-6.3-astra"
+    }
+  },
+  "text/2dfa693c7341236db453cac7805c8461690a2601d4e7caf755a16487b496d75c": {
+    "es": {
+      "reviewer": "Antigravity",
+      "sourceHash": "2dfa693c7341236db453cac7805c8461690a2601d4e7caf755a16487b496d75c",
+      "status": "approved",
+      "targetHash": "18b211a9398d44c1bc389acde9f3da2d2efb48267d9453c7cf17a651eb94066b"
+    },
+    "fr": {
+      "reviewer": "Antigravity",
+      "sourceHash": "2dfa693c7341236db453cac7805c8461690a2601d4e7caf755a16487b496d75c",
+      "status": "approved",
+      "targetHash": "6d81bd8bcb70a2afdff0a72bb86b237fb8bddbc4af2ed3765b17b1977d33e870"
+    },
+    "it": {
+      "reviewer": "Antigravity",
+      "sourceHash": "2dfa693c7341236db453cac7805c8461690a2601d4e7caf755a16487b496d75c",
+      "status": "approved",
+      "targetHash": "b1fb1e27455d97a8f2daca91acce0f5775ef1b4e449d7164a0599c151a7dfda4"
+    },
+    "ja": {
+      "reviewer": "Antigravity",
+      "sourceHash": "2dfa693c7341236db453cac7805c8461690a2601d4e7caf755a16487b496d75c",
+      "status": "approved",
+      "targetHash": "c54ee95d4626dfde2cd164dcea292f3efedc4b18e9a7797ab46b44d813d55a54"
     }
   },
   "text/2e33e7ea7bb5c432d70a884e0c41b8ff71a398607de0baf1dee6cf9205550ca1": {
@@ -3829,6 +4661,32 @@
       "status": "ai-reviewed",
       "targetHash": "cdfa5764050f6c68b37cf4aa819f89c2ee0851bb855257856d48ffa417575c8e",
       "translator": "gpt-6.3-astra"
+    }
+  },
+  "text/2ebb4ef16b46c41490502226befbbc0013f28eac210cb4ad4855d371258ff917": {
+    "es": {
+      "reviewer": "Antigravity",
+      "sourceHash": "2ebb4ef16b46c41490502226befbbc0013f28eac210cb4ad4855d371258ff917",
+      "status": "approved",
+      "targetHash": "b686393679aa13505ee65023c0ec487867955a067b8f2d564938d2edce3bb146"
+    },
+    "fr": {
+      "reviewer": "Antigravity",
+      "sourceHash": "2ebb4ef16b46c41490502226befbbc0013f28eac210cb4ad4855d371258ff917",
+      "status": "approved",
+      "targetHash": "8aa47f46f85a709076cba9121d831e8c95e6a58ca037a4730c35ce2a132930a8"
+    },
+    "it": {
+      "reviewer": "Antigravity",
+      "sourceHash": "2ebb4ef16b46c41490502226befbbc0013f28eac210cb4ad4855d371258ff917",
+      "status": "approved",
+      "targetHash": "21fc80de459dbbd75e54d4e503b737056b61e560e7e9487278a1819f8a3bdbf7"
+    },
+    "ja": {
+      "reviewer": "Antigravity",
+      "sourceHash": "2ebb4ef16b46c41490502226befbbc0013f28eac210cb4ad4855d371258ff917",
+      "status": "approved",
+      "targetHash": "d2dfba38d661555f6d40e8498e95e30ef5dc36b8b2b4a9f8ed9b62e11e80a8bf"
     }
   },
   "text/2ebcffefff2ea6e01bc84727e08c360ffb77f09005ec8fa9385c1e68c2faa78a": {
@@ -4097,6 +4955,58 @@
       "targetHash": "a4a9db94c6768f09cd194ceed31062b56941ccad0033502b260bf34a29d09527"
     }
   },
+  "text/3159dd9ebba0f916fbb2bb9f80d1043885c223bb660a721c53417b1ef4e83adc": {
+    "es": {
+      "reviewer": "Antigravity",
+      "sourceHash": "3159dd9ebba0f916fbb2bb9f80d1043885c223bb660a721c53417b1ef4e83adc",
+      "status": "approved",
+      "targetHash": "0b86a8f1cdc13764ecf20a5e048935fe6f987b33f310edcfd817da637470e6b4"
+    },
+    "fr": {
+      "reviewer": "Antigravity",
+      "sourceHash": "3159dd9ebba0f916fbb2bb9f80d1043885c223bb660a721c53417b1ef4e83adc",
+      "status": "approved",
+      "targetHash": "eb589fdc6593e1e2c907ba7980a5e69b496a5b7fd1846884a062cc950444fec8"
+    },
+    "it": {
+      "reviewer": "Antigravity",
+      "sourceHash": "3159dd9ebba0f916fbb2bb9f80d1043885c223bb660a721c53417b1ef4e83adc",
+      "status": "approved",
+      "targetHash": "bcd32fe59ed16c00b851dd1561b1538e3d0398955385b68369fc769736752a1e"
+    },
+    "ja": {
+      "reviewer": "Antigravity",
+      "sourceHash": "3159dd9ebba0f916fbb2bb9f80d1043885c223bb660a721c53417b1ef4e83adc",
+      "status": "approved",
+      "targetHash": "3736937401150e41e2175f06d18a10ade97c59a1678eb24f60d6d438a0f497ba"
+    }
+  },
+  "text/31b55c9cd6dfec4994679675f8971947985a1e3c3459f3d7ae99560caa97f440": {
+    "es": {
+      "reviewer": "Antigravity",
+      "sourceHash": "31b55c9cd6dfec4994679675f8971947985a1e3c3459f3d7ae99560caa97f440",
+      "status": "approved",
+      "targetHash": "669a5314663a63bb39526b0f8854db1555e9a1169523423db6603588695bbb2a"
+    },
+    "fr": {
+      "reviewer": "Antigravity",
+      "sourceHash": "31b55c9cd6dfec4994679675f8971947985a1e3c3459f3d7ae99560caa97f440",
+      "status": "approved",
+      "targetHash": "0afc1ff2d6a2115ba7ac36e471122b057ae1fc525d3db4c4fe9655cf9fd2033b"
+    },
+    "it": {
+      "reviewer": "Antigravity",
+      "sourceHash": "31b55c9cd6dfec4994679675f8971947985a1e3c3459f3d7ae99560caa97f440",
+      "status": "approved",
+      "targetHash": "518fd98cb9009a37a6ba36bf26f1a426f5c1ee84f595ab4e864e2e61e8aa76d2"
+    },
+    "ja": {
+      "reviewer": "Antigravity",
+      "sourceHash": "31b55c9cd6dfec4994679675f8971947985a1e3c3459f3d7ae99560caa97f440",
+      "status": "approved",
+      "targetHash": "34a97d1eefe163892d6825ae745cd5c1878452bcfba350c95f250241a2dc846a"
+    }
+  },
   "text/31df4fe0c4e1ea550a2ad1fac1cee672070f23969252f560f126f6e91a7e9418": {
     "es": {
       "reviewer": "Antigravity",
@@ -4171,6 +5081,32 @@
       "status": "ai-reviewed",
       "targetHash": "d800687c94fabfbba533df8dad89a5f05c259442ca5a19951286dc719fc2a7f9",
       "translator": "gpt-6.3-astra"
+    }
+  },
+  "text/323ebbb92c147123e76e377f1bc287e8d3385ba890bcffd4babe27f02db2a638": {
+    "es": {
+      "reviewer": "Antigravity",
+      "sourceHash": "323ebbb92c147123e76e377f1bc287e8d3385ba890bcffd4babe27f02db2a638",
+      "status": "approved",
+      "targetHash": "a2101a1c9d1c37b2ba712e2560378083684ce1ecdeda900d734585629ee28aa2"
+    },
+    "fr": {
+      "reviewer": "Antigravity",
+      "sourceHash": "323ebbb92c147123e76e377f1bc287e8d3385ba890bcffd4babe27f02db2a638",
+      "status": "approved",
+      "targetHash": "fa0f5ed3bdebb10d3fc692a5715c73bc711d2b12daa02d0d40a26a221c833730"
+    },
+    "it": {
+      "reviewer": "Antigravity",
+      "sourceHash": "323ebbb92c147123e76e377f1bc287e8d3385ba890bcffd4babe27f02db2a638",
+      "status": "approved",
+      "targetHash": "17e9c024e5ce473f28015829656e910dbcb564cc0d2909576fc3fe8dc6cd2a69"
+    },
+    "ja": {
+      "reviewer": "Antigravity",
+      "sourceHash": "323ebbb92c147123e76e377f1bc287e8d3385ba890bcffd4babe27f02db2a638",
+      "status": "approved",
+      "targetHash": "6a98534d73d36d5fcdad0228dc18ac0cf88ff52716df9dbe009f0c889bab877a"
     }
   },
   "text/324d14c1e413f7bd4c65625a395b5d1e6107efc4dd89b4c5d405cc6de003d73f": {
@@ -4509,6 +5445,32 @@
       "targetHash": "35afba6966b72131ecdc2b6f3f25865daa10d9e960bed2ffc8542d6903ef88ab"
     }
   },
+  "text/35dff20a97153b5bb3975bf905121b22982aa9740a062aef5be132178c96b381": {
+    "es": {
+      "reviewer": "Antigravity",
+      "sourceHash": "35dff20a97153b5bb3975bf905121b22982aa9740a062aef5be132178c96b381",
+      "status": "approved",
+      "targetHash": "8173419cb9746eef6aa35e2b80ad7cee0d170be85d63451f7702423337e90e6b"
+    },
+    "fr": {
+      "reviewer": "Antigravity",
+      "sourceHash": "35dff20a97153b5bb3975bf905121b22982aa9740a062aef5be132178c96b381",
+      "status": "approved",
+      "targetHash": "d6dd5da5b20419f20488ddb0f45db8e51c71999b23b3800c9f589c48c3350b16"
+    },
+    "it": {
+      "reviewer": "Antigravity",
+      "sourceHash": "35dff20a97153b5bb3975bf905121b22982aa9740a062aef5be132178c96b381",
+      "status": "approved",
+      "targetHash": "b05e726da70f5eca094c60f2cc156005446b8a63ea0bdfb3f4865bb5c88ccc08"
+    },
+    "ja": {
+      "reviewer": "Antigravity",
+      "sourceHash": "35dff20a97153b5bb3975bf905121b22982aa9740a062aef5be132178c96b381",
+      "status": "approved",
+      "targetHash": "79da576583f8ee81d6a3f715106dfbae63705063bb991be15786acf40210be49"
+    }
+  },
   "text/35f9896e9461c34ecced23977e78fc90b58447df64c5d30eeb4dadfd4bf44805": {
     "es": {
       "reviewer": "Antigravity",
@@ -4619,6 +5581,32 @@
       "status": "ai-reviewed",
       "targetHash": "116a14b2c70461472b549b64515d7ff904af82114ffdfbe7fc328c166b059e36",
       "translator": "gpt-6.3-astra"
+    }
+  },
+  "text/380321e1a92582c5483e1444645d38295a6a01f2065dcc6a2d2b9c58d60234a5": {
+    "es": {
+      "reviewer": "Antigravity",
+      "sourceHash": "380321e1a92582c5483e1444645d38295a6a01f2065dcc6a2d2b9c58d60234a5",
+      "status": "approved",
+      "targetHash": "59b637e3450f729de8c9c4460af9d10cfdd567f006edc76cda187d9d9232a9f2"
+    },
+    "fr": {
+      "reviewer": "Antigravity",
+      "sourceHash": "380321e1a92582c5483e1444645d38295a6a01f2065dcc6a2d2b9c58d60234a5",
+      "status": "approved",
+      "targetHash": "9d4f2ab76d200efb7cc72e278974be9cb67750690b379b62e91eea6da679626e"
+    },
+    "it": {
+      "reviewer": "Antigravity",
+      "sourceHash": "380321e1a92582c5483e1444645d38295a6a01f2065dcc6a2d2b9c58d60234a5",
+      "status": "approved",
+      "targetHash": "143a72fbe53de5d78b1ae49b31f207d19aeb7fda776365efa31167b80959af89"
+    },
+    "ja": {
+      "reviewer": "Antigravity",
+      "sourceHash": "380321e1a92582c5483e1444645d38295a6a01f2065dcc6a2d2b9c58d60234a5",
+      "status": "approved",
+      "targetHash": "ed902bf8d45e016a3e0ce9c8adbf0f3ab210a7a5109166f335799fd983f0f63c"
     }
   },
   "text/3827021836508194df068693cdc934603d847947b73d65ebfea7c7f6e8f98620": {
@@ -5045,6 +6033,32 @@
       "sourceHash": "3df3c4b722ecc333365d2af6c91517699d40a346f3214c371ec398a6bde43d30",
       "status": "approved",
       "targetHash": "94bd992b7eca6a05c67714d0e7b151ff467347dd279f717b59bafdf3ea2ec9a3"
+    }
+  },
+  "text/3e1d8e84bd282138c9a757aa8b6f305e71758a4926b93a20624220e4d6ef029d": {
+    "es": {
+      "reviewer": "Antigravity",
+      "sourceHash": "3e1d8e84bd282138c9a757aa8b6f305e71758a4926b93a20624220e4d6ef029d",
+      "status": "approved",
+      "targetHash": "6bbed3a36abea566cb8f3d7af615276bb6d5bbd9a873d676a3217b85c0b80bdf"
+    },
+    "fr": {
+      "reviewer": "Antigravity",
+      "sourceHash": "3e1d8e84bd282138c9a757aa8b6f305e71758a4926b93a20624220e4d6ef029d",
+      "status": "approved",
+      "targetHash": "e10f5b3ae9eb02f476742c39c2c0bad887fed58a2dab8d2d6ecf35e73530d303"
+    },
+    "it": {
+      "reviewer": "Antigravity",
+      "sourceHash": "3e1d8e84bd282138c9a757aa8b6f305e71758a4926b93a20624220e4d6ef029d",
+      "status": "approved",
+      "targetHash": "8e83c7dc5ab981482fd1ae8b3d8fa0b0a5255e69e0c2196625791557c23bbbc7"
+    },
+    "ja": {
+      "reviewer": "Antigravity",
+      "sourceHash": "3e1d8e84bd282138c9a757aa8b6f305e71758a4926b93a20624220e4d6ef029d",
+      "status": "approved",
+      "targetHash": "e6ad36bfeb1f8b93cf83b30c760113ff2d249b2bc1c3448b41f01e1154c1e7e2"
     }
   },
   "text/3e651f7518609388d1d067bf0b9169a898aea44c8f1728d930f3165b568024eb": {
@@ -5539,6 +6553,32 @@
       "targetHash": "2e5cfd815bf0c0fef5ef3f80f9f34e53cf1f2e1bdce8fc9d56490aa6e661e823"
     }
   },
+  "text/42645aaf54d7f4f2706e5deeb89e86ccc4ddb746f7e6d9776313bd1a772ed102": {
+    "es": {
+      "reviewer": "Antigravity",
+      "sourceHash": "42645aaf54d7f4f2706e5deeb89e86ccc4ddb746f7e6d9776313bd1a772ed102",
+      "status": "approved",
+      "targetHash": "33e7923d26fd8649dbb2cad1d4222a01bddbbaa031aa274a09916bef15eb1d12"
+    },
+    "fr": {
+      "reviewer": "Antigravity",
+      "sourceHash": "42645aaf54d7f4f2706e5deeb89e86ccc4ddb746f7e6d9776313bd1a772ed102",
+      "status": "approved",
+      "targetHash": "e7f8690fed5a659bef73e11be584a26f014401aaad35467eaedb283996a1931a"
+    },
+    "it": {
+      "reviewer": "Antigravity",
+      "sourceHash": "42645aaf54d7f4f2706e5deeb89e86ccc4ddb746f7e6d9776313bd1a772ed102",
+      "status": "approved",
+      "targetHash": "092ededddc959ce34d6bcb14a1556333233e48517931bd68eba20fb88adb691b"
+    },
+    "ja": {
+      "reviewer": "Antigravity",
+      "sourceHash": "42645aaf54d7f4f2706e5deeb89e86ccc4ddb746f7e6d9776313bd1a772ed102",
+      "status": "approved",
+      "targetHash": "19e14be27ecdc192e2cbc5f5e4d517eec5d498c3e8773be25c856e5ec98b214d"
+    }
+  },
   "text/4271e56f39860abe27137165d3db5853e5591ecddac51c3ab8efb0383bb2c553": {
     "es": {
       "reviewer": "Antigravity",
@@ -5967,6 +7007,32 @@
       "targetHash": "9652e7b5f69922bdce983e3534b7b370bd965dce40e4f7ec2f39a443eed006d6"
     }
   },
+  "text/45b5264bd840fa2c829091e1b9d91dec2dc5a1064908af218e41f659aec8fa4c": {
+    "es": {
+      "reviewer": "Antigravity",
+      "sourceHash": "45b5264bd840fa2c829091e1b9d91dec2dc5a1064908af218e41f659aec8fa4c",
+      "status": "approved",
+      "targetHash": "45b5264bd840fa2c829091e1b9d91dec2dc5a1064908af218e41f659aec8fa4c"
+    },
+    "fr": {
+      "reviewer": "Antigravity",
+      "sourceHash": "45b5264bd840fa2c829091e1b9d91dec2dc5a1064908af218e41f659aec8fa4c",
+      "status": "approved",
+      "targetHash": "45b5264bd840fa2c829091e1b9d91dec2dc5a1064908af218e41f659aec8fa4c"
+    },
+    "it": {
+      "reviewer": "Antigravity",
+      "sourceHash": "45b5264bd840fa2c829091e1b9d91dec2dc5a1064908af218e41f659aec8fa4c",
+      "status": "approved",
+      "targetHash": "45b5264bd840fa2c829091e1b9d91dec2dc5a1064908af218e41f659aec8fa4c"
+    },
+    "ja": {
+      "reviewer": "Antigravity",
+      "sourceHash": "45b5264bd840fa2c829091e1b9d91dec2dc5a1064908af218e41f659aec8fa4c",
+      "status": "approved",
+      "targetHash": "45b5264bd840fa2c829091e1b9d91dec2dc5a1064908af218e41f659aec8fa4c"
+    }
+  },
   "text/4616e6a771c3da1c6c0214f7de2b8463f152e84a6be0d351dbb74966b7e735d6": {
     "es": {
       "evaluator": "Apple Foundation Models (macOS 26.5.1)",
@@ -6025,6 +7091,32 @@
       "status": "ai-reviewed",
       "targetHash": "f7799586135a70f0b901ca4f681621540c65155fe1bccfea3db565ca3ec110b6",
       "translator": "gpt-6.3-astra"
+    }
+  },
+  "text/4741b9e4605ad609f4be8b32bc680c79887629e75c3a175ea35b8b06dc2eb76c": {
+    "es": {
+      "reviewer": "Antigravity",
+      "sourceHash": "4741b9e4605ad609f4be8b32bc680c79887629e75c3a175ea35b8b06dc2eb76c",
+      "status": "approved",
+      "targetHash": "94916feef5b449cf86822565277c7fbb4a28485c7dde24980e4d9769add33182"
+    },
+    "fr": {
+      "reviewer": "Antigravity",
+      "sourceHash": "4741b9e4605ad609f4be8b32bc680c79887629e75c3a175ea35b8b06dc2eb76c",
+      "status": "approved",
+      "targetHash": "86857ccdad449c389e20efa3923cdf4d0dcf8651687624388b450d89606b3736"
+    },
+    "it": {
+      "reviewer": "Antigravity",
+      "sourceHash": "4741b9e4605ad609f4be8b32bc680c79887629e75c3a175ea35b8b06dc2eb76c",
+      "status": "approved",
+      "targetHash": "6d9ae3dec23cec93177761e8db31bdefabe765cf220be1c18c8bdeb77c0515b3"
+    },
+    "ja": {
+      "reviewer": "Antigravity",
+      "sourceHash": "4741b9e4605ad609f4be8b32bc680c79887629e75c3a175ea35b8b06dc2eb76c",
+      "status": "approved",
+      "targetHash": "efe25df80076f99cc6d774891d80028fefe4e56fa5ed425fc4384f874ab41a2a"
     }
   },
   "text/476c7d73ddaae5ea6ebbd671517467073b57726d5e253580fd78a811bf8dd115": {
@@ -6453,6 +7545,32 @@
       "translator": "gpt-6.3-astra"
     }
   },
+  "text/4b5e3afb4f704ff11970e4e07a83204ece0d94f62f4f1d44bda3cc764fda52c1": {
+    "es": {
+      "reviewer": "Antigravity",
+      "sourceHash": "4b5e3afb4f704ff11970e4e07a83204ece0d94f62f4f1d44bda3cc764fda52c1",
+      "status": "approved",
+      "targetHash": "559e8acbacf1bcfa57c16d5c9ead2398badb6b5406b348ee6b6640ada590d56a"
+    },
+    "fr": {
+      "reviewer": "Antigravity",
+      "sourceHash": "4b5e3afb4f704ff11970e4e07a83204ece0d94f62f4f1d44bda3cc764fda52c1",
+      "status": "approved",
+      "targetHash": "559e8acbacf1bcfa57c16d5c9ead2398badb6b5406b348ee6b6640ada590d56a"
+    },
+    "it": {
+      "reviewer": "Antigravity",
+      "sourceHash": "4b5e3afb4f704ff11970e4e07a83204ece0d94f62f4f1d44bda3cc764fda52c1",
+      "status": "approved",
+      "targetHash": "4545ffaf3ec5fe635748129a7d70e2d608ef1ea64ae76cd52046b2dacc366fce"
+    },
+    "ja": {
+      "reviewer": "Antigravity",
+      "sourceHash": "4b5e3afb4f704ff11970e4e07a83204ece0d94f62f4f1d44bda3cc764fda52c1",
+      "status": "approved",
+      "targetHash": "9e5b86953f3eb092d929fe9529a78fac013dbaed3eb4eca286623d41c04d05a1"
+    }
+  },
   "text/4b672f686a3faa6b765c1b8e5cf82d179f9fde66fdbd58a2cdfc0c35c69be093": {
     "es": {
       "evaluator": "Apple Foundation Models (macOS 26.5.1)",
@@ -6649,6 +7767,32 @@
       "sourceHash": "4c55855db4e80a8c2d66b3eaf00c1d0a58d8fbc41062159a6fec67fefa428ee7",
       "status": "approved",
       "targetHash": "5c36d7dc92a65dff1822a059cc05ec7c98100c66740e044ae3804b0d1603604e"
+    }
+  },
+  "text/4cd67c70f1d7f2307bada980418b281c1671842f6058b80c9ee159555fe819db": {
+    "es": {
+      "reviewer": "Antigravity",
+      "sourceHash": "4cd67c70f1d7f2307bada980418b281c1671842f6058b80c9ee159555fe819db",
+      "status": "approved",
+      "targetHash": "ff8d7db59fc286ef6438b7c235f4f80d370f5fc328520633533fc3aa8090a754"
+    },
+    "fr": {
+      "reviewer": "Antigravity",
+      "sourceHash": "4cd67c70f1d7f2307bada980418b281c1671842f6058b80c9ee159555fe819db",
+      "status": "approved",
+      "targetHash": "fbdfeb8989fe3bf7a19327c21fb872de999617633ef657882de3e5aba439171e"
+    },
+    "it": {
+      "reviewer": "Antigravity",
+      "sourceHash": "4cd67c70f1d7f2307bada980418b281c1671842f6058b80c9ee159555fe819db",
+      "status": "approved",
+      "targetHash": "ec64b66923a5338c51d41be1c1208fd729a9737ffd14106d2d35f5cb06512165"
+    },
+    "ja": {
+      "reviewer": "Antigravity",
+      "sourceHash": "4cd67c70f1d7f2307bada980418b281c1671842f6058b80c9ee159555fe819db",
+      "status": "approved",
+      "targetHash": "64b626d1b08c6637278225f5456dcde7a8bfb620b38a9316ca5f2b8d752565ff"
     }
   },
   "text/4ce422ac0a26eb3eb4cf36f4c34337ee4fdca5f0be3fa5351308bb106202814d": {
@@ -6995,6 +8139,58 @@
       "targetHash": "c367c564cde1db018816a88121bb4699a726bb0c4a69cea238cbef42c2d9dcc3"
     }
   },
+  "text/50b617d54848c8f9c98b9e6399fb7b766ffb88f0ea19cec2392d8cc50a4df565": {
+    "es": {
+      "reviewer": "Antigravity",
+      "sourceHash": "50b617d54848c8f9c98b9e6399fb7b766ffb88f0ea19cec2392d8cc50a4df565",
+      "status": "approved",
+      "targetHash": "d15ca1306adbe21d249ffeb99e31dff6b73838dccf11461db8e22c42202415ac"
+    },
+    "fr": {
+      "reviewer": "Antigravity",
+      "sourceHash": "50b617d54848c8f9c98b9e6399fb7b766ffb88f0ea19cec2392d8cc50a4df565",
+      "status": "approved",
+      "targetHash": "0ca09a46ebf21fa75de936b0753fb59aec42614fa3e293222e93473b7f77627e"
+    },
+    "it": {
+      "reviewer": "Antigravity",
+      "sourceHash": "50b617d54848c8f9c98b9e6399fb7b766ffb88f0ea19cec2392d8cc50a4df565",
+      "status": "approved",
+      "targetHash": "3b3b284c67684dc7185431a3edc3215fb511ff6797a0053ddad665764a4dfaa8"
+    },
+    "ja": {
+      "reviewer": "Antigravity",
+      "sourceHash": "50b617d54848c8f9c98b9e6399fb7b766ffb88f0ea19cec2392d8cc50a4df565",
+      "status": "approved",
+      "targetHash": "b7b13889bf2f2571303ec7c29ef362a4f7ef57bd34fbce7c2e30f5ed7e76d629"
+    }
+  },
+  "text/50cdac4941837e9fc492c6c34a41790d866d076fd431cb9928c30a16b84cdad1": {
+    "es": {
+      "reviewer": "Antigravity",
+      "sourceHash": "50cdac4941837e9fc492c6c34a41790d866d076fd431cb9928c30a16b84cdad1",
+      "status": "approved",
+      "targetHash": "c08cd6e1fa0fa4f3a5c41f56cdbf9f5692c7f518351b3bb5cd191d1fe7c02e9d"
+    },
+    "fr": {
+      "reviewer": "Antigravity",
+      "sourceHash": "50cdac4941837e9fc492c6c34a41790d866d076fd431cb9928c30a16b84cdad1",
+      "status": "approved",
+      "targetHash": "8aa9f6acb0201ad7a329b073f38c711ea2bbf169a2ace25e5fd52b7bb9295ff3"
+    },
+    "it": {
+      "reviewer": "Antigravity",
+      "sourceHash": "50cdac4941837e9fc492c6c34a41790d866d076fd431cb9928c30a16b84cdad1",
+      "status": "approved",
+      "targetHash": "07d10ea2644a47c0f54389b59e0ec5b86beacc6a05060dd5d360a3d65ceeec60"
+    },
+    "ja": {
+      "reviewer": "Antigravity",
+      "sourceHash": "50cdac4941837e9fc492c6c34a41790d866d076fd431cb9928c30a16b84cdad1",
+      "status": "approved",
+      "targetHash": "d287c7d3e86bbb686fc8d2c8ce41a6aa55ee2b3a117d5a0ce0ac71877c661adc"
+    }
+  },
   "text/517f34f46092c9bf8b6d3b077fa602790ec6d4d07cbdd8d23ea2f4ec533156e6": {
     "es": {
       "evaluator": "Apple Foundation Models (macOS 26.5.1)",
@@ -7165,6 +8361,32 @@
       "status": "ai-reviewed",
       "targetHash": "d7218d5fd50bafb71b6615a139b9a32b83b0d187d39c332ede41495783a4cbab",
       "translator": "gpt-6.3-astra"
+    }
+  },
+  "text/531377bd0753dc836d1eafbc609d716c7b124ee39eb46f9ba01d526362867a4c": {
+    "es": {
+      "reviewer": "Antigravity",
+      "sourceHash": "531377bd0753dc836d1eafbc609d716c7b124ee39eb46f9ba01d526362867a4c",
+      "status": "approved",
+      "targetHash": "fe1289c7d8b90df0a65b59842a1a763c8a6e9593ccdf9c4ec52a4431b2ac23ed"
+    },
+    "fr": {
+      "reviewer": "Antigravity",
+      "sourceHash": "531377bd0753dc836d1eafbc609d716c7b124ee39eb46f9ba01d526362867a4c",
+      "status": "approved",
+      "targetHash": "c563f97db9b918d6e05282ef2c7e791a66aab2f69dbd6c6d651a9c29bb83e4c5"
+    },
+    "it": {
+      "reviewer": "Antigravity",
+      "sourceHash": "531377bd0753dc836d1eafbc609d716c7b124ee39eb46f9ba01d526362867a4c",
+      "status": "approved",
+      "targetHash": "30b510ef28f6be9fa113456dbb3c7980c55fe5bc18a6c61dd2d752dd48b21781"
+    },
+    "ja": {
+      "reviewer": "Antigravity",
+      "sourceHash": "531377bd0753dc836d1eafbc609d716c7b124ee39eb46f9ba01d526362867a4c",
+      "status": "approved",
+      "targetHash": "d16a5bb3540f5f0512323d55d95b210a752ac746bed045aa9d2a46adc0756936"
     }
   },
   "text/53fb2c8c3a0546fafc6fe39837cfdbb02aa3ca4247bf558eca6275a54c5ccb9a": {
@@ -7421,6 +8643,32 @@
       "translator": "gpt-6.3-astra"
     }
   },
+  "text/560245286b4b7733ee8a71b8876f5afde96b2f859b56387312a89768e79b1b70": {
+    "es": {
+      "reviewer": "Antigravity",
+      "sourceHash": "560245286b4b7733ee8a71b8876f5afde96b2f859b56387312a89768e79b1b70",
+      "status": "approved",
+      "targetHash": "84cef0525c177a2b2dfd42325b083290d9f4e5c9a86df96b5ae7ec0f92d5922a"
+    },
+    "fr": {
+      "reviewer": "Antigravity",
+      "sourceHash": "560245286b4b7733ee8a71b8876f5afde96b2f859b56387312a89768e79b1b70",
+      "status": "approved",
+      "targetHash": "73a16138e40d5820f2f50d40507e1cdf05c874276f493a8d8572650ea6eaa91c"
+    },
+    "it": {
+      "reviewer": "Antigravity",
+      "sourceHash": "560245286b4b7733ee8a71b8876f5afde96b2f859b56387312a89768e79b1b70",
+      "status": "approved",
+      "targetHash": "25cbafc591f38ba51de6189380bef129adb22e5e51ac080051de14faf245596b"
+    },
+    "ja": {
+      "reviewer": "Antigravity",
+      "sourceHash": "560245286b4b7733ee8a71b8876f5afde96b2f859b56387312a89768e79b1b70",
+      "status": "approved",
+      "targetHash": "5bf0c04f40068d3cdb678a1135e304102e40184685d602afebd378a096dbec73"
+    }
+  },
   "text/5697d03daef4de9cf8db7cb11755f71358a32b4acca94909a9d449f71040d2dd": {
     "es": {
       "reviewer": "Antigravity",
@@ -7505,6 +8753,58 @@
       "status": "ai-reviewed",
       "targetHash": "61443edbb7a005467574d524a3dd06ea7969460629ffb6cee7a97bf3e6a1097c",
       "translator": "existing guide catalog"
+    }
+  },
+  "text/56e670ebffc362a5588194050074eb7e0a64e140e36e3707511a5877151072d1": {
+    "es": {
+      "reviewer": "Antigravity",
+      "sourceHash": "56e670ebffc362a5588194050074eb7e0a64e140e36e3707511a5877151072d1",
+      "status": "approved",
+      "targetHash": "73eaa06a57e0d1ba8fec0f63ba7e56df7a5ca2b56ff08e124ec628bee936e3d7"
+    },
+    "fr": {
+      "reviewer": "Antigravity",
+      "sourceHash": "56e670ebffc362a5588194050074eb7e0a64e140e36e3707511a5877151072d1",
+      "status": "approved",
+      "targetHash": "5c13efb33af5ea35b2c7451fba521154b09ad2ce8f2f3b1aacfec0b4aeaadbf9"
+    },
+    "it": {
+      "reviewer": "Antigravity",
+      "sourceHash": "56e670ebffc362a5588194050074eb7e0a64e140e36e3707511a5877151072d1",
+      "status": "approved",
+      "targetHash": "1750d6e5467c5114fc98c3b02d5422d4078d1b7d9e7ba82a09c0382771a5524f"
+    },
+    "ja": {
+      "reviewer": "Antigravity",
+      "sourceHash": "56e670ebffc362a5588194050074eb7e0a64e140e36e3707511a5877151072d1",
+      "status": "approved",
+      "targetHash": "f02cf71f8d4b8c2495c7bc5f8f584a8f645c22f952cc0789a8098182d3b3e87d"
+    }
+  },
+  "text/56f154d7bdeee660004ed5ef8f5205b9521b160465f5f648da61e03ab3216dc3": {
+    "es": {
+      "reviewer": "Antigravity",
+      "sourceHash": "56f154d7bdeee660004ed5ef8f5205b9521b160465f5f648da61e03ab3216dc3",
+      "status": "approved",
+      "targetHash": "25ad505d165ca5c9fc08bfd582a1ab0437b1f9a7041f4d8d84053e1200adcda2"
+    },
+    "fr": {
+      "reviewer": "Antigravity",
+      "sourceHash": "56f154d7bdeee660004ed5ef8f5205b9521b160465f5f648da61e03ab3216dc3",
+      "status": "approved",
+      "targetHash": "a1fcfaad40674487035ea6637edfa887673a2dfe40cdf1eca73113f175f1e9b8"
+    },
+    "it": {
+      "reviewer": "Antigravity",
+      "sourceHash": "56f154d7bdeee660004ed5ef8f5205b9521b160465f5f648da61e03ab3216dc3",
+      "status": "approved",
+      "targetHash": "e6ddf701e8d860a4a959058f079321fa9dee35bbd6452571d3a635ee320df7ea"
+    },
+    "ja": {
+      "reviewer": "Antigravity",
+      "sourceHash": "56f154d7bdeee660004ed5ef8f5205b9521b160465f5f648da61e03ab3216dc3",
+      "status": "approved",
+      "targetHash": "f0242d74c2103760310860ff438ea5398691f9d6868af0de988d137d9b56caeb"
     }
   },
   "text/5732b211e1d26f14038f3f23e8349dd842da95868eb198ea5a99a924035a9bff": {
@@ -7869,6 +9169,32 @@
       "targetHash": "4fe812c9a7e1bde59952863fb53a17106735adceb5349f59954f777836c7ca9f"
     }
   },
+  "text/590d5fdaf1ebab388c07eb7de92d85aa7fe5db2f13e40e67aa741203e4714e40": {
+    "es": {
+      "reviewer": "Antigravity",
+      "sourceHash": "590d5fdaf1ebab388c07eb7de92d85aa7fe5db2f13e40e67aa741203e4714e40",
+      "status": "approved",
+      "targetHash": "ddb7253c27e08671bd285636959445340a13986ff30d9683a1c33fdfbdee8322"
+    },
+    "fr": {
+      "reviewer": "Antigravity",
+      "sourceHash": "590d5fdaf1ebab388c07eb7de92d85aa7fe5db2f13e40e67aa741203e4714e40",
+      "status": "approved",
+      "targetHash": "d687cbb91ac126397b14dba3f55625db9c194d8a7152403a71e291d071b84f72"
+    },
+    "it": {
+      "reviewer": "Antigravity",
+      "sourceHash": "590d5fdaf1ebab388c07eb7de92d85aa7fe5db2f13e40e67aa741203e4714e40",
+      "status": "approved",
+      "targetHash": "b2d9bef5a3322810899b2e65c95f50d8218236d3f2b4b7ee5a8494f6cbdd10f1"
+    },
+    "ja": {
+      "reviewer": "Antigravity",
+      "sourceHash": "590d5fdaf1ebab388c07eb7de92d85aa7fe5db2f13e40e67aa741203e4714e40",
+      "status": "approved",
+      "targetHash": "ad87dd272ecaee5a5e72c55f97f1b715726ba4aaa23198f2e918524a3c509041"
+    }
+  },
   "text/593690129992771e65bfd2d072673bf25ceb4f1968127f5e44d49375961121de": {
     "es": {
       "reviewer": "Antigravity",
@@ -8035,6 +9361,32 @@
       "status": "ai-reviewed",
       "targetHash": "f393b5d6fbff8f5877375863ecd071f566d2baf56e04ef15953c29a50ac4ae76",
       "translator": "gpt-6.3-astra"
+    }
+  },
+  "text/5b04047eb6a1a761ea08d9396359c1d548a13356081da454a4768d19cf1572fe": {
+    "es": {
+      "reviewer": "Antigravity",
+      "sourceHash": "5b04047eb6a1a761ea08d9396359c1d548a13356081da454a4768d19cf1572fe",
+      "status": "approved",
+      "targetHash": "409e338d61dd204e358a281bca69734ed680c5884ca78da5254d52613a0c3c50"
+    },
+    "fr": {
+      "reviewer": "Antigravity",
+      "sourceHash": "5b04047eb6a1a761ea08d9396359c1d548a13356081da454a4768d19cf1572fe",
+      "status": "approved",
+      "targetHash": "6d5b98385e1c35c3b4d11ad4063fd38688a554d2812a0add09dec4aaf8881604"
+    },
+    "it": {
+      "reviewer": "Antigravity",
+      "sourceHash": "5b04047eb6a1a761ea08d9396359c1d548a13356081da454a4768d19cf1572fe",
+      "status": "approved",
+      "targetHash": "aa91bcd80b51ad647caea61e3b196f70c90bb6ad74b5e11c1429c83ec39342f9"
+    },
+    "ja": {
+      "reviewer": "Antigravity",
+      "sourceHash": "5b04047eb6a1a761ea08d9396359c1d548a13356081da454a4768d19cf1572fe",
+      "status": "approved",
+      "targetHash": "bee89c68b9d649596d8358c2bb080d0a0b71bf191e8915ca9578e078ed3d28c2"
     }
   },
   "text/5b07acc61e24522fec9208b31fcfae7b440f3581c4c0c9e43d9a5193f29a4f0e": {
@@ -8441,6 +9793,32 @@
       "translator": "gpt-6.3-astra"
     }
   },
+  "text/5eadb79d3d300e04f4834375007166749f68d58087842fa012e5e3105483e669": {
+    "es": {
+      "reviewer": "Antigravity",
+      "sourceHash": "5eadb79d3d300e04f4834375007166749f68d58087842fa012e5e3105483e669",
+      "status": "approved",
+      "targetHash": "a56e0d8a9957d6b23f775d032ea8946ce5051a12f78a363e09cff8427d40fb0f"
+    },
+    "fr": {
+      "reviewer": "Antigravity",
+      "sourceHash": "5eadb79d3d300e04f4834375007166749f68d58087842fa012e5e3105483e669",
+      "status": "approved",
+      "targetHash": "54315976b4a57460a2eca17e77eebf45bdeda3bb68b1d1bfa3aad5eca5bf2be6"
+    },
+    "it": {
+      "reviewer": "Antigravity",
+      "sourceHash": "5eadb79d3d300e04f4834375007166749f68d58087842fa012e5e3105483e669",
+      "status": "approved",
+      "targetHash": "2fa66bfe9e2d913f89e9a94e812fc36ebe8afee05cfb1367069f69aa6e0bec6d"
+    },
+    "ja": {
+      "reviewer": "Antigravity",
+      "sourceHash": "5eadb79d3d300e04f4834375007166749f68d58087842fa012e5e3105483e669",
+      "status": "approved",
+      "targetHash": "9016c3b83d934ed3f9ae5a02e33fb1478af673d5614ceb34eb76c8aa9c5c24d1"
+    }
+  },
   "text/5f3d716a45103629dde5b8539a2226ff9a0e10795452119d064573dee5968102": {
     "es": {
       "evaluator": "Apple Foundation Models (macOS 26.5.1)",
@@ -8787,6 +10165,32 @@
       "targetHash": "fb2cd373c3c56924f755a8f553863dd47ba143e874c92e9bbd6abbdb55c5f8f5"
     }
   },
+  "text/613b0580bdcf8f6feaf9d34b7f35a7850e754eb4d49dd267d99275295471aecf": {
+    "es": {
+      "reviewer": "Antigravity",
+      "sourceHash": "613b0580bdcf8f6feaf9d34b7f35a7850e754eb4d49dd267d99275295471aecf",
+      "status": "approved",
+      "targetHash": "2d5fe552993e01a864fe0a98231b85e3998339d507f5327910275ff2c27abb5b"
+    },
+    "fr": {
+      "reviewer": "Antigravity",
+      "sourceHash": "613b0580bdcf8f6feaf9d34b7f35a7850e754eb4d49dd267d99275295471aecf",
+      "status": "approved",
+      "targetHash": "e04224b9d1cf09dabb6d47c6fdd29ff8c493ccfca92650e9dc831c709bd4513a"
+    },
+    "it": {
+      "reviewer": "Antigravity",
+      "sourceHash": "613b0580bdcf8f6feaf9d34b7f35a7850e754eb4d49dd267d99275295471aecf",
+      "status": "approved",
+      "targetHash": "8f20e27cbdcc9f5ef1bc20eeef5d0d30b21bf99c47adbac0a4c8598f2c1d94df"
+    },
+    "ja": {
+      "reviewer": "Antigravity",
+      "sourceHash": "613b0580bdcf8f6feaf9d34b7f35a7850e754eb4d49dd267d99275295471aecf",
+      "status": "approved",
+      "targetHash": "7c376ec4faa36174ccacfe8d0f0e515a50d2cbbc04a4f2359971019679e4a5e0"
+    }
+  },
   "text/613e3b18720a86fee8edcb26f1295039ef4aaecebcc30a3c5cd23f8fd9ca7f9d": {
     "es": {
       "reviewer": "Antigravity",
@@ -9099,6 +10503,32 @@
       "status": "ai-reviewed",
       "targetHash": "36fa28431eca5becb1bd6b7d5d5e84c4ed74acd5927374e2aea6061b7c3ccb7f",
       "translator": "gpt-6.3-astra"
+    }
+  },
+  "text/640ee028060a827b545a020424e923f567b8821883a9de34e52df9b2897455ff": {
+    "es": {
+      "reviewer": "Antigravity",
+      "sourceHash": "640ee028060a827b545a020424e923f567b8821883a9de34e52df9b2897455ff",
+      "status": "approved",
+      "targetHash": "e301f557edab1ca2580bac843beebcf133fa19ca7c865ecc561468aa5b524d6d"
+    },
+    "fr": {
+      "reviewer": "Antigravity",
+      "sourceHash": "640ee028060a827b545a020424e923f567b8821883a9de34e52df9b2897455ff",
+      "status": "approved",
+      "targetHash": "adf2b95ddeae4592374960b0882fdade1eeedfe7d045c8d8a1438436b3e29505"
+    },
+    "it": {
+      "reviewer": "Antigravity",
+      "sourceHash": "640ee028060a827b545a020424e923f567b8821883a9de34e52df9b2897455ff",
+      "status": "approved",
+      "targetHash": "e636be14e5b2960a35d0fedacaa274bdf770e85f179c562b97195ad81822cfe8"
+    },
+    "ja": {
+      "reviewer": "Antigravity",
+      "sourceHash": "640ee028060a827b545a020424e923f567b8821883a9de34e52df9b2897455ff",
+      "status": "approved",
+      "targetHash": "2199fc351b38913946f7f41be405eb45db9e804abed3f5f642d0da1e3b6406d8"
     }
   },
   "text/641d1ef657bdfd9fa2064ab5ae3f0e44186e5161dcd36b63839f3a76a79883bc": {
@@ -9653,6 +11083,32 @@
       "targetHash": "9c942cb8617addf462c14775241309c6ecda6d3fb823f3d77018b396a4e51ef9"
     }
   },
+  "text/6a579fb22bfac515eca6287b5a0fb18caa1fb9625ca8727407ba7353a84ae3f9": {
+    "es": {
+      "reviewer": "Antigravity",
+      "sourceHash": "6a579fb22bfac515eca6287b5a0fb18caa1fb9625ca8727407ba7353a84ae3f9",
+      "status": "approved",
+      "targetHash": "673a0f3f87cf47097d78ed8517f18718a535123c81618c6a3d77eef1140706ea"
+    },
+    "fr": {
+      "reviewer": "Antigravity",
+      "sourceHash": "6a579fb22bfac515eca6287b5a0fb18caa1fb9625ca8727407ba7353a84ae3f9",
+      "status": "approved",
+      "targetHash": "1ddb934a0b3a717568739c39eb7585a0ba59873a7ebe7aecfe063481b2310c5e"
+    },
+    "it": {
+      "reviewer": "Antigravity",
+      "sourceHash": "6a579fb22bfac515eca6287b5a0fb18caa1fb9625ca8727407ba7353a84ae3f9",
+      "status": "approved",
+      "targetHash": "8e115a7de160311144194d0253210beae6130f5c820f5a5b549131bd30d0e250"
+    },
+    "ja": {
+      "reviewer": "Antigravity",
+      "sourceHash": "6a579fb22bfac515eca6287b5a0fb18caa1fb9625ca8727407ba7353a84ae3f9",
+      "status": "approved",
+      "targetHash": "de236358ca02e44111c09b7ada55b4288713e3fa8ad3b423e4d8c75f9f1fa74b"
+    }
+  },
   "text/6a9fad10eab7a8f4ccb0afa6c13e9948341186a6a4146d164ec8ddce4a0c5965": {
     "es": {
       "evaluator": "Apple Foundation Models (macOS 26.5.1)",
@@ -9895,6 +11351,32 @@
       "targetHash": "8450bac42ca6d75614bc82e8154910bedf88281e39aa7ab75bf01db14cf793f3"
     }
   },
+  "text/6c7921c494f015b43ea3b1a58d7a893839e757f08a696a27c9f8a6ada58cc8f2": {
+    "es": {
+      "reviewer": "Antigravity",
+      "sourceHash": "6c7921c494f015b43ea3b1a58d7a893839e757f08a696a27c9f8a6ada58cc8f2",
+      "status": "approved",
+      "targetHash": "d8b500937d727884b37be75d4fc6ac62f7242570cc6073f37c8b77945732da7f"
+    },
+    "fr": {
+      "reviewer": "Antigravity",
+      "sourceHash": "6c7921c494f015b43ea3b1a58d7a893839e757f08a696a27c9f8a6ada58cc8f2",
+      "status": "approved",
+      "targetHash": "d6715e67e6563a9a457b99ef79dfc9e5bb52a76604528c951741287b78e958a3"
+    },
+    "it": {
+      "reviewer": "Antigravity",
+      "sourceHash": "6c7921c494f015b43ea3b1a58d7a893839e757f08a696a27c9f8a6ada58cc8f2",
+      "status": "approved",
+      "targetHash": "e91c7a43f32797647f5748e2c457e9135099901a6c4fe4693fb1b65b12d626dc"
+    },
+    "ja": {
+      "reviewer": "Antigravity",
+      "sourceHash": "6c7921c494f015b43ea3b1a58d7a893839e757f08a696a27c9f8a6ada58cc8f2",
+      "status": "approved",
+      "targetHash": "a0d77517680591a61f2d11284c20c86c9b17c9e55fdd0af918034de088a25278"
+    }
+  },
   "text/6c86c4a55de1185b3c00adae0fa8ba9b4f52393c3916ffe219832db7c8305874": {
     "es": {
       "reviewer": "Antigravity",
@@ -10031,6 +11513,32 @@
       "sourceHash": "6e3129052f41197fe64168b1b3ecda701c9ec5534bd5f22a1c7a77dcd5dc9d33",
       "status": "approved",
       "targetHash": "72be43cc83bb8e6043c4568e00791c70a2e5dda69084797a365ff390bc6d5a81"
+    }
+  },
+  "text/6ed8133f443ce47edf78c466b03bfe9779c96c393e3f83b831928d0038a8774f": {
+    "es": {
+      "reviewer": "Antigravity",
+      "sourceHash": "6ed8133f443ce47edf78c466b03bfe9779c96c393e3f83b831928d0038a8774f",
+      "status": "approved",
+      "targetHash": "3da56dae610675ce65170eb907367dde9de48098ecba8526cdd5c489e25d96d4"
+    },
+    "fr": {
+      "reviewer": "Antigravity",
+      "sourceHash": "6ed8133f443ce47edf78c466b03bfe9779c96c393e3f83b831928d0038a8774f",
+      "status": "approved",
+      "targetHash": "c32dcf5fe085ad5ee53bbff4d1946a65b15bb65af96924f6c9b04453bd7c58ba"
+    },
+    "it": {
+      "reviewer": "Antigravity",
+      "sourceHash": "6ed8133f443ce47edf78c466b03bfe9779c96c393e3f83b831928d0038a8774f",
+      "status": "approved",
+      "targetHash": "7cdee3ba853422cf6b85126a3d52245ecc3a6f5e429000d858edb15b2102c948"
+    },
+    "ja": {
+      "reviewer": "Antigravity",
+      "sourceHash": "6ed8133f443ce47edf78c466b03bfe9779c96c393e3f83b831928d0038a8774f",
+      "status": "approved",
+      "targetHash": "26575b41b295789e5bc343ad96cdd6ef7614682e128c85363e223f1abe277864"
     }
   },
   "text/6f22ac83876f8d333598cf5d2ae3ff4afa31201967dd8bc90f5ffe98df11611b": {
@@ -10403,6 +11911,58 @@
       "translator": "gpt-6.3-astra"
     }
   },
+  "text/72a021636af99d11800cbb99303505a96b12c6e9cfc324e7098bafb7e45d7b00": {
+    "es": {
+      "reviewer": "Antigravity",
+      "sourceHash": "72a021636af99d11800cbb99303505a96b12c6e9cfc324e7098bafb7e45d7b00",
+      "status": "approved",
+      "targetHash": "b3d79b212bffc3fb6e9c1632bfcdd10d9102996a6e3c8a4b02077f51f5c78791"
+    },
+    "fr": {
+      "reviewer": "Antigravity",
+      "sourceHash": "72a021636af99d11800cbb99303505a96b12c6e9cfc324e7098bafb7e45d7b00",
+      "status": "approved",
+      "targetHash": "b3f3a3697702ee111a00c717232edecaf6e10a2e02f7f2cc161629dd59b627b7"
+    },
+    "it": {
+      "reviewer": "Antigravity",
+      "sourceHash": "72a021636af99d11800cbb99303505a96b12c6e9cfc324e7098bafb7e45d7b00",
+      "status": "approved",
+      "targetHash": "10740004137f0bacf51f0941aed8b0157606d34f073c1a11a61b785a3122490e"
+    },
+    "ja": {
+      "reviewer": "Antigravity",
+      "sourceHash": "72a021636af99d11800cbb99303505a96b12c6e9cfc324e7098bafb7e45d7b00",
+      "status": "approved",
+      "targetHash": "9e54d6ae7d32050736e92821f064d8a012e8b7440871b9746667d6e7a241ca71"
+    }
+  },
+  "text/7307cfb7c5ace1a3df33a6e81839d03f9f60609c22d1292da750b768b3f63367": {
+    "es": {
+      "reviewer": "Antigravity",
+      "sourceHash": "7307cfb7c5ace1a3df33a6e81839d03f9f60609c22d1292da750b768b3f63367",
+      "status": "approved",
+      "targetHash": "a76b1bf2ff3520062d3c4fdcb022969257c53e7920d00b7d7c37ee7ec01df217"
+    },
+    "fr": {
+      "reviewer": "Antigravity",
+      "sourceHash": "7307cfb7c5ace1a3df33a6e81839d03f9f60609c22d1292da750b768b3f63367",
+      "status": "approved",
+      "targetHash": "484c268a9759c04f22f053468026996259009de5f8ba226b846be7bf4a943333"
+    },
+    "it": {
+      "reviewer": "Antigravity",
+      "sourceHash": "7307cfb7c5ace1a3df33a6e81839d03f9f60609c22d1292da750b768b3f63367",
+      "status": "approved",
+      "targetHash": "217cc335c8ae80c9a67cf2ffc1025fd1ef3fb46cebef10a13a7f8d6960b1fba5"
+    },
+    "ja": {
+      "reviewer": "Antigravity",
+      "sourceHash": "7307cfb7c5ace1a3df33a6e81839d03f9f60609c22d1292da750b768b3f63367",
+      "status": "approved",
+      "targetHash": "242e545239dc4c2bf2ef612dbc5b9833755968f291f5bb875f05097336c8dd2f"
+    }
+  },
   "text/73181bb996bb6c64b92e4b6343e26b246bc7b7c072870b14f5d58bb5d0553c38": {
     "es": {
       "evaluator": "Apple Foundation Models (macOS 26.5.1)",
@@ -10491,6 +12051,32 @@
       "status": "ai-reviewed",
       "targetHash": "66ba2ee05fbc8c208b672928f3b2e939e347301498cfc3cdeb6f05d5f0051205",
       "translator": "gpt-6.3-astra"
+    }
+  },
+  "text/736b0b8609f5acca0f70fab801ed2d3e2c3a04205786c0ee0195a950ff7105da": {
+    "es": {
+      "reviewer": "Antigravity",
+      "sourceHash": "736b0b8609f5acca0f70fab801ed2d3e2c3a04205786c0ee0195a950ff7105da",
+      "status": "approved",
+      "targetHash": "f51d6d396044c987579526d1ecb06ed6b614cca72cdb115a5cd821c74d5884e2"
+    },
+    "fr": {
+      "reviewer": "Antigravity",
+      "sourceHash": "736b0b8609f5acca0f70fab801ed2d3e2c3a04205786c0ee0195a950ff7105da",
+      "status": "approved",
+      "targetHash": "cfef163a7fc72ed06173dc3d4ae21928dca30cc193b82cb20d3b8f7ad70af894"
+    },
+    "it": {
+      "reviewer": "Antigravity",
+      "sourceHash": "736b0b8609f5acca0f70fab801ed2d3e2c3a04205786c0ee0195a950ff7105da",
+      "status": "approved",
+      "targetHash": "9771ccaf01c93d96a943fa2e88626f747fa8e29cfd9c7ecddc2114ad962c4e7f"
+    },
+    "ja": {
+      "reviewer": "Antigravity",
+      "sourceHash": "736b0b8609f5acca0f70fab801ed2d3e2c3a04205786c0ee0195a950ff7105da",
+      "status": "approved",
+      "targetHash": "58a87c3b1113afce827a2153d406682a62b3a638df4c153d41d629a48aabdc4d"
     }
   },
   "text/737b131ca1d93ad05779405da54936963a2d82511069668b8e59cc72605ec573": {
@@ -10849,6 +12435,32 @@
       "translator": "gpt-6.3-astra"
     }
   },
+  "text/756d0f9d1eff6b8a9ef9189a9942047cf0b03dc7037b6ef31c6cfd3fdd3dcc52": {
+    "es": {
+      "reviewer": "Antigravity",
+      "sourceHash": "756d0f9d1eff6b8a9ef9189a9942047cf0b03dc7037b6ef31c6cfd3fdd3dcc52",
+      "status": "approved",
+      "targetHash": "9b2b6941c07b4f27b70af40627b84af99f31c78408481a6936458083f2ea3772"
+    },
+    "fr": {
+      "reviewer": "Antigravity",
+      "sourceHash": "756d0f9d1eff6b8a9ef9189a9942047cf0b03dc7037b6ef31c6cfd3fdd3dcc52",
+      "status": "approved",
+      "targetHash": "f2fcf24edd0ec41ba71b0a1cbade23f1415a271e80a199b412a89efd0413fe12"
+    },
+    "it": {
+      "reviewer": "Antigravity",
+      "sourceHash": "756d0f9d1eff6b8a9ef9189a9942047cf0b03dc7037b6ef31c6cfd3fdd3dcc52",
+      "status": "approved",
+      "targetHash": "57b45f5d46a3c0ffd662886f2afea696124657784ec989e765e8b91b069df7b0"
+    },
+    "ja": {
+      "reviewer": "Antigravity",
+      "sourceHash": "756d0f9d1eff6b8a9ef9189a9942047cf0b03dc7037b6ef31c6cfd3fdd3dcc52",
+      "status": "approved",
+      "targetHash": "f6f3489c58c2daa9d4821097047d569f5ded65ff801b083509d4fd16c7e239ec"
+    }
+  },
   "text/763ca0d6dee3c44a338ebca79033428b0495aa0bbc21e6a5d31f5f627c0ccaef": {
     "es": {
       "reviewer": "Antigravity",
@@ -10931,6 +12543,32 @@
       "translator": "gpt-6.3-astra"
     }
   },
+  "text/779c21baaa77008ddd2e4327eadb8544837fdf497098da56727386a778645080": {
+    "es": {
+      "reviewer": "Antigravity",
+      "sourceHash": "779c21baaa77008ddd2e4327eadb8544837fdf497098da56727386a778645080",
+      "status": "approved",
+      "targetHash": "8d70e1234601e98e946f2da3deb3186bdfd1399d64069cf3d7cc215abaf2ccd2"
+    },
+    "fr": {
+      "reviewer": "Antigravity",
+      "sourceHash": "779c21baaa77008ddd2e4327eadb8544837fdf497098da56727386a778645080",
+      "status": "approved",
+      "targetHash": "2dea61f56566cb320acc4ce6192898d1c2a953a40da4b2279bf6ac1ae452a544"
+    },
+    "it": {
+      "reviewer": "Antigravity",
+      "sourceHash": "779c21baaa77008ddd2e4327eadb8544837fdf497098da56727386a778645080",
+      "status": "approved",
+      "targetHash": "6c2846b00fc4b43ac2052adc7d4c1e378d60e472eae468fbaa34bbedcb815d27"
+    },
+    "ja": {
+      "reviewer": "Antigravity",
+      "sourceHash": "779c21baaa77008ddd2e4327eadb8544837fdf497098da56727386a778645080",
+      "status": "approved",
+      "targetHash": "f75b8814680cf16c84b3cc607d10600bb8925fa661ac84abca7e58c0b0af8655"
+    }
+  },
   "text/7844fe3ca76f42bf50cb23cae6e9c194736abfbe7b810c7e7f1778a103f8db92": {
     "es": {
       "evaluator": "Apple Foundation Models (macOS 26.5.1)",
@@ -10959,6 +12597,32 @@
       "status": "ai-reviewed",
       "targetHash": "b3f004cf3112225993dc32f82e53b6da1f5f61e249a73c449bb71ba901689bfd",
       "translator": "gpt-6.3-astra"
+    }
+  },
+  "text/7893c978c17593b40cb4e6694c6c8f56a777f3d1db4049c83ab4df947a0808a8": {
+    "es": {
+      "reviewer": "Antigravity",
+      "sourceHash": "7893c978c17593b40cb4e6694c6c8f56a777f3d1db4049c83ab4df947a0808a8",
+      "status": "approved",
+      "targetHash": "206636e046f8ff8856a8d1f8f94b9013bc6210b7a9262b19dc2f27655de932a6"
+    },
+    "fr": {
+      "reviewer": "Antigravity",
+      "sourceHash": "7893c978c17593b40cb4e6694c6c8f56a777f3d1db4049c83ab4df947a0808a8",
+      "status": "approved",
+      "targetHash": "afd13b2b3b2d6b23d7601e89fda800207001d87242c7e4f230181ad25e62571f"
+    },
+    "it": {
+      "reviewer": "Antigravity",
+      "sourceHash": "7893c978c17593b40cb4e6694c6c8f56a777f3d1db4049c83ab4df947a0808a8",
+      "status": "approved",
+      "targetHash": "c71b1891e550dcb173af5c4cb6ab660280acbfc499528802a7cbd3350499a490"
+    },
+    "ja": {
+      "reviewer": "Antigravity",
+      "sourceHash": "7893c978c17593b40cb4e6694c6c8f56a777f3d1db4049c83ab4df947a0808a8",
+      "status": "approved",
+      "targetHash": "672a4f399b5aec0aa64de771e584eec0b52c804b4d62bacfe6fb87ad599dd218"
     }
   },
   "text/792ef01e2331e34b4f682893531f82bf655345bb13ac97d5a27c1e7457cb3fad": {
@@ -11017,6 +12681,32 @@
       "translator": "gpt-6.3-astra"
     }
   },
+  "text/7969747594c359f4b37133068c02deacb5ceff1d15e57dae13acaf3f3f8347fa": {
+    "es": {
+      "reviewer": "Antigravity",
+      "sourceHash": "7969747594c359f4b37133068c02deacb5ceff1d15e57dae13acaf3f3f8347fa",
+      "status": "approved",
+      "targetHash": "4bd3158beee51dfb62b773ecef3079b5f7df607457a5013a19255d05260b8872"
+    },
+    "fr": {
+      "reviewer": "Antigravity",
+      "sourceHash": "7969747594c359f4b37133068c02deacb5ceff1d15e57dae13acaf3f3f8347fa",
+      "status": "approved",
+      "targetHash": "31f1dd37812d2ab34e0e1a5d7de4478e301d71ff3497269590b85df12c4710b7"
+    },
+    "it": {
+      "reviewer": "Antigravity",
+      "sourceHash": "7969747594c359f4b37133068c02deacb5ceff1d15e57dae13acaf3f3f8347fa",
+      "status": "approved",
+      "targetHash": "012de6c45aba7553c508639d8a47ed66886f11830e3969f05597eaf27eed894a"
+    },
+    "ja": {
+      "reviewer": "Antigravity",
+      "sourceHash": "7969747594c359f4b37133068c02deacb5ceff1d15e57dae13acaf3f3f8347fa",
+      "status": "approved",
+      "targetHash": "7156ad2a85acf0eabcaa64a150d9d074362074d2bd9763150e0aa301553208d9"
+    }
+  },
   "text/79d8232dfa4944edefffb7ff5cd8708b967747de2e6640e6fc9cc7710ab5ed7f": {
     "es": {
       "evaluator": "Apple Foundation Models (macOS 26.5.1)",
@@ -11045,6 +12735,32 @@
       "status": "ai-reviewed",
       "targetHash": "6da181d11d962329a26da203fa3bc84739b519b683fd6970ab3db94f5dbe5209",
       "translator": "gpt-6.3-astra"
+    }
+  },
+  "text/79e026330f1a45ff9a3a2b4bffc1d98331e059478ababfc657cd943f3dc53bba": {
+    "es": {
+      "reviewer": "Antigravity",
+      "sourceHash": "79e026330f1a45ff9a3a2b4bffc1d98331e059478ababfc657cd943f3dc53bba",
+      "status": "approved",
+      "targetHash": "e8bc5a434e0630beee6afae2230856a4b39a93cd964f148b1858375296c8aede"
+    },
+    "fr": {
+      "reviewer": "Antigravity",
+      "sourceHash": "79e026330f1a45ff9a3a2b4bffc1d98331e059478ababfc657cd943f3dc53bba",
+      "status": "approved",
+      "targetHash": "3aa7cafca63ff1344a399c1e8c8b733bc367ab668f4e3011ab52480c1e0a7399"
+    },
+    "it": {
+      "reviewer": "Antigravity",
+      "sourceHash": "79e026330f1a45ff9a3a2b4bffc1d98331e059478ababfc657cd943f3dc53bba",
+      "status": "approved",
+      "targetHash": "4ca94cb8e3a17debce1ee8b83dfeaaeea361358c307444cccd768bdaf7645c0c"
+    },
+    "ja": {
+      "reviewer": "Antigravity",
+      "sourceHash": "79e026330f1a45ff9a3a2b4bffc1d98331e059478ababfc657cd943f3dc53bba",
+      "status": "approved",
+      "targetHash": "19e177d4044ff8dc2dc5a08da55560efc0b4d1448607637867f30cc38c669bc4"
     }
   },
   "text/7a1c348098723f7294132274cc4c6a62b0bab791f00c4c023f8b4a92b06d464a": {
@@ -11147,6 +12863,32 @@
       "sourceHash": "7a2d18f87b60e93d6d6a8496696a4b3cc045c67fd784f37a12a41cb8df4db887",
       "status": "approved",
       "targetHash": "b6df425cca409723bace6340134cc952ab46c4b364c5891bd05385aa43fdc2af"
+    }
+  },
+  "text/7a75a7b232cab312dd9796863e5cbfc93bc9a01eb72edda95965eee2a8dcb1a7": {
+    "es": {
+      "reviewer": "Antigravity",
+      "sourceHash": "7a75a7b232cab312dd9796863e5cbfc93bc9a01eb72edda95965eee2a8dcb1a7",
+      "status": "approved",
+      "targetHash": "c79fcaaff95e5121cbcfc4b953ecfb3b25e170d5ae1f6c181dbdbe7f880d5563"
+    },
+    "fr": {
+      "reviewer": "Antigravity",
+      "sourceHash": "7a75a7b232cab312dd9796863e5cbfc93bc9a01eb72edda95965eee2a8dcb1a7",
+      "status": "approved",
+      "targetHash": "9383a9dc78f26f96ab8c167a113dc11f4cff678686da950b1a0a12e6e8b2682d"
+    },
+    "it": {
+      "reviewer": "Antigravity",
+      "sourceHash": "7a75a7b232cab312dd9796863e5cbfc93bc9a01eb72edda95965eee2a8dcb1a7",
+      "status": "approved",
+      "targetHash": "51991772a7992bb396e7f7ae83b81456953be9b39239b03422c98f092a4504e7"
+    },
+    "ja": {
+      "reviewer": "Antigravity",
+      "sourceHash": "7a75a7b232cab312dd9796863e5cbfc93bc9a01eb72edda95965eee2a8dcb1a7",
+      "status": "approved",
+      "targetHash": "36c6f807a56020ab9c3a306c4814374def65b9dfae6b4c07dc5c53dc62509bf9"
     }
   },
   "text/7a9369bc44f1cb80e829d6f532f2ad5716a9ca7ec97587494e98b169f92a4977": {
@@ -11309,6 +13051,32 @@
       "translator": "gpt-6.3-astra"
     }
   },
+  "text/7c0a5cb503854da11864617eddbf5a2e7d6cc4454789e61290360b3497c1cdb6": {
+    "es": {
+      "reviewer": "Antigravity",
+      "sourceHash": "7c0a5cb503854da11864617eddbf5a2e7d6cc4454789e61290360b3497c1cdb6",
+      "status": "approved",
+      "targetHash": "ab454408b53c867e8f7cb82f8d5e80190583a85a63d2ec69d5f0e20c2a997ce9"
+    },
+    "fr": {
+      "reviewer": "Antigravity",
+      "sourceHash": "7c0a5cb503854da11864617eddbf5a2e7d6cc4454789e61290360b3497c1cdb6",
+      "status": "approved",
+      "targetHash": "aad061a6cbd7a257b8d79eb99d0d345a763863969a722d0a510a857329c12db6"
+    },
+    "it": {
+      "reviewer": "Antigravity",
+      "sourceHash": "7c0a5cb503854da11864617eddbf5a2e7d6cc4454789e61290360b3497c1cdb6",
+      "status": "approved",
+      "targetHash": "a5b65cbd2d9af7d8a6b9c1a0420d771c64b9b306e1aec0d5ebbf3fda600d1bb4"
+    },
+    "ja": {
+      "reviewer": "Antigravity",
+      "sourceHash": "7c0a5cb503854da11864617eddbf5a2e7d6cc4454789e61290360b3497c1cdb6",
+      "status": "approved",
+      "targetHash": "511ac3e12946c7313a3806d24f90d35374f6e605e0279f9b414c0f9e8135a4fe"
+    }
+  },
   "text/7c0d5afbb031e9e5b4e2ad4b1ed70a9ab70ca2432e22cd2df79efafb08338d1c": {
     "es": {
       "reviewer": "Antigravity",
@@ -11387,6 +13155,32 @@
       "targetHash": "64a06d4cb505f88b61265c22309587ca54f41ac667ae9a82833337a75fe1425e"
     }
   },
+  "text/7ca540fbadfa402cad4d247cb7ecdbc0041a441d531a783c4276b534f03609ca": {
+    "es": {
+      "reviewer": "Antigravity",
+      "sourceHash": "7ca540fbadfa402cad4d247cb7ecdbc0041a441d531a783c4276b534f03609ca",
+      "status": "approved",
+      "targetHash": "835e763816adc3531c27630b393bb668e8656fffe01d73a96caa37f118e49760"
+    },
+    "fr": {
+      "reviewer": "Antigravity",
+      "sourceHash": "7ca540fbadfa402cad4d247cb7ecdbc0041a441d531a783c4276b534f03609ca",
+      "status": "approved",
+      "targetHash": "b52c18d4137ddf500826773434ecc776baff89f9431f8ca70318bc86ce27eeef"
+    },
+    "it": {
+      "reviewer": "Antigravity",
+      "sourceHash": "7ca540fbadfa402cad4d247cb7ecdbc0041a441d531a783c4276b534f03609ca",
+      "status": "approved",
+      "targetHash": "1ec626ca3e2feb2a9dd75080728679c4cb0fd677112e5afe7ae0ddf0cbd6fb14"
+    },
+    "ja": {
+      "reviewer": "Antigravity",
+      "sourceHash": "7ca540fbadfa402cad4d247cb7ecdbc0041a441d531a783c4276b534f03609ca",
+      "status": "approved",
+      "targetHash": "d885fe971d318031a0c858084ed6254d3f95fc48df7c2b41003254e30730b314"
+    }
+  },
   "text/7cad459cbe942448bcdf5c7f1db9dd293105f253ebbbac601116d0a1e63fbf9c": {
     "es": {
       "reviewer": "Antigravity",
@@ -11411,6 +13205,32 @@
       "sourceHash": "7cad459cbe942448bcdf5c7f1db9dd293105f253ebbbac601116d0a1e63fbf9c",
       "status": "approved",
       "targetHash": "68b99913d2cb5e68c61b1d85e0184cf1866cf6dea90cf5956eb821386b12536f"
+    }
+  },
+  "text/7cea6330bb3829c81bc0bcf0b8e73714585d08f227a7805904a332c5a8a5214f": {
+    "es": {
+      "reviewer": "Antigravity",
+      "sourceHash": "7cea6330bb3829c81bc0bcf0b8e73714585d08f227a7805904a332c5a8a5214f",
+      "status": "approved",
+      "targetHash": "ccfaa7d71332943d7c2cd1d300f4cecce49e701829ff98947b1fb3d98701adee"
+    },
+    "fr": {
+      "reviewer": "Antigravity",
+      "sourceHash": "7cea6330bb3829c81bc0bcf0b8e73714585d08f227a7805904a332c5a8a5214f",
+      "status": "approved",
+      "targetHash": "37cb19092728675461d5b86d92aba35bc7c3fa37ea8949768e5802dcae036693"
+    },
+    "it": {
+      "reviewer": "Antigravity",
+      "sourceHash": "7cea6330bb3829c81bc0bcf0b8e73714585d08f227a7805904a332c5a8a5214f",
+      "status": "approved",
+      "targetHash": "c2c34bce1ca5e56a3a36bf6388b299cde05ff63f3b9fd6a0bdebed10f63c6902"
+    },
+    "ja": {
+      "reviewer": "Antigravity",
+      "sourceHash": "7cea6330bb3829c81bc0bcf0b8e73714585d08f227a7805904a332c5a8a5214f",
+      "status": "approved",
+      "targetHash": "5c277d02772d2e185affb21c866ff9a7bac0fa7bcbc636d5a30554f9b9a59e6c"
     }
   },
   "text/7cec10c596704666d0b15467b5d4c303616c4ce0961a51c28378ed18fb1ff704": {
@@ -11467,6 +13287,32 @@
       "sourceHash": "7e1b69dc380c4cfee7026f9794494c26860dade1ec9544f0316afb95e9055283",
       "status": "approved",
       "targetHash": "4c3db7fd8ed3491e8d7b5194d90c948664fb2e99a5a3760ef41dc40c74de785a"
+    }
+  },
+  "text/7e97934979dbfe4061cdc762d9765ccd5930d1de9854581007205630e42db600": {
+    "es": {
+      "reviewer": "Antigravity",
+      "sourceHash": "7e97934979dbfe4061cdc762d9765ccd5930d1de9854581007205630e42db600",
+      "status": "approved",
+      "targetHash": "5050c0d5de1267f55d13cbb8ae10d7ff99008dbe03955905d9606533bd35a2fc"
+    },
+    "fr": {
+      "reviewer": "Antigravity",
+      "sourceHash": "7e97934979dbfe4061cdc762d9765ccd5930d1de9854581007205630e42db600",
+      "status": "approved",
+      "targetHash": "2818c3cc60ad7f992612a138a52ced7771aa09682419e4990115f211c6740441"
+    },
+    "it": {
+      "reviewer": "Antigravity",
+      "sourceHash": "7e97934979dbfe4061cdc762d9765ccd5930d1de9854581007205630e42db600",
+      "status": "approved",
+      "targetHash": "6035fbdb29dd28d88bb917ec55082ec45a274ec6fa4f0548ac14ad2379a2980d"
+    },
+    "ja": {
+      "reviewer": "Antigravity",
+      "sourceHash": "7e97934979dbfe4061cdc762d9765ccd5930d1de9854581007205630e42db600",
+      "status": "approved",
+      "targetHash": "8d93d35f77b28f880b56c795b50b62510d4e054eaec42653c77142e095a2b2be"
     }
   },
   "text/7f942776cb9a970687b790474ed2c7630c2eb1366e39fa156cfe17f0714065cc": {
@@ -11605,6 +13451,32 @@
       "status": "ai-reviewed",
       "targetHash": "c65f5dbc72f203697a853359accb335f04d6782414afef19c998228b3b3d76c9",
       "translator": "gpt-6.3-astra"
+    }
+  },
+  "text/80ae1f028d3980fbc2c24551018de16543ecaa34ae76130ed1b6ebcefd675694": {
+    "es": {
+      "reviewer": "Antigravity",
+      "sourceHash": "80ae1f028d3980fbc2c24551018de16543ecaa34ae76130ed1b6ebcefd675694",
+      "status": "approved",
+      "targetHash": "713f8aa49f6a37777e76f9db622e4b37d2338a696ad885ea30e96c2e6e5f106a"
+    },
+    "fr": {
+      "reviewer": "Antigravity",
+      "sourceHash": "80ae1f028d3980fbc2c24551018de16543ecaa34ae76130ed1b6ebcefd675694",
+      "status": "approved",
+      "targetHash": "baa21297f6108c9c81ba4df9c36bc906e625b3aa30153d8434f1fda48ba2ebcb"
+    },
+    "it": {
+      "reviewer": "Antigravity",
+      "sourceHash": "80ae1f028d3980fbc2c24551018de16543ecaa34ae76130ed1b6ebcefd675694",
+      "status": "approved",
+      "targetHash": "6a3ed418905076db4576a5796b22824bc571e5f33fef77e78c89fc4c94aa67a6"
+    },
+    "ja": {
+      "reviewer": "Antigravity",
+      "sourceHash": "80ae1f028d3980fbc2c24551018de16543ecaa34ae76130ed1b6ebcefd675694",
+      "status": "approved",
+      "targetHash": "de643ac9a04bd14bbb3ee5e43d7cec91afec584a60a49ac954ff92c62e62b1ed"
     }
   },
   "text/80b43be104823357a8e0af088d0596adb65d5cc79ef16a738517e949ea32d22c": {
@@ -11789,6 +13661,32 @@
       "status": "ai-reviewed",
       "targetHash": "e4fb97927c6c313b8281fefa5b340bc32bf09155733433dfd42933833629d62b",
       "translator": "existing guide catalog"
+    }
+  },
+  "text/817057785cf639c832a49a9ffd7878e11fa066602338f3c2debae332f55b26f2": {
+    "es": {
+      "reviewer": "Antigravity",
+      "sourceHash": "817057785cf639c832a49a9ffd7878e11fa066602338f3c2debae332f55b26f2",
+      "status": "approved",
+      "targetHash": "8f1d4fed218e7199468dd49b869ed452d4646d75ec4dfc75430ac32859444b3d"
+    },
+    "fr": {
+      "reviewer": "Antigravity",
+      "sourceHash": "817057785cf639c832a49a9ffd7878e11fa066602338f3c2debae332f55b26f2",
+      "status": "approved",
+      "targetHash": "d0f600db4f7389ba4ce39cfd53fce1668a78b5d5f7416453ca1e91d61ef669c0"
+    },
+    "it": {
+      "reviewer": "Antigravity",
+      "sourceHash": "817057785cf639c832a49a9ffd7878e11fa066602338f3c2debae332f55b26f2",
+      "status": "approved",
+      "targetHash": "96e616f0bd6b41b5d0e993c3f0fb27beb7e101c732dfeecb59f78945f4e9fb4f"
+    },
+    "ja": {
+      "reviewer": "Antigravity",
+      "sourceHash": "817057785cf639c832a49a9ffd7878e11fa066602338f3c2debae332f55b26f2",
+      "status": "approved",
+      "targetHash": "da83ef55ea710ed2f99ccff7b6f2e8c34deb22970191de4e819713daa56c3b21"
     }
   },
   "text/8186edb76b580a7ee21accf05703e3a8b3b12729620cc350e7450ccb7245fd16": {
@@ -12283,6 +14181,32 @@
       "translator": "gpt-6.3-astra"
     }
   },
+  "text/843ab1a4dcea0ce99cecee3d40f23e1cb1ad9ad5c184389e8941801c6c630d4f": {
+    "es": {
+      "reviewer": "Antigravity",
+      "sourceHash": "843ab1a4dcea0ce99cecee3d40f23e1cb1ad9ad5c184389e8941801c6c630d4f",
+      "status": "approved",
+      "targetHash": "9a2da362f500e0c62c0d60965e7128ab924db298e4a8a37758fdc983e80999e3"
+    },
+    "fr": {
+      "reviewer": "Antigravity",
+      "sourceHash": "843ab1a4dcea0ce99cecee3d40f23e1cb1ad9ad5c184389e8941801c6c630d4f",
+      "status": "approved",
+      "targetHash": "459e35094f2eab49fade6301fecaecdd40707eb50e803c1e1e5f2289f5d04950"
+    },
+    "it": {
+      "reviewer": "Antigravity",
+      "sourceHash": "843ab1a4dcea0ce99cecee3d40f23e1cb1ad9ad5c184389e8941801c6c630d4f",
+      "status": "approved",
+      "targetHash": "089efdaf3d05daccef7140160eecd68db1b1c83afdbb1414624d4aa4a6994de8"
+    },
+    "ja": {
+      "reviewer": "Antigravity",
+      "sourceHash": "843ab1a4dcea0ce99cecee3d40f23e1cb1ad9ad5c184389e8941801c6c630d4f",
+      "status": "approved",
+      "targetHash": "1c095c5a29b3ccb290635378537b426b64277578e457c42b08d3079448fb1579"
+    }
+  },
   "text/844ec013f331322d8e2fc0467e16f25dfe75828123c53811d0be9f52135998b2": {
     "es": {
       "evaluator": "Apple Foundation Models (macOS 26.5.1)",
@@ -12341,6 +14265,32 @@
       "status": "ai-reviewed",
       "targetHash": "d71fa31bd7853114c4f3afc59fe62cd92042dfa9f48ef2ff51cc1b5025a676f0",
       "translator": "gpt-6.3-astra"
+    }
+  },
+  "text/8550f340539484c0a7d9425bd20e5bfe51e0c49b123d04ca527614b250880953": {
+    "es": {
+      "reviewer": "Antigravity",
+      "sourceHash": "8550f340539484c0a7d9425bd20e5bfe51e0c49b123d04ca527614b250880953",
+      "status": "approved",
+      "targetHash": "b8bedcc495e7442cd82e3fdcbf1cf6a617abf67d3b352a6708794b864370b2a5"
+    },
+    "fr": {
+      "reviewer": "Antigravity",
+      "sourceHash": "8550f340539484c0a7d9425bd20e5bfe51e0c49b123d04ca527614b250880953",
+      "status": "approved",
+      "targetHash": "b01189cd35d971f8698cbf1bf9cd75c17c1903cdb268185b0b99d40873479f83"
+    },
+    "it": {
+      "reviewer": "Antigravity",
+      "sourceHash": "8550f340539484c0a7d9425bd20e5bfe51e0c49b123d04ca527614b250880953",
+      "status": "approved",
+      "targetHash": "942e714d7599dfefee96b369aa5ff3379f04edaf67eb62e54a7da0d2df1217fa"
+    },
+    "ja": {
+      "reviewer": "Antigravity",
+      "sourceHash": "8550f340539484c0a7d9425bd20e5bfe51e0c49b123d04ca527614b250880953",
+      "status": "approved",
+      "targetHash": "66e6333f300402852a008c9ed38e7c8bfaf4f27ae80b32fa1a3c817c0d1349bc"
     }
   },
   "text/8554610540a5919b81291aa82c2bb4889d6d04bd2fe7ee876b81838010ac2ad2": {
@@ -12427,6 +14377,58 @@
       "status": "ai-reviewed",
       "targetHash": "2667fa693976b3461e3a3187a1b1286d5a3fe74ec74463f09998e5eae38fe9bc",
       "translator": "gpt-6.3-astra"
+    }
+  },
+  "text/860dbf9d799de98353facf1c44d1339f88c8c9603cebd04737f5df444ce0ed82": {
+    "es": {
+      "reviewer": "Antigravity",
+      "sourceHash": "860dbf9d799de98353facf1c44d1339f88c8c9603cebd04737f5df444ce0ed82",
+      "status": "approved",
+      "targetHash": "cc7b4ff6e3f0786e48ec57c008ccd135dd679c763e93f304ac0f68298266d084"
+    },
+    "fr": {
+      "reviewer": "Antigravity",
+      "sourceHash": "860dbf9d799de98353facf1c44d1339f88c8c9603cebd04737f5df444ce0ed82",
+      "status": "approved",
+      "targetHash": "44208fbbd1167b4688457bf5186661dd05e7a57ad742c03ca3aa3f35e7d90ce5"
+    },
+    "it": {
+      "reviewer": "Antigravity",
+      "sourceHash": "860dbf9d799de98353facf1c44d1339f88c8c9603cebd04737f5df444ce0ed82",
+      "status": "approved",
+      "targetHash": "922ecc527c55a88f3af92ad4dc29b4f740c64dded1c7a004df95bde7dfa96b2b"
+    },
+    "ja": {
+      "reviewer": "Antigravity",
+      "sourceHash": "860dbf9d799de98353facf1c44d1339f88c8c9603cebd04737f5df444ce0ed82",
+      "status": "approved",
+      "targetHash": "99b6623c8840a07753e4523c3f59bc4fac29fb523d62f83fc32eb70248e1203b"
+    }
+  },
+  "text/86131d41e7686c1b35da676cb7ef5b5f8707e5ea27641ee5ef1c7ad2d15fcda2": {
+    "es": {
+      "reviewer": "Antigravity",
+      "sourceHash": "86131d41e7686c1b35da676cb7ef5b5f8707e5ea27641ee5ef1c7ad2d15fcda2",
+      "status": "approved",
+      "targetHash": "9c08f97d10ce07ebd1ac774382b3ab0cb44e30cc23e953d0e6e41719aef460b5"
+    },
+    "fr": {
+      "reviewer": "Antigravity",
+      "sourceHash": "86131d41e7686c1b35da676cb7ef5b5f8707e5ea27641ee5ef1c7ad2d15fcda2",
+      "status": "approved",
+      "targetHash": "cb324402a5f1b8955abb04b04ef41bd424ab3c844a9722f87b9e3fb8cb6c963f"
+    },
+    "it": {
+      "reviewer": "Antigravity",
+      "sourceHash": "86131d41e7686c1b35da676cb7ef5b5f8707e5ea27641ee5ef1c7ad2d15fcda2",
+      "status": "approved",
+      "targetHash": "3bdac33bdd5e0e02041726e0d3f0f3952b45b7438aa2749181a6cd4d1b9f4a43"
+    },
+    "ja": {
+      "reviewer": "Antigravity",
+      "sourceHash": "86131d41e7686c1b35da676cb7ef5b5f8707e5ea27641ee5ef1c7ad2d15fcda2",
+      "status": "approved",
+      "targetHash": "69091298793a07c321b4bada900e9c792a5ce171689e22b51d85dddf21c1abcb"
     }
   },
   "text/863eb88fdd9648dc4f3f9f6fa3b7e66e4491cc5aec351ab483c7397dd06622fa": {
@@ -13065,6 +15067,32 @@
       "targetHash": "56f8f1dfb720c1d12c92caf1bf667edc086d2df0f79f4ac1f05b928dac6a88ab"
     }
   },
+  "text/8cdb4273f9a29e17d86f30529989a7bacb2eca47151cdb37994d09c6c3d7ec64": {
+    "es": {
+      "reviewer": "Antigravity",
+      "sourceHash": "8cdb4273f9a29e17d86f30529989a7bacb2eca47151cdb37994d09c6c3d7ec64",
+      "status": "approved",
+      "targetHash": "dc883da6c260e669d3190a0726a9c26a84af1492303b7da71e5ad002ffc86f27"
+    },
+    "fr": {
+      "reviewer": "Antigravity",
+      "sourceHash": "8cdb4273f9a29e17d86f30529989a7bacb2eca47151cdb37994d09c6c3d7ec64",
+      "status": "approved",
+      "targetHash": "8889fdfcea5648775c9318921559f7d08f2c1e491aa3f7e519908c12dd1cef2f"
+    },
+    "it": {
+      "reviewer": "Antigravity",
+      "sourceHash": "8cdb4273f9a29e17d86f30529989a7bacb2eca47151cdb37994d09c6c3d7ec64",
+      "status": "approved",
+      "targetHash": "a85d8b46308949d287b8ed0ffaacd96df99e53e94f9b3e3c454aaf60fe97ce40"
+    },
+    "ja": {
+      "reviewer": "Antigravity",
+      "sourceHash": "8cdb4273f9a29e17d86f30529989a7bacb2eca47151cdb37994d09c6c3d7ec64",
+      "status": "approved",
+      "targetHash": "244380734a865170c91beb3964637428d4e93f2bfc5a5107c51b65235d445140"
+    }
+  },
   "text/8d6cea2517ff74f7ea6625ef037926d8599796f71989db85cb282984f3a5e785": {
     "es": {
       "reviewer": "Antigravity",
@@ -13397,6 +15425,32 @@
       "targetHash": "707c96dda9ce994348bb6045e812ba23c77bf08e6898be961bf5f9ceb24add09"
     }
   },
+  "text/9150c74c5f92d51a92857f4b9678105ba5a676d308339a353b20bd38cd669ce7": {
+    "es": {
+      "reviewer": "Antigravity",
+      "sourceHash": "9150c74c5f92d51a92857f4b9678105ba5a676d308339a353b20bd38cd669ce7",
+      "status": "approved",
+      "targetHash": "6dac4e252dbd629e55e14455f2ba22a735d0cd5fc2ea27f455a71eaf7f286654"
+    },
+    "fr": {
+      "reviewer": "Antigravity",
+      "sourceHash": "9150c74c5f92d51a92857f4b9678105ba5a676d308339a353b20bd38cd669ce7",
+      "status": "approved",
+      "targetHash": "ca978112ca1bbdcafac231b39a23dc4da786eff8147c4e72b9807785afee48bb"
+    },
+    "it": {
+      "reviewer": "Antigravity",
+      "sourceHash": "9150c74c5f92d51a92857f4b9678105ba5a676d308339a353b20bd38cd669ce7",
+      "status": "approved",
+      "targetHash": "8693873cd8f8a2d9c7c596477180f851e525f4eaf55a4f637b445cb442a5e340"
+    },
+    "ja": {
+      "reviewer": "Antigravity",
+      "sourceHash": "9150c74c5f92d51a92857f4b9678105ba5a676d308339a353b20bd38cd669ce7",
+      "status": "approved",
+      "targetHash": "9f13700be8233e2b37b9fd8bd332637b0f9f3d6f8cd5414b28d0075dbad4ee06"
+    }
+  },
   "text/922c063a23d4c876b1d36457621346abae1f7e5fd14a77f682495310fbc0578d": {
     "es": {
       "reviewer": "Antigravity",
@@ -13607,6 +15661,32 @@
       "sourceHash": "94a268a647cb6a80996bef101a309d2c60762f1f7ec4e2a2fe8eec00fbca2f7e",
       "status": "approved",
       "targetHash": "2e5330ca9450975b3873b4cbb1775bac190ae8faace0e4a141f442f62502edc7"
+    }
+  },
+  "text/94ed4e06ff34ab83ee1958ecb3f1e1ea69882111cb05457e2e372e7ad1a195d0": {
+    "es": {
+      "reviewer": "Antigravity",
+      "sourceHash": "94ed4e06ff34ab83ee1958ecb3f1e1ea69882111cb05457e2e372e7ad1a195d0",
+      "status": "approved",
+      "targetHash": "58468e55fd5f11e5649701dfb92fea95b9c40a1da8d98be79978b5454254e86b"
+    },
+    "fr": {
+      "reviewer": "Antigravity",
+      "sourceHash": "94ed4e06ff34ab83ee1958ecb3f1e1ea69882111cb05457e2e372e7ad1a195d0",
+      "status": "approved",
+      "targetHash": "908a2f9fd4ef59336d9f5a94b4a13fd7ceb52f877ee139a1b79db903555f7ff0"
+    },
+    "it": {
+      "reviewer": "Antigravity",
+      "sourceHash": "94ed4e06ff34ab83ee1958ecb3f1e1ea69882111cb05457e2e372e7ad1a195d0",
+      "status": "approved",
+      "targetHash": "81c58fcb256da2562482aa2bb40fafac18e4afedb3a40ad4cebcf2fc28128f0f"
+    },
+    "ja": {
+      "reviewer": "Antigravity",
+      "sourceHash": "94ed4e06ff34ab83ee1958ecb3f1e1ea69882111cb05457e2e372e7ad1a195d0",
+      "status": "approved",
+      "targetHash": "4a191a968ec8bb9babb2acb8f6544b7e32f31647a34f373975883e293f6aeea6"
     }
   },
   "text/958826e04482437d013436227cc9819fa3f4dc6ebf984936c8c7c77fa5349c69": {
@@ -13853,6 +15933,32 @@
       "status": "ai-reviewed",
       "targetHash": "6138cee6951363f5b420bfe2103cf42c58dc0fb0064fb65fc734a50718f5d0c2",
       "translator": "gpt-6.3-astra"
+    }
+  },
+  "text/992fb6ac84ecfe833ea8b53754d810524ce0d1b2b182c3b2b3d65c602eeb9257": {
+    "es": {
+      "reviewer": "Antigravity",
+      "sourceHash": "992fb6ac84ecfe833ea8b53754d810524ce0d1b2b182c3b2b3d65c602eeb9257",
+      "status": "approved",
+      "targetHash": "6a1466d89133a29a8566725af5fd3cf9ee039cd588c416531cabe0d84fdc1c28"
+    },
+    "fr": {
+      "reviewer": "Antigravity",
+      "sourceHash": "992fb6ac84ecfe833ea8b53754d810524ce0d1b2b182c3b2b3d65c602eeb9257",
+      "status": "approved",
+      "targetHash": "9d69e52583c5ade57625c4284dcd7985641432e11e028ad201d6ec7b62852131"
+    },
+    "it": {
+      "reviewer": "Antigravity",
+      "sourceHash": "992fb6ac84ecfe833ea8b53754d810524ce0d1b2b182c3b2b3d65c602eeb9257",
+      "status": "approved",
+      "targetHash": "7a28d5f2476eb12ac78b8e602e016250097de23e618ee70b356f436e4e2ec163"
+    },
+    "ja": {
+      "reviewer": "Antigravity",
+      "sourceHash": "992fb6ac84ecfe833ea8b53754d810524ce0d1b2b182c3b2b3d65c602eeb9257",
+      "status": "approved",
+      "targetHash": "8dd92bc1fa7c50780871114c9fc824182696aa0a27b76eb988f490726d24d9f6"
     }
   },
   "text/9936e5cb9708598ab49693f180e563e08c82701bd304e44b7708e4edc84c0d0e": {
@@ -14145,6 +16251,32 @@
       "sourceHash": "9ab3b2b1dc19d515792a4d39099cf44749cfadbea4d9fe09527f6e3d27c9b47a",
       "status": "approved",
       "targetHash": "36e7f754e7746cf4128cbcc44a362a7d47d281bc73b337444fc5a7c87b754882"
+    }
+  },
+  "text/9b19f35a77da50ada54e1b695a42929bef0571c31cbe5768369bd5239777093b": {
+    "es": {
+      "reviewer": "Antigravity",
+      "sourceHash": "9b19f35a77da50ada54e1b695a42929bef0571c31cbe5768369bd5239777093b",
+      "status": "approved",
+      "targetHash": "79600c32c7bf299eeb4b0e9a4da0cc4271ddb26432fb58f83e9383b400d4eff5"
+    },
+    "fr": {
+      "reviewer": "Antigravity",
+      "sourceHash": "9b19f35a77da50ada54e1b695a42929bef0571c31cbe5768369bd5239777093b",
+      "status": "approved",
+      "targetHash": "313d89152236a2b765b8564e481232bc921e25ee9641c403a3a3020066d6482b"
+    },
+    "it": {
+      "reviewer": "Antigravity",
+      "sourceHash": "9b19f35a77da50ada54e1b695a42929bef0571c31cbe5768369bd5239777093b",
+      "status": "approved",
+      "targetHash": "d57aa73c229bf9f2539c9aa1371ffae46eb056d78f952258871985ca28ac64b7"
+    },
+    "ja": {
+      "reviewer": "Antigravity",
+      "sourceHash": "9b19f35a77da50ada54e1b695a42929bef0571c31cbe5768369bd5239777093b",
+      "status": "approved",
+      "targetHash": "93a7e6d43157b21b8e39ee4a6f556ca7035f2913df07207fb79b1fb51c251b5d"
     }
   },
   "text/9bc3673fdc695f180e452c3ce25c9f781298d1a8208e24ffb629e4af921a798c": {
@@ -15033,6 +17165,32 @@
       "targetHash": "7022e626a2ba1da3bc85712bc5e9e50882ed94f94ec296c90f277f7668ac93c8"
     }
   },
+  "text/a7248eeb45eb1ce247f81693283e22e8b39e8a50890cecd22d02e75025547d90": {
+    "es": {
+      "reviewer": "Antigravity",
+      "sourceHash": "a7248eeb45eb1ce247f81693283e22e8b39e8a50890cecd22d02e75025547d90",
+      "status": "approved",
+      "targetHash": "a7248eeb45eb1ce247f81693283e22e8b39e8a50890cecd22d02e75025547d90"
+    },
+    "fr": {
+      "reviewer": "Antigravity",
+      "sourceHash": "a7248eeb45eb1ce247f81693283e22e8b39e8a50890cecd22d02e75025547d90",
+      "status": "approved",
+      "targetHash": "a7248eeb45eb1ce247f81693283e22e8b39e8a50890cecd22d02e75025547d90"
+    },
+    "it": {
+      "reviewer": "Antigravity",
+      "sourceHash": "a7248eeb45eb1ce247f81693283e22e8b39e8a50890cecd22d02e75025547d90",
+      "status": "approved",
+      "targetHash": "1aaf3e0e4a95dd3177b9177f90d58d9fc34c126c06d238b7713d53f727e2a135"
+    },
+    "ja": {
+      "reviewer": "Antigravity",
+      "sourceHash": "a7248eeb45eb1ce247f81693283e22e8b39e8a50890cecd22d02e75025547d90",
+      "status": "approved",
+      "targetHash": "33d69acbbb8075af0ef670b482a53d0b92f81530d78e3c39aeaaf707944a2526"
+    }
+  },
   "text/a7e8a1e2dae9a3a56c1786e50502907313badfa9cfd3164d1b3c8c7e83290c8c": {
     "es": {
       "reviewer": "Antigravity",
@@ -15127,6 +17285,32 @@
       "status": "ai-reviewed",
       "targetHash": "5516b5a5ef5356086575d7245d0ff2b53d8c893c01ab47b264a7b0a217ac4c9c",
       "translator": "gpt-6.3-astra"
+    }
+  },
+  "text/a949ceb197c45afe341e7725c57e109e870ceeaf77f6cc53e2eb3150fd2da66c": {
+    "es": {
+      "reviewer": "Antigravity",
+      "sourceHash": "a949ceb197c45afe341e7725c57e109e870ceeaf77f6cc53e2eb3150fd2da66c",
+      "status": "approved",
+      "targetHash": "85848002d385830cc260af8bfb511d7aec64ec7c7a20515cc1c036746f25693b"
+    },
+    "fr": {
+      "reviewer": "Antigravity",
+      "sourceHash": "a949ceb197c45afe341e7725c57e109e870ceeaf77f6cc53e2eb3150fd2da66c",
+      "status": "approved",
+      "targetHash": "ddcb397f143b1ab7be9b0e15bb94fffb4d42726f0d94e7c355723fc5617752d4"
+    },
+    "it": {
+      "reviewer": "Antigravity",
+      "sourceHash": "a949ceb197c45afe341e7725c57e109e870ceeaf77f6cc53e2eb3150fd2da66c",
+      "status": "approved",
+      "targetHash": "759edb02d2a0f4a531ef798bf8845c3ecc36dfc8b127bdac1a3f9c7c803e1d30"
+    },
+    "ja": {
+      "reviewer": "Antigravity",
+      "sourceHash": "a949ceb197c45afe341e7725c57e109e870ceeaf77f6cc53e2eb3150fd2da66c",
+      "status": "approved",
+      "targetHash": "183b69e0caec2d54db8da0c2adcca9884a732a9c64b5694fd80c305903bf3a19"
     }
   },
   "text/a94ca99c7d637c985e6aad35b1a51667157fb195b40e39ffcacf135dc75d72b8": {
@@ -15257,6 +17441,32 @@
       "status": "ai-reviewed",
       "targetHash": "ceaae2df71b3fbec90e6919c93d00c2d1060f631584094fb0f09a05c8fa1f012",
       "translator": "gpt-6.3-astra"
+    }
+  },
+  "text/aa682af9b30779cdd0b83d4827fff7d9cef5ee0e9637227bf8bb29ee991e4875": {
+    "es": {
+      "reviewer": "Antigravity",
+      "sourceHash": "aa682af9b30779cdd0b83d4827fff7d9cef5ee0e9637227bf8bb29ee991e4875",
+      "status": "approved",
+      "targetHash": "0d5ee1b6615ac2b16b47dd6b76773fc06f25645cbd05b24c57f7415112c5cbe4"
+    },
+    "fr": {
+      "reviewer": "Antigravity",
+      "sourceHash": "aa682af9b30779cdd0b83d4827fff7d9cef5ee0e9637227bf8bb29ee991e4875",
+      "status": "approved",
+      "targetHash": "113b7760b4f5f40934192b1fe72e6bc4218567de593d89b099e54c475528ff81"
+    },
+    "it": {
+      "reviewer": "Antigravity",
+      "sourceHash": "aa682af9b30779cdd0b83d4827fff7d9cef5ee0e9637227bf8bb29ee991e4875",
+      "status": "approved",
+      "targetHash": "720049fb014e9d681a95cda4036aaa3d9e9cf1657ca7b123d2feb84304ff72d1"
+    },
+    "ja": {
+      "reviewer": "Antigravity",
+      "sourceHash": "aa682af9b30779cdd0b83d4827fff7d9cef5ee0e9637227bf8bb29ee991e4875",
+      "status": "approved",
+      "targetHash": "13710a90b0dfd41e8bfe7e606fddec959355db43bf7e6c11a0013fc9614cc62a"
     }
   },
   "text/aa7c2a7f9b55fc918b551f3f9379c90cbc1993363f3f0a9e293b86e17dff1e9e": {
@@ -15425,6 +17635,32 @@
       "status": "ai-reviewed",
       "targetHash": "133d03ea3e8469ee588e9c9cbd29634eb6cb6fea144611d3ff7492ab37db5f34",
       "translator": "gpt-6.3-astra"
+    }
+  },
+  "text/abdfc6d5cf384e18e4861f282d0d1d980abcb1f4b38bc4a59269ccf9a32ade5c": {
+    "es": {
+      "reviewer": "Antigravity",
+      "sourceHash": "abdfc6d5cf384e18e4861f282d0d1d980abcb1f4b38bc4a59269ccf9a32ade5c",
+      "status": "approved",
+      "targetHash": "7662e28e9f24b4b70a5a3d979cb0dd85925b2de9181e197716b9a9ddfdc48a81"
+    },
+    "fr": {
+      "reviewer": "Antigravity",
+      "sourceHash": "abdfc6d5cf384e18e4861f282d0d1d980abcb1f4b38bc4a59269ccf9a32ade5c",
+      "status": "approved",
+      "targetHash": "609ca4f02185bc774566e4bf573ee4d79841268cb8a9d918e517e1f321205ee0"
+    },
+    "it": {
+      "reviewer": "Antigravity",
+      "sourceHash": "abdfc6d5cf384e18e4861f282d0d1d980abcb1f4b38bc4a59269ccf9a32ade5c",
+      "status": "approved",
+      "targetHash": "b0805a2d0b62eec5cbfa1d89cdcfdfafcada862630378773b7d170d73fc4b23a"
+    },
+    "ja": {
+      "reviewer": "Antigravity",
+      "sourceHash": "abdfc6d5cf384e18e4861f282d0d1d980abcb1f4b38bc4a59269ccf9a32ade5c",
+      "status": "approved",
+      "targetHash": "97e02cb2e900eb76f06005403b763b660b17c8428bdd66dc76c6cd78db3c9fc0"
     }
   },
   "text/abe36d7c5ad2bdc06a2865493af97e8973125845240d852cdf46ccdf15e66067": {
@@ -15619,6 +17855,32 @@
       "status": "ai-reviewed",
       "targetHash": "8c0bf905c714cfe7d75a9eb0db916f3d24ba4f19efff34e040fa51e2cabf667e",
       "translator": "gpt-6.3-astra"
+    }
+  },
+  "text/ad757e2cd7a6182d1b56c1a17f5043e2bab2a83689267a807c7b0e280f7bb6c5": {
+    "es": {
+      "reviewer": "Antigravity",
+      "sourceHash": "ad757e2cd7a6182d1b56c1a17f5043e2bab2a83689267a807c7b0e280f7bb6c5",
+      "status": "approved",
+      "targetHash": "d9a5531d44da77bd71d4ec773edac02933faca4d0e5284c6c93d74402c8059f1"
+    },
+    "fr": {
+      "reviewer": "Antigravity",
+      "sourceHash": "ad757e2cd7a6182d1b56c1a17f5043e2bab2a83689267a807c7b0e280f7bb6c5",
+      "status": "approved",
+      "targetHash": "8b9b57eee29b31c5f11dd7c6c27a7eb972d067d3fbc4e0ce475119e7fd73cf59"
+    },
+    "it": {
+      "reviewer": "Antigravity",
+      "sourceHash": "ad757e2cd7a6182d1b56c1a17f5043e2bab2a83689267a807c7b0e280f7bb6c5",
+      "status": "approved",
+      "targetHash": "5252ed0d69fd50e98f2a0bb750748d4451bdbdd0ca6958b4162dcc69e30a2652"
+    },
+    "ja": {
+      "reviewer": "Antigravity",
+      "sourceHash": "ad757e2cd7a6182d1b56c1a17f5043e2bab2a83689267a807c7b0e280f7bb6c5",
+      "status": "approved",
+      "targetHash": "0e867a946cc6a582fdd7d6a2b4b23c97d2146dbccdbb637f5e2965c858ba4774"
     }
   },
   "text/adaff6ab19e9d8de6dec5c19aa32c015026ac82c5a51a21c60efd13d9f66dea1": {
@@ -15945,6 +18207,32 @@
       "targetHash": "798dc7e8289142c6d49e4f22fb01237f1cab297e5776cc255ff024f58e46ae63"
     }
   },
+  "text/b0c10aa77f9fb252bc306e83241b36e842e69631d760c3cbaac18eda12b49d5b": {
+    "es": {
+      "reviewer": "Antigravity",
+      "sourceHash": "b0c10aa77f9fb252bc306e83241b36e842e69631d760c3cbaac18eda12b49d5b",
+      "status": "approved",
+      "targetHash": "dad206408a1ea540418012c31407b1cde3b5f9848789c9bbc890fa30eaa1975f"
+    },
+    "fr": {
+      "reviewer": "Antigravity",
+      "sourceHash": "b0c10aa77f9fb252bc306e83241b36e842e69631d760c3cbaac18eda12b49d5b",
+      "status": "approved",
+      "targetHash": "303f105e02e1310714c7b76e9ed0aaff4d04ae4fb186978e559e02650648fefb"
+    },
+    "it": {
+      "reviewer": "Antigravity",
+      "sourceHash": "b0c10aa77f9fb252bc306e83241b36e842e69631d760c3cbaac18eda12b49d5b",
+      "status": "approved",
+      "targetHash": "dc54fbdae8c080c37dfcb912b47faead91e3f17f90c946f105deca487cef87d3"
+    },
+    "ja": {
+      "reviewer": "Antigravity",
+      "sourceHash": "b0c10aa77f9fb252bc306e83241b36e842e69631d760c3cbaac18eda12b49d5b",
+      "status": "approved",
+      "targetHash": "aded5d07cb24c5175c6065eb27940982daedd5cb35af2899ca0e1c3ca6a58e6d"
+    }
+  },
   "text/b19647b102c3c09a35cdbc0127b4cbe6eebb2e20561752f5fe080cf93f56fbcf": {
     "es": {
       "evaluator": "Apple Foundation Models (macOS 26.5.1)",
@@ -16003,6 +18291,32 @@
       "status": "ai-reviewed",
       "targetHash": "e26b2ae81745e8b4f9f4598ccf5e53e7e2ab502ee286a462cc7b24f3b70e305d",
       "translator": "existing guide catalog"
+    }
+  },
+  "text/b1ed7b6985d1178d008cfa627d4bc086052f61660aeec78ecfb2ff20c1080c03": {
+    "es": {
+      "reviewer": "Antigravity",
+      "sourceHash": "b1ed7b6985d1178d008cfa627d4bc086052f61660aeec78ecfb2ff20c1080c03",
+      "status": "approved",
+      "targetHash": "0d3c36b453a2306059786d1c3dadc33dd42e776b1e8a8ca4e206aec587e31ef6"
+    },
+    "fr": {
+      "reviewer": "Antigravity",
+      "sourceHash": "b1ed7b6985d1178d008cfa627d4bc086052f61660aeec78ecfb2ff20c1080c03",
+      "status": "approved",
+      "targetHash": "de96cea5c9e66c0ba6f93ab07239e77391d0cffc5611aa01d707cb8b24d31502"
+    },
+    "it": {
+      "reviewer": "Antigravity",
+      "sourceHash": "b1ed7b6985d1178d008cfa627d4bc086052f61660aeec78ecfb2ff20c1080c03",
+      "status": "approved",
+      "targetHash": "65101f7026ca847b6ccab8a506e71889f63370cb74f8f2ea71c897e2da7e7eaf"
+    },
+    "ja": {
+      "reviewer": "Antigravity",
+      "sourceHash": "b1ed7b6985d1178d008cfa627d4bc086052f61660aeec78ecfb2ff20c1080c03",
+      "status": "approved",
+      "targetHash": "06ea2bedf5fb5fb935238ccc29b19b2aa46c8114603cd0ac05085d7bd5f4b4df"
     }
   },
   "text/b205f7b99ecdd51af800eb711fa56f7cf6834930792bd7a333be7c1be2603eb1": {
@@ -16265,6 +18579,32 @@
       "translator": "gpt-6.3-astra"
     }
   },
+  "text/b42cca45d9e6aaacb514f04be400decfd1b6280e66c6154d756dce61a743ca16": {
+    "es": {
+      "reviewer": "Antigravity",
+      "sourceHash": "b42cca45d9e6aaacb514f04be400decfd1b6280e66c6154d756dce61a743ca16",
+      "status": "approved",
+      "targetHash": "f74ab4ddf7d1aabf26430b49065b20a03e48921caabb6cfbc554044735934c85"
+    },
+    "fr": {
+      "reviewer": "Antigravity",
+      "sourceHash": "b42cca45d9e6aaacb514f04be400decfd1b6280e66c6154d756dce61a743ca16",
+      "status": "approved",
+      "targetHash": "c4fd75e5f13bac6b9a4ace8bdbd50b89f2e35d0156bf9a2916b74f4d3f24358c"
+    },
+    "it": {
+      "reviewer": "Antigravity",
+      "sourceHash": "b42cca45d9e6aaacb514f04be400decfd1b6280e66c6154d756dce61a743ca16",
+      "status": "approved",
+      "targetHash": "9996018077d6f137708dc0a8ce447d241554e0290dd3bca89fa7818112ff69d7"
+    },
+    "ja": {
+      "reviewer": "Antigravity",
+      "sourceHash": "b42cca45d9e6aaacb514f04be400decfd1b6280e66c6154d756dce61a743ca16",
+      "status": "approved",
+      "targetHash": "89ffd59f9d84727b96a3d686a023dd515857578a0a74864a75b25891a1142ea9"
+    }
+  },
   "text/b4a7365740ef880b7e19c7ddba99950365af73b2346a235ba7cd6f1bf5f2c281": {
     "es": {
       "reviewer": "Antigravity",
@@ -16315,6 +18655,32 @@
       "sourceHash": "b4b0b75a774761b3c63ac250507efbb7ca51383efec56f30eb4cde9f7de2d613",
       "status": "approved",
       "targetHash": "0ed085a88a775807957db7338261ee0ee660671af9a68e36206e32a619f6c1b5"
+    }
+  },
+  "text/b4b7cb0b0b9aab7a7f4dd4b8e30fa5780979020d848c6c99b44e417b04db18ce": {
+    "es": {
+      "reviewer": "Antigravity",
+      "sourceHash": "b4b7cb0b0b9aab7a7f4dd4b8e30fa5780979020d848c6c99b44e417b04db18ce",
+      "status": "approved",
+      "targetHash": "1926123d76e9369564f178bdf3d7a441ca801d7997d5d9aac2a6f19ec492ff78"
+    },
+    "fr": {
+      "reviewer": "Antigravity",
+      "sourceHash": "b4b7cb0b0b9aab7a7f4dd4b8e30fa5780979020d848c6c99b44e417b04db18ce",
+      "status": "approved",
+      "targetHash": "c3e63582826138b050727df3fffa6ada04f99fed8bf236780de1516f30b43c15"
+    },
+    "it": {
+      "reviewer": "Antigravity",
+      "sourceHash": "b4b7cb0b0b9aab7a7f4dd4b8e30fa5780979020d848c6c99b44e417b04db18ce",
+      "status": "approved",
+      "targetHash": "4de27ca264ae6e96efb059e615472fcac08e1508efbb8b2aab31249b828f89e9"
+    },
+    "ja": {
+      "reviewer": "Antigravity",
+      "sourceHash": "b4b7cb0b0b9aab7a7f4dd4b8e30fa5780979020d848c6c99b44e417b04db18ce",
+      "status": "approved",
+      "targetHash": "afa95dabcb85bb7dce99c0d32df47831f18606702c89caf7ba1865265bf052b1"
     }
   },
   "text/b51b3da18e72294574d4b1ed046fe19e22e8f10fb1404046983d1e339688fd07": {
@@ -16505,6 +18871,32 @@
       "sourceHash": "b77741858a0d645f02aab8e03619cc24d5bec8da8e908e056074eb085109b45f",
       "status": "approved",
       "targetHash": "3f9ba022f69a0c56882713957d2fa7298ba585743dc2824018b7c1dfc4c00f92"
+    }
+  },
+  "text/b8527fd7c13854ebb0a2b0d3bbdf82b25d8d580afa29b90e14f901bfa5ece2dc": {
+    "es": {
+      "reviewer": "Antigravity",
+      "sourceHash": "b8527fd7c13854ebb0a2b0d3bbdf82b25d8d580afa29b90e14f901bfa5ece2dc",
+      "status": "approved",
+      "targetHash": "6113638c96ef80bff8668210ea913f888009945abbbc2594bbc9cca686f89d14"
+    },
+    "fr": {
+      "reviewer": "Antigravity",
+      "sourceHash": "b8527fd7c13854ebb0a2b0d3bbdf82b25d8d580afa29b90e14f901bfa5ece2dc",
+      "status": "approved",
+      "targetHash": "ff7a0862b71948d028c4b2ffbf1c9492880641ef4d43c9512dd6799430fb549e"
+    },
+    "it": {
+      "reviewer": "Antigravity",
+      "sourceHash": "b8527fd7c13854ebb0a2b0d3bbdf82b25d8d580afa29b90e14f901bfa5ece2dc",
+      "status": "approved",
+      "targetHash": "c32bcddd8a5fc2183321f51daa0af5fb42f49f06a5ac3117258ccf3e36e761ce"
+    },
+    "ja": {
+      "reviewer": "Antigravity",
+      "sourceHash": "b8527fd7c13854ebb0a2b0d3bbdf82b25d8d580afa29b90e14f901bfa5ece2dc",
+      "status": "approved",
+      "targetHash": "8ec1ca6a67fd084eb2e3475835719baf9bda66be6777d76dd8f0fd418e26c09d"
     }
   },
   "text/b88ad0f0668d32ea4fd6adc3efe91b052451d759fd1e1d69da54494fa2ec5b04": {
@@ -16729,6 +19121,84 @@
       "sourceHash": "ba19e9c3d5f49882ddaafed4f286a8a81491150426d321179270e27e74a89097",
       "status": "approved",
       "targetHash": "34f67a62520fa14de95dd42432796d4c83d7a4f2407740ce934558d063305164"
+    }
+  },
+  "text/ba60a55dd42e1144d7f6089ce7b0b86f3c8d3ad104258f86806c628a9664f2b0": {
+    "es": {
+      "reviewer": "Antigravity",
+      "sourceHash": "ba60a55dd42e1144d7f6089ce7b0b86f3c8d3ad104258f86806c628a9664f2b0",
+      "status": "approved",
+      "targetHash": "a9104b6b7cbb0912d39829efc7f853a4598af8447f4739ce5079d3c49cf2be4a"
+    },
+    "fr": {
+      "reviewer": "Antigravity",
+      "sourceHash": "ba60a55dd42e1144d7f6089ce7b0b86f3c8d3ad104258f86806c628a9664f2b0",
+      "status": "approved",
+      "targetHash": "065357bc3eb2a6fb65d3ebcbb67bd708f970aa506316dbb247a1a9705c603322"
+    },
+    "it": {
+      "reviewer": "Antigravity",
+      "sourceHash": "ba60a55dd42e1144d7f6089ce7b0b86f3c8d3ad104258f86806c628a9664f2b0",
+      "status": "approved",
+      "targetHash": "f75c20a3ddac39bd81783a3d27799d1e361936cd7992737c38b8ba15bc9b848a"
+    },
+    "ja": {
+      "reviewer": "Antigravity",
+      "sourceHash": "ba60a55dd42e1144d7f6089ce7b0b86f3c8d3ad104258f86806c628a9664f2b0",
+      "status": "approved",
+      "targetHash": "064a39aace091c53b4590196e7261002422eb5fca7bb286a7ba002afb181b6a4"
+    }
+  },
+  "text/bbaf0aad8eb5400963d54f8975e594712d7eab6b532f06c1889ff46bb9943350": {
+    "es": {
+      "reviewer": "Antigravity",
+      "sourceHash": "bbaf0aad8eb5400963d54f8975e594712d7eab6b532f06c1889ff46bb9943350",
+      "status": "approved",
+      "targetHash": "496e6367581906543926651840b58066359a663395997e92ed719cfc81a858f4"
+    },
+    "fr": {
+      "reviewer": "Antigravity",
+      "sourceHash": "bbaf0aad8eb5400963d54f8975e594712d7eab6b532f06c1889ff46bb9943350",
+      "status": "approved",
+      "targetHash": "930246d4c5214aa8a91d3cf036abea2ae9dffd0da78464b04c4e4507d9d54d44"
+    },
+    "it": {
+      "reviewer": "Antigravity",
+      "sourceHash": "bbaf0aad8eb5400963d54f8975e594712d7eab6b532f06c1889ff46bb9943350",
+      "status": "approved",
+      "targetHash": "5d58a0216a32b879eae6d0c1ac218c614f01bcad5c2839bcdab8c22bc598431c"
+    },
+    "ja": {
+      "reviewer": "Antigravity",
+      "sourceHash": "bbaf0aad8eb5400963d54f8975e594712d7eab6b532f06c1889ff46bb9943350",
+      "status": "approved",
+      "targetHash": "8b74a7ab008d2884f89ab2aed293886a4063603abb61d03b7ac8a25fb59a3a3e"
+    }
+  },
+  "text/bbc100cdbcf3870853c8abfc4e98682ec7a199127e073c5d653bc25bd77248df": {
+    "es": {
+      "reviewer": "Antigravity",
+      "sourceHash": "bbc100cdbcf3870853c8abfc4e98682ec7a199127e073c5d653bc25bd77248df",
+      "status": "approved",
+      "targetHash": "406d1dd9870af6cb92eab3f5b9f648a428beda2c8f71a9a14e0624c05a724c0b"
+    },
+    "fr": {
+      "reviewer": "Antigravity",
+      "sourceHash": "bbc100cdbcf3870853c8abfc4e98682ec7a199127e073c5d653bc25bd77248df",
+      "status": "approved",
+      "targetHash": "6c5eee41a016ee7e3e0d47b6a35ac39eb154354f92def04772bb2b53d52cab2e"
+    },
+    "it": {
+      "reviewer": "Antigravity",
+      "sourceHash": "bbc100cdbcf3870853c8abfc4e98682ec7a199127e073c5d653bc25bd77248df",
+      "status": "approved",
+      "targetHash": "ad63f1bc665fbf7777c19ab4f78f83e4cdfb24dd0de12c6bd27d5a3403de88ef"
+    },
+    "ja": {
+      "reviewer": "Antigravity",
+      "sourceHash": "bbc100cdbcf3870853c8abfc4e98682ec7a199127e073c5d653bc25bd77248df",
+      "status": "approved",
+      "targetHash": "6215adc0b555ca6d87945e36ed2a99a266432963a517a881138ce6485ac2e06a"
     }
   },
   "text/bbd07c4fc02c99b97124febf42c7b63b5011c0df28d409fbb486b5a9d2e615ea": {
@@ -17133,6 +19603,32 @@
       "translator": "gpt-6.3-astra"
     }
   },
+  "text/bf1af20be745aaac2febe116a4397b5d74f5f6876f9b8e3b8e2605e8f0b8ad72": {
+    "es": {
+      "reviewer": "Antigravity",
+      "sourceHash": "bf1af20be745aaac2febe116a4397b5d74f5f6876f9b8e3b8e2605e8f0b8ad72",
+      "status": "approved",
+      "targetHash": "cfe8806c59f5b8bff5e4f2fe0d94004d26437ccd9ab6e8ef0625341d315418ab"
+    },
+    "fr": {
+      "reviewer": "Antigravity",
+      "sourceHash": "bf1af20be745aaac2febe116a4397b5d74f5f6876f9b8e3b8e2605e8f0b8ad72",
+      "status": "approved",
+      "targetHash": "dca1b82f1afaa70ed645ceef757899e8cb89938279cb0021c43a3e94c975c840"
+    },
+    "it": {
+      "reviewer": "Antigravity",
+      "sourceHash": "bf1af20be745aaac2febe116a4397b5d74f5f6876f9b8e3b8e2605e8f0b8ad72",
+      "status": "approved",
+      "targetHash": "0751b00bf705a8adfe1c907a3539540d29d30fcb79750758e877120d17cb8cbe"
+    },
+    "ja": {
+      "reviewer": "Antigravity",
+      "sourceHash": "bf1af20be745aaac2febe116a4397b5d74f5f6876f9b8e3b8e2605e8f0b8ad72",
+      "status": "approved",
+      "targetHash": "d3bf68d5b7938dde902b4ed3baf718a989f899c1e2625d99df838a9db9b79296"
+    }
+  },
   "text/bf95b75fb3b29d774c4f6c13281f5c4190f5c0391c0cfcabd4c497218fb5ab14": {
     "es": {
       "reviewer": "Antigravity",
@@ -17157,6 +19653,32 @@
       "sourceHash": "bf95b75fb3b29d774c4f6c13281f5c4190f5c0391c0cfcabd4c497218fb5ab14",
       "status": "approved",
       "targetHash": "8fd4f26c8ee078ee35656796f240d9e57f77e2b7892a160a7f9d216ceae4f7b0"
+    }
+  },
+  "text/bf990dfedd93794d94395082d15595d3a6658007199908de82cb6227ff09008e": {
+    "es": {
+      "reviewer": "Antigravity",
+      "sourceHash": "bf990dfedd93794d94395082d15595d3a6658007199908de82cb6227ff09008e",
+      "status": "approved",
+      "targetHash": "e1e43cfb3c83ef41cadb983379968b9ded29563cdd556e9aad620f2d4da3ed83"
+    },
+    "fr": {
+      "reviewer": "Antigravity",
+      "sourceHash": "bf990dfedd93794d94395082d15595d3a6658007199908de82cb6227ff09008e",
+      "status": "approved",
+      "targetHash": "045f759a86b449fbfeabc60881ca7e5597375e91a6b8ba9d2468f10cb4606bd1"
+    },
+    "it": {
+      "reviewer": "Antigravity",
+      "sourceHash": "bf990dfedd93794d94395082d15595d3a6658007199908de82cb6227ff09008e",
+      "status": "approved",
+      "targetHash": "fee604cf688f77c961a9bda92e7f9c2b7435b2bc63af498605e4bab45e41a537"
+    },
+    "ja": {
+      "reviewer": "Antigravity",
+      "sourceHash": "bf990dfedd93794d94395082d15595d3a6658007199908de82cb6227ff09008e",
+      "status": "approved",
+      "targetHash": "5bad7a178468820bde7f93a18ddf033655ff9137a27340c0f90bdf3107a120e3"
     }
   },
   "text/bfbf46ce0bb41dc2717e020e411fc8cf36bb417c4c47cf0950694e440a091d87": {
@@ -17239,6 +19761,32 @@
       "sourceHash": "c02b2981acb4bce2ba75e4316e6ba2247ee3b58f8e0530293ae9d6e5e87f6289",
       "status": "approved",
       "targetHash": "66336ad22e923f082337a6e7313c2d9b146619d3ce756b05facfcd7a0edefbe5"
+    }
+  },
+  "text/c04e82ce70cb66dc284c75a818c072dbdf153553603659e2d0126b26ea4f8879": {
+    "es": {
+      "reviewer": "Antigravity",
+      "sourceHash": "c04e82ce70cb66dc284c75a818c072dbdf153553603659e2d0126b26ea4f8879",
+      "status": "approved",
+      "targetHash": "86bd45cc7bf9d0b3bb23337526200d0bce59dc37aca5e809464fd25073624afa"
+    },
+    "fr": {
+      "reviewer": "Antigravity",
+      "sourceHash": "c04e82ce70cb66dc284c75a818c072dbdf153553603659e2d0126b26ea4f8879",
+      "status": "approved",
+      "targetHash": "64cf5e90837003991b545272b58ad57b56fc776c461cf9fb5b6b63850ae4b858"
+    },
+    "it": {
+      "reviewer": "Antigravity",
+      "sourceHash": "c04e82ce70cb66dc284c75a818c072dbdf153553603659e2d0126b26ea4f8879",
+      "status": "approved",
+      "targetHash": "4509b301b94cdd5484f1195ea192ebe700e1c956589515d22b1e31b0b276b254"
+    },
+    "ja": {
+      "reviewer": "Antigravity",
+      "sourceHash": "c04e82ce70cb66dc284c75a818c072dbdf153553603659e2d0126b26ea4f8879",
+      "status": "approved",
+      "targetHash": "1135528244742f4d59185566f5242db6172363171ea18e698716d50ba7efbb8d"
     }
   },
   "text/c152902c922a3d21bcfbb60fd9799bcb1d9d276820a6bab378883bd5a3eaf9c5": {
@@ -17609,6 +20157,32 @@
       "translator": "gpt-6.3-astra"
     }
   },
+  "text/c70e7cfa8d2e03dd346fbf32a4730f02bca5f672c0886ffe23c5b57cba846c12": {
+    "es": {
+      "reviewer": "Antigravity",
+      "sourceHash": "c70e7cfa8d2e03dd346fbf32a4730f02bca5f672c0886ffe23c5b57cba846c12",
+      "status": "approved",
+      "targetHash": "62ba0e88efa19fbc269465cc8bd37eeab39908cf099b4dc2999f48620f0c5410"
+    },
+    "fr": {
+      "reviewer": "Antigravity",
+      "sourceHash": "c70e7cfa8d2e03dd346fbf32a4730f02bca5f672c0886ffe23c5b57cba846c12",
+      "status": "approved",
+      "targetHash": "4069c5ea5228d95a681dd585032cbf5773ea6c5c3dac7d24b29b7706afbb1d2d"
+    },
+    "it": {
+      "reviewer": "Antigravity",
+      "sourceHash": "c70e7cfa8d2e03dd346fbf32a4730f02bca5f672c0886ffe23c5b57cba846c12",
+      "status": "approved",
+      "targetHash": "48d74387eb40a8c02fb0cca791a8e512d56522101cdaab76fbda8a4c0b00493f"
+    },
+    "ja": {
+      "reviewer": "Antigravity",
+      "sourceHash": "c70e7cfa8d2e03dd346fbf32a4730f02bca5f672c0886ffe23c5b57cba846c12",
+      "status": "approved",
+      "targetHash": "f40a7a4e18a52920a86abb4618105331f879e548b126a35517212a922418f11c"
+    }
+  },
   "text/c71ce8ccf3b4493267a168d7315294085b489fb8ccbf15b4cc2639cacd5c81a4": {
     "es": {
       "reviewer": "Antigravity",
@@ -17647,6 +20221,32 @@
       "sourceHash": "c7360fdb050f1b3ea421996a46aa6e98185d5ba204afb9617ba186d2b53d7559",
       "status": "approved",
       "targetHash": "62cf6c21eccbe013103a4d1eac54ebe7267cc71a90f7ccdb5e33cabad75fe119"
+    }
+  },
+  "text/c74927dbdcd52d529c428f595e0639332255ff710f9dcb5a32e5b8cf9906ac20": {
+    "es": {
+      "reviewer": "Antigravity",
+      "sourceHash": "c74927dbdcd52d529c428f595e0639332255ff710f9dcb5a32e5b8cf9906ac20",
+      "status": "approved",
+      "targetHash": "de85c72a1f4d833ccba2a3566f416d110cccee017a76faf02e29c7da3761e007"
+    },
+    "fr": {
+      "reviewer": "Antigravity",
+      "sourceHash": "c74927dbdcd52d529c428f595e0639332255ff710f9dcb5a32e5b8cf9906ac20",
+      "status": "approved",
+      "targetHash": "6f739b511b0b76c2d6af68353fa08d5c10b4901b3f603d433ed0096a28ae946b"
+    },
+    "it": {
+      "reviewer": "Antigravity",
+      "sourceHash": "c74927dbdcd52d529c428f595e0639332255ff710f9dcb5a32e5b8cf9906ac20",
+      "status": "approved",
+      "targetHash": "158bdb6fad0f12a86efa74f165b315a0b38da927023efb82c4e9a0206c17b28a"
+    },
+    "ja": {
+      "reviewer": "Antigravity",
+      "sourceHash": "c74927dbdcd52d529c428f595e0639332255ff710f9dcb5a32e5b8cf9906ac20",
+      "status": "approved",
+      "targetHash": "6a98534d73d36d5fcdad0228dc18ac0cf88ff52716df9dbe009f0c889bab877a"
     }
   },
   "text/c78ddb9629d40bad5743a6d44ead648940ecd1585670a1d23a1f096e34a0925f": {
@@ -18531,6 +21131,32 @@
       "targetHash": "0589d12b93baa85add0f5f5bdba532f89df9f2a0927bb2b2fe91ddd1ae350309"
     }
   },
+  "text/ce48432bd6f56f7e75c025e470e4e94567c64ff0b16a2028f052ab30c16805f8": {
+    "es": {
+      "reviewer": "Antigravity",
+      "sourceHash": "ce48432bd6f56f7e75c025e470e4e94567c64ff0b16a2028f052ab30c16805f8",
+      "status": "approved",
+      "targetHash": "d896f56aaf6e4de8fb4e89c18c57fa56bfbc08667fb36272e847e91d02811f1d"
+    },
+    "fr": {
+      "reviewer": "Antigravity",
+      "sourceHash": "ce48432bd6f56f7e75c025e470e4e94567c64ff0b16a2028f052ab30c16805f8",
+      "status": "approved",
+      "targetHash": "d9e6cfb165092447045c87276a5be9185c0e3151800173241a86eca91c247300"
+    },
+    "it": {
+      "reviewer": "Antigravity",
+      "sourceHash": "ce48432bd6f56f7e75c025e470e4e94567c64ff0b16a2028f052ab30c16805f8",
+      "status": "approved",
+      "targetHash": "0466f0afb24858b9b4ddb8bcbed68209693dff4e3a888e15938c547e6a2f014b"
+    },
+    "ja": {
+      "reviewer": "Antigravity",
+      "sourceHash": "ce48432bd6f56f7e75c025e470e4e94567c64ff0b16a2028f052ab30c16805f8",
+      "status": "approved",
+      "targetHash": "5fbdfc1d84df920265d0f92e6a99823cbfbaa1538b6dc2e6012f4262fb836f4f"
+    }
+  },
   "text/ce9f99a4571a493da5983759428355e472f3279667fc0fefd991160cea562a22": {
     "es": {
       "reviewer": "Antigravity",
@@ -18919,6 +21545,32 @@
       "translator": "gpt-6.3-astra"
     }
   },
+  "text/d142b94b5a0e11958466370510d46757a3164307dda681cca868fdd3904401f0": {
+    "es": {
+      "reviewer": "Antigravity",
+      "sourceHash": "d142b94b5a0e11958466370510d46757a3164307dda681cca868fdd3904401f0",
+      "status": "approved",
+      "targetHash": "099261ad4a93b114ef8d886df0ab4ee3ebd6e2c6bd06af8fbd85f948202496f3"
+    },
+    "fr": {
+      "reviewer": "Antigravity",
+      "sourceHash": "d142b94b5a0e11958466370510d46757a3164307dda681cca868fdd3904401f0",
+      "status": "approved",
+      "targetHash": "13215db1eaf5f36bc5d3a5d3696bc069addef15709617d0a3a7cf6e453cd5eea"
+    },
+    "it": {
+      "reviewer": "Antigravity",
+      "sourceHash": "d142b94b5a0e11958466370510d46757a3164307dda681cca868fdd3904401f0",
+      "status": "approved",
+      "targetHash": "70124ac6b820033da2721925d60748f642e4c348af6d339b62ff0959ef1e6743"
+    },
+    "ja": {
+      "reviewer": "Antigravity",
+      "sourceHash": "d142b94b5a0e11958466370510d46757a3164307dda681cca868fdd3904401f0",
+      "status": "approved",
+      "targetHash": "dffaf7df01750e70757aa8c62bc4c857809af2d88f29c7cbbbec1ab8868c90c9"
+    }
+  },
   "text/d1cdf715b9cf46c764f77ca41baab570e195d7575cd78809e9a52c0702e6edce": {
     "es": {
       "evaluator": "Apple Foundation Models (macOS 26.5.1)",
@@ -19003,6 +21655,32 @@
       "sourceHash": "d1df3fea41481b0d7e9364372a46ce0ec0dbb15734b0252b43d71a48c2760a51",
       "status": "approved",
       "targetHash": "72a9c6d99121b4b638fb3a987d2d219430367db15fb6abadfa6332234f990d65"
+    }
+  },
+  "text/d2144625d611d1eac68396714864cf5ce91c9efe0a22e017777bfbd1485b6672": {
+    "es": {
+      "reviewer": "Antigravity",
+      "sourceHash": "d2144625d611d1eac68396714864cf5ce91c9efe0a22e017777bfbd1485b6672",
+      "status": "approved",
+      "targetHash": "9e50104346e6afbbeb8c1ab9f2f7d953994cdad8d598218159ffeb1d23e02f59"
+    },
+    "fr": {
+      "reviewer": "Antigravity",
+      "sourceHash": "d2144625d611d1eac68396714864cf5ce91c9efe0a22e017777bfbd1485b6672",
+      "status": "approved",
+      "targetHash": "3f89edebe248f8cb5cbe4a42c2f843db837ad84adb5b447a5279b0a20fd9e103"
+    },
+    "it": {
+      "reviewer": "Antigravity",
+      "sourceHash": "d2144625d611d1eac68396714864cf5ce91c9efe0a22e017777bfbd1485b6672",
+      "status": "approved",
+      "targetHash": "648cd9b9a39e6f824ebc961181939de3bd96ba650def0fc0d10da7f3c6950885"
+    },
+    "ja": {
+      "reviewer": "Antigravity",
+      "sourceHash": "d2144625d611d1eac68396714864cf5ce91c9efe0a22e017777bfbd1485b6672",
+      "status": "approved",
+      "targetHash": "8caa6cf3cd5b474149511d3a904571c75ffab19812fde72f1f6d042db4437f9a"
     }
   },
   "text/d2de096bb676860fde72e0a8b9f1828dc15e5d23ef44ef5c85c626f1cfdd2c71": {
@@ -19169,6 +21847,32 @@
       "translator": "gpt-6.3-astra"
     }
   },
+  "text/d4045fe91d9997907df5b0d24b61e5214d7be589cda257a2256edff27e67faea": {
+    "es": {
+      "reviewer": "Antigravity",
+      "sourceHash": "d4045fe91d9997907df5b0d24b61e5214d7be589cda257a2256edff27e67faea",
+      "status": "approved",
+      "targetHash": "6cbc9f76d5536564dd595f8c39e3273e8c22874928c090ed9189ea88f16956fe"
+    },
+    "fr": {
+      "reviewer": "Antigravity",
+      "sourceHash": "d4045fe91d9997907df5b0d24b61e5214d7be589cda257a2256edff27e67faea",
+      "status": "approved",
+      "targetHash": "467fcc6dbd820551423de50abad80d83b2a1351bf987f3180c45b6b1cf0df345"
+    },
+    "it": {
+      "reviewer": "Antigravity",
+      "sourceHash": "d4045fe91d9997907df5b0d24b61e5214d7be589cda257a2256edff27e67faea",
+      "status": "approved",
+      "targetHash": "c4e6256f9648d65e3af81b3a19ed6124e3de29d1deab74ba2c5c0f9f491ca5dc"
+    },
+    "ja": {
+      "reviewer": "Antigravity",
+      "sourceHash": "d4045fe91d9997907df5b0d24b61e5214d7be589cda257a2256edff27e67faea",
+      "status": "approved",
+      "targetHash": "73eefee35894f9c2930a63b91305262e606b3281629c8414732ca8bed1d64be0"
+    }
+  },
   "text/d47589547170a90a108ba739ab96f01c3bf5157e919cdc021453852543baaf94": {
     "fr": {
       "reviewer": "Antigravity",
@@ -19275,6 +21979,32 @@
       "translator": "gpt-6.3-astra"
     }
   },
+  "text/d4d4bf30b52c51aff50342c24b8fb99b2aad16eb2a6fec6a7fad3fe043797247": {
+    "es": {
+      "reviewer": "Antigravity",
+      "sourceHash": "d4d4bf30b52c51aff50342c24b8fb99b2aad16eb2a6fec6a7fad3fe043797247",
+      "status": "approved",
+      "targetHash": "1af4c9f52b5b648c91765ae8162e7a596c142aa80b95af4810e337eae231d67e"
+    },
+    "fr": {
+      "reviewer": "Antigravity",
+      "sourceHash": "d4d4bf30b52c51aff50342c24b8fb99b2aad16eb2a6fec6a7fad3fe043797247",
+      "status": "approved",
+      "targetHash": "e01f25ef156b45d002254276f67d6a63ec793c0d8747c5d8f59d9e00c92f4262"
+    },
+    "it": {
+      "reviewer": "Antigravity",
+      "sourceHash": "d4d4bf30b52c51aff50342c24b8fb99b2aad16eb2a6fec6a7fad3fe043797247",
+      "status": "approved",
+      "targetHash": "bec73a71d429c1f9e813058d238875a57304229f2cdec6cb758e552114f1b652"
+    },
+    "ja": {
+      "reviewer": "Antigravity",
+      "sourceHash": "d4d4bf30b52c51aff50342c24b8fb99b2aad16eb2a6fec6a7fad3fe043797247",
+      "status": "approved",
+      "targetHash": "47cdaa8638a31d9dde8345ab20a7f4b39638e66bcc0c1490cfc7ceba8b5c7049"
+    }
+  },
   "text/d4e4565afad2e294011da8d5b00c9e5f43e0ae58845fe31d6fb94123e65561c1": {
     "es": {
       "reviewer": "Antigravity",
@@ -19299,6 +22029,32 @@
       "sourceHash": "d4e4565afad2e294011da8d5b00c9e5f43e0ae58845fe31d6fb94123e65561c1",
       "status": "approved",
       "targetHash": "4b78de57756685ed3110ecfd65fffdd58335362a9278f77389499e67778297eb"
+    }
+  },
+  "text/d565f3492962f40334ba0b92a555f2f02a09a643ed81ed2794f4014f206a0c83": {
+    "es": {
+      "reviewer": "Antigravity",
+      "sourceHash": "d565f3492962f40334ba0b92a555f2f02a09a643ed81ed2794f4014f206a0c83",
+      "status": "approved",
+      "targetHash": "6e2eb18818950ee0dd9dceb72c4117779b12cf2e0c69915e2f825ec21254815e"
+    },
+    "fr": {
+      "reviewer": "Antigravity",
+      "sourceHash": "d565f3492962f40334ba0b92a555f2f02a09a643ed81ed2794f4014f206a0c83",
+      "status": "approved",
+      "targetHash": "ad90a6e812fe7a937eba5e1cf63b3705d70d71ea9c18c7e0b183e99ebb1fc74a"
+    },
+    "it": {
+      "reviewer": "Antigravity",
+      "sourceHash": "d565f3492962f40334ba0b92a555f2f02a09a643ed81ed2794f4014f206a0c83",
+      "status": "approved",
+      "targetHash": "d6ff2ab07df11999cacfbb6a7ddaa38d893f8de824d68ef31baa0e4b003a9044"
+    },
+    "ja": {
+      "reviewer": "Antigravity",
+      "sourceHash": "d565f3492962f40334ba0b92a555f2f02a09a643ed81ed2794f4014f206a0c83",
+      "status": "approved",
+      "targetHash": "d21b0271fbc254fb677d37306b827d28ca3ce6771d0914b8a2710b3012e7183a"
     }
   },
   "text/d643eed8cbd1741b7467bd59ec0fbb9940cc85867920c9a6e9a94c3e1ad2dad5": {
@@ -19355,6 +22111,32 @@
       "status": "ai-reviewed",
       "targetHash": "dc5cd5c4635abb617ff9e395583f7c60d0968a67a318d5b1057812527ace7f96",
       "translator": "gpt-6.3-astra"
+    }
+  },
+  "text/d6915875decb6e43dbf131d2453a2f065d78b915a3d0580777e834b9bf6afafd": {
+    "es": {
+      "reviewer": "Antigravity",
+      "sourceHash": "d6915875decb6e43dbf131d2453a2f065d78b915a3d0580777e834b9bf6afafd",
+      "status": "approved",
+      "targetHash": "7a6eabd661bb3a142f91254c7394cbf7f9edb3e09e63e5243e74e564faf895bc"
+    },
+    "fr": {
+      "reviewer": "Antigravity",
+      "sourceHash": "d6915875decb6e43dbf131d2453a2f065d78b915a3d0580777e834b9bf6afafd",
+      "status": "approved",
+      "targetHash": "99d9d7b93ec61eff1b880a28ce6e32c26820e925f412837f87caaee86324cf11"
+    },
+    "it": {
+      "reviewer": "Antigravity",
+      "sourceHash": "d6915875decb6e43dbf131d2453a2f065d78b915a3d0580777e834b9bf6afafd",
+      "status": "approved",
+      "targetHash": "99d9d7b93ec61eff1b880a28ce6e32c26820e925f412837f87caaee86324cf11"
+    },
+    "ja": {
+      "reviewer": "Antigravity",
+      "sourceHash": "d6915875decb6e43dbf131d2453a2f065d78b915a3d0580777e834b9bf6afafd",
+      "status": "approved",
+      "targetHash": "eb5226fec51e452c975681ed736c7f8bb9f4185c12dc65cd6347d169593cc8eb"
     }
   },
   "text/d696a35bdd1883da07a8d6c41bb7a3153381b23aa197629ee273479a6eaa5a9c": {
@@ -19771,6 +22553,32 @@
       "translator": "existing guide catalog"
     }
   },
+  "text/db531511fba64f5be68e4f1b9d3e9db7e5f4c504188a4cf9655667a371fea585": {
+    "es": {
+      "reviewer": "Antigravity",
+      "sourceHash": "db531511fba64f5be68e4f1b9d3e9db7e5f4c504188a4cf9655667a371fea585",
+      "status": "approved",
+      "targetHash": "b128c3439359a4f7ad99fcb7fdf200187eca7fc907ef8275884cafaa97bb78c9"
+    },
+    "fr": {
+      "reviewer": "Antigravity",
+      "sourceHash": "db531511fba64f5be68e4f1b9d3e9db7e5f4c504188a4cf9655667a371fea585",
+      "status": "approved",
+      "targetHash": "3b0b04f819e7199af7b94179df9550126c62abb78cc869132d5cb7aa4859ff76"
+    },
+    "it": {
+      "reviewer": "Antigravity",
+      "sourceHash": "db531511fba64f5be68e4f1b9d3e9db7e5f4c504188a4cf9655667a371fea585",
+      "status": "approved",
+      "targetHash": "b128c3439359a4f7ad99fcb7fdf200187eca7fc907ef8275884cafaa97bb78c9"
+    },
+    "ja": {
+      "reviewer": "Antigravity",
+      "sourceHash": "db531511fba64f5be68e4f1b9d3e9db7e5f4c504188a4cf9655667a371fea585",
+      "status": "approved",
+      "targetHash": "7fd3ce0ad0b13f8d34b38c727e7e50d58d3fe65839a4116ab4f369e7798fb674"
+    }
+  },
   "text/db70968dabbcedbbe8f44274019cf3600f6832a8697838366efe4449e06cb598": {
     "ja": {
       "reviewer": "Antigravity",
@@ -19981,6 +22789,32 @@
       "translator": "gpt-6.3-astra"
     }
   },
+  "text/dcc839a4015c4b7dd9db959a8f757833b8adb92462a751b973386e453c6d58a3": {
+    "es": {
+      "reviewer": "Antigravity",
+      "sourceHash": "dcc839a4015c4b7dd9db959a8f757833b8adb92462a751b973386e453c6d58a3",
+      "status": "approved",
+      "targetHash": "20ab386d12d982bd2935acc12e22ddb68bf39c91901976b521b2494c17fb0835"
+    },
+    "fr": {
+      "reviewer": "Antigravity",
+      "sourceHash": "dcc839a4015c4b7dd9db959a8f757833b8adb92462a751b973386e453c6d58a3",
+      "status": "approved",
+      "targetHash": "4a1e847ec470eb439d95ebf58e28a572b6d8086fe9f721cbb42ec5cec5818806"
+    },
+    "it": {
+      "reviewer": "Antigravity",
+      "sourceHash": "dcc839a4015c4b7dd9db959a8f757833b8adb92462a751b973386e453c6d58a3",
+      "status": "approved",
+      "targetHash": "81061e60b394c1ac3f59c78eaab4b0575bc08d49c80242a3f491f53c69471578"
+    },
+    "ja": {
+      "reviewer": "Antigravity",
+      "sourceHash": "dcc839a4015c4b7dd9db959a8f757833b8adb92462a751b973386e453c6d58a3",
+      "status": "approved",
+      "targetHash": "17efc6654ed280c70117040bebd3d505951acc41c48335ad31e6c09ba86db84b"
+    }
+  },
   "text/dd08b0ea0da51147dcec8be2680f32770730185e6fa57d690522097f4e153b4a": {
     "es": {
       "evaluator": "Apple Foundation Models (macOS 26.5.1)",
@@ -20009,6 +22843,32 @@
       "status": "ai-reviewed",
       "targetHash": "21f58e34236fa719e48cfe607401227743f160c05b6898a28900dbe7a8a9e99b",
       "translator": "gpt-6.3-astra"
+    }
+  },
+  "text/dd0c870a656f47080366fa0372ab9906b7a4ce35f88f2aa9bca59757744975f1": {
+    "es": {
+      "reviewer": "Antigravity",
+      "sourceHash": "dd0c870a656f47080366fa0372ab9906b7a4ce35f88f2aa9bca59757744975f1",
+      "status": "approved",
+      "targetHash": "6625753509a59481f544ccbd17cc6663f0ab1fcfbf4e76c6f89597105cd7e5b6"
+    },
+    "fr": {
+      "reviewer": "Antigravity",
+      "sourceHash": "dd0c870a656f47080366fa0372ab9906b7a4ce35f88f2aa9bca59757744975f1",
+      "status": "approved",
+      "targetHash": "1346722c7ba0b5020e8495579191e0c1a6669ce635b37a7997126207a0b2b9ba"
+    },
+    "it": {
+      "reviewer": "Antigravity",
+      "sourceHash": "dd0c870a656f47080366fa0372ab9906b7a4ce35f88f2aa9bca59757744975f1",
+      "status": "approved",
+      "targetHash": "363d762050562031eba77a0c48e172804f3e2ecf814c4f6c7b06c54c86e0ea2b"
+    },
+    "ja": {
+      "reviewer": "Antigravity",
+      "sourceHash": "dd0c870a656f47080366fa0372ab9906b7a4ce35f88f2aa9bca59757744975f1",
+      "status": "approved",
+      "targetHash": "de89f1a05b121e439532527b67beadf7c45f33714f3458f5cb16262d8a7d7f9d"
     }
   },
   "text/dd0f394c77fdd3f10478950bac2a30f7ec2ad4b2e66a00ecbcf69ff4af57f836": {
@@ -20443,6 +23303,32 @@
       "translator": "gpt-6.3-astra"
     }
   },
+  "text/e00e56552b5f238bbef742c6f828a25ee664cb9e3ad1bc599c53d5290429245b": {
+    "es": {
+      "reviewer": "Antigravity",
+      "sourceHash": "e00e56552b5f238bbef742c6f828a25ee664cb9e3ad1bc599c53d5290429245b",
+      "status": "approved",
+      "targetHash": "ffe3be5e0c0f29444428b2ed78350fe046390e47bf45fa7c6120c360da034f0f"
+    },
+    "fr": {
+      "reviewer": "Antigravity",
+      "sourceHash": "e00e56552b5f238bbef742c6f828a25ee664cb9e3ad1bc599c53d5290429245b",
+      "status": "approved",
+      "targetHash": "93507793f4db63330ba2afb89da4c3de9ca46e7c271fc7908c70194474bfc057"
+    },
+    "it": {
+      "reviewer": "Antigravity",
+      "sourceHash": "e00e56552b5f238bbef742c6f828a25ee664cb9e3ad1bc599c53d5290429245b",
+      "status": "approved",
+      "targetHash": "d0f6c1807f8062d8d1b7751095a42f4fcd94973584bf634dca4c73f0931c7b75"
+    },
+    "ja": {
+      "reviewer": "Antigravity",
+      "sourceHash": "e00e56552b5f238bbef742c6f828a25ee664cb9e3ad1bc599c53d5290429245b",
+      "status": "approved",
+      "targetHash": "4c6724f4ec23507f60fd47d9dcd4b860726d980af523dde644d5e821ef99155c"
+    }
+  },
   "text/e075ffb518d7b611faf835b794d5aacad89f5567f57f5066edf80dcd8659db91": {
     "es": {
       "reviewer": "Antigravity",
@@ -20615,6 +23501,32 @@
       "translator": "gpt-6.3-astra"
     }
   },
+  "text/e1dfd8c69b0ea6e12174afe3c426e3cdc3546c661e48f59fabc5efc6ca8bc08f": {
+    "es": {
+      "reviewer": "Antigravity",
+      "sourceHash": "e1dfd8c69b0ea6e12174afe3c426e3cdc3546c661e48f59fabc5efc6ca8bc08f",
+      "status": "approved",
+      "targetHash": "75df1741b6975731b0ef08f3efe15a5cd98060e96fc4ae44f732c1706edfcf16"
+    },
+    "fr": {
+      "reviewer": "Antigravity",
+      "sourceHash": "e1dfd8c69b0ea6e12174afe3c426e3cdc3546c661e48f59fabc5efc6ca8bc08f",
+      "status": "approved",
+      "targetHash": "1f3b1741b2c2ff8484b1cadb6055407683c3770a7e273fc449978040f030af5f"
+    },
+    "it": {
+      "reviewer": "Antigravity",
+      "sourceHash": "e1dfd8c69b0ea6e12174afe3c426e3cdc3546c661e48f59fabc5efc6ca8bc08f",
+      "status": "approved",
+      "targetHash": "93af1adb2c5c5cfd6335697d40c7d238857341829309dab4c82609216d3d5a5c"
+    },
+    "ja": {
+      "reviewer": "Antigravity",
+      "sourceHash": "e1dfd8c69b0ea6e12174afe3c426e3cdc3546c661e48f59fabc5efc6ca8bc08f",
+      "status": "approved",
+      "targetHash": "fe4783f390c840ac640189b86a41cc68fa8f48eae4949ee1f6eedecbc484e0b5"
+    }
+  },
   "text/e1f10ff7c3703358c6c40243eaddb5119627e3e70ff31aa2dc2f178bbc46ab54": {
     "es": {
       "reviewer": "Antigravity",
@@ -20641,6 +23553,58 @@
       "targetHash": "7b52997db1d34f7983f35c70610f775e10c9185d4898067367c6c8bdd3f720d6"
     }
   },
+  "text/e20b01ea107d5b6415ebf19bc934f1c339d83c9dd5cf18067047a34af6c35a1a": {
+    "es": {
+      "reviewer": "Antigravity",
+      "sourceHash": "e20b01ea107d5b6415ebf19bc934f1c339d83c9dd5cf18067047a34af6c35a1a",
+      "status": "approved",
+      "targetHash": "173bca46a4a046e9785e13b0e7481b196187ef6b73a0c806d00404c6defd100b"
+    },
+    "fr": {
+      "reviewer": "Antigravity",
+      "sourceHash": "e20b01ea107d5b6415ebf19bc934f1c339d83c9dd5cf18067047a34af6c35a1a",
+      "status": "approved",
+      "targetHash": "accab497970c58b0507db537c593ff32de6688bd7fc93a48d9ffabf8c42a8028"
+    },
+    "it": {
+      "reviewer": "Antigravity",
+      "sourceHash": "e20b01ea107d5b6415ebf19bc934f1c339d83c9dd5cf18067047a34af6c35a1a",
+      "status": "approved",
+      "targetHash": "487e1bd11b4b54a714d2a05eb238f05ea55125adcc79942cb337ba5ac0627115"
+    },
+    "ja": {
+      "reviewer": "Antigravity",
+      "sourceHash": "e20b01ea107d5b6415ebf19bc934f1c339d83c9dd5cf18067047a34af6c35a1a",
+      "status": "approved",
+      "targetHash": "25a738c38f338a0cba528a6f6c44aa2055bdfb12223faee99477b8f2a23cc040"
+    }
+  },
+  "text/e22bc966d9352957f194caf4ede78c8db8526ed8f27b734b03ec2152d7b223d1": {
+    "es": {
+      "reviewer": "Antigravity",
+      "sourceHash": "e22bc966d9352957f194caf4ede78c8db8526ed8f27b734b03ec2152d7b223d1",
+      "status": "approved",
+      "targetHash": "2f6b91a34921c44402092e648c5ffab372847cac5fc656319639f49d8880ab83"
+    },
+    "fr": {
+      "reviewer": "Antigravity",
+      "sourceHash": "e22bc966d9352957f194caf4ede78c8db8526ed8f27b734b03ec2152d7b223d1",
+      "status": "approved",
+      "targetHash": "2c5b669bcdeb51bffbcb9fb4feb1c3aa8b6b73aa79c3aeef41a188624c68e143"
+    },
+    "it": {
+      "reviewer": "Antigravity",
+      "sourceHash": "e22bc966d9352957f194caf4ede78c8db8526ed8f27b734b03ec2152d7b223d1",
+      "status": "approved",
+      "targetHash": "ce90b2f968f7558a92b1738625653c1e3dcd201a23b93f5381ed9eeff12a26ed"
+    },
+    "ja": {
+      "reviewer": "Antigravity",
+      "sourceHash": "e22bc966d9352957f194caf4ede78c8db8526ed8f27b734b03ec2152d7b223d1",
+      "status": "approved",
+      "targetHash": "c0cb041b2b35a3815eb3612575fa54b34b026dd6411cae9fb43db8c4e6466217"
+    }
+  },
   "text/e242ba995cc8cf312d95ed09a7c6c3bc350d3dfabc2ecfe6436bd029f2e116ff": {
     "es": {
       "reviewer": "Antigravity",
@@ -20665,6 +23629,32 @@
       "sourceHash": "e242ba995cc8cf312d95ed09a7c6c3bc350d3dfabc2ecfe6436bd029f2e116ff",
       "status": "approved",
       "targetHash": "39f810f7f730b9ac22029da4c1a11ef43fe24096cd419f384c88f055cc4baf27"
+    }
+  },
+  "text/e2ad7dbd41266e7de302610665f05677ffce4e1ae8327f4808cb3c2b53bb7b08": {
+    "es": {
+      "reviewer": "Antigravity",
+      "sourceHash": "e2ad7dbd41266e7de302610665f05677ffce4e1ae8327f4808cb3c2b53bb7b08",
+      "status": "approved",
+      "targetHash": "04fcf3e43c6ebee49b05535d991defb4532fb5921eb7b150f931f8bc1a318fa2"
+    },
+    "fr": {
+      "reviewer": "Antigravity",
+      "sourceHash": "e2ad7dbd41266e7de302610665f05677ffce4e1ae8327f4808cb3c2b53bb7b08",
+      "status": "approved",
+      "targetHash": "22260aab67515de3bd207947fab507a68dc258f4e941b62e67fdccf0900d104d"
+    },
+    "it": {
+      "reviewer": "Antigravity",
+      "sourceHash": "e2ad7dbd41266e7de302610665f05677ffce4e1ae8327f4808cb3c2b53bb7b08",
+      "status": "approved",
+      "targetHash": "b1b657cea9937579fead956dd468a9ea616f84345bf90a246ac349fdd528b248"
+    },
+    "ja": {
+      "reviewer": "Antigravity",
+      "sourceHash": "e2ad7dbd41266e7de302610665f05677ffce4e1ae8327f4808cb3c2b53bb7b08",
+      "status": "approved",
+      "targetHash": "784f295eeabad580f21049f501e00b8f9e689acdd829046b284706a343f5b194"
     }
   },
   "text/e2fa544f1c0634380bf56b3560a2e294fda360d9a5c2727d05c46e625352031e": {
@@ -20789,6 +23779,32 @@
       "status": "ai-reviewed",
       "targetHash": "3365995703739fb3c5497929ea8e85fbf2cd7bb2b750fea1b36d96b8d441f404",
       "translator": "gpt-6.3-astra"
+    }
+  },
+  "text/e399e75d8e9f5807a1fa72bf7db03532ad13dac46b634449ce2a4f09a9386b1a": {
+    "es": {
+      "reviewer": "Antigravity",
+      "sourceHash": "e399e75d8e9f5807a1fa72bf7db03532ad13dac46b634449ce2a4f09a9386b1a",
+      "status": "approved",
+      "targetHash": "f7df4f18dd75c4c5a733e975d712df38699f0bf6af472112a613f9f08d4d0f8c"
+    },
+    "fr": {
+      "reviewer": "Antigravity",
+      "sourceHash": "e399e75d8e9f5807a1fa72bf7db03532ad13dac46b634449ce2a4f09a9386b1a",
+      "status": "approved",
+      "targetHash": "56079fc1c1ba9d5d1215c80836207138f04901354acb6068c6b51f2249f7983a"
+    },
+    "it": {
+      "reviewer": "Antigravity",
+      "sourceHash": "e399e75d8e9f5807a1fa72bf7db03532ad13dac46b634449ce2a4f09a9386b1a",
+      "status": "approved",
+      "targetHash": "cfc1f818c959b574a21c230e2b548d59d5038d02bfc4768536507df64b05ffa7"
+    },
+    "ja": {
+      "reviewer": "Antigravity",
+      "sourceHash": "e399e75d8e9f5807a1fa72bf7db03532ad13dac46b634449ce2a4f09a9386b1a",
+      "status": "approved",
+      "targetHash": "bfa1d4899afc65ab9576aa4aad72fe7fc4a75726c022f130cbae2b0a12408e91"
     }
   },
   "text/e4ac48f04c2424695c17e524f1c72b5165427f3328f858bdcb6bb62506d38073": {
@@ -21147,6 +24163,32 @@
       "status": "ai-reviewed",
       "targetHash": "5499b0e70b952e5bcef9aa4bea94569c9cf4fbe733ca889a2a4b92963ab92f00",
       "translator": "gpt-6.3-astra"
+    }
+  },
+  "text/e8db84b89b64a1ad1c8c0fce9fa43332cc7e82b40be6358581297345a5c0dce6": {
+    "es": {
+      "reviewer": "Antigravity",
+      "sourceHash": "e8db84b89b64a1ad1c8c0fce9fa43332cc7e82b40be6358581297345a5c0dce6",
+      "status": "approved",
+      "targetHash": "4cc04cd20f2740b456cfce765b5f38784f27acbc2088d1a91352c45dbb9c4c77"
+    },
+    "fr": {
+      "reviewer": "Antigravity",
+      "sourceHash": "e8db84b89b64a1ad1c8c0fce9fa43332cc7e82b40be6358581297345a5c0dce6",
+      "status": "approved",
+      "targetHash": "3da50484dc04b393912f3c6b18a169656ff5b1429ab3e574b5f0913d7b6e440d"
+    },
+    "it": {
+      "reviewer": "Antigravity",
+      "sourceHash": "e8db84b89b64a1ad1c8c0fce9fa43332cc7e82b40be6358581297345a5c0dce6",
+      "status": "approved",
+      "targetHash": "0d883b3663140c8d5d9e22eb679c01315967a6686b299fca1df1a3a4fd821994"
+    },
+    "ja": {
+      "reviewer": "Antigravity",
+      "sourceHash": "e8db84b89b64a1ad1c8c0fce9fa43332cc7e82b40be6358581297345a5c0dce6",
+      "status": "approved",
+      "targetHash": "4a4bcf0e31bfdaa517d3f6f41da66da74b963c8baa18ea544ce76ad528a46f19"
     }
   },
   "text/e9134a92482b4563231ada0679fe324334a1af0773f2906664b9bc3187c89f80": {
@@ -21615,6 +24657,32 @@
       "targetHash": "3aa692fcaae417d44b41e4a0b7794cd62239768343a425c68887d6de0f45b13e"
     }
   },
+  "text/ed0c3843cc0e9e5eb26a6ea946b278aee3540469534a4e010c980bbddae8afb7": {
+    "es": {
+      "reviewer": "Antigravity",
+      "sourceHash": "ed0c3843cc0e9e5eb26a6ea946b278aee3540469534a4e010c980bbddae8afb7",
+      "status": "approved",
+      "targetHash": "b34045970a577edbb89e14249a7223c572130bc727fad3f3ba1e94600deeb025"
+    },
+    "fr": {
+      "reviewer": "Antigravity",
+      "sourceHash": "ed0c3843cc0e9e5eb26a6ea946b278aee3540469534a4e010c980bbddae8afb7",
+      "status": "approved",
+      "targetHash": "88cbe24d0cc1042d6d6b8cf95d7da1f5d9ba317873c7ed79f023b7bb77f51562"
+    },
+    "it": {
+      "reviewer": "Antigravity",
+      "sourceHash": "ed0c3843cc0e9e5eb26a6ea946b278aee3540469534a4e010c980bbddae8afb7",
+      "status": "approved",
+      "targetHash": "d0596ff5779608e42662a3d11ed754ea3e5862223c196fb2dd1b03a4d94f9a69"
+    },
+    "ja": {
+      "reviewer": "Antigravity",
+      "sourceHash": "ed0c3843cc0e9e5eb26a6ea946b278aee3540469534a4e010c980bbddae8afb7",
+      "status": "approved",
+      "targetHash": "4631f704ab85f9a9cfd47863c801b6d970f5b13c9ab2211029bae9d0d21be02f"
+    }
+  },
   "text/edc6526d2f1dfe89320a65436f47699590bfcff97cc03a5a127e89dfe2657ff5": {
     "es": {
       "reviewer": "Antigravity",
@@ -21801,6 +24869,32 @@
       "sourceHash": "ef487f8fa500102e7353abe9c40828fabb7615ec062465472b57cd05417376c2",
       "status": "approved",
       "targetHash": "85ec3f6c94151499eccd4ea64469e27448751379c8c0def3ae71abeb1e70f62a"
+    }
+  },
+  "text/f029bb1552f3f8064583f93c901fc1586d4357674af91462ce1a61897ce4fd66": {
+    "es": {
+      "reviewer": "Antigravity",
+      "sourceHash": "f029bb1552f3f8064583f93c901fc1586d4357674af91462ce1a61897ce4fd66",
+      "status": "approved",
+      "targetHash": "f2b34ee5b95d95fe706beacd9685a09a02e74943e7d4715afb3c2f01141b1c4c"
+    },
+    "fr": {
+      "reviewer": "Antigravity",
+      "sourceHash": "f029bb1552f3f8064583f93c901fc1586d4357674af91462ce1a61897ce4fd66",
+      "status": "approved",
+      "targetHash": "0a6ef89e71f58c5803c8f967cb6c526904ab091ab54a5e7cbe82995324d1be29"
+    },
+    "it": {
+      "reviewer": "Antigravity",
+      "sourceHash": "f029bb1552f3f8064583f93c901fc1586d4357674af91462ce1a61897ce4fd66",
+      "status": "approved",
+      "targetHash": "f617b8e7c4c48a8513994f60f6511b9c0492b667d22efbd09430da018e439305"
+    },
+    "ja": {
+      "reviewer": "Antigravity",
+      "sourceHash": "f029bb1552f3f8064583f93c901fc1586d4357674af91462ce1a61897ce4fd66",
+      "status": "approved",
+      "targetHash": "7753fc4d9a78a0b1f3bda3f4722eca4c6e387542910f1d5ea22fd4148667d492"
     }
   },
   "text/f0d1de6b778bda3fbc2dd98a5c28b31ba902d41311441d2b572ca335ad9433e8": {
@@ -22743,6 +25837,32 @@
       "targetHash": "f91618331165c13af1c7218e6fb373d605f70250978e65cd65bcb5fb06e3588f"
     }
   },
+  "text/f92a6860b1f7640b043346b61bbf1271b1eafcb94ffa8597bee57da98bdc33f6": {
+    "es": {
+      "reviewer": "Antigravity",
+      "sourceHash": "f92a6860b1f7640b043346b61bbf1271b1eafcb94ffa8597bee57da98bdc33f6",
+      "status": "approved",
+      "targetHash": "7224b795dced007177c347cf906f2ab847ccfcc6cd7ac08d294cfbbc165b6bff"
+    },
+    "fr": {
+      "reviewer": "Antigravity",
+      "sourceHash": "f92a6860b1f7640b043346b61bbf1271b1eafcb94ffa8597bee57da98bdc33f6",
+      "status": "approved",
+      "targetHash": "e16a0ce6d0c956da9c60fdf7ad4b9d38cad0705fe70893596e0c5292f1ac3709"
+    },
+    "it": {
+      "reviewer": "Antigravity",
+      "sourceHash": "f92a6860b1f7640b043346b61bbf1271b1eafcb94ffa8597bee57da98bdc33f6",
+      "status": "approved",
+      "targetHash": "e9f886268e7db5b83550ccdebe248b4589c02eba45f23bfa8dfae6cd803e41ff"
+    },
+    "ja": {
+      "reviewer": "Antigravity",
+      "sourceHash": "f92a6860b1f7640b043346b61bbf1271b1eafcb94ffa8597bee57da98bdc33f6",
+      "status": "approved",
+      "targetHash": "925bc2310db91ec82f559d390852c3b61e3e967ddf7cb47d7a949685dc917625"
+    }
+  },
   "text/f92c5f9578c30ee37c1ffdc54603e3061150d747e94b244734662b89ae895a41": {
     "es": {
       "evaluator": "Apple Foundation Models (macOS 26.5.1)",
@@ -22963,6 +26083,32 @@
       "status": "ai-reviewed",
       "targetHash": "ce2c39af378141a6b0a2ea90ae0a3b0ee7777c038a4041d7e61075a0a5637edd",
       "translator": "gpt-6.3-astra"
+    }
+  },
+  "text/fc5529c33f35745604a43d7db01b863599d94fe3b110c6a186191325f88b702d": {
+    "es": {
+      "reviewer": "Antigravity",
+      "sourceHash": "fc5529c33f35745604a43d7db01b863599d94fe3b110c6a186191325f88b702d",
+      "status": "approved",
+      "targetHash": "6f5c204f2810ab36ad19512057eab62d8122289768ce97f1a61388b30359bf8f"
+    },
+    "fr": {
+      "reviewer": "Antigravity",
+      "sourceHash": "fc5529c33f35745604a43d7db01b863599d94fe3b110c6a186191325f88b702d",
+      "status": "approved",
+      "targetHash": "f5f9bcc5e2fa9d28bbed45957a54f94086a429ae166c98b98c4083d71e592486"
+    },
+    "it": {
+      "reviewer": "Antigravity",
+      "sourceHash": "fc5529c33f35745604a43d7db01b863599d94fe3b110c6a186191325f88b702d",
+      "status": "approved",
+      "targetHash": "b2385d1549a6eedbdd5967c2387dcb512f934e3f4301704c93b735fc8088b28c"
+    },
+    "ja": {
+      "reviewer": "Antigravity",
+      "sourceHash": "fc5529c33f35745604a43d7db01b863599d94fe3b110c6a186191325f88b702d",
+      "status": "approved",
+      "targetHash": "84dfd21dfbef925caac6e5d9dd2f644080f22a7d6f87bcbf9aee324e5cb3b39b"
     }
   },
   "text/fcbeccbee877a2c73e940c239a5e3cbcb05eec3d0326bbc69693a11ada5ce7c2": {

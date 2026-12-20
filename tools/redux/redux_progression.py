@@ -16,7 +16,7 @@ from tools.redux.redux_lib import get_personal_entry_idx, read_levelup_moves
 from tools.redux.redux_preparation import SEASONS, capture_moves
 
 # One representative grass table per location. Optional detours are included.
-# The two Johto branches share the same Act II access assumptions as Law 2c.
+# The two Johto branches share the same Act II access assumptions as Law 13b.
 WINDOWS = [
     (156, [128, 129, 135, 45]), (157, [46]), (154, [1, 37, 81]),
     (153, [104, 10, 12, 125, 126]), (158, [106]),
@@ -147,7 +147,7 @@ def summary_text(gyms, rows):
         '* Falkner has two options in Giant Chasm, which share one encounter. The representative Seaside Cave floor misses Bastiodon on B1F.',
         '',
         'The profile planner lists sources separately from ordinary grass odds. A checked area is spent across gyms and seasons. '
-        'The opening three gyms must reproduce the existing Law 16 calculations before the report is written.',
+        'The opening three gyms must reproduce the existing Law 21 calculations before the report is written.',
     ])
     return '\n'.join(lines) + '\n'
 
@@ -240,14 +240,14 @@ def check_resilience(rows, floors):
 
 
 def campaign_artifacts(audit, report, routes, headers, base, policy):
-    milestones = {r['trainer']: r for r in report['laws']['2d-ii']}
+    milestones = {r['trainer']: r for r in report['laws']['13d']}
     rows = [row for season in SEASONS for row in survey(audit, milestones, season)]
     check_resilience(rows, policy['grass_floors'])
-    for ref in report['laws']['16']:
+    for ref in report['laws']['21']:
         row = next(r for r in rows if (r['gym'], r['season']) == (ref['gym'], ref['season']))
         if (row['coverage'], row['remaining'], round(row['together'], 6)) != (
                 ref['coverage'], min(ref['after_loss'].values()), ref['all_gyms']):
-            raise ValueError('Opening model diverged from Law 16')
+            raise ValueError('Opening model diverged from Law 21')
     rewards = list(trainer_prizes(routes, headers, base, audit.lut))
     gyms = []
     for tid, _ in WINDOWS:
@@ -308,7 +308,7 @@ def check_guide_sets(dex, sets):
 
 def main():
     report = json.loads(Path('build/nds/redux_balance.json').read_text())
-    milestones = {r['trainer']: r for r in report['laws']['2d-ii']}
+    milestones = {r['trainer']: r for r in report['laws']['13d']}
     rows = report['encounter_resilience']
     Path('build/encounter_resilience.json').write_text(json.dumps(rows, indent=2))
     dex, core = guide_tables()

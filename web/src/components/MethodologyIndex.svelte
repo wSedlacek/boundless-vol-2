@@ -2,20 +2,19 @@
   import { required } from '../lib/required';
 
   const chapters = [
-    ['research', 'Research', 'icon-[lucide--microscope]'],
+    ['goals', 'Goals & loop', 'icon-[lucide--compass]'],
     ['compare', 'Game comparison', 'icon-[lucide--chart-scatter]'],
-    ['teams', 'Trainer teams', 'icon-[lucide--users]'],
-    ['habitats', 'Encounters', 'icon-[lucide--trees]'],
-    ['pokemon', 'Pokémon edits', 'icon-[lucide--dna]'],
-    ['balance', 'Boss design', 'icon-[lucide--swords]'],
-    ['odds', 'Encounter odds', 'icon-[lucide--dices]'],
-    ['laws', 'The 24 laws', 'icon-[lucide--book-open]'],
-    ['testing', 'Testing', 'icon-[lucide--shield-check]'],
+    ['campaign', 'Campaign & modes', 'icon-[lucide--trending-up]'],
+    ['pokemon', 'Pokémon & moves', 'icon-[lucide--dna]'],
+    ['habitats', 'Curated habitats', 'icon-[lucide--trees]'],
+    ['teams', 'Milestone design', 'icon-[lucide--swords]'],
+    ['odds', 'Simulations & odds', 'icon-[lucide--dices]'],
     ['battle-ai', 'Battle AI', 'icon-[lucide--brain-circuit]'],
-    ['review', 'Balance review', 'icon-[lucide--list-checks]'],
-    ['sources', 'Sources', 'icon-[lucide--library]'],
+    ['laws', 'The 23 laws', 'icon-[lucide--book-open]'],
+    ['testing', 'Audits & guide', 'icon-[lucide--shield-check]'],
+    ['review', 'Review & sources', 'icon-[lucide--library]'],
   ] as const;
-  const groups: Record<number, string> = { 0: 'Overview', 2: 'Game design', 7: 'Verification' };
+  const groups: Record<number, string> = { 0: 'Goals & scope', 2: 'Sandbox & craft', 6: 'Codified proof' };
   let current = $state(0);
 
   const href = (i: number) => '/methodology#methodology-' + required(chapters[i])[0];
@@ -48,12 +47,14 @@
     {#each chapters as [key, label, icon], i (key)}
       {#if groups[i]}<div class="group-name">{groups[i]}</div>{/if}
       <a href={href(i)} aria-current={current === i ? 'location' : undefined}>
-        <span class={icon} aria-hidden="true"></span>{label}<small>{String(i + 1).padStart(2, '0')}</small>
+        <span class={icon} aria-hidden="true"></span>
+        <span class="rail-lbl">{label}</span>
+        <small>{String(i + 1).padStart(2, '0')}</small>
       </a>
     {/each}
   </div>
   <div class="compact">
-    <span aria-hidden="true" class="icon-[lucide--list] size-4"></span>
+    <span aria-hidden="true" class="icon-[lucide--list] size-4 shrink-0 text-muted-foreground"></span>
     <select
       aria-label="Jump to section"
       value={current}
@@ -88,53 +89,72 @@
     min-width: 0;
   }
   .rail {
-    padding-right: 16px;
-    border-right: 1px solid var(--line);
-    max-height: calc(100dvh - var(--topbar-h) - 30px);
+    padding-right: 14px;
+    border-right: 1px solid var(--border);
+    max-height: calc(100dvh - var(--topbar-h) - 32px);
     overflow-y: auto;
     scrollbar-width: thin;
   }
   .group-name {
-    font-size: 0.68rem;
-    letter-spacing: 0.12em;
-    font-weight: 750;
+    font-family: var(--font-mono, ui-monospace, monospace);
+    font-size: 0.625rem;
+    letter-spacing: 0.14em;
+    font-weight: 700;
     text-transform: uppercase;
-    color: var(--muted);
-    padding: 20px 10px 6px;
+    color: var(--muted-foreground);
+    padding: 18px 8px 6px;
   }
   .group-name:first-child {
-    padding-top: 4px;
+    padding-top: 2px;
   }
   a {
     display: flex;
     align-items: center;
-    gap: 9px;
-    min-height: 38px;
-    padding: 0 10px;
-    color: var(--muted) !important;
+    gap: 8px;
+    min-height: 34px;
+    padding: 0 8px;
+    color: var(--muted-foreground) !important;
     text-decoration: none !important;
-    font-weight: 550;
-    font-size: 0.845rem;
-    border-radius: 8px;
+    font-weight: 500;
+    font-size: 0.8125rem;
+    border-radius: 4px;
+    transition:
+      background-color 120ms ease,
+      color 120ms ease;
   }
-  a span {
-    width: 16px;
-    height: 16px;
+  a > span:first-child {
+    width: 14px;
+    height: 14px;
     flex-shrink: 0;
+    opacity: 0.78;
+  }
+  .rail-lbl {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
   a small {
     margin-left: auto;
-    font-size: 0.7rem !important;
+    font-family: var(--font-mono, ui-monospace, monospace);
+    font-size: 0.65625rem !important;
+    font-weight: 600;
     font-variant-numeric: tabular-nums;
   }
   a:hover {
     background: var(--surface-elevated);
+    color: var(--foreground) !important;
   }
   a[aria-current] {
-    background: color-mix(in srgb, var(--primary) 16%, var(--card));
+    background: var(--surface-elevated);
     color: var(--foreground) !important;
-    font-weight: 750;
-    box-shadow: inset 3px 0 var(--primary);
+    font-weight: 700;
+    box-shadow: inset 2px 0 0 var(--primary);
+  }
+  a[aria-current] > span:first-child,
+  a[aria-current] small {
+    color: var(--milestone-fg);
+    opacity: 1;
   }
   .compact {
     display: none;
@@ -142,8 +162,8 @@
   @media (max-width: 1179px) {
     nav {
       top: var(--topbar-h);
-      background: var(--paper);
-      border-bottom: 1px solid var(--line);
+      background: var(--background);
+      border-bottom: 1px solid var(--border);
     }
     .rail {
       display: none;
@@ -158,8 +178,8 @@
       border: none;
       min-width: 0;
       flex: 1;
-      background: var(--paper);
-      color: var(--ink);
+      background: var(--background);
+      color: var(--foreground);
       padding: 7px 0;
       font: inherit;
       font-weight: 700;
@@ -167,8 +187,9 @@
     }
     a {
       background: var(--card);
-      border: 1px solid var(--line);
-      min-height: 34px;
+      border: 1px solid var(--border);
+      min-height: 32px;
+      border-radius: 6px;
     }
   }
 </style>

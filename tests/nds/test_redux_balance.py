@@ -74,7 +74,7 @@ class BalanceTests(unittest.TestCase):
         molly = next(t for t in rows if t['id'] == 181)
         molly['challenge']['sets'] = [dict(item=m.get('item', ''), moves=list(reversed(m['moves'])))
                                       for m in molly['pokemon']]
-        with self.assertRaisesRegex(ValueError, 'Law 19'):
+        with self.assertRaisesRegex(ValueError, 'Law 4'):
             challenge_team(molly)
 
     def test_route_hit_counts_and_damage_rolls(self):
@@ -109,7 +109,7 @@ class BalanceTests(unittest.TestCase):
                         with self.subTest(tid=tid, slot=i, claim=claim):
                             edited = [dict(m) for m in team]
                             edited[i][key] = [m for m in value if m != claim] if key == 'moves' else ''
-                            with self.assertRaisesRegex(ValueError, 'Law 17'):
+                            with self.assertRaisesRegex(ValueError, 'Law 18b'):
                                 check_tactic(tid, edited)
 
     def test_conditional_attacks_and_entry_state(self):
@@ -242,13 +242,13 @@ class BalanceTests(unittest.TestCase):
                       ready_level=13, ability_required=True, ability_slots=[0])
         audit = SimpleNamespace(zones={1: {'Ranch'}, 2: {'Ranch'}}, catches={1: [slot], 2: [slot]},
                                 name=lambda sid, form: 'Riolu' if sid == 1 else 'Patrat',
-                                rows={'15': [], '16': [], '2d-ii': [
+                                rows={'20a': [], '21': [], '13d': [
                                     dict(trainer=w['gym'], answers=[answer]) for w in windows]})
-        with self.assertRaisesRegex(ValueError, 'Law 15: duplicate'):
+        with self.assertRaisesRegex(ValueError, 'Law 20a: duplicate'):
             campaign(audit, windows)
         audit.zones[2] = {'Route 19'}
         audit.catches[2] = [SimpleNamespace(**{**vars(slot), 'sid': 2})]
-        with self.assertRaisesRegex(ValueError, 'Law 16: tr_156 spring after_loss'):
+        with self.assertRaisesRegex(ValueError, 'Law 21: tr_156 spring after_loss'):
             campaign(audit, windows)
 
     def test_school_branch_and_prize(self):
@@ -505,7 +505,7 @@ class BalanceTests(unittest.TestCase):
                       {'source': 'enc_108/summer/grass'}):
             with self.subTest(delta=delta):
                 audit = Audit(policy, None, None, None, None)
-                audit.rows['8ac'] = [base, {**alt, **delta}]
+                audit.rows['9d'] = [base, {**alt, **delta}]
                 audit.recruitment()
                 self.assertEqual(len(audit.report['warnings']), int(bool(delta)))
                 self.assertEqual(len(audit.report['resolutions']), int(not delta))

@@ -1,4 +1,4 @@
-"""Law 25: Normal-mode trainer curve from modeled Gen 5 party EXP and grind profiles."""
+"""Law 2: Normal-mode trainer curve from modeled Gen 5 party EXP and grind profiles."""
 from __future__ import annotations
 
 import json
@@ -470,29 +470,29 @@ def audit_level_curve(trainers: list[dict], encounters: list[dict], rom=None, po
         wkey = w['key']
         m_ids = {int(x) for x in policy.get('mandatory_ids', {}).get(wkey, [])}
         if not m_ids:
-            errors.append(f'[Law 25 Policy] window {wkey} has no mandatory_ids')
+            errors.append(f'[Law 2 Policy] window {wkey} has no mandatory_ids')
         for tid in sorted(m_ids):
             tr = by_id.get(tid)
             if tr is None:
-                errors.append(f'[Law 25 Policy] mandatory tr_{tid} in window {wkey} is missing')
+                errors.append(f'[Law 2 Policy] mandatory tr_{tid} in window {wkey} is missing')
             elif window_key_of(tr, policy) != wkey:
                 errors.append(
-                    f'[Law 25 Policy] mandatory tr_{tid} ({tr.get("name")}) is listed in window {wkey}, '
+                    f'[Law 2 Policy] mandatory tr_{tid} ({tr.get("name")}) is listed in window {wkey}, '
                     f'but window_key_of() resolves to {window_key_of(tr, policy)}'
                 )
         if wkey != '0' and not openers_by_w.get(wkey):
-            errors.append(f'[Law 25 Policy] post-badge window {wkey} has no post_badge_openers')
+            errors.append(f'[Law 2 Policy] post-badge window {wkey} has no post_badge_openers')
 
     # 2. Honest split tags: access_splits must match trainer JSON split (no hidden economy loopholes).
     for tid, split in access.items():
         trainer = by_id.get(tid)
         if trainer is None:
-            errors.append(f'[Law 25 Access] missing trainer tr_{tid}')
+            errors.append(f'[Law 2 Access] missing trainer tr_{tid}')
             continue
         json_split = int(trainer.get('split', -1))
         if json_split != split:
             errors.append(
-                f'[Law 25 Access] tr_{tid} {trainer.get("name")} is split {json_split}, '
+                f'[Law 2 Access] tr_{tid} {trainer.get("name")} is split {json_split}, '
                 f'but first becomes reachable in split {split}'
             )
 
@@ -512,7 +512,7 @@ def audit_level_curve(trainers: list[dict], encounters: list[dict], rom=None, po
 
         boss_cap_ceil = cap + (1 if tid in CAPPED_BOSS_ACE_BONUS_TIDS else 0)
         if ace > boss_cap_ceil and tid not in protected:
-            errors.append(f'[Law 25 Cap] tr_{tid} {trainer.get("name")} ace Lv {ace} > window {wkey} cap {boss_cap_ceil}')
+            errors.append(f'[Law 2 Cap] tr_{tid} {trainer.get("name")} ace Lv {ace} > window {wkey} cap {boss_cap_ceil}')
         if trainer.get('region') == 'Johto':
             continue
         if wkey == '0':
@@ -521,26 +521,26 @@ def audit_level_curve(trainers: list[dict], encounters: list[dict], rom=None, po
             continue
         if ace < floor:
             errors.append(
-                f'[Law 25 Floor] tr_{tid} {trainer.get("name")} ace Lv {ace} < window {wkey} floor {floor}'
+                f'[Law 2 Floor] tr_{tid} {trainer.get("name")} ace Lv {ace} < window {wkey} floor {floor}'
             )
         if tid in openers_by_w.get(wkey, set()):
             if ace < floor + 1:
                 errors.append(
-                    f'[Law 25 Opener] tr_{tid} {trainer.get("name")} ace Lv {ace} < post-badge opener {floor + 1}'
+                    f'[Law 2 Opener] tr_{tid} {trainer.get("name")} ace Lv {ace} < post-badge opener {floor + 1}'
                 )
             if ace > floor + opener_band:
                 errors.append(
-                    f'[Law 25 Cliff] tr_{tid} {trainer.get("name")} ace Lv {ace} jumps more than '
+                    f'[Law 2 Cliff] tr_{tid} {trainer.get("name")} ace Lv {ace} jumps more than '
                     f'{opener_band} above post-badge floor {floor}'
                 )
         if trainer.get('role') == 'gym_trainer':
             if ace < cap - 2:
                 errors.append(
-                    f'[Law 25 Gym Approach] tr_{tid} {trainer.get("name")} ace Lv {ace} < gym approach {cap - 2}'
+                    f'[Law 2 Gym Approach] tr_{tid} {trainer.get("name")} ace Lv {ace} < gym approach {cap - 2}'
                 )
             if ace >= boss_ace or avg_level_of(trainer) > boss_avg + 0.01:
                 errors.append(
-                    f'[Law 25 Boss Hierarchy] gym trainer tr_{tid} {trainer.get("name")} '
+                    f'[Law 2 Boss Hierarchy] gym trainer tr_{tid} {trainer.get("name")} '
                     f'(ace {ace}, avg {avg_level_of(trainer):.2f}) must sit below gym leader '
                     f'{boss.get("name")} (ace {boss_ace}, avg {boss_avg:.2f})'
                 )
@@ -557,29 +557,29 @@ def audit_level_curve(trainers: list[dict], encounters: list[dict], rom=None, po
         # Classic mode: Weak < On-Par <= Strong strictly ordered.
         if not (weak['incoming'] < onpar['incoming'] <= strong['incoming']):
             errors.append(
-                f'[Law 25 Classic Profiles] window {wkey} classic party levels not separated '
+                f'[Law 2 Classic Profiles] window {wkey} classic party levels not separated '
                 f'({weak["incoming"]}, {onpar["incoming"]}, {strong["incoming"]})'
             )
         # Global EXP Share mode: Weak <= On-Par <= Strong, On-Par reaches within 1 of cap,
         # and Strong builds strictly more reserve/bench surplus than On-Par (and Weak < Strong surplus).
         if not (weak['share_incoming'] <= onpar['share_incoming'] <= strong['share_incoming']):
             errors.append(
-                f'[Law 25 Share Profiles] window {wkey} EXP Share party levels not ordered '
+                f'[Law 2 Share Profiles] window {wkey} EXP Share party levels not ordered '
                 f'({weak["share_incoming"]}, {onpar["share_incoming"]}, {strong["share_incoming"]})'
             )
         if onpar['share_incoming'] < onpar['cap'] - 1.0:
             errors.append(
-                f'[Law 25 On Par] window {wkey} on-par EXP Share party Lv {onpar["share_incoming"]} '
+                f'[Law 2 On Par] window {wkey} on-par EXP Share party Lv {onpar["share_incoming"]} '
                 f'falls more than 1 below player cap {onpar["cap"]}'
             )
         if strong['share_incoming'] < strong['cap'] - 0.5:
             errors.append(
-                f'[Law 25 Strong] window {wkey} light-grind EXP Share party Lv {strong["share_incoming"]} '
+                f'[Law 2 Strong] window {wkey} light-grind EXP Share party Lv {strong["share_incoming"]} '
                 f'does not reach cap {strong["cap"]}'
             )
         if not (weak['share_surplus_exp'] < onpar['share_surplus_exp'] < strong['share_surplus_exp']):
             errors.append(
-                f'[Law 25 Share Surplus] window {wkey} EXP Share bench surplus not strictly ordered '
+                f'[Law 2 Share Surplus] window {wkey} EXP Share bench surplus not strictly ordered '
                 f'({weak["share_surplus_exp"]}, {onpar["share_surplus_exp"]}, {strong["share_surplus_exp"]})'
             )
     # Also verify Johto post-Unova EXP supply: Johto Act III (Lv >= 81) + Mt. Silver wilds (>= Lv 85)
@@ -587,7 +587,7 @@ def audit_level_curve(trainers: list[dict], encounters: list[dict], rom=None, po
     johto_act3_tr = [t for t in trainers if t.get('region') == 'Johto' and ace_of(t) >= 81]
     if len(johto_act3_tr) < 25:
         errors.append(
-            f'[Law 25 Johto Supply] Only {len(johto_act3_tr)} Johto Act III trainers at Lv >= 81 (min 25 to bridge Cap 80 -> 95)'
+            f'[Law 2 Johto Supply] Only {len(johto_act3_tr)} Johto Act III trainers at Lv >= 81 (min 25 to bridge Cap 80 -> 95)'
         )
     mt_silver_max = max(
         (int(s['max']) for loc in encounters if 137 <= int(loc['enc_id']) <= 144
@@ -597,7 +597,7 @@ def audit_level_curve(trainers: list[dict], encounters: list[dict], rom=None, po
     )
     if mt_silver_max < 85:
         errors.append(
-            f'[Law 25 Johto Wilds] Mt. Silver max wild level is Lv {mt_silver_max} (< 85; leaves a dead grinding cliff before Lv 95 Red)'
+            f'[Law 2 Johto Wilds] Mt. Silver max wild level is Lv {mt_silver_max} (< 85; leaves a dead grinding cliff before Lv 95 Red)'
         )
     return errors
 
@@ -703,7 +703,7 @@ def apply_adjustments(changes: dict[int, dict]) -> int:
 
 def main():
     import argparse
-    parser = argparse.ArgumentParser(description='Audit or apply the Law 25 Normal level curve')
+    parser = argparse.ArgumentParser(description='Audit or apply the Law 2 Normal level curve')
     parser.add_argument('--apply', action='store_true')
     args = parser.parse_args()
     policy = load_curve_policy()
@@ -728,11 +728,11 @@ def main():
                 f"cap_hit={row['share_cap_hit']}/{row['fights']}"
             )
     if errors:
-        print(f'{len(errors)} Law 25 issue(s):')
+        print(f'{len(errors)} Law 2 issue(s):')
         for err in errors:
             print(' ', err)
         raise SystemExit(1)
-    print('Law 25 curve holds')
+    print('Law 2 curve holds')
 
 
 if __name__ == '__main__':

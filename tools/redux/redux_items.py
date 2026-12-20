@@ -1,4 +1,4 @@
-"""Law 9a. Inventory player item sources by numeric ID in patched Redux data."""
+"""Law 12a. Inventory player item sources by numeric ID in patched Redux data."""
 import struct
 from collections import defaultdict
 

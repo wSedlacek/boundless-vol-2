@@ -25,7 +25,7 @@ def spec(name):
 
 
 def window_screen(laws, personal, lut):
-    windows = {w['boss']: w for w in laws['2d-ii']}
+    windows = {w['boss']: w for w in laws['13d']}
     findings = []
     for ms in spec('curriculum')['milestones']:
         w = windows[ms['name']]
@@ -41,7 +41,7 @@ def window_screen(laws, personal, lut):
             if not a['within_budget']:
                 row['over_budget'].append([a['species'], a['required'], a['cash'], a['capture_scenario']])
             # Compare every method and rate, including seasons the optimizer did not select.
-            seasons = {c['source'].split('/')[1] for c in laws['8ac']
+            seasons = {c['source'].split('/')[1] for c in laws['9d']
                        if c['species'] == a['recruit'] and c['source'].startswith(f"enc_{a['source']}/")
                        and c['split'] <= w['split'] and c['levels'][0] <= w['cap']}
             if 'all' not in seasons and seasons != set(SEASONS):
@@ -157,7 +157,7 @@ def main():
     inventory, errors = audit_items(lut.item_names, sources, spec('item_obtainability'))
     if errors or inventory != json.loads(Path('build/nds/redux_items.json').read_text()):
         raise ValueError(f'Compiled item sources differ from the inventory. {errors}')
-    grass = [x for x in laws['8aa'] if 'aligned_pct' in x and not x['source'].startswith('enc_218/')]
+    grass = [x for x in laws['10e'] if 'aligned_pct' in x and not x['source'].startswith('enc_218/')]
     splits = {f"enc_{x['enc_id']}": x.get('split') for x in locations}
     early = policy['income']
     with path.open('rb') as stream:
@@ -183,8 +183,8 @@ def main():
             'unclassified_by_pool_count': Counter(s for x in grass for s in sorted(set(x['unclassified']))).most_common(),
         },
         'grass_replacement': Counter((str(splits[x['source'].split('/')[0]]) +
-                                      (' near' if x['near_cap_pct'] else ' distant')) for x in laws['8ad']),
-        'stock_only_threats': [x for x in laws['11d'] if x['items'] and not x['counters'] and not x['move_options']],
+                                      (' near' if x['near_cap_pct'] else ' distant')) for x in laws['9e']),
+        'stock_only_threats': [x for x in laws['15f'] if x['items'] and not x['counters'] and not x['move_options']],
         'shop_crosswalk': [[x['mart_id'], x['location'], directory.get(x['mart_id']), counts[x['mart_id']]]
                            for x in spec('economy_marts')['marts']],
         'school_pair_payouts': [sum(headers[t][17] * trainers[t]['pokemon'][-1]['level'] *

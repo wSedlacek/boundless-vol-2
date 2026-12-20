@@ -51,8 +51,8 @@ Detailed mode rules, Edge EXP vs. soft/hard caps & prep checklist: **[LEVEL_CAPS
 - [BATTLE_AI_PLAYER_FAQ.md](BATTLE_AI_PLAYER_FAQ.md) — What the battle AI knows by difficulty mode, speed forecasts, and switching rules
 - [DIFFICULTY_ANATOMY.md](DIFFICULTY_ANATOMY.md) — Quantitative difficulty breakdown, Easy/Normal/Challenge knobs, and Mega/regional pacing
 - [TEAM_DESIGN_CASE_STUDIES.md](TEAM_DESIGN_CASE_STUDIES.md) — Boss synergy patterns, character arcs, Johto curve, and wild BST ceilings
-- [BALANCE_AUDIT.md](BALANCE_AUDIT.md) — 25-Law balance audit rules, opening trials, and reproducible checks
-- [ITEM_OBTAINABILITY.md](ITEM_OBTAINABILITY.md) — Law 9a player item obtainability audit
+- [BALANCE_AUDIT.md](BALANCE_AUDIT.md) — 25 balance checks across the 23 Redux Laws, opening trials, and reproducible checks
+- [ITEM_OBTAINABILITY.md](ITEM_OBTAINABILITY.md) — Law 12a player item obtainability audit
 - [DESIGN_DECISION_LOG.md](DESIGN_DECISION_LOG.md) — Cross-hack adopted, rejected, and deferred design decisions
 
-*Looking for developer internals, NARC tables, or automated 25-Law doctrine gates? See [REDUX_PHILOSOPHY.md](REDUX_PHILOSOPHY.md) and [FEATURE_CATALOG.md](../nds/FEATURE_CATALOG.md).*
+*Looking for developer internals, NARC tables, or automated 23-Law doctrine gates? See [REDUX_PHILOSOPHY.md](REDUX_PHILOSOPHY.md) and [FEATURE_CATALOG.md](../nds/FEATURE_CATALOG.md).*

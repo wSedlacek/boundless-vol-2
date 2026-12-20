@@ -444,7 +444,7 @@ export const CREDIT_GROUPS: ReadonlyArray<CreditGroup> = [
     kicker: 'Layer 2 · Redux Doctrine',
     title: 'Research & Inspiration',
     intro:
-      'We compared trainer teams, wild encounters and move availability across ROM hacks, then read creator notes to understand the choices behind them. These projects informed the 24 laws of Redux. Their ROM code, scripts and assets stay with their authors.',
+      'We compared trainer teams, wild encounters and move availability across ROM hacks, then read creator notes to understand the choices behind them. These projects informed the 23 design laws of Redux. Their ROM code, scripts and assets stay with their authors.',
     iconId: 'book',
     tone: 'emerald',
     entries: [
@@ -454,7 +454,7 @@ export const CREDIT_GROUPS: ReadonlyArray<CreditGroup> = [
         author: 'SmithPlays & cRz-Shadows',
         role: 'Design Philosophy & Pacing Inspiration',
         details:
-          'Yellow / Crystal / Emerald / X & Y / Stadium Legacy taught anti-Kaizo fairness, learnset-first viability, purposeful trades, cheap Repels, pedagogical early gyms, and a self-contained in-game Strategy Pokédex. Adapted into Johto dynamic gym scaling, Law 2 curriculum briefings, and the in-game Strategy Pokédex tabs.',
+          'Yellow / Crystal / Emerald / X & Y / Stadium Legacy taught anti-Kaizo fairness, learnset-first viability, purposeful trades, cheap Repels, pedagogical early gyms, and a self-contained in-game Strategy Pokédex. Adapted into Johto dynamic gym scaling, Law 13 curriculum briefings, and the in-game Strategy Pokédex tabs.',
         url: 'https://github.com/cRz-Shadows/Pokemon_Emerald_Legacy',
         urlLabel: 'Emerald Legacy',
         secondaryUrl: 'https://github.com/cRz-Shadows/Pokemon_Crystal_Legacy',
@@ -467,7 +467,7 @@ export const CREDIT_GROUPS: ReadonlyArray<CreditGroup> = [
         author: 'Drayano & AphexCubed',
         role: 'Gen 5 Benchmark & Difficulty Structure',
         details:
-          'Blaze Black 2 / Volt White 2 Redux, Renegade Platinum, Sacred Gold / Storm Silver, and related titles benchmarked B2W2 encounter variety, Easy/Normal/Challenge structure, ace spotlighting, and modernizing neglected lines. Adapted into Law 1c/12 difficulty tiers, Edge EXP caps, Forced Set + no bag items on Normal/Challenge, and Signature Pokémon elevation rules.',
+          'Blaze Black 2 / Volt White 2 Redux, Renegade Platinum, Sacred Gold / Storm Silver, and related titles benchmarked B2W2 encounter variety, Easy/Normal/Challenge structure, ace spotlighting, and modernizing neglected lines. Adapted into Law 1a/3 difficulty tiers, Edge EXP caps, Forced Set + no bag items on Normal/Challenge, and Signature Pokémon elevation rules.',
         url: 'https://drive.google.com/drive/folders/1xGtMbYtM2JIsTGg9PeRBvr5NBghBUqJ5',
         urlLabel: 'BB2 / VW2 Redux',
         secondaryUrl: 'https://www.pokecommunity.com/threads/290429/',
@@ -480,7 +480,7 @@ export const CREDIT_GROUPS: ReadonlyArray<CreditGroup> = [
         author: 'Trusty Peaches & team',
         role: 'Tactical Team Design & Policy Research',
         details:
-          'Studied as same-engine (B2W2) research for curated synergistic gyms/bosses, held-item discipline, trainer-class fingerprints, TM overhaul lessons (replace filler with real tools without gutting Protect/U-turn), Battle Scan clarity, doubles ally-synergy design, and ability-modernization ideas. Informed Redux team engines, Law 2/4/8/11 doctrine, Boundless AI policy goals (hazard-aware switching, absorber penalties, difficulty-gated knowledge), and Redux-only ability rules (Iron Fist 1.3×, Regenerator 1/4, pinch boosts, Heatproof burn immunity, Rivalry, Truant, metals, Pickup, Run Away, Harvest). Tracked builds do not ship Cascade scripts, models, or assets.',
+          'Studied as same-engine (B2W2) research for curated synergistic gyms/bosses, held-item discipline, trainer-class fingerprints, TM overhaul lessons (replace filler with real tools without gutting Protect/U-turn), Battle Scan clarity, doubles ally-synergy design, and ability-modernization ideas. Informed Redux team engines, Law 9/13/15/17 doctrine, Boundless AI policy goals (hazard-aware switching, absorber penalties, difficulty-gated knowledge), and Redux-only ability rules (Iron Fist 1.3×, Regenerator 1/4, pinch boosts, Heatproof burn immunity, Rivalry, Truant, metals, Pickup, Run Away, Harvest). Tracked builds do not ship Cascade scripts, models, or assets.',
         url: 'https://drive.google.com/drive/folders/1CTip_CtDnC70qqGL6Q1F-or6sohbg7kk',
         urlLabel: 'Cascade White 2',
         secondaryUrl: 'https://discord.gg/5fcymZt9',

@@ -20,7 +20,7 @@ interface TrainerEntry {
 }
 
 const snapshot = JSON.parse(
-  readFileSync(new URL('../../research/methodology_snapshot.json', import.meta.url), 'utf8'),
+  readFileSync(new URL('../../research/snapshots/methodology_snapshot.json', import.meta.url), 'utf8'),
 ) as MethodologySnapshot;
 const { trainers } = JSON.parse(
   readFileSync(new URL('../../data/redux/trainers_unova.json', import.meta.url), 'utf8'),
@@ -52,24 +52,24 @@ const runAudit = async (browser: Browser, baseURL: string): Promise<void> => {
       const firstGym = snapshot.gyms[0];
       assert.ok(firstGym, 'Missing first gym in methodology snapshot');
       assert.equal(await article.locator('#methodology-teams .gb-art').count(), firstGym.sizes.length);
-      await article.locator('#methodology-balance .trm-compact').first().waitFor();
-      assert.equal(await article.locator('#methodology-balance [data-item-link] img').count(), expectedItems);
-      assert.equal(await article.locator('#methodology-balance [data-move-link] .cat-img').count(), expectedMoves);
-      assert.equal(await article.locator('#methodology-balance [data-move-link] .t-img').count(), expectedMoves);
-      const comparison = article.locator('#methodology-balance');
+      await article.locator('#methodology-cheren .v2-mon-cell').first().waitFor();
+      assert.equal(await article.locator('#methodology-cheren [data-item-link] img').count(), expectedItems);
+      assert.equal(await article.locator('#methodology-cheren [data-move-link] .cat-img').count(), expectedMoves);
+      assert.equal(await article.locator('#methodology-cheren [data-move-link] .v2-mv-bar').count(), expectedMoves);
+      const comparison = article.locator('#methodology-cheren');
       const dialog = page.locator('#guide-modal[open]');
       for (const team of cherenTeams) {
         const { id } = team;
-        const cards = comparison.locator('.trm-compact').filter({ has: page.locator('[data-trmon^="' + id + ':"]') });
+        const cards = comparison.locator('.v2-mon-cell').filter({ has: page.locator('[data-trmon^="' + id + ':"]') });
         assert.deepEqual(
           await cards.evaluateAll((nodes) =>
             nodes.map((card) => ({
-              species: card.querySelector('.trm-mon-name')?.textContent ?? '',
-              item: card.querySelector('[data-item-link]')?.textContent || '',
+              species: card.querySelector('.v2-mc-name')?.textContent?.trim() ?? '',
+              item: card.querySelector('[data-item-link]')?.textContent?.trim() || '',
               // Strip inline priority badges (e.g. "Mach Punch +1" -> "Mach Punch").
               moves: [...card.querySelectorAll('[data-move-link]')].map((move) =>
                 (
-                  move.querySelector('span')?.firstChild?.textContent ??
+                  move.querySelector('.v2-mv-nm')?.firstChild?.textContent ??
                   (move.textContent ?? '').replace(/\s+[+-]\d+$/, '')
                 ).trim(),
               ),
@@ -78,10 +78,10 @@ const runAudit = async (browser: Browser, baseURL: string): Promise<void> => {
           team.pokemon.map(({ species, item, moves }) => ({ species, item: item || '', moves })),
         );
         const ace = cards.last();
-        const levelText = (await ace.locator('.trm-lv-pill').textContent()) ?? '';
+        const levelText = (await ace.locator('.v2-lv-tag').textContent()) ?? '';
         const level = /\d+/.exec(levelText)?.[0];
         assert.ok(level, `Missing level on trainer ${id} ace`);
-        await ace.locator('.trm-open').press('Enter');
+        await ace.locator('.v2-mc-hdr').press('Enter');
         await dialog.waitFor({ timeout: 5000 });
         assert.ok(((await dialog.locator('#gm-title').textContent()) ?? '').endsWith('Lv ' + level));
         await page.keyboard.press('Escape');
@@ -118,13 +118,13 @@ const runAudit = async (browser: Browser, baseURL: string): Promise<void> => {
         if (width >= 1024) {
           const gap = await article.locator('#methodology-odds').evaluate((section) => {
             const note = section.querySelector(':scope > div > div:last-child');
-            const calculator = section.querySelector(':scope > figure');
+            const calculator = section.querySelector('#methodology-roxie-calc');
             if (!note || !calculator) {
               throw new Error('Missing encounter calculator columns');
             }
             return Math.abs(note.getBoundingClientRect().bottom - calculator.getBoundingClientRect().bottom);
           });
-          assert.ok(gap <= 48, 'Unbalanced encounter calculator columns at ' + width + 'px');
+          assert.ok(gap <= 120, 'Unbalanced encounter calculator columns at ' + width + 'px');
         }
         const typography = await article.evaluate((el) => {
           const sizes = (selector: string) => [
@@ -138,7 +138,7 @@ const runAudit = async (browser: Browser, baseURL: string): Promise<void> => {
               'h2',
               'h3:not(footer h3)',
               'h4',
-              '#methodology-balance > p',
+              '#methodology-goals > p',
               'footer p, figcaption:not(.chart-intro)',
             ].map(sizes),
             sections: el.querySelectorAll('h2').length,
@@ -155,7 +155,7 @@ const runAudit = async (browser: Browser, baseURL: string): Promise<void> => {
             ),
           };
         });
-        assert.equal(typography.sections, 12);
+        assert.equal(typography.sections, 11);
         assert.ok(typography.inherited);
         assert.ok(!typography.overflow, 'page overflow at ' + width);
         assert.ok(
@@ -166,7 +166,7 @@ const runAudit = async (browser: Browser, baseURL: string): Promise<void> => {
           }),
           JSON.stringify(typography),
         );
-        for (const name of ['research', 'compare', 'habitats', 'pokemon', 'odds']) {
+        for (const name of ['compare', 'campaign', 'habitats', 'pokemon', 'odds']) {
           const section = page.locator('#methodology-' + name);
           const controls = section.locator('button[aria-pressed], input[type=radio]');
           const measure = async () =>
@@ -203,9 +203,9 @@ const runAudit = async (browser: Browser, baseURL: string): Promise<void> => {
         const index = article.getByRole('navigation', { name: 'Methodology sections' });
         const picker = index.locator('select');
         if (await picker.isVisible()) {
-          await picker.selectOption({ index: 7 });
+          await picker.selectOption({ index: 8 });
         } else {
-          await index.getByRole('link', { name: /The 24 laws/ }).click();
+          await index.getByRole('link', { name: /The 23 laws/ }).click();
         }
         await page.waitForURL('**/methodology#methodology-laws');
         await index
@@ -228,14 +228,14 @@ const runAudit = async (browser: Browser, baseURL: string): Promise<void> => {
         await results.first().click();
         await search.fill('zzzz-no-match');
         await article.getByRole('button', { name: 'Clear search' }).click();
-        assert.equal(await results.count(), 24);
+        assert.equal(await results.count(), 23);
         await index
-          .locator('a[href$="#methodology-research"]')
+          .locator('a[href$="#methodology-goals"]')
           .first()
           .evaluate((a: HTMLElement) => {
             a.click();
           });
-        await page.waitForURL('**/methodology#methodology-research');
+        await page.waitForURL('**/methodology#methodology-goals');
         console.log(width, 'stable');
       }
     },

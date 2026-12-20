@@ -706,5 +706,491 @@
   "evolutions": 41,
   "locations": 219,
   "shops": 33,
-  "trades": 35
+  "trades": 35,
+  "campaign": [
+    {
+      "name": "Cheren",
+      "region": "Unova",
+      "cap": 13,
+      "dynamic": false,
+      "pinnacle": false,
+      "easyEv": 0,
+      "normalEv": 56,
+      "normalAceEv": 80,
+      "challengeEv": 96,
+      "easyIv": 4,
+      "normalIv": 18,
+      "challengeIv": 24,
+      "unlock": ""
+    },
+    {
+      "name": "Roxie",
+      "region": "Unova",
+      "cap": 18,
+      "dynamic": false,
+      "pinnacle": false,
+      "easyEv": 0,
+      "normalEv": 84,
+      "normalAceEv": 112,
+      "challengeEv": 152,
+      "easyIv": 4,
+      "normalIv": 20,
+      "challengeIv": 26,
+      "unlock": ""
+    },
+    {
+      "name": "Burgh",
+      "region": "Unova",
+      "cap": 24,
+      "dynamic": false,
+      "pinnacle": false,
+      "easyEv": 0,
+      "normalEv": 116,
+      "normalAceEv": 148,
+      "challengeEv": 216,
+      "easyIv": 7,
+      "normalIv": 22,
+      "challengeIv": 28,
+      "unlock": "Castelia: Mints, Ability Capsule, Rare Candy"
+    },
+    {
+      "name": "Elesa",
+      "region": "Unova",
+      "cap": 30,
+      "dynamic": false,
+      "pinnacle": false,
+      "easyEv": 0,
+      "normalEv": 116,
+      "normalAceEv": 148,
+      "challengeEv": 216,
+      "easyIv": 7,
+      "normalIv": 22,
+      "challengeIv": 28,
+      "unlock": ""
+    },
+    {
+      "name": "Clay",
+      "region": "Unova",
+      "cap": 35,
+      "dynamic": false,
+      "pinnacle": false,
+      "easyEv": 0,
+      "normalEv": 144,
+      "normalAceEv": 180,
+      "challengeEv": 296,
+      "easyIv": 7,
+      "normalIv": 23,
+      "challengeIv": 30,
+      "unlock": "Driftveil: Power Items, Vitamins, EV Berries"
+    },
+    {
+      "name": "Skyla",
+      "region": "Unova",
+      "cap": 41,
+      "dynamic": false,
+      "pinnacle": false,
+      "easyEv": 0,
+      "normalEv": 172,
+      "normalAceEv": 208,
+      "challengeEv": 396,
+      "easyIv": 9,
+      "normalIv": 24,
+      "challengeIv": 31,
+      "unlock": ""
+    },
+    {
+      "name": "Drayden",
+      "region": "Unova",
+      "cap": 47,
+      "dynamic": false,
+      "pinnacle": false,
+      "easyEv": 0,
+      "normalEv": 200,
+      "normalAceEv": 236,
+      "challengeEv": 508,
+      "easyIv": 9,
+      "normalIv": 25,
+      "challengeIv": 31,
+      "unlock": ""
+    },
+    {
+      "name": "Marlon",
+      "region": "Unova",
+      "cap": 52,
+      "dynamic": false,
+      "pinnacle": false,
+      "easyEv": 0,
+      "normalEv": 200,
+      "normalAceEv": 236,
+      "challengeEv": 508,
+      "easyIv": 9,
+      "normalIv": 25,
+      "challengeIv": 31,
+      "unlock": ""
+    },
+    {
+      "name": "Ghetsis",
+      "region": "Unova",
+      "cap": 57,
+      "dynamic": false,
+      "pinnacle": false,
+      "easyEv": 0,
+      "normalEv": 224,
+      "normalAceEv": 260,
+      "challengeEv": 508,
+      "easyIv": 10,
+      "normalIv": 26,
+      "challengeIv": 31,
+      "unlock": ""
+    },
+    {
+      "name": "Iris",
+      "region": "Unova",
+      "cap": 62,
+      "dynamic": false,
+      "pinnacle": true,
+      "easyEv": 0,
+      "normalEv": 260,
+      "normalAceEv": 508,
+      "challengeEv": 508,
+      "easyIv": 11,
+      "normalIv": 31,
+      "challengeIv": 31,
+      "unlock": ""
+    },
+    {
+      "name": "Chuck",
+      "region": "Johto",
+      "cap": 66,
+      "dynamic": false,
+      "pinnacle": false,
+      "easyEv": 0,
+      "normalEv": 240,
+      "normalAceEv": 276,
+      "challengeEv": 508,
+      "easyIv": 10,
+      "normalIv": 27,
+      "challengeIv": 31,
+      "unlock": ""
+    },
+    {
+      "name": "Jasmine",
+      "region": "Johto",
+      "cap": 68,
+      "dynamic": false,
+      "pinnacle": false,
+      "easyEv": 0,
+      "normalEv": 240,
+      "normalAceEv": 276,
+      "challengeEv": 508,
+      "easyIv": 10,
+      "normalIv": 27,
+      "challengeIv": 31,
+      "unlock": ""
+    },
+    {
+      "name": "Morty",
+      "region": "Johto",
+      "cap": 70,
+      "dynamic": false,
+      "pinnacle": false,
+      "easyEv": 0,
+      "normalEv": 240,
+      "normalAceEv": 276,
+      "challengeEv": 508,
+      "easyIv": 10,
+      "normalIv": 27,
+      "challengeIv": 31,
+      "unlock": ""
+    },
+    {
+      "name": "Act II #1",
+      "region": "Johto",
+      "cap": 72,
+      "dynamic": true,
+      "pinnacle": false,
+      "easyEv": 0,
+      "normalEv": 240,
+      "normalAceEv": 276,
+      "challengeEv": 508,
+      "easyIv": 10,
+      "normalIv": 27,
+      "challengeIv": 31,
+      "unlock": ""
+    },
+    {
+      "name": "Act II #3",
+      "region": "Johto",
+      "cap": 76,
+      "dynamic": true,
+      "pinnacle": false,
+      "easyEv": 0,
+      "normalEv": 240,
+      "normalAceEv": 276,
+      "challengeEv": 508,
+      "easyIv": 12,
+      "normalIv": 27,
+      "challengeIv": 31,
+      "unlock": ""
+    },
+    {
+      "name": "Act II #5",
+      "region": "Johto",
+      "cap": 80,
+      "dynamic": true,
+      "pinnacle": false,
+      "easyEv": 0,
+      "normalEv": 256,
+      "normalAceEv": 292,
+      "challengeEv": 508,
+      "easyIv": 12,
+      "normalIv": 28,
+      "challengeIv": 31,
+      "unlock": ""
+    },
+    {
+      "name": "Johto VR",
+      "region": "Johto",
+      "cap": 87,
+      "dynamic": false,
+      "pinnacle": false,
+      "easyEv": 0,
+      "normalEv": 256,
+      "normalAceEv": 292,
+      "challengeEv": 508,
+      "easyIv": 12,
+      "normalIv": 28,
+      "challengeIv": 31,
+      "unlock": ""
+    },
+    {
+      "name": "Lance",
+      "region": "Johto",
+      "cap": 90,
+      "dynamic": false,
+      "pinnacle": true,
+      "easyEv": 0,
+      "normalEv": 288,
+      "normalAceEv": 508,
+      "challengeEv": 508,
+      "easyIv": 12,
+      "normalIv": 31,
+      "challengeIv": 31,
+      "unlock": ""
+    },
+    {
+      "name": "Red",
+      "region": "Johto",
+      "cap": 95,
+      "dynamic": false,
+      "pinnacle": true,
+      "easyEv": 0,
+      "normalEv": 312,
+      "normalAceEv": 508,
+      "challengeEv": 508,
+      "easyIv": 12,
+      "normalIv": 31,
+      "challengeIv": 31,
+      "unlock": ""
+    }
+  ],
+  "bstBins": [
+    {
+      "label": "<400",
+      "before": 385,
+      "after": 351
+    },
+    {
+      "label": "400–439",
+      "before": 103,
+      "after": 76
+    },
+    {
+      "label": "440–479",
+      "before": 111,
+      "after": 39
+    },
+    {
+      "label": "480–519",
+      "before": 192,
+      "after": 202
+    },
+    {
+      "label": "520–559",
+      "before": 90,
+      "after": 216
+    },
+    {
+      "label": "560–599",
+      "before": 25,
+      "after": 22
+    },
+    {
+      "label": "600+",
+      "before": 36,
+      "after": 36
+    }
+  ],
+  "editedBaseTotal": 942,
+  "wildSplits": [
+    {
+      "split": 0,
+      "label": "Cheren",
+      "ceiling": 410,
+      "max": 405,
+      "maxSpecies": "Farfetch'd",
+      "median": 335,
+      "leak": {
+        "species": "Miltank",
+        "bst": 490
+      }
+    },
+    {
+      "split": 1,
+      "label": "Roxie",
+      "ceiling": 425,
+      "max": 419,
+      "maxSpecies": "Porygon",
+      "median": 370,
+      "leak": null
+    },
+    {
+      "split": 2,
+      "label": "Burgh",
+      "ceiling": 460,
+      "max": 455,
+      "maxSpecies": "Mawile",
+      "median": 350,
+      "leak": {
+        "species": "Excadrill",
+        "bst": 508
+      }
+    },
+    {
+      "split": 3,
+      "label": "Elesa",
+      "ceiling": 490,
+      "max": 490,
+      "maxSpecies": "Sandslash",
+      "median": 355,
+      "leak": null
+    },
+    {
+      "split": 4,
+      "label": "Clay",
+      "ceiling": 505,
+      "max": 500,
+      "maxSpecies": "Scyther",
+      "median": 350,
+      "leak": null
+    },
+    {
+      "split": 5,
+      "label": "Skyla",
+      "ceiling": 520,
+      "max": 520,
+      "maxSpecies": "Kangaskhan",
+      "median": 375,
+      "leak": null
+    },
+    {
+      "split": 6,
+      "label": "Drayden",
+      "ceiling": 540,
+      "max": 540,
+      "maxSpecies": "Seviper",
+      "median": 510,
+      "leak": {
+        "species": "Goodra",
+        "bst": 600
+      }
+    },
+    {
+      "split": 7,
+      "label": "Marlon",
+      "ceiling": 555,
+      "max": 550,
+      "maxSpecies": "Altaria",
+      "median": 510,
+      "leak": {
+        "species": "Metagross",
+        "bst": 600
+      }
+    }
+  ],
+  "ecologyStats": {
+    "baseAvgSpecies": 21.05,
+    "reduxAvgSpecies": 11.42,
+    "baseMaxAreas": 19,
+    "reduxMaxAreas": 8,
+    "zeroBreedingBase": 354,
+    "ultraRareCount": 16
+  },
+  "gymFloors": [
+    {
+      "name": "Cheren",
+      "full": 65.2,
+      "afterLoss": 36.8
+    },
+    {
+      "name": "Roxie",
+      "full": 63.4,
+      "afterLoss": 26.9
+    },
+    {
+      "name": "Burgh",
+      "full": 61.5,
+      "afterLoss": 38.4
+    },
+    {
+      "name": "Elesa",
+      "full": 47.7,
+      "afterLoss": 34.6
+    },
+    {
+      "name": "Clay",
+      "full": 12.0,
+      "afterLoss": 7.4
+    },
+    {
+      "name": "Skyla",
+      "full": 37.7,
+      "afterLoss": 28.8
+    },
+    {
+      "name": "Drayden",
+      "full": 36.7,
+      "afterLoss": 20.9
+    },
+    {
+      "name": "Marlon",
+      "full": 26.8,
+      "afterLoss": 16.6
+    }
+  ],
+  "openingSim": {
+    "totalRuns": 30000,
+    "runsPerStarter": 1000,
+    "totalBefore": 1759,
+    "totalAfter": 1680,
+    "normalDeathlessBefore": 2416,
+    "normalDeathlessAfter": 2464,
+    "starters": [
+      {
+        "name": "Snivy",
+        "before": 554,
+        "after": 528
+      },
+      {
+        "name": "Tepig",
+        "before": 599,
+        "after": 568
+      },
+      {
+        "name": "Oshawott",
+        "before": 606,
+        "after": 584
+      }
+    ]
+  }
 }

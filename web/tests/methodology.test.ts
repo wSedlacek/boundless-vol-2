@@ -23,7 +23,7 @@ test('methodology deep links survive navigation in both directions', () => {
 });
 
 test('study and audit charts match their published totals', () => {
-  expect(laws).toHaveLength(24);
+  expect(laws).toHaveLength(23);
   expect(schools.reduce((sum, school) => sum + school.battles, 0)).toBe(2140);
   expect(findings.reduce((sum, finding) => sum + finding.count, 0)).toBe(1040);
 });
@@ -118,8 +118,8 @@ test('the testing section covers each registered balance check and links its evi
     expect(readRepoFile(path!)).toBeTruthy();
   }
   const policy = JSON.parse(readRepoFile('data/redux/balance_policy.json'));
-  expect(rows.find(([id]) => id === '4h')?.[3]).toContain(policy.setup_band_pct.join('–') + '%');
-  expect(rows.find(([id]) => id === '2f')?.[3]).toContain('₽' + policy.affordable_cost.toLocaleString('en-US'));
+  expect(rows.find(([id]) => id === '15e')?.[3]).toContain(policy.setup_band_pct.join('–') + '%');
+  expect(rows.find(([id]) => id === '13f')?.[3]).toContain('₽' + policy.affordable_cost.toLocaleString('en-US'));
   expect(doctrine.odds[0][1]).toBeCloseTo(firstEncounterChance(roxieAreas.map(({ chance }) => chance)));
   expect(parseLocation({ pathname: '/methodology', hash: '#methodology-testing', search: '' })).toEqual({
     view: 'methodology',
@@ -166,10 +166,34 @@ test('comparison matrices keep route and milestone samples separate', async () =
   }
   expect(charts.seasons[3]!.find((mon) => mon.name === 'Snom')?.chance).toBe(10);
   expect(charts.examples.map((m) => m.after.stats.reduce((a, b) => a + b, 0))).toEqual([545, 530, 440, 545]);
-  for (const anchor of ['compare', 'teams', 'habitats', 'pokemon']) {
+  for (const anchor of [
+    'goals',
+    'compare',
+    'campaign',
+    'teams',
+    'habitats',
+    'pokemon',
+    'odds',
+    'battle-ai',
+    'laws',
+    'testing',
+    'review',
+  ]) {
     expect(parseLocation({ pathname: '/methodology', hash: '#methodology-' + anchor, search: '' })).toEqual({
       view: 'methodology',
       anchor: 'methodology-' + anchor,
     });
   }
+  expect(charts.campaign).toHaveLength(19);
+  expect(charts.campaign[0]!.cap).toBe(13);
+  expect(charts.campaign.at(-1)!.cap).toBe(95);
+  expect(charts.bstBins.reduce((sum, b) => sum + b.before, 0)).toBe(charts.editedBaseTotal);
+  expect(charts.bstBins.reduce((sum, b) => sum + b.after, 0)).toBe(charts.editedBaseTotal);
+  expect(charts.bstBins.at(-1)!.before).toBe(charts.bstBins.at(-1)!.after);
+  expect(charts.wildSplits).toHaveLength(8);
+  expect(charts.wildSplits.every((s) => s.max <= s.ceiling)).toBe(true);
+  expect(charts.gymFloors).toHaveLength(8);
+  expect(charts.gymFloors.every((g) => g.afterLoss <= g.full)).toBe(true);
+  expect(charts.openingSim.totalAfter).toBeLessThan(charts.openingSim.totalBefore);
+  expect(charts.openingSim.starters).toHaveLength(3);
 });

@@ -1026,7 +1026,7 @@ def main():
             elif fn == 'a/0/6/5':
                 for idx in range(len(n_rx.files)):
                     assert bytes(n_rx.files[idx]) == bytes(n065_exp.files[idx]), f'Redux a/0/6/5[{idx}] mismatch!'
-                # Independent compiled-ROM Law 8q Mega Evolution parity checks across all 128 Megas
+                # Independent compiled-ROM Law 5f Mega Evolution parity checks across all 128 Megas
                 mega_recs_cur = parse_mega_table(bytes(n_rx.files[MEGA_TABLE_FILE_IDX]), lut_rx)
                 n018_rx_cur = ndspy.narc.NARC(r_enh.files[f_enh['a/0/1/8']])
                 seen_mk = set()
@@ -1093,7 +1093,7 @@ def main():
                                     if sp != 0:
                                         assert 1 <= sp <= 1085 and not (650 <= sp <= 699), f'Redux a/1/2/7[{idx}] s={s} invalid species {sp}'
                                         ceiling = wild_level_ceiling(idx, encounter_splits.get(idx), mname)
-                                        assert 1 <= mn <= mx <= ceiling, f'Redux a/1/2/7[{idx}] s={s} wild levels {mn}-{mx} exceed Law 8p Lore Cap Lv {ceiling}'
+                                        assert 1 <= mn <= mx <= ceiling, f'Redux a/1/2/7[{idx}] s={s} wild levels {mn}-{mx} exceed Law 9c Lore Cap Lv {ceiling}'
                     assert bytes(rec) == bytes(n127_exp.files[idx]), f'Redux a/1/2/7[{idx}] encounter table mismatch!'
             elif fn == 'a/2/9/6':
                 n296_exp, hab_cnts = rebuild_pokedex_habitat_narc(n127_rx, n_ref)
@@ -1128,7 +1128,7 @@ def main():
                                 mn_g = rec_g[off_g + 12 + k_g]
                                 if sp_g != 0:
                                     assert 1 <= mn_g <= mx_g <= 58, (
-                                        f'Redux Hidden Grotto a/2/7/3[{gi}] tier {t_idx} slot {k_g} Lv {mn_g}-{mx_g} exceeds Law 8p Lore Cap Lv 58!'
+                                        f'Redux Hidden Grotto a/2/7/3[{gi}] tier {t_idx} slot {k_g} Lv {mn_g}-{mx_g} exceeds Law 9c Lore Cap Lv 58!'
                                     )
                     exp_g = patch_hidden_grotto(bytes(n_ref.files[gi]), gr_by_id[gi], lut_rx) if gi in gr_by_id else bytes(n_ref.files[gi])
                     assert rec_g == exp_g, f'Redux Hidden Grotto a/2/7/3[{gi}] mismatch!'
@@ -1168,7 +1168,7 @@ def main():
                 n092_exp.files[tid] = rescale_trainer_levels(bytes(n091_exp.files[tid]), bytes(n092_exp.files[tid]), tmin, tmax)
         _n012_exp = ndspy.narc.NARC(r_enh.files[f_enh['a/0/1/2']])
         sync_boss_trainer_overrides(n092_exp, bytes(r_enh.arm9), all_tr_rx, lut_rx, n016_exp, n021_exp, n091=n091_exp, n012=_n012_exp)
-        assert len(n092_rx.files) == TR3D_FILE_IDX + 1 and bytes(n092_rx.files[TR3D_FILE_IDX]) == bytes(n092_exp.files[TR3D_FILE_IDX]), f'Redux Law 12 TR3D table a/0/9/2[{TR3D_FILE_IDX}] mismatch!'
+        assert len(n092_rx.files) == TR3D_FILE_IDX + 1 and bytes(n092_rx.files[TR3D_FILE_IDX]) == bytes(n092_exp.files[TR3D_FILE_IDX]), f'Redux Law 3 TR3D table a/0/9/2[{TR3D_FILE_IDX}] mismatch!'
 
         # Verify trainer reward dialogue tables (a/0/8/9, a/0/9/0, a/0/0/2[381]) byte-for-byte & live overworld completeness!
         n089_col = ndspy.narc.NARC(r_col.files[f_col['a/0/8/9']])
@@ -1284,7 +1284,7 @@ def main():
                 assert sum(e[8:14]) <= 510 and all(v <= 252 for v in e[8:14]), f'Redux boss tr_{btid} slot {k} invalid EVs {list(e[8:14])}'
             assert ovr == bytes(n092_exp.files[1272 + b_idx]), f'Redux boss override a/0/9/2[{1272+b_idx}] (tr_{btid}) does not match expected Nature/IV/EV spread!'
 
-        # Verify all 6 Battle Facility (Subway + PWT) NARCs byte-for-byte against Law 3 sanitization!
+        # Verify all 6 Battle Facility (Subway + PWT) NARCs byte-for-byte against Law 14 sanitization!
         for _fac_fn in BATTLE_FACILITY_NARCS:
             _nfac_exp = ndspy.narc.NARC(r_col.files[f_col[_fac_fn]])
             sanitize_battle_facility_narc(_nfac_exp, lut_rx, n016_exp, n018_exp, n021_exp, tm_bit_by_move=tm_bit_map_rx)

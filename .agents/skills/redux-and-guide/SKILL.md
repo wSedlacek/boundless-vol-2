@@ -2,7 +2,7 @@
 name: redux-and-guide
 description: >-
   Author, validate, and test Layer 2 Redux data specs (data/redux/*.json,
-  24-Law Doctrine validator, test_redux_gates.py) and build/preview the Svelte 5
+  23-Law Doctrine validator, test_redux_gates.py) and build/preview the Svelte 5
   Interactive Strategy Guide & Client-Side CIA/ROM Patcher PWA (web/). Use when
   modifying Pokémon stats/learnsets/encounters/trainers/marts or editing the web
   companion app.
