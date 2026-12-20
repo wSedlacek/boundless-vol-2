@@ -53,7 +53,7 @@ include nds/Makefile
 	baseline sdk core game resident resident-debug 3ds 3ds-elf 3ds-debug 3ds-cia install-3ds \
 	boundless boundless-debug boundless-clean boundless-cia \
 	boundless-status boundless-sync boundless-full resident-test cia-tools game-cia game-cia-validate repackage \
-	ci-nds ci-3ds ci-core test-ci test test-3ds-host test-fast test-nds test-3ds test-parity test-battles test-vol2 test-banner test-web audit-contrast verify-docs \
+	ci-nds ci-3ds ci-core test-ci test test-3ds-host test-fast test-nds test-3ds test-manic test-parity test-battles test-vol2 test-banner test-web audit-contrast verify-docs \
 	guide-maps guide guide-pages serve-pages web-dev release-web release-web-local research-charts research-stats
 
 help:
@@ -62,7 +62,7 @@ help:
 	@echo "  Health & Setup:  doctor | setup | bootstrap | import-check | check-patches | clean"
 	@echo "  NDS & Vol. II:     base-roms | payload | rom | vol2 | nds | release | verify | verify-vol2 | validate-vol2 | audit-vol2"
 	@echo "  Native 3DS:      3ds | 3ds-elf | 3ds-debug | 3ds-cia | install-3ds | boundless-clean | game | resident-debug | game-cia | cia-tools"
-	@echo "  Tests & Parity:  ci-nds | ci-3ds | test | test-fast | test-nds | test-3ds | test-parity | test-battles | test-banner | test-web | verify-docs"
+	@echo "  Tests & Parity:  ci-nds | ci-3ds | test | test-fast | test-nds | test-3ds | test-manic | test-parity | test-battles | test-banner | test-web | verify-docs"
 	@echo "  Guide & Web:     guide | guide-maps | guide-pages | web-dev | serve-pages | release-web | release-web-local"
 
 # ---- Health & Setup ----
@@ -245,7 +245,7 @@ ci-3ds:
 		tests.port.test_import_ezequiel tests.port.test_pack_cache_budget tests.port.test_save_abi_layout \
 		tests.port.test_save_image tests.port.test_vol2_ai_policy tests.port.test_replay_clock \
 		tests.port.test_replay_frames tests.port.test_rom_hack_recipe tests.port.test_release_safety \
-		tests.port.test_unified_testbed
+		tests.port.test_unified_testbed tests.port.test_manic_testbed
 	$(PORT_ENV) python3 tools/port/build_cia.py --validate-only
 
 test-ci: ci-3ds
@@ -284,6 +284,9 @@ test-nds:
 
 test-3ds:
 	$(PORT_ENV) $(PYTHON) tools/testbed.py run --platform 3ds --tag smoke
+
+test-manic:
+	$(PORT_ENV) $(PYTHON) tools/port/manic_testbed.py
 
 test-parity:
 	$(PORT_ENV) $(PYTHON) tools/testbed.py run --platform both --tag parity
