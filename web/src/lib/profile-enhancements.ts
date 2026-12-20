@@ -14,6 +14,7 @@ import type { CapDifficulty } from './level-caps-data';
 import { t, applyDomI18n } from './i18n';
 import { closeNativeDialog, openNativeDialog } from './native-dialog';
 import { isElement } from './dom-guards';
+import { formatGenderBadgeHtml, formatGenderChar, normalizeMonGender } from './profile/battle-wire';
 import type { DexEntry, MoveRow, TrainerMon, TrainerRec } from './types';
 import '../styles/profile-enhancements.css';
 
@@ -1558,6 +1559,7 @@ export function initProfileEnhancements(ctx: ProfileEnhCtx): {
         return {
           n: m.nickname || p?.n || `#${m.species}`,
           lv: m.level || 50,
+          g: m.egg ? 2 : normalizeMonGender(m.gender),
           sh: isShiny,
           hp,
           spr: p?.s ? new URL(`${isShiny ? 'shiny' : 'mon'}/${p.s}.webp`, baseUrl).href : '',
@@ -1631,10 +1633,17 @@ export function initProfileEnhancements(ctx: ProfileEnhCtx): {
   let shareShowName = true;
   let shareShowId = false;
 
-  function ownedShinyPool(): Array<{ key: string; species: number; form: number; name: string; spr: string }> {
+  function ownedShinyPool(): Array<{
+    key: string;
+    species: number;
+    form: number;
+    gender: number;
+    name: string;
+    spr: string;
+  }> {
     const PF = ctx.getPF();
     const seen = new Set<string>();
-    const out: Array<{ key: string; species: number; form: number; name: string; spr: string }> = [];
+    const out: Array<{ key: string; species: number; form: number; gender: number; name: string; spr: string }> = [];
 
     const pushMon = (m: any) => {
       if (!m || m.egg || !m.shiny) {
@@ -1658,6 +1667,7 @@ export function initProfileEnhancements(ctx: ProfileEnhCtx): {
         key: k,
         species: m.species,
         form: m.form || 0,
+        gender: normalizeMonGender(m.gender),
         name: p.n,
         spr: ctx.getShinyImg(p.s) || ctx.MON_IMG[p.s] || '',
       });
@@ -1699,7 +1709,7 @@ export function initProfileEnhancements(ctx: ProfileEnhCtx): {
                 return (
                   `<button type="button" class="pf-fav-tile${idx >= 0 ? ' active' : ''}" onclick="pfShareToggleFav('${s.key}')">` +
                   `<img src="${s.spr}" width="44" height="44" alt="" />` +
-                  `<span>${ctx.esc(s.name)}</span>` +
+                  `<span>${ctx.esc(s.name)}${formatGenderBadgeHtml(s.gender, 'ml-0.5')}</span>` +
                   (idx >= 0 ? `<i>${idx + 1}</i>` : '') +
                   `</button>`
                 );
@@ -1855,6 +1865,13 @@ export function initProfileEnhancements(ctx: ProfileEnhCtx): {
       g.fillStyle = '#94a3b8';
       g.font = '13px system-ui';
       g.fillText(`Lv ${m.level || 50}`, x + 10, y + 152);
+      const cardGender = m.egg ? 2 : normalizeMonGender(m.gender);
+      const cardGenderChar = formatGenderChar(cardGender);
+      if (cardGenderChar) {
+        g.fillStyle = cardGender === 0 ? '#38bdf8' : '#f472b6';
+        g.font = 'bold 14px system-ui';
+        g.fillText(cardGenderChar, x + 114, y + 152);
+      }
     }
 
     if (hasShowcase) {
@@ -1931,6 +1948,7 @@ export function initProfileEnhancements(ctx: ProfileEnhCtx): {
           pidx: p?.i || 1,
           name: m.nickname || p?.n || `#${m.species}`,
           level: m.level || 50,
+          gender: m.egg ? 2 : normalizeMonGender(m.gender),
           shiny: Boolean(m.shiny),
           spr: p ? (m.shiny ? ctx.getShinyImg(p.s) || ctx.MON_IMG[p.s] : ctx.MON_IMG[p.s]) || '' : '',
           hpPct: m.maxHp > 0 ? Math.round((m.hp / m.maxHp) * 100) : 100,

@@ -31622,5 +31622,11 @@
   "Level-Up Moveset — Reshiram (19 Moves · ★ = New Move)": "レシラムのレベル技（全19種・★は新しい技）",
   "Level-Up Moveset — Zekrom (20 Moves · ★ = New Move)": "ゼクロムのレベル技（全20種・★は新しい技）",
   "IVs (HP/Atk/Def/SpA/SpD/Spe)": "IVs (HP/Atk/Def/SpA/SpD/Spe)",
-  "MINI-BOSS · MISTRALTON CITY RUNWAY": "ミニボス · フキヨセシティ 滑走路"
+  "MINI-BOSS · MISTRALTON CITY RUNWAY": "ミニボス · フキヨセシティ 滑走路",
+  "Your active Pokémon": "場に出ているポケモン",
+  "Male": "オス",
+  "Female": "メス",
+  "Jump to current zone": "現在のエリアへ移動",
+  "Follow": "追従",
+  "Open Trainer Profile (P)": "トレーナープロフィールを開く (P)"
 }

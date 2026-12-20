@@ -142,6 +142,14 @@ export interface ScaledTrainerMon extends TrainerMon {
   giftSource?: string;
   code?: string;
   ivsText?: string;
+  gender?: number;
+  hp?: number;
+  maxHp?: number;
+  battleStatus?: number;
+  stages?: number[];
+  livePp?: number[];
+  liveMaxPp?: number[];
+  liveBattle?: boolean;
 }
 
 export interface GuideTeamMember {

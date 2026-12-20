@@ -190,6 +190,14 @@ static volatile uint64_t sBoxDirtyMask;
 static volatile int sBoxEvtReady;
 static NitroLiveSyncBox sBoxEvtStage;
 
+/* ---- Coalesced battle state staging (avoids bloating sRing[64]) ---- */
+static NitroLiveSyncBattleInfo sBattleStage;    /* Protected by sLock */
+static NitroLiveSyncBattleInfo sBattleTx;       /* Server thread scratch */
+static NitroLiveSyncBattleInfo sBattleLastSent; /* Server thread diff baseline */
+static uint8_t sBattleStartPending;             /* Protected by sLock */
+static uint8_t sBattleUpdatePending;            /* Protected by sLock */
+static uint8_t sBattleHasLastSent;              /* Server thread only */
+
 /* ---------------------------------------------------------------- helpers */
 
 static void ls_ensure_init(void)
@@ -2486,6 +2494,10 @@ static void ws_send_staged_snapshot_to(int slot)
     } else {
         sEventsSent++;
         __atomic_store_n(&sActivityFlag, 1, __ATOMIC_RELEASE);
+        if (sSnapStage.hasActiveBattle) {
+            sBattleLastSent = sSnapStage.activeBattle;
+            sBattleHasLastSent = 1;
+        }
     }
 }
 
@@ -2576,7 +2588,7 @@ typedef struct CloudBufCtx {
     size_t cap;
 } CloudBufCtx;
 
-static void cloud_buf_write(void *ctx, const char *data, size_t len)
+static int cloud_buf_write(void *ctx, const char *data, size_t len)
 {
     CloudBufCtx *c = (CloudBufCtx *)ctx;
     if (c->len + len >= c->cap) {
@@ -2587,6 +2599,7 @@ static void cloud_buf_write(void *ctx, const char *data, size_t len)
         c->len += len;
         c->buf[c->len] = '\0';
     }
+    return 0;
 }
 
 static void cloud_mirror_close(void)
@@ -2699,6 +2712,10 @@ static void cloud_mirror_step(void)
         sCloudNeedSnap = 0;
         NitroLiveSync_WriteSnapshotJson(cloud_buf_write, &cb, ++sSeq, sSession, &sSnapStage);
         cloud_mirror_send_buf(cb.buf, cb.len);
+        if (sSnapStage.hasActiveBattle) {
+            sBattleLastSent = sSnapStage.activeBattle;
+            sBattleHasLastSent = 1;
+        }
         return;
     }
     if (sCloudWs != NULL && sCloudWantSingleBox >= 0) {
@@ -2731,6 +2748,90 @@ static void ws_broadcast_events(void)
     int clients = ls_count_clients();
     int hasSink = (clients > 0 || sCloudWs != NULL);
 
+    /* Coalesced battle_start / delta battle_update */
+    {
+        uint8_t doStart = 0;
+        uint8_t doUpdate = 0;
+        LightLock_Lock(&sLock);
+        if (sBattleStartPending) {
+            sBattleTx = sBattleStage;
+            sBattleStartPending = 0;
+            sBattleUpdatePending = 0;
+            doStart = 1;
+        } else if (sBattleUpdatePending) {
+            sBattleTx = sBattleStage;
+            sBattleUpdatePending = 0;
+            doUpdate = 1;
+        }
+        LightLock_Unlock(&sLock);
+
+        if (doStart) {
+            if (hasSink) {
+                int i;
+                ++sSeq;
+                for (i = 0; i < LS_MAX_WS_CLIENTS; i++) {
+                    WsStreamCtx w;
+                    if (sWs[i].conn == NULL) continue;
+                    memset(&w, 0, sizeof(w));
+                    w.conn = sWs[i].conn;
+                    NitroLiveSync_WriteBattleStartJson(ws_stream_write, &w, sSeq, sSession, &sBattleTx);
+                    if (ws_stream_finish(&w) != 0) {
+                        ls_close_ws_slot(i);
+                    } else {
+                        sEventsSent++;
+                        __atomic_store_n(&sActivityFlag, 1, __ATOMIC_RELEASE);
+                    }
+                }
+                if (sCloudWs != NULL) {
+                    CloudBufCtx cb = { sCloudJsonBuf, 0, sizeof(sCloudJsonBuf) };
+                    NitroLiveSync_WriteBattleStartJson(cloud_buf_write, &cb, sSeq, sSession, &sBattleTx);
+                    cloud_mirror_send_buf(cb.buf, cb.len);
+                }
+            }
+            sBattleLastSent = sBattleTx;
+            sBattleHasLastSent = 1;
+        } else if (doUpdate) {
+            int emitFull = !sBattleHasLastSent;
+            int hasDiff = emitFull || NitroLiveSync_BattleHasDiff(&sBattleLastSent, &sBattleTx);
+            if (hasDiff) {
+                if (hasSink) {
+                    int i;
+                    ++sSeq;
+                    for (i = 0; i < LS_MAX_WS_CLIENTS; i++) {
+                        WsStreamCtx w;
+                        if (sWs[i].conn == NULL) continue;
+                        memset(&w, 0, sizeof(w));
+                        w.conn = sWs[i].conn;
+                        if (emitFull) {
+                            NitroLiveSync_WriteBattleStartJson(ws_stream_write, &w, sSeq, sSession, &sBattleTx);
+                        } else {
+                            NitroLiveSync_WriteBattleUpdateJson(ws_stream_write, &w, sSeq, sSession,
+                                                                &sBattleLastSent, &sBattleTx);
+                        }
+                        if (ws_stream_finish(&w) != 0) {
+                            ls_close_ws_slot(i);
+                        } else {
+                            sEventsSent++;
+                            __atomic_store_n(&sActivityFlag, 1, __ATOMIC_RELEASE);
+                        }
+                    }
+                    if (sCloudWs != NULL) {
+                        CloudBufCtx cb = { sCloudJsonBuf, 0, sizeof(sCloudJsonBuf) };
+                        if (emitFull) {
+                            NitroLiveSync_WriteBattleStartJson(cloud_buf_write, &cb, sSeq, sSession, &sBattleTx);
+                        } else {
+                            NitroLiveSync_WriteBattleUpdateJson(cloud_buf_write, &cb, sSeq, sSession,
+                                                                &sBattleLastSent, &sBattleTx);
+                        }
+                        cloud_mirror_send_buf(cb.buf, cb.len);
+                    }
+                }
+                sBattleLastSent = sBattleTx;
+                sBattleHasLastSent = 1;
+            }
+        }
+    }
+
     /* Drain queued incremental events */
     for (;;) {
         NitroLiveSyncEvent ev;
@@ -2748,7 +2849,11 @@ static void ws_broadcast_events(void)
         if (!got) {
             break;
         }
+        if (ev.type == NITRO_LS_EVT_BATTLE_END) {
+            sBattleHasLastSent = 0;
+        }
         if (ev.type == NITRO_LS_EVT_SAVE_LOADED || ev.type == NITRO_LS_EVT_NEW_GAME) {
+            sBattleHasLastSent = 0;
             ls_new_session();
             for (i = 0; i < LS_MAX_WS_CLIENTS; i++) {
                 if (sWs[i].conn != NULL) {
@@ -3291,7 +3396,7 @@ void NitroPort_LiveSyncEmitDifficulty(uint8_t difficulty)
     ls_push_event(&ev);
 }
 
-void NitroPort_LiveSyncEmitStarter(uint8_t starter, uint16_t species)
+void NitroPort_LiveSyncEmitStarter(uint8_t starter, uint16_t species, uint8_t gender)
 {
     NitroLiveSyncEvent ev;
     if (!__atomic_load_n(&sEnabled, __ATOMIC_ACQUIRE)) return;
@@ -3299,6 +3404,7 @@ void NitroPort_LiveSyncEmitStarter(uint8_t starter, uint16_t species)
     ev.type = NITRO_LS_EVT_STARTER_CHOSEN;
     ev.u.starter.starter = starter;
     ev.u.starter.species = species;
+    ev.u.starter.gender = gender;
     ls_push_event(&ev);
 }
 
@@ -3362,24 +3468,41 @@ void NitroPort_LiveSyncEmitWorldState(uint8_t season, uint8_t timeOfDay)
 
 void NitroPort_LiveSyncEmitBattleStart(const NitroLiveSyncBattleInfo *info)
 {
-    NitroLiveSyncEvent ev;
-    if (!__atomic_load_n(&sEnabled, __ATOMIC_ACQUIRE) || info == NULL) return;
-    memset(&ev, 0, sizeof(ev));
-    ev.type = NITRO_LS_EVT_BATTLE_START;
-    ev.u.battle = *info;
-    ls_push_event(&ev);
+    if (!sInited || !__atomic_load_n(&sEnabled, __ATOMIC_ACQUIRE) || info == NULL) return;
+    LightLock_Lock(&sLock);
+    sBattleStage = *info;
+    sBattleStartPending = 1;
+    sBattleUpdatePending = 0;
+    LightLock_Unlock(&sLock);
+    LightEvent_Signal(&sWake);
+}
+
+void NitroPort_LiveSyncEmitBattleUpdate(const NitroLiveSyncBattleInfo *info)
+{
+    if (!sInited || !__atomic_load_n(&sEnabled, __ATOMIC_ACQUIRE) || info == NULL) return;
+    LightLock_Lock(&sLock);
+    sBattleStage = *info;
+    if (!sBattleStartPending) {
+        sBattleUpdatePending = 1;
+    }
+    LightLock_Unlock(&sLock);
+    LightEvent_Signal(&sWake);
 }
 
 void NitroPort_LiveSyncEmitBattleEnd(uint8_t result, uint8_t kind, uint16_t trainer0, uint16_t trainer1)
 {
     NitroLiveSyncEvent ev;
-    if (!__atomic_load_n(&sEnabled, __ATOMIC_ACQUIRE)) return;
+    if (!sInited || !__atomic_load_n(&sEnabled, __ATOMIC_ACQUIRE)) return;
+    LightLock_Lock(&sLock);
+    sBattleStartPending = 0;
+    sBattleUpdatePending = 0;
+    LightLock_Unlock(&sLock);
     memset(&ev, 0, sizeof(ev));
     ev.type = NITRO_LS_EVT_BATTLE_END;
-    ev.u.battle.result = result;
-    ev.u.battle.kind = kind;
-    ev.u.battle.trainers[0] = trainer0;
-    ev.u.battle.trainers[1] = trainer1;
+    ev.u.battleEnd.result = result;
+    ev.u.battleEnd.kind = kind;
+    ev.u.battleEnd.trainers[0] = trainer0;
+    ev.u.battleEnd.trainers[1] = trainer1;
     ls_push_event(&ev);
 }
 
@@ -3414,7 +3537,8 @@ void NitroPort_LiveSyncEmitReceiveMon(const NitroLiveSyncMon *mon, uint8_t dest,
     ls_push_event(&ev);
 }
 
-void NitroPort_LiveSyncEmitEvolve(uint8_t slot, uint16_t fromSpecies, uint16_t toSpecies)
+void NitroPort_LiveSyncEmitEvolve(uint8_t slot, uint16_t fromSpecies, uint16_t toSpecies, uint8_t form,
+                                  uint8_t gender, uint8_t shiny)
 {
     NitroLiveSyncEvent ev;
     if (!__atomic_load_n(&sEnabled, __ATOMIC_ACQUIRE)) return;
@@ -3423,11 +3547,14 @@ void NitroPort_LiveSyncEmitEvolve(uint8_t slot, uint16_t fromSpecies, uint16_t t
     ev.u.evolve.slot = slot;
     ev.u.evolve.fromSpecies = fromSpecies;
     ev.u.evolve.toSpecies = toSpecies;
+    ev.u.evolve.form = form;
+    ev.u.evolve.gender = gender;
+    ev.u.evolve.shiny = shiny ? 1u : 0u;
     ls_push_event(&ev);
 }
 
-void NitroPort_LiveSyncEmitEgg(uint8_t hatched, uint8_t slot, uint16_t species, uint8_t form, uint8_t shiny,
-                               uint16_t zoneId)
+void NitroPort_LiveSyncEmitEgg(uint8_t hatched, uint8_t slot, uint16_t species, uint8_t form, uint8_t gender,
+                               uint8_t shiny, uint16_t zoneId)
 {
     NitroLiveSyncEvent ev;
     if (!__atomic_load_n(&sEnabled, __ATOMIC_ACQUIRE)) return;
@@ -3437,6 +3564,7 @@ void NitroPort_LiveSyncEmitEgg(uint8_t hatched, uint8_t slot, uint16_t species, 
     ev.u.egg.species = species;
     ev.u.egg.zoneId = zoneId;
     ev.u.egg.form = form;
+    ev.u.egg.gender = gender;
     ev.u.egg.shiny = shiny ? 1u : 0u;
     ls_push_event(&ev);
 }
@@ -3458,8 +3586,9 @@ void NitroPort_LiveSyncEmitItem(uint16_t itemId, int32_t delta, uint16_t total, 
 {
     NitroLiveSyncEvent ev;
     if (!__atomic_load_n(&sEnabled, __ATOMIC_ACQUIRE)) return;
+    if (itemId == 0 || delta == 0) return;
     memset(&ev, 0, sizeof(ev));
-    ev.type = delta >= 0 ? NITRO_LS_EVT_ITEM_OBTAINED : NITRO_LS_EVT_ITEM_USED;
+    ev.type = delta > 0 ? NITRO_LS_EVT_ITEM_OBTAINED : NITRO_LS_EVT_ITEM_USED;
     ev.u.item.itemId = itemId;
     ev.u.item.delta = delta;
     ev.u.item.total = total;
@@ -3478,7 +3607,8 @@ void NitroPort_LiveSyncEmitGrotto(uint8_t grottoId, uint32_t visitedMask)
     ls_push_event(&ev);
 }
 
-void NitroPort_LiveSyncEmitNpcTrade(uint8_t tradeId, uint16_t species, uint16_t zoneId)
+void NitroPort_LiveSyncEmitNpcTrade(uint8_t tradeId, uint16_t species, uint8_t form, uint8_t gender, uint8_t shiny,
+                                    uint16_t zoneId)
 {
     NitroLiveSyncEvent ev;
     if (!__atomic_load_n(&sEnabled, __ATOMIC_ACQUIRE)) return;
@@ -3486,6 +3616,9 @@ void NitroPort_LiveSyncEmitNpcTrade(uint8_t tradeId, uint16_t species, uint16_t 
     ev.type = NITRO_LS_EVT_NPC_TRADE_COMPLETED;
     ev.u.npcTrade.tradeId = tradeId;
     ev.u.npcTrade.species = species;
+    ev.u.npcTrade.form = form;
+    ev.u.npcTrade.gender = gender;
+    ev.u.npcTrade.shiny = shiny ? 1u : 0u;
     ev.u.npcTrade.zoneId = zoneId;
     ls_push_event(&ev);
 }

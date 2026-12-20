@@ -1,11 +1,21 @@
 import { Effect, Fiber } from 'effect';
-import { liveOpponents } from '../live-opponents';
+import { EMPTY_BATTLE_HUD, liveBattleHud, liveOpponents } from '../live-opponents';
+import type { LiveBattleHudState, LiveOpponent } from '../live-opponents';
+import {
+  BATTLE_STATUS_LABELS,
+  GENDER_GLYPHS,
+  formatGenderBadgeHtml,
+  formatGenderSuffix,
+  normalizeMonGender,
+} from './battle-wire';
+import type { LiveBattleMon } from './battle-wire';
+import type { ScaledTrainerMon } from '../guide/engine-context';
 import { confirmation, profileChecks, profileTabs } from '../profile-controls.svelte';
 import { G5_NAT_DISP, NATURE_LIST, TYPE_CHART, getNatureMultipliers } from '../damage-calc';
 import { buildSingleBoxGrid, countPerfectIvs, filterAndSortBoxMons, flattenBoxes, sumIvs } from '../box-utils';
 import type { BoxMonLookup, BoxSortMode, StoredBoxMon } from '../box-utils';
 import type { DexEntry } from '../types';
-import type { LiveBattleOpponent, LiveBattleState, ParsedMon, ParsedSave } from './save-parser';
+import type { LiveBattleState, ParsedMon, ParsedSave } from './save-parser';
 import {
   ALL_PANELS,
   GEN_RANGES,
@@ -27,6 +37,38 @@ import type {
   ProfileRuntimeCtx,
   TeamBoxesController,
 } from './dom-helpers';
+
+const BATTLE_KIND_MAP: Readonly<Record<string, 'wild' | 'trainer'>> = {
+  wild: 'wild',
+  trainer: 'trainer',
+};
+
+function formatBattleChipTooltip(
+  name: string,
+  mon: Partial<LiveBattleMon> | null,
+  level: number,
+  shortcut?: number,
+): string {
+  const parts: string[] = [];
+  const gSym = mon?.gender === undefined ? '' : (GENDER_GLYPHS[mon.gender] ?? '');
+  parts.push(`${mon?.shiny ? '✦ ' : ''}${name}${gSym}`);
+  if (level > 0) {
+    parts.push(`Lv ${level}`);
+  }
+  if (mon?.maxHp && mon.maxHp > 0) {
+    parts.push(`HP ${mon.hp ?? 0}/${mon.maxHp}`);
+  }
+  const stLbl = mon?.status ? BATTLE_STATUS_LABELS[mon.status] : '';
+  if (stLbl) {
+    parts.push(stLbl);
+  }
+  if (mon?.activeSlot !== undefined && mon.activeSlot >= 0) {
+    parts.push('Active');
+  } else if (mon?.maxHp && mon.maxHp > 0 && (mon.hp ?? 0) <= 0) {
+    parts.push('Fainted');
+  }
+  return `${parts.join(' · ')}${shortcut ? ` (${shortcut})` : ''}`;
+}
 
 function pfComputePartyStats(m: ParsedMon | ManualPartyMon, p: DexEntry) {
   const lv = m.level || 50;
@@ -116,23 +158,197 @@ export function createTeamBoxesController(ctx: ProfileRuntimeCtx): TeamBoxesCont
     const z = (PF_DATA.zones || {})[String(zid)];
     return z ? z[0] : 'Unknown Area';
   }
-  function liveBattleRoster(battle: LiveBattleState | null) {
+  function pfBuildBattleMonPayload(
+    bm: LiveBattleMon,
+    p: DexEntry,
+    label: string,
+    opts?: {
+      kind?: string | undefined;
+      tid?: number | undefined;
+      slotKey?: string | undefined;
+      partyIdx?: number | undefined;
+    },
+  ) {
+    const itemsById = PF_DATA.itemsById || {};
+    const abilities = PF_DATA.abilities || [];
+    const itemInfo = bm.heldItem ? itemsById[String(bm.heldItem)] : null;
+    const abNm = (bm.ability !== null && bm.ability !== undefined && abilities[bm.ability]) || p.ab?.[0] || '';
+    const mvIds = (bm.moves || []).filter((mid) => mid > 0 && Boolean(MOVES[mid])).slice(0, 4);
+    const natId = bm.nature ?? 0;
+    const natNm = NATURE_LIST[natId] || 'Hardy';
+    const pRaw = Math.floor(natId / 5);
+    const mRaw = natId % 5;
+    const pi = pRaw === mRaw ? -1 : (G5_NAT_DISP[pRaw] ?? -1);
+    const mi = pRaw === mRaw ? -1 : (G5_NAT_DISP[mRaw] ?? -1);
+    const ivs = bm.ivs.length === 6 ? bm.ivs : [0, 0, 0, 0, 0, 0];
+    const evs = bm.evs.length === 6 ? bm.evs : [0, 0, 0, 0, 0, 0];
+    const bs = (p.st || [50, 50, 50, 50, 50, 50]).slice(0, 6);
+    const computed = pfComputePartyStats(
+      {
+        species: bm.species,
+        form: bm.form,
+        level: bm.level || 50,
+        shiny: bm.shiny,
+        egg: bm.egg,
+        heldItem: bm.heldItem,
+        ability: bm.ability,
+        nature: natId,
+        ivs,
+        evs,
+        moves: mvIds,
+        hp: bm.hp,
+        maxHp: bm.maxHp,
+        nickname: bm.nickname,
+        slot: bm.slot,
+      },
+      p,
+    );
+    const liveStats =
+      bm.stats.length >= 5 && bm.stats.some((v) => v > 0)
+        ? [bm.maxHp > 0 ? bm.maxHp : (computed.stats[0] ?? 1), ...bm.stats.slice(0, 5)]
+        : computed.stats;
+    const slotKey = opts?.slotKey || '';
+    const payload: Partial<ScaledTrainerMon> = {
+      i: p.i,
+      tr: label,
+      nick: bm.nickname || '',
+      lv: bm.level || computed.lv,
+      ab: abNm,
+      it: itemInfo ? itemInfo[0] : '',
+      itKey: itemInfo ? itemInfo[1] : '',
+      mvs: mvIds,
+      st: liveStats,
+      bs,
+      nat: natNm,
+      pi,
+      mi,
+      iv: ivs,
+      ev: evs,
+      sh: bm.shiny ? 1 : 0,
+      gender: bm.gender,
+      hp: bm.hp,
+      maxHp: bm.maxHp,
+      battleStatus: bm.status,
+      stages: bm.stages,
+      livePp: bm.pp.slice(0, mvIds.length),
+      liveMaxPp: bm.maxPp.slice(0, mvIds.length),
+      liveBattle: true,
+    };
+    if (opts?.kind) {
+      payload.kind = opts.kind;
+    }
+    if (opts?.tid !== undefined) {
+      payload.tid = opts.tid;
+    }
+    if (slotKey) {
+      payload._tmk = slotKey;
+      payload._slot = slotKey.split(':')[1] || '';
+    }
+    if (opts?.partyIdx !== undefined) {
+      payload.partyIdx = opts.partyIdx;
+    }
+    return payload;
+  }
+
+  function makeBattleChip(
+    bm: LiveBattleMon,
+    slot: number,
+    label: string,
+    opts?: {
+      kind?: string | undefined;
+      tid?: number | undefined;
+      slotKey?: string | undefined;
+      partyIdx?: number | undefined;
+      shortcut?: number | undefined;
+    },
+  ): LiveOpponent | null {
+    const mon = dexLookup(bm.species, bm.form || 0);
+    if (!mon) {
+      return null;
+    }
+    const sprite =
+      (bm.shiny && typeof getShinyImg === 'function' ? getShinyImg(mon.s) : MON_IMG[mon.s]) || MON_IMG[mon.s] || '';
+    const maxHp = bm.maxHp || 0;
+    const hp = bm.hp ?? 0;
+    const hpPct = maxHp > 0 ? Math.max(0, Math.min(100, Math.round((hp / maxHp) * 100))) : -1;
+    const status = bm.status || 0;
+    const statusLabel = status ? BATTLE_STATUS_LABELS[status] || '' : '';
+    const displayName = bm.nickname && bm.isNicknamed ? bm.nickname : mon.n;
+    return {
+      slot,
+      name: opts?.kind === 'party' ? displayName : mon.n,
+      sprite,
+      level: bm.level || 0,
+      gender: bm.gender,
+      shiny: Boolean(bm.shiny),
+      active: bm.activeSlot >= 0,
+      activeSlot: bm.activeSlot,
+      fainted: maxHp > 0 && hp <= 0,
+      hp,
+      maxHp,
+      hpPct,
+      status,
+      statusLabel,
+      isPartner: Boolean(bm.isPartner),
+      tooltip: formatBattleChipTooltip(displayName, bm, bm.level || 0, opts?.shortcut),
+      open: () => {
+        if (bm.hasFullDetails) {
+          const payload = pfBuildBattleMonPayload(bm, mon, label, opts);
+          openDexModal(mon.i, '', undefined, payload);
+        } else {
+          openDexModal(mon.i, opts?.slotKey);
+        }
+      },
+    };
+  }
+
+  function buildLiveBattleHud(battle: LiveBattleState | null): LiveBattleHudState {
     if (!battle) {
-      return [];
+      return EMPTY_BATTLE_HUD;
     }
     const mons = getTrainerMons();
-    const keys = (battle.trainers || []).flatMap((tid) => getTrainers()[String(tid)]?.k || []);
-    const reported: Array<LiveBattleOpponent | null> = battle.opponents?.length
-      ? battle.opponents
-      : keys.map(() => null);
-    if (battle.kind === 'wild' && reported.length === 1) {
-      return []; // Battle button opens it.
+    const trainers = battle.trainers || [];
+    const primaryTid = trainers[0] ? Number(trainers[0]) : undefined;
+    const keys = trainers.flatMap((tid) => getTrainers()[String(tid)]?.k || []);
+    const foesRaw: Array<LiveBattleMon | null> =
+      battle.foe && battle.foe.length > 0
+        ? battle.foe
+        : battle.opponents && battle.opponents.length > 0
+          ? battle.opponents
+          : keys.map(() => null);
+
+    let battleLabel = '';
+    let battleTitle = '';
+    let isShiny = false;
+    let isWild = false;
+    let trainerName = '';
+
+    if (battle.kind === 'trainer' && primaryTid) {
+      const bInfo = (PF_DATA.sync?.tidToBoss || {})[String(primaryTid)];
+      const tr = getTrainers()[String(primaryTid)];
+      trainerName = bInfo?.[1] || (tr ? tr.n : `Trainer #${primaryTid}`);
+      battleLabel = trainerName;
+      battleTitle = `Open battle modal: ${trainerName}`;
     }
+
+    const allyRaw = Array.isArray(battle.ally) ? battle.ally : [];
+    const allyLabel = PF.trainer ? `${PF.trainer}'s Team` : 'Your Team';
+    const allyTeam: LiveOpponent[] = allyRaw.flatMap((bm, idx) => {
+      const chip = makeBattleChip(bm, idx + 1, bm.isPartner ? 'Partner' : allyLabel, {
+        kind: 'party',
+        partyIdx: bm.isPartner ? undefined : bm.slot,
+      });
+      return chip ? [chip] : [];
+    });
+    const activeAllies = allyTeam
+      .filter((a) => a.active && !a.fainted)
+      .sort((a, b) => (a.activeSlot ?? 0) - (b.activeSlot ?? 0));
+
     const available = new Set(keys);
-    return reported.slice(0, 6).flatMap((opp, index) => {
+    const foeChips: LiveOpponent[] = foesRaw.slice(0, 6).flatMap((opp, index) => {
       const key = keys[index];
       const keyMon = key ? mons[key] : undefined;
-      const mon = opp ? dexLookup(opp.species, opp.form) : keyMon ? DEX_BY_I[keyMon.i] : null;
+      const mon = opp ? dexLookup(opp.species, opp.form || 0) : keyMon ? DEX_BY_I[keyMon.i] : null;
       if (!mon) {
         return [];
       }
@@ -142,21 +358,85 @@ export function createTeamBoxesController(ctx: ProfileRuntimeCtx): TeamBoxesCont
         available.delete(slotKey);
       }
       const slotTm = slotKey ? mons[slotKey] : undefined;
+      if (opp && opp.hasFullDetails) {
+        const chip = makeBattleChip(
+          opp,
+          index + 1,
+          battle.kind === 'wild' ? 'Wild Encounter' : trainerName || 'Opponent',
+          {
+            kind: battle.kind === 'wild' ? 'party' : undefined,
+            tid: battle.kind === 'trainer' ? primaryTid : undefined,
+            slotKey,
+            shortcut: index + 1,
+          },
+        );
+        return chip ? [chip] : [];
+      }
+      const lv = opp?.level || (slotTm ? getScaledMon(slotTm).lv : 0);
+      const sprite =
+        (opp?.shiny && typeof getShinyImg === 'function' ? getShinyImg(mon.s) : MON_IMG[mon.s]) || MON_IMG[mon.s] || '';
+      const maxHp = opp?.maxHp || 0;
+      const hp = opp?.hp ?? 0;
+      const hpPct = maxHp > 0 ? Math.max(0, Math.min(100, Math.round((hp / maxHp) * 100))) : -1;
       return [
         {
           slot: index + 1,
           name: mon.n,
-          sprite: MON_IMG[mon.s] || '',
-          level: opp?.level || (slotTm ? getScaledMon(slotTm).lv : 0),
+          sprite,
+          level: lv,
+          gender: opp?.gender ?? 2,
+          shiny: Boolean(opp?.shiny),
+          active: (opp?.activeSlot ?? -1) >= 0,
+          activeSlot: opp?.activeSlot ?? -1,
+          fainted: maxHp > 0 && hp <= 0,
+          hp,
+          maxHp,
+          hpPct,
+          status: opp?.status || 0,
+          statusLabel: opp?.status ? BATTLE_STATUS_LABELS[opp.status] || '' : '',
+          tooltip: formatBattleChipTooltip(mon.n, opp, lv, index + 1),
           open: () => openDexModal(mon.i, slotKey),
         },
       ];
     });
+
+    let wildMon: LiveOpponent | null = null;
+    if (battle.kind === 'wild' && foeChips.length > 0) {
+      const leadWild = foeChips.find((o) => o.shiny) || foeChips.find((o) => o.active) || foeChips[0];
+      if (leadWild) {
+        wildMon = leadWild;
+        isWild = true;
+        isShiny = Boolean(foeChips.some((o) => o.shiny));
+        const extra = foeChips.length > 1 ? ` +${foeChips.length - 1}` : '';
+        const lvTxt = leadWild.level ? ` Lv ${leadWild.level}` : '';
+        battleLabel = `${leadWild.name}${extra}${lvTxt}`;
+        battleTitle = leadWild.tooltip || `Open live wild details: ${leadWild.name}`;
+      }
+    }
+
+    const opponents = battle.kind === 'wild' && foeChips.length === 1 ? [] : foeChips;
+
+    return {
+      active: Boolean(battleLabel || opponents.length > 0),
+      kind: (battle.kind && BATTLE_KIND_MAP[battle.kind]) || '',
+      style: battle.style || 'single',
+      turn: battle.turn || 0,
+      isWild,
+      isShiny,
+      label: battleLabel,
+      title: battleTitle,
+      wildMon,
+      activeAllies,
+      allyTeam,
+      opponents,
+    };
   }
 
   function pfUpdateLiveBar(): void {
     const activeBattle = ctx.getActiveBattle();
-    liveOpponents.set(liveBattleRoster(activeBattle));
+    const hud = buildLiveBattleHud(activeBattle);
+    liveBattleHud.set(hud);
+    liveOpponents.set(hud.opponents);
 
     const locEl = getEl('ls-live-loc');
     const seasonEl = getEl('ls-season-pill');
@@ -166,7 +446,7 @@ export function createTeamBoxesController(ctx: ProfileRuntimeCtx): TeamBoxesCont
     const sPill = getEl('ls-synced-pill');
     const zoneName = PF.zoneId !== null && PF.zoneId !== undefined ? pfZoneName(PF.zoneId) : 'Connected';
     if (locEl) {
-      locEl.textContent = PF.zoneId !== null && PF.zoneId !== undefined ? '📍 ' + zoneName : zoneName;
+      locEl.textContent = zoneName;
     }
     const compactZone = getEl('ls-zone-name');
     if (compactZone) {
@@ -197,49 +477,26 @@ export function createTeamBoxesController(ctx: ProfileRuntimeCtx): TeamBoxesCont
       }
     }
     pfSyncAutoFollowUi();
-    let battleLabel = '';
-    let battleTitle = '';
-    let isShiny = false;
-    let isWild = false;
-    if (activeBattle?.kind === 'trainer' && activeBattle.trainers?.[0]) {
-      const tid = Number(activeBattle.trainers[0]);
-      const bInfo = (PF_DATA.sync?.tidToBoss || {})[String(tid)];
-      const tr = getTrainers()[String(tid)];
-      const tName = bInfo?.[1] || (tr ? tr.n : `Trainer #${tid}`);
-      battleLabel = `⚔ ${tName}`;
-      battleTitle = `Open battle modal: ${tName}`;
-    } else if (activeBattle?.kind === 'wild' && Array.isArray(activeBattle.opponents) && activeBattle.opponents[0]) {
-      const opp = activeBattle.opponents.find((o) => o?.shiny) || activeBattle.opponents[0];
-      const dm = dexLookup(opp.species, opp.form || 0);
-      const mName = dm ? dm.n : `#${opp.species}`;
-      const extra = activeBattle.opponents.length > 1 ? ` +${activeBattle.opponents.length - 1}` : '';
-      const lvTxt = opp.level ? ` Lv ${opp.level}` : '';
-      isWild = true;
-      isShiny = Boolean(opp.shiny);
-      battleLabel = (isShiny ? '✨ ' : '🌿 ') + mName + extra + lvTxt;
-      battleTitle = `Open Pokédex modal: ${mName}`;
-    }
     if (bBtn) {
-      if (battleLabel) {
-        bBtn.textContent = battleLabel;
-        bBtn.title = battleTitle;
-        bBtn.classList.toggle('is-wild', isWild);
-        bBtn.classList.toggle('is-shiny', isShiny);
+      if (hud.label) {
+        bBtn.title = hud.title;
+        bBtn.classList.toggle('is-wild', hud.isWild);
+        bBtn.classList.toggle('is-shiny', hud.isShiny);
         bBtn.hidden = false;
       } else {
         bBtn.classList.remove('is-wild', 'is-shiny');
         bBtn.hidden = true;
       }
-      bBtn.parentElement?.toggleAttribute('data-has-battle', Boolean(battleLabel));
+      bBtn.parentElement?.toggleAttribute('data-has-battle', Boolean(hud.label));
     }
     if (tbBtn) {
-      if (battleLabel) {
+      if (hud.label) {
         if (tbTxt) {
-          tbTxt.textContent = battleLabel;
+          tbTxt.textContent = hud.label;
         }
-        tbBtn.title = battleTitle;
-        tbBtn.classList.toggle('is-wild', isWild);
-        tbBtn.classList.toggle('is-shiny', isShiny);
+        tbBtn.title = hud.title;
+        tbBtn.classList.toggle('is-wild', hud.isWild);
+        tbBtn.classList.toggle('is-shiny', hud.isShiny);
         tbBtn.hidden = false;
       } else {
         tbBtn.classList.remove('is-wild', 'is-shiny');
@@ -270,11 +527,20 @@ export function createTeamBoxesController(ctx: ProfileRuntimeCtx): TeamBoxesCont
       } else {
         pfScrollToActiveBattle(activeBattle, true);
       }
-    } else if (activeBattle.kind === 'wild' && Array.isArray(activeBattle.opponents) && activeBattle.opponents[0]) {
-      const opp = activeBattle.opponents.find((o) => o?.shiny) || activeBattle.opponents[0];
+    } else if (activeBattle.kind === 'wild') {
+      const foes = activeBattle.foe?.length ? activeBattle.foe : activeBattle.opponents || [];
+      const opp = foes.find((o) => o?.shiny) || foes.find((o) => (o?.activeSlot ?? -1) >= 0) || foes[0];
+      if (!opp) {
+        return;
+      }
       const dm = dexLookup(opp.species, opp.form || 0);
       if (dm && typeof openDexModal === 'function') {
-        openDexModal(dm.i);
+        if (opp.hasFullDetails) {
+          const payload = pfBuildBattleMonPayload(opp, dm, 'Wild Encounter', { kind: 'party' });
+          openDexModal(dm.i, '', undefined, payload);
+        } else {
+          openDexModal(dm.i, '', undefined, null, false, undefined, Boolean(opp.shiny));
+        }
       }
     }
   };
@@ -728,6 +994,7 @@ export function createTeamBoxesController(ctx: ProfileRuntimeCtx): TeamBoxesCont
       species: m.species,
       form: m.form || 0,
       level: m.level || 50,
+      gender: normalizeMonGender(m.gender),
       shiny: Boolean(m.shiny),
       nickname: m.nickname || '',
       heldItem: m.heldItem || 0,
@@ -783,6 +1050,9 @@ export function createTeamBoxesController(ctx: ProfileRuntimeCtx): TeamBoxesCont
     iv: Array<number>;
     ev: Array<number>;
     sh: number;
+    gender?: number;
+    hp?: number;
+    maxHp?: number;
     partyIdx?: number;
   } {
     const itemsById = PF_DATA.itemsById || {};
@@ -791,7 +1061,28 @@ export function createTeamBoxesController(ctx: ProfileRuntimeCtx): TeamBoxesCont
     const abNm = (m.ability !== null && m.ability !== undefined && abilities[m.ability]) || p.ab?.[0] || '';
     const mvIds = (m.moves || []).filter((mid) => mid > 0 && Boolean(MOVES[mid])).slice(0, 4);
     const sp = pfComputePartyStats(m, p);
-    return {
+    const out: {
+      kind: string;
+      tr: string;
+      nick: string;
+      lv: number;
+      ab: string;
+      it: string;
+      itKey: string;
+      mvs: Array<number>;
+      st: Array<number>;
+      bs: Array<number>;
+      nat: string;
+      pi: number;
+      mi: number;
+      iv: Array<number>;
+      ev: Array<number>;
+      sh: number;
+      gender?: number;
+      hp?: number;
+      maxHp?: number;
+      partyIdx?: number;
+    } = {
       kind: 'party',
       tr: label,
       nick: m.nickname || '',
@@ -809,6 +1100,14 @@ export function createTeamBoxesController(ctx: ProfileRuntimeCtx): TeamBoxesCont
       ev: sp.evs,
       sh: m.shiny ? 1 : 0,
     };
+    if (!m.egg && m.gender !== undefined && m.gender !== null) {
+      out.gender = normalizeMonGender(m.gender);
+    }
+    if (m.maxHp && m.maxHp > 0) {
+      out.hp = m.hp ?? m.maxHp;
+      out.maxHp = m.maxHp;
+    }
+    return out;
   }
 
   window.pfOpenPartyMonDetails = function pfOpenPartyMonDetails(idx: number): void {
@@ -1078,6 +1377,8 @@ export function createTeamBoxesController(ctx: ProfileRuntimeCtx): TeamBoxesCont
           })
           .join('');
         const dispNm = m.nickname || p.n;
+        const gBadge = m.egg ? '' : formatGenderBadgeHtml(m.gender, 'shrink-0 text-[10px]');
+        const gSuffix = m.egg ? '' : formatGenderSuffix(m.gender);
         const abHtml = abNm
           ? `<b class="clk-inline" role="button" tabindex="0" data-ab-link="${esc(abKey)}">${esc(abNm)}</b>`
           : '<b> - </b>';
@@ -1093,7 +1394,7 @@ export function createTeamBoxesController(ctx: ProfileRuntimeCtx): TeamBoxesCont
           }<div class="dex-card-hdr">` +
           `<div class="dex-nm">` +
           `<span class="dex-num">#${String(p.d).padStart(3, '0')}</span>` +
-          `<span class="uc-gift-sp-nm whitespace-nowrap overflow-hidden text-ellipsis min-w-0" title="${esc(dispNm)}">${esc(dispNm)}</span>${
+          `<span class="uc-gift-sp-nm whitespace-nowrap overflow-hidden text-ellipsis min-w-0" title="${esc(dispNm)}${esc(gSuffix)}">${esc(dispNm)}</span>${gBadge}${
             lvHtml
           }${
             m.shiny
@@ -1407,12 +1708,9 @@ export function createTeamBoxesController(ctx: ProfileRuntimeCtx): TeamBoxesCont
       })
       .join('');
 
-    let genderGlyph = '';
-    if (m.gender === 'M' || m.gender === 0) {
-      genderGlyph = ' <span class="text-[#38bdf8]" title="Male">♂</span>';
-    } else if (m.gender === 'F' || m.gender === 1) {
-      genderGlyph = ' <span class="text-[#f472b6]" title="Female">♀</span>';
-    }
+    const genderCode = normalizeMonGender(m.gender);
+    const genderGlyph = m.egg ? '' : formatGenderBadgeHtml(genderCode);
+    const genderlessSub = !m.egg && genderCode === 2 ? ' · Genderless' : '';
     const haTag = m.hiddenAbility ? ' <small title="Hidden Ability">(HA)</small>' : '';
 
     panel.innerHTML =
@@ -1421,7 +1719,7 @@ export function createTeamBoxesController(ctx: ProfileRuntimeCtx): TeamBoxesCont
       `<div class="pf-insp-id min-w-0 flex-1 flex flex-col gap-px">` +
       `<div class="pf-insp-loc">${esc(m._bname)} · Slot ${(m.slot || 0) + 1}</div>` +
       `<div class="pf-insp-name text-[14px] font-black text-slate-900 flex items-center gap-[5px] flex-wrap leading-[1.15]">${m.egg ? `Egg (${esc(p.n)})` : esc(m.nickname || p.n)}${genderGlyph} ${m.shiny ? '<span class="shiny-boss-tag"><svg class="ui-ic" aria-hidden="true"><use href="#ic-sparkle"/></svg>SHINY</span>' : ''}</div>` +
-      `<div class="pf-insp-sub text-[11px] text-slate-500">#${String(p.d).padStart(3, '0')} ${esc(p.n)} · <b>Lv ${sp.lv}</b>${m.friendship === null || m.friendship === undefined ? '' : ` · ♥${m.friendship}`}</div>` +
+      `<div class="pf-insp-sub text-[11px] text-slate-500">#${String(p.d).padStart(3, '0')} ${esc(p.n)} · <b>Lv ${sp.lv}</b>${genderlessSub}${m.friendship === null || m.friendship === undefined ? '' : ` · ♥${m.friendship}`}</div>` +
       `<div class="pf-insp-types">${(p.t || []).map(tpill).join('')}</div>` +
       `</div>` +
       `</div>` +
@@ -1458,7 +1756,7 @@ export function createTeamBoxesController(ctx: ProfileRuntimeCtx): TeamBoxesCont
     calcLoadMonObjTo(side || 'a', m, `${m._bname} Slot ${(m.slot || 0) + 1}`);
     window.setProfileTab?.('calc');
     pfToast(
-      `Loaded ${m.nickname || dexLookup(m.species, m.form)?.n || 'Pokémon'} into Damage Calc (${side === 'b' ? 'Defender' : 'Attacker'}).`,
+      `Loaded ${m.nickname || dexLookup(m.species, m.form)?.n || 'Pokémon'}${m.egg ? '' : formatGenderSuffix(m.gender)} into Damage Calc (${side === 'b' ? 'Defender' : 'Attacker'}).`,
     );
   };
 
@@ -1478,6 +1776,7 @@ export function createTeamBoxesController(ctx: ProfileRuntimeCtx): TeamBoxesCont
       species: m.species,
       form: m.form || 0,
       level: m.level || 50,
+      gender: normalizeMonGender(m.gender),
       shiny: Boolean(m.shiny),
       nickname: m.nickname || '',
       heldItem: m.heldItem || 0,
@@ -1490,7 +1789,9 @@ export function createTeamBoxesController(ctx: ProfileRuntimeCtx): TeamBoxesCont
     savePfState({ immediate: true });
     pfMarkDirty('party', 'topbar', 'dashboard');
     pfFlushDirtyPanels();
-    pfToast(`Added ${m.nickname || dexLookup(m.species, m.form)?.n || 'Pokémon'} to Team Planner!`);
+    pfToast(
+      `Added ${m.nickname || dexLookup(m.species, m.form)?.n || 'Pokémon'}${m.egg ? '' : formatGenderSuffix(m.gender)} to Team Planner!`,
+    );
   };
 
   window.pfOnBoxSelectChange = function pfOnBoxSelectChange(): void {
@@ -1709,8 +2010,13 @@ export function createTeamBoxesController(ctx: ProfileRuntimeCtx): TeamBoxesCont
             : '';
       const isSel = _boxSelected && _boxSelected.box === m._box && _boxSelected.slot === m.slot;
       const perf = countPerfectIvs(m.ivs);
+      const tileGender = m.egg
+        ? ''
+        : formatGenderBadgeHtml(m.gender, 'absolute top-[3px] left-1 text-[8.5px]! pointer-events-none');
+      const tileGenderTxt = m.egg ? '' : formatGenderSuffix(m.gender);
       return (
-        `<button type="button" class="pf-box-slot${m.shiny ? ' is-shiny' : ''}${isSel ? ' is-selected' : ''}" data-box="${m._box}" data-slot="${m.slot}" onclick="pfSelectBoxMon(${m._box},${m.slot})" ondblclick="pfOpenStoredMonModal(${m._box},${m.slot})" title="${esc(p.n)} · ${esc(m._bname)} Slot ${(m.slot || 0) + 1}${itemInfo ? ` · @ ${itemInfo[0]}` : ''}">` +
+        `<button type="button" class="pf-box-slot${m.shiny ? ' is-shiny' : ''}${isSel ? ' is-selected' : ''}" data-box="${m._box}" data-slot="${m.slot}" onclick="pfSelectBoxMon(${m._box},${m.slot})" ondblclick="pfOpenStoredMonModal(${m._box},${m.slot})" title="${esc(p.n)}${esc(tileGenderTxt)} · ${esc(m._bname)} Slot ${(m.slot || 0) + 1}${itemInfo ? ` · @ ${itemInfo[0]}` : ''}">` +
+        `${tileGender}` +
         `<span class="pf-box-badges absolute top-[3px] right-1 inline-flex items-center gap-0.5">${m.shiny ? '<span class="pf-box-sh" aria-hidden="true">★</span>' : ''}${perf >= 5 ? `<span class="pf-box-ivb text-[8px] font-black py-0 px-[3px] rounded-[3px] [background:rgba(16,185,129,.16)] text-emerald-700">${perf}V</span>` : ''}${itBadge}</span>` +
         `<img class="pf-box-spr" src="${spr}" alt="${esc(p.n)}" loading="lazy">` +
         `<div class="pf-box-nm text-[10.5px] font-extrabold whitespace-nowrap overflow-hidden text-ellipsis">${m.egg ? 'Egg' : esc(m.nickname || p.n)}</div>` +

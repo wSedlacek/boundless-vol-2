@@ -13,6 +13,7 @@ import {
 } from '../damage-calc';
 import type { CalcDamageResult, CalcFieldState, CalcMonSpec, CalcMoveInfo, CalcSideState } from '../damage-calc';
 import type { DexEntry } from '../types';
+import { formatGenderSuffix } from './battle-wire';
 import type { ParsedMon } from './save-parser';
 import { getButtonEl, getEl, getSelectEl, toStatTuple, toggleCalcRollsDrawer } from './dom-helpers';
 import type { CalcController, CalcEnemySlot, ManualPartyMon, ProfileRuntimeCtx } from './dom-helpers';
@@ -504,7 +505,8 @@ export function createCalcController(ctx: ProfileRuntimeCtx): CalcController {
     const partyOpts = team
       .map((m, i) => {
         const mp = dexLookup(m.species, m.form);
-        return `<option value="${i}">${esc(m.nickname || mp?.n || `#${m.species}`)} (Lv ${m.level || 50})</option>`;
+        const gTxt = m.egg ? '' : formatGenderSuffix(m.gender);
+        return `<option value="${i}">${esc(m.nickname || mp?.n || `#${m.species}`)}${esc(gTxt)} (Lv ${m.level || 50})</option>`;
       })
       .join('');
 

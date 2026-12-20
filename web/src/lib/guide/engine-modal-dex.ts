@@ -53,6 +53,7 @@ import { getTutorsSync, getWildHeldSync } from '../extras-data';
 import { resolveDexSpecialAnchor } from '../specific-anchors';
 import { formatNatureHint } from '../trainer-dossier';
 import { findNatureId, getNatureMultipliers } from '../damage-calc';
+import { formatGenderBadgeHtml, formatGenderLabel } from '../profile/battle-wire';
 import { buildDexEditorialArtToggleHtml, resolveDexEditorialArt } from './index';
 import { isModalOpen } from './engine-context';
 import type {
@@ -497,12 +498,14 @@ export function createModalDexController(ctx: GuideEngineContext): ModalDexContr
             ? `<span class="clk-inline font-extrabold!" role="button" tabindex="0" data-item-link="${esc(ballKey)}">${ballIc}${esc(tm.ball)}</span>`
             : `<b>${ballIc}${esc(tm.ball)}</b>`
           : `<b>${esc(otMainRaw)}</b>`;
+        const giftGenderTxt = tm.gender === 0 || tm.gender === 1 ? formatGenderLabel(tm.gender) : '';
         const giftExtraRaw = [tm.ball ? otMainRaw : '', tm.perfectIvs ? '6×31 IV' : '', tm.isEgg ? 'Egg' : '']
           .filter(Boolean)
           .join(' · ');
         const distTip = [
           tm.ball,
           otMainRaw,
+          giftGenderTxt,
           tm.sh ? 'Shiny' : '',
           tm.perfectIvs ? '6×31 IV' : '',
           tm.isEgg ? 'Mystery Egg' : '',
@@ -535,14 +538,54 @@ export function createModalDexController(ctx: GuideEngineContext): ModalDexContr
         const whereChip = `<div class="dex-tm-chip"><span class="dex-tm-lbl text-[8.5px] font-black uppercase tracking-[.05em] text-muted-foreground block mb-0 leading-[1.15]">Trade Location</span>${whereBody}<div class="dex-tm-desc">Fixed nature, ability, held item &amp; IV spread</div></div>`;
         tmLoadoutHtml = `<div class="dex-tm-box is-trade"><div class="dex-tm-bar flex items-center justify-between gap-2 py-1.5 px-4.5 bg-[var(--surface-elevated)] border-b border-border min-w-0"><span class="dex-tm-bar-ttl font-mono text-[9.5px] font-bold uppercase tracking-[.09em] text-muted-foreground whitespace-nowrap overflow-hidden text-ellipsis min-w-0">${esc(tm.title || 'In-Game Trade')} · Loadout</span></div><div class="dex-tm-loadout">${abChip}${itChip}${natChip}${whereChip}</div></div>`;
       } else if (tm.kind === 'party') {
-        const natChip = `<div class="dex-tm-chip"><span class="dex-tm-lbl text-[8.5px] font-black uppercase tracking-[.05em] text-muted-foreground block mb-0 leading-[1.15]">Nature &amp; Training</span><b>${esc(tm.nat)}</b><div class="dex-tm-desc">${tm.sh ? 'Shiny · ' : ''}${evTot}&nbsp;EVs · Lv&nbsp;${tm.lv}</div></div>`;
+        const tmGender = tm.gender ?? tm.g;
+        const gText = tmGender === 2 ? 'Genderless · ' : '';
+        const stLabels: Readonly<Record<number, string>> = {
+          1: 'PAR',
+          2: 'SLP',
+          3: 'FRZ',
+          4: 'BRN',
+          5: 'PSN',
+          6: 'TOX',
+        };
+        const stBadge = tm.battleStatus ? stLabels[tm.battleStatus] || '' : '';
+        const hpTxt =
+          tm.maxHp && tm.maxHp > 0 ? `HP ${tm.hp ?? tm.maxHp}/${tm.maxHp}${stBadge ? ` · ${stBadge}` : ''}` : stBadge;
+        const stageNames = ['Atk', 'Def', 'SpA', 'SpD', 'Spe', 'Acc', 'Eva'];
+        const stageTxt = Array.isArray(tm.stages)
+          ? tm.stages
+              .map((v, idx) => (v ? `${v > 0 ? '+' : ''}${v} ${stageNames[idx]}` : ''))
+              .filter(Boolean)
+              .join(' ')
+          : '';
+        const natChip = `<div class="dex-tm-chip"><span class="dex-tm-lbl text-[8.5px] font-black uppercase tracking-[.05em] text-muted-foreground block mb-0 leading-[1.15]">Nature &amp; Training</span><b>${esc(tm.nat)}</b><div class="dex-tm-desc">${gText}${tm.sh ? 'Shiny · ' : ''}${evTot}&nbsp;EVs · Lv&nbsp;${tm.lv}${hpTxt ? ` · ${esc(hpTxt)}` : ''}${stageTxt ? ` · ${esc(stageTxt)}` : ''}</div></div>`;
         const calcBtn =
           tm.partyIdx === null || tm.partyIdx === undefined
             ? ''
             : `<span class="dex-tm-bar-acts"><button type="button" class="gm-walk-btn is-sm is-sec" onclick="event.stopPropagation();closeGuideModal();calcLoadPartySlot(${Number(tm.partyIdx)})" title="Load this Pokémon into the Damage Calculator"><svg class="ui-ic" aria-hidden="true"><use href="#ic-swords"/></svg><span>Load in Calc</span></button></span>`;
         tmLoadoutHtml = `<div class="dex-tm-box"><div class="dex-tm-bar flex items-center justify-between gap-2 py-1.5 px-4.5 bg-[var(--surface-elevated)] border-b border-border min-w-0"><span class="dex-tm-bar-ttl font-mono text-[9.5px] font-bold uppercase tracking-[.09em] text-muted-foreground whitespace-nowrap overflow-hidden text-ellipsis min-w-0">${esc(sanitizeTrainerLabel(tm.tr || 'Team Party'))} · Loadout</span>${calcBtn}</div><div class="dex-tm-loadout">${abChip}${itChip}${natChip}</div></div>`;
       } else {
-        const natChip = `<div class="dex-tm-chip"><span class="dex-tm-lbl text-[8.5px] font-black uppercase tracking-[.05em] text-muted-foreground block mb-0 leading-[1.15]">Nature &amp; Training</span><b>${esc(tm.nat)}</b><div class="dex-tm-desc">${tm.sh ? 'Shiny · ' : ''}${tm.mg ? 'Mega Evolves · ' : ''}${evTot}&nbsp;EVs · Lv&nbsp;${tm.lv}</div></div>`;
+        const tmGender = tm.gender ?? tm.g;
+        const gText = tmGender === 2 ? 'Genderless · ' : '';
+        const stLabels: Readonly<Record<number, string>> = {
+          1: 'PAR',
+          2: 'SLP',
+          3: 'FRZ',
+          4: 'BRN',
+          5: 'PSN',
+          6: 'TOX',
+        };
+        const stBadge = tm.battleStatus ? stLabels[tm.battleStatus] || '' : '';
+        const hpTxt =
+          tm.maxHp && tm.maxHp > 0 ? `HP ${tm.hp ?? tm.maxHp}/${tm.maxHp}${stBadge ? ` · ${stBadge}` : ''}` : stBadge;
+        const stageNames = ['Atk', 'Def', 'SpA', 'SpD', 'Spe', 'Acc', 'Eva'];
+        const stageTxt = Array.isArray(tm.stages)
+          ? tm.stages
+              .map((v, idx) => (v ? `${v > 0 ? '+' : ''}${v} ${stageNames[idx]}` : ''))
+              .filter(Boolean)
+              .join(' ')
+          : '';
+        const natChip = `<div class="dex-tm-chip"><span class="dex-tm-lbl text-[8.5px] font-black uppercase tracking-[.05em] text-muted-foreground block mb-0 leading-[1.15]">Nature &amp; Training</span><b>${esc(tm.nat)}</b><div class="dex-tm-desc">${gText}${tm.sh ? 'Shiny · ' : ''}${tm.mg ? 'Mega Evolves · ' : ''}${evTot}&nbsp;EVs · Lv&nbsp;${tm.lv}${hpTxt ? ` · ${esc(hpTxt)}` : ''}${stageTxt ? ` · ${esc(stageTxt)}` : ''}</div></div>`;
         const trRec = tm.tid === null || tm.tid === undefined ? null : getTrainers()[String(tm.tid)];
         const trWalkBtn =
           trRec && trRec.a
@@ -561,7 +604,7 @@ export function createModalDexController(ctx: GuideEngineContext): ModalDexContr
       }
 
       actMoveRows = (tm.mvs || [])
-        .map((mid) => {
+        .map((mid, mvIdx) => {
           const mv = MOVES[mid];
           if (!mv) {
             return '';
@@ -570,10 +613,16 @@ export function createModalDexController(ctx: GuideEngineContext): ModalDexContr
           const acc = mv[4] >= 1 && mv[4] <= 100 ? `${mv[4]}%` : ' - ';
           const isStab = mv[2] !== 0 && p.t.includes(mv[1]);
           const stabTag = isStab ? ' <span class="mcb-stab" title="1.5× Same-Type Attack Bonus">STAB</span>' : '';
+          const livePpVal = Array.isArray(tm.livePp) && tm.livePp[mvIdx] !== undefined ? tm.livePp[mvIdx] : null;
+          const liveMaxVal =
+            Array.isArray(tm.liveMaxPp) && tm.liveMaxPp[mvIdx] !== undefined && tm.liveMaxPp[mvIdx] > 0
+              ? tm.liveMaxPp[mvIdx]
+              : mv[5];
+          const ppCell = livePpVal !== null && liveMaxVal ? `${livePpVal}/${liveMaxVal}` : mv[5] || ' - ';
           return (
             `<tr class="clk-row" role="button" tabindex="0" data-move-link="${mid}">` +
-            `<td><b>${esc(mv[0])}</b>${stabTag}<div class="dex-mv-desc [display:-webkit-box] [-webkit-box-orient:vertical] [-webkit-line-clamp:2] [line-clamp:2] overflow-hidden text-[10.5px] text-slate-600 leading-[1.35] mt-[3px] font-medium min-h-[calc(1.35em_*_2)] max-h-[calc(1.35em_*_2)]">${mv[6] ? esc(mv[6]) : ''}</div></td>` +
-            `<td>${tpill(mv[1])}</td><td>${catImg(mv[2])}</td><td><b>${bp}</b></td><td>${acc}</td><td>${mv[5] || ' - '}</td></tr>`
+            `<td><b>${esc(mv[0])}</b>${stabTag}<div class="dex-mv-desc [display:-webkit-box] [-webkit-box-orient:vertical] [-webkit-box-line-clamp:2] [-webkit-line-clamp:2] [line-clamp:2] overflow-hidden text-[10.5px] text-slate-600 leading-[1.35] mt-[3px] font-medium min-h-[calc(1.35em_*_2)] max-h-[calc(1.35em_*_2)]">${mv[6] ? esc(mv[6]) : ''}</div></td>` +
+            `<td>${tpill(mv[1])}</td><td>${catImg(mv[2])}</td><td><b>${bp}</b></td><td>${acc}</td><td>${ppCell}</td></tr>`
           );
         })
         .join('');
@@ -845,10 +894,16 @@ export function createModalDexController(ctx: GuideEngineContext): ModalDexContr
     const dexShinyBtnHtml = `<button type="button" class="dex-view-btn dex-shiny-btn${initShiny ? ' is-active' : ''}" data-dex-shiny-toggle="1" onclick="toggleDexModalShiny(this)" aria-pressed="${initShiny ? 'true' : 'false'}" title="Toggle Shiny / Normal sprite"><span id="dex-hero-spr-lbl">${initShiny ? '✨ Shiny' : 'Shiny'}</span></button>`;
     const dexHeroActsHtml = `<div class="dex-hero-acts inline-flex items-center gap-1.5 shrink-0 ml-auto">${dexShinyBtnHtml}${dexEdArtBtnHtml}</div>`;
 
+    const heroGenderVal = tm ? (tm.gender ?? tm.g) : undefined;
+    const heroGenderPin =
+      heroGenderVal === 0 || heroGenderVal === 1
+        ? formatGenderBadgeHtml(heroGenderVal, 'absolute bottom-[3px] right-[4px] text-[10px]! pointer-events-none z-1')
+        : '';
+
     const bodyHtml = `<div class="dex-sheet">
     <div class="dex-entry-bar [grid-column:1_/_-1] relative grid grid-cols-[auto_1fr] gap-3 items-center shrink-0">
-      <button type="button" class="dex-spr-box dex-spr-toggle${initShiny ? ' shiny-box' : ''}" id="dex-hero-spr-btn" data-mon-name="${esc(p.n)}" data-mon-key="${esc(p.s || '')}" data-shiny="${initShiny ? '1' : '0'}" data-ed-art-active="0" onclick="toggleDexModalShiny(this)" title="Click to toggle Shiny / Normal sprite" aria-pressed="${initShiny ? 'true' : 'false'}">
-        <div class="dex-spr-stage w-full h-full flex items-center justify-center overflow-hidden shrink-0"><img id="dex-hero-spr-img" class="ed-pixel-sprite" fetchpriority="high" src="${initUri}" decoding="sync" alt="${esc(p.n)}${initShiny ? ' Shiny' : ''}"><canvas id="dex-hero-spr-cvs" class="dex-spr-cvs" hidden></canvas></div>
+      <button type="button" class="dex-spr-box dex-spr-toggle relative${initShiny ? ' shiny-box' : ''}" id="dex-hero-spr-btn" data-mon-name="${esc(p.n)}" data-mon-key="${esc(p.s || '')}" data-shiny="${initShiny ? '1' : '0'}" data-ed-art-active="0" onclick="toggleDexModalShiny(this)" title="Click to toggle Shiny / Normal sprite" aria-pressed="${initShiny ? 'true' : 'false'}">
+        <div class="dex-spr-stage w-full h-full flex items-center justify-center overflow-hidden shrink-0"><img id="dex-hero-spr-img" class="ed-pixel-sprite" fetchpriority="high" src="${initUri}" decoding="sync" alt="${esc(p.n)}${initShiny ? ' Shiny' : ''}"><canvas id="dex-hero-spr-cvs" class="dex-spr-cvs" hidden></canvas></div>${heroGenderPin}
       </button>
       <div class="dex-entry-main min-w-0 flex flex-col gap-1">
         <div class="dex-hero-meta flex items-center justify-between gap-2 flex-wrap">

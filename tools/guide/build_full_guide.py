@@ -2148,6 +2148,73 @@ def main() -> None:
         parse_tr3d_table(bytes(n092_rx.files[TR3D_FILE_IDX]))
         if TR3D_FILE_IDX < len(n092_rx.files) else {}
     )
+    # Extract AL[4] TrainerClassResource table (0x0221BC18, 512 x 4B; byte +1 = class sex)
+    # to derive every trainer Pokémon's exact deterministic in-game gender (TrainerUtil_LoadParty).
+    _tr_cls_res_tbl = b''
+    try:
+        from tools.nds.build_patch import blz_decompress as _blz_dec_g, extract_autoloads as _ext_al_g
+        _AL4_TR_CLASS_RES = 0x0221BC18
+        _, _, _al_segs_g = _ext_al_g(_blz_dec_g(bytes(rom_rx.arm9)))
+        _al4_g = next((s for s in _al_segs_g if s[0] <= _AL4_TR_CLASS_RES < s[0] + len(s[1])), None)
+        if _al4_g is not None:
+            _tr_cls_res_tbl = bytes(_al4_g[1][_AL4_TR_CLASS_RES - _al4_g[0] : _AL4_TR_CLASS_RES - _al4_g[0] + 512 * 4])
+    except Exception:
+        _tr_cls_res_tbl = b''
+
+    _tr_gender_cache: dict[int, list[int]] = {}
+
+    def _compute_trainer_slot_gender(tid: int, slot_idx: int, pidx: int) -> int:
+        """Exact Gen 5 / BB2 TrainerUtil_LoadParty gender: 0=Male, 1=Female, 2=Genderless."""
+        if tid not in _tr_gender_cache:
+            genders: list[int] = []
+            if 0 <= tid < len(n091_rx.files) and tid < len(n092_rx.files):
+                h_b = bytes(n091_rx.files[tid])
+                p_b = bytes(n092_rx.files[tid])
+                nmon = h_b[3] if len(h_b) >= 4 else 0
+                if nmon > 0 and len(p_b) >= nmon * 8:
+                    tr_cls = h_b[1] + (256 if (len(h_b) > 16 and (h_b[16] & 0x02)) else 0)
+                    cls_sex = _tr_cls_res_tbl[tr_cls * 4 + 1] if (tr_cls * 4 + 1) < len(_tr_cls_res_tbl) else 0
+                    esz = len(p_b) // nmon
+                    pid_base = 0x78 if cls_sex == 1 else 0x88
+                    for si in range(nmon):
+                        _, ga, _, sp_i, fm_i = struct.unpack_from('<BBHHH', p_b, si * esz)
+                        p_idx_i = get_personal_entry_idx(n016_rx, sp_i, fm_i)
+                        gr_i = n016_rx.files[p_idx_i][0x12] if p_idx_i < len(n016_rx.files) else 127
+                        if ga != 0:
+                            sex_req = ga & 0x0F
+                            ab_req = (ga >> 4) & 0x0F
+                            if sex_req != 0:
+                                pid_base = gr_i + (2 if sex_req == 1 else -2)
+                            if ab_req == 1:
+                                pid_base &= ~1
+                            elif ab_req == 2:
+                                pid_base |= 1
+                        pl = pid_base & 0xFF
+                        if gr_i == 255:
+                            genders.append(2)
+                        elif gr_i == 254:
+                            genders.append(1)
+                        elif gr_i == 0:
+                            genders.append(0)
+                        else:
+                            genders.append(1 if pl < gr_i else 0)
+            _tr_gender_cache[tid] = genders
+        cached = _tr_gender_cache[tid]
+        if 0 <= slot_idx < len(cached):
+            return cached[slot_idx]
+        gr_f = n016_rx.files[pidx][0x12] if 0 <= pidx < len(n016_rx.files) else 255
+        if gr_f == 255:
+            return 2
+        if gr_f == 254:
+            return 1
+        return 0
+
+    def _fmt_gender_badge_html(g: int) -> str:
+        if g == 0:
+            return ' <span class="pf-g-badge text-sky-500 dark:text-sky-400 font-bold text-[0.72em] leading-none" title="Male" aria-label="Male">♂</span>'
+        if g == 1:
+            return ' <span class="pf-g-badge text-pink-500 dark:text-pink-400 font-bold text-[0.72em] leading-none" title="Female" aria-label="Female">♀</span>'
+        return ''
     boss_overrides_by_tid: dict[int, list[dict]] = {}
     for _bidx, (_btid, _bmax) in enumerate(read_boss_override_table(bytes(rom_rx.arm9))):
         _fidx = 1272 + _bidx
@@ -6856,11 +6923,12 @@ def main() -> None:
             if it:
                 referenced_items_norm.add(norm_key(it))
             tmk = f'{tid}:{slot_i}'
+            rt_g = _compute_trainer_slot_gender(tid, slot_i, eff_pidx)
             if tmk not in trainer_mon_db:
                 trainer_mon_db[tmk] = {
                     'tr': tr.get('name') or f'Trainer #{tid}',
                     'md': str(tr.get('role') or 'route').replace('_', ' ').title(),
-                    'f': flbl, 'tid': tid, 'i': eff_pidx, 'lv': lv, 'dd': dd_rt,
+                    'f': flbl, 'tid': tid, 'i': eff_pidx, 'lv': lv, 'dd': dd_rt, 'g': rt_g,
                     'ab': ab, 'it': it, 'mvs': mv_ids_r,
                     'st': sp_info_r['stats'], 'bs': sp_info_r['bases'],
                     'nat': sp_info_r['nature'], 'pi': sp_info_r['plus_i'], 'mi': sp_info_r['minus_i'],
@@ -6873,6 +6941,7 @@ def main() -> None:
             ab_str = f' [<span class="clk-inline" data-ab-link="{html.escape(norm_key(ab))}">{html.escape(ab)}</span>]' if ab else ''
             is_sh_r = bool(sp_info_r.get('is_shiny'))
             sh_pill_r = ' <span class="shiny-boss-tag" title="Guaranteed Shiny in battle!">✨ SHINY</span>' if is_sh_r else ''
+            rt_g_html = _fmt_gender_badge_html(rt_g)
             spr = mon_img_tag(sp, fm, it, cls='rt-spr', shiny=is_sh_r)
             sp_disp_rt = _mon_disp_name(sp, fm)
             move_html = ' '.join(mv_spans)
@@ -6887,9 +6956,9 @@ def main() -> None:
                 it_str = f'<span class="route-standard">{it_str}</span><span class="route-challenge">{alt_it}</span>'
                 move_html = f'<span class="route-standard">{move_html}</span><span class="route-challenge">{alt_moves}</span>'
             mon_chips.append(
-                f'<div class="rt-mon clk-card{" shiny-card" if is_sh_r else ""}" data-trmon="{tmk}">'
+                f'<div class="rt-mon clk-card{" shiny-card" if is_sh_r else ""}" data-trmon="{tmk}" data-gender="{rt_g}">'
                 f'{spr}<div class="rt-mon-body">'
-                f'<div class="rt-mon-top"><b>{html.escape(sp_disp_rt)}</b>{rt_type_pills} <span class="rt-lv" data-lv-b="{lv}" data-lv-tid="{tid}" data-lv-d="{dd_rt}" data-lv-p="Lv ">Lv {lv}</span>{sh_pill_r}'
+                f'<div class="rt-mon-top"><b>{html.escape(sp_disp_rt)}</b>{rt_g_html}{rt_type_pills} <span class="rt-lv" data-lv-b="{lv}" data-lv-tid="{tid}" data-lv-d="{dd_rt}" data-lv-p="Lv ">Lv {lv}</span>{sh_pill_r}'
                 f'<span class="rt-ab">{ab_str}{it_str}</span></div>'
                 f'<div class="rt-mvs">{move_html}</div>'
                 f'</div></div>'
@@ -7632,9 +7701,11 @@ def main() -> None:
             is_sh_b = bool(sp_info.get('is_shiny'))
             sh_cls_b = ' shiny-card' if is_sh_b else ''
             sh_pill_b = ' <span class="shiny-boss-tag" title="Guaranteed Shiny in battle!">✨ SHINY</span>' if is_sh_b else ''
+            boss_g = _compute_trainer_slot_gender(int(tr_obj.get('_tr3d_tid', tid_int)), slot_idx, eff_pidx_b)
+            boss_g_html = _fmt_gender_badge_html(boss_g)
             trainer_mon_db[tmk_b] = {
                 'tr': tr_obj.get('name') or f'Boss #{tid_int}',
-                'md': label, 'f': flbl, 'tid': tid_int, 'i': eff_pidx_b, 'lv': int(p['level']), 'dd': dd_tr,
+                'md': label, 'f': flbl, 'tid': tid_int, 'i': eff_pidx_b, 'lv': int(p['level']), 'dd': dd_tr, 'g': boss_g,
                 'ab': ab_b, 'it': item_name, 'mvs': mv_ids_b,
                 'st': sp_info['stats'], 'bs': sp_info['bases'],
                 'nat': sp_info['nature'], 'pi': sp_info['plus_i'], 'mi': sp_info['minus_i'],
@@ -7700,12 +7771,12 @@ def main() -> None:
                     )
                     spd_role2 = 'Fast' if spe_v2 >= 100 else ('Mid-Speed' if spe_v2 >= 65 else 'Slow')
                     cards.append(
-                        f'<div class="mon-card mon-card-ace2 clk-card{mega_cls}{ace_cls}{sh_cls_b}" data-trmon="{tmk_b}"{role_attr} title="Click for Pokédex &amp; full stat breakdown">'
+                        f'<div class="mon-card mon-card-ace2 clk-card{mega_cls}{ace_cls}{sh_cls_b}" data-trmon="{tmk_b}" data-gender="{boss_g}"{role_attr} title="Click for Pokédex &amp; full stat breakdown">'
                         f'<div class="mcb-topbar mcb-topbar-sm">'
                         f'<div class="mcb-pedestal mcb-ped-sm">{mon_img_tag(sp_name, fm, item_name, "mcb-spr-sm", sp_disp_b, shiny=is_sh_b)}</div>'
                         f'<div class="mcb-head">'
                         f'<div class="mcb-name-row">'
-                        f'<div class="mcb-name mcb-name-sm"><span class="mcb-sp">{html.escape(sp_disp_b)}</span><span class="mon-lv" data-lv-b="{p["level"]}" data-lv-tid="{tid_int}" data-lv-d="{dd_tr}" data-lv-p="Lv ">Lv {p["level"]}</span>{lead_pill}{ace_pill}{sh_pill_b}</div>'
+                        f'<div class="mcb-name mcb-name-sm"><span class="mcb-sp">{html.escape(sp_disp_b)}</span>{boss_g_html}<span class="mon-lv" data-lv-b="{p["level"]}" data-lv-tid="{tid_int}" data-lv-d="{dd_tr}" data-lv-p="Lv ">Lv {p["level"]}</span>{lead_pill}{ace_pill}{sh_pill_b}</div>'
                         f'<span class="mcb-head-actions"><span class="mcb-bst">BST {sp_info["bst"]}</span>{mon_calc_btn}</span>'
                         f'</div>'
                         f'<div class="mcb-subrow"><div class="mon-types">{tb}</div><span class="mcb-role">· {spd_role2} {off_role2}</span></div>'
@@ -7766,12 +7837,12 @@ def main() -> None:
                     spd_role = 'Fast' if spe_v >= 100 else ('Mid-Speed' if spe_v >= 65 else 'Slow')
                     big_cls = 'mon-card-ace2x2' if card_mode == 'ace2x2' else 'mon-card-big'
                     cards.append(
-                        f'<div class="mon-card {big_cls} clk-card{mega_cls}{ace_cls}{sh_cls_b}" data-trmon="{tmk_b}"{role_attr} title="Click for Pokédex &amp; full stat breakdown">'
+                        f'<div class="mon-card {big_cls} clk-card{mega_cls}{ace_cls}{sh_cls_b}" data-trmon="{tmk_b}" data-gender="{boss_g}"{role_attr} title="Click for Pokédex &amp; full stat breakdown">'
                         f'<div class="mcb-topbar">'
                         f'<div class="mcb-pedestal">{mon_img_tag(sp_name, fm, item_name, "mcb-spr", sp_disp_b, shiny=is_sh_b)}</div>'
                         f'<div class="mcb-head">'
                         f'<div class="mcb-name-row">'
-                        f'<div class="mcb-name"><span class="mcb-sp">{html.escape(sp_disp_b)}</span><span class="mon-lv" data-lv-b="{p["level"]}" data-lv-tid="{tid_int}" data-lv-d="{dd_tr}" data-lv-p="Lv ">Lv {p["level"]}</span>{lead_pill}{ace_pill or mega_tag}{sh_pill_b}</div>'
+                        f'<div class="mcb-name"><span class="mcb-sp">{html.escape(sp_disp_b)}</span>{boss_g_html}<span class="mon-lv" data-lv-b="{p["level"]}" data-lv-tid="{tid_int}" data-lv-d="{dd_tr}" data-lv-p="Lv ">Lv {p["level"]}</span>{lead_pill}{ace_pill or mega_tag}{sh_pill_b}</div>'
                         f'<span class="mcb-head-actions"><span class="mcb-bst">BST {sp_info["bst"]}</span>{mon_calc_btn}</span>'
                         f'</div>'
                         f'<div class="mcb-subrow"><div class="mon-types">{tb}</div><span class="mcb-role">· {spd_role} {off_role}</span>{cat_html}</div>'
@@ -7809,11 +7880,11 @@ def main() -> None:
                 )
                 mon_calc_btn_std = ''
                 cards.append(
-                    f'<div class="mon-card clk-card{mega_cls}{ace_cls}{sh_cls_b}" data-trmon="{tmk_b}"{role_attr}>'
+                    f'<div class="mon-card clk-card{mega_cls}{ace_cls}{sh_cls_b}" data-trmon="{tmk_b}" data-gender="{boss_g}"{role_attr}>'
                     f'<div class="mon-top">'
                     f'{mon_img_tag(sp_name, fm, item_name, "mon-spr", sp_disp_b, shiny=is_sh_b)}'
                     f'<div class="mon-info">'
-                    f'<div class="mon-name">{html.escape(sp_disp_b)} <span class="mon-lv" data-lv-b="{p["level"]}" data-lv-tid="{tid_int}" data-lv-d="{dd_tr}" data-lv-p="Lv ">Lv {p["level"]}</span>{lead_pill}{ace_pill_std}{sh_pill_b}{mon_calc_btn_std}</div>'
+                    f'<div class="mon-name">{html.escape(sp_disp_b)}{boss_g_html} <span class="mon-lv" data-lv-b="{p["level"]}" data-lv-tid="{tid_int}" data-lv-d="{dd_tr}" data-lv-p="Lv ">Lv {p["level"]}</span>{lead_pill}{ace_pill_std}{sh_pill_b}{mon_calc_btn_std}</div>'
                     f'<div class="mon-types">{tb}</div>'
                     f'<div class="mon-meta" title="{html.escape((ab_b or "—") + " · " + (item_name or "—"))}">{ab_html} · {item_str}</div>'
                     f'</div></div>'

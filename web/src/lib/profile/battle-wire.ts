@@ -1,0 +1,489 @@
+import type { ParsedMon } from './save-parser';
+
+export const BATTLE_MON_FLAGS = {
+  EGG: 1 << 0,
+  HIDDEN_ABILITY: 1 << 1,
+  TRANSFORMED: 1 << 2,
+  ILLUSION: 1 << 3,
+  APPEARED: 1 << 4,
+  SUBSTITUTE: 1 << 5,
+  PARTNER: 1 << 6,
+  NICKNAMED: 1 << 7,
+} as const;
+
+export const BATTLE_STATUS_LABELS: Readonly<Record<number, string>> = {
+  1: 'PAR',
+  2: 'SLP',
+  3: 'FRZ',
+  4: 'BRN',
+  5: 'PSN',
+  6: 'TOX',
+};
+
+export type MonGenderCode = 0 | 1 | 2;
+export type MonGenderInput = number | string | boolean | null | undefined;
+
+export const GENDER_GLYPHS: Readonly<Record<number, string>> = {
+  0: ' ♂',
+  1: ' ♀',
+};
+
+const GENDER_CHAR_MAP: Readonly<Record<MonGenderCode, string>> = {
+  0: '♂',
+  1: '♀',
+  2: '',
+};
+
+const GENDER_SUFFIX_MAP: Readonly<Record<MonGenderCode, string>> = {
+  0: ' ♂',
+  1: ' ♀',
+  2: '',
+};
+
+const GENDER_LABEL_MAP: Readonly<Record<MonGenderCode, string>> = {
+  0: 'Male',
+  1: 'Female',
+  2: 'Genderless',
+};
+
+export function normalizeMonGender(v: MonGenderInput): MonGenderCode {
+  if (v === 0 || v === '0' || v === 'M' || v === 'm') {
+    return 0;
+  }
+  if (v === 1 || v === '1' || v === 'F' || v === 'f') {
+    return 1;
+  }
+  return 2;
+}
+
+export function formatGenderChar(v: MonGenderInput): string {
+  return GENDER_CHAR_MAP[normalizeMonGender(v)];
+}
+
+export function formatGenderSuffix(v: MonGenderInput): string {
+  return GENDER_SUFFIX_MAP[normalizeMonGender(v)];
+}
+
+export function formatGenderLabel(v: MonGenderInput): string {
+  return GENDER_LABEL_MAP[normalizeMonGender(v)];
+}
+
+export function formatGenderBadgeHtml(v: MonGenderInput, extraClass = ''): string {
+  const code = normalizeMonGender(v);
+  if (code === 2) {
+    return '';
+  }
+  const cls = extraClass ? ` ${extraClass}` : '';
+  if (code === 0) {
+    return `<span class="pf-g-badge text-sky-500 dark:text-sky-400 font-bold text-[0.72em] leading-none${cls}" title="Male" aria-label="Male">♂</span>`;
+  }
+  return `<span class="pf-g-badge text-pink-500 dark:text-pink-400 font-bold text-[0.72em] leading-none${cls}" title="Female" aria-label="Female">♀</span>`;
+}
+
+export interface LiveBattleMon {
+  slot: number;
+  activeSlot: number; // 0..2 when active on the field, -1 when benched
+  species: number;
+  form: number;
+  level: number;
+  gender: number; // 0=male, 1=female, 2=genderless
+  shiny: boolean;
+  egg: boolean;
+  hiddenAbility: boolean;
+  transformed: boolean;
+  illusion: boolean;
+  appeared: boolean;
+  substitute: boolean;
+  isPartner: boolean;
+  isNicknamed: boolean;
+  hp: number;
+  maxHp: number;
+  stats: Array<number>; // [atk, def, spa, spd, spe] (empty if absent in legacy v1)
+  types: Array<number>; // [t1] or [t1, t2]
+  ability: number | null;
+  heldItem: number;
+  nature: number | null;
+  status: number; // 0=none, 1=PAR, 2=SLP, 3=FRZ, 4=BRN, 5=PSN, 6=TOX
+  stages: Array<number>; // [atk, def, spa, spd, spe, acc, eva] deltas -6..+6
+  moves: Array<number>;
+  pp: Array<number>;
+  maxPp: Array<number>;
+  ivs: Array<number>;
+  evs: Array<number>;
+  ball: number;
+  pid: string;
+  exp: number;
+  friendship: number;
+  pokerus: number;
+  metLocation: number;
+  nickname: string;
+  otName: string;
+  hasFullDetails: boolean;
+}
+
+export interface LiveBattleState {
+  active?: boolean;
+  kind?: string;
+  style?: string;
+  turn?: number;
+  trainerId?: number;
+  trainerName?: string;
+  trainers?: Array<number>;
+  zoneId?: number;
+  ally?: Array<LiveBattleMon>;
+  foe?: Array<LiveBattleMon>;
+  opponents?: Array<LiveBattleMon>;
+  enemy?: LiveBattleMon;
+  species?: number;
+  form?: number;
+  level?: number;
+  hp?: number;
+  maxHp?: number;
+  shiny?: boolean;
+}
+
+export type WireScalar = number | string | boolean | null | undefined;
+
+export interface WireBattleDeltaEntry {
+  i?: number;
+  slot?: number;
+  p?: number;
+  h?: ReadonlyArray<number>;
+  st?: number;
+  lv?: number;
+  sp?: number;
+  fm?: number;
+  ab?: number;
+  it?: number;
+  fl?: number;
+  tp?: ReadonlyArray<number>;
+  bs?: ReadonlyArray<number>;
+  sg?: ReadonlyArray<number>;
+  mv?: ReadonlyArray<number>;
+  pp?: ReadonlyArray<number>;
+  mp?: ReadonlyArray<number>;
+  exp?: number;
+  g?: number;
+  sh?: number | boolean;
+}
+
+const ZERO_6 = [0, 0, 0, 0, 0, 0];
+const ZERO_7 = [0, 0, 0, 0, 0, 0, 0];
+
+function numArray(val: ReadonlyArray<WireScalar> | null | undefined, len?: number): Array<number> {
+  if (!Array.isArray(val)) {
+    return len ? new Array<number>(len).fill(0) : [];
+  }
+  const out = val.map((v) => Number(v) || 0);
+  if (len !== undefined && out.length < len) {
+    while (out.length < len) {
+      out.push(0);
+    }
+  }
+  return len !== undefined ? out.slice(0, len) : out;
+}
+
+function clampGender(v: WireScalar): number {
+  return normalizeMonGender(v);
+}
+
+export function normalizeWireMon(raw: any, normSpecies: (id: number) => number, fallbackSlot = 0): ParsedMon {
+  const sp = normSpecies(Number(raw?.species ?? raw?.sp ?? 0));
+  const moves = numArray(raw?.moves ?? raw?.mv)
+    .filter((m) => m > 0)
+    .slice(0, 4);
+  const pp = numArray(raw?.pp).slice(0, moves.length);
+  const ivSrc = raw?.ivs ?? raw?.iv;
+  const evSrc = raw?.evs ?? raw?.ev;
+  const ivs = Array.isArray(ivSrc) && ivSrc.length === 6 ? numArray(ivSrc, 6) : [0, 0, 0, 0, 0, 0];
+  const evs = Array.isArray(evSrc) && evSrc.length === 6 ? numArray(evSrc, 6) : [...ZERO_6];
+  const hpArr = Array.isArray(raw?.h) ? raw.h : null;
+  const hp = hpArr ? Number(hpArr[0] ?? 0) : Number(raw?.hp ?? 0);
+  const maxHp = hpArr ? Number(hpArr[1] ?? 0) : Number(raw?.maxHp ?? 0);
+  const nickRaw = raw?.nickname ?? raw?.nk;
+  const otRaw = raw?.otName ?? raw?.ot;
+  const out: ParsedMon = {
+    slot: Number(raw?.slot ?? raw?.i ?? fallbackSlot),
+    species: sp,
+    form: Number(raw?.form ?? raw?.fm ?? 0),
+    level: Number(raw?.level ?? raw?.lv ?? 1),
+    exp: Number(raw?.exp ?? 0),
+    shiny: Boolean(raw?.shiny ?? raw?.sh),
+    egg: Boolean(raw?.egg),
+    heldItem: Number(raw?.heldItem ?? raw?.it ?? 0),
+    ability:
+      raw?.ability !== undefined && raw?.ability !== null
+        ? Number(raw.ability)
+        : raw?.ab !== undefined && raw?.ab !== null
+          ? Number(raw.ab)
+          : null,
+    hiddenAbility: Boolean(raw?.hiddenAbility),
+    nature: Number(raw?.nature ?? raw?.nt ?? 0),
+    gender:
+      raw?.gender !== undefined && raw?.gender !== null
+        ? clampGender(raw.gender)
+        : raw?.g !== undefined && raw?.g !== null
+          ? clampGender(raw.g)
+          : 2,
+    friendship: Number(raw?.friendship ?? raw?.fr ?? 0),
+    pokerus: Number(raw?.pokerus ?? raw?.pk ?? 0),
+    ivs,
+    evs,
+    moves,
+    pp,
+    hp,
+    maxHp,
+    nickname: typeof nickRaw === 'string' ? nickRaw : '',
+    otName: typeof otRaw === 'string' ? otRaw : '',
+    metLocation: Number(raw?.metLocation ?? raw?.ml ?? 0),
+    ball: Number(raw?.ball ?? raw?.bl ?? 0),
+    pid: typeof raw?.pid === 'string' ? raw.pid : '',
+    status: Number(raw?.status ?? raw?.st ?? 0),
+  };
+  return out;
+}
+
+export function decodeBattleMon(raw: any, normSpecies: (id: number) => number, fallbackSlot = 0): LiveBattleMon {
+  const isCompact = Boolean(
+    raw && (raw.sp !== undefined || raw.h !== undefined || raw.iv !== undefined || raw.g !== undefined),
+  );
+  const sp = normSpecies(Number(raw?.sp ?? raw?.species ?? 0));
+  const flags = Number(raw?.fl ?? 0);
+  const hpArr = Array.isArray(raw?.h) ? raw.h : null;
+  const hp = hpArr ? Number(hpArr[0] ?? 0) : Number(raw?.hp ?? 0);
+  const maxHp = hpArr ? Number(hpArr[1] ?? 0) : Number(raw?.maxHp ?? 0);
+  const mvRaw = raw?.mv ?? raw?.moves;
+  const moves = Array.isArray(mvRaw)
+    ? numArray(mvRaw)
+        .filter((m) => m > 0)
+        .slice(0, 4)
+    : [];
+  const pp = Array.isArray(raw?.pp) ? numArray(raw.pp).slice(0, moves.length) : [];
+  const mpRaw = raw?.mp ?? raw?.maxPp;
+  const maxPp = Array.isArray(mpRaw) ? numArray(mpRaw).slice(0, moves.length) : [];
+  const ivRaw = raw?.iv ?? raw?.ivs;
+  const evRaw = raw?.ev ?? raw?.evs;
+  const bsRaw = raw?.bs ?? raw?.stats;
+  const sgRaw = raw?.sg ?? raw?.stages;
+  const tpRaw = raw?.tp ?? raw?.types;
+  const activeSlotRaw = raw?.p ?? raw?.activeSlot;
+  const activeSlot = activeSlotRaw === undefined || activeSlotRaw === null ? -1 : Number(activeSlotRaw);
+  const abRaw = raw?.ab ?? raw?.ability;
+  const ntRaw = raw?.nt ?? raw?.nature;
+  const nickRaw = raw?.nk ?? raw?.nickname;
+  const otRaw = raw?.ot ?? raw?.otName;
+  const hasFullDetails = Boolean(
+    isCompact ||
+    (Array.isArray(ivRaw) && ivRaw.length === 6) ||
+    (Array.isArray(mvRaw) && mvRaw.length > 0) ||
+    abRaw !== undefined ||
+    ntRaw !== undefined,
+  );
+  return {
+    slot: Number(raw?.i ?? raw?.slot ?? fallbackSlot),
+    activeSlot: Number.isFinite(activeSlot) ? activeSlot : -1,
+    species: sp,
+    form: Number(raw?.fm ?? raw?.form ?? 0),
+    level: Number(raw?.lv ?? raw?.level ?? 0),
+    gender: clampGender(raw?.g ?? raw?.gender ?? 2),
+    shiny: Boolean(raw?.sh ?? raw?.shiny),
+    egg: Boolean(flags & BATTLE_MON_FLAGS.EGG || raw?.egg),
+    hiddenAbility: Boolean(flags & BATTLE_MON_FLAGS.HIDDEN_ABILITY || raw?.hiddenAbility),
+    transformed: Boolean(flags & BATTLE_MON_FLAGS.TRANSFORMED || raw?.transformed),
+    illusion: Boolean(flags & BATTLE_MON_FLAGS.ILLUSION || raw?.illusion),
+    appeared: Boolean(flags & BATTLE_MON_FLAGS.APPEARED || raw?.appeared),
+    substitute: Boolean(flags & BATTLE_MON_FLAGS.SUBSTITUTE || raw?.substitute),
+    isPartner: Boolean(flags & BATTLE_MON_FLAGS.PARTNER || raw?.isPartner),
+    isNicknamed: Boolean(flags & BATTLE_MON_FLAGS.NICKNAMED || raw?.isNicknamed),
+    hp,
+    maxHp,
+    stats: Array.isArray(bsRaw) && bsRaw.length >= 5 ? numArray(bsRaw, 5) : [],
+    types: Array.isArray(tpRaw) ? numArray(tpRaw).slice(0, 2) : [],
+    ability: abRaw === undefined || abRaw === null ? null : Number(abRaw),
+    heldItem: Number(raw?.it ?? raw?.heldItem ?? 0),
+    nature: ntRaw === undefined || ntRaw === null ? null : Number(ntRaw),
+    status: Number(raw?.st ?? raw?.status ?? 0),
+    stages: Array.isArray(sgRaw) && sgRaw.length === 7 ? numArray(sgRaw, 7) : [...ZERO_7],
+    moves,
+    pp,
+    maxPp,
+    ivs: Array.isArray(ivRaw) && ivRaw.length === 6 ? numArray(ivRaw, 6) : [],
+    evs: Array.isArray(evRaw) && evRaw.length === 6 ? numArray(evRaw, 6) : [...ZERO_6],
+    ball: Number(raw?.bl ?? raw?.ball ?? 0),
+    pid: typeof raw?.pid === 'string' ? raw.pid : '',
+    exp: Number(raw?.exp ?? 0),
+    friendship: Number(raw?.fr ?? raw?.friendship ?? 0),
+    pokerus: Number(raw?.pk ?? raw?.pokerus ?? 0),
+    metLocation: Number(raw?.ml ?? raw?.metLocation ?? 0),
+    nickname: typeof nickRaw === 'string' ? nickRaw : '',
+    otName: typeof otRaw === 'string' ? otRaw : '',
+    hasFullDetails,
+  };
+}
+
+export function normalizeLiveBattle(raw: any, normSpecies: (id: number) => number): LiveBattleState | null {
+  if (!raw || typeof raw !== 'object') {
+    return null;
+  }
+  const allyRaw = Array.isArray(raw.ally) ? raw.ally : [];
+  const foeRaw = Array.isArray(raw.foe) ? raw.foe : Array.isArray(raw.opponents) ? raw.opponents : [];
+  const ally = allyRaw.map((m: any, idx: number) => decodeBattleMon(m, normSpecies, idx));
+  const foe = foeRaw.map((m: any, idx: number) => decodeBattleMon(m, normSpecies, idx));
+  const trainers = Array.isArray(raw.trainers)
+    ? raw.trainers.map((t: WireScalar) => Number(t) || 0).filter((t: number) => t > 0)
+    : raw.trainerId
+      ? [Number(raw.trainerId)]
+      : [];
+
+  const out: LiveBattleState = {
+    active: true,
+    kind: typeof raw.kind === 'string' ? raw.kind : trainers.length > 0 ? 'trainer' : 'wild',
+    style: typeof raw.style === 'string' ? raw.style : 'single',
+    turn: Number(raw.turn ?? 0),
+    trainers,
+    ally,
+    foe,
+    opponents: foe,
+  };
+  if (raw.zoneId !== undefined && raw.zoneId !== null) {
+    out.zoneId = Number(raw.zoneId);
+  }
+  return out;
+}
+
+function patchBattleMon(
+  prev: LiveBattleMon,
+  delta: WireBattleDeltaEntry,
+  normSpecies: (id: number) => number,
+): LiveBattleMon {
+  const next: LiveBattleMon = {
+    ...prev,
+    stats: [...prev.stats],
+    types: [...prev.types],
+    stages: [...prev.stages],
+    moves: [...prev.moves],
+    pp: [...prev.pp],
+    maxPp: [...prev.maxPp],
+    ivs: [...prev.ivs],
+    evs: [...prev.evs],
+  };
+  if (delta.p !== undefined) {
+    next.activeSlot = Number(delta.p);
+  }
+  if (Array.isArray(delta.h)) {
+    next.hp = Number(delta.h[0] ?? next.hp);
+    next.maxHp = Number(delta.h[1] ?? next.maxHp);
+  }
+  if (delta.st !== undefined) {
+    next.status = Number(delta.st) || 0;
+  }
+  if (delta.lv !== undefined) {
+    next.level = Number(delta.lv) || next.level;
+  }
+  if (delta.sp !== undefined) {
+    next.species = normSpecies(Number(delta.sp) || next.species);
+  }
+  if (delta.fm !== undefined) {
+    next.form = Number(delta.fm) || 0;
+  }
+  if (delta.ab !== undefined) {
+    next.ability = Number(delta.ab);
+  }
+  if (delta.it !== undefined) {
+    next.heldItem = Number(delta.it) || 0;
+  }
+  if (delta.fl !== undefined) {
+    const fl = Number(delta.fl) || 0;
+    next.egg = Boolean(fl & BATTLE_MON_FLAGS.EGG);
+    next.hiddenAbility = Boolean(fl & BATTLE_MON_FLAGS.HIDDEN_ABILITY);
+    next.transformed = Boolean(fl & BATTLE_MON_FLAGS.TRANSFORMED);
+    next.illusion = Boolean(fl & BATTLE_MON_FLAGS.ILLUSION);
+    next.appeared = Boolean(fl & BATTLE_MON_FLAGS.APPEARED);
+    next.substitute = Boolean(fl & BATTLE_MON_FLAGS.SUBSTITUTE);
+    next.isPartner = Boolean(fl & BATTLE_MON_FLAGS.PARTNER);
+    next.isNicknamed = Boolean(fl & BATTLE_MON_FLAGS.NICKNAMED);
+  }
+  if (Array.isArray(delta.tp)) {
+    next.types = numArray(delta.tp).slice(0, 2);
+  }
+  if (Array.isArray(delta.bs) && delta.bs.length >= 5) {
+    next.stats = numArray(delta.bs, 5);
+  }
+  if (Array.isArray(delta.sg)) {
+    next.stages = delta.sg.length === 7 ? numArray(delta.sg, 7) : [...ZERO_7];
+  }
+  if (Array.isArray(delta.mv)) {
+    next.moves = numArray(delta.mv)
+      .filter((m) => m > 0)
+      .slice(0, 4);
+  }
+  if (Array.isArray(delta.pp)) {
+    next.pp = numArray(delta.pp).slice(0, next.moves.length || 4);
+  }
+  if (Array.isArray(delta.mp)) {
+    next.maxPp = numArray(delta.mp).slice(0, next.moves.length || 4);
+  }
+  if (delta.exp !== undefined) {
+    next.exp = Number(delta.exp) || 0;
+  }
+  if (delta.g !== undefined) {
+    next.gender = clampGender(delta.g);
+  }
+  if (delta.sh !== undefined) {
+    next.shiny = Boolean(delta.sh);
+  }
+  return next;
+}
+
+function applySideDelta(
+  prevList: ReadonlyArray<LiveBattleMon>,
+  deltas: ReadonlyArray<WireBattleDeltaEntry> | null | undefined,
+  normSpecies: (id: number) => number,
+): Array<LiveBattleMon> {
+  if (!Array.isArray(deltas) || deltas.length === 0) {
+    return [...prevList];
+  }
+  const out = [...prevList];
+  for (const d of deltas) {
+    if (!d || typeof d !== 'object') {
+      continue;
+    }
+    const slot = Number(d.i ?? d.slot);
+    if (!Number.isInteger(slot) || slot < 0 || slot >= 12) {
+      continue;
+    }
+    const existingIdx = out.findIndex((m) => m.slot === slot);
+    if (existingIdx >= 0 && out[existingIdx]) {
+      out[existingIdx] = patchBattleMon(out[existingIdx], d, normSpecies);
+    } else {
+      out.push(decodeBattleMon(d, normSpecies, slot));
+    }
+  }
+  out.sort((a, b) => a.slot - b.slot);
+  return out;
+}
+
+export function applyLiveBattleUpdate(
+  current: LiveBattleState | null,
+  delta: any,
+  normSpecies: (id: number) => number,
+): LiveBattleState | null {
+  if (!delta || typeof delta !== 'object') {
+    return current;
+  }
+  if (!current) {
+    return delta.ally || delta.foe || delta.opponents ? normalizeLiveBattle(delta, normSpecies) : null;
+  }
+  const nextAlly = applySideDelta(current.ally || [], delta.a, normSpecies);
+  const nextFoe = applySideDelta(current.foe || current.opponents || [], delta.f, normSpecies);
+  const next: LiveBattleState = {
+    ...current,
+    ally: nextAlly,
+    foe: nextFoe,
+    opponents: nextFoe,
+  };
+  if (delta.turn !== undefined) {
+    next.turn = Number(delta.turn) || 0;
+  }
+  return next;
+}

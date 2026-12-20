@@ -13,12 +13,14 @@
   import { REF_PAGE_BY_ID, TOOL_PAGE_BY_ID } from '../lib/page-routes';
   import type { ToolPageId } from '../lib/page-routes';
   import { appState } from '../lib/state.svelte';
+  import { formatGenderSuffix } from '../lib/profile/battle-wire';
   import * as Popover from '$lib/components/ui/popover';
 
   interface MiniPartyMon {
     pidx: number;
     name: string;
     level: number;
+    gender?: number;
     shiny: boolean;
     spr: string;
     hpPct: number;
@@ -350,14 +352,29 @@
               variant="ghost"
               size="auto"
               type="button"
-              class="qx-tp-slot"
+              class="qx-tp-slot relative"
               onclick={() => {
                 closePopovers();
-                w().openDexModal?.(mon.pidx);
+                if (typeof w().pfOpenPartyMonDetails === 'function') {
+                  w().pfOpenPartyMonDetails(slot);
+                } else {
+                  w().openDexModal?.(mon.pidx);
+                }
               }}
-              title="Inspect {mon.name} (Lv {mon.level})"
+              title="Inspect {mon.name}{formatGenderSuffix(mon.gender)} (Lv {mon.level})"
             >
               <span class="qx-tp-lv">Lv {mon.level}</span>
+              {#if mon.gender === 0}<span
+                  class="absolute top-0.5 right-1 text-sky-500 dark:text-sky-400 font-bold text-[9px] leading-none pointer-events-none"
+                  aria-label="Male"
+                >
+                  ♂
+                </span>{:else if mon.gender === 1}<span
+                  class="absolute top-0.5 right-1 text-pink-500 dark:text-pink-400 font-bold text-[9px] leading-none pointer-events-none"
+                  aria-label="Female"
+                >
+                  ♀
+                </span>{/if}
               {#if mon.spr}
                 <img src={mon.spr} alt={mon.name} width="40" height="40" />
               {/if}

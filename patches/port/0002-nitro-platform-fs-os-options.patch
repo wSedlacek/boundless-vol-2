@@ -862,10 +862,10 @@ index deccff0..f955508 100644
 +    return out;
 +}
 diff --git a/port/nitro/src/platform/host.c b/port/nitro/src/platform/host.c
-index 96be387..20d5a7e 100644
+index 96be387..4c5faa9 100644
 --- a/port/nitro/src/platform/host.c
 +++ b/port/nitro/src/platform/host.c
-@@ -171,3 +171,193 @@ void NitroPort_ThreadCensus(const char *why)
+@@ -171,3 +171,194 @@ void NitroPort_ThreadCensus(const char *why)
  {
      (void)why;
  }
@@ -900,22 +900,23 @@ index 96be387..20d5a7e 100644
 +void NitroPort_LiveSyncEmitSimple(uint8_t t) { (void)t; }
 +void NitroPort_LiveSyncEmitZone(uint16_t a, uint16_t b) { (void)a; (void)b; }
 +void NitroPort_LiveSyncEmitDifficulty(uint8_t d) { (void)d; }
-+void NitroPort_LiveSyncEmitStarter(uint8_t s, uint16_t sp) { (void)s; (void)sp; }
++void NitroPort_LiveSyncEmitStarter(uint8_t s, uint16_t sp, uint8_t g) { (void)s; (void)sp; (void)g; }
 +void NitroPort_LiveSyncEmitBadge(uint8_t r, uint8_t b, uint8_t u, uint8_t j) { (void)r; (void)b; (void)u; (void)j; }
 +void NitroPort_LiveSyncEmitFlag(uint16_t f, uint8_t v) { (void)f; (void)v; }
 +void NitroPort_LiveSyncEmitWork(uint16_t w, uint16_t o, uint16_t v) { (void)w; (void)o; (void)v; }
 +void NitroPort_LiveSyncEmitScript(uint16_t z, uint16_t s) { (void)z; (void)s; }
 +void NitroPort_LiveSyncEmitWorldState(uint8_t s, uint8_t t) { (void)s; (void)t; }
 +void NitroPort_LiveSyncEmitBattleStart(const NitroLiveSyncBattleInfo *i) { (void)i; }
++void NitroPort_LiveSyncEmitBattleUpdate(const NitroLiveSyncBattleInfo *i) { (void)i; }
 +void NitroPort_LiveSyncEmitBattleEnd(uint8_t r, uint8_t k, uint16_t t0, uint16_t t1) { (void)r; (void)k; (void)t0; (void)t1; }
 +void NitroPort_LiveSyncEmitCatch(const NitroLiveSyncMon *m, uint8_t n, uint8_t d, uint8_t b, uint8_t s, uint16_t z) { (void)m; (void)n; (void)d; (void)b; (void)s; (void)z; }
 +void NitroPort_LiveSyncEmitReceiveMon(const NitroLiveSyncMon *m, uint8_t d, uint8_t b, uint8_t s, uint16_t z) { (void)m; (void)d; (void)b; (void)s; (void)z; }
-+void NitroPort_LiveSyncEmitEvolve(uint8_t s, uint16_t f, uint16_t t) { (void)s; (void)f; (void)t; }
-+void NitroPort_LiveSyncEmitEgg(uint8_t h, uint8_t s, uint16_t sp, uint8_t fm, uint8_t sh, uint16_t z) { (void)h; (void)s; (void)sp; (void)fm; (void)sh; (void)z; }
++void NitroPort_LiveSyncEmitEvolve(uint8_t s, uint16_t f, uint16_t t, uint8_t fm, uint8_t g, uint8_t sh) { (void)s; (void)f; (void)t; (void)fm; (void)g; (void)sh; }
++void NitroPort_LiveSyncEmitEgg(uint8_t h, uint8_t s, uint16_t sp, uint8_t fm, uint8_t g, uint8_t sh, uint16_t z) { (void)h; (void)s; (void)sp; (void)fm; (void)g; (void)sh; (void)z; }
 +void NitroPort_LiveSyncEmitDexSeen(uint16_t sp, uint8_t f, uint8_t g, uint8_t sh) { (void)sp; (void)f; (void)g; (void)sh; }
 +void NitroPort_LiveSyncEmitItem(uint16_t i, int32_t d, uint16_t t, uint16_t z) { (void)i; (void)d; (void)t; (void)z; }
 +void NitroPort_LiveSyncEmitGrotto(uint8_t g, uint32_t m) { (void)g; (void)m; }
-+void NitroPort_LiveSyncEmitNpcTrade(uint8_t t, uint16_t sp, uint16_t z) { (void)t; (void)sp; (void)z; }
++void NitroPort_LiveSyncEmitNpcTrade(uint8_t t, uint16_t sp, uint8_t fm, uint8_t g, uint8_t sh, uint16_t z) { (void)t; (void)sp; (void)fm; (void)g; (void)sh; (void)z; }
 +void NitroPort_LiveSyncNotifyPartyDirty(void) {}
 +void NitroPort_LiveSyncNotifyBoxDirty(uint8_t b) { (void)b; }
 +

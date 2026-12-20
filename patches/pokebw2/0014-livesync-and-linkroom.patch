@@ -28,10 +28,10 @@ index 0000000000..79a22a4263
 +#endif /* POKEBW2_SYSTEM_LINKROOM_GAME_H */
 diff --git a/include/system/livesync_game.h b/include/system/livesync_game.h
 new file mode 100644
-index 0000000000..722b7d1bb2
+index 0000000000..b836745b70
 --- /dev/null
 +++ b/include/system/livesync_game.h
-@@ -0,0 +1,65 @@
+@@ -0,0 +1,69 @@
 +#ifndef POKEBW2_SYSTEM_LIVESYNC_GAME_H
 +#define POKEBW2_SYSTEM_LIVESYNC_GAME_H
 +
@@ -46,6 +46,8 @@ index 0000000000..722b7d1bb2
 +void LiveSyncGame_OnCGearPower(BOOL on);
 +void LiveSyncGame_OnZoneChanged(u16 zoneId);
 +void LiveSyncGame_OnBattleStart(const BattleSetup *setup);
++void LiveSyncGame_OnBattleReady(BattleMainModule *mainModule);
++void LiveSyncGame_OnBattleTick(BattleMainModule *mainModule);
 +void LiveSyncGame_OnBattleEnd(const BattleSetup *setup);
 +void LiveSyncGame_OnBattleTurnStart(void);
 +void LiveSyncGame_OnBattleActionChosen(u8 clientId, u8 slot, u8 actionType, u16 moveOrItem, u8 targetOrSlot, u8 param);
@@ -67,6 +69,8 @@ index 0000000000..722b7d1bb2
 +void LiveSyncGame_OnPartyRemovePkm(PokemonParty *party, u32 index, u16 species, u8 level);
 +void LiveSyncGame_OnPartyHeal(PokemonParty *party);
 +void LiveSyncGame_OnMoveLearned(PartyPkm *pkm, u16 move, u8 source);
++void LiveSyncGame_BeginSuppressBagEvents(void);
++void LiveSyncGame_EndSuppressBagEvents(void);
 +void LiveSyncGame_OnBagChange(BagSave *bag, u16 item, s32 delta);
 +void LiveSyncGame_OnCashChanged(s32 delta, u32 newTotal);
 +void LiveSyncGame_OnTravel(u8 kind, u16 zoneId);
@@ -447,7 +451,7 @@ index aa715fe7c1..bdfe1a5731 100644
          break;
      case STEP_CHECK_EVOLUTIONS:
 diff --git a/src/battle/battle_main.c b/src/battle/battle_main.c
-index 1b33caf839..907d8af180 100644
+index 1b33caf839..ef7ea675d7 100644
 --- a/src/battle/battle_main.c
 +++ b/src/battle/battle_main.c
 @@ -200,6 +200,12 @@ BOOL BattleMain_ProcInit(GameProc *proc, u32 *state, void *param, void *work) {
@@ -463,7 +467,33 @@ index 1b33caf839..907d8af180 100644
          setup->capturedSlot = BATTLE_SLOT_NONE;
          mainModule->playerInfo = mainModule->setup->playerInfo[0];
          mainModule->gameTimeLimit = mainModule->setup->gameTimeLimit;
-@@ -380,6 +386,12 @@ BOOL BattleMain_ProcExit(GameProc *proc, u32 *state, void *param, void *work) {
+@@ -283,6 +289,12 @@ BOOL BattleMain_ProcInit(GameProc *proc, u32 *state, void *param, void *work) {
+             if (mainModule->setup->battleType != BTL_TYPE_CAPTURE_DEMO) {
+                 IncRecord(mainModule, 4);
+             }
++#if defined(SDK_PORT_3DS)
++            {
++                extern void LiveSyncGame_OnBattleReady(BattleMainModule *mainModule);
++                LiveSyncGame_OnBattleReady(mainModule);
++            }
++#endif
+             return TRUE;
+         }
+         break;
+@@ -317,6 +329,12 @@ BOOL BattleMain_ProcMain(GameProc *proc, u32 *state, void *param, void *work) {
+         }
+         return TRUE;
+     }
++#if defined(SDK_PORT_3DS)
++    {
++        extern void LiveSyncGame_OnBattleTick(BattleMainModule *mainModule);
++        LiveSyncGame_OnBattleTick(mainModule);
++    }
++#endif
+     return FALSE;
+ }
+ 
+@@ -380,6 +398,12 @@ BOOL BattleMain_ProcExit(GameProc *proc, u32 *state, void *param, void *work) {
          }
          break;
      case BATTLE_MAIN_EXIT_SEQUENCE_FREE:
@@ -477,10 +507,46 @@ index 1b33caf839..907d8af180 100644
              BattleField_Delete(mainModule->field);
              mainModule->field = NULL;
 diff --git a/src/battle/client/client.c b/src/battle/client/client.c
-index c80c670f41..36dd356dce 100644
+index c80c670f41..4f981c7559 100644
 --- a/src/battle/client/client.c
 +++ b/src/battle/client/client.c
-@@ -5232,6 +5232,63 @@ static BOOL BattleClient_ServerCommandLoop(BattleClient *client, s32 *seq) {
+@@ -3302,7 +3302,17 @@ static void selectItemWork_Init(BattleClient *client) {
+ static void selectItemWork_Reserve(BattleClient *client, u8 index, u16 item) {
+     if (client->bagMode == BATTLE_BAG_MODE_NORMAL && client->clientId == GetPlayerClientID(client->mainModule)) {
+         client->reservedItems[index] = item;
++#if defined(SDK_PORT_3DS)
++        {
++            extern void LiveSyncGame_BeginSuppressBagEvents(void);
++            extern void LiveSyncGame_EndSuppressBagEvents(void);
++            LiveSyncGame_BeginSuppressBagEvents();
++            BattleClient_SubItem(client->mainModule, client->clientId, item);
++            LiveSyncGame_EndSuppressBagEvents();
++        }
++#else
+         BattleClient_SubItem(client->mainModule, client->clientId, item);
++#endif
+     }
+ }
+ 
+@@ -3311,7 +3321,17 @@ static void selectItemWork_Restore(BattleClient *client, u8 index) {
+         u16 item = client->reservedItems[index];
+         if (item != 0) {
+             client->reservedItems[index] = 0;
++#if defined(SDK_PORT_3DS)
++            {
++                extern void LiveSyncGame_BeginSuppressBagEvents(void);
++                extern void LiveSyncGame_EndSuppressBagEvents(void);
++                LiveSyncGame_BeginSuppressBagEvents();
++                BattleClient_AddItem(client->mainModule, client->clientId, item);
++                LiveSyncGame_EndSuppressBagEvents();
++            }
++#else
+             BattleClient_AddItem(client->mainModule, client->clientId, item);
++#endif
+         }
+     }
+ }
+@@ -5232,6 +5252,63 @@ static BOOL BattleClient_ServerCommandLoop(BattleClient *client, s32 *seq) {
              if (client->serverCommand == SC_NONE) {
                  return TRUE;
              }
@@ -544,7 +610,7 @@ index c80c670f41..36dd356dce 100644
              for (i = 0; i < NELEMS(sServerCommandTable); i++) {
                  if (client->serverCommand == sServerCommandTable[i].cmd) {
                      break;
-@@ -6308,6 +6365,12 @@ static BOOL BattleClient_ScExpGain(BattleClient *client, s32 *seq, const u32 *ar
+@@ -6308,6 +6385,12 @@ static BOOL BattleClient_ScExpGain(BattleClient *client, s32 *seq, const u32 *ar
          break;
      case EXP_SEQUENCE_LEVEL_UP:
          BattleMon_RecalcStats(mon);
@@ -1590,16 +1656,18 @@ index 0000000000..d3e0d8ec14
 +#endif /* SDK_PORT_3DS */
 diff --git a/src/system/livesync_game.c b/src/system/livesync_game.c
 new file mode 100644
-index 0000000000..9476a422a4
+index 0000000000..22cf8c5fd0
 --- /dev/null
 +++ b/src/system/livesync_game.c
-@@ -0,0 +1,2180 @@
+@@ -0,0 +1,2484 @@
 +#include "types.h"
 +#if defined(SDK_PORT_3DS)
 +
 +#include <string.h>
 +
 +#include "battle/battle_action.h"
++#include "battle/battle_main.h"
++#include "battle/battle_pokemon_param.h"
 +#include "battle/battle_result.h"
 +#include "battle/server/server_command.h"
 +#include "communication/xtransceiver/local/local_common.h"
@@ -1690,6 +1758,7 @@ index 0000000000..9476a422a4
 +
 +static int sProviderRegistered;
 +static int sSuppressPartyReceive;
++static int sSuppressBagEvents;
 +static uint16_t sLastZone = 0xFFFFu;
 +static uint8_t sShadowInit;
 +static uint16_t sShadowWorks[EVENT_WORK_COUNT];
@@ -1704,6 +1773,7 @@ index 0000000000..9476a422a4
 +static uint32_t sShadowPartyHash;
 +static uint32_t sFrameCounter;
 +static uint8_t sInBattle;
++static uint8_t sBattleTickDiv;
 +static NitroLiveSyncBattleInfo sActiveBattle;
 +static uint32_t sSessionGrottoVisitedMask;
 +static uint32_t sSessionTradeMask;
@@ -1766,6 +1836,9 @@ index 0000000000..9476a422a4
 +    out->pid = PML_PkmGetParam(bp, PKM_PARAM_PID, NULL);
 +    out->shiny = PML_PkmIsRare(bp) ? 1u : 0u;
 +    out->egg = PML_PkmGetParam(bp, PKM_PARAM_IS_EGG, NULL) ? 1u : 0u;
++    out->hiddenAbility = PML_PkmGetParam(bp, PKM_PARAM_HIDDEN_ABILITY, NULL) ? 1u : 0u;
++    out->friendship = (uint8_t)PML_PkmGetParam(bp, PKM_PARAM_HAPPINESS, NULL);
++    out->pokerus = (uint8_t)PML_PkmGetParam(bp, PKM_PARAM_POKERUS, NULL);
 +    out->ball = (uint8_t)PML_PkmGetParam(bp, PKM_PARAM_POKEBALL, NULL);
 +    out->heldItem = (uint16_t)PML_PkmGetParam(bp, PKM_PARAM_ITEM, NULL);
 +    out->ability = (uint16_t)PML_PkmGetParam(bp, PKM_PARAM_ABILITY, NULL);
@@ -1817,6 +1890,146 @@ index 0000000000..9476a422a4
 +    out->level = (uint8_t)PokemonParty_GetParam(pkm, PKM_PARAM_LEVEL, NULL);
 +    out->hp = (uint16_t)PokemonParty_GetParam(pkm, PKM_PARAM_HP, NULL);
 +    out->maxHp = (uint16_t)PokemonParty_GetParam(pkm, PKM_PARAM_MAX_HP, NULL);
++    {
++        u32 st = PokemonParty_GetParam(pkm, PKM_PARAM_STATUS, NULL);
++        out->status = (st <= 5u) ? (uint8_t)st : 0u;
++    }
++    return 1;
++}
++
++static uint8_t ls_bmon_status(const BattleMon *bmon) {
++    u32 i;
++    if (bmon == NULL) {
++        return NITRO_LS_STATUS_NONE;
++    }
++    for (i = 1; i < 6; i++) {
++        if (bmon->core.conditions[i].common.type != BATTLE_CONDITION_TYPE_NONE) {
++            if (i == CONDITION_POISON &&
++                bmon->core.conditions[i].common.turns == BATTLE_CONDITION_BADLY_POISONED_TURNS) {
++                return NITRO_LS_STATUS_TOX;
++            }
++            return (uint8_t)i;
++        }
++    }
++    return NITRO_LS_STATUS_NONE;
++}
++
++static int ls_fill_battle_mon_from_pkm(PartyPkm *pkm, uint8_t slot, int8_t activeSlot, uint8_t isPartner,
++                                       NitroLiveSyncBattleMon *out) {
++    NitroLiveSyncMon base;
++    u32 k;
++
++    memset(out, 0, sizeof(*out));
++    out->activeSlot = activeSlot;
++    out->types[0] = 0xFFu;
++    out->types[1] = 0xFFu;
++    if (pkm == NULL || !ls_fill_party_pkm(pkm, slot, &base)) {
++        return 0;
++    }
++    out->slot = slot;
++    out->species = base.species;
++    out->form = base.form;
++    out->gender = base.gender;
++    out->level = base.level;
++    out->exp = base.exp;
++    out->pid = base.pid;
++    out->shiny = base.shiny;
++    out->ball = base.ball;
++    out->heldItem = base.heldItem;
++    out->ability = base.ability;
++    out->nature = base.nature;
++    out->friendship = base.friendship;
++    out->pokerus = base.pokerus;
++    out->metLocation = base.metLocation;
++    out->hp = base.hp;
++    out->maxHp = base.maxHp;
++    out->status = base.status;
++    out->stats[0] = (uint16_t)PokemonParty_GetParam(pkm, PKM_PARAM_ATTACK, NULL);
++    out->stats[1] = (uint16_t)PokemonParty_GetParam(pkm, PKM_PARAM_DEFENSE, NULL);
++    out->stats[2] = (uint16_t)PokemonParty_GetParam(pkm, PKM_PARAM_SP_ATTACK, NULL);
++    out->stats[3] = (uint16_t)PokemonParty_GetParam(pkm, PKM_PARAM_SP_DEFENSE, NULL);
++    out->stats[4] = (uint16_t)PokemonParty_GetParam(pkm, PKM_PARAM_SPEED, NULL);
++    memcpy(out->ivs, base.ivs, sizeof(out->ivs));
++    memcpy(out->evs, base.evs, sizeof(out->evs));
++    memcpy(out->moves, base.moves, sizeof(out->moves));
++    memcpy(out->pp, base.pp, sizeof(out->pp));
++    for (k = 0; k < 4u; k++) {
++        if (out->moves[k] != 0) {
++            out->maxPp[k] = (uint8_t)PokemonParty_GetParam(pkm, PKM_PARAM_MOVE1_MAX_PP + k, NULL);
++        }
++    }
++    memcpy(out->nickname, base.nickname, sizeof(out->nickname));
++    memcpy(out->otName, base.otName, sizeof(out->otName));
++    if (base.egg) out->flags |= NITRO_LS_BMON_EGG;
++    if (base.hiddenAbility) out->flags |= NITRO_LS_BMON_HIDDEN_ABILITY;
++    if (isPartner) out->flags |= NITRO_LS_BMON_PARTNER;
++    if (PokemonParty_GetParam(pkm, PKM_PARAM_IS_NICKNAMED, NULL)) {
++        out->flags |= NITRO_LS_BMON_NICKNAMED;
++    }
++    return 1;
++}
++
++static int ls_fill_battle_mon(const BattleMon *bmon, uint8_t slot, int8_t activeSlot, uint8_t isPartner,
++                              NitroLiveSyncBattleMon *out) {
++    u32 k;
++
++    if (bmon == NULL) {
++        return 0;
++    }
++    memset(out, 0, sizeof(*out));
++    out->slot = slot;
++    out->activeSlot = activeSlot;
++    out->types[0] = 0xFFu;
++    out->types[1] = 0xFFu;
++
++    if (bmon->core.src != NULL) {
++        ls_fill_battle_mon_from_pkm(bmon->core.src, slot, activeSlot, isPartner, out);
++    } else if (isPartner) {
++        out->flags |= NITRO_LS_BMON_PARTNER;
++    }
++
++    /* Overlay live in-battle state (form/Mega, HP, stats, types, ability, item, moves, PP, status, stages). */
++    out->species = LiveSyncExt_NormalizeSpecies(bmon->core.species);
++    if (out->species == 0) {
++        return 0;
++    }
++    out->form = bmon->form;
++    out->gender = bmon->sex;
++    out->level = bmon->core.level;
++    out->exp = bmon->core.exp;
++    out->hp = bmon->core.hp;
++    out->maxHp = bmon->core.maxHP;
++    out->heldItem = bmon->core.heldItem;
++    out->ability = bmon->ability;
++    out->stats[0] = bmon->attack;
++    out->stats[1] = bmon->defense;
++    out->stats[2] = bmon->specialAttack;
++    out->stats[3] = bmon->specialDefense;
++    out->stats[4] = bmon->speed;
++    out->types[0] = bmon->type1;
++    out->types[1] = bmon->type2;
++    out->status = ls_bmon_status(bmon);
++
++    if (bmon->core.transformed) out->flags |= NITRO_LS_BMON_TRANSFORMED;
++    if (bmon->core.illusion) out->flags |= NITRO_LS_BMON_ILLUSION;
++    if (bmon->core.appeared) out->flags |= NITRO_LS_BMON_APPEARED;
++    if (bmon->substituteHP > 0) out->flags |= NITRO_LS_BMON_SUBSTITUTE;
++
++    if (activeSlot >= 0) {
++        out->stages[0] = (int8_t)(bmon->statStages.attack - 6);
++        out->stages[1] = (int8_t)(bmon->statStages.defense - 6);
++        out->stages[2] = (int8_t)(bmon->statStages.specialAttack - 6);
++        out->stages[3] = (int8_t)(bmon->statStages.specialDefense - 6);
++        out->stages[4] = (int8_t)(bmon->statStages.speed - 6);
++        out->stages[5] = (int8_t)(bmon->statStages.accuracy - 6);
++        out->stages[6] = (int8_t)(bmon->statStages.evasion - 6);
++    }
++
++    for (k = 0; k < 4u; k++) {
++        out->moves[k] = bmon->moves[k].surface.id;
++        out->pp[k] = bmon->moves[k].surface.pp;
++        out->maxPp[k] = bmon->moves[k].surface.maxPP;
++    }
 +    return 1;
 +}
 +
@@ -2127,6 +2340,7 @@ index 0000000000..9476a422a4
 +        if (m->shiny && out->ownedShinyCount < NITRO_LIVESYNC_MAX_OWNED_SHINY) {
 +            out->ownedShinies[out->ownedShinyCount].species = m->species;
 +            out->ownedShinies[out->ownedShinyCount].form = m->form;
++            out->ownedShinies[out->ownedShinyCount].gender = m->gender;
 +            out->ownedShinies[out->ownedShinyCount].box = 0;
 +            out->ownedShinies[out->ownedShinyCount].slot = m->slot;
 +            out->ownedShinyCount++;
@@ -2163,6 +2377,7 @@ index 0000000000..9476a422a4
 +                        if (shiny && out->ownedShinyCount < NITRO_LIVESYNC_MAX_OWNED_SHINY) {
 +                            out->ownedShinies[out->ownedShinyCount].species = natSpecies;
 +                            out->ownedShinies[out->ownedShinyCount].form = form;
++                            out->ownedShinies[out->ownedShinyCount].gender = PML_PkmGetSex(bp);
 +                            out->ownedShinies[out->ownedShinyCount].box = (uint8_t)(b + 1);
 +                            out->ownedShinies[out->ownedShinyCount].slot = slot;
 +                            out->ownedShinyCount++;
@@ -2523,11 +2738,11 @@ index 0000000000..9476a422a4
 +        if (sInBattle) {
 +            ctx.battleKind = sActiveBattle.kind;
 +            ctx.battleStyle = sActiveBattle.style;
-+            ctx.battleOppCount = sActiveBattle.oppCount;
++            ctx.battleOppCount = sActiveBattle.foeCount;
 +            ctx.battleTrainer0 = sActiveBattle.trainers[0];
 +            ctx.battleTrainer1 = sActiveBattle.trainers[1];
-+            if (sActiveBattle.oppCount > 0) {
-+                ctx.battleLeadSpecies = sActiveBattle.opps[0].species;
++            if (sActiveBattle.foeCount > 0) {
++                ctx.battleLeadSpecies = sActiveBattle.foe[0].species;
 +            }
 +        } else if (NitroPort_FieldOverlayLoaded()) {
 +            ls_collect_field_sprites(activeGsys, ctx.playerTileX, ctx.playerTileZ, &ctx);
@@ -3204,7 +3419,14 @@ index 0000000000..9476a422a4
 +                NitroOtelAttr attrs[2];
 +                sShadowStarter = (int8_t)*sp;
 +                if (lsOn) {
-+                    NitroPort_LiveSyncEmitStarter((uint8_t)*sp, kStarterSpecies[*sp]);
++                    PartyPkm *lead = PokemonParty_GetPkm(party, 0);
++                    uint8_t starterGender = 2u;
++                    if (lead != NULL) {
++                        BOOL wasEnc = PokemonParty_DecryptPkm(lead);
++                        starterGender = PokemonParty_GetSex(lead);
++                        PokemonParty_EncryptPkm(lead, wasEnc);
++                    }
++                    NitroPort_LiveSyncEmitStarter((uint8_t)*sp, kStarterSpecies[*sp], starterGender);
 +                }
 +                NitroOtel_AttrInt(&attrs[0], "game.starter.index", (int64_t)*sp);
 +                NitroOtel_AttrInt(&attrs[1], "game.starter.species", (int64_t)kStarterSpecies[*sp]);
@@ -3268,6 +3490,92 @@ index 0000000000..9476a422a4
 +    ls_push_otel_game_context(NULL);
 +}
 +
++static void ls_fill_battle_header(const BattleSetup *setup, NitroLiveSyncBattleInfo *info) {
++    info->kind = (setup->battleType == BTL_TYPE_WILD) ? NITRO_LS_BATTLE_WILD : NITRO_LS_BATTLE_TRAINER;
++    switch (setup->battleStyle) {
++    case BTL_STYLE_DOUBLE: info->style = NITRO_LS_STYLE_DOUBLE; break;
++    case BTL_STYLE_TRIPLE: info->style = NITRO_LS_STYLE_TRIPLE; break;
++    case BTL_STYLE_ROTATION: info->style = NITRO_LS_STYLE_ROTATION; break;
++    default: info->style = NITRO_LS_STYLE_SINGLE; break;
++    }
++    info->zoneId = setup->fieldSituation.env.zoneId;
++    if (setup->trainers[1] != NULL) {
++        info->trainers[0] = (uint16_t)setup->trainers[1]->trainerId;
++    }
++    if (setup->trainers[3] != NULL) {
++        info->trainers[1] = (uint16_t)setup->trainers[3]->trainerId;
++    }
++}
++
++static void ls_capture_battle_from_module(BattleMainModule *mainModule, NitroLiveSyncBattleInfo *info) {
++    static const uint8_t kClientFirstMonId[4] = { 0u, 12u, 6u, 18u };
++    const BattleSetup *setup = mainModule->setup;
++    const BattlePokemonCon *pcon = &mainModule->pokemonCons[0];
++    int8_t activeSlotByMonId[24];
++    u8 playerClient;
++    u8 allyClients[2];
++    u8 foeClients[2];
++    u32 maxPos, pos, c, k;
++
++    memset(info, 0, sizeof(*info));
++    if (setup == NULL) {
++        return;
++    }
++    ls_fill_battle_header(setup, info);
++    if (mainModule->server != NULL) {
++        info->turn = (uint16_t)GetServerTurnCount(mainModule);
++    }
++
++    for (k = 0; k < 24u; k++) {
++        activeSlotByMonId[k] = -1;
++    }
++    maxPos = GetValidPositionMax(mainModule);
++    for (pos = 0; pos <= maxPos && pos < BATTLE_POSITION_MAX; pos++) {
++        u8 cid = mainModule->positionClientIds[pos];
++        if (cid < 4u) {
++            BattleMon *posMon = PokemonCon_GetPositionMonInner(pcon, (u8)pos);
++            if (posMon != NULL && posMon->core.monId < 24u && posMon->core.hp > 0u) {
++                activeSlotByMonId[posMon->core.monId] = (int8_t)(pos >> 1);
++            }
++        }
++    }
++
++    playerClient = mainModule->playerClientId < 4u ? mainModule->playerClientId : 0u;
++    allyClients[0] = playerClient;
++    allyClients[1] = (u8)(playerClient ^ 2u);
++    foeClients[0] = (u8)(playerClient ^ 1u);
++    foeClients[1] = (u8)(playerClient ^ 3u);
++
++    for (c = 0; c < 2u; c++) {
++        u8 cid = allyClients[c];
++        u8 first = kClientFirstMonId[cid];
++        uint8_t isPartner = (c == 1u) ? 1u : 0u;
++        for (k = 0; k < 6u && info->allyCount < NITRO_LIVESYNC_MAX_BATTLE_ALLY; k++) {
++            u8 mid = (u8)(first + k);
++            const BattleMon *bm = pcon->mons[mid];
++            if (bm == NULL) continue;
++            if (ls_fill_battle_mon(bm, info->allyCount, activeSlotByMonId[mid], isPartner,
++                                   &info->ally[info->allyCount])) {
++                info->allyCount++;
++            }
++        }
++    }
++
++    for (c = 0; c < 2u; c++) {
++        u8 cid = foeClients[c];
++        u8 first = kClientFirstMonId[cid];
++        for (k = 0; k < 6u && info->foeCount < NITRO_LIVESYNC_MAX_BATTLE_SIDE; k++) {
++            u8 mid = (u8)(first + k);
++            const BattleMon *bm = pcon->mons[mid];
++            if (bm == NULL) continue;
++            if (ls_fill_battle_mon(bm, info->foeCount, activeSlotByMonId[mid], 0u,
++                                   &info->foe[info->foeCount])) {
++                info->foeCount++;
++            }
++        }
++    }
++}
++
 +void LiveSyncGame_OnBattleStart(const BattleSetup *setup) {
 +    NitroLiveSyncBattleInfo info;
 +    uint16_t leadSp = 0u;
@@ -3277,45 +3585,74 @@ index 0000000000..9476a422a4
 +        return;
 +    }
 +    memset(&info, 0, sizeof(info));
-+    info.kind = (setup->battleType == BTL_TYPE_WILD) ? NITRO_LS_BATTLE_WILD : NITRO_LS_BATTLE_TRAINER;
-+    switch (setup->battleStyle) {
-+    case BTL_STYLE_DOUBLE: info.style = NITRO_LS_STYLE_DOUBLE; break;
-+    case BTL_STYLE_TRIPLE: info.style = NITRO_LS_STYLE_TRIPLE; break;
-+    case BTL_STYLE_ROTATION: info.style = NITRO_LS_STYLE_ROTATION; break;
-+    default: info.style = NITRO_LS_STYLE_SINGLE; break;
-+    }
-+    info.zoneId = setup->fieldSituation.env.zoneId;
-+    if (setup->trainers[1] != NULL) {
-+        info.trainers[0] = (uint16_t)setup->trainers[1]->trainerId;
-+    }
-+    if (setup->trainers[3] != NULL) {
-+        info.trainers[1] = (uint16_t)setup->trainers[3]->trainerId;
++    ls_fill_battle_header(setup, &info);
++    for (pIdx = 0; pIdx <= 2; pIdx += 2) {
++        PokemonParty *ally = setup->party[pIdx];
++        int cnt;
++        if (ally == NULL) continue;
++        cnt = PokemonParty_GetPkmCount(ally);
++        for (i = 0; i < cnt && info.allyCount < NITRO_LIVESYNC_MAX_BATTLE_ALLY; i++) {
++            PartyPkm *m = PokemonParty_GetPkm(ally, (u32)i);
++            if (ls_fill_battle_mon_from_pkm(m, info.allyCount, -1, (pIdx == 2) ? 1u : 0u,
++                                            &info.ally[info.allyCount])) {
++                info.allyCount++;
++            }
++        }
 +    }
 +    for (pIdx = 1; pIdx <= 3; pIdx += 2) {
 +        PokemonParty *opp = setup->party[pIdx];
 +        int cnt;
 +        if (opp == NULL) continue;
 +        cnt = PokemonParty_GetPkmCount(opp);
-+        for (i = 0; i < cnt && info.oppCount < NITRO_LIVESYNC_MAX_BATTLE_OPPS; i++) {
++        for (i = 0; i < cnt && info.foeCount < NITRO_LIVESYNC_MAX_BATTLE_SIDE; i++) {
 +            PartyPkm *m = PokemonParty_GetPkm(opp, (u32)i);
-+            if (m == NULL) continue;
-+            info.opps[info.oppCount].species =
-+                LiveSyncExt_NormalizeSpecies((uint16_t)PokemonParty_GetParam(m, PKM_PARAM_SPECIES, NULL));
-+            info.opps[info.oppCount].form = (uint8_t)PokemonParty_GetParam(m, PKM_PARAM_FORM, NULL);
-+            info.opps[info.oppCount].level = (uint8_t)PokemonParty_GetParam(m, PKM_PARAM_LEVEL, NULL);
-+            info.oppCount++;
++            if (ls_fill_battle_mon_from_pkm(m, info.foeCount, -1, 0u, &info.foe[info.foeCount])) {
++                info.foeCount++;
++            }
 +        }
 +    }
-+    if (info.oppCount > 0u) {
-+        leadSp = info.opps[0].species;
++    if (info.foeCount > 0u) {
++        leadSp = info.foe[0].species;
 +    }
 +    sActiveBattle = info;
 +    sInBattle = 1;
 +    sBattleTurnCount = 0;
++    sBattleTickDiv = 0;
 +    NitroPort_LiveSyncEmitBattleStart(&info);
-+    NitroPort_OtelBattleStart(info.kind, info.style, info.oppCount,
++    NitroPort_OtelBattleStart(info.kind, info.style, info.foeCount,
 +                              info.trainers[0], info.trainers[1], leadSp);
 +    ls_push_otel_game_context(NULL);
++}
++
++void LiveSyncGame_OnBattleReady(BattleMainModule *mainModule) {
++    NitroLiveSyncBattleInfo info;
++
++    if (mainModule == NULL || mainModule->setup == NULL) {
++        return;
++    }
++    ls_capture_battle_from_module(mainModule, &info);
++    sActiveBattle = info;
++    sInBattle = 1;
++    sBattleTickDiv = 0;
++    NitroPort_LiveSyncEmitBattleStart(&info);
++    ls_push_otel_game_context(NULL);
++}
++
++void LiveSyncGame_OnBattleTick(BattleMainModule *mainModule) {
++    NitroLiveSyncBattleInfo cur;
++
++    if (!sInBattle || mainModule == NULL || mainModule->setup == NULL) {
++        return;
++    }
++    if (++sBattleTickDiv < 8u) {
++        return;
++    }
++    sBattleTickDiv = 0;
++    ls_capture_battle_from_module(mainModule, &cur);
++    if (NitroLiveSync_BattleHasDiff(&sActiveBattle, &cur)) {
++        sActiveBattle = cur;
++        NitroPort_LiveSyncEmitBattleUpdate(&cur);
++    }
 +}
 +
 +void LiveSyncGame_OnBattleEnd(const BattleSetup *setup) {
@@ -3403,7 +3740,7 @@ index 0000000000..9476a422a4
 +        NitroOtelAttr attrs[7];
 +        uint16_t zoneId = ls_current_zone(gd);
 +        if (mon.egg) {
-+            NitroPort_LiveSyncEmitEgg(0, slot, mon.species, mon.form, mon.shiny, zoneId);
++            NitroPort_LiveSyncEmitEgg(0, slot, mon.species, mon.form, mon.gender, mon.shiny, zoneId);
 +        } else {
 +            NitroPort_LiveSyncEmitReceiveMon(&mon, NITRO_LS_DEST_PARTY, 0, slot, zoneId);
 +        }
@@ -3478,6 +3815,16 @@ index 0000000000..9476a422a4
 +                            (unsigned)sp, (unsigned)move, srcStr);
 +}
 +
++void LiveSyncGame_BeginSuppressBagEvents(void) {
++    sSuppressBagEvents++;
++}
++
++void LiveSyncGame_EndSuppressBagEvents(void) {
++    if (sSuppressBagEvents > 0) {
++        sSuppressBagEvents--;
++    }
++}
++
 +void LiveSyncGame_OnBagChange(BagSave *bag, u16 item, s32 delta) {
 +    GameData *gd = ls_get_game_data();
 +    PlayerState *ps;
@@ -3485,6 +3832,9 @@ index 0000000000..9476a422a4
 +    u16 zoneId = 0;
 +    u16 total;
 +
++    if (sSuppressBagEvents > 0 || delta == 0) {
++        return;
++    }
 +    if (gd == NULL || bag == NULL || bag != GameData_GetBag(gd) || item == 0) {
 +        return;
 +    }
@@ -3654,6 +4004,9 @@ index 0000000000..9476a422a4
 +    GameData *gd = ls_get_game_data();
 +    NitroOtelAttr attrs[3];
 +    uint16_t species = 0;
++    uint8_t form = 0;
++    uint8_t gender = 2u;
++    uint8_t shiny = 0;
 +    uint16_t zoneId;
 +
 +    if (offerIndex < 24u) {
@@ -3662,10 +4015,13 @@ index 0000000000..9476a422a4
 +    if (receivedPkm != NULL) {
 +        BOOL wasEnc = PokemonParty_DecryptPkm(receivedPkm);
 +        species = LiveSyncExt_NormalizeSpecies((uint16_t)PokemonParty_GetParam(receivedPkm, PKM_PARAM_SPECIES, NULL));
++        form = (uint8_t)PokemonParty_GetParam(receivedPkm, PKM_PARAM_FORM, NULL);
++        gender = PokemonParty_GetSex(receivedPkm);
++        shiny = PokemonParty_IsRare(receivedPkm) ? 1u : 0u;
 +        PokemonParty_EncryptPkm(receivedPkm, wasEnc);
 +    }
 +    zoneId = ls_current_zone(gd);
-+    NitroPort_LiveSyncEmitNpcTrade(offerIndex, species, zoneId);
++    NitroPort_LiveSyncEmitNpcTrade(offerIndex, species, form, gender, shiny, zoneId);
 +    NitroPort_LiveSyncNotifyPartyDirty();
 +    NitroOtel_AttrInt(&attrs[0], "game.trade.offer", (int64_t)offerIndex);
 +    NitroOtel_AttrInt(&attrs[1], "game.pokemon.species", (int64_t)species);
@@ -3700,6 +4056,9 @@ index 0000000000..9476a422a4
 +    GameData *gd = ls_get_game_data();
 +    NitroOtelAttr attrs[4];
 +    uint8_t slot = 0;
++    uint8_t form = 0;
++    uint8_t gender = 2u;
++    uint8_t shiny = 0;
 +    uint16_t fromNorm, toNorm;
 +
 +    if (gd != NULL && pkm != NULL) {
@@ -3712,9 +4071,16 @@ index 0000000000..9476a422a4
 +            }
 +        }
 +    }
++    if (pkm != NULL) {
++        BOOL wasEnc = PokemonParty_DecryptPkm(pkm);
++        form = (uint8_t)PokemonParty_GetParam(pkm, PKM_PARAM_FORM, NULL);
++        gender = PokemonParty_GetSex(pkm);
++        shiny = PokemonParty_IsRare(pkm) ? 1u : 0u;
++        PokemonParty_EncryptPkm(pkm, wasEnc);
++    }
 +    fromNorm = LiveSyncExt_NormalizeSpecies(fromSpecies);
 +    toNorm = LiveSyncExt_NormalizeSpecies(toSpecies);
-+    NitroPort_LiveSyncEmitEvolve(slot, fromNorm, toNorm);
++    NitroPort_LiveSyncEmitEvolve(slot, fromNorm, toNorm, form, gender, shiny);
 +    NitroPort_LiveSyncNotifyPartyDirty();
 +    NitroOtel_AttrStr(&attrs[0], "game.party.event", "evolved");
 +    NitroOtel_AttrInt(&attrs[1], "game.party.slot", (int64_t)slot);
@@ -3729,8 +4095,9 @@ index 0000000000..9476a422a4
 +    GameData *gd = ls_get_game_data();
 +    NitroOtelAttr attrs[5];
 +    uint8_t slot = 0;
++    BOOL wasEnc;
 +    u16 species;
-+    u8 form, shiny;
++    u8 form, gender, shiny;
 +
 +    if (pkm == NULL) {
 +        return;
@@ -3745,10 +4112,13 @@ index 0000000000..9476a422a4
 +            }
 +        }
 +    }
++    wasEnc = PokemonParty_DecryptPkm(pkm);
 +    species = LiveSyncExt_NormalizeSpecies((u16)PokemonParty_GetParam(pkm, PKM_PARAM_SPECIES, NULL));
 +    form = (u8)PokemonParty_GetParam(pkm, PKM_PARAM_FORM, NULL);
++    gender = PokemonParty_GetSex(pkm);
 +    shiny = PokemonParty_IsRare(pkm) ? 1u : 0u;
-+    NitroPort_LiveSyncEmitEgg(1, slot, species, form, shiny, ls_current_zone(gd));
++    PokemonParty_EncryptPkm(pkm, wasEnc);
++    NitroPort_LiveSyncEmitEgg(1, slot, species, form, gender, shiny, ls_current_zone(gd));
 +    NitroPort_LiveSyncNotifyPartyDirty();
 +    NitroOtel_AttrStr(&attrs[0], "game.party.event", "egg_hatched");
 +    NitroOtel_AttrInt(&attrs[1], "game.party.slot", (int64_t)slot);

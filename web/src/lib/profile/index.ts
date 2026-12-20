@@ -19,6 +19,7 @@ export {
   trainerIdFromFlag,
 } from './save-parser';
 export type {
+  LiveBattleMon,
   LiveBattleOpponent,
   LiveBattleState,
   ParsedMon,
@@ -26,6 +27,21 @@ export type {
   SaveParseOptions,
   StoredBox,
 } from './save-parser';
+export {
+  BATTLE_MON_FLAGS,
+  BATTLE_STATUS_LABELS,
+  GENDER_GLYPHS,
+  applyLiveBattleUpdate,
+  decodeBattleMon,
+  formatGenderBadgeHtml,
+  formatGenderChar,
+  formatGenderLabel,
+  formatGenderSuffix,
+  normalizeLiveBattle,
+  normalizeMonGender,
+  normalizeWireMon,
+} from './battle-wire';
+export type { MonGenderCode, MonGenderInput } from './battle-wire';
 
 export {
   CameraMediaProvider,
