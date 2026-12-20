@@ -31,6 +31,10 @@
 #include "system/save_data/save_data_save_control.h"
 
 #include <string.h>
+#ifdef __3DS__
+#include <nitro_port_otel.h>
+extern uint16_t LiveSyncExt_NormalizeSpecies(uint16_t species);
+#endif
 
 #define BB2_OW_ENC_MAX_SLOTS         12u
 #define BB2_OW_ENC_UID_BASE          0xFFE0u
@@ -1362,6 +1366,19 @@ GameEvent *bb2_ow_enc_check_for_event(void *work_ctx, GameSystem *gsys, Field *f
         if (ow_populate_slot(field, &pkm, slot, slotIdx, dir, targetEncType, battleFlags)) {
             sOwAmbient.nextAmbientSpawnTick = prevTick + 7u;
             sOwAmbient.ambientSpawnCount++;
+#ifdef __3DS__
+            {
+                NitroOtelAttr attrs[4];
+                uint16_t sp = LiveSyncExt_NormalizeSpecies(params[0].species);
+                NitroOtel_AttrInt(&attrs[0], "game.pokemon.species", (int64_t)sp);
+                NitroOtel_AttrInt(&attrs[1], "game.pokemon.level", (int64_t)params[0].level);
+                NitroOtel_AttrInt(&attrs[2], "game.zone.id", (int64_t)sOwState.zoneId);
+                NitroOtel_AttrInt(&attrs[3], "game.encounter.type", (int64_t)targetEncType);
+                NitroPort_OtelLogAttrsF(NITRO_OTEL_SEV_TRACE, "game.encounter", attrs, 4u,
+                                        "overworld pokemon spawned species=%u lv=%u zone=%u",
+                                        (unsigned)sp, (unsigned)params[0].level, (unsigned)sOwState.zoneId);
+            }
+#endif
         }
     }
     return NULL;

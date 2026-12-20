@@ -23,6 +23,10 @@
 #include "system/zone/zone_data.h"
 
 #include <stddef.h>
+#ifdef __3DS__
+#include <nitro_port_otel.h>
+extern uint16_t LiveSyncExt_NormalizeSpecies(uint16_t species);
+#endif
 
 /* AL[6] constant table & UTF-16 string addresses (r27 base + dynamic delta for r29.1+) */
 #define AL6_NUZ_STR_48          0x02235184u
@@ -277,6 +281,19 @@ void bb2_nuzlocke_on_wild_battle_start(void *gsys_ptr, void *setup_ptr, bool is_
 
     if (EventWork_FlagGet(ew, flag_id)) {
         sNuzAreaBlocked = !shiny_override;
+#ifdef __3DS__
+        {
+            NitroOtelAttr attrs[3];
+            NitroOtel_AttrInt(&attrs[0], "game.zone.id", (int64_t)setup->fieldSituation.env.zoneId);
+            NitroOtel_AttrBool(&attrs[1], "game.nuzlocke.blocked", sNuzAreaBlocked ? 1 : 0);
+            NitroOtel_AttrBool(&attrs[2], "game.nuzlocke.shiny_override", shiny_override ? 1 : 0);
+            NitroPort_OtelLogAttrsF(NITRO_OTEL_SEV_DEBUG, "game.nuzlocke", attrs, 3u,
+                                    "nuzlocke area encounter %s (zone=%u shiny_override=%u)",
+                                    sNuzAreaBlocked ? "blocked" : "allowed",
+                                    (unsigned)setup->fieldSituation.env.zoneId,
+                                    shiny_override ? 1u : 0u);
+        }
+#endif
         return;
     }
 
@@ -364,7 +381,23 @@ void bb2_nuzlocke_on_battle_return(void *party_ptr)
             PokemonParty_GetParam(pkm, PKM_PARAM_EGG_OR_BAD_EGG, NULL) == 0u &&
             PokemonParty_GetParam(pkm, PKM_PARAM_HP, NULL) == 0u) {
             u32 w = PokemonParty_GetParam(pkm, PKM_PARAM_SPARE_WORD, NULL);
-            PokemonParty_SetParam(pkm, PKM_PARAM_SPARE_WORD, w | 1u);
+            if ((w & 1u) == 0u) {
+                PokemonParty_SetParam(pkm, PKM_PARAM_SPARE_WORD, w | 1u);
+#ifdef __3DS__
+                {
+                    NitroOtelAttr attrs[3];
+                    uint16_t sp = LiveSyncExt_NormalizeSpecies(
+                        (uint16_t)PokemonParty_GetParam(pkm, PKM_PARAM_SPECIES, NULL));
+                    uint8_t lv = (uint8_t)PokemonParty_GetParam(pkm, PKM_PARAM_LEVEL, NULL);
+                    NitroOtel_AttrInt(&attrs[0], "game.party.slot", (int64_t)i);
+                    NitroOtel_AttrInt(&attrs[1], "game.pokemon.species", (int64_t)sp);
+                    NitroOtel_AttrInt(&attrs[2], "game.pokemon.level", (int64_t)lv);
+                    NitroPort_OtelLogAttrsF(NITRO_OTEL_SEV_WARN, "game.nuzlocke", attrs, 3u,
+                                            "nuzlocke pokemon died slot=%u species=%u lv=%u",
+                                            (unsigned)i, (unsigned)sp, (unsigned)lv);
+                }
+#endif
+            }
         }
     }
 }

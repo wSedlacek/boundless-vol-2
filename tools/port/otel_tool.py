@@ -118,6 +118,27 @@ def resolve_bgm_name(bgm_id: int | None) -> str | None:
     return m.get(int(bgm_id), f'BGM_{int(bgm_id)}')
 
 
+def resolve_item_name(item_id: int | None) -> str | None:
+    if item_id is None or int(item_id) <= 0:
+        return None
+    m = load_const_table('items.txt')
+    return m.get(int(item_id), f'ITEM_{int(item_id)}')
+
+
+def resolve_species_name(species_id: int | None) -> str | None:
+    if species_id is None or int(species_id) <= 0:
+        return None
+    m = load_const_table('species.txt')
+    return m.get(int(species_id), f'SPECIES_{int(species_id)}')
+
+
+def resolve_ability_name(ability_id: int | None) -> str | None:
+    if ability_id is None or int(ability_id) <= 0:
+        return None
+    m = load_const_table('abilities.txt')
+    return m.get(int(ability_id), f'ABILITY_{int(ability_id)}')
+
+
 def resolve_sprites_text(raw: str) -> str:
     """Resolve compact sprite tokens ('P0:495,E1:669,T7:18' or 'm0,m12,m45') into human-readable names."""
     if not raw:
@@ -163,6 +184,10 @@ def _enrich_zone_attrs(attrs: dict) -> dict:
         zname = resolve_zone_name(attrs['game.zone.id'])
         if zname:
             attrs['game.zone.name'] = zname
+    if 'game.zone.parent_id' in attrs and 'game.zone.parent_name' not in attrs:
+        zname = resolve_zone_name(attrs['game.zone.parent_id'])
+        if zname:
+            attrs['game.zone.parent_name'] = zname
     if 'game.zone.prev_id' in attrs and 'game.zone.prev_name' not in attrs:
         zname = resolve_zone_name(attrs['game.zone.prev_id'])
         if zname:
@@ -171,10 +196,41 @@ def _enrich_zone_attrs(attrs: dict) -> dict:
         mname = resolve_move_name(attrs['game.battle.move_id'])
         if mname:
             attrs['game.battle.move_name'] = mname
+    if 'game.move.id' in attrs and 'game.move.name' not in attrs:
+        mname = resolve_move_name(attrs['game.move.id'])
+        if mname:
+            attrs['game.move.name'] = mname
+    if 'game.item.id' in attrs and 'game.item.name' not in attrs:
+        iname = resolve_item_name(attrs['game.item.id'])
+        if iname:
+            attrs['game.item.name'] = iname
+    if 'game.battle.item_id' in attrs and 'game.battle.item_name' not in attrs:
+        iname = resolve_item_name(attrs['game.battle.item_id'])
+        if iname:
+            attrs['game.battle.item_name'] = iname
+    if 'game.battle.ability_id' in attrs and 'game.battle.ability_name' not in attrs:
+        aname = resolve_ability_name(attrs['game.battle.ability_id'])
+        if aname:
+            attrs['game.battle.ability_name'] = aname
+    for sp_key, name_key in (
+        ('game.pokemon.species', 'game.pokemon.species_name'),
+        ('game.pokemon.from_species', 'game.pokemon.from_species_name'),
+        ('game.pokemon.to_species', 'game.pokemon.to_species_name'),
+        ('game.battle.lead_species', 'game.battle.lead_species_name'),
+        ('game.starter.species', 'game.starter.species_name'),
+    ):
+        if sp_key in attrs and name_key not in attrs:
+            sname = resolve_species_name(attrs[sp_key])
+            if sname:
+                attrs[name_key] = sname
     if 'audio.bgm.id' in attrs and 'audio.bgm.name' not in attrs:
         bname = resolve_bgm_name(attrs['audio.bgm.id'])
         if bname:
             attrs['audio.bgm.name'] = bname
+    if 'audio.bgm.prev_id' in attrs and 'audio.bgm.prev_name' not in attrs:
+        bname = resolve_bgm_name(attrs['audio.bgm.prev_id'])
+        if bname:
+            attrs['audio.bgm.prev_name'] = bname
     if 'game.battle.sprites' in attrs and 'game.battle.sprites_named' not in attrs:
         attrs['game.battle.sprites_named'] = resolve_sprites_text(str(attrs['game.battle.sprites']))
     if 'field.sprites' in attrs and 'field.sprites_named' not in attrs:
@@ -281,6 +337,9 @@ def parse_otel_telemetry(text: str) -> dict:
     spans: list[dict] = []
     spans_by_name: dict[str, int] = {}
     logs: list[dict] = []
+    logs_by_severity: dict[str, int] = {}
+    logs_by_subsystem: dict[str, int] = {}
+    exemplars: list[dict] = []
     resource: dict = {}
     latest_context: dict = {}
     loc_buckets: dict[tuple, dict] = {}
@@ -307,12 +366,19 @@ def parse_otel_telemetry(text: str) -> dict:
                         'severityNumber': sev,
                         'severityText': sev_text,
                         'subsystem': subsys,
+                        'eventName': str(lr.get('eventName', '')),
+                        'traceId': str(lr.get('traceId', '')),
+                        'spanId': str(lr.get('spanId', '')),
+                        'flags': int(lr.get('flags', 0)),
                         'frame': int(attrs.get('bw2.frame', 0)),
                         'vblank': int(attrs.get('bw2.vblank', 0)),
                         'body': body,
                         'attributes': attrs,
                     }
                     logs.append(entry)
+                    logs_by_severity[sev_text] = logs_by_severity.get(sev_text, 0) + 1
+                    if subsys:
+                        logs_by_subsystem[subsys] = logs_by_subsystem.get(subsys, 0) + 1
                     m_ov = ov_re.search(body)
                     if m_ov:
                         ov = m_ov.group(1)
@@ -376,6 +442,18 @@ def parse_otel_telemetry(text: str) -> dict:
                     if val is None:
                         continue
                     win[mname] = val
+                    for kind_key in ('gauge', 'sum', 'histogram'):
+                        if kind_key in m:
+                            for dp in m[kind_key].get('dataPoints') or ():
+                                for ex in dp.get('exemplars') or ():
+                                    exemplars.append({
+                                        'metric': mname,
+                                        'timeUnixNano': int(ex.get('timeUnixNano', 0)),
+                                        'traceId': str(ex.get('traceId', '')),
+                                        'spanId': str(ex.get('spanId', '')),
+                                        'value': ex.get('asDouble', ex.get('asInt')),
+                                        'attributes': attrs_to_dict(ex.get('filteredAttributes')),
+                                    })
                     if mname == 'bw2.game.frame':
                         frame_num = int(val)
                     elif mname in ('bw2.display.fps', 'bw2.game.fps'):
@@ -496,11 +574,15 @@ def parse_otel_telemetry(text: str) -> dict:
         'fatal_lines': fatal_lines,
         'metric_windows_count': len(metric_windows),
         'logs_count': len(logs),
+        'logs_by_severity': logs_by_severity,
+        'logs_by_subsystem': logs_by_subsystem,
         'spans_count': len(spans),
         'spans_by_name': spans_by_name,
+        'exemplars_count': len(exemplars),
         '_metric_windows': metric_windows,
         '_spans': spans,
         '_logs': logs,
+        '_exemplars': exemplars,
     }
 
 
@@ -525,8 +607,10 @@ def _compact_context(ctx: dict | None) -> dict:
     if not ctx:
         return {}
     keys = (
-        'game.scene', 'game.zone.id', 'game.zone.name',
-        'game.player.x', 'game.player.y', 'game.player.z', 'game.player.move_mode',
+        'game.scene', 'game.zone.id', 'game.zone.name', 'game.zone.parent_id', 'game.zone.parent_name',
+        'game.zone.area_id', 'game.player.x', 'game.player.y', 'game.player.z',
+        'game.player.world_x', 'game.player.world_y', 'game.player.world_z',
+        'game.player.facing', 'game.player.move_mode', 'game.player.on_rail',
         'game.weather', 'game.season', 'game.time_of_day', 'game.clock.time',
         'audio.bgm.id', 'audio.bgm.name',
         'field.actors.visible', 'field.sprites', 'field.sprites_named',
@@ -583,6 +667,8 @@ def find_fps_dips(parsed: dict) -> list[dict]:
             findings.append({
                 'kind': 'span',
                 'name': sp['name'],
+                'traceId': sp['traceId'],
+                'spanId': sp['spanId'],
                 'frame': sp['frame'],
                 'duration_ms': sp['duration_ms'],
                 'status': sp['status_message'],

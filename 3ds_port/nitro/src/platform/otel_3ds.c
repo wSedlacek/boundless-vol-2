@@ -30,7 +30,7 @@
 #define OTEL_SERIAL_BUF_CAP  (48u * 1024u)
 #define OTEL_FILE_IO_BUF_CAP (16u * 1024u)
 #define OTEL_SCOPE_THREADS   12
-#define OTEL_SCOPE_DEPTH     4
+#define OTEL_SCOPE_DEPTH     8
 #define OTEL_THREAD_NAME_SLOTS 16
 
 typedef struct OtelThreadNameSlot {
@@ -81,8 +81,19 @@ static volatile u64 sSdWriteTicks;
 static NitroOtelResource sResource;
 static NitroOtelConfig sConfig;
 static NitroOtelContext sContext;
+static NitroOtelSpanRecord sActiveBattleSpan;
+static int sActiveBattleSpanOpen;
+static NitroOtelSpanRecord sActiveTurnSpan;
+static int sActiveTurnSpanOpen;
 static NitroOtelSpanRecord sActiveMoveSpan;
 static int sActiveMoveSpanOpen;
+static uint16_t sLastLoggedZoneId = 0xFFFFu;
+
+/* Pending OTLP exemplars captured during the current perf metrics window (protected by sLock) */
+static NitroOtelExemplar sPendingGameEx;
+static NitroOtelExemplar sPendingDisplayEx;
+static NitroOtelExemplar sPendingAudioEx;
+static NitroOtelExemplar sPendingSessionEx;
 
 static NitroOtelClockU32Fn sFrameFn;
 static NitroOtelClockU32Fn sVBlankFn;
@@ -767,12 +778,27 @@ static void fill_log_ctx_locked(NitroOtelLogContext *dst)
     }
     dst->valid = 1u;
     dst->inGame = sContext.game.inGame;
+    dst->facing = sContext.game.facing;
+    dst->moveMode = sContext.game.moveMode;
+    dst->onRail = sContext.game.playerOnRail;
     dst->battleActive = sContext.game.battleActive;
     dst->battleMoveActive = sContext.game.battleMoveActive;
     dst->fastForward = sContext.runtime.fastForward;
     dst->zoneId = sContext.game.zoneId;
+    dst->zoneParentId = sContext.game.zoneParentId;
+    dst->zoneAreaId = sContext.game.zoneAreaId;
     dst->weatherId = sContext.game.weatherId;
     dst->battleMoveId = sContext.game.battleMoveId;
+    dst->playerRotation = sContext.game.playerRotation;
+    dst->railComponentId = sContext.game.railComponentId;
+    dst->railFront = sContext.game.railFront;
+    dst->railSide = sContext.game.railSide;
+    dst->tileX = clamp_i16(sContext.game.playerTileX);
+    dst->tileY = clamp_i16(sContext.game.playerTileY);
+    dst->tileZ = clamp_i16(sContext.game.playerTileZ);
+    dst->posX = sContext.game.playerPosX;
+    dst->posY = sContext.game.playerPosY;
+    dst->posZ = sContext.game.playerPosZ;
     copy_str(dst->scene, sizeof(dst->scene), sContext.game.scene[0] ? sContext.game.scene : "boot");
 }
 
@@ -786,7 +812,9 @@ static void fill_span_ctx_locked(NitroOtelSpanContext *dst)
     }
     dst->valid = 1u;
     dst->inGame = sContext.game.inGame;
+    dst->facing = sContext.game.facing;
     dst->moveMode = sContext.game.moveMode;
+    dst->onRail = sContext.game.playerOnRail;
     dst->season = sContext.game.season;
     dst->timeOfDay = sContext.game.timeOfDay;
     dst->clockHour = sContext.game.clockHour;
@@ -809,6 +837,8 @@ static void fill_span_ctx_locked(NitroOtelSpanContext *dst)
     dst->oamEngineB = sContext.runtime.oamEngineBSprites;
     dst->batteryLevel = sContext.runtime.batteryLevel;
     dst->zoneId = sContext.game.zoneId;
+    dst->zoneParentId = sContext.game.zoneParentId;
+    dst->zoneAreaId = sContext.game.zoneAreaId;
     dst->weatherId = sContext.game.weatherId;
     dst->bgmId = sContext.game.bgmId;
     dst->battleMoveId = sContext.game.battleMoveId;
@@ -816,9 +846,16 @@ static void fill_span_ctx_locked(NitroOtelSpanContext *dst)
     if (tenths < 1) tenths = 10;
     if (tenths > 65535) tenths = 65535;
     dst->speedTenths = (uint16_t)tenths;
+    dst->playerRotation = sContext.game.playerRotation;
+    dst->railComponentId = sContext.game.railComponentId;
+    dst->railFront = sContext.game.railFront;
+    dst->railSide = sContext.game.railSide;
     dst->tileX = clamp_i16(sContext.game.playerTileX);
     dst->tileY = clamp_i16(sContext.game.playerTileY);
     dst->tileZ = clamp_i16(sContext.game.playerTileZ);
+    dst->posX = sContext.game.playerPosX;
+    dst->posY = sContext.game.playerPosY;
+    dst->posZ = sContext.game.playerPosZ;
     copy_str(dst->scene, sizeof(dst->scene), sContext.game.scene[0] ? sContext.game.scene : "boot");
     spr = sContext.game.battleActive ? sContext.game.battleSprites : sContext.game.fieldSprites;
     if (spr != NULL && spr[0] != '\0') {
@@ -879,56 +916,771 @@ void NitroPort_OtelUpdateGameContext(const NitroOtelGameContext *gameCtx)
     if (!cur.battleActive && sActiveMoveSpanOpen) {
         NitroPort_OtelBattleMoveEnd();
     }
+    if (!cur.battleActive && sActiveBattleSpanOpen) {
+        NitroPort_OtelBattleEnd("unknown", 0u);
+    }
 
     if (!hadPrev) {
         return;
     }
 
-    if (prev.inGame && cur.inGame && cur.zoneId != prev.zoneId) {
-        NitroOtelSpanRecord sp;
-        NitroPort_OtelSpanInit(&sp, "bw2.context.zone_change", NITRO_OTEL_SPAN_INTERNAL);
-        NitroPort_OtelSpanAttrInt(&sp, "game.zone.prev_id", (int64_t)prev.zoneId);
-        if (cur.overlays[0] != '\0') {
-            NitroPort_OtelSpanAttrStr(&sp, "game.overlays", cur.overlays);
-        }
-        NitroPort_OtelSpanEnd(&sp);
+    if (prev.inGame && cur.inGame && cur.zoneId != prev.zoneId && cur.zoneId != sLastLoggedZoneId) {
+        NitroPort_OtelZoneChange(cur.zoneId, prev.zoneId);
     }
     if (prev.scene[0] != '\0' && cur.scene[0] != '\0' && strcmp(prev.scene, cur.scene) != 0) {
         NitroOtelSpanRecord sp;
+        NitroOtelAttr attrs[3];
+        uint8_t n = 0;
+        char body[96];
         NitroPort_OtelSpanInit(&sp, "bw2.context.scene_change", NITRO_OTEL_SPAN_INTERNAL);
         NitroPort_OtelSpanAttrStr(&sp, "game.scene.prev", prev.scene);
         if (cur.overlays[0] != '\0') {
             NitroPort_OtelSpanAttrStr(&sp, "game.overlays", cur.overlays);
         }
+        NitroPort_OtelScopePush(sp.traceId, sp.spanId);
+        NitroOtel_AttrStr(&attrs[n++], "game.scene", cur.scene);
+        NitroOtel_AttrStr(&attrs[n++], "game.scene.prev", prev.scene);
+        if (cur.overlays[0] != '\0') {
+            NitroOtel_AttrStr(&attrs[n++], "game.overlays", cur.overlays);
+        }
+        _snprintf_r(_REENT, body, sizeof(body), "scene changed %s -> %s", prev.scene, cur.scene);
+        NitroPort_OtelLogAttrs(NITRO_OTEL_SEV_DEBUG, "game.scene", body, attrs, n);
+        NitroPort_OtelScopePop();
         NitroPort_OtelSpanEnd(&sp);
     }
     if (prev.inGame && cur.inGame && cur.weatherId != prev.weatherId) {
         NitroOtelSpanRecord sp;
+        NitroOtelAttr attrs[3];
+        char body[96];
+        const char *prevW = NitroOtel_WeatherName(prev.weatherId);
+        const char *curW = NitroOtel_WeatherName(cur.weatherId);
         NitroPort_OtelSpanInit(&sp, "bw2.context.weather_change", NITRO_OTEL_SPAN_INTERNAL);
-        NitroPort_OtelSpanAttrStr(&sp, "game.weather.prev", NitroOtel_WeatherName(prev.weatherId));
+        NitroPort_OtelSpanAttrStr(&sp, "game.weather.prev", prevW);
         NitroPort_OtelSpanAttrInt(&sp, "game.weather.id", (int64_t)cur.weatherId);
+        NitroPort_OtelScopePush(sp.traceId, sp.spanId);
+        NitroOtel_AttrStr(&attrs[0], "game.weather", curW);
+        NitroOtel_AttrStr(&attrs[1], "game.weather.prev", prevW);
+        NitroOtel_AttrInt(&attrs[2], "game.weather.id", (int64_t)cur.weatherId);
+        _snprintf_r(_REENT, body, sizeof(body), "weather changed %s -> %s", prevW, curW);
+        NitroPort_OtelLogAttrs(NITRO_OTEL_SEV_DEBUG, "game.world", body, attrs, 3u);
+        NitroPort_OtelScopePop();
         NitroPort_OtelSpanEnd(&sp);
     }
-    if (!prev.battleActive && cur.battleActive) {
-        NitroOtelSpanRecord sp;
-        NitroPort_OtelSpanInit(&sp, "bw2.context.battle_start", NITRO_OTEL_SPAN_INTERNAL);
-        NitroPort_OtelSpanAttrInt(&sp, "game.battle.opponent_count", (int64_t)cur.battleOppCount);
-        if (cur.battleTrainer0 != 0u) {
-            NitroPort_OtelSpanAttrInt(&sp, "game.battle.trainer_id", (int64_t)cur.battleTrainer0);
+    if (prev.inGame && cur.inGame && cur.moveMode != prev.moveMode) {
+        NitroOtelAttr attrs[2];
+        char body[80];
+        const char *prevM = NitroOtel_MoveModeName(prev.moveMode);
+        const char *curM = NitroOtel_MoveModeName(cur.moveMode);
+        NitroOtel_AttrStr(&attrs[0], "game.player.move_mode", curM);
+        NitroOtel_AttrStr(&attrs[1], "game.player.move_mode_prev", prevM);
+        _snprintf_r(_REENT, body, sizeof(body), "move mode changed %s -> %s", prevM, curM);
+        NitroPort_OtelLogAttrs(NITRO_OTEL_SEV_DEBUG, "game.world", body, attrs, 2u);
+    }
+    if (prev.inGame && cur.inGame && cur.bgmId != prev.bgmId && cur.bgmId != 0u) {
+        NitroOtelAttr attrs[2];
+        char body[80];
+        NitroOtel_AttrInt(&attrs[0], "audio.bgm.id", (int64_t)cur.bgmId);
+        NitroOtel_AttrInt(&attrs[1], "audio.bgm.prev_id", (int64_t)prev.bgmId);
+        _snprintf_r(_REENT, body, sizeof(body), "bgm changed %u -> %u",
+                    (unsigned)prev.bgmId, (unsigned)cur.bgmId);
+        NitroPort_OtelLogAttrs(NITRO_OTEL_SEV_DEBUG, "audio.bgm", body, attrs, 2u);
+    }
+    if (!prev.battleActive && cur.battleActive && !sActiveBattleSpanOpen) {
+        NitroPort_OtelBattleStart(cur.battleKind, cur.battleStyle, cur.battleOppCount,
+                                  cur.battleTrainer0, cur.battleTrainer1, cur.battleLeadSpecies);
+    } else if (prev.battleActive && !cur.battleActive && sActiveBattleSpanOpen) {
+        NitroPort_OtelBattleEnd("unknown", 0u);
+    }
+}
+
+/* ---- Per-frame Exact Position & Map Telemetry ---- */
+
+static int sPosTracked;
+static uint16_t sPrevPosZone;
+static int32_t sPrevTileX, sPrevTileY, sPrevTileZ;
+static int32_t sPrevPosX, sPrevPosY, sPrevPosZ;
+static uint8_t sPrevFacing;
+static uint8_t sPrevOnRail;
+static uint16_t sPrevRailComp, sPrevRailFront;
+static int16_t sPrevRailSide;
+static int sPosMovingSubtile;
+
+void NitroPort_OtelUpdatePlayerPosition(uint16_t zoneId, uint16_t zoneParentId,
+                                        uint16_t zoneAreaId, uint16_t zonePlaceNameId,
+                                        int32_t posX, int32_t posY, int32_t posZ,
+                                        uint8_t facing, uint16_t rotation, uint8_t moveMode,
+                                        uint8_t onRail, uint16_t railComp,
+                                        uint16_t railFront, int16_t railSide)
+{
+    int32_t tileX = posX >> 16;
+    int32_t tileY = posY >> 16;
+    int32_t tileZ = posZ >> 16;
+    int changed = 0;
+
+    otel_ensure_locks();
+    LightLock_Lock(&sLock);
+    if (!sContext.hasGame || !sContext.game.inGame ||
+        sContext.game.zoneId != zoneId ||
+        sContext.game.zoneParentId != zoneParentId ||
+        sContext.game.zoneAreaId != zoneAreaId ||
+        sContext.game.zonePlaceNameId != zonePlaceNameId ||
+        sContext.game.playerPosX != posX ||
+        sContext.game.playerPosY != posY ||
+        sContext.game.playerPosZ != posZ ||
+        sContext.game.facing != facing ||
+        sContext.game.playerRotation != rotation ||
+        sContext.game.moveMode != moveMode ||
+        sContext.game.playerOnRail != onRail ||
+        sContext.game.railComponentId != railComp ||
+        sContext.game.railFront != railFront ||
+        sContext.game.railSide != railSide) {
+        sContext.hasGame = 1u;
+        sContext.game.inGame = 1u;
+        sContext.game.zoneId = zoneId;
+        sContext.game.zoneParentId = zoneParentId;
+        sContext.game.zoneAreaId = zoneAreaId;
+        sContext.game.zonePlaceNameId = zonePlaceNameId;
+        sContext.game.playerTileX = tileX;
+        sContext.game.playerTileY = tileY;
+        sContext.game.playerTileZ = tileZ;
+        sContext.game.playerPosX = posX;
+        sContext.game.playerPosY = posY;
+        sContext.game.playerPosZ = posZ;
+        sContext.game.facing = facing;
+        sContext.game.playerRotation = rotation;
+        sContext.game.moveMode = moveMode;
+        sContext.game.playerOnRail = onRail;
+        sContext.game.railComponentId = railComp;
+        sContext.game.railFront = railFront;
+        sContext.game.railSide = railSide;
+        changed = 1;
+    }
+    LightLock_Unlock(&sLock);
+
+    if (!sPosTracked || sPrevPosZone != zoneId) {
+        sPosTracked = 1;
+        sPrevPosZone = zoneId;
+        sPrevTileX = tileX;
+        sPrevTileY = tileY;
+        sPrevTileZ = tileZ;
+        sPrevPosX = posX;
+        sPrevPosY = posY;
+        sPrevPosZ = posZ;
+        sPrevFacing = facing;
+        sPrevOnRail = onRail;
+        sPrevRailComp = railComp;
+        sPrevRailFront = railFront;
+        sPrevRailSide = railSide;
+        sPosMovingSubtile = 0;
+        return;
+    }
+
+    if (!changed) {
+        if (sPosMovingSubtile) {
+            /* Player came to rest at an exact sub-tile position */
+            NitroOtelAttr attrs[2];
+            sPosMovingSubtile = 0;
+            NitroOtel_AttrStr(&attrs[0], "game.position.change", "settle");
+            NitroOtel_AttrInt(&attrs[1], "game.player.rotation", (int64_t)rotation);
+            NitroPort_OtelLogAttrsF(NITRO_OTEL_SEV_TRACE, "game.position", attrs, 2u,
+                                    "player settled zone=%u tile=(%ld,%ld,%ld) world=(%.2f,%.2f,%.2f) facing=%s",
+                                    (unsigned)zoneId, (long)tileX, (long)tileY, (long)tileZ,
+                                    (double)posX / 4096.0, (double)posY / 4096.0, (double)posZ / 4096.0,
+                                    NitroOtel_FacingName(facing));
         }
-        if (cur.battleTrainer1 != 0u) {
-            NitroPort_OtelSpanAttrInt(&sp, "game.battle.trainer2_id", (int64_t)cur.battleTrainer1);
+        return;
+    }
+
+    {
+        int tileMoved = (tileX != sPrevTileX || tileY != sPrevTileY || tileZ != sPrevTileZ);
+        int railMoved = (onRail != sPrevOnRail) ||
+                        (onRail && (railComp != sPrevRailComp || railFront != sPrevRailFront || railSide != sPrevRailSide));
+        if (tileMoved || railMoved) {
+            NitroOtelAttr attrs[5];
+            uint8_t n = 0;
+            LightLock_Lock(&sLock);
+            sMetrics.totalPlayerSteps++;
+            LightLock_Unlock(&sLock);
+            NitroOtel_AttrStr(&attrs[n++], "game.position.change", railMoved && !tileMoved ? "rail" : "tile");
+            NitroOtel_AttrInt(&attrs[n++], "game.player.prev_x", (int64_t)sPrevTileX);
+            NitroOtel_AttrInt(&attrs[n++], "game.player.prev_z", (int64_t)sPrevTileZ);
+            NitroOtel_AttrInt(&attrs[n++], "game.player.rotation", (int64_t)rotation);
+            if (zonePlaceNameId != 0u) {
+                NitroOtel_AttrInt(&attrs[n++], "game.zone.place_name_id", (int64_t)zonePlaceNameId);
+            }
+            if (onRail) {
+                NitroPort_OtelLogAttrsF(NITRO_OTEL_SEV_DEBUG, "game.position", attrs, n,
+                                        "player moved zone=%u rail=(%u,%u,%d) tile=(%ld,%ld,%ld) world=(%.2f,%.2f,%.2f) facing=%s mode=%s",
+                                        (unsigned)zoneId, (unsigned)railComp, (unsigned)railFront, (int)railSide,
+                                        (long)tileX, (long)tileY, (long)tileZ,
+                                        (double)posX / 4096.0, (double)posY / 4096.0, (double)posZ / 4096.0,
+                                        NitroOtel_FacingName(facing), NitroOtel_MoveModeName(moveMode));
+            } else {
+                NitroPort_OtelLogAttrsF(NITRO_OTEL_SEV_DEBUG, "game.position", attrs, n,
+                                        "player moved zone=%u tile=(%ld,%ld,%ld) world=(%.2f,%.2f,%.2f) facing=%s mode=%s",
+                                        (unsigned)zoneId, (long)tileX, (long)tileY, (long)tileZ,
+                                        (double)posX / 4096.0, (double)posY / 4096.0, (double)posZ / 4096.0,
+                                        NitroOtel_FacingName(facing), NitroOtel_MoveModeName(moveMode));
+            }
+            sPrevTileX = tileX;
+            sPrevTileY = tileY;
+            sPrevTileZ = tileZ;
+            sPrevOnRail = onRail;
+            sPrevRailComp = railComp;
+            sPrevRailFront = railFront;
+            sPrevRailSide = railSide;
+            sPrevFacing = facing;
+            sPrevPosX = posX;
+            sPrevPosY = posY;
+            sPrevPosZ = posZ;
+            sPosMovingSubtile = 1;
+        } else if (facing != sPrevFacing) {
+            NitroOtelAttr attrs[3];
+            NitroOtel_AttrStr(&attrs[0], "game.position.change", "facing");
+            NitroOtel_AttrStr(&attrs[1], "game.player.prev_facing", NitroOtel_FacingName(sPrevFacing));
+            NitroOtel_AttrInt(&attrs[2], "game.player.rotation", (int64_t)rotation);
+            NitroPort_OtelLogAttrsF(NITRO_OTEL_SEV_TRACE, "game.position", attrs, 3u,
+                                    "player turned zone=%u tile=(%ld,%ld,%ld) world=(%.2f,%.2f,%.2f) facing=%s->%s",
+                                    (unsigned)zoneId, (long)tileX, (long)tileY, (long)tileZ,
+                                    (double)posX / 4096.0, (double)posY / 4096.0, (double)posZ / 4096.0,
+                                    NitroOtel_FacingName(sPrevFacing), NitroOtel_FacingName(facing));
+            sPrevFacing = facing;
+            sPrevPosX = posX;
+            sPrevPosY = posY;
+            sPrevPosZ = posZ;
+        } else if (posX != sPrevPosX || posY != sPrevPosY || posZ != sPrevPosZ) {
+            sPrevPosX = posX;
+            sPrevPosY = posY;
+            sPrevPosZ = posZ;
+            sPosMovingSubtile = 1;
         }
-        if (cur.battleLeadSpecies != 0u) {
-            NitroPort_OtelSpanAttrInt(&sp, "game.battle.lead_species", (int64_t)cur.battleLeadSpecies);
+    }
+}
+
+/* ---- Comprehensive Player Input & Hardware Input Telemetry ---- */
+
+static const char *input_source_name(uint8_t src)
+{
+    switch (src) {
+    case NITRO_OTEL_INPUT_SRC_SCRIPT:     return "script";
+    case NITRO_OTEL_INPUT_SRC_LOWER_MENU: return "lower_menu";
+    default:                              return "physical";
+    }
+}
+
+/* Logical 14-bit digital button mask: bits 0..11 match DS/3DS KEY_A..KEY_Y,
+ * bit 12 = ZL, bit 13 = ZR. */
+static uint32_t build_digital_mask(const NitroOtelInputState *st)
+{
+    uint32_t m = (uint32_t)(st->raw3dsHeld & 0x0FFFu);
+    if (st->source == NITRO_OTEL_INPUT_SRC_SCRIPT) {
+        m |= (uint32_t)(st->dsHeld & 0x0FFFu);
+    }
+    if (st->raw3dsHeld & KEY_ZL) m |= (1u << 12);
+    if (st->raw3dsHeld & KEY_ZR) m |= (1u << 13);
+    return m;
+}
+
+static void format_button_mask(uint32_t mask, char *out, size_t cap)
+{
+    static const char *const kNames[14] = {
+        "A", "B", "SELECT", "START", "DRIGHT", "DLEFT", "DUP", "DDOWN",
+        "R", "L", "X", "Y", "ZL", "ZR"
+    };
+    size_t pos = 0;
+    int i;
+    if (cap == 0) return;
+    out[0] = '\0';
+    for (i = 0; i < 14; i++) {
+        if (mask & (1u << i)) {
+            const char *nm = kNames[i];
+            size_t len = strlen(nm);
+            if (pos > 0 && pos + 1 < cap) {
+                out[pos++] = ',';
+            }
+            if (pos + len >= cap) break;
+            memcpy(out + pos, nm, len);
+            pos += len;
         }
-        NitroPort_OtelSpanEnd(&sp);
-    } else if (prev.battleActive && !cur.battleActive) {
-        NitroOtelSpanRecord sp;
-        NitroPort_OtelSpanInit(&sp, "bw2.context.battle_end", NITRO_OTEL_SPAN_INTERNAL);
-        NitroPort_OtelSpanAttrStr(&sp, "game.battle.kind", NitroOtel_BattleKindName(prev.battleKind));
-        NitroPort_OtelSpanAttrStr(&sp, "game.battle.style", NitroOtel_BattleStyleName(prev.battleStyle));
-        NitroPort_OtelSpanEnd(&sp);
+    }
+    if (pos == 0) {
+        copy_str(out, cap, "none");
+    } else {
+        out[pos] = '\0';
+    }
+}
+
+static const char *analog_direction(int16_t x, int16_t y, int deadzone)
+{
+    int ax = x < 0 ? -x : x;
+    int ay = y < 0 ? -y : y;
+    int sx, sy;
+    if (ax < deadzone && ay < deadzone) return "center";
+    sx = (ax >= deadzone) ? (x > 0 ? 1 : -1) : 0;
+    sy = (ay >= deadzone) ? (y > 0 ? 1 : -1) : 0;
+    if (sy > 0 && sx > 0) return "up_right";
+    if (sy > 0 && sx < 0) return "up_left";
+    if (sy < 0 && sx > 0) return "down_right";
+    if (sy < 0 && sx < 0) return "down_left";
+    if (sy > 0) return "up";
+    if (sy < 0) return "down";
+    if (sx > 0) return "right";
+    return "left";
+}
+
+typedef struct OtelAnalogTracker {
+    int active;
+    int16_t lastX;
+    int16_t lastY;
+    const char *lastDir;
+} OtelAnalogTracker;
+
+static void track_analog(OtelAnalogTracker *tr, const char *stickName, const char *srcName,
+                         int16_t x, int16_t y, int deadzone, double maxAxis)
+{
+    int ax = x < 0 ? -x : x;
+    int ay = y < 0 ? -y : y;
+    int nowActive = (ax >= deadzone || ay >= deadzone);
+    const char *dir = analog_direction(x, y, deadzone);
+
+    if (!nowActive && !tr->active) {
+        return;
+    }
+    if (!tr->active && nowActive) {
+        NitroOtelAttr attrs[8];
+        tr->active = 1;
+        tr->lastX = x;
+        tr->lastY = y;
+        tr->lastDir = dir;
+        NitroOtel_AttrStr(&attrs[0], "input.type", stickName);
+        NitroOtel_AttrStr(&attrs[1], "input.action", "engage");
+        NitroOtel_AttrStr(&attrs[2], "input.source", srcName);
+        NitroOtel_AttrInt(&attrs[3], "input.analog.x", (int64_t)x);
+        NitroOtel_AttrInt(&attrs[4], "input.analog.y", (int64_t)y);
+        NitroOtel_AttrDbl(&attrs[5], "input.analog.norm_x", (double)x / maxAxis);
+        NitroOtel_AttrDbl(&attrs[6], "input.analog.norm_y", (double)y / maxAxis);
+        NitroOtel_AttrStr(&attrs[7], "input.analog.direction", dir);
+        NitroPort_OtelLogAttrsF(NITRO_OTEL_SEV_TRACE, "input.analog", attrs, 8u,
+                                "%s engage (%d,%d) dir=%s", stickName, (int)x, (int)y, dir);
+    } else if (tr->active && !nowActive) {
+        NitroOtelAttr attrs[6];
+        tr->active = 0;
+        tr->lastX = 0;
+        tr->lastY = 0;
+        tr->lastDir = "center";
+        NitroOtel_AttrStr(&attrs[0], "input.type", stickName);
+        NitroOtel_AttrStr(&attrs[1], "input.action", "release");
+        NitroOtel_AttrStr(&attrs[2], "input.source", srcName);
+        NitroOtel_AttrInt(&attrs[3], "input.analog.x", 0);
+        NitroOtel_AttrInt(&attrs[4], "input.analog.y", 0);
+        NitroOtel_AttrStr(&attrs[5], "input.analog.direction", "center");
+        NitroPort_OtelLogAttrsF(NITRO_OTEL_SEV_TRACE, "input.analog", attrs, 6u,
+                                "%s release", stickName);
+    } else {
+        int dx = (int)x - (int)tr->lastX;
+        int dy = (int)y - (int)tr->lastY;
+        if (dx < 0) dx = -dx;
+        if (dy < 0) dy = -dy;
+        if (dir != tr->lastDir || (dx + dy) >= 32) {
+            NitroOtelAttr attrs[8];
+            tr->lastX = x;
+            tr->lastY = y;
+            tr->lastDir = dir;
+            NitroOtel_AttrStr(&attrs[0], "input.type", stickName);
+            NitroOtel_AttrStr(&attrs[1], "input.action", "move");
+            NitroOtel_AttrStr(&attrs[2], "input.source", srcName);
+            NitroOtel_AttrInt(&attrs[3], "input.analog.x", (int64_t)x);
+            NitroOtel_AttrInt(&attrs[4], "input.analog.y", (int64_t)y);
+            NitroOtel_AttrDbl(&attrs[5], "input.analog.norm_x", (double)x / maxAxis);
+            NitroOtel_AttrDbl(&attrs[6], "input.analog.norm_y", (double)y / maxAxis);
+            NitroOtel_AttrStr(&attrs[7], "input.analog.direction", dir);
+            NitroPort_OtelLogAttrsF(NITRO_OTEL_SEV_TRACE, "input.analog", attrs, 8u,
+                                    "%s move (%d,%d) dir=%s", stickName, (int)x, (int)y, dir);
+        }
+    }
+}
+
+static int sInputInit;
+static uint32_t sPrevBtnMask;
+static uint64_t sBtnPressNs[14];
+static uint8_t sPrevTouchDown;
+static uint64_t sTouchStartNs;
+static uint16_t sTouchStartDsX, sTouchStartDsY;
+static uint16_t sTouchLastDsX, sTouchLastDsY;
+static uint16_t sTouchLastRawX, sTouchLastRawY;
+static uint32_t sTouchDragPx;
+static OtelAnalogTracker sCpadTracker;
+static OtelAnalogTracker sCstickTracker;
+static int sPrevSliderValid;
+static float sPrevSlider3d;
+static int sPrevVolumeValid;
+static uint8_t sPrevVolume;
+static int sPrevLidValid;
+static uint8_t sPrevLidClosed;
+
+void NitroPort_OtelRecordInput(const NitroOtelInputState *state)
+{
+    uint32_t curMask, pressed, released;
+    uint64_t nowNs;
+    const char *srcName;
+
+    if (state == NULL) return;
+    otel_ensure_locks();
+    srcName = input_source_name(state->source);
+    curMask = build_digital_mask(state);
+    nowNs = NitroPort_OtelNowUnixNano();
+
+    if (!sInputInit) {
+        sInputInit = 1;
+        sPrevBtnMask = curMask;
+        sPrevTouchDown = state->touchDown ? 1u : 0u;
+        if (state->sliderValid) {
+            sPrevSliderValid = 1;
+            sPrevSlider3d = state->slider3d;
+        }
+        if (state->volumeValid) {
+            sPrevVolumeValid = 1;
+            sPrevVolume = state->volumeLevel;
+        }
+        if (state->lidValid) {
+            sPrevLidValid = 1;
+            sPrevLidClosed = state->lidClosed ? 1u : 0u;
+        }
+        return;
+    }
+
+    /* 1. Digital buttons (DS 12-button pad + 3DS ZL/ZR) */
+    pressed = curMask & ~sPrevBtnMask;
+    released = sPrevBtnMask & ~curMask;
+    if (pressed != 0u) {
+        char pBuf[64], hBuf[64];
+        NitroOtelAttr attrs[6];
+        int i, pCount = 0;
+        for (i = 0; i < 14; i++) {
+            if (pressed & (1u << i)) {
+                sBtnPressNs[i] = nowNs;
+                pCount++;
+            }
+        }
+        LightLock_Lock(&sLock);
+        sMetrics.totalInputButtons += (uint64_t)pCount;
+        LightLock_Unlock(&sLock);
+        format_button_mask(pressed, pBuf, sizeof(pBuf));
+        format_button_mask(curMask, hBuf, sizeof(hBuf));
+        NitroOtel_AttrStr(&attrs[0], "input.type", "button");
+        NitroOtel_AttrStr(&attrs[1], "input.action", "press");
+        NitroOtel_AttrStr(&attrs[2], "input.source", srcName);
+        NitroOtel_AttrStr(&attrs[3], "input.buttons", pBuf);
+        NitroOtel_AttrStr(&attrs[4], "input.held", hBuf);
+        NitroOtel_AttrInt(&attrs[5], "input.mask", (int64_t)curMask);
+        NitroPort_OtelLogAttrsF(NITRO_OTEL_SEV_DEBUG, "input.button", attrs, 6u,
+                                "button press [%s] (held=%s src=%s)", pBuf, hBuf, srcName);
+    }
+    if (released != 0u) {
+        char rBuf[64], hBuf[64];
+        NitroOtelAttr attrs[7];
+        int i;
+        uint64_t maxDurNs = 0;
+        for (i = 0; i < 14; i++) {
+            if ((released & (1u << i)) && sBtnPressNs[i] > 0 && nowNs >= sBtnPressNs[i]) {
+                uint64_t d = nowNs - sBtnPressNs[i];
+                if (d > maxDurNs) maxDurNs = d;
+                sBtnPressNs[i] = 0;
+            }
+        }
+        format_button_mask(released, rBuf, sizeof(rBuf));
+        format_button_mask(curMask, hBuf, sizeof(hBuf));
+        NitroOtel_AttrStr(&attrs[0], "input.type", "button");
+        NitroOtel_AttrStr(&attrs[1], "input.action", "release");
+        NitroOtel_AttrStr(&attrs[2], "input.source", srcName);
+        NitroOtel_AttrStr(&attrs[3], "input.buttons", rBuf);
+        NitroOtel_AttrStr(&attrs[4], "input.held", hBuf);
+        NitroOtel_AttrInt(&attrs[5], "input.mask", (int64_t)curMask);
+        NitroOtel_AttrDbl(&attrs[6], "input.duration_ms", (double)maxDurNs / 1e6);
+        NitroPort_OtelLogAttrsF(NITRO_OTEL_SEV_TRACE, "input.button", attrs, 7u,
+                                "button release [%s] (held=%s dur=%.1fms)",
+                                rBuf, hBuf, (double)maxDurNs / 1e6);
+    }
+    sPrevBtnMask = curMask;
+
+    /* 2. Touchscreen taps, drags & releases (both DS 256x192 & 3DS 320x240 coords) */
+    if (state->touchDown && !sPrevTouchDown) {
+        NitroOtelAttr attrs[8];
+        sPrevTouchDown = 1u;
+        sTouchStartNs = nowNs;
+        sTouchStartDsX = state->touchDsX;
+        sTouchStartDsY = state->touchDsY;
+        sTouchLastDsX = state->touchDsX;
+        sTouchLastDsY = state->touchDsY;
+        sTouchLastRawX = state->touchRawX;
+        sTouchLastRawY = state->touchRawY;
+        sTouchDragPx = 0u;
+        LightLock_Lock(&sLock);
+        sMetrics.totalInputTaps++;
+        LightLock_Unlock(&sLock);
+        NitroOtel_AttrStr(&attrs[0], "input.type", "touch");
+        NitroOtel_AttrStr(&attrs[1], "input.action", "down");
+        NitroOtel_AttrStr(&attrs[2], "input.source", srcName);
+        NitroOtel_AttrInt(&attrs[3], "input.touch.x", (int64_t)state->touchDsX);
+        NitroOtel_AttrInt(&attrs[4], "input.touch.y", (int64_t)state->touchDsY);
+        NitroOtel_AttrInt(&attrs[5], "input.touch.raw_x", (int64_t)state->touchRawX);
+        NitroOtel_AttrInt(&attrs[6], "input.touch.raw_y", (int64_t)state->touchRawY);
+        NitroOtel_AttrBool(&attrs[7], "input.touch.lower_menu", state->lowerMenuTouch ? 1 : 0);
+        NitroPort_OtelLogAttrsF(NITRO_OTEL_SEV_DEBUG, "input.touch", attrs, 8u,
+                                "touch down ds=(%u,%u) raw=(%u,%u) src=%s",
+                                (unsigned)state->touchDsX, (unsigned)state->touchDsY,
+                                (unsigned)state->touchRawX, (unsigned)state->touchRawY, srcName);
+    } else if (state->touchDown && sPrevTouchDown) {
+        int dx = (int)state->touchDsX - (int)sTouchLastDsX;
+        int dy = (int)state->touchDsY - (int)sTouchLastDsY;
+        int dist = (dx < 0 ? -dx : dx) + (dy < 0 ? -dy : dy);
+        if (dist >= 4) {
+            NitroOtelAttr attrs[9];
+            sTouchDragPx += (uint32_t)dist;
+            sTouchLastDsX = state->touchDsX;
+            sTouchLastDsY = state->touchDsY;
+            sTouchLastRawX = state->touchRawX;
+            sTouchLastRawY = state->touchRawY;
+            NitroOtel_AttrStr(&attrs[0], "input.type", "touch");
+            NitroOtel_AttrStr(&attrs[1], "input.action", "move");
+            NitroOtel_AttrStr(&attrs[2], "input.source", srcName);
+            NitroOtel_AttrInt(&attrs[3], "input.touch.x", (int64_t)state->touchDsX);
+            NitroOtel_AttrInt(&attrs[4], "input.touch.y", (int64_t)state->touchDsY);
+            NitroOtel_AttrInt(&attrs[5], "input.touch.raw_x", (int64_t)state->touchRawX);
+            NitroOtel_AttrInt(&attrs[6], "input.touch.raw_y", (int64_t)state->touchRawY);
+            NitroOtel_AttrInt(&attrs[7], "input.touch.dx", (int64_t)dx);
+            NitroOtel_AttrInt(&attrs[8], "input.touch.dy", (int64_t)dy);
+            NitroPort_OtelLogAttrsF(NITRO_OTEL_SEV_TRACE, "input.touch", attrs, 9u,
+                                    "touch move ds=(%u,%u) delta=(%d,%d)",
+                                    (unsigned)state->touchDsX, (unsigned)state->touchDsY, dx, dy);
+        }
+    } else if (!state->touchDown && sPrevTouchDown) {
+        NitroOtelAttr attrs[11];
+        double durMs = (sTouchStartNs > 0 && nowNs >= sTouchStartNs)
+                       ? ((double)(nowNs - sTouchStartNs) / 1e6) : 0.0;
+        sPrevTouchDown = 0u;
+        NitroOtel_AttrStr(&attrs[0], "input.type", "touch");
+        NitroOtel_AttrStr(&attrs[1], "input.action", "up");
+        NitroOtel_AttrStr(&attrs[2], "input.source", srcName);
+        NitroOtel_AttrInt(&attrs[3], "input.touch.x", (int64_t)sTouchLastDsX);
+        NitroOtel_AttrInt(&attrs[4], "input.touch.y", (int64_t)sTouchLastDsY);
+        NitroOtel_AttrInt(&attrs[5], "input.touch.raw_x", (int64_t)sTouchLastRawX);
+        NitroOtel_AttrInt(&attrs[6], "input.touch.raw_y", (int64_t)sTouchLastRawY);
+        NitroOtel_AttrInt(&attrs[7], "input.touch.start_x", (int64_t)sTouchStartDsX);
+        NitroOtel_AttrInt(&attrs[8], "input.touch.start_y", (int64_t)sTouchStartDsY);
+        NitroOtel_AttrDbl(&attrs[9], "input.touch.duration_ms", durMs);
+        NitroOtel_AttrInt(&attrs[10], "input.touch.drag_px", (int64_t)sTouchDragPx);
+        NitroPort_OtelLogAttrsF(NITRO_OTEL_SEV_TRACE, "input.touch", attrs, 11u,
+                                "touch up ds=(%u,%u) dur=%.1fms drag=%lupx",
+                                (unsigned)sTouchLastDsX, (unsigned)sTouchLastDsY,
+                                durMs, (unsigned long)sTouchDragPx);
+    }
+
+    /* 3. Analog Circle Pad & New 3DS C-Stick */
+    if (state->source == NITRO_OTEL_INPUT_SRC_PHYSICAL) {
+        track_analog(&sCpadTracker, "circle_pad", srcName, state->cpadX, state->cpadY, 24, 156.0);
+        track_analog(&sCstickTracker, "c_stick", srcName, state->cstickX, state->cstickY, 24, 146.0);
+    }
+
+    /* 4. Hardware sliders & shell/lid inputs */
+    if (state->sliderValid) {
+        float diff = state->slider3d - sPrevSlider3d;
+        if (diff < 0.0f) diff = -diff;
+        if (!sPrevSliderValid) {
+            sPrevSliderValid = 1;
+            sPrevSlider3d = state->slider3d;
+        } else if (diff >= 0.05f ||
+                   (state->slider3d == 0.0f && sPrevSlider3d != 0.0f) ||
+                   (state->slider3d >= 0.99f && sPrevSlider3d < 0.99f)) {
+            NitroOtelAttr attrs[4];
+            NitroOtel_AttrStr(&attrs[0], "input.type", "slider_3d");
+            NitroOtel_AttrStr(&attrs[1], "input.action", "change");
+            NitroOtel_AttrDbl(&attrs[2], "input.slider.value", (double)state->slider3d);
+            NitroOtel_AttrDbl(&attrs[3], "input.slider.prev_value", (double)sPrevSlider3d);
+            NitroPort_OtelLogAttrsF(NITRO_OTEL_SEV_DEBUG, "input.hardware", attrs, 4u,
+                                    "3d slider changed %.2f -> %.2f",
+                                    (double)sPrevSlider3d, (double)state->slider3d);
+            sPrevSlider3d = state->slider3d;
+        }
+    }
+    if (state->volumeValid) {
+        if (!sPrevVolumeValid) {
+            sPrevVolumeValid = 1;
+            sPrevVolume = state->volumeLevel;
+        } else if (state->volumeLevel != sPrevVolume) {
+            NitroOtelAttr attrs[4];
+            NitroOtel_AttrStr(&attrs[0], "input.type", "volume_slider");
+            NitroOtel_AttrStr(&attrs[1], "input.action", "change");
+            NitroOtel_AttrInt(&attrs[2], "input.volume.level", (int64_t)state->volumeLevel);
+            NitroOtel_AttrInt(&attrs[3], "input.volume.prev_level", (int64_t)sPrevVolume);
+            NitroPort_OtelLogAttrsF(NITRO_OTEL_SEV_DEBUG, "input.hardware", attrs, 4u,
+                                    "volume slider changed %u -> %u",
+                                    (unsigned)sPrevVolume, (unsigned)state->volumeLevel);
+            sPrevVolume = state->volumeLevel;
+        }
+    }
+    if (state->lidValid) {
+        uint8_t closed = state->lidClosed ? 1u : 0u;
+        if (!sPrevLidValid) {
+            sPrevLidValid = 1;
+            sPrevLidClosed = closed;
+        } else if (closed != sPrevLidClosed) {
+            NitroOtelAttr attrs[3];
+            NitroOtel_AttrStr(&attrs[0], "input.type", "lid");
+            NitroOtel_AttrStr(&attrs[1], "input.action", closed ? "close" : "open");
+            NitroOtel_AttrBool(&attrs[2], "input.lid.closed", closed);
+            NitroPort_OtelLogAttrsF(NITRO_OTEL_SEV_INFO, "input.hardware", attrs, 3u,
+                                    "3ds lid %s", closed ? "closed" : "opened");
+            sPrevLidClosed = closed;
+        }
+    }
+}
+
+void NitroPort_OtelZoneChange(uint16_t zoneId, uint16_t prevZoneId)
+{
+    NitroOtelSpanRecord sp;
+    NitroOtelAttr attrs[2];
+    char body[80];
+
+    otel_ensure_locks();
+    sLastLoggedZoneId = zoneId;
+    NitroPort_OtelSpanInit(&sp, "bw2.context.zone_change", NITRO_OTEL_SPAN_INTERNAL);
+    NitroPort_OtelSpanAttrInt(&sp, "game.zone.id", (int64_t)zoneId);
+    NitroPort_OtelSpanAttrInt(&sp, "game.zone.prev_id", (int64_t)prevZoneId);
+    NitroPort_OtelScopePush(sp.traceId, sp.spanId);
+    NitroOtel_AttrInt(&attrs[0], "game.zone.id", (int64_t)zoneId);
+    NitroOtel_AttrInt(&attrs[1], "game.zone.prev_id", (int64_t)prevZoneId);
+    _snprintf_r(_REENT, body, sizeof(body), "zone changed %u -> %u",
+                (unsigned)prevZoneId, (unsigned)zoneId);
+    NitroPort_OtelLogAttrs(NITRO_OTEL_SEV_INFO, "game.zone", body, attrs, 2u);
+    NitroPort_OtelScopePop();
+    NitroPort_OtelSpanEnd(&sp);
+}
+
+void NitroPort_OtelBattleStart(uint8_t kind, uint8_t style, uint8_t oppCount,
+                               uint16_t trainer0, uint16_t trainer1, uint16_t leadSpecies)
+{
+    NitroOtelAttr attrs[7];
+    uint8_t n = 0;
+    char body[128];
+    const char *kindStr = NitroOtel_BattleKindName(kind);
+    const char *styleStr = NitroOtel_BattleStyleName(style);
+
+    otel_ensure_locks();
+    if (sActiveBattleSpanOpen) {
+        NitroPort_OtelBattleEnd("interrupted", 0u);
+    }
+    LightLock_Lock(&sLock);
+    sContext.game.battleActive = 1u;
+    sContext.game.battleKind = kind;
+    sContext.game.battleStyle = style;
+    sContext.game.battleOppCount = oppCount;
+    sContext.game.battleTrainer0 = trainer0;
+    sContext.game.battleTrainer1 = trainer1;
+    sContext.game.battleLeadSpecies = leadSpecies;
+    sContext.hasGame = 1u;
+    LightLock_Unlock(&sLock);
+
+    NitroPort_OtelSpanInit(&sActiveBattleSpan, "bw2.battle", NITRO_OTEL_SPAN_INTERNAL);
+    NitroPort_OtelSpanAttrStr(&sActiveBattleSpan, "game.battle.kind", kindStr);
+    NitroPort_OtelSpanAttrStr(&sActiveBattleSpan, "game.battle.style", styleStr);
+    NitroPort_OtelSpanAttrInt(&sActiveBattleSpan, "game.battle.opponent_count", (int64_t)oppCount);
+    if (trainer0 != 0u) {
+        NitroPort_OtelSpanAttrInt(&sActiveBattleSpan, "game.battle.trainer_id", (int64_t)trainer0);
+    }
+    if (trainer1 != 0u) {
+        NitroPort_OtelSpanAttrInt(&sActiveBattleSpan, "game.battle.trainer2_id", (int64_t)trainer1);
+    }
+    if (leadSpecies != 0u) {
+        NitroPort_OtelSpanAttrInt(&sActiveBattleSpan, "game.battle.lead_species", (int64_t)leadSpecies);
+    }
+    NitroPort_OtelScopePush(sActiveBattleSpan.traceId, sActiveBattleSpan.spanId);
+    sActiveBattleSpanOpen = 1;
+
+    NitroOtel_AttrStr(&attrs[n++], "game.battle.phase", "start");
+    NitroOtel_AttrStr(&attrs[n++], "game.battle.kind", kindStr);
+    NitroOtel_AttrStr(&attrs[n++], "game.battle.style", styleStr);
+    NitroOtel_AttrInt(&attrs[n++], "game.battle.opponent_count", (int64_t)oppCount);
+    if (trainer0 != 0u) NitroOtel_AttrInt(&attrs[n++], "game.battle.trainer_id", (int64_t)trainer0);
+    if (trainer1 != 0u) NitroOtel_AttrInt(&attrs[n++], "game.battle.trainer2_id", (int64_t)trainer1);
+    if (leadSpecies != 0u) NitroOtel_AttrInt(&attrs[n++], "game.battle.lead_species", (int64_t)leadSpecies);
+    _snprintf_r(_REENT, body, sizeof(body),
+                "battle started (%s %s, opps=%u, trainer=%u, lead=%u)",
+                kindStr, styleStr, (unsigned)oppCount, (unsigned)trainer0, (unsigned)leadSpecies);
+    NitroPort_OtelLogAttrs(NITRO_OTEL_SEV_INFO, "battle.lifecycle", body, attrs, n);
+}
+
+void NitroPort_OtelBattleTurnStart(uint32_t turnNumber)
+{
+    NitroOtelAttr attrs[1];
+    char body[64];
+
+    otel_ensure_locks();
+    if (sActiveMoveSpanOpen) {
+        NitroPort_OtelBattleMoveEnd();
+    }
+    if (sActiveTurnSpanOpen) {
+        NitroOtelSpanRecord finished = sActiveTurnSpan;
+        sActiveTurnSpanOpen = 0;
+        NitroPort_OtelScopePop();
+        NitroPort_OtelSpanEnd(&finished);
+    }
+    NitroPort_OtelSpanInit(&sActiveTurnSpan, "bw2.battle.turn", NITRO_OTEL_SPAN_INTERNAL);
+    NitroPort_OtelSpanAttrInt(&sActiveTurnSpan, "game.battle.turn", (int64_t)turnNumber);
+    NitroPort_OtelScopePush(sActiveTurnSpan.traceId, sActiveTurnSpan.spanId);
+    sActiveTurnSpanOpen = 1;
+
+    NitroOtel_AttrInt(&attrs[0], "game.battle.turn", (int64_t)turnNumber);
+    _snprintf_r(_REENT, body, sizeof(body), "battle turn %lu started", (unsigned long)turnNumber);
+    NitroPort_OtelLogAttrs(NITRO_OTEL_SEV_DEBUG, "battle.turn", body, attrs, 1u);
+}
+
+void NitroPort_OtelBattleEnd(const char *resultName, uint32_t turns)
+{
+    const char *resStr = (resultName != NULL && resultName[0] != '\0') ? resultName : "unknown";
+    NitroOtelAttr attrs[5];
+    uint8_t n = 0;
+    char body[128];
+    uint8_t kind, style;
+    uint16_t trainer0;
+
+    otel_ensure_locks();
+    if (sActiveMoveSpanOpen) {
+        NitroPort_OtelBattleMoveEnd();
+    }
+    if (sActiveTurnSpanOpen) {
+        NitroOtelSpanRecord finished = sActiveTurnSpan;
+        sActiveTurnSpanOpen = 0;
+        NitroPort_OtelScopePop();
+        NitroPort_OtelSpanEnd(&finished);
+    }
+
+    LightLock_Lock(&sLock);
+    kind = sContext.game.battleKind;
+    style = sContext.game.battleStyle;
+    trainer0 = sContext.game.battleTrainer0;
+    sContext.game.battleActive = 0u;
+    LightLock_Unlock(&sLock);
+
+    NitroOtel_AttrStr(&attrs[n++], "game.battle.phase", "end");
+    NitroOtel_AttrStr(&attrs[n++], "game.battle.result", resStr);
+    NitroOtel_AttrStr(&attrs[n++], "game.battle.kind", NitroOtel_BattleKindName(kind));
+    NitroOtel_AttrInt(&attrs[n++], "game.battle.turns", (int64_t)turns);
+    if (trainer0 != 0u) {
+        NitroOtel_AttrInt(&attrs[n++], "game.battle.trainer_id", (int64_t)trainer0);
+    }
+    _snprintf_r(_REENT, body, sizeof(body), "battle ended (%s %s, result=%s, turns=%lu)",
+                NitroOtel_BattleKindName(kind), NitroOtel_BattleStyleName(style),
+                resStr, (unsigned long)turns);
+    NitroPort_OtelLogAttrs(NITRO_OTEL_SEV_INFO, "battle.lifecycle", body, attrs, n);
+
+    if (sActiveBattleSpanOpen) {
+        NitroOtelSpanRecord finished = sActiveBattleSpan;
+        sActiveBattleSpanOpen = 0;
+        NitroPort_OtelSpanAttrStr(&finished, "game.battle.result", resStr);
+        NitroPort_OtelSpanAttrInt(&finished, "game.battle.turns", (int64_t)turns);
+        NitroPort_OtelScopePop();
+        NitroPort_OtelSpanEnd(&finished);
     }
 }
 
@@ -956,11 +1708,23 @@ void NitroPort_OtelUpdateSceneFallback(const char *scene, const char *overlays)
 
     if (emitChange) {
         NitroOtelSpanRecord sp;
+        NitroOtelAttr attrs[3];
+        uint8_t n = 0;
+        char body[96];
         NitroPort_OtelSpanInit(&sp, "bw2.context.scene_change", NITRO_OTEL_SPAN_INTERNAL);
         NitroPort_OtelSpanAttrStr(&sp, "game.scene.prev", prevScene);
         if (overlays != NULL && overlays[0] != '\0') {
             NitroPort_OtelSpanAttrStr(&sp, "game.overlays", overlays);
         }
+        NitroPort_OtelScopePush(sp.traceId, sp.spanId);
+        NitroOtel_AttrStr(&attrs[n++], "game.scene", scene);
+        NitroOtel_AttrStr(&attrs[n++], "game.scene.prev", prevScene);
+        if (overlays != NULL && overlays[0] != '\0') {
+            NitroOtel_AttrStr(&attrs[n++], "game.overlays", overlays);
+        }
+        _snprintf_r(_REENT, body, sizeof(body), "scene changed %s -> %s", prevScene, scene);
+        NitroPort_OtelLogAttrs(NITRO_OTEL_SEV_DEBUG, "game.scene", body, attrs, n);
+        NitroPort_OtelScopePop();
         NitroPort_OtelSpanEnd(&sp);
     }
 }
@@ -999,6 +1763,9 @@ void NitroPort_OtelUpdateRuntimeContext(const NitroOtelRuntimeContext *rtCtx)
     }
     if (gfxChanged) {
         NitroOtelSpanRecord sp;
+        NitroOtelAttr attrs[10];
+        uint8_t n = 0;
+        char body[160];
         NitroPort_OtelSpanInit(&sp, "bw2.context.graphics_change", NITRO_OTEL_SPAN_INTERNAL);
         NitroPort_OtelSpanAttrStr(&sp, "gfx.filter_2d", NitroOtel_Filter2dName(rtCtx->filter2d));
         NitroPort_OtelSpanAttrStr(&sp, "gfx.filter_3d", NitroOtel_Filter3dName(rtCtx->filter3d));
@@ -1007,6 +1774,25 @@ void NitroPort_OtelUpdateRuntimeContext(const NitroOtelRuntimeContext *rtCtx)
         NitroPort_OtelSpanAttrBool(&sp, "gfx.outlines", rtCtx->outlines);
         NitroPort_OtelSpanAttrBool(&sp, "gfx.shadows", rtCtx->shadows);
         NitroPort_OtelSpanAttrBool(&sp, "gfx.color_grade", rtCtx->colorGrade);
+        NitroPort_OtelScopePush(sp.traceId, sp.spanId);
+        NitroOtel_AttrBool(&attrs[n++], "gfx.wide", rtCtx->wide);
+        NitroOtel_AttrBool(&attrs[n++], "gfx.wide_800px", rtCtx->wide800);
+        NitroOtel_AttrBool(&attrs[n++], "gfx.fps60", rtCtx->fps60);
+        NitroOtel_AttrBool(&attrs[n++], "gfx.smooth_3d", rtCtx->smooth3d);
+        NitroOtel_AttrBool(&attrs[n++], "gfx.stereo_active", rtCtx->stereoActive);
+        NitroOtel_AttrStr(&attrs[n++], "gfx.filter_2d", NitroOtel_Filter2dName(rtCtx->filter2d));
+        NitroOtel_AttrStr(&attrs[n++], "gfx.filter_3d", NitroOtel_Filter3dName(rtCtx->filter3d));
+        NitroOtel_AttrBool(&attrs[n++], "gfx.outlines", rtCtx->outlines);
+        NitroOtel_AttrBool(&attrs[n++], "gfx.shadows", rtCtx->shadows);
+        NitroOtel_AttrBool(&attrs[n++], "gfx.color_grade", rtCtx->colorGrade);
+        _snprintf_r(_REENT, body, sizeof(body),
+                    "graphics changed: wide=%u fps60=%u smooth3d=%u stereo=%u f2d=%s f3d=%s",
+                    (unsigned)rtCtx->wide, (unsigned)rtCtx->fps60, (unsigned)rtCtx->smooth3d,
+                    (unsigned)rtCtx->stereoActive,
+                    NitroOtel_Filter2dName(rtCtx->filter2d),
+                    NitroOtel_Filter3dName(rtCtx->filter3d));
+        NitroPort_OtelLogAttrs(NITRO_OTEL_SEV_INFO, "options", body, attrs, n);
+        NitroPort_OtelScopePop();
         NitroPort_OtelSpanEnd(&sp);
     }
 }
@@ -1023,15 +1809,37 @@ void NitroPort_OtelBattleSpritesUpdate(uint8_t count, const char *sprites)
 
 void NitroPort_OtelBattleEffectSet(uint16_t effectId)
 {
+    uint16_t prevId;
     otel_ensure_locks();
     LightLock_Lock(&sLock);
+    prevId = sContext.game.battleEffectId;
     sContext.game.battleEffectId = effectId;
     LightLock_Unlock(&sLock);
+
+    if (effectId != 0u && effectId != prevId) {
+        NitroOtelAttr attrs[2];
+        char body[64];
+        NitroOtel_AttrInt(&attrs[0], "game.battle.effect_id", (int64_t)effectId);
+        NitroOtel_AttrStr(&attrs[1], "game.battle.effect_phase", "start");
+        _snprintf_r(_REENT, body, sizeof(body), "battle effect start id=0x%x", (unsigned)effectId);
+        NitroPort_OtelLogAttrs(NITRO_OTEL_SEV_TRACE, "battle.effect", body, attrs, 2u);
+    } else if (effectId == 0u && prevId != 0u) {
+        NitroOtelAttr attrs[2];
+        char body[64];
+        NitroOtel_AttrInt(&attrs[0], "game.battle.effect_id", (int64_t)prevId);
+        NitroOtel_AttrStr(&attrs[1], "game.battle.effect_phase", "end");
+        _snprintf_r(_REENT, body, sizeof(body), "battle effect end id=0x%x", (unsigned)prevId);
+        NitroPort_OtelLogAttrs(NITRO_OTEL_SEV_TRACE, "battle.effect", body, attrs, 2u);
+    }
 }
 
 void NitroPort_OtelBattleMoveStart(uint16_t moveId, uint8_t attackerSlot,
                                    uint8_t targetSlot, uint8_t variant)
 {
+    NitroOtelAttr attrs[5];
+    uint8_t n = 0;
+    char body[96];
+
     otel_ensure_locks();
     if (sActiveMoveSpanOpen) {
         NitroPort_OtelBattleMoveEnd();
@@ -1053,15 +1861,28 @@ void NitroPort_OtelBattleMoveStart(uint16_t moveId, uint8_t attackerSlot,
     }
     NitroPort_OtelScopePush(sActiveMoveSpan.traceId, sActiveMoveSpan.spanId);
     sActiveMoveSpanOpen = 1;
+
+    NitroOtel_AttrStr(&attrs[n++], "game.battle.move_phase", "anim_start");
+    NitroOtel_AttrInt(&attrs[n++], "game.battle.move_id", (int64_t)moveId);
+    NitroOtel_AttrInt(&attrs[n++], "game.battle.move_attacker", (int64_t)attackerSlot);
+    NitroOtel_AttrInt(&attrs[n++], "game.battle.move_target", (int64_t)targetSlot);
+    if (variant != 0u) {
+        NitroOtel_AttrInt(&attrs[n++], "game.battle.move_variant", (int64_t)variant);
+    }
+    _snprintf_r(_REENT, body, sizeof(body), "move animation start move=%u atk=%u tgt=%u var=%u",
+                (unsigned)moveId, (unsigned)attackerSlot, (unsigned)targetSlot, (unsigned)variant);
+    NitroPort_OtelLogAttrs(NITRO_OTEL_SEV_DEBUG, "battle.move", body, attrs, n);
 }
 
 void NitroPort_OtelBattleMoveEnd(void)
 {
     int wasOpen;
+    uint16_t endedMoveId;
     NitroOtelSpanRecord finished;
 
     otel_ensure_locks();
     LightLock_Lock(&sLock);
+    endedMoveId = sContext.game.battleMoveId;
     sContext.game.battleMoveActive = 0u;
     sContext.game.battleMoveId = 0u;
     sContext.game.battleMoveAttacker = 0u;
@@ -1071,6 +1892,12 @@ void NitroPort_OtelBattleMoveEnd(void)
 
     wasOpen = sActiveMoveSpanOpen;
     if (wasOpen) {
+        NitroOtelAttr attrs[2];
+        char body[64];
+        NitroOtel_AttrStr(&attrs[0], "game.battle.move_phase", "anim_end");
+        NitroOtel_AttrInt(&attrs[1], "game.battle.move_id", (int64_t)endedMoveId);
+        _snprintf_r(_REENT, body, sizeof(body), "move animation end move=%u", (unsigned)endedMoveId);
+        NitroPort_OtelLogAttrs(NITRO_OTEL_SEV_TRACE, "battle.move", body, attrs, 2u);
         sActiveMoveSpanOpen = 0;
         NitroPort_OtelScopePop();
         finished = sActiveMoveSpan;
@@ -1110,7 +1937,7 @@ void NitroPort_OtelLogAttrs(uint8_t severity, const char *subsystem, const char 
           : severity;
 
     sink = __atomic_load_n(&sScreenSink, __ATOMIC_ACQUIRE);
-    if (sink != NULL) {
+    if (sink != NULL && sev >= NITRO_OTEL_SEV_INFO) {
         if (subsystem != NULL && subsystem[0] != '\0') {
             char screenBuf[NITRO_OTEL_LOG_BODY_MAX + 32];
             _snprintf_r(_REENT, screenBuf, sizeof(screenBuf), "[%s] %s", subBuf, msg);
@@ -1167,6 +1994,19 @@ void NitroPort_OtelLog(uint8_t severity, const char *subsystem, const char *fmt,
     va_start(args, fmt);
     NitroPort_OtelLogV(severity, subsystem, fmt, args);
     va_end(args);
+}
+
+void NitroPort_OtelLogAttrsF(uint8_t severity, const char *subsystem,
+                             const NitroOtelAttr *attrs, uint8_t attrCount,
+                             const char *fmt, ...)
+{
+    char formatted[NITRO_OTEL_LOG_BODY_MAX];
+    va_list args;
+    if (fmt == NULL) return;
+    va_start(args, fmt);
+    _vsnprintf_r(_REENT, formatted, sizeof(formatted), fmt, args);
+    va_end(args);
+    NitroPort_OtelLogAttrs(severity, subsystem, formatted, attrs, attrCount);
 }
 
 /* -------------------------------------------------------------- OTel Spans */
@@ -1341,6 +2181,35 @@ void NitroPort_OtelSpanEmit(const NitroOtelSpanRecord *span)
         sSpanCount++;
     }
     sMetrics.otelSpansEmitted++;
+
+    /* Capture OTLP exemplar so the next metrics window links directly to this trace/span. */
+    {
+        double durMs = (double)(endNs - span->startTimeUnixNano) / 1000000.0;
+        NitroOtelExemplar *targetEx = NULL;
+        if (strcmp(span->name, "bw2.game.stall") == 0 ||
+            strcmp(span->name, "bw2.port.stall") == 0 ||
+            strcmp(span->name, "bw2.frame.window") == 0) {
+            targetEx = &sPendingGameEx;
+        } else if (strcmp(span->name, "bw2.display.hitch") == 0 ||
+                   strcmp(span->name, "bw2.display.late_3d") == 0 ||
+                   strcmp(span->name, "bw2.gpu.frame") == 0 ||
+                   strcmp(span->name, "bw2.capture.execute") == 0) {
+            targetEx = &sPendingDisplayEx;
+        } else if (strcmp(span->name, "bw2.audio.stream_refill") == 0) {
+            targetEx = &sPendingAudioEx;
+        } else {
+            targetEx = &sPendingSessionEx;
+        }
+        if (targetEx != NULL) {
+            targetEx->valid = 1u;
+            targetEx->isInt = 0u;
+            targetEx->timeUnixNano = endNs;
+            targetEx->dblVal = durMs;
+            targetEx->intVal = 0;
+            memcpy(targetEx->traceId, span->traceId, 16);
+            memcpy(targetEx->spanId, span->spanId, 8);
+        }
+    }
     LightLock_Unlock(&sLock);
 
     sd_signal_or_drain();
@@ -1367,6 +2236,9 @@ void NitroPort_OtelCounterAdd(const char *counterName, uint64_t delta)
     else if (strcmp(counterName, "bw2.hitch.late_3d_count") == 0) sMetrics.totalLate3dHitches += delta;
     else if (strcmp(counterName, "bw2.speed.transitions") == 0) sMetrics.totalSpeedTransitions += delta;
     else if (strcmp(counterName, "bw2.texture.stale_count") == 0) sMetrics.totalTexStale += delta;
+    else if (strcmp(counterName, "bw2.input.button_presses") == 0) sMetrics.totalInputButtons += delta;
+    else if (strcmp(counterName, "bw2.input.touch_taps") == 0) sMetrics.totalInputTaps += delta;
+    else if (strcmp(counterName, "bw2.game.player.steps") == 0) sMetrics.totalPlayerSteps += delta;
     LightLock_Unlock(&sLock);
 }
 
@@ -1394,7 +2266,19 @@ void NitroPort_OtelRecordStreamRefill(int streamId, uint32_t bytes, uint32_t fil
         NitroPort_OtelSpanAttrInt(&sp, "stream.gap_ms", (int64_t)gapMs);
         NitroPort_OtelSpanAttrBool(&sp, "stream.dropped", dropped);
         if (dropped) {
+            NitroOtelAttr attrs[4];
+            char body[96];
             NitroPort_OtelSpanSetStatus(&sp, NITRO_OTEL_STATUS_ERROR, "audio stream refill dropped");
+            NitroPort_OtelScopePush(sp.traceId, sp.spanId);
+            NitroOtel_AttrInt(&attrs[0], "stream.id", streamId);
+            NitroOtel_AttrInt(&attrs[1], "stream.bytes", (int64_t)bytes);
+            NitroOtel_AttrInt(&attrs[2], "stream.fill_ms", (int64_t)fillMs);
+            NitroOtel_AttrInt(&attrs[3], "stream.gap_ms", (int64_t)gapMs);
+            _snprintf_r(_REENT, body, sizeof(body),
+                        "audio stream %d refill dropped (bytes=%lu fill=%lu ms gap=%lu ms)",
+                        streamId, (unsigned long)bytes, (unsigned long)fillMs, (unsigned long)gapMs);
+            NitroPort_OtelLogAttrs(NITRO_OTEL_SEV_WARN, "audio", body, attrs, 4u);
+            NitroPort_OtelScopePop();
         }
         NitroPort_OtelSpanEmit(&sp);
     }
@@ -1414,6 +2298,23 @@ void NitroPort_OtelRecordPerfWindow(const NitroOtelPerfWindow *window)
     sMetrics.timeUnixNano = nowNs;
     sMetrics.perf = *window;
     sMetrics.context = sContext;
+    sMetrics.gameEx = sPendingGameEx;
+    sMetrics.displayEx = sPendingDisplayEx;
+    sMetrics.audioEx = sPendingAudioEx;
+    sMetrics.sessionEx = sPendingSessionEx;
+    if (!sMetrics.sessionEx.valid && (sActiveTurnSpanOpen || sActiveBattleSpanOpen)) {
+        const NitroOtelSpanRecord *act = sActiveTurnSpanOpen ? &sActiveTurnSpan : &sActiveBattleSpan;
+        sMetrics.sessionEx.valid = 1u;
+        sMetrics.sessionEx.isInt = 0u;
+        sMetrics.sessionEx.timeUnixNano = nowNs;
+        sMetrics.sessionEx.dblVal = window->gameFrameMs;
+        memcpy(sMetrics.sessionEx.traceId, act->traceId, 16);
+        memcpy(sMetrics.sessionEx.spanId, act->spanId, 8);
+    }
+    memset(&sPendingGameEx, 0, sizeof(sPendingGameEx));
+    memset(&sPendingDisplayEx, 0, sizeof(sPendingDisplayEx));
+    memset(&sPendingAudioEx, 0, sizeof(sPendingAudioEx));
+    memset(&sPendingSessionEx, 0, sizeof(sPendingSessionEx));
     sMetrics.totalTexConverted += window->texConvertedDelta;
     sMetrics.totalUpperPresentDropped += window->displayUpperPresentDroppedDelta;
     sMetrics.totalScenesDropped += window->displayScenesDroppedDelta;
