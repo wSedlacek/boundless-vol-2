@@ -27,7 +27,7 @@ class ChallengeLoader(unittest.TestCase):
         self.assertIn(payload, bytes(rom.arm9))
         cpu = unicorn.Uc(unicorn.UC_ARCH_ARM, unicorn.UC_MODE_THUMB)
         cpu.mem_map(0x02000000, 0x400000)
-        cpu.mem_write(0x02236780, payload)
+        cpu.mem_write(0x02236880, payload)
         original = 0x02216ab8
         read_archive = 0x0204a940
 

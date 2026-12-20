@@ -1,5 +1,5 @@
 {
-  "commit": "1e285ca10a81d74bcd520bf4caa7ab6b0eb7c3c7",
+  "commit": "214e0f2c6946475c0e2c2f79c186d38c83b0fa8f",
   "excluded": {},
   "files": [
     {
@@ -51,11 +51,11 @@
       "source": "port/libs/dwc_socket_names.txt"
     },
     {
-      "blob": "0e057d50235be0b7bc3515b80a7e9b6b0609e91e",
-      "bytes": 6009,
+      "blob": "6fe8658220bbe4552197acce56c992821976f637",
+      "bytes": 8255,
       "destination": "tools/upstream/banner3d/README.md",
       "mode": "100644",
-      "sha256": "09e77b5a790e1ce3376543a672e4f97e83e0e5d1d9b6c9dc55f051bf71f6bd0f",
+      "sha256": "2b616e751a4234fddb9f74b9128251e4d12f00c7e47594e6cd443bb52e84ddfc",
       "source": "port/tools/banner3d/README.md"
     },
     {
@@ -75,19 +75,19 @@
       "source": "port/tools/banner3d/art/vortex.png"
     },
     {
-      "blob": "e2cd964a0d802a405ab161d4052eb91fab9583cd",
-      "bytes": 5660,
+      "blob": "dbc9f22552dec59ce940fc1f7d7c8bcc4a1cca9f",
+      "bytes": 6187,
       "destination": "tools/upstream/banner3d/bnr.py",
       "mode": "100644",
-      "sha256": "28aafa243613aa70cb6440e67bbe1dc0f52621ddd56308506b4ae8c408e96054",
+      "sha256": "8e7696fb0056b2245b2f3451a313d96c0def3be669895ae15fabe19796d5bbd2",
       "source": "port/tools/banner3d/bnr.py"
     },
     {
-      "blob": "f8ba2c15ee5d744474b549d1e3ccc4d4898c6a99",
-      "bytes": 4433,
+      "blob": "91f1e54b8021eeb7ebe6f722376ffa31e86e3d65",
+      "bytes": 5277,
       "destination": "tools/upstream/banner3d/cia.py",
       "mode": "100644",
-      "sha256": "efcad102b0078a6d3374c09ed8b837a16f925e7807e876579ba84bff9ac5f99b",
+      "sha256": "942faa51d9536b4e11125de55b30300c673cd2055ded1b552a30b225ee5a4dfd",
       "source": "port/tools/banner3d/cia.py"
     },
     {
@@ -131,6 +131,14 @@
       "source": "port/tools/banner3d/dev/make_vortex.py"
     },
     {
+      "blob": "7fb661327d9236ba9bc47f8237ea8ded6eac8757",
+      "bytes": 3974,
+      "destination": "tools/upstream/banner3d/icon.py",
+      "mode": "100644",
+      "sha256": "8fd9210b54060d531494ea00525c74dd1611d2393325a7a3c08b43e455c596ad",
+      "source": "port/tools/banner3d/icon.py"
+    },
+    {
       "blob": "b16e2f12e6e178d94d951b2cf58ec582af022cbb",
       "bytes": 6379,
       "destination": "tools/upstream/banner3d/kyurem_parts.py",
@@ -147,11 +155,11 @@
       "source": "port/tools/banner3d/linalg.py"
     },
     {
-      "blob": "19361786003a309af8496c1c8bbeed8d94e0c52d",
-      "bytes": 5045,
+      "blob": "a66ad3f06f0665e0d01c60592227f0f353bef9fa",
+      "bytes": 7131,
       "destination": "tools/upstream/banner3d/make_banner.py",
       "mode": "100644",
-      "sha256": "d310a3bd3c48d3c3b7e6b0c3dc07ae0d79cf1cf540ec72529227eaf2972be92a",
+      "sha256": "5f4210055a1ca9d4bfb1221efa6a355ff20a3e2f776bd499f774057b307fd544",
       "source": "port/tools/banner3d/make_banner.py"
     },
     {
@@ -323,19 +331,19 @@
       "source": "port/tools/banner3d/pycgfx/main.py"
     },
     {
-      "blob": "8a4d020490f9cff54bba67325dbf1ab42545e65b",
-      "bytes": 2357,
+      "blob": "af3b638ba56e4719f0b5844d0fe1e4d07cfefa76",
+      "bytes": 3946,
       "destination": "tools/upstream/banner3d/rom.py",
       "mode": "100644",
-      "sha256": "b43ff467153f75687d4c97d7d4d09ed1c9ed70d79d0919e75524c48304a9a584",
+      "sha256": "4bfed889bd1ed8060116d0ad64369399b82c5a5c393539224b0481abaa1cdc15",
       "source": "port/tools/banner3d/rom.py"
     },
     {
-      "blob": "2ba91cb93e90c934cfdd8265627fe12f2afd1919",
-      "bytes": 15485,
+      "blob": "92698a52c0ff45ad94fd22ea4932757d1c0f5b28",
+      "bytes": 21744,
       "destination": "tools/upstream/banner3d/scene.py",
       "mode": "100644",
-      "sha256": "3478de8bc2545672eaeed4e4a99fba7aa5da35b17f75bc41f1d6a3738710dc02",
+      "sha256": "7e8499edc857e13ebf49382f648c36c98d38d6b5b2a3dbc723e32066bb79b26a",
       "source": "port/tools/banner3d/scene.py"
     },
     {
@@ -363,19 +371,19 @@
       "source": "port/tools/banner3d/shims/gltflib/__init__.py"
     },
     {
-      "blob": "d24133465d2dd97284bc382f2573da03d6a22e94",
-      "bytes": 7467,
+      "blob": "0997622cb92debe4b03fbfe0da35c62461c03d08",
+      "bytes": 8300,
       "destination": "tools/upstream/banner3d/to_cgfx.py",
       "mode": "100644",
-      "sha256": "20f007b45a81a52ab76829d2510b480d03a41627de176074b5ec5be352341b81",
+      "sha256": "180795c7c7f3c72521d416e04e29d6dd1e2fd242df3b38443053bb10b9c18d03",
       "source": "port/tools/banner3d/to_cgfx.py"
     },
     {
-      "blob": "2c7d84b8126d8f753d7296ee2273d0dd2a77b645",
-      "bytes": 2010,
+      "blob": "e948596b31dfeb4c84017c3f0ff42f647f7c29b4",
+      "bytes": 2234,
       "destination": "tools/upstream/build_cia.sh",
       "mode": "100755",
-      "sha256": "d2f6e28e5f9a07b862aaa63188734f13aae2c0a565bbbef9bff64408a0cff35f",
+      "sha256": "8809253603f81021753fc21ab19bd7041d151744faf61c596e2dcb083d0861b0",
       "source": "port/tools/build_cia.sh"
     },
     {
@@ -427,11 +435,11 @@
       "source": "port/tools/gpushot.py"
     },
     {
-      "blob": "d540506909f9bfb62a4d7d2f089c28d4ec81be9a",
-      "bytes": 8595,
+      "blob": "4f0df29ec1d50b41fdf7be8d83560c8f866121d3",
+      "bytes": 9101,
       "destination": "tools/upstream/gx3d_replay/arm_profile.py",
       "mode": "100644",
-      "sha256": "73e12fd6f2a8c5b06e4df98c879b6830e2d5a8d2b720bac4ac05ef7ba79e2536",
+      "sha256": "bc73cabe9d3d115f4c0f255def8430f31c63e226a9174bf79dab6ae1779ac18d",
       "source": "port/tools/gx3d_replay/arm_profile.py"
     },
     {

@@ -62,29 +62,29 @@
     {
       "id": "bb2_patch_collection",
       "name": "Boundless Black 2 Extra Patch Collection",
-      "version": "1.1.0-r29.1",
+      "version": "1.1.0-r30",
       "author": "mymicrowaveisdry-web",
       "tracking": "submodule",
       "upstream_url": "https://github.com/mymicrowaveisdry-web/boundless-black2-patch-collection",
       "submodule_path": "patches/nds/upstream/bb2-patch-collection",
-      "pinned_commit": "ed518c71e6515e2885b4222cccba2e82a8662b03",
-      "path": "patches/nds/upstream/bb2-patch-collection/patches/v1.1.0/BoundlessCollection-v1.1.0-r29.1-all-in-one.xdelta",
+      "pinned_commit": "01f54be5edc340ea9548453c35a56437faa6dd9d",
+      "path": "patches/nds/upstream/bb2-patch-collection/patches/v1.1.0/BoundlessCollection-v1.1.0-r30-all-in-one.xdelta",
       "format": "xdelta",
-      "sha256": "683cf947d4ccaae70f95344229108ae1abade74dc0c0a56c8fba4f044b47b5dc"
+      "sha256": "e680a9140097411883687ba350befc2f4a761053b77e7ae3d27d2642226017eb"
     },
     {
       "id": "bb2_ost_patch",
       "name": "Boundless Black 2 Complete OST Patch (Trainers & Legendaries)",
-      "version": "V25 (v1.1.0)",
+      "version": "V26 (v1.1.0, Gladion + Johto + -9 STRM)",
       "author": "teezgo",
       "tracking": "submodule",
       "upstream_url": "https://github.com/teezgo/Boundless-Black-2-OST-Patch-Trainers-Legendary",
       "pages_url": "https://teezgo.github.io/Boundless-Black-2-OST-Patch-Trainers-Legendary/",
       "submodule_path": "patches/nds/upstream/bb2-ost-patch",
-      "pinned_commit": "dac3904cfcfce0fc4b984b4d3c8483106cd851a7",
+      "pinned_commit": "3d7411471e63aebc0110419b9aa54d32336dcf58",
       "path": "patches/nds/upstream/bb2-ost-patch/index.html",
       "format": "html-embedded-json",
-      "sha256": "9b5b339f06565afa625c7c4c4ef05e5a6a165b4d1571956e7697a329563d8a64"
+      "sha256": "f2cf4ab6623d0ed2facb2bd23a9c77f264e3fe961a61ced293a45c0f3f5f55c1"
     },
     {
       "id": "bb2_definitive_edition",

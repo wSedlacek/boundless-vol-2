@@ -5,6 +5,7 @@
 #include "battle/client/client.h"
 #include "battle/select/select_party_list_main.h"
 #include "battle/view/view_core.h"
+#include "constants/arc.h"
 #include "constants/battle.h"
 #include "field/player/player_state.h"
 #include "gfl/archive/archive_arc_tool.h"
@@ -40,9 +41,25 @@ u8 bb2_cascade_battle_scan_get_client_id(BattleMainModule *mainModule, BattleCli
     return BattleClient_GetClientId(client);
 }
 
-/* Legacy entrypoints remain for compatibility with the patch stack. Redux PR #47
- * uses the native Boundless battle backgrounds; no external mappings ship. */
-BOOL bb2_cascade_has_3d_backdrops(void) { return FALSE; }
+/* ============================================================================
+ * Feature 2: 3D Animated Battle Backgrounds (Public Definitive Edition Mode)
+ * Auto-detected when a/1/5/1 carries Definitive's 5-file table ([3]=3D, [4]=Classic 2D).
+ * Toggled by the unified 3D BACKDROPS option (BB2_COL_OPT_3D_BACKDROPS_OFF, OFF by default
+ * unless overridden by a local 3D backgrounds build via patches/local/bb2_cascade_3d.c).
+ * Note: bb2_cascade_battle_bg_table_id() and bb2_cascade_resolve_def_3d_bg() live in
+ * bb2_collection.c so local overrides of bb2_cascade.c link with zero extra symbols.
+ * ============================================================================ */
+
+static int8_t sDef3DBgDetected = 0; /* 0=unprobed, -1=absent, 1=present */
+
+BOOL bb2_cascade_has_3d_backdrops(void) {
+    if (sDef3DBgDetected == 0) {
+        u32 count = GFL_ArcSystemGetDataMax(ARCID_BATTLE_BG_DATA);
+        sDef3DBgDetected = (count >= 5u) ? 1 : -1;
+    }
+    return sDef3DBgDetected > 0;
+}
+
 void bb2_cascade_apply_3d_battle_bg(BattleFieldStatus *status, GameData *gameData, u16 zoneId) {
     (void)status; (void)gameData; (void)zoneId;
 }

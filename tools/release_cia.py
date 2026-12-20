@@ -59,10 +59,16 @@ LOCAL_BUILD_ENV_VARS = (
 )
 _TRUTHY_ENV_VALUES = frozenset({"1", "true", "yes", "on"})
 
-# Canonical native-2D battle background NitroFS invariants (Black 2 / BB2 v1.1.0).
-# Cascade 3D battle backgrounds expand a/0/1/1 to 890 files and a/1/5/1[0] to 84*44=3696 bytes.
+# Canonical battle background NitroFS invariants for public releases:
+# - Native 2D (no-3d): a/0/1/1 has 593 files, a/1/5/1[0] is 22*44 = 968 bytes.
+# - Public Definitive Edition 3D BGs (OFF by default): a/0/1/1 has 2221 files,
+#   a/1/5/1 has 5 files ([3]=3D, [4]=Classic 2D) with a/1/5/1[0] still 968 bytes.
+# - Local private Cascade 3D BGs (MUST be rejected): a/0/1/1 has 890 files and
+#   a/1/5/1[0] is 84*44 = 3696 bytes.
 NATIVE_BATTLE_BG_ARC = "a/0/1/1"
 NATIVE_BATTLE_BG_FILE_COUNT = 593
+DEFINITIVE_BATTLE_BG_FILE_COUNT = 2221
+PUBLIC_BATTLE_BG_FILE_COUNTS = frozenset({NATIVE_BATTLE_BG_FILE_COUNT, DEFINITIVE_BATTLE_BG_FILE_COUNT})
 NATIVE_BATTLE_BG_TABLE_ARC = "a/1/5/1"
 NATIVE_BATTLE_BG_TABLE_MEMBER0_BYTES = 22 * 44  # 968 bytes (22 native bgIDs * 44 bytes)
 
@@ -210,16 +216,21 @@ def _read_nds_nitrofs_files(rom_path: Path, wanted_paths: set[str]) -> dict[str,
 
 
 def _assert_native_battle_bg_narcs(bg_arc_bytes: bytes, table_arc_bytes: bytes, source_label: str) -> None:
-    """Assert that a/0/1/1 and a/1/5/1 match native 2D battle backgrounds (zero 3D BG assets)."""
+    """Assert that a/0/1/1 and a/1/5/1 contain only public battle backgrounds (zero local Cascade 3D BG assets)."""
     bg_count, _ = _inspect_narc_bytes(bg_arc_bytes, f"{source_label}:{NATIVE_BATTLE_BG_ARC}")
-    if bg_count != NATIVE_BATTLE_BG_FILE_COUNT:
+    if bg_count not in PUBLIC_BATTLE_BG_FILE_COUNTS:
         raise RuntimeError(
             f"Refusing public release: {source_label} {NATIVE_BATTLE_BG_ARC} has {bg_count} files "
-            f"(expected native 2D count {NATIVE_BATTLE_BG_FILE_COUNT}; local 3D battle backgrounds detected?)"
+            f"(expected public count {sorted(PUBLIC_BATTLE_BG_FILE_COUNTS)}; local 3D battle backgrounds detected?)"
         )
     tbl_count, tbl_entries = _inspect_narc_bytes(table_arc_bytes, f"{source_label}:{NATIVE_BATTLE_BG_TABLE_ARC}")
     if tbl_count < 1:
         raise RuntimeError(f"Refusing public release: {source_label} {NATIVE_BATTLE_BG_TABLE_ARC} is empty")
+    if bg_count == DEFINITIVE_BATTLE_BG_FILE_COUNT and tbl_count != 5:
+        raise RuntimeError(
+            f"Refusing public release: {source_label} {NATIVE_BATTLE_BG_TABLE_ARC} has {tbl_count} files "
+            f"(expected 5 for public Definitive 3D backgrounds)"
+        )
     m0_start, m0_end = tbl_entries[0]
     m0_size = m0_end - m0_start
     if m0_size != NATIVE_BATTLE_BG_TABLE_MEMBER0_BYTES:

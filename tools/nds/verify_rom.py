@@ -18,7 +18,8 @@ from tools.nds.build_patch import (
     blz_decompress, decode_thumb_bl, encode_thumb_bl, encode_thumb_safe_jump,
     encode_thumb_r3_veneer, build_dex_preevo_table, crc16_modbus,
     load_payload_symbols, build_ow_encounters_blobs, build_definitive_moves_al8,
-    remap_def_move_addr, load_ost_patch_data, extract_autoloads,
+    remap_def_move_addr, load_ost_patch_data, build_ost_pwt, build_ost_sdat, extract_autoloads,
+    DEF_OV168_BG_START, DEF_OV168_BG_END, DEF_OV168_BG_LOAD_BL,
     ABILITY_DESC_UPDATES, INTRO_BW1_TEXT_UPDATES, KEY_SYSTEM_UNLOCK_TEXT_UPDATES,
     START_MENU_TEXT_UPDATES, patch_gen5_text_table,
     SELECT_MENU_TEXT_ENTRIES, WII_MENU_TEXT_ENTRIES,
@@ -50,21 +51,25 @@ def main():
                         help='Verify all 27 Layer 2 Redux data NARCs in addition to Layer 1 Base Enhanced')
     parser.add_argument('--rom', default=None,
                         help='ROM path to verify (default: roms/boundless_black2_enhanced.nds, or build/nds/boundless_black2_enhanced_3d.nds with BOUNDLESS_LOCAL_EXTENSION)')
+    parser.add_argument('--no-3d-bgs', action='store_true',
+                        help='Verify a --no-3d-bgs build (native BB2 a/0/1/1 & a/1/5/1, 3D backdrop flags zeroed)')
     args = parser.parse_args()
     from tools.nds.local_extensions import validate_payload_configuration
     from tools.workspace import find_boundless_black2
     validate_payload_configuration()
     with_redux = args.with_redux
-    include_3d_bgs = bool(os.environ.get("BOUNDLESS_LOCAL_EXTENSION"))
+    has_local_ext = bool(os.environ.get("BOUNDLESS_LOCAL_EXTENSION"))
+    bg_mode = 'local' if (has_local_ext and not args.no_3d_bgs) else ('none' if args.no_3d_bgs else 'definitive')
     enh_path = args.rom or (
-        'build/nds/boundless_black2_enhanced_3d.nds' if include_3d_bgs
-        else 'roms/boundless_black2_enhanced.nds'
+        'build/nds/boundless_black2_enhanced_3d.nds' if has_local_ext
+        else ('roms/boundless_black2_enhanced_no3d.nds' if args.no_3d_bgs
+              else 'roms/boundless_black2_enhanced.nds')
     )
     def_moves_base = DEF_MOVES_BASE
     bb2_found = find_boundless_black2()
     assert bb2_found is not None, 'Missing roms/boundless_black2.nds. Run `make base-roms` first.'
     bb_path = str(bb2_found)
-    print(f'=== Verifying {enh_path} (with_redux={with_redux}, 3d_bgs={include_3d_bgs}) ===')
+    print(f'=== Verifying {enh_path} (with_redux={with_redux}, 3d_bgs={bg_mode}) ===')
 
     # 1. Raw NDS header checks
     new_arm9i_off = TWL_ORIG_ARM9I_OFF + TWL_SHIFT_DELTA
@@ -274,7 +279,12 @@ def main():
     assert al4_addr + len(al4_data) == 0x02222164
     assert al6_addr == COL_AL6_ADDR and len(al6_data) == COL_AL6_SIZE
     assert al7_addr == PAYLOAD_ADDR and al7_addr + len(al7_data) == OW_NEW_BSS_BASE and al7_bss == OW_BSS_SIZE
-    assert bytes(al7_data[:len(payload_bin)]) == payload_bin
+    exp_payload = bytearray(payload_bin)
+    opt_def_off = syms['BB2_DEFAULT_OPT_FLAGS'] - PAYLOAD_ADDR
+    assert struct.unpack_from('<I', exp_payload, opt_def_off)[0] == 0x1F00
+    if bg_mode == 'local':
+        struct.pack_into('<I', exp_payload, opt_def_off, 0x1700)
+    assert bytes(al7_data[:len(exp_payload)]) == bytes(exp_payload)
     al7_ow6_off = OW_NEW_AL6_BASE - PAYLOAD_ADDR
     al7_ow7_off = OW_NEW_AL7_BASE - PAYLOAD_ADDR
     assert bytes(al7_data[al7_ow6_off : al7_ow6_off + len(expected_ow_al6)]) == expected_ow_al6
@@ -325,7 +335,7 @@ def main():
         ov140_ext = bytearray(of.read())
     if len(ov140_ext) % 4:
         ov140_ext.extend(b'\x00' * (4 - (len(ov140_ext) % 4)))
-    if not include_3d_bgs:
+    if bg_mode == 'none':
         ov_flag_off = syms['OV140_HAS_3D_BACKDROPS'] - 0x0219F314
         assert struct.unpack_from('<I', ov140_ext, ov_flag_off)[0] == 1
         struct.pack_into('<I', ov140_ext, ov_flag_off, 0)
@@ -425,6 +435,15 @@ def main():
                 d_col.extend(bytes(bss_c) + ai_vm)
             if oid == 140:
                 d_col.extend(ov140_ext)
+            if oid == 168 and bg_mode == 'definitive':
+                _, _, _, _, _, _, fid_d168, cf_d168 = struct.unpack_from('<8I', tbl_def, off)
+                raw_d168 = bytes(r_def.files[fid_d168])
+                d_def168 = blz_decompress(raw_d168) if ((cf_d168 >> 24) & 1) else raw_d168
+                lo = DEF_OV168_BG_START - ram
+                hi = DEF_OV168_BG_END - ram
+                d_col[lo:hi] = d_def168[lo:hi]
+                bl_off = DEF_OV168_BG_LOAD_BL - ram
+                d_col[bl_off : bl_off + 4] = encode_thumb_bl(DEF_OV168_BG_LOAD_BL, syms['Hook_Def3DBg_LoadTable'])
             if oid == 302:
                 d_col.extend(pokedex_ext)
             assert len(d_enh) == len(d_col) == rsz
@@ -456,21 +475,27 @@ def main():
     en_cnt = sum(len(v) for v in entry_map.values())
     ptr_cnt = sum(len(v) for v in ptr_hook_map.values())
     bp_cnt = sum(len(v) for v in byte_patch_map.values())
-    print(f'[PASS] All {len(LAYER1_FEATURES)} Layer 1 features verified ({bl_cnt} BL, {en_cnt} Entry, {ptr_cnt} Ptr, {bp_cnt} Byte patches + OST OV36 + Definitive OV167 + Collection r29.1 overlays); 0 unintended diffs across all 344 overlays')
+    print(f'[PASS] All {len(LAYER1_FEATURES)} Layer 1 features verified ({bl_cnt} BL, {en_cnt} Entry, {ptr_cnt} Ptr, {bp_cnt} Byte patches + OST OV36 + Definitive OV167/OV168 + Collection r30 overlays); 0 unintended diffs across all 344 overlays')
 
     # Verify native AI scripts and expected background assets.
     for name in ('a/1/6/9',):
         assert r_enh.getFileByName(name) == r_col.getFileByName(name), name
     from tools.nds.local_extensions import load_local_extension
-    if include_3d_bgs:
+    if bg_mode == 'local':
         original_backgrounds = {name: r_col.getFileByName(name) for name in ('a/0/1/1', 'a/1/5/1')}
         load_local_extension().apply(r_col)
-    for name in ('a/0/1/1', 'a/1/5/1'):
-        assert r_enh.getFileByName(name) == r_col.getFileByName(name), name
-    if include_3d_bgs:
+        for name in ('a/0/1/1', 'a/1/5/1'):
+            assert r_enh.getFileByName(name) == r_col.getFileByName(name), name
         for name, raw in original_backgrounds.items():
             r_col.setFileByName(name, raw)
-    print('[PASS] Native AI and battle background assets verified')
+    elif bg_mode == 'definitive':
+        for name in ('a/0/1/1', 'a/1/5/1'):
+            assert r_enh.getFileByName(name) == r_def.getFileByName(name), name
+        assert ndspy.narc.NARC(r_enh.getFileByName('a/0/1/4')).files == ndspy.narc.NARC(r_col.getFileByName('a/0/1/4')).files, 'a/0/1/4 subfile mismatch'
+    else:
+        for name in ('a/0/1/1', 'a/1/5/1'):
+            assert r_enh.getFileByName(name) == r_col.getFileByName(name), name
+    print(f'[PASS] Native AI and battle background assets verified (mode={bg_mode})')
 
     # 6. NitroFS integrity
     def list_files(folder, prefix=''):
@@ -491,7 +516,9 @@ def main():
         'a/1/5/1', 'a/1/5/7', 'a/1/6/8', 'a/2/4/7',
         'a/2/8/2', 'a/2/8/3', 'a/2/9/6', 'swan_sound_data.sdat',
     ]
-    if not include_3d_bgs:
+    if bg_mode == 'definitive':
+        expected_changed = sorted(set(expected_changed) | {'a/0/1/4'})
+    elif bg_mode == 'none':
         expected_changed = [fn for fn in expected_changed if fn not in ('a/0/1/1', 'a/1/5/1')]
     if with_redux:
         expected_changed = sorted(set(expected_changed) | {
@@ -1368,8 +1395,9 @@ def main():
     )
     print(f'[PASS] Pokédex live data invariants verified (50-entry Egg-form table matches a/2/9/6[58], SCN1 Mega table valid, Mew {mew_std}+{mew_ext}=206 TMs/HMs <= MAX_TM_MOVES=224)!')
 
-    assert hashlib.sha256(bytes(r_enh.files[f_enh['a/2/4/7']])).hexdigest() == ost_c['newPWTHash']
-    assert hashlib.sha256(bytes(r_enh.files[f_enh['swan_sound_data.sdat']])).hexdigest() == ost_v11['sound']['hash']
+    assert bytes(r_enh.files[f_enh['a/2/4/7']]) == build_ost_pwt(ost_c)
+    exp_sdat = build_ost_sdat(bytes(r_bb.files[f_bb['swan_sound_data.sdat']]), ost_c, quiet=True)
+    assert hashlib.sha256(bytes(r_enh.files[f_enh['swan_sound_data.sdat']])).hexdigest() == hashlib.sha256(exp_sdat).hexdigest()
     print(f'[PASS] NitroFS integrity: ONLY {len(changed_vs_col)} expected files modified (Definitive moves/TMs, 3D BGs, AI, OST verified; 0 non-move Definitive leaks; all {len(f_enh) - len(changed_vs_col)} other Collection files 100% intact!)')
     print('\nALL VERIFICATION CHECKS PASSED!')
 

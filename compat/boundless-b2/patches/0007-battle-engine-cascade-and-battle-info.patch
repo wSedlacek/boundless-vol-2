@@ -4029,16 +4029,54 @@ index 96c5134169..dd7e55ba97 100644
  #include "battle/battle_main.h"
  #include "battle/battle_pokemon_param.h"
  #include "battle/view/view_ball_gauge.h"
-@@ -43,6 +45,8 @@
+@@ -43,6 +45,9 @@
  #include "system/player/player_my_status.h"
  #include "system/sound/sound_system.h"
  #include "system/ui/ui_palette_anim.h"
 +#include "bb2_battle_info.h"
++#include "bb2_cascade.h"
 +#include "bb2_collection.h"
  #include "system/zone/zone_field_light_status.h"
  
  // Built by BattleViewEffect_Create (swan's name), 0x34 bytes, copied into the work by the init
-@@ -388,6 +392,7 @@ void BattleViewEffect_Exit(void) {
+@@ -316,22 +321,32 @@ void BattleViewEffect_Init(BattleViewEffectSetup *setup, Font *font, HeapID heap
+         BattleViewMultiCellSprite_SetShadows(sBattleViewEffect->multiCellSprite, 1);
+     }
+ 
+-    bgData = GFL_ArcSystemReadHeapNew(ARCID_BATTLE_BG_DATA, 0, HEAPID_TAIL(sBattleViewEffect->heapId));
++    u32 bgTableId = bb2_cascade_battle_bg_table_id();
++    u32 bgTableLen = GFL_ArcSystemGetDataLength(ARCID_BATTLE_BG_DATA, bgTableId);
++    bgData = GFL_ArcSystemReadHeapNew(ARCID_BATTLE_BG_DATA, bgTableId, HEAPID_TAIL(sBattleViewEffect->heapId));
+     season = 0;
+     if (bgData[setup->fieldEnv.bgType].seasonal * 2) {
+         season = setup->fieldEnv.season;
+     }
++    u8 stageId = bgData[setup->fieldEnv.bgType].stageIds[setup->fieldEnv.terrain];
++    u8 fieldId = bgData[setup->fieldEnv.bgType].fieldIds[setup->fieldEnv.terrain];
++    u8 fieldSeason = season;
++    if (bgTableId != 0u) {
++        bb2_cascade_resolve_def_3d_bg(bgData, bgTableLen, setup->mainModule, setup->battleStyle, setup->battleType,
++                                      setup->fieldEnv.bgType, setup->fieldEnv.terrain, setup->fieldEnv.zoneId,
++                                      setup->fieldEnv.season, setup->studioMode, &fieldId, &fieldSeason, &stageId);
++    }
+     sBattleViewEffect->stage =
+-        BattleViewStage_Create(setup->battleStyle, bgData[setup->fieldEnv.bgType].stageIds[setup->fieldEnv.terrain],
++        BattleViewStage_Create(setup->battleStyle, stageId,
+                                season, heapId, setup->studioMode);
+     if (sBattleViewEffect->setup.mainModule != NULL) {
+         sBattleViewEffect->field = BattleViewField_Create(
+             BattleSetup_IsBattleType(sBattleViewEffect->setup.mainModule, BATTLE_SETUP_FLAG_MESSAGE_IDLE_EFFECTS),
+-            bgData[setup->fieldEnv.bgType].fieldIds[setup->fieldEnv.terrain], season, heapId, setup->studioMode,
++            fieldId, fieldSeason, heapId, setup->studioMode,
+             setup->studioField, setup->alternateFieldVariant);
+     } else {
+         sBattleViewEffect->field =
+-            BattleViewField_Create(FALSE, bgData[setup->fieldEnv.bgType].fieldIds[setup->fieldEnv.terrain], season,
++            BattleViewField_Create(FALSE, fieldId, fieldSeason,
+                                    heapId, setup->studioMode, setup->studioField, setup->alternateFieldVariant);
+     }
+     if (bgData[setup->fieldEnv.bgType].light) {
+@@ -388,6 +403,7 @@ void BattleViewEffect_Exit(void) {
          BattleViewField_Delete(sBattleViewEffect->field);
          BattleViewCamera_Delete(sBattleViewEffect->camera);
          BattleViewCellActor_Delete(sBattleViewEffect->cellActor);

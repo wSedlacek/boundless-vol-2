@@ -27,6 +27,7 @@ import shutil
 import struct
 import subprocess
 import sys
+import zlib
 from pathlib import Path
 import ndspy.rom
 import ndspy.narc
@@ -1441,30 +1442,240 @@ def build_definitive_moves_al8(segs_def: list, def_moves_base: int = DEF_MOVES_B
 
 
 def load_ost_patch_data() -> dict:
-    """Parse the embedded JSON data payload C from patches/nds/upstream/bb2-ost-patch/index.html."""
+    """Parse the embedded JSON data payloads from patches/nds/upstream/bb2-ost-patch/index.html.
+
+    Handles the multi-version OST format (deflate-compressed sharedAudio() tail,
+    GLADIO SSEQ 1292 bank, Johto Gym Leaders SSEQ 2439, and 9-STRM removal chain).
+    Resolves ost_c['v11']['arm'] / ['newArmHash'] through musicArms -> testArms -> cleanArms.
+    """
     with open(OST_HTML_PATH, 'r', encoding='utf-8') as f:
         html = f.read()
-    m = re.search(r'const C=(\{[\s\S]*?\});\s*const \$=', html)
-    assert m, f'Could not parse OST patch JSON from {OST_HTML_PATH}'
-    return json.loads(m.group(1))
+    script = html[html.rfind('<script>'):]
+    dec = json.JSONDecoder()
+
+    def raw_json_after(marker: str, start: int = 0):
+        idx = script.index(marker, start) + len(marker)
+        return dec.raw_decode(script, idx)
+
+    ost_c, _ = raw_json_after('const C=')
+
+    # Multi-version OST extensions (Gladion + Johto + 9-STRM removal + sharedAudio)
+    if 'const GLADIO=' in script:
+        gi = script.index('const GLADIO=') + len('const GLADIO=')
+        gj = script.index(';\nfunction gladioPWT', gi)
+        gladio_raw = re.sub(r'(\{|,)\s*([a-zA-Z_]\w*)\s*:', r'\1"\2":', script[gi:gj])
+        ost_c['_gladio'] = json.loads(gladio_raw)
+
+        ce_start = script.index('const CURRENT_ENGINE = (() => {')
+        ce_c, _ = raw_json_after('const C=', ce_start)
+        ost_c['_shared_data'] = ce_c['data']
+        m_splices = re.search(r'for\(const \[offset,dest,size\] of (\[\[.*?\]\])\)', script)
+        assert m_splices, f'Could not parse sharedAudio splice table from {OST_HTML_PATH}'
+        ost_c['_shared_splices'] = json.loads(m_splices.group(1))
+
+        music_arms, _ = raw_json_after('const musicArms=')
+        test_arms, _ = raw_json_after('const testArms=')
+        removals, rem_end = raw_json_after('const removals=')
+        clean_arms, _ = raw_json_after('cleanArms=', rem_end)
+        ost_c['_removals'] = removals
+
+        # Walk the v11 ARM9 patch chain: v11 -> musicArms (Johto+Gladion) -> testArms -> cleanArms (-9 STRMs)
+        k0 = ost_c['v11']['newArmHash']
+        assert k0 in music_arms, f'v11 ARM9 {k0} missing from musicArms'
+        k1, _ = music_arms[k0]
+        assert k1 in test_arms, f'musicArms {k1} missing from testArms'
+        k2, _ = test_arms[k1]
+        assert k2 in clean_arms, f'testArms {k2} missing from cleanArms'
+        k3, arm3_b64 = clean_arms[k2]
+        ost_c['v11']['arm'] = arm3_b64
+        ost_c['v11']['newArmHash'] = k3
+
+    return ost_c
 
 
-def build_ost_sdat(old_sdat: bytes, ost_c: dict) -> bytes:
-    """Rebuild and deduplicate swan_sound_data.sdat for BB2 v1.1.0 using OST patch's v11 manifest."""
+def build_ost_pwt(ost_c: dict) -> bytes:
+    """Build verified a/2/4/7 (PWT music table) with Gladion (1292) & Johto Gym Leaders (2439)."""
+    orig_pwt = base64.b64decode(ost_c['pwt'])
+    assert hashlib.sha256(orig_pwt).hexdigest() == ost_c['newPWTHash']
+    pwt = bytearray(orig_pwt)
+    assert pwt[:4] == b'NARC' and len(pwt) == 3500
+    gladio = ost_c.get('_gladio')
+    if gladio is not None:
+        o = 60 + 16 * gladio['pwt']
+        assert struct.unpack_from('<HHHH', pwt, o) == (17, 8388, 10, 65280), 'Unexpected Gladion PWT entry'
+        struct.pack_into('<H', pwt, o + 10, gladio['id'])
+        # Johto Gym Leaders (entries 27..34 -> SSEQ 2439)
+        for i in range(27, 35):
+            t = 60 + 16 * i
+            assert struct.unpack_from('<H', pwt, t + 2)[0] == 232 + i
+            assert struct.unpack_from('<H', pwt, t + 10)[0] == 1247
+            struct.pack_into('<H', pwt, t + 10, 2439)
+    return bytes(pwt)
+
+
+def _apply_ost_gladio_sdat(old: bytes, gladio: dict) -> bytes:
+    """Append Gladion's dedicated SSEQ/SBNK/SWAR (ID 1292) to compacted SDAT."""
+    fo, po, io = struct.unpack_from('<I', old, 32)[0], struct.unpack_from('<I', old, 40)[0], struct.unpack_from('<I', old, 24)[0]
+    start = po + 16
+    meta = old[:start]
+    n = struct.unpack_from('<I', meta, fo + 8)[0]
+    gid = gladio['id']
+    assert meta[:4] == b'SDAT' and struct.unpack_from('<I', meta, 8)[0] == len(old)
+    assert meta[io + 60 : io + 64] == b'B2CT' and fo + 12 + n * 16 <= po and n + 3 < 65535
+
+    def table(k: int) -> int:
+        return io + struct.unpack_from('<I', meta, io + 8 + 4 * k)[0]
+
+    seq = io + 72 + (gid - 996) * 12
+    bank = table(2) + 8 + (gid - 309) * 12
+    wave = table(3) + 8 + (gid - 309) * 4
+    assert seq + 12 <= table(1) and bank + 12 <= table(3) and wave + 4 <= table(4)
+    assert struct.unpack_from('<I', meta, seq)[0] == 0xFFFFFFFF
+    assert struct.unpack_from('<I', meta, bank)[0] == 0xFFFFFFFF
+    assert struct.unpack_from('<I', meta, wave)[0] == 0xFFFFFFFF
+
+    assets = [base64.b64decode(a['data']) for a in gladio['assets']]
+    for k, a in enumerate(assets):
+        assert len(a) == gladio['assets'][k]['size']
+        assert hashlib.sha256(a).hexdigest() == gladio['assets'][k]['hash']
+
+    shift = 64
+    newpo = po + shift
+    M = bytearray(start + shift)
+    M[:po] = meta[:po]
+    M[newpo : newpo + (start - po)] = meta[po:start]
+    for k in range(n):
+        a, sz = struct.unpack_from('<II', meta, fo + 12 + k * 16)
+        if sz:
+            assert a >= start and a + sz <= len(old)
+            struct.pack_into('<I', M, fo + 12 + k * 16, a + shift)
+    struct.pack_into('<I', M, fo + 4, struct.unpack_from('<I', meta, fo + 4)[0] + shift)
+    struct.pack_into('<I', M, fo + 8, n + 3)
+    struct.pack_into('<I', M, 36, struct.unpack_from('<I', meta, 36)[0] + shift)
+    struct.pack_into('<I', M, 40, newpo)
+    struct.pack_into('<HHH6B', M, seq, n, 0, gid, 108, 30, 64, 0, 0, 0)
+    struct.pack_into('<HHHHHH', M, bank, n + 1, 0, gid, 65535, 65535, 65535)
+    struct.pack_into('<HH', M, wave, n + 2, 0)
+
+    parts = [M, old[start:]]
+    pos = len(old) + shift
+    for k, a in enumerate(assets):
+        dst = (pos + 31) & ~31
+        struct.pack_into('<II', M, fo + 12 + (n + k) * 16, dst, len(a))
+        if dst > pos:
+            parts.append(bytes(dst - pos))
+        parts.append(a)
+        pos = dst + len(a)
+    end = (pos + 31) & ~31
+    if end > pos:
+        parts.append(bytes(end - pos))
+    struct.pack_into('<I', M, 8, end)
+    struct.pack_into('<I', M, 44, end - newpo)
+    struct.pack_into('<I', M, newpo + 4, end - newpo)
+    struct.pack_into('<I', M, newpo + 8, n + 3)
+    out = b''.join(parts)
+    assert len(out) == end
+    return out
+
+
+def _remove_ost_strms(old: bytes, removals: list) -> bytes:
+    """Strip the 9 redundant STRM tracks replaced by SSEQs from SDAT."""
+    sy, io, fo, po = struct.unpack_from('<I', old, 16)[0], struct.unpack_from('<I', old, 24)[0], struct.unpack_from('<I', old, 32)[0], struct.unpack_from('<I', old, 40)[0]
+    assert old[:4] == b'SDAT' and struct.unpack_from('<I', old, 8)[0] == len(old) and po < 2_000_000
+    meta = bytearray(old[: po + 16])
+    q = io + struct.unpack_from('<I', meta, io + 36)[0]
+    names = sy + struct.unpack_from('<I', meta, sy + 36)[0]
+    n = struct.unpack_from('<I', meta, fo + 8)[0]
+
+    def rec(i: int) -> int:
+        return fo + 12 + 16 * i
+
+    def stream(i: int) -> int:
+        return io + struct.unpack_from('<I', meta, q + 4 + 4 * i)[0]
+
+    drop = set()
+    cuts = []
+    removal_ids = {r[0] for r in removals}
+    for sid, seq, digest in removals:
+        fid = struct.unpack_from('<H', meta, stream(sid))[0]
+        r = rec(fid)
+        x, length = struct.unpack_from('<II', meta, r)
+        assert fid < n and x >= len(meta) and x + length <= len(old)
+        assert hashlib.sha256(old[x : x + length]).hexdigest() == digest, f'Unexpected STRM {sid}'
+        target = struct.unpack_from('<H', meta, io + 72 + 12 * (seq - 996))[0]
+        sa = struct.unpack_from('<I', meta, rec(target))[0]
+        assert target < n and old[sa : sa + 4] == b'SSEQ', f'Missing SSEQ {seq}'
+        drop.add(fid)
+        cuts.append((x, x + (length // 32) * 32, x + length))
+
+    assert len(drop) == 9 and struct.unpack_from('<I', meta, q)[0] == 39 and struct.unpack_from('<I', meta, names)[0] == 39
+    for i in range(39):
+        if i in removal_ids:
+            struct.pack_into('<I', meta, stream(i), 0)
+            struct.pack_into('<I', meta, q + 4 + i * 4, 0)
+            struct.pack_into('<I', meta, names + 4 + i * 4, 0)
+        else:
+            assert struct.unpack_from('<H', meta, stream(i))[0] not in drop
+
+    cuts.sort(key=lambda c: c[0])
+    parts = [meta]
+    cur = len(meta)
+    saved = 0
+    for x, y, z in cuts:
+        assert cur <= x
+        parts.append(old[cur:x])
+        if z > y:
+            parts.append(bytes(z - y))
+        cur = z
+        saved += y - x
+    parts.append(old[cur:])
+
+    for i in range(n):
+        r = rec(i)
+        x, length = struct.unpack_from('<II', meta, r)
+        if i in drop:
+            meta[r : r + 16] = bytes(16)
+            continue
+        if not length:
+            continue
+        shift = 0
+        for lo, y, z in cuts:
+            assert x + length <= lo or x >= z
+            if x >= z:
+                shift += y - lo
+        struct.pack_into('<I', meta, r, x - shift)
+
+    for off in (8, 44, po + 4):
+        struct.pack_into('<I', meta, off, struct.unpack_from('<I', meta, off)[0] - saved)
+    out = b''.join(parts)
+    assert len(out) == len(old) - saved
+    return out
+
+
+def build_ost_sdat(old_sdat: bytes, ost_c: dict, *, quiet: bool = False) -> bytes:
+    """Rebuild and deduplicate swan_sound_data.sdat for BB2 v1.1.0 using OST patch's v11 manifest,
+    plus Gladion (SSEQ 1292) and 9-STRM removal when present."""
     v11_s = ost_c['v11']['sound']
     sh = hashlib.sha256(old_sdat).hexdigest()
     assert sh == v11_s['oldHash'], f'Unrecognized v1.1.0 source SDAT SHA-256: {sh}'
     meta = base64.b64decode(v11_s['meta'])
-    tail = base64.b64decode(ost_c['tail'])
+    if '_shared_data' in ost_c:
+        source = zlib.decompress(base64.b64decode(ost_c['_shared_data']))
+        tail_ba = bytearray(zlib.decompress(base64.b64decode(ost_c['tail'])))
+        for off, dst, sz in ost_c['_shared_splices']:
+            tail_ba[dst : dst + sz] = source[off : off + sz]
+        tail = bytes(tail_ba)
+    else:
+        tail = base64.b64decode(ost_c['tail'])
     assert hashlib.sha256(meta).hexdigest() == v11_s['metaHash']
     assert hashlib.sha256(tail).hexdigest() == ost_c['tailHash']
 
     out = bytearray(v11_s['size'])
     out[:len(meta)] = meta
     cursor = len(meta)
-    for source, off, length, dst in v11_s['manifest']:
-        assert dst >= cursor and length > 0 and source in (0, 1)
-        chunk = old_sdat[off : off + length] if source == 0 else tail[off : off + length]
+    for source_idx, off, length, dst in v11_s['manifest']:
+        assert dst >= cursor and length > 0 and source_idx in (0, 1)
+        chunk = old_sdat[off : off + length] if source_idx == 0 else tail[off : off + length]
         assert len(chunk) == length
         out[dst : dst + length] = chunk
         cursor = dst + length
@@ -1472,7 +1683,12 @@ def build_ost_sdat(old_sdat: bytes, ost_c: dict) -> bytes:
     out_sdat = bytes(out)
     out_hash = hashlib.sha256(out_sdat).hexdigest()
     assert out_hash == v11_s['hash'], f'Compacted v1.1.0 SDAT mismatch: sha256={out_hash}'
-    print(f'  Rebuilt swan_sound_data.sdat (v1.1.0): {len(old_sdat):,} -> {len(out_sdat):,} B ({len(v11_s["manifest"])} chunks, SHA-256 verified)')
+    if '_gladio' in ost_c:
+        out_sdat = _apply_ost_gladio_sdat(out_sdat, ost_c['_gladio'])
+    if '_removals' in ost_c:
+        out_sdat = _remove_ost_strms(out_sdat, ost_c['_removals'])
+    if not quiet:
+        print(f'  Rebuilt swan_sound_data.sdat (v1.1.0): {len(old_sdat):,} -> {len(out_sdat):,} B ({len(v11_s["manifest"])} chunks + Gladion + -9 STRMs, SHA-256 verified)')
     return out_sdat
 
 
@@ -1863,10 +2079,15 @@ def patch_arm9(rom_col: ndspy.rom.NintendoDSRom, rom_clean: ndspy.rom.NintendoDS
     return new_arena_lo
 
 
+DEF_OV168_BG_START   = 0x021DEE08
+DEF_OV168_BG_END     = 0x021DF138
+DEF_OV168_BG_LOAD_BL = 0x021DEEE8
+
+
 def patch_overlays(rom_col: ndspy.rom.NintendoDSRom, rom_clean: ndspy.rom.NintendoDSRom,
                    rom_def: ndspy.rom.NintendoDSRom, ost_c: dict, syms: dict[str, int],
-                   hooks: dict[str, list], *, include_3d_bgs: bool = True):
-    """Decompress and patch overlays (preserving Collection r29.1 hooks, plus OST, Definitive moves & all Layer 1 features)."""
+                   hooks: dict[str, list], *, bg_mode: str = 'definitive'):
+    """Decompress and patch overlays (preserving Collection r30 hooks, plus OST, Definitive moves/3D BGs & all Layer 1 features)."""
     ost_v11 = ost_c['v11']
     ost_ov36_comp = base64.b64decode(ost_v11['overlay'])
     assert hashlib.sha256(ost_ov36_comp).hexdigest() == ost_v11['newOverlayHash']
@@ -1903,7 +2124,7 @@ def patch_overlays(rom_col: ndspy.rom.NintendoDSRom, rom_clean: ndspy.rom.Ninten
 
     target_ovs = (
         set(bl_by_ov) | set(entry_by_ov) | set(ptr_hooks_by_ov) | set(data_ptr_by_ov)
-        | set(byte_patches_by_ov) | set(veneers_by_ov) | {36, 140, 167, 302}
+        | set(byte_patches_by_ov) | set(veneers_by_ov) | {36, 140, 167, 168, 302}
     )
 
     for off in range(0, len(tbl), 32):
@@ -2044,7 +2265,7 @@ def patch_overlays(rom_col: ndspy.rom.NintendoDSRom, rom_clean: ndspy.rom.Ninten
                 ov140_ext = bytearray(of.read())
             if len(ov140_ext) % 4:
                 ov140_ext.extend(b'\x00' * (4 - (len(ov140_ext) % 4)))
-            if not include_3d_bgs:
+            if bg_mode == 'none':
                 flag_off = syms['OV140_HAS_3D_BACKDROPS'] - 0x0219F314
                 assert struct.unpack_from('<I', ov140_ext, flag_off)[0] == 1
                 struct.pack_into('<I', ov140_ext, flag_off, 0)
@@ -2061,6 +2282,25 @@ def patch_overlays(rom_col: ndspy.rom.NintendoDSRom, rom_clean: ndspy.rom.Ninten
             ov140_hi = ramAddr + len(data) + new_bss
             struct.pack_into('<I', tbl, off + 12, new_bss)
             print(f'  Extended OV 140 @ 0x0219f314: +{len(ov140_ext)} B -> ramSize={len(data):#x}, bssSize={new_bss:#x} (end={ov140_hi:#x}, Options Menu Extension)')
+
+        if ovId == 168 and bg_mode == 'definitive':
+            # Merge Definitive Edition's self-contained 3D Battle BG loader (BattleViewEffect_Init + zone table resolver)
+            # and route its a/1/5/1 table load through Hook_Def3DBg_LoadTable (unified 3D BACKDROPS option, OFF by default).
+            _, _, _, _, _, _, fid_c, cf_c = struct.unpack_from('<8I', tbl_clean, off)
+            _, _, _, _, _, _, fid_d, cf_d = struct.unpack_from('<8I', tbl_def, off)
+            raw_c = bytes(rom_clean.files[fid_c])
+            raw_d = bytes(rom_def.files[fid_d])
+            clean_ov168 = blz_decompress(raw_c) if ((cf_c >> 24) & 1) else raw_c
+            def_ov168 = blz_decompress(raw_d) if ((cf_d >> 24) & 1) else raw_d
+            lo = DEF_OV168_BG_START - ramAddr
+            hi = DEF_OV168_BG_END - ramAddr
+            assert bytes(data[lo:hi]) == clean_ov168[lo:hi], 'OV 168 conflict in Definitive 3D BG region!'
+            data[lo:hi] = def_ov168[lo:hi]
+            bl_off = DEF_OV168_BG_LOAD_BL - ramAddr
+            orig_tgt = decode_thumb_bl(DEF_OV168_BG_LOAD_BL, bytes(data[bl_off : bl_off + 4]))
+            assert orig_tgt == 0x0204A934, f'Unexpected Definitive OV 168 BG load BL target: {orig_tgt:#x}'
+            data[bl_off : bl_off + 4] = encode_thumb_bl(DEF_OV168_BG_LOAD_BL, syms['Hook_Def3DBg_LoadTable'])
+            print(f'  Merged Definitive 3D Battle BG loader into OV 168 ({hi - lo} B @ {DEF_OV168_BG_START:#x}..{DEF_OV168_BG_END:#x}, hooked @ {DEF_OV168_BG_LOAD_BL:#x} -> Hook_Def3DBg_LoadTable)')
 
         if ovId == 302:
             # Append compiled Pokédex Strategy Guide extension @ 0x021AE5E0 (0 bytes permanent Main RAM!)
@@ -2254,7 +2494,7 @@ def build_bw1_xtransceiver_assets(rom_bw1: ndspy.rom.NintendoDSRom) -> list[byte
 
 def merge_narcs(rom_bb: ndspy.rom.NintendoDSRom, rom_clean: ndspy.rom.NintendoDSRom,
                 rom_def: ndspy.rom.NintendoDSRom,
-                rom_bw1: ndspy.rom.NintendoDSRom, *, include_3d_bgs: bool = True):
+                rom_bw1: ndspy.rom.NintendoDSRom, *, bg_mode: str = 'definitive'):
     """Merge Battle Scan message (a/0/0/2[2]), Definitive moves/learnsets/TMs, optional 3D Backgrounds (a/0/1/1 & a/1/5/1), and retain native battle AI scripts (a/1/6/9)."""
     # 1. a/0/0/2: Battle Scan [2] + Definitive battle message [17, 19], TM120-125 [63, 64], Move descs/names [402, 403]
     fid_002_bb = rom_bb.filenames.idOf('a/0/0/2')
@@ -2344,9 +2584,19 @@ def merge_narcs(rom_bb: ndspy.rom.NintendoDSRom, rom_clean: ndspy.rom.NintendoDS
     rom_bb.files[fid_065] = n065_bb.save()
     print('  Patched Battle Mega Evolve Button (a/0/6/5[1017]): 80x48 bottom-left Gen 5 hex button + 32x32 Rotation medallion')
 
-    if include_3d_bgs:
+    if bg_mode == 'local':
         from tools.nds.local_extensions import load_local_extension
         load_local_extension().apply(rom_bb)
+    elif bg_mode == 'definitive':
+        for bg_narc in ('a/0/1/1', 'a/1/5/1'):
+            rom_bb.setFileByName(bg_narc, bytes(rom_def.getFileByName(bg_narc)))
+        # Deduplicate a/0/1/4 using Definitive's subfile-identical FAT-deduped NARC (-18.1 MB, keeps NTR < TWL_NEW_BASE)
+        n014_bb = ndspy.narc.NARC(rom_bb.getFileByName('a/0/1/4'))
+        n014_def_raw = bytes(rom_def.getFileByName('a/0/1/4'))
+        n014_def = ndspy.narc.NARC(n014_def_raw)
+        assert n014_def.files == n014_bb.files, 'Definitive a/0/1/4 subfiles differ from base!'
+        rom_bb.setFileByName('a/0/1/4', n014_def_raw)
+        print(f'  Merged Definitive 3D Battle Backgrounds (a/0/1/1={len(rom_bb.getFileByName("a/0/1/1")):,} B, a/1/5/1={len(rom_bb.getFileByName("a/1/5/1")):,} B; deduped a/0/1/4={len(n014_def_raw):,} B)')
 
     # 5. SELECT Quick Menu (10091 in a/0/5/6[1244], a/0/0/3[479]) & Home Wii Infinite Repel unlock (a/0/5/6[856], a/0/0/3[173])
     fid_003_bb = rom_bb.filenames.idOf('a/0/0/3')
@@ -2435,14 +2685,20 @@ def main():
     parser = argparse.ArgumentParser(description='Build Boundless Black 2 Enhanced Layer 1 ROM (with built-in opt-in Nuzlocke Challenge)')
     parser.add_argument('--out', default=None,
                         help='Output ROM path (default: roms/boundless_black2_enhanced.nds, or build/nds/boundless_black2_enhanced_3d.nds with BOUNDLESS_LOCAL_EXTENSION)')
+    parser.add_argument('--no-3d-bgs', action='store_true',
+                        help='Build without 3D battle backgrounds (native BB2 a/0/1/1 & a/1/5/1)')
     args = parser.parse_args()
     from tools.nds.local_extensions import validate_payload_configuration
     from tools.workspace import find_boundless_black2
     validate_payload_configuration()
-    include_3d_bgs = bool(os.environ.get("BOUNDLESS_LOCAL_EXTENSION"))
+    has_local_ext = bool(os.environ.get("BOUNDLESS_LOCAL_EXTENSION"))
+    if has_local_ext and args.no_3d_bgs:
+        parser.error('Local extensions cannot be combined with --no-3d-bgs')
+    bg_mode = 'local' if has_local_ext else ('none' if args.no_3d_bgs else 'definitive')
     default_out = (
-        'build/nds/boundless_black2_enhanced_3d.nds' if include_3d_bgs
-        else 'roms/boundless_black2_enhanced.nds'
+        'build/nds/boundless_black2_enhanced_3d.nds' if has_local_ext
+        else ('roms/boundless_black2_enhanced_no3d.nds' if args.no_3d_bgs
+              else 'roms/boundless_black2_enhanced.nds')
     )
     out_rom = args.out or default_out
     Path(out_rom).parent.mkdir(parents=True, exist_ok=True)
@@ -2450,19 +2706,24 @@ def main():
     assert bb2_path is not None, 'Missing roms/boundless_black2.nds. Run `make base-roms` first.'
     bb2_str = str(bb2_path)
 
-    print(f'=== Step 1: Load compiled payload, validate Layer 1 feature registry & relocate Overworld Encounters (3D BGs={include_3d_bgs}) ===')
+    print(f'=== Step 1: Load compiled payload, validate Layer 1 feature registry & relocate Overworld Encounters (3D BGs={bg_mode}) ===')
     with open('build/nds/payload.bin', 'rb') as f:
         payload_buf = bytearray(f.read())
     ost_c = load_ost_patch_data()
     ow_al6, ow_al7 = build_ow_encounters_blobs()
     syms = load_payload_symbols()
+    opt_def_off = syms['BB2_DEFAULT_OPT_FLAGS'] - PAYLOAD_ADDR
+    assert struct.unpack_from('<I', payload_buf, opt_def_off)[0] == 0x1F00
+    if bg_mode == 'local':
+        # Local 3D background extensions override Definitive and default 3D BACKDROPS to ON (bit 11 = 0).
+        struct.pack_into('<I', payload_buf, opt_def_off, 0x1700)
     payload_bytes = bytes(payload_buf)
     feat_counts = validate_feature_registry(LAYER1_FEATURES, syms)
     hooks = collect_hooks(LAYER1_FEATURES)
     print(f'Payload size: {len(payload_bytes)} B ({len(payload_bytes):#x}); OW AL6: {len(ow_al6):#x} B, OW AL7: {len(ow_al7):#x} B')
     print(f'Validated {len(LAYER1_FEATURES)} disjoint Layer 1 features ({sum(feat_counts.values())} hook/patch sites, 0 collisions)')
 
-    print('\n=== Step 2: Apply Boundless Collection r29.1 & Definitive Edition bases & load Clean BB2 ===')
+    print('\n=== Step 2: Apply Boundless Collection r30 & Definitive Edition bases & load Clean BB2 ===')
     subprocess.run(
         ['xdelta3', '-f', '-d', '-B', '536870912', '-s', bb2_str, COL_XDELTA_PATH, COL_BASE_ROM_PATH],
         check=True,
@@ -2477,23 +2738,22 @@ def main():
     rom_def   = ndspy.rom.NintendoDSRom.fromFile(DEF_BASE_ROM_PATH)
     rom_bw1   = ndspy.rom.NintendoDSRom.fromFile(str(bw1_path))
 
-    print('\n=== Step 3: Patch ARM9 (Collection r29.1 + Nuzlocke + OST AL[4] + Def moves + OW + Payload + ArenaLo) ===')
+    print('\n=== Step 3: Patch ARM9 (Collection r30 + Nuzlocke + OST AL[4] + Def moves + OW + Payload + ArenaLo) ===')
     patch_arm9(rom_bb, rom_clean, rom_def, payload_bytes, ow_al6, ow_al7, ost_c, syms, hooks)
 
-    print('\n=== Step 4: Patch Overlays (Collection r29.1 + OST + Def moves + all Layer 1 features) ===')
-    patch_overlays(rom_bb, rom_clean, rom_def, ost_c, syms, hooks, include_3d_bgs=include_3d_bgs)
+    print('\n=== Step 4: Patch Overlays (Collection r30 + OST + Def moves/3D BGs + all Layer 1 features) ===')
+    patch_overlays(rom_bb, rom_clean, rom_def, ost_c, syms, hooks, bg_mode=bg_mode)
 
     print('\n=== Step 5: Merge NARCs & OST Audio/PWT (Def moves/TMs, 3D BGs, AI, BW1 Trainers, PWT, SDAT) ===')
-    merge_narcs(rom_bb, rom_clean, rom_def, rom_bw1, include_3d_bgs=include_3d_bgs)
+    merge_narcs(rom_bb, rom_clean, rom_def, rom_bw1, bg_mode=bg_mode)
 
     # OST PWT music table (a/2/4/7, fid 594)
     pwt_fid = ost_c['pwtFID']
     assert rom_bb.filenames.filenameOf(pwt_fid) == 'a/2/4/7'
     assert hashlib.sha256(bytes(rom_bb.files[pwt_fid])).hexdigest() == ost_c['pwtHash']
-    ost_pwt = base64.b64decode(ost_c['pwt'])
-    assert hashlib.sha256(ost_pwt).hexdigest() == ost_c['newPWTHash']
+    ost_pwt = build_ost_pwt(ost_c)
     rom_bb.files[pwt_fid] = ost_pwt
-    print(f'  Patched a/2/4/7 (PWT music table, fid {pwt_fid}): {len(ost_pwt)} B (SHA-256 verified)')
+    print(f'  Patched a/2/4/7 (PWT music table, fid {pwt_fid}): {len(ost_pwt)} B (Gladion + Johto, SHA-256 verified)')
 
     # OST compacted swan_sound_data.sdat (fid 346)
     sdat_fid = rom_bb.filenames.idOf('swan_sound_data.sdat')

@@ -1,5 +1,5 @@
 {
-  "commit": "1e285ca10a81d74bcd520bf4caa7ab6b0eb7c3c7",
+  "commit": "214e0f2c6946475c0e2c2f79c186d38c83b0fa8f",
   "excluded": {
     "port/game/app/port_lowermenu.c": "Replacement bottom-screen menu excluded by the architecture.",
     "port/game/app/port_lowermenu.h": "Interface to excluded replacement menu.",
@@ -7,11 +7,11 @@
   },
   "files": [
     {
-      "blob": "8aa2c4cc037e15ebecd5671df434fefe5375c065",
-      "bytes": 10465,
+      "blob": "efdadb5621b2f2657260586be546e6d46a36b6e1",
+      "bytes": 10871,
       "destination": "3ds_port/game/Makefile",
       "mode": "100644",
-      "sha256": "04145647168a3143df0ca64afca7bf45c5447db2b45d0b010264f656bce28a54",
+      "sha256": "9bd23a7e1374fac2312fa4e065e8e181e9257dd1c06a6d1d810de7c7781045e5",
       "source": "port/game/Makefile"
     },
     {
@@ -111,11 +111,11 @@
       "source": "port/game/app/gx3d_shadow_recv.v.pica"
     },
     {
-      "blob": "4e870c2e6d471b63468846844d5b0302b44d4144",
-      "bytes": 311833,
+      "blob": "2f9859867f0c707d675a85e20815cfbc4a68ce59",
+      "bytes": 319723,
       "destination": "3ds_port/game/app/main_3ds.c",
       "mode": "100644",
-      "sha256": "e0fe3841d5daab18f08ad2cbf2f02ba6c5ec900cbaf1fb5b605e7c564ea9fa9b",
+      "sha256": "c33ba38ffde668064c8aa5701861623e409f750a57dc699fd7e81dfacf975e20",
       "source": "port/game/app/main_3ds.c"
     },
     {
@@ -205,6 +205,22 @@
       "mode": "100644",
       "sha256": "b4e63b755f2ca0b95302911ef0b66d98dc6cbde15e4a99a2d1f2ed3c7addbb9b",
       "source": "port/game/app/port_rompick.h"
+    },
+    {
+      "blob": "0ddca9fe4351bef6b5c99a3d0e05ad3a1f764667",
+      "bytes": 23388,
+      "destination": "3ds_port/game/app/port_sound_dsp.c",
+      "mode": "100644",
+      "sha256": "fc0d6fd62bfaa7ad678c0c3e415584c47a8e94241edfe66c458d8caa25f6cc32",
+      "source": "port/game/app/port_sound_dsp.c"
+    },
+    {
+      "blob": "08e594041831ce19bb368c97319c3f2afe93591b",
+      "bytes": 702,
+      "destination": "3ds_port/game/app/port_sound_dsp.h",
+      "mode": "100644",
+      "sha256": "6db6f4eb005a8b8ef2fa2a51ea1bd881f8322e3291d010698f931748202aa595",
+      "source": "port/game/app/port_sound_dsp.h"
     },
     {
       "blob": "44a7e1c857d5921840e0da040b0423a7280b39c4",

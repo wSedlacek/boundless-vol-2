@@ -15,6 +15,11 @@ u8 bb2_cascade_battle_scan_get_client_id(BattleMainModule *mainModule, BattleCli
 
 /* Feature 2: 3D Animated Battle Backgrounds */
 BOOL bb2_cascade_has_3d_backdrops(void);
+u32 bb2_cascade_battle_bg_table_id(void);
+void bb2_cascade_resolve_def_3d_bg(const void *bgTableBytes, u32 tableSize,
+                                   BattleMainModule *mainModule, u32 battleStyle, u32 battleType,
+                                   u32 bgType, u32 terrain, u16 zoneId, u8 envSeason, u16 studioMode,
+                                   u8 *ioFieldId, u8 *ioFieldSeason, u8 *ioStageId);
 void bb2_cascade_apply_3d_battle_bg(BattleFieldStatus *status, GameData *gameData, u16 zoneId);
 void bb2_cascade_apply_trainer_battle_bg(BattleFieldStatus *status, u32 trainerId);
 

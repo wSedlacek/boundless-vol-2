@@ -9,7 +9,7 @@ SECTIONS {
         . = ALIGN(4);
     }
     ASSERT(. <= 0x021922C0, "AI VM overlaps overlay 29")
-    . = 0x02236780;
+    . = 0x02236880;
     .text : {
         KEEP(*(.text.entry))
         KEEP(*(.text.ai_entry))
@@ -21,12 +21,12 @@ SECTIONS {
     .data : ALIGN(4) {
         *(.data*)
     }
-    ASSERT(. <= 0x0223F180, "Layer 1 payload overflow into Redux-only ability slot")
-    .bss 0x02236500 (NOLOAD) : {
+    ASSERT(. <= 0x0223F280, "Layer 1 payload overflow into Redux-only ability slot")
+    .bss 0x02236600 (NOLOAD) : {
         *(.bss*)
         *(COMMON)
     }
-    ASSERT(. <= 0x02236780, "Payload .bss overflow into AL[7]")
+    ASSERT(. <= 0x02236880, "Payload .bss overflow into AL[7]")
     /DISCARD/ : {
         *(.ARM.attributes)
         *(.ARM.exidx*)
@@ -47,6 +47,7 @@ Hook_DexNav_ClampLevel = c_hook_dexnav_clamp_level;
 Hook_Challenge_GetBattleStyle = c_hook_get_battle_style;
 Hook_Challenge_NoBattleItems = c_hook_challenge_no_battle_items;
 Hook_Collection_GetOptionFlags = c_hook_collection_get_option_flags;
+Hook_Def3DBg_LoadTable = c_hook_def_3d_bg_arc_load;
 Hook_OW_FieldTick_Gate = c_hook_ow_field_tick;
 Hook_OW_GyoeInit = c_hook_ow_gyoe_init;
 Hook_OW_GyoeDel = c_hook_ow_gyoe_del;

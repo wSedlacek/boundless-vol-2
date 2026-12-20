@@ -548,11 +548,18 @@ int main(void) {
         ):
             self.assertIn(f, file_srcs)
 
-        # No-3D battle backdrop runtime detection + Options dynamic row hide
+        # Definitive 3D battle backdrop runtime detection + Options dynamic row hide + OFF default
         cas_c = (ROOT / "compat/boundless-b2/src/bb2_cascade.c").read_text()
+        col_c = (ROOT / "compat/boundless-b2/src/bb2_collection.c").read_text()
         self.assertIn("bb2_cascade_has_3d_backdrops", cas_c)
-        self.assertIn("bb2_cascade_has_3d_backdrops(void) { return FALSE; }", cas_c)
+        self.assertIn("GFL_ArcSystemGetDataMax(ARCID_BATTLE_BG_DATA)", cas_c)
+        self.assertIn("bb2_cascade_battle_bg_table_id", col_c)
+        self.assertIn("bb2_cascade_resolve_def_3d_bg", col_c)
+        self.assertIn("bb2_col_default_options", col_c)
         self.assertNotIn("src/bb2_cascade_zone_bg.h", file_srcs)
+        col_h = (ROOT / "compat/boundless-b2/src/bb2_collection.h").read_text()
+        self.assertIn("BB2_3D_BACKDROPS_DEFAULT_ON", col_h)
+        self.assertIn("BB2_COL_OPT_3D_BACKDROPS_OFF", col_h)
         p0009 = (ROOT / "compat/boundless-b2/patches/0009-ui-bag-menus-intro-and-facilities.patch").read_text()
         self.assertIn("ConfigPanel_IsOptionHidden", p0009)
         self.assertIn("bb2_cascade_has_3d_backdrops()", p0009)

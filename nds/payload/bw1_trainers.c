@@ -81,7 +81,7 @@ static const uint32_t kIntroStyleScript[11][6] = {
     { 0x34u, 0u,    0u,    0u, 0u, 0u },
 };
 
-// 18-entry Intro Script Pointer Table replacing Collection r29.1's 0x02235060 (referenced by OV 294 @ 0x021A3064)
+// 18-entry Intro Script Pointer Table replacing Collection r30's 0x02235438 (referenced by OV 294 @ 0x021A3064)
 __attribute__((used, aligned(4)))
 const uint32_t Hook_Intro_ScriptTable[18] = {
     0x021A3FE4u, //  0
@@ -99,8 +99,8 @@ const uint32_t Hook_Intro_ScriptTable[18] = {
     0x021A435Cu, // 12
     0x021A408Cu, // 13
     (uint32_t)kIntroStyleScript, // 14: BW1 vs BW2 Trainer Style Picker
-    0x02235AF4u, // 15: Collection r29.1 Nuzlocke prompt
-    0x02235914u, // 16: Collection r29.1 Nuzlocke options
+    0x02235BDCu, // 15: Collection r30 Nuzlocke prompt
+    0x022359FCu, // 16: Collection r30 Nuzlocke options
     0x022162C4u, // 17: BB2 Skin Tone Picker ("How do you look?")
 };
 
