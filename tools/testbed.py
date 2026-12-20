@@ -421,6 +421,42 @@ def write_png_rgb(path: Path, width: int, height: int, rgb: bytes) -> None:
     path.write_bytes(png)
 
 
+def _read_png_rgb(path: Path) -> tuple[int, int, bytes] | None:
+    """Minimal stdlib RGB888 PNG reader (supports filter-0 PNGs written by `write_png_rgb`)."""
+    data = path.read_bytes()
+    if len(data) < 33 or data[:8] != b"\x89PNG\r\n\x1a\n":
+        return None
+    pos = 8
+    width = height = 0
+    idat = bytearray()
+    while pos + 12 <= len(data):
+        length = struct.unpack_from(">I", data, pos)[0]
+        tag = data[pos + 4 : pos + 8]
+        payload = data[pos + 8 : pos + 8 + length]
+        pos += 12 + length
+        if tag == b"IHDR" and len(payload) >= 13:
+            width, height, bit_depth, color_type = struct.unpack_from(">IIBB", payload, 0)
+            if bit_depth != 8 or color_type != 2:
+                return None
+        elif tag == b"IDAT":
+            idat.extend(payload)
+        elif tag == b"IEND":
+            break
+    if width <= 0 or height <= 0 or not idat:
+        return None
+    raw = zlib.decompress(bytes(idat))
+    stride = width * 3
+    if len(raw) != height * (1 + stride):
+        return None
+    rgb = bytearray(height * stride)
+    for y in range(height):
+        row_off = y * (1 + stride)
+        if raw[row_off] != 0:
+            return None
+        rgb[y * stride : (y + 1) * stride] = raw[row_off + 1 : row_off + 1 + stride]
+    return width, height, bytes(rgb)
+
+
 _MINI_FONT = {
     "A": ["010", "101", "111", "101", "101"],
     "B": ["110", "101", "110", "101", "110"],
@@ -509,8 +545,15 @@ def build_contact_sheet(
         sheet.save(dest)
         return dest
 
-    # Pure-Python fallback when Pillow is not installed (uses in-memory `_tile` if attached)
-    tiles = [(s["label"], s["_tile"]) for s in shots if "_tile" in s]
+    # Pure-Python fallback when Pillow is not installed (reads `_tile` or RGB888 PNG from disk)
+    tiles: list[tuple[str, tuple[int, int, bytes]]] = []
+    for s in shots:
+        if "_tile" in s:
+            tiles.append((s["label"], s["_tile"]))
+        elif s.get(key) and Path(s[key]).is_file():
+            decoded = _read_png_rgb(Path(s[key]))
+            if decoded is not None:
+                tiles.append((s["label"], decoded))
     if not tiles:
         return None
     tw, th, _ = tiles[0][1]
