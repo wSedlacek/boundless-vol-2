@@ -102,4 +102,175 @@ static inline uint16_t ow_opposite_dir(uint16_t dir) {
     return (uint16_t)((dir & 3u) ^ 1u);
 }
 
+/* Overworld encounter reaction states (stored in 3 bits [2:0] on NDS). */
+#define OW_AGGRO_IDLE            0u
+#define OW_AGGRO_NOTICE          1u
+#define OW_AGGRO_CHASING         2u
+#define OW_AGGRO_SEARCHING       3u
+#define OW_AGGRO_SPOOKED         4u
+#define OW_AGGRO_FLEEING         5u
+#define OW_AGGRO_GRACE           6u
+
+/* Overhead emotion bubble kinds (FLDEFF_GYOE / FieldEffectEmotionBubble). */
+#define OW_MARK_EXCLAIM          0u
+#define OW_MARK_QUESTION         1u
+#define OW_MARK_ELLIPSIS         3u
+#define OW_MARK_ANGRY            5u
+#define OW_MARK_ENGAGE           6u
+#define OW_MARK_SCARED           7u
+#define OW_MARK_CLEAR            0xFFu
+
+/* Action directives returned by ow_react_step(). */
+#define OW_REACT_ACT_IDLE        0u
+#define OW_REACT_ACT_CLEAR       1u
+#define OW_REACT_ACT_LOOK_PLAYER 2u
+#define OW_REACT_ACT_LOOK_AROUND 3u
+#define OW_REACT_ACT_FLEE        4u
+#define OW_REACT_ACT_CHASE       5u
+
+/*
+ * Advance an overworld wild Pokémon's reaction state by one field tick.
+ * Wild Pokémon notice a nearby player even before the player steps onto their
+ * terrain (turning to watch with '...'), but only chase, flee, or pounce once
+ * the player is on the spawn's terrain (e.g. grass or water).
+ */
+static inline uint32_t ow_react_step(int32_t react,
+                                     uint32_t sameLayer,
+                                     int32_t adx,
+                                     int32_t adz,
+                                     uint32_t onTerrain,
+                                     uint32_t giveUp,
+                                     uint32_t noticeWait,
+                                     uint32_t searchWait,
+                                     uint8_t *ioState,
+                                     uint8_t *ioWait,
+                                     uint8_t *outMark) {
+    uint32_t st = *ioState;
+    if (react == 0) {
+        *outMark = OW_MARK_CLEAR;
+        if (st != OW_AGGRO_IDLE) {
+            *ioState = OW_AGGRO_IDLE;
+            return OW_REACT_ACT_CLEAR;
+        }
+        return OW_REACT_ACT_IDLE;
+    }
+
+    int32_t sight = react < 0 ? -react : react;
+    uint32_t active = (st != OW_AGGRO_IDLE && st != OW_AGGRO_SEARCHING) ? 1u : 0u;
+    int32_t range = sight + ((onTerrain != 0u && active != 0u) ? (int32_t)giveUp : 0);
+    uint32_t inSight = (sameLayer != 0u && adx <= range && adz <= range) ? 1u : 0u;
+
+    if (inSight == 0u) {
+        if (st == OW_AGGRO_IDLE) {
+            *outMark = OW_MARK_CLEAR;
+            return OW_REACT_ACT_IDLE;
+        }
+        if (st == OW_AGGRO_CHASING || st == OW_AGGRO_SEARCHING) {
+            if (st != OW_AGGRO_SEARCHING) {
+                *ioState = OW_AGGRO_SEARCHING;
+                *ioWait = (uint8_t)searchWait;
+            } else if (*ioWait == 0u) {
+                *ioState = OW_AGGRO_IDLE;
+                *outMark = OW_MARK_CLEAR;
+                return OW_REACT_ACT_CLEAR;
+            }
+            *outMark = OW_MARK_QUESTION;
+            return OW_REACT_ACT_LOOK_AROUND;
+        }
+        *ioState = OW_AGGRO_IDLE;
+        *outMark = OW_MARK_CLEAR;
+        return OW_REACT_ACT_CLEAR;
+    }
+
+    if (react < 0) {
+        if (onTerrain == 0u) {
+            if (st != OW_AGGRO_SPOOKED) {
+                *ioState = OW_AGGRO_SPOOKED;
+                *ioWait = (st == OW_AGGRO_FLEEING) ? 0u : (uint8_t)noticeWait;
+            }
+            *outMark = OW_MARK_ELLIPSIS;
+            return OW_REACT_ACT_LOOK_PLAYER;
+        }
+        if (st != OW_AGGRO_SPOOKED && st != OW_AGGRO_FLEEING) {
+            *ioState = OW_AGGRO_SPOOKED;
+            *ioWait = (uint8_t)noticeWait;
+            *outMark = OW_MARK_ELLIPSIS;
+            return OW_REACT_ACT_LOOK_PLAYER;
+        }
+        if (st == OW_AGGRO_SPOOKED) {
+            if (*ioWait != 0u) {
+                *outMark = OW_MARK_ELLIPSIS;
+                return OW_REACT_ACT_LOOK_PLAYER;
+            }
+            *ioState = OW_AGGRO_FLEEING;
+        }
+        *outMark = OW_MARK_SCARED;
+        return OW_REACT_ACT_FLEE;
+    }
+
+    if (onTerrain == 0u) {
+        if (st != OW_AGGRO_NOTICE) {
+            *ioState = OW_AGGRO_NOTICE;
+            *ioWait = (st == OW_AGGRO_CHASING || st == OW_AGGRO_SEARCHING) ? 0u : (uint8_t)noticeWait;
+        }
+        *outMark = OW_MARK_ELLIPSIS;
+        return OW_REACT_ACT_LOOK_PLAYER;
+    }
+    if (st == OW_AGGRO_IDLE || st == OW_AGGRO_SPOOKED || st == OW_AGGRO_FLEEING) {
+        *ioState = OW_AGGRO_NOTICE;
+        *ioWait = (uint8_t)noticeWait;
+        *outMark = OW_MARK_ELLIPSIS;
+        return OW_REACT_ACT_LOOK_PLAYER;
+    }
+    if (st == OW_AGGRO_NOTICE) {
+        if (*ioWait != 0u) {
+            *outMark = OW_MARK_ELLIPSIS;
+            return OW_REACT_ACT_LOOK_PLAYER;
+        }
+        *ioState = OW_AGGRO_CHASING;
+    } else if (st == OW_AGGRO_SEARCHING) {
+        *ioState = OW_AGGRO_CHASING;
+        *ioWait = 0u;
+    }
+    *outMark = OW_MARK_ANGRY;
+    return OW_REACT_ACT_CHASE;
+}
+
+/* Grace/reaction states whose countdowns track real-world time under Fast-Forward. */
+static inline uint32_t ow_is_grace_state(uint32_t st) {
+    return (st == OW_AGGRO_GRACE || st == OW_AGGRO_NOTICE || st == OW_AGGRO_SPOOKED) ? 1u : 0u;
+}
+
+/*
+ * Advance a real-world 30 Hz tick accumulator from monotonic hardware clock ticks
+ * (e.g. 3DS ARM11 svcGetSystemTick() at 268,111,856 Hz -> 8,963,040 ticks per
+ * 33.43 ms DS field tick). Keeps overworld grace periods consistent in real-world
+ * time under Fast-Forward while clamping long pauses (HOME Menu / battle / sleep)
+ * to a single normal field tick.
+ */
+static inline uint32_t ow_real_tick_step(uint64_t nowTicks,
+                                         uint64_t ticksPerFieldTick,
+                                         uint8_t *ioInit,
+                                         uint64_t *ioLastTicks,
+                                         uint64_t *ioFracTicks) {
+    if (*ioInit == 0u) {
+        *ioInit = 1u;
+        *ioLastTicks = nowTicks;
+        *ioFracTicks = 0u;
+        return 1u;
+    }
+    uint64_t dt = nowTicks - *ioLastTicks;
+    *ioLastTicks = nowTicks;
+    if (dt > ticksPerFieldTick * 2u) {
+        dt = ticksPerFieldTick;
+    }
+    *ioFracTicks += dt;
+    uint32_t adv = 0u;
+    while (*ioFracTicks >= ticksPerFieldTick) {
+        *ioFracTicks -= ticksPerFieldTick;
+        adv++;
+    }
+    return adv;
+}
+
 #endif /* BOUNDLESS_OW_INTERACT_H */

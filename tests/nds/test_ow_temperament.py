@@ -260,6 +260,125 @@ int main(void) {{
     expect_eq("opp_left", ow_opposite_dir(2u), 3u);
     expect_eq("opp_right", ow_opposite_dir(3u), 2u);
 
+    /* 8. Aggressive wild mon notices player OUTSIDE grass, holds '...' and never chases off-terrain. */
+    uint8_t st = OW_AGGRO_IDLE, wait = 0u, mark = OW_MARK_CLEAR;
+    expect_eq("agg_off_notice", ow_react_step(4, 1u, 3, 2, 0u, 3u, 3u, 64u, &st, &wait, &mark), OW_REACT_ACT_LOOK_PLAYER);
+    expect_eq("agg_off_st", st, OW_AGGRO_NOTICE);
+    expect_eq("agg_off_wait", wait, 3u);
+    expect_eq("agg_off_mark", mark, OW_MARK_ELLIPSIS);
+    for (int t = 0; t < 5; ++t) {{
+        if (wait != 0u) wait--;
+        expect_eq("agg_off_hold", ow_react_step(4, 1u, 3, 2, 0u, 3u, 3u, 64u, &st, &wait, &mark), OW_REACT_ACT_LOOK_PLAYER);
+        expect_eq("agg_off_hold_st", st, OW_AGGRO_NOTICE);
+        expect_eq("agg_off_hold_mark", mark, OW_MARK_ELLIPSIS);
+    }}
+    expect_eq("agg_off_wait_zero", wait, 0u);
+
+    /* 9. Stepping INTO grass after noticing off-terrain immediately chases without restarting notice wait. */
+    expect_eq("agg_enter_chase", ow_react_step(4, 1u, 3, 2, 1u, 3u, 3u, 64u, &st, &wait, &mark), OW_REACT_ACT_CHASE);
+    expect_eq("agg_enter_st", st, OW_AGGRO_CHASING);
+    expect_eq("agg_enter_mark", mark, OW_MARK_ANGRY);
+
+    /* 10. Stepping OUT of grass within sight stops chase and watches with '...' (wait=0); re-entering resumes immediately. */
+    wait = 5u;
+    expect_eq("agg_leave_watch", ow_react_step(4, 1u, 2, 1, 0u, 3u, 10u, 64u, &st, &wait, &mark), OW_REACT_ACT_LOOK_PLAYER);
+    expect_eq("agg_leave_st", st, OW_AGGRO_NOTICE);
+    expect_eq("agg_leave_wait", wait, 0u);
+    expect_eq("agg_leave_mark", mark, OW_MARK_ELLIPSIS);
+    expect_eq("agg_reenter_chase", ow_react_step(4, 1u, 2, 1, 1u, 3u, 10u, 64u, &st, &wait, &mark), OW_REACT_ACT_CHASE);
+    expect_eq("agg_reenter_st", st, OW_AGGRO_CHASING);
+
+    /* 11. Breaking sight while CHASING enters SEARCHING ('?'); walking away from off-terrain NOTICE relaxes to IDLE. */
+    expect_eq("agg_chase_lost", ow_react_step(4, 1u, 5, 0, 0u, 3u, 10u, 2u, &st, &wait, &mark), OW_REACT_ACT_LOOK_AROUND);
+    expect_eq("agg_chase_search_st", st, OW_AGGRO_SEARCHING);
+    expect_eq("agg_chase_search_mark", mark, OW_MARK_QUESTION);
+    /* Walking back into sight outside grass while SEARCHING transitions to NOTICE (wait=0) instead of chasing. */
+    expect_eq("agg_search_off_sight", ow_react_step(4, 1u, 2, 0, 0u, 3u, 10u, 2u, &st, &wait, &mark), OW_REACT_ACT_LOOK_PLAYER);
+    expect_eq("agg_search_off_st", st, OW_AGGRO_NOTICE);
+    expect_eq("agg_search_off_wait", wait, 0u);
+    /* Walking 1 tile past sight off-terrain (no giveUp leash off-terrain) clears cleanly to IDLE without '?'. */
+    expect_eq("agg_off_walk_away", ow_react_step(4, 1u, 5, 0, 0u, 3u, 10u, 64u, &st, &wait, &mark), OW_REACT_ACT_CLEAR);
+    expect_eq("agg_off_idle_st", st, OW_AGGRO_IDLE);
+    expect_eq("agg_off_idle_mark", mark, OW_MARK_CLEAR);
+
+    /* 12. Fearful / repelled wild mon notices OUTSIDE grass ('...') and does NOT flee until player enters grass. */
+    st = OW_AGGRO_IDLE; wait = 0u;
+    expect_eq("flee_off_notice", ow_react_step(-4, 1u, 4, 0, 0u, 2u, 2u, 0u, &st, &wait, &mark), OW_REACT_ACT_LOOK_PLAYER);
+    expect_eq("flee_off_st", st, OW_AGGRO_SPOOKED);
+    expect_eq("flee_off_mark", mark, OW_MARK_ELLIPSIS);
+    for (int t = 0; t < 4; ++t) {{
+        if (wait != 0u) wait--;
+        expect_eq("flee_off_hold", ow_react_step(-4, 1u, 4, 0, 0u, 2u, 2u, 0u, &st, &wait, &mark), OW_REACT_ACT_LOOK_PLAYER);
+        expect_eq("flee_off_hold_st", st, OW_AGGRO_SPOOKED);
+    }}
+    /* Stepping into grass triggers immediate fleeing. */
+    expect_eq("flee_enter", ow_react_step(-4, 1u, 4, 0, 1u, 2u, 2u, 0u, &st, &wait, &mark), OW_REACT_ACT_FLEE);
+    expect_eq("flee_enter_st", st, OW_AGGRO_FLEEING);
+    expect_eq("flee_enter_mark", mark, OW_MARK_SCARED);
+    /* Stepping back out of grass within sight halts fleeing and watches with '...'. */
+    expect_eq("flee_leave_watch", ow_react_step(-4, 1u, 3, 0, 0u, 2u, 8u, 0u, &st, &wait, &mark), OW_REACT_ACT_LOOK_PLAYER);
+    expect_eq("flee_leave_st", st, OW_AGGRO_SPOOKED);
+    expect_eq("flee_leave_wait", wait, 0u);
+    expect_eq("flee_leave_mark", mark, OW_MARK_ELLIPSIS);
+    /* Walking out of sight clears back to IDLE. */
+    expect_eq("flee_walk_away", ow_react_step(-4, 1u, 5, 0, 0u, 2u, 8u, 0u, &st, &wait, &mark), OW_REACT_ACT_CLEAR);
+    expect_eq("flee_idle_st", st, OW_AGGRO_IDLE);
+
+    /* 13. Different elevation layer never reacts. */
+    expect_eq("diff_layer", ow_react_step(5, 0u, 1, 1, 0u, 5u, 10u, 64u, &st, &wait, &mark), OW_REACT_ACT_IDLE);
+    expect_eq("diff_layer_st", st, OW_AGGRO_IDLE);
+
+    /* 14. Entering grass mid-notice finishes remaining countdown before chasing. */
+    st = OW_AGGRO_IDLE; wait = 0u;
+    expect_eq("mid_off", ow_react_step(3, 1u, 2, 0, 0u, 1u, 3u, 64u, &st, &wait, &mark), OW_REACT_ACT_LOOK_PLAYER);
+    wait--; /* 2 */
+    expect_eq("mid_in_wait2", ow_react_step(3, 1u, 2, 0, 1u, 1u, 3u, 64u, &st, &wait, &mark), OW_REACT_ACT_LOOK_PLAYER);
+    wait--; /* 1 */
+    expect_eq("mid_in_wait1", ow_react_step(3, 1u, 2, 0, 1u, 1u, 3u, 64u, &st, &wait, &mark), OW_REACT_ACT_LOOK_PLAYER);
+    wait--; /* 0 */
+    expect_eq("mid_in_chase", ow_react_step(3, 1u, 2, 0, 1u, 1u, 3u, 64u, &st, &wait, &mark), OW_REACT_ACT_CHASE);
+
+    /* 15. Real-time grace clock: 1x advances 1/frame, 4x FF advances 1 every 4 frames, pause clamps to 1 tick. */
+    expect_eq("grace_st_grace", ow_is_grace_state(OW_AGGRO_GRACE), 1u);
+    expect_eq("grace_st_notice", ow_is_grace_state(OW_AGGRO_NOTICE), 1u);
+    expect_eq("grace_st_spooked", ow_is_grace_state(OW_AGGRO_SPOOKED), 1u);
+    expect_eq("grace_st_chase", ow_is_grace_state(OW_AGGRO_CHASING), 0u);
+    expect_eq("grace_st_flee", ow_is_grace_state(OW_AGGRO_FLEEING), 0u);
+    expect_eq("grace_st_search", ow_is_grace_state(OW_AGGRO_SEARCHING), 0u);
+
+    const uint64_t T = 8963040ull;
+    uint8_t init = 0u;
+    uint64_t last = 0u, frac = 0u, now = 1000000ull;
+    expect_eq("rt_init", ow_real_tick_step(now, T, &init, &last, &frac), 1u);
+    /* 1x speed: 12 frames = 12 real ticks. */
+    uint32_t sum1x = 0u;
+    for (int f = 0; f < 12; ++f) {{
+        now += T;
+        sum1x += ow_real_tick_step(now, T, &init, &last, &frac);
+    }}
+    expect_eq("rt_1x_12", sum1x, 12u);
+    /* 4x FF: 48 frames (same real wall-clock duration) = 12 real ticks, NOT 48. */
+    uint32_t sum4x = 0u;
+    for (int f = 0; f < 48; ++f) {{
+        now += T / 4u;
+        sum4x += ow_real_tick_step(now, T, &init, &last, &frac);
+    }}
+    expect_eq("rt_4x_48f_eq_12", sum4x, 12u);
+    /* Toggle mid-grace: 24 frames at 4x FF (6 real ticks) + 6 frames at 1x (6 real ticks) = 12 real ticks. */
+    uint32_t sumMix = 0u;
+    for (int f = 0; f < 24; ++f) {{
+        now += T / 4u;
+        sumMix += ow_real_tick_step(now, T, &init, &last, &frac);
+    }}
+    for (int f = 0; f < 6; ++f) {{
+        now += T;
+        sumMix += ow_real_tick_step(now, T, &init, &last, &frac);
+    }}
+    expect_eq("rt_mix_12", sumMix, 12u);
+    /* Long pause (e.g. HOME Menu for 10 seconds): clamped to 1 real tick instead of expiring timers. */
+    now += T * 300u;
+    expect_eq("rt_pause_clamp", ow_real_tick_step(now, T, &init, &last, &frac), 1u);
+
     return 0;
 }}
 '''
@@ -281,6 +400,9 @@ int main(void) {{
             self.assertIn('ow_interact_tile_rank(', src, label)
             self.assertIn('ow_halt_slot_on_tile(', src, label)
             self.assertIn('ow_opposite_dir(', src, label)
+            self.assertIn('ow_react_step(', src, label)
+        self.assertIn('ow_real_tick_step(', ctr_src)
+        self.assertIn('ow_is_grace_state(', ctr_src)
 
 
 if __name__ == '__main__':
