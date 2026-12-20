@@ -179,6 +179,7 @@ export interface ScrollAnchorOpts {
   isBoot?: boolean;
   openingReady?: boolean;
   landingReady?: boolean;
+  originChapterIndex?: number | null;
   flashClass?: string;
   flash?: boolean;
   noFlash?: boolean;
@@ -586,7 +587,7 @@ export interface ScrollController {
   hydrateDetails: (det: Element | null | undefined) => boolean;
   ensureTargetHydrated: (id: string, milestone?: boolean) => HTMLElement | null;
   prepareGuideLanding: (resolveY: () => number | null, current: () => boolean) => Effect.Effect<number | null>;
-  selectGuidePage: (id: string, target?: Element | null, opts?: ScrollAnchorOpts) => void;
+  selectGuidePage: (id: string, target?: Element | null, opts?: ScrollAnchorOpts) => boolean;
   scrollToAnchor: (targetOrId: string | Element | null | undefined, opts?: ScrollAnchorOpts) => boolean;
   boot: () => void;
 }

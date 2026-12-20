@@ -48,6 +48,37 @@ export const scrollBehavior = (): ScrollBehavior => {
   return 'smooth';
 };
 
+export interface AnchorScrollPolicyInput {
+  readonly requestedBehavior?: ScrollBehavior | undefined;
+  readonly reducedMotion?: boolean;
+  readonly isSafari: boolean;
+  readonly currentChapterIndex: number | null;
+  readonly targetChapterIndex: number | null;
+}
+
+export const resolveAnchorScrollBehavior = ({
+  requestedBehavior,
+  reducedMotion = prefersReducedMotion.current,
+  isSafari,
+  currentChapterIndex,
+  targetChapterIndex,
+}: AnchorScrollPolicyInput): ScrollBehavior => {
+  if (reducedMotion || requestedBehavior === 'instant') {
+    return 'instant';
+  }
+  if (isSafari) {
+    return requestedBehavior || 'smooth';
+  }
+  if (
+    currentChapterIndex !== null &&
+    targetChapterIndex !== null &&
+    Math.abs(targetChapterIndex - currentChapterIndex) > 1
+  ) {
+    return 'instant';
+  }
+  return requestedBehavior || 'smooth';
+};
+
 export const tweenProgress = (from: number, target: number, paint: (percent: number) => void): (() => void) => {
   if (prefersReducedMotion.current || from === target || typeof requestAnimationFrame === 'undefined') {
     paint(target);
