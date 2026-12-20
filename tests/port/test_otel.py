@@ -65,24 +65,76 @@ static void emit(const char *tag, BufCtx *b)
 
 int main(void)
 {
-    /* 1. Subsystem parsing & severity inference */
+    /* 1. Subsystem parsing & severity inference across all 6 OTel levels */
     char sub[24];
     const char *msg = NULL;
     NitroOtel_ParseSubsystem("[nitro] overlay ov167 loaded", sub, sizeof(sub), &msg);
     assert(strcmp(sub, "nitro") == 0);
     assert(strcmp(msg, "overlay ov167 loaded") == 0);
-    assert(NitroOtel_InferSeverity(sub, msg) == NITRO_OTEL_SEV_INFO);
+    assert(NitroOtel_InferSeverity(sub, msg) == NITRO_OTEL_SEV_DEBUG);
 
     NitroOtel_ParseSubsystem("CRASH: data abort at pc=00123456", sub, sizeof(sub), &msg);
     assert(strcmp(sub, "runtime") == 0);
     assert(NitroOtel_InferSeverity(sub, msg) == NITRO_OTEL_SEV_FATAL);
 
-    assert(NitroOtel_InferSeverity("hitch", "late") == NITRO_OTEL_SEV_WARN);
-    assert(NitroOtel_InferSeverity("audio", "failed to init") == NITRO_OTEL_SEV_ERROR);
+    /* TRACE: ultra-verbose hardware / flag / work / battle effect traces */
+    assert(NitroOtel_InferSeverity("gxtr", "op 20 p 00000001") == NITRO_OTEL_SEV_TRACE);
+    assert(NitroOtel_InferSeverity("udp", "tx game 1234") == NITRO_OTEL_SEV_TRACE);
+    assert(NitroOtel_InferSeverity("nvram", "rd 00100 16 -> ff 00") == NITRO_OTEL_SEV_TRACE);
+    assert(NitroOtel_InferSeverity("game.flag", "event flag 100 = 1") == NITRO_OTEL_SEV_TRACE);
+    assert(NitroOtel_InferSeverity("game.work", "event work 0x4020: 0 -> 1") == NITRO_OTEL_SEV_TRACE);
+    assert(NitroOtel_InferSeverity("battle.effect", "battle effect start id=0x23a") == NITRO_OTEL_SEV_TRACE);
+    assert(NitroOtel_InferSeverity("battle.sprite", "battle sprite remove slot=1") == NITRO_OTEL_SEV_TRACE);
+    assert(NitroOtel_InferSeverity("input.analog", "circle_pad move (80,-40) dir=down_right") == NITRO_OTEL_SEV_TRACE);
+
+    /* DEBUG: routine engine internals & battle step details */
+    assert(NitroOtel_InferSeverity("pak", "resident set filled: 4096 KB") == NITRO_OTEL_SEV_DEBUG);
+    assert(NitroOtel_InferSeverity("input.button", "button press [A] (held=A src=physical)") == NITRO_OTEL_SEV_DEBUG);
+    assert(NitroOtel_InferSeverity("input.touch", "touch down ds=(128,96) raw=(160,120) src=physical") == NITRO_OTEL_SEV_DEBUG);
+    assert(NitroOtel_InferSeverity("game.position", "player moved zone=439 tile=(14,0,22)") == NITRO_OTEL_SEV_DEBUG);
+    assert(NitroOtel_InferSeverity("compose", "upper screen at 400 x 240") == NITRO_OTEL_SEV_DEBUG);
+    assert(NitroOtel_InferSeverity("capture", "the clean wide GPU capture copied for an effect (320x192)") == NITRO_OTEL_SEV_DEBUG);
+    assert(NitroOtel_InferSeverity("capture", "the captured screen's VRAM written over: the screen's copy dropped") == NITRO_OTEL_SEV_DEBUG);
+    assert(NitroOtel_InferSeverity("game.script", "field script started zone=439 script=104") == NITRO_OTEL_SEV_DEBUG);
+    assert(NitroOtel_InferSeverity("battle.combat", "hp subtract mon=1 dmg=24 hp=12/36") == NITRO_OTEL_SEV_DEBUG);
     /* Zero-error / zero-lost status messages must NOT trigger false ERROR/WARN */
-    assert(NitroOtel_InferSeverity("gx3d", "0 stack errors, lost: 0, 0 dropped") == NITRO_OTEL_SEV_INFO);
+    assert(NitroOtel_InferSeverity("gx3d", "0 stack errors, lost: 0, 0 dropped") == NITRO_OTEL_SEV_DEBUG);
+
+    /* INFO: lifecycle & gameplay milestones */
+    assert(NitroOtel_InferSeverity("pokebw2", "using RomFS data pack romfs:/game.pak") == NITRO_OTEL_SEV_INFO);
+    assert(NitroOtel_InferSeverity("game.item", "item gained id=17 delta=+1 total=5") == NITRO_OTEL_SEV_INFO);
+    assert(NitroOtel_InferSeverity("battle.lifecycle", "battle started (wild single)") == NITRO_OTEL_SEV_INFO);
+    assert(NitroOtel_InferSeverity("battle.action", "action chosen client=0 slot=0: fight move=53 target=1") == NITRO_OTEL_SEV_INFO);
+    assert(NitroOtel_InferSeverity("options", "loaded ARCHIVE_SAVEDATA:/settings.bin (64 bytes)") == NITRO_OTEL_SEV_INFO);
+    assert(NitroOtel_InferSeverity("options", "fps_60 1") == NITRO_OTEL_SEV_DEBUG);
+
+    /* WARN: recoverable fallbacks, resource pressure, disconnects, anomalies */
+    assert(NitroOtel_InferSeverity("hitch", "late") == NITRO_OTEL_SEV_WARN);
+    assert(NitroOtel_InferSeverity("save", "Title ARCHIVE_SAVEDATA read/init failed (-1), falling back to SD") == NITRO_OTEL_SEV_WARN);
+    assert(NitroOtel_InferSeverity("options", "settings.bin CRC mismatch; using defaults") == NITRO_OTEL_SEV_WARN);
+    assert(NitroOtel_InferSeverity("livesync", "Wi-Fi lost; resetting sockets") == NITRO_OTEL_SEV_WARN);
+    assert(NitroOtel_InferSeverity("livesync", "cloud mirror disconnected on send") == NITRO_OTEL_SEV_WARN);
+    assert(NitroOtel_InferSeverity("gx3d", "a sun shadow matrix isn't finite: no shadows on this scene") == NITRO_OTEL_SEV_WARN);
+
+    /* ERROR: true failures */
+    assert(NitroOtel_InferSeverity("audio", "failed to init") == NITRO_OTEL_SEV_ERROR);
+    assert(NitroOtel_InferSeverity("linkroom", "connect(relay:443) timed out") == NITRO_OTEL_SEV_ERROR);
+    assert(NitroOtel_InferSeverity("capture", "could not write /shot.png") == NITRO_OTEL_SEV_ERROR);
+    assert(NitroOtel_InferSeverity("pokebw2", "required data pack missing: game.pak") == NITRO_OTEL_SEV_ERROR);
+
+    /* Semantic eventName mappings */
     assert(strcmp(NitroOtel_InferEventName("nitro", "overlay ov167 loaded"), "bw2.overlay.load") == 0);
     assert(strcmp(NitroOtel_InferEventName("crash", "CRASH: data abort"), "bw2.crash") == 0);
+    assert(strcmp(NitroOtel_InferEventName("game.item", "item gained"), "bw2.game.item") == 0);
+    assert(strcmp(NitroOtel_InferEventName("battle.action", "action chosen"), "bw2.battle.action") == 0);
+    assert(strcmp(NitroOtel_InferEventName("battle.move", "move used"), "bw2.battle.move") == 0);
+    assert(strcmp(NitroOtel_InferEventName("battle.mega", "mega transform"), "bw2.battle.mega") == 0);
+    assert(strcmp(NitroOtel_InferEventName("game.nuzlocke", "nuzlocke pokemon died"), "bw2.game.nuzlocke") == 0);
+    assert(strcmp(NitroOtel_InferEventName("game.position", "player moved"), "bw2.game.position") == 0);
+    assert(strcmp(NitroOtel_InferEventName("input.button", "button press"), "bw2.input.button") == 0);
+    assert(strcmp(NitroOtel_InferEventName("input.touch", "touch down"), "bw2.input.touch") == 0);
+    assert(strcmp(NitroOtel_InferEventName("input.analog", "circle_pad engage"), "bw2.input.analog") == 0);
+    assert(strcmp(NitroOtel_InferEventName("input.hardware", "3ds lid closed"), "bw2.input.hardware") == 0);
 
     /* 2. Histogram calculation */
     double samples[10] = { 16.6, 16.7, 16.7, 16.7, 16.8, 16.7, 33.4, 16.7, 16.6, 50.2 };
@@ -112,10 +164,17 @@ int main(void)
     octx.hasRuntime = 1;
     octx.game.inGame = 1;
     octx.game.zoneId = 439; /* ZONE_ASPERTIA_CITY */
+    octx.game.zoneParentId = 439;
+    octx.game.zoneAreaId = 12;
+    octx.game.zonePlaceNameId = 114;
     octx.game.playerTileX = 14;
     octx.game.playerTileY = 0;
     octx.game.playerTileZ = 22;
+    octx.game.playerPosX = (14 << 16) + 2048; /* 224.5 world units */
+    octx.game.playerPosY = 0;
+    octx.game.playerPosZ = (22 << 16) + 4096; /* 353.0 world units */
     octx.game.facing = 1;
+    octx.game.playerRotation = 16384;
     octx.game.moveMode = 1; /* bike */
     octx.game.weatherId = 2; /* rain */
     octx.game.season = 2; /* autumn */
@@ -188,11 +247,23 @@ int main(void)
     logs[0].ctx.valid = 1;
     logs[0].ctx.inGame = 1;
     logs[0].ctx.zoneId = 439;
+    logs[0].ctx.zoneParentId = 439;
+    logs[0].ctx.zoneAreaId = 12;
+    logs[0].ctx.tileX = 14;
+    logs[0].ctx.tileY = 0;
+    logs[0].ctx.tileZ = 22;
+    logs[0].ctx.posX = (14 << 16) + 2048;
+    logs[0].ctx.posY = 0;
+    logs[0].ctx.posZ = (22 << 16) + 4096;
+    logs[0].ctx.facing = 1;
+    logs[0].ctx.moveMode = 1;
     logs[0].ctx.weatherId = 2;
     logs[0].ctx.fastForward = 1;
     strcpy(logs[0].ctx.scene, "overworld");
     NitroOtel_AttrBool(&logs[0].attrs[0], "battle.fast", 1);
-    logs[0].attrCount = 1;
+    NitroOtel_AttrInt(&logs[0].attrs[1], "game.item.id", 17);
+    NitroOtel_AttrInt(&logs[0].attrs[2], "game.pokemon.species", 495);
+    logs[0].attrCount = 3;
 
     logs[1].seq = 2;
     logs[1].timeUnixNano = 1700000002000000000ULL;
@@ -222,9 +293,15 @@ int main(void)
     spans[0].ctx.valid = 1;
     spans[0].ctx.inGame = 1;
     spans[0].ctx.zoneId = 439;
+    spans[0].ctx.zoneParentId = 439;
+    spans[0].ctx.zoneAreaId = 12;
     spans[0].ctx.tileX = 14;
     spans[0].ctx.tileY = 0;
     spans[0].ctx.tileZ = 22;
+    spans[0].ctx.posX = (14 << 16) + 2048;
+    spans[0].ctx.posY = 0;
+    spans[0].ctx.posZ = (22 << 16) + 4096;
+    spans[0].ctx.facing = 1;
     spans[0].ctx.moveMode = 1;
     spans[0].ctx.weatherId = 2;
     spans[0].ctx.season = 2;
@@ -318,6 +395,24 @@ int main(void)
     snap.perf.audioCpuRatio = 0.08;
     snap.perf.audioUnderrunsTotal = 0;
     snap.totalGameStalls = 1;
+    snap.totalInputButtons = 42;
+    snap.totalInputTaps = 9;
+    snap.totalPlayerSteps = 17;
+    snap.sessionEx.valid = 1;
+    snap.sessionEx.timeUnixNano = 1700000003048500000ULL;
+    snap.sessionEx.dblVal = 1.6;
+    memcpy(snap.sessionEx.traceId, tid, 16);
+    memcpy(snap.sessionEx.spanId, sidParent, 8);
+    snap.gameEx.valid = 1;
+    snap.gameEx.timeUnixNano = 1700000003048500000ULL;
+    snap.gameEx.dblVal = 48.5;
+    memcpy(snap.gameEx.traceId, tid, 16);
+    memcpy(snap.gameEx.spanId, sidParent, 8);
+    snap.displayEx.valid = 1;
+    snap.displayEx.timeUnixNano = 1700000003015000000ULL;
+    snap.displayEx.dblVal = 10.0;
+    memcpy(snap.displayEx.traceId, tid, 16);
+    memcpy(snap.displayEx.spanId, sidChild, 8);
     snap.otelLogsEmitted = 2;
     snap.otelSpansEmitted = 2;
     snap.otelMetricsEmitted = 5;
@@ -360,6 +455,7 @@ int main(void)
         self.assertEqual(res_attrs['service.name'], 'bw2-3ds')
         self.assertEqual(res_attrs['service.version'], TEST_COMMIT_HASH)
         self.assertEqual(res_attrs['deployment.environment.name'], 'release')
+        self.assertEqual(res_attrs['session.id'], '0123456789abcdef')
         self.assertEqual(res_attrs['rum.sessionId'], '0123456789abcdef')
         self.assertEqual(res_attrs['os.type'], 'nintendo_3ds')
         self.assertEqual(res_attrs['os.name'], 'Nintendo 3DS Horizon OS')
@@ -418,11 +514,16 @@ int main(void)
         ev0_attrs = otel_tool.attrs_to_dict(spans[0]['events'][0]['attributes'])
         self.assertEqual(ev0_attrs['file.path'], 'a/0/1/2')
         span0_attrs = otel_tool.attrs_to_dict(spans[0]['attributes'])
+        self.assertEqual(span0_attrs['session.id'], '0123456789abcdef')
         self.assertEqual(span0_attrs['thread.name'], 'game')
         self.assertEqual(span0_attrs['error.type'], 'game_stall')
         span1_attrs = otel_tool.attrs_to_dict(spans[1]['attributes'])
+        self.assertEqual(span1_attrs['session.id'], '0123456789abcdef')
         self.assertEqual(span1_attrs['thread.name'], 'gpu')
         self.assertNotIn('error.type', span1_attrs)
+        # Verify Log <-> Trace correlation: log[0] shares traceId + spanId with span[0]
+        self.assertEqual(recs[0]['traceId'], spans[0]['traceId'])
+        self.assertEqual(recs[0]['spanId'], spans[0]['spanId'])
         self.assertEqual(span0_attrs['game.zone.id'], 439)
         self.assertEqual(span0_attrs['game.player.x'], 14)
         self.assertEqual(span0_attrs['game.player.z'], 22)
@@ -465,6 +566,18 @@ int main(void)
         self.assertIn('sum', metrics['bw2.game.frame'])
         self.assertEqual(metrics['bw2.game.frame']['sum']['aggregationTemporality'], 2)
         self.assertEqual(metrics['bw2.game.frame']['sum']['dataPoints'][0]['startTimeUnixNano'], '1700000000000000000')
+        # Verify Metric <-> Trace correlation via OTLP/JSON v1 exemplars
+        frame_ex = metrics['bw2.game.frame']['sum']['dataPoints'][0]['exemplars']
+        self.assertEqual(len(frame_ex), 1)
+        self.assertEqual(frame_ex[0]['traceId'], spans[0]['traceId'])
+        self.assertEqual(frame_ex[0]['spanId'], spans[0]['spanId'])
+        self.assertEqual(frame_ex[0]['asDouble'], 48.5)
+        disp_ex = metrics['bw2.display.fps']['gauge']['dataPoints'][0]['exemplars']
+        self.assertEqual(len(disp_ex), 1)
+        self.assertEqual(disp_ex[0]['traceId'], spans[1]['traceId'])
+        self.assertEqual(disp_ex[0]['spanId'], spans[1]['spanId'])
+        stall_ex = metrics['bw2.stall.game_count']['sum']['dataPoints'][0]['exemplars']
+        self.assertEqual(stall_ex[0]['traceId'], spans[0]['traceId'])
         self.assertIn('sum', metrics['bw2.otel.sd_flush_ms_total'])
         self.assertEqual(metrics['bw2.otel.sd_flush_ms_total']['sum']['aggregationTemporality'], 2)
         self.assertEqual(metrics['bw2.display.late_frames']['sum']['aggregationTemporality'], 1)
@@ -527,12 +640,42 @@ int main(void)
         self.assertEqual(parsed['by_location'][0]['zone_id'], 439)
         self.assertEqual(parsed['by_location'][0]['weather'], 'rain')
         self.assertTrue(parsed['by_location'][0]['fast_forward'])
+        self.assertEqual(parsed['logs_by_severity']['INFO'], 1)
+        self.assertEqual(parsed['logs_by_severity']['ERROR'], 1)
+        parent_tid = parsed['_spans'][0]['traceId']
+        parent_sid = parsed['_spans'][0]['spanId']
+        self.assertEqual(len(parent_tid), 32)
+        self.assertEqual(len(parent_sid), 16)
+        self.assertEqual(parsed['_logs'][0]['traceId'], parent_tid)
+        self.assertEqual(parsed['_logs'][0]['spanId'], parent_sid)
+        self.assertEqual(parsed['_logs'][0]['eventName'], 'bw2.overlay.load')
+        log0_attrs = parsed['_logs'][0]['attributes']
+        self.assertEqual(log0_attrs['game.zone.id'], 439)
+        self.assertEqual(log0_attrs['game.zone.area_id'], 12)
+        self.assertEqual(log0_attrs['game.zone.parent_id'], 439)
+        self.assertIn('game.zone.parent_name', log0_attrs)
+        self.assertEqual(log0_attrs['game.player.x'], 14)
+        self.assertEqual(log0_attrs['game.player.y'], 0)
+        self.assertEqual(log0_attrs['game.player.z'], 22)
+        self.assertAlmostEqual(log0_attrs['game.player.world_x'], 224.5, places=3)
+        self.assertAlmostEqual(log0_attrs['game.player.world_z'], 353.0, places=3)
+        self.assertEqual(log0_attrs['game.player.facing'], 'south')
+        self.assertEqual(log0_attrs['game.player.move_mode'], 'bike')
+        self.assertEqual(parsed['_metric_windows'][0]['bw2.input.button_presses'], 42)
+        self.assertEqual(parsed['_metric_windows'][0]['bw2.input.touch_taps'], 9)
+        self.assertEqual(parsed['_metric_windows'][0]['bw2.game.player.steps'], 17)
+        self.assertGreaterEqual(parsed['exemplars_count'], 7)
+        self.assertIn(parent_tid, {e['traceId'] for e in parsed['_exemplars']})
+        self.assertIn('POTION', parsed['_logs'][0]['attributes'].get('game.item.name', ''))
+        self.assertIn('SNIVY', parsed['_logs'][0]['attributes'].get('game.pokemon.species_name', ''))
         self.assertIn('game.zone.name', parsed['latest_context'])
         self.assertIn('FLAMETHROWER', parsed['latest_context'].get('game.battle.move_name', ''))
 
         dips = otel_tool.find_fps_dips(parsed)
         stall_dips = [d for d in dips if d['kind'] == 'span' and d['name'] == 'bw2.game.stall']
         self.assertEqual(len(stall_dips), 1)
+        self.assertEqual(stall_dips[0]['traceId'], parent_tid)
+        self.assertEqual(stall_dips[0]['spanId'], parent_sid)
         self.assertEqual(stall_dips[0]['attributes']['game.zone.id'], 439)
         self.assertIn('game.zone.name', stall_dips[0]['attributes'])
         self.assertIn('FLAMETHROWER', stall_dips[0]['attributes'].get('game.battle.move_name', ''))
@@ -666,6 +809,59 @@ int main(void)
             'subscribe_otel',
         ):
             self.assertIn(endpoint, ls)
+
+        # Comprehensive gameplay, battle & Boundless telemetry hooks + trace linking
+        p0014 = (ROOT / 'patches/pokebw2/0014-livesync-and-linkroom.patch').read_text()
+        otel_3ds = (ROOT / '3ds_port/nitro/src/platform/otel_3ds.c').read_text()
+        for sym in (
+            'LiveSyncGame_OnBattleTurnStart',
+            'LiveSyncGame_OnBattleActionChosen',
+            'LiveSyncGame_OnBattleCommand',
+            'LiveSyncGame_OnBattleLevelUp',
+            'LiveSyncGame_OnBattleEffectStart',
+            'LiveSyncGame_OnCashChanged',
+            'LiveSyncGame_OnTravel',
+            'LiveSyncGame_OnPartyRemovePkm',
+            'LiveSyncGame_OnPartyHeal',
+            'LiveSyncGame_OnMoveLearned',
+            'LiveSyncGame_OnMedalEarned',
+            'LiveSyncGame_OnHallOfFame',
+            'LiveSyncGame_OnProcChange',
+            'NitroPort_OtelBattleStart',
+            'NitroPort_OtelBattleTurnStart',
+            'NitroPort_OtelBattleEnd',
+            'NitroPort_OtelZoneChange',
+        ):
+            self.assertIn(sym, p0014)
+        for sym in (
+            'void NitroPort_OtelBattleStart(',
+            'void NitroPort_OtelBattleTurnStart(',
+            'void NitroPort_OtelBattleEnd(',
+            'void NitroPort_OtelZoneChange(',
+            'void NitroPort_OtelUpdatePlayerPosition(',
+            'void NitroPort_OtelRecordInput(',
+            'void NitroPort_OtelLogAttrsF(',
+            'sPendingGameEx',
+            'sPendingDisplayEx',
+        ):
+            self.assertIn(sym, otel_3ds)
+        for sym in (
+            'NitroPort_OtelRecordInput(&otelIn)',
+            'hidCircleRead(&cpad)',
+            'hidCstickRead(&cstick)',
+            'HIDUSER_GetSoundVolume(',
+            'PTMU_GetShellState(',
+        ):
+            self.assertIn(sym, p0008)
+        self.assertIn('NitroPort_OtelUpdatePlayerPosition(', p0014)
+        for rel, marker in (
+            ('compat/boundless-b2/src/bb2_mega.c', '"battle.mega"'),
+            ('compat/boundless-b2/src/bb2_nuzlocke.c', '"game.nuzlocke"'),
+            ('compat/boundless-b2/src/bb2_dexnav.c', '"game.dexnav"'),
+            ('compat/boundless-b2/src/bb2_ow_encounters.c', '"game.encounter"'),
+            ('compat/boundless-b2/src/bb2_livesync.c', '"game.work"'),
+        ):
+            self.assertIn(marker, (ROOT / rel).read_text())
 
 
 if __name__ == '__main__':

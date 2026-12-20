@@ -16,6 +16,9 @@
 
 #include "bb2_ext_save.h"
 #include <nitro_port_livesync.h>
+#ifdef __3DS__
+#include <nitro_port_otel.h>
+#endif
 
 static uint8_t sExtShadowInit;
 static uint32_t sExtShadowGen;
@@ -248,6 +251,15 @@ static void bb2_diff_flag_bank(const uint8_t *cur, uint8_t *shadow, uint32_t byt
                     uint16_t fid = (uint16_t)(baseFlag + i * 8u + bit);
                     uint8_t val = (cur[i] & (1u << bit)) ? 1u : 0u;
                     NitroPort_LiveSyncEmitFlag(fid, val);
+#ifdef __3DS__
+                    {
+                        NitroOtelAttr attrs[2];
+                        NitroOtel_AttrInt(&attrs[0], "game.flag.id", (int64_t)fid);
+                        NitroOtel_AttrBool(&attrs[1], "game.flag.value", val ? 1 : 0);
+                        NitroPort_OtelLogAttrsF(NITRO_OTEL_SEV_TRACE, "game.flag", attrs, 2u,
+                                                "ext event flag 0x%04x = %u", (unsigned)fid, (unsigned)val);
+                    }
+#endif
                 }
             }
         }
@@ -284,24 +296,60 @@ void LiveSyncExt_DiffWorks(void)
         uint16_t v = rd16_le(evnt + 0x80u + i * 2u);
         if (v != sShadowExtWorks[i]) {
             uint16_t oldVal = sShadowExtWorks[i];
+            uint16_t wid = (uint16_t)(0x5000u + i);
             sShadowExtWorks[i] = v;
-            NitroPort_LiveSyncEmitWork((uint16_t)(0x5000u + i), oldVal, v);
+            NitroPort_LiveSyncEmitWork(wid, oldVal, v);
+#ifdef __3DS__
+            {
+                NitroOtelAttr attrs[3];
+                NitroOtel_AttrInt(&attrs[0], "game.work.id", (int64_t)wid);
+                NitroOtel_AttrInt(&attrs[1], "game.work.prev", (int64_t)oldVal);
+                NitroOtel_AttrInt(&attrs[2], "game.work.value", (int64_t)v);
+                NitroPort_OtelLogAttrsF(NITRO_OTEL_SEV_TRACE, "game.work", attrs, 3u,
+                                        "ext event work 0x%04x: %u -> %u",
+                                        (unsigned)wid, (unsigned)oldVal, (unsigned)v);
+            }
+#endif
         }
     }
     for (i = 0; i < 64u; i++) {
         uint16_t v = rd16_le(hvar + i * 2u);
         if (v != sShadowHighWorks[i]) {
             uint16_t oldVal = sShadowHighWorks[i];
+            uint16_t wid = (uint16_t)(0x5080u + i);
             sShadowHighWorks[i] = v;
-            NitroPort_LiveSyncEmitWork((uint16_t)(0x5080u + i), oldVal, v);
+            NitroPort_LiveSyncEmitWork(wid, oldVal, v);
+#ifdef __3DS__
+            {
+                NitroOtelAttr attrs[3];
+                NitroOtel_AttrInt(&attrs[0], "game.work.id", (int64_t)wid);
+                NitroOtel_AttrInt(&attrs[1], "game.work.prev", (int64_t)oldVal);
+                NitroOtel_AttrInt(&attrs[2], "game.work.value", (int64_t)v);
+                NitroPort_OtelLogAttrsF(NITRO_OTEL_SEV_TRACE, "game.work", attrs, 3u,
+                                        "ext event work 0x%04x: %u -> %u",
+                                        (unsigned)wid, (unsigned)oldVal, (unsigned)v);
+            }
+#endif
         }
     }
     for (i = 0; i < 256u; i++) {
         uint16_t v = rd16_le(rgnv + i * 2u);
         if (v != sShadowRgnWorks[i]) {
             uint16_t oldVal = sShadowRgnWorks[i];
+            uint16_t wid = (uint16_t)(0x5100u + i);
             sShadowRgnWorks[i] = v;
-            NitroPort_LiveSyncEmitWork((uint16_t)(0x5100u + i), oldVal, v);
+            NitroPort_LiveSyncEmitWork(wid, oldVal, v);
+#ifdef __3DS__
+            {
+                NitroOtelAttr attrs[3];
+                NitroOtel_AttrInt(&attrs[0], "game.work.id", (int64_t)wid);
+                NitroOtel_AttrInt(&attrs[1], "game.work.prev", (int64_t)oldVal);
+                NitroOtel_AttrInt(&attrs[2], "game.work.value", (int64_t)v);
+                NitroPort_OtelLogAttrsF(NITRO_OTEL_SEV_TRACE, "game.work", attrs, 3u,
+                                        "ext event work 0x%04x: %u -> %u",
+                                        (unsigned)wid, (unsigned)oldVal, (unsigned)v);
+            }
+#endif
         }
     }
 

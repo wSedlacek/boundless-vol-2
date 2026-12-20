@@ -3,6 +3,10 @@
 #include "bb2_compat.h"
 #include "bb2_ext_save.h"
 #include "bb2_overworld.h"
+#ifdef __3DS__
+#include <nitro_port_otel.h>
+extern uint16_t LiveSyncExt_NormalizeSpecies(uint16_t species);
+#endif
 
 #include "types.h"
 #include "constants/items.h"
@@ -586,6 +590,19 @@ void bb2_dexnav_start_search_spot(Field *field, EncounterSystem *enc_sys)
 
     dn->pending_spawn = 0u;
     bb2_dexnav_roll_encounter((enc_sys != NULL) ? enc_sys->gameData : NULL);
+#ifdef __3DS__
+    {
+        NitroOtelAttr attrs[4];
+        uint16_t sp = LiveSyncExt_NormalizeSpecies(dn->species);
+        NitroOtel_AttrStr(&attrs[0], "game.dexnav.event", "search_start");
+        NitroOtel_AttrInt(&attrs[1], "game.pokemon.species", (int64_t)sp);
+        NitroOtel_AttrInt(&attrs[2], "game.pokemon.form", (int64_t)dn->form);
+        NitroOtel_AttrInt(&attrs[3], "game.pokemon.level", (int64_t)dn->rolled_lv);
+        NitroPort_OtelLogAttrsF(NITRO_OTEL_SEV_DEBUG, "game.dexnav", attrs, 4u,
+                                "dexnav search spot species=%u form=%u lv=%u",
+                                (unsigned)sp, (unsigned)dn->form, (unsigned)dn->rolled_lv);
+    }
+#endif
 
     /* AL4 0x022141fc: strh 0x0314 -> step_timer=20 (0x14), grace_steps=3 (0x03) */
     dn->step_timer = 20u;
@@ -768,6 +785,23 @@ void bb2_dexnav_on_gen_wilds(const EncounterManager *manager, WildPkmParam *para
     dn->rolled = 0u;
     dn->in_battle_flag = 1u;
     dn->active_mode = 0u;
+#ifdef __3DS__
+    {
+        NitroOtelAttr attrs[6];
+        uint16_t normSp = LiveSyncExt_NormalizeSpecies(sp);
+        uint16_t chain = (buf != NULL) ? rd16le(buf + BB2_DEXNAV_OFF_CHAIN_CNT) : 0u;
+        NitroOtel_AttrStr(&attrs[0], "game.dexnav.event", "encounter");
+        NitroOtel_AttrInt(&attrs[1], "game.pokemon.species", (int64_t)normSp);
+        NitroOtel_AttrInt(&attrs[2], "game.pokemon.level", (int64_t)dn->rolled_lv);
+        NitroOtel_AttrInt(&attrs[3], "game.dexnav.chain", (int64_t)chain);
+        NitroOtel_AttrBool(&attrs[4], "game.pokemon.shiny", dn->rolled_shiny ? 1 : 0);
+        NitroOtel_AttrBool(&attrs[5], "game.dexnav.hidden_ability", dn->rolled_ha ? 1 : 0);
+        NitroPort_OtelLogAttrsF(NITRO_OTEL_SEV_DEBUG, "game.dexnav", attrs, 6u,
+                                "dexnav encounter species=%u lv=%u chain=%u shiny=%u ha=%u",
+                                (unsigned)normSp, (unsigned)dn->rolled_lv, (unsigned)chain,
+                                dn->rolled_shiny ? 1u : 0u, dn->rolled_ha ? 1u : 0u);
+    }
+#endif
 }
 
 void bb2_dexnav_on_create_wild_pkm(PartyPkm *pkm, WildPkmParam *param)

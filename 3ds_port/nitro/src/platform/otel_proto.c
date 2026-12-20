@@ -212,14 +212,66 @@ void NitroOtel_ParseSubsystem(const char *raw, char *outSubsys, size_t subsysCap
     copy_str(outSubsys, subsysCap, "runtime");
 }
 
+static int str_in_list(const char *s, const char *const *list)
+{
+    size_t i;
+    if (s == NULL || s[0] == '\0') {
+        return 0;
+    }
+    for (i = 0; list[i] != NULL; i++) {
+        if (strcmp(s, list[i]) == 0) {
+            return 1;
+        }
+    }
+    return 0;
+}
+
 uint8_t NitroOtel_InferSeverity(const char *subsystem, const char *body)
 {
+    static const char *const kTraceSubsystems[] = {
+        "gxtr", "gxcol", "gxscrn", "gxshade", "gxraw", "gxrb", "gxlite",
+        "gxentry", "gxsec", "swrast", "swdbg", "sw3d", "swtex", "swimg",
+        "swcap", "blendcheck", "objcheck", "evacheck", "line", "subobj",
+        "2ddiff", "2dwhy", "2dvram", "2dregs", "objwhy", "battle-tex",
+        "udp", "pxi", "sndring", "alarm", "vcnt", "spin", "stack",
+        "thread", "threads", "where",
+        "game.flag", "game.work", "battle.effect", "battle.sprite",
+        "input.analog",
+        NULL
+    };
+    static const char *const kDebugSubsystems[] = {
+        "pak", "pakmiss", "2d", "gx3d", "gx3dstate", "compose", "snd",
+        "env", "validate", "perf",
+        "game.script", "game.proc", "game.scene", "game.box",
+        "game.pokedex", "game.world", "game.position", "game.encounter", "game.dexnav",
+        "input.button", "input.touch", "input.hardware",
+        "battle.turn", "battle.combat", "battle.status", "battle.switch",
+        "battle.reward", "audio.bgm",
+        NULL
+    };
+    int isFallback = 0;
+
+    if (subsystem != NULL && strcmp(subsystem, "crash") == 0) {
+        return NITRO_OTEL_SEV_FATAL;
+    }
     if (body != NULL) {
         if (strncmp(body, "CRASH:", 6) == 0 || ci_contains(body, "OS_Terminate") ||
             ci_contains(body, "prefetch abort") || ci_contains(body, "data abort") ||
+            ci_contains(body, "undefined instruction") || ci_contains(body, "SIGABRT") ||
             ci_contains(body, "panic") || ci_contains(body, "fatal")) {
             return NITRO_OTEL_SEV_FATAL;
         }
+
+        /* Recoverable fallbacks (SD fallback, default settings, stubbed API) are WARN, not ERROR. */
+        isFallback = ci_contains(body, "falling back") ||
+                     ci_contains(body, "using defaults") ||
+                     ci_contains(body, "using real RTC") ||
+                     ci_contains(body, "staying on SD") ||
+                     ci_contains(body, "answered as failed");
+        if (isFallback) {
+            return NITRO_OTEL_SEV_WARN;
+        }
+
         {
             int hasErrWord = ci_contains(body, "error");
             int isZeroErr = hasErrWord && (
@@ -227,10 +279,19 @@ uint8_t NitroOtel_InferSeverity(const char *subsystem, const char *body)
                 ci_contains(body, "0 errors") ||
                 ci_contains(body, "errors=0") ||
                 ci_contains(body, "errors: 0"));
+            int hasErrno = ci_contains(body, "errno ");
+            int isZeroErrno = hasErrno && ci_contains(body, "errno 0");
             if (ci_contains(body, "failed") || (hasErrWord && !isZeroErr) ||
-                ci_contains(body, "couldn't") || ci_contains(body, "can't start") ||
+                (hasErrno && !isZeroErrno) ||
+                ci_contains(body, "couldn't") || ci_contains(body, "could not") ||
+                ci_contains(body, "can't ") || ci_contains(body, "cannot ") ||
                 ci_contains(body, "out of memory") || ci_contains(body, "invalid") ||
-                ci_contains(body, "missing or truncated")) {
+                ci_contains(body, "missing or truncated") ||
+                ci_contains(body, "required data pack missing") ||
+                ci_contains(body, "size mismatch") ||
+                ci_contains(body, "timed out") ||
+                ci_contains(body, "not at all") ||
+                ci_contains(body, "-> FAIL")) {
                 return NITRO_OTEL_SEV_ERROR;
             }
         }
@@ -238,26 +299,91 @@ uint8_t NitroOtel_InferSeverity(const char *subsystem, const char *body)
             int hasLost = ci_contains(body, "lost:");
             int isZeroLost = hasLost && ci_contains(body, "lost: 0");
             int hasDrop = ci_contains(body, "dropped");
+            int isNormalCapEvict = hasDrop && ci_contains(body, "screen's copy dropped");
             int isZeroDrop = hasDrop && (
+                isNormalCapEvict ||
                 ci_contains(body, "0 dropped") ||
                 ci_contains(body, "dropped: 0") ||
                 ci_contains(body, "dropped=0"));
-            if ((hasDrop && !isZeroDrop) || ci_contains(body, "left out") ||
-                (hasLost && !isZeroLost) || ci_contains(body, "not enough") ||
-                ci_contains(body, "no VRAM") || ci_contains(body, "no memory") ||
-                ci_contains(body, "no linear memory") || ci_contains(body, "unavailable") ||
-                ci_contains(body, "not implemented")) {
+            int hasLeftOut = ci_contains(body, "left out");
+            int isWideArtShare = hasLeftOut && subsystem != NULL &&
+                                 strcmp(subsystem, "wide art") == 0 &&
+                                 ci_contains(body, "shared ");
+            if ((hasDrop && !isZeroDrop) || (hasLeftOut && !isWideArtShare) ||
+                (hasLost && !isZeroLost) || ci_contains(body, "wi-fi lost") ||
+                ci_contains(body, "not enough") || ci_contains(body, "no VRAM") ||
+                ci_contains(body, "no memory") || ci_contains(body, "no linear memory") ||
+                ci_contains(body, "no room") || ci_contains(body, "no socket") ||
+                ci_contains(body, "no UDP socket") || ci_contains(body, "no thread") ||
+                ci_contains(body, "unavailable") || ci_contains(body, "not implemented") ||
+                ci_contains(body, "isn't implemented") || ci_contains(body, "overrun") ||
+                ci_contains(body, "disconnected") || ci_contains(body, "queue full") ||
+                ci_contains(body, "sockets busy") || ci_contains(body, "isn't finite") ||
+                ci_contains(body, "isn't in the data pack") ||
+                ci_contains(body, "isn't an address") || ci_contains(body, "-> MISSING") ||
+                ci_contains(body, "truncated") || ci_contains(body, "CRC mismatch") ||
+                ci_contains(body, "diff at ") || ci_contains(body, "didn't stop") ||
+                ci_contains(body, "waiting >") || ci_contains(body, "no 3D scene in time") ||
+                ci_contains(body, "off for now") || ci_contains(body, "too small") ||
+                ci_contains(body, "too many") || ci_contains(body, "no whole certificate") ||
+                ci_contains(body, "network isn't there") || ci_contains(body, "never started") ||
+                ci_contains(body, "stopped at ") || ci_contains(body, "no V-blank for")) {
                 return NITRO_OTEL_SEV_WARN;
             }
         }
     }
     if (subsystem != NULL) {
-        if (strcmp(subsystem, "crash") == 0) {
-            return NITRO_OTEL_SEV_FATAL;
-        }
         if (strcmp(subsystem, "hitch") == 0 || strcmp(subsystem, "stall") == 0 ||
             strcmp(subsystem, "texstale") == 0) {
             return NITRO_OTEL_SEV_WARN;
+        }
+        if (str_in_list(subsystem, kTraceSubsystems)) {
+            return NITRO_OTEL_SEV_TRACE;
+        }
+        if (strcmp(subsystem, "nvram") == 0 && body != NULL &&
+            (strncmp(body, "rd ", 3) == 0 || strncmp(body, "pw ", 3) == 0 ||
+             strncmp(body, "write cb", 8) == 0)) {
+            return NITRO_OTEL_SEV_TRACE;
+        }
+        if (str_in_list(subsystem, kDebugSubsystems)) {
+            return NITRO_OTEL_SEV_DEBUG;
+        }
+        if (body != NULL) {
+            if (strcmp(subsystem, "texcache") == 0 && ci_contains(body, "hits=")) {
+                return NITRO_OTEL_SEV_DEBUG;
+            }
+            if (strcmp(subsystem, "capture") == 0 &&
+                (strncmp(body, "arm ", 4) == 0 || ci_contains(body, "copied for") ||
+                 ci_contains(body, "drawn from") || ci_contains(body, "screen's copy dropped"))) {
+                return NITRO_OTEL_SEV_DEBUG;
+            }
+            if (strcmp(subsystem, "wm") == 0 &&
+                (strncmp(body, "request ", 8) == 0 || strncmp(body, "a scan", 6) == 0 ||
+                 strncmp(body, "WVR ", 4) == 0)) {
+                return NITRO_OTEL_SEV_DEBUG;
+            }
+            if (strcmp(subsystem, "net") == 0 &&
+                (strncmp(body, "TCP ", 4) == 0 || strncmp(body, "DHCP ", 5) == 0 ||
+                 ci_contains(body, "reset the connection"))) {
+                return NITRO_OTEL_SEV_DEBUG;
+            }
+            if (strcmp(subsystem, "script") == 0 && strncmp(body, "step ", 5) == 0) {
+                return NITRO_OTEL_SEV_DEBUG;
+            }
+            if (strcmp(subsystem, "nitro") == 0 &&
+                (ci_contains(body, "overlay ") || ci_contains(body, "the process's threads:") ||
+                 ci_contains(body, "thread switching:"))) {
+                return NITRO_OTEL_SEV_DEBUG;
+            }
+            if (strcmp(subsystem, "options") == 0 &&
+                !ci_contains(body, "loaded ") && !ci_contains(body, "migrated ") &&
+                !ci_contains(body, "changed") && !ci_contains(body, "written") &&
+                !ci_contains(body, "applied")) {
+                return NITRO_OTEL_SEV_DEBUG;
+            }
+            if (strcmp(subsystem, "wide art") == 0 && strncmp(body, "picture ", 8) == 0) {
+                return NITRO_OTEL_SEV_DEBUG;
+            }
         }
     }
     return NITRO_OTEL_SEV_INFO;
@@ -272,16 +398,66 @@ const char *NitroOtel_InferEventName(const char *subsystem, const char *body)
         if (strcmp(subsystem, "shot") == 0) return "bw2.shot";
         if (strcmp(subsystem, "options") == 0) return "bw2.options";
         if (strcmp(subsystem, "livesync") == 0) return "bw2.livesync";
-        if (strcmp(subsystem, "pak") == 0) return "bw2.pak";
-        if (strcmp(subsystem, "audio") == 0) return "bw2.audio";
+        if (strcmp(subsystem, "linkroom") == 0) return "bw2.linkroom";
+        if (strcmp(subsystem, "online") == 0) return "bw2.online";
+        if (strcmp(subsystem, "pak") == 0 || strcmp(subsystem, "pakmiss") == 0) return "bw2.pak";
+        if (strcmp(subsystem, "audio") == 0 || strcmp(subsystem, "snd") == 0) return "bw2.audio";
+        if (strcmp(subsystem, "audio.bgm") == 0) return "bw2.audio.bgm";
         if (strcmp(subsystem, "perf") == 0) return "bw2.perf";
         if (strcmp(subsystem, "gpu") == 0 || strcmp(subsystem, "gx3d") == 0) return "bw2.gpu";
-        if (strcmp(subsystem, "render2d") == 0) return "bw2.render2d";
+        if (strcmp(subsystem, "compose") == 0) return "bw2.compose";
+        if (strcmp(subsystem, "texcache") == 0) return "bw2.texcache";
+        if (strcmp(subsystem, "render2d") == 0 || strcmp(subsystem, "2d") == 0) return "bw2.render2d";
         if (strcmp(subsystem, "hitch") == 0) return "bw2.display.hitch";
         if (strcmp(subsystem, "stall") == 0) return "bw2.stall";
-        if (strcmp(subsystem, "replay") == 0) return "bw2.replay";
+        if (strcmp(subsystem, "replay") == 0 || strcmp(subsystem, "script") == 0) return "bw2.replay";
         if (strcmp(subsystem, "texstale") == 0) return "bw2.texture.stale";
         if (strcmp(subsystem, "quit") == 0) return "bw2.lifecycle.quit";
+        if (strcmp(subsystem, "pokebw2") == 0) return "bw2.lifecycle";
+        if (strcmp(subsystem, "save") == 0 || strcmp(subsystem, "card") == 0) return "bw2.save";
+        if (strcmp(subsystem, "extdata") == 0) return "bw2.extdata";
+        if (strcmp(subsystem, "nvram") == 0) return "bw2.nvram";
+        if (strcmp(subsystem, "net") == 0 || strcmp(subsystem, "wm") == 0 || strcmp(subsystem, "udp") == 0) return "bw2.network";
+        if (strcmp(subsystem, "wide art") == 0) return "bw2.wideart";
+        if (strcmp(subsystem, "bb2") == 0) return "bw2.boundless";
+        /* Structured gameplay & battle hook event names */
+        if (strcmp(subsystem, "game.lifecycle") == 0) return "bw2.game.lifecycle";
+        if (strcmp(subsystem, "game.zone") == 0) return "bw2.game.zone";
+        if (strcmp(subsystem, "game.scene") == 0) return "bw2.game.scene";
+        if (strcmp(subsystem, "game.proc") == 0) return "bw2.game.proc";
+        if (strcmp(subsystem, "game.item") == 0) return "bw2.game.item";
+        if (strcmp(subsystem, "game.money") == 0) return "bw2.game.money";
+        if (strcmp(subsystem, "game.party") == 0) return "bw2.game.party";
+        if (strcmp(subsystem, "game.box") == 0) return "bw2.game.box";
+        if (strcmp(subsystem, "game.pokedex") == 0) return "bw2.game.pokedex";
+        if (strcmp(subsystem, "game.save") == 0) return "bw2.game.save";
+        if (strcmp(subsystem, "game.progress") == 0) return "bw2.game.progress";
+        if (strcmp(subsystem, "game.world") == 0) return "bw2.game.world";
+        if (strcmp(subsystem, "game.position") == 0) return "bw2.game.position";
+        if (strcmp(subsystem, "game.script") == 0) return "bw2.game.script";
+        if (strcmp(subsystem, "game.flag") == 0) return "bw2.game.flag";
+        if (strcmp(subsystem, "game.work") == 0) return "bw2.game.work";
+        if (strcmp(subsystem, "game.trade") == 0) return "bw2.game.trade";
+        if (strcmp(subsystem, "game.grotto") == 0) return "bw2.game.grotto";
+        if (strcmp(subsystem, "game.encounter") == 0) return "bw2.game.encounter";
+        if (strcmp(subsystem, "game.dexnav") == 0) return "bw2.game.dexnav";
+        if (strcmp(subsystem, "game.nuzlocke") == 0) return "bw2.game.nuzlocke";
+        if (strcmp(subsystem, "input.button") == 0) return "bw2.input.button";
+        if (strcmp(subsystem, "input.touch") == 0) return "bw2.input.touch";
+        if (strcmp(subsystem, "input.analog") == 0) return "bw2.input.analog";
+        if (strcmp(subsystem, "input.hardware") == 0) return "bw2.input.hardware";
+        if (strcmp(subsystem, "battle.lifecycle") == 0) return "bw2.battle.lifecycle";
+        if (strcmp(subsystem, "battle.turn") == 0) return "bw2.battle.turn";
+        if (strcmp(subsystem, "battle.action") == 0) return "bw2.battle.action";
+        if (strcmp(subsystem, "battle.move") == 0) return "bw2.battle.move";
+        if (strcmp(subsystem, "battle.effect") == 0) return "bw2.battle.effect";
+        if (strcmp(subsystem, "battle.combat") == 0) return "bw2.battle.combat";
+        if (strcmp(subsystem, "battle.status") == 0) return "bw2.battle.status";
+        if (strcmp(subsystem, "battle.switch") == 0) return "bw2.battle.switch";
+        if (strcmp(subsystem, "battle.catch") == 0) return "bw2.battle.catch";
+        if (strcmp(subsystem, "battle.reward") == 0) return "bw2.battle.reward";
+        if (strcmp(subsystem, "battle.mega") == 0) return "bw2.battle.mega";
+        if (strcmp(subsystem, "battle.sprite") == 0) return "bw2.battle.sprite";
     }
     if (body != NULL) {
         if (strncmp(body, "CRASH", 5) == 0) return "bw2.crash";
@@ -739,6 +915,7 @@ static void j_resource(JsonOut *o, const NitroOtelResource *res)
     j_kv_str(o, &first, "service.version", ver);
     j_kv_str(o, &first, "service.instance.id", inst);
     j_kv_str(o, &first, "deployment.environment.name", prof);
+    j_kv_str(o, &first, "session.id", inst);
     j_kv_str(o, &first, "rum.sessionId", inst);
     j_kv_str(o, &first, "os.type", "nintendo_3ds");
     j_kv_str(o, &first, "os.name", "Nintendo 3DS Horizon OS");
@@ -826,11 +1003,28 @@ int NitroOtel_WriteContextJson(NitroOtelWriteFn writeFn, void *ctx,
             j_obj_bool(&o, &first, "game.in_game", g->inGame);
             if (g->inGame) {
                 j_obj_int(&o, &first, "game.zone.id", (int64_t)g->zoneId);
+                if (g->zoneAreaId != 0u) j_obj_int(&o, &first, "game.zone.area_id", (int64_t)g->zoneAreaId);
+                if (g->zoneParentId != 0u) j_obj_int(&o, &first, "game.zone.parent_id", (int64_t)g->zoneParentId);
+                if (g->zonePlaceNameId != 0u) j_obj_int(&o, &first, "game.zone.place_name_id", (int64_t)g->zonePlaceNameId);
                 j_obj_int(&o, &first, "game.player.x", (int64_t)g->playerTileX);
                 j_obj_int(&o, &first, "game.player.y", (int64_t)g->playerTileY);
                 j_obj_int(&o, &first, "game.player.z", (int64_t)g->playerTileZ);
+                if (g->playerPosX != 0 || g->playerPosY != 0 || g->playerPosZ != 0) {
+                    j_obj_dbl(&o, &first, "game.player.world_x", (double)g->playerPosX / 4096.0);
+                    j_obj_dbl(&o, &first, "game.player.world_y", (double)g->playerPosY / 4096.0);
+                    j_obj_dbl(&o, &first, "game.player.world_z", (double)g->playerPosZ / 4096.0);
+                }
                 j_obj_str(&o, &first, "game.player.facing", NitroOtel_FacingName(g->facing));
+                if (g->playerRotation != 0u) {
+                    j_obj_int(&o, &first, "game.player.rotation", (int64_t)g->playerRotation);
+                }
                 j_obj_str(&o, &first, "game.player.move_mode", NitroOtel_MoveModeName(g->moveMode));
+                if (g->playerOnRail) {
+                    j_obj_bool(&o, &first, "game.player.on_rail", 1);
+                    j_obj_int(&o, &first, "game.player.rail.component_id", (int64_t)g->railComponentId);
+                    j_obj_int(&o, &first, "game.player.rail.front", (int64_t)g->railFront);
+                    j_obj_int(&o, &first, "game.player.rail.side", (int64_t)g->railSide);
+                }
                 j_obj_int(&o, &first, "game.weather.id", (int64_t)g->weatherId);
                 j_obj_str(&o, &first, "game.weather", NitroOtel_WeatherName(g->weatherId));
                 j_obj_str(&o, &first, "game.season", NitroOtel_SeasonName(g->season));
@@ -968,6 +1162,39 @@ int NitroOtel_WriteLogsJson(NitroOtelWriteFn writeFn, void *ctx,
                 if (!attrs_has_key(r->attrs, r->attrCount, "game.zone.id")) {
                     j_kv_int(&o, &firstAttr, "game.zone.id", (int64_t)r->ctx.zoneId);
                 }
+                if (r->ctx.zoneAreaId != 0u && !attrs_has_key(r->attrs, r->attrCount, "game.zone.area_id")) {
+                    j_kv_int(&o, &firstAttr, "game.zone.area_id", (int64_t)r->ctx.zoneAreaId);
+                }
+                if (r->ctx.zoneParentId != 0u && !attrs_has_key(r->attrs, r->attrCount, "game.zone.parent_id")) {
+                    j_kv_int(&o, &firstAttr, "game.zone.parent_id", (int64_t)r->ctx.zoneParentId);
+                }
+                if (!attrs_has_key(r->attrs, r->attrCount, "game.player.x")) {
+                    j_kv_int(&o, &firstAttr, "game.player.x", (int64_t)r->ctx.tileX);
+                }
+                if (!attrs_has_key(r->attrs, r->attrCount, "game.player.y")) {
+                    j_kv_int(&o, &firstAttr, "game.player.y", (int64_t)r->ctx.tileY);
+                }
+                if (!attrs_has_key(r->attrs, r->attrCount, "game.player.z")) {
+                    j_kv_int(&o, &firstAttr, "game.player.z", (int64_t)r->ctx.tileZ);
+                }
+                if ((r->ctx.posX != 0 || r->ctx.posY != 0 || r->ctx.posZ != 0) &&
+                    !attrs_has_key(r->attrs, r->attrCount, "game.player.world_x")) {
+                    j_kv_dbl(&o, &firstAttr, "game.player.world_x", (double)r->ctx.posX / 4096.0);
+                    j_kv_dbl(&o, &firstAttr, "game.player.world_y", (double)r->ctx.posY / 4096.0);
+                    j_kv_dbl(&o, &firstAttr, "game.player.world_z", (double)r->ctx.posZ / 4096.0);
+                }
+                if (!attrs_has_key(r->attrs, r->attrCount, "game.player.facing")) {
+                    j_kv_str(&o, &firstAttr, "game.player.facing", NitroOtel_FacingName(r->ctx.facing));
+                }
+                if (!attrs_has_key(r->attrs, r->attrCount, "game.player.move_mode")) {
+                    j_kv_str(&o, &firstAttr, "game.player.move_mode", NitroOtel_MoveModeName(r->ctx.moveMode));
+                }
+                if (r->ctx.onRail && !attrs_has_key(r->attrs, r->attrCount, "game.player.on_rail")) {
+                    j_kv_bool(&o, &firstAttr, "game.player.on_rail", 1);
+                    j_kv_int(&o, &firstAttr, "game.player.rail.component_id", (int64_t)r->ctx.railComponentId);
+                    j_kv_int(&o, &firstAttr, "game.player.rail.front", (int64_t)r->ctx.railFront);
+                    j_kv_int(&o, &firstAttr, "game.player.rail.side", (int64_t)r->ctx.railSide);
+                }
                 if (!attrs_has_key(r->attrs, r->attrCount, "game.weather")) {
                     j_kv_str(&o, &firstAttr, "game.weather", NitroOtel_WeatherName(r->ctx.weatherId));
                 }
@@ -999,6 +1226,7 @@ int NitroOtel_WriteSpansJson(NitroOtelWriteFn writeFn, void *ctx,
 {
     JsonOut o;
     size_t i;
+    const char *sessId = (res && res->instanceId[0]) ? res->instanceId : "00000000";
     (void)otelCtx;
 
     o.fn = writeFn;
@@ -1032,6 +1260,7 @@ int NitroOtel_WriteSpansJson(NitroOtelWriteFn writeFn, void *ctx,
         j_lit(&o, ",\"endTimeUnixNano\":");
         j_u64_str(&o, s->endTimeUnixNano >= s->startTimeUnixNano ? s->endTimeUnixNano : s->startTimeUnixNano);
         j_lit(&o, ",\"attributes\":[");
+        j_kv_str(&o, &firstAttr, "session.id", sessId);
         if (s->threadName[0] != '\0' && !attrs_has_key(s->attrs, s->attrCount, "thread.name")) {
             j_kv_str(&o, &firstAttr, "thread.name", s->threadName);
         }
@@ -1053,6 +1282,12 @@ int NitroOtel_WriteSpansJson(NitroOtelWriteFn writeFn, void *ctx,
                 if (!attrs_has_key(s->attrs, s->attrCount, "game.zone.id")) {
                     j_kv_int(&o, &firstAttr, "game.zone.id", (int64_t)s->ctx.zoneId);
                 }
+                if (s->ctx.zoneAreaId != 0u && !attrs_has_key(s->attrs, s->attrCount, "game.zone.area_id")) {
+                    j_kv_int(&o, &firstAttr, "game.zone.area_id", (int64_t)s->ctx.zoneAreaId);
+                }
+                if (s->ctx.zoneParentId != 0u && !attrs_has_key(s->attrs, s->attrCount, "game.zone.parent_id")) {
+                    j_kv_int(&o, &firstAttr, "game.zone.parent_id", (int64_t)s->ctx.zoneParentId);
+                }
                 if (!attrs_has_key(s->attrs, s->attrCount, "game.player.x")) {
                     j_kv_int(&o, &firstAttr, "game.player.x", (int64_t)s->ctx.tileX);
                 }
@@ -1062,8 +1297,23 @@ int NitroOtel_WriteSpansJson(NitroOtelWriteFn writeFn, void *ctx,
                 if (!attrs_has_key(s->attrs, s->attrCount, "game.player.z")) {
                     j_kv_int(&o, &firstAttr, "game.player.z", (int64_t)s->ctx.tileZ);
                 }
+                if ((s->ctx.posX != 0 || s->ctx.posY != 0 || s->ctx.posZ != 0) &&
+                    !attrs_has_key(s->attrs, s->attrCount, "game.player.world_x")) {
+                    j_kv_dbl(&o, &firstAttr, "game.player.world_x", (double)s->ctx.posX / 4096.0);
+                    j_kv_dbl(&o, &firstAttr, "game.player.world_y", (double)s->ctx.posY / 4096.0);
+                    j_kv_dbl(&o, &firstAttr, "game.player.world_z", (double)s->ctx.posZ / 4096.0);
+                }
+                if (!attrs_has_key(s->attrs, s->attrCount, "game.player.facing")) {
+                    j_kv_str(&o, &firstAttr, "game.player.facing", NitroOtel_FacingName(s->ctx.facing));
+                }
                 if (!attrs_has_key(s->attrs, s->attrCount, "game.player.move_mode")) {
                     j_kv_str(&o, &firstAttr, "game.player.move_mode", NitroOtel_MoveModeName(s->ctx.moveMode));
+                }
+                if (s->ctx.onRail && !attrs_has_key(s->attrs, s->attrCount, "game.player.on_rail")) {
+                    j_kv_bool(&o, &firstAttr, "game.player.on_rail", 1);
+                    j_kv_int(&o, &firstAttr, "game.player.rail.component_id", (int64_t)s->ctx.railComponentId);
+                    j_kv_int(&o, &firstAttr, "game.player.rail.front", (int64_t)s->ctx.railFront);
+                    j_kv_int(&o, &firstAttr, "game.player.rail.side", (int64_t)s->ctx.railSide);
                 }
                 if (!attrs_has_key(s->attrs, s->attrCount, "game.weather")) {
                     j_kv_str(&o, &firstAttr, "game.weather", NitroOtel_WeatherName(s->ctx.weatherId));
@@ -1191,9 +1441,31 @@ static void m_begin(JsonOut *o, int *firstMetric, const char *name, const char *
     j_str(o, unit);
 }
 
-static void m_gauge_dbl(JsonOut *o, int *firstMetric, const char *name, const char *unit,
-                        uint64_t tStart, uint64_t tNow, double val,
-                        const NitroOtelAttr *attrs, uint8_t attrCount)
+static void j_exemplars(JsonOut *o, const NitroOtelExemplar *ex)
+{
+    if (ex == NULL || !ex->valid || !is_nonzero_bytes(ex->traceId, 16) || !is_nonzero_bytes(ex->spanId, 8)) {
+        return;
+    }
+    j_lit(o, ",\"exemplars\":[{\"timeUnixNano\":");
+    j_u64_str(o, ex->timeUnixNano);
+    if (ex->isInt) {
+        j_lit(o, ",\"asInt\":");
+        j_i64_str(o, ex->intVal);
+    } else {
+        j_lit(o, ",\"asDouble\":");
+        j_dbl(o, ex->dblVal);
+    }
+    j_lit(o, ",\"traceId\":");
+    j_hex_str(o, ex->traceId, 16);
+    j_lit(o, ",\"spanId\":");
+    j_hex_str(o, ex->spanId, 8);
+    j_lit(o, "}]");
+}
+
+static void m_gauge_dbl_ex(JsonOut *o, int *firstMetric, const char *name, const char *unit,
+                           uint64_t tStart, uint64_t tNow, double val,
+                           const NitroOtelAttr *attrs, uint8_t attrCount,
+                           const NitroOtelExemplar *ex)
 {
     int firstA = 1;
     m_begin(o, firstMetric, name, unit);
@@ -1208,7 +1480,15 @@ static void m_gauge_dbl(JsonOut *o, int *firstMetric, const char *name, const ch
         j_attr_list(o, &firstA, attrs, attrCount);
         j_lit(o, "]");
     }
+    j_exemplars(o, ex);
     j_lit(o, "}]}}");
+}
+
+static void m_gauge_dbl(JsonOut *o, int *firstMetric, const char *name, const char *unit,
+                        uint64_t tStart, uint64_t tNow, double val,
+                        const NitroOtelAttr *attrs, uint8_t attrCount)
+{
+    m_gauge_dbl_ex(o, firstMetric, name, unit, tStart, tNow, val, attrs, attrCount, NULL);
 }
 
 static void m_gauge_int(JsonOut *o, int *firstMetric, const char *name, const char *unit,
@@ -1231,8 +1511,9 @@ static void m_gauge_int(JsonOut *o, int *firstMetric, const char *name, const ch
     j_lit(o, "}]}}");
 }
 
-static void m_sum_u64(JsonOut *o, int *firstMetric, const char *name, const char *unit,
-                      uint64_t tStart, uint64_t tNow, uint64_t val)
+static void m_sum_u64_ex(JsonOut *o, int *firstMetric, const char *name, const char *unit,
+                         uint64_t tStart, uint64_t tNow, uint64_t val,
+                         const NitroOtelExemplar *ex)
 {
     m_begin(o, firstMetric, name, unit);
     j_lit(o, ",\"sum\":{\"aggregationTemporality\":2,\"isMonotonic\":true,\"dataPoints\":[{\"startTimeUnixNano\":");
@@ -1241,7 +1522,14 @@ static void m_sum_u64(JsonOut *o, int *firstMetric, const char *name, const char
     j_u64_str(o, tNow);
     j_lit(o, ",\"asInt\":");
     j_u64_str(o, val);
+    j_exemplars(o, ex);
     j_lit(o, "}]}}");
+}
+
+static void m_sum_u64(JsonOut *o, int *firstMetric, const char *name, const char *unit,
+                      uint64_t tStart, uint64_t tNow, uint64_t val)
+{
+    m_sum_u64_ex(o, firstMetric, name, unit, tStart, tNow, val, NULL);
 }
 
 static void m_sum_dbl(JsonOut *o, int *firstMetric, const char *name, const char *unit,
@@ -1272,7 +1560,8 @@ static void m_sum_delta_u64(JsonOut *o, int *firstMetric, const char *name, cons
 
 static void m_hist(JsonOut *o, int *firstMetric, const char *name, const char *unit,
                    uint64_t tStart, uint64_t tNow, const NitroOtelHistogram *h,
-                   const NitroOtelAttr *attrs, uint8_t attrCount)
+                   const NitroOtelAttr *attrs, uint8_t attrCount,
+                   const NitroOtelExemplar *ex)
 {
     int i, firstA = 1;
     m_begin(o, firstMetric, name, unit);
@@ -1307,6 +1596,7 @@ static void m_hist(JsonOut *o, int *firstMetric, const char *name, const char *u
         j_attr_list(o, &firstA, attrs, attrCount);
         j_lit(o, "]");
     }
+    j_exemplars(o, ex);
     j_lit(o, "}]}}");
 }
 
@@ -1378,55 +1668,63 @@ int NitroOtel_WriteMetricsJson(NitroOtelWriteFn writeFn, void *ctx,
     j_lit(&o, ",\"schemaUrl\":\"" NITRO_OTEL_SCHEMA_URL "\",\"metrics\":[");
 
     /* ---- Game loop & pacing ---- */
-    m_sum_u64(&o, &first, "bw2.game.frame", "1", tS, tN, (uint64_t)p->frame);
-    m_sum_u64(&o, &first, "bw2.display.vblank", "1", tS, tN, (uint64_t)p->vblank);
-    m_gauge_dbl(&o, &first, "bw2.game.fps", "1/s", tW, tN, p->gameFps, dimAttr, dimN);
-    m_gauge_dbl(&o, &first, "bw2.game.frame_ms", "ms", tW, tN, p->gameFrameMs, NULL, 0);
-    m_gauge_dbl(&o, &first, "bw2.game.read_wait_ms", "ms", tW, tN, p->gameReadWaitMs, NULL, 0);
-    m_gauge_dbl(&o, &first, "bw2.speed.multiplier", "1", tW, tN, p->speedMultiplier, NULL, 0);
-    m_gauge_int(&o, &first, "bw2.speed.compose_every_vblanks", "1", tW, tN, p->speedComposeEvery, NULL, 0);
-    if (p->gameFrameIntervals.count > 0) {
-        m_hist(&o, &first, "bw2.game.frame_interval_ms", "ms", tW, tN, &p->gameFrameIntervals, dimAttr, dimN);
-        m_gauge_dbl(&o, &first, "bw2.game.frame_interval_p95_ms", "ms", tW, tN, p->gameFrameIntervals.p95, dimAttr, dimN);
-        m_gauge_dbl(&o, &first, "bw2.game.frame_interval_max_ms", "ms", tW, tN, p->gameFrameIntervals.maxVal, NULL, 0);
-    }
-
-    /* ---- Display & compositor ---- */
-    if (p->remaster) {
-        m_gauge_dbl(&o, &first, "bw2.display.fps", "1/s", tW, tN, p->displayFps, dimAttr, dimN);
-        m_gauge_dbl(&o, &first, "bw2.display.new_3d_fps", "1/s", tW, tN, p->displayNew3dFps, NULL, 0);
-        m_gauge_dbl(&o, &first, "bw2.display.mid_fps", "1/s", tW, tN, p->displayMidFps, NULL, 0);
-        m_gauge_dbl(&o, &first, "bw2.display.made_scenes_fps", "1/s", tW, tN, p->displayMadeScenesPerSec, NULL, 0);
-        m_gauge_dbl(&o, &first, "bw2.display.build_ms", "ms", tW, tN, p->displayBuildMs, dimAttr, dimN);
-        m_gauge_dbl(&o, &first, "bw2.display.gpu_ms", "ms", tW, tN, p->displayGpuMs, dimAttr, dimN);
-        m_gauge_dbl(&o, &first, "bw2.display.wait_ms", "ms", tW, tN, p->displayWaitMs, NULL, 0);
-        m_gauge_dbl(&o, &first, "bw2.display.publish_2d_fps", "1/s", tW, tN, p->displayPublish2dFps, NULL, 0);
-        m_gauge_dbl(&o, &first, "bw2.display.publish_2d_ms", "ms", tW, tN, p->displayPublish2dMs, NULL, 0);
-        m_gauge_int(&o, &first, "bw2.display.lag_vblanks", "1", tW, tN, p->displayLagVblanks, NULL, 0);
-        m_sum_delta_u64(&o, &first, "bw2.display.late_frames", "1", tW, tN, (uint64_t)p->displayLateDelta);
-        m_sum_delta_u64(&o, &first, "bw2.display.mid_late_frames", "1", tW, tN, (uint64_t)p->displayMidLateDelta);
-        m_sum_delta_u64(&o, &first, "bw2.display.upper_present_dropped_window", "1", tW, tN, (uint64_t)p->displayUpperPresentDroppedDelta);
-        m_gauge_dbl(&o, &first, "bw2.display.stereo_ratio", "1", tW, tN, p->displayStereoRatio, NULL, 0);
-        m_gauge_dbl(&o, &first, "bw2.display.stereo_edges_ratio", "1", tW, tN, p->displayStereoEdgesRatio, NULL, 0);
-        m_gauge_dbl(&o, &first, "bw2.display.smooth_2x2_ratio", "1", tW, tN, p->displaySmooth2x2Ratio, NULL, 0);
-        m_gauge_dbl(&o, &first, "bw2.display.smooth_2x1_ratio", "1", tW, tN, p->displaySmooth2x1Ratio, NULL, 0);
-        m_gauge_dbl(&o, &first, "bw2.display.cmd_list_peak_ratio", "1", tW, tN, p->displayCmdListPeakRatio, NULL, 0);
-        m_gauge_dbl(&o, &first, "bw2.display.under_fills_per_frame", "1", tW, tN, p->displayUnderFillsPerFrame, NULL, 0);
-
-        m_hist(&o, &first, "bw2.display.lcd_upper_interval_ms", "ms", tW, tN, &p->lcdUpperIntervals, upperAttr, upperN);
-        if (p->lcdUpperIntervals.count > 0) {
-            m_gauge_dbl(&o, &first, "bw2.display.lcd_upper_p50_ms", "ms", tW, tN, p->lcdUpperIntervals.p50, NULL, 0);
-            m_gauge_dbl(&o, &first, "bw2.display.lcd_upper_p95_ms", "ms", tW, tN, p->lcdUpperIntervals.p95, dimAttr, dimN);
-            m_gauge_dbl(&o, &first, "bw2.display.lcd_upper_p99_ms", "ms", tW, tN, p->lcdUpperIntervals.p99, NULL, 0);
-            m_gauge_dbl(&o, &first, "bw2.display.lcd_upper_max_ms", "ms", tW, tN, p->lcdUpperIntervals.maxVal, NULL, 0);
+    {
+        const NitroOtelExemplar *gEx = snap->gameEx.valid ? &snap->gameEx
+                                     : (snap->sessionEx.valid ? &snap->sessionEx : NULL);
+        const NitroOtelExemplar *dEx = snap->displayEx.valid ? &snap->displayEx
+                                     : (snap->sessionEx.valid ? &snap->sessionEx : NULL);
+        const NitroOtelExemplar *aEx = snap->audioEx.valid ? &snap->audioEx : NULL;
+        m_sum_u64_ex(&o, &first, "bw2.game.frame", "1", tS, tN, (uint64_t)p->frame, gEx);
+        m_sum_u64(&o, &first, "bw2.display.vblank", "1", tS, tN, (uint64_t)p->vblank);
+        m_gauge_dbl_ex(&o, &first, "bw2.game.fps", "1/s", tW, tN, p->gameFps, dimAttr, dimN, gEx);
+        m_gauge_dbl(&o, &first, "bw2.game.frame_ms", "ms", tW, tN, p->gameFrameMs, NULL, 0);
+        m_gauge_dbl(&o, &first, "bw2.game.read_wait_ms", "ms", tW, tN, p->gameReadWaitMs, NULL, 0);
+        m_gauge_dbl(&o, &first, "bw2.speed.multiplier", "1", tW, tN, p->speedMultiplier, NULL, 0);
+        m_gauge_int(&o, &first, "bw2.speed.compose_every_vblanks", "1", tW, tN, p->speedComposeEvery, NULL, 0);
+        if (p->gameFrameIntervals.count > 0) {
+            m_hist(&o, &first, "bw2.game.frame_interval_ms", "ms", tW, tN, &p->gameFrameIntervals, dimAttr, dimN, gEx);
+            m_gauge_dbl(&o, &first, "bw2.game.frame_interval_p95_ms", "ms", tW, tN, p->gameFrameIntervals.p95, dimAttr, dimN);
+            m_gauge_dbl(&o, &first, "bw2.game.frame_interval_max_ms", "ms", tW, tN, p->gameFrameIntervals.maxVal, NULL, 0);
         }
-        m_hist(&o, &first, "bw2.display.lcd_lower_interval_ms", "ms", tW, tN, &p->lcdLowerIntervals, lowerAttr, 1);
 
-        if (p->hasOutlines) {
-            m_gauge_dbl(&o, &first, "bw2.display.outlines_moved_ratio", "1", tW, tN, p->outlinesMovedRatio, NULL, 0);
-            m_gauge_dbl(&o, &first, "bw2.display.outlines_drawn_ratio", "1", tW, tN, p->outlinesDrawnRatio, NULL, 0);
-            m_gauge_dbl(&o, &first, "bw2.display.outlines_prune_ms", "ms", tW, tN, p->outlinesPruneMs, NULL, 0);
+        /* ---- Display & compositor ---- */
+        if (p->remaster) {
+            m_gauge_dbl_ex(&o, &first, "bw2.display.fps", "1/s", tW, tN, p->displayFps, dimAttr, dimN, dEx);
+            m_gauge_dbl(&o, &first, "bw2.display.new_3d_fps", "1/s", tW, tN, p->displayNew3dFps, NULL, 0);
+            m_gauge_dbl(&o, &first, "bw2.display.mid_fps", "1/s", tW, tN, p->displayMidFps, NULL, 0);
+            m_gauge_dbl(&o, &first, "bw2.display.made_scenes_fps", "1/s", tW, tN, p->displayMadeScenesPerSec, NULL, 0);
+            m_gauge_dbl(&o, &first, "bw2.display.build_ms", "ms", tW, tN, p->displayBuildMs, dimAttr, dimN);
+            m_gauge_dbl(&o, &first, "bw2.display.gpu_ms", "ms", tW, tN, p->displayGpuMs, dimAttr, dimN);
+            m_gauge_dbl(&o, &first, "bw2.display.wait_ms", "ms", tW, tN, p->displayWaitMs, NULL, 0);
+            m_gauge_dbl(&o, &first, "bw2.display.publish_2d_fps", "1/s", tW, tN, p->displayPublish2dFps, NULL, 0);
+            m_gauge_dbl(&o, &first, "bw2.display.publish_2d_ms", "ms", tW, tN, p->displayPublish2dMs, NULL, 0);
+            m_gauge_int(&o, &first, "bw2.display.lag_vblanks", "1", tW, tN, p->displayLagVblanks, NULL, 0);
+            m_sum_delta_u64(&o, &first, "bw2.display.late_frames", "1", tW, tN, (uint64_t)p->displayLateDelta);
+            m_sum_delta_u64(&o, &first, "bw2.display.mid_late_frames", "1", tW, tN, (uint64_t)p->displayMidLateDelta);
+            m_sum_delta_u64(&o, &first, "bw2.display.upper_present_dropped_window", "1", tW, tN, (uint64_t)p->displayUpperPresentDroppedDelta);
+            m_gauge_dbl(&o, &first, "bw2.display.stereo_ratio", "1", tW, tN, p->displayStereoRatio, NULL, 0);
+            m_gauge_dbl(&o, &first, "bw2.display.stereo_edges_ratio", "1", tW, tN, p->displayStereoEdgesRatio, NULL, 0);
+            m_gauge_dbl(&o, &first, "bw2.display.smooth_2x2_ratio", "1", tW, tN, p->displaySmooth2x2Ratio, NULL, 0);
+            m_gauge_dbl(&o, &first, "bw2.display.smooth_2x1_ratio", "1", tW, tN, p->displaySmooth2x1Ratio, NULL, 0);
+            m_gauge_dbl(&o, &first, "bw2.display.cmd_list_peak_ratio", "1", tW, tN, p->displayCmdListPeakRatio, NULL, 0);
+            m_gauge_dbl(&o, &first, "bw2.display.under_fills_per_frame", "1", tW, tN, p->displayUnderFillsPerFrame, NULL, 0);
+
+            m_hist(&o, &first, "bw2.display.lcd_upper_interval_ms", "ms", tW, tN, &p->lcdUpperIntervals, upperAttr, upperN, dEx);
+            if (p->lcdUpperIntervals.count > 0) {
+                m_gauge_dbl(&o, &first, "bw2.display.lcd_upper_p50_ms", "ms", tW, tN, p->lcdUpperIntervals.p50, NULL, 0);
+                m_gauge_dbl(&o, &first, "bw2.display.lcd_upper_p95_ms", "ms", tW, tN, p->lcdUpperIntervals.p95, dimAttr, dimN);
+                m_gauge_dbl(&o, &first, "bw2.display.lcd_upper_p99_ms", "ms", tW, tN, p->lcdUpperIntervals.p99, NULL, 0);
+                m_gauge_dbl(&o, &first, "bw2.display.lcd_upper_max_ms", "ms", tW, tN, p->lcdUpperIntervals.maxVal, NULL, 0);
+            }
+            m_hist(&o, &first, "bw2.display.lcd_lower_interval_ms", "ms", tW, tN, &p->lcdLowerIntervals, lowerAttr, 1, NULL);
+
+            if (p->hasOutlines) {
+                m_gauge_dbl(&o, &first, "bw2.display.outlines_moved_ratio", "1", tW, tN, p->outlinesMovedRatio, NULL, 0);
+                m_gauge_dbl(&o, &first, "bw2.display.outlines_drawn_ratio", "1", tW, tN, p->outlinesDrawnRatio, NULL, 0);
+                m_gauge_dbl(&o, &first, "bw2.display.outlines_prune_ms", "ms", tW, tN, p->outlinesPruneMs, NULL, 0);
+            }
         }
+        (void)aEx;
     }
 
     /* ---- Geometry engine ---- */
@@ -1477,8 +1775,10 @@ int NitroOtel_WriteMetricsJson(NitroOtelWriteFn writeFn, void *ctx,
     /* ---- Audio ---- */
     m_gauge_dbl(&o, &first, "bw2.audio.cpu_ratio", "1", tW, tN, p->audioCpuRatio, NULL, 0);
     m_sum_u64(&o, &first, "bw2.audio.underruns", "1", tS, tN, p->audioUnderrunsTotal);
-    m_sum_u64(&o, &first, "bw2.audio.stream_refills", "1", tS, tN, snap->totalStreamRefills);
-    m_sum_u64(&o, &first, "bw2.audio.stream_drops", "1", tS, tN, snap->totalStreamDrops);
+    m_sum_u64_ex(&o, &first, "bw2.audio.stream_refills", "1", tS, tN, snap->totalStreamRefills,
+                 snap->audioEx.valid ? &snap->audioEx : NULL);
+    m_sum_u64_ex(&o, &first, "bw2.audio.stream_drops", "1", tS, tN, snap->totalStreamDrops,
+                 snap->audioEx.valid ? &snap->audioEx : NULL);
     m_gauge_int(&o, &first, "bw2.audio.stream_max_gap_ms", "ms", tW, tN, snap->streamMaxGapMs, NULL, 0);
     m_gauge_int(&o, &first, "bw2.audio.stream_max_fill_ms", "ms", tW, tN, snap->streamMaxFillMs, NULL, 0);
 
@@ -1508,9 +1808,11 @@ int NitroOtel_WriteMetricsJson(NitroOtelWriteFn writeFn, void *ctx,
     m_sum_u64(&o, &first, "bw2.capture.2d_only", "1", tS, tN, p->captures2dOnlyTotal);
     m_sum_u64(&o, &first, "bw2.capture.lost", "1", tS, tN, p->capturesLostTotal);
 
-    m_sum_u64(&o, &first, "bw2.stall.game_count", "1", tS, tN, snap->totalGameStalls);
+    m_sum_u64_ex(&o, &first, "bw2.stall.game_count", "1", tS, tN, snap->totalGameStalls,
+                 snap->gameEx.valid ? &snap->gameEx : NULL);
     m_sum_u64(&o, &first, "bw2.stall.port_count", "1", tS, tN, snap->totalPortStalls);
-    m_sum_u64(&o, &first, "bw2.hitch.display_count", "1", tS, tN, snap->totalDisplayHitches);
+    m_sum_u64_ex(&o, &first, "bw2.hitch.display_count", "1", tS, tN, snap->totalDisplayHitches,
+                 snap->displayEx.valid ? &snap->displayEx : NULL);
     m_sum_u64(&o, &first, "bw2.hitch.late_3d_count", "1", tS, tN, snap->totalLate3dHitches);
     m_sum_u64(&o, &first, "bw2.speed.transitions", "1", tS, tN, snap->totalSpeedTransitions);
     m_sum_u64(&o, &first, "bw2.texture.stale_count", "1", tS, tN, snap->totalTexStale);
@@ -1518,6 +1820,14 @@ int NitroOtel_WriteMetricsJson(NitroOtelWriteFn writeFn, void *ctx,
     m_sum_u64(&o, &first, "bw2.display.upper_present_dropped_total", "1", tS, tN, snap->totalUpperPresentDropped);
     m_sum_u64(&o, &first, "bw2.display.scenes_dropped_total", "1", tS, tN, snap->totalScenesDropped);
     m_sum_u64(&o, &first, "bw2.display.draws_cut_total", "1", tS, tN, snap->totalDrawsCut);
+
+    /* ---- Player input & movement counters (linked to active trace via exemplar) ---- */
+    m_sum_u64_ex(&o, &first, "bw2.input.button_presses", "{press}", tS, tN, snap->totalInputButtons,
+                 snap->sessionEx.valid ? &snap->sessionEx : NULL);
+    m_sum_u64_ex(&o, &first, "bw2.input.touch_taps", "{tap}", tS, tN, snap->totalInputTaps,
+                 snap->sessionEx.valid ? &snap->sessionEx : NULL);
+    m_sum_u64_ex(&o, &first, "bw2.game.player.steps", "{step}", tS, tN, snap->totalPlayerSteps,
+                 snap->sessionEx.valid ? &snap->sessionEx : NULL);
 
     /* ---- Self-telemetry ---- */
     m_sum_u64(&o, &first, "bw2.otel.logs_emitted", "1", tS, tN, snap->otelLogsEmitted);

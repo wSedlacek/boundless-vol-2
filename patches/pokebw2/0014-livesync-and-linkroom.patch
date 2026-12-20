@@ -28,10 +28,10 @@ index 0000000000..79a22a4263
 +#endif /* POKEBW2_SYSTEM_LINKROOM_GAME_H */
 diff --git a/include/system/livesync_game.h b/include/system/livesync_game.h
 new file mode 100644
-index 0000000000..6b5cc362c4
+index 0000000000..722b7d1bb2
 --- /dev/null
 +++ b/include/system/livesync_game.h
-@@ -0,0 +1,52 @@
+@@ -0,0 +1,65 @@
 +#ifndef POKEBW2_SYSTEM_LIVESYNC_GAME_H
 +#define POKEBW2_SYSTEM_LIVESYNC_GAME_H
 +
@@ -47,6 +47,11 @@ index 0000000000..6b5cc362c4
 +void LiveSyncGame_OnZoneChanged(u16 zoneId);
 +void LiveSyncGame_OnBattleStart(const BattleSetup *setup);
 +void LiveSyncGame_OnBattleEnd(const BattleSetup *setup);
++void LiveSyncGame_OnBattleTurnStart(void);
++void LiveSyncGame_OnBattleActionChosen(u8 clientId, u8 slot, u8 actionType, u16 moveOrItem, u8 targetOrSlot, u8 param);
++void LiveSyncGame_OnBattleCommand(u16 cmd, const u32 *args, u16 monSpecies, u16 monHp, u16 monMaxHp, u8 monLevel,
++                                  u16 monAbility, u16 monItem);
++void LiveSyncGame_OnBattleLevelUp(u8 monId, u16 species, u8 newLevel);
 +void LiveSyncGame_OnBattleSpriteAddPokemon(int pos, u16 species, u8 form, BOOL shiny);
 +void LiveSyncGame_OnBattleSpriteAddTrainer(int pos, u32 trainerType);
 +void LiveSyncGame_OnBattleSpriteRemove(int pos);
@@ -59,7 +64,15 @@ index 0000000000..6b5cc362c4
 +void LiveSyncGame_BeginCatchStore(void);
 +void LiveSyncGame_EndCatchStore(void);
 +void LiveSyncGame_OnPartyAddPkm(PokemonParty *party, PartyPkm *pkm);
++void LiveSyncGame_OnPartyRemovePkm(PokemonParty *party, u32 index, u16 species, u8 level);
++void LiveSyncGame_OnPartyHeal(PokemonParty *party);
++void LiveSyncGame_OnMoveLearned(PartyPkm *pkm, u16 move, u8 source);
 +void LiveSyncGame_OnBagChange(BagSave *bag, u16 item, s32 delta);
++void LiveSyncGame_OnCashChanged(s32 delta, u32 newTotal);
++void LiveSyncGame_OnTravel(u8 kind, u16 zoneId);
++void LiveSyncGame_OnMedalEarned(u16 medalId, BOOL acknowledged);
++void LiveSyncGame_OnHallOfFame(void);
++void LiveSyncGame_OnProcChange(s32 overlayId, BOOL starting);
 +void LiveSyncGame_OnBoxDirty(u32 boxIndex);
 +void LiveSyncGame_OnDexSeen(PartyPkm *pkm);
 +void LiveSyncGame_OnFlagChanged(u16 flagId, BOOL value);
@@ -463,6 +476,138 @@ index 1b33caf839..907d8af180 100644
          if (mainModule->field != NULL) {
              BattleField_Delete(mainModule->field);
              mainModule->field = NULL;
+diff --git a/src/battle/client/client.c b/src/battle/client/client.c
+index c80c670f41..36dd356dce 100644
+--- a/src/battle/client/client.c
++++ b/src/battle/client/client.c
+@@ -5232,6 +5232,63 @@ static BOOL BattleClient_ServerCommandLoop(BattleClient *client, s32 *seq) {
+             if (client->serverCommand == SC_NONE) {
+                 return TRUE;
+             }
++#if defined(SDK_PORT_3DS)
++            if (client->viewCore != NULL) {
++                extern void LiveSyncGame_OnBattleCommand(u16 cmd, const u32 *args, u16 monSpecies, u16 monHp,
++                                                         u16 monMaxHp, u8 monLevel, u16 monAbility, u16 monItem);
++                BattleMon *bmon = NULL;
++                u16 sp = 0, hp = 0, mhp = 0, abil = 0, item = 0;
++                u8 lv = 0;
++                switch (client->serverCommand) {
++                case SC_MOVE_MESSAGE:
++                case SC_OP_SUBTRACT_HP:
++                case SC_OP_ADD_HP:
++                case SC_OP_ZERO_HP:
++                case SC_DAMAGE_EFFECT:
++                case SC_ONE_HIT_KO:
++                case SC_CONFUSION_DAMAGE:
++                case SC_FAINT:
++                case SC_OP_RAISE_STAT_STAGE:
++                case SC_OP_LOWER_STAT_STAGE:
++                case SC_OP_RESET_STAT_STAGES:
++                case SC_OP_RECOVER_STAT_STAGES:
++                case SC_OP_SET_CONDITION:
++                case SC_OP_CURE_CONDITION:
++                case SC_OP_CURE_MOVE_CONDITION:
++                case SC_ABILITY_POPUP_IN:
++                case SC_CHANGE_ABILITY:
++                case SC_SWAP_ABILITY:
++                case SC_USE_HELD_ITEM:
++                case SC_OP_CONSUME_ITEM:
++                case SC_OP_SET_ITEM:
++                case SC_EXP_GAIN:
++                case SC_CHANGE_FORM:
++                case SC_TRANSFORM:
++                case SC_ILLUSION_BREAK:
++                case SC_SUBSTITUTE_CREATE:
++                case SC_SUBSTITUTE_DELETE:
++                    bmon = GetPokemonParam(client->pokemonCon, client->commandArgs[0]);
++                    break;
++                case SC_SEND_OUT:
++                    bmon = GetClientMonData(client->pokemonCon, client->commandArgs[0], client->commandArgs[1]);
++                    break;
++                case SC_BALL_THROW:
++                    bmon = PokemonCon_GetPositionMonInner(client->pokemonCon, client->commandArgs[0]);
++                    break;
++                default:
++                    break;
++                }
++                if (bmon != NULL) {
++                    sp = (u16)GetBattleMonSpecies(bmon);
++                    hp = (u16)GetBattleMonStat(bmon, BATTLEMON_HP);
++                    mhp = (u16)GetBattleMonStat(bmon, BATTLEMON_MAX_HP);
++                    lv = (u8)GetBattleMonStat(bmon, BATTLEMON_LEVEL);
++                    abil = (u16)GetBattleMonStat(bmon, BATTLEMON_ABILITY);
++                    item = GetBattleMonHeldItem(bmon);
++                }
++                LiveSyncGame_OnBattleCommand(client->serverCommand, client->commandArgs, sp, hp, mhp, lv, abil, item);
++            }
++#endif
+             for (i = 0; i < NELEMS(sServerCommandTable); i++) {
+                 if (client->serverCommand == sServerCommandTable[i].cmd) {
+                     break;
+@@ -6308,6 +6365,12 @@ static BOOL BattleClient_ScExpGain(BattleClient *client, s32 *seq, const u32 *ar
+         break;
+     case EXP_SEQUENCE_LEVEL_UP:
+         BattleMon_RecalcStats(mon);
++#if defined(SDK_PORT_3DS)
++        {
++            extern void LiveSyncGame_OnBattleLevelUp(u8 monId, u16 species, u8 newLevel);
++            LiveSyncGame_OnBattleLevelUp(monId, (u16)GetBattleMonSpecies(mon), (u8)sLevelUp.level);
++        }
++#endif
+         JoinAvenue_RecordActivity(9);
+         BattleMon_ReloadSrcData(mon);
+         BattleMon_IsHp41(mon);
+diff --git a/src/battle/server/server.c b/src/battle/server/server.c
+index 71b9a64011..69287e042a 100644
+--- a/src/battle/server/server.c
++++ b/src/battle/server/server.c
+@@ -274,6 +274,12 @@ BOOL BattleServer_ProcSelectAction(BattleServer *server, int *seq) {
+     case BATTLE_SERVER_ACTION_SEQUENCE_PREPARE_TURN:
+         BattleServerFlow_PrepareTurn(server->flow);
+         BattleServer_FinishCommand(server);
++#if defined(SDK_PORT_3DS)
++        {
++            extern void LiveSyncGame_OnBattleTurnStart(void);
++            LiveSyncGame_OnBattleTurnStart();
++        }
++#endif
+         (*seq)++;
+     case BATTLE_SERVER_ACTION_SEQUENCE_RUN_TURN:
+         server->flowResult = BattleServerFlow_RunTurn(server->flow, &server->clientActions);
+@@ -832,8 +838,32 @@ void BattleServer_StoreClientActions(BattleServer *server) {
+             u32 count = size / sizeof(BattleAction);
+ 
+             for (j = 0; j < count; j++) {
+-                server->clientActions.actions[i][j] = *actions++;
++                BattleAction act = *actions++;
++                server->clientActions.actions[i][j] = act;
+                 server->clientActions.count[i]++;
++#if defined(SDK_PORT_3DS)
++                {
++                    extern void LiveSyncGame_OnBattleActionChosen(u8 clientId, u8 slot, u8 actionType, u16 moveOrItem,
++                                                                  u8 targetOrSlot, u8 param);
++                    u8 actType = (u8)act.bits.action;
++                    u16 moveOrItem = 0;
++                    u8 targetOrSlot = 0;
++                    u8 param = 0;
++                    if (actType == BATTLE_ACTION_FIGHT) {
++                        moveOrItem = (u16)act.bits.move;
++                        targetOrSlot = (u8)act.bits.target;
++                    } else if (actType == BATTLE_ACTION_ITEM) {
++                        moveOrItem = (u16)act.item.item;
++                        targetOrSlot = (u8)act.item.target;
++                        param = (u8)act.item.param;
++                    } else if (actType == BATTLE_ACTION_CHANGE) {
++                        targetOrSlot = (u8)act.change.slot;
++                    } else if (actType == BATTLE_ACTION_ROTATION) {
++                        targetOrSlot = (u8)act.bits.target;
++                    }
++                    LiveSyncGame_OnBattleActionChosen((u8)i, (u8)j, actType, moveOrItem, targetOrSlot, param);
++                }
++#endif
+             }
+         }
+     }
 diff --git a/src/battle/view/view_multi_cell_sprite.c b/src/battle/view/view_multi_cell_sprite.c
 index d9f2777ae6..71d79952fb 100644
 --- a/src/battle/view/view_multi_cell_sprite.c
@@ -608,6 +753,23 @@ index 955fd5cde2..d86eb227dc 100644
          if (demoParam->gameData != NULL) {
              pokedex = GameData_GetPokedex(demoParam->gameData);
              PokemonDex_RegistPkm(pokedex, work->pkm);
+diff --git a/src/demo/hall_of_fame/hall_of_fame_demo.c b/src/demo/hall_of_fame/hall_of_fame_demo.c
+index b729070c8d..68825c52a6 100644
+--- a/src/demo/hall_of_fame/hall_of_fame_demo.c
++++ b/src/demo/hall_of_fame/hall_of_fame_demo.c
+@@ -24,6 +24,12 @@ static BOOL HallOfFameDemo_Init(GameProc *proc, u32 *state, void *param, void *d
+     MI_CpuFill8(work, 0, sizeof(HallOfFameDemoWork));
+     work->param = param;
+     JoinAvenue_RecordActivity(1);
++#if defined(SDK_PORT_3DS)
++    {
++        extern void LiveSyncGame_OnHallOfFame(void);
++        LiveSyncGame_OnHallOfFame();
++    }
++#endif
+     return TRUE;
+ }
+ 
 diff --git a/src/demo/title/title_start_menu.c b/src/demo/title/title_start_menu.c
 index 4c9e5acd5b..5a0a4588b1 100644
 --- a/src/demo/title/title_start_menu.c
@@ -670,10 +832,10 @@ index 7c97bb6c92..8b7ae03d2f 100644
  
  void Field_SwapCameraBoundaries(Field *field, u32 zoneId) {
 diff --git a/src/field/map/map_zone_change.c b/src/field/map/map_zone_change.c
-index a818454317..d9a4ec3f0d 100644
+index a818454317..38c4c62d26 100644
 --- a/src/field/map/map_zone_change.c
 +++ b/src/field/map/map_zone_change.c
-@@ -30,6 +30,12 @@ void ZoneChange_OnMapChange(GameData *gameData, u16 zoneId) {
+@@ -30,30 +30,60 @@ void ZoneChange_OnMapChange(GameData *gameData, u16 zoneId) {
      if (IsZoneAbyssalRuinsInside(zoneId) == FALSE) {
          PlayerSave_SetAbyssalRuinsStepCounter(SaveControl_GetPlayerSave(GameData_GetSaveControl(gameData)), 0);
      }
@@ -686,6 +848,54 @@ index a818454317..d9a4ec3f0d 100644
  }
  
  void ZoneChange_OnFly(GameData *gameData, u16 zoneId) {
+     GameData_ResetPhenomenonSteps(gameData);
+     ZoneChange_ResetStrengthRocks(GameData_GetMMSystem(gameData));
+     PlayerSave_EndStepCounter(SaveControl_GetPlayerSave(GameData_GetSaveControl(gameData)));
++#if defined(SDK_PORT_3DS)
++    {
++        extern void LiveSyncGame_OnTravel(u8 kind, u16 zoneId);
++        LiveSyncGame_OnTravel(0, zoneId);
++    }
++#endif
+ }
+ 
+ void ZoneChange_OnTeleport(GameData *gameData, u16 zoneId) {
+     GameData_ResetPhenomenonSteps(gameData);
+     ZoneChange_ResetStrengthRocks(GameData_GetMMSystem(gameData));
+     PlayerSave_EndStepCounter(SaveControl_GetPlayerSave(GameData_GetSaveControl(gameData)));
++#if defined(SDK_PORT_3DS)
++    {
++        extern void LiveSyncGame_OnTravel(u8 kind, u16 zoneId);
++        LiveSyncGame_OnTravel(1, zoneId);
++    }
++#endif
+ }
+ 
+ void ZoneChange_OnEscape(GameData *gameData, u16 zoneId) {
+     GameData_ResetPhenomenonSteps(gameData);
+     ZoneChange_ResetStrengthRocks(GameData_GetMMSystem(gameData));
+     PlayerSave_EndStepCounter(SaveControl_GetPlayerSave(GameData_GetSaveControl(gameData)));
++#if defined(SDK_PORT_3DS)
++    {
++        extern void LiveSyncGame_OnTravel(u8 kind, u16 zoneId);
++        LiveSyncGame_OnTravel(2, zoneId);
++    }
++#endif
+ }
+ 
+ void ZoneChange_OnBlackout(GameData *gameData, u16 zoneId) {
+     GameData_ResetPhenomenonSteps(gameData);
+     ZoneChange_ResetStrengthRocks(GameData_GetMMSystem(gameData));
+     PlayerSave_EndStepCounter(SaveControl_GetPlayerSave(GameData_GetSaveControl(gameData)));
++#if defined(SDK_PORT_3DS)
++    {
++        extern void LiveSyncGame_OnTravel(u8 kind, u16 zoneId);
++        LiveSyncGame_OnTravel(3, zoneId);
++    }
++#endif
+ }
+ 
+ void ZoneChange_OnGameStart(GameData *gameData, u16 zoneId) {
 diff --git a/src/field/script/script_system.c b/src/field/script/script_system.c
 index ad25fcc475..8e6f63a855 100644
 --- a/src/field/script/script_system.c
@@ -703,11 +913,67 @@ index ad25fcc475..8e6f63a855 100644
      args.reducedFeatureLevel = reduced;
      args.work = work;
      env = CreateFieldScriptEnv(&args, heapId);
+diff --git a/src/gfl/task/task_proc_system.c b/src/gfl/task/task_proc_system.c
+index c83e07eb2f..9e622d7fe0 100644
+--- a/src/gfl/task/task_proc_system.c
++++ b/src/gfl/task/task_proc_system.c
+@@ -190,10 +190,22 @@ static GameProc *GFL_ProcCreate(s32 overlayId, const GameProcFunctions *function
+     proc->work = NULL;
+     proc->parent = NULL;
+     proc->child = NULL;
++#if defined(SDK_PORT_3DS)
++    {
++        extern void LiveSyncGame_OnProcChange(s32 overlayId, BOOL starting);
++        LiveSyncGame_OnProcChange(overlayId, TRUE);
++    }
++#endif
+     return proc;
+ }
+ 
+ static void GFL_ProcFree(GameProc *proc) {
++#if defined(SDK_PORT_3DS)
++    if (proc != NULL) {
++        extern void LiveSyncGame_OnProcChange(s32 overlayId, BOOL starting);
++        LiveSyncGame_OnProcChange(proc->overlayId, FALSE);
++    }
++#endif
+     GFL_HeapFree(proc);
+ }
+ 
+diff --git a/src/move_effect/move_effect_battle_view_effect_vm.c b/src/move_effect/move_effect_battle_view_effect_vm.c
+index 6dadc71a0d..b032127ee4 100644
+--- a/src/move_effect/move_effect_battle_view_effect_vm.c
++++ b/src/move_effect/move_effect_battle_view_effect_vm.c
+@@ -694,12 +694,24 @@ void BattleViewEffectVM_Start(VM *vm, u32 attacker, u32 defender, u16 move, Batt
+     work->ballSource = EFFECT_VM_BALL_SOURCE_ITEM;
+     // The script starts with the offsets of its variants, from its start (style-ok: byte-offset)
+     VM_LoadScript(vm, (u8 *)work->script + *(u32 *)((u8 *)script + offset));
++#if defined(SDK_PORT_3DS)
++    if (work->isEffect) {
++        extern void LiveSyncGame_OnBattleEffectStart(u16 effectId);
++        LiveSyncGame_OnBattleEffectStart(work->move);
++    }
++#endif
+ }
+ 
+ void BattleViewEffectVM_Stop(VM *vm) {
+     BattleViewEffectVM *work = VM_GetEnv(vm);
+ 
+     if (work->script != NULL) {
++#if defined(SDK_PORT_3DS)
++        if (work->isEffect) {
++            extern void LiveSyncGame_OnBattleEffectEnd(void);
++            LiveSyncGame_OnBattleEffectEnd();
++        }
++#endif
+         BattleViewEffectVM_CommandEnd(vm, VM_GetEnv(vm));
+         GFL_HeapFree(work->script);
+         work->script = NULL;
 diff --git a/src/pml/pml_pokemon_party.c b/src/pml/pml_pokemon_party.c
-index 540e346a20..8d67a9203b 100644
+index 540e346a20..c2c6be65bb 100644
 --- a/src/pml/pml_pokemon_party.c
 +++ b/src/pml/pml_pokemon_party.c
-@@ -49,6 +49,12 @@ BOOL PokemonParty_AddPkm(PokemonParty *party, PartyPkm *pkm) {
+@@ -49,17 +49,39 @@ BOOL PokemonParty_AddPkm(PokemonParty *party, PartyPkm *pkm) {
      party->pkms[party->count] = *pkm;
      PokemonParty_SetSlotExists(party, party->count, TRUE);
      party->count++;
@@ -720,6 +986,84 @@ index 540e346a20..8d67a9203b 100644
      return TRUE;
  }
  
+ BOOL PokemonParty_RemovePkm(PokemonParty *party, u32 index) {
+     int i;
++#if defined(SDK_PORT_3DS)
++    u16 rmSpecies = 0;
++    u8 rmLevel = 0;
++    if (index < (u32)party->count) {
++        BOOL wasEnc = PokemonParty_DecryptPkm(&party->pkms[index]);
++        rmSpecies = (u16)PokemonParty_GetParam(&party->pkms[index], PKM_PARAM_SPECIES, NULL);
++        rmLevel = (u8)PokemonParty_GetParam(&party->pkms[index], PKM_PARAM_LEVEL, NULL);
++        PokemonParty_EncryptPkm(&party->pkms[index], wasEnc);
++    }
++#endif
+ 
+     for (i = index; i < party->count - 1; i++) {
+         party->pkms[i] = party->pkms[i + 1];
+     }
+     PokemonParty_ClearPkm(&party->pkms[i]);
+     party->count--;
++#if defined(SDK_PORT_3DS)
++    {
++        extern void LiveSyncGame_OnPartyRemovePkm(PokemonParty *party, u32 index, u16 species, u8 level);
++        LiveSyncGame_OnPartyRemovePkm(party, index, rmSpecies, rmLevel);
++    }
++#endif
+     return TRUE;
+ }
+ 
+diff --git a/src/pml/pml_pokemon_recover.c b/src/pml/pml_pokemon_recover.c
+index 007a557b4e..7be74952f8 100644
+--- a/src/pml/pml_pokemon_recover.c
++++ b/src/pml/pml_pokemon_recover.c
+@@ -75,4 +75,10 @@ void PokemonParty_RecoverAll(PokemonParty *party) {
+             PokemonParty_Recover(pkm);
+         }
+     }
++#if defined(SDK_PORT_3DS)
++    {
++        extern void LiveSyncGame_OnPartyHeal(PokemonParty *party);
++        LiveSyncGame_OnPartyHeal(party);
++    }
++#endif
+ }
+diff --git a/src/pml/pml_pokemon_tool.c b/src/pml/pml_pokemon_tool.c
+index 2beaea4836..90e0d94ea5 100644
+--- a/src/pml/pml_pokemon_tool.c
++++ b/src/pml/pml_pokemon_tool.c
+@@ -813,7 +813,14 @@ static void PML_UtilPkmSetDefaultMoves(BoxPkm *pkm) {
+ }
+ 
+ u16 PokemonParty_LearnMove(PartyPkm *pkm, u16 move) {
+-    return PML_PkmLearnMove(&pkm->base, move);
++    u16 res = PML_PkmLearnMove(&pkm->base, move);
++#if defined(SDK_PORT_3DS)
++    if (res == move && move != 0) {
++        extern void LiveSyncGame_OnMoveLearned(PartyPkm *pkm, u16 move, u8 source);
++        LiveSyncGame_OnMoveLearned(pkm, move, 0);
++    }
++#endif
++    return res;
+ }
+ 
+ // Teaches a move in the first free slot. Returns the move, LEARN_MOVE_KNOWN if the Pokémon already knows it, and
+@@ -905,7 +912,14 @@ void PML_PkmSetMove(BoxPkm *pkm, u16 move, u8 slot) {
+ }
+ 
+ u16 PokemonParty_LearnMoveTutor(PartyPkm *pkm, u16 move) {
+-    return PML_PkmLearnMoveTutor(&pkm->base, move);
++    u16 res = PML_PkmLearnMoveTutor(&pkm->base, move);
++#if defined(SDK_PORT_3DS)
++    if (res == move && move != 0) {
++        extern void LiveSyncGame_OnMoveLearned(PartyPkm *pkm, u16 move, u8 source);
++        LiveSyncGame_OnMoveLearned(pkm, move, 1);
++    }
++#endif
++    return res;
+ }
+ 
+ // PML_PkmLearnMove for the move tutors
 diff --git a/src/system/game/game_event_work.c b/src/system/game/game_event_work.c
 index 0fa595c696..825f1ea50b 100644
 --- a/src/system/game/game_event_work.c
@@ -1246,16 +1590,18 @@ index 0000000000..d3e0d8ec14
 +#endif /* SDK_PORT_3DS */
 diff --git a/src/system/livesync_game.c b/src/system/livesync_game.c
 new file mode 100644
-index 0000000000..2a99b7a2a9
+index 0000000000..9476a422a4
 --- /dev/null
 +++ b/src/system/livesync_game.c
-@@ -0,0 +1,1406 @@
+@@ -0,0 +1,2180 @@
 +#include "types.h"
 +#if defined(SDK_PORT_3DS)
 +
 +#include <string.h>
 +
++#include "battle/battle_action.h"
 +#include "battle/battle_result.h"
++#include "battle/server/server_command.h"
 +#include "communication/xtransceiver/local/local_common.h"
 +#include "constants/battle.h"
 +#include "constants/flags.h"
@@ -1353,6 +1699,7 @@ index 0000000000..2a99b7a2a9
 +static uint8_t sShadowJohtoBadges;
 +static uint8_t sShadowFirstLeague;
 +static uint8_t sShadowJohtoLeague;
++static uint32_t sShadowCash;
 +static int8_t sShadowStarter = -1;
 +static uint32_t sShadowPartyHash;
 +static uint32_t sFrameCounter;
@@ -1944,6 +2291,7 @@ index 0000000000..2a99b7a2a9
 +    sShadowJohtoBadges = LiveSyncExt_GetJohtoBadgeMask();
 +    sShadowFirstLeague = EventWork_FlagGet(ew, 2400) ? 1u : 0u;
 +    sShadowJohtoLeague = LiveSyncExt_GetJohtoLeague();
++    sShadowCash = tgi != NULL ? tgi->cash : 0u;
 +    sShadowStarter = -1;
 +    if (party != NULL && PokemonParty_GetPkmCount(party) > 0) {
 +        u16 *sp = EventWork_GetWorkPtr(ew, EVENT_WORK_STARTER);
@@ -1959,6 +2307,7 @@ index 0000000000..2a99b7a2a9
 +
 +static uint32_t sOtelFrameCounter;
 +static uint16_t sLastScriptId;
++static uint32_t sBattleTurnCount;
 +
 +typedef struct OtelBattleSpriteSlot {
 +    uint8_t kind;   /* 0=empty, 1=pokemon, 2=trainer */
@@ -2138,13 +2487,31 @@ index 0000000000..2a99b7a2a9
 +        VecFx32 *pos = PlayerState_GetWPosition(ps);
 +        ctx.inGame = 1u;
 +        ctx.zoneId = PlayerState_GetZoneID(ps);
++        if (activeGsys != NULL && ctx.zoneId < 0xFE00u) {
++            ctx.zoneParentId = GetZoneParentZone(ctx.zoneId);
++            ctx.zoneAreaId = ZoneData_GetAreaID(ctx.zoneId);
++            ctx.zonePlaceNameId = ZoneData_GetPlaceNameID(ctx.zoneId);
++        }
 +        if (pos != NULL) {
 +            ctx.playerTileX = (int32_t)(pos->x >> 16);
 +            ctx.playerTileY = (int32_t)(pos->y >> 16);
 +            ctx.playerTileZ = (int32_t)(pos->z >> 16);
++            ctx.playerPosX = (int32_t)pos->x;
++            ctx.playerPosY = (int32_t)pos->y;
++            ctx.playerPosZ = (int32_t)pos->z;
 +        }
 +        ctx.facing = (uint8_t)PlayerState_CalculationDirection(ps);
-+        ctx.moveMode = PlayerState_IsRail(ps) ? 4u : (uint8_t)FieldPlayerState_GetExState(ps);
++        ctx.playerRotation = (uint16_t)PlayerState_GetRotation(ps);
++        ctx.playerOnRail = PlayerState_IsRail(ps) ? 1u : 0u;
++        if (ctx.playerOnRail) {
++            RailPosition *rp = PlayerState_GetRailPosition(ps);
++            if (rp != NULL) {
++                ctx.railComponentId = rp->componentId;
++                ctx.railFront = rp->positionFront;
++                ctx.railSide = rp->positionSide;
++            }
++        }
++        ctx.moveMode = ctx.playerOnRail ? 4u : (uint8_t)FieldPlayerState_GetExState(ps);
 +        ctx.weatherId = (uint16_t)GetNowWeather(gd);
 +        ctx.season = GameData_GetSeason(gd);
 +        ctx.timeOfDay = (uint8_t)GameData_GetDayPeriod(gd);
@@ -2178,32 +2545,53 @@ index 0000000000..2a99b7a2a9
 +}
 +
 +void LiveSyncGame_OnBattleSpriteAddPokemon(int pos, u16 species, u8 form, BOOL shiny) {
++    NitroOtelAttr attrs[4];
++    uint16_t normSp;
 +    if (pos < 0 || pos >= 12) return;
++    normSp = LiveSyncExt_NormalizeSpecies(species);
 +    sBattleSprites[pos].kind = 1u;
-+    sBattleSprites[pos].id = LiveSyncExt_NormalizeSpecies(species);
++    sBattleSprites[pos].id = normSp;
 +    sBattleSprites[pos].form = form;
 +    sBattleSprites[pos].shiny = shiny ? 1u : 0u;
 +    ls_flush_otel_battle_sprites();
++    NitroOtel_AttrInt(&attrs[0], "game.battle.slot", (int64_t)pos);
++    NitroOtel_AttrInt(&attrs[1], "game.pokemon.species", (int64_t)normSp);
++    NitroOtel_AttrInt(&attrs[2], "game.pokemon.form", (int64_t)form);
++    NitroOtel_AttrBool(&attrs[3], "game.pokemon.shiny", shiny ? 1 : 0);
++    NitroPort_OtelLogAttrsF(NITRO_OTEL_SEV_TRACE, "battle.sprite", attrs, 4u,
++                            "battle sprite add pokemon slot=%d species=%u form=%u shiny=%u",
++                            pos, (unsigned)normSp, (unsigned)form, shiny ? 1u : 0u);
 +}
 +
 +void LiveSyncGame_OnBattleSpriteAddTrainer(int pos, u32 trainerType) {
++    NitroOtelAttr attrs[2];
 +    if (pos < 0 || pos >= 12) return;
 +    sBattleSprites[pos].kind = 2u;
 +    sBattleSprites[pos].id = (uint16_t)(trainerType & 0xFFFFu);
 +    sBattleSprites[pos].form = 0u;
 +    sBattleSprites[pos].shiny = 0u;
 +    ls_flush_otel_battle_sprites();
++    NitroOtel_AttrInt(&attrs[0], "game.battle.slot", (int64_t)pos);
++    NitroOtel_AttrInt(&attrs[1], "game.battle.trainer_sprite", (int64_t)(trainerType & 0xFFFFu));
++    NitroPort_OtelLogAttrsF(NITRO_OTEL_SEV_TRACE, "battle.sprite", attrs, 2u,
++                            "battle sprite add trainer slot=%d type=%lu",
++                            pos, (unsigned long)trainerType);
 +}
 +
 +void LiveSyncGame_OnBattleSpriteRemove(int pos) {
++    NitroOtelAttr attrs[1];
 +    if (pos < 0 || pos >= 12) return;
 +    memset(&sBattleSprites[pos], 0, sizeof(sBattleSprites[pos]));
 +    ls_flush_otel_battle_sprites();
++    NitroOtel_AttrInt(&attrs[0], "game.battle.slot", (int64_t)pos);
++    NitroPort_OtelLogAttrsF(NITRO_OTEL_SEV_TRACE, "battle.sprite", attrs, 1u,
++                            "battle sprite remove slot=%d", pos);
 +}
 +
 +void LiveSyncGame_OnBattleSpritesClear(void) {
 +    memset(sBattleSprites, 0, sizeof(sBattleSprites));
 +    NitroPort_OtelBattleSpritesUpdate(0u, "");
++    NitroPort_OtelLog(NITRO_OTEL_SEV_TRACE, "battle.sprite", "battle sprites cleared");
 +}
 +
 +void LiveSyncGame_OnBattleMoveStart(u16 moveId, u8 attackerPos, u8 targetPos, u8 variant) {
@@ -2222,9 +2610,397 @@ index 0000000000..2a99b7a2a9
 +    NitroPort_OtelBattleEffectSet(0u);
 +}
 +
++void LiveSyncGame_OnBattleTurnStart(void) {
++    sBattleTurnCount++;
++    NitroPort_OtelBattleTurnStart(sBattleTurnCount);
++}
++
++void LiveSyncGame_OnBattleActionChosen(u8 clientId, u8 slot, u8 actionType, u16 moveOrItem, u8 targetOrSlot, u8 param) {
++    NitroOtelAttr attrs[6];
++    uint8_t n = 0;
++    const char *actName = "unknown";
++
++    if (actionType == BATTLE_ACTION_NULL) {
++        return;
++    }
++    switch (actionType) {
++    case BATTLE_ACTION_FIGHT:          actName = "fight"; break;
++    case BATTLE_ACTION_ITEM:           actName = "item"; break;
++    case BATTLE_ACTION_CHANGE:         actName = "switch"; break;
++    case BATTLE_ACTION_ESCAPE:         actName = "escape"; break;
++    case BATTLE_ACTION_SHIFT:          actName = "shift"; break;
++    case BATTLE_ACTION_ROTATION:       actName = "rotation"; break;
++    case BATTLE_ACTION_SKIP:           actName = "skip"; break;
++    case BATTLE_ACTION_RECORD_TIMEOUT: actName = "record_timeout"; break;
++    case BATTLE_ACTION_RECORD_ERROR:   actName = "record_error"; break;
++    default: break;
++    }
++
++    NitroOtel_AttrInt(&attrs[n++], "game.battle.client_id", (int64_t)clientId);
++    NitroOtel_AttrInt(&attrs[n++], "game.battle.slot", (int64_t)slot);
++    NitroOtel_AttrStr(&attrs[n++], "game.battle.action", actName);
++    if (actionType == BATTLE_ACTION_FIGHT) {
++        NitroOtel_AttrInt(&attrs[n++], "game.battle.move_id", (int64_t)moveOrItem);
++        NitroOtel_AttrInt(&attrs[n++], "game.battle.target", (int64_t)targetOrSlot);
++        NitroPort_OtelLogAttrsF(NITRO_OTEL_SEV_INFO, "battle.action", attrs, n,
++                                "action chosen client=%u slot=%u: fight move=%u target=%u",
++                                (unsigned)clientId, (unsigned)slot, (unsigned)moveOrItem, (unsigned)targetOrSlot);
++    } else if (actionType == BATTLE_ACTION_ITEM) {
++        NitroOtel_AttrInt(&attrs[n++], "game.battle.item_id", (int64_t)moveOrItem);
++        NitroOtel_AttrInt(&attrs[n++], "game.battle.target", (int64_t)targetOrSlot);
++        NitroOtel_AttrInt(&attrs[n++], "game.battle.item_param", (int64_t)param);
++        NitroPort_OtelLogAttrsF(NITRO_OTEL_SEV_INFO, "battle.action", attrs, n,
++                                "action chosen client=%u slot=%u: item=%u target=%u param=%u",
++                                (unsigned)clientId, (unsigned)slot, (unsigned)moveOrItem,
++                                (unsigned)targetOrSlot, (unsigned)param);
++    } else if (actionType == BATTLE_ACTION_CHANGE) {
++        NitroOtel_AttrInt(&attrs[n++], "game.battle.switch_slot", (int64_t)targetOrSlot);
++        NitroPort_OtelLogAttrsF(NITRO_OTEL_SEV_INFO, "battle.action", attrs, n,
++                                "action chosen client=%u slot=%u: switch party_slot=%u",
++                                (unsigned)clientId, (unsigned)slot, (unsigned)targetOrSlot);
++    } else if (actionType == BATTLE_ACTION_ROTATION) {
++        NitroOtel_AttrInt(&attrs[n++], "game.battle.rotation_dir", (int64_t)targetOrSlot);
++        NitroPort_OtelLogAttrsF(NITRO_OTEL_SEV_INFO, "battle.action", attrs, n,
++                                "action chosen client=%u slot=%u: rotate dir=%u",
++                                (unsigned)clientId, (unsigned)slot, (unsigned)targetOrSlot);
++    } else {
++        NitroPort_OtelLogAttrsF(NITRO_OTEL_SEV_INFO, "battle.action", attrs, n,
++                                "action chosen client=%u slot=%u: %s",
++                                (unsigned)clientId, (unsigned)slot, actName);
++    }
++}
++
++void LiveSyncGame_OnBattleCommand(u16 cmd, const u32 *args, u16 monSpecies, u16 monHp, u16 monMaxHp, u8 monLevel,
++                                  u16 monAbility, u16 monItem) {
++    NitroOtelAttr attrs[7];
++    uint8_t n = 0;
++    uint16_t sp = monSpecies ? LiveSyncExt_NormalizeSpecies(monSpecies) : 0u;
++
++    if (args == NULL) {
++        return;
++    }
++
++    switch (cmd) {
++    case SC_MOVE_MESSAGE:
++        NitroOtel_AttrStr(&attrs[n++], "game.battle.move_phase", "used");
++        NitroOtel_AttrInt(&attrs[n++], "game.battle.mon_id", (int64_t)args[0]);
++        if (sp) NitroOtel_AttrInt(&attrs[n++], "game.pokemon.species", (int64_t)sp);
++        NitroOtel_AttrInt(&attrs[n++], "game.battle.move_id", (int64_t)args[1]);
++        NitroPort_OtelLogAttrsF(NITRO_OTEL_SEV_INFO, "battle.move", attrs, n,
++                                "move used mon=%lu species=%u move=%lu",
++                                (unsigned long)args[0], (unsigned)sp, (unsigned long)args[1]);
++        break;
++
++    case SC_OP_SUBTRACT_HP:
++        NitroOtel_AttrStr(&attrs[n++], "game.battle.combat_event", "damage");
++        NitroOtel_AttrInt(&attrs[n++], "game.battle.mon_id", (int64_t)args[0]);
++        if (sp) NitroOtel_AttrInt(&attrs[n++], "game.pokemon.species", (int64_t)sp);
++        NitroOtel_AttrInt(&attrs[n++], "game.battle.damage", (int64_t)args[1]);
++        NitroOtel_AttrInt(&attrs[n++], "game.battle.hp", (int64_t)monHp);
++        NitroOtel_AttrInt(&attrs[n++], "game.battle.max_hp", (int64_t)monMaxHp);
++        NitroPort_OtelLogAttrsF(NITRO_OTEL_SEV_DEBUG, "battle.combat", attrs, n,
++                                "hp subtract mon=%lu species=%u dmg=%lu hp=%u/%u",
++                                (unsigned long)args[0], (unsigned)sp, (unsigned long)args[1],
++                                (unsigned)monHp, (unsigned)monMaxHp);
++        break;
++
++    case SC_OP_ADD_HP:
++        NitroOtel_AttrStr(&attrs[n++], "game.battle.combat_event", "heal");
++        NitroOtel_AttrInt(&attrs[n++], "game.battle.mon_id", (int64_t)args[0]);
++        if (sp) NitroOtel_AttrInt(&attrs[n++], "game.pokemon.species", (int64_t)sp);
++        NitroOtel_AttrInt(&attrs[n++], "game.battle.heal", (int64_t)args[1]);
++        NitroOtel_AttrInt(&attrs[n++], "game.battle.hp", (int64_t)monHp);
++        NitroOtel_AttrInt(&attrs[n++], "game.battle.max_hp", (int64_t)monMaxHp);
++        NitroPort_OtelLogAttrsF(NITRO_OTEL_SEV_DEBUG, "battle.combat", attrs, n,
++                                "hp add mon=%lu species=%u heal=%lu hp=%u/%u",
++                                (unsigned long)args[0], (unsigned)sp, (unsigned long)args[1],
++                                (unsigned)monHp, (unsigned)monMaxHp);
++        break;
++
++    case SC_OP_ZERO_HP:
++        NitroOtel_AttrStr(&attrs[n++], "game.battle.combat_event", "zero_hp");
++        NitroOtel_AttrInt(&attrs[n++], "game.battle.mon_id", (int64_t)args[0]);
++        if (sp) NitroOtel_AttrInt(&attrs[n++], "game.pokemon.species", (int64_t)sp);
++        NitroPort_OtelLogAttrsF(NITRO_OTEL_SEV_DEBUG, "battle.combat", attrs, n,
++                                "hp zeroed mon=%lu species=%u",
++                                (unsigned long)args[0], (unsigned)sp);
++        break;
++
++    case SC_DAMAGE_EFFECT:
++        NitroOtel_AttrStr(&attrs[n++], "game.battle.combat_event", "damage_effect");
++        NitroOtel_AttrInt(&attrs[n++], "game.battle.mon_id", (int64_t)args[0]);
++        if (sp) NitroOtel_AttrInt(&attrs[n++], "game.pokemon.species", (int64_t)sp);
++        NitroOtel_AttrInt(&attrs[n++], "game.battle.effectiveness", (int64_t)args[1]);
++        NitroOtel_AttrInt(&attrs[n++], "game.battle.move_id", (int64_t)args[2]);
++        NitroPort_OtelLogAttrsF(NITRO_OTEL_SEV_DEBUG, "battle.combat", attrs, n,
++                                "damage effect mon=%lu species=%u move=%lu eff=%lu",
++                                (unsigned long)args[0], (unsigned)sp, (unsigned long)args[2],
++                                (unsigned long)args[1]);
++        break;
++
++    case SC_ONE_HIT_KO:
++        NitroOtel_AttrStr(&attrs[n++], "game.battle.combat_event", "ohko");
++        NitroOtel_AttrInt(&attrs[n++], "game.battle.mon_id", (int64_t)args[0]);
++        if (sp) NitroOtel_AttrInt(&attrs[n++], "game.pokemon.species", (int64_t)sp);
++        NitroPort_OtelLogAttrsF(NITRO_OTEL_SEV_INFO, "battle.combat", attrs, n,
++                                "one-hit KO mon=%lu species=%u",
++                                (unsigned long)args[0], (unsigned)sp);
++        break;
++
++    case SC_CONFUSION_DAMAGE:
++        NitroOtel_AttrStr(&attrs[n++], "game.battle.combat_event", "confusion_self_hit");
++        NitroOtel_AttrInt(&attrs[n++], "game.battle.mon_id", (int64_t)args[0]);
++        if (sp) NitroOtel_AttrInt(&attrs[n++], "game.pokemon.species", (int64_t)sp);
++        NitroPort_OtelLogAttrsF(NITRO_OTEL_SEV_DEBUG, "battle.combat", attrs, n,
++                                "confusion self-damage mon=%lu species=%u",
++                                (unsigned long)args[0], (unsigned)sp);
++        break;
++
++    case SC_FAINT:
++        NitroOtel_AttrStr(&attrs[n++], "game.battle.combat_event", "faint");
++        NitroOtel_AttrInt(&attrs[n++], "game.battle.mon_id", (int64_t)args[0]);
++        if (sp) NitroOtel_AttrInt(&attrs[n++], "game.pokemon.species", (int64_t)sp);
++        if (monLevel) NitroOtel_AttrInt(&attrs[n++], "game.pokemon.level", (int64_t)monLevel);
++        NitroPort_OtelLogAttrsF(NITRO_OTEL_SEV_INFO, "battle.combat", attrs, n,
++                                "pokemon fainted mon=%lu species=%u lv=%u",
++                                (unsigned long)args[0], (unsigned)sp, (unsigned)monLevel);
++        break;
++
++    case SC_SEND_OUT:
++        NitroOtel_AttrStr(&attrs[n++], "game.battle.switch_event", "send_out");
++        NitroOtel_AttrInt(&attrs[n++], "game.battle.client_id", (int64_t)args[0]);
++        NitroOtel_AttrInt(&attrs[n++], "game.battle.slot", (int64_t)args[1]);
++        if (sp) NitroOtel_AttrInt(&attrs[n++], "game.pokemon.species", (int64_t)sp);
++        if (monLevel) NitroOtel_AttrInt(&attrs[n++], "game.pokemon.level", (int64_t)monLevel);
++        NitroPort_OtelLogAttrsF(NITRO_OTEL_SEV_DEBUG, "battle.switch", attrs, n,
++                                "send out client=%lu slot=%lu species=%u lv=%u",
++                                (unsigned long)args[0], (unsigned long)args[1],
++                                (unsigned)sp, (unsigned)monLevel);
++        break;
++
++    case SC_RECALL:
++        NitroOtel_AttrStr(&attrs[n++], "game.battle.switch_event", "recall");
++        NitroOtel_AttrInt(&attrs[n++], "game.battle.slot", (int64_t)args[0]);
++        NitroPort_OtelLogAttrsF(NITRO_OTEL_SEV_DEBUG, "battle.switch", attrs, n,
++                                "recall pos=%lu", (unsigned long)args[0]);
++        break;
++
++    case SC_ROTATION:
++        NitroOtel_AttrStr(&attrs[n++], "game.battle.switch_event", "rotation");
++        NitroOtel_AttrInt(&attrs[n++], "game.battle.client_id", (int64_t)args[0]);
++        NitroOtel_AttrInt(&attrs[n++], "game.battle.rotation_dir", (int64_t)args[1]);
++        NitroPort_OtelLogAttrsF(NITRO_OTEL_SEV_DEBUG, "battle.switch", attrs, n,
++                                "rotation side=%lu dir=%lu",
++                                (unsigned long)args[0], (unsigned long)args[1]);
++        break;
++
++    case SC_SWAP_POSITION:
++        NitroOtel_AttrStr(&attrs[n++], "game.battle.switch_event", "swap_position");
++        NitroOtel_AttrInt(&attrs[n++], "game.battle.slot", (int64_t)args[0]);
++        NitroOtel_AttrInt(&attrs[n++], "game.battle.target", (int64_t)args[1]);
++        NitroPort_OtelLogAttrsF(NITRO_OTEL_SEV_DEBUG, "battle.switch", attrs, n,
++                                "swap position %lu <-> %lu",
++                                (unsigned long)args[0], (unsigned long)args[1]);
++        break;
++
++    case SC_OP_RAISE_STAT_STAGE:
++    case SC_OP_LOWER_STAT_STAGE:
++        NitroOtel_AttrStr(&attrs[n++], "game.battle.status_event",
++                          cmd == SC_OP_RAISE_STAT_STAGE ? "stat_raise" : "stat_lower");
++        NitroOtel_AttrInt(&attrs[n++], "game.battle.mon_id", (int64_t)args[0]);
++        if (sp) NitroOtel_AttrInt(&attrs[n++], "game.pokemon.species", (int64_t)sp);
++        NitroOtel_AttrInt(&attrs[n++], "game.battle.stat", (int64_t)args[1]);
++        NitroOtel_AttrInt(&attrs[n++], "game.battle.stages",
++                          cmd == SC_OP_RAISE_STAT_STAGE ? (int64_t)args[2] : -(int64_t)args[2]);
++        NitroPort_OtelLogAttrsF(NITRO_OTEL_SEV_DEBUG, "battle.status", attrs, n,
++                                "stat stage %s mon=%lu species=%u stat=%lu stages=%lu",
++                                cmd == SC_OP_RAISE_STAT_STAGE ? "raised" : "lowered",
++                                (unsigned long)args[0], (unsigned)sp,
++                                (unsigned long)args[1], (unsigned long)args[2]);
++        break;
++
++    case SC_OP_RESET_STAT_STAGES:
++    case SC_OP_RECOVER_STAT_STAGES:
++        NitroOtel_AttrStr(&attrs[n++], "game.battle.status_event", "stat_reset");
++        NitroOtel_AttrInt(&attrs[n++], "game.battle.mon_id", (int64_t)args[0]);
++        if (sp) NitroOtel_AttrInt(&attrs[n++], "game.pokemon.species", (int64_t)sp);
++        NitroPort_OtelLogAttrsF(NITRO_OTEL_SEV_DEBUG, "battle.status", attrs, n,
++                                "stat stages reset mon=%lu species=%u",
++                                (unsigned long)args[0], (unsigned)sp);
++        break;
++
++    case SC_OP_SET_CONDITION:
++        NitroOtel_AttrStr(&attrs[n++], "game.battle.status_event", "condition_set");
++        NitroOtel_AttrInt(&attrs[n++], "game.battle.mon_id", (int64_t)args[0]);
++        if (sp) NitroOtel_AttrInt(&attrs[n++], "game.pokemon.species", (int64_t)sp);
++        NitroOtel_AttrInt(&attrs[n++], "game.battle.condition", (int64_t)args[1]);
++        NitroPort_OtelLogAttrsF(NITRO_OTEL_SEV_DEBUG, "battle.status", attrs, n,
++                                "status inflicted mon=%lu species=%u cond=%lu",
++                                (unsigned long)args[0], (unsigned)sp, (unsigned long)args[1]);
++        break;
++
++    case SC_OP_CURE_CONDITION:
++    case SC_OP_CURE_MOVE_CONDITION:
++        NitroOtel_AttrStr(&attrs[n++], "game.battle.status_event", "condition_cured");
++        NitroOtel_AttrInt(&attrs[n++], "game.battle.mon_id", (int64_t)args[0]);
++        if (sp) NitroOtel_AttrInt(&attrs[n++], "game.pokemon.species", (int64_t)sp);
++        if (cmd == SC_OP_CURE_MOVE_CONDITION) {
++            NitroOtel_AttrInt(&attrs[n++], "game.battle.condition", (int64_t)args[1]);
++        }
++        NitroPort_OtelLogAttrsF(NITRO_OTEL_SEV_DEBUG, "battle.status", attrs, n,
++                                "status cured mon=%lu species=%u",
++                                (unsigned long)args[0], (unsigned)sp);
++        break;
++
++    case SC_WEATHER_START:
++    case SC_WEATHER_END:
++        NitroOtel_AttrStr(&attrs[n++], "game.battle.status_event",
++                          cmd == SC_WEATHER_START ? "weather_start" : "weather_end");
++        NitroOtel_AttrInt(&attrs[n++], "game.battle.weather", (int64_t)args[0]);
++        NitroPort_OtelLogAttrsF(NITRO_OTEL_SEV_DEBUG, "battle.status", attrs, n,
++                                "battle weather %s id=%lu",
++                                cmd == SC_WEATHER_START ? "start" : "end",
++                                (unsigned long)args[0]);
++        break;
++
++    case SC_OP_ADD_FIELD_EFFECT:
++    case SC_OP_REMOVE_FIELD_EFFECT:
++        NitroOtel_AttrStr(&attrs[n++], "game.battle.status_event",
++                          cmd == SC_OP_ADD_FIELD_EFFECT ? "field_effect_add" : "field_effect_remove");
++        NitroOtel_AttrInt(&attrs[n++], "game.battle.field_effect", (int64_t)args[0]);
++        NitroPort_OtelLogAttrsF(NITRO_OTEL_SEV_DEBUG, "battle.status", attrs, n,
++                                "battle field effect %s id=%lu",
++                                cmd == SC_OP_ADD_FIELD_EFFECT ? "add" : "remove",
++                                (unsigned long)args[0]);
++        break;
++
++    case SC_ABILITY_POPUP_IN:
++        NitroOtel_AttrStr(&attrs[n++], "game.battle.status_event", "ability_trigger");
++        NitroOtel_AttrInt(&attrs[n++], "game.battle.mon_id", (int64_t)args[0]);
++        if (sp) NitroOtel_AttrInt(&attrs[n++], "game.pokemon.species", (int64_t)sp);
++        if (monAbility) NitroOtel_AttrInt(&attrs[n++], "game.battle.ability_id", (int64_t)monAbility);
++        NitroPort_OtelLogAttrsF(NITRO_OTEL_SEV_DEBUG, "battle.status", attrs, n,
++                                "ability triggered mon=%lu species=%u ability=%u",
++                                (unsigned long)args[0], (unsigned)sp, (unsigned)monAbility);
++        break;
++
++    case SC_CHANGE_ABILITY:
++    case SC_SWAP_ABILITY:
++        NitroOtel_AttrStr(&attrs[n++], "game.battle.status_event",
++                          cmd == SC_CHANGE_ABILITY ? "ability_change" : "ability_swap");
++        NitroOtel_AttrInt(&attrs[n++], "game.battle.mon_id", (int64_t)args[0]);
++        if (sp) NitroOtel_AttrInt(&attrs[n++], "game.pokemon.species", (int64_t)sp);
++        NitroOtel_AttrInt(&attrs[n++], "game.battle.ability_id",
++                          (int64_t)(cmd == SC_CHANGE_ABILITY ? args[1] : args[2]));
++        NitroPort_OtelLogAttrsF(NITRO_OTEL_SEV_DEBUG, "battle.status", attrs, n,
++                                "ability %s mon=%lu species=%u ability=%lu",
++                                cmd == SC_CHANGE_ABILITY ? "changed" : "swapped",
++                                (unsigned long)args[0], (unsigned)sp,
++                                (unsigned long)(cmd == SC_CHANGE_ABILITY ? args[1] : args[2]));
++        break;
++
++    case SC_USE_HELD_ITEM:
++    case SC_OP_CONSUME_ITEM:
++    case SC_OP_SET_ITEM:
++        NitroOtel_AttrStr(&attrs[n++], "game.battle.combat_event",
++                          cmd == SC_USE_HELD_ITEM ? "held_item_use"
++                          : (cmd == SC_OP_CONSUME_ITEM ? "item_consume" : "item_set"));
++        NitroOtel_AttrInt(&attrs[n++], "game.battle.mon_id", (int64_t)args[0]);
++        if (sp) NitroOtel_AttrInt(&attrs[n++], "game.pokemon.species", (int64_t)sp);
++        {
++            uint16_t iid = (cmd == SC_OP_SET_ITEM) ? (uint16_t)args[1] : monItem;
++            if (iid) NitroOtel_AttrInt(&attrs[n++], "game.battle.item_id", (int64_t)iid);
++            NitroPort_OtelLogAttrsF(NITRO_OTEL_SEV_DEBUG, "battle.combat", attrs, n,
++                                    "held item %s mon=%lu species=%u item=%u",
++                                    cmd == SC_USE_HELD_ITEM ? "used"
++                                    : (cmd == SC_OP_CONSUME_ITEM ? "consumed" : "set"),
++                                    (unsigned long)args[0], (unsigned)sp, (unsigned)iid);
++        }
++        break;
++
++    case SC_BALL_THROW:
++        NitroOtel_AttrInt(&attrs[n++], "game.battle.target", (int64_t)args[0]);
++        NitroOtel_AttrInt(&attrs[n++], "game.battle.item_id", (int64_t)args[5]);
++        NitroOtel_AttrInt(&attrs[n++], "game.battle.shakes", (int64_t)args[1]);
++        NitroOtel_AttrBool(&attrs[n++], "game.battle.caught", args[2] != 0u ? 1 : 0);
++        NitroOtel_AttrBool(&attrs[n++], "game.battle.critical", args[4] != 0u ? 1 : 0);
++        if (sp) NitroOtel_AttrInt(&attrs[n++], "game.pokemon.species", (int64_t)sp);
++        NitroPort_OtelLogAttrsF(NITRO_OTEL_SEV_INFO, "battle.catch", attrs, n,
++                                "pokeball thrown ball=%lu target=%lu species=%u shakes=%lu caught=%lu crit=%lu",
++                                (unsigned long)args[5], (unsigned long)args[0], (unsigned)sp,
++                                (unsigned long)args[1], (unsigned long)args[2], (unsigned long)args[4]);
++        break;
++
++    case SC_BALL_THROW_TRAINER:
++        NitroOtel_AttrInt(&attrs[n++], "game.battle.target", (int64_t)args[0]);
++        NitroOtel_AttrInt(&attrs[n++], "game.battle.item_id", (int64_t)args[1]);
++        NitroOtel_AttrBool(&attrs[n++], "game.battle.caught", 0);
++        NitroPort_OtelLogAttrsF(NITRO_OTEL_SEV_INFO, "battle.catch", attrs, n,
++                                "pokeball deflected by trainer ball=%lu target=%lu",
++                                (unsigned long)args[1], (unsigned long)args[0]);
++        break;
++
++    case SC_EXP_GAIN:
++        NitroOtel_AttrStr(&attrs[n++], "game.battle.reward_event", "exp_gain");
++        NitroOtel_AttrInt(&attrs[n++], "game.battle.mon_id", (int64_t)args[0]);
++        if (sp) NitroOtel_AttrInt(&attrs[n++], "game.pokemon.species", (int64_t)sp);
++        NitroOtel_AttrInt(&attrs[n++], "game.battle.exp", (int64_t)args[1]);
++        NitroPort_OtelLogAttrsF(NITRO_OTEL_SEV_DEBUG, "battle.reward", attrs, n,
++                                "exp gained mon=%lu species=%u exp=%lu",
++                                (unsigned long)args[0], (unsigned)sp, (unsigned long)args[1]);
++        break;
++
++    case SC_CHANGE_FORM:
++    case SC_TRANSFORM:
++    case SC_ILLUSION_BREAK:
++    case SC_SUBSTITUTE_CREATE:
++    case SC_SUBSTITUTE_DELETE:
++        NitroOtel_AttrStr(&attrs[n++], "game.battle.status_event",
++                          cmd == SC_CHANGE_FORM ? "form_change"
++                          : (cmd == SC_TRANSFORM ? "transform"
++                          : (cmd == SC_ILLUSION_BREAK ? "illusion_break"
++                          : (cmd == SC_SUBSTITUTE_CREATE ? "substitute_create" : "substitute_delete"))));
++        NitroOtel_AttrInt(&attrs[n++], "game.battle.mon_id", (int64_t)args[0]);
++        if (sp) NitroOtel_AttrInt(&attrs[n++], "game.pokemon.species", (int64_t)sp);
++        if (cmd == SC_CHANGE_FORM) {
++            NitroOtel_AttrInt(&attrs[n++], "game.pokemon.form", (int64_t)args[1]);
++        }
++        NitroPort_OtelLogAttrsF(NITRO_OTEL_SEV_DEBUG, "battle.status", attrs, n,
++                                "battle state %s mon=%lu species=%u",
++                                cmd == SC_CHANGE_FORM ? "form_change"
++                                : (cmd == SC_TRANSFORM ? "transform"
++                                : (cmd == SC_ILLUSION_BREAK ? "illusion_break"
++                                : (cmd == SC_SUBSTITUTE_CREATE ? "substitute_create" : "substitute_delete"))),
++                                (unsigned long)args[0], (unsigned)sp);
++        break;
++
++    case SC_PLAY_BGM:
++        NitroOtel_AttrInt(&attrs[n++], "audio.bgm.id", (int64_t)args[0]);
++        NitroPort_OtelLogAttrsF(NITRO_OTEL_SEV_DEBUG, "audio.bgm", attrs, n,
++                                "battle bgm play id=%lu", (unsigned long)args[0]);
++        break;
++
++    default:
++        break;
++    }
++}
++
++void LiveSyncGame_OnBattleLevelUp(u8 monId, u16 species, u8 newLevel) {
++    NitroOtelAttr attrs[4];
++    uint16_t sp = LiveSyncExt_NormalizeSpecies(species);
++    NitroOtel_AttrStr(&attrs[0], "game.battle.reward_event", "level_up");
++    NitroOtel_AttrInt(&attrs[1], "game.battle.mon_id", (int64_t)monId);
++    NitroOtel_AttrInt(&attrs[2], "game.pokemon.species", (int64_t)sp);
++    NitroOtel_AttrInt(&attrs[3], "game.pokemon.level", (int64_t)newLevel);
++    NitroPort_OtelLogAttrsF(NITRO_OTEL_SEV_INFO, "battle.reward", attrs, 4u,
++                            "pokemon leveled up mon=%u species=%u lv=%u",
++                            (unsigned)monId, (unsigned)sp, (unsigned)newLevel);
++}
++
 +void LiveSyncGame_OnGameInit(GameSystem *gsys) {
 +    GameData *gd;
 +    SaveControl *save;
++    BOOL isNewGame;
 +
 +    if (!sProviderRegistered) {
 +        NitroLiveSyncProvider prov;
@@ -2235,13 +3011,15 @@ index 0000000000..2a99b7a2a9
 +        sProviderRegistered = 1;
 +    }
 +    sInBattle = 0;
++    sBattleTurnCount = 0;
 +    sLastZone = 0xFFFFu;
 +    sSessionGrottoVisitedMask = 0;
 +    sSessionTradeMask = 0;
 +    gd = gsys != NULL ? GSYS_GetGameData(gsys) : NULL;
 +    ls_reset_shadows(gd);
 +    save = gd != NULL ? GameData_GetSaveControl(gd) : NULL;
-+    if (save != NULL && SaveControl_GetStatus(save)) {
++    isNewGame = (save != NULL && SaveControl_GetStatus(save)) ? TRUE : FALSE;
++    if (isNewGame) {
 +        NitroPort_LiveSyncEmitSimple(NITRO_LS_EVT_NEW_GAME);
 +    } else {
 +        NitroPort_LiveSyncEmitSimple(NITRO_LS_EVT_SAVE_LOADED);
@@ -2253,15 +3031,53 @@ index 0000000000..2a99b7a2a9
 +    sOtelFrameCounter = 0;
 +    sLastScriptId = 0;
 +    ls_push_otel_game_context(gsys);
++    {
++        NitroOtelAttr attrs[3];
++        PokemonParty *party = gd != NULL ? GameData_GetParty(gd) : NULL;
++        uint16_t zoneId = ls_current_zone(gd);
++        uint8_t pcnt = party != NULL ? (uint8_t)PokemonParty_GetPkmCount(party) : 0u;
++        NitroOtel_AttrBool(&attrs[0], "game.new_game", isNewGame ? 1 : 0);
++        NitroOtel_AttrInt(&attrs[1], "game.zone.id", (int64_t)zoneId);
++        NitroOtel_AttrInt(&attrs[2], "game.party.count", (int64_t)pcnt);
++        NitroPort_OtelLogAttrsF(NITRO_OTEL_SEV_INFO, "game.lifecycle", attrs, 3u,
++                                "%s (zone=%u party=%u)",
++                                isNewGame ? "new game started" : "save loaded",
++                                (unsigned)zoneId, (unsigned)pcnt);
++    }
 +}
 +
 +void LiveSyncGame_OnFrame(GameSystem *gsys) {
 +    NitroPort_LiveSyncPollGame();
++    if (gsys != NULL) {
++        GameData *gdPos = GSYS_GetGameData(gsys);
++        PlayerState *psPos = gdPos != NULL ? GameData_GetPlayerState(gdPos) : NULL;
++        if (psPos != NULL) {
++            VecFx32 *pos = PlayerState_GetWPosition(psPos);
++            uint16_t zid = PlayerState_GetZoneID(psPos);
++            uint16_t zParent = zid < 0xFE00u ? GetZoneParentZone(zid) : 0u;
++            uint16_t zArea = zid < 0xFE00u ? ZoneData_GetAreaID(zid) : 0u;
++            uint16_t zPlace = zid < 0xFE00u ? ZoneData_GetPlaceNameID(zid) : 0u;
++            uint8_t onRail = PlayerState_IsRail(psPos) ? 1u : 0u;
++            RailPosition *rp = onRail ? PlayerState_GetRailPosition(psPos) : NULL;
++            NitroPort_OtelUpdatePlayerPosition(
++                zid, zParent, zArea, zPlace,
++                pos != NULL ? (int32_t)pos->x : 0,
++                pos != NULL ? (int32_t)pos->y : 0,
++                pos != NULL ? (int32_t)pos->z : 0,
++                (uint8_t)PlayerState_CalculationDirection(psPos),
++                (uint16_t)PlayerState_GetRotation(psPos),
++                onRail ? 4u : (uint8_t)FieldPlayerState_GetExState(psPos),
++                onRail,
++                rp != NULL ? rp->componentId : 0u,
++                rp != NULL ? rp->positionFront : 0u,
++                rp != NULL ? rp->positionSide : 0);
++        }
++    }
 +    if (gsys != NULL && ++sOtelFrameCounter >= 15u) {
 +        sOtelFrameCounter = 0;
 +        ls_push_otel_game_context(gsys);
 +    }
-+    if (!NitroPort_LiveSyncIsEnabled() || gsys == NULL) {
++    if (gsys == NULL) {
 +        return;
 +    }
 +    if (++sFrameCounter < 15u) {
@@ -2277,6 +3093,7 @@ index 0000000000..2a99b7a2a9
 +        PokemonParty *party = gd != NULL ? GameData_GetParty(gd) : NULL;
 +        uint8_t season, tod, unova, johto, fl, jl;
 +        uint32_t i, phash;
++        int lsOn = NitroPort_LiveSyncIsEnabled();
 +
 +        if (gd == NULL || ew == NULL) {
 +            return;
@@ -2290,9 +3107,17 @@ index 0000000000..2a99b7a2a9
 +        season = GameData_GetSeason(gd);
 +        tod = (uint8_t)GameData_GetDayPeriod(gd);
 +        if (season != sShadowSeason || tod != sShadowTimeOfDay) {
++            NitroOtelAttr attrs[2];
 +            sShadowSeason = season;
 +            sShadowTimeOfDay = tod;
-+            NitroPort_LiveSyncEmitWorldState(season, tod);
++            if (lsOn) {
++                NitroPort_LiveSyncEmitWorldState(season, tod);
++            }
++            NitroOtel_AttrStr(&attrs[0], "game.season", NitroOtel_SeasonName(season));
++            NitroOtel_AttrStr(&attrs[1], "game.time_of_day", NitroOtel_DayPeriodName(tod));
++            NitroPort_OtelLogAttrsF(NITRO_OTEL_SEV_DEBUG, "game.world", attrs, 2u,
++                                    "world state changed season=%s time_of_day=%s",
++                                    NitroOtel_SeasonName(season), NitroOtel_DayPeriodName(tod));
 +        }
 +
 +        /* 2. Badges & League clears */
@@ -2306,7 +3131,16 @@ index 0000000000..2a99b7a2a9
 +            sShadowUnovaBadges = unova;
 +            for (bit = 0; bit < 8; bit++) {
 +                if (gained & (1u << bit)) {
-+                    NitroPort_LiveSyncEmitBadge(NITRO_LS_BADGE_UNOVA, (uint8_t)(bit + 1), unova, johto);
++                    NitroOtelAttr attrs[3];
++                    if (lsOn) {
++                        NitroPort_LiveSyncEmitBadge(NITRO_LS_BADGE_UNOVA, (uint8_t)(bit + 1), unova, johto);
++                    }
++                    NitroOtel_AttrStr(&attrs[0], "game.badge.region", "unova");
++                    NitroOtel_AttrInt(&attrs[1], "game.badge.id", (int64_t)(bit + 1));
++                    NitroOtel_AttrInt(&attrs[2], "game.badge.mask", (int64_t)unova);
++                    NitroPort_OtelLogAttrsF(NITRO_OTEL_SEV_INFO, "game.progress", attrs, 3u,
++                                            "unova badge %u earned (mask=0x%02x)",
++                                            (unsigned)(bit + 1), (unsigned)unova);
 +                }
 +            }
 +        }
@@ -2316,17 +3150,50 @@ index 0000000000..2a99b7a2a9
 +            sShadowJohtoBadges = johto;
 +            for (bit = 0; bit < 8; bit++) {
 +                if (gained & (1u << bit)) {
-+                    NitroPort_LiveSyncEmitBadge(NITRO_LS_BADGE_JOHTO, (uint8_t)(bit + 1), unova, johto);
++                    NitroOtelAttr attrs[3];
++                    if (lsOn) {
++                        NitroPort_LiveSyncEmitBadge(NITRO_LS_BADGE_JOHTO, (uint8_t)(bit + 1), unova, johto);
++                    }
++                    NitroOtel_AttrStr(&attrs[0], "game.badge.region", "johto");
++                    NitroOtel_AttrInt(&attrs[1], "game.badge.id", (int64_t)(bit + 1));
++                    NitroOtel_AttrInt(&attrs[2], "game.badge.mask", (int64_t)johto);
++                    NitroPort_OtelLogAttrsF(NITRO_OTEL_SEV_INFO, "game.progress", attrs, 3u,
++                                            "johto badge %u earned (mask=0x%02x)",
++                                            (unsigned)(bit + 1), (unsigned)johto);
 +                }
 +            }
 +        }
 +        if (fl && !sShadowFirstLeague) {
++            NitroOtelAttr attrs[2];
 +            sShadowFirstLeague = 1;
-+            NitroPort_LiveSyncEmitBadge(NITRO_LS_BADGE_LEAGUE, 1, unova, johto);
++            if (lsOn) {
++                NitroPort_LiveSyncEmitBadge(NITRO_LS_BADGE_LEAGUE, 1, unova, johto);
++            }
++            NitroOtel_AttrStr(&attrs[0], "game.league.region", "unova");
++            NitroOtel_AttrInt(&attrs[1], "game.league.clear", 1);
++            NitroPort_OtelLogAttrsF(NITRO_OTEL_SEV_INFO, "game.progress", attrs, 2u,
++                                    "unova league cleared");
 +        }
 +        if (jl && !sShadowJohtoLeague) {
++            NitroOtelAttr attrs[2];
 +            sShadowJohtoLeague = 1;
-+            NitroPort_LiveSyncEmitBadge(NITRO_LS_BADGE_LEAGUE, 2, unova, johto);
++            if (lsOn) {
++                NitroPort_LiveSyncEmitBadge(NITRO_LS_BADGE_LEAGUE, 2, unova, johto);
++            }
++            NitroOtel_AttrStr(&attrs[0], "game.league.region", "johto");
++            NitroOtel_AttrInt(&attrs[1], "game.league.clear", 2);
++            NitroPort_OtelLogAttrsF(NITRO_OTEL_SEV_INFO, "game.progress", attrs, 2u,
++                                    "johto league cleared");
++        }
++
++        /* 2b. Cash / money delta */
++        if (tgi != NULL) {
++            uint32_t cash = tgi->cash;
++            if (cash != sShadowCash) {
++                int32_t delta = (int32_t)cash - (int32_t)sShadowCash;
++                sShadowCash = cash;
++                LiveSyncGame_OnCashChanged(delta, cash);
++            }
 +        }
 +
 +        /* 3. Starter detection */
@@ -2334,8 +3201,16 @@ index 0000000000..2a99b7a2a9
 +            u16 *sp = EventWork_GetWorkPtr(ew, EVENT_WORK_STARTER);
 +            if (sp != NULL && *sp <= 2u) {
 +                static const uint16_t kStarterSpecies[3] = { 495u, 498u, 501u };
++                NitroOtelAttr attrs[2];
 +                sShadowStarter = (int8_t)*sp;
-+                NitroPort_LiveSyncEmitStarter((uint8_t)*sp, kStarterSpecies[*sp]);
++                if (lsOn) {
++                    NitroPort_LiveSyncEmitStarter((uint8_t)*sp, kStarterSpecies[*sp]);
++                }
++                NitroOtel_AttrInt(&attrs[0], "game.starter.index", (int64_t)*sp);
++                NitroOtel_AttrInt(&attrs[1], "game.starter.species", (int64_t)kStarterSpecies[*sp]);
++                NitroPort_OtelLogAttrsF(NITRO_OTEL_SEV_INFO, "game.progress", attrs, 2u,
++                                        "starter chosen index=%u species=%u",
++                                        (unsigned)*sp, (unsigned)kStarterSpecies[*sp]);
 +            }
 +        }
 +
@@ -2343,8 +3218,18 @@ index 0000000000..2a99b7a2a9
 +        for (i = 32; i < EVENT_WORK_COUNT; i++) {
 +            if (ew->works[i] != sShadowWorks[i]) {
 +                uint16_t oldVal = sShadowWorks[i];
++                uint16_t wid = (uint16_t)(EVENT_WORK_LOCAL_00 + i);
++                NitroOtelAttr attrs[3];
 +                sShadowWorks[i] = ew->works[i];
-+                NitroPort_LiveSyncEmitWork((uint16_t)(EVENT_WORK_LOCAL_00 + i), oldVal, ew->works[i]);
++                if (lsOn) {
++                    NitroPort_LiveSyncEmitWork(wid, oldVal, ew->works[i]);
++                }
++                NitroOtel_AttrInt(&attrs[0], "game.work.id", (int64_t)wid);
++                NitroOtel_AttrInt(&attrs[1], "game.work.prev", (int64_t)oldVal);
++                NitroOtel_AttrInt(&attrs[2], "game.work.value", (int64_t)ew->works[i]);
++                NitroPort_OtelLogAttrsF(NITRO_OTEL_SEV_TRACE, "game.work", attrs, 3u,
++                                        "event work 0x%04x: %u -> %u",
++                                        (unsigned)wid, (unsigned)oldVal, (unsigned)ew->works[i]);
 +            }
 +        }
 +        LiveSyncExt_DiffWorks();
@@ -2353,17 +3238,23 @@ index 0000000000..2a99b7a2a9
 +        phash = ls_hash_party(party);
 +        if (phash != sShadowPartyHash) {
 +            sShadowPartyHash = phash;
-+            NitroPort_LiveSyncNotifyPartyDirty();
++            if (lsOn) {
++                NitroPort_LiveSyncNotifyPartyDirty();
++            }
 +        }
 +    }
 +}
 +
 +void LiveSyncGame_OnCGearPower(BOOL on) {
++    NitroOtelAttr attrs[1];
 +    if (on) {
 +        NitroPort_LiveSyncSetEnabled(1);
 +    } else if (NitroPort_Option(NITRO_OPT_LIVESYNC_AUTOSTART) == 0) {
 +        NitroPort_LiveSyncSetEnabled(0);
 +    }
++    NitroOtel_AttrBool(&attrs[0], "game.cgear.on", on ? 1 : 0);
++    NitroPort_OtelLogAttrsF(NITRO_OTEL_SEV_INFO, "game.lifecycle", attrs, 1u,
++                            "c-gear power %s", on ? "on" : "off");
 +}
 +
 +void LiveSyncGame_OnZoneChanged(u16 zoneId) {
@@ -2372,12 +3263,14 @@ index 0000000000..2a99b7a2a9
 +        sLastZone = zoneId;
 +        sLastScriptId = 0;
 +        NitroPort_LiveSyncEmitZone(zoneId, prev);
++        NitroPort_OtelZoneChange(zoneId, prev);
 +    }
 +    ls_push_otel_game_context(NULL);
 +}
 +
 +void LiveSyncGame_OnBattleStart(const BattleSetup *setup) {
 +    NitroLiveSyncBattleInfo info;
++    uint16_t leadSp = 0u;
 +    int pIdx, i;
 +
 +    if (setup == NULL) {
@@ -2413,23 +3306,30 @@ index 0000000000..2a99b7a2a9
 +            info.oppCount++;
 +        }
 +    }
++    if (info.oppCount > 0u) {
++        leadSp = info.opps[0].species;
++    }
 +    sActiveBattle = info;
 +    sInBattle = 1;
++    sBattleTurnCount = 0;
 +    NitroPort_LiveSyncEmitBattleStart(&info);
++    NitroPort_OtelBattleStart(info.kind, info.style, info.oppCount,
++                              info.trainers[0], info.trainers[1], leadSp);
 +    ls_push_otel_game_context(NULL);
 +}
 +
 +void LiveSyncGame_OnBattleEnd(const BattleSetup *setup) {
 +    uint8_t res = NITRO_LS_RESULT_DRAW;
++    const char *resName = "draw";
 +
 +    if (setup != NULL) {
 +        switch (setup->result) {
-+        case BATTLE_RESULT_VICTORY: res = NITRO_LS_RESULT_WIN; break;
-+        case BATTLE_RESULT_DEFEAT: res = NITRO_LS_RESULT_LOSE; break;
++        case BATTLE_RESULT_VICTORY: res = NITRO_LS_RESULT_WIN; resName = "win"; break;
++        case BATTLE_RESULT_DEFEAT: res = NITRO_LS_RESULT_LOSE; resName = "lose"; break;
 +        case BATTLE_RESULT_FLEE:
-+        case BATTLE_RESULT_FLEE_FOE: res = NITRO_LS_RESULT_FLEE; break;
-+        case BATTLE_RESULT_CAPTURE: res = NITRO_LS_RESULT_CAPTURE; break;
-+        default: res = NITRO_LS_RESULT_DRAW; break;
++        case BATTLE_RESULT_FLEE_FOE: res = NITRO_LS_RESULT_FLEE; resName = "flee"; break;
++        case BATTLE_RESULT_CAPTURE: res = NITRO_LS_RESULT_CAPTURE; resName = "capture"; break;
++        default: res = NITRO_LS_RESULT_DRAW; resName = "draw"; break;
 +        }
 +    }
 +    NitroPort_LiveSyncEmitBattleEnd(res, sActiveBattle.kind, sActiveBattle.trainers[0], sActiveBattle.trainers[1]);
@@ -2437,6 +3337,8 @@ index 0000000000..2a99b7a2a9
 +    LiveSyncGame_OnBattleMoveEnd();
 +    LiveSyncGame_OnBattleEffectEnd();
 +    LiveSyncGame_OnBattleSpritesClear();
++    NitroPort_OtelBattleEnd(resName, sBattleTurnCount);
++    sBattleTurnCount = 0;
 +    NitroPort_LiveSyncNotifyPartyDirty();
 +    ls_push_otel_game_context(NULL);
 +}
@@ -2451,7 +3353,9 @@ index 0000000000..2a99b7a2a9
 +
 +void LiveSyncGame_OnPokemonCaught(GameData *gameData, PartyPkm *pkm, BOOL isNewDex, BOOL toBox, u32 boxIndex) {
 +    NitroLiveSyncMon mon;
++    NitroOtelAttr attrs[8];
 +    uint8_t slot = 0;
++    uint16_t zoneId;
 +
 +    if (pkm == NULL || !ls_fill_party_pkm(pkm, 0, &mon)) {
 +        return;
@@ -2463,8 +3367,22 @@ index 0000000000..2a99b7a2a9
 +            mon.slot = slot;
 +        }
 +    }
++    zoneId = ls_current_zone(gameData);
 +    NitroPort_LiveSyncEmitCatch(&mon, isNewDex ? 1u : 0u, toBox ? NITRO_LS_DEST_BOX : NITRO_LS_DEST_PARTY,
-+                                toBox ? (uint8_t)(boxIndex + 1) : 0u, slot, ls_current_zone(gameData));
++                                toBox ? (uint8_t)(boxIndex + 1) : 0u, slot, zoneId);
++    NitroOtel_AttrStr(&attrs[0], "game.party.event", "caught");
++    NitroOtel_AttrInt(&attrs[1], "game.pokemon.species", (int64_t)mon.species);
++    NitroOtel_AttrInt(&attrs[2], "game.pokemon.form", (int64_t)mon.form);
++    NitroOtel_AttrInt(&attrs[3], "game.pokemon.level", (int64_t)mon.level);
++    NitroOtel_AttrBool(&attrs[4], "game.pokemon.shiny", mon.shiny ? 1 : 0);
++    NitroOtel_AttrBool(&attrs[5], "game.pokedex.new", isNewDex ? 1 : 0);
++    NitroOtel_AttrStr(&attrs[6], "game.dest", toBox ? "box" : "party");
++    NitroOtel_AttrInt(&attrs[7], toBox ? "game.box.index" : "game.party.slot",
++                      toBox ? (int64_t)(boxIndex + 1u) : (int64_t)slot);
++    NitroPort_OtelLogAttrsF(NITRO_OTEL_SEV_INFO, "game.party", attrs, 8u,
++                            "pokemon caught species=%u lv=%u shiny=%u new_dex=%u -> %s",
++                            (unsigned)mon.species, (unsigned)mon.level, (unsigned)mon.shiny,
++                            isNewDex ? 1u : 0u, toBox ? "box" : "party");
 +    if (!toBox) {
 +        NitroPort_LiveSyncNotifyPartyDirty();
 +    } else if (boxIndex < NITRO_LIVESYNC_MAX_BOXES) {
@@ -2482,19 +3400,88 @@ index 0000000000..2a99b7a2a9
 +    }
 +    slot = PokemonParty_GetPkmCount(party) > 0 ? (uint8_t)(PokemonParty_GetPkmCount(party) - 1) : 0u;
 +    if (!sSuppressPartyReceive && ls_fill_party_pkm(pkm, slot, &mon)) {
++        NitroOtelAttr attrs[7];
 +        uint16_t zoneId = ls_current_zone(gd);
 +        if (mon.egg) {
 +            NitroPort_LiveSyncEmitEgg(0, slot, mon.species, mon.form, mon.shiny, zoneId);
 +        } else {
 +            NitroPort_LiveSyncEmitReceiveMon(&mon, NITRO_LS_DEST_PARTY, 0, slot, zoneId);
 +        }
++        NitroOtel_AttrStr(&attrs[0], "game.party.event", mon.egg ? "egg_received" : "received");
++        NitroOtel_AttrInt(&attrs[1], "game.pokemon.species", (int64_t)mon.species);
++        NitroOtel_AttrInt(&attrs[2], "game.pokemon.form", (int64_t)mon.form);
++        NitroOtel_AttrInt(&attrs[3], "game.pokemon.level", (int64_t)mon.level);
++        NitroOtel_AttrBool(&attrs[4], "game.pokemon.shiny", mon.shiny ? 1 : 0);
++        NitroOtel_AttrBool(&attrs[5], "game.pokemon.egg", mon.egg ? 1 : 0);
++        NitroOtel_AttrInt(&attrs[6], "game.party.slot", (int64_t)slot);
++        NitroPort_OtelLogAttrsF(NITRO_OTEL_SEV_INFO, "game.party", attrs, 7u,
++                                "%s species=%u lv=%u slot=%u",
++                                mon.egg ? "egg received" : "pokemon received",
++                                (unsigned)mon.species, (unsigned)mon.level, (unsigned)slot);
 +    }
 +    NitroPort_LiveSyncNotifyPartyDirty();
++}
++
++void LiveSyncGame_OnPartyRemovePkm(PokemonParty *party, u32 index, u16 species, u8 level) {
++    GameData *gd = ls_get_game_data();
++    NitroOtelAttr attrs[4];
++    uint16_t sp;
++
++    if (gd == NULL || party == NULL || party != GameData_GetParty(gd)) {
++        return;
++    }
++    sp = LiveSyncExt_NormalizeSpecies(species);
++    NitroOtel_AttrStr(&attrs[0], "game.party.event", "removed");
++    NitroOtel_AttrInt(&attrs[1], "game.party.slot", (int64_t)index);
++    NitroOtel_AttrInt(&attrs[2], "game.pokemon.species", (int64_t)sp);
++    NitroOtel_AttrInt(&attrs[3], "game.pokemon.level", (int64_t)level);
++    NitroPort_OtelLogAttrsF(NITRO_OTEL_SEV_INFO, "game.party", attrs, 4u,
++                            "pokemon removed from party slot=%lu species=%u lv=%u",
++                            (unsigned long)index, (unsigned)sp, (unsigned)level);
++    NitroPort_LiveSyncNotifyPartyDirty();
++}
++
++void LiveSyncGame_OnPartyHeal(PokemonParty *party) {
++    GameData *gd = ls_get_game_data();
++    NitroOtelAttr attrs[2];
++    int count;
++
++    if (gd == NULL || party == NULL || party != GameData_GetParty(gd)) {
++        return;
++    }
++    count = PokemonParty_GetPkmCount(party);
++    NitroOtel_AttrStr(&attrs[0], "game.party.event", "healed");
++    NitroOtel_AttrInt(&attrs[1], "game.party.count", (int64_t)count);
++    NitroPort_OtelLogAttrsF(NITRO_OTEL_SEV_INFO, "game.party", attrs, 2u,
++                            "party fully healed (count=%d)", count);
++}
++
++void LiveSyncGame_OnMoveLearned(PartyPkm *pkm, u16 move, u8 source) {
++    NitroOtelAttr attrs[4];
++    uint16_t sp = 0u;
++    const char *srcStr = source == 1u ? "tutor" : "learn";
++
++    if (pkm == NULL || move == 0u) {
++        return;
++    }
++    {
++        BOOL wasEnc = PokemonParty_DecryptPkm(pkm);
++        sp = LiveSyncExt_NormalizeSpecies((uint16_t)PokemonParty_GetParam(pkm, PKM_PARAM_SPECIES, NULL));
++        PokemonParty_EncryptPkm(pkm, wasEnc);
++    }
++    NitroOtel_AttrStr(&attrs[0], "game.party.event", "move_learned");
++    NitroOtel_AttrInt(&attrs[1], "game.pokemon.species", (int64_t)sp);
++    NitroOtel_AttrInt(&attrs[2], "game.move.id", (int64_t)move);
++    NitroOtel_AttrStr(&attrs[3], "game.move.source", srcStr);
++    NitroPort_OtelLogAttrsF(NITRO_OTEL_SEV_INFO, "game.party", attrs, 4u,
++                            "move learned species=%u move=%u source=%s",
++                            (unsigned)sp, (unsigned)move, srcStr);
 +}
 +
 +void LiveSyncGame_OnBagChange(BagSave *bag, u16 item, s32 delta) {
 +    GameData *gd = ls_get_game_data();
 +    PlayerState *ps;
++    NitroOtelAttr attrs[5];
 +    u16 zoneId = 0;
 +    u16 total;
 +
@@ -2507,11 +3494,75 @@ index 0000000000..2a99b7a2a9
 +    }
 +    total = (u16)BagSave_GetExistingItemCount(bag, item);
 +    NitroPort_LiveSyncEmitItem(item, delta, total, zoneId);
++    NitroOtel_AttrStr(&attrs[0], "game.item.action", delta >= 0 ? "gained" : "removed");
++    NitroOtel_AttrInt(&attrs[1], "game.item.id", (int64_t)item);
++    NitroOtel_AttrInt(&attrs[2], "game.item.delta", (int64_t)delta);
++    NitroOtel_AttrInt(&attrs[3], "game.item.total", (int64_t)total);
++    NitroOtel_AttrInt(&attrs[4], "game.zone.id", (int64_t)zoneId);
++    NitroPort_OtelLogAttrsF(NITRO_OTEL_SEV_INFO, "game.item", attrs, 5u,
++                            "item %s id=%u delta=%+ld total=%u",
++                            delta >= 0 ? "gained" : "removed",
++                            (unsigned)item, (long)delta, (unsigned)total);
++}
++
++void LiveSyncGame_OnCashChanged(s32 delta, u32 newTotal) {
++    NitroOtelAttr attrs[3];
++    if (delta == 0) {
++        return;
++    }
++    NitroOtel_AttrStr(&attrs[0], "game.money.action", delta > 0 ? "gained" : "spent");
++    NitroOtel_AttrInt(&attrs[1], "game.money.delta", (int64_t)delta);
++    NitroOtel_AttrInt(&attrs[2], "game.money.total", (int64_t)newTotal);
++    NitroPort_OtelLogAttrsF(NITRO_OTEL_SEV_INFO, "game.money", attrs, 3u,
++                            "money %s %+ld (total=%lu)",
++                            delta > 0 ? "gained" : "spent",
++                            (long)delta, (unsigned long)newTotal);
++}
++
++void LiveSyncGame_OnTravel(u8 kind, u16 zoneId) {
++    static const char *const kKinds[4] = { "fly", "teleport", "escape", "blackout" };
++    const char *kName = kind < 4u ? kKinds[kind] : "warp";
++    NitroOtelAttr attrs[2];
++    NitroOtel_AttrStr(&attrs[0], "game.travel.kind", kName);
++    NitroOtel_AttrInt(&attrs[1], "game.zone.id", (int64_t)zoneId);
++    NitroPort_OtelLogAttrsF(NITRO_OTEL_SEV_INFO, "game.zone", attrs, 2u,
++                            "travel %s -> zone %u", kName, (unsigned)zoneId);
++}
++
++void LiveSyncGame_OnMedalEarned(u16 medalId, BOOL acknowledged) {
++    NitroOtelAttr attrs[2];
++    NitroOtel_AttrInt(&attrs[0], "game.medal.id", (int64_t)medalId);
++    NitroOtel_AttrStr(&attrs[1], "game.medal.action", acknowledged ? "obtained" : "earned");
++    NitroPort_OtelLogAttrsF(NITRO_OTEL_SEV_INFO, "game.progress", attrs, 2u,
++                            "medal %s id=%u", acknowledged ? "obtained" : "earned", (unsigned)medalId);
++}
++
++void LiveSyncGame_OnHallOfFame(void) {
++    GameData *gd = ls_get_game_data();
++    PokemonParty *party = gd != NULL ? GameData_GetParty(gd) : NULL;
++    int count = party != NULL ? PokemonParty_GetPkmCount(party) : 0;
++    NitroOtelAttr attrs[2];
++    NitroOtel_AttrStr(&attrs[0], "game.progress.event", "hall_of_fame");
++    NitroOtel_AttrInt(&attrs[1], "game.party.count", (int64_t)count);
++    NitroPort_OtelLogAttrsF(NITRO_OTEL_SEV_INFO, "game.progress", attrs, 2u,
++                            "entered hall of fame (party=%d)", count);
++}
++
++void LiveSyncGame_OnProcChange(s32 overlayId, BOOL starting) {
++    NitroOtelAttr attrs[2];
++    NitroOtel_AttrInt(&attrs[0], "game.proc.overlay_id", (int64_t)overlayId);
++    NitroOtel_AttrStr(&attrs[1], "game.proc.phase", starting ? "start" : "end");
++    NitroPort_OtelLogAttrsF(NITRO_OTEL_SEV_DEBUG, "game.proc", attrs, 2u,
++                            "proc %s overlay=%ld", starting ? "started" : "ended", (long)overlayId);
 +}
 +
 +void LiveSyncGame_OnBoxDirty(u32 boxIndex) {
 +    if (boxIndex < NITRO_LIVESYNC_MAX_BOXES) {
++        NitroOtelAttr attrs[1];
 +        NitroPort_LiveSyncNotifyBoxDirty((uint8_t)boxIndex);
++        NitroOtel_AttrInt(&attrs[0], "game.box.index", (int64_t)(boxIndex + 1u));
++        NitroPort_OtelLogAttrsF(NITRO_OTEL_SEV_DEBUG, "game.box", attrs, 1u,
++                                "pc box modified box=%lu", (unsigned long)(boxIndex + 1u));
 +    }
 +}
 +
@@ -2520,7 +3571,7 @@ index 0000000000..2a99b7a2a9
 +    u16 species;
 +    u8 form, gender, shiny;
 +
-+    if (pkm == NULL || !NitroPort_LiveSyncIsEnabled()) {
++    if (pkm == NULL) {
 +        return;
 +    }
 +    wasEnc = PokemonParty_DecryptPkm(pkm);
@@ -2534,16 +3585,31 @@ index 0000000000..2a99b7a2a9
 +    shiny = PokemonParty_IsRare(pkm) ? 1u : 0u;
 +    PokemonParty_EncryptPkm(pkm, wasEnc);
 +    if (species != 0) {
-+        NitroPort_LiveSyncEmitDexSeen(species, form, gender, shiny);
++        NitroOtelAttr attrs[4];
++        if (NitroPort_LiveSyncIsEnabled()) {
++            NitroPort_LiveSyncEmitDexSeen(species, form, gender, shiny);
++        }
++        NitroOtel_AttrInt(&attrs[0], "game.pokemon.species", (int64_t)species);
++        NitroOtel_AttrInt(&attrs[1], "game.pokemon.form", (int64_t)form);
++        NitroOtel_AttrInt(&attrs[2], "game.pokemon.gender", (int64_t)gender);
++        NitroOtel_AttrBool(&attrs[3], "game.pokemon.shiny", shiny ? 1 : 0);
++        NitroPort_OtelLogAttrsF(NITRO_OTEL_SEV_DEBUG, "game.pokedex", attrs, 4u,
++                                "pokedex seen species=%u form=%u shiny=%u",
++                                (unsigned)species, (unsigned)form, (unsigned)shiny);
 +    }
 +}
 +
 +void LiveSyncGame_OnFlagChanged(u16 flagId, BOOL value) {
++    NitroOtelAttr attrs[2];
 +    if (flagId == 0 || (flagId >= EVENT_FLAG_TEMP_0 && flagId < EVENT_FLAG_TEMP_0 + EVENT_FLAG_TEMP_COUNT)) {
 +        return;
 +    }
 +    LiveSyncExt_OnFlagNotified(flagId, value ? 1u : 0u);
 +    NitroPort_LiveSyncEmitFlag(flagId, value ? 1u : 0u);
++    NitroOtel_AttrInt(&attrs[0], "game.flag.id", (int64_t)flagId);
++    NitroOtel_AttrBool(&attrs[1], "game.flag.value", value ? 1 : 0);
++    NitroPort_OtelLogAttrsF(NITRO_OTEL_SEV_TRACE, "game.flag", attrs, 2u,
++                            "event flag %u = %u", (unsigned)flagId, value ? 1u : 0u);
 +    if (value && flagId >= EVENT_FLAG_EXAMINED_FLOCCESY_RANCH &&
 +        flagId < EVENT_FLAG_EXAMINED_FLOCCESY_RANCH + HIDDEN_HOLLOW_COUNT) {
 +        uint8_t grottoId = (uint8_t)(flagId - EVENT_FLAG_EXAMINED_FLOCCESY_RANCH);
@@ -2565,6 +3631,7 @@ index 0000000000..2a99b7a2a9
 +    EventWork *ew;
 +    SaveControl *save;
 +    RivalDataSave *rival;
++    NitroOtelAttr attrs[2];
 +    uint32_t mask;
 +
 +    if (hollow >= HIDDEN_HOLLOW_COUNT) {
@@ -2577,11 +3644,17 @@ index 0000000000..2a99b7a2a9
 +    rival = save != NULL ? getHollow_RivalData(save) : NULL;
 +    mask = ls_compute_grotto_visited_mask(ew, rival, ZONE_HIDDEN_GROTTO);
 +    NitroPort_LiveSyncEmitGrotto(hollow, mask);
++    NitroOtel_AttrInt(&attrs[0], "game.grotto.id", (int64_t)hollow);
++    NitroOtel_AttrInt(&attrs[1], "game.grotto.visited_mask", (int64_t)mask);
++    NitroPort_OtelLogAttrsF(NITRO_OTEL_SEV_INFO, "game.grotto", attrs, 2u,
++                            "hidden grotto entered id=%u", (unsigned)hollow);
 +}
 +
 +void LiveSyncGame_OnNpcTrade(u8 offerIndex, PartyPkm *receivedPkm) {
 +    GameData *gd = ls_get_game_data();
++    NitroOtelAttr attrs[3];
 +    uint16_t species = 0;
++    uint16_t zoneId;
 +
 +    if (offerIndex < 24u) {
 +        sSessionTradeMask |= (1u << offerIndex);
@@ -2591,24 +3664,43 @@ index 0000000000..2a99b7a2a9
 +        species = LiveSyncExt_NormalizeSpecies((uint16_t)PokemonParty_GetParam(receivedPkm, PKM_PARAM_SPECIES, NULL));
 +        PokemonParty_EncryptPkm(receivedPkm, wasEnc);
 +    }
-+    NitroPort_LiveSyncEmitNpcTrade(offerIndex, species, ls_current_zone(gd));
++    zoneId = ls_current_zone(gd);
++    NitroPort_LiveSyncEmitNpcTrade(offerIndex, species, zoneId);
 +    NitroPort_LiveSyncNotifyPartyDirty();
++    NitroOtel_AttrInt(&attrs[0], "game.trade.offer", (int64_t)offerIndex);
++    NitroOtel_AttrInt(&attrs[1], "game.pokemon.species", (int64_t)species);
++    NitroOtel_AttrInt(&attrs[2], "game.zone.id", (int64_t)zoneId);
++    NitroPort_OtelLogAttrsF(NITRO_OTEL_SEV_INFO, "game.trade", attrs, 3u,
++                            "npc trade offer=%u received species=%u",
++                            (unsigned)offerIndex, (unsigned)species);
 +}
 +
 +void LiveSyncGame_OnScriptStarted(u16 zoneId, u16 scriptId) {
++    NitroOtelAttr attrs[2];
 +    sLastScriptId = scriptId;
 +    NitroPort_LiveSyncEmitScript(zoneId, scriptId);
++    NitroOtel_AttrInt(&attrs[0], "game.zone.id", (int64_t)zoneId);
++    NitroOtel_AttrInt(&attrs[1], "game.script.id", (int64_t)scriptId);
++    NitroPort_OtelLogAttrsF(NITRO_OTEL_SEV_DEBUG, "game.script", attrs, 2u,
++                            "field script started zone=%u script=%u",
++                            (unsigned)zoneId, (unsigned)scriptId);
 +    ls_push_otel_game_context(NULL);
 +}
 +
 +void LiveSyncGame_OnDifficultyChanged(u8 difficulty) {
++    NitroOtelAttr attrs[1];
 +    NitroPort_LiveSyncEmitDifficulty(difficulty);
++    NitroOtel_AttrStr(&attrs[0], "game.difficulty", NitroOtel_DifficultyName(difficulty));
++    NitroPort_OtelLogAttrsF(NITRO_OTEL_SEV_INFO, "game.progress", attrs, 1u,
++                            "difficulty changed to %s", NitroOtel_DifficultyName(difficulty));
 +    ls_push_otel_game_context(NULL);
 +}
 +
 +void LiveSyncGame_OnEvolved(PartyPkm *pkm, u16 fromSpecies, u16 toSpecies) {
 +    GameData *gd = ls_get_game_data();
++    NitroOtelAttr attrs[4];
 +    uint8_t slot = 0;
++    uint16_t fromNorm, toNorm;
 +
 +    if (gd != NULL && pkm != NULL) {
 +        PokemonParty *party = GameData_GetParty(gd);
@@ -2620,13 +3712,22 @@ index 0000000000..2a99b7a2a9
 +            }
 +        }
 +    }
-+    NitroPort_LiveSyncEmitEvolve(slot, LiveSyncExt_NormalizeSpecies(fromSpecies),
-+                                 LiveSyncExt_NormalizeSpecies(toSpecies));
++    fromNorm = LiveSyncExt_NormalizeSpecies(fromSpecies);
++    toNorm = LiveSyncExt_NormalizeSpecies(toSpecies);
++    NitroPort_LiveSyncEmitEvolve(slot, fromNorm, toNorm);
 +    NitroPort_LiveSyncNotifyPartyDirty();
++    NitroOtel_AttrStr(&attrs[0], "game.party.event", "evolved");
++    NitroOtel_AttrInt(&attrs[1], "game.party.slot", (int64_t)slot);
++    NitroOtel_AttrInt(&attrs[2], "game.pokemon.from_species", (int64_t)fromNorm);
++    NitroOtel_AttrInt(&attrs[3], "game.pokemon.to_species", (int64_t)toNorm);
++    NitroPort_OtelLogAttrsF(NITRO_OTEL_SEV_INFO, "game.party", attrs, 4u,
++                            "pokemon evolved slot=%u %u -> %u",
++                            (unsigned)slot, (unsigned)fromNorm, (unsigned)toNorm);
 +}
 +
 +void LiveSyncGame_OnEggHatched(PartyPkm *pkm) {
 +    GameData *gd = ls_get_game_data();
++    NitroOtelAttr attrs[5];
 +    uint8_t slot = 0;
 +    u16 species;
 +    u8 form, shiny;
@@ -2649,10 +3750,27 @@ index 0000000000..2a99b7a2a9
 +    shiny = PokemonParty_IsRare(pkm) ? 1u : 0u;
 +    NitroPort_LiveSyncEmitEgg(1, slot, species, form, shiny, ls_current_zone(gd));
 +    NitroPort_LiveSyncNotifyPartyDirty();
++    NitroOtel_AttrStr(&attrs[0], "game.party.event", "egg_hatched");
++    NitroOtel_AttrInt(&attrs[1], "game.party.slot", (int64_t)slot);
++    NitroOtel_AttrInt(&attrs[2], "game.pokemon.species", (int64_t)species);
++    NitroOtel_AttrInt(&attrs[3], "game.pokemon.form", (int64_t)form);
++    NitroOtel_AttrBool(&attrs[4], "game.pokemon.shiny", shiny ? 1 : 0);
++    NitroPort_OtelLogAttrsF(NITRO_OTEL_SEV_INFO, "game.party", attrs, 5u,
++                            "egg hatched slot=%u species=%u shiny=%u",
++                            (unsigned)slot, (unsigned)species, (unsigned)shiny);
 +}
 +
 +void LiveSyncGame_OnGameSaved(void) {
++    GameData *gd = ls_get_game_data();
++    PokemonParty *party = gd != NULL ? GameData_GetParty(gd) : NULL;
++    NitroOtelAttr attrs[2];
++    uint16_t zoneId = ls_current_zone(gd);
++    int pcnt = party != NULL ? PokemonParty_GetPkmCount(party) : 0;
 +    NitroPort_LiveSyncEmitSimple(NITRO_LS_EVT_GAME_SAVED);
++    NitroOtel_AttrInt(&attrs[0], "game.zone.id", (int64_t)zoneId);
++    NitroOtel_AttrInt(&attrs[1], "game.party.count", (int64_t)pcnt);
++    NitroPort_OtelLogAttrsF(NITRO_OTEL_SEV_INFO, "game.save", attrs, 2u,
++                            "game saved (zone=%u party=%d)", (unsigned)zoneId, pcnt);
 +}
 +
 +#endif // SDK_PORT_3DS
@@ -2737,6 +3855,36 @@ index 73be601658..7daad8fbc8 100644
 +#endif
      return TRUE;
  }
+diff --git a/src/system/player/player_medal_box.c b/src/system/player/player_medal_box.c
+index 7ada8e71a0..8c9bbfe7d0 100644
+--- a/src/system/player/player_medal_box.c
++++ b/src/system/player/player_medal_box.c
+@@ -47,6 +47,12 @@ u8 MedalBox_GetMedalStatus(MedalBox *box, u16 medal) {
+ void MedalBox_GiveMedal(MedalBox *box, u16 medal) {
+     if (MedalBox_GetMedalStatus(box, medal) < MEDAL_STATUS_EARNED) {
+         MedalInfo_SetStatus(MedalBox_WriteMedal(box, medal), MEDAL_STATUS_EARNED);
++#if defined(SDK_PORT_3DS)
++        {
++            extern void LiveSyncGame_OnMedalEarned(u16 medalId, BOOL acknowledged);
++            LiveSyncGame_OnMedalEarned(medal, FALSE);
++        }
++#endif
+     }
+ }
+ 
+@@ -65,6 +71,12 @@ void MedalBox_AcknowledgeMedal(MedalBox *box, u16 medal, u8 year, u8 month, u8 d
+     MedalInfo_SetStatus(info, MEDAL_STATUS_OBTAINED);
+     MedalInfo_SetDate(info, year, month, day);
+     info->special = TRUE;
++#if defined(SDK_PORT_3DS)
++    {
++        extern void LiveSyncGame_OnMedalEarned(u16 medalId, BOOL acknowledged);
++        LiveSyncGame_OnMedalEarned(medal, TRUE);
++    }
++#endif
+ }
+ 
+ void MedalBox_DiscoverInitialMedal(MedalBox *box, u16 medal, u8 year, u8 month, u8 day) {
 diff --git a/src/system/save_data/save_data_bag.c b/src/system/save_data/save_data_bag.c
 index 0ba413e974..e0ea4514fd 100644
 --- a/src/system/save_data/save_data_bag.c

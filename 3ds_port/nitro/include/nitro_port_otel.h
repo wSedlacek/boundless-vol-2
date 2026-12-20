@@ -133,7 +133,11 @@ typedef struct NitroOtelGameContext {
     uint8_t fieldEffectRunning;
     uint8_t fieldCasteliaRush;
     uint8_t fieldRenderMode;
+    uint8_t playerOnRail;
     uint16_t zoneId;
+    uint16_t zoneParentId;
+    uint16_t zoneAreaId;
+    uint16_t zonePlaceNameId;
     uint16_t weatherId;      /* WEATHER_SUNNY=0..14, 0xffff=none */
     uint16_t scriptId;
     uint16_t bgmId;          /* GameData_GetNowBGM */
@@ -142,9 +146,16 @@ typedef struct NitroOtelGameContext {
     uint16_t battleLeadSpecies;
     uint16_t battleMoveId;
     uint16_t battleEffectId;
+    uint16_t playerRotation; /* PlayerState_GetRotation (0..65535) */
+    uint16_t railComponentId;
+    uint16_t railFront;
+    int16_t railSide;
     int32_t playerTileX;
     int32_t playerTileY;
     int32_t playerTileZ;
+    int32_t playerPosX;      /* exact VecFx32.x (20.12 fixed point, /4096.0 = world units) */
+    int32_t playerPosY;      /* exact VecFx32.y */
+    int32_t playerPosZ;      /* exact VecFx32.z */
     char scene[NITRO_OTEL_SCENE_MAX];
     char overlays[NITRO_OTEL_OVERLAYS_MAX];
     char fieldSprites[NITRO_OTEL_SPRITES_MAX];   /* e.g. "m1,m12,m45,m87" */
@@ -192,19 +203,36 @@ typedef struct NitroOtelContext {
 typedef struct NitroOtelLogContext {
     uint8_t valid;
     uint8_t inGame;
+    uint8_t facing;
+    uint8_t moveMode;
+    uint8_t onRail;
     uint8_t battleActive;
     uint8_t battleMoveActive;
     uint8_t fastForward;
     uint16_t zoneId;
+    uint16_t zoneParentId;
+    uint16_t zoneAreaId;
     uint16_t weatherId;
     uint16_t battleMoveId;
+    uint16_t playerRotation;
+    uint16_t railComponentId;
+    uint16_t railFront;
+    int16_t railSide;
+    int16_t tileX;
+    int16_t tileY;
+    int16_t tileZ;
+    int32_t posX;
+    int32_t posY;
+    int32_t posZ;
     char scene[NITRO_OTEL_SCENE_MAX];
 } NitroOtelLogContext;
 
 typedef struct NitroOtelSpanContext {
     uint8_t valid;
     uint8_t inGame;
+    uint8_t facing;
     uint8_t moveMode;
+    uint8_t onRail;
     uint8_t season;
     uint8_t timeOfDay;
     uint8_t clockHour;
@@ -227,13 +255,22 @@ typedef struct NitroOtelSpanContext {
     uint8_t oamEngineB;
     uint8_t batteryLevel;
     uint16_t zoneId;
+    uint16_t zoneParentId;
+    uint16_t zoneAreaId;
     uint16_t weatherId;
     uint16_t bgmId;
     uint16_t battleMoveId;
     uint16_t speedTenths;
+    uint16_t playerRotation;
+    uint16_t railComponentId;
+    uint16_t railFront;
+    int16_t railSide;
     int16_t tileX;
     int16_t tileY;
     int16_t tileZ;
+    int32_t posX;
+    int32_t posY;
+    int32_t posZ;
     char scene[NITRO_OTEL_SCENE_MAX];
     char sprites[NITRO_OTEL_SPAN_SPRITES_MAX];
     char overlays[NITRO_OTEL_SPAN_OVERLAYS_MAX];
@@ -424,6 +461,16 @@ typedef struct NitroOtelPerfWindow {
     uint32_t capturesLostTotal;
 } NitroOtelPerfWindow;
 
+typedef struct NitroOtelExemplar {
+    uint8_t valid;
+    uint8_t isInt;
+    uint64_t timeUnixNano;
+    double dblVal;
+    int64_t intVal;
+    uint8_t traceId[16];
+    uint8_t spanId[8];
+} NitroOtelExemplar;
+
 typedef struct NitroOtelMetricsSnapshot {
     uint32_t seq;
     uint64_t startTimeUnixNano;
@@ -431,6 +478,12 @@ typedef struct NitroOtelMetricsSnapshot {
     uint64_t timeUnixNano;
     NitroOtelPerfWindow perf;
     NitroOtelContext context;
+
+    /* OTLP Exemplars linking metric dataPoints to active/anomaly traces (traceId + spanId) */
+    NitroOtelExemplar gameEx;
+    NitroOtelExemplar displayEx;
+    NitroOtelExemplar audioEx;
+    NitroOtelExemplar sessionEx;
 
     /* Cumulative monotonic counters across the session */
     uint64_t totalGameStalls;
@@ -447,6 +500,9 @@ typedef struct NitroOtelMetricsSnapshot {
     uint64_t totalStreamDrops;
     uint32_t streamMaxGapMs;
     uint32_t streamMaxFillMs;
+    uint64_t totalInputButtons;
+    uint64_t totalInputTaps;
+    uint64_t totalPlayerSteps;
     uint64_t otelLogsEmitted;
     uint64_t otelSpansEmitted;
     uint64_t otelMetricsEmitted;
@@ -458,6 +514,32 @@ typedef struct NitroOtelConfig {
     uint32_t traceSampleEvery;   /* 0 = anomaly/event spans only, N = also sample full frame trace every N frames */
     uint8_t gpuProfileNext;      /* 1 = trigger detailed GPU pass breakdown span on next frame */
 } NitroOtelConfig;
+
+#define NITRO_OTEL_INPUT_SRC_PHYSICAL   0u
+#define NITRO_OTEL_INPUT_SRC_SCRIPT     1u
+#define NITRO_OTEL_INPUT_SRC_LOWER_MENU 2u
+
+typedef struct NitroOtelInputState {
+    uint32_t raw3dsHeld;    /* libctru hidKeysHeld() bitmask (buttons incl. ZL/ZR/CPAD/CSTICK/TOUCH) */
+    uint16_t dsHeld;        /* 12-bit DS button mask (A,B,SELECT,START,RIGHT,LEFT,UP,DOWN,R,L,X,Y) */
+    uint8_t lidClosed;      /* 1 when 3DS lid/shell closed */
+    uint8_t lidValid;       /* 1 when lidClosed was sampled */
+    uint8_t touchDown;      /* 1 when touchscreen pressed */
+    uint8_t lowerMenuTouch; /* 1 when touch targeted the lower menu */
+    uint16_t touchDsX;      /* mapped DS 256x192 X */
+    uint16_t touchDsY;      /* mapped DS 256x192 Y */
+    uint16_t touchRawX;     /* raw 3DS 320x240 X */
+    uint16_t touchRawY;     /* raw 3DS 320x240 Y */
+    int16_t cpadX;          /* Circle Pad dx (-156..+156) */
+    int16_t cpadY;          /* Circle Pad dy (-156..+156) */
+    int16_t cstickX;        /* New 3DS C-Stick dx (-146..+146) */
+    int16_t cstickY;        /* New 3DS C-Stick dy (-146..+146) */
+    float slider3d;         /* 3D depth slider (0.0..1.0) */
+    uint8_t sliderValid;    /* 1 when slider3d was sampled */
+    uint8_t volumeLevel;    /* physical sound volume slider (0..63) */
+    uint8_t volumeValid;    /* 1 when volumeLevel was sampled */
+    uint8_t source;         /* NITRO_OTEL_INPUT_SRC_* */
+} NitroOtelInputState;
 
 /* Streaming write callback used by portable OTLP/JSON emitters */
 typedef int (*NitroOtelWriteFn)(void *ctx, const char *data, size_t len);
@@ -492,11 +574,23 @@ int NitroPort_OtelConsumeGpuProfileRequest(void);
 
 /* ---- Live Game & Runtime Context (location, weather, battle, graphics, hardware) ---- */
 void NitroPort_OtelUpdateGameContext(const NitroOtelGameContext *gameCtx);
+void NitroPort_OtelUpdatePlayerPosition(uint16_t zoneId, uint16_t zoneParentId,
+                                        uint16_t zoneAreaId, uint16_t zonePlaceNameId,
+                                        int32_t posX, int32_t posY, int32_t posZ,
+                                        uint8_t facing, uint16_t rotation, uint8_t moveMode,
+                                        uint8_t onRail, uint16_t railComp,
+                                        uint16_t railFront, int16_t railSide);
+void NitroPort_OtelRecordInput(const NitroOtelInputState *state);
 void NitroPort_OtelUpdateRuntimeContext(const NitroOtelRuntimeContext *rtCtx);
 void NitroPort_OtelUpdateSceneFallback(const char *scene, const char *overlays);
 void NitroPort_OtelGetContext(NitroOtelContext *out);
 
-/* Live Battle Sprite & Move Animation Telemetry */
+/* Live Battle Session, Turn, Sprite & Move Animation Telemetry (linked trace hierarchy) */
+void NitroPort_OtelBattleStart(uint8_t kind, uint8_t style, uint8_t oppCount,
+                               uint16_t trainer0, uint16_t trainer1, uint16_t leadSpecies);
+void NitroPort_OtelBattleTurnStart(uint32_t turnNumber);
+void NitroPort_OtelBattleEnd(const char *resultName, uint32_t turns);
+void NitroPort_OtelZoneChange(uint16_t zoneId, uint16_t prevZoneId);
 void NitroPort_OtelBattleSpritesUpdate(uint8_t count, const char *sprites);
 void NitroPort_OtelBattleMoveStart(uint16_t moveId, uint8_t attackerSlot,
                                    uint8_t targetSlot, uint8_t variant);
@@ -515,6 +609,10 @@ void NitroPort_OtelLog(uint8_t severity, const char *subsystem, const char *fmt,
     __attribute__((format(printf, 3, 4)));
 void NitroPort_OtelLogAttrs(uint8_t severity, const char *subsystem, const char *body,
                             const NitroOtelAttr *attrs, uint8_t attrCount);
+void NitroPort_OtelLogAttrsF(uint8_t severity, const char *subsystem,
+                             const NitroOtelAttr *attrs, uint8_t attrCount,
+                             const char *fmt, ...)
+    __attribute__((format(printf, 5, 6)));
 
 /* ---- Structured OTel Spans (Traces) ---- */
 void NitroPort_OtelSpanInit(NitroOtelSpanRecord *span, const char *name, uint8_t kind);
