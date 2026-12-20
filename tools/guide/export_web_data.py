@@ -27,8 +27,8 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parent.parent.parent
-DEFAULT_SNAPSHOT = REPO / 'docs' / 'redux' / 'guide_assets.zip'
-DEFAULT_ROM_ANI = REPO / 'docs' / 'redux' / 'rom_ani.bin'
+DEFAULT_SNAPSHOT = REPO / 'data' / 'guide' / 'guide_assets.zip'
+DEFAULT_ROM_ANI = REPO / 'data' / 'guide' / 'rom_ani.bin'
 DEFAULT_WEB = REPO / 'web'
 
 PNG_DATA_URI_RE = re.compile(r'data:image/png;base64,([A-Za-z0-9+/=]+)')

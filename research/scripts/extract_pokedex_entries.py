@@ -994,7 +994,7 @@ def update_megas_in_db_json() -> None:
     regional/alternate form entries into research/snapshots/pokedex_entries_db.json."""
     import zipfile
 
-    snap = ROOT / 'docs' / 'redux' / 'guide_assets.zip'
+    snap = ROOT / 'data' / 'guide' / 'guide_assets.zip'
     with zipfile.ZipFile(snap) as z:
         dex_fn = [n for n in z.namelist() if n.startswith('public/data/dex.')][0]
         dex = json.loads(z.read(dex_fn))

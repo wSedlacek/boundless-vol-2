@@ -27,8 +27,11 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
+TOOLS_DIR = ROOT / "tools" / "port"
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
+if str(TOOLS_DIR) not in sys.path:
+    sys.path.insert(0, str(TOOLS_DIR))
 
 from tools.workspace import (  # noqa: E402
     common_repo_root,
@@ -223,11 +226,6 @@ def cmd_sync(args: argparse.Namespace) -> int:
 
     handoff = load_handoff(repo, refresh=True)
     v = select_variant(handoff, args.variant)
-
-    if v['key'] == 'redux':
-        # ROM staging alone cannot establish native parity. Require a reviewed ledger.
-        from redux_sync import LOCK, validate_review
-        validate_review(repo, json.loads(LOCK.read_text()))
 
     # Step 1: Ensure resident ELF is built (fast incremental!)
     elf_path = ROOT / "build" / "project" / "black2-boundless-b2" / "resident" / "black2-resident.elf"

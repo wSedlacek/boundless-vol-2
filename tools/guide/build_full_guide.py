@@ -47,7 +47,7 @@ from pathlib import Path
 
 GUIDE_DIR = Path(__file__).resolve().parent
 REPO = GUIDE_DIR.parent.parent
-OUT_SNAPSHOT = REPO / 'docs' / 'redux' / 'guide_assets.zip'
+OUT_SNAPSHOT = REPO / 'data' / 'guide' / 'guide_assets.zip'
 ASSETS_DIR = REPO / 'build' / 'guide_assets'
 MAPS_DIR = ASSETS_DIR / 'maps'
 MAPS_OPT_DIR = ASSETS_DIR / 'maps_opt'
@@ -12734,7 +12734,7 @@ def main() -> None:
     export_web_data.export_from_builder(
         web_payload,
         snapshot_zip=OUT_SNAPSHOT,
-        rom_ani_path=REPO / 'docs' / 'redux' / 'rom_ani.bin',
+        rom_ani_path=REPO / 'data' / 'guide' / 'rom_ani.bin',
         web_dir=REPO / 'web',
     )
 

@@ -30,7 +30,7 @@ import ndspy.rom
 from tools.guide.build_full_guide import decomp_ds, load_al4_form_sprite_table
 
 ROM_PATH = REPO / 'build' / 'nds' / 'bb2_enhanced_redux.nds'
-OUT_PATH = REPO / 'docs' / 'redux' / 'rom_ani.bin'
+OUT_PATH = REPO / 'data' / 'guide' / 'rom_ani.bin'
 
 
 def _read_pal_rgb(n004: ndspy.narc.NARC, idx: int) -> bytes:
