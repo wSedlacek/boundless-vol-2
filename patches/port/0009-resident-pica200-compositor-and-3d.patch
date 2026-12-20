@@ -1,5 +1,5 @@
 diff --git a/port/game/resident/port_compose_pica.c b/port/game/resident/port_compose_pica.c
-index 7bf3559..c2a80b3 100644
+index 7bf3559..f0047ca 100644
 --- a/port/game/resident/port_compose_pica.c
 +++ b/port/game/resident/port_compose_pica.c
 @@ -47,14 +47,25 @@
@@ -10680,7 +10680,7 @@ index 7bf3559..c2a80b3 100644
              sSceneWaitingSerial = sceneSerial;
          }
          /* An in-between scene whose V-blank has come (its scene's turn
-@@ -5342,9 +11075,103 @@ int NitroPort_ComposeFrame(const NitroGx3dScene *scene, uint32_t sceneSerial, in
+@@ -5342,9 +11075,107 @@ int NitroPort_ComposeFrame(const NitroGx3dScene *scene, uint32_t sceneSerial, in
              top3d = has3d;
          }
      }
@@ -10721,7 +10721,9 @@ index 7bf3559..c2a80b3 100644
 +            if (s3dFirstVBlank == 0xFFFFFFFFu) {
 +                s3dFirstVBlank = startVBlank;
 +            }
-+            if (s3dFirstVBlank == startVBlank && (geoPending || sLastComposedVBlank == startVBlank)) {
++            if (sLastComposedVBlank == startVBlank ||
++                (geoPending && (s3dFirstVBlank == startVBlank ||
++                                (sScreens[s3d].npending > 0 && (int32_t)(startVBlank - s3dFirstVBlank) <= 1)))) {
 +                sets[s3d]->held--;
 +                sets[s3d] = NULL;
 +                if (s3d == 1 && panelUp != NULL) {
@@ -10732,7 +10734,8 @@ index 7bf3559..c2a80b3 100644
 +            }
 +        }
 +        if (!need[s3d]) {
-+            if (s3dFirstVBlank != startVBlank) {
++            if (s3dFirstVBlank != startVBlank &&
++                !(geoPending && sScreens[s3d].npending > 0 && (int32_t)(startVBlank - s3dFirstVBlank) <= 1)) {
 +                s3dFirstVBlank = 0xFFFFFFFFu;
 +            }
 +        } else {
@@ -10746,7 +10749,8 @@ index 7bf3559..c2a80b3 100644
 +            }
 +            if (startVBlank == sOtherFirstVBlank &&
 +                (sSceneWaiting || engineAPending || geoPending ||
-+                 (sOther == 0 && sLastComposedVBlank == startVBlank))) {
++                 (sOther == 0 && sLastComposedVBlank == startVBlank) ||
++                 (has3dOf[s3d] && sLastComposedVBlank == startVBlank))) {
 +                sets[sOther]->held--;
 +                sets[sOther] = NULL;
 +                if (sOther == 1 && panelUp != NULL) {
@@ -10784,7 +10788,7 @@ index 7bf3559..c2a80b3 100644
          return drawn;   /* (nothing drawn: why, if a frame was wanted) */
      }
      /* (when it will show, as far as known now: band_ease's time) */
-@@ -5358,43 +11185,94 @@ int NitroPort_ComposeFrame(const NitroGx3dScene *scene, uint32_t sceneSerial, in
+@@ -5358,43 +11189,94 @@ int NitroPort_ComposeFrame(const NitroGx3dScene *scene, uint32_t sceneSerial, in
      }
      NitroPort_PicaTextureStats(&texBefore, &texels, &texTicksBefore);
      NitroPort_PicaDrawStats(&drawTicksBefore, &drawCallsBefore);
@@ -10906,7 +10910,7 @@ index 7bf3559..c2a80b3 100644
      /* With the 3D slider up (each eye drawn: the outlines twice), only
       * with `edges3d on`. */
      /* (wanted with the slider up: for auto_outlines) */
-@@ -5403,24 +11281,103 @@ int NitroPort_ComposeFrame(const NitroGx3dScene *scene, uint32_t sceneSerial, in
+@@ -5403,24 +11285,103 @@ int NitroPort_ComposeFrame(const NitroGx3dScene *scene, uint32_t sceneSerial, in
          edges = 0;
      }
      /* The smooth 3D (sSmoothFb): on the upper screen when the 3D is
@@ -11017,7 +11021,7 @@ index 7bf3559..c2a80b3 100644
      /* The left and right edge buffers copied from the screen's own
       * (NitroPort_PicaEdgeCopies): its stencil then the rear plane's ID where
       * nothing is drawn, as theirs. */
-@@ -5432,15 +11389,15 @@ int NitroPort_ComposeFrame(const NitroGx3dScene *scene, uint32_t sceneSerial, in
+@@ -5432,15 +11393,15 @@ int NitroPort_ComposeFrame(const NitroGx3dScene *scene, uint32_t sceneSerial, in
      for (s = 0; s < 2; s++) {
          int eye, screen3d = (s == 0) == (aOnTop != 0);
  
@@ -11036,7 +11040,7 @@ index 7bf3559..c2a80b3 100644
              smooth_clear(sets[s], underCleared[s]);
              if (sSmoothSplit) {
                  /* (the screen's own framebuffers (an eye each): their
-@@ -5455,19 +11412,30 @@ int NitroPort_ComposeFrame(const NitroGx3dScene *scene, uint32_t sceneSerial, in
+@@ -5455,19 +11416,30 @@ int NitroPort_ComposeFrame(const NitroGx3dScene *scene, uint32_t sceneSerial, in
              }
              continue;
          }
@@ -11071,7 +11075,7 @@ index 7bf3559..c2a80b3 100644
      for (s = 0; s < 2; s++) {
          Screen *scr = &sScreens[s];
          int screen3d = (s == 0) == (aOnTop != 0);
-@@ -5476,10 +11444,17 @@ int NitroPort_ComposeFrame(const NitroGx3dScene *scene, uint32_t sceneSerial, in
+@@ -5476,10 +11448,17 @@ int NitroPort_ComposeFrame(const NitroGx3dScene *scene, uint32_t sceneSerial, in
          if (!need[s]) {
              continue;
          }
@@ -11093,7 +11097,7 @@ index 7bf3559..c2a80b3 100644
              if (sSmoothNow) {
                  /* The left eye scaled down into its LCD framebuffer (with
                   * outlines it's in its own framebuffer already), then the
-@@ -5496,9 +11471,9 @@ int NitroPort_ComposeFrame(const NitroGx3dScene *scene, uint32_t sceneSerial, in
+@@ -5496,9 +11475,9 @@ int NitroPort_ComposeFrame(const NitroGx3dScene *scene, uint32_t sceneSerial, in
                  prof_split("the left eye's end", 1);
                  fill_edge_buffers(scr, edgeClear, copies);
              }
@@ -11105,7 +11109,7 @@ index 7bf3559..c2a80b3 100644
          } else {
              sMenuNow = menu[s];
              sMenu3dNow = has3dOf[s];
-@@ -5506,13 +11481,22 @@ int NitroPort_ComposeFrame(const NitroGx3dScene *scene, uint32_t sceneSerial, in
+@@ -5506,13 +11485,22 @@ int NitroPort_ComposeFrame(const NitroGx3dScene *scene, uint32_t sceneSerial, in
              if (!(s == 1 && menu[s] && sMenuPanel != NITRO_LOWERMENU_PANEL_MAP)) {
                  sPanelRunCount = s == 1 ? 0 : sPanelRunCount;   /* (as usual) */
              }
@@ -11129,7 +11133,7 @@ index 7bf3559..c2a80b3 100644
          __atomic_store_n(&scr->shownMenu, menu[s], __ATOMIC_RELEASE);
          scr->shownMenuSerial = menuSerial;
          scr->shownMapSerial = s == 1 && menu[s] && sMenuPanel == NITRO_LOWERMENU_PANEL_MAP ? sMapTexSerial : mapSerial;
-@@ -5534,10 +11518,38 @@ int NitroPort_ComposeFrame(const NitroGx3dScene *scene, uint32_t sceneSerial, in
+@@ -5534,10 +11522,38 @@ int NitroPort_ComposeFrame(const NitroGx3dScene *scene, uint32_t sceneSerial, in
              }
          }
          scr->shownSlider = slider;
@@ -11170,7 +11174,7 @@ index 7bf3559..c2a80b3 100644
      if (sSliceVertices > 0) {
          GSPGPU_FlushDataCache(sSliceVerts, (u32)(sSliceVertices * sizeof(NitroGx3dGpuVertex)));
      }
-@@ -5554,6 +11566,15 @@ int NitroPort_ComposeFrame(const NitroGx3dScene *scene, uint32_t sceneSerial, in
+@@ -5554,6 +11570,15 @@ int NitroPort_ComposeFrame(const NitroGx3dScene *scene, uint32_t sceneSerial, in
              if (!(drawn & (1 << s))) {
                  continue;
              }
@@ -11186,7 +11190,7 @@ index 7bf3559..c2a80b3 100644
              for (eye = 0; eye < (s == 0 && stereoNow ? 2 : 1); eye++) {
                  if (s == 0 && sSmoothNow && !sSmoothSplit) {
                      if (!stereoNow || eye == 1) {
-@@ -5563,7 +11584,7 @@ int NitroPort_ComposeFrame(const NitroGx3dScene *scene, uint32_t sceneSerial, in
+@@ -5563,7 +11588,7 @@ int NitroPort_ComposeFrame(const NitroGx3dScene *scene, uint32_t sceneSerial, in
                  }
                  GX_DisplayTransfer((u32 *)scr->target[eye]->frameBuf.colorBuf, GX_BUFFER_DIM(SCREEN_H, scr->width),
                                     (u32 *)scr->lcd[lcdBuf[s]][eye], GX_BUFFER_DIM(SCREEN_H, scr->width),
@@ -11195,7 +11199,7 @@ index 7bf3559..c2a80b3 100644
              }
          }
          gpuStart = svcGetSystemTick();
-@@ -5575,11 +11596,16 @@ int NitroPort_ComposeFrame(const NitroGx3dScene *scene, uint32_t sceneSerial, in
+@@ -5575,11 +11600,16 @@ int NitroPort_ComposeFrame(const NitroGx3dScene *scene, uint32_t sceneSerial, in
          sFlightQueue = sGxRecording;
          sFlightMark = mark;
          sFlightStereo = stereoNow;
@@ -11213,7 +11217,7 @@ index 7bf3559..c2a80b3 100644
          sFlightEdgesWanted = edgesWanted;
          sFlightEdges = edges;
          if (stereoNow && edges) {
-@@ -5641,26 +11667,39 @@ int NitroPort_ComposeFrame(const NitroGx3dScene *scene, uint32_t sceneSerial, in
+@@ -5641,26 +11671,39 @@ int NitroPort_ComposeFrame(const NitroGx3dScene *scene, uint32_t sceneSerial, in
      NitroPort_PicaDrawStats(&drawTicksAfter, &drawCallsAfter);
      {
          /* A frame that took the display thread more than two V-blanks:
@@ -11263,7 +11267,7 @@ index 7bf3559..c2a80b3 100644
          Screen *scr = &sScreens[s];
          int screen3d = (s == 0) == (aOnTop != 0);
          u32 target = vblanks + 1u;
-@@ -5669,18 +11708,56 @@ int NitroPort_ComposeFrame(const NitroGx3dScene *scene, uint32_t sceneSerial, in
+@@ -5669,18 +11712,56 @@ int NitroPort_ComposeFrame(const NitroGx3dScene *scene, uint32_t sceneSerial, in
          if (!(drawn & (1 << s))) {
              continue;
          }
@@ -11324,7 +11328,7 @@ index 7bf3559..c2a80b3 100644
                  /* Late: it would show at its scene's V-blank (or after),
                   * and be skipped for it: a step of 30 a second. More lag
                   * from now on, as for a late scene (the scene itself, a
-@@ -5690,11 +11767,21 @@ int NitroPort_ComposeFrame(const NitroGx3dScene *scene, uint32_t sceneSerial, in
+@@ -5690,11 +11771,21 @@ int NitroPort_ComposeFrame(const NitroGx3dScene *scene, uint32_t sceneSerial, in
              }
              sMidFrames++;
              sMidBefore = 1;
@@ -11349,7 +11353,7 @@ index 7bf3559..c2a80b3 100644
              int32_t slack = (int32_t)(wanted - (vblanks + 1u + gpuVBlanks));
              int midBefore = sMidBefore;
  
-@@ -5703,43 +11790,50 @@ int NitroPort_ComposeFrame(const NitroGx3dScene *scene, uint32_t sceneSerial, in
+@@ -5703,43 +11794,50 @@ int NitroPort_ComposeFrame(const NitroGx3dScene *scene, uint32_t sceneSerial, in
              if (slack < 0) {
                  /* late: more lag from now on */
                  sLate++;
@@ -11419,7 +11423,7 @@ index 7bf3559..c2a80b3 100644
                      sHitchFrame = sFrames;
                      sHitchQuiet = 0;
                  } else {
-@@ -5748,14 +11842,19 @@ int NitroPort_ComposeFrame(const NitroGx3dScene *scene, uint32_t sceneSerial, in
+@@ -5748,14 +11846,19 @@ int NitroPort_ComposeFrame(const NitroGx3dScene *scene, uint32_t sceneSerial, in
              } else {
                  /* Lowered after a long while of frames with a V-blank to
                   * spare, in a row (one without resets the count); with an
@@ -11443,7 +11447,7 @@ index 7bf3559..c2a80b3 100644
                      sLag--;
                      sOnTime = 0;
                      sLoweredRecently = 1;
-@@ -5763,6 +11862,16 @@ int NitroPort_ComposeFrame(const NitroGx3dScene *scene, uint32_t sceneSerial, in
+@@ -5763,6 +11866,16 @@ int NitroPort_ComposeFrame(const NitroGx3dScene *scene, uint32_t sceneSerial, in
                  }
                  target = slack > 6 ? vblanks + 1u + 6u : wanted;   /* (a stamp from before a pause) */
              }
@@ -11460,7 +11464,7 @@ index 7bf3559..c2a80b3 100644
          }
          if (scr->npending >= PENDING_MAX) {
              /* (can't happen: a free buffer was found above) */
-@@ -5773,8 +11882,16 @@ int NitroPort_ComposeFrame(const NitroGx3dScene *scene, uint32_t sceneSerial, in
+@@ -5773,8 +11886,16 @@ int NitroPort_ComposeFrame(const NitroGx3dScene *scene, uint32_t sceneSerial, in
          p = &scr->pending[scr->npending++];
          p->buf = lcdBuf[s];
          p->target = target;
@@ -11478,7 +11482,7 @@ index 7bf3559..c2a80b3 100644
      }
      LightLock_Unlock(&sPresentLock);
      return drawn;
-@@ -5800,4 +11917,39 @@ void NitroPort_ComposeStats(ComposeStats *stats)
+@@ -5800,4 +11921,39 @@ void NitroPort_ComposeStats(ComposeStats *stats)
      stats->midFrames = sMidFrames;
      stats->midLate = sMidLate;
  }
