@@ -460,7 +460,7 @@ def build_vol2(base_rom_path: str = BASE_ENHANCED_ROM, out_rom_path: str = VOL2_
         base_twl_hdr = f.read(0x280)
 
     ntr_data[0x180:0x400] = base_twl_hdr
-    ntr_data[0x014] = 0x09  # 512 MB cartridge
+    ntr_data[0x014] = 0x0C  # 512 MiB cartridge (128 KiB << 0x0C; matches Layer 1 / vanilla Black 2)
     struct.pack_into('<I', ntr_data, 0x080, len(ntr_data))
     struct.pack_into('<H', ntr_data, 0x15E, crc16_modbus(bytes(ntr_data[:0x15E])))
 
