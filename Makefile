@@ -377,7 +377,7 @@ audit-contrast:
 ci-core:
 	$(ARM_CC) $(CFLAGS) -fsyntax-only src/*.c
 	$(PYTHON) -m unittest -v tests.test_battle_ai_policy tests.test_redux_abilities tests.test_ow_temperament \
-		tests.test_local_extensions tests.test_guide_chronology tests.test_campaign_snapshot tests.test_json research.test_analyze_tracked_hacks
+		tests.test_local_extensions tests.test_layer1_backports tests.test_guide_chronology tests.test_campaign_snapshot tests.test_json research.test_analyze_tracked_hacks
 
 test-fast:
 	PYTHONPATH=. $(PYTHON) tools/validate_redux.py

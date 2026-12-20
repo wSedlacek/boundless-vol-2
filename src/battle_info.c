@@ -421,7 +421,9 @@ void c_hook_battle_info_gauge_update(void* gauge) {
         void* nameActor = *(void* const*)entry;
         uint32_t flags = *(const uint32_t*)(entry + 0x70u);
 
-        if (nameActor == (void*)0 || (flags & 0x20000008u) != 0x20000008u) {
+        /* Replacing a battler clears mon.visible (bit 29) before nameActor slides in;
+         * only require mon.shown (bit 3) and mirror nameActor's own visibility below. */
+        if (nameActor == (void*)0 || (flags & 0x00000008u) == 0u) {
             if (s->built[vp]) {
                 type_overlay_free_slot(vp);
             }

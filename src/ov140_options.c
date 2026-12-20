@@ -75,8 +75,8 @@ static const char kOptExtStrs[] =
     "ON spawns wild Pok\xe9mon in the field.\nOFF uses classic random encounters.\0"       // 0x1E
     "INSTANT UI\0"                                                                         // 0x1F
     "Instant text and HP/EXP bars.\0"                                                      // 0x20
-    "QUICK SAVE\0"                                                                         // 0x21
-    "Skips the save animation and writes\nyour save file as fast as possible.\0"           // 0x22
+    "\0"                                                                                   // 0x21 (reserved)
+    "\0"                                                                                   // 0x22 (reserved)
     "UI THEME\0"                                                                           // 0x23
     "Switches menu, battle HUD, and banner\npalettes between Black 2 and White 2.\0"       // 0x24
     "BLACK 2\0"                                                                            // 0x25
@@ -190,7 +190,6 @@ static void ov140_configure_menu(Ov140ExtTables* t, uint32_t isChallenge) {
     }
     src_rows[num_rows++] = 16u;   // BATTLE INFO (bit 12)
     src_rows[num_rows++] = 0xFFu; // OVERWORLD ENC. (Config+0 !bit 15)
-    src_rows[num_rows++] = 0xFAu; // QUICK SAVE (Config+0 bit 13)
     src_rows[num_rows++] = 0xF7u; // BAG AUTO-SORT (Config+0 !bit 14)
     src_rows[num_rows++] = 0xF9u; // UI THEME (Config+0 bit 11: BLACK 2 / WHITE 2)
     src_rows[num_rows++] = 0xF8u; // COLOR THEME (Config+1 bits 9..12 XOR 0xC: < COLOR >)
@@ -212,7 +211,6 @@ static void ov140_configure_menu(Ov140ExtTables* t, uint32_t isChallenge) {
         if (code == 0xFEu)      t->rows[r].descId = 0x8020u;
         else if (code == 0xFDu) t->rows[r].descId = 0x802Du;
         else if (code == 0xFFu) t->rows[r].descId = 0x801Eu;
-        else if (code == 0xFAu) t->rows[r].descId = 0x8022u;
         else if (code == 0xF7u) t->rows[r].descId = 0x802Bu;
         else if (code == 0xF9u) t->rows[r].descId = 0x8024u;
         else if (code == 0xF8u) t->rows[r].descId = 0x8028u;
@@ -259,7 +257,6 @@ static void ov140_configure_menu(Ov140ExtTables* t, uint32_t isChallenge) {
         if (code == 0xFEu)      w->msgId = 0x801Fu;
         else if (code == 0xFDu) w->msgId = 0x802Cu;
         else if (code == 0xFFu) w->msgId = 0x801Du;
-        else if (code == 0xFAu) w->msgId = 0x8021u;
         else if (code == 0xF7u) w->msgId = 0x802Au;
         else if (code == 0xF9u) w->msgId = 0x8023u;
         else if (code == 0xF8u) w->msgId = 0x8027u;
@@ -487,7 +484,6 @@ void* c_hook_ov140_after_load(void* arg0, uint8_t* work) {
     }
     ext[ei++] = binfo;
     ext[ei++] = ow_enc;
-    ext[ei++] = (uint8_t)get_cfg_bit(BB2_CFG0_QUICK_SAVE_BIT, 0u);
     ext[ei++] = (uint8_t)get_cfg_bit(BB2_CFG0_BAG_AUTOSORT_OFF_BIT, 1u);
     ext[ei++] = (uint8_t)get_cfg_bit(BB2_CFG0_UI_THEME_W2_BIT, 0u);
     ext[ei++] = s_ov140_color_val;
@@ -546,7 +542,6 @@ void c_hook_ov140_save_options(uint32_t* procState, uint32_t unused, uint8_t* wo
 
     B2_Collection_SetOptionFlags(flags);
     set_cfg_bit(BB2_CFG0_OW_ENC_OFF_BIT, ext[ei++] ? 1u : 0u, 1u);
-    set_cfg_bit(BB2_CFG0_QUICK_SAVE_BIT, ext[ei++] ? 1u : 0u, 0u);
     set_cfg_bit(BB2_CFG0_BAG_AUTOSORT_OFF_BIT, ext[ei++] ? 1u : 0u, 1u);
     set_cfg_bit(BB2_CFG0_UI_THEME_W2_BIT, ext[ei++] ? 1u : 0u, 0u);
 

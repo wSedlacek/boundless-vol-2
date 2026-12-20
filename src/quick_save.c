@@ -1,9 +1,9 @@
 #include "bw2_addrs.h"
 
 // ============================================================================
-// Feature: Quick Save (OV 12 EventSave_Update @ 0x0215C54E)
-// Bypasses the slow save animation and writes the save file directly when
-// QUICK SAVE (Config[0] bit 13) is enabled in Options.
+// Feature: Always-On Quick Save (OV 12 EventSave_Update @ 0x0215C54E)
+// Bypasses the slow save animation and writes the save file directly,
+// matching the 3DS port (Config[0] bit 13 stays reserved/untouched for save parity).
 // ============================================================================
 
 typedef void (*fn_printq_print)(void*, void*, uint32_t, uint32_t, void*, void*);
@@ -28,17 +28,8 @@ typedef void (*fn_printq_print)(void*, void*, uint32_t, uint32_t, void*, void*);
 #define REPORT_STATE_QUICK_SAVING   0x15u
 #define REPORT_STATE_QUICK_PRINT    0x16u
 
-static uint32_t is_quick_save_enabled(void) {
-    uint16_t* cfg = bb2_get_config_ptr();
-    if (!cfg) return 0u;
-    return (cfg[0] & BB2_CFG0_QUICK_SAVE_BIT) ? 1u : 0u;
-}
-
 __attribute__((used))
 uint32_t c_hook_event_save_update(uint8_t* work, uint32_t* state) {
-    if (!is_quick_save_enabled()) {
-        return B2_OV12_EventSave_Update(work, state);
-    }
 
     uint32_t st = *state;
     if (st == REPORT_STATE_WAIT_PRINT) {
