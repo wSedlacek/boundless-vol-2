@@ -6,48 +6,7 @@
 
 ---
 
-## Additional ROM Hack Research
-
-These independent projects extend the research beyond the Legacy series. Entries are sourced documentary reviews with Boundless-specific proposals, not exhaustive creator transcripts or playtest results.
-
-- [Redux design audit](REDUX_DESIGN_AUDIT.md) reviews the compiled game, progression advice, research findings and remaining playtests.
-- [Tracked hacks — full statistics & synthesis report](TRACKED_HACKS_FULL_REPORT.md): cross-hack coverage matrix, milestone synergy composition, BST datapoints, and Boundless design carryovers. Twin JSON: [tracked_hacks_stats.json](tracked_hacks_stats.json). Re-run via `research/analyze_tracked_hacks.py`.
-- [Prep-window learnings](PREP_WINDOW_LEARNINGS.md): cited notes on caps + species + evo/Mega + items + moves (Heartfelt Starly/Staraptite case; Boundless Redux vs L1; Discord leads).
-- [Boundless prep-window audit (62 milestones)](BOUNDLESS_PREP_WINDOWS.md): generated checklist stubs per Redux milestone; JSON: [boundless_prep_windows.json](boundless_prep_windows.json). Re-run: `python3 research/generate_prep_windows.py`.
-- [Prep-window mega, mart & candidate-gate audit](PREP_WINDOW_MEGA_AND_MART_AUDIT.md): Mega Ring vs stones (#2/#7), specialty marts by gym split (#6), curriculum candidate gates (#10), mid-evo loops (#8), TM doc pointers (#5).
-- [Boss setup & Cascade White AI proposals](BOSS_SETUP_AND_AI_PROPOSALS.md): setup-density targets, Power Herb / BP / Pursuit / doubles proposals (#26–#28, #33–#34); Challenge vs Normal roster table (#31) — **proposals only**, no trainer JSON edits.
-- [Ace rules pass — Unova gyms](ACE_RULES_PASS.md): five-rule signature-ace checklist on `trainers_unova.json` (#30).
-- [Battle AI player FAQ](BATTLE_AI_PLAYER_FAQ.md): Cascade White deterministic AI, Battle Scan, Easy/Normal/Challenge rules (no silent AI brain swap).
-- [Battle AI design research](BATTLE_AI_DESIGN.md): enemy battle/switch AI philosophies across tracked hacks — **starts with X & Y Legacy** (Y Nouveau Trainer AI, status priority). Source notes: [`research_notes/battle_ai_design/`](../../research_notes/battle_ai_design/). Player FAQ: [BATTLE_AI_PLAYER_FAQ.md](BATTLE_AI_PLAYER_FAQ.md).
-- [Boundless prep-window JSON](boundless_prep_windows.json) + [human summary](BOUNDLESS_PREP_WINDOWS.md): milestone cap/prep machine export from Redux specs.
-- [Pokémon Unbound](POKEMON_UNBOUND.md): mission tracking, independent settings, HM use, Stat Scanner progression, and battle facilities.
-- [Pokémon Heartfelt Gold](HEARTFELT_GOLD.md): native-resolution camera variants, versioned guides, preparation tools, and expanded-item event integration.
-- [Unbound and Heartfelt database statistics and case studies](UNBOUND_HEARTFELT_STATS.md): reproducible imports, trainer cohorts, cap windows, six land-route studies, and concrete item placements. See [the research database instructions](../../research/README.md#unbound-and-heartfelt-gold-imports). Charts: [caps](unbound_heartfelt_caps.html), [BB2 comparison](unbound_heartfelt_bb2_comparison.html), [team synergy](unbound_heartfelt_team_synergy.html).
-- [Creator and player callouts (tracked ROM hacks)](CREATOR_AND_PLAYER_CALLOUTS.md): creator-priority synthesis of public design commentary on caps, difficulty, QoL, fairness, and pacing for Unbound, Heartfelt Gold, Legacy, Radical Red, and other Boundless comparison hacks (not playtest). Source notes: [`research_notes/ROM hack creator player callouts/`](../../research_notes/ROM%20hack%20creator%20player%20callouts/).
-- [Research action backlog (items 1–95)](RESEARCH_ACTION_BACKLOG.md): ranked P0–P3 board from the research TODO mega-list; status tracked against deliverables in this folder and Redux. (**GitHub Issues are disabled** on `bw2-boundless` — this file is the tracker.)
-- [Design decision log](DESIGN_DECISION_LOG.md): explicit will-copy / will-not-copy decisions grounded in cross-hack research.
-- [Rematch & bonus prep loops](REMATCH_AND_BONUS_PREP.md): Heartfelt bonus windows vs Boundless rematch tiers 64–66 (#9/#93).
-- [Inverse & gimmick fights](INVERSE_AND_GIMMICK_FIGHTS.md): Inverse deferred until HUD+AI share type math (#29).
-- [BST diff coverage](BST_DIFF_COVERAGE.md): UH/Legacy `bst_old` NULL in research DB (#50).
-- [Remaining product proposals](PRODUCT_PROPOSALS_REMAINING.md): mission-log, at-cap planner, dual-build, DexNav, Center NPC, facilities (#55/#58–#60/#66/#68–#70/#92).
-- [Callouts refresh cadence](CALLOUTS_REFRESH_CADENCE.md) · [Research prose style](RESEARCH_PROSE_STYLE.md) (#80/#82).
-- XY Legacy ↔ Y Nouveau ship delta: [`xy_legacy_y_nouveau_ship_delta.md`](../../research_notes/battle_ai_design/xy_legacy_y_nouveau_ship_delta.md) (#36).
-- [Economy status & setup audit](ECONOMY_STATUS_AND_SETUP_AUDIT.md): Lum/Pecha/Power Herb mart timing vs trainer held items.
-- [EV & competitive tools timing](EV_AND_COMPETITIVE_TOOLS_TIMING.md): Ability Capsule / BP Power items vs first EV-relevant bosses (#19–#20).
-- [Late Unova & early Johto EXP audit](LATE_UNOVA_AND_JOHTO_EXP_AUDIT.md): Layer‑1 74 → Redux 57/62; Johto Edge caps (#3–#4).
-- [Law 3 RNG audit](LAW3_RNG_AUDIT.md): trainer-spec BrightPowder/Quick Claw/Double Team scan (#32).
-- [Ingest policy — remaining hacks](INGEST_POLICY_REMAINING_HACKS.md): Elite Redux / Emerald Imperium / Cascade W2 stay callouts-only (#46).
-- [Item guide honesty](ITEM_GUIDE_HONESTY.md): prefer live Redux/guide data over stale pickups (#23–#24).
-- [Cap-toggle safety](CAP_TOGGLE_SAFETY.md): Edge EXP enable paths vs Heartfelt #23 (#17).
-- [Validation — Illusion / Choice / switch AI hooks](VALIDATION_AI_HOOKS.md): `src/ai_overhaul.c` inventory (#43).
-- [Boss AI checklist — early gyms](BOSS_AI_CHECKLIST_EARLY_GYMS.md): Cheren / Roxie / Elesa / Skyla (#41).
-- [Boss dossier AI notes](BOSS_DOSSIER_AI_NOTES.md): how the guide should present AI (#57).
-- [Fair fights player note](FAIR_FIGHTS_PLAYER_NOTE.md): why fights feel fair (#95).
-- [Field moves audit](FIELD_MOVES_AUDIT.md): HM / relearner vs Unbound (#64).
-- [Facility fairness audit](FACILITY_FAIRNESS_AUDIT.md): Subway / PWT Law 3 (#67/#94).
-- [Learnsets / evo / trades audit](LEARNSETS_EVO_TRADES_AUDIT.md): signatures, evo smooths, trades (#85–#90).
-- Player-facing caps & prep windows: [LEVEL_CAPS_AND_PREP.md](../redux/LEVEL_CAPS_AND_PREP.md) · [AT_CAP_TEAM_STRENGTH.md](../redux/AT_CAP_TEAM_STRENGTH.md) · [CAP_EXP_SOFT_VS_HARD.md](../redux/CAP_EXP_SOFT_VS_HARD.md) · [GYM_GUIDE_TIPS_PROPOSAL.md](../redux/GYM_GUIDE_TIPS_PROPOSAL.md).
-- Difficulty mode copy (draft): [DIFFICULTY_MODE_COPY.md](../redux/DIFFICULTY_MODE_COPY.md) · Cap UX proposals: [CAP_UX_PROPOSALS.md](../redux/CAP_UX_PROPOSALS.md).
+> For non-Legacy ROM hack research, creator callouts, battle AI design notes, Boundless structural audits, and active Redux documentation, see the [Research Suite index](../../README.md).
 
 ## Navigation — Per-Project Exhaustive Catalogs
 
@@ -57,7 +16,7 @@ These independent projects extend the research beyond the Legacy series. Entries
 | 2 | **Pokémon Yellow Legacy** & **Stadium Legacy** | Gen 1 (GB / N64) | 2024-05-04 *(Stadium: 2025-08-07)* | 750+ team hrs, 6 mos, 100+ test saves | [YELLOW_AND_STADIUM_LEGACY.md](YELLOW_AND_STADIUM_LEGACY.md) |
 | 3 | **Pokémon Emerald Legacy** | Gen 3 (GBA) | 2024-12-12 | 5,000+ team hrs, ~1.5 yrs | [EMERALD_LEGACY.md](EMERALD_LEGACY.md) |
 | 4 | **Pokémon X & Y Legacy** | Gen 6 (3DS) | 2026-11-26 | 10,000+ team hrs, ~1.5 yrs *(groundbreaking 3DS binary RE)* | [XY_LEGACY.md](XY_LEGACY.md) |
-| — | **Redux vs. Legacy Design Comparison** | Cross-Series | — | Direct audit against Boundless Black 2 Enhanced / Redux + ranked upgrade roadmap | [REDUX_VS_LEGACY_COMPARISON.md](REDUX_VS_LEGACY_COMPARISON.md) |
+| — | **Redux vs. Legacy Design Comparison** | Cross-Series | — | Direct comparison against shipped Boundless Black 2 Enhanced + Redux & open takeaways | [REDUX_VS_LEGACY_COMPARISON.md](REDUX_VS_LEGACY_COMPARISON.md) |
 
 ---
 
@@ -158,7 +117,7 @@ These independent projects extend the research beyond the Legacy series. Entries
 
 ## 3. Recurring Legacy Playbook (Key Takeaways for Boundless Black 2 Redux)
 
-Cross-referencing this qualitative creator catalog against our quantitative database (`research/romhack_analysis.sqlite`) and [REDUX_PHILOSOPHY.md](../REDUX_PHILOSOPHY.md):
+Cross-referencing this qualitative creator catalog against our quantitative database (`research/romhack_analysis.sqlite`) and [REDUX_PHILOSOPHY.md](../../../docs/redux/REDUX_PHILOSOPHY.md):
 
 1. **Always Fix Learnsets & Availability Before Touching Base Stats:** Across all 4 games, giving early-, mid-, and late-game STAB moves and unlocking late-game native lines earlier produced far greater team-building variety than raw BST inflation.
 2. **Pre-Evolution & Evolution-Timing Adjustments Beat Late-Game Stat Sticks:** Lowering harsh Gen 3/5/6 evolution levels and buffing weak middle stages (Vibrava, Snorunt, Noibat, Goomy) lets players actually play with iconic lines during the main story rather than benching them until Victory Road.

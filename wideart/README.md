@@ -5,7 +5,7 @@ columns `32..287`, with `32` logical pixels of margin per side). The lower LCD s
 fill `320×240`.
 
 Locally extracted game assets stay under ignored `build/` and are never committed. Project-authored widescreen assets
-(such as the wide Unova habitat map integrated via `port/0075`) follow these composition rules:
+(such as the wide Unova habitat map integrated via `port/0005`) follow these composition rules:
 
 | Content | Widescreen Approach | Acceptance Rule |
 | --- | --- | --- |
@@ -15,4 +15,4 @@ Locally extracted game assets stay under ignored `build/` and are never committe
 | **Title logo & GPU captures** | Keep logos centered and proportional; capture wide `320×192` scenes (`CAP_TEX_H=512`) alongside canonical CPU readbacks. | No solid-color edge smearing or 30 Hz width flicker. |
 | **Prerendered movies & stills** | Recompose unused source columns/layers where present; supply authored margin art where original data ends at 256 px. | Preserve proportions and characters; never stretch or mirror. |
 
-See [docs/WIDESCREEN_UI.md](../docs/WIDESCREEN_UI.md) for current layout coverage and open authored-art items.
+See [docs/3ds/WIDESCREEN_UI.md](../docs/3ds/WIDESCREEN_UI.md) for current layout coverage and open authored-art items.

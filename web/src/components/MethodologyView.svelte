@@ -78,24 +78,24 @@
   const rolls = $derived(areas.flatMap((area, i) => (available[i] ? [area.chance] : [])));
   const chance = $derived(firstEncounterChance(rolls));
   const sources = [
-    ['Study and laws', 'docs/nds/REDUX_PHILOSOPHY.md'],
+    ['Study and laws', 'docs/redux/REDUX_PHILOSOPHY.md'],
     ['Data collection', 'research/README.md'],
-    ['Boss analysis', 'research/deep_analysis.py'],
-    ['ROM hack matrices', 'docs/nds/DIFFICULTY_ANATOMY.md'],
-    ['Comparison definitions', 'research/analyze_difficulty.py'],
+    ['Boss analysis', 'research/scripts/deep_analysis.py'],
+    ['ROM hack matrices', 'docs/redux/DIFFICULTY_ANATOMY.md'],
+    ['Comparison definitions', 'research/scripts/analyze_difficulty.py'],
     ['Chart calculations', 'tools/guide/methodology_data.py'],
     ['Type and stat changes', 'docs/redux/POKEMON_CHANGES.md'],
     ['Moves and learnsets', 'docs/redux/MOVE_AND_LEARNSET_CHANGES.md'],
     ['Encounter tables', 'data/redux/encounters.json'],
     ['Trainer records', 'data/redux/trainers_routes.json'],
-    ['Balance audit', 'research/notes/legacy/BALANCE_AUDIT.md'],
-    ['Validation rules', 'tools/validate_redux.py'],
+    ['Balance audit', 'docs/redux/BALANCE_AUDIT.md'],
+    ['Validation rules', 'tools/redux/validate_redux.py'],
     [copy.links[0], 'data/redux/curriculum.json'],
     [copy.links[1], 'data/redux/trainers_unova.json'],
-    [copy.links[2], 'research/notes/legacy/BATTLE_AI_PLAYER_FAQ.md'],
+    [copy.links[2], 'docs/redux/BATTLE_AI_PLAYER_FAQ.md'],
     [copy.links[3], 'data/redux/development_windows.json'],
-    [copy.links[4], 'tools/redux_preparation.py'],
-    [copy.links[5], 'tools/redux_balance.py'],
+    [copy.links[4], 'tools/redux/redux_preparation.py'],
+    [copy.links[5], 'tools/redux/redux_balance.py'],
     ...doctrine.links,
   ] as const;
   const sourceGroups = [

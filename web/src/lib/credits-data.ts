@@ -522,7 +522,7 @@ export const CREDIT_GROUPS: ReadonlyArray<CreditGroup> = [
         url: 'https://github.com/Trinsic64/Heartfelt-Gold/blob/main/Docs/Guides/README.md',
         urlLabel: 'Heartfelt Gold guides',
         secondaryUrl:
-          'https://github.com/wSedlacek/bw2-boundless/blob/main/research/notes/legacy/PREP_WINDOW_LEARNINGS.md',
+          'https://github.com/wSedlacek/bw2-boundless/blob/main/research/notes/other_hacks/PREP_WINDOW_LEARNINGS.md',
         secondaryUrlLabel: 'Preparation research',
         tags: ['Evolution timing', 'Mega Stones', 'Level caps'],
       },
@@ -537,7 +537,7 @@ export const CREDIT_GROUPS: ReadonlyArray<CreditGroup> = [
         url: 'https://github.com/jimineybillybob1/pokemon-unbound-field-guide',
         urlLabel: 'Unbound Field Guide',
         secondaryUrl:
-          'https://github.com/wSedlacek/bw2-boundless/blob/main/research/notes/legacy/UNBOUND_HEARTFELT_STATS.md',
+          'https://github.com/wSedlacek/bw2-boundless/blob/main/research/notes/other_hacks/UNBOUND_HEARTFELT_STATS.md',
         secondaryUrlLabel: 'Comparison and limitations',
         tags: ['Field effects', 'Trainer teams', 'Difficulty'],
       },

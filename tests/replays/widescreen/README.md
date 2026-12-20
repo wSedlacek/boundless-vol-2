@@ -3,7 +3,7 @@
 These input scripts require the private Route 19 save whose SHA-256 appears in `fixtures.json` and the supported
 Black 2 USA ROM. They contain no game assets or save data. A different starting save is a different route.
 
-Use a current clean resident-debug build and `tools/run_resident_replay.py --save <private-save> --script
+Use a current clean resident-debug build and `PYTHONPATH=.:tools/port python3 tools/port/run_resident_replay.py --save <private-save> --script
 <route.txt> --output <new-directory> --clock 2026-12-03-12-00 --screenshot`. Leave speed at 1×, and use remaster
 mode rather than `--canonical`. The runner preserves the user's profile and closes its Azahar process on exit.
 The scripts count actual game input calls. Final images must be inspected: a completed script can still end on
@@ -21,7 +21,7 @@ Route 19 source save. The save payloads are intentionally excluded from the repo
 beside a clerk is not a shop acceptance result: inspect its final image before marking the gate passed.
 
 
-Progressed scene fixtures can be made with `tools/make_replay_scene.py`. It reads zone IDs and matching gimmick
+Progressed scene fixtures can be made with `tools/port/make_replay_scene.py`. It reads zone IDs and matching gimmick
 IDs from the pinned upstream commit, updates saved location and the corresponding freshly initialized map
 work, preserves progression/party/items and gimmick flags, and verifies both cartridge CRC copies. It writes
 only new `.sav` files beneath `build/` plus a hash/recipe report. Location alone is insufficient: Continue
@@ -31,7 +31,7 @@ Example with the privately downloaded, commit-pinned external collection save (p
 `build/external-save-fixtures/rocs-black2/`):
 
 ```sh
-python3 tools/make_replay_scene.py \
+PYTHONPATH=.:tools/port python3 tools/port/make_replay_scene.py \
   --save build/external-save-fixtures/rocs-black2/source.sav \
   --zone ZONE_JOIN_AVENUE --tile-x 20.5 --tile-z 49.5 \
   --output build/replay-scenes/join-florist.sav

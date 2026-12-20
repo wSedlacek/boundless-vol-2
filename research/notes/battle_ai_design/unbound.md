@@ -1,6 +1,6 @@
 # Battle AI design notes — Pokémon Unbound
 
-Synthesized from [`research_notes/ROM hack creator player callouts/unbound.md`](../ROM%20hack%20creator%20player%20callouts/unbound.md) only. Not a playtest log.
+Synthesized from [`unbound.md`](../creator_callouts/unbound.md) only. Not a playtest log.
 
 ---
 
@@ -21,7 +21,7 @@ Synthesized from [`research_notes/ROM hack creator player callouts/unbound.md`](
 
 ## Boundless contrast (in-repo context)
 
-- Boundless targets **symmetric Set + no bag** and **Cascade deterministic AI** with **Battle Scan** ([BATTLE_AI_PLAYER_FAQ.md](../../docs/legacy_research/BATTLE_AI_PLAYER_FAQ.md)).
+- Boundless targets **symmetric Set + no bag** and deterministic **Boundless forecast/switch AI** with **Battle Scan** ([BATTLE_AI_PLAYER_FAQ.md](../../../docs/redux/BATTLE_AI_PLAYER_FAQ.md)).
 - Unbound lesson: **label unfair tiers honestly** and **publish AI trigger rules** to reduce myth-spread — relevant if Redux ever documents boss-specific AI quirks.
 
 ## Gaps

@@ -6,7 +6,7 @@ REDUX_PHILOSOPHY / DESIGN_DECISION_LOG:
   BrightPowder, Quick Claw, King's Rock, Double Team, Minimize, OHKO moves.
 
 Exit 0 when no active violations; prints human report to stdout.
-Regenerate embedded snapshot in research/notes/legacy/BOSS_DESIGN_PROPOSALS.md § Law 3.
+See docs/redux/REDUX_PHILOSOPHY.md (Law 3) and docs/redux/BALANCE_AUDIT.md.
 """
 
 from __future__ import annotations

@@ -8,8 +8,8 @@ The compatibility package keeps its native code and patches inside `compat/bound
 
 - **Extended Data & Saves:** 1,547 species, 40 PC boxes, extended Bag/Pokédex/EventWork, TM96–TM199 + HM07 (206 total TMs/HMs via dynamic `bb2_al8_base() + 0x0EA0` / `AL[4] 0x0221417A` 8-byte table & `TML1` `a/0/2/5[1687]`), native HM forgetting, and exact 1 MiB Boundless Black 2 save layout with SHA-256 footer (`bw2-boundless-1m`).
 - **Overworld & Exploration:** Wild overworld encounters (excluding transient `0xE000` actors from saved field state), same-frame billboard-synced Following Pokémon (`bb2_follower.c`), **Hidden Grotto 100% 256-step respawn**, **`SELECT` Quick Menu** (common script `10091`: Portable PC, persistent **Change Season** override via `EventWork 0x5014` in `Season_GetRealTime`, and Auto Run), and always-on **Quick Save** (skips save animation automatically on 3DS).
-- **Battle Engine, Cascade & Abilities:** Gen 6–9 mechanics, Fairy type, toggleable Cascade 3D battle backgrounds (`3D BACKDROPS` in Options, bit 11), Cascade battle AI (`bb2_cascade_ai.c` incl. OV 170 op 81 Sap Sipper / sound & bulletproof guards, variable-BP Electro Ball / Gyro Ball / Rage Fist / Body Press / Foul Play, Stealth Rock & Spikes entry-hazard survivability, Eelevate `#312`, Surging Strikes `#818`), **11 deterministic ability upgrades**, Law 12 `TR3D` 3-tier trainer overrides + **Act II Johto dynamic gym scaling** (`tr_1023..1244`) + **Black Tower/White Treehollow Boss cap clamp**, and 3-tier difficulty rules (Easy: Switch + Items + Level Cap OFF; Normal & Challenge: Forced Set + hidden `BATTLE STYLE` row + No Trainer Battle Bag + full-game Edge EXP caps through Unova `[13,18,24,30,35,41,47,52,57/62]` and Johto `[66,68,70,72,74,76,78,80,87/90,95,100]` with Flag `0x352B` Johto HoF check and Redux Challenge offsets).
-- **UI & Quality of Life:** **Post-Capture Full-Party Swap** (`bb2_capture_swap.c`, native Party Screen mode 18 + Summary + Egg swap support), **Bag Auto-Sort** across Field Bag & Battle Bag (`bb2_bag_autosort.c`, `EventWork 0x50BF` per-pocket preference), **Mega/Primal/Ultra/G-Max Pokédex** (`bb2_mega_pokedex.c`, 130 entries + widened 240px description box), **White 2 Intro Trainer Skin Picker** 3D UI, Party Move Relearner (with HM forgetting + r24 4-move freeze fix), native SCN1 Module 4 Summary screen (`L`/`R` toggles Stats+IV grades vs `BS | EV | IV`), and consolidated 14-row (13-row when Battle Style is locked) scrollable Options menu with bit-exact `bw2-boundless` `Config[0]` / `Config[1]` save parity (`UI THEME` bit 11, `BAG AUTO-SORT` bit 14 inv, `OVERWORLD ENC.` bit 15 inv, plus `INSTANT UI`, `3D BACKDROPS`, `BATTLE INFO`; DS `QUICK SAVE` bit 13 is preserved untouched while 3DS always quick-saves).
+- **Battle Engine, Cascade & Abilities:** Gen 6–9 mechanics, Fairy type, native Boundless battle backgrounds, Boundless battle AI (`bb2_cascade_ai.c` + shared `shared/battle_ai_policy.c`, incl. OV 170 op 81 Sap Sipper / sound & bulletproof guards, variable-BP Electro Ball / Gyro Ball / Rage Fist / Body Press / Foul Play, Stealth Rock & Spikes entry-hazard survivability, Eelevate `#312`, Surging Strikes `#818`), **11 deterministic ability upgrades**, Law 12 `TR3D` 3-tier trainer overrides + **Act II Johto dynamic gym scaling** (`tr_1023..1244`) + **Black Tower/White Treehollow Boss cap clamp**, and 3-tier difficulty rules (Easy: Switch + Items + Level Cap OFF; Normal & Challenge: Forced Set + hidden `BATTLE STYLE` row + No Trainer Battle Bag + full-game Edge EXP caps through Unova `[13,18,24,30,35,41,47,52,57/62]` and Johto `[66,68,70,72,74,76,78,80,87/90,95,100]` with Flag `0x352B` Johto HoF check and Redux Challenge offsets).
+- **UI & Quality of Life:** **Post-Capture Full-Party Swap** (`bb2_capture_swap.c`, native Party Screen mode 18 + Summary + Egg swap support), **Bag Auto-Sort** across Field Bag & Battle Bag (`bb2_bag_autosort.c`, `EventWork 0x50BF` per-pocket preference), **Mega/Primal/Ultra/G-Max Pokédex** (`bb2_mega_pokedex.c`, 130 entries + widened 240px description box), **White 2 Intro Trainer Skin Picker** 3D UI, Party Move Relearner (with HM forgetting + r24 4-move freeze fix), native SCN1 Module 4 Summary screen (`L`/`R` toggles Stats+IV grades vs `BS | EV | IV`), and consolidated scrollable Options menu with bit-exact `bw2-boundless` `Config[0]` / `Config[1]` save parity (`UI THEME` bit 11, `BAG AUTO-SORT` bit 14 inv, `OVERWORLD ENC.` bit 15 inv, plus `INSTANT UI`, `BATTLE INFO`, `COLOR THEME`; DS `QUICK SAVE` bit 13 is preserved untouched while 3DS always quick-saves).
 - **OST V25 Custom Music:** Expanded 101-entry trainer BGM table (`AL[4]`), 106-entry wild legendary/mythical/totem species BGM table (`romfs:/boundless_ost_wild.bin`, supporting V24/V35 OV 36 and V25 AL[4] formats), streamed BGM tracks (`AL[4] 0x0222213C` LUT + `0x02219260`), and PWT music (`a/2/4/7`).
 - **Boundless Collection r29.1 Features:** Always-on Battle Info UI (defaults ON; 9×9 rounded `/` diagonal-split type icons, Rotation Battle support, Freeze-Dry/Thousand Arrows/Flying Press/Ring Target/Iron Ball/Air Balloon/Wonder Guard/Mold Breaker/Eelevate immunity math, caught wild `[Ball] [Type] Name` layout, rounded Gen 5 move & target-select effectiveness pills, Gen 5 Poké Ball catch % in battle bag), **Static Re-roll** (`"Meet the Pokémon again?"` → return to field & press `A` for fresh shiny roll), **C-Gear Off-Screen Encounter Counter** (`bb2_cgear_counter.c`, double-size digits, `+10` button, middle-tap `+1` up to `9999`, battery-circle reset), Instant Text / HP / EXP bars, Shiny Sparkle + Wild Shiny escape confirmation, DexNav search without catching + ORAS shiny/odds/cap helpers, and opt-in **Nuzlocke Challenge** (dynamic r27/r29.1 `AL[6]` layout resolution; skips Set battle style question since Difficulty Mode governs Battle Style).
 
@@ -31,34 +31,34 @@ Patch 0007 tags move requests before the battle effect queue and registers VM co
 Run the following from the project root to check the NDS files and compare them with the staged pack. Each input can also be checked individually. This checks script entry points, asset references, both frame tracks and background resources. Visual verification still requires a replay.
 
 ```sh
-python3 tools/check_boundless_animations.py \
-  /path/to/boundless_black2_enhanced.nds \
-  /path/to/bb2_enhanced_redux.nds \
-  build/cia-variants/boundless-b2/romfs/black2-nitrofs-1.pak
+python3 tools/port/check_boundless_animations.py \
+  roms/boundless_black2_enhanced.nds \
+  build/nds/bb2_enhanced_redux.nds \
+  build/cia-variants/boundless-b2-cascade/romfs/black2-nitrofs-1.pak
 ```
 
-## Building a Standalone CIA (Synced Automatically from `bw2-boundless`)
+## Building a Standalone CIA (Synced via `build/handoff.json`)
 
-`bw2-3ds` auto-discovers the sibling [`bw2-boundless`](https://github.com/wSedlacek/bw2-boundless) repository and consumes its `output/handoff.json` build contract — **no manual recipe editing or hash copying required**:
+The 3DS packaging bridge (`tools/port/boundless_bridge.py`) consumes the NDS layer's `build/handoff.json` build contract directly — **no manual recipe editing or hash copying required**:
 
 ```sh
-# Check sync status vs bw2-boundless/output/handoff.json
+# Check sync status vs build/handoff.json
 make boundless-status
 
 # Pull latest NDS ROM/handoff, compile incremental 3DS ELF, and build/repackage CIA
 make boundless-sync
 
-# Full end-to-end: rebuild bw2-boundless (`make dev`) + incremental 3DS ELF + CIA
+# Full end-to-end: rebuild NDS Enhanced + Redux (`make dev`) + incremental 3DS ELF + CIA
 make boundless-full
 
 # Fast ELF/banner-only repackage when only 3DS C code changed
 make boundless-cia
 
 # Release provenance mode (decode full .xdelta chain instead of direct verified ROM)
-python3 tools/boundless_bridge.py sync --rebuild-elf --xdelta
+PYTHONPATH=.:tools/port python3 tools/port/boundless_bridge.py sync --rebuild-elf --xdelta
 ```
 
-Manual recipe builds remain supported via `compat/boundless-b2/recipe.example.json` + `python3 tools/build_cia.py --recipe <file> --rom /path/to/Black2.nds`. Unique Title ID `000400000B2D6100` and isolated 1 MiB save directory `sdmc:/3ds/pokebw-3ds/boundless-b2` are preserved for full save compatibility.
+Manual recipe builds remain supported via `compat/boundless-b2/recipe.example.json` + `PYTHONPATH=.:tools/port python3 tools/port/build_cia.py --recipe <file> --rom /path/to/Black2.nds`. Unique Title ID `000400000B2D6100` and isolated 1 MiB save directory `sdmc:/3ds/pokebw-3ds/boundless-b2` are preserved for full save compatibility.
 
 ## Save Parity
 

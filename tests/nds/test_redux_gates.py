@@ -950,7 +950,7 @@ class TestReduxGates(unittest.TestCase):
 
     def test_20_verify_docs_rejects_stale_difficulty_claims_in_hand_maintained_doctrine(self):
         orig_read_text = Path.read_text
-        target = (ROOT / 'docs' / 'REDUX_PHILOSOPHY.md').resolve()
+        target = (ROOT / 'docs' / 'redux' / 'REDUX_PHILOSOPHY.md').resolve()
 
         def fake_read_text(self_p: Path, *args, **kwargs):
             txt = orig_read_text(self_p, *args, **kwargs)
@@ -1034,7 +1034,7 @@ class TestReduxGates(unittest.TestCase):
                 lambda n: n.files.__setitem__(4, struct.pack('<H', 20) + bytes(n.files[4][2:])),
             )
             r = subprocess.run(
-                [sys.executable, str(ROOT / 'tools' / 'verify_rom.py'), '--rom', str(tmp_rom), '--with-redux'],
+                [sys.executable, str(ROOT / 'tools' / 'nds' / 'verify_rom.py'), '--rom', str(tmp_rom), '--with-redux'],
                 capture_output=True, text=True, cwd=str(ROOT),
             )
             self.assertNotEqual(r.returncode, 0)
@@ -1122,7 +1122,7 @@ class TestReduxGates(unittest.TestCase):
                 f.seek(start_off + 8)
                 f.write(struct.pack('<I', old_sz ^ 0x10))
             r = subprocess.run(
-                [sys.executable, str(ROOT / 'tools' / 'verify_rom.py'), '--rom', str(tmp_rom), '--with-redux'],
+                [sys.executable, str(ROOT / 'tools' / 'nds' / 'verify_rom.py'), '--rom', str(tmp_rom), '--with-redux'],
                 capture_output=True, text=True, cwd=str(ROOT),
             )
             self.assertNotEqual(r.returncode, 0)
@@ -1210,7 +1210,7 @@ class TestReduxGates(unittest.TestCase):
 
         # 6. Stale separate Layer 2b Nuzlocke patch reference in FEATURE_CATALOG.md -> rejected by verify_docs!
         orig_read_text = Path.read_text
-        fc_p = (ROOT / 'docs' / 'FEATURE_CATALOG.md').resolve()
+        fc_p = (ROOT / 'docs' / 'nds' / 'FEATURE_CATALOG.md').resolve()
 
         def fake_read_text(self_p: Path, *args, **kwargs):
             txt = orig_read_text(self_p, *args, **kwargs)
@@ -1286,7 +1286,7 @@ class TestReduxGates(unittest.TestCase):
                 lambda n: n.files.__setitem__(385, bytes(n.files[385][:2]) + bytes([1]) + bytes(n.files[385][3:])),
             )
             r = subprocess.run(
-                [sys.executable, str(ROOT / 'tools' / 'verify_rom.py'), '--rom', str(tmp_rom), '--with-redux'],
+                [sys.executable, str(ROOT / 'tools' / 'nds' / 'verify_rom.py'), '--rom', str(tmp_rom), '--with-redux'],
                 capture_output=True, text=True, cwd=str(ROOT),
             )
             self.assertNotEqual(r.returncode, 0)
@@ -1294,7 +1294,7 @@ class TestReduxGates(unittest.TestCase):
 
         # 5. Appending a contradicting wrong-order patch sentence to FEATURE_CATALOG.md -> rejected by verify_docs!
         orig_read_text = Path.read_text
-        fc_p = (ROOT / 'docs' / 'FEATURE_CATALOG.md').resolve()
+        fc_p = (ROOT / 'docs' / 'nds' / 'FEATURE_CATALOG.md').resolve()
 
         def fake_read_text(self_p: Path, *args, **kwargs):
             txt = orig_read_text(self_p, *args, **kwargs)
@@ -1364,7 +1364,7 @@ class TestReduxGates(unittest.TestCase):
             'Install Redux, then Nuzlocke.',
         ]
         orig_read_text = Path.read_text
-        fc_p = (ROOT / 'docs' / 'FEATURE_CATALOG.md').resolve()
+        fc_p = (ROOT / 'docs' / 'nds' / 'FEATURE_CATALOG.md').resolve()
         for sent in bad_sentences:
             def fake_rt(self_p: Path, *args, _s=sent, **kwargs):
                 txt = orig_read_text(self_p, *args, **kwargs)

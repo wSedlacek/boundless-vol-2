@@ -2,7 +2,7 @@
 
 > Auto-generated from `data/redux/balance_moves.json` (301 moves) and `data/redux/balance_learnsets.json` (916 custom level-up learnsets, 434 TM01–TM95 compatibility additions, 200 TML1 TM96–TM199 compatibility additions, 171 retyped breedable egg-move lines in `a/1/2/4`).
 > **Technician Note (`<= 60 BP`):** Because `Aerial Ace` is buffed to **70 BP** and `Pounce` to **65 BP**, both moves intentionally rise above Technician's `<= 60 BP` threshold—so Burgh's `Mega Scizor` receives Technician boosts strictly on `Bullet Punch` and `Dual Wingbeat`.
-> **Egg Moves & Breeding (`a/1/2/4`):** All **164** Redux-retyped breedable families receive matching STAB egg moves in `a/1/2/4`; mid-game **`Ditto` (`5%`)** is catchable in Split 5 **Chargestone Cave B2F (`enc_22`)**, while BW2's Route 3 Day Care unlocks in the Postgame.
+> **Egg Moves & Breeding (`a/1/2/4`):** All **171** Redux-retyped breedable families receive matching STAB egg moves in `a/1/2/4`; mid-game **`Ditto` (`5%`)** is catchable in Split 5 **Chargestone Cave B2F (`enc_22`)**, while BW2's Route 3 Day Care unlocks in the Postgame.
 
 ## 1. Move Buffs & Modernizations (265)
 

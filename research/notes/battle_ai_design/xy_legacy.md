@@ -19,7 +19,7 @@ Hard Mode still follows Legacy doctrine: **player contracts** (Set, no bag, caps
 ### 2.1 Release video — status-priority AI (SmithPlays)
 
 - `[creator]` SmithPlays release (`2026-11-26`, [I Made the PERFECT Pokémon X Romhack](https://www.youtube.com/watch?v=tRPvlP5pdD0)): after describing Coumarine/Snowbelle berry shops, states that the **updated trainer AI loves to prioritize status moves**, so players should stock Lum/Sitrus when they reach Snowbelle.
-- Mirrored in the exhaustive catalog: [XY_LEGACY.md](../../docs/legacy_research/XY_LEGACY.md) §2 QoL bullet (`[6:25–7:02]`).
+- Mirrored in the exhaustive catalog: [XY_LEGACY.md](../legacy/XY_LEGACY.md) §2 QoL bullet (`[6:25–7:02]`).
 
 **Design reading:** AI aggressiveness on status is treated as a **known, teachable** difficulty lever, paired with **item availability** (prep-window sibling to Heartfelt caps+items), not as opaque cheese.
 
@@ -54,7 +54,9 @@ These are **upstream creator** claims about the AI XY Legacy credits. They descr
 - `[upstream-author]` [willtingley.com/YNouveau](https://www.willtingley.com/YNouveau): “truly fully custom AI (Both Battle and Switch)”; Battle AI implemented in **Pawn** (C-like scripting), other work mostly hex/byte tools.
 - `[upstream-author]` [willtingley.com/AncestralX](https://www.willtingley.com/AncestralX): Ancestral X **v2.0** shipped **custom, entirely deterministic Battle AI**; same Pawn note. Switch AI called out as the Y Nouveau expansion.
 
-**Design reading for Boundless:** XY Legacy’s Gen 6 peer lineage values **determinism** (chess-like evaluation) over input-reading. That aligns with Boundless / Cascade White doctrine in [DIFFICULTY_ANATOMY.md](../../docs/DIFFICULTY_ANATOMY.md) Lever 6 — even though the **engine implementation** Boundless actually runs is Cascade White’s `a/1/6/9`, not Pawn Gen 6 scripts.
+**Ship-delta caveat:** Without a binary diff of the 3DS patches against a pinned Y Nouveau release, three specifics remain unverified: the exact Pawn script revision imported into XY Legacy, whether Y Nouveau's Switch AI is fully active alongside Battle AI, and whether Legacy tracks post-v1.1.1 Y Nouveau sleep/switch scoring patches 1:1. Treat XY Legacy as proof that Legacy adopted a peer deterministic Gen 6 AI stack and surfaced its status-move priority to players, not as a verbatim mirror of later Y Nouveau changelogs.
+
+**Design reading for Boundless:** XY Legacy’s Gen 6 peer lineage values **determinism** (chess-like evaluation) over input-reading. That aligns with Boundless battle-AI doctrine in [DIFFICULTY_ANATOMY.md](../../../docs/redux/DIFFICULTY_ANATOMY.md) Lever 6 — even though Boundless runs native BW2 scripts plus Boundless C hooks ([AI.md](../../../docs/nds/AI.md)), not Pawn Gen 6 scripts.
 
 ---
 
@@ -63,8 +65,8 @@ These are **upstream creator** claims about the AI XY Legacy credits. They descr
 | Project | AI stance (cited) | Source |
 | --- | --- | --- |
 | Crystal Legacy | **Trainer AI untouched** | `[creator]` [Romhacking.net #8134](https://www.romhacking.net/hacks/8134/) |
-| Yellow Legacy | Kanto Expansion Project AI + Bird-type status fix (status moves not type-checked as attacks) | `[creator]` release catalog [YELLOW_AND_STADIUM_LEGACY.md](../../docs/legacy_research/YELLOW_AND_STADIUM_LEGACY.md) |
-| Emerald Legacy | Battle Factory: cut RNG cheese; **ramping smart AI** early rounds | `[creator]` [EMERALD_LEGACY.md](../../docs/legacy_research/EMERALD_LEGACY.md) |
+| Yellow Legacy | Kanto Expansion Project AI + Bird-type status fix (status moves not type-checked as attacks) | `[creator]` release catalog [YELLOW_AND_STADIUM_LEGACY.md](../legacy/YELLOW_AND_STADIUM_LEGACY.md) |
+| Emerald Legacy | Battle Factory: cut RNG cheese; **ramping smart AI** early rounds | `[creator]` [EMERALD_LEGACY.md](../legacy/EMERALD_LEGACY.md) |
 | **X & Y Legacy** | **Y Nouveau Trainer AI**; status-priority called out in release video | README credit + release video |
 
 **Learning:** Legacy is **not** one AI policy. Early GBC titles preserve vanilla AI; Gen 6 finally adopts an external smart-AI stack because vanilla Kalos AI was a known soft point (see community asks below).
@@ -82,7 +84,7 @@ These are **upstream creator** claims about the AI XY Legacy credits. They descr
 
 - `[corpus]` Ingested `research/sources/xy_legacy_game_data.json` (`xy_legacy` hack): each battle row exposes `behaviorLevel`.
 - Snapshot (2026-12-15 worktree): Gym Leaders, E4, and Diantha all export **`behaviorLevel = 1`**; many route/Chateau rows use **`7`**, Flare grunts often **`135`**, multi-battles **`128+`**.
-- **Caution:** Do **not** treat higher numeric `behaviorLevel` as “smarter” without a pk3DS/flag map. Values look like **flag/enum encodings**, not a linear IQ scale. Include as a **follow-up measurement** once flag bits are documented; useful for clustering trainer classes once decoded.
+- **Caution:** Do **not** treat higher numeric `behaviorLevel` as “smarter” without a pk3DS/flag map. Values look like **flag/enum encodings**, not a linear IQ scale. See working hypothesis in [xy_behavior_level_decode.md](xy_behavior_level_decode.md); useful for clustering trainer classes once decoded.
 
 ---
 
@@ -91,17 +93,17 @@ These are **upstream creator** claims about the AI XY Legacy credits. They descr
 | Phrase | Meaning | Citation |
 | --- | --- | --- |
 | **Trainer / battle AI** | Opponent decision scripts (status priority; Y Nouveau import) | Release video; README credits |
-| **Zero generative AI RE** | Anti-goal: no LLM-assisted reverse engineering of 3DS binaries; Craig brute-force RE | Release video `[3:40–4:10]`, `[1:23:14–1:24:48]`; [XY_LEGACY.md](../../docs/legacy_research/XY_LEGACY.md) table row |
+| **Zero generative AI RE** | Anti-goal: no LLM-assisted reverse engineering of 3DS binaries; Craig brute-force RE | Release video `[3:40–4:10]`, `[1:23:14–1:24:48]`; [XY_LEGACY.md](../legacy/XY_LEGACY.md) table row |
 | **Hard Mode** | Player rules, not a separate AI brain | Series Hard Mode doctrine + XY Hard Mode page |
 
 ---
 
 ## 8. Boundless takeaways (grounded)
 
-1. Compare specific decisions with [the Boundless hooks](../../docs/AI.md). A shared design goal does not establish a shared implementation.
-2. **Telegraph AI habits with economy:** status-heavy AI → Lum/Sitrus placement before League (XY); Cascade White AI → design teams that *use* Baton Pass / pivot / Power Herb scripts ([TEAM_DESIGN_CASE_STUDIES.md](../../docs/TEAM_DESIGN_CASE_STUDIES.md) §8).
+1. Compare specific decisions with [the Boundless hooks](../../../docs/nds/AI.md). A shared design goal does not establish a shared implementation.
+2. **Telegraph AI habits with economy:** status-heavy AI → Lum/Sitrus placement before League (XY); Boundless AI → design teams that *use* Baton Pass / pivot / Power Herb synergies ([TEAM_DESIGN_CASE_STUDIES.md](../../../docs/redux/TEAM_DESIGN_CASE_STUDIES.md) §8).
 3. **Keep Hard tiers as player contracts** when possible; sell difficulty via **teams + AI baseline**, not silent AI upgrades on Hard only.
-4. **Document AI triggers** publicly (Unbound Insane switch anti-abuse debates show the cost of opacity — [unbound callouts](../ROM%20hack%20creator%20player%20callouts/unbound.md)). XY’s status-priority line in the release video is the minimum viable transparency.
+4. **Document AI triggers** publicly (Unbound Insane switch anti-abuse debates show the cost of opacity — [unbound callouts](../creator_callouts/unbound.md)). XY’s status-priority line in the release video is the minimum viable transparency.
 5. **Series lesson:** “Legacy” does not mean “never touch AI”—it means **era-faithful presentation**. Gen 6’s soft vanilla AI was fair game once a deterministic Gen 6 stack existed.
 
 ---
@@ -121,4 +123,4 @@ These are **upstream creator** claims about the AI XY Legacy credits. They descr
 2. [cRz-Shadows/Pokemon_XY_Legacy README](https://github.com/cRz-Shadows/Pokemon_XY_Legacy/blob/main/README.md)
 3. [ynouveau.com](https://ynouveau.com/) · [willtingley.com/YNouveau](https://www.willtingley.com/YNouveau) · [willtingley.com/AncestralX](https://www.willtingley.com/AncestralX)
 4. [pokemonxylegacy.com/hard-mode](https://pokemonxylegacy.com/hard-mode/) (secondary)
-5. In-repo: `docs/legacy_research/XY_LEGACY.md`, Crystal Romhacking.net listing via callouts, Boundless `src/battle_ai.c` / Cascade White docs
+5. In-repo: [XY_LEGACY.md](../legacy/XY_LEGACY.md), Crystal Romhacking.net listing via callouts, Boundless [`nds/payload/battle_ai.c`](../../../nds/payload/battle_ai.c) / [AI.md](../../../docs/nds/AI.md)

@@ -1,8 +1,8 @@
 # Boundless Enemy AI
 
 How Layer 1 (and Redux, which shares Layer 1 AI) chooses moves and switches.
-Sources: `src/battle_ai.c`, `src/battle_ai_policy.c`, native scripts `a/1/6/9`,
-feature registry in `tools/patch_features.py` (`battle_ai`).
+Sources: `nds/payload/battle_ai.c`, `shared/battle_ai_policy.c`, native scripts `a/1/6/9`,
+feature registry in `tools/nds/patch_features.py` (`battle_ai`).
 
 ## Big picture
 
@@ -31,9 +31,9 @@ Set-mode difficulty rules, or Redux ability modernization.
 ## Fourteen battle AI laws
 
 These rules apply to the shared Enhanced and Redux hooks. They are separate
-from the Redux content laws. The [host scenarios](../tests/battle_ai_strategy.c)
+from the Redux content laws. The [host scenarios](../../tests/native/battle_ai_strategy.c)
 exercise the same C decisions as the ROM with controlled engine responses.
-[Policy tests](../tests/test_battle_ai_policy.py) run under `make ci-core`.
+[Policy tests](../../tests/nds/test_battle_ai_policy.py) run under `make ci-nds`.
 `make dev` also verifies both compiled ROMs.
 
 | Law | Contract | Regression example or check |
@@ -58,15 +58,15 @@ exercise the same C decisions as the ROM with controlled engine responses.
 | File | Role |
 | --- | --- |
 | `a/1/6/9` | Native Boundless/BW2 AI scripts (Basic + advanced script banks) |
-| `src/battle_ai.c` | Runtime hooks: damage sim, switching, Illusion, ability guess, OV 170 opcodes |
-| `src/battle_ai_policy.c` / `.h` | Pure policy helpers (info filter, hazards, eligibility) — unit-tested |
-| `src/battle_ai_strategy.h` | Pure survival, setup, recovery, partner, pivot and hazard scoring rules |
-| `src/battle_info.c` | Calls `ai_reset_revealed_moves()` when a battle ends |
-| `tests/test_battle_ai_policy.py` | Compiles and runs the policy contracts host-side |
+| `nds/payload/battle_ai.c` | Runtime hooks: damage sim, switching, Illusion, ability guess, OV 170 opcodes |
+| `shared/battle_ai_policy.c` / `.h` | Pure policy helpers (info filter, hazards, eligibility) — unit-tested |
+| `shared/battle_ai_strategy.h` | Pure survival, setup, recovery, partner, pivot and hazard scoring rules |
+| `nds/payload/battle_info.c` | Calls `ai_reset_revealed_moves()` when a battle ends |
+| `tests/nds/test_battle_ai_policy.py` | Compiles and runs the policy contracts host-side |
 
 ## Hook inventory
 
-Installed as the Layer 1 `battle_ai` feature (`tools/patch_features.py`).
+Installed as the Layer 1 `battle_ai` feature (`tools/nds/patch_features.py`).
 
 ### Overlay 167 (battle main) — entry hooks
 
@@ -366,7 +366,7 @@ turn’s evaluation.
 
 ## Tests
 
-`tests/test_battle_ai_policy.py` compiles `src/battle_ai_policy.c` host-side and
+`tests/nds/test_battle_ai_policy.py` compiles `shared/battle_ai_policy.c` host-side and
 covers:
 
 - Difficulty info filter (Easy / Normal / Challenge + 0 PP)
@@ -383,7 +383,7 @@ covers:
 - Revealed-move memory by exact ID (Transform/Mimic/Sketch-safe) and full reset
   across battle keys (including address-reuse)
 
-`tools/battle_lab.py` asserts for live enemy choices (`foe_previous_move*`,
+`tools/nds/battle_lab.py` asserts for live enemy choices (`foe_previous_move*`,
 `player_hp_dropped` / `player_fainted`, `min_damage_taken`) and
 `tests/replays/battle_cases.json` cases tagged `ai` cover Volt Absorb /
 Good as Gold avoidance and low-HP KO selection once a Turn-1 battle savestate
@@ -391,5 +391,5 @@ is available (`boundless-castelia-double` bootstrap). Run with:
 
 ```sh
 make payload && make rom && make redux
-PYTHONPATH=. .venv/bin/python3 tools/battle_lab.py run --tag ai --workers 3
+PYTHONPATH=. .venv/bin/python3 tools/nds/battle_lab.py run --tag ai --workers 3
 ```

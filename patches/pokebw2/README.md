@@ -1,8 +1,8 @@
 # patches/pokebw2
 
 **15 ordered feature patches** applied to the pinned `pokebw2` commit (`0d9be105b563c48dbff260a1e8d2e127f91ae35b`)
-inside disposable build trees under `build/`. Every patch is registered in `tools/prepare_project.py` and obeys the
-engine-only policy in [docs/ARCHITECTURE.md](../../docs/ARCHITECTURE.md) §2.4 (original game rules, data, and
+inside disposable build trees under `build/`. Every patch is registered in `tools/port/prepare_project.py` and obeys the
+engine-only policy in [docs/3ds/ARCHITECTURE.md](../../docs/3ds/ARCHITECTURE.md) §2.4 (original game rules, data, and
 cartridge-compatible saves remain intact).
 
 ## Feature Patches

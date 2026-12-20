@@ -2,7 +2,7 @@
 """Emit Boundless Redux prep-window audit stubs from curriculum + trainer JSON specs.
 
 Also fills structural mart / Mega / TM pointer fields from economy_marts.json
-(see research/notes/legacy/PREP_WINDOW_MEGA_AND_MART_AUDIT.md).
+(see research/notes/audits/PREP_WINDOW_MEGA_AND_MART_AUDIT.md).
 """
 
 from __future__ import annotations
@@ -20,8 +20,8 @@ CURRICULUM_PATH = ROOT / "data" / "redux" / "curriculum.json"
 MARTS_PATH = ROOT / "data" / "redux" / "economy_marts.json"
 ECONOMY_ITEMS_PATH = ROOT / "data" / "redux" / "economy_items.json"
 TRAINER_GLOBS = ("trainers_unova.json", "trainers_johto.json", "trainers_routes.json")
-OUT_JSON = ROOT / "research" / "notes" / "legacy" / "boundless_prep_windows.json"
-OUT_MD = ROOT / "research" / "notes" / "legacy" / "BOUNDLESS_PREP_WINDOWS.md"
+OUT_JSON = ROOT / "research" / "notes" / "audits" / "boundless_prep_windows.json"
+OUT_MD = ROOT / "research" / "notes" / "audits" / "BOUNDLESS_PREP_WINDOWS.md"
 
 # Fields left None until blind playtest / ROM proofs land.
 OPEN_AUDIT_STUBS = {
@@ -144,10 +144,10 @@ Source: [`nds/payload/difficulty_rules.c`](../../nds/payload/difficulty_rules.c)
 | Unova | E4 / Iris (post-Ghetsis) | **62** | After Ghetsis defeat |
 | Johto | Chuck → Clair (8 badges) | **66 → 80** | `kJohtoReduxCaps`: +2 per badge |
 | Johto | VR Silver #3 done → League | **90** | VR gate (`EventWork 0x5182`); stuck at **87** if VR incomplete |
-| Postgame | After Johto HoF | **95** | Mt. Silver / Red window (Challenge **+4** on applicable caps) |
+| Postgame | After Johto HoF | **95** | Mt. Silver / Red window (Challenge shares player cap **95** while enemies get `+4` offsets) |
 | Postgame | Red defeated | **100** | Flag `0x0AFA` |
 
-**Challenge Mode** (Redux only): adds native zone offsets — Unova **+1..+4** by badge band, Johto **+4** on the same ladder (e.g. first gym **14**, Marlon band **56**, late Unova **61/66**, Johto Chuck **70**, Clair **84**, League **94**, Red **99**).
+**Challenge Mode** (Redux only): shares the **same Edge EXP player cap ladder** as Normal (`13 → 62`, `66 → 80 → 87 → 90 → 95`), so native zone offsets (Unova `+1..+4`, Johto `+4`) stay active *above* the player cap.
 
 **Easy Mode:** caps **off** (`difficulty == 0`); prep-window audits still describe intended Normal pacing.
 
@@ -460,7 +460,7 @@ def render_markdown(payload: dict) -> str:
         "# Boundless Black 2 Redux — prep-window audit (62 milestones)",
         "",
         f"Generated: {today}. Machine-readable export: [boundless_prep_windows.json](boundless_prep_windows.json).",
-        "Checklist schema: [PREP_WINDOW_LEARNINGS.md](PREP_WINDOW_LEARNINGS.md). "
+        "Checklist schema: [PREP_WINDOW_LEARNINGS.md](../other_hacks/PREP_WINDOW_LEARNINGS.md). "
         "Mart/Mega enrichment: [PREP_WINDOW_MEGA_AND_MART_AUDIT.md](PREP_WINDOW_MEGA_AND_MART_AUDIT.md).",
         "**Remaining open-audit fields** (`reachable_species_notes`, `catch_up_cost`, `ai_preferences`) "
         "stay TODO until blind playtest / ROM proofs land.",

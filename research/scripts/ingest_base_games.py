@@ -42,7 +42,7 @@ from tools.redux.redux_lib import norm_key
 
 ROOT = Path(__file__).resolve().parents[2]
 POKEAPI_DIR = ROOT / 'research' / 'sources' / 'pokeapi'
-BASELINE_JSON = ROOT / 'research' / 'vanilla_base_baseline.json'
+BASELINE_JSON = ROOT / 'research' / 'snapshots' / 'vanilla_base_baseline.json'
 
 
 def upsert_hack(con: sqlite3.Connection, row: dict) -> int:

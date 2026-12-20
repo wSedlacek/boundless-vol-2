@@ -1,13 +1,14 @@
-# tools
+# tools/port
 
-Build, bootstrap, testing, replay, save-inspection, deployment, and CIA packaging scripts.
+Native New 3DS port build, bootstrap, testing, replay, save-inspection, telemetry, deployment, and CIA packaging scripts.
+Shared cross-layer entrypoints (`workspace.py`, `doctor.py`, `parity_test.py`, `release_cia.py`) live in [`tools/`](../README.md).
 
 ## Bootstrap, Preparation & Build
 
-- `workspace_paths.py`: Shared path & sibling-repo discovery (shares `build/upstream/`, `build/cia-tools/`, and `build/save-collection/` across linked git worktrees and locates sibling `bw2-boundless`).
-- `doctor.py`: Instant environment, worktree-cache, Azahar, and sibling `bw2-boundless` health check (`make doctor`).
-- `boundless_bridge.py {status,recipe,sync}`: Formal `output/handoff.json` consumer connecting `bw2-3ds` to sibling `bw2-boundless` with zero manual hash editing (supports fast direct verified ROM packaging via `build_cia.py --patched-rom` or full `--xdelta` release provenance).
-- `parity_test.py {list,run}`: Unified side-by-side headless NDS (`bw2-boundless/tools/nds_harness.py`) + 3DS (`tools/replay_harness.py`) parity runner (`make test-parity`).
+- `boundless_bridge.py {status,recipe,sync}`: Formal `build/handoff.json` consumer connecting the NDS build pipeline to
+  the native 3DS CIA packager with zero manual hash editing (supports fast direct verified ROM packaging via
+  `build_cia.py --patched-rom` or full `--xdelta` release provenance; invoked via `make boundless-status`,
+  `make boundless-sync`, and `make boundless-full`).
 - `bootstrap.py`: Fetch the exact commits pinned in `upstream.lock` into ignored `build/upstream/`. Refuses dirty
   checkouts or unexpected remotes.
 - `import_ezequiel.py --source build/upstream/ezequiel --component all --check`: Verify byte-for-byte provenance, file
@@ -20,15 +21,18 @@ Build, bootstrap, testing, replay, save-inspection, deployment, and CIA packagin
   persistent workspaces under `build/workspaces/` (pass `--clean` for a fresh build). Automatically uses CPU count for
   `--jobs` and infers `--game` from the compat manifest when `--compat` is given. Records full provenance in
   `report.json`, verifies zero required undefined symbols, and requires a strong `NitroPort_HeapFree` override.
+- `build_artifact.py`: Validate local resident build provenance before packaging or deploying.
 - `build_baseline.py --game both`: Build untouched pinned reference exports under `build/baselines/` for comparison.
 - `build_resident_test.py`: Build the resident PICA200 pixel-oracle test binary (`make resident-test`).
 
-## Testing, Layout & Reference Verification
+## Testing, Layout, Telemetry & Reference Verification
 
 - `test_pack.py`: Compile both the imported and patched portable C pack reader with `-Werror` and cross-check against
-  synthetic Python-generated `.pak` fixtures (`make test`).
+  synthetic Python-generated `.pak` fixtures (`make test-3ds-host`).
 - `check_wide_layout.py PREPARED_SOURCE`: Compile production `PartRuns` against all 108 widescreen layout tables and
   verify canonical column preservation across visible and scrolling rows.
+- `check_boundless_animations.py`: Audit Boundless Enhanced/Redux move animation coverage directly from an NDS ROM or
+  staged `.pak`.
 - `run_azahar_test.py BINARY --log LOG --until 'MARKER' [--xdg-root DIR | --sandbox-profile REL] [--window-mode hidden|background|visible] [--window-scale N] [--screenshot PATH] [--cleanup]`: Launch a single isolated
   Azahar test session (default `hidden` with zero on-screen windows, prompt-free exit, and 3DS 5:6 dual-screen aspect ratio),
   capture native + sRGB window screenshots on macOS (even while hidden), and guarantee immediate PID-scoped process cleanup
@@ -42,9 +46,15 @@ Build, bootstrap, testing, replay, save-inspection, deployment, and CIA packagin
   supporting 512 KiB retail and 1 MiB Boundless saves, `saves pull-nsa` from 3DS, `saves bootstrap`, and `saves derive`)
   plus hidden, zero-keyboard, parallel-safe Azahar scenario runner (`tests/replays/scenarios.json`) driven entirely via
   in-emulator `replay/input-script.txt` (with ZL fast-forward) and native `replay/shots.txt` 400×240/320×240 framebuffer
-  dumps inside per-run isolated XDG sandboxes.
+  dumps inside per-run isolated XDG sandboxes (`make test-3ds`).
+- `replay_clock.h` / `replay_frames.h`: Shared C headers for controlled replay clock and frame-capture harnesses.
 - `make_replay_scene.py --save SAVE --zone ZONE_NAME --tile-x X --tile-z Z --output build/NAME.sav`: Generate an
   isolated synthetic flat-ground UI fixture with matching map/gimmick state and valid cartridge CRCs.
+- `save_factory.py`: Derive isolated, CRC- and SHA-256-verified BW2 test saves (512 KiB retail and 1 MiB Boundless)
+  with targeted gameplay conditions for NDS and 3DS test harnesses.
+- `settings_registry.py`: Data-driven registry for 3DS `settings.bin` (TLV + CRC32) and save-portable config options.
+- `otel_tool.py`: OpenTelemetry (`OTLP/JSON v1`) inspector, live 3DS LiveSync telemetry debugger, and collector forwarder.
+- `seed_calendar.py`: Validate and seed the Unova-Link Mystery Gift Calendar.
 - `build_melonref.py` + `melonref/compare.py` + `melonref/compare_epochs.py`: Build the pinned `melonDS` reference
   runner under `build/refs/melonds/` with read-only input/register/display observers and compare raw captures by fixed
   offset or observed input-call epochs.
@@ -58,6 +68,11 @@ Build, bootstrap, testing, replay, save-inspection, deployment, and CIA packagin
 - `deploy_resident.py --game <black2|white2>`: Validate the current release resident `.3dsx` and install it alongside a
   backed-up, verified save with journaled rollback. Refuses running Azahar instances or stale builds.
 - `build_cia_tools.sh DEST`: Build pinned `makerom` and `bannertool` into `build/cia-tools/`.
+- `cia_inputs.py`: Validate stock game assets, title identities, and ROM-hack recipes before CIA packaging.
+- `build_texcache.py` + `gen_texcache.c`: Build and cache the RomFS pre-xBRZ / pre-swizzled PICA200 texture cache
+  (`texcache.bin`).
+- `remaster_intro_video.py`: Remaster BW2's 15 fps DS intro FMVs locally from the player's ROM into 400×240 @ 60 fps
+  MPEG-1 elementary streams (`.m1v`) for 3DS playback.
 - `home_menu_art.py ROM OUT_DIR`: Generate ROM-derived HOME Menu icon and flat banner assets locally under `build/`.
 - `banner3d/`: Pure-Python animated 3D Kyurem banner generator (`Black Kyurem` / `White Kyurem` from the player's ROM;
   see [banner3d/README.md](banner3d/README.md)).

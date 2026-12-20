@@ -9,7 +9,7 @@ import sqlite3
 
 from research.scripts.init_db import DEFAULT_DB_PATH
 
-OUT = Path('research/notes/legacy')
+OUT = Path('research/notes/other_hacks')
 SLUGS = ('heartfelt_gold', 'pokemon_unbound')
 
 

@@ -154,7 +154,7 @@ def summary_text(gyms, rows):
 
 ROOT = Path(__file__).resolve().parents[2]
 SNAPSHOT = ROOT / 'research/snapshots/campaign_snapshot.json'
-SUMMARY = ROOT / 'research/notes/CAMPAIGN_AUDIT.md'
+SUMMARY = ROOT / 'research/notes/audits/CAMPAIGN_AUDIT.md'
 
 
 def check_learnsets(lut, personal, sets, additions):

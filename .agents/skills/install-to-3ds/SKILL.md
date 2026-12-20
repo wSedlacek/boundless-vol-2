@@ -115,6 +115,6 @@ python3 tools/port/deploy_resident.py --game black2
 python3 tools/port/deploy_resident.py --game black2 --source-save /path/to/save.sav
 ```
 
-## Audited Redux integration
+## End-to-End Boundless Redux Integration
 
-For a full Redux update, follow [redux-3ds-release](../redux-3ds-release/SKILL.md). Run `python3 tools/redux_sync.py audit` before syncing; the bridge requires every new commit to be reviewed. After native changes, tests and CIA packaging pass, use `python3 tools/redux_sync.py record --cia-report build/cia-variants/boundless-b2/report.json` and `python3 tools/redux_sync.py status`. The tracked ledger records the integrated source commit separately from staged ROM data and installation evidence.
+For a full NDS → 3DS Redux update in the unified monorepo, follow [build-and-verify](../build-and-verify/SKILL.md) and run `make boundless-full` (which rebuilds Layer 1/Layer 2 NDS ROMs, emits `build/handoff.json`, updates the 3DS ELF, and builds the direct-ROM CIA), or `make boundless-sync && make boundless-cia` when the NDS ROM is already built.

@@ -12,20 +12,20 @@ description: >-
 
 ## 1. Layer 2 Redux Validation & Build
 
-All Redux balance, species, learnsets, evolutions, encounters, grottos, marts, items, trainers, and briefings are pure data specs under `data/redux/*.json` compiled into 27 NARCs with zero ARM9/overlay changes:
+All Redux balance, species, learnsets, evolutions, encounters, grottos, marts, items, trainers, and briefings are pure data specs under `data/redux/*.json` compiled into 29 NARCs (plus the Redux-only `OV 167` ability hooks):
 
 ```sh
-# Validate all 24 Redux Doctrine Laws against data/redux/*.json
+# Validate all 25 Redux Doctrine Laws against data/redux/*.json
 make validate-redux
 
 # After an intentional planner change, regenerate and review the snapshot and audit.
-# Keep the reviewed floors independent of generation. See docs/REDUX_PHILOSOPHY.md.
+# Keep the reviewed floors independent of generation. See docs/redux/REDUX_PHILOSOPHY.md.
 make refresh-progression
 
 # Run the Redux unit/gate test suite
 make test-redux
 
-# Compile Layer 2 Redux ROM + verify all 27 NARCs + refresh handoff.json
+# Compile Layer 2 Redux ROM + verify all 29 NARCs + refresh handoff.json
 make redux verify-redux handoff
 
 # Regenerate player-facing Markdown guides in docs/redux/ and verify docs

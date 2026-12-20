@@ -1,6 +1,6 @@
 # Battle AI design notes — Pokémon Run & Bun
 
-Synthesized from [`research_notes/ROM hack creator player callouts/other_tracked_hacks.md`](../ROM%20hack%20creator%20callouts/other_tracked_hacks.md) (Run & Bun section) only.
+Synthesized from [`other_tracked_hacks.md`](../creator_callouts/other_tracked_hacks.md) (Run & Bun section) only.
 
 ---
 
@@ -17,7 +17,7 @@ Synthesized from [`research_notes/ROM hack creator player callouts/other_tracked
 
 ## Boundless parallel
 
-- Boundless uses [native scripts and C forecasts](../../docs/AI.md). Some switching decisions include random rolls.
+- Boundless uses [native scripts and C forecasts](../../../docs/nds/AI.md). Some switching decisions include random rolls.
 
 ## Gaps
 
