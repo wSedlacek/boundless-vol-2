@@ -1,5 +1,5 @@
 diff --git a/port/game/resident/main_3ds.c b/port/game/resident/main_3ds.c
-index 415d598..f612bcd 100644
+index 415d598..07eb73a 100644
 --- a/port/game/resident/main_3ds.c
 +++ b/port/game/resident/main_3ds.c
 @@ -53,7 +53,38 @@
@@ -1164,7 +1164,7 @@ index 415d598..f612bcd 100644
  }
  
  /* The game's main thread: the DS gave it 16 KB; GCC's code and the port's
-@@ -1256,211 +1892,71 @@ static void StopGeometry(void)
+@@ -1256,211 +1892,70 @@ static void StopGeometry(void)
  
  static PrintConsole sTop;
  static PrintConsole sBottom;
@@ -1247,38 +1247,28 @@ index 415d598..f612bcd 100644
 -    fsync(fileno(sLog));
 -    LightLock_Unlock(&sLogFileLock);
 -    __atomic_fetch_add(&sLogWriteTicks, svcGetSystemTick() - writeStart, __ATOMIC_RELAXED);
-+static LightLock sScreenLogLock;
-+
-+static uint32_t OtelFrameClock(void)
-+{
-+    return (uint32_t)sFrame;
- }
- 
+-}
+-
 -/* Whether the game read files lately: the log isn't written then (below). */
 -static bool LogGameReading(void)
-+static int OtelQuietCheck(void)
- {
-     static uint32_t lastReads, lastDiskReads;
-     uint32_t reads, diskReads;
-     uint64_t bytes, micros;
--    bool reading;
-+    int reading;
- 
-     NitroPort_FsReadStats(&reads, &bytes, &micros);
-+    if (PakTryLock() != 0) {
-+        return 1; /* Pak lock is busy: SD/ROM I/O active, defer telemetry drain */
-+    }
-     NitroPort_PakDiskStats(&diskReads, &bytes);
--    reading = reads != lastReads || diskReads != lastDiskReads;
-+    NitroPort_PakUnlock();
-+    reading = (reads != lastReads || diskReads != lastDiskReads) ? 1 : 0;
-     lastReads = reads;
-     lastDiskReads = diskReads;
-     return reading;
- }
- 
--static void LogMain(void *unused)
 -{
+-    static uint32_t lastReads, lastDiskReads;
+-    uint32_t reads, diskReads;
+-    uint64_t bytes, micros;
+-    bool reading;
++static LightLock sScreenLogLock;
+ 
+-    NitroPort_FsReadStats(&reads, &bytes, &micros);
+-    NitroPort_PakDiskStats(&diskReads, &bytes);
+-    reading = reads != lastReads || diskReads != lastDiskReads;
+-    lastReads = reads;
+-    lastDiskReads = diskReads;
+-    return reading;
+-}
+-
+-static void LogMain(void *unused)
++static uint32_t OtelFrameClock(void)
+ {
 -    (void)unused;
 -    while (__atomic_load_n(&sLogThreadRunning, __ATOMIC_ACQUIRE)) {
 -        LightEvent_Wait(&sLogWake);
@@ -1305,15 +1295,17 @@ index 415d598..f612bcd 100644
 -        LogWritePending();
 -    }
 -    threadExit(0);
--}
--
++    return (uint32_t)sFrame;
+ }
+ 
 -/* Lowest priority: on core 1 if the program has a share of it, else on
 - * the game's core, where it runs while the game waits for its V-blank. (A
 - * thread on core 1 without a share of it may never run: whether the
 - * program has one depends on how it was started, the .3dsx or the HOME
 - * Menu version.) */
 -static void StartLogThread(void)
--{
++static int OtelQuietCheck(void)
+ {
 -    u32 core1 = 0;
 -
 -    LightLock_Init(&sLogFileLock);
@@ -1331,7 +1323,11 @@ index 415d598..f612bcd 100644
 -    }
 -    sLogDirect = false;
 -}
--
++    static uint32_t lastDiskReads;
++    uint32_t diskReads;
++    uint64_t bytes;
++    int reading;
+ 
 -static void StopLogThread(void)
 -{
 -    sLogDirect = true;
@@ -1342,10 +1338,18 @@ index 415d598..f612bcd 100644
 -            threadFree(sLogThread);
 -        }
 -        sLogThread = NULL;
--    }
++    if (PakTryLock() != 0) {
++        return 1; /* Pak lock is busy: SD/ROM I/O active, defer telemetry drain */
+     }
 -    LogWritePending();
--}
--
++    NitroPort_PakDiskStats(&diskReads, &bytes);
++    NitroPort_PakUnlock();
++    /* Defer only on actual SD card reads, never on RAM-cached FS_ReadFile hits. */
++    reading = (diskReads != lastDiskReads) ? 1 : 0;
++    lastDiskReads = diskReads;
++    return reading;
+ }
+ 
 -void NitroPort_Log(const char *fmt, ...)
 +static void OnOtelScreenLine(const char *line)
  {
@@ -1408,7 +1412,7 @@ index 415d598..f612bcd 100644
  static void DrawStatus(void)
  {
      consoleSelect(&sTop);
-@@ -1469,6 +1965,28 @@ static void DrawStatus(void)
+@@ -1469,6 +1964,28 @@ static void DrawStatus(void)
  
  /* Put the consoles back on both screens: the title and status above, the
   * kept log lines below. */
@@ -1437,7 +1441,7 @@ index 415d598..f612bcd 100644
  static void DrawLogScreens(void)
  {
      int i, first = sLineCount > KEEP_LINES ? sLineCount - KEEP_LINES : 0;
-@@ -1476,9 +1994,9 @@ static void DrawLogScreens(void)
+@@ -1476,9 +1993,9 @@ static void DrawLogScreens(void)
      consoleInit(GFX_TOP, &sTop);
      consoleInit(GFX_BOTTOM, &sBottom);
      consoleSelect(&sTop);
@@ -1449,7 +1453,7 @@ index 415d598..f612bcd 100644
      DrawStatus();
      consoleSelect(&sBottom);
      for (i = first; i < sLineCount; i++) {
-@@ -1524,7 +2042,7 @@ static void Status(const char *fmt, ...)
+@@ -1524,7 +2041,7 @@ static void Status(const char *fmt, ...)
      va_list args;
  
      va_start(args, fmt);
@@ -1458,7 +1462,7 @@ index 415d598..f612bcd 100644
      va_end(args);
      if (sShowLog && !sScreensDirty) {
          DrawStatus();
-@@ -1553,8 +2071,7 @@ static void StopWithMessage(void) __attribute__((noreturn));
+@@ -1553,8 +2070,7 @@ static void StopWithMessage(void) __attribute__((noreturn));
  
  static void StopWithMessage(void)
  {
@@ -1468,7 +1472,7 @@ index 415d598..f612bcd 100644
      WaitForDrawing();
      ShowLog(true);
      if (sScreensDirty) {
-@@ -1576,7 +2093,37 @@ static void StopWithMessage(void)
+@@ -1576,7 +2092,37 @@ static void StopWithMessage(void)
  
  void NitroPort_Terminate(void)
  {
@@ -1507,7 +1511,7 @@ index 415d598..f612bcd 100644
      StopWithMessage();
  }
  
-@@ -1617,7 +2164,9 @@ static void NoteForwarder(int argc, char **argv)
+@@ -1617,7 +2163,9 @@ static void NoteForwarder(int argc, char **argv)
   * launcher. */
  void NitroPort_ResetSystem(uint32_t parameter)
  {
@@ -1518,7 +1522,7 @@ index 415d598..f612bcd 100644
      if (envIsHomebrew() && sForwarder != 0) {
          aptSetChainloader(sForwarder, MEDIATYPE_SD);
          sRestarting = true;
-@@ -1638,21 +2187,125 @@ static void OnException(ERRF_ExceptionInfo *info, CpuRegisters *regs)
+@@ -1638,21 +2186,125 @@ static void OnException(ERRF_ExceptionInfo *info, CpuRegisters *regs)
          "prefetch abort", "data abort", "undefined instruction", "VFP exception"
      };
      const char *kind = (unsigned)info->type < 4 ? kinds[info->type] : "exception";
@@ -1655,7 +1659,7 @@ index 415d598..f612bcd 100644
          svcExitProcess();
      }
      StopWithMessage();
-@@ -1691,28 +2344,370 @@ static uint16_t DsButtons(u32 held)
+@@ -1691,25 +2343,367 @@ static uint16_t DsButtons(u32 held)
      return ds;
  }
  
@@ -1713,9 +1717,6 @@ index 415d598..f612bcd 100644
 -/* The 3DS's framebuffers are stored rotated: each column of the screen,
 - * bottom to top, is a run of 240 pixels. */
 -static void Blit(gfxScreen_t screen, const u16 *ds, int left)
--{
--    u16 width, height;
--    u16 *fb = (u16 *)gfxGetFramebuffer(screen, GFX_LEFT, &width, &height);
 +        if (strchr(line, '\n') == NULL && !feof(f)) {
 +            goto invalid;
 +        }
@@ -2037,13 +2038,10 @@ index 415d598..f612bcd 100644
 +/* The 3DS's framebuffers are stored rotated: each column of the screen,
 + * bottom to top, is a run of 240 pixels. */
 +static void Blit(gfxScreen_t screen, const u16 *ds, int left)
-+{
-+    u16 width, height;
-+    u16 *fb = (u16 *)gfxGetFramebuffer(screen, GFX_LEFT, &width, &height);
-     int x, y, y0;
- 
-     /* The framebuffer is in columns. Eight lines at a time: the eight
-@@ -1761,8 +2756,10 @@ static void ClearScreens(void)
+ {
+     u16 width, height;
+     u16 *fb = (u16 *)gfxGetFramebuffer(screen, GFX_LEFT, &width, &height);
+@@ -1761,8 +2755,10 @@ static void ClearScreens(void)
   * Pokemon on screen as a sprite, and gives it the Pokemon's colours in the
   * same V-blank; drawn in between, the Pokemon showed up grey for a frame.
   * So the game hands the drawers a frame once that work is done
@@ -2056,7 +2054,7 @@ index 415d598..f612bcd 100644
   */
  typedef struct Drawer {
      Thread thread;
-@@ -1773,6 +2770,7 @@ typedef struct Drawer {
+@@ -1773,6 +2769,7 @@ typedef struct Drawer {
      s32 readPriority;        /* while it reads the game's display state */
      volatile bool busy;      /* drawing a frame */
      volatile bool reading;   /* reading the game's display state for it */
@@ -2064,7 +2062,7 @@ index 415d598..f612bcd 100644
      volatile bool aOnTop;    /* engine A on the upper screen, for this frame */
      volatile u32 stamp;      /* the V-blank count when it was handed this frame */
      volatile bool quit;
-@@ -1783,6 +2781,18 @@ typedef struct Drawer {
+@@ -1783,6 +2780,18 @@ typedef struct Drawer {
      volatile unsigned drawn; /* screens drawn (not unchanged) */
      volatile u64 convertTicks;   /* converting 3D images between frames */
      volatile unsigned converted; /* 3D images converted between frames */
@@ -2083,7 +2081,7 @@ index 415d598..f612bcd 100644
  } Drawer;
  
  /* Drawers go by engine, not by screen: engine A (with the 3D, the costly
-@@ -1791,11 +2801,442 @@ typedef struct Drawer {
+@@ -1791,11 +2800,442 @@ typedef struct Drawer {
  #define ENGINE_B 2
  
  static Drawer sDrawers[2];
@@ -2507,7 +2505,7 @@ index 415d598..f612bcd 100644
 +            /* Emit span only for slow/fallback captures or when frame tracing is explicitly enabled;
 +             * routine 60 Hz GPU captures (e.g. Title Screen) are counted in bw2.capture.completed. */
 +            if (!isGpu || waitedVbs > 1u ||
-+                elapsed > ((u64)SYSCLOCK_ARM11 * 4ULL / 1000ULL) ||
++                elapsed > ((u64)SYSCLOCK_ARM11 * (NitroPort_OtelIsVerbose() ? 4ULL : 16ULL) / 1000ULL) ||
 +                NitroPort_OtelTraceSampleEvery() > 0u) {
 +                NitroOtelSpanRecord capSpan;
 +                uint64_t endNs = NitroPort_OtelNowUnixNano();
@@ -2526,7 +2524,7 @@ index 415d598..f612bcd 100644
  
  /* Each screen's picture, in the DS's colours. */
  static u16 sPixels[2][256 * 192];   /* 0: upper, 1: lower */
-@@ -1832,9 +3273,31 @@ static bool RenderScreen(int engine, bool aOnTop, u32 stamp)
+@@ -1832,9 +3272,31 @@ static bool RenderScreen(int engine, bool aOnTop, u32 stamp)
           * buffers for the engine; published (upscaled) by ShowScreen. */
          ComposeLayers *layers = NitroPort_ComposeLayersOf(engine);
          NitroRender2DSplit split;
@@ -2558,7 +2556,7 @@ index 415d598..f612bcd 100644
          split.over = layers->over;
          split.overAlpha = layers->overAlpha;
          split.snapshot = 1;   /* (the state taken when the frame was handed over: DrawFrame) */
-@@ -1846,8 +3309,44 @@ static bool RenderScreen(int engine, bool aOnTop, u32 stamp)
+@@ -1846,8 +3308,44 @@ static bool RenderScreen(int engine, bool aOnTop, u32 stamp)
              static int shownInPanel;
              int inPanel = NitroPort_LowerMenuPanelShowsUpper();
  
@@ -2605,7 +2603,7 @@ index 415d598..f612bcd 100644
              }
              /* (the field's weather: its BG drawn by the compositor itself,
               * scrolled on the GPU, the picture not drawn again as it
-@@ -1918,7 +3417,31 @@ static bool RenderScreen(int engine, bool aOnTop, u32 stamp)
+@@ -1918,7 +3416,31 @@ static bool RenderScreen(int engine, bool aOnTop, u32 stamp)
              sLowerHidden = false;
              sMustDraw[1] = true;
          }
@@ -2638,7 +2636,7 @@ index 415d598..f612bcd 100644
              sMustDraw[top ? 0 : 1] = false;
              NitroPort_Render2DSplit(engine, layers->under, &split);
              drawn = 1;
-@@ -1926,6 +3449,30 @@ static bool RenderScreen(int engine, bool aOnTop, u32 stamp)
+@@ -1926,6 +3448,30 @@ static bool RenderScreen(int engine, bool aOnTop, u32 stamp)
          } else {
              drawn = NitroPort_Render2DSplitIfChanged(engine, layers->under, &split);
              sSpritesOnlyDrawn[engine ? 1 : 0] = drawn && NitroPort_Render2DLastSpritesOnly(engine);
@@ -2669,7 +2667,7 @@ index 415d598..f612bcd 100644
          }
          if (!drawn) {
              return false;
-@@ -1951,6 +3498,39 @@ static bool RenderScreen(int engine, bool aOnTop, u32 stamp)
+@@ -1951,6 +3497,39 @@ static bool RenderScreen(int engine, bool aOnTop, u32 stamp)
              }
          }
          layers->has3d = split.has3d && layers->over != NULL;
@@ -2709,7 +2707,7 @@ index 415d598..f612bcd 100644
          layers->scroll3d = split.scroll3d;
          layers->scroll3dLines = split.scroll3dLines;
          if (split.scroll3dLines) {
-@@ -2014,8 +3594,21 @@ static bool RenderScreen(int engine, bool aOnTop, u32 stamp)
+@@ -2014,8 +3593,21 @@ static bool RenderScreen(int engine, bool aOnTop, u32 stamp)
          layers->gpuCircleColor = split.gpuCircleColor;
          layers->gpuObj = split.gpuObj;
          layers->gpuObjAtlas = split.gpuObjAtlas;
@@ -2731,7 +2729,7 @@ index 415d598..f612bcd 100644
          layers->backdrop = split.backdrop;
          layers->width = split.width > 256 ? split.width : 256;
          /* (a tall picture: with the 3D too, on its first 192 lines) */
-@@ -2049,15 +3642,13 @@ static bool ShowScreen(int engine, bool aOnTop)
+@@ -2049,15 +3641,13 @@ static bool ShowScreen(int engine, bool aOnTop)
      if (sRemaster) {
          /* The layers upscaled into a texture, for the display thread (if
           * no set was free: drawn whole and published the next time). */
@@ -2751,7 +2749,7 @@ index 415d598..f612bcd 100644
      }
      Blit(screen, sPixels[top ? 0 : 1], top ? (400 - 256) / 2 : (320 - 256) / 2);
      fb = gfxGetFramebuffer(screen, GFX_LEFT, &width, &height);
-@@ -2066,11 +3657,14 @@ static bool ShowScreen(int engine, bool aOnTop)
+@@ -2066,11 +3656,14 @@ static bool ShowScreen(int engine, bool aOnTop)
      return true;
  }
  
@@ -2766,7 +2764,7 @@ index 415d598..f612bcd 100644
      for (;;) {
          u64 start, showStart;
          bool drawA = false, drawB = false, lowered;
-@@ -2079,6 +3673,8 @@ static void DrawerMain(void *arg)
+@@ -2079,6 +3672,8 @@ static void DrawerMain(void *arg)
          if (d->quit) {
              break;
          }
@@ -2775,7 +2773,7 @@ index 415d598..f612bcd 100644
          if (!__atomic_load_n(&d->busy, __ATOMIC_ACQUIRE)) {
              /* No frame: woken because a 3D image was handed over
               * (DrawersImageHandedOver). Converted now, it's ready when the
-@@ -2100,6 +3696,9 @@ static void DrawerMain(void *arg)
+@@ -2100,6 +3695,9 @@ static void DrawerMain(void *arg)
          if (d->screens & ENGINE_B) {
              drawB = RenderScreen(1, d->aOnTop, d->stamp);
          }
@@ -2785,7 +2783,7 @@ index 415d598..f612bcd 100644
          __atomic_store_n(&d->reading, false, __ATOMIC_RELEASE);
          /* Below the threads it was above while reading, to show what it
           * drew; nothing to show (an unchanged screen): no need, and it
-@@ -2113,29 +3712,64 @@ static void DrawerMain(void *arg)
+@@ -2113,29 +3711,64 @@ static void DrawerMain(void *arg)
           * took 55-60 ms to hand over, the cut-in's steps came 3 to 7 times
           * a second, a log of 2026-11-05. A picture drawn whole still goes
           * below the geometry, as before. */
@@ -2859,7 +2857,7 @@ index 415d598..f612bcd 100644
              }
          }
          d->drawn += (unsigned)drawA + (unsigned)drawB;
-@@ -2147,7 +3781,36 @@ static void DrawerMain(void *arg)
+@@ -2147,7 +3780,36 @@ static void DrawerMain(void *arg)
          if (lowered) {
              svcSetThreadPriority(CUR_THREAD_HANDLE, d->readPriority);
          }
@@ -2896,7 +2894,7 @@ index 415d598..f612bcd 100644
      }
      threadExit(0);
  }
-@@ -2184,6 +3847,7 @@ static bool StartDrawer(int screens, s32 priority, s32 readPriority, int core)
+@@ -2184,6 +3846,7 @@ static bool StartDrawer(int screens, s32 priority, s32 readPriority, int core)
  
      memset(d, 0, sizeof(*d));
      LightEvent_Init(&d->go, RESET_ONESHOT);
@@ -2904,7 +2902,7 @@ index 415d598..f612bcd 100644
      d->screens = screens;
      d->core = core;
      d->priority = priority;
-@@ -2216,8 +3880,23 @@ static bool StartDrawer(int screens, s32 priority, s32 readPriority, int core)
+@@ -2216,8 +3879,23 @@ static bool StartDrawer(int screens, s32 priority, s32 readPriority, int core)
   * reading's short when nothing changed (a few of the VRAM's KB). */
  static void StartDrawers(s32 priority, bool isNew3ds)
  {
@@ -2930,7 +2928,7 @@ index 415d598..f612bcd 100644
              StartDrawer(ENGINE_B, priority + 2, priority + 2, 0);
          }
      } else {
-@@ -2268,6 +3947,7 @@ static void MapMain(void *arg)
+@@ -2268,6 +3946,7 @@ static void MapMain(void *arg)
  {
      (void)arg;
      CatchCrashes();
@@ -2938,7 +2936,7 @@ index 415d598..f612bcd 100644
      for (;;) {
          LightEvent_Wait(&sMapGo);
          if (__atomic_load_n(&sMapQuit, __ATOMIC_ACQUIRE)) {
-@@ -2339,10 +4019,11 @@ static void WaitForDrawing(void)
+@@ -2339,10 +4018,11 @@ static void WaitForDrawing(void)
      }
      u64 start = svcGetSystemTick();
  
@@ -2954,7 +2952,7 @@ index 415d598..f612bcd 100644
          svcSleepThread(500000LL);
      }
  }
-@@ -2355,10 +4036,13 @@ static void WaitForDrawing(void)
+@@ -2355,10 +4035,13 @@ static void WaitForDrawing(void)
   * the HOME menu with it). So: stop the drawing first, and wait (at most a
   * second) for what's being drawn; then, back, draw everything again. */
  static aptHookCookie sAptHook;
@@ -2969,10 +2967,13 @@ index 415d598..f612bcd 100644
  {
      (void)param;
      if (type == APTHOOK_ONSUSPEND || type == APTHOOK_ONSLEEP || type == APTHOOK_ONEXIT) {
-@@ -2373,6 +4057,15 @@ static void OnAptEvent(APT_HookType type, void *param)
+@@ -2373,7 +4056,18 @@ static void OnAptEvent(APT_HookType type, void *param)
              sAptAsleep = true;
          }
          __atomic_store_n(&sSuspended, true, __ATOMIC_SEQ_CST);
+-        /* Nothing more onto the LCD (the HOME menu's now), and what was
++        /* Immediately pause background OTel SD writes before Horizon OS enters HOME/sleep. */
++        NitroPort_OtelSetSuspended(1);
 +        /* Pause HD FMV clock & wait for any active Y2R DMA before sleep. */
 +        {
 +            extern void NitroPort_FmvSuspend(int suspended);
@@ -2982,10 +2983,11 @@ index 415d598..f612bcd 100644
 +            NitroPort_LiveSyncSuspend(1);
 +            NitroPort_LinkRoomSuspend(1);
 +        }
-         /* Nothing more onto the LCD (the HOME menu's now), and what was
++        /* Nothing more onto the LCD (the HOME menu's now), and what was
           * waiting for its V-blank dropped. */
          if (sRemaster) {
-@@ -2393,7 +4086,26 @@ static void OnAptEvent(APT_HookType type, void *param)
+             NitroPort_ComposeHold(1);
+@@ -2393,7 +4087,26 @@ static void OnAptEvent(APT_HookType type, void *param)
                                                                                    : "the HOME menu",
                        settled ? "" : " (still busy after a second)",
                        (double)(svcGetSystemTick() - start) * 1000.0 / SYSCLOCK_ARM11);
@@ -3013,7 +3015,7 @@ index 415d598..f612bcd 100644
          if (type == APTHOOK_ONRESTORE) {
              sAptHome = false;
          } else {
-@@ -2404,6 +4116,17 @@ static void OnAptEvent(APT_HookType type, void *param)
+@@ -2404,6 +4117,17 @@ static void OnAptEvent(APT_HookType type, void *param)
              return;
          }
          NitroPort_Log("[apt] back to the game");
@@ -3031,10 +3033,11 @@ index 415d598..f612bcd 100644
          sMustDraw[0] = true;
          sMustDraw[1] = true;
          __atomic_store_n(&sComposeForce, true, __ATOMIC_RELEASE);
-@@ -2411,6 +4134,14 @@ static void OnAptEvent(APT_HookType type, void *param)
+@@ -2411,6 +4135,15 @@ static void OnAptEvent(APT_HookType type, void *param)
              NitroPort_ComposeHold(0);
          }
          __atomic_store_n(&sSuspended, false, __ATOMIC_SEQ_CST);
++        NitroPort_OtelSetSuspended(0);
 +        {
 +            extern void NitroPort_FmvSuspend(int suspended);
 +            extern void NitroPort_LiveSyncSuspend(int suspended);
@@ -3046,7 +3049,7 @@ index 415d598..f612bcd 100644
          if (__atomic_load_n(&sGpuWakeReady, __ATOMIC_ACQUIRE)) {
              LightEvent_Signal(&sGpuWake);
          }
-@@ -2435,11 +4166,11 @@ static bool DrawersStillReading(void)
+@@ -2435,11 +4168,11 @@ static bool DrawersStillReading(void)
   * it out. new3dOnly: only to the one with engine A's screen, and only if
   * a 3D image came out since it was last handed one. Whether any drawing
   * thread was handed it. */
@@ -3060,7 +3063,7 @@ index 415d598..f612bcd 100644
  
      if (new3dOnly && sRemaster) {
          return false;   /* (the display thread draws each new 3D scene itself) */
-@@ -2447,6 +4178,24 @@ static bool DrawFrame(bool new3dOnly)
+@@ -2447,6 +4180,24 @@ static bool DrawFrame(bool new3dOnly)
      if (__atomic_load_n(&sSuspended, __ATOMIC_SEQ_CST)) {
          return false;   /* (the HOME menu has the screens) */
      }
@@ -3085,7 +3088,7 @@ index 415d598..f612bcd 100644
      /* (the remaster: the frame's lines each V-blank, whether a drawer takes
       * the frame or not, before the frame's notes below (its band of lines),
       * as the DS's H-blank effects run every frame; the drawers draw from
-@@ -2478,10 +4227,15 @@ static bool DrawFrame(bool new3dOnly)
+@@ -2478,10 +4229,15 @@ static bool DrawFrame(bool new3dOnly)
      for (i = 0; i < sDrawerCount; i++) {
          Drawer *d = &sDrawers[i];
  
@@ -3101,7 +3104,7 @@ index 415d598..f612bcd 100644
      }
      if (sRemaster && (NitroPort_ComposeDrawsBgs() || NitroPort_ComposeDrawsSigns())) {
          /* (the scrolls of this frame, whether a drawer takes it or not:
-@@ -2540,35 +4294,200 @@ static bool DrawFrame(bool new3dOnly)
+@@ -2540,35 +4296,200 @@ static bool DrawFrame(bool new3dOnly)
          (void)NitroPort_HBlankLinesOnce();
      }
      sAOnTop = NitroPort_EngineAOnTop() != 0;
@@ -3187,9 +3190,7 @@ index 415d598..f612bcd 100644
 +                        continue;
 +                    }
 +                    sThrottleMain = 0;
-                 }
--                if (d->screens & ENGINE_B) {
--                    NitroPort_Render2DTakeState(1);
++                }
 +            } else if (d->screens == ENGINE_B) {
 +                sSubDeferred = 0;
 +            }
@@ -3253,7 +3254,9 @@ index 415d598..f612bcd 100644
 +                        NitroPort_Compose2DHanded(d->qStamp[qi]);
 +                    }
 +                    queuedNow = true;
-+                }
+                 }
+-                if (d->screens & ENGINE_B) {
+-                    NitroPort_Render2DTakeState(1);
 +                LightLock_Unlock(&d->qlock);
 +                if (queuedNow) {
 +                    continue;
@@ -3322,7 +3325,7 @@ index 415d598..f612bcd 100644
  /* A drawing thread on a core of its own still reading the game's display
   * state. (One on core 0, the game's, only runs while the game waits: the
   * game waiting for it as well would make it as slow as both together.) */
-@@ -2592,6 +4511,7 @@ static void WaitForReading(u64 max)
+@@ -2592,6 +4513,7 @@ static void WaitForReading(u64 max)
      u64 start = svcGetSystemTick();
  
      while (DrawersReading() && svcGetSystemTick() - start < max) {
@@ -3330,7 +3333,7 @@ index 415d598..f612bcd 100644
          svcSleepThread(100000LL);
      }
  }
-@@ -2617,16 +4537,21 @@ static bool sFrameShown = true;
+@@ -2617,16 +4539,21 @@ static bool sFrameShown = true;
   * the screens left as they were while the game went on, 2026-10-25.) */
  static bool sDrawPending = true;
  
@@ -3358,7 +3361,7 @@ index 415d598..f612bcd 100644
  }
  
  /* (the halts shown are counted in nitro_port_speed.h's, which also says
-@@ -2640,9 +4565,32 @@ static bool SpeedFrameShown(void)
+@@ -2640,9 +4567,32 @@ static bool SpeedFrameShown(void)
   * is left out (the field doesn't send its ground or buildings in it either,
   * NitroPort_FieldSceneWanted). With the geometry on its thread and the
   * remaster's display: there the scene before stays on the screen. */
@@ -3392,7 +3395,7 @@ index 415d598..f612bcd 100644
  }
  
  void NitroPort_VBlankWorkDone(void)
-@@ -2653,9 +4601,23 @@ void NitroPort_VBlankWorkDone(void)
+@@ -2653,9 +4603,23 @@ void NitroPort_VBlankWorkDone(void)
       * and its SWAP_BUFFERS are all still to come: left out whole, or not) */
      NitroPort_SpeedFrameBegins(sRemaster && sGeoThread != NULL);
      LeaveOutUnwantedScene();
@@ -3419,7 +3422,7 @@ index 415d598..f612bcd 100644
          sDrawPending = false;
      }
  }
-@@ -2668,11 +4630,14 @@ void NitroPort_VBlankWorkDone(void)
+@@ -2668,11 +4632,16 @@ void NitroPort_VBlankWorkDone(void)
  static u64 sDeadline;        /* when the current frame should be done */
  static u64 sFrameExit;       /* when the last NitroPort_OnFrame returned */
  
@@ -3430,12 +3433,14 @@ index 415d598..f612bcd 100644
  static u64 sPerfReadWaitTicks;    /* waiting for drawers to finish reading */
 +enum { PERF_WINDOW_FRAMES = 120 };
  static unsigned sPerfFrames;
++static unsigned sPerfIntervalSamples;
++static u64 sPerfIntervalMaxTicks;
 +static u64 sPerfPreviousFrame;
 +static u64 sPerfFrameIntervals[PERF_WINDOW_FRAMES];
  static u64 sPerfSoundTicks, sPerfSoundSamples;
  static u64 sPerfGpuTicks;
  static unsigned sPerfGpuScenes, sPerfGpuTriangles, sPerfGpuDroppedTriangles;
-@@ -2683,18 +4648,20 @@ static void PerfFrame(u64 enter)
+@@ -2683,18 +4652,22 @@ static void PerfFrame(u64 enter)
      double seconds, perFrame;
      u64 soundTicks, soundSamples, gpuTicks;
      unsigned gpuScenes, gpuTriangles, gpuDroppedTriangles;
@@ -3448,6 +3453,8 @@ index 415d598..f612bcd 100644
      if (sPerfStart == 0) {
          sPerfStart = now;
 +        sPerfPreviousFrame = now;
++        sPerfIntervalSamples = 0;
++        sPerfIntervalMaxTicks = 0;
          sPerfReadWaitTicks = 0;
          sPerfSoundTicks = sSoundMixTicks;
          sPerfSoundSamples = sSoundMixSamples;
@@ -3461,15 +3468,27 @@ index 415d598..f612bcd 100644
          for (i = 0; i < sDrawerCount; i++) {
              sDrawers[i].ticks = 0;
              sDrawers[i].showTicks = 0;
-@@ -2705,20 +4672,47 @@ static void PerfFrame(u64 enter)
+@@ -2705,20 +4678,65 @@ static void PerfFrame(u64 enter)
      if (sFrameExit != 0) {
          sPerfGameTicks += enter - sFrameExit;
      }
 -    sPerfFrames++;
 -    if (sPerfFrames < 120) {
-+    sPerfFrameIntervals[sPerfFrames++] = now - sPerfPreviousFrame;
-+    sPerfPreviousFrame = now;
-+    if (sPerfFrames < PERF_WINDOW_FRAMES) {
++    {
++        u64 frameDelta = now - sPerfPreviousFrame;
++        sPerfPreviousFrame = now;
++        sPerfFrames++;
++        if (frameDelta > sPerfIntervalMaxTicks) {
++            sPerfIntervalMaxTicks = frameDelta;
++        }
++        if (sPerfIntervalSamples < PERF_WINDOW_FRAMES) {
++            sPerfFrameIntervals[sPerfIntervalSamples++] = frameDelta;
++        } else {
++            sPerfFrameIntervals[(sPerfFrames - 1u) % PERF_WINDOW_FRAMES] = frameDelta;
++        }
++    }
++    /* Gate on 2.0 s wall-clock so 2x/4x fast-forward never multiplies OTel work. */
++    if ((now - sPerfStart) < (u64)SYSCLOCK_ARM11 * 2ULL) {
          return;
      }
  
@@ -3493,10 +3512,16 @@ index 415d598..f612bcd 100644
 +    win.gameReadWaitMs = (double)sPerfReadWaitTicks * perFrame;
 +    win.speedMultiplier = SpeedHalves() / 2.0;
 +    win.speedComposeEvery = NitroPort_SpeedComposeEvery();
-+    for (i = 0; i < (int)sPerfFrames; i++) {
++    for (i = 0; i < (int)sPerfIntervalSamples; i++) {
 +        gameIntervalsMs[i] = (double)sPerfFrameIntervals[i] * 1000.0 / SYSCLOCK_ARM11;
 +    }
-+    NitroOtel_HistogramCompute(&win.gameFrameIntervals, gameIntervalsMs, sPerfFrames, 0u);
++    NitroOtel_HistogramCompute(&win.gameFrameIntervals, gameIntervalsMs, sPerfIntervalSamples, 0u);
++    {
++        double trueMaxMs = (double)sPerfIntervalMaxTicks * 1000.0 / SYSCLOCK_ARM11;
++        if (trueMaxMs > win.gameFrameIntervals.maxVal) {
++            win.gameFrameIntervals.maxVal = trueMaxMs;
++        }
++    }
 +
 +    /* 2D drawers */
 +    win.drawerCount = (uint8_t)(sDrawerCount < NITRO_OTEL_MAX_DRAWERS ? sDrawerCount : NITRO_OTEL_MAX_DRAWERS);
@@ -3515,7 +3540,7 @@ index 415d598..f612bcd 100644
          if (sRemaster && (d->screens & ENGINE_A)) {
              NitroPort_Render2DChangeStats(0, &r, &v);
              registers += r;
-@@ -2732,249 +4726,236 @@ static void PerfFrame(u64 enter)
+@@ -2732,253 +4750,242 @@ static void PerfFrame(u64 enter)
              vram += v;
              unseen += NitroPort_Render2DObjTilesUnseen(1);
          }
@@ -3932,7 +3957,7 @@ index 415d598..f612bcd 100644
 +    /* Optional sampled frame-window span when requested by live debugger */
 +    {
 +        uint32_t sampleEvery = NitroPort_OtelTraceSampleEvery();
-+        if (sampleEvery > 0u && (sFrame % sampleEvery) < PERF_WINDOW_FRAMES) {
++        if (sampleEvery > 0u && (sFrame % sampleEvery) < sPerfFrames) {
 +            NitroOtelSpanRecord sp;
 +            uint64_t endNs = NitroPort_OtelNowUnixNano();
 +            uint64_t durNs = (uint64_t)(seconds * 1000000000.0);
@@ -3953,7 +3978,13 @@ index 415d598..f612bcd 100644
      sPerfStart = now;
      sPerfGameTicks = 0;
      sPerfReadWaitTicks = 0;
-@@ -3008,18 +4989,38 @@ static void NoteGameStall(u64 enter)
+     sPerfFrames = 0;
++    sPerfIntervalSamples = 0;
++    sPerfIntervalMaxTicks = 0;
+     sPerfSoundTicks = sSoundMixTicks;
+     sPerfSoundSamples = sSoundMixSamples;
+     sPerfGpuTicks = gpuTicks;
+@@ -3008,18 +5015,38 @@ static void NoteGameStall(u64 enter)
      uint32_t reads, diskReads;
      uint64_t bytes, diskBytes, fsMicros, geoMicros = NitroPort_Gx3dProducerWaitMicros();
      static u64 lastLogTicks;
@@ -4001,7 +4032,7 @@ index 415d598..f612bcd 100644
      }
      lastLogTicks = logTicks;
      lastReads = reads;
-@@ -3030,69 +5031,76 @@ static void NoteGameStall(u64 enter)
+@@ -3030,69 +5057,77 @@ static void NoteGameStall(u64 enter)
      lastGeoMicros = geoMicros;
  }
  
@@ -4112,6 +4143,7 @@ index 415d598..f612bcd 100644
 +#endif
 +#ifdef __3DS__
 +    static u32 sHwPollTick;
++    int otelVerbose = NitroPort_OtelIsVerbose();
 +    circlePosition cpad, cstick;
 +    NitroOtelInputState otelIn;
 +#endif
@@ -4124,43 +4156,45 @@ index 415d598..f612bcd 100644
      /* Every button is the game's: no button combinations of the port's
       * while playing (since 2026-10-23; they were L + R with SELECT:
       * the log on screen, B: the look, X: a wide art capture, A: the wide
-@@ -3104,7 +5112,34 @@ void NitroPort_OnFrame(void)
+@@ -3104,7 +5139,36 @@ void NitroPort_OnFrame(void)
       * repository's wideart/: the PC runner does that, from the pictures or
       * captures, docs/WIDE_ART.md. Looking for their screens a few times a
       * second, and the sharing itself, cost frames, 2026-10-20.) */
 -    Platinum_SetButtons(DsButtons(held));
 +    NitroPort_SetButtons(dsHeld, 0);
 +#ifdef __3DS__
-+    memset(&otelIn, 0, sizeof(otelIn));
-+    otelIn.source = NITRO_OTEL_INPUT_SRC_PHYSICAL;
-+    otelIn.raw3dsHeld = held;
-+    otelIn.dsHeld = dsHeld;
-+    cpad.dx = 0; cpad.dy = 0;
-+    cstick.dx = 0; cstick.dy = 0;
-+    hidCircleRead(&cpad);
-+    hidCstickRead(&cstick);
-+    otelIn.cpadX = cpad.dx;
-+    otelIn.cpadY = cpad.dy;
-+    otelIn.cstickX = cstick.dx;
-+    otelIn.cstickY = cstick.dy;
-+    otelIn.slider3d = osGet3DSliderState();
-+    otelIn.sliderValid = 1u;
-+    if ((sHwPollTick++ % 15u) == 0u) {
-+        u8 vol = 0, shell = 1;
-+        if (R_SUCCEEDED(HIDUSER_GetSoundVolume(&vol))) {
-+            otelIn.volumeLevel = vol;
-+            otelIn.volumeValid = 1u;
-+        }
-+        if (sPtmuReady && R_SUCCEEDED(PTMU_GetShellState(&shell))) {
-+            otelIn.lidClosed = shell ? 0u : 1u;
-+            otelIn.lidValid = 1u;
++    if (otelVerbose) {
++        memset(&otelIn, 0, sizeof(otelIn));
++        otelIn.source = NITRO_OTEL_INPUT_SRC_PHYSICAL;
++        otelIn.raw3dsHeld = held;
++        otelIn.dsHeld = dsHeld;
++        cpad.dx = 0; cpad.dy = 0;
++        cstick.dx = 0; cstick.dy = 0;
++        hidCircleRead(&cpad);
++        hidCstickRead(&cstick);
++        otelIn.cpadX = cpad.dx;
++        otelIn.cpadY = cpad.dy;
++        otelIn.cstickX = cstick.dx;
++        otelIn.cstickY = cstick.dy;
++        otelIn.slider3d = osGet3DSliderState();
++        otelIn.sliderValid = 1u;
++        if ((sHwPollTick++ % 15u) == 0u) {
++            u8 vol = 0, shell = 1;
++            if (R_SUCCEEDED(HIDUSER_GetSoundVolume(&vol))) {
++                otelIn.volumeLevel = vol;
++                otelIn.volumeValid = 1u;
++            }
++            if (sPtmuReady && R_SUCCEEDED(PTMU_GetShellState(&shell))) {
++                otelIn.lidClosed = shell ? 0u : 1u;
++                otelIn.lidValid = 1u;
++            }
 +        }
 +    }
 +#endif
      if (sRemaster && (NitroPort_LowerMenuOn() || NitroPort_LowerMenuKeptShown()) && NitroPort_ComposeLowerMenuShown()) {
          /* The lower screen as the menu (nitro_port_lowermenu.h), as it's
           * shown (not while the compositor shows the DS's screen instead):
-@@ -3115,29 +5150,124 @@ void NitroPort_OnFrame(void)
+@@ -3115,29 +5179,126 @@ void NitroPort_OnFrame(void)
  
          if (held & KEY_TOUCH) {
              hidTouchRead(&touch);
@@ -4228,7 +4262,9 @@ index 415d598..f612bcd 100644
 +        NitroPort_SetTouch(0, 0, 0);
 +    }
 +#ifdef __3DS__
-+    NitroPort_OtelRecordInput(&otelIn);
++    if (otelVerbose) {
++        NitroPort_OtelRecordInput(&otelIn);
+     }
 +#endif
 +
 +}
@@ -4247,7 +4283,7 @@ index 415d598..f612bcd 100644
 +     * V-blank, as on the DS */
 +    if (sRemaster) {
 +        CaptureWaitDone();
-     }
++    }
 +    /* The remaster's wider view only while the 3D is on the upper screen
 +     * (the intro has it on the lower one): from the next command on. */
 +    if (sRemaster && sCompose.wide) {
@@ -4291,7 +4327,7 @@ index 415d598..f612bcd 100644
  
      if (sFrame % 60 == 0) {
          Status("Running: frame %lu", sFrame);
-@@ -3161,29 +5291,48 @@ void NitroPort_OnFrame(void)
+@@ -3161,29 +5322,48 @@ void NitroPort_OnFrame(void)
      }
  
      sFrameShown = SpeedFrameShown();
@@ -4354,7 +4390,7 @@ index 415d598..f612bcd 100644
          /* Half a frame or more to go until the V-blank. */
          bool early = sDeadline == 0 || (ahead && sDeadline - now >= FRAME_TICKS / 2);
  
-@@ -3192,13 +5341,13 @@ void NitroPort_OnFrame(void)
+@@ -3192,13 +5372,13 @@ void NitroPort_OnFrame(void)
                  gfxFlushBuffers();
                  gfxSwapBuffers();
              }
@@ -4370,7 +4406,7 @@ index 415d598..f612bcd 100644
              /* Drawn after the V-blank work (NitroPort_VBlankWorkDone); and
               * a 3D image that came out since is shown a frame sooner when
               * there's time for it before the V-blank. With little time
-@@ -3217,16 +5366,23 @@ void NitroPort_OnFrame(void)
+@@ -3217,16 +5397,23 @@ void NitroPort_OnFrame(void)
              u64 waitStart = svcGetSystemTick();
  
              gspWaitForVBlank();
@@ -4397,7 +4433,7 @@ index 415d598..f612bcd 100644
      }
  
      /* The game changes the display as soon as this returns (its V-blank
-@@ -3252,8 +5408,20 @@ void NitroPort_OnFrame(void)
+@@ -3252,8 +5439,20 @@ void NitroPort_OnFrame(void)
      PerfFrame(enter);
      sFrameExit = svcGetSystemTick();
      if (TicksMs(sFrameExit - enter) > STALL_PORT_MS) {
@@ -4420,7 +4456,7 @@ index 415d598..f612bcd 100644
          sFrameExit = svcGetSystemTick();
      }
  }
-@@ -3261,41 +5429,35 @@ void NitroPort_OnFrame(void)
+@@ -3261,41 +5460,35 @@ void NitroPort_OnFrame(void)
  /* ------------------------------------------------------------- starting */
  
  /* The console's profile stands in for the DS's user settings. */
@@ -4487,7 +4523,7 @@ index 415d598..f612bcd 100644
  }
  
  /* Wait for a request to quit, watching that frames keep coming. */
-@@ -3357,6 +5519,21 @@ static void Watch(void)
+@@ -3357,6 +5550,21 @@ static void Watch(void)
                            "It's probably waiting for a part of the port that isn't done yet: "
                            "see the lines above. Close it from the HOME menu.", lastFrame == 0 ? 60 : 5, lastFrame);
              Status("Stuck at frame %lu (see the log)", lastFrame);
@@ -4509,7 +4545,7 @@ index 415d598..f612bcd 100644
          }
          if (sWatchdogHasHome && !aptMainLoop()) {
              break;
-@@ -3364,14 +5541,280 @@ static void Watch(void)
+@@ -3364,14 +5572,295 @@ static void Watch(void)
      }
  }
  
@@ -4619,12 +4655,23 @@ index 415d598..f612bcd 100644
 +        if (__atomic_load_n(&sResidentPakStopping, __ATOMIC_ACQUIRE)) {
 +            return;
 +        }
++        while (__atomic_load_n(&sSuspended, __ATOMIC_ACQUIRE) &&
++               !__atomic_load_n(&sResidentPakStopping, __ATOMIC_ACQUIRE)) {
++            svcSleepThread(50000000LL);
++        }
++        if (__atomic_load_n(&sResidentPakStopping, __ATOMIC_ACQUIRE)) {
++            return;
++        }
 +        /* 1. Active audio stream -> RAM (uses its own lock-free sFillFile
 +         * handle; never backs off on the stream's own reads). */
 +        if (__atomic_exchange_n(&sKeepWanted, 0, __ATOMIC_ACQ_REL)) {
 +            for (;;) {
 +                if (__atomic_load_n(&sResidentPakStopping, __ATOMIC_ACQUIRE)) {
 +                    return;
++                }
++                if (__atomic_load_n(&sSuspended, __ATOMIC_ACQUIRE)) {
++                    svcSleepThread(50000000LL);
++                    continue;
 +                }
 +                u32 otherRead = __atomic_load_n(&sResidentPakOtherRead, __ATOMIC_RELAXED);
 +                u32 now = (u32)svcGetSystemTick();
@@ -4664,6 +4711,10 @@ index 415d598..f612bcd 100644
 +            for (;;) {
 +                if (__atomic_load_n(&sResidentPakStopping, __ATOMIC_ACQUIRE)) {
 +                    return;
++                }
++                if (__atomic_load_n(&sSuspended, __ATOMIC_ACQUIRE)) {
++                    svcSleepThread(50000000LL);
++                    continue;
 +                }
 +                if (__atomic_load_n(&sKeepWanted, __ATOMIC_ACQUIRE) ||
 +                    __atomic_load_n(&sPrefetchWanted, __ATOMIC_ACQUIRE)) {
@@ -4792,7 +4843,7 @@ index 415d598..f612bcd 100644
      gfxInitDefault();
      gfxSetScreenFormat(GFX_TOP, GSP_RGB565_OES);
      gfxSetScreenFormat(GFX_BOTTOM, GSP_RGB565_OES);
-@@ -3379,33 +5822,46 @@ int main(int argc, char **argv)
+@@ -3379,33 +5868,46 @@ int main(int argc, char **argv)
      MakeColorTable();
      LightEvent_Init(&sQuit, RESET_ONESHOT);
      CatchCrashes();
@@ -4854,7 +4905,7 @@ index 415d598..f612bcd 100644
              {
                  /* More of the data pack kept in memory on a New 3DS (its
                   * larger memory), and the field's small files read into
-@@ -3421,12 +5877,36 @@ int main(int argc, char **argv)
+@@ -3421,12 +5923,36 @@ int main(int argc, char **argv)
                  NitroPort_Log("[perf] data pack: %u MB kept in memory at most; the field's small files read ahead (%lu KB, %.0f ms)",
                                isNew3ds ? 16u : 4u, (unsigned long)kb, TicksMs(svcGetSystemTick() - warmStart));
              }
@@ -4892,7 +4943,7 @@ index 415d598..f612bcd 100644
                  /* read ahead, before the game starts (not while a screen
                   * waits for its picture) */
                  u64 start = svcGetSystemTick();
-@@ -3435,8 +5915,13 @@ int main(int argc, char **argv)
+@@ -3435,8 +5961,13 @@ int main(int argc, char **argv)
                  NitroPort_Log("[wide art] %d read ahead in %.0f ms", read,
                                (double)(svcGetSystemTick() - start) * 1000.0 / SYSCLOCK_ARM11);
              }
@@ -4907,7 +4958,7 @@ index 415d598..f612bcd 100644
              StartDrawers(priority, isNew3ds);
              StartMapDrawer(priority, isNew3ds);
              if (sDrawerCount == 2) {
-@@ -3447,14 +5932,22 @@ int main(int argc, char **argv)
+@@ -3447,14 +5978,22 @@ int main(int argc, char **argv)
                                sDrawerCount == 1 ? "both screens on core 0" : "no thread!");
              }
          }
@@ -4932,7 +4983,7 @@ index 415d598..f612bcd 100644
              Status("Running");
              /* A step above the game's threads, so the watch below runs even
               * if the game never stops to wait. */
-@@ -3463,37 +5956,56 @@ int main(int argc, char **argv)
+@@ -3463,37 +6002,56 @@ int main(int argc, char **argv)
          }
      }
  
@@ -4940,7 +4991,7 @@ index 415d598..f612bcd 100644
 -    StopLogThread();   /* (from here, each line into the file at once) */
 +    /* Closing: each step logged (a close that hangs shows where).
 +     * Feature 12: order and relaunch gate match soft_reset_shutdown. */
-+    NitroPort_OtelEmergencyFlush();   /* (from here, each record into telemetry.otel.jsonl at once) */
++    NitroPort_OtelStopWriterThread(); /* (stop background writer cleanly; final fsync in OtelShutdown) */
      __atomic_store_n(&sQuitting, true, __ATOMIC_SEQ_CST);
      __atomic_store_n(&sSuspended, true, __ATOMIC_SEQ_CST);
      {

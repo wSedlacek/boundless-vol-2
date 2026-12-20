@@ -1,6 +1,6 @@
 diff --git a/include/system/linkroom_game.h b/include/system/linkroom_game.h
 new file mode 100644
-index 0000000000..79a22a4263
+index 0000000..79a22a4
 --- /dev/null
 +++ b/include/system/linkroom_game.h
 @@ -0,0 +1,22 @@
@@ -28,7 +28,7 @@ index 0000000000..79a22a4263
 +#endif /* POKEBW2_SYSTEM_LINKROOM_GAME_H */
 diff --git a/include/system/livesync_game.h b/include/system/livesync_game.h
 new file mode 100644
-index 0000000000..b836745b70
+index 0000000..b836745
 --- /dev/null
 +++ b/include/system/livesync_game.h
 @@ -0,0 +1,69 @@
@@ -102,7 +102,7 @@ index 0000000000..b836745b70
 +
 +#endif // POKEBW2_SYSTEM_LIVESYNC_GAME_H
 diff --git a/include/wifi/game_sync/game_sync.h b/include/wifi/game_sync/game_sync.h
-index b3fc41df8a..d606ca8489 100644
+index b3fc41d..d606ca8 100644
 --- a/include/wifi/game_sync/game_sync.h
 +++ b/include/wifi/game_sync/game_sync.h
 @@ -73,6 +73,10 @@ typedef struct {
@@ -117,7 +117,7 @@ index b3fc41df8a..d606ca8489 100644
  
  // PDW_ACCOUNT_PROC_FUNCTIONS's parameter, from the start menu's Game Sync settings
 diff --git a/src/app/box/box_main.c b/src/app/box/box_main.c
-index 5a8c659bd8..a2e8cb7864 100644
+index 5a8c659..a2e8cb7 100644
 --- a/src/app/box/box_main.c
 +++ b/src/app/box/box_main.c
 @@ -900,6 +900,12 @@ BoxPkm *Box2Main_GetBoxPkm(Box2SystemWork *syswk, u32 tray, u32 pos) {
@@ -160,7 +160,7 @@ index 5a8c659bd8..a2e8cb7864 100644
          }
      }
 diff --git a/src/app/c_gear/c_gear.c b/src/app/c_gear/c_gear.c
-index 055a649c3c..79464dc80a 100644
+index 055a649..79464dc 100644
 --- a/src/app/c_gear/c_gear.c
 +++ b/src/app/c_gear/c_gear.c
 @@ -733,6 +733,21 @@ static void CGearSw_SetLampPattern(CGearSw *work, int pattern, int lamp, BOOL in
@@ -186,7 +186,7 @@ index 055a649c3c..79464dc80a 100644
          CGearSw_TryLampPattern(work, 0, 6, slow, pattern, lamp);
          if (!(busy & 4)) {
 diff --git a/src/app/config/config_panel.c b/src/app/config/config_panel.c
-index 15756887da..2879be60ba 100644
+index 1575688..2879be6 100644
 --- a/src/app/config/config_panel.c
 +++ b/src/app/config/config_panel.c
 @@ -325,6 +325,13 @@ typedef struct {
@@ -419,7 +419,7 @@ index 15756887da..2879be60ba 100644
              BOOL stream;
              s32 wait;
 diff --git a/src/battle/battle_event_battle_return.c b/src/battle/battle_event_battle_return.c
-index aa715fe7c1..bdfe1a5731 100644
+index aa715fe..bdfe1a5 100644
 --- a/src/battle/battle_event_battle_return.c
 +++ b/src/battle/battle_event_battle_return.c
 @@ -295,11 +295,27 @@ static BOOL EventBattleReturn_Main(GameProc *proc, u32 *state, void *param, void
@@ -451,7 +451,7 @@ index aa715fe7c1..bdfe1a5731 100644
          break;
      case STEP_CHECK_EVOLUTIONS:
 diff --git a/src/battle/battle_main.c b/src/battle/battle_main.c
-index 1b33caf839..ef7ea675d7 100644
+index 1b33caf..ef7ea67 100644
 --- a/src/battle/battle_main.c
 +++ b/src/battle/battle_main.c
 @@ -200,6 +200,12 @@ BOOL BattleMain_ProcInit(GameProc *proc, u32 *state, void *param, void *work) {
@@ -507,7 +507,7 @@ index 1b33caf839..ef7ea675d7 100644
              BattleField_Delete(mainModule->field);
              mainModule->field = NULL;
 diff --git a/src/battle/client/client.c b/src/battle/client/client.c
-index c80c670f41..4f981c7559 100644
+index c80c670..4f981c7 100644
 --- a/src/battle/client/client.c
 +++ b/src/battle/client/client.c
 @@ -3302,7 +3302,17 @@ static void selectItemWork_Init(BattleClient *client) {
@@ -624,7 +624,7 @@ index c80c670f41..4f981c7559 100644
          BattleMon_ReloadSrcData(mon);
          BattleMon_IsHp41(mon);
 diff --git a/src/battle/server/server.c b/src/battle/server/server.c
-index 71b9a64011..69287e042a 100644
+index 71b9a64..69287e0 100644
 --- a/src/battle/server/server.c
 +++ b/src/battle/server/server.c
 @@ -274,6 +274,12 @@ BOOL BattleServer_ProcSelectAction(BattleServer *server, int *seq) {
@@ -675,7 +675,7 @@ index 71b9a64011..69287e042a 100644
          }
      }
 diff --git a/src/battle/view/view_multi_cell_sprite.c b/src/battle/view/view_multi_cell_sprite.c
-index d9f2777ae6..71d79952fb 100644
+index d9f2777..71d7995 100644
 --- a/src/battle/view/view_multi_cell_sprite.c
 +++ b/src/battle/view/view_multi_cell_sprite.c
 @@ -285,6 +285,12 @@ void BattleViewMultiCellSprite_Delete(BattleViewMultiCellSprite *work) {
@@ -733,7 +733,7 @@ index d9f2777ae6..71d79952fb 100644
          GFL_HeapFree(GFL_TCBGetData(work->entries[index].idleTask));
          GFL_TCBRemove(work->entries[index].idleTask);
 diff --git a/src/battle/view/view_upper_screen.c b/src/battle/view/view_upper_screen.c
-index c5897350d0..dfdf78e2ad 100644
+index c589735..dfdf78e 100644
 --- a/src/battle/view/view_upper_screen.c
 +++ b/src/battle/view/view_upper_screen.c
 @@ -2283,13 +2283,26 @@ static BOOL BattleViewUpperScreen_MoveEffectProc(s32 *seq, void *arg) {
@@ -765,7 +765,7 @@ index c5897350d0..dfdf78e2ad 100644
              (*seq)++;
          }
 diff --git a/src/communication/communication_field_trade.c b/src/communication/communication_field_trade.c
-index f5115d562e..a450b54c2a 100644
+index f5115d5..a450b54 100644
 --- a/src/communication/communication_field_trade.c
 +++ b/src/communication/communication_field_trade.c
 @@ -226,6 +226,12 @@ GameEventReturnCode EventFieldTrade_Callback(GameEvent *event, u32 *state, void
@@ -782,7 +782,7 @@ index f5115d562e..a450b54c2a 100644
          break;
      case FIELD_TRADE_STEP_CHECK_EVOLUTION:
 diff --git a/src/demo/egg/egg_demo.c b/src/demo/egg/egg_demo.c
-index 788cdca968..8517e6f413 100644
+index 788cdca..8517e6f 100644
 --- a/src/demo/egg/egg_demo.c
 +++ b/src/demo/egg/egg_demo.c
 @@ -273,6 +273,12 @@ static BOOL EggDemo_Main(GameProc *proc, u32 *state, void *param, void *data) {
@@ -799,7 +799,7 @@ index 788cdca968..8517e6f413 100644
          PokemonDex_RegistPkm(pokedex, demoParam->pkm);
          addPkmToDex(pokedex, demoParam->pkm);
 diff --git a/src/demo/evolution/evolution_demo.c b/src/demo/evolution/evolution_demo.c
-index 955fd5cde2..d86eb227dc 100644
+index 955fd5c..d86eb22 100644
 --- a/src/demo/evolution/evolution_demo.c
 +++ b/src/demo/evolution/evolution_demo.c
 @@ -449,7 +449,16 @@ static BOOL EvolutionDemo_Main(GameProc *proc, u32 *state, void *param, void *da
@@ -820,7 +820,7 @@ index 955fd5cde2..d86eb227dc 100644
              pokedex = GameData_GetPokedex(demoParam->gameData);
              PokemonDex_RegistPkm(pokedex, work->pkm);
 diff --git a/src/demo/hall_of_fame/hall_of_fame_demo.c b/src/demo/hall_of_fame/hall_of_fame_demo.c
-index b729070c8d..68825c52a6 100644
+index b729070..68825c5 100644
 --- a/src/demo/hall_of_fame/hall_of_fame_demo.c
 +++ b/src/demo/hall_of_fame/hall_of_fame_demo.c
 @@ -24,6 +24,12 @@ static BOOL HallOfFameDemo_Init(GameProc *proc, u32 *state, void *param, void *d
@@ -837,7 +837,7 @@ index b729070c8d..68825c52a6 100644
  }
  
 diff --git a/src/demo/title/title_start_menu.c b/src/demo/title/title_start_menu.c
-index 4c9e5acd5b..5a0a4588b1 100644
+index 4c9e5ac..5a0a458 100644
 --- a/src/demo/title/title_start_menu.c
 +++ b/src/demo/title/title_start_menu.c
 @@ -1522,10 +1522,15 @@ static void StartMenu_InitItems(StartMenuWork *work) {
@@ -857,7 +857,7 @@ index 4c9e5acd5b..5a0a4588b1 100644
      *(work->items + n + 1) = ITEM_MICROPHONE_TEST;
      n += 2;
 diff --git a/src/field/map/map.c b/src/field/map/map.c
-index 7c97bb6c92..8b7ae03d2f 100644
+index 7c97bb6..8b7ae03 100644
 --- a/src/field/map/map.c
 +++ b/src/field/map/map.c
 @@ -75,6 +75,7 @@
@@ -898,7 +898,7 @@ index 7c97bb6c92..8b7ae03d2f 100644
  
  void Field_SwapCameraBoundaries(Field *field, u32 zoneId) {
 diff --git a/src/field/map/map_zone_change.c b/src/field/map/map_zone_change.c
-index a818454317..38c4c62d26 100644
+index a818454..38c4c62 100644
 --- a/src/field/map/map_zone_change.c
 +++ b/src/field/map/map_zone_change.c
 @@ -30,30 +30,60 @@ void ZoneChange_OnMapChange(GameData *gameData, u16 zoneId) {
@@ -963,7 +963,7 @@ index a818454317..38c4c62d26 100644
  
  void ZoneChange_OnGameStart(GameData *gameData, u16 zoneId) {
 diff --git a/src/field/script/script_system.c b/src/field/script/script_system.c
-index ad25fcc475..8e6f63a855 100644
+index ad25fcc..8e6f63a 100644
 --- a/src/field/script/script_system.c
 +++ b/src/field/script/script_system.c
 @@ -552,6 +552,12 @@ VM *FieldScript_CreateVM(HeapID heapId, ScriptWork *work, u16 zoneId, u16 script
@@ -980,7 +980,7 @@ index ad25fcc475..8e6f63a855 100644
      args.work = work;
      env = CreateFieldScriptEnv(&args, heapId);
 diff --git a/src/gfl/task/task_proc_system.c b/src/gfl/task/task_proc_system.c
-index c83e07eb2f..9e622d7fe0 100644
+index c83e07e..9e622d7 100644
 --- a/src/gfl/task/task_proc_system.c
 +++ b/src/gfl/task/task_proc_system.c
 @@ -190,10 +190,22 @@ static GameProc *GFL_ProcCreate(s32 overlayId, const GameProcFunctions *function
@@ -1007,7 +1007,7 @@ index c83e07eb2f..9e622d7fe0 100644
  }
  
 diff --git a/src/move_effect/move_effect_battle_view_effect_vm.c b/src/move_effect/move_effect_battle_view_effect_vm.c
-index 6dadc71a0d..b032127ee4 100644
+index 6dadc71..b032127 100644
 --- a/src/move_effect/move_effect_battle_view_effect_vm.c
 +++ b/src/move_effect/move_effect_battle_view_effect_vm.c
 @@ -694,12 +694,24 @@ void BattleViewEffectVM_Start(VM *vm, u32 attacker, u32 defender, u16 move, Batt
@@ -1036,7 +1036,7 @@ index 6dadc71a0d..b032127ee4 100644
          GFL_HeapFree(work->script);
          work->script = NULL;
 diff --git a/src/pml/pml_pokemon_party.c b/src/pml/pml_pokemon_party.c
-index 540e346a20..c2c6be65bb 100644
+index 540e346..c2c6be6 100644
 --- a/src/pml/pml_pokemon_party.c
 +++ b/src/pml/pml_pokemon_party.c
 @@ -49,17 +49,39 @@ BOOL PokemonParty_AddPkm(PokemonParty *party, PartyPkm *pkm) {
@@ -1080,7 +1080,7 @@ index 540e346a20..c2c6be65bb 100644
  }
  
 diff --git a/src/pml/pml_pokemon_recover.c b/src/pml/pml_pokemon_recover.c
-index 007a557b4e..7be74952f8 100644
+index 007a557..7be7495 100644
 --- a/src/pml/pml_pokemon_recover.c
 +++ b/src/pml/pml_pokemon_recover.c
 @@ -75,4 +75,10 @@ void PokemonParty_RecoverAll(PokemonParty *party) {
@@ -1095,7 +1095,7 @@ index 007a557b4e..7be74952f8 100644
 +#endif
  }
 diff --git a/src/pml/pml_pokemon_tool.c b/src/pml/pml_pokemon_tool.c
-index 2beaea4836..90e0d94ea5 100644
+index 2beaea4..90e0d94 100644
 --- a/src/pml/pml_pokemon_tool.c
 +++ b/src/pml/pml_pokemon_tool.c
 @@ -813,7 +813,14 @@ static void PML_UtilPkmSetDefaultMoves(BoxPkm *pkm) {
@@ -1131,7 +1131,7 @@ index 2beaea4836..90e0d94ea5 100644
  
  // PML_PkmLearnMove for the move tutors
 diff --git a/src/system/game/game_event_work.c b/src/system/game/game_event_work.c
-index 0fa595c696..825f1ea50b 100644
+index 0fa595c..825f1ea 100644
 --- a/src/system/game/game_event_work.c
 +++ b/src/system/game/game_event_work.c
 @@ -33,7 +33,16 @@ void EventWork_FlagSet(EventWork *eventWork, u16 flag) {
@@ -1171,7 +1171,7 @@ index 0fa595c696..825f1ea50b 100644
  }
  
 diff --git a/src/system/game/game_system.c b/src/system/game/game_system.c
-index 35c3b57126..58f8efa939 100644
+index 35c3b57..58f8efa 100644
 --- a/src/system/game/game_system.c
 +++ b/src/system/game/game_system.c
 @@ -170,6 +170,12 @@ static BOOL GameSystem_Init(GameProc *proc, u32 *state, void *param, void *work)
@@ -1220,7 +1220,7 @@ index 35c3b57126..58f8efa939 100644
  static BOOL GSYS_CanBootGameComm(GameSystem *gsys) {
 diff --git a/src/system/linkroom_game.c b/src/system/linkroom_game.c
 new file mode 100644
-index 0000000000..d3e0d8ec14
+index 0000000..d3e0d8e
 --- /dev/null
 +++ b/src/system/linkroom_game.c
 @@ -0,0 +1,430 @@
@@ -1656,7 +1656,7 @@ index 0000000000..d3e0d8ec14
 +#endif /* SDK_PORT_3DS */
 diff --git a/src/system/livesync_game.c b/src/system/livesync_game.c
 new file mode 100644
-index 0000000000..22cf8c5fd0
+index 0000000..d5ad70e
 --- /dev/null
 +++ b/src/system/livesync_game.c
 @@ -0,0 +1,2484 @@
@@ -3263,7 +3263,7 @@ index 0000000000..22cf8c5fd0
 +
 +void LiveSyncGame_OnFrame(GameSystem *gsys) {
 +    NitroPort_LiveSyncPollGame();
-+    if (gsys != NULL) {
++    if (gsys != NULL && NitroPort_OtelIsVerbose()) {
 +        GameData *gdPos = GSYS_GetGameData(gsys);
 +        PlayerState *psPos = gdPos != NULL ? GameData_GetPlayerState(gdPos) : NULL;
 +        if (psPos != NULL) {
@@ -3288,7 +3288,7 @@ index 0000000000..22cf8c5fd0
 +                rp != NULL ? rp->positionSide : 0);
 +        }
 +    }
-+    if (gsys != NULL && ++sOtelFrameCounter >= 15u) {
++    if (gsys != NULL && ++sOtelFrameCounter >= (NitroPort_OtelIsVerbose() ? 15u : 60u)) {
 +        sOtelFrameCounter = 0;
 +        ls_push_otel_game_context(gsys);
 +    }
@@ -4145,7 +4145,7 @@ index 0000000000..22cf8c5fd0
 +
 +#endif // SDK_PORT_3DS
 diff --git a/src/system/net/net_game_sync_settings_proc.c b/src/system/net/net_game_sync_settings_proc.c
-index 73be601658..7daad8fbc8 100644
+index 73be601..7daad8f 100644
 --- a/src/system/net/net_game_sync_settings_proc.c
 +++ b/src/system/net/net_game_sync_settings_proc.c
 @@ -9,6 +9,9 @@
@@ -4226,7 +4226,7 @@ index 73be601658..7daad8fbc8 100644
      return TRUE;
  }
 diff --git a/src/system/player/player_medal_box.c b/src/system/player/player_medal_box.c
-index 7ada8e71a0..8c9bbfe7d0 100644
+index 7ada8e7..8c9bbfe 100644
 --- a/src/system/player/player_medal_box.c
 +++ b/src/system/player/player_medal_box.c
 @@ -47,6 +47,12 @@ u8 MedalBox_GetMedalStatus(MedalBox *box, u16 medal) {
@@ -4256,7 +4256,7 @@ index 7ada8e71a0..8c9bbfe7d0 100644
  
  void MedalBox_DiscoverInitialMedal(MedalBox *box, u16 medal, u8 year, u8 month, u8 day) {
 diff --git a/src/system/save_data/save_data_bag.c b/src/system/save_data/save_data_bag.c
-index 0ba413e974..e0ea4514fd 100644
+index 0ba413e..e0ea451 100644
 --- a/src/system/save_data/save_data_bag.c
 +++ b/src/system/save_data/save_data_bag.c
 @@ -832,6 +832,10 @@ static BagItem *BagSave_AddItemCore(BagSave *bag, u32 item, int count) {
@@ -4297,7 +4297,7 @@ index 0ba413e974..e0ea4514fd 100644
  }
  
 diff --git a/src/system/save_data/save_data_box.c b/src/system/save_data/save_data_box.c
-index 66acd6163a..284d619297 100644
+index 66acd61..284d619 100644
 --- a/src/system/save_data/save_data_box.c
 +++ b/src/system/save_data/save_data_box.c
 @@ -114,6 +114,12 @@ BOOL BoxSaveAccessor_InsertPkmCore(BoxSaveAccessor *boxes, u32 trayNumber, BoxPk
@@ -4341,7 +4341,7 @@ index 66acd6163a..284d619297 100644
  
  void BoxSaveAccessor_ClearPkm(BoxSaveAccessor *boxes, u32 trayNumber, u32 pos) {
 diff --git a/src/system/save_data/save_data_misc.c b/src/system/save_data/save_data_misc.c
-index 6f99324531..d6f9055125 100644
+index 6f99324..d6f9055 100644
 --- a/src/system/save_data/save_data_misc.c
 +++ b/src/system/save_data/save_data_misc.c
 @@ -127,4 +127,10 @@ u8 getHollowNumber(RivalDataSave *save) {
@@ -4356,7 +4356,7 @@ index 6f99324531..d6f9055125 100644
 +#endif
  }
 diff --git a/src/system/save_data/save_data_pokedex.c b/src/system/save_data/save_data_pokedex.c
-index 797148e909..fed4bf84d1 100644
+index 797148e..fed4bf8 100644
 --- a/src/system/save_data/save_data_pokedex.c
 +++ b/src/system/save_data/save_data_pokedex.c
 @@ -508,7 +508,14 @@ u16 PokemonDex_GetCaughtNoUnova(PokemonDexSave *pokedex, HeapID heapId) {
@@ -4376,7 +4376,7 @@ index 797148e909..fed4bf84d1 100644
      u32 personality;
      u32 sex;
 diff --git a/src/system/save_data/save_data_save_control.c b/src/system/save_data/save_data_save_control.c
-index e9e7d74467..af9f6fba34 100644
+index e9e7d74..af9f6fb 100644
 --- a/src/system/save_data/save_data_save_control.c
 +++ b/src/system/save_data/save_data_save_control.c
 @@ -211,6 +211,12 @@ u32 SaveControl_ContinueSave(SaveControl *save) {
@@ -4393,7 +4393,7 @@ index e9e7d74467..af9f6fba34 100644
      return result;
  }
 diff --git a/src/system/ui/ui_key_info.c b/src/system/ui/ui_key_info.c
-index dd5809f109..8adec2d1a2 100644
+index dd5809f..8adec2d 100644
 --- a/src/system/ui/ui_key_info.c
 +++ b/src/system/ui/ui_key_info.c
 @@ -77,6 +77,12 @@ void SetGameDifficulty(KeyInfoSave *keyInfo, u32 difficulty) {
@@ -4410,7 +4410,7 @@ index dd5809f109..8adec2d1a2 100644
  
  u32 GetGameDifficulty(KeyInfoSave *keyInfo) {
 diff --git a/src/wifi/game_sync/game_sync_menu.c b/src/wifi/game_sync/game_sync_menu.c
-index 9a05a6d1d3..d0dc81ee14 100644
+index 9a05a6d..d0dc81e 100644
 --- a/src/wifi/game_sync/game_sync_menu.c
 +++ b/src/wifi/game_sync/game_sync_menu.c
 @@ -357,7 +357,7 @@ static void GameSyncMenu_StateFadeOut(GameSyncMenuWork *work) {

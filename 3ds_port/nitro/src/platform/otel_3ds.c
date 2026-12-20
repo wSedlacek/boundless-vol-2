@@ -25,10 +25,12 @@
 
 #define OTEL_LOG_RING_CAP    512u
 #define OTEL_SPAN_RING_CAP   256u
-#define OTEL_DRAIN_LOGS_MAX  32u
-#define OTEL_DRAIN_SPANS_MAX 16u
+/* Keep batches comfortably inside OTEL_SERIAL_BUF_CAP (~1.8 KB/log in-game)
+ * so we never overflow into expensive 1-by-1 full-envelope fallback writes. */
+#define OTEL_DRAIN_LOGS_MAX  12u
+#define OTEL_DRAIN_SPANS_MAX 8u
 #define OTEL_SERIAL_BUF_CAP  (48u * 1024u)
-#define OTEL_FILE_IO_BUF_CAP (16u * 1024u)
+#define OTEL_FILE_IO_BUF_CAP (64u * 1024u)
 #define OTEL_SCOPE_THREADS   12
 #define OTEL_SCOPE_DEPTH     8
 #define OTEL_THREAD_NAME_SLOTS 16
@@ -62,13 +64,15 @@ static LightEvent sWake;
 static Thread sWriterThread;
 static volatile int sWriterRunning;
 static volatile int sDirect = 1;
+static volatile int sSuspended;
 static volatile int sWakePending;
 static volatile int sActiveScopes;
 static FILE *sFile;
 static char sFilePath[280];
 static char sFileIoBuf[OTEL_FILE_IO_BUF_CAP];
 static u64 sLastFlushTick;
-static u64 sLastFsyncTick;
+static u64 sLastSdMetricsTick;
+static volatile uint32_t sSdMetricsTargetSeq;
 
 static volatile uint32_t sClockSeq;
 static volatile int sUtcSynced;
@@ -274,12 +278,75 @@ static int buf_write_cb(void *ctx, const char *data, size_t len)
 
 /* ------------------------------------------------- Batched SD OTLP writer */
 
-static void sd_drain_pending(int forceSync)
+enum {
+    SD_DRAIN_BG    = 0, /* background writer: abort immediately on suspend or active SD reads, no fsync */
+    SD_DRAIN_FLUSH = 1, /* explicit flush / normal shutdown step: drain + fflush, no per-line fsync */
+    SD_DRAIN_SYNC  = 2  /* final shutdown or crash emergency flush: drain + fflush + fsync */
+};
+
+static int sd_write_logs_batched(const NitroOtelResource *res, const NitroOtelContext *ctx,
+                                 const NitroOtelLogRecord *logs, size_t count)
+{
+    size_t pos = 0;
+    int wrote = 0;
+    while (pos < count) {
+        size_t chunk = count - pos;
+        for (;;) {
+            BufWriter bw = { sSerialBuf, 0, sizeof(sSerialBuf), 0 };
+            if (NitroOtel_WriteLogsJson(buf_write_cb, &bw, res, ctx, &logs[pos], chunk) == 0 && !bw.overflow) {
+                bw.buf[bw.len++] = '\n';
+                fwrite(bw.buf, 1, bw.len, sFile);
+                wrote = 1;
+                break;
+            }
+            if (chunk <= 1u) {
+                break;
+            }
+            chunk /= 2u;
+        }
+        pos += chunk;
+    }
+    return wrote;
+}
+
+static int sd_write_spans_batched(const NitroOtelResource *res, const NitroOtelContext *ctx,
+                                  const NitroOtelSpanRecord *spans, size_t count)
+{
+    size_t pos = 0;
+    int wrote = 0;
+    while (pos < count) {
+        size_t chunk = count - pos;
+        for (;;) {
+            BufWriter bw = { sSerialBuf, 0, sizeof(sSerialBuf), 0 };
+            if (NitroOtel_WriteSpansJson(buf_write_cb, &bw, res, ctx, &spans[pos], chunk) == 0 && !bw.overflow) {
+                bw.buf[bw.len++] = '\n';
+                fwrite(bw.buf, 1, bw.len, sFile);
+                wrote = 1;
+                break;
+            }
+            if (chunk <= 1u) {
+                break;
+            }
+            chunk /= 2u;
+        }
+        pos += chunk;
+    }
+    return wrote;
+}
+
+static void sd_drain_pending(int mode)
 {
     u64 t0;
     int wroteAny = 0;
+    int chunks = 0;
+    NitroOtelQuietCheckFn quietFn = (mode == SD_DRAIN_BG)
+                                    ? __atomic_load_n(&sQuietFn, __ATOMIC_ACQUIRE)
+                                    : NULL;
 
     if (sFile == NULL) {
+        return;
+    }
+    if (mode == SD_DRAIN_BG && __atomic_load_n(&sSuspended, __ATOMIC_ACQUIRE)) {
         return;
     }
     t0 = svcGetSystemTick();
@@ -290,9 +357,21 @@ static void sd_drain_pending(int forceSync)
         uint32_t curLogSeq = __atomic_load_n(&sSdLogSeq, __ATOMIC_ACQUIRE);
         uint32_t curSpanSeq = __atomic_load_n(&sSdSpanSeq, __ATOMIC_ACQUIRE);
         uint32_t curMetSeq = __atomic_load_n(&sSdMetricsSeq, __ATOMIC_ACQUIRE);
+        uint32_t targetMetSeq = __atomic_load_n(&sSdMetricsTargetSeq, __ATOMIC_ACQUIRE);
         size_t nLogs = 0, nSpans = 0;
         int haveMetrics = 0;
         uint32_t nextLogSeq = curLogSeq, nextSpanSeq = curSpanSeq, nextMetSeq = curMetSeq;
+
+        if (mode == SD_DRAIN_BG) {
+            if (__atomic_load_n(&sSuspended, __ATOMIC_ACQUIRE) ||
+                !__atomic_load_n(&sWriterRunning, __ATOMIC_ACQUIRE)) {
+                break;
+            }
+            /* Yield SD card immediately if the game began reading files (e.g. route crossing). */
+            if (chunks > 0 && quietFn != NULL && quietFn()) {
+                break;
+            }
+        }
 
         LightLock_Lock(&sLock);
         resCopy = sResource;
@@ -325,8 +404,9 @@ static void sd_drain_pending(int forceSync)
                 nextSpanSeq = sp->seq;
             }
         }
-        /* Drain latest metrics snapshot if new */
-        if (sHasMetrics && sMetrics.seq > curMetSeq) {
+        /* Drain latest metrics snapshot only when SD-eligible (or during explicit flush/shutdown). */
+        if (sHasMetrics && sMetrics.seq > curMetSeq &&
+            (mode != SD_DRAIN_BG || targetMetSeq > curMetSeq)) {
             sDrainMetrics = sMetrics;
             nextMetSeq = sMetrics.seq;
             haveMetrics = 1;
@@ -338,40 +418,15 @@ static void sd_drain_pending(int forceSync)
         }
 
         if (nLogs > 0) {
-            BufWriter bw = { sSerialBuf, 0, sizeof(sSerialBuf), 0 };
-            if (NitroOtel_WriteLogsJson(buf_write_cb, &bw, &resCopy, &ctxCopy, sDrainLogs, nLogs) == 0 && !bw.overflow) {
-                bw.buf[bw.len++] = '\n';
-                fwrite(bw.buf, 1, bw.len, sFile);
+            if (sd_write_logs_batched(&resCopy, &ctxCopy, sDrainLogs, nLogs)) {
                 wroteAny = 1;
-            } else {
-                /* Fallback: emit one-by-one if a 32-record batch exceeded serial buffer */
-                for (size_t k = 0; k < nLogs; k++) {
-                    BufWriter sbw = { sSerialBuf, 0, sizeof(sSerialBuf), 0 };
-                    if (NitroOtel_WriteLogsJson(buf_write_cb, &sbw, &resCopy, &ctxCopy, &sDrainLogs[k], 1u) == 0 && !sbw.overflow) {
-                        sbw.buf[sbw.len++] = '\n';
-                        fwrite(sbw.buf, 1, sbw.len, sFile);
-                        wroteAny = 1;
-                    }
-                }
             }
             __atomic_store_n(&sSdLogSeq, nextLogSeq, __ATOMIC_RELEASE);
         }
 
         if (nSpans > 0) {
-            BufWriter bw = { sSerialBuf, 0, sizeof(sSerialBuf), 0 };
-            if (NitroOtel_WriteSpansJson(buf_write_cb, &bw, &resCopy, &ctxCopy, sDrainSpans, nSpans) == 0 && !bw.overflow) {
-                bw.buf[bw.len++] = '\n';
-                fwrite(bw.buf, 1, bw.len, sFile);
+            if (sd_write_spans_batched(&resCopy, &ctxCopy, sDrainSpans, nSpans)) {
                 wroteAny = 1;
-            } else {
-                for (size_t k = 0; k < nSpans; k++) {
-                    BufWriter sbw = { sSerialBuf, 0, sizeof(sSerialBuf), 0 };
-                    if (NitroOtel_WriteSpansJson(buf_write_cb, &sbw, &resCopy, &ctxCopy, &sDrainSpans[k], 1u) == 0 && !sbw.overflow) {
-                        sbw.buf[sbw.len++] = '\n';
-                        fwrite(sbw.buf, 1, sbw.len, sFile);
-                        wroteAny = 1;
-                    }
-                }
             }
             __atomic_store_n(&sSdSpanSeq, nextSpanSeq, __ATOMIC_RELEASE);
         }
@@ -389,50 +444,59 @@ static void sd_drain_pending(int forceSync)
             }
             __atomic_store_n(&sSdMetricsSeq, nextMetSeq, __ATOMIC_RELEASE);
         }
+
+        chunks++;
+        if (mode == SD_DRAIN_BG) {
+            /* Yield Core 1 & SDMMC between chunks so we never stall OS/APT or game reads. */
+            if (chunks >= 4) {
+                break;
+            }
+            svcSleepThread(5000000LL);
+        }
     }
-    if (wroteAny || forceSync) {
+    if (wroteAny || mode != SD_DRAIN_BG) {
         u64 now = svcGetSystemTick();
-        if (forceSync) {
+        if (mode == SD_DRAIN_SYNC) {
             fflush(sFile);
             fsync(fileno(sFile));
             sLastFlushTick = now;
-            sLastFsyncTick = now;
-        } else {
-            if (sLastFlushTick == 0 || (now - sLastFlushTick) >= (u64)SYSCLOCK_ARM11 * 4ULL) {
-                fflush(sFile);
-                sLastFlushTick = now;
-            }
-            if (sLastFsyncTick == 0 || (now - sLastFsyncTick) >= (u64)SYSCLOCK_ARM11 * 30ULL) {
-                fflush(sFile);
-                fsync(fileno(sFile));
-                sLastFlushTick = now;
-                sLastFsyncTick = now;
-            }
+        } else if (mode == SD_DRAIN_FLUSH) {
+            fflush(sFile);
+            sLastFlushTick = now;
+        } else if (!__atomic_load_n(&sSuspended, __ATOMIC_ACQUIRE) &&
+                   (quietFn == NULL || !quietFn()) &&
+                   (sLastFlushTick == 0 || (now - sLastFlushTick) >= (u64)SYSCLOCK_ARM11 * 15ULL)) {
+            /* Gentle stdio flush only during quiet windows; never fsync during gameplay. */
+            fflush(sFile);
+            sLastFlushTick = now;
         }
     }
     LightLock_Unlock(&sFileLock);
-    if (wroteAny || forceSync) {
+    if (wroteAny || mode != SD_DRAIN_BG) {
         u64 dt = svcGetSystemTick() - t0;
         __atomic_fetch_add(&sSdWriteTicks, dt, __ATOMIC_RELAXED);
     }
 }
 
-static int sd_backlog_high(void)
+static int sd_has_pending(void)
 {
-    uint32_t logPending, spanPending;
+    int pending;
     LightLock_Lock(&sLock);
-    logPending = sLogSeq - __atomic_load_n(&sSdLogSeq, __ATOMIC_ACQUIRE);
-    spanPending = sSpanSeq - __atomic_load_n(&sSdSpanSeq, __ATOMIC_ACQUIRE);
+    pending = (sLogSeq > __atomic_load_n(&sSdLogSeq, __ATOMIC_ACQUIRE)) ||
+              (sSpanSeq > __atomic_load_n(&sSdSpanSeq, __ATOMIC_ACQUIRE)) ||
+              (sHasMetrics && __atomic_load_n(&sSdMetricsTargetSeq, __ATOMIC_ACQUIRE) >
+                              __atomic_load_n(&sSdMetricsSeq, __ATOMIC_ACQUIRE));
     LightLock_Unlock(&sLock);
-    return (logPending >= (OTEL_LOG_RING_CAP / 2u)) || (spanPending >= (OTEL_SPAN_RING_CAP / 2u));
+    return pending;
 }
 
 static void sd_signal_or_drain(void)
 {
     if (sFile == NULL) return;
     if (__atomic_load_n(&sDirect, __ATOMIC_ACQUIRE)) {
-        sd_drain_pending(1);
-    } else if (__atomic_exchange_n(&sWakePending, 1, __ATOMIC_ACQ_REL) == 0) {
+        sd_drain_pending(SD_DRAIN_FLUSH);
+    } else if (!__atomic_load_n(&sSuspended, __ATOMIC_ACQUIRE) &&
+               __atomic_exchange_n(&sWakePending, 1, __ATOMIC_ACQ_REL) == 0) {
         LightEvent_Signal(&sWake);
     }
 }
@@ -449,23 +513,44 @@ static void otel_writer_main(void *unused)
 
         LightEvent_Wait(&sWake);
         __atomic_store_n(&sWakePending, 0, __ATOMIC_RELEASE);
-        if (!sd_backlog_high()) {
+        if (!__atomic_load_n(&sWriterRunning, __ATOMIC_ACQUIRE) ||
+            __atomic_load_n(&sDirect, __ATOMIC_ACQUIRE) ||
+            __atomic_load_n(&sSuspended, __ATOMIC_ACQUIRE)) {
+            continue;
+        }
+        /* Wait until the game has not touched SD/RomFS for 0.5 s before draining. */
+        svcSleepThread(100000000LL);
+        quietFn = __atomic_load_n(&sQuietFn, __ATOMIC_ACQUIRE);
+        if (quietFn != NULL) {
+            (void)quietFn();
+        }
+        for (waited = 0, quiet = 0; waited < 80 && quiet < 5; waited++) {
             svcSleepThread(100000000LL);
-            quietFn = __atomic_load_n(&sQuietFn, __ATOMIC_ACQUIRE);
-            if (quietFn != NULL) {
-                (void)quietFn();
+            if (!__atomic_load_n(&sWriterRunning, __ATOMIC_ACQUIRE) ||
+                __atomic_load_n(&sDirect, __ATOMIC_ACQUIRE) ||
+                __atomic_load_n(&sSuspended, __ATOMIC_ACQUIRE)) {
+                break;
             }
-            for (waited = 0, quiet = 0; waited < 80 && quiet < 5; waited++) {
-                svcSleepThread(100000000LL);
-                if (sd_backlog_high() ||
-                    !__atomic_load_n(&sWriterRunning, __ATOMIC_ACQUIRE) ||
-                    __atomic_load_n(&sDirect, __ATOMIC_ACQUIRE)) {
-                    break;
-                }
-                quiet = (quietFn != NULL && quietFn()) ? 0 : (quiet + 1);
+            quiet = (quietFn != NULL && quietFn()) ? 0 : (quiet + 1);
+        }
+        if (!__atomic_load_n(&sWriterRunning, __ATOMIC_ACQUIRE) ||
+            __atomic_load_n(&sDirect, __ATOMIC_ACQUIRE) ||
+            __atomic_load_n(&sSuspended, __ATOMIC_ACQUIRE)) {
+            continue;
+        }
+        /* Never contend with active SD reads: if still busy after 8 s, defer to next wake. */
+        if (quiet < 5) {
+            continue;
+        }
+        sd_drain_pending(SD_DRAIN_BG);
+        if (sd_has_pending() &&
+            __atomic_load_n(&sWriterRunning, __ATOMIC_ACQUIRE) &&
+            !__atomic_load_n(&sDirect, __ATOMIC_ACQUIRE) &&
+            !__atomic_load_n(&sSuspended, __ATOMIC_ACQUIRE)) {
+            if (__atomic_exchange_n(&sWakePending, 1, __ATOMIC_ACQ_REL) == 0) {
+                LightEvent_Signal(&sWake);
             }
         }
-        sd_drain_pending(0);
     }
     threadExit(0);
 }
@@ -611,6 +696,19 @@ void NitroPort_OtelInit(const char *runtimeDir, const char *variant,
     LightLock_Unlock(&sLock);
 
     if (runtimeDir != NULL && runtimeDir[0] != '\0') {
+        char verboseFlagPath[280];
+        _snprintf_r(_REENT, verboseFlagPath, sizeof(verboseFlagPath), "%s/otel-verbose", runtimeDir);
+        if (access(verboseFlagPath, F_OK) == 0) {
+            __atomic_store_n(&sConfig.verbose, 1u, __ATOMIC_RELEASE);
+        }
+#if PORT_DEBUG
+        {
+            const char *ev = getenv("PORT_OTEL_VERBOSE");
+            if (ev != NULL && ev[0] != '\0' && ev[0] != '0') {
+                __atomic_store_n(&sConfig.verbose, 1u, __ATOMIC_RELEASE);
+            }
+        }
+#endif
         LightLock_Lock(&sFileLock);
         if (sFile != NULL) {
             fclose(sFile);
@@ -624,7 +722,7 @@ void NitroPort_OtelInit(const char *runtimeDir, const char *variant,
         }
         LightLock_Unlock(&sFileLock);
         if (sFile != NULL) {
-            sd_drain_pending(0);
+            sd_drain_pending(SD_DRAIN_FLUSH);
         }
     }
 }
@@ -688,26 +786,38 @@ void NitroPort_OtelStopWriterThread(void)
         }
         sWriterThread = NULL;
     }
-    sd_drain_pending(1);
+    sd_drain_pending(SD_DRAIN_FLUSH);
+}
+
+void NitroPort_OtelSetSuspended(int suspended)
+{
+    if (!__atomic_load_n(&sInited, __ATOMIC_ACQUIRE)) return;
+    __atomic_store_n(&sSuspended, suspended ? 1 : 0, __ATOMIC_SEQ_CST);
+    if (!suspended && !__atomic_load_n(&sDirect, __ATOMIC_ACQUIRE) && sd_has_pending()) {
+        if (__atomic_exchange_n(&sWakePending, 1, __ATOMIC_ACQ_REL) == 0) {
+            LightEvent_Signal(&sWake);
+        }
+    }
 }
 
 void NitroPort_OtelFlush(void)
 {
     if (!__atomic_load_n(&sInited, __ATOMIC_ACQUIRE)) return;
-    sd_drain_pending(1);
+    sd_drain_pending(SD_DRAIN_FLUSH);
 }
 
 void NitroPort_OtelEmergencyFlush(void)
 {
     if (!__atomic_load_n(&sInited, __ATOMIC_ACQUIRE)) return;
     __atomic_store_n(&sDirect, 1, __ATOMIC_RELEASE);
-    sd_drain_pending(1);
+    sd_drain_pending(SD_DRAIN_SYNC);
 }
 
 void NitroPort_OtelShutdown(void)
 {
     if (!__atomic_load_n(&sInited, __ATOMIC_ACQUIRE)) return;
     NitroPort_OtelStopWriterThread();
+    sd_drain_pending(SD_DRAIN_SYNC);
     LightLock_Lock(&sFileLock);
     if (sFile != NULL) {
         fclose(sFile);
@@ -736,6 +846,7 @@ void NitroPort_OtelGetConfig(NitroOtelConfig *out)
     otel_ensure_locks();
     out->traceSampleEvery = __atomic_load_n(&sConfig.traceSampleEvery, __ATOMIC_RELAXED);
     out->gpuProfileNext = __atomic_load_n(&sConfig.gpuProfileNext, __ATOMIC_RELAXED);
+    out->verbose = __atomic_load_n(&sConfig.verbose, __ATOMIC_RELAXED);
 }
 
 uint32_t NitroPort_OtelTraceSampleEvery(void)
@@ -747,6 +858,17 @@ void NitroPort_OtelSetTraceSampleEvery(uint32_t every)
 {
     otel_ensure_locks();
     __atomic_store_n(&sConfig.traceSampleEvery, every, __ATOMIC_RELEASE);
+}
+
+int NitroPort_OtelIsVerbose(void)
+{
+    return __atomic_load_n(&sConfig.verbose, __ATOMIC_RELAXED) != 0u ? 1 : 0;
+}
+
+void NitroPort_OtelSetVerbose(int enabled)
+{
+    otel_ensure_locks();
+    __atomic_store_n(&sConfig.verbose, enabled ? 1u : 0u, __ATOMIC_RELEASE);
 }
 
 void NitroPort_OtelRequestGpuProfile(void)
@@ -1004,6 +1126,7 @@ static uint8_t sPrevOnRail;
 static uint16_t sPrevRailComp, sPrevRailFront;
 static int16_t sPrevRailSide;
 static int sPosMovingSubtile;
+static uint8_t sPosIdleFrames;
 
 void NitroPort_OtelUpdatePlayerPosition(uint16_t zoneId, uint16_t zoneParentId,
                                         uint16_t zoneAreaId, uint16_t zonePlaceNameId,
@@ -1012,10 +1135,15 @@ void NitroPort_OtelUpdatePlayerPosition(uint16_t zoneId, uint16_t zoneParentId,
                                         uint8_t onRail, uint16_t railComp,
                                         uint16_t railFront, int16_t railSide)
 {
-    int32_t tileX = posX >> 16;
-    int32_t tileY = posY >> 16;
-    int32_t tileZ = posZ >> 16;
+    int32_t tileX, tileY, tileZ;
     int changed = 0;
+
+    if (!__atomic_load_n(&sConfig.verbose, __ATOMIC_RELAXED)) {
+        return;
+    }
+    tileX = posX >> 16;
+    tileY = posY >> 16;
+    tileZ = posZ >> 16;
 
     otel_ensure_locks();
     LightLock_Lock(&sLock);
@@ -1072,14 +1200,17 @@ void NitroPort_OtelUpdatePlayerPosition(uint16_t zoneId, uint16_t zoneParentId,
         sPrevRailFront = railFront;
         sPrevRailSide = railSide;
         sPosMovingSubtile = 0;
+        sPosIdleFrames = 0;
         return;
     }
 
     if (!changed) {
-        if (sPosMovingSubtile) {
-            /* Player came to rest at an exact sub-tile position */
+        /* BW2 updates player coordinates at 30 Hz while OnFrame runs at 60 Hz;
+         * require 4 consecutive unchanged frames before logging a true stop. */
+        if (sPosMovingSubtile && ++sPosIdleFrames >= 4u) {
             NitroOtelAttr attrs[2];
             sPosMovingSubtile = 0;
+            sPosIdleFrames = 0;
             NitroOtel_AttrStr(&attrs[0], "game.position.change", "settle");
             NitroOtel_AttrInt(&attrs[1], "game.player.rotation", (int64_t)rotation);
             NitroPort_OtelLogAttrsF(NITRO_OTEL_SEV_TRACE, "game.position", attrs, 2u,
@@ -1090,6 +1221,7 @@ void NitroPort_OtelUpdatePlayerPosition(uint16_t zoneId, uint16_t zoneParentId,
         }
         return;
     }
+    sPosIdleFrames = 0;
 
     {
         int tileMoved = (tileX != sPrevTileX || tileY != sPrevTileY || tileZ != sPrevTileZ);
@@ -1324,7 +1456,7 @@ void NitroPort_OtelRecordInput(const NitroOtelInputState *state)
     uint64_t nowNs;
     const char *srcName;
 
-    if (state == NULL) return;
+    if (state == NULL || !__atomic_load_n(&sConfig.verbose, __ATOMIC_RELAXED)) return;
     otel_ensure_locks();
     srcName = input_source_name(state->source);
     curMask = build_digital_mask(state);
@@ -1918,13 +2050,11 @@ void NitroPort_OtelLogAttrs(uint8_t severity, const char *subsystem, const char 
     uint32_t frame, vblank;
     uint8_t tid[16], sid[8];
     NitroOtelLogRecord *dst;
+    int verbose = __atomic_load_n(&sConfig.verbose, __ATOMIC_RELAXED) != 0u;
 
-    otel_ensure_locks();
-    nowNs = NitroPort_OtelNowUnixNano();
-    frame = cur_frame();
-    vblank = cur_vblank();
-    scope_current(tid, sid);
-
+    if (severity == NITRO_OTEL_SEV_TRACE && !verbose) {
+        return;
+    }
     if (subsystem != NULL && subsystem[0] != '\0') {
         copy_str(subBuf, sizeof(subBuf), subsystem);
         msg = body != NULL ? body : "";
@@ -1935,6 +2065,15 @@ void NitroPort_OtelLogAttrs(uint8_t severity, const char *subsystem, const char 
     sev = (severity == NITRO_OTEL_SEV_AUTO)
           ? NitroOtel_InferSeverity(subBuf, msg)
           : severity;
+    if (sev < NITRO_OTEL_SEV_DEBUG && !verbose) {
+        return;
+    }
+
+    otel_ensure_locks();
+    nowNs = NitroPort_OtelNowUnixNano();
+    frame = cur_frame();
+    vblank = cur_vblank();
+    scope_current(tid, sid);
 
     sink = __atomic_load_n(&sScreenSink, __ATOMIC_ACQUIRE);
     if (sink != NULL && sev >= NITRO_OTEL_SEV_INFO) {
@@ -1984,6 +2123,9 @@ void NitroPort_OtelLogV(uint8_t severity, const char *subsystem, const char *fmt
 {
     char formatted[NITRO_OTEL_LOG_BODY_MAX];
     if (fmt == NULL) return;
+    if (severity == NITRO_OTEL_SEV_TRACE && !__atomic_load_n(&sConfig.verbose, __ATOMIC_RELAXED)) {
+        return;
+    }
     _vsnprintf_r(_REENT, formatted, sizeof(formatted), fmt, args);
     NitroPort_OtelLogAttrs(severity, subsystem, formatted, NULL, 0);
 }
@@ -1991,6 +2133,9 @@ void NitroPort_OtelLogV(uint8_t severity, const char *subsystem, const char *fmt
 void NitroPort_OtelLog(uint8_t severity, const char *subsystem, const char *fmt, ...)
 {
     va_list args;
+    if (severity == NITRO_OTEL_SEV_TRACE && !__atomic_load_n(&sConfig.verbose, __ATOMIC_RELAXED)) {
+        return;
+    }
     va_start(args, fmt);
     NitroPort_OtelLogV(severity, subsystem, fmt, args);
     va_end(args);
@@ -2003,6 +2148,9 @@ void NitroPort_OtelLogAttrsF(uint8_t severity, const char *subsystem,
     char formatted[NITRO_OTEL_LOG_BODY_MAX];
     va_list args;
     if (fmt == NULL) return;
+    if (severity == NITRO_OTEL_SEV_TRACE && !__atomic_load_n(&sConfig.verbose, __ATOMIC_RELAXED)) {
+        return;
+    }
     va_start(args, fmt);
     _vsnprintf_r(_REENT, formatted, sizeof(formatted), fmt, args);
     va_end(args);
@@ -2286,11 +2434,17 @@ void NitroPort_OtelRecordStreamRefill(int streamId, uint32_t bytes, uint32_t fil
 
 void NitroPort_OtelRecordPerfWindow(const NitroOtelPerfWindow *window)
 {
+    static uint64_t sPrevGameStalls, sPrevPortStalls, sPrevDispHitches, sPrevLate3d;
+    static uint16_t sPrevMetZone = 0xFFFFu;
+    static char sPrevMetScene[NITRO_OTEL_SCENE_MAX];
     uint64_t nowNs;
+    u64 nowTick;
+    int sdEligible = 0;
 
     if (window == NULL) return;
     otel_ensure_locks();
     nowNs = NitroPort_OtelNowUnixNano();
+    nowTick = svcGetSystemTick();
 
     LightLock_Lock(&sLock);
     sMetrics.seq++;
@@ -2322,9 +2476,37 @@ void NitroPort_OtelRecordPerfWindow(const NitroOtelPerfWindow *window)
     sMetrics.otelMetricsEmitted++;
     sMetrics.otelSdFlushMsTotal = (double)__atomic_load_n(&sSdWriteTicks, __ATOMIC_RELAXED) * 1000.0 / SYSCLOCK_ARM11;
     sHasMetrics = 1;
+
+    /* Always keep 2s metrics fresh in memory for LiveSync /ws/otel; persist to SD
+     * every 30s when steady (or immediately on stalls, hitches, or scene/zone changes,
+     * and every 2s when verbose is enabled). */
+    if (__atomic_load_n(&sConfig.verbose, __ATOMIC_RELAXED) ||
+        sLastSdMetricsTick == 0 ||
+        (nowTick - sLastSdMetricsTick) >= (u64)SYSCLOCK_ARM11 * 30ULL ||
+        window->displayUpperPresentDroppedDelta >= 3u ||
+        window->displayScenesDroppedDelta > 0u ||
+        window->displayLateDelta > 0u ||
+        sMetrics.totalGameStalls != sPrevGameStalls ||
+        sMetrics.totalPortStalls != sPrevPortStalls ||
+        sMetrics.totalDisplayHitches != sPrevDispHitches ||
+        sMetrics.totalLate3dHitches != sPrevLate3d ||
+        sContext.game.zoneId != sPrevMetZone ||
+        strcmp(sContext.game.scene, sPrevMetScene) != 0) {
+        sdEligible = 1;
+        sLastSdMetricsTick = nowTick;
+        sPrevGameStalls = sMetrics.totalGameStalls;
+        sPrevPortStalls = sMetrics.totalPortStalls;
+        sPrevDispHitches = sMetrics.totalDisplayHitches;
+        sPrevLate3d = sMetrics.totalLate3dHitches;
+        sPrevMetZone = sContext.game.zoneId;
+        copy_str(sPrevMetScene, sizeof(sPrevMetScene), sContext.game.scene);
+        __atomic_store_n(&sSdMetricsTargetSeq, sMetrics.seq, __ATOMIC_RELEASE);
+    }
     LightLock_Unlock(&sLock);
 
-    sd_signal_or_drain();
+    if (sdEligible) {
+        sd_signal_or_drain();
+    }
     notify_live();
 }
 

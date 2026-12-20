@@ -1334,6 +1334,8 @@ static const char kOtelDebugPageHtml[] =
     "<button onclick=\"send({type:'profile_gpu'})\">Trace GPU Passes</button>"
     "<button onclick=\"send({type:'trace_sample',every:60})\">Sample Frame Traces (60f)</button>"
     "<button onclick=\"send({type:'trace_sample',every:0})\">Anomalies Only</button>"
+    "<button onclick=\"send({type:'verbose',enabled:true})\">Verbose ON</button>"
+    "<button onclick=\"send({type:'verbose',enabled:false})\">Verbose OFF</button>"
     "<button onclick=\"send({type:'flush'})\">Flush SD</button>"
     "<a class=btn href='/api/v1/otel/export'>Download .otel.jsonl</a>"
     "<a class=btn href='/api/v1/otel/metrics'>OTLP Metrics</a>"
@@ -1705,6 +1707,9 @@ static int ls_handle_http(LsConn *conn)
             if (ls_extract_json_int(bodyBuf, "traceSampleEvery", &val) && val >= 0) {
                 NitroPort_OtelSetTraceSampleEvery((uint32_t)val);
             }
+            if (ls_extract_json_bool(bodyBuf, "verbose", &val)) {
+                NitroPort_OtelSetVerbose(val);
+            }
             if (ls_extract_json_bool(bodyBuf, "profileGpu", &val) && val) {
                 NitroPort_OtelRequestGpuProfile();
             }
@@ -1716,9 +1721,10 @@ static int ls_handle_http(LsConn *conn)
             }
             NitroPort_OtelGetConfig(&cfg);
             int n = snprintf(resp, sizeof(resp),
-                             "{\"ok\":true,\"traceSampleEvery\":%lu,\"gpuProfilePending\":%s,\"utcSynced\":%s}",
+                             "{\"ok\":true,\"traceSampleEvery\":%lu,\"gpuProfilePending\":%s,\"verbose\":%s,\"utcSynced\":%s}",
                              (unsigned long)cfg.traceSampleEvery,
                              cfg.gpuProfileNext ? "true" : "false",
+                             cfg.verbose ? "true" : "false",
                              NitroPort_OtelIsUtcSynced() ? "true" : "false");
             http_send_simple(conn, "200 OK", "application/json", resp, (size_t)n);
             return 0;
@@ -2181,6 +2187,11 @@ static void ws_handle_client_msg(int slot, const char *msg, size_t len)
         if (ls_extract_json_int(text, "every", &ev) && ev >= 0) {
             NitroPort_OtelSetTraceSampleEvery((uint32_t)ev);
         }
+    } else if (strstr(text, "verbose") != NULL) {
+        int en = 0;
+        if (ls_extract_json_bool(text, "enabled", &en)) {
+            NitroPort_OtelSetVerbose(en);
+        }
     } else if (strstr(text, "sync_time") != NULL) {
         uint64_t utcSec = 0;
         if (ls_extract_json_u64(text, "utcUnixSec", &utcSec) && utcSec >= 1577836800ULL) {
@@ -2217,6 +2228,11 @@ static void otel_ws_handle_msg(int slot, const char *msg, size_t len)
         int ev = 0;
         if (ls_extract_json_int(text, "every", &ev) && ev >= 0) {
             NitroPort_OtelSetTraceSampleEvery((uint32_t)ev);
+        }
+    } else if (strstr(text, "verbose") != NULL) {
+        int en = 0;
+        if (ls_extract_json_bool(text, "enabled", &en)) {
+            NitroPort_OtelSetVerbose(en);
         }
     } else if (strstr(text, "sync_time") != NULL) {
         uint64_t utcSec = 0;

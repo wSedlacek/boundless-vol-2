@@ -370,6 +370,9 @@ uint8_t NitroOtel_InferSeverity(const char *subsystem, const char *body)
             if (strcmp(subsystem, "script") == 0 && strncmp(body, "step ", 5) == 0) {
                 return NITRO_OTEL_SEV_DEBUG;
             }
+            if (strcmp(subsystem, "nitro") == 0 && ci_contains(body, "overlay ov338 ")) {
+                return NITRO_OTEL_SEV_TRACE;
+            }
             if (strcmp(subsystem, "nitro") == 0 &&
                 (ci_contains(body, "overlay ") || ci_contains(body, "the process's threads:") ||
                  ci_contains(body, "thread switching:"))) {
