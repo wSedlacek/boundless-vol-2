@@ -369,6 +369,8 @@ describe('fast-scroll compositor safety', () => {
 
     // SSR boot shell renders real Svelte components for guaranteed 1:1 parity and zero layout shift
     expect(viteCfg).toContain('/src/lib/ssr-boot-shell.ts');
+    expect(viteCfg).toContain('<template id="boot-page">');
+    expect(viteCfg).toContain("r.querySelector('#boot-page')");
     expect(ssrBootTs).toContain('render(Topbar)');
     expect(ssrBootTs).toContain('render(WalkthroughCover)');
     expect(topbarSvelte).toContain('<div class="topbar-util">');
