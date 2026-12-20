@@ -2270,10 +2270,6 @@ export default [
       ],
     ],
   ],
-  [
-    '.gift-page .gp-choice-pane > .gp-grid, #view-guide .gift-page .gp-choice-pane > .gp-grid',
-    '[grid-template-rows:auto]!',
-  ],
   // Omit Compatible TMs band inside Gift/Static/Trade specimen plates
   ['.gift-page .gp-tm-block, #view-guide .gift-page .gp-tm-block', 'hidden!'],
 
