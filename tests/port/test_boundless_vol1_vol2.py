@@ -103,6 +103,7 @@ class BoundlessVol1Vol2Tests(unittest.TestCase):
 
         p0006 = (ROOT / "compat/boundless-b2/patches/0006-field-scripts-map-encounters-and-followers.patch").read_text()
         self.assertIn("EventScriptCall_Create(gsys, 10091, NULL, work.heapId)", p0006)
+        self.assertNotIn("PokemonParty_GetPkmCount(GameData_GetParty(work.gameData)) > 0", p0006)
         self.assertIn("BB2_SELECT_OPT_AUTO_FAST_FORWARD", p0006)
         self.assertIn("GameEvent_HoldNormalSpeed(selectEvent)", p0006)
         self.assertIn("bb2_capswap_create_event(gsys, gameData)", p0006)

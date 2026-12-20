@@ -910,12 +910,8 @@ void* c_hook_portable_pc_check_select(void* field, void* gameSys, void* arg2, ui
         B2_Field_CanOpenMenu() != 0u) {
         uint32_t* subscreen = *(uint32_t**)((uint8_t*)field + 0x24u);
         if (subscreen == (void*)0 || *subscreen != 6u) {
-            void* gd = B2_GameSys_GetGameData(gameSys);
-            void* party = gd ? B2_GameData_GetParty(gd) : (void*)0;
-            if (party && B2_PokeParty_GetPkmCount(party) != 0u) {
-                uint32_t heapID = *(uint16_t*)field;
-                return B2_OV12_EventScriptCall_Create(gameSys, 10091u, (void*)0, heapID);
-            }
+            uint32_t heapID = *(uint16_t*)field;
+            return B2_OV12_EventScriptCall_Create(gameSys, 10091u, (void*)0, heapID);
         }
     }
     return B2_OV33_FieldEventCheckArea(field, gameSys, arg2);

@@ -53,6 +53,14 @@ class Layer1BackportsTests(unittest.TestCase):
         self.assertNotIn("0x20000008u", battle_info)
         self.assertIn("(flags & 0x00000008u) == 0u", battle_info)
 
+    def test_select_quick_menu_accessible_before_starter(self):
+        overworld_qol = (ROOT / "nds/payload/overworld_qol.c").read_text()
+        fn_start = overworld_qol.index("c_hook_portable_pc_check_select(")
+        fn_end = overworld_qol.index("\n}\n", fn_start)
+        fn_body = overworld_qol[fn_start:fn_end]
+        self.assertNotIn("B2_PokeParty_GetPkmCount", fn_body)
+        self.assertIn("B2_OV12_EventScriptCall_Create(gameSys, 10091u", fn_body)
+
 
 if __name__ == "__main__":
     unittest.main()
