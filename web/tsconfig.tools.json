@@ -1,9 +1,16 @@
 {
   "extends": "./tsconfig.json",
   "compilerOptions": {
-    "lib": ["ES2023", "DOM", "DOM.Iterable"],
+    "lib": ["ES2024", "DOM", "DOM.Iterable"],
     "types": ["node", "vite-plus/client"],
     "allowImportingTsExtensions": true
   },
-  "include": ["vite.config.ts", "scripts/**/*.ts", "tools/**/*.ts", "src/**/*.d.ts"]
+  "include": [
+    "vite.config.ts",
+    "svelte.config.ts",
+    "scripts/**/*.ts",
+    "tailwind/**/*.ts",
+    "tools/**/*.ts",
+    "src/**/*.d.ts"
+  ]
 }

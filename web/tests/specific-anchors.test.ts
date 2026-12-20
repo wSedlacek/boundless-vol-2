@@ -72,10 +72,11 @@ describe('specific-anchors: shop, grotto, TM, legendary, mega & note deep links'
   });
 
   test('fusion methods jump to the tool location without redirecting the base encounter', () => {
+    const sep = String.fromCharCode(0x20_14);
     for (const partner of ['Zekrom', 'Reshiram']) {
-      expect(resolveDexSpecialAnchor('leg-646-0', `🧬 DNA Splicers — Kyurem + ${partner}`)).toBe('ki-dnasplicers');
+      expect(resolveDexSpecialAnchor('leg-646-0', `🧬 DNA Splicers ${sep} Kyurem + ${partner}`)).toBe('ki-dnasplicers');
     }
-    expect(resolveDexSpecialAnchor('leg-646-0', '⭐ Giant Chasm — Static Lv 66')).toBe('leg-646-0');
+    expect(resolveDexSpecialAnchor('leg-646-0', `⭐ Giant Chasm ${sep} Static Lv 66`)).toBe('leg-646-0');
   });
 
   test('routes every specific sub-anchor prefix to its dedicated Appendix page', () => {

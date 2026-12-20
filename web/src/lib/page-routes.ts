@@ -22,16 +22,6 @@ export const PARITY_SUBPAGE_IDS = ['app-wild-held', 'app-shiny-rates', 'app-natu
 
 export const PARITY_SUBPAGE_SET = new Set<string>(PARITY_SUBPAGE_IDS);
 
-export const REF_EXTRA_IDS = ['app-tutors', 'app-facilities'] as const;
-
-export const REF_EXTRA_SET = new Set<string>(REF_EXTRA_IDS);
-
-export const REF_GROUPS: ReadonlyArray<{ id: RefGroupId; title: string; eyebrow: string }> = [
-  { id: 'basics', title: 'Mechanics & Fundamentals', eyebrow: 'Core Guides' },
-  { id: 'items', title: 'World, Items & Economy', eyebrow: 'Exploration' },
-  { id: 'battles', title: 'Moves, Pokémon & Endgame', eyebrow: 'Compendium' },
-];
-
 export const REF_PAGES: ReadonlyArray<RefPageDef> = [
   {
     id: 'controls-options',
@@ -311,10 +301,6 @@ export function resolveRefPageId(anchorId: string, idMap?: Record<string, string
   return '';
 }
 
-export function hashForRefPage(pageId: string): string {
-  return REF_PAGE_BY_ID[pageId]?.id || DEFAULT_REF_PAGE_ID;
-}
-
 /** Pathname segment for a Reference appendix page (`/ref/:pageId`). */
 export function pathForRefPage(pageId: string): string {
   const id = REF_PAGE_BY_ID[pageId]?.id || DEFAULT_REF_PAGE_ID;
@@ -379,11 +365,6 @@ export const PROFILE_TAB_IDS = new Set<ToolPageId>([...PROFILE_TABS.map((t) => t
 export function isProfileTabPage(pageId: string | null | undefined): boolean {
   return PROFILE_TAB_IDS.has((pageId || '') as ToolPageId);
 }
-
-export const TOOL_GROUPS: ReadonlyArray<{ id: ToolGroupId; title: string }> = [
-  { id: 'sync', title: 'Trainer Profile' },
-  { id: 'utilities', title: 'Companion Tools' },
-];
 
 export const SYNC_PAGE = {
   id: 'sync',

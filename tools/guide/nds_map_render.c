@@ -593,17 +593,17 @@ static Mat4 parse_node_mtx(const uint8_t *p) {
         r[rows[0]*3 + cols[1]] = b;
         r[rows[1]*3 + cols[0]] = c;
         r[rows[1]*3 + cols[1]] = d;
-        /* Nitro stores row-major 3x3 -> column-major Mat4 */
+        /* Nitro uses row-vector 3x3 (basis vectors in rows) -> column-vector Mat4 (basis vectors in columns) */
         for (int rr = 0; rr < 3; rr++)
             for (int cc = 0; cc < 3; cc++)
-                m.m[cc * 4 + rr] = r[rr * 3 + cc];
+                m.m[rr * 4 + cc] = r[rr * 3 + cc];
     } else if (!(flags & 2)) {
         float r[9];
         r[0] = (float)piv_raw / 4096.0f;
         for (int k = 1; k < 9; k++) { r[k] = (float)rds16(p) / 4096.0f; p += 2; }
         for (int rr = 0; rr < 3; rr++)
             for (int cc = 0; cc < 3; cc++)
-                m.m[cc * 4 + rr] = r[rr * 3 + cc];
+                m.m[rr * 4 + cc] = r[rr * 3 + cc];
     }
     if (!(flags & 4)) {
         float sx = (float)rds32(p) / 4096.0f;
@@ -831,6 +831,7 @@ static void render_bmd0(Framebuf *fb, const TexBank *tb_ext, int pass, const cha
     uint32_t sbc_rel = rd32(buf + m_off + 4);
     uint32_t mat_rel = rd32(buf + m_off + 8);
     uint32_t shp_rel = rd32(buf + m_off + 12);
+    uint32_t evp_rel = rd32(buf + m_off + 16);
     float posScale = (float)rds32(buf + m_off + 28) / 4096.0f;
 
     /* Parse nodes dict (right after 64-byte model header) */
@@ -1037,11 +1038,32 @@ static void render_bmd0(Framebuf *fb, const TexBank *tb_ext, int pass, const cha
             if (storeIdx >= 0) mtxStack[storeIdx & 31] = curMtx;
             break;
         }
-        case 0x09: { /* NODEMIX */
+        case 0x09: { /* NODEMIX: weighted envelope skinning using EVPMTX inverse-bind matrices */
             if (sp + 2 > sbc_end) { sp = sbc_end; break; }
-            (void)buf[sp++];
+            int dstIdx = buf[sp++] & 31;
             int cnt = buf[sp++];
-            sp += (size_t)cnt * 3;
+            if (sp + (size_t)cnt * 3 > sbc_end) { sp = sbc_end; break; }
+            Mat4 acc;
+            memset(&acc, 0, sizeof(acc));
+            acc.m[15] = 1.0f;
+            size_t evp_off = m_off + evp_rel;
+            for (int k = 0; k < cnt; k++) {
+                int srcIdx = buf[sp++] & 31;
+                int invIdx = buf[sp++];
+                float w = (float)buf[sp++] / 256.0f;
+                Mat4 invM = mat4_ident();
+                size_t eo = evp_off + (size_t)invIdx * 84;
+                if (evp_rel > 0 && eo + 48 <= sz) {
+                    for (int c = 0; c < 4; c++)
+                        for (int r = 0; r < 3; r++)
+                            invM.m[c * 4 + r] = (float)rds32(buf + eo + (size_t)(c * 3 + r) * 4) / 4096.0f;
+                }
+                Mat4 term = mat4_mul(mtxStack[srcIdx], invM);
+                for (int r = 0; r < 3; r++)
+                    for (int c = 0; c < 4; c++)
+                        acc.m[c * 4 + r] += w * term.m[c * 4 + r];
+            }
+            mtxStack[dstIdx] = acc;
             break;
         }
         case 0x0B: { /* POSSCALE */

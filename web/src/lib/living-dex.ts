@@ -1,12 +1,8 @@
 import { t } from './i18n';
 import { required } from './required';
 /**
- * Boundless Black 2 (1 MiB) Living Dex PC Box Organizer & Exporter.
- *
- * Pure binary implementation working exclusively on in-memory copies.
- * Validates all 90 BB2 CRC16 save blocks + checksum table before and after sorting,
- * verifies exact multiset conservation of all 136-byte PK5 records, preserves
- * any DeSmuME .dsv footer verbatim, and leaves the active Party untouched.
+ * Boundless Black 2 (1 MiB) Living Dex PC Box organizer & exporter.
+ * Validates all 90 CRC16 blocks, conserves 136-byte PK5 multiset and DeSmuME footer, and leaves Party untouched.
  */
 
 export const BB2_RAW_SAVE_SIZE = 0x10_00_00; // 1 MiB
@@ -98,8 +94,9 @@ export function crc16Ccitt(bytes: Uint8Array, offset: number, length: number): n
     offset < 0 ||
     length < 0 ||
     offset + length > bytes.length
-  )
+  ) {
     throw new RangeError('Invalid checksum range');
+  }
   let c = 0xff_ff;
   // Validate once above. Both reads stay in range, including the 8-bit table index.
   for (let i = offset; i < offset + length; i++) {
@@ -208,7 +205,10 @@ export function detectActiveBb2Copy(bytes: Uint8Array): { base: number; counter:
   }
 
   const hasDsvTrailer = bytes.length > BB2_RAW_SAVE_SIZE;
-  const checks = COPY_BASES.map((base) => ({ base, ...validateBb2Copy(bytes, base) })).filter((c) => c.valid);
+  const checks = COPY_BASES.flatMap((base) => {
+    const check = { base, ...validateBb2Copy(bytes, base) };
+    return check.valid ? [check] : [];
+  });
 
   if (checks.length === 0) {
     throw new Error(t('error.saveCrc'));
@@ -427,7 +427,7 @@ export function planLivingDexSort(
     const baseKey = `${m.species}-0`;
     const targetSlot = slotByKey.has(exactKey) ? slotByKey.get(exactKey) : slotByKey.get(baseKey);
 
-    if (targetSlot == null) {
+    if (targetSlot === null || targetSlot === undefined) {
       extras.push(m);
       continue;
     }

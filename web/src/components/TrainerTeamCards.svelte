@@ -47,7 +47,7 @@
       isolation: isolate;
     }
     .trm-compact:has(.trm-open:focus-visible) {
-      outline: 2px solid #0284c7;
+      outline: 2px solid var(--ring);
       outline-offset: -3px;
     }
     .trm-compact .trm-mon-ped {

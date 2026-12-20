@@ -5,8 +5,9 @@ import type { CalcSideState } from './damage-calc';
 import { calculateDamage, computeAllRawStats } from './damage-calc';
 import type { DexEntry } from './types';
 
-type Requirement = { species: string; moves: string[]; ability?: string; item?: string };
-const tactics: Record<string, Requirement[]> = rules;
+export type TacticRequirement = { species: string; moves: string[]; ability?: string; item?: string };
+export const routeTactics: Readonly<Record<string, TacticRequirement[]>> = rules;
+const tactics = routeTactics;
 const fixed: Record<string, number> = hits.fixed;
 
 export interface Member {
@@ -45,7 +46,9 @@ export function draft(route: Route, challenge = false): Proposal {
   const pokemon = route.pokemon.map((mon, i) => {
     const edit = challenge ? route.challenge?.sets[i] : undefined;
     const copy = { ...mon, ...edit, moves: [...(edit ?? mon).moves] };
-    if (!copy.item) delete copy.item;
+    if (!copy.item) {
+      delete copy.item;
+    }
     return copy;
   });
   return challenge ? { id: route.id, mode: 'Challenge', pokemon } : { id: route.id, pokemon };
@@ -57,10 +60,12 @@ export function readProposal(raw: string, routes: Route[]): Proposal {
     !route ||
     Object.keys(p).some((k) => !['id', 'pokemon', 'mode'].includes(k)) ||
     ('mode' in p && (p.mode !== 'Challenge' || !route.challenge))
-  )
+  ) {
     throw new Error(t('proposal.trainer'));
-  if (!Array.isArray(p.pokemon) || p.pokemon.length < (minimum[route.battle_format] ?? 1) || p.pokemon.length > 5)
+  }
+  if (!Array.isArray(p.pokemon) || p.pokemon.length < (minimum[route.battle_format] ?? 1) || p.pokemon.length > 5) {
     throw new Error(t('proposal.size'));
+  }
   for (const [i, m] of p.pokemon.entries()) {
     if (
       !m ||
@@ -79,8 +84,9 @@ export function readProposal(raw: string, routes: Route[]): Proposal {
       ) ||
       ('shiny' in m && typeof m.shiny !== 'boolean') ||
       [m.form, m.ivs].some((n) => n !== undefined && (!Number.isInteger(n) || n < 0 || n > 255))
-    )
+    ) {
       throw new Error('Check the level, fields and distinct moves for slot ' + (i + 1) + '.');
+    }
     const base = route.pokemon[i];
     if (
       route.challenge &&
@@ -92,19 +98,32 @@ export function readProposal(raw: string, routes: Route[]): Proposal {
         m.level !== base.level ||
         m.shiny !== base.shiny ||
         m.ivs !== base.ivs)
-    )
+    ) {
       throw new Error(t('proposal.paired'));
+    }
   }
   if (route.challenge) {
     const opposite = draft(route, p.mode !== 'Challenge');
     const loadout = (m: Member) => JSON.stringify([key(m.item ?? ''), m.moves.map(key).sort()]);
-    if (p.pokemon.every((m, i) => loadout(m) === loadout(opposite.pokemon[i]!))) throw new Error(t('proposal.change'));
+    if (
+      p.pokemon.every((m, i) => {
+        const opp = opposite.pokemon[i];
+        return opp !== undefined && loadout(m) === loadout(opp);
+      })
+    ) {
+      throw new Error(t('proposal.change'));
+    }
   }
   if (p.mode === 'Challenge') {
     const slots = tactics[p.id];
-    if (slots?.length !== p.pokemon.length) throw new Error(t('proposal.missing'));
+    if (slots?.length !== p.pokemon.length) {
+      throw new Error(t('proposal.missing'));
+    }
     for (const [i, rule] of slots.entries()) {
-      const mon = p.pokemon[i]!;
+      const mon = p.pokemon[i];
+      if (!mon) {
+        throw new Error(t('proposal.missing'));
+      }
       const missing = rule.moves.find((move) => !mon.moves.includes(move));
       if (
         missing ||
@@ -124,8 +143,9 @@ export function readProposal(raw: string, routes: Route[]): Proposal {
   }
   return p;
 }
+const spec = (entry: DexEntry) => ({ id: entry.d, name: entry.n, types: entry.t, baseStats: entry.st ?? entry.bs });
+
 export function preview(mon: Member, p: DexEntry, target: DexEntry, moves: Record<string, unknown[]>) {
-  const spec = (entry: DexEntry) => ({ id: entry.d, name: entry.n, types: entry.t, baseStats: entry.st ?? entry.bs });
   const side = (entry: DexEntry, ability: string, item = ''): CalcSideState => ({
     pidx: entry.i,
     lv: mon.level,
@@ -148,7 +168,9 @@ export function preview(mon: Member, p: DexEntry, target: DexEntry, moves: Recor
     .map(([id, m]) => {
       const name = String(m[0]);
       const mid = Number(id);
-      if (mid === 809) return name + ' fails against an itemless target';
+      if (mid === 809) {
+        return name + ' fails against an itemless target';
+      }
       const roll = (bp: number) =>
         calculateDamage(
           spec(p),
@@ -200,7 +222,9 @@ export function preview(mon: Member, p: DexEntry, target: DexEntry, moves: Recor
           ' hits)'
         );
       }
-      if (max === 1) return name + ' ' + perHit + (mid === 660 || mid === 252 ? ' on entry only' : '');
+      if (max === 1) {
+        return name + ' ' + perHit + (mid === 660 || mid === 252 ? ' on entry only' : '');
+      }
       const count = min === max ? String(max) : min + '–' + max;
       return name + ' ' + perHit + ' per hit · ' + range(min, max) + ' total (' + count + ' hits)';
     });

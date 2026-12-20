@@ -5,6 +5,8 @@
   let {
     ref = $bindable(null),
     class: className,
+    orientation = 'horizontal',
+    decorative = true,
     'data-slot': dataSlot = 'separator',
     ...restProps
   }: SeparatorPrimitive.RootProps = $props();
@@ -13,8 +15,10 @@
 <SeparatorPrimitive.Root
   bind:ref
   data-slot={dataSlot}
+  {orientation}
+  {decorative}
   class={cn(
-    'shrink-0 bg-border data-[orientation=horizontal]:h-px data-[orientation=horizontal]:w-full data-[orientation=vertical]:w-px data-[orientation=vertical]:self-stretch',
+    'bg-border shrink-0 data-[orientation=horizontal]:h-px data-[orientation=horizontal]:w-full data-[orientation=vertical]:w-px data-[orientation=vertical]:self-stretch',
     className,
   )}
   {...restProps}

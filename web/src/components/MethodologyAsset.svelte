@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { Button } from '$lib/components/ui/button';
   import { CAT_LBL, ITEM_ICONS, MON_IMG, TR_SPR_IMG, TYPES } from '$lib/assets';
   import { getTrainers } from '$lib/data';
   import { useMethodologyAssets } from '$lib/methodology-assets';
@@ -21,10 +22,18 @@
   const item = $derived(kind === 'item' && assets()?.items.has(key) ? key : undefined);
   const ability = $derived(kind === 'ability' && assets()?.abilities.has(key) ? key : undefined);
   const image = $derived.by(() => {
-    if (!assets()?.sprites) return '';
-    if (mon) return MON_IMG[mon.s];
-    if (item) return ITEM_ICONS[item];
-    if (kind === 'trainer') return TR_SPR_IMG[String(getTrainers()[name]?.s)];
+    if (!assets()?.sprites) {
+      return '';
+    }
+    if (mon) {
+      return MON_IMG[mon.s];
+    }
+    if (item) {
+      return ITEM_ICONS[item];
+    }
+    if (kind === 'trainer') {
+      return TR_SPR_IMG[String(getTrainers()[name]?.s)];
+    }
     return '';
   });
 </script>
@@ -68,23 +77,18 @@
 {/snippet}
 
 {#if link && (mon || move || item || ability)}
-  <button
+  <Button
+    variant="ghost"
+    size="auto"
     type="button"
-    class="inline-flex max-w-full cursor-pointer items-center gap-1 rounded border-0 bg-transparent p-0 text-left align-middle text-inherit hover:underline focus-visible:outline-2"
+    class="inline-flex h-auto max-w-full cursor-pointer items-center gap-1 rounded border-0 bg-transparent! p-0 text-left align-middle font-inherit tracking-inherit text-inherit hover:underline focus-visible:outline-2"
     data-dex={mon?.i}
     data-move-link={move?.id}
     data-item-link={item}
     data-ab-link={ability}
   >
     {@render label()}
-  </button>
+  </Button>
 {:else}
   <span class="inline-flex max-w-full items-center gap-1 align-middle">{@render label()}</span>
 {/if}
-
-<style>
-  button {
-    font: inherit;
-    letter-spacing: inherit;
-  }
-</style>

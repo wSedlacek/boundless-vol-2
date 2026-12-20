@@ -71,4 +71,4 @@ jobs:
         run: |
           bun run i18n:test
           bun run i18n:check
-          node scripts/icon-translation-audit.mjs
+          bun scripts/icon-translation-audit.ts

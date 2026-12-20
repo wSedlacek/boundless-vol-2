@@ -1,14 +1,8 @@
 /**
- * Profile Hub Enhancements Module (TypeScript):
- * - On-Page Profile Dashboard: 16-Badge Shelf, Living Dex Meter, Per-Gen (1–9) Interactive Dex,
- *   Smart Special Forms Checklist (Rotom, Arceus Plates, Silvally Memories, Mega/G-Max Gems, Zygarde),
- *   and Provisional Shiny Hunt Reconciliation.
- * - Real .sav Living Dex Organizer & Exporter UI (powered by living-dex.ts).
- * - Upgraded Gen 5 Damage Calc + Post-KO Switch-In AI Predictor UI (powered by battle-calc.ts).
- * - Shiny Hunt Pro: Gamepad/Controller binding, Custom Keybind, Multi-Hunt Parking / Paused Hunts.
- * - Favorite Shinies (up to 12) + Privacy Toggle for Trainer Card PNG Export.
- * - Transparent OBS Browser Source URL generator (overlay.html#...).
+ * Profile Hub enhancements: badge shelf, Living Dex organizer/exporter, Gen 5 Damage Calc UI,
+ * Shiny Hunt Pro controls, shareable Trainer Card PNG export, and OBS overlay URL builder.
  */
+import { Option, Schema } from 'effect';
 import { planLivingDexSort, exportLivingDexSave } from './living-dex';
 import type { LivingDexPlan } from './living-dex';
 import { ensureFacilitiesLoaded, getFacilitiesSync } from './extras-data';
@@ -19,6 +13,9 @@ import { LEVEL_CAP_ROWS, activeCapIndex } from './level-caps-data';
 import type { CapDifficulty } from './level-caps-data';
 import { t, applyDomI18n } from './i18n';
 import { closeNativeDialog, openNativeDialog } from './native-dialog';
+import { isElement } from './dom-guards';
+import type { DexEntry, MoveRow, TrainerMon, TrainerRec } from './types';
+import '../styles/profile-enhancements.css';
 
 const FAV_SHINIES_KEY = 'bb2_pf_fav_shinies_v1';
 const SH_PRO_KEY = 'bb2_sh_pro_v1';
@@ -41,48 +38,13 @@ function readObsLayout(): { layout: ObsLayout; dir: ObsDir } {
   }
 }
 
-const ENH_STYLE_ID = 'pf-enh-b4ya-style';
-
-const ENH_CSS = `
-.pf-adv-pins{display:flex;flex-direction:column;gap:6px;margin:8px 0}
-.pf-adv-list{margin-top:10px;border-top:1px solid var(--border,#e2e8f0);padding-top:8px}
-.pf-adv-list>summary{cursor:pointer;font-size:12px;font-weight:800;color:var(--muted,#64748b)}
-.pf-adv-rows{display:flex;flex-direction:column;gap:4px;margin-top:8px}
-.pf-adv-row{display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:10px;border:1px solid var(--border,#e2e8f0);font-size:12px}
-.pf-adv-row .pf-adv-mark{width:18px;text-align:center;font-weight:900;color:var(--muted,#94a3b8)}
-.pf-adv-row .pf-adv-txt{flex:1;min-width:0}
-.pf-adv-row .pf-adv-txt small{display:block;font-size:10px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--muted,#64748b)}
-.pf-adv-row.is-done{opacity:.6}
-.pf-adv-row.is-done .pf-adv-mark{color:#10b981}
-.pf-adv-row.is-current{border-color:#0ea5e9;box-shadow:0 0 0 1px #0ea5e9 inset}
-.pf-adv-row.is-current .pf-adv-mark{color:#0ea5e9}
-.pf-adv-pin{border:0;background:none;cursor:pointer;font-size:14px;line-height:1;padding:2px 4px;color:var(--muted,#94a3b8)}
-.pf-adv-pin.is-on{color:#f59e0b}
-.pf-cap-tbl{width:100%;border-collapse:collapse;font-size:12px;font-variant-numeric:tabular-nums}
-.pf-cap-tbl th,.pf-cap-tbl td{padding:4px 6px;text-align:left;border-bottom:1px solid var(--border,#e2e8f0)}
-.pf-cap-tbl th{font-size:10.5px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted,#64748b)}
-.pf-cap-tbl td.num,.pf-cap-tbl th.num{text-align:right}
-.pf-cap-tbl .is-col{font-weight:900}
-.pf-cap-tbl tr.is-now td{background:rgba(14,165,233,.12)}
-.pf-cap-tbl tr.is-reg td{font-size:10.5px;font-weight:800;text-transform:uppercase;letter-spacing:.05em;color:var(--muted,#64748b);padding-top:8px}
-.pf-obs-ctl{display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap}
-.pf-obs-ctl label{font-size:11px;font-weight:700;color:var(--muted,#64748b);display:inline-flex;align-items:center;gap:4px}
-html[data-theme="dark"] .pf-adv-row,html[data-theme="dark"] .pf-adv-list,html[data-theme="dark"] .pf-cap-tbl th,html[data-theme="dark"] .pf-cap-tbl td{border-color:#24242f}
-@media (max-width:720px){
-.pf-obs-ctl{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;width:100%;max-width:100%;min-width:0}
-.pf-obs-ctl label{display:grid;grid-template-columns:minmax(0,1fr);align-items:stretch;gap:4px;width:100%;min-width:0;font-size:12px}
-.pf-obs-ctl .pf-select{width:100%;max-width:none;min-width:0;min-height:44px;height:44px;font-size:16px}
-.pf-obs-ctl .pf-btn{width:100%;min-height:44px}
-}
-`;
-
 const progressIcons = {
-  pokeball: 'bg-sky-100 text-sky-700 dark:bg-sky-400/15 dark:text-sky-300',
-  box: 'bg-emerald-100 text-emerald-700 dark:bg-emerald-400/15 dark:text-emerald-300',
-  sparkle: 'bg-violet-100 text-violet-700 dark:bg-violet-400/15 dark:text-violet-300',
-  badge: 'bg-amber-100 text-amber-800 dark:bg-amber-400/15 dark:text-amber-300',
-  swords: 'bg-rose-100 text-rose-700 dark:bg-rose-400/15 dark:text-rose-300',
-  bag: 'bg-indigo-100 text-indigo-700 dark:bg-indigo-400/15 dark:text-indigo-300',
+  pokeball: 'text-info',
+  box: 'text-success',
+  sparkle: 'text-violet-fg',
+  badge: 'text-milestone-fg',
+  swords: 'text-destructive',
+  bag: 'text-teal-fg',
 };
 
 function progressCard(
@@ -94,39 +56,28 @@ function progressCard(
   destination?: 'boxes' | 'team' | 'trainers' | 'tracker',
 ) {
   const classes =
-    'pf-dash-kpi row-span-3 grid min-w-0 grid-rows-subgrid gap-y-2 rounded-xl border border-solid border-slate-200 bg-white p-3 text-left font-sans text-slate-900 tabular-nums max-[370px]:px-2.5 dark:border-[#292933] dark:bg-[#14141b] dark:text-zinc-50 sm:p-4';
+    'pf-dash-kpi row-span-3 grid min-w-0 grid-rows-subgrid gap-y-2 rounded-none border-0 bg-card p-4 text-left font-sans text-foreground tabular-nums';
 
   const action = destination === 'tracker' ? 'openTrackerModal()' : `setGuideView('profile','${destination}')`;
 
   const start = destination
-    ? `<button type="button" onclick="${action}" class="${classes} group cursor-pointer transition-colors hover:border-slate-400 hover:bg-slate-50 dark:hover:border-zinc-500 dark:hover:bg-[#1c1c26]">`
+    ? `<button type="button" onclick="${action}" class="${classes} group cursor-pointer transition-colors hover:bg-[var(--surface-elevated)]">`
     : `<div class="${classes}">`;
 
   return `${start}
-    <span class="flex w-full items-center gap-2 text-[12px] font-bold leading-tight max-[370px]:gap-1.5 sm:text-[13px]">
-      <span class="grid size-7 shrink-0 place-items-center rounded-lg max-[370px]:size-6 ${progressIcons[icon]}">
-        <svg class="size-4" aria-hidden="true"><use href="#ic-${icon}"/></svg>
+    <span class="flex w-full items-center gap-2 text-[12px] font-bold leading-tight text-foreground">
+      <span class="grid size-6 shrink-0 place-items-center rounded-[4px] border border-border bg-[var(--surface-elevated)] ${progressIcons[icon]}">
+        <svg class="size-3.5" aria-hidden="true"><use href="#ic-${icon}"/></svg>
       </span>
-      ${label}
-      ${destination ? '<svg class="ml-auto size-3.5 shrink-0 text-slate-400 max-[370px]:hidden group-hover:text-slate-700 dark:group-hover:text-white" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m6 3 5 5-5 5"/></svg>' : ''}
+      <span class="truncate">${label}</span>
+      ${destination ? '<span class="ml-auto icon-[lucide--chevron-right] size-3.5 shrink-0 text-muted-foreground group-hover:text-foreground transition-colors" aria-hidden="true"></span>' : ''}
     </span>
-    <span class="flex flex-wrap items-baseline gap-x-1.5 leading-none max-[370px]:gap-x-1">
-      <b class="text-[26px] font-extrabold tracking-tight max-[370px]:text-[22px]">${count.toLocaleString()}</b>
-      ${total ? `<span class="text-[14px] font-semibold text-slate-500 max-[370px]:text-[12px] dark:text-zinc-400">/ ${total.toLocaleString()}</span>` : ''}
+    <span class="flex flex-wrap items-baseline gap-x-1.5 leading-none font-mono tabular-nums">
+      <b class="text-[24px] font-bold tracking-tight text-foreground">${count.toLocaleString()}</b>
+      ${total ? `<span class="text-[13px] font-semibold text-muted-foreground">/ ${total.toLocaleString()}</span>` : ''}
     </span>
-    <span class="text-[12px] font-medium leading-snug text-balance text-slate-600 dark:text-zinc-400">${detail}</span>
+    <span class="text-[11.5px] font-medium leading-snug text-balance text-muted-foreground">${detail}</span>
   ${destination ? '</button>' : '</div>'}`;
-}
-
-function ensureEnhStyles() {
-  if (typeof document === 'undefined' || document.querySelector(`#${ENH_STYLE_ID}`)) {
-    return;
-  }
-
-  const el = document.createElement('style');
-  el.id = ENH_STYLE_ID;
-  el.textContent = ENH_CSS;
-  document.head.append(el);
 }
 
 const UNOVA_BADGES = [
@@ -238,6 +189,7 @@ export interface ProfileEnhCtx {
   saveSH: () => void;
   shStep: (delta: number) => void;
   shRender: () => void;
+  setShinyTargetCombo?: (pidx: number) => void;
   getLastSaveBytes: () => Uint8Array | null;
   getLastSaveName: () => string;
   getActiveParty: () => Array<any>;
@@ -246,16 +198,16 @@ export interface ProfileEnhCtx {
   normSid: (raw: number) => number;
   PF_DATA: any;
   DEX: Array<any>;
-  DEX_BY_I: Record<number, any>;
-  DEX_BY_DEXNUM: Record<number, Array<any>>;
-  MOVES: Record<string, any>;
+  DEX_BY_I: Record<number, DexEntry>;
+  DEX_BY_DEXNUM: Record<number, Array<DexEntry>>;
+  MOVES: Record<string, MoveRow>;
   TYPES: Array<string>;
   TYPE_EFF: Array<number>[];
   MON_IMG: Record<string, string>;
   getShinyImg: (s: string) => string;
-  getTrainers: () => Record<string, any>;
-  getTrainerMons: () => Record<string, any>;
-  TRK: Record<string, any>;
+  getTrainers: () => Record<string, TrainerRec>;
+  getTrainerMons: () => Record<string, TrainerMon>;
+  TRK: Record<string, 1>;
   esc: (s: any) => string;
   tpill: (ti: number) => string;
   openDexModal: (i: number) => void;
@@ -277,6 +229,103 @@ export interface ProfileEnhCtx {
   ) => void;
 }
 
+function downloadUint8(bytes: Uint8Array, filename: string) {
+  const blob = new Blob([new Uint8Array(bytes)], { type: 'application/octet-stream' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  a.click();
+  setTimeout(() => {
+    URL.revokeObjectURL(url);
+  }, 1000);
+}
+
+function connectedPads() {
+  try {
+    return typeof navigator.getGamepads === 'function' ? [...navigator.getGamepads()].filter(Boolean) : [];
+  } catch {
+    // Embedded guides may be denied gamepad access by Permissions Policy.
+    return [];
+  }
+}
+
+function controllerStatus(pad: Gamepad | null | undefined) {
+  return pad ? `Controller connected (${pad.id.slice(0, 28)})` : 'No controller detected  -  press any button';
+}
+
+function syncPadStatus(pads = connectedPads()) {
+  const statusEl = document.querySelector('#sh-pad-status');
+  const status = controllerStatus(pads[0]);
+  if (statusEl && statusEl.textContent !== status) {
+    statusEl.textContent = status;
+  }
+}
+
+function isShinyPaneActive(): boolean {
+  return (
+    !document.hidden &&
+    document.documentElement.dataset['view'] === 'profile' &&
+    Boolean(document.querySelector('.pf-pane[data-pfpane="shiny"].active'))
+  );
+}
+
+function obsOption(v: string, label: string, cur: string): string {
+  return `<option value="${v}"${v === cur ? ' selected' : ''}>${label}</option>`;
+}
+
+function injectObsLayoutControls() {
+  if (document.querySelector('#pf-obs-layout-ctl')) {
+    return;
+  }
+
+  const host = document.querySelector('.pf-team-tools') || document.querySelector('#pf-team-kpis');
+
+  if (!host) {
+    return;
+  }
+
+  const { layout, dir } = readObsLayout();
+
+  const ctl = document.createElement('div');
+  ctl.id = 'pf-obs-layout-ctl';
+  ctl.className = 'pf-obs-ctl';
+  ctl.innerHTML =
+    `<label>Layout <select class="pf-select pf-select-sm" aria-label="OBS overlay layout" onchange="pfSetObsLayout('layout', this.value)">${obsOption(
+      'both',
+      'Team + Badges',
+      layout,
+    )}${obsOption('team', 'Team only', layout)}${obsOption('badges', 'Badges only', layout)}</select></label>` +
+    `<label>Direction <select class="pf-select pf-select-sm" aria-label="OBS overlay direction" onchange="pfSetObsLayout('dir', this.value)">${obsOption(
+      'row',
+      'Row',
+      dir,
+    )}${obsOption('col', 'Column', dir)}</select></label>` +
+    `<button type="button" class="pf-btn pf-btn-sm" onclick="pfCopyObsOverlayUrl()"><svg class="ui-ic" aria-hidden="true"><use href="#ic-clipboard"/></svg> Copy URL</button>`;
+  host.append(ctl);
+}
+
+async function loadCardImg(src: string): Promise<HTMLImageElement | null> {
+  return new Promise<HTMLImageElement | null>((res) => {
+    if (!src) {
+      res(null);
+
+      return;
+    }
+
+    const im = new Image();
+    im.onload = () => {
+      res(im);
+    };
+
+    im.onerror = () => {
+      res(null);
+    };
+
+    im.src = src;
+  });
+}
+
 export function initProfileEnhancements(ctx: ProfileEnhCtx): {
   renderDashboard: () => void;
   renderShinyPro: () => void;
@@ -286,9 +335,7 @@ export function initProfileEnhancements(ctx: ProfileEnhCtx): {
 } {
   const w = window as any;
 
-  // =========================================================================
   // 1. ON-PAGE PROFILE DASHBOARD (16-Badge Shelf, Living Dex, Per-Gen Dex, Smart Forms)
-  // =========================================================================
   let dashGen = 1;
   let dashFilter: 'all' | 'caught' | 'missing' | 'shiny' = 'all';
   let advListOpen = false;
@@ -300,12 +347,16 @@ export function initProfileEnhancements(ctx: ProfileEnhCtx): {
     if (Array.isArray(raw)) {
       advPins = raw.filter((id) => STORY_MILESTONES.some((m) => m.id === id));
     }
-  } catch {}
+  } catch {
+    /* ignore storage error */
+  }
 
   const saveAdvPins = () => {
     try {
       localStorage.setItem(ADV_PINS_KEY, JSON.stringify(advPins));
-    } catch {}
+    } catch {
+      /* ignore storage error */
+    }
   };
 
   function computeLivingDexSet(): Set<number> {
@@ -438,9 +489,7 @@ export function initProfileEnhancements(ctx: ProfileEnhCtx): {
     const hasZygarde = caught.has(718);
     const platesOwned = ARCEUS_PLATES.filter((n) => itemNames.has(n.toLowerCase()));
     const memsOwned = SILVALLY_MEMORIES.filter((n) => itemNames.has(n.toLowerCase()));
-    const megaEntries = Object.entries(ctx.PF_DATA.megaStones || {}) as Array<
-      [string, [number, number, number, string]]
-    >;
+    const megaEntries = Object.entries<[number, number, number, string]>(ctx.PF_DATA.megaStones || {});
     let megaDone = 0;
     let megaTotal = 0;
     let gmaxDone = 0;
@@ -605,12 +654,17 @@ export function initProfileEnhancements(ctx: ProfileEnhCtx): {
       const done = m.isDone(milestoneCtx);
       const isCur = nextObj?.id === m.id;
       const pinned = advPins.includes(m.id);
+      const markHtml = done
+        ? '<span class="icon-[lucide--check] size-3.5 inline-block align-middle" aria-hidden="true"></span>'
+        : isCur
+          ? '<span class="icon-[lucide--chevron-right] size-3.5 inline-block align-middle" aria-hidden="true"></span>'
+          : '○';
 
       return (
         `<div class="pf-adv-row${done ? ' is-done' : ''}${isCur ? ' is-current' : ''}">` +
-        `<span class="pf-adv-mark">${done ? '✓' : isCur ? '▶' : '○'}</span>` +
+        `<span class="pf-adv-mark">${markHtml}</span>` +
         `<span class="pf-adv-txt"><small>${ctx.esc(m.region)} · ${ctx.esc(m.arc)}</small>${ctx.esc(m.title)}</span>` +
-        `<button type="button" class="pf-story-chip h-5.5 py-0 px-2 rounded-[6px] [border:1px_solid_var(--border,_#cbd5e1)] [background:var(--bg-soft,_#f8fafc)] [color:inherit] text-[10.5px] font-bold cursor-pointer [transition:border-color_0.12s,_background_0.12s]" onclick="jumpToGuideAnchor('${ctx.esc(m.anchor)}')">Open</button>` +
+        `<button type="button" class="pf-story-chip h-6 py-0 px-2 rounded-[4px] border border-border bg-[var(--surface-elevated)] text-foreground text-[10.5px] font-bold cursor-pointer transition-colors" onclick="jumpToGuideAnchor('${ctx.esc(m.anchor)}')">Open</button>` +
         `<button type="button" class="pf-adv-pin inline-grid place-items-center w-6 h-6 shrink-0${pinned ? ' is-on' : ''}" title="${pinned ? 'Unpin' : 'Pin'}" aria-pressed="${pinned}" onclick="${pinned ? 'pfUnpinAdventure' : 'pfPinAdventure'}('${m.id}')">${pinned ? '★' : '☆'}</button>` +
         `</div>`
       );
@@ -624,8 +678,8 @@ export function initProfileEnhancements(ctx: ProfileEnhCtx): {
       pinnedMilestones.length > 0 ? `<div class="pf-adv-pins">${pinnedMilestones.map(advRow).join('')}</div>` : '';
 
     const advListHtml =
-      `<details class="pf-adv-list"${advListOpen ? ' open' : ''} ontoggle="pfAdvListToggle(this.open)">` +
-      `<summary>Adventure Guide · All ${STORY_MILESTONES.length} Milestones</summary>` +
+      `<details class="pf-adv-list pf-wb-details"${advListOpen ? ' open' : ''} ontoggle="pfAdvListToggle(this.open)">` +
+      `<summary class="pf-wb-summary"><span class="pf-disclose-ic icon-[lucide--chevron-right] size-3.5 shrink-0" aria-hidden="true"></span><span>Adventure Guide · All ${STORY_MILESTONES.length} Milestones</span></summary>` +
       `<div class="pf-adv-rows">${STORY_MILESTONES.map(advRow).join('')}</div>` +
       `</details>`;
 
@@ -703,109 +757,117 @@ export function initProfileEnhancements(ctx: ProfileEnhCtx): {
     }).join('');
 
     const levelCapsCardHtml =
-      `<div class="pf-card pf-dash-card">` +
-      `<div class="pf-card-hdr pf-tool-hdr">` +
+      `<section class="pf-wb-band border-b border-border">` +
+      `<div class="pf-wb-hdr">` +
       `<h3><svg class="ui-ic ui-ic-sky" aria-hidden="true"><use href="#ic-shield"/></svg> Level Caps</h3>` +
       `<span class="pf-pill${capDiff === 'easy' ? '' : ' is-ok'}">${capDiff === 'easy' ? 'Easy · Caps OFF' : `${capDiff === 'challenge' ? 'Challenge' : 'Normal'} · Current Lv ${capNow}`}</span>` +
       `</div>` +
-      `<details${capDiff === 'easy' ? '' : ' open'}>` +
-      `<summary class="pf-muted cursor-pointer! text-[11.5px]!">Shared Edge EXP cap across Normal &amp; Challenge (boss Aces sit +1 in Normal, +1..+4 in Challenge up to Lv 99 Red). Easy Mode has no caps; Lv 100 after Red.</summary>` +
+      `<div class="pf-wb-body">` +
+      `<details class="pf-wb-details"${capDiff === 'easy' ? '' : ' open'}>` +
+      `<summary class="pf-wb-summary"><span class="pf-disclose-ic icon-[lucide--chevron-right] size-3.5 shrink-0" aria-hidden="true"></span><span>Shared Edge EXP cap across Normal &amp; Challenge (boss Aces sit +1 in Normal, +1..+4 in Challenge up to Lv 99 Red). Easy Mode has no caps; Lv 100 after Red.</span></summary>` +
       `<table class="pf-cap-tbl"><thead><tr><th>Next Battle</th><th class="num">Cap</th><th class="num">Norm Ace</th><th class="num">Chal Ace</th></tr></thead><tbody>${capRowsHtml}</tbody></table>` +
       `</details>` +
-      `</div>`;
+      `</div>` +
+      `</section>`;
 
     const dexNavHeldCardHtml =
-      `<div class="pf-card pf-dash-card">` +
-      `<div class="pf-card-hdr pf-tool-hdr">` +
+      `<section class="pf-wb-band border-b border-border">` +
+      `<div class="pf-wb-hdr">` +
       `<h3><svg class="ui-ic ui-ic-amber" aria-hidden="true"><use href="#ic-bag"/></svg> DexNav &amp; Wild Held Items</h3>` +
-      `<button type="button" class="pf-btn pf-btn-sm" onclick="jumpToGuideAnchor('app-wild-held')">Open Appendix →</button>` +
+      `<button type="button" class="pf-btn pf-btn-sm" onclick="jumpToGuideAnchor('app-wild-held')">Open Appendix <span class="icon-[lucide--chevron-right] size-3.5 shrink-0" aria-hidden="true"></span></button>` +
       `</div>` +
-      `<p class="pf-muted m-0! text-[12.5px]! leading-[1.45]!">` +
-      `Grass/surf held rates and DexNav search held rates can differ for the same species  -  use <b>Compound Eyes</b> or <b>Thief/Covet</b> when farming, and check the Wild Held Items appendix for ROM-backed drop odds.` +
+      `<div class="pf-wb-body">` +
+      `<p class="pf-muted m-0! text-[12.5px]! leading-[1.5]!">` +
+      `Grass/surf held rates and DexNav search held rates can differ for the same species - use <b class="text-foreground">Compound Eyes</b> or <b class="text-foreground">Thief/Covet</b> when farming, and check the Wild Held Items appendix for ROM-backed drop odds.` +
       `</p>` +
-      `</div>`;
+      `</div>` +
+      `</section>`;
 
     const storyCardHtml =
-      `<div class="pf-card pf-dash-card pf-story-card">` +
-      `<div class="pf-card-hdr pf-tool-hdr">` +
+      `<section class="pf-wb-band pf-story-card border-b border-border">` +
+      `<div class="pf-wb-hdr">` +
       `<h3><svg class="ui-ic ui-ic-sky" aria-hidden="true"><use href="#ic-compass"/></svg> Next Story Objective <span class="pf-pill">${storyProg.completed}/${storyProg.total} Arcs</span></h3>` +
       `<div class="pf-row">` +
-      `<span class="pf-pill${schoolDone ? ' is-ok' : ''}">School: ${schoolDone ? '✓' : ' - '}</span>` +
+      `<span class="pf-pill${schoolDone ? ' is-ok' : ''}">School: ${schoolDone ? 'Done' : '-'}</span>` +
       `<span class="pf-pill${shadowWins >= 3 ? ' is-ok' : shadowWins > 0 ? ' is-warn' : ''}">Shadow Triad: ${shadowWins}/3</span>` +
-      `<span class="pf-pill${rematchDone ? ' is-ok' : ''}">Rematch: ${rematchDone ? '✓ Cleared' : PF.hallCount != null ? `HoF ×${PF.hallCount}` : ' - '}</span>` +
+      `<span class="pf-pill${rematchDone ? ' is-ok' : ''}">Rematch: ${rematchDone ? 'Cleared' : PF.hallCount !== null && PF.hallCount !== undefined ? `HoF ×${PF.hallCount}` : '-'}</span>` +
       `</div>` +
-      `</div>${advPinsHtml}${
+      `</div>` +
+      `<div class="pf-wb-body">${advPinsHtml}${
         nextObj
           ? `<div class="pf-story-now flex items-center justify-between gap-3 flex-wrap">` +
             `<div class="pf-story-copy">` +
-            `<div class="pf-story-arc text-[10px] font-extrabold tracking-[0.06em] uppercase text-sky-600">${ctx.esc(nextObj.region)} · ${ctx.esc(nextObj.arc)}</div>` +
+            `<div class="pf-story-arc font-mono text-[10px] font-bold tracking-[0.12em] uppercase text-milestone-fg">${ctx.esc(nextObj.region)} · ${ctx.esc(nextObj.arc)}</div>` +
             `<b>${ctx.esc(nextObj.title)}</b>` +
             `<p>${ctx.esc(nextObj.guidance)}</p>` +
             `</div>` +
-            `<button type="button" class="pf-btn pf-btn-sm pf-emerald" onclick="jumpToGuideAnchor('${ctx.esc(nextObj.anchor)}')">Open Chapter →</button>` +
+            `<button type="button" class="pf-btn pf-btn-sm pf-emerald" onclick="jumpToGuideAnchor('${ctx.esc(nextObj.anchor)}')">Open Chapter <span class="icon-[lucide--chevron-right] size-3.5 shrink-0" aria-hidden="true"></span></button>` +
             `</div>` +
             (storyProg.upcoming.length
-              ? `<div class="pf-story-up"><span>Up next:</span> ${storyProg.upcoming.map((u) => `<button type="button" class="pf-story-chip h-5.5 py-0 px-2 rounded-[6px] [border:1px_solid_var(--border,_#cbd5e1)] [background:var(--bg-soft,_#f8fafc)] [color:inherit] text-[10.5px] font-bold cursor-pointer [transition:border-color_0.12s,_background_0.12s]" onclick="jumpToGuideAnchor('${ctx.esc(u.anchor)}')">${ctx.esc(u.arc)}</button>`).join('')}</div>`
+              ? `<div class="pf-story-up"><span>Up next:</span> ${storyProg.upcoming.map((u) => `<button type="button" class="pf-story-chip h-6 py-0 px-2 rounded-[4px] border border-border bg-[var(--surface-elevated)] text-foreground text-[10.5px] font-bold cursor-pointer transition-colors" onclick="jumpToGuideAnchor('${ctx.esc(u.anchor)}')">${ctx.esc(u.arc)}</button>`).join('')}</div>`
               : '')
           : `<div class="pf-story-now flex items-center justify-between gap-3 flex-wrap"><b><svg class="ui-ic ui-ic-gold" aria-hidden="true"><use href="#ic-trophy"/></svg> All 21 Major Unova, Postgame &amp; Johto Story Arcs Complete!</b></div>`
-      }${advListHtml}</div>`;
+      }${advListHtml}</div></section>`;
 
-    ensureEnhStyles();
     injectObsLayoutControls();
     root.innerHTML =
-      `${
+      `<div class="pf-workbench rounded-[8px] border border-border bg-card overflow-hidden">${
         storyCardHtml
-      }<section class="pf-dash-kpis grid grid-cols-2 gap-2.5 min-[760px]:grid-cols-3 sm:gap-3" aria-label="Trainer progress">
-        <button type="button" onclick="openTrackerModal()" class="col-span-full flex cursor-pointer flex-col gap-2 rounded-xl border border-solid border-slate-700 bg-slate-900 p-4 text-left font-sans text-white transition-colors hover:border-amber-400 dark:border-[#363642] dark:bg-[#1c1c26] dark:hover:border-amber-400">
-          <span class="flex w-full items-center gap-2 text-[15px] font-bold">
-            <svg class="size-5 text-amber-400" aria-hidden="true"><use href="#ic-trophy"/></svg>
-            Overall completion
-            <b class="ml-auto text-[22px] font-extrabold leading-none text-amber-400 tabular-nums">${overallPct}%</b>
-          </span>
-          <span aria-hidden="true" class="h-1.5 w-full overflow-hidden rounded-full bg-white/15">
-            <span class="block h-full rounded-full bg-amber-400" style="width:${overallPct}%"></span>
-          </span>
-          <span class="flex w-full flex-wrap items-center justify-between gap-x-3 gap-y-1 text-[12px] font-medium text-slate-300">
-            <span>Dex · Badges${trainersTotal > 0 ? ' · Trainers' : ''}${zoneDex.length > 0 ? ` · ${zonesDone}/${zoneDex.length} zones` : ''}</span>
-            <span class="font-bold text-amber-300">Open tracker →</span>
-          </span>
-        </button>
-        ${progressCard('pokeball', ctx.esc(t('pf.nationalDex')), caught.size, `${dexPct}% caught <span class="whitespace-nowrap">· ${seen.size.toLocaleString()} seen</span>`, 1025, 'boxes')}
-        ${progressCard('box', ctx.esc(t('pf.livingDex')), living.size, `${livingPct}% · ${ctx.esc(t('pf.partyAndPC'))}`, 1025, 'boxes')}
-        ${progressCard('sparkle', 'Shiny Dex', shinies.size, provShinies.size ? `${provShinies.size} pending save sync` : 'Verified in Party + PC', undefined, 'team')}
-        ${progressCard('badge', ctx.esc(t('pf.gymBadges')), uCount + jCount, `${uCount}/8 Unova <span class="whitespace-nowrap">· ${jCount}/8 Johto</span>`, 16, 'tracker')}
-        ${progressCard('swords', 'Trainers', trainersDone, 'Wins in save + tracker', trainersTotal, 'trainers')}
-        ${progressCard('bag', 'Items owned', itemsOwned, hasSaveBag ? 'Unique items in Bag, Party &amp; PC' : 'Import save for Bag data')}
-      </section>${levelCapsCardHtml}<div class="pf-card pf-dash-card text-sm" data-planner></div>${
-        dexNavHeldCardHtml
-        // 16-Badge Shelf Card
-      }<div class="pf-card pf-dash-card">` +
-      `<div class="pf-card-hdr pf-tool-hdr"><h3><svg class="ui-ic ui-ic-gold" aria-hidden="true"><use href="#ic-badge"/></svg> ${ctx.esc(t('pf.badges'))}</h3><span class="pf-pill">${uCount + jCount} / 16 Earned</span></div>` +
-      `<div class="pf-bg-sec-lbl">Unova League (${uCount}/8)</div>` +
-      `<div class="pf-bg-grid grid grid-cols-[repeat(8,_minmax(0,_1fr))] gap-[5px]">${UNOVA_BADGES.map((b) => badgeTile(b, uMask, 'is-u')).join('')}</div>` +
-      `<div class="pf-bg-sec-lbl mt-2!">Johto League (${jCount}/8)</div>` +
-      `<div class="pf-bg-grid grid grid-cols-[repeat(8,_minmax(0,_1fr))] gap-[5px]">${JOHTO_BADGES.map((b) => badgeTile(b, jMask, 'is-j')).join('')}</div>` +
+      }<section class="pf-dash-kpis" aria-label="Trainer progress">` +
+      `<button type="button" onclick="openTrackerModal()" class="pf-dash-overall w-full flex cursor-pointer flex-col gap-2 border-0 border-b border-border bg-card px-4 py-3.5 text-left font-sans text-foreground transition-colors hover:bg-[var(--surface-elevated)]">` +
+      `<span class="flex w-full items-center gap-2 text-[14px] font-bold">` +
+      `<svg class="size-4 text-milestone-fg" aria-hidden="true"><use href="#ic-trophy"/></svg>` +
+      `<span>Overall completion</span>` +
+      `<b class="ml-auto font-mono text-[20px] font-bold leading-none text-milestone-fg tabular-nums">${overallPct}%</b>` +
+      `</span>` +
+      `<span aria-hidden="true" class="h-1 w-full overflow-hidden rounded-[2px] bg-[var(--secondary)]">` +
+      `<span class="block h-full bg-primary" style="width:${overallPct}%"></span>` +
+      `</span>` +
+      `<span class="flex w-full flex-wrap items-center justify-between gap-x-3 gap-y-1 text-[11.5px] font-medium text-muted-foreground">` +
+      `<span>Dex · Badges${trainersTotal > 0 ? ' · Trainers' : ''}${zoneDex.length > 0 ? ` · ${zonesDone}/${zoneDex.length} zones` : ''}</span>` +
+      `<span class="inline-flex items-center gap-0.5 font-mono text-[11px] font-bold text-milestone-fg">Open tracker <span class="icon-[lucide--chevron-right] size-3.5 shrink-0" aria-hidden="true"></span></span>` +
+      `</span>` +
+      `</button>` +
+      `<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-px bg-[var(--border)] border-b border-border">` +
+      `${progressCard('pokeball', ctx.esc(t('pf.nationalDex')), caught.size, `${dexPct}% caught <span class="whitespace-nowrap">· ${seen.size.toLocaleString()} seen</span>`, 1025, 'boxes')}` +
+      `${progressCard('box', ctx.esc(t('pf.livingDex')), living.size, `${livingPct}% · ${ctx.esc(t('pf.partyAndPC'))}`, 1025, 'boxes')}` +
+      `${progressCard('sparkle', 'Shiny Dex', shinies.size, provShinies.size ? `${provShinies.size} pending save sync` : 'Verified in Party + PC', undefined, 'team')}` +
+      `${progressCard('badge', ctx.esc(t('pf.gymBadges')), uCount + jCount, `${uCount}/8 Unova <span class="whitespace-nowrap">· ${jCount}/8 Johto</span>`, 16, 'tracker')}` +
+      `${progressCard('swords', 'Trainers', trainersDone, 'Wins in save + tracker', trainersTotal, 'trainers')}` +
+      `${progressCard('bag', 'Items owned', itemsOwned, hasSaveBag ? 'Unique items in Bag, Party &amp; PC' : 'Import save for Bag data')}` +
       `</div>` +
-      // Smart Special & Battle Forms Checklist
-      `<div class="pf-card pf-dash-card">` +
-      `<div class="pf-card-hdr pf-tool-hdr"><h3><svg class="ui-ic ui-ic-amber" aria-hidden="true"><use href="#ic-sparkle"/></svg> ${ctx.esc(t('pf.specialForms'))}</h3><span class="pf-pill">${hasSaveBag ? 'Bag + Species Verified' : 'Import Save for Bag Verification'}</span></div>` +
-      `<div class="pf-sf-grid">${specialFormCards
+      `</section>${levelCapsCardHtml}<section class="pf-wb-band pf-planner-band border-b border-border p-4 text-sm" data-planner></section>${
+        dexNavHeldCardHtml
+        // 16-Badge Shelf Band
+      }<section class="pf-wb-band border-b border-border">` +
+      `<div class="pf-wb-hdr"><h3><svg class="ui-ic ui-ic-gold" aria-hidden="true"><use href="#ic-badge"/></svg> ${ctx.esc(t('pf.badges'))}</h3><span class="pf-pill">${uCount + jCount} / 16 Earned</span></div>` +
+      `<div class="pf-wb-body">` +
+      `<div class="pf-bg-sec-lbl">Unova League (${uCount}/8)</div>` +
+      `<div class="pf-bg-grid grid grid-cols-[repeat(8,_minmax(0,_1fr))] gap-px bg-[var(--border)] border border-border rounded-[6px] overflow-hidden">${UNOVA_BADGES.map((b) => badgeTile(b, uMask, 'is-u')).join('')}</div>` +
+      `<div class="pf-bg-sec-lbl mt-3!">Johto League (${jCount}/8)</div>` +
+      `<div class="pf-bg-grid grid grid-cols-[repeat(8,_minmax(0,_1fr))] gap-px bg-[var(--border)] border border-border rounded-[6px] overflow-hidden">${JOHTO_BADGES.map((b) => badgeTile(b, jMask, 'is-j')).join('')}</div>` +
+      `</div>` +
+      `</section>` +
+      // Smart Special & Battle Forms Checklist Band
+      `<section class="pf-wb-band border-b border-border">` +
+      `<div class="pf-wb-hdr"><h3><svg class="ui-ic ui-ic-amber" aria-hidden="true"><use href="#ic-sparkle"/></svg> ${ctx.esc(t('pf.specialForms'))}</h3><span class="pf-pill">${hasSaveBag ? 'Bag + Species Verified' : 'Import Save for Bag Verification'}</span></div>` +
+      `<div class="pf-sf-grid grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-px bg-[var(--border)]">${specialFormCards
         .map((c) => {
           const pct = Math.min(100, Math.round((c.done / Math.max(1, c.tot)) * 100));
 
           return (
             `<div class="pf-sf-tile${pct === 100 ? ' is-done' : ''}">` +
-            `<div class="pf-sf-top flex justify-between items-baseline gap-1.5 text-[11.5px]"><b>${ctx.esc(c.title)}</b><span>${c.done}/${c.tot}</span></div>` +
+            `<div class="pf-sf-top flex justify-between items-baseline gap-1.5 text-[12px]"><b>${ctx.esc(c.title)}</b><span class="font-mono">${c.done}/${c.tot}</span></div>` +
             `<div class="pf-meter"><i style="width:${pct}%"></i></div>` +
-            `<div class="pf-sf-hint text-[10.5px] [color:var(--muted,_#64748b)] mt-1 leading-[1.35]">${ctx.esc(c.hint)}</div></div>`
+            `<div class="pf-sf-hint text-[11px] text-muted-foreground mt-1.5 leading-[1.35]">${ctx.esc(c.hint)}</div></div>`
           );
         })
         .join('')}</div>` +
-      `</div>` +
-      // Per-Generation Interactive National Dex Grid
-      `<div class="pf-card pf-dash-card">` +
-      `<div class="pf-card-hdr pf-tool-hdr">` +
-      `<h3><svg class="ui-ic ui-ic-sky" aria-hidden="true"><use href="#ic-book"/></svg> ${ctx.esc(t('pf.dexByGen'))}  -  ${ctx.esc(genRow[1])}</h3>` +
+      `</section>` +
+      // Per-Generation Interactive National Dex Band
+      `<section class="pf-wb-band">` +
+      `<div class="pf-wb-hdr">` +
+      `<h3><svg class="ui-ic ui-ic-sky" aria-hidden="true"><use href="#ic-book"/></svg> ${ctx.esc(t('pf.dexByGen'))} · ${ctx.esc(genRow[1])}</h3>` +
       `<div class="pf-seg-ctrl pf-gen-filts" role="tablist">${(['all', 'caught', 'missing', 'shiny'] as const)
         .map(
           (f) =>
@@ -813,6 +875,7 @@ export function initProfileEnhancements(ctx: ProfileEnhCtx): {
         )
         .join('')}</div>` +
       `</div>` +
+      `<div class="pf-wb-body">` +
       `<div class="pf-gen-bar">${genTabsHtml}</div>` +
       `<div class="pf-gendex-grid grid grid-cols-[repeat(auto-fill,_minmax(54px,_1fr))] gap-1 p-0.5">${
         genMons.length
@@ -821,7 +884,7 @@ export function initProfileEnhancements(ctx: ProfileEnhCtx): {
                 const spr = (isShiny || isProv ? ctx.getShinyImg(p.s) || ctx.MON_IMG[p.s] : ctx.MON_IMG[p.s]) || '';
 
                 return (
-                  `<button type="button" class="pf-gd-cell${isCaught ? ' is-got' : ''}${isShiny ? ' is-sh' : ''}${isProv ? ' is-prov' : ''}" onclick="openDexModal(${p.i})" title="#${String(d).padStart(3, '0')} ${ctx.esc(p.n)}${isProv ? '  -  Pending save verification' : ''}">` +
+                  `<button type="button" class="pf-gd-cell${isCaught ? ' is-got' : ''}${isShiny ? ' is-sh' : ''}${isProv ? ' is-prov' : ''}" onclick="openDexModal(${p.i})" title="#${String(d).padStart(3, '0')} ${ctx.esc(p.n)}${isProv ? ' - Pending save verification' : ''}">` +
                   `<img src="${spr}" alt="${ctx.esc(p.n)}" loading="lazy" width="34" height="34" />` +
                   `<span>#${String(d).padStart(3, '0')}</span>` +
                   (isShiny || isProv
@@ -833,16 +896,21 @@ export function initProfileEnhancements(ctx: ProfileEnhCtx): {
               .join('')
           : `<div class="pf-muted col-span-full! p-3!">No Pokémon match this filter in ${ctx.esc(genRow[1])}.</div>`
       }</div>` +
-      `</div>`;
+      `</div>` +
+      `</section></div>`;
     const upcoming: string[] = [];
     for (const m of capDiff === 'easy' || capIdx < 0 ? [] : PF.party || []) {
-      if (!m?.level || m.egg) continue;
+      if (!m?.level || m.egg) {
+        continue;
+      }
       const entry = ctx.dexLookup(m.species, m.form || 0);
       const moves = (entry?.ls || [])
         .filter(([lv]: number[]) => !!lv && lv > m.level && capNow >= lv)
         .map(([lv, mid]: [number, number]) => (ctx.MOVES[mid]?.[0] ? ctx.MOVES[mid][0] + ' at ' + lv : ''))
         .filter(Boolean);
-      if (moves.length) upcoming.push(entry.n + ' · ' + moves.join(', '));
+      if (moves.length) {
+        upcoming.push(entry.n + ' · ' + moves.join(', '));
+      }
     }
     mountPlanner(
       root.querySelector('[data-planner]'),
@@ -851,7 +919,12 @@ export function initProfileEnhancements(ctx: ProfileEnhCtx): {
       (id) => defeatedTrKeys.has(trkKeyFn(id)),
       ctx.esc,
       upcoming,
-      new Set([...living].map((id) => ctx.dexLookup(id, 0)?.n).filter(Boolean)),
+      new Set(
+        [...living].flatMap((id) => {
+          const name = ctx.dexLookup(id, 0)?.n;
+          return name ? [name] : [];
+        }),
+      ),
       ctx.getTrainers(),
     );
   }
@@ -890,9 +963,7 @@ export function initProfileEnhancements(ctx: ProfileEnhCtx): {
     renderDashboard();
   };
 
-  // =========================================================================
   // 2. REAL .SAV LIVING DEX ORGANIZER & EXPORTER (inside PC Boxes tab)
-  // =========================================================================
   let ldSourceBytes: Uint8Array | null = null;
   let ldSourceName = '';
   let ldPlan: LivingDexPlan | null = null;
@@ -921,7 +992,7 @@ export function initProfileEnhancements(ctx: ProfileEnhCtx): {
     const activeBytes = ldSourceBytes || importedBytes;
     const activeName = ldSourceBytes ? ldSourceName : ctx.getLastSaveName();
 
-    let bodyHtml = '';
+    let bodyHtml: string;
 
     if (!activeBytes) {
       bodyHtml = `<div class="pf-muted">Import a 1 MiB Boundless Black 2 save (<code>.sav</code> / <code>.dsv</code> / <code>.srm</code>) or select a fresh save file above to analyze and organize your 40 PC Boxes into a National Living Dex.</div>`;
@@ -972,8 +1043,8 @@ export function initProfileEnhancements(ctx: ProfileEnhCtx): {
           : '') +
         `<div class="pf-row mt-2.5 mx-0 mb-2!">` +
         `<select class="pf-select" onchange="pfLivingDexSelectBox(Number(this.value))">${boxOpts}</select>` +
-        `<button type="button" class="pf-btn" onclick="pfLivingDexDownloadBackup()">⬇ ${ctx.esc(t('ld.backup'))}</button>` +
-        `<button type="button" class="pf-btn pf-emerald" onclick="pfLivingDexExport()">⬇ ${ctx.esc(t('ld.export'))}</button>` +
+        `<button type="button" class="pf-btn pf-btn-sm" onclick="pfLivingDexDownloadBackup()"><span class="ui-ic icon-[lucide--download]" aria-hidden="true"></span> ${ctx.esc(t('ld.backup'))}</button>` +
+        `<button type="button" class="pf-btn pf-btn-sm pf-emerald" onclick="pfLivingDexExport()"><span class="ui-ic icon-[lucide--download]" aria-hidden="true"></span> ${ctx.esc(t('ld.export'))}</button>` +
         `</div>` +
         `<div class="pf-ld-box-grid">${slotsHtml}</div>`;
     } else {
@@ -989,7 +1060,7 @@ export function initProfileEnhancements(ctx: ProfileEnhCtx): {
       `<details class="pf-ld-collapse w-full"${ldPlan ? ' open' : ''}>` +
       `<summary class="pf-ld-sum">` +
       `<div class="pf-ld-sum-l flex items-baseline gap-2 flex-wrap min-w-0"><b>${ctx.esc(t('ld.title'))}</b><span class="pf-muted">90-block CRC16 verified · 1 slot/species + regional forms · Party untouched</span></div>` +
-      `<span class="pf-pill">${ldPlan ? `${ldPlan.uniqueLivingCount}/${ldPlan.livingTargetSlots} Planned` : activeBytes ? 'Save Ready' : 'Expand ▾'}</span>` +
+      `<span class="pf-pill">${ldPlan ? `${ldPlan.uniqueLivingCount}/${ldPlan.livingTargetSlots} Planned` : activeBytes ? 'Save Ready' : 'Expand <span class="icon-[lucide--chevron-down] size-3 shrink-0" aria-hidden="true"></span>'}</span>` +
       `</summary>` +
       `<div class="pf-ld-body [padding:10px_13px_12px] [border-top:1px_solid_var(--border,_#e2e8f0)]">` +
       `<div class="pf-row justify-end! mb-2!"><label class="pf-btn pf-btn-sm cursor-pointer!">Choose Fresh Save…<input type="file" accept=".sav,.dsv,.srm" hidden onchange="pfLivingDexPickFile(this)" /></label></div>${
@@ -1012,7 +1083,7 @@ export function initProfileEnhancements(ctx: ProfileEnhCtx): {
   };
 
   w.pfLivingDexAnalyze = () => {
-    const chk = document.querySelector('#pf-ld-confirm') as HTMLInputElement | null;
+    const chk = document.querySelector<HTMLInputElement>('#pf-ld-confirm');
 
     if (chk && !chk.checked) {
       ctx.pfToast('Please check the confirmation box first (ensure your emulator is closed).', 'err');
@@ -1043,18 +1114,6 @@ export function initProfileEnhancements(ctx: ProfileEnhCtx): {
     ldPreviewBox = bi;
     renderLivingDexPanel();
   };
-
-  function downloadUint8(bytes: Uint8Array, filename: string) {
-    const blob = new Blob([new Uint8Array(bytes)], { type: 'application/octet-stream' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = filename;
-    a.click();
-    setTimeout(() => {
-      URL.revokeObjectURL(url);
-    }, 1000);
-  }
 
   w.pfLivingDexDownloadBackup = () => {
     const bytes = ldSourceBytes || ctx.getLastSaveBytes();
@@ -1089,9 +1148,7 @@ export function initProfileEnhancements(ctx: ProfileEnhCtx): {
     }
   };
 
-  // =========================================================================
   // 3. BATTLE FACILITY -> DAMAGE CALC & GEN 5 SWITCH-IN AI BRIDGE
-  // =========================================================================
   const defaultMonMoves = (p: any): Array<number> => {
     if (!p) {
       return [33];
@@ -1151,9 +1208,7 @@ export function initProfileEnhancements(ctx: ProfileEnhCtx): {
     }
   }
 
-  // =========================================================================
   // 4. SHINY HUNT PRO: GAMEPAD BINDING, CUSTOM KEYBIND, MULTI-HUNT PARKING
-  // =========================================================================
   interface ShinyProState {
     keyCode: string;
     keyLabel: string;
@@ -1163,52 +1218,85 @@ export function initProfileEnhancements(ctx: ProfileEnhCtx): {
 
   const shPro: ShinyProState = { keyCode: '', keyLabel: '', padBtn: null, paused: [] };
 
+  const ShinyProPausedSchema = Schema.Struct({
+    pidx: Schema.Finite,
+    name: Schema.String,
+    count: Schema.Finite,
+    updatedAt: Schema.String,
+  });
+  const ShinyProStateSchema = Schema.Struct({
+    keyCode: Schema.optionalKey(Schema.String),
+    keyLabel: Schema.optionalKey(Schema.String),
+    padBtn: Schema.optionalKey(Schema.Union([Schema.Finite, Schema.Null])),
+    paused: Schema.optionalKey(Schema.Array(ShinyProPausedSchema)),
+  });
+  const decodeShinyProState = Schema.decodeUnknownOption(Schema.fromJsonString(ShinyProStateSchema));
+
   try {
     const raw = localStorage.getItem(SH_PRO_KEY);
 
     if (raw) {
-      Object.assign(shPro, JSON.parse(raw));
+      const decoded = decodeShinyProState(raw);
+      if (Option.isSome(decoded)) {
+        const v = decoded.value;
+        if (typeof v.keyCode === 'string') {
+          shPro.keyCode = v.keyCode;
+        }
+        if (typeof v.keyLabel === 'string') {
+          shPro.keyLabel = v.keyLabel;
+        }
+        if (v.padBtn === null || (typeof v.padBtn === 'number' && Number.isFinite(v.padBtn))) {
+          shPro.padBtn = v.padBtn;
+        }
+        if (v.paused) {
+          shPro.paused = v.paused.map((entry) => ({ ...entry }));
+        }
+      }
     }
-  } catch {}
+  } catch {
+    /* ignore storage error */
+  }
 
   const saveShPro = () => {
     try {
       localStorage.setItem(SH_PRO_KEY, JSON.stringify(shPro));
-    } catch {}
+    } catch {
+      /* ignore storage error */
+    }
   };
 
   let shCaptureMode: '' | 'key' | 'pad' = '';
   let padRaf = 0;
   const prevPadButtons = new Map<string, Array<boolean>>();
 
-  function connectedPads() {
-    try {
-      return typeof navigator.getGamepads === 'function' ? [...navigator.getGamepads()].filter(Boolean) : [];
-    } catch {
-      // Embedded guides may be denied gamepad access by Permissions Policy.
-      return [];
+  function shouldPollGamepads(pads = connectedPads()): boolean {
+    if (document.hidden || pads.length === 0) {
+      return false;
     }
+
+    if (shCaptureMode === 'pad') {
+      return true;
+    }
+
+    return shPro.padBtn !== null && shPro.padBtn !== undefined && isShinyPaneActive();
   }
 
-  function controllerStatus(pad: Gamepad | null | undefined) {
-    return pad ? `Controller connected (${pad.id.slice(0, 28)})` : 'No controller detected  -  press any button';
+  function stopPadLoop() {
+    if (padRaf) {
+      cancelAnimationFrame(padRaf);
+      padRaf = 0;
+    }
   }
 
   function pollGamepads() {
     padRaf = 0;
 
-    const isShinyOpen =
-      document.documentElement.dataset['view'] === 'profile' &&
-      Boolean(document.querySelector('.pf-pane[data-pfpane="shiny"].active'));
+    const pads = connectedPads();
+    syncPadStatus(pads);
 
-    if (!isShinyOpen && shCaptureMode !== 'pad') {
+    if (!shouldPollGamepads(pads)) {
       return;
     }
-
-    const pads = connectedPads();
-    const statusEl = document.querySelector('#sh-pad-status');
-    const status = controllerStatus(pads[0]);
-    if (statusEl && statusEl.textContent !== status) statusEl.textContent = status;
 
     for (const pad of pads) {
       if (!pad) {
@@ -1236,14 +1324,43 @@ export function initProfileEnhancements(ctx: ProfileEnhCtx): {
       prevPadButtons.set(pk, now);
     }
 
-    padRaf = requestAnimationFrame(pollGamepads);
+    if (shouldPollGamepads()) {
+      padRaf = requestAnimationFrame(pollGamepads);
+    }
   }
 
   function startPadLoop() {
+    const pads = connectedPads();
+    syncPadStatus(pads);
+
+    if (!shouldPollGamepads(pads)) {
+      stopPadLoop();
+
+      return;
+    }
+
     if (!padRaf) {
       padRaf = requestAnimationFrame(pollGamepads);
     }
   }
+
+  window.addEventListener('gamepadconnected', () => {
+    prevPadButtons.clear();
+    startPadLoop();
+  });
+
+  window.addEventListener('gamepaddisconnected', () => {
+    prevPadButtons.clear();
+    startPadLoop();
+  });
+
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) {
+      stopPadLoop();
+    } else {
+      startPadLoop();
+    }
+  });
 
   // Park current hunt automatically when switching target if count > 0
   const origSelectTarget = w.shSelectTarget;
@@ -1299,6 +1416,11 @@ export function initProfileEnhancements(ctx: ProfileEnhCtx): {
     renderDashboard();
   };
 
+  const SHINY_MODAL_OPEN_SEL =
+    'dialog[open], [role="dialog"][data-state="open"], .guide-modal.is-open, .atlas-modal.is-open';
+  const SHINY_INTERACTIVE_SEL =
+    'input, textarea, select, button, a, summary, [role="button"], [role="checkbox"], [role="combobox"], [contenteditable]';
+
   document.addEventListener('keydown', (e) => {
     if (shCaptureMode === 'key') {
       e.preventDefault();
@@ -1313,24 +1435,36 @@ export function initProfileEnhancements(ctx: ProfileEnhCtx): {
       return;
     }
 
-    if (!shPro.keyCode || e.code !== shPro.keyCode) {
+    if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey) {
       return;
     }
 
-    if (document.documentElement.dataset['view'] !== 'profile') {
+    if (!isShinyPaneActive()) {
       return;
     }
 
-    if (!document.querySelector('.pf-pane[data-pfpane="shiny"].active')) {
+    if (document.querySelector(SHINY_MODAL_OPEN_SEL)) {
       return;
     }
 
-    if (e.target && /^(INPUT|SELECT|TEXTAREA)$/.test((e.target as HTMLElement).tagName)) {
+    if (isElement(e.target) && e.target.closest(SHINY_INTERACTIVE_SEL)) {
       return;
     }
 
-    e.preventDefault();
-    ctx.shStep(1);
+    if (shPro.keyCode && e.code === shPro.keyCode) {
+      e.preventDefault();
+      ctx.shStep(1);
+
+      return;
+    }
+
+    if (e.code === 'Space' || e.key === '+') {
+      e.preventDefault();
+      ctx.shStep(1);
+    } else if (e.key === 'Backspace' || e.key === '-') {
+      e.preventDefault();
+      ctx.shStep(-1);
+    }
   });
 
   function renderShinyPro() {
@@ -1342,33 +1476,35 @@ export function initProfileEnhancements(ctx: ProfileEnhCtx): {
 
     startPadLoop();
     root.innerHTML =
-      `<div class="sh-binds-bar flex flex-wrap gap-2.5 items-center [margin:10px_0_8px] py-2 px-[11px] rounded-[9px] [border:1px_solid_var(--border,_#e2e8f0)] [background:var(--bg-soft,_#f8fafc)] text-[11.5px]">` +
+      `<div class="sh-binds-bar flex flex-wrap gap-3 items-center px-4 py-2.5 border-b border-border bg-card text-[11.5px]">` +
       `<div class="sh-bind-grp">` +
-      `<span><svg class="ui-ic" aria-hidden="true"><use href="#ic-sliders"/></svg> ${ctx.esc(t('sh.hotkey'))}:</span>` +
+      `<span class="inline-flex items-center gap-1.5 text-muted-foreground font-semibold"><svg class="ui-ic" aria-hidden="true"><use href="#ic-sliders"/></svg> ${ctx.esc(t('sh.hotkey'))}:</span>` +
       `<button type="button" class="pf-btn pf-btn-sm${shCaptureMode === 'key' ? ' pf-emerald' : ''}" onclick="shStartBind('key')">${shCaptureMode === 'key' ? 'Press a key…' : ctx.esc(shPro.keyLabel || 'Bind Key')}</button>${
         shPro.keyCode ? `<button type="button" class="pf-btn pf-btn-sm" onclick="shClearBind('key')">×</button>` : ''
       }</div>` +
       `<div class="sh-bind-grp">` +
-      `<span><svg class="ui-ic ui-ic-sky" aria-hidden="true"><use href="#ic-gamepad"/></svg> ${ctx.esc(t('sh.gamepad'))}:</span>` +
-      `<button type="button" class="pf-btn pf-btn-sm${shCaptureMode === 'pad' ? ' pf-emerald' : ''}" onclick="shStartBind('pad')">${shCaptureMode === 'pad' ? 'Press button…' : shPro.padBtn != null ? 'Button ' + shPro.padBtn : 'Bind Button'}</button>${
-        shPro.padBtn != null
+      `<span class="inline-flex items-center gap-1.5 text-muted-foreground font-semibold"><svg class="ui-ic ui-ic-sky" aria-hidden="true"><use href="#ic-gamepad"/></svg> ${ctx.esc(t('sh.gamepad'))}:</span>` +
+      `<button type="button" class="pf-btn pf-btn-sm${shCaptureMode === 'pad' ? ' pf-emerald' : ''}" onclick="shStartBind('pad')">${shCaptureMode === 'pad' ? 'Press button…' : shPro.padBtn !== null && shPro.padBtn !== undefined ? 'Button ' + shPro.padBtn : 'Bind Button'}</button>${
+        shPro.padBtn !== null && shPro.padBtn !== undefined
           ? `<button type="button" class="pf-btn pf-btn-sm" onclick="shClearBind('pad')">×</button>`
           : ''
       }<small class="pf-muted" id="sh-pad-status">${ctx.esc(controllerStatus(connectedPads()[0]))}</small>` +
       `</div>` +
       `</div>` +
-      `<div class="sh-paused-sec mt-1.5">` +
-      `<h4 class="sh-log-hdr [margin:12px_0_6px] text-[13px] font-extrabold">${ctx.esc(t('sh.pausedHunts'))} (${shPro.paused.length})</h4>${
+      `<div class="sh-paused-sec">` +
+      `<div class="px-4 py-2 border-b border-border bg-[var(--surface-elevated)] flex items-center justify-between">` +
+      `<h4 class="sh-log-hdr m-0 font-mono text-[10px] font-bold uppercase tracking-[0.12em] text-muted-foreground">${ctx.esc(t('sh.pausedHunts'))} (${shPro.paused.length})</h4>` +
+      `</div>${
         shPro.paused.length
-          ? `<div class="pf-journal-list">${shPro.paused
+          ? `<div class="pf-journal-list pf-flush-list">${shPro.paused
               .map(
                 (h) =>
-                  `<div class="pf-journal-item"><span><b>${ctx.esc(h.name)}</b>  -  ${h.count.toLocaleString()} encounters <small class="pf-muted">(${ctx.esc(h.updatedAt)})</small></span>` +
+                  `<div class="pf-journal-item"><span><b>${ctx.esc(h.name)}</b> · <span class="font-mono tabular-nums">${h.count.toLocaleString()}</span> encounters <small class="pf-muted">(${ctx.esc(h.updatedAt)})</small></span>` +
                   `<span class="pf-row"><button type="button" class="pf-btn pf-btn-sm pf-emerald" onclick="shResumePaused(${h.pidx})">Resume</button>` +
                   `<button type="button" class="pf-btn pf-btn-sm" onclick="shDropPaused(${h.pidx})">×</button></span></div>`,
               )
               .join('')}</div>`
-          : `<div class="pf-muted text-[11.5px]!">Switching targets automatically parks any active hunt here so you never lose progress.</div>`
+          : `<div class="pf-flush-empty">Switching targets automatically parks any active hunt here so you never lose progress.</div>`
       }</div>`;
   }
 
@@ -1394,13 +1530,9 @@ export function initProfileEnhancements(ctx: ProfileEnhCtx): {
   };
 
   w.shResumePaused = (pidx: number) => {
-    const sel = document.querySelector('#sh-target-sel') as HTMLSelectElement | null;
-
-    if (sel) {
-      sel.value = String(pidx);
-    }
-
+    ctx.setShinyTargetCombo?.(pidx);
     w.shSelectTarget(pidx);
+    ctx.shRender();
   };
 
   w.shDropPaused = (pidx: number) => {
@@ -1409,12 +1541,11 @@ export function initProfileEnhancements(ctx: ProfileEnhCtx): {
     renderShinyPro();
   };
 
-  // =========================================================================
   // 5. TRANSPARENT OBS OVERLAY URL GENERATOR (overlay.html#...)
-  // =========================================================================
   function buildObsOverlayUrl(): string {
     const PF = ctx.getPF();
     const caught = ctx.getMergedCaughtSet();
+    const baseUrl = new URL(import.meta.env.BASE_URL || '/', location.origin);
 
     const team = ctx
       .getActiveParty()
@@ -1422,13 +1553,14 @@ export function initProfileEnhancements(ctx: ProfileEnhCtx): {
       .map((m) => {
         const p = ctx.dexLookup(m.species, m.form);
         const hp = m.maxHp > 0 ? Math.round((m.hp / m.maxHp) * 100) : 100;
+        const isShiny = Boolean(m.shiny);
 
         return {
           n: m.nickname || p?.n || `#${m.species}`,
           lv: m.level || 50,
-          sh: Boolean(m.shiny),
+          sh: isShiny,
           hp,
-          spr: p ? (m.shiny ? ctx.getShinyImg(p.s) || ctx.MON_IMG[p.s] : ctx.MON_IMG[p.s]) || '' : '',
+          spr: p?.s ? new URL(`${isShiny ? 'shiny' : 'mon'}/${p.s}.webp`, baseUrl).href : '',
         };
       });
 
@@ -1450,7 +1582,7 @@ export function initProfileEnhancements(ctx: ProfileEnhCtx): {
       bin += String.fromCharCode(b);
     });
     const b64 = btoa(bin).replaceAll('+', '-').replaceAll('/', '_').replace(/=+$/, '');
-    const base = new URL('/overlay.html', location.origin).href;
+    const base = new URL('overlay.html', baseUrl).href;
 
     return `${base}#${b64}`;
   }
@@ -1476,49 +1608,14 @@ export function initProfileEnhancements(ctx: ProfileEnhCtx): {
 
     try {
       localStorage.setItem(OBS_LAYOUT_KEY, JSON.stringify(next));
-    } catch {}
+    } catch {
+      /* ignore storage error */
+    }
   };
 
-  function injectObsLayoutControls() {
-    if (document.querySelector('#pf-obs-layout-ctl')) {
-      return;
-    }
+  injectObsLayoutControls();
 
-    const host = document.querySelector('.pf-team-tools') || document.querySelector('#pf-team-kpis');
-
-    if (!host) {
-      return;
-    }
-
-    ensureEnhStyles();
-    const { layout, dir } = readObsLayout();
-
-    const opt = (v: string, label: string, cur: string) =>
-      `<option value="${v}"${v === cur ? ' selected' : ''}>${label}</option>`;
-
-    const ctl = document.createElement('div');
-    ctl.id = 'pf-obs-layout-ctl';
-    ctl.className = 'pf-obs-ctl';
-    ctl.innerHTML =
-      `<label>Layout <select class="pf-select pf-select-sm" aria-label="OBS overlay layout" onchange="pfSetObsLayout('layout', this.value)">${opt(
-        'both',
-        'Team + Badges',
-        layout,
-      )}${opt('team', 'Team only', layout)}${opt('badges', 'Badges only', layout)}</select></label>` +
-      `<label>Direction <select class="pf-select pf-select-sm" aria-label="OBS overlay direction" onchange="pfSetObsLayout('dir', this.value)">${opt(
-        'row',
-        'Row',
-        dir,
-      )}${opt('col', 'Column', dir)}</select></label>` +
-      `<button type="button" class="pf-btn pf-btn-sm" onclick="pfCopyObsOverlayUrl()"><svg class="ui-ic" aria-hidden="true"><use href="#ic-clipboard"/></svg> Copy URL</button>`;
-    host.append(ctl);
-  }
-
-  requestAnimationFrame(injectObsLayoutControls);
-
-  // =========================================================================
   // 6. SHAREABLE TRAINER CARD PNG WITH FAVORITE SHINIES (UP TO 12) + PRIVACY TOGGLE
-  // =========================================================================
   let favShinies: Array<string> = []; // Array of `${species}-${form}`
 
   try {
@@ -1527,7 +1624,9 @@ export function initProfileEnhancements(ctx: ProfileEnhCtx): {
     if (raw) {
       favShinies = JSON.parse(raw);
     }
-  } catch {}
+  } catch {
+    /* ignore storage error */
+  }
 
   let shareShowName = true;
   let shareShowId = false;
@@ -1608,7 +1707,7 @@ export function initProfileEnhancements(ctx: ProfileEnhCtx): {
               .join('')}</div>`
           : `<div class="pf-muted text-[11.5px]! py-2 px-0!">No shiny Pokémon found in your imported Party or PC Boxes yet  -  your card will still include your 6-slot Team, Badges, and Pokédex stats.</div>`
       }<div class="pf-row mt-3! justify-end!">` +
-      `<button type="button" class="pf-btn pf-btn-sm pf-emerald" onclick="pfDownloadEnhancedCardPng()">⬇ Download Trainer Card PNG</button>` +
+      `<button type="button" class="pf-btn pf-btn-sm pf-emerald" onclick="pfDownloadEnhancedCardPng()"><span class="ui-ic icon-[lucide--download]" aria-hidden="true"></span> Download Trainer Card PNG</button>` +
       `</div>`;
   }
 
@@ -1640,7 +1739,9 @@ export function initProfileEnhancements(ctx: ProfileEnhCtx): {
 
     try {
       localStorage.setItem(FAV_SHINIES_KEY, '[]');
-    } catch {}
+    } catch {
+      /* ignore storage error */
+    }
 
     renderShareCardModal();
   };
@@ -1656,7 +1757,9 @@ export function initProfileEnhancements(ctx: ProfileEnhCtx): {
 
     try {
       localStorage.setItem(FAV_SHINIES_KEY, JSON.stringify(favShinies));
-    } catch {}
+    } catch {
+      /* ignore storage error */
+    }
 
     renderShareCardModal();
   };
@@ -1698,7 +1801,8 @@ export function initProfileEnhancements(ctx: ProfileEnhCtx): {
     const curDiff = (PF.difficulty || document.documentElement.dataset['diff'] || 'normal').toUpperCase();
     g.fillStyle = '#94a3b8';
     g.font = 'bold 16px system-ui';
-    const idPart = shareShowId && PF.tid != null ? `ID: ${String(PF.tid).padStart(5, '0')}   ·   ` : '';
+    const idPart =
+      shareShowId && PF.tid !== null && PF.tid !== undefined ? `ID: ${String(PF.tid).padStart(5, '0')}   ·   ` : '';
     g.fillText(`${idPart}MODE: ${curDiff}   ·   BADGES: ${uB + jB}/16 (${uB}U / ${jB}J)`, 34, 120);
 
     g.fillStyle = '#38bdf8';
@@ -1709,36 +1813,28 @@ export function initProfileEnhancements(ctx: ProfileEnhCtx): {
       158,
     );
 
-    const loadImg = async (src: string) =>
-      new Promise<HTMLImageElement | null>((res) => {
-        if (!src) {
-          res(null);
-
-          return;
-        }
-
-        const im = new Image();
-        im.onload = () => {
-          res(im);
-        };
-
-        im.onerror = () => {
-          res(null);
-        };
-
-        im.src = src;
-      });
-
     const team = ctx.getActiveParty().slice(0, 6);
-
-    for (let i = 0; i < team.length; i++) {
-      const m = team[i];
+    const teamEntries = team.map((m) => {
       const p = ctx.dexLookup(m.species, m.form);
+      const spr = p ? (m.shiny ? ctx.getShinyImg(p.s) || ctx.MON_IMG[p.s] : ctx.MON_IMG[p.s]) || '' : '';
 
-      if (!p) {
+      return { m, p, spr };
+    });
+
+    const [teamImgs, showcaseImgs] = await Promise.all([
+      Promise.all(teamEntries.map((entry) => (entry.p ? loadCardImg(entry.spr) : Promise.resolve(null)))),
+      hasShowcase
+        ? Promise.all(chosenShinies.map((s) => (s ? loadCardImg(s.spr) : Promise.resolve(null))))
+        : Promise.resolve<Array<HTMLImageElement | null>>([]),
+    ]);
+
+    for (let i = 0; i < teamEntries.length; i++) {
+      const entry = teamEntries[i];
+      if (!entry?.p) {
         continue;
       }
 
+      const { m, p } = entry;
       const x = 34 + i * 150;
       const y = 190;
       g.fillStyle = 'rgba(255,255,255,0.08)';
@@ -1746,8 +1842,7 @@ export function initProfileEnhancements(ctx: ProfileEnhCtx): {
       g.strokeStyle = m.shiny ? '#fbbf24' : 'rgba(148,163,184,0.35)';
       g.lineWidth = 1.5;
       g.strokeRect(x, y, 138, 176);
-      const spr = (m.shiny ? ctx.getShinyImg(p.s) || ctx.MON_IMG[p.s] : ctx.MON_IMG[p.s]) || '';
-      const im = await loadImg(spr);
+      const im = teamImgs[i];
 
       if (im) {
         g.imageSmoothingEnabled = false;
@@ -1779,7 +1874,7 @@ export function initProfileEnhancements(ctx: ProfileEnhCtx): {
         g.strokeStyle = 'rgba(251,191,36,0.4)';
         g.lineWidth = 1;
         g.strokeRect(x, y, 66, 90);
-        const im = await loadImg(s.spr);
+        const im = showcaseImgs[i];
 
         if (im) {
           g.imageSmoothingEnabled = false;
@@ -1800,16 +1895,28 @@ export function initProfileEnhancements(ctx: ProfileEnhCtx): {
       c.height - 26,
     );
 
+    let dataUrl: string;
+
+    try {
+      dataUrl = c.toDataURL('image/png');
+    } catch (error) {
+      const msg =
+        error instanceof DOMException && error.name === 'SecurityError'
+          ? 'Could not export Trainer Card PNG due to browser canvas security restrictions.'
+          : 'Could not export Trainer Card PNG.';
+      ctx.pfToast(msg, 'err');
+
+      return;
+    }
+
     const a = document.createElement('a');
-    a.href = c.toDataURL('image/png');
+    a.href = dataUrl;
     a.download = `bb2-trainer-card-${(shareShowName ? PF.trainer || 'trainer' : 'trainer').replaceAll(/[^a-z0-9_-]/gi, '')}.png`;
     a.click();
     w.pfCloseShareModal();
   };
 
-  // =========================================================================
   // 7. BROADCAST LIVE SUMMARY TO PERSISTENT MINI-PROFILE & MINI-TEAM TOPBAR
-  // =========================================================================
   function notifyTopbarSummary() {
     const PF = ctx.getPF();
     const caught = ctx.getMergedCaughtSet();

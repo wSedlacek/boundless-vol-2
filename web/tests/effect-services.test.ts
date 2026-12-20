@@ -86,9 +86,7 @@ test('worker callbacks ignore other jobs and unsubscribe when the job completes'
   const task = workerTask('inspect-file', { file: new File(['a'], 'test') }, () => {
     progress++;
   });
-  const result = await Effect.runPromise(
-    task.pipe(Effect.provideService(PatchWorker, () => worker as unknown as Worker)),
-  );
+  const result = await Effect.runPromise(task.pipe(Effect.provideService(PatchWorker, () => worker as Worker)));
   expect(result.fileSize).toBe(1);
   expect(progress).toBe(1);
   await rejects(

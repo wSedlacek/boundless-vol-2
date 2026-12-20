@@ -1,11 +1,6 @@
 /**
- * Static & legendary encounters per World Map location.
- *
- * Source: each Pokédex entry's location list (`lc`), where static encounters are written as
- * `⭐ <Location>  -  Static Lv <n>||<tip>||#<anchor>`. Locations resolve to map nodes by matching the
- * node's own name parts ("Route 13 & Giant Chasm" → "Route 13", "Giant Chasm"), plus aliases for
- * places drawn inside another node (Nature Preserve → Mistralton…).
- * Places that aren't on either town map (Distortion World, Ultra Space…) are left out.
+ * Static and legendary encounters per World Map node, resolved from Pokédex `lc` entries
+ * (excluding off-map areas like Distortion World and Ultra Space).
  */
 import { DEX } from './data';
 import type { WorldMapNode } from './extras-data';
@@ -98,7 +93,9 @@ export function staticsByNode(nodes: Array<WorldMapNode>): Map<string, Array<Map
 
   for (const n of nodes) {
     for (const p of nameParts(n.name)) {
-      if (!byPart.has(p)) byPart.set(p, n.id);
+      if (!byPart.has(p)) {
+        byPart.set(p, n.id);
+      }
     }
   }
 

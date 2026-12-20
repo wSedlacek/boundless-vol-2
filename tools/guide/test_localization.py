@@ -1,13 +1,18 @@
 import os
 import subprocess
+import sys
 import tempfile
 import unittest
 from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import patch
 
-import localization as loc
-from build_i18n_packs import TextExtractor
+REPO = Path(__file__).resolve().parents[2]
+if str(REPO) not in sys.path:
+    sys.path.insert(0, str(REPO))
+
+from tools.guide import localization as loc
+from tools.guide.build_i18n_packs import TextExtractor
 
 
 class LocalizationTest(unittest.TestCase):
@@ -139,8 +144,14 @@ class LocalizationTest(unittest.TestCase):
             for lang in loc.LANGS:
                 loc.write(root / f"public/i18n/{lang}.json", {})
             subprocess.run(
-                ["bun", loc.WEB / "scripts/localize.ts", "input.json", "result.json"],
-                cwd=root,
+                [
+                    "bun",
+                    "scripts/localize.ts",
+                    root / "input.json",
+                    root / "result.json",
+                    root,
+                ],
+                cwd=loc.WEB,
                 check=True,
             )
             sources = loc.read(root / "result.json")["sources"]

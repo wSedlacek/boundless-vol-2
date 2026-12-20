@@ -3,17 +3,99 @@
   import { Effect } from 'effect';
   import { parallel } from '$lib/tasks';
   import { Button } from '$lib/components/ui/button';
-  import { onMount, tick, untrack } from 'svelte';
+  import { tick, untrack } from 'svelte';
   import { observeGuideIcons } from '../lib/assets';
   import { loadCore, loadDex, loadPfData, loadTrMons } from '../lib/data';
-  import { TOOL_GROUPS, TOOL_PAGES } from '../lib/page-routes';
+  import { TOOL_PAGE_BY_ID } from '../lib/page-routes';
   import type { ToolPageId } from '../lib/page-routes';
-  import { initProfileEngine } from '../lib/profile-engine.js';
+  import { initProfileEngine } from '../lib/profile-engine';
   import ProfileTools from './ProfileTools.svelte';
   import { confirmation } from '$lib/profile-controls.svelte';
   import { appState } from '../lib/state.svelte';
 
   let { onReady, onFailure }: { onReady?: () => void; onFailure?: () => void } = $props();
+
+  interface DirectoryCard {
+    id: ToolPageId | 'patcher';
+    path: string;
+    title: string;
+    eyebrow: string;
+    icon: string;
+    iconTone?: string | undefined;
+    isLucide?: boolean | undefined;
+  }
+
+  function cardFromTool(
+    id: ToolPageId,
+    titleOverride?: string,
+    eyebrowOverride?: string,
+    iconOverride?: { icon: string; iconTone?: string; isLucide?: boolean },
+  ): DirectoryCard | null {
+    const def = TOOL_PAGE_BY_ID[id];
+    if (!def) {
+      return null;
+    }
+    return {
+      id: def.id,
+      path: def.path,
+      title: titleOverride ?? def.shortTitle,
+      eyebrow: eyebrowOverride ?? def.eyebrow,
+      icon: iconOverride?.icon ?? def.icon,
+      iconTone: iconOverride?.iconTone ?? def.iconTone,
+      isLucide: iconOverride?.isLucide,
+    };
+  }
+
+  // Deduplicated 3-group IA (Active Play / Utilities / Setup & Extras); no redundant /tools/completion stub
+  const toolGroupsWithPages: ReadonlyArray<{ id: string; code: string; title: string; cards: DirectoryCard[] }> = [
+    {
+      id: 'active',
+      code: '01',
+      title: 'Active Play',
+      cards: [
+        cardFromTool('calc', 'Damage Calc', undefined, {
+          icon: 'icon-[lucide--swords]',
+          iconTone: 'ui-ic-red',
+          isLucide: true,
+        }),
+        cardFromTool('profile', 'Profile, Team & Boxes', 'Trainer Card · Party · Type Coverage · 40 PC Boxes'),
+        cardFromTool('sync', 'LiveSync', 'C-Gear Wi-Fi · Local .sav\u00A0·\u00A0.dsv\u00A0·\u00A0.srm'),
+      ].filter((x): x is DirectoryCard => Boolean(x)),
+    },
+    {
+      id: 'utilities',
+      code: '02',
+      title: 'Utilities',
+      cards: [
+        cardFromTool('shiny', 'Shiny Hunt'),
+        cardFromTool('trainers', 'Trainer Dex', undefined, {
+          icon: 'icon-[lucide--users]',
+          iconTone: 'ui-ic-sky',
+          isLucide: true,
+        }),
+        cardFromTool('compare', 'Comparator'),
+      ].filter((x): x is DirectoryCard => Boolean(x)),
+    },
+    {
+      id: 'setup',
+      code: '03',
+      title: 'Setup & Extras',
+      cards: [
+        {
+          id: 'patcher',
+          path: '/patcher',
+          title: '3DS Patcher',
+          eyebrow: 'Clean Black 2 .nds to New 3DS .cia, in-browser',
+          icon: 'icon-[lucide--download]',
+          iconTone: 'ui-ic-gold',
+          isLucide: true,
+        },
+        cardFromTool('vault', 'Save Vault & Memory Link'),
+        cardFromTool('unova', 'Unova Connect'),
+        cardFromTool('journal', 'Session Journal'),
+      ].filter((x): x is DirectoryCard => Boolean(x)),
+    },
+  ];
 
   let isIndex = $derived(appState.activeToolPage === 'all');
   const w = () => window as any;
@@ -23,14 +105,6 @@
       w().setGuideView('profile', pageId);
     }
   }
-
-  onMount(() => {
-    const roots = document.querySelectorAll<HTMLElement>('#view-profile, #ls-live-bar');
-    const disconnect = Array.from(roots, observeGuideIcons);
-    return () => {
-      for (const stop of disconnect) stop();
-    };
-  });
 
   const initializeProfile = Effect.gen(function* initializeProfileProgram() {
     yield* Effect.all([loadCore, loadDex, loadTrMons, loadPfData], parallel);
@@ -81,58 +155,69 @@
 {#if appState.profileLoaded}
   {#if isIndex}
     <nav
-      class="tools-index flex flex-col gap-4.5 w-full max-w-[1200px] box-border [margin:4px_auto_24px] py-0 px-4.5"
+      class="tools-index flex flex-col gap-6 w-full max-w-[1200px] box-border [margin:6px_auto_28px] py-0 px-4.5"
       aria-label="All tools"
+      {@attach observeGuideIcons}
     >
-      {#each TOOL_GROUPS as grp (grp.id)}
+      {#each toolGroupsWithPages as grp (grp.id)}
         <section class="tools-index-grp">
-          <h3 class="tools-index-hdr">{grp.title}</h3>
-          <div class="tools-index-grid grid grid-cols-[repeat(auto-fill,_minmax(260px,_1fr))] gap-2">
-            {#each TOOL_PAGES.filter((p) => p.group === grp.id) as page (page.id)}
+          <div class="flex items-center justify-between gap-2 pb-2 mb-2.5 border-b border-border">
+            <h3
+              class="tools-index-hdr m-0! font-mono text-[10.5px] font-bold tracking-[0.14em] uppercase text-milestone-fg flex items-center gap-2"
+            >
+              <span class="text-muted-foreground tabular-nums">{grp.code}</span>
+              <span>{grp.title}</span>
+            </h3>
+            <span
+              class="font-mono text-[10px] font-bold tracking-[0.08em] uppercase text-muted-foreground tabular-nums"
+            >
+              {String(grp.cards.length).padStart(2, '0')} Tools
+            </span>
+          </div>
+          <div
+            class={[
+              'tools-index-grid grid gap-2.5',
+              grp.cards.length === 4 ? 'grid-cols-1 sm:grid-cols-2' : 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-3',
+            ]}
+          >
+            {#each grp.cards as card (card.id)}
               <Button
                 size="auto"
                 variant="ghost"
-                class={['tools-index-item text-left', { 'is-profile-home': page.id === 'profile' }]}
-                href={page.path}
+                class={[
+                  'tools-index-item ed-tool-ledger-item text-left rounded-lg border border-border bg-card hover:border-primary hover:bg-[var(--surface-elevated)]',
+                  { 'is-profile-home': card.id === 'profile' },
+                ]}
+                href={card.path}
                 data-view-transition
                 onclick={(e) => {
                   e.preventDefault();
-                  openToolPage(page.id);
+                  if (card.id === 'patcher') {
+                    w().setGuideView?.('patcher');
+                  } else {
+                    openToolPage(card.id);
+                  }
                 }}
               >
-                <span class="tools-index-ic flex-[0_0_36px] h-9 grid place-items-center rounded-[10px] bg-slate-100">
-                  <svg class="ui-ic {page.iconTone || ''}" aria-hidden="true"><use href="#ic-{page.icon}" /></svg>
+                <span
+                  class="tools-index-ic flex-[0_0_38px] h-9.5 grid place-items-center rounded-[7px] border border-border bg-[var(--surface-elevated)]"
+                >
+                  {#if card.isLucide}
+                    <span aria-hidden="true" class={['ui-ic', card.iconTone || '', card.icon]}></span>
+                  {:else}
+                    <svg class="ui-ic {card.iconTone || ''}" aria-hidden="true"><use href="#ic-{card.icon}" /></svg>
+                  {/if}
                 </span>
                 <span class="tools-index-txt flex-auto min-w-0 flex flex-col gap-0.5">
-                  <b>{page.shortTitle}</b>
-                  <span>{page.eyebrow}</span>
+                  <b class="text-foreground tracking-[-0.01em]">{card.title}</b>
+                  <span class="text-muted-foreground">{card.eyebrow}</span>
                 </span>
-                <span class="tools-index-arr shrink-0 text-slate-400 font-extrabold" aria-hidden="true">→</span>
+                <span
+                  class="tools-index-arr icon-[lucide--chevron-right] size-3.5 shrink-0 text-muted-foreground opacity-65"
+                  aria-hidden="true"
+                ></span>
               </Button>
             {/each}
-            {#if grp.id === 'utilities'}
-              <!-- Not a /tools page, but every Quick Tool also lives in this directory -->
-              <Button
-                variant="ghost"
-                size="auto"
-                class="tools-index-item text-left"
-                href="/patcher"
-                data-view-transition
-                onclick={(e) => {
-                  e.preventDefault();
-                  w().setGuideView?.('patcher');
-                }}
-              >
-                <span class="tools-index-ic flex-[0_0_36px] h-9 grid place-items-center rounded-[10px] bg-slate-100">
-                  <span aria-hidden="true" class="ui-ic ui-ic-gold icon-[lucide--download]"></span>
-                </span>
-                <span class="tools-index-txt flex-auto min-w-0 flex flex-col gap-0.5">
-                  <b>3DS Patcher</b>
-                  <span>Clean Black 2 .nds → New 3DS .cia, in-browser</span>
-                </span>
-                <span class="tools-index-arr shrink-0 text-slate-400 font-extrabold" aria-hidden="true">→</span>
-              </Button>
-            {/if}
           </div>
         </section>
       {/each}
@@ -143,6 +228,23 @@
 <div
   class="pf-host contents [&>.pf-shell]:contents"
   hidden={isIndex || !appState.profileLoaded || appState.view !== 'profile'}
+  {@attach observeGuideIcons}
 >
   <ProfileTools />
 </div>
+
+<style>
+  :global(.ed-tool-ledger-item) {
+    min-height: 64px;
+    padding: 12px 14px;
+    border-radius: 8px;
+    box-shadow: none;
+    transition:
+      border-color 0.14s ease,
+      background-color 0.14s ease;
+  }
+
+  :global(.ed-tool-ledger-item:hover .tools-index-arr) {
+    color: var(--milestone-fg);
+  }
+</style>

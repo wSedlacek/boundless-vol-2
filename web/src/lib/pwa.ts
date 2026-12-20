@@ -111,7 +111,9 @@ export async function promptPwaInstall(): Promise<void> {
     if (res?.outcome === 'accepted') {
       appState.pwaCanInstall = false;
     }
-  } catch {}
+  } catch {
+    /* ignore install prompt error */
+  }
 
   _deferredPrompt = null;
 }
@@ -133,7 +135,9 @@ export function applyPwaUpdate(): void {
 
     try {
       _waitingSw.postMessage({ type: 'SKIP_WAITING' });
-    } catch {}
+    } catch {
+      /* ignore postMessage error */
+    }
 
     // Fallback in case skipWaiting() already transitioned or Safari didn't emit controllerchange
     setTimeout(doReload, 350);

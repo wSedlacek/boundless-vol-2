@@ -9,7 +9,10 @@ import { staticLocation } from './static-encounters';
 
 export const encounterHint = (id: number, level: number, zone: string): string => {
   const locations: Array<string> = DEX_BY_I[id]?.lc ?? [];
-  const matches = locations.map((raw) => staticLocation(raw)).filter((entry) => entry?.level === level);
+  const matches = locations.flatMap((raw) => {
+    const entry = staticLocation(raw);
+    return entry?.level === level ? [entry] : [];
+  });
   const location = matches.find((entry) => entry && zone.includes(entry.zone)) ?? matches.at(0);
 
   return location?.hint ?? '';
@@ -22,10 +25,10 @@ const upgradeRow = (
 ): void => {
   const title = row.querySelector('b');
 
-  if (title && !title.closest('button')) {
+  if (title && !title.closest('a, button')) {
     const action = document.createElement('button');
     action.type = 'button';
-    action.className = 'ak-link bg-transparent p-0 text-left';
+    action.className = 'ak-link appearance-none border-0 bg-transparent p-0 text-left cursor-pointer';
     title.replaceWith(action);
     action.append(title);
     row.setAttribute('class', `${row.getAttribute('class')} ak-jump`);

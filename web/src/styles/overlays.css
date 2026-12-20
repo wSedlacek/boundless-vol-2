@@ -1,4 +1,4 @@
 @import 'tailwindcss/theme.css' layer(theme);
 @import 'tailwindcss/utilities.css' layer(utilities) source(none);
 @source "../../overlay.html";
-@source "../lib/profile-popups.js";
+@source "../lib/profile-popups.ts";

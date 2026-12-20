@@ -36,6 +36,8 @@ export function getFormatMeta(rawFormat: string | undefined, isMajorBoss = false
 
 export function cleanTrainerName(rawName: string | undefined): string {
   return String(rawName || '')
+    .replaceAll('\u246d', '♂')
+    .replaceAll('\u246e', '♀')
     .replace(/\s*\((?:Normal|Challenge)\)\s*$/i, '')
     .trim();
 }
@@ -404,26 +406,44 @@ export function speedNotes(
   trickRoom = false,
 ): string {
   const speed = mon.st[5];
-  if (!speed) return '';
+  if (!speed) {
+    return '';
+  }
   const notes = [mon.mg ? `Mega Speed ${speed}` : `Speed ${speed}`];
   let original = speed;
   if (mon.mg) {
-    if (!mon.preMegaSpe) return notes[0] ?? '';
+    if (!mon.preMegaSpe) {
+      return notes[0] ?? '';
+    }
     const value = 2 * mon.preMegaSpe + (mon.iv[5] ?? 0) + Math.floor((mon.ev[5] ?? 0) / 4);
     const raw = Math.floor((value * mon.lv) / 100) + 5;
     original = Math.floor((raw * (mon.pi === 5 ? 110 : mon.mi === 5 ? 90 : 100)) / 100);
     notes.unshift(`Before Mega ${original}`);
   }
   const trigger = speedTriggers.get(mon.ab);
-  if (trigger) notes.splice(1, 0, `${trigger} ${original * 2}`);
+  if (trigger) {
+    notes.splice(1, 0, `${trigger} ${original * 2}`);
+  }
   const target = mon.it === 'Choice Scarf' ? Math.floor(speed * 1.5) : speed;
-  if (target !== speed) notes.push(`With Scarf ${target}`);
-  if (tailwind) notes.push(`Tailwind ${target * 2}`);
-  if (trickRoom) notes.push('Trick Room favors slower moves at equal priority');
-  if (mon.ab === 'Intimidate') notes.push('Lowers Attack on entry');
-  if (mon.ab === 'Competitive' || mon.ab === 'Defiant') notes.push('Intimidate can trigger a boost');
+  if (target !== speed) {
+    notes.push(`With Scarf ${target}`);
+  }
+  if (tailwind) {
+    notes.push(`Tailwind ${target * 2}`);
+  }
+  if (trickRoom) {
+    notes.push('Trick Room favors slower moves at equal priority');
+  }
+  if (mon.ab === 'Intimidate') {
+    notes.push('Lowers Attack on entry');
+  }
+  if (mon.ab === 'Competitive' || mon.ab === 'Defiant') {
+    notes.push('Intimidate can trigger a boost');
+  }
   // A grounded switch at −1 must beat the displayed target, not tie it.
-  if (stickyWeb) notes.push(`To outspeed at −1, bring ${Math.ceil((target + 1) * 1.5)} Speed`);
+  if (stickyWeb) {
+    notes.push(`To outspeed at −1, bring ${Math.ceil((target + 1) * 1.5)} Speed`);
+  }
   return notes.join(' · ');
 }
 

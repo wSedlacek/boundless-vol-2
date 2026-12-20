@@ -53,15 +53,23 @@ export function staticGuideAnchor(
 ): string {
   const matches = locations.filter((raw) => staticLocation(raw)?.level === level);
   const entry = matches.length === 1 ? matches[0] : matches.find((raw) => staticLocation(raw)?.zone === zone);
-  if (!entry) return '';
+  if (!entry) {
+    return '';
+  }
 
   const rawAnchor = entry.split('||').find((part) => part.startsWith('#'));
-  if (!rawAnchor) return '';
+  if (!rawAnchor) {
+    return '';
+  }
 
   const anchor = resolveDexSpecialAnchor(rawAnchor, entry);
   const spread = anchor.replace(/^leg-/u, 'static-');
-  if (targets?.[spread]) return spread;
-  if (!targets || targets[anchor] || /^ch-\d+$/u.test(anchor)) return anchor;
+  if (targets?.[spread]) {
+    return spread;
+  }
+  if (!targets || targets[anchor] || /^ch-\d+$/u.test(anchor)) {
+    return anchor;
+  }
   return '';
 }
 

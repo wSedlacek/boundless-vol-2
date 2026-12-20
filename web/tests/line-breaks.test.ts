@@ -1,5 +1,5 @@
 import { utilityList } from './tailwind';
-import shellRules from '../tailwind/base-topbar.mjs';
+import shellRules from '../tailwind/base-topbar.ts';
 import { describe, expect, test } from 'bun:test';
 
 describe('Holistic line-break quality (no lone-word last lines)', () => {

@@ -352,10 +352,32 @@ describe('Redux boss mechanics', () => {
     expect(hit().ohkoChance).toBe(100);
   });
   it('uses the Defense stat and stage for Body Press', () => {
-    const hit = (atk: number, def: number) =>
-      calculateDamage(zone, makeSide({ stages: [0, atk, def, 0, 0, 0] }), GARCHOMP, makeSide(), press, makeField()).hi;
-    expect(hit(2, 0)).toBe(hit(0, 0));
-    expect(hit(0, 2)).toBeGreaterThan(hit(0, 0));
+    const base = calculateDamage(
+      zone,
+      makeSide({ stages: [0, 0, 0, 0, 0, 0] }),
+      GARCHOMP,
+      makeSide(),
+      press,
+      makeField(),
+    ).hi;
+    const boostedAtk = calculateDamage(
+      zone,
+      makeSide({ stages: [0, 2, 0, 0, 0, 0] }),
+      GARCHOMP,
+      makeSide(),
+      press,
+      makeField(),
+    ).hi;
+    const boostedDef = calculateDamage(
+      zone,
+      makeSide({ stages: [0, 0, 2, 0, 0, 0] }),
+      GARCHOMP,
+      makeSide(),
+      press,
+      makeField(),
+    ).hi;
+    expect(boostedAtk).toBe(base);
+    expect(boostedDef).toBeGreaterThan(base);
   });
 
   it('models Redux custom Pinch (1.15×), Rivalry (1.25×), and Heavy/Light Metal Def & Speed', () => {

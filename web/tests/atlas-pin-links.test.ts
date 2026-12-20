@@ -2,16 +2,17 @@ import { describe, expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { resolveGrottoAnchor } from '../src/lib/specific-anchors';
+import { readGuideEngineSource } from './fixtures';
 
 describe('atlas pin ↔ legend link parity', () => {
   test('guide engine routes map markers through jumpToAtlasPin (including grottos)', () => {
-    const src = readFileSync(resolve(import.meta.dirname, '../src/lib/guide-engine.js'), 'utf8');
+    const src = readGuideEngineSource();
     expect(src).toContain('function jumpToAtlasPin');
     expect(src).toContain("p.k === 'grotto'");
     expect(src).toContain('grottoOrdinalInZone');
     expect(src).toContain('resolveGrottoAnchor');
-    expect(src).toContain('jumpToAtlasPin(${zid},${idx})');
-    expect(src).toContain('jumpToAtlasPin(${Number(zid)},${pi})');
+    expect(src).toContain('jumpToAtlasPin(${zid},${idx},event)');
+    expect(src).toContain('jumpToAtlasPin(${Number(zid)},${pi},event)');
     // Upgrade path rewrites SSR pins so prebuilt HTML without grotto onclick still works.
     expect(src).toContain('atlasPinIsClickable');
   });
@@ -19,7 +20,7 @@ describe('atlas pin ↔ legend link parity', () => {
   test('build_full_guide emits jumpToAtlasPin for grotto map markers', () => {
     const src = readFileSync(resolve(import.meta.dirname, '../../tools/guide/build_full_guide.py'), 'utf8');
     expect(src).toContain("k in ('static', 'gift', 'trade', 'grotto')");
-    expect(src).toContain('jumpToAtlasPin({zid},{idx})');
+    expect(src).toContain('jumpToAtlasPin({zid},{idx},event)');
   });
 
   test('Floccesy Ranch G1 resolves to the same Appendix B card as the legend', () => {
@@ -28,7 +29,7 @@ describe('atlas pin ↔ legend link parity', () => {
   });
 
   test('journey milestone clicks route through scrollToAnchor (not bare hash)', () => {
-    const src = readFileSync(resolve(import.meta.dirname, '../src/lib/guide-engine.js'), 'utf8');
+    const src = readGuideEngineSource();
     const block = src.slice(
       src.indexOf('function initJourneyScrollSpy'),
       src.indexOf("document.addEventListener('guide:header-mounted'"),
@@ -43,7 +44,7 @@ describe('atlas pin ↔ legend link parity', () => {
   });
 
   test('connection / warp jumps close the World Map before scrolling the guide', () => {
-    const src = readFileSync(resolve(import.meta.dirname, '../src/lib/guide-engine.js'), 'utf8');
+    const src = readGuideEngineSource();
     const scrollFn = src.slice(src.indexOf('function scrollToMapTarget'), src.indexOf('function scrollToMapZone'));
     expect(scrollFn).toContain('closeWorldMapModal');
     const jumpFn = src.slice(

@@ -17,7 +17,9 @@ const grid = extra('johto_town_map_hit') as {
 };
 const pixels: number[] = [];
 for (let i = 0; i < grid.hit.length; i += 2) {
-  for (let n = grid.hit[i + 1] ?? 0; n > 0; n--) pixels.push(grid.hit[i] ?? 0);
+  for (let n = grid.hit[i + 1] ?? 0; n > 0; n--) {
+    pixels.push(grid.hit[i] ?? 0);
+  }
 }
 
 test('Johto landmark pixels and the roads beside them select distinct guide entries', () => {

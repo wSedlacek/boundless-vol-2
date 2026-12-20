@@ -13,7 +13,9 @@ test('every active team round trips with its map ID and all Challenge overrides'
     for (const alternate of route.challenge ? [false, true] : [false]) {
       const team = draft(route, alternate);
       expect(readProposal(JSON.stringify(team), routes)).toEqual(team);
-      if (alternate) variants++;
+      if (alternate) {
+        variants++;
+      }
     }
   }
   expect(variants).toBe(60);
@@ -44,9 +46,14 @@ test('reordering moves does not create a Challenge team in either direction', ()
   const route = routes.find((t) => t.id === 181)!;
   for (const alt of [true, false]) {
     const input = draft(route, alt);
-    if (alt) delete input.mode;
-    else input.mode = 'Challenge';
-    for (const m of input.pokemon) m.moves.reverse();
+    if (alt) {
+      delete input.mode;
+    } else {
+      input.mode = 'Challenge';
+    }
+    for (const m of input.pokemon) {
+      m.moves.reverse();
+    }
     expect(() => readProposal(JSON.stringify(input), routes)).toThrow('Change at least one');
   }
 });
@@ -63,8 +70,11 @@ test('published Challenge strategies protect secondary moves and held items', ()
       true,
     );
     const member = team.pokemon[slot]!;
-    if (member.item === claim) delete member.item;
-    else member.moves = member.moves.filter((m) => m !== claim);
+    if (member.item === claim) {
+      delete member.item;
+    } else {
+      member.moves = member.moves.filter((m) => m !== claim);
+    }
     expect(() => readProposal(JSON.stringify(team), routes)).toThrow(claim);
   }
 });

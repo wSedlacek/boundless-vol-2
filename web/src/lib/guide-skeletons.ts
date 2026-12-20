@@ -53,7 +53,7 @@ function heightAttr(h?: number): string {
   return h && h > 40 ? ` style="min-height:${Math.round(h)}px"` : '';
 }
 
-/* ---------- Individual Box Skeleton Builders (Exact Match to Real Cards) ---------- */
+// Individual Box Skeleton Builders (Exact Match to Real Cards)
 
 export function buildRouteCardSkeleton(height?: number, compact = false): string {
   return (
@@ -391,15 +391,19 @@ function buildSecTailSticky(): string {
   );
 }
 
-/* ---------- Section-Level Skeletons (WalkthroughView & ReferenceView) ---------- */
+// Section-Level Skeletons (WalkthroughView & ReferenceView)
 
 const sectionTemplates = new Map<string, string>();
 export function buildSectionSkeletonHtml(secId: string): string {
   const key = secId.startsWith('ch-') ? 'chapter' : secId;
   const cached = sectionTemplates.get(key);
-  if (cached !== undefined) return cached;
+  if (cached !== undefined) {
+    return cached;
+  }
   const html = renderSectionTemplate(key);
-  if (sectionTemplates.size < 32) sectionTemplates.set(key, html);
+  if (sectionTemplates.size < 32) {
+    sectionTemplates.set(key, html);
+  }
   return html;
 }
 function renderSectionTemplate(secId: string): string {
@@ -493,7 +497,7 @@ function renderSectionTemplate(secId: string): string {
       );
     }
 
-    /* ---------- Reference Appendices ---------- */
+    // Reference Appendices
     case 'app-tms': {
       return (
         `<div class="gs-lead-lines flex flex-col gap-[7px] mb-0.5"><div class="gs-sk gs-line gs-w-85"></div></div>` +
@@ -573,7 +577,7 @@ function renderSectionTemplate(secId: string): string {
       );
     }
 
-    /* ---------- Default Walkthrough Chapter (ch-1 .. ch-13) ---------- */
+    // Default Walkthrough Chapter (ch-1 .. ch-13)
     default: {
       return (
         `<div class="gs-card gs-prose-box"><div class="gs-sk gs-line gs-w-95"></div><div class="gs-sk gs-line gs-w-80"></div></div>` +
@@ -591,7 +595,7 @@ function renderSectionTemplate(secId: string): string {
   }
 }
 
-/* ---------- Virtualized Block (.vblock) Skeleton Inference & Rendering ---------- */
+// Virtualized Block (.vblock) Skeleton Inference & Rendering
 
 export function parseVBlockCardsAttr(attr: string | null | undefined): Array<VBlockCardSpec> | null {
   if (!attr) {
@@ -626,9 +630,13 @@ export function parseVBlockCardsAttr(attr: string | null | undefined): Array<VBl
 
 const cardTemplates = new Map<VBlockCardSpec['kind'], string>();
 export function renderVBlockCard(spec: VBlockCardSpec): string {
-  if (spec.height !== undefined) return renderCardTemplate(spec);
+  if (spec.height !== undefined) {
+    return renderCardTemplate(spec);
+  }
   const cached = cardTemplates.get(spec.kind);
-  if (cached !== undefined) return cached;
+  if (cached !== undefined) {
+    return cached;
+  }
   const html = renderCardTemplate(spec);
   cardTemplates.set(spec.kind, html);
   return html;
@@ -699,7 +707,33 @@ export function buildVBlockSkeletonHtml(specs: Array<VBlockCardSpec>): string {
   return out;
 }
 
-export function classifyMountedChild(el: Element): VBlockCardKind {
+export interface SkeletonClassListLike {
+  contains: (token: string) => boolean;
+}
+
+export interface SkeletonChildLike {
+  readonly classList: SkeletonClassListLike;
+  readonly dataset?: DOMStringMap | Record<string, string | undefined>;
+  getBoundingClientRect: () => { readonly height: number };
+}
+
+export interface SkeletonSiblingLike {
+  readonly tagName: string;
+  readonly textContent: string | null;
+  readonly classList: SkeletonClassListLike;
+}
+
+export interface SkeletonElementLike {
+  readonly tagName: string;
+  readonly classList: SkeletonClassListLike;
+  readonly dataset?: DOMStringMap | Record<string, string | undefined>;
+  readonly style: { readonly minHeight: string };
+  readonly parentElement: { readonly classList: SkeletonClassListLike } | null;
+  readonly previousElementSibling: SkeletonSiblingLike | null;
+  readonly children: ArrayLike<SkeletonChildLike>;
+}
+
+export function classifyMountedChild(el: { readonly classList: SkeletonClassListLike }): VBlockCardKind {
   const cl = el.classList;
 
   if (cl.contains('boss-spread') && cl.contains('milestone-page')) {
@@ -757,7 +791,7 @@ export function classifyMountedChild(el: Element): VBlockCardKind {
  * Snapshot exact child card kinds & measured heights of a live `.vblock` BEFORE eviction
  * (called during Phase 1 layout reads so there is zero layout thrashing).
  */
-export function captureVBlockSpec(el: HTMLElement): Array<VBlockCardSpec> | null {
+export function captureVBlockSpec(el: Pick<SkeletonElementLike, 'children'>): Array<VBlockCardSpec> | null {
   const kids = el.children;
 
   if (!kids || kids.length === 0) {
@@ -767,9 +801,9 @@ export function captureVBlockSpec(el: HTMLElement): Array<VBlockCardSpec> | null
   const specs: Array<VBlockCardSpec> = [];
 
   for (let i = 0; i < kids.length; i++) {
-    const child = kids[i] as HTMLElement;
+    const child = kids[i];
 
-    if (child.dataset?.['vbSkel'] === '1') {
+    if (!child || child.dataset?.['vbSkel'] === '1') {
       continue;
     }
 
@@ -789,7 +823,7 @@ export function captureVBlockSpec(el: HTMLElement): Array<VBlockCardSpec> | null
  * Infer exact card skeleton list for an unmounted `.vblock` from `data-vb-cards` (if present)
  * or its live DOM container, classes, preceding sibling, and reserved `min-height`.
  */
-export function inferVBlockSpec(el: HTMLElement): Array<VBlockCardSpec> {
+export function inferVBlockSpec(el: SkeletonElementLike): Array<VBlockCardSpec> {
   const explicit = parseVBlockCardsAttr(el.dataset ? el.dataset['vbCards'] : null);
 
   if (explicit) {

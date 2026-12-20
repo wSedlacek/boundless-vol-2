@@ -12,14 +12,14 @@ const cardHeading = (title: string, subtitle: string, status: string) => `
   <div class="pf-sc-head flex items-center justify-between gap-2.5">
     <div class="pf-sc-id"><span class="pf-sk size-9.5 shrink-0"></span>
       <div class="pf-sc-titles min-w-0"><h3>${title}</h3>
-        <div class="pf-sc-sub text-[11.5px] text-muted-foreground mt-px truncate">${subtitle}</div>
+        <div class="pf-sc-sub text-xs text-muted-foreground mt-px truncate">${subtitle}</div>
       </div>
     </div>
     <span class="pf-sk pf-pill"><span class="invisible">${status}</span></span>
   </div>`;
 
 export const syncBody = `  <div class="pf-host" inert>
-    <div class="pf-shell w-full max-w-[1200px] min-w-0 box-border [margin:12px_auto_28px] py-0 px-4.5">
+    <div class="pf-shell w-full max-w-[1200px] min-w-0 box-border mx-auto mt-0! pt-0.5 mb-7 px-4.5 max-[720px]:mt-0! max-[720px]:px-2.5 max-[720px]:mb-22">
       <div class="sync-loading-body loading-preview" aria-busy="true">
         <div class="pf-tc">
           <div class="pf-tc-top flex items-center justify-between gap-2.5 flex-wrap mb-[11px]">
@@ -36,15 +36,15 @@ export const syncBody = `  <div class="pf-host" inert>
         </div>
         <div class="pf-grid-2 pf-sync-grid">
           <div class="pf-card pf-sync-card">
-            ${cardHeading('3DS LiveSync', 'Tap C-Gear → ONLINE on your 3DS', 'Offline')}
+            ${cardHeading('3DS LiveSync', 'Tap C-Gear, then ONLINE on your 3DS', 'Offline')}
             <div class="pf-sk"><div class="pf-qr-hero invisible">
-              <span class="size-9.5 shrink-0"></span>
+              <span class="w-9.5 h-9.5 shrink-0"></span>
               <span class="pf-qr-copy"><b>Scan 3DS QR Code</b><span>Instant wireless connect via camera</span></span>
-              <span class="text-[18px] font-extrabold shrink-0">→</span>
+              <span class="icon-[lucide--chevron-right] size-4 shrink-0 text-muted-foreground" aria-hidden="true"></span>
             </div></div>
-            <div class="pf-or-div flex items-center gap-2.5 text-[10.5px] font-extrabold uppercase tracking-[.06em] text-muted-foreground [margin:-2px_0]">or connect via pokebw.local / LAN IP / token</div>
+            <div class="pf-or-div flex items-center gap-2.5 text-xs font-extrabold uppercase tracking-wider text-muted-foreground -my-0.5">or connect via pokebw.local / LAN IP / token</div>
             <div class="pf-sk h-[46px]"></div><div class="pf-sk">
-              <div class="invisible flex items-center justify-between gap-2.5 py-2 px-[11px] border leading-none font-medium">
+              <div class="invisible flex items-center justify-between gap-2.5 py-2 px-3 border leading-none font-medium">
                 <span class="pf-toggle-lbl min-w-0"><b>Auto-Follow Battles &amp; Zones</b><span>Auto-scrolls guide &amp; checks off progress live</span></span>
                 <span class="w-8 shrink-0"></span>
               </div>
@@ -60,7 +60,7 @@ export const syncBody = `  <div class="pf-host" inert>
               </div>
             </div>
             <div class="pf-sk pf-sav-foot">
-              <div class="pf-sav-priv-txt invisible pl-[35px] pr-[11px] border py-1.5 min-h-11">
+              <div class="pf-sav-priv-txt invisible pl-[35px] pr-3 border py-1.5 min-h-11">
                 <b>100% Local in Browser</b><span>Never uploaded · Imports Party, 40 PC Boxes &amp; Dex</span>
               </div>
             </div>

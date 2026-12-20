@@ -1,10 +1,6 @@
 /**
- * In-page contrast probe. Serialized into the browser by `contrast-audit.ts` via `page.evaluate`, so it must stay
- * fully self-contained (no imports, no outer-scope references).
- *
- * For every visible text run and every inline SVG icon it resolves the painted foreground colour and the effective
- * backdrop (compositing translucent ancestor backgrounds and every gradient stop), then reports anything below WCAG:
- * 4.5:1 for body text, 3:1 for large text and for icons (WCAG 1.4.11 non-text contrast).
+ * Self-contained in-page WCAG contrast probe (4.5:1 body, 3:1 large text/icons).
+ * Serialized into the browser via `page.evaluate`, so it must keep zero outer-scope imports or refs.
  */
 export interface ContrastIssue {
   sig: string;
@@ -26,17 +22,29 @@ export interface ProbeOptions {
 export function contrastProbe(opts: ProbeOptions): Array<ContrastIssue> {
   type RGBA = [number, number, number, number];
 
-  const w = window as unknown as { __cpCanvas?: CanvasRenderingContext2D; __cpCache?: Map<string, RGBA> };
+  const w = window as Window & {
+    __cpCanvas?: CanvasRenderingContext2D;
+    __cpCache?: Map<string, RGBA>;
+    __cpDone?: WeakMap<Element, string>;
+  };
 
-  if (!w.__cpCanvas) {
+  let ctx = w.__cpCanvas;
+  let cache = w.__cpCache;
+
+  if (!ctx || !cache) {
     const c = document.createElement('canvas');
     c.width = c.height = 1;
-    w.__cpCanvas = c.getContext('2d', { willReadFrequently: true })!;
-    w.__cpCache = new Map();
-  }
+    const nextCtx = c.getContext('2d', { willReadFrequently: true });
 
-  const ctx = w.__cpCanvas;
-  const cache = w.__cpCache!;
+    if (!nextCtx) {
+      return [];
+    }
+
+    ctx = nextCtx;
+    cache = new Map();
+    w.__cpCanvas = ctx;
+    w.__cpCache = cache;
+  }
 
   // Normalise any CSS colour (rgb, oklch, color-mix, hex…) through the canvas; alpha read from the 1×1 pixel.
   const parse = (css: string): RGBA | null => {
@@ -81,15 +89,69 @@ export function contrastProbe(opts: ProbeOptions): Array<ContrastIssue> {
     return [ch(0), ch(1), ch(2), a];
   };
 
-  const lum = (c: RGBA) => {
-    const f = (v: number) => {
-      v /= 255;
+  const util = {
+    lin(v: number) {
+      const s = v / 255;
 
-      return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
-    };
+      return s <= 0.03928 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;
+    },
+    clampByte(v: number) {
+      return Math.max(0, Math.min(255, Math.round(v)));
+    },
+    opacityOf(el: Element) {
+      let o = 1;
 
-    return 0.2126 * f(c[0]) + 0.7152 * f(c[1]) + 0.0722 * f(c[2]);
+      for (let n: Element | null = el; n; n = n.parentElement) {
+        o *= Number.parseFloat(getComputedStyle(n).opacity || '1');
+      }
+
+      return o;
+    },
+    sigOf(el: Element) {
+      const parts: Array<string> = [];
+
+      for (let n: Element | null = el, i = 0; n && i < 4 && n !== document.body; n = n.parentElement, i++) {
+        const cls = [...n.classList].filter((c) => !/^(is-|has-|active|svelte-)/.test(c)).slice(0, 2);
+
+        const state = [...n.classList]
+          .filter((c) => /^(is-|active$|claimed$|done$|checked$|collected$)/.test(c))
+          .slice(0, 2);
+
+        parts.unshift(n.tagName.toLowerCase() + cls.map((c) => `.${c}`).join('') + state.map((c) => `.${c}`).join(''));
+
+        if (n.id && i > 0) {
+          parts[0] += `#${n.id.replaceAll(/\d+/g, 'N')}`;
+          break;
+        }
+      }
+
+      return parts.join(' > ');
+    },
+    pathOf(el: Element) {
+      const parts: Array<string> = [];
+
+      for (let n: Element | null = el; n && n !== document.body && parts.length < 7; n = n.parentElement) {
+        parts.unshift(
+          n.tagName.toLowerCase() +
+            (n.id ? `#${n.id}` : '') +
+            (n.classList.length > 0 ? `.${Array.from(n.classList).slice(0, 3).join('.')}` : ''),
+        );
+      }
+
+      return parts.join(' > ');
+    },
+    stateKey(el: Element) {
+      let k = '';
+
+      for (let n: Element | null = el, i = 0; n && i < 5; n = n.parentElement, i++) {
+        k += n.className && typeof n.className === 'string' ? n.className + '/' : '/';
+      }
+
+      return k + document.documentElement.dataset['theme'];
+    },
   };
+
+  const lum = (c: RGBA) => 0.2126 * util.lin(c[0]) + 0.7152 * util.lin(c[1]) + 0.0722 * util.lin(c[2]);
 
   const ratio = (a: RGBA, b: RGBA) => {
     const la = lum(a);
@@ -98,9 +160,8 @@ export function contrastProbe(opts: ProbeOptions): Array<ContrastIssue> {
     return (Math.max(la, lb) + 0.05) / (Math.min(la, lb) + 0.05);
   };
 
-  const clampByte = (v: number) => Math.max(0, Math.min(255, Math.round(v)));
   const hex = (c: RGBA) =>
-    `#${([0, 1, 2] as const).map((i) => clampByte(c[i]).toString(16).padStart(2, '0')).join('')}`;
+    `#${([0, 1, 2] as const).map((i) => util.clampByte(c[i]).toString(16).padStart(2, '0')).join('')}`;
 
   const COLOR_TOKEN =
     /(rgba?\([^)]*\)|hsla?\([^)]*\)|oklch\([^)]*\)|oklab\([^)]*\)|lab\([^)]*\)|lch\([^)]*\)|color\([^)]*\)|#[0-9a-f]{3,8}\b)/gi;
@@ -117,8 +178,10 @@ export function contrastProbe(opts: ProbeOptions): Array<ContrastIssue> {
       return [over(body, over(root, [255, 255, 255, 1]))];
     }
 
-    if (bgCache.has(el)) {
-      return bgCache.get(el)!;
+    const cached = bgCache.get(el);
+
+    if (cached !== undefined) {
+      return cached;
     }
 
     const cs = getComputedStyle(el);
@@ -133,7 +196,9 @@ export function contrastProbe(opts: ProbeOptions): Array<ContrastIssue> {
         return null;
       }
 
-      const stops = (bi.match(COLOR_TOKEN) || []).map(parse).filter((c): c is RGBA => c != null && c[3] > 0.02);
+      const stops = (bi.match(COLOR_TOKEN) || [])
+        .map(parse)
+        .filter((c): c is RGBA => c !== null && c !== undefined && c[3] > 0.02);
 
       if (stops.length > 0) {
         layers = stops.map((s) => (bc && bc[3] > 0 ? over(s, bc) : s));
@@ -163,73 +228,16 @@ export function contrastProbe(opts: ProbeOptions): Array<ContrastIssue> {
     return res;
   };
 
-  const opacityOf = (el: Element) => {
-    let o = 1;
-
-    for (let n: Element | null = el; n; n = n.parentElement) {
-      o *= Number.parseFloat(getComputedStyle(n).opacity || '1');
-    }
-
-    return o;
-  };
-
-  const sigOf = (el: Element) => {
-    const parts: Array<string> = [];
-
-    for (let n: Element | null = el, i = 0; n && i < 4 && n !== document.body; n = n.parentElement, i++) {
-      const cls = [...n.classList].filter((c) => !/^(is-|has-|active|svelte-)/.test(c)).slice(0, 2);
-
-      const state = [...n.classList]
-        .filter((c) => /^(is-|active$|claimed$|done$|checked$|collected$)/.test(c))
-        .slice(0, 2);
-
-      parts.unshift(n.tagName.toLowerCase() + cls.map((c) => `.${c}`).join('') + state.map((c) => `.${c}`).join(''));
-
-      if (n.id && i > 0) {
-        parts[0] += `#${n.id.replaceAll(/\d+/g, 'N')}`;
-        break;
-      }
-    }
-
-    return parts.join(' > ');
-  };
-
-  const pathOf = (el: Element) => {
-    const parts: Array<string> = [];
-
-    for (let n: Element | null = el; n && n !== document.body && parts.length < 7; n = n.parentElement) {
-      parts.unshift(
-        n.tagName.toLowerCase() +
-          (n.id ? `#${n.id}` : '') +
-          (n.classList.length > 0 ? `.${Array.from(n.classList).slice(0, 3).join('.')}` : ''),
-      );
-    }
-
-    return parts.join(' > ');
-  };
-
   const root: Element = (opts.rootSelector && document.querySelector(opts.rootSelector)) || document.body;
   const vh = window.innerHeight;
   const out: Array<ContrastIssue> = [];
   const seen = new Set<string>();
   // Scroll passes call the probe hundreds of times per page: skip elements already probed in the same class state
-  const wDone = window as unknown as { __cpDone?: WeakMap<Element, string> };
-
-  if (!wDone.__cpDone) {
-    wDone.__cpDone = new WeakMap();
+  if (!w.__cpDone) {
+    w.__cpDone = new WeakMap();
   }
 
-  const done = wDone.__cpDone;
-
-  const stateKey = (el: Element) => {
-    let k = '';
-
-    for (let n: Element | null = el, i = 0; n && i < 5; n = n.parentElement, i++) {
-      k += n.className && typeof n.className === 'string' ? n.className + '/' : '/';
-    }
-
-    return k + document.documentElement.dataset['theme'];
-  };
+  const done = w.__cpDone;
 
   const consider = (el: Element, kind: 'text' | 'icon', sample: string) => {
     const r = el.getBoundingClientRect();
@@ -242,7 +250,7 @@ export function contrastProbe(opts: ProbeOptions): Array<ContrastIssue> {
       return;
     }
 
-    const sk = stateKey(el);
+    const sk = util.stateKey(el);
 
     if (done.get(el) === sk) {
       return;
@@ -263,7 +271,7 @@ export function contrastProbe(opts: ProbeOptions): Array<ContrastIssue> {
       return;
     }
 
-    const op = opacityOf(el);
+    const op = util.opacityOf(el);
 
     if (op < 0.05) {
       return;
@@ -281,15 +289,9 @@ export function contrastProbe(opts: ProbeOptions): Array<ContrastIssue> {
       return;
     }
 
-    let min = 1;
     const sz = Number.parseFloat(cs.fontSize);
     const bold = Number.parseInt(cs.fontWeight, 10) >= 700;
-
-    if (kind === 'icon') {
-      min = 3;
-    } else {
-      min = sz >= 24 || (sz >= 18.66 && bold) ? 3 : 4.5;
-    }
+    const min = kind === 'icon' ? 3 : sz >= 24 || (sz >= 18.66 && bold) ? 3 : 4.5;
 
     let worst = Infinity;
     let worstBg = bgs[0];
@@ -313,7 +315,7 @@ export function contrastProbe(opts: ProbeOptions): Array<ContrastIssue> {
       return;
     }
 
-    const sig = `${kind} ${sigOf(el)} | ${hex(worstFg)} on ${hex(worstBg)}`;
+    const sig = `${kind} ${util.sigOf(el)} | ${hex(worstFg)} on ${hex(worstBg)}`;
 
     if (seen.has(sig)) {
       return;
@@ -328,7 +330,7 @@ export function contrastProbe(opts: ProbeOptions): Array<ContrastIssue> {
       fg: hex(worstFg),
       bg: hex(worstBg),
       sample: sample.slice(0, 60),
-      path: pathOf(el),
+      path: util.pathOf(el),
     });
   };
 

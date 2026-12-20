@@ -1,20 +1,10 @@
 /**
- * Boundless Black 2  -  Extended ROM-Verified Save Flags, WorkVars, Block Readers & Story Gates.
- *
- * Covers edge-case save progression that standard 1520+tid trainer bitmaps miss:
- *   - Hall of Fame counter (0x74000 / 0x75800) + Unova Elite Four Rematch disambiguation
- *   - Icirrus Shadow Triad 3-fight chain (0x1DA00 decrypted Game Records + 0x052B proxy)
- *   - Aspertia Trainers' School completion flag (EVNT bit 0x90 / flag 12432)
- *   - Custom 40 PC Box Names (blocks 0 & 89, CRC-validated, Gen 5 gender glyphs)
- *   - ~75 Special Cameo, Evil-Team, v1.1.0 & Johto Boss/Story Trainer rules
- *   - 77 BB2-Extended Item Pickup Flags & 5 Unique Reward WorkVars (incl. Iono/TM184 flag 12468)
- *   - 24-Arc Unova & Johto "Next Story Objective" live evaluator
+ * Extended ROM-verified Boundless Black 2 save flags, WorkVars, block readers, and story gates
+ * (HoF/E4 rematch, Shadow Triad, Trainers' School, 40 PC box names, special bosses, pickups, story arcs).
  */
 import { crc16Ccitt } from './living-dex';
 
-// =========================================================================
 // 1. Hall of Fame Counter (0x74000 / 0x75800) & Unova E4 Rematch Detection
-// =========================================================================
 export interface RematchStatus {
   hallCount: number | null;
   shauntal: boolean;
@@ -69,7 +59,7 @@ export function evaluateUnovaRematch(params: {
   const fMarshal = activeFlags.has(0x9_69);
   const fCaitlin = activeFlags.has(0x9_6a);
   const allFour = fShauntal && fGrimsley && fMarshal && fCaitlin;
-  const insideUnovaLeague = zoneId != null && zoneId >= 0x88 && zoneId <= 0x91;
+  const insideUnovaLeague = zoneId !== null && zoneId !== undefined && zoneId >= 0x88 && zoneId <= 0x91;
 
   // Before any Johto clear, 2+ Hall of Fame entries prove a Unova League rematch.
   // After Lance is beaten (0x352B), require 3+ HoF entries + all 4 E4 room flags + outside league.
@@ -94,9 +84,7 @@ export function evaluateUnovaRematch(params: {
   };
 }
 
-// =========================================================================
 // 2. Icirrus Shadow Triad 3-Fight Chain Tracker (0x1DA00 + 0x052B proxy)
-// =========================================================================
 export interface ShadowSnapshot {
   map: number;
   x: number;
@@ -177,6 +165,9 @@ export function readShadowSnapshot(bytes: Uint8Array): ShadowSnapshot | null {
 const isShadowZone = (s: ShadowSnapshot | null | undefined): boolean =>
   Boolean(s?.map === 113 && s.x >= 215 && s.x <= 222 && s.z === 195);
 
+const boundShadowCount = (n: number | undefined): number =>
+  n !== undefined && Number.isInteger(n) && n >= 0 && n <= 3 ? n : 0;
+
 export function advanceShadowTracker(
   params: {
     identity: string | null;
@@ -189,14 +180,13 @@ export function advanceShadowTracker(
 ): ShadowTrackerState {
   const { identity, snapshot, sequence, playSeconds, ppUpCollected } = params;
   const same = typeof identity === 'string' && prev?.identity === identity;
-  const bound = (n: any) => (Number.isInteger(n) && n >= 0 && n <= 3 ? n : 0);
-  let candidates = same ? bound(prev?.candidates) : 0;
+  let candidates = same ? boundShadowCount(prev?.candidates) : 0;
 
   if (ppUpCollected) {
     candidates = 3;
   }
 
-  let chain = same ? bound(prev?.chain) : 0;
+  let chain = same ? boundShadowCount(prev?.chain) : 0;
   const prevSnap = same ? (prev?.previous ?? null) : null;
 
   const forward =
@@ -257,9 +247,7 @@ export function advanceShadowTracker(
   };
 }
 
-// =========================================================================
 // 3. Custom 40 PC Box Names Reader (CRC-validated Blocks 0 & 89)
-// =========================================================================
 export function readCustomBoxNames(bytes: Uint8Array, sequence?: number): Array<string> | null {
   if (bytes.length < 0x10_00_00) {
     return null;
@@ -273,7 +261,7 @@ export function readCustomBoxNames(bytes: Uint8Array, sequence?: number): Array<
       return false;
     }
 
-    if (sequence != null && dv.getUint32(b + 0x3_62_b4, true) !== sequence) {
+    if (sequence !== null && sequence !== undefined && dv.getUint32(b + 0x3_62_b4, true) !== sequence) {
       return false;
     }
 
@@ -295,7 +283,7 @@ export function readCustomBoxNames(bytes: Uint8Array, sequence?: number): Array<
 
   let base = [0, 0xc_50_00].find(isValidBase);
 
-  if (base === undefined && sequence != null) {
+  if (base === undefined && sequence !== null && sequence !== undefined) {
     // Fallback without strict sequence equality (pick highest valid counter)
     const valid = [0, 0xc_50_00].filter((b) => {
       if (b + 0x3_63_00 > bytes.length) {
@@ -326,7 +314,8 @@ export function readCustomBoxNames(bytes: Uint8Array, sequence?: number): Array<
         break;
       }
 
-      s += String.fromCharCode(c === 0x24_6d ? 0x26_42 : c === 0x24_6e ? 0x26_40 : c);
+      const genderChar = c === 0x24_6d ? 0x26_42 : c;
+      s += String.fromCharCode(c === 0x24_6e ? 0x26_40 : genderChar);
     }
 
     const clean = s.trim();
@@ -336,9 +325,7 @@ export function readCustomBoxNames(bytes: Uint8Array, sequence?: number): Array<
   });
 }
 
-// =========================================================================
 // 4. ROM-Verified Special Boss, Cameo & Story Trainer Flag/WorkVar Rules
-// =========================================================================
 export interface SpecialProgressRule {
   id: string;
   label: string;
@@ -673,9 +660,7 @@ export const SPECIAL_TRAINER_RULES: ReadonlyArray<SpecialProgressRule> = [
   },
 ];
 
-// =========================================================================
 // 5. BB2-Extended Item Pickup Flags & Unique Reward WorkVars (77 rules)
-// =========================================================================
 export const EXTENDED_ITEM_RULES: ReadonlyArray<SpecialProgressRule> = [
   // 5 Unique Reward WorkVars
   {
@@ -1159,19 +1144,19 @@ export function matchesRule(
   activeFlags: Set<number>,
   workVars: Record<number, number>,
 ): boolean {
-  if (rule.flag != null && activeFlags.has(rule.flag)) {
+  if (rule.flag !== null && rule.flag !== undefined && activeFlags.has(rule.flag)) {
     return true;
   }
 
-  if (rule.varId != null) {
+  if (rule.varId !== null && rule.varId !== undefined) {
     const val = Number(workVars[rule.varId] ?? 0);
 
-    if (rule.varEq != null && val === rule.varEq) {
+    if (rule.varEq !== null && rule.varEq !== undefined && val === rule.varEq) {
       return true;
     }
 
-    if (rule.varMin != null) {
-      if (rule.varMax != null) {
+    if (rule.varMin !== null && rule.varMin !== undefined) {
+      if (rule.varMax !== null && rule.varMax !== undefined) {
         return val >= rule.varMin && val <= rule.varMax;
       }
 
@@ -1202,9 +1187,7 @@ export function evaluateSpecialRules(
   return { matchedIds, trkUpdates };
 }
 
-// =========================================================================
 // 6. 24-Arc Unova & Johto "Next Story Objective" Live Tracker
-// =========================================================================
 export interface StoryMilestone {
   id: string;
   arc: string;

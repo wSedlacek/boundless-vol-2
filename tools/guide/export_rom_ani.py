@@ -22,11 +22,12 @@ import zlib
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parent.parent.parent
-sys.path.insert(0, str(REPO / 'tools' / 'guide'))
+if str(REPO) not in sys.path:
+    sys.path.insert(0, str(REPO))
 
 import ndspy.narc
 import ndspy.rom
-from build_full_guide import decomp_ds, load_al4_form_sprite_table
+from tools.guide.build_full_guide import decomp_ds, load_al4_form_sprite_table
 
 ROM_PATH = REPO / 'build' / 'bb2_enhanced_redux.nds'
 OUT_PATH = REPO / 'docs' / 'redux' / 'rom_ani.bin'

@@ -1,5 +1,7 @@
 <script lang="ts">
   import { Button } from '$lib/components/ui/button';
+  import { Separator } from '$lib/components/ui/separator';
+  import { Link } from '$lib/components/ui-extras/link/index.js';
   import { appState } from '../lib/state.svelte';
   import { getLang, t } from '../lib/i18n';
 
@@ -37,29 +39,29 @@
       <div class="ft-brand-col">
         <div class="ft-brand-head">
           <span class="ft-brand-mark" aria-hidden="true">
-            <svg class="ui-ic"><use href="#ic-brand" /></svg>
+            <svg class="ui-ic" aria-hidden="true"><use href="#ic-brand" /></svg>
           </span>
           <div class="ft-brand-titles">
             <span class="ft-kicker">Pokémon Boundless Black 2 Redux</span>
             <strong class="ft-title">{t('footer.title')}</strong>
           </div>
         </div>
-        <p class="ft-desc m-0 max-w-[480px] text-[12.5px] leading-[1.55] text-slate-600">
+        <p class="ft-desc m-0 max-w-[480px] text-xs leading-relaxed text-muted-foreground">
           {t('footer.desc')}
         </p>
         <div class="ft-chips" aria-label="Edition Highlights">
           <span
-            class="ft-chip inline-flex items-center h-5.5 py-0 px-2 rounded-full text-[10.5px] font-bold tracking-[0.01em] bg-white text-slate-700 [border:1px_solid_#cbd5e1]"
+            class="ft-chip inline-flex items-center h-5.5 py-0 px-2 rounded-[4px] font-mono text-[10px] font-bold uppercase tracking-[0.06em] bg-card text-muted-foreground border border-border"
           >
             {t('footer.chipRegions')}
           </span>
           <span
-            class="ft-chip inline-flex items-center h-5.5 py-0 px-2 rounded-full text-[10.5px] font-bold tracking-[0.01em] bg-white text-slate-700 [border:1px_solid_#cbd5e1]"
+            class="ft-chip inline-flex items-center h-5.5 py-0 px-2 rounded-[4px] font-mono text-[10px] font-bold uppercase tracking-[0.06em] bg-card text-muted-foreground border border-border"
           >
             {t('footer.chipDex')}
           </span>
           <span
-            class="ft-chip inline-flex items-center h-5.5 py-0 px-2 rounded-full text-[10.5px] font-bold tracking-[0.01em] bg-white text-slate-700 [border:1px_solid_#cbd5e1]"
+            class="ft-chip inline-flex items-center h-5.5 py-0 px-2 rounded-[4px] font-mono text-[10px] font-bold uppercase tracking-[0.06em] bg-card text-muted-foreground border border-border"
           >
             {t('footer.chipPwa')}
           </span>
@@ -82,36 +84,41 @@
           size="auto"
           type="button"
           class={['ft-inline-link', { 'is-active': appState.view === 'features' }]}
+          aria-current={appState.view === 'features' ? 'page' : undefined}
           onclick={() => goView('features')}
         >
           {t('nav.features')}
         </Button>
-        <span class="ft-sep" aria-hidden="true">·</span>
+        <Separator orientation="vertical" class="ft-sep h-3.5" />
         <Button
           variant="ghost"
           size="auto"
           type="button"
           class={['ft-inline-link', { 'is-active': appState.view === 'methodology' }]}
+          aria-current={appState.view === 'methodology' ? 'page' : undefined}
           onmouseenter={prewarmMethodology}
           ontouchstart={prewarmMethodology}
           onclick={() => goView('methodology')}
         >
-          {lang ? t('nav.methodology') : 'Methodology'}
+          {t('nav.methodology')}
         </Button>
-        <span class="ft-sep" aria-hidden="true">·</span>
+        <Separator orientation="vertical" class="ft-sep h-3.5" />
         <Button
           variant="ghost"
           size="auto"
           type="button"
           class={['ft-inline-link', { 'is-active': appState.view === 'credits' }]}
+          aria-current={appState.view === 'credits' ? 'page' : undefined}
           onmouseenter={prewarmCredits}
           ontouchstart={prewarmCredits}
           onclick={() => goView('credits')}
         >
           {t('nav.credits')}
         </Button>
-        <span class="ft-sep" aria-hidden="true">·</span>
-        <span class="ft-domain">boundless.pokebw.dev</span>
+        <Separator orientation="vertical" class="ft-sep h-3.5" />
+        <Link href="https://boundless.pokebw.dev" tone="muted" underline="hover" class="ft-domain text-xs">
+          boundless.pokebw.dev
+        </Link>
       </div>
     </div>
   </div>

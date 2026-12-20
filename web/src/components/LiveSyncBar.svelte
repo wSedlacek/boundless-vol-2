@@ -1,6 +1,8 @@
 <script lang="ts">
   import { Button } from '$lib/components/ui/button';
+  import { observeGuideIcons } from '../lib/assets';
   import { liveOpponents } from '../lib/live-opponents';
+  import { isHtmlElement } from '../lib/dom-guards';
 
   let bar: HTMLDivElement;
   function shortcut(event: KeyboardEvent) {
@@ -14,24 +16,33 @@
       event.ctrlKey ||
       event.metaKey ||
       event.shiftKey
-    )
+    ) {
       return;
+    }
     const target = event.target;
     if (
-      target instanceof HTMLElement &&
+      isHtmlElement(target) &&
       (target.isContentEditable || target.closest('input, textarea, select, [role="textbox"]'))
-    )
+    ) {
       return;
+    }
     const key = event.key.toUpperCase();
-    if (!/^[AZBP1-6]$/.test(key)) return;
-    const dialog = document.querySelector('dialog[open], .guide-modal.is-open, .atlas-modal.is-open');
+    if (!/^[AZBP1-6]$/.test(key)) {
+      return;
+    }
+    const dialog = document.querySelector(
+      'dialog[open], [role="dialog"][data-state="open"], .guide-modal.is-open, .atlas-modal.is-open',
+    );
     if (
       dialog &&
       !(dialog.matches('#guide-modal[data-mtype="tr"], #guide-modal[data-mtype="dex"]') && /^[B1-6]$/.test(key))
-    )
+    ) {
       return;
+    }
     const button = bar.querySelector<HTMLButtonElement>(`button[aria-keyshortcuts="${key}"]`);
-    if (!button || button.hidden || button.disabled) return;
+    if (!button || button.hidden || button.disabled) {
+      return;
+    }
     event.preventDefault();
     button.click();
   }
@@ -41,7 +52,7 @@
 
 <svelte:window onkeydown={shortcut} />
 
-<div bind:this={bar} id="ls-live-bar" class="ls-live-bar" hidden>
+<div bind:this={bar} id="ls-live-bar" class="ls-live-bar" hidden {@attach observeGuideIcons}>
   <span class="ls-live-tag"><span class="tb-sync-dot is-live"></span> 3DS LiveSync</span>
   <span id="ls-live-loc">Connected</span>
   <span id="ls-season-pill" class="ls-season-pill" hidden></span>
@@ -64,6 +75,8 @@
   >
     <span aria-hidden="true" class="ui-ic ui-ic-gold icon-[lucide--compass]"></span>
     <span class="follow-label">Auto-Follow: ON</span>
+    <span class="follow-mobile follow-mobile-on">Follow on</span>
+    <span class="follow-mobile follow-mobile-off">Follow off</span>
   </Button>
   <Button
     variant="ghost"
@@ -78,7 +91,7 @@
     <span class="desktop">Zone</span>
     <span class="mobile" id="ls-zone-name">Connected</span>
   </Button>
-  <div class="battle-row" class:large={$liveOpponents.length > 2}>
+  <div class={['battle-row', { large: $liveOpponents.length > 2, 'has-opponents': $liveOpponents.length > 0 }]}>
     <Button
       variant="ghost"
       size="auto"
@@ -103,7 +116,7 @@
         onclick={opponent.open}
       >
         {#if opponent.sprite}<img src={opponent.sprite} alt="" width="24" height="24" />{/if}
-        <span class:compact={$liveOpponents.length > 2 && !!opponent.sprite}>{opponent.name}</span>
+        <span class={{ compact: $liveOpponents.length > 2 && Boolean(opponent.sprite) }}>{opponent.name}</span>
       </Button>
     {/each}
   </div>
@@ -132,7 +145,8 @@
     object-fit: contain;
     image-rendering: pixelated;
   }
-  .mobile {
+  .mobile,
+  .follow-mobile {
     display: none;
   }
   .battle-row {
@@ -210,11 +224,11 @@
     :global(#ls-af-btn) .follow-label {
       display: none;
     }
-    :global(#ls-af-btn)::after {
-      content: ' Follow off';
+    :global(#ls-af-btn.ls-af-on) .follow-mobile-on {
+      display: inline;
     }
-    :global(#ls-af-btn.ls-af-on)::after {
-      content: ' Follow on';
+    :global(#ls-af-btn:not(.ls-af-on)) .follow-mobile-off {
+      display: inline;
     }
     #ls-live-bar :global(button[aria-keyshortcuts='P']) {
       width: 36px;
@@ -227,7 +241,7 @@
       min-width: 0;
       gap: 4px;
     }
-    .battle-row:not(:has(:global(button):not([hidden]))) {
+    .battle-row:not(:global([data-has-battle])):not(.has-opponents) {
       display: none;
     }
     .battle-row :global(button) {
@@ -263,9 +277,9 @@
     #ls-synced-pill :global(.synced-label) {
       display: none;
     }
-    :global(body.ls-bar-open .guide-toast) {
-      top: auto;
-      bottom: calc(18px + env(safe-area-inset-bottom));
+    :global(body.ls-bar-open [data-sonner-toaster]) {
+      top: auto !important;
+      bottom: calc(64px + env(safe-area-inset-bottom)) !important;
     }
     .compact {
       position: absolute;

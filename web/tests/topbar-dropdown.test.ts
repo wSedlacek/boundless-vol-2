@@ -1,5 +1,5 @@
 import { utilityList } from './tailwind';
-import mobileRules from '../tailwind/mobile.mjs';
+import mobileRules from '../tailwind/mobile.ts';
 import { describe, expect, test } from 'bun:test';
 import { computeTopMenuPosition } from '../src/lib/topbar-dropdown';
 

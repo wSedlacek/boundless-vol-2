@@ -8,10 +8,12 @@ test('the starter legend jumps to the shared choice card without a tracker check
   expect(giftRowTarget('hiZonePin(427,1,true)')).toBeFalsy();
 });
 
+const readPublicJson = (path: string) =>
+  JSON.parse(readFileSync(new URL(`../public/${path}`, import.meta.url), 'utf8'));
+
 test('gift jumps match the packed map pins and guide anchors', async () => {
-  const read = (path: string) => JSON.parse(readFileSync(new URL(`../public/${path}`, import.meta.url), 'utf8'));
-  const { MAPS_META } = await read(meta.data.core);
-  const anchors = await read(meta.data.idMap);
+  const { MAPS_META } = await readPublicJson(meta.data.core);
+  const anchors = await readPublicJson(meta.data.idMap);
 
   const gifts = Object.entries(MAPS_META).flatMap(([zone, map]: [string, any]) =>
     (map.p ?? []).flatMap((pin: { l: string }, index: number) =>

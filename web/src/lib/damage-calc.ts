@@ -254,27 +254,69 @@ export function findNatureId(nameOrId: string | number | null | undefined): numb
 
 export function mapItemNameToCalcKey(itemName: string | null | undefined): string {
   const k = normKey(itemName);
-  if (!k || k === 'none') return '';
-  if (k === 'lifeorb') return 'lifeorb';
-  if (k === 'choiceband') return 'choiceband';
-  if (k === 'choicespecs') return 'choicespecs';
-  if (k === 'choicescarf') return 'choicescarf';
-  if (k === 'expertbelt') return 'expertbelt';
-  if (k === 'muscleband') return 'muscleband';
-  if (k === 'wiseglasses') return 'wiseglasses';
-  if (k === 'assaultvest') return 'assaultvest';
-  if (k === 'eviolite') return 'eviolite';
-  if (k === 'lightball') return 'lightball';
-  if (k === 'thickclub') return 'thickclub';
-  if (k === 'airballoon' || k === 'heavydutyboots') return k;
-  if (k === 'focussash') return 'focussash';
-  if (k === 'leftovers' || k === 'blacksludge') return 'leftovers';
-  if (k === 'loadeddice') return 'loadeddice';
-  if (k === 'punchingglove') return 'punchingglove';
-  if (k === 'metronome') return 'metronome';
-  if (k === 'boosterenergy') return 'boosterenergy';
-  if (k === 'widelens') return 'widelens';
-  if (k === 'souldew' || k === 'adamantorb' || k === 'lustrousorb' || k === 'griseousorb') return k;
+  if (!k || k === 'none') {
+    return '';
+  }
+  if (k === 'lifeorb') {
+    return 'lifeorb';
+  }
+  if (k === 'choiceband') {
+    return 'choiceband';
+  }
+  if (k === 'choicespecs') {
+    return 'choicespecs';
+  }
+  if (k === 'choicescarf') {
+    return 'choicescarf';
+  }
+  if (k === 'expertbelt') {
+    return 'expertbelt';
+  }
+  if (k === 'muscleband') {
+    return 'muscleband';
+  }
+  if (k === 'wiseglasses') {
+    return 'wiseglasses';
+  }
+  if (k === 'assaultvest') {
+    return 'assaultvest';
+  }
+  if (k === 'eviolite') {
+    return 'eviolite';
+  }
+  if (k === 'lightball') {
+    return 'lightball';
+  }
+  if (k === 'thickclub') {
+    return 'thickclub';
+  }
+  if (k === 'airballoon' || k === 'heavydutyboots') {
+    return k;
+  }
+  if (k === 'focussash') {
+    return 'focussash';
+  }
+  if (k === 'leftovers' || k === 'blacksludge') {
+    return 'leftovers';
+  }
+  if (k === 'loadeddice') {
+    return 'loadeddice';
+  }
+  if (k === 'punchingglove') {
+    return 'punchingglove';
+  }
+  if (k === 'metronome') {
+    return 'metronome';
+  }
+  if (k === 'boosterenergy') {
+    return 'boosterenergy';
+  }
+  if (k === 'widelens') {
+    return 'widelens';
+  }
+  if (k === 'souldew' || k === 'adamantorb' || k === 'lustrousorb' || k === 'griseousorb') {
+    return k;
+  }
   if (
     k === 'redorb' ||
     k === 'blueorb' ||
@@ -303,7 +345,9 @@ export function mapItemNameToCalcKey(itemName: string | null | undefined): strin
     colburberry: TYPE_ID.Dark,
     roseliberry: TYPE_ID.Fairy,
   };
-  if (k in RESIST_BERRY_MAP) return `resistberry:${RESIST_BERRY_MAP[k]}`;
+  if (k in RESIST_BERRY_MAP) {
+    return `resistberry:${RESIST_BERRY_MAP[k]}`;
+  }
   if (
     k === 'ironball' ||
     (k.startsWith('power') &&
@@ -331,8 +375,12 @@ export function mapItemNameToCalcKey(itemName: string | null | undefined): strin
     darkgem: TYPE_ID.Dark,
     fairygem: TYPE_ID.Fairy,
   };
-  if (k in GEM_TYPE_MAP) return `gem:${GEM_TYPE_MAP[k]}`;
-  if (k.endsWith('gem')) return 'gem';
+  if (k in GEM_TYPE_MAP) {
+    return `gem:${GEM_TYPE_MAP[k]}`;
+  }
+  if (k.endsWith('gem')) {
+    return 'gem';
+  }
   const TYPE_BOOST_MAP: Record<string, number> = {
     silkscarf: TYPE_ID.Normal,
     blackbelt: TYPE_ID.Fighting,
@@ -375,8 +423,12 @@ export function mapItemNameToCalcKey(itemName: string | null | undefined): strin
     pixieplate: TYPE_ID.Fairy,
     fairyfeather: TYPE_ID.Fairy,
   };
-  if (k in TYPE_BOOST_MAP) return `typeboost:${TYPE_BOOST_MAP[k]}`;
-  if (k.endsWith('plate')) return 'typeboost';
+  if (k in TYPE_BOOST_MAP) {
+    return `typeboost:${TYPE_BOOST_MAP[k]}`;
+  }
+  if (k.endsWith('plate')) {
+    return 'typeboost';
+  }
 
   return 'other';
 }
@@ -438,7 +490,9 @@ function paradoxBoostIdx(
   const active =
     (ab === 'protosynthesis' && (weather === 'sun' || normKey(item) === 'boosterenergy')) ||
     (ab === 'quarkdrive' && (terrain === 'electric' || normKey(item) === 'boosterenergy'));
-  if (!active) return 0;
+  if (!active) {
+    return 0;
+  }
   let bestIdx = 1;
   let bestVal = rawStats[1];
   for (let i = 2; i <= 5; i++) {
@@ -1143,10 +1197,15 @@ export function calculateDamage(
   let ateBoost = false;
 
   if (mvKey === 'weatherball' && atkWeather) {
-    if (atkWeather === 'sun') moveType = TYPE_ID.Fire;
-    else if (atkWeather === 'rain') moveType = TYPE_ID.Water;
-    else if (atkWeather === 'hail') moveType = TYPE_ID.Ice;
-    else if (atkWeather === 'sand') moveType = TYPE_ID.Rock;
+    if (atkWeather === 'sun') {
+      moveType = TYPE_ID.Fire;
+    } else if (atkWeather === 'rain') {
+      moveType = TYPE_ID.Water;
+    } else if (atkWeather === 'hail') {
+      moveType = TYPE_ID.Ice;
+    } else if (atkWeather === 'sand') {
+      moveType = TYPE_ID.Rock;
+    }
     modifiers.push('Weather Ball');
   }
 
@@ -1186,16 +1245,25 @@ export function calculateDamage(
 
   for (const dt of defMon.types) {
     let m = TYPE_CHART[moveType]?.[dt] ?? 1;
-    if ((field.gravity || mvKey === 'thousandarrows') && moveType === TYPE_ID.Ground && dt === TYPE_ID.Flying) m = 1;
-    if (mvKey === 'freezedry' && dt === TYPE_ID.Water) m = 2;
+    if ((field.gravity || mvKey === 'thousandarrows') && moveType === TYPE_ID.Ground && dt === TYPE_ID.Flying) {
+      m = 1;
+    }
+    if (mvKey === 'freezedry' && dt === TYPE_ID.Water) {
+      m = 2;
+    }
     if (
       (abA === 'scrappy' || abA === 'mindseye') &&
       (moveType === TYPE_ID.Normal || moveType === TYPE_ID.Fighting) &&
       dt === TYPE_ID.Ghost
-    )
+    ) {
       m = 1;
-    if (abA === 'corrosion' && moveType === TYPE_ID.Poison && dt === TYPE_ID.Steel) m = 1;
-    if (abA === 'nihilcore' && moveType === TYPE_ID.Dragon && dt === TYPE_ID.Fairy) m = 1;
+    }
+    if (abA === 'corrosion' && moveType === TYPE_ID.Poison && dt === TYPE_ID.Steel) {
+      m = 1;
+    }
+    if (abA === 'nihilcore' && moveType === TYPE_ID.Dragon && dt === TYPE_ID.Fairy) {
+      m = 1;
+    }
     eff *= m;
   }
 
@@ -1370,9 +1438,15 @@ export function calculateDamage(
   }
 
   const atkIdx = mvKey === 'bodypress' ? 2 : isPhys ? 1 : 3;
-  if (atkIdx === 2) modifiers.push('Body Press (Defense)');
-  if (isFoulPlay) modifiers.push('Foul Play (Target Atk)');
-  if (!isPhys && hitsPhysDef) modifiers.push('Targets Defense');
+  if (atkIdx === 2) {
+    modifiers.push('Body Press (Defense)');
+  }
+  if (isFoulPlay) {
+    modifiers.push('Foul Play (Target Atk)');
+  }
+  if (!isPhys && hitsPhysDef) {
+    modifiers.push('Targets Defense');
+  }
   const defIdx = hitsPhysDef ? 2 : 4;
 
   const isGuaranteedCrit =
@@ -1394,7 +1468,9 @@ export function calculateDamage(
   const effAtkStage = isCrit ? Math.max(0, rawAtkStage) : rawAtkStage;
   const nihilIgnoreDef = abA === 'nihilcore' && moveType === TYPE_ID.Dragon;
   const effDefStage = isCrit || nihilIgnoreDef ? Math.min(0, rawDefStage) : rawDefStage;
-  if (nihilIgnoreDef && rawDefStage > 0) modifiers.push('Nihil Core');
+  if (nihilIgnoreDef && rawDefStage > 0) {
+    modifiers.push('Nihil Core');
+  }
 
   let atk = applyStatStage(isFoulPlay ? defStats[1] : atkStats[atkIdx], effAtkStage);
   let def = applyStatStage(defStats[defIdx], effDefStage);
@@ -1742,13 +1818,19 @@ export function calculateDamage(
     let posBoosts = 0;
     for (let s = 1; s <= 5; s++) {
       const st = atkSide.stages[s] ?? 0;
-      if (st > 0) posBoosts += st;
+      if (st > 0) {
+        posBoosts += st;
+      }
     }
     power = 20 + 20 * posBoosts;
-    if (posBoosts > 0) modifiers.push(`${move.name} (${power} BP)`);
+    if (posBoosts > 0) {
+      modifiers.push(`${move.name} (${power} BP)`);
+    }
   } else if (mvKey === 'eruption' || mvKey === 'waterspout' || mvKey === 'dragonenergy') {
     power = Math.max(1, Math.floor((power * (atkSide.hpPct ?? 100)) / 100));
-    if ((atkSide.hpPct ?? 100) < 100) modifiers.push(`${move.name} (${power} BP)`);
+    if ((atkSide.hpPct ?? 100) < 100) {
+      modifiers.push(`${move.name} (${power} BP)`);
+    }
   } else if (mvKey === 'brine' && (defSide.hpPct ?? 100) <= 50) {
     power *= 2;
     modifiers.push('Brine 2×');
@@ -2047,7 +2129,8 @@ export function calculateDamage(
   if (isCrit) {
     const critMult = abA === 'sniper' || abA === 'deadeye' ? 2.25 : 1.5;
     baseDmg = Math.floor(baseDmg * critMult);
-    modifiers.push(abA === 'sniper' ? 'Sniper Crit' : abA === 'deadeye' ? 'Deadeye Crit' : 'Crit');
+    const critLabels: Readonly<Record<string, string>> = { sniper: 'Sniper Crit', deadeye: 'Deadeye Crit' };
+    modifiers.push(critLabels[abA] ?? 'Crit');
   }
 
   const stab = atkMon.types.includes(moveType);
@@ -2245,8 +2328,8 @@ export function calculateDamage(
     modifiers.push(`Stealth Rock (-${srChip})`);
   }
 
-  let koVerdict = '';
-  let koTier: CalcDamageResult['koTier'] = 'chip';
+  let koVerdict: string;
+  let koTier: CalcDamageResult['koTier'];
   if (survival) {
     koVerdict = `${survival} prevents a one-hit KO (1 HP on lethal rolls)`;
     modifiers.push(survival);

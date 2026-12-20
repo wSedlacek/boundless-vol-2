@@ -680,6 +680,288 @@ def analyze_script_entry(blob: bytes, entry_1based: int, op_fmts: dict[int, tupl
     return out
 
 
+# NDS GX display-list command parameter counts (used to lift baked darkness vertex colors in dark gyms like Driftveil 97).
+_GX_DL_PARAM_CNT: dict[int, int] = {
+    0x00: 0, 0x10: 1, 0x11: 0, 0x12: 1, 0x13: 1, 0x14: 1, 0x15: 0, 0x16: 16,
+    0x17: 12, 0x18: 16, 0x19: 12, 0x1A: 9, 0x1B: 3, 0x1C: 3, 0x20: 1, 0x21: 1,
+    0x22: 1, 0x23: 2, 0x24: 1, 0x25: 1, 0x26: 1, 0x27: 1, 0x28: 1, 0x29: 1,
+    0x2A: 1, 0x2B: 1, 0x30: 1, 0x31: 1, 0x32: 1, 0x33: 1, 0x34: 32, 0x40: 1,
+    0x41: 0, 0x50: 1, 0x60: 1, 0x70: 3, 0x71: 2, 0x72: 1,
+}
+
+# Exact 3D top-rim parapet polyline (wx, wz) at Y=144.0 extracted from ROM cid=548 (m_dun0809_00_01).
+# Game Freak modeled Dragonspiral Tower's exterior as a hollow, roofless south-facing curtain wall
+# in front of an open lake chunk (cid=547); capping the interior strictly north of this rim prevents
+# lake water from visually slicing through the top of the tower in top-down orthographic renders.
+_DRAGONSPIRAL_RIM_WORLD: tuple[tuple[float, float], ...] = (
+    (-112.9, 161.0), (-93.1, 163.2), (-72.7, 159.1), (-65.1, 154.0),
+    (-69.9, 171.3), (-67.0, 192.3), (-53.9, 217.2), (-31.9, 234.5),
+    (-4.7, 241.4), (16.4, 239.2), (18.5, 248.8), (23.6, 264.6),
+    (31.9, 278.9), (43.0, 291.2), (56.4, 301.0), (71.5, 307.7),
+    (87.7, 311.2), (104.3, 311.2), (120.5, 307.2), (135.6, 301.0),
+    (149.0, 291.2), (160.1, 278.9), (168.4, 264.6), (173.5, 248.8),
+    (175.2, 232.4), (173.5, 215.9), (169.5, 204.3), (182.3, 195.8),
+    (197.6, 176.8), (208.6, 155.1), (214.8, 131.6), (215.3, 113.8),
+    (219.1, 118.7), (232.2, 117.8), (243.7, 113.9), (244.8, 103.9),
+    (249.8, 116.1), (261.4, 129.1), (277.3, 136.2), (294.8, 136.2),
+    (310.7, 129.1), (322.4, 116.1), (327.3, 103.9), (327.8, 90.8),
+    (324.6, 78.0),
+)
+
+
+def _lift_bmd_vtx_colors(bmd: bytes, min_rgb: tuple[int, int, int] = (15, 14, 13)) -> bytes:
+    """Remap baked 0..31 vertex colors (GX cmd 0x20) to min_rgb..31 so dark gyms stay legible."""
+    if len(bmd) < 24 or bmd[:4] != b'BMD0':
+        return bmd
+    buf = bytearray(bmd)
+    bo = struct.unpack_from('<I', buf, 16)[0]
+    if bo + 16 > len(buf) or buf[bo:bo + 4] != b'MDL0':
+        return bytes(buf)
+    off = bo + 8
+    eh = struct.unpack_from('<H', buf, off + 6)[0]
+    dh = off + eh
+    if dh + 8 > len(buf):
+        return bytes(buf)
+    moff = bo + struct.unpack_from('<I', buf, dh + 4)[0]
+    if moff + 16 > len(buf):
+        return bytes(buf)
+    shp_off = moff + struct.unpack_from('<I', buf, moff + 12)[0]
+    if shp_off + 8 > len(buf):
+        return bytes(buf)
+    scnt = buf[shp_off + 1]
+    seh = struct.unpack_from('<H', buf, shp_off + 6)[0]
+    sdh = shp_off + seh
+    if sdh + 4 > len(buf):
+        return bytes(buf)
+    sesz = struct.unpack_from('<H', buf, sdh)[0]
+    mr, mg, mb = min_rgb
+    for si in range(scnt):
+        eoff = sdh + 4 + si * sesz
+        if eoff + 4 > len(buf):
+            break
+        so = shp_off + struct.unpack_from('<I', buf, eoff)[0]
+        if so + 16 > len(buf):
+            continue
+        dl_rel, dl_sz = struct.unpack_from('<II', buf, so + 8)
+        dl_start = so + dl_rel
+        if dl_start + dl_sz > len(buf):
+            continue
+        p = 0
+        while p + 4 <= dl_sz:
+            cmds = buf[dl_start + p:dl_start + p + 4]
+            p += 4
+            for cmd in cmds:
+                np = _GX_DL_PARAM_CNT.get(cmd, 0)
+                if p + np * 4 > dl_sz:
+                    p = dl_sz
+                    break
+                if cmd == 0x20:
+                    c = struct.unpack_from('<I', buf, dl_start + p)[0]
+                    r, g, b = c & 31, (c >> 5) & 31, (c >> 10) & 31
+                    nr = int(round(mr + (31 - mr) * (r / 31.0)))
+                    ng = int(round(mg + (31 - mg) * (g / 31.0)))
+                    nb = int(round(mb + (31 - mb) * (b / 31.0)))
+                    nc = (nr & 31) | ((ng & 31) << 5) | ((nb & 31) << 10)
+                    struct.pack_into('<I', buf, dl_start + p, nc)
+                p += np * 4
+    return bytes(buf)
+
+
+_OPELUCID_HERO_HIDE_NODES: frozenset[str] = frozenset({
+    'pPlane9', 'pPlane10', 'pPlane11', 'pPlane12', 'pPlane13',
+    'sakebi', 'sakebi1', 'shutter',
+})
+_OPELUCID_EMY_HIDE_NODES: frozenset[str] = frozenset({
+    'kakera01', 'kakera02', 'kakera03', 'kakera04', 'kakera05', 'kakera06',
+    'kakera07', 'kakera08', 'kakera09', 'kakera010', 'kakera011',
+})
+
+
+def _mask_bmd_nodes(bmd: bytes, hide_nodes: set[str] | frozenset[str]) -> bytes:
+    """Set SBC NODE (0x02) visibility to 0 for named VFX/debris nodes in a BMD0 model."""
+    if len(bmd) < 24 or bmd[:4] != b'BMD0' or not hide_nodes:
+        return bmd
+    buf = bytearray(bmd)
+    bo = struct.unpack_from('<I', buf, 16)[0]
+    if bo + 16 > len(buf) or buf[bo:bo + 4] != b'MDL0':
+        return bytes(buf)
+    off = bo + 8
+    eh = struct.unpack_from('<H', buf, off + 6)[0]
+    dh = off + eh
+    if dh + 8 > len(buf):
+        return bytes(buf)
+    moff = bo + struct.unpack_from('<I', buf, dh + 4)[0]
+    if moff + 72 > len(buf):
+        return bytes(buf)
+    sbc_rel, mat_rel = struct.unpack_from('<II', buf, moff + 4)
+    nd_off = moff + 64
+    cnt = buf[nd_off + 1]
+    neh = struct.unpack_from('<H', buf, nd_off + 6)[0]
+    ndh = nd_off + neh
+    if ndh + 4 > len(buf):
+        return bytes(buf)
+    nesz = struct.unpack_from('<H', buf, ndh)[0]
+    noff = ndh + 4 + cnt * nesz
+    if noff + cnt * 16 > len(buf):
+        return bytes(buf)
+    hide_ids: set[int] = set()
+    for i in range(cnt):
+        nm = buf[noff + i * 16:noff + (i + 1) * 16].split(b'\x00', 1)[0].decode('latin1')
+        if nm in hide_nodes:
+            hide_ids.add(i)
+    if not hide_ids:
+        return bytes(buf)
+    sp = moff + sbc_rel
+    sbc_end = min(len(buf), moff + mat_rel)
+    while sp < sbc_end:
+        cmd = buf[sp]
+        sp += 1
+        op = cmd & 0x1F
+        opt = cmd >> 5
+        if op == 0x00:
+            continue
+        if op == 0x01:
+            break
+        if op == 0x02:
+            if sp + 2 > sbc_end:
+                break
+            if buf[sp] in hide_ids:
+                buf[sp + 1] = 0
+            sp += 2
+        elif op in (0x03, 0x04, 0x05):
+            sp += 1
+        elif op == 0x06:
+            sp += 3 + (1 if (opt & 1) else 0) + (1 if (opt & 2) else 0)
+        elif op in (0x07, 0x08):
+            sp += 1 + (1 if (opt & 1) else 0) + (1 if (opt & 2) else 0)
+        elif op == 0x09:
+            if sp + 2 > sbc_end:
+                break
+            sp += 2 + buf[sp + 1] * 3
+        elif op in (0x0C, 0x0D):
+            sp += 2
+    return bytes(buf)
+
+
+def _cap_dragonspiral_tower(out_png: Path, job: dict, is_winter: bool = False) -> None:
+    """Cap the roofless Dragonspiral Tower facade (zid 206) strictly inside its exact 3D top rim."""
+    from PIL import Image, ImageDraw
+
+    im = Image.open(out_png).convert('RGBA')
+    w, h = im.size
+    w_min_x = float(job['w_min_x'])
+    w_min_z = float(job['w_min_z'])
+    scale = float(job['scale'])
+    tilt = float(job['tilt'])
+
+    def proj(wx: float, wz: float, wy: float = 144.0) -> tuple[float, float]:
+        return ((wx - w_min_x) * scale, (wz - w_min_z - tilt * wy) * scale)
+
+    rim_px = [proj(wx, wz, 144.0) for wx, wz in _DRAGONSPIRAL_RIM_WORLD]
+    poly_px = [(-24.0, -24.0)] + rim_px + [(rim_px[-1][0], -24.0)]
+
+    mask = Image.new('L', (w, h), 0)
+    ImageDraw.Draw(mask).polygon(poly_px, fill=255)
+
+    # Seal any 1-2px water sliver leaking through the backface-culled wall inflection around wx=166..178.
+    slit_poly = [
+        proj(166.0, 268.0, 144.0),
+        proj(178.0, 232.4, 144.0),
+        proj(178.0, 198.0, 144.0),
+        proj(166.0, 198.0, 144.0),
+        proj(166.0, 198.0, -10.0),
+        proj(178.0, 232.4, -10.0),
+        proj(166.0, 268.0, -10.0),
+    ]
+    slit_mask = Image.new('L', (w, h), 0)
+    ImageDraw.Draw(slit_mask).polygon(slit_poly, fill=255)
+
+    parapet_outer = Image.new('L', (w, h), 0)
+    ImageDraw.Draw(parapet_outer).line(rim_px, fill=255, width=10, joint='curve')
+    parapet_inner = Image.new('L', (w, h), 0)
+    ImageDraw.Draw(parapet_inner).line([(x, y - 5.0) for x, y in rim_px], fill=255, width=3, joint='curve')
+    parapet_shadow = Image.new('L', (w, h), 0)
+    ImageDraw.Draw(parapet_shadow).line([(x, y - 9.0) for x, y in rim_px], fill=255, width=8, joint='curve')
+
+    cx, cy = proj(96.0, 165.0, 144.0)
+    ex, ey = proj(286.0, 96.0, 144.0)
+    px_orig = im.load()
+    mpx = mask.load()
+    sm = slit_mask.load()
+    popx = parapet_outer.load()
+    pipx = parapet_inner.load()
+    pspx = parapet_shadow.load()
+    out = im.copy()
+    opx = out.load()
+
+    base_r, base_g, base_b = (186.0, 194.0, 200.0) if is_winter else (166.0, 152.0, 131.0)
+    slit_col = (158, 166, 174, 255) if is_winter else (146, 134, 114, 255)
+
+    for y in range(h):
+        for x in range(w):
+            if sm[x, y] > 0 and mpx[x, y] == 0:
+                r0, _g0, b0, _a0 = px_orig[x, y]
+                if b0 > r0 + 24:
+                    opx[x, y] = slit_col
+                continue
+            if mpx[x, y] == 0:
+                continue
+
+            tx, ty = x // 2, y // 2
+            dx = x - cx
+            dy = (y - cy) * 1.04
+            dist = math.hypot(dx, dy)
+            ang = math.atan2(dy, dx)
+            edist = math.hypot(x - ex, (y - ey) * 1.04)
+
+            ring_mod = dist % 28.0
+            if dist < 56.0:
+                shade = 1.08 if is_winter else 1.06
+                if 52.0 <= dist <= 56.0:
+                    shade = 0.72
+                elif 48.0 <= dist < 52.0:
+                    shade = 1.13
+            elif dist < 104.0:
+                shade = 0.96
+                if 100.0 <= dist <= 104.0:
+                    shade = 0.76
+                elif 96.0 <= dist < 100.0:
+                    shade = 1.08
+            else:
+                shade = 0.89
+
+            if edist < 34.0:
+                shade = 1.02
+                if 30.0 <= edist <= 34.0:
+                    shade = 0.74
+                elif 27.0 <= edist < 30.0:
+                    shade = 1.10
+
+            n_sectors = 16 if dist < 56.0 else (24 if dist < 104.0 else 32)
+            sec_phase = ((ang + math.pi) / (2.0 * math.pi) * n_sectors) % 1.0
+            if dist > 14.0 and (ring_mod < 2.0 or (sec_phase < 0.045 and dist > 20.0)):
+                shade *= 0.88
+
+            light = max(0.86, min(1.10, 1.0 + (-dx * 0.00055 - dy * 0.00065)))
+            shade *= light
+
+            if popx[x, y] > 0:
+                shade = 0.68 if pipx[x, y] > 0 else (1.14 if is_winter else 1.12)
+            elif pspx[x, y] > 0:
+                shade *= 0.84
+
+            n = (tx * 374761393 + ty * 668265263) ^ (tx * ty * 1274126177)
+            n = (n ^ (n >> 13)) * 1274126177
+            g_val = (((n ^ (n >> 16)) & 255) / 255.0 - 0.5) * 14.0
+
+            r = int(max(0, min(255, base_r * shade + g_val)))
+            g = int(max(0, min(255, base_g * shade + g_val * 0.95)))
+            b = int(max(0, min(255, base_b * shade + g_val * 0.85)))
+            opx[x, y] = (r, g, b, 255)
+
+    out.convert('RGB').save(out_png)
+
+
 def clean_dialogue_snippet(raw: str) -> str:
     s = ' '.join(raw.replace('\n', ' ').split()).strip()
     if s.startswith(':'):
@@ -692,9 +974,20 @@ def clean_dialogue_snippet(raw: str) -> str:
 
 
 def main() -> None:
+    rom_path = ROM_PATH
+    pins_dump_path: Path | None = None
+    only_zids: set[int] | None = None
+    argv = sys.argv[1:]
+    for ai, arg in enumerate(argv):
+        if arg == '--rom' and ai + 1 < len(argv):
+            rom_path = Path(argv[ai + 1])
+        elif arg == '--pins-dump' and ai + 1 < len(argv):
+            pins_dump_path = Path(argv[ai + 1])
+        elif arg == '--only-zids' and ai + 1 < len(argv):
+            only_zids = {int(x) for x in argv[ai + 1].split(',') if x.strip()}
     MAPS_DIR.mkdir(parents=True, exist_ok=True)
-    print(f'[maps] Loading ROM {ROM_PATH}...')
-    rom = ndspy.rom.NintendoDSRom.fromFile(str(ROM_PATH))
+    print(f'[maps] Loading ROM {rom_path}...')
+    rom = ndspy.rom.NintendoDSRom.fromFile(str(rom_path))
     lut = BB2Lookup(rom)
 
     zdata = bytes(ndspy.narc.NARC(rom.getFileByName('a/0/1/2')).files[0])
@@ -715,6 +1008,7 @@ def main() -> None:
     n092 = ndspy.narc.NARC(rom.getFileByName('a/0/9/2'))
     rail_narc = ndspy.narc.NARC(rom.getFileByName('a/0/7/8'))
     nogrid_narc = ndspy.narc.NARC(rom.getFileByName('a/1/1/0'))
+    opelucid_narc = ndspy.narc.NARC(rom.getFileByName('a/1/6/0'))
     n_rail_files = len(rail_narc.files) // 2
     _rail_cache: dict[int, dict | None] = {}
     op_fmts = load_op_fmts()
@@ -849,7 +1143,7 @@ def main() -> None:
         202: 'Twist Mountain (Upper Cavern)',
         204: 'Twist Mountain (Ice Rock Room)',
         205: 'Dragonspiral Tower (1F)',
-        207: 'Dragonspiral Tower (3F)',
+        207: 'Dragonspiral Tower (1F)',
         228: 'Victory Road (Upper Exit)',
         230: 'Giant Chasm (Entrance)',
         233: 'Giant Chasm (Crater)',
@@ -915,15 +1209,24 @@ def main() -> None:
         48:   ("GAME FREAK HQ (22F)", "22F"),
         57:   ("Medal Office (2F)", "2F"),
         63:   ("Nimbasa Gym (Elesa)", "Gym"),
-        98:   ("Driftveil Gym (Clay)", "Gym"),
+        97:   ("Driftveil Gym (Clay)", "Underground"),
+        98:   ("Driftveil Gym (Lobby)", "Lobby"),
         108:  ("Mistralton Gym (Skyla)", "Gym"),
         121:  ("Opelucid Gym (Drayden)", "Gym"),
+        207:  ("Dragonspiral Tower (1F)", "1F"),
+        208:  ("Dragonspiral Tower (2F)", "2F"),
+        209:  ("Dragonspiral Tower (3F)", "3F"),
+        210:  ("Dragonspiral Tower (4F)", "4F"),
+        211:  ("Dragonspiral Tower (5F)", "5F"),
+        212:  ("Dragonspiral Tower (6F)", "6F"),
+        213:  ("Dragonspiral Tower (7F)", "7F"),
         473:  ("Humilau Gym (Marlon)", "Gym"),
         1076: ("Olivine Gym (Jasmine)", "Gym"),
         1087: ("Cianwood Gym (Chuck)", "Gym"),
         1098: ("Ecruteak Gym (Morty)", "Gym"),
         1100: ("Kimono Dance Theater", "Theater"),
-        1110: ("Violet Gym (Falkner)", "Gym"),
+        1110: ("Violet Gym (1F Lift)", "1F Lift"),
+        1111: ("Violet Gym (Falkner)", "2F Sky-Walk"),
         1125: ("Azalea Gym (Lobby)", "Lobby"),
         1126: ("Azalea Gym (Bugsy)", "Arena"),
         1138: ("Goldenrod Dept. Store (1F)", "1F"),
@@ -956,6 +1259,12 @@ def main() -> None:
         44: [45, 46],   # Battle Company lobby -> elevator floors (text bank: "Battle Company")
         45: [44, 46],
         46: [44, 45],
+        98: [97],       # Driftveil Gym lobby elevator -> underground conveyor arena
+        97: [98],
+        209: [208, 210],  # Dragonspiral Tower 3F rail warps -> 2F & 4F
+        211: [210, 212],  # Dragonspiral Tower 5F rail warps -> 4F & 6F
+        1110: [1111],   # Violet Gym 1F lift -> 2F sky-walk arena
+        1111: [1110],
     }
 
     GYM_BOSS_ANCHORS: dict[int, str] = {
@@ -963,14 +1272,14 @@ def main() -> None:
         455: 'boss-roxie',  502: 'boss-roxie',
         29:  'boss-burgh',
         63:  'boss-elesa',
-        98:  'boss-clay',
+        97:  'boss-clay',   98:  'boss-clay',
         108: 'boss-skyla',
         121: 'boss-drayden',
         473: 'boss-marlon',
         1087: 'boss-chuck',
         1076: 'boss-jasmine',
         1098: 'boss-morty',
-        1110: 'boss-falkner',
+        1110: 'boss-falkner', 1111: 'boss-falkner',
         1125: 'boss-bugsy', 1126: 'boss-bugsy',
         1146: 'boss-whitney',
         1162: 'boss-pryce', 1163: 'boss-pryce',
@@ -998,14 +1307,22 @@ def main() -> None:
             return 0xFFFF
         return struct.unpack_from('<H', zdata, z * 48 + 22)[0]
 
+    ZONE_RAIL_OVERRIDES: dict[int, int] = {
+        209: 13,  # Dragonspiral Tower 3F
+        211: 14,  # Dragonspiral Tower 5F
+    }
+
     def _zone_rail(z: int) -> dict | None:
         """Return the parsed RailSystem file for a nogrid zone, if it has one."""
         if z >= n_zones:
             return None
-        nogrid_id = struct.unpack_from('<H', zdata, z * 48 + 44)[0]
-        if nogrid_id >= len(nogrid_narc.files):
-            return None
-        rail_id = struct.unpack_from('<H', bytes(nogrid_narc.files[nogrid_id]), 0)[0]
+        if z in ZONE_RAIL_OVERRIDES:
+            rail_id = ZONE_RAIL_OVERRIDES[z]
+        else:
+            nogrid_id = struct.unpack_from('<H', zdata, z * 48 + 44)[0]
+            if nogrid_id >= len(nogrid_narc.files):
+                return None
+            rail_id = struct.unpack_from('<H', bytes(nogrid_narc.files[nogrid_id]), 0)[0]
         if rail_id == 0xFFFF or rail_id >= n_rail_files:
             return None
         if rail_id not in _rail_cache:
@@ -1016,9 +1333,9 @@ def main() -> None:
                 _rail_cache[rail_id] = _parse_rail_file(bytes(rail_narc.files[rail_id]), bytes(rail_narc.files[tm_id]))
         return _rail_cache[rail_id]
 
-    def _gear_station_rail_tile(line_id: int, front: float, side: float) -> tuple[float, float, float] | None:
-        """Convert a Gear Station rail warp into guide tile coords (gx, gz, gy)."""
-        rail = _zone_rail(66)
+    def _rail_tile(z: int, line_id: int, front: float, side: float) -> tuple[float, float, float] | None:
+        """Convert a nogrid rail entity/warp into guide tile coords (gx, gz, gy)."""
+        rail = _zone_rail(z)
         if not rail:
             return None
         world = _rail_world_pos(rail, int(line_id), float(front), float(side))
@@ -1026,6 +1343,10 @@ def main() -> None:
             return None
         # Rail world is 0–512; guide tiles use gx = world/16 - 0.5.
         return (world[0] / 16.0 - 0.5, world[2] / 16.0 - 0.5, float(world[1]))
+
+    def _gear_station_rail_tile(line_id: int, front: float, side: float) -> tuple[float, float, float] | None:
+        """Convert a Gear Station rail warp into guide tile coords (gx, gz, gy)."""
+        return _rail_tile(66, line_id, front, side)
 
     def _quick_scan_zone(z: int) -> dict:
         out = {'tr': 0, 'tr_names': [], 'it': [], 'hi': [], 'gf': 0, 'st': 0, 'heal': False, 'center': False, 'gate': False, 'warps': [], 'is_ext': False, 'pname': '', 'renderable': False}
@@ -1165,7 +1486,7 @@ def main() -> None:
 
     while _int_q:
         _cz, _root_z, _entry_z, _dep = _int_q.popleft()
-        if _dep >= 6:
+        if _dep >= 7:
             continue
         _csc = _int_scans[_cz]
         for _dzn in dict.fromkeys(_csc['warps']):
@@ -1470,7 +1791,7 @@ def main() -> None:
 
         if area_id * 10 + 10 > len(area_raw) or mat_id >= len(mat_narc.files):
             return None
-        prop_b, tex_id, _, is_ext = struct.unpack_from('<HHHB', area_raw, area_id * 10)
+        _prop_b, tex_id, _, is_ext = struct.unpack_from('<HHHB', area_raw, area_id * 10)
         md = bytes(mat_narc.files[mat_id])
         if len(md) < 8:
             return None
@@ -1607,12 +1928,20 @@ def main() -> None:
                 for _ in range(nn):
                     if pos + 36 > len(ed):
                         break
-                    _uid, model, _mv, kind, _flag, scr, dr, p0, _p1, _p2, _w, _h, is_r, u = NPC_STRUCT.unpack_from(ed, pos)
+                    _uid, model, _mv, _kind, _flag, scr, dr, p0, _p1, _p2, _w, _h, is_r, u = NPC_STRUCT.unpack_from(ed, pos)
                     pos += 36
                     if is_r:
-                        continue
-                    gx, gz, gy_fx = struct.unpack_from('<HHi', u)
-                    gy = gy_fx / 4096.0
+                        if zid in ZONE_RAIL_OVERRIDES:
+                            r_line, r_front, r_side = struct.unpack_from('<HHh', u)
+                            rpt = _rail_tile(zid, r_line, float(r_front), float(r_side))
+                            if rpt is None:
+                                continue
+                            gx, gz, gy = rpt
+                        else:
+                            continue
+                    else:
+                        gx, gz, gy_fx = struct.unpack_from('<HHi', u)
+                        gy = gy_fx / 4096.0
                     if 3000 <= scr < 7000:
                         tid = scr - (5000 if scr >= 5000 else 3000)
                         if tid in seen_tr:
@@ -1733,8 +2062,8 @@ def main() -> None:
                                 raw_pins.append({'kind': 'event', 'gx': float(gx), 'gz': float(gz), 'gy': gy, 'label': 'Full Party Healer', 'sub': m0 or 'Talk to fully heal your party'})
 
                 # Warps: Route / Dungeon / Gate exits + Building Interior Door Warps + Intra-Building Floors!
-                warp_groups: dict[tuple[str, int], list[tuple[float, float, float]]] = defaultdict(list)
-                interior_warp_groups: dict[tuple[str, int], list[tuple[float, float, float]]] = defaultdict(list)
+                warp_groups: dict[tuple[str, int], list[tuple[float, float, float, float, float]]] = defaultdict(list)
+                interior_warp_groups: dict[tuple[str, int], list[tuple[float, float, float, float, float]]] = defaultdict(list)
                 _is_dungeon_zone = (not is_ext) or any(
                     k in title.lower() for k in (
                         'cave', 'tunnel', 'sewer', 'passage', 'tower', 'victory road',
@@ -1781,30 +2110,61 @@ def main() -> None:
                     dzn, _dwp, _u4, _tr, is_r, u = WARP_STRUCT.unpack_from(ed, pos)
                     pos += 20
                     if is_r:
-                        if zid != 66:
-                            continue
-                        line_id, front, _side_raw, warp_w, warp_h, _cs = struct.unpack_from('<6H', u)
-                        # Pin the warp centre. Platform warps are 3 tiles wide on the outer ring.
-                        side = max(0.0, (warp_w - 1) * 0.5)
-                        front_c = float(front) + max(0.0, (warp_h - 1) * 0.5)
-                        if dzn == 0xFFFF:
-                            # South Nimbasa stairs run past the framed canvas; pin the visible flight.
-                            line_id, front_c, side = 4, 3.0, 0.5
-                            dzn = 62
-                        wpt = _gear_station_rail_tile(line_id, front_c, side)
-                        if wpt is None:
-                            continue
-                        if dzn == 62:
-                            warp_groups[('→ Nimbasa City', 62)].append(wpt)
-                        elif dzn in _GEAR_STATION_WARP_LABELS:
-                            warp_groups[(_GEAR_STATION_WARP_LABELS[dzn], dzn)].append(wpt)
+                        if zid == 66:
+                            line_id, front, _side_raw, warp_w, warp_h, _cs = struct.unpack_from('<6H', u)
+                            # Pin the warp centre. Platform warps are 3 tiles wide on the outer ring.
+                            side = max(0.0, (warp_w - 1) * 0.5)
+                            front_c = float(front) + max(0.0, (warp_h - 1) * 0.5)
+                            if dzn == 0xFFFF:
+                                # South Nimbasa stairs run past the framed canvas; pin the visible flight.
+                                line_id, front_c, side = 4, 3.0, 0.5
+                                dzn = 62
+                            wpt_raw = _gear_station_rail_tile(line_id, front_c, side)
+                            if wpt_raw is None:
+                                continue
+                            wpt = (wpt_raw[0], wpt_raw[1], wpt_raw[2], 1.0, 1.0)
+                            if dzn == 62:
+                                warp_groups[('→ Nimbasa City', 62)].append(wpt)
+                            elif dzn in _GEAR_STATION_WARP_LABELS:
+                                warp_groups[(_GEAR_STATION_WARP_LABELS[dzn], dzn)].append(wpt)
+                        elif zid in ZONE_RAIL_OVERRIDES and dzn != 0xFFFF and dzn < n_zones and dzn != zid:
+                            line_id, front, side_raw, warp_w, warp_h, _cs = struct.unpack_from('<6H', u)
+                            side_signed = side_raw - 0x10000 if side_raw >= 0x8000 else side_raw
+                            side = max(0.0, (warp_w - 1) * 0.5) if side_signed < -2 else float(side_signed)
+                            front_c = float(front) + max(0.0, (warp_h - 1) * 0.5)
+                            wpt_raw = _rail_tile(zid, line_id, front_c, side)
+                            if wpt_raw is None:
+                                continue
+                            wpt = (
+                                wpt_raw[0],
+                                wpt_raw[1],
+                                wpt_raw[2],
+                                max(1.0, float(warp_w)),
+                                max(1.0, float(warp_h)),
+                            )
+                            if dzn in interior_meta_by_zid:
+                                im_dst = interior_meta_by_zid[dzn]
+                                _fl_lbl = (
+                                    im_dst['floor_label']
+                                    if is_interior_modal and im_dst['entry_zid'] == interior_meta_by_zid[zid]['entry_zid']
+                                    else im_dst['title']
+                                )
+                                interior_warp_groups[(f'→ {_fl_lbl}', dzn)].append(wpt)
                         continue
                     if dzn == 0xFFFF or dzn >= n_zones or dzn == zid:
                         continue
                     wx_px, wy_px, wz_px, _ww, _wh, _u0a = struct.unpack_from('<6H', u)
                     if wx_px == 0 and wz_px >= 60000:
                         continue  # skip invalid/unused dummy warp coordinates (e.g. Celestial Tower 0xFFFF)
-                    wpt = (wx_px / 16.0 - 0.5, wz_px / 16.0 - 0.5, float(wy_px - 0x10000 if wy_px >= 0x8000 else wy_px))  # warp Y is signed int16
+                    _tw = max(1, int(_ww))
+                    _th = max(1, int(_wh))
+                    wpt = (
+                        wx_px / 16.0 - 0.5 + (_tw - 1) * 0.5,
+                        wz_px / 16.0 - 0.5 + (_th - 1) * 0.5,
+                        float(wy_px - 0x10000 if wy_px >= 0x8000 else wy_px),
+                        float(_tw),
+                        float(_th),
+                    )  # warp Y is signed int16; centered across the full (_ww x _wh) tile span
                     if (zid, dzn) in _SPECIAL_CITY_WARPS:
                         _slbl, _sth, _stz = _SPECIAL_CITY_WARPS[(zid, dzn)]
                         if dzn in interior_meta_by_zid and _stz is None:
@@ -1901,17 +2261,19 @@ def main() -> None:
                         warp_groups[(wlbl, dzn)].append(wpt)
 
                 # Trigger / Coord Events (Story Cutscenes, Rival Ambushes, Key Encounters)
-                trig_groups: dict[tuple[int, int], list[tuple[float, float, float]]] = defaultdict(list)
+                trig_groups: dict[tuple[int, int], list[tuple[float, float, float, float, float]]] = defaultdict(list)
                 for _ in range(_nt):
                     if pos + 22 > len(ed):
                         break
-                    t_scr, t_val, t_var, _u6, _u8, t_gx, t_gz, t_w, t_h, t_gy, _u20 = TRIG_STRUCT.unpack_from(ed, pos)
+                    t_scr, _t_val, t_var, _u6, _u8, t_gx, t_gz, t_w, t_h, t_gy, _u20 = TRIG_STRUCT.unpack_from(ed, pos)
                     pos += 22
                     if not (1 <= t_scr < 2000) or not zone_scr:
                         continue
-                    cx = t_gx + max(0, t_w - 1) * 0.5
-                    cz = t_gz + max(0, t_h - 1) * 0.5
-                    trig_groups[(t_scr, t_var)].append((cx, cz, float(t_gy)))
+                    tw_t = max(1, int(t_w))
+                    th_t = max(1, int(t_h))
+                    cx = t_gx + (tw_t - 1) * 0.5
+                    cz = t_gz + (th_t - 1) * 0.5
+                    trig_groups[(t_scr, t_var)].append((cx, cz, float(t_gy), float(tw_t), float(th_t)))
 
                 for (t_scr, _t_var), pts in sorted(trig_groups.items()):
                     info = analyze_script_entry(zone_scr, t_scr, op_fmts, len(lut.species_names), len(item_names))
@@ -1941,7 +2303,16 @@ def main() -> None:
                             fl_lbl = _short_floor_label(title, w_dzn, '')
                             pfx = '↓ Drop to' if w_op == 0x00C1 else '→'
                             for pt in pts:
-                                w_pin = {'kind': 'warp', 'gx': pt[0], 'gz': pt[1], 'gy': pt[2], 'label': f'{pfx} {fl_lbl}', 'tz': w_dzn}
+                                w_pin = {
+                                    'kind': 'warp',
+                                    'gx': pt[0],
+                                    'gz': pt[1],
+                                    'gy': pt[2],
+                                    'tw': pt[3],
+                                    'th_tiles': pt[4],
+                                    'label': f'{pfx} {fl_lbl}',
+                                    'tz': w_dzn,
+                                }
                                 raw_pins.append(w_pin)
                     elif m0 and len(m0) >= 12:
                         if zid == 495 and 'waitasecond' in m0.lower():
@@ -1951,7 +2322,7 @@ def main() -> None:
 
                 # Cluster building interior warps (doorways on exterior maps + stairs/floors inside buildings)
                 for (ilbl, i_dzn), pts in interior_warp_groups.items():
-                    clusters_i: list[list[tuple[float, float, float]]] = []
+                    clusters_i: list[list[tuple[float, float, float, float, float]]] = []
                     for pt in pts:
                         placed = False
                         for cl in clusters_i:
@@ -1964,12 +2335,20 @@ def main() -> None:
                     im_i = interior_meta_by_zid.get(i_dzn, {})
                     sub_i = im_i.get('self_sub' if is_interior_modal else 'group_sub', '')
                     for cl in clusters_i:
-                        agx = sum(p[0] for p in cl) / len(cl)
-                        agz = sum(p[1] for p in cl) / len(cl)
+                        x_lo = min(p[0] - p[3] * 0.5 for p in cl)
+                        x_hi = max(p[0] + p[3] * 0.5 for p in cl)
+                        z_lo = min(p[1] - p[4] * 0.5 for p in cl)
+                        z_hi = max(p[1] + p[4] * 0.5 for p in cl)
+                        agx = (x_lo + x_hi) * 0.5
+                        agz = (z_lo + z_hi) * 0.5
                         agy = sum(p[2] for p in cl) / len(cl)
+                        span_tw = max(1.0, x_hi - x_lo)
+                        span_th = max(1.0, z_hi - z_lo)
                         i_pin = {
                             'kind': 'interior',
                             'gx': agx, 'gz': agz, 'gy': agy,
+                            'tw': span_tw,
+                            'th_tiles': span_th,
                             'label': ilbl,
                             'iz': i_dzn,
                         }
@@ -1979,7 +2358,7 @@ def main() -> None:
 
                 # Cluster nearby warps to the same destination (within 3 tiles so distinct ladders/stairs stay separate!)
                 for (wlbl, w_dzn), pts in warp_groups.items():
-                    clusters: list[list[tuple[float, float, float]]] = []
+                    clusters: list[list[tuple[float, float, float, float, float]]] = []
                     for pt in pts:
                         placed = False
                         for cl in clusters:
@@ -1990,10 +2369,20 @@ def main() -> None:
                         if not placed:
                             clusters.append([pt])
                     for cl in clusters:
-                        agx = sum(p[0] for p in cl) / len(cl)
-                        agz = sum(p[1] for p in cl) / len(cl)
+                        x_lo = min(p[0] - p[3] * 0.5 for p in cl)
+                        x_hi = max(p[0] + p[3] * 0.5 for p in cl)
+                        z_lo = min(p[1] - p[4] * 0.5 for p in cl)
+                        z_hi = max(p[1] + p[4] * 0.5 for p in cl)
+                        agx = (x_lo + x_hi) * 0.5
+                        agz = (z_lo + z_hi) * 0.5
                         agy = sum(p[2] for p in cl) / len(cl)
+                        span_tw = max(1.0, x_hi - x_lo)
+                        span_th = max(1.0, z_hi - z_lo)
                         w_pin = {'kind': 'warp', 'gx': agx, 'gz': agz, 'gy': agy, 'label': wlbl}
+                        if span_tw > 1.01:
+                            w_pin['tw'] = span_tw
+                        if span_th > 1.01:
+                            w_pin['th_tiles'] = span_th
                         if (wlbl, w_dzn) in _special_warp_th:
                             w_pin['th'] = _special_warp_th[(wlbl, w_dzn)]
                         elif is_interior_modal and w_dzn == 32:
@@ -2101,8 +2490,14 @@ def main() -> None:
                     # Keep the widest opening per (neighbor, edge) to avoid noisy multi-label spam along wide coastlines
                     chosen_spans.sort(key=len, reverse=True)
                     for sp in chosen_spans[:1]:
-                        agx = sum(p[0] for p in sp) / len(sp)
-                        agz = sum(p[1] for p in sp) / len(sp)
+                        x_lo = min(p[0] for p in sp) - 0.5
+                        x_hi = max(p[0] for p in sp) + 0.5
+                        z_lo = min(p[1] for p in sp) - 0.5
+                        z_hi = max(p[1] for p in sp) + 0.5
+                        agx = (x_lo + x_hi) * 0.5
+                        agz = (z_lo + z_hi) * 0.5
+                        span_tw = max(1.0, x_hi - x_lo)
+                        span_th = max(1.0, z_hi - z_lo)
                         # Skip if an explicit gate/door warp already points to this same neighbor nearby
                         if any(
                             (ew.get('tz') == nz_id or nb_title.lower() in ew.get('label', '').lower())
@@ -2111,7 +2506,15 @@ def main() -> None:
                         ):
                             continue
                         arr = _EDGE_ARROWS[(dcx, dcz)]
-                        w_pin = {'kind': 'warp', 'gx': agx, 'gz': agz, 'gy': 0.0, 'label': f'{arr} {nb_title}'}
+                        w_pin = {
+                            'kind': 'warp',
+                            'gx': agx,
+                            'gz': agz,
+                            'gy': 0.0,
+                            'tw': span_tw,
+                            'th_tiles': span_th,
+                            'label': f'{arr} {nb_title}',
+                        }
                         if nz_id in rendered_zid_to_title:
                             w_pin['tz'] = nz_id
                         else:
@@ -2147,9 +2550,13 @@ def main() -> None:
             ))
         )
         bg_rgb = (0, 0, 0) if is_dark_interior else (12, 20, 16)
+        if zid == 121:
+            # Opelucid Gym: subtle slate-blue chasm backdrop so lit walls & twin dragon statues read clearly
+            bg_rgb = (22, 28, 40)
 
         # Aesthetic framing overrides ONLY where 3D camera geometry needs extra scenery beyond walkable tiles
         ZONE_CAM_OVERRIDES = {
+            97: (0, 62, 1, 92, 0, 0, 0, 0),    # Driftveil Gym Underground: exact 425x620 alignment with conveyor overlay
             618: (22, 38, 7, 37, 2, 2, 2, 2),  # Mt. Silver Summit: centered symmetric snowy ridge around Red (x=30)
             585: (4, 51, 3, 45, 7, 7, 8, 5),   # Old Nimbasa Gym: include disconnected east coaster platform & full symmetric arena frame
         }
@@ -2227,7 +2634,9 @@ def main() -> None:
             1178: 2200.0, 263: 2000.0, 253: 2000.0, 1050: 1800.0, 589: 1800.0,
         }
         aspect = span_x / span_z
-        if zid in _HI_RES_SPLIT_ZIDS:
+        if zid == 97:
+            scale = 620.0 / span_z
+        elif zid in _HI_RES_SPLIT_ZIDS:
             _max_dim = _HI_RES_SPLIT_ZIDS[zid]
             scale = min(2.0, _max_dim / max(span_x, span_z))
         elif aspect >= 3.2:
@@ -2319,6 +2728,11 @@ def main() -> None:
                     pin['tz'] = rp['tz']
                 if rp.get('th'):
                     pin['th'] = rp['th']
+                if kd in ('warp', 'interior'):
+                    _tw_span = float(rp.get('tw', 1.0))
+                    _th_span = float(rp.get('th_tiles', 1.0))
+                    pin['w'] = round(min(70.0, (_tw_span * 16.0 * scale) * 100.0 / img_w), 2)
+                    pin['h'] = round(min(70.0, (_th_span * 16.0 * scale) * 100.0 / img_h), 2)
                 if kd == 'trainer':
                     pin['d'] = rp['dir']
                     pin['f'] = rp['fmt']
@@ -2375,7 +2789,7 @@ def main() -> None:
                     continue
                 _, v_tex, _, _ = struct.unpack_from('<HHHB', area_raw, v_area * 10)
                 vmd = bytes(mat_narc.files[vmat])
-                vhh, vmw, vmh = struct.unpack_from('<IHH', vmd, 0)
+                _vhh, vmw, vmh = struct.unpack_from('<IHH', vmd, 0)
                 vcids = struct.unpack_from(f'<{vmw * vmh}I', vmd, 8)
                 vcells = []
                 for vz in range(cz_lo, min(vmh - 1, cz_hi) + 1):
@@ -2453,6 +2867,10 @@ def main() -> None:
                 bmd = ch[o0:o1]
                 if len(bmd) < 16 or bmd[:4] != b'BMD0':
                     continue
+                if job['zid'] == 97:
+                    bmd = _lift_bmd_vtx_colors(bmd, min_rgb=(15, 14, 13))
+                elif job['zid'] == 121:
+                    bmd = _lift_bmd_vtx_colors(bmd, min_rgb=(19, 19, 21))
                 bf = os.path.join(td, f'c_{cx}_{cz}_{cid}_{n_chunks}.bmd')
                 open(bf, 'wb').write(bmd)
                 wx, wz = cx * 512.0, cz * 512.0
@@ -2504,10 +2922,29 @@ def main() -> None:
                     if rid in pfiles:
                         cmd += ['-m', pfiles[rid], f'{px:.2f}', f'{py:.2f}', f'{pz:.2f}', f'{deg:.2f}']
 
+            if job['zid'] == 121 and len(opelucid_narc.files) >= 15:
+                # Opelucid Gym twin mechanical dragon statues (exact Overlay 99 world positions):
+                #   a/1/6/0[0..3] (emy_dra_body01..04) at (256, 0, 256) -> renderer (0, 0, 0)
+                #   a/1/6/0[14]   (hero_dra_move)      at (256, 0, 768) -> renderer (0, 0, 512)
+                for di in range(4):
+                    eb = _mask_bmd_nodes(bytes(opelucid_narc.files[di]), _OPELUCID_EMY_HIDE_NODES)
+                    ef = os.path.join(td, f'op_emy_{di}.bmd')
+                    open(ef, 'wb').write(eb)
+                    cmd += ['-m', ef, '0.0', '0.0', '0.0', '0']
+                hb = _lift_bmd_vtx_colors(
+                    _mask_bmd_nodes(bytes(opelucid_narc.files[14]), _OPELUCID_HERO_HIDE_NODES),
+                    min_rgb=(10, 10, 12),
+                )
+                hf = os.path.join(td, 'op_hero.bmd')
+                open(hf, 'wb').write(hb)
+                cmd += ['-m', hf, '0.0', '0.0', '512.0', '0']
+
             r = subprocess.run(cmd, capture_output=True, text=True)
             if r.returncode != 0 or not out_png.exists():
                 print(f'  [WARN] Zone {job["zid"]} ({out_png.name}) failed: rc={r.returncode} {r.stderr.strip()}')
                 return False
+            if job['zid'] == 206:
+                _cap_dragonspiral_tower(out_png, job, is_winter=('_v1' in out_png.stem))
             return True
 
     # Refresh the three walkthrough diagrams independently of the flat atlas export.
@@ -2619,6 +3056,31 @@ def main() -> None:
             jobs.append(j)
         else:
             print(f'  [SKIP-INT] Interior zone {izid} ({imeta["title"]}) has no renderable chunks!')
+
+    if pins_dump_path is not None:
+        dump_out = [
+            {
+                'zid': j['zid'],
+                'title': j['title'],
+                'subtitle': j['subtitle'],
+                'w': j['w'],
+                'h': j['h'],
+                'interior': bool(j.get('interior')),
+                'parent_zid': j.get('parent_zid'),
+                'parent_title': j.get('parent_title'),
+                'floors': j.get('floors'),
+                'pins': j['pins'],
+            }
+            for j in jobs
+        ]
+        pins_dump_path.parent.mkdir(parents=True, exist_ok=True)
+        pins_dump_path.write_text(json.dumps(dump_out, separators=(',', ':')), encoding='utf-8')
+        print(f'[maps] Dumped pin geometry for {len(dump_out)} maps to {pins_dump_path}')
+        if only_zids is None:
+            return
+
+    if only_zids is not None:
+        jobs = [j for j in jobs if j['zid'] in only_zids]
 
     print(f'[maps] Prepared {len(jobs)} maps (incl. {sum(1 for j in jobs if j.get("interior"))} building interiors) across 13 chapters; rendering with 8 threads...')
     results = []

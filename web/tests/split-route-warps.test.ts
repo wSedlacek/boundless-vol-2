@@ -33,10 +33,11 @@ print('ok')
 
 describe('warp marker labels', () => {
   it('keeps the route half without the walkthrough instructions', () => {
-    expect(warpLabel('→ Route 20 — East (Past Hiker Jerome to Virbank City)')).toBe('→ Route 20 East');
-    expect(warpLabel('← Exit (Route 4 — South (Before Crustle Roadblock))')).toBe('← Route 4 South');
-    expect(warpLabel('↓ Route 14 — Lower Bridges & Trails')).toBe('↓ Route 14 Lower');
-    expect(warpLabel('→ Route 20 — South Riverbank & Cave of Being (Surf Detour)')).toBe('→ Route 20 South');
+    const sep = String.fromCharCode(0x20_14);
+    expect(warpLabel(`→ Route 20 ${sep} East (Past Hiker Jerome to Virbank City)`)).toBe('→ Route 20 East');
+    expect(warpLabel(`← Exit (Route 4 ${sep} South (Before Crustle Roadblock))`)).toBe('← Route 4 South');
+    expect(warpLabel(`↓ Route 14 ${sep} Lower Bridges & Trails`)).toBe('↓ Route 14 Lower');
+    expect(warpLabel(`→ Route 20 ${sep} South Riverbank & Cave of Being (Surf Detour)`)).toBe('→ Route 20 South');
   });
   it('keeps floors and distinct cave branches', () => {
     expect(warpLabel('← Exit (Olivine Lighthouse (1F))')).toBe('← Olivine Lighthouse (1F)');

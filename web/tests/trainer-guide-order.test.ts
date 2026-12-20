@@ -8,6 +8,7 @@ import {
   trainerGuideRankMap,
   compareTrainerGuideRanks,
 } from '../src/lib/trainer-guide-order';
+import { readProfileEngineSource } from './fixtures';
 
 const webRoot = resolve(import.meta.dirname, '..');
 
@@ -80,7 +81,7 @@ describe('trainer guide order', () => {
   });
 
   test('profile trainer dex sorts by the baked walkthrough ranks', () => {
-    const src = readFileSync(resolve(webRoot, 'src/lib/profile-engine.js'), 'utf8');
+    const src = readProfileEngineSource();
     expect(src).toContain('compareTrainerGuideRanks(a.tid, b.tid, TRAINER_GUIDE_RANKS)');
     expect(src).not.toContain('b.boss - a.boss || a.done - b.done || a.tid - b.tid');
   });

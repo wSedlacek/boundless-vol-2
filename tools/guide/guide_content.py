@@ -20,9 +20,11 @@ CHAPTER_WALKTHROUGHS: dict[str, dict] = {
             (
                 '1.1', 'Aspertia City', 'Choose your starter at Aspertia Lookout',
                 (
-                    'It’s been two years since Team Plasma first struck Unova. Meet Hugh outside your house, then take the stairs '
-                    'north of the Pokémon Center. Bianca’s waiting at **Aspertia Lookout** (Map Pin ★1) with your choice of three '
-                    'Pokémon. She’ll show you around the Pokémon Center before you head east.'
+                    'Two years after Team Plasma fractured Unova, your own morning starts on the quiet stone steps of Aspertia '
+                    'City. Meet Hugh outside your front door—sharp-tongued, impatient, and already half a step ahead of '
+                    'you—then climb north of the Pokémon Center to **Aspertia Lookout** (Map Pin ★1). Bianca waits at the '
+                    'railing with Professor Juniper’s gift: Snivy, Tepig, or Oshawott. Hugh tests your new partner right away, '
+                    'and Bianca walks you through the Pokémon Center before you set out east.'
                 ),
                 'STORY + GIFT'
             ),
@@ -38,10 +40,13 @@ CHAPTER_WALKTHROUGHS: dict[str, dict] = {
             (
                 '1.3', 'Route 20 & Floccesy Ranch', 'Find Hugh and search the ranch',
                 (
-                    'Look for Rookidee on Route 20. At the Ranch, aim for Lv 8 on Normal or 9 on Challenge for Hugh. '
-                    'Molly is optional. Try Lv 9 on Normal or 10 on Challenge and switch out to escape Leech Seed. For '
-                    'Cheren, train Riolu or Wooloo to Lv 13 for Force Palm or Double Kick. Keep Tackle on Wooloo for foes that resist Fighting. At the ranch, follow the trail past the '
-                    'pond and the Youngsters to the northeast clearing (Map Pins E2–E4).'
+                    'Follow the leaf-strewn paths of Route 20 into **Floccesy Ranch**, where Alder’s quiet valley opens into '
+                    'pastures and wooden fences. Hugh challenges you near the entrance to see how quickly your team is coming '
+                    'together, then rushes off when the ranch owners realize one of their Herdier has vanished. Search the '
+                    'trail past the pond and the Youngsters to the northeast clearing (Map Pins E2–E4). Cornered in the trees '
+                    'stands a stranger in a black uniform—your first brush with Neo Team Plasma, and the spark that sends '
+                    'Hugh’s temper flaring. Before heading back to town, look for Riolu, Machop, or Rookidee in the ranch '
+                    'grass to round out your squad for Cheren.'
                 ),
                 'VILLAIN EVENT'
             ),
@@ -353,7 +358,8 @@ CHAPTER_WALKTHROUGHS: dict[str, dict] = {
                 (
                     'Take the Marine Tube from Undella Town to Humilau City. Before the Gym, check the Tier 4 PokéMart for '
                     'coverage moves and weather TMs. Sunny Day, Sandstorm and Hail cost ₽10,000 each. Inside the Gym, step onto '
-                    'the lily pads to cross the pools and reach Marlon. Overwrite Pelipper’s rain to take away Barraskewda’s Swift Swim boost.'
+                    'the lily pads to cross the pools and reach Marlon. Overwrite Pelipper’s rain to strip Swift Swim from '
+                    'Barraskewda (and Challenge-mode Kingdra), and stay ready for Mega Starmie and his Lv 52 Water Absorb Jellicent.'
                 ),
                 'GYM #8 + CAMEO'
             ),
@@ -394,8 +400,12 @@ CHAPTER_WALKTHROUGHS: dict[str, dict] = {
             (
                 '9.2', 'Giant Chasm Inner Cave', 'Defeat Kyurem and Ghetsis',
                 (
-                    'Save your Poké Balls. You can’t catch the Lv 70 Black or White Kyurem in this fight. Knock it out, then beat '
-                    'Ghetsis to open the road east to Route 23 and Victory Road.'
+                    'Deep inside the crater’s ice cavern, Ghetsis drops his last pretense and orders Kyurem to freeze you solid. '
+                    'Before the blast can land, N drops from above on Reshiram or Zekrom to shield you—only for Ghetsis to raise '
+                    'the stolen DNA Splicers and tear N’s dragon straight into Kyurem’s hollow shell. Truth and Ideals collide '
+                    'in that forced Absofusion, leaving you facing a Lv 70 Black or White Kyurem while Ghetsis watches for you '
+                    'to break. Save your Poké Balls here: fused Kyurem cannot be caught in this battle. Bring it down, then '
+                    'defeat Ghetsis’s Lv 57 squad to break Neo Team Plasma for good and open Route 23 toward Victory Road.'
                 ),
                 'FINAL VILLAIN'
             ),
@@ -691,7 +701,7 @@ CHAPTER_GIFT_PAGES: dict[str, list[dict]] = {
     ],
     'ch-2': [
         {
-            'placement': 'post_gym', 'after_stage': '2.4', 'order': 20,
+            'placement': 'post_gym', 'after_stage': '2.4', 'order': 10,
             'species_id': 25, 'form': 1, 'evo_sid': 25, 'evo_fm': 1,
             'level': 20, 'badge': 'STUDIO REWARD GIFT · POKÉSTAR STUDIOS',
             'giver': 'Stu Deeoh · Pokéstar Studios',
@@ -731,7 +741,7 @@ CHAPTER_GIFT_PAGES: dict[str, list[dict]] = {
                 'Switch into a Grass move with Sap Sipper to gain a stage of Attack. If you plan to replace Marlon’s rain '
                 'with Sunny Day, Chlorophyll doubles Sawsbuck’s Speed in the sun.'
             ),
-            'matchups': 'Use Horn Leech against Marlon’s Swampert. Later, Sawsbuck’s Normal typing lets you switch into Shauntal’s Ghost attacks.',
+            'matchups': 'Use Horn Leech against Marlon’s Carracosta, Barraskewda, Mega Starmie, and Jellicent. Later, Sawsbuck’s Normal typing lets you switch into Shauntal’s Ghost attacks.',
             'key_tms': ['TM53 Energy Ball', 'TM75 Swords Dance', 'TM11 Sunny Day', 'TM27 Return', 'TM93 Wild Charge', 'TM30 Shadow Ball'],
         },
     ],
@@ -1398,20 +1408,22 @@ CHAPTER_STORY_DOSSIERS: dict[str, list[dict]] = {
             'zid': 445, 'order': 20,
             'kind': 'FACTION DOSSIER', 'accent': '#1e293b', 'badge': 'VILLAIN SYNDICATE INTRODUCED · FLOCCESY RANCH',
             'title': 'Team Plasma',
-            'subtitle': 'Old Idealists vs. Neo Conspirators',
+            'subtitle': 'A Black-Clad Return in the Woods',
             'portraits': ['plasma_m', 'plasma_f'],
             'story': (
                 (
-                    'The Grunt you find with Herdier wears black. Two years ago, Team Plasma campaigned for “Pokémon Liberation” '
-                    'under N and his adoptive father, Ghetsis. N believed Trainers were hurting Pokémon. Ghetsis wanted everyone '
-                    'else to give theirs up so only he could command them. After their defeat at the League, the group split. The '
-                    'Grunt at the ranch belongs to Ghetsis’s faction.'
+                    'The stranger cornered with the ranch’s Herdier wears black, not the white knight’s tunic Unova remembers '
+                    'from two years ago. Back then, Team Plasma marched through town squares preaching “Pokémon Liberation” '
+                    'behind their mysterious king, N—until Ghetsis’s bid to rule Unova collapsed at the Pokémon League. '
+                    'Everyone hoped they were finished. Now they’re back in the shadows, snatching Pokémon without even '
+                    'pretending to give a speech, and Hugh’s fury at the sight of that crest tells you his grudge runs far '
+                    'deeper than one missing Herdier.'
                 )
             ),
             'bullets': [
-                ('Old Team Plasma (White Tunics · Led by Sage Rood & N’s Followers):', 'Genuinely repented after learning of Ghetsis’s deception. They now live peacefully in Driftveil City caring for rescued Pokémon and opposing Ghetsis.'),
-                ('Neo Team Plasma (Black Tactical Uniforms):', 'Abandoned all pretense of “liberation.” Operating in coordinated raids across Unova, they now openly steal Pokémon to fund a larger plot you will uncover as your badge journey unfolds.'),
-                ('Why They Matter to Your Journey:', 'From Floccesy Ranch onward, Neo Team Plasma escalates from Poison/Dark grunts into elite commanders and tactical boss encounters.'),
+                ('Two Years Ago:', 'Team Plasma once claimed they wanted to free Pokémon from Trainers. After their defeat at the League, N vanished and the syndicate scattered.'),
+                ('A Harder Face:', 'The grunts resurfacing in black uniforms don’t bother with sermons anymore. From Floccesy Ranch onward, their raids grow bolder and better organized.'),
+                ('Hugh’s Promise:', 'Five years ago, Team Plasma took his little sister’s Purrloin. Every crest he spots brings him closer to taking it back.'),
             ],
             'trainer_ids': [],
             'tip': (
@@ -1491,15 +1503,21 @@ CHAPTER_STORY_DOSSIERS: dict[str, list[dict]] = {
             'zid': 96,
             'kind': 'FACTION CLASH & STORY BEAT', 'accent': '#475569', 'badge': 'EX-PLASMA SANCTUARY · DRIFTVEIL CITY · Lv 32',
             'title': 'Sage Rood',
-            'subtitle': 'Driftveil Ex-Plasma Sanctuary',
+            'subtitle': 'Driftveil Sanctuary · The Split Revealed',
             'portraits': ['rood'],
             'story': (
                 (
-                    'On the hill northwest of Driftveil, Rood looks after Pokémon left behind when Team Plasma split. He wants to '
-                    'see how well your team trusts you. Win the Lv 32 battle and he’ll give you N’s Zorua with Illusion.'
+                    'Up on the hill northwest of Driftveil City stands a quiet house full of white-clad former Team Plasma '
+                    'members—the other half of the group that shattered two years ago. Sage Rood and his followers stayed '
+                    'behind after learning Ghetsis had used them, caring for abandoned Pokémon while Neo Team Plasma raids '
+                    'Unova in black uniforms. When Hugh walks through the door, the distinction means nothing to him. Old '
+                    'Plasma or new, they wore the same emblem when his sister lost her Purrloin, and he refuses to forgive '
+                    'any of them. Rood asks to test the bond you share with your party; win this Lv 32 battle and he entrusts '
+                    'you with N’s own Zorua.'
                 )
             ),
             'bullets': [
+                ('Two Plasmas:', 'Here in Driftveil you finally learn Team Plasma split after the League—Rood’s white-tunic faction trying to atone, and Ghetsis’s black-clad Neo Plasma escalating its raids.'),
                 ('Sage Rood (Lv 32):', 'Fields a Psychic/Normal control squad (Swoobat, Bronzor, Slowking, Stoutland)—Dark and Ghost attackers shred three of his four Pokémon.'),
             ],
             'trainer_ids': [346],
@@ -1627,9 +1645,11 @@ CHAPTER_STORY_DOSSIERS: dict[str, list[dict]] = {
             'portraits': ['shadow'],
             'story': (
                 (
-                    'On the upper deck, one of the Shadow Triad sends out Liepard. Hugh recognizes it immediately. It’s the '
-                    'Purrloin stolen from his sister five years ago. Check all three Lv 52 teams below before the frigate leaves '
-                    'for Giant Chasm.'
+                    'Out on the steel upper deck, one of the Shadow Triad tosses a Poké Ball and a sleek Liepard lands between '
+                    'you. Hugh freezes. Five years of chasing grunts across Unova, and the Purrloin stolen from his sister is '
+                    'standing right in front of him—grown, sharp-eyed, and trained by Plasma to answer someone else’s voice. '
+                    'Before Hugh can close the distance, all three Triad members step into formation to cover the frigate’s '
+                    'launch. Check all three Lv 52 squads below before the ship tears free for Giant Chasm.'
                 )
             ),
             'bullets': [
@@ -1656,7 +1676,7 @@ CHAPTER_STORY_DOSSIERS: dict[str, list[dict]] = {
                 )
             ),
             'bullets': [
-                ('Hugh’s Victory Road Climax #6 (Lv 59):', 'Select your starter below to inspect Hugh’s final 6-Pokémon roster led by Mega Scrafty! Defeating him awards Scraftinite and HM05 Waterfall.'),
+                ('Hugh’s Victory Road Climax #5 (Lv 59):', 'Select your starter below to inspect Hugh’s final 6-Pokémon roster led by Mega Scrafty! Defeating him awards Scraftinite. (N gifts HM05 Waterfall earlier, at the Victory Road Gate.)'),
                 ('League Plaza Statue Briefings:', 'Before entering the Elite Four chambers, read the Plaza Statue outside for per-room tactical briefings on Shauntal, Grimsley, Marshal, Caitlin, and Champion Iris.'),
             ],
             'trainer_ids': [684, 685, 686],
@@ -2301,8 +2321,9 @@ POST_GYM_WALKTHROUGHS: dict[str, list[tuple[str, str, str, str, str]]] = {
         (
             '8.4', 'Plasma Frigate Upper Deck', 'Take on all three members of the Shadow Triad',
             (
-                'Hugh has finally found his sister’s Pokémon. It’s now a Liepard, and you’ll have to deal with all three '
-                'members of the Shadow Triad.'
+                'On the upper deck, the Shadow Triad sends out a Liepard that stops Hugh in his tracks—his sister’s stolen '
+                'Purrloin, evolved and conditioned after five years in Plasma’s hands. You’ll have to cut through all three '
+                'Triad members while the frigate prepares to lift off for Giant Chasm.'
             ),
             'PLASMA RAID #2 · BEAT 2'
         ),
@@ -2420,7 +2441,7 @@ SCRIPTED_ENCOUNTERS: dict[str, list[dict]] = {
             'tids': [822],
         },
         {
-            'placement': 'post_gym', 'after_stage': '2.4', 'zid': 448, 'order': 10, 'kind': 'SINNOH CAMEO · BOUNDLESS EXCLUSIVE', 'accent': '#ec4899',
+            'placement': 'post_gym', 'after_stage': '2.4', 'zid': 448, 'order': 20, 'kind': 'SINNOH CAMEO · BOUNDLESS EXCLUSIVE', 'accent': '#ec4899',
             'title': 'Dawn',
             'sub': 'Sinnoh Coordinator & Traveler',
             'loc': 'Pokéstar Studios Plaza',
@@ -2939,8 +2960,9 @@ MILESTONE_DOSSIERS: dict[str, dict] = {
         'quote': '“Don’t overthink it, yeah? Ride the current, trust your squad, and let’s make a massive splash!”',
         'bio': (
             'Laid-back, sun-tanned, and deeply in tune with the sea, Marlon serves as Humilau City’s protector and Unova’s final Gym Leader. '
-            'Don’t let his easygoing surfer demeanor fool you: once Rain hits his lily-pad arena, Pelipper’s Drizzle powers up Barraskewda and Mega Starmie '
-            'and tests whether your team is truly ready to breach the Plasma Frigate and march on the Pokémon League.'
+            'Don’t let his easygoing surfer demeanor fool you: once Rain hits his lily-pad arena, Pelipper’s Drizzle powers up Swift Swim Barraskewda '
+            '(joined by Kingdra on Challenge), Mega Starmie, and his Lv 52 Water Absorb Jellicent—testing whether your team is ready to board the '
+            'Plasma Frigate and march on the Pokémon League.'
         ),
         'signature': 'Rain strengthens Water attacks. Replace it or use Storm Drain to protect your team.',
     },

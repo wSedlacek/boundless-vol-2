@@ -1,27 +1,15 @@
-#!/usr/bin/env node
+#!/usr/bin/env bun
 /**
- * Contrast audit  -  renders every page of the built guide in headless Chromium (light + dark), scrolls through it so
- * lazy sections hydrate, ticks every tracker checkbox / gift claim it passes (to reach the "done" colour states), opens
- * the main modals, and reports every text run or icon below WCAG contrast.
- *
- *   bun run build && bun run audit:contrast               # full audit, fails on issues not in the baseline
- *   bun run audit:contrast -- --only modal:tracker,ref:app-econ
- *   bun run audit:contrast -- --update-baseline           # accept the current findings
- *   bun run audit:contrast -- --url http://localhost:5173
- *
- * Writes `reports/contrast-audit.json` and `reports/contrast-audit.md`.
- *
- * Run with Node (not Bun): Playwright's Chromium pipe transport does not work under Bun.
+ * WCAG contrast audit across guide pages and modals in headless Chromium (light + dark).
+ * Writes `reports/contrast-audit.{json,md}`.
  */
-import { preview } from 'vite-plus';
-import type { PreviewServer } from 'vite-plus';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { chromium } from 'playwright-core';
-import type { Page } from 'playwright-core';
+import type { Browser, Page } from 'playwright-core';
 import { REF_PAGES, TOOL_PAGES, pathForRefPage, pathForToolPage } from '../src/lib/page-routes.ts';
 import { contrastProbe } from './contrast-probe.ts';
 import type { ContrastIssue } from './contrast-probe.ts';
+import { withBrowser, withPreviewBrowser } from './lib/preview-browser.ts';
 
 const WEB = resolve(import.meta.dirname, '..');
 const REPORT_DIR = resolve(WEB, 'reports');
@@ -54,6 +42,7 @@ const routes: Array<Scenario> = [
   { name: 'patcher', path: '/patcher', scroll: true },
   { name: 'credits', path: '/credits', scroll: true },
   { name: 'features', path: '/features', scroll: true },
+  { name: 'methodology', path: '/methodology', scroll: true },
   ...REF_PAGES.map((p) => ({ name: `ref:${p.id}`, path: pathForRefPage(p.id), scroll: true })),
   ...TOOL_PAGES.filter((p) => p.id !== 'completion').map((p) => ({
     name: `tools:${p.id}`,
@@ -80,31 +69,12 @@ if (only) {
   scenarios = scenarios.filter((s) => keys.some((k) => s.path === k || s.name === k || s.name.startsWith(k)));
 }
 
-async function startServer(): Promise<{ base: string; server?: PreviewServer }> {
-  const url = opt('--url');
-
-  if (url) {
-    return { base: url.replace(/\/$/, '') };
-  }
-
-  if (!existsSync(resolve(WEB, 'dist/index.html'))) {
-    throw new Error('web/dist missing  -  run `bun run build` first (or pass --url).');
-  }
-
-  const server = await preview({ root: WEB, preview: { port: 0, host: '127.0.0.1' } });
-  const address = server.httpServer.address();
-
-  if (!address || typeof address === 'string') {
-    await server.close();
-    throw new Error('Vite+ preview did not bind a TCP port');
-  }
-
-  return { base: `http://127.0.0.1:${address.port}`, server };
-}
-
 const settle = async (page: Page) =>
   page.evaluate(
-    async () => new Promise<void>((r) => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(r, 40)))),
+    async () =>
+      new Promise<void>((r) => {
+        requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(r, 40)));
+      }),
   );
 
 /** Tick tracker checkboxes and claim one option per gift choice inside the viewport, so "done" styles get probed. */
@@ -153,7 +123,7 @@ async function auditScenario(page: Page, base: string, sc: Scenario): Promise<Ar
     }
     await page.waitForFunction("typeof window.openTrackerModal === 'function'", undefined, { timeout: 10_000 });
     await page.evaluate(
-      `(async () => { if (window.ensureCoreLoaded) await window.ensureCoreLoaded(); ${sc.open}; })()`,
+      `(async () => { if (window.ensureCoreLoaded) await window.ensureCoreLoaded(); if (window.ensureDexLoaded) await window.ensureDexLoaded(); ${sc.open}; })()`,
     );
     await page.locator(sc.modal).first().waitFor({ state: 'visible', timeout: 10_000 });
     await page.evaluate(async () => {
@@ -207,18 +177,17 @@ async function auditScenario(page: Page, base: string, sc: Scenario): Promise<Ar
 if (!scenarios.length) {
   throw new Error('No matching contrast scenarios');
 }
-const { base, server } = await startServer();
 
-console.log(`Auditing ${scenarios.length} scenarios × ${themes.join('+')} @ ${base}`);
-
-const browser = await chromium.launch({ headless: true });
 const all = new Map<string, ContrastIssue & { theme: string; where: Set<string> }>();
 
-try {
+const runAudit = async (browser: Browser, base: string) => {
+  console.log(`Auditing ${scenarios.length} scenarios × ${themes.join('+')} @ ${base}`);
+
   for (const theme of themes) {
     const context = await browser.newContext({
       viewport: { width: 1280, height: 900 },
       colorScheme: theme,
+      serviceWorkers: 'block',
     });
 
     await context.addInitScript((t) => {
@@ -257,9 +226,23 @@ try {
 
     await context.close();
   }
-} finally {
-  await browser.close().catch(() => {});
-  await server?.close();
+};
+
+const externalUrl = opt('--url');
+
+if (externalUrl) {
+  await withBrowser(async (browser) => runAudit(browser, externalUrl.replace(/\/$/, '')), {
+    launchOptions: { headless: true },
+  });
+} else {
+  if (!existsSync(resolve(WEB, 'dist/index.html'))) {
+    throw new Error('web/dist missing  -  run `bun run build` first (or pass --url).');
+  }
+
+  await withPreviewBrowser(async (browser, baseUrl) => runAudit(browser, baseUrl.replace(/\/$/, '')), {
+    launchOptions: { headless: true },
+    previewOptions: { root: WEB },
+  });
 }
 
 const findings = [...all.values()].sort((a, b) => a.ratio - b.ratio);

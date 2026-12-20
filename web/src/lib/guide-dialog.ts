@@ -1,14 +1,19 @@
 import { createFocusTrap } from 'focus-trap';
+import { isHtmlElement } from './dom-guards';
 
 // showModal() invalidates the inert state and computed styles of every mounted
 // encounter. The standalone detail dialog already covers the viewport. Keep
 // keyboard focus local and let the native top layer handle stacked dialogs.
 export function showGuideDialog(dialog: HTMLDialogElement): () => void {
+  const origin = document.activeElement;
   if (document.querySelector('dialog:modal, [role="dialog"][data-state="open"], .us-backdrop, .wm-backdrop')) {
     dialog.showModal();
-    return () => {};
+    return () => {
+      if (isHtmlElement(origin) && origin.isConnected) {
+        origin.focus({ preventScroll: true });
+      }
+    };
   }
-  const origin = document.activeElement;
   const trap = createFocusTrap(dialog, {
     escapeDeactivates: false,
     preventScroll: true,
@@ -20,7 +25,9 @@ export function showGuideDialog(dialog: HTMLDialogElement): () => void {
   dialog.show();
   trap.activate();
   const escape = (event: KeyboardEvent) => {
-    if (event.key !== 'Escape' || event.defaultPrevented || event.isComposing || !dialog.open) return;
+    if (event.key !== 'Escape' || event.defaultPrevented || event.isComposing || !dialog.open) {
+      return;
+    }
     event.preventDefault();
     dialog.dispatchEvent(new Event('cancel', { cancelable: true }));
   };
@@ -29,6 +36,8 @@ export function showGuideDialog(dialog: HTMLDialogElement): () => void {
     dialog.removeEventListener('keydown', escape);
     trap.deactivate();
     dialog.removeAttribute('aria-modal');
-    if (origin instanceof HTMLElement && origin.isConnected) origin.focus({ preventScroll: true });
+    if (isHtmlElement(origin) && origin.isConnected) {
+      origin.focus({ preventScroll: true });
+    }
   };
 }

@@ -1,14 +1,15 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="640" height="248" viewBox="0 0 640 248" preserveAspectRatio="none">
-  <rect x="1" y="6" width="638" height="236" rx="12" fill="#8797ac" fill-opacity=".07" stroke="#8797ac" stroke-opacity=".22"/>
-  <g fill="#8797ac" fill-opacity=".24">
-    <rect x="18" y="23" width="186" height="15" rx="7"/>
-    <rect x="550" y="23" width="70" height="15" rx="7"/>
-    <rect x="18" y="60" width="240" height="163" rx="8" fill-opacity=".13"/>
-    <rect x="280" y="68" width="172" height="13" rx="6"/>
-    <rect x="280" y="97" width="322" height="10" rx="5"/>
-    <rect x="280" y="119" width="284" height="10" rx="5"/>
-    <rect x="280" y="157" width="116" height="13" rx="6"/>
-    <rect x="280" y="186" width="308" height="10" rx="5"/>
-    <rect x="280" y="208" width="215" height="10" rx="5"/>
+  <rect x="1" y="6" width="638" height="236" rx="8" fill="#71717a" fill-opacity=".04" stroke="#71717a" stroke-opacity=".14"/>
+  <line x1="1" y1="48" x2="639" y2="48" stroke="#71717a" stroke-opacity=".11"/>
+  <g fill="#71717a" fill-opacity=".12">
+    <rect x="18" y="21" width="186" height="14" rx="3"/>
+    <rect x="550" y="21" width="70" height="14" rx="3"/>
+    <rect x="18" y="62" width="240" height="162" rx="6" fill-opacity=".08"/>
+    <rect x="280" y="68" width="172" height="12" rx="3"/>
+    <rect x="280" y="96" width="322" height="9" rx="3"/>
+    <rect x="280" y="117" width="284" height="9" rx="3"/>
+    <rect x="280" y="156" width="116" height="12" rx="3"/>
+    <rect x="280" y="184" width="308" height="9" rx="3"/>
+    <rect x="280" y="205" width="215" height="9" rx="3"/>
   </g>
 </svg>

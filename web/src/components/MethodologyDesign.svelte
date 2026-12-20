@@ -1,5 +1,6 @@
 <script lang="ts">
   import { GYM_BADGES } from '$lib/assets';
+  import { Button } from '$lib/components/ui/button';
   import Asset from './MethodologyAsset.svelte';
   import data from '../../../research/methodology_snapshot.json';
   const leaders = GYM_BADGES.filter((badge) => badge.region === 'Unova');
@@ -74,7 +75,9 @@
             {#each data.gyms as team, j (team.mode)}
               <div class="line">
                 <span class="sr-only">Redux · {team.mode}</span>
-                <div class="rail"><div class:gold={j === 1} style:width={(100 * team.sizes[i]!) / 6 + '%'}></div></div>
+                <div class="rail">
+                  <div class={[j === 1 && 'gold']} style:width={(100 * team.sizes[i]!) / 6 + '%'}></div>
+                </div>
                 {team.sizes[i]}
               </div>
             {/each}
@@ -130,18 +133,27 @@
       <h3>Route 20 · Ordinary grass</h3>
       <div class="picker">
         {#each seasons as label, i (label)}
-          <button type="button" aria-pressed={season === i} onclick={() => (season = i)}>{label}</button>
+          <Button
+            variant={season === i ? 'default' : 'outline'}
+            size="sm"
+            type="button"
+            class="font-bold"
+            aria-pressed={season === i}
+            onclick={() => (season = i)}
+          >
+            {label}
+          </Button>
         {/each}
       </div>
       <div class="grid" aria-live="polite">
-        {#each seasonal as pool, index (index)}
-          <div class="col-start-1 row-start-1" class:invisible={index !== season} aria-hidden={index !== season}>
+        {#each seasonal as pool, index (seasons[index])}
+          <div class={['col-start-1 row-start-1', index !== season && 'invisible']} aria-hidden={index !== season}>
             {#each pool as mon (mon.name)}
               <div class="bar">
                 <b><Asset kind="pokemon" name={mon.name} /></b>
                 <div class="rail">
                   <div
-                    class:gold={mon.name === 'Snom' || mon.name === 'Fidough' || mon.name === 'Pidove'}
+                    class={[(mon.name === 'Snom' || mon.name === 'Fidough' || mon.name === 'Pidove') && 'gold']}
                     style:width={(100 * mon.chance) / 30 + '%'}
                   ></div>
                 </div>
@@ -204,14 +216,24 @@
   </p>
   <div class="picker">
     {#each data.examples as mon, i (mon.name)}
-      <button type="button" aria-pressed={selected === i} onclick={() => (selected = i)}>
+      <Button
+        variant={selected === i ? 'default' : 'outline'}
+        size="sm"
+        type="button"
+        class="h-auto py-1.5 font-bold"
+        aria-pressed={selected === i}
+        onclick={() => (selected = i)}
+      >
         <Asset kind="pokemon" name={mon.name} size={36} link={false} />
-      </button>
+      </Button>
     {/each}
   </div>
   <div class="grid" aria-live="polite">
     {#each data.examples as example, index (example.name)}
-      <div class="layout col-start-1 row-start-1" class:invisible={index !== selected} aria-hidden={index !== selected}>
+      <div
+        class={['layout col-start-1 row-start-1', index !== selected && 'invisible']}
+        aria-hidden={index !== selected}
+      >
         <figure>
           <h3>{example.name} · Base stats</h3>
           <div class="legend"><span>Black 2</span><span>Redux</span></div>
@@ -219,11 +241,11 @@
             <div class="pair">
               <b>{title}</b>
               <div>
-                {#each [example.before, example.after] as version, j (j)}
+                {#each [example.before, example.after] as version, j (j === 0 ? 'before' : 'after')}
                   <div class="line">
                     <span class="sr-only">{j === 0 ? 'Black 2' : 'Redux'}</span>
                     <div class="rail">
-                      <div class:gold={j === 1} style:width={(100 * version.stats[i]!) / 150 + '%'}></div>
+                      <div class={[j === 1 && 'gold']} style:width={(100 * version.stats[i]!) / 150 + '%'}></div>
                     </div>
                     {version.stats[i]}
                   </div>
@@ -232,14 +254,19 @@
             </div>
           {/each}
           <figcaption>
-            Base stat total <b>{total(example.before.stats)} → {total(example.after.stats)}</b>. Each axis runs from 0
-            to 150.
+            Base stat total
+            <b>
+              {total(example.before.stats)}<span class="sr-only"> to </span><span
+                aria-hidden="true"
+                class="icon-[lucide--arrow-right] inline-block size-3.5 align-[-0.18em] mx-0.5 text-muted-foreground"
+              ></span>{total(example.after.stats)}
+            </b>. Each axis runs from 0 to 150.
           </figcaption>
         </figure>
         <div class="grid content-start gap-3">
           <h3>What changes in battle?</h3>
           <div class="versions grid grid-cols-2 gap-3" role="group" aria-label="Typing and regular abilities">
-            {#each [example.before, example.after] as version, i (i)}
+            {#each [example.before, example.after] as version, i (i === 0 ? 'before' : 'after')}
               <div class="grid content-start gap-2">
                 <b class="text-xs uppercase tracking-wide text-muted-foreground">{i === 0 ? 'Black 2' : 'Redux'}</b>
                 <div class="grid gap-1 text-sm">
@@ -250,7 +277,7 @@
               </div>
             {/each}
             <b class="col-span-2 text-sm">Regular abilities</b>
-            {#each [example.before, example.after] as version, i (i)}
+            {#each [example.before, example.after] as version, i (i === 0 ? 'before' : 'after')}
               <div class="grid justify-items-start content-start gap-2 text-sm">
                 {#each version.abilities.split(' / ') as ability (ability)}
                   <Asset kind="ability" name={ability} />
@@ -289,11 +316,16 @@
         from <Asset kind="type" name="Normal" /> to <Asset kind="type" name="Grass" />, rises from 95% to 100% accuracy
         and drops from 30 to 25 PP. Its new type changes which opponents can switch in safely.
       </p>
-      <div class="my-3 rounded-xl bg-muted p-3 text-sm">
+      <div
+        class="my-3 overflow-hidden rounded-[8px] border border-border bg-[var(--surface-elevated)] divide-y divide-border text-sm"
+      >
         {#each data.changes as move (move.name)}
-          <div class="flex flex-wrap justify-between gap-1 py-1">
-            <span><b><Asset kind="move" name={move.name} /></b> · {move.source}</span><b>
-              {move.before} → {move.after} power
+          <div class="flex flex-wrap items-center justify-between gap-1 px-3 py-2">
+            <span><b><Asset kind="move" name={move.name} /></b> · {move.source}</span><b class="tabular-nums">
+              {move.before}<span class="sr-only"> to </span><span
+                aria-hidden="true"
+                class="icon-[lucide--arrow-right] inline-block size-3.5 align-[-0.18em] mx-0.5 text-muted-foreground"
+              ></span>{move.after} power
             </b>
           </div>
         {/each}
@@ -339,10 +371,11 @@
   }
   figure {
     background: var(--card);
-    border: 1px solid var(--line);
-    border-radius: 12px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
     width: 100%;
     box-sizing: border-box;
+    box-shadow: none;
   }
   figcaption {
     margin-top: 12px;
@@ -352,14 +385,14 @@
     padding-top: 10px;
   }
   .versions > div:nth-child(-n + 2) {
-    border-top: 3px solid #0284c7;
+    border-top: 3px solid var(--info-fg);
     padding-top: 8px;
   }
   .versions > div:nth-child(2) {
-    border-color: #d97706;
+    border-color: var(--primary);
   }
   .versions > b {
-    border-top: 1px solid var(--line);
+    border-top: 1px solid var(--border);
     padding-top: 8px;
   }
   .picker,
@@ -372,22 +405,6 @@
   .legend {
     margin: 12px 0;
   }
-  button {
-    border: 1px solid var(--line);
-    background: color-mix(in srgb, var(--line) 55%, var(--card));
-    color: inherit;
-    border-radius: 8px;
-    padding: 7px 10px;
-    font: inherit;
-    font-size: var(--method-control);
-    font-weight: 700;
-    cursor: pointer;
-  }
-  button[aria-pressed='true'] {
-    background: #fbbf24;
-    color: #0f172a;
-    border-color: #fbbf24;
-  }
   .legend {
     gap: 4px 16px;
     font-size: var(--method-label);
@@ -398,11 +415,11 @@
     width: 10px;
     height: 10px;
     border-radius: 3px;
-    background: #0284c7;
+    background: var(--info-fg);
     margin-right: 6px;
   }
   .legend span + span::before {
-    background: #d97706;
+    background: var(--primary);
   }
   .bar,
   .pair,
@@ -458,17 +475,17 @@
     overflow: hidden;
     height: 7px;
     border-radius: 4px;
-    background: color-mix(in srgb, var(--line) 55%, var(--card));
+    background: var(--surface-elevated);
   }
   .rail div {
     height: 100%;
-    background: #0284c7;
+    background: var(--info-fg);
   }
   .legend span.base::before,
   .rail .base {
-    background: #0f766e;
+    background: var(--teal-fg);
   }
   .rail .gold {
-    background: #d97706;
+    background: var(--primary);
   }
 </style>

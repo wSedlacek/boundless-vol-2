@@ -102,15 +102,22 @@ test('Cheren comparison uses the guide trainer ID for each mode', () => {
   }
 });
 
+const readRepoFile = (path: string) => readFileSync(new URL('../../' + path, import.meta.url), 'utf8');
+const readReduxJson = (name: string) =>
+  JSON.parse(readFileSync(new URL('../../data/redux/' + name + '.json', import.meta.url), 'utf8'));
+
 test('the testing section covers each registered balance check and links its evidence', async () => {
   const { audits, doctrine } = await import('../src/lib/methodology-testing');
-  const read = (path: string) => readFileSync(new URL('../../' + path, import.meta.url), 'utf8');
-  const registry = read('tools/redux_balance.py').match(/^LAWS = \(([^)]+)\)/m)?.[1];
+  const registry = readRepoFile('tools/redux_balance.py').match(/^LAWS = \(([^)]+)\)/m)?.[1];
   const rows = audits.flatMap((group) => group.rows);
   expect(rows.map(([id]) => id)).toEqual(registry?.match(/[\w-]+/g) ?? []);
-  for (const law of laws) expect(law.tests.length).toBeGreaterThanOrEqual(2);
-  for (const [, path] of doctrine.links) expect(read(path!)).toBeTruthy();
-  const policy = JSON.parse(read('data/redux/balance_policy.json'));
+  for (const law of laws) {
+    expect(law.tests.length).toBeGreaterThanOrEqual(2);
+  }
+  for (const [, path] of doctrine.links) {
+    expect(readRepoFile(path!)).toBeTruthy();
+  }
+  const policy = JSON.parse(readRepoFile('data/redux/balance_policy.json'));
   expect(rows.find(([id]) => id === '4h')?.[3]).toContain(policy.setup_band_pct.join('–') + '%');
   expect(rows.find(([id]) => id === '2f')?.[3]).toContain('₽' + policy.affordable_cost.toLocaleString('en-US'));
   expect(doctrine.odds[0][1]).toBeCloseTo(firstEncounterChance(roxieAreas.map(({ chance }) => chance)));
@@ -122,14 +129,12 @@ test('the testing section covers each registered balance check and links its evi
 
 test('comparison matrices keep route and milestone samples separate', async () => {
   const { default: charts } = await import('../../research/methodology_snapshot.json');
-  const read = (name: string) =>
-    JSON.parse(readFileSync(new URL('../../data/redux/' + name + '.json', import.meta.url), 'utf8'));
   const ids = new Set(
-    read('curriculum').milestones.map((m: { trainer_ids: { Normal: number } }) => m.trainer_ids.Normal),
+    readReduxJson('curriculum').milestones.map((m: { trainer_ids: { Normal: number } }) => m.trainer_ids.Normal),
   );
   type Mon = { item?: string };
   type Trainer = { id: number; role: string; pokemon: Mon[]; challenge?: { sets: Mon[] } };
-  const trainers: Trainer[] = read('trainers_routes').trainers.filter(
+  const trainers: Trainer[] = readReduxJson('trainers_routes').trainers.filter(
     (t: Trainer) => t.role !== 'unused_placeholder' && !ids.has(t.id),
   );
   for (const [i, mode] of ['Normal', 'Challenge'].entries()) {

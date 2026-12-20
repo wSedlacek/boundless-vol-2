@@ -1,18 +1,18 @@
 <script lang="ts">
-  import { createHotkey } from '@tanstack/svelte-hotkeys';
   import * as InputGroup from '$lib/components/ui/input-group';
   import * as Dialog from '$lib/components/ui/dialog';
   import * as RadioGroup from '$lib/components/ui/radio-group';
   import * as Empty from '$lib/components/ui/empty';
   import { Spinner } from '$lib/components/ui/spinner';
   import EffectTask from './EffectTask.svelte';
-  import { Effect } from 'effect';
+  import { Effect, Fiber } from 'effect';
   import { searchUpdates, warmSearchDetail } from '$lib/search-tasks';
   import { Badge } from '$lib/components/ui/badge';
   import { Button } from '$lib/components/ui/button';
 
   import { Kbd } from '$lib/components/ui/kbd';
   import { onMount, tick } from 'svelte';
+  import type { Attachment } from 'svelte/attachments';
   import { MediaQuery } from 'svelte/reactivity';
   import { META, TYPES, CAT_LBL, MON_IMG, TR_SPR_IMG, ITEM_ICONS } from '../lib/assets';
   import {
@@ -38,6 +38,7 @@
     SEARCH_CATEGORIES,
     QUICK_JUMP_UIDS,
     buildUniversalSearchIndex,
+    enrichUniversalSearchIndex,
     queryUniversalSearch,
     parseSearchQuery,
     highlightSegments,
@@ -53,6 +54,7 @@
     RecentSearchRecord,
   } from '../lib/universal-search';
   import { lockBodyScroll, unlockBodyScroll } from '$lib/modal-scroll';
+  import { isHtmlElement } from '$lib/dom-guards';
 
   let open = $state(false);
   let loading = $state(false);
@@ -69,6 +71,7 @@
 
   let inputEl: HTMLInputElement | null = $state(null);
   let _builtIndex = $state.raw<Array<SearchEntry>>([]);
+  let indexedDexList: typeof DEX | null = null;
   let indexedMap: ReturnType<typeof getWorldMapSync> = null;
   let indexedTutors: ReturnType<typeof getTutorsSync> = null;
   let _bodyLocked = false;
@@ -136,20 +139,72 @@
 
   const w = () => window as any;
 
-  const CAT_LABELS_SHORT: Record<ConcreteSearchCategory, string> = {
-    pokemon: 'Pokémon',
-    move: 'Move',
-    item: 'Item',
-    ability: 'Ability',
-    trainer: 'Trainer',
-    location: 'Location',
-    section: 'Guide',
+  const CAT_LABEL_KEYS: Record<ConcreteSearchCategory, string> = {
+    pokemon: 'search.cat.pokemon',
+    move: 'search.cat.move',
+    item: 'search.cat.item',
+    ability: 'search.cat.ability',
+    trainer: 'search.cat.trainer',
+    location: 'search.cat.location',
+    section: 'search.cat.section',
   };
 
+  const MOVE_CAT_ICON: Record<number, string> = {
+    0: 'icon-[lucide--activity]',
+    1: 'icon-[lucide--hand-fist]',
+    2: 'icon-[lucide--wand-sparkles]',
+  };
+
+  function moveTypeSlug(item: SearchEntry | RecentSearchRecord): string | null {
+    const ti = item.typeIds?.[0];
+    const nm = ti !== null && ti !== undefined ? TYPES[ti] : undefined;
+    return nm ? nm.toLowerCase() : null;
+  }
+
+  function resolveMoveCat(item: SearchEntry | RecentSearchRecord): number | null {
+    if ('moveCat' in item && item.moveCat !== null && item.moveCat !== undefined) {
+      return item.moveCat;
+    }
+    if (item.cat === 'move' && item.action.kind === 'move' && item.action.id !== null && item.action.id !== undefined) {
+      const mv = MOVES[Number(item.action.id)];
+      if (mv) {
+        return mv[2];
+      }
+    }
+    return null;
+  }
+
+  function moveBadgeIsType(item: SearchEntry | RecentSearchRecord): boolean {
+    const ti = item.typeIds?.[0];
+    const nm = ti !== null && ti !== undefined ? TYPES[ti] : undefined;
+    return Boolean(item.cat === 'move' && nm && item.badge && item.badge.toLowerCase() === nm.toLowerCase());
+  }
+
+  function catLabel(cat: ConcreteSearchCategory): string {
+    return t(CAT_LABEL_KEYS[cat], cat);
+  }
+
   function rebuildIndex() {
-    indexedMap = getWorldMapSync();
-    indexedTutors = getTutorsSync();
+    const nextMap = getWorldMapSync();
+    const nextTutors = getTutorsSync();
     const dexList = DEX.length > 0 ? DEX : DEX_IDX;
+
+    if (_builtIndex.length > 0 && indexedDexList === dexList) {
+      if (indexedMap !== nextMap || indexedTutors !== nextTutors) {
+        _builtIndex = enrichUniversalSearchIndex(_builtIndex, {
+          tutors: indexedTutors !== nextTutors ? nextTutors : null,
+          worldMap: indexedMap !== nextMap ? nextMap : null,
+        });
+        indexedMap = nextMap;
+        indexedTutors = nextTutors;
+      }
+
+      return;
+    }
+
+    indexedDexList = dexList;
+    indexedMap = nextMap;
+    indexedTutors = nextTutors;
     _builtIndex = buildUniversalSearchIndex({
       dexList,
       moves: MOVES,
@@ -172,7 +227,9 @@
   const prepareIndex = Effect.suspend(() => {
     const needsCore = !coreReady || (!dexIdxReady && !dexReady);
     loading = needsCore;
-    if (!needsCore && _builtIndex.length && indexedMap && indexedTutors) return Effect.void;
+    if (!needsCore && _builtIndex.length && indexedMap && indexedTutors) {
+      return Effect.void;
+    }
 
     return searchUpdates(() => {
       loading = false;
@@ -189,7 +246,7 @@
       query = initialQuery;
     }
 
-    if (!open && !_bodyLocked && document.activeElement instanceof HTMLElement) {
+    if (!open && !_bodyLocked && isHtmlElement(document.activeElement)) {
       opener = document.activeElement;
     }
 
@@ -214,11 +271,13 @@
     }
   }
 
-  let stopDetail = $state<(() => void) | undefined>();
+  let stopDetail: (() => void) | undefined;
+  let openingDetail = $state(false);
 
   function cancelDetail() {
     stopDetail?.();
     stopDetail = undefined;
+    openingDetail = false;
   }
 
   function closeSearch(opts?: { restoreScroll?: boolean }) {
@@ -239,7 +298,9 @@
   }
 
   function searchPresenceChanged(visible: boolean) {
-    if (visible || open || !_bodyLocked) return;
+    if (visible || open || !_bodyLocked) {
+      return;
+    }
     unlockMobileViewport(true);
     opener?.focus({ preventScroll: true });
     opener = document.body;
@@ -258,10 +319,20 @@
 
   let searchResult = $derived(queryUniversalSearch(_builtIndex, query, activeCat, 54));
   let quickJumps = $derived.by(() => {
-    const sections = Object.fromEntries(
-      _builtIndex.filter((entry) => entry.cat === 'section').map((entry) => [entry.uid, entry]),
-    );
-    return QUICK_JUMP_UIDS.map((uid) => sections[uid]).filter((entry): entry is SearchEntry => Boolean(entry));
+    const sections: Record<string, SearchEntry> = {};
+    for (const entry of _builtIndex) {
+      if (entry.cat === 'section') {
+        sections[entry.uid] = entry;
+      }
+    }
+    const out: Array<SearchEntry> = [];
+    for (const uid of QUICK_JUMP_UIDS) {
+      const hit = sections[uid];
+      if (hit) {
+        out.push(hit);
+      }
+    }
+    return out;
   });
 
   // Flat list of currently navigable items for keyboard Up/Down/Enter
@@ -364,9 +435,13 @@
     }
 
     if (open) {
+      openingDetail = true;
       stopDetail = w().observePendingModal(() => {
         stopDetail = undefined;
-        if (document.querySelector('#guide-modal[open]')) closeSearch();
+        openingDetail = false;
+        if (document.querySelector('#guide-modal[open]')) {
+          closeSearch();
+        }
       });
     }
   }
@@ -448,44 +523,92 @@
     return 'trkKey' in item && item.trkKey ? isTrk(item.trkKey) : false;
   }
 
-  const searchShortcut = (event: KeyboardEvent): void => {
-    if (event.repeat || (!open && document.querySelector('dialog:modal, #guide-modal[open]'))) {
+  function isEditableTarget(target: EventTarget | null): boolean {
+    if (!isHtmlElement(target)) {
+      return false;
+    }
+
+    const tag = target.tagName;
+
+    return tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || target.isContentEditable;
+  }
+
+  function handleWindowKeydown(event: KeyboardEvent): void {
+    if (event.repeat) {
       return;
     }
 
-    event.preventDefault();
-    toggleSearch();
-  };
-
-  const shortcutOptions = { capture: true, preventDefault: false, stopPropagation: false, ignoreInputs: false };
-
-  createHotkey('Control+K', searchShortcut, shortcutOptions);
-
-  createHotkey('Meta+K', searchShortcut, shortcutOptions);
-
-  createHotkey(
-    '/',
-    (event) => {
-      if (open || document.querySelector('#guide-modal.is-open, .wm-backdrop, #atlas-modal[open]')) {
+    if (event.ctrlKey !== event.metaKey && !event.altKey && !event.shiftKey && event.key.toLowerCase() === 'k') {
+      if (!open && document.querySelector('dialog:modal, #guide-modal[open]')) {
         return;
       }
 
-      searchShortcut(event);
-    },
-    { capture: true, preventDefault: false, stopPropagation: false, ignoreInputs: true },
-  );
+      event.preventDefault();
+      toggleSearch();
+
+      return;
+    }
+
+    if (event.key === '/' && !event.ctrlKey && !event.metaKey && !event.altKey) {
+      if (
+        open ||
+        isEditableTarget(event.target) ||
+        document.querySelector(
+          'dialog:modal, #guide-modal[open], #guide-modal.is-open, .wm-backdrop, #atlas-modal[open]',
+        )
+      ) {
+        return;
+      }
+
+      event.preventDefault();
+      toggleSearch();
+    }
+  }
+
+  $effect(() => {
+    if (!open || openingDetail || !candidate) {
+      return;
+    }
+
+    const kind = candidate.action.kind;
+
+    if (kind !== 'trainer' && kind !== 'dex' && kind !== 'move') {
+      return;
+    }
+
+    const fiber = Effect.runFork(warmSearchDetail(kind));
+
+    return () => {
+      Effect.runFork(Fiber.interrupt(fiber));
+    };
+  });
+
+  const onTouchMove = () => {
+    if (document.activeElement === inputEl) {
+      inputEl?.blur();
+    }
+  };
+
+  const blurInputOnTouchScroll: Attachment<HTMLElement> = (node) => {
+    node.addEventListener('touchmove', onTouchMove, { passive: true });
+
+    return () => {
+      node.removeEventListener('touchmove', onTouchMove);
+    };
+  };
+
+  const warmIndex = () => {
+    if (
+      coreReady &&
+      dexIdxReady &&
+      !(navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData
+    ) {
+      searchIntent = true;
+    }
+  };
 
   onMount(() => {
     const trigger = document.getElementById('tb-search-btn');
-    const warmIndex = () => {
-      if (
-        coreReady &&
-        dexIdxReady &&
-        !(navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData
-      ) {
-        searchIntent = true;
-      }
-    };
     trigger?.addEventListener('pointerenter', warmIndex);
     trigger?.addEventListener('focus', warmIndex);
     w().openUniversalSearch = openSearch;
@@ -501,15 +624,10 @@
   });
 </script>
 
+<svelte:window onkeydown={handleWindowKeydown} />
+
 {#if open || searchIntent}
   <EffectTask task={prepareIndex} />
-{/if}
-{#if open}
-  {#if candidate && !stopDetail}
-    {#key candidate.uid}
-      <EffectTask task={warmSearchDetail(candidate.action.kind)} />
-    {/key}
-  {/if}
 {/if}
 
 <Dialog.Root
@@ -530,20 +648,20 @@
       inputEl?.focus({ preventScroll: true });
     }}
     class="us-modal"
-    aria-busy={Boolean(stopDetail)}
+    aria-busy={openingDetail}
     data-lang={lang}
     aria-label={t('search.title', 'Universal Guide Search')}
     data-no-translate
   >
     <InputGroup.Root
       inset
-      class="us-head flex items-center gap-[9px] py-[11px] px-3.5 [border-bottom:1px_solid_#e2e8f0] bg-white shrink-0"
+      class="us-head flex items-center gap-2 py-2.5 px-3.5 border-b border-border bg-card shrink-0"
     >
       <span
-        class="us-head-ic inline-flex shrink-0 items-center justify-center text-blue-600 dark:text-amber-400 [&_.ui-ic]:size-[17px] [@media(max-width:720px)]:[&_.ui-ic]:size-[19px]"
+        class="us-head-ic inline-flex shrink-0 items-center justify-center text-primary [&_.ui-ic]:size-[17px] [@media(max-width:720px)]:[&_.ui-ic]:size-[19px]"
         aria-hidden="true"
       >
-        {#if stopDetail}
+        {#if openingDetail}
           <Spinner class="size-[17px]" />
         {:else}
           <span aria-hidden="true" class="ui-ic icon-[lucide--search]"></span>
@@ -559,7 +677,7 @@
         aria-activedescendant={visibleList[activeIdx] ? `guide-result-${activeIdx}` : undefined}
         inputmode="search"
         enterkeyhint="search"
-        class="us-input h-7 min-w-0 flex-auto border-0 bg-transparent dark:bg-transparent [font-family:inherit] text-[14.5px] md:text-[14.5px] font-semibold text-slate-900 dark:text-zinc-50 placeholder:font-medium placeholder:text-slate-400 dark:placeholder:text-zinc-500 outline-none! focus-visible:outline-none! focus-visible:ring-0 focus-visible:shadow-none [&::-webkit-search-cancel-button]:appearance-none [@media(max-width:720px)]:h-9 [@media(max-width:720px)]:text-[16px]"
+        class="us-input h-7 min-w-0 flex-auto border-0 bg-transparent dark:bg-transparent [font-family:inherit] text-sm font-semibold text-foreground placeholder:font-medium placeholder:text-muted-foreground outline-none! focus-visible:outline-none! focus-visible:ring-0 focus-visible:shadow-none [&::-webkit-search-cancel-button]:appearance-none [@media(max-width:720px)]:h-9 [@media(max-width:720px)]:text-base"
         value={query}
         oninput={(e) => {
           cancelDetail();
@@ -570,7 +688,7 @@
         placeholder={mobile.current
           ? t('nav.searchHint', 'Search guide…')
           : t('search.placeholder', 'Search Pokémon, moves, TMs, items, abilities, bosses, routes…')}
-        aria-label="Universal Search"
+        aria-label={t('search.title', 'Universal Guide Search')}
         autocomplete="off"
         autocorrect="off"
         autocapitalize="off"
@@ -581,15 +699,15 @@
           variant="ghost"
           size="auto"
           type="button"
-          class="us-clear-btn inline-flex items-center justify-center w-6 h-6 [border:0] rounded-[6px] bg-slate-100 text-slate-500 cursor-pointer shrink-0 [transition:background_0.12s,_color_0.12s]"
+          class="us-clear-btn inline-flex items-center justify-center w-6 h-6 border border-border rounded-[4px] bg-surface-elevated text-muted-foreground cursor-pointer shrink-0 transition-colors"
           onclick={() => {
             query = '';
             activeCat = 'all';
             activeIdx = 0;
             inputEl?.focus();
           }}
-          aria-label="Clear search"
-          title="Clear"
+          aria-label={t('search.clear', 'Clear')}
+          title={t('search.clear', 'Clear')}
         >
           <svg
             width="13"
@@ -599,6 +717,7 @@
             stroke="currentColor"
             stroke-width="2.2"
             stroke-linecap="round"
+            aria-hidden="true"
           >
             <path d="M4 4l8 8M12 4l-8 8" />
           </svg>
@@ -608,10 +727,10 @@
         variant="ghost"
         size="auto"
         type="button"
-        class="us-esc-btn h-6 shrink-0 cursor-pointer rounded-md border border-solid border-slate-300 bg-slate-50 px-[7px] py-0 [font-family:ui-monospace,SFMono-Regular,Menlo,monospace] [font-size:10.5px] font-extrabold leading-none text-slate-600 hover:border-slate-400 hover:bg-slate-100 hover:text-slate-900 dark:border-[#2c2c3c] dark:bg-[#181822] dark:text-zinc-400 dark:hover:border-[#3f3f52] dark:hover:bg-[#232332] dark:hover:text-white [@media(max-width:720px)]:h-8.5 [@media(max-width:720px)]:rounded-lg [@media(max-width:720px)]:px-[11px] [@media(max-width:720px)]:[font-family:inherit] [@media(max-width:720px)]:[font-size:13px] [@media(max-width:720px)]:font-bold touch-manipulation"
+        class="us-esc-btn h-7 shrink-0 cursor-pointer rounded-[6px] border border-solid border-border bg-surface-elevated px-2.5 py-0 font-mono text-[10px] font-bold leading-none text-muted-foreground hover:bg-secondary hover:border-primary hover:text-foreground [@media(max-width:720px)]:h-8 [@media(max-width:720px)]:rounded-[6px] [@media(max-width:720px)]:px-3 [@media(max-width:720px)]:font-sans [@media(max-width:720px)]:text-xs [@media(max-width:720px)]:font-semibold touch-manipulation"
         onclick={() => closeSearch()}
-        aria-label="Close search"
-        title="Close (Esc)"
+        aria-label={t('search.cancel', 'Close')}
+        title={`${t('search.cancel', 'Close')} (Esc)`}
       >
         <span class="us-esc-desk [@media(max-width:720px)]:hidden">Esc</span>
         <span class="us-esc-mob hidden [@media(max-width:720px)]:inline">
@@ -640,7 +759,7 @@
           >
             <span>{t(c.labelKey, c.fallback)}</span>
             <i
-              class="us-cat-cnt [font-style:normal] text-[10px] font-extrabold tabular-nums py-0 px-1 rounded-full [background:rgba(100,_116,_139,_0.14)]"
+              class="us-cat-cnt not-italic font-mono text-[9.5px] font-bold tabular-nums py-0 px-0.5 rounded-[3px] bg-transparent text-muted-foreground"
             >
               {cnt}
             </i>
@@ -658,19 +777,13 @@
     {/if}
 
     <div
-      class="us-body flex-auto min-h-0 overflow-y-auto overflow-x-hidden [padding:6px_8px_10px] [scrollbar-width:thin] overscroll-contain"
-      id="guide-results"
-      role="listbox"
+      class="us-body flex-auto min-h-0 overflow-y-auto overflow-x-hidden p-0 [scrollbar-width:thin] overscroll-contain"
       aria-busy={loading}
-      tabindex="-1"
-      aria-label="Search results"
-      ontouchmove={() => {
-        if (document.activeElement === inputEl) inputEl?.blur();
-      }}
+      {@attach blurInputOnTouchScroll}
     >
       {#if loading && _builtIndex.length === 0}
-        <Empty.Root class="us-state box-border gap-1">
-          <div class="loading-preview us-state-ttl text-[13.5px] font-extrabold text-slate-900">
+        <Empty.Root class="us-state box-border gap-1" aria-live="polite">
+          <div class="loading-preview us-state-ttl text-sm font-extrabold text-foreground">
             <Spinner class="inline-block align-middle" /> Loading guide index…
           </div>
           <div class="us-state-sub">
@@ -679,8 +792,8 @@
         </Empty.Root>
       {:else if parsed.tokens.length > 0}
         {#if searchResult.items.length === 0}
-          <Empty.Root class="us-state box-border gap-1">
-            <div class="us-state-ttl text-[13.5px] font-extrabold text-slate-900">
+          <Empty.Root class="us-state box-border gap-1" aria-live="polite">
+            <div class="us-state-ttl text-sm font-extrabold text-foreground">
               {t('search.noResults', 'No matches found')} for “{query.trim()}”
             </div>
             <div class="us-state-sub">
@@ -710,7 +823,7 @@
             </div>
           </Empty.Root>
         {:else}
-          <div class="us-sec-hdr">
+          <div class="us-sec-hdr" aria-live="polite">
             <span>
               {searchResult.totalMatches.toLocaleString()}
               {searchResult.totalMatches === 1 ? 'result' : 'results'}
@@ -720,136 +833,180 @@
             </span>
             {#if parsed.forcedCat}
               <span class="us-prefix-note font-bold normal-case tracking-[0] opacity-85">
-                Filter: {CAT_LABELS_SHORT[parsed.forcedCat]}
+                Filter: {catLabel(parsed.forcedCat)}
               </span>
             {/if}
           </div>
-          <div class="us-list flex flex-col gap-0.5">
+          <div
+            id="guide-results"
+            role="listbox"
+            tabindex="-1"
+            aria-label={t('search.title', 'Universal Guide Search')}
+            class="us-list flex flex-col gap-0"
+          >
             {#each searchResult.items as res, idx (res.entry.uid)}
               {@const item = res.entry}
               {@const isActive = idx === activeIdx}
               {@const done = isEntryDone(item)}
-              <!-- svelte-ignore a11y_click_events_have_key_events -->
-              <div
-                role="option"
-                id="guide-result-{idx}"
-                tabindex="-1"
-                aria-selected={isActive}
-                data-us-idx={idx}
-                class={['us-row', { 'is-active': isActive }]}
-                onpointerenter={(e) => {
-                  if (e.pointerType !== 'touch') activeIdx = idx;
-                }}
-                onclick={() => executeItem(item)}
-              >
-                <div class="us-thumb is-{item.cat}">
-                  {#if item.monSprite && MON_IMG[item.monSprite]}
-                    <img src={MON_IMG[item.monSprite]} alt="" width="34" height="34" decoding="async" />
-                  {:else if item.trSprite && TR_SPR_IMG[item.trSprite]}
-                    <img src={TR_SPR_IMG[item.trSprite]} alt="" width="32" height="32" decoding="async" />
-                  {:else if item.itemIcon && ITEM_ICONS[item.itemIcon]}
-                    <img
-                      src={ITEM_ICONS[item.itemIcon]}
-                      alt=""
-                      width="24"
-                      height="24"
-                      class="us-item-img"
-                      decoding="async"
-                    />
-                  {:else if item.cat === 'move' && item.typeIds?.[0] != null && TYPES[item.typeIds[0]]}
-                    <i
-                      class="size-7 t-bg-{TYPES[item.typeIds[0]]?.toLowerCase()}"
-                      role="img"
-                      aria-label={TYPES[item.typeIds[0]]}
-                      title={TYPES[item.typeIds[0]]}
-                    ></i>
-                  {:else}
-                    <svg class="ui-ic" aria-hidden="true"><use href="#ic-{item.iconId || 'book'}" /></svg>
-                  {/if}
-                </div>
+              {@const moveSlug = moveTypeSlug(item)}
+              {@const mCat = resolveMoveCat(item)}
+              <div class={['us-row', isActive && 'is-active bg-[var(--surface-elevated)]!']} role="presentation">
+                <!-- svelte-ignore a11y_click_events_have_key_events -->
+                <div
+                  role="option"
+                  id="guide-result-{idx}"
+                  tabindex="-1"
+                  aria-selected={isActive}
+                  data-us-idx={idx}
+                  class="flex flex-1 min-w-0 items-center gap-[inherit]"
+                  onpointerenter={(e) => {
+                    if (e.pointerType !== 'touch') activeIdx = idx;
+                  }}
+                  onclick={() => executeItem(item)}
+                >
+                  <div
+                    class={[
+                      'us-thumb flex shrink-0 items-center justify-center overflow-hidden text-muted-foreground transition-colors',
+                      (item.monSprite && MON_IMG[item.monSprite]) ||
+                      (item.trSprite && TR_SPR_IMG[item.trSprite]) ||
+                      (item.itemIcon && ITEM_ICONS[item.itemIcon]) ||
+                      (item.cat === 'move' && moveSlug)
+                        ? 'size-8 rounded-[4px] border border-border bg-background'
+                        : 'is-icon-only size-5 border-0 bg-transparent rounded-none',
+                      isActive && 'text-foreground!',
+                    ]}
+                  >
+                    {#if item.monSprite && MON_IMG[item.monSprite]}
+                      <img src={MON_IMG[item.monSprite]} alt="" width="34" height="34" decoding="async" />
+                    {:else if item.trSprite && TR_SPR_IMG[item.trSprite]}
+                      <img src={TR_SPR_IMG[item.trSprite]} alt="" width="32" height="32" decoding="async" />
+                    {:else if item.itemIcon && ITEM_ICONS[item.itemIcon]}
+                      <img
+                        src={ITEM_ICONS[item.itemIcon]}
+                        alt=""
+                        width="24"
+                        height="24"
+                        class="us-item-img"
+                        decoding="async"
+                      />
+                    {:else if item.cat === 'move' && moveSlug}
+                      <i
+                        class="us-mv-thumb t-bg-{moveSlug}"
+                        role="img"
+                        aria-label={mCat !== null && CAT_LBL[mCat]
+                          ? `${TYPES[item.typeIds?.[0] ?? 0]} · ${CAT_LBL[mCat]}`
+                          : TYPES[item.typeIds?.[0] ?? 0]}
+                        title={mCat !== null && CAT_LBL[mCat]
+                          ? `${TYPES[item.typeIds?.[0] ?? 0]} · ${CAT_LBL[mCat]}`
+                          : TYPES[item.typeIds?.[0] ?? 0]}
+                      >
+                        <span
+                          class={[MOVE_CAT_ICON[mCat ?? 1] || 'icon-[lucide--sparkles]', 'size-3.5 text-white']}
+                          aria-hidden="true"
+                        ></span>
+                      </i>
+                    {:else}
+                      <svg class="ui-ic size-4 text-current!" aria-hidden="true">
+                        <use href="#ic-{item.iconId || 'book'}" />
+                      </svg>
+                    {/if}
+                  </div>
 
-                <div class="us-main flex-auto min-w-0 flex flex-col gap-0.5">
-                  <div class="us-title-line">
-                    <span
-                      class="us-title text-[13px] font-extrabold text-slate-900 whitespace-nowrap overflow-hidden text-ellipsis"
-                    >
-                      {#each highlightSegments(item.title, searchResult.tokens) as seg, segmentIndex (segmentIndex)}
-                        {#if seg.hit}<mark
-                            class="us-hi [background:rgba(250,_204,_21,_0.36)] [color:inherit] rounded-[3px] py-0 px-px"
-                          >
+                  <div class="us-main flex-auto min-w-0 flex flex-col gap-0.5">
+                    <div class="us-title-line">
+                      <span
+                        class="us-title text-sm font-extrabold text-foreground whitespace-nowrap overflow-hidden text-ellipsis"
+                      >
+                        {#each highlightSegments(item.title, searchResult.tokens) as seg, segmentIndex (`${segmentIndex}-${seg.text}`)}
+                          {#if seg.hit}<mark class="us-hi bg-primary/25 text-inherit rounded-sm py-0 px-px">
+                              {seg.text}
+                            </mark>{:else}{seg.text}{/if}
+                        {/each}
+                      </span>
+                      {#if done}
+                        <span class="us-done-chk" title="Completed / Caught">✓</span>
+                      {/if}
+                      {#if item.cat === 'pokemon' && item.typeIds?.length}
+                        <span class="us-types-inline inline-flex items-center gap-[3px] shrink-0">
+                          {#each item.typeIds as ti (ti)}
+                            {#if TYPES[ti]}
+                              <i
+                                class="t-img-sm t-bg-{TYPES[ti]?.toLowerCase()}"
+                                role="img"
+                                aria-label={TYPES[ti]}
+                                title={TYPES[ti]}
+                              ></i>
+                            {/if}
+                          {/each}
+                        </span>
+                      {:else if item.cat === 'move' && item.moveCat != null && CAT_LBL[item.moveCat]}
+                        <i
+                          class="cat-img-sm cat-bg-{item.moveCat}"
+                          role="img"
+                          aria-label={CAT_LBL[item.moveCat]}
+                          title={CAT_LBL[item.moveCat]}
+                        ></i>
+                      {/if}
+                    </div>
+                    <div class="us-sub">
+                      {#each highlightSegments(item.subtitle, searchResult.tokens) as seg, segmentIndex (`${segmentIndex}-${seg.text}`)}
+                        {#if seg.hit}<mark class="us-hi bg-primary/25 text-inherit rounded-sm py-0 px-px">
                             {seg.text}
                           </mark>{:else}{seg.text}{/if}
                       {/each}
-                    </span>
-                    {#if done}
-                      <span class="us-done-chk" title="Completed / Caught">✓</span>
-                    {/if}
-                    {#if item.cat === 'pokemon' && item.typeIds?.length}
-                      <span class="us-types-inline inline-flex items-center gap-[3px] shrink-0">
-                        {#each item.typeIds as ti, typeIndex (typeIndex)}
-                          {#if TYPES[ti]}
-                            <i
-                              class="t-img-sm t-bg-{TYPES[ti]?.toLowerCase()}"
-                              role="img"
-                              aria-label={TYPES[ti]}
-                              title={TYPES[ti]}
-                            ></i>
-                          {/if}
-                        {/each}
-                      </span>
-                    {:else if item.cat === 'move' && item.moveCat != null && CAT_LBL[item.moveCat]}
+                    </div>
+                  </div>
+
+                  <div class="us-right">
+                    {#if item.cat === 'move' && moveSlug}
                       <i
-                        class="cat-img-sm cat-bg-{item.moveCat}"
+                        class="t-img t-bg-{moveSlug}"
                         role="img"
-                        aria-label={CAT_LBL[item.moveCat]}
-                        title={CAT_LBL[item.moveCat]}
+                        aria-label={TYPES[item.typeIds?.[0] ?? 0]}
+                        title={TYPES[item.typeIds?.[0] ?? 0]}
                       ></i>
                     {/if}
-                  </div>
-                  <div class="us-sub">
-                    {#each highlightSegments(item.subtitle, searchResult.tokens) as seg, segmentIndex (segmentIndex)}
-                      {#if seg.hit}<mark
-                          class="us-hi [background:rgba(250,_204,_21,_0.36)] [color:inherit] rounded-[3px] py-0 px-px"
-                        >
-                          {seg.text}
-                        </mark>{:else}{seg.text}{/if}
-                    {/each}
+                    {#if item.badge && !moveBadgeIsType(item)}
+                      <Badge
+                        variant="outline"
+                        class={[
+                          'us-badge inline-flex h-5 items-center rounded-[4px] border border-border bg-[var(--surface-elevated)] px-1.5 font-mono text-[9.5px] font-bold uppercase tracking-[0.04em] whitespace-nowrap text-muted-foreground',
+                          isActive && 'border-primary/40! text-foreground!',
+                        ]}
+                      >
+                        {item.badge}
+                      </Badge>
+                    {/if}
+                    <span
+                      class="us-cat-tag text-2xs font-extrabold uppercase tracking-wider text-muted-foreground min-w-12 text-right"
+                    >
+                      {catLabel(item.cat)}
+                    </span>
                   </div>
                 </div>
-
-                <div class="us-right">
-                  {#if item.mapZid}
-                    <Button
-                      variant="ghost"
-                      size="auto"
-                      type="button"
-                      class="us-sub-act h-[21px] py-0 px-[7px] rounded-[6px] [border:1px_solid_#cbd5e1] bg-white text-slate-700 [font-family:inherit] text-[10px] font-extrabold cursor-pointer whitespace-nowrap [transition:background_0.12s,_border-color_0.12s,_color_0.12s]"
-                      title="Open 3D Route Map"
-                      onclick={(e) => openMap3d(item.mapZid!, item, e)}
-                    >
-                      3D Map
-                    </Button>
-                  {:else if item.cat === 'trainer' && item.action.anchor}
-                    <Button
-                      variant="ghost"
-                      size="auto"
-                      type="button"
-                      class="us-sub-act h-[21px] py-0 px-[7px] rounded-[6px] [border:1px_solid_#cbd5e1] bg-white text-slate-700 [font-family:inherit] text-[10px] font-extrabold cursor-pointer whitespace-nowrap [transition:background_0.12s,_border-color_0.12s,_color_0.12s]"
-                      title="Jump to battle in Walkthrough"
-                      onclick={(e) => jumpToTrainerWalkthrough(item.action.anchor!, item, e)}
-                    >
-                      Guide
-                    </Button>
-                  {/if}
-                  {#if item.badge}
-                    <Badge variant="outline" class="us-badge tone-{item.badgeTone || 'default'}">{item.badge}</Badge>
-                  {/if}
-                  <span
-                    class="us-cat-tag text-[9.5px] font-extrabold uppercase tracking-[0.04em] text-slate-400 min-w-12 text-right"
+                {#if item.mapZid}
+                  <Button
+                    variant="ghost"
+                    size="auto"
+                    type="button"
+                    class="us-sub-act h-6 py-0 px-2 rounded-[4px] border border-border bg-surface-elevated text-foreground font-sans text-[11px] font-semibold cursor-pointer whitespace-nowrap transition-colors"
+                    title="Open 3D Route Map"
+                    onclick={(e) => openMap3d(item.mapZid!, item, e)}
                   >
-                    {CAT_LABELS_SHORT[item.cat]}
-                  </span>
-                </div>
+                    3D Map
+                  </Button>
+                {:else if item.cat === 'trainer' && item.action.anchor}
+                  <Button
+                    variant="ghost"
+                    size="auto"
+                    type="button"
+                    class="us-sub-act h-6 py-0 px-2 rounded-[4px] border border-border bg-surface-elevated text-foreground font-sans text-[11px] font-semibold cursor-pointer whitespace-nowrap transition-colors"
+                    title="Jump to battle in Walkthrough"
+                    onclick={(e) => jumpToTrainerWalkthrough(item.action.anchor!, item, e)}
+                  >
+                    {t('search.cat.section', 'Guide')}
+                  </Button>
+                {/if}
               </div>
             {/each}
           </div>
@@ -863,9 +1020,19 @@
               {t('search.clear', 'Clear')}
             </Button>
           </div>
-          <div class="us-list flex flex-col gap-0.5">
+        {/if}
+        <div
+          id="guide-results"
+          role="listbox"
+          tabindex="-1"
+          aria-label={t('search.title', 'Universal Guide Search')}
+          class="us-list flex flex-col gap-0"
+        >
+          {#if recent.length > 0}
             {#each recent as item, idx (item.uid)}
               {@const isActive = idx === activeIdx}
+              {@const moveSlug = moveTypeSlug(item)}
+              {@const mCat = resolveMoveCat(item)}
               <!-- svelte-ignore a11y_click_events_have_key_events -->
               <div
                 role="option"
@@ -873,13 +1040,24 @@
                 tabindex="-1"
                 aria-selected={isActive}
                 data-us-idx={idx}
-                class={['us-row', { 'is-active': isActive }]}
+                class={['us-row', isActive && 'is-active bg-[var(--surface-elevated)]!']}
                 onpointerenter={(e) => {
                   if (e.pointerType !== 'touch') activeIdx = idx;
                 }}
                 onclick={() => executeItem(item)}
               >
-                <div class="us-thumb is-{item.cat}">
+                <div
+                  class={[
+                    'us-thumb flex shrink-0 items-center justify-center overflow-hidden text-muted-foreground transition-colors',
+                    (item.monSprite && MON_IMG[item.monSprite]) ||
+                    (item.trSprite && TR_SPR_IMG[item.trSprite]) ||
+                    (item.itemIcon && ITEM_ICONS[item.itemIcon]) ||
+                    (item.cat === 'move' && moveSlug)
+                      ? 'size-8 rounded-[4px] border border-border bg-background'
+                      : 'is-icon-only size-5 border-0 bg-transparent rounded-none',
+                    isActive && 'text-foreground!',
+                  ]}
+                >
                   {#if item.monSprite && MON_IMG[item.monSprite]}
                     <img src={MON_IMG[item.monSprite]} alt="" width="34" height="34" decoding="async" />
                   {:else if item.trSprite && TR_SPR_IMG[item.trSprite]}
@@ -893,49 +1071,78 @@
                       class="us-item-img"
                       decoding="async"
                     />
-                  {:else if item.cat === 'move' && item.typeIds?.[0] != null && TYPES[item.typeIds[0]]}
+                  {:else if item.cat === 'move' && moveSlug}
                     <i
-                      class="size-7 t-bg-{TYPES[item.typeIds[0]]?.toLowerCase()}"
+                      class="us-mv-thumb t-bg-{moveSlug}"
                       role="img"
-                      aria-label={TYPES[item.typeIds[0]]}
-                      title={TYPES[item.typeIds[0]]}
-                    ></i>
+                      aria-label={mCat !== null && CAT_LBL[mCat]
+                        ? `${TYPES[item.typeIds?.[0] ?? 0]} · ${CAT_LBL[mCat]}`
+                        : TYPES[item.typeIds?.[0] ?? 0]}
+                      title={mCat !== null && CAT_LBL[mCat]
+                        ? `${TYPES[item.typeIds?.[0] ?? 0]} · ${CAT_LBL[mCat]}`
+                        : TYPES[item.typeIds?.[0] ?? 0]}
+                    >
+                      <span
+                        class={[MOVE_CAT_ICON[mCat ?? 1] || 'icon-[lucide--sparkles]', 'size-3.5 text-white']}
+                        aria-hidden="true"
+                      ></span>
+                    </i>
                   {:else}
-                    <svg class="ui-ic" aria-hidden="true"><use href="#ic-{item.iconId || 'book'}" /></svg>
+                    <svg class="ui-ic size-4 text-current!" aria-hidden="true">
+                      <use href="#ic-{item.iconId || 'book'}" />
+                    </svg>
                   {/if}
                 </div>
                 <div class="us-main flex-auto min-w-0 flex flex-col gap-0.5">
                   <div class="us-title-line">
                     <span
-                      class="us-title text-[13px] font-extrabold text-slate-900 whitespace-nowrap overflow-hidden text-ellipsis"
+                      class="us-title text-sm font-extrabold text-foreground whitespace-nowrap overflow-hidden text-ellipsis"
                     >
                       {item.title}
                     </span>
+                    {#if item.cat === 'move' && mCat !== null && CAT_LBL[mCat]}
+                      <i class="cat-img-sm cat-bg-{mCat}" role="img" aria-label={CAT_LBL[mCat]} title={CAT_LBL[mCat]}
+                      ></i>
+                    {/if}
                   </div>
                   <div class="us-sub">{item.subtitle}</div>
                 </div>
                 <div class="us-right">
-                  {#if item.badge}
-                    <Badge variant="outline" class="us-badge tone-{item.badgeTone || 'default'}">{item.badge}</Badge>
+                  {#if item.cat === 'move' && moveSlug}
+                    <i
+                      class="t-img t-bg-{moveSlug}"
+                      role="img"
+                      aria-label={TYPES[item.typeIds?.[0] ?? 0]}
+                      title={TYPES[item.typeIds?.[0] ?? 0]}
+                    ></i>
+                  {/if}
+                  {#if item.badge && !moveBadgeIsType(item)}
+                    <Badge
+                      variant="outline"
+                      class={[
+                        'us-badge inline-flex h-5 items-center rounded-[4px] border border-border bg-[var(--surface-elevated)] px-1.5 font-mono text-[9.5px] font-bold uppercase tracking-[0.04em] whitespace-nowrap text-muted-foreground',
+                        isActive && 'border-primary/40! text-foreground!',
+                      ]}
+                    >
+                      {item.badge}
+                    </Badge>
                   {/if}
                   <span
-                    class="us-cat-tag text-[9.5px] font-extrabold uppercase tracking-[0.04em] text-slate-400 min-w-12 text-right"
+                    class="us-cat-tag text-[9.5px] font-extrabold uppercase tracking-[0.04em] text-muted-foreground min-w-12 text-right"
                   >
-                    {CAT_LABELS_SHORT[item.cat]}
+                    {catLabel(item.cat)}
                   </span>
                 </div>
               </div>
             {/each}
-          </div>
-        {/if}
+          {/if}
 
-        <div class="us-sec-hdr">
-          <span>{t('search.quickJumps', 'Quick Jumps')}</span>
-          <span class="us-prefix-note font-bold normal-case tracking-[0] opacity-85">
-            {_builtIndex.length.toLocaleString()} indexed entries
-          </span>
-        </div>
-        <div class="us-list flex flex-col gap-0.5">
+          <div class="us-sec-hdr" role="presentation">
+            <span>{t('search.quickJumps', 'Quick Jumps')}</span>
+            <span class="us-prefix-note font-bold normal-case tracking-[0] opacity-85">
+              {_builtIndex.length.toLocaleString()} indexed entries
+            </span>
+          </div>
           {#each visibleList.slice(recent.length) as item, relIdx (item.uid)}
             {@const idx = recent.length + relIdx}
             {@const isActive = idx === activeIdx}
@@ -946,19 +1153,26 @@
               tabindex="-1"
               aria-selected={isActive}
               data-us-idx={idx}
-              class={['us-row', { 'is-active': isActive }]}
-              onmouseenter={() => {
-                activeIdx = idx;
+              class={['us-row', isActive && 'is-active bg-[var(--surface-elevated)]!']}
+              onpointerenter={(e) => {
+                if (e.pointerType !== 'touch') activeIdx = idx;
               }}
               onclick={() => executeItem(item)}
             >
-              <div class="us-thumb is-{item.cat}">
-                <svg class="ui-ic" aria-hidden="true"><use href="#ic-{item.iconId || 'book'}" /></svg>
+              <div
+                class={[
+                  'us-thumb is-icon-only flex size-5 shrink-0 items-center justify-center border-0 bg-transparent text-muted-foreground transition-colors',
+                  isActive && 'text-foreground!',
+                ]}
+              >
+                <svg class="ui-ic size-4 text-current!" aria-hidden="true">
+                  <use href="#ic-{item.iconId || 'book'}" />
+                </svg>
               </div>
               <div class="us-main flex-auto min-w-0 flex flex-col gap-0.5">
                 <div class="us-title-line">
                   <span
-                    class="us-title text-[13px] font-extrabold text-slate-900 whitespace-nowrap overflow-hidden text-ellipsis"
+                    class="us-title text-[13px] font-semibold text-foreground whitespace-nowrap overflow-hidden text-ellipsis"
                   >
                     {item.title}
                   </span>
@@ -967,7 +1181,15 @@
               </div>
               <div class="us-right">
                 {#if item.badge}
-                  <Badge variant="outline" class="us-badge tone-{item.badgeTone || 'default'}">{item.badge}</Badge>
+                  <Badge
+                    variant="outline"
+                    class={[
+                      'us-badge inline-flex h-5 items-center rounded-[3px] border border-border bg-[var(--surface-elevated)] px-1.5 font-mono text-[9.5px] font-bold uppercase tracking-[0.06em] whitespace-nowrap text-muted-foreground',
+                      isActive && 'text-foreground!',
+                    ]}
+                  >
+                    {item.badge}
+                  </Badge>
                 {/if}
               </div>
             </div>
@@ -977,7 +1199,7 @@
     </div>
 
     <div
-      class="us-foot flex items-center justify-between gap-2.5 py-2 px-3.5 [border-top:1px_solid_#e2e8f0] bg-slate-50 text-[10.5px] text-slate-500 shrink-0"
+      class="us-foot flex items-center justify-between gap-2.5 py-2 px-3.5 border-t border-border bg-background text-2xs text-muted-foreground shrink-0"
     >
       <div class="us-foot-keys">
         <span><Kbd>↑</Kbd><Kbd>↓</Kbd> Navigate</span>
@@ -992,3 +1214,33 @@
     </div>
   </Dialog.Content>
 </Dialog.Root>
+
+<style>
+  :global(.us-modal) {
+    border-radius: var(--radius-modal, 8px) !important;
+    border: 1px solid var(--border) !important;
+    background: var(--card) !important;
+    box-shadow: var(--shadow-modal) !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+
+  :global(.us-modal:focus) {
+    outline: none !important;
+    box-shadow: var(--shadow-modal) !important;
+  }
+
+  :global(.us-modal .us-esc-btn:focus:not(:focus-visible)),
+  :global(.us-modal .us-clear-btn:focus:not(:focus-visible)),
+  :global(.us-modal .us-cat-pill:focus:not(:focus-visible)),
+  :global(.us-modal .us-sub-act:focus:not(:focus-visible)) {
+    outline: none !important;
+    box-shadow: none !important;
+  }
+
+  @media (max-width: 720px) {
+    :global(.us-modal) {
+      border-radius: 0 !important;
+    }
+  }
+</style>

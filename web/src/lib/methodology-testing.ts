@@ -190,7 +190,7 @@ export const trials: [string, string, string][] = [
   ],
   [
     'Can you afford the journey in every season?',
-    'Carry the wallet, used pickups, reusable machines and levels already earned from fight to fight. Run the two Johto paths together, keeping Falkner → Bugsy → Whitney and Pryce → Clair in order. There are ten ways to interleave them. Include or skip optional fights and repeat in four seasons for 80 campaign runs.',
+    'Carry the wallet, used pickups, reusable machines and levels already earned from fight to fight. Run the two Johto paths together, keeping Falkner, Bugsy, Whitney and Pryce, Clair in order. There are ten ways to interleave them. Include or skip optional fights and repeat in four seasons for 80 campaign runs.',
     'We allow an average of 20 levels earned in battle per planned team slot over the journey. We also check for spikes. Add the extra levels across the team at one stop. The ceiling is 155, with tighter regression limits of 110 for Will and 60 for Red. These are totals across teammates, never an individual level cap.',
   ],
   [

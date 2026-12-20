@@ -22,12 +22,20 @@ export function warpLabel(label: string): string {
   return arrow + (destinations.get(destination) ?? destination);
 }
 
-// The exported arrow prefix often means "go to", even on westbound gates.
-// Use the real warp tile, independent of the collision-adjusted marker.
+// The exported "→" prefix often means "go to", even on westbound gates, and
+// interior "← Exit (...)" labels use ← as a generic return arrow across all doorway sides.
+// Use explicit compass arrows (↑, ↓, non-Exit ←) when present, otherwise use the real warp tile edge.
 export function warpAngle(x: number, y: number, label = ''): number {
-  // Explicit north/south exits can sit closer to a side edge than the top or bottom.
-  if (label.startsWith('↑')) return -90;
-  if (label.startsWith('↓')) return 90;
+  // Explicit north/south/west exits can sit closer to a perpendicular edge than their travel direction.
+  if (label.startsWith('↑')) {
+    return -90;
+  }
+  if (label.startsWith('↓')) {
+    return 90;
+  }
+  if (/^\u2190/u.test(label) && !/^\u2190\s*Exit\b/i.test(label)) {
+    return 180;
+  }
 
   if (Math.abs(x - 50) > Math.abs(y - 50)) {
     return x < 50 ? 180 : 0;

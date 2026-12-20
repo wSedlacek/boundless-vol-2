@@ -1,13 +1,15 @@
 // Run from web/ with Bun. Use the same lookup order as the live DOM translator.
 import { writeFileSync, readdirSync, readFileSync } from 'node:fs';
-import { transform_svelte_effect } from 'svelte-effect-runtime/runtime/transform';
+import { join } from 'node:path';
 import { parse } from 'svelte/compiler';
 import ts from 'typescript';
 import { DICT, SUPPORTED_LANGS } from '../src/lib/i18n';
-import { PHRASE_DICT } from '../src/lib/i18n-dict';
-import { lookupSingleTerm, registerStaticLangPack, shouldSkipText } from '../src/lib/i18n-content';
+import { PHRASE_DICT, translatePattern } from '../src/lib/i18n-dict';
+import { lookupSingleTerm, registerPhraseDict, registerStaticLangPack, shouldSkipText } from '../src/lib/i18n-content';
 
-const [, , input, output] = process.argv;
+registerPhraseDict({ PHRASE_DICT, translatePattern });
+
+const [, , input, output, rootDir = '.'] = process.argv;
 if (!input || !output) {
   throw new Error('Expected localization input and output paths');
 }
@@ -31,9 +33,44 @@ const skip = new Set([
 const keys = new Set<string>();
 const directCall = /^(confirm|alert|prompt|toast|notify|Error|setCustomValidity)$/;
 
-function scan(path: string) {
-  const source = readFileSync(path, 'utf8');
-  const raw = source.includes('<script lang="ts" effect>') ? transform_svelte_effect(source, path).code : source;
+interface SvelteAstNode {
+  readonly type?: string;
+  readonly start?: number;
+  readonly end?: number;
+  readonly data?: string;
+  readonly name?: string;
+  readonly value?: string | number | boolean | bigint | RegExp | SvelteAstNode | readonly SvelteAstNode[] | null;
+  readonly callee?: SvelteAstNode;
+  readonly property?: SvelteAstNode;
+  readonly arguments?: readonly SvelteAstNode[];
+  readonly attributes?: readonly SvelteAstNode[];
+  readonly fragment?: SvelteAstNode;
+  readonly expression?: SvelteAstNode;
+  readonly consequent?: SvelteAstNode;
+  readonly alternate?: SvelteAstNode;
+}
+
+function isNodeList(value: SvelteAstNode | readonly SvelteAstNode[]): value is readonly SvelteAstNode[] {
+  return Array.isArray(value);
+}
+
+function isAstNode(value: SvelteAstNode['value']): value is SvelteAstNode {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
+function firstTextPart(attr: SvelteAstNode): { readonly data: string; readonly start: number } | null {
+  if (attr.type !== 'Attribute' || !Array.isArray(attr.value)) {
+    return null;
+  }
+  const first = attr.value[0];
+  if (first && first.type === 'Text' && typeof first.data === 'string' && typeof first.start === 'number') {
+    return { data: first.data, start: first.start };
+  }
+  return null;
+}
+
+function scan(relPath: string) {
+  const raw = readFileSync(join(rootDir, relPath), 'utf8');
 
   function add(value: string, pos: number, direct = false) {
     const text = value.trim().replaceAll(/\s+/g, ' ');
@@ -42,17 +79,17 @@ function scan(path: string) {
       return;
     }
 
-    const origin = `${(direct ? 'direct/' : '') + path}:${raw.slice(0, pos).split('\n').length}`;
+    const origin = `${(direct ? 'direct/' : '') + relPath}:${raw.slice(0, pos).split('\n').length}`;
     (sources[text] ??= []).push(origin);
   }
 
   function script(code: string, offset: number) {
-    const file = ts.createSourceFile(`${path}.ts`, code, ts.ScriptTarget.Latest, true);
+    const file = ts.createSourceFile(`${relPath}.ts`, code, ts.ScriptTarget.Latest, true);
 
     function visit(node: ts.Node) {
       if (ts.isCallExpression(node) || ts.isNewExpression(node)) {
         const arg = node.arguments?.[0];
-        const name = node.expression.getText(file).split('.').pop()!;
+        const name = node.expression.getText(file).split('.').pop() ?? '';
 
         if (arg && ts.isStringLiteralLike(arg)) {
           if (name === 't') {
@@ -71,13 +108,13 @@ function scan(path: string) {
     visit(file);
   }
 
-  if (!path.endsWith('.svelte')) {
+  if (!relPath.endsWith('.svelte')) {
     script(raw, 0);
 
     return;
   }
 
-  const root = parse(raw, { modern: true, filename: path });
+  const root = parse(raw, { modern: true, filename: relPath });
 
   for (const block of [root.instance, root.module]) {
     if (!block) {
@@ -89,22 +126,32 @@ function scan(path: string) {
     script(raw.slice(start, end), start);
   }
 
-  function walk(n: any) {
+  function walk(n: SvelteAstNode | readonly SvelteAstNode[] | null | undefined) {
     if (!n || typeof n !== 'object') {
       return;
     }
 
-    if (n.type === 'Text') {
-      add(n.data, n.start);
+    if (isNodeList(n)) {
+      for (const item of n) {
+        walk(item);
+      }
 
       return;
     }
 
-    if (n.type === 'CallExpression' || n.type === 'NewExpression') {
-      const name = n.callee.name ?? n.callee.property?.name;
-      const arg = n.arguments[0];
+    const node: SvelteAstNode = n;
 
-      if (typeof arg?.value === 'string') {
+    if (node.type === 'Text' && typeof node.data === 'string' && typeof node.start === 'number') {
+      add(node.data, node.start);
+
+      return;
+    }
+
+    if (node.type === 'CallExpression' || node.type === 'NewExpression') {
+      const name = node.callee?.name ?? node.callee?.property?.name;
+      const arg = node.arguments?.[0];
+
+      if (name && arg && typeof arg.value === 'string' && typeof arg.start === 'number') {
         if (name === 't') {
           keys.add(arg.value);
         }
@@ -115,63 +162,74 @@ function scan(path: string) {
       }
     }
 
-    if (n.type === 'Attribute') {
-      const value = n.value?.[0];
+    if (node.type === 'Attribute' && typeof node.name === 'string') {
+      const firstText = firstTextPart(node);
 
-      if (n.name === 'data-i18n' && value?.data) {
-        keys.add(value.data);
+      if (node.name === 'data-i18n' && firstText) {
+        keys.add(firstText.data);
       }
 
-      if (attrs.has(n.name) && value?.type === 'Text') {
-        add(value.data, value.start);
+      if (attrs.has(node.name) && firstText) {
+        add(firstText.data, firstText.start);
       }
 
-      for (const part of Array.isArray(n.value) ? n.value : [n.value]) {
-        if (part?.type === 'ExpressionTag') {
-          walk(attrs.has(n.name) ? part : part.expression);
+      const parts = Array.isArray(node.value) ? node.value : isAstNode(node.value) ? [node.value] : [];
+      for (const part of parts) {
+        if (part.type === 'ExpressionTag') {
+          walk(attrs.has(node.name) ? part : part.expression);
         }
       }
 
       return;
     }
 
-    if (n.type === 'RegularElement') {
+    if (node.type === 'RegularElement' && typeof node.name === 'string') {
+      const elAttrs = node.attributes ?? [];
       if (
-        n.attributes.some(
-          (a: any) =>
-            a.name === 'data-no-translate' || (a.name === 'class' && /\b(no-i18n|qx-lang)\b/.test(a.value?.[0]?.data)),
-        )
+        elAttrs.some((a) => {
+          if (a.type !== 'Attribute') {
+            return false;
+          }
+          if (a.name === 'data-no-translate') {
+            return true;
+          }
+          if (a.name !== 'class') {
+            return false;
+          }
+          const cls = firstTextPart(a);
+          return cls !== null && /\b(no-i18n|qx-lang)\b/.test(cls.data);
+        })
       ) {
         return;
       }
 
-      n.attributes.forEach(walk);
+      elAttrs.forEach(walk);
 
-      if (!skip.has(n.name) && !n.attributes.some((a: any) => a.name === 'data-i18n')) {
-        walk(n.fragment);
+      if (!skip.has(node.name) && !elAttrs.some((a) => a.type === 'Attribute' && a.name === 'data-i18n')) {
+        walk(node.fragment);
       }
 
       return;
     }
 
-    if (n.type === 'ExpressionTag') {
-      function literal(e: any) {
-        if (e.type === 'Literal' && typeof e.value === 'string') {
+    if (node.type === 'ExpressionTag' && node.expression) {
+      function literal(e: SvelteAstNode) {
+        if (e.type === 'Literal' && typeof e.value === 'string' && typeof e.start === 'number') {
           add(e.value, e.start);
         }
 
-        if (e.type === 'ConditionalExpression' && e.consequent.callee?.name !== 't') {
+        if (e.type === 'ConditionalExpression' && e.consequent && e.alternate && e.consequent.callee?.name !== 't') {
           literal(e.consequent);
           literal(e.alternate);
         }
       }
 
-      literal(n.expression);
+      literal(node.expression);
     }
 
-    for (const [key, child] of Object.entries(n)) {
-      if (key !== 'loc' && key !== 'metadata') {
-        walk(child);
+    for (const [key, child] of Object.entries(node)) {
+      if (key !== 'loc' && key !== 'metadata' && typeof child === 'object' && child !== null) {
+        walk(child as SvelteAstNode | readonly SvelteAstNode[]);
       }
     }
   }
@@ -180,15 +238,17 @@ function scan(path: string) {
 }
 
 function directory(dir: string) {
-  for (const f of readdirSync(dir, { withFileTypes: true }).sort((a, b) => a.name.localeCompare(b.name))) {
-    const path = `${dir}/${f.name}`;
+  for (const f of readdirSync(join(rootDir, dir), { withFileTypes: true }).sort((a, b) =>
+    a.name.localeCompare(b.name),
+  )) {
+    const relPath = `${dir}/${f.name}`;
 
     if (f.isDirectory()) {
       if (f.name !== 'generated') {
-        directory(path);
+        directory(relPath);
       }
-    } else if (/\.(svelte|ts|js)$/.test(path)) {
-      scan(path);
+    } else if (/\.(svelte|ts|js)$/.test(relPath)) {
+      scan(relPath);
     }
   }
 }
@@ -197,7 +257,7 @@ directory('src');
 
 for (const key of keys) {
   if (!Object.hasOwn(DICT, key)) {
-    throw Error('Unknown t() key ' + key);
+    throw new Error('Unknown t() key ' + key);
   }
 }
 
@@ -215,15 +275,15 @@ for (const { code } of SUPPORTED_LANGS) {
     }
   }
 
-  const pack = JSON.parse(readFileSync(`public/i18n/${code}.json`, 'utf8'));
+  const pack = JSON.parse(readFileSync(join(rootDir, `public/i18n/${code}.json`), 'utf8'));
 
   if (!pack || typeof pack !== 'object' || Array.isArray(pack)) {
-    throw Error(code + ': invalid pack');
+    throw new Error(code + ': invalid pack');
   }
 
   for (const [key, value] of Object.entries(pack)) {
     if (!key.trim() || typeof value !== 'string' || !value.trim()) {
-      throw Error(code + ': invalid entry ' + key);
+      throw new Error(code + ': invalid entry ' + key);
     }
   }
 

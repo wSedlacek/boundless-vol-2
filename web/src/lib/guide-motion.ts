@@ -1,8 +1,17 @@
-import { animate } from 'svelte-motion';
 import { prefersReducedMotion } from 'svelte/motion';
 import type { Attachment } from 'svelte/attachments';
 
-/** A single motion clock keeps the two bearings in phase across pauses. */
+const SPRING_STIFFNESS = 220;
+const SPRING_DAMPING = 28;
+const SPRING_MASS = 0.7;
+const SPRING_EPSILON = 0.05;
+const SPRING_MAX_DT = 0.05;
+const SPRING_STEP = 1 / 120;
+
+/**
+ * Compositor-only cover compass motion (CSS @keyframes in tailwind/motion.ts).
+ * JS only toggles pause state when scrolled offscreen or when the tab is hidden.
+ */
 export const animateCompass: Attachment<HTMLElement> = (cover) => {
   const orbit = cover.querySelector<SVGGElement>('[data-orbit]');
   const bearing = cover.querySelector<SVGGElement>('[data-bearing]');
@@ -11,38 +20,23 @@ export const animateCompass: Attachment<HTMLElement> = (cover) => {
   }
 
   let visible = false;
-  let phase = 0;
-  let clock: { stop: () => void } | undefined;
+  cover.classList.add('is-compass-active', 'is-compass-paused');
+
   const sync = (): void => {
-    if (!visible || document.hidden) {
-      clock?.stop();
-      clock = undefined;
-      return;
-    }
-    if (clock) return;
-    clock = animate(phase, phase + 360, {
-      type: 'tween',
-      duration: 28,
-      ease: 'linear',
-      repeat: Infinity,
-      onUpdate: (angle) => {
-        phase = angle % 360;
-        // The SVG viewBox is centered on (0, 0). Rotate around that point.
-        orbit.setAttribute('transform', `rotate(${phase})`);
-        bearing.setAttribute('transform', `rotate(${18 * Math.sin((phase * Math.PI) / 90)})`);
-      },
-    });
+    cover.classList.toggle('is-compass-paused', !visible || document.hidden);
   };
+
   const observer = new IntersectionObserver(([entry]) => {
     visible = Boolean(entry?.isIntersecting);
     sync();
   });
   observer.observe(cover);
   document.addEventListener('visibilitychange', sync);
+
   return () => {
-    clock?.stop();
     observer.disconnect();
     document.removeEventListener('visibilitychange', sync);
+    cover.classList.remove('is-compass-active', 'is-compass-paused');
   };
 };
 
@@ -55,19 +49,49 @@ export const scrollBehavior = (): ScrollBehavior => {
 };
 
 export const tweenProgress = (from: number, target: number, paint: (percent: number) => void): (() => void) => {
-  if (prefersReducedMotion.current || from === target) {
+  if (prefersReducedMotion.current || from === target || typeof requestAnimationFrame === 'undefined') {
     paint(target);
 
     return () => {};
   }
 
-  const animation = animate(from, target, {
-    type: 'spring',
-    stiffness: 220,
-    damping: 28,
-    mass: 0.7,
-    onUpdate: paint,
-  });
+  let position = from;
+  let velocity = 0;
+  let lastTime = 0;
+  let rafId = 0;
+  let stopped = false;
 
-  return () => animation.stop();
+  const tick = (now: number): void => {
+    if (stopped) {
+      return;
+    }
+
+    let dt = lastTime ? Math.min((now - lastTime) / 1000, SPRING_MAX_DT) : 1 / 60;
+    lastTime = now;
+
+    while (dt > 0) {
+      const h = Math.min(dt, SPRING_STEP);
+      const acceleration = (-SPRING_STIFFNESS * (position - target) - SPRING_DAMPING * velocity) / SPRING_MASS;
+      velocity += acceleration * h;
+      position += velocity * h;
+      dt -= h;
+    }
+
+    if (Math.abs(target - position) < SPRING_EPSILON && Math.abs(velocity) < SPRING_EPSILON) {
+      position = target;
+      stopped = true;
+      paint(target);
+      return;
+    }
+
+    paint(position);
+    rafId = requestAnimationFrame(tick);
+  };
+
+  rafId = requestAnimationFrame(tick);
+
+  return () => {
+    stopped = true;
+    cancelAnimationFrame(rafId);
+  };
 };

@@ -9,6 +9,7 @@ import {
   TRADE_WHERE_MAP,
   whereMapAttr,
 } from '../src/lib/where-map';
+import { readGuideEngineSource } from './fixtures';
 
 describe('where-map links', () => {
   test('all 20 grotto cards point back to their own atlas entrance', () => {
@@ -42,7 +43,7 @@ describe('where-map links', () => {
   });
 
   test('guide-engine wires click + upgrade paths', () => {
-    const src = readFileSync(resolve(import.meta.dirname, '../src/lib/guide-engine.js'), 'utf8');
+    const src = readGuideEngineSource();
     expect(src).toContain('upgradeWhereMapLinks');
     expect(src).toContain('data-where-map');
     expect(src).toContain('openWhereMapTarget');

@@ -4,13 +4,17 @@ import { resolve } from 'node:path';
 import {
   isGuideScrollAnchor,
   isNonGuidePath,
+  isProgrammaticNav,
   parseLocation,
   pathForRoute,
+  registerNavigator,
   routeFromLegacyHash,
   routeFromViewTarget,
   routeToViewTarget,
+  writeRoute,
 } from '../src/lib/router';
 import { DEFAULT_REF_PAGE_ID, pathForToolPage, TOOL_PAGES } from '../src/lib/page-routes';
+import { readGuideEngineSource } from './fixtures';
 
 describe('router: pathname routes', () => {
   test('pathForRoute maps each view to a stable pathname', () => {
@@ -59,7 +63,7 @@ describe('router: pathname routes', () => {
     const src = readFileSync(resolve(import.meta.dirname, '../src/lib/router.ts'), 'utf8');
     expect(src).toContain('opts.viewTransition ?? false');
     // Guide-engine must not nest a second VT when syncing the URL after paint.
-    const engine = readFileSync(resolve(import.meta.dirname, '../src/lib/guide-engine.js'), 'utf8');
+    const engine = readGuideEngineSource();
     expect(engine).toContain('viewTransition: false');
     expect(engine).not.toContain('_viewPaintVt');
     expect(engine).not.toContain('revealRoute(destination)');
@@ -161,5 +165,65 @@ describe('router: pathname routes', () => {
     expect(routeFromViewTarget('map')).toEqual({ view: 'map' });
     expect(routeFromLegacyHash('world-map')).toEqual({ view: 'map' });
     expect(isNonGuidePath('/map')).toBe(true);
+  });
+
+  test('overlapping writeRoute calls keep isProgrammaticNav true until all finish', async () => {
+    const origLocation = Object.getOwnPropertyDescriptor(globalThis, 'location');
+    const origRaf = globalThis.requestAnimationFrame;
+    const resolvers: (() => void)[] = [];
+    const frames: FrameRequestCallback[] = [];
+
+    Object.defineProperty(globalThis, 'location', {
+      configurable: true,
+      value: { pathname: '/', search: '', hash: '' },
+    });
+    globalThis.requestAnimationFrame = (cb: FrameRequestCallback) => {
+      frames.push(cb);
+      return frames.length;
+    };
+
+    const fakeNavigate: Parameters<typeof registerNavigator>[0] = () =>
+      new Promise((resolve) => {
+        resolvers.push(() => {
+          resolve(new Error('nav'));
+        });
+      });
+    registerNavigator(fakeNavigate);
+
+    try {
+      expect(isProgrammaticNav()).toBe(false);
+
+      writeRoute({ view: 'dex' });
+      expect(isProgrammaticNav()).toBe(true);
+
+      writeRoute({ view: 'patcher' });
+      expect(isProgrammaticNav()).toBe(true);
+      expect(resolvers).toHaveLength(2);
+
+      // Complete the first navigation and its deferred animation frame while the second is still in flight.
+      resolvers[0]?.();
+      await Promise.resolve();
+      await Promise.resolve();
+      expect(frames).toHaveLength(1);
+      frames.shift()?.(0);
+      expect(isProgrammaticNav()).toBe(true);
+
+      // Complete the second navigation; flag remains true until its animation frame drains.
+      resolvers[1]?.();
+      await Promise.resolve();
+      await Promise.resolve();
+      expect(frames).toHaveLength(1);
+      expect(isProgrammaticNav()).toBe(true);
+
+      frames.shift()?.(0);
+      expect(isProgrammaticNav()).toBe(false);
+    } finally {
+      if (origLocation) {
+        Object.defineProperty(globalThis, 'location', origLocation);
+      } else {
+        Reflect.deleteProperty(globalThis, 'location');
+      }
+      globalThis.requestAnimationFrame = origRaf;
+    }
   });
 });

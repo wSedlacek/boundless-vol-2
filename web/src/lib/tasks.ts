@@ -12,8 +12,10 @@ export function optional<A>(start: () => Promise<A>): Effect.Effect<A | null> {
 
 export const parallel = { concurrency: 'unbounded' } as const;
 
+export type PrefetchSource = () => Promise<void | Record<string, string>>;
+
 // Prefetches belong to the shared cache, independent of the active view.
-export function prefetch(...sources: ReadonlyArray<() => Promise<unknown>>): void {
+export function prefetch(...sources: ReadonlyArray<PrefetchSource>): void {
   Effect.runFork(Effect.forEach(sources, optional, { concurrency: 4, discard: true }));
 }
 

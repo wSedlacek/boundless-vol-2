@@ -2,6 +2,7 @@ import { describe, expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { closeNativeDialog, isNativeDialogOpen, openNativeDialog } from '../src/lib/native-dialog';
+import { readProfileEngineSource } from './fixtures';
 
 describe('native dialog helpers', () => {
   test('opens and closes dialog-like elements via showModal/close', () => {
@@ -17,17 +18,17 @@ describe('native dialog helpers', () => {
       removeAttribute() {},
     };
 
-    expect(isNativeDialogOpen(dlg as unknown as HTMLElement)).toBe(false);
+    expect(isNativeDialogOpen(dlg)).toBe(false);
 
-    openNativeDialog(dlg as unknown as HTMLElement);
+    openNativeDialog(dlg);
 
     expect(dlg.open).toBe(true);
-    expect(isNativeDialogOpen(dlg as unknown as HTMLElement)).toBe(true);
+    expect(isNativeDialogOpen(dlg)).toBe(true);
 
-    closeNativeDialog(dlg as unknown as HTMLElement);
+    closeNativeDialog(dlg);
 
     expect(dlg.open).toBe(false);
-    expect(isNativeDialogOpen(dlg as unknown as HTMLElement)).toBe(false);
+    expect(isNativeDialogOpen(dlg)).toBe(false);
   });
 
   test('falls back to hidden for non-dialog elements', () => {
@@ -63,13 +64,13 @@ describe('native dialog helpers', () => {
     expect(tools).toContain('class="qr-modal"');
     expect(tools).not.toContain('qr-modal-backdrop');
 
-    const base = readFileSync(resolve(import.meta.dirname, '../tailwind/base-topbar.mjs'), 'utf8');
+    const base = readFileSync(resolve(import.meta.dirname, '../tailwind/base-topbar.ts'), 'utf8');
 
     expect(base).toContain('dialog.qr-modal::backdrop');
     expect(base).toContain('backdrop-filter:blur(14px)');
     expect(base).toContain('prefers-reduced-motion: reduce');
 
-    const engine = readFileSync(resolve(import.meta.dirname, '../src/lib/profile-engine.js'), 'utf8');
+    const engine = readProfileEngineSource();
 
     expect(engine).toContain('openNativeDialog');
     expect(engine).toContain('closeNativeDialog');

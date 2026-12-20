@@ -34,7 +34,6 @@ from __future__ import annotations
 
 import base64
 import html
-import importlib.util
 import json
 import re
 import shutil
@@ -93,19 +92,62 @@ from tools.redux_lib import (
     TRADE_NATURE_NAMES,
 )
 
-# Import reusable boss chapter specs & sprite slug helpers from build_strategy_guide.py
-_spec = importlib.util.spec_from_file_location('bsg', str(GUIDE_DIR / 'build_strategy_guide.py'))
-bsg = importlib.util.module_from_spec(_spec)
-_spec.loader.exec_module(bsg)
+# Import reusable boss chapter specs, story walkthroughs, map events, profile suite & web exporter
+from tools.guide import (  # noqa: E402
+    export_web_data,
+    guide_content,
+    guide_profile_suite,
+    map_story_events,
+)
+from tools.guide.castelia_map import COLORS as CASTELIA_COLORS, render_castelia  # noqa: E402
+from tools.guide.guide_constants import (  # noqa: E402
+    CHAPTER_META,
+    MEGA_STONE_SPECIES,
+    REGIONAL_FORM_SLUGS,
+    TRAINER_SPRITES,
+    TYPE_COLORS,
+    js_str_attr,
+)
+from tools.guide.special_spreads import build_special_spread_plan, classify_legendary_variant  # noqa: E402
 
-# Import full official-guide story walkthroughs & upcoming gift Pokémon feature spreads
-_gc_spec = importlib.util.spec_from_file_location('guide_content', str(GUIDE_DIR / 'guide_content.py'))
-guide_content = importlib.util.module_from_spec(_gc_spec)
-_gc_spec.loader.exec_module(guide_content)
+# Raw ROM move base power == 1 is a sentinel for both variable-power scaling moves
+# (Grass Knot, Low Kick, Gyro Ball, Return, Heavy Slam, etc.) and fixed/OHKO/counter
+# moves (SonicBoom, Dragon Rage, Seismic Toss, Counter, Sheer Cold, etc.).
+# NEVER display literal "1" in generated move tables!
+_FIXED_OR_OHKO_BP1_MOVES: frozenset[str] = frozenset({
+    'guillotine', 'horndrill', 'fissure', 'sheercold',
+    'sonicboom', 'dragonrage', 'seismictoss', 'nightshade', 'psywave',
+    'superfang', 'endeavor', 'finalgambit', 'naturesmadness', 'ruination',
+    'counter', 'mirrorcoat', 'metalburst', 'bide', 'comeuppance',
+    'mefirst',
+})
+_VARIABLE_BP1_MOVES: frozenset[str] = frozenset({
+    'lowkick', 'grassknot', 'heavyslam', 'heatcrash',
+    'electroball', 'gyroball', 'sonicslash',
+    'return', 'frustration',
+    'flail', 'reversal', 'wringout', 'crushgrip', 'hardpress',
+    'fling', 'naturalgift',
+    'magnitude', 'present', 'hiddenpower', 'beatup', 'spitup', 'trumpcard', 'punishment',
+})
+
+
+def _fmt_move_bp(power: int, move_name: str = '', category: int | None = None) -> str:
+    """Format a ROM move base power for human display (never leaks raw sentinel ``1``)."""
+    bp = int(power or 0)
+    if bp > 1:
+        return str(bp)
+    if bp <= 0 or category == 0:
+        return '—'
+    # bp == 1 sentinel: distinguish fixed/OHKO/counter moves ('—') from variable-BP moves ('Var')
+    nk = re.sub(r'[^a-z0-9]+', '', str(move_name or '').lower())
+    if nk in _FIXED_OR_OHKO_BP1_MOVES:
+        return '—'
+    if nk in _VARIABLE_BP1_MOVES:
+        return 'Var'
+    return 'Var'
+
 CHAPTER_WALKTHROUGHS = guide_content.CHAPTER_WALKTHROUGHS
 CHAPTER_GIFT_PAGES = guide_content.CHAPTER_GIFT_PAGES
-from tools.guide.castelia_map import COLORS as CASTELIA_COLORS, render_castelia  # noqa: E402
-from tools.guide.special_spreads import build_special_spread_plan  # noqa: E402
 CHAPTER_STORY_DOSSIERS = guide_content.CHAPTER_STORY_DOSSIERS
 POST_GYM_WALKTHROUGHS = guide_content.POST_GYM_WALKTHROUGHS
 GYM_INTERIOR_TRAINERS = guide_content.GYM_INTERIOR_TRAINERS
@@ -114,17 +156,8 @@ MILESTONE_DOSSIERS = guide_content.MILESTONE_DOSSIERS
 KEY_ITEM_TIPS = guide_content.KEY_ITEM_TIPS
 build_trainers_school_html = guide_content.build_trainers_school_html
 
-_mse_spec = importlib.util.spec_from_file_location('map_story_events', str(GUIDE_DIR / 'map_story_events.py'))
-map_story_events = importlib.util.module_from_spec(_mse_spec)
-_mse_spec.loader.exec_module(map_story_events)
 MAP_EVENT_SPECS = map_story_events.MAP_EVENT_SPECS
-
-_pf_spec = importlib.util.spec_from_file_location('guide_profile_suite', str(GUIDE_DIR / 'guide_profile_suite.py'))
-guide_profile_suite = importlib.util.module_from_spec(_pf_spec)
-_pf_spec.loader.exec_module(guide_profile_suite)
 DROP_DUPLICATE_EVENT_PINS = map_story_events.DROP_DUPLICATE_EVENT_PINS
-
-TYPE_COLORS = bsg.TYPE_COLORS
 
 
 def _contrast_fg(hex_col: str) -> str:
@@ -619,13 +652,14 @@ UNOVA_CHAPTERS = [
     {
         'ch': 1, 'id': 'ch-1', 'split': 0, 'cap': 13, 'lv_lo': 1, 'lv_hi': 13, 'badge': 'Basic Badge', 'color': '#64748b',
         'title': 'Aspertia City to Floccesy Ranch',
-        'subtitle': 'Starting Your Unova Journey & Challenging Cheren',
+        'subtitle': 'Unova, Two Years Later — New Beginnings & Cheren’s First Gym',
         'prose': (
-            (
-                'You can catch a Fighting type before your first Gym battle, whichever starter you choose. Look for Machop or '
-                'Riolu at Floccesy Ranch. Riolu learns Force Palm at Lv 13, right at Cheren’s cap. On the way there, check '
-                'Route 20 for Rookidee and Mareep with Electric Surge.'
-            )
+            'Two years after Team Plasma shook Unova, your journey begins in Aspertia City, a quiet cliffside town in '
+            'the far southwest. Bianca visits on Professor Juniper’s behalf to hand out your first partner at the '
+            'lookout, while your neighbor Hugh tags along with a promise of his own to keep. From here, the road winds '
+            'north through Route 19 and Floccesy Town into the surrounding countryside before leading back to the '
+            'Trainers’ School for your first Gym badge. Take your time exploring the side trails and ranch pastures '
+            'along the way; a few early catches can round out your starting party well before you step inside.'
         ),
         'objectives': [
             'Claim your starter in Aspertia City, defeat Rival Hugh (Lv 8), and gather early berries on Route 19.',
@@ -637,12 +671,13 @@ UNOVA_CHAPTERS = [
     {
         'ch': 2, 'id': 'ch-2', 'split': 1, 'cap': 18, 'lv_lo': 14, 'lv_hi': 18, 'badge': 'Toxic Badge', 'color': '#9141cb',
         'title': 'Virbank City & Virbank Complex',
-        'subtitle': 'Clearing Toxic Spikes at Roxie’s Punk Gym',
+        'subtitle': 'Smoke, Distortion & Roxie’s Underground Stage',
         'prose': (
-            'Cross Route 20 to Virbank City and head straight south into Virbank Complex—this industrial yard '
-            'stocks every tool needed to dismantle Roxie’s Toxic Spikes + Venoshock engine. Steel-type Analytic '
-            'Magnemite ignores Toxic Spikes, but Salandit can poison it with Corrosion and Toxic. Neutralizing Gas Koffing absorbs the spikes '
-            'on entry, Guts Timburr turns poison into a +50% Attack sweep, and Intimidate Growlithe melts Whirlipede.'
+            'East of Route 20, the farmland gives way to Virbank City’s brick smokestacks, dockside cranes, and the '
+            'rattle of bass rising from an underground club. Between the harbor and Pokéstar Studios, it is a louder, '
+            'grittier stop than Aspertia, and the local Gym matches the mood. Before heading straight for the stage, '
+            'spend a little time exploring the industrial yard south of town. Status ailments and sturdy defensive '
+            'types are worth thinking about here, and the complex holds plenty of help if your team feels thin.'
         ),
         'objectives': [
             'Stock up at the Tier 1 PokéMart (₽1,000 Heart Scale, cheap story TMs, ₽10 Repels).',
@@ -654,13 +689,13 @@ UNOVA_CHAPTERS = [
     {
         'ch': 3, 'id': 'ch-3', 'split': 2, 'cap': 24, 'lv_lo': 19, 'lv_hi': 24, 'badge': 'Insect Badge', 'color': '#91a119',
         'title': 'Castelia City, Sewers & Relic Passage',
-        'subtitle': 'Mega Evolution Debut vs. Burgh’s Mega Scizor',
+        'subtitle': 'Skyscrapers, Hidden Canals & Burgh’s Mega Debut',
         'prose': (
-            (
-                'Pick up the Safety Goggles in Castelia Sewers before you head back to the Gym. They’ll keep Vivillon’s Sleep '
-                'Powder from costing you a turn. Burgh also sets Sticky Web, so plan for a slower team by the time Mega '
-                'Scizor comes out. Win and you’ll take home your first Mega Stone, Scizorite.'
-            )
+            'Step off the Virbank ferry and Unova suddenly opens wide. Castelia City’s glass towers crowd the piers, '
+            'with side alleys, busy plazas, and old canals tucked beneath the streets. Before the Gym opens its doors, '
+            'there is trouble stirring down below the city that will pull you off the main avenues for a while. Poke '
+            'around the underground passages while you are down there; a couple of tucked-away items and new faces can '
+            'make the climb back up much smoother.'
         ),
         'objectives': [
             'Team up with Hugh in Castelia Sewers and grab Safety Goggles + the early Fire Stone pickup.',
@@ -672,13 +707,13 @@ UNOVA_CHAPTERS = [
     {
         'ch': 4, 'id': 'ch-4', 'split': 3, 'cap': 30, 'lv_lo': 25, 'lv_hi': 30, 'badge': 'Bolt Badge', 'color': '#d97706',
         'title': 'Route 4, Desert Resort, Relic Castle & Nimbasa',
-        'subtitle': 'Shutting Down Electric Terrain & Volt Switch Chains',
+        'subtitle': 'Colress’s Hypothesis & Elesa’s Electric Runway',
         'prose': (
-            (
-                'Colress is waiting on Route 4 with a Lv 26 team. Beyond him, a detour to Desert Resort can save you trouble '
-                'at Nimbasa Gym. Switch a Ground type into Volt Switch and Elesa’s Pokémon has to stay put. Sandile, Trapinch '
-                'and Gligar are all nearby.'
-            )
+            'North of Castelia, work crews are still reclaiming Route 4 from the drifting sand. Beyond the construction '
+            'lies a broad stretch of desert ruins on one side and Nimbasa City’s bright lights, stadiums, and midway '
+            'rides on the other. It is worth taking the sandy detour before you get caught up in the city. The wilds '
+            'out west carry a very different mix of Pokémon than the eastern road, and having an answer for fast '
+            'Electric attacks will pay off soon enough.'
         ),
         'objectives': [
             'Defeat Colress on Route 4 (Lv 26) and scout Desert Resort & Relic Castle for Sandile, Trapinch, and Gligar.',
@@ -690,12 +725,13 @@ UNOVA_CHAPTERS = [
     {
         'ch': 5, 'id': 'ch-5', 'split': 4, 'cap': 35, 'lv_lo': 31, 'lv_hi': 35, 'badge': 'Quake Badge', 'color': '#915121',
         'title': 'Route 5, Driftveil Drawbridge & Driftveil City',
-        'subtitle': 'Hippowdon’s sand and Mega Excadrill',
+        'subtitle': 'A House Divided & Clay’s Iron Quarry',
         'prose': (
-            'Route 5 introduces your first wild starter family (Bulbasaur in Dark Grass) alongside Iron Barbs '
-            'Ferroseed and Lostlorn Forest’s Water Absorb Palpitoad. Driftveil Market opens herbs and tactical '
-            'gear before Clay’s Sand Stream Hippowdon and Mega Excadrill. Both Huge Power Azumarill '
-            'and Palpitoad learn Rain Dance naturally to shut off Sandstorm without spending a TM.'
+            'Crossing the long span of Driftveil Drawbridge brings you into a working port town built around its '
+            'quarry, market stalls, and the World Tournament hall. It is a busier crossroads than it looks at first '
+            'glance, with old Unova history lingering up on the hillside and plenty of new faces passing through the '
+            'docks. Browse the market and wander the woods off Route 5 before heading underground. Bringing a way to '
+            'handle rough weather and heavy Ground types will keep your footing steady.'
         ),
         'objectives': [
             'Scout Route 5 (Ferroseed, Bulbasaur) and Lostlorn Forest (Tympole).',
@@ -707,13 +743,13 @@ UNOVA_CHAPTERS = [
     {
         'ch': 6, 'id': 'ch-6', 'split': 5, 'cap': 41, 'lv_lo': 36, 'lv_hi': 41, 'badge': 'Jet Badge', 'color': '#0284c7',
         'title': 'Route 6, Chargestone Cave & Mistralton City',
-        'subtitle': 'Surviving Tailwind Hyper-Offense & Mega Altaria',
+        'subtitle': 'Magnetic Caverns, Memorial Bells & Skyla’s Gales',
         'prose': (
-            (
-                'Bring Magneton to Chargestone Cave and level it up once. You’ll have a Magnezone for Skyla’s Flying types by '
-                'the time you reach Mistralton. When she uses Tailwind, Protect can buy you a turn. An Ice move with priority '
-                'can still go first.'
-            )
+            'Past Driftveil’s dockyards, Route 6 climbs into damp woodland and the humming corridors of Chargestone '
+            'Cave. Floating stones crackle with static in the dark, leading out to Mistralton City’s airstrip and the '
+            'quiet hillside of Celestial Tower to the north. Keep an eye on how the cavern’s magnetic field interacts '
+            'with certain evolutions, and take a look through the updated shelves at the local mart. Speed control '
+            'matters more from here on, especially once the fights take to the air.'
         ),
         'objectives': [
             'Navigate Chargestone Cave (3 distinct floors) and evolve Magneton → Magnezone.',
@@ -725,34 +761,35 @@ UNOVA_CHAPTERS = [
     {
         'ch': 7, 'id': 'ch-7', 'split': 6, 'cap': 47, 'lv_lo': 42, 'lv_hi': 47, 'badge': 'Legend Badge', 'color': '#4f46e5',
         'title': 'Reversal Mountain, Undella & Opelucid City',
-        'subtitle': 'Dragon Mastery & Team Plasma’s Assault on Opelucid',
+        'subtitle': 'Ancient Dragons & the Night Opelucid Froze',
         'prose': (
-            'Board Skyla’s plane to Lentimas Town, cross Reversal Mountain’s volcanic chambers (home to wild '
-            'Charmander!), and push north through Undella Bay, Route 13, Route 12, and Village Bridge '
-            'into Opelucid City. Fairy-types (Florges, Rapidash, Meganium, Lilligant, Milotic) and fast Ice/Dragon '
-            'checkers shine against Drayden’s Dragon Dance + Mega Drampa roster.'
+            'A cargo flight drops you on the far side of the mountains, where Unova feels older and farther from the '
+            'cities you left behind. The road carries you through volcanic tunnels out to the breezy coast of Undella '
+            'Bay, then inland past quiet bridges and walled towns toward Opelucid City. Seasons change what shows up '
+            'along these routes, so it pays to explore thoroughly as you go. By the time you reach the city’s spires, '
+            'you will want reliable answers ready for hard-hitting Dragon types.'
         ),
         'objectives': [
             'Explore Reversal Mountain, Undella Bay, and Routes 12–13 (watch how each season transforms spawns).',
             'Prepare Fairy/Ice/Steel answers for Drayden’s Dragon cores (Cap Lv 47) and Opelucid’s Gym Veterans.',
-            'Defeat Drayden to earn the Legend Badge and Salamencite, then repel Zinzolin & the Shadow Triad.',
+            'Defeat Drayden to earn the Legend Badge and Drampanite, then repel Zinzolin & the Shadow Triad.',
         ],
         'boss_slugs': ['drayden'],
     },
     {
         'ch': 8, 'id': 'ch-8', 'split': 7, 'cap': 52, 'lv_lo': 48, 'lv_hi': 52, 'badge': 'Wave Badge', 'color': '#0891b2',
         'title': 'Seaside Cave, Route 21 & Humilau City',
-        'subtitle': 'Weather Control vs. Marlon’s Swift Swim Rain Core',
+        'subtitle': 'Calm Waters Before the Frigate Storm',
         'prose': (
-            (
-                'Pelipper brings rain to Marlon’s Gym, and Swift Swim makes Mega Swampert and Kingdra faster in it. You can '
-                'change the weather with a ₽10,000 TM from Humilau or switch into Water attacks with Dry Skin or Water '
-                'Absorb. Keep a Grass move handy for Swampert.'
-            )
+            'The glass walls of the Marine Tube open onto Humilau City, a sunlit resort town built on boardwalks above '
+            'clear coastal water. After the pace of western Unova, the harbor feels unhurried at first, with seaside '
+            'trails and a cavern tucked along the eastern shore waiting beyond the piers. Do not let the relaxed mood '
+            'fool you, though. Water teams move fast out here, and packing a way to disrupt their rhythm or absorb '
+            'incoming surf will save you a headache before the road turns serious again.'
         ),
         'objectives': [
             'Take the Marine Tube to Humilau City and shop for Tier 4 weather TMs.',
-            'Defeat Marlon (Cap Lv 52) to earn the Wave Badge and Swampertite.',
+            'Defeat Marlon (Cap Lv 52) to earn the Wave Badge and Starminite.',
             'Get the Colress Machine on Route 22, then take Route 21 to Seaside Cave and board the Plasma Frigate.',
         ],
         'boss_slugs': ['marlon'],
@@ -760,13 +797,13 @@ UNOVA_CHAPTERS = [
     {
         'ch': 9, 'id': 'ch-9', 'split': 8, 'cap': 62, 'lv_lo': 53, 'lv_hi': 62, 'badge': 'Unova Champion', 'color': '#7c3aed',
         'title': 'Giant Chasm, Victory Road & Pokémon League',
-        'subtitle': 'Colress, Ghetsis’s Mega Malamar, the Elite Four & Champion Iris',
+        'subtitle': 'Truth, Ideals & the Road to Champion Iris',
         'prose': (
-            'The Unova climax spans Plasma Frigate (Colress Lv 55), Giant Chasm (Ghetsis & Mega Malamar Lv 57, plus '
-            'wild Treecko in the crater forest), Victory Road (wild encounters up to Lv 62 before Iris and Hugh at Lv 59), '
-            'and the Pokémon League (Cap Lv 62). The League Mart unlocks unlimited Evolution Stones and Items so you '
-            'can finalize your dream team before reading the League Plaza Statue’s per-room briefings and '
-            'challenging Shauntal, Grimsley, Marshal, Caitlin, and Champion Iris.'
+            'Every loose thread from across Unova leads north into the cold crater of Giant Chasm and the long climb '
+            'toward Victory Road. The wild Pokémon grow stronger, the road stops forgiving half-built teams, and the '
+            'final stretch asks everything your party has learned so far. Take advantage of the shops along the summit '
+            'approach to finish off evolutions, polish movesets, and settle on a six-member lineup you trust. Once you '
+            'step past the League gates, there is no more warming up.'
         ),
         'objectives': [
             'Defeat Colress (Lv 55) on Plasma Frigate and Ghetsis (Lv 57, Mega Malamar) in Giant Chasm.',
@@ -781,13 +818,13 @@ POSTGAME_CHAPTERS = [
     {
         'ch': 10, 'id': 'ch-10', 'color': '#0f766e', 'cap': '66→80', 'badge': 'Unova Postgame',
         'title': 'Unova Postgame Sanctuaries & League Rematches',
-        'subtitle': 'Eastern Unova, Striaton/Pinwheel/Dreamyard, Static Legendaries & R2 Rematches',
+        'subtitle': 'Unfinished Legends Across Eastern Unova',
         'prose': (
-            (
-                'You can board the ferry to Johto now, or spend some time back in Unova. For the Ultra Beasts, start in '
-                'Striaton City. For the Distortion World, ride the Brown Line to Anville Town. If you’d like a rematch with '
-                'Iris, the League doors are open again.'
-            )
+            'Earning a place in the Hall of Fame opens the quiet corners of Unova that stayed out of reach during your '
+            'badge run. You can catch the ferry to Johto whenever you like, or linger at home to see what has woken up '
+            'across the eastern towns and ruins. Old landmarks hold fresh stories, strange sightings have started '
+            'turning up in unexpected places, and the League doors are open again if you want to test how far your team '
+            'has come.'
         ),
         'enc_filter': lambda eid: eid < 145,
         'route_filter': lambda t: t.get('region') == 'Unova' and max(p['level'] for p in t['pokemon']) >= 63,
@@ -797,14 +834,14 @@ POSTGAME_CHAPTERS = [
     {
         'ch': 11, 'id': 'ch-11', 'color': '#b45309', 'cap': '66–70', 'badge': 'Johto Act I',
         'title': 'Johto Act I — Olivine Landing, Cianwood & Ecruteak',
-        'subtitle': 'Chuck (66) → Jasmine (68) → Morty (70) & Peaceful Starter Countryside',
+        'toc_title': 'Olivine, Cianwood & Ecruteak',
+        'subtitle': 'Across the Sea to Johto’s Historic Shrines',
         'prose': (
-            (
-                'Your first stop in Johto is Olivine, but your first Gym battle is across the sea in Cianwood. Visit the '
-                'lighthouse before you sail. After Chuck and Jasmine, follow the road north to Ecruteak for Morty. Keep your '
-                'regular team close even on the early routes. You might meet a Lv 12 Rattata one minute and a veteran Trainer '
-                'with a Lv 64 team the next.'
-            )
+            'The ferry sets you down in Olivine Harbor, where Johto greets you with salt air, quiet shrines, and a '
+            'slower rhythm than Unova’s highways. A stop at the lighthouse points you across the sea toward Cianwood '
+            'before the road turns north into Ecruteak’s autumn woods and weathered towers. Keep your main team close '
+            'even when the early routes look calm. Local wild grass can still feel gentle, while seasoned Trainers down '
+            'the same path will test you in earnest.'
         ),
         'enc_filter': lambda eid: eid in {148, 149, 150, 151, 152, 153, 154, 155, 156, 157, 158, 159, 160, 161, 162, 173, 174, 175, 176, 177, 178, 179, 180, 181, 218},
         'route_filter': lambda t: t.get('region') == 'Johto' and (max(p['level'] for p in t['pokemon']) <= 25 or 60 <= max(p['level'] for p in t['pokemon']) <= 70),
@@ -812,38 +849,32 @@ POSTGAME_CHAPTERS = [
     },
     {
         'ch': 12, 'id': 'ch-12', 'color': '#be123c', 'cap': '72–80', 'badge': 'Johto Act II',
-        'title': 'Johto Act II — Two roads from Ecruteak',
-        'subtitle': (
-            lambda _tj={int(t['id']): max(m['level'] for m in t['pokemon']) for t in json.loads((Path(__file__).resolve().parents[2] / 'data/redux/trainers_johto.json').read_text(encoding='utf-8'))['trainers']}:
-            f"West (Falkner {_tj[1086]} → Bugsy {_tj[1108]} → Whitney {_tj[1141]}) & East (Pryce {_tj[1153]} → Clair {_tj[1213]}) · Dynamic Badge Scaling"
-        )(),
+        'title': 'Johto Act II — Two Roads from Ecruteak',
+        'toc_title': 'Two Roads from Ecruteak',
+        'subtitle': 'Western Valleys, Frozen Peaks & Shadows in Goldenrod',
         'prose': (
-            lambda _tj={int(t['id']): max(m['level'] for m in t['pokemon']) for t in json.loads((Path(__file__).resolve().parents[2] / 'data/redux/trainers_johto.json').read_text(encoding='utf-8'))['trainers']}:
-            f"After Morty, choose either road out of Ecruteak. The western route takes you to Falkner, Bugsy and Whitney. "
-            f"Head east for Pryce and Clair. You can switch routes along the way. "
-            f"Gym Leaders and their Trainers scale with your badge count, so the five caps rise in the same order either way "
-            f"({_tj[1086]}, {_tj[1108]}, {_tj[1153]}, {_tj[1141]} and {_tj[1213]}). "
-            f"After your seventh Johto Badge, return to Goldenrod. Team Flare has taken over the Radio Tower."
-        )(),
+            'Out of Ecruteak, Johto splits in two directions and lets you set your own order. You can head west through '
+            'Violet, Azalea, and Goldenrod, or travel east toward the mountain lakes and northern pass, switching sides '
+            'whenever you please. Because the Gyms scale as your badge case fills, either path stays evenly paced from '
+            'start to finish. Keep an ear out for local rumors along both roads; something unsettling is building '
+            'behind the scenes as your seventh badge approaches.'
+        ),
         'enc_filter': lambda eid: eid >= 145 and eid not in {148, 149, 150, 151, 152, 153, 154, 155, 156, 157, 158, 159, 160, 161, 162, 173, 174, 175, 176, 177, 178, 179, 180, 181, 218, 185, 198, 199, 200, 201, 202, 203, 215, 216, 217},
         'route_filter': lambda t: t.get('region') == 'Johto' and (26 <= max(p['level'] for p in t['pokemon']) <= 59 or 71 <= max(p['level'] for p in t['pokemon']) <= 80),
         'boss_slugs': ['falkner', 'bugsy', 'whitney', 'pryce', 'clair'],
     },
     {
-        'ch': 13, 'id': 'ch-13', 'color': '#991b1b', 'cap': '80–95', 'badge': 'Johto Apex',
+        'ch': 13, 'id': 'ch-13', 'color': '#991b1b', 'cap': '80–95', 'toc_cap': '80–90', 'badge': 'Johto Apex',
         'title': 'Johto Act III — Indigo Plateau & Mt. Silver Summit',
-        'subtitle': (
-            lambda _tj={int(t['id']): (min(m['level'] for m in t['pokemon']), max(m['level'] for m in t['pokemon'])) for t in json.loads((Path(__file__).resolve().parents[2] / 'data/redux/trainers_johto.json').read_text(encoding='utf-8'))['trainers']}:
-            f"Will ({_tj[1237][0]}–{_tj[1237][1]}), Koga ({_tj[1238][0]}–{_tj[1238][1]}), Bruno ({_tj[1239][0]}–{_tj[1239][1]}), Karen ({_tj[1242][0]}–{_tj[1242][1]}), Lance ({_tj[1243][1]}) & Red ({_tj[834][1]})"
-        )(),
+        'toc_title': 'Indigo Plateau & Johto League',
+        'subtitle': 'The Summit Above the Clouds',
         'prose': (
-            lambda _tj={int(t['id']): (min(m['level'] for m in t['pokemon']), max(m['level'] for m in t['pokemon'])) for t in json.loads((Path(__file__).resolve().parents[2] / 'data/redux/trainers_johto.json').read_text(encoding='utf-8'))['trainers']}:
-            f"With all 8 Johto Badges in hand (Cap {_tj[1260][1]}), clear the Ecruteak Kimono Girls, AZ, and Johto Victory Road "
-            f"(Lv 59–65 wilds, including Hisuian Decidueye and Galarian Slowking). Defeat Silver to raise the cap to {_tj[1243][1]} for the Indigo Plateau "
-            f"Elite Four (Will {_tj[1237][0]}–{_tj[1237][1]} → Koga {_tj[1238][0]}–{_tj[1238][1]} → Bruno {_tj[1239][0]}–{_tj[1239][1]} → Karen {_tj[1242][0]}–{_tj[1242][1]}) and Champion Lance (Lv {_tj[1243][1]}). "
-            f"Finally, ascend Mt. Silver’s apex chambers (wild encounters up to Lv 70) for the ultimate showdown against "
-            f"Pokémon Trainer Red (Lv {_tj[834][1]}, Mega Charizard Y)."
-        )(),
+            'With Johto’s badge tour nearing its close, the road points east past ancient shrines and waterfalls toward '
+            'the long climb of Indigo Plateau. Ahead lie the toughest Trainers the region has to offer, and beyond the '
+            'League waits a snow-covered peak few challengers ever reach. Give your box one last look, tune your items '
+            'and movesets, and bring a team built to handle long gauntlets without falling apart. Everything from both '
+            'regions has been leading up to this climb.'
+        ),
         'enc_filter': lambda eid: eid in {185, 198, 199, 200, 201, 202, 203, 215, 216, 217},
         'route_filter': lambda t: t.get('region') == 'Johto' and max(p['level'] for p in t['pokemon']) >= 81,
         'boss_slugs': ['will', 'koga', 'bruno', 'karen', 'lance', 'red'],
@@ -1499,7 +1530,7 @@ def main() -> None:
     rom_rx = ndspy.rom.NintendoDSRom.fromFile(str(REPO / 'build' / 'bb2_enhanced_redux.nds'))
     rom_base = ndspy.rom.NintendoDSRom.fromFile(str(REPO / BASE_ENHANCED_ROM))
     lut = BB2Lookup(rom_rx)
-    sid_to_nat, nat_to_sid = build_sid_nat_dex_maps(lut, REPO)
+    sid_to_nat, _ = build_sid_nat_dex_maps(lut, REPO)
 
     arm9_rx = ndspy.codeCompression.decompress(rom_rx.arm9)
     n004_rx = ndspy.narc.NARC(rom_rx.getFileByName('a/0/0/4'))
@@ -1509,7 +1540,6 @@ def main() -> None:
     n018_bs = ndspy.narc.NARC(rom_base.getFileByName('a/0/1/8'))
     n019_rx = ndspy.narc.NARC(rom_rx.getFileByName('a/0/1/9'))
     n021_rx = ndspy.narc.NARC(rom_rx.getFileByName('a/0/2/1'))
-    n021_bs = ndspy.narc.NARC(rom_base.getFileByName('a/0/2/1'))
     n024_rx = ndspy.narc.NARC(rom_rx.getFileByName('a/0/2/4'))
     n025_rx = ndspy.narc.NARC(rom_rx.getFileByName('a/0/2/5'))
     n282_rx = ndspy.narc.NARC(rom_rx.getFileByName('a/2/8/2'))
@@ -1787,11 +1817,8 @@ def main() -> None:
     meltan_area, meltan_hint, meltan_level = wild_grass(enc_all, 'Meltan')
     econ_marts = json.load(open(REPO / 'data/redux/economy_marts.json'))
     marts_all = econ_marts['marts']
-    prices_all = econ_marts['item_prices']
     items_all = json.load(open(REPO / 'data/redux/economy_items.json'))['items']
     grottos_all = json.load(open(REPO / 'data/redux/hidden_grottos.json'))['grottos']
-    sp_cfg = json.load(open(REPO / 'data/redux/balance_species.json'))
-    mv_cfg = json.load(open(REPO / 'data/redux/balance_moves.json'))
     tr_unova = json.load(open(REPO / 'data/redux/trainers_unova.json'))['trainers']
     tr_johto = json.load(open(REPO / 'data/redux/trainers_johto.json'))['trainers']
     tr_routes = json.load(open(REPO / 'data/redux/trainers_routes.json'))['trainers']
@@ -2090,8 +2117,8 @@ def main() -> None:
         if (s_id, f_id) in SPECIAL_FORM_LABELS:
             return SPECIAL_FORM_LABELS[(s_id, f_id)]
         slug_hint = (
-            bsg.REGIONAL_FORM_SLUGS.get((norm_key(s_nm), f_id))
-            or bsg.REGIONAL_FORM_SLUGS.get((norm_key(full_nm), f_id))
+            REGIONAL_FORM_SLUGS.get((norm_key(s_nm), f_id))
+            or REGIONAL_FORM_SLUGS.get((norm_key(full_nm), f_id))
         )
         if slug_hint:
             if '-alola' in slug_hint:
@@ -2251,13 +2278,13 @@ def main() -> None:
     briefings_by_slug = {}
     for h in hints_cfg:
         gym_l = (h.get('gym', '') + ' ' + h.get('note', '')).lower()
-        for slug in bsg.TRAINER_SPRITES:
+        for slug in TRAINER_SPRITES:
             if re.search(rf'\b{re.escape(slug)}\b', gym_l) and slug not in briefings_by_slug:
                 briefings_by_slug[slug] = h['text']
 
-    boss_spec_by_slug = {ch['key']: ch for ch in bsg.CHAPTER_META}
+    boss_spec_by_slug = {ch['key']: ch for ch in CHAPTER_META}
     milestone_tids = set()
-    for ch in bsg.CHAPTER_META:
+    for ch in CHAPTER_META:
         milestone_tids.add(ch['normal_tid'])
         if ch.get('challenge_tid'):
             milestone_tids.add(ch['challenge_tid'])
@@ -2722,14 +2749,14 @@ def main() -> None:
         raw = src_path.read_bytes()
         assert raw[:8] == b'\x89PNG\r\n\x1a\n'
         pos = 8
-        w = h = bd = ct = 0
+        w = h = ct = 0
         idat_chunks = []
         while pos + 8 <= len(raw):
             clen, ctype = struct.unpack_from('>I4s', raw, pos)
             cdata = raw[pos + 8:pos + 8 + clen]
             pos += 12 + clen
             if ctype == b'IHDR':
-                w, h, bd, ct = struct.unpack_from('>IIBB', cdata, 0)
+                w, h, _bd, ct = struct.unpack_from('>IIBB', cdata, 0)
             elif ctype == b'IDAT':
                 idat_chunks.append(cdata)
             elif ctype == b'IEND':
@@ -2804,6 +2831,10 @@ def main() -> None:
                 nay = (float(np['ay']) - y0) / (y1 - y0) * 100.0
                 np['ax'] = round(max(1.0, min(99.0, nax)), 2)
                 np['ay'] = round(max(1.0, min(99.0, nay)), 2)
+            if 'w' in np and isinstance(np['w'], (int, float)):
+                np['w'] = round(min(70.0, float(np['w']) * 100.0 / (x1 - x0)), 2)
+            if 'h' in np and isinstance(np['h'], (int, float)):
+                np['h'] = round(min(70.0, float(np['h']) * 100.0 / (y1 - y0)), 2)
             out_p.append(np)
         # Re-number pin codes cleanly for this split section
         cnts: dict[str, int] = defaultdict(int)
@@ -3222,6 +3253,9 @@ def main() -> None:
                     if p.get('k') == 'warp' and 'Aspertia Gate' in p.get('l', ''):
                         p['l'] = '↓ Aspertia City (Gate)'
                         p['tz'] = 427
+            elif _mz == 445:  # Floccesy Ranch -> Route 20 — West (seamless south bridge exit)
+                if not any(p.get('k') == 'warp' and p.get('tz') == 446 for p in _mp):
+                    _mp.append({'k': 'warp', 'c': '→', 'x': 71.3, 'y': 95.5, 'l': '↓ Route 20 — West', 'tz': 446})
 
         # Build final ordered maps_manifest & maps_by_ch with split parts placed in exact chronological slots!
         maps_manifest = []
@@ -3535,6 +3569,45 @@ def main() -> None:
         for _imm_ev in interior_manifest:
             _wire_interior_event_links(_imm_ev)
 
+        # Sanitize any remaining modal interior event pins whose ROM-scraped subtitle is a
+        # bare 1-word NPC greeting ("Hey!", "Ow...", "Wait! Wait!") or truncated dialogue line.
+        _STORY_ITEM_EV_RE = re.compile(r'^Story Event\s*\((.+)\)\s*$', re.IGNORECASE)
+        _BARE_NPC_SUB_RE = re.compile(
+            r'^(?:[A-Za-z]+:\s*)?(?:hey!?|hee+y!?|ow\.+|wait!?\s*wait!?|hello!?|whoa!?|hi!?|um\.+|hm+\.+)$',
+            re.IGNORECASE,
+        )
+
+        def _sanitize_interior_event_pins(mm_obj: dict) -> None:
+            room_ttl = str(mm_obj.get('title') or '').strip()
+            room_low = room_ttl.lower()
+            for p in mm_obj.get('pins', []):
+                if p.get('k') != 'event':
+                    continue
+                lbl = str(p.get('l') or '').strip()
+                sub = str(p.get('s') or '').strip()
+                m_item = _STORY_ITEM_EV_RE.match(lbl)
+                is_truncated = sub.endswith((',', '...')) or (len(sub) > 20 and sub.endswith((' you', ' the', ' which', ' your')))
+                is_unhelpful = (not sub) or len(sub) < 16 or bool(_BARE_NPC_SUB_RE.match(sub)) or is_truncated
+                if m_item:
+                    it_nm = m_item.group(1).strip()
+                    if is_unhelpful or it_nm.lower() not in sub.lower():
+                        if 'gate' in room_low:
+                            p['s'] = f'Gate attendant gifts a free {it_nm}.'
+                        elif 'gym' in room_low and it_nm.lower() == 'fresh water':
+                            p['s'] = 'Gym guide welcomes you with a free Fresh Water.'
+                        elif 'gym' in room_low:
+                            p['s'] = f'Gym NPC gifts a free {it_nm}.'
+                        else:
+                            p['s'] = f'Talk to the NPC here to receive a free {it_nm}.'
+                elif lbl == 'Full Party Healer':
+                    if is_unhelpful or 'heal' not in sub.lower() and 'rest' not in sub.lower():
+                        p['s'] = 'Talk to the NPC here for a free full party HP & PP heal.'
+                elif lbl == 'Story Event' and (not sub or len(sub) < 16 or bool(_BARE_NPC_SUB_RE.match(sub))):
+                    p['s'] = f'Scripted NPC event inside {room_ttl}.' if room_ttl else 'Scripted NPC event.'
+
+        for _imm_ev in interior_manifest:
+            _sanitize_interior_event_pins(_imm_ev)
+
         # Story / scripted battles must not appear as Route Trainer T-pins (Hugh #1 empty-team bug class).
         # Drop those trainer pins; if the map has no covering Event pin yet, promote one Event Battle
         # marker that jumps to the dossier / mini-boss card.
@@ -3658,7 +3731,7 @@ def main() -> None:
             _reclassify_story_trainer_pins(_imm_story)
 
         # Optimize map PNGs to cached crisp 256-color indexed PNG8 (cuts MAP_IMG ~53% with zero pixel blur!)
-        _ffmpeg_bin = shutil.which('ffmpeg') or ('/opt/homebrew/bin/ffmpeg' if Path('/opt/homebrew/bin/ffmpeg').exists() else '')
+        _ffmpeg_bin = shutil.which('ffmpeg') or 'ffmpeg'
         MAPS_OPT_DIR.mkdir(parents=True, exist_ok=True)
         def _encode_opt_map(kv):
             k_m, src_str = kv
@@ -3787,7 +3860,7 @@ def main() -> None:
         t2_narc_w = ndspy.narc.NARC(rom_rx.getFileByName('a/0/0/2'))
         n_zones_w = len(zdata_w) // 48
         w_struct = struct.Struct('<HHBBH12s')
-        from render_all_maps import decode_text_file as _dec_txt_w
+        from tools.guide.render_all_maps import decode_text_file as _dec_txt_w
         places_w = _dec_txt_w(bytes(t2_narc_w.files[109]))
 
         warp_cache: dict[int, list[tuple[int, str]]] = {}
@@ -3895,8 +3968,8 @@ def main() -> None:
             low = raw.lower()
             if not any(k in low for k in ('route 20', 'route 4', 'route 14', 'route 6')):
                 return
-            if low.startswith('← exit') or 'exit (' in low:
-                pin['l'] = f'← Exit ({half_ttl})'
+            if low.startswith('← exit') or 'exit (' in low or low.startswith('exit →'):
+                pin['l'] = f'Exit → {half_ttl}'
             elif raw[:1] in '→←↑↓➜':
                 pin['l'] = f'{raw[0]} {half_ttl}'
 
@@ -4077,6 +4150,34 @@ def main() -> None:
 
     _resolve_all_warp_targets()
 
+    # Clean up building interior exit rows so every exit uses ONE clear directional indicator
+    # (`Exit → Destination` + `Return to overworld map`, eliminating `[→] ← Exit (...) / Back to map →` triple arrows).
+    _EXIT_PAREN_RE = re.compile(r'^[←→↑↓➜\s]*Exit\s*\((.+)\)\s*$', re.IGNORECASE)
+    for _im_ex in interior_manifest:
+        _pz_ex = int(_im_ex['parent_zid']) if _im_ex.get('parent_zid') not in (None, '') else None
+        for _p_ex in _im_ex.get('pins', []):
+            if _p_ex.get('k') != 'warp':
+                continue
+            _raw_l = _clean_pin_txt(_p_ex.get('l', ''))
+            _m_ex = _EXIT_PAREN_RE.match(_raw_l)
+            if _m_ex:
+                _dest_nm = _m_ex.group(1).strip()
+                _p_ex['l'] = f'Exit → {_dest_nm}'
+            elif _raw_l.startswith(('← ', '→ ', '➜ ')):
+                _dest_nm = re.sub(r'^[←→➜\s]+', '', _raw_l).strip()
+                if _dest_nm and not _dest_nm.lower().startswith('exit'):
+                    _p_ex['l'] = f'Exit → {_dest_nm}'
+            if _p_ex.get('c') in ('→', '←', '➜'):
+                _p_ex['c'] = ''
+            if not _p_ex.get('s'):
+                _tz_ex = int(_p_ex['tz']) if _p_ex.get('tz') else None
+                if _pz_ex is not None and _tz_ex == _pz_ex:
+                    _p_ex['s'] = 'Return to overworld map'
+                elif _p_ex.get('tl'):
+                    _p_ex['s'] = f'Continue to {_p_ex["tl"]}'
+                else:
+                    _p_ex['s'] = 'Return to overworld map'
+
     # Check physical door order as well as count. Shared place names can hide wrong targets.
     for gate_id, expected in ((51, [32601, 32]), (159, [158, 157])):
         gate = next(m for m in interior_manifest if m['zid'] == gate_id)
@@ -4197,6 +4298,9 @@ def main() -> None:
 
     def _gift_target_zid(ch_id: str, g: dict) -> int:
         gv = (g.get('giver', '') + ' ' + g.get('headline', '')).lower()
+        if 'relic passage (driftveil)' in gv: return 504
+        if 'relic passage (center)' in gv: return 505
+        if 'relic passage' in gv: return 503
         if 'aspertia' in gv: return 427
         if 'floccesy' in gv and 'alder' in gv and ch_id == 'ch-1': return 439
         if 'pokéstar' in gv or 'virbank' in gv: return 448
@@ -4204,6 +4308,7 @@ def main() -> None:
         if 'driftveil' in gv or 'pwt' in gv: return 96
         if 'route 6' in gv or 'weather institute' in gv: return 331
         if 'humilau' in gv or 'manaphy' in gv: return 465
+        if "kyurem's cave" in gv or 'kyurem’s cave' in gv: return 234
         if 'giant chasm' in gv or 'poipole' in gv: return 232
         if 'nuvema' in gv or 'cosmog' in gv: return 389
         if 'benga' in gv: return 0
@@ -4255,7 +4360,7 @@ def main() -> None:
     # encounters) between the ordered events of the stage that opens the path.
     _MAP_UNLOCKS = {
         614: ('1.4', 30),   # After the pupils and Habitat List, before returning to Route 19.
-        566: ('2.4', 6),    # Studios open after Roxie, before Dawn.
+        566: ('2.4', 6),    # Studios open after Roxie, before Partner Pikachu & Dawn.
         505: ('5.5', 20), 504: ('5.5', 21),  # Driftveil side of Relic Passage after the harbor raid.
         616: ('10.3', 6),   # Oak's Letter at Aspertia Lookout.
         1207: ('13.2', 11), 1208: ('13.2', 12),  # Kimono Girls before the climb, AZ afterward.
@@ -4703,7 +4808,7 @@ def main() -> None:
                     if th_w or p.get("iz"):
                         _pin_action = True
                 if _pin_action:
-                    pin_click += f' onclick="event.stopPropagation();jumpToAtlasPin({zid},{idx})"'
+                    pin_click += f' onclick="event.stopPropagation();jumpToAtlasPin({zid},{idx},event)"'
                 px_s, py_s = float(p['x']), float(p['y'])
                 if k == 'warp':
                     px_s = round(max(2.0, min(98.0, px_s)), 2)
@@ -4726,7 +4831,7 @@ def main() -> None:
                     pins_html.append(f'<span class="al-dot-pin al-{lk}" data-pi="{idx}" style="left:{ax_p}%;top:{ay_p}%"></span>')
                 pins_html.append(
                     f'<div class="{pcls}" data-pi="{idx}" data-ax="{ax_p}" data-ay="{ay_p}" data-lk="{lk}" style="left:{px_s}%;top:{py_s}%" '
-                    f'onmouseenter="showAtlasTip(event,pinTooltipHtml(getActiveMapPins(\'{zid}\')[{idx}]))" '
+                    f'onmouseenter="showAtlasTip(event,pinTooltipHtml(getActiveMapPins(\'{zid}\')[{idx}],{zid}))" '
                     f'onmousemove="moveAtlasTip(event)" onmouseleave="hideAtlasTip()"{pin_click}>{inner}</div>'
                 )
             leaders_html = (
@@ -4921,7 +5026,7 @@ def main() -> None:
                     for p, i in wp_p:
                         if p.get('iz'):
                             wp_subs.append('Open gate map →')
-                            wp_rows.append(_key_row(p, i, '#065f46', '#ecfdf5', wp_subs[-1], '', onclick_js=f'jumpToAtlasPin({zid},{i})'))
+                            wp_rows.append(_key_row(p, i, '#065f46', '#ecfdf5', wp_subs[-1], '', onclick_js=f'jumpToAtlasPin({zid},{i},event)'))
                             continue
                         th_w = p.get('th') or (f'zone-{int(p["tz"])}' if p.get('tz') else '')
                         tl_w = p.get('tl', '')
@@ -5066,7 +5171,7 @@ def main() -> None:
             if mm.get('variants'):
                 v_btns = ''.join(
                     f'<button type="button" class="atlas-var-btn{" active" if vi == 0 else ""}" data-vk="{html.escape(v["k"])}" '
-                    f'onclick="setAtlasVariant({zid},\'{html.escape(v["k"])}\',this)">{html.escape(v["l"])}</button>'
+                    f'onclick="setAtlasVariant({zid},{js_str_attr(v["k"])},this)">{html.escape(v["l"])}</button>'
                     for vi, v in enumerate(mm['variants'])
                 )
                 var_bar_html = f'<div class="atlas-var-bar"><span class="atlas-var-lbl">🗺 Map Variant:</span>{v_btns}</div>'
@@ -5081,7 +5186,6 @@ def main() -> None:
                 )
             elif mm.get('split_note'):
                 zone_note_html = f'<div class="atlas-note-bar">{mm["split_note"]}</div>'
-            disp_zid = mm.get('orig_zid', zid)
             map_ar = mm['w'] / max(1, mm['h'])
             rs_body_style = ''
             if map_ar >= 3.2:
@@ -5101,11 +5205,6 @@ def main() -> None:
                 'Join Avenue — Player-Run Shopping Mall &amp; Training Hub'
                 if is_join_avenue else html.escape(mm['title'])
             )
-            card_sub_html = (
-                'Between Route 4 &amp; Nimbasa City · 8 Shop Types, Daily EV Training, Master Ball Raffle &amp; Instant Egg Hatching'
-                if is_join_avenue else html.escape(mm['subtitle'])
-            )
-            card_zid_html = f'Zones #490–#491' if is_join_avenue else f'Zone #{disp_zid}'
             card_chips_html = chips_str
             if is_join_avenue:
                 rs_body_cls += ' ja-rs-body'
@@ -5134,7 +5233,7 @@ def main() -> None:
                     '<div class="ja-body" id="join-avenue-hub">'
                     '<div class="ja-intro">'
                     '<p>As you walk north out of <b>Route 4</b> toward <b>Nimbasa City</b>, the Avenue’s owner immediately appoints you as <b>Manager of Join Avenue</b>. '
-                    'Talk to visitors strolling through the concourse to <b>Invite</b> them to open up to <b>8 custom shops</b>, or <b>Recommend</b> an existing shop to raise both that shop’s <b>Rank (1 → 10)</b> and your overall <b>Avenue Rank</b>. '
+                    'Talk to visitors strolling through the concourse to <b>Invite</b> them to open up to <b>8 custom shops</b>, or <b>Recommend</b> an existing shop to raise both that shop’s <b>Rank (1 to 10)</b> and your overall <b>Avenue Rank</b>. '
                     'Even playing <b>100% offline</b>, fresh NPC fans arrive every single day (scaling up to <b>8 daily visitors</b> as you collect Badges and climb Avenue Ranks), and after entering the Hall of Fame, Unova’s <b>Gym Leaders</b> visit for a massive <b>+1,000 Popularity</b> boost!</p>'
                     '</div>'
                     '<div class="ja-grid">'
@@ -5170,7 +5269,7 @@ def main() -> None:
                     '</div>'
                 )
             right_col_html = (
-                f'<div class="ja-side-col"><div class="atlas-key">{key_html}</div>{ja_right_html}</div>'
+                f'<div class="ja-side-col"><div class="atlas-key">{key_html}</div></div>'
                 if is_join_avenue else f'<div class="atlas-key">{key_html}</div>'
             )
             interior_tr_html = render_map_interior_trainers(zid)
@@ -5182,6 +5281,7 @@ def main() -> None:
                 f'{"</div>" if map_ar >= 3.2 else ""}</div>'
                 f'{right_col_html}'
                 f'</div>'
+                f'{ja_right_html}'
                 f'{ja_tips_html}'
                 f'{enc_strip_html}'
                 f'{route_tr_strip_html}'
@@ -6020,7 +6120,7 @@ def main() -> None:
                     if 0 < m_id < len(n021_rx.files) and m_id < len(lut.move_names):
                         md = read_move(bytes(n021_rx.files[m_id]))
                         lv_lbl = 'Evo' if lv_m == 0 else f'Lv {lv_m}'
-                        bp_s = str(md['power']) if md['power'] > 0 else '—'
+                        bp_s = _fmt_move_bp(md['power'], lut.move_names[m_id], md['category'])
                         acc_s = f'{md["accuracy"]}%' if 1 <= md['accuracy'] <= 100 else '—'
                         is_new = m_id not in base_mids
                         star = '&nbsp;<span style="color:#d97706;font-weight:900">★</span>' if is_new else ''
@@ -6245,7 +6345,7 @@ def main() -> None:
                 f'<div class="t-pair" style="margin-top:3px">{d["evo_t_sm"]}</div>'
                 f'</div></div>'
                 f'<button type="button" class="gp-claim-btn" '
-                f'onclick="event.stopPropagation();claimGiftChoice(this.closest(\'.gift-choice-card\'),\'{html.escape(cval)}\')">'
+                f'onclick="event.stopPropagation();claimGiftChoice(this.closest(\'.gift-choice-card\'),{js_str_attr(cval)})">'
                 f'<span class="gp-claim-ico" aria-hidden="true">○</span>'
                 f'<span class="gp-claim-txt">Claim<span class="gp-claim-long"> {html.escape(d["disp"])}</span></span>'
                 f'</button>'
@@ -6312,7 +6412,6 @@ def main() -> None:
     # ------------------------------------------------------------------
     tg_data = json.loads((REPO / 'data' / 'redux' / 'trades_gifts.json').read_text()) if (REPO / 'data' / 'redux' / 'trades_gifts.json').exists() else {'trades': []}
     n163_rx = ndspy.narc.NARC(rom_rx.files[rom_rx.filenames.idOf('a/1/6/3')])
-    from tools.redux_lib import TRADE_NATURE_NAMES as _TR_NATS
     _TRADE_CH_MAP = {
         24: 'ch-4', 25: 'ch-4',
         26: 'ch-6',
@@ -6329,14 +6428,15 @@ def main() -> None:
             continue
         u = struct.unpack('<27I', bytes(n163_rx.files[tidx]))
         sp_id, fm, lv = u[1], u[2], u[3]
-        ivs = list(u[4:10])  # HP, Atk, Def, Spe, SpA, SpD
+        ivs_rom = list(u[4:10])  # Raw ROM order: HP, Atk, Def, Spe, SpA, SpD (expected by guide-engine tradeIvsToDisplay)
+        ivs = [u[4], u[5], u[6], u[8], u[9], u[7]]  # Standard display order: HP, Atk, Def, SpA, SpD, Spe
         ab_slot, nat_i, item_i, wsp_i = u[10], u[11], u[19], u[23]
         sp_nm = lut.species_names[sp_id]
         pidx_t = get_personal_entry_idx(n016_rx, sp_id, fm)
         pr_t = read_personal(bytes(n016_rx.files[pidx_t]))
         ab_ids = [pr_t['ability1'], pr_t['ability2'], pr_t['ability_hidden']]
         ab_nm = lut.ability_names[ab_ids[ab_slot]] if ab_slot < 3 and ab_ids[ab_slot] < len(lut.ability_names) else ''
-        nat_nm = _TR_NATS[nat_i] if nat_i < len(_TR_NATS) else 'Random'
+        nat_nm = TRADE_NATURE_NAMES[nat_i] if nat_i < len(TRADE_NATURE_NAMES) else 'Random'
         item_nm = lut.item_names[item_i] if 0 < item_i < len(lut.item_names) else ''
         if item_nm:
             get_item_icon(item_nm)
@@ -6346,7 +6446,7 @@ def main() -> None:
             'index': tidx, 'category': tmeta.get('category', 'overworld'),
             'location': tmeta.get('location', ''), 'milestone': tmeta.get('milestone', ''),
             'want': want_nm, 'species': sp_nm, 'disp': disp_t, 'species_id': sp_id, 'form': fm,
-            'level': lv, 'ability': ab_nm, 'nature': nat_nm, 'ivs': ivs,
+            'level': lv, 'ability': ab_nm, 'nature': nat_nm, 'ivs': ivs, 'ivs_rom': ivs_rom,
             'item': item_nm, 'note': tmeta.get('note', ''), 'pr': pr_t,
         }
         compiled_trades.append(trec)
@@ -6372,6 +6472,7 @@ def main() -> None:
         pr_t = tr['pr']
         t_html = type_badge_img(TYPES[pr_t['type1']]) + ('' if pr_t['type1'] == pr_t['type2'] else ' ' + type_badge_img(TYPES[pr_t['type2']]))
         iv_s = '/'.join(str(v) for v in tr['ivs'])
+        iv_rom_s = '/'.join(str(v) for v in tr['ivs_rom'])
         ic = item_img_tag(tr['item']) if tr['item'] else ''
         tr_rcv_pidx = _safe_pidx(tr["species"], tr["form"])
         want_pidx = _safe_pidx(tr['want'], 0) if tr['want'] != 'Any' else 0
@@ -6401,7 +6502,7 @@ def main() -> None:
             f'<div class="tr-arrow">⇄</div>'
             f'<div class="tr-side tr-get clk-link" data-dex="{tr_rcv_pidx}" data-trade-lv="{tr["level"]}" '
             f'data-trade-nat="{html.escape(tr["nature"])}" data-trade-ab="{html.escape(tr["ability"])}" '
-            f'data-trade-item="{html.escape(tr["item"])}" data-trade-ivs="{html.escape(iv_s)}" '
+            f'data-trade-item="{html.escape(tr["item"])}" data-trade-ivs="{html.escape(iv_rom_s)}" '
             f'data-trade-loc="{html.escape(tr["location"])}">{mon_img_tag(tr["species"], tr["form"], "", "tr-g-spr", tr["disp"])}'
             f'<div><div class="tr-side-lbl">RECEIVE</div><div class="tr-nm-row"><b>{html.escape(tr["disp"])}</b> <span class="gp-lv-pill">Lv {tr["level"]}</span></div>'
             f'<div class="t-pair" style="margin-top:3px">{t_html}</div></div></div>'
@@ -6410,7 +6511,7 @@ def main() -> None:
             f'<span><b>Nature:</b> {html.escape(tr["nature"])}</span>'
             f'<span><b>Ability:</b> <span class="clk-inline" data-ab-link="{html.escape(norm_key(tr["ability"]))}">{html.escape(tr["ability"])}</span></span>'
             f'<span><b>Held:</b> <span class="clk-inline" data-item-link="{html.escape(norm_key(tr["item"]))}">{ic}<b>{html.escape(tr["item"])}</b></span></span>'
-            f'<span><b>IVs (HP/Atk/Def/Spe/SpA/SpD):</b> <code>{iv_s}</code></span>'
+            f'<span><b>IVs (HP/Atk/Def/SpA/SpD/Spe):</b> <code>{iv_s}</code></span>'
             f'</div>'
             f'<div class="tr-note"><span class="tr-ms">Helps: {html.escape(tr["milestone"])}</span> {html.escape(tr["note"])}</div>'
             f'</div></div>'
@@ -6426,6 +6527,7 @@ def main() -> None:
             '' if pr_t['type1'] == pr_t['type2'] else ' ' + type_badge_img(TYPES[pr_t['type2']])
         )
         iv_s = '/'.join(str(v) for v in tr['ivs'])
+        iv_rom_s = '/'.join(str(v) for v in tr['ivs_rom'])
         ic = item_img_tag(tr['item']) if tr['item'] else ''
         tr_rcv_pidx = _safe_pidx(tr['species'], tr['form'])
         gift_anchor_by_sp.setdefault((norm_key(tr['species']), int(tr['form'])), anc)
@@ -6481,7 +6583,7 @@ def main() -> None:
             f'{give_block}'
             f'<div class="gp-hero clk-card" data-dex="{tr_rcv_pidx}" data-trade-lv="{tr["level"]}" '
             f'data-trade-nat="{html.escape(tr["nature"])}" data-trade-ab="{html.escape(tr["ability"])}" '
-            f'data-trade-item="{html.escape(tr["item"])}" data-trade-ivs="{html.escape(iv_s)}" '
+            f'data-trade-item="{html.escape(tr["item"])}" data-trade-ivs="{html.escape(iv_rom_s)}" '
             f'data-trade-loc="{html.escape(tr["location"])}" style="margin-top:10px">'
             f'{mon_img_tag(tr["species"], tr["form"], "", "gp-hero-spr", tr["disp"])}'
             f'<div style="flex:1">'
@@ -6491,7 +6593,7 @@ def main() -> None:
             f'<div class="gp-ab-line" style="margin-bottom:4px">'
             f'<b class="clk-inline" data-ab-link="{html.escape(norm_key(tr["ability"]))}">{html.escape(tr["ability"])}</b>'
             f' · {html.escape(tr["nature"])}{held_html}</div>'
-            f'<div class="gp-bst-line">IVs · <code>{iv_s}</code> (HP/Atk/Def/Spe/SpA/SpD)</div>'
+            f'<div class="gp-bst-line">IVs · <code>{iv_s}</code> (HP/Atk/Def/SpA/SpD/Spe)</div>'
             f'</div></div>'
             f'<div class="gp-tips"><div class="gp-subhdr"><span class="gp-subhdr-t">🧠 Trade Notes</span></div>'
             f'<p class="gp-tips-sum">{_fmt_prose(summary)}</p></div>'
@@ -6631,7 +6733,7 @@ def main() -> None:
             return (
                 f'<div class="enc-defer-bar">'
                 f'<span>🧭 <b>Later-Access Pools Deferred:</b> {html.escape(" · ".join(lbls))} <em>({req_s})</em></span>'
-                f'<a class="enc-defer-link" href="{html.escape(bt_href)}">Backtracking Sweep →</a>'
+                f'<a class="enc-defer-link" href="{html.escape(bt_href)}">Backtracking Sweep</a>'
                 f'</div>'
             )
 
@@ -6660,23 +6762,34 @@ def main() -> None:
         tabs_btn = []
         panels = []
         any_rows = False
+        season_rows: list[tuple[str, str, str]] = []
         for skey, sname in SEASON_NAMES:
             merged = dict(base_methods)
             if skey != '0' and skey in sm:
                 merged.update(sm[skey])
-            act = ' active' if skey == '0' else ''
-            pid = f'{uid_prefix}enc-{eid}-s{skey}'
             rows_h = render_method_rows(merged, eff_filter, exclude_species=exclude_species)
             if rows_h:
                 any_rows = True
+            season_rows.append((skey, sname, rows_h))
+        if not any_rows:
+            return ''
+        if len({rh for _, _, rh in season_rows}) == 1:
+            body = season_rows[0][2]
+            return (
+                f'<div class="area-card"{card_id_attr}>'
+                f'<div class="area-hdr"><span class="area-title">{name}</span>'
+                f'<span class="area-id">Wild Encounters</span></div>'
+                f'{body}{_deferred_banner()}</div>'
+            )
+        for skey, sname, rows_h in season_rows:
+            act = ' active' if skey == '0' else ''
+            pid = f'{uid_prefix}enc-{eid}-s{skey}'
             tabs_btn.append(
                 f'<button type="button" class="st-btn{act}" data-season="{skey}" data-panel="{pid}" onclick="switchSeason(this,\'{pid}\')">{sname}</button>'
             )
             panels.append(
                 f'<div class="st-panel{act}" id="{pid}">{rows_h if skey == "0" else f"<template class=st-tpl>{rows_h}</template>"}</div>'
             )
-        if not any_rows:
-            return ''
         return (
             f'<div class="area-card area-seasonal"{card_id_attr}>'
             f'<div class="area-hdr"><span class="area-title">{name}</span>'
@@ -6709,15 +6822,37 @@ def main() -> None:
             if sp_info_r['is_mega'] and it:
                 ab = mega_ability_by_sp_item.get((sid_r, lut.item_id(it)), ab)
             eff_pidx = get_personal_entry_idx(n016_rx, sid_r, mega_form_by_sp_item[(sid_r, lut.item_id(it))] if sp_info_r['is_mega'] else fm)
+            pr_rt = read_personal(bytes(n016_rx.files[eff_pidx]))
+            rt_t1 = TYPES[pr_rt['type1']]
+            rt_t2 = TYPES[pr_rt['type2']] if pr_rt['type2'] != pr_rt['type1'] else None
+            rt_type_pills = (
+                f'<span class="rt-types">'
+                f'<span class="rt-type tp-{rt_t1.lower()}">{rt_t1}</span>'
+                + (f'<span class="rt-type tp-{rt_t2.lower()}">{rt_t2}</span>' if rt_t2 else '')
+                + '</span>'
+            )
+
+            def _rt_move_chip(mnm_c: str) -> tuple[int | None, str]:
+                try:
+                    mmid_c = lut.move_id(mnm_c)
+                    md_c = read_move(bytes(n021_rx.files[mmid_c]))
+                    mtype_c = TYPES[md_c['type']]
+                    is_stab_c = md_c['category'] in (1, 2) and (mtype_c == rt_t1 or (rt_t2 is not None and mtype_c == rt_t2))
+                    stab_attr_c = ' data-stab="1"' if is_stab_c else ''
+                    return mmid_c, (
+                        f'<span class="clk-inline rt-mv-chip" data-move-link="{mmid_c}" '
+                        f'data-mv-type="{mtype_c.lower()}"{stab_attr_c}>{html.escape(mnm_c)}</span>'
+                    )
+                except Exception:
+                    return None, f'<span class="rt-mv-chip">{html.escape(mnm_c)}</span>'
+
             mv_ids_r = []
             mv_spans = []
             for mnm in m_list:
-                try:
-                    mmid = lut.move_id(mnm)
-                    mv_ids_r.append(mmid)
-                    mv_spans.append(f'<span class="clk-inline" data-move-link="{mmid}">{html.escape(mnm)}</span>')
-                except Exception:
-                    mv_spans.append(html.escape(mnm))
+                mmid_out, chip_html = _rt_move_chip(mnm)
+                if mmid_out is not None:
+                    mv_ids_r.append(mmid_out)
+                mv_spans.append(chip_html)
             if it:
                 referenced_items_norm.add(norm_key(it))
             tmk = f'{tid}:{slot_i}'
@@ -6740,15 +6875,13 @@ def main() -> None:
             sh_pill_r = ' <span class="shiny-boss-tag" title="Guaranteed Shiny in battle!">✨ SHINY</span>' if is_sh_r else ''
             spr = mon_img_tag(sp, fm, it, cls='rt-spr', shiny=is_sh_r)
             sp_disp_rt = _mon_disp_name(sp, fm)
-            move_html = ' / '.join(mv_spans)
+            move_html = ' '.join(mv_spans)
             if plan := tr.get('challenge'):
                 edit = plan['sets'][slot_i]
                 alt_item = edit['item']
                 if alt_item:
                     referenced_items_norm.add(norm_key(alt_item))
-                alt_moves = ' / '.join(
-                    f'<span class="clk-inline" data-move-link="{lut.move_id(m)}">{html.escape(m)}</span>'
-                    for m in edit['moves'])
+                alt_moves = ' '.join(_rt_move_chip(m)[1] for m in edit['moves'])
                 alt_it = (f' @ <span class="clk-inline" data-item-link="{html.escape(norm_key(alt_item))}">'
                           f'{html.escape(alt_item)}</span>') if alt_item else ''
                 it_str = f'<span class="route-standard">{it_str}</span><span class="route-challenge">{alt_it}</span>'
@@ -6756,7 +6889,7 @@ def main() -> None:
             mon_chips.append(
                 f'<div class="rt-mon clk-card{" shiny-card" if is_sh_r else ""}" data-trmon="{tmk}">'
                 f'{spr}<div class="rt-mon-body">'
-                f'<div class="rt-mon-top"><b>{html.escape(sp_disp_rt)}</b> <span class="rt-lv" data-lv-b="{lv}" data-lv-tid="{tid}" data-lv-d="{dd_rt}" data-lv-p="Lv ">Lv {lv}</span>{sh_pill_r}'
+                f'<div class="rt-mon-top"><b>{html.escape(sp_disp_rt)}</b>{rt_type_pills} <span class="rt-lv" data-lv-b="{lv}" data-lv-tid="{tid}" data-lv-d="{dd_rt}" data-lv-p="Lv ">Lv {lv}</span>{sh_pill_r}'
                 f'<span class="rt-ab">{ab_str}{it_str}</span></div>'
                 f'<div class="rt-mvs">{move_html}</div>'
                 f'</div></div>'
@@ -6890,11 +7023,16 @@ def main() -> None:
             r'\s*\((?:right after|right before|return after|spawns after|after claiming|requires |immediately after)[^)]*\)\s*$',
             '', loc_raw, flags=re.I
         ).strip()
-        kind_txt = sc.get('kind', 'MINI-BOSS ENCOUNTER')
+        kind_txt = str(sc.get('kind') or '').strip() or 'MINI-BOSS ENCOUNTER'
         rew_raw = str(sc.get('reward', '') or '').strip()
         mb_max_lv = max((int(p['level']) for t in t_objs for p in t.get('pokemon', [])), default=0)
         _mb_zid = int(sc['meta_zid']) if sc.get('meta_zid') else (int(sc['zid']) if sc.get('zid') else None)
         mb_dd = get_tr_diff_delta(avail_tids[0], _mb_zid) if avail_tids else 0
+        mb_kicker_loc = f'MINI-BOSS · {loc_clean.upper()}' if loc_clean else 'MINI-BOSS'
+        mb_lv_pill_html = (
+            f'<span class="mb-lv-pill" data-lv-b="{mb_max_lv}" data-lv-tid="{avail_tids[0]}" data-lv-d="{mb_dd}" data-lv-p="Lv ">Lv {mb_max_lv}</span>'
+            if mb_max_lv > 0 else ''
+        )
         if rew_raw:
             _has_lead_ico = bool(re.match(r'^[^\w\s]', rew_raw))
             _rew_disp = rew_raw if _has_lead_ico else f'🎁 {rew_raw}'
@@ -6969,13 +7107,16 @@ def main() -> None:
             )
         return (
             (render_gym_floor(sc['gym_floor']) if sc.get('gym_floor') else '')
-            + f'<div class="mb-card"{mb_id_attr}>'
+            + f'<div class="mb-card"{mb_id_attr} data-mb-accent="{html.escape(accent)}" data-mb-loc="{html.escape(loc_clean)}">'
             f'<div class="mb-topbar card-stk-hdr" style="border-top:4px solid {accent}">'
             f'<div class="stk-swap">'
-            f'<span class="stk-kicker"><span class="mb-kind-pill" title="{html.escape(kind_txt)}" style="background:{accent};color:{_contrast_fg(accent)}">{html.escape(kind_txt)}</span></span>'
+            f'<span class="stk-kicker">'
+            f'<span class="mb-kind-pill" title="{html.escape(kind_txt)}" style="background:{accent};color:{_contrast_fg(accent)}">{html.escape(kind_txt)}</span>'
+            f'<span class="mb-kicker-loc">{html.escape(mb_kicker_loc)}</span>'
+            f'</span>'
             f'<span class="stk-ttl"><span class="stk-dot" style="background:{accent}"></span><span class="stk-ttl-txt">{html.escape(title_clean)}</span></span>'
             f'</div>'
-            f'{mb_trk_html}'
+            f'<div class="mb-topbar-meta">{mb_lv_pill_html}{mb_trk_html}</div>'
             f'</div>'
             f'<div class="mb-hdr">'
             f'{hero_id_html}'
@@ -7345,7 +7486,7 @@ def main() -> None:
         # Identify the team's Ace (highest-level Mega first, else highest-level Pokémon, last slot on tie)
         ace_idx = n_mons - 1
         if n_mons > 1:
-            mega_slots = [i for i, pm in enumerate(mons_raw) if norm_key(pm.get('item') or '') in bsg.MEGA_STONE_SPECIES]
+            mega_slots = [i for i, pm in enumerate(mons_raw) if norm_key(pm.get('item') or '') in MEGA_STONE_SPECIES]
             pool = mega_slots if mega_slots else list(range(n_mons))
             ace_idx = max(pool, key=lambda i: (int(mons_raw[i]['level']), i))
         # Bento Grid placement:
@@ -7363,6 +7504,9 @@ def main() -> None:
         for slot_idx in render_order:
             p = mons_raw[slot_idx]
             is_ace = (n_mons > 1 and slot_idx == ace_idx)
+            is_lead = (n_mons > 1 and slot_idx == 0)
+            role_attr = ' data-role="lead"' if is_lead else (' data-role="ace"' if is_ace else '')
+            lead_pill = ' <span class="lead-tag" title="Battle Lead (sent out first)">LEAD</span>' if is_lead else ''
             if compact_ace:
                 card_mode = 'std'
             else:
@@ -7379,7 +7523,7 @@ def main() -> None:
             pidx = get_personal_entry_idx(n016_rx, sid, fm)
             pr = read_personal(bytes(n016_rx.files[pidx]))
             item_name = p.get('item') or ''
-            is_mega = norm_key(item_name) in bsg.MEGA_STONE_SPECIES
+            is_mega = norm_key(item_name) in MEGA_STONE_SPECIES
             sp_info = _compute_boss_stat_spread(
                 int(tr_obj.get('_tr3d_tid', tid_int)),
                 slot_idx,
@@ -7439,7 +7583,7 @@ def main() -> None:
                 mv_ids_b.append(mid)
                 md = read_move(bytes(n021_rx.files[mid]))
                 mtype = TYPES[md['type']]
-                bp_txt = f"{md['power']}" if md['power'] > 0 else '—'
+                bp_txt = _fmt_move_bp(md['power'], mv, md['category'])
                 mv_html.append(
                     f'<div class="mv-row clk-row" data-move-link="{mid}">'
                     f'{type_badge_img(mtype, "t-img-sm")}'
@@ -7544,6 +7688,7 @@ def main() -> None:
                     else '<span class="ace-tag">★ ACE</span>' if is_ace else ''
                 )
                 ace_cls = ' ace-card' if is_ace else ''
+                mon_calc_btn = ''
 
                 if card_mode == 'ace2':
                     # 2-Column Span-2 Ace Showcase — Unified Single-Card Dossier with Shared Hero Header
@@ -7555,13 +7700,13 @@ def main() -> None:
                     )
                     spd_role2 = 'Fast' if spe_v2 >= 100 else ('Mid-Speed' if spe_v2 >= 65 else 'Slow')
                     cards.append(
-                        f'<div class="mon-card mon-card-ace2 clk-card{mega_cls}{ace_cls}{sh_cls_b}" data-trmon="{tmk_b}" title="Click for Pokédex &amp; full stat breakdown">'
+                        f'<div class="mon-card mon-card-ace2 clk-card{mega_cls}{ace_cls}{sh_cls_b}" data-trmon="{tmk_b}"{role_attr} title="Click for Pokédex &amp; full stat breakdown">'
                         f'<div class="mcb-topbar mcb-topbar-sm">'
                         f'<div class="mcb-pedestal mcb-ped-sm">{mon_img_tag(sp_name, fm, item_name, "mcb-spr-sm", sp_disp_b, shiny=is_sh_b)}</div>'
                         f'<div class="mcb-head">'
                         f'<div class="mcb-name-row">'
-                        f'<div class="mcb-name mcb-name-sm"><span class="mcb-sp">{html.escape(sp_disp_b)}</span><span class="mon-lv" data-lv-b="{p["level"]}" data-lv-tid="{tid_int}" data-lv-d="{dd_tr}" data-lv-p="Lv ">Lv {p["level"]}</span>{ace_pill}{sh_pill_b}</div>'
-                        f'<span class="mcb-bst">BST {sp_info["bst"]}</span>'
+                        f'<div class="mcb-name mcb-name-sm"><span class="mcb-sp">{html.escape(sp_disp_b)}</span><span class="mon-lv" data-lv-b="{p["level"]}" data-lv-tid="{tid_int}" data-lv-d="{dd_tr}" data-lv-p="Lv ">Lv {p["level"]}</span>{lead_pill}{ace_pill}{sh_pill_b}</div>'
+                        f'<span class="mcb-head-actions"><span class="mcb-bst">BST {sp_info["bst"]}</span>{mon_calc_btn}</span>'
                         f'</div>'
                         f'<div class="mcb-subrow"><div class="mon-types">{tb}</div><span class="mcb-role">· {spd_role2} {off_role2}</span></div>'
                         f'</div>'
@@ -7621,13 +7766,13 @@ def main() -> None:
                     spd_role = 'Fast' if spe_v >= 100 else ('Mid-Speed' if spe_v >= 65 else 'Slow')
                     big_cls = 'mon-card-ace2x2' if card_mode == 'ace2x2' else 'mon-card-big'
                     cards.append(
-                        f'<div class="mon-card {big_cls} clk-card{mega_cls}{ace_cls}{sh_cls_b}" data-trmon="{tmk_b}" title="Click for Pokédex &amp; full stat breakdown">'
+                        f'<div class="mon-card {big_cls} clk-card{mega_cls}{ace_cls}{sh_cls_b}" data-trmon="{tmk_b}"{role_attr} title="Click for Pokédex &amp; full stat breakdown">'
                         f'<div class="mcb-topbar">'
                         f'<div class="mcb-pedestal">{mon_img_tag(sp_name, fm, item_name, "mcb-spr", sp_disp_b, shiny=is_sh_b)}</div>'
                         f'<div class="mcb-head">'
                         f'<div class="mcb-name-row">'
-                        f'<div class="mcb-name"><span class="mcb-sp">{html.escape(sp_disp_b)}</span><span class="mon-lv" data-lv-b="{p["level"]}" data-lv-tid="{tid_int}" data-lv-d="{dd_tr}" data-lv-p="Lv ">Lv {p["level"]}</span>{ace_pill or mega_tag}{sh_pill_b}</div>'
-                        f'<span class="mcb-bst">BST {sp_info["bst"]}</span>'
+                        f'<div class="mcb-name"><span class="mcb-sp">{html.escape(sp_disp_b)}</span><span class="mon-lv" data-lv-b="{p["level"]}" data-lv-tid="{tid_int}" data-lv-d="{dd_tr}" data-lv-p="Lv ">Lv {p["level"]}</span>{lead_pill}{ace_pill or mega_tag}{sh_pill_b}</div>'
+                        f'<span class="mcb-head-actions"><span class="mcb-bst">BST {sp_info["bst"]}</span>{mon_calc_btn}</span>'
                         f'</div>'
                         f'<div class="mcb-subrow"><div class="mon-types">{tb}</div><span class="mcb-role">· {spd_role} {off_role}</span>{cat_html}</div>'
                         f'</div>'
@@ -7662,12 +7807,13 @@ def main() -> None:
                     else ' <span class="ace-tag ace-tag-mega">💎 MEGA</span>' if is_mega
                     else ''
                 )
+                mon_calc_btn_std = ''
                 cards.append(
-                    f'<div class="mon-card clk-card{mega_cls}{ace_cls}{sh_cls_b}" data-trmon="{tmk_b}">'
+                    f'<div class="mon-card clk-card{mega_cls}{ace_cls}{sh_cls_b}" data-trmon="{tmk_b}"{role_attr}>'
                     f'<div class="mon-top">'
                     f'{mon_img_tag(sp_name, fm, item_name, "mon-spr", sp_disp_b, shiny=is_sh_b)}'
                     f'<div class="mon-info">'
-                    f'<div class="mon-name">{html.escape(sp_disp_b)} <span class="mon-lv" data-lv-b="{p["level"]}" data-lv-tid="{tid_int}" data-lv-d="{dd_tr}" data-lv-p="Lv ">Lv {p["level"]}</span>{ace_pill_std}{sh_pill_b}</div>'
+                    f'<div class="mon-name">{html.escape(sp_disp_b)} <span class="mon-lv" data-lv-b="{p["level"]}" data-lv-tid="{tid_int}" data-lv-d="{dd_tr}" data-lv-p="Lv ">Lv {p["level"]}</span>{lead_pill}{ace_pill_std}{sh_pill_b}{mon_calc_btn_std}</div>'
                     f'<div class="mon-types">{tb}</div>'
                     f'<div class="mon-meta" title="{html.escape((ab_b or "—") + " · " + (item_name or "—"))}">{ab_html} · {item_str}</div>'
                     f'</div></div>'
@@ -8041,7 +8187,6 @@ def main() -> None:
             f'<div class="sol-mon-info">'
             f'<div class="sol-mvs">⚔ {mvs_html}{tm_html}</div>'
             f'{role_html}</div>'
-            f'{hint_html}'
             f'</div>'
             f'</div>'
         )
@@ -8352,7 +8497,7 @@ def main() -> None:
             e_diff_line = _diff_segs('Easy', [f'{n_cnt} Pokémon', f'Ace {e_lv_h}', n_fmt, 'Switch', 'Items ON'])
             n_diff_line = _diff_segs('Normal', [f'{n_cnt} Pokémon', f'Ace {e_lv_h}', n_fmt, 'Set', 'No Items'])
             for p in n_tr['pokemon']:
-                if norm_key(p.get('item') or '') in bsg.MEGA_STONE_SPECIES:
+                if norm_key(p.get('item') or '') in MEGA_STONE_SPECIES:
                     n_megas.append(f"{p['species']} ({p['item']})")
         if c_tr:
             c_cnt = len(c_tr['pokemon'])
@@ -8362,7 +8507,7 @@ def main() -> None:
             c_lv_h = f'<span data-lv-b="{c_max}" data-lv-tid="{c_tid}" data-lv-d="{c_dd}" data-lv-p="Lv ">Lv {c_max}</span>'
             c_diff_line = _diff_segs('Challenge', [f'{c_cnt} Pokémon{extra_s}', f'Ace {c_lv_h}', c_fmt, 'Comp IV/EV', 'Set', 'No Items'])
             for p in c_tr['pokemon']:
-                if norm_key(p.get('item') or '') in bsg.MEGA_STONE_SPECIES:
+                if norm_key(p.get('item') or '') in MEGA_STONE_SPECIES:
                     c_megas.append(f"{p['species']} ({p['item']})")
         elif n_tr:
             # Shared roster across all difficulties: Challenge scales levels & stats by +zone_delta!
@@ -8483,7 +8628,6 @@ def main() -> None:
                 f'<div class="sol-mon-info">'
                 f'<div class="sol-mvs">⚔ {mvs_html}{tm_html}</div>'
                 f'{role_html}</div>'
-                f'{hint_html}'
                 f'</div>'
                 f'</div>'
             )
@@ -8685,7 +8829,6 @@ def main() -> None:
             if brief else ''
         )
         reward = spec.get('reward') or ''
-        reward_badge = f'<span class="reward-pill">💎 {html.escape(reward)}</span>' if reward else ''
         quote_html = f'<blockquote class="mp-quote">{html.escape(quote)}</blockquote>' if quote else ''
         dossier_grid_html = ''
         if bio or signature or gimmick:
@@ -8788,12 +8931,17 @@ def main() -> None:
                 f'<div class="bo-sub">Defeat <b>{html.escape(boss_disp_name)}</b> here to obtain the <b>{html.escape(_gb_info["name"])}</b>'
                 f'{f" · Unlocks: {html.escape(_unlock_detail)}" if _unlock_detail and _unlock_detail != _gb_info["name"] else ""}</div>'
                 f'</div>'
-                f'<button type="button" class="bo-claim-btn" onclick="toggleBossBadge(\'{html.escape(slug)}\')">Mark Obtained</button>'
+                f'<button type="button" class="bo-claim-btn" onclick="toggleBossBadge({js_str_attr(slug)})">Mark Obtained</button>'
                 f'</div>'
             )
 
+        _CHAMPION_BOSS_SLUGS = {'iris', 'lance', 'red'}
+        _gym_accent = (
+            'champion' if slug in _CHAMPION_BOSS_SLUGS
+            else (re.sub(r'[^a-z]+', '', str(spec_types[0]).lower()) if spec_types else 'champion')
+        )
         return (
-            f'<article class="boss-spread milestone-page" id="boss-{slug}">'
+            f'<article class="boss-spread milestone-page" id="boss-{slug}" data-gym-accent="{html.escape(_gym_accent)}">'
             f'<div class="mp-topbar card-stk-hdr" style="border-top:4px solid {theme}">'
             f'<div class="stk-swap">'
             f'<span class="stk-kicker"><span class="mp-pill-reg" title="{html.escape(region_txt)}" style="background:{theme};color:{_contrast_fg(theme)}">{html.escape(region_txt)}</span></span>'
@@ -8866,6 +9014,29 @@ def main() -> None:
                 reserved_atlas_tr_ids.add(int(_tid))
     reserved_atlas_tr_ids |= _NON_OPPONENT_TIDS
 
+    # Precompute concise chronological Route Progression Rail stops per chapter from maps_manifest
+    def _build_ch_route_stops(ch_id: str, max_stops: int = 7) -> str:
+        stops: list[str] = []
+        seen_s: set[str] = set()
+        for _mm_s in maps_manifest:
+            if _mm_s.get('ch') != ch_id or _mm_s.get('interior'):
+                continue
+            _ttl_s = str(_mm_s.get('title') or '').strip()
+            if not _ttl_s:
+                continue
+            # Strip split suffixes (" — East ...") and floor/sub-area parentheticals (" (1F)")
+            _short_s = re.split(r'\s+[—–-]\s+', _ttl_s, maxsplit=1)[0]
+            _short_s = re.sub(r'\s*\([^)]*\)\s*$', '', _short_s).strip()
+            _key_s = _short_s.lower()
+            if _short_s and _key_s not in seen_s:
+                seen_s.add(_key_s)
+                stops.append(_short_s)
+        if len(stops) > max_stops:
+            # Keep start, evenly spaced middle milestones, and final destination
+            idxs = [round(i * (len(stops) - 1) / (max_stops - 1)) for i in range(max_stops)]
+            stops = [stops[i] for i in dict.fromkeys(idxs)]
+        return '|'.join(stops)
+
     for ch in UNOVA_CHAPTERS:
         _cur_ch_ctx['id'] = ch['id']
         _cur_ch_ctx['lbl'] = f'Ch. {ch["ch"]}'
@@ -8874,7 +9045,6 @@ def main() -> None:
         ch_encs = [loc for loc in enc_all if loc.get('split') == sp]
         ch_marts = [m for m in marts_all if m.get('split') == sp]
         ch_items = [it for it in items_all if it.get('split') == sp]
-        ch_story_tr = [t for t in extra_unova_story if lo <= max(p['level'] for p in t['pokemon']) <= hi]
         ch_route_tr = [t for t in unova_routes if lo <= max(p['level'] for p in t['pokemon']) <= hi]
 
         _pin_col = next((c for n, _, _, _, _, c, _ in UNOVA_MAP_PINS if n == ch['ch']), ch['color'])
@@ -8920,7 +9090,7 @@ def main() -> None:
             f'<div class="enc-grid">{enc_cards}</div>'
         ) if enc_cards else ''
         obj_lis = ''.join(
-            f'<li><label class="trk-obj-lbl"><input type="checkbox" class="trk-cb" data-trk="obj:{ch["id"]}:{oi}"> <span>{html.escape(o)}</span></label></li>'
+            f'<li><label class="trk-obj-lbl"><span>{html.escape(o)}</span> <input type="checkbox" class="trk-cb" data-trk="obj:{ch["id"]}:{oi}"></label></li>'
             for oi, o in enumerate(ch['objectives'])
         )
         pre_gym_html = ''.join(
@@ -8999,7 +9169,6 @@ def main() -> None:
             f'{tail_beats_html}'
             f'{rem_enc_block}'
             f'{pre_gym_html}'
-            f'<h4 class="sec-subhdr">⚔ Milestone Battle Guide</h4>'
             f'{bosses}'
             f'{post_gym_html}'
             f'{story_tr_html}'
@@ -9010,9 +9179,11 @@ def main() -> None:
             if _ch_gbs else ''
         )
         _is_lazy_ch = ch['id'] != 'ch-1'
+        _ch_num_pad = f'{int(ch["ch"]):02d}'
+        _ch_route_stops = _build_ch_route_stops(ch['id'])
         chapters_html.append(
             f'<section class="chapter{" lazy-sec" if _is_lazy_ch else ""}" id="{ch["id"]}"{_lazy_sec_style(ch["id"]) if _is_lazy_ch else ""}>'
-            f'<div class="ch-banner" style="background:linear-gradient(135deg,{ch["color"]} 0%,var(--hdr-fade) 100%)">'
+            f'<div class="ch-banner" data-chapter-num="{_ch_num_pad}" data-route-stops="{html.escape(_ch_route_stops)}" style="background:linear-gradient(135deg,{ch["color"]} 0%,var(--hdr-fade) 100%)">'
             f'<div class="ch-banner-top">'
             f'<span class="ch-kicker">{_ch_kicker_badges}CHAPTER {ch["ch"]} · UNOVA · {html.escape(ch["badge"]).upper()}</span>'
             f'<span class="ch-cap-pill">Cap Lv&nbsp;{ch["cap"]}</span>'
@@ -9127,7 +9298,7 @@ def main() -> None:
                     if _bt_it:
                         _bt_ik = norm_key(_bt_it)
                         referenced_items_norm.add(_bt_ik)
-                        pin_click = f' data-item-link="{html.escape(_bt_ik)}" onclick="event.stopPropagation();hideAtlasTip();openItemModal(\'{html.escape(_bt_ik)}\')"'
+                        pin_click = f' data-item-link="{html.escape(_bt_ik)}" onclick="event.stopPropagation();hideAtlasTip();openItemModal({js_str_attr(_bt_ik)})"'
                 else:
                     pcls = 'atlas-pin ap-warp'
                     inner = html.escape(lbl_c)
@@ -9135,7 +9306,7 @@ def main() -> None:
                     py_s = round(max(3.0, min(97.0, py_v)), 2)
                     th_w = p.get('th') or (f'zone-{int(p["tz"])}' if p.get('tz') else '')
                     if th_w:
-                        pin_click = f' onclick="event.stopPropagation();scrollToMapTarget(\'{html.escape(th_w)}\')"'
+                        pin_click = f' onclick="event.stopPropagation();scrollToMapTarget({js_str_attr(th_w)})"'
                 show_bt_ld = bool(p['ld']) if 'ld' in p else (((px_s - ax_p) ** 2 + (py_s - ay_p) ** 2) ** 0.5 >= 1.1)
                 if show_bt_ld:
                     bt_leaders_svg.append(
@@ -9164,9 +9335,9 @@ def main() -> None:
                 bt_item_rows.append(
                     f'<div class="ak-row bt-item-row" '
                     f'onmouseenter="hiZonePin({orig_zid},{pi},true)" onmouseleave="hiZonePin({orig_zid},{pi},false)">'
-                    f'<input type="checkbox" class="trk-cb" data-trk="mp:{orig_zid}:{pi}" data-mp="{orig_zid}:{pi}" title="Mark {pl} as collected" onclick="event.stopPropagation()">'
                     f'<span class="ak-code" style="background:#0f766e;color:#f0fdfa">{pc}</span>'
                     f'<span class="ak-txt{" clk-inline" if it_nm else ""}"{ik_h}>{ic_h}<b>{pl}</b> <span class="bt-hm-tag">{hm_req}</span></span>'
+                    f'<input type="checkbox" class="trk-cb" data-trk="mp:{orig_zid}:{pi}" data-mp="{orig_zid}:{pi}" title="Mark {pl} as collected" onclick="event.stopPropagation()">'
                     f'</div>'
                 )
             items_col = (
@@ -9258,7 +9429,7 @@ def main() -> None:
     )
     chapters_html.append(
         f'<section class="chapter bt-section lazy-sec" id="unova-backtracking"{_lazy_sec_style("unova-backtracking")}>'
-        f'<div class="ch-banner" style="background:linear-gradient(135deg,#0369a1 0%,var(--hdr-fade) 100%)">'
+        f'<div class="ch-banner" data-chapter-num="BT" data-route-stops="HM01 Cut|HM04 Strength|HM02 Fly|HM03 Surf|HM05 Waterfall|Super Rod" style="background:linear-gradient(135deg,#0369a1 0%,var(--hdr-fade) 100%)">'
         f'<div class="ch-kicker">VOLUME 1 · UNOVA COMPLETION SWEEP · RIGHT BEFORE POSTGAME</div>'
         f'<h2>🧭 Unova Backtracking &amp; HM / Super Rod Sweep</h2>'
         f'<div class="ch-sub">Fly Back Across Early Unova Once You Have <b>HM02 Fly</b>, <b>HM03 Surf</b>, <b>HM04 Strength</b>, <b>HM05 Waterfall</b> &amp; <b>Super Rod</b> · '
@@ -9313,12 +9484,14 @@ def main() -> None:
                 '<span class="toc-gb-wrap">' + ''.join(gym_badge_art(b['slug'], 'gb-art gb-art-toc', f'{b["name"]} ({b["gym"]})') for b in _pg_gbs) + '</span>'
                 if _pg_gbs else ''
             )
+            _toc_short_title = ch.get('toc_title', ch['title'])
+            _toc_cap = ch.get('toc_cap', ch['cap'])
             toc_johto_rows.append(
                 f'<a class="toc-mini-row" href="#{ch["id"]}">'
                 f'<span class="toc-mini-badge" style="--mb-c:{ch["color"]}">Ch. {ch["ch"]}</span>'
-                f'<span class="toc-mini-ttl">{html.escape(ch["title"])}</span>'
+                f'<span class="toc-mini-ttl">{html.escape(_toc_short_title)}</span>'
                 f'{_toc_jgb}'
-                f'<span class="toc-cap">Lv {ch["cap"]}</span></a>'
+                f'<span class="toc-cap">Lv {_toc_cap}</span></a>'
             )
         maps_html, attached_eids, tail_beats_html, post_maps_html = render_chapter_maps(ch['id'], ch_encs)
         globally_rendered_eids |= attached_eids
@@ -9370,7 +9543,7 @@ def main() -> None:
                         loc='Pokémon League (Unova R2)', anchor='ch-10-rematches', prio=3
                     )
                     r_blocks.append(f'<div class="diff-pane {dcls}">{render_team_grid(rtr, r_lbl, mcol, tr_spr_idx=get_trainer_sprite_idx(int(rid)), show_tr_cb=True)}</div>')
-            rematch_html = f'<h4 class="sec-subhdr" id="ch-10-rematches">🏆 Unova League Round 2 Rematches</h4><div class="boss-spread">{"".join(r_blocks)}</div>'
+            rematch_html = f'<h4 class="sec-subhdr" id="ch-10-rematches">🏆 Unova League Round 2 Rematches</h4><div class="boss-spread" data-gym-accent="champion">{"".join(r_blocks)}</div>'
         # Real interior trainers are attached directly to their parent city/dungeon maps via MAP_INTERIOR_TRAINERS.
         route_tr_html = ''
 
@@ -9421,12 +9594,12 @@ def main() -> None:
                         elif pk == 'event':
                             pcls, inner, bbg, bfg = 'atlas-pin ap-event', html.escape(code_c or 'E') + tag, '#f59e0b', '#0f172a'
                             if p.get('ea'):
-                                pin_click = f' onclick="event.stopPropagation();scrollToMapTarget(\'{html.escape(str(p["ea"]))}\')"'
+                                pin_click = f' onclick="event.stopPropagation();scrollToMapTarget({js_str_attr(p["ea"])})"'
                         else:
                             pcls, inner, bbg, bfg = 'atlas-pin ap-item', html.escape(code_c or '●') + tag, '#fef08a', '#0f172a'
                         if pk == 'event':
                             ev_ea = str(p.get('ea', '')).strip()
-                            ev_oc = f" onclick=\"event.preventDefault();scrollToMapTarget('{html.escape(ev_ea)}')\"" if ev_ea else ''
+                            ev_oc = f' onclick="event.preventDefault();scrollToMapTarget({js_str_attr(ev_ea)})"' if ev_ea else ''
                             ev_cls = 'ak-row ak-jump' if ev_ea else 'ak-row'
                             ev_t = f'<a class="ak-link" href="#{html.escape(ev_ea)}"><b>{html.escape(lbl_c)}</b></a>' if ev_ea else f'<b>{html.escape(lbl_c)}</b>'
                             sub_s = html.escape(_clean_pin_txt(p.get('s', '')))
@@ -9441,14 +9614,15 @@ def main() -> None:
                             _pg_ik = norm_key(it_nm) if it_nm else ''
                             if _pg_ik:
                                 referenced_items_norm.add(_pg_ik)
-                                pin_click = f' data-item-link="{html.escape(_pg_ik)}" onclick="event.stopPropagation();hideAtlasTip();openItemModal(\'{html.escape(_pg_ik)}\')"'
+                                pin_click = f' data-item-link="{html.escape(_pg_ik)}" onclick="event.stopPropagation();hideAtlasTip();openItemModal({js_str_attr(_pg_ik)})"'
                             ik_attr = f' data-item-link="{html.escape(_pg_ik)}"' if _pg_ik else ''
                             sub_s = html.escape(_clean_pin_txt(p.get('s', '')))
                             _k_rows.append(
                                 f'<div class="ak-row" onmouseenter="hiZonePin({_pzid},{_pi},true)" onmouseleave="hiZonePin({_pzid},{_pi},false)"{ik_attr}>'
-                                f'<input type="checkbox" class="trk-cb" data-trk="mp:{_pzid}:{_pi}" data-mp="{_pzid}:{_pi}" title="Mark completed" onclick="event.stopPropagation()">'
                                 f'<span class="ak-code" style="background:{bbg};color:{bfg}">{html.escape(code_c)}</span>'
-                                f'{ic_h}<div><b>{html.escape(lbl_c)}</b><span class="ak-sub">{sub_s}</span></div></div>'
+                                f'{ic_h}<div><b>{html.escape(lbl_c)}</b><span class="ak-sub">{sub_s}</span></div>'
+                                f'<input type="checkbox" class="trk-cb" data-trk="mp:{_pzid}:{_pi}" data-mp="{_pzid}:{_pi}" title="Mark completed" onclick="event.stopPropagation()">'
+                                f'</div>'
                             )
                     ax_p = float(p.get('ax', px_s))
                     ay_p = float(p.get('ay', py_s))
@@ -9513,9 +9687,11 @@ def main() -> None:
             '<span class="ch-kicker-badges">' + ''.join(gym_badge_art(b['slug'], 'gb-art gb-art-kicker', f'{b["name"]} — {b["gym"]}') for b in _pg_gbs_b) + '</span>'
             if _pg_gbs_b else ''
         )
+        _pg_num_pad = f'{int(ch["ch"]):02d}'
+        _pg_route_stops = _build_ch_route_stops(ch['id'])
         chapters_html.append(
             f'<section class="chapter lazy-sec" id="{ch["id"]}"{_lazy_sec_style(ch["id"])}>'
-            f'<div class="ch-banner" style="background:linear-gradient(135deg,{ch["color"]} 0%,var(--hdr-fade) 100%)">'
+            f'<div class="ch-banner" data-chapter-num="{_pg_num_pad}" data-route-stops="{html.escape(_pg_route_stops)}" style="background:linear-gradient(135deg,{ch["color"]} 0%,var(--hdr-fade) 100%)">'
             f'<div class="ch-banner-top">'
             f'<span class="ch-kicker">{_pg_kicker_badges}CHAPTER {ch["ch"]} · {"UNOVA POSTGAME" if ch["ch"] == 10 else "JOHTO"} · {html.escape(ch["badge"]).upper()}</span>'
             f'<span class="ch-cap-pill">Lv&nbsp;{ch["cap"]}</span>'
@@ -9536,7 +9712,7 @@ def main() -> None:
             f'{rem_enc_block}'
             f'{rematch_html}'
             f'{pre_gym_html}'
-            f'{f"<h4 class=sec-subhdr>⚔ Milestone Battle Guide</h4>{bosses}" if bosses else ""}'
+            f'{bosses if bosses else ""}'
             f'{post_gym_html}'
             f'{route_tr_html}'
             f'</template>'
@@ -9576,7 +9752,7 @@ def main() -> None:
     for t in tm_entries:
         cat_lbl, cat_col = CAT_SHORT[t['cat']]
         ic = item_img_tag(t['item'])
-        bp_s = str(t['bp']) if t['bp'] > 1 else ('Var' if t['bp'] == 1 else '—')
+        bp_s = _fmt_move_bp(t['bp'], t['move'], t['cat'])
         acc_s = f'{t["acc"]}%' if 1 <= t['acc'] <= 100 else '—'
         pr_s = f'₽{t["price"]:,}' if t['price'] > 0 else 'Free'
         tm_ik = norm_key(t['item'])
@@ -9838,7 +10014,7 @@ def main() -> None:
         _mc_key = _MV_CAT_KEY.get(mr['category'], 'stat')
         _mc_word = _MV_CAT_WORD.get(mr['category'], 'status')
         mv_cat_counts[_mc_key] += 1
-        bp_s = str(mr['power']) if mr['power'] > 1 else ('Var' if mr['power'] == 1 else '—')
+        bp_s = _fmt_move_bp(mr['power'], mname, mr['category'])
         acc_s = f'{mr["accuracy"]}%' if 1 <= mr['accuracy'] <= 100 else '—'
         pp_s = str(mr['pp'])
         mdesc_tbl = _clean_rom_desc(move_desc_402[mid]) if mid < len(move_desc_402) else ''
@@ -10018,11 +10194,13 @@ def main() -> None:
 
     # Enrich existing legend_entries with official unlock triggers when available
     _existing_leg_norms: set[str] = set()
+    _existing_leg_sf: dict[tuple[int, int], dict] = {}
     for _le in legend_entries:
         _k1 = norm_key(_le['disp'])
         _k2 = norm_key(_le['nm'])
         _existing_leg_norms.add(_k1)
         _existing_leg_norms.add(_k2)
+        _existing_leg_sf.setdefault((int(_le['sid']), int(_le['fm'])), _le)
         _match = _off_leg_by_norm.get(_k1) or _off_leg_by_norm.get(_k2)
         if _match:
             _parts = []
@@ -10053,8 +10231,6 @@ def main() -> None:
         _ol = _off_leg_by_norm.get(norm_key(_disp_nm)) or _off_leg_by_norm.get(norm_key(_snm))
         if not _ol:
             continue
-        if norm_key(_disp_nm) in _existing_leg_norms:
-            continue
         try:
             _ssid = lut.species_id(_snm)
         except Exception:
@@ -10062,24 +10238,45 @@ def main() -> None:
         _hparts = []
         if _ol.get('needs'): _hparts.append(f'Requires: {_ol["needs"]}')
         if _ol.get('trigger'): _hparts.append(_ol['trigger'])
+        _rich_ol = ' · '.join(_hparts)
+        # Deduplicate by (sid, fm) as well as display name so Eternal Floette (Floette form 5)
+        # enriches its existing script entry instead of creating a duplicate card!
+        if (_ssid, _sfm) in _existing_leg_sf:
+            _ex_le = _existing_leg_sf[(_ssid, _sfm)]
+            if _rich_ol and len(_rich_ol) > len(_ex_le.get('hint', '')):
+                _ex_le['hint'] = _rich_ol
+            continue
+        if norm_key(_disp_nm) in _existing_leg_norms:
+            continue
         legend_entries.append({
             'sid': _ssid, 'fm': _sfm, 'nm': _snm, 'disp': _disp_nm,
             'cat_key': _ckey, 'cat_lbl': _clbl, 'cat_col': _ccol, 'cat_bg': _cbg,
-            'zone': _ol.get('where', ''), 'hint': ' · '.join(_hparts), 'lv': _slv,
+            'zone': _ol.get('where', ''), 'hint': _rich_ol, 'lv': _slv,
             'kind': 'gift' if _ckey == 'gift' else ('ultra' if _ckey == 'ultra' else 'static'),
             'sort': (0, _csort, _slv, _ssid, _sfm),
         })
         _existing_leg_norms.add(norm_key(_disp_nm))
+        _existing_leg_sf[(_ssid, _sfm)] = legend_entries[-1]
 
     legend_entries.sort(key=lambda x: x['sort'])
+    _leg_sf_counts: dict[tuple[int, int], int] = defaultdict(int)
+    for _le_c in legend_entries:
+        _leg_sf_counts[(int(_le_c['sid']), int(_le_c['fm']))] += 1
     legend_rows = []
     for leg_i, le in enumerate(legend_entries):
         pidx_l = get_personal_entry_idx(n016_rx, le['sid'], le['fm'])
         pr_l = read_personal(bytes(n016_rx.files[pidx_l])) if pidx_l < len(n016_rx.files) else read_personal(bytes(n016_rx.files[le['sid']]))
         t_html = type_badge_img(TYPES[pr_l['type1']]) + ('' if pr_l['type1'] == pr_l['type2'] else ' ' + type_badge_img(TYPES[pr_l['type2']]))
         lv_s = 'Egg (Lv 1)' if le['kind'] == 'egg' else (f'Lv {le["lv"]}' if le['lv'] > 0 else 'Evolve')
-        q_str = f'{le["disp"]} {le["nm"]} {le["zone"]} {le["hint"]} {le["cat_lbl"]} {TYPES[pr_l["type1"]]} {TYPES[pr_l["type2"]]}'.lower()
-        hint_html = f'<div class="leg-hint">{html.escape(le["hint"])}</div>' if le['hint'] else ''
+        _leg_var = (
+            classify_legendary_variant(le['nm'], int(le['lv']), str(le['kind']), str(le['zone']))
+            if _leg_sf_counts[(int(le['sid']), int(le['fm']))] > 1 else None
+        )
+        _leg_var_lbl = _leg_var[0] if _leg_var else ''
+        _leg_var_slug = _leg_var[1] if _leg_var else ''
+        _leg_var_attr = f' data-static-variant="{html.escape(_leg_var_lbl)}"' if _leg_var_lbl else ''
+        _leg_var_pill = f' <span class="leg-diff-tag" data-leg-variant="{html.escape(_leg_var_slug)}">{html.escape(_leg_var_lbl)}</span>' if _leg_var_lbl else ''
+        q_str = f'{le["disp"]} {le["nm"]} {le["zone"]} {le["hint"]} {le["cat_lbl"]} {_leg_var_lbl} {TYPES[pr_l["type1"]]} {TYPES[pr_l["type2"]]}'.lower()
         leg_trk = f'leg:{le["sid"]}_{le["fm"]}_{norm_key(le["zone"])}_{le["lv"]}'
         leg_anc = f'leg-{le["sid"]}-{le["fm"]}'
         leg_id_attr = ''
@@ -10096,15 +10293,18 @@ def main() -> None:
             f'<div class="dex-ms"><span>{lb}</span><b>{pr_l[k]}</b></div>'
             for lb, k in (('HP', 'hp'), ('Atk', 'atk'), ('Def', 'def'), ('SpA', 'spa'), ('SpD', 'spd'), ('Spe', 'spe'))
         )
-        snip_txt = le['hint'] if le['hint'] else f'{le["cat_lbl"]} · {le["zone"]}'
+        if _leg_var_slug == 'respawn':
+            snip_txt = 'Postgame respawn at Lv 65 after the Hall of Fame if fainted or fled during the story.'
+        else:
+            snip_txt = le['hint'] if le['hint'] else f'{le["cat_lbl"]} · {le["zone"]}'
         legend_rows.append(
             f'<article class="dex-card leg-dex-card"{leg_id_attr} data-dex="{pidx_l}" data-cat="{le["cat_key"]}" '
             f'data-static-lv="{le["lv"]}" data-static-zone="{html.escape(le["zone"])}" '
-            f'data-static-kind="{html.escape(le["kind"])}" data-static-cat="{html.escape(le["cat_lbl"])}" '
+            f'data-static-kind="{html.escape(le["kind"])}" data-static-cat="{html.escape(le["cat_lbl"])}"{_leg_var_attr} '
             f'data-q="{html.escape(q_str)}" role="button" tabindex="0" '
             f'title="Open encounter moveset for {html.escape(canonical_species_name(le["disp"]))}">'
             f'<div class="dex-card-hdr">'
-            f'<div class="dex-nm"><span class="dex-num">#{sid_to_nat.get(le["sid"], le["sid"]):03d}</span> {html.escape(canonical_species_name(le["disp"]))} <span class="gp-lv-pill">{lv_s}</span></div>'
+            f'<div class="dex-nm"><span class="dex-num">#{sid_to_nat.get(le["sid"], le["sid"]):03d}</span> {html.escape(canonical_species_name(le["disp"]))} <span class="gp-lv-pill">{lv_s}</span>{_leg_var_pill}</div>'
             f'<div class="dex-card-hdr-r"><div class="dex-card-types">{t_html}</div>'
             f'<label class="trk-pill-lbl trk-pill-sm trk-cb-only" onclick="event.stopPropagation()" title="Mark as caught / claimed" aria-label="Mark as caught">'
             f'<input type="checkbox" class="trk-cb" data-trk="{html.escape(leg_trk)}" data-trk-also="mon:{pidx_l}"></label></div>'
@@ -10147,6 +10347,7 @@ def main() -> None:
             referenced_items_norm.add(norm_key(tr['item']))
         cat_bg, cat_fg, cat_lbl = ('#dcfce7', '#166534', 'OVERWORLD') if tr['category'] == 'overworld' else ('#ede9fe', '#6d28d9', 'XTRANSCEIVER')
         iv_s = '/'.join(str(v) for v in tr['ivs'])
+        iv_rom_s = '/'.join(str(v) for v in tr['ivs_rom'])
         q_t = f'{tr["disp"]} {tr["species"]} {tr["want"]} {tr["location"]} {tr["milestone"]} {tr["nature"]} {tr["ability"]} {tr["item"]} {tr["note"]}'.lower()
         tr_pidx = _safe_pidx(tr['species'], tr['form'])
         want_pidx = _safe_pidx(tr['want'], 0) if tr['want'] != 'Any' else 0
@@ -10180,7 +10381,7 @@ def main() -> None:
             f'<span class="trc-arr">⇄</span>'
             f'<div class="trc-recv clk-link" data-dex="{tr_pidx}" data-trade-lv="{tr["level"]}" '
             f'data-trade-nat="{html.escape(tr["nature"])}" data-trade-ab="{html.escape(tr["ability"])}" '
-            f'data-trade-item="{html.escape(tr["item"])}" data-trade-ivs="{html.escape(iv_s)}" '
+            f'data-trade-item="{html.escape(tr["item"])}" data-trade-ivs="{html.escape(iv_rom_s)}" '
             f'data-trade-loc="{html.escape(tr["location"])}">{mon_img_tag(tr["species"], tr["form"], "", "trc-spr", tr["disp"])}'
             f'<div class="trc-mon-info"><div class="tr-side-lbl">RECEIVE</div>'
             f'<div class="nw"><b>{html.escape(tr["disp"])}</b> <span class="gp-lv-pill">Lv&nbsp;{tr["level"]}</span></div>'
@@ -10190,7 +10391,7 @@ def main() -> None:
             f'<span><b>{html.escape(tr["nature"])}</b></span>'
             f'<span>· <span class="clk-inline" data-ab-link="{html.escape(norm_key(tr["ability"]))}">{html.escape(tr["ability"])}</span></span>'
             f'<span>· <span class="clk-inline" data-item-link="{html.escape(norm_key(tr["item"]))}">{ic}<b>{html.escape(tr["item"])}</b></span></span>'
-            f'<span>· <code>{iv_s}</code></span>'
+            f'<span title="IVs (HP/Atk/Def/SpA/SpD/Spe)">· <code>{iv_s}</code></span>'
             f'</div>'
             f'<div class="trc-note"><b>{html.escape(tr["milestone"])}:</b> {html.escape(tr["note"])}</div>'
             f'</article>'
@@ -11013,8 +11214,6 @@ def main() -> None:
 
     # Build compact JSON Pokédex array (1,406 playable species, regional forms & Megas with Shiny sprites + Pokédex entries!)
     dex_json_records = []
-    retyped_count = 0
-    changed_count = 0
     for pidx, sid, nm, fm in dex_entries_list:
         pr = read_personal(bytes(n016_rx.files[pidx]))
         pb_bb2 = read_personal(bytes(n016_bs.files[pidx])) if pidx < len(n016_bs.files) else pr
@@ -11026,8 +11225,8 @@ def main() -> None:
             _van_rec = _van_base_sp.get(f'{_nat}:0')
         else:
             _van_rec = _van_base_sp.get(f'{_nat}:{fm}')
-            if not _van_rec and (norm_key(nm), fm) in bsg.REGIONAL_FORM_SLUGS:
-                _van_rec = _van_base_sp.get(f'ident:{bsg.REGIONAL_FORM_SLUGS[(norm_key(nm), fm)]}')
+            if not _van_rec and (norm_key(nm), fm) in REGIONAL_FORM_SLUGS:
+                _van_rec = _van_base_sp.get(f'ident:{REGIONAL_FORM_SLUGS[(norm_key(nm), fm)]}')
             if not _van_rec and (sid, fm) in mega_by_key:
                 _stone_nm = lut.item_names[mega_by_key[(sid, fm)]['item_id']]
                 _slug_base = full_nm.lower().replace(' ', '-').replace('.', '').replace("'", '')
@@ -11044,11 +11243,9 @@ def main() -> None:
                 'type1': _TYPE_NAME_TO_IDX.get(_van_rec['type1'], pb_bb2['type1']),
                 'type2': _TYPE_NAME_TO_IDX.get(_van_rec['type2'], pb_bb2['type2']),
             }
-            base_game_lbl = _van_rec.get('base_game', 'Black 2')
             _van_abs = tuple(norm_key(_van_rec.get(k, '')) for k in ('ability1', 'ability2', 'ability_hidden'))
         else:
             pb = pb_bb2
-            base_game_lbl = 'Black 2' if sid <= 649 and fm == 0 else 'Base Game'
             _van_abs = None
         bst_r = pr['hp'] + pr['atk'] + pr['def'] + pr['spa'] + pr['spd'] + pr['spe']
         bst_b = pb['hp'] + pb['atk'] + pb['def'] + pb['spa'] + pb['spd'] + pb['spe']
@@ -11062,10 +11259,6 @@ def main() -> None:
             ab_changed = any(pr[k] != pb_bb2[k] for k in ('ability1', 'ability2', 'ability_hidden'))
         stat_changed = any(pr[k] != pb[k] for k in ('hp', 'atk', 'def', 'spa', 'spd', 'spe'))
         is_changed = retyped or ab_changed or stat_changed
-        if retyped:
-            retyped_count += 1
-        if is_changed:
-            changed_count += 1
 
         # Complete compiled level-up learnset from a/0/1/8
         ls_pairs = []
@@ -11346,7 +11539,6 @@ def main() -> None:
         map_event_specs=MAP_EVENT_SPECS,
         all_trk_keys=_all_guide_trk_keys,
     )
-    pf_data_json = json.dumps(pf_bundle['pf_data'], separators=(',', ':'))
     _pf_sync = pf_bundle['pf_data'].get('sync', {})
     print(
         f'  LiveSync maps compiled: {len(_pf_sync.get("flagToTrk", {}))} ROM item/hidden flags, '
@@ -11432,33 +11624,6 @@ def main() -> None:
         <svg class="tb-ico-svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="8" cy="8" r="6"/><path d="M2 8h4m4 0h4"/><circle cx="8" cy="8" r="2"/></svg>
         <span class="tb-ref-long">Pokédex</span><span class="tb-ref-short">Dex</span>
       </button>
-      <div class="tb-dd" id="tb-st-wrap">
-        <button type="button" class="tb-link tb-dd-btn tb-st-btn" id="tb-st-btn" onclick="toggleTopMenu('tb-st-wrap', event)" aria-expanded="false" aria-haspopup="true" title="Choose Your Unova Starter (Syncs Rival &amp; Pupil Teams)">
-          <span class="tb-st-ico" id="tb-st-ico"><svg class="tb-ico-svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 14V7"/><path d="M8 7C8 4 5.5 2.5 2.5 3c0 3 2 4.5 5.5 4Z"/><path d="M8 9c0-3 2.5-4.5 5.5-4 0 3-2 4.5-5.5 4Z"/></svg></span><img class="tb-st-btn-spr" id="tb-st-btn-spr" src="{BLANK_GIF}" alt=""><span class="tb-st-lbl" id="tb-st-lbl">Starter</span>
-          <svg class="tb-chev" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6l4 4 4-4"/></svg>
-        </button>
-        <div class="tb-pop tb-menu-pop" id="tb-st-pop" role="menu" aria-label="Your Starter Pick">
-          <div class="tb-ref-hdr">Your Starter Pick</div>
-          <div class="tb-menu-list">
-            <button type="button" class="tb-opt tb-opt-st" data-st-opt="snivy" role="menuitemradio" aria-checked="false" onclick="setStarter('snivy'); closeAllTopMenus();">
-              <span class="tb-opt-spr">{mon_img_tag('Snivy', 0, '', 'tb-st-spr', 'Snivy')}</span>
-              <span class="tb-opt-main"><b>Snivy</b><small>Grass · Rival picks Tepig</small></span>
-              <span class="tb-opt-chk" aria-hidden="true">✓</span>
-            </button>
-            <button type="button" class="tb-opt tb-opt-st" data-st-opt="tepig" role="menuitemradio" aria-checked="false" onclick="setStarter('tepig'); closeAllTopMenus();">
-              <span class="tb-opt-spr">{mon_img_tag('Tepig', 0, '', 'tb-st-spr', 'Tepig')}</span>
-              <span class="tb-opt-main"><b>Tepig</b><small>Fire · Rival picks Oshawott</small></span>
-              <span class="tb-opt-chk" aria-hidden="true">✓</span>
-            </button>
-            <button type="button" class="tb-opt tb-opt-st" data-st-opt="oshawott" role="menuitemradio" aria-checked="false" onclick="setStarter('oshawott'); closeAllTopMenus();">
-              <span class="tb-opt-spr">{mon_img_tag('Oshawott', 0, '', 'tb-st-spr', 'Oshawott')}</span>
-              <span class="tb-opt-main"><b>Oshawott</b><small>Water · Rival picks Snivy</small></span>
-              <span class="tb-opt-chk" aria-hidden="true">✓</span>
-            </button>
-          </div>
-          <button type="button" class="tb-opt-reset" id="tb-st-reset" onclick="setStarter('none'); closeAllTopMenus();">↺ Reset Starter Choice</button>
-        </div>
-      </div>
       <div class="tb-dd" id="tb-diff-wrap">
         <button type="button" class="tb-link tb-dd-btn tb-diff-btn" id="tb-diff-btn" onclick="toggleTopMenu('tb-diff-wrap', event)" aria-expanded="false" aria-haspopup="true" title="Select Difficulty Mode (Easy / Normal / Challenge)">
           <span class="tb-diff-dot" aria-hidden="true"></span><span class="tb-diff-lbl" id="tb-diff-lbl">Normal</span>
@@ -11626,22 +11791,6 @@ def main() -> None:
         <img class="map-img" src="{unova_map_b64}"{_dims_attr(unova_map_b64, (256, 192))} alt="In-Game Unova Town Map">
         {"".join(map_pins_html)}
       </div>
-      <div class="map-spotlight" id="map-spotlight">
-        <div class="map-spot-l">
-          <span class="map-spot-num" id="map-spot-num">1</span>
-          <div class="map-spot-txt">
-            <div class="map-spot-ttl" id="map-spot-ttl">Ch. 01 · Aspertia City to Floccesy Ranch</div>
-            <div class="map-spot-sub" id="map-spot-sub">Basic Badge · Aspertia &amp; Floccesy · Click any pin or chapter to jump</div>
-          </div>
-        </div>
-        <span class="map-spot-cap" id="map-spot-cap">Cap Lv 13</span>
-      </div>
-      <div class="cap-ladder-wrap">
-        <div class="cap-ladder-hdr">Unova Level Caps <span>Normal &amp; Challenge</span></div>
-        <div class="cap-ladder">
-          {"".join(cap_ladder_items)}
-        </div>
-      </div>
     </div>
   </div>
   <div class="toc-lower">
@@ -11649,16 +11798,17 @@ def main() -> None:
       <div class="toc-panel">
         <div class="toc-panel-hdr">Getting Started <span>Vol. 1 Essentials</span></div>
         <div class="toc-mini-list">
-          <a class="toc-mini-row" href="#difficulty-select"><span class="toc-mini-badge" style="--mb-c:#2563eb">Mode</span><span class="toc-mini-ttl">Choose Your Difficulty (Easy, Normal &amp; Challenge)</span><span class="toc-cap">3 Modes</span></a>
-          <a class="toc-mini-row" href="#controls-options"><span class="toc-mini-badge" style="--mb-c:#7c3aed">Setup</span><span class="toc-mini-ttl">Controls, SELECT Menu, Y-Register, Bag &amp; Options</span><span class="toc-cap">Quick Start</span></a>
-          <a class="toc-mini-row" href="#trainers-school"><span class="toc-mini-badge" style="--mb-c:#d97706">School</span><span class="toc-mini-ttl">Complete Pokémon Fundamentals (Stats, Natures, IVs, EVs &amp; Status)</span><span class="toc-cap">8 Lessons</span></a>
-          <a class="toc-mini-row" href="#type-chart-sec"><span class="toc-mini-badge" style="--mb-c:#0891b2">Chart</span><span class="toc-mini-ttl">Interactive 18×18 Type Effectiveness Matrix</span><span class="toc-cap">18 Types</span></a>
+          <a class="toc-mini-row" href="#difficulty-select"><span class="toc-mini-badge" style="--mb-c:#2563eb">Mode</span><span class="toc-mini-ttl">Choose Your Difficulty</span><span class="toc-cap">3 Modes</span></a>
+          <a class="toc-mini-row" href="#controls-options"><span class="toc-mini-badge" style="--mb-c:#7c3aed">Setup</span><span class="toc-mini-ttl">Controls, Menus, Bag &amp; Options</span><span class="toc-cap">Quick Start</span></a>
+          <a class="toc-mini-row" href="#trainers-school"><span class="toc-mini-badge" style="--mb-c:#d97706">School</span><span class="toc-mini-ttl">Pokémon Fundamentals</span><span class="toc-cap">8 Lessons</span></a>
+          <a class="toc-mini-row" href="#type-chart-sec"><span class="toc-mini-badge" style="--mb-c:#0891b2">Chart</span><span class="toc-mini-ttl">18×18 Type Effectiveness Matrix</span><span class="toc-cap">18 Types</span></a>
         </div>
       </div>
       <div class="toc-panel">
         <div class="toc-panel-hdr">Johto Postgame <span>Ch. 11–13 · Lv 66–95</span></div>
         <div class="toc-mini-list">
           {"".join(toc_johto_rows)}
+          <a class="toc-mini-row" href="#boss-red"><span class="toc-mini-badge" style="--mb-c:#dc2626">Red</span><span class="toc-mini-ttl">Trainer Red at Mt. Silver</span><span class="toc-cap">Lv 95</span></a>
         </div>
       </div>
     </div>
@@ -11667,11 +11817,11 @@ def main() -> None:
       <a class="toc-ref-tile" href="#app-grottos"><span class="toc-ref-ico">🌿</span><div class="toc-ref-meta"><span class="toc-ref-k">Appendix B</span><span class="toc-ref-t">Hidden Grottos (All 20)</span></div><span class="toc-cap">HA Spawns</span></a>
       <a class="toc-ref-tile" href="#app-econ"><span class="toc-ref-ico">🛒</span><div class="toc-ref-meta"><span class="toc-ref-k">Appendix C</span><span class="toc-ref-t">PokéMarts &amp; Shops Directory</span></div><span class="toc-cap">{len(mart_cards)} Marts</span></a>
       <a class="toc-ref-tile" href="#app-moves"><span class="toc-ref-ico">⚡</span><div class="toc-ref-meta"><span class="toc-ref-k">Appendix D</span><span class="toc-ref-t">Complete Moves Directory</span></div><span class="toc-cap">{len(move_rows)} Moves</span></a>
-      <a class="toc-ref-tile" href="#app-legends"><span class="toc-ref-ico">⭐</span><div class="toc-ref-meta"><span class="toc-ref-k">Appendix E</span><span class="toc-ref-t">Legendaries, Mythicals &amp; Gifts</span></div><span class="toc-cap">{len(legend_rows)} Entries</span></a>
+      <a class="toc-ref-tile" href="#app-legends"><span class="toc-ref-ico">⭐</span><div class="toc-ref-meta"><span class="toc-ref-k">Appendix E</span><span class="toc-ref-t">Legendaries &amp; Gifts</span></div><span class="toc-cap">{len(legend_rows)} Entries</span></a>
       <a class="toc-ref-tile" href="#app-trades"><span class="toc-ref-ico">🤝</span><div class="toc-ref-meta"><span class="toc-ref-k">Appendix F</span><span class="toc-ref-t">In-Game Trades Compendium</span></div><span class="toc-cap">{len(trade_rows)} Trades</span></a>
       <a class="toc-ref-tile" href="#app-megastones"><span class="toc-ref-ico">💎</span><div class="toc-ref-meta"><span class="toc-ref-k">Appendix G</span><span class="toc-ref-t">Mega Stones, Tools &amp; Vendors</span></div><span class="toc-cap">{len(key_item_rows)} Items</span></a>
       <a class="toc-ref-tile" href="#app-secrets"><span class="toc-ref-ico">🌌</span><div class="toc-ref-meta"><span class="toc-ref-k">Appendix H</span><span class="toc-ref-t">Secrets, Warp Ride &amp; Venues</span></div><span class="toc-cap">6 + 120 + 7</span></a>
-      <a class="toc-ref-tile toc-dex-tile" href="#vol2-dex"><span class="toc-ref-ico">🧬</span><div class="toc-ref-meta"><span class="toc-ref-k">Volume 2 · Open Pokédex Page →</span><span class="toc-ref-t">National Pokédex &amp; Learnsets</span></div><span class="toc-cap">{len(dex_json_records):,} Forms</span></a>
+      <a class="toc-ref-tile toc-dex-tile" href="#vol2-dex"><span class="toc-ref-ico">🧬</span><div class="toc-ref-meta"><span class="toc-ref-k">Volume 2 · Pokédex</span><span class="toc-ref-t">National Pokédex</span></div><span class="toc-cap">{len(dex_json_records):,} Forms</span></a>
     </div>
   </div>
 </section>
@@ -12011,7 +12161,6 @@ def main() -> None:
             ('Route 20 West map', 'id="zone-446"'),
             ('Floccesy Ranch map', 'id="zone-445"'),
             ('Rival Hugh #2', 'id="sd-tr-166"'),
-            ('Team Plasma dossier', 'Old Idealists vs. Neo Conspirators'),
             ('Stage 1.4 Alder House', 'STAGE 1.4</span>'),
             ('Alder’s House Pupils', 'id="mb-tr-169"'),
             ('Medal Box Tip', 'Medal Box — Tracking Achievements Across Unova'),
@@ -12042,8 +12191,8 @@ def main() -> None:
             ('Post-Gym Pokéstar Stage 2.4', 'STAGE 2.4</span>'),
             ('Pokéstar Opens Event', 'id="ev-448-e3"'),
             ('Pokéstar Studios', 'id="zone-566"'),
-            ('Dawn Cameo', 'id="mb-tr-867"'),
             ('Partner Pikachu Gift', 'STUDIO REWARD GIFT · POKÉSTAR STUDIOS'),
+            ('Dawn Cameo', 'id="mb-tr-867"'),
             ('Post-Gym Harbor Stage 2.5', 'STAGE 2.5</span>'),
             ('Team Plasma Harbor Ambush', 'id="mb-tr-690"'),
             ('Post-Gym Route 20 Stage 2.6', 'STAGE 2.6</span>'),
@@ -12364,9 +12513,6 @@ def main() -> None:
             return False
         b_s = bytes(_rom_scr.files[s_id])
         return struct.pack('<HH', 0x0085, tid) in b_s or struct.pack('<HH', 0x0086, tid) in b_s
-    # Floccesy Ranch (445) script launches Hugh #2 (167/168) at entrance BEFORE the back-woods Plasma encounter
-    if _rom_zone_has_tid(445, 167) and html_doc.find('id="sd-tr-166"') > html_doc.find('Old Idealists vs. Neo Conspirators'):
-        _chrono_errs.append('ROM Script Gate (Zone 445): Rival Hugh #2 must precede Team Plasma dossier')
     # Dreamyard (152) script launches Guzma/Plumeria (844/845) BEFORE Nuvema Aether Foundation Intercept
     if _rom_zone_has_tid(152, 844) and html_doc.find('id="mb-tr-844"') > html_doc.find('id="mb-tr-846"'):
         _chrono_errs.append('ROM Script Gate (Zone 152): Dreamyard Team Skull must precede Nuvema Aether Intercept')
@@ -12524,10 +12670,6 @@ def main() -> None:
     view_ref_inner = _clean_rom_names(view_ref_inner)
 
     # Export directly into the Svelte 5 project (`web/`) & compact ROM snapshot (`docs/redux/guide_assets.zip`)
-    _ewd_spec = importlib.util.spec_from_file_location('export_web_data', str(GUIDE_DIR / 'export_web_data.py'))
-    export_web_data = importlib.util.module_from_spec(_ewd_spec)
-    _ewd_spec.loader.exec_module(export_web_data)
-
     maps_meta_dict = {
         str(m['zid']): {
             't': m['title'],

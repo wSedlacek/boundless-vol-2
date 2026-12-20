@@ -8,7 +8,8 @@ import html
 import re
 import struct
 from collections import defaultdict
-from pathlib import Path
+
+from tools.guide.guide_constants import js_str_attr
 
 
 # Exact National Dex Special Pokémon categories (Gen 1–9)
@@ -324,7 +325,7 @@ def build_profile_datasets(
                 f'<span class="nat-sub"><span class="nat-up">+{_NAT_SHORT[ri]}</span> <span class="nat-dn">−{_NAT_SHORT[ci]}</span></span>'
             )
             cells.append(
-                f'<td class="{cls}" onclick="selectNatureCell(this,\'{nat_nm}\',\'{html.escape(eff)}\')" title="{html.escape(eff)}">'
+                f'<td class="{cls}" onclick="selectNatureCell(this,{js_str_attr(nat_nm)},{js_str_attr(eff)})" title="{html.escape(eff)}">'
                 f'<span class="nat-mname">{nat_nm}</span>{sub_h}</td>'
             )
         nat_rows.append(f'<tr><th class="nat-plus-hdr">▲ +10% {NATURE_STAT_HDRS[ri]}</th>{"".join(cells)}</tr>')

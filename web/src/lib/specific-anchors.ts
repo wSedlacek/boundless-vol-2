@@ -477,8 +477,10 @@ export function resolveDexSpecialAnchor(rawAnchor: string, locText: string, full
   const tip = String(fullTip || '');
 
   // Older Dex packs point fusion tools at the base Pokémon's legend card.
-  const tool = normItemAnchorKey(s.split(' — ', 1)[0] ?? '');
-  if (anc.startsWith('leg-') && formTools.has(tool)) return `ki-${tool}`;
+  const tool = normItemAnchorKey(s.split(/ \u2014 /u, 1)[0] ?? '');
+  if (anc.startsWith('leg-') && formTools.has(tool)) {
+    return `ki-${tool}`;
+  }
 
   if (anc === 'app-megastones') {
     const holdM = /\bHold\s+(.+?)\s+on\b/i.exec(s);

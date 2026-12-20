@@ -1,4 +1,6 @@
 <script lang="ts">
+  import { required } from '../lib/required';
+
   const chapters = [
     ['research', 'Research', 'icon-[lucide--microscope]'],
     ['compare', 'Game comparison', 'icon-[lucide--chart-scatter]'],
@@ -16,15 +18,19 @@
   const groups: Record<number, string> = { 0: 'Overview', 2: 'Game design', 7: 'Verification' };
   let current = $state(0);
 
-  const href = (i: number) => '/methodology#methodology-' + chapters[i]![0];
+  const href = (i: number) => '/methodology#methodology-' + required(chapters[i])[0];
   function track(nav: HTMLElement) {
-    const targets = chapters.map(([key]) => document.getElementById('methodology-' + key)!);
+    const targets = chapters.map(([key]) => required(document.getElementById('methodology-' + key)));
     function update() {
-      if (!nav.getClientRects().length) return;
+      if (!nav.getClientRects().length) {
+        return;
+      }
       const threshold = Number.parseFloat(getComputedStyle(nav).top) + 85;
       const end = window.scrollY + innerHeight >= document.documentElement.scrollHeight - 3;
       let next = targets.length - 1;
-      while (!end && next > 0 && targets[next]!.getBoundingClientRect().top > threshold) next--;
+      while (!end && next > 0 && required(targets[next]).getBoundingClientRect().top > threshold) {
+        next--;
+      }
       current = next;
     }
     update();
@@ -122,13 +128,13 @@
     font-variant-numeric: tabular-nums;
   }
   a:hover {
-    background: color-mix(in srgb, var(--line) 50%, transparent);
+    background: var(--surface-elevated);
   }
   a[aria-current] {
-    background: color-mix(in srgb, #fbbf24 16%, var(--card));
-    color: var(--ink) !important;
+    background: color-mix(in srgb, var(--primary) 16%, var(--card));
+    color: var(--foreground) !important;
     font-weight: 750;
-    box-shadow: inset 3px 0 #fbbf24;
+    box-shadow: inset 3px 0 var(--primary);
   }
   .compact {
     display: none;

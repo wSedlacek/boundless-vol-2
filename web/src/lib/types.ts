@@ -45,7 +45,15 @@ export interface DexEntry {
   desc?: string;
   cat?: string;
   q?: string;
-  [key: string]: any;
+  ct?: string;
+  ms?: string;
+  ds?: string;
+  xt?: Array<string>;
+  hw?: number;
+  ml?: number;
+  r?: boolean | number;
+  c?: boolean | number;
+  ob?: number;
 }
 
 export interface TrainerRec {
@@ -74,7 +82,6 @@ export interface TrainerRec {
   ch?: string;
   z?: number;
   a?: string;
-  [key: string]: any;
 }
 
 export interface TrainerMon {
@@ -101,7 +108,6 @@ export interface TrainerMon {
   _slot?: string;
   baseLv?: number;
   lvDelta?: number;
-  [key: string]: any;
 }
 
 export interface MapPin {
@@ -129,6 +135,8 @@ export interface MapPin {
   th?: string;
   tz?: number;
   tl?: string;
+  w?: number;
+  h?: number;
 }
 
 export interface MapMeta {
@@ -168,7 +176,6 @@ export interface GymBadgeMeta {
   name: string;
   leader: string;
   region: string;
-  [key: string]: any;
 }
 
 export interface GuideMeta {
@@ -211,6 +218,69 @@ export interface GuideMeta {
     retyped: number;
     changed: number;
   };
+}
+
+export type MoveRow = [
+  name: string,
+  type: number,
+  category: number,
+  power: number,
+  accuracy: number,
+  pp: number,
+  description: string,
+  ...rest: Array<string | number>,
+];
+
+export type TmRow = [code: string, name: string, type: number, moveId: number, ...rest: Array<string | number>];
+
+export type ItemRow = [
+  name: string,
+  sellPrice: number,
+  buyPrice: number,
+  description: string,
+  sources: Array<string>,
+  ...rest: Array<string | number>,
+];
+
+export type AbilityRow = [name: string, description: string, ...rest: Array<string | number>];
+
+export type EvoEdge = [
+  toIdx: number,
+  condition: string,
+  itemKey: string,
+  isMega: number,
+  ...rest: Array<string | number>,
+];
+
+export type SyncTrkPair = [key: string, label: string];
+
+export interface PfSyncData {
+  flagToTrk?: Record<string, Array<SyncTrkPair>>;
+  varToTrk?: Record<string, Array<[minVal: number, key: string, label: string]>>;
+  itemToTrk?: Record<string, Array<SyncTrkPair>>;
+  zoneItemToTrk?: Record<string, Array<SyncTrkPair>>;
+  tidToBoss?: Record<string, [slug: string, name: string, anchor: string]>;
+  tidToEv?: Record<string, Array<string>>;
+  evMeta?: Array<[key: string, zoneId: number, idx: number, label: string]>;
+  spToTrk?: Record<string, Array<SyncTrkPair>>;
+  shinyToTrk?: Record<string, Array<SyncTrkPair>>;
+  grottoToTrk?: Record<string, Array<SyncTrkPair>>;
+  tradeIdToTrk?: Record<string, Array<SyncTrkPair>>;
+  starterTrk?: Array<SyncTrkPair>;
+}
+
+export interface PfData {
+  zones?: Record<string, [string, string]>;
+  zoneDex?: Array<[number, string, string, Array<Array<number>>]>;
+  itemsById?: Record<string, [string, string]>;
+  megaStones?: Record<string, [number, number, number, string]>;
+  abilities?: Array<string>;
+  sidToNat?: Array<number>;
+  special?: Record<string, Array<number>>;
+  totalTrainers?: number;
+  unovaBadgeSlugs?: Array<string>;
+  johtoBadgeSlugs?: Array<string>;
+  sync?: PfSyncData;
 }
 
 /** Shared display fields for trainer teams and wild battle previews. */

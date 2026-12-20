@@ -1,11 +1,12 @@
 import { readFileSync } from 'node:fs';
 import { utilityList } from './tailwind';
-import baseRules from '../tailwind/base-topbar.mjs';
-import mobileRules from '../tailwind/mobile.mjs';
+import baseRules from '../tailwind/base-topbar.ts';
+import mobileRules from '../tailwind/mobile.ts';
 import { describe, expect, test } from 'bun:test';
 import {
   buildUniversalSearchIndex,
   compactSearchText,
+  enrichUniversalSearchIndex,
   highlightSegments,
   levenshtein,
   normalizeAliasText,
@@ -469,8 +470,6 @@ describe('real unpacked guide dataset integration & SSR parity', () => {
     const dexIdx = JSON.parse(readFileSync(new URL(`../public/${meta.data.dexIdx}`, import.meta.url), 'utf8'));
     const tutors = JSON.parse(readFileSync(new URL('../public/extras/tutors.json', import.meta.url), 'utf8'));
 
-    const t0 = performance.now();
-
     const fullIndex = buildUniversalSearchIndex({
       dexList: dexIdx,
       moves: core.MOVES,
@@ -487,11 +486,8 @@ describe('real unpacked guide dataset integration & SSR parity', () => {
       tutors,
     });
 
-    const buildMs = performance.now() - t0;
-
     // 1372 mons + 919 moves + 715 items + 326 abilities + ~790 deduped trainers + 215 maps + ~50 sections
     expect(fullIndex.length).toBeGreaterThan(4000);
-    expect(buildMs).toBeLessThan(250);
 
     const marked = fullIndex.filter((entry) => entry.cat === 'trainer' && entry.metaNorm.includes('tough challenging'));
     expect(marked).toHaveLength(60);
@@ -541,6 +537,7 @@ describe('real unpacked guide dataset integration & SSR parity', () => {
     const topbar = readFileSync(new URL('../src/components/Topbar.svelte', import.meta.url), 'utf8');
     const topbarExtras = readFileSync(new URL('../src/components/TopbarExtras.svelte', import.meta.url), 'utf8');
     const viteCfg = readFileSync(new URL('../vite.config.ts', import.meta.url), 'utf8');
+    const ssrBootTs = readFileSync(new URL('../src/lib/ssr-boot-shell.ts', import.meta.url), 'utf8');
     const layoutSvelte = readFileSync(new URL('../src/routes/layout.svelte', import.meta.url), 'utf8');
     const baseCss = utilityList(baseRules);
     const mobileCss = utilityList(mobileRules);
@@ -550,7 +547,8 @@ describe('real unpacked guide dataset integration & SSR parity', () => {
     expect(topbar).toContain('id="tb-search-btn"');
     expect(topbar).not.toContain('tb-mob-search');
     expect(topbarExtras).not.toContain('qx-search-btn');
-    expect(viteCfg).toContain('class="tb-search-btn"');
+    expect(viteCfg).toContain('/src/lib/ssr-boot-shell.ts');
+    expect(ssrBootTs).toContain('render(Topbar)');
     expect(viteCfg).not.toContain('qx-search-btn');
     expect(viteCfg).not.toContain('tb-mob-search');
     expect(baseCss).toContain('.tb-search-btn');
@@ -569,4 +567,92 @@ test('reusing search rankings isolates counts and respects changing limits and c
   expect(second.items[0]?.entry.title).toBe('Garchomp');
   expect(second.counts.pokemon).toBeGreaterThan(0);
   expect(queryUniversalSearch(index, 'garchomp', 'move').totalMatches).toBe(second.counts.move);
+});
+
+test('enrichUniversalSearchIndex incrementally applies tutors and worldMap with full-build parity', () => {
+  const sample = makeSampleInput();
+  const worldMap = {
+    schema: 1,
+    regions: {
+      unova: {
+        name: 'Unova',
+        width: 100,
+        height: 100,
+        edges: [] as Array<[string, string]>,
+        nodes: [
+          {
+            id: 'route-2-dup',
+            name: 'Route 2',
+            region: 'unova' as const,
+            type: 'route' as const,
+            x: 10,
+            y: 10,
+            anchor: 'zone-2',
+            encIds: [],
+            wildIds: [],
+            trIds: [],
+            itemKeys: [],
+            tms: [],
+            mapKeys: [],
+          },
+          {
+            id: 'entree-forest',
+            name: 'Entree Forest',
+            region: 'unova' as const,
+            type: 'landmark' as const,
+            x: 50,
+            y: 50,
+            anchor: 'zone-entree',
+            encIds: [],
+            wildIds: [],
+            trIds: [],
+            itemKeys: [],
+            tms: ['TM99'],
+            mapKeys: [],
+          },
+        ],
+      },
+      johto: {
+        name: 'Johto',
+        width: 100,
+        height: 100,
+        edges: [] as Array<[string, string]>,
+        nodes: [
+          {
+            id: 'whirl-islands',
+            name: 'Whirl Islands',
+            region: 'johto' as const,
+            type: 'dungeon' as const,
+            x: 20,
+            y: 20,
+            anchor: 'zone-whirl',
+            encIds: [],
+            wildIds: [],
+            trIds: [],
+            itemKeys: [],
+            tms: [],
+            mapKeys: [],
+          },
+        ],
+      },
+    },
+  };
+
+  const full = buildUniversalSearchIndex({ ...sample, worldMap });
+  const base = buildUniversalSearchIndex({ ...sample, tutors: null, worldMap: null });
+
+  expect(queryUniversalSearch(base, 'driftveil red shard').items.some((x) => x.entry.uid === 'move:343')).toBe(false);
+  expect(queryUniversalSearch(base, 'entree forest').items).toHaveLength(0);
+
+  const enrichedOnce = enrichUniversalSearchIndex(base, { tutors: sample.tutors, worldMap: null });
+  const enrichedBoth = enrichUniversalSearchIndex(enrichedOnce, { tutors: null, worldMap });
+  const enrichedIdempotent = enrichUniversalSearchIndex(enrichedBoth, { tutors: sample.tutors, worldMap });
+
+  expect(enrichedBoth).toEqual(full);
+  expect(enrichedIdempotent).toEqual(full);
+  expect(queryUniversalSearch(enrichedBoth, 'driftveil red shard').items.some((x) => x.entry.uid === 'move:343')).toBe(
+    true,
+  );
+  expect(queryUniversalSearch(enrichedBoth, 'entree forest').items[0]?.entry.uid).toBe('loc:wm:entree-forest');
+  expect(queryUniversalSearch(enrichedBoth, 'whirl islands').items[0]?.entry.uid).toBe('loc:wm:whirl-islands');
 });

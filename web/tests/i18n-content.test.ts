@@ -1,4 +1,5 @@
 import { describe, expect, test } from 'bun:test';
+import { guideClient } from '../src/lib/guide-query';
 import {
   ensureLangPackLoaded,
   isLangPackLoaded,
@@ -139,7 +140,7 @@ describe('Full-Guide Instant Offline Translation Engine', () => {
     });
 
     const mockFetch = (async (input: RequestInfo | URL) => {
-      const url = input instanceof Request ? input.url : String(input);
+      const url = typeof input === 'object' && 'url' in input ? input.url : String(input);
       requestedUrls.push(url);
 
       if (url.includes('/i18n/es.json')) {
@@ -159,6 +160,18 @@ describe('Full-Guide Instant Offline Translation Engine', () => {
       return { ok: false, text: async () => '' } as Response;
     }) as typeof fetch;
 
+    // Subscribe to the query cache so we await the exact es.json prefetch completion event
+    const esSettled = Promise.withResolvers<void>();
+    const unsubscribe = guideClient.getQueryCache().subscribe((event) => {
+      if (
+        event.type === 'updated' &&
+        event.query.state.status === 'success' &&
+        JSON.stringify(event.query.queryKey).includes('/i18n/es.json')
+      ) {
+        esSettled.resolve();
+      }
+    });
+
     // Fr & ja are already registered by earlier tests; only es & it should be fetched
     preloadLangPacks(mockFetch);
     // Repeated trigger (e.g. pointerdown + focus) must deduplicate in-flight requests
@@ -170,10 +183,11 @@ describe('Full-Guide Instant Offline Translation Engine', () => {
     expect(requestedUrls.some((u) => u.includes('/i18n/fr.json'))).toBe(false);
     expect(requestedUrls.some((u) => u.includes('/i18n/ja.json'))).toBe(false);
 
-    // Wait a tick for es.json text() to settle  -  it stays raw until materialized (no eager Map indexing)
-    await new Promise<void>((resolve) => {
-      setTimeout(resolve, 0);
-    });
+    try {
+      await esSettled.promise;
+    } finally {
+      unsubscribe();
+    }
 
     expect(isLangPackLoaded('es')).toBe(false);
 

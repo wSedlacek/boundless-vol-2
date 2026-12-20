@@ -53,6 +53,7 @@ research/sources/
 web/node_modules
 web/dist/
 web/dist-lib/
+web/storybook-static/
 web/.vite/
 web/.router/
 web/src/generated/

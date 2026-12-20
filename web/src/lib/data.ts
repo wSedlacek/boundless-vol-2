@@ -1,9 +1,22 @@
 import { asLoader, boundedResources, guideClient, guideKey, installDataset, resource } from './guide-query';
 import { Data, Effect, Schema } from 'effect';
-import { request, RequestTimeout } from './requests';
+import { request } from './requests';
 import { BASE, META } from './assets';
 import { CHUNK_FETCH_TIMEOUT_MS, isLikelyStaleChunkResponse } from './lazy-recovery';
-import type { DexEntry, MapMeta, TrainerMon, TrainerRec } from './types';
+import { normalizeKey } from './text-utils';
+import { patchGymMapsMeta } from './guide/gym-overlays';
+import type {
+  AbilityRow,
+  DexEntry,
+  EvoEdge,
+  ItemRow,
+  MapMeta,
+  MoveRow,
+  PfData,
+  TmRow,
+  TrainerMon,
+  TrainerRec,
+} from './types';
 
 export class DataFetchError extends Data.TaggedError('DataFetchError')<{
   readonly message: string;
@@ -15,19 +28,19 @@ export class DataFetchError extends Data.TaggedError('DataFetchError')<{
 
 // Mutable registries populated in-place on first fetch so every consumer shares references
 export const MAPS_META: Record<string, MapMeta> = {};
-export const MOVES: Record<string, any> = {};
-export const TM_STD: Record<string, any> = {};
-export const TM_EXT: Record<string, any> = {};
-export const ITEMS_DB: Record<string, any> = {};
-export const ABILITIES_DB: Record<string, any> = {};
-export const EVO_EDGES: Record<string, Array<any>> = {};
+export const MOVES: Record<string, MoveRow> = {};
+export const TM_STD: Record<string, TmRow> = {};
+export const TM_EXT: Record<string, TmRow> = {};
+export const ITEMS_DB: Record<string, ItemRow> = {};
+export const ABILITIES_DB: Record<string, AbilityRow> = {};
+export const EVO_EDGES: Record<string, Array<EvoEdge>> = {};
 export const EVO_PARENTS: Record<number, Array<number>> = {};
 export const DEX_IDX: Array<DexEntry> = [];
 export const DEX: Array<DexEntry> = [];
 export const DEX_BY_I: Record<number, DexEntry> = {};
 export const DEX_BY_NAME: Record<string, number> = {};
 export const DEX_BY_DEXNUM: Record<number, Array<DexEntry>> = {};
-export const PF_DATA: Record<string, any> = {};
+export const PF_DATA: PfData = {};
 
 let _dexQuickBlobs: Array<string> | null = null;
 let _dexDeepBlobs: Record<number, string> | null = null;
@@ -44,9 +57,25 @@ let pfReady = false;
 
 const _onDexIdxReadyListeners: Array<() => void> = [];
 
+function _invokeListener(fn: () => void): void {
+  try {
+    fn();
+  } catch (error) {
+    queueMicrotask(() => {
+      throw error;
+    });
+  }
+}
+
+function _flushListeners(list: Array<() => void>): void {
+  for (const fn of list.splice(0)) {
+    _invokeListener(fn);
+  }
+}
+
 export function onDexIdxReady(fn: () => void): void {
   if (dexIdxReady) {
-    fn();
+    _invokeListener(fn);
   } else {
     _onDexIdxReadyListeners.push(fn);
   }
@@ -56,7 +85,7 @@ const _onDexReadyListeners: Array<() => void> = [];
 
 export function onDexReady(fn: () => void): void {
   if (dexReady) {
-    fn();
+    _invokeListener(fn);
   } else {
     _onDexReadyListeners.push(fn);
   }
@@ -81,21 +110,27 @@ export function fetchGuideJson<T>(relUrl: string): Effect.Effect<T, DataFetchErr
     { timeoutMs: CHUNK_FETCH_TIMEOUT_MS },
   );
 
-  return Effect.mapError(operation, (error) => {
-    if (error instanceof RequestTimeout)
-      return new DataFetchError({
-        message: `Timeout loading ${relUrl}`,
-        isTimeout: true,
-        isStaleAsset: false,
-        cause: error,
-      });
-    if (error.cause instanceof DataFetchError) return error.cause;
-    return new DataFetchError({
-      message: `Error loading ${relUrl}: ${error.message}`,
-      isTimeout: false,
-      isStaleAsset: false,
-      cause: error.cause,
-    });
+  return Effect.catchTags(operation, {
+    RequestTimeout: (error) =>
+      Effect.fail(
+        new DataFetchError({
+          message: `Timeout loading ${relUrl}`,
+          isTimeout: true,
+          isStaleAsset: false,
+          cause: error,
+        }),
+      ),
+    RequestFailure: (error) =>
+      Effect.fail(
+        error.cause instanceof DataFetchError
+          ? error.cause
+          : new DataFetchError({
+              message: `Error loading ${relUrl}: ${error.message}`,
+              isTimeout: false,
+              isStaleAsset: false,
+              cause: error.cause,
+            }),
+      ),
   });
 }
 
@@ -115,6 +150,7 @@ export const loadCore = Effect.suspend(() => {
     Object.assign(ABILITIES_DB, d.ABILITIES_DB || {});
     Object.assign(EVO_EDGES, d.EVO_EDGES || {});
     _trainersCache = d.trainers || {};
+    patchGymMapsMeta(MAPS_META, _trainersCache);
 
     for (const [fromI, list] of Object.entries(EVO_EDGES)) {
       const fi = Number(fromI);
@@ -156,9 +192,7 @@ export const loadDexIndex = Effect.suspend(() => {
 
     dexIdxReady = true;
 
-    for (const fn of _onDexIdxReadyListeners.splice(0)) {
-      fn();
-    }
+    _flushListeners(_onDexIdxReadyListeners);
   });
 });
 export const ensureDexIndexLoaded = asLoader(loadDexIndex);
@@ -231,9 +265,9 @@ export function getDexDeepBlobs(): Record<number, string> | null {
         }
       }
 
-      if (p['xt']) {
-        for (let j = 0; j < p['xt'].length; j++) {
-          const t = TM_EXT[p['xt'][j]];
+      if (p.xt) {
+        for (const extKey of p.xt) {
+          const t = TM_EXT[extKey];
 
           if (t) {
             parts.push(t[0] + ' ' + t[1]);
@@ -263,7 +297,7 @@ export const loadDex = Effect.suspend(() => {
 
       for (const p of DEX) {
         DEX_BY_I[p.i] = p;
-        const nk = p.n.toLowerCase().replaceAll(/[^a-z0-9]/g, '');
+        const nk = normalizeKey(p.n);
 
         if (!(nk in DEX_BY_NAME)) {
           DEX_BY_NAME[nk] = p.i;
@@ -288,17 +322,13 @@ export const loadDex = Effect.suspend(() => {
     if (!dexIdxReady) {
       dexIdxReady = true;
 
-      for (const fn of _onDexIdxReadyListeners.splice(0)) {
-        fn();
-      }
+      _flushListeners(_onDexIdxReadyListeners);
     }
 
     _dexDeepBlobs = null;
     dexReady = true;
 
-    for (const fn of _onDexReadyListeners.splice(0)) {
-      fn();
-    }
+    _flushListeners(_onDexReadyListeners);
   });
 });
 export const ensureDexLoaded = asLoader(loadDex);
@@ -325,7 +355,7 @@ export const loadPfData = Effect.suspend(() => {
 
   const path = META.data.pf;
 
-  return installDataset(path, fetchGuideJson<Record<string, any>>(path), (d) => {
+  return installDataset(path, fetchGuideJson<PfData>(path), (d) => {
     Object.assign(PF_DATA, d || {});
     pfReady = true;
   });
@@ -361,8 +391,8 @@ export function getBossByPidx(): Record<number, Array<any>> {
       const trRec = trs[String(tm.tid)] || null;
       const trNm = (trRec && trRec.n) || tm.tr;
       const trLoc = (trRec && (trRec.loc || trRec.ch)) || tm.md || '';
-      const trSpr = trRec?.s != null ? trRec.s : -1;
-      const prio = trRec?.p != null ? trRec.p : 0;
+      const trSpr = trRec?.s ?? -1;
+      const prio = trRec?.p ?? 0;
       team.push([tmk, tm.tid, trNm, tm.lv, trLoc, trSpr, prio]);
     }
 
@@ -393,23 +423,55 @@ export type BlockPackMeta = typeof packMeta.Type;
 export type SectionChunkPayload = typeof sectionPayload.Type;
 
 let _onPackEvict: ((url: string) => void) | null = null;
+let _cachedMaxPacks: number | null = null;
+let _mobilePackMqInit = false;
 
-function _getMaxCachedPacks(): number {
+function _computeMaxCachedPacks(isMobileViewport: boolean): number {
   if (typeof navigator !== 'undefined') {
-    const dm = (navigator as any).deviceMemory;
+    const dm = (navigator as { deviceMemory?: number }).deviceMemory;
 
     if (typeof dm === 'number' && dm <= 4) {
       return 10;
     }
   }
 
-  if (typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(max-width: 768px)').matches) {
+  if (isMobileViewport) {
     return 10;
   }
 
   // Desktop can retain the current walkthrough's 61 text packs without
   // retaining the corresponding DOM, decoded images or event handlers.
   return 64;
+}
+
+function _getMaxCachedPacks(): number {
+  if (_cachedMaxPacks !== null) {
+    return _cachedMaxPacks;
+  }
+
+  let isMobile = false;
+
+  if (typeof window !== 'undefined' && typeof window.matchMedia === 'function') {
+    const mq = window.matchMedia('(max-width: 768px)');
+    isMobile = Boolean(mq.matches);
+
+    if (!_mobilePackMqInit) {
+      _mobilePackMqInit = true;
+      const onChange = (e: MediaQueryListEvent) => {
+        _cachedMaxPacks = _computeMaxCachedPacks(e.matches);
+      };
+
+      if (typeof mq.addEventListener === 'function') {
+        mq.addEventListener('change', onChange);
+      } else if (typeof mq.addListener === 'function') {
+        mq.addListener(onChange);
+      }
+    }
+  }
+
+  _cachedMaxPacks = _computeMaxCachedPacks(isMobile);
+
+  return _cachedMaxPacks;
 }
 
 export function setPackEvictHandler(fn: (url: string) => void): void {

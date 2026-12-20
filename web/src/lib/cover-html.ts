@@ -4,45 +4,57 @@
  */
 
 export const coverShortcuts = {
-  start: { variant: 'default', class: 'h-10 px-3 text-[13px] font-bold hover:bg-amber-300' },
+  start: {
+    variant: 'default',
+    class:
+      'cover-btn-pri h-9 rounded-[6px] border border-primary bg-primary px-4 gap-2 text-[13px] font-semibold tracking-[-0.01em] text-primary-foreground shadow-none hover:brightness-95',
+  },
+  patcher: {
+    variant: 'outline',
+    class:
+      'cover-btn-sec h-9 rounded-[6px] border border-border bg-[var(--surface-elevated)] px-3.5 gap-2 text-[13px] font-semibold tracking-[-0.01em] text-foreground shadow-none hover:border-primary/60 hover:bg-card',
+  },
   features: {
     variant: 'outline',
     class:
-      'h-10 border-white/25 bg-white/5 px-3 text-[13px] font-semibold text-white hover:bg-white/15 hover:text-white dark:border-white/25 dark:bg-white/5 dark:hover:bg-white/15',
+      'cover-btn-sec h-9 rounded-[6px] border border-border bg-[var(--surface-elevated)] px-3.5 gap-2 text-[13px] font-semibold tracking-[-0.01em] text-foreground shadow-none hover:border-primary/60 hover:bg-card',
   },
   dex: {
-    variant: 'ghost',
+    variant: 'outline',
     class:
-      'h-10 text-[13px] font-semibold text-white hover:bg-white/10 hover:text-white dark:hover:bg-white/10 max-[560px]:hidden',
+      'cover-btn-sec h-9 rounded-[6px] border border-border bg-[var(--surface-elevated)] px-3.5 gap-2 text-[13px] font-semibold tracking-[-0.01em] text-foreground shadow-none hover:border-primary/60 hover:bg-card max-[560px]:hidden',
   },
 } as const;
 
 export const COVER_BADGE = 'Collector’s Edition · Unova & Johto';
+
+export const COVER_KICKER = 'UNOVA & JOHTO · FIELD EDITION';
+
+export const COVER_TITLE_PREFIX = 'Boundless Black\u00a02\u00a0';
 
 export const COVER_TITLE_HTML = 'Pokémon Boundless Black&nbsp;2&nbsp;Redux<br />Complete Official Strategy Guide';
 
 export const COVER_SUB =
   'Follow the walkthrough from Aspertia City to Mt. Silver. Explore route maps, find seasonal encounters, and plan your team for all 16 badges.';
 
-/** The boot shell and hydrated guide share the same static compass bearing. */
+/** The boot shell and hydrated guide share the same static architectural compass rose. */
 export const COVER_COMPASS = `<svg class="cover-compass" aria-hidden="true" focusable="false" viewBox="-180 -180 360 360" fill="none" stroke="currentColor">
-  <circle r="168" opacity=".22" stroke-dasharray="1 5" stroke-width="3"/>
-  <circle r="152" opacity=".32"/>
-  <circle r="118" opacity=".22"/>
-  <circle r="102" opacity=".38" stroke-width="5" stroke-dasharray="1 12.35"/>
-  <path d="M0 -163V-139 M0 139V163 M-163 0H-139 M139 0H163" opacity=".6" stroke-width="2"/>
+  <circle r="166" stroke-width="1.5" opacity=".52"/>
+  <circle r="154" stroke-width="5" stroke-dasharray="1.5 14.63" opacity=".36"/>
+  <circle r="118" stroke-width="1.25" opacity=".38"/>
+  <circle r="54" stroke-width="1" opacity=".28"/>
+  <path d="M0 -174V-136 M0 136V174 M-174 0H-136 M136 0H174" stroke-width="2" stroke-linecap="round" opacity=".72"/>
+  <path d="M-112 -112L-84 -84 M112 -112L84 -84 M-112 112L-84 84 M112 112L84 84" stroke-width="1.25" stroke-linecap="round" opacity=".42"/>
+  <path d="M0 -130V-54 M0 54V130 M-130 0H-54 M54 0H130" stroke-width="1" opacity=".26"/>
   <g data-orbit>
-    <circle r="152" stroke-dasharray="135 820" stroke-width="2" transform="rotate(-84)" opacity=".7"/>
-    <circle cy="-152" r="11" fill="currentColor" stroke="none" opacity=".15"/>
-    <circle cy="-152" r="4" fill="#fff7cc"/>
-    <circle cy="152" r="3" fill="currentColor"/>
+    <circle r="166" stroke-dasharray="120 924" stroke-width="2.5" stroke-linecap="round" transform="rotate(-78)" opacity=".88"/>
+    <circle cy="-166" r="4.5" fill="currentColor" stroke="none" opacity=".95"/>
   </g>
   <g data-bearing>
-    <path d="M-15 -12L0 -89L15 -12 M-15 12L0 89L15 12" fill="currentColor" fill-opacity=".18" stroke-opacity=".7"/>
-    <path d="M-61 -8H-21 M21 -8H61 M-61 8H-21 M21 8H61" opacity=".45"/>
-    <circle r="62" stroke-width="2" opacity=".52"/>
-    <circle r="22" stroke-width="2" opacity=".65"/>
-    <circle r="13" fill="currentColor" fill-opacity=".24"/>
+    <path d="M-14 0L0 -106L14 0Z" fill="currentColor" fill-opacity=".22" stroke-width="1.75" stroke-linejoin="round" opacity=".92"/>
+    <path d="M-14 0L0 106L14 0Z" fill="none" stroke-width="1.5" stroke-linejoin="round" opacity=".62"/>
+    <circle r="10" fill="var(--background, #09090b)" stroke-width="1.75" opacity=".92"/>
+    <circle r="3" fill="currentColor" stroke="none" opacity=".9"/>
   </g>
 </svg>`;
 

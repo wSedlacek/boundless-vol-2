@@ -3,11 +3,186 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Boundless Black 2 Redux — OBS Transparent Overlay</title>
-    <link rel="stylesheet" href="/src/styles/overlays.css" />
+    <title>Boundless Black 2 Redux - OBS Transparent Overlay</title>
+    <style>
+      body {
+        margin: 0;
+        overflow: hidden;
+        background: transparent;
+        font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        color: #f8fafc;
+      }
+      .obs-wrap {
+        display: inline-flex;
+        flex-direction: column;
+        gap: 8px;
+        padding: 10px;
+      }
+      .obs-wrap * {
+        box-sizing: border-box;
+      }
+      .obs-empty {
+        border-radius: 12px;
+        border: 1px solid rgba(148, 163, 184, 0.35);
+        background: rgba(15, 23, 42, 0.85);
+        padding: 14px 18px;
+        font-size: 13px;
+        font-weight: 700;
+      }
+      .obs-team {
+        display: flex;
+        gap: 10px;
+      }
+      .obs-wrap.is-col .obs-team {
+        flex-direction: column;
+        gap: 6px;
+      }
+      .obs-slot {
+        width: 122px;
+        border-radius: 14px;
+        border: 2px solid rgba(56, 189, 248, 0.45);
+        background: rgba(15, 23, 42, 0.84);
+        padding: 8px 8px 9px;
+        text-align: center;
+        box-shadow: 0 6px 18px rgba(0, 0, 0, 0.4);
+        backdrop-filter: blur(6px);
+      }
+      .obs-slot.is-shiny {
+        border-color: rgba(251, 191, 36, 0.85);
+        box-shadow: 0 6px 20px rgba(251, 191, 36, 0.28);
+      }
+      .obs-wrap.is-col .obs-slot {
+        display: grid;
+        width: 230px;
+        grid-template-columns: 52px 1fr;
+        align-items: center;
+        column-gap: 8px;
+        padding: 6px 10px 7px 6px;
+        text-align: left;
+      }
+      .obs-spr {
+        display: block;
+        width: 72px;
+        height: 72px;
+        margin: 0 auto 2px;
+        object-fit: contain;
+        image-rendering: pixelated;
+        filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.6));
+      }
+      .obs-wrap.is-col .obs-spr {
+        grid-row: span 3;
+        margin: 0;
+        width: 52px;
+        height: 52px;
+      }
+      .obs-name {
+        grid-column-start: 2;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        font-size: 13px;
+        line-height: 1.2;
+        font-weight: 800;
+        text-shadow: 0 1px 2px rgba(0, 0, 0, 0.73);
+      }
+      .obs-lv {
+        grid-column-start: 2;
+        margin-top: 2px;
+        font-size: 11px;
+        font-weight: 700;
+        color: #94a3b8;
+      }
+      .obs-wrap.is-col .obs-lv {
+        margin-top: 0;
+      }
+      .obs-hp-track {
+        grid-column-start: 2;
+        margin-top: 6px;
+        height: 5px;
+        overflow: hidden;
+        border-radius: 9999px;
+        background: rgba(51, 65, 85, 0.9);
+      }
+      .obs-wrap.is-col .obs-hp-track {
+        margin-top: 3px;
+      }
+      .obs-hp-fill {
+        height: 100%;
+        border-radius: 9999px;
+        transition: width 250ms;
+      }
+      .obs-hp-fill.hp-hi {
+        background: #22c55e;
+      }
+      .obs-hp-fill.hp-mid {
+        background: #eab308;
+      }
+      .obs-hp-fill.hp-lo {
+        background: #ef4444;
+      }
+      .obs-meta {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        border-radius: 12px;
+        border: 1px solid rgba(148, 163, 184, 0.28);
+        background: rgba(15, 23, 42, 0.82);
+        padding: 6px 12px;
+        font-size: 12px;
+        font-weight: 700;
+      }
+      .obs-wrap.is-col .obs-meta {
+        width: 230px;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 6px;
+      }
+      .obs-badges {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 4px;
+      }
+      .obs-badge {
+        display: inline-flex;
+        width: 20px;
+        height: 20px;
+        align-items: center;
+        justify-content: center;
+        border-radius: 6px;
+        border: 1px solid rgba(148, 163, 184, 0.2);
+        background: rgba(51, 65, 85, 0.55);
+        font-size: 10px;
+        font-weight: 900;
+        color: rgba(148, 163, 184, 0.55);
+      }
+      .obs-badge.on.u {
+        background: linear-gradient(135deg, #0ea5e9, #2563eb);
+        color: #fff;
+        border-color: #7dd3fc;
+      }
+      .obs-badge.on.j {
+        background: linear-gradient(135deg, #f59e0b, #d97706);
+        color: #0f172a;
+        border-color: #fde68a;
+      }
+      .obs-sep {
+        margin: 0 3px;
+        height: 14px;
+        width: 1px;
+        background: rgba(148, 163, 184, 0.35);
+      }
+      .obs-wrap.is-col .obs-sep {
+        margin: 0;
+        width: 0;
+        height: 0;
+        flex-basis: 100%;
+      }
+    </style>
   </head>
-  <body class="m-0 overflow-hidden bg-transparent font-sans text-[#f8fafc]">
-    <div id="obs-root" class="obs-wrap group inline-flex flex-col gap-2 p-2.5 [&_*]:box-border"></div>
+  <body>
+    <div id="obs-root" class="obs-wrap"></div>
     <script>
       (function () {
         'use strict';
@@ -33,7 +208,24 @@
             .replace(/&/g, '&amp;')
             .replace(/</g, '&lt;')
             .replace(/>/g, '&gt;')
-            .replace(/"/g, '&quot;');
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#39;');
+        }
+
+        function safeSpriteUrl(raw) {
+          if (typeof raw !== 'string') return '';
+          const trimmed = raw.trim();
+          if (!trimmed) return '';
+          if (trimmed.startsWith('/') && !trimmed.startsWith('//')) {
+            return trimmed;
+          }
+          try {
+            const u = new URL(trimmed);
+            if (u.protocol === 'https:' || u.protocol === 'http:') {
+              return u.href;
+            }
+          } catch (e) {}
+          return '';
         }
 
         function render() {
@@ -44,36 +236,33 @@
           const hasTeam = !!data && Array.isArray(data.team) && data.team.length > 0;
           if (!data || (!hasTeam && layout !== 'badges')) {
             root.innerHTML =
-              '<div class="obs-empty rounded-xl border border-solid border-[#94a3b8]/35 bg-[#0f172a]/85 px-4.5 py-3.5 text-[13px] font-bold">Boundless Black 2 Redux OBS Overlay · Open Trainer Profile → Team → Copy OBS Browser Source URL</div>';
+              '<div class="obs-empty">Boundless Black 2 Redux OBS Overlay · Open Trainer Profile → Team → Copy OBS Browser Source URL</div>';
             return;
           }
           const cards = (hasTeam ? data.team : [])
             .slice(0, 6)
             .map((m) => {
               const hp = Math.max(0, Math.min(100, Number(m.hp ?? 100)));
-              const hpCol = hp > 50 ? 'bg-[#22c55e]' : hp > 20 ? 'bg-[#eab308]' : 'bg-[#ef4444]';
-              const spr = m.spr ? esc(m.spr) : '';
+              const hpCol = hp > 50 ? 'hp-hi' : hp > 20 ? 'hp-mid' : 'hp-lo';
+              const sprUrl = safeSpriteUrl(m.spr);
+              const spr = sprUrl ? esc(sprUrl) : '';
               return (
-                '<div class="obs-slot w-[122px] rounded-[14px] border-2 border-solid border-[#38bdf8]/45 bg-[#0f172a]/84 p-2 pb-[9px] text-center shadow-[0_6px_18px_#0006] backdrop-blur-[6px] [&.is-shiny]:border-[#fbbf24]/85 [&.is-shiny]:shadow-[0_6px_20px_#fbbf2447] group-[.is-col]:grid group-[.is-col]:w-[230px] group-[.is-col]:grid-cols-[52px_1fr] group-[.is-col]:items-center group-[.is-col]:gap-x-2 group-[.is-col]:p-1.5 group-[.is-col]:pr-2.5 group-[.is-col]:pb-[7px] group-[.is-col]:text-left' +
+                '<div class="obs-slot' +
                 (m.sh ? ' is-shiny' : '') +
                 '">' +
-                (spr
-                  ? '<img class="obs-spr mx-auto mb-0.5 block size-[72px] object-contain [image-rendering:pixelated] drop-shadow-[0_3px_6px_#0009] group-[.is-col]:row-span-3 group-[.is-col]:m-0 group-[.is-col]:size-[52px]" src="' +
-                    spr +
-                    '" alt="" />'
-                  : '') +
-                '<div class="obs-name col-start-2 truncate text-[13px] leading-[1.2] font-extrabold [text-shadow:0_1px_2px_#000b]">' +
+                (spr ? '<img class="obs-spr" src="' + spr + '" alt="" />' : '') +
+                '<div class="obs-name">' +
                 (m.sh ? '✦ ' : '') +
                 esc(m.n || 'Pokémon') +
                 '</div>' +
-                '<div class="obs-lv col-start-2 mt-0.5 text-[11px] font-bold text-[#94a3b8] group-[.is-col]:mt-0">Lv ' +
+                '<div class="obs-lv">Lv ' +
                 Number(m.lv || 50) +
                 '</div>' +
-                '<div class="obs-hp-track col-start-2 mt-1.5 h-[5px] overflow-hidden rounded-full bg-[#334155]/90 group-[.is-col]:mt-[3px]"><div class="obs-hp-fill h-full rounded-full transition-[width] duration-250 ' +
+                '<div class="obs-hp-track"><div class="obs-hp-fill ' +
                 hpCol +
                 '" style="width:' +
                 hp +
-                '%" ></div></div>' +
+                '%"></div></div>' +
                 '</div>'
               );
             })
@@ -81,14 +270,10 @@
 
           const uMask = Number(data.ub || 0);
           const jMask = Number(data.jb || 0);
-          const badgeClass =
-            'obs-badge inline-flex size-5 items-center justify-center rounded-md border border-solid border-[#94a3b8]/20 bg-[#334155]/55 text-[10px] font-black text-[#94a3b8]/55 [&.on.u]:bg-[linear-gradient(135deg,#0ea5e9,#2563eb)] [&.on.u]:text-white [&.on.u]:border-[#7dd3fc] [&.on.j]:bg-[linear-gradient(135deg,#f59e0b,#d97706)] [&.on.j]:text-[#0f172a] [&.on.j]:border-[#fde68a]';
           const badges =
             UNOVA.map(
               (lbl, i) =>
-                '<span class="' +
-                badgeClass +
-                ' u' +
+                '<span class="obs-badge u' +
                 (uMask & (1 << i) ? ' on' : '') +
                 '" title="Unova Badge ' +
                 (i + 1) +
@@ -96,12 +281,10 @@
                 lbl +
                 '</span>',
             ).join('') +
-            '<span class="obs-sep mx-[3px] h-3.5 w-px bg-[#94a3b8]/35 group-[.is-col]:m-0 group-[.is-col]:size-0 group-[.is-col]:basis-full"></span>' +
+            '<span class="obs-sep"></span>' +
             JOHTO.map(
               (lbl, i) =>
-                '<span class="' +
-                badgeClass +
-                ' j' +
+                '<span class="obs-badge j' +
                 (jMask & (1 << i) ? ' on' : '') +
                 '" title="Johto Badge ' +
                 (i + 1) +
@@ -111,24 +294,19 @@
             ).join('');
 
           const meta =
-            '<div class="obs-meta flex items-center justify-between gap-3 rounded-xl border border-solid border-[#94a3b8]/28 bg-[#0f172a]/82 px-3 py-1.5 text-[12px] font-bold group-[.is-col]:w-[230px] group-[.is-col]:flex-col group-[.is-col]:items-start group-[.is-col]:gap-1.5">' +
+            '<div class="obs-meta">' +
             '<span>' +
             esc(data.tr || 'Trainer') +
             (data.dex != null ? ' · Dex ' + Number(data.dex) + '/1025' : '') +
             '</span>' +
-            '<div class="obs-badges flex flex-wrap items-center gap-1">' +
+            '<div class="obs-badges">' +
             badges +
             '</div>' +
             '</div>';
 
           const showTeam = layout !== 'badges';
           const showMeta = layout === 'badges' || (layout === 'both' && data.showBadges !== false);
-          root.innerHTML =
-            (showTeam
-              ? '<div class="obs-team flex gap-2.5 group-[.is-col]:flex-col group-[.is-col]:gap-1.5">' +
-                cards +
-                '</div>'
-              : '') + (showMeta ? meta : '');
+          root.innerHTML = (showTeam ? '<div class="obs-team">' + cards + '</div>' : '') + (showMeta ? meta : '');
         }
 
         render();

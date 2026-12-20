@@ -1,13 +1,16 @@
 <script lang="ts">
+  import { MediaQuery } from 'svelte/reactivity';
   import * as RadioGroup from '$lib/components/ui/radio-group';
   import * as Empty from '$lib/components/ui/empty';
   import { Spinner } from '$lib/components/ui/spinner';
   import { Button } from '$lib/components/ui/button';
+  import { Separator } from '$lib/components/ui/separator';
+  import { Link } from '$lib/components/ui-extras/link/index.js';
   import { onMount } from 'svelte';
   import type { TopbarParts } from '$lib/topbar-patcher-btn';
   import { initLang, getLang, setLang, preloadLangPacks, SUPPORTED_LANGS, t, onTranslateBusyChange } from '../lib/i18n';
   import type { GuideLang } from '../lib/i18n';
-  import { TOOL_GROUPS, TOOL_PAGES } from '../lib/page-routes';
+  import { REF_PAGE_BY_ID, TOOL_PAGE_BY_ID } from '../lib/page-routes';
   import type { ToolPageId } from '../lib/page-routes';
   import { appState } from '../lib/state.svelte';
   import * as Popover from '$lib/components/ui/popover';
@@ -60,21 +63,146 @@
           };
         }
       }
-    } catch {}
+    } catch {
+      /* ignore storage error */
+    }
 
     return empty;
   }
 
+  const isMac =
+    typeof navigator !== 'undefined' && /Mac|iPhone|iPad|iPod/i.test(navigator.platform || navigator.userAgent || '');
+
+  const PARTY_SLOTS = [0, 1, 2, 3, 4, 5] as const;
+
+  const REF_MENU_GROUPS = [
+    {
+      id: 'battle',
+      title: 'In-Battle & Build',
+      pageIds: [
+        'type-chart-sec',
+        'app-moves',
+        'app-tutors',
+        'app-natures',
+        'app-wild-held',
+        'controls-options',
+        'trainers-school',
+        'app-facilities',
+        'app-shiny-rates',
+      ],
+    },
+    {
+      id: 'world',
+      title: 'World & Pickups',
+      pageIds: ['app-tms', 'app-econ', 'app-megastones', 'app-grottos', 'app-trades', 'app-legends', 'app-secrets'],
+    },
+  ] as const;
+
+  const refMenuGroups = REF_MENU_GROUPS.map((grp) => ({
+    ...grp,
+    pages: grp.pageIds.map((id) => REF_PAGE_BY_ID[id]).filter((p): p is NonNullable<typeof p> => Boolean(p)),
+  }));
+
+  interface ToolMenuItem {
+    id: ToolPageId | 'patcher';
+    label: string;
+    path: string;
+    icon: string;
+    iconTone?: string | undefined;
+    isLucide?: boolean | undefined;
+  }
+
+  function makeToolItem(id: ToolPageId, overrideLabel?: string): ToolMenuItem | null {
+    const def = TOOL_PAGE_BY_ID[id];
+    if (!def) {
+      return null;
+    }
+    return {
+      id: def.id,
+      label: overrideLabel ?? def.shortTitle,
+      path: def.path,
+      icon: def.icon,
+      iconTone: def.iconTone,
+    };
+  }
+
+  const menuToolGroups: ReadonlyArray<{ id: string; title: string; items: ToolMenuItem[] }> = [
+    {
+      id: 'active',
+      title: 'Active Play',
+      items: [
+        makeToolItem('calc', 'Damage Calc'),
+        makeToolItem('profile', 'Profile & Boxes'),
+        makeToolItem('sync', 'LiveSync'),
+      ].filter((x): x is ToolMenuItem => Boolean(x)),
+    },
+    {
+      id: 'utilities',
+      title: 'Utilities',
+      items: [
+        makeToolItem('shiny', 'Shiny Hunt'),
+        makeToolItem('trainers', 'Trainer Dex'),
+        makeToolItem('compare', 'Comparator'),
+      ].filter((x): x is ToolMenuItem => Boolean(x)),
+    },
+    {
+      id: 'setup',
+      title: 'Setup & Extras',
+      items: [
+        {
+          id: 'patcher',
+          label: '3DS Patcher',
+          path: '/patcher',
+          icon: 'icon-[lucide--download]',
+          iconTone: 'ui-ic-gold',
+          isLucide: true,
+        },
+        makeToolItem('vault', 'Save Vault & Link'),
+        makeToolItem('unova', 'Unova Connect'),
+        makeToolItem('journal', 'Session Journal'),
+      ].filter((x): x is ToolMenuItem => Boolean(x)),
+    },
+  ];
+
   let { parts }: { parts: TopbarParts } = $props();
+  const topbarReady = $derived(
+    Boolean(parts.ready || (parts.leftHtml && parts.refHtml && parts.dexHtml && parts.diffHtml)),
+  );
   const lang = $derived(getLang());
 
-  let summary = $state.raw<MiniProfileSummary>(readInitialSummary());
+  const isMobileScreen = new MediaQuery('(max-width: 760px)');
+  const initialSummary = readInitialSummary();
+  let summary = $state.raw<MiniProfileSummary>(initialSummary);
+  appState.partyCount = initialSummary.party.length;
+
+  $effect(() => {
+    if (isMobileScreen.current && appState.mobMoreOpen && typeof document !== 'undefined') {
+      const prev = document.documentElement.style.overflow;
+      document.documentElement.style.overflow = 'hidden';
+      return () => {
+        document.documentElement.style.overflow = prev;
+      };
+    }
+    return undefined;
+  });
+
+  function onMenuKeydown(event: KeyboardEvent) {
+    if (event.key === 'Escape' && isMobileScreen.current && appState.mobMoreOpen) {
+      event.preventDefault();
+      appState.mobMoreOpen = false;
+    }
+  }
 
   const w = () => window as any;
 
-  $effect(() => {
-    appState.partyCount = summary.party.length;
-  });
+  function onSummary(ev: Event) {
+    const { detail } = ev as CustomEvent<MiniProfileSummary>;
+
+    if (detail) {
+      summary = detail;
+      appState.partyCount = detail.party.length;
+    }
+  }
 
   function closePopovers() {
     appState.mobTeamOpen = false;
@@ -149,124 +277,74 @@
     }
   }
 
-  // Difficulty lives in the settings menu (moved out of the header ribbon)
-  const DIFF_OPTS = [
-    { id: 'easy', label: 'Easy', icon: 'leaf', hint: 'Caps OFF · Switch · Items ON · −Lv' },
-    { id: 'normal', label: 'Normal', icon: 'swords', hint: 'Caps ON · Set · No Items · Standard' },
-    { id: 'challenge', label: 'Challenge', icon: 'flame', hint: 'Caps ON · Set · No Items · +Lv · Comp' },
-  ] as const;
-
-  function selectDifficulty(mode: 'easy' | 'normal' | 'challenge') {
-    if (typeof w().setDifficulty === 'function') {
-      w().setDifficulty(mode);
+  function openRefPage(pageId: string) {
+    appState.refOpen = false;
+    closePopovers();
+    w().closeAllTopMenus?.();
+    if (typeof w().setGuideView === 'function') {
+      w().setGuideView('ref', pageId);
     }
   }
 
-  const refMenu = $derived(new DOMParser().parseFromString(parts.refHtml, 'text/html').querySelector('#tb-ref-pop'));
-
-  $effect(() => {
-    if (!appState.refOpen) {
-      return;
+  function openWorldMap() {
+    closePopovers();
+    w().closeAllTopMenus?.();
+    if (typeof w().openWorldMapModal === 'function') {
+      w().openWorldMapModal();
+    } else if (typeof w().setGuideView === 'function') {
+      w().setGuideView('map');
     }
+  }
 
-    const { view } = appState;
-    const refPage = appState.activeRefPage;
-    const mapCur = view === 'map' || appState.mapOpen;
-
-    document.querySelectorAll<HTMLElement>('#tb-ref-pop .tb-ref-item').forEach((el) => {
-      let cur = false;
-
-      if (el.dataset['ref'] === 'world-map') {
-        cur = mapCur;
-      } else {
-        const id = (el.getAttribute('href') || '').replace(/^#/, '');
-        cur = view === 'ref' && Boolean(id) && id === refPage;
-      }
-
-      el.classList.toggle('is-cur', cur);
-
-      if (cur) {
-        el.setAttribute('aria-current', 'page');
-      } else {
-        el.removeAttribute('aria-current');
-      }
-    });
-  });
-
-  // Condensed header (≤720px) is one row: move the single Reference dropdown (engine-owned ids)
-  // Into Row 1's slot; on desktop it goes back into the Row 2 nav after the Pokédex tab.
-  function placeRefMenu(mobile: boolean) {
-    const wrap = document.querySelector('#tb-ref-wrap');
-    const slot = document.querySelector('#tb-ref-slot');
-    const nav = document.querySelector('.qx-ribbon .qx-nav');
-
-    if (!wrap || !slot || !nav) {
-      return;
-    }
-
-    if (mobile) {
-      if (wrap.parentElement !== slot) {
-        slot.append(wrap);
-      }
-    } else if (wrap.parentElement !== nav) {
-      const dex = nav.querySelector('#tb-dex-link');
-      nav.insertBefore(wrap, dex ? dex.nextSibling : nav.firstChild);
-    }
+  function toggleDesktopZoneIndex(e: MouseEvent) {
+    e.stopPropagation();
+    document.dispatchEvent(new CustomEvent('guide:toggle-zone-index', { detail: { anchor: '#tb-zone-index-btn' } }));
   }
 
   onMount(() => {
-    const refMq = window.matchMedia('(max-width: 720px)');
-    const onRefMq = () => placeRefMenu(refMq.matches);
-    onRefMq();
-    refMq.addEventListener?.('change', onRefMq);
     initLang();
     document.documentElement.classList.remove('compact-trainers');
-
-    const onSummary = (ev: Event) => {
-      const { detail } = ev as CustomEvent<MiniProfileSummary>;
-
-      if (detail) {
-        summary = detail;
-      }
-    };
-
-    window.addEventListener('bb2:profile-summary', onSummary);
 
     const unsubBusy = onTranslateBusyChange((b) => {
       appState.translating = b;
     });
 
     return () => {
-      refMq.removeEventListener?.('change', onRefMq);
-      window.removeEventListener('bb2:profile-summary', onSummary);
       unsubBusy();
     };
   });
 </script>
 
+<svelte:window onbb2:profile-summary={onSummary} onkeydown={onMenuKeydown} />
+
 {#snippet teamPopoverInner()}
-  <div
-    class="qx-tp-hdr flex justify-between items-center gap-2 py-[9px] px-3 bg-slate-50 [border-bottom:1px_solid_#e2e8f0] text-[12px]"
-  >
+  <div class="qx-tp-hdr flex justify-between items-center gap-2 py-2 px-3 bg-muted border-b border-border text-xs">
     <div class="qx-tp-ttl">
       <span aria-hidden="true" class="ui-ic ui-ic-gold icon-[lucide--zap]"></span>
       <b>Active Party</b>
       <span
-        class="qx-tp-cnt py-px px-1.5 rounded-full text-[10px] font-extrabold tabular-nums bg-slate-200 text-slate-600"
+        class="qx-tp-cnt py-px px-1.5 rounded-[4px] text-2xs font-extrabold tabular-nums bg-secondary text-muted-foreground"
       >
         {summary.party.length}/6
       </span>
     </div>
     {#if summary.party.length > 0}
-      <Button variant="ghost" size="auto" class="qx-tp-hdr-btn" onclick={() => openProfile('profile')}>
-        Profile →
+      <Button
+        variant="ghost"
+        size="auto"
+        class="qx-tp-hdr-btn inline-flex items-center gap-1"
+        onclick={() => openProfile('profile')}
+      >
+        <span>{t('nav.profile')}</span>
+        <span aria-hidden="true" class="icon-[lucide--chevron-right] size-3 shrink-0 opacity-75"></span>
       </Button>
     {/if}
   </div>
   {#if summary.party.length > 0}
     <div class="qx-tp-body">
       <div class="qx-tp-grid grid grid-cols-[repeat(3,_minmax(0,_1fr))] gap-1.5">
-        {#each Array.from({ length: 6 }, (_, i) => summary.party[i]) as mon, slot (slot)}
+        {#each PARTY_SLOTS as slot (slot)}
+          {@const mon = summary.party[slot]}
           {#if mon}
             <Button
               variant="ghost"
@@ -284,13 +362,11 @@
                 <img src={mon.spr} alt={mon.name} width="40" height="40" />
               {/if}
               <div
-                class="qx-tp-nm text-[10.5px] font-extrabold max-w-full overflow-hidden text-ellipsis whitespace-nowrap mt-0.5"
+                class="qx-tp-nm text-2xs font-extrabold max-w-full overflow-hidden text-ellipsis whitespace-nowrap mt-0.5"
               >
                 {mon.shiny ? '✦ ' : ''}{mon.name}
               </div>
-              <div
-                class="qx-tp-hp w-full h-[3.5px] rounded-full [background:rgba(148,_163,_184,_0.28)] mt-1 overflow-hidden"
-              >
+              <div class="qx-tp-hp w-full h-1 rounded-full bg-muted mt-1 overflow-hidden">
                 <i
                   style:width={`${mon.hpPct}%`}
                   class={mon.hpPct > 50 ? 'bg-green-500' : mon.hpPct > 20 ? 'bg-yellow-500' : 'bg-red-500'}
@@ -299,7 +375,7 @@
             </Button>
           {:else}
             <div class="qx-tp-slot is-blank" aria-hidden="true">
-              <span class="qx-tp-ball w-3.5 h-3.5 rounded-[50%] [border:1.5px_solid_#cbd5e1] relative block"></span>
+              <span class="qx-tp-ball size-3.5 rounded-full border border-border relative block"></span>
             </div>
           {/if}
         {/each}
@@ -314,15 +390,15 @@
   {:else}
     <div class="qx-tp-body qx-tp-empty-wrap">
       <div class="qx-tp-empty-slots grid grid-cols-[repeat(6,_1fr)] gap-1.5" aria-hidden="true">
-        {#each Array.from({ length: 6 }) as _, slot (slot)}
+        {#each PARTY_SLOTS as slot (slot)}
           <span class="qx-tp-empty-slot">
-            <i class="qx-tp-ball w-3.5 h-3.5 rounded-[50%] [border:1.5px_solid_#cbd5e1] relative block"></i>
+            <i class="qx-tp-ball size-3.5 rounded-full border border-border relative block"></i>
           </span>
         {/each}
       </div>
-      <Empty.Root class="p-0 items-start text-left qx-tp-empty-copy flex flex-col gap-[3px]">
+      <Empty.Root class="p-0 items-start text-left qx-tp-empty-copy flex flex-col gap-1">
         <div class="qx-tp-empty-ttl">No active party synced yet</div>
-        <div class="qx-tp-empty-sub text-[11px] text-slate-500 leading-[1.45]">
+        <div class="qx-tp-empty-sub text-xs text-muted-foreground leading-snug">
           Connect 3DS LiveSync or import a local .sav file to inspect your party anywhere.
         </div>
       </Empty.Root>
@@ -351,11 +427,25 @@
       >
         <span aria-hidden="true" class="ui-ic icon-[lucide--compass]"></span>
         <span class="qx-tab-long">{t('nav.walkthrough')}</span>
-        <span class="qx-tab-short">Guide</span>
+        <span class="qx-tab-short">{t('search.cat.section', 'Guide')}</span>
       </Button>
 
-      {#if parts.ready}
+      {#if topbarReady}
         {@html parts.dexHtml}
+        <Button
+          variant="ghost"
+          size="auto"
+          type="button"
+          class={['qx-tab qx-desk-only', { active: appState.view === 'map' || appState.mapOpen }]}
+          aria-current={appState.view === 'map' || appState.mapOpen ? 'page' : undefined}
+          id="tb-world-map-tab"
+          onclick={openWorldMap}
+          title="Interactive Unova &amp; Johto World Map"
+        >
+          <span aria-hidden="true" class="ui-ic ui-ic-gold icon-[lucide--map]"></span>
+          <span class="qx-tab-long">World Map</span>
+          <span class="qx-tab-short">{t('map.short', 'Map')}</span>
+        </Button>
         <div class="tb-dd" id="tb-ref-wrap">
           <Popover.Root bind:open={appState.refOpen}>
             <Popover.Trigger>
@@ -366,10 +456,10 @@
                   size="auto"
                   class={['tb-link', { active: appState.view === 'ref' }]}
                   id="tb-ref-btn"
-                  aria-label="Reference"
+                  aria-label={t('nav.reference')}
                 >
                   <span aria-hidden="true" class="tb-ico-svg icon-[lucide--book-open]"></span>
-                  <span class="tb-ref-long">Reference</span><span class="tb-ref-short">Ref</span>
+                  <span class="tb-ref-long">{t('nav.reference')}</span><span class="tb-ref-short">Ref</span>
                   <span aria-hidden="true" class="tb-chev icon-[lucide--chevron-down]"></span>
                 </Button>
               {/snippet}
@@ -379,11 +469,42 @@
               align="start"
               collisionPadding={8}
               sideOffset={10}
+              onOpenAutoFocus={(e) => e.preventDefault()}
               class="tb-pop tb-ref-pop"
               id="tb-ref-pop"
               aria-label="Reference guides"
             >
-              {@html refMenu?.innerHTML ?? ''}
+              {#each refMenuGroups as grp, idx (grp.id)}
+                <div class={['tb-ref-hdr-row', { 'tb-ref-hdr-sep': idx > 0 }]}>
+                  <div class="tb-ref-hdr">{grp.title}</div>
+                </div>
+                <div class="tb-ref-grid">
+                  {#each grp.pages as page (page.id)}
+                    <a
+                      class={[
+                        'tb-ref-item',
+                        { 'is-cur': appState.view === 'ref' && appState.activeRefPage === page.id },
+                      ]}
+                      aria-current={appState.view === 'ref' && appState.activeRefPage === page.id ? 'page' : undefined}
+                      href={`/ref/${page.id}`}
+                      data-view-transition
+                      onclick={(e) => {
+                        e.preventDefault();
+                        openRefPage(page.id);
+                      }}
+                    >
+                      {#if page.icon === 'gem'}
+                        <span aria-hidden="true" class={['ui-ic', page.iconTone || '', 'icon-[lucide--gem]']}></span>
+                      {:else}
+                        <svg class="ui-ic {page.iconTone || ''}" aria-hidden="true">
+                          <use href="#ic-{page.icon}" />
+                        </svg>
+                      {/if}
+                      {page.shortTitle}
+                    </a>
+                  {/each}
+                </div>
+              {/each}
             </Popover.Content>
           </Popover.Root>
         </div>
@@ -398,9 +519,16 @@
                 variant="ghost"
                 size="auto"
                 type="button"
-                class={[`tb-link`, { active: appState.view === 'profile' && appState.activeToolPage !== 'sync' }]}
+                class={[
+                  'tb-link',
+                  {
+                    active:
+                      (appState.view === 'profile' && appState.activeToolPage !== 'sync') ||
+                      appState.view === 'patcher',
+                  },
+                ]}
                 id="tb-tools-btn"
-                title="Sync &amp; Companion Tool Pages"
+                title="Sync, Companion Tools &amp; 3DS Patcher"
               >
                 <span aria-hidden="true" class="tb-ico-svg icon-[lucide--wrench]"></span>
                 <span>Tools</span>
@@ -413,39 +541,48 @@
             align="start"
             collisionPadding={8}
             sideOffset={10}
+            onOpenAutoFocus={(e) => e.preventDefault()}
             class="tb-pop tb-ref-pop tb-tools-pop"
             id="tb-tools-pop"
             aria-label="Tools"
           >
-            {#each TOOL_GROUPS as grp, idx (grp.id)}
-              <div class="tb-ref-hdr-row" class:tb-ref-hdr-sep={idx > 0}>
+            {#each menuToolGroups as grp, idx (grp.id)}
+              <div class={['tb-ref-hdr-row', { 'tb-ref-hdr-sep': idx > 0 }]}>
                 <div class="tb-ref-hdr">{grp.title}</div>
               </div>
               <div class="tb-ref-grid">
-                <!-- LiveSync's desktop home is the header profile button, so it's not repeated here -->
-                {#each TOOL_PAGES.filter((p) => p.group === grp.id && !p.menuHidden && p.id !== 'sync') as page (page.id)}
+                {#each grp.items as item (item.id)}
+                  {@const isCur =
+                    item.id === 'patcher'
+                      ? appState.view === 'patcher'
+                      : appState.view === 'profile' &&
+                        (appState.activeToolPage === item.id ||
+                          (item.id === 'profile' &&
+                            (appState.activeToolPage === 'team' ||
+                              appState.activeToolPage === 'boxes' ||
+                              appState.activeToolPage === 'completion')))}
                   <Button
                     variant="ghost"
                     size="auto"
-                    class={[
-                      'tb-ref-item justify-start',
-                      {
-                        'is-cur':
-                          appState.view === 'profile' &&
-                          (appState.activeToolPage === page.id ||
-                            (page.id === 'profile' && appState.activeToolPage === 'completion')),
-                      },
-                    ]}
-                    data-tool={page.id}
-                    href={page.path}
+                    class={['tb-ref-item justify-start', { 'is-cur': isCur }]}
+                    data-tool={item.id}
+                    href={item.path}
                     data-view-transition
                     onclick={(e) => {
                       e.preventDefault();
-                      openProfile(page.id);
+                      if (item.id === 'patcher') {
+                        openPatcher();
+                      } else {
+                        openProfile(item.id);
+                      }
                     }}
                   >
-                    <svg class="ui-ic {page.iconTone || ''}" aria-hidden="true"><use href="#ic-{page.icon}" /></svg>
-                    {page.shortTitle}
+                    {#if item.isLucide}
+                      <span aria-hidden="true" class={['ui-ic', item.iconTone || '', item.icon]}></span>
+                    {:else}
+                      <svg class="ui-ic {item.iconTone || ''}" aria-hidden="true"><use href="#ic-{item.icon}" /></svg>
+                    {/if}
+                    {item.label}
                   </Button>
                 {/each}
               </div>
@@ -453,21 +590,24 @@
           </Popover.Content>
         </Popover.Root>
       </div>
+    </div>
 
-      <Button
-        variant="ghost"
-        size="auto"
+    <!-- Desktop Row 2 Right: Contextual Chapter & Zone Index Jumper -->
+    <div class="qx-ribbon-right">
+      <button
         type="button"
-        class={[`qx-tab qx-desk-only`, { active: appState.view === 'patcher' }]}
-        aria-pressed={appState.view === 'patcher'}
-        id="tb-patch-btn"
-        onclick={openPatcher}
-        title="3DS CIA &amp; ROM Patcher  -  Convert your clean Black 2 .nds to a New 3DS .cia in-browser"
+        id="tb-zone-index-btn"
+        class="zone-index-pill"
+        aria-haspopup="dialog"
+        aria-label="Open chapter and zone index"
+        title={`Jump to any chapter, zone, or boss (${isMac ? '⌘J' : 'Ctrl+J'})`}
+        onclick={toggleDesktopZoneIndex}
       >
-        <span aria-hidden="true" class="ui-ic ui-ic-gold icon-[lucide--download]"></span>
-        <span class="qx-lbl qx-tab-long">{t('nav.patcher')}</span>
-        <span class="qx-tab-short">Patcher</span>
-      </Button>
+        <span aria-hidden="true" class="icon-[lucide--list-tree] size-3.5 shrink-0"></span>
+        <span>Zone Index</span>
+        <kbd class="zone-index-kbd" aria-hidden="true">{isMac ? '⌘J' : '^J'}</kbd>
+        <span aria-hidden="true" class="ui-ic icon-[lucide--chevron-down] size-3 opacity-65"></span>
+      </button>
     </div>
   </div>
 </div>
@@ -489,227 +629,455 @@
   </Popover.Content>
 </Popover.Root>
 
-<Popover.Root bind:open={appState.mobMoreOpen}>
-  <Popover.Content
-    header
-    customAnchor="#tb-menu-btn"
-    align="end"
-    sideOffset={6}
-    collisionPadding={8}
-    onInteractOutside={(ev) => {
-      if ((ev.target as Element)?.closest('#tb-menu-btn')) ev.preventDefault();
-    }}
-    class="qx-mob-pop"
-    aria-label="Tools, theme &amp; language"
+{#snippet moreMenuInner()}
+  <!-- Mobile Sheet: Quick Tools (LiveSync, Damage Calc, Active Party, 3DS Patcher, All Tools) -->
+  <div class="qx-mob-sec qx-mob-only-sec">
+    <div
+      class="qx-mob-hdr flex items-center justify-between text-2xs font-black tracking-wider uppercase text-muted-foreground py-0 px-0.5"
+    >
+      Companion Tools
+    </div>
+    <div class="qx-mob-grid grid grid-cols-[repeat(2,_minmax(0,_1fr))] gap-2">
+      <Button
+        variant="ghost"
+        size="auto"
+        type="button"
+        class={[
+          `qx-mob-item qx-mob-touch`,
+          { 'is-on': appState.view === 'profile' && appState.activeToolPage === 'sync' },
+        ]}
+        aria-current={appState.view === 'profile' && appState.activeToolPage === 'sync' ? 'page' : undefined}
+        onclick={() => openProfile('sync')}
+      >
+        <span aria-hidden="true" class="ui-ic ui-ic-emerald icon-[lucide--radio]"></span>
+        <span>LiveSync</span>
+      </Button>
+      <Button
+        variant="ghost"
+        size="auto"
+        type="button"
+        class={[
+          `qx-mob-item qx-mob-touch`,
+          { 'is-on': appState.view === 'profile' && appState.activeToolPage === 'calc' },
+        ]}
+        aria-current={appState.view === 'profile' && appState.activeToolPage === 'calc' ? 'page' : undefined}
+        onclick={() => openProfile('calc')}
+      >
+        <svg class="ui-ic ui-ic-red" aria-hidden="true"><use href="#ic-swords" /></svg>
+        <span>Damage Calc</span>
+      </Button>
+      <Button
+        variant="ghost"
+        size="auto"
+        type="button"
+        class={[
+          `qx-mob-item qx-mob-touch`,
+          { 'is-on': appState.view === 'profile' && appState.activeToolPage === 'team' },
+        ]}
+        aria-current={appState.view === 'profile' && appState.activeToolPage === 'team' ? 'page' : undefined}
+        onclick={() => openProfile('team')}
+      >
+        <span aria-hidden="true" class="ui-ic ui-ic-gold icon-[lucide--zap]"></span>
+        <span>{t('nav.team')}{summary.party.length > 0 ? ` (${summary.party.length})` : ''}</span>
+      </Button>
+      <Button
+        variant="ghost"
+        size="auto"
+        type="button"
+        class={[`qx-mob-item qx-mob-touch`, { 'is-on': appState.view === 'patcher' }]}
+        aria-current={appState.view === 'patcher' ? 'page' : undefined}
+        onclick={openPatcher}
+      >
+        <span aria-hidden="true" class="ui-ic ui-ic-gold icon-[lucide--download]"></span>
+        <span>{t('nav.patcher')}</span>
+      </Button>
+      <Button
+        variant="ghost"
+        size="auto"
+        type="button"
+        class={[
+          `qx-mob-item qx-mob-touch qx-mob-all-tools`,
+          { 'is-on': appState.view === 'profile' && appState.activeToolPage === 'all' },
+        ]}
+        onclick={() => openProfile('all')}
+      >
+        <span aria-hidden="true" class="ui-ic ui-ic-sky icon-[lucide--settings]"></span>
+        <span>All Tools</span>
+        <span class="qx-mob-all-arr icon-[lucide--chevron-right] size-3.5 shrink-0 opacity-65" aria-hidden="true"
+        ></span>
+      </Button>
+    </div>
+  </div>
+
+  <Separator class="qx-mob-only-sec qx-mob-only-sep my-0.5" />
+
+  <!-- Mobile Sheet: Full Reference Directory (2 grouped sections mirroring desktop) -->
+  <div class="qx-mob-sec qx-mob-only-sec">
+    {#each refMenuGroups as grp, idx (grp.id)}
+      <div
+        class={[
+          'qx-mob-hdr flex items-center justify-between text-2xs font-black tracking-wider uppercase text-muted-foreground py-0 px-0.5',
+          { 'mt-2': idx > 0 },
+        ]}
+      >
+        {grp.title}
+      </div>
+      <div class="grid grid-cols-[repeat(2,_minmax(0,_1fr))] gap-2">
+        {#each grp.pages as page (page.id)}
+          <a
+            class={[
+              'tb-ref-item qx-mob-ref-link',
+              { 'is-cur': appState.view === 'ref' && appState.activeRefPage === page.id },
+            ]}
+            aria-current={appState.view === 'ref' && appState.activeRefPage === page.id ? 'page' : undefined}
+            href={`/ref/${page.id}`}
+            data-view-transition
+            onclick={(e) => {
+              e.preventDefault();
+              openRefPage(page.id);
+            }}
+          >
+            {#if page.icon === 'gem'}
+              <span aria-hidden="true" class={['ui-ic', page.iconTone || '', 'icon-[lucide--gem]']}></span>
+            {:else}
+              <svg class="ui-ic {page.iconTone || ''}" aria-hidden="true"><use href="#ic-{page.icon}" /></svg>
+            {/if}
+            <span class="truncate">{page.shortTitle}</span>
+          </a>
+        {/each}
+      </div>
+    {/each}
+  </div>
+
+  <Separator class="qx-mob-only-sec qx-mob-only-sep my-0.5" />
+
+  <div class="qx-mob-sec">
+    <div
+      class="qx-mob-hdr flex items-center justify-between text-2xs font-black tracking-wider uppercase text-muted-foreground py-0 px-0.5"
+    >
+      {t('nav.theme')}
+    </div>
+    <RadioGroup.Root
+      value={appState.themeMode}
+      onValueChange={(v) => selectTheme(v as typeof appState.themeMode)}
+      class="qx-mob-seg"
+      aria-label="Color theme"
+    >
+      <RadioGroup.Item class={[`qx-mob-seg-btn`, { active: appState.themeMode === 'system' }]} value="system">
+        <svg
+          class="tb-ico-svg"
+          viewBox="0 0 16 16"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.7"
+          aria-hidden="true"
+        >
+          <circle cx="8" cy="8" r="5.5" /><path d="M8 2.5v11A5.5 5.5 0 0 1 8 2.5Z" fill="currentColor" />
+        </svg>
+        <span>{t('nav.auto')}</span>
+      </RadioGroup.Item>
+      <RadioGroup.Item class={[`qx-mob-seg-btn`, { active: appState.themeMode === 'light' }]} value="light">
+        <svg
+          class="tb-ico-svg"
+          viewBox="0 0 16 16"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.7"
+          stroke-linecap="round"
+          aria-hidden="true"
+        >
+          <circle cx="8" cy="8" r="3" /><path
+            d="M8 1.5v1.5M8 13v1.5M1.5 8H3M13 8h1.5M3.4 3.4l1.1 1.1M11.5 11.5l1.1 1.1M12.6 3.4l-1.1 1.1M4.5 11.5l-1.1 1.1"
+          />
+        </svg>
+        <span>{t('nav.light')}</span>
+      </RadioGroup.Item>
+      <RadioGroup.Item class={[`qx-mob-seg-btn`, { active: appState.themeMode === 'dark' }]} value="dark">
+        <svg
+          class="tb-ico-svg"
+          viewBox="0 0 16 16"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.7"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <path d="M13 9.5A5.5 5.5 0 0 1 6.5 3a5.5 5.5 0 1 0 6.5 6.5Z" />
+        </svg>
+        <span>{t('nav.dark')}</span>
+      </RadioGroup.Item>
+    </RadioGroup.Root>
+  </div>
+
+  <div class="qx-mob-sec">
+    <div
+      class="qx-mob-hdr flex items-center justify-between text-2xs font-black tracking-wider uppercase text-muted-foreground py-0 px-0.5"
+    >
+      <span>{t('nav.language')}</span>
+      {#if appState.translating}<span class="qx-mob-busy">
+          <Spinner class="inline-block align-middle" /> Translating…
+        </span>{/if}
+    </div>
+    <RadioGroup.Root
+      value={lang}
+      onValueChange={(v) => setLang(v as GuideLang)}
+      class="qx-mob-seg qx-mob-lang-seg"
+      aria-label="Interface language"
+    >
+      {#each SUPPORTED_LANGS as item (item.code)}
+        <RadioGroup.Item
+          class={[`qx-mob-seg-btn`, { active: lang === item.code }]}
+          value={item.code}
+          onpointerdown={() => preloadLangPacks()}
+          ontouchstart={() => preloadLangPacks()}
+        >
+          {item.label}
+        </RadioGroup.Item>
+      {/each}
+    </RadioGroup.Root>
+  </div>
+{/snippet}
+
+{#snippet moreMenuFooter()}
+  <div class="grid grid-cols-3 gap-px rounded-[6px] border border-border bg-border overflow-hidden">
+    {#each aboutPages as page (page.view)}
+      <Button
+        variant="ghost"
+        size="auto"
+        type="button"
+        class="min-h-9 rounded-none justify-center gap-1 bg-background px-1.5 py-1 text-xs font-semibold text-foreground hover:bg-surface-elevated aria-[current=page]:bg-surface-elevated aria-[current=page]:text-primary"
+        aria-current={appState.view === page.view ? 'page' : undefined}
+        onclick={() => openInfoPage(page.view)}
+      >
+        <span>{page.view === 'credits' ? 'Credits' : t(page.key, page.label)}</span>
+      </Button>
+    {/each}
+  </div>
+  <div
+    class="qx-mob-about-meta flex items-center justify-between gap-2 py-0 px-0.5 text-2xs font-bold text-muted-foreground"
   >
-    <div class="qx-mob-sec qx-mob-only-sec">
-      <div
-        class="qx-mob-hdr flex items-center justify-between text-[10px] font-black tracking-[0.07em] uppercase text-slate-600 py-0 px-0.5"
-      >
-        Quick Tools
-      </div>
-      <div class="qx-mob-grid grid grid-cols-[repeat(2,_minmax(0,_1fr))] gap-1.5">
-        <Button
-          variant="ghost"
-          size="auto"
-          type="button"
-          class={[`qx-mob-item`, { 'is-on': appState.view === 'patcher' }]}
-          aria-pressed={appState.view === 'patcher'}
-          onclick={openPatcher}
-        >
-          <span aria-hidden="true" class="ui-ic ui-ic-gold icon-[lucide--download]"></span>
-          <span>{t('nav.patcher')}</span>
-        </Button>
-        <Button
-          variant="ghost"
-          size="auto"
-          type="button"
-          class={[`qx-mob-item`, { 'is-on': appState.view === 'profile' && appState.activeToolPage === 'sync' }]}
-          aria-pressed={appState.view === 'profile' && appState.activeToolPage === 'sync'}
-          onclick={() => openProfile('sync')}
-        >
-          <span aria-hidden="true" class="ui-ic ui-ic-emerald icon-[lucide--radio]"></span>
-          <span>LiveSync</span>
-        </Button>
-        <Button
-          variant="ghost"
-          size="auto"
-          type="button"
-          class={[
-            `qx-mob-item qx-mob-all-tools`,
-            { 'is-on': appState.view === 'profile' && appState.activeToolPage === 'all' },
-          ]}
-          onclick={() => openProfile('all')}
-        >
-          <span aria-hidden="true" class="ui-ic ui-ic-sky icon-[lucide--settings]"></span>
-          <span>All Tools</span>
-          <span class="qx-mob-all-arr" aria-hidden="true">→</span>
-        </Button>
-      </div>
-    </div>
+    <span>{t('footer.title')}</span>
+    <Link
+      href="https://boundless.pokebw.dev"
+      tone="muted"
+      underline="hover"
+      class="qx-mob-about-dom font-mono font-semibold flex-none text-2xs"
+    >
+      boundless.pokebw.dev
+    </Link>
+  </div>
+{/snippet}
 
-    <div class="qx-mob-sec">
-      <div
-        class="qx-mob-hdr flex items-center justify-between text-[10px] font-black tracking-[0.07em] uppercase text-slate-600 py-0 px-0.5"
-      >
-        Difficulty
-      </div>
-      <RadioGroup.Root
-        value={appState.diff}
-        onValueChange={(v) => selectDifficulty(v as typeof appState.diff)}
-        class="qx-mob-seg qx-mob-diff-seg"
-        aria-label="Difficulty mode"
-      >
-        {#each DIFF_OPTS as opt (opt.id)}
-          <RadioGroup.Item
-            class={[`qx-mob-seg-btn is-${opt.id}`, { active: appState.diff === opt.id }]}
-            value={opt.id}
-            title={opt.hint}
-          >
-            <svg class="ui-ic" aria-hidden="true"><use href="#ic-{opt.icon}" /></svg>
-            <span>{opt.label}</span>
-          </RadioGroup.Item>
-        {/each}
-      </RadioGroup.Root>
-    </div>
-
-    <div class="qx-mob-sec">
-      <div
-        class="qx-mob-hdr flex items-center justify-between text-[10px] font-black tracking-[0.07em] uppercase text-slate-600 py-0 px-0.5"
-      >
-        {t('nav.theme')}
-      </div>
-      <RadioGroup.Root
-        value={appState.themeMode}
-        onValueChange={(v) => selectTheme(v as typeof appState.themeMode)}
-        class="qx-mob-seg"
-        aria-label="Color theme"
-      >
-        <RadioGroup.Item class={[`qx-mob-seg-btn`, { active: appState.themeMode === 'system' }]} value={'system'}>
-          <svg
-            class="tb-ico-svg"
-            viewBox="0 0 16 16"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="1.7"
-            aria-hidden="true"
-          >
-            <circle cx="8" cy="8" r="5.5" /><path d="M8 2.5v11A5.5 5.5 0 0 1 8 2.5Z" fill="currentColor" />
+{#if isMobileScreen.current}
+  {#if appState.mobMoreOpen}
+    <div
+      class="qx-mob-pop qx-mob-fullscreen"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Menu, reference, theme &amp; language"
+    >
+      <div class="qx-fs-hdr">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <svg class="size-5 shrink-0 text-foreground" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M12 2L22 12L12 22L2 12Z" stroke="currentColor" stroke-width="1.65" stroke-linejoin="miter" />
+            <circle cx="12" cy="12" r="3.4" stroke="currentColor" stroke-width="1.6" />
+            <circle cx="12" cy="12" r="1.55" fill="var(--primary)" />
           </svg>
-          <span>{t('nav.auto')}</span>
-        </RadioGroup.Item>
-        <RadioGroup.Item class={[`qx-mob-seg-btn`, { active: appState.themeMode === 'light' }]} value={'light'}>
-          <svg
-            class="tb-ico-svg"
-            viewBox="0 0 16 16"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="1.7"
-            stroke-linecap="round"
-            aria-hidden="true"
-          >
-            <circle cx="8" cy="8" r="3" /><path
-              d="M8 1.5v1.5M8 13v1.5M1.5 8H3M13 8h1.5M3.4 3.4l1.1 1.1M11.5 11.5l1.1 1.1M12.6 3.4l-1.1 1.1M4.5 11.5l-1.1 1.1"
-            />
-          </svg>
-          <span>{t('nav.light')}</span>
-        </RadioGroup.Item>
-        <RadioGroup.Item class={[`qx-mob-seg-btn`, { active: appState.themeMode === 'dark' }]} value={'dark'}>
-          <svg
-            class="tb-ico-svg"
-            viewBox="0 0 16 16"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="1.7"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-            aria-hidden="true"
-          >
-            <path d="M13 9.5A5.5 5.5 0 0 1 6.5 3a5.5 5.5 0 1 0 6.5 6.5Z" />
-          </svg>
-          <span>{t('nav.dark')}</span>
-        </RadioGroup.Item>
-      </RadioGroup.Root>
-    </div>
-
-    <div class="qx-mob-sec">
-      <div
-        class="qx-mob-hdr flex items-center justify-between text-[10px] font-black tracking-[0.07em] uppercase text-slate-600 py-0 px-0.5"
-      >
-        <span>{t('nav.language')}</span>
-        {#if appState.translating}<span class="qx-mob-busy">
-            <Spinner class="inline-block align-middle" /> Translating…
-          </span>{/if}
-      </div>
-      <RadioGroup.Root
-        value={lang}
-        onValueChange={(v) => setLang(v as GuideLang)}
-        class="qx-mob-seg qx-mob-lang-seg"
-        aria-label="Interface language"
-      >
-        {#each SUPPORTED_LANGS as item (item.code)}
-          <RadioGroup.Item
-            class={[`qx-mob-seg-btn`, { active: lang === item.code }]}
-            value={item.code}
-            onpointerdown={() => preloadLangPacks()}
-            ontouchstart={() => preloadLangPacks()}
-          >
-            {item.label}
-          </RadioGroup.Item>
-        {/each}
-      </RadioGroup.Root>
-    </div>
-
-    <!-- Phones: the footer is hidden under the tab bar, so its content lives here -->
-    <div class="qx-mob-sec qx-mob-only-sec qx-mob-about">
-      <div
-        class="qx-mob-hdr flex items-center justify-between text-[10px] font-black tracking-[0.07em] uppercase text-slate-600 py-0 px-0.5"
-      >
-        About
-      </div>
-      <div class="grid overflow-hidden rounded-xl border border-solid border-border bg-card">
-        {#each aboutPages as page (page.view)}
-          <Button
-            variant="ghost"
-            size="auto"
-            type="button"
-            class="min-h-12 w-full justify-start gap-3 bg-transparent whitespace-normal rounded-none border-0 border-solid border-border px-3 py-2 text-left text-[13px] font-semibold text-foreground not-last:border-b active:bg-muted aria-[current=page]:bg-amber-500/10"
-            aria-current={appState.view === page.view ? 'page' : undefined}
-            onclick={() => openInfoPage(page.view)}
-          >
-            <span aria-hidden="true" class={['grid size-8 shrink-0 place-items-center rounded-lg', page.tone]}>
-              <span class={[page.icon, 'size-4']}></span>
+          <div class="flex flex-col min-w-0">
+            <span class="font-mono text-[9.5px] font-bold uppercase tracking-[0.12em] text-muted-foreground">
+              Navigation &amp; Settings
             </span>
-            <span class="min-w-0 flex-1">{lang ? t(page.key) : page.label}</span>
-            <span
-              aria-hidden="true"
-              class={[
-                'size-4 shrink-0',
-                appState.view === page.view
-                  ? 'icon-[lucide--check] text-amber-700 dark:text-amber-400'
-                  : 'icon-[lucide--chevron-right] text-muted-foreground',
-              ]}
-            ></span>
-          </Button>
-        {/each}
-      </div>
-      <div
-        class="qx-mob-about-note flex items-start gap-[7px] py-2 px-[9px] rounded-[8px] bg-slate-50 [border:1px_solid_#e2e8f0]"
-        role="note"
-      >
-        <span aria-hidden="true" class="ui-ic icon-[lucide--shield]"></span>
-        <p>
-          {t('footer.disclaimer')}
-        </p>
-      </div>
-      <div class="qx-mob-about-meta flex justify-between gap-2 py-0 px-0.5 text-[10px] font-bold text-slate-400">
-        <span>{t('footer.title')}</span>
-        <span
-          class="qx-mob-about-dom [font-family:ui-monospace,_SFMono-Regular,_Menlo,_monospace] font-semibold flex-none"
+            <span class="font-display text-[17px] font-extrabold leading-tight text-foreground truncate">
+              Guide Menu
+            </span>
+          </div>
+        </div>
+        <Button
+          variant="outline"
+          size="icon-sm"
+          type="button"
+          class="shrink-0"
+          aria-label="Close menu"
+          onclick={() => (appState.mobMoreOpen = false)}
         >
-          boundless.pokebw.dev
-        </span>
+          <span aria-hidden="true" class="icon-[lucide--x] size-4"></span>
+        </Button>
       </div>
+      <div class="qx-fs-body">
+        {@render moreMenuInner()}
+      </div>
+      <footer class="qx-fs-foot">
+        {@render moreMenuFooter()}
+      </footer>
     </div>
-  </Popover.Content>
-</Popover.Root>
+  {/if}
+{:else}
+  <Popover.Root bind:open={appState.mobMoreOpen}>
+    <Popover.Content
+      header
+      customAnchor="#tb-menu-btn"
+      align="end"
+      sideOffset={6}
+      collisionPadding={8}
+      onInteractOutside={(ev) => {
+        if ((ev.target as Element)?.closest('#tb-menu-btn')) ev.preventDefault();
+      }}
+      class="qx-mob-pop"
+      aria-label="Menu, reference, theme &amp; language"
+    >
+      {@render moreMenuInner()}
+      <div class="qx-mob-sec qx-mob-only-sec qx-mob-about">
+        {@render moreMenuFooter()}
+      </div>
+    </Popover.Content>
+  </Popover.Root>
+{/if}
+
+<style>
+  /* .qx-ribbon-right, .zone-index-pill & .zone-index-kbd live in editorial-shell.css for SSR first-paint parity. */
+
+  @media (min-width: 761px) {
+    :global(.qx-mob-pop .qx-mob-only-sec),
+    :global(.qx-mob-pop .qx-mob-only-sep) {
+      display: none !important;
+    }
+    :global(.qx-mob-pop) {
+      gap: 10px;
+    }
+  }
+
+  :global(#tb-tools-pop) {
+    width: min(460px, calc(100vw - 16px));
+    min-width: min(440px, calc(100vw - 16px));
+    max-width: calc(100vw - 16px);
+  }
+  @media (min-width: 640px) {
+    :global(#tb-tools-pop) {
+      min-width: 460px;
+    }
+  }
+  :global(#tb-tools-pop .tb-ref-grid) {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+  }
+  :global(#tb-tools-pop .tb-ref-item),
+  :global(#tb-ref-pop .tb-ref-item) {
+    padding: 8px 12px;
+    border-radius: 6px;
+    outline: none;
+  }
+  :global(#tb-tools-pop .tb-ref-item:focus:not(:focus-visible)),
+  :global(#tb-ref-pop .tb-ref-item:focus:not(:focus-visible)) {
+    outline: none !important;
+  }
+  :global(#tb-tools-pop .tb-ref-item:not(.is-cur):focus:not(:focus-visible)),
+  :global(#tb-ref-pop .tb-ref-item:not(.is-cur):focus:not(:focus-visible)) {
+    box-shadow: none !important;
+  }
+  :global(#tb-tools-pop .tb-ref-item:focus-visible),
+  :global(#tb-ref-pop .tb-ref-item:focus-visible) {
+    outline: 1.5px solid var(--primary) !important;
+    outline-offset: -1px !important;
+    box-shadow: none !important;
+  }
+  :global(#tb-tools-pop .tb-ref-item.is-cur),
+  :global(#tb-ref-pop .tb-ref-item.is-cur) {
+    background: var(--surface-elevated);
+    box-shadow: inset 2px 0 0 var(--primary);
+  }
+
+  :global(.qx-mob-touch) {
+    min-height: 40px;
+    height: 40px;
+  }
+
+  :global(.qx-mob-ref-link) {
+    min-height: 36px;
+    padding: 6px 8px;
+    font-size: 11px;
+  }
+
+  :global(#site-header:has(.qx-mob-fullscreen)) {
+    z-index: 2000 !important;
+  }
+  :global(.qx-mob-fullscreen) {
+    position: fixed !important;
+    inset: 0 !important;
+    z-index: 2000 !important;
+    width: 100vw !important;
+    height: 100dvh !important;
+    max-width: none !important;
+    max-height: none !important;
+    padding: 0 !important;
+    gap: 0 !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    background: var(--background) !important;
+    color: var(--foreground) !important;
+    display: flex !important;
+    flex-direction: column !important;
+    overflow: hidden !important;
+  }
+  .qx-fs-hdr {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: calc(12px + env(safe-area-inset-top, 0px)) 16px 12px;
+    border-bottom: 1px solid var(--border);
+    background: var(--card);
+    flex-shrink: 0;
+  }
+  .qx-fs-body {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+  .qx-fs-foot {
+    flex-shrink: 0;
+    border-top: 1px solid var(--border);
+    background: var(--card);
+    padding: 10px 16px calc(10px + env(safe-area-inset-bottom, 0px));
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  :global(.qx-mob-fullscreen .qx-mob-sec) {
+    gap: 8px;
+  }
+  :global(.qx-mob-fullscreen .qx-mob-item) {
+    min-height: 44px;
+    height: 44px;
+    padding: 0 12px;
+    border-radius: 6px !important;
+    background: var(--card) !important;
+    border: 1px solid var(--border) !important;
+    justify-content: flex-start;
+    font-size: 12.5px;
+  }
+  :global(.qx-mob-fullscreen .qx-mob-ref-link) {
+    min-height: 42px;
+    padding: 8px 12px;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    background: var(--card);
+    font-size: 12px;
+  }
+  :global(.qx-mob-fullscreen .qx-mob-seg) {
+    padding: 4px;
+    gap: 4px;
+  }
+  :global(.qx-mob-fullscreen .qx-mob-seg-btn) {
+    min-height: 36px;
+    height: 36px;
+    font-size: 12px;
+  }
+</style>
