@@ -19,7 +19,7 @@
 #define BB2_JUKEBOX_RGNV_WORK    0x51FFu
 #define BB2_JUKEBOX_RGNV_OFF     0x01FEu
 #define BB2_JUKEBOX_NDS_RAM_ADDR      0x0220C0DAu
-#define BB2_JUKEBOX_NDS_ZONE_BGM_ADDR 0x022435FCu
+#define BB2_JUKEBOX_NDS_ZONE_BGM_ADDR 0x022436FCu
 
 /* Returns 1 if seq_id is an overridable field/battle/event BGM (excludes silence, title, intro, ending, fanfares). */
 static inline int bb2_jukebox_is_overridable_bgm(uint16_t seq_id) {

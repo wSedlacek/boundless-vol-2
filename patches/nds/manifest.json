@@ -62,15 +62,15 @@
     {
       "id": "bb2_patch_collection",
       "name": "Boundless Black 2 Extra Patch Collection",
-      "version": "1.1.0-r30",
+      "version": "1.1.0-r30.1",
       "author": "mymicrowaveisdry-web",
       "tracking": "submodule",
       "upstream_url": "https://github.com/mymicrowaveisdry-web/boundless-black2-patch-collection",
       "submodule_path": "patches/nds/upstream/bb2-patch-collection",
-      "pinned_commit": "01f54be5edc340ea9548453c35a56437faa6dd9d",
-      "path": "patches/nds/upstream/bb2-patch-collection/patches/v1.1.0/BoundlessCollection-v1.1.0-r30-all-in-one.xdelta",
+      "pinned_commit": "0f1ea5c2a2ec7818b96575887de6c7d0e53ce6b0",
+      "path": "patches/nds/upstream/bb2-patch-collection/patches/v1.1.0/BoundlessCollection-v1.1.0-r30.1-all-in-one.xdelta",
       "format": "xdelta",
-      "sha256": "e680a9140097411883687ba350befc2f4a761053b77e7ae3d27d2642226017eb"
+      "sha256": "cf8212e7edce751c54f03750293bd1c2ce9cf6bc01032e7974a36fe76f5fe709"
     },
     {
       "id": "bb2_ost_patch",

@@ -9,7 +9,7 @@ SECTIONS {
         . = ALIGN(4);
     }
     ASSERT(. <= 0x021922C0, "AI VM overlaps overlay 29")
-    . = 0x02236880;
+    . = 0x02236980;
     .text : {
         KEEP(*(.text.entry))
         KEEP(*(.text.ai_entry))
@@ -21,12 +21,12 @@ SECTIONS {
     .data : ALIGN(4) {
         *(.data*)
     }
-    ASSERT(. <= 0x0223F280, "Layer 1 payload overflow into Vol. II-only ability slot")
-    .bss 0x02236600 (NOLOAD) : {
+    ASSERT(. <= 0x0223F380, "Layer 1 payload overflow into Vol. II-only ability slot")
+    .bss 0x02236660 (NOLOAD) : {
         *(.bss*)
         *(COMMON)
     }
-    ASSERT(. <= 0x02236880, "Payload .bss overflow into AL[7]")
+    ASSERT(. <= 0x02236980, "Payload .bss overflow into AL[7]")
     /DISCARD/ : {
         *(.ARM.attributes)
         *(.ARM.exidx*)

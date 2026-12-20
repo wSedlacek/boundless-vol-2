@@ -1,7 +1,7 @@
 ENTRY(JB_Hook_BGMPopReload)
 
 MEMORY {
-    JUKEBOX_RAM (rwx) : ORIGIN = 0x02242F00, LENGTH = 0x0700
+    JUKEBOX_RAM (rwx) : ORIGIN = 0x02243000, LENGTH = 0x0700
 }
 
 SECTIONS {
@@ -23,8 +23,8 @@ SECTIONS {
         *(.bss*)
         *(COMMON)
         . = ALIGN(4);
-        ASSERT(. <= 0x022435FC, "Jukebox AL[9] overflowed reserved zone-BGM slot 0x022435FC");
-        . = 0x02243600;
+        ASSERT(. <= 0x022436FC, "Jukebox AL[9] overflowed reserved zone-BGM slot 0x022436FC");
+        . = 0x02243700;
         __jb_bss_end = .;
     } > JUKEBOX_RAM
 

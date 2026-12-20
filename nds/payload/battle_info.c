@@ -1004,7 +1004,7 @@ typedef void     (*fn_ov286_draw_qty)(void*, uint32_t, uint32_t, uint32_t, uint3
 #define B2_OV286_DrawItemQty_Orig     ((fn_ov286_draw_qty)0x021F470Du)
 
 typedef uint64_t (*fn_col_lmul)(uint64_t, uint64_t);
-#define B2_COL_LMUL                   ((fn_col_lmul)0x02234681u)
+#define B2_COL_LMUL                   ((fn_col_lmul)0x022346E9u)
 
 // Exact ((uint64_t)a * b + roundAdd) >> shift reusing Collection r29.1's __aeabi_lmul (zero libgcc!)
 __attribute__((noinline))
@@ -1250,8 +1250,8 @@ typedef const uint16_t* (*fn_qt_strbuf_ptr)(void*);
 #define QT_OV167_CloseRootMenu        ((fn_void_ptr)0x021CF029u)
 #define QT_OV167_CheckRootMenuResult  ((fn_u32_ptr)0x021CF031u)
 #define QT_OV167_CommitBagItem        ((fn_void_ptr)0x021CF915u)
-#define QT_Col_StartRootMenu          ((fn_qt_start_root)0x02233605u)
-#define QT_Col_Nuzlocke_CatchBlocked  ((fn_u32_ptr_u32)0x0223420Du)
+#define QT_Col_StartRootMenu          ((fn_qt_start_root)0x0223366Du)
+#define QT_Col_Nuzlocke_CatchBlocked  ((fn_u32_ptr_u32)0x02234275u)
 
 // BB2_WORK_LAST_POKEBALL (0x5016u) defined in bw2_addrs.h
 #define QT_STRIP_X0                   9u   /* px 72..199 (16 tiles = 128px centered between clock & battery) */
