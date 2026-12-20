@@ -62,7 +62,7 @@ export const FEATURES_START_NOTE = {
   summary:
     'Layer 2 Vol. II rewrites abilities, learnsets, and trainer data. Gen 5 stores each Pokémon’s ability ID in the save, so loading a pre-Vol. II file leaves old party members with outdated kits. Always begin a new adventure on the Vol. II patch.',
   layers:
-    'Every Vol. II build includes Vol. I. Play Vol. I alone for QoL, battle tools, DexNav, and opt-in Nuzlocke on the vanilla Boundless curve  -  or stack Vol. II for Easy / Normal / Challenge, curated wilds, modernized marts, and rebuilt trainers. The native New 3DS CIA (bw2-3ds) runs the same Vol. I / Vol. II ROM with widescreen, 60 FPS presentation, stereoscopic 3D, and LiveSync  -  without changing game rules or save compatibility.',
+    'Every Vol. II build includes Vol. I. Play Vol. I alone for QoL, battle tools, DexNav, and opt-in Nuzlocke on the vanilla Boundless curve, or stack Vol. II for Easy / Normal / Challenge, curated wilds, modernized marts, and rebuilt trainers. The native New 3DS CIA (bw2-3ds) runs the same Vol. I / Vol. II ROM with widescreen, 60 FPS presentation, stereoscopic 3D, and LiveSync without changing game rules or save compatibility.',
 } as const;
 
 export const FEATURE_GROUPS: ReadonlyArray<FeatureGroup> = [
@@ -265,7 +265,7 @@ export const FEATURE_GROUPS: ReadonlyArray<FeatureGroup> = [
         badge: 'Field',
         blurb: 'Bold wild Pokémon spot you and give chase, while timid, outmatched, or repelled ones flee.',
         details:
-          'Every species has a temperament from timid to ferocious, with subtle per-Pokémon personality variance and a brief spawn grace window so newly spawned Pokémon never ambush you instantly. While you stand in their grass or water, bold spawns pause with … overhead while noticing you, then switch to an angry face as they chase. Leaving their terrain or sight switches them to ? while searching, and re-entering resumes the chase right away without the … pause. Aggressive and ferocious species also keep a shrinking base chance to pick a fight no matter how high your level gets, so fewer and fewer challenge you as you outlevel them without ever disappearing completely. Chase speed scales with each Pokémon’s Base Speed and temperament effort: normal Pokémon can be outrun, while truly fast or ferocious sprinters run faster than your Running Shoes and chase far harder and longer before giving up. When a wild Pokémon pounces, it turns to face you (or your follower), other bubbles clear, and a bold ! pops over the exact one engaging you; when you walk into a wild Pokémon to attack it, ! pops over your head. Skittish or heavily outleveled spawns pause briefly with …, then switch to a scared face as they flee across their terrain (speed-scaled, still catchable by running). Spraying any Repel (or using Infinite Repel) keeps overworld Pokémon spawning normally, stops every lower-level wild Pokémon from attacking you, and makes them run away instead. Calm species like Snorlax and legendaries stay unbothered unless repelled. Turning off OVERWORLD ENC. in Options disables this and restores classic Repel behavior.',
+          'Each species has a temperament from timid to ferocious, plus slight individual variation and a short spawn grace window so new spawns never jump you right away. Bold Pokémon pause with … in their grass or water before switching to an angry bubble and giving chase; leaving their terrain switches them to ? while they search, and stepping back in resumes the chase immediately. Chase speed scales with Base Speed and temperament, so fast or ferocious species can outrun Running Shoes and keep chasing longer. Aggressive species also keep a small chance to engage even when outleveled. When a wild Pokémon engages you, ! appears over its head (or over yours if you walk into it). Skittish or heavily outleveled spawns pause with … and flee across their terrain, though you can still run them down. Active Repels keep overworld Pokémon visible, stop lower-level spawns from attacking, and make them flee instead; calm species like Snorlax and legendaries stay put unless repelled. Turning off OVERWORLD ENC. in Options restores standard random encounters and classic Repels.',
         highlights: [
           { label: 'Temperaments', value: 'Timid to Ferocious' },
           { label: 'Indicators', value: '… Think · Angry Chase · ? Search · Scared Flee · ! Engage' },
@@ -279,7 +279,7 @@ export const FEATURE_GROUPS: ReadonlyArray<FeatureGroup> = [
         name: 'Built-In Nuzlocke Challenge',
         layer: 'vol1',
         badge: 'Opt-in',
-        blurb: 'Asked once at New Game. Default is No  -  say Yes and the rules lock for that save.',
+        blurb: 'Asked once at New Game. Default is No; say Yes to lock the rules for that save.',
         details:
           '122-area first-encounter catch lock, permadeath (no Center/whiteout/PC healing or Revive items), forced nicknames, and a whiteout game-over menu (A continue / START title). Optional Dupes Clause, Shiny Clause, and Gifts/Statics/DexNav area counting. Set battle style still follows Difficulty when Vol. II is installed.',
         tags: ['Permadeath', 'Nicknames', 'Dupes'],
@@ -503,7 +503,7 @@ export const FEATURE_GROUPS: ReadonlyArray<FeatureGroup> = [
     kicker: 'Native CIA · bw2-3ds',
     title: 'New 3DS Enhancements',
     intro:
-      'Presentation and hardware features from the companion native New 3DS engine. Same Vol. I / Vol. II game data and cartridge-compatible saves  -  sharper screens, 60 FPS field, stereoscopic 3D, and ZL fast-forward.',
+      'Presentation and hardware features from the companion native New 3DS engine. Same Vol. I / Vol. II game data and cartridge-compatible saves, with sharper screens, 60 FPS field, stereoscopic 3D, and ZL fast-forward.',
     iconId: 'install',
     tone: 'violet',
     entries: [
@@ -532,7 +532,7 @@ export const FEATURE_GROUPS: ReadonlyArray<FeatureGroup> = [
         badge: 'New 3DS',
         blurb: 'Deadline-aligned 4-core pipeline with interpolated 60 Hz field, menus, and DRAWN_PLAIN battles.',
         details:
-          'Always on for New 3DS (off on Old 3DS). Game simulation ticks stay unmodified  -  only presentation interpolates. Holds locked ~59.8 fps across overworld, Summary, X/Y menus, and Double Battles, with automatic step-down under load.',
+          'Always on for New 3DS (off on Old 3DS). Game simulation ticks stay unmodified; only presentation interpolates. Holds locked ~59.8 fps across overworld, Summary, X/Y menus, and Double Battles, with automatic step-down under load.',
         tags: ['60 FPS', 'New 3DS'],
       },
       {
@@ -596,7 +596,7 @@ export const FEATURE_GROUPS: ReadonlyArray<FeatureGroup> = [
         layer: '3ds',
         badge: 'New 3DS only',
         blurb:
-          'Wireless progress mirror from the New 3DS CIA to this Strategy Guide  -  not available on DS / emulator builds.',
+          'Wireless progress mirror from the New 3DS CIA to this Strategy Guide (not available on DS or emulator builds).',
         details:
           'Toggle LiveSync from Options / Title Game Sync Settings (livesync_autostart in settings.bin). Direct LAN uses *.lan.pokebw.dev TLS so the guide talks to your 3DS on the same Wi-Fi with zero relayed game traffic; Cloud Mirror is available when LAN TLS is not. Saves stay the 1 MiB Boundless layout and remain portable with DS/emulator files.',
         tags: ['LiveSync', 'LAN', 'Cloud'],

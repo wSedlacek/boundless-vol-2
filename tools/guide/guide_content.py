@@ -20,11 +20,10 @@ CHAPTER_WALKTHROUGHS: dict[str, dict] = {
             (
                 '1.1', 'Aspertia City', 'Choose your starter at Aspertia Lookout',
                 (
-                    'Two years after Team Plasma fractured Unova, your own morning starts on the quiet stone steps of Aspertia '
-                    'City. Meet Hugh outside your front door—sharp-tongued, impatient, and already half a step ahead of '
-                    'you—then climb north of the Pokémon Center to **Aspertia Lookout** (Map Pin ★1). Bianca waits at the '
-                    'railing with Professor Juniper’s gift: Snivy, Tepig, or Oshawott. Hugh tests your new partner right away, '
-                    'and Bianca walks you through the Pokémon Center before you set out east.'
+                    'Meet your rival Hugh outside your house in Aspertia City, then head north past the Pokémon Center to '
+                    '**Aspertia Lookout** (Map Pin ★1). Bianca gives you Professor Juniper’s starter choice: Snivy, Tepig, or '
+                    'Oshawott. Hugh battles you right away with the starter that has a type advantage over yours. Afterward, '
+                    'Bianca shows you around the Pokémon Center before you leave east onto Route 19.'
                 ),
                 'STORY + GIFT'
             ),
@@ -40,13 +39,10 @@ CHAPTER_WALKTHROUGHS: dict[str, dict] = {
             (
                 '1.3', 'Route 20 & Floccesy Ranch', 'Find Hugh and search the ranch',
                 (
-                    'Follow the leaf-strewn paths of Route 20 into **Floccesy Ranch**, where Alder’s quiet valley opens into '
-                    'pastures and wooden fences. Hugh challenges you near the entrance to see how quickly your team is coming '
-                    'together, then rushes off when the ranch owners realize one of their Herdier has vanished. Search the '
-                    'trail past the pond and the Youngsters to the northeast clearing (Map Pins E2–E4). Cornered in the trees '
-                    'stands a stranger in a black uniform—your first brush with Neo Team Plasma, and the spark that sends '
-                    'Hugh’s temper flaring. Before heading back to town, look for Riolu, Machop, or Rookidee in the ranch '
-                    'grass to round out your squad for Cheren.'
+                    'Take Route 20 north into **Floccesy Ranch**. Hugh challenges you near the entrance, then the ranch owners '
+                    'ask both of you to help look for their missing Herdier. Follow the trail past the pond and the Youngsters '
+                    'to the northeast clearing (Map Pins E2–E4), where a Neo Team Plasma Grunt is trying to take Herdier. '
+                    'Before heading back to town, check the ranch grass for Riolu, Machop, or Rookidee to prepare for Cheren.'
                 ),
                 'VILLAIN EVENT'
             ),
@@ -140,9 +136,9 @@ CHAPTER_WALKTHROUGHS: dict[str, dict] = {
         ],
         'secrets': [
             ('Clearing hazards', 'Keep Rapid Spin on Drilbur from Relic Passage to clear your side. Heavy-Duty Boots from Mistralton protect only the holder.'),
-            ('Castelia Cones & Eviolite', 'Grab the Eviolite from the Pokémon Fanatic on 1F of the eastern building along North Boulevard (between Central Plaza and the Route 4 Gate) once you’ve seen 40+ Pokémon—invaluable for Scyther, Golbat, Boldore, or Porygon2! Also grab TM44 Rest (11F Guitarist on Castelia Street), TM70 Flash (man by dumpsters on Narrow Street), a free Moomoo Milk in Café Sonata (plus the Musician teaches Meloetta Relic Song!), and a daily Berry at Studio Castelia on Mode Street.'),
-            ('Safety Goggles + Fire Stone', 'Both sit inside Castelia Sewers—check the numbered 3D map pins above so you don’t walk past them.'),
-            ('Secret Game Corner Megas', 'Speak to the doorman across the alley from Café Sonata to enter Castelia’s secret Game Corner (Coin Case → Clefablite for 10,000 Coins!), and check the Rich Boy inside Café Sonata for Meowthite G (₽25,000).'),
+            ('Castelia Cones & Eviolite', 'Pick up the Eviolite from the Pokémon Fanatic on 1F of the eastern building along North Boulevard (between Central Plaza and the Route 4 Gate) once you’ve seen 40 or more Pokémon. It works well on Scyther, Golbat, Boldore, or Porygon2. You can also grab TM44 Rest (11F Guitarist on Castelia Street), TM70 Flash (man by the dumpsters on Narrow Street), a free Moomoo Milk in Café Sonata (where the Musician also teaches Meloetta Relic Song), and a daily Berry at Studio Castelia on Mode Street.'),
+            ('Safety Goggles + Fire Stone', 'Both sit inside Castelia Sewers. Check the numbered 3D map pins above so you don’t walk past them.'),
+            ('Secret Game Corner Megas', 'Talk to the doorman across the alley from Café Sonata to enter Castelia’s secret Game Corner (get the Coin Case there; Clefablite costs 10,000 Coins). Check the Rich Boy inside Café Sonata for Meowthite G (₽25,000).'),
         ],
     },
     'ch-4': {
@@ -294,10 +290,10 @@ CHAPTER_WALKTHROUGHS: dict[str, dict] = {
             ),
         ],
         'secrets': [
-            ('Mistralton Cave', 'Surf east on Route 6 to explore Mistralton Cave (requires Flash & Strength for deeper floors; Guidance Chamber holds Zamazenta in postgame!).'),
+            ('Mistralton Cave', 'Surf east on Route 6 to reach Mistralton Cave. Bring Flash and Strength for the deeper floors; Guidance Chamber holds Zamazenta in the postgame.'),
             ('Mistralton Move Relearner', 'Press SELECT on the Summary moves screen to relearn level-up moves for free, including moves from earlier evolutionary stages. The paid NPC is optional.'),
-            ('Route 6 Heal & Big Nugget', 'Rest at the free heal house east of Route 6’s bridge before surfing to Mistralton Cave. Inside Chargestone Cave, push the floating magnetic stones toward blue boulders to clear paths, and talk to the Nugget Man & Boy on B1F for both a free Nugget and Big Nugget!'),
-            ('Route 7 Heals & Freebies', 'Beat Nurse Dixie on Celestial Tower 3F for free heals, and check Route 7’s Eastern House for a free heal plus Tornadus/Thundurus/Landorus Pokédex entries. In Mistralton City, visit the TM Collector (HP Ups) and the Cargo Service Worker (5 Net Balls if you have a Flying or Psychic Pokémon in your party)!'),
+            ('Route 6 Heal & Big Nugget', 'Heal for free at the house east of Route 6’s bridge before surfing to Mistralton Cave. Inside Chargestone Cave, push the floating stones toward blue boulders to clear paths, and talk to the Nugget Man and Boy on B1F for a Nugget and a Big Nugget.'),
+            ('Route 7 Heals & Freebies', 'Beat Nurse Dixie on Celestial Tower 3F for free heals, and check Route 7’s Eastern House for a heal plus Tornadus, Thundurus, and Landorus Pokédex entries. In Mistralton City, visit the TM Collector for HP Ups and the Cargo Service Worker for 5 Net Balls if you have a Flying or Psychic Pokémon in your party.'),
             ('Hidden TM40 Aerial Ace', 'In Mistralton’s greenhouse garden, find the hidden treasure (Map Pin 1) from the kids with the Ducklett for TM40 Aerial Ace.'),
         ],
     },
@@ -324,7 +320,7 @@ CHAPTER_WALKTHROUGHS: dict[str, dict] = {
             ),
             (
                 '7.3', 'Opelucid Gym', 'Drayden’s Dragon Statues & Mega Drampa (Cap Lv 47)',
-                'Inside Opelucid Gym, climb the giant mechanical dragon statues—defeating each of the 5 Dragon Veterans (including a Triple and a Rotation Battle) rotates the dragon’s head to bridge the gap to the next platform. Keep a Fairy switch for Dragon attacks. Stop Dragon Dance before Haxorus gets ahead.',
+                'Inside Opelucid Gym, climb the mechanical dragon statues. Beating each of the 5 Dragon Veterans (including a Triple Battle and a Rotation Battle) turns the dragon’s head to open a bridge to the next platform. Bring a Fairy switch for Dragon moves and stop Haxorus before it stacks Dragon Dance.',
                 'GYM #7'
             ),
         ],
@@ -400,18 +396,16 @@ CHAPTER_WALKTHROUGHS: dict[str, dict] = {
             (
                 '9.2', 'Giant Chasm Inner Cave', 'Defeat Kyurem and Ghetsis',
                 (
-                    'Deep inside the crater’s ice cavern, Ghetsis drops his last pretense and orders Kyurem to freeze you solid. '
-                    'Before the blast can land, N drops from above on Reshiram or Zekrom to shield you—only for Ghetsis to raise '
-                    'the stolen DNA Splicers and tear N’s dragon straight into Kyurem’s hollow shell. Truth and Ideals collide '
-                    'in that forced Absofusion, leaving you facing a Lv 70 Black or White Kyurem while Ghetsis watches for you '
-                    'to break. Save your Poké Balls here: fused Kyurem cannot be caught in this battle. Bring it down, then '
-                    'defeat Ghetsis’s Lv 57 squad to break Neo Team Plasma for good and open Route 23 toward Victory Road.'
+                    'Inside the crater’s ice cavern, Ghetsis orders Kyurem to attack. N arrives on Reshiram or Zekrom, and '
+                    'Ghetsis uses the DNA Splicers to fuse N’s dragon into Kyurem. You must defeat this Lv 70 Black or White '
+                    'Kyurem first. Save your Poké Balls, since fused Kyurem cannot be caught in this fight. Right afterward, '
+                    'beat Ghetsis’s Lv 57 team to end Neo Team Plasma’s plot and open Route 23 toward Victory Road.'
                 ),
                 'FINAL VILLAIN'
             ),
             (
-                '9.3', 'Route 23 & Unova Victory Road', 'Final Gauntlet, Hugh’s Climax & Tier 5 League Mart',
-                'Pass the Badge Check Gates and march up Route 23 (high-tier veterans, a Hidden Grotto, and strong TM pickups) into Unova Victory Road. Each sector (Outer Cliffs, Ruin Grove, Main Cavern, Summit Trail) has its own wild pool. Wild encounters reach Lv 62 before Iris and Lv 65 with the postgame Super Rod. A Doctor near the grove heals for free. At the Pokémon League courtyard, the **Tier 5 League Mart** stocks unlimited Evolution Stones, Linking Cords, and competitive items, and the **League Plaza Statue** gives Vol. II briefings on every Elite Four member and Champion Iris.',
+                '9.3', 'Route 23 & Unova Victory Road', 'Cross Route 23 and Victory Road',
+                'Pass the Badge Check Gates and follow Route 23 into Unova Victory Road. Each section (Outer Cliffs, Ruin Grove, Main Cavern, Summit Trail) has its own wild encounter pool. Wild levels reach Lv 62 before Iris and Lv 65 with the postgame Super Rod, and a Doctor near the grove heals your party for free. At the Pokémon League courtyard, the **Tier 5 League Mart** stocks unlimited Evolution Stones, Linking Cords, and battle items. Check the **League Plaza Statue** for Vol. II briefings on each Elite Four member and Champion Iris.',
                 'FINAL DUNGEON'
             ),
             (
@@ -425,8 +419,8 @@ CHAPTER_WALKTHROUGHS: dict[str, dict] = {
             ),
         ],
         'secrets': [
-            ('Route 23 Heal & TM35', 'Right outside Giant Chasm on Route 23, an Ace Trainer in the first house heals your team for free! Wade across the river valley to the second house for TM35 Flamethrower from the old man.'),
-            ('Triad’s Malamarite Reward', 'After defeating Ghetsis, speak with the Shadow Triad / post-climax event in Giant Chasm to receive Malamarite—matching Ghetsis’s Mega Malamar!'),
+            ('Route 23 Heal & TM35', 'Outside Giant Chasm on Route 23, an Ace Trainer in the first house heals your team for free. Cross the river valley to the second house to get TM35 Flamethrower from the old man.'),
+            ('Triad’s Malamarite Reward', 'After defeating Ghetsis, talk to the Shadow Triad event in Giant Chasm to pick up Malamarite.'),
             ('Tier 5 League Mart Unlocked', 'Unlimited Fire, Water, Thunder, Leaf, Moon, Sun, Shiny, Dusk, Dawn, and Ice Stones plus Metal Coat, Razor Claw, Linking Cord, ₽1,200 Ether, and ₽1,200 Rare Candy are now permanently stocked.'),
         ],
     },
@@ -609,9 +603,9 @@ CHAPTER_WALKTHROUGHS: dict[str, dict] = {
             ),
             (
                 '13.4', 'Route 27, Tohjo Falls, Route 26 & Johto Victory Road', 'Miraidon, Iron Leaves, Koraidon & Galarian Zapdos',
-                'Surf east from New Bark Town onto **Route 27** (Static **Iron Leaves Lv 72**), climb the waterfall inside **Tohjo Falls** (Static **Miraidon Lv 87**), and hike north up Route 26 into **Johto Victory Road**. '
-                'Wild levels rise from 59–62 on Johto Victory Road 1F to 60–64 on 2F and 62–65 on 3F. A 1F Tyranitar can help against Silver’s Crobat and Will’s Xatu. Look for Static **Koraidon (Lv 87)** on 2F and **Galarian Zapdos (Lv 87)** on 3F—before stepping onto the snow-dusted steps of Indigo Plateau!',
-                'FINAL GAUNTLET'
+                'Surf east from New Bark Town onto **Route 27** for static **Iron Leaves (Lv 72)**, climb the waterfall in **Tohjo Falls** for **Miraidon (Lv 87)**, then follow Route 26 north into **Johto Victory Road**. '
+                'Wild levels run 59–62 on 1F, 60–64 on 2F, and 62–65 on 3F. A 1F Tyranitar helps against Silver’s Crobat and Will’s Xatu. Look for static **Koraidon (Lv 87)** on 2F and **Galarian Zapdos (Lv 87)** on 3F before stepping out at Indigo Plateau.',
+                'FINAL ROUTE'
             ),
             (
                 '13.5', 'Indigo Plateau & Mt. Silver Summit', 'Beat Lance and find Red',
@@ -959,7 +953,7 @@ CHAPTER_GIFT_PAGES: dict[str, list[dict]] = {
             ),
             'nature': 'Adamant (+Atk / -SpA) or Jolly (+Spe / -SpA)',
             'ability_tip': 'Multiscale halves damage at full HP. Watch for multi-hit Ice attacks. Pair Heavy-Duty Boots (to keep Multiscale intact through Stealth Rock) or Dragoniteite with Extreme Speed + Dragon Claw/Outrage + Earthquake/Fire Punch.',
-            'matchups': 'Sweeps Will, Koga, Bruno, Karen, Lance’s Dragon mirror, AND cleans up Trainer Red’s Pikachu, Venusaur, and Charizard Y with +2 priority Extreme Speed!',
+            'matchups': 'Helpful against Will, Koga, Bruno, Karen, and Lance. Its +2 priority Extreme Speed also picks off Red’s Pikachu, Venusaur, and Charizard Y.',
             'key_tms': ['TM26 Earthquake', 'TM02 Dragon Claw', 'TM35 Flamethrower', 'TM24 Thunderbolt', 'TM13 Ice Beam', 'TM80 Rock Slide'],
         },
     ],
@@ -1010,11 +1004,11 @@ def build_trainers_school_html(cat_logo_fn, item_img_fn, status_icon_fn=None) ->
     return f'''
 <section class="ts-section" id="trainers-school">
   <div class="sec-eyebrow">Volume 1 · Part I-B · No Prior Competitive Knowledge Required</div>
-  <h2 style="margin:0 0 6px;font-size:23px;font-weight:900">🎓 Trainer’s School: Everything You Need to Know to Master Pokémon</h2>
+  <h2 style="margin:0 0 6px;font-size:23px;font-weight:900">🎓 Trainer’s School: Pokémon Battle &amp; Game Mechanics</h2>
   <p style="font-size:13px;color:#475569;margin:0 0 16px">
-    New to Pokémon’s deeper systems or returning after years away? This plain-English manual explains <b>Stats, Physical vs. Special Moves,
-    Natures, IVs, EVs, Status Effects, Stat Boosts, Weather, Terrains, Entry Hazards, Held Items, Mega Evolution, Catching, Breeding, and
-    Boundless Black 2 Controls</b> from the ground up.
+    A plain-English reference covering <b>Stats, Physical vs. Special Moves, Natures, IVs, EVs, Status Conditions, Stat
+    Stages, Weather, Terrains, Entry Hazards, Held Items, Mega Evolution, Catching, Breeding, and Boundless Black 2
+    Controls</b>.
   </p>
 
   <!-- 1. STATS & DAMAGE FUNDAMENTALS -->
@@ -1029,25 +1023,25 @@ def build_trainers_school_html(cat_logo_fn, item_img_fn, status_icon_fn=None) ->
           <li><b>Defense (Def):</b> Reduces damage taken from enemy <b>Physical</b> moves ({phy}).</li>
           <li><b>Special Attack (SpA):</b> Powers up <b>Special</b> moves ({spc}) like Flamethrower, Surf, Thunderbolt, and Psychic.</li>
           <li><b>Special Defense (SpD):</b> Reduces damage taken from enemy <b>Special</b> moves ({spc}).</li>
-          <li><b>Speed (Spe):</b> Decides who acts first! Even <b>1 extra Speed point</b> lets you strike first every turn (unless a Priority move or Trick Room is active).</li>
-          <li><b>BST (Base Stat Total):</b> Sum of all 6 base stats—early-game mons sit around <code>280–350</code>, strong final evolutions sit around <code>500–545</code>, pseudo-legendaries hit <code>600</code>, and Megas/Legendaries reach <code>600–700+</code>.</li>
+          <li><b>Speed (Spe):</b> Decides turn order. Even <b>1 extra Speed point</b> lets you act first every turn unless a Priority move or Trick Room is active.</li>
+          <li><b>BST (Base Stat Total):</b> Sum of all 6 base stats. Early-game Pokémon sit around <code>280–350</code>, standard final evolutions around <code>500–545</code>, pseudo-legendaries at <code>600</code>, and Megas or Legendaries at <code>600–700+</code>.</li>
         </ul>
-        <div class="ts-tip-note"><b>Quick Stat Check:</b> Always check whether your Pokémon’s <b>Attack</b> or <b>Sp. Atk</b> is higher before teaching TMs—building around its stronger stat is the single biggest damage upgrade in the game.</div>
+        <div class="ts-tip-note"><b>Quick Stat Check:</b> Check whether your Pokémon’s <b>Attack</b> or <b>Sp. Atk</b> is higher before teaching TMs. Matching moves to the stronger stat is the biggest damage boost you can make.</div>
       </div>
       <div class="ts-subcard">
         <h5 class="ts-sub">The 3 Move Categories &amp; Damage Multipliers</h5>
         <div class="ts-mini-grid">
-          <div class="ts-pill-box"><span class="ts-pill-ico">{phy}</span><div class="ts-pill-txt"><b>Physical:</b> Uses your <b>Attack</b> vs. foe’s <b>Defense</b>. Most make direct contact (triggers Rocky Helmet / Static / Rough Skin).</div></div>
-          <div class="ts-pill-box"><span class="ts-pill-ico">{spc}</span><div class="ts-pill-txt"><b>Special:</b> Uses your <b>Sp. Atk</b> vs. foe’s <b>Sp. Def</b>. Ranged beams/waves that safely avoid contact abilities!</div></div>
-          <div class="ts-pill-box"><span class="ts-pill-ico">{sta}</span><div class="ts-pill-txt"><b>Status:</b> Deals no direct damage—inflicts Burn/Sleep/Paralysis, boosts stats, heals HP, or sets Weather/Hazards.</div></div>
+          <div class="ts-pill-box"><span class="ts-pill-ico">{phy}</span><div class="ts-pill-txt"><b>Physical:</b> Uses your <b>Attack</b> vs. the foe’s <b>Defense</b>. Most make direct contact and trigger Rocky Helmet, Static, or Rough Skin.</div></div>
+          <div class="ts-pill-box"><span class="ts-pill-ico">{spc}</span><div class="ts-pill-txt"><b>Special:</b> Uses your <b>Sp. Atk</b> vs. the foe’s <b>Sp. Def</b>. Ranged attacks that avoid contact abilities.</div></div>
+          <div class="ts-pill-box"><span class="ts-pill-ico">{sta}</span><div class="ts-pill-txt"><b>Status:</b> Deals no direct damage. Inflicts Burn, Sleep, or Paralysis, changes stats, heals HP, or sets Weather and Hazards.</div></div>
         </div>
         <div class="ts-callout ts-dmg-rules">
-          <b>Golden Rules of Damage:</b>
+          <b>Core Damage Rules:</b>
           <ul class="ts-ul" style="margin-top:4px">
-            <li><b>Match Category to Stat:</b> An Alakazam (135 SpA / 50 Atk) hits nearly 3× harder with Special <i>Psychic</i> than Physical <i>Psycho Cut</i>!</li>
-            <li><b>STAB (Same-Type Attack Bonus = 1.5×):</b> Whenever a Pokémon uses a move matching one of its own types (e.g., Fire-type using Flamethrower), it deals <b>+50% bonus damage</b> automatically!</li>
-            <li><b>Type Effectiveness:</b> Super Effective = <b>2×</b> (or <b>4×</b> if weak on BOTH types!), Not Very Effective = <b>½×</b> (or <b>¼×</b>), Immune = <b>0×</b>. Boundless Black 2 displays rounded effectiveness pills right on every move button!</li>
-            <li><b>Priority Moves:</b> Ignore Speed! Common tiers: <code>+1</code> Quick Attack / Aqua Jet / Bullet Punch / Ice Shard / Sucker Punch · <code>+2</code> Extreme Speed · <code>+3</code> Fake Out · <code>+4</code> Protect.</li>
+            <li><b>Match Category to Stat:</b> Alakazam (135 SpA / 50 Atk) deals nearly 3× as much damage with Special <i>Psychic</i> as with Physical <i>Psycho Cut</i>.</li>
+            <li><b>STAB (Same-Type Attack Bonus = 1.5×):</b> When a Pokémon uses a move matching one of its own types (such as a Fire-type using Flamethrower), it gets a <b>+50% damage bonus</b>.</li>
+            <li><b>Type Effectiveness:</b> Super Effective = <b>2×</b> (or <b>4×</b> if both types are weak), Not Very Effective = <b>½×</b> (or <b>¼×</b>), Immune = <b>0×</b>. Boundless Black 2 shows effectiveness pills directly on each move button.</li>
+            <li><b>Priority Moves:</b> Act before normal Speed order. Common brackets: <code>+1</code> Quick Attack / Aqua Jet / Bullet Punch / Ice Shard / Sucker Punch · <code>+2</code> Extreme Speed · <code>+3</code> Fake Out · <code>+4</code> Protect.</li>
           </ul>
         </div>
       </div>
@@ -1063,11 +1057,11 @@ def build_trainers_school_html(cat_logo_fn, item_img_fn, status_icon_fn=None) ->
       (no change). HP is never affected by Nature.
     </p>
     <div class="ts-callout" style="margin-bottom:10px">
-      <b>The Simple Rule for Picking a Great Nature:</b> Always put the <b>−10% penalty</b> in the attacking stat your Pokémon <i>does not use</i>!
+      <b>How to Pick a Good Nature:</b> Put the <b>−10% penalty</b> in the attacking stat your Pokémon <i>does not use</i>.
       <br>• <b>Physical Attackers</b> (don’t use Sp. Atk): look for <b>Adamant</b> (+Atk/−SpA) or <b>Jolly</b> (+Spe/−SpA).
       <br>• <b>Special Attackers</b> (don’t use Attack): look for <b>Modest</b> (+SpA/−Atk) or <b>Timid</b> (+Spe/−Atk).
       <br>• <b>Defensive Walls:</b> look for <b>Bold</b> (+Def/−Atk) / <b>Calm</b> (+SpD/−Atk) for special walls, or <b>Impish</b> (+Def/−SpA) / <b>Careful</b> (+SpD/−SpA) for physical walls.
-      <br><i>Tip:</i> Don’t stress on Easy or Normal mode—any non-harmful Nature works great! On Challenge mode, avoiding a bad −Atk/−SpA/−Spe nature on your main carry makes a big difference.
+      <br><i>Tip:</i> On Easy or Normal mode, any non-harmful Nature works fine. On Challenge mode, avoiding a −Atk, −SpA, or −Spe penalty on your main attackers makes a noticeable difference.
     </div>
     <div class="nat-shell">
       <div class="nat-matrix" role="table" aria-label="All 25 Pokemon Natures">
@@ -1097,28 +1091,28 @@ def build_trainers_school_html(cat_logo_fn, item_img_fn, status_icon_fn=None) ->
       <div class="ts-subcard">
         <h5 class="ts-sub">🧬 IVs — Individual Values (0 to 31 per Stat)</h5>
         <p class="ts-p">
-          Think of <b>IVs</b> as a Pokémon’s <b>natural genetics</b>—randomly rolled from <b>0 (lowest)</b> to <b>31 (perfect)</b> in each of the 6 stats
-          the moment you encounter or hatch it. At Level 100, each IV point equals <b>+1 raw stat point</b> (so a 31 Speed IV Pokémon is 31 points faster
-          than a 0 Speed IV copy of the exact same species!).
+          <b>IVs</b> are a Pokémon’s fixed starting values, rolled from <b>0 (lowest)</b> to <b>31 (highest)</b> in each of the 6 stats
+          when you encounter or hatch it. At Level 100, each IV point adds <b>+1 stat point</b>, so a 31 Speed IV Pokémon is 31 points faster
+          than a 0 Speed IV copy of the same species.
         </p>
         <ul class="ts-ul">
-          <li><b>How to Get High IVs Easily:</b> Use the <b>DexNav Radar</b> (chaining guarantees 1–3 perfect <code>31</code> IVs!), catch <b>Static Legendaries</b>, or claim <b>In-Game Trades</b> (every trade in Appendix F comes with multiple <code>31</code> IVs!).</li>
+          <li><b>How to Get High IVs:</b> Use the <b>DexNav Radar</b> (chaining guarantees 1–3 perfect <code>31</code> IVs), catch <b>Static Legendaries</b>, or make <b>In-Game Trades</b> (every trade in Appendix F comes with multiple <code>31</code> IVs).</li>
         </ul>
       </div>
       <div class="ts-subcard">
         <h5 class="ts-sub">🏋️ EVs — Effort Values (0 to 252 per Stat · 510 Total)</h5>
         <p class="ts-p">
-          Think of <b>EVs</b> as a Pokémon’s <b>workout training</b>. Every Pokémon starts at <b>0 EVs</b> when freshly caught. Every time it gains EXP
-          from defeating a Pokémon, it earns <b>+1 to +3 EVs</b> in that defeated species’ strongest stat (e.g., beating fast Zubat/Basculin gives Speed EVs;
-          beating bulky Audino gives HP EVs).
+          <b>EVs</b> are extra stat points earned through battle. Every newly caught Pokémon starts at <b>0 EVs</b>. Whenever it gains EXP
+          from defeating a Pokémon, it receives <b>+1 to +3 EVs</b> in that species’ main stat (for example, Zubat and Basculin give Speed EVs;
+          Audino gives HP EVs).
         </p>
         <ul class="ts-ul">
-          <li><b>The Math:</b> Every <b>4 EVs = +1 stat point at Lv 100</b> (and +0.5 at Lv 50). Each stat caps at <b>252 EVs</b> (+63 points at Lv 100!), and a Pokémon can hold <b>510 EVs total</b>—meaning you can max out <b>two stats (252 / 252)</b> plus <b>4 EVs</b> left over!</li>
+          <li><b>The Math:</b> Every <b>4 EVs = +1 stat point at Lv 100</b> (+0.5 at Lv 50). Each stat caps at <b>252 EVs</b> (+63 points at Lv 100), with a <b>510 EV total</b>. That lets you max out <b>two stats (252 / 252)</b> with <b>4 EVs</b> left over.</li>
           <li><b>Fast EV Training &amp; Resetting:</b>
-            Use <b>Vitamins</b> ({item_img_fn('Protein')} Protein, Calcium, Carbos, HP Up, Iron, Zinc), <b>Wings</b> found on Driftveil/Marvelous Bridge,
-            <b>Power Items</b> (+4 EVs per KO), or <b>EV-Reducing Berries</b> (Pomeg, Kelpsy, Qualot, Hondew, Grepa, Tamato) to erase unwanted EVs and retrain!
+            Use <b>Vitamins</b> ({item_img_fn('Protein')} Protein, Calcium, Carbos, HP Up, Iron, Zinc), <b>Wings</b> from Driftveil or Marvelous Bridge,
+            <b>Power Items</b> (+4 EVs per KO), or <b>EV-Reducing Berries</b> (Pomeg, Kelpsy, Qualot, Hondew, Grepa, Tamato) to clear unwanted EVs and retrain.
           </li>
-          <li><b>Difficulty Note:</b> In <b>Easy Mode (Classic Rules)</b>, opponents use <b>light organic IVs (1–20) &amp; EVs (0–240)</b> with Neutral Natures (signature Natures saved for the 6 Pinnacle Aces). In <b>Normal Mode</b>, trainers scale smoothly from low early IVs/EVs into the 400s on late iconic battles (with perfect 31 IV / 508 EV saved only for at most one pinnacle Ace). In <b>Challenge Mode</b>, opponents scale higher with competitive Natures, IVs, and up to <b>508 EV</b> spreads!</li>
+          <li><b>Difficulty Note:</b> In <b>Easy Mode (Classic Rules)</b>, opponents use <b>light IVs (1–20) and EVs (0–240)</b> with Neutral Natures (except the 6 Pinnacle Aces). In <b>Normal Mode</b>, trainers scale from low early IVs and EVs into the 400s on late major battles, with 31 IV / 508 EV reserved for at most one Pinnacle Ace. In <b>Challenge Mode</b>, opponents use role-matched Natures, higher IVs, and up to <b>508 EV</b> spreads.</li>
         </ul>
       </div>
     </div>
@@ -1127,7 +1121,7 @@ def build_trainers_school_html(cat_logo_fn, item_img_fn, status_icon_fn=None) ->
   <!-- 4. STATUS CONDITIONS & STAT STAGES -->
   <div class="ts-card" id="ts-status">
     <div class="ts-hdr">4. Status &amp; Stat Stages</div>
-    <h5 class="ts-sub">The 6 Major Status Conditions (And Their Hidden Effects!)</h5>
+    <h5 class="ts-sub">The 6 Major Status Conditions</h5>
     <div class="st-grid">
       <div class="st-card st-brn">
         <div class="st-card-hdr">
@@ -1136,7 +1130,7 @@ def build_trainers_school_html(cat_logo_fn, item_img_fn, status_icon_fn=None) ->
         </div>
         <div class="st-card-body">
           <div class="st-effect">−1/16 max HP/turn · Halves Physical Attack (0.5×)</div>
-          <p class="st-tip">Burning a Physical boss (Will-O-Wisp / Scald) cuts its damage in half! <i>Guts</i> flips Burn into +50% Attack.</p>
+          <p class="st-tip">Burning a physical attacker (Will-O-Wisp or Scald) halves its damage. <i>Guts</i> turns Burn into +50% Attack instead.</p>
         </div>
         <div class="st-imm"><b>Immune:</b> Fire-types</div>
       </div>
@@ -1147,7 +1141,7 @@ def build_trainers_school_html(cat_logo_fn, item_img_fn, status_icon_fn=None) ->
         </div>
         <div class="st-card-body">
           <div class="st-effect">25% chance to skip turn · Halves Speed (0.5×)</div>
-          <p class="st-tip">The most reliable way to slow down fast sweepers so your heavy hitters move first.</p>
+          <p class="st-tip">Slows fast opponents down so slower teammates can attack first.</p>
         </div>
         <div class="st-imm"><b>Immune:</b> Electric-types (Ground blocks Thunder Wave)</div>
       </div>
@@ -1158,7 +1152,7 @@ def build_trainers_school_html(cat_logo_fn, item_img_fn, status_icon_fn=None) ->
         </div>
         <div class="st-card-body">
           <div class="st-effect">−1/8 max HP every turn (steady chip)</div>
-          <p class="st-tip">Consistent passive damage that breaks Focus Sash &amp; Sturdy and doubles Venoshock’s power.</p>
+          <p class="st-tip">Steady turn-end damage that breaks Focus Sash and Sturdy and doubles Venoshock’s power.</p>
         </div>
         <div class="st-imm"><b>Immune:</b> Poison &amp; Steel-types</div>
       </div>
@@ -1169,7 +1163,7 @@ def build_trainers_school_html(cat_logo_fn, item_img_fn, status_icon_fn=None) ->
         </div>
         <div class="st-card-body">
           <div class="st-effect">Escalates: 1/16 → 2/16 → 3/16… max HP/turn</div>
-          <p class="st-tip">Inflicted by Toxic or 2 layers of Toxic Spikes—melts high-HP walls that stall with Recover or Roost.</p>
+          <p class="st-tip">Inflicted by Toxic or 2 layers of Toxic Spikes. Effective against bulky targets that rely on Recover or Roost.</p>
         </div>
         <div class="st-imm"><b>Immune:</b> Poison &amp; Steel-types</div>
       </div>
@@ -1180,7 +1174,7 @@ def build_trainers_school_html(cat_logo_fn, item_img_fn, status_icon_fn=None) ->
         </div>
         <div class="st-card-body">
           <div class="st-effect">Cannot move for 1–3 turns · 2× catch-rate bonus</div>
-          <p class="st-tip">Creates free setup turns and makes tough captures dramatically easier.</p>
+          <p class="st-tip">Buys free turns to set up or heal, and gives the largest status bonus when catching wild Pokémon.</p>
         </div>
         <div class="st-imm"><b>Blocks Spore/Powder:</b> Grass-types &amp; {item_img_fn('Safety Goggles')} Safety Goggles</div>
       </div>
@@ -1191,7 +1185,7 @@ def build_trainers_school_html(cat_logo_fn, item_img_fn, status_icon_fn=None) ->
         </div>
         <div class="st-card-body">
           <div class="st-effect">Cannot move · 20% thaw chance each turn</div>
-          <p class="st-tip">Any Fire attack (or Scald) thaws the target immediately—and Freeze cannot trigger under Harsh Sun.</p>
+          <p class="st-tip">Any Fire attack (or Scald) thaws the target immediately. Freeze cannot trigger in Harsh Sunlight.</p>
         </div>
         <div class="st-imm"><b>Immune:</b> Ice-types</div>
       </div>
@@ -1218,11 +1212,11 @@ def build_trainers_school_html(cat_logo_fn, item_img_fn, status_icon_fn=None) ->
       </div>
       <div>
         <div class="ts-callout" style="height:100%">
-          <b>Crucial Stat-Stage Rules:</b>
+          <b>Key Stat-Stage Rules:</b>
           <ul class="ts-ul" style="margin-top:4px">
-            <li><b>Switching Resets Everything:</b> Pulling your Pokémon back to the bench erases both boosts AND drops (great for clearing Intimidate or Draco Meteor −2 SpA drops!).</li>
-            <li><b>Stopping Enemy Sweepers:</b> Use <b>Haze</b>, <b>Clear Smog</b>, <b>Roar/Whirlwind</b>, <b>Encore</b> (locks them into their setup move!), or an <b>Unaware</b> Pokémon (ignores all enemy stat boosts!).</li>
-            <li><b>Critical Hits</b> ignore enemy Defense boosts AND your own Attack drops!</li>
+            <li><b>Switching Resets Stages:</b> Switching out clears both boosts and drops, which also removes Intimidate or Draco Meteor −2 SpA penalties.</li>
+            <li><b>Stopping Setup Sweepers:</b> Use <b>Haze</b>, <b>Clear Smog</b>, <b>Roar/Whirlwind</b>, <b>Encore</b> (locks the foe into its setup move), or an <b>Unaware</b> Pokémon (ignores enemy stat boosts).</li>
+            <li><b>Critical Hits</b> ignore enemy Defense boosts and your own Attack drops.</li>
           </ul>
         </div>
       </div>
@@ -1236,32 +1230,32 @@ def build_trainers_school_html(cat_logo_fn, item_img_fn, status_icon_fn=None) ->
       <div class="ts-subcard">
         <h5 class="ts-sub">🌦 Weather (5 Turns · 8 w/ Rock)</h5>
         <ul class="ts-ul">
-          <li><b>☀️ Sun (Drought / Sunny Day):</b> Fire <b>1.5×</b>, Water <b>0.5×</b>, instant 1-turn Solar Beam, <i>Chlorophyll</i> doubles Speed.</li>
-          <li><b>🌧 Rain (Drizzle / Rain Dance):</b> Water <b>1.5×</b>, Fire <b>0.5×</b>, 100% Thunder &amp; Hurricane, <i>Swift Swim</i> doubles Speed <i>(Marlon’s Gym!)</i>.</li>
-          <li><b>🌪 Sandstorm (Sand Stream):</b> Chips non-Rock/Ground/Steel 1/16/turn, <b>boosts Rock Sp. Def by 1.5×</b>, <i>Sand Rush</i> doubles Speed while the ability is active.</li>
-          <li><b>❄️ Hail / Snow:</b> 100% Blizzard, <i>Slush Rush</i> doubles Speed, enables <b>Aurora Veil</b> (halves all damage!) <i>(Pryce’s Gym!)</i>.</li>
+          <li><b>☀️ Sun (Drought / Sunny Day):</b> Fire <b>1.5×</b>, Water <b>0.5×</b>, 1-turn Solar Beam, <i>Chlorophyll</i> doubles Speed.</li>
+          <li><b>🌧 Rain (Drizzle / Rain Dance):</b> Water <b>1.5×</b>, Fire <b>0.5×</b>, 100% Thunder &amp; Hurricane, <i>Swift Swim</i> doubles Speed <i>(Marlon’s Gym)</i>.</li>
+          <li><b>🌪 Sandstorm (Sand Stream):</b> Chips non-Rock/Ground/Steel 1/16 per turn, <b>boosts Rock Sp. Def by 1.5×</b>, <i>Sand Rush</i> doubles Speed while active.</li>
+          <li><b>❄️ Hail / Snow:</b> 100% Blizzard, <i>Slush Rush</i> doubles Speed, enables <b>Aurora Veil</b> (halves incoming damage) <i>(Pryce’s Gym)</i>.</li>
         </ul>
-        <div class="ts-tip-note"><b>Pro Tip:</b> Setting your own Weather immediately overwrites an enemy Gym Leader’s Weather!</div>
+        <div class="ts-tip-note"><b>Tip:</b> Setting your own Weather immediately replaces an opponent’s Weather.</div>
       </div>
       <div class="ts-subcard">
         <h5 class="ts-sub">⚡ Terrains (5 Turns · Grounded Mons)</h5>
         <ul class="ts-ul">
-          <li><b>⚡ Electric Terrain:</b> Grounded Electric moves deal <b>1.3×</b> damage and grounded Pokémon <b>cannot fall asleep</b> <i>(Elesa’s Gym!)</i>.</li>
-          <li><b>🌿 Grassy Terrain:</b> Grounded Grass moves deal <b>1.3×</b>, heals 1/16 HP/turn, and <b>halves Earthquake</b> damage!</li>
-          <li><b>🔮 Psychic Terrain:</b> Grounded Psychic moves deal <b>1.3×</b> and <b>blocks ALL enemy Priority moves</b> (stops Fake Out &amp; Sucker Punch!).</li>
-          <li><b>🌸 Misty Terrain:</b> Halves Dragon-type damage taken and <b>blocks all status conditions</b> for grounded Pokémon.</li>
+          <li><b>⚡ Electric Terrain:</b> Grounded Electric moves deal <b>1.3×</b> damage and grounded Pokémon <b>cannot fall asleep</b> <i>(Elesa’s Gym)</i>.</li>
+          <li><b>🌿 Grassy Terrain:</b> Grounded Grass moves deal <b>1.3×</b>, heals 1/16 HP per turn, and <b>halves Earthquake</b> damage.</li>
+          <li><b>🔮 Psychic Terrain:</b> Grounded Psychic moves deal <b>1.3×</b> and <b>blocks enemy Priority moves</b> (stops Fake Out and Sucker Punch).</li>
+          <li><b>🌸 Misty Terrain:</b> Halves Dragon-type damage taken and <b>blocks status conditions</b> for grounded Pokémon.</li>
         </ul>
-        <div class="ts-tip-note"><b>Note:</b> Flying-types and <i>Levitate</i> Pokémon float above Terrain effects!</div>
+        <div class="ts-tip-note"><b>Note:</b> Flying-types and <i>Levitate</i> Pokémon are not affected by Terrain.</div>
       </div>
       <div class="ts-subcard">
         <h5 class="ts-sub">🪨 Entry Hazards &amp; Removal</h5>
         <ul class="ts-ul">
-          <li><b>Stealth Rock:</b> Damages every switching Pokémon based on Rock weakness (12.5% neutral, <b>25%</b> weak, <b>50%</b> 4× weak like Charizard/Volcarona!).</li>
+          <li><b>Stealth Rock:</b> Damages switching Pokémon based on Rock weakness (12.5% neutral, <b>25%</b> weak, <b>50%</b> 4× weak such as Charizard or Volcarona).</li>
           <li><b>Spikes (1–3 layers):</b> Chips grounded switch-ins for 12.5% / 16.7% / 25% HP.</li>
-          <li><b>Toxic Spikes (1–2 layers):</b> Poisons (1) or Badly Poisons (2) grounded switch-ins. <b>Switching in ANY grounded Poison-type absorbs &amp; deletes them!</b> <i>(Huge vs. Roxie!)</i></li>
-          <li><b>Sticky Web:</b> Drops grounded switch-ins’ Speed by <b>−1 stage</b> <i>(Burgh’s Gym!)</i>.</li>
+          <li><b>Toxic Spikes (1–2 layers):</b> Poisons (1) or Badly Poisons (2) grounded switch-ins. <b>Switching in any grounded Poison-type removes them</b> <i>(useful vs. Roxie)</i>.</li>
+          <li><b>Sticky Web:</b> Drops grounded switch-ins’ Speed by <b>−1 stage</b> <i>(Burgh’s Gym)</i>.</li>
         </ul>
-        <div class="ts-tip-note"><b>Counterplay:</b> Clear or ignore hazards with <b>Rapid Spin</b>, <b>Defog</b>, <b>Magic Bounce</b>, or {item_img_fn('Heavy-Duty Boots')} <b>Heavy-Duty Boots</b>!</div>
+        <div class="ts-tip-note"><b>Counterplay:</b> Clear or ignore hazards with <b>Rapid Spin</b>, <b>Defog</b>, <b>Magic Bounce</b>, or {item_img_fn('Heavy-Duty Boots')} <b>Heavy-Duty Boots</b>.</div>
       </div>
     </div>
   </div>
@@ -1271,25 +1265,25 @@ def build_trainers_school_html(cat_logo_fn, item_img_fn, status_icon_fn=None) ->
     <div class="ts-hdr">6. Abilities, Items &amp; Megas</div>
     <div class="ts-2col">
       <div>
-        <h5 class="ts-sub">🎒 Essential Held Items Cheat Sheet</h5>
+        <h5 class="ts-sub">🎒 Common Held Items</h5>
         <ul class="ts-ul">
-          <li>{item_img_fn('Leftovers')} <b>Leftovers:</b> Restores 1/16 max HP every turn—gold standard for bulky Pokémon.</li>
-          <li>{item_img_fn('Life Orb')} <b>Life Orb:</b> Boosts ALL attack damage by <b>1.3×</b> at the cost of 10% HP recoil (<i>Magic Guard</i> &amp; <i>Sheer Force</i> take ZERO recoil!).</li>
-          <li>{item_img_fn('Focus Sash')} <b>Focus Sash:</b> Guarantees survival at 1 HP from any full-HP one-shot KO (once per battle; restored afterward).</li>
-          <li>{item_img_fn('Choice Band')} <b>Choice Band / Specs / Scarf:</b> Boosts Attack, Sp. Atk, or Speed by <b>1.5×</b>, but locks you into the first move you pick until you switch out.</li>
-          <li>{item_img_fn('Eviolite')} <b>Eviolite:</b> Boosts Defense AND Sp. Def by <b>1.5×</b> on any Pokémon that can still evolve (e.g., Porygon2, Dusclops, Scyther, Golbat, Boldore)!</li>
-          <li>{item_img_fn('Assault Vest')} <b>Assault Vest:</b> Boosts Sp. Def by <b>1.5×</b>, but prevents using Status moves.</li>
-          <li>{item_img_fn('Rocky Helmet')} <b>Rocky Helmet:</b> Punishes contact attackers for 1/6 of their max HP every hit.</li>
-          <li>{item_img_fn('Lum Berry')} <b>Lum / Sitrus / Resist Berries:</b> Lum cures any status once; Sitrus heals 25% HP at half health; Type-Resist Berries (Yache, Chople, Shuca, etc.) halve a super-effective hit once!</li>
+          <li>{item_img_fn('Leftovers')} <b>Leftovers:</b> Restores 1/16 max HP every turn. Standard recovery item for bulky Pokémon.</li>
+          <li>{item_img_fn('Life Orb')} <b>Life Orb:</b> Boosts attack damage by <b>1.3×</b> at the cost of 10% HP recoil (<i>Magic Guard</i> and <i>Sheer Force</i> take no recoil).</li>
+          <li>{item_img_fn('Focus Sash')} <b>Focus Sash:</b> Lets a full-HP holder survive a one-hit KO at 1 HP once per battle (restored afterward).</li>
+          <li>{item_img_fn('Choice Band')} <b>Choice Band / Specs / Scarf:</b> Boosts Attack, Sp. Atk, or Speed by <b>1.5×</b>, locking you into the first move you select until you switch out.</li>
+          <li>{item_img_fn('Eviolite')} <b>Eviolite:</b> Boosts Defense and Sp. Def by <b>1.5×</b> on any Pokémon that can still evolve (such as Porygon2, Dusclops, Scyther, Golbat, or Boldore).</li>
+          <li>{item_img_fn('Assault Vest')} <b>Assault Vest:</b> Boosts Sp. Def by <b>1.5×</b>, but blocks Status moves.</li>
+          <li>{item_img_fn('Rocky Helmet')} <b>Rocky Helmet:</b> Deals 1/6 max HP back to opponents that use contact moves.</li>
+          <li>{item_img_fn('Lum Berry')} <b>Lum / Sitrus / Resist Berries:</b> Lum cures any status once; Sitrus heals 25% HP at half health; Type-Resist Berries (Yache, Chople, Shuca, etc.) halve one super-effective hit.</li>
         </ul>
       </div>
       <div>
         <h5 class="ts-sub">💎 Abilities, Mega Evolution &amp; Multi-Battles</h5>
         <ul class="ts-ul">
-          <li><b>Abilities &amp; Ability Capsules:</b> Every species has 1–2 normal Abilities plus a rare <b>Hidden Ability (HA)</b>. Buy {item_img_fn('Ability Capsule')} <b>Ability Capsules (₽10,000)</b> at Tier 2+ PokéMarts to freely toggle between a Pokémon’s two normal Abilities, and hunt <b>Hidden Grottos</b> or <b>DexNav chains</b> for Hidden Abilities!</li>
-          <li><b>Mega Evolution (Unlocks at Gym #3 Burgh):</b> Give a Pokémon its matching Mega Stone (e.g., <i>Blastoisinite</i> on Blastoise) and toggle the Mega icon before choosing a move. You get <b>1 Mega per battle</b>; it adds roughly <b>+100 BST</b>, often changes Type, and activates a powerful Mega Ability (like <i>Mega Launcher</i> on Mega Blastoise!).</li>
-          <li><b>Double &amp; Triple Battles:</b> Spread moves that hit multiple foes (Earthquake, Surf, Rock Slide, Dazzling Gleam) deal <b>0.75×</b> damage per target, and Earthquake/Surf/Discharge also hit your own allies unless they are immune (Flying/Levitate/Telepathy/Water Absorb)! <b>Protect</b> is the #1 move in Doubles.</li>
-          <li><b>Rotation Battles:</b> Three Pokémon stand on a rotating disc—you can rotate to a fresh teammate AND attack on the exact same turn, so predicting resistances is key!</li>
+          <li><b>Abilities &amp; Ability Capsules:</b> Each species has 1–2 regular Abilities plus a <b>Hidden Ability (HA)</b>. Buy {item_img_fn('Ability Capsule')} <b>Ability Capsules (₽10,000)</b> at Tier 2+ PokéMarts to switch between a Pokémon’s two regular Abilities, and check <b>Hidden Grottos</b> or <b>DexNav chains</b> for Hidden Abilities.</li>
+          <li><b>Mega Evolution (Unlocks at Gym #3 Burgh):</b> Give a Pokémon its matching Mega Stone (for example, <i>Blastoisinite</i> on Blastoise) and tap the Mega icon before choosing a move. You get <b>1 Mega per battle</b>; it adds roughly <b>+100 BST</b>, often changes Type, and activates a Mega Ability (such as <i>Mega Launcher</i> on Mega Blastoise).</li>
+          <li><b>Double &amp; Triple Battles:</b> Spread moves that hit multiple targets (Earthquake, Surf, Rock Slide, Dazzling Gleam) deal <b>0.75×</b> damage per target. Earthquake, Surf, and Discharge also hit your own allies unless they are immune (Flying, Levitate, Telepathy, or Water Absorb). <b>Protect</b> is one of the best moves in Doubles.</li>
+          <li><b>Rotation Battles:</b> Three Pokémon stand on a rotating disc. You can rotate to another teammate and attack on the same turn, so watch for switch-in resistances.</li>
         </ul>
       </div>
     </div>
@@ -1302,19 +1296,19 @@ def build_trainers_school_html(cat_logo_fn, item_img_fn, status_icon_fn=None) ->
       <div>
         <h5 class="ts-sub">🎯 Catching, DexNav &amp; Breeding</h5>
         <ul class="ts-ul">
-          <li><b>Maximizing Catch Odds:</b> Lower HP into the red (<b>False Swipe</b> leaves 1 HP safely!) and inflict <b>Sleep</b> (2× bonus) or <b>Paralysis</b> (1.5× bonus). In Boundless Black 2, the <b>Battle Bag displays the exact live <code>XX%</code> catch probability</b> right on every Poké Ball!</li>
+          <li><b>Higher Catch Odds:</b> Lower HP into the red (<b>False Swipe</b> leaves 1 HP safely) and inflict <b>Sleep</b> (2× bonus) or <b>Paralysis</b> (1.5× bonus). In Boundless Black 2, the <b>Battle Bag shows the exact live <code>XX%</code> catch rate</b> on every Poké Ball.</li>
           <li><b>Best Specialty Balls:</b> {item_img_fn('Quick Ball')} <b>Quick Ball</b> (5× on Turn 1), {item_img_fn('Dusk Ball')} <b>Dusk Ball</b> (3.5× in caves or at night), {item_img_fn('Net Ball')} <b>Net Ball</b> (3.5× on Water/Bug), {item_img_fn('Timer Ball')} <b>Timer Ball</b> (up to 4× in long Legendary battles).</li>
-          <li><b>DexNav Radar (Bottom Screen):</b> Scan ANY species in your current area—even ones you haven’t caught yet! Chaining encounters boosts <b>Hidden Ability odds, Egg Moves, guaranteed 31 IVs, and Shiny chance</b>.</li>
-          <li><b>Breeding (Route 3 Day-Care):</b> Leave a Male + Female of the same Egg Group (or ANY breedable Pokémon + <b>Ditto</b>) to hatch Eggs. Holding an <b>Everstone</b> passes down the holder’s exact Nature!</li>
+          <li><b>DexNav Radar (Bottom Screen):</b> Scan any species in your current area, even ones you haven’t caught yet. Chaining encounters raises <b>Hidden Ability odds, Egg Moves, guaranteed 31 IVs, and Shiny chance</b>.</li>
+          <li><b>Breeding (Route 3 Day-Care):</b> Leave a Male and Female of the same Egg Group (or any breedable Pokémon plus <b>Ditto</b>) to hatch Eggs. Holding an <b>Everstone</b> passes down the holder’s Nature.</li>
         </ul>
       </div>
       <div>
         <h5 class="ts-sub">✨ Evolution, Move Relearner &amp; Vol. II Shortcuts</h5>
         <ul class="ts-ul">
-          <li><b>No Trade-Evo Hassle:</b> Classic trade evolutions work solo using a {item_img_fn('Linking Cord')} <b>Linking Cord</b> (or by using the evolution item directly—like Metal Coat on Onix/Scyther!).</li>
-          <li><b>Delayed Evolution vs. Evolution Stones:</b> Delaying a level-up evolution often lets your Pokémon learn key moves <b>2–5 levels earlier</b>. By contrast, evolving with an <b>Evolution Stone or Item</b> never slows down your level-up moves—and the built-in <b>Pokémon Summary Move Relearner</b> can recall moves from earlier evolutionary stages anytime (no trip to Mistralton required)!</li>
-          <li><b>SELECT Quick Menu:</b> Press <b>SELECT</b> anywhere in the overworld for instant <b>Portable PC</b>, persistent <b>Change Season</b> (Spring/Summer/Autumn/Winter/Auto), and <b>Auto Run</b>!</li>
-          <li><b>Battle HUD &amp; Level Caps:</b> Battle Type Icons stay visible at all times, Move buttons show live effectiveness pills, fleeing a wild Shiny triggers a safety warning, and <b>Edge EXP</b> prevents accidentally overleveling past the current Gym’s Level Cap!</li>
+          <li><b>Solo Trade Evolutions:</b> Classic trade evolutions work solo with a {item_img_fn('Linking Cord')} <b>Linking Cord</b>, or by using the evolution item directly (such as Metal Coat on Onix or Scyther).</li>
+          <li><b>Delayed Evolution vs. Evolution Stones:</b> Delaying a level-up evolution often lets a Pokémon learn moves <b>2–5 levels earlier</b>. Evolving with an <b>Evolution Stone or Item</b> never slows down level-up moves, and the <b>Pokémon Summary Move Relearner</b> recalls moves from earlier stages anytime without visiting Mistralton.</li>
+          <li><b>SELECT Quick Menu:</b> Press <b>SELECT</b> in the overworld for <b>Portable PC</b>, persistent <b>Change Season</b> (Spring/Summer/Autumn/Winter/Auto), and <b>Auto Run</b>.</li>
+          <li><b>Battle HUD &amp; Level Caps:</b> Battle Type Icons stay visible in battle, Move buttons show live effectiveness pills, fleeing a wild Shiny triggers a confirmation prompt, and <b>Edge EXP</b> stops you from overleveling past the current Gym’s Level Cap.</li>
         </ul>
       </div>
     </div>
@@ -1324,29 +1318,29 @@ def build_trainers_school_html(cat_logo_fn, item_img_fn, status_icon_fn=None) ->
   <div class="ts-card" id="ts-shiny">
     <div class="ts-hdr" style="background:linear-gradient(90deg,#78350f 0%,#b45309 50%,#0f172a 100%)">8. ✨ Shiny Odds &amp; Hunting</div>
     <p class="ts-p">
-      A <b>Shiny Pokémon</b> is a rare, alternate-colored variant of any species, Regional Form, or Mega Evolution—from classic gold-and-red <b>Red Gyarados</b> and black <b>Mega Charizard / Rayquaza</b> to alternate Gen 9 Paradox palettes.
-      When a Shiny Pokémon appears in battle (or is sent out), it bursts with a distinctive <b>glittering star animation &amp; audio chime</b>, and displays a <b>red star (★)</b> icon on its Summary screen.
-      <b>Shininess is purely cosmetic:</b> Shiny Pokémon have the exact same Base Stats, Types, Abilities, and movepools as standard Pokémon—their thrill is rarity, style, and collector prestige!
-      <em>(Tip: You can compare every single Pokémon’s Normal and ✨ Shiny DS sprite side-by-side inside <a href="#vol2-dex" style="color:#b45309;font-weight:800">Volume 2: National Pokédex</a>!)</em>
+      A <b>Shiny Pokémon</b> is a rare alternate-colored variant of any species, Regional Form, or Mega Evolution (such as <b>Red Gyarados</b> or black <b>Mega Charizard / Rayquaza</b>).
+      When a Shiny Pokémon enters battle, it plays a <b>star animation and chime</b> and shows a <b>red star (★)</b> icon on its Summary screen.
+      <b>Shininess is purely visual:</b> Shiny Pokémon have the same Base Stats, Types, Abilities, and movepools as standard Pokémon.
+      <em>(You can compare Normal and ✨ Shiny DS sprites side-by-side in <a href="#vol2-dex" style="color:#b45309;font-weight:800">Volume 2: National Pokédex</a>.)</em>
     </p>
     <div class="ts-2col">
       <div class="ts-subcard" style="background:#fffbeb;border-color:#fcd34d">
         <h5 class="ts-sub" style="color:#92400e">🌟 Shiny Odds &amp; Built-In Safety Features</h5>
         <ul class="ts-ul">
-          <li><b>Generous Wild Shiny Odds:</b> Wild encounters roll multiple extra checks for shininess—and shimmering Overworld Shiny spots share those same boosted odds—making Shiny Pokémon exciting discoveries during a normal adventure!</li>
-          <li><b>Overworld Sparkle &amp; Sound Cue:</b> Shiny wild spots sparkle brightly and chime in the overworld so you’ll never walk past a Shiny in tall grass or caves.</li>
-          <li><b>Live DexNav Shiny Display (Always ON):</b> Your live chain count and exact current shiny probability appear automatically on the DexNav R-search panel whenever you scan or chain a route species.</li>
-          <li><b>Wild Shiny Escape Lock:</b> Accidentally tapping <b>Run</b> against a wild Shiny triggers a built-in safety confirmation (<em>“A wild shiny Pokémon! Run away anyway?”</em>) so you can never lose one to muscle memory.</li>
-          <li><b>{item_img_fn('Shiny Charm')} Shiny Charm:</b> Completing your Pokédex unlocks the Shiny Charm Key Item, stacking extra shiny rolls on top of every wild encounter, DexNav hunt, and Day-Care Egg!</li>
+          <li><b>Boosted Wild Shiny Odds:</b> Wild encounters and shimmering Overworld Shiny spots roll extra checks for shininess, so Shiny sightings are more common during a normal playthrough.</li>
+          <li><b>Overworld Sparkle &amp; Sound Cue:</b> Shiny wild spots sparkle and chime in the overworld so they are easy to spot in tall grass or caves.</li>
+          <li><b>Live DexNav Shiny Display (Always ON):</b> Your current chain count and exact shiny odds appear automatically on the DexNav R-search panel when scanning or chaining a route species.</li>
+          <li><b>Wild Shiny Escape Lock:</b> Tapping <b>Run</b> against a wild Shiny opens a confirmation prompt (<em>“A wild shiny Pokémon! Run away anyway?”</em>) so you cannot flee by mistake.</li>
+          <li><b>{item_img_fn('Shiny Charm')} Shiny Charm:</b> Completing the Pokédex unlocks the Shiny Charm Key Item, adding extra shiny rolls to wild encounters, DexNav hunts, and Day-Care Eggs.</li>
         </ul>
       </div>
       <div class="ts-subcard">
-        <h5 class="ts-sub">🎯 All 4 Dedicated Shiny-Hunting Methods</h5>
+        <h5 class="ts-sub">🎯 4 Shiny-Hunting Methods</h5>
         <ul class="ts-ul">
-          <li><b>1. DexNav Chaining (Built-In Boosted Odds):</b> Open the touchscreen <b>DexNav</b> radar and chain any route species (no need to have caught it first!). Boosted chaining odds are always active automatically: <b>Search Level + Shiny Charm + 4% boost + extra rolls on every 5th, 50th, and 100th chain!</b></li>
-          <li><b>2. Fast Route &amp; Overworld Hunting:</b> Rare species, regional forms, and wild starters appear reliably across Unova and Johto, making target-hunting your favorite Shiny smooth and rewarding.</li>
-          <li><b>3. Masuda Method Breeding (Route 3 Day-Care):</b> Pairing two Pokémon of different language origins multiplies Egg shiny rolls—combine with an <b>Everstone</b> to lock in your target Nature!</li>
-          <li><b>4. Guaranteed Shinies &amp; Soft-Resetting Statics:</b> Don’t miss guaranteed Shiny <b>Red Gyarados</b> (Lake of Rage, Lv 74), Shiny <b>Haxorus</b> (Nature Preserve), and <b>Benga’s Shiny Gible / Dratini</b> rewards—plus you can save right in front of static Legendaries &amp; Gifts to soft-reset!</li>
+          <li><b>1. DexNav Chaining (Built-In Boosted Odds):</b> Open the touchscreen <b>DexNav</b> radar and chain any route species (even before catching it). Boosted chaining odds stay active automatically: <b>Search Level + Shiny Charm + 4% boost + extra rolls on every 5th, 50th, and 100th chain.</b></li>
+          <li><b>2. Route &amp; Overworld Hunting:</b> Rare species, regional forms, and wild starters appear at reliable encounter rates across Unova and Johto, making target hunts practical without long dry streaks.</li>
+          <li><b>3. Masuda Method Breeding (Route 3 Day-Care):</b> Pairing two Pokémon of different language origins adds extra Egg shiny rolls. Combine this with an <b>Everstone</b> to lock in the target Nature.</li>
+          <li><b>4. Guaranteed Shinies &amp; Soft-Resetting Statics:</b> Pick up guaranteed Shiny <b>Red Gyarados</b> (Lake of Rage, Lv 74), Shiny <b>Haxorus</b> (Nature Preserve), and <b>Benga’s Shiny Gible / Dratini</b>. You can also save in front of static Legendaries and Gifts to soft-reset.</li>
         </ul>
       </div>
     </div>
@@ -1378,8 +1372,8 @@ CHAPTER_STORY_DOSSIERS: dict[str, list[dict]] = {
                 )
             ),
             'bullets': [
-                ('Starter Matchup:', 'Select your starter below to see Hugh’s exact Lv 5 counter-starter (Tepig vs. Snivy, Oshawott vs. Tepig, or Snivy vs. Oshawott).'),
-                ('Opening Battle Tip:', 'Both you and Hugh start fair at Lv 5 with basic early-game moves—trade Tackle/Scratch with your stat-drop move (Tail Whip/Leer) and pop a Potion if needed!'),
+                ('Starter Matchup:', 'Select your starter below to see Hugh’s Lv 5 counter-starter (Tepig vs. Snivy, Oshawott vs. Tepig, or Snivy vs. Oshawott).'),
+                ('Opening Battle Tip:', 'Both starters begin at Lv 5 with early moves. Use Tail Whip or Leer once if needed, then attack with Tackle or Scratch and heal with a Potion if your HP drops low.'),
             ],
             'trainer_ids': [161, 162, 163],
             'tip': 'Bianca heals your starter whether you win or lose. Meet her on Route 19 to learn how to catch Pokémon and use DexNav.',
@@ -1397,7 +1391,7 @@ CHAPTER_STORY_DOSSIERS: dict[str, list[dict]] = {
                     'be a Mega Scrafty.'
                 )
             ),
-            'bullets': [('Tag-Battle Partner Ahead:', 'After this duel, Hugh also fights BESIDE you in Castelia Sewers and the Plasma Frigate—healing your party between every encounter!')],
+            'bullets': [('Tag-Battle Partner Ahead:', 'After this battle, Hugh also teams up with you in Castelia Sewers and on the Plasma Frigate, healing your party between battles.')],
             'trainer_ids': [166, 167, 168],
             'tip': (
                 'Scraggy’s Intimidate lowers your lead’s Attack. Try a Fairy, Flying or Fighting move. Look on Route 20 and '
@@ -1412,18 +1406,16 @@ CHAPTER_STORY_DOSSIERS: dict[str, list[dict]] = {
             'portraits': ['plasma_m', 'plasma_f'],
             'story': (
                 (
-                    'The stranger cornered with the ranch’s Herdier wears black, not the white knight’s tunic Unova remembers '
-                    'from two years ago. Back then, Team Plasma marched through town squares preaching “Pokémon Liberation” '
-                    'behind their mysterious king, N—until Ghetsis’s bid to rule Unova collapsed at the Pokémon League. '
-                    'Everyone hoped they were finished. Now they’re back in the shadows, snatching Pokémon without even '
-                    'pretending to give a speech, and Hugh’s fury at the sight of that crest tells you his grudge runs far '
-                    'deeper than one missing Herdier.'
+                    'The Plasma Grunt at Floccesy Ranch wears a black uniform instead of the white tunic from two years ago. '
+                    'Team Plasma originally campaigned to separate Pokémon from Trainers under N before breaking apart at the '
+                    'Pokémon League. The new faction under Ghetsis drops that cover and steals Pokémon openly. Hugh’s grudge '
+                    'goes back five years, when Team Plasma stole his sister’s Purrloin.'
                 )
             ),
             'bullets': [
-                ('Two Years Ago:', 'Team Plasma once claimed they wanted to free Pokémon from Trainers. After their defeat at the League, N vanished and the syndicate scattered.'),
-                ('A Harder Face:', 'The grunts resurfacing in black uniforms don’t bother with sermons anymore. From Floccesy Ranch onward, their raids grow bolder and better organized.'),
-                ('Hugh’s Promise:', 'Five years ago, Team Plasma took his little sister’s Purrloin. Every crest he spots brings him closer to taking it back.'),
+                ('Two Years Ago:', 'Team Plasma originally campaigned to separate Pokémon from Trainers. After their defeat at the League, N disappeared and the group broke apart.'),
+                ('Neo Team Plasma:', 'The faction in black uniforms steals Pokémon directly. You will keep running into their grunts from Floccesy Ranch through Giant Chasm.'),
+                ('Hugh’s Goal:', 'Five years ago, Team Plasma took his sister’s Purrloin. Tracking them down to get it back drives his storyline.'),
             ],
             'trainer_ids': [],
             'tip': (
@@ -1469,7 +1461,7 @@ CHAPTER_STORY_DOSSIERS: dict[str, list[dict]] = {
                 )
             ),
             'bullets': [
-                ('Colress’s Signature Style:', 'Steel/Electric resistance cores paired with Psychic trickery (Magnemite, Elgyem, Metang, Klink). Ground and Fire moves slice straight through his entire squad!'),
+                ('Team Profile:', 'Magnemite, Elgyem, Metang, and Klink cover Steel, Electric, and Psychic. Ground and Fire attacks hit most of the lineup super-effectively.'),
                 ('Before the roadblock:', 'Bring Drilbur from Relic Passage or evolve a Route 20 Lechonk. Scraggy can break screens with Brick Break. Desert Resort opens after this fight.'),
             ],
             'trainer_ids': [358],
@@ -1477,19 +1469,19 @@ CHAPTER_STORY_DOSSIERS: dict[str, list[dict]] = {
         },
         {
             'zid': 62, 'order': 10,
-            'kind': 'ICONIC DOUBLE BATTLE · NIMBASA CITY', 'accent': '#1e3a8a', 'badge': 'GEAR STATION ENTRANCE · Lv 27',
+            'kind': 'TAG DOUBLE BATTLE · NIMBASA CITY', 'accent': '#1e3a8a', 'badge': 'GEAR STATION ENTRANCE · Lv 27',
             'title': 'Ingo & Emmet',
             'subtitle': 'Gear Station · Tag Double Battle',
             'portraits': ['ingo', 'emmet'],
             'story': (
                 (
                     'Meet Ingo and Emmet outside Gear Station. Rosa or Nate joins you for this Multi Battle, so check your '
-                    'partner’s moves before picking a target. In particular, watch what Accelgor and Escavalier can do together.'
+                    'partner’s moves before picking a target. Watch for how Accelgor and Escavalier back each other up.'
                 )
             ),
             'bullets': [
-                ('Subway Boss Ingo (Lv 27):', 'Carkol, Accelgor, Boldore — Water and Ground obliterate his Rock/Fire pair; Fire/Flying sweeps Accelgor.'),
-                ('Subway Boss Emmet (Lv 27):', 'Escavalier, Bellibolt, Gurdurr — Fire melts 4×-weak Escavalier; Ground shuts down Bellibolt.'),
+                ('Subway Boss Ingo (Lv 27):', 'Carkol, Accelgor, and Boldore. Water and Ground hit Carkol and Boldore hard; Fire or Flying handles Accelgor.'),
+                ('Subway Boss Emmet (Lv 27):', 'Escavalier, Bellibolt, and Gurdurr. Fire hits 4×-weak Escavalier; Ground shuts down Bellibolt.'),
             ],
             'trainer_ids': [732, 733],
             'tip': (
@@ -1507,21 +1499,17 @@ CHAPTER_STORY_DOSSIERS: dict[str, list[dict]] = {
             'portraits': ['rood'],
             'story': (
                 (
-                    'Up on the hill northwest of Driftveil City stands a quiet house full of white-clad former Team Plasma '
-                    'members—the other half of the group that shattered two years ago. Sage Rood and his followers stayed '
-                    'behind after learning Ghetsis had used them, caring for abandoned Pokémon while Neo Team Plasma raids '
-                    'Unova in black uniforms. When Hugh walks through the door, the distinction means nothing to him. Old '
-                    'Plasma or new, they wore the same emblem when his sister lost her Purrloin, and he refuses to forgive '
-                    'any of them. Rood asks to test the bond you share with your party; win this Lv 32 battle and he entrusts '
-                    'you with N’s own Zorua.'
+                    'On the northwest hill of Driftveil City, former Team Plasma members in white tunics care for abandoned '
+                    'Pokémon under Sage Rood. They split from Ghetsis’s black-uniformed Neo Team Plasma two years ago, though '
+                    'Hugh still blames the whole group for his sister’s Purrloin. Beat Rood’s Lv 32 team to receive N’s Zorua.'
                 )
             ),
             'bullets': [
-                ('Two Plasmas:', 'Here in Driftveil you finally learn Team Plasma split after the League—Rood’s white-tunic faction trying to atone, and Ghetsis’s black-clad Neo Plasma escalating its raids.'),
-                ('Sage Rood (Lv 32):', 'Fields a Psychic/Normal control squad (Swoobat, Bronzor, Slowking, Stoutland)—Dark and Ghost attackers shred three of his four Pokémon.'),
+                ('Two Plasmas:', 'Driftveil introduces the split in Team Plasma: Rood’s former members trying to care for Pokémon, and Ghetsis’s Neo Team Plasma continuing the thefts.'),
+                ('Sage Rood (Lv 32):', 'Uses Swoobat, Bronzor, Slowking, and Stoutland. Dark and Ghost attacks hit three of his four Pokémon super-effectively.'),
             ],
             'trainer_ids': [346],
-            'tip': 'Dark-types (Krokorok, Zorua, Scraggy) dominate Rood’s Bronzor/Swoobat/Slowking core. Bring Fighting coverage for Stoutland.',
+            'tip': 'Dark-types such as Krokorok, Zorua, or Scraggy handle Bronzor, Swoobat, and Slowking. Keep a Fighting move for Stoutland.',
         },
         {
             'zid': 96, 'placement': 'post_gym', 'after_stage': '5.4', 'order': 10,
@@ -1535,7 +1523,7 @@ CHAPTER_STORY_DOSSIERS: dict[str, list[dict]] = {
                     'bracket. Stick around after the match for news of Team Plasma at the harbor south of the arena.'
                 )
             ),
-            'bullets': [('Tournament Rosters:', 'The PWT uses its own tournament teams, so Hugh’s bracket team isn’t listed here.'), ('Next Beat — Harbor Raid:', 'Winning the Driftveil Tournament sends you, Hugh, and Cheren straight onto the docked Plasma Frigate below!')],
+            'bullets': [('Tournament Rosters:', 'The PWT uses its own tournament teams, so Hugh’s bracket team isn’t listed here.'), ('Next Beat — Harbor Raid:', 'Winning the Driftveil Tournament sends you, Hugh, and Cheren straight onto the docked Plasma Frigate.')],
             'trainer_ids': [],
             'tip': 'Your team gets a full heal between tournament rounds. You can afford to finish a close fight on low HP.', 'anchor': 'sd-hugh-pwt', 'rival_slug': 'hugh-3',
         },
@@ -1548,11 +1536,11 @@ CHAPTER_STORY_DOSSIERS: dict[str, list[dict]] = {
             'subtitle': 'Undella Town · Five-Pokémon Ambush',
             'portraits': ['hugh'],
             'story': (
-                'The moment you step out of Reversal Mountain’s heat into breezy coastal Undella Town, Hugh intercepts you with a team of five! '
-                'He adds Unfezant, an Elemental Monkey (Simipour/Simisage/Simisear), and Bouffalant alongside Scrafty and his Lv 43 starter.'
+                'Right as you arrive in Undella Town from Reversal Mountain, Hugh challenges you with five Pokémon: '
+                'Unfezant, an elemental monkey (Simipour, Simisage, or Simisear), Bouffalant, Scrafty, and his Lv 43 starter.'
             ),
             'bullets': [
-                ('Heal Before Entering:', 'Hugh triggers right near the western entrance—visit Reversal Mountain’s Bianca heal or heal up before crossing the Undella Town border!'),
+                ('Heal Before Entering:', 'This battle triggers near the western entrance. Heal with Bianca in Reversal Mountain before crossing into Undella Town.'),
             ],
             'trainer_ids': [378, 379, 380],
             'tip': (
@@ -1573,7 +1561,7 @@ CHAPTER_STORY_DOSSIERS: dict[str, list[dict]] = {
                 )
             ),
             'bullets': [
-                ('Sage Zinzolin’s Snow Core:', 'Abomasnow sets instant weather for Cryogonal, Cetitan, and fast Weavile—Fire, Fighting, and Steel types crush his entire roster.'),
+                ('Sage Zinzolin’s Snow Core:', 'Abomasnow sets snow for Cryogonal, Cetitan, and Weavile. Fire, Fighting, and Steel attacks hit his whole team super-effectively.'),
             ],
             'trainer_ids': [584],
             'tip': 'Heal after the plaza fights. Weavile can pick off a weakened Pokémon with Ice Shard before it gets a turn.',
@@ -1591,7 +1579,7 @@ CHAPTER_STORY_DOSSIERS: dict[str, list[dict]] = {
                 )
             ),
             'bullets': [
-                ('Dark/Fighting/Steel Assassins:', 'Sneasler, Bisharp, Absol, and Kingambit hit fast and hard—Fighting moves smash Bisharp, Absol, and Kingambit for 4×/2×, while Ground or Psychic stops Sneasler.'),
+                ('Team Breakdown:', 'Sneasler, Bisharp, Absol, and Kingambit. Fighting hits Bisharp and Kingambit for 4× and Absol for 2×; Ground or Psychic handles Sneasler.'),
             ],
             'trainer_ids': [583],
             'tip': 'Try a sturdy Ground or Fighting type in front. After the battle, follow Cheren’s directions to the Marine Tube in Undella.',
@@ -1602,21 +1590,21 @@ CHAPTER_STORY_DOSSIERS: dict[str, list[dict]] = {
             'zid': 465,
             'kind': 'GALAR CAMEO · MEGA STONE!', 'accent': '#0284c7', 'badge': 'HUMILAU BOARDWALK · Lv 50 · BLASTOISINITE G',
             'title': 'Nessa',
-            'subtitle': 'Galar’s Raging Wave Water Ace',
+            'subtitle': 'Galar’s Water-Type Gym Leader',
             'portraits': ['nessa'],
             'story': (
                 (
-                    '“Hey there! I’m Nessa, the Water-type Gym Leader from Galar!” You’ll find Nessa on the Humilau boardwalk '
-                    '(Map Pin E1). Her Pelipper sets rain for Golisopod and Water/Steel Blastoise. Beat her for Blastoisinite G '
-                    'and you’ll get a chance to try your rain strategy before Marlon.'
+                    '“Hey there! I’m Nessa, the Water-type Gym Leader from Galar!” Find Nessa on the Humilau boardwalk '
+                    '(Map Pin E1). Her Pelipper sets rain for Golisopod and Water/Steel Blastoise. Beat her to earn '
+                    'Blastoisinite G and test your rain counters before Marlon.'
                 )
             ),
             'bullets': [
-                ('Rain Synergy:', 'Pelipper sets Drizzle immediately for Golisopod and Blastoise—Electric and Grass attackers shine.'),
-                ('Mega Stone Reward:', 'Winning awards Blastoisinite G on the spot!'),
+                ('Rain Synergy:', 'Pelipper sets Drizzle right away for Golisopod and Blastoise. Electric and Grass attacks work well here.'),
+                ('Mega Stone Reward:', 'Winning awards Blastoisinite G.'),
             ],
             'trainer_ids': [858],
-            'tip': 'Grab Humilau’s In-Game Trade (Bold Rocky Helmet Regenerator Tangrowth!) right in town—keep it away from Pelipper’s Hurricane. Bring two healthy leads for Nessa’s Double Battle.',
+            'tip': 'Humilau’s in-game trade offers a Bold Regenerator Tangrowth holding Rocky Helmet, though you should keep it away from Pelipper’s Hurricane. Bring two healthy leads for this Double Battle.',
         },
         {
             'zid': 516, 'placement': 'post_gym', 'after_stage': '8.3', 'order': 10,
@@ -1632,7 +1620,7 @@ CHAPTER_STORY_DOSSIERS: dict[str, list[dict]] = {
                 )
             ),
             'bullets': [
-                ('Expanded 5-Pokémon Snow Squad:', 'Avalugg joins Zinzolin’s core as a physical wall—special Fire and Fighting moves melt through both Avalugg and Abomasnow!'),
+                ('Expanded 5-Pokémon Snow Team:', 'Avalugg adds high physical Defense alongside Abomasnow. Special Fire and Fighting moves work best against both.'),
             ],
             'trainer_ids': [497],
             'tip': 'Hugh heals your party between fights on deck. Save a special Fire or Fighting move for Zinzolin’s Ice types.',
@@ -1641,23 +1629,21 @@ CHAPTER_STORY_DOSSIERS: dict[str, list[dict]] = {
             'zid': 516, 'placement': 'post_gym', 'after_stage': '8.4', 'order': 10,
             'kind': 'PLASMA FRIGATE RAID · BEAT 2 OF 2', 'accent': '#0f172a', 'badge': 'FRIGATE UPPER DECK · Lv 52 · MALAMARITE',
             'title': 'Shadow Triad',
-            'subtitle': 'Plasma Frigate · 3-Assassin Gauntlet',
+            'subtitle': 'Plasma Frigate · Three Back-to-Back Battles',
             'portraits': ['shadow'],
             'story': (
                 (
-                    'Out on the steel upper deck, one of the Shadow Triad tosses a Poké Ball and a sleek Liepard lands between '
-                    'you. Hugh freezes. Five years of chasing grunts across Unova, and the Purrloin stolen from his sister is '
-                    'standing right in front of him—grown, sharp-eyed, and trained by Plasma to answer someone else’s voice. '
-                    'Before Hugh can close the distance, all three Triad members step into formation to cover the frigate’s '
-                    'launch. Check all three Lv 52 squads below before the ship tears free for Giant Chasm.'
+                    'On the upper deck, one of the Shadow Triad sends out Liepard, the evolved Purrloin stolen from Hugh’s '
+                    'sister five years ago. You must defeat all three Triad members (Lv 52) before the frigate departs for '
+                    'Giant Chasm. Check all three rosters below.'
                 )
             ),
             'bullets': [
-                ('Three Distinct Ninja Squads:', 'Switch between Triad #1 (Sneasler/Accelgor/Bisharp/Malamar), Triad #2 (Ninjask/Escavalier/Bisharp/Accelgor), and Triad #3 (Ghost core: Sableye/Dusknoir/Gengar/Banette).'),
-                ('Reward & Next Destination:', 'Clearing the Frigate Deck awards Malamarite and opens the final road north to Giant Chasm in Chapter 9!'),
+                ('Three Triad Teams:', 'Switch between Triad #1 (Sneasler, Accelgor, Bisharp, Malamar), Triad #2 (Ninjask, Escavalier, Bisharp, Accelgor), and Triad #3 (Sableye, Dusknoir, Gengar, Banette).'),
+                ('Reward & Next Step:', 'Clearing the deck awards Malamarite and opens the path north to Giant Chasm in Chapter 9.'),
             ],
             'trainer_ids': [348, 498, 499],
-            'tip': 'Fire sweeps Triad #2’s Bug/Steel roster (Ninjask/Escavalier/Bisharp/Accelgor), while Dark/Ghost handles Triad #3’s Ghost squad!',
+            'tip': 'Fire hits Triad #2’s Bug/Steel roster hard, while Dark or Ghost handles Triad #3’s Ghost team.',
         },
     ],
     'ch-9': [
@@ -1735,9 +1721,9 @@ CHAPTER_STORY_DOSSIERS: dict[str, list[dict]] = {
                 )
             ),
             'bullets': [
-                ('Chili (Fire · Lv 66):', 'Intimidate Arcanine, Reckless Darmanitan, and Solar Power Simisear—Rock and Water sweep cleanly.'),
-                ('Cress (Water · Lv 66):', 'Swift Swim Basculegion, Regenerator Slowking, and Simipour—Electric and Grass shine.'),
-                ('Cilan (Grass · Lv 66):', 'Grass/Fairy Lilligant, Iron Barbs Ferrothorn, and Tough Claws Simisage—Fire and Poison tear right through.'),
+                ('Chili (Fire · Lv 66):', 'Intimidate Arcanine, Reckless Darmanitan, and Solar Power Simisear. Rock and Water cover all three.'),
+                ('Cress (Water · Lv 66):', 'Swift Swim Basculegion, Regenerator Slowking, and Simipour. Electric and Grass work well.'),
+                ('Cilan (Grass · Lv 66):', 'Grass/Fairy Lilligant, Iron Barbs Ferrothorn, and Tough Claws Simisage. Fire and Poison hit hard here.'),
             ],
             'trainer_ids': [494, 495, 496],
             'tip': (
@@ -1759,8 +1745,8 @@ CHAPTER_STORY_DOSSIERS: dict[str, list[dict]] = {
                 )
             ),
             'bullets': [
-                ('Gladion’s 4-Pokémon Core:', 'Fast Crobat, Illusion Zoroark, Lucario, and Eviolite-bulky Type: Null—Fighting and Ground cover three of his four Pokémon.'),
-                ('Follow the Trail East:', 'Head directly from Striaton City into Dreamyard to confront Team Skull’s Plumeria and Guzma!'),
+                ('Gladion’s 4-Pokémon Core:', 'Crobat, Illusion Zoroark, Lucario, and Eviolite Type: Null. Fighting and Ground hit three of his four Pokémon super-effectively.'),
+                ('Follow the Trail East:', 'Head east from Striaton City into the Dreamyard to face Team Skull’s Plumeria and Guzma.'),
             ],
             'trainer_ids': [837],
             'tip': 'If a Pokémon uses a move you didn’t expect, it may be Zoroark in disguise. Save a Fighting move for Type: Null.',
@@ -1788,7 +1774,7 @@ CHAPTER_STORY_DOSSIERS: dict[str, list[dict]] = {
         },
         {
             'zid': 206, 'order': 10,
-            'kind': 'ICONIC POSTGAME LEGEND · N’S CASTLE', 'accent': '#059669', 'badge': 'N’S CASTLE → DRAGONSPIRAL TOWER · Lv 66',
+            'kind': 'UNOVA POSTGAME · N’S CASTLE', 'accent': '#059669', 'badge': 'N’S CASTLE → DRAGONSPIRAL TOWER · Lv 66',
             'title': 'King N (Castle)',
             'subtitle': 'Ruined Castle · Dragon Awakening',
             'portraits': ['n'],
@@ -1840,7 +1826,7 @@ CHAPTER_STORY_DOSSIERS: dict[str, list[dict]] = {
                 )
             ),
             'bullets': [
-                ('High-Tech Steel Core:', 'Ground and Fire sweepers tear through Magnezone, Klinklang, and Metagross; Dark/Ghost handles Beheeyem.'),
+                ('Steel/Electric Core:', 'Ground and Fire hit Magnezone, Klinklang, and Metagross hard; Dark or Ghost handles Beheeyem.'),
             ],
             'trainer_ids': [852],
             'tip': 'You can battle Colress once a day on the frigate. Stop in when you’re visiting P2 Laboratory for the Alola story.',
@@ -1878,8 +1864,8 @@ CHAPTER_STORY_DOSSIERS: dict[str, list[dict]] = {
                 )
             ),
             'bullets': [
-                ('Nihilego Weakness Alert:', 'Nihilego is Rock/Poison—it takes a devastating 4× from Ground moves (Earthquake / Earth Power)!'),
-                ('Massive Postgame Unlocks:', 'Clearing this fight opens Ultra Warp Ride, all Ultra Beasts, and Solgaleo/Lunala encounters.'),
+                ('Nihilego Weakness:', 'Nihilego is Rock/Poison and takes 4× damage from Ground moves such as Earthquake and Earth Power.'),
+                ('Postgame Unlocks:', 'Winning opens Ultra Warp Ride, all 10 Ultra Beasts, and the Solgaleo/Lunala encounters.'),
             ],
             'trainer_ids': [849],
             'tip': 'Hit Clefable with Steel and Nihilego with Ground. Nihilego takes quadruple damage from Ground attacks.',
@@ -1898,7 +1884,7 @@ CHAPTER_STORY_DOSSIERS: dict[str, list[dict]] = {
                 )
             ),
             'bullets': [
-                ('Heavy Physical Threat:', 'Watch for Kingambit, Baxcalibur, and Sneasler—Fighting, Fire, and Electric/Fairy coverage check his entire roster.'),
+                ('Physical Threats:', 'Watch for Kingambit, Baxcalibur, and Sneasler. Fighting, Fire, and Electric or Fairy cover his roster.'),
             ],
             'trainer_ids': [854],
             'tip': 'Origin Forme Giratina appears right after Cyrus falls. Pack Ultra Balls or Dusk Balls before you go in.',
@@ -1917,14 +1903,14 @@ CHAPTER_STORY_DOSSIERS: dict[str, list[dict]] = {
                 )
             ),
             'bullets': [
-                ('Volcarona & Bug/Fighting Core:', 'Rock and Flying attacks shred Volcarona, Pinsir, Kleavor, and Hawlucha; Fairy handles Annihilape.'),
+                ('Bug & Fighting Core:', 'Rock and Flying hit Volcarona, Pinsir, Kleavor, and Hawlucha hard; Fairy handles Annihilape.'),
             ],
             'trainer_ids': [582],
-            'tip': 'Set Stealth Rock early to catch Alder’s team on the switch. A fast Rock attacker is particularly useful against Volcarona.',
+            'tip': 'Set Stealth Rock early to chip Alder’s team on switch-in. A fast Rock attacker helps against Volcarona.',
         },
         {
             'zid': 584, 'order': 20,
-            'kind': 'BLACK TOWER & WHITE TREEHOLLOW APEX', 'accent': '#ea580c', 'badge': 'AREA 10 BOSS · Lv 70–80 · SHINY GIBLE/DRATINI',
+            'kind': 'BLACK TOWER & WHITE TREEHOLLOW BOSS', 'accent': '#ea580c', 'badge': 'AREA 10 BOSS · Lv 70–80 · SHINY GIBLE/DRATINI',
             'title': 'Benga',
             'subtitle': 'Black Tower & White Treehollow',
             'portraits': ['benga'],
@@ -1935,7 +1921,7 @@ CHAPTER_STORY_DOSSIERS: dict[str, list[dict]] = {
                 )
             ),
             'bullets': [
-                ('Dragon-Heavy Powerhouse:', 'Fairy and Ice coverage dominates Latias, Latios, Dragonite, Haxorus, and Garchomp—pack Fire for Escavalier/Accelgor.'),
+                ('Dragon-Heavy Roster:', 'Fairy and Ice cover Latias, Latios, Dragonite, Haxorus, and Garchomp. Keep Fire for Escavalier and Accelgor.'),
             ],
             'trainer_ids': [201, 202],
             'tip': 'Take an Ice attacker such as Weavile or Mamoswine for the Dragons. Gardevoir and Togekiss can switch into Dragon moves safely.',
@@ -1953,7 +1939,7 @@ CHAPTER_STORY_DOSSIERS: dict[str, list[dict]] = {
                 )
             ),
             'bullets': [
-                ('Classic Champion Balance:', 'No single type sweeps Cynthia—bring Fairy/Ice for Garchomp & Spiritomb, Electric/Grass for Milotic, and Fire/Ground for Lucario & Glaceon.'),
+                ('Balanced Champion Team:', 'No single type covers all six slots. Bring Fairy or Ice for Garchomp and Spiritomb, Electric or Grass for Milotic, and Fire or Ground for Lucario and Glaceon.'),
             ],
             'trainer_ids': [456],
             'tip': 'Save outside the villa. Check your answer to Garchomp before you walk in, especially whether it can move first or survive a hit.',
@@ -1962,9 +1948,9 @@ CHAPTER_STORY_DOSSIERS: dict[str, list[dict]] = {
     'ch-11': [
         {
             'zid': 1079, 'order': 10,
-            'kind': 'ICONIC JOHTO CHARACTER · CIANWOOD CITY', 'accent': '#0369a1', 'badge': 'SUICUNE SEEKER · Lv 66',
+            'kind': 'JOHTO CHARACTER · CIANWOOD CITY', 'accent': '#0369a1', 'badge': 'SUICUNE SEEKER · Lv 66',
             'title': 'Eusine',
-            'subtitle': 'Pursuer of the North Wind',
+            'subtitle': 'Cianwood North Shore',
             'portraits': ['eusine'],
             'story': (
                 (
@@ -1973,7 +1959,7 @@ CHAPTER_STORY_DOSSIERS: dict[str, list[dict]] = {
                 )
             ),
             'bullets': [
-                ('Fast Special Trio:', 'Electrode, Xatu, and Gardevoir—Steel and Dark/Ground dismantle all three.'),
+                ('Special-Attacking Trio:', 'Electrode, Xatu, and Gardevoir. Steel, Dark, and Ground cover all three.'),
             ],
             'trainer_ids': [1060],
             'tip': (
@@ -1994,7 +1980,7 @@ CHAPTER_STORY_DOSSIERS: dict[str, list[dict]] = {
                 )
             ),
             'bullets': [
-                ('Full 6-Pokémon Speed Test:', 'Watch out for Weavile, Talonflame, and Mimikyu—Ground/Electric/Fighting coverage shuts down Magnezone, Weavile, and Feraligatr.'),
+                ('Full 6-Pokémon Team:', 'Watch for Weavile, Talonflame, and Mimikyu. Ground, Electric, and Fighting cover Magnezone, Weavile, and Feraligatr.'),
             ],
             'trainer_ids': [1083],
             'tip': 'Break Mimikyu’s Disguise before sending in a fragile attacker. Keep a Rock or Electric move for Talonflame.',
@@ -2012,7 +1998,7 @@ CHAPTER_STORY_DOSSIERS: dict[str, list[dict]] = {
                 )
             ),
             'bullets': [
-                ('Fairy/Grass/Water Synergy:', 'Poison and Steel attackers (like Metagross, Excadrill, or Gengar) crush all three members of Lyra’s squad!'),
+                ('Type Matchups:', 'Poison and Steel attackers such as Metagross, Excadrill, or Gengar hit all three members of Lyra’s team super-effectively.'),
             ],
             'trainer_ids': [1113],
             'tip': (
@@ -2056,7 +2042,7 @@ CHAPTER_STORY_DOSSIERS: dict[str, list[dict]] = {
                 )
             ),
             'bullets': [
-                ('Dragon-Heavy Trio:', 'Fairy and Ice coverage tears straight through Mightyena, Druddigon, and Salamence!'),
+                ('Dragon-Heavy Trio:', 'Fairy and Ice hit Mightyena, Druddigon, and Salamence super-effectively.'),
             ],
             'trainer_ids': [1181],
             'tip': 'Use Ice Shard to get ahead of Salamence. Fairy moves also hit all three members of Aliana’s team for extra damage.',
@@ -2074,7 +2060,7 @@ CHAPTER_STORY_DOSSIERS: dict[str, list[dict]] = {
                 )
             ),
             'bullets': [
-                ('Watch Contrary Malamar:', 'Bug moves hit Malamar for 4× damage, Fire melts 4×-weak Scizor, and Electric/Rock shuts down Crobat.'),
+                ('Watch Contrary Malamar:', 'Bug hits Malamar for 4× damage, Fire hits 4×-weak Scizor, and Electric or Rock handles Crobat.'),
             ],
             'trainer_ids': [1179],
             'tip': 'Keep a fast Fire attack for Scizor. Hit Malamar with a Bug or Fairy move before Contrary lets it build up boosts.',
@@ -2092,14 +2078,14 @@ CHAPTER_STORY_DOSSIERS: dict[str, list[dict]] = {
                 )
             ),
             'bullets': [
-                ('Blistering Speed Duo:', 'Electric and Rock crush Talonflame; Fairy/Electric/Grass checks Greninja.'),
+                ('Fast Duo:', 'Electric and Rock hit Talonflame hard; Fairy, Electric, or Grass covers Greninja.'),
             ],
             'trainer_ids': [1180],
             'tip': 'A bulky Electric type can threaten both Talonflame and Greninja. Try Rotom-Wash, Zapdos or Magnezone.',
         },
         {
             'zid': 1053, 'order': 10,
-            'kind': 'ICONIC SIDEQUEST DOSSIER · LAKE OF RAGE', 'accent': '#be123c', 'badge': 'LAKE OF RAGE & ROUTE 47 · Lv 80',
+            'kind': 'SIDEQUEST DOSSIER · LAKE OF RAGE', 'accent': '#be123c', 'badge': 'LAKE OF RAGE & ROUTE 47 · Lv 80',
             'title': 'Proton & Zinnia',
             'subtitle': 'Lake of Rage & Embedded Tower',
             'portraits': ['proton', 'rocket'],
@@ -2111,8 +2097,8 @@ CHAPTER_STORY_DOSSIERS: dict[str, list[dict]] = {
                 )
             ),
             'bullets': [
-                ('Rocket Executive Proton (Lv 80):', 'Toxic Debris Glimmora, fast Salazzle, and Crobat—Ground and Psychic sweep cleanly (watch for Glimmora’s Toxic Spikes!).'),
-                ('Zinnia’s Embedded Tower Quest:', 'Bring Ice/Rock/Fairy answers for Lv 76 Rayquaza and Dark/Ghost/Bug priority for Lv 76 Deoxys on Route 47.'),
+                ('Rocket Executive Proton (Lv 80):', 'Toxic Debris Glimmora, Salazzle, and Crobat. Ground and Psychic hit all three hard, though physical hits on Glimmora scatter Toxic Spikes.'),
+                ('Zinnia’s Embedded Tower Quest:', 'Bring Ice, Rock, or Fairy for Lv 76 Rayquaza and Dark, Ghost, or Bug priority for Lv 76 Deoxys on Route 47.'),
             ],
             'trainer_ids': [1207],
             'tip': 'Use a special Ground or Psychic attack against Glimmora. Physical hits can scatter Toxic Spikes through Toxic Debris.',
@@ -2151,8 +2137,8 @@ CHAPTER_STORY_DOSSIERS: dict[str, list[dict]] = {
                 )
             ),
             'bullets': [
-                ('Phase 1 (Mienshao, Aegislash, Mega Gyarados · Lv 78–81):', 'Electric and Fairy shred Gyarados and Mienshao; Fire or Ground breaks Aegislash.'),
-                ('Phase 2 (Yveltal · Lv 81):', 'Dark/Flying legendary menace—Electric, Fairy, Ice, and Rock moves bring Yveltal down fast!'),
+                ('Phase 1 (Mienshao, Aegislash, Mega Gyarados · Lv 78–81):', 'Electric and Fairy cover Gyarados and Mienshao; Fire or Ground handles Aegislash.'),
+                ('Phase 2 (Yveltal · Lv 81):', 'Dark/Flying legendary. Electric, Fairy, Ice, and Rock all hit Yveltal super-effectively.'),
             ],
             'trainer_ids': [1235, 1236],
             'tip': (
@@ -2174,8 +2160,8 @@ CHAPTER_STORY_DOSSIERS: dict[str, list[dict]] = {
                 )
             ),
             'bullets': [
-                ('Drought Torkoal + Ceruledge + Golurk:', 'Water, Ground, and Rock moves sweep his entire squad (watch for Torkoal’s Drought weakening Water—override weather or hit with Earthquake!).'),
-                ('One-of-a-Kind Reward:', 'Immediately unlocks the Lv 90 Eternal Flower Floette Gift & Floettite!'),
+                ('Drought Torkoal + Ceruledge + Golurk:', 'Water, Ground, and Rock cover his team. Torkoal’s Drought weakens Water moves, so override the sun or rely on Earthquake.'),
+                ('Reward:', 'Awards the Lv 90 Eternal Flower Floette gift and Floettite.'),
             ],
             'trainer_ids': [1262],
             'tip': (
@@ -2196,7 +2182,7 @@ CHAPTER_STORY_DOSSIERS: dict[str, list[dict]] = {
                 )
             ),
             'bullets': [
-                ('Silver’s Peak Team (Lv 85–88):', 'Full 6-Pokémon offensive machine (Weavile, Crobat, Magnezone, Gengar, Tyranitar, Feraligatr).'),
+                ('Silver’s Final Team (Lv 85–88):', 'Full 6-Pokémon lineup: Weavile, Crobat, Magnezone, Gengar, Tyranitar, and Feraligatr.'),
             ],
             'trainer_ids': [1260],
             'tip': (
@@ -2217,21 +2203,21 @@ CHAPTER_STORY_DOSSIERS: dict[str, list[dict]] = {
                 )
             ),
             'bullets': [
-                ('Upgraded Lv 90 Champion Core:', 'Roserade and Gastrodon join Spiritomb, Lucario, Milotic, and Garchomp—pack Grass for Gastrodon, Ice/Fairy for Garchomp, and Fire for Roserade/Lucario.'),
+                ('Upgraded Lv 90 Champion Team:', 'Roserade and Gastrodon join Spiritomb, Lucario, Milotic, and Garchomp. Bring Grass for Gastrodon, Ice or Fairy for Garchomp, and Fire for Roserade and Lucario.'),
             ],
             'trainer_ids': [1261],
             'tip': 'Storm Drain turns Water attacks into a Special Attack boost for Gastrodon. A Grass move deals four times the usual damage instead.',
         },
         {
             'zid': 618, 'order': 20,
-            'kind': 'GRAND FINALE LEGENDS · UNOVA’S ORIGINAL HEROES', 'accent': '#0f172a', 'badge': 'ULTIMATE ENDGAME SUPERBOSSES · Lv 95',
+            'kind': 'ENDGAME SUPERBOSSES · UNOVA’S ORIGINAL HEROES', 'accent': '#0f172a', 'badge': 'ENDGAME SUPERBOSSES · Lv 95',
             'title': 'Hilda & Hilbert',
-            'subtitle': 'Unova’s Original Superboss Heroes',
+            'subtitle': 'Unova’s Original Heroes',
             'portraits': ['hilda', 'hilbert'],
             'story': (
-                'Standing alongside Living Legend Trainer Red (Lv 95) atop Mt. Silver as the ultimate apex challenges of Boundless Black 2 are Unova’s '
-                'legendary original heroes—Hilda and Hilbert! Their teams feature Zekrom and Reshiram respectively, Mythicals (Diancie / '
-                'Genesect), Forces of Nature (Tornadus / Thundurus), and maxed Unova icons. Scout both heroes’ full 6-Pokémon lineups below.'
+                'Along with Trainer Red (Lv 95) on Mt. Silver, Hilda and Hilbert are the highest-level optional battles in '
+                'Boundless Black 2. Their 6-Pokémon Double Battle teams include Zekrom and Reshiram, Diancie and Genesect, '
+                'Tornadus and Thundurus, and maxed Unova starters.'
             ),
             'bullets': [
                 ('Heroine Hilda (Lv 95):', 'Diancie, Tornadus, Iron Leaves, Baxcalibur, Zekrom and Emboar. In this Double Battle, pressure Tornadus while Diancie can Protect. Scout Baxcalibur’s Choice Scarf lock. Bring a Ground type for Bolt Strike.'),
@@ -2321,9 +2307,9 @@ POST_GYM_WALKTHROUGHS: dict[str, list[tuple[str, str, str, str, str]]] = {
         (
             '8.4', 'Plasma Frigate Upper Deck', 'Take on all three members of the Shadow Triad',
             (
-                'On the upper deck, the Shadow Triad sends out a Liepard that stops Hugh in his tracks—his sister’s stolen '
-                'Purrloin, evolved and conditioned after five years in Plasma’s hands. You’ll have to cut through all three '
-                'Triad members while the frigate prepares to lift off for Giant Chasm.'
+                'On the upper deck, one of the Shadow Triad sends out Liepard, which turns out to be the Purrloin stolen '
+                'from Hugh’s sister five years ago. You have to fight all three Triad members back-to-back before the '
+                'frigate leaves for Giant Chasm.'
             ),
             'PLASMA RAID #2 · BEAT 2'
         ),
@@ -2344,7 +2330,7 @@ GYM_INTERIOR_TRAINERS: dict[str, dict] = {
     'clay':    {'gym': 'Driftveil City Gym Mine', 'tids': [319, 320, 321, 322, 323, 324, 325]},
     'skyla':   {'gym': 'Mistralton City Gym Hangar', 'tids': [149, 150, 151, 152, 332]},
     'drayden': {'gym': 'Opelucid City Gym Dragon Spire', 'tids': [381, 382, 383, 384, 385],
-                'note': 'Includes mandatory Triple Battle Veteran Ron and Rotation Battle Veteran Denae—prepare 3 strong leads!'},
+                'note': 'Includes a mandatory Triple Battle (Veteran Ron) and Rotation Battle (Veteran Denae). Bring 3 healthy leads.'},
     'marlon':  {'gym': 'Humilau City Gym Lily Pads', 'tids': [350, 351, 352, 353, 354, 355]},
     'chuck':   {'gym': 'Cianwood City Gym', 'tids': [1055, 1056, 1057, 1058]},
     'morty':   {'gym': 'Ecruteak City Gym', 'tids': [1066, 1067, 1068, 1069]},
@@ -2534,7 +2520,7 @@ SCRIPTED_ENCOUNTERS: dict[str, list[dict]] = {
             'sub': 'Hoenn’s Cheerful Electric Leader',
             'loc': 'Nimbasa City Interior',
             'reward': '💎 Manectite',
-            'desc': 'Mauville City’s booming Electric Leader **Wattson** is visiting Nimbasa! Bring two healthy leads for a Double Battle against his Lv 28 Electric/Psychic trio (Chingling, Elekid, Mega Manectric) to claim **Manectite** right before Elesa’s Gym!',
+            'desc': 'Hoenn’s Electric Gym Leader **Wattson** is visiting Nimbasa. Bring two healthy leads for a Double Battle against his Lv 28 team (Chingling, Elekid, and Mega Manectric) to earn **Manectite** before Elesa’s Gym.',
             'tids': [833],
         },
         {
@@ -2741,7 +2727,7 @@ SCRIPTED_ENCOUNTERS: dict[str, list[dict]] = {
             'sub': 'Levincia’s Supercharged Streamer',
             'loc': 'Nimbasa City',
             'reward': '💿 TM184 Supercell Slam',
-            'desc': 'Return to Nimbasa City in the postgame to battle visiting Paldea Electric Gym Leader **Iono** (Lv 64–66: Hisuian Electrode, Kilowattrel, Guts Luxray, Mismagius, Magnezone, Electromorphosis Bellibolt) and earn **TM184 Supercell Slam**!',
+            'desc': 'Return to Nimbasa City in the postgame to battle visiting Paldea Electric Gym Leader **Iono** (Lv 64–66: Hisuian Electrode, Kilowattrel, Guts Luxray, Mismagius, Magnezone, and Electromorphosis Bellibolt) for **TM184 Supercell Slam**.',
             'tids': [870],
         },
     ],
@@ -2773,7 +2759,7 @@ SCRIPTED_ENCOUNTERS: dict[str, list[dict]] = {
     ],
     'ch-12': [
         {
-            'placement': 'area', 'zid': 1109, 'order': 20, 'kind': 'SPROUT TOWER APEX · VIOLET CITY', 'accent': '#059669',
+            'placement': 'area', 'zid': 1109, 'order': 20, 'kind': 'SPROUT TOWER SUMMIT · VIOLET CITY', 'accent': '#059669',
             'title': 'Elder Li',
             'sub': 'Master of Sprout Tower Summit',
             'loc': 'Violet City · Sprout Tower',
@@ -2823,9 +2809,9 @@ SCRIPTED_ENCOUNTERS: dict[str, list[dict]] = {
             'tids': [1225],
         },
         {
-            'placement': 'area', 'zid': 1207, 'after_stage': '13.2', 'order': 10, 'kind': 'BELL TOWER RITUAL · 5-STAGE GAUNTLET', 'accent': '#9333ea',
+            'placement': 'area', 'zid': 1207, 'after_stage': '13.2', 'order': 10, 'kind': 'BELL TOWER RITUAL · 5 CONSECUTIVE BATTLES', 'accent': '#9333ea',
             'title': 'Kimono Girls',
-            'sub': '5-Stage Eeveelution Gauntlet',
+            'sub': '5-Stage Eeveelution Sequence',
             'loc': 'Ecruteak Dance Theater',
             'reward': '🔥 Summons Ho-Oh (Lv 87) Atop Bell Tower',
             'desc': (
@@ -2862,9 +2848,9 @@ MILESTONE_DOSSIERS: dict[str, dict] = {
         'specialty': ['Normal'],
         'quote': '“You can’t become truly strong just by chasing power—show me how you and your Pokémon support one another.”',
         'bio': (
-            'Two years ago, Cheren journeyed across Unova alongside Hilbert/Hilda and Bianca in search of what true strength means. '
-            'Now appointed as both head teacher of Aspertia’s Trainers’ School and Unova’s newest Gym Leader, he uses his disciplined Normal-type team '
-            'to test whether rookie Trainers understand setup tempo, stat drops, and type fundamentals before they leave southwestern Unova.'
+            'Cheren is the head teacher of Aspertia City’s Trainers’ School and your first Gym Leader. '
+            'His Normal-type team checks whether you can handle Work Up boosts, stat drops, and early priority '
+            'before leaving southwest Unova.'
         ),
         'signature': (
             'Each Work Up raises both attacking stats by one stage. Put pressure on Cheren early with a Fighting move. '
@@ -2877,9 +2863,9 @@ MILESTONE_DOSSIERS: dict[str, dict] = {
         'specialty': ['Poison'],
         'quote': '“Get ready! I’m gonna knock some sense outta ya with my Poison-type riffs!”',
         'bio': (
-            'Frontwoman and bass guitarist of the punk trio Koffing and the Toxics, Roxie runs Virbank City’s subterranean live-house Gym while '
-            'constantly sparring with her ferry-captain father over his Pokéstar Studios acting dreams. On stage, her Poison-type roster plays like a relentless '
-            'punk chorus—layering Toxic Spikes and Venoshock multipliers to overwhelm unprepared teams that lack Steel or Poison answers.'
+            'Roxie runs Virbank City’s underground live-house Gym and plays bass in her punk band. '
+            'Her Poison-type team layers Toxic Spikes and Venoshock to double damage against poisoned targets, '
+            'so bringing a Steel type, a grounded Poison type, or Pecha Berries helps.'
         ),
         'signature': 'Venoshock doubles against poisoned foes. Grounded Poison types absorb Toxic Spikes. Steel types ignore them, but Salandit can poison either type with Corrosion and Toxic.',
     },
@@ -2889,9 +2875,9 @@ MILESTONE_DOSSIERS: dict[str, dict] = {
         'specialty': ['Bug'],
         'quote': '“My Bug-type Pokémon are living masterpieces—and now, let me unveil the brilliance of Mega Evolution!”',
         'bio': (
-            'Eccentric, compassionate, and endlessly inspired by the natural forms of Bug-type Pokémon, Burgh splits his time between his Castelia City art studio '
-            'and protecting the metropolis’s parks and sewers alongside Iris. In Boundless Black 2 Vol. II, Burgh marks a landmark turning point of the entire campaign: '
-            'he is the VERY FIRST Gym Leader to unleash Mega Evolution on BOTH Normal and Challenge modes, rewarding Scizorite to launch your own Mega journey.'
+            'Burgh is Castelia City’s Bug-type Gym Leader and an artist who helps clear Team Plasma out of Castelia Sewers. '
+            'He is the first Gym Leader to use Mega Evolution on both Normal and Challenge modes, and beating him earns '
+            'Scizorite right before Colress gives you the Key Stone on Route 4.'
         ),
         'signature': (
             'Sticky Web slows your team and Sleep Powder can cost you another turn. Give your lead Safety Goggles. When '
@@ -2904,9 +2890,9 @@ MILESTONE_DOSSIERS: dict[str, dict] = {
         'specialty': ['Electric'],
         'quote': '“Let’s make this battle dazzle! My Electric-types will leave your head spinning!”',
         'bio': (
-            'Unova’s most famous supermodel and style icon, Elesa upgraded from her old amusement-park roller coaster to a neon fashion-runway Gym in the heart of Nimbasa City. '
-            'Behind her glamorous persona lies one of Unova’s sharpest tactical minds: she weaponizes Electric Terrain and Volt Switch momentum loops to dance around slow Ground types '
-            'before closing with her levitating Mega Eelektross.'
+            'Elesa runs Nimbasa City’s runway Gym after moving next door from the old roller-coaster building. '
+            'Her Electric-type team pairs Electric Terrain with Volt Switch pivoting and closes with Levitate Mega Eelektross, '
+            'which ignores Ground attacks.'
         ),
         'signature': (
             'A Ground type can stop Volt Switch, even on Electric Terrain. Have a second move ready for Flying types and '
@@ -2919,9 +2905,9 @@ MILESTONE_DOSSIERS: dict[str, dict] = {
         'specialty': ['Ground'],
         'quote': '“Talk’s cheap, kid! Step into my mine and show me if yer team can weather a real sandstorm!”',
         'bio': (
-            'A self-made coal and mineral baron who built Driftveil City into Unova’s trading hub—and personally bankrolled the Pokémon World Tournament—Clay respects '
-            'grit and preparation above all else. Deep beneath his minecart elevator maze, Clay unleashes a devastating Sandstorm offense built around Sand Stream '
-            'and Mega Excadrill.'
+            'Clay runs Driftveil City’s mining operations and built the Pokémon World Tournament south of town. '
+            'His underground Ground-type Gym centers on Sand Stream weather and Mega Excadrill, '
+            'so bringing weather control, Water/Grass coverage, or priority pays off.'
         ),
         'signature': 'Excadrill has Sand Rush before Mega Evolution. Mega Excadrill has Piercing Drill, so contact moves can deal reduced damage through Protect.',
     },
@@ -2931,9 +2917,8 @@ MILESTONE_DOSSIERS: dict[str, dict] = {
         'specialty': ['Flying'],
         'quote': '“Fasten your seatbelt! Once my Tailwind catches your wings, you won’t be able to keep up!”',
         'bio': (
-            'Mistralton City’s cheerful Ace cargo pilot and granddaughter of the airfield’s founder, Skyla ferries supplies across Unova’s mountains when she isn’t tending '
-            'injured Pokémon atop Celestial Tower. Inside her jet-engine wind tunnel, she commands blinding speed control through Tailwind and pivots cleanly into '
-            'Dragon/Fairy Pixilate Mega Altaria.'
+            'Skyla is Mistralton City’s cargo pilot and Flying-type Gym Leader; you meet her atop Celestial Tower before the Gym opens. '
+            'Her team uses Tailwind to double Speed for four turns before bringing out Dragon/Fairy Mega Altaria.'
         ),
         'signature': (
             'On Challenge, both Talonflame and Kilowattrel can set Tailwind. Avoid Intimidate against Competitive '
@@ -2947,9 +2932,8 @@ MILESTONE_DOSSIERS: dict[str, dict] = {
         'specialty': ['Dragon'],
         'quote': '“Dragons do not yield to hesitation. Climb my spires and prove your bond can endure their fury!”',
         'bio': (
-            'Mayor of Opelucid City, mentor to Champion Iris, and guardian of Unova’s ancient legends of the Original Dragon and the DNA Splicers, Drayden trains '
-            'by wrestling Pokémon himself to keep his spirit iron-hard. Immediately after his Gym trial atop the twin mechanical dragons, Neo Team Plasma attacks Opelucid '
-            'with Kyurem’s ice cannon—making Drayden the gateway to Unova’s climactic final act.'
+            'Drayden is the mayor of Opelucid City, mentor to Champion Iris, and keeper of the DNA Splicers. '
+            'Beating his Dragon-type Gym triggers Neo Team Plasma’s freeze attack on Opelucid City right after you visit his house.'
         ),
         'signature': 'Use Intimidate against physical Dragon Dance users. Keep a special wall for Mega Drampa.',
     },
@@ -2959,10 +2943,9 @@ MILESTONE_DOSSIERS: dict[str, dict] = {
         'specialty': ['Water'],
         'quote': '“Don’t overthink it, yeah? Ride the current, trust your squad, and let’s make a massive splash!”',
         'bio': (
-            'Laid-back, sun-tanned, and deeply in tune with the sea, Marlon serves as Humilau City’s protector and Unova’s final Gym Leader. '
-            'Don’t let his easygoing surfer demeanor fool you: once Rain hits his lily-pad arena, Pelipper’s Drizzle powers up Swift Swim Barraskewda '
-            '(joined by Kingdra on Challenge), Mega Starmie, and his Lv 52 Water Absorb Jellicent—testing whether your team is ready to board the '
-            'Plasma Frigate and march on the Pokémon League.'
+            'Marlon is Humilau City’s Water-type Gym Leader and the eighth Gym in Unova. '
+            'Pelipper sets rain with Drizzle to boost Swift Swim Barraskewda (plus Kingdra on Challenge), '
+            'Mega Starmie, and Lv 52 Water Absorb Jellicent.'
         ),
         'signature': 'Rain strengthens Water attacks. Replace it or use Storm Drain to protect your team.',
     },
@@ -2972,9 +2955,8 @@ MILESTONE_DOSSIERS: dict[str, dict] = {
         'specialty': ['Steel', 'Electric'],
         'quote': '“My sole hypothesis is how to draw out a Pokémon’s latent power—and you are my finest test subject!”',
         'bio': (
-            'An eccentric researcher who joined Neo Team Plasma solely for unlimited funding to test his activation devices, Colress feels zero loyalty to Ghetsis’s conquest—only '
-            'pure scientific fascination with what makes Trainers and Pokémon strong. Defeating his meticulously engineered Steel/Electric machine-core aboard the Plasma Frigate '
-            'finally proves to him that trust—not forced control—unlocks true potential.'
+            'Colress joined Neo Team Plasma for research funding to test whether trainer bonds or technology bring out stronger Pokémon. '
+            'You face his full Steel and Electric team aboard the Plasma Frigate in Giant Chasm, led by Mega Metagross.'
         ),
         'signature': (
             'Check for an Air Balloon before using Earthquake. A damaging move will pop it, but Magnet Rise can still '
@@ -2987,9 +2969,8 @@ MILESTONE_DOSSIERS: dict[str, dict] = {
         'specialty': ['Dark', 'Dragon'],
         'quote': '“You dare stand in the way of my destiny AGAIN?! Freeze along with the rest of Unova!”',
         'bio': (
-            'Driven to cold fury after N and the previous hero shattered his first conspiracy two years ago, Ghetsis dropped all pretense of Pokémon liberation and rebuilt '
-            'Neo Team Plasma as an outright military force wielding Kyurem’s glacial power. Cornered inside Giant Chasm after you defeat fused Black/White Kyurem, '
-            'Ghetsis unleashes his ruthless villain squad led by Contrary Mega Malamar.'
+            'After losing at the Pokémon League two years ago, Ghetsis rebuilt Neo Team Plasma to take Unova by force using Kyurem. '
+            'Inside Giant Chasm, you fight his Lv 57 team right after defeating fused Black or White Kyurem, finishing with Contrary Mega Malamar.'
         ),
         'signature': (
             'Contrary raises Mega Malamar’s Attack and Defense each time it uses Superpower. A Bug attack hits for four '
@@ -3002,8 +2983,8 @@ MILESTONE_DOSSIERS: dict[str, dict] = {
         'specialty': ['Ghost'],
         'quote': '“Every battle is a gripping chapter—let me record the tale of how you face my spirits!”',
         'bio': (
-            'An imaginative author who weaves real Trainers’ battles into bestselling gothic novels, Shauntal greets challengers amidst floating spectral flames. '
-            'Her Ghost-type squad punishes careless physical attackers with Will-O-Wisp burns, Focus Sash reversals, and blazing Special Attack from Sheer Force Mega Chandelure.'
+            'Shauntal is the Ghost-type member of the Unova Elite Four (southwest chamber). '
+            'Her team uses Will-O-Wisp burns to halve physical damage and double Hex’s power, finishing with Sheer Force Mega Chandelure.'
         ),
         'signature': (
             'Mega Chandelure’s Sheer Force boosts Fire Blast, Shadow Ball and Energy Ball by 30%. Switch to a Dark, '
@@ -3016,8 +2997,8 @@ MILESTONE_DOSSIERS: dict[str, dict] = {
         'specialty': ['Dark'],
         'quote': '“Life is a serious battle, and you have to use the tools you’re given. Let’s see your hand!”',
         'bio': (
-            'Scion of a fallen noble family who turned to high-stakes philosophy, Grimsley treats every turn of battle like a calculated wager. '
-            'His Dark-type lineup stacks Knock Off item disruption, priority Sucker Punch mind games (on Challenge), and Moxie / Supreme Overlord sweepers that snowball the instant you drop a slot.'
+            'Grimsley is the Dark-type member of the Unova Elite Four (northwest chamber). '
+            'Expect Knock Off item removal, Sucker Punch priority on Challenge, and Moxie or Supreme Overlord attackers that get stronger after each knockout.'
         ),
         'signature': (
             'Knock Off can strip the item from your switch-in. Send in a Fighting or Fairy type that can manage without '
@@ -3030,8 +3011,8 @@ MILESTONE_DOSSIERS: dict[str, dict] = {
         'specialty': ['Fighting'],
         'quote': '“Master Alder taught me never to hold back! Come at me with every ounce of your spirit!”',
         'bio': (
-            'Hand-trained by former Champion Alder, Marshal is the physical powerhouse of the Unova Elite Four—a stoic martial artist constantly refining both body and mind. '
-            'Every Pokémon on his squad carries Rock or Dark coverage specifically to ambush careless Flying and Psychic sweepers, anchored by brutal Guts and Sturdy breakers.'
+            'Marshal is the Fighting-type member of the Unova Elite Four (southeast chamber) and a former student of Alder. '
+            'His team carries Rock and Dark coverage to hit Flying and Psychic switch-ins, backed by Guts and Sturdy.'
         ),
         'signature': (
             'Marshal carries Rock moves for Flying types. A bulky Psychic or Fairy type is a safer switch, and a Ghost '
@@ -3044,8 +3025,8 @@ MILESTONE_DOSSIERS: dict[str, dict] = {
         'specialty': ['Psychic'],
         'quote': '“I have mastered both my temper and my psychic power. Show me a battle worthy of my waking!”',
         'bio': (
-            'Once the hot-tempered Lady of the Sinnoh/Johto Battle Castle whose emotions had to be checked by Darach, Caitlin has blossomed into a composed, regal '
-            'Elite Four master. Her Mega Gardevoir punishes Dark attackers with Fairy damage. Keep a Steel switch ready, especially under Challenge’s Psychic Terrain.'
+            'Caitlin is the Psychic-type member of the Unova Elite Four (northeast chamber). '
+            'Her Mega Gardevoir hits Dark switch-ins with Fairy attacks, so bring a Steel switch—especially under Challenge mode’s Psychic Terrain.'
         ),
         'signature': 'Calm Mind and Mega Gardevoir punish passive play. Attack on the physical side and save Steel coverage for Gardevoir.',
     },
@@ -3055,8 +3036,8 @@ MILESTONE_DOSSIERS: dict[str, dict] = {
         'specialty': ['Dragon'],
         'quote': '“Welcome to the very top of Unova! My Dragons and I have been waiting to battle you with all our hearts!”',
         'bio': (
-            'Raised in the Village of Dragons and mentored personally by Drayden, young Iris ascended from Opelucid’s Gym prodigy to become Unova’s radiant Champion. '
-            'Beneath her cheerful grin lies a ferocious Dragon championship squad combining Hydreigon, Goodra, Multiscale Dragonite, Dragon/Steel Haxorus, and a devastating Mega Salamence ace.'
+            'Iris is Unova’s Champion, trained by Drayden in Opelucid City. '
+            'Her Lv 62 Dragon team pairs Hydreigon, Goodra, Multiscale Dragonite, and Dragon/Steel Haxorus with Mega Salamence.'
         ),
         'signature': (
             'Iris has Steel, Fire and Rock coverage for the Pokémon you’d usually bring against Dragons. Check the moves '
@@ -3069,8 +3050,8 @@ MILESTONE_DOSSIERS: dict[str, dict] = {
         'specialty': ['Fighting'],
         'quote': '“WAHAHAHA! I lift boulders under waterfalls every morning—let’s see if your Unova team can take a punch!”',
         'bio': (
-            'The first Johto Gym Leader awaiting Unova Champions who sail across the sea to Olivine and Cianwood! A boisterous martial artist who trains under freezing cascades, '
-            'Chuck kicks off Johto’s Lv 66+ postgame gauntlet with heavy-hitting Fighting brawlers, Pure Power Mega Medicham, and a Belly Drum + Sitrus Berry Water Absorb Poliwrath ace.'
+            'Chuck is the first Johto Gym Leader you face after landing in Olivine and surfing west to Cianwood City. '
+            'His Lv 66 Fighting team includes Pure Power Mega Medicham and a Belly Drum + Sitrus Berry Poliwrath with Water Absorb.'
         ),
         'signature': (
             'Chuck’s Lv 66 team hits hard on the physical side. Check for coverage against Flying types before switching '
@@ -3083,8 +3064,8 @@ MILESTONE_DOSSIERS: dict[str, dict] = {
         'specialty': ['Steel'],
         'quote': '“Thank you for saving Amphy… Now, please forgive me—I must test you with all of Steel’s unyielding resolve.”',
         'bio': (
-            'Gentle and soft-spoken when nursing her beloved Lighthouse Ampharos Amphy, Jasmine becomes an immovable wall the moment she steps onto Olivine Gym’s battlefield. '
-            'Her Steel fortress boasts sky-high Defense, Electric/Water support, and Sheer Force Mega Steelix—rewarding Fire, Ground, and Fighting special/physical precision.'
+            'Jasmine returns to Olivine Gym once you bring her the SecretPotion from Cianwood for her Ampharos, Amphy. '
+            'Her Lv 68 Steel team has high physical Defense, Rocky Helmet Skarmory, and Sheer Force Mega Steelix, so special Fire, Ground, and Fighting attacks work best.'
         ),
         'signature': (
             'Mega Steelix has enormous Defense at Lv 69. Try a special Fire, Water or Ground attack before it can hit '
@@ -3097,8 +3078,8 @@ MILESTONE_DOSSIERS: dict[str, dict] = {
         'specialty': ['Ghost'],
         'quote': '“I have trained my whole life to witness the rainbow bird… Show me the future your Pokémon can carve!”',
         'bio': (
-            'Keeper of Ecruteak City’s sacred legends of Ho-Oh and the Burned Tower, Morty possesses quiet clairvoyance and razor-sharp Ghost tactics. '
-            'Defeating his high-Speed Ghost lineup (featuring Shadow Tag Mega Gengar pressure and status traps) unlocks both non-linear Act II branches across Johto.'
+            'Morty is Ecruteak City’s Ghost-type Gym Leader. '
+            'Beating his Lv 70 Ghost team (including Shadow Tag Mega Gengar) clears Act I and opens both the West and East Act II branches across Johto.'
         ),
         'signature': (
             'Morty’s Mega Gengar is fast even at the Lv 70 cap. Try Sucker Punch if you expect an attack or Pursuit if '
@@ -3111,8 +3092,8 @@ MILESTONE_DOSSIERS: dict[str, dict] = {
         'specialty': ['Flying'],
         'quote': '“People say Bird Pokémon can be clipped by a single jolt—I’ll show you the true majesty of the sky!”',
         'bio': (
-            'Inheriting Violet City’s Gym from his father, Falkner prides himself on graceful, lightning-fast aerial offense. '
-            'In Boundless Black 2 Vol. II’s Johto Act II, his squad has leveled into a full Lv 72 Sky-Dominance team spearheaded by No Guard Mega Pidgeot firing 100%-accurate Hurricanes.'
+            'Falkner is Violet City’s Flying-type Gym Leader on Johto’s West branch. '
+            'His Act II team uses Tailwind and Fighting/Flying Staraptor alongside No Guard Mega Pidgeot with 100%-accurate Hurricanes.'
         ),
         'signature': (
             'No Guard means Mega Pidgeot’s Hurricane won’t miss. A sturdy Electric, Rock or Steel type can take the hit '
@@ -3125,8 +3106,8 @@ MILESTONE_DOSSIERS: dict[str, dict] = {
         'specialty': ['Bug'],
         'quote': '“My research into Bug-types never stops—let’s test every synergy I’ve uncovered!”',
         'bio': (
-            'Though still young, Azalea Town’s prodigy researcher knows every nuance of Bug-type momentum, pivot chains, and setup combos. '
-            'His Mega Heracross punishes slow switch-ins with Skill Link multi-hits. Save a Fire move for Choice Band Scizor.'
+            'Bugsy is Azalea Town’s Bug-type Gym Leader; his Gym reopens after you clear Team Flare out of Slowpoke Well. '
+            'His team relies on U-turn pivoting, Skill Link Mega Heracross, and Choice Band Scizor.'
         ),
         'signature': (
             'Use Stealth Rock early. Every time Bugsy uses U-turn, the Pokémon coming in takes damage. Fire, Flying and '
@@ -3139,8 +3120,8 @@ MILESTONE_DOSSIERS: dict[str, dict] = {
         'specialty': ['Normal'],
         'quote': '“Everyone’s into Pokémon, so I got into it too! Just try stopping my unstoppable Normal-type squad!”',
         'bio': (
-            'Infamous across Pokémon history for traumatizing challengers with Miltank’s Rollout and Attract, Goldenrod’s bubbly powerhouse returns at Lv 78 '
-            'with a thoroughly modernized Normal-type squad—stacking Scrappy Mega Lopunny wallbreaking, recovery, and bulky disruptors that hit far harder than their cute looks suggest.'
+            'Whitney is Goldenrod City’s Normal-type Gym Leader on Johto’s West branch. '
+            'Her Vol. II team pairs bulky Normal attackers and recovery with Scrappy Mega Lopunny, which can hit Ghost types with Normal and Fighting moves.'
         ),
         'signature': (
             'Try a Fighting attack or let a Rocky Helmet wear down Whitney’s contact attackers. Check for Scrappy before '
@@ -3153,8 +3134,8 @@ MILESTONE_DOSSIERS: dict[str, dict] = {
         'specialty': ['Ice'],
         'quote': '“I have lived through fifty winters alongside my Pokémon. Let the blizzard test your endurance!”',
         'bio': (
-            'Known across Johto as the Teacher of Winter’s Harshness, veteran master Pryce commands freezing Snow/Hail weather with quiet dignity. '
-            'His Lv 76 Mahogany squad pairs Snow Warning, Aurora Veil half-damage screens, and devastating Ice/Ground offense that punishes anyone who fails to break his weather.'
+            'Pryce is Mahogany Town’s Ice-type Gym Leader on Johto’s East branch. '
+            'His team uses Snow Warning Mega Abomasnow and Aurora Veil to halve incoming damage, backed by Slush Rush Arctozolt and Thick Fat Mamoswine.'
         ),
         'signature': (
             'Change the weather before Pryce sets Aurora Veil. If the veil is already up, Brick Break or Psychic Fangs '
@@ -3167,8 +3148,8 @@ MILESTONE_DOSSIERS: dict[str, dict] = {
         'specialty': ['Dragon'],
         'quote': '“I am the world’s best Dragon master—I can hold my own against even the Pokémon League!”',
         'bio': (
-            'Cousin of Champion Lance and proud heiress of Blackthorn City’s Dragon clan, Clair refuses to surrender Johto’s final Gym Badge until you prove yourself '
-            'both in battle and inside the sacred Dragon’s Den. Her Lv 80 Dragon squad combines Rain-boosted Kingdra, anti-Fairy Steel/Poison coverage, and ferocious Mega Dragon power.'
+            'Clair is Blackthorn City’s Dragon-type Gym Leader; you must also visit Dragon’s Den afterward to finish her trial. '
+            'Her Lv 80 Dragon team includes Rain-backed Kingdra, Garchomp, and Poison/Dragon Mega Dragalge to counter pure Fairy switch-ins.'
         ),
         'signature': (
             'A Fairy type can switch into a Dragon move for free. Keep a Steel type nearby to cover it, and save Ice '
@@ -3181,8 +3162,8 @@ MILESTONE_DOSSIERS: dict[str, dict] = {
         'specialty': ['Psychic'],
         'quote': '“I have trained all around the world to sharpen my Psychic craft. Losing is not an option!”',
         'bio': (
-            'Opening the Johto Elite Four gauntlet at Lv 87–89, the enigmatic masked Psychic Will wields Stealth Rock Reflect Bronzong, Magic Bounce Xatu, '
-            'Speed Boost Focus Sash Espathra, Life Orb Latios, and Mega Slowbro to punish anyone who enters Indigo Plateau without Dark or U-turn pressure.'
+            'Will is the first member of the Johto Elite Four at Indigo Plateau (Lv 87–89). '
+            'His Psychic team opens with Stealth Rock and Reflect Bronzong, followed by Magic Bounce Xatu, Speed Boost Focus Sash Espathra, Life Orb Latios, and Mega Slowbro.'
         ),
         'signature': (
             'Bronzong sets Stealth Rock and Reflect for Speed Boost Espathra and Life Orb Latios. A Dark type gives '
@@ -3195,8 +3176,8 @@ MILESTONE_DOSSIERS: dict[str, dict] = {
         'specialty': ['Poison'],
         'quote': '“Fwahahaha! Prepare to experience the despair of my Poison techniques and shadow traps!”',
         'bio': (
-            'Having passed Fuchsia City’s Gym to his daughter Janine, master shinobi Koga ascended to the Indigo Elite Four with lethal Poison-type discipline. '
-            'At Lv 87–89, his squad mixes Toxic/hazard pressure, blistering Speed, and brutal Steel-covered Poison attackers.'
+            'Koga is the second member of the Johto Elite Four (Lv 87–89). '
+            'His Poison team leads with Toxic Debris Glimmora and pairs entry hazards with Speed Boost Scolipede, Levitate Weezing, Pecharunt, Mega Beedrill, and Choice Band Crobat.'
         ),
         'signature': (
             'Koga’s team wears you down with poison and entry hazards. Bring a Steel type to take Poison attacks and keep '
@@ -3209,8 +3190,8 @@ MILESTONE_DOSSIERS: dict[str, dict] = {
         'specialty': ['Fighting'],
         'quote': '“Through rigorous training, people and Pokémon can become stronger without limit! Hoo hah!”',
         'bio': (
-            'A towering martial artist who trains alongside his Fighting-types in mountain wilderness, Bruno tests pure physical endurance at Lv 88–90. '
-            'Every bruiser on his team hits like a freight train and packs Rock/Dark/Ice coverage to punish frail Fairy, Psychic, and Flying counters.'
+            'Bruno is the third member of the Johto Elite Four (Lv 88–90). '
+            'His physical Fighting team packs Rock, Dark, and Ice coverage for Flying, Psychic, and Fairy counters, including Mega Lucario, Defiant Annihilape, Iron Hands, and Choice Band Machamp.'
         ),
         'signature': (
             'Bruno relies on physical attacks. Use Intimidate or Will-O-Wisp early. A bulky Fairy type can stay in '
@@ -3223,8 +3204,8 @@ MILESTONE_DOSSIERS: dict[str, dict] = {
         'specialty': ['Dark'],
         'quote': '“Strong Pokémon. Weak Pokémon. That is only the selfish perception of people. Truly skilled Trainers win with their favorites.”',
         'bio': (
-            'Beloved for her iconic philosophy of winning with the Pokémon you love, Karen is the final gatekeeper before Champion Lance at Lv 88–90. '
-            'Her Dark-type ensemble blends nasty status disruption, priority Sucker Punch, and ferocious Mega Dark sweepers.'
+            'Karen is the fourth member of the Johto Elite Four before Champion Lance (Lv 88–90). '
+            'Her Dark team opens with Prankster Dual-Screens Grimmsnarl and follows with Focus Sash Weavile, Honchkrow, Darkrai, Mega Houndoom, and Toxic Umbreon.'
         ),
         'signature': (
             'Use Fairy and Fighting moves against Karen’s Dark types. Keep enough HP to survive a priority hit and a way '
@@ -3237,20 +3218,20 @@ MILESTONE_DOSSIERS: dict[str, dict] = {
         'specialty': ['Dragon', 'Flying'],
         'quote': '“There is no need for words now—we will battle to determine who is the stronger of the two of us!”',
         'bio': (
-            'Born of Blackthorn’s Dragon clan, sworn protector of justice across Kanto and Johto, and victor alongside you against villain plots, Champion Lance '
-            'stands at the summit of Indigo Plateau at up to Lv 91. His iconic Dragon armada features Mega Gyarados, Spikes Garchomp, Baxcalibur, Choice Band Roaring Moon, Salamence, and Heavy-Duty Boots Multiscale Dragonite.'
+            'Lance is the Champion of Indigo Plateau, reaching up to Lv 91 under the Lv 90 cap. '
+            'His Dragon team fields Mega Gyarados, Focus Sash Spikes Garchomp, Baxcalibur, Choice Band Roaring Moon, Salamence, and Heavy-Duty Boots Multiscale Dragonite.'
         ),
-        'signature': 'Indigo Dragon Armada + Mega Gyarados & Boots Dragonite (Lv 91) — Stealth Rock chips Mega Gyarados and Baxcalibur; multi-hit Ice or priority breaks Dragonite’s Multiscale through Boots.',
+        'signature': 'Stealth Rock chips Mega Gyarados and Baxcalibur on entry. Because Dragonite holds Heavy-Duty Boots, use direct damage, multi-hit Ice moves, or priority to break Multiscale.',
     },
     'red': {
-        'epithet': 'Silent Legend of Mt. Silver',
-        'region': 'Mt. Silver · Blizzard-Swept Peak (Final Boss)',
+        'epithet': 'Mt. Silver Final Boss',
+        'region': 'Mt. Silver Peak (Final Boss)',
         'specialty': ['Champion', 'All-Type'],
         'quote': '“. . . . . .”',
         'bio': (
-            'Three years after toppling Team Rocket and conquering Kanto’s Pokémon League as a ten-year-old prodigy, Red ascended the frozen summit of Mt. Silver '
-            'to train in utter silence far above the world. At up to Lv 96—the pinnacle encounter of Boundless Black 2 Vol. II—his legendary Kanto dream team (Light Ball Pikachu, '
-            'Mewtwo, Snorlax, Venusaur, Blastoise, and Mega Charizard Y) demands every ounce of strategy you mastered across both regions.'
+            'Red waits at the summit of Mt. Silver after you defeat Champion Lance at Indigo Plateau. '
+            'His Lv 93–96 team is the final boss fight of Boundless Black 2 Vol. II: Snorlax, Chlorophyll Venusaur, '
+            'White Herb Shell Smash Blastoise, Expert Belt Mewtwo, Light Ball Pikachu, and Drought Mega Charizard Y.'
         ),
         'signature': (
             'Red’s ace reaches Lv 96 under the Lv 95 cap. Check which Pokémon can switch into Mega Charizard Y after it brings out the sun. '
@@ -3272,9 +3253,9 @@ KEY_ITEM_TIPS: dict[str, list[dict]] = {
             'title': 'Running Shoes, Town Map & National Pokédex',
             'giver': 'Mom & Hugh’s Sister (Outside Aspertia Pokémon Center, after Hugh #1)',
             'points': [
-                ('Running Shoes:', 'Given by Mom outside the Pokémon Center right after your battle with Hugh—hold **B** to sprint, or press **SELECT** in the overworld and flip **Auto Run: ON** so you run automatically everywhere!'),
-                ('Town Map:', 'Hugh’s Sister hands you **two Town Maps** right after Mom—open yours from **Bag → Key Items** (or register to **Y**), and deliver the spare copy to Hugh at Floccesy Ranch!'),
-                ('National Pokédex:', 'Unlocked alongside your Starter from Bianca with the **Habitat List**—check any route’s Habitat page to see which local species you have seen or caught.'),
+                ('Running Shoes:', 'Given by Mom outside the Pokémon Center after your battle with Hugh. Hold **B** to run, or press **SELECT** in the overworld and turn **Auto Run: ON**.'),
+                ('Town Map:', 'Hugh’s Sister gives you **two Town Maps** right after Mom. Open yours from **Bag → Key Items** (or register it to **Y**), and bring the spare copy to Hugh at Floccesy Ranch.'),
+                ('National Pokédex:', 'Received alongside your starter from Bianca with the **Habitat List**. Open any route’s Habitat page to see which local species you have seen or caught.'),
             ],
         },
         {
@@ -3284,9 +3265,9 @@ KEY_ITEM_TIPS: dict[str, list[dict]] = {
             'title': 'DexNav — Radar Hunting, Hidden Abilities & Egg Moves',
             'giver': 'Bianca (Right after her Route 19 catching lesson)',
             'points': [
-                ('Scan & Sneak:', 'Tap any Pokémon icon on the bottom screen to scan nearby grass, then walk slowly toward the rustling spot to trigger a special encounter!'),
-                ('Rare Bonuses:', 'DexNav encounters can roll **Hidden Abilities**, rare **Egg Moves**, boosted **IVs**, and **held items**—making it your best early team-building tool.'),
-                ('DexNav Shiny Chaining:', 'Every consecutive DexNav encounter increases your Shiny odds automatically—great for hunting high-IV Hidden Ability teammates!'),
+                ('Scan & Sneak:', 'Tap any Pokémon icon on the bottom screen to scan nearby grass, then walk slowly toward the rustling spot to start the encounter.'),
+                ('Rare Bonuses:', 'DexNav encounters can have **Hidden Abilities**, **Egg Moves**, higher **IVs**, and **held items**.'),
+                ('DexNav Shiny Chaining:', 'Consecutive DexNav encounters raise Shiny odds automatically, which helps when hunting Hidden Ability or high-IV Pokémon.'),
             ],
         },
         {
@@ -3296,8 +3277,8 @@ KEY_ITEM_TIPS: dict[str, list[dict]] = {
             'title': 'Medal Box — Tracking Achievements Across Unova',
             'giver': 'Mr. Medal (Floccesy Town Pokémon Center, after Floccesy Ranch & Alder’s House)',
             'points': [
-                ('Automatic Tracking:', 'Quietly tracks hundreds of milestones—catching streaks, type-specialist clears, exploration secrets, and battle feats.'),
-                ('Claim Your Medals:', 'Whenever you see **Mr. Medal** standing inside a Pokémon Center (or visit the **Medal Office** on Castelia Street in Chapter 3), speak with him to collect every Medal you’ve earned!'),
+                ('Automatic Tracking:', 'Tracks milestones automatically as you play, including catching streaks, type-specialist clears, and battle records.'),
+                ('Claim Your Medals:', 'Talk to **Mr. Medal** inside any Pokémon Center (or visit the **Medal Office** on Castelia Street in Chapter 3) to collect the Medals you have earned.'),
             ],
         },
         {
@@ -3307,7 +3288,7 @@ KEY_ITEM_TIPS: dict[str, list[dict]] = {
             'title': 'C-Gear — Bottom-Screen Hub',
             'giver': 'Bianca (Outside Aspertia Trainers’ School after Badge #1)',
             'points': [
-                ('Optional Display:', 'Lives on the bottom screen for wireless status and menus—tap its **Power** icon anytime to switch it OFF if you prefer a clean bottom screen while playing.'),
+                ('Optional Display:', 'Appears on the bottom screen for wireless features and menus. Tap its **Power** icon to turn it off if you want a plain bottom screen.'),
             ],
         },
     ],
@@ -3317,9 +3298,9 @@ KEY_ITEM_TIPS: dict[str, list[dict]] = {
             'icon': 'Bicycle', 'fallback': '🚲',
             'badge': 'KEY ITEM UNLOCKED · CASTELIA WATERFRONT',
             'title': 'Bicycle — Instant 2× Speed & Fast Egg Hatching',
-            'giver': 'South Waterfront Harlequin (Right as you arrive in Castelia City!)',
+            'giver': 'South Waterfront Harlequin (On arrival in Castelia City)',
             'points': [
-                ('Register to Y Immediately:', 'Open **Bag → Key Items**, tick **Register** on the Bicycle, and press **Y** anytime to hop on instantly—doubles travel speed and halves Egg hatch steps!'),
+                ('Register to Y:', 'Open **Bag → Key Items**, check **Register** on the Bicycle, and press **Y** to mount right away. It doubles travel speed and helps hatch Eggs faster.'),
             ],
         },
         {
@@ -3327,9 +3308,9 @@ KEY_ITEM_TIPS: dict[str, list[dict]] = {
             'icon': 'Exp. Share', 'fallback': '✨',
             'badge': 'ITEM UNLOCKED · CASTELIA BATTLE COMPANY',
             'title': 'Exp. Share — Safe Team Leveling',
-            'giver': 'Battle Company President (After clearing 47F & 55F above!)',
+            'giver': 'Battle Company President (After clearing 47F & 55F)',
             'points': [
-                ('Level New Teammates Safely:', 'Give **Exp. Share** to a newly caught or under-leveled Pokémon so it earns EXP from every battle without ever needing to switch in.'),
+                ('Level New Teammates Safely:', 'Give **Exp. Share** to a newly caught or underleveled Pokémon so it gains EXP from battles without switching in.'),
             ],
         },
     ],
@@ -3341,8 +3322,8 @@ KEY_ITEM_TIPS: dict[str, list[dict]] = {
             'title': 'Dowsing Machine — Finding Invisible Hidden Items',
             'giver': 'Bianca (Castelia → Route 4 Gate)',
             'points': [
-                ('Register to Y:', 'Keep the Dowsing Machine on your **Y** quick-menu! While active on the bottom screen, glowing radar arrows point straight toward hidden treasures.'),
-                ('Match the Map Pins:', 'Every **✦ Hidden Item** (blue `H` pin) on this guide’s 3D maps can now be swept—watch for hidden **Evolution Stones**, **Heart Scales**, and **Battle Items**!'),
+                ('Register to Y:', 'Keep the Dowsing Machine on your **Y** shortcut menu. While active on the bottom screen, radar arrows point toward nearby hidden items.'),
+                ('Match the Map Pins:', 'You can now collect every **✦ Hidden Item** (blue `H` pin) on this guide’s 3D maps, including hidden **Evolution Stones**, **Heart Scales**, and **Battle Items**.'),
             ],
         },
         {
@@ -3350,10 +3331,10 @@ KEY_ITEM_TIPS: dict[str, list[dict]] = {
             'icon': 'Scizorite', 'fallback': '💎',
             'badge': 'KEY STONE UNLOCKED · AFTER COLRESS (ROUTE 4)',
             'title': 'Mega Evolution — How to Mega Evolve in Battle',
-            'giver': 'Colress (Route 4, right after defeating his Lv 26 First Test!)',
+            'giver': 'Colress (Route 4, after his Lv 26 battle)',
             'points': [
-                ('Key Stone + Mega Stone:', 'Burgh gave you your first Mega Stone (**Scizorite**) after Badge #3, and **Colress** now hands you the **Key Stone**—officially unlocking Mega Evolution!'),
-                ('Equip & Transform:', 'Give a matching **Mega Stone** to its Pokémon as a held item. In battle, tap the **Mega Evolution** icon on the Fight screen before picking your move—your Pokémon transforms mid-turn with boosted stats and a new Ability (one Mega Evolution per battle).'),
+                ('Key Stone + Mega Stone:', 'Burgh gives you your first Mega Stone (**Scizorite**) after Badge #3, and **Colress** gives you the **Key Stone** here to enable Mega Evolution.'),
+                ('Equip & Transform:', 'Give a matching **Mega Stone** to its Pokémon as a held item. In battle, tap the **Mega Evolution** button on the Fight screen before choosing your move. Your Pokémon transforms for the rest of the battle with higher stats and its Mega Ability (one Mega Evolution per battle).'),
             ],
         },
     ],
@@ -3365,8 +3346,8 @@ KEY_ITEM_TIPS: dict[str, list[dict]] = {
             'title': 'HM03 Surf — Water Exploration & Backtracking',
             'giver': 'Cheren (Route 6 Entrance)',
             'points': [
-                ('Instant Water Access:', 'Walk up to any shoreline and press **A** to cross rivers, lakes, and coastal routes—unlocking Surf-only wild spawns like **Mudkip** right here on Route 6!'),
-                ('Unlock Earlier Treasures:', 'Surf immediately opens hidden items on Routes 19, 20, Virbank, Castelia Sewers, and Relic Passage (tracked in the **Backtracking Sweep** section after Chapter 9).'),
+                ('Water Access:', 'Face any water edge and press **A** to cross rivers, lakes, and coastal routes, including Surf-only spawns like **Mudkip** on Route 6.'),
+                ('Earlier Items:', 'Surf also opens hidden items on Routes 19 and 20, Virbank, Castelia Sewers, and Relic Passage. They are listed together in the **Backtracking Sweep** section after Chapter 9.'),
             ],
         },
     ],
@@ -3378,7 +3359,7 @@ KEY_ITEM_TIPS: dict[str, list[dict]] = {
             'title': 'Lunar Wing — Summoning Cresselia',
             'giver': 'Strange House (East of Lentimas Town)',
             'points': [
-                ('Hold Onto It:', 'The Strange House puzzle rewards the **Lunar Wing**—keep it in your Key Items pocket until Postgame (Chapter 10), then walk onto **Marvelous Bridge** to encounter Static **Cresselia (Lv 75)**!'),
+                ('Keep for Postgame:', 'The Strange House puzzle awards the **Lunar Wing**. Keep it in your Key Items pocket until Chapter 10, then walk onto **Marvelous Bridge** to encounter **Cresselia (Lv 75)**.'),
             ],
         },
     ],
@@ -3388,9 +3369,9 @@ KEY_ITEM_TIPS: dict[str, list[dict]] = {
             'icon': 'Colress MCHN', 'fallback': '⚙️',
             'badge': 'KEY ITEM UNLOCKED · ROUTE 22',
             'title': 'Colress Machine — Waking Sleeping Crustle',
-            'giver': 'Colress (Route 22, right after defeating Marlon)',
+            'giver': 'Colress (Route 22, after defeating Marlon)',
             'points': [
-                ('Open the Frigate Cove:', 'Bring the Colress Machine down into **Seaside Cave B1F** and use it on the sleeping **Crustle** blocking the tunnel—it clears the path straight to the moored **Plasma Frigate**!'),
+                ('Open the Frigate Cove:', 'Take the Colress Machine into **Seaside Cave B1F** and use it on the sleeping **Crustle** blocking the tunnel to reach the moored **Plasma Frigate**.'),
             ],
         },
     ],
@@ -3402,8 +3383,8 @@ KEY_ITEM_TIPS: dict[str, list[dict]] = {
             'title': 'Super Rod & Old Sea Map',
             'giver': 'Cedric Juniper (Juniper’s Lab) & N (Hero’s Homecoming, Nuvema Town)',
             'points': [
-                ('Super Rod:', 'Register to **Y** to fish rare aquatic Pokémon across every Unova and Johto shoreline (see the **HM & Rod Backtracking Sweep**!).'),
-                ('Old Sea Map:', 'Show N’s **Old Sea Map** to the sailor at **Castelia City’s Liberty Pier** to sail to **Faraway Island** and confront **Mew (Lv 100)**!'),
+                ('Super Rod:', 'Register to **Y** to fish across Unova and Johto shorelines (see the **HM & Rod Backtracking Sweep**).'),
+                ('Old Sea Map:', 'Show N’s **Old Sea Map** to the sailor at **Castelia City’s Liberty Pier** to sail to **Faraway Island** and encounter **Mew (Lv 100)**.'),
             ],
         },
         {
@@ -3411,9 +3392,9 @@ KEY_ITEM_TIPS: dict[str, list[dict]] = {
             'icon': "Oak's Letter", 'fallback': '✉️',
             'badge': 'POSTGAME KEY ITEM · ASPERTIA LOOKOUT',
             'title': 'Oak’s Letter — Sailing to Flower Paradise (Shaymin)',
-            'giver': 'Professor Oak (Aspertia City Lookout — spawns after Champion)',
+            'giver': 'Professor Oak (Aspertia City Lookout, after the Hall of Fame)',
             'points': [
-                ('Mythical Island Pass:', 'Speak with **Professor Oak** atop Aspertia City Lookout after entering the Hall of Fame to receive **Oak’s Letter**, then show it to the **Castelia Liberty Pier** sailor to sail to **Flower Paradise** for **Shaymin (Lv 66)**!'),
+                ('Island Pass:', 'Talk to **Professor Oak** at Aspertia City Lookout after entering the Hall of Fame for **Oak’s Letter**, then show it to the **Castelia Liberty Pier** sailor to reach **Flower Paradise** and encounter **Shaymin (Lv 66)**.'),
             ],
         },
     ],

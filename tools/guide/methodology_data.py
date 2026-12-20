@@ -357,7 +357,7 @@ def build(refresh_base=False):
         ],
     )
 
-    return dict(enhanced=enhanced, redux=species_sample(base['species'], 'Vol. II', redux_species()), routes=routes, bosses=bosses, groups=groups, gyms=gyms[::-1], seasons=seasons, examples=examples,
+    return dict(vol1=enhanced, vol2=species_sample(base['species'], 'Vol. II', redux_species()), routes=routes, bosses=bosses, groups=groups, gyms=gyms[::-1], seasons=seasons, examples=examples,
                 changes=changes, learn=counts, moves=len(moves), species=len(species['species']),
                 evolutions=len(species['evolutions']), locations=len(enc_locs),
                 shops=len(read('economy_marts')['marts']), trades=len(read('trades_gifts')['trades']),

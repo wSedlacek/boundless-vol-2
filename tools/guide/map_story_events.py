@@ -125,7 +125,7 @@ MAP_EVENT_SPECS: dict[int, list[dict]] = {
             'beat': {
                 'ch': 'ch-1', 'placement': 'area', 'zid': 446, 'order': 10,
                 'badge': 'ROADBLOCK · ROUTE 20 WEST', 'title': 'Hiker Jerome Blocks the Eastern Bridge',
-                'body': 'A towering **Hiker (Jerome)** stands on the eastern ridge of **Route 20**, refusing to let any Trainer cross toward Virbank City until they prove themselves by winning **Cheren’s Basic Badge** at Aspertia City Gym. Head north into **Floccesy Ranch** instead.',
+                'body': '**Hiker Jerome** stands on the eastern ridge of **Route 20** and blocks the bridge to Virbank City until you win **Cheren’s Basic Badge** at Aspertia City Gym. Head north into **Floccesy Ranch** instead.',
                 'reward': '🔒 Unlocks After: Basic Badge (Ch. 2)',
             },
         },
@@ -144,7 +144,7 @@ MAP_EVENT_SPECS: dict[int, list[dict]] = {
             'beat': {
                 'ch': 'ch-1', 'placement': 'area', 'zid': 445, 'order': 15,
                 'badge': 'STORY EVENT · FLOCCESY RANCH', 'title': 'Searching the Woods & Hugh’s Parlyz Heal',
-                'body': 'After your rival battle, the **Ranch Owners** ask you and **Hugh** to help track down their missing **Herdier**. Deeper in the northern pasture, Hugh shares a **Parlyz Heal** with you right as a frantic bark echoes from the wooded clearing to the northeast.',
+                'body': 'After your rival battle, the **Ranch Owners** ask you and **Hugh** to help look for their missing **Herdier**. Deeper in the northern pasture, Hugh gives you a **Parlyz Heal** just as Herdier barks from the northeast clearing.',
                 'reward': '🎁 Gift: Parlyz Heal',
             },
         },
@@ -155,18 +155,18 @@ MAP_EVENT_SPECS: dict[int, list[dict]] = {
             'beat': {
                 'ch': 'ch-1', 'placement': 'area', 'zid': 445, 'order': 18,
                 'badge': 'STORY EVENT · FLOCCESY RANCH', 'title': 'Confronting the Team Plasma Grunt & Rescuing Herdier',
-                'body': 'In the northeast clearing of **Floccesy Ranch**, you catch a **Neo Team Plasma Grunt** trying to steal the Ranch Owner’s **Herdier**. Rattled by Hugh’s fury and Herdier’s barking, the grunt flings **TM21 Frustration** at you and flees—your first brush with Team Plasma’s resurgence.',
+                'body': 'In the northeast clearing of **Floccesy Ranch**, you find a **Neo Team Plasma Grunt** trying to take the Ranch Owner’s **Herdier**. The grunt tosses **TM21 Frustration** at you and runs off.',
                 'reward': '🎁 Reward: TM21 Frustration',
             },
         },
         {
             'match': ('Healer', 'found Herdier'),
             'label': 'Ranch Entrance Full Party Healer',
-            'sub': 'Talk to the Ranch Owner’s wife right after your Hugh battle—and permanently after the rescue—for free full HP & PP heals.',
+            'sub': 'Talk to the Ranch Owner’s wife after your Hugh battle (and again after the rescue) for free full HP and PP heals.',
             'beat': {
                 'ch': 'ch-1', 'placement': 'area', 'zid': 445, 'order': 25,
                 'badge': 'HEALING SERVICE · FLOCCESY RANCH', 'title': 'Free Full Party Healer',
-                'body': 'The **Ranch Owner’s wife** by the southern gate heals your full party for free immediately after your **Hugh** battle and stays available permanently after you rescue **Herdier** (just talk to her once more after her one-time congratulations line)—making **Floccesy Ranch** an effortless grinding spot for **Riolu**, **Mareep**, and **Azurill** before Cheren.',
+                'body': 'The **Ranch Owner’s wife** by the southern gate heals your party for free right after your **Hugh** battle and stays available after you rescue **Herdier** (talk to her a second time after her thank-you dialogue). That makes **Floccesy Ranch** a convenient spot to train **Riolu**, **Mareep**, and **Azurill** before Cheren.',
                 'reward': '💚 Service: Unlimited Free Healing',
             },
         },
@@ -195,7 +195,7 @@ MAP_EVENT_SPECS: dict[int, list[dict]] = {
             'beat': {
                 'ch': 'ch-2', 'placement': 'area', 'zid': 44602, 'order': 20,
                 'badge': 'STORY EVENT · ROUTE 20 EAST', 'title': 'Cheren’s Dark Grass Tutorial & Pecha Berries',
-                'body': 'Halfway across **Route 20 East**, **Cheren** meets up with you and **Hugh** beside the dark grass patch. He explains that dark grass can trigger wild Double Battles against higher-level Pokémon and hands you **Pecha Berries**—essential cure items ahead of **Roxie’s Poison Gym**.',
+                'body': 'Halfway across **Route 20 East**, **Cheren** meets you and **Hugh** beside the dark grass. He explains that dark grass can start wild Double Battles against higher-level Pokémon and gives you **Pecha Berries** to cure poison in **Roxie’s Gym**.',
                 'reward': '🎁 Gift: Pecha Berries (Poison Cure)',
             },
         },
@@ -224,7 +224,7 @@ MAP_EVENT_SPECS: dict[int, list[dict]] = {
             'beat': {
                 'ch': 'ch-2', 'placement': 'area', 'zid': 448, 'order': 10,
                 'badge': 'STORY EVENT · VIRBANK CITY', 'title': 'Roxie & Her Captain Father Argue',
-                'body': 'In central **Virbank City**, you stumble onto Gym Leader **Roxie** arguing with her father, the Castelia ferry captain, who is determined to chase movie stardom at **Pokéstar Studios** instead of sailing his ship. Exasperated, Roxie storms off to her underground **Virbank Gym** while her dad heads north for auditions.',
+                'body': 'In central **Virbank City**, Gym Leader **Roxie** argues with her father, the Castelia ferry captain, who wants to audition at **Pokéstar Studios** instead of running the ferry. Roxie leaves for her underground **Virbank Gym** while her dad heads north to the studio.',
                 'reward': '🧭 Next: Train at Virbank Complex → Virbank Gym',
             },
         },
@@ -278,7 +278,7 @@ MAP_EVENT_SPECS: dict[int, list[dict]] = {
             'beat': {
                 'ch': 'ch-3', 'placement': 'area', 'zid': 495, 'order': 8,
                 'badge': 'ROADBLOCK · CASTELIA SEWERS', 'title': 'Castelia Park Stairs Blocked Until Team Plasma Is Cleared',
-                'body': 'While **Hugh** is paired with you as your tag healer inside **Castelia Sewers**, a researcher blocks the northeastern staircase up to **Castelia Park**. Defeat the **Neo Team Plasma Grunts** at `E2` first—the NPC immediately steps aside so you can catch early **Eevee**, **Skitty**, and **Cottonee** before Burgh.',
+                'body': 'While **Hugh** is traveling with you as your tag healer inside **Castelia Sewers**, a researcher blocks the northeast stairs up to **Castelia Park**. Beat the **Neo Team Plasma Grunts** at `E2` first; the NPC then moves aside so you can catch **Eevee**, **Skitty**, and **Cottonee** before Burgh.',
                 'reward': '🔓 Clears Immediately After: Sewer Team Plasma Battle',
             },
         },
@@ -309,12 +309,12 @@ MAP_EVENT_SPECS: dict[int, list[dict]] = {
     62: [
         {
             'match': ('Pop Star Costume', 'Wait up'),
-            'label': 'Hoenn Visitor May — Free Pop Star Costume!',
+            'label': 'Hoenn Visitor May — Free Pop Star Costume',
             'sub': 'May from Littleroot Town gifts the Pop Star Costume for Cosplay Pikachu.',
             'beat': {
                 'ch': 'ch-4', 'placement': 'area', 'zid': 62, 'order': 15,
                 'badge': 'HOENN CAMEO · NIMBASA CITY', 'title': 'May’s Gift — Pop Star Costume for Cosplay Pikachu',
-                'body': 'Outside the **Pokémon Musical** in northern **Nimbasa City**, **May** from Littleroot Town (in Unova doing fieldwork for Professor Birch) runs up and hands you the **Pop Star Costume**. Use it from your Bag on your **Gift Partner/Cosplay Pikachu** (from Pokéstar Studios) to unlock its Electric/Fairy form and **Draining Kiss**!',
+                'body': 'Outside the **Pokémon Musical** in northern **Nimbasa City**, **May** from Littleroot Town gives you the **Pop Star Costume**. Use it from your Bag on your **Gift Partner/Cosplay Pikachu** (from Pokéstar Studios) to switch it to its Electric/Fairy form with **Draining Kiss**.',
                 'reward': '🎁 Gift: Pop Star Costume',
             },
         },
@@ -362,7 +362,7 @@ MAP_EVENT_SPECS: dict[int, list[dict]] = {
             'beat': {
                 'ch': 'ch-5', 'placement': 'area', 'zid': 329, 'order': 75,
                 'badge': 'STORY EVENT · ROUTE 5', 'title': 'Bianca Introduces Hidden Grottos & Gifts HM02 Fly',
-                'body': 'Near the northeastern trees of **Route 5**, **Bianca** flags you down, hands you **HM02 Fly** (usable immediately once you earn Clay’s Quake Badge), and walks you into your very first **Hidden Grotto**—introducing the recurring Hidden Ability Pokémon & rare item spots scattered across Unova.',
+                'body': 'Near the northeast trees of **Route 5**, **Bianca** gives you **HM02 Fly** (usable once you earn Clay’s Quake Badge) and shows you your first **Hidden Grotto**, where Hidden Ability Pokémon and rare items regenerate across Unova.',
                 'reward': '🎁 Gift: HM02 Fly · Unlocks Hidden Grottos',
             },
         },
@@ -386,7 +386,7 @@ MAP_EVENT_SPECS: dict[int, list[dict]] = {
             'beat': {
                 'ch': 'ch-5', 'placement': 'area', 'zid': 96, 'order': 8,
                 'badge': 'ROADBLOCK · DRIFTVEIL CITY', 'title': 'Clay’s Twist Mountain Tunnel Under Construction',
-                'body': 'At the northern excavation site of **Driftveil City**, miners explain that **Clay’s** shortcut tunnel into **Twist Mountain** is still being blasted out—it opens in **Chapter 10 (Postgame)** as **Clay Tunnel**, leading to Regirock/Regice/Registeel and Cyrus.',
+                'body': 'At the northern excavation site of **Driftveil City**, miners explain that **Clay’s** shortcut into **Twist Mountain** is still closed. It opens in **Chapter 10 (Postgame)** as **Clay Tunnel**, leading to Regirock, Regice, Registeel, and Cyrus.',
                 'reward': '🔒 Unlocks In: Chapter 10 (Postgame)',
             },
         },
@@ -403,7 +403,7 @@ MAP_EVENT_SPECS: dict[int, list[dict]] = {
             'beat': {
                 'ch': 'ch-5', 'placement': 'area', 'zid': 96, 'order': 30,
                 'badge': 'OPTIONAL EVENT BATTLE · DRIFTVEIL CITY', 'title': 'Heartbreaker Charles — Driftveil Market Challenge',
-                'body': 'Near **Driftveil Market**, **Motorcyclist Charles** awaits for a second multi-format showdown with his **Sigilyph**, **Skuntank**, and **Grovyle**—great extra EXP right before challenging Clay.',
+                'body': 'Near **Driftveil Market**, **Motorcyclist Charles** offers a second multi-format battle with **Sigilyph**, **Skuntank**, and **Grovyle**. Good optional EXP before Clay.',
                 'tids': [366],
             },
         },
@@ -420,19 +420,19 @@ MAP_EVENT_SPECS: dict[int, list[dict]] = {
             'beat': {
                 'ch': 'ch-6', 'placement': 'area', 'zid': 195, 'order': 10,
                 'badge': 'STORY EVENT · CHARGESTONE CAVE 1F', 'title': 'Bianca Explains the Floating Magnetic Stones',
-                'body': 'Just past the entrance to **Chargestone Cave (1F)**, **Bianca** demonstrates how pushing the small electrically charged boulders shifts them toward larger magnetic rocks to clear narrow bridges—before heading deeper to conduct her research.',
+                'body': 'Past the entrance to **Chargestone Cave (1F)**, **Bianca** shows how pushing the small floating stones slides them toward larger magnetic boulders to clear paths, then heads deeper into the cave.',
             },
         },
     ],
     107: [
         {
             'match': ('Master Ball', 'Hi there'),
-            'label': 'Professor Juniper Gifts the Master Ball!',
+            'label': 'Professor Juniper Gifts the Master Ball',
             'sub': 'Prof. Juniper meets you on Mistralton Runway, checks your Pokédex, and awards a Master Ball.',
             'beat': {
                 'ch': 'ch-6', 'placement': 'area', 'zid': 107, 'order': 10,
-                'badge': 'STORY EVENT · MISTRALTON CITY', 'title': 'Professor Juniper’s Evaluation — Free Master Ball!',
-                'body': 'Stepping onto **Mistralton City’s** runway, **Professor Juniper** greets you in person for the first time, evaluates your Pokédex progress, and rewards you with a **Master Ball** (100% catch rate on any wild Pokémon—save it for a roaming or high-level Legendary!).',
+                'badge': 'STORY EVENT · MISTRALTON CITY', 'title': 'Professor Juniper’s Evaluation — Free Master Ball',
+                'body': 'On **Mistralton City’s** runway, **Professor Juniper** checks your Pokédex progress and gives you a **Master Ball** (100% catch rate on any wild Pokémon; worth saving for a high-level Legendary).',
                 'reward': '🎁 Gift: Master Ball',
             },
         },
@@ -464,11 +464,11 @@ MAP_EVENT_SPECS: dict[int, list[dict]] = {
         {
             'match': ('Nursery Aide Ilse', ''),
             'label': 'Event Battle: Nursery Aide Ilse (Mega Kangaskhan)',
-            'sub': 'High-level optional Lv 49 Mega Kangaskhan challenge on Celestial Tower 2F!',
+            'sub': 'High-level optional Lv 49 Mega Kangaskhan battle on Celestial Tower 2F.',
             'beat': {
                 'ch': 'ch-6', 'placement': 'area', 'zid': 339, 'order': 20,
-                'badge': 'OPTIONAL MINI-BOSS · CELESTIAL TOWER 2F', 'title': '⚠️ Nursery Aide Ilse — Lv 49 Mega Kangaskhan!',
-                'body': 'Watch out on **Celestial Tower 2F**: **Nursery Aide Ilse** fields a brutal Lv 48–49 Normal-type squad anchored by **Mega Kangaskhan**—well above Ch. 6’s level cap! Skip her on your first climb and return in **Chapter 7–8** once your squad is ready.',
+                'badge': 'OPTIONAL MINI-BOSS · CELESTIAL TOWER 2F', 'title': '⚠️ Nursery Aide Ilse — Lv 49 Mega Kangaskhan',
+                'body': 'Watch out on **Celestial Tower 2F**: **Nursery Aide Ilse** uses a Lv 48–49 Normal-type team led by **Mega Kangaskhan**, well above Chapter 6’s level cap. Skip her on your first climb and come back in **Chapter 7 or 8**.',
                 'tids': [458],
             },
         },
@@ -484,8 +484,8 @@ MAP_EVENT_SPECS: dict[int, list[dict]] = {
             'sub': 'Johto Champion Ethan plays the Poké Flute channel to wake Snorlax, dropping Snorlaxite G.',
             'beat': {
                 'ch': 'ch-7', 'placement': 'area', 'zid': 461, 'order': 10,
-                'badge': 'JOHTO CAMEO · REVERSAL MOUNTAIN OUTER', 'title': 'Ethan’s Poké Flute Awakens Snorlax — Snorlaxite G!',
-                'body': 'A giant **Snorlax** blocks the rim of **Reversal Mountain (Outer)**. **Ethan** from New Bark Town stops by, tunes his **Pokégear** to the **Poké Flute** radio channel to rouse it into battle, and once you defeat or catch Snorlax, you discover a **Snorlaxite G** left behind where it slept!',
+                'badge': 'JOHTO CAMEO · REVERSAL MOUNTAIN OUTER', 'title': 'Ethan’s Poké Flute Wakes Snorlax — Snorlaxite G',
+                'body': 'A sleeping **Snorlax** blocks the rim of **Reversal Mountain (Outer)**. **Ethan** from New Bark Town tunes his **Pokégear** to the **Poké Flute** channel to wake it. Defeat or catch Snorlax to pick up **Snorlaxite G** where it was sleeping.',
                 'reward': '💎 Reward: Snorlaxite G',
             },
         },
@@ -548,7 +548,7 @@ MAP_EVENT_SPECS: dict[int, list[dict]] = {
             'beat': {
                 'ch': 'ch-7', 'placement': 'post_gym', 'zid': 120, 'after_stage': '7.4', 'order': 5,
                 'badge': 'POST-GYM CLIMAX · OPELUCID CITY', 'title': 'Drayden’s Lore & The Freezing of Opelucid City',
-                'body': 'After you earn the **Legend Badge**, **Drayden** invites you to his house to reveal the truth of **Kyurem** and the **DNA Splicers**. Mid-conversation, a thunderous roar shakes the city—**Neo Team Plasma’s flying Plasma Frigate** opens fire with its freeze cannon, encasing all of **Opelucid City** in solid ice!',
+                'body': 'After you win the **Legend Badge**, **Drayden** invites you to his house to explain **Kyurem** and the **DNA Splicers**. During the conversation, **Neo Team Plasma’s Plasma Frigate** arrives overhead and fires its freeze cannon, covering **Opelucid City** in ice.',
                 'reward': '❄️ Crisis Begins: Drive Team Plasma Out of Opelucid',
             },
         },
@@ -606,7 +606,7 @@ MAP_EVENT_SPECS: dict[int, list[dict]] = {
             'beat': {
                 'ch': 'ch-8', 'placement': 'area', 'zid': 474, 'order': 10,
                 'badge': 'POST-GYM STORY EVENT · ROUTE 22', 'title': 'Terrakion Appears & Colress Gifts the Colress Machine',
-                'body': 'Leaving **Humilau City** after winning **Marlon’s Wave Badge**, you encounter the legendary **Terrakion** on **Route 22**. **Colress** arrives to analyze its aura and hands you the **Colress MCHN**—use it to wake the sleeping **Crustle** blocking the northern tunnel inside **Seaside Cave** so you can board the Plasma Frigate!',
+                'body': 'Leaving **Humilau City** after winning **Marlon’s Wave Badge**, you meet **Terrakion** on **Route 22**. **Colress** arrives and gives you the **Colress MCHN**. Use it on the sleeping **Crustle** blocking the northern tunnel in **Seaside Cave** to reach the Plasma Frigate.',
                 'reward': '🎁 Key Item: Colress MCHN (Clears Seaside Cave)',
             },
         },
@@ -629,8 +629,8 @@ MAP_EVENT_SPECS: dict[int, list[dict]] = {
             'sub': 'International Police agent Looker greets you at the stairs down to B1F.',
             'beat': {
                 'ch': 'ch-8', 'placement': 'area', 'zid': 515, 'order': 20,
-                'badge': 'STORY EVENT · SEASIDE CAVE 1F', 'title': 'Looker’s Recon — Down to the Plasma Frigate!',
-                'body': 'After waking the Crustle with the **Colress MCHN**, International Police agent **Looker** intercepts you right beside the stairs down to **Seaside Cave (B1F)**, confirming that **Team Plasma’s Grunts** fled below to their docked airship—and heroically insisting *you* go in first.',
+                'badge': 'STORY EVENT · SEASIDE CAVE 1F', 'title': 'Looker’s Recon — Down to the Plasma Frigate',
+                'body': 'After waking the Crustle with the **Colress MCHN**, International Police agent **Looker** stops you by the stairs to **Seaside Cave (B1F)**. He confirms that **Team Plasma** retreated to the docked ship below and sends you down first.',
                 'reward': '🧭 Next: Board the Plasma Frigate in Seaside Cave B1F',
             },
         },
@@ -647,7 +647,7 @@ MAP_EVENT_SPECS: dict[int, list[dict]] = {
             'beat': {
                 'ch': 'ch-9', 'placement': 'area', 'zid': 47502, 'order': 10,
                 'badge': 'LEGENDARY TRIGGER · ROUTE 23 NORTH', 'title': 'Mysterious Presence — Summoning Static Azelf',
-                'body': 'Once you have entered **Cave of Being** (Route 20, via Surf) and released the Lake Guardians across Unova, inspecting this highland cliff tile on **Route 23 — North** summons **Azelf** for a static Legendary encounter. Bring **False Swipe**, status, and **Dusk/Ultra Balls**!',
+                'body': 'Once you have entered **Cave of Being** (Route 20, via Surf) to release the Lake Guardians, inspect this cliff tile on **Route 23 — North** to start the static encounter with **Azelf**. Bring **False Swipe**, status, and **Dusk or Ultra Balls**.',
                 'reward': '⭐ Unlocks Static Encounter: Azelf',
             },
         },
@@ -659,23 +659,23 @@ MAP_EVENT_SPECS: dict[int, list[dict]] = {
     26302: [
         {
             'match': ('Story Event', 'Lunar Wing'),
-            'label': 'Hold Up Lunar Wing — Static Cresselia!',
-            'sub': 'With the Lunar Wing from Strange House, hold it aloft here to summon Cresselia.',
+            'label': 'Hold Up Lunar Wing — Static Cresselia',
+            'sub': 'With the Lunar Wing from Strange House, inspect this spot to summon Cresselia.',
             'beat': {
                 'ch': 'ch-10', 'placement': 'area', 'zid': 26302, 'order': 10,
-                'badge': 'LEGENDARY TRIGGER · MARVELOUS BRIDGE', 'title': 'Holding Up the Lunar Wing — Summoning Cresselia',
-                'body': 'Bringing the **Lunar Wing** retrieved from the **Strange House** (Ch. 7) onto **Marvelous Bridge — East** causes it to gleam brightly. Hold it aloft to descend **Cresselia** onto the bridge for a static Legendary battle!',
+                'badge': 'LEGENDARY TRIGGER · MARVELOUS BRIDGE', 'title': 'Using the Lunar Wing — Summoning Cresselia',
+                'body': 'Bring the **Lunar Wing** from the **Strange House** (Ch. 7) onto **Marvelous Bridge — East** and use it here to summon **Cresselia** for a static Legendary encounter.',
                 'reward': '⭐ Unlocks Static Encounter: Cresselia',
             },
         },
         {
             'match': ('Story Event', 'did she just disappear'),
             'label': 'The Phantom Girl of Marvelous Bridge',
-            'sub': 'Mysterious ghost girl cameo on the eastern span (connected to Strange House).',
+            'sub': 'Optional ghost girl cutscene on the eastern span, tied to the Strange House.',
             'beat': {
                 'ch': 'ch-10', 'placement': 'area', 'zid': 26302, 'order': 20,
                 'badge': 'EASTER EGG CUTSCENE · MARVELOUS BRIDGE', 'title': 'The Phantom Girl of Marvelous Bridge',
-                'body': 'Walking across the eastern span of **Marvelous Bridge**, a quiet girl standing near the railing vanishes into thin air before a startled bystander—an eerie tie-in to the **Strange House** ghost who left behind the **Lunar Wing**.',
+                'body': 'On the eastern span of **Marvelous Bridge**, a girl by the railing disappears in front of a bystander, tying back to the **Strange House** ghost who left the **Lunar Wing**.',
             },
         },
     ],
@@ -683,11 +683,11 @@ MAP_EVENT_SPECS: dict[int, list[dict]] = {
         {
             'match': ('Reveal Glass', 'Hmm'),
             'label': 'Abundant Shrine — Landorus & Reveal Glass',
-            'sub': 'Bring Landorus here to learn the Therian Forme legend and receive the Reveal Glass.',
+            'sub': 'Bring Landorus here to receive the Reveal Glass.',
             'beat': {
                 'ch': 'ch-10', 'placement': 'area', 'zid': 376, 'order': 10,
                 'badge': 'STORY EVENT · ABUNDANT SHRINE', 'title': 'The Shrine of Landorus — Receiving the Reveal Glass',
-                'body': 'Bringing **Landorus** to the **Abundant Shrine** triggers an elder’s tale of how Landorus calmed the Therian Forme rampage of Tornadus and Thundurus—and rewards you with the **Reveal Glass** to freely switch the Forces of Nature between Incarnate and Therian Formes!',
+                'body': 'Bring **Landorus** to the **Abundant Shrine** to hear the story of how it calmed Tornadus and Thundurus and receive the **Reveal Glass**, which switches the Forces of Nature between Incarnate and Therian Formes.',
                 'reward': '🎁 Key Item: Reveal Glass',
             },
         },
@@ -704,7 +704,7 @@ MAP_EVENT_SPECS: dict[int, list[dict]] = {
         {
             'match': ('Story Event', 'Musharna'),
             'label': 'Team Skull & Guzma Ambush Musharna (Dreamyard)',
-            'sub': 'Big bad Guzma & Plumeria harass Musharna for Dream Mist—triggering the Dreamyard showdown.',
+            'sub': 'Guzma and Plumeria confront Musharna for Dream Mist, starting the Dreamyard battle.',
             'link_to': 'mb-tr-844',
         },
     ],
@@ -716,7 +716,7 @@ MAP_EVENT_SPECS: dict[int, list[dict]] = {
             'beat': {
                 'ch': 'ch-10', 'placement': 'area', 'zid': 321, 'order': 10,
                 'badge': 'STORY EVENT · ROUTE 3', 'title': 'Team Skull Seals Route 3 — Hunting the Girl with the Bag',
-                'body': 'Two **Team Skull Grunts** block the western road on **Route 3**, boasting that “the Aether lady” is paying top dollar for what’s inside **Lillie’s bag** and warning you to stay out of **Wellspring Cave**—where their crew has Lillie cornered right now!',
+                'body': 'Two **Team Skull Grunts** block the western road on **Route 3** and let slip that they are after what is in **Lillie’s bag** inside **Wellspring Cave**. Head into the cave to help her.',
                 'reward': '🧭 Next: Rescue Lillie in Wellspring Cave',
             },
         },
@@ -728,8 +728,8 @@ MAP_EVENT_SPECS: dict[int, list[dict]] = {
             'sub': 'Defeat the Team Skull Grunts cornering Lillie & Nebby inside Wellspring Cave.',
             'beat': {
                 'ch': 'ch-10', 'placement': 'area', 'zid': 324, 'order': 10,
-                'badge': 'ALOLA CROSSOVER BATTLE · WELLSPRING CAVE', 'title': 'Rescuing Lillie & Nebby from Team Skull!',
-                'body': 'Deep inside **Wellspring Cave**, two **Team Skull Grunts** corner **Lillie** as **Nebby** chirps (*“Pew!”*) from her bag. Defeat both grunts to send them running back to **Guzma at the Dreamyard**—Lillie thanks you and heads straight for **Professor Juniper’s Lab in Nuvema Town** with Professor Kukui’s letter.',
+                'badge': 'ALOLA CROSSOVER BATTLE · WELLSPRING CAVE', 'title': 'Rescuing Lillie & Nebby from Team Skull',
+                'body': 'Inside **Wellspring Cave**, two **Team Skull Grunts** have cornered **Lillie** and **Nebby**. Beat both grunts to send them back to **Guzma at the Dreamyard**. Lillie then heads to **Professor Juniper’s Lab in Nuvema Town** with Professor Kukui’s letter.',
                 'tids': [835, 836],
                 'reward': '🧭 Next: Follow Lillie to Nuvema Town Lab',
             },
@@ -743,7 +743,7 @@ MAP_EVENT_SPECS: dict[int, list[dict]] = {
             'beat': {
                 'ch': 'ch-10', 'placement': 'area', 'zid': 16, 'order': 10,
                 'badge': 'LEGENDARY TRIGGER · NACRENE CITY', 'title': 'Mysterious Presence — Summoning Static Uxie',
-                'body': 'After releasing the Lake Guardians at **Cave of Being**, step onto the central tile outside **Nacrene City Museum** to feel a mysterious psychic presence and summon **Uxie** for a static Legendary capture!',
+                'body': 'After releasing the Lake Guardians at **Cave of Being**, step onto the central tile outside **Nacrene City Museum** to start the static Legendary encounter with **Uxie**.',
                 'reward': '⭐ Unlocks Static Encounter: Uxie',
             },
         },
@@ -756,7 +756,7 @@ MAP_EVENT_SPECS: dict[int, list[dict]] = {
             'beat': {
                 'ch': 'ch-10', 'placement': 'area', 'zid': 155, 'order': 10,
                 'badge': 'STORY EVENT · PINWHEEL FOREST EAST', 'title': 'Cheren’s Tag-Team Sweep of Pinwheel Forest',
-                'body': 'Entering **Pinwheel Forest (Inner)**, **Cheren** recruits you as a tag-battle partner to investigate reports of **Team Plasma** activity in the deep woods—automatically healing your team after every battle as you explore west.',
+                'body': 'In **Pinwheel Forest (Inner)**, **Cheren** pairs up with you for Double Battles while looking into reports of **Team Plasma** activity. He heals your party after every fight as you explore west.',
                 'reward': '🤝 Tag Partner: Cheren (Auto-Heals Every Battle)',
             },
         },
@@ -782,7 +782,7 @@ MAP_EVENT_SPECS: dict[int, list[dict]] = {
             'beat': {
                 'ch': 'ch-10', 'placement': 'area', 'zid': 397, 'order': 10,
                 'badge': 'FIELD EVENT · ACCUMULA TOWN', 'title': 'Decoy Poké Ball — Hidden Foongus',
-                'body': 'That lone item ball tucked in southwest **Accumula Town** isn’t treasure—interacting with it springs a disguised **Foongus** ambush!',
+                'body': 'That item ball in southwest **Accumula Town** is a disguised **Foongus** encounter.',
             },
         },
     ],
@@ -798,11 +798,11 @@ MAP_EVENT_SPECS: dict[int, list[dict]] = {
         {
             'match': ('Story Event', 'Gladion: Hey'),
             'label': 'Gladion Guards Juniper’s Lab (Lillie Inside)',
-            'sub': 'Gladion watches outside Juniper’s Lab while Lillie awaits inside—leading to the Aether Intercept.',
+            'sub': 'Gladion watches outside Juniper’s Lab while Lillie is inside, leading into the Aether Intercept.',
             'beat': {
                 'ch': 'ch-10', 'placement': 'area', 'zid': 389, 'order': 10,
                 'badge': 'ALOLA CROSSOVER · NUVEMA TOWN', 'title': 'Gladion Stands Watch Outside Professor Juniper’s Lab',
-                'body': 'Outside **Professor Juniper’s Lab** in **Nuvema Town**, **Gladion** tells you he hurried ahead to guard the door while **Lillie** delivers her bag and Kukui’s letter inside. Step inside the lab to trigger the **Aether Foundation Intercept** and claim your **Gift Cosmog**!',
+                'body': 'Outside **Professor Juniper’s Lab** in **Nuvema Town**, **Gladion** guards the door while **Lillie** delivers Kukui’s letter inside. Step inside to trigger the **Aether Foundation Intercept** and receive your **Gift Cosmog**.',
                 'reward': '🧭 Next: Enter Lab → Aether Intercept & Gift Cosmog',
             },
         },
@@ -823,7 +823,7 @@ MAP_EVENT_SPECS: dict[int, list[dict]] = {
             'beat': {
                 'ch': 'ch-10', 'placement': 'area', 'zid': 206, 'order': 10,
                 'badge': 'STORY EVENT · DRAGONSPIRAL TOWER', 'title': 'Cedric Juniper & The Legend of Dragonspiral Tower',
-                'body': 'In the courtyard of **Dragonspiral Tower**, **Cedric Juniper** recounts how two years ago a hero awakened the legendary dragon at the summit—guiding you toward **N’s Castle** and the **Dark/Light Stone** dragon awakening at the tower’s peak (plus an **Old Gateau**).',
+                'body': 'In the courtyard of **Dragonspiral Tower**, **Cedric Juniper** talks about the dragon awakened at the summit two years ago and gives you an **Old Gateau**. This points you toward **N’s Castle** and the **Dark/Light Stone** event.',
                 'reward': '🎁 Gift: Old Gateau · Dragon Awakening Lore',
             },
         },
@@ -840,11 +840,11 @@ MAP_EVENT_SPECS: dict[int, list[dict]] = {
         {
             'match': ('Story Event', 'great door seems to answer'),
             'label': 'Underground Ruins Seal — Rock Peak, Iron & Iceberg Chambers',
-            'sub': 'Stand on the central glowing floor eye, take 6 steps south and 9 steps east, and press A to unseal the Regi chambers!',
+            'sub': 'Stand on the central glowing floor eye, take 6 steps south and 9 steps east, and press A to unseal the Regi chambers.',
             'beat': {
                 'ch': 'ch-10', 'placement': 'area', 'zid': 565, 'order': 10,
                 'badge': 'LEGENDARY PUZZLE · UNDERGROUND RUINS', 'title': 'Unsealing the Underground Ruins — Regirock, Registeel & Regice',
-                'body': 'Deep past **Clay Tunnel**, the **Underground Ruins** hide the ancient sealed doorway of the Hoenn titans. Stand on the glowing circle at the center of the floor, walk **6 steps down and 9 steps right**, and press **A** to trigger the hidden switch—opening the **Rock Peak Chamber** (Regirock) and unlocking the **Iron / Iceberg Chamber** keys for **Registeel** and **Regice** (which together awaken **Regigigas** at Twist Mountain!).',
+                'body': 'Past **Clay Tunnel**, the **Underground Ruins** contain the sealed door to the Regi chambers. Stand on the glowing circle in the center of the floor, walk **6 steps down and 9 steps right**, and press **A** to hit the hidden switch. This opens **Rock Peak Chamber** (Regirock) and unlocks the **Iron and Iceberg Chamber** keys for **Registeel** and **Regice**, which together wake **Regigigas** in Twist Mountain.',
                 'reward': '⭐ Unlocks Static Legendaries: Regirock, Registeel & Regice',
             },
         },
@@ -872,12 +872,12 @@ MAP_EVENT_SPECS: dict[int, list[dict]] = {
     1024: [
         {
             'match': ('Story Event', 'lighthouse dark'),
-            'label': 'Olivine Harbor Welcome — Johto Badge Case!',
+            'label': 'Olivine Harbor Welcome — Johto Badge Case',
             'sub': 'Dockside sailor welcomes you to Johto and hands you the Johto Badge Case.',
             'beat': {
                 'ch': 'ch-11', 'placement': 'area', 'zid': 1024, 'order': 5,
-                'badge': 'STORY EVENT · OLIVINE CITY', 'title': 'Welcome to Johto — Receiving the Johto Badge Case!',
-                'body': 'Stepping off the ferry onto **Olivine City’s** harbor with the Glitter Lighthouse dark overhead, a veteran sailor notices your Poké Balls, gifts you the **Johto Badge Case** (press L/R on your Trainer Card to view Johto’s 8 Badges!), and warns that Johto’s Gym Leaders won’t go easy on a Unova Champion.',
+                'badge': 'STORY EVENT · OLIVINE CITY', 'title': 'Welcome to Johto — Receiving the Johto Badge Case',
+                'body': 'When you step off the ferry at **Olivine City’s** harbor, a sailor gives you the **Johto Badge Case** (press L/R on your Trainer Card to view Johto’s 8 Badges) and warns that Johto’s Gym Leaders scale for Unova Champions.',
                 'reward': '🎁 Key Item: Johto Badge Case',
             },
         },
@@ -901,7 +901,7 @@ MAP_EVENT_SPECS: dict[int, list[dict]] = {
             'beat': {
                 'ch': 'ch-11', 'placement': 'area', 'zid': 1061, 'order': 10,
                 'badge': 'ROADBLOCK · ROUTE 40', 'title': 'Glitter Lighthouse Blackout — Sea Guard Check',
-                'body': 'With **Glitter Lighthouse** dark, a coastal guard on **Route 40** blocks swimmers from surfing out into the choppy sea lanes. Climb Glitter Lighthouse first to speak with **Jasmine**—once you’re on the medicine run for **Amphy**, the guard clears your path to **Cianwood City**.',
+                'body': 'While **Glitter Lighthouse** is dark, a guard on **Route 40** blocks Surf out to sea. Climb Glitter Lighthouse and talk to **Jasmine** first; once you are fetching medicine for **Amphy**, the guard lets you pass to **Cianwood City**.',
                 'reward': '🔓 Clears After: Speaking to Jasmine in Glitter Lighthouse',
             },
         },
@@ -932,9 +932,9 @@ MAP_EVENT_SPECS: dict[int, list[dict]] = {
             'sub': 'Silver teams up with you outside Ecruteak Dance Theater to free the Kimono Girls from Team Rocket.',
             'beat': {
                 'ch': 'ch-13', 'placement': 'area', 'zid': 1207, 'after_stage': '13.2', 'order': 5,
-                'badge': 'CLIMAX STORY EVENT · ECRUTEAK CITY', 'title': 'Silver Joins Forces to Free the Kimono Girls!',
-                'body': 'During the **Chapter 13** Bell Tower climax, **Silver** meets you outside **Ecruteak Dance Theater**, where **Team Rocket Grunts** have locked the **Kimono Girls** inside. Together you clear the door guards and storm the theater to free the Kimono Girls and unlock the **Bell Tower Summit**!',
-                'reward': '🔓 Leads to: 5 Kimono Girls Gauntlet & Bell Tower Summit',
+                'badge': 'CLIMAX STORY EVENT · ECRUTEAK CITY', 'title': 'Silver Joins Forces to Free the Kimono Girls',
+                'body': 'During the **Chapter 13** Bell Tower sequence, **Silver** meets you outside **Ecruteak Dance Theater**, where **Team Rocket Grunts** have locked the **Kimono Girls** inside. Clear the guards together to enter the theater and open the **Bell Tower Summit**.',
+                'reward': '🔓 Leads to: 5 Kimono Girls & Bell Tower Summit',
             },
         },
     ],
@@ -946,7 +946,7 @@ MAP_EVENT_SPECS: dict[int, list[dict]] = {
             'beat': {
                 'ch': 'ch-11', 'placement': 'area', 'zid': 1092, 'order': 5,
                 'badge': 'STORY EVENT · BURNED TOWER 1F', 'title': 'Eusine & Morty Investigate Burned Tower',
-                'body': 'Stepping into **Burned Tower (1F)**, **Eusine** introduces himself as a seeker of **Suicune** alongside his old friend **Gym Leader Morty**. Right past them waits **Rival Silver #1**—and the chamber below where **Raikou**, **Entei**, and **Suicune** awaken!',
+                'body': 'Inside **Burned Tower (1F)**, **Eusine** introduces himself alongside **Gym Leader Morty**. Just past them wait **Rival Silver #1** and the basement chamber where **Raikou**, **Entei**, and **Suicune** wake up.',
                 'reward': '🧭 Next: Battle Rival Silver #1 → Awaken Beasts → Morty',
             },
         },
@@ -980,7 +980,7 @@ MAP_EVENT_SPECS: dict[int, list[dict]] = {
             'beat': {
                 'ch': 'ch-12', 'placement': 'area', 'zid': 1120, 'order': 10,
                 'badge': 'SIDEQUEST · ILEX FOREST', 'title': 'The Charcoal Apprentice’s Runaway Farfetch’d',
-                'body': 'Inside **Ilex Forest**, the charcoal maker’s apprentice pleads for your help catching two runaway **Farfetch’d** that refuse to obey him—clearing the path to **Goldenrod City**.',
+                'body': 'Inside **Ilex Forest**, the charcoal maker’s apprentice asks for help catching two runaway **Farfetch’d** so the path toward **Goldenrod City** can be cleared.',
             },
         },
         {
@@ -1001,7 +1001,7 @@ MAP_EVENT_SPECS: dict[int, list[dict]] = {
             'beat': {
                 'ch': 'ch-12', 'placement': 'area', 'zid': 1120, 'order': 20,
                 'badge': 'STORY EVENT · ILEX FOREST', 'title': 'Team Rocket Ambush — The White Dragon’s Aura',
-                'body': 'Deeper in **Ilex Forest**, **Team Rocket Grunts** surround you as the air crackles with storm energy from your Poké Ball—mistaking it for the white dragon they seek to summon Giovanni back—before an unexpected ally intervenes!',
+                'body': 'Deeper in **Ilex Forest**, **Team Rocket Grunts** surround you after sensing dragon energy from your Poké Ball before an ally steps in to break up the ambush.',
             },
         },
         {
@@ -1010,8 +1010,8 @@ MAP_EVENT_SPECS: dict[int, list[dict]] = {
             'sub': 'During the Team Flare Radio Tower climax, Calem guides you to catch Xerneas in Ilex Forest!',
             'beat': {
                 'ch': 'ch-13', 'placement': 'area', 'zid': 1207, 'after_stage': '13.1', 'order': 5,
-                'badge': 'CLIMAX LEGENDARY EVENT · ILEX FOREST', 'title': 'Calem & Awakening Xerneas in Deep Ilex Forest!',
-                'body': 'When **Team Flare** hijacks Goldenrod Radio Tower with **Yveltal’s** destructive broadcast, **Calem** summons you back to deep **Ilex Forest** where **Xerneas** has been resting just as AZ foretold. Capture **Xerneas** here—its life energy is the only force capable of countering Lysandre’s signal back in **Goldenrod City**!',
+                'badge': 'CLIMAX LEGENDARY EVENT · ILEX FOREST', 'title': 'Calem & Awakening Xerneas in Deep Ilex Forest',
+                'body': 'When **Team Flare** takes over Goldenrod Radio Tower with **Yveltal**, **Calem** calls you back to deep **Ilex Forest** where **Xerneas** is waiting. Catch **Xerneas** here to counter Lysandre’s broadcast back in **Goldenrod City**.',
                 'reward': '⭐ Story Capture: Xerneas (Required for Radio Tower Climax)',
             },
         },
@@ -1037,7 +1037,7 @@ MAP_EVENT_SPECS: dict[int, list[dict]] = {
         {
             'match': ('Irene', 'Lumineon'),
             'label': 'Surf Cove Sisters — Ace Trainers Irene & Jenn',
-            'sub': 'Optional Surf Cove Water-type gauntlet on Route 34 South (Lv 71).',
+            'sub': 'Optional Surf Cove Water-type trainer series on Route 34 South (Lv 71).',
             'beat': {
                 'ch': 'ch-12', 'placement': 'area', 'zid': 1039, 'order': 10,
                 'badge': 'EVENT BATTLE · ROUTE 34 SOUTH', 'title': 'Surf Cove Sisters — Ace Trainers Irene & Jenn',
@@ -1065,7 +1065,7 @@ MAP_EVENT_SPECS: dict[int, list[dict]] = {
             'beat': {
                 'ch': 'ch-13', 'placement': 'area', 'zid': 1207, 'after_stage': '13.1', 'order': 8,
                 'badge': 'CLIMAX STORY EVENT · GOLDENROD CITY', 'title': 'Calem & Serena Storm Goldenrod Radio Tower',
-                'body': 'Returning to **Goldenrod City** with **Xerneas** in tow, **Calem** and **Serena** meet you outside **Radio Tower** and charge ahead to clear the lower floors—setting up your rooftop showdown against **Bryony**, **Lysandre**, and **Destruction Yveltal**!',
+                'body': 'When you return to **Goldenrod City** with **Xerneas**, **Calem** and **Serena** meet you outside **Radio Tower** and clear the lower floors ahead of your rooftop fights with **Bryony**, **Lysandre**, and **Yveltal**.',
                 'reward': '🧭 Next: Ascend Radio Tower → Lysandre & Yveltal',
             },
         },
@@ -1078,7 +1078,7 @@ MAP_EVENT_SPECS: dict[int, list[dict]] = {
             'beat': {
                 'ch': 'ch-12', 'placement': 'area', 'zid': 1050, 'order': 10,
                 'badge': 'STORY EVENT · ROUTE 42 WEST', 'title': 'Suicune Flees East — Eusine Heads Through Mt. Mortar',
-                'body': 'On **Route 42 — West**, **Suicune** pauses by the water’s edge before bounding east across the lake. **Eusine** arrives breathless, admires Suicune’s grace, and races into **Mt. Mortar’s** tunnels to stay on its trail (keep your eyes peeled for a **Zygarde** tremor nearby too!).',
+                'body': 'On **Route 42 — West**, **Suicune** runs east across the lake. **Eusine** arrives right behind it and heads into **Mt. Mortar** to keep following its trail. Watch for **Zygarde 10%** on this route as well.',
                 'reward': '🧭 Suicune Trail Continues: Route 45 South',
             },
         },
@@ -1104,7 +1104,7 @@ MAP_EVENT_SPECS: dict[int, list[dict]] = {
             'beat': {
                 'ch': 'ch-12', 'placement': 'area', 'zid': 1054, 'order': 10,
                 'badge': 'KALOS CROSSOVER · ROUTE 44', 'title': 'AZ Reveals Team Flare’s True Goal — Xerneas & Yveltal',
-                'body': 'Stepping onto **Route 44** after clearing Mahogany Town, the towering 3,000-year-old wanderer **AZ** stops you. He senses the rage-waves from Lake of Rage and warns that **Team Flare’s** broadcasts are merely a test—they are hunting Kalos’s legends of life (**Xerneas**) and death (**Yveltal**), both now stirring in Johto.',
+                'body': 'On **Route 44** after clearing Mahogany Town, **AZ** stops you and warns that **Team Flare’s** Lake of Rage broadcasts are only a test. They are looking for **Xerneas** and **Yveltal**, which are both in Johto.',
                 'reward': '🧭 Foreshadows: Ch. 13 Xerneas, Yveltal & AZ Duel',
             },
         },
@@ -1117,7 +1117,7 @@ MAP_EVENT_SPECS: dict[int, list[dict]] = {
             'beat': {
                 'ch': 'ch-12', 'placement': 'area', 'zid': 1055, 'order': 5,
                 'badge': 'EVENT BATTLE · BLACKTHORN CITY', 'title': 'Team Rocket Sentry Outside Dragon’s Den',
-                'body': 'North of **Blackthorn Gym**, a **Team Rocket Boss Grunt** stands guard by the lake leading to **Dragon’s Den**, wielding a fierce Lv 76–78 Dark-type trio (**Drapion**, **Mandibuzz**, **Grimmsnarl**).',
+                'body': 'North of **Blackthorn Gym**, a **Team Rocket Grunt** guards the lake approach to **Dragon’s Den** with a Lv 76–78 Dark-type team (**Drapion**, **Mandibuzz**, and **Grimmsnarl**).',
                 'tids': [1205],
             },
         },
@@ -1129,8 +1129,8 @@ MAP_EVENT_SPECS: dict[int, list[dict]] = {
             'sub': 'Eusine steps back and lets you battle Suicune as its chosen worthy challenger.',
             'beat': {
                 'ch': 'ch-12', 'placement': 'area', 'zid': 116802, 'order': 10,
-                'badge': 'LEGENDARY CLIMAX · ROUTE 45 SOUTH', 'title': 'Eusine’s Farewell — Confronting Static Suicune!',
-                'body': 'At the climax of **Suicune’s** Johto trail on **Route 45 — South**, **Eusine** graciously steps aside, admitting Suicune has waited all this time to test *you*. Save your game before engaging **Suicune** in a full Legendary battle!',
+                'badge': 'LEGENDARY CLIMAX · ROUTE 45 SOUTH', 'title': 'Eusine’s Farewell — Confronting Static Suicune',
+                'body': 'At the end of **Suicune’s** trail on **Route 45 — South**, **Eusine** steps aside so you can battle it yourself. Save before interacting with **Suicune**.',
                 'reward': '⭐ Unlocks Static Encounter: Suicune',
             },
         },
@@ -1160,7 +1160,7 @@ MAP_EVENT_SPECS: dict[int, list[dict]] = {
             'beat': {
                 'ch': 'ch-13', 'placement': 'area', 'zid': 1182, 'order': 10,
                 'badge': 'EVENT BATTLE · DRAGON’S DEN', 'title': 'Team Rocket Intruder at Dragon Shrine & Zygarde',
-                'body': 'Surfing into **Dragon’s Den**, a **Team Rocket Grunt** (Lv 76 **Muk** & Lv 78 **Sneasler**) blocks the shrine while **Zygarde** slithers deeper into the sacred cavern—clear the guard to claim the Dragon Shrine’s blessing and your **Gift Extreme Speed Dratini**!',
+                'body': 'Inside **Dragon’s Den**, a **Team Rocket Grunt** (Lv 76 **Muk** and Lv 78 **Sneasler**) blocks the Dragon Shrine while **Zygarde** moves deeper into the cave. Beat the guard to reach the shrine and claim your **Gift Extreme Speed Dratini**.',
                 'tids': [1206],
             },
         },
@@ -1244,19 +1244,19 @@ MAP_EVENT_SPECS: dict[int, list[dict]] = {
             'sub': 'Bring the Magma Stone from Route 18 to awaken Static Heatran in Reversal Mountain!',
             'beat': {
                 'ch': 'ch-7', 'placement': 'area', 'zid': 534, 'order': 10,
-                'badge': 'LEGENDARY EVENT · REVERSAL MOUNTAIN', 'title': 'The Magma Stone Reacts — Awakening Heatran!',
-                'body': 'Returning to **Reversal Mountain’s** southern volcanic chamber with the **Magma Stone** (found on Route 18) causes the stone to pulse with volcanic heat—summoning **Static Heatran** right inside the chamber!',
+                'badge': 'LEGENDARY EVENT · REVERSAL MOUNTAIN', 'title': 'The Magma Stone Reacts — Awakening Heatran',
+                'body': 'Bring the **Magma Stone** (found on Route 18) back to **Reversal Mountain’s** southern chamber to trigger the static encounter with **Heatran**.',
                 'reward': '⭐ Unlocks Static Legendary: Heatran',
             },
         },
         {
             'match': ('Story Event', 'very strange'),
             'label': 'Bianca Observes the Strange Chamber',
-            'sub': 'While partnered with Bianca, she remarks on the mysterious geothermal altar inside Reversal Mountain.',
+            'sub': 'While partnered with Bianca, she remarks on the geothermal altar inside Reversal Mountain.',
             'beat': {
                 'ch': 'ch-7', 'placement': 'area', 'zid': 534, 'order': 20,
                 'badge': 'PARTNER EVENT · REVERSAL MOUNTAIN', 'title': 'Bianca’s Research Notes in Reversal Mountain',
-                'body': 'During your Chapter 7 trek with **Bianca**, she notes the strange volcanic energy radiating from this chamber—foreshadowing **Heatran’s** postgame encounter once you find the **Magma Stone**.',
+                'body': 'During your Chapter 7 trip with **Bianca**, she points out the unusual heat in this chamber, hinting at **Heatran’s** postgame encounter once you have the **Magma Stone**.',
             },
         },
     ],
@@ -1291,7 +1291,7 @@ MAP_EVENT_SPECS: dict[int, list[dict]] = {
             'beat': {
                 'ch': 'ch-7', 'placement': 'area', 'zid': 406, 'order': 15,
                 'badge': 'STORY EVENT · LACUNOSA TOWN', 'title': 'Professor Juniper Recounts the Giant Chasm Legend',
-                'body': 'Entering **Lacunosa Town**, **Professor Juniper** and **Bianca** introduce you to the village elder, who reveals why Lacunosa is ringed by high walls—warning of the dragon that sleeps inside **Giant Chasm**.',
+                'body': 'When you enter **Lacunosa Town**, **Professor Juniper** and **Bianca** introduce you to the village elder, who explains why the town has high walls and warns about the dragon in **Giant Chasm**.',
             },
         },
     ],
@@ -1302,8 +1302,8 @@ MAP_EVENT_SPECS: dict[int, list[dict]] = {
             'sub': 'N appears at the entrance to Victory Road and hands you HM05 Waterfall!',
             'beat': {
                 'ch': 'ch-9', 'placement': 'area', 'zid': 573, 'order': 10,
-                'badge': 'KEY ITEM · VICTORY ROAD GATE', 'title': 'N Arrives & Gifts HM05 Waterfall!',
-                'body': 'At the **Victory Road Badge Gate**, **N** intercepts you with his Zoroark, commends the bond you share with your team, and gifts you **HM05 Waterfall**—essential for Victory Road’s upper cascades and postgame shrines!',
+                'badge': 'KEY ITEM · VICTORY ROAD GATE', 'title': 'N Arrives & Gifts HM05 Waterfall',
+                'body': 'At the **Victory Road Badge Gate**, **N** meets you with his Zoroark and gives you **HM05 Waterfall**, needed for Victory Road’s waterfalls and several postgame areas.',
                 'reward': '🎁 Key HM: HM05 Waterfall',
             },
         },
@@ -1345,8 +1345,8 @@ MAP_EVENT_SPECS: dict[int, list[dict]] = {
             'sub': 'Descend to Burned Tower B1F to awaken Raikou, Entei & Suicune as Eusine watches in awe!',
             'beat': {
                 'ch': 'ch-11', 'placement': 'area', 'zid': 1093, 'order': 10,
-                'badge': 'LEGENDARY EVENT · BURNED TOWER B1F', 'title': 'Raikou, Entei & Suicune Awaken!',
-                'body': 'Dropping into **Burned Tower (B1F)**, approach the three dormant statues to awaken **Raikou**, **Entei**, and **Suicune**! Raikou and Entei bound across Johto while **Suicune** pauses to study you before fleeing north—kicking off **Eusine’s** Suicune trail and unlocking **Ecruteak Gym (Morty)**!',
+                'badge': 'LEGENDARY EVENT · BURNED TOWER B1F', 'title': 'Raikou, Entei & Suicune Awaken',
+                'body': 'In **Burned Tower (B1F)**, approach the three statues to wake **Raikou**, **Entei**, and **Suicune**. Raikou and Entei head out across Johto while **Suicune** pauses before leaving north, starting **Eusine’s** trail and opening **Ecruteak Gym (Morty)**.',
                 'reward': '🔓 Unlocks: Ecruteak Gym (Morty) & Johto Legendary Beasts',
             },
         },
@@ -1358,8 +1358,8 @@ MAP_EVENT_SPECS: dict[int, list[dict]] = {
             'sub': 'Encounter Rival Silver atop Sprout Tower 3F (Lv 65–67 with Mega Alakazam)!',
             'beat': {
                 'ch': 'ch-12', 'placement': 'area', 'zid': 1109, 'order': 10,
-                'badge': 'RIVAL BATTLE · SPROUT TOWER 3F', 'title': 'Rival Silver at the Summit of Sprout Tower!',
-                'body': 'Climbing to **Sprout Tower (3F)**, **Rival Silver** confronts you before Elder Li with a blistering Lv 65–67 squad (**Weavile**, **Talonflame**, **Magnezone**, **Mimikyu**, **Mega Alakazam**, **Life Orb Feraligatr**). Defeat him and Elder Li to earn **HM05 Flash** / **TM70** and clear the way to **Violet Gym**!',
+                'badge': 'RIVAL BATTLE · SPROUT TOWER 3F', 'title': 'Rival Silver at the Summit of Sprout Tower',
+                'body': 'On **Sprout Tower (3F)**, **Rival Silver** battles you before Elder Li with a Lv 65–67 team (**Weavile**, **Talonflame**, **Magnezone**, **Mimikyu**, **Mega Alakazam**, and **Life Orb Feraligatr**). Beat him and Elder Li to get **TM70 Flash** and continue to **Violet Gym**.',
             },
         },
     ],

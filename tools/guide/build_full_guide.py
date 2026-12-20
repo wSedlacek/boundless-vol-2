@@ -652,14 +652,12 @@ UNOVA_CHAPTERS = [
     {
         'ch': 1, 'id': 'ch-1', 'split': 0, 'cap': 13, 'lv_lo': 1, 'lv_hi': 13, 'badge': 'Basic Badge', 'color': '#64748b',
         'title': 'Aspertia City to Floccesy Ranch',
-        'subtitle': 'Unova, Two Years Later — New Beginnings & Cheren’s First Gym',
+        'subtitle': 'Aspertia City, Floccesy Ranch & Cheren’s Gym',
         'prose': (
-            'Two years after Team Plasma shook Unova, your journey begins in Aspertia City, a quiet cliffside town in '
-            'the far southwest. Bianca visits on Professor Juniper’s behalf to hand out your first partner at the '
-            'lookout, while your neighbor Hugh tags along with a promise of his own to keep. From here, the road winds '
-            'north through Route 19 and Floccesy Town into the surrounding countryside before leading back to the '
-            'Trainers’ School for your first Gym badge. Take your time exploring the side trails and ranch pastures '
-            'along the way; a few early catches can round out your starting party well before you step inside.'
+            'Your playthrough starts in Aspertia City in southwest Unova. Pick your starter from Bianca at Aspertia '
+            'Lookout, battle your rival Hugh, then head through Route 19, Floccesy Town, Route 20, and Floccesy Ranch '
+            'before returning to the Trainers’ School for the Basic Badge. Catching a Fighting or Fairy type along '
+            'Route 20 or at the ranch gives you a clean answer to Cheren’s Normal-type team.'
         ),
         'objectives': [
             'Claim your starter in Aspertia City, defeat Rival Hugh (Lv 8), and gather early berries on Route 19.',
@@ -671,13 +669,12 @@ UNOVA_CHAPTERS = [
     {
         'ch': 2, 'id': 'ch-2', 'split': 1, 'cap': 18, 'lv_lo': 14, 'lv_hi': 18, 'badge': 'Toxic Badge', 'color': '#9141cb',
         'title': 'Virbank City & Virbank Complex',
-        'subtitle': 'Smoke, Distortion & Roxie’s Underground Stage',
+        'subtitle': 'Virbank Complex, Pokéstar Studios & Roxie’s Gym',
         'prose': (
-            'East of Route 20, the farmland gives way to Virbank City’s brick smokestacks, dockside cranes, and the '
-            'rattle of bass rising from an underground club. Between the harbor and Pokéstar Studios, it is a louder, '
-            'grittier stop than Aspertia, and the local Gym matches the mood. Before heading straight for the stage, '
-            'spend a little time exploring the industrial yard south of town. Status ailments and sturdy defensive '
-            'types are worth thinking about here, and the complex holds plenty of help if your team feels thin.'
+            'With the Basic Badge, Hiker Jerome opens Route 20 East to Virbank City. Before challenging Roxie in her '
+            'underground Gym, explore Virbank Complex south of town for Magnemite, Koffing, Growlithe, or Timburr, '
+            'and pick up Pecha Berries for Toxic Spikes and Venoshock. After the Gym, Pokéstar Studios opens for '
+            'Partner Pikachu and the Team Plasma chase leads to the Castelia ferry.'
         ),
         'objectives': [
             'Stock up at the Tier 1 PokéMart (₽1,000 Heart Scale, cheap story TMs, ₽10 Repels).',
@@ -689,13 +686,12 @@ UNOVA_CHAPTERS = [
     {
         'ch': 3, 'id': 'ch-3', 'split': 2, 'cap': 24, 'lv_lo': 19, 'lv_hi': 24, 'badge': 'Insect Badge', 'color': '#91a119',
         'title': 'Castelia City, Sewers & Relic Passage',
-        'subtitle': 'Skyscrapers, Hidden Canals & Burgh’s Mega Debut',
+        'subtitle': 'Castelia Sewers, Relic Passage & Burgh’s Mega Scizor',
         'prose': (
-            'Step off the Virbank ferry and Unova suddenly opens wide. Castelia City’s glass towers crowd the piers, '
-            'with side alleys, busy plazas, and old canals tucked beneath the streets. Before the Gym opens its doors, '
-            'there is trouble stirring down below the city that will pull you off the main avenues for a while. Poke '
-            'around the underground passages while you are down there; a couple of tucked-away items and new faces can '
-            'make the climb back up much smoother.'
+            'The Virbank ferry drops you at Castelia City. Before Castelia Gym opens, follow Burgh and Iris into '
+            'Castelia Sewers, where Hugh heals your party after every Double Battle. Grab Safety Goggles and the Fire '
+            'Stone in the sewers, check Castelia Park and Relic Passage for team options, and prepare a Fire move for '
+            'Burgh’s Mega Scizor.'
         ),
         'objectives': [
             'Team up with Hugh in Castelia Sewers and grab Safety Goggles + the early Fire Stone pickup.',
@@ -707,13 +703,12 @@ UNOVA_CHAPTERS = [
     {
         'ch': 4, 'id': 'ch-4', 'split': 3, 'cap': 30, 'lv_lo': 25, 'lv_hi': 30, 'badge': 'Bolt Badge', 'color': '#d97706',
         'title': 'Route 4, Desert Resort, Relic Castle & Nimbasa',
-        'subtitle': 'Colress’s Hypothesis & Elesa’s Electric Runway',
+        'subtitle': 'Colress on Route 4, Desert Resort & Elesa’s Gym',
         'prose': (
-            'North of Castelia, work crews are still reclaiming Route 4 from the drifting sand. Beyond the construction '
-            'lies a broad stretch of desert ruins on one side and Nimbasa City’s bright lights, stadiums, and midway '
-            'rides on the other. It is worth taking the sandy detour before you get caught up in the city. The wilds '
-            'out west carry a very different mix of Pokémon than the eastern road, and having an answer for fast '
-            'Electric attacks will pay off soon enough.'
+            'North of Castelia, Colress wakes the sleeping Crustle on Route 4 and gives you the Key Stone after your '
+            'battle. Take the western detour into Desert Resort and Relic Castle for Ground types such as Sandile, '
+            'Trapinch, or Gligar, plus a fossil. In Nimbasa City, Tier 2 PokéMarts unlock Ability Capsules, Shards, '
+            'and TM78 Bulldoze ahead of Elesa’s Electric Terrain and Volt Switch team.'
         ),
         'objectives': [
             'Defeat Colress on Route 4 (Lv 26) and scout Desert Resort & Relic Castle for Sandile, Trapinch, and Gligar.',
@@ -725,13 +720,12 @@ UNOVA_CHAPTERS = [
     {
         'ch': 5, 'id': 'ch-5', 'split': 4, 'cap': 35, 'lv_lo': 31, 'lv_hi': 35, 'badge': 'Quake Badge', 'color': '#915121',
         'title': 'Route 5, Driftveil Drawbridge & Driftveil City',
-        'subtitle': 'A House Divided & Clay’s Iron Quarry',
+        'subtitle': 'Driftveil Market, PWT & Clay’s Sand Gym',
         'prose': (
-            'Crossing the long span of Driftveil Drawbridge brings you into a working port town built around its '
-            'quarry, market stalls, and the World Tournament hall. It is a busier crossroads than it looks at first '
-            'glance, with old Unova history lingering up on the hillside and plenty of new faces passing through the '
-            'docks. Browse the market and wander the woods off Route 5 before heading underground. Bringing a way to '
-            'handle rough weather and heavy Ground types will keep your footing steady.'
+            'Route 5 introduces Hidden Grottos and HM02 Fly before Driftveil Drawbridge takes you into Driftveil City. '
+            'Browse Driftveil Market for herbs, battle items, and competitive gear, visit Sage Rood uphill for N’s '
+            'Zorua, and prepare Grass, Water, or weather answers for Clay’s Sandstorm team. Beating Clay opens the '
+            'Pokémon World Tournament and the first Plasma Frigate raid.'
         ),
         'objectives': [
             'Scout Route 5 (Ferroseed, Bulbasaur) and Lostlorn Forest (Tympole).',
@@ -743,13 +737,12 @@ UNOVA_CHAPTERS = [
     {
         'ch': 6, 'id': 'ch-6', 'split': 5, 'cap': 41, 'lv_lo': 36, 'lv_hi': 41, 'badge': 'Jet Badge', 'color': '#0284c7',
         'title': 'Route 6, Chargestone Cave & Mistralton City',
-        'subtitle': 'Magnetic Caverns, Memorial Bells & Skyla’s Gales',
+        'subtitle': 'Chargestone Cave, Celestial Tower & Skyla’s Gym',
         'prose': (
-            'Past Driftveil’s dockyards, Route 6 climbs into damp woodland and the humming corridors of Chargestone '
-            'Cave. Floating stones crackle with static in the dark, leading out to Mistralton City’s airstrip and the '
-            'quiet hillside of Celestial Tower to the north. Keep an eye on how the cavern’s magnetic field interacts '
-            'with certain evolutions, and take a look through the updated shelves at the local mart. Speed control '
-            'matters more from here on, especially once the fights take to the air.'
+            'Cheren gives you HM03 Surf at the start of Route 6. Cross Chargestone Cave (where Magneton, Nosepass, '
+            'and Charjabug evolve on level-up) to reach Mistralton City, pick up the Master Ball from Professor '
+            'Juniper, and climb Celestial Tower to meet Skyla. Mistralton’s Tier 3 Mart stocks Heavy-Duty Boots, '
+            'TM80 Rock Slide, and TM72 Volt Switch to help against Skyla’s Tailwind team.'
         ),
         'objectives': [
             'Navigate Chargestone Cave (3 distinct floors) and evolve Magneton → Magnezone.',
@@ -761,13 +754,12 @@ UNOVA_CHAPTERS = [
     {
         'ch': 7, 'id': 'ch-7', 'split': 6, 'cap': 47, 'lv_lo': 42, 'lv_hi': 47, 'badge': 'Legend Badge', 'color': '#4f46e5',
         'title': 'Reversal Mountain, Undella & Opelucid City',
-        'subtitle': 'Ancient Dragons & the Night Opelucid Froze',
+        'subtitle': 'Reversal Mountain, Undella Bay & Drayden’s Gym',
         'prose': (
-            'A cargo flight drops you on the far side of the mountains, where Unova feels older and farther from the '
-            'cities you left behind. The road carries you through volcanic tunnels out to the breezy coast of Undella '
-            'Bay, then inland past quiet bridges and walled towns toward Opelucid City. Seasons change what shows up '
-            'along these routes, so it pays to explore thoroughly as you go. By the time you reach the city’s spires, '
-            'you will want reliable answers ready for hard-hitting Dragon types.'
+            'Skyla flies you from Mistralton Airport to Lentimas Town. Visit the Strange House for the Lunar Wing, '
+            'cross Reversal Mountain with Bianca healing your party between fights, and follow Routes 13, 12, and 11 '
+            'through Undella and Village Bridge to Opelucid City. Prepare Fairy, Ice, and Ground coverage for Drayden '
+            'and the Neo Team Plasma freeze event right after the Gym.'
         ),
         'objectives': [
             'Explore Reversal Mountain, Undella Bay, and Routes 12–13 (watch how each season transforms spawns).',
@@ -779,13 +771,12 @@ UNOVA_CHAPTERS = [
     {
         'ch': 8, 'id': 'ch-8', 'split': 7, 'cap': 52, 'lv_lo': 48, 'lv_hi': 52, 'badge': 'Wave Badge', 'color': '#0891b2',
         'title': 'Seaside Cave, Route 21 & Humilau City',
-        'subtitle': 'Calm Waters Before the Frigate Storm',
+        'subtitle': 'Marine Tube, Marlon’s Rain Gym & Plasma Frigate',
         'prose': (
-            'The glass walls of the Marine Tube open onto Humilau City, a sunlit resort town built on boardwalks above '
-            'clear coastal water. After the pace of western Unova, the harbor feels unhurried at first, with seaside '
-            'trails and a cavern tucked along the eastern shore waiting beyond the piers. Do not let the relaxed mood '
-            'fool you, though. Water teams move fast out here, and packing a way to disrupt their rhythm or absorb '
-            'incoming surf will save you a headache before the road turns serious again.'
+            'Take the Marine Tube from Undella Town to Humilau City. Humilau’s Tier 4 Mart sells Sunny Day, Sandstorm, '
+            'and Hail to cancel Marlon’s Pelipper rain. After winning the Wave Badge, collect the Colress Machine on '
+            'Route 22, clear Seaside Cave, and board the Plasma Frigate for rematches with Zinzolin and the Shadow '
+            'Triad.'
         ),
         'objectives': [
             'Take the Marine Tube to Humilau City and shop for Tier 4 weather TMs.',
@@ -797,13 +788,12 @@ UNOVA_CHAPTERS = [
     {
         'ch': 9, 'id': 'ch-9', 'split': 8, 'cap': 62, 'lv_lo': 53, 'lv_hi': 62, 'badge': 'Unova Champion', 'color': '#7c3aed',
         'title': 'Giant Chasm, Victory Road & Pokémon League',
-        'subtitle': 'Truth, Ideals & the Road to Champion Iris',
+        'subtitle': 'Giant Chasm, Victory Road & the Unova League',
         'prose': (
-            'Every loose thread from across Unova leads north into the cold crater of Giant Chasm and the long climb '
-            'toward Victory Road. The wild Pokémon grow stronger, the road stops forgiving half-built teams, and the '
-            'final stretch asks everything your party has learned so far. Take advantage of the shops along the summit '
-            'approach to finish off evolutions, polish movesets, and settle on a six-member lineup you trust. Once you '
-            'step past the League gates, there is no more warming up.'
+            'Board the Plasma Frigate in Giant Chasm to face Colress, then head into the inner cavern for fused '
+            'Kyurem and Ghetsis. Beyond the Badge Check Gates, Route 23 and Victory Road lead to the Tier 5 League '
+            'Mart, where unlimited Evolution Stones, Linking Cords, and battle items let you finish your roster before '
+            'the Elite Four (Lv 60) and Champion Iris (Lv 62).'
         ),
         'objectives': [
             'Defeat Colress (Lv 55) on Plasma Frigate and Ghetsis (Lv 57, Mega Malamar) in Giant Chasm.',
@@ -818,13 +808,12 @@ POSTGAME_CHAPTERS = [
     {
         'ch': 10, 'id': 'ch-10', 'color': '#0f766e', 'cap': '66→80', 'badge': 'Unova Postgame',
         'title': 'Unova Postgame Sanctuaries & League Rematches',
-        'subtitle': 'Unfinished Legends Across Eastern Unova',
+        'subtitle': 'Eastern Unova, Ultra Space & League Rematches',
         'prose': (
-            'Earning a place in the Hall of Fame opens the quiet corners of Unova that stayed out of reach during your '
-            'badge run. You can catch the ferry to Johto whenever you like, or linger at home to see what has woken up '
-            'across the eastern towns and ruins. Old landmarks hold fresh stories, strange sightings have started '
-            'turning up in unexpected places, and the League doors are open again if you want to test how far your team '
-            'has come.'
+            'Entering the Hall of Fame opens eastern Unova, Ultra Space, the Distortion World, League Round 2 '
+            'rematches, and the ferry to Johto. Your postgame level cap starts at Lv 66 and rises to Lv 80 as you earn '
+            'Johto Badges, so you can clear Unova’s legendary hunts, N’s Castle, and Black Tower in any order you '
+            'like.'
         ),
         'enc_filter': lambda eid: eid < 145,
         'route_filter': lambda t: t.get('region') == 'Unova' and max(p['level'] for p in t['pokemon']) >= 63,
@@ -835,13 +824,12 @@ POSTGAME_CHAPTERS = [
         'ch': 11, 'id': 'ch-11', 'color': '#b45309', 'cap': '66–70', 'badge': 'Johto Act I',
         'title': 'Johto Act I — Olivine Landing, Cianwood & Ecruteak',
         'toc_title': 'Olivine, Cianwood & Ecruteak',
-        'subtitle': 'Across the Sea to Johto’s Historic Shrines',
+        'subtitle': 'Olivine Lighthouse, Cianwood & Ecruteak City',
         'prose': (
-            'The ferry sets you down in Olivine Harbor, where Johto greets you with salt air, quiet shrines, and a '
-            'slower rhythm than Unova’s highways. A stop at the lighthouse points you across the sea toward Cianwood '
-            'before the road turns north into Ecruteak’s autumn woods and weathered towers. Keep your main team close '
-            'even when the early routes look calm. Local wild grass can still feel gentle, while seasoned Trainers down '
-            'the same path will test you in earnest.'
+            'The ferry from Unova lands at Olivine City. Climb Glitter Lighthouse to talk to Jasmine, surf to Cianwood '
+            'City for Chuck (Lv 66) and the SecretPotion, return to challenge Jasmine (Lv 68), and head north to '
+            'Ecruteak City for Burned Tower and Morty (Lv 70). Wild Pokémon on southern routes stay low level, but '
+            'Johto trainers scale into the 60s and 70s, so keep your main team on hand.'
         ),
         'enc_filter': lambda eid: eid in {148, 149, 150, 151, 152, 153, 154, 155, 156, 157, 158, 159, 160, 161, 162, 173, 174, 175, 176, 177, 178, 179, 180, 181, 218},
         'route_filter': lambda t: t.get('region') == 'Johto' and (max(p['level'] for p in t['pokemon']) <= 25 or 60 <= max(p['level'] for p in t['pokemon']) <= 70),
@@ -851,13 +839,12 @@ POSTGAME_CHAPTERS = [
         'ch': 12, 'id': 'ch-12', 'color': '#be123c', 'cap': '72–80', 'badge': 'Johto Act II',
         'title': 'Johto Act II — Two Roads from Ecruteak',
         'toc_title': 'Two Roads from Ecruteak',
-        'subtitle': 'Western Valleys, Frozen Peaks & Shadows in Goldenrod',
+        'subtitle': 'West Branch (Violet–Goldenrod) & East Branch (Mahogany–Blackthorn)',
         'prose': (
-            'Out of Ecruteak, Johto splits in two directions and lets you set your own order. You can head west through '
-            'Violet, Azalea, and Goldenrod, or travel east toward the mountain lakes and northern pass, switching sides '
-            'whenever you please. Because the Gyms scale as your badge case fills, either path stays evenly paced from '
-            'start to finish. Keep an ear out for local rumors along both roads; something unsettling is building '
-            'behind the scenes as your seventh badge approaches.'
+            'After Morty, you can clear the next five Johto Gyms in any order. Take the west road through Violet, '
+            'Azalea, and Goldenrod (Falkner, Bugsy, Whitney) or head east through Mahogany and Blackthorn (Pryce, '
+            'Clair), switching branches anytime. Act II Gyms scale from Lv 72 to Lv 80 as your badge count grows, and '
+            'collecting your seventh badge starts the Team Flare Radio Tower event.'
         ),
         'enc_filter': lambda eid: eid >= 145 and eid not in {148, 149, 150, 151, 152, 153, 154, 155, 156, 157, 158, 159, 160, 161, 162, 173, 174, 175, 176, 177, 178, 179, 180, 181, 218, 185, 198, 199, 200, 201, 202, 203, 215, 216, 217},
         'route_filter': lambda t: t.get('region') == 'Johto' and (26 <= max(p['level'] for p in t['pokemon']) <= 59 or 71 <= max(p['level'] for p in t['pokemon']) <= 80),
@@ -867,13 +854,12 @@ POSTGAME_CHAPTERS = [
         'ch': 13, 'id': 'ch-13', 'color': '#991b1b', 'cap': '80–95', 'toc_cap': '80–90', 'badge': 'Johto Apex',
         'title': 'Johto Act III — Indigo Plateau & Mt. Silver Summit',
         'toc_title': 'Indigo Plateau & Johto League',
-        'subtitle': 'The Summit Above the Clouds',
+        'subtitle': 'Radio Tower, Bell Tower, Indigo Plateau & Mt. Silver',
         'prose': (
-            'With Johto’s badge tour nearing its close, the road points east past ancient shrines and waterfalls toward '
-            'the long climb of Indigo Plateau. Ahead lie the toughest Trainers the region has to offer, and beyond the '
-            'League waits a snow-covered peak few challengers ever reach. Give your box one last look, tune your items '
-            'and movesets, and bring a team built to handle long gauntlets without falling apart. Everything from both '
-            'regions has been leading up to this climb.'
+            'Finish the Team Flare Radio Tower finale (Lv 80), clear the five Kimono Girls for Ho-Oh at Bell Tower, '
+            'and use HM07 Waterfall in Mt. Mortar and Tohjo Falls on your way to Johto Victory Road. Indigo Plateau '
+            'raises the cap to Lv 90 for the Johto Elite Four and Champion Lance, opening Route 28 and Mt. Silver '
+            '(cap Lv 95) for Trainer Red.'
         ),
         'enc_filter': lambda eid: eid in {185, 198, 199, 200, 201, 202, 203, 215, 216, 217},
         'route_filter': lambda t: t.get('region') == 'Johto' and max(p['level'] for p in t['pokemon']) >= 81,
@@ -9415,7 +9401,7 @@ def main() -> None:
                 f'<div class="ak-sec ak-sec-later"><div class="ak-hdr ak-hdr-later">🌊 Now-Reachable HM Pickups ({len(later_pins)})</div><div class="bt-items-list">{"".join(bt_item_rows)}</div></div>'
                 if bt_item_rows else
                 '<div class="ak-sec ak-sec-later"><div class="ak-hdr ak-hdr-later">🌊 Surf &amp; Super Rod Waters Unlocked</div>'
-                '<div class="ak-empty">All on-foot items were already obtainable on your first visit—Surf and fish the waters below!</div></div>'
+                '<div class="ak-empty">All on-foot items were already obtainable on your first visit. Surf and fish the waters below.</div></div>'
             )
             _bt_ar = mm['w'] / max(1, mm['h'])
             _bt_body_style = ''
@@ -9507,9 +9493,9 @@ def main() -> None:
         f'{_bt_total_zones} Zones · {_bt_total_items} Deferred HM Treasures · All Early Water &amp; Fishing Pools</div>'
         f'</div>'
         f'<template class="sec-tpl">'
-        f'<p class="lead-prose">Early Unova routes (like Route 19, Aspertia City, Floccesy Ranch, Virbank, and Castelia Sewers) hide valuable Mega Stones, TMs, Rare Candies, '
-        f'and Water/Fishing encounters behind <b>HM03 Surf</b> (Ch. 6), <b>HM05 Waterfall</b> (Ch. 9), and the <b>Super Rod</b> (gifted by Prof. Cedric Juniper in Nuvema Town right after entering the Hall of Fame). '
-        f'Instead of trudging backward on foot mid-story, use this unified Fly-Sweep once your HM toolkit is complete—every checkbox here stays 100% synced with the chapter maps and Progress Tracker!</p>'
+        f'<p class="lead-prose">Early Unova routes (such as Route 19, Aspertia City, Floccesy Ranch, Virbank, and Castelia Sewers) hold Mega Stones, TMs, Rare Candies, '
+        f'and water or fishing encounters that require <b>HM03 Surf</b> (Ch. 6), <b>HM05 Waterfall</b> (Ch. 9), or the <b>Super Rod</b> (from Prof. Cedric Juniper in Nuvema Town after the Hall of Fame). '
+        f'Use this checklist once you have those HMs to sweep earlier areas with Fly. Every checkbox stays synced with the chapter maps and Progress Tracker.</p>'
         f'<div class="bt-toolkit">'
         f'<span>✂ <b>HM01 Cut</b> (Ch. 2)</span>'
         f'<span>💪 <b>HM04 Strength</b> (Ch. 3)</span>'
@@ -11761,10 +11747,9 @@ def main() -> None:
   <div class="cover-badge">Collector’s Edition · Unova &amp; Johto</div>
   <h1>Pokémon Boundless Black&nbsp;2&nbsp;Vol.&nbsp;II<br>Complete Official Strategy Guide</h1>
   <p class="cover-sub">
-    Volume 1 Unova &amp; Johto Walkthrough + Volume 2 National Pokédex Companion — featuring the interactive
-    Unova Region Map, full 3D route &amp; dungeon maps with every item and event marked, all 219 wild encounter
-    tables across all 4 seasons, 29 Milestone Boss spreads, complete TM01–TM199 locations, and full level-up
-    learnsets &amp; evolution chains for every Pokémon.
+    Volume 1 Unova &amp; Johto Walkthrough and Volume 2 National Pokédex Companion, with an interactive Unova Region
+    Map, 3D route and dungeon maps marking items and events, all 219 wild encounter tables across all 4 seasons,
+    29 boss guides, TM01–TM199 locations, and full level-up learnsets and evolution chains.
   </p>
   <div class="cover-stats">
     <div class="cstat"><b>2 Regions</b><span>Unova &amp; Johto Story</span></div>
@@ -11816,7 +11801,7 @@ def main() -> None:
         <div class="dc-spec-row"><span class="dc-spec-k">Battle Rules</span><span class="dc-spec-v">Forced Set · No Bag Items</span></div>
         <div class="dc-spec-row"><span class="dc-spec-k">Boss Teams</span><span class="dc-spec-v">Scaling IV/EV (400s Late · Max 1 Perfect Ace)</span></div>
       </div>
-      <div class="dc-who"><b>Best for:</b> Most players—fair, tactical fights from Aspertia all the way through Johto and Mt. Silver.</div>
+      <div class="dc-who"><b>Best for:</b> Most players. Balanced fights with level caps from Aspertia through Johto and Mt. Silver.</div>
       <span class="dc-cta" data-cta-idle="Select Normal Mode"><svg class="ui-ic dc-cta-check" aria-hidden="true"><use href="#ic-check"/></svg><span class="dc-cta-lbl">Active Difficulty</span></span>
     </button>
 
@@ -11833,7 +11818,7 @@ def main() -> None:
         <div class="dc-spec-row"><span class="dc-spec-k">Battle Rules</span><span class="dc-spec-v">Forced Set · No Bag Items</span></div>
         <div class="dc-spec-row"><span class="dc-spec-k">Boss Teams</span><span class="dc-spec-v">Expanded Rosters · +1 to +5 Lv · Competitive IV/EV/Nature</span></div>
       </div>
-      <div class="dc-who"><b>Best for:</b> Experienced players, Nuzlockers, and strategists who want every major boss to feel like a puzzle to crack.</div>
+      <div class="dc-who"><b>Best for:</b> Experienced players and Nuzlocke runs looking for larger teams, higher levels, and full competitive sets.</div>
       <span class="dc-cta" data-cta-idle="Select Challenge Mode"><svg class="ui-ic dc-cta-check" aria-hidden="true"><use href="#ic-check"/></svg><span class="dc-cta-lbl">Select Challenge Mode</span></span>
     </button>
   </div>
@@ -11901,7 +11886,7 @@ def main() -> None:
   <div class="sec-eyebrow">New-Player Quick Start · Controls, Menus &amp; Custom Features</div>
   <h2>Controls, Quick Menus, Bag &amp; In-Game Options</h2>
   <p class="ctl-lead">
-    Boundless Black 2 Vol. II blends classic Nintendo DS shortcuts with built-in quality-of-life upgrades. Here’s everything you can press and customize from the very start of your adventure—plus we’ll spotlight each major Key Item right when you earn it along the way.
+    Boundless Black 2 Vol. II keeps standard Nintendo DS controls and adds several built-in quality-of-life shortcuts. Here is what each button and menu setting does from the start of your save; major Key Items are covered in the chapters where you receive them.
   </p>
 
   <div class="ctl-grid">
@@ -11911,9 +11896,9 @@ def main() -> None:
         <span class="ctl-kbd">SELECT</span>
       </div>
       <ul class="ctl-list">
-        <li><b>Portable PC:</b> Stand idle anywhere in the field (once you have your starter) and press <b>SELECT</b> to open your PC Boxes—swap teammates, check IVs/EVs, or move items without walking back to a Pokémon Center.</li>
-        <li><b>Change Season:</b> Instantly switch between <code>Auto</code>, <code>Spring</code>, <code>Summer</code>, <code>Autumn</code>, and <code>Winter</code> to hunt seasonal wild spawns, cross winter snowdrifts, or adjust Castelia Sewers’ water level.</li>
-        <li><b>Auto Run:</b> Flip Auto Run <b>ON</b> so you sprint automatically everywhere without holding <b>B</b> (active as soon as Mom gives you the Running Shoes).</li>
+        <li><b>Portable PC:</b> Stand idle anywhere in the field (once you have your starter) and press <b>SELECT</b> to open your PC Boxes. Swap teammates, check IVs and EVs, or move items without returning to a Pokémon Center.</li>
+        <li><b>Change Season:</b> Switch between <code>Auto</code>, <code>Spring</code>, <code>Summer</code>, <code>Autumn</code>, and <code>Winter</code> to access seasonal wild spawns, winter snowdrifts, or dry Castelia Sewers canals.</li>
+        <li><b>Auto Run:</b> Turn Auto Run <b>ON</b> to run automatically without holding <b>B</b> (works as soon as Mom gives you the Running Shoes).</li>
       </ul>
     </div>
 
@@ -11923,9 +11908,9 @@ def main() -> None:
         <span class="ctl-kbd">Y BUTTON</span>
       </div>
       <ul class="ctl-list">
-        <li><b>Register Favorites:</b> Open <b>Bag → Key Items</b> (or the main <b>X</b> menu for <b>Save</b>, <b>Pokédex</b>, and <b>Options</b>) and check the <b>Register</b> box next to anything you use often.</li>
-        <li><b>1-Tap Wheel:</b> Press <b>Y</b> in the overworld to open your personal shortcut menu—no digging through submenus!</li>
-        <li><b>Best Picks:</b> Register <b>Town Map</b> early, then add <b>Bicycle</b>, <b>Dowsing Machine</b>, and <b>Super Rod</b> as soon as you obtain them.</li>
+        <li><b>Register Favorites:</b> Open <b>Bag → Key Items</b> (or the main <b>X</b> menu for <b>Save</b>, <b>Pokédex</b>, and <b>Options</b>) and check <b>Register</b> next to items you use often.</li>
+        <li><b>Quick Menu:</b> Press <b>Y</b> in the overworld to open your shortcut list directly.</li>
+        <li><b>Useful Picks:</b> Register <b>Town Map</b> early, then add <b>Bicycle</b>, <b>Dowsing Machine</b>, and <b>Super Rod</b> as you get them.</li>
       </ul>
     </div>
 
@@ -11935,9 +11920,9 @@ def main() -> None:
         <span class="ctl-kbd">X → BAG</span>
       </div>
       <ul class="ctl-list">
-        <li><b>Free Space Pocket:</b> Move your everyday essentials ({item_img_tag('Poké Ball')} Poké Balls, {item_img_tag('Repel')} Repels, {item_img_tag('Heart Scale')} Heart Scales, Mega Stones, held items) into <b>Free Space</b> so they live together in one clutter-free tab.</li>
-        <li><b>Auto-Sort &amp; Smart Repels:</b> Press <b>SELECT</b> inside any Bag pocket to sort by Name, Type, or Quantity. When a Repel wears off, you’re prompted to spray another immediately!</li>
-        <li><b>199 Reusable TMs:</b> Every TM (<code>TM01–TM199</code>) has infinite uses—teach and re-teach freely as your team evolves.</li>
+        <li><b>Free Space Pocket:</b> Move common items ({item_img_tag('Poké Ball')} Poké Balls, {item_img_tag('Repel')} Repels, {item_img_tag('Heart Scale')} Heart Scales, Mega Stones, held items) into <b>Free Space</b> to keep them in one tab.</li>
+        <li><b>Auto-Sort &amp; Smart Repels:</b> Press <b>SELECT</b> inside any Bag pocket to sort by Name, Type, or Quantity. When a Repel wears off, the game asks if you want to use another right away.</li>
+        <li><b>199 Reusable TMs:</b> Every TM (<code>TM01–TM199</code>) has infinite uses, so you can teach and replace moves freely.</li>
       </ul>
     </div>
 
@@ -11948,9 +11933,9 @@ def main() -> None:
       </div>
       <ul class="ctl-list">
         <li><b>Main Menu (<code>X</code>):</b> Opens Pokémon, Bag, Pokédex, Trainer Card, Save, and Options.</li>
-        <li><b>Worry-Free Evolutions:</b> Evolving early or using an Evolution Stone never locks you out of moves—the Pokémon Summary Move Relearner recalls earlier-stage level-up moves anytime!</li>
-        <li><b>Affordable Exploring:</b> Poké Balls (₽100) and Repels (₽10) stay cheap from Route 19 onward, and Heart Scales (₽1,000) unlock right after Badge 1.</li>
-        <li><b>One-Handed Play:</b> Set <b>Button Mode: L=A</b> in Options to confirm menus and battles comfortably with your left hand.</li>
+        <li><b>Safe Early Evolutions:</b> Evolving early or using an Evolution Stone never locks you out of moves. The Pokémon Summary Move Relearner can recall earlier-stage level-up moves anytime.</li>
+        <li><b>Low Mart Prices:</b> Poké Balls (₽100) and Repels (₽10) stay cheap from Route 19 onward, and Heart Scales (₽1,000) unlock after Badge 1.</li>
+        <li><b>One-Handed Play:</b> Set <b>Button Mode: L=A</b> in Options to confirm menus and battles with your left hand.</li>
       </ul>
     </div>
   </div>
@@ -11963,22 +11948,22 @@ def main() -> None:
     <div class="opt-cols">
       <div class="opt-col">
         <div class="opt-col-ttl">Classic Nintendo DS Settings</div>
-        <div class="opt-row"><span class="opt-name">Text Speed</span><span class="opt-desc">Controls dialogue speed (<b>Fast</b> recommended—or let <b>Instant UI</b> handle it!).</span></div>
-        <div class="opt-row"><span class="opt-name">Battle Scene</span><span class="opt-desc">Turns move animations <b>ON</b> or <b>OFF</b> for faster grinding.</span></div>
+        <div class="opt-row"><span class="opt-name">Text Speed</span><span class="opt-desc">Controls dialogue speed (<b>Fast</b> is recommended, or use <b>Instant UI</b>).</span></div>
+        <div class="opt-row"><span class="opt-name">Battle Scene</span><span class="opt-desc">Turns move animations <b>ON</b> or <b>OFF</b> for faster training.</span></div>
         <div class="opt-row diff-pane diff-easy-only"><span class="opt-name">Battle Style</span><span class="opt-desc"><b>Switch</b> previews incoming foes; <b>Set</b> removes free switches between KOs.</span></div>
         <div class="opt-row"><span class="opt-name">Sound</span><span class="opt-desc">Switch between <b>Stereo</b> and <b>Mono</b> audio output.</span></div>
         <div class="opt-row"><span class="opt-name">Button Mode</span><span class="opt-desc"><b>Normal</b> or <b>L=A</b> (lets the left shoulder button act as <b>A</b>).</span></div>
       </div>
       <div class="opt-col opt-col-rx">
         <div class="opt-col-ttl">Boundless Vol. II Upgrades</div>
-        <div class="opt-row"><span class="opt-name">INSTANT UI <span class="opt-badge opt-badge-hot">QoL</span></span><span class="opt-desc">Enables instant text and instant HP/EXP bars across menus and battles.</span></div>
-        <div class="opt-row"><span class="opt-name">FAST BATTLES <span class="opt-badge opt-badge-hot">QoL</span></span><span class="opt-desc">Runs battle animations at snappy <b>2X</b> speed. Overworld movement stays at normal speed.</span></div>
-        <div class="opt-row"><span class="opt-name">3D BACKDROPS</span><span class="opt-desc">Toggles animated 3D battle backgrounds (<b>OFF</b> uses classic 2D Gen 5 arenas).</span></div>
-        <div class="opt-row"><span class="opt-name">BATTLE INFO <span class="opt-badge opt-badge-on">ON Default</span></span><span class="opt-desc">Shows compact 9×9 type badges, super-effective move &amp; target pills, and live catch-rate percentage right inside battle!</span></div>
-        <div class="opt-row"><span class="opt-name">OVERWORLD ENC. <span class="opt-badge opt-badge-on">ON Default</span></span><span class="opt-desc"><b>ON</b> spawns visible wild Pokémon roaming the field; switch <b>OFF</b> anytime for classic random tall-grass encounters.</span></div>
-        <div class="opt-row"><span class="opt-name">QUICK SAVE <span class="opt-badge opt-badge-hot">QoL</span></span><span class="opt-desc">Skips the slow saving animation for near-instant saves from the field menu.</span></div>
-        <div class="opt-row"><span class="opt-name">BAG AUTO-SORT <span class="opt-badge opt-badge-on">ON Default</span></span><span class="opt-desc">Automatically sorts Field Bag &amp; Battle Bag pockets on open using your remembered per-pocket sort preference.</span></div>
-        <div class="opt-row"><span class="opt-name">UI THEME</span><span class="opt-desc">Switches UI frames, banners, battle HUD chrome, intro skin picker, and menus between <b>Black 2</b> and <b>White 2</b> styling on the fly.</span></div>
+        <div class="opt-row"><span class="opt-name">INSTANT UI <span class="opt-badge opt-badge-hot">QoL</span></span><span class="opt-desc">Makes dialogue text and HP/EXP bars update immediately across menus and battles.</span></div>
+        <div class="opt-row"><span class="opt-name">FAST BATTLES <span class="opt-badge opt-badge-hot">QoL</span></span><span class="opt-desc">Runs battle animations at <b>2X</b> speed while overworld movement stays at normal speed.</span></div>
+        <div class="opt-row"><span class="opt-name">3D BACKDROPS</span><span class="opt-desc">Toggles animated 3D battle backgrounds (<b>OFF</b> uses standard 2D Gen 5 arenas).</span></div>
+        <div class="opt-row"><span class="opt-name">BATTLE INFO <span class="opt-badge opt-badge-on">ON Default</span></span><span class="opt-desc">Shows compact 9×9 type badges, move effectiveness pills, and live catch-rate percentages in battle.</span></div>
+        <div class="opt-row"><span class="opt-name">OVERWORLD ENC. <span class="opt-badge opt-badge-on">ON Default</span></span><span class="opt-desc"><b>ON</b> spawns visible wild Pokémon in tall grass and water; turn <b>OFF</b> for standard random encounters.</span></div>
+        <div class="opt-row"><span class="opt-name">QUICK SAVE <span class="opt-badge opt-badge-hot">QoL</span></span><span class="opt-desc">Skips the long saving animation for faster saves from the field menu.</span></div>
+        <div class="opt-row"><span class="opt-name">BAG AUTO-SORT <span class="opt-badge opt-badge-on">ON Default</span></span><span class="opt-desc">Automatically sorts Field Bag and Battle Bag pockets on open using your last chosen sort order.</span></div>
+        <div class="opt-row"><span class="opt-name">UI THEME</span><span class="opt-desc">Switches UI frames, banners, battle HUD chrome, intro skin picker, and menus between <b>Black 2</b> and <b>White 2</b> styling.</span></div>
         <div class="opt-row"><span class="opt-name">COLOR THEME</span><span class="opt-desc">Recolors UI accent palettes (X-Menu, Bag, C-Gear, Start Menu) across <b>Default</b>, <b>Blue</b>, <b>Pink</b>, <b>Red</b>, <b>Green</b>, <b>Purple</b>, <b>Gold</b>, <b>Teal</b>, or <b>Black</b>.</span></div>
       </div>
     </div>
@@ -12003,7 +11988,7 @@ def main() -> None:
     </div>
   </div>
   <p style="font-size:13px;color:#475569;margin:0">
-    Every Technical Machine, Hidden Grotto, PokéMart &amp; shop inventory, move, static Legendary &amp; gift, in-game trade, Mega Stone, key item, secret, battle venue, wild held item, shiny rate, and Nature in Boundless Black 2 Vol. II—compiled live from the ROM.
+    Every Technical Machine, Hidden Grotto, PokéMart and shop inventory, move, static Legendary and gift, in-game trade, Mega Stone, key item, secret, battle venue, wild held item, shiny rate, and Nature in Boundless Black 2 Vol. II, extracted directly from the ROM.
   </p>
   <nav class="ref-jump-bar" id="ref-jump-bar" aria-label="Jump to Appendix">
     <a class="ref-jump-pill" href="#app-tms" data-ref-sec="app-tms">💿 TM01–TM199</a>
@@ -12055,7 +12040,7 @@ def main() -> None:
   <h2 style="margin:0 0 10px;font-size:22px;font-weight:900">Complete PokéMart &amp; Shop Directory ({len(mart_cards)} Marts)</h2>
   <template class="sec-tpl">
   <p style="font-size:13px;color:#475569;margin:0 0 12px">
-    Every item and price sold at every PokéMart, specialty clerk, market counter, and department store across Unova and Johto—compiled directly from the ROM. Search for any town, shop, item, TM, or move name, and click any item for full details.
+    Every item and price sold at every PokéMart, specialty clerk, market counter, and department store across Unova and Johto, extracted directly from the ROM. Search by town, shop, item, TM, or move name, and click any item for details.
   </p>
   <div class="filter-bar">
     <input id="mart-q" type="search" placeholder="Search town, mart, item, TM, or move (e.g. Fire Stone, Leftovers, Goldenrod, PWT, Protect)..." oninput="filterMarts()">
@@ -12117,7 +12102,7 @@ def main() -> None:
   <h2 style="margin:0 0 10px;font-size:22px;font-weight:900">In-Game Trades Compendium ({len(trade_rows)} Trades)</h2>
   <template class="sec-tpl">
   <p style="font-size:13px;color:#475569;margin:0 0 12px">
-    All <b>11 Overworld NPC Trades</b> across Unova &amp; Johto and <b>24 Curtis/Yancy Xtransceiver Trades</b>—each partner comes with a beneficial nature, strong IVs (<code>&ge;2&times;31</code>), great ability, and a useful held item (Sun Stones, Hard Stone, Rocky Helmet, Flame Orb, Life Orb, Metal Coat, Choice Band).
+    All <b>11 Overworld NPC Trades</b> across Unova and Johto and <b>24 Curtis/Yancy Xtransceiver Trades</b>. Each traded Pokémon comes with a helpful nature, strong IVs (<code>&ge;2&times;31</code>), a useful ability, and a held item (Sun Stones, Hard Stone, Rocky Helmet, Flame Orb, Life Orb, Metal Coat, or Choice Band).
   </p>
   <div class="filter-bar">
     <input id="tr-q" type="search" placeholder="Search trade Pokémon, wanted Pokémon, location, milestone, or held item..." oninput="filterTrades()">
@@ -12169,7 +12154,7 @@ def main() -> None:
   <details class="wii-box">
     <summary>🎮 Optional Aspertia Bedroom Wii Utility Menu (Egg Move Relearner &amp; Training Shortcuts)</summary>
     <p style="font-size:12px;color:#475569;margin:8px 0 0">
-      Inspect the Wii console in your bedroom in Aspertia City at any time to toggle optional quality-of-life utilities—including turning <b>Egg Move Relearner ON</b> so the Mistralton Move Relearner teaches Egg Moves directly without breeding!
+      Inspect the Wii console in your bedroom in Aspertia City at any time to toggle optional quality-of-life utilities, including <b>Egg Move Relearner ON</b> so the Mistralton Move Relearner teaches Egg Moves directly without breeding.
     </p>
     <div class="wii-grid">{_wii_items_html}</div>
   </details>

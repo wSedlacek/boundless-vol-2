@@ -21,12 +21,12 @@ const LEGENDARY_DOSSIERS: Readonly<Partial<Record<EditorialArtSlug, LegendaryDos
   'kyurem-black': {
     bleed: 'KYUREM',
     epithet: 'THE BOUNDARY POKÉMON · DNA SPLICERS FUSION',
-    pill: 'UNBREAKABLE BOSS · POSTGAME',
+    pill: 'DNA FUSION · POSTGAME',
     catchRate: 3,
     story:
-      'Deep beneath Giant Chasm, Ghetsis forces Zekrom into Kyurem’s frozen shell. With 170 Base Attack and Teravolt bypassing Levitate, Sturdy, and Solid Rock, Freeze Shock and Fusion Bolt delete unprepared leads on contact.',
+      'Ghetsis fuses Zekrom into Kyurem inside Giant Chasm. Black Kyurem has 170 Base Attack and Teravolt, which ignores Levitate, Sturdy, and Solid Rock when using Freeze Shock and Fusion Bolt.',
     tacticalTip:
-      'Pivot Protect on Freeze Shock’s charge turn, chip with Fighting or Steel STAB, and save your Dusk or Timer Balls for the postgame capture.',
+      'Use Protect on Freeze Shock’s charge turn, hit back with Fighting or Steel moves, and save Dusk or Timer Balls for the postgame capture.',
   },
   'kyurem-white': {
     bleed: 'KYUREM',
@@ -34,9 +34,9 @@ const LEGENDARY_DOSSIERS: Readonly<Partial<Record<EditorialArtSlug, LegendaryDos
     pill: 'DNA FUSION · POSTGAME',
     catchRate: 3,
     story:
-      'Fusing Reshiram with Kyurem unleashes 170 Base Special Attack backed by Turboblaze, burning clean through Flash Fire, Sturdy, and Thick Fat checks across the entire roster.',
+      'White Kyurem combines Reshiram with Kyurem for 170 Base Special Attack and Turboblaze, bypassing Flash Fire, Sturdy, and Thick Fat.',
     tacticalTip:
-      'Bring a dedicated special wall with Rock or Fighting coverage and pack Timer Balls for extended cavern capture turns.',
+      'Bring a special wall with Rock or Fighting coverage and pack Timer Balls for longer cavern capture attempts.',
   },
   kyurem: {
     bleed: 'KYUREM',
@@ -44,9 +44,9 @@ const LEGENDARY_DOSSIERS: Readonly<Partial<Record<EditorialArtSlug, LegendaryDos
     pill: 'STORY CLIMAX · STATIC LEGEND',
     catchRate: 3,
     story:
-      'Waiting at the frozen heart of Giant Chasm, Kyurem wields balanced 130 offensive stats and Glaciate speed control before unlocking its DNA Splicers fusions with Reshiram or Zekrom.',
+      'Kyurem waits in Giant Chasm’s inner cavern with 130 Base Attack and Special Attack plus Glaciate to lower Speed. Catching it opens the DNA Splicers fusions with Reshiram or Zekrom.',
     tacticalTip:
-      'Lead with False Swipe and Thunder Wave or Spore, watch out for Scary Face and Glaciate speed drops, and throw Dusk Balls inside the cavern.',
+      'Open with False Swipe and Thunder Wave or Spore, watch for Scary Face and Glaciate speed drops, and throw Dusk Balls inside the cave.',
   },
   reshiram: {
     bleed: 'RESHIRAM',
@@ -54,9 +54,9 @@ const LEGENDARY_DOSSIERS: Readonly<Partial<Record<EditorialArtSlug, LegendaryDos
     pill: 'TAO TRIO · STATIC LEGEND',
     catchRate: 3,
     story:
-      'Awakened from the Light Stone, Reshiram pairs 150 Base Special Attack with Turboblaze and unresisted Dragon / Fire dual STAB.',
+      'Reshiram wakes from the Light Stone atop Dragonspiral Tower with 150 Base Special Attack, Turboblaze, and Dragon/Fire coverage that almost no type resists.',
     tacticalTip:
-      'Anchor against Fusion Flare with a bulky Water or Dragon pivot, then stall turns with Dusk or Ultra Balls after statusing.',
+      'Take Fusion Flare with a bulky Water or Dragon teammate, then use Dusk or Ultra Balls after applying status.',
   },
   zekrom: {
     bleed: 'ZEKROM',
@@ -64,9 +64,8 @@ const LEGENDARY_DOSSIERS: Readonly<Partial<Record<EditorialArtSlug, LegendaryDos
     pill: 'TAO TRIO · STATIC LEGEND',
     catchRate: 3,
     story:
-      'Born from the Dark Stone, Zekrom hammers physical walls with 150 Base Attack, Teravolt, and devastating Dragon / Electric coverage.',
-    tacticalTip:
-      'Bring a Ground type to absorb Fusion Bolt safely while setting up status and False Swipe for a clean capture.',
+      'Zekrom wakes from the Dark Stone atop Dragonspiral Tower with 150 Base Attack, Teravolt, and hard-hitting Dragon and Electric attacks.',
+    tacticalTip: 'Bring a Ground type to block Fusion Bolt safely while setting up status and False Swipe.',
   },
   cobalion: {
     bleed: 'COBALION',
@@ -74,9 +73,9 @@ const LEGENDARY_DOSSIERS: Readonly<Partial<Record<EditorialArtSlug, LegendaryDos
     pill: 'UNOVA STATIC · ROUTE 13',
     catchRate: 3,
     story:
-      'The steel-armored leader of the Swords of Justice tests your squad on Route 13 with 129 Base Defense, 108 Speed, and Sacred Sword ignoring defensive boosts.',
+      'Cobalion appears on Route 13 with 129 Base Defense, 108 Speed, and Sacred Sword, which ignores your Defense boosts.',
     tacticalTip:
-      'Avoid Dark moves that trigger Justified Attack boosts; use Ground or Fire chip and paralyze before throwing Ultra or Timer Balls.',
+      'Avoid Dark moves that trigger Justified Attack boosts. Chip it with Ground or Fire moves and paralyze it before throwing Ultra or Timer Balls.',
   },
   terrakion: {
     bleed: 'TERRAKION',
@@ -84,9 +83,9 @@ const LEGENDARY_DOSSIERS: Readonly<Partial<Record<EditorialArtSlug, LegendaryDos
     pill: 'UNOVA STATIC · ROUTE 22',
     catchRate: 3,
     story:
-      'Guarding the rocky ledges of Route 22, Terrakion pairs 129 Base Attack and 108 Speed with one of the deadliest Rock / Fighting offensive profiles in Unova.',
+      'Terrakion blocks Route 22 with 129 Base Attack, 108 Speed, and Rock/Fighting STAB that hits most types for neutral or super-effective damage.',
     tacticalTip:
-      'Lead with an Intimidate pivot or Ghost immunity to Sacred Sword, paralyze immediately, and avoid Dark attacks that activate Justified.',
+      'Lead with Intimidate or a Ghost immune to Sacred Sword, paralyze early, and avoid Dark moves that activate Justified.',
   },
   virizion: {
     bleed: 'VIRIZION',
@@ -94,9 +93,9 @@ const LEGENDARY_DOSSIERS: Readonly<Partial<Record<EditorialArtSlug, LegendaryDos
     pill: 'UNOVA STATIC · ROUTE 11',
     catchRate: 3,
     story:
-      'Standing sentinel on Route 11, Virizion boasts 129 Base Special Defense and 108 Speed, shrugging off Water and Electric hits while punishing slow walls.',
+      'Virizion appears on Route 11 with 129 Base Special Defense and 108 Speed, taking Water and Electric attacks easily while healing with Giga Drain.',
     tacticalTip:
-      'Physical Flying or Poison pivots control the fight cleanly; keep status active and watch for Giga Drain recovery.',
+      'Physical Flying or Poison teammates handle the fight well. Keep status active and watch out for Giga Drain recovery.',
   },
   keldeo: {
     bleed: 'KELDEO',
@@ -104,9 +103,9 @@ const LEGENDARY_DOSSIERS: Readonly<Partial<Record<EditorialArtSlug, LegendaryDos
     pill: 'MYTHICAL · PLEDGE GROVE',
     catchRate: 3,
     story:
-      'Trained by the Swords of Justice, Keldeo surges to 129 Base Special Attack and 108 Speed with Secret Sword striking physical Defense.',
+      'Keldeo has 129 Base Special Attack, 108 Speed, and Secret Sword, a special attack that calculates damage against the target’s physical Defense.',
     tacticalTip:
-      'Bring a Psychic or Grass check that resists Water and Fighting, and visit Pledge Grove to unlock its Resolute Form.',
+      'Bring a Psychic or Grass check that resists Water and Fighting, and visit Pledge Grove to teach Secret Sword for its Resolute Form.',
   },
   meloetta: {
     bleed: 'MELOETTA',
@@ -114,19 +113,19 @@ const LEGENDARY_DOSSIERS: Readonly<Partial<Record<EditorialArtSlug, LegendaryDos
     pill: 'MYTHICAL ENCOUNTER',
     catchRate: 3,
     story:
-      'Capable of shifting between Aria and Pirouette forms via Relic Song, Meloetta blends 128 Special Attack and Special Defense with deceptive physical speed.',
+      'Meloetta switches between Aria and Pirouette forms when it uses Relic Song, trading 128 Special Attack and Special Defense for high physical Attack and Speed.',
     tacticalTip:
-      'Pack status protection against Sing and Psychic drops, then catch reliably once False Swipe and paralysis are locked in.',
+      'Bring a cure or immunity for Sing and Psychic stat drops, then chip it with False Swipe and paralysis.',
   },
   genesect: {
     bleed: 'GENESECT',
-    epithet: 'THE PALEOZOIC POKÉMON · TEAM PLASMA APEX',
+    epithet: 'THE PALEOZOIC POKÉMON · TEAM PLASMA',
     pill: 'MYTHICAL · DOWNLOAD',
     catchRate: 3,
     story:
-      'Revived and armored by Team Plasma, Genesect brings Download boosts, 120 mixed offenses, and Techno Blast coverage with only a single Fire weakness.',
+      'Genesect has 120 Base Attack and Special Attack, Download to boost its stronger matchup stat on entry, and only a single 4× weakness to Fire.',
     tacticalTip:
-      'Check whether Download boosts Attack or Special Attack on turn one, and keep a Fire-resisting False Swiper healthy while stalling.',
+      'Check which stat Download boosts on turn one, and keep a Fire-resistant False Swipe user healthy while throwing balls.',
   },
   'ho-oh': {
     bleed: 'HO-OH',
@@ -134,9 +133,9 @@ const LEGENDARY_DOSSIERS: Readonly<Partial<Record<EditorialArtSlug, LegendaryDos
     pill: 'JOHTO TOWER CLIMAX',
     catchRate: 3,
     story:
-      'Perched atop Bell Tower, Ho-Oh commands 154 Base Special Defense, Sacred Fire burns, and Regenerator recovery across prolonged battles.',
+      'Ho-Oh waits at the top of Bell Tower with 154 Base Special Defense, Sacred Fire’s 50% burn chance, and Regenerator.',
     tacticalTip:
-      'Bring a Flash Fire or Rock-resisting status lead, track Sacred Fire PP carefully, and rely on Timer Balls after turn 10.',
+      'Bring a Flash Fire or Rock-resistant status lead, track Sacred Fire PP, and switch to Timer Balls after turn 10.',
   },
   lugia: {
     bleed: 'LUGIA',
@@ -144,29 +143,28 @@ const LEGENDARY_DOSSIERS: Readonly<Partial<Record<EditorialArtSlug, LegendaryDos
     pill: 'JOHTO DEPTHS CLIMAX',
     catchRate: 3,
     story:
-      'Resting beneath the Whirl Islands waterfall, Lugia pairs 154 Base Special Defense, 130 Defense, and Multiscale to shrug off opening hits.',
-    tacticalTip:
-      'Break Multiscale on turn one, apply paralysis or sleep, and capitalize on Dusk Ball bonuses inside the subterranean cavern.',
+      'Lugia rests at the bottom of the Whirl Islands with 154 Base Special Defense, 130 Defense, and Multiscale to halve damage at full HP.',
+    tacticalTip: 'Chip Multiscale on turn one, inflict paralysis or sleep, and throw Dusk Balls inside the cave.',
   },
   mewtwo: {
     bleed: 'MEWTWO',
-    epithet: 'THE GENETIC POKÉMON · APEX PSYCHIC',
-    pill: 'APEX LEGENDARY · STATIC',
+    epithet: 'THE GENETIC POKÉMON · WELLSPRING CAVE',
+    pill: 'POSTGAME LEGENDARY · STATIC',
     catchRate: 3,
     story:
-      'Engineered for peak combat, Mewtwo threatens instant sweeps with 154 Base Special Attack, 130 Speed, and Psystrike hitting physical Defense.',
+      'Mewtwo appears deep in Wellspring Cave with 154 Base Special Attack, 130 Speed, and Psystrike targeting physical Defense.',
     tacticalTip:
-      'Anchor with a bulky Dark type immune to Psystrike, clear Recover pressure with Taunt or Sleep, and bring Dusk or Timer Balls.',
+      'Use a bulky Dark type immune to Psystrike, stop Recover with Taunt or Sleep, and throw Dusk or Timer Balls.',
   },
   rayquaza: {
     bleed: 'RAYQUAZA',
-    epithet: 'THE SKY HIGH POKÉMON · AIR LOCK APEX',
-    pill: 'APEX LEGENDARY · STATIC',
+    epithet: 'THE SKY HIGH POKÉMON · EMBEDDED TOWER',
+    pill: 'POSTGAME LEGENDARY · STATIC',
     catchRate: 3,
     story:
-      'Ruling the upper stratosphere with 150 Base Attack and Special Attack, Rayquaza cancels all weather effects with Air Lock and snowballs rapidly.',
+      'Rayquaza waits in Johto’s Embedded Tower with 150 Base Attack and Special Attack. Air Lock disables all weather effects while it is on the field.',
     tacticalTip:
-      'Neutralize Outrage or Dragon Dance setup with a Steel or Fairy pivot, keep it asleep, and lean on Timer Balls once chipped.',
+      'Use a Steel or Fairy switch-in for Outrage and Dragon Dance, keep it asleep, and switch to Timer Balls once its HP is low.',
   },
   suicune: {
     bleed: 'SUICUNE',
@@ -174,9 +172,9 @@ const LEGENDARY_DOSSIERS: Readonly<Partial<Record<EditorialArtSlug, LegendaryDos
     pill: 'JOHTO LEGENDARY · STATIC',
     catchRate: 3,
     story:
-      'Embodying the north wind with 115 Defense and 115 Special Defense, Suicune turns into a fortress if allowed to stack Calm Mind boosts.',
+      'Suicune stops on Route 45 with 115 Defense and 115 Special Defense. Left alone, Calm Mind makes it very hard to chip safely.',
     tacticalTip:
-      'Bring a Water Absorb or Storm Drain check plus Taunt or Haze so Calm Mind never snowballs during capture attempts.',
+      'Bring a Water Absorb or Storm Drain teammate along with Taunt or Haze so Calm Mind cannot stack during capture attempts.',
   },
   victini: {
     bleed: 'VICTINI',
@@ -184,8 +182,9 @@ const LEGENDARY_DOSSIERS: Readonly<Partial<Record<EditorialArtSlug, LegendaryDos
     pill: 'MYTHICAL · VICTORY STAR',
     catchRate: 3,
     story:
-      'Blazing with 100 across every base stat and Victory Star boosting team accuracy, Victini hits far above its weight class with V-create and Searing Shot.',
-    tacticalTip: 'Lead with a Flash Fire or bulky Water check to soak Fire STAB safely, then status and chip cleanly.',
+      'Victini has 100 in every base stat, Victory Star for a 10% accuracy boost, and high-power Fire moves in V-create and Searing Shot.',
+    tacticalTip:
+      'Lead with Flash Fire or a bulky Water type to absorb Fire attacks, then apply status and chip its HP down.',
   },
   volcarona: {
     bleed: 'VOLCARONA',
@@ -193,9 +192,8 @@ const LEGENDARY_DOSSIERS: Readonly<Partial<Record<EditorialArtSlug, LegendaryDos
     pill: 'ANCIENT STATIC · RELIC CASTLE',
     catchRate: 15,
     story:
-      'Guarding the lowest chamber of Relic Castle, Volcarona brings 135 Base Special Attack and Quiver Dance far earlier than normal evolution allows.',
-    tacticalTip:
-      'Use a Rock-resistant Water or Fire-immune pivot, stop Quiver Dance setup early, and take advantage of Dusk Balls underground.',
+      'Volcarona waits in the lowest chamber of Relic Castle at Lv 35 with 135 Base Special Attack and Quiver Dance, well before Larvesta normally evolves.',
+    tacticalTip: 'Bring a Water or Fire-immune teammate, stop Quiver Dance early, and throw Dusk Balls underground.',
   },
 };
 

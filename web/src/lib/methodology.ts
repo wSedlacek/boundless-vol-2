@@ -129,7 +129,7 @@ export const laws = [
     domain: 'Pokémon, movesets & Megas',
     title: 'Connect Mega bosses to reachable Mega Stone rewards',
     summary:
-      'Treat Gigantamax forms as balanced +100 BST Megas, remove BP stone locks, showcase Burgh’s Mega Scizor before Route 4’s Key Stone and pair every Mega boss with its exact stone reward.',
+      'Treat Gigantamax forms as balanced +100 BST Megas, remove BP stone locks, introduce Burgh’s Mega Scizor before Route 4’s Key Stone, and pair every Mega boss with its matching stone reward.',
     example:
       'Finding Garchompite starts a timeline: when can you catch Gible, evolve it and Mega Evolve it? Checking that window ensures a story stone pays off while it matters.',
     check:
