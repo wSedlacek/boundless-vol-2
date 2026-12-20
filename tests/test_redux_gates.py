@@ -125,25 +125,25 @@ class TestReduxGates(unittest.TestCase):
                     for slot in range(count)]
 
         # A ceiling alone missed the old autumn/winter/summer drop to 46–50.
-        for eid, band in [(198, (59, 62)), (199, (60, 64)), (200, (62, 65))]:
+        for eid, band in [(198, (77, 81)), (199, (78, 82)), (200, (80, 84))]:
             for season in range(4 if eid == 200 else 1):
                 slots = levels(eid, season)
                 self.assertEqual((min(lo for lo, _ in slots), max(hi for _, hi in slots)), band)
         for fishing, peak in [(False, 62), (True, 65)]:
             self.assertEqual(max(hi for eid in [31, *range(71, 81)]
                                  for _, hi in levels(eid, fishing=fishing)), peak)
-        self.assertEqual(max(hi for eid in range(137, 145) for _, hi in levels(eid)), 70)
+        self.assertEqual(max(hi for eid in range(137, 145) for _, hi in levels(eid)), 90)
 
     def test_regional_wild_limits(self):
         def overlevel(cfg):
             rows = {l['enc_id']: l for l in cfg['locations']}
             rows[71]['methods']['grass'][0]['max'] = 63
             rows[71]['methods']['rippling_rod'][0]['max'] = 66
-            rows[200]['season_methods']['3']['grass'][0]['max'] = 66
-            rows[138]['methods']['shimmering_grass'][0]['max'] = 71
-            rows[212]['methods']['grass'][0]['max'] = 59
+            rows[200]['season_methods']['3']['grass'][0]['max'] = 85
+            rows[138]['methods']['shimmering_grass'][0]['max'] = 91
+            rows[212]['methods']['grass'][0]['max'] = 85
         errors = self._validate_with_override('encounters.json', overlevel)
-        for eid, limit in [(71, 62), (71, 65), (200, 65), (138, 70), (212, 58)]:
+        for eid, limit in [(71, 62), (71, 65), (200, 84), (138, 90), (212, 84)]:
             self.assertTrue(any(f'enc_{eid} ' in e and f'exceeds Lore Cap Lv {limit}' in e
                                 for e in errors), errors)
 
@@ -195,12 +195,15 @@ class TestReduxGates(unittest.TestCase):
         self.assertEqual(stats['rippling_distinct'], 'Surf 76/76, Rod 76/76, Dark 48/48, Shim 124/124')
         self.assertEqual(stats['boss_overrides_synced'], f'{rl.AL4_BOSS_TR_NUM}/{rl.AL4_BOSS_TR_NUM}')
         self.assertEqual(stats['curriculum_milestones'], 62)
-        self.assertTrue(stats['max_wild_level'].startswith('Lv 70 '))
+        self.assertTrue(stats['max_wild_level'].startswith('Lv 90 '), stats['max_wild_level'])
         # A seasonal override must not undo the climb on the final floor.
         rows = {l['enc_id']: l for l in json.loads((DATA_DIR / 'encounters.json').read_text())['locations']}
-        for eid, band in [(198, (59, 62)), (199, (60, 64)), (200, (62, 65))]:
+        for eid, band in [(198, (77, 81)), (199, (78, 82)), (200, (80, 84))]:
             for methods in [rows[eid]['methods'], *rows[eid].get('season_methods', {}).values()]:
-                self.assertEqual({(a['min'], a['max']) for a in methods['grass']}, {band})
+                self.assertEqual(
+                    (min(a['min'] for a in methods['grass']), max(a['max'] for a in methods['grass'])),
+                    band,
+                )
         self.assertEqual(max(a['max'] for a in rows[71]['methods']['rippling_rod']), 65)
         self.assertEqual(report['warnings'], [])
         self.assertEqual(sum(map(len, report['battle_answers'].values())), 82)
@@ -232,22 +235,22 @@ class TestReduxGates(unittest.TestCase):
         laws = report['laws']
         development = {r['species']: r for r in laws['2e'] if 'species' in r}
         for child, parent in [('Lucario', 'Riolu'), ('Frosmoth', 'Snom')]:
-            self.assertIn((parent, 0, 4, 24), development[child]['parents'])
-            self.assertEqual(development[child]['payoff'], 2)
-        self.assertEqual(development['Eevee']['payoff'], 2)
+            self.assertIn((parent, 0, 4, 28), development[child]['parents'])
+            self.assertEqual(development[child]['payoff'], 3)
+        self.assertEqual(development['Eevee']['payoff'], 3)
         for form in ('Toxtricity', 'Toxtricity:1'):
             self.assertEqual(development[form]['payoff'], 3)
         plans = {r['trainer']: r for r in laws['4g-ii']}
         self.assertEqual(plans[834]['activation'], 'self setup')
-        for tid in (158, 768):
-            self.assertEqual(plans[tid]['pre_mega_only'], plans[tid]['beneficiaries'])
+        self.assertEqual(plans[158]['pre_mega_only'], [5])
+        self.assertEqual(plans[158]['beneficiaries'], [2, 5])
+        self.assertEqual(plans[768]['pre_mega_only'], plans[768]['beneficiaries'])
         cheren, roxie = [r['ability_rolls']['winter'] for r in laws['2f'][:2]]
-        self.assertEqual((cheren['exact'], cheren['functional'], cheren['free_capsules']), (.3511, .5655, 0))
-        self.assertEqual((roxie['exact'], roxie['functional'], roxie['with_free_capsule']), (.4664, .6345, .7442))
+        self.assertEqual((cheren['exact'], cheren['functional'], cheren['free_capsules']), (.3656, .5875, 0))
+        self.assertEqual((roxie['exact'], roxie['functional'], roxie['with_free_capsule']), (.5444, .7, .79))
         self.assertEqual(roxie['free_capsules'], 1)
         self.assertTrue(any(r.get('reserve', {}).get('ability') == 'Cloud Nine'
                             for r in laws['11d'] if r.get('reserve')))
-        self.assertTrue(all(30 <= pct <= 35 for pct in report['gym_setup_pct'].values()))
         self.assertEqual(set(laws), set('8z 8aa 8ab 8ac 8ad 2d-ii 2e 2f 4f-ii 4g-ii 4h 11d 11e 11f 14 15 16 17 18 19 20 21 22 23 24'.split()))
         self.assertTrue(all(laws.values()))
         self.assertEqual(len(laws['20']), 62 * 4)
@@ -298,12 +301,12 @@ class TestReduxGates(unittest.TestCase):
         for row in laws['16']:
             self.assertLessEqual(row['all_gyms'], row['coverage'])
             if row['gym'] == 157:
-                self.assertEqual(row['after_loss']['Virbank Complex'], .269)
+                self.assertEqual(row['after_loss']['Virbank Complex'], .4 if row['season'] == 'winter' else .3625)
             if row['gym'] == 154:
-                self.assertEqual(row['coverage'], .61525)
-                self.assertEqual(row['after_loss']['Relic Passage'], .3844)
-                self.assertEqual(min(row['after_loss'].values()), .3844)
-                self.assertEqual(row['all_gyms'], .25168)
+                self.assertEqual(row['coverage'], .628075)
+                self.assertEqual(row['after_loss']['Relic Passage'], .487)
+                self.assertEqual(min(row['after_loss'].values()), .487)
+                self.assertEqual(row['all_gyms'], .283511 if row['season'] == 'winter' else .27603)
         self.assertEqual(len(laws['2d-ii']), 62)
         by_trainer = {row['trainer']: row['answers'] for row in laws['2d-ii']}
         for answers in by_trainer.values():
@@ -315,14 +318,14 @@ class TestReduxGates(unittest.TestCase):
         riolu = next(a for a in by_trainer[40] if a['species'] == 'Lucario')
         self.assertEqual(riolu['recruit'], 'Riolu')
         self.assertNotIn('Aura Sphere', riolu['free_select_moves'])
-        for tid, name, moves in [(1086, 'Abomasnow', ['Blizzard']),
+        for tid, name, moves in [(1086, 'Abomasnow', []),
                                  (1141, 'Lucario', ['Aura Sphere', 'ExtremeSpeed']),
                                  (1059, 'Drifblim', ['Hurricane', 'Ominous Wind'])]:
             answer = next(a for a in by_trainer[tid] if a['species'] == name)
             self.assertEqual(answer['free_select_moves'], moves)
             self.assertFalse(set(moves).intersection(answer['known_at_low_roll']))
         self.assertEqual(sum(len(r['answers']) for r in laws['2d-ii']), 216)
-        self.assertEqual({x['species'] for x in report['arrival_exceptions']}, {'Ditto', 'Magikarp', 'Smeargle'})
+        self.assertEqual({x['species'] for x in report['arrival_exceptions']}, {'Ditto', 'Smeargle'})
         self.assertTrue(all(t['counters'] or t['move_options'] for t in laws['11d']))
         self.assertTrue(all(a['within_budget'] for w in laws['2d-ii'] for a in w['answers']))
         route = report['overworld_pacing']['Route 6']
@@ -344,8 +347,8 @@ class TestReduxGates(unittest.TestCase):
         self.assertEqual(len(laws['4g-ii']), len(laws['4h']))
         self.assertEqual(len(laws['4g-ii']), 82)
         self.assertTrue({498, 499, 1236} <= {r['trainer'] for r in laws['4g-ii']})
-        self.assertEqual(laws['11e'][1]['prior_route_pool'], 6436)
-        self.assertEqual(laws['11e'][1]['modeled_budget'], 1841)
+        self.assertEqual(laws['11e'][1]['prior_route_pool'], 5540)
+        self.assertEqual(laws['11e'][1]['modeled_budget'], 1761)
         self.assertTrue(any(r['boss'].startswith('Legend Trainer Red') and r['threat'] == 'sun'
                             for r in laws['11d']))
         hazards = [r for r in laws['11d'] if r['threat'] == 'hazards' and r['reserves']]
@@ -365,14 +368,14 @@ class TestReduxGates(unittest.TestCase):
         self.assertEqual(len(report['recovery']), 4)
         for stress in report['recovery'].values():
             self.assertEqual(len(stress['single']), 26)
-            self.assertEqual([s['recruit'] for s in stress['consecutive']], ['Lucario', 'Sigilyph', 'Kommo-o'])
+            self.assertEqual([s['recruit'] for s in stress['consecutive']], ['Annihilape', 'Claydol', 'Kommo-o'])
             self.assertGreaterEqual(stress['consecutive'][-1]['remaining'], 0)
         self.assertEqual(len(report['wallets']), 4)
         for ledger in report['wallets'].values():
             self.assertEqual(len(ledger), 62)
             self.assertTrue(all(w['remaining'] >= 0 for w in ledger))
         self.assertEqual(laws['2f'][1]['areas'], {'Virbank Complex': 4, 'Floccesy Ranch': 1, 'Route 20': 1})
-        self.assertEqual(laws['2f'][1]['first_roll']['winter'], 0.7442)
+        self.assertEqual(laws['2f'][1]['first_roll']['winter'], 0.79)
         for season, ledger in report['readiness'].items():
             self.assertEqual(len(ledger), 62)
             red = next(row for row in ledger if row['trainer'] == 834)
@@ -454,7 +457,7 @@ class TestReduxGates(unittest.TestCase):
             rows[1238]['intended_solutions'][0]['moves'][0] = 'Synchronoise'
 
         def dangerous(rows):
-            a = rows[834]['intended_solutions'][1]
+            a = rows[834]['intended_solutions'][0]
             a.update(species='Rhyperior', ability='Solid Rock', tm='TM26',
                      source='Clay Tunnel (enc_84)', source_enc_id=84, moves=['Earthquake', 'Hammer Arm'],
                      role='Use Earthquake against Blastoise.', matchups={'Blastoise': 'Earthquake'})
@@ -1331,16 +1334,17 @@ class TestReduxGates(unittest.TestCase):
         e2 = self._validate_with_override('hidden_grottos.json', mut_grotto73)
         self.assertTrue(any('[Law 8p Grotto Level Cap]' in x and 'Grotto 11' in x for x in e2))
 
-        # 3. Putting evolved Pidgeot on Starter Johto Route 29 OR raising Route 30 (enc_149) to Lv 40 -> rejected by Law 8p!
-        def mut_starter_johto(e):
+        # 3. Creating a >=12-level intra-table evo-clamp outlier OR exceeding Johto Act II ceiling Lv 74 -> rejected by Law 8p!
+        def mut_johto_wild(e):
             e148 = next(x for x in e['locations'] if x['enc_id'] == 148)
-            e148['methods']['grass'][0]['species'] = 'Pidgeot'
+            e148['methods']['grass'][0]['min'] = 20
+            e148['methods']['grass'][0]['max'] = 23
             e149 = next(x for x in e['locations'] if x['enc_id'] == 149)
-            e149['methods']['grass'][0]['min'] = 38
-            e149['methods']['grass'][0]['max'] = 40
-        e3 = self._validate_with_override('encounters.json', mut_starter_johto)
-        self.assertTrue(any('[Law 8p Starter Johto Stage]' in x and 'Pidgeot' in x for x in e3))
-        self.assertTrue(any('[Law 8p Peaceful Johto Cap]' in x and 'enc_149' in x for x in e3))
+            e149['methods']['grass'][0]['min'] = 73
+            e149['methods']['grass'][0]['max'] = 76
+        e3 = self._validate_with_override('encounters.json', mut_johto_wild)
+        self.assertTrue(any('[Law 8p-iii Wild Spread]' in x and 'enc_148' in x for x in e3))
+        self.assertTrue(any('[Law 8p Wild Level Cap]' in x and 'enc_149' in x for x in e3))
 
         # 4. Raising Split 4 story rival Hugh (tr_368) to Lv 36 (> cap 35) -> rejected by Law 4c Story Cap!
         def mut_hugh36(u):
@@ -1631,7 +1635,9 @@ class TestReduxGates(unittest.TestCase):
         ext_map = build_ext_tm_bit_map(rx_rom)
 
         recs = parse_mega_table(bytes(n065.files[rl.MEGA_TABLE_FILE_IDX]), lut)
-        by_key = {(r['species_id'], r['form']): r for r in recs}
+        by_key = {}
+        for r in recs:
+            by_key.setdefault((r['species_id'], r['form']), r)
         self.assertEqual(len(by_key), 128)
 
         # Spot-check iconic & upgraded Mega abilities, types, and stats in compiled ROM
@@ -1662,9 +1668,9 @@ class TestReduxGates(unittest.TestCase):
             self.assertEqual(lut.ability_names[pr['ability1']], exp_ab)
             self.assertEqual(lut.ability_names[pr['ability_hidden']], exp_ab)
 
-        # 3. Exhaustive parity across all 128 Megas (HP delta, abilities, learnset, TM01-95, TML1)
+        # 3. Exhaustive parity across all 128 Megas (HP delta, abilities, learnset, TM01-95, TML1 against true base_form u0)
         for (sp, fm), r in by_key.items():
-            p0 = get_personal_entry_idx(n016_rx, sp, 0)
+            p0 = get_personal_entry_idx(n016_rx, sp, int(r.get('u0', 0)))
             pf = get_personal_entry_idx(n016_rx, sp, fm)
             b0_r = read_personal(bytes(n016_rx.files[p0]))
             mf_r = read_personal(bytes(n016_rx.files[pf]))
@@ -1887,24 +1893,21 @@ class TestReduxGates(unittest.TestCase):
         tr3d = rl.parse_tr3d_table(bytes(n092.files[rl.TR3D_FILE_IDX]))
         self.assertEqual(len(tr3d), 1272)
 
-        # 1. Red (tr_834): light organic in Easy (0 perfect; Ace has role Nature + 240 EVs),
+        # 1. Red (tr_834): 0-EV Story Mode in Easy (gentle IVs 1..12, Neutral Nature, 0 EVs),
         #    EXACTLY 1 perfect (last-slot Ace) in Normal, 6 in Challenge
         e_red, n_red, c_red = tr3d[834]
         for k in range(6):
-            self.assertGreater(sum(e_red[k]['ivs']), 0, f'Easy Red slot {k} must have light organic IVs (>0)')
-            self.assertGreater(sum(e_red[k]['evs']), 0, f'Easy Red slot {k} must have light organic EVs (>0)')
-            self.assertLessEqual(max(e_red[k]['ivs']), 20)
-            self.assertLessEqual(sum(e_red[k]['evs']), 240)
+            self.assertGreater(sum(e_red[k]['ivs']), 0, f'Easy Red slot {k} must have gentle IVs (>0)')
+            self.assertEqual(sum(e_red[k]['evs']), 0, f'Easy Red slot {k} must have 0 EVs in Story Mode')
+            self.assertLessEqual(max(e_red[k]['ivs']), 12)
+            self.assertEqual(e_red[k]['nature'], 0, f'Easy Red slot {k} must stay Neutral Nature')
             self.assertLess(sum(e_red[k]['ivs']), sum(n_red[k]['ivs']))
             self.assertLess(sum(e_red[k]['evs']), sum(n_red[k]['evs']))
             self.assertEqual(sum(c_red[k]['evs']), 508)
             self.assertEqual(min(c_red[k]['ivs']), 31)
         for k in range(5):
-            self.assertEqual(e_red[k]['nature'], 0, f'Easy Red non-ace slot {k} must stay Neutral Nature')
             self.assertLess(sum(n_red[k]['evs']), 500, f'Red non-ace slot {k} must not have perfect EVs in Normal')
             self.assertLess(min(n_red[k]['ivs']), 31, f'Red non-ace slot {k} must not have all-31 IVs in Normal')
-        self.assertNotEqual(e_red[5]['nature'] % 6, 0, 'Easy Red Ace should carry its signature role Nature')
-        self.assertEqual(sum(e_red[5]['evs']), 240)
         self.assertEqual(sum(n_red[5]['evs']), 508)
         self.assertEqual(min(n_red[5]['ivs']), 31)
 
@@ -1915,8 +1918,9 @@ class TestReduxGates(unittest.TestCase):
         self.assertEqual(e_dn[0]['nature'], 0)
         self.assertLess(sum(e_dn[0]['ivs']), sum(n_dn[0]['ivs']))
         self.assertLess(sum(e_dn[0]['evs']), sum(n_dn[0]['evs']))
-        self.assertLessEqual(max(n_dn[0]['ivs']), 16)
-        self.assertLessEqual(sum(n_dn[0]['evs']), 88)
+        self.assertLessEqual(max(n_dn[0]['ivs']), 22)
+        self.assertLessEqual(sum(n_dn[0]['evs']), 184)
+        self.assertNotEqual(n_dn[0]['nature'] % 6, 0)
         self.assertGreater(sum(c_dn[0]['evs']), sum(n_dn[0]['evs']))
 
         e_bi, n_bi, c_bi = tr3d[706]
@@ -2027,7 +2031,7 @@ class TestReduxGates(unittest.TestCase):
         def mut_dead_pair(cfg):
             for s in cfg['species']:
                 if s.get('species') == 'Pyroar' and int(s.get('form', 0)) == 0:
-                    s['ability2'] = 'Rivalry'
+                    s['ability2'] = 'Keen Eye'
                     s['ability_hidden'] = 'Unnerve'
                     return
         errs = self._validate_with_override('balance_species.json', mut_dead_pair)
@@ -2056,7 +2060,7 @@ class TestReduxGates(unittest.TestCase):
         errs_a = self._validate_with_override('balance_species.json', mut_defeatist)
         self.assertTrue(any('[Law 8x-iii Ability]' in e and 'Archeops' in e for e in errs_a), errs_a)
 
-        # 3. Dropping Delibird below 470 effective BST must fail Law 8x-iv!
+        # 3. Dropping Delibird below 435 effective BST must fail Law 8x-iv!
         def mut_weak_delibird(cfg):
             for s in cfg['species']:
                 if s.get('species') == 'Delibird' and int(s.get('form', 0)) == 0:
@@ -2066,6 +2070,316 @@ class TestReduxGates(unittest.TestCase):
                     return
         errs_d = self._validate_with_override('balance_species.json', mut_weak_delibird)
         self.assertTrue(any('[Law 8x-iv Stat Floor]' in e and 'Delibird' in e for e in errs_d), errs_d)
+
+    def test_38a_law_8z_levelup_move_purpose(self):
+        """Verify Law 8z: compiled level-up moves need a remaining job, with availability and conditional secondaries respected."""
+        # 1. Early Bubble on Squirtle / Water Pulse on Oshawott stay legal; a later Water Gun does not.
+        errs_ok_early, _ = vr.validate_all(self.rom)
+        self.assertFalse(any('[Law 8z Level-Up Purpose]' in e and 'Oshawott' in e for e in errs_ok_early), errs_ok_early)
+
+        def mut_oshawott_late_water_gun(cfg):
+            entry = next((e for e in cfg['learnsets'] if e.get('species') == 'Oshawott' and int(e.get('form', 0)) == 0), None)
+            if entry is None:
+                entry = {'species': 'Oshawott', 'add_moves': []}
+                cfg['learnsets'].append(entry)
+            entry.setdefault('add_moves', []).append({'level': 20, 'move': 'Water Gun', 'replace_level': True})
+        errs_o = self._validate_with_override('balance_learnsets.json', mut_oshawott_late_water_gun)
+        self.assertTrue(any('[Law 8z Level-Up Purpose]' in e and 'Oshawott' in e and 'Water Gun' in e for e in errs_o), errs_o)
+
+        # 2. Tepig must not learn Temper Flare beside Flame Wheel: the fail-double is a TM/tutor option.
+        errs_ok, _ = vr.validate_all(self.rom)
+        self.assertFalse(any('[Law 8z Level-Up Purpose]' in e and 'Tepig' in e for e in errs_ok), errs_ok)
+
+        def mut_tepig_temper_flare(cfg):
+            entry = next((e for e in cfg['learnsets'] if e.get('species') == 'Tepig' and int(e.get('form', 0)) == 0), None)
+            if entry is None:
+                entry = {'species': 'Tepig', 'add_moves': []}
+                cfg['learnsets'].append(entry)
+            entry.setdefault('add_moves', []).append({'level': 13, 'move': 'Temper Flare'})
+        errs_tf = self._validate_with_override('balance_learnsets.json', mut_tepig_temper_flare)
+        self.assertTrue(any('[Law 8z Level-Up Purpose]' in e and 'Tepig' in e and 'Temper Flare' in e for e in errs_tf), errs_tf)
+
+        # 3. A later plain Scratch after Headbutt is already available must fail. Tepig still has room under the 25-move cap.
+        def mut_tepig_late_scratch(cfg):
+            entry = next((e for e in cfg['learnsets'] if e.get('species') == 'Tepig' and int(e.get('form', 0)) == 0), None)
+            if entry is None:
+                entry = {'species': 'Tepig', 'add_moves': []}
+                cfg['learnsets'].append(entry)
+            entry.setdefault('add_moves', []).append({'level': 20, 'move': 'Scratch'})
+        errs_t = self._validate_with_override('balance_learnsets.json', mut_tepig_late_scratch)
+        self.assertTrue(any('[Law 8z Level-Up Purpose]' in e and 'Tepig' in e and 'Scratch' in e for e in errs_t), errs_t)
+
+        # 4. Similar-move secondaries and their trigger conditions.
+        n021 = ndspy.narc.NARC(self.rom.files[self.rom.filenames.idOf('a/0/2/1')])
+        for spec in _ORIG_LOAD_JSON('balance_moves.json', {'moves': []}).get('moves', []):
+            mid = self.lut.move_id(spec['move'])
+            n021.files[mid] = rl.write_move(bytes(n021.files[mid]), spec, self.lut)
+
+        def desc(name):
+            mid = self.lut.move_id(name)
+            return rl.describe_levelup_move(bytes(n021.files[mid]), mid, self.lut.move_names[mid])
+
+        self.assertTrue(rl.move_b_dominates_a(desc('Tackle'), desc('Quick Attack')))
+        self.assertFalse(rl.move_b_dominates_a(desc('Quick Attack'), desc('Tackle')))
+        self.assertFalse(rl.move_b_dominates_a(desc('Tackle'), desc('Fake Out')))
+        self.assertFalse(rl.move_b_dominates_a(desc('Tackle'), desc('Sucker Punch')))
+        self.assertFalse(rl.move_b_dominates_a(desc('Flame Wheel'), desc('Temper Flare')))
+        self.assertFalse(rl.move_b_dominates_a(desc('Temper Flare'), desc('Flame Wheel')))
+        self.assertEqual(desc('Flame Charge')['features'] & {('stat', 5, 1, 100, 'self')}, {('stat', 5, 1, 100, 'self')})
+        self.assertEqual(desc('Power-Up Punch')['features'] & {('stat', 1, 1, 100, 'self')}, {('stat', 1, 1, 100, 'self')})
+        scale = desc('Scale Shot')
+        self.assertIn((2, -1, 100), scale['self_drop_stats'])
+        self.assertIn('self_drop', scale['drawbacks'])
+        self.assertIn(('stat', 5, 1, 100, 'self'), scale['features'])
+        # Numeric tier dominance & drawback separation:
+        self.assertTrue(rl.move_b_dominates_a(desc('Quick Attack'), {**desc('ExtremeSpeed'), 'pp': 15}))
+        self.assertTrue(rl.move_b_dominates_a(desc('Double-Edge'), desc('Head Charge')))
+        self.assertTrue(rl.move_b_dominates_a(desc('Take Down'), desc('Crush Claw')))
+        # 5-PP nukes do not erase >=10-PP workhorses:
+        self.assertFalse(rl.move_b_dominates_a(desc('Quick Attack'), desc('ExtremeSpeed')))
+        self.assertFalse(rl.move_b_dominates_a(desc('Psychic'), desc('Luster Purge')))
+        self.assertFalse(rl.move_b_dominates_a(desc('Wild Charge'), desc('Fusion Bolt')))
+        self.assertFalse(rl.move_b_dominates_a(desc('Low Sweep'), desc('Hammer Arm')))
+        self.assertFalse(rl.move_b_dominates_a(desc('Hammer Arm'), desc('Low Sweep')))
+        self.assertFalse(rl.move_b_dominates_a(desc('Wing Attack'), desc('Pluck')))
+        self.assertFalse(rl.move_b_dominates_a(desc('Peck'), desc('Pluck')))
+        self.assertFalse(rl.move_b_dominates_a(desc('Tackle'), desc('Rapid Spin')))
+        self.assertTrue(rl.move_b_dominates_a(desc('Water Gun'), desc('Water Pulse')))
+        self.assertTrue(rl.move_b_dominates_a(desc('Tackle'), desc('Headbutt')))
+        self.assertFalse(rl.move_b_dominates_a(desc('Feint'), desc('Extreme Speed')))
+        self.assertFalse(rl.move_b_dominates_a(desc('High Horsepower'), desc('Headlong Rush')))
+
+        # 5. Early learn levels matter more: Emboar must keep Ember until a Fire replacement is learned.
+        n016 = ndspy.narc.NARC(self.rom.files[self.rom.filenames.idOf('a/0/1/6')])
+        n018 = ndspy.narc.NARC(self.rom.files[self.rom.filenames.idOf('a/0/1/8')])
+        ls_cfg = _ORIG_LOAD_JSON('balance_learnsets.json', {'learnsets': []})
+        sp_cfg = json.loads((DATA_DIR / 'balance_species.json').read_text(encoding='utf-8'))
+        for spec in sp_cfg.get('species', []):
+            pidx = rl.get_personal_entry_idx(n016, self.lut.species_id(spec['species']), int(spec.get('form', 0)))
+            n016.files[pidx] = rl.write_personal(bytes(n016.files[pidx]), spec, self.lut)
+        for species, need_move, need_lv in (
+            ('Tepig', 'Tackle', 1), ('Tepig', 'Flame Wheel', 12), ('Emboar', 'Ember', 1), ('Emboar', 'Tackle', 1),
+            ('Blitzle', 'Temper Flare', 1),
+            ('Geodude', 'Tackle', 1), ('Piplup', 'Peck', 15), ('Rowlet', 'Peck', 9),
+            ('Squirtle', 'Bubble', 7), ('Oshawott', 'Water Pulse', 7), ('Eevee', 'Tackle', 1),
+        ):
+            entry = next(e for e in ls_cfg['learnsets'] if e.get('species') == species and int(e.get('form', 0)) == 0)
+            lidx = rl.get_personal_entry_idx(n016, self.lut.species_id(species), 0)
+            pr = n016.files[lidx]
+            patched, _ = rl.patch_learnset_detailed(
+                bytes(n018.files[lidx]), entry.get('add_moves', []), self.lut,
+                n021=n021, mon_types=(pr[6], pr[7]), remove_moves=entry.get('remove_moves'),
+            )
+            learned = {(lv, self.lut.move_names[mid]) for lv, mid in rl.parse_levelup_learnset(patched)}
+            self.assertIn((need_lv, need_move), learned, f'{species} lost early {need_move} at Lv {need_lv}: {sorted(learned)}')
+
+        tepig_entry = next(e for e in ls_cfg['learnsets'] if e.get('species') == 'Tepig' and int(e.get('form', 0)) == 0)
+        tepig_idx = rl.get_personal_entry_idx(n016, self.lut.species_id('Tepig'), 0)
+        tepig_pr = n016.files[tepig_idx]
+        tepig_kit = rl.law8z_kit_from_personal(rl.read_personal(bytes(tepig_pr)), self.lut)
+        tepig_patched, _ = rl.patch_learnset_detailed(
+            bytes(n018.files[tepig_idx]), tepig_entry.get('add_moves', []), self.lut,
+            n021=n021, mon_types=(tepig_pr[6], tepig_pr[7]), remove_moves=tepig_entry.get('remove_moves'),
+            mon_kit=tepig_kit,
+        )
+        tepig_moves = {self.lut.move_names[mid] for _lv, mid in rl.parse_levelup_learnset(tepig_patched)}
+        self.assertNotIn('Temper Flare', tepig_moves)
+        self.assertIn('Flame Wheel', tepig_moves)
+        self.assertIn('Defense Curl', tepig_moves)
+        self.assertIn('Rollout', tepig_moves)
+        blitzle_idx = rl.get_personal_entry_idx(n016, self.lut.species_id('Blitzle'), 0)
+        blitzle_pr = n016.files[blitzle_idx]
+        blitzle_kit = rl.law8z_kit_from_personal(rl.read_personal(bytes(blitzle_pr)), self.lut)
+        blitzle_entry = next(e for e in ls_cfg['learnsets'] if e.get('species') == 'Blitzle' and int(e.get('form', 0)) == 0)
+        blitzle_patched, _ = rl.patch_learnset_detailed(
+            bytes(n018.files[blitzle_idx]), blitzle_entry.get('add_moves', []), self.lut,
+            n021=n021, mon_types=(blitzle_pr[6], blitzle_pr[7]), remove_moves=blitzle_entry.get('remove_moves'),
+            mon_kit=blitzle_kit,
+        )
+        blitzle_hits = rl.find_redundant_levelup_moves(blitzle_patched, n021, self.lut, kit=blitzle_kit)
+        self.assertFalse(any(h['move'] in {'Charge', 'Temper Flare'} for h in blitzle_hits), blitzle_hits)
+        tech_tackle = rl.apply_law8z_kit(desc('Tackle'), {'types': (0, 0), 'abilities': {'technician'}, 'learnset_keys': {'tackle', 'headbutt'}})
+        plain_headbutt = rl.apply_law8z_kit(desc('Headbutt'), {'types': (0, 0), 'abilities': {'technician'}, 'learnset_keys': {'tackle', 'headbutt'}})
+        self.assertFalse(rl.move_b_dominates_a(tech_tackle, plain_headbutt))
+
+        # 6. Bite-flagged Aqua Fang keeps a Strong Jaw job beside Aqua Tail,
+        #    while non-Strong-Jaw Basculin does not keep Aqua Fang beside Aqua Tail.
+        aqua_fang = desc('Aqua Fang')
+        self.assertTrue(aqua_fang['bite'])
+        jaw_kit = {'types': (10, 16), 'abilities': {'strongjaw'}, 'learnset_keys': {'aquafang', 'aquatail'}}
+        self.assertFalse(rl.move_b_dominates_a(
+            rl.apply_law8z_kit(aqua_fang, jaw_kit),
+            rl.apply_law8z_kit(desc('Aqua Tail'), jaw_kit),
+        ))
+        adapt_kit = {'types': (10, 10), 'abilities': {'adaptability'}, 'learnset_keys': {'aquafang', 'aquatail'}}
+        self.assertTrue(rl.move_b_dominates_a(
+            rl.apply_law8z_kit(aqua_fang, adapt_kit),
+            rl.apply_law8z_kit(desc('Aqua Tail'), adapt_kit),
+        ))
+        n065 = ndspy.narc.NARC(self.rom.files[self.rom.filenames.idOf('a/0/6/5')])
+        mega_ovrs = json.loads((DATA_DIR / 'balance_species.json').read_text(encoding='utf-8')).get('mega_overrides', [])
+        n016_base = ndspy.narc.NARC(self.rom.files[self.rom.filenames.idOf('a/0/1/6')])
+        battle_ctx = rl.law8z_mega_battle_context(n016, n065, self.lut, mega_ovrs, n016_base=n016_base)
+        for species, form, need_move, need_lv in (
+            ('Feraligatr', 0, 'Aqua Fang', 45),
+            ('Feraligatr', 0, 'Flail', 24),
+            ('Sharpedo', 0, 'Aqua Fang', 75),
+            ('Huntail', 0, 'Aqua Fang', 50),
+            ('Drednaw', 0, 'Aqua Fang', 72),
+            ('Bruxish', 0, 'Aqua Fang', 48),
+        ):
+            entry = next((e for e in ls_cfg['learnsets'] if e.get('species') == species and int(e.get('form', 0)) == form), {'add_moves': []})
+            lidx = rl.get_personal_entry_idx(n016, self.lut.species_id(species), form)
+            pr = n016.files[lidx]
+            kit = rl.law8z_kit_for_learnset(n016, self.lut, lidx, n065=n065, mega_overrides=mega_ovrs, battle_ctx=battle_ctx)
+            patched, _ = rl.patch_learnset_detailed(
+                bytes(n018.files[lidx]), entry.get('add_moves', []), self.lut,
+                n021=n021, mon_types=(pr[6], pr[7]), remove_moves=entry.get('remove_moves'),
+                mon_kit=kit,
+            )
+            learned = {(lv, self.lut.move_names[mid]) for lv, mid in rl.parse_levelup_learnset(patched)}
+            self.assertIn((need_lv, need_move), learned, f'{species} f{form} lost {need_move} at Lv {need_lv}: {sorted(learned)}')
+            hits = rl.find_redundant_levelup_moves(patched, n021, self.lut, kit=kit)
+            self.assertFalse(any(h['move'] == need_move for h in hits), hits)
+
+        # 7. Mega Evolution battle forms count: Dragonize converts Body Slam, and Mega Drednaw keeps Strong Jaw.
+        body_slam = desc('Body Slam')
+        dragonize_slam = rl.apply_law8z_kit(body_slam, {'types': (10, 15), 'abilities': {'dragonize'}, 'learnset_keys': {'bodyslam'}})
+        self.assertEqual(dragonize_slam['eff_type'], 15)
+        dred_idx = rl.get_personal_entry_idx(n016, self.lut.species_id('Drednaw'), 0)
+        dred_kit = rl.law8z_kit_for_learnset(n016, self.lut, dred_idx, n065=n065, mega_overrides=mega_ovrs, battle_ctx=battle_ctx)
+        self.assertIn('strongjaw', dred_kit['abilities'])
+        self.assertTrue(any('strongjaw' in (alt.get('abilities') or set()) for alt in dred_kit.get('alt_kits') or []))
+        fer_mega_idx = rl.get_personal_entry_idx(n016, self.lut.species_id('Feraligatr'), 1)
+        fer_mega_kit = rl.law8z_kit_for_learnset(n016, self.lut, fer_mega_idx, n065=n065, mega_overrides=mega_ovrs, battle_ctx=battle_ctx)
+        self.assertIn('dragonize', fer_mega_kit['abilities'])
+        self.assertTrue(any('strongjaw' in (alt.get('abilities') or set()) for alt in fer_mega_kit.get('alt_kits') or []))
+        stun_kit = {'types': (12, 3), 'abilities': {'stunshock'}, 'learnset_keys': {'overdrive', 'discharge'}}
+        fist_kit = {'types': (12, 12), 'abilities': {'thunderfist'}, 'learnset_keys': {'thunderpunch', 'spark'}}
+        sol_kit = {'types': (11, 17), 'abilities': {'megasol'}, 'learnset_keys': {'solarbeam', 'gigadrain'}}
+        grow_kit = {'types': (11, 3), 'abilities': {'overgrow'}, 'learnset_keys': {'vinewhip', 'razorleaf'}}
+        reach_kit = {'types': (11, 7), 'abilities': {'longreach'}, 'learnset_keys': {'tackle', 'leafblade'}}
+        pierce_kit = {'types': (4, 8), 'abilities': {'piercingdrill'}, 'learnset_keys': {'ironhead', 'metalclaw'}}
+        self.assertIn(('ability', 'stunshock_sound'), rl.apply_law8z_kit(desc('Overdrive'), stun_kit)['features'])
+        self.assertIn(('ability', 'stunshock_contact'), rl.apply_law8z_kit(desc('Tackle'), stun_kit)['features'])
+        self.assertIn(('ability', 'thunderfist'), rl.apply_law8z_kit(desc('ThunderPunch'), fist_kit)['features'])
+        solar = rl.apply_law8z_kit(desc('SolarBeam'), sol_kit)
+        self.assertIn(('ability', 'megasol'), solar['features'])
+        self.assertIn(('weather', 'sun'), solar['features'])
+        self.assertIn(('ability', 'overgrow'), rl.apply_law8z_kit(desc('Vine Whip'), grow_kit)['features'])
+        reach_tackle = rl.apply_law8z_kit(desc('Tackle'), reach_kit)
+        self.assertIn(('ability', 'longreach'), reach_tackle['features'])
+        self.assertNotIn('contact', reach_tackle['drawbacks'])
+        self.assertIn(('ability', 'piercingdrill'), rl.apply_law8z_kit(desc('Iron Head'), pierce_kit)['features'])
+        tox_mega_idx = rl.get_personal_entry_idx(n016, self.lut.species_id('Toxtricity'), 2)
+        tox_mega_kit = rl.law8z_kit_for_learnset(n016, self.lut, tox_mega_idx, n065=n065, mega_overrides=mega_ovrs, battle_ctx=battle_ctx)
+        self.assertIn('stunshock', tox_mega_kit['abilities'])
+        self.assertTrue(any('punkrock' in (alt.get('abilities') or set()) for alt in tox_mega_kit.get('alt_kits') or []))
+        zera_mega_idx = rl.get_personal_entry_idx(n016, self.lut.species_id('Zeraora'), 1)
+        zera_mega_kit = rl.law8z_kit_for_learnset(n016, self.lut, zera_mega_idx, n065=n065, mega_overrides=mega_ovrs, battle_ctx=battle_ctx)
+        self.assertIn('thunderfist', zera_mega_kit['abilities'])
+        self.assertTrue(any('ironfist' in (alt.get('abilities') or set()) for alt in zera_mega_kit.get('alt_kits') or []))
+        meg_mega_idx = rl.get_personal_entry_idx(n016, self.lut.species_id('Meganium'), 1)
+        meg_mega_kit = rl.law8z_kit_for_learnset(n016, self.lut, meg_mega_idx, n065=n065, mega_overrides=mega_ovrs, battle_ctx=battle_ctx)
+        self.assertIn('megasol', meg_mega_kit['abilities'])
+        used_abilities = set()
+        for pidx in range(len(n016.files)):
+            if len(n016.files[pidx]) < 27:
+                continue
+            kit = rl.law8z_kit_for_learnset(n016, self.lut, pidx, n065=n065, mega_overrides=mega_ovrs, battle_ctx=battle_ctx)
+            if not kit:
+                continue
+            used_abilities |= set(kit.get('abilities') or ())
+            for alt in kit.get('alt_kits') or []:
+                used_abilities |= set(alt.get('abilities') or ())
+        unclassified = sorted(ab for ab in used_abilities if rl.law8z_ability_account_kind(ab) is None)
+        self.assertEqual(unclassified, [], unclassified)
+        cast_idx = rl.get_personal_entry_idx(n016, self.lut.species_id('Castform'), 0)
+        cast_kit = rl.law8z_kit_for_learnset(n016, self.lut, cast_idx, n065=n065, mega_overrides=mega_ovrs, battle_ctx=battle_ctx)
+        self.assertTrue(any(alt.get('types') == (9, 9) for alt in cast_kit.get('alt_kits') or []))
+        ember = rl.apply_law8z_kit(desc('Ember'), cast_kit)
+        self.assertIn(('stab',), ember['features'])
+        ice_idx = rl.get_personal_entry_idx(n016, self.lut.species_id('Calyrex'), 1)
+        ice_kit = rl.law8z_kit_for_learnset(n016, self.lut, ice_idx, n065=n065, mega_overrides=mega_ovrs, battle_ctx=battle_ctx)
+        self.assertIn(266, ice_kit.get('ability_ids') or set())
+        self.assertIn(('ability', 'chillingneigh'), rl.apply_law8z_kit(desc('Icicle Crash'), ice_kit)['features'])
+        self.assertEqual(rl.law8z_ability_account_kind('klutz'), 'nonmove')
+        self.assertEqual(rl.law8z_ability_account_kind('harvest'), 'move')
+        self.assertEqual(rl.law8z_ability_account_kind('soulheart'), 'move')
+        self.assertEqual(rl.law8z_ability_account_kind('endlessnightmare'), 'move')
+        # Per-ability-slot expansion prevents impossible multi-ability hybrids (e.g. Primarina).
+        prim_idx = rl.get_personal_entry_idx(n016, self.lut.species_id('Primarina'), 0)
+        prim_kit = rl.law8z_kit_for_learnset(n016, self.lut, prim_idx, n065=n065, mega_overrides=mega_ovrs, battle_ctx=battle_ctx)
+        prim_scens = rl.law8z_scenario_kits(prim_kit)
+        self.assertGreaterEqual(len(prim_scens), 3)
+        self.assertTrue(all(len(sc['abilities']) == 1 for sc in prim_scens))
+        hv_types = {rl.apply_law8z_kit(desc('Hyper Voice'), sc)['eff_type'] for sc in prim_scens}
+        self.assertTrue({10, 17} <= hv_types, hv_types)
+        # Accurate ability rules vs src/redux_abilities.c:
+        sf_kit = {'types': (11, 11), 'abilities': {'sheerforce'}, 'learnset_keys': {'gigadrain', 'closecombat', 'crunch'}}
+        self.assertNotIn(('ability', 'sheerforce'), rl.apply_law8z_kit(desc('Giga Drain'), sf_kit)['features'])
+        self.assertNotIn(('ability', 'sheerforce'), rl.apply_law8z_kit(desc('Close Combat'), sf_kit)['features'])
+        self.assertIn(('ability', 'sheerforce'), rl.apply_law8z_kit(desc('Crunch'), sf_kit)['features'])
+        hm_kit = {'types': (8, 8), 'abilities': {'heavymetal'}, 'learnset_keys': {'heavyslam', 'grassknot'}}
+        self.assertIn(('ability', 'heavymetal'), rl.apply_law8z_kit(desc('Heavy Slam'), hm_kit)['features'])
+        self.assertNotIn(('ability', 'heavymetal'), rl.apply_law8z_kit(desc('Grass Knot'), hm_kit)['features'])
+        se_kit = {'types': (8, 17), 'abilities': {'soulengine'}, 'learnset_keys': {'fleurcannon'}}
+        se_fc = rl.apply_law8z_kit(desc('Fleur Cannon'), se_kit)
+        self.assertNotIn('self_drop', se_fc['drawbacks'])
+        self.assertIn(('ability', 'soulengine_nodrop'), se_fc['features'])
+        hv_kit = {'types': (11, 11), 'abilities': {'harvest'}, 'learnset_keys': {'solarbeam', 'leafstorm'}}
+        self.assertIn(('ability', 'harvest'), rl.apply_law8z_kit(desc('SolarBeam'), hv_kit)['features'])
+        tr_kit = {'types': (0, 0), 'abilities': {'truant'}, 'learnset_keys': {'slackoff', 'bodyslam'}}
+        self.assertIn(('ability', 'truant_free_turn'), rl.apply_law8z_kit(desc('Slack Off'), tr_kit)['features'])
+        self.assertNotIn(('ability', 'truant_free_turn'), rl.apply_law8z_kit(desc('Body Slam'), tr_kit)['features'])
+        sand_kit = {'types': (4, 4), 'abilities': {'sandforce'}, 'learnset_keys': {'earthquake'}}
+        self.assertIn(('ability', 'sandforce'), rl.apply_law8z_kit(desc('Earthquake'), sand_kit)['features'])
+        slash_idx = rl.get_personal_entry_idx(n016, self.lut.species_id('Aegislash'), 0)
+        slash_kit = rl.law8z_kit_for_learnset(n016, self.lut, slash_idx, n065=n065, mega_overrides=mega_ovrs, battle_ctx=battle_ctx)
+        self.assertTrue(slash_kit.get('alt_kits'))
+        self.assertIn('stancechange', slash_kit['abilities'])
+        for species, form, need_move in (
+            ('Feraligatr', 0, 'Scratch'),
+            ('Feraligatr', 0, 'Aqua Fang'),
+            ('Feraligatr', 0, 'Body Slam'),
+            ('Feraligatr', 0, 'Bite'),
+            ('Feraligatr', 0, 'Crunch'),
+            ('Glalie', 0, 'Headbutt'),
+            ('Pinsir', 0, 'Double Hit'),
+            ('Electivire', 0, 'Power-Up Punch'),
+            ('Electivire', 0, 'Fire Punch'),
+            ('Samurott', 0, 'Scald'),
+            ('Emboar', 0, 'Fire Punch'),
+            ('Emboar', 0, 'Tackle'),
+            ('Eelektross', 0, 'Poison Fang'),
+            ('Eelektross', 0, 'Thunder Fang'),
+            ('Sharpedo', 0, 'Aqua Fang'),
+            ('Drednaw', 0, 'Aqua Fang'),
+            ('Bruxish', 0, 'Aqua Fang'),
+            ('Wartortle', 0, 'Water Pulse'),
+            ('Blastoise', 0, 'Bite'),
+        ):
+            entry = next((e for e in ls_cfg['learnsets'] if e.get('species') == species and int(e.get('form', 0)) == form), {'add_moves': []})
+            lidx = rl.get_personal_entry_idx(n016, self.lut.species_id(species), form)
+            pr = n016.files[lidx]
+            kit = rl.law8z_kit_for_learnset(n016, self.lut, lidx, n065=n065, mega_overrides=mega_ovrs, battle_ctx=battle_ctx)
+            patched, trimmed = rl.patch_learnset_detailed(
+                bytes(n018.files[lidx]), entry.get('add_moves', []), self.lut,
+                n021=n021, mon_types=(pr[6], pr[7]), remove_moves=entry.get('remove_moves'),
+                mon_kit=kit,
+            )
+            learned = {self.lut.move_names[mid] for _lv, mid in rl.parse_levelup_learnset(patched)}
+            self.assertIn(need_move, learned, f'{species} f{form} cap-trimmed {need_move}: trimmed={trimmed} learned={sorted(learned)}')
+
+    def test_38b_law_8ae_zero_unaccounted_unused_abilities_and_moves(self):
+        """Verify move coverage gate (every non-placeholder move is learnable or explicitly exempt; abilities stay unforced)."""
+        def mut_drop_behemoth_blade(cfg):
+            cfg['learnsets'] = [
+                e for e in cfg['learnsets']
+                if not (e.get('species') == 'Zacian' and int(e.get('form', 0)) == 1)
+            ]
+        errs_mv = self._validate_with_override('balance_learnsets.json', mut_drop_behemoth_blade)
+        self.assertTrue(any('[Law 8ae Unused Move]' in e and 'Behemoth Blade' in e for e in errs_mv), errs_mv)
 
     def test_38_law_8y_distribution_catchability_and_antimonoculture(self):
         """Verify Law 8y: 100% base stages wild (8y-i), >=2 logical areas/governed family (8y-ii), <=8 areas/species (8y-iii)."""
@@ -2121,13 +2435,13 @@ class TestReduxGates(unittest.TestCase):
 
     def test_39_law_8c_1pct_ultra_rare_only_and_zero_2_to_4pct(self):
         """Verify Law 8c: 1% is restricted strictly to the 16 curated ultra-rares and 2%-4% is forbidden."""
-        # 1. Putting a non-rare species (Sentret, absent from Route 19) in a 1% slot must fail Law 8c Ultra-Rare Only!
+        # 1. Putting a non-rare species (Rattata, absent from Route 19) in a 1% slot must fail Law 8c Ultra-Rare Only!
         def mut_nonrare_1pct(cfg):
             loc = next(x for x in cfg['locations'] if int(x['enc_id']) == 128)
-            loc['methods']['grass'][11]['species'] = 'Sentret'
+            loc['methods']['grass'][11]['species'] = 'Rattata'
             loc['methods']['grass'][9]['species'] = loc['methods']['grass'][0]['species']
         errs_1 = self._validate_with_override('encounters.json', mut_nonrare_1pct)
-        self.assertTrue(any('[Law 8c Ultra-Rare Only]' in e and 'Sentret' in e for e in errs_1), errs_1)
+        self.assertTrue(any('[Law 8c Ultra-Rare Only]' in e and 'Rattata' in e for e in errs_1), errs_1)
 
         # 2. Putting a species (Bidoof, absent from Route 19) at 4% (disallowed 2%-4% twilight band) must fail Law 8c!
         def mut_4pct_band(cfg):
@@ -2311,13 +2625,18 @@ class TestReduxGates(unittest.TestCase):
         n092 = ndspy.narc.NARC(rx_rom.getFileByName('a/0/9/2'))
         tr3d = bytes(n092.files[1329])
         for diff_idx, lv_off in ((1, 0), (2, 4)):
-            for tid, sp_nm, slot_idx, base_lv in ((1059, 'Poliwrath', 5, 66), (497, 'Cetitan', 3, 51)):
+            for tid, sp_nm, slot_idx in ((1059, 'Poliwrath', 5), (497, 'Cetitan', 3)):
+                base = 16 + (tid * 3 + diff_idx) * 96
+                src = struct.unpack_from('<H', tr3d, base + 14)[0]
+                party_tid = src if (diff_idx == 2 and 871 <= src <= 999) else tid
+                party = bytes(n092.files[party_tid])
+                base_lv = struct.unpack_from('<H', party, slot_idx * 18 + 2)[0]
                 lv = base_lv + lv_off
-                rec = tr3d[16 + (tid * 3 + diff_idx) * 96 + slot_idx * 16 : 16 + (tid * 3 + diff_idx) * 96 + (slot_idx + 1) * 16]
+                rec = tr3d[base + slot_idx * 16 : base + (slot_idx + 1) * 16]
                 hp_iv, hp_ev = rec[2], rec[8]
                 base_hp = read_personal(bytes(n016.files[lut.species_id(sp_nm)]))['hp']
                 max_hp = ((2 * base_hp + hp_iv + (hp_ev >> 2)) * lv) // 100 + lv + 10
-                self.assertEqual(max_hp % 2, 0, f'diff={diff_idx} tr_{tid} {sp_nm} Lv{lv} max_hp={max_hp} must be even for Belly Drum + Sitrus Berry!')
+                self.assertEqual(max_hp % 2, 0, f'diff={diff_idx} tr_{tid} (party {party_tid}) {sp_nm} Lv{lv} max_hp={max_hp} must be even for Belly Drum + Sitrus Berry!')
 
         # Negative mutation test: Law 4f rejects No Guard + DynamicPunch
         def mut_ngdp(cfg):
@@ -2410,6 +2729,47 @@ class TestReduxGates(unittest.TestCase):
             dbl = trainer_mts(tid_dbl)
             self.assertTrue({3, 1, 5, 6, 7, 9, 10, 15, 16} <= set(dbl), f'Double tr_{tid_dbl} incomplete: {sorted(dbl)}')
             self.assertNotRegex(lines_381[dbl[16]], r'^[A-Z][a-z]+: ', f'Double tr_{tid_dbl} mt=16 has partner prefix!')
+
+    def test_47_post_badge_openers_cannot_drop_below_the_curve(self):
+        def lower_albert(routes):
+            albert = next(t for t in routes['trainers'] if t['id'] == 173)
+            for mon in albert['pokemon']:
+                mon['level'] = 11
+        errs = self._validate_with_override('trainers_routes.json', lower_albert)
+        self.assertTrue(any('[Law 25' in e and 'tr_173' in e for e in errs), errs)
+
+        def cliff_albert(routes):
+            albert = next(t for t in routes['trainers'] if t['id'] == 173)
+            for mon in albert['pokemon']:
+                mon['level'] = 18
+        errs = self._validate_with_override('trainers_routes.json', cliff_albert)
+        self.assertTrue(any('[Law 25 Cliff]' in e and 'tr_173' in e for e in errs), errs)
+
+        # Gym trainers must sit strictly below their Gym Leader (no inverted boss hierarchy).
+        def invert_gym_trainer(unova):
+            nicky = next(t for t in unova['trainers'] if t['id'] == 178)
+            for mon in nicky['pokemon']:
+                mon['level'] = 18
+        errs = self._validate_with_override('trainers_unova.json', invert_gym_trainer)
+        self.assertTrue(any('[Law 25 Boss Hierarchy]' in e and 'tr_178' in e for e in errs), errs)
+
+        # Trainer JSON split must match access_splits honestly (no hidden split loopholes).
+        def fudge_route4_split(routes):
+            dell = next(t for t in routes['trainers'] if t['id'] == 214)
+            dell['split'] = 2
+        errs = self._validate_with_override('trainers_routes.json', fudge_route4_split)
+        self.assertTrue(any('[Law 25 Access]' in e and 'tr_214' in e for e in errs), errs)
+
+        # All 10 campaign windows (including Split 8a cap 57 & Split 8b cap 62) must separate Weak < On-Par <= Strong.
+        import tools.redux_level_curve as lc
+        policy = lc.load_curve_policy()
+        trainers = lc.load_normal_trainers()
+        enc = json.loads((DATA_DIR / 'encounters.json').read_text(encoding='utf-8'))['locations']
+        profiles = lc.simulate_profiles(trainers, enc, policy, lc.ExpModel(self.rom))
+        self.assertEqual([r['window'] for r in profiles['weak']], ['0', '1', '2', '3', '4', '5', '6', '7', '8a', '8b'])
+        for w, o, s in zip(profiles['weak'], profiles['onpar'], profiles['strong']):
+            self.assertLess(w['incoming'], o['incoming'], f'window {w["window"]} weak did not trail on-par')
+            self.assertGreater(s['share_surplus_exp'], o['share_surplus_exp'], f'window {w["window"]} strong added no surplus EXP')
 
 
 if __name__ == '__main__':

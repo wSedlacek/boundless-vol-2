@@ -52,7 +52,7 @@ def validate_snapshot(path, trainers, locations):
                    'Use Superpower against Bouffalant', 'Pop Magnezone’s Air Balloon', 'Tinkaton holds a Sitrus Berry',
                    'Press SELECT on the Summary moves screen to relearn',
                    'Challenge Ribombee holds a Focus Sash', 'One team for all five battles',
-                   'Chimecho starts at Lv 36–40', 'Dragonite wears Heavy-Duty Boots',
+                   'Chimecho starts at Lv 58–62', 'Dragonite wears Heavy-Duty Boots',
                    'Archeops has Tough Claws', 'Pikachu carries Grass Knot and Brick Break',
                    'Salandit can still poison it with Corrosion and Toxic',
                    'Excadrill has Sand Rush before Mega Evolution and Piercing Drill',
@@ -69,13 +69,22 @@ def validate_snapshot(path, trainers, locations):
               r'|Ground.types? wall (?:both )?Voltorb|Steel team floats above Ground attacks')
     stale += (r'|Stealth Rock on Turn 1.it breaks Dragonite|Rock Tomb obliterates Ribombee'
               r'|KO Ariados before Sticky Web|Masquerain with 4[x×]|OHKOs Tyranitar, Weavile'
-              r'|before PWT Move Relearner|for Move Relearner access later')
+              r'|before PWT Move Relearner|for Move Relearner access later'
+              r'|Infiltrator Mega Chandelure|Mega Chandelure.s Infiltrator'
+              r'|Trick Room Bronzong|reverse the turn order with Trick Room'
+              r'|Choice Specs Lucario|Magnet Pull Magnezone|Sharpness Mega Absol'
+              r'|Shadow Tag Gothitelle|Gothitelle.s Shadow Tag'
+              r'|Hydreigon &amp; Drapion|Hydreigon & Drapion|Drapion or Toxicroak|max-Frustration'
+              r'|Scrappy/Parental Bond|Bad Dreams Mega Gengar|Moxie/Strong Jaw sweepers'
+              r'|Rain-boosted Surfs|stop Wish, Toxic, and Protect|Flame Charge hits hard'
+              r'|Mega Altaria threatens Earthquake|Mega Dragalge melts pure Fairies with Sludge Wave'
+              r'|immune to Sludge Wave, resist Dragon')
     if match := re.search(stale, visible, re.I):
         raise ValueError(f'Obsolete guide claim: {match[0]}')
 
 
-def validate_battle_advice(spec, dossier, trainers, lut, mega_forms, machines, compatible):
-    """Check named profile Megas and explicit 'species with TM##' material lists."""
+def validate_battle_advice(spec, dossier, trainers, lut, mega_forms, machines, compatible, mega_abilities=None):
+    """Check named profile Megas, boss ability citations, and explicit 'species with TM##' lists."""
     megas = {p['species'] for tid in (spec['normal_tid'], spec.get('challenge_tid')) if tid
              for p in trainers[tid]['pokemon'] if p.get('item')
              and (lut.species_id(p['species']), lut.item_id(p['item'])) in mega_forms}
@@ -84,6 +93,34 @@ def validate_battle_advice(spec, dossier, trainers, lut, mega_forms, machines, c
     invalid = set(re.findall(r'\bMega ([A-Z][A-Za-z-]+)', profile)) & species - megas
     if invalid:
         raise ValueError(f"{spec['key']} profile has unavailable Megas {sorted(invalid)}")
+    # Verify any explicit '<Ability> <Species>' or '<Ability> Mega <Species>' citation against compiled boss teams
+    _english_verb_abs = {'Pressure'}
+    _ab_names = {a for a in getattr(lut, 'ability_names', ()) if a and not a.startswith('-') and a not in _english_verb_abs}
+    _team_by_sp: dict[str, set[str]] = {}
+    _mega_abs_by_sp: dict[str, set[str]] = {}
+    for tid in (spec['normal_tid'], spec.get('challenge_tid')):
+        if not tid or tid not in trainers:
+            continue
+        for p in trainers[tid]['pokemon']:
+            sp = p['species']
+            _team_by_sp.setdefault(sp, set()).add(p.get('ability') or '')
+            if p.get('item'):
+                _mkey = (lut.species_id(sp), lut.item_id(p['item']))
+                if _mkey in mega_forms:
+                    _mab = (mega_abilities or {}).get(_mkey)
+                    if _mab:
+                        _mega_abs_by_sp.setdefault(sp, set()).add(_mab)
+    # Scan boss-describing fields (profile, prep, strategy bodies); skip strategy counter headers (player's mons)
+    boss_text = ' '.join([profile, spec.get('prep', ''), *(b for _, _, b in spec['strategies'])])
+    for sp, abs_set in _team_by_sp.items():
+        for m in re.finditer(rf'\b([A-Z][a-z]+(?: [A-Z][a-z]+)?)\s+(Mega\s+)?{re.escape(sp)}\b', boss_text):
+            cand_ab = m.group(1)
+            is_mega_ref = bool(m.group(2))
+            if cand_ab not in _ab_names:
+                continue
+            allowed = _mega_abs_by_sp.get(sp, set()) if (is_mega_ref and _mega_abs_by_sp.get(sp)) else (abs_set | _mega_abs_by_sp.get(sp, set()))
+            if allowed and cand_ab not in allowed:
+                raise ValueError(f"{spec['key']} cites {cand_ab!r} on {'Mega ' if is_mega_ref else ''}{sp}, but compiled team has {sorted(allowed)}")
     for _, need, _ in spec['strategies']:
         for clause in re.split(r'\. | \+ | paired with ', need):
             text = re.sub(r'\([^)]*\)', '', clause)

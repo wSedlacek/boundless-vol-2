@@ -15,7 +15,7 @@ Boundless design choices. The audit does not import either hack's teams.
 
 ## Enforcement
 
-These 25 audit sections support the 24 laws of Redux. The suffixes on
+These 25 audit sections support the 25 laws of Redux. The suffixes on
 2d, 4f and 4g preserve existing identifiers. Objective climate violations,
 unusable Power Herb or Light Clay sets, missing required configuration and
 existing doctrine errors block validation. The other measurements produce

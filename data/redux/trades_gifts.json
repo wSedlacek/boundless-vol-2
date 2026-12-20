@@ -250,17 +250,17 @@
       "form": 0,
       "level": 62,
       "ability_slot": 0,
-      "nature": "Timid",
+      "nature": "Jolly",
       "ivs": [
         28,
+        31,
         28,
         28,
-        31,
-        31,
-        28
+        28,
+        31
       ],
       "held_item": "Focus Sash",
-      "note": "Contrary Spinda (Superpower/V-create/Psycho Boost snowballer!) with Focus Sash."
+      "note": "Contrary Spinda (Superpower/V-create physical snowballer!) with Focus Sash."
     },
     {
       "index": 11,

@@ -121,6 +121,10 @@ class LocalizationTest(unittest.TestCase):
         self.assertTrue(loc.validate("Save", "  "))
         self.assertTrue(loc.validate("Save", "[[T2]]"))
         self.assertIsNone(loc.validate("Use {a} {b}", "Utiliza {b} {a}"))
+        self.assertIsNone(loc.validate("+Atk / −SpA · 1010", "+Atq / −Atq.Spé · 1010"))
+        self.assertIsNone(loc.validate("+Spe / −SpD · 999", "+素早さ / −特防 · 999"))
+        self.assertTrue(loc.validate("+Atk / −SpA · 1010", "+Atq / −Atq.Spé · 1011"))
+        self.assertTrue(loc.validate("+Atk / −SpA · 1010", "+Vit / −Atq.Spé · 1010"))
 
     def test_component_and_script_extraction(self):
         with tempfile.TemporaryDirectory() as folder:

@@ -19,6 +19,8 @@ from tools.redux_lib import (
     build_sid_nat_dex_maps,
     decode_evo_target,
     get_personal_entry_idx,
+    law8z_kit_for_learnset,
+    law8z_mega_battle_context,
     norm_key,
     patch_encounter_file,
     patch_learnset_detailed,
@@ -58,6 +60,7 @@ def generate_all(out_dir: Path = OUT_DIR) -> None:
     n127_base = ndspy.narc.NARC(rom.files[rom.filenames.idOf('a/1/2/7')])
     mart_counts = ndspy.narc.NARC(rom.getFileByName('a/2/8/3')).files[0]
     n282_base = ndspy.narc.NARC(rom.files[rom.filenames.idOf('a/2/8/2')])
+    n065_base = ndspy.narc.NARC(rom.files[rom.filenames.idOf('a/0/6/5')])
 
     moves_cfg = load_json('balance_moves.json')
     sp_cfg = load_json('balance_species.json')
@@ -276,12 +279,17 @@ def generate_all(out_dir: Path = OUT_DIR) -> None:
         '| Pokémon | Added Level-Up Moves | Trimmed Filler (25-Move Cap) | Rationale |',
         '|---|---|---|---|',
     ]
+    mega_ovrs = sp_cfg.get('mega_overrides', [])
+    law8z_battle_ctx = law8z_mega_battle_context(n016_redux, n065_base, lut, mega_ovrs, n016_base=n016_base)
     for ls in sorted(ls_cfg['learnsets'], key=lambda x: (lut.species_id(x['species']), int(x.get('form', 0)))):
         sid = lut.species_id(ls['species'])
         fm = int(ls.get('form', 0))
         lidx = get_personal_entry_idx(n016_redux, sid, fm)
         p_raw = n016_redux.files[lidx]
         mtypes = (p_raw[6], p_raw[7]) if len(p_raw) >= 8 else None
+        mon_kit = law8z_kit_for_learnset(
+            n016_redux, lut, lidx, n065=n065_base, mega_overrides=mega_ovrs, battle_ctx=law8z_battle_ctx,
+        )
         _, trimmed = patch_learnset_detailed(
             bytes(n018_base.files[lidx]),
             ls.get('add_moves', []),
@@ -289,12 +297,14 @@ def generate_all(out_dir: Path = OUT_DIR) -> None:
             n021=n021_redux,
             mon_types=mtypes,
             remove_moves=ls.get('remove_moves'),
+            mon_kit=mon_kit,
         )
         tr_str = ', '.join(f"Lv {lv} {lut.move_names[mid]}" for lv, mid in sorted(trimmed)) if trimmed else '—'
         flbl = f" (F{fm})" if fm else ''
         mvs_parts = [f"Lv {a['level']} {a['move']}" for a in sorted(ls.get('add_moves', []), key=lambda z: (z['level'], z['move']))]
         if ls.get('remove_moves'):
-            mvs_parts.extend(f"~~{rm}~~ *(removed)*" for rm in ls['remove_moves'])
+            added_keys = {norm_key(a['move']) for a in ls.get('add_moves', [])}
+            mvs_parts.extend(f"~~{rm}~~ *(removed)*" for rm in ls['remove_moves'] if norm_key(rm) not in added_keys)
         mvs = ', '.join(mvs_parts)
         mv_lines.append(f"| **{ls['species']}{flbl}** | {mvs} | {tr_str} | {ls.get('reason', ls.get('note', ''))} |")
 
@@ -419,7 +429,11 @@ def generate_all(out_dir: Path = OUT_DIR) -> None:
     for m in marts_cfg['marts']:
         if 'replace_items' in m:
             mode = 'Curated Stock'
-            inv = ', '.join(m['replace_items'])
+            merged = list(m['replace_items'])
+            for it in m.get('add_items', []):
+                if it not in merged:
+                    merged.append(it)
+            inv = ', '.join(merged)
         else:
             mode = 'Expanded (`add_items`)'
             inv = '+ ' + ', '.join(m.get('add_items', []))
@@ -689,8 +703,8 @@ def generate_all(out_dir: Path = OUT_DIR) -> None:
         '',
         '- **Choosing & Switching Difficulty (`Unova Link → Key System → Difficulty`):** Boundless Black 2 unlocks Easy, Normal, and Challenge Modes from the start. Mode is read live—if you switch mid-run from Easy to Normal/Challenge while holding over-capped Pokémon, those Pokémon safely pause EXP gain until the next badge raises the cap (zero softlock); stepping down to Easy immediately lifts caps, unlocks Shift/Set, and restores Bag access.',
         '- **Easy Mode (Classic Rules):** Level Caps **OFF** (`Hook_Difficulty_GetLevelCap` returns `0`), Shift/Set choice unlocked, **Bag items allowed in battle**, B2W2 dynamic `-1..-5` enemy level scaling (with recalculated stats), and Normal boss rosters with **light organic IVs (`1–20`) & EVs (`0–240`)** strictly below Normal Mode (`Law 12b`; Neutral Natures everywhere except the 6 Pinnacle Aces, and Bianca kept at `<= 6` IV / `<= 16` scattered EVs).',
-        f'- **Normal Mode:** Full-game **Edge EXP Level Caps ON** (Unova `13→62`, Johto Gyms `66→80` [+2/badge with dynamic Act II scaling], Johto Act III Victory Road `87` [Kimono Girls `83–87`, AZ `85–87`, Silver #3 `85–87`], Indigo Plateau `90` [E4 `87–89`, Lance `90`], and Mt. Silver Red `95`), **Forced Set** (Battle Style hidden in Options), **Native No Bag Items in Trainer Battles** (BW2 native `client->noItemFlag` on human player clients; Wild battles allow Poké Balls), brisk Law 11 route pacing (`{r_all_avg:.2f}` avg mons & `{r_all_pct:.1f}%` items overall — Unova `{r_u_avg:.2f}`/`{r_u_pct:.1f}%`, Johto `{r_j_avg:.2f}`/`{r_j_pct:.1f}%`, `0` 6-mon route teams), and organic middle-tier `TR3D` IV/EV progression (`4–16` IV / `0–88` EV early ramping into `384–468` EVs on late iconic bosses, with `31 IV / 508 EV` strictly reserved for at most one Pinnacle Ace on Iris, Cynthia, Lance, Hilda, Hilbert & Red; Bianca kept at `<= 12` IV / `<= 40` scattered EVs).',
-        '- **Challenge Mode:** Full-game **Edge EXP Level Caps ON** (calibrated to match B2W2 native `a/0/1/2` zone offsets with zero Unova `+5` leaks: Unova `14→66` [`+1/+1/+2/+2/+3/+3/+4/+4`], Johto `70→84→91→94` & Mt. Silver Red `99` [`+4`]), **Forced Set** (Battle Style hidden in Options), **Native No Bag Items in Trainer Battles** (BW2 native `client->noItemFlag` enabled strictly on human player clients `clientType == 0` in Trainer battles; AI clients untouched; Wild battles still allow Poké Balls), B2W2 `+1..+4` native zone enemy level scaling with recalculated stats (all 18 boss headers share `aiFlags = 0x07` Basic+CheckBadMove+Expert + native BW2 AI), and all **18/18 dedicated Challenge bosses (`tr_764..781`)** upgraded with `+1` synergy slot on 11 first-clear fights (`4→5→5→6→6→6→6→6` Gyms, `6`-mon E4 R1), full competitive held items, distinct Challenge-exclusive roster/Mega threats, and strictly escalated competitive Natures, IVs & **508 effective EVs** from Split 7 (`Lv >= 44`) through Mt. Silver Red (**`TR3D` @ `a/0/9/2[1329]` + 57/57 synced boss overrides in `a/0/9/2[1272..1328]`**).',
+        f'- **Normal Mode:** Full-game **Edge EXP Level Caps ON** (Unova `13→62`, Johto Gyms `66→80` [+2/badge with dynamic Act II scaling], Johto Act III Victory Road `87`, Indigo Plateau `90`, and Mt. Silver Red `95`; **every major capped boss Ace sits `+1` above your cap** — `14→53`, `58`, `63`, Johto `67→81`, `88`, `91`, Red `96`), **Forced Set** (Battle Style hidden in Options), **Native No Bag Items in Trainer Battles** (BW2 native `client->noItemFlag` on human player clients; Wild battles allow Poké Balls), brisk Law 11 route pacing (`{r_all_avg:.2f}` avg mons & `{r_all_pct:.1f}%` items overall — Unova `{r_u_avg:.2f}`/`{r_u_pct:.1f}%`, Johto `{r_j_avg:.2f}`/`{r_j_pct:.1f}%`, `0` 6-mon route teams), and organic middle-tier `TR3D` IV/EV progression (`4–16` IV / `0–88` EV early ramping into `384–468` EVs on late iconic bosses, with `31 IV / 508 EV` strictly reserved for at most one Pinnacle Ace on Iris, Cynthia, Lance, Hilda, Hilbert & Red; Bianca kept at `<= 12` IV / `<= 40` scattered EVs).',
+        '- **Challenge Mode:** Shares the **exact same Edge EXP Level Cap table as Normal** (`13→62` Unova, `66→80→87→90` Johto, `95` Mt. Silver Red) so B2W2\'s native `+1..+4` zone bonus levels (`+1/+1/+2/+2/+3/+3/+4/+4` Unova, `+4` Johto & postgame, zero Unova `+5` leaks) stay **active above your cap** (boss Aces reach `+1..+4` above your cap, up to **Lv 99** Mt. Silver Red), **Forced Set** (Battle Style hidden in Options), **Native No Bag Items in Trainer Battles** (BW2 native `client->noItemFlag` enabled strictly on human player clients `clientType == 0` in Trainer battles; AI clients untouched; Wild battles still allow Poké Balls), B2W2 `+1..+4` native zone enemy level scaling with recalculated stats (all 18 boss headers share `aiFlags = 0x07` Basic+CheckBadMove+Expert + native BW2 AI), all **18/18 dedicated Unova Challenge boss pairs (`tr_764..781`)** upgraded with `+1` synergy slot on 11 first-clear fights (`4→5→5→6→6→6→6→6` Gyms, `6`-mon E4 R1), **19 inline Challenge boss rosters (`tr_931..949`)** covering Unova climax/postgame & Johto Gyms/E4/Lance/Red/Silver/Lysandre, **60 curated Challenge route sets (`tr_871..930`)**, full competitive held items, distinct Challenge-exclusive roster/Mega threats, and strictly escalated competitive Natures, IVs & **508 effective EVs** from Split 7 (`Lv >= 44`) through Mt. Silver Red (**`TR3D` @ `a/0/9/2[1329]` + 57/57 synced boss overrides in `a/0/9/2[1272..1328]`**).',
         '- **Postgame & Black Tower Progressive Curve:** After Champion Iris (`Lv 62`), all Unova postgame bosses (`Alder`, `Guzma`, `Lusamine`, `Cyrus`, `King N`, `Undella Cynthia`, `Iono`, `Unova E4/Iris Rematches`) sit cleanly at **Cap 66** before sailing to Johto (`66→80→87 [Victory Road]→90 [Indigo Plateau]→95 [Red]`). Optional **Black Tower Areas 1–10 (`tr_183–202`, `504`: `Lv 62–80`, with Areas 4–10 `Lv 67–80` scaling in parallel with Johto Badges 1–8 `Cap 66→80`)** remain available throughout.',
         '',
         '## 2. Law 2 Gym Guide & League Tactical Briefings (`a/0/0/3`)',
@@ -779,16 +793,15 @@ def generate_all(out_dir: Path = OUT_DIR) -> None:
     mb_lines.append('')
 
     def render_boss_section(title: str, trainers: list[dict]):
-        mb_lines.extend(['', f'## {title} ({len(trainers)} Trainers)', ''])
-        for tr in trainers:
-            role = tr.get('role', 'boss')
-            mode = tr.get('mode', 'Normal')
-            split = f", Split {tr['split']}" if tr.get('split') is not None else ''
-            mb_lines.append(f"### {tr['name']} [{mode}] (`tr_{tr['id']}`, `{role}`{split})")
+        inline_chal_cnt = sum(1 for tr in trainers if tr.get('challenge') and tr['challenge'].get('party_id') and tr['challenge'].get('sets'))
+        cnt_lbl = f'{len(trainers)} Trainers + {inline_chal_cnt} Inline Challenge Rosters' if inline_chal_cnt else f'{len(trainers)} Trainers'
+        mb_lines.extend(['', f'## {title} ({cnt_lbl})', ''])
+        def _emit_roster(name: str, mode_lbl: str, tid: int, role: str, split: str, mons: list[dict]):
+            mb_lines.append(f"### {name} [{mode_lbl}] (`tr_{tid}`, `{role}`{split})")
             mb_lines.append('')
             mb_lines.append('| Lv | Pokémon | Ability | Held Item | Moveset |')
             mb_lines.append('|---:|---|---|---|---|')
-            for m in tr['pokemon']:
+            for m in mons:
                 fm = f" (F{m['form']})" if m.get('form') else ''
                 sh = ' ✨ *(Shiny)*' if m.get('shiny') else ''
                 ab = m.get('ability') or (f"Slot {m['ability_slot']}" if m.get('ability_slot') else 'Default')
@@ -796,6 +809,25 @@ def generate_all(out_dir: Path = OUT_DIR) -> None:
                 mvs = ', '.join(m.get('moves', []))
                 mb_lines.append(f"| {m['level']} | **{m['species']}{fm}**{sh} | {ab} | {it} | {mvs} |")
             mb_lines.append('')
+        for tr in trainers:
+            role = tr.get('role', 'boss')
+            mode = tr.get('mode', 'Normal')
+            split = f", Split {tr['split']}" if tr.get('split') is not None else ''
+            _emit_roster(tr['name'], mode, int(tr['id']), role, split, tr['pokemon'])
+            chp = tr.get('challenge')
+            if chp and chp.get('party_id') and chp.get('sets'):
+                cmons = []
+                for pm, cs in zip(tr['pokemon'], chp['sets']):
+                    mc = dict(pm)
+                    if cs.get('moves'):
+                        mc['moves'] = list(cs['moves'])
+                    if 'item' in cs:
+                        mc['item'] = cs['item']
+                    for kov in ('level', 'ability', 'form', 'species'):
+                        if cs.get(kov) is not None:
+                            mc[kov] = int(cs[kov]) if kov in ('level', 'form') else cs[kov]
+                    cmons.append(mc)
+                _emit_roster(tr['name'], 'Challenge', int(chp['party_id']), role, split, cmons)
 
     render_boss_section('4. Unova Milestone & Key Trainers', unova_cfg['trainers'])
     render_boss_section('5. Johto Gyms, Elite Four, Champion & Legends', johto_cfg['trainers'])
@@ -820,8 +852,8 @@ Switch difficulty anytime under **`Unova Link → Key System → Difficulty`**:
 | Mode | Level Caps | Battle Rules | Enemy Scaling |
 |---|---|---|---|
 | **Easy (Classic Rules)** | **OFF** | Shift/Set + Bag items **ON** | `-1..-5` levels, light organic IVs (`1–20`) & EVs (`0–240`) |
-| **Normal** | **ON** (Edge EXP) | **Forced Set**, **No Bag Items** in Trainer battles | Ace matches cap, balanced IV/EV spreads, smart AI |
-| **Challenge** | **ON** (Edge EXP) | **Forced Set**, **No Bag Items** in Trainer battles | `+1..+4` levels, 18 bespoke Unova Gym/E4/Champion rosters, full competitive spreads & full move-knowledge AI |
+| **Normal** | **ON** (Shared Edge EXP Cap) | **Forced Set**, **No Bag Items** in Trainer battles | Major boss Aces sit `+1` above cap, balanced IV/EV spreads, smart AI |
+| **Challenge** | **ON** (Same Edge EXP Cap as Normal) | **Forced Set**, **No Bag Items** in Trainer battles | `+1..+4` bonus levels active above cap (`+1..+4` on boss Aces, up to Lv 99 Red), 18 bespoke Unova boss pairs + 19 inline Challenge boss rosters (`tr_931..949`) + 60 Challenge route sets (`tr_871..930`), competitive spreads & full move-knowledge AI |
 
 Player-facing mode prose (Easy/Normal/Challenge + EXP-at-cap peers): **[DIFFICULTY_MODE_COPY.md](DIFFICULTY_MODE_COPY.md)** · soft vs hard EXP: [CAP_EXP_SOFT_VS_HARD.md](CAP_EXP_SOFT_VS_HARD.md). AI FAQ: [BATTLE_AI_PLAYER_FAQ.md](../legacy_research/BATTLE_AI_PLAYER_FAQ.md) · fair-fight note: [FAIR_FIGHTS_PLAYER_NOTE.md](../legacy_research/FAIR_FIGHTS_PLAYER_NOTE.md). How dossiers should show AI: [BOSS_DOSSIER_AI_NOTES.md](../legacy_research/BOSS_DOSSIER_AI_NOTES.md).
 
@@ -830,16 +862,16 @@ Player-facing mode prose (Easy/Normal/Challenge + EXP-at-cap peers): **[DIFFICUL
 
 ## Progression, Level Caps & Field Unlocks
 
-| Stage | Normal Cap | Challenge Cap | Key Unlocks & Notes |
-|---|---:|---:|---|
-| **Unova Gyms 1–8** | `13 → 52` | `14 → 56` | **Cut** (Split 1), **Strength** (Split 3), **Surf & Fly** (Split 5, Route 6), **Waterfall** (Split 8, Victory Road) |
-| **Giant Chasm Climax** | `57` | `61` | Colress & Ghetsis (`Lv 57` Normal) |
-| **Unova League** | `62` | `66` | Elite Four, Champion Iris & Tier 5 League Mart (unlimited Evo Stones, `₽1,200 Ether`, `₽1,200 Rare Candy`) |
-| **Unova Postgame & Johto Act I** | `66 → 70` | `70 → 74` | **Super Rod** from Looker in Nuvema Town (`Lv 50–58` Unova fishing revisits); Chuck (`66`), Jasmine (`68`), Morty (`70`) |
-| **Johto Act II (Open Order) & Black Tower** | `72 → 80` | `76 → 84` | Tackle **Falkner, Bugsy, Pryce, Whitney & Clair** in any order—Gyms, Route 44 & Silver #2 scale dynamically to your Johto Badge count (`72→80`). Optional **Black Tower Areas 4–10 (`Lv 67–80`) & Benga (`80`)** clamp cleanly to your live Johto cap, while Crasher Wake awaits on Route 18 at fixed `Lv 70–72`. |
-| **Johto Act III & Victory Road** | `87` | `91` | Kimono Girls, Bell Tower, AZ, Act III legendaries (`Lv 87`), and Johto Victory Road |
-| **Indigo Plateau** | `90` | `94` | Unlocks after defeating Silver #3 at the Victory Road exit; Johto E4 (`87–89`) & Champion Lance (`90`) |
-| **Mt. Silver & Post-Red** | `95 → 100` | `99 → 100` | Trainer Red (`95` Normal / `99` Challenge); beating Red lifts the cap to `100` |
+| Stage | Shared Player Cap | Normal Ace | Challenge Ace | Key Unlocks & Notes |
+|---|---:|---:|---:|---|
+| **Unova Gyms 1–8** | `13 → 52` | `14 → 53` | `14 → 56` | **Cut** (Split 1), **Strength** (Split 3), **Surf & Fly** (Split 5, Route 6), **Waterfall** (Split 8, Victory Road); Castelia/Driftveil Mints, Power Items, EV Berries, Vitamins & Rare Candy |
+| **Giant Chasm Climax** | `57` | `58` | `62` | Colress & Ghetsis (`Ace Lv 58` Normal / `Lv 62` Challenge) |
+| **Unova League** | `62` | `63` | `66` | Elite Four (`Ace 61 / 64`), Champion Iris (`Ace 63 / 66`) & Tier 5 League Mart (unlimited Evo Stones, `₽1,200 Ether`, `₽1,200 Rare Candy`) |
+| **Unova Postgame & Johto Act I** | `66 → 70` | `67 → 71` | `71 → 75` | **Super Rod** from Looker in Nuvema Town (`Lv 50–58` Unova fishing revisits); Chuck (`67`), Jasmine (`69`), Morty (`71`) |
+| **Johto Act II (Open Order) & Black Tower** | `72 → 80` | `73 → 81` | `77 → 85` | Tackle **Falkner, Bugsy, Pryce, Whitney & Clair** in any order—Gyms, Route 44 & Silver #2 scale dynamically to your Johto Badge count (`72→80`, preserving `+1` Ace bonus). Optional **Black Tower Areas 4–10 (`Lv 67–80`) & Benga (`80`)** clamp cleanly to your live Johto cap, while Crasher Wake awaits on Route 18 at fixed `Lv 70–72`. |
+| **Johto Act III & Victory Road** | `87` | `88` | `92` | Kimono Girls, Bell Tower, AZ, Act III legendaries (`Lv 87`), and Johto Victory Road (`Silver #3 Ace 88 / 92`) |
+| **Indigo Plateau** | `90` | `91` | `95` | Unlocks after defeating Silver #3 at the Victory Road exit; Johto E4 (`Ace 89–90 / 93–94`) & Champion Lance (`Ace 91 / 95`) |
+| **Mt. Silver & Post-Red** | `95 → 100` | `96` | `100` | Trainer Red (`Ace 96` Normal / `100` Challenge vs Cap `95`); beating Red lifts the cap to `100` |
 
 ## What's Inside Redux
 - **Pokémon & Evolutions:** **{len(sp_cfg['species'])}** rebalanced species and forms (**{len(retype_rows)}** audited base retypes, **{len(nerf_rows)}** outlier trims, smoothed catch rates including `Beldum` `3 → 45`, **{len(sp_cfg['evolutions'])}** evolution adjustments, and **1,308** curated Mega & Regional Pokédex entries in `a/0/0/2`).
@@ -866,7 +898,7 @@ Player-facing mode prose (Easy/Normal/Challenge + EXP-at-cap peers): **[DIFFICUL
 - Boss dossier AI notes: [BOSS_DOSSIER_AI_NOTES.md](../legacy_research/BOSS_DOSSIER_AI_NOTES.md)
 - Fair fights note: [FAIR_FIGHTS_PLAYER_NOTE.md](../legacy_research/FAIR_FIGHTS_PLAYER_NOTE.md)
 
-*Looking for developer internals, NARC tables, or automated 24-Law doctrine gates? See [REDUX_PHILOSOPHY.md](../REDUX_PHILOSOPHY.md) and [FEATURE_CATALOG.md](../FEATURE_CATALOG.md).*
+*Looking for developer internals, NARC tables, or automated 25-Law doctrine gates? See [REDUX_PHILOSOPHY.md](../REDUX_PHILOSOPHY.md) and [FEATURE_CATALOG.md](../FEATURE_CATALOG.md).*
 """
     (out_dir / 'README.md').write_text(hub, encoding='utf-8')
     # Normalize all 27 ROM 10-char truncated species names & raw Trainer glyphs across all 6 generated Markdown docs

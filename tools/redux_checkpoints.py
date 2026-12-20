@@ -10,7 +10,7 @@ from tools.redux_preparation import SEASONS
 LESSONS = {
     181: [(0, 'Cottonee', 'Leech Seed'), (1, 'Spritzee', 'Echoed Voice')],
     738: [(0, 'Noibat', 'U-turn'), (1, 'Abra', 'Reflect')],
-    226: [(0, 'Cleffa', 'Charm'), (1, 'Petilil', 'Mega Drain')],
+    226: [(0, 'Cleffa', 'Charm'), (1, 'Petilil', 'Giga Drain')],
     171: [(2, 'Litleo', 'Work Up')],
     172: [(0, 'Buneary', 'Fake Out')],
     821: [(1, 'Inkay', 'Reflect')],
@@ -66,7 +66,7 @@ def check_routes(audit, plans, trainers, headers):
                 if len(party) < 2 or not hdr[12] & 128:
                     raise ValueError(f'Law 14: missing doubles partner or AI tr_{tid}')
                 if tid == 226 and (party[0]['ability'] != 'Friend Guard' or party[1]['ability'] != 'Triage'
-                                   or 'Mega Drain' not in party[1]['moves']):
+                                   or 'Giga Drain' not in party[1]['moves']):
                     raise ValueError(f'Law 14: broken support pair tr_{tid}')
             elif kind == 'format':
                 if (fmt not in ('Triple', 'Rotation') or len(party) < 3
@@ -160,7 +160,7 @@ def campaign(audit, windows):
 
 def route_access(plans, trainers, zones, entities, labels):
     """Bind each planning window to an independent ROM map and its actual NPC script(s)."""
-    marked = {tid for tid, t in trainers.items() if t.get('challenge')}
+    marked = {tid for tid, t in trainers.items() if t.get('challenge') and int(t['challenge'].get('party_id', 0)) <= 930}
     if {str(tid) for tid in marked} != set(plans):
         raise ValueError('Law 18: every marked trainer needs an access review')
     reviewed = {}

@@ -312,9 +312,9 @@ export const FEATURE_GROUPS: ReadonlyArray<FeatureGroup> = [
         name: 'Normal',
         layer: 'redux',
         badge: 'Edge EXP caps',
-        blurb: 'Forced Set, no bag items in trainer battles, ace levels match the current cap.',
+        blurb: 'Forced Set, no bag items in trainer battles, and major boss aces sit +1 above your cap.',
         details:
-          'Full-game Edge EXP caps (Unova 13→62, Johto through Red 66→95, then Lv 100). Trainer battles lock Set style and block battle bag items; wild catches still allow Poké Balls. AI uses balanced spreads and smart move knowledge.',
+          'Full-game Edge EXP caps (Unova 13→62, Johto through Red 66→95, then Lv 100) with major boss aces sitting +1 level above your cap. Trainer battles lock Set style and block battle bag items; wild catches still allow Poké Balls. AI uses balanced spreads and smart move knowledge.',
         tags: ['Set only', 'No items', 'Caps ON'],
       },
       {
@@ -322,9 +322,9 @@ export const FEATURE_GROUPS: ReadonlyArray<FeatureGroup> = [
         name: 'Challenge',
         layer: 'redux',
         badge: '+1…+4 foes',
-        blurb: 'Normal’s rules plus hotter levels, bespoke Gym/E4/Champion rosters, and full competitive AI.',
+        blurb: 'Same player cap as Normal, with +1…+4 enemy bonus levels active above you and bespoke boss rosters.',
         details:
-          'Caps track Challenge offsets (Unova 14→66, Johto through Red 70→99). Eighteen Unova Gym / Elite Four / Champion pairs get unique Challenge kits with full EV spreads and move-knowledge AI. Mid-run: stepping up from Easy pauses EXP on over-capped Pokémon until your next badge; dropping to Easy lifts caps immediately.',
+          'Shares the exact same Edge EXP cap table as Normal (Unova 13→62, Johto through Red 66→95) so native +1…+4 Challenge bonus levels stay active above your cap (boss aces reach +1…+4 above you, up to Lv 99 Red). Eighteen Unova Gym / Elite Four / Champion pairs get unique Challenge kits with full EV spreads and move-knowledge AI. Mid-run: stepping up from Easy pauses EXP on over-capped Pokémon until your next badge; dropping to Easy lifts caps immediately.',
         tags: ['Hardest', 'Bespoke bosses'],
       },
       {

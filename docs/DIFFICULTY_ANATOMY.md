@@ -96,7 +96,7 @@ Using the 7 levers above, every milestone & split in our Redux scales along **fi
 
 | Knob | **Easy Mode** *(Classic Rules)* | **Normal Mode** *(Legacy + Drayano + Cascade Core)* | **Challenge Mode** *(Run & Bun / RR-Normal Chess)* |
 |---|---|---|---|
-| **Level Caps** | **OFF** | **ON** (Full-game Edge EXP: `13→62` Unova, `66→80→87→90→95` Johto/Red) | **ON** (Full-game Edge EXP calibrated to native B2W2 zone offsets: `14→66` Unova, `70→84→91→94→99` Johto/Red) |
+| **Level Caps** | **OFF** | **ON** (Shared Edge EXP Cap: `13→62` Unova, `66→80→87→90→95` Johto/Red; major boss Aces sit `+1` above cap) | **ON** (Same shared Edge EXP Cap as Normal: `13→62` Unova, `66→80→87→90→95` Johto/Red so native `+1..+4` bonus levels stay active above you — `+1..+4` on boss Aces, up to Lv `99` Red) |
 | **Battle Style** | Shift / Set (player choice) | **Forced Set** (Set/Shift hidden in Options) | **Forced Set** (Set/Shift hidden in Options) |
 | **Trainer Bag Items** | **Allowed** | **Disabled** (Native `noItemFlag`) | **Disabled** (Native `noItemFlag`) |
 | **Milestone Rosters** | Shares Normal Mode rosters (`3 → 5 → 6` Unova, `6` Johto) at native Easy zone offsets (`-1..-5` Lv) | `3 → 5 → 6` mons Unova (`tr_153..160`, `38..41`, `341`); `6` mons Johto | Dedicated harder Challenge rosters (`4 → 6 → 6` Unova `tr_764..781`) + native `+1..+4` zone offsets; Johto/postgame bosses share IDs (B2W2 engine constraint) and differentiate via `TR3D` + `+4` zone offsets |

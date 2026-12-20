@@ -2,16 +2,19 @@ import { describe, expect, it } from 'bun:test';
 import { LEVEL_CAP_ROWS, activeCapIndex, capFor } from '../src/lib/level-caps-data';
 
 describe('level-caps-data', () => {
-  it('has Unova → Johto → Postgame rows with Challenge above Normal', () => {
+  it('has Unova → Johto → Postgame rows with shared player cap and active Boss Ace bonuses', () => {
     expect(LEVEL_CAP_ROWS.length).toBeGreaterThanOrEqual(20);
     expect(LEVEL_CAP_ROWS[0]?.region).toBe('Unova');
     expect(LEVEL_CAP_ROWS.at(-1)?.id).toBe('p-red');
 
     for (const row of LEVEL_CAP_ROWS) {
-      expect(row.challenge).toBeGreaterThanOrEqual(row.normal);
+      expect(row.challenge).toBe(row.normal);
+      expect(row.normalAce).toBe(row.normal + 1);
+      expect(row.challengeAce).toBeGreaterThanOrEqual(row.normalAce);
+      expect(row.challengeAce).toBeLessThanOrEqual(100);
       expect(capFor(row, 'easy')).toBeNull();
       expect(capFor(row, 'normal')).toBe(row.normal);
-      expect(capFor(row, 'challenge')).toBe(row.challenge);
+      expect(capFor(row, 'challenge')).toBe(row.normal);
     }
   });
 
@@ -81,15 +84,15 @@ describe('level-caps-data', () => {
 import { trainerLevel, trainerStages } from '../src/lib/level-caps-data';
 
 describe('Redux party scaling', () => {
-  it('preserves party gaps for all ten Act II Gym orders and all difficulties', () => {
+  it('preserves party gaps and +1 Ace bonus for all ten Act II Gym orders and all difficulties', () => {
     const west: [number, number][] = [
-      [1086, 72],
-      [1108, 74],
-      [1141, 78],
+      [1086, 73],
+      [1108, 75],
+      [1141, 79],
     ];
     const east: [[number, number], [number, number]] = [
-      [1153, 76],
-      [1213, 80],
+      [1153, 77],
+      [1213, 81],
     ];
     for (let i = 0; i < 4; i++)
       for (let j = i + 1; j < 5; j++) {
@@ -99,14 +102,14 @@ describe('Redux party scaling', () => {
         route.forEach(([tid, ace], slot) => {
           for (const mode of ['easy', 'normal', 'challenge'] as const) {
             const stage = 'j-' + (slot + 3);
-            const expected = 72 + 2 * slot + (mode === 'easy' ? -4 : mode === 'challenge' ? 4 : 0);
+            const expected = 72 + 2 * slot + 1 + (mode === 'easy' ? -4 : mode === 'challenge' ? 4 : 0);
             expect(trainerLevel(tid, ace, 4, mode, stage)).toBe(expected);
-            expect(trainerLevel(tid - 1, ace - 2, 4, mode, stage)).toBe(expected - 2);
+            expect(trainerLevel(tid - 1, ace - 3, 4, mode, stage)).toBe(expected - 3);
           }
         });
       }
   });
-  it('scales Silver and Route 44, clamps Tower bosses and leaves unrelated trainers alone', () => {
+  it('scales Silver and Route 44, clamps Tower bosses to shared cap and leaves unrelated trainers alone', () => {
     expect(trainerLevel(1244, 80, 4, 'normal', 'j-3')).toBe(72);
     expect(trainerLevel(1023, 77, 4, 'normal', 'j-3')).toBe(71);
     for (const id of [183, 202, 504, 505]) {
@@ -116,5 +119,20 @@ describe('Redux party scaling', () => {
       expect(trainerLevel(id, 85, 4, 'normal', 'clear')).toBe(85);
     }
     expect(trainerStages(203, 'normal')).toEqual([]);
+  });
+
+  it('scales Challenge Mode inline Johto Act II Gym Leader party IDs (936..940)', () => {
+    const chalAct2: [number, number][] = [
+      [936, 72],
+      [937, 74],
+      [938, 76],
+      [939, 78],
+      [940, 80],
+    ];
+    for (const [tid, romAce] of chalAct2) {
+      expect(trainerStages(tid, 'challenge').map((r) => r.id)).toEqual(['j-3', 'j-4', 'j-5', 'j-6', 'j-7']);
+      expect(trainerLevel(tid, romAce, 4, 'challenge', 'j-3')).toBe(76);
+      expect(trainerLevel(tid, romAce, 4, 'challenge', 'j-7')).toBe(84);
+    }
   });
 });

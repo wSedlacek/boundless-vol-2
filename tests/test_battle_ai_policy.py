@@ -183,6 +183,7 @@ int main(void) {
     assert(!bai_status_fails(92, 5, 1<<8, 0, 0, 212, 0));
     assert(bai_status_fails(92, 5, 1<<3, 0, 0, 212, 17));
     assert(bai_status_fails(261, 4, 1<<9, 0, 0, 0, 0));
+    assert(bai_status_fails(261, 4, 0, 0, 0, 0, 85)); /* Heatproof */
     assert(bai_status_fails(261, 4, 0, 1, 0, 0, 0));
     assert(bai_status_fails(281, 14, 0, 5, 0, 0, 0));
     assert(bai_status_fails(281, 14, 0, 0, 1, 0, 0));
@@ -193,10 +194,10 @@ int main(void) {
     assert(!bai_status_fails(73, 18, 0, 2, 0, 0, 0));
     assert(bai_status_fails(73, 18, 0, 0, 1, 0, 0));
     assert(bai_side_effect(33) == -1);
-    unsigned moves[] = {115, 113, 219, 366, 191, 390, 446};
-    int effects[] = {0, 1, 2, 4, 6, 7, 8};
-    unsigned caps[] = {1, 1, 1, 1, 3, 2, 1};
-    for (unsigned i=0; i<7; ++i) {
+    unsigned moves[] = {115, 113, 219, 366, 191, 390, 446, 564};
+    int effects[] = {0, 1, 2, 4, 6, 7, 8, 9};
+    unsigned caps[] = {1, 1, 1, 1, 3, 2, 1, 1};
+    for (unsigned i=0; i<8; ++i) {
         assert(bai_side_effect(moves[i]) == effects[i]);
         assert(!bai_side_full(effects[i], caps[i]-1));
         assert(bai_side_full(effects[i], caps[i]));
@@ -256,7 +257,7 @@ class BattleAIPolicyTests(unittest.TestCase):
         self.assertIn('bai_balloon_blocks(moveType, moveId, enemyItem)', source)
         self.assertIn('bai_balloon_blocks(moveParam[6], moveId, B2_GetBattleMonHeldItem(def)', source)
         self.assertIn('bai_balloon_blocks(', (ROOT / 'src/battle_info.c').read_text())
-        self.assertRegex(source, r'MOVE_ERUPTION \|\| moveId == MOVE_WATER_SPOUT\) \{\s+return bai_hp_power_scale')
+        self.assertRegex(source, r'MOVE_ERUPTION \|\| moveId == MOVE_WATER_SPOUT \|\| moveId == 820u\) \{\s+return bai_hp_power_scale')
         for pair in ('atk, def', 'candMon, enemyMon'):
             self.assertIn(f'get_move_power_scale(sf, {pair}, moveId,', source)
 
@@ -344,7 +345,7 @@ int main(void) {
 #include <assert.h>
 #include "battle_ai_policy.h"
 static uint16_t foe[180], self[180];
-static int fixture_blocked, fixture_ability, fixture_move, fixture_pp, fixture_damage, fixture_revealed, fixture_mode, fixture_replacement;
+static int fixture_blocked, fixture_ability, fixture_move, fixture_pp, fixture_damage, fixture_revealed, fixture_mode, fixture_replacement, fixture_opps = 1;
 #define B2_Server_GetServerFlow(server) (server)
 typedef struct { int live, safe; } Bench;
 static Bench fixture_bench = {1,1};
@@ -352,7 +353,7 @@ static int fixture_loop;
 #define switch_loop(sf,mon,foe) fixture_loop
 #define inspect_bench(sf,mon,foe) fixture_bench
 #define B2_GetMonPos(sf,id) 0
-#define B2_ExpandOpponents(sf,pos,ids) ((ids)[0]=0, 1)
+#define B2_ExpandOpponents(sf,pos,ids) ((ids)[0]=0, (uint32_t)fixture_opps)
 #define B2_GetBattleMonMoveCount(mon) 1
 #define B2_GetMonID(mon) 0
 static int fake_spent, asleep;
@@ -374,10 +375,13 @@ static int fake_spent, asleep;
 #define B2_ServerEvent_GetWeather(sf) 0
 #define ai_opp_move_is_known(sf,mon,i,m) bai_move_is_known(fixture_mode,fixture_pp,fixture_revealed,0)
 #define is_immune_by_ability(t,m,c) 0
-static unsigned target_type, target_mode, move_quality, target_status;
+static unsigned target_type, target_mode, move_quality, target_status, fixture_terrain, fixture_grounded = 1, fixture_cond = 1;
+#define B2_AL4_GetTerrain() fixture_terrain
+#define active_item(sf,mon) 0u
+#define grounded_mon(mon,it) ((int)fixture_grounded)
 #define B2_GetPokeType(mon) target_type
 #define B2_GetBattleMonStatus(mon) target_status
-#define B2_PML_MoveGetParam(move,id) ((id)==1 ? move_quality : (id)==27 ? target_mode : (id)==11 ? 1 : 0)
+#define B2_PML_MoveGetParam(move,id) ((id)==1 ? move_quality : (id)==27 ? target_mode : (id)==11 ? fixture_cond : 0)
 #define B2_PokeTypePair_GetType1(pair) (pair)
 #define B2_PokeTypePair_GetType2(pair) (pair)
 #define B2_PokeTypePair_IsMonotype(pair) 1
@@ -394,17 +398,24 @@ int main(void) {
     self[0x146/2] = 3;
     target_type = TYPE_GROUND;
     move_quality = 1;
-    assert(status_wasted(self, foe, 86, 0, 0));
-    assert(!status_wasted(self, foe, 137, 0, 0));
-    target_mode = 5; /* A second target may still be vulnerable. */
-    assert(!status_wasted(self, foe, 86, 0, 0));
+    assert(status_wasted(server, self, foe, 86, 0, 0));
+    assert(!status_wasted(server, self, foe, 137, 0, 0));
+    target_mode = 5; /* EnemyAll (e.g. Dark Void): wasted in Singles, not Doubles. */
+    fixture_opps = 1;
+    assert(status_wasted(server, self, foe, 86, 0, 0));
+    fixture_opps = 2;
+    assert(!status_wasted(server, self, foe, 86, 0, 0));
+    fixture_opps = 1;
     target_mode = 0;
     target_type = TYPE_NORMAL;
     target_status = BAI_POISON;
-    assert(status_wasted(self, foe, 86, 0, 0));
+    assert(status_wasted(server, self, foe, 86, 0, 0));
     move_quality = 4; /* Secondary paralysis is not the whole move. */
-    assert(!status_wasted(self, foe, 85, 0, 0));
+    assert(!status_wasted(server, self, foe, 85, 0, 0));
     target_status = 0;
+    fixture_move = 881; /* Chilly Reception status pivot blocks hard switch */
+    fixture_pp = fixture_replacement = 1;
+    assert(!should_switch_non_choiced(&client, self, foe));
     fixture_move = MOVE_PARTING_SHOT;
     fixture_pp = fixture_replacement = 1;
     assert(!should_switch_non_choiced(&client, self, foe));
@@ -465,6 +476,21 @@ int main(void) {
     fixture_move = 89;
     assert(incoming_effectiveness(0, foe, self, TYPE_NORMAL, 541, 0) == 0);
     assert(incoming_effectiveness(0, foe, self, TYPE_NORMAL, 541, 1) == 3);
+    /* Misty Terrain (3) blocks status on grounded foes; Electric Terrain (1) blocks Sleep/Yawn on grounded foes */
+    move_quality = 1; target_mode = 0; target_type = TYPE_NORMAL; target_status = 0;
+    fixture_cond = BAI_PARALYSIS; fixture_terrain = 0; fixture_grounded = 1;
+    assert(status_wasted(0, self, foe, 86, 0, 0) == 0);
+    fixture_terrain = 3; /* Misty */
+    assert(status_wasted(0, self, foe, 86, 0, 0) == 1);
+    fixture_grounded = 0; /* Flying / Levitate not protected */
+    assert(status_wasted(0, self, foe, 86, 0, 0) == 0);
+    fixture_grounded = 1; fixture_terrain = 1; /* Electric Terrain */
+    assert(status_wasted(0, self, foe, 86, 0, 0) == 0); /* Para still works */
+    fixture_cond = BAI_SLEEP;
+    assert(status_wasted(0, self, foe, 147, 0, 0) == 1); /* Sleep blocked */
+    /* Custom BB2 immunities in bai_status_or_damage_blocked */
+    assert(bai_status_or_damage_blocked(12, 1, 0, 0, 410, 0, 0, 0, 0) == 1); /* Thunder Fist */
+    assert(bai_status_or_damage_blocked(10, 1, 0, 0, 411, 0, 0, 0, 0) == 1); /* Storm Commander */
 }
 '''
         with tempfile.TemporaryDirectory() as directory:
@@ -550,12 +576,19 @@ static int jumped;
 #define B2_GetBattleMonStat(m,s) 0
 #define converted_type(t,a) (t)
 #define B2_BattleField_GetWeather() 0u
+#define B2_ServerEvent_GetWeather(sf) 0u
+#define bb2_ext_side_flag(s,f) 0u
+#define B2_MovePriority(sf,m,a) 7
+#define B2_AL4_GetTerrain() 0u
+#define grounded_mon(m,it) 1
+#define active_item(sf,m) 0u
+#define B2_PML_MoveGetFlag(m,f) 0
 #define is_powder_move(m) 0
 #define B2_DoesMonHaveType(m,t) 0u
 #define B2_GetBattleMonHeldItem(m) 0u
 #define bai_gravity() 0
 #define attack_unavailable(a,d,m) 0
-#define status_wasted(a,d,m,aa,da) 0
+#define status_wasted(sf,a,d,m,aa,da) 0
 #define has_mold_breaker(m) 0
 #define B2_CheckCondition(m,c) 0u
 #define ai_is_sound_or_bulletproof_blocked(m,a) 0
@@ -596,6 +629,74 @@ int main(void) {
                            input=program, text=True, check=True)
             subprocess.run([str(binary)], check=True)
 
+    def test_setup_status_and_id_contracts(self):
+        probe = r'''
+#include <assert.h>
+#include "battle_ai_strategy.h"
+int main(void) {
+    /* Coil (489) boosts Def; Hone Claws (468) boosts Atk only (no Def). */
+    assert(bai_defense_delta(489, 0, 0, 0) == 1 && bai_defense_delta(489, 1, 0, 0) == 0);
+    assert(bai_defense_delta(468, 0, 0, 0) == 0 && bai_defense_delta(468, 1, 0, 0) == 0);
+    assert(bai_defense_delta(538, 0, 0, 0) == 3 && bai_defense_delta(837, 0, 0, 0) == 1);
+    assert(bai_setup_mask(489) == 6 && bai_setup_mask(468) == 2);
+    assert(bai_setup_mask(837) == 38 && bai_setup_mask(882) == 34);
+    assert(bai_setup_mask(868) == 42 && bai_setup_mask(748) == 62);
+    assert(bai_setup_speed_boost_kind(868) == BAI_SPEED_BOOST_DOUBLE);
+    assert(bai_setup_speed_boost_kind(837) == BAI_SPEED_BOOST_PLUS_50);
+    assert(bai_setup_speed_boost_kind(882) == BAI_SPEED_BOOST_PLUS_50);
+    /* Modern status-immune abilities in bai_status_fails */
+    assert(bai_status_fails(261, BAI_BURN, 0, 0, 0, 0, 272) == 1);      /* Purifying Salt */
+    assert(bai_status_fails(92, BAI_POISON, 0, 0, 0, 0, 213) == 1);     /* Comatose */
+    assert(bai_status_fails(147, BAI_SLEEP, 0, 0, 0, 0, 175) == 1);     /* Sweet Veil */
+    assert(bai_status_fails(261, BAI_BURN, 0, 0, 0, 0, 199) == 1);      /* Water Bubble */
+    assert(bai_status_fails(261, BAI_BURN, 0, 0, 0, 0, 270) == 1);      /* Thermal Exchange */
+    assert(bai_status_fails(92, BAI_POISON, 0, 0, 0, 0, 257) == 1);     /* Pastel Veil */
+    assert(bai_status_fails(86, BAI_PARALYSIS, 0, 0, 0, 0, 199) == 0);  /* Water Bubble is NOT para-immune */
+    return 0;
+}
+'''
+        with tempfile.TemporaryDirectory() as directory:
+            binary = Path(directory) / 'setup_status'
+            subprocess.run([
+                'clang', '-std=c11', '-Wall', '-Wextra', '-Werror', '-Isrc',
+                'src/battle_ai_policy.c', '-x', 'c', '-', '-o', str(binary),
+            ], cwd=ROOT, input=probe, text=True, check=True)
+            subprocess.run([str(binary)], check=True)
+
+    def test_c_ai_commented_ids_match_rom(self):
+        rom_path = ROOT / 'build/bb2_enhanced_redux.nds'
+        if not rom_path.exists():
+            rom_path = ROOT / 'roms/boundless_black2_enhanced.nds'
+        if not rom_path.exists():
+            self.skipTest('Compiled ROM not present')
+        import ndspy.rom
+        from tools.redux_lib import BB2Lookup, norm_key
+        lut = BB2Lookup(ndspy.rom.NintendoDSRom.fromFile(str(rom_path)))
+        # Verify every inline `NNNu /* MoveOrAbil */` and `case NNN: ... /* Names */` in AI headers/policy
+        strat = (ROOT / 'src/battle_ai_strategy.h').read_text()
+        for line in strat.splitlines():
+            m = re.search(r'/\*\s*([^*]+?)\s*\*/', line)
+            if not m:
+                continue
+            names = [norm_key(x) for x in m.group(1).split(',') if x.strip()]
+            cases = [int(x) for x in re.findall(r'(?:case|move\s*==)\s*(\d+)', line)]
+            if cases and len(cases) == len(names):
+                for mid, expected in zip(cases, names):
+                    actual = norm_key(lut.move_names[mid])
+                    self.assertEqual(actual, expected, f'src/battle_ai_strategy.h mismatch: ID {mid} is {lut.move_names[mid]!r}, comment says {expected!r}')
+        # Verify all inline `NNNu /* MoveName */` literals in src/battle_ai.c
+        ai_c = (ROOT / 'src/battle_ai.c').read_text()
+        for mid_s, label in re.findall(r'\b(\d{2,3})u\s*/\*\s*([A-Z][A-Za-z0-9 \-\']+?)\s*\*/', ai_c):
+            mid = int(mid_s)
+            nk = norm_key(label)
+            if nk in ('widelens',):
+                self.assertEqual(norm_key(lut.item_names[mid]), nk)
+            elif mid < len(lut.move_names) and norm_key(lut.move_names[mid]) == nk:
+                continue
+            elif mid < len(lut.ability_names) and norm_key(lut.ability_names[mid]) == nk:
+                continue
+            else:
+                self.fail(f'src/battle_ai.c ID {mid}u /* {label} */ matches neither move ({lut.move_names[mid] if mid < len(lut.move_names) else "?"}) nor ability ({lut.ability_names[mid] if mid < len(lut.ability_names) else "?"})')
 
 if __name__ == '__main__':
     unittest.main()

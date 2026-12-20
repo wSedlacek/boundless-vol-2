@@ -124,6 +124,10 @@ def main():
         offset = addr - battle.ramAddress
         assert battle.data[offset:offset + 12] == bytes.fromhex(signature), f'Battle AI ABI drift at {addr:#x}'
 
+    # Verify BB2 battle-extension (a/0/6/5[0x3fa]) GetTerrain / StickyWeb / AuroraVeil ABI
+    n065 = ndspy.narc.NARC(r_enh.getFileByName('a/0/6/5'))
+    assert n065.files[0x3FA][0x1EC:0x1F8] == bytes.fromhex('014b18687047c0467c264002'), '0x3fa GetTerrain ABI drift'
+
     # 2. Simulate boot_BootstrapExec autoload copy loop on ARM9 (9 segs)
     a9_enh = bytes(r_enh.arm9)
     a9_col = bytes(r_col.arm9)
@@ -348,7 +352,7 @@ def main():
                 if peer != oid and start >= ram + rsz_c + bss_c:
                     assert ram + exp_rsz <= start, f'AI VM overlaps overlay {peer}'
             for name, addr in syms.items():
-                if name.startswith('Hook_AI_Op') or name == 'Hook_AI_RecordChoice':
+                if name.startswith('Hook_AI_Op') or name in ('Hook_AI_RecordChoice', 'Hook_AI_GuessAbility'):
                     assert 0x02181EE0 <= addr < ram + exp_rsz, name
         assert oid == oid_c and ram == ram_c and rsz == exp_rsz
         if oid == 140:
@@ -676,10 +680,12 @@ def main():
             read_boss_override_table, sync_boss_trainer_overrides, build_ext_tm_bit_map,
             build_tm_bit_map, patch_tm_compat, patch_tml1_compat, patch_hidden_grotto,
             get_personal_entry_idx, BB2Lookup, write_move, write_personal, read_personal,
-            patch_evolution_levels, patch_learnset, patch_script_items, disable_infinite_repel_script,
+            patch_evolution_levels, patch_learnset, dedupe_learnset_bytes, patch_script_items, disable_infinite_repel_script,
+            law8z_kit_for_learnset, law8z_mega_battle_context,
             patch_gen5_dialogue_table, patch_trainer_reward_dialogue, encode_trainer, rescale_trainer_levels, patch_encounter_file,
             parse_mega_table, sync_mega_forms, sync_alternate_forms, patch_field_trade, patch_gift_scripts,
             patch_static_encounters, BATTLE_FACILITY_NARCS, sanitize_battle_facility_narc,
+            patch_custom_mart_prices,
             patch_egg_moves, normalize_postgame_challenge_offsets,
         )
         from tools.validate_redux import load_json as load_redux_json
@@ -719,10 +725,16 @@ def main():
         ls_rx_cfg = load_redux_json('balance_learnsets.json', {'learnsets': [], 'tm_additions': [], 'ext_tm_additions': []})
         n018_exp = ndspy.narc.NARC(r_def.files[f_def['a/0/1/8']])
         n018_van_exp = ndspy.narc.NARC(r_def.files[f_def['a/0/1/8']])
+        n065_kit = ndspy.narc.NARC(r_def.files[f_def['a/0/6/5']])
+        mega_ovrs_rx = sp_cfg_rx.get('mega_overrides', [])
+        law8z_battle_ctx = law8z_mega_battle_context(n016_exp, n065_kit, lut_rx, mega_ovrs_rx, n016_base=n016_van_exp)
         for ls in ls_rx_cfg.get('learnsets', []):
             lidx = get_personal_entry_idx(n016_exp, lut_rx.species_id(ls['species']), int(ls.get('form', 0)))
             p_raw = n016_exp.files[lidx]
             mon_types = (p_raw[6], p_raw[7]) if len(p_raw) >= 8 else None
+            mon_kit = law8z_kit_for_learnset(
+                n016_exp, lut_rx, lidx, n065=n065_kit, mega_overrides=mega_ovrs_rx, battle_ctx=law8z_battle_ctx,
+            )
             n018_exp.files[lidx] = patch_learnset(
                 bytes(n018_exp.files[lidx]),
                 ls.get('add_moves', []),
@@ -730,7 +742,10 @@ def main():
                 n021=n021_exp,
                 mon_types=mon_types,
                 remove_moves=ls.get('remove_moves'),
+                mon_kit=mon_kit,
             )
+        for _di in range(1, len(n018_exp.files)):
+            n018_exp.files[_di] = dedupe_learnset_bytes(bytes(n018_exp.files[_di]), lut_rx)
         tm_bit_map_rx = build_tm_bit_map(r_enh)
         for te in ls_rx_cfg.get('tm_additions', []):
             pidx = get_personal_entry_idx(n016_exp, lut_rx.species_id(te['species']), int(te.get('form', 0)))
@@ -749,13 +764,13 @@ def main():
         n065_exp.files[SCN1_PRIMARY_FILE_IDX] = bytes(n065_def.files[SCN1_PRIMARY_FILE_IDX])
         n065_exp.files[SCN1_SECONDARY_FILE_IDX] = bytes(n065_def.files[SCN1_SECONDARY_FILE_IDX])
         n065_exp.files[MEGA_TABLE_FILE_IDX] = patch_mega_evolve_button(bytes(n065_exp.files[MEGA_TABLE_FILE_IDX]))
-        sync_mega_forms(
-            n065_exp, n016_exp, n018_exp, exp_tml, n016_van_exp,
-            sp_cfg_rx.get('mega_overrides', []), lut_rx,
-        )
         sync_alternate_forms(
             n065_exp, n016_exp, n018_exp, exp_tml,
             n016_van_exp, n018_van_exp, tml_van_exp, n021_exp, lut_rx,
+        )
+        sync_mega_forms(
+            n065_exp, n016_exp, n018_exp, exp_tml, n016_van_exp,
+            sp_cfg_rx.get('mega_overrides', []), lut_rx,
         )
 
         n003_exp = ndspy.narc.NARC(r_col.files[f_col['a/0/0/3']])
@@ -814,7 +829,8 @@ def main():
         n283_def = ndspy.narc.NARC(r_def.files[f_def['a/2/8/3']])
         n283_exp.files[0] = bytes(n283_def.files[0])
         mart_counts_exp = bytearray(n283_exp.files[0])
-        for mart in load_redux_json('economy_marts.json', {'marts': []}).get('marts', []):
+        econ_exp_cfg = load_redux_json('economy_marts.json', {'marts': []})
+        for mart in econ_exp_cfg.get('marts', []):
             midx = int(mart['mart_id'])
             if 'replace_items' in mart:
                 m_items = [lut_rx.item_id(it) for it in mart['replace_items']]
@@ -828,6 +844,8 @@ def main():
                         m_items.append(iid)
             n282_exp.files[midx] = b''.join(struct.pack('<H', x) for x in m_items)
             mart_counts_exp[midx] = len(m_items)
+        if econ_exp_cfg.get('custom_mart_prices'):
+            patch_custom_mart_prices(n282_exp, mart_counts_exp, econ_exp_cfg['custom_mart_prices'], lut_rx)
         n283_exp.files[0] = bytes(mart_counts_exp)
 
         for fn in redux_all_narcs:
@@ -981,7 +999,7 @@ def main():
                     if mk in seen_mk:
                         continue
                     seen_mk.add(mk)
-                    p0 = get_personal_entry_idx(n016_rx_cur, mr['species_id'], 0)
+                    p0 = get_personal_entry_idx(n016_rx_cur, mr['species_id'], int(mr.get('u0', 0)))
                     pf = get_personal_entry_idx(n016_rx_cur, mr['species_id'], mr['form'])
                     b0_v = read_personal(bytes(n016_van_exp.files[p0]))
                     mf_v = read_personal(bytes(n016_van_exp.files[pf]))
@@ -1263,7 +1281,57 @@ def main():
         }
         for _zid_c, _exp_off in _expected_zone_offsets.items():
             _got_off = _zd_raw[_zid_c * 48 + 35] >> 5
-            assert _got_off == _exp_off, f'Zone {_zid_c} native Challenge offset {_got_off} != expected +{_exp_off} (src/difficulty_rules.c chal_rx parity)!'
+            assert _got_off == _exp_off, f'Zone {_zid_c} native Challenge offset {_got_off} != expected +{_exp_off} (active Challenge bonus above shared cap)!'
+
+        # Verify compiled Opelucid Mart (a/2/8/2[14]) includes Ability Patch & Choice items (prevents silent replace_items+add_items drop!)
+        _n282_rx = ndspy.narc.NARC(r_enh.files[f_enh['a/2/8/2']])
+        _m14_items = {struct.unpack_from('<H', _n282_rx.files[14], j * 2)[0] for j in range(len(_n282_rx.files[14]) // 2)}
+        for _req_m14 in ('Ability Patch', 'Choice Band', 'Choice Specs', 'Choice Scarf'):
+            assert lut_rx.item_id(_req_m14) in _m14_items, f'Opelucid Mart a/2/8/2[14] missing {_req_m14}!'
+
+        # Verify compiled cosmetic/mid-battle alt forms (Cramorant f1/f2, Flabébé line, Mimikyu f1, etc.) mirror Form 0 learnsets
+        from tools.redux_lib import EXACT_MIRROR_COSMETIC_FORMS as _COSMETIC_FORMS_V
+        _n018_cos_v = ndspy.narc.NARC(r_enh.files[f_enh['a/0/1/8']])
+        for _csp_nm, _cfm in sorted(_COSMETIC_FORMS_V):
+            _csid = lut_rx.species_id(_csp_nm)
+            _cpidx = get_personal_entry_idx(n016_exp, _csid, _cfm)
+            assert bytes(_n018_cos_v.files[_cpidx]) == bytes(_n018_cos_v.files[_csid]), (
+                f'Cosmetic/battle alt form {_csp_nm} f{_cfm} (pid={_cpidx}) learnset desynced from Form 0!'
+            )
+
+        # Verify ALL 6 compiled Battle Facility NARCs have 0 antisynergistic natures & <=2 severe Atk/SpA mismatches
+        from tools.redux_lib import norm_key as _norm_key_sub, BATTLE_FACILITY_NARCS as _FAC_NARCS_V
+        _sub_exempt = {'bodypress', 'foulplay', 'knockoff', 'uturn', 'flipturn', 'voltswitch', 'rapidspin', 'fakeout', 'icywind', 'bulldoze', 'nightshade', 'seismictoss'}
+        for _fac_narc in _FAC_NARCS_V:
+            _nfac_rx = ndspy.narc.NARC(r_enh.files[f_enh[_fac_narc]])
+            _sub_mis = []
+            _sub_bad_nat = []
+            for _si_sub, _sraw in enumerate(_nfac_rx.files):
+                if len(_sraw) != 16:
+                    continue
+                _ssp, _sm1, _sm2, _sm3, _sm4, _sev, _snat, _sit, _sfm = struct.unpack('<HHHHHBBHH', _sraw)
+                if not (0 < _ssp < len(n016_exp.files)):
+                    continue
+                _spr = read_personal(bytes(n016_exp.files[get_personal_entry_idx(n016_exp, _ssp, _sfm)]))
+                _smvs = [m for m in (_sm1, _sm2, _sm3, _sm4) if 0 < m < len(n021_exp.files)]
+                _ne_dmg = [n021_exp.files[m][2] for m in _smvs if n021_exp.files[m][2] in (1, 2) and n021_exp.files[m][3] > 0 and _norm_key_sub(lut_rx.move_names[m]) not in _sub_exempt]
+                if set(_ne_dmg) == {1} and _snat in (5, 10, 15, 20):
+                    _sub_bad_nat.append((_si_sub, lut_rx.species_names[_ssp], _snat))
+                elif set(_ne_dmg) == {2} and _snat in (3, 8, 13, 23):
+                    _sub_bad_nat.append((_si_sub, lut_rx.species_names[_ssp], _snat))
+                if abs(_spr['atk'] - _spr['spa']) < 35:
+                    continue
+                _pref_c = 1 if _spr['atk'] > _spr['spa'] else 2
+                _wrong_c = 2 if _pref_c == 1 else 1
+                _snks = {_norm_key_sub(lut_rx.move_names[m]) for m in _smvs}
+                _setup_w = ({'nastyplot', 'calmmind', 'quiverdance', 'tailglow'} if _wrong_c == 2
+                            else ({'swordsdance', 'dragondance', 'bulkup', 'coil', 'bellydrum', 'shiftgear'}
+                                  if abs(_spr['atk'] - _spr['spa']) >= 40
+                                  else {'swordsdance', 'dragondance', 'bulkup', 'curse', 'coil', 'bellydrum', 'shiftgear'}))
+                if len(_ne_dmg) >= 1 and all(c == _wrong_c for c in _ne_dmg) and not (_snks & _setup_w):
+                    _sub_mis.append((_si_sub, lut_rx.species_names[_ssp]))
+            assert not _sub_bad_nat, f'Compiled facility {_fac_narc} has {len(_sub_bad_nat)} antisynergistic natures: {_sub_bad_nat[:8]}'
+            assert not _sub_mis, f'Compiled facility {_fac_narc} still has {len(_sub_mis)} severe Atk/SpA mismatches: {_sub_mis[:8]}'
 
         print(f'[PASS] All {len(redux_all_narcs)} Redux NARCs verified byte-for-byte & structurally bounded (0 corruptions across personal, moves, learnsets, egg moves, evos, TML1, scripts, dialogue, encounters, grottos, marts, trainers, {len(boss_tbl)} boss overrides, {len(_expected_zone_offsets)}/{len(_expected_zone_offsets)} Challenge zone offsets + 0 Unova +5 leaks, Pokédex Habitats & Areas, and 6 Battle Facility NARCs)!')
 

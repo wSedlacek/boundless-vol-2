@@ -127,6 +127,16 @@ def build_profile_datasets(
         if ez_m >= 0 and m.get('title'):
             enc_to_rom_name[ez_m] = m['title']
 
+    # Build exact 1:1 bijection between BB2 internal species IDs (1..649, 710..1085) and National Dex IDs (1..1025)
+    # up front so zoneDex, enc_zones_by_sp (wild held items), megaStones, and save-sync all share National Dex IDs.
+    sid_to_nat: dict[int, int] = {i: i for i in range(1, 650)}
+    for rec_d in (dex_json_records or []):
+        rs_i = int(rec_d.get('i') or 0)
+        nd_d = int(rec_d.get('d') or 0)
+        fm_d = int(rec_d.get('f') or 0)
+        if fm_d == 0 and rs_i > 0 and nd_d > 0:
+            sid_to_nat[rs_i] = nd_d
+
     # 2. Zone Recommender dataset: decode directly from compiled a/1/2/7 using active rate bytes & real season count
     n127 = ndspy.narc.NARC(rom_rx.files[rom_rx.filenames.idOf('a/1/2/7')])
     _ENC_METHODS_BIN = (
@@ -172,9 +182,10 @@ def build_profile_datasets(
                 for k in range(sl_cnt):
                     sp_raw = struct.unpack_from('<H', raw_e, b + sl_off + k * 4)[0]
                     sid_w = sp_raw & 0x7FF
-                    if 1 <= sid_w < n_sp_max:
-                        s_ids.add(sid_w)
-                        union_sids.add(sid_w)
+                    nat_w = sid_to_nat.get(sid_w, 0) if 1 <= sid_w < n_sp_max else 0
+                    if 1 <= nat_w <= 1025:
+                        s_ids.add(nat_w)
+                        union_sids.add(nat_w)
             season_sets.append(sorted(s_ids))
         if union_sids:
             pf_zone_dex.append([eid, znm, anc, season_sets])
@@ -192,11 +203,13 @@ def build_profile_datasets(
     pidx_by_sp_fm = {(r['d'], r['f']): r for r in dex_json_records}
     pf_mega_stones: dict[str, list] = {}
     for (sid_m, iid_m), fm_m in mega_form_by_sp_item.items():
-        rec_m = pidx_by_sp_fm.get((int(sid_m), int(fm_m)))
+        nat_m = sid_to_nat.get(int(sid_m), 0)
+        assert 1 <= nat_m <= 1025, f'Mega stone {iid_m} internal sid {sid_m} missing National Dex mapping'
+        rec_m = pidx_by_sp_fm.get((nat_m, int(fm_m)))
         disp_m = rec_m['n'] if rec_m else ''
-        is_gmax = 1 if ('Mega G' in disp_m or 'G-Max' in disp_m or 'Gigantamax' in disp_m) else 0
         snm = lut.item_names[iid_m] if 0 <= iid_m < len(lut.item_names) else f'Item #{iid_m}'
-        pf_mega_stones[str(int(iid_m))] = [int(sid_m), int(fm_m), is_gmax, snm]
+        is_gmax = 1 if (snm.endswith(' G') or disp_m.endswith(' G') or 'G-Max' in disp_m or 'Gigantamax' in disp_m) else 0
+        pf_mega_stones[str(int(iid_m))] = [nat_m, int(fm_m), is_gmax, snm]
 
     # 4. Ability ID -> Name list
     pf_abilities = [(nm or '').strip() for nm in lut.ability_names]
@@ -335,16 +348,12 @@ def build_profile_datasets(
             if nk_i and nk_i not in item_norm_to_id:
                 item_norm_to_id[nk_i] = iid
 
-    # Exact 1:1 bijection between BB2 internal species IDs (1..649, 710..1085) and National Dex IDs (1..1025)
-    sid_to_nat: dict[int, int] = {i: i for i in range(1, 650)}
+    # Map normalized species display names -> (natDexId, formIdx) using the already-built sid_to_nat bijection
     name_norm_to_sf: dict[str, tuple[int, int]] = {}
     for rec_d in (dex_json_records or []):
-        rs_i = int(rec_d.get('i') or 0)
         nd_d = int(rec_d.get('d') or 0)
         fm_d = int(rec_d.get('f') or 0)
         nm_d = str(rec_d.get('n') or '').strip()
-        if fm_d == 0 and rs_i > 0 and nd_d > 0:
-            sid_to_nat[rs_i] = nd_d
         if nm_d and nd_d > 0:
             nk_d = norm_key(nm_d)
             if nk_d and nk_d not in name_norm_to_sf:

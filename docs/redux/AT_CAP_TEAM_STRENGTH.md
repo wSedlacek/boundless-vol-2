@@ -9,33 +9,33 @@ UX sketch: [CAP_UX_PROPOSALS.md](CAP_UX_PROPOSALS.md) Proposal D. Mode copy: [DI
 | Column | Meaning |
 | --- | --- |
 | Cap (N) | Normal Edge EXP ceiling entering the fight. The curriculum lists a separate training target. |
-| Cap (C) | Challenge ceiling = Normal + Unova zone offset `1+(gymIndex>>1)` for Gyms 1–8 (`13→14` … `52→56`); Johto Challenge uses `+4` on shared IDs ([FEATURE_CATALOG.md](../FEATURE_CATALOG.md)) |
-| Ace Lv | Prep-window `ace_levels.Normal` (Challenge ace Lv often matches Normal on early gyms; roster/IVs differ) |
+| Cap (C) | Challenge shares the exact same Edge EXP player ceiling as Normal (`13→62` Unova, `66→95` Johto/Red) so native `+1..+4` enemy bonus levels stay active above you ([FEATURE_CATALOG.md](../FEATURE_CATALOG.md)) |
+| Ace Lv (N) | Normal boss Ace sits `+1` above your Edge cap (`14→53`, `58`, `63`, Johto `67→81`, Red `96`; Challenge Aces reach `14→56`, `66`, Johto `71→85`, Red `100`) |
 | Player expectation | Documentary guide text — Edge design assumes **player ace ≈ cap** |
 
 ## Unova gyms & League
 
 | Milestone | Cap (N) | Cap (C) | Ace Lv (N) | Ace species (N) | Player expectation |
 | --- | ---: | ---: | ---: | --- | --- |
-| Cheren | 13 | 14 | 13 | Lillipup | 3–4 mons; first STAB; Set / no bag |
-| Roxie | 18 | 19 | 18 | Whirlipede | Poison answers; Lum line arrives Castelia specialty band |
-| Burgh | 24 | 26 | 24 | Leavanny | Sticky Web / Mega Scizor awareness; mid-evo carries OK |
-| Elesa | 30 | 32 | 30 | Zebstrika | Pivot answers; Ground / thick skins |
-| Clay | 35 | 38 | 35 | Excadrill | Sand answers; fuller team of 5–6 |
-| Skyla | 41 | 44 | 41 | Swanna | Tailwind HO answers; evolved Electric/Rock/Steel |
-| Drayden | 47 | 51 | 47 | Haxorus | Ice / Fairy / Dragon checks at full evo |
-| Marlon | 52 | 56 | 52 | Jellicent | Rain / Water pressure; team of 6 |
-| Colress / Ghetsis | 57 | 61 | — | — | Post-Gym 8 Plasma climax |
-| Unova E4 | 62 | 66 | — | — | Suggested training target of Lv 60 |
-| Champion Iris | 62 | 66 | 62 | Haxorus | Full coverage; Rare Candy available |
+| Cheren | 13 | 13 | 14 | Lillipup | 3–4 mons; first STAB; Set / no bag |
+| Roxie | 18 | 18 | 19 | Whirlipede | Poison answers; Lum line arrives Castelia specialty band |
+| Burgh | 24 | 24 | 25 | Leavanny | Sticky Web / Mega Scizor awareness; mid-evo carries OK |
+| Elesa | 30 | 30 | 31 | Zebstrika | Pivot answers; Ground / thick skins |
+| Clay | 35 | 35 | 36 | Excadrill | Sand answers; fuller team of 5–6 |
+| Skyla | 41 | 41 | 42 | Swanna | Tailwind HO answers; evolved Electric/Rock/Steel |
+| Drayden | 47 | 47 | 48 | Haxorus | Ice / Fairy / Dragon checks at full evo |
+| Marlon | 52 | 52 | 53 | Jellicent | Rain / Water pressure; team of 6 |
+| Colress / Ghetsis | 57 | 57 | 58 | Hydreigon | Post-Gym 8 Plasma climax |
+| Unova E4 | 62 | 62 | 61 | — | Suggested training target of Lv 60 |
+| Champion Iris | 62 | 62 | 63 | Haxorus | Full coverage; Rare Candy available |
 
 ## Johto Act I anchors
 
 | Milestone | Cap (N) | Ace Lv (N) | Ace species (N) | Player expectation |
 | --- | ---: | ---: | --- | --- |
-| Chuck | 66 | 66 | Poliwrath | Postgame Fighting answers; team already at Unova League strength |
-| Jasmine | 68 | 68 | Steelix | Steel / Ground / Fire plan |
-| Morty | 70 | 70 | Gengar | Ghost / status answers; setup sponsors if engines require |
+| Chuck | 66 | 67 | Poliwrath | Postgame Fighting answers; team already at Unova League strength |
+| Jasmine | 68 | 69 | Steelix | Steel / Ground / Fire plan |
+| Morty | 70 | 71 | Gengar | Ghost / status answers; setup sponsors if engines require |
 
 Full export (all 62 milestones): [BOUNDLESS_PREP_WINDOWS.md](../legacy_research/BOUNDLESS_PREP_WINDOWS.md).
 

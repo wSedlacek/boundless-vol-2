@@ -6134,7 +6134,6 @@ export function initProfileEngine(deps) {
         return;
       }
       _calcEnemyTeam[idx].fainted = !_calcEnemyTeam[idx].fainted;
-      calcAppendFightLog(atkKey, pa, pb, mInfo, res, field);
       calcRenderAiSwitchIn();
     };
 
@@ -6349,7 +6348,28 @@ export function initProfileEngine(deps) {
         `<div class="calc-field is-sm"><label>HP%</label><input type="number" class="pf-input" min="1" max="100" value="${st.hpPct ?? 100}" onchange="CALC_SET('${sideKey}','hpPct',Math.max(1,Math.min(100,Number(this.value)||100)))"></div>` +
         `<div class="calc-field is-wide"><label>Nature</label><select class="pf-select" onchange="CALC_SET('${sideKey}','nat',Number(this.value))">${natOpts}</select></div>` +
         `<div class="calc-field is-med"><label>Ability</label><select class="pf-select" onchange="CALC_SET('${sideKey}','ab',this.value)">${abOpts}</select></div>` +
-        `<div class="calc-field is-med"><label>Held Item</label><select class="pf-select" onchange="CALC_SET('${sideKey}','item',this.value)">${CALC_ITEMS.map(([k, l]) => `<option value="${k}"${k === st.item ? ' selected' : ''}>${l}</option>`).join('')}</select></div>` +
+        `<div class="calc-field is-med"><label>Held Item</label><select class="pf-select" onchange="CALC_SET('${sideKey}','item',this.value)">${(() => {
+          const hasStd = CALC_ITEMS.some(([k]) => k === st.item);
+          let extra = '';
+          if (st.item && !hasStd) {
+            let lbl = st.item;
+            if (st.item.startsWith('typeboost:')) {
+              const tn = TYPES[Number(st.item.slice('typeboost:'.length))] || 'Type';
+              lbl = `${tn} Boost (1.2×)`;
+            } else if (st.item.startsWith('gem:')) {
+              const tn = TYPES[Number(st.item.slice('gem:'.length))] || 'Type';
+              lbl = `${tn} Gem (1.3×)`;
+            } else if (st.item.startsWith('resistberry:')) {
+              const tn = TYPES[Number(st.item.slice('resistberry:'.length))] || 'Type';
+              lbl = `${tn} Resist Berry (0.5×)`;
+            }
+            extra = `<option value="${esc(st.item)}" selected>${esc(lbl)}</option>`;
+          }
+          return (
+            extra +
+            CALC_ITEMS.map(([k, l]) => `<option value="${k}"${k === st.item ? ' selected' : ''}>${l}</option>`).join('')
+          );
+        })()}</select></div>` +
         `<div class="calc-field is-st"><label>Status</label><select class="pf-select" onchange="CALC_SET('${sideKey}','status',this.value)"><option value=""${st.status === '' ? ' selected' : ''}>OK</option><option value="brn"${st.status === 'brn' ? ' selected' : ''}>BRN</option><option value="par"${st.status === 'par' ? ' selected' : ''}>PAR</option><option value="psn"${st.status === 'psn' ? ' selected' : ''}>PSN</option></select></div>` +
         `</div>` +
         `<div class="calc-stats-box py-[7px] px-2 rounded-[8px] bg-slate-50 [border:1px_solid_#e2e8f0] flex flex-col gap-1">` +
@@ -6691,6 +6711,7 @@ export function initProfileEngine(deps) {
       const speCmp = compareSpeeds(specA, CALC.a, specB, CALC.b, field);
 
       _lastCalcSummary = `${res.summary} | Rolls: (${res.rolls.join(', ')})`;
+      calcAppendFightLog(atkKey, pa, pb, mInfo, res, field);
 
       if (spePill) {
         const aNm = DEX_BY_I[CALC.a.pidx]?.n || 'Attacker';

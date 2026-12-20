@@ -522,11 +522,11 @@ class BalanceTests(unittest.TestCase):
                 limits = ceilings(by_id[tid])
                 self.assertIsNone(limits['Easy'])
                 self.assertEqual(limits['Normal'][index], 72 + 2 * index)
-                self.assertEqual(limits['Challenge'][index], 76 + 2 * index)
+                self.assertEqual(limits['Challenge'][index], 72 + 2 * index)
         for tid, level in [(376, 41), (497, 57), (348, 57), (344, 57), (345, 57), (38, 62), (1083, 70), (1235, 80), (1260, 87), (1243, 90), (834, 95)]:
             self.assertEqual(ceilings(by_id[tid])['Normal'], [level])
 
-        for tid, level in [(376, 44), (497, 61), (348, 61)]:
+        for tid, level in [(376, 41), (497, 57), (348, 57)]:
             self.assertEqual(ceilings(by_id[tid])['Challenge'], [level])
 
     def test_clerk_contracts(self):

@@ -25,8 +25,8 @@
     },
     {
       "ids": [226], "kind": "miniboss", "access": "optional", "area": "Route 4",
-      "split": 3, "format": "Double", "reward": "Pecha Berry", "moves": ["Charm", "Mega Drain"],
-      "tip": "Focus on Cleffa to remove Friend Guard. Petilil can recover HP with priority Mega Drain."
+      "split": 3, "format": "Double", "reward": "Pecha Berry", "moves": ["Charm", "Giga Drain"],
+      "tip": "Focus on Cleffa to remove Friend Guard. Petilil can recover HP with priority Giga Drain."
     },
     {
       "ids": [269], "kind": "format", "access": "optional", "area": "Route 7",

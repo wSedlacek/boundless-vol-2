@@ -68,7 +68,7 @@ def check_journey(audit, trainers, headers, parties, milestones, personal, learn
     lut = audit.lut
     audit.report['school'] = school_sequence(scripts.files[872])
     records = parties.files[TR3D_FILE_IDX]
-    if set(PLAYS) != {tid for tid, t in trainers.items() if t.get('challenge')}:
+    if set(PLAYS) != {tid for tid, t in trainers.items() if t.get('challenge') and int(t['challenge'].get('party_id', 0)) <= 930}:
         raise ValueError('Law 17: missing or unreviewed Challenge team')
     for tid, play in PLAYS.items():
         t = trainers[tid]
@@ -360,7 +360,9 @@ def opening(audit, trainers, personal, learnsets, moves, areas, spreads, trials=
                 ending = tuple(SCHOOL_ENDINGS.values())[run % 3] if matched else SCHOOL_ENDINGS[starter]
                 for level, group in [(9, [181]), (10, [821, 820, ending]), (13, [171]), (13, [172]),
                                      (13, [764 if mode == 2 else 156])]:
-                    level += mode - 1
+                    # Normal & Challenge share the Lv 13 Edge EXP cap: extra Challenge EXP still helps
+                    # reach pre-cap stops slightly earlier, but the player caps at Lv 13 for the Gym.
+                    level = min(13, level + mode - 1)
                     party = {k: build(idx, level) for k, idx in alive.items()}
                     hp = {k: p[0][0] for k, p in party.items()}
                     for tid in group:
@@ -407,7 +409,7 @@ def route_density(trainers):
             if lesson['mechanic'] not in [mon.get('ability'), *mon['moves']] or not lesson['lesson'].strip():
                 raise ValueError(f'Law 17: missing specialist mechanic tr_{tid}')
             lessons[tid] = lesson
-        if not (plan := t.get('challenge')):
+        if not (plan := t.get('challenge')) or int(plan.get('party_id', 0)) > 930:
             continue
         window = plan['window']
         tactic = window, plan['tactic']

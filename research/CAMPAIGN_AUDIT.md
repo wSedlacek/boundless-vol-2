@@ -10,14 +10,14 @@ One table represents each named area. Optional detours count. Johto uses pooled 
 
 | Gym | Spring | Summer | Autumn | Winter | After losing the best area |
 | --- | ---: | ---: | ---: | ---: | --- |
-| Cheren | 65.24% | 65.24% | 65.24% | 65.24% | 36.80% without Floccesy Ranch |
-| Roxie | 63.45% | 63.45% | 63.45% | 63.45% | 26.90% without Virbank Complex |
-| Burgh | 61.52% | 61.52% | 61.52% | 61.52% | 38.44% without Relic Passage |
+| Cheren | 67.00% | 67.00% | 67.00% | 67.00% | 40.00% without Floccesy Ranch |
+| Roxie | 68.12% | 68.12% | 68.12% | 70.00% | 36.25% without Virbank Complex |
+| Burgh | 62.81% | 62.81% | 62.81% | 62.81% | 48.70% without Relic Passage |
 | Elesa | 47.67% | 47.67% | 47.67% | 47.67% | 34.59% without Route 4 |
 | Clay | 12.01% | 12.01% | 12.01% | 12.01% | 7.38% without Pledge Grove |
 | Skyla | 37.72% | 37.72% | 37.72% | 37.72% | 28.82% without Virbank Complex |
 | Drayden | 36.73% | 36.73% | 36.73% | 36.73% | 20.91% without Route 11 |
-| Marlon | 26.85% | 27.06% | 27.06% | 27.06% | 16.64% without Route 6 |
+| Marlon | 28.73% | 27.06% | 27.06% | 27.06% | 16.64% without Route 6 |
 | Chuck | 18.55% | 16.41% | 16.41% | 26.31% | 12.01% without Reversal Mountain |
 | Jasmine | 28.82% | 24.87% | 24.87% | 32.38% | 16.52% without Mistralton Cave |
 | Morty | 10.00% | 10.00% | 10.00% | 10.00% | 0.00% without Strange House |

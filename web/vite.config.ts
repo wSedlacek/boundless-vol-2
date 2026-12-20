@@ -577,6 +577,10 @@ export default defineConfig({
             return 'primitives';
           }
 
+          if (id.endsWith('/damage-calc.ts')) {
+            return 'damage-calc';
+          }
+
           if (id.endsWith('/guide-engine.js')) {
             return 'walkthrough';
           }

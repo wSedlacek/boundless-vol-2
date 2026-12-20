@@ -37,6 +37,10 @@ from tools.redux_lib import (
     patch_learnset,
     read_levelup_moves,
     read_personal,
+    LAW8Z_BITE_MOVES,
+    LAW8Z_PULSE_MOVES,
+    LAW8Z_PUNCH_MOVES,
+    LAW8Z_SLICE_MOVES,
     write_move,
     write_personal,
 )
@@ -45,11 +49,11 @@ ROOT = Path(__file__).resolve().parent.parent
 REDUX_DIR = ROOT / 'data' / 'redux'
 DB_PATH = ROOT / 'research' / 'romhack_analysis.sqlite'
 
-# Move synergy groups for ability-aware scoring
-PUNCH_MOVES = {norm_key(x) for x in ['Drain Punch','Mach Punch','Bullet Punch','Ice Punch','ThunderPunch','Fire Punch','DynamicPunch','Hammer Arm','Shadow Punch','Meteor Mash','Sky Uppercut','Power-Up Punch','Ice Hammer','Plasma Fists','Rage Fist','Jet Punch','Focus Punch','Mega Punch','Comet Punch','Dizzy Punch']}
-SLICE_MOVES = {norm_key(x) for x in ['Leaf Blade','Sacred Sword','Night Slash','Psycho Cut','X-Scissor','Air Slash','Air Cutter','Razor Shell','Slash','Cross Poison','Aqua Cutter','Bitter Blade','Solar Blade','Stone Axe','Ceaseless Edge','Secret Sword','Aerial Ace','Fury Cutter']}
-PULSE_MOVES = {norm_key(x) for x in ['Aura Sphere','Dark Pulse','Dragon Pulse','Water Pulse','Origin Pulse','Terrain Pulse','Heal Pulse']}
-BITE_MOVES = {norm_key(x) for x in ['Crunch','Psychic Fangs','Ice Fang','Thunder Fang','Fire Fang','Poison Fang','Hyper Fang','Bite','Jaw Lock','Fishious Rend']}
+# Move synergy groups for ability-aware scoring (shared single source of truth from redux_lib)
+PUNCH_MOVES = LAW8Z_PUNCH_MOVES
+SLICE_MOVES = LAW8Z_SLICE_MOVES
+PULSE_MOVES = LAW8Z_PULSE_MOVES
+BITE_MOVES = LAW8Z_BITE_MOVES
 SOUND_MOVES = {norm_key(x) for x in ['Boomburst','Hyper Voice','Bug Buzz','Overdrive','Torch Song','Disarming Voice','Snarl','Chatter','Relic Song','Clanging Scales','Alluring Voice','Psychic Noise','Uproar','Sparkling Aria']}
 MULTIHIT_MOVES = {norm_key(x) for x in ['Icicle Spear','Rock Blast','Bullet Seed','Pin Missile','Tail Slap','Scale Shot','Bone Rush','Water Shuriken','Double Hit','Triple Axel','Dual Wingbeat','Arm Thrust','Fury Swipes','Population Bomb']}
 DRAIN_MOVES = {norm_key(x) for x in ['Giga Drain','Drain Punch','Draining Kiss','Leech Life','Horn Leech','Parabolic Charge','Mega Drain','Absorb','Oblivion Wing','Bitter Blade']}
@@ -248,6 +252,10 @@ def main() -> None:
             acc = m['acc']
             if cat == 0:  # Status
                 if nk in GOOD_STATUS_MOVES and lv >= 22:
+                    if nk in {'swordsdance', 'dragondance', 'bulkup', 'coil', 'shiftgear', 'honeclaws'} and (spa > atk or ab_nk == 'contrary'):
+                        return 5.0
+                    if nk in {'nastyplot', 'calmmind', 'quiverdance'} and (atk > spa or ab_nk == 'contrary'):
+                        return 5.0
                     return 68.0 + (20.0 if ab_nk == 'prankster' else 0.0)
                 return 10.0
             if bp == 0:
@@ -279,7 +287,7 @@ def main() -> None:
             elif ab_nk == 'triage' and nk in DRAIN_MOVES: syn = 1.45
             elif ab_nk in ('rockhead', 'reckless') and nk in RECOIL_MOVES: syn = 1.35
             elif ab_nk == 'sheerforce' and bp >= 60: syn = 1.15
-            elif ab_nk in ('pixilate', 'aerilate', 'refrigerate', 'galvanize') and m['type'] == 0: syn = 1.45
+            elif ab_nk in ('pixilate', 'aerilate', 'refrigerate', 'galvanize', 'dragonize') and m['type'] == 0: syn = 1.45
             prio_bonus = 12.0 if m['prio'] > 0 else 0.0
             return eff_bp * stat_mult * stab * acc_mult * syn + prio_bonus
 

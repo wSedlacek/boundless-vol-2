@@ -126,6 +126,44 @@ describe('trainer-dossier helpers', () => {
     expect(resolveDifficultyTid('1108', 'challenge', trainers)).toBe('1108');
   });
 
+  test('resolves multi-phase bosses sharing a section anchor by base name first', () => {
+    const trainers: Record<string, TrainerRec> = {
+      '1235': {
+        n: 'Team Flare Boss Lysandre #1 (Normal)',
+        r: 'Team Flare Boss · Route 12',
+        f: 'SINGLE',
+        k: [],
+        a: 'sd-tr-1235',
+      },
+      '941': {
+        n: 'Team Flare Boss Lysandre #1 (Challenge)',
+        r: 'Team Flare Boss · Route 12 · Challenge',
+        f: 'SINGLE',
+        k: [],
+        a: 'sd-tr-1235',
+      },
+      '1236': {
+        n: 'Team Flare Boss Lysandre #2 (Normal)',
+        r: 'Team Flare Boss · Route 12',
+        f: 'SINGLE',
+        k: [],
+        a: 'sd-tr-1235',
+      },
+      '949': {
+        n: 'Team Flare Boss Lysandre #2 (Challenge)',
+        r: 'Team Flare Boss · Route 12 · Challenge',
+        f: 'SINGLE',
+        k: [],
+        a: 'sd-tr-1235',
+      },
+    };
+
+    expect(resolveDifficultyTid('1235', 'challenge', trainers)).toBe('941');
+    expect(resolveDifficultyTid('941', 'normal', trainers)).toBe('1235');
+    expect(resolveDifficultyTid('1236', 'challenge', trainers)).toBe('949');
+    expect(resolveDifficultyTid('949', 'normal', trainers)).toBe('1236');
+  });
+
   test('formats nature stat modifiers', () => {
     expect(formatNatureHint('Careful', 4, 3)).toEqual({
       name: 'Careful',
@@ -225,6 +263,16 @@ describe('trainer-dossier helpers', () => {
     const rockEntry = summary.weaknesses.find((w) => w.ti === TYPES.indexOf('Rock'));
 
     expect(rockEntry?.count).toBe(2);
+  });
+
+  test('recognizes Eelevate as Ground immunity on Mega Eelektross', () => {
+    const eff = makeTypeEff();
+    const groundTi = TYPES.indexOf('Ground');
+    const elecTi = TYPES.indexOf('Electric');
+    required(eff[groundTi])[elecTi] = 2;
+    const def = computeMonDefense([elecTi], 'Eelevate', TYPES, eff);
+    expect(def.immunities).toContain(groundTi);
+    expect(def.mults[groundTi]).toBe(0);
   });
 });
 

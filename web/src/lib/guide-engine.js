@@ -1,7 +1,7 @@
 import { createGuidePages } from './guide-pages';
 import guideHeights from './guide-heights.json';
 import { casteliaGymRoute } from './castelia-gym';
-import { trainerLevel, trainerStages } from './level-caps-data';
+import { canonicalTrainerId, trainerLevel, trainerStages } from './level-caps-data';
 import { t } from './i18n';
 import { scrollBehavior } from './guide-motion';
 import { Effect, Fiber } from 'effect';
@@ -162,7 +162,7 @@ import { computeTopMenuPosition } from './topbar-dropdown';
 const encounterIndex = __GUIDE_ENCOUNTERS__;
 
 const trainerProgress = new Map();
-function getScaledMon(tm, diffOverride, stage = trainerProgress.get(Number(tm?.tid))) {
+function getScaledMon(tm, diffOverride, stage = trainerProgress.get(canonicalTrainerId(Number(tm?.tid)))) {
   if (!tm) {
     return tm;
   }
@@ -7625,7 +7625,7 @@ export function mountGuideEngine() {
     const mons = trainerParty(tr, activeDiff);
     const keys = mons.map(({ k }) => k);
     const stages = trainerStages(Number(tid), activeDiff);
-    const selectedStage = trainerProgress.get(Number(tid));
+    const selectedStage = trainerProgress.get(canonicalTrainerId(Number(tid)));
     const aces = stages.map((row) => Math.max(...keys.map((k) => getScaledMon(allMons[k], activeDiff, row.id).lv)));
     const progressHtml = stages.length
       ? `<label>Johto progress <select onchange="setTrainerStage(${Number(tid)},this.value)">
@@ -9903,7 +9903,7 @@ export function mountGuideEngine() {
     return d === 'challenge' ? 1 : d === 'easy' ? -1 : 0;
   }
   function setTrainerStage(tid, stage) {
-    trainerProgress.set(Number(tid), stage);
+    trainerProgress.set(canonicalTrainerId(Number(tid)), stage);
     applyDiffScaling(document);
     const cur = gmHistory.at(-1);
     if (cur?.t === 'tr') {
@@ -9941,7 +9941,13 @@ export function mountGuideEngine() {
         return;
       }
       const tid = Number(el.dataset.lvTid);
-      const eff = trainerLevel(tid, b, dd, document.documentElement.dataset.diff, trainerProgress.get(tid));
+      const eff = trainerLevel(
+        tid,
+        b,
+        dd,
+        document.documentElement.dataset.diff,
+        trainerProgress.get(canonicalTrainerId(tid)),
+      );
 
       const pre = el.dataset.lvP == null ? 'Lv ' : el.dataset.lvP;
       el.textContent = pre + eff;

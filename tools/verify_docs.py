@@ -196,8 +196,8 @@ def verify_docs() -> list[str]:
             f'**{n_prices}** `a/0/2/4` price updates',
             f'`{n_egg}` retyped breedable egg-move lines',
             '72 → 74 → 76 → 78 → 80',
-            '14→66',
-            '70→84→94',
+            '13→62',
+            '66→80→87→90→95',
             'aiFlags = 0x07',
             '508 effective EVs',
             '102/102',
@@ -209,6 +209,7 @@ def verify_docs() -> list[str]:
             'Law 8v (Signature Ability Exclusivity',
             'Law 8w (Zero-Dead-Ability-Pair Parity',
             'Law 8x (Universal Kit Viability Floor',
+            'Law 8z (Level-Up Move Purpose)',
             '438/438',
             '<= Lv 58', 'Victory Road `<= Lv 65`', 'Mt. Silver `<= Lv 70`',
             '881` active seasonal pools',
@@ -240,8 +241,8 @@ def verify_docs() -> list[str]:
             'Locked Design Invariant',
             'Mega Scizor',
             'TR3D',
-            '14→66',
-            '70→84→91→94→99',
+            '13→62',
+            '66→80→87→90→95',
         ],
     }
 
@@ -270,6 +271,10 @@ def verify_docs() -> list[str]:
         '72 → 74 → 75 → 76 → 78',
         '72→74→75→76→78',
         '+1..+5',
+        '+2..+5',
+        '+2…+5',
+        'Lv 100 Red',
+        'Lv 100** Mt. Silver Red',
         'Challenge +5',
         'Will (80–82)',
         '632` pools',
@@ -316,6 +321,13 @@ def verify_docs() -> list[str]:
         for pat, desc in forbidden_patterns:
             if pat.search(txt):
                 errs.append(f'{rel}: contains {desc}')
+    for rel_cap in ('docs/redux/MILESTONES_AND_BOSSES.md', 'web/src/lib/features-data.ts', 'web/src/lib/profile-enhancements.ts'):
+        fp_cap = ROOT / rel_cap
+        if fp_cap.exists():
+            txt_cap = fp_cap.read_text(encoding='utf-8')
+            for bad_cap in ('+2..+5', '+2…+5', 'Lv 100 Red', 'Lv 100** Mt. Silver Red'):
+                if bad_cap in txt_cap:
+                    errs.append(f'{rel_cap}: contains stale Challenge cap prose {bad_cap!r} (compiled ROM is +1..+4, max Lv 99 Red)')
 
     # Independent factual verification directly against compiled Redux ROM + JSON (catches generator-side bugs!)
     def _eff_price(it_nm: str) -> int:
@@ -419,6 +431,99 @@ def verify_docs() -> list[str]:
         validate_snapshot(ROOT / 'docs/redux/guide_assets.zip', {t['id']: t for t in unova + johto + routes}, enc)
     except (ValueError, OSError) as exc:
         errs.append(str(exc))
+
+    # Permanent PWA web/public/data/dex.*.json Freshness Gate vs Compiled Redux ROM
+    _rx_rom_p = ROOT / 'build' / 'bb2_enhanced_redux.nds'
+    _dex_jsons = sorted((ROOT / 'web' / 'public' / 'data').glob('dex.*.json'))
+    if _rx_rom_p.is_file() and _dex_jsons:
+        try:
+            import ndspy.narc as _narc_v, ndspy.rom as _rom_v
+            from tools.redux_lib import BB2Lookup as _LutV, read_personal as _rpV
+            _r_v = _rom_v.NintendoDSRom.fromFile(str(_rx_rom_p))
+            _lut_v = _LutV(_r_v)
+            _n016_v = _narc_v.NARC(_r_v.getFileByName('a/0/1/6'))
+            _dex_data = json.loads(_dex_jsons[-1].read_text(encoding='utf-8'))
+            _stale_pwa = []
+            for _row in (_dex_data if isinstance(_dex_data, list) else _dex_data.values()):
+                if not isinstance(_row, dict):
+                    continue
+                _pidx_v = _row.get('pidx') or _row.get('id')
+                _ty_v = _row.get('types') or _row.get('t')
+                if isinstance(_pidx_v, int) and 0 < _pidx_v < len(_n016_v.files) and isinstance(_ty_v, list) and _ty_v:
+                    _pr_v = _rpV(bytes(_n016_v.files[_pidx_v]))
+                    _exp_ty = [_pr_v['type1']] if _pr_v['type1'] == _pr_v['type2'] else [_pr_v['type1'], _pr_v['type2']]
+                    if _ty_v != _exp_ty:
+                        _stale_pwa.append((_row.get('name', _pidx_v), _ty_v, _exp_ty))
+            if _stale_pwa:
+                errs.append(f"PWA {_dex_jsons[-1].name} is stale vs compiled Redux ROM ({len(_stale_pwa)} type mismatches, e.g. {_stale_pwa[:3]}); rebuild with tools/guide/build_full_guide.py!")
+            # Permanent PWA core.*.json ABILITIES_DB & ITEMS_DB PokéMart Completeness Gate
+            _core_jsons = sorted((ROOT / 'web' / 'public' / 'data').glob('core.*.json'))
+            if _core_jsons:
+                _core_data = json.loads(_core_jsons[-1].read_text(encoding='utf-8'))
+                _ab_db = _core_data.get('ABILITIES_DB', {})
+                if '' in _ab_db:
+                    errs.append(f"PWA {_core_jsons[-1].name} ABILITIES_DB contains empty '' key (ability ID 0 leak)!")
+                _items_db = _core_data.get('ITEMS_DB', {})
+                import struct as _st_v
+                from tools.guide.build_full_guide import MART_LABELS as _ML_V
+                from tools.redux_lib import norm_key as _nk_v
+                _n282_v = _narc_v.NARC(_r_v.getFileByName('a/2/8/2'))
+                _n283_v = _narc_v.NARC(_r_v.getFileByName('a/2/8/3'))
+                _mcounts_v = list(_n283_v.files[0]) if _n283_v.files else []
+                _missing_mart_src = []
+                for _mid_v in sorted(_ML_V.keys()):
+                    if _mid_v >= len(_n282_v.files):
+                        continue
+                    _mraw = bytes(_n282_v.files[_mid_v])
+                    _mcnt = _mcounts_v[_mid_v] if _mid_v < len(_mcounts_v) else (len(_mraw) // 2)
+                    for _j_v in range(min(_mcnt, len(_mraw) // 2)):
+                        _iid_v = _st_v.unpack_from('<H', _mraw, _j_v * 2)[0]
+                        if 0 < _iid_v < len(_lut_v.item_names):
+                            _inm_v = (_lut_v.item_names[_iid_v] or '').strip()
+                            if _inm_v and not _inm_v.startswith('-'):
+                                _ik_v = _nk_v(_inm_v)
+                                _rec_v = _items_db.get(_ik_v)
+                                if not _rec_v or not _rec_v[4]:
+                                    _missing_mart_src.append((_inm_v, _mid_v))
+                if _missing_mart_src:
+                    errs.append(f"PWA {_core_jsons[-1].name} ITEMS_DB has {len(_missing_mart_src)} mart-sold item(s) with empty sources (e.g. {_missing_mart_src[:5]})!")
+            # Permanent PWA tr_mons.*.json Inline Challenge Boss Parity Gate vs Compiled a/0/9/2
+            _trm_jsons = sorted((ROOT / 'web' / 'public' / 'data').glob('tr_mons.*.json'))
+            if _trm_jsons:
+                _trm_data = json.loads(_trm_jsons[-1].read_text(encoding='utf-8'))
+                _n092_v = _narc_v.NARC(_r_v.getFileByName('a/0/9/2'))
+                _chal_mismatches = []
+                for _tb_v in unova + johto:
+                    _ch_v = _tb_v.get('challenge')
+                    if not (_ch_v and _ch_v.get('party_id') and _ch_v.get('sets')):
+                        continue
+                    _cpid_v = int(_ch_v['party_id'])
+                    if _cpid_v >= len(_n092_v.files):
+                        continue
+                    _praw_v = bytes(_n092_v.files[_cpid_v])
+                    _n_slots_v = len(_tb_v['pokemon'])
+                    for _si_v in range(_n_slots_v):
+                        _tmk_v = f'{_cpid_v}:{_si_v}'
+                        _tm_rec = _trm_data.get(_tmk_v)
+                        if not _tm_rec:
+                            _chal_mismatches.append(f'{_tmk_v} missing from {_trm_jsons[-1].name}')
+                            continue
+                        # Each a/0/9/2 slot (flag 3: item+moves) is 18 bytes: u8 ivs, u8 ab_g, u16 lv, u16 sp, u16 fm, u16 item, 4*u16 moves
+                        if (_si_v + 1) * 18 <= len(_praw_v):
+                            _rom_lv = _st_v.unpack_from('<H', _praw_v, _si_v * 18 + 2)[0]
+                            _rom_it = _st_v.unpack_from('<H', _praw_v, _si_v * 18 + 8)[0]
+                            _rom_mvs = [m for m in _st_v.unpack_from('<4H', _praw_v, _si_v * 18 + 10) if m > 0]
+                            if int(_tm_rec.get('lv', -1)) != _rom_lv:
+                                _chal_mismatches.append(f'{_tmk_v} lv={_tm_rec.get("lv")} != ROM {_rom_lv}')
+                            _exp_it_nm = (_lut_v.item_names[_rom_it] if 0 < _rom_it < len(_lut_v.item_names) else '').strip()
+                            if (_tm_rec.get('it') or '').strip() != _exp_it_nm:
+                                _chal_mismatches.append(f'{_tmk_v} item={_tm_rec.get("it")!r} != ROM {_exp_it_nm!r}')
+                            if [int(x) for x in (_tm_rec.get('mvs') or [])] != _rom_mvs:
+                                _chal_mismatches.append(f'{_tmk_v} moves={_tm_rec.get("mvs")} != ROM {_rom_mvs}')
+                if _chal_mismatches:
+                    errs.append(f"PWA {_trm_jsons[-1].name} inline Challenge boss parity failed ({len(_chal_mismatches)} mismatches, e.g. {_chal_mismatches[:5]})!")
+        except Exception as _exc_v:
+            errs.append(f'PWA freshness check error: {_exc_v}')
     return errs
 
 

@@ -19,8 +19,8 @@ export const findings = [
 
 // Match Law 11 in tools/validate_redux.py. Keep the full trainer file out of the browser.
 export const regions = [
-  { name: 'Unova', trainers: 740, slots: 1923, items: 202 },
-  { name: 'Johto', trainers: 253, slots: 613, items: 81 },
+  { name: 'Unova', trainers: 740, slots: 1927, items: 125 },
+  { name: 'Johto', trainers: 251, slots: 609, items: 65 },
 ];
 
 export const laws = [
@@ -85,9 +85,9 @@ export const laws = [
     ],
     title: 'Save the spotlight for the ace',
     summary:
-      'Keep the signature Pokémon in the final slot and give it a level advantage within the cap. Clay should still be the fight where you remember Excadrill.',
+      'Keep the signature Pokémon in the final slot and give it an active +1 level edge above the player cap. Clay should still be the fight where you remember Excadrill.',
     example:
-      'Look at Cheren’s Normal team. Patrat, Stufful and Lillipup are levels 11, 12 and 13. Their average is 12. Lillipup gets a one-level edge and an Oran Berry while staying within your own cap.',
+      'Look at Cheren’s Normal team. Patrat, Stufful and Lillipup are levels 11, 12 and 14 under a player cap of 13. Lillipup gets an active +1 Ace bonus and an Oran Berry so you cannot outlevel the climax.',
     check:
       'The last slot tells us how the team was written. A switch or an early knockout can change when you actually face the ace. Save a healthy answer if you still see its portrait in reserve.',
   },
@@ -124,7 +124,7 @@ export const laws = [
       'Compare the original wild families, forms and base stages with the edited game. Check that you can catch the youngest stages without breeding and find every Hidden Grotto species and form outside the 20 grottos. Check trades, gifts, field moves and seasonal access too.',
       'All 27 starters need a source in every season. Ordinary wild starter families stay out of stretches 0–3. Stretches 4–8 admit at most one per stretch. Gifts follow their own schedule.',
       'Trace every evolution, including regional forms. A stat cannot shrink on evolution. Check deliberate type changes, inherited attacks and TMs, stone evolutions, alternate forms and Mega forms. The engine can hold 25 level-up entries. Check signature moves and abilities against their permitted owners.',
-      'For conventional fully evolved Pokémon, check the 470 effective base-stat floor, 12 distinct moves, a matching-type attack of at least 75 power and attacks of at least 65 power in three types. We account for boosts such as Huge Power when calculating effective stats. Below 600 base stats, a fully evolved Pokémon cannot be stuck with only Truant, Slow Start or Defeatist. Special mechanics and documented exceptions get individual treatment.',
+      'For conventional fully evolved Pokémon, check the 435 effective base-stat floor, 12 distinct moves, a matching-type attack of at least 75 power and attacks of at least 65 power in three types. We account for boosts such as Huge Power when calculating effective stats. Below 600 base stats, a fully evolved Pokémon cannot be stuck with only Truant, Slow Start or Defeatist. Special mechanics and documented exceptions get individual treatment.',
     ],
     title: 'Give each habitat an identity',
     summary:

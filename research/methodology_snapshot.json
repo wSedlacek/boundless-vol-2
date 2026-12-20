@@ -1,8 +1,8 @@
 {
   "enhanced": {
-    "rom_sha256": "90207e57278fe12ca538a9a78fb3f1a0d32332a166e170358cd43925b140342a",
+    "rom_sha256": "41c92aea1a89d3631c1d352d4677080c72346fbf8df6997afcaed3ae9bc3780e",
     "routes": [
-      975,
+      974,
       3.09,
       17.4,
       98.8,
@@ -63,45 +63,45 @@
       "ability": 10.7
     },
     "default_routes": 111,
-    "sample": "16ba6599bd796964a195ec6a57d61b00d32b0caabf9750dd99a03d39057532d0"
+    "sample": "2f0caa5f35c5d8aafb6016a77e02cfbb9c28454f6a4bbfa51617cb2b0858a089"
   },
   "redux": {
     "name": "Redux · Gen I–V",
-    "count": 597,
-    "mean": 36.8,
-    "median": 40,
-    "retype": 29.1,
-    "ability": 95.5
+    "count": 596,
+    "mean": 36.2,
+    "median": 38,
+    "retype": 29.9,
+    "ability": 95.6
   },
   "routes": [
     {
       "name": "Redux · Normal",
       "values": [
-        975,
-        2.54,
-        9.2,
-        98.6,
-        4.6,
-        1.3,
-        4.6
+        974,
+        2.55,
+        5.6,
+        97.5,
+        6.1,
+        4.2,
+        8.5
       ]
     },
     {
       "name": "Redux · Challenge",
       "values": [
-        975,
-        2.54,
-        11.1,
-        98.7,
-        5.4,
-        1.6,
-        4.8
+        974,
+        2.55,
+        7.5,
+        97.5,
+        6.9,
+        4.5,
+        8.8
       ]
     },
     {
       "name": "Boundless Black 2 · Normal",
       "values": [
-        975,
+        974,
         3.09,
         17.4,
         98.8,
@@ -113,7 +113,7 @@
     {
       "name": "Boundless Black 2 · Challenge",
       "values": [
-        975,
+        974,
         3.09,
         17.4,
         98.8,
@@ -236,24 +236,24 @@
       "name": "Redux · Normal",
       "values": [
         4.7,
-        90.1,
-        16.4,
-        40.3,
-        24.9,
-        18.4,
-        8.2
+        97.3,
+        15.7,
+        41.3,
+        24.6,
+        20.8,
+        7.8
       ]
     },
     {
       "name": "Redux · Challenge",
       "values": [
         4.9,
-        98.0,
-        20.4,
-        43.1,
-        25.3,
-        18.8,
-        9.2
+        98.4,
+        21.1,
+        41.8,
+        24.3,
+        20.1,
+        8.2
       ]
     },
     {
@@ -442,16 +442,114 @@
   "seasons": [
     [
       {
+        "name": "Rookidee",
+        "chance": 25
+      },
+      {
+        "name": "Sewaddle",
+        "chance": 20
+      },
+      {
+        "name": "Lechonk",
+        "chance": 15
+      },
+      {
+        "name": "Pidove",
+        "chance": 10
+      },
+      {
+        "name": "Fidough",
+        "chance": 10
+      },
+      {
+        "name": "Buizel",
+        "chance": 10
+      },
+      {
+        "name": "Applin",
+        "chance": 5
+      },
+      {
+        "name": "Sunkern",
+        "chance": 5
+      }
+    ],
+    [
+      {
         "name": "Sewaddle",
         "chance": 25
       },
       {
         "name": "Rookidee",
-        "chance": 21
+        "chance": 25
       },
       {
         "name": "Lechonk",
-        "chance": 14
+        "chance": 15
+      },
+      {
+        "name": "Sunkern",
+        "chance": 10
+      },
+      {
+        "name": "Pidove",
+        "chance": 10
+      },
+      {
+        "name": "Applin",
+        "chance": 10
+      },
+      {
+        "name": "Fidough",
+        "chance": 5
+      }
+    ],
+    [
+      {
+        "name": "Rookidee",
+        "chance": 25
+      },
+      {
+        "name": "Sewaddle",
+        "chance": 25
+      },
+      {
+        "name": "Lechonk",
+        "chance": 15
+      },
+      {
+        "name": "Sunkern",
+        "chance": 10
+      },
+      {
+        "name": "Applin",
+        "chance": 10
+      },
+      {
+        "name": "Pidove",
+        "chance": 10
+      },
+      {
+        "name": "Fidough",
+        "chance": 5
+      }
+    ],
+    [
+      {
+        "name": "Rookidee",
+        "chance": 25
+      },
+      {
+        "name": "Sewaddle",
+        "chance": 20
+      },
+      {
+        "name": "Lechonk",
+        "chance": 20
+      },
+      {
+        "name": "Snom",
+        "chance": 10
       },
       {
         "name": "Pidove",
@@ -462,101 +560,7 @@
         "chance": 10
       },
       {
-        "name": "Nickit",
-        "chance": 10
-      },
-      {
-        "name": "Applin",
-        "chance": 10
-      }
-    ],
-    [
-      {
-        "name": "Sewaddle",
-        "chance": 30
-      },
-      {
-        "name": "Rookidee",
-        "chance": 21
-      },
-      {
-        "name": "Lechonk",
-        "chance": 14
-      },
-      {
-        "name": "Sunkern",
-        "chance": 10
-      },
-      {
-        "name": "Nickit",
-        "chance": 10
-      },
-      {
-        "name": "Applin",
-        "chance": 10
-      },
-      {
         "name": "Fidough",
-        "chance": 5
-      }
-    ],
-    [
-      {
-        "name": "Sewaddle",
-        "chance": 30
-      },
-      {
-        "name": "Rookidee",
-        "chance": 21
-      },
-      {
-        "name": "Lechonk",
-        "chance": 14
-      },
-      {
-        "name": "Sunkern",
-        "chance": 10
-      },
-      {
-        "name": "Nickit",
-        "chance": 10
-      },
-      {
-        "name": "Applin",
-        "chance": 10
-      },
-      {
-        "name": "Fidough",
-        "chance": 5
-      }
-    ],
-    [
-      {
-        "name": "Sewaddle",
-        "chance": 30
-      },
-      {
-        "name": "Rookidee",
-        "chance": 21
-      },
-      {
-        "name": "Lechonk",
-        "chance": 14
-      },
-      {
-        "name": "Sunkern",
-        "chance": 10
-      },
-      {
-        "name": "Nickit",
-        "chance": 10
-      },
-      {
-        "name": "Applin",
-        "chance": 10
-      },
-      {
-        "name": "Snom",
         "chance": 5
       }
     ]
@@ -586,7 +590,7 @@
           100
         ],
         "types": "Fire/Dragon",
-        "abilities": "Solar Power / Tough Claws"
+        "abilities": "Solar Power / Flash Fire"
       }
     },
     {
@@ -692,14 +696,14 @@
     }
   ],
   "learn": [
-    888,
-    429,
-    187,
-    164
+    916,
+    434,
+    200,
+    171
   ],
   "moves": 301,
   "species": 1080,
-  "evolutions": 34,
+  "evolutions": 41,
   "locations": 219,
   "shops": 33,
   "trades": 35

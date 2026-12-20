@@ -48,11 +48,35 @@ def tokens(text):
     return Counter(TOKEN.findall(text) + game + terms)
 
 
+STAT_PAIR_RE = re.compile(
+    r"^\+(HP|Atk|Def|SpA|SpD|Spe) / −(HP|Atk|Def|SpA|SpD|Spe)(?: · (\d+))?$"
+)
+LOCALIZED_STAT_LABELS = {
+    "HP": {"PV", "PS", "HP"},
+    "Atk": {"Atq", "Atk", "攻撃"},
+    "Def": {"Déf", "Dif", "Def", "防御"},
+    "SpA": {"Atq.Spé", "Att.Sp", "At.Esp", "特攻"},
+    "SpD": {"Déf.Spé", "Dif.Sp", "Def.Esp", "特防"},
+    "Spe": {"Vit", "Vel", "素早さ"},
+}
+
+
 def validate(source, target):
     if not isinstance(target, str) or not target.strip():
         return "missing or blank"
     if re.search(r"\[\[\s*T\s*\d+\s*\]\]|BB2SEP", target, re.IGNORECASE):
         return "unresolved translation marker"
+    stat_match = STAT_PAIR_RE.fullmatch(source)
+    if stat_match:
+        up, dn, num = stat_match.groups()
+        t_match = re.fullmatch(r"\+([^\s/]+) / −([^\s·]+)(?: · (\d+))?", target)
+        if (
+            t_match
+            and t_match.group(1) in LOCALIZED_STAT_LABELS[up]
+            and t_match.group(2) in LOCALIZED_STAT_LABELS[dn]
+            and t_match.group(3) == num
+        ):
+            return None
     a, b = tokens(source), tokens(target)
     if a != b:
         return f"protected tokens changed: missing {dict(a - b)}, added {dict(b - a)}"

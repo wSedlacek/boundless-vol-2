@@ -142,9 +142,14 @@
         "TM133",
         "TM132",
         "Sweet Heart",
-        "Chilan Berry"
+        "Chilan Berry",
+        "Rare Candy",
+        "Adamant Mint",
+        "Jolly Mint",
+        "Modest Mint",
+        "Timid Mint"
       ],
-      "note": "Castelia City Mart specialty inventory",
+      "note": "Castelia City Mart specialty inventory (berries, Ability Capsule, Edge-capped Rare Candy & core offensive Mints)",
       "add_items": []
     },
     {
@@ -169,10 +174,9 @@
         "TM88",
         "TM109",
         "TM11",
-        "TM18",
-        "Fire Stone"
+        "TM18"
       ],
-      "note": "Virbank City Mart specialty inventory",
+      "note": "Virbank City Mart specialty inventory (Fire Stone removed so Split 1 cannot evolve 555 BST Arcanine before Roxie)",
       "add_items": []
     },
     {
@@ -194,6 +198,8 @@
         "Whipped Dream",
         "Up-Grade",
         "Syrupy Apple",
+        "Strawberry Sweet",
+        "Cracked Pot",
         "Figy Berry",
         "Wiki Berry",
         "Mago Berry",
@@ -246,7 +252,12 @@
         "Eject Button",
         "Shed Shell",
         "Electirizer",
-        "Magmarizer"
+        "Magmarizer",
+        "Dragon Scale",
+        "Prism Scale",
+        "Peat Block",
+        "Auspicious Armor",
+        "Malicious Armor"
       ],
       "note": "Humilau City Mart specialty inventory",
       "add_items": []
@@ -335,16 +346,23 @@
         "Yellow Shard",
         "Green Shard",
         "Rare Candy",
-        "Ether"
+        "Ether",
+        "Choice Band",
+        "Choice Specs",
+        "Choice Scarf",
+        "Metal Coat",
+        "Razor Claw",
+        "Linking Cord",
+        "Ability Patch"
       ],
-      "note": "Opelucid City Mart specialty inventory",
+      "note": "Opelucid City Mart specialty inventory (curated competitive gear, Choice items, evo gear & Ability Patch)",
       "add_items": []
     },
     {
       "mart_id": 22,
       "split": 4,
       "location": "Driftveil — Incense & Gear",
-      "note": "Preserves all 9 vanilla breeding Incenses (including Lax Incense) while adding core mid-game competitive items",
+      "note": "Driftveil Incense & Gear (mid-game competitive gear, Power Items, Nature Mints & Edge-capped Rare Candy)",
       "add_items": [
         "Muscle Band",
         "Wise Glasses",
@@ -357,7 +375,22 @@
         "Metronome",
         "Fire Stone",
         "Water Stone",
-        "Lucky Punch"
+        "Lucky Punch",
+        "Rare Candy",
+        "Power Weight",
+        "Power Bracer",
+        "Power Belt",
+        "Power Lens",
+        "Power Band",
+        "Power Anklet",
+        "Bold Mint",
+        "Impish Mint",
+        "Calm Mint",
+        "Careful Mint",
+        "Brave Mint",
+        "Quiet Mint",
+        "Relaxed Mint",
+        "Sassy Mint"
       ]
     },
     {
@@ -406,9 +439,9 @@
       "split": 3,
       "location": "Nimbasa City Mart",
       "add_items": [
-        "TM12",
-        "TM31",
-        "TM05",
+        "Fire Stone",
+        "Sweet Apple",
+        "Tart Apple",
         "TM73",
         "TM20",
         "TM115",
@@ -427,7 +460,8 @@
         "TM181",
         "TM140",
         "TM87",
-        "Wacan Berry"
+        "Wacan Berry",
+        "TM92"
       ],
       "note": "Dedicated Split 3-4 Utility & Coverage TM Counter: Screens, T-Wave, Taunt, Brick Break, Stealth Rock, Giga Drain, Drain Punch, Elemental Fangs, Bulldoze, Weather Ball & Stomping Tantrum"
     },
@@ -470,7 +504,11 @@
         "Reaper Cloth",
         "Power Herb",
         "Heavy-Duty Boots",
-        "Safety Goggles"
+        "Safety Goggles",
+        "Shiny Stone",
+        "Dusk Stone",
+        "Dawn Stone",
+        "Ice Stone"
       ],
       "note": "Dedicated Split 5-6 Weather, Flying & Tactical TM Counter: Weather TMs, Will-O-Wisp, Rock Slide, Roost, Dark Pulse, Scorching Sands, Mystical Fire, Power Gem, Flip Turn, Body Press & Spikes"
     },
@@ -590,9 +628,21 @@
         "Cornn Berry",
         "Magost Berry",
         "Rabuta Berry",
-        "Nomel Berry"
+        "Nomel Berry",
+        "Pomeg Berry",
+        "Kelpsy Berry",
+        "Qualot Berry",
+        "Hondew Berry",
+        "Grepa Berry",
+        "Tamato Berry",
+        "HP Up",
+        "Protein",
+        "Iron",
+        "Calcium",
+        "Zinc",
+        "Carbos"
       ],
-      "note": "Driftveil Market Herb Shop"
+      "note": "Driftveil Market Herb Shop (EV-reducing berries & affordable Vitamins from Split 4)"
     },
     {
       "mart_id": 87,
@@ -643,7 +693,9 @@
         "Muscle Wing",
         "Resist Wing",
         "Genius Wing",
-        "Clever Wing"
+        "Clever Wing",
+        "Health Wing",
+        "Swift Wing"
       ],
       "note": "Shopping Mall Nine 2F Vitamins"
     },
@@ -1027,22 +1079,22 @@
     {
       "item": "Booster Energy",
       "price": 10000,
-      "note": "Paradox stat-boost item (mart_14 Icirrus; fixed ₽0 free placeholder)"
+      "note": "Paradox stat-boost item (mart_14 Opelucid; fixed ₽0 free placeholder)"
     },
     {
       "item": "Choice Band",
       "price": 15000,
-      "note": "Premier Physical Choice item (mart_31 Opelucid; fixed vanilla ₽100 placeholder)"
+      "note": "Premier Physical Choice item (mart_31 Lentimas / mart_14 Opelucid; fixed vanilla ₽100 placeholder)"
     },
     {
       "item": "Choice Specs",
       "price": 15000,
-      "note": "Premier Special Choice item (mart_31 Opelucid; fixed vanilla ₽200 placeholder)"
+      "note": "Premier Special Choice item (mart_31 Lentimas / mart_14 Opelucid; fixed vanilla ₽200 placeholder)"
     },
     {
       "item": "Choice Scarf",
       "price": 15000,
-      "note": "Premier Speed Choice item (mart_31 Opelucid; fixed vanilla ₽200 placeholder)"
+      "note": "Premier Speed Choice item (mart_31 Lentimas / mart_14 Opelucid; fixed vanilla ₽200 placeholder)"
     },
     {
       "item": "Rocky Helmet",
@@ -1052,17 +1104,17 @@
     {
       "item": "Flame Orb",
       "price": 8000,
-      "note": "Guts/Flare Boost/Facade trigger orb (mart_14; fixed vanilla ₽100 placeholder)"
+      "note": "Guts/Flare Boost/Facade trigger orb (mart_14 Opelucid; fixed vanilla ₽100 placeholder)"
     },
     {
       "item": "Toxic Orb",
       "price": 8000,
-      "note": "Poison Heal/Toxic Boost trigger orb (mart_14; fixed vanilla ₽100 placeholder)"
+      "note": "Poison Heal/Toxic Boost trigger orb (mart_14 Opelucid; fixed vanilla ₽100 placeholder)"
     },
     {
       "item": "Wide Lens",
       "price": 6000,
-      "note": "Accuracy-boost held item (mart_28 Nimbasa; fixed vanilla ₽200 placeholder)"
+      "note": "Accuracy-boost held item (mart_28 Virbank; fixed vanilla ₽200 placeholder)"
     },
     {
       "item": "Damp Rock",
@@ -1548,6 +1600,351 @@
       "item": "TM78",
       "price": 6000,
       "note": "Reusable Bulldoze coverage before the optional Nimbasa battles"
+    },
+    {
+      "item": "Lonely Mint",
+      "price": 5000,
+      "note": "Accessible competitive Nature Mint (Splits 2-4 onward)"
+    },
+    {
+      "item": "Adamant Mint",
+      "price": 5000,
+      "note": "Accessible competitive Nature Mint (Splits 2-4 onward)"
+    },
+    {
+      "item": "Naughty Mint",
+      "price": 5000,
+      "note": "Accessible competitive Nature Mint (Splits 2-4 onward)"
+    },
+    {
+      "item": "Brave Mint",
+      "price": 5000,
+      "note": "Accessible competitive Nature Mint (Splits 2-4 onward)"
+    },
+    {
+      "item": "Bold Mint",
+      "price": 5000,
+      "note": "Accessible competitive Nature Mint (Splits 2-4 onward)"
+    },
+    {
+      "item": "Impish Mint",
+      "price": 5000,
+      "note": "Accessible competitive Nature Mint (Splits 2-4 onward)"
+    },
+    {
+      "item": "Lax Mint",
+      "price": 5000,
+      "note": "Accessible competitive Nature Mint (Splits 2-4 onward)"
+    },
+    {
+      "item": "Relaxed Mint",
+      "price": 5000,
+      "note": "Accessible competitive Nature Mint (Splits 2-4 onward)"
+    },
+    {
+      "item": "Modest Mint",
+      "price": 5000,
+      "note": "Accessible competitive Nature Mint (Splits 2-4 onward)"
+    },
+    {
+      "item": "Mild Mint",
+      "price": 5000,
+      "note": "Accessible competitive Nature Mint (Splits 2-4 onward)"
+    },
+    {
+      "item": "Rash Mint",
+      "price": 5000,
+      "note": "Accessible competitive Nature Mint (Splits 2-4 onward)"
+    },
+    {
+      "item": "Quiet Mint",
+      "price": 5000,
+      "note": "Accessible competitive Nature Mint (Splits 2-4 onward)"
+    },
+    {
+      "item": "Calm Mint",
+      "price": 5000,
+      "note": "Accessible competitive Nature Mint (Splits 2-4 onward)"
+    },
+    {
+      "item": "Gentle Mint",
+      "price": 5000,
+      "note": "Accessible competitive Nature Mint (Splits 2-4 onward)"
+    },
+    {
+      "item": "Careful Mint",
+      "price": 5000,
+      "note": "Accessible competitive Nature Mint (Splits 2-4 onward)"
+    },
+    {
+      "item": "Sassy Mint",
+      "price": 5000,
+      "note": "Accessible competitive Nature Mint (Splits 2-4 onward)"
+    },
+    {
+      "item": "Timid Mint",
+      "price": 5000,
+      "note": "Accessible competitive Nature Mint (Splits 2-4 onward)"
+    },
+    {
+      "item": "Hasty Mint",
+      "price": 5000,
+      "note": "Accessible competitive Nature Mint (Splits 2-4 onward)"
+    },
+    {
+      "item": "Jolly Mint",
+      "price": 5000,
+      "note": "Accessible competitive Nature Mint (Splits 2-4 onward)"
+    },
+    {
+      "item": "Naive Mint",
+      "price": 5000,
+      "note": "Accessible competitive Nature Mint (Splits 2-4 onward)"
+    },
+    {
+      "item": "Serious Mint",
+      "price": 5000,
+      "note": "Accessible competitive Nature Mint (Splits 2-4 onward)"
+    },
+    {
+      "item": "Ability Patch",
+      "price": 10000,
+      "note": "Clean postgame HA Patch price (replaces ₽20 placeholder)"
+    },
+    {
+      "item": "Pomeg Berry",
+      "price": 200,
+      "note": "Affordable EV-reset berry at Driftveil Market"
+    },
+    {
+      "item": "Kelpsy Berry",
+      "price": 200,
+      "note": "Affordable EV-reset berry at Driftveil Market"
+    },
+    {
+      "item": "Qualot Berry",
+      "price": 200,
+      "note": "Affordable EV-reset berry at Driftveil Market"
+    },
+    {
+      "item": "Hondew Berry",
+      "price": 200,
+      "note": "Affordable EV-reset berry at Driftveil Market"
+    },
+    {
+      "item": "Grepa Berry",
+      "price": 200,
+      "note": "Affordable EV-reset berry at Driftveil Market"
+    },
+    {
+      "item": "Tamato Berry",
+      "price": 200,
+      "note": "Affordable EV-reset berry at Driftveil Market"
+    },
+    {
+      "item": "HP Up",
+      "price": 2500,
+      "note": "Affordable EV Vitamin at Driftveil Market (down from ₽9,800)"
+    },
+    {
+      "item": "Protein",
+      "price": 2500,
+      "note": "Affordable EV Vitamin at Driftveil Market (down from ₽9,800)"
+    },
+    {
+      "item": "Iron",
+      "price": 2500,
+      "note": "Affordable EV Vitamin at Driftveil Market (down from ₽9,800)"
+    },
+    {
+      "item": "Calcium",
+      "price": 2500,
+      "note": "Affordable EV Vitamin at Driftveil Market (down from ₽9,800)"
+    },
+    {
+      "item": "Zinc",
+      "price": 2500,
+      "note": "Affordable EV Vitamin at Driftveil Market (down from ₽9,800)"
+    },
+    {
+      "item": "Carbos",
+      "price": 2500,
+      "note": "Affordable EV Vitamin at Driftveil Market (down from ₽9,800)"
+    },
+    {
+      "item": "Abomasite",
+      "price": 10000,
+      "note": "Mega/G-Max Stone (Mall Nine 3F Mega Counter) priced ₽10,000 (eliminates ₽0 mart exploit)"
+    },
+    {
+      "item": "Glalitite",
+      "price": 10000,
+      "note": "Mega/G-Max Stone (Mall Nine 3F Mega Counter) priced ₽10,000 (eliminates ₽0 mart exploit)"
+    },
+    {
+      "item": "Froslassite",
+      "price": 10000,
+      "note": "Mega/G-Max Stone (Mall Nine 3F Mega Counter) priced ₽10,000 (eliminates ₽0 mart exploit)"
+    },
+    {
+      "item": "Audinite",
+      "price": 10000,
+      "note": "Mega/G-Max Stone (Mall Nine 3F Mega Counter) priced ₽10,000 (eliminates ₽0 mart exploit)"
+    },
+    {
+      "item": "Raichunite X",
+      "price": 10000,
+      "note": "Mega/G-Max Stone (Mall Nine 3F Mega Counter) priced ₽10,000 (eliminates ₽0 mart exploit)"
+    },
+    {
+      "item": "Raichunite Y",
+      "price": 10000,
+      "note": "Mega/G-Max Stone (Mall Nine 3F Mega Counter) priced ₽10,000 (eliminates ₽0 mart exploit)"
+    },
+    {
+      "item": "Golisopite",
+      "price": 10000,
+      "note": "Mega/G-Max Stone (Mall Nine 3F Mega Counter) priced ₽10,000 (eliminates ₽0 mart exploit)"
+    },
+    {
+      "item": "Scovillainite",
+      "price": 10000,
+      "note": "Mega/G-Max Stone (Mall Nine 3F Mega Counter) priced ₽10,000 (eliminates ₽0 mart exploit)"
+    },
+    {
+      "item": "Tatsugirinite",
+      "price": 10000,
+      "note": "Mega/G-Max Stone (Mall Nine 3F Mega Counter) priced ₽10,000 (eliminates ₽0 mart exploit)"
+    },
+    {
+      "item": "Dragalgite",
+      "price": 10000,
+      "note": "Mega/G-Max Stone (Mall Nine 3F Mega Counter) priced ₽10,000 (eliminates ₽0 mart exploit)"
+    },
+    {
+      "item": "Chesnaughtite",
+      "price": 10000,
+      "note": "Mega/G-Max Stone (Driftveil Kalos Megas) priced ₽10,000 (eliminates ₽0 mart exploit)"
+    },
+    {
+      "item": "Delphoxite",
+      "price": 10000,
+      "note": "Mega/G-Max Stone (Driftveil Kalos Megas) priced ₽10,000 (eliminates ₽0 mart exploit)"
+    },
+    {
+      "item": "Greninjite",
+      "price": 10000,
+      "note": "Mega/G-Max Stone (Driftveil Kalos Megas) priced ₽10,000 (eliminates ₽0 mart exploit)"
+    },
+    {
+      "item": "Orbeetlite G",
+      "price": 10000,
+      "note": "Mega/G-Max Stone (Mall Nine 3F Sonia G-Max Stones) priced ₽10,000 (eliminates ₽0 mart exploit)"
+    },
+    {
+      "item": "Hatterenite G",
+      "price": 10000,
+      "note": "Mega/G-Max Stone (Mall Nine 3F Sonia G-Max Stones) priced ₽10,000 (eliminates ₽0 mart exploit)"
+    },
+    {
+      "item": "Kinglerite G",
+      "price": 10000,
+      "note": "Mega/G-Max Stone (Mall Nine 3F Sonia G-Max Stones) priced ₽10,000 (eliminates ₽0 mart exploit)"
+    },
+    {
+      "item": "Drednawite G",
+      "price": 10000,
+      "note": "Mega/G-Max Stone (Mall Nine 3F Sonia G-Max Stones) priced ₽10,000 (eliminates ₽0 mart exploit)"
+    },
+    {
+      "item": "Laprasite G",
+      "price": 10000,
+      "note": "Mega/G-Max Stone (Mall Nine 3F Sonia G-Max Stones) priced ₽10,000 (eliminates ₽0 mart exploit)"
+    },
+    {
+      "item": "Duraludonite G",
+      "price": 10000,
+      "note": "Mega/G-Max Stone (Mall Nine 3F Sonia G-Max Stones) priced ₽10,000 (eliminates ₽0 mart exploit)"
+    },
+    {
+      "item": "Rillaboomite G",
+      "price": 10000,
+      "note": "Mega/G-Max Stone (Mall Nine 3F Sonia G-Max Stones) priced ₽10,000 (eliminates ₽0 mart exploit)"
+    },
+    {
+      "item": "Cinderacite G",
+      "price": 10000,
+      "note": "Mega/G-Max Stone (Mall Nine 3F Sonia G-Max Stones) priced ₽10,000 (eliminates ₽0 mart exploit)"
+    },
+    {
+      "item": "Inteleonite G",
+      "price": 10000,
+      "note": "Mega/G-Max Stone (Mall Nine 3F Sonia G-Max Stones) priced ₽10,000 (eliminates ₽0 mart exploit)"
+    },
+    {
+      "item": "Venusaurite G",
+      "price": 10000,
+      "note": "Mega/G-Max Stone (Mall Nine 3F Sonia G-Max Stones) priced ₽10,000 (eliminates ₽0 mart exploit)"
+    },
+    {
+      "item": "Gengarite G",
+      "price": 10000,
+      "note": "Mega/G-Max Stone (Mall Nine 3F Sonia G-Max Stones) priced ₽10,000 (eliminates ₽0 mart exploit)"
+    },
+    {
+      "item": "Eeveeite G",
+      "price": 10000,
+      "note": "Mega/G-Max Stone (Mall Nine 3F Sonia G-Max Stones) priced ₽10,000 (eliminates ₽0 mart exploit)"
+    },
+    {
+      "item": "Melmetalite G",
+      "price": 10000,
+      "note": "Mega/G-Max Stone (Mall Nine 3F Sonia G-Max Stones) priced ₽10,000 (eliminates ₽0 mart exploit)"
+    },
+    {
+      "item": "Centiskorchite G",
+      "price": 10000,
+      "note": "Mega/G-Max Stone (Mall Nine 3F Sonia G-Max Stones) priced ₽10,000 (eliminates ₽0 mart exploit)"
+    },
+    {
+      "item": "Grimmsnarlite G",
+      "price": 10000,
+      "note": "Mega/G-Max Stone (Mall Nine 3F Sonia G-Max Stones) priced ₽10,000 (eliminates ₽0 mart exploit)"
+    },
+    {
+      "item": "Copperajite G",
+      "price": 10000,
+      "note": "Mega/G-Max Stone (Mall Nine 3F Sonia G-Max Stones) priced ₽10,000 (eliminates ₽0 mart exploit)"
+    },
+    {
+      "item": "Toxtricite G",
+      "price": 10000,
+      "note": "Mega/G-Max Stone (Mall Nine 3F Sonia G-Max Stones) priced ₽10,000 (eliminates ₽0 mart exploit)"
+    },
+    {
+      "item": "Urshifite G",
+      "price": 10000,
+      "note": "Mega/G-Max Stone (Mall Nine 3F Sonia G-Max Stones) priced ₽10,000 (eliminates ₽0 mart exploit)"
+    },
+    {
+      "item": "Alcremite G",
+      "price": 10000,
+      "note": "Mega/G-Max Stone (Mall Nine 3F Sonia G-Max Stones) priced ₽10,000 (eliminates ₽0 mart exploit)"
+    }
+  ],
+  "custom_mart_prices": [
+    {
+      "mart_id": 101,
+      "location": "PWT Grounds (EV Doctor)",
+      "prices": {
+        "HP Up": 2000,
+        "Protein": 2000,
+        "Iron": 2000,
+        "Calcium": 2000,
+        "Zinc": 2000,
+        "Carbos": 2000
+      },
+      "note": "Discounted below Driftveil (₽2,500) while strictly >= ₽1,250 sell value to prevent infinite money arbitrage"
     }
   ]
 }
