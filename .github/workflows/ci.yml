@@ -27,15 +27,15 @@ jobs:
 
       - uses: ./.github/actions/setup-proto
 
-      - name: Lint Python
+      - name: Lint NDS, Redux, Guide & Research Python
         uses: astral-sh/ruff-action@278981a28ce3188b1e39527901f38254bf3aac89 # v4.1.0
         with:
           version: '0.17.7'
           args: check --select E9,F63,F7,F82
-          src: tools tests research
+          src: tools/nds tools/redux tools/guide tools/workspace.py tools/doctor.py tools/parity_test.py tools/release_cia.py tests/nds research/scripts
 
-      - name: Check ARM sources, JSON and ROM-free tests
-        run: make ci-core SHELL=/bin/bash PYTHON=python3 ARM_CC=clang
+      - name: Check ARM sources, JSON and ROM-free NDS/Redux tests
+        run: make ci-nds SHELL=/bin/bash PYTHON=python3 ARM_CC=clang
 
       - name: Prepare guide data and dependencies
         id: prepare
@@ -72,3 +72,22 @@ jobs:
           bun run i18n:test
           bun run i18n:check
           bun scripts/icon-translation-audit.ts
+
+  quality-3ds:
+    name: 3DS quality
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Lint 3DS Python
+        uses: astral-sh/ruff-action@278981a28ce3188b1e39527901f38254bf3aac89 # v4.1.0
+        with:
+          version: '0.17.7'
+          args: check --select E9,F63,F7,F82
+          src: tools/port tests/port compat relay builder
+
+      - name: Run fast 3DS host tests and validate CIA recipe
+        run: make ci-3ds SHELL=/bin/bash

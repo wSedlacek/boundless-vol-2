@@ -4,7 +4,7 @@ import json
 import re
 import zipfile
 
-from research.ingest_nds_roms import ENC_SLOTS
+from research.scripts.ingest_nds_roms import ENC_SLOTS
 
 
 def wild_grass(locations, species):

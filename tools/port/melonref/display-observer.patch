@@ -1,0 +1,55 @@
+diff --git a/src/NDS.cpp b/src/NDS.cpp
+--- a/src/NDS.cpp
++++ b/src/NDS.cpp
+@@ -20,6 +20,7 @@
+ #include <stdio.h>
+ #include <string.h>
+ #include <inttypes.h>
++#include <functional>
+ #include "NDS.h"
+ #include "ARM.h"
+ #include "NDSCart.h"
+@@ -48,6 +49,10 @@
+ namespace melonDS
+ {
+ using namespace Platform;
++
++// Read-only host observation of display-control writes; no guest timing changes.
++std::function<void(u32, u32, unsigned, unsigned)> ARM9DisplayWriteObserver;
++
+ 
+ const s32 kMaxIterationCycles = 64;
+ const s32 kIterationCycleMargin = 8;
+@@ -3152,6 +3157,10 @@
+ 
+ void NDS::ARM9IOWrite8(u32 addr, u8 val)
+ {
++    if (ARM9DisplayWriteObserver &&
++        ((addr >= 0x04001000 && addr < 0x04001004) ||
++         (addr >= 0x0400106C && addr < 0x0400106E)))
++        ARM9DisplayWriteObserver(addr, val, 8, GPU.VCount);
+     switch (addr)
+     {
+     case 0x04000004: GPU.SetDispStat(0, val, 0x00FF); return;
+@@ -3271,6 +3280,10 @@
+ 
+ void NDS::ARM9IOWrite16(u32 addr, u16 val)
+ {
++    if (ARM9DisplayWriteObserver &&
++        ((addr >= 0x04001000 && addr < 0x04001004) ||
++         (addr >= 0x0400106C && addr < 0x0400106E)))
++        ARM9DisplayWriteObserver(addr, val, 16, GPU.VCount);
+     switch (addr)
+     {
+     case 0x04000004: GPU.SetDispStat(0, val, 0xFFFF); return;
+@@ -3448,6 +3461,10 @@
+ 
+ void NDS::ARM9IOWrite32(u32 addr, u32 val)
+ {
++    if (ARM9DisplayWriteObserver &&
++        ((addr >= 0x04001000 && addr < 0x04001004) ||
++         (addr >= 0x0400106C && addr < 0x0400106E)))
++        ARM9DisplayWriteObserver(addr, val, 32, GPU.VCount);
+     switch (addr)
+     {
+     case 0x04000004:

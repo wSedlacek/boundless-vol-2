@@ -1,6 +1,6 @@
 # Boundless Black 2 Redux — Player Reference Hub
 
-**Layer 2 — Boundless Black 2 Redux** (`output/boundless-black2-redux.xdelta`) is a full-sandbox balance and progression overhaul that stacks cleanly onto **Layer 1 Base Enhanced** (which already includes the built-in opt-in Nuzlocke Challenge at New Game).
+**Layer 2 — Boundless Black 2 Redux** (`build/release/boundless-black2-redux.xdelta`) is a full-sandbox balance and progression overhaul that stacks cleanly onto **Layer 1 Base Enhanced** (which already includes the built-in opt-in Nuzlocke Challenge at New Game).
 
 > **Starting a New Save (Required for Redux):** Always start a **fresh save file** for Redux. Gen 5 saves store each caught Pokémon's ability ID directly, so loading a pre-Redux save leaves older party Pokémon with outdated abilities and movesets.
 
@@ -32,7 +32,7 @@ Player-facing mode prose (Easy/Normal/Challenge + EXP-at-cap peers): **[DIFFICUL
 | **Mt. Silver & Post-Red** | `95 → 100` | `96` | `100` | Trainer Red (`Ace 96` Normal / `100` Challenge vs Cap `95`); beating Red lifts the cap to `100` |
 
 ## What's Inside Redux
-- **Pokémon & Evolutions:** **1080** rebalanced species and forms (**207** audited base retypes, **15** outlier trims, smoothed catch rates including `Beldum` `3 → 45`, **41** evolution adjustments, and **1,308** curated Mega & Regional Pokédex entries in `a/0/0/2`).
+- **Pokémon & Evolutions:** **1080** rebalanced species and forms (**187** audited base retypes, **14** outlier trims, smoothed catch rates including `Beldum` `3 → 45`, **41** evolution adjustments, and **1,308** curated Mega & Regional Pokédex entries in `a/0/0/2`).
 - **Moves, Learnsets & TMs:** **301** updated moves (including **Pokémon Champions 2026** changes, raised staple accuracy floors, and `5–10 PP` tactical setup/stall limits), **916** custom learnsets, **434** TM01–TM95 upgrades (647 grants), **200** TM96–TM199 upgrades (434 grants), and **171** retyped egg-move lines.
 - **Wild Encounters & Grottos:** All **219** locations curated across 4 seasons with **100% Pokédex obtainability** (including all 27 wild Starters, 55 regional forms, distinct Surfing/Fishing/Dark Grass/Phenomenon pools, zero 1%-only grinds, synced Unova Pokédex Habitat & Area Maps, and 20 upgraded Hidden Grottos).
 - **Trainers & Battle Facilities:** All **1,139** active trainers rebuilt—**140** Unova & Johto boss milestones, **991** brisk route trainers (`2.56` avg Pokémon), **+20% boosted prize-money payouts** to match the modernized economy, **62** boss counterplay plans, **34** in-game Gym Guide/Cameo/League briefings, and **7,136** Battle Subway & PWT sets cleared of evasion/OHKO/flinch RNG cheese.

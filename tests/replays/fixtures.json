@@ -1,0 +1,52 @@
+{
+  "schema": 1,
+  "scope": "controlled Black 2 USA sampled renderer routes; saves/ROM/reference dumps are not distributed",
+  "rom_sha1": "e51e6dfb8678a3d19dcd2a10691b96a569ca0abb",
+  "clock": "2026-12-03-12-00",
+  "tolerance_5bit_channels": 1,
+  "fixtures": {
+    "startup": {
+      "script": "startup.txt",
+      "script_sha256": "1fa121a597fd9a3c12b1dcaba1ac45edbb70330236f39613cf31943af856ad66",
+      "save": "512 KiB of FF bytes (new game)",
+      "save_sha256": "043e238a765f7cfbc62596a50e53c8ffb6b188a99357b0ebede251725d67589f",
+      "native": {
+        "capture_from_input": 120,
+        "capture_vblanks": 300
+      },
+      "reference": {
+        "capture_from_input": 120,
+        "capture_frames": 360,
+        "register_engine": "A",
+        "register_from_input": 120,
+        "register_count": 160
+      },
+      "comparison": {
+        "screen": "upper",
+        "frames": 120
+      }
+    },
+    "menu-close": {
+      "script": "menu-close.txt",
+      "script_sha256": "c5928c6fbc064527272ac9fbcae395539e363f41ce93fafca3b20825c373794d",
+      "save": "recorded cartridge-compatible Route 19 save; supply privately",
+      "save_sha256": "e8754e818f03f1e6852d55a112c9d6e7f895a9ef2458ad03958a9764e6a3c15f",
+      "native": {
+        "capture_from_input": 2580,
+        "capture_vblanks": 280
+      },
+      "reference": {
+        "capture_from_input": 2568,
+        "capture_frames": 340,
+        "register_engine": "B",
+        "register_from_input": 2580,
+        "register_count": 300
+      },
+      "comparison": {
+        "screen": "lower",
+        "frames": 279
+      },
+      "negative_control": "renderer before port/0064 must still fail at native frame 70"
+    }
+  }
+}

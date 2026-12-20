@@ -1,5 +1,5 @@
 <script lang="ts">
-  import data from '../../../research/methodology_snapshot.json';
+  import data from '../../../research/snapshots/methodology_snapshot.json';
   import { required } from '../lib/required';
   import Asset from './MethodologyAsset.svelte';
 

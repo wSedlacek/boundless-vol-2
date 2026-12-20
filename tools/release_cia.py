@@ -113,7 +113,7 @@ def find_boundless_black2_patch(explicit: str | None, search_roots: list[Path]) 
 
 def find_latest_xdelta(pattern: str, fallback_roots: list[Path]) -> Path | None:
     for base in fallback_roots:
-        out_dir = base / "output"
+        out_dir = base / "build" / "release"
         if not out_dir.is_dir():
             continue
         matches = sorted(out_dir.glob(pattern), key=lambda p: p.stat().st_mtime, reverse=True)
@@ -161,7 +161,7 @@ def generate_recipe(
     has_3d_bgs: bool = False,
 ) -> Path:
     """Build a verified pokebw-3ds compat recipe JSON pointing at our latest patches."""
-    sys.path.insert(0, str(pokebw3ds / "tools"))
+    sys.path[:0] = [str(pokebw3ds), str(pokebw3ds / "tools" / "port")]
     import cia_inputs  # type: ignore
 
     print(f"Applying patch chain into temporary workspace for {variant_id}...", flush=True)
@@ -398,7 +398,7 @@ def parse_args() -> argparse.Namespace:
     p.add_argument("--bw2-3ds", "--pokebw3ds", dest="pokebw3ds", default=None, help="Path to local bw2-3ds repository")
     p.add_argument("--vanilla-rom", default=None, help="Path to clean Pokémon Black 2 (USA, Europe).nds")
     p.add_argument("--bb2-rom", default=None, help="Path to Boundless Black 2 v1.1.0 .nds ROM (default: roms/boundless_black2.nds)")
-    p.add_argument("--bb2-patch", default=None, help=f"Path to {BB2_PATCH_FILENAME} (default: patches/upstream/{BB2_PATCH_FILENAME})")
+    p.add_argument("--bb2-patch", default=None, help=f"Path to {BB2_PATCH_FILENAME} (default: patches/nds/upstream/{BB2_PATCH_FILENAME})")
     p.add_argument("--xdelta3", default="xdelta3", help="Path to xdelta3 binary")
     p.add_argument("--nds-only", action="store_true", help="Emit multi-level NDS ROM web patches only (skip 3DS CIA builds)")
     p.add_argument("--skip-nds-build", action="store_true", help="Reuse existing ROMs/xdeltas instead of running `make`")
@@ -450,13 +450,13 @@ def _build_single_cia(
     if rebuild_elf or not elf_path.is_file():
         print("Building native 3DS resident ELF in bw2-3ds...", flush=True)
         run_cmd(
-            [sys.executable, "tools/build_sdk.py", "--game", "black2", "--stage", "resident", "--compat", "boundless-b2"],
+            [sys.executable, "tools/port/build_sdk.py", "--game", "black2", "--stage", "resident", "--compat", "boundless-b2"],
             cwd=pokebw3ds,
         )
 
     cia_cmd = [
         sys.executable,
-        "tools/build_cia.py",
+        "tools/port/build_cia.py",
         "--recipe",
         str(recipe_path),
         "--rom",
@@ -495,7 +495,7 @@ def main() -> int:
     bb2_patch = find_boundless_black2_patch(args.bb2_patch, search_roots)
     if bb2_patch is None:
         raise FileNotFoundError(
-            f"Could not locate {BB2_PATCH_FILENAME} in patches/upstream/. Pass --bb2-patch."
+            f"Could not locate {BB2_PATCH_FILENAME} in patches/nds/upstream/. Pass --bb2-patch."
         )
     bb2_patch_sha = sha256_file(bb2_patch)
     if bb2_patch_sha != BB2_PATCH_SHA256:
@@ -548,7 +548,7 @@ def main() -> int:
 
     content_version = args.version or detect_version_from_patch_name(None, redux=not args.no_redux)
     now_iso = dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
-    release_dir = ROOT / "output" / "cia-release" / content_version
+    release_dir = ROOT / "build" / "release" / "cia-release" / content_version
     release_dir.mkdir(parents=True, exist_ok=True)
     parts_dir = release_dir / "web-chunks"
     rel_url_prefix = f"./patcher/releases/{content_version}"
@@ -565,8 +565,8 @@ def main() -> int:
         #   Level 1: Chained (Black 2 + BB2 v1.1.0 patch -> Stage 1 -> our No-3D delta)
         # ------------------------------------------------------------------
         if emit_nds:
-            no3d_rel = "build/bb2_enhanced_redux_no3d.nds" if is_redux else "roms/boundless_black2_enhanced_no3d.nds"
-            full3d_rel = "build/bb2_enhanced_redux.nds" if is_redux else "roms/boundless_black2_enhanced.nds"
+            no3d_rel = "build/nds/bb2_enhanced_redux_no3d.nds" if is_redux else "roms/boundless_black2_enhanced_no3d.nds"
+            full3d_rel = "build/nds/bb2_enhanced_redux.nds" if is_redux else "roms/boundless_black2_enhanced.nds"
 
             no3d_nds = find_built_rom(no3d_rel, search_roots)
             if no3d_nds is None:

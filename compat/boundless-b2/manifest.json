@@ -1,0 +1,247 @@
+{
+  "id": "boundless-b2",
+  "version": "1.1.0-enhanced-redux",
+  "game": "black2",
+  "description": "Isolated native compatibility package for Pokemon Boundless Black 2 v1.1.0 Enhanced + Redux",
+  "patches": [
+    "patches/0001-port-card-and-compat-init.patch",
+    "patches/0002-arm9-sdat-arc-billboard-area.patch",
+    "patches/0003-arm9-save-box-bag-dex-eventwork.patch",
+    "patches/0004-arm9-pml-species-sprites-evo.patch",
+    "patches/0005-arm9-trainers-and-system-core.patch",
+    "patches/0006-field-scripts-map-encounters-and-followers.patch",
+    "patches/0007-battle-engine-cascade-and-battle-info.patch",
+    "patches/0008-ui-party-summary-box-pokedex.patch",
+    "patches/0009-ui-bag-menus-intro-and-facilities.patch"
+  ],
+  "files": [
+    {
+      "src": "src/bb2_compat.h",
+      "dst": "include/bb2_compat.h"
+    },
+    {
+      "src": "src/bb2_compat.c",
+      "dst": "port/game/src/bb2_compat.c"
+    },
+    {
+      "src": "src/bb2_sha256.h",
+      "dst": "include/bb2_sha256.h"
+    },
+    {
+      "src": "src/bb2_sha256.c",
+      "dst": "port/game/src/bb2_sha256.c"
+    },
+    {
+      "src": "src/bb2_ext_save.h",
+      "dst": "include/bb2_ext_save.h"
+    },
+    {
+      "src": "src/bb2_ext_save.c",
+      "dst": "port/game/src/bb2_ext_save.c"
+    },
+    {
+      "src": "src/bb2_b2st.h",
+      "dst": "include/bb2_b2st.h"
+    },
+    {
+      "src": "src/bb2_b2st.c",
+      "dst": "port/game/src/bb2_b2st.c"
+    },
+    {
+      "src": "src/bb2_pml.h",
+      "dst": "include/bb2_pml.h"
+    },
+    {
+      "src": "src/bb2_pml.c",
+      "dst": "port/game/src/bb2_pml.c"
+    },
+    {
+      "src": "src/bb2_overworld.h",
+      "dst": "include/bb2_overworld.h"
+    },
+    {
+      "src": "src/bb2_overworld.c",
+      "dst": "port/game/src/bb2_overworld.c"
+    },
+    {
+      "src": "src/ow_temperament.h",
+      "dst": "include/ow_temperament.h"
+    },
+    {
+      "src": "src/bb2_ow_encounters.h",
+      "dst": "include/bb2_ow_encounters.h"
+    },
+    {
+      "src": "src/bb2_ow_encounters.c",
+      "dst": "port/game/src/bb2_ow_encounters.c"
+    },
+    {
+      "src": "src/bb2_move_animation.h",
+      "dst": "include/bb2_move_animation.h"
+    },
+    {
+      "src": "src/bb2_move_animation.c",
+      "dst": "port/game/src/bb2_move_animation.c"
+    },
+    {
+      "src": "src/bb2_battle.h",
+      "dst": "include/bb2_battle.h"
+    },
+    {
+      "src": "src/bb2_battle.c",
+      "dst": "port/game/src/bb2_battle.c"
+    },
+    {
+      "src": "src/bb2_cascade.h",
+      "dst": "include/bb2_cascade.h"
+    },
+    {
+      "src": "src/bb2_cascade.c",
+      "dst": "port/game/src/bb2_cascade.c"
+    },
+    {
+      "src": "src/bb2_cascade_ai.c",
+      "dst": "port/game/src/bb2_cascade_ai.c"
+    },
+    {
+      "src": "src/bb2_ui.h",
+      "dst": "include/bb2_ui.h"
+    },
+    {
+      "src": "src/bb2_ui.c",
+      "dst": "port/game/src/bb2_ui.c"
+    },
+    {
+      "src": "src/bb2_follower.h",
+      "dst": "include/bb2_follower.h"
+    },
+    {
+      "src": "src/bb2_follower.c",
+      "dst": "port/game/src/bb2_follower.c"
+    },
+    {
+      "src": "src/bb2_collection.h",
+      "dst": "include/bb2_collection.h"
+    },
+    {
+      "src": "src/bb2_collection.c",
+      "dst": "port/game/src/bb2_collection.c"
+    },
+    {
+      "src": "src/bb2_battle_info.h",
+      "dst": "include/bb2_battle_info.h"
+    },
+    {
+      "src": "src/bb2_battle_info.c",
+      "dst": "port/game/src/bb2_battle_info.c"
+    },
+    {
+      "src": "src/bb2_nuzlocke.h",
+      "dst": "include/bb2_nuzlocke.h"
+    },
+    {
+      "src": "src/bb2_nuzlocke.c",
+      "dst": "port/game/src/bb2_nuzlocke.c"
+    },
+    {
+      "src": "src/bb2_dexnav.h",
+      "dst": "include/bb2_dexnav.h"
+    },
+    {
+      "src": "src/bb2_dexnav.c",
+      "dst": "port/game/src/bb2_dexnav.c"
+    },
+    {
+      "src": "src/bb2_dexnav_ui.c",
+      "dst": "port/game/src/bb2_dexnav_ui.c"
+    },
+    {
+      "src": "src/bb2_livesync.c",
+      "dst": "port/game/src/bb2_livesync.c"
+    },
+    {
+      "src": "src/bb2_linkroom.c",
+      "dst": "port/game/src/bb2_linkroom.c"
+    },
+    {
+      "src": "src/bb2_online.c",
+      "dst": "port/game/src/bb2_online.c"
+    },
+    {
+      "src": "src/bb2_mega_pokedex.h",
+      "dst": "include/bb2_mega_pokedex.h"
+    },
+    {
+      "src": "src/bb2_mega_pokedex.c",
+      "dst": "port/game/src/bb2_mega_pokedex.c"
+    },
+    {
+      "src": "src/bb2_bag_autosort.h",
+      "dst": "include/bb2_bag_autosort.h"
+    },
+    {
+      "src": "src/bb2_bag_autosort.c",
+      "dst": "port/game/src/bb2_bag_autosort.c"
+    },
+    {
+      "src": "src/bb2_cgear_counter.h",
+      "dst": "include/bb2_cgear_counter.h"
+    },
+    {
+      "src": "src/bb2_cgear_counter.c",
+      "dst": "port/game/src/bb2_cgear_counter.c"
+    },
+    {
+      "src": "src/bb2_capture_swap.h",
+      "dst": "include/bb2_capture_swap.h"
+    },
+    {
+      "src": "src/bb2_capture_swap.c",
+      "dst": "port/game/src/bb2_capture_swap.c"
+    },
+    {
+      "src": "src/bb2_pokedex_strategy.h",
+      "dst": "include/bb2_pokedex_strategy.h"
+    },
+    {
+      "src": "src/bb2_pokedex_strategy.c",
+      "dst": "port/game/src/bb2_pokedex_strategy.c"
+    },
+    {
+      "src": "src/bb2_mega.h",
+      "dst": "include/bb2_mega.h"
+    },
+    {
+      "src": "src/bb2_mega.c",
+      "dst": "port/game/src/bb2_mega.c"
+    },
+    {
+      "src": "src/bb2_battle_moves.h",
+      "dst": "include/bb2_battle_moves.h"
+    },
+    {
+      "src": "src/bb2_battle_moves.c",
+      "dst": "port/game/src/bb2_battle_moves.c"
+    },
+    {
+      "src": "src/bb2_minigames.h",
+      "dst": "include/bb2_minigames.h"
+    },
+    {
+      "src": "src/bb2_minigames.c",
+      "dst": "port/game/src/bb2_minigames.c"
+    },
+    {
+      "src": "shared/battle_ai_policy.c",
+      "dst": "port/game/src/battle_ai_policy.c"
+    },
+    {
+      "src": "shared/battle_ai_strategy.h",
+      "dst": "include/battle_ai_strategy.h"
+    },
+    {
+      "src": "shared/battle_ai_policy.h",
+      "dst": "include/battle_ai_policy.h"
+    }
+  ]
+}

@@ -1,0 +1,23 @@
+name = "unova-link"
+main = "build/worker/shim.mjs"
+compatibility_date = "2025-05-01"
+
+[build]
+command = "(command -v worker-build >/dev/null || cargo install -q worker-build) && worker-build --release"
+
+[vars]
+LAN_TLS_DOMAIN = "lan.pokebw.dev"
+CF_ZONE_ID = "37cd8193a95a69d752c315c2a6996fc2"
+
+[triggers]
+crons = ["0 4 * * *"]
+
+[durable_objects]
+bindings = [
+  { name = "ROOMS", class_name = "RoomDurableObject" },
+  { name = "MARKET", class_name = "MarketDurableObject" }
+]
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["RoomDurableObject", "MarketDurableObject"]

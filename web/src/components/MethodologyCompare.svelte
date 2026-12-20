@@ -1,5 +1,5 @@
 <script lang="ts">
-  import data from '../../../research/methodology_snapshot.json';
+  import data from '../../../research/snapshots/methodology_snapshot.json';
   import { Button } from '$lib/components/ui/button';
   import MethodologyQuadrant from './MethodologyQuadrant.svelte';
   import { studies } from '$lib/methodology-comparison';

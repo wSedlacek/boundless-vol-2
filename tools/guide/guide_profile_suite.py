@@ -96,7 +96,7 @@ def build_profile_datasets(
     zh_blob = bytes(n012.files[0])
     nz = len(zh_blob) // 48
     n002 = ndspy.narc.NARC(rom_rx.files[rom_rx.filenames.idOf('a/0/0/2')])
-    from tools.redux_lib import decode_gen5_text
+    from tools.redux.redux_lib import decode_gen5_text
     loc_names = decode_gen5_text(n002.files[109])
 
     map_zids = {int(m['zid']) for m in maps_manifest}

@@ -1,0 +1,2643 @@
+diff --git a/include/field/script/script_wide_margin.h b/include/field/script/script_wide_margin.h
+new file mode 100644
+index 0000000..b2fa1ad
+--- /dev/null
++++ b/include/field/script/script_wide_margin.h
+@@ -0,0 +1,587 @@
++#ifndef POKEBW2_FIELD_SCRIPT_SCRIPT_WIDE_MARGIN_H
++#define POKEBW2_FIELD_SCRIPT_SCRIPT_WIDE_MARGIN_H
++
++/*
++ * Programmatic widescreen cutscene actor-margin detector and fixer.
++ *
++ * Original DS field scripts assume a 256x192 (4:3) viewport:
++ *  - Pattern A (exit & vanish): an NPC walks horizontally past the 4:3 edge
++ *    into the 3DS +32px (5:3) or +72px (400x240 PixelField) margin, pauses,
++ *    and is deleted (ActorDelete) or hidden (SET_HIDDEN_FLAG) in plain sight.
++ *  - Pattern B (spawn-in-margin entrance): an NPC is spawned (ActorAdd /
++ *    ActorNew / ActorSetGPosition) inside the extra wide margin and immediately
++ *    walks inward into the 4:3 frame.
++ *
++ * This header holds the pure, platform-independent analysis logic (queue delta
++ * simulation, screen margin classification, and bounded BW2 VM bytecode
++ * lookahead) so both the 3DS ARM9/ARM11 build and host C unit tests share the
++ * exact same implementation.
++ */
++
++#ifndef POKEBW2_TYPES_H
++#include <stdint.h>
++#include <stddef.h>
++typedef uint8_t u8;
++typedef uint16_t u16;
++typedef uint32_t u32;
++typedef int8_t s8;
++typedef int16_t s16;
++typedef int32_t s32;
++typedef int BOOL;
++#ifndef TRUE
++#define TRUE 1
++#endif
++#ifndef FALSE
++#define FALSE 0
++#endif
++#endif
++
++#ifndef DIR_UP
++#define DIR_UP    0
++#define DIR_DOWN  1
++#define DIR_LEFT  2
++#define DIR_RIGHT 3
++#endif
++
++#ifndef ACTION_COMMAND_END
++#define ACTION_COMMAND_END      0xfe
++#define ACTION_COMMAND_END_KEEP 0xfd
++#endif
++
++#define WIDE_MARGIN_SPRITE_PAD   18
++#define WIDE_MARGIN_MAX_QUEUE    64
++#define WIDE_MARGIN_MAX_EXTRA    6
++#define WIDE_MARGIN_SCAN_OPS     96
++#define WIDE_MARGIN_SCAN_BYTES   1024
++
++#define WIDE_ACTION_SET_HIDDEN   0x45
++
++typedef enum {
++    WIDE_MARGIN_NONE = 0,       /* Wide mode disabled (4:3 canonical) */
++    WIDE_MARGIN_INSIDE_43,      /* Inside original 256x192 DS frame */
++    WIDE_MARGIN_LEFT,           /* Outside 4:3 left, visible in wide margin */
++    WIDE_MARGIN_RIGHT,          /* Outside 4:3 right, visible in wide margin */
++    WIDE_MARGIN_TOP,            /* Outside 4:3 top, visible in PixelField margin */
++    WIDE_MARGIN_BOTTOM,         /* Outside 4:3 bottom, visible in PixelField margin */
++    WIDE_MARGIN_OFFSCREEN,      /* Fully outside wide 3DS viewport + sprite pad */
++} FieldWideMarginZone;
++
++typedef struct {
++    u16 entryCount;
++    u16 terminator;
++    s16 totalDx;
++    s16 totalDz;
++    s16 firstMoveIdx;
++    u16 firstMoveCode;
++    u8 firstMoveDir;
++    u8 firstMoveExtendable;
++    s16 lastMoveIdx;
++    u16 lastMoveCode;
++    u8 lastMoveDir;
++    u8 lastMoveExtendable;
++    u8 endsWithHide;
++    u8 truncated;
++} FieldWideQueueSummary;
++
++typedef u16 (*FieldWideResolveFn)(u16 raw, void *ctx);
++
++static inline void FieldWideMargin_DirDelta(u8 dir, s8 *outDx, s8 *outDz) {
++    *outDx = 0;
++    *outDz = 0;
++    switch (dir) {
++    case DIR_UP:    *outDz = -1; break;
++    case DIR_DOWN:  *outDz =  1; break;
++    case DIR_LEFT:  *outDx = -1; break;
++    case DIR_RIGHT: *outDx =  1; break;
++    default: break;
++    }
++}
++
++static inline int FieldWideMargin_IsOutwardDir(FieldWideMarginZone zone, u8 dir) {
++    if (zone == WIDE_MARGIN_LEFT   && dir == DIR_LEFT)  return 1;
++    if (zone == WIDE_MARGIN_RIGHT  && dir == DIR_RIGHT) return 1;
++    if (zone == WIDE_MARGIN_TOP    && dir == DIR_UP)    return 1;
++    if (zone == WIDE_MARGIN_BOTTOM && dir == DIR_DOWN)  return 1;
++    return 0;
++}
++
++static inline int FieldWideMargin_IsInwardDir(FieldWideMarginZone zone, u8 dir) {
++    if (zone == WIDE_MARGIN_LEFT   && dir == DIR_RIGHT) return 1;
++    if (zone == WIDE_MARGIN_RIGHT  && dir == DIR_LEFT)  return 1;
++    if (zone == WIDE_MARGIN_TOP    && dir == DIR_DOWN)  return 1;
++    if (zone == WIDE_MARGIN_BOTTOM && dir == DIR_UP)    return 1;
++    return 0;
++}
++
++static inline u8 FieldWideMargin_OppositeDir(u8 dir) {
++    switch (dir) {
++    case DIR_UP:    return DIR_DOWN;
++    case DIR_DOWN:  return DIR_UP;
++    case DIR_LEFT:  return DIR_RIGHT;
++    case DIR_RIGHT: return DIR_LEFT;
++    default:        return dir;
++    }
++}
++
++/*
++ * Classify a single BW2 field actor action command code.
++ * Returns non-zero if the action displaces the actor's grid tile, setting
++ * *outDx, *outDz (tiles per repeat), *outDir, and *outExtendable (1 if safe
++ * to increase repeat count cleanly).
++ */
++static inline int FieldWideMargin_ClassifyAction(u16 code, s8 *outDx, s8 *outDz,
++                                                 u8 *outDir, u8 *outExtendable, u8 *outIsHide) {
++    u8 dir = 0;
++    s8 tiles = 0;
++    u8 ext = 0;
++
++    *outDx = 0;
++    *outDz = 0;
++    *outDir = 0;
++    *outExtendable = 0;
++    *outIsHide = (code == WIDE_ACTION_SET_HIDDEN) ? 1 : 0;
++
++    if ((code >= 0x04 && code <= 0x17) || /* WALK_32F/16F/8F/4F/2F */
++        (code >= 0x4c && code <= 0x5b) || /* WALK_UPHILL_4F/3F/1F, DASH */
++        (code >= 0x60 && code <= 0x63) || /* WALK_7F */
++        (code >= 0x9b && code <= 0x9e) || /* WALK_16F_FAST */
++        (code >= 0xa3 && code <= 0xaa)) { /* DASH_UPHILL, WALK_UPHILL_8F */
++        dir = (u8)((code - ((code >= 0x9b) ? ((code >= 0xa3) ? 0xa3 : 0x9b) : (code & ~3u))) & 3u);
++        if (code >= 0x9b && code <= 0x9e) {
++            dir = (u8)(code - 0x9b);
++        } else if (code >= 0xa3 && code <= 0xa6) {
++            dir = (u8)(code - 0xa3);
++        } else if (code >= 0xa7 && code <= 0xaa) {
++            dir = (u8)(code - 0xa7);
++        } else {
++            dir = (u8)(code & 3u);
++        }
++        tiles = 1;
++        ext = 1;
++    } else if (code == 0xad) { /* DASH_LEFT2_F */
++        dir = DIR_LEFT;
++        tiles = 1;
++        ext = 1;
++    } else if (code >= 0x34 && code <= 0x37) { /* JUMP_1 */
++        dir = (u8)(code - 0x34);
++        tiles = 1;
++    } else if (code >= 0x38 && code <= 0x3b) { /* JUMP_2 */
++        dir = (u8)(code - 0x38);
++        tiles = 2;
++    } else if (code == 0x5d) { /* JUMP_RIGHT1_G16F */
++        dir = DIR_RIGHT;
++        tiles = 1;
++    } else if (code == 0x5e) { /* JUMP_LEFT3_G12F */
++        dir = DIR_LEFT;
++        tiles = 3;
++    } else if (code == 0x5f) { /* JUMP_RIGHT3_G12F */
++        dir = DIR_RIGHT;
++        tiles = 3;
++    } else if (code >= 0x69 && code <= 0x74) { /* STEP_*_FACE_*8F */
++        dir = (u8)((code - 0x69) & 3u);
++        tiles = 1;
++    } else if (code >= 0x75 && code <= 0x78) { /* JUMP_3_G24F */
++        dir = (u8)(code - 0x75);
++        tiles = 3;
++    } else if (code >= 0x79 && code <= 0x98) { /* DASH_STEP_*, HOP_*, STEP_*_4F/2F */
++        dir = (u8)((code - 0x79) & 3u);
++        tiles = 1;
++    } else {
++        return 0;
++    }
++
++    FieldWideMargin_DirDelta(dir, outDx, outDz);
++    *outDx = (s8)(*outDx * tiles);
++    *outDz = (s8)(*outDz * tiles);
++    *outDir = dir;
++    *outExtendable = ext;
++    return 1;
++}
++
++static inline void FieldWideMargin_AnalyzeQueue(const u32 *queue, FieldWideQueueSummary *out) {
++    u16 i;
++
++    out->entryCount = 0;
++    out->terminator = ACTION_COMMAND_END;
++    out->totalDx = 0;
++    out->totalDz = 0;
++    out->firstMoveIdx = -1;
++    out->firstMoveCode = 0;
++    out->firstMoveDir = 0;
++    out->firstMoveExtendable = 0;
++    out->lastMoveIdx = -1;
++    out->lastMoveCode = 0;
++    out->lastMoveDir = 0;
++    out->lastMoveExtendable = 0;
++    out->endsWithHide = 0;
++    out->truncated = 0;
++
++    if (queue == NULL) {
++        return;
++    }
++
++    for (i = 0; i < WIDE_MARGIN_MAX_QUEUE; i++) {
++        u32 word = queue[i];
++        u16 code = (u16)(word & 0xffffu);
++        u16 count = (u16)(word >> 16);
++        s8 dx = 0, dz = 0;
++        u8 dir = 0, ext = 0, isHide = 0;
++
++        if (code == ACTION_COMMAND_END || code == ACTION_COMMAND_END_KEEP) {
++            out->entryCount = i;
++            out->terminator = code;
++            return;
++        }
++        if (count == 0) {
++            count = 1;
++        }
++        if (FieldWideMargin_ClassifyAction(code, &dx, &dz, &dir, &ext, &isHide)) {
++            out->totalDx = (s16)(out->totalDx + (s16)dx * (s16)count);
++            out->totalDz = (s16)(out->totalDz + (s16)dz * (s16)count);
++            if (out->firstMoveIdx < 0) {
++                out->firstMoveIdx = (s16)i;
++                out->firstMoveCode = code;
++                out->firstMoveDir = dir;
++                out->firstMoveExtendable = ext;
++            }
++            out->lastMoveIdx = (s16)i;
++            out->lastMoveCode = code;
++            out->lastMoveDir = dir;
++            out->lastMoveExtendable = ext;
++            out->endsWithHide = 0;
++        } else if (isHide && out->lastMoveIdx >= 0) {
++            out->endsWithHide = 1;
++        }
++    }
++    out->entryCount = WIDE_MARGIN_MAX_QUEUE;
++    out->truncated = 1;
++}
++
++/*
++ * Classify a DS 4:3 screen coordinate (sx, sy) from NNS_G3dWorldPosToScrPos
++ * against the DS 4:3 viewport [0..255] x [0..191] and the 3DS wide margin
++ * [-extraX..255+extraX] x [-extraTop..191+extraTop].
++ */
++static inline FieldWideMarginZone FieldWideMargin_ClassifyScreen(int sx, int sy, int extraX, int extraTop) {
++    int wideLeft;
++    int wideRight;
++    int wideTop;
++    int wideBottom;
++
++    if (extraX <= 0 && extraTop <= 0) {
++        return WIDE_MARGIN_NONE;
++    }
++
++    wideLeft   = -(extraX + WIDE_MARGIN_SPRITE_PAD);
++    wideRight  = 255 + extraX + WIDE_MARGIN_SPRITE_PAD;
++    wideTop    = -(extraTop + WIDE_MARGIN_SPRITE_PAD);
++    wideBottom = 191 + extraTop + WIDE_MARGIN_SPRITE_PAD;
++
++    if (sx < wideLeft || sx > wideRight || sy < wideTop || sy > wideBottom) {
++        return WIDE_MARGIN_OFFSCREEN;
++    }
++    if (extraX > 0) {
++        if (sx < 0) {
++            return WIDE_MARGIN_LEFT;
++        }
++        if (sx > 255) {
++            return WIDE_MARGIN_RIGHT;
++        }
++    }
++    if (extraTop > 0) {
++        if (sy < 0) {
++            return WIDE_MARGIN_TOP;
++        }
++        if (sy > 191) {
++            return WIDE_MARGIN_BOTTOM;
++        }
++    }
++    return WIDE_MARGIN_INSIDE_43;
++}
++
++/*
++ * Exact argument byte length for common BW2 field script opcodes (verified
++ * against EVCMD_TABLE in src/field/script/script_command_vm.c).
++ * Returns -1 for unknown opcodes or control-flow terminators.
++ */
++static inline int FieldWideMargin_OpcodeArgBytes(u16 op) {
++    switch (op) {
++    /* 0-byte opcodes */
++    case 0x000: case 0x001: case 0x00b: case 0x00c: case 0x00d: case 0x00e: case 0x00f:
++    case 0x02e: case 0x02f: case 0x030: case 0x031: case 0x032:
++    case 0x036: case 0x039: case 0x03e: case 0x03f: case 0x041: case 0x042:
++    case 0x044: case 0x046: case 0x04b:
++    case 0x065: case 0x074: case 0x077:
++    case 0x09e: case 0x0a0: case 0x0a7: case 0x0a8: case 0x0aa: case 0x0ac:
++    case 0x0b0: case 0x0b1: case 0x0b4:
++        return 0;
++
++    /* 1-byte opcodes */
++    case 0x04c:
++        return 1;
++
++    /* 2-byte opcodes */
++    case 0x003: case 0x006: case 0x007: case 0x008: case 0x009: case 0x00a:
++    case 0x010: case 0x011: case 0x014: case 0x016: case 0x017: case 0x018:
++    case 0x01b: case 0x01c: case 0x021: case 0x022: case 0x023: case 0x024:
++    case 0x033: case 0x037: case 0x03b: case 0x047:
++    case 0x06b: case 0x06c: case 0x06e: case 0x075: case 0x078: case 0x07a: case 0x07e:
++    case 0x095: case 0x096: case 0x098: case 0x09f: case 0x0a1:
++    case 0x0a3: case 0x0a4: case 0x0a6: case 0x0a9: case 0x0bc:
++    case 0x22e:
++        return 2;
++
++    /* 3-byte opcodes */
++    case 0x038: case 0x04a:
++    case 0x04d: case 0x04f: case 0x050: case 0x051: case 0x052: case 0x053:
++    case 0x054: case 0x055: case 0x056: case 0x057: case 0x058: case 0x059:
++    case 0x05a: case 0x05b: case 0x05e: case 0x05f: case 0x060: case 0x061:
++    case 0x062: case 0x063:
++        return 3;
++
++    /* 4-byte opcodes */
++    case 0x012: case 0x013: case 0x019: case 0x01a: case 0x025:
++    case 0x026: case 0x027: case 0x028: case 0x029: case 0x02a: case 0x02b: case 0x02c: case 0x02d:
++    case 0x034: case 0x035: case 0x040: case 0x043: case 0x05d:
++    case 0x066: case 0x068: case 0x06a: case 0x06f: case 0x073: case 0x07f:
++    case 0x097: case 0x09b: case 0x0a2: case 0x0a5: case 0x0ab:
++    case 0x0b9: case 0x0ba: case 0x0bb: case 0x0bd:
++    case 0x2e8: case 0x2e9:
++        return 4;
++
++    /* 5-byte opcodes */
++    case 0x015: case 0x05c:
++        return 5;
++
++    /* 6-byte opcodes */
++    case 0x045: case 0x04e:
++    case 0x064: case 0x067: case 0x071: case 0x079: case 0x07c:
++    case 0x0af: case 0x0b5: case 0x0b6: case 0x0b7: case 0x0b8:
++        return 6;
++
++    /* 7-byte opcodes */
++    case 0x0ad: case 0x0ae: case 0x0b2:
++        return 7;
++
++    /* 8-byte opcodes */
++    case 0x03a: case 0x03d:
++    case 0x072: case 0x076: case 0x07b: case 0x07d:
++    case 0x0b3: case 0x0be: case 0x0bf:
++        return 8;
++
++    /* 10-byte opcodes */
++    case 0x03c: case 0x06d: case 0x070: case 0x2be:
++        return 10;
++
++    /* 12-byte opcodes */
++    case 0x048: case 0x049: case 0x069: case 0x24f:
++        return 12;
++
++    default:
++        return -1;
++    }
++}
++
++static inline u16 FieldWideMargin_ReadU16LE(const u8 *p) {
++    return (u16)((u16)p[0] | ((u16)p[1] << 8));
++}
++
++static inline s32 FieldWideMargin_ReadS32LE(const u8 *p) {
++    u32 v = (u32)p[0] | ((u32)p[1] << 8) | ((u32)p[2] << 16) | ((u32)p[3] << 24);
++    return (s32)v;
++}
++
++static inline int FieldWideMargin_ActorMatches(u16 rawArg, u16 targetRaw, u16 targetResolved,
++                                               FieldWideResolveFn resolve, void *ctx) {
++    if (rawArg == targetRaw || rawArg == targetResolved) {
++        return 1;
++    }
++    if (resolve != NULL && resolve(rawArg, ctx) == targetResolved) {
++        return 1;
++    }
++    return 0;
++}
++
++/*
++ * Bounded forward bytecode lookahead starting immediately after ActorCommandExec
++ * (or ActorWalkRoute) for an actor walking outward in exitDir.
++ *
++ * Returns 1 if the upcoming script removes or teleports the actor (ActorDelete
++ * 0x06C or ActorSetGPosition 0x06D) before moving the actor back inward.
++ * Never reads outside [base, base + maxBytes] when maxBytes > 0.
++ */
++static inline int FieldWideMargin_LookaheadWillRemoveCore(const u8 *pc, const u8 *endBound,
++                                                          u16 targetRaw, u16 targetResolved,
++                                                          u8 exitDir, int depth,
++                                                          FieldWideResolveFn resolve, void *ctx) {
++    int steps;
++    const u8 *cur = pc;
++    u8 inwardDir = FieldWideMargin_OppositeDir(exitDir);
++
++    if (cur == NULL || depth > 2) {
++        return 0;
++    }
++
++    for (steps = 0; steps < WIDE_MARGIN_SCAN_OPS; steps++) {
++        u16 op;
++        int argBytes;
++
++        if (endBound != NULL && cur + 2 > endBound) {
++            return 0;
++        }
++        op = FieldWideMargin_ReadU16LE(cur);
++        cur += 2;
++
++        if (op == 0x002 || op == 0x005 || op == 0x01d) { /* VMHalt, VMReturn, RTEndGlobal */
++            return 0;
++        }
++
++        if (op == 0x01e) { /* VMJump: follow unconditional forward jump */
++            s32 rel;
++            if (endBound != NULL && cur + 4 > endBound) return 0;
++            rel = FieldWideMargin_ReadS32LE(cur);
++            cur += 4;
++            if (rel <= 0 || rel > WIDE_MARGIN_SCAN_BYTES) return 0;
++            cur += rel;
++            continue;
++        }
++
++        if (op == 0x004) { /* VMCall: inspect called sub if forward & local, else continue */
++            s32 rel;
++            const u8 *subPc;
++            if (endBound != NULL && cur + 4 > endBound) return 0;
++            rel = FieldWideMargin_ReadS32LE(cur);
++            cur += 4;
++            subPc = cur + rel;
++            if (rel > -WIDE_MARGIN_SCAN_BYTES && rel < WIDE_MARGIN_SCAN_BYTES &&
++                (endBound == NULL || (subPc >= pc - WIDE_MARGIN_SCAN_BYTES && subPc < endBound))) {
++                if (FieldWideMargin_LookaheadWillRemoveCore(subPc, endBound, targetRaw, targetResolved,
++                                                            exitDir, depth + 1, resolve, ctx)) {
++                    return 1;
++                }
++            }
++            continue;
++        }
++
++        if (op == 0x01f || op == 0x020) { /* VMJumpIf / VMCallIf: skip cond(1)+rel(4) */
++            s32 rel;
++            const u8 *branchPc;
++            if (endBound != NULL && cur + 5 > endBound) return 0;
++            rel = FieldWideMargin_ReadS32LE(cur + 1);
++            cur += 5;
++            branchPc = cur + rel;
++            if (op == 0x020 && rel > 0 && rel < WIDE_MARGIN_SCAN_BYTES &&
++                (endBound == NULL || branchPc < endBound)) {
++                if (FieldWideMargin_LookaheadWillRemoveCore(branchPc, endBound, targetRaw, targetResolved,
++                                                            exitDir, depth + 1, resolve, ctx)) {
++                    return 1;
++                }
++            }
++            /* For VMJumpIf, keep scanning fallthrough; if the branch merges ahead
++             * at the ActorDelete block, fallthrough will reach it directly. */
++            continue;
++        }
++
++        if (op == 0x06c) { /* ActorDelete(id) */
++            u16 arg;
++            if (endBound != NULL && cur + 2 > endBound) return 0;
++            arg = FieldWideMargin_ReadU16LE(cur);
++            cur += 2;
++            if (FieldWideMargin_ActorMatches(arg, targetRaw, targetResolved, resolve, ctx)) {
++                return 1;
++            }
++            continue;
++        }
++
++        if (op == 0x06d) { /* ActorSetGPosition(id, x, y, z, dir) */
++            u16 arg;
++            if (endBound != NULL && cur + 10 > endBound) return 0;
++            arg = FieldWideMargin_ReadU16LE(cur);
++            cur += 10;
++            if (FieldWideMargin_ActorMatches(arg, targetRaw, targetResolved, resolve, ctx)) {
++                return 1;
++            }
++            continue;
++        }
++
++        if (op == 0x064) { /* ActorCommandExec(id, relOffset) */
++            u16 arg;
++            s32 rel;
++            if (endBound != NULL && cur + 6 > endBound) return 0;
++            arg = FieldWideMargin_ReadU16LE(cur);
++            rel = FieldWideMargin_ReadS32LE(cur + 2);
++            cur += 6;
++            if (FieldWideMargin_ActorMatches(arg, targetRaw, targetResolved, resolve, ctx)) {
++                const u8 *qPtr = cur + rel;
++                if (rel > -WIDE_MARGIN_SCAN_BYTES && rel < WIDE_MARGIN_SCAN_BYTES &&
++                    (endBound == NULL || (qPtr >= pc - WIDE_MARGIN_SCAN_BYTES && qPtr + 4 <= endBound))) {
++                    FieldWideQueueSummary qSum;
++                    FieldWideMargin_AnalyzeQueue((const u32 *)qPtr, &qSum);
++                    if (qSum.endsWithHide) {
++                        return 1;
++                    }
++                    if (qSum.firstMoveIdx >= 0 && qSum.firstMoveDir == inwardDir) {
++                        return 0;
++                    }
++                } else {
++                    return 0;
++                }
++            }
++            continue;
++        }
++
++        argBytes = FieldWideMargin_OpcodeArgBytes(op);
++        if (argBytes < 0) {
++            return 0;
++        }
++        if (endBound != NULL && cur + argBytes > endBound) {
++            return 0;
++        }
++        cur += argBytes;
++    }
++
++    return 0;
++}
++
++static inline int FieldWideMargin_LookaheadWillRemove(const u8 *pc, const u8 *endBound,
++                                                      u16 targetRaw, u16 targetResolved,
++                                                      u8 exitDir,
++                                                      FieldWideResolveFn resolve, void *ctx) {
++    return FieldWideMargin_LookaheadWillRemoveCore(pc, endBound, targetRaw, targetResolved,
++                                                   exitDir, 0, resolve, ctx);
++}
++
++/*
++ * Copy an action command queue into dst (capacity >= summary->entryCount + 1),
++ * terminating with ACTION_COMMAND_END_KEEP so FieldActionCommandTCB_Remove frees
++ * it automatically, and adding extraSteps to entries[adjustIdx].count.
++ */
++static inline u16 FieldWideMargin_BuildExtendedQueue(const u32 *src, const FieldWideQueueSummary *summary,
++                                                     s16 adjustIdx, u16 extraSteps,
++                                                     u32 *dst, u16 dstCap) {
++    u16 i;
++
++    if (src == NULL || summary == NULL || dst == NULL || summary->truncated ||
++        adjustIdx < 0 || (u16)adjustIdx >= summary->entryCount ||
++        (u16)(summary->entryCount + 1) > dstCap) {
++        return 0;
++    }
++
++    for (i = 0; i < summary->entryCount; i++) {
++        u32 word = src[i];
++        if ((s16)i == adjustIdx) {
++            u16 code = (u16)(word & 0xffffu);
++            u16 count = (u16)(word >> 16);
++            u32 newCount = (u32)(count == 0 ? 1 : count) + (u32)extraSteps;
++            if (newCount > 0xffffu) {
++                newCount = 0xffffu;
++            }
++            word = ((u32)newCount << 16) | (u32)code;
++        }
++        dst[i] = word;
++    }
++    dst[summary->entryCount] = ACTION_COMMAND_END_KEEP;
++    return (u16)(summary->entryCount + 1);
++}
++
++#endif // POKEBW2_FIELD_SCRIPT_SCRIPT_WIDE_MARGIN_H
+diff --git a/src/field/beacon/beacon_detail_graphic.c b/src/field/beacon/beacon_detail_graphic.c
+index 86453da..31e6f9d 100644
+--- a/src/field/beacon/beacon_detail_graphic.c
++++ b/src/field/beacon/beacon_detail_graphic.c
+@@ -1,5 +1,17 @@
+ // The ROM names this file beacon_detail_gra.c.
+ #include "types.h"
++#if defined(SDK_PORT_3DS)
++#include "port_wide_layout.h"
++static const short sBeaconDetailWideSub[][8] = {
++    /* Sub BG3 tiled backdrop unlocks full 320px; Sub BG0/BG1 (256x512) scrolling panels & BG2 stay centered. */
++    WIDE_SHOW(WIDE_BG(3), 0, 256, 0, 256, 0),
++    WIDE_FILL(WIDE_BG(2), 0, 256, -32, 0, 0),
++    WIDE_FILL(WIDE_BG(2), 0, 256, 256, 288, 255),
++    WIDE_MOVE(WIDE_BG(0) | WIDE_BG(1), 0, 512, 0, 256, 0),
++    WIDE_MOVE(WIDE_BG(2), 0, 256, 0, 256, 0),
++    WIDE_OBJS(0, 192, -128, 384, 0),
++};
++#endif
+ #include "field/beacon/beacon_detail_graphic.h"
+ #include "gfl/gfl_gf_standard.h"
+ #include "gfl/graphics/graphics_bg_system.h"
+@@ -122,10 +134,16 @@ BeaconDetailGraphic *BeaconDetailGraphic_Create(u32 layout, HeapID heapId) {
+     BeaconDetailBG_Init(&graphic->bg, heapId);
+     BeaconDetailCellActor_Init(&graphic->cellActor, &sBeaconDetailVRAMConfig, heapId);
+     graphic->vblankTask = GFL_VBlankTCBAdd(BeaconDetailGraphic_VBlank, graphic, 0);
++#if defined(SDK_PORT_3DS)
++    WIDE_LAYOUT(WIDE_ENGINE_SUB, sBeaconDetailWideSub);
++#endif
+     return graphic;
+ }
+ 
+ void BeaconDetailGraphic_Free(BeaconDetailGraphic *graphic) {
++#if defined(SDK_PORT_3DS)
++    WIDE_LAYOUT_NONE(WIDE_ENGINE_SUB);
++#endif
+     GFL_TCBRemove(graphic->vblankTask);
+     BeaconDetailCellActor_Free(&graphic->cellActor);
+     BeaconDetailBG_Free(&graphic->bg);
+diff --git a/src/field/event/event_battle.c b/src/field/event/event_battle.c
+index de834c9..cc224d3 100644
+--- a/src/field/event/event_battle.c
++++ b/src/field/event/event_battle.c
+@@ -491,6 +491,9 @@ static GameEventReturnCode EventBattleCall_Callback(GameEvent *event, u32 *state
+         const u32 *code = (const u32 *)DSProt_CallRunChecks1;
+         u32 index;
+ 
++#if defined(SDK_PORT_3DS)
++        DSProt_CallRunChecks1(&seed, work);
++#else
+         for (shift = 0x25, checksum = 0; shift != 0; shift--) {
+             checksum ^= (*code >> shift) | (*code << (32 - shift));
+             code++;
+@@ -500,6 +503,7 @@ static GameEventReturnCode EventBattleCall_Callback(GameEvent *event, u32 *state
+         } else {
+             DSProt_Callbacks[DSProt_NopIndex ^ 1](&seed, work);
+         }
++#endif
+         EventBattleCall_SyncGameDataOnReturn(work, gameData);
+         if (work->isTrialHouse) {
+             SyncTrialHouseWorkStatsFromBattle(*GetTrialHouseWorkPPtr(gameData), work->setup);
+@@ -516,6 +520,9 @@ static GameEventReturnCode EventBattleCall_Callback(GameEvent *event, u32 *state
+         u32 checksum;
+         const u32 *code = (const u32 *)DSProt_CallRunChecks3;
+ 
++#if defined(SDK_PORT_3DS)
++        DSProt_CallRunChecks3(&seed, work);
++#else
+         for (shift = 0x25, checksum = 0; shift != 0; shift--) {
+             checksum ^= (*code >> shift) | (*code << (32 - shift));
+             code++;
+@@ -525,6 +532,7 @@ static GameEventReturnCode EventBattleCall_Callback(GameEvent *event, u32 *state
+         } else {
+             DSProt_Callbacks[DSProt_NopIndex ^ 1](&seed, work);
+         }
++#endif
+         if (work->noBlackout == FALSE && EventBattleCall_IsResultDefeat(work) == TRUE) {
+             GameEvent_ChainNext(event, EventBGMFadeStop_Create(gsys, 30));
+         } else {
+diff --git a/src/field/event/event_map_change.c b/src/field/event/event_map_change.c
+index 72a38a0..2aaf15a 100644
+--- a/src/field/event/event_map_change.c
++++ b/src/field/event/event_map_change.c
+@@ -168,7 +168,7 @@ GameEventReturnCode EventMapChangeBlackout_Callback(GameEvent *event, u32 *state
+ 
+ static inline void ClearLCDCVram(void) {
+     GX_SetBankForLCDC(0x1ff);
+-    MIi_CpuClearFast(0, (void *)0x06800000, 0xa4000);
++    MIi_CpuClearFast(0, (void *)HW_LCDC_VRAM, 0xa4000);
+     GX_DisableBankForLCDC();
+ }
+ 
+diff --git a/src/field/event/event_menu.c b/src/field/event/event_menu.c
+index da6efdd..270a3fc 100644
+--- a/src/field/event/event_menu.c
++++ b/src/field/event/event_menu.c
+@@ -43,6 +43,9 @@ GameEvent *EventFieldMenu_Create(GameSystem *gsys, Field *field, u16 param) {
+     u32 screenId;
+ 
+     MI_CpuFill8(work, 0, sizeof(FieldMenuWork));
++#if defined(SDK_PORT_3DS)
++    GameEvent_HoldNormalSpeed(event);
++#endif
+     work->gameSystem = gsys;
+     work->event = event;
+     work->field = field;
+diff --git a/src/field/event/event_season_banner.c b/src/field/event/event_season_banner.c
+index 3ad7fd6..9574194 100644
+--- a/src/field/event/event_season_banner.c
++++ b/src/field/event/event_season_banner.c
+@@ -1,4 +1,15 @@
+ #include "types.h"
++#if defined(SDK_PORT_3DS)
++#include "port_wide_layout.h"
++
++/* All four original season cards are centered lettering on a plain black
++ * field. Keep the lettering whole; extend only that background. */
++static const short sSeasonBannerWideMain[][8] = {
++    WIDE_FILL(WIDE_BG(3), 0, 256, -32, 0, 0),
++    WIDE_FILL(WIDE_BG(3), 0, 256, 256, 288, 255),
++    WIDE_MOVE(WIDE_BG(3), 0, 256, 0, 256, 0),
++};
++#endif
+ #include "constants/arc.h"
+ #include "field/effect/effect_go_out_effect.h"
+ #include "field/event/event_season_banner.h"
+@@ -187,6 +198,9 @@ void EventSeasonBanner_InitRenderer(EventSeasonBanner *work) {
+         EventSeasonBanner_InitRendererStandalone(work);
+         break;
+     }
++#if defined(SDK_PORT_3DS)
++    WIDE_LAYOUT(WIDE_ENGINE_MAIN, sSeasonBannerWideMain);
++#endif
+ }
+ 
+ void EventSeasonBanner_InitRendererFieldOpen(EventSeasonBanner *work) {
+@@ -214,6 +228,9 @@ void EventSeasonBanner_InitRendererStandalone(EventSeasonBanner *work) {
+ }
+ 
+ void EventSeasonBanner_FreeRenderer(EventSeasonBanner *work) {
++#if defined(SDK_PORT_3DS)
++    WIDE_LAYOUT_NONE(WIDE_ENGINE_MAIN);
++#endif
+     switch (EventSeasonBanner_GetType(work)) {
+     case SEASON_BANNER_TYPE_FIELD:
+         EventSeasonBanner_FreeRendererFieldOpen(work);
+diff --git a/src/field/map/map_build_model.c b/src/field/map/map_build_model.c
+index 40a8a8f..97aae0e 100644
+--- a/src/field/map/map_build_model.c
++++ b/src/field/map/map_build_model.c
+@@ -632,7 +632,8 @@ void FieldPropAnimController_Dynamic_Update(FieldPropSystem *system, FieldPropRe
+         case FIELD_PROP_ANIM_STATE_PLAY_INV:
+             if (!GFL_G3DActorStepAnimFrame(instance->actor, i, -step)) {
+                 // BUG: The frame setter dereferences its frame pointer.
+-#ifdef BUGFIX
++                // (the port takes the fix: on the 3DS that memory access faults)
++#if defined(BUGFIX) || defined(SDK_PORT_3DS)
+                 fx32 frame = 0;
+                 GFL_G3DActorSetAnimFrame(instance->actor, i, &frame);
+ #else
+diff --git a/src/field/map/map_g3d_map.c b/src/field/map/map_g3d_map.c
+index 17a585d..1419756 100644
+--- a/src/field/map/map_g3d_map.c
++++ b/src/field/map/map_g3d_map.c
+@@ -295,6 +295,106 @@ BOOL FieldChunk_UpdateStreamLoad(FieldChunk *chunk) {
+     return FALSE;
+ }
+ 
++#if defined(SDK_PORT_3DS)
++#include <string.h>
++#include "nitro_port_gx3d.h"
++extern int NitroPort_WideScreenExtra(void);
++
++/* Widescreen (5:3) widens horizontal FOV by 25%, which exposes the left/right
++ * edges of flat distant backdrop models designed for the DS's 4:3 frustum:
++ * - Aspertia City Lookout props: c12_sky (mat "c12_sky_1") and c12_cloud01
++ *   (mat "C12_sky02_1"), both centered near X=-197..-202.
++ * - Aspertia City Lookout map chunk (overworld_2_map01_21) horizon shapes:
++ *   C12_yama001..004 and c12_air, centered near X=-197.
++ * Horizontally scaling only those distant backdrop layers around their shared
++ * X center keeps foreground/playable geometry untouched while eliminating the
++ * skybox & mountain seams on both edges of the lookout. */
++static u64 sWideBackdropMatMask;
++static fx32 sWideBackdropPivotX;
++static fx32 sWideBackdropScaleX;
++
++static void FieldChunk_WideBackdropShpCallback(NNSG3dRS *rs) {
++    if ((rs->flag & NNS_G3D_RSFLAG_CURRENT_MAT_VALID) && rs->currentMat < 64 &&
++        ((sWideBackdropMatMask >> rs->currentMat) & 1ULL) != 0) {
++        u32 shpID = rs->c[1];
++        const NNSG3dResShpData *shp = NNS_G3dGetShpDataByIdx(rs->pResShp, shpID);
++
++        if (!(rs->flag & NNS_G3D_RSFLAG_OPT_NOGECMD)) {
++            fx32 cxDl = FX_Mul(sWideBackdropPivotX, rs->invPosScale);
++            VecFx32 t;
++            VecFx32 s;
++
++            NNS_G3dGePushMtx();
++            NNS_G3dGeMtxMode(GX_MTXMODE_POSITION);
++            VEC_Set(&t, cxDl, 0, 0);
++            NNS_G3dGeTranslateVec(&t);
++            VEC_Set(&s, sWideBackdropScaleX, FX32_ONE, FX32_ONE);
++            NNS_G3dGeScaleVec(&s);
++            VEC_Set(&t, -cxDl, 0, 0);
++            NNS_G3dGeTranslateVec(&t);
++            NNS_G3dGeMtxMode(GX_MTXMODE_POSITION_VECTOR);
++            NNS_G3dGeSendDL((u8 *)shp + shp->ofsDL, shp->sizeDL);
++            NNS_G3dGePopMtx(1);
++        }
++        rs->flag |= NNS_G3D_RSFLAG_SKIP;
++    }
++}
++
++static u64 FieldChunk_GetWideBackdropMatMask(const NNSG3dResMdl *mdl) {
++    static const NNSG3dResName kMats[5] = {
++        { "C12_yama001" },
++        { "C12_yama002" },
++        { "C12_yama003" },
++        { "C12_yama004" },
++        { "c12_air" },
++    };
++    const NNSG3dResMat *mat = NNS_G3dGetMat(mdl);
++    u64 mask = 0;
++    int idx;
++    int i;
++
++    if (mat == NULL) {
++        return 0;
++    }
++    idx = NNS_G3dGetResDictIdxByName(&mat->dict, &kMats[0]);
++    if (idx < 0) {
++        return 0;
++    }
++    if (idx < 64) {
++        mask |= (1ULL << idx);
++    }
++    for (i = 1; i < 5; i++) {
++        idx = NNS_G3dGetResDictIdxByName(&mat->dict, &kMats[i]);
++        if (idx >= 0 && idx < 64) {
++            mask |= (1ULL << idx);
++        }
++    }
++    return mask;
++}
++
++static BOOL FieldProp_GetWideBackdropScale(const NNSG3dResMdl *mdl, int extra, fx32 *pivotX, fx32 *scaleX) {
++    static const NNSG3dResName kPropSkyMat = { "c12_sky_1" };
++    static const NNSG3dResName kPropCloudMat = { "C12_sky02_1" };
++    const NNSG3dResMat *mat = NNS_G3dGetMat(mdl);
++    const NNSG3dResName *name0;
++
++    if (mat == NULL) {
++        return FALSE;
++    }
++    name0 = NNS_G3dGetResNameByIdx(&mat->dict, 0);
++    if (name0 == NULL) {
++        return FALSE;
++    }
++    if (memcmp(name0->name, kPropSkyMat.name, sizeof(name0->name)) == 0 ||
++        memcmp(name0->name, kPropCloudMat.name, sizeof(name0->name)) == 0) {
++        *pivotX = FX32_CONST(-197);
++        *scaleX = FX32_ONE + (fx32)(((s64)extra * FX32_CONST(0.40)) / 32);
++        return TRUE;
++    }
++    return FALSE;
++}
++#endif
++
+ BOOL FieldChunk_RenderMap(FieldChunk *chunk) {
+     BOOL drawn = FALSE;
+ 
+@@ -307,7 +407,35 @@ BOOL FieldChunk_RenderMap(FieldChunk *chunk) {
+         NNS_G3dGeLoadMtx43(&NNS_G3dGlb.cameraMtx);
+         NNS_G3dGeTranslateVec(&chunk->worldPosition);
+         if (FieldChunk_CheckModelBBox(chunk->model->resMdl) == TRUE) {
++#if defined(SDK_PORT_3DS)
++            int extra = NitroPort_WideScreenExtra();
++            u64 mask = 0;
++
++            /* Keep the visibility result for the mapper's next render-pass split.
++             * The geometry queue already drops vertices for this swap. */
++            if (NitroPort_Gx3dOmittingScene()) {
++                return TRUE;
++            }
++            if (extra > 0 && chunk->model->cbFunc == NULL) {
++                mask = FieldChunk_GetWideBackdropMatMask(chunk->model->resMdl);
++            }
++            if (mask != 0) {
++                sWideBackdropMatMask = mask;
++                sWideBackdropPivotX = FX32_CONST(-197);
++                sWideBackdropScaleX = FX32_ONE + (fx32)(((s64)extra * FX32_CONST(0.40)) / 32);
++                chunk->model->cbFunc = FieldChunk_WideBackdropShpCallback;
++                chunk->model->cbCmd = NNS_G3D_SBC_SHP;
++                chunk->model->cbTiming = NNS_G3D_SBC_CALLBACK_TIMING_A;
++                GFL_G3DSystemDispatchDraw(chunk->model);
++                chunk->model->cbFunc = NULL;
++                chunk->model->cbCmd = 0;
++                chunk->model->cbTiming = 0;
++            } else {
++                GFL_G3DSystemDispatchDraw(chunk->model);
++            }
++#else
+             GFL_G3DSystemDispatchDraw(chunk->model);
++#endif
+             drawn = TRUE;
+         }
+     }
+@@ -325,6 +453,11 @@ void FieldChunk_RenderProps(FieldChunk *chunk, G3DCamera *camera) {
+     fx16 cos;
+     MtxFx43 mtx;
+ 
++#if defined(SDK_PORT_3DS)
++    if (NitroPort_Gx3dOmittingScene()) {
++        return;
++    }
++#endif
+     if (count == 0 || handles == NULL) {
+         return;
+     }
+@@ -344,6 +477,27 @@ void FieldChunk_RenderProps(FieldChunk *chunk, G3DCamera *camera) {
+         VEC_Add(&chunk->worldPosition, &chunk->propInstances[i].pos.position, &mtx.rt.trans);
+         MTX_RotY33_(&mtx.rt.rot, sin, cos);
+         NNS_G3dGeMultMtx43(&mtx);
++#if defined(SDK_PORT_3DS)
++        {
++            int extra = NitroPort_WideScreenExtra();
++            fx32 pivotX;
++            fx32 scaleX;
++
++            if (extra > 0 && FieldProp_GetWideBackdropScale(mdl, extra, &pivotX, &scaleX)) {
++                VecFx32 t;
++                VecFx32 s;
++
++                NNS_G3dGeMtxMode(GX_MTXMODE_POSITION);
++                VEC_Set(&t, pivotX, 0, 0);
++                NNS_G3dGeTranslateVec(&t);
++                VEC_Set(&s, scaleX, FX32_ONE, FX32_ONE);
++                NNS_G3dGeScaleVec(&s);
++                VEC_Set(&t, -pivotX, 0, 0);
++                NNS_G3dGeTranslateVec(&t);
++                NNS_G3dGeMtxMode(GX_MTXMODE_POSITION_VECTOR);
++            }
++        }
++#endif
+         if (FieldChunk_CheckModelBBox(mdl) == TRUE) {
+             GFL_G3DSystemDispatchDraw(obj);
+         }
+diff --git a/src/field/menu/menu.c b/src/field/menu/menu.c
+index 1ad3701..588722e 100644
+--- a/src/field/menu/menu.c
++++ b/src/field/menu/menu.c
+@@ -354,6 +354,58 @@ static void FieldMenu_EnableBGs(void) {
+     GFL_BGSystemSetBGEnabled(7, TRUE);
+ }
+ 
++#if defined(SDK_PORT_3DS)
++static void FieldMenu_StepScroll60(FieldMenu *menu, BOOL flushActors) {
++    if (menu->state == FIELD_MENU_STATE_SCROLL_IN) {
++        static const u8 sInY[] = { 156, 124, 95, 70, 49, 31, 18, 8, 2, 0 };
++        u8 next = 0;
++        u32 i;
++
++        for (i = 0; i < sizeof(sInY) / sizeof(sInY[0]); i++) {
++            if (sInY[i] < menu->scrollY) {
++                next = sInY[i];
++                break;
++            }
++        }
++        menu->scrollY = next;
++        FieldMenu_ScrollActors(menu);
++        if (menu->scrollY == 0) {
++            menu->state = FIELD_MENU_STATE_INPUT;
++            FieldMenu_EnableBGs();
++        }
++        GFL_BGSystemMoveBGRequest(5, BG_MOVE_SET_Y, -menu->scrollY);
++        GFL_BGSystemMoveBGRequest(6, BG_MOVE_SET_Y, -5 - menu->scrollY);
++        menu->scrollDirty = FALSE;
++        if (flushActors) {
++            CellActorSystem_Draw();
++        }
++    } else if (menu->state == FIELD_MENU_STATE_SCROLL_OUT) {
++        static const u8 sOutY[] = { 8, 20, 38, 62, 92, 128, 162, 192 };
++        u8 next = 0xc0;
++        u32 i;
++
++        for (i = 0; i < sizeof(sOutY) / sizeof(sOutY[0]); i++) {
++            if (sOutY[i] > menu->scrollY) {
++                next = sOutY[i];
++                break;
++            }
++        }
++        menu->scrollY = next;
++        FieldMenu_ScrollActors(menu);
++        if (menu->scrollY >= 0xc0) {
++            menu->scrollY = 0xc0;
++            menu->state = FIELD_MENU_STATE_CLOSED;
++        }
++        GFL_BGSystemMoveBGRequest(5, BG_MOVE_SET_Y, -menu->scrollY);
++        GFL_BGSystemMoveBGRequest(6, BG_MOVE_SET_Y, -5 - menu->scrollY);
++        menu->scrollDirty = FALSE;
++        if (flushActors) {
++            CellActorSystem_Draw();
++        }
++    }
++}
++#endif
++
+ void FieldMenu_Update(FieldMenu *menu) {
+     switch (menu->state) {
+     case FIELD_MENU_STATE_PRINT:
+@@ -374,6 +426,9 @@ void FieldMenu_Update(FieldMenu *menu) {
+         }
+         break;
+     case FIELD_MENU_STATE_SCROLL_IN:
++#if defined(SDK_PORT_3DS)
++        FieldMenu_StepScroll60(menu, FALSE);
++#else
+         if (menu->scrollY < 0x40) {
+             menu->scrollY = 0;
+             menu->state = FIELD_MENU_STATE_INPUT;
+@@ -383,6 +438,7 @@ void FieldMenu_Update(FieldMenu *menu) {
+             FieldMenu_ScrollActors(menu);
+         }
+         menu->scrollDirty = TRUE;
++#endif
+         break;
+     case FIELD_MENU_STATE_WAIT_WIPE:
+         if (GFL_WipeIsFinished() == TRUE) {
+@@ -439,6 +495,9 @@ void FieldMenu_Update(FieldMenu *menu) {
+         menu->state = FIELD_MENU_STATE_DONE;
+         break;
+     case FIELD_MENU_STATE_SCROLL_OUT:
++#if defined(SDK_PORT_3DS)
++        FieldMenu_StepScroll60(menu, FALSE);
++#else
+         if (menu->scrollY + 0x40 > 0xc0) {
+             menu->scrollY = 0xc0;
+             menu->state = FIELD_MENU_STATE_CLOSED;
+@@ -447,6 +506,7 @@ void FieldMenu_Update(FieldMenu *menu) {
+             FieldMenu_ScrollActors(menu);
+         }
+         menu->scrollDirty = TRUE;
++#endif
+         break;
+     }
+     PrintQueue_Main(menu->printQueue);
+@@ -481,6 +541,12 @@ static void FieldMenu_ScrollActors(FieldMenu *menu) {
+ }
+ 
+ void FieldMenu_UpdateScroll(FieldMenu *menu) {
++#if defined(SDK_PORT_3DS)
++    if (menu->state == FIELD_MENU_STATE_SCROLL_IN || menu->state == FIELD_MENU_STATE_SCROLL_OUT) {
++        FieldMenu_StepScroll60(menu, TRUE);
++        return;
++    }
++#endif
+     if (menu->scrollDirty == TRUE) {
+         GFL_BGSystemMoveBGRequest(5, BG_MOVE_SET_Y, -menu->scrollY);
+         GFL_BGSystemMoveBGRequest(6, BG_MOVE_SET_Y, -5 - menu->scrollY);
+diff --git a/src/field/menu/menu_message_bg.c b/src/field/menu/menu_message_bg.c
+index f3f1ca1..e74628c 100644
+--- a/src/field/menu/menu_message_bg.c
++++ b/src/field/menu/menu_message_bg.c
+@@ -33,6 +33,13 @@
+ #include "system/ui/ui_text_speed.h"
+ #include "text/system/yes_no.h"
+ 
++#if defined(SDK_PORT_3DS)
++extern void NitroPort_WindowIndicator(const void *window, int on);
++extern void NitroPort_WindowFrameDefault(const void *window);
++extern void NitroPort_WindowFramed(const void *window, int frame);
++extern void NitroPort_SpeechBubbleSetYOff(const void *window, int yOff);
++#endif
++
+ // The value of a BG index that has not been created
+ #define MESSAGE_BG_NO_BG 0xff
+ 
+@@ -271,6 +278,10 @@ static MessageBGPrinter *MessageBGPrinter_Create(FieldMessageBG *sys, MessageDat
+ static void MessageBGPrinter_Free(MessageBGPrinter *printer);
+ static void MessageBGPrinter_PrintMessage(MessageBGPrinter *printer, u16 x, u16 y, u32 messageId);
+ static void MessageBGPrinter_PrintStringBuf(MessageBGPrinter *printer, u16 x, u16 y, StringBuf *stringBuffer);
++#if defined(SDK_PORT_3DS)
++static void MessageBGPrinter_PrintWide(MessageBGPrinter *printer, u16 x, u16 y, StringBuf *stringBuffer,
++                                        Font *font, BOOL colored, u16 color);
++#endif
+ static void MessageBGPrinter_PrintColorFont(MessageBGPrinter *printer, u16 x, u16 y, StringBuf *stringBuffer, u16 color,
+                                             Font *font);
+ static void MessageBGPrinter_PrintColor(MessageBGPrinter *printer, u16 x, u16 y, StringBuf *stringBuffer, u16 color);
+@@ -563,15 +574,51 @@ static void MessageBGPrinter_Free(MessageBGPrinter *printer) {
+ 
+ static void MessageBGPrinter_PrintMessage(MessageBGPrinter *printer, u16 x, u16 y, u32 messageId) {
+     GFL_MessageDataLoadStringBuffer(printer->messageData, messageId, printer->stringBuffer);
++#if defined(SDK_PORT_3DS)
++    MessageBGPrinter_PrintWide(printer, x, y, printer->stringBuffer, printer->font, FALSE, 0);
++#endif
+     PrintWindow_PrintNoColor(&printer->printWindow, printer->queue, x, y, printer->stringBuffer, printer->font);
+ }
+ 
++#if defined(SDK_PORT_3DS)
++/* Enqueue presentation text before canonical text: the existing canonical
++ * pending check then waits for both jobs before publishing either surface.
++ * Reuse the bitmap, since callers may print several independent lines. */
++static void MessageBGPrinter_PrintWide(MessageBGPrinter *printer, u16 x, u16 y, StringBuf *stringBuffer,
++                                        Font *font, BOOL colored, u16 color) {
++    GFLBitmap *wide = BmpWindow_GetWideDialogue(printer->window);
++    if (wide == NULL) {
++        wide = BmpWindow_StartWideDialogue(printer->window, MESSAGE_BG_COLOR_BG);
++    }
++    if (wide != NULL) {
++        /* A no-color string can change the shared LUT through inline color
++         * commands. Its presentation draw must not change the canonical
++         * draw's starting colors, whether the queue draws now or later. */
++        u8 letter, shadow, background;
++        GFL_TextRndGetGlobalColors(&letter, &shadow, &background);
++        if (colored) {
++            PrintQueue_PrintColor(printer->queue, wide, x, y, stringBuffer, font, color);
++        } else {
++            PrintQueue_Print(printer->queue, wide, x, y, stringBuffer, font);
++        }
++        GFL_TextRndUpdateColorIndexLUT(letter, shadow, background);
++        BmpWindow_DirtyWideDialogue(printer->window);
++    }
++}
++#endif
++
+ static void MessageBGPrinter_PrintStringBuf(MessageBGPrinter *printer, u16 x, u16 y, StringBuf *stringBuffer) {
++#if defined(SDK_PORT_3DS)
++    MessageBGPrinter_PrintWide(printer, x, y, stringBuffer, printer->font, FALSE, 0);
++#endif
+     PrintWindow_PrintNoColor(&printer->printWindow, printer->queue, x, y, stringBuffer, printer->font);
+ }
+ 
+ static void MessageBGPrinter_PrintColorFont(MessageBGPrinter *printer, u16 x, u16 y, StringBuf *stringBuffer, u16 color,
+                                             Font *font) {
++#if defined(SDK_PORT_3DS)
++    MessageBGPrinter_PrintWide(printer, x, y, stringBuffer, font, TRUE, color);
++#endif
+     PrintWindow_Print(&printer->printWindow, printer->queue, x, y, stringBuffer, font, color);
+ }
+ 
+@@ -585,11 +632,25 @@ static BOOL MessageBGPrinter_IsIdle(MessageBGPrinter *printer) {
+ 
+ static void MessageBGPrinter_Clear(MessageBGPrinter *printer) {
+     GFL_BitmapFill(BmpWindow_GetBitmap(printer->window), MESSAGE_BG_COLOR_BG_FILL);
++#if defined(SDK_PORT_3DS)
++    BmpWindow_StartWideDialogue(printer->window, MESSAGE_BG_COLOR_BG);
++    NitroPort_WindowIndicator(printer->window, FALSE);
++#endif
+     GFL_BGSystemLoadScript(BmpWindow_GetBGIndex(printer->window));
+ }
+ 
+ static void MessageBGPrinter_ClearArea(MessageBGPrinter *printer, u32 x, u32 y, u32 width, u32 height) {
+     GFL_BitmapFillArea(BmpWindow_GetBitmap(printer->window), x, y, width, height, MESSAGE_BG_COLOR_BG_FILL);
++#if defined(SDK_PORT_3DS)
++    GFLBitmap *wide = BmpWindow_GetWideDialogue(printer->window);
++    if (wide != NULL) {
++        if (x + width >= GFL_BitmapGetWidth(BmpWindow_GetBitmap(printer->window))) {
++            width = GFL_BitmapGetWidth(wide) - x;
++        }
++        GFL_BitmapFillArea(wide, x, y, width, height, MESSAGE_BG_COLOR_BG_FILL);
++        BmpWindow_DirtyWideDialogue(printer->window);
++    }
++#endif
+     GFL_BGSystemLoadScript(BmpWindow_GetBGIndex(printer->window));
+ }
+ 
+@@ -1059,6 +1120,9 @@ BOOL MessageBGPrinter_SystemWindowMain(FieldMessageWindow *win) {
+     case PRINT_STREAM_DONE:
+         return TRUE;
+     }
++#if defined(SDK_PORT_3DS)
++    NitroPort_WindowIndicator(win->window, MessageBGCursor_IsShown(&win->cursor));
++#endif
+     return FALSE;
+ }
+ 
+@@ -1068,6 +1132,10 @@ FieldMessageWindow *MessageBGPrinter_CreateBottomSystemWindow(FieldMessageBG *sy
+ 
+ void MessageBGPrinter_ClearSystemWindow(FieldMessageWindow *win) {
+     GFL_BitmapFill(BmpWindow_GetBitmap(win->window), MESSAGE_BG_COLOR_BG_FILL);
++#if defined(SDK_PORT_3DS)
++    BmpWindow_StartWideDialogue(win->window, MESSAGE_BG_COLOR_BG);
++    NitroPort_WindowIndicator(win->window, FALSE);
++#endif
+     GFL_BGSystemLoadScript(win->sys->bg);
+ }
+ 
+@@ -1142,6 +1210,9 @@ BOOL MessageBGPrinter_InfoSystemWindowMain(FieldMessageWindow *win) {
+     case PRINT_STREAM_DONE:
+         return TRUE;
+     }
++#if defined(SDK_PORT_3DS)
++    NitroPort_WindowIndicator(win->window, MessageBGCursor_IsShown(&win->cursor));
++#endif
+     return FALSE;
+ }
+ 
+@@ -1150,10 +1221,17 @@ void MessageBGPrinter_SystemWindowDrawCursor(FieldMessageWindow *win) {
+         MessageBGPrinter_AnimateCursor(&win->cursor, BmpWindow_GetBitmap(win->window), MESSAGE_BG_COLOR_BG);
+         BmpWindow_FlushChar(win->window);
+     }
++#if defined(SDK_PORT_3DS)
++    NitroPort_WindowIndicator(win->window, MessageBGCursor_IsShown(&win->cursor));
++#endif
+ }
+ 
+ void MessageBGPrinter_ClearInfoSystemWindow(FieldMessageWindow *win) {
+     GFL_BitmapFill(BmpWindow_GetBitmap(win->window), MESSAGE_BG_COLOR_BG_FILL);
++#if defined(SDK_PORT_3DS)
++    BmpWindow_StartWideDialogue(win->window, MESSAGE_BG_COLOR_BG);
++    NitroPort_WindowIndicator(win->window, FALSE);
++#endif
+     GFL_BGSystemLoadScript(win->sys->bg);
+ }
+ 
+@@ -1244,6 +1322,9 @@ void MessageBGPrinter_TalkWindowPrintString(ActorMessageWindow *actorWindow, Str
+     BmpWindow *win = TalkMessageWindow_GetBmpWindow(actorWindow->talk, actorWindow->type);
+ 
+     GFL_BitmapFill(BmpWindow_GetBitmap(win), MESSAGE_BG_COLOR_BG_FILL);
++#if defined(SDK_PORT_3DS)
++    NitroPort_WindowIndicator(win, FALSE);
++#endif
+     TalkMessageWindow_Reprint(actorWindow->talk, actorWindow->type, stringBuffer,
+                               MessageBGInput_GetTextWait(&actorWindow->sys->input));
+     GFL_BGSystemLoadScript(BmpWindow_GetBGIndex(win));
+@@ -1261,6 +1342,9 @@ BOOL MessageBGPrinter_TalkWindowMain(ActorMessageWindow *actorWindow) {
+     stream = TalkMessageWindow_GetPrintStream(actorWindow->talk, actorWindow->type);
+     state = PrintStream_GetState(stream);
+     GFL_BGSystemMoveBG(MESSAGE_BG_BG, BG_MOVE_SET_Y, actorWindow->shake);
++#if defined(SDK_PORT_3DS)
++    NitroPort_SpeechBubbleSetYOff(TalkMessageWindow_GetBmpWindow(actorWindow->talk, actorWindow->type), -actorWindow->shake);
++#endif
+     if (actorWindow->shake < 0) {
+         actorWindow->shake += 2;
+         if (actorWindow->shake > 0) {
+@@ -1274,6 +1358,9 @@ BOOL MessageBGPrinter_TalkWindowMain(ActorMessageWindow *actorWindow) {
+             win = TalkMessageWindow_GetBmpWindow(actorWindow->talk, actorWindow->type);
+             MessageBGCursor_Clear(&actorWindow->cursor, BmpWindow_GetBitmap(win), MESSAGE_BG_COLOR_BG);
+             BmpWindow_FlushChar(win);
++#if defined(SDK_PORT_3DS)
++            NitroPort_WindowIndicator(win, FALSE);
++#endif
+         }
+         if (MessageBGPrinter_KeyWaitCheckSkip(&actorWindow->sys->input)) {
+             MessageBGPrinter_StreamSetSpeed(stream, TRUE);
+@@ -1296,11 +1383,17 @@ BOOL MessageBGPrinter_TalkWindowMain(ActorMessageWindow *actorWindow) {
+             MessageBGPrinter_StreamSetSpeed(stream, FALSE);
+         }
+         BmpWindow_FlushChar(win);
++#if defined(SDK_PORT_3DS)
++        NitroPort_WindowIndicator(win, MessageBGCursor_IsShown(&actorWindow->cursor));
++#endif
+         break;
+     case PRINT_STREAM_DONE:
+         if (actorWindow->shake != 0) {
+             actorWindow->shake = 0;
+             GFL_BGSystemMoveBG(MESSAGE_BG_BG, BG_MOVE_SET_Y, actorWindow->shake);
++#if defined(SDK_PORT_3DS)
++            NitroPort_SpeechBubbleSetYOff(TalkMessageWindow_GetBmpWindow(actorWindow->talk, actorWindow->type), 0);
++#endif
+         }
+         return TRUE;
+     }
+@@ -1314,6 +1407,9 @@ void MessageBGPrinter_TalkWindowDrawCursor(ActorMessageWindow *actorWindow) {
+         win = TalkMessageWindow_GetBmpWindow(actorWindow->talk, actorWindow->type);
+         MessageBGPrinter_AnimateCursor(&actorWindow->cursor, BmpWindow_GetBitmap(win), MESSAGE_BG_COLOR_BG);
+         BmpWindow_FlushChar(win);
++#if defined(SDK_PORT_3DS)
++        NitroPort_WindowIndicator(win, TRUE);
++#endif
+     }
+ }
+ 
+@@ -1358,6 +1454,10 @@ void MessageBGPrinter_DeletePlainWindow(InfoMessageWindow *win) {
+ 
+ void MessageBGPrinter_ClearPlainWindow(InfoMessageWindow *win) {
+     GFL_BitmapFill(BmpWindow_GetBitmap(win->window), MESSAGE_BG_COLOR_BG_FILL);
++#if defined(SDK_PORT_3DS)
++    BmpWindow_StartWideDialogue(win->window, MESSAGE_BG_COLOR_BG);
++    NitroPort_WindowIndicator(win->window, FALSE);
++#endif
+     GFL_BGSystemLoadScript(win->sys->bg);
+ }
+ 
+@@ -1406,6 +1506,9 @@ BOOL MessageBGPrinter_PlainWindowMain(InfoMessageWindow *win) {
+     result = MessageStream_Update(win->stream);
+     win->state = PrintStream_GetState(win->stream->stream);
+     GFL_BGSystemMoveBG(MESSAGE_BG_BG, BG_MOVE_SET_Y, win->shake);
++#if defined(SDK_PORT_3DS)
++    NitroPort_SpeechBubbleSetYOff(win->window, -win->shake);
++#endif
+     if (win->shake < 0) {
+         win->shake += 2;
+         if (win->shake > 0) {
+@@ -1430,6 +1533,9 @@ BOOL MessageBGPrinter_PlainWindowMain(InfoMessageWindow *win) {
+         if (win->shake != 0) {
+             win->shake = 0;
+             GFL_BGSystemMoveBG(MESSAGE_BG_BG, BG_MOVE_SET_Y, win->shake);
++#if defined(SDK_PORT_3DS)
++            NitroPort_SpeechBubbleSetYOff(win->window, 0);
++#endif
+         }
+         return TRUE;
+     }
+@@ -1544,7 +1650,8 @@ void MessageBGPrinter_DeleteAllSubMessageWindow(FieldMessageBG *sys) {
+         if (sys->numberedWins[i] != NULL) {
+             // BUG: The slot is cleared before the window is taken from it, so the window is never freed, and what is
+             // freed is a window read from address 0
+-#ifdef BUGFIX
++            // (the port takes the fix: on the 3DS that memory access faults)
++#if defined(BUGFIX) || defined(SDK_PORT_3DS)
+             win = sys->numberedWins[i];
+             sys->numberedWins[i] = NULL;
+ #else
+@@ -2050,6 +2157,9 @@ static void MessageBGPrinter_DrawSystemWindowFrame(BmpWindow *win) {
+     u8 h = BmpWindow_GetSizeY(win);
+     u8 bg = BmpWindow_GetBGIndex(win);
+ 
++#if defined(SDK_PORT_3DS)
++    NitroPort_WindowFrameDefault(win);
++#endif
+     GFL_BGSystemFillScriptArea(bg, MESSAGE_BG_CHAR_LIST_FRAME, x - 1, y - 1, 1, 1, MESSAGE_BG_PLTT_BG2_FRAME);
+     GFL_BGSystemFillScriptArea(bg, MESSAGE_BG_CHAR_LIST_FRAME + 1, x, y - 1, w, 1, MESSAGE_BG_PLTT_BG2_FRAME);
+     GFL_BGSystemFillScriptArea(bg, MESSAGE_BG_CHAR_LIST_FRAME + 5, x + w, y - 1, 1, 1, MESSAGE_BG_PLTT_BG2_FRAME);
+@@ -2074,6 +2184,10 @@ static BmpWindow *MessageBGPrinter_CreateSystemFrameWindow(u8 x, u8 y, u8 w, u8
+ static void MessageBGPrinter_ClearSystemWindowFrame(BmpWindow *win) {
+     u8 bg = BmpWindow_GetBGIndex(win);
+ 
++#if defined(SDK_PORT_3DS)
++    NitroPort_WindowFramed(win, 0);
++    NitroPort_WindowIndicator(win, FALSE);
++#endif
+     GFL_BGSystemFillScriptArea(bg, 0, BmpWindow_GetPositionX(win) - 1, BmpWindow_GetPositionY(win) - 1,
+                                BmpWindow_GetSizeX(win) + 2, BmpWindow_GetSizeY(win) + 2, 0);
+     GFL_BGSystemLoadScript(bg);
+diff --git a/src/field/menu/menu_place_name.c b/src/field/menu/menu_place_name.c
+index a411f5d..e498968 100644
+--- a/src/field/menu/menu_place_name.c
++++ b/src/field/menu/menu_place_name.c
+@@ -2,6 +2,9 @@
+ // Names from swan (https://github.com/ds-pokemon-hacking/swan, GPL-3.0).
+ // Additional helper and table names are our descriptive guesses.
+ #include "types.h"
++#if defined(SDK_PORT_3DS)
++#include "port_wide_layout.h"
++#endif
+ #include "constants/arc.h"
+ #include "constants/places.h"
+ #include "constants/text_banks.h"
+@@ -192,6 +195,11 @@ static const CellActorSurfaceSetup sPlaceNameSurfaceSetup = { 0, 0, 256, 192, 0,
+ 
+ static const BGSetup sPlaceNameBGSetup = { 0, 0, 0x800, 0, 1, 0, 2, 1, 0x8000, 0, 1, 0, 0 };
+ 
++#if defined(SDK_PORT_3DS)
++#include "nitro_port_wide.h"
++static BOOL sPlaceNameWideActive;
++#endif
++
+ BOOL isGameVerWhite2(void) {
+     if (getGameVersion() == VERSION_WHITE2) {
+         return TRUE;
+@@ -226,11 +234,21 @@ PlaceName *FieldPlaceName_Create(GameSystem *gsys, HeapID heapId, FieldMessageBG
+         PlaceName_LoadScreenFile(work, 2);
+     }
+     PlaceName_AllocBgChars(work);
++#if defined(SDK_PORT_3DS)
++    sPlaceNameWideActive = FALSE;
++#endif
+     PlaceName_SetState(work, PLACE_NAME_MODE_IDLE);
+     return work;
+ }
+ 
+ void FieldPlaceName_Free(PlaceName *work) {
++#if defined(SDK_PORT_3DS)
++    if (sPlaceNameWideActive) {
++        NitroPort_PlaceRibbonSetActive(0);
++        WIDE_LAYOUT_NONE(WIDE_ENGINE_MAIN);
++        sPlaceNameWideActive = FALSE;
++    }
++#endif
+     PlaceName_SaveZoneToSave(work);
+     PlaceName_FreeScreenFile(work);
+     PlaceName_FreeCharFile(work);
+@@ -348,6 +366,29 @@ void endColorBlending(PlaceName *work) {
+     G2_BlendNone();
+ }
+ 
++#if defined(SDK_PORT_3DS)
++/* BG3 is a horizontally uniform halftone backdrop (Black 2 NSCR 2 and White 2
++ * NSCR 5); WIDE_SHOW extends it across all 320px inside the widened mode-2
++ * OBJ-window ribbon masks. Mode-0 corner sprites stay strictly 1:1 unstretched
++ * with disjoint palette ownership across full y=0..256 so negative-Y slide
++ * wrap never teleports the top-left corner. */
++static void PlaceName_SetWideLayout(PlaceName *work) {
++    short parts[][8] = {
++        WIDE_SHOW(WIDE_BG(3), 0, 256, 0, 256, 0),
++        { NITRO_WIDE_OBJS_PALETTE, 1, 0, 256, -128, 384, -32, 0 },
++        { NITRO_WIDE_OBJS_PALETTE, 1, 0, 256, -128, 384, 32, 0 },
++    };
++    u32 bank0 = 1u << (CellActorSystem_GetPlttVramAddr(work->palettes[0], FALSE) / 32);
++    u32 bank1 = 1u << (CellActorSystem_GetPlttVramAddr(work->palettes[1], FALSE) / 32);
++    u32 bankIcon = 1u << 3; /* PlaceNameText_Init owns its icon palette at byte 96. */
++    parts[1][7] = (short)(bank0 | bankIcon);
++    parts[2][7] = (short)bank1;
++    WIDE_LAYOUT(WIDE_ENGINE_MAIN, parts);
++    NitroPort_PlaceRibbonSetActive(NitroPort_WideScreenExtra() > 0);
++    sPlaceNameWideActive = TRUE;
++}
++#endif
++
+ void PlaceName_SetupWindow(PlaceName *work) {
+     PlaceName_TransferPalette(work);
+     PlaceName_AllocBgChars(work);
+@@ -647,6 +688,13 @@ void PlaceName_SetState(PlaceName *work, u32 mode) {
+     PlaceName_ResetTimer(work);
+     PlaceName_ResetState(work);
+     if (mode == PLACE_NAME_MODE_IDLE) {
++#if defined(SDK_PORT_3DS)
++        if (sPlaceNameWideActive) {
++            NitroPort_PlaceRibbonSetActive(0);
++            WIDE_LAYOUT_NONE(WIDE_ENGINE_MAIN);
++            sPlaceNameWideActive = FALSE;
++        }
++#endif
+         PlaceName_HideLetters(work);
+         GX_SetVisibleWnd(GX_WNDMASK_NONE);
+     }
+@@ -720,6 +768,9 @@ void PlaceName_StatePrepare(PlaceName *work) {
+         PlaceName_NextState(work);
+         break;
+     case PLACE_NAME_PREPARE_WINDOW:
++#if defined(SDK_PORT_3DS)
++        PlaceName_SetWideLayout(work);
++#endif
+         GFL_BGSystemSetBGPriority(3, 1);
+         GFL_BGSystemSetBGEnabled(3, 0);
+         endColorBlending(work);
+diff --git a/src/field/menu/menu_place_name_letter.c b/src/field/menu/menu_place_name_letter.c
+index 89d8249..9ceeeb8 100644
+--- a/src/field/menu/menu_place_name_letter.c
++++ b/src/field/menu/menu_place_name_letter.c
+@@ -13,6 +13,31 @@
+ #include "system/ui/ui_bmp_oam.h"
+ #include "system/ui/ui_print_system.h"
+ #include "system/zone/zone_data.h"
++#if defined(SDK_PORT_3DS)
++#include "nitro_port_wide.h"
++
++/* In wide 3DS mode, the jagged 1-bit DS OBJ-window ribbon mask stays hidden and
++ * port_compose_pica renders the slanted halftone ribbons as smooth GPU quads.
++ * Canonical DS-width mode keeps the original DS OBJ-window mask untouched. */
++static void PlaceNameLetter_SyncWideMask(CellActor *actor) {
++    CellActor_SetAffineMode(actor, NNS_G2D_RND_AFFINE_OVERWRITE_NONE);
++    CellActor_SetScaleAxis(actor, FX32_ONE, 0);
++    CellActor_SetScaleAxis(actor, FX32_ONE, 1);
++}
++
++static void PlaceNameLetter_SetMaskVisible(CellActor *actor, int isBottom, BOOL visible, int offY) {
++    if (NitroPort_WideScreenExtra() > 0) {
++        CellActor_SetVisible(actor, FALSE);
++        if (isBottom) {
++            NitroPort_PlaceRibbonSetBot(visible ? 1 : 0, offY);
++        } else {
++            NitroPort_PlaceRibbonSetTop(visible ? 1 : 0, offY);
++        }
++    } else {
++        CellActor_SetVisible(actor, visible);
++    }
++}
++#endif
+ 
+ typedef void (*LetterInitFn)(PlaceNameLetter *letter, void *work, const void *arg);
+ typedef void (*LetterExitFn)(PlaceNameLetter *letter, void *work);
+@@ -213,6 +238,9 @@ PlaceNameLetter *PlaceNameLetter_Create(HeapID heapId, u32 type, void *arg, Cell
+         letter->actor = CellActor_Create(unit, chars, palette, cellAnims, &setup, 0, heapId);
+     }
+     CellActor_SetObjMode(letter->actor, 2);
++#if defined(SDK_PORT_3DS)
++    PlaceNameLetter_SyncWideMask(letter->actor);
++#endif
+     CellActor_SetVisible(letter->actor, FALSE);
+     letter->ops->init(letter, letter->work, arg);
+     return letter;
+@@ -235,6 +263,9 @@ void PlaceNameLetter_Update(PlaceNameLetter *letter) {
+ }
+ 
+ void PlaceNameLetter_SlideIn(PlaceNameLetter *letter, s16 startFrame, u16 frames) {
++#if defined(SDK_PORT_3DS)
++    PlaceNameLetter_SyncWideMask(letter->actor);
++#endif
+     letter->startFrame = startFrame;
+     letter->frames = frames;
+     PlaceNameLetter_SetState(letter, PLACE_NAME_LETTER_STATE_SLIDE_IN);
+@@ -404,7 +435,11 @@ static u32 PlaceNameText_SlideIn(PlaceNameLetter *letter, PlaceNameTextWork *wor
+         spec.swingFrames = (s16)(letter->frames * 0.4f);
+         PlaceNameAnim_Init(&work->anim, &spec);
+         BmpOam_ActorSetDrawEnable(work->oamActor, TRUE);
++#if defined(SDK_PORT_3DS)
++        PlaceNameLetter_SetMaskVisible(letter->actor, 0, TRUE, -0x20);
++#else
+         CellActor_SetVisible(letter->actor, TRUE);
++#endif
+         CellActor_SetVisible(work->actor, TRUE);
+         (*step)++;
+         break;
+@@ -439,7 +474,11 @@ static u32 PlaceNameText_SlideOut(PlaceNameLetter *letter, PlaceNameTextWork *wo
+     case PLACE_NAME_LETTER_SLIDE_MOVE:
+         PlaceNameMover_Update(&work->mover);
+         if (PlaceNameMover_IsDone(&work->mover)) {
++#if defined(SDK_PORT_3DS)
++            PlaceNameLetter_SetMaskVisible(letter->actor, 0, FALSE, -0x40);
++#else
+             CellActor_SetVisible(letter->actor, FALSE);
++#endif
+             CellActor_SetVisible(work->actor, FALSE);
+             BmpOam_ActorSetDrawEnable(work->oamActor, FALSE);
+             (*step)++;
+@@ -454,7 +493,11 @@ static u32 PlaceNameText_SlideOut(PlaceNameLetter *letter, PlaceNameTextWork *wo
+ }
+ 
+ static u32 PlaceNameText_Hide(PlaceNameLetter *letter, PlaceNameTextWork *work, s32 *step) {
++#if defined(SDK_PORT_3DS)
++    PlaceNameLetter_SetMaskVisible(letter->actor, 0, FALSE, -0x40);
++#else
+     CellActor_SetVisible(letter->actor, FALSE);
++#endif
+     CellActor_SetVisible(work->actor, FALSE);
+     BmpOam_ActorSetDrawEnable(work->oamActor, FALSE);
+     return FALSE;
+@@ -470,6 +513,11 @@ static void PlaceNameText_SetPosition(PlaceNameLetter *letter, PlaceNameTextWork
+     letterPosition.x += pos->x;
+     letterPosition.y += pos->y;
+     CellActor_SetSurfacePosition(letter->actor, &letterPosition, letter->bgPriority);
++#if defined(SDK_PORT_3DS)
++    if (NitroPort_WideScreenExtra() > 0) {
++        NitroPort_PlaceRibbonSetTop(-1, pos->y);
++    }
++#endif
+     actorPosition.x += pos->x;
+     actorPosition.y += pos->y;
+     CellActor_SetSurfacePosition(work->actor, &actorPosition, letter->bgPriority);
+@@ -542,7 +590,11 @@ static u32 PlaceNameFrame_SlideIn(PlaceNameLetter *letter, PlaceNameFrameWork *w
+             letter->startFrame >= spec.moveFrames ? letter->startFrame - spec.moveFrames : letter->startFrame;
+         spec.swingFrames = (s16)(letter->frames * 0.4f);
+         PlaceNameAnim_Init(&work->anim, &spec);
++#if defined(SDK_PORT_3DS)
++        PlaceNameLetter_SetMaskVisible(letter->actor, 1, TRUE, 0x20);
++#else
+         CellActor_SetVisible(letter->actor, TRUE);
++#endif
+         CellActor_SetVisible(work->actor, TRUE);
+         (*step)++;
+         break;
+@@ -577,7 +629,11 @@ static u32 PlaceNameFrame_SlideOut(PlaceNameLetter *letter, PlaceNameFrameWork *
+     case PLACE_NAME_LETTER_SLIDE_MOVE:
+         PlaceNameMover_Update(&work->mover);
+         if (PlaceNameMover_IsDone(&work->mover)) {
++#if defined(SDK_PORT_3DS)
++            PlaceNameLetter_SetMaskVisible(letter->actor, 1, FALSE, 0x20);
++#else
+             CellActor_SetVisible(letter->actor, FALSE);
++#endif
+             CellActor_SetVisible(work->actor, FALSE);
+             (*step)++;
+         }
+@@ -591,7 +647,11 @@ static u32 PlaceNameFrame_SlideOut(PlaceNameLetter *letter, PlaceNameFrameWork *
+ }
+ 
+ static u32 PlaceNameFrame_Hide(PlaceNameLetter *letter, PlaceNameFrameWork *work, s32 *step) {
++#if defined(SDK_PORT_3DS)
++    PlaceNameLetter_SetMaskVisible(letter->actor, 1, FALSE, 0x20);
++#else
+     CellActor_SetVisible(letter->actor, FALSE);
++#endif
+     CellActor_SetVisible(work->actor, FALSE);
+     return FALSE;
+ }
+@@ -606,6 +666,11 @@ static void PlaceNameFrame_SetPosition(PlaceNameLetter *letter, PlaceNameFrameWo
+     letterPosition.x += pos->x;
+     letterPosition.y += pos->y;
+     CellActor_SetSurfacePosition(letter->actor, &letterPosition, letter->bgPriority);
++#if defined(SDK_PORT_3DS)
++    if (NitroPort_WideScreenExtra() > 0) {
++        NitroPort_PlaceRibbonSetBot(-1, pos->y);
++    }
++#endif
+     actorPosition.x += pos->x;
+     actorPosition.y += pos->y;
+     CellActor_SetSurfacePosition(work->actor, &actorPosition, letter->bgPriority);
+diff --git a/src/field/menu/menu_talk_message_window.c b/src/field/menu/menu_talk_message_window.c
+index 899c808..5ff5a0a 100644
+--- a/src/field/menu/menu_talk_message_window.c
++++ b/src/field/menu/menu_talk_message_window.c
+@@ -25,6 +25,29 @@
+ #include "nnsys/gfd.h"
+ #include "system/ui/ui_print_system.h"
+ 
++#if defined(SDK_PORT_3DS)
++// The port's wider screen (nitro_port_wide.h): a talk box across the DS's screen has its frame widened to the edges
++extern void NitroPort_WindowAdded(const void *window, int bgLayer, int left, int top, int width, int height);
++extern void NitroPort_WindowRemoved(const void *window);
++extern void NitroPort_WindowFramed(const void *window, int frame);
++extern void NitroPort_SpeechBubbleSet(const void *window, int bgLayer, int winX, int winY,
++                                      int winW, int winH, int tailSide, int notchX0, int notchX1);
++extern void NitroPort_SpeechBubbleSetStyle(const void *window, int bgLayer, int winX, int winY,
++                                           int winW, int winH, int tailSide, int notchX0, int notchX1,
++                                           int style);
++extern void NitroPort_SpeechBubbleUpdateTail(const void *window, int bgLayer, int winX, int winY,
++                                             int winW, int winH, int tailSide, int notchX0, int notchX1,
++                                             int tipX, int tipY, int openNum, int openDen);
++extern void NitroPort_SpeechBubbleUpdateTailEx(const void *window, int bgLayer, int winX, int winY,
++                                               int winW, int winH, int tailSide, int notchX0, int notchX1,
++                                               int tipX, int tipY, int openNum, int openDen,
++                                               int style, int yOff);
++extern void NitroPort_SpeechBubbleClear(const void *window);
++extern int NitroPort_WideScreenExtra(void);
++extern int NitroPort_SpeedComposeEvery(void);
++static struct { s16 tipX; s16 tipY; u8 hasTip; } sSmoothWinTip[32];
++#endif
++
+ #define TALKMSG_WIN_COUNT 32
+ 
+ // The screen's size in characters, which a window and its frame stay within
+@@ -125,6 +148,12 @@ static void TalkMessageWindow_UpdateImmediate(TalkMessageWindowSystem *sys, Talk
+ static void TalkMessageWindow_Draw(TalkMessageWindowSystem *sys, TalkMessageWindow *win);
+ // Draws the tail, and the window's quad scaled by the frame of its opening while it isn't shown
+ static void TalkMessageWindow_DrawPolygons(TalkMessageWindowSystem *sys, TalkMessageWindow *win, BOOL shown);
++#if defined(SDK_PORT_3DS)
++// The 3DS port: the balloon's polygons (its tail, and the balloon itself as it opens) are at the camera's near
++// plane, to sit over the field as the 2D balloon does: drawn at the screen's depth with the 3D slider up, as the
++// 2D is, not standing out of the screen apart from the balloon (NitroPort_Gx3dStereoFlat)
++extern void NitroPort_Gx3dStereoFlat(int on);
++#endif
+ // The screen position of a point of the scene, and the point on the near plane there
+ static void TalkMessageWindow_ProjectTarget(const VecFx32 *world, int *x, int *y, VecFx32 *out);
+ // The point of another window that a tail between them ends at, on the near plane
+@@ -168,7 +197,12 @@ static void TalkMessageWindow_ClearFrame(TalkMessageWindowSystem *sys, BmpWindow
+ // The tails' texture, 8x8 texels of 16 colors, and its palette
+ static u8 TALKMSG_WINDOW_TEX[] = {
+     0x44, 0x44, 0x44, 0x44, 0x34, 0x33, 0x33, 0x33, 0x34, 0x22, 0x22, 0x22, 0x34, 0x12, 0x11, 0x11,
++#if defined(SDK_PORT_3DS)
++    /* Replace stray 0xff dark-gray corner texel with white so fallback 3D opening quads have no gray bar. */
++    0x34, 0x12, 0x11, 0x11, 0x34, 0x12, 0x11, 0x11, 0x34, 0x12, 0x11, 0x11, 0x34, 0x12, 0x11, 0x11,
++#else
+     0x34, 0x12, 0x11, 0x11, 0x34, 0x12, 0x11, 0x11, 0x34, 0x12, 0x11, 0x11, 0x34, 0x12, 0x11, 0xff,
++#endif
+ };
+ 
+ static u8 TALKMSG_WINDOW_PLT[] = {
+@@ -398,6 +432,77 @@ static BOOL TalkMessageWindow_IsShown(TalkMessageWindow *win) {
+     return FALSE;
+ }
+ 
++#if defined(SDK_PORT_3DS)
++static BOOL TalkMessageWindow_IsSmoothWide(const TalkMessageWindow *win) {
++    int x, y, w, h;
++    if (!win || !win->bmpWindow) {
++        return FALSE;
++    }
++    if (win->frameType != TALKMSG_WINDOW_FRAME_NORMAL &&
++        win->frameType != TALKMSG_WINDOW_FRAME_SPIKY &&
++        win->frameType != TALKMSG_WINDOW_FRAME_BUMPY) {
++        return FALSE;
++    }
++    if (NitroPort_WideScreenExtra() <= 0) {
++        return FALSE;
++    }
++    x = BmpWindow_GetPositionX(win->bmpWindow);
++    y = BmpWindow_GetPositionY(win->bmpWindow);
++    w = BmpWindow_GetWidth1(win->bmpWindow);
++    h = BmpWindow_GetHeight2(win->bmpWindow);
++    return x == 1 && w == TALKMSG_WINDOW_SCREEN_WIDTH - 2 &&
++           y > 0 && y + h < TALKMSG_WINDOW_SCREEN_HEIGHT;
++}
++
++static void TalkMessageWindow_ComputeTailNotch(int x, int width, u32 tail, int *outSide, int *outX0, int *outX1) {
++    int right = x + width;
++    *outSide = 0;
++    *outX0 = 0;
++    *outX1 = 0;
++    switch (tail) {
++    case TALKMSG_WINDOW_TAIL_TOP:
++        *outSide = 1; *outX0 = 32 + (x + width / 2 - 1) * 8; *outX1 = *outX0 + 16; break;
++    case TALKMSG_WINDOW_TAIL_BOTTOM:
++        *outSide = 2; *outX0 = 32 + (x + width / 2 - 1) * 8; *outX1 = *outX0 + 16; break;
++    case TALKMSG_WINDOW_TAIL_TOP_LEFT:
++        *outSide = 1; *outX0 = 32 + (x + 7) * 8; *outX1 = *outX0 + 16; break;
++    case TALKMSG_WINDOW_TAIL_BOTTOM_LEFT:
++        *outSide = 2; *outX0 = 32 + (x + 7) * 8; *outX1 = *outX0 + 16; break;
++    case TALKMSG_WINDOW_TAIL_TOP_RIGHT:
++        *outSide = 1; *outX0 = 32 + (right - 9) * 8; *outX1 = *outX0 + 16; break;
++    case TALKMSG_WINDOW_TAIL_BOTTOM_RIGHT:
++        *outSide = 2; *outX0 = 32 + (right - 9) * 8; *outX1 = *outX0 + 16; break;
++    default:
++        break;
++    }
++}
++
++static void TalkMessageWindow_SyncSmoothBubble(TalkMessageWindowSystem *sys, TalkMessageWindow *win,
++                                               int openNum, int openDen) {
++    int idx, x, y, width, height, tailSide = 0, notchX0 = 0, notchX1 = 0, yOff = 0;
++    if (!TalkMessageWindow_IsSmoothWide(win)) {
++        return;
++    }
++    idx = (int)(win - sys->windows);
++    if (idx < 0 || idx >= TALKMSG_WIN_COUNT) {
++        return;
++    }
++    x = BmpWindow_GetPositionX(win->bmpWindow);
++    y = BmpWindow_GetPositionY(win->bmpWindow);
++    width = BmpWindow_GetWidth1(win->bmpWindow);
++    height = BmpWindow_GetHeight2(win->bmpWindow);
++    TalkMessageWindow_ComputeTailNotch(x, width, win->poly.tail, &tailSide, &notchX0, &notchX1);
++    if (!sSmoothWinTip[idx].hasTip) {
++        tailSide = 0;
++    }
++    yOff = -GFL_BGSystemGetBGOffsetY(sys->setup.bg);
++    NitroPort_SpeechBubbleUpdateTailEx(win->bmpWindow, sys->setup.bg, x, y, width, height,
++                                       tailSide, notchX0, notchX1,
++                                       sSmoothWinTip[idx].tipX, sSmoothWinTip[idx].tipY,
++                                       openNum, openDen, win->frameType, yOff);
++}
++#endif
++
+ static BmpWindow *TalkMessageWindowSystem_CreateBmpWindow(TalkMessageWindowSystem *sys, u8 x, u8 y, u8 width,
+                                                           u8 height) {
+     BmpWindow *bmpWindow = BmpWindow_CreateDynamic(sys->setup.bg, x, y, width, height, sys->setup.windowPalette, TRUE);
+@@ -464,17 +569,26 @@ static void TalkMessageWindow_UpdateAnimated(TalkMessageWindowSystem *sys, TalkM
+         TalkMessageWindow_UpdatePolygons(sys, win);
+         win->frame = 0;
+         win->state = TALKMSG_WINDOW_STATE_OPENING;
++#if defined(SDK_PORT_3DS)
++        TalkMessageWindow_SyncSmoothBubble(sys, win, 0, TALKMSG_WINDOW_OPEN_FRAMES);
++#endif
+         break;
+     case TALKMSG_WINDOW_STATE_OPENING:
+         TalkMessageWindow_UpdatePolygons(sys, win);
+         if (win->frame < TALKMSG_WINDOW_OPEN_FRAMES) {
+             win->frame++;
++#if defined(SDK_PORT_3DS)
++            TalkMessageWindow_SyncSmoothBubble(sys, win, win->frame, TALKMSG_WINDOW_OPEN_FRAMES);
++#endif
+         } else {
+             u32 wait;
+ 
+             win->state = TALKMSG_WINDOW_STATE_SHOWN;
+             wait = win->wait;
+             TalkMessageWindow_DrawFrameWithTail(sys, win);
++#if defined(SDK_PORT_3DS)
++            TalkMessageWindow_SyncSmoothBubble(sys, win, TALKMSG_WINDOW_OPEN_FRAMES, TALKMSG_WINDOW_OPEN_FRAMES);
++#endif
+             win->stream = PrintStream_Create(win->bmpWindow, win->textX, win->textY, win->stringBuffer, sys->setup.font,
+                                              wait, sys->tcbManager, 0, sys->setup.heapId, 15);
+         }
+@@ -483,6 +597,9 @@ static void TalkMessageWindow_UpdateAnimated(TalkMessageWindowSystem *sys, TalkM
+         if (TalkMessageWindow_UpdatePolygons(sys, win) == TRUE) {
+             TalkMessageWindow_DrawFrameWithTail(sys, win);
+         }
++#if defined(SDK_PORT_3DS)
++        TalkMessageWindow_SyncSmoothBubble(sys, win, TALKMSG_WINDOW_OPEN_FRAMES, TALKMSG_WINDOW_OPEN_FRAMES);
++#endif
+         break;
+     case TALKMSG_WINDOW_STATE_CLOSING:
+         if (win->frame != 0) {
+@@ -543,6 +660,15 @@ static void TalkMessageWindow_DrawPolygons(TalkMessageWindowSystem *sys, TalkMes
+     const TalkMessageWindowPolygon *poly = &win->poly;
+     fx32 scale;
+ 
++#if defined(SDK_PORT_3DS)
++    if (TalkMessageWindow_IsSmoothWide(win)) {
++        return;
++    }
++    if (shown == FALSE && NitroPort_SpeedComposeEvery() > 1) {
++        return;
++    }
++    NitroPort_Gx3dStereoFlat(TRUE);
++#endif
+     G3_PushMtx();
+     G3_Translate(poly->origin.x, poly->origin.y, poly->origin.z);
+     scale = poly->size * win->frame / TALKMSG_WINDOW_OPEN_FRAMES;
+@@ -578,6 +704,9 @@ static void TalkMessageWindow_DrawPolygons(TalkMessageWindowSystem *sys, TalkMes
+         G3_End();
+     }
+     G3_PopMtx(1);
++#if defined(SDK_PORT_3DS)
++    NitroPort_Gx3dStereoFlat(FALSE);
++#endif
+ }
+ 
+ static void TalkMessageWindow_ProjectTarget(const VecFx32 *world, int *x, int *y, VecFx32 *out) {
+@@ -812,6 +941,21 @@ static BOOL TalkMessageWindow_UpdatePolygons(TalkMessageWindowSystem *sys, TalkM
+         TalkMessageWindow_GetWindowAnchor(win, &sys->windows[win->anchorWindow], &x, &y, &tip);
+     }
+     tail = TalkMessageWindow_CalculationTailBase(win, x, y, &start, &end);
++#if defined(SDK_PORT_3DS)
++    {
++        int idx = (int)(win - sys->windows);
++        if (idx >= 0 && idx < TALKMSG_WIN_COUNT) {
++            int tx = 32 + x, ty = y;
++            if (tx < -40) tx = -40;
++            if (tx > 360) tx = 360;
++            if (ty < -40) ty = -40;
++            if (ty > 232) ty = 232;
++            sSmoothWinTip[idx].tipX = (s16)tx;
++            sSmoothWinTip[idx].tipY = (s16)ty;
++            sSmoothWinTip[idx].hasTip = (tail != TALKMSG_WINDOW_TAIL_NONE) ? 1 : 0;
++        }
++    }
++#endif
+     TalkMessageWindow_GetNearPlaneCorners(win, &topLeft, &topRight, &bottomLeft, &bottomRight);
+     TalkMessageWindow_SetPolygons(sys, win, &tip, &start, &end, &topLeft, &topRight, &bottomLeft, &bottomRight);
+     if (win->poly.tail != tail) {
+@@ -939,6 +1083,35 @@ static void TalkMessageWindow_DrawNormalFrame(TalkMessageWindowSystem *sys, BmpW
+     if (bottom == TALKMSG_WINDOW_SCREEN_HEIGHT) {
+         atBottom = 1;
+     }
++#if defined(SDK_PORT_3DS)
++    // A box across the DS's screen within its frame (the talk boxes at the top or the bottom): its frame widened
++    if (x == 1 && width == TALKMSG_WINDOW_SCREEN_WIDTH - 2) {
++        NitroPort_WindowAdded(bmpWindow, bg, x, y, width, height);
++        NitroPort_WindowFramed(bmpWindow, 3);
++        if (atTop == 0 && atBottom == 0 && atLeft == 0 && atRight == 0) {
++            int tailSide = 0, notchX0 = 0, notchX1 = 0;
++            switch (tail) {
++            case TALKMSG_WINDOW_TAIL_TOP:
++                tailSide = 1; notchX0 = 32 + (x + width / 2 - 1) * 8; notchX1 = notchX0 + 16; break;
++            case TALKMSG_WINDOW_TAIL_BOTTOM:
++                tailSide = 2; notchX0 = 32 + (x + width / 2 - 1) * 8; notchX1 = notchX0 + 16; break;
++            case TALKMSG_WINDOW_TAIL_TOP_LEFT:
++                tailSide = 1; notchX0 = 32 + (x + 7) * 8; notchX1 = notchX0 + 16; break;
++            case TALKMSG_WINDOW_TAIL_BOTTOM_LEFT:
++                tailSide = 2; notchX0 = 32 + (x + 7) * 8; notchX1 = notchX0 + 16; break;
++            case TALKMSG_WINDOW_TAIL_TOP_RIGHT:
++                tailSide = 1; notchX0 = 32 + (right - 9) * 8; notchX1 = notchX0 + 16; break;
++            case TALKMSG_WINDOW_TAIL_BOTTOM_RIGHT:
++                tailSide = 2; notchX0 = 32 + (right - 9) * 8; notchX1 = notchX0 + 16; break;
++            default:
++                break;
++            }
++            NitroPort_SpeechBubbleSet(bmpWindow, bg, x, y, width, height, tailSide, notchX0, notchX1);
++        } else {
++            NitroPort_SpeechBubbleClear(bmpWindow);
++        }
++    }
++#endif
+     BmpWindow_FlushMap(bmpWindow);
+     if (atTop == 0) {
+         if (atLeft == 0) {
+@@ -1086,6 +1259,22 @@ static void TalkMessageWindow_DrawSpikyFrame(TalkMessageWindowSystem *sys, BmpWi
+     if (bottomEdge == TALKMSG_WINDOW_SCREEN_HEIGHT) {
+         atBottom = 1;
+     }
++#if defined(SDK_PORT_3DS)
++    if (x == 1 && width == TALKMSG_WINDOW_SCREEN_WIDTH - 2 && NitroPort_WideScreenExtra() > 0) {
++        NitroPort_WindowAdded(bmpWindow, bg, (int)x, y, (int)width, (int)height);
++        NitroPort_WindowFramed(bmpWindow, 3);
++        if (atTop == 0 && atBottom == 0 && atLeft == 0 && atRight == 0) {
++            int tailSide = 0, notchX0 = 0, notchX1 = 0;
++            TalkMessageWindow_ComputeTailNotch((int)x, (int)width, tail, &tailSide, &notchX0, &notchX1);
++            NitroPort_SpeechBubbleSetStyle(bmpWindow, bg, (int)x, y, (int)width, (int)height,
++                                           tailSide, notchX0, notchX1, TALKMSG_WINDOW_FRAME_SPIKY);
++        } else {
++            NitroPort_SpeechBubbleClear(bmpWindow);
++        }
++    } else {
++        NitroPort_SpeechBubbleClear(bmpWindow);
++    }
++#endif
+     BmpWindow_FlushMap(bmpWindow);
+     if (atTop == 0) {
+         if (atLeft == 0) {
+@@ -1266,6 +1455,22 @@ static void TalkMessageWindow_DrawBumpyFrame(TalkMessageWindowSystem *sys, BmpWi
+     if (bottomEdge == TALKMSG_WINDOW_SCREEN_HEIGHT) {
+         atBottom = 1;
+     }
++#if defined(SDK_PORT_3DS)
++    if (x == 1 && width == TALKMSG_WINDOW_SCREEN_WIDTH - 2 && NitroPort_WideScreenExtra() > 0) {
++        NitroPort_WindowAdded(bmpWindow, bg, (int)x, y, (int)width, (int)height);
++        NitroPort_WindowFramed(bmpWindow, 3);
++        if (atTop == 0 && atBottom == 0 && atLeft == 0 && atRight == 0) {
++            int tailSide = 0, notchX0 = 0, notchX1 = 0;
++            TalkMessageWindow_ComputeTailNotch((int)x, (int)width, tail, &tailSide, &notchX0, &notchX1);
++            NitroPort_SpeechBubbleSetStyle(bmpWindow, bg, (int)x, y, (int)width, (int)height,
++                                           tailSide, notchX0, notchX1, TALKMSG_WINDOW_FRAME_BUMPY);
++        } else {
++            NitroPort_SpeechBubbleClear(bmpWindow);
++        }
++    } else {
++        NitroPort_SpeechBubbleClear(bmpWindow);
++    }
++#endif
+     BmpWindow_FlushMap(bmpWindow);
+     if (atTop == 0) {
+         if (atLeft == 0) {
+@@ -1443,6 +1648,10 @@ static void TalkMessageWindow_ClearFrame(TalkMessageWindowSystem *sys, BmpWindow
+     atLeft = 0;
+     atRight = 0;
+     bg = sys->setup.bg;
++#if defined(SDK_PORT_3DS)
++    NitroPort_SpeechBubbleClear(bmpWindow);
++    NitroPort_WindowRemoved(bmpWindow);
++#endif
+     BmpWindow_ClearScreen(bmpWindow);
+     if (x == 0) {
+         atLeft = 1;
+diff --git a/src/field/script/script_command_field_actor.c b/src/field/script/script_command_field_actor.c
+index 6e28899..4f3b791 100644
+--- a/src/field/script/script_command_field_actor.c
++++ b/src/field/script/script_command_field_actor.c
+@@ -22,6 +22,14 @@
+ #include "field/rail/rail_field_rail.h"
+ #include "field/script/script.h"
+ #include "field/script/script_command_field_actor.h"
++#if defined(SDK_PORT_3DS)
++#include "field/camera/camera.h"
++#include "field/script/script_wide_margin.h"
++#include "gfl/g3d/g3d_system.h"
++#include "nitro/gx.h"
++#include "nnsys/g3d.h"
++extern void NitroPort_EngineABeside(int *x, int *top);
++#endif
+ #include "gfl/heap/heap.h"
+ #include "nitro/fx.h"
+ #include "system/game/game_data.h"
+@@ -105,7 +113,8 @@ static FieldActor *FindScriptActor(FieldScriptEnv *env, u16 id) {
+     } else if (id == SCRIPT_ACTOR_SELF) {
+         ScriptWork *work = FieldScriptEnv_GetScriptWork(env);
+         // BUG: The script's own actor is never looked up, so the actor returned is garbage
+-#ifdef BUGFIX
++        // (the port takes the fix: on the 3DS that memory access faults)
++#if defined(BUGFIX) || defined(SDK_PORT_3DS)
+         actor = ScriptWork_GetParentActor(work);
+ #endif
+     } else {
+@@ -114,16 +123,358 @@ static FieldActor *FindScriptActor(FieldScriptEnv *env, u16 id) {
+     return actor;
+ }
+ 
++#if defined(SDK_PORT_3DS)
++#define WIDE_MARGIN_TRACK_SLOTS 8
++
++typedef struct {
++    FieldActor *actor;
++    u16 lastMoveCode;
++    u8 lastMoveDir;
++    u8 active;
++} WideMarginExitTrack;
++
++typedef struct {
++    FieldActor *actor;
++    s16 gx;
++    s16 gz;
++    FieldWideMarginZone zone;
++    u8 active;
++} WideMarginSpawnTrack;
++
++typedef struct {
++    FieldActor *actor;
++    FieldActionCommandTCB *task;
++    u16 framesLeft;
++} WideMarginDeferredDelete;
++
++static WideMarginExitTrack sWideExitTracks[WIDE_MARGIN_TRACK_SLOTS];
++static WideMarginSpawnTrack sWideSpawnTracks[WIDE_MARGIN_TRACK_SLOTS];
++static WideMarginDeferredDelete sWideDeferredDelete;
++
++static u16 WideMargin_ResolveScriptArg(u16 raw, void *ctx) {
++    FieldScriptEnv *env = (FieldScriptEnv *)ctx;
++    if (env == NULL) {
++        return raw;
++    }
++    return ScriptWork_ResolveHybridValue(FieldScriptEnv_GetScriptWork(env), FieldScriptEnv_GetGameData(env), raw);
++}
++
++static BOOL WideMargin_IsScreenFadedOpaque(void) {
++    int mb = GX_GetMasterBrightness();
++    return (mb <= -15 || mb >= 15) ? TRUE : FALSE;
++}
++
++static BOOL WideMargin_IsEligibleNpc(FieldScriptEnv *env, u16 id, FieldActor *actor) {
++    FieldActor *player;
++
++    if (actor == NULL || id == 0xff || id == SCRIPT_ACTOR_FOLLOWER) {
++        return FALSE;
++    }
++    player = FindScriptEnvPlayerActor(env);
++    if (actor == player) {
++        return FALSE;
++    }
++    if (GetActorMoveCode(actor) == MOVE_CODE_FOLLOW_PLAYER) {
++        return FALSE;
++    }
++    return TRUE;
++}
++
++static BOOL WideMargin_ProjectWorld(Field *field, const VecFx32 *world, int *outSx, int *outSy) {
++    FieldCamera *cam;
++    G3DCamera *g3dCam;
++
++    if (field == NULL || world == NULL) {
++        return FALSE;
++    }
++    cam = Field_GetCameraSystem(field);
++    if (cam == NULL) {
++        return FALSE;
++    }
++    g3dCam = FieldCamera_GetG3DCamera(cam);
++    if (g3dCam == NULL) {
++        return FALSE;
++    }
++    GFL_G3DCameraFlush(g3dCam);
++    NNS_G3dWorldPosToScrPos(world, outSx, outSy);
++    return TRUE;
++}
++
++static u16 WideMargin_CalcExtraStepsOffscreen(Field *field, const VecFx32 *startWorld, u8 dir,
++                                              int extraX, int extraTop) {
++    s8 dx = 0;
++    s8 dz = 0;
++    u16 step;
++
++    FieldWideMargin_DirDelta(dir, &dx, &dz);
++    if (dx == 0 && dz == 0) {
++        return 0;
++    }
++    for (step = 1; step <= WIDE_MARGIN_MAX_EXTRA; step++) {
++        VecFx32 probe = *startWorld;
++        int sx = 0, sy = 0;
++
++        probe.x += FIELD_GRID_TO_FX32((s32)dx * (s32)step);
++        probe.z += FIELD_GRID_TO_FX32((s32)dz * (s32)step);
++        if (!WideMargin_ProjectWorld(field, &probe, &sx, &sy)) {
++            return 0;
++        }
++        if (FieldWideMargin_ClassifyScreen(sx, sy, extraX, extraTop) == WIDE_MARGIN_OFFSCREEN) {
++            return step;
++        }
++    }
++    return WIDE_MARGIN_MAX_EXTRA;
++}
++
++static void WideMargin_ClearActorTracks(FieldActor *actor) {
++    int i;
++    for (i = 0; i < WIDE_MARGIN_TRACK_SLOTS; i++) {
++        if (sWideExitTracks[i].active && sWideExitTracks[i].actor == actor) {
++            sWideExitTracks[i].active = 0;
++        }
++        if (sWideSpawnTracks[i].active && sWideSpawnTracks[i].actor == actor) {
++            sWideSpawnTracks[i].active = 0;
++        }
++    }
++}
++
++static void WideMargin_RecordExit(FieldActor *actor, u16 moveCode, u8 moveDir) {
++    int i;
++    int slot = -1;
++
++    for (i = 0; i < WIDE_MARGIN_TRACK_SLOTS; i++) {
++        if (sWideExitTracks[i].active && sWideExitTracks[i].actor == actor) {
++            slot = i;
++            break;
++        }
++        if (!sWideExitTracks[i].active && slot < 0) {
++            slot = i;
++        }
++    }
++    if (slot < 0) {
++        slot = 0;
++    }
++    sWideExitTracks[slot].actor = actor;
++    sWideExitTracks[slot].lastMoveCode = moveCode;
++    sWideExitTracks[slot].lastMoveDir = moveDir;
++    sWideExitTracks[slot].active = 1;
++}
++
++static WideMarginExitTrack *WideMargin_FindExit(FieldActor *actor) {
++    int i;
++    for (i = 0; i < WIDE_MARGIN_TRACK_SLOTS; i++) {
++        if (sWideExitTracks[i].active && sWideExitTracks[i].actor == actor) {
++            return &sWideExitTracks[i];
++        }
++    }
++    return NULL;
++}
++
++static void WideMargin_NoteSpawn(FieldScriptEnv *env, u16 id, FieldActor *actor) {
++    ScriptFieldWork *fieldWork;
++    int extraX = 0, extraTop = 0;
++    VecFx32 pos;
++    int sx = 0, sy = 0;
++    FieldWideMarginZone zone;
++    int i, slot = -1;
++
++    NitroPort_EngineABeside(&extraX, &extraTop);
++    if ((extraX <= 0 && extraTop <= 0) || WideMargin_IsScreenFadedOpaque()) {
++        return;
++    }
++    if (!WideMargin_IsEligibleNpc(env, id, actor) || IsActorHidden(actor)) {
++        return;
++    }
++    fieldWork = ScriptWork_GetFieldWork(FieldScriptEnv_GetScriptWork(env));
++    if (fieldWork == NULL || fieldWork->field == NULL) {
++        return;
++    }
++    CopyActorWPosition(actor, &pos);
++    if (!WideMargin_ProjectWorld(fieldWork->field, &pos, &sx, &sy)) {
++        return;
++    }
++    zone = FieldWideMargin_ClassifyScreen(sx, sy, extraX, extraTop);
++    if (zone != WIDE_MARGIN_LEFT && zone != WIDE_MARGIN_RIGHT &&
++        zone != WIDE_MARGIN_TOP && zone != WIDE_MARGIN_BOTTOM) {
++        WideMargin_ClearActorTracks(actor);
++        return;
++    }
++    for (i = 0; i < WIDE_MARGIN_TRACK_SLOTS; i++) {
++        if (sWideSpawnTracks[i].active && sWideSpawnTracks[i].actor == actor) {
++            slot = i;
++            break;
++        }
++        if (!sWideSpawnTracks[i].active && slot < 0) {
++            slot = i;
++        }
++    }
++    if (slot < 0) {
++        slot = 0;
++    }
++    sWideSpawnTracks[slot].actor = actor;
++    sWideSpawnTracks[slot].gx = GetGPositionX(actor);
++    sWideSpawnTracks[slot].gz = GetGPositionZ(actor);
++    sWideSpawnTracks[slot].zone = zone;
++    sWideSpawnTracks[slot].active = 1;
++}
++
++static WideMarginSpawnTrack *WideMargin_FindSpawn(FieldActor *actor) {
++    int i;
++    for (i = 0; i < WIDE_MARGIN_TRACK_SLOTS; i++) {
++        if (sWideSpawnTracks[i].active && sWideSpawnTracks[i].actor == actor) {
++            return &sWideSpawnTracks[i];
++        }
++    }
++    return NULL;
++}
++
++/*
++ * Inspect and optionally rewrite an actor's action command queue for widescreen:
++ *  - Pattern B: freshly spawned in the wide margin & walking inward -> shift
++ *    starting grid position outward off the 5:3 edge and extend first inward move.
++ *  - Pattern A: walking outward into the wide margin & followed by hide/delete/
++ *    reposition -> extend final outward move cleanly off the 5:3 edge.
++ * Returns a heap-allocated ACTION_COMMAND_END_KEEP queue if rewritten, else NULL.
++ */
++static const u32 *WideMargin_MaybeRewriteQueue(VM *vm, FieldScriptEnv *env, u16 rawId, u16 resolvedId,
++                                               FieldActor *actor, const u32 *queue) {
++    int extraX = 0, extraTop = 0;
++    ScriptFieldWork *fieldWork;
++    FieldWideQueueSummary summary;
++    VecFx32 startPos;
++    VecFx32 endPos;
++    int sx = 0, sy = 0;
++    FieldWideMarginZone endZone;
++    WideMarginSpawnTrack *spawnTrack;
++
++    NitroPort_EngineABeside(&extraX, &extraTop);
++    if ((extraX <= 0 && extraTop <= 0) || !WideMargin_IsEligibleNpc(env, resolvedId, actor)) {
++        return NULL;
++    }
++    fieldWork = ScriptWork_GetFieldWork(FieldScriptEnv_GetScriptWork(env));
++    if (fieldWork == NULL || fieldWork->field == NULL) {
++        return NULL;
++    }
++    FieldWideMargin_AnalyzeQueue(queue, &summary);
++    if (summary.truncated || summary.entryCount == 0) {
++        return NULL;
++    }
++
++    CopyActorWPosition(actor, &startPos);
++
++    /* Pattern B: actor freshly placed in the 5:3 margin and immediately walking inward. */
++    spawnTrack = WideMargin_FindSpawn(actor);
++    if (spawnTrack != NULL) {
++        s16 curX = GetGPositionX(actor);
++        s16 curZ = GetGPositionZ(actor);
++        FieldWideMarginZone spawnZone = spawnTrack->zone;
++        spawnTrack->active = 0;
++        if (curX == spawnTrack->gx && curZ == spawnTrack->gz &&
++            summary.firstMoveIdx >= 0 && summary.firstMoveExtendable &&
++            FieldWideMargin_IsInwardDir(spawnZone, summary.firstMoveDir)) {
++            u8 outDir = FieldWideMargin_OppositeDir(summary.firstMoveDir);
++            u16 extra = WideMargin_CalcExtraStepsOffscreen(fieldWork->field, &startPos, outDir, extraX, extraTop);
++            if (extra > 0) {
++                s8 odx = 0, odz = 0;
++                u32 *rewritten = GFL_HeapAllocate(Field_GetHeapID(fieldWork->field),
++                                                  (u32)(summary.entryCount + 1) * sizeof(u32), TRUE,
++                                                  "scrcmd_fldmmdl.c", 126);
++                if (rewritten != NULL) {
++                    FieldWideMargin_DirDelta(outDir, &odx, &odz);
++                    SetActorGPosition(actor, (s16)(curX + odx * (s16)extra), FieldActor_GetGPositionY(actor),
++                                      (s16)(curZ + odz * (s16)extra), GetActorFaceDirection(actor));
++                    FieldWideMargin_BuildExtendedQueue(queue, &summary, summary.firstMoveIdx, extra, rewritten,
++                                                       (u16)(summary.entryCount + 1));
++                    return rewritten;
++                }
++            }
++        }
++    }
++
++    /* Pattern A: actor walking outward into the 5:3 margin before hide/delete/reposition. */
++    if (summary.lastMoveIdx < 0 || !summary.lastMoveExtendable) {
++        return NULL;
++    }
++    endPos = startPos;
++    endPos.x += FIELD_GRID_TO_FX32(summary.totalDx);
++    endPos.z += FIELD_GRID_TO_FX32(summary.totalDz);
++    if (!WideMargin_ProjectWorld(fieldWork->field, &endPos, &sx, &sy)) {
++        return NULL;
++    }
++    endZone = FieldWideMargin_ClassifyScreen(sx, sy, extraX, extraTop);
++    if (!FieldWideMargin_IsOutwardDir(endZone, summary.lastMoveDir)) {
++        return NULL;
++    }
++
++    /* Always record outward margin exit for Layer 2 ActorDelete safety-net fallback. */
++    WideMargin_RecordExit(actor, summary.lastMoveCode, summary.lastMoveDir);
++
++    if (!summary.endsWithHide &&
++        !FieldWideMargin_LookaheadWillRemove(vm->pc, NULL, rawId, resolvedId, summary.lastMoveDir,
++                                             WideMargin_ResolveScriptArg, env)) {
++        return NULL;
++    }
++
++    {
++        u16 extra = WideMargin_CalcExtraStepsOffscreen(fieldWork->field, &endPos, summary.lastMoveDir,
++                                                       extraX, extraTop);
++        if (extra > 0) {
++            u32 *rewritten = GFL_HeapAllocate(Field_GetHeapID(fieldWork->field),
++                                              (u32)(summary.entryCount + 1) * sizeof(u32), TRUE,
++                                              "scrcmd_fldmmdl.c", 126);
++            if (rewritten != NULL) {
++                FieldWideMargin_BuildExtendedQueue(queue, &summary, summary.lastMoveIdx, extra, rewritten,
++                                                   (u16)(summary.entryCount + 1));
++                return rewritten;
++            }
++        }
++    }
++    return NULL;
++}
++
++static BOOL ScriptNative_WideDeferredDelete(VM *vm, void *data) {
++    (void)vm;
++    (void)data;
++    if (sWideDeferredDelete.task != NULL) {
++        if (FieldActionCommandTCB_CheckEnded(sWideDeferredDelete.task) == TRUE ||
++            sWideDeferredDelete.framesLeft == 0) {
++            FieldActionCommandTCB_Remove(sWideDeferredDelete.task);
++            sWideDeferredDelete.task = NULL;
++            if (sWideDeferredDelete.actor != NULL) {
++                DeleteActor(sWideDeferredDelete.actor);
++                sWideDeferredDelete.actor = NULL;
++            }
++            return TRUE;
++        }
++        sWideDeferredDelete.framesLeft--;
++        return FALSE;
++    }
++    return TRUE;
++}
++#endif
++
+ BOOL ScriptCommand_FieldActor_ActorCommandExec(VM *vm, FieldScriptEnv *env) {
+     FieldScriptEnv_GetScriptWork(env);
++#if defined(SDK_PORT_3DS)
++    u16 rawId = FieldWideMargin_ReadU16LE(vm->pc);
++#endif
+     u16 id = ScriptReadAny(vm, env);
+     u32 offset = VM_Read32(vm);
+     FieldActor *actor = FindScriptActor(env, id);
++    const u32 *queue = (const u32 *)(vm->pc + offset);
+ 
+     if (actor == NULL) {
+         return FALSE;
+     }
+-    FieldScriptEnv_AddActionCommandTask(env, FieldActionCommandTCB_Create(actor, (const u32 *)(vm->pc + offset)));
++#if defined(SDK_PORT_3DS)
++    {
++        const u32 *rewritten = WideMargin_MaybeRewriteQueue(vm, env, rawId, id, actor, queue);
++        if (rewritten != NULL) {
++            queue = rewritten;
++        }
++    }
++#endif
++    FieldScriptEnv_AddActionCommandTask(env, FieldActionCommandTCB_Create(actor, queue));
+     return FALSE;
+ }
+ 
+@@ -453,6 +804,16 @@ BOOL ScriptCommand_FieldActor_ActorWalkRoute(VM *vm, FieldScriptEnv *env) {
+     route.speed = ScriptReadAny(vm, env);
+     route.axis = ScriptReadAny(vm, env);
+     CreateRouteActionQueue(actionCommand, actor, &route);
++#if defined(SDK_PORT_3DS)
++    {
++        const u32 *rewritten = WideMargin_MaybeRewriteQueue(vm, env, id, id, actor, (const u32 *)actionCommand);
++        if (rewritten != NULL) {
++            GFL_HeapFree(actionCommand);
++            FieldScriptEnv_AddActionCommandTask(env, FieldActionCommandTCB_Create(actor, rewritten));
++            return FALSE;
++        }
++    }
++#endif
+     FieldScriptEnv_AddActionCommandTask(env, FieldActionCommandTCB_Create(actor, (const u32 *)actionCommand));
+     return FALSE;
+ }
+@@ -533,15 +894,55 @@ BOOL ScriptCommand_FieldActor_ActorNew(VM *vm, FieldScriptEnv *env) {
+ 
+     if (actor != NULL) {
+         DisableActorMovement(actor);
++#if defined(SDK_PORT_3DS)
++        WideMargin_NoteSpawn(env, id, actor);
++#endif
+     }
+     return FALSE;
+ }
+ 
+ BOOL ScriptCommand_FieldActor_ActorDelete(VM *vm, FieldScriptEnv *env) {
+     MMSystem *mmSystem = GetScriptEnvActorSystem(env);
+-    FieldActor *actor = FindFieldActor(mmSystem, ScriptReadAny(vm, env));
++    u16 id = ScriptReadAny(vm, env);
++    FieldActor *actor = FindFieldActor(mmSystem, id);
+ 
+     if (actor != NULL) {
++#if defined(SDK_PORT_3DS)
++        WideMarginExitTrack *exitTrack = WideMargin_FindExit(actor);
++        int extraX = 0, extraTop = 0;
++        NitroPort_EngineABeside(&extraX, &extraTop);
++        if (exitTrack != NULL && (extraX > 0 || extraTop > 0) &&
++            !WideMargin_IsScreenFadedOpaque() && !IsActorHidden(actor) &&
++            WideMargin_IsEligibleNpc(env, id, actor) && sWideDeferredDelete.task == NULL) {
++            ScriptFieldWork *fieldWork = ScriptWork_GetFieldWork(FieldScriptEnv_GetScriptWork(env));
++            VecFx32 pos;
++            int sx = 0, sy = 0;
++            CopyActorWPosition(actor, &pos);
++            if (fieldWork != NULL && fieldWork->field != NULL &&
++                WideMargin_ProjectWorld(fieldWork->field, &pos, &sx, &sy)) {
++                FieldWideMarginZone zone = FieldWideMargin_ClassifyScreen(sx, sy, extraX, extraTop);
++                if (FieldWideMargin_IsOutwardDir(zone, exitTrack->lastMoveDir)) {
++                    u16 extra = WideMargin_CalcExtraStepsOffscreen(fieldWork->field, &pos,
++                                                                   exitTrack->lastMoveDir, extraX, extraTop);
++                    if (extra > 0) {
++                        u32 *walkOff = GFL_HeapAllocate(Field_GetHeapID(fieldWork->field), sizeof(u32) * 2, TRUE,
++                                                        "scrcmd_fldmmdl.c", 545);
++                        if (walkOff != NULL) {
++                            walkOff[0] = ACTION_COMMAND(exitTrack->lastMoveCode, extra);
++                            walkOff[1] = ACTION_COMMAND_END_KEEP;
++                            WideMargin_ClearActorTracks(actor);
++                            sWideDeferredDelete.actor = actor;
++                            sWideDeferredDelete.task = FieldActionCommandTCB_Create(actor, walkOff);
++                            sWideDeferredDelete.framesLeft = 120;
++                            VM_SetNativeCallback(vm, ScriptNative_WideDeferredDelete);
++                            return TRUE;
++                        }
++                    }
++                }
++            }
++        }
++        WideMargin_ClearActorTracks(actor);
++#endif
+         DeleteActor(actor);
+     }
+     return FALSE;
+@@ -561,6 +962,9 @@ BOOL ScriptCommand_FieldActor_ActorAdd(VM *vm, FieldScriptEnv *env) {
+ 
+         if (actor != NULL) {
+             DisableActorMovement(actor);
++#if defined(SDK_PORT_3DS)
++            WideMargin_NoteSpawn(env, uid, actor);
++#endif
+         }
+     }
+     return FALSE;
+@@ -576,6 +980,9 @@ BOOL ScriptCommand_FieldActor_ActorSetGPosition(VM *vm, FieldScriptEnv *env) {
+ 
+     if (actor != NULL) {
+         SetActorGPosition(actor, x, y, z, dir);
++#if defined(SDK_PORT_3DS)
++        WideMargin_NoteSpawn(env, id, actor);
++#endif
+     }
+     return FALSE;
+ }
+diff --git a/src/field/script/script_command_shop.c b/src/field/script/script_command_shop.c
+index 059f02c..b62e766 100644
+--- a/src/field/script/script_command_shop.c
++++ b/src/field/script/script_command_shop.c
+@@ -55,6 +55,53 @@
+ #include "system/ui/ui_text_speed.h"
+ #include "system/ui/ui_word_set.h"
+ #include "text/script/scrcmd_shop.h"
++#if defined(SDK_PORT_3DS)
++#include "port_wide_layout.h"
++
++/* Browse and amount states reuse BG1 rows 112..143 with different
++ * component boundaries. Never split the list's item/price bitmap there. */
++static const short sShopWideMain[][8] = {
++    WIDE_MOVE(WIDE_BG(1), 0, 144, 0, 88, -32),
++    WIDE_MOVE(WIDE_BG(1), 0, 144, 88, 256, 32),
++    /* List/backplate: currency left, complete item/price bitmap right. */
++    WIDE_MOVE(WIDE_BG(2), 0, 144, 0, 80, -32),
++    WIDE_MOVE(WIDE_BG(2), 0, 144, 80, 256, 32),
++    WIDE_FILL(WIDE_BG(2), 0, 144, 48, 112, 0),
++    /* Description socket stays left; only its plain background extends. */
++    WIDE_MOVE(WIDE_BG(2), 144, 256, 0, 256, -32),
++    WIDE_FILL(WIDE_BG(2), 144, 256, 224, 288, 248),
++    WIDE_MOVE(WIDE_BG(1), 144, 256, 0, 256, -32),
++    /* These two palette banks are owned by ShopUI_CreateCellActors and
++     * ShopUI_LoadItemIconResources, not arbitrary field/weather objects. */
++    { NITRO_WIDE_OBJS_PALETTE, 1, 0, 256, -128, 88, -32, 3 },
++    { NITRO_WIDE_OBJS_PALETTE, 1, 0, 256, 88, 384, 32, 3 },
++};
++static const short sShopWideAmount[][8] = {
++    WIDE_MOVE(WIDE_BG(1), 0, 112, 0, 88, -32),
++    WIDE_MOVE(WIDE_BG(1), 0, 112, 88, 256, 32),
++    WIDE_MOVE(WIDE_BG(1), 112, 144, 0, 136, -32),
++    WIDE_MOVE(WIDE_BG(1), 112, 144, 136, 256, 32),
++    /* List/backplate: currency left, complete item/price bitmap right. */
++    WIDE_MOVE(WIDE_BG(2), 0, 144, 0, 80, -32),
++    WIDE_MOVE(WIDE_BG(2), 0, 144, 80, 256, 32),
++    WIDE_FILL(WIDE_BG(2), 0, 144, 48, 112, 0),
++    /* Description socket stays left; only its plain background extends. */
++    WIDE_MOVE(WIDE_BG(2), 144, 256, 0, 256, -32),
++    WIDE_FILL(WIDE_BG(2), 144, 256, 224, 288, 248),
++    WIDE_MOVE(WIDE_BG(1), 144, 256, 0, 256, -32),
++    /* These two palette banks are owned by ShopUI_CreateCellActors and
++     * ShopUI_LoadItemIconResources, not arbitrary field/weather objects. */
++    { NITRO_WIDE_OBJS_PALETTE, 1, 0, 256, -128, 88, -32, 3 },
++    { NITRO_WIDE_OBJS_PALETTE, 1, 0, 256, 88, 384, 32, 3 },
++};
++static void ShopUI_SetWideQuantity(BOOL quantity) {
++    if (quantity) {
++        WIDE_LAYOUT(WIDE_ENGINE_MAIN, sShopWideAmount);
++    } else {
++        WIDE_LAYOUT(WIDE_ENGINE_MAIN, sShopWideMain);
++    }
++}
++#endif
+ 
+ // The command's shop IDs past the Poké Marts', whose items are in file ID + 6 of ARCID_SHOP_ITEMS. The special marts'
+ // stock grows with a level that KeyDataSave_GetProgress keeps in the key system's data, its value 0 for 0xf7 to 0xfa
+@@ -313,7 +360,7 @@ static void ShopUI_PrintTMBuyMessage(ShopUIWork *work, u32 messageId, u16 item,
+ static void ShopUI_SetupMoveBuyMessage(ShopUIWork *work, u32 messageId, u16 move, u32 price);
+ static u32 ShopUI_ChangeItemAmount(s16 *amount, u16 max, s32 delta);
+ static u8 ShopUI_UpdateInput(ShopUIWork *work);
+-static void ShopUI_ClearListScreen(u32 index);
++static void ShopUI_ClearListScreen(ShopUIWork *work, u32 index);
+ static void GetMoveTutorShopSortimentBits(GameSystem *gsys, u32 moveIndex, u32 tutor, u8 *learnable);
+ 
+ static const u8 BP_SHOP_ITEM_COUNTS[] = { 42, 18 };
+@@ -985,6 +1032,9 @@ static BOOL ShopUI_Update(GameSystem *gsys, ShopUIWork *work, u32 shopId, u32 su
+         ShopUI_UpdateItemBrowse(work);
+         break;
+     case SHOP_UI_SEQUENCE_SHOW_AMOUNT:
++#if defined(SDK_PORT_3DS)
++        ShopUI_SetWideQuantity(TRUE);
++#endif
+         ShopUI_PrintBagCount(work, work->item);
+         ShopUI_UpdateItemAmountDisplay(work, work->amount, work->price);
+         CellActor_SetVisible(work->actors[3], TRUE);
+@@ -994,7 +1044,10 @@ static BOOL ShopUI_Update(GameSystem *gsys, ShopUIWork *work, u32 shopId, u32 su
+         work->state = ShopUI_UpdateInput(work);
+         break;
+     case SHOP_UI_SEQUENCE_RETURN_TO_LIST:
+-        ShopUI_ClearListScreen(0);
++#if defined(SDK_PORT_3DS)
++        ShopUI_SetWideQuantity(FALSE);
++#endif
++        ShopUI_ClearListScreen(work, 0);
+         BmpWindow_FlushMap(work->windows[2]);
+         BmpWindow_FlushMap(work->windows[5]);
+         GFL_BGSystemQueueScriptLoad(1);
+@@ -1003,7 +1056,10 @@ static BOOL ShopUI_Update(GameSystem *gsys, ShopUIWork *work, u32 shopId, u32 su
+         work->state = SHOP_UI_SEQUENCE_BROWSE;
+         break;
+     case SHOP_UI_SEQUENCE_CONFIRM_ONE:
+-        ShopUI_ClearListScreen(1);
++#if defined(SDK_PORT_3DS)
++        ShopUI_SetWideQuantity(TRUE);
++#endif
++        ShopUI_ClearListScreen(work, 1);
+         BmpWindow_FlushMap(work->windows[2]);
+         CellActor_SetVisible(work->actors[3], FALSE);
+         work->confirmDialog = ShopUI_CreateConfirmDialog(&sConfirmDialogSetup, 1, 9, 0, work->heapId);
+@@ -1013,7 +1069,7 @@ static BOOL ShopUI_Update(GameSystem *gsys, ShopUIWork *work, u32 shopId, u32 su
+         work->state = SHOP_UI_SEQUENCE_WAIT_CONFIRM;
+         break;
+     case SHOP_UI_SEQUENCE_CONFIRM:
+-        ShopUI_ClearListScreen(1);
++        ShopUI_ClearListScreen(work, 1);
+         BmpWindow_FlushMap(work->windows[2]);
+         CellActor_SetVisible(work->actors[3], FALSE);
+         work->confirmDialog = ShopUI_CreateConfirmDialog(&sConfirmDialogSetup, 1, 9, 0, work->heapId);
+@@ -1030,7 +1086,10 @@ static BOOL ShopUI_Update(GameSystem *gsys, ShopUIWork *work, u32 shopId, u32 su
+             } else {
+                 work->state = SHOP_UI_SEQUENCE_BUY_ITEM;
+             }
+-            ShopUI_ClearListScreen(1);
++#if defined(SDK_PORT_3DS)
++            ShopUI_SetWideQuantity(FALSE);
++#endif
++            ShopUI_ClearListScreen(work, 1);
+             BmpMenuList_Redraw(work->list);
+             BmpWindow_FlushMap(work->windows[2]);
+             GFL_BGSystemQueueScriptLoad(1);
+@@ -1264,9 +1323,15 @@ static void ShopUI_LoadG2D(ShopUIWork *work) {
+     LoadSystemMessageBox(1, 228, 9, 0, work->heapId);
+     GFL_BGSystemClearScript(1);
+     GFL_BGSystemSetBGPriority(2, 1);
++#if defined(SDK_PORT_3DS)
++    WIDE_LAYOUT(WIDE_ENGINE_MAIN, sShopWideMain);
++#endif
+ }
+ 
+ static void ShopUI_FreeBG(ShopUIWork *work) {
++#if defined(SDK_PORT_3DS)
++    WIDE_LAYOUT_NONE(WIDE_ENGINE_MAIN);
++#endif
+     GFL_BGSystemClearScript(1);
+     GFL_BGSystemClearScript(2);
+     GFL_BGSystemSetBGPriority(2, 0);
+@@ -1450,6 +1515,20 @@ static void ShopUI_PrintBagCount(ShopUIWork *work, u16 item) {
+     GFL_StringBufFree(format);
+ }
+ 
++#if defined(SDK_PORT_3DS)
++static void ShopUI_PrintWideDescription(ShopUIWork *work, const StringBuf *stringBuffer) {
++    s16 wideX = (work->listMode == SHOP_LIST_MOVES) ? 8 : 40;
++    u16 wideW = (work->listMode == SHOP_LIST_MOVES) ? 304 : 272;
++    GFLBitmap *wide = BmpWindow_StartWideSurface(work->windows[5], wideX, wideW, 48, 0);
++
++    if (wide != NULL && stringBuffer != NULL) {
++        StringBuf *wrapped = PrintSystem_WrapWideText(stringBuffer, work->font, wideW - 2u, work->heapId);
++        GFL_TextRendererDrawToBitmapEx(wide, 0, 0, wrapped, work->font, PRINT_COLOR(15, 2, 0));
++        GFL_StringBufFree(wrapped);
++    }
++}
++#endif
++
+ // The description of the item or move at the cursor
+ static void ShopUI_PrintDescription(ShopUIWork *work, u16 item) {
+     GFLBitmap *bitmap = BmpWindow_GetBitmap(work->windows[5]);
+@@ -1464,8 +1543,16 @@ static void ShopUI_PrintDescription(ShopUIWork *work, u16 item) {
+             stringBuffer = GFL_MessageDataLoadStringBufferNew(work->itemInfoMessageData, item);
+         }
+         GFL_TextRendererDrawToBitmapEx(bitmap, 0, 0, stringBuffer, work->font, PRINT_COLOR(15, 2, 0));
++#if defined(SDK_PORT_3DS)
++        ShopUI_PrintWideDescription(work, stringBuffer);
++#endif
+         GFL_StringBufFree(stringBuffer);
+     }
++#if defined(SDK_PORT_3DS)
++    else {
++        ShopUI_PrintWideDescription(work, NULL);
++    }
++#endif
+     BmpWindow_TransferNow(work->windows[5]);
+ }
+ 
+@@ -1775,7 +1862,18 @@ static u8 ShopUI_UpdateInput(ShopUIWork *work) {
+     return SHOP_UI_SEQUENCE_CHOOSE_AMOUNT;
+ }
+ 
+-static void ShopUI_ClearListScreen(u32 index) {
++static void ShopUI_ClearListScreen(ShopUIWork *work, u32 index) {
++#if defined(SDK_PORT_3DS)
++    /* Both rectangles erase the quantity frames. Only the full rectangle
++     * also erases the message: retire its presentation surface together
++     * with the tilemap, before the item description is restored there. */
++    NitroPort_WindowFramed(work->windows[3], 0);
++    NitroPort_WindowFramed(work->windows[4], 0);
++    if (index == 0) {
++        NitroPort_WindowFramed(work->windows[6], 0);
++        NitroPort_WindowIndicator(work->windows[6], FALSE);
++    }
++#endif
+     GFL_BGSystemFillScriptArea(1, 0, sListRects[index].x, sListRects[index].y, sListRects[index].width,
+                                sListRects[index].height, 0);
+ }
+diff --git a/src/field/script/script_trainer_script.c b/src/field/script/script_trainer_script.c
+index 6b50630..a0bfe25 100644
+--- a/src/field/script/script_trainer_script.c
++++ b/src/field/script/script_trainer_script.c
+@@ -6,8 +6,9 @@
+ #include "system/game/game_event_work.h"
+ 
+ // The Trainers whose battles resetRebattleTrainers resets, by Trainer ID less 0x5f0
+-const int REBATTLE_TRAINER_COUNT = 12;
+-static const u16 sRebattleTrainers[REBATTLE_TRAINER_COUNT] = { 0x5f,  0x60,  0xb7,  0xb8,  0xb9,  0xba,
++enum { REBATTLE_TRAINER_COUNT_VALUE = 12 };
++const int REBATTLE_TRAINER_COUNT = REBATTLE_TRAINER_COUNT_VALUE;
++static const u16 sRebattleTrainers[REBATTLE_TRAINER_COUNT_VALUE] = { 0x5f,  0x60,  0xb7,  0xb8,  0xb9,  0xba,
+                                                                0x128, 0x12b, 0x12e, 0x12f, 0x14d, 0x2f0 };
+ 
+ void SetupTrainerClashSlot(GameEvent *event, int index, const TrainerClashData *data) {
+diff --git a/src/field/weather/weather_3d_bg.c b/src/field/weather/weather_3d_bg.c
+index e0ad708..a95a6ab 100644
+--- a/src/field/weather/weather_3d_bg.c
++++ b/src/field/weather/weather_3d_bg.c
+@@ -173,14 +173,26 @@ static u8 Field3DBG_IsTextureLoaded(Field3DBgTex *tex) {
+     return tex->loaded;
+ }
+ 
++#if defined(SDK_PORT_3DS)
++extern int NitroPort_WideScreenExtra(void);
++#endif
++
+ static void Field3DBG_CalculationQuadGeometry(Field3DBgQuad *quad, const Field3DBg *bg, Field3DBgTex *tex,
+                                               const MtxFx44 *proj) {
+     MtxFx33 scaling;
+     fx32 u;
+     fx32 v;
++#if defined(SDK_PORT_3DS)
++    int wideExtra = NitroPort_WideScreenExtra();
++#endif
+ 
+     quad->halfHeight = FX_Div(bg->distance, proj->m[1][1]);
+     quad->halfWidth = FX_Div(bg->distance, proj->m[0][0]);
++#if defined(SDK_PORT_3DS)
++    if (wideExtra > 0) {
++        quad->halfWidth = (fx32)(((s64)quad->halfWidth * (256 + 2 * wideExtra) + 128) / 256);
++    }
++#endif
+     quad->depth = bg->distance;
+     if (quad->halfHeight > quad->halfWidth) {
+         if (quad->halfHeight > quad->depth) {
+@@ -198,8 +210,16 @@ static void Field3DBG_CalculationQuadGeometry(Field3DBgQuad *quad, const Field3D
+     quad->depth = FX_Div(quad->depth, quad->scale);
+     u = bg->texX << FX32_SHIFT;
+     v = bg->texY << FX32_SHIFT;
+-    quad->texU0 = u;
+-    quad->texU1 = u + (bg->width << FX32_SHIFT);
++#if defined(SDK_PORT_3DS)
++    if (wideExtra > 0) {
++        quad->texU0 = u - (wideExtra << FX32_SHIFT);
++        quad->texU1 = u + ((bg->width + wideExtra) << FX32_SHIFT);
++    } else
++#endif
++    {
++        quad->texU0 = u;
++        quad->texU1 = u + (bg->width << FX32_SHIFT);
++    }
+     quad->texV0 = v;
+     quad->texV1 = v + (bg->height << FX32_SHIFT);
+     MTX_Identity33_(&quad->mtx);

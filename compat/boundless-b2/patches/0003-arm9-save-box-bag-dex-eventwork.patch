@@ -1,0 +1,820 @@
+diff --git a/include/system/save_data/save_data_pokedex.h b/include/system/save_data/save_data_pokedex.h
+index 550f8fe..6d45663 100644
+--- a/include/system/save_data/save_data_pokedex.h
++++ b/include/system/save_data/save_data_pokedex.h
+@@ -33,9 +33,9 @@ struct PokemonDexSave {
+     u32 given : 8;
+     // Which Pokédex the list shows and the detail screen counts, a DEX_* value (PokemonDex_GetMode)
+     u32 mode : 2;
+-    // The species that the Pokédex's list was last on
+-    u32 lastSpecies : 10;
+-    u32 unused422 : 10;
++    // The species that the Pokédex's list was last on (widened 10 -> 11 bits in Boundless)
++    u32 lastSpecies : 11;
++    u32 unused422 : 9;
+     u8 caught[POKEDEX_SPECIES_BYTES];
+     // A list of POKEDEX_SPECIES_BYTES for each kind
+     u8 seen[POKEDEX_KIND_COUNT * POKEDEX_SPECIES_BYTES];
+diff --git a/src/system/save_data/save_data_bag.c b/src/system/save_data/save_data_bag.c
+index e0ea451..25f9ada 100644
+--- a/src/system/save_data/save_data_bag.c
++++ b/src/system/save_data/save_data_bag.c
+@@ -5,6 +5,7 @@
+ #include "gfl/heap/heap.h"
+ #include "pml/pml_item.h"
+ #include "system/save_data/save_data_bag.h"
++#include "bb2_ext_save.h"
+ 
+ // The bag's save block: the five pockets, the items the player moved to the Free Space, and the cursor memory of the
+ // bag and the battle bag. The name is the ROM's string. The functions' names are swan's, except where the header
+@@ -683,6 +684,7 @@ u32 BagSave_GetBlockSize(void) {
+ 
+ void BagSave_Init(BagSave *bag) {
+     MI_CpuFill8(bag, 0, sizeof(BagSave));
++    bb2_bag_init_ext(bag);
+ }
+ 
+ void BagSave_CopyPocket(BagSave *bag, BagItem *items, u32 pocket, BOOL load) {
+@@ -756,10 +758,18 @@ static u32 BagSave_GetPocketPtr(BagSave *bag, u32 pocket, BagItem **items, u32 *
+         *items = bag->medicine;
+         *max = BAG_MEDICINE_MAX;
+         break;
+-    case BAG_POCKET_TMS_HMS:
+-        *items = bag->tmsHms;
+-        *max = BAG_TMS_HMS_MAX;
++    case BAG_POCKET_TMS_HMS: {
++        Bb2BagItem *virt = NULL;
++        uint32_t vcap = 0;
++        if (bb2_bag_get_tmhm_virtual_pocket(bag, &virt, &vcap)) {
++            *items = (BagItem *)virt;
++            *max = vcap;
++        } else {
++            *items = bag->tmsHms;
++            *max = BAG_TMS_HMS_MAX;
++        }
+         break;
++    }
+     case BAG_POCKET_FREE_SPACE:
+         *items = NULL;
+         *max = BAG_FREE_SPACE_MAX;
+@@ -885,7 +895,13 @@ static BagItem *BagSave_GetItemHandleIfAmount(BagSave *bag, u32 item, u32 count)
+ }
+ 
+ BOOL BagSave_IsItemFreeSpaceBit(BagSave *bag, u16 item) {
+-    return (bag->freeSpace[item >> 5] & (1 << (item % 32))) != 0;
++    if (item <= ITEM_LAST) {
++        return (bag->freeSpace[item >> 5] & (1u << (item % 32))) != 0;
++    }
++    if (item <= BB2_ITEM_LAST) {
++        return bb2_bag_is_ext_free_space(item) ? TRUE : FALSE;
++    }
++    return FALSE;
+ }
+ 
+ BOOL BagSave_IsItemInFreeSpace(BagSave *bag, u16 item) {
+@@ -903,15 +919,22 @@ static void BagSave_MoveBetweenFreeSpace_(BagSave *bag, u16 item, BOOL toFreeSpa
+     s32 index = item >> 5;
+     u32 mask;
+ 
+-    if (item == ITEM_NONE) {
++    if (item == ITEM_NONE || item > BB2_ITEM_LAST) {
++        return;
++    }
++    if (toFreeSpace && BagSave_GetExistingItemPocket(bag, item) == BAG_POCKET_NONE) {
++        return;
++    }
++    if (item > ITEM_LAST) {
++        bb2_bag_set_ext_free_space(item, toFreeSpace != FALSE);
+         return;
+     }
+     if (!toFreeSpace) {
+         mask = 0xffffffff;
+-        mask ^= 1 << (item % 32);
++        mask ^= 1u << (item % 32);
+         bag->freeSpace[index] &= mask;
+-    } else if (BagSave_GetExistingItemPocket(bag, item) != BAG_POCKET_NONE) {
+-        mask = 1;
++    } else {
++        mask = 1u;
+         mask <<= item % 32;
+         bag->freeSpace[index] |= mask;
+     }
+@@ -1026,8 +1049,8 @@ static s32 BagSave_GetFreeSpaceItemCount(BagSave *bag) {
+     int item;
+     s32 count = 0;
+ 
+-    for (item = 0; item <= ITEM_LAST; item++) {
+-        if (item != ITEM_NONE && BagSave_IsItemInFreeSpace(bag, item)) {
++    for (item = 0; item <= (int)BB2_ITEM_LAST; item++) {
++        if (item != ITEM_NONE && BagSave_IsItemInFreeSpace(bag, (u16)item)) {
+             count++;
+         }
+     }
+@@ -1154,34 +1177,14 @@ void sortItemBlocks(BagSave *bag) {
+ }
+ 
+ BagItem *BagSave_GetItemIndexHandle(BagSave *bag, u32 pocket, u16 index) {
+-    BagItem *items;
+-    u32 max;
++    BagItem *items = NULL;
++    u32 max = 0;
+ 
+-    switch (pocket) {
+-    case BAG_POCKET_KEY_ITEMS:
+-        items = bag->keyItems;
+-        max = BAG_KEY_ITEMS_MAX;
+-        break;
+-    case BAG_POCKET_ITEMS:
+-        items = bag->items;
+-        max = BAG_ITEMS_MAX;
+-        break;
+-    case BAG_POCKET_BERRIES:
+-        items = bag->berries;
+-        max = BAG_BERRIES_MAX;
+-        break;
+-    case BAG_POCKET_MEDICINE:
+-        items = bag->medicine;
+-        max = BAG_MEDICINE_MAX;
+-        break;
+-    case BAG_POCKET_TMS_HMS:
+-        items = bag->tmsHms;
+-        max = BAG_TMS_HMS_MAX;
+-        break;
+-    case BAG_POCKET_FREE_SPACE:
++    if (pocket > BAG_POCKET_KEY_ITEMS) {
+         return NULL;
+     }
+-    if (index >= max) {
++    BagSave_GetPocketPtr(bag, pocket, &items, &max);
++    if (items == NULL || index >= max) {
+         return NULL;
+     }
+     return &items[index];
+@@ -1291,7 +1294,13 @@ void BagCursor_SetFreeSpaceFilter(BagCursor *cursor, u32 filter) {
+ 
+ // An item's pocket
+ static u32 PML_ItemGetType(u32 item) {
+-    return sItemPockets[item];
++    if (bb2_item_ext_dense_index(item) >= 0) {
++        return bb2_item_ext_pocket(item);
++    }
++    if (item <= ITEM_LAST) {
++        return sItemPockets[item];
++    }
++    return BAG_POCKET_NONE;
+ }
+ 
+ u32 BagSave_GetActualItemPocket(BagSave *bag, u16 item) {
+diff --git a/src/system/save_data/save_data_box.c b/src/system/save_data/save_data_box.c
+index 284d619..c756021 100644
+--- a/src/system/save_data/save_data_box.c
++++ b/src/system/save_data/save_data_box.c
+@@ -11,6 +11,7 @@
+ #include "system/save_data/save_data_box.h"
+ #include "system/save_data/save_data_save_control.h"
+ #include "text/system/box.h"
++#include "bb2_ext_save.h"
+ 
+ // The PC boxes: the main block with the open box, the names, the wallpapers and how many boxes are open, and one
+ // block per box of 30 Pokémon. The name is the ROM's string, and trayNumber, pos, BOX_MAX_TRAY, BOX_MAX_POSITION and
+@@ -74,6 +75,10 @@ static BoxMainSave *BoxSaveAccessor_GetMainSave(BoxSaveAccessor *boxes) {
+     return SaveControl_GetBlockPtr(boxes->save, SAVE_BLOCK_BOX_MAIN);
+ }
+ 
++static Bb2BoxExtraMainSave *BoxSaveAccessor_GetExtraMainSave(BoxSaveAccessor *boxes) {
++    return (Bb2BoxExtraMainSave *)SaveControl_GetBlockPtr(boxes->save, BB2_SAVE_BLOCK_BOX_EXTRA_MAIN);
++}
++
+ BOOL BoxSaveAccessor_InsertPkm(BoxSaveAccessor *boxes, BoxPkm *pkm) {
+     u32 trayNumber;
+     u32 trayCount;
+@@ -91,8 +96,12 @@ BOOL BoxSaveAccessor_InsertPkm(BoxSaveAccessor *boxes, BoxPkm *pkm) {
+         }
+     } while (trayNumber != main->currentTray);
+     // Every open box is full: open more and put it in the first of them
+-    if (trayCount != BOX_MAX_TRAY) {
+-        main->trayCount += BOX_UNLOCK_TRAY;
++    if (trayCount < BB2_BOX_MAX_TRAY) {
++        u32 nextCount = trayCount + BOX_UNLOCK_TRAY;
++        if (nextCount > BB2_BOX_MAX_TRAY) {
++            nextCount = BB2_BOX_MAX_TRAY;
++        }
++        main->trayCount = (u8)nextCount;
+         BoxSaveAccessor_InsertPkmCore(boxes, trayCount, pkm);
+         return TRUE;
+     }
+@@ -172,7 +181,7 @@ void BoxSaveAccessor_ClearPkm(BoxSaveAccessor *boxes, u32 trayNumber, u32 pos) {
+     if (trayNumber == BOXDAT_TRAYNUM_CURRENT) {
+         trayNumber = main->currentTray;
+     }
+-    if (pos < BOX_MAX_POSITION && trayNumber < BOX_MAX_TRAY) {
++    if (pos < BOX_MAX_POSITION && trayNumber < BB2_BOX_MAX_TRAY) {
+         tray = BoxSaveAccessor_GetBox(boxes, trayNumber);
+         PML_PkmInit(&tray->pkm[pos]);
+     }
+@@ -189,8 +198,12 @@ u8 BoxSaveAccessor_GetAvailableBoxCount(BoxSaveAccessor *boxes) {
+ u8 BoxSaveAccessor_UnlockMoreBoxes(BoxSaveAccessor *boxes) {
+     BoxMainSave *main = BoxSaveAccessor_GetMainSave(boxes);
+ 
+-    if (main->trayCount != BOX_MAX_TRAY) {
+-        main->trayCount += BOX_UNLOCK_TRAY;
++    if (main->trayCount < BB2_BOX_MAX_TRAY) {
++        u32 nextCount = main->trayCount + BOX_UNLOCK_TRAY;
++        if (nextCount > BB2_BOX_MAX_TRAY) {
++            nextCount = BB2_BOX_MAX_TRAY;
++        }
++        main->trayCount = (u8)nextCount;
+     }
+     return main->trayCount;
+ }
+@@ -227,10 +240,14 @@ BOOL BoxSaveAccessor_GetNextFreeBoxSlot(BoxSaveAccessor *boxes, int *trayNumber,
+         i = 0;
+     }
+     // Every open box is full: open more
+-    if (trayCount != BOX_MAX_TRAY) {
++    if (trayCount < (int)BB2_BOX_MAX_TRAY) {
++        u32 nextCount = (u32)trayCount + BOX_UNLOCK_TRAY;
++        if (nextCount > BB2_BOX_MAX_TRAY) {
++            nextCount = BB2_BOX_MAX_TRAY;
++        }
+         *trayNumber = trayCount;
+         *pos = 0;
+-        main->trayCount += BOX_UNLOCK_TRAY;
++        main->trayCount = (u8)nextCount;
+         return TRUE;
+     }
+     return FALSE;
+@@ -242,7 +259,7 @@ u32 BoxSaveAccessor_CountEmptySlots(BoxSaveAccessor *boxes) {
+     u32 count = 0;
+     BoxTraySave *tray;
+ 
+-    for (trayNumber = 0; trayNumber < BOX_MAX_TRAY; trayNumber++) {
++    for (trayNumber = 0; trayNumber < (int)BB2_BOX_MAX_TRAY; trayNumber++) {
+         tray = BoxSaveAccessor_GetBox(boxes, trayNumber);
+         for (pos = 0; pos < BOX_MAX_POSITION; pos++) {
+             if (PML_PkmGetParam(&tray->pkm[pos], PKM_PARAM_SPECIES_VALID, NULL) == 0) {
+@@ -262,8 +279,7 @@ u32 countEmptySlotsInBox(BoxSaveAccessor *boxes, u32 trayNumber) {
+     if (trayNumber == BOXDAT_TRAYNUM_CURRENT) {
+         trayNumber = main->currentTray;
+     }
+-    // GFL_ASSERT written out: the game prints the names this code had before, for trayNumber (trayNum)
+-    if (!(trayNumber < BOX_MAX_TRAY)) {
++    if (!(trayNumber < BB2_BOX_MAX_TRAY)) {
+         GFL_DebugAssertFail("", 0, "trayNum < BOX_MAX_TRAY");
+     }
+     count = 0;
+@@ -279,7 +295,7 @@ u32 countEmptySlotsInBox(BoxSaveAccessor *boxes, u32 trayNumber) {
+ void saveLastOpenedBoxIdx(BoxSaveAccessor *boxes, u32 trayNumber) {
+     BoxMainSave *main = BoxSaveAccessor_GetMainSave(boxes);
+ 
+-    if (trayNumber < BOX_MAX_TRAY) {
++    if (trayNumber < BB2_BOX_MAX_TRAY) {
+         main->currentTray = trayNumber;
+     }
+ }
+@@ -290,6 +306,9 @@ u32 getBoxNumberFromIdx(BoxSaveAccessor *boxes, u32 trayNumber) {
+     if (trayNumber < BOX_MAX_TRAY) {
+         return main->wallpapers[trayNumber];
+     }
++    if (trayNumber < BB2_BOX_MAX_TRAY) {
++        return BoxSaveAccessor_GetExtraMainSave(boxes)->wallpapers[trayNumber - BOX_MAX_TRAY];
++    }
+     return 0;
+ }
+ 
+@@ -301,6 +320,8 @@ void BoxSaveAccessor_SetWallpaper(BoxSaveAccessor *boxes, u32 trayNumber, u32 wa
+     }
+     if (trayNumber < BOX_MAX_TRAY) {
+         main->wallpapers[trayNumber] = wallpaper;
++    } else if (trayNumber < BB2_BOX_MAX_TRAY) {
++        BoxSaveAccessor_GetExtraMainSave(boxes)->wallpapers[trayNumber - BOX_MAX_TRAY] = (u8)wallpaper;
+     }
+ }
+ 
+@@ -312,6 +333,8 @@ void loadBoxNameToStringBuffer(BoxSaveAccessor *boxes, u32 trayNumber, StringBuf
+     }
+     if (trayNumber < BOX_MAX_TRAY) {
+         GFL_StringBufLoadString(str, main->names[trayNumber]);
++    } else if (trayNumber < BB2_BOX_MAX_TRAY) {
++        GFL_StringBufLoadString(str, BoxSaveAccessor_GetExtraMainSave(boxes)->names[trayNumber - BOX_MAX_TRAY]);
+     } else {
+         GFL_ASSERT(0);
+     }
+@@ -325,6 +348,9 @@ void getBoxNameFromStringBuffer(BoxSaveAccessor *boxes, u32 trayNumber, StringBu
+     }
+     if (trayNumber < BOX_MAX_TRAY) {
+         GFL_StringBufStoreString(name, main->names[trayNumber], BOX_NAME_LENGTH);
++    } else if (trayNumber < BB2_BOX_MAX_TRAY) {
++        GFL_StringBufStoreString(name, BoxSaveAccessor_GetExtraMainSave(boxes)->names[trayNumber - BOX_MAX_TRAY],
++                                 BOX_NAME_LENGTH);
+     }
+ }
+ 
+@@ -337,7 +363,7 @@ u32 howManyPokesInGeneralAreInBox(BoxSaveAccessor *boxes, u32 trayNumber) {
+     if (trayNumber == BOXDAT_TRAYNUM_CURRENT) {
+         trayNumber = main->currentTray;
+     }
+-    if (trayNumber < BOX_MAX_TRAY) {
++    if (trayNumber < BB2_BOX_MAX_TRAY) {
+         count = 0;
+         tray = BoxSaveAccessor_GetBox(boxes, trayNumber);
+         for (pos = 0; pos < BOX_MAX_POSITION; pos++) {
+@@ -361,7 +387,7 @@ static u32 howManyNormalPokesAreInBox(BoxSaveAccessor *boxes, u32 trayNumber) {
+     if (trayNumber == BOXDAT_TRAYNUM_CURRENT) {
+         trayNumber = main->currentTray;
+     }
+-    if (trayNumber < BOX_MAX_TRAY) {
++    if (trayNumber < BB2_BOX_MAX_TRAY) {
+         count = 0;
+         tray = BoxSaveAccessor_GetBox(boxes, trayNumber);
+         for (pos = 0; pos < BOX_MAX_POSITION; pos++) {
+@@ -380,7 +406,7 @@ u32 howManyTotalPokesAreInBoxes(BoxSaveAccessor *boxes) {
+     u32 count;
+     u32 trayNumber;
+ 
+-    for (trayNumber = 0, count = 0; trayNumber < BOX_MAX_TRAY; trayNumber++) {
++    for (trayNumber = 0, count = 0; trayNumber < BB2_BOX_MAX_TRAY; trayNumber++) {
+         count += howManyPokesInGeneralAreInBox(boxes, trayNumber);
+     }
+     return count;
+@@ -390,7 +416,7 @@ u32 howManyNormalPokesAreInAllBoxes(BoxSaveAccessor *boxes) {
+     u32 count;
+     u32 trayNumber;
+ 
+-    for (trayNumber = 0, count = 0; trayNumber < BOX_MAX_TRAY; trayNumber++) {
++    for (trayNumber = 0, count = 0; trayNumber < BB2_BOX_MAX_TRAY; trayNumber++) {
+         count += howManyNormalPokesAreInBox(boxes, trayNumber);
+     }
+     return count;
+@@ -401,13 +427,9 @@ u32 BoxSaveAccessor_GetPkmParam(BoxSaveAccessor *boxes, u32 trayNumber, u32 pos,
+     BoxTraySave *tray;
+ 
+     // clang-format off
+-    // GFL_ASSERT written out: the game prints the names this code had before, for trayNumber (trayNum)
+-    if (!((trayNumber<BOX_MAX_TRAY)||(trayNumber == BOXDAT_TRAYNUM_CURRENT))) {
++    if (!((trayNumber<BB2_BOX_MAX_TRAY)||(trayNumber == BOXDAT_TRAYNUM_CURRENT))) {
+         GFL_DebugAssertFail("", 0, "(trayNum<BOX_MAX_TRAY)||(trayNum == BOXDAT_TRAYNUM_CURRENT)");
+     }
+-    // clang-format on
+-    // clang-format off
+-    // GFL_ASSERT written out: the game prints the names this code had before, for BOX_MAX_POSITION (BOX_MAX_POS)
+     if (!(pos<BOX_MAX_POSITION)) {
+         GFL_DebugAssertFail("", 0, "pos<BOX_MAX_POS");
+     }
+@@ -424,13 +446,9 @@ BoxPkm *BoxSaveAccessor_GetPkm(BoxSaveAccessor *boxes, u32 trayNumber, u32 pos)
+     BoxTraySave *tray;
+ 
+     // clang-format off
+-    // GFL_ASSERT written out: the game prints the names this code had before, for trayNumber (trayNum)
+-    if (!(((trayNumber<BOX_MAX_TRAY)||(trayNumber == BOXDAT_TRAYNUM_CURRENT)))) {
++    if (!(((trayNumber<BB2_BOX_MAX_TRAY)||(trayNumber == BOXDAT_TRAYNUM_CURRENT)))) {
+         GFL_DebugAssertFail("", 0, "((trayNum<BOX_MAX_TRAY)||(trayNum == BOXDAT_TRAYNUM_CURRENT))");
+     }
+-    // clang-format on
+-    // clang-format off
+-    // GFL_ASSERT written out: the game prints the names this code had before, for BOX_MAX_POSITION (BOX_MAX_POS)
+     if (!((pos<BOX_MAX_POSITION))) {
+         GFL_DebugAssertFail("", 0, "(pos<BOX_MAX_POS)");
+     }
+@@ -496,5 +514,11 @@ u32 getSizeofBox(void) {
+ }
+ 
+ BoxTraySave *BoxSaveAccessor_GetBox(BoxSaveAccessor *boxes, u32 trayNumber) {
+-    return SaveControl_GetBlockPtr(boxes->save, SAVE_BLOCK_BOX_TRAY + trayNumber);
++    if (trayNumber < BOX_MAX_TRAY) {
++        return SaveControl_GetBlockPtr(boxes->save, SAVE_BLOCK_BOX_TRAY + trayNumber);
++    }
++    if (trayNumber < BB2_BOX_MAX_TRAY) {
++        return SaveControl_GetBlockPtr(boxes->save, BB2_SAVE_BLOCK_BOX_EXTRA_START + (trayNumber - BOX_MAX_TRAY));
++    }
++    return SaveControl_GetBlockPtr(boxes->save, SAVE_BLOCK_BOX_TRAY);
+ }
+diff --git a/src/system/save_data/save_data_dream_world.c b/src/system/save_data/save_data_dream_world.c
+index 641684b..4dc49b7 100644
+--- a/src/system/save_data/save_data_dream_world.c
++++ b/src/system/save_data/save_data_dream_world.c
+@@ -2,6 +2,7 @@
+ #include "constants/items.h"
+ #include "gfl/gfl_gf_standard.h"
+ #include "system/save_data/save_data_dream_world.h"
++#include "bb2_ext_save.h"
+ #include "system/save_data/save_data_save_control.h"
+ 
+ // The save block of the Dream World: the Pokémon sent there to sleep, the items and the result it sent back,
+@@ -80,7 +81,7 @@ u16 DreamWorldSave_GetItem(DreamWorldSave *dreamWorld, int index) {
+ #endif
+         return 0;
+     }
+-    if (dreamWorld->items[index] > ITEM_LAST) {
++    if (dreamWorld->items[index] > BB2_ITEM_LAST) {
+         return 0;
+     }
+     return dreamWorld->items[index];
+diff --git a/src/system/save_data/save_data_field_actor.c b/src/system/save_data/save_data_field_actor.c
+index 55ef5df..ae8eced 100644
+--- a/src/system/save_data/save_data_field_actor.c
++++ b/src/system/save_data/save_data_field_actor.c
+@@ -28,7 +28,7 @@ void ActorSave_Save(MMSystem *system, FieldActorSave *save) {
+ 
+     ActorSave_Init(save);
+     while (ActorSave_IterateSaveActor(system, &actor, &index) == TRUE) {
+-        if (!(actor->movementFlags & 0x100000)) {
++        if (!(actor->movementFlags & 0x100000) && (actor->modelId & 0xF000u) != 0xE000u) {
+             ActorSave_SaveActor(actor, entry);
+             entry++;
+         }
+@@ -40,7 +40,7 @@ void ActorSave_Load(MMSystem *system, FieldActorSave *save) {
+     FieldActorSaveEntry *entry = save->actors;
+ 
+     for (i = 0; i < FIELD_ACTOR_SAVE_COUNT; i++) {
+-        if (entry->flags & 1) {
++        if ((entry->flags & 1) && (entry->modelId & 0xF000u) != 0xE000u) {
+             ActorSave_LoadActor(ActorSave_IterateLoadActor(system), entry, system);
+         }
+         entry++;
+@@ -182,7 +182,7 @@ u32 GetIndexOfObjID(u16 objCode) {
+     if (objCode >= 0x1000 && objCode < 0x126c) {
+         return (u16)(objCode - 0x1000 + 0x179);
+     }
+-    if (objCode >= 0x2000 && objCode < 0x200b) {
++    if (objCode >= 0x2000 && objCode < 0x228e) {
+         return (u16)(objCode - 0x2000 + 0x3e5);
+     }
+     return 10;
+diff --git a/src/system/save_data/save_data_pokedex.c b/src/system/save_data/save_data_pokedex.c
+index fed4bf8..7cae607 100644
+--- a/src/system/save_data/save_data_pokedex.c
++++ b/src/system/save_data/save_data_pokedex.c
+@@ -10,6 +10,7 @@
+ #include "system/game/game_data.h"
+ #include "system/save_data/save_data_pokedex.h"
+ #include "system/save_data/save_data_save_control.h"
++#include "bb2_ext_save.h"
+ 
+ // The Pokédex's save block: the species caught, the ones seen by sex, shininess and form, which of them the Pokédex
+ // shows, and the languages of the entries. The ROM has no string for the file, so the name is a guess. The names
+@@ -282,7 +283,8 @@ void PokemonDex_SetNationalObtained(PokemonDexSave *pokedex) {
+ }
+ 
+ BOOL PokemonDex_IsNationalObtained(PokemonDexSave *pokedex) {
+-    return pokedex->nationalObtained;
++    (void)pokedex;
++    return TRUE;
+ }
+ 
+ void PokemonDex_EnableHabitatList(PokemonDexSave *pokedex) {
+@@ -290,7 +292,8 @@ void PokemonDex_EnableHabitatList(PokemonDexSave *pokedex) {
+ }
+ 
+ BOOL PokemonDex_IsHabitatListEnabled(PokemonDexSave *pokedex) {
+-    return pokedex->habitatListEnabled;
++    (void)pokedex;
++    return TRUE;
+ }
+ 
+ void givePlayerPokedex(PokemonDexSave *pokedex) {
+@@ -378,11 +381,101 @@ u16 getNumberOfForms(u16 species) {
+     return 1;
+ }
+ 
++static void bb2_register_ext_form(PokemonDexSave *pokedex, PartyPkm *pkm) {
++    u16 species;
++    u16 maxForms;
++    u32 form;
++    BOOL rare;
++
++    if (PokemonParty_GetParam(pkm, PKM_PARAM_IS_EGG, NULL) == TRUE) {
++        return;
++    }
++    species = PokemonParty_GetParam(pkm, PKM_PARAM_SPECIES, NULL);
++    maxForms = bb2_dex_get_ext_form_count(species);
++    if (maxForms == 0) {
++        return;
++    }
++    form = PokemonParty_GetParam(pkm, PKM_PARAM_FORM, NULL);
++    if (!bb2_dex_is_allowed_ext_form(species, form)) {
++        return;
++    }
++    rare = PokemonParty_IsRare(pkm);
++    if (bb2_dex_ext_get_displayed_form(species) == 0xFFFFu && species <= SPECIES_GENESECT) {
++        bool anySeen = false;
++        for (u32 f = 0; f < maxForms; f++) {
++            if (bb2_dex_ext_has_seen_form(species, f, false) || bb2_dex_ext_has_seen_form(species, f, true)) {
++                anySeen = true;
++                break;
++            }
++        }
++        if (!anySeen) {
++            if (CheckSeen(pokedex, POKEDEX_KIND_MALE, species) || CheckSeen(pokedex, POKEDEX_KIND_FEMALE, species)) {
++                bb2_dex_ext_mark_form_seen(species, maxForms, 0, false);
++            }
++            if (CheckSeen(pokedex, POKEDEX_KIND_RARE_MALE, species) ||
++                CheckSeen(pokedex, POKEDEX_KIND_RARE_FEMALE, species)) {
++                bb2_dex_ext_mark_form_seen(species, maxForms, 0, true);
++            }
++        }
++    }
++    bb2_dex_ext_mark_form_seen(species, maxForms, form, rare != FALSE);
++}
++
++static void bb2_regist_ext_species(PokemonDexSave *pokedex, PartyPkm *pkm, BOOL caught) {
++    u16 species = PokemonParty_GetParam(pkm, PKM_PARAM_SPECIES, NULL);
++    u32 sex = PokemonParty_GetSex(pkm);
++    BOOL rare = PokemonParty_IsRare(pkm);
++    u32 form = PokemonParty_GetParam(pkm, PKM_PARAM_FORM, NULL);
++    u32 seenSec;
++    u32 dispSec;
++
++    (void)pokedex;
++    if (sex == GENDER_FEMALE) {
++        seenSec = rare ? 4u : 2u;
++        dispSec = rare ? 8u : 6u;
++    } else {
++        seenSec = rare ? 3u : 1u;
++        dispSec = rare ? 7u : 5u;
++    }
++    if (!PokemonDex_IsSeen(pokedex, species)) {
++        for (u32 s = 5u; s <= 8u; s++) {
++            bb2_dex_ext_set_bit(species, s, s == dispSec);
++        }
++        if (bb2_dex_get_ext_form_count(species) == 0) {
++            bb2_dex_ext_set_displayed_form(species, (u16)form);
++        }
++    }
++    bb2_dex_ext_set_bit(species, seenSec, true);
++    if (caught) {
++        bb2_dex_ext_set_bit(species, 0u, true);
++    }
++}
++
+ void PokemonDex_GetShownSexRareForm(PokemonDexSave *pokedex, u16 species, u32 *sex, u32 *rare, u32 *form,
+                                     HeapID heapId) {
+     int entry = getIndexNumberOfPkmForm(species);
+     PersonalData *personal;
+ 
++    if (bb2_dex_is_ext_species(species)) {
++        u16 df = bb2_dex_ext_get_displayed_form(species);
++        *form = (df != 0xFFFFu) ? df : 0;
++        *sex = GENDER_MALE;
++        *rare = FALSE;
++        if (bb2_dex_ext_get_bit(species, 5u)) { *sex = GENDER_MALE; *rare = FALSE; }
++        if (bb2_dex_ext_get_bit(species, 6u)) { *sex = GENDER_FEMALE; *rare = FALSE; }
++        if (bb2_dex_ext_get_bit(species, 7u)) { *sex = GENDER_MALE; *rare = TRUE; }
++        if (bb2_dex_ext_get_bit(species, 8u)) { *sex = GENDER_FEMALE; *rare = TRUE; }
++        if (bb2_dex_get_ext_form_count(species) != 0 && df != 0xFFFFu) {
++            *rare = bb2_dex_ext_is_displayed_form_shiny(species) ? TRUE : FALSE;
++        }
++        personal = PML_PersonalLoad(species, *form, heapId);
++        if (PML_PersonalGetParam(personal, PERSONAL_SEX_RATIO) == GENDER_RATIO_GENDERLESS) {
++            *sex = GENDER_UNKNOWN;
++        }
++        PML_PersonalFree(personal);
++        return;
++    }
++
+     if (entry != -1) {
+         int index = getIndexPokemonWithForms(species);
+         u32 i;
+@@ -425,6 +518,13 @@ void PokemonDex_GetShownSexRareForm(PokemonDexSave *pokedex, u16 species, u32 *s
+             *rare = TRUE;
+         }
+     }
++    if (bb2_dex_get_ext_form_count(species) != 0) {
++        u16 df = bb2_dex_ext_get_displayed_form(species);
++        if (df != 0xFFFFu) {
++            *form = df;
++            *rare = bb2_dex_ext_is_displayed_form_shiny(species) ? TRUE : FALSE;
++        }
++    }
+     personal = PML_PersonalLoad(species, *form, heapId);
+     if (PML_PersonalGetParam(personal, PERSONAL_SEX_RATIO) == GENDER_RATIO_GENDERLESS) {
+         *sex = GENDER_UNKNOWN;
+@@ -445,7 +545,13 @@ void addPkmToDex(PokemonDexSave *pokedex, PartyPkm *pkm) {
+         PokemonParty_EncryptPkm(pkm, wasEncrypted);
+         return;
+     }
++    bb2_register_ext_form(pokedex, pkm);
+     species = PokemonParty_GetParam(pkm, PKM_PARAM_SPECIES, NULL);
++    if (bb2_dex_is_ext_species(species)) {
++        bb2_regist_ext_species(pokedex, pkm, TRUE);
++        PokemonParty_EncryptPkm(pkm, wasEncrypted);
++        return;
++    }
+     personality = PokemonParty_GetParam(pkm, PKM_PARAM_PID, NULL);
+     form = PokemonParty_GetParam(pkm, PKM_PARAM_FORM, NULL);
+     language = PokemonParty_GetParam(pkm, PKM_PARAM_REGION, NULL);
+@@ -468,6 +574,9 @@ void addPkmToDex(PokemonDexSave *pokedex, PartyPkm *pkm) {
+ }
+ 
+ BOOL PokemonDex_IsCaught(PokemonDexSave *pokedex, u16 species) {
++    if (bb2_dex_is_ext_species(species)) {
++        return bb2_dex_ext_get_bit(species, 0u) ? TRUE : FALSE;
++    }
+     if (PML_PkmIsBadMonsNumber(species)) {
+         return FALSE;
+     }
+@@ -485,8 +594,8 @@ u16 PokemonDex_GetCaughtNoNational(PokemonDexSave *pokedex) {
+     int count = 0;
+     int i;
+ 
+-    for (i = 1; i <= SPECIES_GENESECT; i++) {
+-        if (PokemonDex_IsCaught(pokedex, i) == TRUE) {
++    for (i = 1; i <= (int)BB2_NATDEX_MAX; i++) {
++        if (PokemonDex_IsCaught(pokedex, bb2_dex_natdex_to_species((u16)i)) == TRUE) {
+             count++;
+         }
+     }
+@@ -526,7 +635,13 @@ void PokemonDex_RegistPkm(PokemonDexSave *pokedex, PartyPkm *pkm) {
+         PokemonParty_EncryptPkm(pkm, wasEncrypted);
+         return;
+     }
++    bb2_register_ext_form(pokedex, pkm);
+     species = PokemonParty_GetParam(pkm, PKM_PARAM_SPECIES, NULL);
++    if (bb2_dex_is_ext_species(species)) {
++        bb2_regist_ext_species(pokedex, pkm, FALSE);
++        PokemonParty_EncryptPkm(pkm, wasEncrypted);
++        return;
++    }
+     personality = PokemonParty_GetParam(pkm, PKM_PARAM_PID, NULL);
+     form = PokemonParty_GetParam(pkm, PKM_PARAM_FORM, NULL);
+     sex = PokemonParty_GetSex(pkm);
+@@ -548,6 +663,14 @@ void PokemonDex_RegistPkm(PokemonDexSave *pokedex, PartyPkm *pkm) {
+ BOOL PokemonDex_IsSeen(PokemonDexSave *pokedex, u16 species) {
+     u32 i;
+ 
++    if (bb2_dex_is_ext_species(species)) {
++        for (i = 1u; i <= 4u; i++) {
++            if (bb2_dex_ext_get_bit(species, i)) {
++                return TRUE;
++            }
++        }
++        return FALSE;
++    }
+     if (PML_PkmIsBadMonsNumber(species)) {
+         return FALSE;
+     }
+@@ -570,8 +693,8 @@ u16 PokemonDex_GetSeenNoNational(PokemonDexSave *pokedex) {
+     int count = 0;
+     int i;
+ 
+-    for (i = 1; i <= SPECIES_GENESECT; i++) {
+-        if (PokemonDex_IsSeen(pokedex, i) == TRUE) {
++    for (i = 1; i <= (int)BB2_NATDEX_MAX; i++) {
++        if (PokemonDex_IsSeen(pokedex, bb2_dex_natdex_to_species((u16)i)) == TRUE) {
+             count++;
+         }
+     }
+@@ -595,9 +718,25 @@ u16 PokemonDex_GetSeenNoUnova(PokemonDexSave *pokedex, HeapID heapId) {
+ BOOL PokemonDex_HasSeenVariant(PokemonDexSave *pokedex, u16 species, u32 sex, BOOL rare, u32 form) {
+     int index;
+ 
++    if (bb2_dex_is_ext_species(species)) {
++        if (bb2_dex_get_ext_form_count(species) != 0) {
++            return bb2_dex_ext_has_seen_form(species, form, rare != FALSE) ? TRUE : FALSE;
++        }
++        if (sex == GENDER_MALE) {
++            return bb2_dex_ext_get_bit(species, rare ? 3u : 1u) ? TRUE : FALSE;
++        }
++        if (sex == GENDER_FEMALE) {
++            return bb2_dex_ext_get_bit(species, rare ? 4u : 2u) ? TRUE : FALSE;
++        }
++        return (bb2_dex_ext_get_bit(species, rare ? 3u : 1u) ||
++                bb2_dex_ext_get_bit(species, rare ? 4u : 2u)) ? TRUE : FALSE;
++    }
+     if (PML_PkmIsBadMonsNumber(species)) {
+         return -1;
+     }
++    if (bb2_dex_get_ext_form_count(species) != 0 && form >= bb2_dex_get_stock_form_count(species)) {
++        return bb2_dex_ext_has_seen_form(species, form, rare != FALSE) ? TRUE : FALSE;
++    }
+     index = getIndexPokemonWithForms(species);
+     if (index != -1) {
+         return CheckBit(pokedex->seenForms + rare * POKEDEX_FORM_BYTES, index + form);
+@@ -662,8 +801,9 @@ static u16 PokemonDex_GetCaughtNoPermissive(PokemonDexSave *pokedex) {
+     int i;
+     u16 count = 0;
+ 
+-    for (i = 1; i <= SPECIES_GENESECT; i++) {
+-        if (PokemonDex_IsCaught(pokedex, i) == TRUE && PML_PkmIsNationalDexExclude(i) == TRUE) {
++    for (i = 1; i <= (int)BB2_NATDEX_MAX; i++) {
++        u16 sp = bb2_dex_natdex_to_species((u16)i);
++        if (PokemonDex_IsCaught(pokedex, sp) == TRUE && PML_PkmIsNationalDexExclude(sp) == TRUE) {
+             count++;
+         }
+     }
+diff --git a/src/system/save_data/save_data_save_control.c b/src/system/save_data/save_data_save_control.c
+index e9e7d74..cc5da8b 100644
+--- a/src/system/save_data/save_data_save_control.c
++++ b/src/system/save_data/save_data_save_control.c
+@@ -10,6 +10,7 @@
+ #include "system/save_data/save_data_musical.h"
+ #include "system/save_data/save_data_outside.h"
+ #include "system/save_data/save_data_save_control.h"
++#include "bb2_ext_save.h"
+ #include "system/save_data/save_data_save_table.h"
+ #include "system/save_data/save_data_trainer_data.h"
+ #include "system/ui/ui_key_info.h"
+@@ -247,9 +248,8 @@ BOOL SaveControl_IsDataAlreadyPresent(SaveControl *save) {
+ }
+ 
+ BOOL SaveControl_IsNewGameOverSave(SaveControl *save) {
+-    if (SaveControl_GetStatus(save) == TRUE && SaveControl_IsDataAlreadyPresent(save) == TRUE) {
+-        return TRUE;
+-    }
++    /* Redux #75: always allow New Game to overwrite an existing save (NDS ARM9 stub). */
++    (void)save;
+     return FALSE;
+ }
+ 
+@@ -272,11 +272,29 @@ void SaveControl_SetGiftsBroken(SaveControl *save, u32 value) {
+ void SaveControl_InitNewGame(SaveControl *save) {
+     save->newGame = TRUE;
+     save->loadNotClean = TRUE;
++    bb2_on_new_game();
+     initSaveBlkCallbacks(save->sv);
+ }
+ 
++static bool bb2_erase_flash_read(uint32_t addr, void *dst, uint32_t len) {
++    return BackupSystem_Read(addr, dst, len) ? true : false;
++}
++
++static bool bb2_erase_flash_write(uint32_t addr, const void *src, uint32_t len) {
++    return BackupSystem_WriteWait(addr, src, len) ? true : false;
++}
++
+ void SaveControl_Erase(SaveControl *save) {
++#if defined(SDK_PORT_3DS)
++    extern void NitroPort_CardBeginBatch(void);
++    extern int NitroPort_CardEndBatch(void);
++    NitroPort_CardBeginBatch();
++#endif
+     SaveData_Erase(save->sv, HEAPID_USER);
++    bb2_on_save_erase(bb2_erase_flash_read, bb2_erase_flash_write);
++#if defined(SDK_PORT_3DS)
++    (void)NitroPort_CardEndBatch();
++#endif
+ }
+ 
+ void SaveControl_GetChangedSize(SaveControl *save, u32 *changed, u32 *total) {
+diff --git a/src/system/save_data/save_data_save_table.c b/src/system/save_data/save_data_save_table.c
+index 2b75356..59ed8f5 100644
+--- a/src/system/save_data/save_data_save_table.c
++++ b/src/system/save_data/save_data_save_table.c
+@@ -49,6 +49,7 @@
+ #include "system/save_data/save_data_trainer_log.h"
+ #include "system/save_data/save_data_unity_tower.h"
+ #include "system/save_data/save_data_unity_tower_floor.h"
++#include "bb2_ext_save.h"
+ 
+ // The tables of the saves' blocks: the main save's, and the one block of each extra save. The file has no code and no
+ // name in the ROM; save_table.c is a guess. That it is a file apart from save_control.c shows in the order of its
+@@ -56,13 +57,13 @@
+ 
+ // Where the saves are on the card, and the magic number in their footers
+ #define SAVE_MAIN_ADDR 0
+-#define SAVE_BACKUP_ADDR 0x26000
+-#define SAVE_SIZE 0x26000
++#define SAVE_BACKUP_ADDR 0xc5000
++#define SAVE_SIZE 0x36300
+ #define SAVE_MAGIC 0x31053527
+ 
+ typedef void (*SaveBlockInit)(void *block);
+ 
+-static const SaveBlockDef SAVEDATA_INIT[SAVE_BLOCK_MAX] = {
++static const SaveBlockDef SAVEDATA_INIT[BB2_SAVE_BLOCK_COUNT] = {
+     { SAVE_BLOCK_BOX_MAIN, BoxMainSave_GetBlockSize, (SaveBlockInit)BoxMainSave_InitBlock },
+     { SAVE_BLOCK_BOX_TRAY + 0, getSizeofBox, initFullBox },
+     { SAVE_BLOCK_BOX_TRAY + 1, getSizeofBox, initFullBox },
+@@ -137,6 +138,23 @@ static const SaveBlockDef SAVEDATA_INIT[SAVE_BLOCK_MAX] = {
+     { SAVE_BLOCK_FUNFEST, FunfestRecords_GetSize, (SaveBlockInit)FunfestRecords_Init },
+     { SAVE_BLOCK_POKESTAR, PokestarSave_GetSize, (SaveBlockInit)PokestarSave_Init },
+     { SAVE_BLOCK_DREAM_RADAR, getDreamRadarSaveSize, (SaveBlockInit)initDreamRadarSave },
++    { 73, getSizeofBox, initFullBox },
++    { 74, getSizeofBox, initFullBox },
++    { 75, getSizeofBox, initFullBox },
++    { 76, getSizeofBox, initFullBox },
++    { 77, getSizeofBox, initFullBox },
++    { 78, getSizeofBox, initFullBox },
++    { 79, getSizeofBox, initFullBox },
++    { 80, getSizeofBox, initFullBox },
++    { 81, getSizeofBox, initFullBox },
++    { 82, getSizeofBox, initFullBox },
++    { 83, getSizeofBox, initFullBox },
++    { 84, getSizeofBox, initFullBox },
++    { 85, getSizeofBox, initFullBox },
++    { 86, getSizeofBox, initFullBox },
++    { 87, getSizeofBox, initFullBox },
++    { 88, getSizeofBox, initFullBox },
++    { 89, bb2_box_extra_main_get_size, bb2_box_extra_main_init },
+ };
+ 
+ // The one block of each extra save
+@@ -197,7 +215,7 @@ static const SaveBlockDef sExtraBlock20[] = {
+ };
+ 
+ const SaveDataParams gSaveBlockData = {
+-    SAVEDATA_INIT, SAVE_BLOCK_MAX, SAVE_MAIN_ADDR, SAVE_BACKUP_ADDR, SAVE_SIZE, SAVE_MAGIC,
++    SAVEDATA_INIT, BB2_SAVE_BLOCK_COUNT, SAVE_MAIN_ADDR, SAVE_BACKUP_ADDR, SAVE_SIZE, SAVE_MAGIC,
+ };
+ 
+ // The extra saves follow the main save's two copies. Only the Hall of Fame has a backup copy

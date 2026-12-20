@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Batch-render all Unova & Johto route, city, and major dungeon 3D maps
-directly from build/bb2_enhanced_redux.nds using scratch/nds_map_render,
+directly from build/nds/bb2_enhanced_redux.nds using scratch/nds_map_render,
 and extract exact pixel-aligned a/1/2/6 POI pins (Trainers, Item Balls,
 Hidden Items, Hidden Grottos, and Route/Dungeon Exits).
 
@@ -24,16 +24,16 @@ from pathlib import Path
 
 GUIDE_DIR = Path(__file__).resolve().parent
 REPO = GUIDE_DIR.parent.parent
-RENDERER = REPO / 'build' / 'nds_map_render'
+RENDERER = REPO / 'build' / 'nds' / 'nds_map_render'
 MAPS_DIR = REPO / 'build' / 'guide_assets' / 'maps'
-ROM_PATH = REPO / 'build' / 'bb2_enhanced_redux.nds'
+ROM_PATH = REPO / 'build' / 'nds' / 'bb2_enhanced_redux.nds'
 
 if str(REPO) not in sys.path:
     sys.path.insert(0, str(REPO))
 
 import ndspy.narc
 import ndspy.rom
-from tools.redux_lib import (
+from tools.redux.redux_lib import (
     BB2Lookup,
     TR3D_CHALLENGE_BOSS_TIDS,
     ZoneHMAnalyzer,

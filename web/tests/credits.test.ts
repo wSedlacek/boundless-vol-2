@@ -14,8 +14,8 @@ const WEB_ROOT = path.resolve(import.meta.dirname, '..');
 const REPO_ROOT = path.resolve(WEB_ROOT, '..');
 
 describe('Credits & Attributions completeness', () => {
-  it('attributes every upstream patch tracked in patches/manifest.json', () => {
-    const manifestPath = path.join(REPO_ROOT, 'patches/manifest.json');
+  it('attributes every upstream patch tracked in patches/nds/manifest.json', () => {
+    const manifestPath = path.join(REPO_ROOT, 'patches/nds/manifest.json');
     const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
     const patchesGroup = CREDIT_GROUPS.find((g) => g.id === 'patches');
 

@@ -3,7 +3,7 @@ Full-Page Upcoming Gift Pokémon Spotlight Specifications for
 Boundless Black 2 Redux Strategy Guide.
 
 All Pokémon stats, abilities, types, level-up moves, evolutions, Megas, and
-TM compatibility are pulled LIVE from build/bb2_enhanced_redux.nds by
+TM compatibility are pulled LIVE from build/nds/bb2_enhanced_redux.nds by
 build_full_guide.py using these chapter placements and tactical write-ups.
 """
 from __future__ import annotations
@@ -640,7 +640,7 @@ CHAPTER_WALKTHROUGHS: dict[str, dict] = {
 # ---------------------------------------------------------------------------
 # Full-Page "Upcoming Gift Pokémon" Spotlight Spreads (Embedded inside Chapters!)
 # Stats, types, abilities, evolutions, Mega forms, level-up moves, and TMs are
-# dynamically compiled from build/bb2_enhanced_redux.nds at guide build time!
+# dynamically compiled from build/nds/bb2_enhanced_redux.nds at guide build time!
 # ---------------------------------------------------------------------------
 CHAPTER_GIFT_PAGES: dict[str, list[dict]] = {
     'ch-1': [

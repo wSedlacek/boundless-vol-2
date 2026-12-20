@@ -18,8 +18,8 @@ Makefile text eol=lf
 web/bun.lockb binary linguist-generated=true
 
 # Generated assets & auto-generated player docs (auto-collapsed in GitHub PR diffs)
-docs/redux/guide_assets.zip binary linguist-generated=true
-docs/redux/rom_ani.bin binary linguist-generated=true
+data/guide/guide_assets.zip binary linguist-generated=true
+data/guide/rom_ani.bin binary linguist-generated=true
 docs/redux/ITEMS_AND_MARTS.md linguist-generated=true
 docs/redux/MILESTONES_AND_BOSSES.md linguist-generated=true
 docs/redux/MOVE_AND_LEARNSET_CHANGES.md linguist-generated=true

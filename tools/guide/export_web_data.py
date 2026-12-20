@@ -4,10 +4,10 @@
 Two modes:
   1. `export_from_builder(payload, ...)` — called directly by `tools/guide/build_full_guide.py`
      during a ROM build to encode WebP maps/sprites/icons, build binary sprite packs & lazy
-     HTML/JSON chunks, write the compact committed ROM snapshot (`docs/redux/guide_assets.zip`),
+     HTML/JSON chunks, write the compact committed ROM snapshot (`data/guide/guide_assets.zip`),
      and populate `web/` directly.
   2. `--unpack` (default CLI mode) — pure Python stdlib (zero Pillow / zero `.nds` ROM needed):
-     unpacks `docs/redux/guide_assets.zip` + `docs/redux/rom_ani.bin` into `web/` in < 0.5s.
+     unpacks `data/guide/guide_assets.zip` + `data/guide/rom_ani.bin` into `web/` in < 0.5s.
      Used by `make guide-pages`, `make web-dev`, and GitHub Actions CI.
 """
 from __future__ import annotations
@@ -27,8 +27,8 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parent.parent.parent
-DEFAULT_SNAPSHOT = REPO / 'docs' / 'redux' / 'guide_assets.zip'
-DEFAULT_ROM_ANI = REPO / 'docs' / 'redux' / 'rom_ani.bin'
+DEFAULT_SNAPSHOT = REPO / 'data' / 'guide' / 'guide_assets.zip'
+DEFAULT_ROM_ANI = REPO / 'data' / 'guide' / 'rom_ani.bin'
 DEFAULT_WEB = REPO / 'web'
 
 PNG_DATA_URI_RE = re.compile(r'data:image/png;base64,([A-Za-z0-9+/=]+)')
@@ -681,7 +681,7 @@ def split_ref_sections(view_ref_html: str) -> tuple[str, list[dict]]:
 
 
 def _unpack_rom_ani(pub_dir: Path, rom_ani_path: Path) -> list[str]:
-    """Unpack genuine in-game ROM B2ST animations (docs/redux/rom_ani.bin -> web/public/ani/<mkey>.b2a)."""
+    """Unpack genuine in-game ROM B2ST animations (data/guide/rom_ani.bin -> web/public/ani/<mkey>.b2a)."""
     ani_keys: list[str] = []
     ani_dir = pub_dir / 'ani'
     if ani_dir.exists():
@@ -721,7 +721,7 @@ def _unpack_sprite_pack_fallbacks(pub_dir: Path, pack_rel: str, group_to_dir: di
 def _write_snapshot_zip(web_dir: Path, snapshot_zip: Path) -> None:
     """Pack pre-built ROM-derived web assets (WebP maps, binary sprite packs, UI graphics,
     PWA icons, hashed data JSONs, virtualized chunks, and generated metadata and sprite manifest) into one compact
-    deterministic archive (`docs/redux/guide_assets.zip`) so CI & `make web-dev` run without the .nds ROM."""
+    deterministic archive (`data/guide/guide_assets.zip`) so CI & `make web-dev` run without the .nds ROM."""
     pub_dir = web_dir / 'public'
     gen_dir = web_dir / 'src' / 'generated'
     snapshot_zip.parent.mkdir(parents=True, exist_ok=True)
@@ -730,7 +730,7 @@ def _write_snapshot_zip(web_dir: Path, snapshot_zip: Path) -> None:
     # Already-compressed binary/image formats use ZIP_STORED; JSON/CSS use ZIP_DEFLATED level 9
     STORE_EXTS = {'.webp', '.png', '.bin', '.b2a'}
     # Exclude loose mon/shiny/tr/items WebPs (reconstructed in ~100ms from sprites-core.bin + sprites-shiny.bin)
-    # and ani/*.b2a (stored separately in docs/redux/rom_ani.bin)
+    # and ani/*.b2a (stored separately in data/guide/rom_ani.bin)
     INCLUDE_PUB_DIRS = ('maps', 'ui', 'icons', 'data', 'chunks')
 
     with zipfile.ZipFile(tmp_zip, 'w', compression=zipfile.ZIP_DEFLATED, compresslevel=9) as zf:
@@ -764,7 +764,7 @@ def export_from_builder(
     workers: int | None = None,
 ) -> dict:
     """Directly export ROM-extracted dicts & Walkthrough/Reference HTML from `build_full_guide.py`
-    into `web/` AND write the compact committed ROM snapshot `docs/redux/guide_assets.zip`."""
+    into `web/` AND write the compact committed ROM snapshot `data/guide/guide_assets.zip`."""
     t0 = time.monotonic()
     if workers is None:
         workers = min(8, os.cpu_count() or 4)
@@ -1077,7 +1077,7 @@ def unpack_snapshot(
     web_dir: Path = DEFAULT_WEB,
     rom_ani_path: Path = DEFAULT_ROM_ANI,
 ) -> None:
-    """Fast pure-stdlib unpack of `docs/redux/guide_assets.zip` + `docs/redux/rom_ani.bin` into `web/`.
+    """Fast pure-stdlib unpack of `data/guide/guide_assets.zip` + `data/guide/rom_ani.bin` into `web/`.
     Requires ZERO `.nds` ROM and ZERO Pillow — runs in < 0.5s locally and in GitHub Actions CI."""
     t0 = time.monotonic()
     if not snapshot_zip.is_file():
@@ -1139,7 +1139,7 @@ def unpack_snapshot(
     _unpack_sprite_pack_fallbacks(pub_dir, meta['data']['spritesCore'], {'m': 'mon', 't': 'tr', 'i': 'items'})
     _unpack_sprite_pack_fallbacks(pub_dir, meta['data']['spritesShiny'], {'s': 'shiny'})
 
-    # Unpack genuine in-game B2ST animations from docs/redux/rom_ani.bin and sync aniKeys
+    # Unpack genuine in-game B2ST animations from data/guide/rom_ani.bin and sync aniKeys
     ani_keys = _unpack_rom_ani(pub_dir, rom_ani_path)
     if meta.get('aniKeys') != ani_keys:
         meta['aniKeys'] = ani_keys
@@ -1157,7 +1157,7 @@ def sync_pokedex_entries_in_snapshot(
     rom_ani_path: Path = DEFAULT_ROM_ANI,
 ) -> None:
     """Sync curated Pokédex entries (base species, regional/alt forms & all 130 Megas) from
-    `data/redux/pokedex_entries.json` into `docs/redux/guide_assets.zip` and `web/`."""
+    `data/redux/pokedex_entries.json` into `data/guide/guide_assets.zip` and `web/`."""
     dex_json_path = REPO / 'data' / 'redux' / 'pokedex_entries.json'
     cur_data = json.loads(dex_json_path.read_text(encoding='utf-8'))
     cur_sp = cur_data.get('species', {})
@@ -1247,7 +1247,7 @@ def sync_pokedex_entries_in_snapshot(
 
 def main() -> None:
     ap = argparse.ArgumentParser(description='Unpack committed ROM asset snapshot into the Svelte web app.')
-    ap.add_argument('--unpack', action='store_true', default=True, help='Unpack docs/redux/guide_assets.zip into web/ (default)')
+    ap.add_argument('--unpack', action='store_true', default=True, help='Unpack data/guide/guide_assets.zip into web/ (default)')
     ap.add_argument('--sync-pokedex', action='store_true', default=False, help='Sync data/redux/pokedex_entries.json into guide_assets.zip & web/')
     ap.add_argument('--snapshot', type=Path, default=DEFAULT_SNAPSHOT)
     ap.add_argument('--rom-ani', type=Path, default=DEFAULT_ROM_ANI)

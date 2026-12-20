@@ -1,0 +1,389 @@
+#!/usr/bin/env python3
+"""Prepare a disposable pinned game/SDK tree with our imported port and reviewed patches.
+
+The fetched game checkout, input ROMs and repository sources are never rewritten.
+"""
+import hashlib
+import json
+import os
+from pathlib import Path
+import shutil
+import subprocess
+import tarfile
+import tempfile
+
+from bootstrap import ROOT
+from import_ezequiel import execute
+import sys as _sys; _root = str(Path(__file__).resolve().parents[2]); (_root in _sys.path or _sys.path.insert(0, _root))
+from tools.workspace import resolve_upstream_dir
+
+# Current message-ID generation expands JSON-backed text and facility data across res/.
+# Export the complete pinned inputs rather than depending on the older port's ID cache.
+SOURCE_PATHS = ('src', 'include', 'lib', 'config', 'generated', 'tools', 'res')
+CODE_SOURCE_PATHS = ('src', 'include', 'lib', 'config', 'generated', 'tools')
+PATCHES = ('patches/pokebw2/0001-sdk-native-3ds-port.patch',
+           'patches/pokebw2/0002-game-core-runtime-save-and-qol.patch',
+           'patches/pokebw2/0003-wide-layout-header-and-options-menu.patch',
+           'patches/pokebw2/0004-wide-title-intro-and-hd-fmv.patch',
+           'patches/pokebw2/0005-wide-field-menus-dialogue-and-banners.patch',
+           'patches/pokebw2/0006-wide-encounters-transitions-and-cutins.patch',
+           'patches/pokebw2/0007-wide-battle-hud-and-messages.patch',
+           'patches/pokebw2/0008-wide-party-bag-summary-and-box.patch',
+           'patches/pokebw2/0009-wide-pokedex.patch',
+           'patches/pokebw2/0010-wide-trainer-card-map-and-offline-apps.patch',
+           'patches/pokebw2/0011-wide-facilities-demos-and-tournaments.patch',
+           'patches/pokebw2/0012-wide-comm-and-wifi-uis.patch',
+           'patches/pokebw2/0013-ui-themes-b2w2-and-accent.patch',
+           'patches/pokebw2/0014-livesync-and-linkroom.patch',
+           'patches/pokebw2/0015-native-mystery-gift-and-gts.patch',
+           'patches/port/0001-build-and-pak-system.patch',
+           'patches/port/0002-nitro-platform-fs-os-options.patch',
+           'patches/port/0003-nitro-2d-renderer-and-upscaling.patch',
+           'patches/port/0004-nitro-3d-geometry-engine.patch',
+           'patches/port/0005-widescreen-layout-and-wideart.patch',
+           'patches/port/0006-classic-app-pipeline.patch',
+           'patches/port/0007-resident-capture-and-lifecycle.patch',
+           'patches/port/0008-resident-3ds-runtime-and-threading.patch',
+           'patches/port/0009-resident-pica200-compositor-and-3d.patch',
+           'patches/port/0010-wm-internet-tunnel.patch')
+# Platinum's display pipeline (docs/3ds/PIPELINE_PORT.md): where its imports go in the generated tree.
+RESIDENT_PLACES = {'3ds_port/game/resident/nitro/port_speed.c': 'port/nitro/src/port_speed.c',
+                   '3ds_port/game/resident/nitro/nitro_port_speed.h': 'port/nitro/include/nitro_port_speed.h',
+                   '3ds_port/game/resident/nitro/test_speed.c': None}
+
+
+def resident_place(destination):
+    if destination in RESIDENT_PLACES:
+        return RESIDENT_PLACES[destination]
+    return 'port/game/resident/' + Path(destination).name
+
+
+PROJECT_FILES = {'3ds_port/nitro/include/nitro_port_build_policy.h':
+                 'port/nitro/include/nitro_port_build_policy.h',
+                 '3ds_port/nitro/include/nitro_port_fmv.h':
+                 'port/nitro/include/nitro_port_fmv.h',
+                 '3ds_port/nitro/include/nitro_port_livesync.h':
+                 'port/nitro/include/nitro_port_livesync.h',
+                 '3ds_port/nitro/src/platform/livesync_proto.c':
+                 'port/nitro/src/platform/livesync_proto.c',
+                 '3ds_port/nitro/src/platform/livesync_qr.c':
+                 'port/nitro/src/platform/livesync_qr.c',
+                 '3ds_port/nitro/src/platform/livesync_3ds.c':
+                 'port/nitro/src/platform/livesync_3ds.c',
+                 '3ds_port/nitro/include/nitro_port_linkroom.h':
+                 'port/nitro/include/nitro_port_linkroom.h',
+                 '3ds_port/nitro/src/platform/linkroom_proto.c':
+                 'port/nitro/src/platform/linkroom_proto.c',
+                 '3ds_port/nitro/src/platform/linkroom_3ds.c':
+                 'port/nitro/src/platform/linkroom_3ds.c',
+                 '3ds_port/nitro/include/nitro_port_online.h':
+                 'port/nitro/include/nitro_port_online.h',
+                 '3ds_port/nitro/src/platform/online_proto.c':
+                 'port/nitro/src/platform/online_proto.c',
+                 '3ds_port/nitro/src/platform/online_3ds.c':
+                 'port/nitro/src/platform/online_3ds.c',
+                 '3ds_port/nitro/include/nitro_port_otel.h':
+                 'port/nitro/include/nitro_port_otel.h',
+                 '3ds_port/nitro/src/platform/otel_proto.c':
+                 'port/nitro/src/platform/otel_proto.c',
+                 '3ds_port/nitro/src/platform/otel_3ds.c':
+                 'port/nitro/src/platform/otel_3ds.c',
+                 '3ds_port/nitro/third_party/pl_mpeg.h':
+                 'port/nitro/third_party/pl_mpeg.h',
+                 '3ds_port/game/resident/port_fmv.c':
+                 'port/game/resident/port_fmv.c',
+                 'tools/port/replay_clock.h': 'port/game/resident/replay_clock.h'}
+
+
+def apply_patch(source, patch, include=None):
+    # Do not discover/use the containing project's index from this generated tree.
+    env = dict(os.environ, GIT_CEILING_DIRECTORIES=str(source.parent))
+    command = ['git', 'apply', '--whitespace=error',
+               *(['--include=' + include] if include else []), str(patch)]
+    subprocess.run([*command[:2], '--check', *command[2:]], cwd=source, env=env, check=True)
+    subprocess.run(command, cwd=source, env=env, check=True)
+
+
+def load_compat_manifest(compat_name):
+    """Load and validate an isolated compatibility package under compat/<name>/."""
+    if not compat_name or '/' in compat_name or '\\' in compat_name or compat_name in ('.', '..'):
+        raise ValueError(f'Invalid compat package name: {compat_name!r}')
+    compat_root = (ROOT / 'compat' / compat_name).resolve()
+    manifest_path = compat_root / 'manifest.json'
+    if not manifest_path.is_file():
+        raise ValueError(f'Missing compat manifest: {manifest_path}')
+    data = json.loads(manifest_path.read_text(encoding='utf-8'))
+    patches = []
+    for rel in data.get('patches', []):
+        p = (compat_root / rel).resolve()
+        if not p.is_relative_to(compat_root) or not p.is_file():
+            raise ValueError(f'Invalid compat patch path: {rel!r}')
+        patches.append(str(p.relative_to(ROOT)))
+    shared_root = (ROOT / 'shared').resolve()
+    files = {}
+    for entry in data.get('files', []):
+        rel_src = entry['src']
+        if isinstance(rel_src, str) and rel_src.startswith('shared/'):
+            src = (ROOT / rel_src).resolve()
+            if not src.is_relative_to(shared_root) or not src.is_file():
+                raise ValueError(f"Invalid shared compat file path: {rel_src!r}")
+        else:
+            src = (compat_root / rel_src).resolve()
+            if not src.is_relative_to(compat_root) or not src.is_file():
+                raise ValueError(f"Invalid compat file path: {rel_src!r}")
+        dst = entry['dst']
+        if not isinstance(dst, str) or not dst or dst.startswith('/') or '..' in Path(dst).parts:
+            raise ValueError(f'Invalid compat destination path: {dst!r}')
+        files[str(src.relative_to(ROOT))] = dst
+    return {
+        'id': compat_name,
+        'game': data.get('game'),
+        'version': data.get('version'),
+        'manifest_path': str(manifest_path.relative_to(ROOT)),
+        'patches': tuple(patches),
+        'files': files,
+    }
+
+
+def prepare(source, compat=None, *, include_res=True):
+    source = Path(source).resolve()
+    if source.is_symlink() or not source.is_relative_to((ROOT / 'build').resolve()):
+        raise ValueError('Generated sources must live beneath build/')
+    if source.exists() and any(source.iterdir()):
+        raise ValueError('Source destination must be empty; existing work left untouched')
+    lock = json.loads((ROOT / 'upstream.lock').read_text())
+    reference = resolve_upstream_dir('ezequiel')
+    spec = lock['sources']['ezequiel']
+    components = [None, *spec['components']]
+    # Preflight every imported component before writing a generated source tree.
+    for component in components:
+        execute(ROOT, reference, 'check', component)
+    compat_spec = load_compat_manifest(compat) if compat else None
+    source.mkdir(parents=True, exist_ok=True)
+    game = lock['sources']['pokebw2']
+    paths_to_export = SOURCE_PATHS if include_res else CODE_SOURCE_PATHS
+    with tempfile.TemporaryFile() as archive:
+        subprocess.run(['git', '-C', str(resolve_upstream_dir('pokebw2')),
+                        'archive', game['commit'], *paths_to_export], stdout=archive, check=True)
+        archive.seek(0)
+        with tarfile.open(fileobj=archive, mode='r:') as tree:
+            tree.extractall(source, filter='data')
+    for component in components:
+        selected = spec if component is None else spec['components'][component]
+        manifest = json.loads((ROOT / selected['manifest']).read_text())
+        for entry in manifest['files']:
+            destination = source / entry['source']
+            destination.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(ROOT / entry['destination'], destination)
+    resident = lock['sources']['platinum']
+    for entry in json.loads((ROOT / resident['manifest']).read_text())['files']:
+        place = resident_place(entry['destination'])
+        if place is not None:
+            (source / place).parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(ROOT / entry['destination'], source / place)
+    for patch in PATCHES:
+        apply_patch(source, ROOT / patch)
+    for original, destination in PROJECT_FILES.items():
+        target = source / destination
+        target.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(ROOT / original, target)
+    if compat_spec is not None:
+        for patch in compat_spec['patches']:
+            apply_patch(source, ROOT / patch)
+        for original, destination in compat_spec['files'].items():
+            target = source / destination
+            target.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(ROOT / original, target)
+    return lock
+
+
+def _sha256_path(path: Path) -> str:
+    h = hashlib.sha256()
+    with path.open('rb') as f:
+        while True:
+            chunk = f.read(1024 * 1024)
+            if not chunk:
+                break
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def _overlay_file_map(compat_spec: dict | None) -> dict[str, str]:
+    mapping = dict(PROJECT_FILES)
+    if compat_spec is not None:
+        mapping.update(compat_spec['files'])
+    return mapping
+
+
+def _compute_prepare_fingerprints(compat_spec: dict | None) -> tuple[str, str, dict[str, str]]:
+    """Return `(base_fp, files_fp, per_dest_hashes)` for incremental workspace sync."""
+    base_h = hashlib.sha256()
+    base_h.update(b'lock:')
+    base_h.update(_sha256_path(ROOT / 'upstream.lock').encode())
+    for p in PATCHES:
+        base_h.update(p.encode())
+        base_h.update(_sha256_path(ROOT / p).encode())
+    if compat_spec is not None:
+        base_h.update(compat_spec['manifest_path'].encode())
+        base_h.update(_sha256_path(ROOT / compat_spec['manifest_path']).encode())
+        for p in compat_spec['patches']:
+            base_h.update(p.encode())
+            base_h.update(_sha256_path(ROOT / p).encode())
+
+    files_h = hashlib.sha256()
+    per_dest: dict[str, str] = {}
+    for orig, dest in sorted(_overlay_file_map(compat_spec).items(), key=lambda kv: kv[1]):
+        digest = _sha256_path(ROOT / orig)
+        per_dest[dest] = digest
+        files_h.update(dest.encode())
+        files_h.update(digest.encode())
+
+    return base_h.hexdigest(), files_h.hexdigest(), per_dest
+
+
+def _copy_if_changed(src: Path, dst: Path) -> bool:
+    """Write `src` -> `dst` only if bytes differ, preserving `dst` mtime when identical."""
+    data = src.read_bytes()
+    if dst.is_file():
+        try:
+            if dst.read_bytes() == data:
+                return False
+        except OSError:
+            pass
+    dst.parent.mkdir(parents=True, exist_ok=True)
+    dst.write_bytes(data)
+    try:
+        os.chmod(dst, src.stat().st_mode & 0o777)
+    except OSError:
+        pass
+    return True
+
+
+def sync_prepared_tree(workspace: Path, compat: str | None = None, *, clean: bool = False) -> dict:
+    """Prepare or incrementally sync a persistent build workspace under `build/`.
+
+    Preserves `workspace/port/build/` (`.o`, `.d`, `.a`, generated headers) and
+    untouched source file mtimes so GNU Make only recompiles modified `.c` files.
+    """
+    workspace = Path(workspace).resolve()
+    if workspace.is_symlink() or not workspace.is_relative_to((ROOT / 'build').resolve()):
+        raise ValueError('Persistent build workspace must live beneath build/')
+
+    compat_spec = load_compat_manifest(compat) if compat else None
+    base_fp, files_fp, per_dest = _compute_prepare_fingerprints(compat_spec)
+    state_path = workspace / '.prepared-state.json'
+
+    if clean and workspace.exists():
+        shutil.rmtree(workspace)
+
+    prev_state: dict | None = None
+    if state_path.is_file() and (workspace / 'port' / 'game' / 'Makefile').is_file():
+        try:
+            prev_state = json.loads(state_path.read_text(encoding='utf-8'))
+        except (OSError, ValueError):
+            prev_state = None
+
+    # Fast path 0: exact match — zero file I/O
+    if (
+        prev_state is not None
+        and prev_state.get('compat') == compat
+        and prev_state.get('base_fp') == base_fp
+        and prev_state.get('files_fp') == files_fp
+    ):
+        return {'mode': 'up-to-date', 'changed_files': 0}
+
+    # Fast path 1: only overlay C/H files (PROJECT_FILES or compat/src/*) changed!
+    if (
+        prev_state is not None
+        and prev_state.get('compat') == compat
+        and prev_state.get('base_fp') == base_fp
+    ):
+        changed = 0
+        overlay_map = _overlay_file_map(compat_spec)
+        prev_overlay = prev_state.get('overlay_files', {})
+        # Remove deleted overlay files
+        for old_dest in set(prev_overlay) - set(per_dest):
+            old_path = workspace / old_dest
+            if old_path.is_file():
+                old_path.unlink()
+                changed += 1
+        # Copy only changed overlay files (preserving mtimes of untouched ones)
+        for orig, dest in overlay_map.items():
+            if prev_overlay.get(dest) != per_dest[dest] or not (workspace / dest).is_file():
+                if _copy_if_changed(ROOT / orig, workspace / dest):
+                    changed += 1
+        prev_state['files_fp'] = files_fp
+        prev_state['overlay_files'] = per_dest
+        state_path.write_text(json.dumps(prev_state, indent=2) + '\n', encoding='utf-8')
+        return {'mode': 'overlay-incremental', 'changed_files': changed}
+
+    # First-time prepare (empty workspace)
+    if prev_state is None:
+        if workspace.exists():
+            shutil.rmtree(workspace)
+        prepare(workspace, compat=compat, include_res=True)
+        tracked = []
+        for top in (*CODE_SOURCE_PATHS, 'port'):
+            sub = workspace / top
+            if not sub.is_dir():
+                continue
+            for p in sub.rglob('*'):
+                if p.is_file() and p.relative_to(workspace).parts[:2] != ('port', 'build'):
+                    tracked.append(str(p.relative_to(workspace)))
+        tracked.sort()
+        state = {
+            'schema': 1,
+            'compat': compat,
+            'pokebw2_commit': json.loads((ROOT / 'upstream.lock').read_text())['sources']['pokebw2']['commit'],
+            'base_fp': base_fp,
+            'files_fp': files_fp,
+            'overlay_files': per_dest,
+            'tracked_files': tracked,
+        }
+        state_path.write_text(json.dumps(state, indent=2) + '\n', encoding='utf-8')
+        return {'mode': 'fresh', 'changed_files': len(tracked)}
+
+    # Incremental patch sync: stage fresh code+port tree (skipping 140k read-only res/ files
+    # unless pokebw2 commit changed!), overwrite ONLY changed bytes, keeping `port/build/` intact!
+    pokebw2_commit = json.loads((ROOT / 'upstream.lock').read_text())['sources']['pokebw2']['commit']
+    need_res = (prev_state.get('pokebw2_commit') != pokebw2_commit) or not (workspace / 'res').is_dir()
+    stage_parent = workspace.parent
+    stage_parent.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(prefix='.stage-sync-', dir=stage_parent) as tmp:
+        stage = Path(tmp)
+        prepare(stage, compat=compat, include_res=need_res)
+        new_tracked: list[str] = []
+        changed = 0
+        scan_dirs = (*SOURCE_PATHS, 'port') if need_res else (*CODE_SOURCE_PATHS, 'port')
+        for top in scan_dirs:
+            sub = stage / top
+            if not sub.is_dir():
+                continue
+            for src in sub.rglob('*'):
+                if not src.is_file():
+                    continue
+                rel = src.relative_to(stage)
+                if rel.parts[:2] == ('port', 'build'):
+                    continue
+                if rel.parts[0] != 'res':
+                    new_tracked.append(str(rel))
+                if _copy_if_changed(src, workspace / rel):
+                    changed += 1
+        old_tracked = set(prev_state.get('tracked_files', []))
+        for removed in old_tracked - set(new_tracked):
+            rm_path = workspace / removed
+            if rm_path.is_file():
+                rm_path.unlink()
+                changed += 1
+
+    state = {
+        'schema': 1,
+        'compat': compat,
+        'pokebw2_commit': pokebw2_commit,
+        'base_fp': base_fp,
+        'files_fp': files_fp,
+        'overlay_files': per_dest,
+        'tracked_files': sorted(new_tracked),
+    }
+    state_path.write_text(json.dumps(state, indent=2) + '\n', encoding='utf-8')
+    return {'mode': 'patch-incremental', 'changed_files': changed}

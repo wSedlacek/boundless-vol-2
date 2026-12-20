@@ -1,0 +1,396 @@
+diff --git a/src/app/pokedex/pokedex_detail_graphic.c b/src/app/pokedex/pokedex_detail_graphic.c
+index a63d0aa..40fd37a 100644
+--- a/src/app/pokedex/pokedex_detail_graphic.c
++++ b/src/app/pokedex/pokedex_detail_graphic.c
+@@ -12,6 +12,29 @@
+ #include "nitro/fx.h"
+ #include "nitro/gx.h"
+ #include "system/ui/ui_gf_font.h"
++#if defined(SDK_PORT_3DS)
++#include "port_wide_layout.h"
++
++/* Pokédex detail across remaster screens: left margin filled from column 0;
++ * panels and sprites moved +32; 3D model shifted with the upper panel. */
++static const short sPokedexDetailWideMain[][8] = {
++    WIDE_FILL(WIDE_BG(0) | WIDE_BG(1) | WIDE_BG(2) | WIDE_BG(3), 0, 192, -32, 0, 0),
++    WIDE_FILL(WIDE_BG(0) | WIDE_BG(1) | WIDE_BG(2) | WIDE_BG(3), 0, 192, 256, 288, 0),
++    WIDE_MOVE(WIDE_BG(0) | WIDE_BG(1) | WIDE_BG(2) | WIDE_BG(3), 0, 192, 0, 256, 0),
++    WIDE_OBJS(0, 192, -128, 384, 0),
++    WIDE_SHIFT3D(0),
++};
++static const short sPokedexDetailWideSub[][8] = {
++    /* All detail pages share the upper header and tiled BG4 backplate.
++     * Foreign-language info/map/cry cards remain complete, centered components. */
++    WIDE_SHOW(WIDE_BG(0), 0, 512, 0, 256, 0),
++    WIDE_MOVE(WIDE_BG(1), 0, 256, 0, 128, -32),
++    WIDE_MOVE(WIDE_BG(1), 0, 256, 128, 256, 32),
++    WIDE_FILL(WIDE_BG(1), 0, 256, 96, 160, 128),
++    WIDE_MOVE(WIDE_BG(2) | WIDE_BG(3), 0, 512, 0, 256, 0),
++    WIDE_OBJS(0, 192, -128, 384, 0),
++};
++#endif
+ 
+ // The detail screen's BGs, cell actors and 3D system. The 3D system is only created for the pages that use it
+ 
+@@ -153,6 +176,10 @@ PokedexDetailGraphic *PokedexDetailGraphic_Create(u32 layout, HeapID heapId, BOO
+     graphic->g3dCreated = FALSE;
+     PokedexDetailBG_Init(&graphic->bg, heapId);
+     PokedexDetailCellActor_Init(&graphic->cellActor, &sVRAMConfig, heapId);
++#if defined(SDK_PORT_3DS)
++    WIDE_LAYOUT(WIDE_ENGINE_MAIN, sPokedexDetailWideMain);
++    WIDE_LAYOUT(WIDE_ENGINE_SUB, sPokedexDetailWideSub);
++#endif
+     if (with3D) {
+         PokedexDetailGraphic_Create3D(graphic, heapId);
+     }
+@@ -161,6 +188,10 @@ PokedexDetailGraphic *PokedexDetailGraphic_Create(u32 layout, HeapID heapId, BOO
+ }
+ 
+ void PokedexDetailGraphic_Free(PokedexDetailGraphic *graphic) {
++#if defined(SDK_PORT_3DS)
++    WIDE_LAYOUT_NONE(WIDE_ENGINE_MAIN);
++    WIDE_LAYOUT_NONE(WIDE_ENGINE_SUB);
++#endif
+     GFL_TCBRemove(graphic->vblankTask);
+     PokedexDetailGraphic_Free3D(graphic);
+     PokedexDetailCellActor_Free(&graphic->cellActor);
+diff --git a/src/app/pokedex/pokedex_habitat_graphic.c b/src/app/pokedex/pokedex_habitat_graphic.c
+index 9149db7..0895f5e 100644
+--- a/src/app/pokedex/pokedex_habitat_graphic.c
++++ b/src/app/pokedex/pokedex_habitat_graphic.c
+@@ -34,6 +34,27 @@
+ #include "system/ui/ui_palette_anim.h"
+ #include "system/ui/ui_print_system.h"
+ #include "system/ui/ui_text_speed.h"
++#if defined(SDK_PORT_3DS)
++#include "port_wide_layout.h"
++
++/* Main is the lower interactive list; sub is the upper region-map screen.
++ * The upper header bar (BG1) extends its plain dark span across the full
++ * width while docking the accent bar and area name (BG0) left. The Unova
++ * geographic map (BG2/BG3) and its markers stay intact and centered without
++ * edge extrusion or tiling. */
++static const short sPokedexHabitatWideMain[][8] = {
++    WIDE_MOVE(WIDE_BG(0) | WIDE_BG(1) | WIDE_BG(2) | WIDE_BG(3), 0, 256, 0, 256, 0),
++    WIDE_OBJS(0, 192, -128, 384, 0),
++};
++static const short sPokedexHabitatWideSub[][8] = {
++    WIDE_MOVE(WIDE_BG(0), 0, 256, 0, 256, -32),
++    WIDE_MOVE(WIDE_BG(1), 0, 256, 0, 8, -32),
++    WIDE_MOVE(WIDE_BG(1), 0, 256, 8, 256, 32),
++    WIDE_FILL(WIDE_BG(1), 0, 256, -24, 40, 128),
++    WIDE_MOVE(WIDE_BG(2) | WIDE_BG(3), 0, 256, 0, 256, 0),
++    WIDE_OBJS(0, 192, -128, 384, 0),
++};
++#endif
+ 
+ // What the Pokédex's Habitat List draws. The ROM has no name for this file; pokedex_habitat_graphic.c is a guess after
+ // the graphic files of the other screens. The main screen has the list of an area's Pokémon, with the tabs of the
+@@ -101,6 +122,10 @@ void PokedexHabitatGraphic_Init(PokedexHabitatGraphic *graphic, GameData *gameDa
+     graphic->blinkStopped = FALSE;
+     PokedexHabitatGraphic_SetVRAMBanks();
+     PokedexHabitatGraphic_InitBG();
++#if defined(SDK_PORT_3DS)
++    WIDE_LAYOUT(WIDE_ENGINE_MAIN, sPokedexHabitatWideMain);
++    WIDE_LAYOUT(WIDE_ENGINE_SUB, sPokedexHabitatWideSub);
++#endif
+     PokedexHabitatGraphic_InitObj(graphic);
+     PokedexHabitatGraphic_InitWindows(graphic);
+     PokedexHabitatGraphic_CreateActors(graphic);
+@@ -112,6 +137,10 @@ void PokedexHabitatGraphic_Init(PokedexHabitatGraphic *graphic, GameData *gameDa
+ }
+ 
+ void PokedexHabitatGraphic_Exit(PokedexHabitatGraphic *graphic) {
++#if defined(SDK_PORT_3DS)
++    WIDE_LAYOUT_NONE(WIDE_ENGINE_MAIN);
++    WIDE_LAYOUT_NONE(WIDE_ENGINE_SUB);
++#endif
+     PokedexHabitatGraphic_HideWindows();
+     TownMapData_Free(graphic->townmap);
+     GFL_ArcToolFree(graphic->iconArc);
+diff --git a/src/app/pokedex/pokedex_list_main.c b/src/app/pokedex/pokedex_list_main.c
+index 923bfb8..3709af6 100644
+--- a/src/app/pokedex/pokedex_list_main.c
++++ b/src/app/pokedex/pokedex_list_main.c
+@@ -29,6 +29,32 @@
+ #include "system/ui/ui_print_system.h"
+ #include "system/ui/ui_word_set.h"
+ #include "text/system/pokedex_list.h"
++#if defined(SDK_PORT_3DS)
++#include "port_wide_layout.h"
++
++/* Pokédex list across remaster screens: left margin filled from column 0,
++ * panels and sprites moved +32. Same edge rule as party/bag. */
++static const short sPokedexListWideMain[][8] = {
++    WIDE_FILL(WIDE_BG(0) | WIDE_BG(1) | WIDE_BG(2) | WIDE_BG(3), 0, 192, -32, 0, 0),
++    WIDE_FILL(WIDE_BG(0) | WIDE_BG(1) | WIDE_BG(2) | WIDE_BG(3), 0, 192, 256, 288, 0),
++    WIDE_MOVE(WIDE_BG(0) | WIDE_BG(1) | WIDE_BG(2) | WIDE_BG(3), 0, 192, 0, 256, 0),
++    WIDE_OBJS(0, 192, -128, 384, 0),
++};
++static const short sPokedexListWideSub[][8] = {
++    /* Top title band (rows 0..24): keep full UNOVA/NATIONAL POKEDEX title intact, dock angled corner right. */
++    WIDE_MOVE(WIDE_BG(1), 0, 24, 0, 224, -32),
++    WIDE_MOVE(WIDE_BG(1), 0, 24, 224, 256, 32),
++    WIDE_FILL(WIDE_BG(1), 0, 24, 192, 256, 200),
++    /* SEEN/OBTAINED count bar (rows 24..256): dock SEEN left, OBTAINED right. */
++    WIDE_MOVE(WIDE_BG(1), 24, 256, 0, 128, -32),
++    WIDE_MOVE(WIDE_BG(1), 24, 256, 128, 256, 32),
++    WIDE_FILL(WIDE_BG(1), 24, 256, 96, 160, 124),
++    /* Red grid is artwork, not a solid-color edge column. */
++    WIDE_SHOW(WIDE_BG(3), 0, 256, 0, 256, 0),
++    WIDE_MOVE(WIDE_BG(0) | WIDE_BG(2), 0, 256, 0, 256, 0),
++    WIDE_OBJS(0, 192, -128, 384, 0),
++};
++#endif
+ 
+ // The Pokédex's list: its BGs and graphics, its fades, the touch bar that slides in and the list of the species. The
+ // ROM doesn't name this file; pokedex_list_main.c is a guess after the search screen's pokedex_search_main.c
+@@ -300,9 +326,17 @@ void PokedexListMain_InitBG(void) {
+     }
+     GFL_BGSystemSetBGEnabledA(GX_PLANEMASK_BG0 | GX_PLANEMASK_BG1 | GX_PLANEMASK_BG2 | GX_PLANEMASK_BG3, TRUE);
+     GFL_BGSystemSetBGEnabledB(GX_PLANEMASK_BG0 | GX_PLANEMASK_BG1 | GX_PLANEMASK_BG2 | GX_PLANEMASK_BG3, TRUE);
++#if defined(SDK_PORT_3DS)
++    WIDE_LAYOUT(WIDE_ENGINE_MAIN, sPokedexListWideMain);
++    WIDE_LAYOUT(WIDE_ENGINE_SUB, sPokedexListWideSub);
++#endif
+ }
+ 
+ void PokedexListMain_ExitBG(void) {
++#if defined(SDK_PORT_3DS)
++    WIDE_LAYOUT_NONE(WIDE_ENGINE_MAIN);
++    WIDE_LAYOUT_NONE(WIDE_ENGINE_SUB);
++#endif
+     GFL_BGSystemSetBGEnabledA(GX_PLANEMASK_BG0 | GX_PLANEMASK_BG1 | GX_PLANEMASK_BG2 | GX_PLANEMASK_BG3, FALSE);
+     GFL_BGSystemSetBGEnabledB(GX_PLANEMASK_BG0 | GX_PLANEMASK_BG1 | GX_PLANEMASK_BG2 | GX_PLANEMASK_BG3, FALSE);
+     GFL_BGSystemReleaseBG(7);
+diff --git a/src/app/pokedex/pokedex_national_pokedex_award_graphic.c b/src/app/pokedex/pokedex_national_pokedex_award_graphic.c
+index 276182f..0c77ef5 100644
+--- a/src/app/pokedex/pokedex_national_pokedex_award_graphic.c
++++ b/src/app/pokedex/pokedex_national_pokedex_award_graphic.c
+@@ -1,5 +1,16 @@
+ // The ROM names this file zenkoku_zukan_award_graphic.c.
+ #include "types.h"
++#if defined(SDK_PORT_3DS)
++#include "port_wide_layout.h"
++static const short sNationalAwardWideMain[][8] = {
++    /* Extend outer diploma border across 320px; keep diploma parchment, BG2 text, and BG0 3D centered. */
++    WIDE_FILL(WIDE_BG(1), 0, 512, -32, 0, 0),
++    WIDE_FILL(WIDE_BG(1), 0, 512, 256, 288, 255),
++    WIDE_MOVE(WIDE_BG(1) | WIDE_BG(2), 0, 512, 0, 256, 0),
++    WIDE_OBJS(0, 192, -128, 384, 0),
++    WIDE_SHIFT3D(0),
++};
++#endif
+ #include "app/pokedex/pokedex_national_pokedex_award_graphic.h"
+ #include "gfl/g3d/g3d_system.h"
+ #include "gfl/gfl_gf_standard.h"
+@@ -125,10 +136,16 @@ NationalPokedexAwardGraphic *NationalPokedexAwardGraphic_Create(u32 layout, Heap
+     NationalPokedexAwardCellActor_Init(&graphic->cellActor, &sNationalPokedexAwardVRAMConfig, heapId);
+     NationalPokedexAwardG3dSystem_Init(&graphic->g3d, heapId);
+     graphic->vblankTask = GFL_VBlankTCBAdd(NationalPokedexAwardGraphic_VBlank, graphic, 0);
++#if defined(SDK_PORT_3DS)
++    WIDE_LAYOUT(WIDE_ENGINE_MAIN, sNationalAwardWideMain);
++#endif
+     return graphic;
+ }
+ 
+ void NationalPokedexAwardGraphic_Free(NationalPokedexAwardGraphic *graphic) {
++#if defined(SDK_PORT_3DS)
++    WIDE_LAYOUT_NONE(WIDE_ENGINE_MAIN);
++#endif
+     GFL_TCBRemove(graphic->vblankTask);
+     NationalPokedexAwardG3dSystem_Free(&graphic->g3d);
+     NationalPokedexAwardCellActor_Free(&graphic->cellActor);
+diff --git a/src/app/pokedex/pokedex_open.c b/src/app/pokedex/pokedex_open.c
+index 5e2c4d2..8c70e68 100644
+--- a/src/app/pokedex/pokedex_open.c
++++ b/src/app/pokedex/pokedex_open.c
+@@ -1,4 +1,16 @@
+ #include "types.h"
++#if defined(SDK_PORT_3DS)
++#include "port_wide_layout.h"
++static const short sPokedexOpenWideSub[][8] = {
++    /* Sub BG3 (BG_SUB_TOP) is GX_BG_AREAOVER_REPEAT zooming backdrop; unlock full 320px width.
++     * Sub BG1 (BG_COVER_SUB, 256x512) sliding cover extends its outer columns cleanly. */
++    WIDE_SHOW(WIDE_BG(3), 0, 256, 0, 256, 0),
++    WIDE_FILL(WIDE_BG(1), 0, 512, -32, 0, 0),
++    WIDE_FILL(WIDE_BG(1), 0, 512, 256, 288, 255),
++    WIDE_MOVE(WIDE_BG(1), 0, 512, 0, 256, 0),
++    WIDE_OBJS(0, 192, -128, 384, 0),
++};
++#endif
+ #include "app/pokedex/pokedex_common.h"
+ #include "app/pokedex/pokedex_open.h"
+ #include "constants/arc.h"
+@@ -232,6 +244,9 @@ static void PokedexOpen_InitBG(void) {
+     PokedexOpen_InitCoverSubBG();
+     GFL_BGSystemSetBGEnabledA(GX_PLANEMASK_BG1 | GX_PLANEMASK_BG2 | GX_PLANEMASK_BG3, TRUE);
+     GFL_BGSystemSetBGEnabledB(GX_PLANEMASK_BG1 | GX_PLANEMASK_BG3, TRUE);
++#if defined(SDK_PORT_3DS)
++    WIDE_LAYOUT(WIDE_ENGINE_SUB, sPokedexOpenWideSub);
++#endif
+ }
+ 
+ static inline void PokedexOpen_InitSubTopBG(void) {
+@@ -271,6 +286,9 @@ static inline void PokedexOpen_InitCoverSubBG(void) {
+ }
+ 
+ static void PokedexOpen_FreeBG(void) {
++#if defined(SDK_PORT_3DS)
++    WIDE_LAYOUT_NONE(WIDE_ENGINE_SUB);
++#endif
+     GFL_BGSystemSetBGEnabledA(GX_PLANEMASK_BG1 | GX_PLANEMASK_BG2 | GX_PLANEMASK_BG3, FALSE);
+     GFL_BGSystemSetBGEnabledB(GX_PLANEMASK_BG1 | GX_PLANEMASK_BG3, FALSE);
+     GFL_BGSystemReleaseBG(BG_COVER_SUB);
+diff --git a/src/app/pokedex/pokedex_regional_pokedex_award_graphic.c b/src/app/pokedex/pokedex_regional_pokedex_award_graphic.c
+index 916741c..8c73bca 100644
+--- a/src/app/pokedex/pokedex_regional_pokedex_award_graphic.c
++++ b/src/app/pokedex/pokedex_regional_pokedex_award_graphic.c
+@@ -1,5 +1,16 @@
+ // The ROM names this file chihou_zukan_award_graphic.c.
+ #include "types.h"
++#if defined(SDK_PORT_3DS)
++#include "port_wide_layout.h"
++static const short sRegionalAwardWideMain[][8] = {
++    /* Extend outer diploma border across 320px; keep diploma parchment, BG2 text, and BG0 3D centered. */
++    WIDE_FILL(WIDE_BG(1), 0, 512, -32, 0, 0),
++    WIDE_FILL(WIDE_BG(1), 0, 512, 256, 288, 255),
++    WIDE_MOVE(WIDE_BG(1) | WIDE_BG(2), 0, 512, 0, 256, 0),
++    WIDE_OBJS(0, 192, -128, 384, 0),
++    WIDE_SHIFT3D(0),
++};
++#endif
+ #include "app/pokedex/pokedex_regional_pokedex_award_graphic.h"
+ #include "gfl/g3d/g3d_system.h"
+ #include "gfl/gfl_gf_standard.h"
+@@ -125,10 +136,16 @@ RegionalPokedexAwardGraphic *RegionalPokedexAwardGraphic_Create(u32 layout, Heap
+     RegionalPokedexAwardCellActor_Init(&graphic->cellActor, &sRegionalPokedexAwardVRAMConfig, heapId);
+     RegionalPokedexAwardG3dSystem_Init(&graphic->g3d, heapId);
+     graphic->vblankTask = GFL_VBlankTCBAdd(RegionalPokedexAwardGraphic_VBlank, graphic, 0);
++#if defined(SDK_PORT_3DS)
++    WIDE_LAYOUT(WIDE_ENGINE_MAIN, sRegionalAwardWideMain);
++#endif
+     return graphic;
+ }
+ 
+ void RegionalPokedexAwardGraphic_Free(RegionalPokedexAwardGraphic *graphic) {
++#if defined(SDK_PORT_3DS)
++    WIDE_LAYOUT_NONE(WIDE_ENGINE_MAIN);
++#endif
+     GFL_TCBRemove(graphic->vblankTask);
+     RegionalPokedexAwardG3dSystem_Free(&graphic->g3d);
+     RegionalPokedexAwardCellActor_Free(&graphic->cellActor);
+diff --git a/src/app/pokedex/pokedex_registration_graphic.c b/src/app/pokedex/pokedex_registration_graphic.c
+index 3ac67f5..3243a37 100644
+--- a/src/app/pokedex/pokedex_registration_graphic.c
++++ b/src/app/pokedex/pokedex_registration_graphic.c
+@@ -11,6 +11,37 @@
+ #include "nitro/gx.h"
+ #include "system/ui/ui_gf_font.h"
+ 
++#if defined(SDK_PORT_3DS)
++#include "port_wide_layout.h"
++
++/* Pokédex registration across remaster screens: left margin filled from
++ * column 0; panels and sprites moved +32. Same edge rule as habitat. */
++static const short sPokedexRegistrationWideMain[][8] = {
++    /* The entry's red-grid/gray backplate is periodic; its cards are not. */
++    WIDE_SHOW(WIDE_BG(0), 0, 512, 0, 256, 0),
++    /* Keep the entire information/footprint card centered. Only the plain
++     * title-bar middle expands between its intact outer ends. */
++    WIDE_MOVE(WIDE_BG(2), 0, 24, 0, 128, -32),
++    WIDE_MOVE(WIDE_BG(2), 0, 24, 128, 256, 32),
++    WIDE_FILL(WIDE_BG(2), 0, 24, 96, 160, 128),
++    WIDE_MOVE(WIDE_BG(2), 24, 512, 0, 256, 0),
++    WIDE_MOVE(WIDE_BG(3), 0, 24, 0, 256, -32),
++    WIDE_MOVE(WIDE_BG(3), 24, 512, 0, 256, 0),
++    /* The nickname cover is a centered glow on an otherwise plain teal field. */
++    WIDE_FILL(WIDE_BG(1), 0, 512, -32, 0, 0),
++    WIDE_FILL(WIDE_BG(1), 0, 512, 256, 288, 255),
++    WIDE_MOVE(WIDE_BG(1), 0, 512, 0, 256, 0),
++    WIDE_OBJS(0, 256, -128, 384, 0),
++};
++static const short sPokedexRegistrationWideSub[][8] = {
++    WIDE_FILL(WIDE_BG(0) | WIDE_BG(1) | WIDE_BG(2) | WIDE_BG(3), 0, 192, -32, 0, 0),
++    WIDE_FILL(WIDE_BG(0) | WIDE_BG(1) | WIDE_BG(2) | WIDE_BG(3), 0, 192, 256, 288, 0),
++    WIDE_MOVE(WIDE_BG(0) | WIDE_BG(1) | WIDE_BG(2) | WIDE_BG(3), 0, 192, 0, 256, 0),
++    WIDE_OBJS(0, 192, -128, 384, 0),
++};
++#endif
++
++
+ // The BGs and the cell actor system of the Pokédex registration
+ 
+ #define BG_COUNT 4
+@@ -103,10 +134,18 @@ PokedexRegistrationGraphic *PokedexRegistrationGraphic_Create(u32 layout, HeapID
+     PokedexRegistrationBG_Init(&graphic->bg, heapId);
+     PokedexRegistrationCellActor_Init(&graphic->cellActor, &sPokedexRegistrationVRAMConfig, heapId);
+     graphic->vblankTask = GFL_VBlankTCBAdd(PokedexRegistrationGraphic_VBlank, graphic, 0);
++#if defined(SDK_PORT_3DS)
++    WIDE_LAYOUT(WIDE_ENGINE_MAIN, sPokedexRegistrationWideMain);
++    WIDE_LAYOUT(WIDE_ENGINE_SUB, sPokedexRegistrationWideSub);
++#endif
+     return graphic;
+ }
+ 
+ void PokedexRegistrationGraphic_Free(PokedexRegistrationGraphic *graphic) {
++#if defined(SDK_PORT_3DS)
++    WIDE_LAYOUT_NONE(WIDE_ENGINE_MAIN);
++    WIDE_LAYOUT_NONE(WIDE_ENGINE_SUB);
++#endif
+     GFL_TCBRemove(graphic->vblankTask);
+     PokedexRegistrationCellActor_Free(&graphic->cellActor);
+     PokedexRegistrationBG_Free(&graphic->bg);
+diff --git a/src/app/pokedex/pokedex_search_main.c b/src/app/pokedex/pokedex_search_main.c
+index cd48325..98728d7 100644
+--- a/src/app/pokedex/pokedex_search_main.c
++++ b/src/app/pokedex/pokedex_search_main.c
+@@ -31,6 +31,30 @@
+ #include "system/ui/ui_word_set.h"
+ #include "text/system/pokedex_search_main.h"
+ 
++#if defined(SDK_PORT_3DS)
++#include "port_wide_layout.h"
++
++/* Pokédex search across remaster screens: left margin filled from
++ * column 0; panels and sprites moved +32. Same edge rule as habitat. */
++static const short sPokedexSearchWideMain[][8] = {
++    WIDE_FILL(WIDE_BG(0) | WIDE_BG(1) | WIDE_BG(2) | WIDE_BG(3), 0, 192, -32, 0, 0),
++    WIDE_FILL(WIDE_BG(0) | WIDE_BG(1) | WIDE_BG(2) | WIDE_BG(3), 0, 192, 256, 288, 0),
++    WIDE_MOVE(WIDE_BG(0) | WIDE_BG(1) | WIDE_BG(2) | WIDE_BG(3), 0, 192, 0, 256, 0),
++    WIDE_OBJS(0, 192, -128, 384, 0),
++};
++static const short sPokedexSearchWideSub[][8] = {
++    /* Search choices stay on the lower screen. Upper title/explanation
++     * windows translate whole; the header ends and original grid fill the LCD. */
++    WIDE_MOVE(WIDE_BG(0), 0, 256, 0, 128, -32),
++    WIDE_MOVE(WIDE_BG(0), 0, 256, 128, 256, 32),
++    WIDE_FILL(WIDE_BG(0), 0, 256, 96, 160, 128),
++    WIDE_SHOW(WIDE_BG(2), 0, 256, 0, 256, 0),
++    WIDE_MOVE(WIDE_BG(3), 0, 256, 0, 256, -32),
++    WIDE_MOVE(WIDE_BG(1), 0, 256, 0, 256, 0),
++    WIDE_OBJS(0, 192, -128, 384, 0),
++};
++#endif
++
+ // The Pokédex's search screen: its BGs and graphics, its fades and the touch bar that slides in
+ 
+ // The frame of the touch bar: where it is in BG 0's screen and how far it slides
+@@ -308,9 +332,17 @@ void PokedexSearchMain_InitBG(void) {
+     }
+     GFL_BGSystemSetBGEnabledA(GX_PLANEMASK_BG0 | GX_PLANEMASK_BG1 | GX_PLANEMASK_BG2 | GX_PLANEMASK_BG3, TRUE);
+     GFL_BGSystemSetBGEnabledB(GX_PLANEMASK_BG0 | GX_PLANEMASK_BG1 | GX_PLANEMASK_BG2 | GX_PLANEMASK_BG3, TRUE);
++#if defined(SDK_PORT_3DS)
++    WIDE_LAYOUT(WIDE_ENGINE_MAIN, sPokedexSearchWideMain);
++    WIDE_LAYOUT(WIDE_ENGINE_SUB, sPokedexSearchWideSub);
++#endif
+ }
+ 
+ void PokedexSearchMain_ExitBG(void) {
++#if defined(SDK_PORT_3DS)
++    WIDE_LAYOUT_NONE(WIDE_ENGINE_MAIN);
++    WIDE_LAYOUT_NONE(WIDE_ENGINE_SUB);
++#endif
+     GFL_BGSystemSetBGEnabledA(GX_PLANEMASK_BG0 | GX_PLANEMASK_BG1 | GX_PLANEMASK_BG2 | GX_PLANEMASK_BG3, FALSE);
+     GFL_BGSystemSetBGEnabledB(GX_PLANEMASK_BG0 | GX_PLANEMASK_BG1 | GX_PLANEMASK_BG2 | GX_PLANEMASK_BG3, FALSE);
+     GFL_BGSystemReleaseBG(6);

@@ -1,0 +1,718 @@
+diff --git a/src/communication/irc/irc_battle_match.c b/src/communication/irc/irc_battle_match.c
+index d0348fe..a04bccd 100644
+--- a/src/communication/irc/irc_battle_match.c
++++ b/src/communication/irc/irc_battle_match.c
+@@ -41,6 +41,18 @@
+ #include "system/ui/ui_wipe.h"
+ #include "system/ui/ui_word_set.h"
+ #include "wifi/device/device_net_device_irc.h"
++#if defined(SDK_PORT_3DS)
++#include "port_wide_layout.h"
++
++/* IR Battle Match puts Main on the upper screen. BG0 and BG1 share uniform
++ * outer columns (0/255) across single and multi match layouts. */
++static const short sIrcBattleMatchWideMain[][8] = {
++    WIDE_FILL(WIDE_BG(0) | WIDE_BG(1), 0, 256, -32, 0, 0),
++    WIDE_FILL(WIDE_BG(0) | WIDE_BG(1), 0, 256, 256, 288, 255),
++    WIDE_MOVE(WIDE_BG(0) | WIDE_BG(1), 0, 256, 0, 256, 0),
++    WIDE_OBJS(0, 192, -128, 384, 0),
++};
++#endif
+ 
+ // Overlay 174's ircbattlematch.c, named after its string: the infrared match screen of the infrared menu's battles,
+ // trades and friend codes, the musical and the Battle Subway. The players make an infrared connection, which shows
+@@ -1103,6 +1115,9 @@ static void IrcBattleMatch_InitGraphics(IrcBattleMatch *work) {
+ }
+ 
+ static void IrcBattleMatch_FreeGraphics(IrcBattleMatch *work) {
++#if defined(SDK_PORT_3DS)
++    WIDE_LAYOUT_NONE(WIDE_ENGINE_MAIN);
++#endif
+     GFL_BGSystemFree();
+     BmpWindow_FreeAllocator();
+ }
+@@ -1183,6 +1198,9 @@ static void IrcBattleMatch_InitScreen(IrcBattleMatch *work) {
+         GFL_G2DIOLoadNSCRSync(arc, 14, 1, 0, CHAR_POSITION(work->bgChars), 0, FALSE, work->heapId);
+     }
+     GFL_ArcToolFree(arc);
++#if defined(SDK_PORT_3DS)
++    WIDE_LAYOUT(WIDE_ENGINE_MAIN, sIrcBattleMatchWideMain);
++#endif
+     arc = GFL_ArcSystemCreateFileHandle(ARCID_GSYNC_MENU, work->heapId);
+     GFL_G2DIOLoadArcNCLRDefault(arc, 1, 4, 0, 0, work->heapId);
+     work->menuBgChars = GFL_BGSystemLoadArcNCGRDynamic(arc, 4, 4, 0, FALSE, work->heapId);
+diff --git a/src/communication/irc/irc_battle_menu.c b/src/communication/irc/irc_battle_menu.c
+index 745cb15..5fa50ec 100644
+--- a/src/communication/irc/irc_battle_menu.c
++++ b/src/communication/irc/irc_battle_menu.c
+@@ -49,6 +49,19 @@
+ #include "system/ui/ui_time_icon.h"
+ #include "system/ui/ui_wipe.h"
+ #include "text/system/ir_battle_menu.h"
++#if defined(SDK_PORT_3DS)
++#include "port_wide_layout.h"
++
++/* IR Battle Menu puts Main on the upper screen. BG0 (512px tall) has uniform
++ * outer columns (0/255) on all rows while BG1 stays centered. */
++static const short sIrcBattleMenuWideMain[][8] = {
++    WIDE_FILL(WIDE_BG(0), 0, 512, -32, 0, 0),
++    WIDE_FILL(WIDE_BG(0), 0, 512, 256, 288, 255),
++    WIDE_MOVE(WIDE_BG(0), 0, 512, 0, 256, 0),
++    WIDE_MOVE(WIDE_BG(1), 0, 256, 0, 256, 0),
++    WIDE_OBJS(0, 192, -128, 384, 0),
++};
++#endif
+ 
+ #define IRC_MENU_BUTTON_WIN_MAX 4
+ 
+@@ -554,6 +567,9 @@ static void IrcMenu_LoadGraphics(IrcMenuWork *work) {
+     work->mainBgChars = GFL_BGSystemLoadArcNCGRDynamic(arc, 6, 0, 0, FALSE, work->heapId);
+     GFL_G2DIOLoadNSCRSync(arc, 13, 0, 0, CHAR_POSITION(work->mainBgChars), 0, FALSE, work->heapId);
+     GFL_ArcToolFree(arc);
++#if defined(SDK_PORT_3DS)
++    WIDE_LAYOUT(WIDE_ENGINE_MAIN, sIrcBattleMenuWideMain);
++#endif
+ 
+     arc = GFL_ArcSystemCreateFileHandle(ARCID_GSYNC_MENU, work->heapId);
+     GFL_G2DIOLoadArcNCLRDefault(arc, 2, PALTYPE_SUB_BG, 0, 0, work->heapId);
+@@ -1412,6 +1428,9 @@ static BOOL IrcMenu_End(GameProc *proc, u32 *state, void *param, void *data) {
+     CellActorUnit_Delete(work->cellUnit);
+     CellActorSystem_Delete();
+     BmpWindow_FreeAllocator();
++#if defined(SDK_PORT_3DS)
++    WIDE_LAYOUT_NONE(WIDE_ENGINE_MAIN);
++#endif
+     GFL_BGSystemFree();
+     GFL_ProcReleaseSubsystem(proc);
+     GFL_HeapDelete(HEAPID_IRC_BATTLE_MENU);
+diff --git a/src/communication/irc/irc_compatibility_menu.c b/src/communication/irc/irc_compatibility_menu.c
+index fd06bfd..fa69ef2 100644
+--- a/src/communication/irc/irc_compatibility_menu.c
++++ b/src/communication/irc/irc_compatibility_menu.c
+@@ -39,6 +39,20 @@
+ #include "system/ui/ui_print_system.h"
+ #include "system/ui/ui_word_set.h"
+ #include "text/system/ir_compat_menu.h"
++#if defined(SDK_PORT_3DS)
++#include "port_wide_layout.h"
++
++/* IR Feeling Check Menu puts Sub on the upper screen. Sub BG2 (BG6, NSCR 4)
++ * repeats its 16px outer decorative pattern into both 32px margins. */
++static const short sIrcCompatibilityMenuWideSub[][8] = {
++    WIDE_MOVE(WIDE_BG(0) | WIDE_BG(1) | WIDE_BG(2) | WIDE_BG(3), 0, 256, 0, 256, 0),
++    WIDE_COPY(WIDE_BG(2), 0, 256, 0, 16, -32),
++    WIDE_COPY(WIDE_BG(2), 0, 256, 0, 16, -16),
++    WIDE_COPY(WIDE_BG(2), 0, 256, 240, 256, 16),
++    WIDE_COPY(WIDE_BG(2), 0, 256, 240, 256, 32),
++    WIDE_OBJS(0, 192, -128, 384, 0),
++};
++#endif
+ 
+ // The first screen of the compatibility checker: its graphics, its windows, the two buttons, the hearts that float up
+ // the background and the steps of the screen, which also make the link with the other player. The ROM has no string for
+@@ -534,6 +548,9 @@ static void IrcCompatibilityMenuBG_Init(IrcCompatibilityMenuBG *bg, HeapID heapI
+     GFL_BGSystemFillChar(5, 0, 1, 0);
+     bg->frameChars = GFL_BGSystemLoadArcNCGRDynamic(arc, 49, 5, 0, FALSE, heapId);
+     GFL_ArcToolFree(arc);
++#if defined(SDK_PORT_3DS)
++    WIDE_LAYOUT(WIDE_ENGINE_SUB, sIrcCompatibilityMenuWideSub);
++#endif
+     bg->vblankTask = GFL_VBlankTCBAdd(IrcCompatibilityMenuBG_VBlank, bg, 0);
+ }
+ 
+@@ -543,6 +560,9 @@ static void IrcCompatibilityMenuBG_Free(IrcCompatibilityMenuBG *bg) {
+     GFL_TCBRemove(bg->vblankTask);
+     GFL_BGSystemFreeCharMemory(5, (u16)bg->frameChars, (u16)(bg->frameChars >> 16));
+     GFL_BGSystemFreeFilledChar(5, 1, 0);
++#if defined(SDK_PORT_3DS)
++    WIDE_LAYOUT_NONE(WIDE_ENGINE_SUB);
++#endif
+     for (i = 0; i < BG_COUNT; i++) {
+         GFL_BGSystemReleaseBG(sIrcCompatibilityMenuBGs[i]);
+     }
+diff --git a/src/communication/irc/irc_compatibility_result.c b/src/communication/irc/irc_compatibility_result.c
+index 94aa2d4..ceccec7 100644
+--- a/src/communication/irc/irc_compatibility_result.c
++++ b/src/communication/irc/irc_compatibility_result.c
+@@ -39,6 +39,20 @@
+ #include "system/ui/ui_gf_font.h"
+ #include "system/ui/ui_print_system.h"
+ #include "system/ui/ui_word_set.h"
++#if defined(SDK_PORT_3DS)
++#include "port_wide_layout.h"
++
++/* IR Feeling Check Result puts Sub on the upper screen. Sub BG2 (BG6, NSCR 4)
++ * repeats its 16px outer decorative pattern into both 32px margins. */
++static const short sIrcCompatibilityResultWideSub[][8] = {
++    WIDE_MOVE(WIDE_BG(0) | WIDE_BG(1) | WIDE_BG(2) | WIDE_BG(3), 0, 256, 0, 256, 0),
++    WIDE_COPY(WIDE_BG(2), 0, 256, 0, 16, -32),
++    WIDE_COPY(WIDE_BG(2), 0, 256, 0, 16, -16),
++    WIDE_COPY(WIDE_BG(2), 0, 256, 240, 256, 16),
++    WIDE_COPY(WIDE_BG(2), 0, 256, 240, 256, 32),
++    WIDE_OBJS(0, 192, -128, 384, 0),
++};
++#endif
+ 
+ // The compatibility result of the infrared link: its graphics, its windows, the three digits of the score, the flash of
+ // the background and the steps of the screen. The ROM has no string for the file, so the name is a guess. Names are
+@@ -447,6 +461,9 @@ static void IrcCompatibilityGraphic_InitBG(IrcCompatibilityGraphic *graphic, Hea
+     GFL_BGSystemFillChar(5, 0, 1, 0);
+     graphic->frameChars = GFL_BGSystemLoadArcNCGRDynamic(arc, 49, 5, 0, FALSE, heapId);
+     GFL_ArcToolFree(arc);
++#if defined(SDK_PORT_3DS)
++    WIDE_LAYOUT(WIDE_ENGINE_SUB, sIrcCompatibilityResultWideSub);
++#endif
+ }
+ 
+ static void IrcCompatibilityGraphic_FreeBG(IrcCompatibilityGraphic *graphic) {
+@@ -454,6 +471,9 @@ static void IrcCompatibilityGraphic_FreeBG(IrcCompatibilityGraphic *graphic) {
+ 
+     GFL_BGSystemFreeCharMemory(5, (u16)graphic->frameChars, (u16)(graphic->frameChars >> 16));
+     GFL_BGSystemFreeFilledChar(5, 1, 0);
++#if defined(SDK_PORT_3DS)
++    WIDE_LAYOUT_NONE(WIDE_ENGINE_SUB);
++#endif
+     for (i = 0; i < BG_COUNT; i++) {
+         GFL_BGSystemReleaseBG(sIrcCompatibilityBGs[i]);
+     }
+diff --git a/src/communication/irc/irc_infrared_check.c b/src/communication/irc/irc_infrared_check.c
+index 348956c..ebf7961 100644
+--- a/src/communication/irc/irc_infrared_check.c
++++ b/src/communication/irc/irc_infrared_check.c
+@@ -99,6 +99,11 @@ static void InfraredCheck_RecvByte(IrTransfer *transfer) {
+ }
+ 
+ BOOL InfraredCheck_IsGenuineCard(void) {
++#if defined(SDK_PORT_3DS)
++    // The port has no cartridge to ask (the game runs from the player's own dump of theirs), and its card registers
++    // answer 0: without this, no battle gave EXP (IsExpGainEnabled) and the beacons took the game for a copy
++    return TRUE;
++#endif
+     InfraredCheck_ReadId();
+     if (InfraredCheck_ReadId() == IR_ID) {
+         return TRUE;
+diff --git a/src/communication/irc/irc_ranking.c b/src/communication/irc/irc_ranking.c
+index 782e2ea..fcdf878 100644
+--- a/src/communication/irc/irc_ranking.c
++++ b/src/communication/irc/irc_ranking.c
+@@ -39,6 +39,20 @@
+ #include "system/ui/ui_print_system.h"
+ #include "system/ui/ui_word_set.h"
+ #include "text/system/ir_ranking.h"
++#if defined(SDK_PORT_3DS)
++#include "port_wide_layout.h"
++
++/* IR Feeling Ranking puts Main on the upper screen. BG3 repeats its 16px outer
++ * decorative pattern into both 32px margins while BG0..BG2 remain centered. */
++static const short sIrcRankingWideMain[][8] = {
++    WIDE_MOVE(WIDE_BG(0) | WIDE_BG(1) | WIDE_BG(2) | WIDE_BG(3), 0, 256, 0, 256, 0),
++    WIDE_COPY(WIDE_BG(3), 0, 256, 0, 16, -32),
++    WIDE_COPY(WIDE_BG(3), 0, 256, 0, 16, -16),
++    WIDE_COPY(WIDE_BG(3), 0, 256, 240, 256, 16),
++    WIDE_COPY(WIDE_BG(3), 0, 256, 240, 256, 32),
++    WIDE_OBJS(0, 192, -128, 384, 0),
++};
++#endif
+ 
+ // The ranking of the compatibility checker: its graphics, the list of the trainers of the trainer log with their rows
+ // and the scrolling of the list, the stylus and the keys that scroll it, the fling it goes on with, the labels over
+@@ -678,6 +692,9 @@ static void IrcRankingBG_Init(IrcRankingBG *bg, GameData *gameData, HeapID heapI
+     BmpWindow_FlushChar(bg->titleWindow);
+     BmpWindow_FlushMap(bg->titleWindow);
+     GFL_BGSystemLoadScript(0);
++#if defined(SDK_PORT_3DS)
++    WIDE_LAYOUT(WIDE_ENGINE_MAIN, sIrcRankingWideMain);
++#endif
+ }
+ 
+ static void IrcRankingBG_Free(IrcRankingBG *bg) {
+@@ -688,6 +705,9 @@ static void IrcRankingBG_Free(IrcRankingBG *bg) {
+     GFL_BGSystemFreeCharMemory(5, (u16)bg->subChars, (u16)(bg->subChars >> 16));
+     GFL_BGSystemFreeFilledChar(5, 1, 0);
+     GFL_BGSystemFreeFilledChar(1, 1, 0);
++#if defined(SDK_PORT_3DS)
++    WIDE_LAYOUT_NONE(WIDE_ENGINE_MAIN);
++#endif
+     for (i = 0; i < BG_COUNT; i++) {
+         GFL_BGSystemReleaseBG(sIrcRankingBGInfos[i].bg);
+     }
+diff --git a/src/communication/irc/irc_rhythm_check.c b/src/communication/irc/irc_rhythm_check.c
+index 672f32c..3022966 100644
+--- a/src/communication/irc/irc_rhythm_check.c
++++ b/src/communication/irc/irc_rhythm_check.c
+@@ -45,6 +45,20 @@
+ #include "system/ui/ui_print_system.h"
+ #include "system/ui/ui_word_set.h"
+ #include "text/system/ir_rhythm_check.h"
++#if defined(SDK_PORT_3DS)
++#include "port_wide_layout.h"
++
++/* IR Rhythm Check puts Sub on the upper screen. Sub BG2 (BG6, NSCR 4) repeats
++ * its 16px outer decorative pattern into both 32px margins. */
++static const short sIrcRhythmCheckWideSub[][8] = {
++    WIDE_MOVE(WIDE_BG(0) | WIDE_BG(1) | WIDE_BG(2) | WIDE_BG(3), 0, 256, 0, 256, 0),
++    WIDE_COPY(WIDE_BG(2), 0, 256, 0, 16, -32),
++    WIDE_COPY(WIDE_BG(2), 0, 256, 0, 16, -16),
++    WIDE_COPY(WIDE_BG(2), 0, 256, 240, 256, 16),
++    WIDE_COPY(WIDE_BG(2), 0, 256, 240, 256, 32),
++    WIDE_OBJS(0, 192, -128, 384, 0),
++};
++#endif
+ 
+ // The Rhythm Check of the compatibility checker: its graphics, its windows, the countdown, the sparkles of the taps,
+ // the flash of the background, the taps that the two players compare, the link that sends them and the steps of the
+@@ -561,6 +575,9 @@ static void IrcRhythmBG_Init(IrcCompatibleBG *bg, HeapID heapId) {
+     GFL_ArcToolFree(arc);
+     GFL_BGSystemLoadNCLRDefault(ARCID_FONT, 5, PALTYPE_MAIN_BG, 0x1a0, 0x20, heapId);
+     GFL_BGSystemFillChar(2, 0, 1, 0);
++#if defined(SDK_PORT_3DS)
++    WIDE_LAYOUT(WIDE_ENGINE_SUB, sIrcRhythmCheckWideSub);
++#endif
+ }
+ 
+ static void IrcRhythmBG_Free(IrcCompatibleBG *bg) {
+@@ -569,6 +586,9 @@ static void IrcRhythmBG_Free(IrcCompatibleBG *bg) {
+     GFL_BGSystemFreeFilledChar(2, 1, 0);
+     GFL_BGSystemFreeCharMemory(5, (u16)bg->frameChars, (u16)(bg->frameChars >> 16));
+     GFL_BGSystemFreeFilledChar(5, 1, 0);
++#if defined(SDK_PORT_3DS)
++    WIDE_LAYOUT_NONE(WIDE_ENGINE_SUB);
++#endif
+     for (i = 0; i < BG_COUNT; i++) {
+         GFL_BGSystemReleaseBG(sIrcRhythmBGs[i]);
+     }
+diff --git a/src/communication/irc/irc_sync_check.c b/src/communication/irc/irc_sync_check.c
+index 12a1d19..8bc0980 100644
+--- a/src/communication/irc/irc_sync_check.c
++++ b/src/communication/irc/irc_sync_check.c
+@@ -43,6 +43,20 @@
+ #include "system/ui/ui_print_system.h"
+ #include "system/ui/ui_word_set.h"
+ #include "text/system/ir_sync_check.h"
++#if defined(SDK_PORT_3DS)
++#include "port_wide_layout.h"
++
++/* IR Sync Check puts Sub on the upper screen. Sub BG2 (BG6, NSCR 4) repeats
++ * its 16px outer decorative pattern into both 32px margins. */
++static const short sIrcSyncCheckWideSub[][8] = {
++    WIDE_MOVE(WIDE_BG(0) | WIDE_BG(1) | WIDE_BG(2) | WIDE_BG(3), 0, 256, 0, 256, 0),
++    WIDE_COPY(WIDE_BG(2), 0, 256, 0, 16, -32),
++    WIDE_COPY(WIDE_BG(2), 0, 256, 0, 16, -16),
++    WIDE_COPY(WIDE_BG(2), 0, 256, 240, 256, 16),
++    WIDE_COPY(WIDE_BG(2), 0, 256, 240, 256, 32),
++    WIDE_OBJS(0, 192, -128, 384, 0),
++};
++#endif
+ 
+ // The Sync Check of the compatibility checker: its graphics, its windows, the two 3D thumbs that follow the stylus, the
+ // traces of the thumbs that the two players compare, the link that sends them and the steps of the screen. The ROM has
+@@ -589,6 +603,9 @@ static void IrcSyncCheckBG_Init(IrcCompatibleBG *bg, HeapID heapId) {
+     bg->frameChars = GFL_BGSystemLoadArcNCGRDynamic(arc, 49, 5, 0, FALSE, heapId);
+     GFL_ArcToolFree(arc);
+     G2x_SetBlendAlpha_(REG_BLDCNT_ADDR, 5, 12, 13, 8);
++#if defined(SDK_PORT_3DS)
++    WIDE_LAYOUT(WIDE_ENGINE_SUB, sIrcSyncCheckWideSub);
++#endif
+ }
+ 
+ static void IrcSyncCheckBG_Free(IrcCompatibleBG *bg) {
+@@ -597,6 +614,9 @@ static void IrcSyncCheckBG_Free(IrcCompatibleBG *bg) {
+     G2_BlendNone();
+     GFL_BGSystemFreeCharMemory(5, (u16)bg->frameChars, (u16)(bg->frameChars >> 16));
+     GFL_BGSystemFreeFilledChar(5, 1, 0);
++#if defined(SDK_PORT_3DS)
++    WIDE_LAYOUT_NONE(WIDE_ENGINE_SUB);
++#endif
+     for (i = 0; i < BG_COUNT; i++) {
+         GFL_BGSystemReleaseBG(sIrcSyncCheckBGs[i]);
+     }
+diff --git a/src/communication/pokemon_trade/pokemon_trade_3d.c b/src/communication/pokemon_trade/pokemon_trade_3d.c
+index 26b3806..7ff5331 100644
+--- a/src/communication/pokemon_trade/pokemon_trade_3d.c
++++ b/src/communication/pokemon_trade/pokemon_trade_3d.c
+@@ -691,11 +691,11 @@ static void PokemonTrade3D_EmitCubeVertex(int vertex) {
+ }
+ 
+ static void PokemonTrade3D_SetCubeNormal(int normal) {
+-    reg_G3_NORMAL = sCubeNormals[normal];
++    GX_CMD_WRITE(reg_G3_NORMAL, 0x21, sCubeNormals[normal]);
+ }
+ 
+ static void PokemonTrade3D_SetCubeTexCoord(int texCoord) {
+-    reg_G3_TEXCOORD = sCubeTexCoords[texCoord];
++    GX_CMD_WRITE(reg_G3_TEXCOORD, 0x22, sCubeTexCoords[texCoord]);
+ }
+ 
+ // Paints a slot's 3 by 3 square of a box texture, the slots 5 pixels apart across and 6 down
+diff --git a/src/communication/pokemon_trade/pokemon_trade_proc.c b/src/communication/pokemon_trade/pokemon_trade_proc.c
+index 78b35db..0c42ea9 100644
+--- a/src/communication/pokemon_trade/pokemon_trade_proc.c
++++ b/src/communication/pokemon_trade/pokemon_trade_proc.c
+@@ -61,6 +61,19 @@
+ #include "wifi/device/device_dwc_wrapper.h"
+ #include "wifi/device/device_dwc_wrapper_common.h"
+ #include "wifi/device/device_nhttp_wrapper.h"
++#if defined(SDK_PORT_3DS)
++#include "port_wide_layout.h"
++
++/* Pokemon Trade puts Main on the upper screen. BG0 renders 3D, BG2 has uniform
++ * outer margins (cols 0/255), and BG1/BG3 hold centered trade overlays. */
++static const short sPokemonTradeWideMain[][8] = {
++    WIDE_FILL(WIDE_BG(2), 0, 256, -32, 0, 0),
++    WIDE_FILL(WIDE_BG(2), 0, 256, 256, 288, 255),
++    WIDE_MOVE(WIDE_BG(1) | WIDE_BG(2) | WIDE_BG(3), 0, 256, 0, 256, 0),
++    WIDE_OBJS(0, 192, -128, 384, 0),
++    WIDE_SHIFT3D(0),
++};
++#endif
+ 
+ // The trade's procs and the steps of the trade: choosing a Pokémon, the menus, the messages between the machines
+ 
+@@ -2634,9 +2647,15 @@ static void PokemonTrade_InitDisplay(PokemonTradeWork *work) {
+     PokemonTrade2D_InitDisplayAndCellActor(work);
+     PokemonTrade2D_SetupMainBgs(work);
+     PokemonTrade2D_SetupSubBgs(work);
++#if defined(SDK_PORT_3DS)
++    WIDE_LAYOUT(WIDE_ENGINE_MAIN, sPokemonTradeWideMain);
++#endif
+ }
+ 
+ static void PokemonTrade_ExitDisplay(PokemonTradeWork *work) {
++#if defined(SDK_PORT_3DS)
++    WIDE_LAYOUT_NONE(WIDE_ENGINE_MAIN);
++#endif
+     CellActorSystem_Delete();
+     BmpWindow_FreeAllocator();
+     GFL_BGSystemFree();
+diff --git a/src/communication/world_trade/world_trade_title.c b/src/communication/world_trade/world_trade_title.c
+index 2d7b4e9..ceff866 100644
+--- a/src/communication/world_trade/world_trade_title.c
++++ b/src/communication/world_trade/world_trade_title.c
+@@ -22,6 +22,19 @@
+ #include "system/sound/sound_system.h"
+ #include "system/ui/ui_bmp_window_frame.h"
+ #include "system/ui/ui_wipe.h"
++#if defined(SDK_PORT_3DS)
++#include "port_wide_layout.h"
++
++/* GTS puts Sub on the upper screen (GX_DISP_SELECT_SUB_MAIN). Sub BG1 (BG5)
++ * has uniform outer columns (0/255) on all rows; extend both margins while
++ * keeping the trade room and overlays centered. */
++static const short sWorldTradeTitleWideSub[][8] = {
++    WIDE_FILL(WIDE_BG(1), 0, 256, -32, 0, 0),
++    WIDE_FILL(WIDE_BG(1), 0, 256, 256, 288, 255),
++    WIDE_MOVE(WIDE_BG(0) | WIDE_BG(1) | WIDE_BG(2) | WIDE_BG(3), 0, 256, 0, 256, 0),
++    WIDE_OBJS(0, 192, -128, 384, 0),
++};
++#endif
+ 
+ // The Global Trade Station's title menu, where the player chooses to deposit or check a Pokémon, to search, or to
+ // leave, and the lower screen's trade room that the other screens share. The file's name is a guess, as the ROM
+@@ -319,11 +332,17 @@ void WorldTrade_SubLcdBgInit(WorldTradeWork *work, int bg1YOffset, BOOL bg2NoCle
+     GFL_BGSystemSetBGEnabled(5, TRUE);
+     GFL_BGSystemSetBGEnabled(6, TRUE);
+     GFL_BGSystemSetBGEnabled(7, TRUE);
++#if defined(SDK_PORT_3DS)
++    WIDE_LAYOUT(WIDE_ENGINE_SUB, sWorldTradeTitleWideSub);
++#endif
+ }
+ 
+ void WorldTrade_SubLcdBgExit(WorldTradeWork *work) {
+     if (work->subLcdBgInit == 1 && work->subLcdBgKeep == 0) {
+         work->subLcdBgInit = 0;
++#if defined(SDK_PORT_3DS)
++        WIDE_LAYOUT_NONE(WIDE_ENGINE_SUB);
++#endif
+         GFL_BGSystemReleaseBG(6);
+         GFL_BGSystemReleaseBG(5);
+         GFL_BGSystemReleaseBG(4);
+diff --git a/src/communication/xtransceiver/comm/comm_game_camera_graphic.c b/src/communication/xtransceiver/comm/comm_game_camera_graphic.c
+index 470f97c..fe20d8d 100644
+--- a/src/communication/xtransceiver/comm/comm_game_camera_graphic.c
++++ b/src/communication/xtransceiver/comm/comm_game_camera_graphic.c
+@@ -10,6 +10,18 @@
+ #include "gfl/heap/heap.h"
+ #include "nitro/gx.h"
+ #include "system/ui/ui_gf_font.h"
++#if defined(SDK_PORT_3DS)
++#include "port_wide_layout.h"
++
++/* Xtransceiver Camera Game puts Main on the upper screen. BG0 has uniform
++ * outer columns (0/255) across all rows while BG1..BG3 stay centered. */
++static const short sXtransceiverCommGameCameraWideMain[][8] = {
++    WIDE_FILL(WIDE_BG(0), 0, 256, -32, 0, 0),
++    WIDE_FILL(WIDE_BG(0), 0, 256, 256, 288, 255),
++    WIDE_MOVE(WIDE_BG(0) | WIDE_BG(1) | WIDE_BG(2) | WIDE_BG(3), 0, 256, 0, 256, 0),
++    WIDE_OBJS(0, 192, -128, 384, 0),
++};
++#endif
+ 
+ // The BGs and cell actors of the camera game's screens: all eight BGs, created at once
+ 
+@@ -112,12 +124,18 @@ XtransceiverCommGameCameraGraphic *XtransceiverCommGameCameraGraphic_Create(u32
+     GFL_BGSystemDisableAllB();
+     GFL_TextRndInitColorIndexLUT();
+     XtransceiverCommGameCameraBG_Init(&graphic->bg, heapId);
++#if defined(SDK_PORT_3DS)
++    WIDE_LAYOUT(WIDE_ENGINE_MAIN, sXtransceiverCommGameCameraWideMain);
++#endif
+     XtransceiverCommGameCameraCellActor_Init(&graphic->cellActor, &sXtransceiverCommGameCameraVRAMConfig, heapId);
+     return graphic;
+ }
+ 
+ void XtransceiverCommGameCameraGraphic_Free(XtransceiverCommGameCameraGraphic *graphic) {
+     XtransceiverCommGameCameraCellActor_Free(&graphic->cellActor);
++#if defined(SDK_PORT_3DS)
++    WIDE_LAYOUT_NONE(WIDE_ENGINE_MAIN);
++#endif
+     XtransceiverCommGameCameraBG_Free(&graphic->bg);
+     GFL_TextRndResetColorIndexLUT();
+     G2_BlendNone();
+diff --git a/src/communication/xtransceiver/local/local_graphic.c b/src/communication/xtransceiver/local/local_graphic.c
+index d32453a..2c8c10c 100644
+--- a/src/communication/xtransceiver/local/local_graphic.c
++++ b/src/communication/xtransceiver/local/local_graphic.c
+@@ -1,6 +1,16 @@
+ // The ROM names this file local_tvt_graphic.c.
+ #include "communication/xtransceiver/local/local_graphic.h"
+ #include "types.h"
++#if defined(SDK_PORT_3DS)
++#include "port_wide_layout.h"
++static const short sLocalXtransceiverWideMain[][8] = {
++    /* Only TV static spans the margins. Leave portraits and backdrops on the default centered
++     * tile path. A zero-offset MOVE forces both through per-pixel affine sampling every frame. */
++    WIDE_SHOW(WIDE_BG(1), 0, 256, 0, 256, 0),
++    WIDE_MOVE(WIDE_BG(0), 0, 256, 0, 256, 0),
++    WIDE_OBJS(0, 192, -128, 384, 0),
++};
++#endif
+ #include "communication/xtransceiver/local/local_common.h"
+ #include "gfl/gfl_gf_standard.h"
+ #include "gfl/graphics/graphics_bg_system.h"
+@@ -125,10 +135,16 @@ LocalXtransceiverGraphic *LocalXtransceiverGraphic_Create(u32 layout, HeapID hea
+     LocalXtransceiverGraphicBG_Init(&graphic->bg, heapId);
+     LocalXtransceiverGraphicCellActor_Init(&graphic->cellActor, &sLocalXtransceiverVRAMConfig, heapId);
+     graphic->vblankTask = GFL_VBlankTCBAdd(LocalXtransceiverGraphic_VBlank, graphic, 0);
++#if defined(SDK_PORT_3DS)
++    WIDE_LAYOUT(WIDE_ENGINE_MAIN, sLocalXtransceiverWideMain);
++#endif
+     return graphic;
+ }
+ 
+ void LocalXtransceiverGraphic_Free(LocalXtransceiverGraphic *graphic) {
++#if defined(SDK_PORT_3DS)
++    WIDE_LAYOUT_NONE(WIDE_ENGINE_MAIN);
++#endif
+     GFL_TCBRemove(graphic->vblankTask);
+     LocalXtransceiverGraphicCellActor_Free(&graphic->cellActor);
+     LocalXtransceiverGraphicBG_Free(&graphic->bg);
+diff --git a/src/communication/xtransceiver/xtransceiver_microphone_test.c b/src/communication/xtransceiver/xtransceiver_microphone_test.c
+index 99c50ef..7de553b 100644
+--- a/src/communication/xtransceiver/xtransceiver_microphone_test.c
++++ b/src/communication/xtransceiver/xtransceiver_microphone_test.c
+@@ -35,6 +35,26 @@
+ #include "system/ui/ui_print_system.h"
+ #include "system/ui/ui_wipe.h"
+ #include "text/system/mic_test.h"
++#if defined(SDK_PORT_3DS)
++#include "port_wide_layout.h"
++
++/* Microphone Test puts Main on the upper screen. BG0 header title docks left;
++ * BG1 header bar (rows 0..32) and outer frame (rows 32..256) widen with
++ * unscaled decorative strip copies while keeping the speaker interior centered. */
++static const short sMicrophoneTestWideMain[][8] = {
++    WIDE_MOVE(WIDE_BG(0), 0, 256, 0, 256, -32),
++    WIDE_MOVE(WIDE_BG(1), 0, 32, 0, 80, -32),
++    WIDE_MOVE(WIDE_BG(1), 0, 32, 80, 256, 32),
++    WIDE_COPY(WIDE_BG(1), 0, 32, 80, 144, -32),
++    WIDE_MOVE(WIDE_BG(1), 32, 256, 0, 16, -32),
++    WIDE_MOVE(WIDE_BG(1), 32, 256, 16, 240, 0),
++    WIDE_MOVE(WIDE_BG(1), 32, 256, 240, 256, 32),
++    WIDE_COPY(WIDE_BG(1), 32, 256, 8, 40, -24),
++    WIDE_COPY(WIDE_BG(1), 32, 256, 208, 240, 32),
++    WIDE_MOVE(WIDE_BG(2), 0, 256, 0, 256, 0),
++    WIDE_OBJS(0, 192, -128, 384, 0),
++};
++#endif
+ 
+ // The microphone test, which the title screen starts by holding Down, X and Y: the player speaks into the
+ // microphone, and the louder, the more the speaker on the screen shakes and the more notes it sends up. The Back
+@@ -570,6 +590,9 @@ static void MicrophoneTest_InitBG(MicrophoneTestBG *bg, u32 heapId) {
+ static void MicrophoneTest_FreeBG(MicrophoneTestBG *bg) {
+     u32 i;
+ 
++#if defined(SDK_PORT_3DS)
++    WIDE_LAYOUT_NONE(WIDE_ENGINE_MAIN);
++#endif
+     for (i = 0; i < BG_COUNT; i++) {
+         GFL_BGSystemReleaseBG(sMicrophoneTestBGSetups[i].bg);
+     }
+@@ -589,6 +612,9 @@ static void MicrophoneTest_LoadGraphics(MicrophoneTestBG *bg, u32 heapId) {
+     loadBGScreenToVramByNarcNoReserveNegAlign(ARCID_MIC_TEST, 5, 5, 0, 0, FALSE, heapId);
+     GFL_BGSystemLoadNCGRStatic(ARCID_MIC_TEST, 2, 1, 0, 0, FALSE, heapId);
+     loadBGScreenToVramByNarcNoReserveNegAlign(ARCID_MIC_TEST, 3, 1, 0, 0, FALSE, heapId);
++#if defined(SDK_PORT_3DS)
++    WIDE_LAYOUT(WIDE_ENGINE_MAIN, sMicrophoneTestWideMain);
++#endif
+ }
+ 
+ static void MicrophoneTest_VBlankBG(MicrophoneTestBG *bg) {
+diff --git a/src/wifi/device/device_nhttp_wrapper_evil_check.c b/src/wifi/device/device_nhttp_wrapper_evil_check.c
+index 6105912..c630d86 100644
+--- a/src/wifi/device/device_nhttp_wrapper_evil_check.c
++++ b/src/wifi/device/device_nhttp_wrapper_evil_check.c
+@@ -26,7 +26,22 @@ int NHttpRapEvilCheck_Sign(const void *data, u32 size, u32 count, void *signatur
+ 
+     sHeapId = heapId;
+     Crypt_SetAllocator(NHttpRapEvilCheck_Alloc, NHttpRapEvilCheck_Free, 0);
++#if defined(SDK_PORT_3DS)
++    {
++        // (a signature of Nintendo's key, or of the key of a Nintendo WFC server of the player's own, port/tools/
++        // wfc_local, from wfc-ca.txt: the other player's team failed Nintendo's key there, and Random Matchup went
++        // back to searching. Either key, so that wfc-ca.txt does no harm on a public server)
++        extern const u8 *NitroPort_WfcPkvKey(void);
++        const u8 *own = NitroPort_WfcPkvKey();
++
++        result = Crypt_VerifySignature(data, size * count, signature, sKey);
++        if (!result && own != NULL) {
++            result = Crypt_VerifySignature(data, size * count, signature, own);
++        }
++    }
++#else
+     result = Crypt_VerifySignature(data, size * count, signature, sKey);
++#endif
+     sHeapId = HEAPID_NONE;
+     return result;
+ }
+diff --git a/src/wifi/game_sync/game_sync_pdw_account_display.c b/src/wifi/game_sync/game_sync_pdw_account_display.c
+index 8c4f622..775374f 100644
+--- a/src/wifi/game_sync/game_sync_pdw_account_display.c
++++ b/src/wifi/game_sync/game_sync_pdw_account_display.c
+@@ -21,6 +21,20 @@
+ #include "nnsys/g2d.h"
+ #include "system/ui/ui_palette_anim.h"
+ #include "wifi/game_sync/game_sync_pdw_account_display.h"
++#if defined(SDK_PORT_3DS)
++#include "port_wide_layout.h"
++
++/* Game Sync PDW Account uses the shared ARCID_PDWACC backdrop on Main upper
++ * screen (layout 1). BG0 scrolls across 512px, BG3 docks left with right margin
++ * fill (col 255), and BG1/BG2 remain centered. */
++static const short sPdwAccDisplayWideMain[][8] = {
++    WIDE_SHOW(WIDE_BG(0), 0, 256, 0, 256, 0),
++    WIDE_MOVE(WIDE_BG(1) | WIDE_BG(2), 0, 256, 0, 256, 0),
++    WIDE_MOVE(WIDE_BG(3), 0, 256, 0, 256, -32),
++    WIDE_FILL(WIDE_BG(3), 0, 256, 224, 288, 255),
++    WIDE_OBJS(0, 192, -128, 384, 0),
++};
++#endif
+ 
+ #define PDW_ACCOUNT_DISPLAY_ACTOR_COUNT 13
+ #define PDW_ACCOUNT_DISPLAY_RESOURCE_COUNT 9
+@@ -90,6 +104,9 @@ PdwAccDisplay *PdwAccDisplay_Create(HeapID heapId) {
+     GFL_BGSystemSetLCDConfig(&sPdwAccLCDConfig);
+     PdwAccDisplay_CreateBGs(disp);
+     PdwAccDisplay_LoadGraphics(disp);
++#if defined(SDK_PORT_3DS)
++    WIDE_LAYOUT(WIDE_ENGINE_MAIN, sPdwAccDisplayWideMain);
++#endif
+     disp->vblankTask = GFL_VBlankTCBAdd(PdwAccDisplay_VBlank, disp, 0);
+     GFL_BGSystemSetEnabledBGsB(GX_PLANEMASK_ALL);
+     GFL_BGSystemSetEnabledBGsA(GX_PLANEMASK_BG0 | GX_PLANEMASK_BG1 | GX_PLANEMASK_BG3 | GX_PLANEMASK_OBJ);
+@@ -132,6 +149,9 @@ void PdwAccDisplay_Free(PdwAccDisplay *disp) {
+     CellActorSystem_Delete();
+     GFL_BGSystemFreeFilledChar(1, 1, 0);
+     GFL_BGSystemFreeFilledChar(6, 1, 0);
++#if defined(SDK_PORT_3DS)
++    WIDE_LAYOUT_NONE(WIDE_ENGINE_MAIN);
++#endif
+     GFL_BGSystemReleaseBG(5);
+     GFL_BGSystemReleaseBG(4);
+     GFL_BGSystemSetBGEnabled(5, FALSE);
+diff --git a/src/wifi/login/login_display.c b/src/wifi/login/login_display.c
+index 3453514..6cdbe2c 100644
+--- a/src/wifi/login/login_display.c
++++ b/src/wifi/login/login_display.c
+@@ -21,6 +21,19 @@
+ #include "system/system_sine_wave_table.h"
+ #include "system/ui/ui_palette_anim.h"
+ #include "wifi/login/login_display.h"
++#if defined(SDK_PORT_3DS)
++#include "port_wide_layout.h"
++
++/* Wi-Fi Login PDW Account style uses the shared ARCID_PDWACC backdrop on Main
++ * upper screen (layout 1). Applied only for WIFILOGIN_DISPLAY_STYLE_PDW_ACCOUNT. */
++static const short sWifiLoginPdwAccWideMain[][8] = {
++    WIDE_SHOW(WIDE_BG(0), 0, 256, 0, 256, 0),
++    WIDE_MOVE(WIDE_BG(1) | WIDE_BG(2), 0, 256, 0, 256, 0),
++    WIDE_MOVE(WIDE_BG(3), 0, 256, 0, 256, -32),
++    WIDE_FILL(WIDE_BG(3), 0, 256, 224, 288, 255),
++    WIDE_OBJS(0, 192, -128, 384, 0),
++};
++#endif
+ 
+ #define WIFILOGIN_DISPLAY_ACTOR_COUNT 5
+ 
+@@ -115,6 +128,9 @@ WifiLoginDisplay *WifiLoginDisplay_Create(HeapID heapId, u32 style, u32 unused)
+         WifiLoginDisplay_CreatePdwAccMainBGs(disp, 0);
+         WifiLoginDisplay_CreatePdwAccSubBGs(disp, 4);
+         WifiLoginDisplay_LoadPdwAccGraphics(disp);
++#if defined(SDK_PORT_3DS)
++        WIDE_LAYOUT(WIDE_ENGINE_MAIN, sWifiLoginPdwAccWideMain);
++#endif
+         break;
+     }
+     GFL_BGSystemSetEnabledBGsB(GX_PLANEMASK_ALL);
+@@ -138,6 +154,9 @@ void WifiLoginDisplay_Free(WifiLoginDisplay *disp) {
+     }
+     GFL_BGSystemFreeFilledChar(5, 1, 0);
+     GFL_BGSystemFreeFilledChar(6, 1, 0);
++#if defined(SDK_PORT_3DS)
++    WIDE_LAYOUT_NONE(WIDE_ENGINE_MAIN);
++#endif
+     GFL_BGSystemReleaseBG(5);
+     GFL_BGSystemReleaseBG(4);
+     GFL_BGSystemSetBGEnabled(5, FALSE);
+diff --git a/src/wifi/note/note.c b/src/wifi/note/note.c
+index 0d3da66..76916f4 100644
+--- a/src/wifi/note/note.c
++++ b/src/wifi/note/note.c
+@@ -54,6 +54,20 @@
+ #include "wifi/2d_map/2d_map_character.h"
+ #include "wifi/note/note.h"
+ #include "wifi/wifi_club.h"
++#if defined(SDK_PORT_3DS)
++#include "port_wide_layout.h"
++
++/* Pal Pad puts Sub on the upper screen (layout 0). Sub BG0 (BG4, NSCR 14) is a
++ * symmetric rounded notebook cover whose interior (cols 2..29, x=16..240) is
++ * uniform on all 24 rows; dock both bevel edges outward and fill the middle. */
++static const short sWifiNoteWideSub[][8] = {
++    WIDE_MOVE(WIDE_BG(0), 0, 256, 0, 128, -32),
++    WIDE_MOVE(WIDE_BG(0), 0, 256, 128, 256, 32),
++    WIDE_COPY(WIDE_BG(0), 0, 256, 64, 128, 32),
++    WIDE_MOVE(WIDE_BG(1) | WIDE_BG(2) | WIDE_BG(3), 0, 256, 0, 256, 0),
++    WIDE_OBJS(0, 192, -128, 384, 0),
++};
++#endif
+ 
+ // The Pal Pad. The ROM has no name for this file; "wifi_note.c" is a guess from pokeplatinum, whose Pal Pad has the
+ // same five screens: the menu, the friend roster, the name and code entry, the player's own code and a friend's
+@@ -1185,11 +1199,17 @@ static void WifiNoteDraw_InitBG(WifiNoteDraw *draw, HeapID heapId) {
+     GFL_BGSystemLoadArcNCGRStatic(draw->arc, 3, 4, 0, 0, FALSE, heapId);
+     loadBGScreenToVramByFileNoReserveNegAlign(draw->arc, 5, 0, 0, 0, FALSE, heapId);
+     loadBGScreenToVramByFileNoReserveNegAlign(draw->arc, 14, 4, 0, 0, FALSE, heapId);
++#if defined(SDK_PORT_3DS)
++    WIDE_LAYOUT(WIDE_ENGINE_SUB, sWifiNoteWideSub);
++#endif
+ }
+ 
+ static void WifiNoteDraw_ExitBG(WifiNoteDraw *draw) {
+     int i;
+ 
++#if defined(SDK_PORT_3DS)
++    WIDE_LAYOUT_NONE(WIDE_ENGINE_SUB);
++#endif
+     for (i = 0; i < 5; i++) {
+         GFL_BGSystemReleaseBG(i);
+     }

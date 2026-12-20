@@ -1,0 +1,253 @@
+{
+  "commit": "1e285ca10a81d74bcd520bf4caa7ab6b0eb7c3c7",
+  "excluded": {
+    "port/game/app/port_lowermenu.c": "Replacement bottom-screen menu excluded by the architecture.",
+    "port/game/app/port_lowermenu.h": "Interface to excluded replacement menu.",
+    "port/game/src/port_cheats.c": "Gameplay cheat menu and Following Pokemon implementation excluded by engine-focused vision."
+  },
+  "files": [
+    {
+      "blob": "8aa2c4cc037e15ebecd5671df434fefe5375c065",
+      "bytes": 10465,
+      "destination": "3ds_port/game/Makefile",
+      "mode": "100644",
+      "sha256": "04145647168a3143df0ca64afca7bf45c5447db2b45d0b010264f656bce28a54",
+      "source": "port/game/Makefile"
+    },
+    {
+      "blob": "8fd4d6cbadd3d540b8b22e389fae2faa386ba902",
+      "bytes": 386,
+      "destination": "3ds_port/game/app/bw2.h",
+      "mode": "100644",
+      "sha256": "70745cfe3077839abefb6f795e3601f6301f41fa2610fd18f66a3573fc296b65",
+      "source": "port/game/app/bw2.h"
+    },
+    {
+      "blob": "2d72698ea70fc6d22159574977209ea108795da1",
+      "bytes": 5262,
+      "destination": "3ds_port/game/app/debug/debug_frame.c",
+      "mode": "100644",
+      "sha256": "c99048f1c7f206a8047c6e9391a46d5aae40772ce5c964ba8e988a3a462fe715",
+      "source": "port/game/app/debug/debug_frame.c"
+    },
+    {
+      "blob": "3b662ac21de6e3630f712714a536d27f0bb0e03d",
+      "bytes": 3770,
+      "destination": "3ds_port/game/app/debug/debug_internal.h",
+      "mode": "100644",
+      "sha256": "39d482c453ccfb68c45c8f6e3b61108c07a921d68b5ac50f92ed67645b434df6",
+      "source": "port/game/app/debug/debug_internal.h"
+    },
+    {
+      "blob": "0a7ba23d30a8e75bbe2413abd53b53bd76ed4786",
+      "bytes": 6120,
+      "destination": "3ds_port/game/app/debug/debug_main.c",
+      "mode": "100644",
+      "sha256": "bd17732f1eed73a0c16cad8e15b414990c32a605ffe924010ab97c8ebf95563f",
+      "source": "port/game/app/debug/debug_main.c"
+    },
+    {
+      "blob": "63f9abac1028ea3527a0e8d4646e4a10de485216",
+      "bytes": 39079,
+      "destination": "3ds_port/game/app/debug/debug_net.c",
+      "mode": "100644",
+      "sha256": "76e1235138042053cca1c87efc6cd8284aeebb62a6a387d99c330dc0ca776372",
+      "source": "port/game/app/debug/debug_net.c"
+    },
+    {
+      "blob": "dc1c24aa2e05cbecd5ebcce488d5081adcebf14f",
+      "bytes": 8722,
+      "destination": "3ds_port/game/app/debug/debug_pad.c",
+      "mode": "100644",
+      "sha256": "ac32521b9111d859fe3a9172feb1fe0204b178a55d60e3270688e8d6855096fa",
+      "source": "port/game/app/debug/debug_pad.c"
+    },
+    {
+      "blob": "13e326ce53a9c5a6a6bcd447482d9783564e1994",
+      "bytes": 37571,
+      "destination": "3ds_port/game/app/debug/debug_remote.c",
+      "mode": "100644",
+      "sha256": "2e515df55936585115348f13dbbcef092348adbe79d6f30e192683ea9f14463f",
+      "source": "port/game/app/debug/debug_remote.c"
+    },
+    {
+      "blob": "db85ff7c03406e6adfb372dff24ddb8a7b432d3f",
+      "bytes": 4840,
+      "destination": "3ds_port/game/app/debug/debug_snap.c",
+      "mode": "100644",
+      "sha256": "51058877e467e1c6dc340b37eb4bf682a4a896fb974b89a84fb727f32ca6d2b0",
+      "source": "port/game/app/debug/debug_snap.c"
+    },
+    {
+      "blob": "67d08a2345230c1a7b7fd921ed02d234be25df05",
+      "bytes": 5244,
+      "destination": "3ds_port/game/app/debug_debug.h",
+      "mode": "100644",
+      "sha256": "166e401fb62b66f117be191d7a703325de759a08652e5ab1b474bd77c0fd6361",
+      "source": "port/game/app/debug_debug.h"
+    },
+    {
+      "blob": "82195b2e141e9fba533e95cabfabbcd1a5404bb2",
+      "bytes": 2408,
+      "destination": "3ds_port/game/app/gx3d_passthrough.v.pica",
+      "mode": "100644",
+      "sha256": "6fc7683297f8ed84102c47e5f64ae5de9a79a3016b12c8538f7f82b0a987fa7b",
+      "source": "port/game/app/gx3d_passthrough.v.pica"
+    },
+    {
+      "blob": "992f07823afacbc8a14ea945247e2e05bf499e90",
+      "bytes": 1363,
+      "destination": "3ds_port/game/app/gx3d_shadow_cast.v.pica",
+      "mode": "100644",
+      "sha256": "1c69fcb24191a26b1918522007f9ca89f1ba90c046dd0631ca610ac9f77a1eb1",
+      "source": "port/game/app/gx3d_shadow_cast.v.pica"
+    },
+    {
+      "blob": "ae1f81e371213774c191908e04780f380a9912bc",
+      "bytes": 2466,
+      "destination": "3ds_port/game/app/gx3d_shadow_recv.v.pica",
+      "mode": "100644",
+      "sha256": "91bdf97ec1deb54820d01b9207c9aa2c81768a1a0a159898e5bf2d54b0187759",
+      "source": "port/game/app/gx3d_shadow_recv.v.pica"
+    },
+    {
+      "blob": "4e870c2e6d471b63468846844d5b0302b44d4144",
+      "bytes": 311833,
+      "destination": "3ds_port/game/app/main_3ds.c",
+      "mode": "100644",
+      "sha256": "e0fe3841d5daab18f08ad2cbf2f02ba6c5ec900cbaf1fb5b605e7c564ea9fa9b",
+      "source": "port/game/app/main_3ds.c"
+    },
+    {
+      "blob": "63c70a3e7e7cb4da38fd949d49a4ed0355213f9b",
+      "bytes": 8343,
+      "destination": "3ds_port/game/app/port_compose.c",
+      "mode": "100644",
+      "sha256": "7014e38f0d97c99d0c609683e2567e855667088de6f7f85a4e88ddef449a2a0c",
+      "source": "port/game/app/port_compose.c"
+    },
+    {
+      "blob": "251eb855873b32cd3cf376260be1babfdcaee3d8",
+      "bytes": 2797,
+      "destination": "3ds_port/game/app/port_compose.h",
+      "mode": "100644",
+      "sha256": "419335cecf90fce906ac7430a06ea4cab394a2c19e03749dfdf5e60a8a2b0c95",
+      "source": "port/game/app/port_compose.h"
+    },
+    {
+      "blob": "dcaafbfb6294399c7b0bf2e068051839246088d9",
+      "bytes": 256249,
+      "destination": "3ds_port/game/app/port_compose_pica.c",
+      "mode": "100644",
+      "sha256": "cf81783ffc8fd8871c210d37b8500e83d099dba4d40bc5dad8daea783e54fd1f",
+      "source": "port/game/app/port_compose_pica.c"
+    },
+    {
+      "blob": "5ea514f10de9cf6d9daab835aa6c137a26365d48",
+      "bytes": 3034,
+      "destination": "3ds_port/game/app/port_gsp_guard.h",
+      "mode": "100644",
+      "sha256": "6406fefb843a2ae38f1fe19d6652c643e372d96b3e3dcedc7e227d0862c93d06",
+      "source": "port/game/app/port_gsp_guard.h"
+    },
+    {
+      "blob": "cd6029a112c436034a3bae0551a42c21351a63e6",
+      "bytes": 319683,
+      "destination": "3ds_port/game/app/port_gx3d_pica.c",
+      "mode": "100644",
+      "sha256": "bbac1d99dd6bb2ddeb24e3a07b5c8a0ad9fdb5191f9d6889c0de0d1bcce7707f",
+      "source": "port/game/app/port_gx3d_pica.c"
+    },
+    {
+      "blob": "6731e3bd26a337b371ce131616175c8612b83003",
+      "bytes": 10103,
+      "destination": "3ds_port/game/app/port_osd.c",
+      "mode": "100644",
+      "sha256": "dfd29eff5b0113d2172662e05290ea5226968ded1e80de4a6d0a42e6c5cfa121",
+      "source": "port/game/app/port_osd.c"
+    },
+    {
+      "blob": "11a103587d0e9eec9785cb548b35bf15c161f88e",
+      "bytes": 4208,
+      "destination": "3ds_port/game/app/port_osd.h",
+      "mode": "100644",
+      "sha256": "e98175ac51b713eecf93c8bd22959c88f03e23806aec6689a72dc4402f1b49a0",
+      "source": "port/game/app/port_osd.h"
+    },
+    {
+      "blob": "c4f32c8ecb5a5aeb3970179e89cdad296aeabc30",
+      "bytes": 32833,
+      "destination": "3ds_port/game/app/port_pica.h",
+      "mode": "100644",
+      "sha256": "a60e0edddd4d19682c2df897880ca454f98c635d57b8c870cd7d659ebfb9077d",
+      "source": "port/game/app/port_pica.h"
+    },
+    {
+      "blob": "9ae18ff1afd299dccb60381042381e56f3425149",
+      "bytes": 3618,
+      "destination": "3ds_port/game/app/port_pica_abi.c",
+      "mode": "100644",
+      "sha256": "d98a98fa6d1ffd1fb6339051e28fd1923ca1e02e5bc771ba590560952c244de4",
+      "source": "port/game/app/port_pica_abi.c"
+    },
+    {
+      "blob": "d9c06807e42b543a3ae6bb987331e1b13acac99c",
+      "bytes": 25266,
+      "destination": "3ds_port/game/app/port_rompick.c",
+      "mode": "100644",
+      "sha256": "d0000e48b1d589bc2b6125123ab2f8efac42299a8a79cc24fed2c5b5e734cdd0",
+      "source": "port/game/app/port_rompick.c"
+    },
+    {
+      "blob": "b521f519589d11eebbba53dba3e29bb7a8512ab7",
+      "bytes": 1590,
+      "destination": "3ds_port/game/app/port_rompick.h",
+      "mode": "100644",
+      "sha256": "b4e63b755f2ca0b95302911ef0b66d98dc6cbde15e4a99a2d1f2ed3c7addbb9b",
+      "source": "port/game/app/port_rompick.h"
+    },
+    {
+      "blob": "44a7e1c857d5921840e0da040b0423a7280b39c4",
+      "bytes": 3371,
+      "destination": "3ds_port/game/app/start.c",
+      "mode": "100644",
+      "sha256": "2248dd3e12f14a9514aaaff46cc57e0651ddce31d348e4b6168149ed4d0f712b",
+      "source": "port/game/app/start.c"
+    },
+    {
+      "blob": "61917c2c3df16f746b65b1aa9578afac09dbfecf",
+      "bytes": 44191,
+      "destination": "3ds_port/game/cia/banner.png",
+      "mode": "100644",
+      "sha256": "e8b9d80c27d90655ec8bcb3b123de3f67523c0e71f99b26046eb3ab56c5cbc57",
+      "source": "port/game/cia/banner.png"
+    },
+    {
+      "blob": "e0c7f35517153c70aff5d9b63c3d855cd413e97a",
+      "bytes": 6641,
+      "destination": "3ds_port/game/cia/pokebw2.rsf",
+      "mode": "100644",
+      "sha256": "20161095d40c4eee01bb1ad0f9e10f06d50eb774538d6197bafb3f6fe6e2b7c9",
+      "source": "port/game/cia/pokebw2.rsf"
+    },
+    {
+      "blob": "431f6dfb49f13bcfdd9872b5a2238d5afebce972",
+      "bytes": 1580,
+      "destination": "3ds_port/game/src/port_dsprot.c",
+      "mode": "100644",
+      "sha256": "2bc78edf3abd550eade2aa7815302d4847fb9bb5999259bd5c52aa7407dc7325",
+      "source": "port/game/src/port_dsprot.c"
+    },
+    {
+      "blob": "79f106f8b732e0b07b077d928866c700c7595ab9",
+      "bytes": 453,
+      "destination": "3ds_port/game/src/port_dwc.c",
+      "mode": "100644",
+      "sha256": "105c21ccd93128cf43fe1a6bd947c00a002b2f7cb7e65a25a161ad50c5a3f654",
+      "source": "port/game/src/port_dwc.c"
+    }
+  ],
+  "license": "GPL-3.0; preserve embedded third-party notices",
+  "repository": "https://github.com/EzequielLuppino/Black-And-White-2-3DS.git",
+  "schema": 1
+}

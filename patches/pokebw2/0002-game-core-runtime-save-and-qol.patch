@@ -1,0 +1,1829 @@
+diff --git a/include/app/name_input/name_input_setup.h b/include/app/name_input/name_input_setup.h
+index 7579d2b..0ebad10 100644
+--- a/include/app/name_input/name_input_setup.h
++++ b/include/app/name_input/name_input_setup.h
+@@ -89,6 +89,9 @@ BOOL NameEntryParam_CompareName(NameEntryParam *param, const StringBuf *str);
+ void GameBeacon_BroadcastPhrase(StringBuf *name, u8 value);
+ 
+ // The keyboard that each mode last used, a byte of the trainer's info save (not declared in save_control.h)
++#if defined(SDK_PORT_3DS)
++#define NAME_INPUT_KEYBOARD_TYPE_QWERTY 3
++#endif
+ u8 TrainerGameInfo_GetKeyboardType(TrainerGameInfoSave *info, u32 index);
+ void TrainerGameInfo_SetKeyboardType(TrainerGameInfoSave *info, u32 index, u8 value);
+ 
+diff --git a/include/gfl/archive/archive_arc_tool.h b/include/gfl/archive/archive_arc_tool.h
+index 4099b71..237985a 100644
+--- a/include/gfl/archive/archive_arc_tool.h
++++ b/include/gfl/archive/archive_arc_tool.h
+@@ -35,5 +35,8 @@ void *GFL_ArcToolReadHeapNew(ArcTool *handle, u32 fileId, HeapID heapId);
+ // Read an archive's files in pieces: the offset of a file in the archive, and seeking to an offset and reading from it
+ u32 GFL_ArcToolGetDataOffset(ArcTool *handle, u32 fileId);
+ void GFL_ArcToolSeek(ArcTool *handle, u32 offset);
++#if defined(SDK_PORT_3DS)
++void GFL_ArcToolKeepInMemory(ArcTool *handle);
++#endif
+ 
+ #endif // POKEBW2_GFL_ARCHIVE_ARCHIVE_ARC_TOOL_H
+diff --git a/include/gfl/graphics/graphics_bmp_window.h b/include/gfl/graphics/graphics_bmp_window.h
+index b1564b8..aad7262 100644
+--- a/include/gfl/graphics/graphics_bmp_window.h
++++ b/include/gfl/graphics/graphics_bmp_window.h
+@@ -22,6 +22,14 @@ BmpWindow *BmpWindow_CreateDynamic(u8 bg, u8 x, u8 y, u8 width, u8 height, u8 pa
+ BmpWindow *BmpWindow_CreateStatic(u8 bg, u8 x, u8 y, u8 width, u8 height, u8 palette, u32 charPosition);
+ void BmpWindow_Free(BmpWindow *window);
+ void BmpWindow_FlushChar(BmpWindow *window);
++#if defined(SDK_PORT_3DS)
++GFLBitmap *BmpWindow_GetWideDialogue(BmpWindow *window);
++GFLBitmap *BmpWindow_StartWideDialogue(BmpWindow *window, u8 background);
++void BmpWindow_DirtyWideDialogue(BmpWindow *window);
++GFLBitmap *BmpWindow_StartWideSurface(BmpWindow *window, s16 x0, u16 width, u16 height, u8 background);
++void BmpWindow_DirtyWideSurface(BmpWindow *window);
++void BmpWindow_ClearWideSurface(BmpWindow *window);
++#endif
+ void BmpWindow_FlushMap(BmpWindow *window);
+ // Draws a frame around the window on the BG's screen buffer, from the 8 characters from frameChar: the top left
+ // corner, top, top right corner, left, right, bottom left corner, bottom and bottom right corner
+diff --git a/include/gfl/task/task_gf_overlay.h b/include/gfl/task/task_gf_overlay.h
+index 005b373..f633965 100644
+--- a/include/gfl/task/task_gf_overlay.h
++++ b/include/gfl/task/task_gf_overlay.h
+@@ -5,7 +5,12 @@
+ #include "gfl/heap/heap.h"
+ 
+ // The linker script defines OVERLAY_<n>_ID for every overlay, so that overlay IDs in the code are relocations
++#if defined(SDK_PORT_3DS)
++// The port links every overlay into the program: an overlay's ID is its number
++#define OVERLAY_ID(n) ((u32)(n))
++#else
+ #define OVERLAY_ID(n) ((u32)OVERLAY_##n##_ID)
++#endif
+ // For procs in the main program, which need no overlay
+ #define OVERLAY_NONE (-1)
+ 
+diff --git a/include/system/game/game_event.h b/include/system/game/game_event.h
+index bf6f333..3db8def 100644
+--- a/include/system/game/game_event.h
++++ b/include/system/game/game_event.h
+@@ -17,6 +17,11 @@ typedef GameEventReturnCode (*GameEventCallback)(GameEvent *event, u32 *state, v
+ // Creates an event for GameEvent_CreateOverlayDelegate, after it loads the event's overlay
+ typedef GameEvent *(*GameEventProvider)(GameSystem *gsys, void *args);
+ 
++#if defined(SDK_PORT_3DS)
++/* Keep menu child apps at normal speed until this event is freed or replaced. */
++void GameEvent_HoldNormalSpeed(GameEvent *event);
++#endif
++
+ void GameEvent_ChainNext(GameEvent *event, GameEvent *next);
+ // Loads an overlay and runs the event that provider, in it, creates with args
+ GameEvent *GameEvent_CreateOverlayDelegate(GameSystem *gsys, u32 overlayId, GameEventProvider provider, void *args);
+diff --git a/include/system/save_data/save_data_adventure.h b/include/system/save_data/save_data_adventure.h
+index 32daa7b..8e651d2 100644
+--- a/include/system/save_data/save_data_adventure.h
++++ b/include/system/save_data/save_data_adventure.h
+@@ -37,6 +37,13 @@ struct AdventureSave {
+     u8 padding48[0x14];
+ };
+ 
++
++#if defined(SDK_PORT_3DS)
++#include <stddef.h>
++_Static_assert(offsetof(AdventureSave, time.startSeconds) == 0x34, "AdventureTime.startSeconds must stay at 0x34");
++_Static_assert(sizeof(AdventureSave) == 0x5c, "AdventureSave size must stay 0x5c");
++#endif
++
+ u32 getSizeofAdventureDataBlk(void);
+ void initAdventureDataBlk(AdventureSave *adventure);
+ 
+diff --git a/include/system/save_data/save_data_high_link.h b/include/system/save_data/save_data_high_link.h
+index 09d803b..9186e2e 100644
+--- a/include/system/save_data/save_data_high_link.h
++++ b/include/system/save_data/save_data_high_link.h
+@@ -35,6 +35,13 @@ struct HighLinkSave {
+     u64 seconds;
+ };
+ 
++
++#if defined(SDK_PORT_3DS)
++#include <stddef.h>
++_Static_assert(offsetof(HighLinkSave, seconds) == 0x1ac, "HighLinkSave.seconds must stay at 0x1ac");
++_Static_assert(sizeof(HighLinkSave) == 0x1b4, "HighLinkSave size must stay 0x1b4");
++#endif
++
+ // The block's size and its initial state; swan's names for them are misnomers
+ u32 getSizeofProbabilityTable(void);
+ void probability(HighLinkSave *save);
+diff --git a/include/system/save_data/save_data_time_signature.h b/include/system/save_data/save_data_time_signature.h
+index 5d7cdb5..ba297c0 100644
+--- a/include/system/save_data/save_data_time_signature.h
++++ b/include/system/save_data/save_data_time_signature.h
+@@ -39,6 +39,13 @@ struct TimeSigSave {
+     u8 padding648[0x10];
+ };
+ 
++
++#if defined(SDK_PORT_3DS)
++#include <stddef.h>
++_Static_assert(offsetof(TimeSigSave, seconds) == 0x624, "TimeSigSave.seconds must stay at 0x624");
++_Static_assert(sizeof(TimeSigSave) == 0x658, "TimeSigSave size must stay 0x658");
++#endif
++
+ u32 TimeSigSave_GetSize(void);
+ void TimeSigSave_Init(TimeSigSave *timeSig);
+ TimeSigSave *getTimeSigBlkAddress(SaveControl *save);
+diff --git a/include/system/save_data/save_data_trainer_game_info.h b/include/system/save_data/save_data_trainer_game_info.h
+index 1262d11..a5bf437 100644
+--- a/include/system/save_data/save_data_trainer_game_info.h
++++ b/include/system/save_data/save_data_trainer_game_info.h
+@@ -55,6 +55,13 @@ struct TrainerGameInfoSave {
+     u8 paddinge6[0xa];
+ };
+ 
++
++#if defined(SDK_PORT_3DS)
++#include <stddef.h>
++_Static_assert(offsetof(TrainerGameInfoSave, surveySeconds) == 0x54, "TrainerGameInfoSave.surveySeconds must stay at 0x54");
++_Static_assert(sizeof(TrainerGameInfoSave) == 0xf0, "TrainerGameInfoSave size must stay 0xf0");
++#endif
++
+ // The size of the block
+ u32 TrainerGameInfo_GetSize(void);
+ void TrainerGameInfo_Init(TrainerGameInfoSave *info);
+diff --git a/include/system/ui/ui_print_system.h b/include/system/ui/ui_print_system.h
+index ac9b5bb..1a458b9 100644
+--- a/include/system/ui/ui_print_system.h
++++ b/include/system/ui/ui_print_system.h
+@@ -28,6 +28,10 @@ void GFL_TextRendererDrawToBitmap(GFLBitmap *bitmap, s16 x, s16 y, const StringB
+ // Draws in a color that PRINT_COLOR makes
+ void GFL_TextRendererDrawToBitmapEx(GFLBitmap *bitmap, s16 x, s16 y, const StringBuf *stringBuffer, Font *font,
+                                     u16 color);
++#if defined(SDK_PORT_3DS)
++// Reflows authored line breaks across maxWidth pixels for widescreen description panels
++StringBuf *PrintSystem_WrapWideText(const StringBuf *src, Font *font, u32 maxWidth, HeapID heapId);
++#endif
+ 
+ // A queue of 0x400 bytes, or of size bytes
+ PrintQueue *PrintQueue_CreateDefault(HeapID heapId);
+diff --git a/src/app/name_input/name_input.c b/src/app/name_input/name_input.c
+index abe0f9e..f87bbb9 100644
+--- a/src/app/name_input/name_input.c
++++ b/src/app/name_input/name_input.c
+@@ -169,6 +169,10 @@ enum {
+     KEYBOARD_TYPE_SYMBOLS,
+     KEYBOARD_TYPE_QWERTY,
+ };
++#if defined(SDK_PORT_3DS)
++_Static_assert(KEYBOARD_TYPE_QWERTY == NAME_INPUT_KEYBOARD_TYPE_QWERTY,
++               "KEYBOARD_TYPE_QWERTY must match NAME_INPUT_KEYBOARD_TYPE_QWERTY");
++#endif
+ 
+ // What an icon shows
+ enum {
+@@ -512,12 +516,23 @@ static u32 sKeyBlinkStep = 0x51e;
+ BOOL NameEntry_ProcInit(GameProc *proc, u32 *state, void *arg, void *unused) {
+     NameEntryParam *param = arg;
+     NameEntryWork *work;
++#if defined(SDK_PORT_3DS)
++    int keyboardType = KEYBOARD_TYPE_QWERTY;
++#else
+     int keyboardType = KEYBOARD_TYPE_UPPERCASE;
+     u32 slot;
++#endif
+     u16 species;
+     CellActorUnit *unit;
+ 
+     GFL_OvlLoad(OVERLAY_PROF_WORD);
++#if defined(SDK_PORT_3DS)
++    // Every keyboard opens on QWERTY rather than the layout last used for that kind of name
++    if (param->mode == NAME_ENTRY_GAME_SYNC_ID) {
++        // Game Sync ID locks keyboard switching and requires digits 2-9, which QWERTY lacks.
++        keyboardType = KEYBOARD_TYPE_UPPERCASE;
++    }
++#else
+     if (param->mode != NAME_ENTRY_GAME_SYNC_ID && param->gameInfo != NULL) {
+         // The modes that name the same kind of thing share a slot of the keyboard that was used last
+         slot = param->mode;
+@@ -535,6 +550,7 @@ BOOL NameEntry_ProcInit(GameProc *proc, u32 *state, void *arg, void *unused) {
+             keyboardType = KEYBOARD_TYPE_UPPERCASE;
+         }
+     }
++#endif
+ 
+     GFL_HeapCreateChild(HEAPID_USER, HEAPID_NAME_INPUT, 0x70000);
+     work = GFL_ProcInitSubsystem(proc, sizeof(NameEntryWork), HEAPID_NAME_INPUT);
+diff --git a/src/gfl/archive/archive_arc_tool.c b/src/gfl/archive/archive_arc_tool.c
+index c419b67..d137f1d 100644
+--- a/src/gfl/archive/archive_arc_tool.c
++++ b/src/gfl/archive/archive_arc_tool.c
+@@ -96,6 +96,37 @@ static void GFL_ArcSystemInitArcHandle(FSFile *file, u32 arcId) {
+ // Hand-written in assembly: the original build's compiler kept the dead store of fimgOffset + 8 back to its stack
+ // slot, which no installed compiler produces from the C, so the maintainer took the assembly exception for this, the
+ // last non-matching function. The pool words below are the assert's two strings, sAssertNameAndFormat and its +4.
++#if defined(SDK_PORT_3DS)
++// The port's compiler has no MWCC asm: the same reads, in C
++static u32 ArchiveMoveImageTop(FSFile *file, u32 fileId, u32 offset, u32 size) {
++    NarcFATBHeader fatb;
++    NarcFATBEntry entry;
++    u32 fatbOffset = 0;
++    u32 fntbOffset;
++    u32 fntbSize;
++    u32 fimgOffset;
++
++    FS_SeekFile(file, NARC_HEADER_SIZE_OFFSET, FS_SEEK_SET);
++    FS_ReadFile(file, &fatbOffset, 2);
++    FS_SeekFile(file, fatbOffset + NARC_BLOCK_SIZE_OFFSET, FS_SEEK_SET);
++    FS_ReadFile(file, &fatb, 6);
++    if (!(fatb.fileCount > fileId)) {
++        GFL_DebugAssertFailEx(sAssertNameAndFormat, 0, "ArchiveMoveImageTop fileCnt=%d, datID=%d", fatb.fileCount,
++                              fileId);
++    }
++    fntbOffset = fatbOffset + fatb.size;
++    FS_SeekFile(file, fntbOffset + NARC_BLOCK_SIZE_OFFSET, FS_SEEK_SET);
++    FS_ReadFile(file, &fntbSize, 4);
++    fimgOffset = fntbOffset + fntbSize;
++    FS_SeekFile(file, fatbOffset + NARC_FATB_ENTRIES_OFFSET + fileId * sizeof(NarcFATBEntry), FS_SEEK_SET);
++    FS_ReadFile(file, &entry, sizeof(NarcFATBEntry));
++    FS_SeekFile(file, offset + fimgOffset + NARC_FIMG_DATA_OFFSET + entry.start, FS_SEEK_SET);
++    if (size == 0) {
++        size = entry.end - entry.start;
++    }
++    return size;
++}
++#else
+ // clang-format off
+ // style-ok: asm the maintainer's exception for the last non-matching function, which no compiler reproduces from C
+ static asm u32 ArchiveMoveImageTop(FSFile *file, u32 fileId, u32 offset, u32 size) {
+@@ -184,6 +215,7 @@ SizeDone:
+ }
+ 
+ // clang-format on
++#endif
+ 
+ void GFL_ArcSystemRead(void *dest, u32 arcId, u32 fileId) {
+     GFL_ArcSystemReadImpl(dest, arcId, fileId, 0, 0);
+@@ -369,3 +401,10 @@ void GFL_ArcToolSeek(ArcTool *handle, u32 offset) {
+ u32 GFL_ArcToolGetDataMax(ArcTool *handle) {
+     return handle->fileCount;
+ }
++#if defined(SDK_PORT_3DS)
++#include "nitro_port_fs.h"
++void GFL_ArcToolKeepInMemory(ArcTool *handle) {
++    if (handle != NULL)
++        NitroPort_PakKeepFile(&handle->file, 0, FS_GetFileLength(&handle->file));
++}
++#endif
+diff --git a/src/gfl/g3d/g3d_double_3d_display.c b/src/gfl/g3d/g3d_double_3d_display.c
+index 3eca5a6..97f34a3 100644
+--- a/src/gfl/g3d/g3d_double_3d_display.c
++++ b/src/gfl/g3d/g3d_double_3d_display.c
+@@ -5,6 +5,11 @@
+ #include "gfl/heap/heap.h"
+ #include "nitro/gx.h"
+ #include "nitro/os.h"
++#if defined(SDK_PORT_3DS)
++#include "nitro_port.h"
++#include "nitro_port_gx3d.h"
++#include "nitro_port_wide.h"
++#endif
+ 
+ // 3D on both screens, as in NitroSDK's dual 3D demo: the main engine renders to each screen on alternate frames, and
+ // the display capture keeps each frame in VRAM C or D for the sub engine to show on the other screen. The sub engine
+@@ -34,6 +39,12 @@ void GFL_G3DDual3DInit(HeapID heapId) {
+     sDual3D->renderBottom = TRUE;
+     sDual3D->needRender = FALSE;
+     GFL_G3DDual3DInitOAM();
++#if defined(SDK_PORT_3DS)
++    /* Dual-3D alternates live Engine A 3D and 256x192 captured VRAM OBJs on
++     * the upper screen at 30 Hz. Pin 3D wide view to canonical 256px while
++     * active so live frames match captured frames without width flicker. */
++    NitroPort_Gx3dSetWideView(256);
++#endif
+ }
+ 
+ static void GFL_G3DDual3DInitOAM(void) {
+@@ -64,6 +75,10 @@ void GFL_G3DDual3DFree(void) {
+     GX_DisableBankForSubOBJ();
+     GFL_HeapFree(sDual3D);
+     sDual3D = NULL;
++#if defined(SDK_PORT_3DS)
++    NitroPort_SetDual3DTopBank(-1);
++    NitroPort_Gx3dSetWideView(NitroPort_WideScreenExtra() > 0 && NitroPort_EngineAOnTop() ? 320 : 256);
++#endif
+ }
+ 
+ BOOL GFL_G3DDual3DGetRenderDisplay(void) {
+@@ -76,6 +91,9 @@ void GFL_G3DDual3DRaiseNeedRenderFlag(void) {
+ 
+ void GFL_G3DDual3DExecVBlank(void) {
+     if (reg_G3X_VTXRAM_COUNT != 0 || !sDual3D->needRender) {
++#if defined(SDK_PORT_3DS)
++        NitroPort_Gx3dSetWideView((!sDual3D->renderBottom && NitroPort_WideScreenExtra() > 0) ? 320 : 256);
++#endif
+         return;
+     }
+     if (sDual3D->renderBottom) {
+@@ -85,11 +103,18 @@ void GFL_G3DDual3DExecVBlank(void) {
+     }
+     sDual3D->needRender = FALSE;
+     sDual3D->renderBottom = !sDual3D->renderBottom;
++#if defined(SDK_PORT_3DS)
++    /* Next scene renders top screen at wide 320px or bottom screen at canonical 256px. */
++    NitroPort_Gx3dSetWideView((!sDual3D->renderBottom && NitroPort_WideScreenExtra() > 0) ? 320 : 256);
++#endif
+ }
+ 
+ // The main engine renders to the top screen and the capture goes to VRAM D, while the sub engine shows the capture in
+ // VRAM C on the bottom screen
+ static void GFL_G3DDual3DSetupTopScreen(void) {
++#if defined(SDK_PORT_3DS)
++    NitroPort_SetDual3DTopBank(-1);
++#endif
+     GX_SetDispSelect(GX_DISP_SELECT_MAIN_SUB);
+     GX_ResetBankForSubOBJ();
+     GX_SetBankForSubBG(GX_VRAM_SUB_BG_128_C);
+@@ -106,6 +131,9 @@ static void GFL_G3DDual3DSetupTopScreen(void) {
+ // The main engine renders to the bottom screen and the capture goes to VRAM C, while the sub engine shows the capture
+ // in VRAM D on the top screen
+ static void GFL_G3DDual3DSetupBottomScreen(void) {
++#if defined(SDK_PORT_3DS)
++    NitroPort_SetDual3DTopBank(3);
++#endif
+     GX_SetDispSelect(GX_DISP_SELECT_SUB_MAIN);
+     GX_ResetBankForSubBG();
+     GX_SetBankForSubOBJ(GX_VRAM_SUB_OBJ_128_D);
+diff --git a/src/gfl/graphics/graphics_bmp_window.c b/src/gfl/graphics/graphics_bmp_window.c
+index d7bd2c6..dae1a38 100644
+--- a/src/gfl/graphics/graphics_bmp_window.c
++++ b/src/gfl/graphics/graphics_bmp_window.c
+@@ -5,6 +5,10 @@
+ #include "gfl/graphics/graphics_bmp_window.h"
+ #include "gfl/heap/heap.h"
+ #include "gfl/heap/heap_area_manager.h"
++#if defined(SDK_PORT_3DS)
++#include "nitro_port_wide.h"
++#include <stdlib.h>
++#endif
+ 
+ // Marks a valid window
+ #define BMP_WINDOW_MAGIC 0x7fb2
+@@ -28,6 +32,17 @@ struct BmpWindow {
+     u8 palette;
+     u16 charPosition;
+     GFLBitmap *bitmap;
++#if defined(SDK_PORT_3DS)
++    GFLBitmap *wideDialogue;
++    u8 wideBackground;
++    BOOL wideDirty;
++    GFLBitmap *wideSurface;
++    u16 wideSurfaceWidth;
++    u16 wideSurfaceHeight;
++    s16 wideSurfaceX0;
++    u8 wideSurfaceBg;
++    BOOL wideSurfaceDirty;
++#endif
+ };
+ 
+ static BmpWindow *BmpWindow_CreateCore(u8 bg, u8 x, u8 y, u8 width, u8 height, u8 palette, u32 charPosition,
+@@ -105,6 +120,17 @@ static BmpWindow *BmpWindow_CreateCore(u8 bg, u8 x, u8 y, u8 width, u8 height, u
+     window->charPosition = charPosition;
+     window->colorMode = colorMode;
+     window->bitmap = GFL_BitmapCreate(width, height, tileSize, sBmpWindowSystem->heapId);
++#if defined(SDK_PORT_3DS)
++    window->wideDialogue = NULL;
++    window->wideDirty = FALSE;
++    window->wideSurface = NULL;
++    window->wideSurfaceWidth = 0;
++    window->wideSurfaceHeight = 0;
++    window->wideSurfaceX0 = 0;
++    window->wideSurfaceBg = 0;
++    window->wideSurfaceDirty = FALSE;
++    NitroPort_WindowAdded(window, bg, x, y, width, height);
++#endif
+     return window;
+ }
+ 
+@@ -118,6 +144,11 @@ void BmpWindow_Free(BmpWindow *window) {
+     }
+     GFL_BGSystemFreeCharMemory(window->bg, window->charPosition, size * BGSYS_TILE_SIZE_16);
+     GFL_BitmapFree(window->bitmap);
++#if defined(SDK_PORT_3DS)
++    NitroPort_WindowRemoved(window);
++    free(window->wideDialogue);
++    free(window->wideSurface);
++#endif
+     GFL_HeapFree(window);
+ }
+ 
+@@ -125,7 +156,104 @@ void BmpWindow_FlushChar(BmpWindow *window) {
+     u32 size = window->sizeX * window->sizeY * GFL_BGSystemGetBGBytesPerTile(window->bg);
+ 
+     GFL_BGSystemLoadChar(window->bg, GFL_BitmapGetPixelData(window->bitmap), size, window->charPosition);
++#if defined(SDK_PORT_3DS)
++    if (window->wideDirty) {
++        NitroPort_PublishWideDialogue(window, window->wideDialogue->pixels, window->palette, window->wideBackground);
++        window->wideDirty = FALSE;
++    }
++    if (window->wideSurfaceDirty && window->wideSurface != NULL) {
++        NitroPort_PublishWideSurface(window, window->wideSurface->pixels, window->wideSurfaceX0,
++                                     window->wideSurfaceWidth, window->wideSurfaceHeight, window->palette,
++                                     window->wideSurfaceBg);
++        window->wideSurfaceDirty = FALSE;
++    }
++#endif
++}
++
++#if defined(SDK_PORT_3DS)
++GFLBitmap *BmpWindow_StartWideDialogue(BmpWindow *window, u8 background) {
++    if (window->colorMode != GX_BG_COLORMODE_16 || !NitroPort_WideDialogueEnabled(window)) {
++        return NULL;
++    }
++    GFLBitmap *bitmap = window->wideDialogue;
++    if (!bitmap) {
++        bitmap = malloc(sizeof(*bitmap) + NITRO_WIDE_DIALOGUE_BYTES);
++        if (!bitmap) {
++            return NULL;
++        }
++        *bitmap = (GFLBitmap){
++            .pixels = (u8 *)(bitmap + 1),
++            .width = NITRO_WIDE_DIALOGUE_WIDTH,
++            .height = NITRO_WIDE_DIALOGUE_HEIGHT,
++            .tileSize = BGSYS_TILE_SIZE_16,
++            .storage = GFL_BITMAP_WRAPPED,
++        };
++        window->wideDialogue = bitmap;
++    }
++    GFL_BitmapFill(bitmap, background);
++    window->wideBackground = background;
++    window->wideDirty = TRUE;
++    return bitmap;
++}
++
++GFLBitmap *BmpWindow_GetWideDialogue(BmpWindow *window) {
++    return NitroPort_WideDialogueEnabled(window) ? window->wideDialogue : NULL;
++}
++
++void BmpWindow_DirtyWideDialogue(BmpWindow *window) {
++    window->wideDirty = TRUE;
++}
++
++GFLBitmap *BmpWindow_StartWideSurface(BmpWindow *window, s16 x0, u16 width, u16 height, u8 background) {
++    GFLBitmap *bitmap;
++    size_t bytes;
++
++    if (window == NULL || window->colorMode != GX_BG_COLORMODE_16 ||
++        !NitroPort_WideSurfaceEnabled(window, width, height)) {
++        return NULL;
++    }
++    bytes = (size_t)width * (size_t)height / 2u;
++    bitmap = window->wideSurface;
++    if (!bitmap || window->wideSurfaceWidth != width || window->wideSurfaceHeight != height) {
++        free(bitmap);
++        bitmap = malloc(sizeof(*bitmap) + bytes);
++        if (!bitmap) {
++            window->wideSurface = NULL;
++            window->wideSurfaceWidth = 0;
++            window->wideSurfaceHeight = 0;
++            return NULL;
++        }
++        *bitmap = (GFLBitmap){
++            .pixels = (u8 *)(bitmap + 1),
++            .width = width,
++            .height = height,
++            .tileSize = BGSYS_TILE_SIZE_16,
++            .storage = GFL_BITMAP_WRAPPED,
++        };
++        window->wideSurface = bitmap;
++        window->wideSurfaceWidth = width;
++        window->wideSurfaceHeight = height;
++    }
++    GFL_BitmapFill(bitmap, background);
++    window->wideSurfaceX0 = x0;
++    window->wideSurfaceBg = background;
++    window->wideSurfaceDirty = TRUE;
++    return bitmap;
++}
++
++void BmpWindow_DirtyWideSurface(BmpWindow *window) {
++    if (window != NULL && window->wideSurface != NULL) {
++        window->wideSurfaceDirty = TRUE;
++    }
++}
++
++void BmpWindow_ClearWideSurface(BmpWindow *window) {
++    if (window != NULL) {
++        window->wideSurfaceDirty = FALSE;
++        NitroPort_ClearWideSurface(window);
++    }
+ }
++#endif
+ 
+ void BmpWindow_FlushMap(BmpWindow *window) {
+     u16 count = window->sizeX * window->sizeY;
+@@ -157,6 +285,9 @@ void BmpWindow_FlushMap(BmpWindow *window) {
+ }
+ 
+ void BmpWindow_MakeFrameScreen(BmpWindow *window, u16 frameChar, u8 palette) {
++#if defined(SDK_PORT_3DS)
++    NitroPort_WindowFrameDefault(window);
++#endif
+     u16 paletteBits;
+ 
+     if (GFL_BGSystemGetBGMode(window->bg) != BGMODE_AFFINE) {
+@@ -228,14 +359,23 @@ u8 BmpWindow_GetPalette(BmpWindow *window) {
+ 
+ void BmpWindow_SetPositionX(BmpWindow *window, u8 x) {
+     window->x = x;
++#if defined(SDK_PORT_3DS)
++    NitroPort_WindowGeometry(window, window->x, window->y, window->width, window->height);
++#endif
+ }
+ 
+ void BmpWindow_SetPositionY(BmpWindow *window, u8 y) {
+     window->y = y;
++#if defined(SDK_PORT_3DS)
++    NitroPort_WindowGeometry(window, window->x, window->y, window->width, window->height);
++#endif
+ }
+ 
+ void BmpWindow_SetHeight2(BmpWindow *window, u8 height) {
+     window->height = height;
++#if defined(SDK_PORT_3DS)
++    NitroPort_WindowGeometry(window, window->x, window->y, window->width, window->height);
++#endif
+ }
+ 
+ void BmpWindow_SetPalette(BmpWindow *window, u8 palette) {
+diff --git a/src/gfl/graphics/graphics_dma_vblank.c b/src/gfl/graphics/graphics_dma_vblank.c
+index cd8f4ea..f030512 100644
+--- a/src/gfl/graphics/graphics_dma_vblank.c
++++ b/src/gfl/graphics/graphics_dma_vblank.c
+@@ -8,7 +8,11 @@
+ #define DMA_CHANNEL_COUNT 4
+ 
+ // The control registers of the DMA channels, 12 bytes apart
++#if defined(SDK_PORT_3DS)
++#define reg_DMA_Count(ch) (*(vu32 *)((HW_IOREG + 0x000b8) + (ch) * 12))
++#else
+ #define reg_DMA_Count(ch) (*(vu32 *)(0x040000b8 + (ch) * 12))
++#endif
+ 
+ typedef struct {
+     u32 src;
+diff --git a/src/gfl/graphics/graphics_gx_layers.c b/src/gfl/graphics/graphics_gx_layers.c
+index 3ddf64c..d18dd13 100644
+--- a/src/gfl/graphics/graphics_gx_layers.c
++++ b/src/gfl/graphics/graphics_gx_layers.c
+@@ -14,6 +14,12 @@ static struct {
+ void GFL_BGSystemInitVRAM(u32 banks) {
+     GX_SetBankForLCDC(GX_VRAM_LCDC_ALL & (banks ^ 0xffff));
+     MIi_CpuClearFast(0, (void *)HW_LCDC_VRAM, HW_LCDC_VRAM_SIZE);
++#if defined(SDK_PORT_3DS)
++    /* Separate native VRAM views must observe the same clear as the mapped banks. */
++    if (banks == GX_VRAM_NONE) {
++        NitroPort_ClearVramViews();
++    }
++#endif
+     GX_DisableBankForLCDC();
+     MIi_CpuClearFast(0xc0, (void *)HW_OAM, HW_OAM_SIZE);
+     MIi_CpuClearFast(0, (void *)HW_BG_PLTT, HW_PLTT_SIZE);
+diff --git a/src/gfl/heap/heap.c b/src/gfl/heap/heap.c
+index 783e5c7..b1e6a0b 100644
+--- a/src/gfl/heap/heap.c
++++ b/src/gfl/heap/heap.c
+@@ -289,9 +289,16 @@ void GFL_HeapDumpOnFailure(HeapID heapId) {
+     GFL_HeapGetFreeSizeCore(heapId);
+     GFL_HeapGetHighestAllocatableSize(heapId);
+     GFL_HeapGetAllocationCount(heapId);
++#if defined(SDK_PORT_3DS)
++    // The port: neither exit nor the walk between them. The DS's exit (MSL's) returns, a DS having no process to
++    // end, and the walk only fills the debug dump's record, which nothing reads; the 3DS's exit ends the program,
++    // and from the game's thread mid-frame it froze or crashed the console: the C-Gear's beacon search calls this
++    // each time it starts (2026-12-05)
++#else
+     exit(1);
+     NNS_FndVisitAllocatedForExpHeap(GFL_HeapGetValidHeapBase(heapId), GFL_HeapDumpProc, 0);
+     exit(0);
++#endif
+ }
+ 
+ void GFL_HeapDTCMInit(u32 size) {
+diff --git a/src/gfl/input/input_ui.c b/src/gfl/input/input_ui.c
+index 28738cc..67a141d 100644
+--- a/src/gfl/input/input_ui.c
++++ b/src/gfl/input/input_ui.c
+@@ -30,6 +30,10 @@ static void ApplyInputHook(SystemUI *ui);
+ // Replaces the input of each frame, as for a replay. Never set
+ static HIDInputHook sInputHook;
+ static SystemUI *sSystemUI;
++#if defined(SDK_PORT_3DS)
++static u32 sLastBatteryVBlank;
++static BOOL sBatteryPolled;
++#endif
+ 
+ void GFL_HIDInit(HeapID heapId, u32 mode) {
+     SystemUI *ui = GFL_HeapAllocate(heapId, sizeof(SystemUI), FALSE, "ui.c", 58);
+@@ -42,6 +46,17 @@ void GFL_HIDInit(HeapID heapId, u32 mode) {
+     sSystemUI = ui;
+     ui->mode = mode;
+     ui->batteryLevel = 5;
++#if defined(SDK_PORT_3DS)
++    sBatteryPolled = FALSE;
++    sLastBatteryVBlank = OS_GetVBlankCount();
++    {
++        u16 level;
++        if (PM_GetBatteryLevel(&level) == PM_RESULT_SUCCESS) {
++            ui->batteryLevel = level <= 5 ? (u8)level : 5;
++            sBatteryPolled = TRUE;
++        }
++    }
++#endif
+     if (mode == 0) {
+         PMBackLightSwitch backlight;
+ 
+@@ -58,7 +73,14 @@ void GFL_HIDInit(HeapID heapId, u32 mode) {
+     }
+ }
+ 
++#if defined(SDK_PORT_3DS)
++extern void NitroPort_GameFrameInput(void);
++#endif
++
+ void GFL_HIDUpdate(SystemUI *ui) {
++#if defined(SDK_PORT_3DS)
++    NitroPort_GameFrameInput();
++#endif
+     ui->frameCount++;
+     battery();
+     GCTX_HIDUpdateKeypad();
+@@ -246,6 +268,17 @@ static void CallLidOpenCallback(SystemUI *ui) {
+ // Reads the battery level every ten seconds
+ static void battery(void) {
+     u16 level;
++#if defined(SDK_PORT_3DS)
++    u32 now = OS_GetVBlankCount();
++
++    if (!sBatteryPolled || (u32)(now - sLastBatteryVBlank) >= 180) {
++        sLastBatteryVBlank = now;
++        if (PM_GetBatteryLevel(&level) == PM_RESULT_SUCCESS) {
++            sSystemUI->batteryLevel = level <= 5 ? (u8)level : 5;
++            sBatteryPolled = TRUE;
++        }
++    }
++#else
+     PMBattery battery;
+ 
+     if (OS_GetVBlankCount() % 600 == 1) {
+@@ -261,6 +294,7 @@ static void battery(void) {
+             }
+         }
+     }
++#endif
+ }
+ 
+ BOOL GCTX_HIDIsLidClosed(void) {
+diff --git a/src/gfl/net/net_command.c b/src/gfl/net/net_command.c
+index 741d7f8..d9ca0c6 100644
+--- a/src/gfl/net/net_command.c
++++ b/src/gfl/net/net_command.c
+@@ -10,6 +10,33 @@
+ #include "gfl/net/net_system.h"
+ 
+ #define COMMAND_TABLE_MAX 4
++
++#if defined(SDK_PORT_3DS)
++#include "nitro/os.h"
++
++// The port: a command for a table not added yet, kept a while and passed on when its table is added. The game sends a
++// command as soon as its next screen is up and drops one whose table isn't there; two DS systems load a screen in
++// the same time, but the port's machines don't, and the random matchup's players each waited for the other's
++// message after their battle, the faster one's sent before the slower had its table, 2026-12-06.
++#define HELD_COMMAND_MAX 8
++#define HELD_COMMAND_SIZE 256
++#define HELD_COMMAND_SECONDS 10
++
++typedef struct {
++    u64 tick;
++    NetHandle *handle;
++    int netId;
++    int command;
++    int size;
++    u8 data[HELD_COMMAND_SIZE];
++} HeldCommand;
++
++static HeldCommand sHeldCommands[HELD_COMMAND_MAX];
++static int sHeldCommandCount;
++
++static void NetCommand_Hold(int netId, int command, int size, const void *data, NetHandle *handle);
++static void NetCommand_PassHeld(int base);
++#endif
+ #define HUGE_SEND_MAX 5
+ // The packet header and the command's header, which a chunk leaves room for
+ #define _HUGEDATA_DIFFBYTE 12
+@@ -139,6 +166,9 @@ void NetCommand_AddTable(int base, const void *list, int listNumber, void *work)
+                 _pCommandWork->tables[i].list = list;
+                 _pCommandWork->tables[i].listNumber = listNumber;
+                 _pCommandWork->tables[i].work = work;
++#if defined(SDK_PORT_3DS)
++                NetCommand_PassHeld(base);
++#endif
+                 return;
+             }
+         }
+@@ -240,6 +270,11 @@ void NetCommand_Dispatch(int netId, int netIds, int command, int size, void *dat
+             if (callback != NULL) {
+                 callback(netId, size, data, NetCommand_GetWork(command), handle);
+             }
++#if defined(SDK_PORT_3DS)
++            else if (NetCommand_FindTable(command) == NULL) {
++                NetCommand_Hold(netId, command, size, data, handle);
++            }
++#endif
+         }
+     }
+ }
+@@ -406,3 +441,52 @@ void NetCommand_UpdateHugeSend(void) {
+     }
+     NetCommand_SendHugeHeader();
+ }
++
++#if defined(SDK_PORT_3DS)
++static void NetCommand_Hold(int netId, int command, int size, const void *data, NetHandle *handle) {
++    HeldCommand *held;
++
++    if ((command & 0xff00) == 0 || size < 0 || size > HELD_COMMAND_SIZE) {
++        return;
++    }
++    if (sHeldCommandCount == HELD_COMMAND_MAX) {
++        // (the oldest dropped)
++        MI_CpuCopy8(&sHeldCommands[1], &sHeldCommands[0], sizeof(HeldCommand) * (HELD_COMMAND_MAX - 1));
++        sHeldCommandCount--;
++    }
++    held = &sHeldCommands[sHeldCommandCount++];
++    held->tick = OS_GetTick();
++    held->handle = handle;
++    held->netId = netId;
++    held->command = command;
++    held->size = size;
++    if (size != 0 && data != NULL) {
++        MI_CpuCopy8(data, held->data, size);
++    }
++}
++
++static void NetCommand_PassHeld(int base) {
++    u64 now = OS_GetTick();
++    int i = 0;
++
++    while (i < sHeldCommandCount) {
++        HeldCommand held = sHeldCommands[i];
++        BOOL fresh = OS_TicksToSeconds(now - held.tick) < HELD_COMMAND_SECONDS;
++
++        if (fresh && (held.command & 0xff00) != base) {
++            i++;
++            continue;
++        }
++        MI_CpuCopy8(&sHeldCommands[i + 1], &sHeldCommands[i], sizeof(HeldCommand) * (sHeldCommandCount - i - 1));
++        sHeldCommandCount--;
++        if (fresh) {
++            void (*callback)(int netId, int size, const void *data, void *work, NetHandle *handle) =
++                NetCommand_GetCallback(held.command);
++
++            if (callback != NULL) {
++                callback(held.netId, held.size, held.data, NetCommand_GetWork(held.command), held.handle);
++            }
++        }
++    }
++}
++#endif
+diff --git a/src/gfl/net/net_state.c b/src/gfl/net/net_state.c
+index afa6d6a..265532f 100644
+--- a/src/gfl/net/net_state.c
++++ b/src/gfl/net/net_state.c
+@@ -588,7 +588,8 @@ static void NetState_EndDisconnect(NetState *state) {
+ 
+ void NetState_End(void (*callback)(void *work)) {
+     // BUG: When the network is not running, this writes through a NULL pointer
+-#ifdef BUGFIX
++    // (the port takes the fix: on the 3DS that memory access faults)
++#if defined(BUGFIX) || defined(SDK_PORT_3DS)
+     if (_pNetState != NULL && !_pNetState->ending) {
+ #else
+     if (_pNetState == NULL || !_pNetState->ending) {
+diff --git a/src/gfl/net/net_wm_icon.c b/src/gfl/net/net_wm_icon.c
+index 15f4412..829e2bd 100644
+--- a/src/gfl/net/net_wm_icon.c
++++ b/src/gfl/net/net_wm_icon.c
+@@ -5,6 +5,9 @@
+ #include "gfl/gfl_gf_standard.h"
+ #include "gfl/heap/heap.h"
+ #include "gfl/net/net_wm_icon.h"
++#if defined(SDK_PORT_3DS)
++#include "nitro_port_wide.h"
++#endif
+ #include "nitro/gx.h"
+ #include "nitro/hw.h"
+ 
+@@ -83,21 +86,30 @@ static WmIcon *loadWifiStrengthIcons(u32 unused, u32 heapId, u32 x, u32 y, u32 t
+ static void WmIcon_WriteOam(WmIcon *icon) {
+     u32 engine = WmIcon_GetEngineOfIcon(icon);
+     u32 charNo = WmIcon_GetCharNumber(engine, icon->level);
++    u32 x = icon->x;
+     GXOamAttr *oam;
+ 
++#if defined(SDK_PORT_3DS)
++    if (icon->screen == WM_ICON_SCREEN_TOP) {
++        int extra = NitroPort_WideScreenExtra();
++        if (extra > 0 && x >= 224u) {
++            x += (u32)extra;
++        }
++    }
++#endif
+     if (engine == 1) {
+         oam = (GXOamAttr *)HW_OAM;
+     } else {
+         oam = (GXOamAttr *)HW_DB_OAM;
+     }
+     if (icon->visible == TRUE) {
+-        oam[0].attr01 = ((icon->x & 0x1ff) << 16) | (WM_ICON_ATTR01_WINDOW | (icon->y & 0xff));
++        oam[0].attr01 = ((x & 0x1ff) << 16) | (WM_ICON_ATTR01_WINDOW | (icon->y & 0xff));
+         oam[0].attr2 = WM_ICON_ATTR2 | charNo;
+     } else {
+         oam[0].attr01 = WM_ICON_ATTR01_HIDDEN;
+         oam[0].attr2 = 0;
+     }
+-    oam[1].attr01 = ((icon->x & 0x1ff) << 16) | (WM_ICON_ATTR01 | (icon->y & 0xff));
++    oam[1].attr01 = ((x & 0x1ff) << 16) | (WM_ICON_ATTR01 | (icon->y & 0xff));
+     oam[1].attr2 = charNo | WM_ICON_ATTR2;
+     if (oam != icon->oam) {
+         HideOam(icon->oam);
+diff --git a/src/gfl/save/save_backup_system.c b/src/gfl/save/save_backup_system.c
+index ef535ff..493f53c 100644
+--- a/src/gfl/save/save_backup_system.c
++++ b/src/gfl/save/save_backup_system.c
+@@ -216,11 +216,19 @@ void SaveData_GetChangedSize(SaveData *sv, u32 *changed, u32 *total) {
+     SaveData_CompareWithCard(sv, changed, total);
+ }
+ 
++#if defined(SDK_PORT_3DS)
++extern void NitroPort_CardBeginBatch(void);
++extern int NitroPort_CardEndBatch(void);
++#endif
++
+ BOOL SaveData_Erase(SaveData *sv, u32 heapId) {
+     u8 *buffer = GFL_HeapAllocate(heapId, 0x1000, FALSE, "backup_system.c", 488);
+     u32 i;
+ 
+     GCTX_HIDBlockSleep(1);
++#if defined(SDK_PORT_3DS)
++    NitroPort_CardBeginBatch();
++#endif
+     SaveData_EraseFooter(sv, SAVE_COPY_MAIN);
+     if (sv->mainOffset != sv->backupOffset) {
+         SaveData_EraseFooter(sv, SAVE_COPY_BACKUP);
+@@ -229,6 +237,9 @@ BOOL SaveData_Erase(SaveData *sv, u32 heapId) {
+     for (i = 0; i < sv->saveArea_size; i += 0x1000) {
+         writeFlashWaitSuccess(i + sv->mainOffset, buffer, 0x1000, svsys->writeErrorCallback);
+     }
++#if defined(SDK_PORT_3DS)
++    (void)NitroPort_CardEndBatch();
++#endif
+     GFL_HeapFree(buffer);
+     initSaveBlkCallbacks(sv);
+     sv->dataExists = FALSE;
+@@ -279,6 +290,11 @@ u32 SaveData_SaveStep(SaveData *sv) {
+     }
+     result = SaveData_SaveStepSingle(sv, &passEnded);
+     if (result != SAVE_RESULT_CONTINUE && result != SAVE_RESULT_LAST) {
++#if defined(SDK_PORT_3DS)
++        if (!NitroPort_CardEndBatch() && result == SAVE_RESULT_OK) {
++            result = SAVE_RESULT_NG;
++        }
++#endif
+         SaveData_EndSave(sv, result, TRUE);
+     }
+     return result;
+@@ -308,6 +324,11 @@ u32 SaveData_DualSaveStep(SaveData *sv, SaveData *sub) {
+     case 1:
+         result = SaveData_SaveStepSingle(sub, &passEnded);
+         if (result != SAVE_RESULT_CONTINUE && result != SAVE_RESULT_LAST) {
++#if defined(SDK_PORT_3DS)
++            if (!NitroPort_CardEndBatch() && result == SAVE_RESULT_OK) {
++                result = SAVE_RESULT_NG;
++            }
++#endif
+             SaveData_EndSave(sub, result, TRUE);
+             if (result == SAVE_RESULT_NG) {
+                 return SAVE_RESULT_NG;
+@@ -325,8 +346,14 @@ u32 SaveData_DualSaveStep(SaveData *sv, SaveData *sub) {
+     case 3:
+         result = SaveData_SaveStepSingle(sv, &passEnded);
+         if (result != SAVE_RESULT_CONTINUE && result != SAVE_RESULT_LAST) {
++#if defined(SDK_PORT_3DS)
++            (void)NitroPort_CardEndBatch();
++#endif
+             SaveData_EndSave(sv, result, TRUE);
+             if (sub->mainOffset != sub->backupOffset) {
++#if defined(SDK_PORT_3DS)
++                (void)NitroPort_CardEndBatch();
++#endif
+                 SaveData_EndSave(sub, result, TRUE);
+             }
+             return SAVE_RESULT_NG;
+@@ -338,6 +365,11 @@ u32 SaveData_DualSaveStep(SaveData *sv, SaveData *sub) {
+         if (sub->mainOffset != sub->backupOffset) {
+             result = SaveData_SaveStepSingle(sub, &passEnded);
+             if (result != SAVE_RESULT_CONTINUE && result != SAVE_RESULT_LAST) {
++#if defined(SDK_PORT_3DS)
++                if (!NitroPort_CardEndBatch() && result == SAVE_RESULT_OK) {
++                    result = SAVE_RESULT_NG;
++                }
++#endif
+                 SaveData_EndSave(sub, result, FALSE);
+                 sub->dualResult = result;
+                 sv->dualState++;
+@@ -349,6 +381,11 @@ u32 SaveData_DualSaveStep(SaveData *sv, SaveData *sub) {
+     case 5:
+         result = SaveData_SaveStepSingle(sv, &passEnded);
+         if (result != SAVE_RESULT_CONTINUE && result != SAVE_RESULT_LAST) {
++#if defined(SDK_PORT_3DS)
++            if (!NitroPort_CardEndBatch() && result == SAVE_RESULT_OK) {
++                result = SAVE_RESULT_NG;
++            }
++#endif
+             SaveData_EndSave(sv, result, TRUE);
+             if (sub->dualResult == SAVE_RESULT_NG) {
+                 result = SAVE_RESULT_NG;
+@@ -710,6 +747,9 @@ static void SaveData_BeginSave(SaveData *sv, BOOL blockSleep) {
+     if (blockSleep == TRUE) {
+         GCTX_HIDBlockSleep(1);
+     }
++#if defined(SDK_PORT_3DS)
++    NitroPort_CardBeginBatch();
++#endif
+ }
+ 
+ static void SaveData_CompareWithCard(SaveData *sv, u32 *changed, u32 *total) {
+@@ -977,6 +1017,9 @@ static void SaveData_EndSave(SaveData *sv, u32 result, BOOL unblockSleep) {
+ static void SaveData_CancelSave(SaveData *sv) {
+     sv->count = sv->previousCount;
+     cancelCardProcess(svsys->lockId);
++#if defined(SDK_PORT_3DS)
++    (void)NitroPort_CardEndBatch();
++#endif
+     GCTX_HIDUnblockSleep(1);
+ }
+ 
+diff --git a/src/pml/pml_multi_cell_sprite.c b/src/pml/pml_multi_cell_sprite.c
+index 774d17b..20fb203 100644
+--- a/src/pml/pml_multi_cell_sprite.c
++++ b/src/pml/pml_multi_cell_sprite.c
+@@ -1,5 +1,8 @@
+ // The ROM names this file mcss.c.
+ #include "types.h"
++#if defined(SDK_PORT_3DS)
++#include "nitro_port_wide.h"
++#endif
+ #include "constants/arc.h"
+ #include "gfl/archive/archive_arc_tool.h"
+ #include "gfl/archive/archive_arc_util.h"
+@@ -77,6 +80,11 @@ struct MultiCellSpriteSystem {
+     fx32 offsetScale;
+     // How far apart in depth the cells are drawn, 0 for the default
+     fx32 cellDepth;
++#if defined(SDK_PORT_3DS)
++    // Round-robin slot cursor so deleting and re-adding a battle sprite
++    // avoids overwriting an in-flight sprite's VRAM texture on the GPU thread.
++    u8 nextSlot;
++#endif
+ };
+ 
+ struct MultiCellSprite {
+@@ -532,16 +540,16 @@ static void MultiCellSprite_DrawQuad(MultiCellSpriteSystem *system, MultiCellSpr
+     // The packed texture coordinates are written again for the shadow's quad
+     G3_Begin(GX_BEGIN_QUADS);
+     texCoord0 = GX_ST(s, t);
+-    reg_G3_TEXCOORD = texCoord0;
++    GX_CMD_WRITE(reg_G3_TEXCOORD, 0x22, texCoord0);
+     G3_Vtx(0, 0, 0);
+     texCoord1 = GX_ST(s, t + height);
+-    reg_G3_TEXCOORD = texCoord1;
++    GX_CMD_WRITE(reg_G3_TEXCOORD, 0x22, texCoord1);
+     G3_Vtx(0, -0x100, 0);
+     texCoord2 = GX_ST(s + width, t + height);
+-    reg_G3_TEXCOORD = texCoord2;
++    GX_CMD_WRITE(reg_G3_TEXCOORD, 0x22, texCoord2);
+     G3_Vtx(0x100, -0x100, 0);
+     texCoord3 = GX_ST(s + width, t);
+-    reg_G3_TEXCOORD = texCoord3;
++    GX_CMD_WRITE(reg_G3_TEXCOORD, 0x22, texCoord3);
+     G3_Vtx(0x100, 0, 0);
+     G3_End();
+     G3_MtxMode(GX_MTXMODE_PROJECTION);
+@@ -558,13 +566,13 @@ static void MultiCellSprite_DrawQuad(MultiCellSpriteSystem *system, MultiCellSpr
+         G3_Translate(x, y, 0);
+         G3_Scale(width, height, FX32_ONE);
+         G3_Begin(GX_BEGIN_QUADS);
+-        reg_G3_TEXCOORD = texCoord0;
++        GX_CMD_WRITE(reg_G3_TEXCOORD, 0x22, texCoord0);
+         G3_Vtx(0, 0, 0);
+-        reg_G3_TEXCOORD = texCoord1;
++        GX_CMD_WRITE(reg_G3_TEXCOORD, 0x22, texCoord1);
+         G3_Vtx(0, -0x100, 0);
+-        reg_G3_TEXCOORD = texCoord2;
++        GX_CMD_WRITE(reg_G3_TEXCOORD, 0x22, texCoord2);
+         G3_Vtx(0x100, -0x100, 0);
+-        reg_G3_TEXCOORD = texCoord3;
++        GX_CMD_WRITE(reg_G3_TEXCOORD, 0x22, texCoord3);
+         G3_Vtx(0x100, 0, 0);
+         G3_End();
+     }
+@@ -587,9 +595,42 @@ static void MultiCellSprite_DrawQuad(MultiCellSpriteSystem *system, MultiCellSpr
+ MultiCellSprite *MultiCellSpriteSystem_Add(MultiCellSpriteSystem *system, fx32 x, fx32 y, fx32 z,
+                                            const MultiCellSpriteLoadInfo *info) {
+     int i;
+-
++#if defined(SDK_PORT_3DS)
++    /* Keep round-robin slots inside VRAM_A+VRAM_B (0x40000) when texBase is in
++     * that region: battle maps GX_VRAM_TEX_01_AB with capacity=14, so only
++     * slots 0..6 (0x24000..0x3FFFF) are valid 3D texture VRAM. */
++    int pool = system->count;
++    int start, k;
++
++    if (system->texBase < 0x40000u) {
++        int fit = (int)((0x40000u - system->texBase) / MULTI_CELL_SPRITE_TEX_SIZE);
++        if (fit > 0 && fit < pool) {
++            pool = fit;
++        }
++    }
++    start = (pool > 0) ? (int)(system->nextSlot % (u32)pool) : 0;
++    i = system->count;
++    for (k = 0; k < pool; k++) {
++        int slot = (start + k) % pool;
++        if (system->multiCellSprite[slot] == NULL) {
++            i = slot;
++            system->nextSlot = (u8)((slot + 1) % pool);
++            break;
++        }
++    }
++    if (i == system->count) {
++        for (i = 0; i < system->count; i++) {
++            if (system->multiCellSprite[i] == NULL) {
++                break;
++            }
++        }
++    }
++    if (i < system->count) {
++        {
++#else
+     for (i = 0; i < system->count; i++) {
+         if (system->multiCellSprite[i] == NULL) {
++#endif
+             system->multiCellSprite[i] = GFL_HeapAllocate(system->heapId, sizeof(MultiCellSprite), TRUE, "mcss.c", 908);
+             system->multiCellSprite[i]->index = i;
+             system->multiCellSprite[i]->heapId = system->heapId;
+@@ -620,7 +661,9 @@ MultiCellSprite *MultiCellSpriteSystem_Add(MultiCellSpriteSystem *system, fx32 x
+             system->multiCellSprite[i]->animSpeed = FX32_ONE;
+             system->multiCellSprite[i]->ortho = TRUE;
+             LoadMultiCellSpriteGraphicsData(system, i, info);
++#if !defined(SDK_PORT_3DS)
+             break;
++#endif
+         }
+     }
+     return system->multiCellSprite[i];
+@@ -948,7 +991,7 @@ void MultiCellSprite_BlendPalette(MultiCellSpriteSystem *system, MultiCellSprite
+     load->plttAddr = system->plttBase + multiCellSprite->index * MULTI_CELL_SPRITE_PLTT_SIZE;
+     load->pltt = GFL_HeapAllocate(HEAPID_TAIL((HeapID)multiCellSprite->heapId), sizeof(NNSG2dPaletteData), FALSE,
+                                   "mcss.c", 1899);
+-    load->pltt->fmt = multiCellSprite->plttProxy.fmt;
++    load->pltt->fmt = (multiCellSprite->plttProxy.fmt != GX_TEXFMT_NONE) ? multiCellSprite->plttProxy.fmt : GX_TEXFMT_PLTT16;
+     load->pltt->bExtendedPlt = FALSE;
+     load->pltt->szByte = multiCellSprite->plttSize;
+     load->pltt->pRawData = GFL_HeapAllocate(HEAPID_TAIL((HeapID)multiCellSprite->heapId), multiCellSprite->plttSize,
+@@ -985,7 +1028,7 @@ void MultiCellSprite_ResetPalette(MultiCellSpriteSystem *system, MultiCellSprite
+     load->plttAddr = system->plttBase + multiCellSprite->index * MULTI_CELL_SPRITE_PLTT_SIZE;
+     load->pltt = GFL_HeapAllocate(HEAPID_TAIL((HeapID)multiCellSprite->heapId), sizeof(NNSG2dPaletteData), FALSE,
+                                   "mcss.c", 1952);
+-    load->pltt->fmt = multiCellSprite->plttProxy.fmt;
++    load->pltt->fmt = (multiCellSprite->plttProxy.fmt != GX_TEXFMT_NONE) ? multiCellSprite->plttProxy.fmt : GX_TEXFMT_PLTT16;
+     load->pltt->bExtendedPlt = FALSE;
+     load->pltt->szByte = multiCellSprite->plttSize;
+     load->pltt->pRawData = GFL_HeapAllocate(HEAPID_TAIL((HeapID)multiCellSprite->heapId), multiCellSprite->plttSize,
+@@ -1156,10 +1199,16 @@ static void MultiCellSprite_LoadTask(TCB *tcb, void *data) {
+     if (load->charFile != NULL) {
+         NNS_G2dLoadImage2DMapping(load->chars, load->charAddr, NNS_G2D_VRAM_TYPE_3DMAIN, load->imageProxy);
+         GFL_HeapFree(load->charFile);
++        load->charFile = NULL;
++#if defined(SDK_PORT_3DS)
++        if (load->multiCellSprite->mosaic == 0 && NitroPort_BattleOverlayLoaded()) {
++            return;
++        }
++#else
+         if (load->multiCellSprite->mosaic == 0) {
+-            load->charFile = NULL;
+             return;
+         }
++#endif
+     }
+     if (load->multiCellSprite != NULL) {
+         load->multiCellSprite->loaded = TRUE;
+@@ -1231,7 +1280,7 @@ static void MultiCellSprite_UpdatePaletteFade(MultiCellSpriteSystem *system, Mul
+         load->plttAddr = system->plttBase + multiCellSprite->index * MULTI_CELL_SPRITE_PLTT_SIZE;
+         load->pltt = GFL_HeapAllocate(HEAPID_TAIL((HeapID)multiCellSprite->heapId), sizeof(NNSG2dPaletteData), FALSE,
+                                       "mcss.c", 2475);
+-        load->pltt->fmt = multiCellSprite->plttProxy.fmt;
++        load->pltt->fmt = (multiCellSprite->plttProxy.fmt != GX_TEXFMT_NONE) ? multiCellSprite->plttProxy.fmt : GX_TEXFMT_PLTT16;
+         load->pltt->bExtendedPlt = FALSE;
+         load->pltt->szByte = multiCellSprite->plttSize;
+         load->pltt->pRawData = GFL_HeapAllocate(HEAPID_TAIL((HeapID)multiCellSprite->heapId), multiCellSprite->plttSize,
+diff --git a/src/pml/pml_walking_pokemon_data.c b/src/pml/pml_walking_pokemon_data.c
+index af1d522..e09c55a 100644
+--- a/src/pml/pml_walking_pokemon_data.c
++++ b/src/pml/pml_walking_pokemon_data.c
+@@ -84,7 +84,8 @@ static int GetFieldPokemonActorLUTIndex(WalkingPokemonData *data, u16 species, u
+ 
+     // BUG: GetFieldPokemonActorLUTIndex_ returns WALKING_POKEMON_INDEX_NONE, not a negative index, when no entry fits,
+     // so a Pokémon missing from the table reads entry 0xFFFF, past the end of the table, instead of entry 0
+-#ifdef BUGFIX
++    // (the port takes the fix: on the 3DS that memory access faults)
++#if defined(BUGFIX) || defined(SDK_PORT_3DS)
+     if (index == WALKING_POKEMON_INDEX_NONE) {
+ #else
+     if (index < 0) {
+diff --git a/src/system/game/game_event.c b/src/system/game/game_event.c
+index f7cc911..1f2ea86 100644
+--- a/src/system/game/game_event.c
++++ b/src/system/game/game_event.c
+@@ -1,4 +1,7 @@
+ #include "types.h"
++#if defined(SDK_PORT_3DS)
++#include "nitro_port_options.h"
++#endif
+ #include "gfl/heap/heap.h"
+ #include "gfl/task/task_gf_overlay.h"
+ #include "gfl/task/task_proc_system.h"
+@@ -16,8 +19,33 @@ struct GameEvent {
+     u32 state;
+     void *data;
+     GameSystem *gsys;
++#if defined(SDK_PORT_3DS)
++    BOOL normalSpeedHeld;
++#endif
+ };
+ 
++#if defined(SDK_PORT_3DS)
++static unsigned sNormalSpeedEvents;
++
++void GameEvent_HoldNormalSpeed(GameEvent *event) {
++    if (!event->normalSpeedHeld) {
++        event->normalSpeedHeld = TRUE;
++        if (sNormalSpeedEvents++ == 0) {
++            NitroPort_SpeedHold(1u, 1);
++        }
++    }
++}
++
++static void GameEvent_ReleaseNormalSpeed(GameEvent *event) {
++    if (event->normalSpeedHeld) {
++        event->normalSpeedHeld = FALSE;
++        if (--sNormalSpeedEvents == 0) {
++            NitroPort_SpeedHold(1u, 0);
++        }
++    }
++}
++#endif
++
+ typedef struct EventProcessCallWork {
+     s32 overlayId;
+     const GameProcFunctions *functions;
+@@ -45,6 +73,9 @@ GameEvent *GameEvent_Create(GameSystem *gsys, GameEvent *parent, GameEventCallba
+     event->state = 0;
+     event->data = GFL_HeapAllocate(HEAPID_GAME_EVENT, size, TRUE, "game_event.c", 59);
+     event->gsys = gsys;
++#if defined(SDK_PORT_3DS)
++    event->normalSpeedHeld = FALSE;
++#endif
+     return event;
+ }
+ 
+@@ -53,6 +84,9 @@ static GameEventReturnCode GameEvent_RunCallback(GameEvent *event) {
+ }
+ 
+ static void GameEvent_Free(GameEvent *event) {
++#if defined(SDK_PORT_3DS)
++    GameEvent_ReleaseNormalSpeed(event);
++#endif
+     if (event->data != NULL) {
+         GFL_HeapFree(event->data);
+     }
+@@ -60,6 +94,9 @@ static void GameEvent_Free(GameEvent *event) {
+ }
+ 
+ void GameEvent_Transplant(GameEvent *event, GameEventCallback callback, u32 size) {
++#if defined(SDK_PORT_3DS)
++    GameEvent_ReleaseNormalSpeed(event);
++#endif
+     event->state = 0;
+     event->callback = callback;
+     if (event->data != NULL) {
+diff --git a/src/system/game/game_machine_use.c b/src/system/game/game_machine_use.c
+index 9d9d7fa..87a6753 100644
+--- a/src/system/game/game_machine_use.c
++++ b/src/system/game/game_machine_use.c
+@@ -27,7 +27,11 @@
+ // OnExitRequest (swan's dsi276952D, dsi2769595, dsi27694DD and dsi2769589) are those, not functions of this file
+ 
+ // The DSi's system configuration: the extensions it enables for the game, and the copy that the boot code keeps
++#if defined(SDK_PORT_3DS)
++#define reg_SCFG_EXT (*(vu32 *)(HW_IOREG + 0x04008))
++#else
+ #define reg_SCFG_EXT (*(vu32 *)0x04004008)
++#endif
+ #define SCFG_EXT_COPY (*(vu32 *)0x02fffdf0)
+ #define SCFG_EXT_VRAM 0x2000
+ 
+diff --git a/src/system/game/game_main.c b/src/system/game/game_main.c
+index ce49f4d..fc38269 100644
+--- a/src/system/game/game_main.c
++++ b/src/system/game/game_main.c
+@@ -37,6 +37,10 @@ static BOOL IsMainMemoryPriorityFree(void);
+ static void GFLAppIRQHBlank(void);
+ static void GFLAppIRQVBlank(void);
+ static void GameUpdateVBlank(void);
++#if defined(SDK_PORT_3DS)
++// The port draws the screens on other threads; this tells it the V-blank work is done (nitro_port.h)
++extern void NitroPort_VBlankWorkDone(void);
++#endif
+ static void GameInit(void);
+ static void GameUpdate(void);
+ static void setMonoSound(const Config *config);
+@@ -74,8 +78,16 @@ void main(void) {
+         if (!OS_IsThreadTerminated(&g_GFLSoundThread)) {
+             OS_SleepThreadDirect(&g_GFLSoundThread, NULL);
+         }
++#if defined(SDK_PORT_3DS)
++        extern void NitroPort_GameFrameMainDone(void);
++        NitroPort_GameFrameMainDone();
++#endif
+         OS_WaitIrq(TRUE, OS_IE_V_BLANK);
+         GameUpdateVBlank();
++#if defined(SDK_PORT_3DS)
++        // The display is now as the DS's screens draw it this frame
++        NitroPort_VBlankWorkDone();
++#endif
+         if (!OS_IsThreadTerminated(&g_GFLSoundThread)) {
+             OS_WakeupThreadDirect(&g_GFLSoundThread);
+         }
+diff --git a/src/system/game/game_system.c b/src/system/game/game_system.c
+index 30b63fc..35c3b57 100644
+--- a/src/system/game/game_system.c
++++ b/src/system/game/game_system.c
+@@ -123,6 +123,9 @@ static BOOL GameSystem_Init(GameProc *proc, u32 *state, void *param, void *work)
+         u32 checksum;
+         const u32 *code = (const u32 *)DSProt_CallRunChecks2;
+ 
++#if defined(SDK_PORT_3DS)
++        DSProt_CallRunChecks2(&seed, &flag);
++#else
+         for (shift = 0x25, checksum = 0; shift != 0; shift--) {
+             checksum ^= (*code >> shift) | (*code << (32 - shift));
+             code++;
+@@ -132,6 +135,7 @@ static BOOL GameSystem_Init(GameProc *proc, u32 *state, void *param, void *work)
+         } else {
+             DSProt_Callbacks[DSProt_NopIndex ^ 1](&seed, &flag);
+         }
++#endif
+     }
+     {
+         u32 index = OS_GetVBlankCount() & 1;
+@@ -146,6 +150,9 @@ static BOOL GameSystem_Init(GameProc *proc, u32 *state, void *param, void *work)
+         u32 checksum;
+         const u32 *code = (const u32 *)DSProt_CallRunChecks1;
+ 
++#if defined(SDK_PORT_3DS)
++        DSProt_CallRunChecks1(&seed, &size);
++#else
+         for (shift = 0x25, checksum = 0; shift != 0; shift--) {
+             checksum ^= (*code >> shift) | (*code << (32 - shift));
+             code++;
+@@ -155,6 +162,7 @@ static BOOL GameSystem_Init(GameProc *proc, u32 *state, void *param, void *work)
+         } else {
+             DSProt_Callbacks[DSProt_NopIndex ^ 1](&seed, &size);
+         }
++#endif
+     }
+     GFL_OvlUnload(OVERLAY_DSPROT);
+ 
+diff --git a/src/system/save_data/save_data_trainer_game_info.c b/src/system/save_data/save_data_trainer_game_info.c
+index c73b70d..7c6e86e 100644
+--- a/src/system/save_data/save_data_trainer_game_info.c
++++ b/src/system/save_data/save_data_trainer_game_info.c
+@@ -66,7 +66,11 @@ u8 TrainerGameInfo_GetKeyboardType(TrainerGameInfoSave *info, u32 index) {
+ }
+ 
+ static void TrainerGameInfo_ClearKeyboardTypes(TrainerGameInfoSave *info) {
++#if defined(SDK_PORT_3DS)
++    MI_CpuFill8(info->keyboardTypes, NAME_INPUT_KEYBOARD_TYPE_QWERTY, TRAINER_GAME_INFO_KEYBOARD_COUNT);
++#else
+     MI_CpuFill8(info->keyboardTypes, 0, TRAINER_GAME_INFO_KEYBOARD_COUNT);
++#endif
+ }
+ 
+ void SetFavePokemonData(TrainerGameInfoSave *info, u32 species, u32 form, u32 isEgg, int sex) {
+diff --git a/src/system/ui/ui_app_key_cursor.c b/src/system/ui/ui_app_key_cursor.c
+index a4e1b74..1b4ba64 100644
+--- a/src/system/ui/ui_app_key_cursor.c
++++ b/src/system/ui/ui_app_key_cursor.c
+@@ -7,6 +7,9 @@
+ #include "gfl/input/input_touch_panel.h"
+ #include "system/ui/ui_app_key_cursor.h"
+ #include "system/ui/ui_print_system.h"
++#if defined(SDK_PORT_3DS)
++#include "nitro_port_wide.h"
++#endif
+ 
+ // The cursor that bobs in the bottom right corner of a window while its message waits for a button
+ 
+@@ -87,6 +90,9 @@ void KeyCursor_Draw(KeyCursor *cursor, GFLBitmap *bitmap, u16 bgColor) {
+ 
+ void KeyCursor_Update(KeyCursor *cursor, PrintStream *stream, BmpWindow *window) {
+     BOOL pressed;
++#if defined(SDK_PORT_3DS)
++    int indicator = 0;
++#endif
+ 
+     switch (PrintStream_GetState(stream)) {
+     case PRINT_STREAM_DONE:
+@@ -110,6 +116,9 @@ void KeyCursor_Update(KeyCursor *cursor, PrintStream *stream, BmpWindow *window)
+             KeyCursor_Erase(cursor, BmpWindow_GetBitmap(window), cursor->bgColor);
+             BmpWindow_FlushChar(window);
+         } else if (cursor->erased == FALSE) {
++#if defined(SDK_PORT_3DS)
++            indicator = NITRO_WIDE_INDICATOR_KEY_CURSOR;
++#endif
+             KeyCursor_Draw(cursor, BmpWindow_GetBitmap(window), cursor->bgColor);
+             BmpWindow_FlushChar(window);
+         }
+@@ -118,6 +127,10 @@ void KeyCursor_Update(KeyCursor *cursor, PrintStream *stream, BmpWindow *window)
+         cursor->erased = FALSE;
+         break;
+     }
++#if defined(SDK_PORT_3DS)
++    /* Publish the final state once: no hidden→shown churn while paused. */
++    NitroPort_WindowIndicatorKind(window, indicator);
++#endif
+ }
+ 
+ BOOL KeyCursor_UpdateWait(KeyCursor *cursor, BmpWindow *window) {
+@@ -130,6 +143,9 @@ BOOL KeyCursor_UpdateWait(KeyCursor *cursor, BmpWindow *window) {
+         pressed = GFL_HIDIsTouchPressed();
+     }
+ 
++#if defined(SDK_PORT_3DS)
++    NitroPort_WindowIndicatorKind(window, pressed ? 0 : NITRO_WIDE_INDICATOR_KEY_CURSOR);
++#endif
+     if (pressed) {
+         KeyCursor_Erase(cursor, BmpWindow_GetBitmap(window), cursor->bgColor);
+     } else {
+diff --git a/src/system/ui/ui_bmp_window_frame.c b/src/system/ui/ui_bmp_window_frame.c
+index 2a4e7f4..ab2f2f7 100644
+--- a/src/system/ui/ui_bmp_window_frame.c
++++ b/src/system/ui/ui_bmp_window_frame.c
+@@ -4,6 +4,9 @@
+ #include "gfl/graphics/graphics_bg_system.h"
+ #include "gfl/graphics/graphics_bmp_window.h"
+ #include "system/ui/ui_bmp_window_frame.h"
++#if defined(SDK_PORT_3DS)
++#include "nitro_port_wide.h"
++#endif
+ 
+ // The system's window frames: loading them from the window frame archive and drawing them around windows. The file's
+ // name is a guess: the ROM has no string for it
+@@ -67,6 +70,9 @@ static void BmpWindow_DrawFrameCore(u8 bg, u8 x, u8 y, u8 width, u8 height, u8 p
+ void BmpWindow_DrawFrame(BmpWindow *window, u8 transfer, u16 frameChar, u8 framePalette) {
+     u8 bg = BmpWindow_GetBGIndex(window);
+ 
++#if defined(SDK_PORT_3DS)
++    NitroPort_WindowFrameDefault(window);
++#endif
+     BmpWindow_DrawFrameCore(bg, BmpWindow_GetPositionX(window), BmpWindow_GetPositionY(window),
+                             BmpWindow_GetWidth1(window), BmpWindow_GetHeight2(window), framePalette, frameChar);
+     if (transfer == WINDOW_FRAME_TRANSFER_NOW) {
+@@ -82,6 +88,9 @@ void BmpWindow_DrawFrameEndOfHeap(BmpWindow *window, u8 transfer, u32 chars, u8
+ 
+ void BmpWindow_ClearFrame(BmpWindow *window, u8 transfer) {
+     u8 bg = BmpWindow_GetBGIndex(window);
++#if defined(SDK_PORT_3DS)
++    NitroPort_WindowFramed(window, 0);
++#endif
+ 
+     GFL_BGSystemFillScriptArea(bg, 0, BmpWindow_GetPositionX(window) - 1, BmpWindow_GetPositionY(window) - 1,
+                                BmpWindow_GetWidth1(window) + 2, BmpWindow_GetHeight2(window) + 2, 0);
+diff --git a/src/system/ui/ui_info_window.c b/src/system/ui/ui_info_window.c
+index f677de3..79b5751 100644
+--- a/src/system/ui/ui_info_window.c
++++ b/src/system/ui/ui_info_window.c
+@@ -315,6 +315,9 @@ static void InfoWindow_VBlankTask(TCB *tcb, void *data) {
+         u8 dsiBatteryLevels[6] = { 0, 0, 1, 1, 2, 3 };
+         u16 battery[4];
+ 
++#if defined(SDK_PORT_3DS)
++        level = dsiBatteryLevels[sInfoWindow->batteryLevel < 6 ? sInfoWindow->batteryLevel : 5];
++#else
+         if (OS_IsRunOnTwl()) {
+             level = dsiBatteryLevels[sInfoWindow->batteryLevel];
+         } else if (sInfoWindow->batteryLevel == 5) {
+@@ -322,6 +325,7 @@ static void InfoWindow_VBlankTask(TCB *tcb, void *data) {
+         } else {
+             level = 4;
+         }
++#endif
+         battery[0] = sInfoWindow->charBase + ((sInfoWindow->palette << 12) + batteryTiles[level]);
+         battery[2] = battery[0] + 0x10;
+         battery[1] = battery[0] + 0x400;
+diff --git a/src/system/ui/ui_print_system.c b/src/system/ui/ui_print_system.c
+index 4f9cad9..495d70d 100644
+--- a/src/system/ui/ui_print_system.c
++++ b/src/system/ui/ui_print_system.c
+@@ -80,6 +80,10 @@ struct TextRenderer {
+     Font *font;
+     GFLBitmap *bitmap;
+     TextRndDrawCharProc drawChar;
++#if defined(SDK_PORT_3DS)
++    GFLBitmap *wideBitmap;
++    s16 wideX;
++#endif
+ };
+ 
+ // A ring buffer of strings to print, each followed by its renderer and a pointer to the next one's renderer
+@@ -391,6 +395,10 @@ static void GFL_TextRndBind(TextRenderer *renderer, Font *font, GFLBitmap *bitma
+     renderer->font = font;
+     renderer->x = x;
+     renderer->startX = renderer->x;
++#if defined(SDK_PORT_3DS)
++    renderer->wideBitmap = NULL;
++    renderer->wideX = x;
++#endif
+     renderer->y = y;
+     renderer->startY = renderer->y;
+     renderer->colorState = TEXT_RND_COLOR_PENDING;
+@@ -436,6 +444,13 @@ static void GFL_TextRndDrawStringBuf(TextRenderer *renderer, const StringBuf *st
+ 
+ // Draws the next character, carrying out the commands before it. Returns what follows it, or the end of the string,
+ // or a stream command when not skipping them
++static void GFL_TextRndResetX(TextRenderer *renderer) {
++    renderer->x = renderer->startX;
++#if defined(SDK_PORT_3DS)
++    renderer->wideX = renderer->startX;
++#endif
++}
++
+ static const u16 *GFL_TextRndDrawString(TextRenderer *renderer, const u16 *str, BOOL skipStreamCmds) {
+     GlyphInfo info;
+ 
+@@ -445,7 +460,7 @@ static const u16 *GFL_TextRndDrawString(TextRenderer *renderer, const u16 *str,
+             return str;
+         case CHAR_NEWLINE:
+             str++;
+-            renderer->x = renderer->startX;
++            GFL_TextRndResetX(renderer);
+             renderer->y += 16;
+             break;
+         case STRCMD_CHAR:
+@@ -470,6 +485,13 @@ static const u16 *GFL_TextRndDrawString(TextRenderer *renderer, const u16 *str,
+         default:
+             renderer->drawChar(renderer->bitmap, renderer->x, renderer->y, renderer->font, *str, &info);
+             renderer->x += info.advance;
++#if defined(SDK_PORT_3DS)
++            if (renderer->wideBitmap) {
++                GFL_BitmapCopyArea(g_TextRendererTempBitmap, renderer->wideBitmap, 0, 0, renderer->wideX + info.x,
++                                    renderer->y, info.width, info.height, 0);
++                renderer->wideX += info.advance;
++            }
++#endif
+             return str + 1;
+         }
+     }
+@@ -508,6 +530,11 @@ static const u16 *GFL_TextRndExecLayoutCommand(TextRenderer *renderer, const u16
+         u32 margin = StringCommand_Param(cmd, 0);
+ 
+         renderer->x = renderer->startX + (width - lineWidth) - 1 - margin;
++#if defined(SDK_PORT_3DS)
++        if (renderer->wideBitmap) {
++            renderer->wideX = GFL_BitmapGetWidth(renderer->wideBitmap) - lineWidth - 1 - margin;
++        }
++#endif
+         break;
+     }
+     case STRCMD_LAYOUT_CENTER: {
+@@ -520,13 +547,25 @@ static const u16 *GFL_TextRndExecLayoutCommand(TextRenderer *renderer, const u16
+         } else {
+             renderer->x = renderer->startX;
+         }
++#if defined(SDK_PORT_3DS)
++        if (renderer->wideBitmap) {
++            int spare = GFL_BitmapGetWidth(renderer->wideBitmap) - renderer->startX - lineWidth;
++            renderer->wideX = renderer->startX + (spare > 0 ? spare / 2 : 0);
++        }
++#endif
+         break;
+     }
+     case STRCMD_LAYOUT_MOVE_X:
+         renderer->x = renderer->x + (s16)StringCommand_Param(cmd, 0);
++#if defined(SDK_PORT_3DS)
++        renderer->wideX += (s16)StringCommand_Param(cmd, 0);
++#endif
+         break;
+     case STRCMD_LAYOUT_SET_X:
+         renderer->x = StringCommand_Param(cmd, 0);
++#if defined(SDK_PORT_3DS)
++        renderer->wideX = renderer->x;
++#endif
+         break;
+     }
+     return StringCommand_Skip(cmd);
+@@ -567,6 +606,9 @@ PrintStream *PrintStream_CreateWithCallback(BmpWindow *window, s16 x, s16 y, con
+ 
+     stream->task = task;
+     GFL_TextRndBind(&stream->renderer, font, bitmap, x, y);
++#if defined(SDK_PORT_3DS)
++    stream->renderer.wideBitmap = BmpWindow_StartWideDialogue(window, backgroundColor);
++#endif
+     PrintStream_GetWaitSteps(wait, steps);
+     stream->baseCharsPerStep = steps[1];
+     stream->wait = stream->fastWait = stream->baseWait = steps[0];
+@@ -660,6 +702,33 @@ BOOL PrintStream_IsFast(PrintStream *stream) {
+     return stream->fast;
+ }
+ 
++static void PrintStream_Flush(PrintStream *stream) {
++#if defined(SDK_PORT_3DS)
++    if (stream->renderer.wideBitmap) {
++        BmpWindow_DirtyWideDialogue(stream->window);
++    }
++#endif
++    BmpWindow_FlushChar(stream->window);
++}
++
++static void PrintStream_Fill(PrintStream *stream) {
++    GFL_BitmapFill(stream->bitmap, stream->backgroundColor);
++#if defined(SDK_PORT_3DS)
++    if (stream->renderer.wideBitmap) {
++        GFL_BitmapFill(stream->renderer.wideBitmap, stream->backgroundColor);
++        BmpWindow_DirtyWideDialogue(stream->window);
++    }
++#endif
++}
++
++static void PrintStream_ScrollBitmap(GFLBitmap *bitmap, u16 step, u8 background) {
++    u16 width = GFL_BitmapGetWidth(bitmap);
++    int height = GFL_BitmapGetHeight(bitmap) - step;
++
++    GFL_BitmapCopyArea(bitmap, bitmap, 0, step, 0, 0, width, height, GFL_BITMAP_NO_COLOR_KEY);
++    GFL_BitmapFillArea(bitmap, 0, (s16)height, width, step, background);
++}
++
+ static void PrintStream_Task(TCBEx *task, void *data) {
+     PrintStream *stream = data;
+ 
+@@ -679,20 +748,20 @@ static void PrintStream_Task(TCBEx *task, void *data) {
+             // Scrolls the window up a line, 4 pixels a frame
+             if (stream->scrollOffset < 16) {
+                 u16 step = 4;
+-                u16 width;
+-                int height;
+ 
+                 if (stream->scrollOffset + 4 > 16) {
+                     step = 16 - stream->scrollOffset;
+                 }
+                 stream->scrollOffset += (u8)step;
+-                width = GFL_BitmapGetWidth(stream->bitmap);
+-                height = GFL_BitmapGetHeight(stream->bitmap) - step;
+-                GFL_BitmapCopyArea(stream->bitmap, stream->bitmap, 0, step, 0, 0, width, height, 0xffff);
+-                GFL_BitmapFillArea(stream->bitmap, 0, (s16)height, width, step, stream->backgroundColor);
+-                BmpWindow_FlushChar(stream->window);
++                PrintStream_ScrollBitmap(stream->bitmap, step, stream->backgroundColor);
++#if defined(SDK_PORT_3DS)
++                if (stream->renderer.wideBitmap) {
++                    PrintStream_ScrollBitmap(stream->renderer.wideBitmap, step, stream->backgroundColor);
++                }
++#endif
++                PrintStream_Flush(stream);
+             } else {
+-                stream->renderer.x = stream->renderer.startX;
++                GFL_TextRndResetX(&stream->renderer);
+                 stream->renderer.y = 16;
+                 stream->scrolling = FALSE;
+             }
+@@ -737,7 +806,7 @@ static void PrintStream_Task(TCBEx *task, void *data) {
+                     } else if (*stream->cursor != CHAR_NEWLINE) {
+                         stream->waitTimer = stream->fast ? stream->fastWait : stream->wait;
+                     }
+-                    BmpWindow_FlushChar(stream->window);
++                    PrintStream_Flush(stream);
+                     if (stream->callback != NULL) {
+                         stream->callbackWait = stream->callback(stream->event);
+                         if (stream->callbackWait) {
+@@ -762,7 +831,7 @@ static void PrintStream_Task(TCBEx *task, void *data) {
+                 break;
+             case PRINT_STREAM_PAGE_CLEAR:
+             default:
+-                GFL_BitmapFill(stream->bitmap, stream->backgroundColor);
++                PrintStream_Fill(stream);
+                 stream->state = PRINT_STREAM_RUNNING;
+                 break;
+             }
+@@ -782,7 +851,7 @@ static void PrintStream_ExecStreamCommand(PrintStream *stream) {
+         stream->pageMode = PRINT_STREAM_PAGE_SCROLL;
+         stream->scrollOffset = 0;
+         stream->continueRequested = FALSE;
+-        stream->renderer.x = stream->renderer.startX;
++        GFL_TextRndResetX(&stream->renderer);
+         stream->renderer.y = 0;
+         break;
+     case STRCMD_STREAM_PAGE_CLEAR:
+@@ -791,7 +860,7 @@ static void PrintStream_ExecStreamCommand(PrintStream *stream) {
+         stream->pageMode = PRINT_STREAM_PAGE_CLEAR;
+         stream->scrollOffset = 0;
+         stream->continueRequested = FALSE;
+-        stream->renderer.x = stream->renderer.startX;
++        GFL_TextRndResetX(&stream->renderer);
+         stream->renderer.y = 0;
+         break;
+     case STRCMD_STREAM_WAIT:
+@@ -835,7 +904,7 @@ static void PrintStream_ExecStreamCommand(PrintStream *stream) {
+         stream->event = stream->defaultEvent;
+         break;
+     case STRCMD_STREAM_CLEAR_WINDOW:
+-        GFL_BitmapFill(stream->bitmap, stream->backgroundColor);
++        PrintStream_Fill(stream);
+         break;
+     }
+     stream->cursor = StringCommand_Skip(stream->cursor);
+@@ -1162,3 +1231,104 @@ static TextRenderer *PrintQueue_GetNextJob(PrintQueue *queue, TextRenderer *job)
+     offset = PrintQueue_Advance(queue, offset, sizeof(TextRenderer));
+     return *(TextRenderer **)(queue->buffer + (u16)offset);
+ }
++
++#if defined(SDK_PORT_3DS)
++StringBuf *PrintSystem_WrapWideText(const StringBuf *src, Font *font, u32 maxWidth, HeapID heapId) {
++    const u16 *p = GFL_StringBufGetStringPtr(src);
++    u16 term = GFL_StringBufGetTerminator();
++    u16 cmdIdent = GFL_StringCommandGetIdentChar();
++    u16 out[512];
++    u32 cap = (u32)(sizeof(out) / sizeof(out[0]));
++    u32 outLen = 0;
++    s32 lastSpaceOut = -1;
++    u32 widthAfterSpace = 0;
++    u32 curLineW = 0;
++    StringBuf *wrapped;
++
++    while (*p != term && outLen + 3 < cap) {
++        if (*p == cmdIdent) {
++            u32 cmdLen = 3u + p[2];
++            u32 k;
++            for (k = 0; k < cmdLen && outLen + 2 < cap; k++) {
++                out[outLen++] = p[k];
++            }
++            p += cmdLen;
++            continue;
++        }
++        if (*p == CHAR_NEWLINE) {
++            if (p[1] == CHAR_NEWLINE) {
++                /* Preserve explicit blank-line paragraph breaks. */
++                if (outLen > 0 && out[outLen - 1] == (u16)' ') {
++                    outLen--;
++                }
++                out[outLen++] = CHAR_NEWLINE;
++                out[outLen++] = CHAR_NEWLINE;
++                curLineW = 0;
++                lastSpaceOut = -1;
++                widthAfterSpace = 0;
++                p += 2;
++                continue;
++            }
++            if (p[1] == term) {
++                p++;
++                continue;
++            }
++            /* Single DS-authored wrap break: join without space for CJK or
++             * hyphenated words, otherwise treat as a soft word separator. */
++            if (outLen > 0 && (out[outLen - 1] == (u16)'-' || out[outLen - 1] >= 0x3000u || p[1] >= 0x3000u)) {
++                p++;
++                continue;
++            }
++            if (curLineW == 0 || (outLen > 0 && out[outLen - 1] == (u16)' ')) {
++                p++;
++                continue;
++            }
++            lastSpaceOut = (s32)outLen;
++            widthAfterSpace = 0;
++            out[outLen++] = (u16)' ';
++            curLineW += GFL_FontGetCharWidth(font, (u16)' ');
++            p++;
++            continue;
++        }
++        {
++            u16 ch = *p++;
++            u32 cw;
++
++            if (ch == (u16)' ') {
++                if (curLineW == 0 || (outLen > 0 && out[outLen - 1] == (u16)' ')) {
++                    continue;
++                }
++                lastSpaceOut = (s32)outLen;
++                widthAfterSpace = 0;
++                out[outLen++] = ch;
++                curLineW += GFL_FontGetCharWidth(font, ch);
++                continue;
++            }
++            cw = GFL_FontGetCharWidth(font, ch);
++            if (curLineW + cw > maxWidth && curLineW > 0) {
++                if (lastSpaceOut >= 0) {
++                    out[lastSpaceOut] = CHAR_NEWLINE;
++                    curLineW = widthAfterSpace;
++                    lastSpaceOut = -1;
++                    widthAfterSpace = 0;
++                } else {
++                    out[outLen++] = CHAR_NEWLINE;
++                    curLineW = 0;
++                }
++            }
++            out[outLen++] = ch;
++            curLineW += cw;
++            if (lastSpaceOut >= 0) {
++                widthAfterSpace += cw;
++            }
++        }
++    }
++    if (outLen > 0 && out[outLen - 1] == (u16)' ') {
++        outLen--;
++    }
++    out[outLen] = term;
++    wrapped = GFL_StringBufCreate(outLen + 1, heapId);
++    GFL_StringBufLoadString(wrapped, out);
++    return wrapped;
++}
++#endif
+diff --git a/src/system/ui/ui_wipe.c b/src/system/ui/ui_wipe.c
+index afe594a..6c53a16 100644
+--- a/src/system/ui/ui_wipe.c
++++ b/src/system/ui/ui_wipe.c
+@@ -151,8 +151,16 @@ void GFL_WipeForceEnd(void) {
+     Wipe_Clear(&sWipe);
+ }
+ 
++#if defined(SDK_PORT_3DS)
++extern void NitroPort_SetWindowCircle(int engine, int window, int cx, int cy, int r);
++#endif
++
+ void Wipe_HideWindows(int screen) {
+     WipeWindow_SetVisible(0, screen);
++#if defined(SDK_PORT_3DS)
++    NitroPort_SetWindowCircle(screen, 0, 0, 0, -1);
++    NitroPort_SetWindowCircle(screen, 1, 0, 0, -1);
++#endif
+ }
+ 
+ void killBrightnessEitherEngine(int screen) {
+diff --git a/src/system/ui/ui_wipe_sub.c b/src/system/ui/ui_wipe_sub.c
+index 3f89555..203560b 100644
+--- a/src/system/ui/ui_wipe_sub.c
++++ b/src/system/ui/ui_wipe_sub.c
+@@ -8,6 +8,9 @@
+ #include "system/ui/ui_wipe.h"
+ #include "system/ui/ui_wipe_sub.h"
+ #include "system/ui/ui_wipe_window.h"
++#if defined(SDK_PORT_3DS)
++extern void NitroPort_SetWindowCircle(int engine, int window, int cx, int cy, int r);
++#endif
+ 
+ // The wipe patterns: master brightness fades, lines covered from an edge, a window rectangle that grows or shrinks, and
+ // a circle drawn line by line in the H-blank; and, dead-stripped (below), more line, rectangle and circle patterns,
+@@ -1742,11 +1745,17 @@ static BOOL WipeCircle_Main(WipeScreen *screen) {
+     switch (screen->seq) {
+     case WIPE_SEQUENCE_MAIN:
+         if (WipeCircleWork_Step(work) == TRUE) {
++#if defined(SDK_PORT_3DS)
++            NitroPort_SetWindowCircle(work->scan.screen, (int)WipeScanWindow_GetBuf(&work->scan, 0)->window, 0, 0, -1);
++#endif
+             WipeSub_ResetWindow(work->isOut, work->wnd, screen->screen);
+             screen->seq++;
+         }
+         break;
+     case WIPE_SEQUENCE_EXIT:
++#if defined(SDK_PORT_3DS)
++        NitroPort_SetWindowCircle(work->scan.screen, (int)WipeScanWindow_GetBuf(&work->scan, 0)->window, 0, 0, -1);
++#endif
+         WipeScanWindow_Exit(&work->scan);
+         GFL_HeapFree(screen->work);
+         screen->work = NULL;
+@@ -1856,6 +1865,9 @@ static void WipeCircleWork_Compute(WipeCircleWork *work) {
+         buf->next.left[y] = x1;
+         buf->next.right[y] = x2;
+     }
++#if defined(SDK_PORT_3DS)
++    NitroPort_SetWindowCircle(work->scan.screen, (int)buf->window, work->cx, work->cy, work->radius >> 7);
++#endif
+ }
+ 
+ // Dead-stripped, to WipeWedgeWork_Compute: the wedge of types 20 and 21

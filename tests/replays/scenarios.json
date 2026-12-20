@@ -1,0 +1,155 @@
+{
+  "schema": 1,
+  "scope": "Deterministic in-emulator replay scenarios (hidden Azahar, zero host keyboard input, pixel-exact framebuffer shots).",
+  "scenarios": {
+    "boundless-kalos-transition": {
+      "description": "Play Trevor into Tierno with ZL and check the checkerboard fade for exposed side columns.",
+      "save": "boundless-trevor-tierno",
+      "target": "boundless-b2-debug",
+      "tags": ["boundless", "battle", "transition"],
+      "crop": "top",
+      "timeout": 240,
+      "steps": [
+        {"wait": 300, "zl": true},
+        {"tap": "A", "frames": 8, "gap": 150, "repeat": 8, "zl": true},
+        {"wait": 720},
+        {"hold": "UP", "frames": 90},
+        {"hold": "LEFT", "frames": 16},
+        {"hold": "UP", "frames": 32},
+        {"tap": "A", "frames": 6, "gap": 24, "repeat": 226, "zl": true},
+        {"wait": 20, "zl": true},
+        {"tap": "A", "frames": 6, "gap": 40, "repeat": 10, "zl": true},
+        {"wait": 30, "zl": true},
+        {"shot_range": {"step": 2, "prefix": "wipe"}, "actions": [{"wait": 200, "zl": true}]},
+        {"wait": 100, "zl": true},
+        {"shot": "arena"}
+      ],
+      "assert": {"min_shots": 100, "min_overlays": {"ov168": 2}, "black_wipe_edges": true}
+    },
+    "boundless-pokedex-moves-close": {
+      "description": "Switch Moves to Cry and back, then close. The six category icons should fade with the rows while the touch bar stays lit during tab changes.",
+      "save": "boundless-route19-starter",
+      "target": "boundless-b2-debug",
+      "tags": ["boundless", "pokedex", "moves"],
+      "crop": "bottom",
+      "cols": 5,
+      "steps": [
+        {"wait": 300, "zl": true},
+        {"tap": "A", "frames": 8, "gap": 150, "repeat": 8, "zl": true},
+        {"wait": 180},
+        {"tap": "X", "frames": 5, "gap": 100, "zl": true},
+        {"tap": "RIGHT", "frames": 5, "gap": 100, "repeat": 2, "zl": true},
+        {"tap": "A", "frames": 5, "gap": 100, "repeat": 2, "zl": true},
+        {"tap": "T31_134", "frames": 5, "gap": 100, "zl": true},
+        {"tap": "A", "frames": 5, "gap": 100, "zl": true},
+        {"tap": "T128_180", "frames": 5, "gap": 100, "zl": true},
+        {"shot_range": {"step": 1, "prefix": "to-cry"}, "actions": [
+          {"tap": "T152_180", "frames": 6, "gap": 27}
+        ]},
+        {"wait": 60, "zl": true},
+        {"shot_range": {"step": 1, "prefix": "to-moves"}, "actions": [
+          {"tap": "T120_180", "frames": 6, "gap": 42}
+        ]},
+        {"wait": 60, "zl": true},
+        {"shot_range": {"step": 1, "prefix": "close"}, "actions": [
+          {"tap": "T220_180", "frames": 8, "gap": 36}
+        ]}
+      ],
+      "assert": {"no_fatal": true, "min_shots": 128}
+    },
+    "boundless-target-select-info": {
+      "description": "Enter Castelia Sewers double battle, open Move Select and Target Select, and capture bottom-screen effectiveness pills.",
+      "save": "boundless-castelia-double",
+      "target": "boundless-b2-debug",
+      "tags": ["boundless", "battle", "battle-info", "target-select", "smoke"],
+      "crop": "both",
+      "cols": 2,
+      "steps": [
+        {"wait": 300, "zl": true},
+        {"tap": "A", "frames": 8, "gap": 150, "repeat": 8, "zl": true},
+        {"wait": 120, "zl": true},
+        {"hold": "UP", "frames": 90, "zl": true},
+        {"tap": "A", "frames": 8, "gap": 34, "repeat": 32, "zl": true},
+        {"wait": 920, "zl": true},
+        {"shot": "01_command"},
+        {"tap": "A", "frames": 8, "gap": 24, "zl": false},
+        {"tap": "A", "frames": 8, "gap": 60, "zl": false},
+        {"shot": "02_move_select"},
+        {"tap": "A", "frames": 8, "gap": 60, "zl": false},
+        {"shot": "03_target_rollout"},
+        {"tap": "B", "frames": 8, "gap": 60, "zl": false},
+        {"tap": "DOWN", "frames": 8, "gap": 16, "zl": false},
+        {"tap": "RIGHT", "frames": 8, "gap": 16, "zl": false},
+        {"tap": "A", "frames": 8, "gap": 60, "zl": false},
+        {"shot": "04_target_bodyslam"}
+      ],
+      "assert": {
+        "no_fatal": true,
+        "min_overlays": {
+          "ov167": 1
+        },
+        "min_shots": 4
+      }
+    },
+    "boundless-plasma-dialogue-zl": {
+      "description": "High-speed ZL pre-battle dialogue borders, Team Plasma 3D cut-in clean GPU capture, and double-battle entry.",
+      "save": "boundless-castelia-double",
+      "target": "boundless-b2-debug",
+      "tags": ["boundless", "dialogue", "transitions", "cutin", "battle", "smoke"],
+      "crop": "top",
+      "cols": 5,
+      "steps": [
+        {"wait": 300, "zl": true},
+        {"tap": "A", "frames": 8, "gap": 150, "repeat": 8, "zl": true},
+        {"wait": 120, "zl": true},
+        {
+          "shot_range": {"step": 60, "prefix": "dlg"},
+          "actions": [
+            {"hold": "UP", "frames": 90, "zl": true},
+            {"tap": "A", "frames": 8, "gap": 34, "repeat": 24, "zl": true},
+            {"wait": 240, "zl": true}
+          ]
+        }
+      ],
+      "assert": {
+        "no_fatal": true,
+        "must_contain": [
+          "[capture] the clean wide GPU capture copied for an effect (320x192)"
+        ],
+        "min_overlays": {
+          "ov147": 1,
+          "ov167": 1
+        },
+        "min_game_fps_max": 180,
+        "min_shots": 5
+      }
+    },
+    "boundless-route19-overworld": {
+      "description": "Boot early-game Route 19 save, verify overworld FPS, and open X menu + Party.",
+      "save": "boundless-route19-starter",
+      "target": "boundless-b2-debug",
+      "tags": ["boundless", "overworld", "menus", "smoke"],
+      "crop": "both",
+      "cols": 3,
+      "steps": [
+        {"wait": 300, "zl": true},
+        {"tap": "A", "frames": 8, "gap": 150, "repeat": 8, "zl": true},
+        {"wait": 480, "zl": false},
+        {"shot": "01_overworld"},
+        {"tap": "X", "frames": 8, "gap": 60, "zl": false},
+        {"shot": "02_x_menu"},
+        {"tap": "A", "frames": 8, "gap": 24, "zl": false},
+        {"tap": "A", "frames": 8, "gap": 90, "zl": false},
+        {"shot": "03_party"}
+      ],
+      "assert": {
+        "no_fatal": true,
+        "min_overlays": {
+          "ov035": 1
+        },
+        "min_display_fps_p50": 45,
+        "min_shots": 3
+      }
+    }
+  }
+}

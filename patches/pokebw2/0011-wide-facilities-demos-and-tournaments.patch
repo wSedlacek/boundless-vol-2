@@ -1,0 +1,1389 @@
+diff --git a/src/demo/comm_battle/comm_battle_graphic.c b/src/demo/comm_battle/comm_battle_graphic.c
+index 59cbdcad58..7cb5224faf 100644
+--- a/src/demo/comm_battle/comm_battle_graphic.c
++++ b/src/demo/comm_battle/comm_battle_graphic.c
+@@ -1,5 +1,15 @@
+ // The ROM names this file comm_btl_demo_graphic.c.
+ #include "types.h"
++#if defined(SDK_PORT_3DS)
++#include "port_wide_layout.h"
++static const short sCommBattleWideSub[][8] = {
++    /* Sub BG2 (COMM_BTL_DEMO[5]) has uniform outer columns; keep BG0/BG1/BG2 centered. */
++    WIDE_FILL(WIDE_BG(2), 0, 256, -32, 0, 0),
++    WIDE_FILL(WIDE_BG(2), 0, 256, 256, 288, 255),
++    WIDE_MOVE(WIDE_BG(0) | WIDE_BG(1) | WIDE_BG(2), 0, 256, 0, 256, 0),
++    WIDE_OBJS(0, 192, -128, 384, 0),
++};
++#endif
+ #include "demo/comm_battle/comm_battle_graphic.h"
+ #include "gfl/g3d/g3d_system.h"
+ #include "gfl/gfl_gf_standard.h"
+@@ -160,10 +170,16 @@ CommBattleDemoGraphic *CommBattleDemoGraphic_Create(u32 layout, HeapID heapId) {
+     CommBattleDemoCellActor_Init(&graphic->cellActor, &sCommBattleDemoVRAMConfig, heapId);
+     CommBattleDemoG3dSystem_Init(&graphic->g3d, heapId);
+     graphic->vblankTask = GFL_VBlankTCBAdd(CommBattleDemoGraphic_VBlank, graphic, 0);
++#if defined(SDK_PORT_3DS)
++    WIDE_LAYOUT(WIDE_ENGINE_SUB, sCommBattleWideSub);
++#endif
+     return graphic;
+ }
+ 
+ void CommBattleDemoGraphic_Free(CommBattleDemoGraphic *graphic) {
++#if defined(SDK_PORT_3DS)
++    WIDE_LAYOUT_NONE(WIDE_ENGINE_SUB);
++#endif
+     GFL_TCBRemove(graphic->vblankTask);
+     CommBattleDemoG3dSystem_Free(&graphic->g3d);
+     CommBattleDemoCellActor_Free(&graphic->cellActor);
+diff --git a/src/demo/egg/egg_graphic.c b/src/demo/egg/egg_graphic.c
+index 56d7775050..a2dc8dfc7f 100644
+--- a/src/demo/egg/egg_graphic.c
++++ b/src/demo/egg/egg_graphic.c
+@@ -13,6 +13,18 @@
+ #include "nitro/fx.h"
+ #include "nitro/gx.h"
+ #include "system/ui/ui_gf_font.h"
++#if defined(SDK_PORT_3DS)
++#include "port_wide_layout.h"
++
++/* Egg hatch puts Main on the upper screen: widened 3D on BG0, shared wide
++ * 30x4 dialogue window on BG1 (intentionally left out of partBgs), and
++ * constant-row cinematic letterbox bars on BG2 (NSCR 4). */
++static const short sEggDemoWideMain[][8] = {
++    WIDE_SHOW(WIDE_BG(2), 0, 256, 0, 256, 0),
++    WIDE_OBJS(0, 192, -128, 384, 0),
++    WIDE_SHIFT3D(0),
++};
++#endif
+ 
+ // The egg demo's BGs, cell actors and 3D system
+ 
+@@ -145,6 +157,9 @@ EggDemoGraphic *EggDemoGraphic_Create(u32 layout, HeapID heapId) {
+     GFL_BGSystemDisableAllB();
+     GFL_TextRndInitColorIndexLUT();
+     EggDemoBG_Init(&graphic->bg, heapId);
++#if defined(SDK_PORT_3DS)
++    WIDE_LAYOUT(WIDE_ENGINE_MAIN, sEggDemoWideMain);
++#endif
+     EggDemoCellActor_Init(&graphic->cellActor, &sVRAMConfig, heapId);
+     EggDemoG3dSystem_Init(&graphic->g3d, heapId);
+     graphic->vblankTask = GFL_VBlankTCBAdd(EggDemoGraphic_VBlank, graphic, 0);
+@@ -155,6 +170,9 @@ void EggDemoGraphic_Free(EggDemoGraphic *graphic) {
+     GFL_TCBRemove(graphic->vblankTask);
+     EggDemoG3dSystem_Free(&graphic->g3d);
+     EggDemoCellActor_Free(&graphic->cellActor);
++#if defined(SDK_PORT_3DS)
++    WIDE_LAYOUT_NONE(WIDE_ENGINE_MAIN);
++#endif
+     EggDemoBG_Free(&graphic->bg);
+     GFL_TextRndResetColorIndexLUT();
+     G2_BlendNone();
+diff --git a/src/demo/ending/ending_staff_roll_main.c b/src/demo/ending/ending_staff_roll_main.c
+index d5f34ff4be..fc8915a876 100644
+--- a/src/demo/ending/ending_staff_roll_main.c
++++ b/src/demo/ending/ending_staff_roll_main.c
+@@ -30,6 +30,17 @@
+ #include "system/ui/ui_gf_font.h"
+ #include "system/ui/ui_print_system.h"
+ #include "system/ui/ui_wipe.h"
++#if defined(SDK_PORT_3DS)
++#include "port_wide_layout.h"
++
++/* Ending Staff Roll puts Main on the upper screen. Keep BG0 journey pictures
++ * strictly centered with no margin fill so the solid backdrop frames them
++ * without edge-fill stripes in the 32px margins. */
++static const short sStaffRollWideMain[][8] = {
++    WIDE_MOVE(WIDE_BG(0), 0, 192, 0, 256, 0),
++    WIDE_OBJS(0, 192, -128, 384, 0),
++};
++#endif
+ 
+ // The credits: lines of names that scroll up from the bottom screen to the top one, titles that fade in and out, and
+ // the pictures of the player's journey between them, all read from a list in the end archive. The names are ours
+@@ -672,6 +683,9 @@ static void StaffRoll_InitBG(void) {
+     GFL_BGSystemSetBGEnabledB(GX_PLANEMASK_BG1, TRUE);
+     GFL_BGSystemSetBGEnabledA(GX_PLANEMASK_BG0, FALSE);
+     GFL_BGSystemSetBGEnabledB(GX_PLANEMASK_BG0, FALSE);
++#if defined(SDK_PORT_3DS)
++    WIDE_LAYOUT(WIDE_ENGINE_MAIN, sStaffRollWideMain);
++#endif
+ }
+ 
+ static inline void StaffRoll_InitBottomWindowBG(void) {
+@@ -693,6 +707,9 @@ static inline void StaffRoll_InitBottomWindowBG(void) {
+ }
+ 
+ static void StaffRoll_FreeBG(void) {
++#if defined(SDK_PORT_3DS)
++    WIDE_LAYOUT_NONE(WIDE_ENGINE_MAIN);
++#endif
+     GFL_BGSystemSetBGEnabledA(GX_PLANEMASK_BG1, FALSE);
+     GFL_BGSystemSetBGEnabledB(GX_PLANEMASK_BG1, FALSE);
+     GFL_BGSystemReleaseBG(5);
+diff --git a/src/demo/ending/ending_the_end_graphic.c b/src/demo/ending/ending_the_end_graphic.c
+index dd85c4a0bb..b54c375d70 100644
+--- a/src/demo/ending/ending_the_end_graphic.c
++++ b/src/demo/ending/ending_the_end_graphic.c
+@@ -12,6 +12,19 @@
+ #include "nitro/fx.h"
+ #include "nitro/gx.h"
+ #include "system/ui/ui_gf_font.h"
++#if defined(SDK_PORT_3DS)
++#include "port_wide_layout.h"
++
++/* "THE END" puts Main on the upper screen (layout 1). BG1 (NSCR 5) has uniform
++ * outer field columns (0/255) on all 24 rows around centered lettering. */
++static const short sTheEndWideMain[][8] = {
++    WIDE_FILL(WIDE_BG(1), 0, 256, -32, 0, 0),
++    WIDE_FILL(WIDE_BG(1), 0, 256, 256, 288, 255),
++    WIDE_MOVE(WIDE_BG(0) | WIDE_BG(1) | WIDE_BG(2) | WIDE_BG(3), 0, 256, 0, 256, 0),
++    WIDE_OBJS(0, 192, -128, 384, 0),
++    WIDE_SHIFT3D(0),
++};
++#endif
+ 
+ // The BGs, cell actors and 3D system of the "THE END" picture
+ 
+@@ -115,6 +128,9 @@ TheEndGraphic *TheEndGraphic_Create(u32 layout, HeapID heapId) {
+     GFL_BGSystemDisableAllB();
+     GFL_TextRndInitColorIndexLUT();
+     TheEndBG_Init(&graphic->bg, heapId);
++#if defined(SDK_PORT_3DS)
++    WIDE_LAYOUT(WIDE_ENGINE_MAIN, sTheEndWideMain);
++#endif
+     TheEndCellActor_Init(&graphic->cellActor, &sTheEndVRAMConfig, heapId);
+     TheEndG3dSystem_Init(&graphic->g3d, heapId);
+     graphic->vblankTask = GFL_VBlankTCBAdd(TheEndGraphic_VBlank, graphic, 0);
+@@ -125,6 +141,9 @@ void TheEndGraphic_Free(TheEndGraphic *graphic) {
+     GFL_TCBRemove(graphic->vblankTask);
+     TheEndG3dSystem_Free(&graphic->g3d);
+     TheEndCellActor_Free(&graphic->cellActor);
++#if defined(SDK_PORT_3DS)
++    WIDE_LAYOUT_NONE(WIDE_ENGINE_MAIN);
++#endif
+     TheEndBG_Free(&graphic->bg);
+     GFL_TextRndResetColorIndexLUT();
+     G2_BlendNone();
+diff --git a/src/demo/evolution/evolution_demo.c b/src/demo/evolution/evolution_demo.c
+index 425388bd81..955fd5cde2 100644
+--- a/src/demo/evolution/evolution_demo.c
++++ b/src/demo/evolution/evolution_demo.c
+@@ -60,6 +60,10 @@
+ 
+ // The evolution process: its steps, the music, the messages, learning the new form's moves and making a Shedinja
+ 
++#if defined(SDK_PORT_3DS)
++#include "nitro_port_wide.h"
++#endif
++
+ #define ACTOR_COUNT 6
+ 
+ // The move slot picked when no move is forgotten
+@@ -179,8 +183,8 @@ typedef struct {
+     u32 chars;
+     u32 palette;
+     u32 cellAnims;
+-    CellActor *actors[ACTOR_COUNT];
+-    BOOL actorsCreated;
++    CellActor *actors[ACTOR_COUNT * 2];
++    u8 actorCount;
+     PrintStream *printStream;
+     TCBExManager *tcbExManager;
+     BmpWindow *window;
+@@ -831,7 +835,7 @@ static void EvolutionDemo_InitGraphics(EvolutionDemoParam *param, EvolutionDemoW
+     work->menu = NULL;
+     EvolutionDemo_InitMenu(param, work);
+     EvolutionDemo_InitBG(param, work);
+-    work->actorsCreated = FALSE;
++    work->actorCount = 0;
+     if (work->state == EVOLUTION_DEMO_WAIT) {
+         EvolutionDemo_InitActors(param, work);
+     }
+@@ -1046,40 +1050,49 @@ static void EvolutionDemo_FreeBG(EvolutionDemoParam *param, EvolutionDemoWork *w
+ 
+ static void EvolutionDemo_InitActors(EvolutionDemoParam *param, EvolutionDemoWork *work) {
+     ArcTool *arc = GFL_ArcSystemCreateFileHandle(ARCID_EVOLUTION_DEMO, work->graphicHeapId);
++    int extra = 0;
++#if defined(SDK_PORT_3DS)
++    extra = NitroPort_WideScreenExtra();
++#endif
+     u8 i;
+ 
+     work->palette = CellActorSystem_LoadPlttRange(arc, 3, CELL_ACTOR_VRAM_MAIN, 0, 0, 1, work->graphicHeapId);
+     work->chars = CellActorSystem_LoadChars(arc, 2, FALSE, CELL_ACTOR_VRAM_MAIN, work->graphicHeapId);
+     work->cellAnims = CellActorSystem_LoadCellAnims(arc, 1, 0, work->graphicHeapId);
+     GFL_ArcToolFree(arc);
+-    for (i = 0; i < ACTOR_COUNT; i++) {
++    /* Each shutter strip is two 64px cells already at 2x width. Overlap
++     * two copies of the same sequence so their outer edges reach the
++     * margins while the vertical animation stays in sync. */
++    work->actorCount = extra > 0 ? ACTOR_COUNT * 2 : ACTOR_COUNT;
++    for (i = 0; i < work->actorCount; i++) {
++        CellActorSetup setup = sActorSetups[i % ACTOR_COUNT];
++        setup.x += i < ACTOR_COUNT ? -extra : extra;
+         work->actors[i] =
+             CellActor_Create(EvolutionDemoGraphic_GetCellActorUnit(work->graphic), work->chars, work->palette,
+-                             work->cellAnims, &sActorSetups[i], CELL_ACTOR_SURFACE_MAIN, work->graphicHeapId);
++                             work->cellAnims, &setup, CELL_ACTOR_SURFACE_MAIN, work->graphicHeapId);
+         CellActor_SetAutoAnim(work->actors[i], FALSE);
+     }
+-    work->actorsCreated = TRUE;
+ }
+ 
+ static void EvolutionDemo_FreeActors(EvolutionDemoParam *param, EvolutionDemoWork *work) {
+     u8 i;
+ 
+-    if (work->actorsCreated) {
+-        for (i = 0; i < ACTOR_COUNT; i++) {
++    if (work->actorCount != 0) {
++        for (i = 0; i < work->actorCount; i++) {
+             CellActor_Delete(work->actors[i]);
+         }
+         CellActorSystem_FreeCellAnims(work->cellAnims);
+         CellActorSystem_FreeChars(work->chars);
+         CellActorSystem_FreePltt(work->palette);
+-        work->actorsCreated = FALSE;
++        work->actorCount = 0;
+     }
+ }
+ 
+ static void EvolutionDemo_StartActors(EvolutionDemoParam *param, EvolutionDemoWork *work) {
+     u8 i;
+ 
+-    if (work->actorsCreated) {
+-        for (i = 0; i < ACTOR_COUNT; i++) {
++    if (work->actorCount != 0) {
++        for (i = 0; i < work->actorCount; i++) {
+             CellActor_SetAnimFrame(work->actors[i], 0);
+             CellActor_SetAutoAnim(work->actors[i], TRUE);
+         }
+@@ -1091,9 +1104,9 @@ static BOOL EvolutionDemo_AreActorsDone(EvolutionDemoParam *param, EvolutionDemo
+     BOOL done;
+     u8 i;
+ 
+-    if (work->actorsCreated) {
++    if (work->actorCount != 0) {
+         done = TRUE;
+-        for (i = 0; i < ACTOR_COUNT; i++) {
++        for (i = 0; i < work->actorCount; i++) {
+             if (CellActor_IsAnimActive(work->actors[i])) {
+                 done = FALSE;
+                 break;
+diff --git a/src/demo/evolution/evolution_graphic.c b/src/demo/evolution/evolution_graphic.c
+index 92e856987d..87eaa058aa 100644
+--- a/src/demo/evolution/evolution_graphic.c
++++ b/src/demo/evolution/evolution_graphic.c
+@@ -13,6 +13,18 @@
+ #include "nitro/fx.h"
+ #include "nitro/gx.h"
+ #include "system/ui/ui_gf_font.h"
++#if defined(SDK_PORT_3DS)
++#include "port_wide_layout.h"
++
++/* Evolution puts Main on the upper screen: widened 3D on BG0, shared wide
++ * 30x4 dialogue window on BG1 (intentionally left out of partBgs), and
++ * constant-row cinematic letterbox bars on BG2 (NSCR 4). */
++static const short sEvolutionDemoWideMain[][8] = {
++    WIDE_SHOW(WIDE_BG(2), 0, 256, 0, 256, 0),
++    WIDE_OBJS(0, 192, -128, 384, 0),
++    WIDE_SHIFT3D(0),
++};
++#endif
+ 
+ // The evolution demo's BGs, cell actors and 3D system. The BGs of the sub screen are only created on request
+ 
+@@ -150,6 +162,9 @@ EvolutionDemoGraphic *EvolutionDemoGraphic_Create(u32 layout, HeapID heapId) {
+     GFL_BGSystemDisableAllB();
+     GFL_TextRndInitColorIndexLUT();
+     EvolutionDemoBG_Init(&graphic->bg, heapId);
++#if defined(SDK_PORT_3DS)
++    WIDE_LAYOUT(WIDE_ENGINE_MAIN, sEvolutionDemoWideMain);
++#endif
+     EvolutionDemoCellActor_Init(&graphic->cellActor, &sVRAMConfig, heapId);
+     EvolutionDemoG3dSystem_Init(&graphic->g3d, heapId);
+     graphic->vblankTask = GFL_VBlankTCBAdd(EvolutionDemoGraphic_VBlank, graphic, 0);
+@@ -160,6 +175,9 @@ void EvolutionDemoGraphic_Free(EvolutionDemoGraphic *graphic) {
+     GFL_TCBRemove(graphic->vblankTask);
+     EvolutionDemoG3dSystem_Free(&graphic->g3d);
+     EvolutionDemoCellActor_Free(&graphic->cellActor);
++#if defined(SDK_PORT_3DS)
++    WIDE_LAYOUT_NONE(WIDE_ENGINE_MAIN);
++#endif
+     EvolutionDemoBG_Free(&graphic->bg);
+     GFL_TextRndResetColorIndexLUT();
+     G2_BlendNone();
+diff --git a/src/demo/hall_of_fame/hall_of_fame_main.c b/src/demo/hall_of_fame/hall_of_fame_main.c
+index ac80ed0dbb..452bd9f8c1 100644
+--- a/src/demo/hall_of_fame/hall_of_fame_main.c
++++ b/src/demo/hall_of_fame/hall_of_fame_main.c
+@@ -28,6 +28,18 @@
+ #include "system/sound/sound_system.h"
+ #include "system/ui/ui_gf_font.h"
+ #include "system/ui/ui_word_set.h"
++#if defined(SDK_PORT_3DS)
++#include "port_wide_layout.h"
++
++/* Scene 2 displays Sub BG3 (a 512x512 rotating extended affine map with
++ * GX_BG_AREAOVER_XLU) on the upper screen. WIDE_SHOW lets DrawAffineBg
++ * sample across all 320px without clamping tx to [0, 256), while OBJs stay
++ * centered in the 256px DS frame. */
++static const short sHallOfFameScene2WideSub[][8] = {
++    WIDE_SHOW(WIDE_BG(3), 0, 512, 0, 256, 0),
++    WIDE_OBJS(0, 192, -128, 384, 0),
++};
++#endif
+ 
+ // The Hall of Fame entry demo's set-up: the display, the texts, the sound, the team, the 3D of both scenes, the
+ // particles of the first and the Pokémon sprite of the second (overlay 265). The file's name is a guess, after the
+@@ -181,9 +193,15 @@ void HallOfFameDemoMain_InitBg2nd(void) {
+     GFL_BGSystemSetBGEnabledB(GX_PLANEMASK_BG3, TRUE);
+     GFL_BGSystemResetStdPalette(0, GX_RGB(0, 0, 0));
+     GFL_BGSystemResetStdPalette(BGSYS_BG_SUB, GX_RGB(0, 0, 0));
++#if defined(SDK_PORT_3DS)
++    WIDE_LAYOUT(WIDE_ENGINE_SUB, sHallOfFameScene2WideSub);
++#endif
+ }
+ 
+ void HallOfFameDemoMain_ExitBg2nd(void) {
++#if defined(SDK_PORT_3DS)
++    WIDE_LAYOUT_NONE(WIDE_ENGINE_SUB);
++#endif
+     GFL_BGSystemSetBGEnabledA(GX_PLANEMASK_BG3, FALSE);
+     GFL_BGSystemSetBGEnabledB(GX_PLANEMASK_BG3, FALSE);
+     GFL_BGSystemReleaseBG(BGSYS_BG_SUB + 3);
+diff --git a/src/demo/scripted_demo/scripted_demo_control.c b/src/demo/scripted_demo/scripted_demo_control.c
+index a3a7113df7..f00143cb4d 100644
+--- a/src/demo/scripted_demo/scripted_demo_control.c
++++ b/src/demo/scripted_demo/scripted_demo_control.c
+@@ -10,6 +10,11 @@
+ #include "nitro/os.h"
+ #include "system/sound/sound_system.h"
+ #include "system/ui/ui_wipe.h"
++#if defined(SDK_PORT_3DS)
++#include <nitro_port_fmv.h>
++#include <nitro_port_options.h>
++#include <nitro_port_wide.h>
++#endif
+ 
+ // Descriptive name: these callbacks control the demo process and movie playback.
+ typedef struct {
+@@ -54,7 +59,28 @@ static u32 CDemo_StateInit(CDemoWork *work) {
+     GFL_BGSystemSetDisplayLayout(GX_DISP_SELECT_MAIN_SUB);
+     CDemo_ConfigureVRAM();
+     CDemo_InitGraphics(work);
++#if defined(SDK_PORT_3DS)
++    NitroPort_SpeedHold(4u, 1);
++    if (work->param->demo != 0) {
++        /* ARCID_CDEMO_OPENINGSW (all 626 frames) is 256x160 cinema-letterboxed
++         * inside 16px top/bottom black bars (y=16..175). Zoom uniformly 1:1 to
++         * fill 400x240 edge-to-edge without stretching or windowboxing. */
++        NitroPort_SetWideCinemaCrop(16, 176);
++    } else {
++        NitroPort_SetWideCinemaCrop(0, 0);
++    }
++#endif
+     work->arc = GFL_ArcSystemCreateFileHandle(SCRIPTED_DEMO_MOVIES[work->param->demo].arcId, HEAPID_SCRIPTED_DEMO);
++#if defined(SDK_PORT_3DS)
++    if (NitroPort_FmvPrepare(work->param->demo)) {
++        /* HD FMV draws directly from its GPU_RGB565 ring texture; disable the
++         * unused 256 KB Mode 5 DCBMP BG2/BG3 layers so Core 0 TakeMaps avoids
++         * scanning blank bitmap VRAM every VBlank while keeping fades active. */
++        GFL_BGSystemSetBGEnabledA(GX_PLANEMASK_BG2 | GX_PLANEMASK_BG3, FALSE);
++    } else {
++        GFL_ArcToolKeepInMemory(work->arc);
++    }
++#endif
+     CDemo_InitScript(work);
+     CDemo_StartVBlank(work);
+     CDemo_FadeInBlack(work, 1, 1, SCRIPTED_DEMO_STATE_SCRIPT);
+@@ -68,6 +94,11 @@ static u32 CDemo_StateExit(CDemoWork *work) {
+         return SCRIPTED_DEMO_STATE_EXIT;
+     GFL_SoundBGMStopImmediate();
+     if (work->initialized == TRUE) {
++#if defined(SDK_PORT_3DS)
++        NitroPort_FmvStop();
++        NitroPort_SetWideCinemaCrop(0, 0);
++        NitroPort_SpeedHold(4u, 0);
++#endif
+         CDemo_StopVBlank(work);
+         GFL_ArcToolFree(work->arc);
+         CDemo_FreeScript(work);
+@@ -96,6 +127,19 @@ static u32 CDemo_StateScript(CDemoWork *work) {
+ }
+ static u32 CDemo_StateMovie(CDemoWork *work) {
+     const CDemoMovie *movie = &SCRIPTED_DEMO_MOVIES[work->param->demo];
++#if defined(SDK_PORT_3DS)
++    if (work->lastTick == 0 && NitroPort_FmvStart(work->param->demo)) {
++        work->lastTick = 1;
++        work->frameState = SCRIPTED_DEMO_MOVIE_DONE;
++        return SCRIPTED_DEMO_STATE_MOVIE;
++    }
++    if (NitroPort_FmvActive()) {
++        if (!NitroPort_FmvStep()) {
++            return SCRIPTED_DEMO_STATE_SCRIPT;
++        }
++        return SCRIPTED_DEMO_STATE_MOVIE;
++    }
++#endif
+     if (work->lastTick == 0) {
+         work->lastTick = OS_GetTick();
+     } else {
+diff --git a/src/field/script_facility/script_facility_script_command_join_avenue_shop.c b/src/field/script_facility/script_facility_script_command_join_avenue_shop.c
+index ac40916dcd..e0efe864fb 100644
+--- a/src/field/script_facility/script_facility_script_command_join_avenue_shop.c
++++ b/src/field/script_facility/script_facility_script_command_join_avenue_shop.c
+@@ -48,6 +48,53 @@
+ #include "system/ui/ui_text_speed.h"
+ #include "system/ui/ui_word_set.h"
+ #include "text/script/scrcmd_resort_shop.h"
++#if defined(SDK_PORT_3DS)
++#include "port_wide_layout.h"
++
++/* List and confirmation states reuse BG1 rows 112..143. Keep the
++ * complete list together; only confirmation introduces the owned-count frame. */
++static const short sJoinAvenueShopWideMain[][8] = {
++    WIDE_MOVE(WIDE_BG(1), 0, 144, 0, 88, -32),
++    WIDE_MOVE(WIDE_BG(1), 0, 144, 88, 256, 32),
++    /* List/backplate: currency left, complete item/price bitmap right. */
++    WIDE_MOVE(WIDE_BG(2), 0, 144, 0, 80, -32),
++    WIDE_MOVE(WIDE_BG(2), 0, 144, 80, 256, 32),
++    WIDE_FILL(WIDE_BG(2), 0, 144, 48, 112, 0),
++    /* Description socket stays left; only its plain background extends. */
++    WIDE_MOVE(WIDE_BG(2), 144, 256, 0, 256, -32),
++    WIDE_FILL(WIDE_BG(2), 144, 256, 224, 288, 248),
++    WIDE_MOVE(WIDE_BG(1), 144, 256, 0, 256, -32),
++    /* These three palette banks are owned by JoinAvenueShop_LoadCursorResources and
++     * JoinAvenueShop_LoadItemIconResources / CreatePersonActors, not arbitrary field/weather objects. */
++    { NITRO_WIDE_OBJS_PALETTE, 1, 0, 256, -128, 88, -32, 7 },
++    { NITRO_WIDE_OBJS_PALETTE, 1, 0, 256, 88, 384, 32, 7 },
++};
++static const short sJoinAvenueShopWideConfirm[][8] = {
++    WIDE_MOVE(WIDE_BG(1), 0, 112, 0, 88, -32),
++    WIDE_MOVE(WIDE_BG(1), 0, 112, 88, 256, 32),
++    WIDE_MOVE(WIDE_BG(1), 112, 144, 0, 136, -32),
++    WIDE_MOVE(WIDE_BG(1), 112, 144, 136, 256, 32),
++    /* List/backplate: currency left, complete item/price bitmap right. */
++    WIDE_MOVE(WIDE_BG(2), 0, 144, 0, 80, -32),
++    WIDE_MOVE(WIDE_BG(2), 0, 144, 80, 256, 32),
++    WIDE_FILL(WIDE_BG(2), 0, 144, 48, 112, 0),
++    /* Description socket stays left; only its plain background extends. */
++    WIDE_MOVE(WIDE_BG(2), 144, 256, 0, 256, -32),
++    WIDE_FILL(WIDE_BG(2), 144, 256, 224, 288, 248),
++    WIDE_MOVE(WIDE_BG(1), 144, 256, 0, 256, -32),
++    /* These three palette banks are owned by JoinAvenueShop_LoadCursorResources and
++     * JoinAvenueShop_LoadItemIconResources / CreatePersonActors, not arbitrary field/weather objects. */
++    { NITRO_WIDE_OBJS_PALETTE, 1, 0, 256, -128, 88, -32, 7 },
++    { NITRO_WIDE_OBJS_PALETTE, 1, 0, 256, 88, 384, 32, 7 },
++};
++static void JoinAvenueShop_SetWideConfirm(BOOL confirm) {
++    if (confirm) {
++        WIDE_LAYOUT(WIDE_ENGINE_MAIN, sJoinAvenueShopWideConfirm);
++    } else {
++        WIDE_LAYOUT(WIDE_ENGINE_MAIN, sJoinAvenueShopWideMain);
++    }
++}
++#endif
+ 
+ // The Join Avenue's shops (plugin 8's command 1000 while this overlay takes overlay 59's place). The command opens a
+ // menu over the field: mode 0 is a shop's items, mode 1 the four records, and mode 2 the order of the records (sub
+@@ -422,7 +469,7 @@ static void JoinAvenueShop_PrintMessageNoWait(JoinAvenueShopWork *work, u32 mess
+ static void JoinAvenueShop_DrawMessageFrame(BmpWindow *window);
+ static void JoinAvenueShop_PrintMessageInFrame(JoinAvenueShopWork *work, u32 messageId);
+ static void JoinAvenueShop_PrintEntryMessage(JoinAvenueShopWork *work, u32 messageId, JoinAvenueShopEntry *entry);
+-static void JoinAvenueShop_ClearListScreen(u32 which);
++static void JoinAvenueShop_ClearListScreen(JoinAvenueShopWork *work, u32 which);
+ static JoinAvenuePeople *JoinAvenueShop_GetPeople(Field *field);
+ static JoinAvenueNPC *JoinAvenueShop_GetNPC(Field *field);
+ static void JoinAvenueShop_CreateItemList(GameSystem *gsys, JoinAvenueShopWork *work, u8 mode, u8 subMode);
+@@ -827,7 +874,7 @@ static BOOL JoinAvenueShop_UpdateShop(GameSystem *gsys, JoinAvenueShopWork *work
+     case JOIN_AVENUE_BUY_STATE_UNUSED:
+         break;
+     case JOIN_AVENUE_BUY_STATE_RESTORE_LIST:
+-        JoinAvenueShop_ClearListScreen(0);
++        JoinAvenueShop_ClearListScreen(work, 0);
+         BmpWindow_FlushMap(work->windows[JOIN_AVENUE_SHOP_WINDOW_LIST]);
+         BmpWindow_FlushMap(work->windows[JOIN_AVENUE_SHOP_WINDOW_DESCRIPTION]);
+         GFL_BGSystemQueueScriptLoad(1);
+@@ -836,9 +883,12 @@ static BOOL JoinAvenueShop_UpdateShop(GameSystem *gsys, JoinAvenueShopWork *work
+         work->state = JOIN_AVENUE_BUY_STATE_LIST;
+         break;
+     case JOIN_AVENUE_BUY_STATE_CONFIRM:
+-        JoinAvenueShop_ClearListScreen(1);
++        JoinAvenueShop_ClearListScreen(work, 1);
+         BmpWindow_FlushMap(work->windows[JOIN_AVENUE_SHOP_WINDOW_LIST]);
+         CellActor_SetVisible(work->actors[3], FALSE);
++#if defined(SDK_PORT_3DS)
++        JoinAvenueShop_SetWideConfirm(TRUE);
++#endif
+         work->confirmDialog = ShopUI_CreateConfirmDialog(&sConfirmDialogSetup, 1, 9, 0, work->heapId);
+         if (work->selected->kind == JOIN_AVENUE_SHOP_GOODS_ITEM) {
+             JoinAvenueShop_PrintBagCount(work, work->selected->item);
+@@ -846,9 +896,12 @@ static BOOL JoinAvenueShop_UpdateShop(GameSystem *gsys, JoinAvenueShopWork *work
+         work->state = JOIN_AVENUE_BUY_STATE_WAIT_CONFIRM;
+         break;
+     case JOIN_AVENUE_BUY_STATE_CONFIRM_WITHOUT_COUNT:
+-        JoinAvenueShop_ClearListScreen(1);
++        JoinAvenueShop_ClearListScreen(work, 1);
+         BmpWindow_FlushMap(work->windows[JOIN_AVENUE_SHOP_WINDOW_LIST]);
+         CellActor_SetVisible(work->actors[3], FALSE);
++#if defined(SDK_PORT_3DS)
++        JoinAvenueShop_SetWideConfirm(TRUE);
++#endif
+         work->confirmDialog = ShopUI_CreateConfirmDialog(&sConfirmDialogSetup, 1, 9, 0, work->heapId);
+         work->state = JOIN_AVENUE_BUY_STATE_WAIT_CONFIRM;
+         break;
+@@ -857,7 +910,10 @@ static BOOL JoinAvenueShop_UpdateShop(GameSystem *gsys, JoinAvenueShopWork *work
+         if (result != BMP_MENU_NULL) {
+             if (result == CONFIRM_DIALOG_RESULT_YES) {
+                 work->state = JOIN_AVENUE_BUY_STATE_BUY;
+-                JoinAvenueShop_ClearListScreen(1);
++                JoinAvenueShop_ClearListScreen(work, 1);
++#if defined(SDK_PORT_3DS)
++                JoinAvenueShop_SetWideConfirm(FALSE);
++#endif
+                 BmpMenuList_Redraw(work->list);
+                 BmpWindow_FlushMap(work->windows[JOIN_AVENUE_SHOP_WINDOW_LIST]);
+                 GFL_BGSystemQueueScriptLoad(1);
+@@ -949,7 +1005,7 @@ static BOOL JoinAvenueShop_UpdateRecords(GameSystem *gsys, JoinAvenueShopWork *w
+     case JOIN_AVENUE_SELECT_STATE_UNUSED:
+         break;
+     case JOIN_AVENUE_SELECT_STATE_RESTORE_LIST:
+-        JoinAvenueShop_ClearListScreen(0);
++        JoinAvenueShop_ClearListScreen(work, 0);
+         BmpWindow_FlushMap(work->windows[JOIN_AVENUE_SHOP_WINDOW_LIST]);
+         BmpWindow_FlushMap(work->windows[JOIN_AVENUE_SHOP_WINDOW_DESCRIPTION]);
+         GFL_BGSystemQueueScriptLoad(1);
+@@ -958,16 +1014,22 @@ static BOOL JoinAvenueShop_UpdateRecords(GameSystem *gsys, JoinAvenueShopWork *w
+         work->state = JOIN_AVENUE_SELECT_STATE_LIST;
+         break;
+     case JOIN_AVENUE_SELECT_STATE_CONFIRM:
+-        JoinAvenueShop_ClearListScreen(1);
++        JoinAvenueShop_ClearListScreen(work, 1);
+         BmpWindow_FlushMap(work->windows[JOIN_AVENUE_SHOP_WINDOW_LIST]);
+         CellActor_SetVisible(work->actors[3], FALSE);
++#if defined(SDK_PORT_3DS)
++        JoinAvenueShop_SetWideConfirm(TRUE);
++#endif
+         work->confirmDialog = ShopUI_CreateConfirmDialog(&sConfirmDialogSetup, 1, 9, 0, work->heapId);
+         work->state = JOIN_AVENUE_SELECT_STATE_WAIT_CONFIRM;
+         break;
+     case JOIN_AVENUE_SELECT_STATE_CONFIRM_DUPLICATE:
+-        JoinAvenueShop_ClearListScreen(1);
++        JoinAvenueShop_ClearListScreen(work, 1);
+         BmpWindow_FlushMap(work->windows[JOIN_AVENUE_SHOP_WINDOW_LIST]);
+         CellActor_SetVisible(work->actors[3], FALSE);
++#if defined(SDK_PORT_3DS)
++        JoinAvenueShop_SetWideConfirm(TRUE);
++#endif
+         work->confirmDialog = ShopUI_CreateConfirmDialog(&sConfirmDialogSetup, 1, 9, 0, work->heapId);
+         work->state = JOIN_AVENUE_SELECT_STATE_WAIT_CONFIRM;
+         break;
+@@ -976,7 +1038,10 @@ static BOOL JoinAvenueShop_UpdateRecords(GameSystem *gsys, JoinAvenueShopWork *w
+         if (result != BMP_MENU_NULL) {
+             if (result == CONFIRM_DIALOG_RESULT_YES) {
+                 work->state = JOIN_AVENUE_SELECT_STATE_ACCEPT;
+-                JoinAvenueShop_ClearListScreen(1);
++                JoinAvenueShop_ClearListScreen(work, 1);
++#if defined(SDK_PORT_3DS)
++                JoinAvenueShop_SetWideConfirm(FALSE);
++#endif
+                 BmpMenuList_Redraw(work->list);
+                 BmpWindow_FlushMap(work->windows[JOIN_AVENUE_SHOP_WINDOW_LIST]);
+                 GFL_BGSystemQueueScriptLoad(1);
+@@ -1042,7 +1107,7 @@ static BOOL JoinAvenueShop_UpdateOrder(GameSystem *gsys, JoinAvenueShopWork *wor
+     case JOIN_AVENUE_REORDER_STATE_UNUSED:
+         break;
+     case JOIN_AVENUE_REORDER_STATE_RESTORE_LIST:
+-        JoinAvenueShop_ClearListScreen(0);
++        JoinAvenueShop_ClearListScreen(work, 0);
+         BmpWindow_FlushMap(work->windows[JOIN_AVENUE_SHOP_WINDOW_LIST]);
+         BmpWindow_FlushMap(work->windows[JOIN_AVENUE_SHOP_WINDOW_DESCRIPTION]);
+         GFL_BGSystemQueueScriptLoad(1);
+@@ -1056,6 +1121,9 @@ static BOOL JoinAvenueShop_UpdateOrder(GameSystem *gsys, JoinAvenueShopWork *wor
+         CellActor_SetVisible(work->actors[5], FALSE);
+         JoinAvenueShop_FreeList(work);
+         JoinAvenueShop_CreateList(work, work->cursorCallback, work->printCallback);
++#if defined(SDK_PORT_3DS)
++        JoinAvenueShop_SetWideConfirm(FALSE);
++#endif
+         BmpWindow_FlushMap(work->windows[JOIN_AVENUE_SHOP_WINDOW_LIST]);
+         GFL_BGSystemQueueScriptLoad(1);
+         JoinAvenueShop_PrintMessage(work, work->msgs[2]);
+@@ -1063,16 +1131,22 @@ static BOOL JoinAvenueShop_UpdateOrder(GameSystem *gsys, JoinAvenueShopWork *wor
+         work->nextState = JOIN_AVENUE_REORDER_STATE_RESTORE_LIST;
+         break;
+     case JOIN_AVENUE_REORDER_STATE_CONFIRM:
+-        JoinAvenueShop_ClearListScreen(1);
++        JoinAvenueShop_ClearListScreen(work, 1);
+         BmpWindow_FlushMap(work->windows[JOIN_AVENUE_SHOP_WINDOW_LIST]);
+         CellActor_SetVisible(work->actors[3], FALSE);
++#if defined(SDK_PORT_3DS)
++        JoinAvenueShop_SetWideConfirm(TRUE);
++#endif
+         work->confirmDialog = ShopUI_CreateConfirmDialog(&sConfirmDialogSetup, 1, 9, 0, work->heapId);
+         work->state = JOIN_AVENUE_REORDER_STATE_WAIT_CONFIRM;
+         break;
+     case JOIN_AVENUE_REORDER_STATE_CONFIRM_DUPLICATE:
+-        JoinAvenueShop_ClearListScreen(1);
++        JoinAvenueShop_ClearListScreen(work, 1);
+         BmpWindow_FlushMap(work->windows[JOIN_AVENUE_SHOP_WINDOW_LIST]);
+         CellActor_SetVisible(work->actors[3], FALSE);
++#if defined(SDK_PORT_3DS)
++        JoinAvenueShop_SetWideConfirm(TRUE);
++#endif
+         work->confirmDialog = ShopUI_CreateConfirmDialog(&sConfirmDialogSetup, 1, 9, 0, work->heapId);
+         work->state = JOIN_AVENUE_REORDER_STATE_WAIT_CONFIRM;
+         break;
+@@ -1363,6 +1437,9 @@ static void JoinAvenueShop_LoadBG(JoinAvenueShopWork *work, u32 mode) {
+     LoadSystemMessageBox(1, 228, 9, 0, work->heapId);
+     GFL_BGSystemClearScript(1);
+     GFL_BGSystemSetBGPriority(2, 1);
++#if defined(SDK_PORT_3DS)
++    WIDE_LAYOUT(WIDE_ENGINE_MAIN, sJoinAvenueShopWideMain);
++#endif
+     if (mode == JOIN_AVENUE_SHOP_MODE_SELECT || mode == JOIN_AVENUE_SHOP_MODE_REORDER) {
+         GFL_BGSystemFillScriptArea(2, 0, 0, 0, 11, 17, 16);
+         GFL_BGSystemLoadScript(2);
+@@ -1370,6 +1447,9 @@ static void JoinAvenueShop_LoadBG(JoinAvenueShopWork *work, u32 mode) {
+ }
+ 
+ static void JoinAvenueShop_ClearBG(JoinAvenueShopWork *work) {
++#if defined(SDK_PORT_3DS)
++    WIDE_LAYOUT_NONE(WIDE_ENGINE_MAIN);
++#endif
+     GFL_BGSystemClearScript(1);
+     GFL_BGSystemClearScript(2);
+     GFL_BGSystemSetBGPriority(2, 0);
+@@ -1556,16 +1636,32 @@ static void JoinAvenueShop_PrintBagCount(JoinAvenueShopWork *work, u16 item) {
+ }
+ 
+ // The description of the entry at the cursor
+-static void JoinAvenueShop_PrintDescription(JoinAvenueShopWork *work, StringBuf *stringBuffer) {
++static void JoinAvenueShop_PrintDescriptionEx(JoinAvenueShopWork *work, StringBuf *stringBuffer, BOOL wideReflow) {
+     GFLBitmap *bitmap = BmpWindow_GetBitmap(work->windows[JOIN_AVENUE_SHOP_WINDOW_DESCRIPTION]);
+ 
+     GFL_BitmapFill(bitmap, 0);
+     if (stringBuffer != NULL) {
+         GFL_TextRendererDrawToBitmapEx(bitmap, 0, 0, stringBuffer, work->font, PRINT_COLOR(15, 2, 0));
+     }
++#if defined(SDK_PORT_3DS)
++    if (wideReflow) {
++        GFLBitmap *wide = BmpWindow_StartWideSurface(work->windows[JOIN_AVENUE_SHOP_WINDOW_DESCRIPTION], 40, 272, 48, 0);
++        if (wide != NULL && stringBuffer != NULL) {
++            StringBuf *wrapped = PrintSystem_WrapWideText(stringBuffer, work->font, 270, work->heapId);
++            GFL_TextRendererDrawToBitmapEx(wide, 0, 0, wrapped, work->font, PRINT_COLOR(15, 2, 0));
++            GFL_StringBufFree(wrapped);
++        }
++    } else {
++        BmpWindow_ClearWideSurface(work->windows[JOIN_AVENUE_SHOP_WINDOW_DESCRIPTION]);
++    }
++#endif
+     BmpWindow_TransferNow(work->windows[JOIN_AVENUE_SHOP_WINDOW_DESCRIPTION]);
+ }
+ 
++static void JoinAvenueShop_PrintDescription(JoinAvenueShopWork *work, StringBuf *stringBuffer) {
++    JoinAvenueShop_PrintDescriptionEx(work, stringBuffer, FALSE);
++}
++
+ static void JoinAvenueShop_CreateList(JoinAvenueShopWork *work, BmpMenuListCursorCallback cursorCallback,
+                                       BmpMenuListPrintCallback printCallback) {
+     BmpMenuListHeader header;
+@@ -1723,7 +1819,16 @@ static void JoinAvenueShop_PrintEntryMessage(JoinAvenueShopWork *work, u32 messa
+     JoinAvenueShop_PrintMessageInFrame(work, messageId);
+ }
+ 
+-static void JoinAvenueShop_ClearListScreen(u32 which) {
++static void JoinAvenueShop_ClearListScreen(JoinAvenueShopWork *work, u32 which) {
++#if defined(SDK_PORT_3DS)
++    NitroPort_WindowFramed(work->windows[JOIN_AVENUE_SHOP_WINDOW_BAG_COUNT], 0);
++    NitroPort_WindowFramed(work->windows[4], 0);
++    if (which == 0) {
++        NitroPort_WindowFramed(work->windows[JOIN_AVENUE_SHOP_WINDOW_MESSAGE], 0);
++        NitroPort_WindowIndicator(work->windows[JOIN_AVENUE_SHOP_WINDOW_MESSAGE], FALSE);
++        JoinAvenueShop_SetWideConfirm(FALSE);
++    }
++#endif
+     GFL_BGSystemFillScriptArea(1, 0, sListRects[which].x, sListRects[which].y, sListRects[which].width,
+                                sListRects[which].height, 0);
+ }
+@@ -1771,14 +1876,14 @@ static void JoinAvenueShop_ItemCursorCallback(BmpMenuList *list, s32 value, u8 i
+     pos.y = cursor * 16 + 22;
+     CellActor_SetSurfacePosition(work->actors[0], &pos, 0);
+     if (value < NELEMS(work->entries)) {
+-        JoinAvenueShop_PrintDescription(work, work->entries[value].description);
++        JoinAvenueShop_PrintDescriptionEx(work, work->entries[value].description, TRUE);
+         if (work->entries[value].kind == JOIN_AVENUE_SHOP_GOODS_ITEM) {
+             JoinAvenueShop_ShowItemIcon(work, work->entries[value].item);
+         } else {
+             JoinAvenueShop_ShowItemIcon(work, JOIN_AVENUE_SHOP_ICON_NONE);
+         }
+     } else {
+-        JoinAvenueShop_PrintDescription(work, NULL);
++        JoinAvenueShop_PrintDescriptionEx(work, NULL, TRUE);
+         JoinAvenueShop_ShowItemIcon(work, JOIN_AVENUE_SHOP_ICON_NONE);
+     }
+ }
+diff --git a/src/field/script_facility/script_facility_script_command_join_avenue_table.c b/src/field/script_facility/script_facility_script_command_join_avenue_table.c
+index ae5321b05b..720fa16f49 100644
+--- a/src/field/script_facility/script_facility_script_command_join_avenue_table.c
++++ b/src/field/script_facility/script_facility_script_command_join_avenue_table.c
+@@ -1,12 +1,29 @@
+ #include "types.h"
+ #include "field/script/script.h"
+ #include "field/script_facility/script_facility_script_command_join_avenue.h"
++#if defined(SDK_PORT_3DS)
++#include <nitro_port.h>
++#include "field/script_facility/script_facility_script_command_join_avenue_shop.h"
++
++/* Retail overlays 59 and 60 share these command entry addresses. A VM
++ * retains this table across the swap, so resolve the resident functions
++ * when the command runs, not only when the VM is constructed. */
++static BOOL ScriptCommand_JoinAvenue_TalkOrShop(VM *vm, FieldScriptEnv *env) {
++    if (NitroPort_IsOverlayLoaded(60)) {
++        return ScriptCommand_JoinAvenueShop_Open(vm, env);
++    }
++    return ScriptCommand_JoinAvenue_StartTalk(vm, env);
++}
++#define JOIN_AVENUE_TALK_OR_SHOP ScriptCommand_JoinAvenue_TalkOrShop
++#else
++#define JOIN_AVENUE_TALK_OR_SHOP ScriptCommand_JoinAvenue_StartTalk
++#endif
+ 
+ // The Join Avenue's script plugin (plugin 8), commands from 1000. The table is in its own overlay, 58, as overlay
+ // 60's shop command takes overlay 59's place at the first command's address
+ 
+ const FieldScriptCommand JOIN_AVENUE_SCRIPT_COMMANDS[] = {
+-    ScriptCommand_JoinAvenue_StartTalk,
++    JOIN_AVENUE_TALK_OR_SHOP,
+     ScriptCommand_JoinAvenue_EndTalk,
+     ScriptCommand_JoinAvenue_GetValue,
+     ScriptCommand_JoinAvenue_GetScriptValue,
+@@ -17,7 +34,7 @@ const FieldScriptCommand JOIN_AVENUE_SCRIPT_COMMANDS[] = {
+     ScriptCommand_JoinAvenue_RemovePerson,
+     ScriptCommand_JoinAvenue_AddShopExperience,
+     ScriptCommand_JoinAvenue_AddPopularity,
+-    ScriptCommand_JoinAvenue_StartTalk,
++    JOIN_AVENUE_TALK_OR_SHOP,
+     ScriptCommand_JoinAvenue_SaveShopId,
+     ScriptCommand_JoinAvenue_SetOccupantsLocked,
+     ScriptCommand_JoinAvenue_HideActors,
+diff --git a/src/musical/musical_shot_photo.c b/src/musical/musical_shot_photo.c
+index 0e8cb95a88..82c1f7387d 100644
+--- a/src/musical/musical_shot_photo.c
++++ b/src/musical/musical_shot_photo.c
+@@ -27,6 +27,20 @@
+ #include "system/ui/ui_print_system.h"
+ #include "system/ui/ui_word_set.h"
+ #include "text/system/musical_photo.h"
++#if defined(SDK_PORT_3DS)
++#include "port_wide_layout.h"
++
++/* Musical Finale Photo puts Main on the upper screen. BG0 renders the widened
++ * 3D stage, BG2 (NSCR 15, 512x512) is the wide theater curtain, BG3 (NSCR 14,
++ * 512x256) is the uniform backdrop, and BG1 holds centered date/title text. */
++static const short sMusicalShotPhotoWideMain[][8] = {
++    WIDE_SHOW(WIDE_BG(2), 0, 512, 0, 256, 0),
++    WIDE_SHOW(WIDE_BG(3), 0, 256, 0, 256, 0),
++    WIDE_MOVE(WIDE_BG(1), 0, 256, 0, 256, 0),
++    WIDE_OBJS(0, 192, -128, 384, 0),
++    WIDE_SHIFT3D(0),
++};
++#endif
+ 
+ // Overlay 209's mus_shot_photo.c: the photo of a musical's finale on the main screen, the four Pokémon in the props
+ // they wore, under spotlights, with the date and the program's title
+@@ -216,6 +230,9 @@ static void MusicalShotPhoto_InitGraphics(MusicalShotPhoto *photo) {
+     GX_SetVisibleWnd(GX_WNDMASK_OW);
+     G2_SetWndOBJInsidePlane(GX_PLANEMASK_BG0 | GX_PLANEMASK_BG1 | GX_PLANEMASK_BG2 | GX_PLANEMASK_OBJ, TRUE);
+     G2_SetWndOutsidePlane(GX_PLANEMASK_ALL, TRUE);
++#if defined(SDK_PORT_3DS)
++    WIDE_LAYOUT(WIDE_ENGINE_MAIN, sMusicalShotPhotoWideMain);
++#endif
+ }
+ 
+ static void MusicalShotPhoto_InitBG(const BGSetup *setup, u8 bg, u8 mode) {
+@@ -226,6 +243,9 @@ static void MusicalShotPhoto_InitBG(const BGSetup *setup, u8 bg, u8 mode) {
+ }
+ 
+ static void MusicalShotPhoto_ExitGraphics(MusicalShotPhoto *photo) {
++#if defined(SDK_PORT_3DS)
++    WIDE_LAYOUT_NONE(WIDE_ENGINE_MAIN);
++#endif
+     GFL_BGSystemReleaseBG(3);
+     GFL_BGSystemReleaseBG(1);
+     GFL_BGSystemReleaseBG(2);
+diff --git a/src/musical/musical_stage_acting.c b/src/musical/musical_stage_acting.c
+index 72c2732450..c08b17dfe5 100644
+--- a/src/musical/musical_stage_acting.c
++++ b/src/musical/musical_stage_acting.c
+@@ -44,6 +44,21 @@
+ #include "system/ui/ui_gf_font.h"
+ #include "system/ui/ui_print_system.h"
+ #include "system/ui/ui_wipe.h"
++#if defined(SDK_PORT_3DS)
++#include "port_wide_layout.h"
++
++/* Musical Stage Acting puts Main on the upper screen. BG0 renders the widened
++ * 3D stage, BG3 (NSCR 14, 512x256) is a uniform backdrop, BG2 (NSCR 15,
++ * 512x512) is the wide scrolling red theater curtain, and BG1 holds the
++ * centered 24-tile stage caption window. */
++static const short sMusicalStageActingWideMain[][8] = {
++    WIDE_SHOW(WIDE_BG(2), 0, 512, 0, 256, 0),
++    WIDE_SHOW(WIDE_BG(3), 0, 256, 0, 256, 0),
++    WIDE_MOVE(WIDE_BG(1), 0, 256, 0, 256, 0),
++    WIDE_OBJS(0, 192, -128, 384, 0),
++    WIDE_SHIFT3D(0),
++};
++#endif
+ 
+ // Print through the immediate queue instead of a timed stream
+ #define STAGE_ACTING_PRINT_NOW 0xff
+@@ -437,6 +452,9 @@ void StageActing_Term(StageActing *stage) {
+     BillboardActorScene_Delete(stage->billboardActor);
+     GFL_G3DCameraFree(stage->camera);
+     GFL_G3DSystemFree();
++#if defined(SDK_PORT_3DS)
++    WIDE_LAYOUT_NONE(WIDE_ENGINE_MAIN);
++#endif
+     GFL_BGSystemReleaseBG(0);
+     GFL_BGSystemReleaseBG(1);
+     GFL_BGSystemReleaseBG(2);
+@@ -571,6 +589,9 @@ static void StageActing_InitGraphics(StageActing *stage) {
+     StageActing_InitBG(&STAGE_ACTING_BG6_SETUP, 6, 0);
+     StageActing_InitBG(&STAGE_ACTING_BG4_SETUP, 4, 0);
+     StageActing_InitBG(&STAGE_ACTING_BG7_SETUP, 7, 0);
++#if defined(SDK_PORT_3DS)
++    WIDE_LAYOUT(WIDE_ENGINE_MAIN, sMusicalStageActingWideMain);
++#endif
+     GFL_BGSystemSetBGEnabled(0, TRUE);
+     GFL_G3DSystemCreate(FALSE, 2, FALSE, 4, 0, stage->heapId, NULL);
+     GFL_BGSystemSet3DBGPriority(3);
+diff --git a/src/pokestar/pokestar_book_graphic.c b/src/pokestar/pokestar_book_graphic.c
+index c981a6b67c..1aa71c04d9 100644
+--- a/src/pokestar/pokestar_book_graphic.c
++++ b/src/pokestar/pokestar_book_graphic.c
+@@ -12,6 +12,20 @@
+ #include "pokestar/pokestar_book_graphic.h"
+ #include "system/ui/ui_gf_font.h"
+ #include "system/ui/ui_palette_anim.h"
++#if defined(SDK_PORT_3DS)
++#include "port_wide_layout.h"
++
++/* Pokestar Scenario Book puts Main on the upper screen. BG3 (NSCR 38, 512x512)
++ * has uniform interior columns (cols 2..27, x=16..224) on all visible rows;
++ * dock the binder spine left and page edge right while keeping BG1/BG2 centered. */
++static const short sPokestarBookWideMain[][8] = {
++    WIDE_MOVE(WIDE_BG(3), 0, 512, 0, 128, -32),
++    WIDE_MOVE(WIDE_BG(3), 0, 512, 128, 256, 32),
++    WIDE_COPY(WIDE_BG(3), 0, 512, 64, 128, 32),
++    WIDE_MOVE(WIDE_BG(0) | WIDE_BG(1) | WIDE_BG(2), 0, 256, 0, 256, 0),
++    WIDE_OBJS(0, 192, -128, 384, 0),
++};
++#endif
+ 
+ // The BGs and cell actors of Pokéstar Studios' scenario book, named after the ROM's
+ // "pkwd_book_graphic.c"
+@@ -124,6 +138,9 @@ PokestarBookGraphic *PokestarBookGraphic_Create(u32 layout, HeapID heapId) {
+     GFL_BGSystemDisableAllB();
+     GFL_TextRndInitColorIndexLUT();
+     PokestarBookBG_Init(&graphic->bg, heapId);
++#if defined(SDK_PORT_3DS)
++    WIDE_LAYOUT(WIDE_ENGINE_MAIN, sPokestarBookWideMain);
++#endif
+     PokestarBookCellActor_Init(&graphic->cellActor, &sPokestarBookVRAMConfig, heapId);
+     graphic->paletteFade = PaletteFade_Create(heapId);
+     graphic->vblankTask = GFL_VBlankTCBAdd(PokestarBookGraphic_VBlank, graphic, 0);
+@@ -133,6 +150,9 @@ PokestarBookGraphic *PokestarBookGraphic_Create(u32 layout, HeapID heapId) {
+ void PokestarBookGraphic_Free(PokestarBookGraphic *graphic) {
+     GFL_TCBRemove(graphic->vblankTask);
+     PokestarBookCellActor_Free(&graphic->cellActor);
++#if defined(SDK_PORT_3DS)
++    WIDE_LAYOUT_NONE(WIDE_ENGINE_MAIN);
++#endif
+     PokestarBookBG_Free(&graphic->bg);
+     PaletteFade_Free(graphic->paletteFade);
+     GFL_TextRndResetColorIndexLUT();
+diff --git a/src/pokestar/pokestar_briefing.c b/src/pokestar/pokestar_briefing.c
+index 2a6ad7bf00..1058c28f10 100644
+--- a/src/pokestar/pokestar_briefing.c
++++ b/src/pokestar/pokestar_briefing.c
+@@ -43,6 +43,23 @@
+ #include "system/ui/ui_word_set.h"
+ #include "text/system/pokewood_briefing_common.h"
+ #include "text/system/pokewood_cast_names.h"
++#if defined(SDK_PORT_3DS)
++#include "port_wide_layout.h"
++
++/* Pokestar Theater Briefing and Credits put Main on the upper screen (layout 1).
++ * BG0 renders the widened 3D set; BG1/BG2 (256x512) and BG3 (256x256) extend
++ * their uniform outer columns across the side margins while keeping text centered. */
++static const short sPokestarBriefingWideMain[][8] = {
++    WIDE_FILL(WIDE_BG(1) | WIDE_BG(2), 0, 512, -40, 16, 0),
++    WIDE_FILL(WIDE_BG(1) | WIDE_BG(2), 0, 512, 240, 296, 255),
++    WIDE_FILL(WIDE_BG(3), 0, 256, -32, 0, 0),
++    WIDE_FILL(WIDE_BG(3), 0, 256, 256, 288, 255),
++    WIDE_MOVE(WIDE_BG(1) | WIDE_BG(2), 0, 512, 0, 256, 0),
++    WIDE_MOVE(WIDE_BG(3), 0, 256, 0, 256, 0),
++    WIDE_OBJS(0, 192, -128, 384, 0),
++    WIDE_SHIFT3D(0),
++};
++#endif
+ 
+ // Pokéstar Studios' theater: the movie's set in 3D on the upper screen and the audience in its seats on the lower
+ // one. Before the battle it shows the briefing of the scene a line at a time; after it, the movie's credits scroll
+@@ -1325,6 +1342,9 @@ static void PokestarBriefingSystem_Update(PokestarBriefingSystem *system, HeapID
+ }
+ 
+ static void PokestarBriefingSystem_Free(PokestarBriefingSystem *system) {
++#if defined(SDK_PORT_3DS)
++    WIDE_LAYOUT_NONE(WIDE_ENGINE_MAIN);
++#endif
+     GFL_BGSystemSetDisplayLayout(1);
+     GFL_BGSystemEnableEngines();
+     GFL_TCBRemove(system->vblankTask);
+@@ -1352,6 +1372,9 @@ static void PokestarBriefingText_InitBG(PokestarBriefingText *text, s32 movie, H
+     text->font = GFL_FontCreate(ARCID_FONT, 0, 0, FALSE, heapId);
+     text->printQueue = PrintQueue_CreateDefault(heapId);
+     text->unk1B4 = 1;
++#if defined(SDK_PORT_3DS)
++    WIDE_LAYOUT(WIDE_ENGINE_MAIN, sPokestarBriefingWideMain);
++#endif
+ }
+ 
+ static void PokestarBriefingText_LoadCreditsBG(PokestarBriefingText *text, HeapID heapId, u32 layout) {
+diff --git a/src/pokestar/pokestar_count_graphic.c b/src/pokestar/pokestar_count_graphic.c
+index 5cad458bf7..0bbe4138a2 100644
+--- a/src/pokestar/pokestar_count_graphic.c
++++ b/src/pokestar/pokestar_count_graphic.c
+@@ -12,6 +12,22 @@
+ #include "pokestar/pokestar_count_graphic.h"
+ #include "system/ui/ui_gf_font.h"
+ #include "system/ui/ui_palette_anim.h"
++#if defined(SDK_PORT_3DS)
++#include "port_wide_layout.h"
++
++/* Pokestar Movie Opening puts Main on the upper screen. BG1 holds both the
++ * letterboxed studio-logo backdrop (NSCR 28) and the 13 movie title cards
++ * (NSCR 0x40..0x4d, all with uniform outer columns); BG3 holds the countdown
++ * film-grain backdrop (NSCR 20); BG2 (NSCR 21, 512x512) holds the wide
++ * countdown reel; and BG0 holds centered title/tagline text. */
++static const short sPokestarCountWideMain[][8] = {
++    WIDE_FILL(WIDE_BG(1) | WIDE_BG(3), 0, 256, -32, 0, 0),
++    WIDE_FILL(WIDE_BG(1) | WIDE_BG(3), 0, 256, 256, 288, 255),
++    WIDE_SHOW(WIDE_BG(2), 0, 512, 0, 256, 0),
++    WIDE_MOVE(WIDE_BG(0) | WIDE_BG(1) | WIDE_BG(3), 0, 256, 0, 256, 0),
++    WIDE_OBJS(0, 192, -128, 384, 0),
++};
++#endif
+ 
+ // The BGs, cell actors and palette fades of the Pokéstar Studios movie's opening, named after the ROM's
+ // "pkwd_count_graphic.c"
+@@ -124,6 +140,9 @@ PokestarCountGraphic *PokestarCountGraphic_Create(u32 layout, HeapID heapId) {
+     GFL_BGSystemDisableAllB();
+     GFL_TextRndInitColorIndexLUT();
+     PokestarCountBG_Init(&graphic->bg, heapId);
++#if defined(SDK_PORT_3DS)
++    WIDE_LAYOUT(WIDE_ENGINE_MAIN, sPokestarCountWideMain);
++#endif
+     PokestarCountCellActor_Init(&graphic->cellActor, &sPokestarCountVRAMConfig, heapId);
+     graphic->paletteFade = PaletteFade_Create(heapId);
+     graphic->vblankTask = GFL_VBlankTCBAdd(PokestarCountGraphic_VBlank, graphic, 0);
+@@ -133,6 +152,9 @@ PokestarCountGraphic *PokestarCountGraphic_Create(u32 layout, HeapID heapId) {
+ void PokestarCountGraphic_Free(PokestarCountGraphic *graphic) {
+     GFL_TCBRemove(graphic->vblankTask);
+     PokestarCountCellActor_Free(&graphic->cellActor);
++#if defined(SDK_PORT_3DS)
++    WIDE_LAYOUT_NONE(WIDE_ENGINE_MAIN);
++#endif
+     PokestarCountBG_Free(&graphic->bg);
+     PaletteFade_Free(graphic->paletteFade);
+     GFL_TextRndResetColorIndexLUT();
+diff --git a/src/pokestar/pokestar_record_monitor_graphic.c b/src/pokestar/pokestar_record_monitor_graphic.c
+index 179b2f0856..206f4e18ed 100644
+--- a/src/pokestar/pokestar_record_monitor_graphic.c
++++ b/src/pokestar/pokestar_record_monitor_graphic.c
+@@ -11,6 +11,20 @@
+ #include "nitro/gx.h"
+ #include "pokestar/pokestar_record_monitor_graphic.h"
+ #include "system/ui/ui_gf_font.h"
++#if defined(SDK_PORT_3DS)
++#include "port_wide_layout.h"
++
++/* Pokestar Record Monitor puts Main on the upper screen. BG3 (NSCR 35) has
++ * constant rows and BG1/BG2 (NSCR 33/34) have uniform solid backdrop edge
++ * columns (0/255) on all 24 rows around the centered star logo and card. */
++static const short sPokestarRecordMonitorWideMain[][8] = {
++    WIDE_SHOW(WIDE_BG(3), 0, 256, 0, 256, 0),
++    WIDE_FILL(WIDE_BG(1) | WIDE_BG(2), 0, 256, -32, 0, 0),
++    WIDE_FILL(WIDE_BG(1) | WIDE_BG(2), 0, 256, 256, 288, 255),
++    WIDE_MOVE(WIDE_BG(0) | WIDE_BG(1) | WIDE_BG(2), 0, 256, 0, 256, 0),
++    WIDE_OBJS(0, 192, -128, 384, 0),
++};
++#endif
+ 
+ // The BGs and cell actors of Pokéstar Studios' record monitor, named after the ROM's
+ // "pkwd_record_monitor_graphic.c"
+@@ -122,6 +136,9 @@ PokestarRecordMonitorGraphic *PokestarRecordMonitorGraphic_Create(u32 layout, He
+     GFL_BGSystemDisableAllB();
+     GFL_TextRndInitColorIndexLUT();
+     PokestarRecordMonitorBG_Init(&graphic->bg, heapId);
++#if defined(SDK_PORT_3DS)
++    WIDE_LAYOUT(WIDE_ENGINE_MAIN, sPokestarRecordMonitorWideMain);
++#endif
+     PokestarRecordMonitorCellActor_Init(&graphic->cellActor, &sPokestarRecordMonitorVRAMConfig, heapId);
+     graphic->vblankTask = GFL_VBlankTCBAdd(PokestarRecordMonitorGraphic_VBlank, graphic, 0);
+     return graphic;
+@@ -130,6 +147,9 @@ PokestarRecordMonitorGraphic *PokestarRecordMonitorGraphic_Create(u32 layout, He
+ void PokestarRecordMonitorGraphic_Free(PokestarRecordMonitorGraphic *graphic) {
+     GFL_TCBRemove(graphic->vblankTask);
+     PokestarRecordMonitorCellActor_Free(&graphic->cellActor);
++#if defined(SDK_PORT_3DS)
++    WIDE_LAYOUT_NONE(WIDE_ENGINE_MAIN);
++#endif
+     PokestarRecordMonitorBG_Free(&graphic->bg);
+     GFL_TextRndResetColorIndexLUT();
+     G2_BlendNone();
+diff --git a/src/pokestar/pokestar_select_screen_graphic.c b/src/pokestar/pokestar_select_screen_graphic.c
+index 374a4d6965..0dde133152 100644
+--- a/src/pokestar/pokestar_select_screen_graphic.c
++++ b/src/pokestar/pokestar_select_screen_graphic.c
+@@ -11,6 +11,19 @@
+ #include "nitro/gx.h"
+ #include "pokestar/pokestar_select_screen_graphic.h"
+ #include "system/ui/ui_gf_font.h"
++#if defined(SDK_PORT_3DS)
++#include "port_wide_layout.h"
++
++/* Pokestar Movie Select puts Sub on the upper screen (layout 0). Sub BG1 (BG5,
++ * NSCR 31) has uniform outer surround/marquee columns (0..15, 240..255) on all
++ * 24 rows; extend those outer columns while keeping the poster centered. */
++static const short sPokestarSelectScreenWideSub[][8] = {
++    WIDE_FILL(WIDE_BG(1), 0, 256, -32, 0, 0),
++    WIDE_FILL(WIDE_BG(1), 0, 256, 256, 288, 255),
++    WIDE_MOVE(WIDE_BG(0) | WIDE_BG(1) | WIDE_BG(2) | WIDE_BG(3), 0, 256, 0, 256, 0),
++    WIDE_OBJS(0, 192, -128, 384, 0),
++};
++#endif
+ 
+ // The BGs and cell actors of Pokéstar Studios' movie select screen, named after the ROM's
+ // "pkwd_selectscreen_graphic.c"
+@@ -119,6 +132,9 @@ PokestarSelectScreenGraphic *PokestarSelectScreenGraphic_Create(u32 layout, Heap
+     GFL_BGSystemDisableAllB();
+     GFL_TextRndInitColorIndexLUT();
+     PokestarSelectScreenBG_Init(&graphic->bg, heapId);
++#if defined(SDK_PORT_3DS)
++    WIDE_LAYOUT(WIDE_ENGINE_SUB, sPokestarSelectScreenWideSub);
++#endif
+     PokestarSelectScreenCellActor_Init(&graphic->cellActor, &sPokestarSelectScreenVRAMConfig, heapId);
+     graphic->vblankTask = GFL_VBlankTCBAdd(PokestarSelectScreenGraphic_VBlank, graphic, 0);
+     return graphic;
+@@ -127,6 +143,9 @@ PokestarSelectScreenGraphic *PokestarSelectScreenGraphic_Create(u32 layout, Heap
+ void PokestarSelectScreenGraphic_Free(PokestarSelectScreenGraphic *graphic) {
+     GFL_TCBRemove(graphic->vblankTask);
+     PokestarSelectScreenCellActor_Free(&graphic->cellActor);
++#if defined(SDK_PORT_3DS)
++    WIDE_LAYOUT_NONE(WIDE_ENGINE_SUB);
++#endif
+     PokestarSelectScreenBG_Free(&graphic->bg);
+     GFL_TextRndResetColorIndexLUT();
+     G2_BlendNone();
+diff --git a/src/tournament/battle_subway/battle_subway_records.c b/src/tournament/battle_subway/battle_subway_records.c
+index ee1449da95..fbfc4c1f5a 100644
+--- a/src/tournament/battle_subway/battle_subway_records.c
++++ b/src/tournament/battle_subway/battle_subway_records.c
+@@ -33,6 +33,21 @@
+ #include "system/ui/ui_word_set.h"
+ #include "text/system/battle_subway_records.h"
+ #include "tournament/battle_subway/battle_subway_records.h"
++#if defined(SDK_PORT_3DS)
++#include "port_wide_layout.h"
++
++/* Battle Subway Records puts Sub on the upper screen. Sub BG1 (BG5, NSCR 4)
++ * is horizontally uniform across cols 14..28 (x=112..232) on all 24 rows; dock
++ * the left bevel/tab/bullets left (-32), right bevel right (+32), fill the 64px
++ * interior from 112..176, and keep Sub BG0 (BG4) text aligned to the left tab. */
++static const short sBSubwayRecordsWideSub[][8] = {
++    WIDE_MOVE(WIDE_BG(1), 0, 256, 0, 120, -32),
++    WIDE_MOVE(WIDE_BG(1), 0, 256, 120, 256, 32),
++    WIDE_COPY(WIDE_BG(1), 0, 256, 112, 176, -24),
++    WIDE_MOVE(WIDE_BG(0), 0, 256, 0, 256, -32),
++    WIDE_OBJS(0, 192, -128, 384, 0),
++};
++#endif
+ 
+ // bsubway_records.c, a descriptive name: the Battle Subway's records screen, overlay 141. It lists the records that the
+ // Battle Subway's save holds, ten to a page on the main screen's frames, and shows the one under the cursor below
+@@ -381,10 +396,16 @@ static void BSubwayRecords_InitBG(BSubwayRecordsWork *work) {
+     GFL_BGSystemSetBGEnabled(6, FALSE);
+     GFL_BGSystemSetBGEnabled(7, FALSE);
+     GFL_BGSystemSetBGEnabled(3, FALSE);
++#if defined(SDK_PORT_3DS)
++    WIDE_LAYOUT(WIDE_ENGINE_SUB, sBSubwayRecordsWideSub);
++#endif
+ }
+ 
+ static void BSubwayRecords_FreeBG(BSubwayRecordsWork *work) {
+     u32 i;
++#if defined(SDK_PORT_3DS)
++    WIDE_LAYOUT_NONE(WIDE_ENGINE_SUB);
++#endif
+ 
+     for (i = 0; i < BG_COUNT; i++) {
+         GFL_BGSystemReleaseBG(sBSubwayRecordsBGs[i]);
+diff --git a/src/tournament/battle_subway/battle_subway_subway_map_graphic.c b/src/tournament/battle_subway/battle_subway_subway_map_graphic.c
+index 4138fce6e5..d0b0ab48eb 100644
+--- a/src/tournament/battle_subway/battle_subway_subway_map_graphic.c
++++ b/src/tournament/battle_subway/battle_subway_subway_map_graphic.c
+@@ -1,5 +1,16 @@
+ // The ROM names this file subway_map_graphic.c.
+ #include "types.h"
++#if defined(SDK_PORT_3DS)
++#include "port_wide_layout.h"
++static const short sSubwayMapWideMain[][8] = {
++    /* Main BG1/BG2 (256x512) extend outer frame columns across 320px; station map & 3D stay centered. */
++    WIDE_FILL(WIDE_BG(1) | WIDE_BG(2), 0, 512, -32, 0, 0),
++    WIDE_FILL(WIDE_BG(1) | WIDE_BG(2), 0, 512, 256, 288, 255),
++    WIDE_MOVE(WIDE_BG(1) | WIDE_BG(2), 0, 512, 0, 256, 0),
++    WIDE_OBJS(0, 192, -128, 384, 0),
++    WIDE_SHIFT3D(0),
++};
++#endif
+ #include "gfl/g3d/g3d_system.h"
+ #include "gfl/gfl_gf_standard.h"
+ #include "gfl/gfl_graphics.h"
+@@ -120,10 +131,16 @@ SubwayMapGraphic *SubwayMapGraphic_Create(u32 layout, HeapID heapId) {
+     SubwayMapCellActor_Init(&graphic->cellActor, &sSubwayMapVRAMConfig, heapId);
+     SubwayMapG3dSystem_Init(&graphic->g3d, heapId);
+     graphic->vblankTask = GFL_VBlankTCBAdd(SubwayMapGraphic_VBlank, graphic, 0);
++#if defined(SDK_PORT_3DS)
++    WIDE_LAYOUT(WIDE_ENGINE_MAIN, sSubwayMapWideMain);
++#endif
+     return graphic;
+ }
+ 
+ void SubwayMapGraphic_Free(SubwayMapGraphic *graphic) {
++#if defined(SDK_PORT_3DS)
++    WIDE_LAYOUT_NONE(WIDE_ENGINE_MAIN);
++#endif
+     GFL_TCBRemove(graphic->vblankTask);
+     SubwayMapG3dSystem_Free(&graphic->g3d);
+     SubwayMapCellActor_Free(&graphic->cellActor);
+diff --git a/src/tournament/battle_subway/battle_subway_wifi_battle_subway_graphic.c b/src/tournament/battle_subway/battle_subway_wifi_battle_subway_graphic.c
+index 65ee0ca9b5..dc6f9c1492 100644
+--- a/src/tournament/battle_subway/battle_subway_wifi_battle_subway_graphic.c
++++ b/src/tournament/battle_subway/battle_subway_wifi_battle_subway_graphic.c
+@@ -10,6 +10,20 @@
+ #include "nitro/gx.h"
+ #include "system/ui/ui_gf_font.h"
+ #include "tournament/battle_subway/battle_subway_wifi_battle_subway_graphic.h"
++#if defined(SDK_PORT_3DS)
++#include "port_wide_layout.h"
++
++/* Wi-Fi Battle Subway uses the shared ARCID_PDWACC backdrop on Main upper screen.
++ * BG0 scrolls across 512px, BG3 docks left with right margin fill (col 255),
++ * and BG1/BG2 remain centered. */
++static const short sWifiBSubwayWideMain[][8] = {
++    WIDE_SHOW(WIDE_BG(0), 0, 256, 0, 256, 0),
++    WIDE_MOVE(WIDE_BG(1) | WIDE_BG(2), 0, 256, 0, 256, 0),
++    WIDE_MOVE(WIDE_BG(3), 0, 256, 0, 256, -32),
++    WIDE_FILL(WIDE_BG(3), 0, 256, 224, 288, 255),
++    WIDE_OBJS(0, 192, -128, 384, 0),
++};
++#endif
+ 
+ // The BGs of the Wi-Fi Battle Subway's screen, named after the ROM's "wifi_bsubway_graphic.c". It is the graphic
+ // template of pkwd_selectscreen_graphic.c without the cell actors
+@@ -107,12 +121,18 @@ WifiBSubwayGraphic *WifiBSubwayGraphic_Create(u32 layout, HeapID heapId) {
+     GFL_BGSystemDisableAllB();
+     GFL_TextRndInitColorIndexLUT();
+     WifiBSubwayBG_Init(&graphic->bg, heapId);
++#if defined(SDK_PORT_3DS)
++    WIDE_LAYOUT(WIDE_ENGINE_MAIN, sWifiBSubwayWideMain);
++#endif
+     graphic->vblankTask = GFL_VBlankTCBAdd(WifiBSubwayGraphic_VBlank, graphic, 0);
+     return graphic;
+ }
+ 
+ void WifiBSubwayGraphic_Free(WifiBSubwayGraphic *graphic) {
+     GFL_TCBRemove(graphic->vblankTask);
++#if defined(SDK_PORT_3DS)
++    WIDE_LAYOUT_NONE(WIDE_ENGINE_MAIN);
++#endif
+     WifiBSubwayBG_Free(&graphic->bg);
+     GFL_TextRndResetColorIndexLUT();
+     G2_BlendNone();
+diff --git a/src/tournament/world_tournament/world_tournament_download_graphic.c b/src/tournament/world_tournament/world_tournament_download_graphic.c
+index 97fd22586e..3bd035debd 100644
+--- a/src/tournament/world_tournament/world_tournament_download_graphic.c
++++ b/src/tournament/world_tournament/world_tournament_download_graphic.c
+@@ -10,6 +10,18 @@
+ #include "nitro/gx.h"
+ #include "system/ui/ui_gf_font.h"
+ #include "tournament/world_tournament/world_tournament_download_graphic.h"
++#if defined(SDK_PORT_3DS)
++#include "port_wide_layout.h"
++
++/* PWT Downloaded Tournaments puts Sub on the upper screen. Sub BG3 (BG7) is
++ * the periodic wave-diamond backdrop across the full wide canvas while
++ * BG0/BG1/BG2 cards and text stay centered. */
++static const short sWorldTournamentDownloadWideSub[][8] = {
++    WIDE_SHOW(WIDE_BG(3), 0, 256, 0, 256, 0),
++    WIDE_MOVE(WIDE_BG(0) | WIDE_BG(1) | WIDE_BG(2), 0, 256, 0, 256, 0),
++    WIDE_OBJS(0, 192, -128, 384, 0),
++};
++#endif
+ 
+ // The BGs and cell actors of the Pokémon World Tournament's downloaded tournaments, named after the ROM's
+ // "t_download_graphic.c". The names are ours
+@@ -120,6 +132,9 @@ WorldTournamentDownloadGraphic *WorldTournamentDownloadGraphic_Create(u32 layout
+     GFL_BGSystemDisableAllB();
+     GFL_TextRndInitColorIndexLUT();
+     WorldTournamentDownloadGraphic_BGInit(&graphic->bg, heapId);
++#if defined(SDK_PORT_3DS)
++    WIDE_LAYOUT(WIDE_ENGINE_SUB, sWorldTournamentDownloadWideSub);
++#endif
+     WorldTournamentDownloadGraphic_CellActorInit(&graphic->cellActor, &sWorldTournamentDownloadVRAMConfig, heapId);
+     graphic->vblankTask = GFL_VBlankTCBAdd(WorldTournamentDownloadGraphic_VBlank, graphic, 0);
+     return graphic;
+@@ -128,6 +143,9 @@ WorldTournamentDownloadGraphic *WorldTournamentDownloadGraphic_Create(u32 layout
+ void WorldTournamentDownloadGraphic_Delete(WorldTournamentDownloadGraphic *graphic) {
+     GFL_TCBRemove(graphic->vblankTask);
+     WorldTournamentDownloadGraphic_CellActorExit(&graphic->cellActor);
++#if defined(SDK_PORT_3DS)
++    WIDE_LAYOUT_NONE(WIDE_ENGINE_SUB);
++#endif
+     WorldTournamentDownloadGraphic_BGExit(&graphic->bg);
+     GFL_TextRndResetColorIndexLUT();
+     G2_BlendNone();
+diff --git a/src/tournament/world_tournament/world_tournament_download_net_graphic.c b/src/tournament/world_tournament/world_tournament_download_net_graphic.c
+index 8c2aa78a43..dbaa2547b6 100644
+--- a/src/tournament/world_tournament/world_tournament_download_net_graphic.c
++++ b/src/tournament/world_tournament/world_tournament_download_net_graphic.c
+@@ -11,6 +11,20 @@
+ #include "nitro/gx.h"
+ #include "system/ui/ui_gf_font.h"
+ #include "tournament/world_tournament/world_tournament_download_net_graphic.h"
++#if defined(SDK_PORT_3DS)
++#include "port_wide_layout.h"
++
++/* PWT Download Net uses the shared ARCID_PDWACC backdrop on Main upper screen.
++ * BG0 scrolls across 512px, BG3 docks left with right margin fill (col 255),
++ * and BG1/BG2 remain centered. */
++static const short sWorldTournamentDownloadNetWideMain[][8] = {
++    WIDE_SHOW(WIDE_BG(0), 0, 256, 0, 256, 0),
++    WIDE_MOVE(WIDE_BG(1) | WIDE_BG(2), 0, 256, 0, 256, 0),
++    WIDE_MOVE(WIDE_BG(3), 0, 256, 0, 256, -32),
++    WIDE_FILL(WIDE_BG(3), 0, 256, 224, 288, 255),
++    WIDE_OBJS(0, 192, -128, 384, 0),
++};
++#endif
+ 
+ // The tournament download's BGs and cell actor system. The name is the ROM's string, from GFL_HeapAllocate's call.
+ // Function names are ours
+@@ -126,6 +140,9 @@ WorldTournamentDownloadNetGraphic *WorldTournamentDownloadNetGraphic_Create(u32
+     GFL_BGSystemDisableAllB();
+     GFL_TextRndInitColorIndexLUT();
+     WorldTournamentDownloadNetBG_Init(&graphic->bg, heapId);
++#if defined(SDK_PORT_3DS)
++    WIDE_LAYOUT(WIDE_ENGINE_MAIN, sWorldTournamentDownloadNetWideMain);
++#endif
+     WorldTournamentDownloadNetCellActor_Init(&graphic->cellActor, &sWorldTournamentDownloadNetVRAMConfig, heapId);
+     graphic->vblankTask = GFL_VBlankTCBAdd(WorldTournamentDownloadNetGraphic_VBlank, graphic, 0);
+     return graphic;
+@@ -134,6 +151,9 @@ WorldTournamentDownloadNetGraphic *WorldTournamentDownloadNetGraphic_Create(u32
+ void WorldTournamentDownloadNetGraphic_Free(WorldTournamentDownloadNetGraphic *graphic) {
+     GFL_TCBRemove(graphic->vblankTask);
+     WorldTournamentDownloadNetCellActor_Free(&graphic->cellActor);
++#if defined(SDK_PORT_3DS)
++    WIDE_LAYOUT_NONE(WIDE_ENGINE_MAIN);
++#endif
+     WorldTournamentDownloadNetBG_Free(&graphic->bg);
+     GFL_TextRndResetColorIndexLUT();
+     G2_BlendNone();
+diff --git a/src/tournament/world_tournament/world_tournament_list_graphic.c b/src/tournament/world_tournament/world_tournament_list_graphic.c
+index 2b4fa11977..9d1774f0c1 100644
+--- a/src/tournament/world_tournament/world_tournament_list_graphic.c
++++ b/src/tournament/world_tournament/world_tournament_list_graphic.c
+@@ -11,6 +11,19 @@
+ #include "nitro/gx.h"
+ #include "system/ui/ui_gf_font.h"
+ #include "tournament/world_tournament/world_tournament_list_graphic.h"
++#if defined(SDK_PORT_3DS)
++#include "port_wide_layout.h"
++
++/* PWT Tournament List puts Main on the upper screen. BG3 (NSCR 9) is a 32px
++ * periodic wave-diamond backdrop with a uniform dark footer; BG2 (NSCR 10)
++ * holds the centered tournament bracket and BG0/BG1 hold centered text. */
++static const short sWorldTournamentListWideMain[][8] = {
++    WIDE_SHOW(WIDE_BG(3), 0, 256, 0, 256, 0),
++    WIDE_MOVE(WIDE_BG(0) | WIDE_BG(1) | WIDE_BG(2), 0, 256, 0, 256, 0),
++    WIDE_OBJS(0, 192, -128, 384, 0),
++    WIDE_SHIFT3D(0),
++};
++#endif
+ 
+ // The BGs and cell actors of the Pokémon World Tournament's list of Trainers, named after the ROM's
+ // "wbt_list_graphic.c"
+@@ -120,6 +133,9 @@ WorldTournamentListGraphic *WorldTournamentListGraphic_Create(u32 layout, HeapID
+     GFL_BGSystemDisableAllB();
+     GFL_TextRndInitColorIndexLUT();
+     WorldTournamentListBG_Init(&graphic->bg, heapId);
++#if defined(SDK_PORT_3DS)
++    WIDE_LAYOUT(WIDE_ENGINE_MAIN, sWorldTournamentListWideMain);
++#endif
+     WorldTournamentListCellActor_Init(&graphic->cellActor, &sWorldTournamentListVRAMConfig, heapId);
+     graphic->vblankTask = GFL_VBlankTCBAdd(WorldTournamentListGraphic_VBlank, graphic, 0);
+     return graphic;
+@@ -128,6 +144,9 @@ WorldTournamentListGraphic *WorldTournamentListGraphic_Create(u32 layout, HeapID
+ void WorldTournamentListGraphic_Free(WorldTournamentListGraphic *graphic) {
+     GFL_TCBRemove(graphic->vblankTask);
+     WorldTournamentListCellActor_Free(&graphic->cellActor);
++#if defined(SDK_PORT_3DS)
++    WIDE_LAYOUT_NONE(WIDE_ENGINE_MAIN);
++#endif
+     WorldTournamentListBG_Free(&graphic->bg);
+     GFL_TextRndResetColorIndexLUT();
+     G2_BlendNone();
+diff --git a/src/tournament/world_tournament/world_tournament_win_record_graphic.c b/src/tournament/world_tournament/world_tournament_win_record_graphic.c
+index 36dc0aa73c..30810ee129 100644
+--- a/src/tournament/world_tournament/world_tournament_win_record_graphic.c
++++ b/src/tournament/world_tournament/world_tournament_win_record_graphic.c
+@@ -10,6 +10,18 @@
+ #include "nitro/gx.h"
+ #include "system/ui/ui_gf_font.h"
+ #include "tournament/world_tournament/world_tournament_win_record_graphic.h"
++#if defined(SDK_PORT_3DS)
++#include "port_wide_layout.h"
++
++/* PWT Win Record puts Sub on the upper screen (layout 0). Sub BG3 (BG7,
++ * NSCR 10) is a 32px-periodic dark-green wave-diamond backdrop; Sub BG2/BG1/BG0
++ * hold the centered metallic frame, PWT crest, and text. */
++static const short sWinRecordWideSub[][8] = {
++    WIDE_SHOW(WIDE_BG(3), 0, 256, 0, 256, 0),
++    WIDE_MOVE(WIDE_BG(0) | WIDE_BG(1) | WIDE_BG(2), 0, 256, 0, 256, 0),
++    WIDE_OBJS(0, 192, -128, 384, 0),
++};
++#endif
+ 
+ // The BGs and cell actors of the Pokémon World Tournament's win record, named after the ROM's "win_record_graphic.c".
+ // The names are ours
+@@ -119,6 +131,9 @@ WinRecordGraphic *WinRecordGraphic_Create(u32 layout, HeapID heapId) {
+     GFL_BGSystemDisableAllB();
+     GFL_TextRndInitColorIndexLUT();
+     WinRecordGraphic_BGInit(&graphic->bg, heapId);
++#if defined(SDK_PORT_3DS)
++    WIDE_LAYOUT(WIDE_ENGINE_SUB, sWinRecordWideSub);
++#endif
+     WinRecordGraphic_CellActorInit(&graphic->cellActor, &sWinRecordVRAMConfig, heapId);
+     graphic->vblankTask = GFL_VBlankTCBAdd(WinRecordGraphic_VBlank, graphic, 0);
+     return graphic;
+@@ -127,6 +142,9 @@ WinRecordGraphic *WinRecordGraphic_Create(u32 layout, HeapID heapId) {
+ void WinRecordGraphic_Delete(WinRecordGraphic *graphic) {
+     GFL_TCBRemove(graphic->vblankTask);
+     WinRecordGraphic_CellActorExit(&graphic->cellActor);
++#if defined(SDK_PORT_3DS)
++    WIDE_LAYOUT_NONE(WIDE_ENGINE_SUB);
++#endif
+     WinRecordGraphic_BGExit(&graphic->bg);
+     GFL_TextRndResetColorIndexLUT();
+     G2_BlendNone();

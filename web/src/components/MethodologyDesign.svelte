@@ -2,7 +2,7 @@
   import { GYM_BADGES } from '$lib/assets';
   import { Button } from '$lib/components/ui/button';
   import Asset from './MethodologyAsset.svelte';
-  import data from '../../../research/methodology_snapshot.json';
+  import data from '../../../research/snapshots/methodology_snapshot.json';
   const leaders = GYM_BADGES.filter((badge) => badge.region === 'Unova');
   const seasons = ['Spring', 'Summer', 'Autumn', 'Winter'];
   const names = ['HP', 'Attack', 'Defense', 'Sp. Atk', 'Sp. Def', 'Speed'];

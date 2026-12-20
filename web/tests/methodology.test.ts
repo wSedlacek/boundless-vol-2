@@ -108,7 +108,7 @@ const readReduxJson = (name: string) =>
 
 test('the testing section covers each registered balance check and links its evidence', async () => {
   const { audits, doctrine } = await import('../src/lib/methodology-testing');
-  const registry = readRepoFile('tools/redux_balance.py').match(/^LAWS = \(([^)]+)\)/m)?.[1];
+  const registry = readRepoFile('tools/redux/redux_balance.py').match(/^LAWS = \(([^)]+)\)/m)?.[1];
   const rows = audits.flatMap((group) => group.rows);
   expect(rows.map(([id]) => id)).toEqual(registry?.match(/[\w-]+/g) ?? []);
   for (const law of laws) {
@@ -128,7 +128,7 @@ test('the testing section covers each registered balance check and links its evi
 });
 
 test('comparison matrices keep route and milestone samples separate', async () => {
-  const { default: charts } = await import('../../research/methodology_snapshot.json');
+  const { default: charts } = await import('../../research/snapshots/methodology_snapshot.json');
   const ids = new Set(
     readReduxJson('curriculum').milestones.map((m: { trainer_ids: { Normal: number } }) => m.trainer_ids.Normal),
   );

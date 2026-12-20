@@ -47,7 +47,7 @@ from pathlib import Path
 
 GUIDE_DIR = Path(__file__).resolve().parent
 REPO = GUIDE_DIR.parent.parent
-OUT_SNAPSHOT = REPO / 'docs' / 'redux' / 'guide_assets.zip'
+OUT_SNAPSHOT = REPO / 'data' / 'guide' / 'guide_assets.zip'
 ASSETS_DIR = REPO / 'build' / 'guide_assets'
 MAPS_DIR = ASSETS_DIR / 'maps'
 MAPS_OPT_DIR = ASSETS_DIR / 'maps_opt'
@@ -62,11 +62,11 @@ import ndspy.lz10
 import ndspy.narc
 import ndspy.rom
 
-from research.ingest_nds_roms import TYPES
-from tools.redux_matchups import TYPE_EFFECTIVENESS as _TYPE_EFF_MAP
-from tools.build_patch import extract_autoloads
+from research.scripts.ingest_nds_roms import TYPES
+from tools.redux.redux_matchups import TYPE_EFFECTIVENESS as _TYPE_EFF_MAP
+from tools.nds.build_patch import extract_autoloads
 from tools.guide.mart_directory import ROM_MART_DIRECTORY
-from tools.redux_lib import (
+from tools.redux.redux_lib import (
     BASE_ENHANCED_ROM,
     BB2_DEX_FORM_RUNS,
     BB2Lookup,
@@ -1527,7 +1527,7 @@ def aggregate_pool(method_name: str, slots: list[dict]) -> list[tuple[str, int, 
 
 def main() -> None:
     print('[1/6] Loading compiled ROMs & archives...')
-    rom_rx = ndspy.rom.NintendoDSRom.fromFile(str(REPO / 'build' / 'bb2_enhanced_redux.nds'))
+    rom_rx = ndspy.rom.NintendoDSRom.fromFile(str(REPO / 'build' / 'nds' / 'bb2_enhanced_redux.nds'))
     rom_base = ndspy.rom.NintendoDSRom.fromFile(str(REPO / BASE_ENHANCED_ROM))
     lut = BB2Lookup(rom_rx)
     sid_to_nat, _ = build_sid_nat_dex_maps(lut, REPO)
@@ -2250,7 +2250,7 @@ def main() -> None:
             'is_mega': is_mega_form, 'is_shiny': is_shiny_b, 'bst': sum(bases),
             'tr3': tr3_packs,
         }
-    from tools.redux_preparation import battles, ceilings
+    from tools.redux.redux_preparation import battles, ceilings
     curr_by_tid = {}
     for m in curr_cfg:
         for _, opponents in battles(m):
@@ -12654,7 +12654,7 @@ def main() -> None:
         raise RuntimeError(f'Raw form-number labels found in Encounter cards ({len(_bad_enc_forms)}): {_bad_enc_forms[:10]}')
 
     # Standardize ALL ROM 10-char/12-char truncated display names & raw Trainer glyphs across rendered HTML
-    from tools.redux_lib import ROM_TRUNCATED_FULL_NAMES as _ROM_FULL_NAMES
+    from tools.redux.redux_lib import ROM_TRUNCATED_FULL_NAMES as _ROM_FULL_NAMES
     _sp_re = re.compile(r'\b(' + '|'.join(re.escape(k) for k in _ROM_FULL_NAMES) + r')\b', re.IGNORECASE)
     def _clean_rom_names(html_str: str) -> str:
         _parts = re.split(r'(data:image/[^"\')\s]+)', html_str)
@@ -12669,7 +12669,7 @@ def main() -> None:
     view_guide_inner = _clean_rom_names(view_guide_inner)
     view_ref_inner = _clean_rom_names(view_ref_inner)
 
-    # Export directly into the Svelte 5 project (`web/`) & compact ROM snapshot (`docs/redux/guide_assets.zip`)
+    # Export directly into the Svelte 5 project (`web/`) & compact ROM snapshot (`data/guide/guide_assets.zip`)
     maps_meta_dict = {
         str(m['zid']): {
             't': m['title'],
@@ -12734,7 +12734,7 @@ def main() -> None:
     export_web_data.export_from_builder(
         web_payload,
         snapshot_zip=OUT_SNAPSHOT,
-        rom_ani_path=REPO / 'docs' / 'redux' / 'rom_ani.bin',
+        rom_ani_path=REPO / 'data' / 'guide' / 'rom_ani.bin',
         web_dir=REPO / 'web',
     )
 

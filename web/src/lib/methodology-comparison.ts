@@ -1,4 +1,4 @@
-import data from '../../../research/methodology_snapshot.json';
+import data from '../../../research/snapshots/methodology_snapshot.json';
 import { required } from './required';
 
 // The published milestone table omits the Normal suffix for single-mode studies.

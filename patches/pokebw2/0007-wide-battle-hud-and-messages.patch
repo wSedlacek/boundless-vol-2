@@ -1,0 +1,896 @@
+diff --git a/include/battle/view/view_core.h b/include/battle/view/view_core.h
+index 45e02d168e..b75ffb7e60 100644
+--- a/include/battle/view/view_core.h
++++ b/include/battle/view/view_core.h
+@@ -91,6 +91,9 @@ BattleViewUpperScreen *BattleViewUpperScreen_Create(BattleViewCore *core, Battle
+ void BattleViewUpperScreen_Setup(BattleViewUpperScreen *upperScreen);
+ void BattleViewUpperScreen_Delete(BattleViewUpperScreen *upperScreen);
+ void BattleViewUpperScreen_RestoreBG3(const BattleViewUpperScreen *upperScreen);
++#if defined(SDK_PORT_3DS)
++void BattleViewUpperScreen_SetMoveBgWide(int mode);
++#endif
+ void BattleViewUpperScreen_StartEncounter(BattleViewUpperScreen *upperScreen, BOOL recordPlay);
+ BOOL BattleViewUpperScreen_WaitEncounter(BattleViewUpperScreen *upperScreen);
+ void BattleViewUpperScreen_PrintMessageAtOnce(BattleViewUpperScreen *upperScreen, const StringBuf *stringBuffer);
+diff --git a/src/battle/ai/ai_trainer_ai.c b/src/battle/ai/ai_trainer_ai.c
+index a67b31e995..0493166bc4 100644
+--- a/src/battle/ai/ai_trainer_ai.c
++++ b/src/battle/ai/ai_trainer_ai.c
+@@ -1007,7 +1007,13 @@ void CheckMove(VM *vm, TrainerAIContext *work, u32 op) {
+ // The list is 32-bit values, stored as 16-bit halves, and ends with 0xffffffff
+ BOOL AIIfResultInList(VM *vm, void *data) {
+     TrainerAIContext *work = data;
++#if defined(SDK_PORT_3DS)
++    /* VM_Read32 advances pc; the displacement is relative to that updated pc. */
++    s32 listOffset = (s32)VM_Read32(vm);
++    const u16 *list = (const u16 *)(vm->pc + listOffset);
++#else
+     const u16 *list = (const u16 *)(vm->pc + (s32)VM_Read32(vm));
++#endif
+     s32 offset = VM_Read32(vm);
+     s32 i = 0;
+     u32 value;
+@@ -1025,7 +1031,13 @@ BOOL AIIfResultInList(VM *vm, void *data) {
+ 
+ BOOL AIIfResultNotInList(VM *vm, void *data) {
+     TrainerAIContext *work = data;
++#if defined(SDK_PORT_3DS)
++    /* VM_Read32 advances pc; the displacement is relative to that updated pc. */
++    s32 listOffset = (s32)VM_Read32(vm);
++    const u16 *list = (const u16 *)(vm->pc + listOffset);
++#else
+     const u16 *list = (const u16 *)(vm->pc + (s32)VM_Read32(vm));
++#endif
+     s32 offset = VM_Read32(vm);
+     s32 i = 0;
+     u32 value;
+@@ -2086,7 +2098,13 @@ BOOL AIJumpByMoveEffect(VM *vm, void *data) {
+     TrainerAIContext *work = data;
+     u32 mode = VM_Read32(vm);
+     s32 max = VM_Read32(vm);
++#if defined(SDK_PORT_3DS)
++    /* VM_Read32 advances pc; the displacement is relative to that updated pc. */
++    s32 tableOffset = (s32)VM_Read32(vm);
++    const u16 *table = (const u16 *)(vm->pc + tableOffset);
++#else
+     const u16 *table = (const u16 *)(vm->pc + (s32)VM_Read32(vm));
++#endif
+     int index;
+     BOOL end = FALSE;
+ 
+diff --git a/src/battle/battle_main.c b/src/battle/battle_main.c
+index 376dd6b52d..1b33caf839 100644
+--- a/src/battle/battle_main.c
++++ b/src/battle/battle_main.c
+@@ -2,6 +2,9 @@
+ // Function names from swan (https://github.com/ds-pokemon-hacking/swan, GPL-3.0)
+ 
+ #include "types.h"
++#if defined(SDK_PORT_3DS)
++#include "nitro_port_options.h"
++#endif
+ #include "battle/battle_field.h"
+ #include "battle/battle_main.h"
+ #include "battle/battle_overlay.h"
+@@ -180,6 +183,10 @@ BOOL BattleMain_ProcInit(GameProc *proc, u32 *state, void *param, void *work) {
+ 
+     switch (*state) {
+     case BATTLE_MAIN_INIT_SEQUENCE_INIT:
++#if defined(SDK_PORT_3DS)
++        /* Battle choices and their child screens retain original pacing. */
++        NitroPort_SpeedHold(2u, 1);
++#endif
+         GFL_HeapCreateChild(HEAPID_USER, HEAPID_BATTLE, 0x20000);
+         GFL_HeapCreateChild(HEAPID_USER, 0x14, 0x8000);
+         GFL_HeapCreateChild(HEAPID_USER, 0x13, 0xac500);
+@@ -412,6 +419,9 @@ BOOL BattleMain_ProcExit(GameProc *proc, u32 *state, void *param, void *work) {
+         GFL_HeapDelete(0x14);
+         GFL_HeapDelete(HEAPID_BATTLE);
+         BattleOverlay_UnloadDev();
++#if defined(SDK_PORT_3DS)
++        NitroPort_SpeedHold(2u, 0);
++#endif
+         return TRUE;
+     }
+     return FALSE;
+diff --git a/src/battle/view/view_cell_actor.c b/src/battle/view/view_cell_actor.c
+index f69d60f36c..fd1de4fff8 100644
+--- a/src/battle/view/view_cell_actor.c
++++ b/src/battle/view/view_cell_actor.c
+@@ -19,6 +19,9 @@
+ #include "nitro/fx.h"
+ #include "system/ui/ui_palette_anim.h"
+ #include "system/ui/ui_print_system.h"
++#if defined(SDK_PORT_3DS)
++#include "nitro_port_wide.h"
++#endif
+ 
+ // An actor with the resources it was created from
+ typedef struct {
+@@ -37,6 +40,9 @@ struct BattleViewCellActor {
+     // cell per turn and its right end
+     BattleViewCellActorEntry gauge[22];
+     BattleViewCellActorEntry popup[2]; // 0x198  the popup and the message drawn into the gauge's characters
++#if defined(SDK_PORT_3DS)
++    CellActor *popupWide[2];
++#endif
+     u32 moveFlags;                     // 0x1b8  bit n: entries[n] moves, bit 31: the popup shows
+     u32 scaleFlags;                    // 0x1bc  bit n: entries[n] scales
+     u32 studioMode;                    // 0x1c0  BTL_STUDIO_MODE_*: a film has the gauge, a playback no effect actors
+@@ -85,7 +91,11 @@ BattleViewCellActor *BattleViewCellActor_Create(TCBManager *tcbManager, HeapID h
+     work->tcbManager = tcbManager;
+     work->heapId = heapId;
+     work->studioMode = studioMode;
++#if defined(SDK_PORT_3DS)
++    work->unit = CellActorUnit_Create(29, 0, heapId);
++#else
+     work->unit = CellActorUnit_Create(25, 0, heapId);
++#endif
+     BattleViewCellActor_InitGauge(work);
+     return work;
+ }
+@@ -198,6 +208,30 @@ static void BattleViewCellActor_InitGauge(BattleViewCellActor *work) {
+     CellActor_SetVisible(work->popup[0].actor, FALSE);
+     CellActor_SetSequence(work->popup[0].actor, 20);
+     CellActor_SetPriority(work->popup[0].actor, 1);
++#if defined(SDK_PORT_3DS)
++    /* The filming scene-banner bar is a 256px-wide solid-black affine cell.
++     * Overlap left/right copies shifted by +/-extra so both the banner and
++     * its expanding/collapsing horizontal line span the full 320px canvas. */
++    {
++        int extra = NitroPort_WideScreenExtra();
++
++        if (extra > 0) {
++            for (i = 0; i < 2; i++) {
++                CellActorSetupEx wideSetup = setupEx;
++
++                wideSetup.base.x = 128 + (i == 0 ? -extra : extra);
++                work->popupWide[i] =
++                    CellActor_CreateEx(work->unit, work->gauge[0].chars, work->gauge[0].palette,
++                                       work->gauge[0].cellAnims, &wideSetup, CELL_ACTOR_SURFACE_MAIN,
++                                       work->heapId);
++                CellActor_SetAutoAnim(work->popupWide[i], TRUE);
++                CellActor_SetVisible(work->popupWide[i], FALSE);
++                CellActor_SetSequence(work->popupWide[i], 20);
++                CellActor_SetPriority(work->popupWide[i], 1);
++            }
++        }
++    }
++#endif
+ 
+     setup.x = 128;
+     setup.y = 96;
+@@ -253,6 +287,14 @@ static void BattleViewCellActor_ExitGauge(BattleViewCellActor *work) {
+             CellActor_Delete(work->popup[i].actor);
+             work->popup[i].actor = NULL;
+         }
++#if defined(SDK_PORT_3DS)
++        for (i = 0; i < 2; i++) {
++            if (work->popupWide[i] != NULL) {
++                CellActor_Delete(work->popupWide[i]);
++                work->popupWide[i] = NULL;
++            }
++        }
++#endif
+         for (i = 0; i < 22; i++) {
+             CellActor_Delete(work->gauge[i].actor);
+             work->gauge[i].actor = NULL;
+@@ -427,6 +469,14 @@ static void BattleViewCellActor_PopupTask(TCB *tcb, void *data) {
+     case POPUP_SEQUENCE_HIDE:
+         CellActor_SetVisible(task->work->popup[0].actor, FALSE);
+         CellActor_SetVisible(task->work->popup[1].actor, FALSE);
++#if defined(SDK_PORT_3DS)
++        if (task->work->popupWide[0] != NULL) {
++            CellActor_SetVisible(task->work->popupWide[0], FALSE);
++        }
++        if (task->work->popupWide[1] != NULL) {
++            CellActor_SetVisible(task->work->popupWide[1], FALSE);
++        }
++#endif
+         task->move.count++;
+         break;
+     case POPUP_SEQUENCE_REMOVE:
+@@ -461,6 +511,16 @@ static void BattleViewCellActor_StartPopupTask(BattleViewCellActor *work, int nu
+ void BattleViewCellActor_ShowPopup(BattleViewCellActor *work, int number, Font *font) {
+     CellActor_SetVisible(work->popup[0].actor, TRUE);
+     CellActor_RestartAnim(work->popup[0].actor);
++#if defined(SDK_PORT_3DS)
++    if (work->popupWide[0] != NULL) {
++        CellActor_SetVisible(work->popupWide[0], TRUE);
++        CellActor_RestartAnim(work->popupWide[0]);
++    }
++    if (work->popupWide[1] != NULL) {
++        CellActor_SetVisible(work->popupWide[1], TRUE);
++        CellActor_RestartAnim(work->popupWide[1]);
++    }
++#endif
+     CellActor_SetVisible(work->popup[1].actor, TRUE);
+     CellActor_RestartAnim(work->popup[1].actor);
+     BattleViewCellActor_PrintPopupMessage(work, number, font);
+diff --git a/src/battle/view/view_gauge.c b/src/battle/view/view_gauge.c
+index 2a7d2ed284..ba8a267263 100644
+--- a/src/battle/view/view_gauge.c
++++ b/src/battle/view/view_gauge.c
+@@ -35,6 +35,9 @@
+ #include "system/ui/ui_palette_anim.h"
+ #include "system/ui/ui_print_system.h"
+ #include "system/ui/ui_string_tool.h"
++#if defined(SDK_PORT_3DS)
++#include "nitro_port_wide.h"
++#endif
+ 
+ // A gauge's animated value before its first step
+ #define GAUGE_ANIM_START ((s32)0x80000000)
+@@ -711,6 +714,17 @@ void BattleViewGauge_SetPosition(BattleViewGauge *gauge, int index, const CellAc
+         x += offset->x;
+         y += offset->y;
+     }
++#if defined(SDK_PORT_3DS)
++    /* Remaster upper canvas is wider than 256. Even indices are the
++     * player's side (right edge); odd indices are the foe's (left). */
++    {
++        int extra = NitroPort_WideScreenExtra();
++
++        if (extra > 0) {
++            x += (index & 1) ? -extra : extra;
++        }
++    }
++#endif
+     pos.x = x;
+     pos.y = y;
+     if (gauge->entries[index].nameActor != NULL) {
+diff --git a/src/battle/view/view_input.c b/src/battle/view/view_input.c
+index 56f496fcc6..951e4e6c6d 100644
+--- a/src/battle/view/view_input.c
++++ b/src/battle/view/view_input.c
+@@ -48,6 +48,31 @@
+ #include "system/ui/ui_palette_anim.h"
+ #include "system/ui/ui_print_system.h"
+ #include "system/ui/ui_word_set.h"
++#if defined(SDK_PORT_3DS)
++#include "port_wide_layout.h"
++
++/* Command/move grids across the remaster's 320-pixel lower screen: left
++ * column to the left edge, right column to the right edge, center filled
++ * from the split. Cleared for standby/message so full-width text is intact.
++ * Battle remains MAIN_SUB (lower = sub). */
++static const short sBattleInputWideLayout[][8] = {
++    WIDE_MOVE(WIDE_BG(0) | WIDE_BG(1) | WIDE_BG(2) | WIDE_BG(3), 0, 192, 0, 128, -32),
++    WIDE_FILL(WIDE_BG(0) | WIDE_BG(1) | WIDE_BG(2) | WIDE_BG(3), 0, 192, 96, 160, 127),
++    WIDE_MOVE(WIDE_BG(0) | WIDE_BG(1) | WIDE_BG(2) | WIDE_BG(3), 0, 192, 128, 256, 32),
++    WIDE_OBJS(0, 192, -64, 128, -32),
++    WIDE_OBJS(0, 192, 128, 320, 32),
++};
++
++static void BattleViewInput_SetWideLayout(u32 screen)
++{
++    if (screen == BATTLE_VIEW_INPUT_SCREEN_COMMAND || screen == BATTLE_VIEW_INPUT_SCREEN_MOVES ||
++        screen == BATTLE_VIEW_INPUT_SCREEN_ROTATION || screen == BATTLE_VIEW_INPUT_SCREEN_TARGET) {
++        WIDE_LAYOUT(WIDE_ENGINE_SUB, sBattleInputWideLayout);
++    } else {
++        WIDE_LAYOUT_NONE(WIDE_ENGINE_SUB);
++    }
++}
++#endif
+ #include "text/system/battle_view_input.h"
+ 
+ // Slots of the input task registry; when full it replaces its first task.
+@@ -785,6 +810,10 @@ static BattleViewInput *BattleViewInput_Create(GameData *gameData, u32 rule, u32
+ 
+ void BattleViewInput_Delete(BattleViewInput *work) {
+     if (work != NULL) {
++#if defined(SDK_PORT_3DS)
++        WIDE_LAYOUT_NONE(WIDE_ENGINE_SUB);
++        NitroPort_BattleCursorClear();
++#endif
+         BattleViewInput_EndAllTasks(work);
+         BattleViewInput_FreeGraphics(work);
+         GFL_MessageDataFree(work->messageData);
+@@ -797,9 +826,14 @@ void BattleViewInput_Delete(BattleViewInput *work) {
+     }
+ }
+ 
++static void BattleViewInput_SyncPortCursor(BattleViewInput *work);
++
+ void BattleViewInput_Update(BattleViewInput *work) {
+     GFL_TCBManagerUpdate(work->tcbManager);
+     InfoWindow_Update();
++#if defined(SDK_PORT_3DS)
++    BattleViewInput_SyncPortCursor(work);
++#endif
+ }
+ 
+ static void BattleViewInput_CoreTask(TCB *tcb, void *data) {
+@@ -808,6 +842,9 @@ static void BattleViewInput_CoreTask(TCB *tcb, void *data) {
+     GFL_TCBManagerUpdate(work->tcbManager);
+     InfoWindow_Update();
+     BattleViewInput_UpdateTypePaletteAnim(work);
++#if defined(SDK_PORT_3DS)
++    BattleViewInput_SyncPortCursor(work);
++#endif
+ }
+ 
+ static void BattleViewInput_InitGraphics(BattleViewInput *work) {
+@@ -850,6 +887,9 @@ static void BattleViewInput_InitGraphics(BattleViewInput *work) {
+ static void BattleViewInput_FreeGraphics(BattleViewInput *work) {
+     int i;
+ 
++#if defined(SDK_PORT_3DS)
++    NitroPort_BattleCursorClear();
++#endif
+     BattleViewInput_DeleteMoveTypeIcons(work);
+     BattleViewInput_DeletePokemonListIcons(work);
+     BattleViewInput_DeleteCursorActors(work);
+@@ -1011,6 +1051,9 @@ void BattleViewInput_SetScreen(BattleViewInput *work, u32 screen, void *param) {
+     BattleViewInput_ClearScreen(work);
+     work->fingerSequence = INPUT_FINGER_DEMO_START;
+     work->canCancel = TRUE;
++#if defined(SDK_PORT_3DS)
++    BattleViewInput_SetWideLayout(screen);
++#endif
+ 
+     switch (screen) {
+     case BATTLE_VIEW_INPUT_SCREEN_STANDBY: {
+@@ -1052,6 +1095,9 @@ void BattleViewInput_SetScreen(BattleViewInput *work, u32 screen, void *param) {
+                 work->previousCursor = INPUT_CURSOR_UNSET;
+                 work->cursorRefresh = TRUE;
+                 CellActorUnit_SetActive(work->cursorUnit, FALSE);
++#if defined(SDK_PORT_3DS)
++                BattleViewInput_SyncPortCursor(work);
++#endif
+             }
+         }
+         break;
+@@ -3211,6 +3257,78 @@ static void BattleViewInput_DeletePokemonListIcons(BattleViewInput *work) {
+     }
+ }
+ 
++#if defined(SDK_PORT_3DS)
++static int sPortCursorCount;
++static int16_t sPortCursorX[NITRO_BATTLE_CURSOR_MAX];
++static int16_t sPortCursorY[NITRO_BATTLE_CURSOR_MAX];
++static uint8_t sPortCursorCorner[NITRO_BATTLE_CURSOR_MAX];
++
++static void BattleViewInput_UploadPortCursorSprite(BattleViewInput *work) {
++    NNSG2dImageProxy proxy;
++    const u8 *tiles;
++    const u16 *pal;
++    uint32_t rgba[NITRO_BATTLE_CURSOR_TEX_SIZE * NITRO_BATTLE_CURSOR_TEX_SIZE];
++    int ty, tx, py, px;
++
++    if (work == NULL || work->cursorActors[0].actor == NULL || work->palette == (u32)-1) {
++        return;
++    }
++    CellActor_GetImageProxy(work->cursorActors[0].actor, &proxy);
++    tiles = (const u8 *)G2S_GetOBJCharPtr() + proxy.vramLocation.baseAddrOfVram[NNS_G2D_VRAM_TYPE_2DSUB];
++    pal = PaletteFade_GetUnfadedBuffer(work->paletteFade, PALFADE_BUFFER_SUB_OBJ) +
++          (CellActorSystem_GetPlttVramAddr(work->palette, TRUE) / 2);
++
++    for (ty = 0; ty < 2; ty++) {
++        for (tx = 0; tx < 2; tx++) {
++            const u8 *tile = tiles + (ty * 2 + tx) * 32;
++            for (py = 0; py < 8; py++) {
++                for (px = 0; px < 8; px++) {
++                    u8 b = tile[py * 4 + (px >> 1)];
++                    u8 ci = (px & 1) ? (b >> 4) : (b & 0xf);
++                    uint32_t col = 0u;
++                    if (ci != 0) {
++                        u16 rgb = pal[ci];
++                        uint32_t r = (uint32_t)(((rgb & 31u) * 255u + 15u) / 31u);
++                        uint32_t g = (uint32_t)((((rgb >> 5) & 31u) * 255u + 15u) / 31u);
++                        uint32_t bl = (uint32_t)((((rgb >> 10) & 31u) * 255u + 15u) / 31u);
++                        col = (r << 24) | (g << 16) | (bl << 8) | 0xFFu;
++                    }
++                    rgba[(ty * 8 + py) * NITRO_BATTLE_CURSOR_TEX_SIZE + (tx * 8 + px)] = col;
++                }
++            }
++        }
++    }
++    NitroPort_BattleCursorSetSprite(rgba);
++}
++
++static void BattleViewInput_SyncPortCursor(BattleViewInput *work) {
++    int active;
++
++    if (!NitroPort_BattleCursorGpuEnabled()) {
++        return;
++    }
++    active = (work != NULL &&
++              work->cursorUnit != NULL &&
++              CellActorUnit_IsActive(work->cursorUnit) &&
++              work->keyCursorFlag != NULL &&
++              *work->keyCursorFlag != 0 &&
++              !work->busy &&
++              !work->inputLocked &&
++              work->fadeMode == BATTLE_VIEW_INPUT_FADE_NONE &&
++              PaletteFade_GetActiveMask(work->paletteFade) == 0 &&
++              sPortCursorCount > 0);
++    if (active) {
++        NitroPort_BattleCursorSetState(1, sPortCursorCount, sPortCursorX, sPortCursorY, sPortCursorCorner);
++    } else {
++        NitroPort_BattleCursorClear();
++    }
++}
++#else
++static void BattleViewInput_SyncPortCursor(BattleViewInput *work) {
++    (void)work;
++}
++#endif
++
+ // Creates the six hidden cursor actors
+ static void BattleViewInput_CreateCursorActors(BattleViewInput *work) {
+     const u32 sequences[6] = { 0, 2, 1, 3, 1, 3 };
+@@ -3223,12 +3341,25 @@ static void BattleViewInput_CreateCursorActors(BattleViewInput *work) {
+         CellActor_SetSequence(work->cursorActors[i].actor, sequences[i]);
+         CellActor_SetVisible(work->cursorActors[i].actor, FALSE);
+     }
++#if defined(SDK_PORT_3DS)
++    sPortCursorCount = 0;
++    if (NitroPort_BattleCursorGpuEnabled()) {
++        BattleViewInput_UploadPortCursorSprite(work);
++        for (i = 0; i < 6; i++) {
++            CellActor_SetAutoAnim(work->cursorActors[i].actor, FALSE);
++        }
++    }
++#endif
+ }
+ 
+ // Frees the cursor actors
+ static void BattleViewInput_DeleteCursorActors(BattleViewInput *work) {
+     int i;
+ 
++#if defined(SDK_PORT_3DS)
++    sPortCursorCount = 0;
++    NitroPort_BattleCursorClear();
++#endif
+     for (i = 0; i < 6; i++) {
+         if (work->cursorActors[i].actor != NULL) {
+             CellActor_Delete(work->cursorActors[i].actor);
+@@ -3332,6 +3463,9 @@ static s32 BattleViewInput_KeyInput(BattleViewInput *work, const BattleViewInput
+         BattleViewInput_RestoreKeyCursor(work);
+         BattleViewInput_UpdateKeyCursorActors(work, set->rects, stops);
+         CellActorUnit_SetActive(work->cursorUnit, TRUE);
++#if defined(SDK_PORT_3DS)
++        BattleViewInput_SyncPortCursor(work);
++#endif
+     }
+     if (result != -1) {
+         *work->keyCursorFlag = 0;
+@@ -3453,6 +3587,9 @@ static s32 BattleViewInput_KeyInput(BattleViewInput *work, const BattleViewInput
+         work->previousCursor = INPUT_CURSOR_UNSET;
+         work->cursorRefresh = 1;
+         CellActorUnit_SetActive(work->cursorUnit, FALSE);
++#if defined(SDK_PORT_3DS)
++        BattleViewInput_SyncPortCursor(work);
++#endif
+     }
+     return result;
+ }
+@@ -3481,6 +3618,11 @@ static void BattleViewInput_UpdateKeyCursorActors(BattleViewInput *work, const T
+                                                   const BattleViewInputKeyStop *stops) {
+     CellActorPosition pos;
+     int i;
++#if defined(SDK_PORT_3DS)
++    static const uint8_t sCornerTypes[6] = { 0, 2, 1, 3, 1, 3 };
++    int gpuCursor = NitroPort_BattleCursorGpuEnabled();
++    sPortCursorCount = 0;
++#endif
+ 
+     for (i = 0; i < 6; i++) {
+         s8 corner = stops[work->cursor].corners[i];
+@@ -3514,12 +3656,30 @@ static void BattleViewInput_UpdateKeyCursorActors(BattleViewInput *work, const T
+                 pos.y = rect->bottom;
+                 break;
+             }
+-            CellActor_SetVisible(work->cursorActors[i].actor, *work->keyCursorFlag);
++#if defined(SDK_PORT_3DS)
++            if (gpuCursor) {
++                if (sPortCursorCount < NITRO_BATTLE_CURSOR_MAX) {
++                    sPortCursorX[sPortCursorCount] = pos.x;
++                    sPortCursorY[sPortCursorCount] = pos.y;
++                    sPortCursorCorner[sPortCursorCount] = sCornerTypes[i];
++                    sPortCursorCount++;
++                }
++                CellActor_SetVisible(work->cursorActors[i].actor, FALSE);
++            } else
++#endif
++            {
++                CellActor_SetVisible(work->cursorActors[i].actor, *work->keyCursorFlag);
++            }
+             CellActor_SetSurfacePosition(work->cursorActors[i].actor, &pos, CELL_ACTOR_SURFACE_SUB);
+         } else {
+             CellActor_SetVisible(work->cursorActors[i].actor, FALSE);
+         }
+     }
++#if defined(SDK_PORT_3DS)
++    if (gpuCursor) {
++        BattleViewInput_SyncPortCursor(work);
++    }
++#endif
+ }
+ 
+ // Starts the flash of a pressed button and locks the input until it ends. Returns -1, or index when there are no
+diff --git a/src/battle/view/view_upper_screen.c b/src/battle/view/view_upper_screen.c
+index 7de189f26b..c5897350d0 100644
+--- a/src/battle/view/view_upper_screen.c
++++ b/src/battle/view/view_upper_screen.c
+@@ -35,6 +35,52 @@
+ #include "system/ui/ui_palette_anim.h"
+ #include "system/ui/ui_print_system.h"
+ #include "system/ui/ui_text_speed.h"
++#if defined(SDK_PORT_3DS)
++#include "port_wide_layout.h"
++#include <nitro_port_wide.h>
++
++/* Battle upper screen (Main): BG0 is the widened 3D scene and BG1 is the wide
++ * battle message box (kept outside partBgs so its 288px dialogue contract stays
++ * active). BG2 (player ability pop-up, sliding from the left edge) docks left
++ * (-32); BG3 (foe ability pop-up on rows 0..255 sliding from the right edge and
++ * right-aligned level-up stat box on rows 256..511) docks right (+32). */
++static const short sBattleUpperWideMain[][8] = {
++    WIDE_MOVE(WIDE_BG(2), 0, 256, 0, 256, -32),
++    WIDE_MOVE(WIDE_BG(3), 0, 512, 0, 256, 32),
++    WIDE_OBJS(0, 192, -128, 384, 0),
++    WIDE_SHIFT3D(0),
++};
++/* During full-screen move background animations (LoadBg on BG3), show BG3
++ * seamlessly across the full 320px widescreen canvas (mode 1: native 512px /
++ * tiled / solid-border; mode 2: 256->320 symmetric fit for centered radial
++ * starbursts, vortices, and perspective grids). */
++static const short sBattleUpperMoveBgWideMain[][8] = {
++    WIDE_MOVE(WIDE_BG(2), 0, 256, 0, 256, -32),
++    WIDE_SHOW(WIDE_BG(3), 0, 512, 0, 256, 0),
++    WIDE_OBJS(0, 192, -128, 384, 0),
++    WIDE_SHIFT3D(0),
++};
++static const short sBattleUpperMoveBgFitWideMain[][8] = {
++    WIDE_MOVE(WIDE_BG(2), 0, 256, 0, 256, -32),
++    WIDE_SHOW(WIDE_BG(3), 0, 512, 0, 256, 1),
++    WIDE_OBJS(0, 192, -128, 384, 0),
++    WIDE_SHIFT3D(0),
++};
++static BOOL sBattleUpperActive = FALSE;
++
++void BattleViewUpperScreen_SetMoveBgWide(int mode) {
++    if (!sBattleUpperActive) {
++        return;
++    }
++    if (mode == 1) {
++        WIDE_LAYOUT(WIDE_ENGINE_MAIN, sBattleUpperMoveBgWideMain);
++    } else if (mode == 2) {
++        WIDE_LAYOUT(WIDE_ENGINE_MAIN, sBattleUpperMoveBgFitWideMain);
++    } else {
++        WIDE_LAYOUT(WIDE_ENGINE_MAIN, sBattleUpperWideMain);
++    }
++}
++#endif
+ 
+ // The work of btlv_scu.c, the message and command unit of the battle display, recovered from its accesses in
+ // BattleViewUpperScreen_Create through BattleViewUpperScreen_ClearMessageWindow. BattleViewUpperScreen_Create allocates
+@@ -296,6 +342,15 @@ static void BattleViewUpperScreen_MemberOutTask(TCBEx *task, void *data);
+ static void BattleViewUpperScreen_MemberInTask(TCBEx *task, void *data);
+ static void BattleViewUpperScreen_ChangeMonTask(TCBEx *task, void *data);
+ static void BattleViewUpperScreen_ChangeSpriteTask(TCBEx *task, void *data);
++static GFLBitmap *BattleViewUpperScreen_FillMessageWindow(BattleViewUpperScreen *upperScreen, u16 color) {
++    GFL_BitmapFill(upperScreen->messageBitmap, color);
++#if defined(SDK_PORT_3DS)
++    return BmpWindow_StartWideDialogue(upperScreen->messageWindow, color);
++#else
++    return NULL;
++#endif
++}
++
+ static void BattleViewUpperScreenWindowFade_Init(BattleViewUpperScreenWindowFade *fade, BmpWindow *window);
+ static void BattleViewUpperScreenWindowFade_StartHide(BattleViewUpperScreenWindowFade *fade);
+ static void BattleViewUpperScreenWindowFade_StartShow(BattleViewUpperScreenWindowFade *fade, BOOL keepWindow,
+@@ -441,6 +496,11 @@ void BattleViewUpperScreen_Setup(BattleViewUpperScreen *upperScreen) {
+     u32 frameChar;
+     u16 black;
+ 
++#if defined(SDK_PORT_3DS)
++    // BG1 is about to be replaced. Retire any previous dialogue before the
++    // allocator can reuse its window address for this encounter.
++    NitroPort_WideBgReset(1);
++#endif
+     GFL_BGSystemCreateBG(1, &sMessageBGSetup, BGMODE_TEXT);
+     GFL_BGSystemCreateBG(2, &sAbilityBG2Setup, BGMODE_TEXT);
+     GFL_BGSystemCreateBG(3, &sAbilityBG3Setup, BGMODE_TEXT);
+@@ -460,7 +520,7 @@ void BattleViewUpperScreen_Setup(BattleViewUpperScreen *upperScreen) {
+     if (GetStudioMode(upperScreen->mainModule) != BTL_STUDIO_MODE_PLAYBACK) {
+         BmpWindow_MakeFrameScreen(upperScreen->messageWindow, frameChar, 0);
+     }
+-    GFL_BitmapFill(upperScreen->messageBitmap, BattleViewUpperScreen_GetClearColor(upperScreen, 12));
++    BattleViewUpperScreen_FillMessageWindow(upperScreen, BattleViewUpperScreen_GetClearColor(upperScreen, 12));
+     BmpWindow_FlushChar(upperScreen->messageWindow);
+     upperScreen->statFrameCharOffset = BattleViewUpperScreen_LoadArcCharsDynamic(upperScreen, 11, 0x1eb, 3);
+     upperScreen->statWindow = BmpWindow_CreateDynamic(3, 21, 37, 10, 12, 3, 0);
+@@ -475,6 +535,10 @@ void BattleViewUpperScreen_Setup(BattleViewUpperScreen *upperScreen) {
+     GFL_BGSystemSetBGEnabled(1, TRUE);
+     GFL_BGSystemSetBGEnabled(2, TRUE);
+     GFL_BGSystemSetBGEnabled(3, TRUE);
++#if defined(SDK_PORT_3DS)
++    sBattleUpperActive = TRUE;
++    WIDE_LAYOUT(WIDE_ENGINE_MAIN, sBattleUpperWideMain);
++#endif
+     if (GetStudioMode(upperScreen->mainModule) != BTL_STUDIO_MODE_PLAYBACK) {
+         GFL_BGSystemSetBGEnabledA(GX_PLANEMASK_OBJ, TRUE);
+         GX_SetVisibleWnd(GX_WNDMASK_NONE);
+@@ -500,6 +564,17 @@ static u16 BattleViewUpperScreen_LoadArcCharsDynamic(BattleViewUpperScreen *uppe
+ }
+ 
+ void BattleViewUpperScreen_Delete(BattleViewUpperScreen *upperScreen) {
++#if defined(SDK_PORT_3DS)
++    sBattleUpperActive = FALSE;
++    /* Hide and clear battle upper-screen 2D layers before freeing messageWindow
++     * (which tears down WideDialogue), so stale non-wide BG1 message text can
++     * never appear shifted right during battle exit or field reopen. */
++    GFL_BGSystemSetBGEnabled(1, FALSE);
++    GFL_BGSystemSetBGEnabled(2, FALSE);
++    GFL_BGSystemSetBGEnabled(3, FALSE);
++    GFL_BGSystemClearScript(1);
++    WIDE_LAYOUT_NONE(WIDE_ENGINE_MAIN);
++#endif
+     BattleViewUpperScreen_FreeAbilityWins(upperScreen);
+     BattleViewUpperScreen_QuitGauges(upperScreen);
+     if (upperScreen->statWindow != NULL) {
+@@ -537,6 +612,9 @@ void BattleViewUpperScreen_RestoreBG3(const BattleViewUpperScreen *upperScreen)
+     GFL_ArcToolFree(arc);
+     GFL_BGSystemClearScript(3);
+     loadBGScreenToVramByNarcNoReserveNegAlign(ARCID_BTLV, 0x1e6, 3, 0, 0, FALSE, upperScreen->heapId);
++#if defined(SDK_PORT_3DS)
++    BattleViewUpperScreen_SetMoveBgWide(0);
++#endif
+ }
+ 
+ static BOOL BattleViewUpperScreen_CheckFadeDone(BattleViewUpperScreen *upperScreen) {
+@@ -2023,9 +2101,12 @@ static u16 BattleViewUpperScreen_GetSendOutMessage(BattleViewUpperScreen *upperS
+ void BattleViewUpperScreen_PrintMessageAtOnce(BattleViewUpperScreen *upperScreen, const StringBuf *stringBuffer) {
+     u16 color = BattleViewUpperScreen_GetClearColor(upperScreen, 12);
+ 
+-    GFL_BitmapFill(upperScreen->messageBitmap, color);
++    GFLBitmap *wide = BattleViewUpperScreen_FillMessageWindow(upperScreen, color);
+     GFL_TextRndUpdateColorIndexLUT(1, 9, color);
+     GFL_TextRendererDrawToBitmap(upperScreen->messageBitmap, 0, 0, stringBuffer, upperScreen->font);
++    if (wide != NULL) {
++        GFL_TextRendererDrawToBitmap(wide, 0, 0, stringBuffer, upperScreen->font);
++    }
+     BmpWindow_FlushChar(upperScreen->messageWindow);
+     upperScreen->messageSequence = 0;
+     upperScreen->waitTimer = 0;
+@@ -2040,7 +2121,7 @@ void BattleViewUpperScreen_StartMessage(BattleViewUpperScreen *upperScreen, cons
+                                         BattleViewMessageCallback callback) {
+     u16 color = BattleViewUpperScreen_GetClearColor(upperScreen, 12);
+ 
+-    GFL_BitmapFill(upperScreen->messageBitmap, color);
++    BattleViewUpperScreen_FillMessageWindow(upperScreen, color);
+     GFL_TextRndUpdateColorIndexLUT(1, 9, color);
+     upperScreen->printStream = PrintStream_CreateWithCallback(
+         upperScreen->messageWindow, 0, 0, stringBuffer, upperScreen->font, GetTextWait(upperScreen->mainModule),
+@@ -2601,6 +2682,9 @@ static void BattleViewUpperScreenWindowFade_StartShow(BattleViewUpperScreenWindo
+         fade->state == BATTLE_VIEW_UPPER_SCREEN_WINDOW_FADE_HIDDEN) {
+         if (!keepWindow) {
+             GFL_BitmapFill(BmpWindow_GetBitmap(fade->window), color);
++#if defined(SDK_PORT_3DS)
++            BmpWindow_StartWideDialogue(fade->window, color);
++#endif
+             BmpWindow_FlushChar(fade->window);
+         }
+         fade->ev1 = 0;
+@@ -3160,7 +3244,7 @@ void BattleViewUpperScreen_StartFadeOut(BattleViewUpperScreen *upperScreen) {
+ }
+ 
+ void BattleViewUpperScreen_StartFadeIn(BattleViewUpperScreen *upperScreen) {
+-    GFL_BitmapFill(upperScreen->messageBitmap, 12);
++    BattleViewUpperScreen_FillMessageWindow(upperScreen, 12);
+     BmpWindow_FlushChar(upperScreen->messageWindow);
+     GFL_FadeSet(FADE_ENGINE_A_BLACK, 16, 0, -3);
+ }
+@@ -3322,6 +3406,6 @@ static u16 BattleViewUpperScreen_GetClearColor(BattleViewUpperScreen *upperScree
+ }
+ 
+ static void BattleViewUpperScreen_ClearMessageWindow(BattleViewUpperScreen *upperScreen) {
+-    GFL_BitmapFill(upperScreen->messageBitmap, BattleViewUpperScreen_GetClearColor(upperScreen, 0xC));
++    BattleViewUpperScreen_FillMessageWindow(upperScreen, BattleViewUpperScreen_GetClearColor(upperScreen, 0xC));
+     BmpWindow_FlushChar(upperScreen->messageWindow);
+ }
+diff --git a/src/move_effect/move_effect_battle_view_effect_vm.c b/src/move_effect/move_effect_battle_view_effect_vm.c
+index 530321d265..6dadc71a0d 100644
+--- a/src/move_effect/move_effect_battle_view_effect_vm.c
++++ b/src/move_effect/move_effect_battle_view_effect_vm.c
+@@ -1948,13 +1948,165 @@ static BOOL BattleViewEffectVM_CommandDeleteMultiCellSprite(VM *vm, void *env) {
+     return work->ret;
+ }
+ 
++#if defined(SDK_PORT_3DS)
++static BOOL BattleViewEffectVM_IsMoveBgTiling(u32 fileId) {
++    /* Only 256px backdrops whose left and right edges wrap seamlessly without
++     * vertical cut seams (non-tiling 256px backdrops such as Cosmic Power,
++     * Overheat, Ice Burn, Seismic Toss, Psychic, Whirlpool, Nightmare, Dark
++     * Void, and Inferno fall through to symmetric SEG_FIT). */
++    switch (fileId) {
++    case 45:  /* zigzag */
++    case 63:  /* Waterfall */
++    case 138: /* Frenzy Plant */
++    case 189: /* Magma Storm */
++        return TRUE;
++    default:
++        return FALSE;
++    }
++}
++
++static BOOL BattleViewEffectVM_IsMoveBgDiagonal45(u32 fileId) {
++    /* 256px 45-degree diagonal slash backdrop (r + c invariant): extending
++     * along the diagonal keeps 1:1 unstretched pixels parallel to the 45-deg
++     * ortho slash particles across the full 320px widescreen canvas. */
++    return fileId == 135; /* Aerial Ace */
++}
++
++static void BattleViewEffectVM_FillDiagonalScreenBlock(u16 *dstSb, const u16 *srcSb) {
++    int r, c;
++    for (r = 0; r < 24; r++) {
++        for (c = 0; c < 16; c++) {
++            int sr = r + c + 1;
++            if (sr > 23) {
++                sr = 23;
++            }
++            dstSb[r * 32 + c] = srcSb[sr * 32 + 31];
++        }
++        for (c = 16; c < 32; c++) {
++            int sr = r + c - 32;
++            if (sr < 0) {
++                sr = 0;
++            }
++            dstSb[r * 32 + c] = srcSb[sr * 32 + 0];
++        }
++    }
++}
++
++static BOOL BattleViewEffectVM_IsMoveBgSolidEdge(u32 fileId, const u16 *sb0) {
++    int r;
++    switch (fileId) {
++    case 0:   /* Explosion */
++    case 12:  /* Head Charge */
++    case 108: /* Moonlight */
++    case 120: /* Superpower */
++    case 129: /* Sky Uppercut alt */
++    case 132: /* Sky Uppercut */
++    case 162: /* Giga Impact */
++    case 186: /* Lunar Dance */
++    case 225: /* V-Create */
++        return TRUE;
++    default:
++        if (fileId <= 228) {
++            return FALSE;
++        }
++        break;
++    }
++    for (r = 0; r < 24; r++) {
++        if (sb0[r * 32 + 0] != sb0[r * 32 + 1] || sb0[r * 32 + 31] != sb0[r * 32 + 30]) {
++            return FALSE;
++        }
++    }
++    return TRUE;
++}
++
++static void BattleViewEffectVM_FillEdgeScreenBlock(u16 *dstSb, const u16 *srcSb) {
++    int r, c;
++    for (r = 0; r < 32; r++) {
++        u16 rightTile = srcSb[r * 32 + 31];
++        u16 leftTile = srcSb[r * 32 + 0];
++        for (c = 0; c < 16; c++) {
++            if ((dstSb[r * 32 + c] & 0x3FFu) == 0) {
++                dstSb[r * 32 + c] = rightTile;
++            }
++        }
++        for (c = 16; c < 32; c++) {
++            if ((dstSb[r * 32 + c] & 0x3FFu) == 0) {
++                dstSb[r * 32 + c] = leftTile;
++            }
++        }
++    }
++}
++
++static void BattleViewEffectVM_PrepareMoveBgWide(u32 fileId) {
++    u16 *scr = (u16 *)GFL_BGSystemIsScriptHeapExists(3);
++    BOOL hasSb1Mid = FALSE;
++    BOOL hasSb2 = FALSE;
++    int r, c, i;
++
++    if (scr == NULL) {
++        BattleViewUpperScreen_SetMoveBgWide(1);
++        return;
++    }
++    for (r = 0; r < 24 && !hasSb1Mid; r++) {
++        for (c = 4; c < 28; c++) {
++            if ((scr[1024 + r * 32 + c] & 0x3FFu) != 0) {
++                hasSb1Mid = TRUE;
++                break;
++            }
++        }
++    }
++    if (hasSb1Mid) {
++        /* Native 512px wide move BG (Water Pulse, Hydro Pump, Blizzard, Hyper Beam, etc.). */
++        BattleViewUpperScreen_SetMoveBgWide(1);
++        return;
++    }
++    for (i = 0; i < 1024; i++) {
++        if ((scr[2048 + i] & 0x3FFu) != 0) {
++            hasSb2 = TRUE;
++            break;
++        }
++    }
++    if (BattleViewEffectVM_IsMoveBgDiagonal45(fileId)) {
++        BattleViewEffectVM_FillDiagonalScreenBlock(&scr[1024], &scr[0]);
++        GFL_BGSystemLoadScript(3);
++        BattleViewUpperScreen_SetMoveBgWide(1);
++        return;
++    }
++    if (BattleViewEffectVM_IsMoveBgTiling(fileId)) {
++        MI_CpuCopy16(&scr[0], &scr[1024], 1024 * sizeof(u16));
++        if (hasSb2) {
++            MI_CpuCopy16(&scr[2048], &scr[3072], 1024 * sizeof(u16));
++        }
++        GFL_BGSystemLoadScript(3);
++        BattleViewUpperScreen_SetMoveBgWide(1);
++        return;
++    }
++    BattleViewEffectVM_FillEdgeScreenBlock(&scr[1024], &scr[0]);
++    if (hasSb2) {
++        BattleViewEffectVM_FillEdgeScreenBlock(&scr[3072], &scr[2048]);
++    }
++    GFL_BGSystemLoadScript(3);
++    if (BattleViewEffectVM_IsMoveBgSolidEdge(fileId, &scr[0])) {
++        BattleViewUpperScreen_SetMoveBgWide(1);
++    } else {
++        BattleViewUpperScreen_SetMoveBgWide(2);
++    }
++}
++#endif
++
+ static BOOL BattleViewEffectVM_CommandLoadBg(VM *vm, void *env) {
+     BattleViewEffectVM *work = env;
+     u32 fileId = VM_Read32(vm);
+ 
+     GFL_BGSystemSetBGPriority(3, 1);
+     GFL_BGSystemLoadNCGRStatic(ARCID_BTLV_EFFVM_BG, fileId + 1, 3, 0, 0, FALSE, HEAPID_TAIL(work->heapId));
++#if defined(SDK_PORT_3DS)
++    GFL_BGSystemClearScript(3);
++#endif
+     loadBGScreenToVramByNarcNoReserveNegAlign(ARCID_BTLV_EFFVM_BG, fileId, 3, 0, 0, FALSE, HEAPID_TAIL(work->heapId));
++#if defined(SDK_PORT_3DS)
++    BattleViewEffectVM_PrepareMoveBgWide(fileId);
++#endif
+     PaletteFade_LoadNCLREx(BattleViewEffect_GetPaletteFade(), ARCID_BTLV_EFFVM_BG, fileId + 2,
+                            HEAPID_TAIL(work->heapId), PALFADE_BUFFER_MAIN_BG, 0, 0x80, 0);
+     work->bgX = GFL_BGSystemGetBGOffsetX(3);
+@@ -2750,6 +2902,11 @@ static BOOL BattleViewEffectVM_CommandEnd(VM *vm, void *env) {
+         if (upperScreen != NULL) {
+             BattleViewUpperScreen_RestoreBG3(upperScreen);
+         }
++#if defined(SDK_PORT_3DS)
++        else {
++            BattleViewUpperScreen_SetMoveBgWide(0);
++        }
++#endif
+         GFL_BGSystemSetBGPriority(3, 0);
+         work->bgMoved = FALSE;
+         GFL_BGSystemMoveBG(3, BG_MOVE_SET_X, work->bgX);
+@@ -2918,6 +3075,18 @@ static BOOL BattleViewEffectVM_WaitNative(VM *vm, void *env) {
+         if (work->cryDelayed) {
+             return FALSE;
+         }
++#if defined(SDK_PORT_3DS)
++        /* During ZL / >1x fast-forward the cry still plays in 1x real time on
++         * the DSP thread while send-out/switch-in animations finish 4x faster;
++         * do not stall the VM (leaving the new mon's sprite paused) waiting
++         * for real-time cry playback to end. CryWaitTask still restores BGM. */
++        {
++            extern int NitroPort_SpeedComposeEvery(void) __attribute__((weak));
++            if (NitroPort_SpeedComposeEvery != NULL && NitroPort_SpeedComposeEvery() > 1) {
++                return TRUE;
++            }
++        }
++#endif
+         for (i = 0; i < EFFECT_VM_VOICE_CAPACITY; i++) {
+             if (work->voices[i] != -1) {
+                 if (PokemonVoice_IsPlaying(work->voices[i])) {

@@ -1,0 +1,35 @@
+diff --git a/src/NDS.cpp b/src/NDS.cpp
+--- a/src/NDS.cpp
++++ b/src/NDS.cpp
+@@ -52,6 +52,7 @@
+ 
+ // Read-only host observation of display-control writes; no guest timing changes.
+ std::function<void(u32, u32, unsigned, unsigned)> ARM9DisplayWriteObserver;
++std::function<void(u32, unsigned, unsigned)> ARM9VideoWriteObserver;
+ 
+ 
+ const s32 kMaxIterationCycles = 64;
+@@ -2201,6 +2202,11 @@
+ 
+ void NDS::ARM9Write16(u32 addr, u16 val)
+ {
++    if (ARM9VideoWriteObserver &&
++        ((addr & 0xFF000400u) == 0x07000400u ||
++         (addr & 0xFFE00000u) == 0x06200000u ||
++         (addr & 0xFFE00000u) == 0x06600000u))
++        ARM9VideoWriteObserver(addr, 16, GPU.VCount);
+     addr &= ~0x1;
+ 
+     switch (addr & 0xFF000000)
+@@ -2261,6 +2267,11 @@
+ 
+ void NDS::ARM9Write32(u32 addr, u32 val)
+ {
++    if (ARM9VideoWriteObserver &&
++        ((addr & 0xFF000400u) == 0x07000400u ||
++         (addr & 0xFFE00000u) == 0x06200000u ||
++         (addr & 0xFFE00000u) == 0x06600000u))
++        ARM9VideoWriteObserver(addr, 32, GPU.VCount);
+     addr &= ~0x3;
+ 
+     switch (addr & 0xFF000000)

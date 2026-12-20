@@ -71,7 +71,7 @@ export const CREDIT_GROUPS: ReadonlyArray<CreditGroup> = [
     kicker: 'Layer 1 · ROM Foundation',
     title: 'Upstream Patch Sources',
     intro:
-      'Every community ROM patch and feature suite integrated into Boundless Black 2 Enhanced & Redux, pinned and verified by SHA-256 in patches/manifest.json.',
+      'Every community ROM patch and feature suite integrated into Boundless Black 2 Enhanced & Redux, pinned and verified by SHA-256 in patches/nds/manifest.json.',
     iconId: 'install',
     tone: 'amber',
     entries: [
@@ -522,7 +522,7 @@ export const CREDIT_GROUPS: ReadonlyArray<CreditGroup> = [
         url: 'https://github.com/Trinsic64/Heartfelt-Gold/blob/main/Docs/Guides/README.md',
         urlLabel: 'Heartfelt Gold guides',
         secondaryUrl:
-          'https://github.com/wSedlacek/bw2-boundless/blob/main/docs/legacy_research/PREP_WINDOW_LEARNINGS.md',
+          'https://github.com/wSedlacek/bw2-boundless/blob/main/research/notes/legacy/PREP_WINDOW_LEARNINGS.md',
         secondaryUrlLabel: 'Preparation research',
         tags: ['Evolution timing', 'Mega Stones', 'Level caps'],
       },
@@ -537,7 +537,7 @@ export const CREDIT_GROUPS: ReadonlyArray<CreditGroup> = [
         url: 'https://github.com/jimineybillybob1/pokemon-unbound-field-guide',
         urlLabel: 'Unbound Field Guide',
         secondaryUrl:
-          'https://github.com/wSedlacek/bw2-boundless/blob/main/docs/legacy_research/UNBOUND_HEARTFELT_STATS.md',
+          'https://github.com/wSedlacek/bw2-boundless/blob/main/research/notes/legacy/UNBOUND_HEARTFELT_STATS.md',
         secondaryUrlLabel: 'Comparison and limitations',
         tags: ['Field effects', 'Trainer teams', 'Difficulty'],
       },

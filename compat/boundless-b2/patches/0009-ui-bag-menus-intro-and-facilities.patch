@@ -1,0 +1,3018 @@
+diff --git a/include/app/bag/bag_item_menu.h b/include/app/bag/bag_item_menu.h
+index 309e312..33c677a 100644
+--- a/include/app/bag/bag_item_menu.h
++++ b/include/app/bag/bag_item_menu.h
+@@ -165,7 +165,7 @@ struct ItemMenuWork {
+     u32 pocketTabPlt;
+     u32 pocketTabCharacter;
+     u32 pocketTabCel;
+-    u32 typeIconCharacter[17];
++    u32 typeIconCharacter[18];
+     u32 typeIconPlt;
+     u32 typeIconCel;
+     u32 categoryIconCharacter[3];
+@@ -182,7 +182,7 @@ struct ItemMenuWork {
+     CellActor *scrollBar;
+     CellActor *pocketTabs[6];
+     CellActor *categoryIcons[3];
+-    CellActor *typeIcons[17];
++    CellActor *typeIcons[18];
+     CellActor *buttons[7];
+     CellActor *filterButton;
+     CellActor *sortButton;
+diff --git a/include/demo/intro/intro.h b/include/demo/intro/intro.h
+index d5bd3b9..029275c 100644
+--- a/include/demo/intro/intro.h
++++ b/include/demo/intro/intro.h
+@@ -95,7 +95,7 @@ void IntroMessage_Print(IntroMessage *msg, u32 messageId, BOOL frame);
+ void IntroMessage_Clear(IntroMessage *msg);
+ u32 IntroMessage_GetPrintState(IntroMessage *msg);
+ BOOL IntroMessage_UpdatePrint(IntroMessage *msg);
+-void IntroMessage_OpenMenu(IntroMessage *msg, const IntroMenuItem *items, u32 count, BOOL cancelable);
++void IntroMessage_OpenMenu(IntroMessage *msg, const IntroMenuItem *items, u32 count, BOOL cancelable, u16 cursorRow);
+ void IntroMessage_CloseMenu(IntroMessage *msg);
+ void IntroMessage_UpdateMenu(IntroMessage *msg);
+ u32 IntroMessage_GetMenuResult(IntroMessage *msg, s32 *value);
+@@ -139,6 +139,8 @@ void IntroG3d_Draw(IntroG3d *g3d);
+ BOOL IntroG3d_Open(IntroG3d *g3d);
+ void IntroG3d_SetVisible(IntroG3d *g3d, BOOL visible);
+ void IntroG3d_SetMode(IntroG3d *g3d, u32 mode);
++void IntroG3d_ReloadAppearanceScene(IntroG3d *g3d, u32 gender);
++void IntroG3d_ReloadStyleScene(IntroG3d *g3d, u32 gender);
+ BOOL IntroG3d_Animate(IntroG3d *g3d);
+ BOOL IntroG3d_AnimateBack(IntroG3d *g3d);
+ void IntroG3d_SetFrame(IntroG3d *g3d, u32 frame);
+diff --git a/include/demo/intro/intro_script.h b/include/demo/intro/intro_script.h
+index faa61a3..e397ed8 100644
+--- a/include/demo/intro/intro_script.h
++++ b/include/demo/intro/intro_script.h
+@@ -107,6 +107,9 @@ enum {
+     INTRO_COMMAND_OBJ_FADE_OUT,
+     INTRO_COMMAND_NOP,
+     INTRO_COMMAND_END,
++    INTRO_COMMAND_LOAD_APPEARANCE_MODEL,
++    INTRO_COMMAND_CHOOSE_APPEARANCE,
++    INTRO_COMMAND_NUZLOCKE_BIT,
+ };
+ 
+ enum {
+@@ -125,6 +128,10 @@ enum {
+     INTRO_SCRIPT_RENAME_RIVAL,
+     INTRO_SCRIPT_FAREWELL,
+     INTRO_SCRIPT_FINISH,
++    INTRO_SCRIPT_STYLE,
++    INTRO_SCRIPT_APPEARANCE,
++    INTRO_SCRIPT_NUZLOCKE_ASK,
++    INTRO_SCRIPT_NUZLOCKE_RULES,
+     INTRO_SCRIPT_COUNT,
+ };
+ 
+diff --git a/src/app/bag/bag_item.c b/src/app/bag/bag_item.c
+index 59ba029..9bbfc57 100644
+--- a/src/app/bag/bag_item.c
++++ b/src/app/bag/bag_item.c
+@@ -1,5 +1,6 @@
+ #include "types.h"
+ #include "app/bag/bag_item.h"
++#include "bb2_ext_save.h"
+ #include "constants/items.h"
+ #include "gfl/archive/archive_arc_tool.h"
+ #include "gfl/gfl_gf_standard.h"
+@@ -94,7 +95,7 @@ void BagItemList_Init(BagItemList *list, BagSave *bag, u32 filter, HeapID heapId
+     count = 0;
+     list->heapId = heapId;
+     MI_CpuFill8(list->entries, 0, sizeof(list->entries));
+-    for (i = 0; i <= ITEM_LAST; i++) {
++    for (i = 0; i <= (int)BB2_ITEM_LAST && count < (int)NELEMS(list->entries); i++) {
+         if (BagSave_IsItemInFreeSpace(list->bag, i)) {
+             pocket = BagSave_GetExistingItemPocket(list->bag, i);
+             if (pocket != BAG_POCKET_NONE) {
+@@ -258,19 +259,17 @@ u32 BagItemList_CountShown(BagItemList *list, u32 pocket) {
+     u32 slots;
+     u32 i;
+ 
+-    BagSave_GetOwnedItemFlags(list->bag, list->inBag);
+     if (pocket != BAG_POCKET_FREE_SPACE) {
+         items = BagSave_GetPocketItems(list->bag, pocket, &slots);
+         for (i = 0; i < slots; i++) {
+-            if (items[i].item != ITEM_NONE && list->inBag[items[i].item] &&
+-                !BagSave_IsItemFreeSpaceBit(list->bag, items[i].item)) {
++            if (items[i].item != ITEM_NONE && !BagSave_IsItemFreeSpaceBit(list->bag, items[i].item)) {
+                 count++;
+             }
+         }
+     } else {
+-        for (i = 0; i <= ITEM_LAST; i++) {
+-            if (list->entries[i].item != ITEM_NONE && list->inBag[list->entries[i].item] &&
+-                list->entries[i].shown == TRUE) {
++        for (i = 0; i < NELEMS(list->entries); i++) {
++            if (list->entries[i].item != ITEM_NONE && list->entries[i].shown == TRUE &&
++                BagSave_GetExistingItemPocket(list->bag, list->entries[i].item) != BAG_POCKET_NONE) {
+                 count++;
+             }
+         }
+@@ -301,7 +300,9 @@ static void BagItemList_SortByName(BagItemList *list) {
+     sort = GFL_HeapAllocate(list->heapId, sizeof(BagItemSortEntry) * ITEM_LAST, FALSE, "bag_item.c", 525);
+     count = BagSave_GetPocketItemCount(list->bag, BAG_POCKET_FREE_SPACE);
+     for (i = 0; i < count; i++) {
+-        sort[i].key = list->entries[i].item + (sItemNameOrder[list->entries[i].item] << 16);
++        u16 id = list->entries[i].item;
++        u16 order = (id <= ITEM_LAST) ? sItemNameOrder[id] : (u16)(0x8000u + id);
++        sort[i].key = id + ((u32)order << 16);
+         sort[i].entry = list->entries[i];
+     }
+     MATH_QSort(sort, count, sizeof(BagItemSortEntry), BagItemList_CompareSortKey, NULL);
+diff --git a/src/app/bag/bag_item_menu.c b/src/app/bag/bag_item_menu.c
+index 274d676..071cf67 100644
+--- a/src/app/bag/bag_item_menu.c
++++ b/src/app/bag/bag_item_menu.c
+@@ -3,6 +3,10 @@
+ #include "app/bag/bag.h"
+ #include "app/bag/bag_item.h"
+ #include "app/bag/bag_item_menu.h"
++#include "bb2_ext_save.h"
++#include "bb2_ui.h"
++#include "bb2_bag_autosort.h"
++#include "system/game/game_event_work.h"
+ #include "app/bag/bag_item_menu_display.h"
+ #include "constants/arc.h"
+ #include "constants/items.h"
+@@ -182,6 +186,8 @@ static BOOL ItemMenu_UseDowsingMchn(ItemMenuWork *work);
+ static BOOL ItemMenu_UseEscapeRope(ItemMenuWork *work);
+ static BOOL ItemMenu_UseXtransceiver(ItemMenuWork *work);
+ static BOOL ItemMenu_UseMedalBox(ItemMenuWork *work);
++static BOOL ItemMenu_UseDexNav(ItemMenuWork *work);
++static BOOL ItemMenu_UseCoinCase(ItemMenuWork *work);
+ static s32 ItemMenu_FindFieldUse(u16 item);
+ static void ItemMenu_StateItemMenu(ItemMenuWork *work);
+ static void ItemMenu_StateSelectItem(ItemMenuWork *work);
+@@ -279,6 +285,8 @@ static const ItemMenuFieldUse sItemMenuFieldUses[] = {
+     { ITEM_XTRANSCEIVER_MALE, 1, ItemMenu_UseXtransceiver },
+     { ITEM_XTRANSCEIVER_FEMALE, 1, ItemMenu_UseXtransceiver },
+     { ITEM_MEDAL_BOX, 1, ItemMenu_UseMedalBox },
++    { 431, 1, ItemMenu_UseDexNav },
++    { 444, 1, ItemMenu_UseCoinCase },
+ };
+ 
+ static void ItemMenu_SetState(ItemMenuWork *work, ItemMenuState state) {
+@@ -310,7 +318,14 @@ BagItem *ItemMenu_GetSlot(ItemMenuWork *work, u32 index) {
+ }
+ 
+ s32 ItemMenu_GetSellPrice(u32 item, s32 count, HeapID heapId) {
+-    s32 price = GetItemParam(item, ITEM_PARAM_PRICE, heapId);
++    u32 overridePrice = 0;
++    s32 price;
++
++    if (bb2_item_get_sell_price_override((u16)item, &overridePrice)) {
++        price = (s32)overridePrice;
++    } else {
++        price = GetItemParam(item, ITEM_PARAM_PRICE, heapId);
++    }
+ 
+     return price / 2 * count;
+ }
+@@ -850,6 +865,22 @@ static BOOL ItemMenu_UseMedalBox(ItemMenuWork *work) {
+     return ItemMenu_UseInField(work, PLAYER_ACTION_MEDAL_BOX, BAG_RESULT_MEDAL_BOX, FALSE);
+ }
+ 
++static BOOL ItemMenu_UseDexNav(ItemMenuWork *work) {
++    return ItemMenu_UseInField(work, PLAYER_ACTION_TOWN_MAP, 23, FALSE);
++}
++
++static BOOL ItemMenu_UseCoinCase(ItemMenuWork *work) {
++    EventWork *ew = GameData_GetEventWork(work->gameData);
++    u16 *coinsPtr = (ew != NULL) ? EventWork_GetWorkPtr(ew, 0x5012) : NULL;
++    u16 coins = (coinsPtr != NULL) ? *coinsPtr : 0;
++
++    GFL_MessageDataLoadStringBuffer(work->messageData, 161, work->stringBuffer);
++    WordSetNumber(work->wordSet, 0, coins, 5, 0, TRUE);
++    GFL_WordSetFormatStringBuffer(work->wordSet, work->expandBuf, work->stringBuffer);
++    ItemMenu_SetState(work, ItemMenu_StateShowMessage);
++    return FALSE;
++}
++
+ // The entry of the key items an item uses, or -1
+ static s32 ItemMenu_FindFieldUse(u16 item) {
+     u32 i;
+@@ -1737,7 +1768,8 @@ static void ItemMenu_SortByName(ItemMenuWork *work) {
+     count = BagSave_GetPocketItemCountCore(work->bag, work->pocket, TRUE);
+     for (; i < count; i++) {
+         item = &items[i];
+-        sort[i].key = (sItemNameOrder[item->item] << 16) + item->item;
++        u16 order = (item->item <= ITEM_LAST) ? sItemNameOrder[item->item] : (u16)(0x8000u + item->item);
++        sort[i].key = ((u32)order << 16) + item->item;
+         sort[i].item.item = item->item;
+         sort[i].item.count = item->count;
+     }
+@@ -1766,7 +1798,7 @@ static void ItemMenu_SortByNumber(ItemMenuWork *work) {
+         count = BagSave_GetPocketItemCountCore(work->bag, work->pocket, TRUE);
+         for (; i < count; i++) {
+             item = &items[i];
+-            sort[i].key = PML_ItemGetTMBitMask(item->item);
++            sort[i].key = bb2_item_get_tm_sort_key(item->item);
+             sort[i].item.item = item->item;
+             sort[i].item.count = item->count;
+         }
+@@ -1832,22 +1864,27 @@ static void ItemMenu_PressSortButton(ItemMenuWork *work) {
+ // Sorts the pocket
+ static void ItemMenu_Sort(ItemMenuWork *work, u32 sortType) {
+     work->sortType = sortType;
+-    switch (sortType) {
+-    case ITEM_MENU_SORT_TYPE:
+-        ItemMenu_SortByType(work);
+-        break;
+-    case ITEM_MENU_SORT_NUMBER:
+-        ItemMenu_SortByNumber(work);
+-        break;
+-    case ITEM_MENU_SORT_NAME:
+-        ItemMenu_SortByName(work);
+-        break;
+-    case ITEM_MENU_SORT_MOST_HELD:
+-        ItemMenu_SortByCount(work, TRUE);
+-        break;
+-    case ITEM_MENU_SORT_FEWEST_HELD:
+-        ItemMenu_SortByCount(work, FALSE);
+-        break;
++    if (work->pocket < BAG_POCKET_FREE_SPACE) {
++        bb2_bag_save_pocket_sort_pref((uint32_t)work->pocket, (uint32_t)sortType);
++        bb2_bag_sort_pocket(work->bag, (uint32_t)work->pocket, (uint32_t)sortType, work->heapId);
++    } else {
++        switch (sortType) {
++        case ITEM_MENU_SORT_TYPE:
++            ItemMenu_SortByType(work);
++            break;
++        case ITEM_MENU_SORT_NUMBER:
++            ItemMenu_SortByNumber(work);
++            break;
++        case ITEM_MENU_SORT_NAME:
++            ItemMenu_SortByName(work);
++            break;
++        case ITEM_MENU_SORT_MOST_HELD:
++            ItemMenu_SortByCount(work, TRUE);
++            break;
++        case ITEM_MENU_SORT_FEWEST_HELD:
++            ItemMenu_SortByCount(work, FALSE);
++            break;
++        }
+     }
+     work->drawnScroll = ITEM_MENU_DRAWN_SCROLL_INVALID;
+ }
+@@ -2268,6 +2305,7 @@ static BOOL ItemMenuProc_Init(GameProc *proc, u32 *state, void *param, void *dat
+     work->dowsingActive = bag->dowsingActive;
+     work->freeSpaceFilter = bag->freeSpaceFilter;
+     sortItemBlocks(work->bag);
++    bb2_bag_autosort_field_bag(work->bag, work->heapId);
+     BagItemList_Init(&work->itemList, bag->bag, work->freeSpaceFilter, work->heapId);
+     work->pocket = BagCursor_GetPocket(work->cursor);
+     for (pocket = 0; pocket < BAG_POCKET_NONE; pocket++) {
+diff --git a/src/app/bag/bag_item_menu_display.c b/src/app/bag/bag_item_menu_display.c
+index df8922d..58d0752 100644
+--- a/src/app/bag/bag_item_menu_display.c
++++ b/src/app/bag/bag_item_menu_display.c
+@@ -1,5 +1,6 @@
+ #include "types.h"
+ #include "app/bag/bag_item_menu.h"
++#include "bb2_overworld.h"
+ #include "app/bag/bag_item_menu_display.h"
+ #include "constants/arc.h"
+ #include "constants/items.h"
+@@ -436,7 +437,7 @@ void ItemMenuDisplay_Init(ItemMenuWork *work) {
+     GFL_ArcToolFree(arc);
+ 
+     GFL_BGSystemLoadNCLRDefault(ARCID_FONT, 5, PALTYPE_MAIN_BG, 0x180, 0x20, work->heapId);
+-    work->actorUnit = CellActorUnit_Create(54, 0, work->heapId);
++    work->actorUnit = CellActorUnit_Create(60, 0, work->heapId); /* 54 + 1 for Fairy typeIcon (55 active actors) */
+     GFL_BGSystemSetBGEnabledB(GX_PLANEMASK_OBJ, TRUE);
+     GFL_BGSystemSetBGEnabledA(GX_PLANEMASK_OBJ, TRUE);
+ 
+@@ -593,11 +594,13 @@ void ItemMenuDisplay_DrawItemInfo(ItemMenuWork *work) {
+     } else {
+         hm = PML_ItemGetHMID(slot->item);
+         if (hm == ITEM_TM_HM_NONE) {
++            u32 tmNum = bb2_item_get_tm_display_num(slot->item);
+             GFL_MessageDataLoadStringBuffer(work->messageData, BagMenu_Text_No, work->stringBuffer);
+-            WordSetNumber(work->wordSet, 0, PML_ItemGetTMBitMask(slot->item) + 1, 2, 2, TRUE);
++            WordSetNumber(work->wordSet, 0, tmNum, tmNum >= 100 ? 3 : 2, 2, TRUE);
+         } else {
++            u32 hmNum = hm + 1;
+             GFL_MessageDataLoadStringBuffer(work->messageData, BagMenu_Text_Hidden, work->stringBuffer);
+-            WordSetNumber(work->wordSet, 0, hm + 1, 2, 2, TRUE);
++            WordSetNumber(work->wordSet, 0, hmNum, hmNum >= 100 ? 3 : 2, 2, TRUE);
+         }
+         loadMoveNameToStringBuffer(work->wordSet, 1, move);
+         GFL_WordSetFormatStringBuffer(work->wordSet, work->expandBuf, work->stringBuffer);
+diff --git a/src/app/battle_recorder/battle_recorder_tool.c b/src/app/battle_recorder/battle_recorder_tool.c
+index 7ac02b5..631fd2c 100644
+--- a/src/app/battle_recorder/battle_recorder_tool.c
++++ b/src/app/battle_recorder/battle_recorder_tool.c
+@@ -3,6 +3,7 @@
+ // parameters to the form they are kept in
+ 
+ #include "types.h"
++#include "bb2_ui.h"
+ #include "app/battle_recorder/battle_recorder_tool.h"
+ #include "constants/battle.h"
+ #include "gfl/gfl_gf_standard.h"
+@@ -281,7 +282,7 @@ static void BattleRecordTool_LoadParty(BattleRecordParty *record, PokemonParty *
+ 
+     PokemonParty_InitCore(party, record->capacity);
+     for (i = 0; i < record->count; i++) {
+-        BattleRecordTool_LoadPkm(&record->pkm[i], pkm);
++        bb2_battle_rec_load_pkm_ext(&record->pkm[i], pkm);
+         PokemonParty_SetParam(pkm, 0x9f, 0);
+         PokemonParty_AddPkm(party, pkm);
+     }
+@@ -526,7 +527,7 @@ static void BattleRecordTool_LoadPokestarPartyCore(BattleRecordParty *record, Po
+ 
+     PokemonParty_InitCore(party, PARTY_SIZE);
+     for (i = 0; i < record->count; i++) {
+-        BattleRecordTool_LoadPkm(&record->pkm[i], pkm);
++        bb2_battle_rec_load_pkm_ext(&record->pkm[i], pkm);
+         PokemonParty_SetParam(pkm, 0x9f, 0);
+         PokemonParty_AddPkm(party, pkm);
+     }
+diff --git a/src/app/c_gear/c_gear_no_c_gear.c b/src/app/c_gear/c_gear_no_c_gear.c
+index 4a2c494..0e9fe05 100644
+--- a/src/app/c_gear/c_gear_no_c_gear.c
++++ b/src/app/c_gear/c_gear_no_c_gear.c
+@@ -12,6 +12,7 @@
+ #include "system/game/game_data.h"
+ #include "system/game/game_system.h"
+ #include "system/player/player_my_status.h"
++#include "bb2_cgear_counter.h"
+ 
+ typedef void (*NoGearFunction)(NoGearWork *work);
+ 
+@@ -160,10 +161,12 @@ static void NoGear_SetupBGs(void) {
+ static void NoGear_Init(NoGearWork *work) {
+     NoGear_SetupBGs();
+     NoGear_LoadGraphics(work);
++    bb2_cgear_counter_init();
+     NoGear_SetFunction(work, NoGear_Idle, 327);
+ }
+ 
+ static void NoGear_Release(NoGearWork *work) {
++    bb2_cgear_counter_release();
+     GFL_BGSystemFreeCharMemory(6, (u16)work->chars, (u16)(work->chars >> 16));
+     GFL_BGSystemReleaseBG(4);
+     GFL_BGSystemReleaseBG(5);
+@@ -175,6 +178,8 @@ static void NoGear_Release(NoGearWork *work) {
+ }
+ 
+ static void NoGear_Idle(NoGearWork *work) {
++    (void)work;
++    bb2_cgear_counter_update();
+ }
+ 
+ NoGearWork *NoGear_Create(CGearSettings *saveData, FieldSubscreen *subscreen, GameSystem *gsys) {
+diff --git a/src/app/config/config_panel.c b/src/app/config/config_panel.c
+index 2879be6..0c40c96 100644
+--- a/src/app/config/config_panel.c
++++ b/src/app/config/config_panel.c
+@@ -1,4 +1,5 @@
+ #include "types.h"
++#include "bb2_cascade.h"
+ #include "app/config/config_panel.h"
+ #include "app/ui/ui_scene.h"
+ #include "app/ui/ui_touch_bar.h"
+@@ -47,6 +48,7 @@
+ #include "nitro_port_options.h"
+ #include "port_wide_layout.h"
+ #include "system/player/player_my_status.h"
++#include "bb2_collection.h"
+ 
+ /* Options panel across remaster screens: left margin filled from column 0,
+  * panels and sprites moved +32. Same edge rule as party/bag. */
+@@ -91,13 +93,19 @@ enum {
+     OPTION_3DS_FPS_COUNTER,
+     OPTION_3DS_UI_THEME,
+     OPTION_3DS_ACCENT,
++    OPTION_COL_INSTANT_UI,
++    OPTION_COL_FAST_SPEED,
++    OPTION_COL_3D_BACKDROPS,
++    OPTION_COL_BATTLE_INFO,
++    OPTION_COL_OW_ENCOUNTERS,
++    OPTION_COL_BAG_AUTOSORT,
+ #endif
+     OPTION_COUNT,
+ };
+ #if defined(SDK_PORT_3DS)
+-#define ITEM_COUNT 18
++#define ITEM_COUNT 30
+ #define SCROLL_Y_MIN (-8)
+-#define SCROLL_Y_MAX (-8 + (OPTION_COUNT - 6) * 24)
++#define SCROLL_Y_MAX (-8 + (ConfigPanel_VisibleRowCount() - 6) * 24)
+ #else
+ #define ITEM_COUNT 11
+ #endif
+@@ -212,6 +220,18 @@ enum {
+     ITEM_3DS_UI_THEME_BLACK2 = 15,
+     ITEM_3DS_UI_THEME_WHITE2 = 16,
+     ITEM_3DS_ACCENT = 17,
++    ITEM_COL_INSTANT_UI_ON = 18,
++    ITEM_COL_INSTANT_UI_OFF = 19,
++    ITEM_COL_FAST_SPEED_ON = 20,
++    ITEM_COL_FAST_SPEED_OFF = 21,
++    ITEM_COL_3D_BACKDROPS_ON = 22,
++    ITEM_COL_3D_BACKDROPS_OFF = 23,
++    ITEM_COL_BATTLE_INFO_ON = 24,
++    ITEM_COL_BATTLE_INFO_OFF = 25,
++    ITEM_COL_OW_ENCOUNTERS_ON = 26,
++    ITEM_COL_OW_ENCOUNTERS_OFF = 27,
++    ITEM_COL_BAG_AUTOSORT_ON = 28,
++    ITEM_COL_BAG_AUTOSORT_OFF = 29,
+ #endif
+ };
+ 
+@@ -595,6 +615,46 @@ static const ConfigPanelBgSetup sConfigPanelBgSetups[BG_COUNT] = {
+ 
+ // The values' texts in the order of sConfigPanelItems, then the options' names
+ #if defined(SDK_PORT_3DS)
++static BOOL ConfigPanel_IsBattleStyleLocked(void) {
++    return bb2_col_is_battle_style_locked() ? TRUE : FALSE;
++}
++
++static BOOL ConfigPanel_IsOptionHidden(int opt) {
++    if (opt == OPTION_BATTLE_STYLE && ConfigPanel_IsBattleStyleLocked()) {
++        return TRUE;
++    }
++    if (opt == OPTION_COL_3D_BACKDROPS && !bb2_cascade_has_3d_backdrops()) {
++        return TRUE;
++    }
++    return FALSE;
++}
++
++static int ConfigPanel_VisibleRowCount(void) {
++    int cnt = 0;
++    for (int o = 0; o < OPTION_COUNT; o++) {
++        if (!ConfigPanel_IsOptionHidden(o)) cnt++;
++    }
++    return cnt;
++}
++
++static int ConfigPanel_OptionToRow(int opt) {
++    int row = 0;
++    for (int o = 0; o < opt && o < OPTION_COUNT; o++) {
++        if (!ConfigPanel_IsOptionHidden(o)) row++;
++    }
++    return row;
++}
++
++static int ConfigPanel_RowToOption(int row) {
++    int r = 0;
++    for (int o = 0; o < OPTION_COUNT; o++) {
++        if (ConfigPanel_IsOptionHidden(o)) continue;
++        if (r == row) return o;
++        r++;
++    }
++    return OPTION_COUNT - 1;
++}
++
+ static ConfigPanelLabel sConfigPanelLabels[LABEL_COUNT] = {
+     { ConfigPanel_Text_Slow, 14, 0, 6, 2, NULL },        { ConfigPanel_Text_Mid, 20, 0, 6, 2, NULL },
+     { ConfigPanel_Text_Fast, 26, 0, 6, 2, NULL },        { ConfigPanel_Text_On, 15, 3, 4, 2, NULL },
+@@ -607,12 +667,22 @@ static ConfigPanelLabel sConfigPanelLabels[LABEL_COUNT] = {
+     { ConfigPanel_Text_On, 15, 18, 4, 2, NULL },         { ConfigPanel_Text_Off, 24, 18, 6, 2, NULL },
+     { 0, 15, 21, 8, 2, "BLACK 2" },                      { 0, 24, 21, 8, 2, "WHITE 2" },
+     { 0, 15, 24, 16, 2, "< BLUE >" },
++    /* Boundless Enhanced/Redux option values */
++    { ConfigPanel_Text_On, 15, 27, 4, 2, NULL },         { ConfigPanel_Text_Off, 24, 27, 6, 2, NULL },
++    { ConfigPanel_Text_On, 15, 30, 4, 2, NULL },         { ConfigPanel_Text_Off, 24, 30, 6, 2, NULL },
++    { ConfigPanel_Text_On, 15, 33, 4, 2, NULL },         { ConfigPanel_Text_Off, 24, 33, 6, 2, NULL },
++    { ConfigPanel_Text_On, 15, 36, 4, 2, NULL },         { ConfigPanel_Text_Off, 24, 36, 6, 2, NULL },
++    { ConfigPanel_Text_On, 15, 39, 4, 2, NULL },         { ConfigPanel_Text_Off, 24, 39, 6, 2, NULL },
++    { ConfigPanel_Text_On, 15, 42, 4, 2, NULL },         { ConfigPanel_Text_Off, 24, 42, 6, 2, NULL },
+     /* Option names (WINDOW_OPTION .. LABEL_COUNT - 1) */
+     { ConfigPanel_Text_TextSpeed, 1, 0, 12, 2, NULL },   { ConfigPanel_Text_BattleScene, 1, 3, 10, 2, NULL },
+     { ConfigPanel_Text_BattleStyle, 1, 6, 12, 2, NULL }, { ConfigPanel_Text_Sound, 1, 9, 6, 2, NULL },
+     { ConfigPanel_Text_SaveBeforeIr, 1, 12, 10, 2, NULL },
+     { 0, 1, 15, 10, 2, "SPRITES" },                      { 0, 1, 18, 12, 2, "FPS COUNTER" },
+     { 0, 1, 21, 10, 2, "UI THEME" },                     { 0, 1, 24, 12, 2, "COLOR THEME" },
++    { 0, 1, 27, 12, 2, "INSTANT UI" },                   { 0, 1, 30, 12, 2, "FAST BATTLES" },
++    { 0, 1, 33, 12, 2, "3D BACKDROPS" },                 { 0, 1, 36, 12, 2, "BATTLE INFO" },
++    { 0, 1, 39, 14, 2, "OVERWORLD ENC." },               { 0, 1, 42, 14, 2, "BAG AUTO-SORT" },
+ };
+ #else
+ static ConfigPanelLabel sConfigPanelLabels[LABEL_COUNT] = {
+@@ -647,6 +717,18 @@ static const ConfigPanelItem sConfigPanelItems[ITEM_COUNT] = {
+     { OPTION_3DS_UI_THEME, 0, 120, 168, 112, 168, 72, 24 },
+     { OPTION_3DS_UI_THEME, 1, 192, 168, 184, 168, 72, 24 },
+     { OPTION_3DS_ACCENT, 1, 120, 192, 112, 192, 144, 24 },
++    { OPTION_COL_INSTANT_UI, 1, 120, 216, 112, 216, 72, 24 },
++    { OPTION_COL_INSTANT_UI, 0, 192, 216, 184, 216, 72, 24 },
++    { OPTION_COL_FAST_SPEED, 1, 120, 240, 112, 240, 72, 24 },
++    { OPTION_COL_FAST_SPEED, 0, 192, 240, 184, 240, 72, 24 },
++    { OPTION_COL_3D_BACKDROPS, 1, 120, 264, 112, 264, 72, 24 },
++    { OPTION_COL_3D_BACKDROPS, 0, 192, 264, 184, 264, 72, 24 },
++    { OPTION_COL_BATTLE_INFO, 1, 120, 288, 112, 288, 72, 24 },
++    { OPTION_COL_BATTLE_INFO, 0, 192, 288, 184, 288, 72, 24 },
++    { OPTION_COL_OW_ENCOUNTERS, 1, 120, 312, 112, 312, 72, 24 },
++    { OPTION_COL_OW_ENCOUNTERS, 0, 192, 312, 184, 312, 72, 24 },
++    { OPTION_COL_BAG_AUTOSORT, 1, 120, 336, 112, 336, 72, 24 },
++    { OPTION_COL_BAG_AUTOSORT, 0, 192, 336, 184, 336, 72, 24 },
+ #endif
+ };
+ 
+@@ -677,6 +759,30 @@ static const ConfigPanelOption sConfigPanelOptions[OPTION_COUNT] = {
+       1,
+       { ITEM_3DS_ACCENT },
+       "Choose the accent color for your Bag,\nC-Gear, Xtransceiver, and menus." },
++    { 0,
++      2,
++      { ITEM_COL_INSTANT_UI_ON, ITEM_COL_INSTANT_UI_OFF },
++      "Instant text and HP/EXP bars." },
++    { 0,
++      2,
++      { ITEM_COL_FAST_SPEED_ON, ITEM_COL_FAST_SPEED_OFF },
++      "2X battle animations." },
++    { 0,
++      2,
++      { ITEM_COL_3D_BACKDROPS_ON, ITEM_COL_3D_BACKDROPS_OFF },
++      "ON uses Cascade White 3D scenes.\nOFF uses classic 2D backgrounds." },
++    { 0,
++      2,
++      { ITEM_COL_BATTLE_INFO_ON, ITEM_COL_BATTLE_INFO_OFF },
++      "Types by HP bars, move strength vs.\neach foe, and catch odds in the bag." },
++    { 0,
++      2,
++      { ITEM_COL_OW_ENCOUNTERS_ON, ITEM_COL_OW_ENCOUNTERS_OFF },
++      "ON spawns wild Pok\xc3\xa9mon in the field.\nOFF uses classic random encounters." },
++    { 0,
++      2,
++      { ITEM_COL_BAG_AUTOSORT_ON, ITEM_COL_BAG_AUTOSORT_OFF },
++      "Auto-sort Bag pockets on open using\neach pocket's last sort order." },
+ };
+ #else
+ static const ConfigPanelOption sConfigPanelOptions[OPTION_COUNT] = {
+@@ -697,7 +803,7 @@ static BOOL ConfigPanel_Init(GameProc *proc, u32 *state, void *param, void *data
+ 
+     GFL_OvlLoad(OVERLAY_APP_UI);
+ #if defined(SDK_PORT_3DS)
+-    GFL_HeapCreateChild(HEAPID_USER, HEAPID_CONFIG_PANEL, 0x2A000);
++    GFL_HeapCreateChild(HEAPID_USER, HEAPID_CONFIG_PANEL, 0x38000);
+ #else
+     GFL_HeapCreateChild(HEAPID_USER, HEAPID_CONFIG_PANEL, 0x21000);
+ #endif
+@@ -892,7 +998,8 @@ static void ConfigPanelBg_Init(ConfigPanelBg *bg, HeapID heapId) {
+             for (tx = 0; tx < 32; tx++) {
+                 footTiles[tx] = scr[20 * 32 + tx];
+             }
+-            for (r = 0; r < OPTION_COUNT; r++) {
++            int visRows = ConfigPanel_VisibleRowCount();
++            for (r = 0; r < visRows; r++) {
+                 for (ty = 0; ty < 3; ty++) {
+                     for (tx = 0; tx < 32; tx++) {
+                         GFL_BGSystemSetScriptTile(BG_ROWS, (u32)tx, (u32)(r * 3 + ty), rowTiles[ty][tx]);
+@@ -900,9 +1007,9 @@ static void ConfigPanelBg_Init(ConfigPanelBg *bg, HeapID heapId) {
+                 }
+             }
+             for (tx = 0; tx < 32; tx++) {
+-                GFL_BGSystemSetScriptTile(BG_ROWS, (u32)tx, (u32)(OPTION_COUNT * 3), footTiles[tx]);
++                GFL_BGSystemSetScriptTile(BG_ROWS, (u32)tx, (u32)(visRows * 3), footTiles[tx]);
+             }
+-            for (ty = OPTION_COUNT * 3 + 1; ty < 64; ty++) {
++            for (ty = visRows * 3 + 1; ty < 64; ty++) {
+                 for (tx = 0; tx < 32; tx++) {
+                     GFL_BGSystemSetScriptTile(BG_ROWS, (u32)tx, (u32)ty, blankTile);
+                 }
+@@ -991,7 +1098,20 @@ static void ConfigPanelBg_PrintLabels(ConfigPanelBg *bg) {
+     for (i = 0; i < LABEL_COUNT; i++) {
+         ConfigPanelLabel *label;
+         u8 width;
++        u8 labelY;
+ 
++#if defined(SDK_PORT_3DS)
++        {
++            int opt = (i < ITEM_COUNT) ? (int)sConfigPanelItems[i].option : (i - WINDOW_OPTION);
++            if (ConfigPanel_IsOptionHidden(opt)) {
++                bg->windows[i] = NULL;
++                continue;
++            }
++            labelY = (u8)(ConfigPanel_OptionToRow(opt) * 3);
++        }
++#else
++        labelY = sConfigPanelLabels[i].y;
++#endif
+         x = 0;
+         switch (i) {
+         case ITEM_TEXT_SPEED_0:
+@@ -1020,7 +1140,7 @@ static void ConfigPanelBg_PrintLabels(ConfigPanelBg *bg) {
+ #endif
+         label->width = width;
+         bg->windows[i] =
+-            BmpWindow_CreateDynamic(BG_TEXT, label->x, label->y, width, label->height, PALETTE_TEXT_NORMAL, TRUE);
++            BmpWindow_CreateDynamic(BG_TEXT, label->x, labelY, width, label->height, PALETTE_TEXT_NORMAL, TRUE);
+         GFL_BitmapFill(BmpWindow_GetBitmap(bg->windows[i]), 0);
+         GFL_TextRendererDrawToBitmap(BmpWindow_GetBitmap(bg->windows[i]), x, 0, str, font);
+         BmpWindow_Transfer(bg->windows[i]);
+@@ -1449,8 +1569,15 @@ static void ConfigPanelMessage_PrintFrom(ConfigPanelMessage *msg, MessageData *m
+ static void ConfigPanel_LoadAscii(StringBuf *buf, const char *text) {
+     GFL_StringBufClear(buf);
+     while (*text != '\0') {
+-        GFL_StringBufAppend(buf, (*text == '\n') ? CHAR_NEWLINE : (u16)(u8)*text);
+-        text++;
++        u8 c = (u8)*text++;
++        if (c == '\n') {
++            GFL_StringBufAppend(buf, CHAR_NEWLINE);
++        } else if (c == 0xc3 && (u8)*text == 0xa9) {
++            text++;
++            GFL_StringBufAppend(buf, 0x00e9);
++        } else {
++            GFL_StringBufAppend(buf, (u16)c);
++        }
+     }
+ }
+ 
+@@ -1786,6 +1913,9 @@ static void ConfigPanelScroll_Main(ConfigPanelScroll *scroll, ConfigPanelUi *ui,
+     case INPUT_KEY_MODE:
+         scroll->cursor = MATH_CLAMP(scroll->cursor, 0, CURSOR_MAX);
+ #if defined(SDK_PORT_3DS)
++        while (scroll->cursor < CURSOR_MAX && ConfigPanel_IsOptionHidden(scroll->cursor)) {
++            scroll->cursor++;
++        }
+         ConfigPanelScroll_EnsureVisible(scroll);
+ #endif
+         ConfigPanelScroll_Draw(scroll, TRUE);
+@@ -1802,6 +1932,11 @@ static void ConfigPanelScroll_Main(ConfigPanelScroll *scroll, ConfigPanelUi *ui,
+             scroll->cursor = CURSOR_MAX;
+         } else {
+             scroll->cursor--;
++#if defined(SDK_PORT_3DS)
++            while (scroll->cursor > 0 && ConfigPanel_IsOptionHidden(scroll->cursor)) {
++                scroll->cursor--;
++            }
++#endif
+         }
+ #if defined(SDK_PORT_3DS)
+         ConfigPanelScroll_EnsureVisible(scroll);
+@@ -1822,6 +1957,11 @@ static void ConfigPanelScroll_Main(ConfigPanelScroll *scroll, ConfigPanelUi *ui,
+             scroll->cursor = OPTION_TEXT_SPEED;
+         } else {
+             scroll->cursor++;
++#if defined(SDK_PORT_3DS)
++            while (scroll->cursor < CURSOR_MAX && ConfigPanel_IsOptionHidden(scroll->cursor)) {
++                scroll->cursor++;
++            }
++#endif
+         }
+ #if defined(SDK_PORT_3DS)
+         ConfigPanelScroll_EnsureVisible(scroll);
+@@ -1981,12 +2121,15 @@ static void ConfigPanelScroll_Draw(ConfigPanelScroll *scroll, BOOL cursorVisible
+     scroll->cursorVisible = cursorVisible;
+ 
+ #if defined(SDK_PORT_3DS)
+-    row = ((16 - scroll->y) + 20) / 24;
+-    GFL_BGSystemSetScriptPaletteNumber(scroll->rowsBg, 0, 0, 32, OPTION_COUNT * 3, 5);
+-    for (j = 0; j < 5; j++) {
+-        if (row + (int)j >= 0 && row + (int)j < OPTION_COUNT) {
+-            GFL_BGSystemSetScriptPaletteNumber(scroll->rowsBg, 0, (u8)((row + j) * 3), 32, 3,
+-                                               sConfigPanelRowPalettes[j]);
++    {
++        int visRows = ConfigPanel_VisibleRowCount();
++        row = ((16 - scroll->y) + 20) / 24;
++        GFL_BGSystemSetScriptPaletteNumber(scroll->rowsBg, 0, 0, 32, (u8)(visRows * 3), 5);
++        for (j = 0; j < 5; j++) {
++            if (row + (int)j >= 0 && row + (int)j < visRows) {
++                GFL_BGSystemSetScriptPaletteNumber(scroll->rowsBg, 0, (u8)((row + j) * 3), 32, 3,
++                                                   sConfigPanelRowPalettes[j]);
++            }
+         }
+     }
+ #else
+@@ -1998,42 +2141,61 @@ static void ConfigPanelScroll_Draw(ConfigPanelScroll *scroll, BOOL cursorVisible
+ #endif
+ 
+     for (i = 0; i < ITEM_COUNT; i++) {
++#if defined(SDK_PORT_3DS)
++        u8 labelY;
++        if (ConfigPanel_IsOptionHidden((int)sConfigPanelItems[i].option)) {
++            continue;
++        }
++        labelY = (u8)(ConfigPanel_OptionToRow((int)sConfigPanelItems[i].option) * 3);
++#else
++        u8 labelY = sConfigPanelLabels[i].y;
++#endif
+         if (scroll->cursor == sConfigPanelItems[i].option && cursorVisible) {
+             if (ConfigPanelOptions_IsSet(&scroll->options, i)) {
+-                GFL_BGSystemSetScriptPaletteNumber(scroll->textBg, sConfigPanelLabels[i].x, sConfigPanelLabels[i].y,
++                GFL_BGSystemSetScriptPaletteNumber(scroll->textBg, sConfigPanelLabels[i].x, labelY,
+                                                    sConfigPanelLabels[i].width, sConfigPanelLabels[i].height,
+                                                    PALETTE_CURSOR);
+             } else {
+-                GFL_BGSystemSetScriptPaletteNumber(scroll->textBg, sConfigPanelLabels[i].x, sConfigPanelLabels[i].y,
++                GFL_BGSystemSetScriptPaletteNumber(scroll->textBg, sConfigPanelLabels[i].x, labelY,
+                                                    sConfigPanelLabels[i].width, sConfigPanelLabels[i].height,
+                                                    PALETTE_VALUE_UNSET_CURSOR);
+             }
+         } else {
+             if (ConfigPanelOptions_IsSet(&scroll->options, i)) {
+-                GFL_BGSystemSetScriptPaletteNumber(scroll->textBg, sConfigPanelLabels[i].x, sConfigPanelLabels[i].y,
++                GFL_BGSystemSetScriptPaletteNumber(scroll->textBg, sConfigPanelLabels[i].x, labelY,
+                                                    sConfigPanelLabels[i].width, sConfigPanelLabels[i].height,
+                                                    PALETTE_TEXT_NORMAL);
+             } else {
+-                GFL_BGSystemSetScriptPaletteNumber(scroll->textBg, sConfigPanelLabels[i].x, sConfigPanelLabels[i].y,
++                GFL_BGSystemSetScriptPaletteNumber(scroll->textBg, sConfigPanelLabels[i].x, labelY,
+                                                    sConfigPanelLabels[i].width, sConfigPanelLabels[i].height,
+                                                    PALETTE_VALUE_UNSET);
+             }
+         }
+     }
+     for (i = WINDOW_OPTION; i < LABEL_COUNT; i++) {
++#if defined(SDK_PORT_3DS)
++        u8 labelY;
++        if (ConfigPanel_IsOptionHidden(i - WINDOW_OPTION)) {
++            continue;
++        }
++        labelY = (u8)(ConfigPanel_OptionToRow(i - WINDOW_OPTION) * 3);
++#else
++        u8 labelY = sConfigPanelLabels[i].y;
++#endif
+         if (i - WINDOW_OPTION == scroll->cursor && cursorVisible) {
+-            GFL_BGSystemSetScriptPaletteNumber(scroll->textBg, sConfigPanelLabels[i].x, sConfigPanelLabels[i].y,
++            GFL_BGSystemSetScriptPaletteNumber(scroll->textBg, sConfigPanelLabels[i].x, labelY,
+                                                sConfigPanelLabels[i].width, sConfigPanelLabels[i].height,
+                                                PALETTE_CURSOR);
+         } else {
+-            GFL_BGSystemSetScriptPaletteNumber(scroll->textBg, sConfigPanelLabels[i].x, sConfigPanelLabels[i].y,
++            GFL_BGSystemSetScriptPaletteNumber(scroll->textBg, sConfigPanelLabels[i].x, labelY,
+                                                sConfigPanelLabels[i].width, sConfigPanelLabels[i].height,
+                                                PALETTE_TEXT_NORMAL);
+         }
+     }
+     if (cursorVisible) {
+ #if defined(SDK_PORT_3DS)
+-        GFL_BGSystemSetScriptPaletteNumber(scroll->rowsBg, 0, scroll->cursor * 3, 32, 3, PALETTE_CURSOR);
++        GFL_BGSystemSetScriptPaletteNumber(scroll->rowsBg, 0, (u8)(ConfigPanel_OptionToRow(scroll->cursor) * 3), 32, 3,
++                                           PALETTE_CURSOR);
+ #else
+         GFL_BGSystemSetScriptPaletteNumber(scroll->rowsBg, 0, scroll->cursor * 3 + 2, 32, 3, PALETTE_CURSOR);
+ #endif
+@@ -2083,10 +2245,16 @@ static void ConfigPanelScroll_Move(ConfigPanelScroll *scroll, int dy, int min, i
+ #endif
+     for (i = 0; i < ITEM_COUNT; i++) {
+         pos.x = sConfigPanelItems[i].x;
+-        pos.y = scroll->y + sConfigPanelItems[i].y;
+ #if defined(SDK_PORT_3DS)
+-        CellActor_SetVisible(scroll->actors[i],
+-                             (i != ITEM_3DS_ACCENT && pos.y >= ROWS_TOP - 23 && pos.y < ROWS_BOTTOM) ? TRUE : FALSE);
++        {
++            BOOL hidden = (i == ITEM_3DS_ACCENT) ||
++                          ConfigPanel_IsOptionHidden((int)sConfigPanelItems[i].option);
++            pos.y = scroll->y + ConfigPanel_OptionToRow((int)sConfigPanelItems[i].option) * 24;
++            CellActor_SetVisible(scroll->actors[i],
++                                 (!hidden && pos.y >= ROWS_TOP - 23 && pos.y < ROWS_BOTTOM) ? TRUE : FALSE);
++        }
++#else
++        pos.y = scroll->y + sConfigPanelItems[i].y;
+ #endif
+         CellActor_SetSurfacePosition(scroll->actors[i], &pos, CELL_ACTOR_SURFACE_MAIN);
+     }
+@@ -2099,7 +2267,7 @@ static void ConfigPanelScroll_EnsureVisible(ConfigPanelScroll *scroll) {
+     if (scroll->cursor < 0 || scroll->cursor >= OPTION_COUNT) {
+         return;
+     }
+-    rowTop = scroll->y + scroll->cursor * 24;
++    rowTop = scroll->y + ConfigPanel_OptionToRow(scroll->cursor) * 24;
+     rowBottom = rowTop + 24;
+     if (rowTop < ROWS_TOP) {
+         ConfigPanelScroll_Move(scroll, rowTop - ROWS_TOP, SCROLL_Y_MIN, SCROLL_Y_MAX);
+@@ -2115,7 +2283,14 @@ static void ConfigPanelScroll_TouchItems(ConfigPanelScroll *scroll, const Config
+     ConfigPanelRect rect;
+ 
+     for (i = 0; i < ITEM_COUNT; i++) {
++#if defined(SDK_PORT_3DS)
++        if (ConfigPanel_IsOptionHidden((int)sConfigPanelItems[i].option)) {
++            continue;
++        }
++        rect.top = scroll->y + ConfigPanel_OptionToRow((int)sConfigPanelItems[i].option) * 24;
++#else
+         rect.top = scroll->y + sConfigPanelItems[i].hitY;
++#endif
+         rect.left = sConfigPanelItems[i].hitX;
+         rect.bottom = rect.top + sConfigPanelItems[i].hitHeight;
+         rect.right = rect.left + sConfigPanelItems[i].hitWidth;
+@@ -2157,15 +2332,21 @@ static void ConfigPanelScroll_Step(ConfigPanelScroll *scroll, int dir) {
+ static s32 ConfigPanelScroll_GetTouchedRow(ConfigPanelScroll *scroll, const ConfigPanelPoint *point) {
+ #if defined(SDK_PORT_3DS)
+     int y = 16 - scroll->y;
++    u32 row = (y + point->y - 16) / 24;
++
++    if ((int)row >= ConfigPanel_VisibleRowCount()) {
++        return scroll->cursor;
++    }
++    return ConfigPanel_RowToOption((int)row);
+ #else
+     int y = GFL_BGSystemGetBGOffsetY(scroll->rowsBg);
+-#endif
+     u32 row = (y + point->y - 16) / 24;
+ 
+     if (row >= OPTION_COUNT) {
+         row = scroll->cursor;
+     }
+     return row;
++#endif
+ }
+ 
+ static void ConfigPanelScroll_Tick(ConfigPanelScroll *scroll) {
+@@ -2282,15 +2463,36 @@ static void ConfigPanelOptions_Init(ConfigPanelOptions *options, Config *config)
+     options->config = config;
+     options->values[OPTION_TEXT_SPEED] = Config_GetTextSpeed(config);
+     options->values[OPTION_BATTLE_SCENE] = Config_GetBattleScene(config);
+-    options->values[OPTION_BATTLE_STYLE] = Config_GetBattleStyle(config);
++    options->values[OPTION_BATTLE_STYLE] =
++#if defined(SDK_PORT_3DS)
++        ConfigPanel_IsBattleStyleLocked() ? CONFIG_BATTLE_STYLE_SET :
++#endif
++        Config_GetBattleStyle(config);
+     options->values[OPTION_SOUND] = getSoundFlags(config);
+     options->values[OPTION_SAVE_BEFORE_IR] = Config_GetSaveBeforeIR(config);
+ #if defined(SDK_PORT_3DS)
+     options->values[OPTION_3DS_SPRITES] = (u8)(NitroPort_Option(NITRO_OPT_SPRITE_STYLE) != 0 ? 1 : 0);
+     options->values[OPTION_3DS_FPS_COUNTER] = (u8)(NitroPort_Option(NITRO_OPT_FPS_COUNTER) != 0 ? 1 : 0);
+-    options->values[OPTION_3DS_UI_THEME] = (u8)(NitroPort_UiThemeIsWhite2() ? 1 : 0);
+-    options->accentDefaulted = (u8)(NitroPort_AccentTheme() == NITRO_ACCENT_DEFAULT ? 1 : 0);
+-    options->values[OPTION_3DS_ACCENT] = (u8)NitroPort_AccentThemeResolved(playerGender);
++    {
++        int savedUiTheme = bb2_col_get_ui_theme_from_cfg(config);
++        int savedAccent = bb2_col_get_color_theme_from_cfg(config);
++        NitroPort_OptionSetSession(NITRO_OPT_UI_THEME, savedUiTheme);
++        NitroPort_OptionSetSession(NITRO_OPT_ACCENT_THEME, savedAccent);
++        options->values[OPTION_3DS_UI_THEME] = (u8)(savedUiTheme != 0 ? 1 : 0);
++        options->accentDefaulted = (u8)(savedAccent == NITRO_ACCENT_DEFAULT ? 1 : 0);
++        options->values[OPTION_3DS_ACCENT] = (u8)NitroPort_AccentThemeResolved(playerGender);
++    }
++    {
++        uint16_t col = bb2_col_get_options_from_cfg(config);
++        options->values[OPTION_COL_INSTANT_UI] = (u8)(bb2_col_is_instant_ui_from_opts(col) ? 1 : 0);
++        options->values[OPTION_COL_FAST_SPEED] = (u8)(bb2_col_is_fast_speed_from_opts(col) ? 1 : 0);
++        options->values[OPTION_COL_3D_BACKDROPS] = (u8)((col & BB2_COL_OPT_3D_BACKDROPS_OFF) != 0u ? 0 : 1);
++        options->values[OPTION_COL_BATTLE_INFO] = (u8)((col & BB2_COL_OPT_BATTLE_INFO) != 0u ? 1 : 0);
++        options->values[OPTION_COL_OW_ENCOUNTERS] =
++            (u8)(bb2_col_is_ow_encounters_enabled_from_cfg(config) ? 1 : 0);
++        options->values[OPTION_COL_BAG_AUTOSORT] =
++            (u8)(bb2_col_is_bag_autosort_enabled_from_cfg(config) ? 1 : 0);
++    }
+ #endif
+ }
+ 
+@@ -2302,15 +2504,35 @@ static void ConfigPanelOptions_Exit(ConfigPanelOptions *options) {
+ static void ConfigPanelOptions_Apply(const ConfigPanelOptions *options) {
+     Config_SetTextSpeed(options->config, options->values[OPTION_TEXT_SPEED]);
+     Config_SetBattleScene(options->config, options->values[OPTION_BATTLE_SCENE]);
+-    Config_SetBattleStyle(options->config, options->values[OPTION_BATTLE_STYLE]);
++    Config_SetBattleStyle(
++        options->config,
++#if defined(SDK_PORT_3DS)
++        ConfigPanel_IsBattleStyleLocked() ? CONFIG_BATTLE_STYLE_SET :
++#endif
++        options->values[OPTION_BATTLE_STYLE]);
+     Config_SetSoundFlags(options->config, options->values[OPTION_SOUND]);
+     Config_SetSaveBeforeIR(options->config, options->values[OPTION_SAVE_BEFORE_IR]);
+ #if defined(SDK_PORT_3DS)
+     NitroPort_OptionSet(NITRO_OPT_SPRITE_STYLE, options->values[OPTION_3DS_SPRITES]);
+     NitroPort_OptionSet(NITRO_OPT_FPS_COUNTER, options->values[OPTION_3DS_FPS_COUNTER]);
+-    NitroPort_OptionSet(NITRO_OPT_UI_THEME, options->values[OPTION_3DS_UI_THEME]);
+-    NitroPort_OptionSet(NITRO_OPT_ACCENT_THEME,
+-                        options->accentDefaulted ? NITRO_ACCENT_DEFAULT : (int)options->values[OPTION_3DS_ACCENT]);
++    {
++        int uiTheme = options->values[OPTION_3DS_UI_THEME] != 0 ? 1 : 0;
++        int accentTheme = options->accentDefaulted ? NITRO_ACCENT_DEFAULT : (int)options->values[OPTION_3DS_ACCENT];
++        uint16_t col = BB2_COL_OPT_SHINY_ODDS;
++        if (options->values[OPTION_COL_INSTANT_UI]) col |= BB2_COL_OPT_SPEED_MASTER | BB2_COL_OPT_INSTANT_UI_MASK;
++        if (options->values[OPTION_COL_FAST_SPEED]) col |= BB2_COL_OPT_SPEED_MASTER | BB2_COL_OPT_FAST_SPEED_MASK;
++        if (!options->values[OPTION_COL_3D_BACKDROPS]) col |= BB2_COL_OPT_3D_BACKDROPS_OFF;
++        if (options->values[OPTION_COL_BATTLE_INFO]) col |= BB2_COL_OPT_BATTLE_INFO;
++        bb2_col_set_options_to_cfg(options->config, col);
++        bb2_col_set_ui_theme_to_cfg(options->config, uiTheme);
++        bb2_col_set_color_theme_to_cfg(options->config, accentTheme);
++        NitroPort_OptionSetSession(NITRO_OPT_UI_THEME, uiTheme);
++        NitroPort_OptionSetSession(NITRO_OPT_ACCENT_THEME, accentTheme);
++        bb2_col_set_ow_encounters_enabled_to_cfg(options->config,
++                                                 options->values[OPTION_COL_OW_ENCOUNTERS] != 0);
++        bb2_col_set_bag_autosort_enabled_to_cfg(options->config,
++                                                options->values[OPTION_COL_BAG_AUTOSORT] != 0);
++    }
+ #endif
+ }
+ 
+diff --git a/src/app/dowsing/dowsing.c b/src/app/dowsing/dowsing.c
+index 901bbb7..d65afc3 100644
+--- a/src/app/dowsing/dowsing.c
++++ b/src/app/dowsing/dowsing.c
+@@ -1,4 +1,5 @@
+ #include "types.h"
++#include "bb2_compat.h"
+ #include "app/dowsing/dowsing.h"
+ #include "constants/arc.h"
+ #include "constants/flags.h"
+@@ -284,12 +285,15 @@ static BOOL DowsingSearch_Next(DowsingSearch *search, DowsingHit *hit, u32 mode,
+     BOOL found = FALSE;
+     DowsingHit candidate;
+     const HiddenItem *items = GetHiddenItems(&count);
++    const HiddenItem *extraItems = (const HiddenItem *)bb2_al4_ptr(0x02217E9Cu, 144u * sizeof(HiddenItem));
++    u32 totalCount = (extraItems != NULL) ? (213u + 144u) : (u32)count;
+ 
+     if (mode <= 1) {
+         if (!GetZoneIsHiddenGroto(zoneId)) {
+-            while (search->index < count) {
++            while (search->index < totalCount) {
+                 candidate.type = HIT_HIDDEN_ITEM;
+-                candidate.item = &items[search->index];
++                candidate.item = (search->index < 213u) ? &items[search->index]
++                                                        : &extraItems[search->index - 213u];
+                 if (DowsingSearch_IsHere(search, &candidate)) {
+                     found = TRUE;
+                     hit->type = candidate.type;
+diff --git a/src/app/move_tutor/move_tutor.c b/src/app/move_tutor/move_tutor.c
+index ef99bb6..cf0ca65 100644
+--- a/src/app/move_tutor/move_tutor.c
++++ b/src/app/move_tutor/move_tutor.c
+@@ -8,6 +8,8 @@
+ #include "pml/pml_move_reminder.h"
+ #include "pml/pml_pokemon_party.h"
+ #include "pml/pml_pokemon_personal.h"
++#include "constants/arc.h"
++#include "gfl/archive/archive_arc_tool.h"
+ 
+ MoveReminderProcessData *MoveReminderProcessData_Create(HeapID heapId) {
+     MoveReminderProcessData *data =
+@@ -39,36 +41,52 @@ u16 *PokemonParty_GetRememberableMoves(PartyPkm *pkm, HeapID heapId) {
+         known[i] = PokemonParty_GetParam(pkm, PKM_PARAM_MOVE1 + i, NULL);
+     }
+     learnset = GFL_HeapAllocate(heapId, LEARNSET_MAX * sizeof(LearnsetEntry), FALSE, "waza_oshie.c", 85);
+-    moves = GFL_HeapAllocate(heapId, LEARNSET_MAX * sizeof(u16), FALSE, "waza_oshie.c", 86);
+-    PML_LearnsetLvUpLoad(species, form, learnset);
++    moves = GFL_HeapAllocate(heapId, 3 * LEARNSET_MAX * sizeof(u16), FALSE, "waza_oshie.c", 86);
+     count = 0;
+-    for (i = 0; i < LEARNSET_MAX; i++) {
+-        if (LearnsetEntry_IsEnd(learnset[i])) {
+-            moves[count] = LEARNSET_END;
+-            break;
+-        }
+-        if (LearnsetEntry_GetLevel(learnset[i]) > level) {
+-            continue;
+-        }
+-        for (j = 0; j < 4; j++) {
+-            if (known[j] == LearnsetEntry_GetMove(learnset[i])) {
+-                break;
++    {
++        u8 stage;
++        for (stage = 0; stage < 3 && species != 0; stage++) {
++            PML_LearnsetLvUpLoad(species, form, learnset);
++            for (i = 0; i < LEARNSET_MAX; i++) {
++                if (LearnsetEntry_IsEnd(learnset[i])) {
++                    break;
++                }
++                if (LearnsetEntry_GetLevel(learnset[i]) > level) {
++                    continue;
++                }
++                for (j = 0; j < 4; j++) {
++                    if (known[j] == LearnsetEntry_GetMove(learnset[i])) {
++                        break;
++                    }
++                }
++                if (j != 4) {
++                    continue;
++                }
++                for (j = 0; j < count; j++) {
++                    if (moves[j] == LearnsetEntry_GetMove(learnset[i])) {
++                        break;
++                    }
++                }
++                if (j != count) {
++                    continue;
++                }
++                if (count < 3 * LEARNSET_MAX - 1) {
++                    moves[count] = LearnsetEntry_GetMove(learnset[i]);
++                    count++;
++                }
+             }
+-        }
+-        if (j != 4) {
+-            continue;
+-        }
+-        for (j = 0; j < count; j++) {
+-            if (moves[j] == LearnsetEntry_GetMove(learnset[i])) {
+-                break;
++            {
++                u16 dataId = (u16)PML_PersonalGetDataID(species, form);
++                u16 prev = 0;
++                if (dataId <= 0x060A) {
++                    GFL_ArcSystemReadRange(&prev, ARCID_ITEMGRA, GFL_ArcSystemGetDataMax(ARCID_ITEMGRA) - 1u, dataId * 2, 2);
++                }
++                species = (u16)(prev & 0x7FFu);
++                form = (u8)(prev >> 11);
+             }
+         }
+-        if (j != count) {
+-            continue;
+-        }
+-        moves[count] = LearnsetEntry_GetMove(learnset[i]);
+-        count++;
+     }
++    moves[count] = LEARNSET_END;
+     GFL_HeapFree(learnset);
+     return moves;
+ }
+diff --git a/src/app/move_tutor/move_tutor_main.c b/src/app/move_tutor/move_tutor_main.c
+index 17a28e8..25faebe 100644
+--- a/src/app/move_tutor/move_tutor_main.c
++++ b/src/app/move_tutor/move_tutor_main.c
+@@ -1,4 +1,5 @@
+ #include "types.h"
++#include "bb2_ui.h"
+ #include "app/pokemon_status/pokemon_status.h"
+ #include "constants/arc.h"
+ #include "constants/pokemon.h"
+@@ -1470,7 +1471,7 @@ static void MoveTutor_ReplaceChars(ArcTool *arc, u32 chars, u32 fileId, BOOL com
+ 
+ // Gives the icon of one of the Pokémon's moves its type, loaded at the next VBlank
+ static void MoveTutor_SetKnownMoveType(MoveTutorWork *data, u16 move, u16 index) {
+-    u32 type = PML_MoveGetParam(move, MOVE_PARAM_TYPE);
++    u32 type = bb2_get_party_pkm_move_type(data->param->pkm, move);
+ 
+     data->typeIcons[index].type = type;
+     data->typeIcons[index].dirty = TRUE;
+@@ -1503,7 +1504,7 @@ static void MoveTutor_UpdateListTypes(MoveTutorWork *data) {
+         if (data->param->scroll + i >= data->moveCount) {
+             CellActor_SetVisible(data->actors[ACTOR_LIST_TYPE + i], FALSE);
+         } else {
+-            type = PML_MoveGetParam(data->param->moves[data->param->scroll + i], MOVE_PARAM_TYPE);
++            type = bb2_get_party_pkm_move_type(data->param->pkm, data->param->moves[data->param->scroll + i]);
+             CellActor_SetVisible(data->actors[ACTOR_LIST_TYPE + i], TRUE);
+             CellActor_SetSequence(data->actors[ACTOR_LIST_TYPE + i], type);
+         }
+@@ -1593,7 +1594,9 @@ static u32 MoveTutor_SequenceStatusCall(MoveTutorWork *data) {
+     data->status.partyIndex = 0;
+     data->status.partyCount = 1;
+     data->status.move = MoveTutor_GetCursorMove(data);
+-    data->status.mode = PSTATUS_MODE_FORGET_MOVE;
++    data->status.mode = (data->param->mode == MOVE_REMINDER_MODE_REMEMBER)
++                            ? PSTATUS_MODE_FORGET_HM
++                            : PSTATUS_MODE_FORGET_MOVE;
+     data->status.page = PSTATUS_PAGE_INFO;
+     data->status.isNationalDex = FALSE;
+     GSYS_QueueProc(data->param->gsys, OVERLAY_PSTATUS, &PSTATUS_PROC_FUNCTIONS, &data->status);
+diff --git a/src/app/report/report.c b/src/app/report/report.c
+index 3af5476..ab7e71c 100644
+--- a/src/app/report/report.c
++++ b/src/app/report/report.c
+@@ -1,4 +1,5 @@
+ #include "types.h"
++#include "bb2_ui.h"
+ #include "app/report/report.h"
+ #include "constants/arc.h"
+ #include "constants/text_banks.h"
+@@ -402,7 +403,7 @@ static void Report_PrintWindows(ReportScreen *work) {
+     }
+ 
+     fmt = GFL_MessageDataLoadStringBufferNew(messageData, REPORT_WINDOW_BADGES);
+-    WordSetNumber(wordSet, 0, getBadgeCount(getTrainerCardDataBlkAddress(gameData)), 2, NUMBER_PAD_NONE, TRUE);
++    WordSetNumber(wordSet, 0, bb2_get_total_badge_count(getTrainerCardDataBlkAddress(gameData)), 2, NUMBER_PAD_NONE, TRUE);
+     GFL_WordSetFormatStringBuffer(wordSet, stringBuffer, fmt);
+     PrintWindow_Print(&work->windows[REPORT_WINDOW_BADGES], work->printQueue, 0, 0, stringBuffer, work->font,
+                       PRINT_COLOR(15, 14, 0));
+@@ -411,8 +412,8 @@ static void Report_PrintWindows(ReportScreen *work) {
+     // The Pokédex after flag 0x962 is set
+     if (EventWork_FlagGet(GameData_GetEventWork(GSYS_GetGameData(work->gsys)), 0x962) == TRUE) {
+         fmt = GFL_MessageDataLoadStringBufferNew(messageData, REPORT_WINDOW_POKEDEX);
+-        WordSetNumber(wordSet, 0, countSeenDexPokes(GameData_GetPokedex(gameData), work->heapId), 3, NUMBER_PAD_NONE,
+-                      TRUE);
++        bb2_wordset_number_4digit(wordSet, 0, countSeenDexPokes(GameData_GetPokedex(gameData), work->heapId), 3,
++                                  NUMBER_PAD_NONE, TRUE);
+         GFL_WordSetFormatStringBuffer(wordSet, stringBuffer, fmt);
+         PrintWindow_Print(&work->windows[REPORT_WINDOW_POKEDEX], work->printQueue, 0, 0, stringBuffer, work->font,
+                           PRINT_COLOR(15, 14, 0));
+diff --git a/src/app/town_map/town_map.c b/src/app/town_map/town_map.c
+index cc00311..8c3019d 100644
+--- a/src/app/town_map/town_map.c
++++ b/src/app/town_map/town_map.c
+@@ -10,6 +10,7 @@
+ #include "constants/text_banks.h"
+ #include "constants/zones.h"
+ #include "gfl/archive/archive_arc_tool.h"
++#include "gfl/archive/archive_arc_util.h"
+ #include "gfl/gfl_calculation_tool.h"
+ #include "gfl/gfl_gf_standard.h"
+ #include "gfl/graphics/graphics_bg_system.h"
+@@ -251,6 +252,7 @@ typedef struct {
+     BOOL zoomed;
+     TCB *vblankTask;
+     u32 unk14C;
++    BOOL initialPanPending;
+ } TownMapWork;
+ 
+ static BOOL TownMap_ProcInit(GameProc *proc, u32 *state, void *paramPtr, void *workPtr);
+@@ -360,10 +362,11 @@ static BOOL TownMap_ProcInit(GameProc *proc, u32 *state, void *paramPtr, void *w
+ 
+     GFL_OvlLoad(OVERLAY_APP_UI);
+     all = TRUE;
+-    GFL_HeapCreateChild(HEAPID_USER, HEAPID_TOWNMAP, 0x60000);
++    GFL_HeapCreateChild(HEAPID_USER, HEAPID_TOWNMAP, 0x80000);
+     work = GFL_ProcInitSubsystem(proc, sizeof(TownMapWork), HEAPID_TOWNMAP);
+     MI_CpuFill8(work, 0, sizeof(TownMapWork));
+     work->param = param;
++    work->initialPanPending = TRUE;
+     if (work->param->mode != TOWNMAP_MODE_FLY_ALL) {
+         all = FALSE;
+     }
+@@ -371,7 +374,7 @@ static BOOL TownMap_ProcInit(GameProc *proc, u32 *state, void *paramPtr, void *w
+     work->placeNames = GFL_MessageSystemLoadData(FALSE, ARCID_SYSTEM_MESSAGE, TEXT_BANK_PLACE_NAMES, HEAPID_TOWNMAP);
+     work->messageData = GFL_MessageSystemLoadData(FALSE, ARCID_SYSTEM_MESSAGE, TEXT_BANK_TOWN_MAP, HEAPID_TOWNMAP);
+     work->graphic = TownMapGraphic_Create(HEAPID_TOWNMAP);
+-    work->data = TownMapData_Load(HEAPID_TOWNMAP);
++    work->data = GFL_ArcSystemReadHeapNewLZ(85, 1, FALSE, HEAPID_TOWNMAP);
+     TownMapSequence_Init(&work->seq, work, TownMap_SequenceFadeIn);
+     if (work->param->mode != TOWNMAP_MODE_VIEW) {
+         TownMapMessageWindow_Init(&work->messageWindow, TownMapGraphic_GetBG(work->graphic, TOWNMAP_BG_TEXT),
+@@ -455,6 +458,38 @@ static BOOL TownMap_ProcExit(GameProc *proc, u32 *state, void *paramPtr, void *w
+ static BOOL TownMap_ProcMain(GameProc *proc, u32 *state, void *paramPtr, void *workPtr) {
+     TownMapWork *work = workPtr;
+ 
++    if (work->initialPanPending) {
++        u16 zone = work->param->zoneId;
++        BOOL isJohto = (zone >= 0x400u || zone == 0x269u);
++        TownMapPoint initPos;
++        TownMapPoint curPos;
++
++        work->initialPanPending = FALSE;
++        work->map.limitTop = 0;
++        work->map.limitLeft = 0;
++        work->map.limitRight = 256;
++        work->map.limitBottom = 0;
++        work->places.limitTop = 0;
++        work->places.limitLeft = -256;
++        work->places.limitRight = 0;
++        work->places.limitBottom = 0;
++        initPos.x = isJohto ? 256 : 0;
++        initPos.y = 0;
++        TownMapMap_SetPosition(&work->map, &initPos);
++        TownMapPlaces_SetScale(&work->places, work->map.scale, &work->map.pos);
++        TownMapCursor_GetPosition(&work->cursor, &curPos);
++        if (zone >= 0x4DAu && zone <= 0x4DCu) {
++            curPos.x = 429;
++            curPos.y = 19;
++            TownMapCursor_SetPosition(&work->cursor, &curPos);
++        }
++        if (isJohto && curPos.x > 255) {
++            curPos.x -= 256;
++            TownMapCursor_SetPosition(&work->cursor, &curPos);
++        }
++        TownMapCursor_UpdateRing(&work->cursor, &work->places.scroll);
++    }
++
+     TownMapSequence_Main(&work->seq);
+     TownMapGraphic_Update(work->graphic);
+     if (TownMapSequence_IsEnd(&work->seq)) {
+@@ -531,8 +566,8 @@ static void TownMap_SequenceMain(TownMapSequence *seq, u32 *state, void *data) {
+     BOOL scrolled = FALSE;
+ 
+     if (!TownMapAppBar_IsTouching(&work->appBar)) {
+-        // The zoomed map scrolls when the cursor is pushed against an edge, or with a drag
+-        if (work->zoomed && !TownMapMap_IsMoving(&work->map)) {
++        // Dual-region 512px map pans at both 1x and 2x zoom (AL4 0x0221678c)
++        if (!TownMapMap_IsMoving(&work->map)) {
+             TownMapPoint pos;
+             TownMapPoint scroll = { 0, 0 };
+             u32 keys;
+@@ -592,9 +627,11 @@ static void TownMap_SequenceMain(TownMapSequence *seq, u32 *state, void *data) {
+                     work->param->zoneId = TownMapPlace_GetParam(ringed, TOWNMAP_PARAM_ZONE);
+                     work->param->warpX = TownMapPlace_GetParam(ringed, TOWNMAP_PARAM_WARP_X);
+                     work->param->warpZ = TownMapPlace_GetParam(ringed, TOWNMAP_PARAM_WARP_Z);
+-                    // Join Avenue is flown to from Route 4
++                    // Join Avenue is flown to from Route 4; Boundless Johto redirect 0x4c3 -> 0x49b
+                     if (work->param->zoneId == ZONE_JOIN_AVENUE) {
+                         work->param->zoneId = ZONE_ROUTE_4;
++                    } else if (work->param->zoneId == 0x4C3u) {
++                        work->param->zoneId = 0x49Bu;
+                     }
+                     GFL_SoundSEPlay(SEQ_SE_DECIDE1);
+                     TownMapSequence_SetNext(seq, TownMap_SequenceFadeOut);
+@@ -657,7 +694,18 @@ static void TownMap_SequenceMain(TownMapSequence *seq, u32 *state, void *data) {
+             TownMapPoint pos;
+ 
+             TownMapCursor_GetPosition(&work->cursor, &pos);
+-            TownMapMap_StartZoom(&work->map, 2 * FX32_ONE, &sTownMapCenter, &pos);
++            {
++                TownMapPoint startPos;
++                TownMapPoint endPos;
++                TownMapMap_GetPosition(&work->map, &startPos);
++                endPos.x = pos.x - TOWNMAP_CENTER_X + startPos.x * 2;
++                endPos.y = pos.y - TOWNMAP_CENTER_Y;
++                work->map.moving = TRUE;
++                work->map.scaleStart = work->map.scale;
++                work->map.scaleEnd = 2 * FX32_ONE;
++                work->map.start = startPos;
++                work->map.end = endPos;
++            }
+             GFL_SoundSEPlay(SEQ_SE_SYS_09);
+             if (work->selected != NULL) {
+                 TownMapInfo_Clear(&work->info);
+@@ -670,10 +718,19 @@ static void TownMap_SequenceMain(TownMapSequence *seq, u32 *state, void *data) {
+         } else if (work->zoomed == TRUE && !TownMapMap_IsMoving(&work->map)) {
+             TownMapPoint pos;
+ 
+-            TownMapMap_GetPosition(&work->map, &pos);
+-            pos.x += TOWNMAP_CENTER_X;
+-            pos.y += TOWNMAP_CENTER_Y;
+-            TownMapMap_StartZoom(&work->map, FX32_ONE, &pos, &sTownMapCenter);
++            TownMapCursor_GetPosition(&work->cursor, &pos);
++            {
++                TownMapPoint startPos;
++                TownMapPoint endPos;
++                TownMapMap_GetPosition(&work->map, &startPos);
++                endPos.x = MATH_CLAMP((startPos.x - pos.x + TOWNMAP_CENTER_X) >> 1, 0, 256);
++                endPos.y = 0;
++                work->map.moving = TRUE;
++                work->map.scaleStart = work->map.scale;
++                work->map.scaleEnd = FX32_ONE;
++                work->map.start = startPos;
++                work->map.end = endPos;
++            }
+             GFL_SoundSEPlay(SEQ_SE_SYS_10);
+             if (work->selected != NULL) {
+                 TownMapInfo_Clear(&work->info);
+@@ -991,12 +1048,12 @@ static void TownMapPlaces_Init(TownMapPlaces *places, u16 zoneId, u16 escapeZone
+     TownMapPlace *place;
+ 
+     MI_CpuFill8(places, 0, sizeof(TownMapPlaces));
+-    places->count = TOWNMAP_PLACE_COUNT - 1;
++    places->count = 138 - 1;
+     places->gameData = gameData;
+     places->places = GFL_HeapAllocate(heapId, places->count * sizeof(TownMapPlace), FALSE, "townmap.c", 2261);
+     MI_CpuFill8(places->places, 0, places->count * sizeof(TownMapPlace));
+     TownMapGraphic_GetResource(graphic, &chars, &cellAnims, &pltt);
+-    for (i = 0; i < TOWNMAP_PLACE_COUNT; i++) {
++    for (i = 0; i < 138; i++) {
+         u32 offset = 0;
+         u16 zone = TownMapData_GetParam(data, i, TOWNMAP_PARAM_ZONE);
+ 
+@@ -1053,14 +1110,14 @@ static void TownMapPlaces_SetScale(TownMapPlaces *places, fx32 scale, const Town
+ 
+     if (scale == FX32_ONE) {
+         places->limitTop = 0;
+-        places->limitLeft = 0;
++        places->limitLeft = -256;
+         places->limitRight = 0;
+         places->limitBottom = 0;
+     } else {
+-        places->limitTop = TOWNMAP_PLACES_TOP;
+-        places->limitLeft = TOWNMAP_SCROLL_LEFT;
+-        places->limitRight = TOWNMAP_SCROLL_RIGHT;
+-        places->limitBottom = TOWNMAP_PLACES_BOTTOM;
++        places->limitTop = -72;
++        places->limitLeft = -640;
++        places->limitRight = 128;
++        places->limitBottom = 96;
+     }
+     scroll.x = -center->x;
+     scroll.y = -center->y;
+@@ -1499,27 +1556,23 @@ static void TownMapMap_Main(TownMapMap *map, TownMapPlaces *places) {
+         moveX = (map->end.x - map->start.x) << FX32_SHIFT;
+         map->pos.x = map->start.x + ((moveX * map->frame / TOWNMAP_ZOOM_FRAMES) >> FX32_SHIFT);
+         map->pos.y = map->start.y + ((moveY * map->frame / TOWNMAP_ZOOM_FRAMES) >> FX32_SHIFT);
+-        if (map->scaleEnd == FX32_ONE) {
+-            map->limitTop = TOWNMAP_SCROLL_TOP - TOWNMAP_SCROLL_TOP / TOWNMAP_ZOOM_FRAMES * map->frame;
+-            map->limitBottom = TOWNMAP_SCROLL_BOTTOM - TOWNMAP_SCROLL_BOTTOM / TOWNMAP_ZOOM_FRAMES * map->frame;
+-            map->limitLeft = TOWNMAP_SCROLL_LEFT - TOWNMAP_SCROLL_LEFT / TOWNMAP_ZOOM_FRAMES * map->frame;
+-            map->limitRight = TOWNMAP_SCROLL_RIGHT - TOWNMAP_SCROLL_RIGHT / TOWNMAP_ZOOM_FRAMES * map->frame;
+-        } else {
+-            map->limitTop = TOWNMAP_SCROLL_TOP / TOWNMAP_ZOOM_FRAMES * map->frame;
+-            map->limitBottom = TOWNMAP_SCROLL_BOTTOM / TOWNMAP_ZOOM_FRAMES * map->frame;
+-            map->limitLeft = TOWNMAP_SCROLL_LEFT / TOWNMAP_ZOOM_FRAMES * map->frame;
+-            map->limitRight = TOWNMAP_SCROLL_RIGHT / TOWNMAP_ZOOM_FRAMES * map->frame;
+-        }
++        map->limitTop = -96;
++        map->limitLeft = -128;
++        map->limitRight = 640;
++        map->limitBottom = 72;
++        places->limitTop = -72;
++        places->limitLeft = -640;
++        places->limitRight = 128;
++        places->limitBottom = 96;
+         if (map->frame++ >= TOWNMAP_ZOOM_FRAMES) {
+             map->frame = 0;
+             map->moving = FALSE;
+             map->scale = map->scaleEnd;
+             map->pos = map->end;
+             if (map->scale == FX32_ONE) {
+-                TownMapMap_SetLimits(map, 0, 0, 0, 0);
++                TownMapMap_SetLimits(map, 0, 0, 256, 0);
+             } else {
+-                TownMapMap_SetLimits(map, TOWNMAP_SCROLL_TOP, TOWNMAP_SCROLL_LEFT, TOWNMAP_SCROLL_RIGHT,
+-                                     TOWNMAP_SCROLL_BOTTOM);
++                TownMapMap_SetLimits(map, -96, -128, 640, 72);
+             }
+             map->finished = TRUE;
+         }
+diff --git a/src/app/town_map/town_map_graphic.c b/src/app/town_map/town_map_graphic.c
+index 451ceb4..4b1e8b6 100644
+--- a/src/app/town_map/town_map_graphic.c
++++ b/src/app/town_map/town_map_graphic.c
+@@ -193,13 +193,27 @@ static void TownMapBG_Init(TownMapBG *bg, HeapID heapId) {
+         GFL_BGSystemSetBGEnabled(sTownMapBGSetups[i].bg, TRUE);
+     }
+     arc = GFL_ArcSystemCreateFileHandle(ARCID_TOWNMAP_GRA, heapId);
+-    // The map's 256-color palettes, in the slots of BG3 and BG2
+-    GFL_G2DIOLoadArcNCLRDefault(arc, 0, 2, 0x6000, 0x2000, heapId);
+-    GFL_G2DIOLoadArcNCLRDefault(arc, 0, 2, 0x4000, 0x2000, heapId);
+-    GFL_BGSystemLoadArcNCGRStatic(arc, 5, 2, 0, 0x10000, FALSE, heapId);
+-    GFL_BGSystemLoadArcNCGRStatic(arc, 7, 3, 0, 0x10000, FALSE, heapId);
+-    loadBGScreenToVramByFileNoReserveNegAlign(arc, 17, 2, 0, 0x800, FALSE, heapId);
+-    loadBGScreenToVramByFileNoReserveNegAlign(arc, 16, 3, 0, 0x800, FALSE, heapId);
++    // Boundless Dual-Region 512x256 Johto+Unova Town Map (AL4 0x02216664 / 0x02216688 / 0x02216720)
++    GFL_G2DIOLoadArcNCLRDefault(arc, 21, 2, 0x6000, 0x2000, heapId);
++    GFL_G2DIOLoadArcNCLRDefault(arc, 21, 2, 0x4000, 0x2000, heapId);
++    GFL_BGSystemLoadArcNCGRStatic(arc, 22, 2, 0, 0x10000, FALSE, heapId);
++    {
++        u8 *bmpBuf = GFL_ArcSystemReadHeapNewLZ(ARCID_TOWNMAP_GRA, 23, FALSE, heapId);
++        if (bmpBuf != NULL) {
++            GX_LoadBGPltt(bmpBuf + 2, 2, 0x1BE);
++            reg_G2_BG3CNT = 0x8883; /* priority=3, 256-color bitmap, screenBase=8 (0x20000), 512x256 */
++            GX_LoadBG3Scr(bmpBuf + 0x200, 0, 0x20000);
++            GFL_HeapFree(bmpBuf);
++        }
++    }
++    {
++        u8 *scrBuf = GFL_ArcSystemReadHeapNewLZ(ARCID_TOWNMAP_GRA, 24, FALSE, heapId);
++        if (scrBuf != NULL) {
++            GX_LoadBG2Scr(scrBuf, 0, 0x2000);
++            reg_G2_BG2CNT = (u16)((reg_G2_BG2CNT & 0x3FFFu) | 0x8000u); /* 512x512 extended BG2 */
++            GFL_HeapFree(scrBuf);
++        }
++    }
+     // The upper screen's background
+     GFL_G2DIOLoadArcNCLRDefault(arc, 1, 4, 0, 0, heapId);
+     GFL_BGSystemLoadArcNCGRStatic(arc, 6, 5, 0, 0, FALSE, heapId);
+@@ -238,7 +252,7 @@ static void TownMapCellActor_Init(TownMapCellActor *cellActor, const BGSystemVRA
+ 
+         CellActorSystem_Create(&setup, vramConfig, heapId);
+     }
+-    cellActor->units[TOWNMAP_UNIT_MAIN] = CellActorUnit_Create(128, 0, heapId);
++    cellActor->units[TOWNMAP_UNIT_MAIN] = CellActorUnit_Create(192, 0, heapId);
+     CellActorUnit_UseSystemRenderer(cellActor->units[TOWNMAP_UNIT_MAIN]);
+     GFL_BGSystemSetBGEnabledA(GX_PLANEMASK_OBJ, TRUE);
+     GFL_BGSystemSetBGEnabledB(GX_PLANEMASK_OBJ, TRUE);
+diff --git a/src/app/trainer_card/trainer_card_badge_view.c b/src/app/trainer_card/trainer_card_badge_view.c
+index 395c25b..876e1bd 100644
+--- a/src/app/trainer_card/trainer_card_badge_view.c
++++ b/src/app/trainer_card/trainer_card_badge_view.c
+@@ -35,6 +35,7 @@
+ #include "nnsys/gfd.h"
+ #include "pml/pml_pokemon_graphic.h"
+ #include "system/game/game_data.h"
++#include "system/game/game_event_work.h"
+ #include "system/save_data/save_data_time_signature.h"
+ #include "system/sound/sound_system.h"
+ #include "system/ui/ui_app_menu_common.h"
+@@ -222,6 +223,8 @@ typedef struct {
+     u8 padding324[8];
+     u8 lastPaletteIndex[BADGE_COUNT];
+     u8 padding334[0x10];
++    u8 regionPage;      /* 0 = Unova, 1 = Johto */
++    u8 brightnessTimer; /* countdown to restore sub brightness after swap */
+ } BadgeViewWork;
+ 
+ // An actor: its position, its animation, its resources as indices into the work's, and its surface
+@@ -728,12 +731,31 @@ const GameProcFunctions BADGE_VIEW_PROC_FUNCTIONS = {
+ // The first of each Gym Leader's three messages
+ static const u32 sBadgeViewLeaderMessages[BADGE_COUNT] = { 65, 68, 71, 74, 77, 80, 83, 86 };
+ 
++static const G3DSceneResourceSetup sBb2JohtoModels[BADGE_COUNT] = {
++    { ARCID_TRAINER_CARD_GRA, 89, 0, G3D_SCENE_RESOURCE_ARCSYS },
++    { ARCID_TRAINER_CARD_GRA, 90, 0, G3D_SCENE_RESOURCE_ARCSYS },
++    { ARCID_TRAINER_CARD_GRA, 91, 0, G3D_SCENE_RESOURCE_ARCSYS },
++    { ARCID_TRAINER_CARD_GRA, 92, 0, G3D_SCENE_RESOURCE_ARCSYS },
++    { ARCID_TRAINER_CARD_GRA, 93, 0, G3D_SCENE_RESOURCE_ARCSYS },
++    { ARCID_TRAINER_CARD_GRA, 94, 0, G3D_SCENE_RESOURCE_ARCSYS },
++    { ARCID_TRAINER_CARD_GRA, 95, 0, G3D_SCENE_RESOURCE_ARCSYS },
++    { ARCID_TRAINER_CARD_GRA, 96, 0, G3D_SCENE_RESOURCE_ARCSYS },
++};
++
++static const G3DSceneSetup sBb2JohtoScenes[BADGE_COUNT] = {
++    { &sBb2JohtoModels[0], 1, &sBadgeViewModelActor, 1 }, { &sBb2JohtoModels[1], 1, &sBadgeViewModelActor, 1 },
++    { &sBb2JohtoModels[2], 1, &sBadgeViewModelActor, 1 }, { &sBb2JohtoModels[3], 1, &sBadgeViewModelActor, 1 },
++    { &sBb2JohtoModels[4], 1, &sBadgeViewModelActor, 1 }, { &sBb2JohtoModels[5], 1, &sBadgeViewModelActor, 1 },
++    { &sBb2JohtoModels[6], 1, &sBadgeViewModelActor, 1 }, { &sBb2JohtoModels[7], 1, &sBadgeViewModelActor, 1 },
++};
++
+ static void BadgeView_InitScenes(BadgeViewWork *work) {
+     int i;
++    const G3DSceneSetup *scenes = (work->regionPage != 0) ? sBb2JohtoScenes : sBadgeViewScenes;
+ 
+     work->g3dManager = GFL_G3DManagerCreate(10, 10, HEAPID_TRAINER_CARD_SCREEN);
+     for (i = 0; i < BADGE_COUNT; i++) {
+-        work->scenes[i] = GFL_G3DManagerNewScene(work->g3dManager, &sBadgeViewScenes[i]);
++        work->scenes[i] = GFL_G3DManagerNewScene(work->g3dManager, &scenes[i]);
+     }
+     {
+         VecFx32 position = { 0, 0, 110 * FX32_ONE };
+@@ -961,7 +983,18 @@ static void BadgeView_DrawMessage(BadgeViewWork *work, int kind, int badge, int
+     GFL_BitmapFill(BmpWindow_GetBitmap(work->win), 0);
+     switch (kind) {
+     case BADGE_MESSAGE_BADGE: {
+-        TimeSigBadgeDate date = TimeSigSave_GetBadgeDate(work->timeSig, badge);
++        TimeSigBadgeDate date;
++        if (work->regionPage == 0) {
++            date = TimeSigSave_GetBadgeDate(work->timeSig, badge);
++        } else {
++            EventWork *ew = GameData_GetEventWork(work->param->gameData);
++            u16 *ptr = (ew != NULL) ? EventWork_GetWorkPtr(ew, (u16)(0x5110u + badge)) : NULL;
++            u16 packed = (ptr != NULL) ? *ptr : 0u;
++            date.year = (u8)((packed >> 9) & 0x7Fu);
++            date.month = (u8)((packed >> 5) & 0x0Fu);
++            date.day = (u8)(packed & 0x1Fu);
++            date.padding3 = 0;
++        }
+ 
+         WordSetNumber(work->wordSet, 0, date.year + 2000, 4, 0, TRUE);
+         WordSetNumber(work->wordSet, 1, date.month, 2, 0, TRUE);
+@@ -983,6 +1016,75 @@ static void BadgeView_DrawMessage(BadgeViewWork *work, int kind, int badge, int
+     GFL_StringBufFree(stringBuffer);
+ }
+ 
++static BOOL BadgeView_CanSwitchRegion(BadgeViewWork *work) {
++    EventWork *ew = GameData_GetEventWork(work->param->gameData);
++    if (ew == NULL) {
++        return FALSE;
++    }
++    u16 *unlock = EventWork_GetWorkPtr(ew, 0x5101u);
++    if (unlock != NULL && *unlock != 0u) {
++        return TRUE;
++    }
++    for (u16 f = 0x3F62u; f <= 0x3F69u; f++) {
++        if (EventWork_FlagGet(ew, f)) {
++            return TRUE;
++        }
++    }
++    return FALSE;
++}
++
++static void BadgeView_SwitchRegion(BadgeViewWork *work) {
++    static const u16 kLeaderClasses[2][BADGE_COUNT] = {
++        { 115, 116, 113, 112, 117, 114, 118, 119 },
++        { 127, 128, 129, 130, 131, 132, 133, 134 },
++    };
++    u32 p;
++    void *file;
++    NNSG2dCharacterData *charData;
++    NNSG2dPaletteData *plttData;
++    ArcTool *trArc;
++    int i;
++
++    work->regionPage ^= 1;
++    p = work->regionPage;
++    GXS_SetMasterBrightness(-16);
++    work->brightnessTimer = 2;
++    BadgeView_ExitScenes(work);
++
++    GFL_BGSystemLoadArcNCGRStatic(work->arc, p ? 82 : 86, 6, 0, 0, FALSE, HEAPID_TRAINER_CARD_SCREEN);
++    loadBGScreenToVramByFileNoReserveNegAlign(work->arc, p ? 83 : 38, 6, 0, 0, FALSE, HEAPID_TRAINER_CARD_SCREEN);
++    GFL_G2DIOLoadArcNCLRDefault(work->arc, p ? 85 : 1, 4, 0, 0x100, HEAPID_TRAINER_CARD_SCREEN);
++    if (work->paletteResource != NULL) {
++        GFL_HeapFree(work->paletteResource);
++    }
++    work->paletteResource = GFL_G2DIOReadNCLRArc(work->arc, p ? 84 : 0, &work->paletteData, HEAPID_TRAINER_CARD_SCREEN);
++
++    file = GFL_G2DIOReadOBJNCGRArc(work->arc, p ? 87 : 31, FALSE, &charData, HEAPID_TRAINER_CARD_SCREEN);
++    CellActorSystem_ReplaceCharData(work->res[BADGE_RESOURCE_CHARS], charData);
++    GFL_HeapFree(file);
++
++    file = GFL_G2DIOReadNCLRArc(work->arc, p ? 88 : 4, &plttData, HEAPID_TRAINER_CARD_SCREEN);
++    CellActorSystem_ReplacePlttData(work->res[BADGE_RESOURCE_PALETTE], plttData, 8);
++    GFL_HeapFree(file);
++
++    trArc = MakeTrainerGraphicArcHandle(HEAPID_TRAINER_CARD_SCREEN);
++    for (i = 0; i < BADGE_COUNT; i++) {
++        TrainerGraphic_ReplaceCellActorCharsAndPalette(trArc, kLeaderClasses[p][i],
++                                                       work->leaderResource[i].chars,
++                                                       work->leaderResource[i].palette,
++                                                       HEAPID_TRAINER_CARD_SCREEN);
++    }
++    GFL_ArcToolFree(trArc);
++
++    GFL_MessageDataFree(work->messageData);
++    work->messageData =
++        GFL_MessageSystemLoadData(FALSE, ARCID_SYSTEM_MESSAGE, p ? 495 : 379, HEAPID_TRAINER_CARD_SCREEN);
++
++    BadgeView_InitScenes(work);
++    BadgeView_SetPage(work, work->regionPage);
++    GFL_SoundSEPlay(0x086A);
++}
++
+ static int BadgeView_Input(BadgeViewWork *work) {
+     u32 x = 0;
+     u32 y = 0;
+@@ -990,6 +1092,13 @@ static int BadgeView_Input(BadgeViewWork *work) {
+     BOOL moving;
+     int hit;
+ 
++    if (work->brightnessTimer > 0) {
++        work->brightnessTimer--;
++        if (work->brightnessTimer == 0) {
++            GXS_SetMasterBrightness(0);
++        }
++    }
++
+     hit = GFL_HIDGetTouchPressedRect(sBadgeViewRects);
+     GFL_HIDGetTouchHeldRect(sBadgeViewRects);
+     GFL_HIDGetTouchPressedRect(sBadgeViewMessageRect);
+@@ -1002,6 +1111,12 @@ static int BadgeView_Input(BadgeViewWork *work) {
+         hit = TOUCH_RECT_NONE;
+     }
+     if (!moving) {
++        if (hit == TOUCH_RECT_NONE && work->mode == BADGE_MODE_NONE && work->moveSequence == BADGE_MOVE_NONE &&
++            (work->flags & (BADGE_FLAG_MOVING | BADGE_FLAG_MOVE_END)) == 0 && work->brightnessTimer == 0 &&
++            (GCTX_HIDGetPressedKeys() & (PAD_BUTTON_L | PAD_BUTTON_R)) != 0 && BadgeView_CanSwitchRegion(work)) {
++            BadgeView_SwitchRegion(work);
++            return TOUCH_RECT_NONE;
++        }
+         if (GCTX_HIDGetPressedKeys() & PAD_BUTTON_B) {
+             if (!(work->flags & (1 << (BADGE_FLAG_BUTTON_OFF_SHIFT + BADGE_BUTTON_RETURN)))) {
+                 GFL_SoundSEPlay(SEQ_SE_SW_CARD_04);
+@@ -1187,7 +1302,14 @@ static void BadgeView_InitBadges(BadgeViewWork *work, int page, int pageMax) {
+     int i;
+ 
+     for (i = 0; i < BADGE_COUNT; i++) {
+-        if (isBadgeObtained(trainerCard, i)) {
++        BOOL obtained;
++        if (work->regionPage == 0) {
++            obtained = isBadgeObtained(trainerCard, i);
++        } else {
++            EventWork *ew = GameData_GetEventWork(work->param->gameData);
++            obtained = (ew != NULL) ? EventWork_FlagGet(ew, (u16)(0x3F62u + i)) : FALSE;
++        }
++        if (obtained) {
+             CellActor_SetVisible(work->actors[BADGE_ACTOR_BADGE + i], TRUE);
+             work->hasBadge[i] = TRUE;
+         } else {
+diff --git a/src/app/trainer_card/trainer_card_bmp.c b/src/app/trainer_card/trainer_card_bmp.c
+index e34a6cb..443aea6 100644
+--- a/src/app/trainer_card/trainer_card_bmp.c
++++ b/src/app/trainer_card/trainer_card_bmp.c
+@@ -1,4 +1,5 @@
+ #include "types.h"
++#include "bb2_ui.h"
+ #include "app/trainer_card/trainer_card.h"
+ #include "constants/arc.h"
+ #include "constants/text_banks.h"
+@@ -458,7 +459,7 @@ static void TrainerCardBmp_PrintSeenCount(TrainerCardWork *work, BmpWindow *win,
+                                           StringBuf *tmp, u32 value, u32 pad, int color) {
+     u32 width;
+ 
+-    WordSetNumber(work->wordSet, 0, value, 3, pad, TRUE);
++    bb2_wordset_number_4digit(work->wordSet, 0, value, 3, pad, TRUE);
+     GFL_WordSetFormatStringBuffer(work->wordSet, tmp, work->formats[4]);
+     width = GFL_FontGetBlockWidth(tmp, work->font, 0);
+     GFL_TextRendererDrawToBitmapEx(BmpWindow_GetBitmap(win), x - (width + margin), y, tmp, work->font,
+diff --git a/src/app/trainer_card/trainer_card_system.c b/src/app/trainer_card/trainer_card_system.c
+index 4e3db18..803d6ec 100644
+--- a/src/app/trainer_card/trainer_card_system.c
++++ b/src/app/trainer_card/trainer_card_system.c
+@@ -6,6 +6,7 @@
+ #include "app/easy_chat/easy_chat_select.h"
+ #include "app/medal_box/medal_box_medal_info_beacon.h"
+ #include "app/trainer_card/trainer_card_system.h"
++#include "bb2_overworld.h"
+ #include "constants/version.h"
+ #include "field/event/event_one_time_gifts.h"
+ #include "field/event/event_proc_link.h"
+@@ -338,6 +339,7 @@ void TrainerCardData_FillExtras(TrainerCardData *data, GameData *gameData, HeapI
+     for (i = 0; i < 29; i++) {
+         wins += WorldTournamentSave_GetCount(worldTournament, i);
+     }
++    wins += bb2_pwt_extra_win_count();
+     if (wins > 9999) {
+         wins = 9999;
+     }
+diff --git a/src/app/unova_link/unova_link_key_system_main.c b/src/app/unova_link/unova_link_key_system_main.c
+index 11282dd..036b2ac 100644
+--- a/src/app/unova_link/unova_link_key_system_main.c
++++ b/src/app/unova_link/unova_link_key_system_main.c
+@@ -182,8 +182,14 @@ static BOOL KeySystem_ProcInit(GameProc *proc, u32 *state, void *param, void *da
+     KeySystemTags_Init(work->tags, HEAPID_KEY_SYSTEM);
+     work->seq = KeySystemSequence_Create(12, work, NULL, HEAPID_KEY_SYSTEM);
+     first = sStartSeqs[work->param->mode];
+-    if (SaveControl_GetErrors(GameData_GetSaveControl(work->param->gameData)) & 2) {
+-        first = KeySystem_SequenceSaveCorrupted;
++    {
++        u32 errors = SaveControl_GetErrors(GameData_GetSaveControl(work->param->gameData));
++        if (work->param->mode == UNOVA_LINK_MODE_GAME_CLEAR) {
++            errors &= ~2u;
++        }
++        if (errors & 2u) {
++            first = KeySystem_SequenceSaveCorrupted;
++        }
+     }
+     KeySystemSequence_Set(work->seq, first);
+     KeySystem_Setup(work, HEAPID_KEY_SYSTEM);
+@@ -797,7 +803,7 @@ void KeySystem_Setup(KeySystemWork *work, HeapID heapId) {
+     data = SaveOutside_GetKeyData(work->ov331Work);
+     save = GameData_GetSaveControl(work->param->gameData);
+     work->memoryLink = KeySystemData_GetMemoryLink(data);
+-    if (SaveControl_IsDataAlreadyPresent(save)) {
++    if (work->param->mode == UNOVA_LINK_MODE_GAME_CLEAR || SaveControl_IsDataAlreadyPresent(save)) {
+         work->keyInfo = getKeyInfoSaveBlk(save);
+     } else {
+         work->keyInfo = KeySystemData_GetKeyInfo(data);
+diff --git a/src/communication/pokemon_trade/pokemon_trade_proc.c b/src/communication/pokemon_trade/pokemon_trade_proc.c
+index 0c42ea9..cca835d 100644
+--- a/src/communication/pokemon_trade/pokemon_trade_proc.c
++++ b/src/communication/pokemon_trade/pokemon_trade_proc.c
+@@ -1,5 +1,6 @@
+ // The ROM names this file pokemontrade_proc.c.
+ #include "types.h"
++#include "bb2_ui.h"
+ #include "app/ui/ui_scene.h"
+ #include "app/ui/ui_touch_bar.h"
+ #include "communication/pokemon_trade/pokemon_trade_2d.h"
+@@ -2714,7 +2715,7 @@ static void PokemonTrade_FreeMons(PokemonTradeWork *work, BOOL hasParam) {
+ }
+ 
+ static void PokemonTrade_SetupBoxCounts(PokemonTradeWork *work) {
+-    int count = BoxSaveAccessor_GetAvailableBoxCount(work->boxes);
++    int count = bb2_box_get_available_clamped24(work->boxes);
+     work->columnCount = count * 6 + 2;
+     work->boxCount = count;
+     work->stripTileWidth = count * 20 + 12;
+diff --git a/src/communication/pokemon_trade/pokemon_trade_save.c b/src/communication/pokemon_trade/pokemon_trade_save.c
+index 1b57cad..4887059 100644
+--- a/src/communication/pokemon_trade/pokemon_trade_save.c
++++ b/src/communication/pokemon_trade/pokemon_trade_save.c
+@@ -1,5 +1,6 @@
+ // The ROM names this file pokemontrade_save.c.
+ #include "types.h"
++#include "bb2_ui.h"
+ #include "communication/pokemon_trade/pokemon_trade_2d.h"
+ #include "communication/pokemon_trade/pokemon_trade_3d.h"
+ #include "communication/pokemon_trade/pokemon_trade_local.h"
+@@ -413,7 +414,7 @@ static void PokemonTradeSave_ApplyTradeResult(PokemonTradeWork *work) {
+         work->backup.pokedex = PokemonTradeSave_BackupPokedex(work->gameData, work->heapId);
+         work->backup.playersMet = PokemonTradeSave_BackupPlayersMet(work->gameData, work->heapId);
+         PlayTime_GetLastSaved(GameData_GetPlayTime(work->gameData), &work->backup.lastSaved);
+-        if (work->param->box == BoxSaveAccessor_GetAvailableBoxCount(work->boxes)) {
++        if (work->param->box == bb2_box_get_available_clamped24(work->boxes)) {
+             work->backup.party = PokemonParty_Create(work->heapId);
+             PokemonParty_Copy(work->party, work->backup.party);
+             work->backup.chatot = PokemonTradeSave_ConsumeChatotVoice(work, work->party, work->param->slot);
+@@ -425,14 +426,14 @@ static void PokemonTradeSave_ApplyTradeResult(PokemonTradeWork *work) {
+         }
+     } else {
+         PokemonTradeParam *param = work->param;
+-        if (param->box == BoxSaveAccessor_GetAvailableBoxCount(work->boxes)) {
++        if (param->box == bb2_box_get_available_clamped24(work->boxes)) {
+             PokemonTradeSave_ConsumeChatotVoice(work, work->party, param->slot);
+         }
+         work->tradeUnsaved = 1;
+     }
+     {
+         PokemonTradeParam *param = work->param;
+-        if (param->box != BoxSaveAccessor_GetAvailableBoxCount(work->boxes)) {
++        if (param->box != bb2_box_get_available_clamped24(work->boxes)) {
+             pkm = PokemonParty_GetPkm(param->party, 0);
+             if (PML_ItemIsMail(PokemonParty_GetParam(pkm, PKM_PARAM_ITEM, NULL))) {
+                 MailData *block = MailBox_GetFromGameData(work->gameData);
+@@ -525,7 +526,7 @@ static void PokemonTradeSave_ApplyTradeResult(PokemonTradeWork *work) {
+         PokemonParty_ChangeForme(pkm, 0);
+         addPkmToDex(GameData_GetPokedex(work->gameData), pkm);
+     }
+-    if (work->param->box == BoxSaveAccessor_GetAvailableBoxCount(work->boxes)) {
++    if (work->param->box == bb2_box_get_available_clamped24(work->boxes)) {
+         copyPkmIntoPartyBlk(work->party, work->param->slot, pkm);
+     } else {
+         BoxSaveAccessor_SetPkm(work->boxes, work->param->box, work->param->slot, PokemonParty_ToBoxPkm(pkm));
+@@ -587,7 +588,7 @@ static void PokemonTradeSave_StepRegisterReceived(PokemonTradeWork *work) {
+     PokemonParty_InitCore(work->param->party, 6);
+     PokemonParty_AddPkm(work->param->party, pkm);
+     addPkmToDex(GameData_GetPokedex(work->gameData), pkm);
+-    if (work->param->box != BoxSaveAccessor_GetAvailableBoxCount(work->boxes) &&
++    if (work->param->box != bb2_box_get_available_clamped24(work->boxes) &&
+         PML_ItemIsMail(PokemonParty_GetParam(PokemonParty_GetPkm(work->param->party, 0), PKM_PARAM_ITEM, NULL))) {
+         GFL_MessageDataLoadStringBuffer(work->messageData, PokemonTrade_Text_MailHeldByPokemon, work->stringBuffer);
+         PokemonTradeSave_OpenMessageWindowTop(work);
+diff --git a/src/communication/world_trade/world_trade_box.c b/src/communication/world_trade/world_trade_box.c
+index 943e23e..7444a11 100644
+--- a/src/communication/world_trade/world_trade_box.c
++++ b/src/communication/world_trade/world_trade_box.c
+@@ -1,5 +1,6 @@
+ // The ROM names this file worldtrade_box.c.
+ #include "types.h"
++#include "bb2_ui.h"
+ #include "communication/world_trade/world_trade_local.h"
+ #include "constants/arc.h"
+ #include "constants/pokemon.h"
+@@ -1383,7 +1384,7 @@ BOOL WorldTrade_PokemonMailCheck(PartyPkm *pkm) {
+ static void Box_BoxCountCheck(WorldTradeWork *work) {
+     u32 i;
+ 
+-    work->boxCount = BoxSaveAccessor_GetAvailableBoxCount(work->param->myBox);
++    work->boxCount = bb2_box_get_available_clamped24(work->param->myBox);
+     if (work->boxCount < 24) {
+         for (i = 0; i < work->boxCount; i++) {
+             if (howManyPokesInGeneralAreInBox(work->param->myBox, i) == 0) {
+@@ -1391,7 +1392,7 @@ static void Box_BoxCountCheck(WorldTradeWork *work) {
+             }
+         }
+         if (i == work->boxCount) {
+-            work->boxCount = BoxSaveAccessor_UnlockMoreBoxes(work->param->myBox);
++            work->boxCount = bb2_box_unlock_clamped24(work->param->myBox);
+         }
+     }
+ }
+diff --git a/src/communication/xtransceiver/local/local_person_cheren.c b/src/communication/xtransceiver/local/local_person_cheren.c
+index 7a1bd8a..51129da 100644
+--- a/src/communication/xtransceiver/local/local_person_cheren.c
++++ b/src/communication/xtransceiver/local/local_person_cheren.c
+@@ -39,7 +39,7 @@ enum {
+ // "local_tvt_person_chelen.c": what the types of a Pokémon of the party are weak to, and what its Ability does
+ 
+ // The types a Pokémon can have; a pair of types is counted with the smaller type first
+-#define TYPE_COUNT 17
++#define TYPE_COUNT 18
+ 
+ struct LocalXtransceiverCheren {
+     int step;
+diff --git a/src/communication/xtransceiver/local/local_person_doctor.c b/src/communication/xtransceiver/local/local_person_doctor.c
+index 587be59..3c54328 100644
+--- a/src/communication/xtransceiver/local/local_person_doctor.c
++++ b/src/communication/xtransceiver/local/local_person_doctor.c
+@@ -1,6 +1,7 @@
+ // The ROM names this file local_tvt_person_doctor.c.
+ #include "communication/xtransceiver/local/local_person_doctor.h"
+ #include "types.h"
++#include "bb2_ui.h"
+ #include "communication/xtransceiver/local/local_call_data.h"
+ #include "communication/xtransceiver/local/local_character.h"
+ #include "communication/xtransceiver/local/local_common.h"
+@@ -293,8 +294,13 @@ static BOOL LocalXtransceiverDoctor_Evolution(LocalXtransceiverPerson *person,
+     case LOCAL_XTRANSCEIVER_DOCTOR_EXPLAIN_EXPLAIN: {
+         PartyPkm *pkm = LocalXtransceiverPokemonSelect_GetPkm(doctor->select);
+ 
+-        messageId = LocalXtransceiverDoctor_GetEvolutionMessage(doctor->evolutionFile,
+-                                                                PokemonParty_GetParam(pkm, PKM_PARAM_SPECIES, NULL));
++        u16 species = (u16)PokemonParty_GetParam(pkm, PKM_PARAM_SPECIES, NULL);
++        u32 extMsgId = 0;
++        if (bb2_xtransceiver_doctor_evo_msg(pkm, species, &extMsgId)) {
++            messageId = (u16)extMsgId;
++        } else {
++            messageId = LocalXtransceiverDoctor_GetEvolutionMessage(doctor->evolutionFile, species);
++        }
+         LocalXtransceiverMessage_SetPlayerName(setup->message, doctor->gameData);
+         LocalXtransceiverMessage_SetPokemonNickname(setup->message, pkm, 1);
+         LocalXtransceiverFace_Talk(face, doctor->evolutionMessageData, messageId);
+diff --git a/src/demo/demo_3d/demo_3d_data.c b/src/demo/demo_3d/demo_3d_data.c
+index f556796..2cfe98d 100644
+--- a/src/demo/demo_3d/demo_3d_data.c
++++ b/src/demo/demo_3d/demo_3d_data.c
+@@ -10,6 +10,7 @@
+ #include "gfl/heap/heap.h"
+ #include "nitro/fx.h"
+ #include "nitro/gx.h"
++#include "bb2_ui.h"
+ 
+ // The 3D demos' scenes, named after the ROM's "demo3d_data.c". A demo has a 3D set-up, a list of commands for its
+ // frames and one for its end, and its models ("units"). A model has one or more variants, picked by the player's sex,
+@@ -1718,6 +1719,12 @@ static u32 Demo3DData_CheckId(u32 demoId) {
+ }
+ 
+ const Demo3DSetup *Demo3DData_GetSetup(u32 demoId) {
++    if (demoId == 0) {
++        const void *setup = NULL;
++        if (bb2_demo3d_get_scene0(&setup, NULL, NULL, NULL, NULL)) {
++            return (const Demo3DSetup *)setup;
++        }
++    }
+     return sDemo3DScenes[Demo3DData_CheckId(demoId)].setup;
+ }
+ 
+@@ -1728,6 +1735,12 @@ G3DCurve *Demo3DData_LoadCamera(u32 demoId, HeapID heapId, u32 preloadCount) {
+ }
+ 
+ u8 Demo3DData_GetUnitCount(u32 demoId) {
++    if (demoId == 0) {
++        u32 unitCount = 0;
++        if (bb2_demo3d_get_scene0(NULL, NULL, NULL, NULL, &unitCount)) {
++            return (u8)unitCount;
++        }
++    }
+     return sDemo3DScenes[Demo3DData_CheckId(demoId)].unitCount;
+ }
+ 
+@@ -1760,10 +1773,19 @@ void Demo3DData_SetSceneSetup(G3DSceneSetup *setup, const Demo3DSceneParam *para
+     G3DSceneResourceSetup *resources = (G3DSceneResourceSetup *)setup->resources;
+     G3DSceneActorSetup *actor = (G3DSceneActorSetup *)setup->actors;
+     u32 period = 0;
+-    const Demo3DVariant *variant = Demo3DData_GetVariant(&sDemo3DScenes[param->demoId].units[unit], param);
++    const Demo3DUnit *units = sDemo3DScenes[param->demoId].units;
++    const Demo3DVariant *variant;
+     int i;
+     const Demo3DFiles *files;
+ 
++    if (param->demoId == 0) {
++        const void *sceneUnits = NULL;
++        if (bb2_demo3d_get_scene0(NULL, NULL, NULL, &sceneUnits, NULL)) {
++            units = (const Demo3DUnit *)sceneUnits;
++        }
++    }
++    variant = Demo3DData_GetVariant(&units[unit], param);
++
+     if (variant->count > 1) {
+         period = param->dayPeriod;
+     }
+@@ -1828,9 +1850,21 @@ void Demo3DData_GetFadeParams(u32 demoId, u8 fadeOut, u8 *white, u8 *frames) {
+ }
+ 
+ const Demo3DCommand *Demo3DData_GetCmds(u32 demoId) {
++    if (demoId == 0) {
++        const void *cmds = NULL;
++        if (bb2_demo3d_get_scene0(NULL, &cmds, NULL, NULL, NULL)) {
++            return (const Demo3DCommand *)cmds;
++        }
++    }
+     return sDemo3DScenes[Demo3DData_CheckId(demoId)].cmds;
+ }
+ 
+ const Demo3DCommand *Demo3DData_GetEndCmds(u32 demoId) {
++    if (demoId == 0) {
++        const void *endCmds = NULL;
++        if (bb2_demo3d_get_scene0(NULL, NULL, &endCmds, NULL, NULL)) {
++            return (const Demo3DCommand *)endCmds;
++        }
++    }
+     return sDemo3DScenes[Demo3DData_CheckId(demoId)].endCmds;
+ }
+diff --git a/src/demo/ending/ending_battle_lose_message.c b/src/demo/ending/ending_battle_lose_message.c
+index 4707e27..86df20e 100644
+--- a/src/demo/ending/ending_battle_lose_message.c
++++ b/src/demo/ending/ending_battle_lose_message.c
+@@ -1,4 +1,5 @@
+ #include "types.h"
++#include "bb2_nuzlocke.h"
+ #include "constants/arc.h"
+ #include "constants/text_banks.h"
+ #include "constants/version.h"
+@@ -72,7 +73,7 @@ static BOOL BattleLoseMessage_Init(GameProc *proc, u32 *state, void *param, void
+ static BOOL BattleLoseMessage_Main(GameProc *proc, u32 *state, void *param, void *work) {
+     BattleLoseMessage *msg = work;
+     BmpWindow *window;
+-    u32 keys = GCTX_HIDGetPressedKeys();
++    u32 keys = bb2_nuzlocke_filter_gameover_keys(GCTX_HIDGetPressedKeys());
+ 
+     switch (*state) {
+     case STATE_SETUP:
+@@ -182,7 +183,14 @@ static void BattleLoseMessage_PrintMessage(BattleLoseMessage *msg, u32 messageId
+ 
+     GFL_BitmapFill(BmpWindow_GetBitmap(msg->window), 0);
+     GFL_BitmapFill(BmpWindow_GetBitmap(msg->window), 15);
+-    GFL_MessageDataLoadStringBuffer(msg->messageData, messageId, message);
++    {
++        const u16 *nuzMsg = bb2_nuzlocke_get_gameover_msg();
++        if (nuzMsg != NULL) {
++            GFL_StringBufLoadString(message, nuzMsg);
++        } else {
++            GFL_MessageDataLoadStringBuffer(msg->messageData, messageId, message);
++        }
++    }
+     copyVarForText(msg->wordSet, 1, msg->playerInfo);
+     GFL_WordSetFormatStringBuffer(msg->wordSet, formatted, message);
+     GFL_TextRndUpdateColorIndexLUT(1, 2, 15);
+diff --git a/src/demo/evolution/evolution_demo.c b/src/demo/evolution/evolution_demo.c
+index d86eb22..912a958 100644
+--- a/src/demo/evolution/evolution_demo.c
++++ b/src/demo/evolution/evolution_demo.c
+@@ -1,5 +1,6 @@
+ // The ROM names this file shinka_demo.c.
+ #include "types.h"
++#include "bb2_ui.h"
+ #include "app/pokemon_status/pokemon_status.h"
+ #include "app/ui/ui_scene.h"
+ #include "app/ui/ui_yes_no_menu.h"
+@@ -533,7 +534,7 @@ static BOOL EvolutionDemo_Main(GameProc *proc, u32 *state, void *param, void *da
+         work->learnIndex = 0;
+         break;
+     case EVOLUTION_DEMO_LEARN_MOVE:
+-        work->move = PokemonParty_LearnNextLevelMove(work->pkm, &work->learnIndex, work->heapId);
++        work->move = bb2_evo_learn_next_move(work->pkm, &work->learnIndex, work->heapId);
+         if (work->move == MOVE_NONE) {
+             work->state = EVOLUTION_DEMO_END;
+         } else if (work->move != LEARN_MOVE_KNOWN) {
+@@ -858,8 +859,7 @@ static void EvolutionDemo_InitGraphics(EvolutionDemoParam *param, EvolutionDemoW
+     GFL_BGSystemResetStdPalette(0, GX_RGB(0, 0, 0));
+     GFL_BGSystemResetStdPalette(4, GX_RGB(0, 0, 0));
+     if (work->state == EVOLUTION_DEMO_WAIT) {
+-        if (param->method == EVO_METHOD_ITEM || param->method == EVO_METHOD_ITEM_MALE ||
+-            param->method == EVO_METHOD_ITEM_FEMALE) {
++        if (bb2_evo_is_non_cancellable_method((u8)param->method)) {
+             param->canCancel = FALSE;
+         }
+     }
+diff --git a/src/demo/evolution/evolution_view.c b/src/demo/evolution/evolution_view.c
+index b28b7fe..46f0bf8 100644
+--- a/src/demo/evolution/evolution_view.c
++++ b/src/demo/evolution/evolution_view.c
+@@ -581,11 +581,11 @@ static void EvolutionDemoView_AddMultiCellSprite(EvolutionDemoView *view) {
+     if (view->played == FALSE) {
+         for (i = 0; i < NELEMS(view->multiCellSprite); i++) {
+             if (i == SPRITE_BEFORE) {
+-                view->multiCellSprite[i] = MultiCellSpriteSystem_AddPartyPkm(
++                view->multiCellSprite[i] = MultiCellSpriteSystem_AddPartyPkmBB2(
+                     view->multiCellSpriteSystem, view->pkm, POKEMON_GRAPHIC_DIRECTION_FRONT, 0,
+                     EvolutionDemoView_GetSpriteY(view->pkm), 0);
+             } else {
+-                view->multiCellSprite[i] = MultiCellSpriteSystem_AddPartyPkm(
++                view->multiCellSprite[i] = MultiCellSpriteSystem_AddPartyPkmBB2(
+                     view->multiCellSpriteSystem, view->evolved, POKEMON_GRAPHIC_DIRECTION_FRONT, 0,
+                     EvolutionDemoView_GetSpriteY(view->evolved), 0);
+             }
+@@ -599,7 +599,7 @@ static void EvolutionDemoView_AddMultiCellSprite(EvolutionDemoView *view) {
+         }
+     } else {
+         view->multiCellSprite[SPRITE_AFTER] =
+-            MultiCellSpriteSystem_AddPartyPkm(view->multiCellSpriteSystem, view->pkm, POKEMON_GRAPHIC_DIRECTION_FRONT,
++            MultiCellSpriteSystem_AddPartyPkmBB2(view->multiCellSpriteSystem, view->pkm, POKEMON_GRAPHIC_DIRECTION_FRONT,
+                                               0, EvolutionDemoView_GetSpriteY(view->pkm), 0);
+         MultiCellSprite_SetNoShadow(view->multiCellSprite[SPRITE_AFTER], 1);
+         MultiCellSprite_SetLoopAnimation(view->multiCellSprite[SPRITE_AFTER]);
+diff --git a/src/demo/hall_of_fame/hall_of_fame_main.c b/src/demo/hall_of_fame/hall_of_fame_main.c
+index 452bd9f..4d78c25 100644
+--- a/src/demo/hall_of_fame/hall_of_fame_main.c
++++ b/src/demo/hall_of_fame/hall_of_fame_main.c
+@@ -97,8 +97,8 @@ static const VecFx32 sHallOfFameDemoCameraPosition = { 0, FX32_CONST(30), FX32_C
+ static const VecFx32 sHallOfFameDemoCameraTarget = { 0, FX32_CONST(30), 0 };
+ 
+ // The particle file of each type
+-static const u32 sHallOfFameDemoTypeParticles[] = {
+-    45, 38, 40, 46, 43, 48, 34, 41, 49, 39, 50, 42, 37, 47, 44, 36, 35,
++static const u32 sHallOfFameDemoTypeParticles[18] = {
++    45, 38, 40, 46, 43, 48, 34, 41, 49, 39, 50, 42, 37, 47, 44, 36, 35, 45,
+ };
+ 
+ void HallOfFameDemoMain_InitVBlank1st(HallOfFameDemoWork *work) {
+diff --git a/src/demo/hall_of_fame/hall_of_fame_obj.c b/src/demo/hall_of_fame/hall_of_fame_obj.c
+index d4348d9..10dc71e 100644
+--- a/src/demo/hall_of_fame/hall_of_fame_obj.c
++++ b/src/demo/hall_of_fame/hall_of_fame_obj.c
+@@ -63,8 +63,8 @@ static void HallOfFameDemoObj_InitFontOam2nd(HallOfFameDemoWork *work);
+ static void HallOfFameDemoObj_LoadResources(HallOfFameDemoWork *work);
+ 
+ // The palette file of each type, for the plates
+-static const u32 sHallOfFameDemoTypePalettes[] = {
+-    3, 9, 11, 16, 14, 18, 5, 12, 19, 10, 20, 13, 8, 17, 15, 7, 6,
++static const u32 sHallOfFameDemoTypePalettes[18] = {
++    3, 4, 11, 16, 14, 18, 5, 12, 19, 10, 20, 13, 8, 17, 15, 7, 6, 3,
+ };
+ 
+ // The actors. The order they are declared in gives the order the game has them in
+diff --git a/src/demo/intro/intro_command.c b/src/demo/intro/intro_command.c
+index d2c7547..7edf3a3 100644
+--- a/src/demo/intro/intro_command.c
++++ b/src/demo/intro/intro_command.c
+@@ -1,5 +1,7 @@
+ // The ROM names this file intro_cmd.c.
+ #include "types.h"
++#include "bb2_ext_save.h"
++#include "bb2_nuzlocke.h"
+ #include "constants/arc.h"
+ #include "constants/narc_intro.h"
+ #include "constants/sound.h"
+@@ -89,6 +91,9 @@ typedef void (*IntroWordFunction)(IntroCommand *cmd, u32 slot);
+ #define BRIGHTNESS_PLANES (GX_PLANEMASK_BG0 | GX_PLANEMASK_BG2 | GX_PLANEMASK_BG3 | GX_PLANEMASK_OBJ)
+ 
+ static BOOL IntroCommand_Nop(IntroCommand *cmd, IntroCommandWork *work, s32 *args);
++static BOOL IntroCommand_LoadAppearanceModel(IntroCommand *cmd, IntroCommandWork *work, s32 *args);
++static BOOL IntroCommand_ChooseAppearance(IntroCommand *cmd, IntroCommandWork *work, s32 *args);
++static BOOL IntroCommand_NuzlockeBit(IntroCommand *cmd, IntroCommandWork *work, s32 *args);
+ static BOOL IntroCommand_GoTo(IntroCommand *cmd, IntroCommandWork *work, s32 *args);
+ static BOOL IntroCommand_GoToModeScript(IntroCommand *cmd, IntroCommandWork *work, s32 *args);
+ static BOOL IntroCommand_YesNumber(IntroCommand *cmd, IntroCommandWork *work, s32 *args);
+@@ -224,8 +229,16 @@ static IntroCommandFunction sCommands[] = {
+     [INTRO_COMMAND_OBJ_FADE_OUT] = IntroCommand_ObjFadeOut,
+     [INTRO_COMMAND_NOP] = IntroCommand_Nop,
+     [INTRO_COMMAND_END] = NULL,
++    [INTRO_COMMAND_LOAD_APPEARANCE_MODEL] = IntroCommand_LoadAppearanceModel,
++    [INTRO_COMMAND_CHOOSE_APPEARANCE] = IntroCommand_ChooseAppearance,
++    [INTRO_COMMAND_NUZLOCKE_BIT] = IntroCommand_NuzlockeBit,
+ };
+ 
++static BOOL IntroCommand_NuzlockeBit(IntroCommand *cmd, IntroCommandWork *work, s32 *args) {
++    bb2_nuzlocke_intro_cmd(args[0]);
++    return TRUE;
++}
++
+ static BOOL IntroCommand_Nop(IntroCommand *cmd, IntroCommandWork *work, s32 *args) {
+     return TRUE;
+ }
+@@ -278,7 +291,8 @@ static BOOL IntroCommand_YesNumber(IntroCommand *cmd, IntroCommandWork *work, s3
+         items[0].value = INTRO_YES_NO_YES;
+         items[1].message = args[1];
+         items[1].value = INTRO_YES_NO_COUNT;
+-        IntroMessage_OpenMenu(cmd->msg, items, 2, args[2]);
++        /* Boundless AL[6] cmd 0x03 arg2: 1 → Yes (row 0), 0 → No (row 1). */
++        IntroMessage_OpenMenu(cmd->msg, items, 2, TRUE, (u16)((args[2] != 0) ? 0 : 1));
+         work->state++;
+         break;
+     case STEP_YESNO_WAIT:
+@@ -790,6 +804,76 @@ static BOOL IntroCommand_ModelBack(IntroCommand *cmd, IntroCommandWork *work, s3
+     return FALSE;
+ }
+ 
++static BOOL IntroCommand_LoadAppearanceModel(IntroCommand *cmd, IntroCommandWork *work, s32 *args) {
++    u32 gender = getTrainerGender(cmd->param->playerInfo);
++    s32 mode = args != NULL ? args[0] : 0;
++
++    if (mode == 2) {
++        cmd->script = (bb2_get_alt_style() == 2u) ? INTRO_SCRIPT_NUZLOCKE_ASK : INTRO_SCRIPT_APPEARANCE;
++        cmd->pc = 0;
++        return TRUE;
++    }
++    bb2_set_alt_style(0);
++    if (mode == 1) {
++        IntroG3d_ReloadStyleScene(cmd->g3d, gender);
++    } else {
++        IntroG3d_ReloadAppearanceScene(cmd->g3d, gender);
++    }
++    return TRUE;
++}
++
++static BOOL IntroCommand_ChooseAppearance(IntroCommand *cmd, IntroCommandWork *work, s32 *args) {
++    switch (work->state) {
++    case STEP_GENDER_SETUP:
++        IntroG3d_SetMode(cmd->g3d, INTRO_G3D_MODE_INITIAL);
++        work->counter = 0;
++        work->state = STEP_GENDER_ANIM_BACK;
++        break;
++    case STEP_GENDER_WAIT_KEY:
++        if (GCTX_HIDGetPressedKeys() & PAD_KEY_RIGHT) {
++            if (work->counter == 1) {
++                break;
++            }
++            GFL_SoundSEPlay(SEQ_SE_SELECT1);
++            IntroG3d_SetMode(cmd->g3d, INTRO_G3D_MODE_PREVIEW_FEMALE);
++            work->counter = 1;
++            work->state = STEP_GENDER_ANIM_BACK;
++        } else if (GCTX_HIDGetPressedKeys() & PAD_KEY_LEFT) {
++            if (work->counter == 0) {
++                break;
++            }
++            GFL_SoundSEPlay(SEQ_SE_SELECT1);
++            IntroG3d_SetMode(cmd->g3d, INTRO_G3D_MODE_PREVIEW_MALE);
++            work->counter = 0;
++            work->state = STEP_GENDER_ANIM_BACK;
++        } else if (GCTX_HIDGetPressedKeys() & PAD_BUTTON_A) {
++            GFL_SoundSEPlay(SEQ_SE_DECIDE1);
++            work->state = STEP_GENDER_SET;
++        }
++        break;
++    case STEP_GENDER_SET:
++        if (args != NULL && args[0] == 1) {
++            bb2_set_alt_style((u16)(work->counter ? 2u : 0u));
++        } else {
++            bb2_set_alt_style((u16)work->counter);
++        }
++        IntroG3d_SetMode(cmd->g3d, work->counter ? INTRO_G3D_MODE_CONFIRM_FEMALE : INTRO_G3D_MODE_CONFIRM_MALE);
++        work->state = STEP_GENDER_ANIM;
++        break;
++    case STEP_GENDER_ANIM:
++        if (IntroG3d_Animate(cmd->g3d)) {
++            return TRUE;
++        }
++        break;
++    case STEP_GENDER_ANIM_BACK:
++        if (IntroG3d_Animate(cmd->g3d)) {
++            work->state = STEP_GENDER_WAIT_KEY;
++        }
++        break;
++    }
++    return FALSE;
++}
++
+ // Copies the band to BG 2 from its middle rows outwards, two rows a frame
+ static BOOL IntroCommand_OpenBand(IntroCommand *cmd, IntroCommandWork *work, s32 *args) {
+     switch (work->state) {
+diff --git a/src/demo/intro/intro_g3d.c b/src/demo/intro/intro_g3d.c
+index c3a1be6..ff365f8 100644
+--- a/src/demo/intro/intro_g3d.c
++++ b/src/demo/intro/intro_g3d.c
+@@ -1,5 +1,6 @@
+ #include "types.h"
+ #include "constants/arc.h"
++#include "gfl/archive/archive_arc_tool.h"
+ #if defined(SDK_PORT_3DS)
+ #include "nitro_port_options.h"
+ #endif
+@@ -83,6 +84,137 @@ static const G3DSceneActorSetup sActors[] = {
+ 
+ static const G3DSceneSetup sSceneSetup = { sResources, NELEMS(sResources), sActors, NELEMS(sActors) };
+ 
++static const G3DSceneResourceSetup sMaleAppearanceResources[] = {
++    { ARCID_INTRO, 31, 0 }, { ARCID_INTRO, 16, 0 }, { ARCID_INTRO, 17, 0 },
++    { ARCID_INTRO, 18, 0 }, { ARCID_INTRO, 12, 0 }, { ARCID_INTRO, 13, 0 },
++};
++
++static const G3DSceneResourceSetup sFemaleAppearanceResources[] = {
++    { ARCID_INTRO, 32, 0 }, { ARCID_INTRO, 16, 0 }, { ARCID_INTRO, 17, 0 },
++    { ARCID_INTRO, 18, 0 }, { ARCID_INTRO, 12, 0 }, { ARCID_INTRO, 13, 0 },
++};
++
++static const G3DSceneSetup sMaleAppearanceScene = {
++    sMaleAppearanceResources, NELEMS(sMaleAppearanceResources), sActors, NELEMS(sActors),
++};
++
++static const G3DSceneSetup sFemaleAppearanceScene = {
++    sFemaleAppearanceResources, NELEMS(sFemaleAppearanceResources), sActors, NELEMS(sActors),
++};
++
++#if defined(SDK_PORT_3DS)
++static const G3DSceneResourceSetup sMaleAppearanceResourcesWhite2[] = {
++    { ARCID_INTRO, 33, 0 }, { ARCID_INTRO, 19, 0 }, { ARCID_INTRO, 20, 0 },
++    { ARCID_INTRO, 21, 0 }, { ARCID_INTRO, 14, 0 }, { ARCID_INTRO, 15, 0 },
++};
++
++static const G3DSceneResourceSetup sFemaleAppearanceResourcesWhite2[] = {
++    { ARCID_INTRO, 34, 0 }, { ARCID_INTRO, 19, 0 }, { ARCID_INTRO, 20, 0 },
++    { ARCID_INTRO, 21, 0 }, { ARCID_INTRO, 14, 0 }, { ARCID_INTRO, 15, 0 },
++};
++
++static const G3DSceneSetup sMaleAppearanceSceneWhite2 = {
++    sMaleAppearanceResourcesWhite2, NELEMS(sMaleAppearanceResourcesWhite2), sActors, NELEMS(sActors),
++};
++
++static const G3DSceneSetup sFemaleAppearanceSceneWhite2 = {
++    sFemaleAppearanceResourcesWhite2, NELEMS(sFemaleAppearanceResourcesWhite2), sActors, NELEMS(sActors),
++};
++
++static const G3DSceneResourceSetup sMaleStyleResources[] = {
++    { ARCID_INTRO, 35, 0 }, { ARCID_INTRO, 16, 0 }, { ARCID_INTRO, 17, 0 },
++    { ARCID_INTRO, 18, 0 }, { ARCID_INTRO, 12, 0 }, { ARCID_INTRO, 13, 0 },
++};
++
++static const G3DSceneResourceSetup sFemaleStyleResources[] = {
++    { ARCID_INTRO, 36, 0 }, { ARCID_INTRO, 16, 0 }, { ARCID_INTRO, 17, 0 },
++    { ARCID_INTRO, 18, 0 }, { ARCID_INTRO, 12, 0 }, { ARCID_INTRO, 13, 0 },
++};
++
++static const G3DSceneSetup sMaleStyleScene = {
++    sMaleStyleResources, NELEMS(sMaleStyleResources), sActors, NELEMS(sActors),
++};
++
++static const G3DSceneSetup sFemaleStyleScene = {
++    sFemaleStyleResources, NELEMS(sFemaleStyleResources), sActors, NELEMS(sActors),
++};
++
++static const G3DSceneResourceSetup sMaleStyleResourcesWhite2[] = {
++    { ARCID_INTRO, 37, 0 }, { ARCID_INTRO, 19, 0 }, { ARCID_INTRO, 20, 0 },
++    { ARCID_INTRO, 21, 0 }, { ARCID_INTRO, 14, 0 }, { ARCID_INTRO, 15, 0 },
++};
++
++static const G3DSceneResourceSetup sFemaleStyleResourcesWhite2[] = {
++    { ARCID_INTRO, 38, 0 }, { ARCID_INTRO, 19, 0 }, { ARCID_INTRO, 20, 0 },
++    { ARCID_INTRO, 21, 0 }, { ARCID_INTRO, 14, 0 }, { ARCID_INTRO, 15, 0 },
++};
++
++static const G3DSceneSetup sMaleStyleSceneWhite2 = {
++    sMaleStyleResourcesWhite2, NELEMS(sMaleStyleResourcesWhite2), sActors, NELEMS(sActors),
++};
++
++static const G3DSceneSetup sFemaleStyleSceneWhite2 = {
++    sFemaleStyleResourcesWhite2, NELEMS(sFemaleStyleResourcesWhite2), sActors, NELEMS(sActors),
++};
++#endif
++
++void IntroG3d_ReloadAppearanceScene(IntroG3d *g3d, u32 gender) {
++    G3DActor *actor;
++    const G3DSceneSetup *setup = gender ? &sFemaleAppearanceScene : &sMaleAppearanceScene;
++
++#if defined(SDK_PORT_3DS)
++    if (NitroPort_UiThemeIsWhite2() && GFL_ArcSystemGetDataMax(ARCID_INTRO) > 34u) {
++        setup = gender ? &sFemaleAppearanceSceneWhite2 : &sMaleAppearanceSceneWhite2;
++    }
++#endif
++    if (g3d->scene != SCENE_NONE) {
++        GFL_G3DManagerDeleteScene(g3d->manager, g3d->scene);
++    }
++    g3d->scene = GFL_G3DManagerNewScene(g3d->manager, setup);
++    actor = GFL_G3DManagerGetActor(g3d->manager, g3d->scene);
++    GFL_G3DActorBindAnim(actor, INTRO_G3D_ANIM_OPEN_JOINT);
++    GFL_G3DActorBindAnim(actor, INTRO_G3D_ANIM_OPEN_MATERIAL);
++    GFL_G3DActorUnbindAnim(actor, INTRO_G3D_ANIM_GENDER_JOINT);
++    GFL_G3DActorUnbindAnim(actor, INTRO_G3D_ANIM_GENDER_MATERIAL);
++    GFL_G3DActorUnbindAnim(actor, INTRO_G3D_ANIM_GENDER_TEXTURE_PATTERN);
++    g3d->visible = FALSE;
++    g3d->mode = 0;
++    g3d->animFinished = 0;
++    g3d->state = 0;
++    g3d->frame = 0;
++}
++
++void IntroG3d_ReloadStyleScene(IntroG3d *g3d, u32 gender) {
++    G3DActor *actor;
++    const G3DSceneSetup *setup = gender ? &sFemaleAppearanceScene : &sMaleAppearanceScene;
++
++#if defined(SDK_PORT_3DS)
++    if (GFL_ArcSystemGetDataMax(ARCID_INTRO) > 36u) {
++        setup = gender ? &sFemaleStyleScene : &sMaleStyleScene;
++        if (NitroPort_UiThemeIsWhite2() && GFL_ArcSystemGetDataMax(ARCID_INTRO) > 38u) {
++            setup = gender ? &sFemaleStyleSceneWhite2 : &sMaleStyleSceneWhite2;
++        }
++    } else if (NitroPort_UiThemeIsWhite2() && GFL_ArcSystemGetDataMax(ARCID_INTRO) > 34u) {
++        setup = gender ? &sFemaleAppearanceSceneWhite2 : &sMaleAppearanceSceneWhite2;
++    }
++#endif
++    if (g3d->scene != SCENE_NONE) {
++        GFL_G3DManagerDeleteScene(g3d->manager, g3d->scene);
++    }
++    g3d->scene = GFL_G3DManagerNewScene(g3d->manager, setup);
++    actor = GFL_G3DManagerGetActor(g3d->manager, g3d->scene);
++    GFL_G3DActorBindAnim(actor, INTRO_G3D_ANIM_OPEN_JOINT);
++    GFL_G3DActorBindAnim(actor, INTRO_G3D_ANIM_OPEN_MATERIAL);
++    GFL_G3DActorUnbindAnim(actor, INTRO_G3D_ANIM_GENDER_JOINT);
++    GFL_G3DActorUnbindAnim(actor, INTRO_G3D_ANIM_GENDER_MATERIAL);
++    GFL_G3DActorUnbindAnim(actor, INTRO_G3D_ANIM_GENDER_TEXTURE_PATTERN);
++    g3d->visible = FALSE;
++    g3d->mode = 0;
++    g3d->animFinished = 0;
++    g3d->state = 0;
++    g3d->frame = 0;
++}
++
+ IntroG3d *IntroG3d_Create(IntroGraphic *graphic, u32 mode, HeapID heapId) {
+     IntroG3d *g3d = GFL_HeapAllocate(heapId, sizeof(IntroG3d), TRUE, "intro_g3d.c", 176);
+     VecFx32 position;
+diff --git a/src/demo/intro/intro_message.c b/src/demo/intro/intro_message.c
+index 510162d..235b51d 100644
+--- a/src/demo/intro/intro_message.c
++++ b/src/demo/intro/intro_message.c
+@@ -3,6 +3,7 @@
+ #endif
+ // The ROM names this file intro_msg.c.
+ #include "types.h"
++#include "bb2_nuzlocke.h"
+ #include "constants/arc.h"
+ #include "constants/sound.h"
+ #include "demo/intro/intro.h"
+@@ -132,7 +133,26 @@ void IntroMessage_Print(IntroMessage *msg, u32 messageId, BOOL frame) {
+ 
+     GFL_BitmapFill(BmpWindow_GetBitmap(window), 15);
+     GFL_TextRndUpdateColorIndexLUT(1, 2, 15);
+-    GFL_MessageDataLoadStringBuffer(msg->messageData, messageId, msg->stringBuffer);
++    {
++        const u16 *nuzStr = bb2_nuzlocke_get_intro_string(messageId);
++        if (nuzStr != NULL) {
++            GFL_StringBufLoadString(msg->stringBuffer, nuzStr);
++        } else if (messageId == 49u && messageId >= GFL_MessageDataGetLineCount(msg->messageData)) {
++            static const u16 kAskStyle[] = {
++                'W','h','i','c','h',' ','T','r','a','i','n','e','r',' ','w','o','u','l','d',' ',
++                'y','o','u',' ','l','i','k','e',' ','t','o',' ','b','e','?', 0xFFFFu
++            };
++            GFL_StringBufLoadString(msg->stringBuffer, kAskStyle);
++        } else if (messageId == 50u && messageId >= GFL_MessageDataGetLineCount(msg->messageData)) {
++            static const u16 kConfirmStyle[] = {
++                'Y','o','u',' ','w','a','n','t',' ','t','o',' ','p','l','a','y',' ',
++                'a','s',' ','t','h','i','s',' ','T','r','a','i','n','e','r','?', 0xFFFFu
++            };
++            GFL_StringBufLoadString(msg->stringBuffer, kConfirmStyle);
++        } else {
++            GFL_MessageDataLoadStringBuffer(msg->messageData, messageId, msg->stringBuffer);
++        }
++    }
+     GFL_WordSetFormatStringBuffer(msg->wordSet, msg->expanded, msg->stringBuffer);
+ #if defined(SDK_PORT_3DS)
+     NitroPort_WindowAdded(window, 1, 1, 19, 30, 4);
+@@ -197,7 +217,7 @@ static PrintWindow *IntroMessage_InitMenuPrint(IntroMessage *msg, BmpWindow *win
+     return &msg->menuPrint;
+ }
+ 
+-void IntroMessage_OpenMenu(IntroMessage *msg, const IntroMenuItem *items, u32 count, BOOL cancelable) {
++void IntroMessage_OpenMenu(IntroMessage *msg, const IntroMenuItem *items, u32 count, BOOL cancelable, u16 cursorRow) {
+     IntroMenu *menu;
+     BmpWindow *window;
+     const IntroMenuItem *item;
+@@ -239,7 +259,10 @@ void IntroMessage_OpenMenu(IntroMessage *msg, const IntroMenuItem *items, u32 co
+     header.queue = msg->printQueue;
+     header.font = msg->font;
+     header.wait = 20;
+-    menu->list = BmpMenuList_Create(&header, 0, 0, heapId);
++    if (cursorRow >= count) {
++        cursorRow = 0;
++    }
++    menu->list = BmpMenuList_Create(&header, 0, cursorRow, heapId);
+     BmpMenuList_LoadCursor(menu->list, heapId);
+     BmpWindow_FlushChar(window);
+     BmpWindow_FlushMap(window);
+diff --git a/src/demo/intro/intro_script.c b/src/demo/intro/intro_script.c
+index a5dc2ab..4386a6d 100644
+--- a/src/demo/intro/intro_script.c
++++ b/src/demo/intro/intro_script.c
+@@ -4,6 +4,9 @@
+ #include "constants/text_banks.h"
+ #include "demo/intro/intro.h"
+ #include "demo/intro/intro_script.h"
++#include "bb2_nuzlocke.h"
++#include "constants/arc.h"
++#include "gfl/archive/archive_arc_tool.h"
+ #include "gfl/graphics/graphics_fade.h"
+ #include "nitro/fx.h"
+ #include "text/system/game_start.h"
+@@ -89,11 +92,69 @@ static const IntroCommandEntry sScriptGender[] = {
+     { INTRO_COMMAND_TALK, { GameStart_Text_YoureGirlRight, INTRO_SPRITE_PROFESSOR, TRUE } },
+     // YES / NO
+     { INTRO_COMMAND_YES_NUMBER, { GameStart_Text_Yes, GameStart_Text_No, TRUE } },
+-    { INTRO_COMMAND_GOTO, { INTRO_SCRIPT_ASK_NAME } },
++    { INTRO_COMMAND_GOTO, { INTRO_SCRIPT_STYLE } },
+     { INTRO_COMMAND_MODEL_BACK },
+     { INTRO_COMMAND_GOTO, { INTRO_SCRIPT_GENDER } },
+ };
+ 
++static const IntroCommandEntry sScriptStyle[] = {
++    { INTRO_COMMAND_LOAD_APPEARANCE_MODEL, { 1 } },
++    { INTRO_COMMAND_SET_MODEL_VISIBLE, { TRUE }, TRUE },
++    { INTRO_COMMAND_OPEN_MODEL },
++    { INTRO_COMMAND_TALK, { 49, INTRO_SPRITE_PROFESSOR, TRUE } },
++    { INTRO_COMMAND_CHOOSE_APPEARANCE, { 1 } },
++    { INTRO_COMMAND_TALK, { 50, INTRO_SPRITE_PROFESSOR, TRUE } },
++    { INTRO_COMMAND_YES_NUMBER, { GameStart_Text_Yes, GameStart_Text_No, TRUE } },
++    { INTRO_COMMAND_LOAD_APPEARANCE_MODEL, { 2 } },
++    { INTRO_COMMAND_MODEL_BACK },
++    { INTRO_COMMAND_GOTO, { INTRO_SCRIPT_STYLE } },
++    { INTRO_COMMAND_END },
++};
++
++static const IntroCommandEntry sScriptAppearance[] = {
++    { INTRO_COMMAND_LOAD_APPEARANCE_MODEL },
++    { INTRO_COMMAND_SET_MODEL_VISIBLE, { TRUE }, TRUE },
++    { INTRO_COMMAND_OPEN_MODEL },
++    { INTRO_COMMAND_TALK, { 40, INTRO_SPRITE_PROFESSOR, TRUE } },
++    { INTRO_COMMAND_CHOOSE_APPEARANCE },
++    { INTRO_COMMAND_TALK, { 41, INTRO_SPRITE_PROFESSOR, TRUE } },
++    { INTRO_COMMAND_YES_NUMBER, { GameStart_Text_Yes, GameStart_Text_No, TRUE } },
++    { INTRO_COMMAND_GOTO, { INTRO_SCRIPT_NUZLOCKE_ASK } },
++    { INTRO_COMMAND_MODEL_BACK },
++    { INTRO_COMMAND_GOTO, { INTRO_SCRIPT_APPEARANCE } },
++    { INTRO_COMMAND_END },
++};
++
++static const IntroCommandEntry sScriptNuzlockeAsk[] = {
++    { INTRO_COMMAND_NUZLOCKE_BIT, { 0xFF } },
++    { INTRO_COMMAND_MESSAGE, { 42, TRUE } },
++    { INTRO_COMMAND_YES_NUMBER, { GameStart_Text_Yes, GameStart_Text_No, FALSE } },
++    { INTRO_COMMAND_GOTO, { INTRO_SCRIPT_NUZLOCKE_RULES } },
++    { INTRO_COMMAND_GOTO, { INTRO_SCRIPT_ASK_NAME } },
++    { INTRO_COMMAND_END },
++};
++
++static const IntroCommandEntry sScriptNuzlockeRules[] = {
++    { INTRO_COMMAND_NUZLOCKE_BIT, { 0 } },
++    { INTRO_COMMAND_MESSAGE, { 43, TRUE } },
++    { INTRO_COMMAND_MESSAGE, { 44, TRUE } },
++    { INTRO_COMMAND_YES_NUMBER, { GameStart_Text_Yes, GameStart_Text_No, TRUE } },
++    { INTRO_COMMAND_NUZLOCKE_BIT, { 1 } },
++    { INTRO_COMMAND_NOP },
++    { INTRO_COMMAND_MESSAGE, { 45, TRUE } },
++    { INTRO_COMMAND_YES_NUMBER, { GameStart_Text_Yes, GameStart_Text_No, TRUE } },
++    { INTRO_COMMAND_NUZLOCKE_BIT, { 2 } },
++    { INTRO_COMMAND_NOP },
++    { INTRO_COMMAND_MESSAGE, { 46, TRUE } },
++    { INTRO_COMMAND_YES_NUMBER, { GameStart_Text_Yes, GameStart_Text_No, TRUE } },
++    { INTRO_COMMAND_NUZLOCKE_BIT, { 3 } },
++    { INTRO_COMMAND_NOP },
++    /* Set battle style question skipped (governed by Difficulty Mode, bw2-boundless #10) */
++    { INTRO_COMMAND_MESSAGE, { 48, TRUE } },
++    { INTRO_COMMAND_GOTO, { INTRO_SCRIPT_ASK_NAME } },
++    { INTRO_COMMAND_END },
++};
++
+ static const IntroCommandEntry sScriptAskName[] = {
+     { INTRO_COMMAND_SET_RESULT, { INTRO_RESULT_ENTER_NAME } },
+     // I'd like to know your name. Please tell me.
+@@ -213,8 +274,18 @@ static const IntroCommandEntry *sScripts[INTRO_SCRIPT_COUNT] = {
+     [INTRO_SCRIPT_RENAME_RIVAL] = sScriptRenameRival,
+     [INTRO_SCRIPT_FAREWELL] = sScriptFarewell,
+     [INTRO_SCRIPT_FINISH] = sScriptFinish,
++    [INTRO_SCRIPT_STYLE] = sScriptStyle,
++    [INTRO_SCRIPT_APPEARANCE] = sScriptAppearance,
++    [INTRO_SCRIPT_NUZLOCKE_ASK] = sScriptNuzlockeAsk,
++    [INTRO_SCRIPT_NUZLOCKE_RULES] = sScriptNuzlockeRules,
+ };
+ 
+ const IntroCommandEntry *IntroScript_Get(u32 script) {
++    if (script == INTRO_SCRIPT_STYLE && GFL_ArcSystemGetDataMax(ARCID_INTRO) <= 36u) {
++        return sScripts[INTRO_SCRIPT_APPEARANCE];
++    }
++    if (script == INTRO_SCRIPT_NUZLOCKE_ASK && !bb2_nuzlocke_is_supported()) {
++        return sScripts[INTRO_SCRIPT_ASK_NAME];
++    }
+     return sScripts[script];
+ }
+diff --git a/src/demo/title/title_game_start.c b/src/demo/title/title_game_start.c
+index 58b7a09..494aaee 100644
+--- a/src/demo/title/title_game_start.c
++++ b/src/demo/title/title_game_start.c
+@@ -1,4 +1,5 @@
+ #include "types.h"
++#include "bb2_nuzlocke.h"
+ #include "app/name_input/name_input_setup.h"
+ #include "constants/arc.h"
+ #include "constants/sound.h"
+@@ -369,6 +370,7 @@ static BOOL NewGame_Exit(GameProc *proc, u32 *state, void *param, void *data) {
+     GFL_HeapFree(work->newConfig);
+     FreeGameProcManager(work->procManager);
+     NewGame_ImportOutsideData(save);
++    bb2_nuzlocke_intro_commit(save);
+     procData = GameSystem_CreateProcData(GAME_ENTRYPOINT_OPENING, 0, &spawnPosition, 0);
+     NameEntryParam_Free(work->nameEntryParam);
+     GFL_ProcReleaseSubsystem(proc);
+diff --git a/src/demo/title/title_start_menu.c b/src/demo/title/title_start_menu.c
+index 5a0a458..a1e2442 100644
+--- a/src/demo/title/title_start_menu.c
++++ b/src/demo/title/title_start_menu.c
+@@ -1,5 +1,6 @@
+ // The ROM names this file startmenu.c.
+ #include "types.h"
++#include "bb2_ui.h"
+ #include "app/multiboot_parent/multiboot_parent_data_convert_system.h"
+ #include "app/mystery_gift/mystery_gift.h"
+ #include "app/unova_link/unova_link.h"
+@@ -1297,8 +1298,8 @@ static void StartMenu_InitWindows(StartMenuWork *work) {
+     // The Pokédex after flag 0x962 is set
+     if (EventWork_FlagGet(work->eventWork, 0x962) == TRUE) {
+         fmt = GFL_MessageDataLoadStringBufferNew(work->messageData, StartMenu_Text_Pokedex);
+-        WordSetNumber(work->wordSet, 0, countSeenDexPokes(getPokedexSaveAddress(work->save), HEAPID_START_MENU), 3,
+-                      NUMBER_PAD_NONE, 1);
++        bb2_wordset_number_4digit(work->wordSet, 0, countSeenDexPokes(getPokedexSaveAddress(work->save), HEAPID_START_MENU), 3,
++                                  NUMBER_PAD_NONE, 1);
+         GFL_WordSetFormatStringBuffer(work->wordSet, work->stringBuffer, fmt);
+         PrintWindow_Print(&work->windows[WINDOW_POKEDEX], work->printQueue, 0, 0, work->stringBuffer, work->font,
+                           PRINT_COLOR(1, 2, 0));
+@@ -1306,7 +1307,7 @@ static void StartMenu_InitWindows(StartMenuWork *work) {
+     }
+ 
+     fmt = GFL_MessageDataLoadStringBufferNew(work->messageData, StartMenu_Text_Badges);
+-    WordSetNumber(work->wordSet, 0, getBadgeCount(getTrainerGameInfoAddress(work->save)), 2, NUMBER_PAD_NONE, 1);
++    WordSetNumber(work->wordSet, 0, bb2_get_total_badge_count(getTrainerGameInfoAddress(work->save)), 2, NUMBER_PAD_NONE, 1);
+     GFL_WordSetFormatStringBuffer(work->wordSet, work->stringBuffer, fmt);
+     PrintWindow_Print(&work->windows[WINDOW_BADGES], work->printQueue, 0, 0, work->stringBuffer, work->font,
+                       PRINT_COLOR(1, 2, 0));
+diff --git a/src/entralink/entralink_pdw_postman.c b/src/entralink/entralink_pdw_postman.c
+index 56137f3..aa5f10c 100644
+--- a/src/entralink/entralink_pdw_postman.c
++++ b/src/entralink/entralink_pdw_postman.c
+@@ -559,7 +559,7 @@ void ScriptCommandPokemonField_ReceiveGiftItem(FieldScriptEnv *env, GameData *ga
+     heapId = FieldScriptEnv_GetHeapID(env);
+     bag = GameData_GetBag(gameData);
+     item = gift->value;
+-    if (item != ITEM_NONE && item <= ITEM_LAST) {
++    if (item != ITEM_NONE && item <= 0x049a) {
+         BagSave_AddItem(bag, item, 1, heapId);
+     }
+ }
+diff --git a/src/entralink/hidden_hollow/hidden_hollow_generate.c b/src/entralink/hidden_hollow/hidden_hollow_generate.c
+index 5d96c0b..451bf70 100644
+--- a/src/entralink/hidden_hollow/hidden_hollow_generate.c
++++ b/src/entralink/hidden_hollow/hidden_hollow_generate.c
+@@ -9,6 +9,9 @@
+ #include "gfl/gfl_random.h"
+ #include "system/save_data/save_data_high_link.h"
+ #include "system/save_data/save_data_misc.h"
++#include "system/save_data/save_data_pokedex.h"
++#include "system/save_data/save_data_save_control.h"
++#include "bb2_overworld.h"
+ 
+ #define SLOT_CHANCE_COUNT 10
+ 
+@@ -51,6 +54,44 @@ void generateHollow(RivalDataSave *data, u8 hollow) {
+             }
+         } while (++i < volume);
+     }
++    {
++        u16 starterSpecies[4];
++        if (bb2_hollow_get_starter_species(hollow, starterSpecies)) {
++            u8 uniq[4];
++            u8 uncaught[4];
++            u32 uCnt = 0;
++            u32 nCnt = 0;
++            u32 k, m;
++            PokemonDexSave *dex = getPokedexSaveAddress(SaveControl_GetInstance());
++            if (slot > 2) {
++                slot = 2;
++            }
++            for (k = 0; k < 4; k++) {
++                u16 sp = starterSpecies[k];
++                BOOL dup = FALSE;
++                if (sp == 0) {
++                    continue;
++                }
++                for (m = 0; m < uCnt; m++) {
++                    if (starterSpecies[uniq[m]] == sp) {
++                        dup = TRUE;
++                        break;
++                    }
++                }
++                if (!dup) {
++                    uniq[uCnt++] = (u8)k;
++                    if (dex != NULL && !PokemonDex_IsCaught(dex, sp)) {
++                        uncaught[nCnt++] = (u8)k;
++                    }
++                }
++            }
++            if (nCnt > 0) {
++                group = uncaught[group % nCnt];
++            } else if (uCnt > 0 && group < uCnt) {
++                group = uniq[group];
++            }
++        }
++    }
+     setSlot(data, hollow, slot);
+     setGroup(data, hollow, group);
+     setHollowGender(data, hollow, (u8)GFL_RandomLC(100));
+diff --git a/src/musical/musical_system.c b/src/musical/musical_system.c
+index cd74e4c..250a011 100644
+--- a/src/musical/musical_system.c
++++ b/src/musical/musical_system.c
+@@ -27,10 +27,13 @@ enum {
+ BOOL MusicalSystem_CanJoin(PartyPkm *pkm) {
+     BOOL result = FALSE;
+ 
+-    // Whether it is an egg
++    // Whether it is an egg or Gen 6+ species lacking Musical assets
+     if (PokemonParty_GetParam(pkm, PKM_PARAM_EGG_OR_BAD_EGG, NULL) == TRUE) {
+         return result;
+     }
++    if (PokemonParty_GetParam(pkm, PKM_PARAM_SPECIES, NULL) > 649u) {
++        return result;
++    }
+     if (hasPokemonChangedForm(PokemonParty_GetBoxPkm(pkm)) != TRUE) {
+         result = TRUE;
+     }
+diff --git a/src/pokestar/pokestar_book.c b/src/pokestar/pokestar_book.c
+index 0428b3f..944969d 100644
+--- a/src/pokestar/pokestar_book.c
++++ b/src/pokestar/pokestar_book.c
+@@ -1,4 +1,5 @@
+ #include "types.h"
++#include "bb2_ui.h"
+ #include "app/ui/ui_frame_list.h"
+ #include "app/ui/ui_print_message.h"
+ #include "app/ui/ui_scene.h"
+@@ -2631,7 +2632,7 @@ static void PokestarBook_ReadCast(PokestarBookWork *work) {
+         for (j = 0; j < MOVE_COUNT; j++) {
+             work->cast[i].moves[j] = PokemonParty_GetParam(pkm, PKM_PARAM_MOVE1 + j, NULL);
+             if (work->cast[i].moves[j] != MOVE_NONE) {
+-                work->cast[i].moveTypes[j] = PML_MoveGetParam(work->cast[i].moves[j], MOVE_PARAM_TYPE);
++                work->cast[i].moveTypes[j] = bb2_get_party_pkm_move_type(pkm, work->cast[i].moves[j]);
+             }
+         }
+     }
+diff --git a/src/tournament/battle_subway/battle_subway_script.c b/src/tournament/battle_subway/battle_subway_script.c
+index 8c99bfe..2059d81 100644
+--- a/src/tournament/battle_subway/battle_subway_script.c
++++ b/src/tournament/battle_subway/battle_subway_script.c
+@@ -19,6 +19,7 @@
+ #include "system/save_data/save_data_box.h"
+ #include "system/save_data/save_data_save_control.h"
+ #include "tournament/battle_subway/battle_subway_script.h"
++#include "bb2_overworld.h"
+ 
+ // The losses in a row that lower a Wi-Fi rank, by rank
+ static const u8 sWifiRankLoseLimits[12] = { 0, 5, 4, 4, 3, 3, 2, 2, 1, 1, 0, 0 };
+@@ -95,10 +96,7 @@ BSubwayScriptWork *BattleSubwayScript_CreateWork(GameSystem *gsys, u16 resume, u
+             bsw->partnerIndex = (u8)BSubwayPlayData_GetData(bsw->playData, BATTLE_SUBWAY_PLAY_PARTNER_INDEX, NULL);
+             BSubwayPlayData_GetData(bsw->playData, BATTLE_SUBWAY_PLAY_PARTNER_CONFIG,
+                                     &bsw->teamConfigs[bsw->partnerIndex]);
+-            level = 303;
+-            if (getTrainerGender(&GameData_GetPlayerState(gameData)->playerInfo) != 0) {
+-                level -= 3;
+-            }
++            level = bb2_subway_resume_partner_base(getTrainerGender(&GameData_GetPlayerState(gameData)->playerInfo));
+             teamIndex = bsw->partnerIndex;
+             count = BSubwayPlayData_GetData(bsw->playData, BATTLE_SUBWAY_PLAY_PARTNER_RENTAL_ITEM, NULL);
+             BattleSubwayScript_CreatePartnerMons(bsw, &bsw->partners[teamIndex], level + teamIndex, count,
+@@ -568,10 +566,7 @@ void BattleSubwayScript_CreatePartners(BSubwayScriptWork *bsw, u8 variant) {
+     u32 base;
+     s32 index;
+ 
+-    base = 0x12c;
+-    if (variant != 0) {
+-        base += 3;
+-    }
++    base = bb2_subway_create_partner_base(variant);
+     for (index = 0; index < 3; index++) {
+         bsw->partnerRentalItems[index] = BattleSubwayScript_CreateTrainer(
+             bsw, &bsw->partners[index], base + index, bsw->memberCount, bsw->memberSpecies, bsw->memberItems,
+diff --git a/src/tournament/world_tournament/world_tournament_battle.c b/src/tournament/world_tournament/world_tournament_battle.c
+index a0879ba..18bc6b0 100644
+--- a/src/tournament/world_tournament/world_tournament_battle.c
++++ b/src/tournament/world_tournament/world_tournament_battle.c
+@@ -33,6 +33,8 @@
+ #include "system/ui/ui_word_set.h"
+ #include "tournament/battle_subway/battle_subway_script.h"
+ #include "tournament/world_tournament/world_tournament.h"
++#include "bb2_ext_save.h"
++#include "bb2_ui.h"
+ 
+ // The Pokémon World Tournament's rounds, opponents and battles, in overlay 134, which names this file
+ 
+@@ -332,11 +334,11 @@ static int WorldTournamentBattle_GetRivalTrainerId(GameSystem *gsys) {
+     switch (*starter) {
+     case 0:
+     default:
+-        return TRAINER_RIVAL_7;
++        return 0x338;
+     case 1:
+-        return TRAINER_RIVAL_8;
++        return 0x339;
+     case 2:
+-        return TRAINER_RIVAL_9;
++        return 0x33A;
+     }
+ }
+ 
+@@ -538,6 +540,19 @@ void WorldTournamentBattle_EndBattle(WorldTournamentSystem *sys, GameData *gameD
+         break;
+     }
+     opponent = WorldTournamentBattle_GetOpponent(sys);
++    if (sys->tournament != WORLD_TOURNAMENT_TOURNAMENT_DOWNLOADED && opponent->trainerId >= 128) {
++        u32 extIdx = opponent->trainerId - 128u;
++        uint8_t *flagByte = bb2_event_work_get_flag_byte((uint16_t)(0x3000u + extIdx));
++        if (flagByte != NULL) {
++            *flagByte |= (uint8_t)(1u << (opponent->trainerId & 7u));
++        }
++        if (extIdx < 87u) {
++            u16 flagId = bb2_pwt_get_ext_defeat_flag(extIdx);
++            if (flagId != 0 && result == BATTLE_RESULT_VICTORY) {
++                EventWork_FlagSet(GameData_GetEventWork(gameData), flagId);
++            }
++        }
++    }
+     save = GameData_GetWorldTournamentSave(gameData);
+     if (sys->tournament != WORLD_TOURNAMENT_TOURNAMENT_DOWNLOADED && opponent->trainerId < 54) {
+         u8 slot = WorldTournamentBattle_GetRoundSlot(sys->round);
+@@ -618,12 +633,12 @@ static void WorldTournamentBattle_LoadTrainerLine(StringBuf *stringBuffer, HeapI
+         version = 1;
+     }
+     trainer = WorldTournamentEntrant_GetTrainerId(entrant);
+-    if (trainer >= 78) {
++    if (trainer >= 215) {
+         trainer = 0;
+     }
+     messageData =
+         GFL_MessageSystemLoadData(FALSE, ARCID_SYSTEM_MESSAGE, TEXT_BANK_WORLD_TOURNAMENT_TRAINER_MESSAGES, heapId);
+-    message = sTrainerLines[trainer][version] + index;
++    message = bb2_pwt_get_trainer_line_base(trainer, version) + index;
+     GFL_MessageDataLoadStringBuffer(messageData, message, stringBuffer);
+     GFL_MessageDataFree(messageData);
+ }
+diff --git a/src/tournament/world_tournament/world_tournament_make_match.c b/src/tournament/world_tournament/world_tournament_make_match.c
+index 6e59018..2c96b2f 100644
+--- a/src/tournament/world_tournament/world_tournament_make_match.c
++++ b/src/tournament/world_tournament/world_tournament_make_match.c
+@@ -12,12 +12,15 @@
+ #include "pml/pml_pokemon_party.h"
+ #include "pml/pml_trainer_tool.h"
+ #include "system/game/game_data.h"
++#include "system/game/game_system.h"
+ #include "system/player/player_my_status.h"
+ #include "system/save_data/save_data_box.h"
+ #include "system/save_data/save_data_pokedex.h"
+ #include "system/save_data/save_data_save_control.h"
+ #include "system/save_data/save_data_world_tournament.h"
+ #include "tournament/world_tournament/world_tournament.h"
++#include "bb2_ext_save.h"
++#include "bb2_ui.h"
+ 
+ // wbt_makematch.c, named after the string the ROM keeps for its asserts (overlay 135, whose only file it is): the
+ // Pokémon World Tournament's entrance, which script plugin 6 drives. It picks the eight Trainers of a tournament,
+@@ -146,6 +149,15 @@ static WorldTournamentMakeMatch *WorldTournamentMakeMatch_Create(HeapID heapId,
+     m->status = GFL_HeapAllocate(HEAPID_TAIL(heapId), param->trainerCount, FALSE, "wbt_makematch.c", 74);
+     m->encountered = GFL_HeapAllocate(HEAPID_TAIL(heapId), param->trainerCount, FALSE, "wbt_makematch.c", 75);
+     WorldTournamentMakeMatch_InitStatus(m, record);
++    {
++        u32 i;
++        for (i = 128; i < m->param->trainerCount && i < 256; i++) {
++            if (m->status[i] == WORLD_TOURNAMENT_STATUS_CANDIDATE) {
++                uint8_t *fb = bb2_event_work_get_flag_byte((uint16_t)(0x3000u + (i - 128u)));
++                m->encountered[i] = (fb != NULL) ? (u8)((*fb >> (i & 7u)) & 1u) : 0u;
++            }
++        }
++    }
+     MATH_InitRand32(&m->rand, param->seed);
+     return m;
+ }
+@@ -246,6 +258,14 @@ static int WorldTournamentMakeMatch_PickRank(WorldTournamentMakeMatch *m, u32 ra
+ // Whether the tournament takes the Trainer
+ static BOOL WorldTournamentMakeMatch_IsEligible(const WorldTournamentMatchParam *param,
+                                                 WorldTournamentTrainer *trainer) {
++    if (param->tournament >= 16 && param->tournament <= 21) {
++        u32 idx = (u32)(trainer - param->trainers);
++        u32 gender = 0;
++        if (g_GameSystem != NULL && GSYS_GetGameData(g_GameSystem) != NULL) {
++            gender = getTrainerGender(GetGameDataPlayerInfo(GSYS_GetGameData(g_GameSystem)));
++        }
++        return bb2_pwt_is_ext_trainer_eligible(param->tournament - 16u, idx, gender);
++    }
+     switch (param->tournament) {
+     case WORLD_TOURNAMENT_TOURNAMENT_MIX:
+         return trainer->inTournament14;
+@@ -438,10 +458,17 @@ static void WorldTournamentMakeMatch_PickBracket(GameData *gameData, WorldTourna
+ 
+     switch (param->tournament) {
+     default:
+-        WorldTournamentMakeMatch_PickDefault(m, result);
++        if (param->tournament >= 16 && param->tournament <= 21) {
++            u8 rank = bb2_pwt_get_extra_rank(param->tournament - 16u);
++            WorldTournamentMakeMatch_PickRank(m, rank, 7);
++            WorldTournamentMakeMatch_GetPicks(m, result);
++        } else {
++            WorldTournamentMakeMatch_PickDefault(m, result);
++        }
+         break;
+     case WORLD_TOURNAMENT_TOURNAMENT_CHAMPIONS:
+-        WorldTournamentMakeMatch_PickChampions(m, result);
++        WorldTournamentMakeMatch_PickRank(m, 4, 7);
++        WorldTournamentMakeMatch_GetPicks(m, result);
+         break;
+     case WORLD_TOURNAMENT_TOURNAMENT_TYPE_EXPERT:
+         WorldTournamentMakeMatch_PickTypeExpert(m, result);
+@@ -583,11 +610,16 @@ static void WorldTournamentEntrant_Set(WorldTournamentEntrant *entrant, u32 kind
+ static void WorldTournamentEntrant_SetFromTable(WorldTournamentSystem *sys, HeapID heapId,
+                                                 WorldTournamentEntrant *entrant, u32 index) {
+     WorldTournamentTrainer trainer;
++    u16 trainerClass;
+ 
+     WorldTournamentTrainers_Get(sys->trainers, index, &trainer);
++    trainerClass = trainer.trainerClass;
++    if (index >= 128 && index < 215) {
++        trainerClass |= (u16)bb2_pwt_get_ext_trainer_class_hi(index - 128u) << 8;
++    }
+     WorldTournamentEntrant_Set(entrant, WORLD_TOURNAMENT_ENTRANT_KIND_TABLE, index, trainer.gender, trainer.rank,
+                                trainer.iv, 0, trainer.specialPokemon != 0, trainer.type, trainer.objCode,
+-                               trainer.trainerClass, 15);
++                               trainerClass, 15);
+     WorldTournamentTool_LoadTrainerName(heapId, index, entrant->name);
+ }
+ 
+@@ -632,10 +664,15 @@ static void WorldTournamentEntrant_SetTableForDownloaded(WorldTournamentEntrant
+                                                          u8 index, WorldTournamentDownloadedTrainer *trainer,
+                                                          u32 downloadedRound, u32 rank) {
+     WorldTournamentTrainer table;
++    u16 trainerClass;
+ 
+     WorldTournamentTrainers_Get(sys->trainers, index, &table);
++    trainerClass = table.trainerClass;
++    if (index >= 128 && index < 215) {
++        trainerClass |= (u16)bb2_pwt_get_ext_trainer_class_hi((u32)index - 128u) << 8;
++    }
+     WorldTournamentEntrant_Set(entrant, WORLD_TOURNAMENT_ENTRANT_KIND_DOWNLOADED_TABLE, index, table.gender, table.rank,
+-                               table.iv, downloadedRound, FALSE, table.type, table.objCode, table.trainerClass, 15);
++                               table.iv, downloadedRound, FALSE, table.type, table.objCode, trainerClass, 15);
+     WorldTournamentTool_LoadTrainerName(sys->heapId, index, entrant->name);
+ }
+ 
+diff --git a/src/tournament/world_tournament/world_tournament_script_command_world_tournament.c b/src/tournament/world_tournament/world_tournament_script_command_world_tournament.c
+index a9da613..1842df4 100644
+--- a/src/tournament/world_tournament/world_tournament_script_command_world_tournament.c
++++ b/src/tournament/world_tournament/world_tournament_script_command_world_tournament.c
+@@ -14,6 +14,8 @@
+ #include "tournament/world_tournament/world_tournament_event_world_tournament.h"
+ #include "tournament/world_tournament/world_tournament_make_match.h"
+ #include "tournament/world_tournament/world_tournament_script_command_world_tournament.h"
++#include "bb2_ext_save.h"
++#include "bb2_ui.h"
+ 
+ // The commands of the Pokémon World Tournament's script plugins (plugins 6 and 7), from 1000, that both plugins use
+ 
+@@ -173,9 +175,18 @@ static BOOL ScriptCommand_WorldTournament_GetCategory(VM *vm, FieldScriptEnv *en
+ 
+ static BOOL ScriptCommand_WorldTournament_RecordWin(VM *vm, FieldScriptEnv *env) {
+     WorldTournamentSystem *sys = WorldTournamentCommand_GetSystem(env);
++    u32 tournament;
+ 
+     WorldTournamentSystem_GetRound(sys);
+     WorldTournamentCommand_IncrementWinCount(sys, env);
++    tournament = WorldTournamentSystem_GetTournament(sys);
++    if (tournament >= 16 && tournament <= 21) {
++        u16 workId = bb2_pwt_get_extra_win_work_id(tournament - 16u);
++        u16 *cnt = bb2_event_work_get_work_ptr(workId);
++        if (cnt != NULL && *cnt <= 9998u) {
++            (*cnt)++;
++        }
++    }
+     return FALSE;
+ }
+ 
+@@ -184,7 +195,26 @@ static BOOL ScriptCommand_WorldTournament_GetWinCount(VM *vm, FieldScriptEnv *en
+     u16 type = ScriptReadAny(vm, env);
+     u16 *var = ScriptReadVar(vm, env);
+ 
+-    *var = WorldTournamentCommand_CountWins(env, tournament, type);
++    if (tournament >= 16 && tournament <= 21) {
++        u16 workId = bb2_pwt_get_extra_win_work_id((u32)(tournament - 16u));
++        u16 *cnt = bb2_event_work_get_work_ptr(workId);
++        *var = (cnt != NULL) ? *cnt : 0;
++    } else {
++        u32 wins = WorldTournamentCommand_CountWins(env, tournament, type);
++        if (tournament == WORLD_TOURNAMENT_TOURNAMENT_NONE) {
++            u32 i;
++            for (i = 0; i < 6u; i++) {
++                u16 *cnt = bb2_event_work_get_work_ptr(bb2_pwt_get_extra_win_work_id(i));
++                if (cnt != NULL) {
++                    wins += *cnt;
++                }
++            }
++        }
++        if (wins > WORLD_TOURNAMENT_COUNT_MAX) {
++            wins = WORLD_TOURNAMENT_COUNT_MAX;
++        }
++        *var = (u16)wins;
++    }
+     return FALSE;
+ }
+ 
+diff --git a/src/tournament/world_tournament/world_tournament_system.c b/src/tournament/world_tournament/world_tournament_system.c
+index 8c5e78b..3982e5a 100644
+--- a/src/tournament/world_tournament/world_tournament_system.c
++++ b/src/tournament/world_tournament/world_tournament_system.c
+@@ -11,6 +11,7 @@
+ #include "pml/pml_pokemon_party.h"
+ #include "tournament/world_tournament/world_tournament.h"
+ #include "tournament/world_tournament/world_tournament_make_match.h"
++#include "bb2_ui.h"
+ 
+ // Multipliers in quarters: the type chart holds only 0, 2, 4 and 8
+ enum {
+@@ -189,6 +190,10 @@ PokemonParty *WorldTournamentSystem_GetOpponentParty(WorldTournamentSystem *sys)
+ }
+ 
+ u32 WorldTournamentSystem_GetEntryCount(WorldTournamentSystem *sys) {
++    if (sys->style == WORLD_TOURNAMENT_STYLE_SINGLE && sys->tournament <= 31 &&
++        ((BB2_PWT_6V6_SINGLE_MASK >> sys->tournament) & 1u) != 0) {
++        return 6;
++    }
+     return WorldTournamentStyle_GetPokemonCount(sys->style);
+ }
+ 
+@@ -317,7 +322,16 @@ u8 WorldTournamentSystem_GetRegulationId(WorldTournamentSystem *sys) {
+         regulations = sRestrictedRegulations;
+         break;
+     }
+-    return regulations[sys->style];
++    {
++        u8 regId = regulations[sys->style];
++        if (sys->style == WORLD_TOURNAMENT_STYLE_SINGLE && sys->tournament <= 31 &&
++            ((BB2_PWT_6V6_SINGLE_MASK >> sys->tournament) & 1u) != 0) {
++            if (regId == 29 || regId == 33) {
++                regId += 2;
++            }
++        }
++        return regId;
++    }
+ }
+ 
+ Regulation *WorldTournamentSystem_GetRegulation(WorldTournamentSystem *sys) {
+@@ -344,7 +358,7 @@ Regulation *WorldTournamentSystem_GetRegulation(WorldTournamentSystem *sys) {
+         PokemonRegulation_Load(WorldTournamentSystem_GetRegulationId(sys), &sys->regulation);
+         if (sys->tournament == WORLD_TOURNAMENT_TOURNAMENT_DRIFTVEIL_FIRST ||
+             sys->tournament == WORLD_TOURNAMENT_TOURNAMENT_DRIFTVEIL) {
+-            sys->regulation.level = 25;
++            sys->regulation.level = 38;
+         }
+     }
+     return &sys->regulation;
+diff --git a/src/tournament/world_tournament/world_tournament_tool.c b/src/tournament/world_tournament/world_tournament_tool.c
+index ee4a169..6b65b33 100644
+--- a/src/tournament/world_tournament/world_tournament_tool.c
++++ b/src/tournament/world_tournament/world_tournament_tool.c
+@@ -14,6 +14,7 @@
+ #include "system/game/game_event_work.h"
+ #include "system/save_data/save_data_world_tournament.h"
+ #include "tournament/world_tournament/world_tournament.h"
++#include "bb2_ui.h"
+ 
+ typedef struct {
+     u16 name;
+@@ -194,11 +195,14 @@ static BOOL WorldTournamentTournament_IsOpenByCounts(GameData *gameData, u32 tou
+     if (throughHoenn && counts[WORLD_TOURNAMENT_RECORD_SINNOH_LEADERS] != 0) {
+         allLeaders = TRUE;
+     }
++    if (tournament >= 16 && tournament <= 21) {
++        tournament = bb2_pwt_get_extra_open_remap(tournament - 16u);
++    }
+     switch (tournament) {
+     case WORLD_TOURNAMENT_TOURNAMENT_NONE:
+         break;
+     case WORLD_TOURNAMENT_TOURNAMENT_CHAMPIONS:
+-        return counts[WORLD_TOURNAMENT_RECORD_WORLD_LEADERS] >= 10;
++        return counts[WORLD_TOURNAMENT_RECORD_WORLD_LEADERS] >= 1;
+     case WORLD_TOURNAMENT_TOURNAMENT_TYPE_EXPERT:
+         return allLeaders;
+     case WORLD_TOURNAMENT_TOURNAMENT_DOWNLOADED:
+diff --git a/src/tournament/world_tournament/world_tournament_win_record.c b/src/tournament/world_tournament/world_tournament_win_record.c
+index b7a442d..6de0bdf 100644
+--- a/src/tournament/world_tournament/world_tournament_win_record.c
++++ b/src/tournament/world_tournament/world_tournament_win_record.c
+@@ -34,6 +34,8 @@
+ #include "tournament/world_tournament/world_tournament.h"
+ #include "tournament/world_tournament/world_tournament_win_record.h"
+ #include "tournament/world_tournament/world_tournament_win_record_graphic.h"
++#include "bb2_ext_save.h"
++#include "bb2_ui.h"
+ 
+ // End marker for the byte-sized BG and actor resource tables.
+ #define WIN_RECORD_TABLE_END 0xff
+@@ -135,6 +137,8 @@ typedef struct {
+     // The wins of each tournament, in the order of sWinRecordTournaments, and the indexes into it of the list's items
+     s16 wins[31];
+     s16 items[31];
++    s16 extNameIds[35];
++    s16 extWins[35];
+     FrameList *list;
+     // The positions of the cell actors, and the rectangles of the buttons, as x, y, width and height
+     s16 *positions;
+@@ -925,38 +929,45 @@ static void WinRecord_InitTouch(WinRecordWork *work) {
+ 
+ static void WinRecord_InitWins(WinRecordWork *work) {
+     int i;
+-    int count;
+-    int total;
+-    u16 wins;
++    int count = 0;
++    int total = 0;
+     u32 gender = getTrainerGender(work->param->playerInfo);
+ 
+-    work->trainerClass = 0;
+-    if (gender == GENDER_FEMALE) {
+-        work->trainerClass = 1;
+-    }
+-    for (i = 0; i < WIN_RECORD_TOURNAMENT_COUNT; i++) {
+-        wins = WorldTournamentSave_GetCount(work->param->save, sWinRecordTournaments[i]);
+-        if (wins >= WIN_RECORD_MAX_WINS) {
+-            wins = WIN_RECORD_MAX_WINS;
++    work->trainerClass = (gender == GENDER_FEMALE) ? 1 : 0;
++    for (i = 0; i < 35; i++) {
++        u16 wins;
++        s16 nameMsg;
++
++        if (i < WIN_RECORD_TOURNAMENT_COUNT) {
++            if (WinRecord_IsTournamentShown(work, sWinRecordTournaments[i]) != TRUE) {
++                continue;
++            }
++            wins = WorldTournamentSave_GetCount(work->param->save, sWinRecordTournaments[i]);
++            nameMsg = sWinRecordTournamentNames[i];
++        } else {
++            u32 extra = (u32)(i - WIN_RECORD_TOURNAMENT_COUNT);
++            u16 *w;
++
++            if (WinRecord_IsTournamentShown(work, bb2_pwt_get_extra_winrec_gate(extra)) != TRUE) {
++                continue;
++            }
++            w = bb2_event_work_get_work_ptr(bb2_pwt_get_extra_win_work_id(extra));
++            wins = (w != NULL) ? *w : 0;
++            nameMsg = (s16)(i + 6);
+         }
+-        work->wins[i] = wins;
+-    }
+-    count = 0;
+-    for (i = 0; i < WIN_RECORD_TOURNAMENT_COUNT; i++) {
+-        if (WinRecord_IsTournamentShown(work, sWinRecordTournaments[i]) == TRUE) {
+-            work->items[count] = i;
+-            count++;
++        if (wins > WIN_RECORD_MAX_WINS) {
++            wins = WIN_RECORD_MAX_WINS;
+         }
++        work->extNameIds[count] = nameMsg;
++        work->extWins[count] = (s16)wins;
++        total += wins;
++        count++;
+     }
+     work->count = count;
+     if (count <= WIN_RECORD_LIST_ROWS) {
+         work->flags |= WIN_RECORD_FLAG_NO_SCROLL;
+     }
+-    total = 0;
+-    for (i = 0; i < work->count; i++) {
+-        total += work->wins[work->items[i]];
+-    }
+-    if (total >= WIN_RECORD_MAX_WINS) {
++    if (total > WIN_RECORD_MAX_WINS) {
+         total = WIN_RECORD_MAX_WINS;
+     }
+     work->totalWins = total;
+@@ -1116,7 +1127,8 @@ static void WinRecord_InitList(WinRecordWork *work) {
+     FrameList_LoadCursorPalette(work->list, arc, 0, 2, 2);
+     GFL_ArcToolFree(arc);
+     for (i = 0; i < setup.count; i++) {
+-        FrameList_AddItem(work->list, 0, sWinRecordTournamentNames[work->items[i]]);
++        u32 idx = ((u32)i <= 34u) ? (u32)i : 0u;
++        FrameList_AddItem(work->list, 0, work->extNameIds[idx]);
+     }
+     work->flags &= ~WIN_RECORD_FLAG_LIST_PRINTED;
+     if (FrameList_Draw(work->list) == FALSE) {
+@@ -1218,7 +1230,7 @@ static void WinRecord_PrintItemAt(WinRecordWork *work, PrintWindow *window, Prin
+     PrintWindow_Print(window, queue, columns[0], y, stringBuffer, work->font, color);
+     GFL_StringBufFree(stringBuffer);
+     number = GFL_StringBufCreate(64, work->heapId);
+-    GFL_WordSetFormatNumber(number, work->wins[work->items[index]], 4, 1, TRUE);
++    GFL_WordSetFormatNumber(number, work->extWins[(index <= 34u) ? index : 0u], 4, 1, TRUE);
+     GFL_WordSetSetStringBuffer(work->wordSet, 0, number, 0, 1, 2);
+     stringBuffer = GFL_StringBufCreate(64, work->heapId);
+     format = GFL_MessageDataLoadStringBufferNew(work->messageData[0], WinRecord_Text_Empty_2);
