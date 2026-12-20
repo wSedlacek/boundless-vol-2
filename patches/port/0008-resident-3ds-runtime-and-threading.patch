@@ -1,5 +1,5 @@
 diff --git a/port/game/resident/main_3ds.c b/port/game/resident/main_3ds.c
-index 415d598..c4b864d 100644
+index 415d598..5b999b0 100644
 --- a/port/game/resident/main_3ds.c
 +++ b/port/game/resident/main_3ds.c
 @@ -53,7 +53,38 @@
@@ -3128,9 +3128,7 @@ index 415d598..c4b864d 100644
 +                        continue;
 +                    }
 +                    sThrottleMain = 0;
-                 }
--                if (d->screens & ENGINE_B) {
--                    NitroPort_Render2DTakeState(1);
++                }
 +            } else if (d->screens == ENGINE_B) {
 +                sSubDeferred = 0;
 +            }
@@ -3194,7 +3192,9 @@ index 415d598..c4b864d 100644
 +                        NitroPort_Compose2DHanded(d->qStamp[qi]);
 +                    }
 +                    queuedNow = true;
-+                }
+                 }
+-                if (d->screens & ENGINE_B) {
+-                    NitroPort_Render2DTakeState(1);
 +                LightLock_Unlock(&d->qlock);
 +                if (queuedNow) {
 +                    continue;
@@ -4451,7 +4451,7 @@ index 415d598..c4b864d 100644
          }
          if (sWatchdogHasHome && !aptMainLoop()) {
              break;
-@@ -3364,14 +5470,262 @@ static void Watch(void)
+@@ -3364,14 +5470,280 @@ static void Watch(void)
      }
  }
  
@@ -4652,6 +4652,26 @@ index 415d598..c4b864d 100644
 +    NitroPort_PakWarmSave();
 +}
 +
++static int ShowStartupBlockScreen(const char *message)
++{
++    gfxInitDefault();
++    consoleInit(GFX_TOP, NULL);
++    printf("\n  Black and White 2 3DS\n\n%s\n"
++           "  Press START to go back.\n",
++           message);
++    while (aptMainLoop()) {
++        hidScanInput();
++        if (hidKeysDown() & (KEY_START | KEY_B | KEY_A)) {
++            break;
++        }
++        gfxFlushBuffers();
++        gfxSwapBuffers();
++        gspWaitForVBlank();
++    }
++    gfxExit();
++    return 0;
++}
++
  int main(int argc, char **argv)
  {
      const char *error;
@@ -4660,40 +4680,41 @@ index 415d598..c4b864d 100644
      NoteForwarder(argc, argv);
 -    LightLock_Init(&sLogLock);
 -    EnableSpeedup();            /* New 3DS: 804 MHz and the L2 cache */
++    /* Require New Nintendo 3DS hardware / emulator mode (124 MB RAM, 804 MHz):
++     * Old 3DS 64 MB mode leaves < 20 MB after static BSS and cannot boot the
++     * 4-core resident pipeline. */
++    {
++        bool hwNew3ds = false;
++        if (R_FAILED(APT_CheckNew3DS(&hwNew3ds)) || !hwNew3ds) {
++            return ShowStartupBlockScreen(
++                "  New Nintendo 3DS mode is required.\n\n"
++                "  This game needs a New 3DS / New 2DS XL\n"
++                "  (124 MB RAM, 804 MHz CPU).\n\n"
++                "  On an emulator (Manic EMU, Azahar,\n"
++                "  Citra), enable New 3DS mode in your\n"
++                "  3DS settings and relaunch.\n");
++        }
++    }
 +    /* Low-memory startup warning (upstream a5fc7b2f51): avoid crashing later
 +     * when something before us still holds most of the application heap. */
 +    if (__ctru_heap_size < 16u * 1024u * 1024u || __ctru_linear_heap_size < 4u * 1024u * 1024u) {
-+        gfxInitDefault();
-+        consoleInit(GFX_TOP, NULL);
-+        printf("\n  Black and White 2 3DS\n\n"
-+               "  Not enough memory: the console gave\n"
-+               "  the game %lu KB (it needs ~40 MB).\n\n"
-+               "  Something that ran before is still\n"
-+               "  holding memory. Restart the console\n"
-+               "  (or the Homebrew Launcher) and try\n"
-+               "  again.\n\n"
-+               "  Press START to go back.\n",
-+               (unsigned long)((__ctru_heap_size + __ctru_linear_heap_size) / 1024u));
-+        while (aptMainLoop()) {
-+            hidScanInput();
-+            if (hidKeysDown() & (KEY_START | KEY_B | KEY_A)) {
-+                break;
-+            }
-+            gfxFlushBuffers();
-+            gfxSwapBuffers();
-+            gspWaitForVBlank();
-+        }
-+        gfxExit();
-+        return 0;
++        char msg[320];
++        snprintf(msg, sizeof(msg),
++                 "  Not enough memory: the console gave\n"
++                 "  the game %lu KB (it needs ~40 MB).\n\n"
++                 "  Make sure New 3DS mode (124 MB) is\n"
++                 "  enabled, or restart the console\n"
++                 "  (or the Homebrew Launcher) and try\n"
++                 "  again.\n",
++                 (unsigned long)((__ctru_heap_size + __ctru_linear_heap_size) / 1024u));
++        return ShowStartupBlockScreen(msg);
 +    }
 +    LightLock_Init(&sScreenLogLock);
 +    LightLock_Init(&sResidentPakLock);
 +    LightLock_Init(&sKeepLock);
 +    {
-+        bool hwNew3ds = false;
 +        int skipSpeedup = 0;
 +
-+        APT_CheckNew3DS(&hwNew3ds);
 +#if PORT_DEBUG
 +        {
 +            const char *v = getenv("PORT_O3DS");
@@ -4706,9 +4727,6 @@ index 415d598..c4b864d 100644
 +            }
 +        }
 +#endif
-+        if (!hwNew3ds) {
-+            sO3dsMode = true;
-+        }
 +        if (!sO3dsMode && !skipSpeedup) {
 +            EnableSpeedup();            /* New 3DS: 804 MHz and the L2 cache */
 +        }
@@ -4716,7 +4734,7 @@ index 415d598..c4b864d 100644
      gfxInitDefault();
      gfxSetScreenFormat(GFX_TOP, GSP_RGB565_OES);
      gfxSetScreenFormat(GFX_BOTTOM, GSP_RGB565_OES);
-@@ -3379,33 +5733,46 @@ int main(int argc, char **argv)
+@@ -3379,33 +5751,46 @@ int main(int argc, char **argv)
      MakeColorTable();
      LightEvent_Init(&sQuit, RESET_ONESHOT);
      CatchCrashes();
@@ -4778,7 +4796,7 @@ index 415d598..c4b864d 100644
              {
                  /* More of the data pack kept in memory on a New 3DS (its
                   * larger memory), and the field's small files read into
-@@ -3421,12 +5788,36 @@ int main(int argc, char **argv)
+@@ -3421,12 +5806,36 @@ int main(int argc, char **argv)
                  NitroPort_Log("[perf] data pack: %u MB kept in memory at most; the field's small files read ahead (%lu KB, %.0f ms)",
                                isNew3ds ? 16u : 4u, (unsigned long)kb, TicksMs(svcGetSystemTick() - warmStart));
              }
@@ -4816,7 +4834,7 @@ index 415d598..c4b864d 100644
                  /* read ahead, before the game starts (not while a screen
                   * waits for its picture) */
                  u64 start = svcGetSystemTick();
-@@ -3435,7 +5826,8 @@ int main(int argc, char **argv)
+@@ -3435,7 +5844,8 @@ int main(int argc, char **argv)
                  NitroPort_Log("[wide art] %d read ahead in %.0f ms", read,
                                (double)(svcGetSystemTick() - start) * 1000.0 / SYSCLOCK_ARM11);
              }
@@ -4826,7 +4844,7 @@ index 415d598..c4b864d 100644
              CheckCoreSpeed(priority, isNew3ds);  /* (with that share, nothing drawing yet) */
              StartDrawers(priority, isNew3ds);
              StartMapDrawer(priority, isNew3ds);
-@@ -3447,8 +5839,9 @@ int main(int argc, char **argv)
+@@ -3447,8 +5857,9 @@ int main(int argc, char **argv)
                                sDrawerCount == 1 ? "both screens on core 0" : "no thread!");
              }
          }
@@ -4838,7 +4856,7 @@ index 415d598..c4b864d 100644
          if (CreateThreadPatiently(GameThread, NULL, GAME_STACK_SIZE, priority, -2, true) == NULL) {
              ShowLogNow();
              NitroPort_Log("Can't start the game's thread.");
-@@ -3463,37 +5856,56 @@ int main(int argc, char **argv)
+@@ -3463,37 +5874,56 @@ int main(int argc, char **argv)
          }
      }
  

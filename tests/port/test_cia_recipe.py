@@ -1027,6 +1027,30 @@ class CiaRecipeTests(unittest.TestCase):
             self.assertEqual(rep["rsf_use_ext_savedata"], True)
             self.assertEqual(rep["save_size_bytes"], 1048576)
 
+    def test_ensure_smdh_new3ds_flag_sets_bit_preserving_existing_flags(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            src = root / "icon.smdh"
+            dst = root / "out" / "icon.smdh"
+            buf = bytearray(build_cia.SMDH_SIZE)
+            buf[0:4] = b"SMDH"
+            struct.pack_into("<I", buf, build_cia.SMDH_FLAGS_OFFSET, 0x0141)
+            src.write_bytes(bytes(buf))
+
+            path, changed = build_cia.ensure_smdh_new3ds_flag(src, dest=dst)
+            self.assertTrue(changed)
+            self.assertEqual(path, dst)
+            # Source untouched when dest is provided
+            src_flags = struct.unpack_from("<I", src.read_bytes(), build_cia.SMDH_FLAGS_OFFSET)[0]
+            dst_flags = struct.unpack_from("<I", dst.read_bytes(), build_cia.SMDH_FLAGS_OFFSET)[0]
+            self.assertEqual(src_flags, 0x0141)
+            self.assertEqual(dst_flags, 0x1141)
+
+            # Idempotent once set
+            path2, changed2 = build_cia.ensure_smdh_new3ds_flag(dst)
+            self.assertFalse(changed2)
+            self.assertEqual(path2, dst)
+
 
 if __name__ == "__main__":
     unittest.main()
