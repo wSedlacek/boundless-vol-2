@@ -4528,16 +4528,16 @@ def validate_all(rom: ndspy.rom.NintendoDSRom | None = None, *, balance_report: 
                         f"[Law 5c Lv1 Nuke] balance_learnsets.json adds >=100-BP move {_m8g['move']!r} at Lv 1 on {_ls_e8g['species']}"
                     )
 
-    # Law 1a (C-vs-JSON Sync Gate): Parse kJohtoReduxCaps & kAct2Gyms directly from nds/payload/difficulty_rules.c
+    # Law 1a (C-vs-JSON Sync Gate): Parse kJohtoVol2Caps & kAct2Gyms directly from nds/payload/difficulty_rules.c
     # and assert 100% parity with data/vol2/trainers_johto.json (prevents silent badge-scaling drift!)
     from pathlib import Path as _Path
     _payload_c = _Path(__file__).resolve().parents[2] / 'nds' / 'payload' / 'difficulty_rules.c'
     if _payload_c.exists():
         _pc_txt = _payload_c.read_text(encoding='utf-8')
-        _m_jcaps = re.search(r'kJohtoReduxCaps\[9\]\s*=\s*\{([^}]+)\}', _pc_txt)
+        _m_jcaps = re.search(r'kJohtoVol2Caps\[9\]\s*=\s*\{([^}]+)\}', _pc_txt)
         _m_act2 = re.search(r'kAct2Gyms\[\d+\]\[3\]\s*=\s*\{(.*?)\};', _pc_txt, re.S)
         if not _m_jcaps or not _m_act2:
-            errors.append('[Law 1a C-Sync] Failed to parse kJohtoReduxCaps / kAct2Gyms from nds/payload/difficulty_rules.c')
+            errors.append('[Law 1a C-Sync] Failed to parse kJohtoVol2Caps / kAct2Gyms from nds/payload/difficulty_rules.c')
         else:
             _jcaps_c = [int(x.strip().rstrip('uU')) for x in _m_jcaps.group(1).split(',') if x.strip()]
             _johto_by_id = {int(t['id']): t for t in johto_cfg.get('trainers', [])}
@@ -4548,7 +4548,7 @@ def validate_all(rom: ndspy.rom.NintendoDSRom | None = None, *, balance_report: 
                     _exp_ace_c = _exp_c + (1 if _tid_c in CAPPED_BOSS_ACE_BONUS_TIDS else 0)
                     if _ace_c != _exp_ace_c:
                         errors.append(
-                            f'[Law 1a C-Sync] tr_{_tid_c} ace Lv {_ace_c} != expected {_exp_ace_c} (kJohtoReduxCaps {_exp_c} +1 Ace)'
+                            f'[Law 1a C-Sync] tr_{_tid_c} ace Lv {_ace_c} != expected {_exp_ace_c} (kJohtoVol2Caps {_exp_c} +1 Ace)'
                         )
             _act2_rows = re.findall(r'\{\s*(\d+)u?\s*,\s*(\d+)u?\s*,\s*(\d+)u?\s*\}', _m_act2.group(1))
             _act2_leader_ids = {1086, 1108, 1141, 1153, 1213, 1244}
@@ -4569,13 +4569,13 @@ def validate_all(rom: ndspy.rom.NintendoDSRom | None = None, *, balance_report: 
             if _matched_act2 != len(_act2_leader_ids):
                 errors.append(f'[Law 1a C-Sync] Matched only {_matched_act2}/{len(_act2_leader_ids)} Act II bosses in kAct2Gyms')
             _m_ubase = re.search(r'kUnovaBase\[8\]\s*=\s*\{([^}]+)\}', _pc_txt)
-            _m_uredux = re.search(r'kUnovaRedux\[8\]\s*=\s*\{([^}]+)\}', _pc_txt)
+            _m_uredux = re.search(r'kUnovaVol2\[8\]\s*=\s*\{([^}]+)\}', _pc_txt)
             _ubase_c = [int(x) for x in re.findall(r'\d+', _m_ubase.group(1))] if _m_ubase else []
             _uredux_c = [int(x) for x in re.findall(r'\d+', _m_uredux.group(1))] if _m_uredux else []
             if _ubase_c != [15, 21, 28, 34, 38, 45, 53, 58]:
                 errors.append(f'[Law 1a C-Sync] nds/payload/difficulty_rules.c kUnovaBase {_ubase_c} != [15, 21, 28, 34, 38, 45, 53, 58]')
             if _uredux_c != [13, 18, 24, 30, 35, 41, 47, 52]:
-                errors.append(f'[Law 1a C-Sync] nds/payload/difficulty_rules.c kUnovaRedux {_uredux_c} != [13, 18, 24, 30, 35, 41, 47, 52]')
+                errors.append(f'[Law 1a C-Sync] nds/payload/difficulty_rules.c kUnovaVol2 {_uredux_c} != [13, 18, 24, 30, 35, 41, 47, 52]')
             if 'chal_rx' in _pc_txt:
                 errors.append('[Law 1a C-Sync] nds/payload/difficulty_rules.c must share Edge EXP caps across Normal & Challenge (no chal_rx cap bump)!')
             if '0x5182u' not in _pc_txt or 'jcap = 87u' not in _pc_txt:
@@ -4602,7 +4602,7 @@ def validate_all(rom: ndspy.rom.NintendoDSRom | None = None, *, balance_report: 
                     _m_ca = re.search(rf"id:\s*'{re.escape(_rid_ts)}'.*?challengeAce:\s*(\d+)", _ts_txt, re.S)
                     if not _m_ca or int(_m_ca.group(1)) != _exp_ca:
                         errors.append(f"[Law 1a TS-Sync] level-caps-data.ts row '{_rid_ts}' challengeAce={_m_ca.group(1) if _m_ca else '?'} != expected {_exp_ca}")
-            stats['c_payload_sync'] = f'kUnovaRedux={_uredux_c}, kJohtoReduxCaps={_jcaps_c}, {_matched_act2}/6 Act II bosses & TS synced'
+            stats['c_payload_sync'] = f'kUnovaVol2={_uredux_c}, kJohtoVol2Caps={_jcaps_c}, {_matched_act2}/6 Act II bosses & TS synced'
 
     # Law 12a (Mart Schema & Evolution-Item Progression Gate):
     # 1. No mart may set BOTH replace_items and non-empty add_items (prevents silent item loss like Opelucid Mart).

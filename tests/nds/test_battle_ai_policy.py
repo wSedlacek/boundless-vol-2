@@ -666,7 +666,7 @@ int main(void) {
     def test_c_ai_commented_ids_match_rom(self):
         rom_path = ROOT / 'build/nds/bb2_vol2.nds'
         if not rom_path.exists():
-            rom_path = ROOT / 'roms/boundless_black2_vol1.nds'
+            rom_path = ROOT / 'build/nds/bb2_vol1.nds'
         if not rom_path.exists():
             self.skipTest('Compiled ROM not present')
         import ndspy.rom

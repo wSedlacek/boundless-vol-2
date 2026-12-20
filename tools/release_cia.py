@@ -682,7 +682,11 @@ def _build_clean_public_cia(
         expected_elf_report_path=elf_report_path,
     )
 
-    built_cia = stage_dir / "boundless-b2.cia"
+    report_path = stage_dir / "report.json"
+    cia_name = "bb2_vol2.cia"
+    if report_path.is_file():
+        cia_name = json.loads(report_path.read_text(encoding="utf-8")).get("cia_filename") or cia_name
+    built_cia = stage_dir / cia_name
     if not built_cia.is_file():
         raise FileNotFoundError(f"Expected built public CIA not found at {built_cia}")
     return built_cia

@@ -46,7 +46,7 @@ from tools.vol2.vol2_lib import (
 )
 
 ROOT = Path(__file__).resolve().parents[2]
-REDUX_DIR = ROOT / 'data' / 'redux'
+REDUX_DIR = ROOT / 'data' / 'vol2'
 DB_PATH = ROOT / 'research' / 'romhack_analysis.sqlite'
 
 # Move synergy groups for ability-aware scoring (shared single source of truth from vol2_lib)

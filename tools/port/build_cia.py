@@ -371,6 +371,8 @@ REPACKAGE_ALIASES: dict[str, Path] = {
     "white2": Path("build/cia-white2"),
     "boundless": Path("build/cia-variants/boundless-b2"),
     "boundless-b2": Path("build/cia-variants/boundless-b2"),
+    "boundless-3d": Path("build/cia-variants/boundless-b2-3d"),
+    "boundless-b2-3d": Path("build/cia-variants/boundless-b2-3d"),
     "boundless-b2-cascade": Path("build/cia-variants/boundless-b2-cascade"),
 }
 
@@ -547,8 +549,8 @@ def write_working_rsf(romfs: Path | None, identity: dict | None = None) -> Path:
         if "\nRomFs:" not in text:
             text = text.rstrip() + "\n" + block
     OUT.mkdir(parents=True, exist_ok=True)
-    rsf_name = "pokebw2.rsf" if ident["variant_id"] == "black2" else f"{ident['variant_id']}.rsf"
-    dest = OUT / rsf_name
+    stem = Path(ident.get("cia_filename") or ("pokebw2.cia" if ident["variant_id"] == "black2" else f"{ident['variant_id']}.cia")).stem
+    dest = OUT / f"{stem}.rsf"
     dest.write_text(text, encoding="utf-8")
     return dest
 
@@ -589,8 +591,8 @@ def make_banner(
     manifest: Path | None = None,
 ) -> tuple[Path, dict]:
     ident = identity or get_stock_identity("black2")
-    bnr_name = "pokebw2.bnr" if ident["variant_id"] == "black2" else f"{ident['variant_id']}.bnr"
-    out_bnr = OUT / bnr_name
+    stem = Path(ident.get("cia_filename") or ("pokebw2.cia" if ident["variant_id"] == "black2" else f"{ident['variant_id']}.cia")).stem
+    out_bnr = OUT / f"{stem}.bnr"
     out_bnr.parent.mkdir(parents=True, exist_ok=True)
 
     if banner_mode == "3d":
@@ -675,8 +677,8 @@ def make_smdh(icon: Path, identity: dict | None = None) -> Path:
     smdhtool = find_smdhtool()
     if smdhtool is None:
         die("smdhtool not found (install devkitPro 3ds-dev or set DEVKITPRO)")
-    smdh_name = "pokebw2.smdh" if ident["variant_id"] == "black2" else f"{ident['variant_id']}.smdh"
-    out = OUT / smdh_name
+    stem = Path(ident.get("cia_filename") or ("pokebw2.cia" if ident["variant_id"] == "black2" else f"{ident['variant_id']}.cia")).stem
+    out = OUT / f"{stem}.smdh"
     subprocess.run(
         [
             str(smdhtool),
@@ -1072,7 +1074,7 @@ def ensure_fresh_banner(
                     None,
                     "3d",
                     chime,
-                    identity={"game_id": game, "variant_id": variant_id, "kyurem": kyurem},
+                    identity={"game_id": game, "variant_id": variant_id, "kyurem": kyurem, "cia_filename": f"{stem}.cia"},
                     kyurem_override=kyurem,
                     title_art=resolved_title_art,
                     no_chime=no_chime,

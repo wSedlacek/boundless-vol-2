@@ -35,7 +35,7 @@ from tools.vol2.vol2_lib import (
     write_personal,
 )
 
-OUT_DIR = ROOT / 'docs' / 'redux'
+OUT_DIR = ROOT / 'docs' / 'vol2'
 CAT_NAMES = {0: 'Status', 1: 'Phys', 2: 'Spec'}
 
 

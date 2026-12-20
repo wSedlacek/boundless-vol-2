@@ -645,7 +645,7 @@ def audit(rom_path: Path) -> dict:
 
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument('--rom', default=str(ROOT / 'roms' / 'boundless_black2_vol1.nds'))
+    ap.add_argument('--rom', default=str(ROOT / 'build' / 'nds' / 'bb2_vol1.nds'))
     ap.add_argument('--check', action='store_true', help='verify nds/include/ow_temperament.h matches the JSON')
     args = ap.parse_args()
 

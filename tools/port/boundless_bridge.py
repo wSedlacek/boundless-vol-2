@@ -4,12 +4,12 @@
 Supports both the default clean native-background build and local-only 3D battle
 background builds (`--local-3d-bgs` / `LOCAL_3D_BGS=1`):
   - Default: reads/refreshes `build/handoff.json`, builds incremental 3DS resident ELF
-    (`--compat boundless-b2`), and packages/repackages `build/cia-variants/boundless-b2/boundless-b2.cia`
+    (`--compat boundless-b2`), and packages/repackages `build/cia-variants/boundless-b2/bb2_vol2.cia`
     with animated 3D Kyurem banner, 60 FPS HD intro FMVs, and pre-xBRZ `texcache.bin`.
   - `--local-3d-bgs`: builds `build/nds/bb2_vol2_3d.nds` via untracked
     `patches/local/battle_bg_3d_ext.py`, overlays untracked `patches/local/bb2_cascade_3d.c`
-    into the 3DS ELF build workspace, and packages the CIA without ever touching
-    tracked files or public `build/handoff.json`.
+    into the 3DS ELF build workspace, and packages `build/cia-variants/boundless-b2-3d/bb2_vol2_3d.cia`
+    without ever touching tracked files or public `build/handoff.json`.
 
 Usage:
   python3 tools/port/boundless_bridge.py status
@@ -75,6 +75,20 @@ def select_variant(handoff: dict, variant: str | None) -> dict:
     return variants[key]
 
 
+def cia_filename_for_variant(variant_key: str) -> str:
+    """Return canonical `<bb2_vol{1,2}[_3d]>.cia` output name matching the NDS ROMs."""
+    mapping = {
+        "redux": "bb2_vol2.cia",
+        "vol2": "bb2_vol2.cia",
+        "redux-3d": "bb2_vol2_3d.cia",
+        "vol2-3d": "bb2_vol2_3d.cia",
+        "enhanced": "bb2_vol1.cia",
+        "vol1": "bb2_vol1.cia",
+        "vol1-3d": "bb2_vol1_3d.cia",
+    }
+    return mapping.get(variant_key, f"bb2_{variant_key.replace('-', '_')}.cia")
+
+
 def build_recipe_from_handoff(
     handoff: dict,
     variant_spec: dict,
@@ -123,6 +137,7 @@ def build_recipe_from_handoff(
         "schema_version": 1,
         "game_id": "black2",
         "variant_id": compat["variant_id"],
+        "cia_filename": cia_filename_for_variant(variant_spec["key"]),
         "content_version": variant_spec["content_version"],
         "save": {
             "dir": compat["save_dir"],
@@ -252,8 +267,8 @@ def _build_local_3d_handoff_and_variant(repo: Path, vanilla_rom: Path) -> tuple[
         },
     }
     variant_spec = {
-        "key": "redux-3d",
-        "content_version": "1.1.0-enhanced-redux",
+        "key": "vol2-3d",
+        "content_version": "1.1.0-vol2",
         "title_long": "Pokémon Boundless Black 2 Vol. II",
         "rom_path": str(rom_path),
         "rom_sha256": rom_sha256,
@@ -319,19 +334,24 @@ def cmd_sync(args: argparse.Namespace) -> int:
             cmd_dbg.append("--local-3d-bgs")
         subprocess.run(cmd_dbg, cwd=ROOT, check=True)
 
-    # Step 2: Check whether staged RomFS already matches the NDS ROM
-    staged_path, staged_rep = _find_staged_cia_report(handoff["compat_package"]["variant_id"])
+    # Step 2: Check whether staged RomFS already matches the NDS ROM and output filename
+    base_variant_id = handoff["compat_package"]["variant_id"]
+    stage_variant_dir = f"{base_variant_id}-3d" if local_3d else base_variant_id
+    expected_cia_filename = cia_filename_for_variant(v["key"])
+    staged_path, staged_rep = _find_staged_cia_report(stage_variant_dir)
     staged_sha = staged_rep.get("recipe", {}).get("final_rom_sha256") if staged_rep else None
     staged_sha1 = staged_rep.get("rom_sha1") if staged_rep else None
+    staged_cia_name = staged_rep.get("cia_filename") if staged_rep else None
     romfs_matches = bool(
         staged_rep is not None
         and ((staged_sha == v["rom_sha256"]) or (staged_sha1 == v["rom_sha1"]))
+        and staged_cia_name == expected_cia_filename
     )
 
     if romfs_matches and not args.force_romfs:
         print(
             f"Staged RomFS already matches {v['key']} ({v['rom_sha256'][:12]}); "
-            "running fast --repackage boundless...",
+            f"running fast --repackage {stage_variant_dir}...",
             flush=True,
         )
         subprocess.run(
@@ -363,6 +383,8 @@ def cmd_sync(args: argparse.Namespace) -> int:
         "--banner",
         "3d",
     ]
+    if local_3d:
+        cia_cmd.extend(["--output-dir", str(ROOT / "build" / "cia-variants" / stage_variant_dir)])
     if not use_xdelta:
         cia_cmd.extend(["--patched-rom", v["rom_path"]])
 

@@ -43,7 +43,7 @@ from tools.vol2.vol2_lib import (
     patch_custom_mart_prices,
     patch_egg_moves, normalize_postgame_challenge_offsets,
 )
-from tools.vol2.validate_redux import load_json, validate_all
+from tools.vol2.validate_vol2 import load_json, validate_all
 
 
 def build_redux(base_rom_path: str = BASE_ENHANCED_ROM, out_rom_path: str = VOL2_ROM_OUT):
