@@ -255,7 +255,7 @@ export const doctrine = {
     ['Encounter and loss tests', 'tools/redux/redux_checkpoints.py'],
     ['Balance thresholds', 'data/redux/balance_policy.json'],
     ['Matchup checks', 'tools/redux/redux_matchups.py'],
-    ['Item sources', 'research/notes/legacy/ITEM_OBTAINABILITY.md'],
+    ['Item sources', 'docs/redux/ITEM_OBTAINABILITY.md'],
     ['Campaign tests', 'tests/nds/test_redux_balance.py'],
     ['Regression tests', 'tests/nds/test_redux_gates.py'],
     ['Game verification', 'tools/nds/verify_rom.py'],

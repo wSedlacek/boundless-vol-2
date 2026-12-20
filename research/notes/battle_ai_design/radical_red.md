@@ -1,6 +1,6 @@
 # Battle AI design notes — Pokémon Radical Red
 
-Synthesized from [`research_notes/ROM hack creator player callouts/other_tracked_hacks.md`](../ROM%20hack%20creator%20player%20callouts/other_tracked_hacks.md) (Radical Red section) only.
+Synthesized from [`other_tracked_hacks.md`](../creator_callouts/other_tracked_hacks.md) (Radical Red section) only.
 
 ---
 

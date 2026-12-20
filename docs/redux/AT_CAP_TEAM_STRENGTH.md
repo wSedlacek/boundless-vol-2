@@ -1,15 +1,13 @@
-# At-cap team strength expectations (#18)
+# At-cap team strength expectations
 
-Research date: 2026-12-15. Structural table from `tools/redux_preparation.py` **incoming caps** + [boundless_prep_windows.json](../legacy_research/boundless_prep_windows.json) **ace levels/species**. Not a blind playtest (backlog **#71**).
-
-UX sketch: [CAP_UX_PROPOSALS.md](CAP_UX_PROPOSALS.md) Proposal D. Mode copy: [DIFFICULTY_MODE_COPY.md](DIFFICULTY_MODE_COPY.md).
+Structural reference generated from `tools/redux/redux_preparation.py` **incoming caps** and [boundless_prep_windows.json](../../research/notes/audits/boundless_prep_windows.json) **ace levels/species**. For the full Edge EXP cap ladder and prep-window checklist, see [LEVEL_CAPS_AND_PREP.md](LEVEL_CAPS_AND_PREP.md).
 
 ## How to read the table
 
 | Column | Meaning |
 | --- | --- |
 | Cap (N) | Normal Edge EXP ceiling entering the fight. The curriculum lists a separate training target. |
-| Cap (C) | Challenge shares the exact same Edge EXP player ceiling as Normal (`13→62` Unova, `66→95` Johto/Red) so native `+1..+4` enemy bonus levels stay active above you ([FEATURE_CATALOG.md](../FEATURE_CATALOG.md)) |
+| Cap (C) | Challenge shares the exact same Edge EXP player ceiling as Normal (`13→62` Unova, `66→95` Johto/Red) so native `+1..+4` enemy bonus levels stay active above you ([FEATURE_CATALOG.md](../nds/FEATURE_CATALOG.md)) |
 | Ace Lv (N) | Normal boss Ace sits `+1` above your Edge cap (`14→53`, `58`, `63`, Johto `67→81`, Red `96`; Challenge Aces reach `14→56`, `66`, Johto `71→85`, Red `100`) |
 | Player expectation | Documentary guide text — Edge design assumes **player ace ≈ cap** |
 
@@ -37,13 +35,13 @@ UX sketch: [CAP_UX_PROPOSALS.md](CAP_UX_PROPOSALS.md) Proposal D. Mode copy: [DI
 | Jasmine | 68 | 69 | Steelix | Steel / Ground / Fire plan |
 | Morty | 70 | 71 | Gengar | Ghost / status answers; setup sponsors if engines require |
 
-Full export (all 62 milestones): [BOUNDLESS_PREP_WINDOWS.md](../legacy_research/BOUNDLESS_PREP_WINDOWS.md).
+Full export (all 62 milestones): [BOUNDLESS_PREP_WINDOWS.md](../../research/notes/audits/BOUNDLESS_PREP_WINDOWS.md).
 
 ## IV / EV band at cap
 
 | Mode | Typical player-facing enemy band | Source |
 | --- | --- | --- |
-| Easy | Light organic IVs / low EVs | Law 12 / [DIFFICULTY_ANATOMY.md](../DIFFICULTY_ANATOMY.md) |
+| Easy | Light organic IVs / low EVs | Law 12 / [DIFFICULTY_ANATOMY.md](DIFFICULTY_ANATOMY.md) |
 | Normal | Mid-tier `TR3D` (ramps to high EVs late) | [MILESTONES_AND_BOSSES.md](MILESTONES_AND_BOSSES.md) |
 | Challenge | Competitive spreads; late **508 EV** on pinnacle aces | Same |
 

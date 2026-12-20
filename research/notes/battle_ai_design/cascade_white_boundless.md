@@ -1,23 +1,24 @@
 # Battle AI design notes — Cascade White 2 → Boundless Black 2
 
-In-repo implementation sources plus callouts in [`other_tracked_hacks.md`](../ROM%20hack%20creator%20player%20callouts/other_tracked_hacks.md) (Cascade White 2 section). Not a full `CascadeWhiteAI.md` opcode dump.
+In-repo implementation sources plus callouts in [`other_tracked_hacks.md`](../creator_callouts/other_tracked_hacks.md) (Cascade White 2 section). Not a full `CascadeWhiteAI.md` opcode dump.
 
 ---
 
 ## What shipped in Boundless
 
-The [current architecture](../../docs/AI.md) keeps native BW2 scripts in
-`a/1/6/9`. [Runtime hooks](../../src/battle_ai.c) forecast damage, rank
-switches and answer script queries. [Policy helpers](../../src/battle_ai_policy.c)
-apply information limits, hazard costs and switch thresholds. Earlier notes
+The [current architecture](../../../docs/nds/AI.md) keeps native BW2 scripts in
+`a/1/6/9`. [Runtime hooks](../../../nds/payload/battle_ai.c) forecast damage, rank
+switches and answer script queries. [Policy helpers](../../../shared/battle_ai_policy.c)
+apply information limits, hazard costs and switch thresholds (covered by host unit tests in
+[`tests/nds/test_battle_ai_policy.py`](../../../tests/nds/test_battle_ai_policy.py)). Earlier notes
 about a replacement script bank and `ai_overhaul.c` describe a different
-implementation. Use the [forecast audit](redux_forecasts.md) for test cases.
+implementation.
 
-Related player tool: **Battle Scan** (hold L/R) — [FEATURE_CATALOG.md](../../docs/FEATURE_CATALOG.md) Battle Scan row.
+Related player tool: **Battle Scan** (hold L/R) — [FEATURE_CATALOG.md](../../../docs/nds/FEATURE_CATALOG.md) Battle Scan row.
 
 ## Documented behaviors (design FOR the brain)
 
-[TEAM_DESIGN_CASE_STUDIES.md](../../docs/TEAM_DESIGN_CASE_STUDIES.md) §8 — synergies Redux teams should expect:
+[TEAM_DESIGN_CASE_STUDIES.md](../../../docs/redux/TEAM_DESIGN_CASE_STUDIES.md) §8 — synergies Redux teams should expect:
 
 1. Baton Pass sponsoring + **Unaware** respect.
 2. Smart **Volt Switch / U-turn** via reserve power checks.
@@ -31,10 +32,10 @@ and Illusion ranking can consume random rolls.
 
 ## Difficulty modes
 
-The [move filter](../../src/battle_ai_policy.c) skips exhausted moves. Easy
+The [move filter](../../../shared/battle_ai_policy.c) skips exhausted moves. Easy
 uses revealed moves. Normal also considers unrevealed same-type attacks.
 Challenge can consider all moves with PP. No mode needs the player's pending
-command. See the [player FAQ](../../docs/legacy_research/BATTLE_AI_PLAYER_FAQ.md).
+command. See the [player FAQ](../../../docs/redux/BATTLE_AI_PLAYER_FAQ.md).
 
 ## Upstream Cascade White 2 (thin public doctrine)
 

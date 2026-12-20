@@ -3,7 +3,7 @@
 
 Asserts that:
   1. All shared summary counts in README.md, docs/nds/FEATURE_CATALOG.md,
-     docs/nds/REDUX_PHILOSOPHY.md, and docs/redux/README.md match live data/redux/*.json.
+     docs/redux/REDUX_PHILOSOPHY.md, and docs/redux/README.md match live data/redux/*.json.
   2. No legacy/stale count strings remain in player-facing or doctrine docs.
   3. All 6 generated guides in docs/redux/ exist and are non-empty.
 """
@@ -182,7 +182,7 @@ def verify_docs() -> list[str]:
             f'**{n_curr}** granular Law 2 curriculum milestones',
             f'**{n_dlg}** Law 2 Gym Guide, Cameo Mega & League briefings',
         ],
-        'docs/nds/REDUX_PHILOSOPHY.md': [
+        'docs/redux/REDUX_PHILOSOPHY.md': [
             f'**{n_sp:,} species/forms**',
             f'**{n_moves}** rebalanced moves',
             f'**{n_ls}** bio/anatomy-audited custom level-up learnsets',
@@ -233,7 +233,7 @@ def verify_docs() -> list[str]:
             f'**{n_curr}** boss counterplay plans',
             f'**{n_dlg}** in-game Gym Guide/Cameo/League briefings',
         ],
-        'docs/nds/DIFFICULTY_ANATOMY.md': [
+        'docs/redux/DIFFICULTY_ANATOMY.md': [
             'Locked Design Invariant',
             'Mega Scizor',
             'TR3D',
@@ -414,7 +414,7 @@ def verify_docs() -> list[str]:
         errs.append("tools/guide/build_full_guide.py: SLOT_WEIGHTS super_rod/rippling_rod must use Gen 5 fishing weights [40, 40, 15, 4, 1]!")
 
     # Permanent Stale Johto Level & Extended-Class (+256) Mislabel Guard
-    for _chk_doc in ('docs/nds/REDUX_PHILOSOPHY.md', 'docs/redux/MILESTONES_AND_BOSSES.md'):
+    for _chk_doc in ('docs/redux/REDUX_PHILOSOPHY.md', 'docs/redux/MILESTONES_AND_BOSSES.md'):
         _cp = ROOT / _chk_doc
         if _cp.is_file():
             _ct = _cp.read_text(encoding='utf-8')

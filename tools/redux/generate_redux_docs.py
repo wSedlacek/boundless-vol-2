@@ -252,7 +252,7 @@ def generate_all(out_dir: Path = OUT_DIR) -> None:
         '',
         f'> Auto-generated from `data/redux/balance_moves.json` ({len(moves_cfg["moves"])} moves) and `data/redux/balance_learnsets.json` ({len(ls_cfg["learnsets"])} custom level-up learnsets, {len(ls_cfg.get("tm_additions", []))} TM01–TM95 compatibility additions, {len(ls_cfg.get("ext_tm_additions", []))} TML1 TM96–TM199 compatibility additions, {len(egg_adds)} retyped breedable egg-move lines in `a/1/2/4`).',
         '> **Technician Note (`<= 60 BP`):** Because `Aerial Ace` is buffed to **70 BP** and `Pounce` to **65 BP**, both moves intentionally rise above Technician\'s `<= 60 BP` threshold—so Burgh\'s `Mega Scizor` receives Technician boosts strictly on `Bullet Punch` and `Dual Wingbeat`.',
-        '> **Egg Moves & Breeding (`a/1/2/4`):** All **164** Redux-retyped breedable families receive matching STAB egg moves in `a/1/2/4`; mid-game **`Ditto` (`5%`)** is catchable in Split 5 **Chargestone Cave B2F (`enc_22`)**, while BW2\'s Route 3 Day Care unlocks in the Postgame.',
+        f'> **Egg Moves & Breeding (`a/1/2/4`):** All **{len(egg_adds)}** Redux-retyped breedable families receive matching STAB egg moves in `a/1/2/4`; mid-game **`Ditto` (`5%`)** is catchable in Split 5 **Chargestone Cave B2F (`enc_22`)**, while BW2\'s Route 3 Day Care unlocks in the Postgame.',
         '',
         f'## 1. Move Buffs & Modernizations ({len(buff_mv_rows)})',
         '',
@@ -855,7 +855,7 @@ Switch difficulty anytime under **`Unova Link → Key System → Difficulty`**:
 | **Normal** | **ON** (Shared Edge EXP Cap) | **Forced Set**, **No Bag Items** in Trainer battles | Major boss Aces sit `+1` above cap, balanced IV/EV spreads, smart AI |
 | **Challenge** | **ON** (Same Edge EXP Cap as Normal) | **Forced Set**, **No Bag Items** in Trainer battles | `+1..+4` bonus levels active above cap (`+1..+4` on boss Aces, up to Lv 99 Red), 18 bespoke Unova boss pairs + 19 inline Challenge boss rosters (`tr_931..949`) + 60 Challenge route sets (`tr_871..930`), competitive spreads & full move-knowledge AI |
 
-Player-facing mode prose (Easy/Normal/Challenge + EXP-at-cap peers): **[DIFFICULTY_MODE_COPY.md](DIFFICULTY_MODE_COPY.md)** · soft vs hard EXP: [CAP_EXP_SOFT_VS_HARD.md](CAP_EXP_SOFT_VS_HARD.md). AI FAQ: [BATTLE_AI_PLAYER_FAQ.md](../legacy_research/BATTLE_AI_PLAYER_FAQ.md) · fair-fight note: [FAIR_FIGHTS_PLAYER_NOTE.md](../legacy_research/FAIR_FIGHTS_PLAYER_NOTE.md). How dossiers should show AI: [BOSS_DOSSIER_AI_NOTES.md](../legacy_research/BOSS_DOSSIER_AI_NOTES.md).
+Detailed mode rules, Edge EXP vs. soft/hard caps & prep checklist: **[LEVEL_CAPS_AND_PREP.md](LEVEL_CAPS_AND_PREP.md)** · at-cap expectations: [AT_CAP_TEAM_STRENGTH.md](AT_CAP_TEAM_STRENGTH.md) · Battle AI FAQ: [BATTLE_AI_PLAYER_FAQ.md](BATTLE_AI_PLAYER_FAQ.md).
 
 - **Mid-Run Switching:** Stepping up from Easy safely pauses EXP on over-capped Pokémon until your next badge; stepping down to Easy immediately lifts caps and unlocks Shift/Bag.
 - **Built-In QoL Controls:** Hold **L/R** in battle for **Battle Scan**, and press **SELECT** in the overworld for **Portable PC / Change Season / Auto Run**.
@@ -889,16 +889,15 @@ Player-facing mode prose (Easy/Normal/Challenge + EXP-at-cap peers): **[DIFFICUL
 - [ITEMS_AND_MARTS.md](ITEMS_AND_MARTS.md) — All {len(marts_cfg['marts'])} PokéMarts, item prices, and {len(items_cfg['items'])} field item upgrades
 - [MILESTONES_AND_BOSSES.md](MILESTONES_AND_BOSSES.md) — Difficulty scaling, {len(dlg_cfg['hints'])} in-game briefings, {len(curr_cfg['milestones'])} counterplay plans, and all {total_boss_cnt} boss rosters
 - [LEVEL_CAPS_AND_PREP.md](LEVEL_CAPS_AND_PREP.md) — Edge EXP cap ladder, Easy/Normal/Challenge rules, and prep-window checklist
-- [DIFFICULTY_MODE_COPY.md](DIFFICULTY_MODE_COPY.md) — Draft player-facing Easy/Normal/Challenge wording (Legacy-style vs RR)
-- [CAP_EXP_SOFT_VS_HARD.md](CAP_EXP_SOFT_VS_HARD.md) — Edge vs RR soft vs Run & Bun hard EXP
 - [AT_CAP_TEAM_STRENGTH.md](AT_CAP_TEAM_STRENGTH.md) — Cap vs boss ace expectations
-- [CAP_UX_PROPOSALS.md](CAP_UX_PROPOSALS.md) — Visible cap / candy-to-cap / toggle-safety proposals (**not shipped**)
-- [GYM_GUIDE_TIPS_PROPOSAL.md](GYM_GUIDE_TIPS_PROPOSAL.md) — De-spoiler Gym Guide template
-- Battle AI FAQ (player): [BATTLE_AI_PLAYER_FAQ.md](../legacy_research/BATTLE_AI_PLAYER_FAQ.md)
-- Boss dossier AI notes: [BOSS_DOSSIER_AI_NOTES.md](../legacy_research/BOSS_DOSSIER_AI_NOTES.md)
-- Fair fights note: [FAIR_FIGHTS_PLAYER_NOTE.md](../legacy_research/FAIR_FIGHTS_PLAYER_NOTE.md)
+- [BATTLE_AI_PLAYER_FAQ.md](BATTLE_AI_PLAYER_FAQ.md) — What the battle AI knows by difficulty mode, speed forecasts, and switching rules
+- [DIFFICULTY_ANATOMY.md](DIFFICULTY_ANATOMY.md) — Quantitative difficulty breakdown, Easy/Normal/Challenge knobs, and Mega/regional pacing
+- [TEAM_DESIGN_CASE_STUDIES.md](TEAM_DESIGN_CASE_STUDIES.md) — Boss synergy patterns, character arcs, Johto curve, and wild BST ceilings
+- [BALANCE_AUDIT.md](BALANCE_AUDIT.md) — 25-Law balance audit rules, opening trials, and reproducible checks
+- [ITEM_OBTAINABILITY.md](ITEM_OBTAINABILITY.md) — Law 9a player item obtainability audit
+- [DESIGN_DECISION_LOG.md](DESIGN_DECISION_LOG.md) — Cross-hack adopted, rejected, and deferred design decisions
 
-*Looking for developer internals, NARC tables, or automated 25-Law doctrine gates? See [REDUX_PHILOSOPHY.md](../REDUX_PHILOSOPHY.md) and [FEATURE_CATALOG.md](../FEATURE_CATALOG.md).*
+*Looking for developer internals, NARC tables, or automated 25-Law doctrine gates? See [REDUX_PHILOSOPHY.md](REDUX_PHILOSOPHY.md) and [FEATURE_CATALOG.md](../nds/FEATURE_CATALOG.md).*
 """
     (out_dir / 'README.md').write_text(hub, encoding='utf-8')
     # Normalize all 27 ROM 10-char truncated species names & raw Trainer glyphs across all 6 generated Markdown docs

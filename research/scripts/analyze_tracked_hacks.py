@@ -18,7 +18,7 @@ from research.scripts.synergy_and_story_study import (
     classify_synergies,
 )
 
-OUT_JSON = Path("research/notes/legacy/tracked_hacks_stats.json")
+OUT_JSON = Path("research/notes/other_hacks/tracked_hacks_stats.json")
 
 
 def _milestone_rank(

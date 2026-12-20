@@ -1,6 +1,6 @@
 # 3ds_port/nitro
 
-The DS hardware layer for pokebw2's SDK: Platinum3DS's hardware layer under pokebw2's SDK, imported from Ezequiel's Black 2 port, plus the DS-side renderer parts (2D drawer, geometry engine). docs/ARCHITECTURE.md §6.1, §6.4, §6.5.
+The DS hardware layer for pokebw2's SDK: Platinum3DS's hardware layer under pokebw2's SDK, imported from Ezequiel's Black 2 port, plus the DS-side renderer parts (2D drawer, geometry engine). See [docs/3ds/ARCHITECTURE.md](../../docs/3ds/ARCHITECTURE.md) §4.1, §4.4, §4.5.
 
 The source import is present. `UPSTREAM.json` records every imported file's original path, Git blob,
 SHA-256 and executable mode at the pinned Ezequiel commit. All imported files are byte-identical; replacement

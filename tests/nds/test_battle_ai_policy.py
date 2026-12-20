@@ -237,7 +237,7 @@ int main(void) {
 
 class BattleAIPolicyTests(unittest.TestCase):
     def test_faq_matches_information_policy(self):
-        faq = (ROOT / 'research/notes/legacy/BATTLE_AI_PLAYER_FAQ.md').read_text()
+        faq = (ROOT / 'docs/redux/BATTLE_AI_PLAYER_FAQ.md').read_text()
         for mode, detail in [('Easy', 'revealed'), ('Normal', 'match the user’s type'),
                              ('Challenge', 'full current moveset')]:
             row = next(line for line in faq.splitlines() if line.startswith(f'| {mode} |'))

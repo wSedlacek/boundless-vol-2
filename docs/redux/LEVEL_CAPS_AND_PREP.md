@@ -1,44 +1,46 @@
 # Level caps, difficulty modes & prep windows
 
-Player-facing reference for **Boundless Black 2 Layer 2 Redux** Edge EXP caps, how they interact with **Easy / Normal / Challenge**, and a short **prep-window** checklist borrowed from cross-hack research (Heartfelt Gold, Pokémon Legacy, tracked ROM hacks). Designer detail lives in [DIFFICULTY_ANATOMY.md](../DIFFICULTY_ANATOMY.md) and [REDUX_PHILOSOPHY.md](../REDUX_PHILOSOPHY.md).
+Player-facing reference for **Boundless Black 2 Layer 2 Redux** Edge EXP caps, how they interact with **Easy / Normal / Challenge**, and a **prep-window** checklist informed by cross-hack research. Designer detail lives in [DIFFICULTY_ANATOMY.md](DIFFICULTY_ANATOMY.md) and [REDUX_PHILOSOPHY.md](REDUX_PHILOSOPHY.md).
 
 ---
 
 ## How caps work (Edge EXP)
 
-On **Normal** and **Challenge**, Redux replaces vanilla BW2 badge caps with a full-game **Edge EXP** ladder (`src/difficulty_rules.c`). Pokémon above the active cap earn **no battle EXP** until you beat the next milestone (badges, story flags, Johto progression). **Easy** turns caps **off** and restores classic Shift/Set choice plus in-battle bag items.
+On **Normal** and **Challenge**, Redux replaces vanilla BW2 badge caps with a shared full-game **Edge EXP** ladder (`nds/payload/difficulty_rules.c`). Both modes use the exact same player level cap (`13→62` Unova, `66→80→87→90→95` Johto/Red) so Challenge's native `+1..+4` enemy bonus levels stay active above your cap. **Easy** turns caps **off** and restores classic Shift/Set choice plus in-battle bag items.
 
-| Mode | Caps | Battle style | Bag in trainer fights | Enemy scaling |
+| Mode | Player Cap | Battle style | Bag in trainer fights | Enemy scaling |
 | --- | --- | --- | --- | --- |
-| **Easy** | OFF | Shift or Set | ON | Softer levels, light IVs/EVs |
-| **Normal** | ON | Forced Set | OFF | Ace matches cap; smart AI |
-| **Challenge** | ON (+1…+4 vs Normal on bosses) | Forced Set | OFF | Dedicated Challenge rosters, full spreads |
+| **Easy** | **OFF** | Shift or Set | **ON** | `-1..-5` levels, light organic IVs (`1–20`) & EVs (`0–240`) |
+| **Normal** | **ON** (Shared Edge EXP Cap) | **Forced Set** | **OFF** | Major boss Aces sit `+1` above cap; balanced `TR3D` spreads; smart AI |
+| **Challenge** | **ON** (Same Edge EXP Cap as Normal) | **Forced Set** | **OFF** | Native `+1..+4` enemy bonus levels above cap; 18 bespoke Unova boss pairs + 19 inline Challenge boss rosters (`tr_931..949`) + 60 Challenge route sets (`tr_871..930`); competitive spreads & full-moveset AI |
 
-**Mid-run switching:** Raising difficulty pauses EXP on over-capped party members until the next badge; lowering to Easy lifts caps immediately.
+### Edge EXP vs. soft/hard caps & cap-toggle safety
+
+Unlike a Radical Red–style soft cap (which drips 1 EXP per KO past the limit) or a flat hard wall that stops at exact `Lv N` with zero progress toward `N + 1`, **Edge EXP** lets every Pokémon below the ceiling earn full battle and Rare Candy EXP right up to `exp(cap + 1) - 1` (1 EXP shy of the next level) and clamps DexNav spawns to `cap - 1`, so beating the milestone unlocks the next level cleanly without wasting catch-up EXP. **Easy Mode** (`Unova Link → Key System → Difficulty`) is the sole cap-off path: stepping down to Easy immediately lifts the cap (`0`) with no sticky lock or save-flag penalty, and stepping back up to Normal or Challenge safely pauses EXP on any over-capped party members without lowering their levels until the next milestone raises the cap above them.
 
 ---
 
-## Cap ladder (Normal → Challenge offset)
+## Cap ladder (Shared Player Cap vs. Boss Aces)
 
-Challenge adds native BW2 zone offsets on top of Normal (+1 early gyms, up to +4 late Unova / Johto / Red). Summary tables:
+Normal and Challenge share the exact same player Edge EXP cap. Normal major boss Aces sit `+1` above your cap; Challenge applies B2W2's native `+1..+4` zone level offsets on top of opponents.
 
 ### Unova
 
-| Stage | Normal cap | Challenge cap | Notes |
-| --- | ---: | ---: | --- |
-| Gyms 1–8 | 13 → 52 | 14 → 56 | Cheren … Marlon |
-| Giant Chasm | 57 | 61 | Colress / Ghetsis |
-| League | 62 | 66 | E4 + Iris |
+| Stage | Shared Player Cap | Normal Ace | Challenge Ace | Notes |
+| --- | ---: | ---: | ---: | --- |
+| Gyms 1–8 | `13 → 52` | `14 → 53` | `14 → 56` | Cheren … Marlon (`13, 18, 24, 30, 35, 41, 47, 52`) |
+| Giant Chasm | `57` | `58` | `62` | Colress & Ghetsis |
+| Unova League | `62` | `63` | `66` | Elite Four (`Ace 61 / 64`, training target Lv 60) + Champion Iris (`Ace 63 / 66`) |
 
 ### Johto postgame
 
-| Stage | Normal cap | Challenge cap | Notes |
-| --- | ---: | ---: | --- |
-| Act I | 66 → 70 | 70 → 74 | Chuck, Jasmine, Morty |
-| Act II (open order) | 72 → 80 | 76 → 84 | Falkner, Bugsy, Pryce, Whitney, Clair scale with badge count |
-| Act III / VR | 87 | 91 | Kimono Girls, Bell Tower, Silver #3 |
-| Indigo | 90 | 94 | Johto E4 + Lance |
-| Mt. Silver / Red | 95 → 100 | 99 → 100 | Beat Red → cap 100 |
+| Stage | Shared Player Cap | Normal Ace | Challenge Ace | Notes |
+| --- | ---: | ---: | ---: | --- |
+| Act I | `66 → 70` | `67 → 71` | `71 → 75` | Chuck (`66`), Jasmine (`68`), Morty (`70`) |
+| Act II (open order) | `72 → 80` | `73 → 81` | `77 → 85` | Falkner, Bugsy, Pryce, Whitney, Clair scale dynamically to Johto badge count (`72, 74, 76, 78, 80`) |
+| Act III / Victory Road | `87` | `88` | `92` | Kimono Girls, Bell Tower, AZ, Silver #3 |
+| Indigo Plateau | `90` | `91` | `95` | Johto E4 (`Ace 89–90 / 93–94`) + Champion Lance (`Ace 91 / 95`) |
+| Mt. Silver & Post-Red | `95 → 100` | `96` | `100` | Trainer Red (`Ace 96` Normal / `100` Challenge vs Cap `95`); beating Red lifts cap to `100` |
 
 Full milestone boss levels and unlocks: [README.md](README.md) and [MILESTONES_AND_BOSSES.md](MILESTONES_AND_BOSSES.md).
 
@@ -50,26 +52,26 @@ A cap only feels fair when **species, evolutions/Megas, items, and moves** line 
 
 Before each major fight, check:
 
-1. **Incoming cap** — your highest level mon should be at or below the cap unless you are deliberately sandbagging EXP.
-2. **Recruitment** — wild, gifts, and trades reachable **before** the fight at legal levels.
-3. **Evolution / Mega** — stones and Mega items you hold versus **level/evolution requirements** and **Mega Ring** timing (see Heartfelt Starly / Staraptor case in [PREP_WINDOW_LEARNINGS.md](../legacy_research/PREP_WINDOW_LEARNINGS.md)).
+1. **Incoming cap** — train your active roster toward the incoming Edge cap (see [AT_CAP_TEAM_STRENGTH.md](AT_CAP_TEAM_STRENGTH.md) for boss Ace expectations).
+2. **Recruitment** — wild encounters, gifts, and trades reachable **before** the fight at legal levels.
+3. **Evolution / Mega** — stones and Mega items you hold versus **level/evolution requirements** and **Mega Ring** timing (see [PREP_WINDOW_LEARNINGS.md](../../research/notes/other_hacks/PREP_WINDOW_LEARNINGS.md)).
 4. **Held items & marts** — berries, utility items, and mart stock that answer the boss’s engines (status, hazards, setup).
-5. **Moves** — TMs, tutors, and level-up thresholds usable under the cap.
-6. **Catch-up** — if you recruited late, plan Rare Candy / league ethers / rematch routes instead of brute grinding over-cap mons.
+5. **Moves** — TMs, tutors, SELECT move recall, and level-up thresholds usable under the cap.
+6. **Catch-up** — if you recruited late, use Edge-capped Rare Candies (`₽1,200` from Castelia/Driftveil/League Marts), League Ethers, or rematch routes instead of brute grinding.
 
-Research synthesis: [PREP_WINDOW_LEARNINGS.md](../legacy_research/PREP_WINDOW_LEARNINGS.md) · [TRACKED_HACKS_FULL_REPORT.md](../legacy_research/TRACKED_HACKS_FULL_REPORT.md). Redux milestone export: [boundless_prep_windows.json](../legacy_research/boundless_prep_windows.json).
+Research synthesis: [PREP_WINDOW_LEARNINGS.md](../../research/notes/other_hacks/PREP_WINDOW_LEARNINGS.md) · [TRACKED_HACKS_FULL_REPORT.md](../../research/notes/other_hacks/TRACKED_HACKS_FULL_REPORT.md). Redux milestone export: [boundless_prep_windows.json](../../research/notes/audits/boundless_prep_windows.json).
 
 ---
 
-## What we borrowed from other hacks (and what we did not)
+## What we adopted from other hacks (and what we rejected)
 
-See [DESIGN_DECISION_LOG.md](../legacy_research/DESIGN_DECISION_LOG.md) for explicit **will copy / will not copy** decisions (deterministic AI, published cap ladders, no input-reading AI, no Kaizo healing spam on major trainers, etc.).
+See [DESIGN_DECISION_LOG.md](DESIGN_DECISION_LOG.md) for explicit **adopted / rejected** decisions (deterministic AI, published cap ladders, no input-reading AI, no Kaizo healing spam on major trainers, etc.).
 
 ---
 
 ## In-game tools that pair with caps
 
-- **Key System → Difficulty** — change mode anytime. Player-facing mode prose: [DIFFICULTY_MODE_COPY.md](DIFFICULTY_MODE_COPY.md). Soft vs hard EXP peers: [CAP_EXP_SOFT_VS_HARD.md](CAP_EXP_SOFT_VS_HARD.md). At-cap expectations: [AT_CAP_TEAM_STRENGTH.md](AT_CAP_TEAM_STRENGTH.md).
-- **Battle Scan / Battle Info HUD** — read enemy kits under Set + no-bag rules. Fair-fight framing: [FAIR_FIGHTS_PLAYER_NOTE.md](../legacy_research/FAIR_FIGHTS_PLAYER_NOTE.md).
-- **Strategy Guide Pokédex** (in ROM) and [boundless.pokebw.dev](https://boundless.pokebw.dev/) — boss dossiers, encounters, items. AI dossier guidance: [BOSS_DOSSIER_AI_NOTES.md](../legacy_research/BOSS_DOSSIER_AI_NOTES.md).
-- **Optional research charts** (documentary, not playtest): [unbound_heartfelt_caps.html](../legacy_research/unbound_heartfelt_caps.html), [unbound_heartfelt_bb2_comparison.html](../legacy_research/unbound_heartfelt_bb2_comparison.html), [unbound_heartfelt_team_synergy.html](../legacy_research/unbound_heartfelt_team_synergy.html).
+- **Key System → Difficulty** — change mode anytime; see [AT_CAP_TEAM_STRENGTH.md](AT_CAP_TEAM_STRENGTH.md) for milestone cap-vs-ace expectations.
+- **Battle Scan / Battle Info HUD** — read enemy kits under Set + no-bag rules; see [BATTLE_AI_PLAYER_FAQ.md](BATTLE_AI_PLAYER_FAQ.md) for exact AI knowledge rules by mode.
+- **Strategy Guide Pokédex** (in ROM) and [boundless.pokebw.dev](https://boundless.pokebw.dev/) — boss dossiers, encounters, and items.
+- **Optional research charts** (documentary): [unbound_heartfelt_caps.html](../../research/notes/other_hacks/unbound_heartfelt_caps.html), [unbound_heartfelt_bb2_comparison.html](../../research/notes/other_hacks/unbound_heartfelt_bb2_comparison.html), [unbound_heartfelt_team_synergy.html](../../research/notes/other_hacks/unbound_heartfelt_team_synergy.html).

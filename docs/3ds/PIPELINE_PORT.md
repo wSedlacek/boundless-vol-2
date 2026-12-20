@@ -1,7 +1,7 @@
 # Resident PICA200 Display Pipeline
 
 Black 2 and White 2 run on Platinum3DS's resident GPU-composed display pipeline (`3ds_port/game/resident/`, patched via
-`patches/port/` and `patches/pokebw2/`) as the default build (`make` / `make game` / `make resident`). The older classic
+`patches/port/` and `patches/pokebw2/`) as the default 3DS build (`make game` / `make resident`, or `make boundless` for Boundless Black 2). The older classic
 composition path remains buildable via `make classic` (`--stage app`) for comparison only.
 
 ## Architecture
@@ -54,13 +54,13 @@ To compare the resident pipeline frame-by-frame against a clean melonDS referenc
 
 1. **Build the debug replay binary and reference emulator:**
    ```sh
-   python3 tools/build_sdk.py --game black2 --stage resident --debug
-   python3 tools/build_melonref.py
+   PYTHONPATH=.:tools/port python3 tools/port/build_sdk.py --game black2 --stage resident --debug
+   PYTHONPATH=.:tools/port python3 tools/port/build_melonref.py
    ```
 2. **Capture a canonical DS replay** (uses isolated `replay/` directory beneath the game's SD folder, controlled clock,
    nearest filtering, `wide off`, `smooth3d off`, `fps60 off`, `lag 0`):
    ```sh
-   python3 tools/run_resident_replay.py \
+   PYTHONPATH=.:tools/port python3 tools/port/run_resident_replay.py \
      --save <isolated.sav> \
      --script <tests/replays/script.txt> \
      --output build/<new-run> \
@@ -69,13 +69,13 @@ To compare the resident pipeline frame-by-frame against a clean melonDS referenc
      --capture-from <frame> --capture-count <1..300>
    ```
 3. **Compare against `melonref`:**
-   - Fixed-offset comparison: `python3 tools/melonref/compare.py <port.raw> <ref.raw> --offset N --screens lower --check --diagnose`
-   - Observed input-clock epoch comparison: `python3 tools/melonref/compare_epochs.py <port.raw> <ref.raw> --trace <port.raw.trace.tsv> --reference-log <ref.log> --screen lower --count N`
+   - Fixed-offset comparison: `python3 tools/port/melonref/compare.py <port.raw> <ref.raw> --offset N --screens lower --check --diagnose`
+   - Observed input-clock epoch comparison: `python3 tools/port/melonref/compare_epochs.py <port.raw> <ref.raw> --trace <port.raw.trace.tsv> --reference-log <ref.log> --screen lower --count N`
 
 ### Current Reference Parity & Open Pipeline Work
 
 - **Startup fade & menu-close gates:** Observed-clock startup (120 frames) and menu-close (279/280 frames) gates pass
   with zero skipped distinct images; fixed-offset menu-close (`--offset 161`) retains a 2/280-frame loading-cadence
-  residual covered by `tests/test_melonref_compare.py`.
+  residual covered by `tests/port/test_melonref_compare.py`.
 - **Open Hardware Work:**
   - Complete physical New 3DS XL p50/p95/p99 mono & stereo timing and HOME Menu suspend/resume checks across target routes.

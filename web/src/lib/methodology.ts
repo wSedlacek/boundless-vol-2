@@ -1,5 +1,5 @@
-// Historical snapshots from docs/nds/REDUX_PHILOSOPHY.md §1 and
-// research/notes/legacy/BALANCE_AUDIT.md, “Outcome of the first review”.
+// Reference snapshots from docs/redux/REDUX_PHILOSOPHY.md §1 and
+// docs/redux/BALANCE_AUDIT.md, “Outcome of the first review”.
 export const schools = [
   { name: 'Legacy Team', battles: 555, utility: 33.9, item: 50.1, setup: 13.9 },
   { name: 'Drayano', battles: 712, utility: 34.4, item: 62.5, setup: 18.5 },

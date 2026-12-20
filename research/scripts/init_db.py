@@ -5,7 +5,7 @@ import os
 import sqlite3
 
 DEFAULT_DB_PATH = os.path.join('research', 'romhack_analysis.sqlite')
-SCHEMA_PATH = os.path.join('research', 'schema.sql')
+SCHEMA_PATH = os.path.join('research', 'scripts', 'schema.sql')
 
 
 def init_db(db_path: str = DEFAULT_DB_PATH, reset: bool = False) -> sqlite3.Connection:

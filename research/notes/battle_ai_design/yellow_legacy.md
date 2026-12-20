@@ -1,12 +1,12 @@
 # Battle AI design notes — Pokémon Yellow Legacy
 
-Synthesized from [`research_notes/ROM hack creator player callouts/legacy_series.md`](../ROM%20hack%20creator%20player%20callouts/legacy_series.md) and [`docs/legacy_research/YELLOW_AND_STADIUM_LEGACY.md`](../../docs/legacy_research/YELLOW_AND_STADIUM_LEGACY.md) catalog bullets only.
+Synthesized from [`legacy_series.md`](../creator_callouts/legacy_series.md) and [`YELLOW_AND_STADIUM_LEGACY.md`](../legacy/YELLOW_AND_STADIUM_LEGACY.md) catalog bullets only.
 
 ---
 
 ## What changed vs vanilla Gen 1
 
-- `[corpus]` Yellow Legacy fixes **AI status-move type checking** via **Kanto Expansion Project** integration and a **Bird** type so status moves are not evaluated like Normal attacks — see exhaustive catalog [YELLOW_AND_STADIUM_LEGACY.md](../../docs/legacy_research/YELLOW_AND_STADIUM_LEGACY.md) (AI / KEP bullet).
+- `[corpus]` Yellow Legacy fixes **AI status-move type checking** via **Kanto Expansion Project** integration and a **Bird** type so status moves are not evaluated like Normal attacks — see exhaustive catalog [YELLOW_AND_STADIUM_LEGACY.md](../legacy/YELLOW_AND_STADIUM_LEGACY.md) (AI / KEP bullet).
 - `[creator]` Design is **not Kaizo**; bosses counter single-Pokémon sweeps while expanding early roster choice — [Yellow Legacy README](https://github.com/cRz-Shadows/Pokemon_Yellow_Legacy/blob/main/README.md) (mirrored in legacy_series callouts).
 
 ## Hard Mode vs AI
@@ -21,7 +21,7 @@ Synthesized from [`research_notes/ROM hack creator player callouts/legacy_series
 ## Boundless contrast
 
 - Gen 1 fix = **correctness + light smarts** on a primitive engine.
-- Boundless keeps its native scripts and adds [forecast and switching hooks](../../docs/AI.md).
+- Boundless keeps its native scripts and adds [forecast and switching hooks](../../../docs/nds/AI.md).
 
 ## Gaps
 

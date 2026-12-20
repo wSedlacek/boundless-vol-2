@@ -18,8 +18,8 @@ under strict correctness, save-ABI, GPU-capture, and engine-only presentation co
 | Sound | NitroSDK ARM7 sound driver (built as `N7_*`) on Platinum's software sound chip | Runs Black 2's ARM9/ARM7 sound protocol on 3DS NDSP. |
 | Renderer, threads, presentation | Platinum3DS's resident PICA200 pipeline (`ff08704cd`) in `3ds_port/game/resident/`, patched via `patches/port/` | Deadline-aligned 4-core New 3DS layout, HD 2D/3D scaling, wide UI/mosaic, exact `-1/W` depth & DS fog, stereoscopic 3D, and 60 fps presentation. |
 | Display capture + VRAM coherence | GPU-backed per-bank PICA200 capture surfaces (`256×512`, `capW = 256|320`) with `NitroCaptureContract` and `FgVramOwner` (§4.6) | Executes Title feedback, 3D demos, Dual-3D cutscenes, door transitions, and wild encounter shatter captures on the GPU with synchronous Mode 0 CPU writeback when required. |
-| Verification | Host unit/contract tests (`tests/`), `check_wide_layout.py`, controlled Azahar runs, and `melonref` comparisons | Deterministic frozen-input renderer checks plus observed input-clock comparisons (§4.2.1, §6). |
-| Repository layout, build, packaging | Makefiles, pack builder (`builder/`), isolated compat packages (`compat/`), and standalone animated 3D-banner CIA pipeline (`tools/build_cia.py`, `tools/banner3d/`) | Produces `.3dsx` development apps and standalone HOME Menu `.cia` packages locally from the player's own ROM. |
+| Verification | Host unit/contract tests (`tests/port/`), `tools/port/check_wide_layout.py`, controlled Azahar runs, and `melonref` comparisons | Deterministic frozen-input renderer checks plus observed input-clock comparisons (§4.2.1, §6). |
+| Repository layout, build, packaging | Makefiles, pack builder (`builder/`), isolated compat packages (`compat/`), and standalone animated 3D-banner CIA pipeline (`tools/port/build_cia.py`, `tools/port/banner3d/`) | Produces `.3dsx` development apps and standalone HOME Menu `.cia` packages locally from the player's own ROM. |
 
 ### Core Design Principles
 
@@ -202,7 +202,7 @@ make thread scheduling bit-deterministic across runs. Verification therefore sep
 - **Frozen renderer inputs:** Captured register, VRAM, OAM, and geometry packets replay deterministically for a given
   renderer configuration.
 - **Live game routes:** Controlled RTC/input runs verify exact save bytes, semantic checkpoints, and observed
-  input-clock LCD epochs (`tools/melonref/compare_epochs.py`) without inserting artificial CPU slowdowns.
+  input-clock LCD epochs (`tools/port/melonref/compare_epochs.py`) without inserting artificial CPU slowdowns.
 
 ### 4.3 Frame Lifecycle & Snapshot Contract
 
@@ -294,12 +294,12 @@ NDSP with queued stereo buffers and post-VBlank/`WaitForReading` reply pumping t
   pinning for streams/FMVs).
 - **Saves:** Written to `sdmc:/3ds/pokebw-3ds/<variant>/save.sav` (stock Black 2/White 2 use cartridge-exact 512 KiB
   format; compat packages declare their own schema, e.g. 1 MiB SHA-256 for Boundless Black 2).
-- **Save ABI:** Under `SDK_PORT_3DS`, 64-bit fields are 4-byte aligned to match the DS compiler (`pokebw2/0030`),
+- **Save ABI:** Under `SDK_PORT_3DS`, 64-bit fields are 4-byte aligned to match the DS compiler (`pokebw2/0001–0002`),
   verified by `_Static_assert`s and melonDS cartridge save round-trips.
 
 ### 4.10 ROM Hacks & Standalone CIA Pipeline
 
-Clean base ROM + ordered XDelta/BPS patches + recipe (`builder/recipes/`) → standalone HOME Menu `.cia` containing the
+Clean base ROM + ordered XDelta/BPS patches + compat package (`compat/<hack>/`) → standalone HOME Menu `.cia` containing the
 native engine, embedded patched RomFS pack, unique title ID, icon/3D banner, and isolated save directory:
 
 1. **Validate & patch in isolation:** Cryptographic base/patch/stage hash verification on temporary copies; source ROMs
@@ -330,17 +330,17 @@ native engine, embedded patched RomFS pack, unique title ID, icon/3D banner, and
   constructors are omitted from overlay initializers.
 - **Overlay metadata & entry aliases:** Original overlay address/size tables are preserved for `task_gf_overlay.c`.
   For retail script commands whose handler address changes across swapped overlays (e.g., Join Avenue plugin 8 commands
-  `1000` and `1011` across overlays 59 and 60), `pokebw2/0056` dispatches according to currently loaded overlay
-  membership at call time.
+  `1000` and `1011` across overlays 59 and 60), `pokebw2/0011` (alongside field script overlay aliases in `pokebw2/0005`)
+  dispatches according to currently loaded overlay membership at call time.
 - **Missing DS hardware stubs:** Camera, DSi DSP, IR, and local radio return the DS's standard "not present" responses.
 
 ---
 
-## 5. Repository Layout & Build
+## 5. Repository Layout & Build (3DS Port Subtree in `bw2-boundless`)
 
 ```
 upstream.lock            Pinned upstream commits and devkitPro toolchain versions
-Makefile                 make bootstrap | make game | make game-cia | make test | make import-check | make clean
+Makefile                 make bootstrap | make game | make boundless | make game-cia | make boundless-cia | make test-3ds-host | make import-check | make clean
 3ds_port/
   common.mk              Shared devkitARM GCC and host compiler flags
   game/
@@ -351,16 +351,17 @@ Makefile                 make bootstrap | make game | make game-cia | make test 
   nitro/                 Byte-checked DS hardware layer, N7_* ARM7 sound driver, DS-exact 2D drawer, 3D geometry engine
   nitrosystem/           Build rules for pokebw2's lib/ SDK libraries
   pak/                   Data pack reader + LRU block cache (include/, src/, tests/)
-builder/                 ROM validation, ordered patching, compatibility analyzer, pack writer, recipes/
+builder/                 ROM validation, extraction, and read-ordered pack writer (verify_rom.py, extract_rom.py, pack.py)
 compat/
   boundless-b2/          Isolated native compatibility package for Boundless Black 2 v1.1.0 Enhanced + Redux & Collection r29.1
 patches/
   pokebw2/               15 ordered game/SDK portability, save-ABI, wide-UI, themes, LiveSync/LinkRoom, and online patches
   port/                  10 ordered resident compositor, PICA200, threading, HD-rendering, and WM tunnel patches
-tools/                   Bootstrap, build_sdk.py, build_cia.py, banner3d/, wide layout validator, replay & melonref tools
+shared/                  Battle AI policy & strategy C sources shared between NDS and 3DS builds
+tools/port/              Bootstrap, build_sdk.py, build_cia.py, banner3d/, wide layout validator, replay & melonref tools
 wideart/                 Authored widescreen margin art sources
-tests/                   234 host unit, contract, layout, capture, and packaging tests
-docs/                    Architecture, feature status, engine features, widescreen UI, and display pipeline docs
+tests/port/              298 host unit, contract, layout, capture, and packaging tests
+docs/3ds/                Architecture, feature status, engine features, widescreen UI, and display pipeline docs
 ```
 
 Build from a clean checkout:
@@ -368,7 +369,7 @@ Build from a clean checkout:
 ```sh
 make bootstrap
 make import-check
-make test
+make test-3ds-host
 make game
 ```
 
@@ -379,11 +380,11 @@ make game
 | Check | Scope | Command / Tool |
 | --- | --- | --- |
 | Upstream import integrity | Byte-identical check of all 1,652 imported files under `3ds_port/` | `make import-check` |
-| Host unit & contract suite | Save ABI, capture contract, VRAM ownership, widescreen layout contracts, pack format, CIA recipes, release safety | `make test` (`234` tests + `test_pack.py` + `build_cia.py --validate-only`) |
-| Widescreen layout validator | All 108 production widescreen layout tables | `python3 tools/check_wide_layout.py build/workspaces/black2-boundless-b2/resident` |
-| Clean native builds | Black 2, White 2, and `boundless-b2` resident `.3dsx`/ELF/CIA with zero unresolved symbols | `make game`, `tools/build_sdk.py`, `tools/build_cia.py` |
-| Reference emulator parity | Cartridge save round-trip & observed input-clock LCD epoch comparisons against `melonref` | `tools/run_resident_replay.py`, `tools/melonref/` |
-| Live emulator & hardware validation | Azahar route sweeps during development; physical New 3DS XL checks (stereo, 800×240, HOME resume, real frame pacing) tracked in [FEATURE_STATUS.md](FEATURE_STATUS.md) | Azahar + physical New 3DS XL |
+| Host unit & contract suite | Save ABI, capture contract, VRAM ownership, widescreen layout contracts, pack format, CIA recipes, release safety | `make test-3ds-host` (`298` tests + `tools/port/test_pack.py` + `tools/port/build_cia.py --validate-only`) |
+| Widescreen layout validator | All 108 production widescreen layout tables | `python3 tools/port/check_wide_layout.py build/workspaces/black2-boundless-b2/resident` |
+| Clean native builds | Black 2, White 2, and `boundless-b2` resident `.3dsx`/ELF/CIA with zero unresolved symbols | `make game`, `make boundless`, `tools/port/build_sdk.py`, `tools/port/build_cia.py` |
+| Reference emulator parity | Cartridge save round-trip & observed input-clock LCD epoch comparisons against `melonref` | `tools/port/run_resident_replay.py`, `tools/port/melonref/` |
+| Live emulator & hardware validation | Azahar route sweeps during development; physical New 3DS XL checks (stereo, 800×240, HOME resume, real frame pacing) tracked in [FEATURE_STATUS.md](FEATURE_STATUS.md) | Azahar (`make test-3ds`) + physical New 3DS XL |
 
 ---
 

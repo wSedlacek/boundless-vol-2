@@ -1,6 +1,6 @@
 # unova-link Relay (Rust Cloudflare Worker + Durable Objects)
 
-Zero-Node Internet Room Relay for `bw2-3ds` built in Rust (`workers-rs` → WebAssembly) with **Cloudflare Durable Objects + WebSocket Hibernation**.
+Zero-Node Internet Room Relay for the `bw2-boundless` native New 3DS port built in Rust (`workers-rs` → WebAssembly) with **Cloudflare Durable Objects + WebSocket Hibernation**.
 
 - Fits comfortably inside Cloudflare's **$0/month Free Tier** (SQLite-backed Durable Objects + 20:1 WebSocket Hibernation billing — zero external D1 or KV setup required).
 - Supports:
@@ -19,7 +19,7 @@ bunx wrangler secret put CF_DNS_TOKEN   # Zone:DNS:Edit + Zone:Zone:Read for pok
 bunx wrangler deploy
 ```
 
-`bw2-3ds` defaults to `wss://unova-link.arcanus-studio.workers.dev` out of the box (configured at compile time via `NITRO_PORT_LINK_RELAY_URL` in `3ds_port/nitro/src/platform/linkroom_3ds.c`, or overridden via `settings.bin` / debug `replay/options.txt` in debug builds).
+The `bw2-boundless` 3DS port defaults to `wss://unova-link.arcanus-studio.workers.dev` out of the box (configured at compile time via `NITRO_PORT_LINK_RELAY_URL` in `3ds_port/nitro/src/platform/linkroom_3ds.c`, or overridden via `settings.bin` / debug `replay/options.txt` in debug builds).
 
 ## Local Development / Offline Testing (Azahar or LAN)
 

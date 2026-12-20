@@ -34,7 +34,7 @@ from research.scripts.init_db import DEFAULT_DB_PATH, init_db
 
 ROOT = Path(__file__).resolve().parents[2]
 POKEAPI_DIR = ROOT / 'research' / 'sources' / 'pokeapi'
-OUT_JSON = ROOT / 'research' / 'pokedex_entries_db.json'
+OUT_JSON = ROOT / 'research' / 'snapshots' / 'pokedex_entries_db.json'
 BB2_ROM = ROOT / 'roms' / 'boundless_black2.nds'
 
 

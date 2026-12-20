@@ -199,4 +199,4 @@ Source: [PokéCommunity — Pokémon Unbound COMPLETED](https://www.pokecommunit
 | `[community]` | **32** (Reddit, Backloggd, PokéCommunity player posts, reviews) |
 | `[secondary]` | **12** (Miraheze/Unbound wiki, Nuzlocke Atlas, patch wiki pages) |
 
-**Notes path:** `research_notes/ROM hack creator player callouts/unbound.md`
+**Notes path:** `research/notes/creator_callouts/unbound.md`

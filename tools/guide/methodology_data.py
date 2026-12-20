@@ -140,10 +140,10 @@ def extract_base(route_ids, boss_ids, vanilla):
 
 
 def build(refresh_base=False):
-    source = (ROOT / 'docs/nds/DIFFICULTY_ANATOMY.md').read_text()
+    source = (ROOT / 'docs/redux/DIFFICULTY_ANATOMY.md').read_text()
     routes = published(source, '### A. "Route Tax"', 7)
     bosses = published(source, '### B. Milestone Action Economy', 7)
-    study = (ROOT / 'docs/nds/REDUX_PHILOSOPHY.md').read_text().split('### Core Synthesis')[0]
+    study = (ROOT / 'docs/redux/REDUX_PHILOSOPHY.md').read_text().split('### Core Synthesis')[0]
     groups = []
     for line in study.splitlines():
         if line.startswith('| **'):

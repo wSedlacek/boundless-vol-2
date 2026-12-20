@@ -1,3 +1,3 @@
 # 3ds_port/pak
 
-The data pack reader and its block cache. docs/ARCHITECTURE.md §6.9.
+The data pack reader and its block cache. See [docs/3ds/ARCHITECTURE.md](../../docs/3ds/ARCHITECTURE.md) §4.9.
