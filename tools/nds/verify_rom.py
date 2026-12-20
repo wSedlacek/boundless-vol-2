@@ -497,7 +497,7 @@ def main():
     en_cnt = sum(len(v) for v in entry_map.values())
     ptr_cnt = sum(len(v) for v in ptr_hook_map.values())
     bp_cnt = sum(len(v) for v in byte_patch_map.values())
-    print(f'[PASS] All {len(LAYER1_FEATURES)} Layer 1 features verified ({bl_cnt} BL, {en_cnt} Entry, {ptr_cnt} Ptr, {bp_cnt} Byte patches + OST OV36 + Definitive OV167/OV168 + Collection r30 overlays); 0 unintended diffs across all 344 overlays')
+    print(f'[PASS] All {len(LAYER1_FEATURES)} Layer 1 features verified ({bl_cnt} BL, {en_cnt} Entry, {ptr_cnt} Ptr, {bp_cnt} Byte patches + OST OV36 + Definitive OV167/OV168 + Collection r30.1 overlays); 0 unintended diffs across all 344 overlays')
 
     # Verify native AI scripts and expected background assets.
     for name in ('a/1/6/9',):

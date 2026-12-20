@@ -2369,7 +2369,7 @@ DEF_OV168_BG_LOAD_BL = 0x021DEEE8
 def patch_overlays(rom_col: ndspy.rom.NintendoDSRom, rom_clean: ndspy.rom.NintendoDSRom,
                    rom_def: ndspy.rom.NintendoDSRom, ost_c: dict, syms: dict[str, int],
                    hooks: dict[str, list], *, bg_mode: str = 'definitive'):
-    """Decompress and patch overlays (preserving Collection r30 hooks, plus OST, Definitive moves/3D BGs & all Layer 1 features)."""
+    """Decompress and patch overlays (preserving Collection r30.1 hooks, plus OST, Definitive moves/3D BGs & all Layer 1 features)."""
     ost_v11 = ost_c['v11']
     ost_ov36_comp = base64.b64decode(ost_v11['overlay'])
     assert hashlib.sha256(ost_ov36_comp).hexdigest() == ost_v11['newOverlayHash']
@@ -3025,7 +3025,7 @@ def main():
     print(f'Payload size: {len(payload_bytes)} B ({len(payload_bytes):#x}); OW AL6: {len(ow_al6):#x} B, OW AL7: {len(ow_al7):#x} B')
     print(f'Validated {len(LAYER1_FEATURES)} disjoint Layer 1 features ({sum(feat_counts.values())} hook/patch sites, 0 collisions)')
 
-    print('\n=== Step 2: Apply Boundless Collection r30 & Definitive Edition bases & load Clean BB2 ===')
+    print('\n=== Step 2: Apply Boundless Collection r30.1 & Definitive Edition bases & load Clean BB2 ===')
     subprocess.run(
         ['xdelta3', '-f', '-d', '-B', '536870912', '-s', bb2_str, COL_XDELTA_PATH, COL_BASE_ROM_PATH],
         check=True,
@@ -3040,10 +3040,10 @@ def main():
     rom_def   = ndspy.rom.NintendoDSRom.fromFile(DEF_BASE_ROM_PATH)
     rom_bw1   = ndspy.rom.NintendoDSRom.fromFile(str(bw1_path))
 
-    print('\n=== Step 3: Patch ARM9 (Collection r30 + Nuzlocke + OST AL[4] + Def moves + OW + Payload + ArenaLo) ===')
+    print('\n=== Step 3: Patch ARM9 (Collection r30.1 + Nuzlocke + OST AL[4] + Def moves + OW + Payload + ArenaLo) ===')
     patch_arm9(rom_bb, rom_clean, rom_def, payload_bytes, ow_al6, ow_al7, ost_c, syms, hooks)
 
-    print('\n=== Step 4: Patch Overlays (Collection r30 + OST + Def moves/3D BGs + all Layer 1 features) ===')
+    print('\n=== Step 4: Patch Overlays (Collection r30.1 + OST + Def moves/3D BGs + all Layer 1 features) ===')
     patch_overlays(rom_bb, rom_clean, rom_def, ost_c, syms, hooks, bg_mode=bg_mode)
 
     print('\n=== Step 5: Merge NARCs & OST Audio/PWT (Def moves/TMs, 3D BGs, AI, BW1 Trainers, PWT, SDAT) ===')

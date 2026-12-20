@@ -181,7 +181,7 @@ typedef uint32_t (*fn_pers_get)(void* rec, uint32_t param_id);
 
 // Resident ROM TM Move-ID tables
 #define ARM9_STD_TM_MOVE_TBL          ((const uint16_t*)0x02090C84u)
-#define AL8_EXT_TM_TBL                ((const ExtTmEntry*)0x02242860u)
+#define AL8_EXT_TM_TBL                ((const ExtTmEntry*)0x02242960u)
 #define EXT_TM_MAX_COUNT              105u
 
 // NARC Archive IDs (verified in ARM9 ARC table @ 0x02099A20)

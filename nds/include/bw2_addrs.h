@@ -5,7 +5,7 @@
 
 // ============================================================================
 // Single Verified Source of Truth for Pokémon Black 2 (USA, Europe) /
-// Boundless Black 2 v1.1.0 + Boundless Collection r30 Addresses & Config Bits
+// Boundless Black 2 v1.1.0 + Boundless Collection r30.1 Addresses & Config Bits
 //
 // All Thumb function addresses include LSB = 1 for BLX interworking.
 // ARM-mode NitroSDK helpers (DC_FlushRange, IC_InvalidateRange) keep LSB = 0.
@@ -157,7 +157,7 @@ typedef void*     (*fn_gfl_heap_alloc)(uint32_t, uint32_t, uint32_t, const char*
 #define B2_IC_InvalidateRange           ((fn_void_ptr_u32)0x0207B0E8u)
 
 // ============================================================================
-// Boundless Black 2 v1.1.0 AL[4] & Collection r30 AL[6] Addresses
+// Boundless Black 2 v1.1.0 AL[4] & Collection r30.1 AL[6] Addresses
 // ============================================================================
 
 #define B2_GetActiveLevelCap            ((fn_u32_void)0x02215715u)
@@ -165,13 +165,13 @@ typedef void*     (*fn_gfl_heap_alloc)(uint32_t, uint32_t, uint32_t, const char*
 #define B2_Collection_SetOptionFlags    ((fn_void_u32)0x022320A9u)
 #define B2_Collection_GetOptionStr      ((fn_u32_u32)0x022320C1u)
 
-// Collection r30 Battle Info BSS (0x02236440 = ViewCore*, 0x02236444..0x022365E0 = freed 0x19C B slot)
-#define B2_COL_VIEW_CORE_PTR            ((void* volatile*)0x02236440u)
-#define B2_COL_BATTLE_INFO_BSS          0x02236444u
+// Collection r30.1 Battle Info BSS (0x022364A8 = ViewCore*, 0x022364AC..0x02236648 = freed 0x19C B slot)
+#define B2_COL_VIEW_CORE_PTR            ((void* volatile*)0x022364A8u)
+#define B2_COL_BATTLE_INFO_BSS          0x022364ACu
 
 // Relocated Overworld Encounters layout inside Autoload[7] (matching tools/nds/build_patch.py)
-#define BB2_OW_AL6_BASE                 0x0223F880u
-#define BB2_OW_BSS_BASE                 0x02240C80u
+#define BB2_OW_AL6_BASE                 0x0223F980u
+#define BB2_OW_BSS_BASE                 0x02240D80u
 #define BB2_OW_BSS_SIZE                 0x00000D40u
 
 // ============================================================================

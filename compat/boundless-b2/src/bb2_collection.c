@@ -484,13 +484,11 @@ static bool sparkle_pre_roll_shiny(GameData *gd, uint16_t species, uint8_t form)
     BagSave *bag = GameData_GetBag(gd);
     bool has_charm = (bag != NULL) && (BagSave_CheckAmount(bag, ITEM_SHINY_CHARM, 1, HEAPID_FIELD_MAP) != FALSE);
     uint32_t rolls = PassPower_ApplyLuckyShiny(has_charm ? 3u : 1u);
-    uint32_t tid = tid_sid & 0xFFFFu;
-    uint32_t sid = tid_sid >> 16;
 
+    /* PML_GenPID already runs Boundless's 16-roll 1/512 check against raw PID;
+     * do not clobber bit 31 afterward (matching Collection r30.1's shiny-odds fix). */
     for (uint32_t i = 0; i < rolls; i++) {
         uint32_t pid = PML_GenPID(tid_sid, species, form, 2, 2, 2);
-        uint32_t parity = (tid ^ sid ^ (pid & 0xFFFFu)) & 1u;
-        pid = (pid & 0x7FFFFFFFu) | (parity << 31);
         if (PML_UtilPIDIsRare(tid_sid, pid)) {
             return true;
         }
