@@ -205,8 +205,8 @@ int main(void) {{
     expect_eq("turn_a", ow_interact_a_step(1u, 0u, OW_PLAYER_MOVE_TURN, OW_PLAYER_OBSERVE_MOVING, 0u, &buf), 1u);
     expect_eq("turn_buf", buf, 0u);
 
-    /* 3. Same-frame DIR+A (pendingTurn=1) defers by 1 tick until faceDirection updates, then fires once. */
-    expect_eq("same_frame_t0", ow_interact_a_step(1u, 0u, OW_PLAYER_MOVE_NONE, OW_PLAYER_OBSERVE_NONE, 1u, &buf), 0u);
+    /* 3. Same-frame DIR+A (pendingTurn=1) defers by 1 tick even when idle (vanillaA=1), then fires once. */
+    expect_eq("same_frame_t0", ow_interact_a_step(1u, 1u, OW_PLAYER_MOVE_NONE, OW_PLAYER_OBSERVE_NONE, 1u, &buf), 0u);
     expect_eq("same_frame_buf", buf, OW_INTERACT_A_BUF_TICKS - 1u);
     expect_eq("same_frame_t1", ow_interact_a_step(0u, 0u, OW_PLAYER_MOVE_TURN, OW_PLAYER_OBSERVE_MOVING, 0u, &buf), 1u);
     expect_eq("same_frame_cleared", buf, 0u);
@@ -226,13 +226,35 @@ int main(void) {{
     expect_eq("exp_done_buf", buf, 0u);
     expect_eq("exp_no_fire", ow_interact_a_step(0u, 0u, OW_PLAYER_MOVE_NONE, OW_PLAYER_OBSERVE_NONE, 0u, &buf), 0u);
 
-    /* 6. Tile match accepts gPos directly, and initGPosition ONLY while isMoving != 0. */
+    /* 6. Tile match & rank accept gPos (rank 2) and initGPosition ONLY while isMoving != 0 (rank 1). */
     expect_eq("tile_gpos", ow_interact_tile_match(10, 1, 20, 10, 1, 20, 0u, 9, 1, 20), 1u);
+    expect_eq("tile_rank_gpos", ow_interact_tile_rank(10, 1, 20, 10, 1, 20, 1u, 9, 1, 20), 2u);
     expect_eq("tile_init_stopped", ow_interact_tile_match(9, 1, 20, 10, 1, 20, 0u, 9, 1, 20), 0u);
+    expect_eq("tile_rank_stopped", ow_interact_tile_rank(9, 1, 20, 10, 1, 20, 0u, 9, 1, 20), 0u);
     expect_eq("tile_init_moving", ow_interact_tile_match(9, 1, 20, 10, 1, 20, 1u, 9, 1, 20), 1u);
+    expect_eq("tile_rank_moving", ow_interact_tile_rank(9, 1, 20, 10, 1, 20, 1u, 9, 1, 20), 1u);
     expect_eq("tile_layer_mismatch", ow_interact_tile_match(9, 2, 20, 10, 1, 20, 1u, 9, 1, 20), 0u);
 
-    /* 7. Opposite direction helper (UP<->DOWN, LEFT<->RIGHT). */
+    /* 7. Target dir & front tile helpers resolve same-frame DIR+A and cardinal offsets. */
+    expect_eq("target_dir_idle", ow_interact_target_dir(3u, 0u, 0u), 3u);
+    expect_eq("target_dir_turn", ow_interact_target_dir(3u, 0u, 1u), 0u);
+    {{
+        int16_t fx = 0, fy = 0, fz = 0;
+        ow_interact_front_tile(10, 2, 20, 0u, &fx, &fy, &fz);
+        expect_eq("front_up_x", (uint32_t)(int32_t)fx, 10u);
+        expect_eq("front_up_y", (uint32_t)(int32_t)fy, 2u);
+        expect_eq("front_up_z", (uint32_t)(int32_t)fz, 19u);
+        ow_interact_front_tile(10, 2, 20, 1u, &fx, &fy, &fz);
+        expect_eq("front_down_z", (uint32_t)(int32_t)fz, 21u);
+        ow_interact_front_tile(10, 2, 20, 2u, &fx, &fy, &fz);
+        expect_eq("front_left_x", (uint32_t)(int32_t)fx, 9u);
+        ow_interact_front_tile(10, 2, 20, 3u, &fx, &fy, &fz);
+        expect_eq("front_right_x", (uint32_t)(int32_t)fx, 11u);
+    }}
+    expect_eq("center_pos", (uint32_t)ow_interact_tile_center_fx32(5), 0x00058000u);
+    expect_eq("center_neg", (uint32_t)ow_interact_tile_center_fx32(-1), 0xFFFF8000u);
+
+    /* 8. Opposite direction helper (UP<->DOWN, LEFT<->RIGHT). */
     expect_eq("opp_up", ow_opposite_dir(0u), 1u);
     expect_eq("opp_down", ow_opposite_dir(1u), 0u);
     expect_eq("opp_left", ow_opposite_dir(2u), 3u);
@@ -253,7 +275,11 @@ int main(void) {{
         for label, src in (('NDS', nds_src), ('3DS', ctr_src)):
             self.assertIn('#include "ow_interact.h"', src, label)
             self.assertIn('ow_interact_a_step(', src, label)
-            self.assertIn('ow_interact_tile_match(', src, label)
+            self.assertIn('ow_interact_target_dir(', src, label)
+            self.assertIn('ow_interact_front_tile(', src, label)
+            self.assertIn('ow_interact_tile_center_fx32(', src, label)
+            self.assertIn('ow_interact_tile_rank(', src, label)
+            self.assertIn('ow_halt_slot_on_tile(', src, label)
             self.assertIn('ow_opposite_dir(', src, label)
 
 
