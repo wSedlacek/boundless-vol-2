@@ -672,6 +672,28 @@ def make_banner(
     return out_bnr, provenance
 
 
+SMDH_SIZE = 0x36C0
+SMDH_FLAGS_OFFSET = 0x2028
+SMDH_FLAG_NEW3DS_EXCLUSIVE = 0x1000
+
+
+def ensure_smdh_new3ds_flag(smdh_path: Path, dest: Path | None = None) -> tuple[Path, bool]:
+    """Ensure the SMDH New 3DS exclusive flag (0x1000 at 0x2028) is set."""
+    raw = smdh_path.read_bytes()
+    if len(raw) < SMDH_SIZE or raw[:4] != b"SMDH":
+        return smdh_path, False
+    flags = struct.unpack_from("<I", raw, SMDH_FLAGS_OFFSET)[0]
+    if flags & SMDH_FLAG_NEW3DS_EXCLUSIVE:
+        return smdh_path, False
+    updated = bytearray(raw)
+    struct.pack_into("<I", updated, SMDH_FLAGS_OFFSET, flags | SMDH_FLAG_NEW3DS_EXCLUSIVE)
+    target = dest if dest is not None else smdh_path
+    target.parent.mkdir(parents=True, exist_ok=True)
+    _unlink_if_symlink(target)
+    target.write_bytes(bytes(updated))
+    return target, True
+
+
 def make_smdh(icon: Path, identity: dict | None = None) -> Path:
     ident = identity or get_stock_identity("black2")
     smdhtool = find_smdhtool()
@@ -691,6 +713,7 @@ def make_smdh(icon: Path, identity: dict | None = None) -> Path:
         ],
         check=True,
     )
+    ensure_smdh_new3ds_flag(out)
     return out
 
 
@@ -1185,6 +1208,9 @@ def repackage_cia(args: argparse.Namespace) -> Path:
             smdh_path = smdh_matches[0]
         else:
             die(f"staged SMDH not found in {staged_dir} (expected {stem}.smdh)")
+    smdh_path, smdh_updated = ensure_smdh_new3ds_flag(smdh_path, dest=out_dir / smdh_path.name)
+    if smdh_updated:
+        print(f"Updated SMDH (set New 3DS exclusive flag 0x1000) in {smdh_path}")
 
     staged_romfs = staged_dir / "romfs"
     if not staged_romfs.is_dir():
@@ -1258,6 +1284,7 @@ def repackage_cia(args: argparse.Namespace) -> Path:
     updated["build_report_sha256"] = build_rep_sha_before
     updated["elf_sha256"] = elf_sha_before
     updated["rsf_sha256"] = sha256(rsf_path)
+    updated["smdh_sha256"] = sha256(smdh_path)
     updated["save_size_bytes"] = save_size_bytes
     updated["rsf_savedata_size"] = expected_save_data_size
     updated["rsf_use_ext_savedata"] = True

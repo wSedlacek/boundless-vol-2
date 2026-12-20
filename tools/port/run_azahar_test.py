@@ -627,9 +627,11 @@ def prepare_azahar_sandbox(
     profile_rel: str | Path | None = None,
     include_installed_titles: bool = False,
     include_live_profile_files: bool = False,
+    include_dspfirm: bool = True,
     disable_confirm_close: bool = True,
     aspect_3ds: bool = True,
     window_scale: float | None = None,
+    config_overrides: dict[str, dict[str, str]] | None = None,
 ) -> AzaharSandbox:
     """Create an isolated Azahar XDG sandbox cloned/linked from host assets without mutating host state."""
     if root is None:
@@ -686,6 +688,9 @@ def prepare_azahar_sandbox(
             'filter_mode': 'false',
             r'filter_mode\default': 'false',
         })
+    if config_overrides:
+        for section, pairs in config_overrides.items():
+            updates.setdefault(section, {}).update(pairs)
     patched_cfg = patch_qt_config_text(base_cfg_text, updates)
     config_path = config_dir / 'qt-config.ini'
     _atomic_write_bytes(config_path, patched_cfg.encode('utf-8', errors='surrogateescape'))
@@ -719,10 +724,11 @@ def prepare_azahar_sandbox(
     if host_load.is_dir():
         (user_dir / 'load').symlink_to(host_load.resolve())
 
-    # DSP firmware for audio on SDMC.
-    host_dsp = host_sdmc / '3ds' / 'dspfirm.cdc'
-    if host_dsp.is_file():
-        clone_or_copy(host_dsp, sdmc_dir / '3ds' / 'dspfirm.cdc', allow_symlink=True)
+    # DSP firmware for audio on SDMC (omitted when simulating fresh emulator installs like Manic EMU).
+    if include_dspfirm:
+        host_dsp = host_sdmc / '3ds' / 'dspfirm.cdc'
+        if host_dsp.is_file():
+            clone_or_copy(host_dsp, sdmc_dir / '3ds' / 'dspfirm.cdc', allow_symlink=True)
 
     if include_installed_titles:
         host_titles = host_sdmc / 'Nintendo 3DS'
@@ -773,9 +779,11 @@ def azahar_sandbox(
     profile_rel: str | Path | None = None,
     include_installed_titles: bool = False,
     include_live_profile_files: bool = False,
+    include_dspfirm: bool = True,
     disable_confirm_close: bool = True,
     aspect_3ds: bool = True,
     window_scale: float | None = None,
+    config_overrides: dict[str, dict[str, str]] | None = None,
     keep: bool | None = None,
 ):
     """Context manager that creates a per-run isolated Azahar sandbox and removes it on exit."""
@@ -787,9 +795,11 @@ def azahar_sandbox(
         profile_rel=profile_rel,
         include_installed_titles=include_installed_titles,
         include_live_profile_files=include_live_profile_files,
+        include_dspfirm=include_dspfirm,
         disable_confirm_close=disable_confirm_close,
         aspect_3ds=aspect_3ds,
         window_scale=window_scale,
+        config_overrides=config_overrides,
     )
     try:
         yield sb
