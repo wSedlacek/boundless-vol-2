@@ -92,6 +92,7 @@ def main():
     hdr_crc = struct.unpack_from('<H', hdr, 0x15E)[0]
     calc_crc = crc16_modbus(hdr[:0x15E])
     assert hdr_crc == calc_crc
+    assert hdr[0x014] == 0x0C, f'Header deviceCapacity 0x014={hdr[0x014]:#x} != 0x0C (512 MiB)'
     assert arm9_off == 0x4000
     assert arm9_entry == 0x02004800 and arm9_ram == 0x02004000
     assert total_used <= TWL_NEW_BASE and new_dsi_total <= 0x20000000

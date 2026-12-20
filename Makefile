@@ -235,7 +235,8 @@ ci-nds:
 	PYTHONPATH=. $(PYTHON) -m unittest -v \
 		tests.nds.test_battle_ai_policy tests.nds.test_vol2_abilities tests.nds.test_ow_temperament \
 		tests.nds.test_local_extensions tests.nds.test_layer1_backports tests.nds.test_guide_chronology \
-		tests.nds.test_campaign_snapshot tests.nds.test_json tests.nds.test_analyze_tracked_hacks
+		tests.nds.test_campaign_snapshot tests.nds.test_json tests.nds.test_analyze_tracked_hacks \
+		tests.nds.test_map_pathfinder tests.nds.test_battle_driver
 
 ci-core: ci-nds
 
@@ -243,8 +244,8 @@ ci-3ds:
 	$(PORT_ENV) python3 -m unittest -v \
 		tests.port.test_build_baseline tests.port.test_build_policy tests.port.test_demo3d_opt \
 		tests.port.test_import_ezequiel tests.port.test_jukebox tests.port.test_pack_cache_budget \
-		tests.port.test_save_abi_layout \
-		tests.port.test_save_image tests.port.test_vol2_ai_policy tests.port.test_replay_clock \
+		tests.port.test_save_abi_layout tests.port.test_save_image tests.port.test_save_editor_converter \
+		tests.port.test_vol2_ai_policy tests.port.test_replay_clock \
 		tests.port.test_replay_frames tests.port.test_rom_hack_recipe tests.port.test_release_safety \
 		tests.port.test_unified_testbed tests.port.test_manic_testbed
 	$(PORT_ENV) python3 tools/port/build_cia.py --validate-only
