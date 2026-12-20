@@ -599,7 +599,10 @@ export function createModalDexController(ctx: GuideEngineContext): ModalDexContr
         const trCalcBtn = tmk
           ? `<button type="button" class="gm-walk-btn is-sm is-sec" onclick="event.stopPropagation();closeGuideModal();calcLoadTrainerMon('${esc(tmk)}')" title="Load ${esc(tm.n || 'this Pokémon')} into the Damage Calculator"><svg class="ui-ic" aria-hidden="true"><use href="#ic-swords"/></svg><span>Calc</span></button>`
           : '';
-        const fullTeamBtn = `<button type="button" class="gm-walk-btn is-sm is-sec" data-trainer-link="${tm.tid}" data-card-mode="${esc(tm.cardMode)}" data-tr-hi="${esc(`${tm.tid}:${tm._slot ?? ''}`)}" title="Open trainer dossier &amp; full team"><svg class="ui-ic" aria-hidden="true"><use href="#ic-user"/></svg><span>Full Team</span></button>`;
+        const fullTeamBtn =
+          tm.tid !== null && tm.tid !== undefined && trRec
+            ? `<button type="button" class="gm-walk-btn is-sm is-sec" data-trainer-link="${tm.tid}" data-card-mode="${esc(tm.cardMode)}" data-tr-hi="${esc(`${tm.tid}:${tm._slot ?? ''}`)}" title="Open trainer dossier &amp; full team"><svg class="ui-ic" aria-hidden="true"><use href="#ic-user"/></svg><span>Full Team</span></button>`
+            : '';
         tmLoadoutHtml = `<div class="dex-tm-box"><div class="dex-tm-bar flex items-center justify-between gap-2 py-1.5 px-4.5 bg-[var(--surface-elevated)] border-b border-border min-w-0"><span class="dex-tm-bar-ttl font-mono text-[9.5px] font-bold uppercase tracking-[.09em] text-muted-foreground whitespace-nowrap overflow-hidden text-ellipsis min-w-0">${esc(sanitizeTrainerLabel(tm.tr))} · Loadout</span><span class="dex-tm-bar-acts">${trWalkBtn}${trCalcBtn}${fullTeamBtn}</span></div><div class="dex-tm-loadout">${abChip}${itChip}${natChip}</div></div>`;
       }
 
@@ -1566,14 +1569,15 @@ export function createModalDexController(ctx: GuideEngineContext): ModalDexContr
     cardMode?: string,
     shiny = false,
   ): void {
+    const needTrainers = Boolean(trMonKey || customMon?.tid);
     const needExtras = !triedExtras && (!getTutorsSync() || !getWildHeldSync());
-    if (!coreReady || !dexReady || (trMonKey && !trMonsReady) || needExtras) {
+    if (!coreReady || !dexReady || (needTrainers && !trMonsReady) || needExtras) {
       ctx.modalShell.prepareModal(
         () => {
           openDexModal(pidx, trMonKey, restoreScroll, customMon, true, cardMode, shiny);
         },
         {
-          trainers: Boolean(trMonKey),
+          trainers: needTrainers,
           extras: needExtras,
         },
       );

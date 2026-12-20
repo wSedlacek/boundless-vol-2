@@ -34,6 +34,48 @@ export function getFormatMeta(rawFormat: string | undefined, isMajorBoss = false
   };
 }
 
+export function sanitizeTrainerLabel(s: string | undefined): string {
+  return String(s || '')
+    .replaceAll('\u246d', '♂')
+    .replaceAll('\u246e', '♀');
+}
+
+export function dexKicker(
+  tm:
+    | Readonly<{
+        kind?: string;
+        isEgg?: boolean;
+        cat?: string;
+        title?: string;
+        tr?: string;
+        md?: string;
+        nat?: string;
+        liveBattle?: boolean;
+      }>
+    | null
+    | undefined,
+  category?: string,
+): string {
+  if (!tm) {
+    return category?.toUpperCase() || 'POKÉDEX';
+  }
+  if (tm.kind === 'gift') {
+    return tm.isEgg ? 'MYSTERY GIFT EGG' : 'MYSTERY GIFT';
+  }
+  if (tm.kind === 'static') {
+    return String(tm.cat || tm.title || 'STATIC ENCOUNTER').toUpperCase();
+  }
+  if (tm.kind === 'trade') {
+    return `IN-GAME TRADE · ${String(tm.nat || 'HARDY').toUpperCase()}`;
+  }
+  if (tm.kind === 'party') {
+    return `${sanitizeTrainerLabel(tm.tr || 'ACTIVE PARTY').toUpperCase()} · ${String(tm.nat || 'HARDY').toUpperCase()}`;
+  }
+  const trLabel = sanitizeTrainerLabel(tm.tr || 'Opponent').toUpperCase();
+  const sub = String(tm.md || (tm.liveBattle ? 'Live Battle' : '')).trim();
+  return sub ? `${trLabel} · ${sub.toUpperCase()}` : trLabel;
+}
+
 export function cleanTrainerName(rawName: string | undefined): string {
   return String(rawName || '')
     .replaceAll('\u246d', '♂')

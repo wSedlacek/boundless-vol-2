@@ -1,7 +1,9 @@
 import { describe, expect, test } from 'bun:test';
+import { dexKicker } from '../src/lib/trainer-dossier';
 import {
   BATTLE_MON_FLAGS,
   applyLiveBattleUpdate,
+  buildBattleMonPayload,
   decodeBattleMon,
   formatGenderBadgeHtml,
   formatGenderChar,
@@ -11,6 +13,7 @@ import {
   normalizeMonGender,
   normalizeWireMon,
 } from '../src/lib/profile/battle-wire';
+import type { DexEntry, MoveRow } from '../src/lib/types';
 
 const identitySpecies = (id: number) => id;
 
@@ -278,5 +281,152 @@ describe('Unova Link LiveSync v2 battle wire protocol', () => {
     expect(femaleBadge).toContain('♀');
     expect(femaleBadge).toContain('title="Female"');
     expect(formatGenderBadgeHtml(2)).toBe('');
+  });
+
+  test('dexKicker safely formats live battle trainer payloads with or without md', () => {
+    expect(dexKicker({ tr: 'Lass Molly', md: 'Specialist Route', liveBattle: true })).toBe(
+      'LASS MOLLY · SPECIALIST ROUTE',
+    );
+    expect(dexKicker({ tr: 'Lass Molly', liveBattle: true })).toBe('LASS MOLLY · LIVE BATTLE');
+    expect(dexKicker({ tr: 'Trainer #999' })).toBe('TRAINER #999');
+  });
+
+  test('buildBattleMonPayload builds complete live battle details that render cleanly through dexKicker', () => {
+    const cottoneeDex: DexEntry = {
+      i: 546,
+      d: 546,
+      n: 'Cottonee',
+      s: 'cottonee',
+      t: [11, 17],
+      ab: ['Prankster', 'Infiltrator', 'Chlorophyll'],
+      bs: [50, 37, 70, 47, 60, 76],
+      st: [50, 37, 70, 47, 60, 76, 340],
+      ob: 280,
+      f: 0,
+      ct: 'Cotton Puff Pokémon',
+    };
+    const spritzeeDex: DexEntry = {
+      i: 775,
+      d: 682,
+      n: 'Spritzee',
+      s: 'spritzee',
+      t: [17],
+      ab: ['Healer', 'Aroma Veil', 'Regenerator'],
+      bs: [84, 58, 66, 73, 71, 29],
+      st: [84, 58, 66, 73, 71, 29, 381],
+      ob: 341,
+      f: 0,
+      ct: 'Perfume Pokémon',
+    };
+
+    const battle = normalizeLiveBattle(
+      {
+        type: 'battle_start',
+        kind: 'trainer',
+        style: 'single',
+        zoneId: 20,
+        turn: 1,
+        trainers: [181],
+        foe: [
+          {
+            i: 0,
+            p: 0,
+            sp: 546,
+            lv: 7,
+            g: 1,
+            h: [24, 24],
+            bs: [9, 15, 13, 13, 16],
+            ab: 151,
+            nt: 15,
+            mv: [71, 584, 73, 78],
+            pp: [25, 30, 10, 30],
+            mp: [25, 30, 10, 30],
+            iv: [6, 6, 6, 10, 6, 10],
+            ev: [0, 0, 0, 12, 0, 12],
+          },
+          {
+            i: 1,
+            p: -1,
+            sp: 682,
+            lv: 7,
+            g: 1,
+            h: [29, 29],
+            bs: [11, 14, 17, 15, 9],
+            ab: 0,
+            nt: 15,
+            mv: [584, 497],
+            pp: [30, 15],
+            mp: [30, 15],
+            iv: [10, 6, 6, 10, 6, 6],
+          },
+        ],
+      },
+      identitySpecies,
+    );
+
+    const abilities: string[] = [];
+    abilities[0] = '--';
+    abilities[151] = 'Infiltrator';
+
+    const moves: Record<number, MoveRow> = {
+      71: ['Absorb', 11, 2, 20, 100, 25, ''],
+      73: ['Leech Seed', 11, 0, 0, 90, 10, ''],
+      78: ['Stun Spore', 11, 0, 0, 75, 30, ''],
+      497: ['Echoed Voice', 0, 2, 40, 100, 15, ''],
+      584: ['Fairy Wind', 17, 2, 40, 100, 30, ''],
+    };
+
+    const cottoneePayload = buildBattleMonPayload(
+      battle!.foe![0]!,
+      cottoneeDex,
+      'Lass Molly',
+      { abilities, itemsById: {}, moves },
+      { tid: 181, slotKey: '181:0', md: 'Specialist Route', fallbackAb: 'Infiltrator' },
+    );
+    expect(cottoneePayload).toMatchObject({
+      i: 546,
+      n: 'Cottonee',
+      tr: 'Lass Molly',
+      md: 'Specialist Route',
+      tid: 181,
+      _tmk: '181:0',
+      _slot: '0',
+      lv: 7,
+      ab: 'Infiltrator',
+      mvs: [71, 584, 73, 78],
+      livePp: [25, 30, 10, 30],
+      liveMaxPp: [25, 30, 10, 30],
+      hp: 24,
+      maxHp: 24,
+      st: [24, 9, 15, 13, 13, 16],
+      gender: 1,
+      liveBattle: true,
+    });
+    expect(dexKicker(cottoneePayload)).toBe('LASS MOLLY · SPECIALIST ROUTE');
+
+    // ability=0 must not leak '--' and should fall back to the trainer mon's ability;
+    // omitted md defaults to 'Live Battle' so dexKicker never throws
+    const spritzeePayload = buildBattleMonPayload(
+      battle!.foe![1]!,
+      spritzeeDex,
+      'Lass Molly',
+      { abilities, itemsById: {}, moves },
+      { tid: 181, slotKey: '181:1', fallbackAb: 'Regenerator' },
+    );
+    expect(spritzeePayload).toMatchObject({
+      i: 775,
+      n: 'Spritzee',
+      tr: 'Lass Molly',
+      md: 'Live Battle',
+      tid: 181,
+      _tmk: '181:1',
+      _slot: '1',
+      ab: 'Regenerator',
+      mvs: [584, 497],
+      livePp: [30, 15],
+      liveMaxPp: [30, 15],
+      liveBattle: true,
+    });
+    expect(dexKicker(spritzeePayload)).toBe('LASS MOLLY · LIVE BATTLE');
   });
 });

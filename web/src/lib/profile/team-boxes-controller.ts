@@ -4,12 +4,12 @@ import type { LiveBattleHudState, LiveOpponent } from '../live-opponents';
 import {
   BATTLE_STATUS_LABELS,
   GENDER_GLYPHS,
+  buildBattleMonPayload,
   formatGenderBadgeHtml,
   formatGenderSuffix,
   normalizeMonGender,
 } from './battle-wire';
-import type { LiveBattleMon } from './battle-wire';
-import type { ScaledTrainerMon } from '../guide/engine-context';
+import type { BattleMonPayloadOpts, LiveBattleMon } from './battle-wire';
 import { confirmation, profileChecks, profileTabs } from '../profile-controls.svelte';
 import { G5_NAT_DISP, NATURE_LIST, TYPE_CHART, getNatureMultipliers } from '../damage-calc';
 import { buildSingleBoxGrid, countPerfectIvs, filterAndSortBoxMons, flattenBoxes, sumIvs } from '../box-utils';
@@ -158,96 +158,17 @@ export function createTeamBoxesController(ctx: ProfileRuntimeCtx): TeamBoxesCont
     const z = (PF_DATA.zones || {})[String(zid)];
     return z ? z[0] : 'Unknown Area';
   }
-  function pfBuildBattleMonPayload(
-    bm: LiveBattleMon,
-    p: DexEntry,
-    label: string,
-    opts?: {
-      kind?: string | undefined;
-      tid?: number | undefined;
-      slotKey?: string | undefined;
-      partyIdx?: number | undefined;
-    },
-  ) {
-    const itemsById = PF_DATA.itemsById || {};
-    const abilities = PF_DATA.abilities || [];
-    const itemInfo = bm.heldItem ? itemsById[String(bm.heldItem)] : null;
-    const abNm = (bm.ability !== null && bm.ability !== undefined && abilities[bm.ability]) || p.ab?.[0] || '';
-    const mvIds = (bm.moves || []).filter((mid) => mid > 0 && Boolean(MOVES[mid])).slice(0, 4);
-    const natId = bm.nature ?? 0;
-    const natNm = NATURE_LIST[natId] || 'Hardy';
-    const pRaw = Math.floor(natId / 5);
-    const mRaw = natId % 5;
-    const pi = pRaw === mRaw ? -1 : (G5_NAT_DISP[pRaw] ?? -1);
-    const mi = pRaw === mRaw ? -1 : (G5_NAT_DISP[mRaw] ?? -1);
-    const ivs = bm.ivs.length === 6 ? bm.ivs : [0, 0, 0, 0, 0, 0];
-    const evs = bm.evs.length === 6 ? bm.evs : [0, 0, 0, 0, 0, 0];
-    const bs = (p.st || [50, 50, 50, 50, 50, 50]).slice(0, 6);
-    const computed = pfComputePartyStats(
-      {
-        species: bm.species,
-        form: bm.form,
-        level: bm.level || 50,
-        shiny: bm.shiny,
-        egg: bm.egg,
-        heldItem: bm.heldItem,
-        ability: bm.ability,
-        nature: natId,
-        ivs,
-        evs,
-        moves: mvIds,
-        hp: bm.hp,
-        maxHp: bm.maxHp,
-        nickname: bm.nickname,
-        slot: bm.slot,
-      },
-      p,
-    );
-    const liveStats =
-      bm.stats.length >= 5 && bm.stats.some((v) => v > 0)
-        ? [bm.maxHp > 0 ? bm.maxHp : (computed.stats[0] ?? 1), ...bm.stats.slice(0, 5)]
-        : computed.stats;
-    const slotKey = opts?.slotKey || '';
-    const payload: Partial<ScaledTrainerMon> = {
-      i: p.i,
-      tr: label,
-      nick: bm.nickname || '',
-      lv: bm.level || computed.lv,
-      ab: abNm,
-      it: itemInfo ? itemInfo[0] : '',
-      itKey: itemInfo ? itemInfo[1] : '',
-      mvs: mvIds,
-      st: liveStats,
-      bs,
-      nat: natNm,
-      pi,
-      mi,
-      iv: ivs,
-      ev: evs,
-      sh: bm.shiny ? 1 : 0,
-      gender: bm.gender,
-      hp: bm.hp,
-      maxHp: bm.maxHp,
-      battleStatus: bm.status,
-      stages: bm.stages,
-      livePp: bm.pp.slice(0, mvIds.length),
-      liveMaxPp: bm.maxPp.slice(0, mvIds.length),
-      liveBattle: true,
+  function pfBuildBattleMonPayload(bm: LiveBattleMon, p: DexEntry, label: string, opts?: BattleMonPayloadOpts) {
+    const payloadDeps: Parameters<typeof buildBattleMonPayload>[3] = {
+      moves: MOVES,
     };
-    if (opts?.kind) {
-      payload.kind = opts.kind;
+    if (PF_DATA.itemsById) {
+      payloadDeps.itemsById = PF_DATA.itemsById;
     }
-    if (opts?.tid !== undefined) {
-      payload.tid = opts.tid;
+    if (PF_DATA.abilities) {
+      payloadDeps.abilities = PF_DATA.abilities;
     }
-    if (slotKey) {
-      payload._tmk = slotKey;
-      payload._slot = slotKey.split(':')[1] || '';
-    }
-    if (opts?.partyIdx !== undefined) {
-      payload.partyIdx = opts.partyIdx;
-    }
-    return payload;
+    return buildBattleMonPayload(bm, p, label, payloadDeps, opts);
   }
 
   function makeBattleChip(
@@ -259,6 +180,10 @@ export function createTeamBoxesController(ctx: ProfileRuntimeCtx): TeamBoxesCont
       tid?: number | undefined;
       slotKey?: string | undefined;
       partyIdx?: number | undefined;
+      md?: string | undefined;
+      mg?: number | undefined;
+      fallbackAb?: string | undefined;
+      fallbackMvs?: ReadonlyArray<number> | undefined;
       shortcut?: number | undefined;
     },
   ): LiveOpponent | null {
@@ -358,21 +283,34 @@ export function createTeamBoxesController(ctx: ProfileRuntimeCtx): TeamBoxesCont
         available.delete(slotKey);
       }
       const slotTm = slotKey ? mons[slotKey] : undefined;
+      const slotScaled = slotTm ? getScaledMon(slotTm) : undefined;
+      const slotTid = slotKey ? Number(slotKey.split(':')[0]) || primaryTid : primaryTid;
+      const slotTrainerName =
+        battle.kind === 'trainer' && slotTid
+          ? (PF_DATA.sync?.tidToBoss || {})[String(slotTid)]?.[1] ||
+            getTrainers()[String(slotTid)]?.n ||
+            trainerName ||
+            `Trainer #${slotTid}`
+          : trainerName;
       if (opp && opp.hasFullDetails) {
         const chip = makeBattleChip(
           opp,
           index + 1,
-          battle.kind === 'wild' ? 'Wild Encounter' : trainerName || 'Opponent',
+          battle.kind === 'wild' ? 'Wild Encounter' : slotTrainerName || 'Opponent',
           {
             kind: battle.kind === 'wild' ? 'party' : undefined,
-            tid: battle.kind === 'trainer' ? primaryTid : undefined,
+            tid: battle.kind === 'trainer' ? slotTid : undefined,
             slotKey,
+            md: battle.kind === 'trainer' ? slotScaled?.md || 'Live Battle' : undefined,
+            mg: !mon.m && slotScaled?.mg ? slotScaled.mg : undefined,
+            fallbackAb: slotScaled?.ab,
+            fallbackMvs: slotScaled?.mvs,
             shortcut: index + 1,
           },
         );
         return chip ? [chip] : [];
       }
-      const lv = opp?.level || (slotTm ? getScaledMon(slotTm).lv : 0);
+      const lv = opp?.level || (slotScaled ? slotScaled.lv : 0);
       const sprite =
         (opp?.shiny && typeof getShinyImg === 'function' ? getShinyImg(mon.s) : MON_IMG[mon.s]) || MON_IMG[mon.s] || '';
       const maxHp = opp?.maxHp || 0;
