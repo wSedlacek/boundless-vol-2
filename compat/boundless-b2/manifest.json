@@ -242,6 +242,10 @@
     {
       "src": "shared/battle_ai_policy.h",
       "dst": "include/battle_ai_policy.h"
+    },
+    {
+      "src": "shared/ow_interact.h",
+      "dst": "include/ow_interact.h"
     }
   ]
 }

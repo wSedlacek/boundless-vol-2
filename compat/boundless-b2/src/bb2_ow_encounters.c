@@ -2,6 +2,7 @@
 #include "bb2_collection.h"
 #include "bb2_follower.h"
 #include "ow_temperament.h"
+#include "ow_interact.h"
 #include "bb2_overworld.h"
 
 #include "constants/directions.h"
@@ -20,6 +21,7 @@
 #include "field/weather/weather_light.h"
 #include "gfl/gfl_gf_standard.h"
 #include "gfl/heap/heap.h"
+#include "gfl/input/input_key.h"
 #include "nitro/mi.h"
 #include "pml/pml_pokemon_party.h"
 #include "pml/pml_pokemon_personal.h"
@@ -120,6 +122,7 @@ static struct {
     u32 tick;
     u32 pauseUntilTick;
     u32 pounceAfter;
+    u8 aBuf;
     OwEncSlotMotion motion[BB2_OW_ENC_MAX_SLOTS];
 } sOwWander;
 
@@ -1114,6 +1117,7 @@ GameEvent *bb2_ow_enc_check_for_event(void *work_ctx, GameSystem *gsys, Field *f
         sOwState.field = field;
         sOwWander.pauseUntilTick = 0;
         sOwWander.pounceAfter = 0;
+        sOwWander.aBuf = 0;
         sOwWander.tick = 1u;
         prevTick = 0;
         curTick = 1u;
@@ -1122,6 +1126,17 @@ GameEvent *bb2_ow_enc_check_for_event(void *work_ctx, GameSystem *gsys, Field *f
     }
 
     /* 2. Actor Sync, Respawn, and A-Button detection */
+    BOOL interactA;
+    {
+        u32 rawA = (GCTX_HIDGetPressedKeys() & PAD_BUTTON_A) != 0u ? 1u : 0u;
+        u32 moveStatus = FieldPlayer_GetMoveStatus(player);
+        u32 observeStatus = FieldPlayer_GetMoveObserveStatus(player);
+        u16 faceDir = GetActorFaceDirection(playerActor);
+        u16 moveDir = FieldPlayer_GetMoveDirectionByKey(player, GCTX_HIDGetHeldKeys());
+        u32 pendingTurn = (moveDir <= 3u && moveDir != (faceDir & 3u)) ? 1u : 0u;
+        interactA = ow_interact_a_step(rawA, aPressed ? 1u : 0u,
+                                       moveStatus, observeStatus, pendingTurn, &sOwWander.aBuf) != 0u;
+    }
     FieldPlayer_GetGPositionInFront(player, &frontX, &frontY, &frontZ);
     for (i = 0; i < BB2_OW_ENC_MAX_SLOTS; i++) {
         OwEncSlot *s = &sOwState.slots[i];
@@ -1152,9 +1167,18 @@ GameEvent *bb2_ow_enc_check_for_event(void *work_ctx, GameSystem *gsys, Field *f
             sOwState.respawnCount++;
         }
 
-        if (aPressed && s->gridX == frontX && s->gridY == frontY && s->gridZ == frontZ) {
-            interactIdx = i;
-            interactSlot = s;
+        if (interactA) {
+            const FieldActor *act = s->actor;
+            u32 isMoving = (act != NULL && sOwWander.motion[i].isMoving != 0u) ? 1u : 0u;
+            s16 ix = isMoving ? act->initGPosition.x : s->gridX;
+            s16 iy = isMoving ? act->initGPosition.y : s->gridY;
+            s16 iz = isMoving ? act->initGPosition.z : s->gridZ;
+            if (ow_interact_tile_match(frontX, frontY, frontZ,
+                                       s->gridX, s->gridY, s->gridZ,
+                                       isMoving, ix, iy, iz) != 0u) {
+                interactIdx = i;
+                interactSlot = s;
+            }
         }
         lastValidSlot = s;
     }
@@ -1199,15 +1223,20 @@ GameEvent *bb2_ow_enc_check_for_event(void *work_ctx, GameSystem *gsys, Field *f
                 ev = EventWildBattleCall_CreateCore(gsys, field, setup, 0, ENCOUNTER_MODE_NORMAL, N_POKEMON_NONE);
                 if (ev != NULL) {
                     sOwWander.pounceAfter = curTick + OW_AGGRO_COOLDOWN;
+                    sOwWander.aBuf = 0u;
                     for (i = 0; i < BB2_OW_ENC_MAX_SLOTS; i++) {
                         sOwWander.motion[i].aggroState = OW_AGGRO_IDLE;
                         sOwWander.motion[i].aggroWait = 0u;
                     }
                     if (!pounce && interactSlot->actor != NULL && playerActor != NULL) {
-                        SetActorFaceDirection(interactSlot->actor, ow_dir_toward(interactSlot->actor, playerActor));
+                        SetActorFaceDirection(interactSlot->actor, ow_opposite_dir(playerActor->faceDirection));
                         bb2_ow_emotion_combat_start(field, playerActor, OW_MARK_EXCLAIM);
                     } else if (interactSlot->actor != NULL) {
                         bb2_ow_emotion_combat_start(field, interactSlot->actor, OW_MARK_ENGAGE);
+                    }
+                    if (FieldPlayer_GetMoveStatus(player) == PLAYER_MOVE_STATUS_TURN && playerActor != NULL) {
+                        FieldActor_FreeActionCommand(playerActor);
+                        FieldActor_SetDrawStatus(playerActor, DRAW_STATUS_STOP);
                     }
                     FieldPlayer_ForceBrake(player);
                     sOwState.pendingBattleSlotOneBased = interactIdx + 1u;
@@ -1233,7 +1262,7 @@ GameEvent *bb2_ow_enc_check_for_event(void *work_ctx, GameSystem *gsys, Field *f
     }
 
     /* 5. Per-Slot Expiration & Wandering AI */
-    if (curTick < sOwWander.pauseUntilTick || aPressed) {
+    if (curTick < sOwWander.pauseUntilTick || interactA) {
         if (sOwRt.lastStatus != 8u) {
             ow_update_snapshot(lastValidSlot);
         }

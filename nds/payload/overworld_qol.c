@@ -1,5 +1,6 @@
 #include "bw2_addrs.h"
 #include "ow_temperament.h"
+#include "ow_interact.h"
 
 // ============================================================================
 // Feature: Overworld QoL & Overworld Encounters Integration
@@ -132,7 +133,8 @@ typedef void*    (*fn_heap_alloc)(uint32_t, uint32_t, uint32_t, const void*, uin
 static struct {
     uint32_t field;
     uint16_t cooldown;
-    uint16_t pad;
+    uint8_t  aBuf;                   // +0x06: buffered A-press ticks across step/turn
+    uint8_t  aReady;                 // +0x07: 1 when A-interact is active on this tick
     uint8_t  state[OW_SLOT_COUNT];   // +0x08: [7:3] 5-bit PID spawn tag (0=empty), [2:0] OW_AGGRO_*
     uint8_t  wait[OW_SLOT_COUNT];    // +0x14: ticks remaining in grace / notice / step / search
     void*    mark[OW_SLOT_COUNT];    // +0x20: live GYOE_AUTO FLDEFF_TASK* per slot
@@ -552,6 +554,8 @@ static void ow_aggro_tick(uint32_t gameSys, uint32_t fieldMap) {
     if (*(volatile uint32_t*)BB2_OW_BSS_BASE != fieldMap) return;
     if (s_ow_aggro.field != fieldMap) {
         s_ow_aggro.field = fieldMap;
+        s_ow_aggro.aBuf = 0u;
+        s_ow_aggro.aReady = 0u;
         ow_aggro_reset();
     }
 
@@ -746,12 +750,14 @@ static void ow_combat_start_mark(uint8_t* slot, const uint8_t* frame, uint32_t p
         }
     }
     s_ow_aggro.cooldown = (uint16_t)OW_AGGRO_COOLDOWN;
+    s_ow_aggro.aBuf = 0u;
+    s_ow_aggro.aReady = 0u;
     ow_aggro_reset();
 
     void* markActor = (playerAttack && pm) ? pm : actor;
     if (!markActor) return;
     if (playerAttack && actor && pm) {
-        B2_MMDL_SetDir(actor, ow_dir_toward((const uint8_t*)actor, (const uint8_t*)pm));
+        B2_MMDL_SetDir(actor, ow_opposite_dir(*(const uint16_t*)((const uint8_t*)pm + 0x18u)));
     }
     void* fldeff = B2_OV36_GetFldEff((void*)fieldMap);
     if (fldeff && B2_FLDEFF_CheckRegist(fldeff, 4u) != 0u) {
@@ -764,17 +770,28 @@ static void ow_combat_start_mark(uint8_t* slot, const uint8_t* frame, uint32_t p
 // +0x68/+0x6C/+0x70 player front tile z/layer/x.
 __attribute__((used))
 uint32_t c_hook_ow_bump_check(uint8_t* slot, const uint8_t* frame) {
-    if (*(const uint32_t*)(frame + 0x60u) != 0u &&
-        *(const uint16_t*)(slot + 0x08u) == *(const uint16_t*)(frame + 0x70u) &&
-        *(const uint16_t*)(slot + 0x0Au) == *(const uint16_t*)(frame + 0x6Cu) &&
-        *(const uint16_t*)(slot + 0x0Cu) == *(const uint16_t*)(frame + 0x68u)) {
-        ow_combat_start_mark(slot, frame, 1u);
-        return 1u;
+    uint32_t i = 0u;
+    while (i < OW_SLOT_COUNT && ow_slot(i) != slot) ++i;
+
+    if (*(const uint32_t*)(frame + 0x60u) != 0u || s_ow_aggro.aReady != 0u) {
+        const uint8_t* act = *(const uint8_t* const*)slot;
+        uint32_t isMoving = (act != (const uint8_t*)0 && i < OW_SLOT_COUNT && ow_move(i)[0x11u] != 0u) ? 1u : 0u;
+        int16_t gx = *(const int16_t*)(slot + 0x08u);
+        int16_t gy = *(const int16_t*)(slot + 0x0Au);
+        int16_t gz = *(const int16_t*)(slot + 0x0Cu);
+        int16_t ix = isMoving ? *(const int16_t*)(act + 0x36u) : gx;
+        int16_t iy = isMoving ? *(const int16_t*)(act + 0x38u) : gy;
+        int16_t iz = isMoving ? *(const int16_t*)(act + 0x3Au) : gz;
+        if (ow_interact_tile_match(*(const int16_t*)(frame + 0x70u),
+                                   *(const int16_t*)(frame + 0x6Cu),
+                                   *(const int16_t*)(frame + 0x68u),
+                                   gx, gy, gz, isMoving, ix, iy, iz) != 0u) {
+            ow_combat_start_mark(slot, frame, 1u);
+            return 1u;
+        }
     }
 
     if (s_ow_aggro.cooldown != 0u) return 0u;
-    uint32_t i = 0u;
-    while (i < OW_SLOT_COUNT && ow_slot(i) != slot) ++i;
     if (i >= OW_SLOT_COUNT) return 0u;
     if ((s_ow_aggro.state[i] & 7u) != OW_AGGRO_CHASING || s_ow_aggro.wait[i] != 0u) return 0u;
     if (ow_move(i)[0x11u] != 0u) return 0u;
@@ -805,10 +822,23 @@ uint32_t c_hook_ow_bump_check(uint8_t* slot, const uint8_t* frame) {
 __attribute__((used))
 uint32_t c_hook_ow_field_tick(uint32_t a0, uint32_t a1, uint32_t a2) {
     if (is_ow_encounters_enabled()) {
+        const uint8_t* work = (const uint8_t*)a0;
+        uint32_t observeStatus = *(const uint32_t*)(work + 0x1Cu);
+        uint32_t moveStatus = *(const uint32_t*)(work + 0x20u);
+        uint16_t faceDir = *(const uint16_t*)(work + 0x24u);
+        uint32_t rawA = (*(const uint32_t*)(work + 0x28u) & 1u);
+        uint16_t moveDir = *(const uint16_t*)(work + 0x30u);
+        uint32_t vanillaA = (*(const uint32_t*)(work + 0x3Cu) & 1u);
+        uint32_t pendingTurn = (moveDir <= 3u && moveDir != (faceDir & 3u)) ? 1u : 0u;
+        s_ow_aggro.aReady = (uint8_t)ow_interact_a_step(rawA, vanillaA, moveStatus, observeStatus,
+                                                        pendingTurn, &s_ow_aggro.aBuf);
         uint32_t ev = BB2_OW_FIELD_TICK_FN(a0, a1, a2);
+        s_ow_aggro.aReady = 0u;
         if (ev == 0u) ow_aggro_tick(a1, a2);
         return ev;
     }
+    s_ow_aggro.aBuf = 0u;
+    s_ow_aggro.aReady = 0u;
     volatile uint32_t* bss_field = (volatile uint32_t*)BB2_OW_BSS_BASE;
     if (*bss_field != 0u) {
         if (*bss_field == a2) {
