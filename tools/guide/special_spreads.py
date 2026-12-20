@@ -36,85 +36,84 @@ _BARE_SPECIES_RE = re.compile(
 # full-page spreads read like an Official Strategy Guide instead of empty boilerplate.
 LEGENDARY_LORE_HOOKS: dict[str, str] = {
     'cobalion': (
-        'The iron-willed leader of Unova’s Swords of Justice steps right onto Route 13 to measure your mettle. '
-        'Pack False Swipe and Dusk or Timer Balls; if it faints, it returns at Lv 65 after the Hall of Fame.'
+        'Static encounter on Route 13 (Lv 50). Bring False Swipe and Dusk or Timer Balls; '
+        'if you knock it out or flee, it respawns at Lv 65 after the Hall of Fame.'
     ),
     'terrakion': (
-        'Terrakion blocks the mountain path on Route 22 with the force of a collapsing cliffside, testing whether '
-        'your team can match its charge. Bring status and bulky Fighting resists—knocking it out sends it back here '
-        'at Lv 65 after the League.'
+        'Static encounter blocking the mountain path on Route 22. Bring status and a Fighting resist; '
+        'if it faints, it respawns here at Lv 65 after the League.'
     ),
     'virizion': (
-        'Swift and guarded, Virizion watches Route 11’s forest stream for Trainers worthy of the Swords of Justice. '
-        'Watch its Giga Drain recovery while chipping its HP, and remember it returns at Lv 65 postgame if it falls.'
+        'Static encounter on Route 11 near the forest stream. Watch for Giga Drain healing while lowering its HP; '
+        'if defeated, it respawns at Lv 65 after the Hall of Fame.'
     ),
     'kyurem': (
-        'After you reclaim N’s dragon atop Dragonspiral Tower, the empty husk of Unova’s Original Dragon waits '
-        'quietly in Giant Chasm’s inner cavern. Catch it to claim the DNA Splicers left nearby and unlock Absofusion.'
+        'Available in Giant Chasm’s inner cavern after you catch Reshiram or Zekrom atop Dragonspiral Tower. '
+        'Catch it to pick up the DNA Splicers left nearby for Absofusion.'
     ),
     'reshiram': (
-        'Bring the Light Stone from N’s ruined castle to the spire of Dragonspiral Tower to wake the Dragon of Truth. '
-        'Stock Ultra Balls and a Flash Fire or Dragon-resistant lead so its scorching STAB moves don’t cut the capture short.'
+        'Bring the Light Stone from N’s Castle to the top of Dragonspiral Tower to start this encounter. '
+        'Bring Ultra Balls and a Flash Fire or Dragon-resistant lead to soak its Fire and Dragon attacks.'
     ),
     'zekrom': (
-        'Carry the Dark Stone from N’s ruined castle to the top of Dragonspiral Tower to awaken the Dragon of Ideals. '
-        'A Ground type blanks its Electric attacks while you whittle it down for Dusk or Timer Balls.'
+        'Bring the Dark Stone from N’s Castle to the top of Dragonspiral Tower to wake Zekrom. '
+        'A Ground type blocks its Electric moves while you lower its HP for Dusk or Timer Balls.'
     ),
     'latias': (
-        'Playful and elusive, the Eon Pokémon drifts through the overgrown ruins of the Dreamyard after you clear '
-        'the League. Bring a status user and watch for Recover or Psychic chip while you wear its HP down.'
+        'Appears in the Dreamyard ruins after you enter the Hall of Fame. '
+        'Bring a status move and watch for Recover while chipping its HP down.'
     ),
     'latios': (
-        'Swooping through the Dreamyard’s crumbling arches once the Hall of Fame is behind you, Latios hits hard from '
-        'the special side. A sturdy Steel or Dark type lets you stall safely into Timer Ball range.'
+        'Appears in the Dreamyard ruins after the Hall of Fame. '
+        'It hits hard on the special side, so a Steel or Dark wall helps stall safely into Timer Ball range.'
     ),
     'cresselia': (
-        'Carry the Lunar Wing from Lentimas’s Strange House onto Marvelous Bridge to call down the Lunar Pokémon. '
-        'High bulk and Moonlight make it a patient catch—use Taunt or status before burning through your Poké Balls.'
+        'Bring the Lunar Wing from Lentimas Town’s Strange House onto Marvelous Bridge to summon Cresselia. '
+        'Its high defenses and Moonlight make Taunt or sleep/paralysis helpful before throwing Poké Balls.'
     ),
     'uxie': (
-        'Once released from the Cave of Being, the Being of Knowledge materializes outside Nacrene Museum. '
-        'Its massive defenses let it survive almost any stray hit, making False Swipe and sleep or paralysis the cleanest capture line.'
+        'Appears outside Nacrene Museum once you visit the Cave of Being (Route 20 via Surf). '
+        'High Defense and Special Defense make it safe to chip with False Swipe before applying sleep or paralysis.'
     ),
     'mesprit': (
-        'Freed from the Cave of Being, the Being of Emotion waits at the top of Celestial Tower beside the memorial '
-        'bell. Bring Dark or Steel coverage to absorb Psychic attacks while you set up status.'
+        'Appears at the top of Celestial Tower beside the bell after you visit the Cave of Being. '
+        'Bring a Dark or Steel lead to take Psychic hits while setting up status.'
     ),
     'azelf': (
-        'After the Cave of Being event, the Being of Will perches high on Route 23’s canyon overlook. '
-        'It hits much harder than its siblings—watch for Nasty Plot and lock it down with sleep or paralysis early.'
+        'Appears on Route 23’s northern cliff overlook after the Cave of Being event. '
+        'It hits harder than Uxie and Mesprit, so watch for Nasty Plot and apply sleep or paralysis early.'
     ),
     'mewtwo': (
-        'Hidden deep inside Wellspring Cave, Kanto’s engineered Psychic apex waits in near-total silence. '
-        'Respect its blistering Speed and Recover—bring a Dark type immune to Psystrike and plenty of Dusk Balls.'
+        'Static postgame encounter deep inside Wellspring Cave. '
+        'Bring a Dark type immune to Psystrike, watch for Recover, and stock Dusk Balls.'
     ),
     'kyogre': (
-        'Beneath Undella Bay’s sunken Abyssal Ruins sleeps Hoenn’s primordial ruler of the seas. '
-        'Drizzle turns every Water move into a threat, so pack Water Absorb or a sturdy Grass/Dragon wall alongside Dive and Net Balls.'
+        'Static postgame encounter in the Abyssal Ruins beneath Undella Bay. '
+        'Drizzle boosts its Water attacks, so pack Water Absorb or a Grass/Dragon wall along with Dive and Net Balls.'
     ),
     'groudon': (
-        'Deep inside Clay Tunnel’s subterranean rock, Hoenn’s continent-shaper radiates relentless Drought sunlight. '
-        'Ground immunities like Flying types or Levitate users buy you safe turns to chip it down for Dusk Balls.'
+        'Static postgame encounter inside Clay Tunnel. '
+        'Drought weakens Water moves; bring a Flying type or Levitate user to avoid Ground hits while throwing Dusk Balls.'
     ),
     'rayquaza': (
-        'Following Zinnia’s trail to Johto’s Embedded Tower brings you face to face with the sky dragon that quells '
-        'Hoenn’s storms. Air Lock shuts down weather tricks, so rely on sturdy Steel or Fairy walls and Timer Balls.'
+        'Follow Zinnia’s sidequest to Johto’s Embedded Tower (Route 47) to find Rayquaza. '
+        'Air Lock disables weather effects, so bring a sturdy Steel or Fairy wall and Timer Balls.'
     ),
     'hooh': (
-        'Summoned by the Kimono Girls’ dance atop Ecruteak’s Bell Tower, the Rainbow Pokémon descends in a blaze of '
-        'Sacred Fire. Bring Rock-resistant bulk or Flash Fire, watch for burn chip, and stock Ultra or Timer Balls.'
+        'Appears atop Ecruteak’s Bell Tower after you defeat all five Kimono Girls in Chapter 13. '
+        'Bring a Flash Fire or Rock-resistant lead for Sacred Fire burns and pack Ultra or Timer Balls.'
     ),
     'lugia': (
-        'Deep beneath the roaring currents of the Whirl Islands rests the guardian of the seas. '
-        'Multiscale softens your opening hit and Recover stretches the fight out—chip it first, then settle in with Dusk or Dive Balls.'
+        'Static encounter in the depths of the Whirl Islands once you have HM07 Waterfall. '
+        'Break Multiscale first, watch for Recover, and use Dusk or Dive Balls.'
     ),
     'suicune': (
-        'After leading Eusine across Johto’s lakes and shores, the North Wind finally stops on Route 45 to test you '
-        'directly. Its calm bulk pairs well with sleep or paralysis and Net or Dive Balls.'
+        'Appears on Route 45 after Eusine’s sightings across Johto. '
+        'Bring sleep or paralysis along with Net or Dive Balls, and keep Taunt or Haze if it sets up Calm Mind.'
     ),
     'deoxys': (
-        'Drawn down to the sea cliffs of Route 47 at the end of Zinnia’s trail, the DNA Pokémon strikes with alien '
-        'speed and power. Bring a Dark type to block Psycho Boost, and visit Nacrene Museum’s meteorite later to swap Formes.'
+        'Static encounter on the Route 47 cliffs as part of Zinnia’s sidequest. '
+        'Bring a Dark type to block Psycho Boost, and inspect the meteorite in Nacrene Museum later to change Formes.'
     ),
 }
 
