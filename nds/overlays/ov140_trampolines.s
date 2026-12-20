@@ -64,7 +64,14 @@ Hook_OV140_CreateWin:
     cmp  r0, r1
     bne  2f
     movs r3, #12
+    b    3f
 2:
+    ldr  r1, =s_ov140_jb_btn_idx
+    ldr  r1, [r1]
+    cmp  r0, r1
+    bne  3f
+    movs r3, #16
+3:
     ldr  r0, =0x020480C1
     mov  ip, r0
     pop  {r0, r1}
@@ -110,4 +117,15 @@ Hook_OV140_FreeWins:
     @ Caller (OV 140 @ 0x0219E06A): r0=arg0
     push {r4, lr}
     bl   c_hook_ov140_free_wins
+    pop  {r4, pc}
+
+.global Hook_OV140_FrameTick
+.thumb_func
+.align 2
+Hook_OV140_FrameTick:
+    @ Caller (OV 140 @ 0x0219E514): r0=msgObj, r4=work, r5=scroll
+    push {r4, lr}
+    movs r1, r4
+    movs r2, r5
+    bl   c_hook_ov140_frame_tick
     pop  {r4, pc}

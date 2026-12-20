@@ -49,6 +49,7 @@ from tools.nds.patch_features import (
     OW_AL4_V9_TO_V10, OW_AL4_HOOK_ADDR,
     DEF_MOVES_BASE, DEF_MOVES_TOTAL_SIZE, DEF_MOVES_BSS_SIZE, DEF_MOVE_BLOBS,
     DEF_CUSTOM_RAM_LO, DEF_CUSTOM_RAM_HI, DEF_002_MOVE_INDICES, DEF_024_TM_INDICES,
+    JUKEBOX_ADDR, JUKEBOX_MAX_SIZE,
     TWL_ORIG_ARM9I_OFF, TWL_ORIG_TOTAL_END, TWL_NEW_BASE, TWL_SHIFT_DELTA,
     LAYER1_FEATURES, validate_feature_registry, collect_hooks,
 )
@@ -710,13 +711,20 @@ INTRO_BW1_TEXT_UPDATES: dict[int, list[int]] = {
 
 
 def _gen5_dialogue(text: str) -> list[int]:
-    """Encode dialogue with \\n (next line), [SCROLL] (BE00) and [PAGE] (BE01) into Gen 5 codewords (no terminator)."""
+    """Encode dialogue with \\n (next line), [SCROLL] (BE00), [PAGE] (BE01), and [VAR:TAG[:ARGS]] into Gen 5 codewords (no terminator)."""
     codes: list[int] = []
-    for part in re.split(r'(\[SCROLL\]|\[PAGE\])', text):
+    for part in re.split(r'(\[SCROLL\]|\[PAGE\]|\[VAR:[0-9A-Fa-f]{4}(?::[0-9A-Fa-f]{4}(?:,[0-9A-Fa-f]{4})*)?\])', text):
+        if not part:
+            continue
         if part == '[SCROLL]':
             codes += [0xF000, 0xBE00, 0x0000]
         elif part == '[PAGE]':
             codes += [0xF000, 0xBE01, 0x0000]
+        elif part.startswith('[VAR:') and part.endswith(']'):
+            body = part[5:-1].split(':')
+            tag = int(body[0], 16)
+            args = [int(x, 16) for x in body[1].split(',')] if len(body) > 1 and body[1] else []
+            codes += [0xF000, tag, len(args)] + args
         else:
             codes += [0xFFFE if ch == '\n' else ord(ch) for ch in part]
     return codes
@@ -753,6 +761,220 @@ START_MENU_TEXT_UPDATES: dict[int, str] = {
         'Are you sure you want to start anyway?'
     ),
 }
+
+# Deluxe Edition clean text bugfixes:
+#   - a/0/0/2[402][664]: Sparkling Aria missing é in "Pokémon"
+#   - a/0/0/2[442][799, 913, 1021]: 3 truncated mid-sentence BB2 v1.1.0 Pokédex entries
+#   - a/0/0/3[170][31, 32, 38]: "Tierny" -> "Tierno" & "Ahaha-ll right!" -> "Aha, all right!"
+MOVE_DESC_TYPO_UPDATES: dict[int, str] = {
+    664: (
+        'The user bursts into song, emitting\n'
+        'bubbles. Pokémon with a burn are healed\n'
+        'by the touch of these bubbles.'
+    ),
+}
+POKEDEX_TRUNCATED_ENTRY_FIXES: dict[int, str] = {
+    799: (
+        'Its scent is so overpowering that most\n'
+        'Trainers keep away, unless they\n'
+        'really enjoy the smell.'
+    ),
+    913: (
+        'Eating the seeds in its pocket-like\n'
+        'pouches does more than feed it. It\n'
+        'also generates electricity.'
+    ),
+    1021: (
+        'These Pokémon constantly run through\n'
+        'shallow waters to train their legs, then\n'
+        'compete for the most graceful kick.'
+    ),
+}
+DIALOGUE_TYPO_FIXES_003_170: dict[int, list[int]] = {
+    31: _gen5_dialogue("Shauna: Nice! Tierno, you're next! ♪[PAGE]"),
+    32: _gen5_dialogue("Tierno: Aha, all right!\nShow me your moves![PAGE]"),
+    38: (
+        [ord(c) for c in 'Shauna: See ya, ']
+        + [0xF000, 0x0100, 0x0001, 0x0000]
+        + _gen5_dialogue("! ♪\nC'mon, Tierno! Trevor![PAGE]")
+    ),
+}
+GOLDENROD_RADIO_TOWER_SCRIPT_IDX = 1573
+DELUXE_DIALOGUE_POLISH_PATH = os.path.join(_ROOT, 'data', 'nds', 'deluxe_dialogue_polish.json')
+
+
+def load_deluxe_dialogue_polish() -> dict[str, dict[int, dict[int, list[int]]]]:
+    """Load the 130 Deluxe Edition stylistic dialogue polish entries keyed by NARC -> bank -> string idx."""
+    with open(DELUXE_DIALOGUE_POLISH_PATH, 'r', encoding='utf-8') as f:
+        raw = json.load(f)
+    out: dict[str, dict[int, dict[int, list[int]]]] = {}
+    for narc_name in ('a/0/0/2', 'a/0/0/3'):
+        banks: dict[int, dict[int, list[int]]] = {}
+        for bank_str, lines in raw.get(narc_name, {}).items():
+            banks[int(bank_str)] = {int(si): _gen5_dialogue(text) for si, text in lines.items()}
+        out[narc_name] = banks
+    return out
+
+
+def _decode_gen5_text_codes(raw: bytes) -> list[list[int]]:
+    """Decode every string in a single-section Gen 5 text container into raw u16 codewords (without 0xFFFF)."""
+    sec_cnt, str_cnt, _, _, sec_off = struct.unpack_from('<HHIII', raw, 0)
+    assert sec_cnt == 1 and sec_off == 16
+    out: list[list[int]] = []
+    for i in range(str_cnt):
+        off, length, _ = struct.unpack_from('<IHH', raw, sec_off + 4 + i * 8)
+        words = struct.unpack_from(f'<{length}H', raw, sec_off + off)
+        if not words:
+            out.append([])
+            continue
+        key = words[-1] ^ 0xFFFF
+        dec = []
+        for w in reversed(words):
+            dec.append(w ^ key)
+            key = ((key >> 3) | (key << 13)) & 0xFFFF
+        dec.reverse()
+        out.append(dec[:-1] if dec and dec[-1] == 0xFFFF else dec)
+    return out
+
+
+def patch_missing_battle_move_strings(raw_16: bytes, raw_403: bytes) -> tuple[bytes, int]:
+    """Populate blank a/0/0/2[16] battle move-use triplets for real moves defined in a/0/0/2[403]."""
+    tbl_16 = _decode_gen5_text_codes(raw_16)
+    tbl_403 = _decode_gen5_text_codes(raw_403)
+    user_tag = [0xF000, 0x0102, 0x0001, 0x0000]
+    used_tail = [ord(c) for c in ' used'] + [0xFFFE]
+    wild_pfx = [ord(c) for c in 'The wild ']
+    foe_pfx = [ord(c) for c in "The foe's "]
+    repl: dict[int, list[int]] = {}
+    moves_added = 0
+    for mid, name_codes in enumerate(tbl_403):
+        if mid == 0 or mid * 3 + 2 >= len(tbl_16):
+            continue
+        if tbl_16[mid * 3]:
+            continue
+        plain = ''.join(chr(c) for c in name_codes if 0x20 <= c < 0x7F or c == 0xE9).strip()
+        if not plain or plain.strip('-') == '':
+            continue
+        mv_suffix = used_tail + name_codes + [ord('!')]
+        repl[mid * 3 + 0] = user_tag + mv_suffix
+        repl[mid * 3 + 1] = wild_pfx + user_tag + mv_suffix
+        repl[mid * 3 + 2] = foe_pfx + user_tag + mv_suffix
+        moves_added += 1
+    if not repl:
+        return raw_16, 0
+    return patch_gen5_text_table(raw_16, repl), moves_added
+
+
+# Minimal Layer 1 learnset restoration: Definitive left 2-5 duplicate move IDs inside
+# these 10 25-move tables, pushing out canonical Cosplay/Evo/signature moves.
+# Deduplicating ONLY those 10 entries frees 2-5 slots under the 25-move cap so each move
+# learns naturally on level-up/evolution without an overflow table.
+DEFINITIVE_LEARNSET_RESTORATIONS: dict[int, tuple[tuple[int, int], ...]] = {
+    720:  ((0,  400),),  # Pangoro:          Lv 0  Night Slash (Evo)
+    820:  ((0,  680),),  # Salazzle:         Lv 0  Fire Lash (Evo)
+    964:  ((34, 861),),  # Aurorus:          Lv 34 Ice Spinner
+    1030: ((70, 361),),  # Enamorus (f=0):   Lv 70 Healing Wish (above Lv 66 wild static)
+    1235: ((26, 309),),  # Pikachu (f=2):    Lv 26 Meteor Mash (Cosplay Rock Star)
+    1236: ((26, 556),),  # Pikachu (f=3):    Lv 26 Icicle Crash (Cosplay Belle)
+    1237: ((26, 577),),  # Pikachu (f=4):    Lv 26 Draining Kiss (Cosplay Pop Star)
+    1239: ((38, 136),),  # Pikachu (f=6):    Lv 38 Hi Jump Kick (Cosplay Libre)
+    1262: ((36, 575),),  # Persian (f=1):    Lv 36 Parting Shot (Alolan Persian)
+    1533: ((70, 361),),  # Enamorus (f=1):   Lv 70 Healing Wish (above Lv 66 wild static)
+}
+
+
+def fix_definitive_learnsets(n018_def: ndspy.narc.NARC) -> tuple[bytes, int, int]:
+    """Deduplicate duplicate move IDs inside the 10 affected Definitive a/0/1/8 entries
+    and restore their wiped canonical Cosplay/Evo/signature moves directly under the 25-move cap."""
+    out = ndspy.narc.NARC(n018_def.save())
+    species_fixed = 0
+    moves_restored = 0
+    for pidx, adds in DEFINITIVE_LEARNSET_RESTORATIONS.items():
+        raw = bytes(out.files[pidx])
+        seen: set[int] = set()
+        kept: list[tuple[int, int]] = []
+        for off in range(0, len(raw) - 3, 4):
+            mid, lv = struct.unpack_from('<HH', raw, off)
+            if mid == 0xFFFF and lv == 0xFFFF:
+                break
+            if mid != 0 and mid not in seen:
+                seen.add(mid)
+                kept.append((lv, mid))
+        added_here = 0
+        for lv, mid in adds:
+            if mid not in seen:
+                seen.add(mid)
+                kept.append((lv, mid))
+                added_here += 1
+        assert len(kept) <= 25, f'Layer 1 restored learnset a/0/1/8[{pidx}] exceeded 25 moves ({len(kept)})!'
+        kept.sort(key=lambda x: (x[0], x[1]))
+        buf = bytearray()
+        for lv, mid in kept:
+            buf.extend(struct.pack('<HH', mid, lv))
+        buf.extend(struct.pack('<HH', 0xFFFF, 0xFFFF))
+        out.files[pidx] = bytes(buf)
+        species_fixed += 1
+        moves_restored += added_here
+    return out.save(), species_fixed, moves_restored
+
+
+# Non-canon / broken BB2 v1.1.0 Collection TM bits intentionally cleaned up by Definitive
+# (e.g., Single Strike Dark Urshifu learning Surf/Roar while Rapid Strike Water Urshifu did not).
+TM_RESTORE_EXCLUDE_BITS: dict[int, tuple[int, ...]] = {
+    746: (12, 13),  # Barraskewda: Ice Beam, Blizzard
+    847: (91,),     # Klefki: Trick Room
+    853: (29,),     # Sneasler: Shadow Ball
+    912: (60,),     # Cinderace: Will-O-Wisp
+    962: (4, 94),   # Urshifu (Single Strike): Roar, Surf
+    1047: (94,),    # Zarude: Surf
+    1048: (94,),    # Calyrex: Surf
+}
+
+
+def merge_tm_compat_union(n016_clean: ndspy.narc.NARC, n016_def: ndspy.narc.NARC) -> tuple[bytes, int, int]:
+    """Merge Definitive a/0/1/6 TM01-TM95/HM01-HM06 bitfields (bytes 40..52) via bitwise OR with BB2 v1.1.0,
+    excluding known non-canon Collection TM bugs in TM_RESTORE_EXCLUDE_BITS."""
+    assert len(n016_clean.files) == len(n016_def.files)
+    out = ndspy.narc.NARC(n016_def.save())
+    tm_changed = 0
+    restored = 0
+    for i, (b_c, b_d) in enumerate(zip(n016_clean.files, n016_def.files)):
+        if b_c != b_d:
+            assert len(b_c) == len(b_d)
+            for off in range(len(b_c)):
+                if b_c[off] != b_d[off]:
+                    assert 40 <= off <= 52, f'Unexpected non-TM change in Definitive a/0/1/6[{i}] @ offset {off}!'
+            excl = TM_RESTORE_EXCLUDE_BITS.get(i, ())
+            merged = bytearray(b_d)
+            had_restore = False
+            for off in range(40, 53):
+                c_byte = b_c[off]
+                if excl:
+                    base_bit = (off - 40) * 8
+                    for eb in excl:
+                        if base_bit <= eb < base_bit + 8:
+                            c_byte &= ~(1 << (eb - base_bit))
+                u = c_byte | b_d[off]
+                if u != b_d[off]:
+                    merged[off] = u
+                    had_restore = True
+            if had_restore:
+                out.files[i] = bytes(merged)
+                restored += 1
+            if bytes(merged) != bytes(b_c):
+                tm_changed += 1
+    return out.save(), tm_changed, restored
+
+
+def patch_goldenrod_radio_tower_script(raw_1573: bytes) -> bytes:
+    """Fix BB2 v1.1.0 flag collision in Goldenrod Radio Tower 1F (script 1573 @ 0xEE: CheckFlag 0x3FBC -> 0x35BC)."""
+    out = bytearray(raw_1573)
+    assert out[0xED:0xF3] == b'\x25\x00\xbc\x3f\x10\x80', (
+        f'Unexpected Goldenrod Radio Tower script 1573 bytes @ 0xED: {out[0xED:0xF3].hex()}'
+    )
+    assert b'\x23\x00\xbc\x35' in raw_1573, 'Missing SetFlag 0x35BC in script 1573!'
+    out[0xF0] = 0x35
+    return bytes(out)
 
 
 def patch_gen5_text_table(raw: bytes, replacements: dict[int, str | list[int]]) -> bytes:
@@ -1804,7 +2026,7 @@ def _find_llvm_nm() -> str:
 
 def load_payload_symbols() -> dict[str, int]:
     syms = {}
-    for elf_path in ('build/nds/payload.elf', 'build/nds/ov140_ext.elf', 'build/nds/pokedex_ext.elf'):
+    for elf_path in ('build/nds/payload.elf', 'build/nds/ov140_ext.elf', 'build/nds/pokedex_ext.elf', 'build/nds/jukebox_engine.elf'):
         out = subprocess.check_output([_find_llvm_nm(), '-n', elf_path], text=True)
         for line in out.splitlines():
             parts = line.split()
@@ -2012,6 +2234,15 @@ def patch_arm9(rom_col: ndspy.rom.NintendoDSRom, rom_clean: ndspy.rom.NintendoDS
         al4_col[rel:rel + 4] = encode_thumb_bl(addr, new_t)
         assert decode_thumb_bl(addr, bytes(al4_col[rel:rel + 4])) == new_t
         print(f'  Patched AL[4] @ {addr:#010x}: BL {orig_t:#010x} -> {new_t:#010x} ({sym_name})')
+    for addr, sym_name, exp_bytes in hooks['al4_blx_to_bl']:
+        rel = addr - al4_addr
+        assert bytes(al4_col[rel:rel + 4]) == exp_bytes, (
+            f'AL[4] BLX @ {addr:#x}: expected {exp_bytes.hex()}, got {bytes(al4_col[rel:rel+4]).hex()}'
+        )
+        new_t = syms[sym_name]
+        al4_col[rel:rel + 4] = encode_thumb_bl(addr, new_t)
+        assert decode_thumb_bl(addr, bytes(al4_col[rel:rel + 4])) == new_t
+        print(f'  Patched AL[4] @ {addr:#010x}: -> BL {new_t:#010x} ({sym_name})')
     for ptr_addr, exp_orig, sym_name in hooks['al4_ptr']:
         rel = ptr_addr - al4_addr
         orig_ptr = struct.unpack_from('<I', al4_col, rel)[0]
@@ -2019,6 +2250,13 @@ def patch_arm9(rom_col: ndspy.rom.NintendoDSRom, rom_clean: ndspy.rom.NintendoDS
         new_ptr = syms[sym_name] | 1
         struct.pack_into('<I', al4_col, rel, new_ptr)
         print(f'  Patched AL[4] ptr @ {ptr_addr:#010x}: {orig_ptr:#010x} -> {new_ptr:#010x} ({sym_name})')
+    for patch_addr, exp_b, new_b, desc in hooks['al4_bytes']:
+        rel = patch_addr - al4_addr
+        assert bytes(al4_col[rel : rel + len(exp_b)]) == exp_b, (
+            f'AL[4] @ {patch_addr:#x} ({desc}): expected {exp_b.hex()}, got {bytes(al4_col[rel:rel+len(exp_b)]).hex()}'
+        )
+        al4_col[rel : rel + len(new_b)] = new_b
+        print(f'  Patched AL[4] @ {patch_addr:#010x}: {desc}')
 
     # Apply all registered AL[6] hooks & byte patches
     al6_buf = segs_col[6][1]
@@ -2062,14 +2300,31 @@ def patch_arm9(rom_col: ndspy.rom.NintendoDSRom, rom_clean: ndspy.rom.NintendoDS
     al7_image[al7_ow7_off : al7_ow7_off + len(ow_al7)] = ow_al7
     assert len(al7_image) == OW_NEW_BSS_BASE - PAYLOAD_ADDR
 
-    # Build Definitive Edition v1.1.0.5 moves + TM96-TM199 image in Autoload[8] @ DEF_MOVES_BASE (0x02240CC0..0x02241EB0)
+    # Build Definitive Edition v1.1.0.5 moves + TM96-TM199 image in Autoload[8] @ DEF_MOVES_BASE (0x022419C0..0x02242BB0)
     def_moves_image = build_definitive_moves_al8(segs_def, def_moves_base=def_moves_base)
     assert OW_NEW_BSS_BASE + OW_BSS_SIZE <= DEF_MOVES_BASE
-    new_arena_lo = (DEF_MOVES_BASE + len(def_moves_image) + DEF_MOVES_BSS_SIZE + 0xFF) & ~0xFF  # 0x02242200
+    assert ((DEF_MOVES_BASE + len(def_moves_image) + DEF_MOVES_BSS_SIZE + 0xFF) & ~0xFF) <= JUKEBOX_ADDR
+
+    # Build always-resident In-Game Jukebox Engine in Autoload[9] @ 0x02242F00 (protected below ArenaLo)
+    with open('build/nds/jukebox_engine.bin', 'rb') as jf:
+        jb_image = bytearray(jf.read())
+    if len(jb_image) % 4:
+        jb_image.extend(b'\x00' * (4 - (len(jb_image) % 4)))
+    jb_bss = syms['__jb_bss_end'] - syms['__jb_bss_start']
+    assert syms['__jb_bss_start'] == JUKEBOX_ADDR + len(jb_image), (
+        f'Jukebox BSS start {syms["__jb_bss_start"]:#x} != {JUKEBOX_ADDR + len(jb_image):#x}'
+    )
+    assert len(jb_image) + jb_bss <= JUKEBOX_MAX_SIZE, (
+        f'Jukebox engine {len(jb_image) + jb_bss:#x} exceeds slot {JUKEBOX_MAX_SIZE:#x}!'
+    )
+    new_arena_lo = (JUKEBOX_ADDR + JUKEBOX_MAX_SIZE + 0xFF) & ~0xFF  # 0x02243500
     heap1_target = NDS_HEAP1_NEW_SIZE
+    print(f'  Packed Jukebox Engine AL[9] @ {JUKEBOX_ADDR:#010x}: {len(jb_image)} B + {jb_bss} B .bss')
+
     segs_final = segs_col + [
         [PAYLOAD_ADDR, al7_image, 0, OW_BSS_SIZE],
         [DEF_MOVES_BASE, def_moves_image, 0, DEF_MOVES_BSS_SIZE],
+        [JUKEBOX_ADDR, jb_image, 0, jb_bss],
     ]
 
     # Update ArenaLo @ 0x0207B3F0 and NDS Heap 1 @ 0x0208EE70 in static section
@@ -2531,38 +2786,50 @@ def merge_narcs(rom_bb: ndspy.rom.NintendoDSRom, rom_clean: ndspy.rom.NintendoDS
     n002_bb.files[2] = patch_gen5_text_table(bytes(n002_bb.files[2]), {0x6C: "That's not your Pokémon!"})
     for idx in DEF_002_MOVE_INDICES:
         n002_bb.files[idx] = bytes(n002_def.files[idx])
+    n002_bb.files[16], battle_str_added = patch_missing_battle_move_strings(
+        bytes(n002_bb.files[16]), bytes(n002_bb.files[403])
+    )
+    n002_bb.files[402] = patch_gen5_text_table(bytes(n002_bb.files[402]), MOVE_DESC_TYPO_UPDATES)
+    n002_bb.files[442] = patch_gen5_text_table(bytes(n002_bb.files[442]), POKEDEX_TRUNCATED_ENTRY_FIXES)
     n002_bb.files[54] = patch_gen5_text_table(bytes(n002_bb.files[54]), INTRO_BW1_TEXT_UPDATES)
     n002_bb.files[375] = patch_gen5_text_table(bytes(n002_bb.files[375]), ABILITY_DESC_UPDATES)
     n002_bb.files[67] = patch_gen5_text_table(bytes(n002_bb.files[67]), KEY_SYSTEM_UNLOCK_TEXT_UPDATES)
     n002_bb.files[371] = patch_gen5_text_table(bytes(n002_bb.files[371]), START_MENU_TEXT_UPDATES)
+    deluxe_polish = load_deluxe_dialogue_polish()
+    for bank_id, repl in deluxe_polish['a/0/0/2'].items():
+        n002_bb.files[bank_id] = patch_gen5_text_table(bytes(n002_bb.files[bank_id]), repl)
     rom_bb.files[fid_002_bb] = n002_bb.save()
+    polish_002_cnt = sum(len(v) for v in deluxe_polish['a/0/0/2'].values())
     print(
-        f'  Merged a/0/0/2: Battle Scan [2] + Intro BW1 trainer prompts [54] + Definitive moves/TM text '
-        f'{list(DEF_002_MOVE_INDICES)} + {len(ABILITY_DESC_UPDATES)} ability descriptions [375] + '
+        f'  Merged a/0/0/2: Battle Scan [2] + {battle_str_added} missing move-use triplets [16] + '
+        f'Intro BW1 trainer prompts [54] + Definitive moves/TM text {list(DEF_002_MOVE_INDICES)} + '
+        f'{len(POKEDEX_TRUNCATED_ENTRY_FIXES)} truncated Pokédex fixes [442] + '
+        f'{len(ABILITY_DESC_UPDATES)} ability descriptions [375] + '
         f'{len(KEY_SYSTEM_UNLOCK_TEXT_UPDATES)} Key System unlock explanations [67] + '
-        f'{len(START_MENU_TEXT_UPDATES)} New Game overwrite warning [371]'
+        f'{len(START_MENU_TEXT_UPDATES)} New Game overwrite warning [371] + '
+        f'{polish_002_cnt} Deluxe prose polish lines {sorted(deluxe_polish["a/0/0/2"])}'
     )
 
-    # 1b. Definitive Edition moves, learnsets, egg moves, animations, and TM120-125 compatibility/items/mart
-    # Assert a/0/1/6 ONLY modifies TM bitfield bytes 40..51 (no stat/ability/type changes!)
+    # 1b. Definitive Edition moves, learnsets, egg moves, animations, and TM compatibility
+    # Bitwise-OR Definitive TM01-TM95/HM01-HM06 bits with BB2 v1.1.0 (excluding broken Collection bugs).
     fid_016 = rom_bb.filenames.idOf('a/0/1/6')
     n016_clean = ndspy.narc.NARC(rom_clean.files[fid_016])
     n016_def = ndspy.narc.NARC(rom_def.files[fid_016])
-    assert len(n016_clean.files) == len(n016_def.files)
-    tm_compat_changed = 0
-    for i, (b_c, b_d) in enumerate(zip(n016_clean.files, n016_def.files)):
-        if b_c != b_d:
-            assert len(b_c) == len(b_d)
-            for off in range(len(b_c)):
-                if b_c[off] != b_d[off]:
-                    assert 40 <= off <= 51, f'Unexpected non-TM change in Definitive a/0/1/6[{i}] @ offset {off}!'
-            tm_compat_changed += 1
-    rom_bb.files[fid_016] = rom_def.files[fid_016]
-    print(f'  Merged Definitive a/0/1/6: {tm_compat_changed} species TM bitfields updated (bytes 40..51 only)')
+    rom_bb.files[fid_016], tm_compat_changed, tm_compat_restored = merge_tm_compat_union(n016_clean, n016_def)
+    print(
+        f'  Merged Definitive a/0/1/6: {tm_compat_changed} species TM bitfields updated '
+        f'({tm_compat_restored} restored BB2 TM bits via OR union, bytes 40..52 only)'
+    )
+
+    fid_018 = rom_bb.filenames.idOf('a/0/1/8')
+    rom_bb.files[fid_018], ls_fixed_sp, ls_fixed_mv = fix_definitive_learnsets(ndspy.narc.NARC(rom_def.files[fid_018]))
+    print(
+        f'  Merged Definitive a/0/1/8: 1,193 updated learnsets (canonical 1,547 entries; '
+        f'{ls_fixed_mv} wiped iconic/Cosplay moves restored across {ls_fixed_sp} deduped entries)'
+    )
 
     for fn, desc in (
         ('a/0/2/1', '143 added/updated move records'),
-        ('a/0/1/8', '1,193 updated level-up learnsets'),
         ('a/1/2/4', '729 updated egg-move lists'),
     ):
         fid = rom_bb.filenames.idOf(fn)
@@ -2625,11 +2892,15 @@ def merge_narcs(rom_bb: ndspy.rom.NintendoDSRom, rom_clean: ndspy.rom.NintendoDS
         rom_bb.setFileByName('a/0/1/4', n014_def_raw)
         print(f'  Merged Definitive 3D Battle Backgrounds (a/0/1/1={len(rom_bb.getFileByName("a/0/1/1")):,} B, a/1/5/1={len(rom_bb.getFileByName("a/1/5/1")):,} B; deduped a/0/1/4={len(n014_def_raw):,} B)')
 
-    # 5. SELECT Quick Menu (10091 in a/0/5/6[1244], a/0/0/3[479]) & Home Wii Infinite Repel unlock (a/0/5/6[856], a/0/0/3[173])
+    # 5. SELECT Quick Menu (10091 in a/0/5/6[1244], a/0/0/3[479]), Home Wii Infinite Repel unlock,
+    #    Fast Pokémon Center, Goldenrod Radio Tower 1F flag fix (1573), and Tierno dialogue typo fix (170).
     fid_003_bb = rom_bb.filenames.idOf('a/0/0/3')
     n003_bb = ndspy.narc.NARC(rom_bb.files[fid_003_bb])
     n003_bb.files[479] = patch_gen5_text_table(bytes(n003_bb.files[479]), SELECT_MENU_TEXT_ENTRIES)
     n003_bb.files[173] = patch_gen5_text_table(bytes(n003_bb.files[173]), WII_MENU_TEXT_ENTRIES)
+    n003_bb.files[170] = patch_gen5_text_table(bytes(n003_bb.files[170]), DIALOGUE_TYPO_FIXES_003_170)
+    for bank_id, repl in deluxe_polish['a/0/0/3'].items():
+        n003_bb.files[bank_id] = patch_gen5_text_table(bytes(n003_bb.files[bank_id]), repl)
     rom_bb.files[fid_003_bb] = n003_bb.save()
 
     fid_056_bb = rom_bb.filenames.idOf('a/0/5/6')
@@ -2637,10 +2908,14 @@ def merge_narcs(rom_bb: ndspy.rom.NintendoDSRom, rom_clean: ndspy.rom.NintendoDS
     n056_bb.files[1244] = build_select_quick_menu_script(bytes(n056_bb.files[1244]))
     n056_bb.files[856] = build_wii_cheat_menu_script(bytes(n056_bb.files[856]))
     n056_bb.files[FAST_POKECENTER_SCRIPT_IDX] = build_fast_pokecenter_script(bytes(n056_bb.files[FAST_POKECENTER_SCRIPT_IDX]))
+    n056_bb.files[GOLDENROD_RADIO_TOWER_SCRIPT_IDX] = patch_goldenrod_radio_tower_script(
+        bytes(n056_bb.files[GOLDENROD_RADIO_TOWER_SCRIPT_IDX])
+    )
     rom_bb.files[fid_056_bb] = n056_bb.save()
     print(f'  Patched SELECT Quick Menu: a/0/5/6[1244] (+script 10091, {len(n056_bb.files[1244])} B) & a/0/0/3[479] (+{len(SELECT_MENU_TEXT_ENTRIES)} lines)')
     print(f'  Patched Home Wii Menu: a/0/5/6[856] (+Infinite Repel toggle, {len(n056_bb.files[856])} B) & a/0/0/3[173] (+{len(WII_MENU_TEXT_ENTRIES)} lines)')
     print(f'  Patched Fast Pokémon Center: a/0/5/6[{FAST_POKECENTER_SCRIPT_IDX}] Nurse heals instantly (no greeting / Yes-No / hand-off / bow)')
+    print(f'  Patched Goldenrod Radio Tower 1F: a/0/5/6[{GOLDENROD_RADIO_TOWER_SCRIPT_IDX}] fixed 0x3FBC->0x35BC flag collision & a/0/0/3[170] Tierno typo')
 
     # 6. Native-BW2 DexNav App (a/2/9/6[58] DXNV) & Overworld Radar Panel (a/2/9/6[59] DXNP)
     dxnv_bin, dxnp_bin = load_dexnav_binaries()

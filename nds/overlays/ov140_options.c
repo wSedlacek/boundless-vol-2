@@ -1,4 +1,6 @@
 #include "bw2_addrs.h"
+#define BB2_JUKEBOX_INCLUDE_CATALOG
+#include "jukebox_catalog.h"
 
 // ============================================================================
 // OV 140 Options Menu Extension (appended to OV 140 @ 0x0219F314)
@@ -12,6 +14,11 @@
 #define B2_OV140_HeapFreeHelper     B2_GFL_HeapFree
 #define B2_CLACT_SetPos             ((fn_void_ptr_ptr_u32)0x0204C141u)
 #define B2_CLACT_SetAnmSeq          ((fn_void_ptr_u32)0x0204C4B9u)
+#define B2_Snd_GetLastResourceID    ((fn_u32_void)0x0200592Du)
+#define B2_Snd_BGMPlay              ((fn_void_2u32)0x02005DF5u)
+typedef int (*fn_tp_get_trg)(uint32_t*, uint32_t*);
+#define B2_OV140_TP_GetPointTrg     ((fn_tp_get_trg)0x0203DAC9u)
+#define B2_OV140_MsgUpdate          ((fn_void_ptr)0x0219D1C1u)
 
 static uint32_t get_cfg_bit(uint16_t mask, uint32_t invert) {
     uint16_t* cfg = bb2_get_config_ptr();
@@ -87,7 +94,8 @@ static const char kOptExtStrs[] =
     "BAG AUTO-SORT\0"                                                                      // 0x2A
     "Automatically sorts Bag pockets on\nopen using your preferred sort order.\0"          // 0x2B
     "FAST BATTLES\0"                                                                       // 0x2C
-    "2X battle animations.\0";                                                             // 0x2D
+    "2X battle animations.\0"                                                              // 0x2D
+    "JUKEBOX\0";                                                                           // 0x2E
 
 static const char kOptColorLabels[] =
     "< BLUE >\0< BLUE >\0< PINK >\0< RED >\0< GREEN >\0"
@@ -135,6 +143,81 @@ uint32_t s_ov140_color_btn_idx = 0xFFu;
 static uint32_t s_ov140_color_row_idx = 0xFFu;
 static uint8_t  s_ov140_color_val = 1u;
 static uint8_t  s_ov140_color_defaulted = 1u;
+
+__attribute__((used))
+uint32_t s_ov140_jb_btn_idx = 0xFFu;
+static uint32_t s_ov140_jb_row_idx = 0xFFu;
+static uint16_t s_ov140_jb_idx = 0u;
+static uint16_t s_ov140_jb_orig_id = 0u;
+static uint16_t s_ov140_jb_entry_bgm = 0u;
+static uint8_t  s_ov140_jb_saved = 0u;
+static uint8_t* s_ov140_work = (uint8_t*)0;
+
+static uint32_t jb_u32_to_dec(char* dst, uint32_t v) {
+    static const uint16_t kPow10[3] = { 100u, 10u, 1u };
+    uint32_t n = 0u;
+    uint32_t started = 0u;
+    for (uint32_t i = 0u; i < 3u; ++i) {
+        uint32_t p = kPow10[i];
+        uint32_t d = 0u;
+        while (v >= p) {
+            v -= p;
+            ++d;
+            __asm__ volatile("" : "+r"(v));
+        }
+        if (d != 0u || started || i == 2u) {
+            dst[n++] = (char)('0' + d);
+            started = 1u;
+        }
+    }
+    return n;
+}
+
+static uint32_t jb_append_cstr(char* dst, uint32_t pos, uint32_t cap, const char* s) {
+    while (*s != '\0' && pos + 1u < cap) {
+        dst[pos++] = *s++;
+    }
+    return pos;
+}
+
+static const uint16_t* jb_format_btn_label(uint32_t idx) {
+    const char* name = bb2_jukebox_track_name(idx);
+    uint32_t len = 0u;
+    while (name[len] != '\0') ++len;
+    uint32_t i = 0u;
+    s_opt_str_buf[i++] = (uint16_t)'<';
+    s_opt_str_buf[i++] = (uint16_t)' ';
+    uint32_t max_chars = 16u;
+    if (len <= max_chars) {
+        for (uint32_t k = 0u; k < len; ++k) s_opt_str_buf[i++] = (uint16_t)(uint8_t)name[k];
+    } else {
+        for (uint32_t k = 0u; k < max_chars - 2u; ++k) s_opt_str_buf[i++] = (uint16_t)(uint8_t)name[k];
+        s_opt_str_buf[i++] = (uint16_t)'.';
+        s_opt_str_buf[i++] = (uint16_t)'.';
+    }
+    s_opt_str_buf[i++] = (uint16_t)' ';
+    s_opt_str_buf[i++] = (uint16_t)'>';
+    s_opt_str_buf[i] = 0xFFFFu;
+    return s_opt_str_buf;
+}
+
+static const uint16_t* jb_format_desc(uint32_t idx) {
+    char tmp[96];
+    uint32_t p = 0u;
+    uint32_t cat = bb2_jukebox_track_category(idx);
+    p = jb_append_cstr(tmp, p, sizeof(tmp), kBb2JukeboxCatNames[cat]);
+    p = jb_append_cstr(tmp, p, sizeof(tmp), " (");
+    p += jb_u32_to_dec(tmp + p, idx + 1u);
+    p = jb_append_cstr(tmp, p, sizeof(tmp), "/");
+    p += jb_u32_to_dec(tmp + p, BB2_JUKEBOX_TRACK_COUNT);
+    p = jb_append_cstr(tmp, p, sizeof(tmp), ")\nL/R: Category  Left/Right: Track  Y: Reset");
+    uint32_t i = 0u;
+    for (; i < p && i < 95u; ++i) {
+        tmp[i] == '\n' ? (s_opt_str_buf[i] = 0xFFFEu) : (s_opt_str_buf[i] = (uint16_t)(uint8_t)tmp[i]);
+    }
+    s_opt_str_buf[i] = 0xFFFFu;
+    return s_opt_str_buf;
+}
 
 static void patch_hw(uint32_t addr, uint16_t expected, uint16_t replacement) {
     volatile uint16_t* p = (volatile uint16_t*)addr;
@@ -193,16 +276,24 @@ static void ov140_configure_menu(Ov140ExtTables* t, uint32_t isChallenge) {
     src_rows[num_rows++] = 0xF7u; // BAG AUTO-SORT (Config+0 !bit 14)
     src_rows[num_rows++] = 0xF9u; // UI THEME (Config+0 bit 11: BLACK 2 / WHITE 2)
     src_rows[num_rows++] = 0xF8u; // COLOR THEME (Config+1 bits 9..12 XOR 0xC: < COLOR >)
+    src_rows[num_rows++] = 0xF6u; // JUKEBOX (RGNV work 0x51FF @ 0x0220C0DA: < Track >)
 
-    s_ov140_color_row_idx = num_rows - 1u;
+    s_ov140_color_row_idx = num_rows - 2u;
+    s_ov140_jb_row_idx = num_rows - 1u;
     s_ov140_color_defaulted = (get_color_theme_raw() == 0u) ? 1u : 0u;
     s_ov140_color_val = (uint8_t)get_color_theme_resolved();
+    s_ov140_jb_orig_id = bb2_jukebox_sanitize_id(*(const volatile uint16_t*)BB2_JUKEBOX_NDS_RAM_ADDR);
+    s_ov140_jb_idx = (uint16_t)bb2_jukebox_find_track_index(s_ov140_jb_orig_id);
+    uint16_t cur_bgm = (uint16_t)B2_Snd_GetLastResourceID();
+    uint16_t zone_bgm = *(const volatile uint16_t*)BB2_JUKEBOX_NDS_ZONE_BGM_ADDR;
+    s_ov140_jb_entry_bgm = (s_ov140_jb_orig_id != 0u && zone_bgm != 0u) ? zone_bgm : cur_bgm;
+    s_ov140_jb_saved = 0u;
 
     // Pass 1: build pals[], rows[], btns[], and button windows wins[0..num_btns-1]
     uint32_t num_btns = 0u;
     for (uint32_t r = 0u; r < num_rows; ++r) {
         uint8_t code = src_rows[r];
-        uint32_t tpl = (code >= 0xF7u) ? 5u : (uint32_t)code;
+        uint32_t tpl = (code >= 0xF6u) ? 5u : (uint32_t)code;
         uint32_t yPx = r * 24u;
         uint8_t  yTile = (uint8_t)(5u + r * 3u);
 
@@ -214,8 +305,9 @@ static void ov140_configure_menu(Ov140ExtTables* t, uint32_t isChallenge) {
         else if (code == 0xF7u) t->rows[r].descId = 0x802Bu;
         else if (code == 0xF9u) t->rows[r].descId = 0x8024u;
         else if (code == 0xF8u) t->rows[r].descId = 0x8028u;
+        else if (code == 0xF6u) t->rows[r].descId = 0x802Fu;
 
-        uint32_t cnt = (code == 0xF8u) ? 1u : orig_rows[tpl].count;
+        uint32_t cnt = (code == 0xF8u || code == 0xF6u) ? 1u : orig_rows[tpl].count;
         if (cnt > 4u) cnt = 4u;
         t->rows[r].count = (uint16_t)cnt;
         for (uint32_t k = 0u; k < cnt; ++k) {
@@ -240,6 +332,12 @@ static void ov140_configure_menu(Ov140ExtTables* t, uint32_t isChallenge) {
                 t->btns[nb].wBox = 144u;
                 t->wins[nb].msgId = 0x8029u;
                 t->wins[nb].w = 12u;
+            } else if (code == 0xF6u) {
+                s_ov140_jb_btn_idx = nb;
+                t->btns[nb].val  = 0xFFu;
+                t->btns[nb].wBox = 144u;
+                t->wins[nb].msgId = 0x8030u;
+                t->wins[nb].w = 16u;
             }
         }
         for (uint32_t k = cnt; k < 4u; ++k) {
@@ -250,7 +348,7 @@ static void ov140_configure_menu(Ov140ExtTables* t, uint32_t isChallenge) {
     // Pass 2: build row title windows wins[num_btns .. num_btns+num_rows-1]
     for (uint32_t r = 0u; r < num_rows; ++r) {
         uint8_t code = src_rows[r];
-        uint32_t tpl = (code >= 0xF7u) ? 5u : (uint32_t)code;
+        uint32_t tpl = (code >= 0xF6u) ? 5u : (uint32_t)code;
         Ov140Window* w = &t->wins[num_btns + r];
         copy_bytes(w, &orig_wins[36u + tpl], sizeof(Ov140Window));
         w->y = (uint8_t)(5u + r * 3u);
@@ -260,6 +358,7 @@ static void ov140_configure_menu(Ov140ExtTables* t, uint32_t isChallenge) {
         else if (code == 0xF7u) w->msgId = 0x802Au;
         else if (code == 0xF9u) w->msgId = 0x8023u;
         else if (code == 0xF8u) w->msgId = 0x8027u;
+        else if (code == 0xF6u) w->msgId = 0x802Eu;
     }
 
     uint32_t num_wins = num_btns + num_rows;
@@ -328,6 +427,7 @@ void* c_hook_ov140_alloc_work(void* proc, uint32_t origSize, uint32_t heapId) {
     if (work) {
         Ov140ExtTables* t = (Ov140ExtTables*)((uint8_t*)work + 0x400u);
         s_ov140_tbl = t;
+        s_ov140_work = (uint8_t*)work;
         ov140_configure_menu(t, is_battle_style_locked());
     }
     return work;
@@ -338,16 +438,22 @@ uint32_t c_hook_ov140_get_ext_string(uint32_t idx) {
     if (idx == 0x29u) {
         return (uint32_t)opt_str_decode_nth(kOptColorLabels, s_ov140_color_val <= 8u ? s_ov140_color_val : 1u);
     }
-    if (idx >= 0x1Du && idx <= 0x2Du) {
+    if (idx == 0x2Fu) {
+        return (uint32_t)jb_format_desc(s_ov140_jb_idx);
+    }
+    if (idx == 0x30u) {
+        return (uint32_t)jb_format_btn_label(s_ov140_jb_idx);
+    }
+    if (idx >= 0x1Du && idx <= 0x2Eu) {
         return (uint32_t)opt_str_decode_nth(kOptExtStrs, idx - 0x1Du);
     }
     return B2_Collection_GetOptionStr(idx);
 }
 
-static void ov140_redraw_color_label(void) {
+static void ov140_redraw_btn_text(uint32_t btn_idx, const uint16_t* text) {
     Ov140ExtTables* t = s_ov140_tbl;
-    if (!t || s_ov140_color_btn_idx >= 56u) return;
-    void* win = t->win_ptrs[s_ov140_color_btn_idx];
+    if (!t || btn_idx >= 56u) return;
+    void* win = t->win_ptrs[btn_idx];
     if (!win) return;
     typedef void* (*fn_font_create)(uint32_t, uint32_t, uint32_t, uint32_t, uint32_t);
     typedef void  (*fn_draw_text)(void*, int32_t, int32_t, void*, void*);
@@ -355,9 +461,9 @@ static void ov140_redraw_color_label(void) {
     typedef void  (*fn_void_ptr_cptr_sb)(void*, const void*);
     void* bmp = ((fn_ptr_ptr)0x020484F5u)(win);
     ((fn_void_ptr_u32)0x0204713Du)(bmp, 0u);
-    void* str = ((fn_ptr_2u32_sb)0x02048531u)(32u, 4u);
+    void* str = ((fn_ptr_2u32_sb)0x02048531u)(48u, 4u);
     if (str) {
-        ((fn_void_ptr_cptr_sb)0x02048615u)(str, opt_str_decode_nth(kOptColorLabels, s_ov140_color_val <= 8u ? s_ov140_color_val : 1u));
+        ((fn_void_ptr_cptr_sb)0x02048615u)(str, text);
         void* font = ((fn_font_create)0x02022D59u)(0x17u, 0u, 0u, 0u, 4u);
         if (font) {
             ((fn_draw_text)0x02021CFDu)(bmp, 0, 0, str, font);
@@ -366,6 +472,26 @@ static void ov140_redraw_color_label(void) {
         B2_GFL_StrBufFree(str);
     }
     ((fn_void_ptr)0x0219D137u)(win);
+}
+
+static void ov140_redraw_color_label(void) {
+    ov140_redraw_btn_text(
+        s_ov140_color_btn_idx,
+        opt_str_decode_nth(kOptColorLabels, s_ov140_color_val <= 8u ? s_ov140_color_val : 1u)
+    );
+}
+
+static void ov140_jukebox_apply_preview(void) {
+    uint16_t track = kBb2JukeboxTrackIds[s_ov140_jb_idx];
+    *(volatile uint16_t*)BB2_JUKEBOX_NDS_RAM_ADDR = track;
+    uint16_t play_id = (track != 0u) ? track : s_ov140_jb_entry_bgm;
+    if (play_id != 0u) {
+        B2_Snd_BGMPlay((uint32_t)play_id, 0xFFFFu);
+    }
+    ov140_redraw_btn_text(s_ov140_jb_btn_idx, jb_format_btn_label(s_ov140_jb_idx));
+    if (s_ov140_work) {
+        *(uint32_t*)(s_ov140_work + 0x304u) = 1u;
+    }
 }
 
 __attribute__((used))
@@ -383,7 +509,43 @@ void c_hook_ov140_step(uint8_t* scroll, int32_t dir) {
         ov140_redraw_color_label();
         return;
     }
+    if (cursor == s_ov140_jb_row_idx) {
+        int32_t v = (int32_t)s_ov140_jb_idx + dir;
+        if (v < 0) v = (int32_t)BB2_JUKEBOX_TRACK_COUNT - 1;
+        else if (v >= (int32_t)BB2_JUKEBOX_TRACK_COUNT) v = 0;
+        s_ov140_jb_idx = (uint16_t)v;
+        uint8_t* s = scroll + 0xA8u;
+        s[cursor] = (uint8_t)s_ov140_jb_idx;
+        scroll[0xB9u] = (uint8_t)s_ov140_jb_btn_idx;
+        ov140_jukebox_apply_preview();
+        return;
+    }
     ((fn_void_ptr_u32)0x0219DE45u)(scroll, (uint32_t)dir);
+}
+
+__attribute__((used))
+void c_hook_ov140_frame_tick(void* msg, uint8_t* work, uint8_t* scroll) {
+    B2_OV140_MsgUpdate(msg);
+    if (!work || !scroll) return;
+    uint32_t cursor = *(uint32_t*)(scroll + 4u);
+    if (cursor != s_ov140_jb_row_idx) return;
+    uint32_t trg = B2_GCTX_HIDGetPressedKeys();
+    if ((trg & 0x0B00u) == 0u) return; // KEY_R=0x100, KEY_L=0x200, KEY_Y=0x800
+    if (trg & 0x0800u) {
+        s_ov140_jb_idx = 0u;
+    } else {
+        uint32_t cat = bb2_jukebox_track_category(s_ov140_jb_idx);
+        if (trg & 0x0100u) {
+            cat = (cat + 1u >= BB2_JUKEBOX_CAT_COUNT) ? 0u : (cat + 1u);
+        } else {
+            cat = (cat == 0u) ? (BB2_JUKEBOX_CAT_COUNT - 1u) : (cat - 1u);
+        }
+        s_ov140_jb_idx = kBb2JukeboxCatBounds[cat];
+    }
+    scroll[0xA8u + s_ov140_jb_row_idx] = (uint8_t)s_ov140_jb_idx;
+    scroll[0xB9u] = (uint8_t)s_ov140_jb_btn_idx;
+    B2_Snd_PlaySE(0x548u);
+    ov140_jukebox_apply_preview();
 }
 
 __attribute__((used))
@@ -436,7 +598,7 @@ __attribute__((used))
 void c_hook_ov140_set_btn_sprite_anm(void* spr, uint32_t anm, uint8_t* subWork, uint32_t nextIdx, uint32_t highlightActive) {
     (void)subWork;
     (void)highlightActive;
-    if (nextIdx > 0u && (nextIdx - 1u) == s_ov140_color_btn_idx) {
+    if (nextIdx > 0u && ((nextIdx - 1u) == s_ov140_color_btn_idx || (nextIdx - 1u) == s_ov140_jb_btn_idx)) {
         anm = (anm >= 2u) ? 3u : 1u;
     }
     B2_CLACT_SetAnmSeq(spr, anm);
@@ -444,6 +606,17 @@ void c_hook_ov140_set_btn_sprite_anm(void* spr, uint32_t anm, uint8_t* subWork, 
 
 __attribute__((used))
 void c_hook_ov140_free_wins(void* arg0) {
+    if (s_ov140_jb_saved == 0u) {
+        uint16_t cur = *(const volatile uint16_t*)BB2_JUKEBOX_NDS_RAM_ADDR;
+        if (cur != s_ov140_jb_orig_id) {
+            *(volatile uint16_t*)BB2_JUKEBOX_NDS_RAM_ADDR = s_ov140_jb_orig_id;
+            uint16_t restore = (s_ov140_jb_orig_id != 0u) ? s_ov140_jb_orig_id : s_ov140_jb_entry_bgm;
+            if (restore != 0u) {
+                B2_Snd_BGMPlay((uint32_t)restore, 0xFFFFu);
+            }
+        }
+    }
+    s_ov140_work = (uint8_t*)0;
     Ov140ExtTables* t = s_ov140_tbl;
     if (t != (void*)0) {
         for (uint32_t i = 0u; i < 56u; ++i) {
@@ -487,6 +660,7 @@ void* c_hook_ov140_after_load(void* arg0, uint8_t* work) {
     ext[ei++] = (uint8_t)get_cfg_bit(BB2_CFG0_BAG_AUTOSORT_OFF_BIT, 1u);
     ext[ei++] = (uint8_t)get_cfg_bit(BB2_CFG0_UI_THEME_W2_BIT, 0u);
     ext[ei++] = s_ov140_color_val;
+    ext[ei++] = (uint8_t)s_ov140_jb_idx;
     for (uint32_t i = (uint32_t)(ext - s) + ei; i < 17u; ++i) {
         s[i] = 0u;
     }
@@ -502,6 +676,16 @@ void c_hook_ov140_commit_vanilla(uint8_t* s) {
         s_ov140_color_defaulted = 0u;
         s[s_ov140_color_row_idx] = s_ov140_color_val;
         ov140_redraw_color_label();
+    }
+    if (s_ov140_jb_row_idx < 17u && s[s_ov140_jb_row_idx] == 0xFFu) {
+        uint32_t tx = 0u, ty = 0u;
+        int32_t dir = (B2_OV140_TP_GetPointTrg(&tx, &ty) && tx < 184u) ? -1 : 1;
+        int32_t v = (int32_t)s_ov140_jb_idx + dir;
+        if (v < 0) v = (int32_t)BB2_JUKEBOX_TRACK_COUNT - 1;
+        else if (v >= (int32_t)BB2_JUKEBOX_TRACK_COUNT) v = 0;
+        s_ov140_jb_idx = (uint16_t)v;
+        s[s_ov140_jb_row_idx] = (uint8_t)s_ov140_jb_idx;
+        ov140_jukebox_apply_preview();
     }
     void* cfg = *(void**)(s + 0x14);
     B2_Config_SetTextSpeed(cfg, s[0]);
@@ -544,6 +728,8 @@ void c_hook_ov140_save_options(uint32_t* procState, uint32_t unused, uint8_t* wo
     set_cfg_bit(BB2_CFG0_OW_ENC_OFF_BIT, ext[ei++] ? 1u : 0u, 1u);
     set_cfg_bit(BB2_CFG0_BAG_AUTOSORT_OFF_BIT, ext[ei++] ? 1u : 0u, 1u);
     set_cfg_bit(BB2_CFG0_UI_THEME_W2_BIT, ext[ei++] ? 1u : 0u, 0u);
+    *(volatile uint16_t*)BB2_JUKEBOX_NDS_RAM_ADDR = kBb2JukeboxTrackIds[s_ov140_jb_idx];
+    s_ov140_jb_saved = 1u;
 
     B2_Snd_PlaySE(0x558u);
     procState[0] = 0x0219D18Du;

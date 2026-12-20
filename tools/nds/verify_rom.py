@@ -21,7 +21,11 @@ from tools.nds.build_patch import (
     remap_def_move_addr, load_ost_patch_data, build_ost_pwt, build_ost_sdat, extract_autoloads,
     DEF_OV168_BG_START, DEF_OV168_BG_END, DEF_OV168_BG_LOAD_BL,
     ABILITY_DESC_UPDATES, INTRO_BW1_TEXT_UPDATES, KEY_SYSTEM_UNLOCK_TEXT_UPDATES,
-    START_MENU_TEXT_UPDATES, patch_gen5_text_table,
+    START_MENU_TEXT_UPDATES, MOVE_DESC_TYPO_UPDATES, POKEDEX_TRUNCATED_ENTRY_FIXES,
+    DIALOGUE_TYPO_FIXES_003_170, GOLDENROD_RADIO_TOWER_SCRIPT_IDX,
+    load_deluxe_dialogue_polish,
+    patch_gen5_text_table, patch_missing_battle_move_strings,
+    merge_tm_compat_union, fix_definitive_learnsets, patch_goldenrod_radio_tower_script,
     SELECT_MENU_TEXT_ENTRIES, WII_MENU_TEXT_ENTRIES,
     build_select_quick_menu_script, build_wii_cheat_menu_script,
     FAST_POKECENTER_SCRIPT_IDX, build_fast_pokecenter_script,
@@ -39,6 +43,7 @@ from tools.nds.patch_features import (
     DEF_MOVES_BASE, DEF_MOVES_TOTAL_SIZE, DEF_MOVES_BSS_SIZE,
     DEF_CUSTOM_RAM_LO, DEF_CUSTOM_RAM_HI,
     DEF_002_MOVE_INDICES, DEF_024_TM_INDICES,
+    JUKEBOX_ADDR, JUKEBOX_MAX_SIZE,
     NUZ_ARM9_STATIC_HOOKS, NUZ_AL4_FLAG_ADDR, NUZ_BATTLE_STYLE_ADDR,
     TWL_ORIG_ARM9I_OFF, TWL_ORIG_TOTAL_END, TWL_NEW_BASE, TWL_SHIFT_DELTA,
     LAYER1_FEATURES, validate_feature_registry, collect_hooks,
@@ -156,7 +161,7 @@ def main():
     _, _, segs_bb_list  = extract_autoloads(a9_bb)
     _, _, segs_ost_list = extract_autoloads(a9_ost)
     _, _, segs_def_list = extract_autoloads(a9_def)
-    expected_segs = 9
+    expected_segs = 10
     assert mp_enh[5] == 0 and len(segs_enh_list) == expected_segs
 
     # Verify built-in Layer 1 Nuzlocke ARM9 static hooks match Collection r29.1
@@ -229,8 +234,14 @@ def main():
             for h_addr, h_sym, _ in hooks['al4_bl']:
                 h_rel = h_addr - addr
                 expected_al4[h_rel : h_rel + 4] = encode_thumb_bl(h_addr, syms[h_sym])
+            for h_addr, h_sym, _ in hooks['al4_blx_to_bl']:
+                h_rel = h_addr - addr
+                expected_al4[h_rel : h_rel + 4] = encode_thumb_bl(h_addr, syms[h_sym])
             for p_addr, _, p_sym in hooks['al4_ptr']:
                 struct.pack_into('<I', expected_al4, p_addr - addr, syms[p_sym] | 1)
+            for b_addr, _, b_new, _ in hooks['al4_bytes']:
+                b_rel = b_addr - addr
+                expected_al4[b_rel : b_rel + len(b_new)] = b_new
             assert data == expected_al4, 'Autoload segment 4 mismatch!'
         elif i == 5:
             expected_al5 = bytearray(c_data)
@@ -275,6 +286,16 @@ def main():
     al6_addr, al6_data, _, _ = segs_enh_list[6]
     al7_addr, al7_data, _, al7_bss = segs_enh_list[7]
     al8_addr, al8_data, _, al8_bss = segs_enh_list[8]
+    al9_addr, al9_data, _, al9_bss = segs_enh_list[9]
+
+    with open('build/nds/jukebox_engine.bin', 'rb') as jf:
+        exp_jb = bytearray(jf.read())
+    if len(exp_jb) % 4:
+        exp_jb.extend(b'\x00' * (4 - (len(exp_jb) % 4)))
+    exp_jb_bss = syms['__jb_bss_end'] - syms['__jb_bss_start']
+    assert al9_addr == JUKEBOX_ADDR and len(al9_data) == len(exp_jb) and al9_bss == exp_jb_bss
+    assert len(al9_data) + al9_bss <= JUKEBOX_MAX_SIZE
+    assert bytes(al9_data) == bytes(exp_jb), 'Autoload segment 9 (Jukebox Engine) mismatch!'
 
     assert al4_addr + len(al4_data) == 0x02222164
     assert al6_addr == COL_AL6_ADDR and len(al6_data) == COL_AL6_SIZE
@@ -292,7 +313,7 @@ def main():
     assert al8_addr == DEF_MOVES_BASE and len(al8_data) == DEF_MOVES_TOTAL_SIZE and al8_bss == DEF_MOVES_BSS_SIZE
     assert bytes(al8_data) == bytes(expected_def_moves)
 
-    expected_arena = (DEF_MOVES_BASE + DEF_MOVES_TOTAL_SIZE + DEF_MOVES_BSS_SIZE + 0xFF) & ~0xFF
+    expected_arena = (JUKEBOX_ADDR + JUKEBOX_MAX_SIZE + 0xFF) & ~0xFF
     expected_h1 = NDS_HEAP1_NEW_SIZE
 
     new_arena = struct.unpack_from('<I', a9_enh, ARENALO_ARM9_ADDR - 0x2004000)[0]
@@ -616,9 +637,19 @@ def main():
     expected_173 = patch_gen5_text_table(bytes(n003_col.files[173]), WII_MENU_TEXT_ENTRIES)
     assert bytes(n003_enh.files[173]) == expected_173, 'a/0/0/3[173] Home Wii Menu text mismatch!'
     _verify_gen5_forward_key(bytes(n003_enh.files[173]), [79, 80] + list(WII_MENU_TEXT_ENTRIES.keys()), 'a/0/0/3[173]')
+    expected_170 = patch_gen5_text_table(bytes(n003_col.files[170]), DIALOGUE_TYPO_FIXES_003_170)
+    assert bytes(n003_enh.files[170]) == expected_170, 'a/0/0/3[170] Tierno typo fix mismatch!'
+    _verify_gen5_forward_key(bytes(n003_enh.files[170]), list(DIALOGUE_TYPO_FIXES_003_170.keys()), 'a/0/0/3[170]')
+    deluxe_polish = load_deluxe_dialogue_polish()
+    for bid, repl in deluxe_polish['a/0/0/3'].items():
+        expected_bid = patch_gen5_text_table(bytes(n003_col.files[bid]), repl)
+        if not with_vol2:
+            assert bytes(n003_enh.files[bid]) == expected_bid, f'a/0/0/3[{bid}] Deluxe dialogue polish mismatch!'
+        _verify_gen5_forward_key(bytes(n003_enh.files[bid]), list(repl.keys()), f'a/0/0/3[{bid}]')
     if not with_vol2:
+        allowed_003 = {479, 173, 170} | set(deluxe_polish['a/0/0/3'].keys())
         for idx in range(len(n003_enh.files)):
-            if idx not in (479, 173):
+            if idx not in allowed_003:
                 assert bytes(n003_enh.files[idx]) == bytes(n003_col.files[idx]), f'Unintended a/0/0/3[{idx}] change!'
 
     n056_enh = ndspy.narc.NARC(r_enh.files[f_enh['a/0/5/6']])
@@ -629,18 +660,25 @@ def main():
     assert bytes(n056_enh.files[856]) == expected_856, 'a/0/5/6[856] Home Wii Cheat Menu script mismatch!'
     expected_1231 = build_fast_pokecenter_script(bytes(n056_col.files[FAST_POKECENTER_SCRIPT_IDX]))
     assert bytes(n056_enh.files[FAST_POKECENTER_SCRIPT_IDX]) == expected_1231, 'a/0/5/6[1231] Fast Pokémon Center Nurse script mismatch!'
+    expected_1573 = patch_goldenrod_radio_tower_script(bytes(n056_col.files[GOLDENROD_RADIO_TOWER_SCRIPT_IDX]))
+    assert bytes(n056_enh.files[GOLDENROD_RADIO_TOWER_SCRIPT_IDX]) == expected_1573, 'a/0/5/6[1573] Goldenrod Radio Tower 1F flag fix mismatch!'
     if not with_vol2:
         for idx in range(len(n056_enh.files)):
-            if idx not in (1244, 856, FAST_POKECENTER_SCRIPT_IDX):
+            if idx not in (1244, 856, FAST_POKECENTER_SCRIPT_IDX, GOLDENROD_RADIO_TOWER_SCRIPT_IDX):
                 assert bytes(n056_enh.files[idx]) == bytes(n056_col.files[idx]), f'Unintended a/0/5/6[{idx}] change!'
 
     # Verify Definitive Edition moves/TM NARCs & confirm non-move entries (e.g. a/0/0/2[32, 178]) are untouched
     n002_enh = ndspy.narc.NARC(r_enh.files[f_enh['a/0/0/2']])
     n002_col = ndspy.narc.NARC(r_col.files[f_col['a/0/0/2']])
     n002_def = ndspy.narc.NARC(r_def.files[f_def['a/0/0/2']])
+    expected_16, exp_mv_added = patch_missing_battle_move_strings(bytes(n002_col.files[16]), bytes(n002_def.files[403]))
+    assert exp_mv_added == 64, f'Expected 64 missing battle move-use triplets, got {exp_mv_added}'
     for idx in range(len(n002_enh.files)):
         if idx == 2:
             assert bytes(n002_enh.files[idx]) == patch_gen5_text_table(bytes(n002_col.files[idx]), {0x6C: "That's not your Pokémon!"})
+        elif idx == 16:
+            assert bytes(n002_enh.files[16]) == expected_16, 'a/0/0/2[16] missing battle move-use strings mismatch!'
+            _verify_gen5_forward_key(bytes(n002_enh.files[16]), [99, 560 * 3, 657 * 3, 918 * 3], 'a/0/0/2[16]')
         elif idx == 54:
             expected_54 = patch_gen5_text_table(bytes(n002_col.files[54]), INTRO_BW1_TEXT_UPDATES)
             assert bytes(n002_enh.files[54]) == expected_54, 'a/0/0/2[54] BW1 intro trainer prompt mismatch!'
@@ -665,15 +703,40 @@ def main():
             if idx == 396:
                 _verify_gen5_forward_key(bytes(n002_enh.files[396]), [1, 312], 'a/0/0/2[396]')
             elif idx == 402:
-                _verify_gen5_forward_key(bytes(n002_enh.files[402]), [1, 473], 'a/0/0/2[402]')
+                _verify_gen5_forward_key(bytes(n002_enh.files[402]), [1, 473, 664], 'a/0/0/2[402]')
             continue
+        elif idx == 402:
+            expected_402 = patch_gen5_text_table(bytes(n002_def.files[402]), MOVE_DESC_TYPO_UPDATES)
+            assert bytes(n002_enh.files[402]) == expected_402, 'a/0/0/2[402] move description typo fix mismatch!'
+        elif idx == 442:
+            expected_442 = patch_gen5_text_table(bytes(n002_col.files[442]), POKEDEX_TRUNCATED_ENTRY_FIXES)
+            assert bytes(n002_enh.files[442]) == expected_442, 'a/0/0/2[442] truncated Pokédex entry fix mismatch!'
+        elif idx in deluxe_polish['a/0/0/2']:
+            expected_pol = patch_gen5_text_table(bytes(n002_col.files[idx]), deluxe_polish['a/0/0/2'][idx])
+            assert bytes(n002_enh.files[idx]) == expected_pol, f'a/0/0/2[{idx}] Deluxe prose polish mismatch!'
+            _verify_gen5_forward_key(bytes(n002_enh.files[idx]), list(deluxe_polish['a/0/0/2'][idx].keys()), f'a/0/0/2[{idx}]')
         elif idx in DEF_002_MOVE_INDICES:
             assert bytes(n002_enh.files[idx]) == bytes(n002_def.files[idx])
         else:
             assert bytes(n002_enh.files[idx]) == bytes(n002_col.files[idx]), f'Unintended a/0/0/2[{idx}] change!'
 
     redux_override_narcs = {'a/0/1/6', 'a/0/1/8', 'a/0/2/1', 'a/0/2/4', 'a/0/2/5', 'a/0/6/5', 'a/0/9/1', 'a/0/9/2', 'a/1/2/4', 'a/2/8/2', 'a/2/8/3'} if with_vol2 else set()
-    for fn in ('a/0/1/6', 'a/0/1/8', 'a/0/2/1', 'a/1/2/4'):
+    base_016_raw, _, base_016_restored = merge_tm_compat_union(
+        ndspy.narc.NARC(r_bb.files[f_bb['a/0/1/6']]),
+        ndspy.narc.NARC(r_def.files[f_def['a/0/1/6']]),
+    )
+    assert base_016_restored == 95, f'Expected 95 restored TM bitfields, got {base_016_restored}'
+    base_018_raw, base_018_fixed_sp, base_018_fixed_mv = fix_definitive_learnsets(
+        ndspy.narc.NARC(r_def.files[f_def['a/0/1/8']])
+    )
+    assert base_018_fixed_sp == 10 and base_018_fixed_mv == 10, (
+        f'Expected 10 restored Layer 1 learnsets / 10 moves, got {base_018_fixed_sp} / {base_018_fixed_mv}'
+    )
+    if 'a/0/1/6' not in redux_override_narcs:
+        assert bytes(r_enh.files[f_enh['a/0/1/6']]) == base_016_raw, 'Merged a/0/1/6 TM union mismatch!'
+    if 'a/0/1/8' not in redux_override_narcs:
+        assert bytes(r_enh.files[f_enh['a/0/1/8']]) == base_018_raw, 'Merged a/0/1/8 restored learnsets mismatch!'
+    for fn in ('a/0/2/1', 'a/1/2/4'):
         if fn in redux_override_narcs:
             continue
         assert bytes(r_enh.files[f_enh[fn]]) == bytes(r_def.files[f_def[fn]]), f'Definitive {fn} mismatch!'
@@ -745,8 +808,8 @@ def main():
             mid = lut_rx.move_id(m['move'])
             n021_exp.files[mid] = write_move(bytes(n021_exp.files[mid]), m, lut_rx)
 
-        n016_exp = ndspy.narc.NARC(r_def.files[f_def['a/0/1/6']])
-        n016_van_exp = ndspy.narc.NARC(r_def.files[f_def['a/0/1/6']])
+        n016_exp = ndspy.narc.NARC(base_016_raw)
+        n016_van_exp = ndspy.narc.NARC(base_016_raw)
         sp_cfg_rx = load_redux_json('balance_species.json', {'species': [], 'evolutions': [], 'mega_overrides': []})
         for s in sp_cfg_rx.get('species', []):
             pidx = get_personal_entry_idx(n016_exp, lut_rx.species_id(s['species']), int(s.get('form', 0)))
@@ -759,8 +822,8 @@ def main():
             n019_exp.files[sid] = patch_evolution_levels(bytes(n019_exp.files[sid]), int(ev['new_level']), tgt, replace_method=ev.get('replace_method'))
 
         ls_rx_cfg = load_redux_json('balance_learnsets.json', {'learnsets': [], 'tm_additions': [], 'ext_tm_additions': []})
-        n018_exp = ndspy.narc.NARC(r_def.files[f_def['a/0/1/8']])
-        n018_van_exp = ndspy.narc.NARC(r_def.files[f_def['a/0/1/8']])
+        n018_exp = ndspy.narc.NARC(base_018_raw)
+        n018_van_exp = ndspy.narc.NARC(base_018_raw)
         n065_kit = ndspy.narc.NARC(r_def.files[f_def['a/0/6/5']])
         mega_ovrs_rx = sp_cfg_rx.get('mega_overrides', [])
         law8z_battle_ctx = law8z_mega_battle_context(n016_exp, n065_kit, lut_rx, mega_ovrs_rx, n016_base=n016_van_exp)
@@ -812,6 +875,9 @@ def main():
         n003_exp = ndspy.narc.NARC(r_col.files[f_col['a/0/0/3']])
         n003_exp.files[479] = patch_gen5_text_table(bytes(n003_exp.files[479]), SELECT_MENU_TEXT_ENTRIES)
         n003_exp.files[173] = patch_gen5_text_table(bytes(n003_exp.files[173]), WII_MENU_TEXT_ENTRIES)
+        n003_exp.files[170] = patch_gen5_text_table(bytes(n003_exp.files[170]), DIALOGUE_TYPO_FIXES_003_170)
+        for bid, repl in deluxe_polish['a/0/0/3'].items():
+            n003_exp.files[bid] = patch_gen5_text_table(bytes(n003_exp.files[bid]), repl)
         by_bank_rx: dict[int, dict[int, str]] = {}
         for h in load_redux_json('dialogue_hints.json', {'hints': []}).get('hints', []):
             by_bank_rx.setdefault(int(h['bank_id']), {})[int(h['line_id'])] = h['text']
@@ -822,6 +888,9 @@ def main():
         n056_exp.files[1244] = build_select_quick_menu_script(bytes(n056_exp.files[1244]))
         n056_exp.files[856] = build_wii_cheat_menu_script(bytes(n056_exp.files[856]))
         n056_exp.files[FAST_POKECENTER_SCRIPT_IDX] = build_fast_pokecenter_script(bytes(n056_exp.files[FAST_POKECENTER_SCRIPT_IDX]))
+        n056_exp.files[GOLDENROD_RADIO_TOWER_SCRIPT_IDX] = patch_goldenrod_radio_tower_script(
+            bytes(n056_exp.files[GOLDENROD_RADIO_TOWER_SCRIPT_IDX])
+        )
         center_script = bytes(n056_exp.files[FAST_POKECENTER_SCRIPT_IDX])
         items_rx_cfg = load_redux_json('economy_items.json', {'items': []})
         tg_rx_cfg = load_redux_json('trades_gifts.json', {'trades': [], 'gift_patches': [], 'static_patches': []})
@@ -910,7 +979,8 @@ def main():
                     _in = int(round(_dm * 3.93700787))
                     dex_ov_451_rx[_mi] = f"{_in // 12}'{_in % 12:02d}\""
                     dex_ov_471_rx[_mi] = f'{round(_hg * 0.220462262, 1):.1f} lbs.'
-                exp_442 = patch_gen5_dialogue_table(bytes(n002_col.files[442]), dex_ov_rx) if dex_ov_rx else bytes(n002_col.files[442])
+                base_442 = patch_gen5_text_table(bytes(n002_col.files[442]), POKEDEX_TRUNCATED_ENTRY_FIXES)
+                exp_442 = patch_gen5_dialogue_table(base_442, dex_ov_rx) if dex_ov_rx else base_442
                 dex_ov_444 = {k: v for k, v in dex_ov_rx.items() if 1 <= k <= 493}
                 exp_444 = patch_gen5_dialogue_table(bytes(n002_col.files[444]), dex_ov_444) if dex_ov_444 else bytes(n002_col.files[444])
                 exp_450 = patch_gen5_dialogue_table(bytes(n002_col.files[450]), dex_ov_450_rx) if dex_ov_450_rx else bytes(n002_col.files[450])
@@ -1173,8 +1243,9 @@ def main():
         # Verify trainer reward dialogue tables (a/0/8/9, a/0/9/0, a/0/0/2[381]) byte-for-byte & live overworld completeness!
         n089_col = ndspy.narc.NARC(r_col.files[f_col['a/0/8/9']])
         n090_col = ndspy.narc.NARC(r_col.files[f_col['a/0/9/0']])
+        base_381 = patch_gen5_text_table(bytes(n002_col.files[381]), deluxe_polish['a/0/0/2'][381])
         exp_089, exp_090, exp_381, exp_rew_tids = patch_trainer_reward_dialogue(
-            bytes(n089_col.files[0]), bytes(n090_col.files[0]), bytes(n002_col.files[381]), n091_exp, lut_rx,
+            bytes(n089_col.files[0]), bytes(n090_col.files[0]), base_381, n091_exp, lut_rx,
         )
         n089_rx = ndspy.narc.NARC(r_enh.files[f_enh['a/0/8/9']])
         n090_rx = ndspy.narc.NARC(r_enh.files[f_enh['a/0/9/0']])
@@ -1396,8 +1467,31 @@ def main():
     print(f'[PASS] Pokédex live data invariants verified (50-entry Egg-form table matches a/2/9/6[58], SCN1 Mega table valid, Mew {mew_std}+{mew_ext}=206 TMs/HMs <= MAX_TM_MOVES=224)!')
 
     assert bytes(r_enh.files[f_enh['a/2/4/7']]) == build_ost_pwt(ost_c)
+    sdat_enh = bytes(r_enh.files[f_enh['swan_sound_data.sdat']])
     exp_sdat = build_ost_sdat(bytes(r_bb.files[f_bb['swan_sound_data.sdat']]), ost_c, quiet=True)
-    assert hashlib.sha256(bytes(r_enh.files[f_enh['swan_sound_data.sdat']])).hexdigest() == hashlib.sha256(exp_sdat).hexdigest()
+    assert hashlib.sha256(sdat_enh).hexdigest() == hashlib.sha256(exp_sdat).hexdigest()
+    # Verify every non-zero Jukebox catalog track in shared/jukebox_catalog.h resolves to a live SDAT entry
+    import re as _re_jb
+    _jb_hdr = open('shared/jukebox_catalog.h', encoding='utf-8').read()
+    _jb_arr = _re_jb.search(r'kBb2JukeboxTrackIds\[.*?\]\s*=\s*\{(.*?)\};', _jb_hdr, _re_jb.S)
+    assert _jb_arr, 'shared/jukebox_catalog.h missing kBb2JukeboxTrackIds!'
+    _jb_ids = [int(x, 16) for x in _re_jb.findall(r'0x[0-9A-Fa-f]+', _jb_arr.group(1))]
+    _info_off = struct.unpack_from('<I', sdat_enh, 0x18)[0]
+    _seq_tbl = _info_off + struct.unpack_from('<I', sdat_enh, _info_off + 8)[0]
+    _seq_cnt, _gap_start, _gap_size = struct.unpack_from('<IHH', sdat_enh, _seq_tbl)
+    _dead_jb = []
+    for _jbi, _jbs in enumerate(_jb_ids):
+        if _jbs == 0:
+            continue
+        _si = _jbs - _gap_size if _jbs >= _gap_start else _jbs
+        if _jbs >= _seq_cnt or (_jbs >= _gap_start and _si < _gap_start):
+            _dead_jb.append((_jbi, hex(_jbs)))
+            continue
+        _fid = struct.unpack_from('<I', sdat_enh, _seq_tbl + 8 + _si * 12)[0] & 0xFFFFFF
+        if _fid == 0xFFFFFF:
+            _dead_jb.append((_jbi, hex(_jbs)))
+    assert not _dead_jb, f'Jukebox catalog contains dead/NULL SDAT track IDs: {_dead_jb}'
+    print(f'[PASS] Jukebox SDAT integrity: all {len(_jb_ids) - 1} non-default catalog tracks resolve to live SSEQ/STRM entries!')
     print(f'[PASS] NitroFS integrity: ONLY {len(changed_vs_col)} expected files modified (Definitive moves/TMs, 3D BGs, AI, OST verified; 0 non-move Definitive leaks; all {len(f_enh) - len(changed_vs_col)} other Collection files 100% intact!)')
     print('\nALL VERIFICATION CHECKS PASSED!')
 

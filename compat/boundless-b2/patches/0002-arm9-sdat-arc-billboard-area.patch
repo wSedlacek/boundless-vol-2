@@ -420,14 +420,15 @@ index 1401f24b8..183f9720b 100644
          GFL_HeapCreateRoot(sExtraHeapMemory, EXTRA_HEAP_SIZE, 9);
      } else {
 diff --git a/src/system/game/game_main.c b/src/system/game/game_main.c
-index fc38269e0..20e2f962d 100644
+index fc38269..4b3c086 100644
 --- a/src/system/game/game_main.c
 +++ b/src/system/game/game_main.c
-@@ -28,6 +28,151 @@
+@@ -28,6 +28,166 @@
  #include "system/ui/ui_print_system.h"
  #include "system/ui/ui_text_speed.h"
  #include "system/ui/ui_wipe.h"
 +#include "bb2_pml.h"
++#include "bb2_jukebox.h"
 +
 +static void bb2_getResourceIDFunction(u32 species, u32 form, u32 *waveArc) {
 +    u32 customArc = 0;
@@ -520,9 +521,19 @@ index fc38269e0..20e2f962d 100644
 +    }
 +
 +    depth = GFL_SoundBGMStack_GetDepth();
-+    seqNo = GFL_SoundGetLastResourceID();
-+    if (seqNo != 0 && NNS_SndPlayerCountPlayingSeqBySeqNo((int)seqNo) != 0) {
-+        strmNo = bb2_bgm_seq_to_stream(seqNo);
++    {
++        u16 jbTrack = bb2_jukebox_get_track();
++        s32 jbDepth = (jbTrack != 0) ? GFL_SoundBGMStack_FindSeq(jbTrack) : -1;
++        if (jbDepth >= 0 && !GFL_SoundBGMStack_HasMeAbove(jbDepth)) {
++            seqNo = jbTrack;
++            depth = jbDepth;
++            strmNo = bb2_bgm_seq_to_stream(seqNo);
++        } else {
++            seqNo = GFL_SoundGetLastResourceID();
++            if (seqNo != 0 && NNS_SndPlayerCountPlayingSeqBySeqNo((int)seqNo) != 0) {
++                strmNo = bb2_bgm_seq_to_stream(seqNo);
++            }
++        }
 +    }
 +
 +    if (strmNo < 0) {
@@ -569,13 +580,17 @@ index fc38269e0..20e2f962d 100644
 +        }
 +    }
 +    if (sBb2BgmActiveStrm >= 0) {
-+        NNS_SndArcStrmSetVolume(&sBb2BgmStrmHandle, NNS_SndPlayerGetCurrentVolume(GFL_SoundBGMGetHandle()));
++        NNSSndHandle *volHandle = GFL_SoundBGMStack_GetEntryHandle(depth);
++        if (volHandle == NULL) {
++            volHandle = GFL_SoundBGMGetHandle();
++        }
++        NNS_SndArcStrmSetVolume(&sBb2BgmStrmHandle, NNS_SndPlayerGetCurrentVolume(volHandle));
 +    }
 +}
  
  // The game's main file: the main loop, the game's setup and its per-frame updates. The file name is a guess, as the
  // ROM does not embed it. Names from swan (https://github.com/ds-pokemon-hacking/swan, GPL-3.0), except those of the
-@@ -157,7 +302,7 @@ static void GameInit(void) {
+@@ -157,7 +317,7 @@ static void GameInit(void) {
      PML_SpeciesNamesResidentInit(0);
      PML_PersonalInit(0);
      GFL_SoundInit();
@@ -584,7 +599,7 @@ index fc38269e0..20e2f962d 100644
      setMonoSound(&getTrainerDataBlkAddress(SaveControl_GetInstance())->config);
      initKeyBlk();
      GameBeaconSystem_Create(1);
-@@ -169,6 +314,7 @@ static void GameUpdate(void) {
+@@ -169,6 +329,7 @@ static void GameUpdate(void) {
      GFL_WipeMain();
      GFL_NetErrorUpdate();
      GFL_SoundUpdate();
@@ -624,3 +639,285 @@ index 58f8efa93..2371210dc 100644
  }
  
  static void *GameSystem_DSProtNop2(void *arg0, void *arg1) {
+diff --git a/include/system/sound/sound_system.h b/include/system/sound/sound_system.h
+index 4f1673f..6dd44bf 100644
+--- a/include/system/sound/sound_system.h
++++ b/include/system/sound/sound_system.h
+@@ -97,6 +97,12 @@ BOOL GFL_SoundBGMStack_SetLoadedSequence(u32 seq);
+ void GFL_SoundBGMStack_FreeSequence(void);
+ BOOL GFL_SoundBGMStack_Push(void);
+ BOOL GFL_SoundBGMStack_Pop(void);
++s32 GFL_SoundBGMStack_FindSeq(u32 seq);
++NNSSndHandle *GFL_SoundBGMStack_GetEntryHandle(s32 depth);
++s32 GFL_SoundBGMStack_GetEntryWaveLevel(s32 depth);
++BOOL GFL_SoundBGMStack_HasMeAbove(s32 depth);
++BOOL GFL_SoundBGMStack_PushKeepWaves(void);
++void GFL_SoundBGMStack_UnloadForMe(s32 depth);
+ // Loads sound sequences ahead of time, and frees them
+ u32 GFL_SoundBGMStack_Preload(const u32 *seqs, u32 count);
+ void GFL_SoundBGMStack_Unload(u32 handle);
+diff --git a/src/system/sound/sound_bgm_stack.c b/src/system/sound/sound_bgm_stack.c
+index 2a10e87..ce53926 100644
+--- a/src/system/sound/sound_bgm_stack.c
++++ b/src/system/sound/sound_bgm_stack.c
+@@ -177,13 +177,82 @@ BOOL GFL_SoundBGMStack_Pop(void) {
+     BGMStack_FreeEntry();
+     sBGMStack.depth--;
+     entry = &sBGMStackEntries[sBGMStack.depth];
+-    if (entry->seq != BGM_STACK_NO_SEQUENCE) {
++    if (entry->seq != BGM_STACK_NO_SEQUENCE && entry->waveLevel == -1) {
+         NNS_SndArcLoadSeqEx(entry->seq, NNS_SND_ARC_LOAD_BANK | NNS_SND_ARC_LOAD_WAVE, *sBGMStack.heap);
+         entry->waveLevel = NNS_SndHeapSaveState(*sBGMStack.heap);
+     }
+     return TRUE;
+ }
+ 
++s32 GFL_SoundBGMStack_FindSeq(u32 seq) {
++    s32 i;
++    if (seq == 0) {
++        return -1;
++    }
++    for (i = 0; i <= sBGMStack.depth && i < BGM_STACK_SIZE; i++) {
++        if (sBGMStackEntries[i].active && sBGMStackEntries[i].seq == seq) {
++            return i;
++        }
++    }
++    return -1;
++}
++
++NNSSndHandle *GFL_SoundBGMStack_GetEntryHandle(s32 depth) {
++    if (depth < 0 || depth >= BGM_STACK_SIZE) {
++        return NULL;
++    }
++    return &sBGMStackEntries[depth].handle;
++}
++
++s32 GFL_SoundBGMStack_GetEntryWaveLevel(s32 depth) {
++    if (depth < 0 || depth >= BGM_STACK_SIZE) {
++        return -1;
++    }
++    return sBGMStackEntries[depth].waveLevel;
++}
++
++BOOL GFL_SoundBGMStack_HasMeAbove(s32 depth) {
++    s32 i;
++    for (i = depth + 1; i <= sBGMStack.depth && i < BGM_STACK_SIZE; i++) {
++        u16 s = sBGMStackEntries[i].seq;
++        if (s == BGM_STACK_NO_SEQUENCE || s == 0x050D || s == 0x0514) {
++            continue;
++        }
++        return TRUE;
++    }
++    return FALSE;
++}
++
++BOOL GFL_SoundBGMStack_PushKeepWaves(void) {
++    BGMStackEntry *entry = &sBGMStackEntries[sBGMStack.depth];
++    if (sBGMStack.depth >= BGM_STACK_SIZE - 1 || entry->waveLevel == -1) {
++        return FALSE;
++    }
++    sBGMStack.depth++;
++    BGMStack_InitEntry(entry->waveLevel);
++    return TRUE;
++}
++
++void GFL_SoundBGMStack_UnloadForMe(s32 depth) {
++    BGMStackEntry *entry;
++    BGMStackEntry *child;
++    if (depth < 0 || depth >= BGM_STACK_SIZE - 1) {
++        return;
++    }
++    entry = &sBGMStackEntries[depth];
++    if (entry->waveLevel == -1) {
++        return;
++    }
++    NNS_SndPlayerPause(&entry->handle, TRUE);
++    NNS_SndHeapLoadState(*sBGMStack.heap, entry->sequenceLevel);
++    entry->waveLevel = -1;
++    child = &sBGMStackEntries[depth + 1];
++    child->baseLevel = entry->sequenceLevel;
++    child->bgmLevel = entry->sequenceLevel;
++    child->sequenceLevel = entry->sequenceLevel;
++    child->waveLevel = entry->sequenceLevel;
++}
++
+ u32 GFL_SoundBGMStack_Preload(const u32 *seqs, u32 count) {
+     BGMStackEntry *entry = &sBGMStackEntries[sBGMStack.depth];
+     BGMStackPreload *preload;
+diff --git a/src/system/sound/sound_system.c b/src/system/sound/sound_system.c
+index 3079a41..36f7d94 100644
+--- a/src/system/sound/sound_system.c
++++ b/src/system/sound/sound_system.c
+@@ -3,6 +3,7 @@
+ #include "nitro/os.h"
+ #include "nnsys/snd.h"
+ #include "system/sound/sound_system.h"
++#include "bb2_jukebox.h"
+ #include "twl/sndex.h"
+ 
+ // The game's sound system: it opens the sound archive and sets up the players, plays the BGM (with the BGM stack of
+@@ -136,6 +137,23 @@ void GFL_SoundUpdate(void) {
+     if (sFadeFrames != 0) {
+         sFadeFrames--;
+     }
++    {
++        u16 jbTrack = bb2_jukebox_get_track();
++        if (jbTrack != 0 && bb2_jukebox_is_gameplay_active()) {
++            s32 jbDepth = GFL_SoundBGMStack_FindSeq(jbTrack);
++            if (jbDepth >= 0 && jbDepth < GFL_SoundBGMStack_GetDepth()) {
++                NNSSndHandle *jbHandle = GFL_SoundBGMStack_GetEntryHandle(jbDepth);
++                BOOL wantPause = (GFL_SoundBGMStack_GetEntryWaveLevel(jbDepth) == -1) ||
++                                 GFL_SoundBGMStack_HasMeAbove(jbDepth);
++                if (jbHandle != NULL) {
++                    NNS_SndPlayerPause(jbHandle, wantPause);
++                    if (!wantPause && NNS_SndPlayerGetCurrentVolume(jbHandle) < SND_VOLUME_MAX) {
++                        NNS_SndPlayerMoveVolume(jbHandle, SND_VOLUME_MAX, 0);
++                    }
++                }
++            }
++        }
++    }
+ }
+ 
+ void GFL_SoundDestroyHeap(void) {
+@@ -245,7 +263,39 @@ static BOOL GFL_SoundBGMPlayCore(u32 seq, u32 channelMask) {
+ }
+ 
+ void GFL_SoundBGMPlay(u32 bgm, u32 channelMask) {
++    u16 jbTrack;
+     ResetBGMChange();
++    jbTrack = bb2_jukebox_get_track();
++    if (bgm != jbTrack) {
++        bb2_jukebox_note_zone_bgm((u16)bgm);
++    }
++    if (jbTrack != 0) {
++        s32 jbDepth = GFL_SoundBGMStack_FindSeq(jbTrack);
++        if (jbDepth >= 0) {
++            if (bgm == jbTrack || bb2_jukebox_is_overridable_seq((u16)bgm)) {
++                if (bb2_jukebox_is_gameplay_active()) {
++                    if (jbDepth == GFL_SoundBGMStack_GetDepth()) {
++                        NNSSndHandle *jbHandle = GFL_SoundBGMStack_GetEntryHandle(jbDepth);
++                        if (jbHandle != NULL) {
++                            NNS_SndPlayerPause(jbHandle, FALSE);
++                            NNS_SndPlayerMoveVolume(jbHandle, SND_VOLUME_MAX, 0);
++                        }
++                        return;
++                    }
++                    if (GFL_SoundBGMStack_GetEntryWaveLevel(jbDepth) != -1) {
++                        StopBGM();
++                        return;
++                    }
++                    bgm = jbTrack;
++                }
++            } else if (jbTrack < 0x0970 && jbDepth == GFL_SoundBGMStack_GetDepth() - 1 &&
++                       GFL_SoundBGMStack_GetEntryWaveLevel(jbDepth) != -1) {
++                GFL_SoundBGMStack_UnloadForMe(jbDepth);
++            }
++        } else if (bb2_jukebox_is_gameplay_active() && bb2_jukebox_is_overridable_seq((u16)bgm)) {
++            bgm = jbTrack;
++        }
++    }
+     GFL_SoundBGMPlayCore(bgm, channelMask);
+ }
+ 
+@@ -277,7 +327,13 @@ void GFL_SoundBGMFadeIn(u16 frames) {
+ }
+ 
+ static void GFL_SoundBGMFadeInEx(u16 frames, s32 volume) {
++    u16 jbTrack;
+     FinishBGMChange();
++    jbTrack = bb2_jukebox_get_track();
++    if (jbTrack != 0 && GFL_SoundBGMStack_FindSeq(jbTrack) == GFL_SoundBGMStack_GetDepth() &&
++        NNS_SndPlayerGetCurrentVolume(GFL_SoundBGMStack_GetHandle()) >= SND_VOLUME_MAX) {
++        return;
++    }
+     NNS_SndPlayerMoveVolume(GFL_SoundBGMStack_GetHandle(), 0, 0);
+     NNS_SndPlayerMoveVolume(GFL_SoundBGMStack_GetHandle(), volume, frames);
+     sFadeFrames = frames;
+@@ -297,10 +353,17 @@ BOOL GFL_SoundBGMIsFading(void) {
+ }
+ 
+ void GFL_SoundBGMPush(void) {
++    u16 jbTrack;
+     FinishBGMChange();
+     NNS_SndPlayerSetTrackMute(GFL_SoundBGMStack_GetHandle(), SND_CHANNEL_MASK_ALL, FALSE);
+     NNS_SndPlayerSetTrackModDepth(GFL_SoundBGMStack_GetHandle(), SND_CHANNEL_MASK_ALL, 0);
+     NNS_SndPlayerSetTrackModSpeed(GFL_SoundBGMStack_GetHandle(), SND_CHANNEL_MASK_ALL, 16);
++    jbTrack = bb2_jukebox_get_track();
++    if (jbTrack != 0 && bb2_jukebox_is_gameplay_active() &&
++        GFL_SoundBGMStack_FindSeq(jbTrack) == GFL_SoundBGMStack_GetDepth() &&
++        GFL_SoundBGMStack_PushKeepWaves()) {
++        return;
++    }
+     GFL_SoundBGMStack_Push();
+ }
+ 
+diff --git a/src/system/sound/sound_field_sound_system.c b/src/system/sound/sound_field_sound_system.c
+index e467ca3..53b4a97 100644
+--- a/src/system/sound/sound_field_sound_system.c
++++ b/src/system/sound/sound_field_sound_system.c
+@@ -10,6 +10,7 @@
+ #include "system/sound/sound_player_volume_fader.h"
+ #include "system/sound/sound_ringtone_system.h"
+ #include "system/sound/sound_system.h"
++#include "bb2_jukebox.h"
+ 
+ // The field's sound system: a queue of BGM requests (fades, a push and pop of one BGM, changes) run by a state machine,
+ // the ambient sound effects, the player volume fader and the ringtone. Names from swan
+@@ -223,10 +224,12 @@ FieldSound *FieldSound_Create(GameData *gameData, HeapID heapId) {
+     fieldSound->volumeFader = PlayerVolumeFader_Create(heapId, 0);
+     fieldSound->ringtone = RingtoneSystem_Create(heapId, fieldSound->volumeFader);
+     GFL_SoundSetSequenceVerifyCallback(FieldSound_CanPlaySequenceWhileLoading);
++    bb2_jukebox_set_gameplay_active(true);
+     return fieldSound;
+ }
+ 
+ void FieldSound_Free(FieldSound *fieldSound) {
++    bb2_jukebox_set_gameplay_active(false);
+     GFL_SoundSetSequenceVerifyCallback(NULL);
+     RingtoneSystem_Free(fieldSound->ringtone);
+     PlayerVolumeFader_Free(fieldSound->volumeFader);
+@@ -320,10 +323,18 @@ void FieldSound_SendRequest(FieldSound *fieldSound, FieldSoundCommand command, u
+                             u16 fadeInFrames) {
+     FieldSoundRequest request;
+ 
+-    request.command = command;
+-    request.bgm = bgm;
+-    request.fadeOutFrames = fadeOutFrames;
+-    request.fadeInFrames = fadeInFrames;
++    {
++        int fCmd = (int)command;
++        uint32_t fBgm = (uint32_t)bgm;
++        uint16_t fOut = fadeOutFrames;
++        if (bb2_jukebox_filter_field_request(&fCmd, &fBgm, &fOut)) {
++            return;
++        }
++        request.command = (FieldSoundCommand)fCmd;
++        request.bgm = fBgm;
++        request.fadeOutFrames = fOut;
++        request.fadeInFrames = fadeInFrames;
++    }
+     FieldSound_SendRequestCore(fieldSound, &request);
+ }
+ 
+diff --git a/src/system/zone/zone_data.c b/src/system/zone/zone_data.c
+index ca0b397..b2e5f9b 100644
+--- a/src/system/zone/zone_data.c
++++ b/src/system/zone/zone_data.c
+@@ -16,6 +16,7 @@
+ #include "system/game/game_data.h"
+ #include "system/zone/zone_data.h"
+ #include "system/zone/zone_season.h"
++#include "bb2_jukebox.h"
+ 
+ // The zone headers and the tables of the zones that the code treats specially. One header is loaded at a time, from
+ // the zone data archive, and kept until another zone's is asked for. Black City and White Forest, their gates and
+@@ -433,7 +434,7 @@ u16 DecideZoneHeaderBGMID(u16 zoneId, u8 season) {
+         bgmId = SEQ_BGM_C_08_W;
+     }
+ #endif
+-    return bgmId;
++    return (u16)bb2_jukebox_decide_zone_bgm(bgmId);
+ }
+ 
+ u16 GetZoneEnvFlagsWeather(u16 zoneId) {

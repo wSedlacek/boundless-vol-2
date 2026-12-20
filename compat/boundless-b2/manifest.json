@@ -246,6 +246,18 @@
     {
       "src": "shared/ow_interact.h",
       "dst": "include/ow_interact.h"
+    },
+    {
+      "src": "shared/jukebox_catalog.h",
+      "dst": "include/jukebox_catalog.h"
+    },
+    {
+      "src": "src/bb2_jukebox.h",
+      "dst": "include/bb2_jukebox.h"
+    },
+    {
+      "src": "src/bb2_jukebox.c",
+      "dst": "port/game/src/bb2_jukebox.c"
     }
   ]
 }

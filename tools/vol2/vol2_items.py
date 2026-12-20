@@ -180,12 +180,19 @@ def audit_items(names, sources, policy):
 
 def bp_stock(rom):
     """Boundless stores the 45 BP exchange (item, price) pairs as ARM9 u32s."""
+    from tools.nds.build_patch import blz_decompress
+    raw_a9 = bytes(rom.arm9)
+    mp_off = raw_a9.find(b'\x21\x06\xc0\xde\xde\xc0\x06\x21') - 0x1C
+    a9 = blz_decompress(raw_a9) if (mp_off >= 0 and struct.unpack_from('<I', raw_a9, mp_off + 20)[0]) else raw_a9
     header = struct.pack('<8I', 46, 1, 49, 1, 47, 1, 52, 1)
     tables = []
-    for section in rom.loadArm9().sections:
-        start = section.data.find(header)
-        if start >= 0:
-            tables.append(section.data[start:start + 45 * 8])
+    pos = 0
+    while True:
+        start = a9.find(header, pos)
+        if start < 0:
+            break
+        tables.append(a9[start:start + 45 * 8])
+        pos = start + 4
     if len(tables) != 1 or len(tables[0]) != 45 * 8:
         raise ValueError('Cannot identify the Boundless BP exchange table')
     for iid, price in struct.iter_unpack('<II', tables[0]):

@@ -68,7 +68,7 @@ $(NDS_BUILD)/ov140_trampolines.o: nds/overlays/ov140_trampolines.s
 	@mkdir -p $(NDS_BUILD)
 	$(ARM_CC) -target armv5te-none-eabi -mthumb -march=armv5te -c $< -o $@
 
-$(NDS_BUILD)/ov140_options.o: nds/overlays/ov140_options.c nds/include/bw2_addrs.h
+$(NDS_BUILD)/ov140_options.o: nds/overlays/ov140_options.c nds/include/bw2_addrs.h shared/jukebox_catalog.h
 	@mkdir -p $(NDS_BUILD)
 	$(ARM_CC) $(NDS_CFLAGS) -c $< -o $@
 
@@ -116,7 +116,22 @@ $(NDS_BUILD)/dexnav_panel.bin: $(NDS_BUILD)/dexnav_panel.elf
 	$(ARM_OBJCOPY) -O binary $< $@
 	@ls -lh $@
 
-payload: $(NDS_BUILD)/payload.bin $(NDS_BUILD)/ov140_ext.bin $(NDS_BUILD)/pokedex_ext.bin $(NDS_BUILD)/dexnav_app.bin $(NDS_BUILD)/dexnav_panel.bin
+$(NDS_BUILD)/jukebox_trampolines.o: nds/jukebox/jukebox_trampolines.s
+	@mkdir -p $(NDS_BUILD)
+	$(ARM_CC) -target armv5te-none-eabi -mthumb -march=armv5te -c $< -o $@
+
+$(NDS_BUILD)/jukebox_engine.o: nds/jukebox/jukebox_engine.c shared/jukebox_catalog.h
+	@mkdir -p $(NDS_BUILD)
+	$(ARM_CC) $(NDS_CFLAGS) -c $< -o $@
+
+$(NDS_BUILD)/jukebox_engine.elf: $(NDS_BUILD)/jukebox_trampolines.o $(NDS_BUILD)/jukebox_engine.o nds/jukebox/jukebox_linker.ld
+	$(ARM_LD) -T nds/jukebox/jukebox_linker.ld $(NDS_BUILD)/jukebox_trampolines.o $(NDS_BUILD)/jukebox_engine.o -o $@
+
+$(NDS_BUILD)/jukebox_engine.bin: $(NDS_BUILD)/jukebox_engine.elf
+	$(ARM_OBJCOPY) -O binary $< $@
+	@ls -lh $@
+
+payload: $(NDS_BUILD)/payload.bin $(NDS_BUILD)/ov140_ext.bin $(NDS_BUILD)/pokedex_ext.bin $(NDS_BUILD)/dexnav_app.bin $(NDS_BUILD)/dexnav_panel.bin $(NDS_BUILD)/jukebox_engine.bin
 
 $(NDS_BUILD)/vol2_abilities.o: nds/overlays/vol2_abilities.c nds/overlays/vol2_abilities.h
 	@mkdir -p $(NDS_BUILD)
