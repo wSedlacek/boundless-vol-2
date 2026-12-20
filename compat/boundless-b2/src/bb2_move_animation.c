@@ -323,7 +323,9 @@ void bb2_animation_draw(BOOL front) {
         G3_Translate((x-128)*FX32_ONE,(96-y)*FX32_ONE,(front ? -2 : -60)*FX32_ONE);
         u16 angle = o->angle * 65536u / 360;
         G3_RotZ(FX_SinIdx(angle), FX_CosIdx(angle));
-        int unit = a->size * (FX32_ONE / 2);
+        /* Atlas cell ltrb is normalized to [-2048, 2048] (span 1.0 = a->size DS px),
+         * matching NDS a/0/6/5[1016]'s FX_Div(a->size * o->sx, 100) scale. */
+        int unit = a->size * FX32_ONE;
         G3_Scale(unit*o->sx/100*((o->flags & 4) ? -1 : 1),unit*o->sy/100,FX32_ONE);
         quad(&anim.sheet, atlas+o->cell, o->opacity, 40+(o->order & 15), 0x7fff);
     }

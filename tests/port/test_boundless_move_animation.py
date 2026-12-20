@@ -75,6 +75,81 @@ int main(void) {
 """
         self.compile_and_run(source)
 
+    def test_b2ma_sprite_scale_matches_nds_unit_convention(self):
+        player = (ROOT / "compat/boundless-b2/src/bb2_move_animation.c").read_text()
+        start = player.index("void bb2_animation_draw(")
+        source = r"""
+#define BB2_ANIMATION_HOST
+#include "bb2_move_animation.h"
+#include <assert.h>
+#include <stddef.h>
+typedef uint8_t u8;
+typedef uint16_t u16;
+typedef uint32_t u32;
+typedef int BOOL;
+typedef struct { uint32_t format; } Sheet;
+static struct Record {
+    Bb2Animation a;
+    Bb2Cell cell;
+    Bb2Frame frames[1];
+    Bb2Object obj[2];
+    Bb2Layer layers[2];
+} blob;
+static struct { uint8_t *data; Sheet sheet; uint32_t side, frame; } anim;
+static const Bb2Animation *header(void) { return &blob.a; }
+static const Bb2Object *objects(unsigned *count) { *count = 2; return blob.obj; }
+static void locate(int side) { (void)side; }
+static void position(const Bb2Object *o, int *x, int *y) { *x = o->x / 2; *y = o->y / 2; }
+static void draw_layer(const Bb2Layer *l, BOOL front) { (void)l; (void)front; }
+#define FX32_ONE 4096
+#define TRUE 1
+#define FALSE 0
+#define GX_MTXMODE_PROJECTION 0
+#define GX_MTXMODE_TEXTURE 1
+#define GX_MTXMODE_POSITION_VECTOR 2
+#define NNS_G3dGeFlushBuffer() ((void)0)
+#define G3_MtxMode(m) ((void)(m))
+#define G3_PushMtx() ((void)0)
+#define G3_PopMtx(n) ((void)(n))
+#define G3i_OrthoW_(t,b,l,r,n,f,w,d,m) ((void)0)
+#define G3_Identity() ((void)0)
+#define G3_Translate(dx,dy,dz) ((void)(dx), (void)(dy), (void)(dz))
+#define G3_RotZ(s,c) ((void)(s), (void)(c))
+#define FX_SinIdx(a) ((int)(a) & 0)
+#define FX_CosIdx(a) (((int)(a) & 0) + FX32_ONE)
+static int drawn, last_sx[2], last_sy[2];
+static void G3_Scale(int sx, int sy, int sz) {
+    (void)sz;
+    if (drawn < 2) { last_sx[drawn] = sx; last_sy[drawn] = sy; }
+}
+static void quad(const Sheet *s, const Bb2Cell *c, int alpha, int id, u16 color) {
+    (void)s; (void)c; (void)alpha; (void)id; (void)color;
+    ++drawn;
+}
+""" + player[start:] + r"""
+int main(void) {
+    /* Power-Up Punch (a/0/6/5[668]) cell 0: 24x20 texels, size=96, ltrb=(-555,597,469,-256). */
+    anim.data = (uint8_t *)&blob;
+    blob.a.size = 96;
+    blob.a.cells = 1;
+    blob.a.bytes = 976;
+    blob.a.atlas = offsetof(struct Record, cell);
+    blob.a.scene[0] = offsetof(struct Record, layers);
+    blob.cell = (Bb2Cell){ 0, 41, 24, 20, -555, 597, 469, -256 };
+    blob.obj[0] = (Bb2Object){ 384, 96, 0, 0, 255, 100, 100, 9, 0 };
+    blob.obj[1] = (Bb2Object){ 384, 96, 0, 0, 255, 200, 200, 13, 1 }; /* sx=200 + hflip */
+    bb2_animation_draw(TRUE);
+    assert(drawn == 2);
+    /* sx=100 -> 96 * FX32_ONE -> rendered width = 96 * (469 - -555) / 4096 = 24 DS px. */
+    assert(last_sx[0] == 96 * FX32_ONE && last_sy[0] == 96 * FX32_ONE);
+    assert((last_sx[0] / FX32_ONE) * (blob.cell.right - blob.cell.left) / FX32_ONE == 24);
+    /* sx=200 + hflip -> -192 * FX32_ONE, sy -> 192 * FX32_ONE (48x40 DS px). */
+    assert(last_sx[1] == -192 * FX32_ONE && last_sy[1] == 192 * FX32_ONE);
+    return 0;
+}
+"""
+        self.compile_and_run(source)
+
     def test_routes_and_malformed_tracks(self):
         source = r"""
 #define BB2_ANIMATION_HOST
