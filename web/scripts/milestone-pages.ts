@@ -8,6 +8,27 @@ await withPreviewServer(async (url) => {
     await withBrowser(
       async (browser) => {
         const page = await browser.newPage({ serviceWorkers: 'block' });
+        if (engine === webkit) {
+          // Enforce strict Safari outerHTML behavior even on newer Playwright WebKit builds.
+          await page.addInitScript(() => {
+            const desc = Object.getOwnPropertyDescriptor(Element.prototype, 'outerHTML');
+            if (!desc) {
+              return;
+            }
+            Object.defineProperty(Element.prototype, 'outerHTML', {
+              ...desc,
+              set(this: Element, value: string) {
+                if (this.parentNode?.nodeType !== Node.ELEMENT_NODE) {
+                  throw new DOMException(
+                    'Cannot set outerHTML on element because its parent is not an Element',
+                    'NoModificationAllowedError',
+                  );
+                }
+                desc.set?.call(this, value);
+              },
+            });
+          });
+        }
         const errors: string[] = [];
         page.on('pageerror', (error) => errors.push(error.message));
         await page.goto(url);

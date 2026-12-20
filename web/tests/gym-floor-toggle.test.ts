@@ -1,6 +1,8 @@
 import { describe, expect, test } from 'bun:test';
 import { readdirSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
+import { replaceElementWithHtml } from '../src/lib/dom-guards';
+import type { ReplaceableElement } from '../src/lib/dom-guards';
 import { readGuideEngineSource } from './fixtures';
 
 const webRoot = resolve(import.meta.dirname, '..');
@@ -57,5 +59,69 @@ describe('gym floor toggle', () => {
     for (const floor of battleCompany?.fl || []) {
       expect(maps[String(floor.z)]?.ba).toBeUndefined();
     }
+  });
+
+  test('replaceElementWithHtml replaces DocumentFragment children without assigning outerHTML', () => {
+    interface FakeFragment {
+      readonly nodeType: 11;
+    }
+    let parsedHtml = '';
+    const replacedWith: Array<FakeFragment> = [];
+    const fakeContent: FakeFragment = { nodeType: 11 };
+    const slot: ReplaceableElement<FakeFragment> & { outerHTML: string } = {
+      ownerDocument: {
+        createElement(tagName: 'template') {
+          expect(tagName).toBe('template');
+          return {
+            get innerHTML() {
+              return parsedHtml;
+            },
+            set innerHTML(value: string) {
+              parsedHtml = value;
+            },
+            content: fakeContent,
+          };
+        },
+      },
+      replaceWith(node: FakeFragment) {
+        replacedWith.push(node);
+      },
+      get outerHTML() {
+        return '<div data-gym-layout="23"></div>';
+      },
+      set outerHTML(_value: string) {
+        throw new DOMException(
+          'Cannot set outerHTML on element because its parent is not an Element',
+          'NoModificationAllowedError',
+        );
+      },
+    };
+
+    replaceElementWithHtml(slot, '<article id="zone-23"></article>');
+
+    expect(parsedHtml).toBe('<article id="zone-23"></article>');
+    expect(replacedWith).toEqual([fakeContent]);
+  });
+
+  test('gym layout insertion uses replaceElementWithHtml and chapter hydration prepares fragments before removing skeletons', () => {
+    const atlasSrc = readFileSync(resolve(webRoot, 'src/lib/guide/engine-atlas.ts'), 'utf8');
+    const insertStart = atlasSrc.indexOf('function insertGymLayouts(');
+    const insertEnd = atlasSrc.indexOf('function openInteriorMap(', insertStart);
+    expect(insertStart).toBeGreaterThan(-1);
+    expect(insertEnd).toBeGreaterThan(insertStart);
+    const insertBody = atlasSrc.slice(insertStart, insertEnd);
+    expect(insertBody).toContain('replaceElementWithHtml(');
+    expect(insertBody).not.toContain('.outerHTML =');
+
+    const scrollSrc = readFileSync(resolve(webRoot, 'src/lib/guide/engine-scroll.ts'), 'utf8');
+    const finishStart = scrollSrc.indexOf('function _finishHydrateSection(');
+    const finishEnd = scrollSrc.indexOf('sec.append(frag);', finishStart);
+    expect(finishStart).toBeGreaterThan(-1);
+    expect(finishEnd).toBeGreaterThan(finishStart);
+    const finishBody = scrollSrc.slice(finishStart, finishEnd);
+    const prehydrateIdx = finishBody.indexOf('ctx.virtualizer.prehydrateFragment(frag);');
+    const skelRemoveIdx = finishBody.indexOf('skel.remove();');
+    expect(prehydrateIdx).toBeGreaterThan(-1);
+    expect(skelRemoveIdx).toBeGreaterThan(prehydrateIdx);
   });
 });

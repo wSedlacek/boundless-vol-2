@@ -633,6 +633,35 @@ export function createScrollController(ctx: GuideEngineContext): ScrollControlle
         return _finishHydrateSection(sec, frag, blocks, packs, opts);
       });
     }
+    // Finish all off-DOM fragment work before removing the skeleton so a
+    // prehydration failure never leaves the chapter blank without a retry UI.
+    replaceUiEmojisInNode(frag);
+    ctx.virtualizer.prehydrateFragment(frag);
+    if (sec.id === 'app-grottos') {
+      addGrottoLinks(frag);
+    }
+    // Chapter summaries and end-of-chapter teams live outside the card
+    // slots. Resolve their local sprites before the first visible frame.
+    if (state.guideMaps?.[sec.id] && isSpritePackReady()) {
+      ctx.virtualizer.hydrateImgsNow(frag);
+    } else if (opts?.intent || opts?.milestone || opts?.viewport) {
+      frag.querySelectorAll<HTMLImageElement>('img[data-item]').forEach(ctx.virtualizer.hydrateImgEl);
+    }
+    // The build measures the fully laid out chapter at both breakpoints.
+    // Look up by stable section ID (with hash-stripped fallback) so chunk rebuilds never miss.
+    const sizes = lookupGuideHeights(sec);
+    if (sizes) {
+      for (const slot of frag.querySelectorAll<HTMLElement>('.vblock[data-vb]')) {
+        const index = Number(slot.dataset['vb']) + 1;
+        const desktopH = sizes[0]?.[index];
+        const mobileH = sizes[1]?.[index];
+        if (desktopH && mobileH) {
+          slot.style.setProperty('--vb-desktop', `${desktopH}px`);
+          slot.style.setProperty('--vb-mobile', `${mobileH}px`);
+          slot.style.minHeight = 'var(--vb-size)';
+        }
+      }
+    }
     const skipAnchor = state.suppressAboveAnchor || opts?.skipAnchor;
     const rectBefore = sec.getBoundingClientRect();
     const anchorCutoff = getTopbarHeight();
@@ -676,33 +705,6 @@ export function createScrollController(ctx: GuideEngineContext): ScrollControlle
           if (pk) {
             state.packUrlToMeta[pk.url] = { secId: sec.id, start: pk.start, count: pk.count };
           }
-        }
-      }
-    }
-    replaceUiEmojisInNode(frag);
-    ctx.virtualizer.prehydrateFragment(frag);
-    if (sec.id === 'app-grottos') {
-      addGrottoLinks(frag);
-    }
-    // Chapter summaries and end-of-chapter teams live outside the card
-    // slots. Resolve their local sprites before the first visible frame.
-    if (state.guideMaps?.[sec.id] && isSpritePackReady()) {
-      ctx.virtualizer.hydrateImgsNow(frag);
-    } else if (opts?.intent || opts?.milestone || opts?.viewport) {
-      frag.querySelectorAll<HTMLImageElement>('img[data-item]').forEach(ctx.virtualizer.hydrateImgEl);
-    }
-    // The build measures the fully laid out chapter at both breakpoints.
-    // Look up by stable section ID (with hash-stripped fallback) so chunk rebuilds never miss.
-    const sizes = lookupGuideHeights(sec);
-    if (sizes) {
-      for (const slot of frag.querySelectorAll<HTMLElement>('.vblock[data-vb]')) {
-        const index = Number(slot.dataset['vb']) + 1;
-        const desktopH = sizes[0]?.[index];
-        const mobileH = sizes[1]?.[index];
-        if (desktopH && mobileH) {
-          slot.style.setProperty('--vb-desktop', `${desktopH}px`);
-          slot.style.setProperty('--vb-mobile', `${mobileH}px`);
-          slot.style.minHeight = 'var(--vb-size)';
         }
       }
     }
@@ -907,103 +909,36 @@ export function createScrollController(ctx: GuideEngineContext): ScrollControlle
       ctx.virtualizer.enqueueSectionHydrate(sec);
       return false;
     }
-    const tpl = sec.querySelector<HTMLTemplateElement>(':scope > template.sec-tpl');
-    if (tpl) {
-      const frag = tpl.content.cloneNode(true) as DocumentFragment;
-      tpl.remove();
-      return _finishHydrateSection(sec, frag, [], [], opts);
-    }
-    const chunkUrl = sec.dataset['chunk'];
-    if (!chunkUrl) {
-      return false;
-    }
-    // Zero-latency synchronous path when chunk is already prefetched in RAM!
-    const cached = getCachedSectionChunkSync(chunkUrl);
-    if (cached !== null) {
-      const tmp = document.createElement('template');
-      tmp.innerHTML = replaceUiEmojis(cached.shell || '');
-      return _finishHydrateSection(sec, tmp.content, cached.blocks || [], cached.packs || [], opts);
-    }
-    if (!sec.dataset['chunkLoading']) {
-      sec.dataset['chunkLoading'] = '1';
-      sec.setAttribute('aria-busy', 'true');
-      const prevErr = sec.querySelector(':scope > .sec-chunk-loading');
-      if (prevErr) {
-        prevErr.remove();
+    try {
+      const tpl = sec.querySelector<HTMLTemplateElement>(':scope > template.sec-tpl');
+      if (tpl) {
+        const frag = tpl.content.cloneNode(true) as DocumentFragment;
+        const ok = await _finishHydrateSection(sec, frag, [], [], opts);
+        if (ok) {
+          tpl.remove();
+        }
+        return ok;
       }
-    }
-    return (async (): Promise<boolean> => {
-      let payload: Awaited<ReturnType<typeof fetchSectionChunk>>;
-      try {
-        payload = await fetchSectionChunk(chunkUrl);
-      } catch (error) {
-        delete sec.dataset['chunkLoading'];
-        sec.removeAttribute('aria-busy');
-        if (opts?.current && !opts.current()) {
-          return false;
-        }
-        const isStaleAsset = Boolean(
-          error &&
-          typeof error === 'object' &&
-          'isStaleAsset' in error &&
-          (error as { isStaleAsset?: boolean }).isStaleAsset,
-        );
-        if (isStaleAsset) {
-          if (ctx.virtualizer.triggerStaleAssetReload()) {
-            throw error;
-          }
-        } else if (!force) {
-          const attempt = Number(sec.dataset['chunkRetry'] || '0');
-          const delay =
-            typeof navigator === 'undefined' || navigator.onLine !== false ? computeRetryDelayMs(attempt) : null;
-          if (delay !== null && sec.isConnected && sec.classList.contains('lazy-sec')) {
-            sec.dataset['chunkRetry'] = String(attempt + 1);
-            const prevTimer = state.secRetryTimers.get(sec);
-            if (prevTimer) {
-              clearTimeout(prevTimer);
-            }
-            const tid = window.setTimeout(() => {
-              state.secRetryTimers.delete(sec);
-              if (!sec.isConnected || !sec.classList.contains('lazy-sec') || sec.dataset['chunkLoading'] === '1') {
-                return;
-              }
-              const r = sec.getBoundingClientRect();
-              const vh = window.innerHeight || 900;
-              if ((r.width > 0 || r.height > 0) && r.top < vh + 2600 && r.bottom > -1400) {
-                hydrateSection(sec).catch(() => {});
-              }
-            }, delay);
-            state.secRetryTimers.set(sec, tid);
-            return false;
-          }
-        }
-        let ld = sec.querySelector<HTMLButtonElement>(':scope > .sec-chunk-loading');
-        if (!ld) {
-          ld = document.createElement('button');
-          ld.type = 'button';
-          ld.className = 'sec-chunk-loading is-error';
-          const skel = sec.querySelector(':scope > .sec-skel');
-          if (skel) {
-            sec.insertBefore(ld, skel);
-          } else {
-            sec.append(ld);
-          }
-        }
-        if (isStaleAsset) {
-          ld.textContent = 'Guide updated  -  tap to reload.';
-          ld.onclick = () => {
-            _clearCachedIndexAndReload();
-          };
-        } else {
-          ld.textContent = 'Failed to load section  -  tap to retry.';
-          ld.onclick = () => {
-            ld.remove();
-            delete sec.dataset['chunkRetry'];
-            hydrateSection(sec, { force: true }).catch(() => {});
-          };
-        }
-        throw error;
+      const chunkUrl = sec.dataset['chunk'];
+      if (!chunkUrl) {
+        return false;
       }
+      // Zero-latency synchronous path when chunk is already prefetched in RAM!
+      const cached = getCachedSectionChunkSync(chunkUrl);
+      if (cached !== null) {
+        const tmp = document.createElement('template');
+        tmp.innerHTML = replaceUiEmojis(cached.shell || '');
+        return await _finishHydrateSection(sec, tmp.content, cached.blocks || [], cached.packs || [], opts);
+      }
+      if (!sec.dataset['chunkLoading']) {
+        sec.dataset['chunkLoading'] = '1';
+        sec.setAttribute('aria-busy', 'true');
+        const prevErr = sec.querySelector(':scope > .sec-chunk-loading');
+        if (prevErr) {
+          prevErr.remove();
+        }
+      }
+      const payload = await fetchSectionChunk(chunkUrl);
       if (!sec.dataset['chunk']) {
         return true;
       }
@@ -1034,14 +969,76 @@ export function createScrollController(ctx: GuideEngineContext): ScrollControlle
       }
       const tmp = document.createElement('template');
       tmp.innerHTML = replaceUiEmojis(payload.shell || '');
-      return _finishHydrateSection(
+      return await _finishHydrateSection(
         sec,
         tmp.content,
         payload.blocks || [],
         payload.packs || [],
         opts || { skipAnchor: false },
       );
-    })();
+    } catch (error) {
+      delete sec.dataset['chunkLoading'];
+      sec.removeAttribute('aria-busy');
+      if (opts?.current && !opts.current()) {
+        return false;
+      }
+      const isStaleAsset = Boolean(error && typeof error === 'object' && 'isStaleAsset' in error && error.isStaleAsset);
+      if (isStaleAsset) {
+        if (ctx.virtualizer.triggerStaleAssetReload()) {
+          throw error;
+        }
+      } else if (!force) {
+        const attempt = Number(sec.dataset['chunkRetry'] || '0');
+        const delay =
+          typeof navigator === 'undefined' || navigator.onLine !== false ? computeRetryDelayMs(attempt) : null;
+        if (delay !== null && sec.isConnected && sec.classList.contains('lazy-sec')) {
+          sec.dataset['chunkRetry'] = String(attempt + 1);
+          const prevTimer = state.secRetryTimers.get(sec);
+          if (prevTimer) {
+            clearTimeout(prevTimer);
+          }
+          const tid = window.setTimeout(() => {
+            state.secRetryTimers.delete(sec);
+            if (!sec.isConnected || !sec.classList.contains('lazy-sec') || sec.dataset['chunkLoading'] === '1') {
+              return;
+            }
+            const r = sec.getBoundingClientRect();
+            const vh = window.innerHeight || 900;
+            if ((r.width > 0 || r.height > 0) && r.top < vh + 2600 && r.bottom > -1400) {
+              hydrateSection(sec).catch(() => {});
+            }
+          }, delay);
+          state.secRetryTimers.set(sec, tid);
+          return false;
+        }
+      }
+      let ld = sec.querySelector<HTMLButtonElement>(':scope > .sec-chunk-loading');
+      if (!ld) {
+        ld = document.createElement('button');
+        ld.type = 'button';
+        ld.className = 'sec-chunk-loading is-error';
+        const skel = sec.querySelector(':scope > .sec-skel');
+        if (skel) {
+          sec.insertBefore(ld, skel);
+        } else {
+          sec.append(ld);
+        }
+      }
+      if (isStaleAsset) {
+        ld.textContent = 'Guide updated  -  tap to reload.';
+        ld.onclick = () => {
+          _clearCachedIndexAndReload();
+        };
+      } else {
+        ld.textContent = 'Failed to load section  -  tap to retry.';
+        ld.onclick = () => {
+          ld.remove();
+          delete sec.dataset['chunkRetry'];
+          hydrateSection(sec, { force: true }).catch(() => {});
+        };
+      }
+      throw error;
+    }
   }
   // Reserve the old chapter footprint while resolving a backward jump.
   // Its children can be measured offscreen without moving the outgoing page.
@@ -1322,7 +1319,7 @@ export function createScrollController(ctx: GuideEngineContext): ScrollControlle
       return;
     }
     if (chapter.classList.contains('lazy-sec') && chapter.dataset['chunk']) {
-      void hydrateSection(chapter, { force: true, skipAnchor: true });
+      void hydrateSection(chapter, { force: true, skipAnchor: true }).catch(() => {});
       return;
     }
     const isBattles = Boolean(document.querySelector('#view-guide')?.hasAttribute('data-page-battles'));
