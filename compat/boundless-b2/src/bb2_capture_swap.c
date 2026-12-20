@@ -359,6 +359,11 @@ static GameEventReturnCode capswap_event_callback(GameEvent *event, u32 *state, 
 void *bb2_capswap_create_event(void *gsys, void *game_data)
 {
     GameEvent *ev = GameEvent_Create((GameSystem *)gsys, NULL, capswap_event_callback, sizeof(CapSwapEventWork));
+#if defined(SDK_PORT_3DS)
+    if (ev != NULL) {
+        GameEvent_HoldNormalSpeed(ev);
+    }
+#endif
     CapSwapEventWork *w = (CapSwapEventWork *)GameEvent_GetData(ev);
     MI_CpuFill8(w, 0, sizeof(CapSwapEventWork));
     w->gsys = (GameSystem *)gsys;
@@ -411,6 +416,11 @@ static GameEventReturnCode static_reroll_callback(GameEvent *event, u32 *state, 
         w->dexParam.gameData = gd;
         sCapSwap.promptMode = BB2_PROMPT_STATIC_REROLL;
         GSYS_QueueProcAsEvent(event, OVERLAY_POKEDEX_REGISTRATION, &POKEDEX_REGISTRATION_PROC_FUNCTIONS, &w->dexParam);
+#if defined(SDK_PORT_3DS)
+        if (GSYS_GetNowEvent(w->gsys) != NULL) {
+            GameEvent_HoldNormalSpeed(GSYS_GetNowEvent(w->gsys));
+        }
+#endif
         *state = 2;
         return GAMEEVENT_CONTINUE;
     }

@@ -1,5 +1,5 @@
 diff --git a/include/battle/view/view_core.h b/include/battle/view/view_core.h
-index 45e02d168e..b75ffb7e60 100644
+index 45e02d1..b75ffb7 100644
 --- a/include/battle/view/view_core.h
 +++ b/include/battle/view/view_core.h
 @@ -91,6 +91,9 @@ BattleViewUpperScreen *BattleViewUpperScreen_Create(BattleViewCore *core, Battle
@@ -13,7 +13,7 @@ index 45e02d168e..b75ffb7e60 100644
  BOOL BattleViewUpperScreen_WaitEncounter(BattleViewUpperScreen *upperScreen);
  void BattleViewUpperScreen_PrintMessageAtOnce(BattleViewUpperScreen *upperScreen, const StringBuf *stringBuffer);
 diff --git a/src/battle/ai/ai_trainer_ai.c b/src/battle/ai/ai_trainer_ai.c
-index a67b31e995..0493166bc4 100644
+index a67b31e..0493166 100644
 --- a/src/battle/ai/ai_trainer_ai.c
 +++ b/src/battle/ai/ai_trainer_ai.c
 @@ -1007,7 +1007,13 @@ void CheckMove(VM *vm, TrainerAIContext *work, u32 op) {
@@ -59,7 +59,7 @@ index a67b31e995..0493166bc4 100644
      BOOL end = FALSE;
  
 diff --git a/src/battle/battle_main.c b/src/battle/battle_main.c
-index 376dd6b52d..1b33caf839 100644
+index 376dd6b..b5d608d 100644
 --- a/src/battle/battle_main.c
 +++ b/src/battle/battle_main.c
 @@ -2,6 +2,9 @@
@@ -88,13 +88,75 @@ index 376dd6b52d..1b33caf839 100644
          GFL_HeapDelete(HEAPID_BATTLE);
          BattleOverlay_UnloadDev();
 +#if defined(SDK_PORT_3DS)
-+        NitroPort_SpeedHold(2u, 0);
++        NitroPort_SpeedHold(2u | 8u | 16u | 32u, 0);
 +#endif
          return TRUE;
      }
      return FALSE;
+diff --git a/src/battle/select/select_bag_main.c b/src/battle/select/select_bag_main.c
+index 17966e9..069bfd5 100644
+--- a/src/battle/select/select_bag_main.c
++++ b/src/battle/select/select_bag_main.c
+@@ -88,8 +88,15 @@ static int (*const sBattleBagStateFuncs[])(BattleBagWork *work) = {
+     BattleBagMain_StateStartExit,      BattleBagMain_StateWaitFadeOut,
+ };
+ 
++#if defined(SDK_PORT_3DS)
++#include "nitro_port_options.h"
++#endif
++
+ void BattleBagMain_Start(BattleBagParam *param) {
+     BattleBagWork *work = GFL_HeapAllocate(param->heapId, sizeof(BattleBagWork), TRUE, "b_bag_main.c", 177);
++#if defined(SDK_PORT_3DS)
++    NitroPort_SpeedHold(16u, 1);
++#endif
+     u32 i;
+ 
+     GFL_TCBManagerAddTask(BattleViewEffect_GetTCBManager(), BattleBagMain_Task, work, 100);
+@@ -631,6 +638,9 @@ static BOOL BattleBagMain_Exit(TCB *tcb, BattleBagWork *work) {
+             *work->param->usingKeys = FALSE;
+         }
+     }
++#if defined(SDK_PORT_3DS)
++    NitroPort_SpeedHold(16u, 0);
++#endif
+     work->param->done = TRUE;
+     GFL_TCBRemove(tcb);
+     GFL_HeapFree(work);
+diff --git a/src/battle/select/select_party_list_main.c b/src/battle/select/select_party_list_main.c
+index 0bd9853..4b6e33d 100644
+--- a/src/battle/select/select_party_list_main.c
++++ b/src/battle/select/select_party_list_main.c
+@@ -205,9 +205,17 @@ static int (*const sBattlePartyListStateFunctions[])(BattlePartyListWork *work)
+     BattlePartyListMain_StateWaitFadeOut,
+ };
+ 
++#if defined(SDK_PORT_3DS)
++#include "nitro_port_options.h"
++#endif
++
+ void BattlePartyListMain_Start(BattlePartyListParam *param) {
+     BattlePartyListWork *work;
+ 
++#if defined(SDK_PORT_3DS)
++    NitroPort_SpeedHold(32u, 1);
++#endif
++
+     if (param->partyIndex > 5) {
+         param->partyIndex = 0;
+     }
+@@ -983,6 +991,9 @@ static BOOL BattlePartyListMain_Exit(TCB *tcb, BattlePartyListWork *work) {
+             *work->param->usingKeys = FALSE;
+         }
+     }
++#if defined(SDK_PORT_3DS)
++    NitroPort_SpeedHold(32u, 0);
++#endif
+     work->param->done = TRUE;
+     GFL_TCBRemove(tcb);
+     GFL_HeapFree(work);
 diff --git a/src/battle/view/view_cell_actor.c b/src/battle/view/view_cell_actor.c
-index f69d60f36c..fd1de4fff8 100644
+index f69d60f..fd1de4f 100644
 --- a/src/battle/view/view_cell_actor.c
 +++ b/src/battle/view/view_cell_actor.c
 @@ -19,6 +19,9 @@
@@ -208,7 +270,7 @@ index f69d60f36c..fd1de4fff8 100644
      CellActor_RestartAnim(work->popup[1].actor);
      BattleViewCellActor_PrintPopupMessage(work, number, font);
 diff --git a/src/battle/view/view_gauge.c b/src/battle/view/view_gauge.c
-index 2a7d2ed284..ba8a267263 100644
+index 2a7d2ed..ba8a267 100644
 --- a/src/battle/view/view_gauge.c
 +++ b/src/battle/view/view_gauge.c
 @@ -35,6 +35,9 @@
@@ -240,14 +302,15 @@ index 2a7d2ed284..ba8a267263 100644
      pos.y = y;
      if (gauge->entries[index].nameActor != NULL) {
 diff --git a/src/battle/view/view_input.c b/src/battle/view/view_input.c
-index 56f496fcc6..951e4e6c6d 100644
+index 56f496f..ea28612 100644
 --- a/src/battle/view/view_input.c
 +++ b/src/battle/view/view_input.c
-@@ -48,6 +48,31 @@
+@@ -48,6 +48,43 @@
  #include "system/ui/ui_palette_anim.h"
  #include "system/ui/ui_print_system.h"
  #include "system/ui/ui_word_set.h"
 +#if defined(SDK_PORT_3DS)
++#include "nitro_port_options.h"
 +#include "port_wide_layout.h"
 +
 +/* Command/move grids across the remaster's 320-pixel lower screen: left
@@ -271,22 +334,34 @@ index 56f496fcc6..951e4e6c6d 100644
 +        WIDE_LAYOUT_NONE(WIDE_ENGINE_SUB);
 +    }
 +}
++
++static void BattleViewInput_SetMenuSpeedHold(u32 screen)
++{
++    int hold = (screen == BATTLE_VIEW_INPUT_SCREEN_COMMAND ||
++                screen == BATTLE_VIEW_INPUT_SCREEN_MOVES ||
++                screen == BATTLE_VIEW_INPUT_SCREEN_TARGET ||
++                screen == BATTLE_VIEW_INPUT_SCREEN_YES_NUMBER ||
++                screen == BATTLE_VIEW_INPUT_SCREEN_ROTATION ||
++                screen == BATTLE_VIEW_INPUT_SCREEN_RECORDER_BUTTONS);
++    NitroPort_SpeedHold(8u, hold);
++}
 +#endif
  #include "text/system/battle_view_input.h"
  
  // Slots of the input task registry; when full it replaces its first task.
-@@ -785,6 +810,10 @@ static BattleViewInput *BattleViewInput_Create(GameData *gameData, u32 rule, u32
+@@ -785,6 +822,11 @@ static BattleViewInput *BattleViewInput_Create(GameData *gameData, u32 rule, u32
  
  void BattleViewInput_Delete(BattleViewInput *work) {
      if (work != NULL) {
 +#if defined(SDK_PORT_3DS)
 +        WIDE_LAYOUT_NONE(WIDE_ENGINE_SUB);
++        NitroPort_SpeedHold(8u, 0);
 +        NitroPort_BattleCursorClear();
 +#endif
          BattleViewInput_EndAllTasks(work);
          BattleViewInput_FreeGraphics(work);
          GFL_MessageDataFree(work->messageData);
-@@ -797,9 +826,14 @@ void BattleViewInput_Delete(BattleViewInput *work) {
+@@ -797,9 +839,14 @@ void BattleViewInput_Delete(BattleViewInput *work) {
      }
  }
  
@@ -301,7 +376,7 @@ index 56f496fcc6..951e4e6c6d 100644
  }
  
  static void BattleViewInput_CoreTask(TCB *tcb, void *data) {
-@@ -808,6 +842,9 @@ static void BattleViewInput_CoreTask(TCB *tcb, void *data) {
+@@ -808,6 +855,9 @@ static void BattleViewInput_CoreTask(TCB *tcb, void *data) {
      GFL_TCBManagerUpdate(work->tcbManager);
      InfoWindow_Update();
      BattleViewInput_UpdateTypePaletteAnim(work);
@@ -311,7 +386,7 @@ index 56f496fcc6..951e4e6c6d 100644
  }
  
  static void BattleViewInput_InitGraphics(BattleViewInput *work) {
-@@ -850,6 +887,9 @@ static void BattleViewInput_InitGraphics(BattleViewInput *work) {
+@@ -850,6 +900,9 @@ static void BattleViewInput_InitGraphics(BattleViewInput *work) {
  static void BattleViewInput_FreeGraphics(BattleViewInput *work) {
      int i;
  
@@ -321,17 +396,18 @@ index 56f496fcc6..951e4e6c6d 100644
      BattleViewInput_DeleteMoveTypeIcons(work);
      BattleViewInput_DeletePokemonListIcons(work);
      BattleViewInput_DeleteCursorActors(work);
-@@ -1011,6 +1051,9 @@ void BattleViewInput_SetScreen(BattleViewInput *work, u32 screen, void *param) {
+@@ -1011,6 +1064,10 @@ void BattleViewInput_SetScreen(BattleViewInput *work, u32 screen, void *param) {
      BattleViewInput_ClearScreen(work);
      work->fingerSequence = INPUT_FINGER_DEMO_START;
      work->canCancel = TRUE;
 +#if defined(SDK_PORT_3DS)
 +    BattleViewInput_SetWideLayout(screen);
++    BattleViewInput_SetMenuSpeedHold(screen);
 +#endif
  
      switch (screen) {
      case BATTLE_VIEW_INPUT_SCREEN_STANDBY: {
-@@ -1052,6 +1095,9 @@ void BattleViewInput_SetScreen(BattleViewInput *work, u32 screen, void *param) {
+@@ -1052,6 +1109,9 @@ void BattleViewInput_SetScreen(BattleViewInput *work, u32 screen, void *param) {
                  work->previousCursor = INPUT_CURSOR_UNSET;
                  work->cursorRefresh = TRUE;
                  CellActorUnit_SetActive(work->cursorUnit, FALSE);
@@ -341,7 +417,7 @@ index 56f496fcc6..951e4e6c6d 100644
              }
          }
          break;
-@@ -3211,6 +3257,78 @@ static void BattleViewInput_DeletePokemonListIcons(BattleViewInput *work) {
+@@ -3211,6 +3271,78 @@ static void BattleViewInput_DeletePokemonListIcons(BattleViewInput *work) {
      }
  }
  
@@ -420,7 +496,7 @@ index 56f496fcc6..951e4e6c6d 100644
  // Creates the six hidden cursor actors
  static void BattleViewInput_CreateCursorActors(BattleViewInput *work) {
      const u32 sequences[6] = { 0, 2, 1, 3, 1, 3 };
-@@ -3223,12 +3341,25 @@ static void BattleViewInput_CreateCursorActors(BattleViewInput *work) {
+@@ -3223,12 +3355,25 @@ static void BattleViewInput_CreateCursorActors(BattleViewInput *work) {
          CellActor_SetSequence(work->cursorActors[i].actor, sequences[i]);
          CellActor_SetVisible(work->cursorActors[i].actor, FALSE);
      }
@@ -446,7 +522,7 @@ index 56f496fcc6..951e4e6c6d 100644
      for (i = 0; i < 6; i++) {
          if (work->cursorActors[i].actor != NULL) {
              CellActor_Delete(work->cursorActors[i].actor);
-@@ -3332,6 +3463,9 @@ static s32 BattleViewInput_KeyInput(BattleViewInput *work, const BattleViewInput
+@@ -3332,6 +3477,9 @@ static s32 BattleViewInput_KeyInput(BattleViewInput *work, const BattleViewInput
          BattleViewInput_RestoreKeyCursor(work);
          BattleViewInput_UpdateKeyCursorActors(work, set->rects, stops);
          CellActorUnit_SetActive(work->cursorUnit, TRUE);
@@ -456,7 +532,7 @@ index 56f496fcc6..951e4e6c6d 100644
      }
      if (result != -1) {
          *work->keyCursorFlag = 0;
-@@ -3453,6 +3587,9 @@ static s32 BattleViewInput_KeyInput(BattleViewInput *work, const BattleViewInput
+@@ -3453,6 +3601,9 @@ static s32 BattleViewInput_KeyInput(BattleViewInput *work, const BattleViewInput
          work->previousCursor = INPUT_CURSOR_UNSET;
          work->cursorRefresh = 1;
          CellActorUnit_SetActive(work->cursorUnit, FALSE);
@@ -466,7 +542,7 @@ index 56f496fcc6..951e4e6c6d 100644
      }
      return result;
  }
-@@ -3481,6 +3618,11 @@ static void BattleViewInput_UpdateKeyCursorActors(BattleViewInput *work, const T
+@@ -3481,6 +3632,11 @@ static void BattleViewInput_UpdateKeyCursorActors(BattleViewInput *work, const T
                                                    const BattleViewInputKeyStop *stops) {
      CellActorPosition pos;
      int i;
@@ -478,7 +554,7 @@ index 56f496fcc6..951e4e6c6d 100644
  
      for (i = 0; i < 6; i++) {
          s8 corner = stops[work->cursor].corners[i];
-@@ -3514,12 +3656,30 @@ static void BattleViewInput_UpdateKeyCursorActors(BattleViewInput *work, const T
+@@ -3514,12 +3670,30 @@ static void BattleViewInput_UpdateKeyCursorActors(BattleViewInput *work, const T
                  pos.y = rect->bottom;
                  break;
              }
@@ -511,7 +587,7 @@ index 56f496fcc6..951e4e6c6d 100644
  
  // Starts the flash of a pressed button and locks the input until it ends. Returns -1, or index when there are no
 diff --git a/src/battle/view/view_upper_screen.c b/src/battle/view/view_upper_screen.c
-index 7de189f26b..c5897350d0 100644
+index 7de189f..c589735 100644
 --- a/src/battle/view/view_upper_screen.c
 +++ b/src/battle/view/view_upper_screen.c
 @@ -35,6 +35,52 @@
@@ -694,7 +770,7 @@ index 7de189f26b..c5897350d0 100644
      BmpWindow_FlushChar(upperScreen->messageWindow);
  }
 diff --git a/src/move_effect/move_effect_battle_view_effect_vm.c b/src/move_effect/move_effect_battle_view_effect_vm.c
-index 530321d265..6dadc71a0d 100644
+index 530321d..6dadc71 100644
 --- a/src/move_effect/move_effect_battle_view_effect_vm.c
 +++ b/src/move_effect/move_effect_battle_view_effect_vm.c
 @@ -1948,13 +1948,165 @@ static BOOL BattleViewEffectVM_CommandDeleteMultiCellSprite(VM *vm, void *env) {
