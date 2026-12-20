@@ -1,5 +1,6 @@
 #include "bb2_collection.h"
 #include "bb2_battle.h"
+#include "bb2_cascade.h"
 #include "bb2_compat.h"
 #include "bb2_ext_save.h"
 #include "bb2_nuzlocke.h"
@@ -7,12 +8,16 @@
 #include "bb2_pml.h"
 
 #include "types.h"
+#include "battle/battle_main.h"
+#include "constants/arc.h"
 #include "constants/items.h"
 #include "field/effect/effect.h"
 #include "field/encounter/encounter.h"
 #include "field/map/map.h"
+#include "gfl/archive/archive_arc_tool.h"
 #include "gfl/gfl_random.h"
 #include "pml/pml_pokemon_party.h"
+#include "system/battle/battle_setup.h"
 #include "system/game/game_config.h"
 #include "system/game/game_data.h"
 #include "system/game/game_system.h"
@@ -30,15 +35,32 @@
  * Save-compatible Options Storage (Config::padding2 & Config[0] bit 15)
  * ============================================================================ */
 
+static uint16_t bb2_col_default_options(void)
+{
+    /* Local 3D battle backgrounds (a/1/5/1[0] >= 84*44 B) default 3D BACKDROPS ON (0x1700);
+     * public Definitive 3D backgrounds (a/1/5/1 count >= 5, [0] = 22*44 B) default OFF (0x1F00). */
+    static int8_t sLocal3dDefaultOn = 0; /* 0=unprobed, -1=off(Definitive/no3d), 1=on(local) */
+    if (sLocal3dDefaultOn == 0) {
+        uint32_t len0 = GFL_ArcSystemGetDataLength(ARCID_BATTLE_BG_DATA, 0);
+        if (len0 > 0u) {
+            sLocal3dDefaultOn = (len0 >= 84u * 44u) ? 1 : -1;
+        }
+    }
+    if (sLocal3dDefaultOn > 0) {
+        return (uint16_t)(BB2_COL_OPT_BATTLE_INFO | BB2_COL_OPT_HARDLOCKED_MASK); /* 0x1700 (3D ON) */
+    }
+    return (uint16_t)BB2_COL_OPT_DEFAULT;
+}
+
 uint16_t bb2_col_get_options_from_cfg(const void *config_ptr)
 {
     const Config *cfg = (const Config *)config_ptr;
     if (cfg == NULL) {
-        return BB2_COL_OPT_DEFAULT;
+        return bb2_col_default_options();
     }
     uint16_t raw = cfg->padding2;
     if ((raw & 0x7u) != 1u) {
-        return BB2_COL_OPT_DEFAULT;
+        return bb2_col_default_options();
     }
     /* Mask off bits 6..9 (repurposed for DS COLOR THEME) and hard-lock
      * SHINY SPARKLE (8), DEXNAV ORAS (9), and SHINY ODDS (10) ON. */
@@ -138,7 +160,7 @@ void bb2_col_set_color_theme_to_cfg(void *config_ptr, int theme)
     uint16_t prev = cfg->padding2;
     uint16_t base = ((prev & 0x7u) == 1u)
                         ? (uint16_t)((uint32_t)prev >> 3)
-                        : (uint16_t)BB2_COL_OPT_DEFAULT;
+                        : bb2_col_default_options();
     uint16_t color_bits = (uint16_t)((((uint32_t)theme ^ 0xCu) & 0xFu) << 6);
     uint16_t stored = (uint16_t)((base & ~BB2_COL_OPT_COLOR_THEME_MSK) | color_bits | BB2_COL_OPT_SHINY_ODDS);
     cfg->padding2 = (uint16_t)((stored << 3) | 1u);
@@ -212,11 +234,11 @@ uint16_t bb2_col_get_options(void)
 {
     SaveControl *sc = SaveControl_GetInstance();
     if (sc == NULL) {
-        return BB2_COL_OPT_DEFAULT;
+        return bb2_col_default_options();
     }
     TrainerDataSave *td = getTrainerDataBlkAddress(sc);
     if (td == NULL) {
-        return BB2_COL_OPT_DEFAULT;
+        return bb2_col_default_options();
     }
     return bb2_col_get_options_from_cfg(&td->config);
 }
@@ -639,4 +661,126 @@ void bb2_shiny_sparkle_apply_wild_lock(uint32_t encounter_mode, uint16_t species
         *io_shiny_lock = sSparkle.phenom_shiny ? 2u : 1u;
         sSparkle.phenom_valid = false;
     }
+}
+
+/* ============================================================================
+ * Definitive Edition 3D Animated Battle Backgrounds Runtime Hooks
+ * Lives here (not bb2_cascade.c) so local overrides of bb2_cascade.c link cleanly
+ * and automatically bypass Definitive's table when a/1/5/1 has < 5 subfiles.
+ * ============================================================================ */
+
+static inline u16 def_bg_rd16(const u8 *p)
+{
+    return (u16)p[0] | (u16)((u16)p[1] << 8);
+}
+
+static bool bb2_def_3d_bg_present(void)
+{
+    static int8_t sDef3dPresent = 0; /* 0=unprobed, -1=absent(local/no3d), 1=present(Definitive) */
+    if (sDef3dPresent == 0) {
+        uint32_t count = GFL_ArcSystemGetDataMax(ARCID_BATTLE_BG_DATA);
+        if (count > 0u) {
+            sDef3dPresent = (count >= 5u) ? 1 : -1;
+        }
+    }
+    return sDef3dPresent > 0;
+}
+
+u32 bb2_cascade_battle_bg_table_id(void)
+{
+    if (!bb2_def_3d_bg_present()) {
+        return 0u;
+    }
+    return bb2_col_is_3d_backdrops_enabled() ? 3u : 4u;
+}
+
+void bb2_cascade_resolve_def_3d_bg(const void *bgTableBytes, u32 tableSize,
+                                   BattleMainModule *mainModule, u32 battleStyle, u32 battleType,
+                                   u32 bgType, u32 terrain, u16 zoneId, u8 envSeason, u16 studioMode,
+                                   u8 *ioFieldId, u8 *ioFieldSeason, u8 *ioStageId)
+{
+    if (!bb2_def_3d_bg_present() || bgTableBytes == NULL || tableSize < 970u ||
+        ioFieldId == NULL || ioFieldSeason == NULL || ioStageId == NULL) {
+        return;
+    }
+
+    u8 fieldId = *ioFieldId;
+    u8 fieldSeason = *ioFieldSeason;
+    u8 stageId = *ioStageId;
+
+    /* Definitive special-zone defaults (OV 168 @ 0x021DF03E..0x021DF066) */
+    s32 z = (s32)zoneId - 0xFF;
+    if (fieldId == 0u && z == 0x52) {
+        fieldId = 0x31u;
+        fieldSeason = envSeason;
+    } else if (fieldId == 1u && z == 0xBF) {
+        fieldId = 0x30u;
+    } else if (fieldId == 2u && (z == -2 || z == 10)) {
+        fieldId = 0x34u;
+    }
+
+    u8 defFieldId = fieldId;
+    u8 defFieldSeason = fieldSeason;
+    u8 defStageId = stageId;
+
+    /* Per-zone 3D BG lookup table at offset 968 (0x3C8) in a/1/5/1[3] (numZones=0 in [4]) */
+    if (battleType <= 1u && studioMode == 0u && mainModule != NULL &&
+        (terrain <= 0x0Eu || terrain == 0x11u)) {
+        const u8 *ztbl = (const u8 *)bgTableBytes + 968u;
+        u32 ztblLen = tableSize - 968u;
+        u16 numZones = def_bg_rd16(ztbl);
+        if (zoneId < numZones && (u32)(2u + (u32)zoneId * 2u + 2u) <= ztblLen) {
+            u16 rel = def_bg_rd16(ztbl + 2u + (u32)zoneId * 2u);
+            if (rel != 0u && (u32)rel + 6u <= ztblLen) {
+                const u8 *rec = ztbl + rel;
+                if (rec[0] == (u8)bgType) {
+                    u8 key = (u8)terrain;
+                    if (battleType == 0u) {
+                        if (key == 5u && BattleSetup_IsBattleType(mainModule, 0x20u)) {
+                            key = 0x14u;
+                        }
+                    } else if (rec[1] != 0u && zoneId == 0x01ABu && battleStyle == 0u) {
+                        u8 opp = GetPlayerOpponentClientID(mainModule, 0);
+                        u32 tclass = GetClientTrainerClass(mainModule, opp);
+                        if (tclass >= 0xA1u && tclass <= 0xA3u) {
+                            key = 0x15u;
+                        }
+                    }
+                    const u8 *p = rec + 2u;
+                    const u8 *end = ztbl + ztblLen;
+                    while (p + 4u <= end) {
+                        if (p[0] == key || p[0] == 0xFFu) {
+                            break;
+                        }
+                        p += 4u;
+                    }
+                    if (p + 4u <= end && p[2] != 0xFFu) {
+                        fieldId = p[1];
+                        u8 s = p[3];
+                        if (s != 0xFFu && !(s == 0x24u && battleStyle == 2u && battleType == 1u)) {
+                            stageId = s;
+                        } else {
+                            stageId = defStageId;
+                        }
+                        u8 m = p[2];
+                        if (m < 8u) {
+                            fieldSeason = m;
+                        } else if (m == 0x10u) {
+                            fieldSeason = defFieldSeason;
+                        } else {
+                            fieldSeason = (u8)((m - 8u) + envSeason);
+                        }
+                        *ioFieldId = fieldId;
+                        *ioFieldSeason = fieldSeason;
+                        *ioStageId = stageId;
+                        return;
+                    }
+                }
+            }
+        }
+    }
+
+    *ioFieldId = defFieldId;
+    *ioFieldSeason = defFieldSeason;
+    *ioStageId = defStageId;
 }

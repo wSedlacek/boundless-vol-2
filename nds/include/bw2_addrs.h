@@ -5,7 +5,7 @@
 
 // ============================================================================
 // Single Verified Source of Truth for Pokémon Black 2 (USA, Europe) /
-// Boundless Black 2 v1.1.0 + Boundless Collection r29.1 Addresses & Config Bits
+// Boundless Black 2 v1.1.0 + Boundless Collection r30 Addresses & Config Bits
 //
 // All Thumb function addresses include LSB = 1 for BLX interworking.
 // ARM-mode NitroSDK helpers (DC_FlushRange, IC_InvalidateRange) keep LSB = 0.
@@ -132,6 +132,8 @@ typedef void      (*fn_void_u32_ptr_u32)(uint32_t, void*, uint32_t);
 #define B2_Field_CanOpenMenu            ((fn_u32_void)0x02027ACDu)
 #define B2_CheckOverridenTrainerBattleBG ((fn_u32_2u32)0x020307FDu)
 
+typedef void*     (*fn_gfl_heap_alloc)(uint32_t, uint32_t, uint32_t, const char*, uint32_t);
+#define B2_GFL_HeapAllocate             ((fn_gfl_heap_alloc)0x0203A1FDu)
 #define B2_GFL_HeapFree                 ((fn_void_ptr)0x0203A24Du)
 #define B2_GCTX_HIDGetPressedKeys       ((fn_u32_void)0x0203DEFDu)
 #define B2_GCTX_HIDGetHeldKeys          ((fn_u32_void)0x0203DF21u)
@@ -155,21 +157,21 @@ typedef void      (*fn_void_u32_ptr_u32)(uint32_t, void*, uint32_t);
 #define B2_IC_InvalidateRange           ((fn_void_ptr_u32)0x0207B0E8u)
 
 // ============================================================================
-// Boundless Black 2 v1.1.0 AL[4] & Collection r29.1 AL[6] Addresses
+// Boundless Black 2 v1.1.0 AL[4] & Collection r30 AL[6] Addresses
 // ============================================================================
 
 #define B2_GetActiveLevelCap            ((fn_u32_void)0x02215715u)
 #define B2_Collection_GetOptionFlags    ((fn_u32_void)0x02232089u)
-#define B2_Collection_SetOptionFlags    ((fn_void_u32)0x022320ADu)
-#define B2_Collection_GetOptionStr      ((fn_u32_u32)0x022320C9u)
+#define B2_Collection_SetOptionFlags    ((fn_void_u32)0x022320A9u)
+#define B2_Collection_GetOptionStr      ((fn_u32_u32)0x022320C1u)
 
-// Collection r29.1 Battle Info BSS (0x02236358 = ViewCore*, 0x0223635C..0x022364F8 = freed 0x19C B slot)
-#define B2_COL_VIEW_CORE_PTR            ((void* volatile*)0x02236358u)
-#define B2_COL_BATTLE_INFO_BSS          0x0223635Cu
+// Collection r30 Battle Info BSS (0x02236440 = ViewCore*, 0x02236444..0x022365E0 = freed 0x19C B slot)
+#define B2_COL_VIEW_CORE_PTR            ((void* volatile*)0x02236440u)
+#define B2_COL_BATTLE_INFO_BSS          0x02236444u
 
-// Relocated Overworld Encounters layout inside Autoload[7] (matching tools/build_patch.py)
-#define BB2_OW_AL6_BASE                 0x0223F780u
-#define BB2_OW_BSS_BASE                 0x02240B80u
+// Relocated Overworld Encounters layout inside Autoload[7] (matching tools/nds/build_patch.py)
+#define BB2_OW_AL6_BASE                 0x0223F880u
+#define BB2_OW_BSS_BASE                 0x02240C80u
 #define BB2_OW_BSS_SIZE                 0x00000D40u
 
 // ============================================================================

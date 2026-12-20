@@ -479,19 +479,24 @@ void c_hook_battle_info_gauge_update(void* gauge) {
                 slotPal[5] = kTypeTriplets[t1][2];
                 palDirty = 1;
 
-                uint8_t tileBuf[256];
-                build_slash_type_icon_tiles(tileBuf, curT0, curT1, colorBase);
+                // Allocate in Main RAM (not ARM9 DTCM stack) because B2_CLACT_WriteCharData
+                // uploads tiles via GX_LoadOBJ (DMA3), which cannot read from DTCM.
+                uint8_t* tileBuf = (uint8_t*)B2_GFL_HeapAllocate(heapId | 0x8000u, 256u, 0u, "ti", 1u);
+                if (tileBuf != (uint8_t*)0) {
+                    build_slash_type_icon_tiles(tileBuf, curT0, curT1, colorBase);
 
-                uint32_t ch = B2_CLACT_AllocChars(256u, 0u, heapId);
-                B2_CLACT_WriteCharData(ch, tileBuf, 256u, 0u, 0u);
-                s->char_res[vp] = ch;
+                    uint32_t ch = B2_CLACT_AllocChars(256u, 0u, heapId);
+                    B2_CLACT_WriteCharData(ch, tileBuf, 256u, 0u, 0u);
+                    B2_GFL_HeapFree(tileBuf);
+                    s->char_res[vp] = ch;
 
-                CellActorSetup setup = { 0, 0, 0u, 0u, 1u };
-                void* actor = B2_CLACT_ActorCreate(
-                    s->unit, ch, s->pltt_res, s->cell_anim_res, &setup, 0u, heapId);
-                s->actors[vp] = actor;
-                if (actor != (void*)0) {
-                    B2_CLACT_SetPalette(actor, (uint32_t)palIdx, 1u);
+                    CellActorSetup setup = { 0, 0, 0u, 0u, 1u };
+                    void* actor = B2_CLACT_ActorCreate(
+                        s->unit, ch, s->pltt_res, s->cell_anim_res, &setup, 0u, heapId);
+                    s->actors[vp] = actor;
+                    if (actor != (void*)0) {
+                        B2_CLACT_SetPalette(actor, (uint32_t)palIdx, 1u);
+                    }
                 }
             }
         }
@@ -999,7 +1004,7 @@ typedef void     (*fn_ov286_draw_qty)(void*, uint32_t, uint32_t, uint32_t, uint3
 #define B2_OV286_DrawItemQty_Orig     ((fn_ov286_draw_qty)0x021F470Du)
 
 typedef uint64_t (*fn_col_lmul)(uint64_t, uint64_t);
-#define B2_COL_LMUL                   ((fn_col_lmul)0x02234981u)
+#define B2_COL_LMUL                   ((fn_col_lmul)0x02234681u)
 
 // Exact ((uint64_t)a * b + roundAdd) >> shift reusing Collection r29.1's __aeabi_lmul (zero libgcc!)
 __attribute__((noinline))
@@ -1245,8 +1250,8 @@ typedef const uint16_t* (*fn_qt_strbuf_ptr)(void*);
 #define QT_OV167_CloseRootMenu        ((fn_void_ptr)0x021CF029u)
 #define QT_OV167_CheckRootMenuResult  ((fn_u32_ptr)0x021CF031u)
 #define QT_OV167_CommitBagItem        ((fn_void_ptr)0x021CF915u)
-#define QT_Col_StartRootMenu          ((fn_qt_start_root)0x0223374Du)
-#define QT_Col_Nuzlocke_CatchBlocked  ((fn_u32_ptr_u32)0x022344BDu)
+#define QT_Col_StartRootMenu          ((fn_qt_start_root)0x02233605u)
+#define QT_Col_Nuzlocke_CatchBlocked  ((fn_u32_ptr_u32)0x0223420Du)
 
 // BB2_WORK_LAST_POKEBALL (0x5016u) defined in bw2_addrs.h
 #define QT_STRIP_X0                   9u   /* px 72..199 (16 tiles = 128px centered between clock & battery) */

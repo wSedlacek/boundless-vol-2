@@ -1,5 +1,5 @@
 {
-  "commit": "1e285ca10a81d74bcd520bf4caa7ab6b0eb7c3c7",
+  "commit": "214e0f2c6946475c0e2c2f79c186d38c83b0fa8f",
   "excluded": {
     "port/nitro/include/nitro_port_lowermenu.h": "Interface for the excluded bottom-screen replacement UI.",
     "port/nitro/include/port_cheats.h": "Gameplay cheat menu and Following Pokemon interface excluded by engine-focused vision.",
@@ -2393,11 +2393,11 @@
       "source": "port/nitro/include/nitro/types.h"
     },
     {
-      "blob": "dbb6bb648b29537eeac54357d1bb2c3c790dc9ad",
-      "bytes": 19132,
+      "blob": "2a7c1aa11fd800b9b6f69d3c1c9dc78429492cbc",
+      "bytes": 19489,
       "destination": "3ds_port/nitro/include/nitro_port.h",
       "mode": "100644",
-      "sha256": "d795441fb0b8a90189e47b856946d92f2b8ea847e3c20818357a6cac59d8aacc",
+      "sha256": "c441c6196e546009b5b31ebf44cfde64a807722b40dff5f1544991004c6da147",
       "source": "port/nitro/include/nitro_port.h"
     },
     {
@@ -2465,19 +2465,19 @@
       "source": "port/nitro/include/nitro_port_shadow.h"
     },
     {
-      "blob": "ad9bfa81082244d86f0417a980da0d188fc3f042",
-      "bytes": 651,
+      "blob": "c884e96d2b1819be1a1dc0f3356009d9b5eb0ba0",
+      "bytes": 691,
       "destination": "3ds_port/nitro/include/nitro_port_snd.h",
       "mode": "100644",
-      "sha256": "e5ca807892d8011c19269515a1bcc9bda2c8a494b93fe821fa7e2c4656feff5a",
+      "sha256": "ed4d912a16ba910b786b00da98b72f3fd2019d5feeb0c5948890e51d70109f77",
       "source": "port/nitro/include/nitro_port_snd.h"
     },
     {
-      "blob": "bf72207f4891826e3da409a6452e37a4730d0042",
-      "bytes": 2729,
+      "blob": "107b55621abca92402b9f8b78e81ed09c8635ec8",
+      "bytes": 3051,
       "destination": "3ds_port/nitro/include/nitro_port_sound_chip.h",
       "mode": "100644",
-      "sha256": "d7eef6c370feb05e76024c22b941c5570acd6eae0cd5011333d101c1cb46488f",
+      "sha256": "6c19d375dc2ee7ce9d88a4e196f1023ad62ba761ee124e7019beff61605d944b",
       "source": "port/nitro/include/nitro_port_sound_chip.h"
     },
     {
@@ -2809,19 +2809,19 @@
       "source": "port/nitro/src/port_shadow.c"
     },
     {
-      "blob": "cf75aba654ecc94592e185ed5559d3485a994cc8",
-      "bytes": 15681,
+      "blob": "003de749e0eaf4b769b64fce81c9e37edf146c78",
+      "bytes": 18173,
       "destination": "3ds_port/nitro/src/port_snd.c",
       "mode": "100644",
-      "sha256": "5dad80a17d53c04526ca687186ef4924ef5ae1eddfe29b05e48b840b88514f58",
+      "sha256": "a00615be97c4debde9ab52dcc51f7f630a45942cdad7c3522bbfbfbc4936b007",
       "source": "port/nitro/src/port_snd.c"
     },
     {
-      "blob": "aad0502af591a9b15ec2ba77d04394bf468e2f67",
-      "bytes": 43272,
+      "blob": "f028c009aa72c9c2a47839d2af3c709081727b2c",
+      "bytes": 43439,
       "destination": "3ds_port/nitro/src/port_sound_chip.c",
       "mode": "100644",
-      "sha256": "7bc0e5ca677d70983e51f5a6c16f69ff1590be97ad1a29a4f1ed248a4d6dc10f",
+      "sha256": "bdf9a573f9edc91d39cad863e78f798b9a1d525a9fbdbfbda74f5f8fe9fe72f9",
       "source": "port/nitro/src/port_sound_chip.c"
     },
     {

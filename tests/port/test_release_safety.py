@@ -176,6 +176,11 @@ class ReleaseSafetyTests(unittest.TestCase):
         with self.assertRaisesRegex(RuntimeError, 'a/1/5/1\\[0\\] is 3696 bytes'):
             release_cia._assert_native_battle_bg_narcs(native_bg, cascade_tbl, 'local3d.nds')
 
+        # Public Definitive Edition 3D backgrounds (2221 files, 5-file a/1/5/1, 968-byte [0]) are allowed.
+        definitive_bg = make_narc([8] * 2221)
+        definitive_tbl = make_narc([22 * 44, 16, 16, 7108, 970])
+        release_cia._assert_native_battle_bg_narcs(definitive_bg, definitive_tbl, 'definitive.nds')
+
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             rep_path = root / 'report.json'

@@ -17,7 +17,7 @@ index 0cc41fd..cfa02b5 100644
  #   gnu89 inline rules match how the SDK's .c files use `inline`.
  #   No strict aliasing: the SDK reinterprets memory through casts on purpose.
 diff --git a/port/game/Makefile b/port/game/Makefile
-index 8aa2c4c..eb66876 100644
+index efdadb5..55ac1ba 100644
 --- a/port/game/Makefile
 +++ b/port/game/Makefile
 @@ -56,7 +56,7 @@ $(OUT)/obj/%.o: $(ROOT)/%.c | $(OVERLAY_MK)
@@ -33,12 +33,12 @@ index 8aa2c4c..eb66876 100644
  
  APP_OBJS := $(OUT)/app/main_3ds.o $(OUT)/app/start.o $(OUT)/app/port_compose.o \
              $(OUT)/app/port_gx3d_pica.o $(OUT)/app/port_pica_abi.o $(OUT)/app/gx3d_passthrough_shbin.o \
--            $(OUT)/app/port_osd.o $(OUT)/app/port_lowermenu.o $(OUT)/app/port_rompick.o
-+            $(OUT)/app/port_osd.o $(OUT)/app/port_rompick.o
+-            $(OUT)/app/port_osd.o $(OUT)/app/port_lowermenu.o $(OUT)/app/port_rompick.o \
++            $(OUT)/app/port_osd.o $(OUT)/app/port_rompick.o \
+             $(OUT)/app/port_sound_dsp.o
  PROGRAM_ELF := $(OUT)/Black-And-White-2-3DS.elf
  PROGRAM_3DSX := $(OUT)/Black-And-White-2-3DS.3dsx
- # The Homebrew Launcher's entry: the title, a line about it and the icon
-@@ -171,12 +171,6 @@ $(OUT)/app/port_osd.o: $(PORT)/game/app/port_osd.c $(PORT)/game/app/port_osd.h
+@@ -178,12 +178,6 @@ $(OUT)/app/port_osd.o: $(PORT)/game/app/port_osd.c $(PORT)/game/app/port_osd.h
  	@echo "  CC  port_osd.c"
  	@$(CC) $(PORT_CFLAGS) $(PORT_OWN_CFLAGS) -I$(PORT)/game/app -MMD -MP -c $< -o $@
  
@@ -51,7 +51,7 @@ index 8aa2c4c..eb66876 100644
  # The player's game file: the file browser and the ROM's checks (libctru).
  $(OUT)/app/port_rompick.o: $(PORT)/game/app/port_rompick.c $(PORT)/game/app/port_rompick.h $(PORT)/game/app/port_osd.h
  	@mkdir -p $(dir $@)
-@@ -196,7 +190,7 @@ $(OUT)/app/port_gx3d_pica.o: $(PORT)/game/app/port_gx3d_pica.c $(PORT)/game/app/
+@@ -203,7 +197,7 @@ $(OUT)/app/port_gx3d_pica.o: $(PORT)/game/app/port_gx3d_pica.c $(PORT)/game/app/
  $(OUT)/app/port_pica_abi.o: $(PORT)/game/app/port_pica_abi.c $(PORT)/game/app/port_pica.h
  	@mkdir -p $(dir $@)
  	@echo "  CC  port_pica_abi.c"
@@ -60,7 +60,7 @@ index 8aa2c4c..eb66876 100644
  
  # The PICA200 vertex program, assembled into one blob and linked as data
  # (the generated symbol is gx3d_passthrough_shbin, consumed by
-@@ -220,12 +214,12 @@ $(OUT)/app/debug/%.o: $(PORT)/game/app/debug/%.c $(PORT)/game/app/debug/debug_in
+@@ -227,12 +221,12 @@ $(OUT)/app/debug/%.o: $(PORT)/game/app/debug/%.c $(PORT)/game/app/debug/debug_in
  
  $(PROGRAM_ELF): $(APP_OBJS) $(DEBUG_OBJS) $(LIB) $(LIBRARIES)
  	@echo "  LD  $(notdir $@)"
@@ -75,7 +75,7 @@ index 8aa2c4c..eb66876 100644
  
  $(PROGRAM_SMDH): $(APP_ICON)
  	@echo "  SMDH $(notdir $@)"
-@@ -244,3 +238,57 @@ endif
+@@ -251,3 +245,57 @@ endif
  
  clean:
  	rm -rf $(OUT)

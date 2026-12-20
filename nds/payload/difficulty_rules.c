@@ -281,14 +281,22 @@ void c_hook_trainer_party_difficulty(uint32_t trainerId, void* pokeParty, uint32
     }
 }
 
+// Default Collection option flags for uninitialized saves:
+// - 0x1F00 (bit 11 = 1 -> 3D BACKDROPS OFF by default) for Definitive 3D backgrounds.
+// - Patched to 0x1700 (bit 11 = 0 -> 3D BACKDROPS ON by default) when BOUNDLESS_LOCAL_EXTENSION
+//   overrides the 3D backgrounds.
+__attribute__((used))
+const uint32_t BB2_DEFAULT_OPT_FLAGS = 0x1F00u;
+
 // Replaces Collection AL[6] @ 0x02232088 (Collection_GetOptionFlags):
-// - Uninitialized saves default to 0x1700 (BATTLE INFO ON + SHINY SPARKLE, DEXNAV SHINY & SHINY ODDS hard-locked ON).
+// - Uninitialized saves default to BB2_DEFAULT_OPT_FLAGS (BATTLE INFO + SHINY SPARKLE/DEXNAV/ODDS ON;
+//   bit 11 controls 3D BACKDROPS default: 1 = OFF for Definitive, 0 = ON for local override).
 // - Initialized saves mask off bits 6..9 (COLOR THEME storage) and always force bits 8, 9 & 10 ON.
 // - Bit 4 (Collection fast overworld) is always cleared. FAST BATTLES is bit 5 only.
 __attribute__((used))
 uint32_t c_hook_collection_get_option_flags(void) {
     uint16_t* cfg = bb2_get_config_ptr();
-    uint32_t flags = 0x1700u;
+    uint32_t flags = *(const volatile uint32_t*)&BB2_DEFAULT_OPT_FLAGS;
     if (cfg) {
         uint16_t raw = cfg[1];
         if ((raw & 7u) == 1u) {
@@ -296,4 +304,18 @@ uint32_t c_hook_collection_get_option_flags(void) {
         }
     }
     return flags;
+}
+
+typedef void* (*fn_arc_load_data_3)(uint32_t arc_id, uint32_t file_id, uint32_t heap_id);
+#define B2_ArcTool_LoadData_3 ((fn_arc_load_data_3)0x0204A935u)
+
+// Hooks Definitive Edition's OV 168 @ 0x021DEEE8 (a/1/5/1 table load in BattleViewEffect_Init):
+// selects a/1/5/1[3] when the unified 3D BACKDROPS option (bit 11 inverted) is ON,
+// or a/1/5/1[4] (classic 2D backgrounds) when OFF.
+__attribute__((used))
+void* c_hook_def_3d_bg_arc_load(uint32_t arc_id, uint32_t file_id, uint32_t heap_id) {
+    (void)file_id;
+    uint32_t flags = c_hook_collection_get_option_flags();
+    uint32_t target = (flags & (1u << 11)) ? 4u : 3u;
+    return B2_ArcTool_LoadData_3(arc_id, target, heap_id);
 }

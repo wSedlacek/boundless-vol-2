@@ -1,5 +1,5 @@
 diff --git a/port/game/app/main_3ds.c b/port/game/app/main_3ds.c
-index 4e870c2..76c5685 100644
+index 2f98598..bb2a825 100644
 --- a/port/game/app/main_3ds.c
 +++ b/port/game/app/main_3ds.c
 @@ -26,6 +26,7 @@
@@ -10,8 +10,8 @@ index 4e870c2..76c5685 100644
  #include <string.h>
  #include <sys/stat.h>
  #include <unistd.h>
-@@ -39,14 +40,18 @@
- #include "port_compose.h"
+@@ -40,14 +41,18 @@
+ #include "port_sound_dsp.h"
  #include "port_pica.h"
  #include "port_osd.h"
 -#include "port_lowermenu.h"
@@ -34,7 +34,7 @@ index 4e870c2..76c5685 100644
  #define LOG_PATH DATA_DIR "/log.txt"
  
  #define SCREEN_W 256
-@@ -144,7 +149,7 @@ int NitroPort_PlainBuildingEntrance(void)
+@@ -145,7 +150,7 @@ int NitroPort_PlainBuildingEntrance(void)
      static int plain = -1;
  
      if (plain < 0) {
@@ -43,7 +43,7 @@ index 4e870c2..76c5685 100644
      }
      return plain;
  }
-@@ -762,7 +767,7 @@ static void GxRecordFrame(void)
+@@ -763,7 +768,7 @@ static void GxRecordFrame(void)
      extern unsigned char NitroPort_IoReg[];
  
      if (sGxRecFrom == -2) {
@@ -52,7 +52,7 @@ index 4e870c2..76c5685 100644
  
          sGxRecFrom = -1;
          if (v != NULL && (v[0] == 'L' || v[0] == 'l')) {
-@@ -1039,7 +1044,7 @@ static void ProfStart(void)
+@@ -1040,7 +1045,7 @@ static void ProfStart(void)
  static void IdleMeterStart(void)
  {
      uintptr_t core;
@@ -61,7 +61,7 @@ index 4e870c2..76c5685 100644
  
      if (value == NULL || atoi(value) == 0) {
          return;
-@@ -1511,7 +1516,7 @@ static void Perf_OnFrame(u64 t0, u64 t2, u64 t2b, u64 t2c, u64 t2d, u64 t3, u64
+@@ -1512,7 +1517,7 @@ static void Perf_OnFrame(u64 t0, u64 t2, u64 t2b, u64 t2c, u64 t2d, u64 t3, u64
  
          if (sSlowFrom < 0) {
              /* (PORT_SLOW_FROM: the frame the [slow] lines start after) */
@@ -70,7 +70,7 @@ index 4e870c2..76c5685 100644
  
              sSlowFrom = v != NULL ? atol(v) : 2000;
          }
-@@ -2170,7 +2175,7 @@ static void SubThreadMain(void *arg)
+@@ -2174,7 +2179,7 @@ static void SubThreadMain(void *arg)
              static unsigned n;
  
              if (starve < 0) {
@@ -79,7 +79,7 @@ index 4e870c2..76c5685 100644
                  starve = v != NULL ? atoi(v) : 0;
              }
              if (starve > 0 && ++n % (unsigned)starve == 0) {
-@@ -2252,7 +2257,7 @@ static int SubPlace(void)
+@@ -2256,7 +2261,7 @@ static int SubPlace(void)
       * engines at the title and menus, missed frames 20-30 -> 52-65 in the
       * replay, 2026-12-04) */
      if (on < 0) {
@@ -88,7 +88,7 @@ index 4e870c2..76c5685 100644
  
          on = v != NULL && v[0] == '1';
      }
-@@ -2417,13 +2422,13 @@ static int PresentInit(void)
+@@ -2421,13 +2426,13 @@ static int PresentInit(void)
          }
      }
  #if PORT_DEBUG
@@ -105,7 +105,7 @@ index 4e870c2..76c5685 100644
          NitroPort_Gx3dSetRawEdges(0);
      }
  #endif
-@@ -2483,8 +2488,9 @@ static void PresentSides(u32 *dst)
+@@ -2487,8 +2492,9 @@ static void PresentSides(u32 *dst)
                                                         ((u32)sPremul[16][(c >> 5) & 31] << 16) |
                                                         ((u32)sPremul[16][(c >> 10) & 31] << 8) | 0xFFu;
                  if (o & 0x8000) {
@@ -117,7 +117,7 @@ index 4e870c2..76c5685 100644
  
                      w = ((u32)t[o & 31] << 24) | ((u32)t[(o >> 5) & 31] << 16) | ((u32)t[(o >> 10) & 31] << 8) |
                          (u32)(a * 255 / 16);
-@@ -2727,8 +2733,9 @@ static void PresentConvertOverRow(u32 *dst, const uint16_t *over, const uint8_t
+@@ -2731,8 +2737,9 @@ static void PresentConvertOverRow(u32 *dst, const uint16_t *over, const uint8_t
              u32 w = 0;
  
              if (c & 0x8000) {
@@ -129,7 +129,7 @@ index 4e870c2..76c5685 100644
  
                  w = ((u32)t[c & 31] << 24) | ((u32)t[(c >> 5) & 31] << 16) | ((u32)t[(c >> 10) & 31] << 8) |
                      (u32)alphaByte[a];
-@@ -3343,7 +3350,7 @@ static void PresentRun(void)
+@@ -3347,7 +3354,7 @@ static void PresentRun(void)
          key[0] = sPresentKey[slot][0] ^ (sPresentStereo[slot] ? 0x5151u : 0u) ^ (sPresentComposed[slot] ? 0xA0A0u : 0u) ^
                   (u32)(PortOsd_Fps() + 1) * 0x9E3779B1u;   /* (the counter changed: the upper screen shown again) */
          key[0] ^= (u32)sPresentStretch[slot] * 0x51ED27u;
@@ -138,7 +138,7 @@ index 4e870c2..76c5685 100644
          show[1] = sPresentHasBottom[slot];
          show[0] = 1;
          for (e = 0; e < 2; e++) {
-@@ -3790,7 +3797,7 @@ static void DisplayFrame(u64 perfT0)
+@@ -3794,7 +3801,7 @@ static void DisplayFrame(u64 perfT0)
                  capPlanB = capB;
                  NitroPort_Gx3dSetCaptureBlend(capDest, capB, sUnder[0], capEva, capEvb);
  #if PORT_DEBUG
@@ -147,7 +147,7 @@ index 4e870c2..76c5685 100644
                      memcpy(sCapCheckB, capB, sizeof(sCapCheckB));   /* (B as it was, for [capcheck]) */
                  }
  #endif
-@@ -3807,7 +3814,7 @@ static void DisplayFrame(u64 perfT0)
+@@ -3811,7 +3818,7 @@ static void DisplayFrame(u64 perfT0)
                  static int testScroll = -1;
  
                  if (testScroll < 0) {
@@ -156,7 +156,7 @@ index 4e870c2..76c5685 100644
                  }
                  if (testScroll > 0 && sSplit[0].has3d) {
                      int ln;
-@@ -3914,7 +3921,7 @@ static void DisplayFrame(u64 perfT0)
+@@ -3918,7 +3925,7 @@ static void DisplayFrame(u64 perfT0)
          PROBE_BEGIN(0);
  #endif
  #if PORT_DEBUG
@@ -165,7 +165,7 @@ index 4e870c2..76c5685 100644
              /* (the fused capture against the rows': its result kept, B put
               * back as it was, the rows' worked out again) */
              static uint16_t sKept[SCREEN_W * SCREEN_H];
-@@ -4253,7 +4260,7 @@ static int CaptureEveryFrame(void)
+@@ -4257,7 +4264,7 @@ static int CaptureEveryFrame(void)
      static int every = -1;
  
      if (every < 0) {
@@ -174,7 +174,7 @@ index 4e870c2..76c5685 100644
      }
      return every;
  #else
-@@ -4300,7 +4307,7 @@ static void StartPacer(void)
+@@ -4304,7 +4311,7 @@ static void StartPacer(void)
          return;
      }
  #if PORT_DEBUG
@@ -183,7 +183,7 @@ index 4e870c2..76c5685 100644
          NitroPort_Log("[present] no frame in flight (PORT_FIFO=0): the display waits for each V-blank");
          return;
      }
-@@ -4330,7 +4337,7 @@ static void StartDisplayThread(s32 priority)
+@@ -4334,7 +4341,7 @@ static void StartDisplayThread(s32 priority)
      int core;
  
  #if PORT_DEBUG
@@ -192,7 +192,7 @@ index 4e870c2..76c5685 100644
          NitroPort_Log("[display] the pictures stay on the game's thread (PORT_DISPLAY_THREAD=0)");
          return;
      }
-@@ -4342,8 +4349,8 @@ static void StartDisplayThread(s32 priority)
+@@ -4346,8 +4353,8 @@ static void StartDisplayThread(s32 priority)
      sSplit[0].snapshot = 1;
      sSplit[1].snapshot = 1;
      /* (PORT_DISPLAY_CORE: another core first) */
@@ -203,7 +203,7 @@ index 4e870c2..76c5685 100644
  
          sDisplayThread = threadCreate(DisplayThreadMain, NULL, 64 * 1024, priority - 1, want, false);
          if (sDisplayThread != NULL) {
-@@ -4364,7 +4371,7 @@ static void StartDisplayThread(s32 priority)
+@@ -4368,7 +4375,7 @@ static void StartDisplayThread(s32 priority)
          StartPacer();
          StopAt(8);
  #if PORT_DEBUG
@@ -212,7 +212,7 @@ index 4e870c2..76c5685 100644
              return;
          }
  #endif
-@@ -4387,7 +4394,7 @@ static void StartDisplayThread(s32 priority)
+@@ -4391,7 +4398,7 @@ static void StartDisplayThread(s32 priority)
                  NitroPort_Log("[display] the 3D image's conversion shared with core 1");
                  /* (only asked for: off, a thread the pacer may need, near the
                   * process's limit) */
@@ -221,7 +221,7 @@ index 4e870c2..76c5685 100644
                      StartRawThread(priority);
                  }
              }
-@@ -4492,7 +4499,7 @@ void NitroPort_GameFrameInput(void)
+@@ -4496,7 +4503,7 @@ void NitroPort_GameFrameInput(void)
          extern u32 Pad_GameFrames(void);
  
          if (list == (const char *)1) {
@@ -230,7 +230,7 @@ index 4e870c2..76c5685 100644
          }
          if (list != NULL) {
              u32 now = Pad_GameFrames() + 1u;   /* (the frame about to be read) */
-@@ -4846,7 +4853,7 @@ void NitroPort_OnFrame(void)
+@@ -5007,7 +5014,7 @@ void NitroPort_OnFrame(void)
          static int autoStartFrames = -1;
  
          if (autoStartFrames < 0) {
@@ -239,7 +239,7 @@ index 4e870c2..76c5685 100644
  
              autoStartFrames = value != NULL ? atoi(value) : 0;
              NitroPort_Log("[input] auto START for %d frames", autoStartFrames);
-@@ -4881,27 +4888,6 @@ void NitroPort_OnFrame(void)
+@@ -5042,27 +5049,6 @@ void NitroPort_OnFrame(void)
          NitroPort_SetButtons(DsButtons(held), 0);
          if (dbgTouch) {
              NitroPort_SetTouch(1, dbgTx, dbgTy);
@@ -267,7 +267,7 @@ index 4e870c2..76c5685 100644
          } else if ((hidKeysHeld() & KEY_TOUCH) && !Debug_GameFrameInputOwned()) {
              /* (KEY_TOUCH is bit 20: tested on the whole 32-bit state, as
               * held, 16 bits, never had it and the touch screen did nothing) */
-@@ -4939,7 +4925,7 @@ void NitroPort_OnFrame(void)
+@@ -5100,7 +5086,7 @@ void NitroPort_OnFrame(void)
              int down = (held & (KEY_L | KEY_R)) == (KEY_L | KEY_R);
  
              if (lr < 0) {
@@ -276,7 +276,7 @@ index 4e870c2..76c5685 100644
  
                  lr = v != NULL && (v[0] == 'L' || v[0] == 'l');
              }
-@@ -5027,7 +5013,7 @@ void NitroPort_OnFrame(void)
+@@ -5188,7 +5174,7 @@ void NitroPort_OnFrame(void)
  
  #if PORT_DEBUG
          if (sSliderOverride == -2) {
@@ -285,7 +285,7 @@ index 4e870c2..76c5685 100644
  
              sSliderOverride = value != NULL && value[0] != '\0' ? atoi(value) : -1;
              NitroPort_Log("[input] 3D slider override %d (PORT_SLIDER)", sSliderOverride);
-@@ -5340,7 +5326,7 @@ void NitroPort_Gx3dGpuSceneAft(const NitroGx3dScene *scene, const uint32_t *imag
+@@ -5501,7 +5487,7 @@ void NitroPort_Gx3dGpuSceneAft(const NitroGx3dScene *scene, const uint32_t *imag
              const char *spec;
  
              probeInit = 1;
@@ -294,7 +294,7 @@ index 4e870c2..76c5685 100644
              if (spec != NULL && spec[0] != '\0') {
                  int n = 0;
  
-@@ -5532,7 +5518,7 @@ void NitroPort_Gx3dGpuSceneAft(const NitroGx3dScene *scene, const uint32_t *imag
+@@ -5693,7 +5679,7 @@ void NitroPort_Gx3dGpuSceneAft(const NitroGx3dScene *scene, const uint32_t *imag
                          fprintf(f, " | %ld,%ld c%04x d%lu w%ld u%ld,%ld",
                                  (long)tri->v[k].x, (long)tri->v[k].y, tri->v[k].color,
                                  (unsigned long)tri->v[k].depth,
@@ -303,7 +303,7 @@ index 4e870c2..76c5685 100644
                                  (long)tri->v[k].s, (long)tri->v[k].t);
                      }
                      fprintf(f, "\n");
-@@ -6028,6 +6014,8 @@ static void GxStageBMain(void *arg)
+@@ -6207,6 +6193,8 @@ static void GxStageBMain(void *arg)
  {
      (void)arg;
      NitroPort_CrashHandlerHere();
@@ -312,7 +312,7 @@ index 4e870c2..76c5685 100644
      NitroPort_Gx3dStageBMain(&sGxRunning);
  }
  
-@@ -6036,7 +6024,7 @@ static void StartGeometryStageB(s32 priority)
+@@ -6215,7 +6203,7 @@ static void StartGeometryStageB(s32 priority)
      /* (PORT_GX3D_STAGEB=0 in env.txt keeps it all on the geometry thread,
       * debug builds) */
  #if PORT_DEBUG
@@ -321,7 +321,7 @@ index 4e870c2..76c5685 100644
          NitroPort_Log("[gx3d] no second stage (PORT_GX3D_STAGEB=0)");
          return;
      }
-@@ -6053,8 +6041,8 @@ static void StartGeometryStageB(s32 priority)
+@@ -6232,8 +6220,8 @@ static void StartGeometryStageB(s32 priority)
          s32 prio = priority + 1;
  
  #if PORT_DEBUG
@@ -332,7 +332,7 @@ index 4e870c2..76c5685 100644
          }
  #endif
          if (core == 1) {
-@@ -6064,6 +6052,8 @@ static void StartGeometryStageB(s32 priority)
+@@ -6243,6 +6231,8 @@ static void StartGeometryStageB(s32 priority)
      }
      if (sGxStageBThread != NULL) {
          NitroPort_Gx3dStartStageB(GxStageBWait, GxStageBWake);
@@ -341,7 +341,7 @@ index 4e870c2..76c5685 100644
          NitroPort_Log("[gx3d] the geometry's second stage is on its own thread");
      }
  }
-@@ -6428,14 +6418,14 @@ static void StallWatchMain(void *arg)
+@@ -6607,14 +6597,14 @@ static void StallWatchMain(void *arg)
  
  static void StartStallWatch(void)
  {
@@ -358,7 +358,7 @@ index 4e870c2..76c5685 100644
          int c;
  
          for (c = 1; c < 4; c++) {
-@@ -6472,7 +6462,7 @@ static void StopStallWatch(void)
+@@ -6651,7 +6641,7 @@ static void StopStallWatch(void)
  static void StartPrefetch(s32 priority)
  {
  #if PORT_DEBUG
@@ -367,7 +367,7 @@ index 4e870c2..76c5685 100644
          NitroPort_Log("[pak] no read-ahead (PORT_PAK_PREFETCH=0)");
          return;
      }
-@@ -6569,7 +6559,7 @@ static void StartGeometryThread(s32 priority)
+@@ -6748,7 +6738,7 @@ static void StartGeometryThread(s32 priority)
      int core;
  
  #if PORT_DEBUG
@@ -376,7 +376,7 @@ index 4e870c2..76c5685 100644
          NitroPort_Log("[gx3d] the geometry stays on the game's thread (PORT_GX3D_THREAD=0)");
          return;
      }
-@@ -6586,13 +6576,13 @@ static void StartGeometryThread(s32 priority)
+@@ -6765,13 +6755,13 @@ static void StartGeometryThread(s32 priority)
  #if PORT_DEBUG
      /* PORT_GX3D_KEEP=1: the game waits for the thread rather than a scene
       * being left out (every scene drawn; the frame rate the thread's) */
@@ -393,7 +393,7 @@ index 4e870c2..76c5685 100644
      }
  #endif
      sGxRunning = 1;
-@@ -6610,8 +6600,8 @@ static void StartGeometryThread(s32 priority)
+@@ -6789,8 +6779,8 @@ static void StartGeometryThread(s32 priority)
          int below = O3dsMode();
  
  #if PORT_DEBUG
@@ -404,7 +404,7 @@ index 4e870c2..76c5685 100644
          }
  #endif
          sGxBelow = below;
-@@ -6623,8 +6613,8 @@ static void StartGeometryThread(s32 priority)
+@@ -6802,8 +6792,8 @@ static void StartGeometryThread(s32 priority)
          NitroPort_Log("[gx3d] the geometry thread %s the game's%s", below ? "below" : "above",
                        below ? " while scenes come every other frame (a battle's every frame: above)" : "");
      }
@@ -415,7 +415,7 @@ index 4e870c2..76c5685 100644
  
          sGxThread = threadCreate(GxThreadMain, NULL, 64 * 1024, priority - 1, want, false);
          if (sGxThread != NULL) {
-@@ -6815,15 +6805,15 @@ static void StartGpuThread(s32 priority)
+@@ -7007,15 +6997,15 @@ static void StartGpuThread(s32 priority)
          return;
      }
  #if PORT_DEBUG
@@ -436,7 +436,7 @@ index 4e870c2..76c5685 100644
      }
  #endif
      LightEvent_Init(&sGpuGo, RESET_ONESHOT);
-@@ -6848,18 +6838,18 @@ static void StartGpuThread(s32 priority)
+@@ -7040,18 +7030,18 @@ static void StartGpuThread(s32 priority)
          int on = 1;
  
  #if PORT_DEBUG
@@ -461,7 +461,7 @@ index 4e870c2..76c5685 100644
          }
  #endif
          NitroPort_PicaPresentSetTiled(sPresentTiled);
-@@ -7045,6 +7035,7 @@ int main(int argc, char **argv)
+@@ -7237,6 +7227,7 @@ int main(int argc, char **argv)
       * not copied into it, or the CIA) found none and showed a white screen,
       * as players reported on 2026-12-08. */
      mkdir("sdmc:/3ds", 0777);
@@ -469,7 +469,7 @@ index 4e870c2..76c5685 100644
      mkdir(DATA_DIR, 0777);
      NitroPort_CrashHandlerHere();
      /* (the main thread's handle, for the network console's restart
-@@ -7073,9 +7064,8 @@ int main(int argc, char **argv)
+@@ -7265,9 +7256,8 @@ int main(int argc, char **argv)
      /* env.txt's switches, before the parts that read them at start-up
       * (PORT_GPU, PORT_GPU_AB). Debug_Init does this too. */
      Debug_EnvLoad();
@@ -481,7 +481,7 @@ index 4e870c2..76c5685 100644
      /* (a save pushed over the network console, PUT /black2.sav: put in
       * place before the game opens the save; the one it replaces kept as
       * black2.sav.prev) */
-@@ -7112,24 +7102,20 @@ int main(int argc, char **argv)
+@@ -7304,24 +7294,20 @@ int main(int argc, char **argv)
              const uint8_t dns[4] = { (uint8_t)a, (uint8_t)b, (uint8_t)c, (uint8_t)d };
  
              NitroPort_SetWifiDns(dns);
@@ -511,7 +511,7 @@ index 4e870c2..76c5685 100644
  
  #if PORT_DEBUG
      /* (PORT_GPU_RESET=1 in env.txt: the GPU's core reset before the screens
-@@ -7138,7 +7124,7 @@ int main(int argc, char **argv)
+@@ -7330,7 +7316,7 @@ int main(int argc, char **argv)
       * never ended, until the console was turned off; this is the way back
       * from afar, the network console still up. After gfxInit, the reset
       * nearly stopped the game in the emulator) */
@@ -520,7 +520,7 @@ index 4e870c2..76c5685 100644
          Result rr = gspInit();
  
          if (R_SUCCEEDED(rr)) {
-@@ -7155,7 +7141,7 @@ int main(int argc, char **argv)
+@@ -7347,7 +7333,7 @@ int main(int argc, char **argv)
      {
          /* (PORT_FB_VRAM=1, debug builds: the screens' framebuffers in VRAM:
           * the GPU's copies into them from its targets measured that way) */
@@ -529,7 +529,7 @@ index 4e870c2..76c5685 100644
  
          if (v != NULL && atoi(v) != 0) {
              gfxInit(GSP_RGB565_OES, GSP_RGB565_OES, true);
-@@ -7170,45 +7156,24 @@ int main(int argc, char **argv)
+@@ -7362,45 +7348,24 @@ int main(int argc, char **argv)
      gfxSetScreenFormat(GFX_BOTTOM, GSP_RGB565_OES);
      gfxSetDoubleBuffering(GFX_TOP, true);
      gfxSetDoubleBuffering(GFX_BOTTOM, true);
@@ -586,7 +586,7 @@ index 4e870c2..76c5685 100644
  #else
      sGpuOn = 1;
  #endif
-@@ -7223,8 +7188,8 @@ int main(int argc, char **argv)
+@@ -7415,8 +7380,8 @@ int main(int argc, char **argv)
           * compose every frame were too much (2026-11-27: 36 frames a second
           * on the screen against 59.6). PORT_INTERP=0, debug builds, or
           * "interp 0": off) */
@@ -597,7 +597,7 @@ index 4e870c2..76c5685 100644
          }
          NitroPort_Log("[pokebw2] wider screen %s", sWideOn ? "on (PORT_WIDE=0: off)" : "off");
          /* (off as an Old 3DS: it never shows 60 frames a second, and making
-@@ -7249,8 +7214,8 @@ int main(int argc, char **argv)
+@@ -7441,8 +7406,8 @@ int main(int argc, char **argv)
                            ? "every other one left out (PORT_GX3D_HALF=0: all drawn)" : "all drawn");
          }
  #if PORT_DEBUG
@@ -608,7 +608,7 @@ index 4e870c2..76c5685 100644
          }
  #endif
          NitroPort_Log("[pokebw2] in-between scenes %s", sInterpOption == 3 ? "on, slider up while they keep up (PORT_INTERP=0: off, 1: slider down only)"
-@@ -7262,7 +7227,7 @@ int main(int argc, char **argv)
+@@ -7454,7 +7419,7 @@ int main(int argc, char **argv)
  #if PORT_DEBUG
      /* PORT_TEX_LOG=1: each texture the GPU path converts, logged ([tex]:
       * its parameters and first texels), without the A/B comparison */
@@ -617,7 +617,7 @@ index 4e870c2..76c5685 100644
          NitroPort_PicaTexLog(1);
          NitroPort_Log("[pokebw2] texture log on (PORT_TEX_LOG)");
      }
-@@ -7270,14 +7235,14 @@ int main(int argc, char **argv)
+@@ -7462,14 +7427,14 @@ int main(int argc, char **argv)
          NitroPort_Log("[pokebw2] GPU/CPU scene comparison on (PORT_GPU_AB)");
          NitroPort_PicaTexLog(1);
          NitroPort_PicaAbDepth(1);
@@ -635,7 +635,7 @@ index 4e870c2..76c5685 100644
  
          if (batchlog != NULL && batchlog[0] != '\0') {
              unsigned long tex = strtoul(batchlog, NULL, 16);
-@@ -7381,7 +7346,7 @@ int main(int argc, char **argv)
+@@ -7574,7 +7539,7 @@ int main(int argc, char **argv)
       * PORT_CLOCKTEST=4: the ARM11 PMU cycle counter (real hardware leaves
       * it off; an emulator may count). Debug builds only. */
      {
@@ -644,7 +644,7 @@ index 4e870c2..76c5685 100644
          int mode = ct != NULL ? atoi(ct) : 0;
  
          if (mode & 1) {
-@@ -7515,8 +7480,8 @@ int main(int argc, char **argv)
+@@ -7708,8 +7673,8 @@ int main(int argc, char **argv)
  #if PORT_DEBUG
      IdleMeterStart();
      ProfStart();
@@ -655,7 +655,7 @@ index 4e870c2..76c5685 100644
          NitroPort_Log("[display] the display thread converts %d/16 of the 3D image (PORT_CONV_KEEP)",
                        NitroPort_Gx3dConvertSplitKeep);
      }
-@@ -7532,7 +7497,7 @@ int main(int argc, char **argv)
+@@ -7725,7 +7690,7 @@ int main(int argc, char **argv)
      NitroPort_Log("[pokebw2] thread");
  #if PORT_DEBUG
      {

@@ -22,7 +22,6 @@ typedef struct {
 } BagSortRec; // 16 bytes
 
 typedef uint32_t (*fn_bag_get_pocket_ptr)(void*, uint32_t, BagSlotItem**, uint32_t*);
-typedef void*    (*fn_heap_alloc)(uint32_t, uint32_t, uint32_t, const char*, uint32_t);
 
 #define B2_BagSave_GetPocketPtr       ((fn_bag_get_pocket_ptr)0x020080FDu)
 #define B2_BagSave_SortItemBlocks     ((fn_void_ptr)0x020086C1u)
@@ -31,7 +30,6 @@ typedef void*    (*fn_heap_alloc)(uint32_t, uint32_t, uint32_t, const char*, uin
 #define B2_PML_ItemGetParam           ((fn_u32_ptr_u32)0x02026821u)
 #define B2_PML_ItemGetTMMoveID        ((fn_u32_u32)0x02026AE5u)
 #define B2_BB2_ItemGetTMBitMask       ((fn_u32_u32)0x0221356Fu)
-#define B2_GFL_HeapAllocate           ((fn_heap_alloc)0x0203A1FDu)
 #define B2_GFL_ArcSystemReadHeapNew   ((fn_ptr_3u32)0x0204A935u)
 #define B2_GFL_ArcToolFree            ((fn_void_ptr)0x0204AB0Du)
 
