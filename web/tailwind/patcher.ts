@@ -8,7 +8,7 @@ export default [
   ['.patch-wrap', 'w-full max-w-[1200px] [margin:12px_auto_28px] py-0 px-4.5 flex flex-col gap-3.5 box-border'],
   // Reserve the form footprint immediately, but skip the placeholder on fast imports.
   ['.patch-skel', 'min-h-[calc(100dvh_-_var(--hdr-offset,118px))]'],
-  ['#view-patcher', 'w-full max-w-full min-w-0 flex-[1_0_auto] flex flex-col pb-10'],
+  ['#view-patcher', 'w-full max-w-full min-w-0 flex-[1_0_auto] flex flex-col'],
   [
     '.patch-wrap code',
     'inline-block max-w-full whitespace-nowrap overflow-hidden text-ellipsis [vertical-align:-0.16em] leading-[1.35] box-border [font-family:var(--font-mono)] text-[0.86em] py-px px-[5px] rounded-[3px] bg-surface-elevated text-foreground border border-border',
@@ -276,6 +276,7 @@ export default [
 
   // Responsive
   ['@media (max-width: 900px)', [['.patch-wrap', 'py-0 px-3']]],
+  ['@media (max-width: 760px)', [['.patch-wrap', 'mb-4']]],
   [
     '@media (max-width: 640px)',
     [

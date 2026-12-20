@@ -836,7 +836,12 @@ export function buildScoutingInnerHtml(
   const typeEff = ctx?.typeEff.length ? ctx.typeEff : TYPE_EFF;
   const heatRows = computeV2WeaknessHeat(mons, types, typeEff);
   const diffLabel = DIFF_UPPER_LABEL[diff];
-  const capText = capLv > 0 ? `${levelPrefix} ${capLv} · ${diffLabel}` : diffLabel;
+  const capText =
+    diff === 'easy' && levelPrefix === 'CAP LV'
+      ? `NO CAP · ${diffLabel}`
+      : capLv > 0
+        ? `${levelPrefix} ${capLv} · ${diffLabel}`
+        : diffLabel;
   const stampCls = CAP_STAMP_CLASS[diff];
 
   const colCount = Math.max(1, mons.length);
@@ -1011,11 +1016,14 @@ function renderOffenseAndGearCellHtml(mons: ReadonlyArray<V2RosterMon>, opts?: V
     );
   }
 
-  const badgeText = opts?.capLv
-    ? `CAP LV ${opts.capLv}`
-    : opts?.formatLabel
-      ? opts.formatLabel.toUpperCase()
-      : `${mons.length} MONS`;
+  const isEasyDiff = opts?.diffLabel === 'EASY';
+  const badgeText = isEasyDiff
+    ? 'NO CAP'
+    : opts?.capLv
+      ? `CAP LV ${opts.capLv}`
+      : opts?.formatLabel
+        ? opts.formatLabel.toUpperCase()
+        : `${mons.length} MONS`;
 
   return (
     '<aside class="v2-roster-summary-cell v2-mb-scout-cell v2-scout-card is-offense-profile" aria-label="Roster offense and gear profile">' +
@@ -1125,19 +1133,24 @@ function renderRosterSummaryCellHtml(mons: ReadonlyArray<V2RosterMon>, opts?: V2
       ? `<div class="v2-rs-roles">${roleLines.join('')}</div>`
       : '<div class="v2-rs-role-line"><span class="v2-rs-role-v">Full Roster</span></div>';
 
+  const isEasyDiff = opts?.diffLabel === 'EASY';
   const topWeak = heatRows[0];
   const matchupSub =
     topWeak && topWeak.count >= 2
       ? `Target ${topWeak.typeName} (${topWeak.count}/${topWeak.total} weak)`
-      : opts?.capLv
-        ? `Level Cap ${opts.capLv}${opts.diffLabel ? ` · ${opts.diffLabel}` : ''}`
-        : `${mons.length} Pokémon encounter`;
+      : isEasyDiff
+        ? 'No Level Cap · EASY'
+        : opts?.capLv
+          ? `Level Cap ${opts.capLv}${opts.diffLabel ? ` · ${opts.diffLabel}` : ''}`
+          : `${mons.length} Pokémon encounter`;
 
-  const badgeText = opts?.capLv
-    ? `CAP LV ${opts.capLv}`
-    : opts?.formatLabel
-      ? opts.formatLabel.toUpperCase()
-      : `${mons.length} MONS`;
+  const badgeText = isEasyDiff
+    ? 'NO CAP'
+    : opts?.capLv
+      ? `CAP LV ${opts.capLv}`
+      : opts?.formatLabel
+        ? opts.formatLabel.toUpperCase()
+        : `${mons.length} MONS`;
 
   return (
     '<aside class="v2-roster-summary-cell v2-mb-scout-cell v2-scout-card" aria-label="Roster scouting summary">' +
@@ -2091,6 +2104,40 @@ export function activateEditorialPlaybookTab(btn: HTMLElement): boolean {
   return true;
 }
 
+export function setPlaybookPlanExpanded(plan: HTMLElement, isOpen: boolean): void {
+  plan.dataset['open'] = isOpen ? 'true' : 'false';
+  const trigger = plan.querySelector<HTMLElement>(':scope > [data-v2-pb-toggle]');
+  if (trigger) {
+    trigger.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+  }
+  const panel = plan.querySelector<HTMLElement>(':scope > .v2-pb-panel');
+  if (panel) {
+    panel.setAttribute('aria-hidden', isOpen ? 'false' : 'true');
+    panel.inert = !isOpen;
+  }
+}
+
+export function toggleEditorialPlaybookPlan(trigger: HTMLElement): boolean {
+  const plan = trigger.closest<HTMLElement>('.v2-pb-plan');
+  if (!plan) {
+    return false;
+  }
+  const nextOpen = plan.dataset['open'] !== 'true';
+  if (nextOpen) {
+    const group = plan.dataset['v2PbGroup'];
+    const scope = plan.closest<HTMLElement>('.v2-playbook') ?? plan.parentElement;
+    if (group && scope) {
+      scope.querySelectorAll<HTMLElement>('.v2-pb-plan[data-open="true"]').forEach((other) => {
+        if (other !== plan && other.dataset['v2PbGroup'] === group) {
+          setPlaybookPlanExpanded(other, false);
+        }
+      });
+    }
+  }
+  setPlaybookPlanExpanded(plan, nextOpen);
+  return true;
+}
+
 function renderPlaybookPlansListHtml(
   plans: ReadonlyArray<V2PlaybookPlan>,
   groupId: string,
@@ -2118,14 +2165,22 @@ function renderPlaybookPlansListHtml(
             '</div>'
           : '';
 
+      const isOpen = openFirst && idx === 0;
+      const openStr = isOpen ? 'true' : 'false';
+      const inertAttr = isOpen ? '' : ' inert';
+
       return (
-        `<details class="v2-pb-plan" name="pb-${esc(groupId)}"${openFirst && idx === 0 ? ' open' : ''}>` +
-        '<summary>' +
+        `<div class="v2-pb-plan" data-v2-pb-group="pb-${esc(groupId)}" data-open="${openStr}">` +
+        `<button type="button" class="v2-pb-trigger" data-v2-pb-toggle="1" aria-expanded="${openStr}">` +
         `<span class="v2-pb-sum-l"><span class="v2-pnum">${pNum}</span><span class="v2-pttl">${esc(plan.title)}</span></span>` +
         `<span class="v2-ptag">${esc(plan.tag)}</span>` +
-        '</summary>' +
+        '</button>' +
+        `<div class="v2-pb-panel" aria-hidden="${isOpen ? 'false' : 'true'}"${inertAttr}>` +
+        '<div class="v2-pb-panel-inner">' +
         `<div class="v2-pb-body v2-clean-prose">${sectionsHtml}${countersHtml}</div>` +
-        '</details>'
+        '</div>' +
+        '</div>' +
+        '</div>'
       );
     })
     .join('');
@@ -2302,7 +2357,6 @@ export function upgradeBossSpreadV2(spread: HTMLElement, ctx?: EditorialHydratio
   }
   const folioSub = folioParts.length > 0 ? `· ${folioParts.join(' · ')}` : '';
 
-  const easyCap = getCapForDiff(data, 'easy');
   const normalCap = getCapForDiff(data, 'normal');
   const chalCap = getCapForDiff(data, 'challenge');
 
@@ -2313,7 +2367,7 @@ export function upgradeBossSpreadV2(spread: HTMLElement, ctx?: EditorialHydratio
     ? `<img class="v2-trainer-cutout" src="${esc(getTrainerArtUrl(data.trainerSlug))}" alt="${esc(data.name)}" width="${trainerEntry?.width ?? 180}" height="${trainerEntry?.height ?? 360}" loading="lazy" decoding="async"${wrapStyle} onerror="this.hidden=true">`
     : '';
 
-  const quoteHtml = data.quote ? `<blockquote class="v2-pullquote">"${esc(data.quote)}"</blockquote>` : '';
+  const quoteHtml = data.quote ? `<blockquote class="v2-pullquote">\u201c${esc(data.quote)}\u201d</blockquote>` : '';
   const extraProseHtml = data.storyExtraHtml ? `<p class="v2-story-note">${data.storyExtraHtml}</p>` : '';
 
   const activeMons = data.hydratedRosters[activeDiff];
@@ -2344,7 +2398,7 @@ export function upgradeBossSpreadV2(spread: HTMLElement, ctx?: EditorialHydratio
     `<div class="v2-folio-id"><span class="v2-folio-rule"></span><strong>${esc(kickerLead)}</strong><span>${esc(folioSub)}</span></div>` +
     '<div class="v2-ctrls">' +
     '<div class="v2-seg rounded-[4px]" role="group" aria-label="Difficulty">' +
-    `<button type="button" class="rounded-[3px]" data-ed-diff="easy" aria-pressed="${activeDiff === 'easy'}">EASY${easyCap > 0 ? ` ${easyCap}` : ''}</button>` +
+    `<button type="button" class="rounded-[3px]" data-ed-diff="easy" aria-pressed="${activeDiff === 'easy'}">EASY</button>` +
     `<button type="button" class="rounded-[3px]" data-ed-diff="normal" aria-pressed="${activeDiff === 'normal'}">NORMAL${normalCap > 0 ? ` ${normalCap}` : ''}</button>` +
     `<button type="button" class="rounded-[3px]" data-ed-diff="challenge" aria-pressed="${activeDiff === 'challenge'}">CHALLENGE${chalCap > 0 ? ` ${chalCap}` : ''}</button>` +
     '</div>' +
@@ -2409,8 +2463,30 @@ export function upgradeBossSpreadV2(spread: HTMLElement, ctx?: EditorialHydratio
   spread.dataset['edBossActiveTab'] = 'team';
   spread.dataset['v2ActiveDiff'] = activeDiff;
 
+  // Match preceding Gym Trainers boxes (.gym-lead-card / .gym-tr-box) in this chapter to the Gym's accent.
+  const chapterRoot = spread.closest('.chapter');
+  if (chapterRoot) {
+    const ordered = [...chapterRoot.querySelectorAll<HTMLElement>('.gym-lead-card, .gym-tr-box, .boss-spread')];
+    const spreadIdx = ordered.indexOf(spread);
+    for (let i = spreadIdx - 1; i >= 0; i -= 1) {
+      const candidate = ordered[i];
+      if (!candidate || candidate.matches('.boss-spread')) {
+        break;
+      }
+      if (!candidate.dataset['gymAccent']) {
+        candidate.dataset['gymAccent'] = data.gymAccent;
+      }
+    }
+  }
+
   spread.addEventListener('click', (ev) => {
     if (!isElement(ev.target)) {
+      return;
+    }
+    const pbPlanBtn = ev.target.closest<HTMLElement>('[data-v2-pb-toggle]');
+    if (pbPlanBtn) {
+      ev.stopPropagation();
+      toggleEditorialPlaybookPlan(pbPlanBtn);
       return;
     }
     const pbTabBtn = ev.target.closest<HTMLElement>('[data-ed-pb-tab]');
@@ -2460,11 +2536,10 @@ export function refreshBossSpreadV2(spread: HTMLElement, ctx: EditorialHydration
     const easyBtn = spread.querySelector<HTMLElement>('.v2-folio-bar [data-ed-diff="easy"]');
     const normBtn = spread.querySelector<HTMLElement>('.v2-folio-bar [data-ed-diff="normal"]');
     const chalBtn = spread.querySelector<HTMLElement>('.v2-folio-bar [data-ed-diff="challenge"]');
-    const easyCap = getCapForDiff(data, 'easy');
     const normalCap = getCapForDiff(data, 'normal');
     const chalCap = getCapForDiff(data, 'challenge');
-    if (easyBtn && easyCap > 0) {
-      easyBtn.textContent = `EASY ${easyCap}`;
+    if (easyBtn) {
+      easyBtn.textContent = 'EASY';
     }
     if (normBtn && normalCap > 0) {
       normBtn.textContent = `NORMAL ${normalCap}`;

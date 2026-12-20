@@ -162,7 +162,7 @@ export const makeGuideTrackerStore = Effect.fn('guide.trackerStore.make')(functi
   options: GuideTrackerStoreOptions = {},
 ) {
   const storage = yield* GuideStorageBackend;
-  const storageKey = options.storageKey ?? 'bb2_redux_tracker_v1';
+  const storageKey = options.storageKey ?? 'bb2_vol2_tracker_v1';
   const debounceMs = options.persistDebounceMs ?? 40;
 
   const seed: Record<string, 1> = {};

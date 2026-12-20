@@ -15,7 +15,7 @@ def read(name):
 class CampaignSnapshotTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.policy = read('data/redux/progression_policy.json')
+        cls.policy = read('data/vol2/progression_policy.json')
         cls.snapshot = read('research/snapshots/campaign_snapshot.json')
 
     def test_every_season_and_lost_area(self):
@@ -34,7 +34,7 @@ class CampaignSnapshotTests(unittest.TestCase):
                         self.assertGreaterEqual(round(odds, 6), minimum)
 
     def test_declared_prizes(self):
-        routes = read('data/redux/trainers_routes.json')['trainers']
+        routes = read('data/vol2/trainers_routes.json')['trainers']
         by_id = {t['id']: t for t in routes}
         prizes = self.snapshot['prizes']
         self.assertCountEqual([r['id'] for r in prizes if r['location']],

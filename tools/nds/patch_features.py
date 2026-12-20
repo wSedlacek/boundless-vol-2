@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Declarative Feature Registry for Layer 1 Base Enhanced (Boundless Black 2 v1.1.0 + Collection r30).
+Declarative Feature Registry for Layer 1 Vol. I (Boundless Black 2 v1.1.0 + Collection r30).
 
 Every custom Layer 1 feature declares its exact ARM9, Autoload, and Overlay hooks in one
 self-contained FeaturePatch entry. Both `tools/nds/build_patch.py` (patching) and
@@ -41,7 +41,7 @@ NUZ_AL4_FLAG_ADDR = 0x02216370         # 1 B: 0x0F (Nuzlocke intro script table 
 NUZ_BATTLE_STYLE_ADDR = 0x02233B90     # B2_Nuzlocke_GetBattleStyle in Collection r30 AL[6]
 
 # Autoload[7] payload + Overworld Encounters layout:
-# - payload.bin:  0x02236880..0x0223F880 (36,864 B max slot; 0x0223F280..0x0223F880 Redux abilities)
+# - payload.bin:  0x02236880..0x0223F880 (36,864 B max slot; 0x0223F280..0x0223F880 Vol. II abilities)
 # - OW AL6:       0x0223F880..0x02240634 (0x0DB4 B)
 # - OW AL7:       0x02240640..0x02240C80 (0x0640 B)
 # - OW BSS:       0x02240C80..0x022419C0 (0x0D40 B via Autoload[7].bss)

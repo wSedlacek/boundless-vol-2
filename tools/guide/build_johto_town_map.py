@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Build the Johto Town Map for the interactive World Map from the real HeartGold/SoulSilver art.
 
-Black 2 (and BB2 Redux) ship no Johto town map, so the Johto background is the HG/SS Pokégear
+Black 2 (and BB2 Vol. II) ship no Johto town map, so the Johto background is the HG/SS Pokégear
 map (Johto half), rendered from the pret/pokeheartgold decompilation at a pinned commit:
 
     files/application/pokegear/map/pgmap_gra/pgmap_gra_00000010.png  (8bpp tile sheet)

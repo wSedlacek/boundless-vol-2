@@ -1,6 +1,6 @@
 # Isolated ROM-Hack Research Suite (`research/`)
 
-This directory contains the isolated SQLite database builder, cross-generation analysis scripts, and documentary research notes powering [REDUX_PHILOSOPHY.md](../docs/redux/REDUX_PHILOSOPHY.md), [TEAM_DESIGN_CASE_STUDIES.md](../docs/redux/TEAM_DESIGN_CASE_STUDIES.md), and [DIFFICULTY_ANATOMY.md](../docs/redux/DIFFICULTY_ANATOMY.md).
+This directory contains the isolated SQLite database builder, cross-generation analysis scripts, and documentary research notes powering [VOL2_PHILOSOPHY.md](../docs/vol2/VOL2_PHILOSOPHY.md), [TEAM_DESIGN_CASE_STUDIES.md](../docs/vol2/TEAM_DESIGN_CASE_STUDIES.md), and [DIFFICULTY_ANATOMY.md](../docs/vol2/DIFFICULTY_ANATOMY.md).
 
 Generated artifacts (`research/romhack_analysis.sqlite` and cached upstream downloads in `research/sources/`) are gitignored; all schema, ingestion, analysis scripts, snapshots, and documentary notes are version-controlled for reproducibility.
 
@@ -8,11 +8,11 @@ Generated artifacts (`research/romhack_analysis.sqlite` and cached upstream down
 
 | Path | Contents |
 | --- | --- |
-| [`notes/legacy/`](notes/legacy/README.md) | Exhaustive creator-intent catalogs from official Pokémon Legacy release scripts (Crystal, Yellow/Stadium, Emerald, X & Y) plus the [Redux vs. Legacy comparison](notes/legacy/REDUX_VS_LEGACY_COMPARISON.md) |
+| [`notes/legacy/`](notes/legacy/README.md) | Exhaustive creator-intent catalogs from official Pokémon Legacy release scripts (Crystal, Yellow/Stadium, Emerald, X & Y) plus the [Vol. II vs. Legacy comparison](notes/legacy/VOL2_VS_LEGACY_COMPARISON.md) |
 | [`notes/other_hacks/`](notes/other_hacks/TRACKED_HACKS_FULL_REPORT.md) | Documentary reviews, statistics, charts, and prep-window learnings for Pokémon Unbound, Heartfelt Gold, and the broader 21-hack tracked corpus |
 | [`notes/creator_callouts/`](notes/creator_callouts/README.md) | Creator-priority synthesis and source callout files across Unbound, Heartfelt Gold, Legacy, Radical Red, and peer difficulty hacks |
-| [`notes/battle_ai_design/`](notes/battle_ai_design/README.md) | Cross-hack enemy battle & switch AI design synthesis and per-hack notes (X & Y Legacy, Cascade White / Boundless, Unbound, Radical Red, Run & Bun, Elite Redux, Yellow Legacy) |
-| [`notes/audits/`](notes/audits/BOUNDLESS_PREP_WINDOWS.md) | Structural Boundless Redux audits (62-milestone prep windows, campaign first-encounter odds, Mega/mart timing, learnsets/evos/trades, late Unova & Johto EXP, EV tooling) |
+| [`notes/battle_ai_design/`](notes/battle_ai_design/README.md) | Cross-hack enemy battle & switch AI design synthesis and per-hack notes (X & Y Legacy, Cascade White / Boundless, Unbound, Radical Red, Run & Bun, Elite Vol. II, Yellow Legacy) |
+| [`notes/audits/`](notes/audits/BOUNDLESS_PREP_WINDOWS.md) | Structural Boundless Vol. II audits (62-milestone prep windows, campaign first-encounter odds, Mega/mart timing, learnsets/evos/trades, late Unova & Johto EXP, EV tooling) |
 | `scripts/` | SQLite DDL ([`schema.sql`](scripts/schema.sql)), pinned source lockfile ([`comparison_sources.lock.json`](scripts/comparison_sources.lock.json)), importers (`ingest_*.py`), and analyzers (`analyze*.py`, `generate_prep_windows.py`, etc.) |
 | `snapshots/` | Versioned reference JSON baselines (`campaign_snapshot.json`, `methodology_*.json`, `vanilla_base_baseline.json`, `pokedex_entries_db.json`) |
 
@@ -20,7 +20,7 @@ Generated artifacts (`research/romhack_analysis.sqlite` and cached upstream down
 
 - **Vanilla Base Games (6):** Vanilla Pokémon Black 2 (full NDS ROM extraction: 673 species/forms, 559 moves, 9,949 learnsets, 3,980 encounter slots, 813 trainers), Vanilla Platinum (NDS ROM), plus Official Gen 6 (X/Y/ORAS), Gen 7 (Sun/Moon/USUM), Gen 8 (Sword/Shield/PLA), and Gen 9 (Scarlet/Violet) species/forms/move baselines — plus `pokedex_entries` (17,108 official entries across 38 games from GB Red through Scarlet/Violet).
 - **Sandbox Baseline:** Historical SQLite snapshot `bb2_v10_definitive` (Boundless Black 2 `v1.0.10` + Definitive Moves; the active ROM pipeline targets Boundless Black 2 `v1.1.0` + Definitive `v1.1.0.5`).
-- **Official Pokédex Entries Corpus:** `research/scripts/extract_pokedex_entries.py` & `research/snapshots/pokedex_entries_db.json` — multi-gen official Pokédex entries (Sun/Moon through Legends: Z-A) powering `tools/redux/curate_pokedex_entries.py` and the `1,308` curated ROM / `1,372` Strategy Guide entries in `data/redux/pokedex_entries.json`.
+- **Official Pokédex Entries Corpus:** `research/scripts/extract_pokedex_entries.py` & `research/snapshots/pokedex_entries_db.json` — multi-gen official Pokédex entries (Sun/Moon through Legends: Z-A) powering `tools/vol2/curate_pokedex_entries.py` and the `1,308` curated ROM / `1,372` Strategy Guide entries in `data/vol2/pokedex_entries.json`.
 - **Official Modern Competitive Reference (1):** Pokémon Champions (2026) (`pokemon_champions` — 428 species/Megas, 25,905 movepools, 60 move changes, 443 Smogon + 23 official WCS 2026 rental sets).
 - **Legacy Series (4):** Yellow Legacy, Crystal Legacy, Emerald Legacy, X & Y Legacy.
 - **Drayano (6):** FireRed Omega, Sacred Gold / Storm Silver, Blaze Black 1, Blaze Black 2 Redux 1.4, Renegade Platinum, Rising Ruby / Sinking Sapphire.
@@ -81,9 +81,9 @@ After Unbound/Heartfelt (and ideally Radical Red + Dynamic-Calc + XY Legacy) are
 PYTHONPATH=. python3 research/scripts/analyze_tracked_hacks.py
 ```
 
-This writes [tracked_hacks_stats.json](notes/other_hacks/tracked_hacks_stats.json) and feeds the [full synthesis report](notes/other_hacks/TRACKED_HACKS_FULL_REPORT.md) (coverage matrix, milestone synergy %, BST summaries, Boundless Redux from `data/redux/`). Qualitative prep-window notes with citations: [PREP_WINDOW_LEARNINGS.md](notes/other_hacks/PREP_WINDOW_LEARNINGS.md). Battle AI design (XY Legacy first): [notes/battle_ai_design/README.md](notes/battle_ai_design/README.md). Creator/player callouts: [notes/creator_callouts/README.md](notes/creator_callouts/README.md). Legacy series catalogs: [notes/legacy/README.md](notes/legacy/README.md).
+This writes [tracked_hacks_stats.json](notes/other_hacks/tracked_hacks_stats.json) and feeds the [full synthesis report](notes/other_hacks/TRACKED_HACKS_FULL_REPORT.md) (coverage matrix, milestone synergy %, BST summaries, Boundless Vol. II from `data/vol2/`). Qualitative prep-window notes with citations: [PREP_WINDOW_LEARNINGS.md](notes/other_hacks/PREP_WINDOW_LEARNINGS.md). Battle AI design (XY Legacy first): [notes/battle_ai_design/README.md](notes/battle_ai_design/README.md). Creator/player callouts: [notes/creator_callouts/README.md](notes/creator_callouts/README.md). Legacy series catalogs: [notes/legacy/README.md](notes/legacy/README.md).
 
-Yellow/Crystal/Emerald Legacy and Run & Bun need local source caches not present in every worktree; Elite Redux / Emerald Imperium / Cascade White 2 remain callouts-only until ingest paths exist.
+Yellow/Crystal/Emerald Legacy and Run & Bun need local source caches not present in every worktree; Elite Vol. II / Emerald Imperium / Cascade White 2 remain callouts-only until ingest paths exist.
 
 ## Rebuilding & Running Analyses
 

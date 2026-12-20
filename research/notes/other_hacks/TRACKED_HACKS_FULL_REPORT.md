@@ -1,12 +1,12 @@
 # Tracked ROM hacks — full statistics & synthesis report
 
-Generated 2026-12-15 from `research/romhack_analysis.sqlite` (rebuilt via ingest scripts in this worktree), Boundless Redux `data/redux/` specs, and documentary notes. Machine-readable twin: [tracked_hacks_stats.json](tracked_hacks_stats.json). Re-run: `PYTHONPATH=. python3 research/scripts/analyze_tracked_hacks.py`.
+Generated 2026-12-15 from `research/romhack_analysis.sqlite` (rebuilt via ingest scripts in this worktree), Boundless Vol. II `data/vol2/` specs, and documentary notes. Machine-readable twin: [tracked_hacks_stats.json](tracked_hacks_stats.json). Re-run: `PYTHONPATH=. python3 research/scripts/analyze_tracked_hacks.py`.
 
 ## Executive summary
 
 1. **Prep-window thesis** (Heartfelt / CharizardMT leads): caps work when coordinated with species, evo/Mega pieces, items, and moves—see [PREP_WINDOW_LEARNINGS.md](PREP_WINDOW_LEARNINGS.md).
-2. **Database coverage this run:** **21** ingested hacks + **Boundless Redux** from source specs. Elite Redux / Emerald Imperium / Cascade White 2 remain callouts-only.
-3. **Milestone synergy density** (classifier % leaders): Pokemon Heartfelt Gold **79.6%**, Pokemon Luminescent Platinum **77.5%**, Pokemon Run & Bun **76.6%**, Pokemon Radical Red 4.1 **72.3%**, Boundless Black 2 Layer 2 Redux **69.0%**, Pokemon Sterling Silver 1.17 **66.9%**, Pokemon Inclement Emerald **61.6%**. Lower figures often mean sparser move/item documentation, not necessarily worse design.
+2. **Database coverage this run:** **21** ingested hacks + **Boundless Vol. II** from source specs. Elite Vol. II / Emerald Imperium / Cascade White 2 remain callouts-only.
+3. **Milestone synergy density** (classifier % leaders): Pokemon Heartfelt Gold **79.6%**, Pokemon Luminescent Platinum **77.5%**, Pokemon Run & Bun **76.6%**, Pokemon Radical Red 4.1 **72.3%**, Boundless Black 2 Layer 2 Vol. II **69.0%**, Pokemon Sterling Silver 1.17 **66.9%**, Pokemon Inclement Emerald **61.6%**. Lower figures often mean sparser move/item documentation, not necessarily worse design.
 4. **Creator philosophies** are catalogued separately in [Creator & Player Callouts](../creator_callouts/README.md).
 
 ## Coverage matrix
@@ -34,7 +34,7 @@ Generated 2026-12-15 from `research/romhack_analysis.sqlite` (rebuilt via ingest
 | `vintage_white_plus` | Pokemon Vintage White Plus | Plus | 616 | 107 | 285 | 0 | hard_cap |
 | `xy_legacy` | Pokemon X & Y Legacy | 1.0 | 784 | 592 | 489 | 1685 | none |
 | `yellow_legacy` | Pokemon Yellow Legacy | 1.0.x | 421 | 48 | 151 | 630 | mode_dependent |
-| `boundless_redux` | Boundless Black 2 Layer 2 Redux | specs | 1121 | 71 | 1073 | 5512 slots | full_game_edge_exp |
+| `boundless_redux` | Boundless Black 2 Layer 2 Vol. II | specs | 1121 | 71 | 1073 | 5512 slots | full_game_edge_exp |
 
 ### Not ingested in this worktree
 
@@ -44,7 +44,7 @@ Generated 2026-12-15 from `research/romhack_analysis.sqlite` (rebuilt via ingest
 
 ## Milestone composition (synergy classifier)
 
-Metrics use `research/scripts/synergy_and_story_study.py` on `is_milestone=1` trainers (Redux: gym/E4/champ/rival/evil/postgame roles, Normal mode).
+Metrics use `research/scripts/synergy_and_story_study.py` on `is_milestone=1` trainers (Vol. II: gym/E4/champ/rival/evil/postgame roles, Normal mode).
 
 | Hack | n | Avg team | 6-mon % | Held % | Setup mon % | Pivot % | Hazard % | Synergy % | Top synergies |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- |
@@ -52,7 +52,7 @@ Metrics use `research/scripts/synergy_and_story_study.py` on `is_milestone=1` tr
 | Pokemon Luminescent Platinum (`luminescent_platinum`) | 209 | 5.42 | 80.9 | 94.7 | 16.9 | 9.5 | 40.7 | **77.5** | hazards 40.7%, sash_lead_or_setup 23.0%, orb_status_combo 18.2% |
 | Pokemon Run & Bun (`run_and_bun`) | 47 | 5.4 | 78.7 | 100.0 | 22.8 | 2.8 | 27.7 | **76.6** | sash_lead_or_setup 31.9%, hazards 27.7%, weather_engine 14.9% |
 | Pokemon Radical Red 4.1 (`radical_red_4_1`) | 166 | 5.25 | 71.7 | 97.2 | 30.2 | 17.0 | 21.1 | **72.3** | sash_lead_or_setup 22.3%, pivot_chain 21.7%, hazards 21.1% |
-| Boundless Black 2 Layer 2 Redux (`boundless_redux`) | 71 | 4.79 | 46.5 | 85.6 | 32.9 | 18.5 | 26.8 | **69.0** | hazards 26.8%, sash_lead_or_setup 25.4%, pivot_chain 21.1% |
+| Boundless Black 2 Layer 2 Vol. II (`boundless_redux`) | 71 | 4.79 | 46.5 | 85.6 | 32.9 | 18.5 | 26.8 | **69.0** | hazards 26.8%, sash_lead_or_setup 25.4%, pivot_chain 21.1% |
 | Pokemon Sterling Silver 1.17 (`sterling_silver`) | 139 | 4.69 | 49.6 | 64.4 | 8.9 | 12.9 | 15.1 | **66.9** | anti_weakness_core 36.7%, hazards 15.1%, pivot_chain 13.7% |
 | Pokemon Inclement Emerald (`inclement_emerald`) | 138 | 4.56 | 57.2 | 86.2 | 18.9 | 11.0 | 21.7 | **61.6** | weather_engine 27.5%, hazards 21.7%, orb_status_combo 14.5% |
 | Pokemon Unbound (`pokemon_unbound`) | 286 | 4.35 | 33.9 | 78.1 | 16.9 | 4.7 | 18.5 | **59.8** | hazards 18.5%, sash_lead_or_setup 15.0%, anti_weakness_core 11.2% |

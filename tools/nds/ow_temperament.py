@@ -30,7 +30,7 @@ Outputs (both checked in, so building the ROM does not need this script):
   nds/include/ow_temperament.h       packed 4-bit table indexed by internal species id
 
 Usage:
-  .venv/bin/python3 tools/nds/ow_temperament.py [--rom roms/boundless_black2_enhanced.nds]
+  .venv/bin/python3 tools/nds/ow_temperament.py [--rom roms/boundless_black2_vol1.nds]
   .venv/bin/python3 tools/nds/ow_temperament.py --check   # verify header matches JSON
 """
 from __future__ import annotations
@@ -525,7 +525,7 @@ OW_METHODS = {'grass': (0x08, 12), 'dark_grass': (0x38, 12), 'shimmering_grass':
 
 
 def wild_species(rom, lut) -> set[int]:
-    """Species that can spawn as overworld encounters (grass/surf tables) in Layer 1 or Redux."""
+    """Species that can spawn as overworld encounters (grass/surf tables) in Layer 1 or Vol. II."""
     import struct
     import ndspy.narc
     out: set[int] = set()
@@ -537,8 +537,8 @@ def wild_species(rom, lut) -> set[int]:
                     sp = struct.unpack_from('<H', raw, season * 232 + off + k * 4)[0] & 0x7FF
                     if sp:
                         out.add(sp)
-    redux = ROOT / 'data' / 'redux' / 'encounters.json'
-    for loc in json.loads(redux.read_text(encoding='utf-8'))['locations']:
+    vol2 = ROOT / 'data' / 'vol2' / 'encounters.json'
+    for loc in json.loads(vol2.read_text(encoding='utf-8'))['locations']:
         for method, slots in loc.get('methods', {}).items():
             if method in OW_METHODS:
                 for slot in slots:
@@ -553,7 +553,7 @@ def audit(rom_path: Path) -> dict:
     sys.path[:0] = [str(ROOT)]
     import ndspy.narc
     import ndspy.rom
-    from redux_lib import BB2Lookup, build_sid_nat_dex_maps, read_personal
+    from vol2_lib import BB2Lookup, build_sid_nat_dex_maps, read_personal
 
     rom = ndspy.rom.NintendoDSRom.fromFile(str(rom_path))
     lut = BB2Lookup(rom)
@@ -645,7 +645,7 @@ def audit(rom_path: Path) -> dict:
 
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument('--rom', default=str(ROOT / 'roms' / 'boundless_black2_enhanced.nds'))
+    ap.add_argument('--rom', default=str(ROOT / 'roms' / 'boundless_black2_vol1.nds'))
     ap.add_argument('--check', action='store_true', help='verify nds/include/ow_temperament.h matches the JSON')
     args = ap.parse_args()
 

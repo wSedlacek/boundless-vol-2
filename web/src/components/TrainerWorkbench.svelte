@@ -180,7 +180,7 @@
     loading = true;
     try {
       const [data] = await Promise.all([
-        import('../../../data/redux/trainers_routes.json'),
+        import('../../../data/vol2/trainers_routes.json'),
         ensureCoreLoaded(),
         ensureDexLoaded(),
       ]);
@@ -223,7 +223,7 @@
   }
   function save() {
     try {
-      localStorage.setItem('redux.trainer.draft', json);
+      localStorage.setItem('vol2.trainer.draft', json);
       status = 'Draft saved on this device.';
     } catch {
       status = 'Storage unavailable. Download the JSON to keep your work.';
@@ -231,7 +231,7 @@
   }
   function reopen() {
     try {
-      const saved = localStorage.getItem('redux.trainer.draft');
+      const saved = localStorage.getItem('vol2.trainer.draft');
       if (saved) {
         restore(saved);
       } else {
@@ -450,7 +450,7 @@
     <label>Import proposal<textarea rows="3" bind:value={paste}></textarea></label>
     <Button variant="outline" size="sm" class="mt-2" onclick={() => restore(paste)}>Load JSON</Button>
     <p class="mt-2 text-xs text-muted-foreground">
-      Run tools/validate_redux.py --check-route FILE to check learnsets and progression before submitting.
+      Run tools/validate_vol2.py --check-route FILE to check learnsets and progression before submitting.
     </p>
   {/if}
   <p role="status" class="mt-2 text-xs text-muted-foreground">{status}</p>

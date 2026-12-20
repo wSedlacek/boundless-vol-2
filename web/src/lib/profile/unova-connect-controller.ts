@@ -116,7 +116,7 @@ export function createUnovaConnectController(ctx: ProfileRuntimeCtx): UnovaConne
   const lsHttpBase = () => ctx.liveSync.lsHttpBase();
 
   // 3c. Unova Connect Cloud Client (Leaderboards, Cloud Saves, Gifts, GTS)
-  const UC_STORE_KEY = 'bb2_redux_unova_connect_v1';
+  const UC_STORE_KEY = 'bb2_vol2_unova_connect_v1';
   const UC_DEFAULT_URL = 'https://unova-link.arcanus-studio.workers.dev';
   const UC: { baseUrl: string; backupToken: string; profileId: string; profileToken: string } = (() => {
     const def = { baseUrl: UC_DEFAULT_URL, backupToken: '', profileId: '', profileToken: '' };

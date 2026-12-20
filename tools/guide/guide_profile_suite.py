@@ -1,6 +1,6 @@
 """Trainer Profile, 3DS C-Gear LiveSync, Save File Reader, Team Coverage, 40-Box PC Inspector,
 Gen 5 Damage Calculator, Shiny Hunt Tracker, Companion Tools & Reference Parity module
-for the Boundless Black 2 Redux Official Strategy Guide.
+for the Boundless Black 2 Vol. II Official Strategy Guide.
 """
 from __future__ import annotations
 
@@ -96,7 +96,7 @@ def build_profile_datasets(
     zh_blob = bytes(n012.files[0])
     nz = len(zh_blob) // 48
     n002 = ndspy.narc.NARC(rom_rx.files[rom_rx.filenames.idOf('a/0/0/2')])
-    from tools.redux.redux_lib import decode_gen5_text
+    from tools.vol2.vol2_lib import decode_gen5_text
     loc_names = decode_gen5_text(n002.files[109])
 
     map_zids = {int(m['zid']) for m in maps_manifest}
@@ -215,7 +215,7 @@ def build_profile_datasets(
     # 4. Ability ID -> Name list
     pf_abilities = [(nm or '').strip() for nm in lut.ability_names]
 
-    # 5. Wild Held Items Reference Table (compiled live from a/0/1/6 + Redux wild encounters!)
+    # 5. Wild Held Items Reference Table (compiled live from a/0/1/6 + Vol. II wild encounters!)
     wh_by_item: dict[int, list[tuple[int, int, str, int, list[tuple[str, str]]]]] = defaultdict(list)
     for r in dex_json_records:
         if r['f'] != 0 or r['m']:
@@ -276,7 +276,7 @@ def build_profile_datasets(
     wild_held_html = (
         f'<div class="ref-parity-card" id="app-wild-held">'
         f'<div class="rp-hdr"><div><h3>🎒 Farmable Wild Held Items ({len(wh_rows_html)} Items)</h3>'
-        f'<p>Compiled directly from Redux wild encounters &amp; species drop slots. Lead with <b>Compound Eyes</b> (raises 50%→60%, 5%→20%) + <b>Thief</b> / <b>Covet</b> / <b>Frisk</b>.</p></div>'
+        f'<p>Compiled directly from Vol. II wild encounters &amp; species drop slots. Lead with <b>Compound Eyes</b> (raises 50%→60%, 5%→20%) + <b>Thief</b> / <b>Covet</b> / <b>Frisk</b>.</p></div>'
         f'<input type="search" class="rp-search" placeholder="Filter item or Pokémon..." oninput="filterWildHeld(this.value)"></div>'
         f'<div class="tbl-scroll"><table class="data-tbl wh-tbl"><thead><tr><th>Item</th><th>Wild Holders, Drop Rate &amp; Sample Routes</th></tr></thead>'
         f'<tbody id="wh-tbody">{"".join(wh_rows_html)}</tbody></table></div></div>'
@@ -301,7 +301,7 @@ def build_profile_datasets(
     shiny_rates_html = (
         f'<div class="ref-parity-card" id="app-shiny-rates">'
         f'<div class="rp-hdr"><div><h3>✨ Shiny Odds &amp; ORAS DexNav Bonus Table</h3>'
-        f'<p>Boundless Black 2 Enhanced hard-locks <b>ORAS DexNav Shiny Odds</b> &amp; <b>Overworld Shiny Sparkles</b> always ON in all modes. Base Shiny rate is <b>1 / 512</b> (<b>1 / 171</b> with Shiny Charm), scaling all the way down to <b>1 / 98</b> at Search Level 100+ &amp; Chain 100+.</p></div></div>'
+        f'<p>Boundless Black 2 Vol. I hard-locks <b>ORAS DexNav Shiny Odds</b> &amp; <b>Overworld Shiny Sparkles</b> always ON in all modes. Base Shiny rate is <b>1 / 512</b> (<b>1 / 171</b> with Shiny Charm), scaling all the way down to <b>1 / 98</b> at Search Level 100+ &amp; Chain 100+.</p></div></div>'
         f'<div class="tbl-scroll"><table class="data-tbl sr-tbl"><thead><tr>'
         f'<th>Method / Search Level</th><th class="num">Chain</th><th class="num">Base Odds</th><th class="num">With Charm</th>'
         f'<th class="num">Extra Rolls</th><th class="num">Egg Move</th><th class="num">Held Item</th><th class="num">31 IVs</th><th class="num">95% Enc. (Base / Charm)</th>'

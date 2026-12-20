@@ -1,16 +1,16 @@
-# Boundless Black 2 Redux — prep-window audit (62 milestones)
+# Boundless Black 2 Vol. II — prep-window audit (62 milestones)
 
 Generated: 2026-12-16. Machine-readable export: [boundless_prep_windows.json](boundless_prep_windows.json).
-Checklist schema: [PREP_WINDOW_LEARNINGS.md](../other_hacks/PREP_WINDOW_LEARNINGS.md). Mart/Mega enrichment: [PREP_WINDOW_MEGA_AND_MART_AUDIT.md](PREP_WINDOW_MEGA_AND_MART_AUDIT.md). Player cap reference: [LEVEL_CAPS_AND_PREP.md](../../../docs/redux/LEVEL_CAPS_AND_PREP.md) · [AT_CAP_TEAM_STRENGTH.md](../../../docs/redux/AT_CAP_TEAM_STRENGTH.md).
+Checklist schema: [PREP_WINDOW_LEARNINGS.md](../other_hacks/PREP_WINDOW_LEARNINGS.md). Mart/Mega enrichment: [PREP_WINDOW_MEGA_AND_MART_AUDIT.md](PREP_WINDOW_MEGA_AND_MART_AUDIT.md). Player cap reference: [LEVEL_CAPS_AND_PREP.md](../../../docs/vol2/LEVEL_CAPS_AND_PREP.md) · [AT_CAP_TEAM_STRENGTH.md](../../../docs/vol2/AT_CAP_TEAM_STRENGTH.md).
 **Remaining open-audit fields** (`reachable_species_notes`, `catch_up_cost`, `ai_preferences`) stay TODO until blind playtest / ROM proofs land.
 
-## Redux Normal level-cap ladder (Edge EXP)
+## Vol. II Normal level-cap ladder (Edge EXP)
 
-Source: [`nds/payload/difficulty_rules.c`](../../../nds/payload/difficulty_rules.c) (`kUnovaRedux`, `kJohtoReduxCaps`, Ghetsis flag `0x0375`); gym ace targets align with `data/redux/curriculum.json` `cap` fields.
+Source: [`nds/payload/difficulty_rules.c`](../../../nds/payload/difficulty_rules.c) (`kUnovaRedux`, `kJohtoReduxCaps`, Ghetsis flag `0x0375`); gym ace targets align with `data/vol2/curriculum.json` `cap` fields.
 
 | Phase | Badge / milestone band | Normal cap | Notes |
 | --- | --- | ---: | --- |
-| Unova | Badge 1 → Badge 8 | **13 → 52** | Maps Layer‑1 `kUnovaBase` 15–58 → Redux 13–52 |
+| Unova | Badge 1 → Badge 8 | **13 → 52** | Maps Layer‑1 `kUnovaBase` 15–58 → Vol. II 13–52 |
 | Unova | Post–Team Plasma (pre-Ghetsis) | **57** | Vanilla hook cap 74 split; flag `0x0375` not set |
 | Unova | E4 / Iris (post-Ghetsis) | **62** | After Ghetsis defeat |
 | Johto | Chuck → Clair (8 badges) | **66 → 80** | `kJohtoReduxCaps`: +2 per badge |
@@ -18,7 +18,7 @@ Source: [`nds/payload/difficulty_rules.c`](../../../nds/payload/difficulty_rules
 | Postgame | After Johto HoF | **95** | Mt. Silver / Red window (Challenge **+4** on applicable caps) |
 | Postgame | Red defeated | **100** | Flag `0x0AFA` |
 
-**Challenge Mode** (Redux only): adds native zone offsets — Unova **+1..+4** by badge band, Johto **+4** on the same ladder (e.g. first gym **14**, Marlon band **56**, late Unova **61/66**, Johto Chuck **70**, Clair **84**, League **94**, Red **99**).
+**Challenge Mode** (Vol. II only): adds native zone offsets — Unova **+1..+4** by badge band, Johto **+4** on the same ladder (e.g. first gym **14**, Marlon band **56**, late Unova **61/66**, Johto Chuck **70**, Clair **84**, League **94**, Red **99**).
 
 **Easy Mode:** caps **off** (`difficulty == 0`); prep-window audits still describe intended Normal pacing.
 

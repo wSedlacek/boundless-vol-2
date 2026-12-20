@@ -3,7 +3,7 @@
 .section .text.entry, "ax", %progbits
 
 @ ============================================================================
-@ Layer 1 Base Enhanced — Entry Trampolines (AL[7] @ 0x02236780)
+@ Layer 1 Vol. I — Entry Trampolines (AL[7] @ 0x02236780)
 @ Grouped cleanly by feature module matching src/*.c & tools/patch_features.py
 @ ============================================================================
 

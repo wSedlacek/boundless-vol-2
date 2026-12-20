@@ -2,7 +2,7 @@
   "schema_version": 1,
   "game_id": "black2",
   "variant_id": "boundless-b2-cascade",
-  "content_version": "1.1.0-enhanced-redux",
+  "content_version": "1.1.0-vol2",
   "save": {
     "dir": "sdmc:/3ds/pokebw-3ds/boundless-b2",
     "schema": "bw2-boundless-1m",
@@ -10,7 +10,7 @@
   },
   "presentation": {
     "title_short": "Boundless Black 2",
-    "title_long": "Pokemon Boundless Black 2 Enhanced Redux",
+    "title_long": "Pokemon Boundless Black 2 Vol. II",
     "publisher": "bw2-3ds",
     "banner_mode": "3d",
     "kyurem": "black"
@@ -22,7 +22,7 @@
   },
   "patches": [
     {
-      "id": "boundless-b2-v1.1.0-enhanced-base",
+      "id": "boundless-b2-v1.1.0-vol1-base",
       "format": "xdelta",
       "path": "/path/to/boundless-black-2-v1.1.0-with-cascade-features-from-black2.xdelta",
       "patch_sha256": "64be3a63b7e81d8e9521b62186bcc8305b05ad8ff1903158a7ce9cdc2d30a0a1",
@@ -30,9 +30,9 @@
       "output_sha256": "8aaf515be0fb6c3c13a593d0b518e9a06bdb7a1f4c50b4058fe9a6931247c5c4"
     },
     {
-      "id": "boundless-b2-redux",
+      "id": "boundless-b2-vol2",
       "format": "xdelta",
-      "path": "/path/to/boundless-black2-redux.xdelta",
+      "path": "/path/to/boundless-black2-vol2.xdelta",
       "patch_sha256": "2b2dce6ca79ab1259a2971ab8dd49b78055c7f5b80d20b40de2f8997a3bce679",
       "input_sha256": "8aaf515be0fb6c3c13a593d0b518e9a06bdb7a1f4c50b4058fe9a6931247c5c4",
       "output_sha256": "4612111f7b22624da6fb129fe35826a9bfe0296373f5198bcdc73c0431de1ce7"
@@ -41,7 +41,7 @@
   "expected_final_sha256": "4612111f7b22624da6fb129fe35826a9bfe0296373f5198bcdc73c0431de1ce7",
   "compatibility_package": {
     "id": "boundless-b2",
-    "version": "1.1.0-enhanced-redux",
+    "version": "1.1.0-vol2",
     "mode": "compat-package",
     "allow_executable_changes": true,
     "expected_executable_sha256": {

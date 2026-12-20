@@ -21,6 +21,7 @@ export function createGuidePages(root: HTMLElement, steps: HTMLElement[]) {
     if (!first) {
       return;
     }
+    first.setAttribute('data-page-tail-first', '');
     const heading = first.previousElementSibling;
     let item: Element | null = heading?.matches('.sec-subhdr') ? heading : first;
     while (item) {

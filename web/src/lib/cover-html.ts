@@ -17,7 +17,7 @@ export const coverShortcuts = {
   features: {
     variant: 'outline',
     class:
-      'cover-btn-sec h-9 rounded-[6px] border border-border bg-[var(--surface-elevated)] px-3.5 gap-2 text-[13px] font-semibold tracking-[-0.01em] text-foreground shadow-none hover:border-primary/60 hover:bg-card',
+      'cover-btn-sec h-9 rounded-[6px] border border-border bg-[var(--surface-elevated)] px-3.5 gap-2 text-[13px] font-semibold tracking-[-0.01em] text-foreground shadow-none hover:border-primary/60 hover:bg-card max-[560px]:hidden',
   },
   dex: {
     variant: 'outline',
@@ -32,7 +32,8 @@ export const COVER_KICKER = 'UNOVA & JOHTO · FIELD EDITION';
 
 export const COVER_TITLE_PREFIX = 'Boundless Black\u00a02\u00a0';
 
-export const COVER_TITLE_HTML = 'Pokémon Boundless Black&nbsp;2&nbsp;Redux<br />Complete Official Strategy Guide';
+export const COVER_TITLE_HTML =
+  'Pokémon Boundless Black&nbsp;2&nbsp;Vol.&nbsp;II<br />Complete Official Strategy Guide';
 
 export const COVER_SUB =
   'Follow the walkthrough from Aspertia City to Mt. Silver. Explore route maps, find seasonal encounters, and plan your team for all 16 badges.';

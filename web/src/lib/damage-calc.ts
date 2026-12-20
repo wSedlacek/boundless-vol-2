@@ -1,6 +1,6 @@
 import { required } from './required';
 // Pure Gen 5 Battle Damage Calculator & Speed Matchup Engine
-// Used by the Boundless Black 2 Redux Companion Suite (web/src/lib/profile-engine.js).
+// Used by the Boundless Black 2 Vol. II Companion Suite (web/src/lib/profile-engine.js).
 
 export const NATURE_LIST = [
   'Hardy',
@@ -566,7 +566,7 @@ export function computeEffectiveSpeed(
     spe = Math.floor(spe * 1.5);
   }
 
-  // Redux Heavy Metal (-20% Speed) / Light Metal (+25% Speed) — mirrors src/redux_abilities.c
+  // Vol. II Heavy Metal (-20% Speed) / Light Metal (+25% Speed) — mirrors src/vol2_abilities.c
   if (ab === 'heavymetal') {
     spe = Math.floor((spe * 3277) / 4096);
   } else if (ab === 'lightmetal') {
@@ -1606,7 +1606,7 @@ export function calculateDamage(
     modifiers.push(abA === 'protosynthesis' ? 'Protosynthesis' : 'Quark Drive');
   }
 
-  // Redux Pinch abilities (Overgrow/Blaze/Torrent/Swarm: always-on 1.15×; 1.5× at <=1/3 HP) — mirrors src/redux_abilities.c
+  // Vol. II Pinch abilities (Overgrow/Blaze/Torrent/Swarm: always-on 1.15×; 1.5× at <=1/3 HP) — mirrors src/vol2_abilities.c
   if (
     (abA === 'overgrow' && moveType === TYPE_ID.Grass) ||
     (abA === 'blaze' && moveType === TYPE_ID.Fire) ||
@@ -1697,7 +1697,7 @@ export function calculateDamage(
     modifiers.push('Marvel Scale');
   }
 
-  // Redux Heavy Metal (+25% Def) / Light Metal (-20% Def) — mirrors OV167 CalcDefense (Event 0x3A Psyshock flips category->1 before 0x3C)
+  // Vol. II Heavy Metal (+25% Def) / Light Metal (-20% Def) — mirrors OV167 CalcDefense (Event 0x3A Psyshock flips category->1 before 0x3C)
   if (hitsPhysDef && activeDefAb === 'heavymetal') {
     def = Math.floor((def * 5120) / 4096);
     modifiers.push('Heavy Metal Def');
@@ -1989,7 +1989,7 @@ export function calculateDamage(
     );
   }
 
-  // Redux Rivalry (+25% power whenever attacker and defender share any type) — mirrors src/redux_abilities.c
+  // Vol. II Rivalry (+25% power whenever attacker and defender share any type) — mirrors src/vol2_abilities.c
   if (abA === 'rivalry' && atkMon.types.some((t) => t < 18 && defMon.types.includes(t))) {
     power = Math.floor((power * 5120) / 4096);
     modifiers.push('Rivalry 1.25×');

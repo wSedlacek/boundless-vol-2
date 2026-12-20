@@ -28,10 +28,10 @@ test('study and audit charts match their published totals', () => {
   expect(findings.reduce((sum, finding) => sum + finding.count, 0)).toBe(1040);
 });
 
-test('regional chart matches active Redux trainer parties', () => {
+test('regional chart matches active Vol. II trainer parties', () => {
   type Trainer = { region: string; role?: string; pokemon: { item?: string }[] };
   const { trainers }: { trainers: Trainer[] } = JSON.parse(
-    readFileSync(new URL('../../data/redux/trainers_routes.json', import.meta.url), 'utf8'),
+    readFileSync(new URL('../../data/vol2/trainers_routes.json', import.meta.url), 'utf8'),
   );
   for (const region of regions) {
     const active = trainers.filter((t) => t.region === region.name && t.role !== 'unused_placeholder');
@@ -60,7 +60,7 @@ test('universal search opens the methodology view', () => {
 test('the preparation chart accounts for every recommended build in the curriculum', () => {
   type Milestone = { name: string; intended_solutions: { species: string; source_enc_id: number }[] };
   const { milestones }: { milestones: Milestone[] } = JSON.parse(
-    readFileSync(new URL('../../data/redux/curriculum.json', import.meta.url), 'utf8'),
+    readFileSync(new URL('../../data/vol2/curriculum.json', import.meta.url), 'utf8'),
   );
   const counts = new Map<number, number>();
   for (const { intended_solutions } of milestones) {
@@ -94,7 +94,7 @@ test('first encounter odds count each area once and allow spent encounters', () 
 test('Cheren comparison uses the guide trainer ID for each mode', () => {
   type Trainer = { id: number; name: string; mode: string };
   const { trainers }: { trainers: Trainer[] } = JSON.parse(
-    readFileSync(new URL('../../data/redux/trainers_unova.json', import.meta.url), 'utf8'),
+    readFileSync(new URL('../../data/vol2/trainers_unova.json', import.meta.url), 'utf8'),
   );
   for (const fight of cheren) {
     const trainer = trainers.find((t) => t.name === 'Cheren' && t.mode === fight.mode);
@@ -104,11 +104,11 @@ test('Cheren comparison uses the guide trainer ID for each mode', () => {
 
 const readRepoFile = (path: string) => readFileSync(new URL('../../' + path, import.meta.url), 'utf8');
 const readReduxJson = (name: string) =>
-  JSON.parse(readFileSync(new URL('../../data/redux/' + name + '.json', import.meta.url), 'utf8'));
+  JSON.parse(readFileSync(new URL('../../data/vol2/' + name + '.json', import.meta.url), 'utf8'));
 
 test('the testing section covers each registered balance check and links its evidence', async () => {
   const { audits, doctrine } = await import('../src/lib/methodology-testing');
-  const registry = readRepoFile('tools/redux/redux_balance.py').match(/^LAWS = \(([^)]+)\)/m)?.[1];
+  const registry = readRepoFile('tools/vol2/vol2_balance.py').match(/^LAWS = \(([^)]+)\)/m)?.[1];
   const rows = audits.flatMap((group) => group.rows);
   expect(rows.map(([id]) => id)).toEqual(registry?.match(/[\w-]+/g) ?? []);
   for (const law of laws) {
@@ -117,7 +117,7 @@ test('the testing section covers each registered balance check and links its evi
   for (const [, path] of doctrine.links) {
     expect(readRepoFile(path!)).toBeTruthy();
   }
-  const policy = JSON.parse(readRepoFile('data/redux/balance_policy.json'));
+  const policy = JSON.parse(readRepoFile('data/vol2/balance_policy.json'));
   expect(rows.find(([id]) => id === '15e')?.[3]).toContain(policy.setup_band_pct.join('–') + '%');
   expect(rows.find(([id]) => id === '13f')?.[3]).toContain('₽' + policy.affordable_cost.toLocaleString('en-US'));
   expect(doctrine.odds[0][1]).toBeCloseTo(firstEncounterChance(roxieAreas.map(({ chance }) => chance)));
@@ -140,7 +140,7 @@ test('comparison matrices keep route and milestone samples separate', async () =
   for (const [i, mode] of ['Normal', 'Challenge'].entries()) {
     const mons = trainers.flatMap((t) => (i && t.challenge ? t.challenge.sets : t.pokemon));
     const route = charts.routes[i]!;
-    expect(route.name).toBe('Redux · ' + mode);
+    expect(route.name).toBe('Vol. II · ' + mode);
     expect(route.values[0]).toBe(trainers.length);
     expect(route.values[2]).toBeCloseTo((100 * mons.filter((m) => m.item).length) / mons.length, 1);
     expect(charts.gyms[i]!.sizes).toHaveLength(8);
@@ -152,13 +152,13 @@ test('comparison matrices keep route and milestone samples separate', async () =
   }
   expect(charts.groups.map((g) => g.battles)).toEqual(schools.map((s) => s.battles));
   expect(charts.groups[1]!.ability).toBeNull();
-  expect(charts.enhanced.routes[0]).toBe(trainers.length);
-  expect(charts.enhanced.modes.Normal.gyms).toEqual(charts.enhanced.modes.Challenge.gyms);
-  expect(charts.enhanced.species.name).toBe('Boundless Black 2 · Gen I–V');
-  expect(charts.redux.name).toBe('Redux · Gen I–V');
-  expect(charts.redux.count).toBeGreaterThan(500);
-  expect(charts.redux.count).toBeLessThanOrEqual(649);
-  expect(charts.redux.ability).toBeLessThanOrEqual(100);
+  expect(charts.vol1.routes[0]).toBe(trainers.length);
+  expect(charts.vol1.modes.Normal.gyms).toEqual(charts.vol1.modes.Challenge.gyms);
+  expect(charts.vol1.species.name).toBe('Boundless Black 2 · Gen I–V');
+  expect(charts.vol2.name).toBe('Vol. II · Gen I–V');
+  expect(charts.vol2.count).toBeGreaterThan(500);
+  expect(charts.vol2.count).toBeLessThanOrEqual(649);
+  expect(charts.vol2.ability).toBeLessThanOrEqual(100);
   expect(charts.seasons).toHaveLength(4);
   for (const season of charts.seasons) {
     expect(season.reduce((sum, mon) => sum + mon.chance, 0)).toBe(100);

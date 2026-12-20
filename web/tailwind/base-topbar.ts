@@ -75,9 +75,9 @@ export default [
   ['html[data-theme="dark"] tr.clk-row:focus-visible > td:first-child', '[box-shadow:inset_3px_0_0_#fbbf24]'],
   [
     'dialog.guide-modal, dialog.atlas-modal, dialog.qr-modal',
-    // Never edge-to-edge: padding beats the UA dialog box. Keep max-* open so
-    // .guide-modal / .atlas-modal can size the shell; inset padding is the gutter.
-    'm-0 w-full h-full max-w-none max-h-none border-0 bg-transparent text-inherit open:flex [padding:max(1.5rem,_env(safe-area-inset-top))_max(1.5rem,_env(safe-area-inset-right))_max(1.5rem,_env(safe-area-inset-bottom))_max(1.5rem,_env(safe-area-inset-left))]',
+    // Never edge-to-edge: padding beats the UA dialog box. Pin height to --modal-vh
+    // (fallback 100dvh) so iOS Safari's fixed-body ICB shrink never shifts modals.
+    'm-0 w-full h-[var(--modal-vh,_100dvh)] bottom-auto max-w-none max-h-none border-0 bg-transparent text-inherit open:flex [padding:max(1.5rem,_env(safe-area-inset-top))_max(1.5rem,_env(safe-area-inset-right))_max(1.5rem,_env(safe-area-inset-bottom))_max(1.5rem,_env(safe-area-inset-left))]',
   ],
   [
     'dialog.guide-modal[aria-modal="true"][open], dialog.guide-modal::backdrop, dialog.atlas-modal::backdrop, dialog.qr-modal::backdrop, .dialog-glass.us-backdrop, .dialog-glass.wm-backdrop',
@@ -124,7 +124,7 @@ export default [
   ],
   [
     '#view-guide, #view-ref, #view-dex, #view-profile, #view-patcher, #view-methodology, #view-credits, #view-features',
-    'flex-[1_0_auto] min-h-[calc(100dvh_-_var(--topbar-h,_88px))] flex flex-col min-w-0',
+    'flex-[1_0_auto] min-h-[calc(100dvh_-_var(--topbar-h,_88px)_-_var(--guide-nav-space,_0px))] flex flex-col min-w-0',
   ],
   ['#vol2-dex', 'flex-[1_0_auto] flex flex-col [border-bottom:0]'],
   ['#view-ref .appendix:last-child', '[border-bottom:0]'],
@@ -807,7 +807,7 @@ export default [
   ['.ed-scout-diff', 'inline-flex items-center gap-1 ml-auto shrink-0'],
   [
     '.ed-legendary-crest',
-    'relative rounded-[8px] py-3 px-4 [background:var(--legendary-bg)] [border:1px_solid_var(--legendary-border)] [border-top:2px_solid_var(--primary)] [color:var(--legendary-fg)] [box-shadow:0_4px_16px_rgba(124,58,237,.10)]',
+    'relative rounded-[8px] py-3 px-4 [background:var(--legendary-bg)] [border:1px_solid_var(--legendary-border)] [border-top:2px_solid_var(--legendary-border)] [color:var(--legendary-fg)] [box-shadow:0_4px_16px_rgba(124,58,237,.10)]',
   ],
   [
     '.ed-legendary-crest-kicker',

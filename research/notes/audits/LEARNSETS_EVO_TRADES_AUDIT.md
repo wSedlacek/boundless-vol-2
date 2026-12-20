@@ -1,15 +1,15 @@
 # Species prep — learnsets, evos, trades, signatures
 
-Research date: 2026-12-15. Structural scan of Redux JSON (documentary depth, not per-species playtest).
+Research date: 2026-12-15. Structural scan of Vol. II JSON (documentary depth, not per-species playtest).
 
 ## Signature governance
 
 | Asset | Count | File |
 | --- | ---: | --- |
-| Signature moves | **140** (`sacred` 45 / `canonical` 24 / `archetype` 71) | `data/redux/signature_moves.json` |
-| Signature abilities | **154** (`sacred` 59 / `canonical` 74 / `archetype` 21) | `data/redux/signature_abilities.json` |
+| Signature moves | **140** (`sacred` 45 / `canonical` 24 / `archetype` 71) | `data/vol2/signature_moves.json` |
+| Signature abilities | **154** (`sacred` 59 / `canonical` 74 / `archetype` 21) | `data/vol2/signature_abilities.json` |
 
-Doctrine: Law 8u / 8v in [REDUX_PHILOSOPHY.md](../../../docs/redux/REDUX_PHILOSOPHY.md) — Fun Factory with rejection gates; validator blocks unauthorized leaks across learnsets & trainers.
+Doctrine: Law 8u / 8v in [VOL2_PHILOSOPHY.md](../../../docs/vol2/VOL2_PHILOSOPHY.md) — Fun Factory with rejection gates; validator blocks unauthorized leaks across learnsets & trainers.
 
 **Prep payoff ask:** archetype signatures (Sticky Web, Shell Smash, Quiver Dance, …) should land **at or before** the gym that teaches the exam — verify via the prep-window TM/learnset inventory ([PREP_WINDOW_MEGA_AND_MART_AUDIT.md](PREP_WINDOW_MEGA_AND_MART_AUDIT.md)) when filling per-gym sheets.
 
@@ -26,11 +26,11 @@ Doctrine: Law 8u / 8v in [REDUX_PHILOSOPHY.md](../../../docs/redux/REDUX_PHILOSO
 | Rufflet/Vullaby finals | 54 → **40** | Mid Unova flyers |
 | Mienfoo → Mienshao | 50 → **38** | Fighting answers earlier |
 
-Full list in `balance_species.json` `evolutions[]`. Player-facing: [POKEMON_CHANGES.md](../../../docs/redux/POKEMON_CHANGES.md).
+Full list in `balance_species.json` `evolutions[]`. Player-facing: [POKEMON_CHANGES.md](../../../docs/vol2/POKEMON_CHANGES.md).
 
 ## Learnsets before BST
 
-Redux doctrine prioritizes **learnset / ability / evo timing** ahead of raw BST nudges (Legacy playbook echoed in [Legacy Series Catalog](../legacy/README.md) goals). Evidence of shipment:
+Vol. II doctrine prioritizes **learnset / ability / evo timing** ahead of raw BST nudges (Legacy playbook echoed in [Legacy Series Catalog](../legacy/README.md) goals). Evidence of shipment:
 
 - Custom learnsets across the dex; Law 8x “0 broken kits” on FE National Dex species ([FEATURE_CATALOG.md](../../../docs/nds/FEATURE_CATALOG.md)).
 - Weak Unova/Johto lines should get **early STAB / coverage** under incoming caps — use [BOUNDLESS_PREP_WINDOWS.md](BOUNDLESS_PREP_WINDOWS.md) intended solutions as the checklist, not BST tables alone.
@@ -50,11 +50,11 @@ Redux doctrine prioritizes **learnset / ability / evo timing** ahead of raw BST 
 
 ## Signpost mechanics early
 
-Curriculum already signposts engines (Cheren Work Up TM identity, Burgh Mega Scizor, Elesa Volt Switch). XY Pinsirite-in-Santalune pattern → Boundless Mega stones with Law 6d pre-obtainability. Gym Guides (`data/redux/dialogue_hints.json`) teach **mechanic names** without dumping verbatim roster spoilers.
+Curriculum already signposts engines (Cheren Work Up TM identity, Burgh Mega Scizor, Elesa Volt Switch). XY Pinsirite-in-Santalune pattern → Boundless Mega stones with Law 6d pre-obtainability. Gym Guides (`data/vol2/dialogue_hints.json`) teach **mechanic names** without dumping verbatim roster spoilers.
 
 ## Wild BST / encounter pacing
 
-For each Black 2 table with active ordinary grass or cave walking, take the first season, weight each of the 12 slots by its encounter rate, then average the resulting BSTs equally across tables. Use the compiled form's Redux stats. The level gap below uses the highest available level in each table and the Normal badge cap. These are split assignments in [the encounter guide](../../../docs/redux/WILD_ENCOUNTERS.md), not proof of access before a particular story event.
+For each Black 2 table with active ordinary grass or cave walking, take the first season, weight each of the 12 slots by its encounter rate, then average the resulting BSTs equally across tables. Use the compiled form's Vol. II stats. The level gap below uses the highest available level in each table and the Normal badge cap. These are split assignments in [the encounter guide](../../../docs/vol2/WILD_ENCOUNTERS.md), not proof of access before a particular story event.
 
 | Split | Normal cap | Tables | Mean BST | Peak BST / ceiling | Table maxima | Levels below cap |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -65,7 +65,7 @@ Reversal Mountain tops out at 39–40, while Village Bridge and Abundant Shrine 
 
 ## Seasonal habitats and boss preparation
 
-[Unbound's Route 8 and Heartfelt Gold's early recruits](../other_hacks/UNBOUND_HEARTFELT_STATS.md#implications-for-boundless) informed two decisions. Keep alternatives alongside a seasonal group, and check when a recruit can actually evolve. The encounter rates here come from Redux.
+[Unbound's Route 8 and Heartfelt Gold's early recruits](../other_hacks/UNBOUND_HEARTFELT_STATS.md#implications-for-boundless) informed two decisions. Keep alternatives alongside a seasonal group, and check when a recruit can actually evolve. The encounter rates here come from Vol. II.
 
 Running the new Law 8n check on the unchanged `de29740` data found **40 violations in 17 tables**. Each species/form counts once per active method and season, even when repeated slots increase its odds. To reproduce, run the current validator with that revision's `encounters.json` and filter for `[Law 8n Climate]`.
 

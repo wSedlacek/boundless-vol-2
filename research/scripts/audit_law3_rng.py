@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Law 3 RNG audit for Boundless Redux trainer JSON specs.
+"""Law 3 RNG audit for Boundless Vol. II trainer JSON specs.
 
-Scans data/redux/trainers_*.json for AI-held/moved RNG spice called out in
-REDUX_PHILOSOPHY / DESIGN_DECISION_LOG:
+Scans data/vol2/trainers_*.json for AI-held/moved RNG spice called out in
+VOL2_PHILOSOPHY / DESIGN_DECISION_LOG:
   BrightPowder, Quick Claw, King's Rock, Double Team, Minimize, OHKO moves.
 
 Exit 0 when no active violations; prints human report to stdout.
@@ -107,7 +107,7 @@ def main() -> int:
     print()
     print(
         "Facility gap: Battle Subway / PWT boss sets in trainers_unova.json "
-        "(Ingo/Emmet) are Redux-curated; full vanilla Subway/PWT roster tables "
+        "(Ingo/Emmet) are Vol. II-curated; full vanilla Subway/PWT roster tables "
         "live in ROM archives — backlog #94 proposes a binary pass, not JSON-only."
     )
     return 1 if violations else 0

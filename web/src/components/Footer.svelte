@@ -42,7 +42,7 @@
             <svg class="ui-ic" aria-hidden="true"><use href="#ic-brand" /></svg>
           </span>
           <div class="ft-brand-titles">
-            <span class="ft-kicker">Pokémon Boundless Black 2 Redux</span>
+            <span class="ft-kicker">Pokémon Boundless Black 2 Vol. II</span>
             <strong class="ft-title">{t('footer.title')}</strong>
           </div>
         </div>

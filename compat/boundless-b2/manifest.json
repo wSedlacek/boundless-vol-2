@@ -1,8 +1,8 @@
 {
   "id": "boundless-b2",
-  "version": "1.1.0-enhanced-redux",
+  "version": "1.1.0-vol2",
   "game": "black2",
-  "description": "Isolated native compatibility package for Pokemon Boundless Black 2 v1.1.0 Enhanced + Redux",
+  "description": "Isolated native compatibility package for Pokemon Boundless Black 2 v1.1.0 Vol. I + Vol. II",
   "patches": [
     "patches/0001-port-card-and-compat-init.patch",
     "patches/0002-arm9-sdat-arc-billboard-area.patch",

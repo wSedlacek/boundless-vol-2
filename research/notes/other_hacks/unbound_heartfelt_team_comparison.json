@@ -403,7 +403,7 @@
       ],
       "slots": 408
     },
-    "redux_milestones": {
+    "vol2_milestones": {
       "trainers": 71,
       "avg_team": 4.79,
       "six_pct": 46.5,
@@ -535,9 +535,9 @@
         }
       ],
       "slots": 340,
-      "label": "Redux milestone roles"
+      "label": "Vol. II milestone roles"
     },
-    "redux_gym_leaders": {
+    "vol2_gym_leaders": {
       "trainers": 16,
       "avg_team": 5.31,
       "six_pct": 56.2,
@@ -669,7 +669,7 @@
         }
       ],
       "slots": 85,
-      "label": "Redux gym leaders"
+      "label": "Vol. II gym leaders"
     }
   },
   "species": {
@@ -745,7 +745,7 @@
       ],
       "note": "Configured definitions (old_* NULL) \u2014 not vanilla diffs"
     },
-    "boundless_redux": {
+    "boundless_vol2": {
       "balance_species": 1073,
       "bst_notes": 55,
       "mean_bst_delta": 68.2,
@@ -1355,9 +1355,9 @@
         ]
       }
     ],
-    "boundless_redux": [
+    "boundless_vol2": [
       {
-        "source": "boundless_redux",
+        "source": "boundless_vol2",
         "name": "Ghetsis",
         "role": "evil_boss",
         "region": "Unova",
@@ -1445,7 +1445,7 @@
         ]
       },
       {
-        "source": "boundless_redux",
+        "source": "boundless_vol2",
         "name": "Clay",
         "role": "gym_leader",
         "region": "Unova",
@@ -1520,7 +1520,7 @@
         ]
       },
       {
-        "source": "boundless_redux",
+        "source": "boundless_vol2",
         "name": "Koga",
         "role": "elite_four",
         "region": "Johto",
@@ -1769,7 +1769,7 @@
       ]
     },
     {
-      "source": "boundless_redux",
+      "source": "boundless_vol2",
       "name": "Clay",
       "role": "gym_leader",
       "region": "Unova",
@@ -1843,7 +1843,7 @@
       ]
     },
     {
-      "source": "boundless_redux",
+      "source": "boundless_vol2",
       "name": "Marlon",
       "role": "gym_leader",
       "region": "Unova",
@@ -1929,7 +1929,7 @@
       ]
     },
     {
-      "source": "boundless_redux",
+      "source": "boundless_vol2",
       "name": "Morty",
       "role": "gym_leader",
       "region": "Johto",

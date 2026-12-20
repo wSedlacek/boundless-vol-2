@@ -284,6 +284,7 @@ export function createModalShellController(ctx: GuideEngineContext): ModalShellC
     const targetTop = restoreScroll ?? (sameForms ? formTop : 0);
     gm.dataset['mtype'] = mtype || pushEntry?.t || 'tracker';
     if (!wasOpen) {
+      lockBodyScroll();
       gm.classList.add('is-open');
       if (isHtmlDialogElement(gm)) {
         releaseGuideFocus = showGuideDialog(gm);
@@ -291,7 +292,6 @@ export function createModalShellController(ctx: GuideEngineContext): ModalShellC
       if (reuse) {
         delete gm.dataset['ctx.scrollState.preparing'];
       }
-      lockBodyScroll();
     }
     presentDialog(gm);
     const sh = gm.querySelector<HTMLElement>('.gm-shell');

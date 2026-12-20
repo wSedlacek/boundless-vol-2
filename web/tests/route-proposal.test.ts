@@ -5,7 +5,7 @@ import type { Route } from '../src/lib/route-proposal';
 import type { DexEntry } from '../src/lib/types';
 
 const routes: Route[] = JSON.parse(
-  readFileSync(new URL('../../data/redux/trainers_routes.json', import.meta.url), 'utf8'),
+  readFileSync(new URL('../../data/vol2/trainers_routes.json', import.meta.url), 'utf8'),
 ).trainers;
 test('every active team round trips with its map ID and all Challenge overrides', () => {
   let variants = 0;

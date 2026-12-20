@@ -17,6 +17,8 @@ import {
   activateEditorialPlaybookTab,
   normalizeTypeSlug,
   refreshBossSpreadV2,
+  setPlaybookPlanExpanded,
+  toggleEditorialPlaybookPlan,
   upgradeBossSpreadV2,
 } from './editorial-bosses';
 import { jumpToChapterBossAnchor, upgradeChapterPlateV2 } from './editorial-chapters';
@@ -348,6 +350,19 @@ export function handleEditorialPlaybookTabClick(target: EventTarget | null): boo
   }
   return activateEditorialPlaybookTab(btn);
 }
+
+export function handleEditorialPlaybookPlanClick(target: EventTarget | null): boolean {
+  if (!isElement(target)) {
+    return false;
+  }
+  const btn = target.closest<HTMLElement>('[data-v2-pb-toggle]');
+  if (!btn) {
+    return false;
+  }
+  return toggleEditorialPlaybookPlan(btn);
+}
+
+export { setPlaybookPlanExpanded };
 
 export function handleEditorialBossTabClick(target: EventTarget | null): boolean {
   if (!isElement(target)) {

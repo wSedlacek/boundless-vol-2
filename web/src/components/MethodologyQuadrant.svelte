@@ -123,9 +123,9 @@
       {/each}
     </div>
     <p class="pt-3 text-sm">
-      <b>Redux and Boundless Black 2.</b> Both Redux modes land in the upper left on team pressure. Boundless Black 2 has
-      larger parties on average both on routes and at milestones. Redux Challenge gives a higher share of milestone Pokémon
-      held items and pivot moves, but its smaller parties still score lower overall.
+      <b>Vol. II and Boundless Black 2.</b> Both Vol. II modes land in the upper left on team pressure. Boundless Black 2
+      has larger parties on average both on routes and at milestones. Vol. II Challenge gives a higher share of milestone
+      Pokémon held items and pivot moves, but its smaller parties still score lower overall.
     </p>
     <footer class="mt-3 grid gap-2 border-t border-border pt-3">
       <p>
@@ -138,7 +138,7 @@
         which battles you can skip.
       </p>
       <p>
-        Each external mode with both samples counts once toward the medians. We exclude Redux, Boundless Black 2 and
+        Each external mode with both samples counts once toward the medians. We exclude Vol. II, Boundless Black 2 and
         Emerald Kaizo, which has only route data. Axes adjust to the selected measure and may start above zero.
       </p>
     </footer>

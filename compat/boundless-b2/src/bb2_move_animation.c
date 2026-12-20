@@ -1,4 +1,4 @@
-/* Boundless v1.1 Enhanced move scripts and B2MA v4 animation tracks.
+/* Boundless v1.1 Vol. I move scripts and B2MA v4 animation tracks.
  * Read the data in the supplied NARC, never execute the NDS overlay code. */
 #include "bb2_move_animation.h"
 #include "battle/view/view_multi_cell_sprite.h"
@@ -21,7 +21,7 @@ void bb2_animation_route(u16 id, u16 *base, u16 *script) {
     if (!loaded && id > MOVE_FUSION_BOLT) {
         u32 len = GFL_ArcSystemGetDataLength(ARC, BB2_ANIM_TABLE_FILE);
         /* The original Boundless module has a shorter, terminated table.
-         * Enhanced retains it but redirects the NDS hook to a larger table. */
+         * Vol. I retains it but redirects the NDS hook to a larger table. */
         u32 offset = len >= BB2_ANIM_TABLE_OFFSET + sizeof(routes) ? BB2_ANIM_TABLE_OFFSET : 15312;
         if (len >= offset + sizeof(routes)) {
             GFL_ArcSystemReadRange(routes, ARC, BB2_ANIM_TABLE_FILE, offset, sizeof(routes));

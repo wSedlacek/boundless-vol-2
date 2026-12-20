@@ -14,7 +14,7 @@ import ndspy.narc
 from research.scripts.init_db import init_db, DEFAULT_DB_PATH
 
 VANILLA_W2_PATH = os.path.expanduser('~/ROMS/Pokémon/NDS/Pokémon White 2 (USA, Europe).nds')
-BB2_ENH_PATH = 'roms/boundless_black2_enhanced.nds'
+BB2_ENH_PATH = 'roms/boundless_black2_vol1.nds'
 BB2_BASE_PATH = 'roms/boundless_black2.nds'
 CW2_PATH = 'roms/cascade_white.nds'
 

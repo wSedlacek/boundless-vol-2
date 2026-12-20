@@ -1,8 +1,8 @@
 # Updating Upstream Patches & Save Compatibility
 
 > **Player Save Compatibility Notice:**
-> - **Layer 1 Base Enhanced:** Existing Layer 1 Base saves remain forward-compatible across Base updates.
-> - **Layer 2 Optional Redux (New Save Required):** Start a **new save file** when adopting Layer 2 Redux. Because Gen 5 saves store each caught Pokémon's raw ability ID (rather than slot index), continuing a mid-playthrough vanilla or Layer 1 Base save on Redux leaves existing Pokémon with pre-Redux abilities and mismatched retyped movesets.
+> - **Layer 1 Vol. I:** Existing Layer 1 Base saves remain forward-compatible across Base updates.
+> - **Layer 2 Optional Vol. II (New Save Required):** Start a **new save file** when adopting Layer 2 Vol. II. Because Gen 5 saves store each caught Pokémon's raw ability ID (rather than slot index), continuing a mid-playthrough vanilla or Layer 1 Base save on Vol. II leaves existing Pokémon with pre-Vol. II abilities and mismatched retyped movesets.
 
 This repository tracks every upstream NDS patch in `patches/nds/upstream/` and pins versions, commits, and SHA-256 hashes in [`patches/nds/manifest.json`](../../patches/nds/manifest.json).
 

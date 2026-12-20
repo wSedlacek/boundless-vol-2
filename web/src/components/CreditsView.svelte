@@ -223,7 +223,7 @@
     >
       <div class="cred-maintainer flex flex-col gap-0.5 text-xs text-foreground">
         <span class="cred-meta-lbl font-mono text-[10px] font-bold tracking-[0.1em] uppercase text-muted-foreground">
-          Redux &amp; Companion Maintainer
+          Vol. II &amp; Companion Maintainer
         </span>
         <strong class="font-semibold text-foreground">{FAN_PROJECT_NOTICE.maintainer}</strong>
       </div>
@@ -393,7 +393,7 @@
     aria-label="Corrections and Attribution Policy"
   >
     <p class="m-0">
-      <strong class="font-semibold text-foreground">Missing an attribution or notice?</strong> Boundless Black 2 Redux
+      <strong class="font-semibold text-foreground">Missing an attribution or notice?</strong> Boundless Black 2 Vol. II
       strives to credit every upstream creator, patch author, reverse engineer, and open-source dependency accurately.
       If your work is referenced or depended on and needs an updated credit or link, please open an issue or pull
       request on

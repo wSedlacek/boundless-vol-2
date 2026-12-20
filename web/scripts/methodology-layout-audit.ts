@@ -23,7 +23,7 @@ const snapshot = JSON.parse(
   readFileSync(new URL('../../research/snapshots/methodology_snapshot.json', import.meta.url), 'utf8'),
 ) as MethodologySnapshot;
 const { trainers } = JSON.parse(
-  readFileSync(new URL('../../data/redux/trainers_unova.json', import.meta.url), 'utf8'),
+  readFileSync(new URL('../../data/vol2/trainers_unova.json', import.meta.url), 'utf8'),
 ) as { readonly trainers: ReadonlyArray<TrainerEntry> };
 const cherenIds = [156, 764];
 const cherenTeams = cherenIds.map((id) => {

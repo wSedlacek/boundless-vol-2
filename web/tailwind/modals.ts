@@ -1226,7 +1226,7 @@ export default [
   ],
   [
     '#guide-modal[data-mtype="tr"] .trainer-advice',
-    'rounded-none! border-0! [border-bottom:1px_solid_var(--border)]! m-0! py-2.5 px-4.5',
+    'rounded-none! border-0! [border-bottom:1px_solid_var(--border)]! m-0! py-2 px-3.5 text-[11.5px] leading-[1.4]',
   ],
   [
     '@media (max-width: 780px)',

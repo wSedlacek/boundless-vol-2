@@ -585,7 +585,7 @@ static void dexnav_app_redraw_top(DexNavAppWork *w) {
     vw = dn_measure_ascii(w->font, w->str_buf, buf);
     dn_draw_ascii(bmp, w->font, w->str_buf, (s16)(240 - vw), 115, buf, DEX_COL_DARK);
 
-    /* Top-Right Header Shiny Odds (★ 1/4200, hard-locked ON in Boundless Black 2 Enhanced) */
+    /* Top-Right Header Shiny Odds (★ 1/4200, hard-locked ON in Boundless Black 2 Vol. I) */
     if (w->game_data != NULL) {
         bool has_charm = false;
         void *bag = FN_GameData_GetBag(w->game_data);

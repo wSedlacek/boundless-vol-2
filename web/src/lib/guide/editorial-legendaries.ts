@@ -151,7 +151,7 @@ const LEGENDARY_DOSSIERS: Readonly<Partial<Record<EditorialArtSlug, LegendaryDos
   mewtwo: {
     bleed: 'MEWTWO',
     epithet: 'THE GENETIC POKÉMON · APEX PSYCHIC',
-    pill: 'APEX LEGENDARY · RATE 3',
+    pill: 'APEX LEGENDARY · STATIC',
     catchRate: 3,
     story:
       'Engineered for peak combat, Mewtwo threatens instant sweeps with 154 Base Special Attack, 130 Speed, and Psystrike hitting physical Defense.',
@@ -161,7 +161,7 @@ const LEGENDARY_DOSSIERS: Readonly<Partial<Record<EditorialArtSlug, LegendaryDos
   rayquaza: {
     bleed: 'RAYQUAZA',
     epithet: 'THE SKY HIGH POKÉMON · AIR LOCK APEX',
-    pill: 'APEX LEGENDARY · RATE 3',
+    pill: 'APEX LEGENDARY · STATIC',
     catchRate: 3,
     story:
       'Ruling the upper stratosphere with 150 Base Attack and Special Attack, Rayquaza cancels all weather effects with Air Lock and snowballs rapidly.',
@@ -214,7 +214,12 @@ function lookupCatalogSlug(slug: string): EditorialArtEntry | undefined {
   return EDITORIAL_ART_CATALOG[slug as EditorialArtSlug];
 }
 
-function resolveLegendaryArt(dexNum: number, spriteKey: string, titleText: string): EditorialArtEntry | undefined {
+function resolveLegendaryArt(
+  dexNum: number,
+  spriteKey: string,
+  titleText: string,
+  nationalDexNum = Number.NaN,
+): EditorialArtEntry | undefined {
   if (spriteKey === '646_f2' || /kyurem[-\s]*black|black\s+kyurem/i.test(titleText)) {
     return EDITORIAL_ART_CATALOG['kyurem-black'];
   }
@@ -250,6 +255,7 @@ function resolveLegendaryArt(dexNum: number, spriteKey: string, titleText: strin
 
   const baseTitle = cleanTitle.replaceAll(/\s*\([^)]*\)\s*/g, ' ').trim();
   const slugDirect = baseTitle
+    .replaceAll(/([a-z])([A-Z])/g, '$1-$2')
     .toLowerCase()
     .replaceAll(/[^a-z0-9]+/g, '-')
     .replaceAll(/^-|-$/g, '');
@@ -267,11 +273,15 @@ function resolveLegendaryArt(dexNum: number, spriteKey: string, titleText: strin
     return DEX_EDITORIAL_ART[dexNum];
   }
 
-  const firstWord = baseTitle.split(/\s+/)[0]?.toLowerCase() || '';
-  if (firstWord) {
-    const byFirst = lookupCatalogSlug(firstWord);
-    if (byFirst) {
-      return byFirst;
+  if (Number.isFinite(nationalDexNum) && nationalDexNum > 0 && DEX_EDITORIAL_ART[nationalDexNum]) {
+    return DEX_EDITORIAL_ART[nationalDexNum];
+  }
+
+  const words = baseTitle.split(/\s+/).filter(Boolean);
+  for (const word of words) {
+    const byWord = lookupCatalogSlug(word.toLowerCase().replaceAll(/[^a-z0-9]+/g, ''));
+    if (byWord) {
+      return byWord;
     }
   }
   return undefined;
@@ -351,6 +361,123 @@ function parsePeakStat(statPairs: ReadonlyArray<readonly [label: string, val: nu
   };
 }
 
+function parseUnlockTelemetry(
+  rawUnlock: string,
+  staticKind: string,
+  fallbackSub: string,
+): { readonly bigHtml: string; readonly sub: string } {
+  const clean = rawUnlock.replaceAll(/\s+/g, ' ').trim();
+  const fallback = (fallbackSub || 'ONE-TIME ENCOUNTER').toUpperCase();
+
+  const badgesMatch = /^Requires:\s*(\d+)\s+badges?(?:\s*[·\u2014:-]\s*(.*))?$/i.exec(clean);
+  if (badgesMatch?.[1]) {
+    const count = Number.parseInt(badgesMatch[1], 10);
+    const label = count === 1 ? 'BADGE' : 'BADGES';
+    const detail = badgesMatch[2]?.trim();
+    return {
+      bigHtml: `<em>${count}</em> ${label}`,
+      sub: (detail || fallback).toUpperCase(),
+    };
+  }
+
+  const champMatch = /^Requires:\s*Champion(?:\s*[·\u2014:-]\s*(.*))?$/i.exec(clean);
+  if (champMatch) {
+    const detail = champMatch[1]?.trim();
+    return {
+      bigHtml: '<em>POSTGAME</em>',
+      sub: (detail || 'AFTER HALL OF FAME').toUpperCase(),
+    };
+  }
+
+  const respawnMatch = /^Postgame\s+respawn\b\s*(.*)$/i.exec(clean);
+  if (respawnMatch) {
+    const detail = respawnMatch[1]?.replace(/^[·\u2014:-]\s*/, '').trim();
+    return {
+      bigHtml: '<em>RESPAWN</em>',
+      sub: (detail || 'AFTER HALL OF FAME').toUpperCase(),
+    };
+  }
+
+  const postgameMatch = /^Postgame\b(?:\s*[·\u2014:-]\s*(.*))?$/i.exec(clean);
+  if (postgameMatch) {
+    const detail = postgameMatch[1]?.trim();
+    return {
+      bigHtml: '<em>POSTGAME</em>',
+      sub: (detail || 'AFTER HALL OF FAME').toUpperCase(),
+    };
+  }
+
+  const evolveMatch = /^Evolve\s+(.+)$/i.exec(clean);
+  if (evolveMatch?.[1]) {
+    return {
+      bigHtml: '<em>EVOLVE</em>',
+      sub: evolveMatch[1].trim().toUpperCase(),
+    };
+  }
+
+  const breedMatch = /^Breed\s+(.+)$/i.exec(clean);
+  if (breedMatch?.[1]) {
+    return {
+      bigHtml: '<em>BREED</em>',
+      sub: breedMatch[1].trim().toUpperCase(),
+    };
+  }
+
+  const wildMatch = /^Wild\b.*?\((\d+%)[^)]*\)/i.exec(clean);
+  if (wildMatch?.[1]) {
+    return {
+      bigHtml: `WILD <em>${esc(wildMatch[1])}</em>`,
+      sub: clean.toUpperCase(),
+    };
+  }
+
+  const starterMatch = /^Starter\s+Pok[eé]mon\s*(.*)$/i.exec(clean);
+  if (starterMatch) {
+    const detail = starterMatch[1]?.trim();
+    return {
+      bigHtml: '<em>STARTER</em>',
+      sub: (detail || clean).toUpperCase(),
+    };
+  }
+
+  const giftMatch = /^Gift\b\s*(.*)$/i.exec(clean);
+  if (giftMatch) {
+    const detail = giftMatch[1]?.replace(/^[·\u2014:-]\s*/, '').trim();
+    return {
+      bigHtml: '<em>GIFT</em>',
+      sub: (detail || fallback).toUpperCase(),
+    };
+  }
+
+  if (staticKind === 'gift') {
+    return {
+      bigHtml: '<em>GIFT</em>',
+      sub: (clean || fallback).toUpperCase(),
+    };
+  }
+
+  const ordBadgeMatch = /\b(\d+)(?:st|nd|rd|th)?\s+badge\b/i.exec(clean);
+  if (ordBadgeMatch?.[1]) {
+    const count = Number.parseInt(ordBadgeMatch[1], 10);
+    return {
+      bigHtml: `<em>${count}</em> ${count === 1 ? 'BADGE' : 'BADGES'}`,
+      sub: clean.toUpperCase(),
+    };
+  }
+
+  if (/^(?:sail|via|after|once|show|beat|defeat|talk|inspect)\b/i.test(clean)) {
+    return {
+      bigHtml: '<em>UNLOCK</em>',
+      sub: clean.toUpperCase(),
+    };
+  }
+
+  return {
+    bigHtml: '<em>STATIC</em>',
+    sub: (clean || fallback).toUpperCase(),
+  };
+}
+
 function buildTelemetryLedgerHtml(params: {
   readonly levelText: string;
   readonly levelSub: string;
@@ -358,15 +485,15 @@ function buildTelemetryLedgerHtml(params: {
   readonly statSub: string;
   readonly weakBigHtml: string;
   readonly weakSub: string;
-  readonly rateBigHtml: string;
-  readonly rateSub: string;
+  readonly unlockBigHtml: string;
+  readonly unlockSub: string;
 }): string {
   return (
     '<div class="v2-tele-ledger">' +
     `<div class="v2-tele-cell"><div class="v2-tele-big">${params.levelText}</div><div class="v2-tele-k v2-mono">${esc(params.levelSub)}</div></div>` +
     `<div class="v2-tele-cell"><div class="v2-tele-big">${params.statBigHtml}</div><div class="v2-tele-k v2-mono">${esc(params.statSub)}</div></div>` +
     `<div class="v2-tele-cell"><div class="v2-tele-big">${params.weakBigHtml}</div><div class="v2-tele-k v2-mono">${esc(params.weakSub)}</div></div>` +
-    `<div class="v2-tele-cell"><div class="v2-tele-big">${params.rateBigHtml}</div><div class="v2-tele-k v2-mono">${esc(params.rateSub)}</div></div>` +
+    `<div class="v2-tele-cell"><div class="v2-tele-big">${params.unlockBigHtml}</div><div class="v2-tele-k v2-mono">${esc(params.unlockSub)}</div></div>` +
     '</div>'
   );
 }
@@ -429,6 +556,7 @@ function upgradeLegendaryDirectoryCard(card: HTMLElement): void {
   const dexNum = Number.parseInt(card.dataset['dex'] || '', 10);
   const dexNumDisplay =
     card.querySelector('.dex-num')?.textContent?.trim() || (Number.isFinite(dexNum) ? `#${dexNum}` : '');
+  const nationalDexNum = Number.parseInt(dexNumDisplay.replaceAll(/\D+/g, ''), 10);
   const sprImg = card.querySelector<HTMLImageElement>('img.dex-spr');
   const spriteKey = sprImg?.dataset['mon'] || '';
   const modeBadge = card.querySelector<HTMLElement>('.leg-mode-badge');
@@ -437,7 +565,7 @@ function upgradeLegendaryDirectoryCard(card: HTMLElement): void {
   const speciesName =
     extractCleanSpeciesName(nmClone?.textContent || card.querySelector('.dex-nm')?.textContent || '') || 'Legendary';
 
-  const art = resolveLegendaryArt(dexNum, spriteKey, speciesName);
+  const art = resolveLegendaryArt(dexNum, spriteKey, speciesName, nationalDexNum);
   const dossier = art ? LEGENDARY_DOSSIERS[art.slug] : undefined;
 
   const lvNum =
@@ -455,7 +583,6 @@ function upgradeLegendaryDirectoryCard(card: HTMLElement): void {
       .trim() || 'Encounter moves';
 
   const typeIds = parseTypesFromIcons(card);
-  const typeNames = typeIds.map((ti) => TYPES[ti]?.toUpperCase()).filter((v): v is string => Boolean(v));
   const primaryTypeColor = typeIds[0] !== undefined ? TCOL[typeIds[0]] : undefined;
   if (primaryTypeColor) {
     card.style.setProperty('--leg-accent', primaryTypeColor);
@@ -473,13 +600,13 @@ function upgradeLegendaryDirectoryCard(card: HTMLElement): void {
   const peak = parsePeakStat(statPairs);
   const primaryAbility = absEl?.querySelector('b')?.textContent?.trim().toUpperCase() || peak.label;
   const weak = computeWeaknessTelemetry(typeIds);
-  const catchRate = dossier?.catchRate ?? 3;
+  const unlockTele = parseUnlockTelemetry(unlockRaw, staticKind, staticCat);
 
-  const bleedText = dossier?.bleed ?? speciesName.split(/[\s(]+/)[0]?.toUpperCase() ?? 'LEGEND';
-  const subParts = [dossier?.epithet ?? staticCat.toUpperCase()];
-  if (typeNames.length > 0) {
-    subParts.push(typeNames.join(' / '));
-  }
+  const bleedText =
+    dossier?.bleed ??
+    art?.name.split(/[\s(]+/)[0]?.toUpperCase() ??
+    speciesName.split(/[\s(]+/)[0]?.toUpperCase() ??
+    'LEGEND';
 
   const storyText =
     dossier?.story ??
@@ -492,7 +619,7 @@ function upgradeLegendaryDirectoryCard(card: HTMLElement): void {
       ? 'Check your party slots before claiming and inspect the full Pokédex entry to plan its nature, held item, and coverage moves.'
       : 'Save directly in front of the encounter, inflict paralysis or sleep on turn one, and keep your team healthy while stalling for capture.');
 
-  card.classList.add('gift-page', 'is-static', 'ed-specimen-plate', 'v2-leg-host');
+  card.classList.add('gift-page', 'is-static', 'ed-specimen-plate', 'v2-leg-host', 'is-unified');
   if (art) {
     card.classList.add('v2-leg-featured', 'has-v2-art');
   }
@@ -502,7 +629,7 @@ function upgradeLegendaryDirectoryCard(card: HTMLElement): void {
   topbar.className = 'gp-topbar';
   const kicker = doc.createElement('div');
   kicker.className = 'gp-kicker inline-flex items-center gap-1.5 min-w-0';
-  const topParts = [staticCat.toUpperCase(), staticZone.toUpperCase(), lvNum ? `LV ${lvNum}` : ''].filter(Boolean);
+  const topParts = [staticCat.toUpperCase(), staticZone.toUpperCase()].filter(Boolean);
   kicker.innerHTML =
     '<span class="icon-[lucide--star] size-3.5 shrink-0 opacity-80" aria-hidden="true"></span>' +
     `<span class="truncate">${esc(topParts.join(' · '))}</span>`;
@@ -510,23 +637,56 @@ function upgradeLegendaryDirectoryCard(card: HTMLElement): void {
     kicker.append(modeBadge);
   }
   topbar.append(kicker);
+
+  const topActions = doc.createElement('div');
+  topActions.className = 'inline-flex items-center gap-2.5 shrink-0';
+  const ctaEl = doc.createElement('span');
+  ctaEl.className =
+    'dex-card-cta inline-flex items-center gap-0.5 font-mono text-[10px] font-bold uppercase tracking-[0.06em] text-milestone-fg shrink-0';
+  ctaEl.innerHTML = `<span>${esc(ctaLabel)}</span><span class="icon-[lucide--chevron-right] size-3.5 shrink-0" aria-hidden="true"></span>`;
+  topActions.append(ctaEl);
   if (trkLbl) {
     upgradeLegendActionPill(trkLbl);
-    topbar.append(trkLbl);
+    topActions.append(trkLbl);
   }
+  topbar.append(topActions);
 
-  // 2. Full-Width Legendary Climax Plate (.v2-leg-plate.ed-grain.v2-leg-spread)
+  // 2. Unified Full-Width Legendary Plate (Header w/ Lv/BST/Types/Ability + Description | Base Stats | Artwork)
   const plate = doc.createElement('div');
-  plate.className = 'v2-leg-plate ed-grain v2-leg-spread';
+  plate.className = 'v2-leg-plate ed-grain v2-leg-spread is-unified';
   if (primaryTypeColor) {
     plate.style.setProperty('--leg-accent', primaryTypeColor);
   }
-  const wrapPolygon = art ? getEditorialArtWrapPolygon(art.slug, 'right') : null;
-  const artStyleAttr = wrapPolygon ? ` style="shape-outside:${wrapPolygon};shape-margin:12px"` : '';
   const artHtml = art
-    ? `<img class="v2-leg-art" src="${esc(getEditorialArtUrl(art.slug))}" alt="${esc(art.alt)}" width="248" height="248" loading="lazy" decoding="async"${artStyleAttr} onerror="this.hidden=true">`
+    ? `<img class="v2-leg-art is-staged" src="${esc(getEditorialArtUrl(art.slug))}" alt="${esc(art.alt)}" width="212" height="212" loading="lazy" decoding="async" onerror="this.hidden=true">`
     : '';
   const pillLabel = dossier?.pill ?? `${staticCat.toUpperCase()}${dexNumDisplay ? ` · ${dexNumDisplay}` : ''}`;
+
+  const statsCardHtml =
+    statPairs.length > 0
+      ? '<div class="v2-leg-stats-card">' +
+        '<div class="v2-leg-stats-hdr">' +
+        '<span class="inline-flex items-center gap-1.5">' +
+        '<span class="icon-[lucide--bar-chart-2] size-3 shrink-0 opacity-75" aria-hidden="true"></span>' +
+        '<span>Base Stats</span>' +
+        '</span>' +
+        (bst > 0 ? `<span class="v2-leg-stats-bst">BST ${bst}</span>` : '') +
+        '</div>' +
+        statPairs
+          .map(([k, val]) => {
+            const pct = Math.min(100, Math.max(4, Math.round((val / 160) * 100)));
+            const col = classifyLegendStatColor(val);
+            return (
+              '<div class="gp-srow v2-leg-srow">' +
+              `<b>${esc(k)}</b>` +
+              `<span class="gp-sval"><span class="gp-snum">${val}</span></span>` +
+              `<div class="gp-strack v2-sbar-track"><div class="gp-sfill v2-sbar-fill" style="width:${pct}%;background-color:${col}"></div></div>` +
+              '</div>'
+            );
+          })
+          .join('') +
+        '</div>'
+      : '';
 
   plate.innerHTML =
     '<div class="v2-leg-top-rule" aria-hidden="true"></div>' +
@@ -538,12 +698,19 @@ function upgradeLegendaryDirectoryCard(card: HTMLElement): void {
     `<span class="v2-leg-kicker v2-mono">${esc(`LEGENDARY CLIMAX · ${staticZone.toUpperCase()}`)}</span>` +
     `<span class="v2-leg-pill v2-mono">${esc(pillLabel)}</span>` +
     '</div>' +
+    '<div class="v2-leg-stage">' +
+    '<div class="v2-leg-copy">' +
+    '<div class="v2-leg-title-row">' +
     `<h3 class="v2-leg-title">${esc(speciesName)}</h3>` +
-    `<p class="v2-leg-sub v2-mono">${esc(subParts.join(' · '))}</p>` +
-    '<div class="v2-leg-wrap">' +
-    artHtml +
+    (lvNum ? `<span class="gp-lv-pill v2-leg-lv-pill">Lv&nbsp;${esc(lvNum)}</span>` : '') +
+    (bst > 0 ? `<span class="v2-leg-bst-pill v2-mono">BST ${bst}</span>` : '') +
+    '</div>' +
+    '<div class="v2-leg-header-meta" data-v2-leg-meta="1"></div>' +
     `<p class="v2-leg-story">${esc(storyText)}</p>` +
     `<p class="v2-leg-tip"><strong>Tactical Key:</strong> ${esc(tipText)}</p>` +
+    '</div>' +
+    statsCardHtml +
+    `<div class="v2-leg-art-col" data-v2-leg-art="1">${artHtml}</div>` +
     '</div>' +
     '</div>' +
     buildTelemetryLedgerHtml({
@@ -553,103 +720,36 @@ function upgradeLegendaryDirectoryCard(card: HTMLElement): void {
       statSub: primaryAbility,
       weakBigHtml: weak.countLabel,
       weakSub: weak.detailLabel,
-      rateBigHtml: `RATE <em>${catchRate}</em>`,
-      rateSub: (unlockRaw || staticCat).toUpperCase(),
+      unlockBigHtml: unlockTele.bigHtml,
+      unlockSub: unlockTele.sub,
     });
 
-  // 3. Two-Column Specimen Plate Body (.gp-grid)
-  const gpGrid = doc.createElement('div');
-  gpGrid.className = 'gp-grid';
-  const colLeft = doc.createElement('div');
-  colLeft.className = 'gp-col-left';
-  const colRight = doc.createElement('div');
-  colRight.className = 'gp-col-right';
-
-  // Left: Specimen Hero (.gp-hero) — upgradeEncounterMoves attaches .encounter-moves right below this!
-  const hero = doc.createElement('div');
-  hero.className = 'gp-hero flex items-center gap-3.5 min-w-0';
-  if (Number.isFinite(dexNum) && dexNum > 0) {
-    hero.dataset['dex'] = String(dexNum);
-  }
-  if (lvNum) {
-    hero.dataset['encounterLevel'] = lvNum;
-    hero.dataset['encounterKind'] = staticKind === 'gift' ? 'gift' : 'static';
-  }
-  if (sprImg) {
-    sprImg.classList.remove('dex-spr');
-    sprImg.classList.add('gp-hero-spr', 'ed-pixel-sprite', 'w-16', 'h-16', 'shrink-0', 'object-contain');
-    hero.append(sprImg);
+  const metaSlot = plate.querySelector<HTMLElement>('[data-v2-leg-meta]');
+  if (metaSlot) {
+    if (typesEl) {
+      typesEl.classList.add('v2-leg-types', 'inline-flex', 'items-center', 'flex-wrap', 'gap-1');
+      metaSlot.append(typesEl);
+    }
+    if (absEl) {
+      absEl.classList.add('v2-leg-ab', 'gp-ab-line', 'text-[11.5px]', 'text-muted-foreground', 'leading-snug');
+      metaSlot.append(absEl);
+    }
+    if (!metaSlot.hasChildNodes()) {
+      metaSlot.remove();
+    }
   }
 
-  const heroInfo = doc.createElement('div');
-  heroInfo.className = 'min-w-0 flex-1 flex flex-col gap-1';
-
-  const heroNm = doc.createElement('div');
-  heroNm.className =
-    'gp-hero-nm flex items-center flex-wrap gap-1.5 text-[15px] font-extrabold text-foreground leading-tight';
-  heroNm.innerHTML = `<span>${esc(speciesName)}</span>${lvNum ? `<span class="gp-lv-pill">Lv&nbsp;${esc(lvNum)}</span>` : ''}`;
-  heroInfo.append(heroNm);
-
-  if (typesEl) {
-    typesEl.classList.add('flex', 'items-center', 'flex-wrap', 'gap-1');
-    heroInfo.append(typesEl);
-  }
-  if (absEl) {
-    absEl.classList.add('gp-ab-line', 'text-[11.5px]', 'text-muted-foreground', 'leading-snug');
-    heroInfo.append(absEl);
-  }
-  if (bst > 0) {
-    const bstLine = doc.createElement('div');
-    bstLine.className = 'gp-bst-line is-v2-bst';
-    bstLine.innerHTML = `<span class="gp-bst-k">BST</span><span class="gp-bst-val">${bst}</span>`;
-    heroInfo.append(bstLine);
-  }
-  hero.append(heroInfo);
-  colLeft.append(hero);
-
-  // Right: Editorial Base Stat Bars (.gp-sbox) + Unlock Notes & CTA footer
-  if (statPairs.length > 0) {
-    const sbox = doc.createElement('div');
-    sbox.className = 'gp-sbox';
-    const rowsHtml = statPairs
-      .map(([k, val]) => {
-        const pct = Math.min(100, Math.max(4, Math.round((val / 160) * 100)));
-        const col = classifyLegendStatColor(val);
-        return (
-          '<div class="gp-srow">' +
-          `<b>${esc(k)}</b>` +
-          `<span class="gp-sval"><span class="gp-snum">${val}</span></span>` +
-          `<div class="gp-strack v2-sbar-track"><div class="gp-sfill v2-sbar-fill" style="width:${pct}%;background-color:${col}"></div></div>` +
-          '</div>'
-        );
-      })
-      .join('');
-    sbox.innerHTML =
-      '<div class="gp-subhdr flex items-center justify-between gap-2 pb-2 mb-1 border-b border-border">' +
-      '<span class="inline-flex items-center gap-1.5">' +
-      '<span class="icon-[lucide--bar-chart-2] size-3.5 shrink-0 opacity-75" aria-hidden="true"></span>' +
-      '<span>Base Stats</span>' +
-      '</span>' +
-      `<span class="gp-subhdr-meta">BST ${bst}</span>` +
-      '</div>' +
-      rowsHtml;
-    colRight.append(sbox);
+  // Fallback to the pixel sprite only if no editorial artwork resolved
+  if (!art && sprImg) {
+    const artCol = plate.querySelector<HTMLElement>('[data-v2-leg-art]');
+    if (artCol) {
+      sprImg.classList.remove('dex-spr');
+      sprImg.classList.add('v2-leg-art', 'is-staged', 'ed-pixel-sprite', 'w-28', 'h-28', 'object-contain');
+      artCol.append(sprImg);
+    }
   }
 
-  const tips = doc.createElement('div');
-  tips.className =
-    'gp-tips mt-auto border-t! border-border! px-3.5 py-2.5 flex items-center justify-between gap-3 flex-wrap';
-  const unlockText = unlockRaw || `${staticZone} · ${staticCat}`;
-  tips.innerHTML =
-    `<span class="gp-tips-sum text-[11.5px] text-muted-foreground min-w-0 flex-1">${esc(unlockText)}</span>` +
-    `<span class="dex-card-cta inline-flex items-center gap-1 font-mono text-[10.5px] font-bold uppercase tracking-[0.06em] text-milestone-fg shrink-0">` +
-    `<span>${esc(ctaLabel)}</span>` +
-    '<span class="icon-[lucide--chevron-right] size-3.5 shrink-0" aria-hidden="true"></span>' +
-    '</span>';
-  colRight.append(tips);
-
-  gpGrid.append(colLeft, colRight);
-  card.replaceChildren(topbar, plate, gpGrid);
+  card.replaceChildren(topbar, plate);
 }
 
 function upgradeLegendaryStaticMilestone(card: HTMLElement): void {
@@ -716,7 +816,7 @@ function upgradeLegendaryStaticMilestone(card: HTMLElement): void {
   const tipText =
     dossier?.tacticalTip ??
     'Save directly in front of the encounter, inflict paralysis or sleep on turn one, and keep your team healthy while stalling for capture.';
-  const catchRate = dossier?.catchRate ?? 3;
+  const unlockTele = parseUnlockTelemetry(whenText, 'static', 'ONE-TIME ENCOUNTER');
 
   const plate = doc.createElement('div');
   plate.className = 'v2-leg-plate ed-grain v2-leg-spread';
@@ -750,8 +850,8 @@ function upgradeLegendaryStaticMilestone(card: HTMLElement): void {
       statSub: primaryAbility,
       weakBigHtml: weak.countLabel,
       weakSub: weak.detailLabel,
-      rateBigHtml: `RATE <em>${catchRate}</em>`,
-      rateSub: whenText.toUpperCase(),
+      unlockBigHtml: unlockTele.bigHtml,
+      unlockSub: unlockTele.sub,
     });
 
   const locSlot = plate.querySelector<HTMLElement>('.v2-leg-loc-slot');

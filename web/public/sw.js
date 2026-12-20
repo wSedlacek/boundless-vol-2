@@ -1,7 +1,7 @@
 const CACHE_VERSION = 'v55';
-const CACHE_NAME = `bb2-redux-guide-${CACHE_VERSION}`;
-const DATA_CACHE_NAME = `bb2-redux-guide-data-${CACHE_VERSION}`;
-const ASSET_CACHE_NAME = `bb2-redux-guide-assets-${CACHE_VERSION}`;
+const CACHE_NAME = `bb2-vol2-guide-${CACHE_VERSION}`;
+const DATA_CACHE_NAME = `bb2-vol2-guide-data-${CACHE_VERSION}`;
+const ASSET_CACHE_NAME = `bb2-vol2-guide-assets-${CACHE_VERSION}`;
 const ACTIVE_CACHES = new Set([CACHE_NAME, DATA_CACHE_NAME, ASSET_CACHE_NAME]);
 const MAX_DATA_ENTRIES = 160;
 const MAX_ASSET_ENTRIES = 800;
@@ -92,7 +92,7 @@ self.addEventListener('activate', (event) => {
       .then(async (keys) =>
         Promise.all(
           keys
-            .filter((k) => k.startsWith('bb2-redux-guide-') && !ACTIVE_CACHES.has(k))
+            .filter((k) => k.startsWith('bb2-vol2-guide-') && !ACTIVE_CACHES.has(k))
             .map(async (k) => caches.delete(k)),
         ),
       )

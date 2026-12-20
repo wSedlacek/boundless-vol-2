@@ -3,7 +3,7 @@
 Deep creator-intent & team-building analysis across all 20 hacks (Gens 1-8)
 in research/romhack_analysis.sqlite, grouped by creator school:
   - Legacy Team (Yellow, Crystal, Emerald, X&Y Legacy)
-  - Drayano (FireRed Omega, SGSS, Blaze Black 1, BB2 Redux, RenPlat, Rising Ruby)
+  - Drayano (FireRed Omega, SGSS, Blaze Black 1, BB2 Vol. II, RenPlat, Rising Ruby)
   - Buffel Saft (Eternal X/Wilting Y, Photonic Sun/Prismatic Moon, Inclement Emerald)
   - Tactical Nuzlocke / Modern (Cascade White 2, Sterling Silver, Radical Red 4.1, Luminescent Platinum, VW+, EK)
 """
@@ -114,7 +114,7 @@ def main():
         if tool_str:
             print(f"    Tools: {tool_str}")
 
-    # 4. Drayano (BB2 Redux + Renegade Platinum) & Buffel Saft (Eternal X) Early/Mid Gym Case Studies
+    # 4. Drayano (BB2 Vol. II + Renegade Platinum) & Buffel Saft (Eternal X) Early/Mid Gym Case Studies
     print('\n=== 3. DRAYANO & BUFFEL SAFT: ICONIC EARLY/MID MILESTONE TEAMS ===')
     for slug, names in [
         ('bb2_redux_1_4', ['Cheren', 'Roxie', 'Burgh', 'Elesa', 'Clay']),

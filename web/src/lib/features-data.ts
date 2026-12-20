@@ -1,12 +1,12 @@
 /**
- * Player-facing Features catalog for Boundless Black 2 Enhanced & Redux.
- * Opens with the Boundless Black 2 foundation note, then Enhanced, Redux, and New 3DS.
+ * Player-facing Features catalog for Boundless Black 2 Vol. I & Vol. II.
+ * Opens with the Boundless Black 2 foundation note, then Vol. I, Vol. II, and New 3DS.
  * Rendered by FeaturesView.svelte and checked by web/tests/features.test.ts.
  */
 
 export type FeatureTone = 'amber' | 'sky' | 'emerald' | 'violet' | 'rose' | 'teal';
 
-export type FeatureLayer = 'enhanced' | 'redux' | '3ds';
+export type FeatureLayer = 'vol1' | 'vol2' | '3ds';
 
 export interface FeatureHighlight {
   label: string;
@@ -29,7 +29,7 @@ export interface FeatureEntry {
 }
 
 export interface FeatureGroup {
-  id: 'enhanced' | 'redux' | '3ds';
+  id: 'vol1' | 'vol2' | '3ds';
   anchor: string;
   kicker: string;
   title: string;
@@ -45,42 +45,42 @@ export const FEATURES_BASE_NOTE = {
   headline: 'Includes every Boundless Black 2 feature',
   headerLead: 'Includes every Boundless Black 2 feature.',
   summary:
-    'Enhanced, Redux, and the New 3DS port all start from magickappy’s Boundless Black 2. Gens 1–9, Mega Evolution, Johto as a second region, DexNav, Following Pokémon, Global EXP Share, and the rest of the original hack stay in every build. The cards below are what this project adds on top.',
+    'Vol. I, Vol. II, and the New 3DS port all start from magickappy’s Boundless Black 2. Gens 1–9, Mega Evolution, Johto as a second region, DexNav, Following Pokémon, Global EXP Share, and the rest of the original hack stay in every build. The cards below are what this project adds on top.',
   href: 'https://magickappy.github.io/boundless-black-2/',
   linkLabel: 'Boundless Black 2 features',
   stackAria: 'How this project layers on Boundless Black 2',
   stack: [
     { name: 'Boundless Black 2', hint: 'Original hack' },
-    { name: 'Enhanced', hint: 'QoL and battle tools' },
-    { name: 'Redux', hint: 'Balance overhaul' },
+    { name: 'Vol. I', hint: 'QoL and battle tools' },
+    { name: 'Vol. II', hint: 'Balance overhaul' },
     { name: 'New 3DS', hint: 'Widescreen presentation' },
   ],
 } as const;
 
 export const FEATURES_START_NOTE = {
-  headline: 'Start a fresh save for Redux',
+  headline: 'Start a fresh save for Vol. II',
   summary:
-    'Layer 2 Redux rewrites abilities, learnsets, and trainer data. Gen 5 stores each Pokémon’s ability ID in the save, so loading a pre-Redux file leaves old party members with outdated kits. Always begin a new adventure on the Redux patch.',
+    'Layer 2 Vol. II rewrites abilities, learnsets, and trainer data. Gen 5 stores each Pokémon’s ability ID in the save, so loading a pre-Vol. II file leaves old party members with outdated kits. Always begin a new adventure on the Vol. II patch.',
   layers:
-    'Every Redux build includes Enhanced. Play Enhanced alone for QoL, battle tools, DexNav, and opt-in Nuzlocke on the vanilla Boundless curve  -  or stack Redux for Easy / Normal / Challenge, curated wilds, modernized marts, and rebuilt trainers. The native New 3DS CIA (bw2-3ds) runs the same Enhanced/Redux ROM with widescreen, 60 FPS presentation, stereoscopic 3D, and LiveSync  -  without changing game rules or save compatibility.',
+    'Every Vol. II build includes Vol. I. Play Vol. I alone for QoL, battle tools, DexNav, and opt-in Nuzlocke on the vanilla Boundless curve  -  or stack Vol. II for Easy / Normal / Challenge, curated wilds, modernized marts, and rebuilt trainers. The native New 3DS CIA (bw2-3ds) runs the same Vol. I / Vol. II ROM with widescreen, 60 FPS presentation, stereoscopic 3D, and LiveSync  -  without changing game rules or save compatibility.',
 } as const;
 
 export const FEATURE_GROUPS: ReadonlyArray<FeatureGroup> = [
   {
-    id: 'enhanced',
-    shortTitle: 'Enhanced',
-    anchor: 'features-enhanced',
-    kicker: 'Layer 1 · Base Enhanced',
-    title: 'Enhanced Features',
+    id: 'vol1',
+    shortTitle: 'Vol. I',
+    anchor: 'features-vol1',
+    kicker: 'Layer 1 · Vol. I',
+    title: 'Vol. I Features',
     intro:
-      'Enhanced adds battle tools, field shortcuts, DexNav, and an optional Nuzlocke Challenge while keeping the original Boundless Black 2 progression.',
+      'Vol. I adds battle tools, field shortcuts, DexNav, and an optional Nuzlocke Challenge while keeping the original Boundless Black 2 progression.',
     iconId: 'bolt',
     tone: 'sky',
     entries: [
       {
         id: 'battle-info',
         name: 'Battle Info HUD',
-        layer: 'enhanced',
+        layer: 'vol1',
         badge: 'Battle',
         blurb: 'See types and move effectiveness before you attack.',
         details:
@@ -89,7 +89,7 @@ export const FEATURE_GROUPS: ReadonlyArray<FeatureGroup> = [
       {
         id: 'mega-evolve',
         name: 'Mega Evolve',
-        layer: 'enhanced',
+        layer: 'vol1',
         badge: 'Fight',
         blurb: 'Trigger Mega Evolution from the Fight screen.',
         details:
@@ -100,7 +100,7 @@ export const FEATURE_GROUPS: ReadonlyArray<FeatureGroup> = [
       {
         id: 'capture-odds',
         name: 'Capture Odds',
-        layer: 'enhanced',
+        layer: 'vol1',
         badge: 'Battle Bag',
         blurb: 'Compare catch chances before choosing a Poké Ball.',
         details: 'Each ball shows a color-coded capture percentage in the Battle Bag list and on its detail screen.',
@@ -108,7 +108,7 @@ export const FEATURE_GROUPS: ReadonlyArray<FeatureGroup> = [
       {
         id: 'quick-throw',
         name: 'Quick Throw',
-        layer: 'enhanced',
+        layer: 'vol1',
         badge: 'X or touch',
         blurb: 'Throw your last used Poké Ball again.',
         details:
@@ -117,7 +117,7 @@ export const FEATURE_GROUPS: ReadonlyArray<FeatureGroup> = [
       {
         id: 'instant-ui',
         name: 'Instant UI',
-        layer: 'enhanced',
+        layer: 'vol1',
         badge: 'Options',
         blurb: 'Skip the wait for text and HP and EXP bars.',
         details:
@@ -126,7 +126,7 @@ export const FEATURE_GROUPS: ReadonlyArray<FeatureGroup> = [
       {
         id: 'fast-battles',
         name: 'Fast Battles',
-        layer: 'enhanced',
+        layer: 'vol1',
         badge: 'Options',
         blurb: 'Play battle animations at double speed.',
         details:
@@ -135,7 +135,7 @@ export const FEATURE_GROUPS: ReadonlyArray<FeatureGroup> = [
       {
         id: 'quick-save',
         name: 'Quick Save',
-        layer: 'enhanced',
+        layer: 'vol1',
         badge: 'Options',
         blurb: 'Save without the long save animation.',
         details: 'Turn on Quick Save to go straight to saving and get confirmation as soon as it finishes.',
@@ -143,7 +143,7 @@ export const FEATURE_GROUPS: ReadonlyArray<FeatureGroup> = [
       {
         id: 'bag-auto-sort',
         name: 'Bag Auto-Sort',
-        layer: 'enhanced',
+        layer: 'vol1',
         badge: 'Options',
         blurb: 'Keep each Bag pocket in your preferred order.',
         details:
@@ -152,7 +152,7 @@ export const FEATURE_GROUPS: ReadonlyArray<FeatureGroup> = [
       {
         id: 'ui-theme',
         name: 'UI Theme',
-        layer: 'enhanced',
+        layer: 'vol1',
         badge: 'Options',
         blurb: 'Switch between Black 2 and White 2 menu skins.',
         details: 'Change the skin during your adventure and choose an accent color separately.',
@@ -160,7 +160,7 @@ export const FEATURE_GROUPS: ReadonlyArray<FeatureGroup> = [
       {
         id: 'color-theme',
         name: 'Color Theme',
-        layer: 'enhanced',
+        layer: 'vol1',
         badge: 'Options',
         blurb: 'Choose from eight accent colors.',
         details: 'Your chosen accent appears in menus and on the battle HUD with either UI theme.',
@@ -168,7 +168,7 @@ export const FEATURE_GROUPS: ReadonlyArray<FeatureGroup> = [
       {
         id: 'bw1-protagonists',
         name: 'Hilbert & Hilda',
-        layer: 'enhanced',
+        layer: 'vol1',
         badge: 'New Game',
         blurb: 'Play as the original Black & White protagonists with full overworld, battle, and Trainer Card remaps.',
         details:
@@ -178,7 +178,7 @@ export const FEATURE_GROUPS: ReadonlyArray<FeatureGroup> = [
       {
         id: 'select-menu',
         name: 'Extended SELECT Quick Menu',
-        layer: 'enhanced',
+        layer: 'vol1',
         badge: 'SELECT',
         blurb: 'Portable PC, Change Season, Day Cycle, Auto Run, and optional Infinite Repel.',
         details:
@@ -190,7 +190,7 @@ export const FEATURE_GROUPS: ReadonlyArray<FeatureGroup> = [
       {
         id: 'fast-centers',
         name: 'Fast Pokémon Centers',
-        layer: 'enhanced',
+        layer: 'vol1',
         badge: 'Healing',
         blurb: 'Heal your party on the first press.',
         details:
@@ -199,7 +199,7 @@ export const FEATURE_GROUPS: ReadonlyArray<FeatureGroup> = [
       {
         id: 'capture-swap',
         name: 'Full-Party Capture Swap',
-        layer: 'enhanced',
+        layer: 'vol1',
         badge: 'Catching',
         blurb: 'Add a new catch to a full party right away.',
         details:
@@ -208,7 +208,7 @@ export const FEATURE_GROUPS: ReadonlyArray<FeatureGroup> = [
       {
         id: 'battle-scan',
         name: 'Battle Scan',
-        layer: 'enhanced',
+        layer: 'vol1',
         badge: 'Hold L/R',
         blurb: 'Inspect an opponent during battle.',
         details: 'Hold L or R to open a read-only summary of your foe without going through your party.',
@@ -216,9 +216,9 @@ export const FEATURE_GROUPS: ReadonlyArray<FeatureGroup> = [
         guideLabel: 'Trainer’s School',
       },
       {
-        id: 'redux-ai',
-        name: 'Redux AI',
-        layer: 'enhanced',
+        id: 'vol2-ai',
+        name: 'Vol. II AI',
+        layer: 'vol1',
         badge: 'Battle',
         blurb: 'Opponents weigh damage, knockouts, and switch risks.',
         details:
@@ -227,7 +227,7 @@ export const FEATURE_GROUPS: ReadonlyArray<FeatureGroup> = [
       {
         id: 'dexnav',
         name: 'Native DexNav',
-        layer: 'enhanced',
+        layer: 'vol1',
         badge: 'C-Gear',
         blurb: 'Search for a wild species in the current area.',
         details:
@@ -236,7 +236,7 @@ export const FEATURE_GROUPS: ReadonlyArray<FeatureGroup> = [
       {
         id: 'strategy-dex',
         name: 'Strategy Pokédex',
-        layer: 'enhanced',
+        layer: 'vol1',
         badge: 'Pokédex',
         blurb: 'Look up stats, habitats, moves, cries, and forms in game.',
         details:
@@ -245,7 +245,7 @@ export const FEATURE_GROUPS: ReadonlyArray<FeatureGroup> = [
       {
         id: 'complete-ost',
         name: 'Complete OST',
-        layer: 'enhanced',
+        layer: 'vol1',
         badge: 'Music',
         blurb: 'Hear more music during key battles.',
         details: 'The expanded soundtrack adds themes for trainer fights and legendary Pokémon encounters.',
@@ -253,7 +253,7 @@ export const FEATURE_GROUPS: ReadonlyArray<FeatureGroup> = [
       {
         id: 'overworld-encounters',
         name: 'Overworld Encounters',
-        layer: 'enhanced',
+        layer: 'vol1',
         badge: 'Field',
         blurb: 'Spot roaming wild Pokémon in tall grass.',
         details: 'Bumping into a roaming Pokémon starts a battle. You can toggle these encounters in Options.',
@@ -261,7 +261,7 @@ export const FEATURE_GROUPS: ReadonlyArray<FeatureGroup> = [
       {
         id: 'aggressive-overworld',
         name: 'Wild Pokémon Temperaments',
-        layer: 'enhanced',
+        layer: 'vol1',
         badge: 'Field',
         blurb: 'Bold wild Pokémon spot you and give chase, while timid, outmatched, or repelled ones flee.',
         details:
@@ -277,30 +277,30 @@ export const FEATURE_GROUPS: ReadonlyArray<FeatureGroup> = [
       {
         id: 'nuzlocke',
         name: 'Built-In Nuzlocke Challenge',
-        layer: 'enhanced',
+        layer: 'vol1',
         badge: 'Opt-in',
         blurb: 'Asked once at New Game. Default is No  -  say Yes and the rules lock for that save.',
         details:
-          '122-area first-encounter catch lock, permadeath (no Center/whiteout/PC healing or Revive items), forced nicknames, and a whiteout game-over menu (A continue / START title). Optional Dupes Clause, Shiny Clause, and Gifts/Statics/DexNav area counting. Set battle style still follows Difficulty when Redux is installed.',
+          '122-area first-encounter catch lock, permadeath (no Center/whiteout/PC healing or Revive items), forced nicknames, and a whiteout game-over menu (A continue / START title). Optional Dupes Clause, Shiny Clause, and Gifts/Statics/DexNav area counting. Set battle style still follows Difficulty when Vol. II is installed.',
         tags: ['Permadeath', 'Nicknames', 'Dupes'],
       },
     ],
   },
   {
-    id: 'redux',
-    shortTitle: 'Redux',
-    anchor: 'features-redux',
-    kicker: 'Layer 2 · Optional Redux',
-    title: 'Redux-Specific Features',
+    id: 'vol2',
+    shortTitle: 'Vol. II',
+    anchor: 'features-vol2',
+    kicker: 'Layer 2 · Vol. II',
+    title: 'Vol. II-Specific Features',
     intro:
-      'The optional balance overhaul stacked on Enhanced. Requires a new save. Adds Easy / Normal / Challenge, Edge EXP caps, and a full rewrite of species, moves, wilds, trainers, and shops. The Interactive Strategy Guide covers these changes.',
+      'The optional balance overhaul stacked on Vol. I. Requires a new save. Adds Easy / Normal / Challenge, Edge EXP caps, and a full rewrite of species, moves, wilds, trainers, and shops. The Interactive Strategy Guide covers these changes.',
     iconId: 'sparkle',
     tone: 'emerald',
     entries: [
       {
         id: 'diff-easy',
         name: 'Easy (Classic Rules)',
-        layer: 'redux',
+        layer: 'vol2',
         badge: 'Caps OFF',
         blurb: 'Shift/Set choice, bag items allowed, softer enemy levels and light organic IVs/EVs.',
         details:
@@ -310,7 +310,7 @@ export const FEATURE_GROUPS: ReadonlyArray<FeatureGroup> = [
       {
         id: 'diff-normal',
         name: 'Normal',
-        layer: 'redux',
+        layer: 'vol2',
         badge: 'Edge EXP caps',
         blurb: 'Forced Set, no bag items in trainer battles, and major boss aces sit +1 above your cap.',
         details:
@@ -320,7 +320,7 @@ export const FEATURE_GROUPS: ReadonlyArray<FeatureGroup> = [
       {
         id: 'diff-challenge',
         name: 'Challenge',
-        layer: 'redux',
+        layer: 'vol2',
         badge: '+1…+4 foes',
         blurb: 'Same player cap as Normal, with +1…+4 enemy bonus levels active above you and bespoke boss rosters.',
         details:
@@ -328,41 +328,41 @@ export const FEATURE_GROUPS: ReadonlyArray<FeatureGroup> = [
         tags: ['Hardest', 'Bespoke bosses'],
       },
       {
-        id: 'redux-types',
+        id: 'vol2-types',
         name: 'Type Changes',
-        layer: 'redux',
+        layer: 'vol2',
         badge: '201 species',
         blurb: 'Build teams around new type combinations.',
         details: 'The type changes cover 201 base species, or 216 entries when alternate forms are included.',
       },
       {
-        id: 'redux-stats',
+        id: 'vol2-stats',
         name: 'Base Stat Adjustments',
-        layer: 'redux',
+        layer: 'vol2',
         badge: '14 changes',
         blurb: 'Some high base stat totals come down.',
-        details: 'Redux reduces the base stat totals of 14 outliers in its review of 1,073 forms.',
+        details: 'Vol. II reduces the base stat totals of 14 outliers in its review of 1,073 forms.',
       },
       {
-        id: 'redux-catch',
+        id: 'vol2-catch',
         name: 'Catch Rates',
-        layer: 'redux',
+        layer: 'vol2',
         badge: 'Wild Pokémon',
         blurb: 'Catch some of the toughest species more easily.',
         details: 'Minimum catch rates help with unusually hard catches. Beldum’s catch rate rises from 3 to 45.',
       },
       {
-        id: 'redux-evolutions',
+        id: 'vol2-evolutions',
         name: 'Earlier Evolutions',
-        layer: 'redux',
+        layer: 'vol2',
         badge: '32 changes',
         blurb: 'Evolve late bloomers earlier in your adventure.',
-        details: 'Redux adjusts 32 evolutions so you can use more fully evolved Pokémon during the story.',
+        details: 'Vol. II adjusts 32 evolutions so you can use more fully evolved Pokémon during the story.',
       },
       {
-        id: 'redux-learnsets',
+        id: 'vol2-learnsets',
         name: 'Custom Learnsets',
-        layer: 'redux',
+        layer: 'vol2',
         badge: '883 learnsets',
         blurb: 'Plan moves as your Pokémon evolve.',
         details: 'Revised learnsets pair moves with abilities so evolved Pokémon can put their strengths to use.',
@@ -370,50 +370,50 @@ export const FEATURE_GROUPS: ReadonlyArray<FeatureGroup> = [
         guideLabel: 'Moves directory',
       },
       {
-        id: 'redux-abilities',
+        id: 'vol2-abilities',
         name: 'Ability Changes',
-        layer: 'redux',
+        layer: 'vol2',
         badge: 'Battle',
-        blurb: 'Several abilities work differently in Redux.',
-        details: 'The revised battle rules for abilities such as Iron Fist and Regenerator apply only in Redux.',
+        blurb: 'Several abilities work differently in Vol. II.',
+        details: 'The revised battle rules for abilities such as Iron Fist and Regenerator apply only in Vol. II.',
       },
       {
-        id: 'redux-moves',
+        id: 'vol2-moves',
         name: 'Move Balance',
-        layer: 'redux',
+        layer: 'vol2',
         badge: '301 moves',
         blurb: 'More attacks land reliably in battle.',
-        details: 'Redux raises minimum accuracy and limits key setup and stall moves to 5–10 PP.',
+        details: 'Vol. II raises minimum accuracy and limits key setup and stall moves to 5–10 PP.',
       },
       {
-        id: 'redux-tms',
+        id: 'vol2-tms',
         name: 'TM Compatibility',
-        layer: 'redux',
+        layer: 'vol2',
         badge: 'TM01–TM199',
         blurb: 'Teach more Pokémon moves from your TM collection.',
-        details: 'Redux adds 600 compatible Pokémon and move pairings for TM01–TM95 and another 403 for TM96–TM199.',
+        details: 'Vol. II adds 600 compatible Pokémon and move pairings for TM01–TM95 and another 403 for TM96–TM199.',
       },
       {
-        id: 'redux-egg-moves',
+        id: 'vol2-egg-moves',
         name: 'Egg Moves',
-        layer: 'redux',
+        layer: 'vol2',
         badge: '164 lines',
         blurb: 'Breed for moves that match revised typings.',
         details: 'Egg move lists change for 164 breedable Pokémon lines that received new types.',
       },
       {
-        id: 'redux-encounters',
+        id: 'vol2-encounters',
         name: 'Seasonal Wild Encounters',
-        layer: 'redux',
+        layer: 'vol2',
         badge: '219 locations',
         blurb: 'Find every Pokémon family and hunt starters in all four seasons.',
         details:
           'Surf, fishing, dark grass, and phenomena have distinct encounter pools. The Unova Town Map reflects the new habitats, and no family relies on a 1% encounter alone.',
       },
       {
-        id: 'redux-grottos',
+        id: 'vol2-grottos',
         name: 'Hidden Grottos',
-        layer: 'redux',
+        layer: 'vol2',
         badge: '20 grottos',
         blurb: 'Find Pokémon with Hidden Abilities and special loot.',
         details:
@@ -422,42 +422,42 @@ export const FEATURE_GROUPS: ReadonlyArray<FeatureGroup> = [
         guideLabel: 'Hidden Grottos',
       },
       {
-        id: 'redux-trainers',
+        id: 'vol2-trainers',
         name: 'Route Trainers',
-        layer: 'redux',
+        layer: 'vol2',
         badge: '1,139 trainers overall',
         blurb: 'Fight shorter route battles for more prize money.',
         details: 'Active route trainers average about 2.55 Pokémon per fight. Prize money increases by 20%.',
       },
       {
-        id: 'redux-bosses',
+        id: 'vol2-bosses',
         name: 'Boss Battles',
-        layer: 'redux',
+        layer: 'vol2',
         badge: '62 strategies',
         blurb: 'Face teams built around a specific battle plan.',
         details: 'Each of the 62 plans gives you a strategy to counter. Mega bosses also offer Mega Stone rewards.',
       },
       {
-        id: 'redux-briefings',
+        id: 'vol2-briefings',
         name: 'Trainer Briefings',
-        layer: 'redux',
+        layer: 'vol2',
         badge: '34 briefings',
         blurb: 'Get advice before taking on major opponents.',
         details: 'Gym guides, cameo characters, and League encounters offer hints about the battles ahead.',
       },
       {
-        id: 'redux-facilities',
+        id: 'vol2-facilities',
         name: 'Battle Subway and PWT',
-        layer: 'redux',
+        layer: 'vol2',
         badge: '7,136 sets',
         blurb: 'Face fewer battles decided by lucky streaks.',
         details:
           'Revised teams in both facilities drop evasion strategies, one-hit knockout moves, and repeated flinch traps.',
       },
       {
-        id: 'redux-economy',
+        id: 'vol2-economy',
         name: 'Poké Mart Prices',
-        layer: 'redux',
+        layer: 'vol2',
         badge: '24 marts',
         blurb: 'Buy Poké Balls from ₽100 and Repels for ₽10.',
         details: 'All 139 story TMs cost under ₽10,000. Heart Scales cost ₽1,000 and Ability Capsules cost ₽5,000.',
@@ -465,18 +465,18 @@ export const FEATURE_GROUPS: ReadonlyArray<FeatureGroup> = [
         guideLabel: 'PokéMarts & Shops',
       },
       {
-        id: 'redux-field-items',
+        id: 'vol2-field-items',
         name: 'Field Items',
-        layer: 'redux',
+        layer: 'vol2',
         badge: '133 upgrades',
         blurb: 'Find better items while exploring.',
         details:
           'Look for new pickups in visible and hidden locations. On Route 19, for example, you’ll find three Poké Balls in place of a Potion.',
       },
       {
-        id: 'redux-trades',
+        id: 'vol2-trades',
         name: 'In-Game Trades',
-        layer: 'redux',
+        layer: 'vol2',
         badge: '35 trades',
         blurb: 'Get better-equipped Pokémon from familiar trades.',
         details:
@@ -485,7 +485,7 @@ export const FEATURE_GROUPS: ReadonlyArray<FeatureGroup> = [
       {
         id: 'guide-pwa',
         name: 'Interactive Strategy Guide',
-        layer: 'redux',
+        layer: 'vol2',
         badge: 'Offline PWA',
         blurb: 'Two-volume walkthrough, 3D route atlas, 1,372 Pokédex entries, and reference appendices.',
         details:
@@ -503,7 +503,7 @@ export const FEATURE_GROUPS: ReadonlyArray<FeatureGroup> = [
     kicker: 'Native CIA · bw2-3ds',
     title: 'New 3DS Enhancements',
     intro:
-      'Presentation and hardware features from the companion native New 3DS engine. Same Enhanced/Redux game data and cartridge-compatible saves  -  sharper screens, 60 FPS field, stereoscopic 3D, and ZL fast-forward.',
+      'Presentation and hardware features from the companion native New 3DS engine. Same Vol. I / Vol. II game data and cartridge-compatible saves  -  sharper screens, 60 FPS field, stereoscopic 3D, and ZL fast-forward.',
     iconId: 'install',
     tone: 'violet',
     entries: [

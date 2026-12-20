@@ -220,3 +220,43 @@ test('pack replacement invalidates misses and previously translated labels', () 
   registerStaticLangPack('fr', { [label]: 'Deux' });
   expect(lookupInstantTranslation(label, 'fr')).toBe('Deux');
 });
+
+test('translates cover strings, Obsidian v2 chrome patterns, and smart-quoted prose keys', () => {
+  expect(lookupInstantTranslation('UNOVA & JOHTO · FIELD EDITION', 'es')).toBe('TESELIA & JOHTO · EDICIÓN DE CAMPO');
+  expect(lookupInstantTranslation('UNOVA & JOHTO · FIELD EDITION', 'ja')).toBe('イッシュ＆ジョウト · フィールド版');
+  expect(
+    lookupInstantTranslation(
+      'Follow the walkthrough from Aspertia City to Mt. Silver. Explore route maps, find seasonal encounters, and plan your team for all 16 badges.',
+      'fr',
+    ),
+  ).toContain('Mont Argenté');
+
+  expect(lookupInstantTranslation('NORMAL 13', 'ja')).toBe('ノーマル 13');
+  expect(lookupInstantTranslation('CHALLENGE 18', 'es')).toBe('DESAFÍO 18');
+  expect(lookupInstantTranslation('GYM 01', 'fr')).toBe('ARÈNE 01');
+  expect(lookupInstantTranslation('0 / 4 DONE', 'ja')).toBe('0 / 4 完了');
+  expect(lookupInstantTranslation('FASTEST · 24 SPE', 'it')).toBe('PIÙ VELOCE · 24 VEL');
+  expect(lookupInstantTranslation('3 PLANS · ACCORDION', 'fr')).toBe('3 PLANS · DÉPLIABLE');
+  expect(lookupInstantTranslation('Gift moves · Lv 5', 'ja')).toBe('受取時の技 · Lv 5');
+  expect(lookupInstantTranslation('Buildings & Interiors (7)', 'es')).toBe('Edificios e Interiores (7)');
+  expect(lookupInstantTranslation('RIVAL BATTLE #1', 'ja')).toBe('ライバル戦 #1');
+
+  registerStaticLangPack('ja', {
+    Tepig: 'ポカブ',
+    Emboar: 'エンブオー',
+    Venusaurite: 'フシギバナイト',
+    Grass: 'くさ',
+    Water: 'みず',
+    '“You can’t become truly strong just by chasing power.”': '「力だけを追っても本当には強くなれない。」',
+  });
+
+  expect(lookupInstantTranslation('vs. Tepig', 'ja')).toBe('vs. ポカブ');
+  expect(lookupInstantTranslation('Emboar Mega', 'ja')).toBe('メガエンブオー');
+  expect(lookupInstantTranslation('· Hold Venusaurite', 'ja')).toBe('· フシギバナイト所持');
+  expect(lookupInstantTranslation('Target Grass (1/1 weak)', 'ja')).toBe('くさが弱点 (1/1)');
+  expect(lookupInstantTranslation('WATER 2×', 'ja')).toBe('みず 2×');
+  // Straight ASCII quotes match curly-quoted static pack entries
+  expect(lookupInstantTranslation('"You can\'t become truly strong just by chasing power."', 'ja')).toBe(
+    '「力だけを追っても本当には強くなれない。」',
+  );
+});

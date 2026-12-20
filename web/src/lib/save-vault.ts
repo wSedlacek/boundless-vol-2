@@ -20,7 +20,7 @@ export const VaultStorage = Context.Reference<() => IDBFactory>('guide/VaultStor
 const open = Effect.flatMap(VaultStorage, (storage) =>
   Effect.callback<IDBDatabase, VaultFailure>((resume, signal) => {
     try {
-      const request = storage().open('bb2_redux_save_backups_v1', 1);
+      const request = storage().open('bb2_vol2_save_backups_v1', 1);
       request.onupgradeneeded = () => {
         if (!request.result.objectStoreNames.contains(storeName)) {
           request.result.createObjectStore(storeName, { keyPath: 'id', autoIncrement: true });

@@ -882,7 +882,7 @@ def _worker_run_case(payload: tuple[dict, str, str, str, str, bool]) -> dict:
 def run_cases_parallel(
     cases: list[dict],
     *,
-    variant: str = "redux",
+    variant: str = "vol2",
     rom_override: str | None = None,
     save_slug: str = "boundless-castelia-double",
     workers: int | None = None,
@@ -959,7 +959,7 @@ def main() -> int:
     p_run = sub.add_parser("run", help="Run declarative battle test cases in parallel")
     p_run.add_argument("target", nargs="?", default="all", help="Case ID or 'all'")
     p_run.add_argument("--tag", default=None, help="Filter cases by tag")
-    p_run.add_argument("--variant", default="redux")
+    p_run.add_argument("--variant", default="vol2")
     p_run.add_argument("--rom", default=None)
     p_run.add_argument("--save", default="boundless-castelia-double")
     p_run.add_argument("--workers", type=int, default=min(8, os.cpu_count() or 4))
@@ -975,7 +975,7 @@ def main() -> int:
     p_q.add_argument("--foe-hp", type=int, default=500, help="Foe max/current HP (default: 500 so damage never caps early)")
     p_q.add_argument("--repeat", type=int, default=4, help="Number of parallel battle trials (default: 4)")
     p_q.add_argument("--workers", type=int, default=min(8, os.cpu_count() or 4))
-    p_q.add_argument("--variant", default="redux")
+    p_q.add_argument("--variant", default="vol2")
     p_q.add_argument("--rom", default=None)
     p_q.add_argument("--shots", action="store_true")
 

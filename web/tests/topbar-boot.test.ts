@@ -142,7 +142,7 @@ describe('splitTopbarNavRowHtml & 2-row mobile header layout', () => {
 
   test('splitTopbarRow1Sections splits .topbar-left and .topbar-tools for middle search placement', () => {
     const inner =
-      '<div class="topbar-left"><a class="topbar-brand">BB2 Redux</a></div>\n    <div class="topbar-tools"><button id="theme-btn">Auto</button></div>';
+      '<div class="topbar-left"><a class="topbar-brand">BB2 Vol. II</a></div>\n    <div class="topbar-tools"><button id="theme-btn">Auto</button></div>';
 
     const res = splitTopbarRow1Sections(inner);
 
@@ -159,7 +159,7 @@ describe('splitTopbarNavRowHtml & 2-row mobile header layout', () => {
   });
 
   test('extractTopbarParts splits controls cleanly and enriches Reference with Tutors & Facilities', () => {
-    const sample = `<nav class="topbar" id="guide-topbar"><div class="topbar-row1"><div class="topbar-left"><a class="topbar-brand">BB2 Redux</a></div><div class="topbar-tools"><div class="tb-dd" id="tb-ref-wrap"><div class="tb-pop" id="tb-ref-pop"><a class="tb-ref-item" href="#app-natures">25-Nature Matrix</a></div></div><button id="tb-dex-link">Pokédex</button><div class="tb-dd" id="tb-st-wrap"></div><div class="tb-dd" id="tb-diff-wrap"></div><button id="tb-prof-btn"></button><button id="tracker-btn">✓ 0%</button></div></div><div id="journey-sc"><div id="journey-bar"></div></div></nav>`;
+    const sample = `<nav class="topbar" id="guide-topbar"><div class="topbar-row1"><div class="topbar-left"><a class="topbar-brand">BB2 Vol. II</a></div><div class="topbar-tools"><div class="tb-dd" id="tb-ref-wrap"><div class="tb-pop" id="tb-ref-pop"><a class="tb-ref-item" href="#app-natures">25-Nature Matrix</a></div></div><button id="tb-dex-link">Pokédex</button><div class="tb-dd" id="tb-st-wrap"></div><div class="tb-dd" id="tb-diff-wrap"></div><button id="tb-prof-btn"></button><button id="tracker-btn">✓ 0%</button></div></div><div id="journey-sc"><div id="journey-bar"></div></div></nav>`;
     const parts = extractTopbarParts(sample);
 
     expect(parts.ready).toBe(true);
@@ -246,7 +246,7 @@ describe('splitTopbarNavRowHtml & 2-row mobile header layout', () => {
 
   test('normalizes topbar brand link to top of guide (#view-guide) and shortens uniform difficulty subtitles', () => {
     const legacyBrand =
-      '<a href="#toc" class="topbar-brand" title="Back to Table of Contents &amp; Region Map">BB2 Redux</a>';
+      '<a href="#toc" class="topbar-brand" title="Back to Table of Contents &amp; Region Map">BB2 Vol. II</a>';
 
     const normBrand = normalizeTopbarBrandHtml(legacyBrand);
 
@@ -323,5 +323,12 @@ describe('splitTopbarNavRowHtml & 2-row mobile header layout', () => {
     expect(appendixPart).toContain('href="#app-tutors"');
     expect(appendixPart).toContain('href="#app-facilities"');
     expect(appendixPart).not.toContain('href="#app-v110-notes"');
+  });
+
+  test('chapter and zone index tab labels match chapter numbers instead of journey badge counts', () => {
+    const topbarSvelte = readFileSync(resolve(import.meta.dirname, '../src/components/Topbar.svelte'), 'utf8');
+    expect(topbarSvelte).toContain('function formatChapterTabLabel(id: string, fallback: string): string');
+    expect(topbarSvelte).toContain('label: formatChapterTabLabel(id, step.label)');
+    expect(topbarSvelte).toContain('<span>Top of {selectedChapterMeta.label}</span>');
   });
 });

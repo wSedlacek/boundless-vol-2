@@ -28,7 +28,7 @@ extern int bb2_room_after_setup(u32 move);
 #include "system/game/game_vm.h"
 
 /* Native Boundless AI adapters. The legacy filename is retained for the patch
- * stack; shared policy rules are pinned to the Redux source integration lock. */
+ * stack; shared policy rules are pinned to the Vol. II source integration lock. */
 
 #define BB2_TYPE_FAIRY 17u
 #define BB2_TYPE_NULL  18u

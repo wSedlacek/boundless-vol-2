@@ -4,6 +4,7 @@ import {
   COVER_KICKER,
   COVER_SUB,
   COVER_TITLE_PREFIX,
+  coverShortcuts,
   extractCoverStatsHtml,
   stripCoverHeader,
 } from '../src/lib/cover-html';
@@ -41,5 +42,10 @@ describe('cover-html', () => {
     expect(coverSrc).toContain('href="/patcher"');
     expect(coverSrc).toContain('href="#vol-features"');
     expect(coverSrc).toContain('href="#vol2-dex"');
+    // Mobile hero stays a single 2-button row (Start Walkthrough + 3DS Patcher)
+    expect(coverShortcuts.start.class).not.toContain('max-[560px]:hidden');
+    expect(coverShortcuts.patcher.class).not.toContain('max-[560px]:hidden');
+    expect(coverShortcuts.features.class).toContain('max-[560px]:hidden');
+    expect(coverShortcuts.dex.class).toContain('max-[560px]:hidden');
   });
 });

@@ -83,7 +83,7 @@ describe('level-caps-data', () => {
 
 import { trainerLevel, trainerStages } from '../src/lib/level-caps-data';
 
-describe('Redux party scaling', () => {
+describe('Vol. II party scaling', () => {
   it('preserves party gaps and +1 Ace bonus for all ten Act II Gym orders and all difficulties', () => {
     const west: [number, number][] = [
       [1086, 73],

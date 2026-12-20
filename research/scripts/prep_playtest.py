@@ -6,7 +6,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 GYMS = [m['name'].split(' (')[0] for m in
-        json.loads((ROOT / 'data/redux/curriculum.json').read_text())['milestones']
+        json.loads((ROOT / 'data/vol2/curriculum.json').read_text())['milestones']
         if m['name'].endswith(' Gym)')]
 
 

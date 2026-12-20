@@ -47,4 +47,4 @@ The preserved creator introduction explicitly characterizes Insane as unfair and
 3. Prototype a few optional tracked objectives using existing BW2 systems where possible.
 4. Blind-test discoverability and preparation time before expanding scope.
 
-No mechanics were implemented by this research. See [the current feature catalog](../../../docs/nds/FEATURE_CATALOG.md) and [doctrine](../../../docs/redux/REDUX_PHILOSOPHY.md) before turning an idea into a requirement.
+No mechanics were implemented by this research. See [the current feature catalog](../../../docs/nds/FEATURE_CATALOG.md) and [doctrine](../../../docs/vol2/VOL2_PHILOSOPHY.md) before turning an idea into a requirement.

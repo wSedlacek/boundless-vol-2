@@ -46,7 +46,7 @@ uint32_t bb2_auto_form_get_pending_form(void);
 bool bb2_is_auto_form_managed(uint16_t species, uint32_t form);
 uint32_t bb2_compute_auto_form(uint16_t species, uint32_t pid, uint32_t sex, uint32_t item);
 
-bool bb2_is_redux(void);
+bool bb2_is_vol2(void);
 uint32_t bb2_get_level_cap(uint32_t badge_mask);
 uint32_t bb2_grow_table_get_lv_exp(const uint32_t *cache, uint32_t level);
 

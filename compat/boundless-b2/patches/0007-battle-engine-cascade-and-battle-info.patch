@@ -590,7 +590,7 @@ index 907d8af..faddd19 100644
                      PokemonParty_SetParam(pkm, PKM_PARAM_ITEM, item);
                  } else if (item != PokemonParty_GetParam(pkm, PKM_PARAM_ITEM, NULL)) {
 -                    PokemonParty_SetParam(pkm, PKM_PARAM_ITEM, 0);
-+                    /* Redux PR #56: consumed held items return after battle. */
++                    /* Vol. II PR #56: consumed held items return after battle. */
                  }
              }
          }
@@ -959,7 +959,7 @@ index c80c670..cd2947d 100644
      if (CanMonUseHeldItem(client, mon) && GetBattleMonHeldItem(mon) == ITEM_SHED_SHELL) {
          return TRAP_NONE;
      }
-+    if (bb2_is_redux() && GetBattleMonStat(mon, BATTLEMON_EFFECTIVE_ABILITY) == ABILITY_RUN_AWAY) {
++    if (bb2_is_vol2() && GetBattleMonStat(mon, BATTLEMON_EFFECTIVE_ABILITY) == ABILITY_RUN_AWAY) {
 +        return TRAP_NONE;
 +    }
      result = IsMonTrapped(client, mon, trapMonId, trapAbility);
@@ -970,7 +970,7 @@ index c80c670..cd2947d 100644
                  return TRAP_NONE;
              }
 -            if (GetBattleMonStat(mon, BATTLEMON_EFFECTIVE_ABILITY) == ABILITY_RUN_AWAY) {
-+            if (bb2_is_redux() && GetBattleMonStat(mon, BATTLEMON_EFFECTIVE_ABILITY) == ABILITY_RUN_AWAY) {
++            if (bb2_is_vol2() && GetBattleMonStat(mon, BATTLEMON_EFFECTIVE_ABILITY) == ABILITY_RUN_AWAY) {
                  return TRAP_NONE;
              }
          }
@@ -1232,10 +1232,10 @@ index 4bc1499..5c7e92b 100644
 -                BattleEventVar_MulValue(BATTLE_EVAR_RATIO, divisor << 11);
 -            }
 +        if (BattleEventVar_GetValue(BATTLE_EVAR_MOVE_TYPE) == type) {
-+            /* Redux: 1.15x always-on STAB, 1.5x at <=1/3 HP */
++            /* Vol. II: 1.15x always-on STAB, 1.5x at <=1/3 HP */
 +            BattleEventVar_MulValue(BATTLE_EVAR_RATIO,
 +                                    GetBattleMonStat(mon, BATTLEMON_HP) <= threshold ? 6144 :
-+                                    (bb2_is_redux() ? 4710 : 4096));
++                                    (bb2_is_vol2() ? 4710 : 4096));
          }
      }
  }
@@ -1249,7 +1249,7 @@ index 4bc1499..5c7e92b 100644
 -            if (attackerGender == defenderGender) {
 -                BattleEventVar_MulValue(BATTLE_EVAR_POWER_RATIO, FX32_CONST(1.25));
 -                return;
-+        if (bb2_is_redux()) {
++        if (bb2_is_vol2()) {
 +            if (PokemonTypePair_IsMatchEither(GetPokemonType(attacker), GetPokemonType(defender))) {
 +                BattleEventVar_MulValue(BATTLE_EVAR_POWER_RATIO, 5120);
 +            }
@@ -1268,7 +1268,7 @@ index 4bc1499..5c7e92b 100644
  void HandlerIronFist(BattleEventItem *item, BattleServerFlow *flow, u8 monId, s32 *data) {
      if (BattleEventVar_GetValue(BATTLE_EVAR_ATTACKER) == monId) {
          if (getMoveFlag(BattleEventVar_GetValue(BATTLE_EVAR_MOVE), 7)) {
-+            /* Redux: Iron Fist 1.2x -> 1.3x */
++            /* Vol. II: Iron Fist 1.2x -> 1.3x */
              BattleEventVar_MulValue(BATTLE_EVAR_POWER_RATIO, FX32_CONST(1.2));
          }
      }
@@ -1335,31 +1335,31 @@ index 4bc1499..5c7e92b 100644
      }
  }
  
-+static void ReduxHandlerWaterVeil(BattleEventItem *item, BattleServerFlow *flow, u8 monId, s32 *data) {
-+    if (bb2_is_redux()) HandlerWaterVeil(item, flow, monId, data);
++static void Vol2HandlerWaterVeil(BattleEventItem *item, BattleServerFlow *flow, u8 monId, s32 *data) {
++    if (bb2_is_vol2()) HandlerWaterVeil(item, flow, monId, data);
 +}
 +
-+static void ReduxHandlerAddStatusFailedCommon(BattleEventItem *item, BattleServerFlow *flow, u8 monId, s32 *data) {
-+    if (bb2_is_redux()) HandlerAddStatusFailedCommon(item, flow, monId, data);
++static void Vol2HandlerAddStatusFailedCommon(BattleEventItem *item, BattleServerFlow *flow, u8 monId, s32 *data) {
++    if (bb2_is_vol2()) HandlerAddStatusFailedCommon(item, flow, monId, data);
 +}
 +
-+static void ReduxHandlerWaterVeilCureStatus(BattleEventItem *item, BattleServerFlow *flow, u8 monId, s32 *data) {
-+    if (bb2_is_redux()) HandlerWaterVeilCureStatus(item, flow, monId, data);
++static void Vol2HandlerWaterVeilCureStatus(BattleEventItem *item, BattleServerFlow *flow, u8 monId, s32 *data) {
++    if (bb2_is_vol2()) HandlerWaterVeilCureStatus(item, flow, monId, data);
 +}
 +
-+static void ReduxHandlerWaterVeilActionEnd(BattleEventItem *item, BattleServerFlow *flow, u8 monId, s32 *data) {
-+    if (bb2_is_redux()) HandlerWaterVeilActionEnd(item, flow, monId, data);
++static void Vol2HandlerWaterVeilActionEnd(BattleEventItem *item, BattleServerFlow *flow, u8 monId, s32 *data) {
++    if (bb2_is_vol2()) HandlerWaterVeilActionEnd(item, flow, monId, data);
 +}
 +
  static const BattleEventHandlerEntry sHandlersHeatproof[] = {
      { BATTLE_EVENT_MOVE_POWER, HandlerHeatproofPower },
      { BATTLE_EVENT_CONDITION_DAMAGE, HandlerHeatproofStatus },
-+    /* Redux: Heatproof also grants Burn immunity (native Water Veil handlers) */
-+    { BATTLE_EVENT_MOVE_CONDITION_CHECK_FAIL, ReduxHandlerWaterVeil },
-+    { BATTLE_EVENT_ADD_CONDITION_FAILED, ReduxHandlerAddStatusFailedCommon },
-+    { BATTLE_EVENT_CHANGE_ABILITY_AFTER, ReduxHandlerWaterVeilCureStatus },
-+    { BATTLE_EVENT_MEMBER_IN, ReduxHandlerWaterVeilCureStatus },
-+    { BATTLE_EVENT_ACTION_END, ReduxHandlerWaterVeilActionEnd },
++    /* Vol. II: Heatproof also grants Burn immunity (native Water Veil handlers) */
++    { BATTLE_EVENT_MOVE_CONDITION_CHECK_FAIL, Vol2HandlerWaterVeil },
++    { BATTLE_EVENT_ADD_CONDITION_FAILED, Vol2HandlerAddStatusFailedCommon },
++    { BATTLE_EVENT_CHANGE_ABILITY_AFTER, Vol2HandlerWaterVeilCureStatus },
++    { BATTLE_EVENT_MEMBER_IN, Vol2HandlerWaterVeilCureStatus },
++    { BATTLE_EVENT_ACTION_END, Vol2HandlerWaterVeilActionEnd },
  };
  
  const BattleEventHandlerEntry *EventAddHeatproof(u32 *priority) {
@@ -1368,7 +1368,7 @@ index 4bc1499..5c7e92b 100644
  void HandlerTruant(BattleEventItem *item, BattleServerFlow *flow, u8 monId, s32 *data) {
      if (BattleEventVar_GetValue(BATTLE_EVAR_MON) == monId) {
 +        u16 move = (u16)BattleEventVar_GetValue(BATTLE_EVAR_MOVE);
-+        BOOL isDmg = !bb2_is_redux() || PML_MoveIsDamaging(move);
++        BOOL isDmg = !bb2_is_vol2() || PML_MoveIsDamaging(move);
          if (data[0] != 0) {
 -            data[1] = BattleEventVar_RewriteValue(BATTLE_EVAR_FAIL_CAUSE, 0x13);
 +            if (isDmg) {
@@ -1438,7 +1438,7 @@ index 4bc1499..5c7e92b 100644
 +    (void)data;
 +    if (BattleEventVar_GetValue(BATTLE_EVAR_MON) == monId) {
 +        BattleMon *mon = GetBattleMon(flow, monId);
-+        if (bb2_is_redux() && !IsFainted(mon) && GetBattleMonHeldItem(mon) == 0) {
++        if (bb2_is_vol2() && !IsFainted(mon) && GetBattleMonHeldItem(mon) == 0) {
 +            u16 used = GetConsumedItem(mon);
 +            if (used != 0) {
 +                BattleHandlerSetItemParam *param = BattleHandler_PushWork(flow, BATTLE_HANDLER_SET_ITEM, monId);
@@ -1481,7 +1481,7 @@ index 4bc1499..5c7e92b 100644
      if (BattleEventVar_GetValue(BATTLE_EVAR_MON) == monId) {
          mon = GetBattleMon(flow, monId);
          if (!IsFainted(mon) && !IsMonFullHP(mon)) {
-+            /* Redux: Regenerator 1/3 -> 1/4 max HP */
++            /* Vol. II: Regenerator 1/3 -> 1/4 max HP */
              amount = DivideMaxHPZeroCheck(mon, 3);
              missing = GetBattleMonStat(mon, BATTLEMON_MAX_HP) - GetBattleMonStat(mon, BATTLEMON_HP);
              if (amount > missing) {
@@ -1547,8 +1547,8 @@ index 4bc1499..5c7e92b 100644
          mon = GetBattleMon(flow, monId);
          berry = GetConsumedItem(mon);
 -        if (berry != 0 && PML_ItemIsBerry(berry) && GetBattleMonHeldItem(mon) == 0) {
-+        /* Redux: Harvest also recycles White (214), Mental (219), Power (271) Herbs */
-+        if (berry != 0 && (PML_ItemIsBerry(berry) || (bb2_is_redux() && (berry == 214 || berry == 219 || berry == 271))) &&
++        /* Vol. II: Harvest also recycles White (214), Mental (219), Power (271) Herbs */
++        if (berry != 0 && (PML_ItemIsBerry(berry) || (bb2_is_vol2() && (berry == 214 || berry == 219 || berry == 271))) &&
 +            GetBattleMonHeldItem(mon) == 0) {
              if (GetWeather(flow) == 1 || AbilityEvent_RollEffectChance(flow, 50)) {
                  param = BattleHandler_PushWork(flow, BATTLE_HANDLER_SET_ITEM, monId);
@@ -1559,27 +1559,27 @@ index 4bc1499..5c7e92b 100644
  
 +static void HandlerHeavyMetalDef(BattleEventItem *item, BattleServerFlow *flow, u8 monId, s32 *data) {
 +    (void)item; (void)flow; (void)data;
-+    if (bb2_is_redux() && BattleEventVar_GetValue(BATTLE_EVAR_DEFENDER) == monId &&
++    if (bb2_is_vol2() && BattleEventVar_GetValue(BATTLE_EVAR_DEFENDER) == monId &&
 +        BattleEventVar_GetValue(BATTLE_EVAR_MOVE_CATEGORY) == 1) {
 +        BattleEventVar_MulValue(BATTLE_EVAR_RATIO, 5120); /* +25% Physical Defense */
 +    }
 +}
 +static void HandlerHeavyMetalSpe(BattleEventItem *item, BattleServerFlow *flow, u8 monId, s32 *data) {
 +    (void)item; (void)flow; (void)data;
-+    if (bb2_is_redux() && BattleEventVar_GetValue(BATTLE_EVAR_MON) == monId) {
++    if (bb2_is_vol2() && BattleEventVar_GetValue(BATTLE_EVAR_MON) == monId) {
 +        BattleEventVar_MulValue(BATTLE_EVAR_RATIO, 3277); /* -20% Speed */
 +    }
 +}
 +static void HandlerLightMetalDef(BattleEventItem *item, BattleServerFlow *flow, u8 monId, s32 *data) {
 +    (void)item; (void)flow; (void)data;
-+    if (bb2_is_redux() && BattleEventVar_GetValue(BATTLE_EVAR_DEFENDER) == monId &&
++    if (bb2_is_vol2() && BattleEventVar_GetValue(BATTLE_EVAR_DEFENDER) == monId &&
 +        BattleEventVar_GetValue(BATTLE_EVAR_MOVE_CATEGORY) == 1) {
 +        BattleEventVar_MulValue(BATTLE_EVAR_RATIO, 3277); /* -20% Physical Defense */
 +    }
 +}
 +static void HandlerLightMetalSpe(BattleEventItem *item, BattleServerFlow *flow, u8 monId, s32 *data) {
 +    (void)item; (void)flow; (void)data;
-+    if (bb2_is_redux() && BattleEventVar_GetValue(BATTLE_EVAR_MON) == monId) {
++    if (bb2_is_vol2() && BattleEventVar_GetValue(BATTLE_EVAR_MON) == monId) {
 +        BattleEventVar_MulValue(BATTLE_EVAR_RATIO, 5120); /* +25% Speed */
 +    }
 +}

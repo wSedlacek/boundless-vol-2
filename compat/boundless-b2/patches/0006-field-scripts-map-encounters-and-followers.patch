@@ -7,7 +7,7 @@ index e7f1321..4024276 100644
      FIELD_APP_XTRANSCEIVER,
      FIELD_APP_MEDALBOX,
 +    FIELD_APP_MOVE_REMINDER,
-+    // Rename from the overworld party Summary (Redux #103)
++    // Rename from the overworld party Summary (Vol. II #103)
 +    FIELD_APP_PARTY_RENAME,
      FIELD_APP_COUNT,
  };
@@ -1482,7 +1482,7 @@ index b468409..d000761 100644
 +    }
 +}
 +
-+// Redux #103: tapping the nickname on the overworld party Summary renames the Pokémon. The Summary leaves as with
++// Vol. II #103: tapping the nickname on the overworld party Summary renames the Pokémon. The Summary leaves as with
 +// Back, which writes back the slot it shows; the name entry runs; the Summary opens again on that slot and page. A
 +// blank name keeps the old one. Only a Summary of the player's party in its normal mode can start it
 +static struct {
@@ -2054,7 +2054,7 @@ index ed6ecf6..f262591 100644
 +        if ((work.pressed & PAD_BUTTON_SELECT) && GFL_WipeIsFinished() &&
 +            FieldSubscreen_GetScreenID(Field_GetSubscreen(field)) != 6 &&
 +            PokemonParty_GetPkmCount(GameData_GetParty(work.gameData)) > 0) {
-+            /* Layer 1 Base Enhanced SELECT Quick Menu (Portable PC / Season Override / Auto Run / Auto Fast Forward) */
++            /* Layer 1 Vol. I SELECT Quick Menu (Portable PC / Season Override / Auto Run / Auto Fast Forward) */
 +            GameEvent *selectEvent = EventScriptCall_Create(gsys, 10091, NULL, work.heapId);
 +#if defined(SDK_PORT_3DS)
 +            if (selectEvent != NULL) {
@@ -2083,7 +2083,7 @@ index ed6ecf6..f262591 100644
 +        (work.pressed & PAD_BUTTON_SELECT) && GFL_WipeIsFinished() &&
 +        FieldSubscreen_GetScreenID(Field_GetSubscreen(field)) != 6 &&
 +        PokemonParty_GetPkmCount(GameData_GetParty(work.gameData)) > 0) {
-+        /* Layer 1 Base Enhanced SELECT Quick Menu on No-Grid (Rail) maps */
++        /* Layer 1 Vol. I SELECT Quick Menu on No-Grid (Rail) maps */
 +        GameEvent *selectEvent = EventScriptCall_Create(gsys, 10091, NULL, work.heapId);
 +#if defined(SDK_PORT_3DS)
 +        if (selectEvent != NULL) {
@@ -2184,7 +2184,7 @@ index ed6ecf6..f262591 100644
 -                if (GFL_RandomLC(100) < chance) {
 -                    generateHollow(rivalData, i);
 -                }
-+                /* Layer 1 Base Enhanced: 100% Hidden Grotto respawn every 256 steps */
++                /* Layer 1 Vol. I: 100% Hidden Grotto respawn every 256 steps */
 +                (void)PassPower_ApplyGrotto;
 +                generateHollow(rivalData, i);
              }

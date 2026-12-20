@@ -1083,7 +1083,7 @@ def unpack_snapshot(
     if not snapshot_zip.is_file():
         raise FileNotFoundError(
             f'ROM asset snapshot not found: {snapshot_zip}\n'
-            'Run `make guide` locally with the Redux ROM to generate it.'
+            'Run `make guide` locally with the Vol. II ROM to generate it.'
         )
 
     pub_dir = web_dir / 'public'
@@ -1157,8 +1157,8 @@ def sync_pokedex_entries_in_snapshot(
     rom_ani_path: Path = DEFAULT_ROM_ANI,
 ) -> None:
     """Sync curated Pokédex entries (base species, regional/alt forms & all 130 Megas) from
-    `data/redux/pokedex_entries.json` into `data/guide/guide_assets.zip` and `web/`."""
-    dex_json_path = REPO / 'data' / 'redux' / 'pokedex_entries.json'
+    `data/vol2/pokedex_entries.json` into `data/guide/guide_assets.zip` and `web/`."""
+    dex_json_path = REPO / 'data' / 'vol2' / 'pokedex_entries.json'
     cur_data = json.loads(dex_json_path.read_text(encoding='utf-8'))
     cur_sp = cur_data.get('species', {})
     cur_forms = cur_data.get('forms', {})
@@ -1248,7 +1248,7 @@ def sync_pokedex_entries_in_snapshot(
 def main() -> None:
     ap = argparse.ArgumentParser(description='Unpack committed ROM asset snapshot into the Svelte web app.')
     ap.add_argument('--unpack', action='store_true', default=True, help='Unpack data/guide/guide_assets.zip into web/ (default)')
-    ap.add_argument('--sync-pokedex', action='store_true', default=False, help='Sync data/redux/pokedex_entries.json into guide_assets.zip & web/')
+    ap.add_argument('--sync-pokedex', action='store_true', default=False, help='Sync data/vol2/pokedex_entries.json into guide_assets.zip & web/')
     ap.add_argument('--snapshot', type=Path, default=DEFAULT_SNAPSHOT)
     ap.add_argument('--rom-ani', type=Path, default=DEFAULT_ROM_ANI)
     ap.add_argument('--web', type=Path, default=DEFAULT_WEB)

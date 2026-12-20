@@ -62,7 +62,7 @@ function createThrowingStorage(): Storage {
 const SAMPLE_TOPBAR_HTML = `<nav class="topbar" id="guide-topbar">
   <div class="topbar-row1">
     <div class="topbar-left">
-      <a href="#toc" class="topbar-brand" title="Back to Table of Contents &amp; Region Map">📘 BB2 Redux</a>
+      <a href="#toc" class="topbar-brand" title="Back to Table of Contents &amp; Region Map">📘 BB2 Vol. II</a>
     </div>
     <div class="topbar-tools">
       <div class="tb-dd" id="tb-ref-wrap">

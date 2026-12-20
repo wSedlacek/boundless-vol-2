@@ -78,6 +78,62 @@ export const motionKeyframes = [
       '100%': { 'box-shadow': '0 0 0 4px rgba(16,185,129,0)' },
     },
   ],
+  [
+    '@keyframes modal-backdrop-in',
+    {
+      from: { opacity: '0' },
+      to: { opacity: '1' },
+    },
+  ],
+  [
+    '@keyframes modal-backdrop-out',
+    {
+      from: { opacity: '1' },
+      to: { opacity: '0' },
+    },
+  ],
+  [
+    '@keyframes modal-panel-in',
+    {
+      from: { opacity: '0', transform: 'translate3d(0, 10px, 0) scale(0.965)' },
+      to: { opacity: '1', transform: 'translate3d(0, 0, 0) scale(1)' },
+    },
+  ],
+  [
+    '@keyframes dialog-panel-in',
+    {
+      from: { opacity: '0', scale: '0.965' },
+      to: { opacity: '1', scale: '1' },
+    },
+  ],
+  [
+    '@keyframes dialog-panel-out',
+    {
+      from: { opacity: '1', scale: '1' },
+      to: { opacity: '0', scale: '0.975' },
+    },
+  ],
+  [
+    '@keyframes floating-panel-in',
+    {
+      from: { opacity: '0', scale: '0.975' },
+      to: { opacity: '1', scale: '1' },
+    },
+  ],
+  [
+    '@keyframes collapsible-down',
+    {
+      from: { height: '0', opacity: '0' },
+      to: { height: 'var(--bits-collapsible-content-height)', opacity: '1' },
+    },
+  ],
+  [
+    '@keyframes collapsible-up',
+    {
+      from: { height: 'var(--bits-collapsible-content-height)', opacity: '1' },
+      to: { height: '0', opacity: '0' },
+    },
+  ],
 ] satisfies CssRuleList;
 
 const enter = (duration = '200ms', delay = '0ms'): string =>
@@ -88,17 +144,50 @@ const pop = (duration = '280ms', delay = '0ms'): string =>
 
 export const motion = [
   ['html', '[-webkit-tap-highlight-color:transparent]'],
-  // Show the panel and backdrop together. Dismissal must release focus and
-  // scroll locking in the same interaction, without an exit transition.
-  [
-    'dialog[data-present]::backdrop, .dialog-glass, .dialog-panel, dialog[open] > :is(.atlas-modal-inner,.gm-shell,.qr-modal-card)',
-    'transition-none',
-  ],
-  ['.dialog-glass[data-state=closed], .dialog-panel[data-state=closed]', 'invisible pointer-events-none'],
+  ['.dialog-glass[data-state=closed], .dialog-panel[data-state=closed]', 'pointer-events-none'],
 
   [
     '@media (prefers-reduced-motion: no-preference)',
     [
+      // Native <dialog> modals (GuideModal, AtlasModal, QR Modal): GPU-composited keyframes
+      // on enter (reliable in Mobile Safari without @starting-style quirks) + transitions on exit.
+      [
+        'dialog.guide-modal[aria-modal="true"][open][data-present], dialog[open][data-present]::backdrop',
+        '[animation:modal-backdrop-in_180ms_cubic-bezier(.16,1,.3,1)_both]',
+      ],
+      [
+        'dialog[open][data-present] > :is(.atlas-modal-inner,.gm-shell,.qr-modal-card)',
+        '[animation:modal-panel-in_210ms_cubic-bezier(.16,1,.3,1)_both]',
+      ],
+      ['dialog.guide-modal[aria-modal="true"][open], dialog[open]::backdrop', '[transition:opacity_150ms_ease-out]'],
+      [
+        'dialog[open] > :is(.atlas-modal-inner,.gm-shell,.qr-modal-card)',
+        '[transition:opacity_150ms_cubic-bezier(.4,0,1,1),transform_150ms_cubic-bezier(.4,0,1,1)]',
+      ],
+      [
+        'dialog.guide-modal[aria-modal="true"][open]:not([data-present]), dialog[open]:not([data-present])::backdrop',
+        'animate-none opacity-0 pointer-events-none',
+      ],
+      [
+        'dialog[open]:not([data-present]) > :is(.atlas-modal-inner,.gm-shell,.qr-modal-card)',
+        'animate-none opacity-0 [transform:translate3d(0,8px,0)_scale(.975)] pointer-events-none',
+      ],
+      // Bits UI Dialog overlays & panels (WorldMapModal, UniversalSearchModal, Dialog, AlertDialog)
+      ['.dialog-glass[data-state=open]', '[animation:modal-backdrop-in_180ms_cubic-bezier(.16,1,.3,1)_both]'],
+      ['.dialog-glass[data-state=closed]', '[animation:modal-backdrop-out_150ms_ease-out_both]'],
+      ['.dialog-panel[data-state=open]', '[animation:dialog-panel-in_210ms_cubic-bezier(.16,1,.3,1)_both]'],
+      ['.dialog-panel[data-state=closed]', '[animation:dialog-panel-out_150ms_cubic-bezier(.4,0,1,1)_both]'],
+
+      // Bits UI Collapsible panels (StrategyPlaybook dossier, etc.)
+      [
+        '[data-slot="collapsible-content"][data-state="open"]',
+        '[animation:collapsible-down_220ms_cubic-bezier(.22,1,.36,1)_both]',
+      ],
+      [
+        '[data-slot="collapsible-content"][data-state="closed"]',
+        '[animation:collapsible-up_180ms_cubic-bezier(.4,0,1,1)_both]',
+      ],
+
       // Move the two labels together. Native transitions reverse from the current
       // position when the reader changes direction near the sticky threshold.
       [
@@ -112,9 +201,10 @@ export const motion = [
       // Floating UI owns placement. Scale around its anchor without a
       // second slide, so changing sides never displaces the pointer target.
       ['.floating-panel', '[transition:opacity_145ms_ease-out,scale_175ms_cubic-bezier(.16,1,.3,1)]'],
+      ['.floating-panel[data-state=open]', '[animation:floating-panel-in_165ms_cubic-bezier(.16,1,.3,1)_both]'],
       [
         '.floating-panel:is([data-starting-style],[data-ending-style],[data-state=closed])',
-        'opacity-0 [scale:.984] [transition-duration:105ms] pointer-events-none',
+        'animate-none opacity-0 [scale:.984] [transition-duration:105ms] pointer-events-none',
       ],
       [
         'html',
@@ -187,6 +277,7 @@ export const motion = [
   [
     '@media (prefers-reduced-motion: reduce)',
     [
+      ['.dialog-glass[data-state=closed], .dialog-panel[data-state=closed]', 'invisible'],
       ['html, body, body *, body *::before, body *::after', 'animate-none! transition-none! scroll-auto!'],
       [
         '::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*)',

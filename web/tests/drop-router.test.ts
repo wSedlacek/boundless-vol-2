@@ -3,7 +3,7 @@ import { classifyDroppedFile, classifyDroppedFiles } from '../src/lib/drop-route
 
 describe('drop-router file classification', () => {
   test('classifies save, NDS ROM, patch, and unknown filenames case-insensitively', () => {
-    expect(classifyDroppedFile({ name: 'boundless_black2_enhanced.sav' })).toBe('save');
+    expect(classifyDroppedFile({ name: 'boundless_black2_vol1.sav' })).toBe('save');
     expect(classifyDroppedFile({ name: 'Pokemon_B2.DSV' })).toBe('save');
     expect(classifyDroppedFile({ name: 'retroarch.srm' })).toBe('save');
 
@@ -12,8 +12,8 @@ describe('drop-router file classification', () => {
     expect(classifyDroppedFile({ name: 'title.srl' })).toBe('rom');
 
     expect(classifyDroppedFile({ name: 'boundless-b2.vcdiff.gz' })).toBe('patch');
-    expect(classifyDroppedFile({ name: 'redux.xdelta' })).toBe('patch');
-    expect(classifyDroppedFile({ name: 'redux.xdelta.gz' })).toBe('patch');
+    expect(classifyDroppedFile({ name: 'vol2.xdelta' })).toBe('patch');
+    expect(classifyDroppedFile({ name: 'vol2.xdelta.gz' })).toBe('patch');
     expect(classifyDroppedFile({ name: 'custom.patch' })).toBe('patch');
 
     expect(classifyDroppedFile({ name: 'readme.txt' })).toBe('unknown');
@@ -26,12 +26,12 @@ describe('drop-router file classification', () => {
       { name: 'notes.txt' },
       { name: 'save.sav' },
       { name: 'Pokemon Black 2.nds' },
-      { name: 'bb2-redux.vcdiff.gz' },
+      { name: 'bb2-vol2.vcdiff.gz' },
     ]);
 
     expect(res.saveFile?.name).toBe('save.sav');
     expect(res.romFile?.name).toBe('Pokemon Black 2.nds');
-    expect(res.patchFile?.name).toBe('bb2-redux.vcdiff.gz');
+    expect(res.patchFile?.name).toBe('bb2-vol2.vcdiff.gz');
     expect(res.unknownFiles.map((f) => f.name)).toEqual(['notes.txt']);
   });
 });

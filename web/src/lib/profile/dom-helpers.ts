@@ -603,10 +603,10 @@ declare global {
   }
 }
 
-export const PF_STORE_KEY = 'bb2_redux_profile_v1';
-export const SH_STORE_KEY = 'bb2_redux_shinyhunt_v1';
-export const LS_HOST_KEY = 'bb2_redux_livesync_host';
-export const LS_AF_KEY = 'bb2_redux_ls_autofollow_v1';
+export const PF_STORE_KEY = 'bb2_vol2_profile_v1';
+export const SH_STORE_KEY = 'bb2_vol2_shinyhunt_v1';
+export const LS_HOST_KEY = 'bb2_vol2_livesync_host';
+export const LS_AF_KEY = 'bb2_vol2_ls_autofollow_v1';
 
 export const UNOVA_BADGES: ReadonlyArray<readonly [string, string, string]> = [
   ['Basic', 'Cheren', 'boss-cheren'],

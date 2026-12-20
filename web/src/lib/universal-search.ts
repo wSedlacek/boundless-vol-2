@@ -609,12 +609,12 @@ function buildStaticGuideEntries(
   });
   pushSection({
     uid: 'sec:features',
-    title: 'Enhanced, Redux & New 3DS Features',
-    subtitle: 'Enhanced UI & QoL, Redux balance, and native New 3DS widescreen / 60 FPS / stereo 3D',
+    title: 'Vol. I, Vol. II & New 3DS Features',
+    subtitle: 'Vol. I UI & QoL, Vol. II balance, and native New 3DS widescreen / 60 FPS / stereo 3D',
     badge: 'Guide',
     badgeTone: 'sky',
     keywords:
-      'features redux enhanced layer ui improvements qol portable pc dexnav battle scan nuzlocke difficulty easy normal challenge level cap mega evolve touch hex following pokemon ost instant ui quick save bag auto-sort themes hilbert hilda overworld encounters strategy pokedex livesync patcher 3ds cia widescreen 60fps stereo zl fast forward xbrz boundless black 2 magickappy foundation every feature',
+      'features vol1 vol2 vol. i vol. ii redux enhanced layer ui improvements qol portable pc dexnav battle scan nuzlocke difficulty easy normal challenge level cap mega evolve touch hex following pokemon ost instant ui quick save bag auto-sort themes hilbert hilda overworld encounters strategy pokedex livesync patcher 3ds cia widescreen 60fps stereo zl fast forward xbrz boundless black 2 magickappy foundation every feature',
     codes: ['features', 'whats new', 'changelog', 'qol', '3ds'],
     iconId: 'sparkle',
     boost: 23,
@@ -622,7 +622,7 @@ function buildStaticGuideEntries(
   });
   pushSection({
     uid: 'sec:methodology',
-    title: 'Redux Methodology',
+    title: 'Vol. II Methodology',
     subtitle: 'Research, balance charts, the 24 laws and AI review',
     badge: 'Guide',
     badgeTone: 'sky',
@@ -813,7 +813,7 @@ function buildStaticGuideEntries(
     },
     'app-moves': {
       title: 'Appendix D  -  Complete Moves Directory',
-      subtitle: 'Filterable table of all moves with BP, Acc, PP, category & Redux changes',
+      subtitle: 'Filterable table of all moves with BP, Acc, PP, category & Vol. II changes',
       badge: 'Appendix D',
       keywords: 'moves directory table attack power accuracy pp status physical special',
       iconId: 'bolt',

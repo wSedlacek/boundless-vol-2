@@ -1,6 +1,6 @@
 # Prep-window learnings (caps · items · evolutions · moves)
 
-Research date: 2026-12-15. Documentary notes from Heartfelt Gold / Unbound imports, Boundless Redux source specs, and user-supplied CharizardMT / Will Sedlacek Discord feedback. **Not** a controlled playtest; player quotes are experience leads unless marked creator-primary.
+Research date: 2026-12-15. Documentary notes from Heartfelt Gold / Unbound imports, Boundless Vol. II source specs, and user-supplied CharizardMT / Will Sedlacek Discord feedback. **Not** a controlled playtest; player quotes are experience leads unless marked creator-primary.
 
 ## Thesis
 
@@ -11,7 +11,7 @@ A “good” level-cap curve is incomplete by itself. The hacks that felt intent
 | Time | Speaker | Claim | How we treat it |
 | --- | --- | --- | --- |
 | 21:05 | CharizardMT | Heartfelt has strong item placement; **best use of level caps** seen; everything feels intentional | Player-experience lead → investigate caps + placement jointly |
-| 21:15–21:16 | CharizardMT / Will | Boundless felt like ~50s → **74** after Marlon; Johto “had no caps”; New Bark wilds vs trainer EXP tension | Experience of an unspecified build/layer; compare to current [`nds/payload/difficulty_rules.c`](../../../nds/payload/difficulty_rules.c) rather than assuming current Redux matches memory |
+| 21:15–21:16 | CharizardMT / Will | Boundless felt like ~50s → **74** after Marlon; Johto “had no caps”; New Bark wilds vs trainer EXP tension | Experience of an unspecified build/layer; compare to current [`nds/payload/difficulty_rules.c`](../../../nds/payload/difficulty_rules.c) rather than assuming current Vol. II matches memory |
 | 21:43–21:44 | CharizardMT | Can get **Starly and its stone before the 3rd gym**, but the **cap blocks evolving it until after** | Concrete prep-window example; verified against Heartfelt guide exports |
 | 21:44 | Will | “How does it know which cap a stone evolution should go in?” | Design question → answer is **manual content placement**, not an automatic stone→cap engine map |
 | 21:47–21:49 | (thread) | Mega-stone-in-bag vs delayed power; **moves placed well**; caps+items+moves → balanced feel | Synthesis lead for Boundless audits |
@@ -49,9 +49,9 @@ CharizardMT’s “moves are placed really well” claim is a player lead. Docum
 
 **Learning:** for each boss window, audit **learnset milestones + TMs/tutors** inside the incoming cap, not only which species exist.
 
-### 4. Boundless / Redux context for the “50s → 74” memory
+### 4. Boundless / Vol. II context for the “50s → 74” memory
 
-Current Redux Normal Unova badge caps remap Layer‑1’s `kUnovaBase` **15–58** ladder to **13–52**, then split the late vanilla-hook **74** into **57 → 62** (Ghetsis flag), with Johto `kJohtoReduxCaps` **66→80** then VR/League/Red steps. Source: [`nds/payload/difficulty_rules.c`](../../../nds/payload/difficulty_rules.c) (`kUnovaRedux`, `kJohtoReduxCaps`, late-story branch). Curriculum gym aces track those caps (Cheren 13 … Marlon 52; Chuck 66 … Clair 80). Source: `data/redux/curriculum.json`, `data/redux/trainers_*.json`.
+Current Vol. II Normal Unova badge caps remap Layer‑1’s `kUnovaBase` **15–58** ladder to **13–52**, then split the late vanilla-hook **74** into **57 → 62** (Ghetsis flag), with Johto `kJohtoReduxCaps` **66→80** then VR/League/Red steps. Source: [`nds/payload/difficulty_rules.c`](../../../nds/payload/difficulty_rules.c) (`kUnovaRedux`, `kJohtoReduxCaps`, late-story branch). Curriculum gym aces track those caps (Cheren 13 … Marlon 52; Chuck 66 … Clair 80). Source: `data/vol2/curriculum.json`, `data/vol2/trainers_*.json`.
 
 **Learning:** remembered jumps may be Layer‑1 / older builds; still audit **EXP + recruitment + catch-up**, not only whether Johto caps exist on paper.
 
@@ -66,7 +66,7 @@ Documented in [Creator & Player Callouts](../creator_callouts/README.md):
 - **Legacy (Smith / cRz-Shadows):** Hard Mode = Set + bag ban + caps **without** changing trainer teams—“not Kaizo.”
 - **Radical Red (soupercell):** soft anti-overlevel caps + mode ladder; Hardcore admits unfair obstacles.
 - **Renegade Platinum (Drayano):** enhancement model, **no** enforced caps (per creator framing in callouts notes).
-- **Inclement Emerald / Run & Bun / Elite Redux / Emerald Imperium:** varying cap + Challenge philosophies—see callouts file for citations.
+- **Inclement Emerald / Run & Bun / Elite Vol. II / Emerald Imperium:** varying cap + Challenge philosophies—see callouts file for citations.
 
 ## Prep-window audit checklist (Boundless)
 
@@ -88,4 +88,4 @@ Keep structural “pieces exist” checks separate from blind-play feel.
 - [unbound_heartfelt_team_synergy.html](unbound_heartfelt_team_synergy.html) — composition / synergy charts  
 - [Creator & Player Callouts](../creator_callouts/README.md) — creator-priority public commentary  
 - [TRACKED_HACKS_FULL_REPORT.md](TRACKED_HACKS_FULL_REPORT.md) — cross-hack statistics report  
-- [BOUNDLESS_PREP_WINDOWS.md](../audits/BOUNDLESS_PREP_WINDOWS.md) — 62-milestone Boundless Redux prep-window audit  
+- [BOUNDLESS_PREP_WINDOWS.md](../audits/BOUNDLESS_PREP_WINDOWS.md) — 62-milestone Boundless Vol. II prep-window audit  

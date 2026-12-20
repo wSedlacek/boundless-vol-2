@@ -7,9 +7,9 @@ const SW_SOURCE = readFileSync(new URL('../public/sw.js', import.meta.url), 'utf
 const VERSION_MATCH = /const CACHE_VERSION = '([^']+)'/.exec(SW_SOURCE);
 const CACHE_VERSION = VERSION_MATCH?.[1] ?? '';
 
-const CACHE_NAME = `bb2-redux-guide-${CACHE_VERSION}`;
-const DATA_CACHE_NAME = `bb2-redux-guide-data-${CACHE_VERSION}`;
-const ASSET_CACHE_NAME = `bb2-redux-guide-assets-${CACHE_VERSION}`;
+const CACHE_NAME = `bb2-vol2-guide-${CACHE_VERSION}`;
+const DATA_CACHE_NAME = `bb2-vol2-guide-data-${CACHE_VERSION}`;
+const ASSET_CACHE_NAME = `bb2-vol2-guide-assets-${CACHE_VERSION}`;
 
 interface SwRequest {
   url: string;
@@ -308,9 +308,9 @@ describe('sw.js service worker caching and routing', () => {
   test('activate prunes obsolete guide caches while keeping active and foreign caches', async () => {
     const sw = createSwHarness();
 
-    await sw.caches.open('bb2-redux-guide-v1');
-    await sw.caches.open('bb2-redux-guide-data-v1');
-    await sw.caches.open('bb2-redux-guide-assets-v1');
+    await sw.caches.open('bb2-vol2-guide-v1');
+    await sw.caches.open('bb2-vol2-guide-data-v1');
+    await sw.caches.open('bb2-vol2-guide-assets-v1');
     await sw.caches.open(CACHE_NAME);
     await sw.caches.open(DATA_CACHE_NAME);
     await sw.caches.open(ASSET_CACHE_NAME);
@@ -324,9 +324,9 @@ describe('sw.js service worker caching and routing', () => {
     expect(remaining).toContain(DATA_CACHE_NAME);
     expect(remaining).toContain(ASSET_CACHE_NAME);
     expect(remaining).toContain('third-party-cache-v1');
-    expect(remaining).not.toContain('bb2-redux-guide-v1');
-    expect(remaining).not.toContain('bb2-redux-guide-data-v1');
-    expect(remaining).not.toContain('bb2-redux-guide-assets-v1');
+    expect(remaining).not.toContain('bb2-vol2-guide-v1');
+    expect(remaining).not.toContain('bb2-vol2-guide-data-v1');
+    expect(remaining).not.toContain('bb2-vol2-guide-assets-v1');
     expect(sw.getClaimCount()).toBe(1);
   });
 

@@ -4,8 +4,19 @@ export const MODAL_SCROLL_SEL =
 /** Ref-counted body scroll lock shared by World Map, search, guide, and atlas modals. */
 let _bodyLockCount = 0;
 let _savedScrollY = 0;
+let _cleanupViewportSync: (() => void) | null = null;
 const needsFixedBody = (): boolean =>
   typeof CSS !== 'undefined' && CSS.supports('-webkit-touch-callout', 'none') && navigator.maxTouchPoints > 0;
+
+const syncModalViewportHeight = (): void => {
+  if (typeof document === 'undefined' || typeof window === 'undefined') {
+    return;
+  }
+  const vh = Math.round(window.visualViewport?.height || window.innerHeight || 0);
+  if (vh > 0) {
+    document.documentElement.style.setProperty('--modal-vh', `${vh}px`);
+  }
+};
 
 export const lockBodyScroll = (): void => {
   _bodyLockCount += 1;
@@ -18,6 +29,24 @@ export const lockBodyScroll = (): void => {
   const { body } = document;
 
   try {
+    // Capture the live visible viewport height BEFORE locking body so iOS Safari's
+    // fixed-body ICB shrink never shifts centered modals upward on the next frame.
+    syncModalViewportHeight();
+    if (typeof window !== 'undefined' && !_cleanupViewportSync) {
+      const vv = window.visualViewport;
+      const onViewportResize = () => {
+        if (_bodyLockCount > 0) {
+          syncModalViewportHeight();
+        }
+      };
+      vv?.addEventListener('resize', onViewportResize);
+      window.addEventListener('orientationchange', onViewportResize);
+      _cleanupViewportSync = () => {
+        vv?.removeEventListener('resize', onViewportResize);
+        window.removeEventListener('orientationchange', onViewportResize);
+      };
+    }
+
     _savedScrollY =
       (typeof window !== 'undefined' ? window.scrollY || window.pageYOffset || 0 : 0) || root.scrollTop || 0;
     root.classList.add('modal-open');
@@ -52,7 +81,10 @@ export const unlockBodyScroll = (restoreScroll = true): void => {
   const y = _savedScrollY;
 
   try {
+    _cleanupViewportSync?.();
+    _cleanupViewportSync = null;
     root.classList.remove('modal-open');
+    root.style.removeProperty('--modal-vh');
 
     if (body && needsFixedBody()) {
       body.style.overflow = '';

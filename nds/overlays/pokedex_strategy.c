@@ -1,4 +1,4 @@
-// Layer 1 Base Enhanced — Native In-Game Strategy Guide Pokédex Integration
+// Layer 1 Vol. I — Native In-Game Strategy Guide Pokédex Integration
 //
 // Seamlessly integrates live Strategy Guide data into the native BW2 Pokédex
 // using ONE unified 5-tab bottom navigation bar and authentic BW2 Summary Screen styling:
@@ -493,7 +493,7 @@ static uint8_t  s_nav_unlock_pending = 0u;
 
 // Build-time populated reverse pre-evolution map indexed by Personal/Evo entry (0..1599).
 // Packed uint16_t: (pre_form << 11) | pre_species (0 if basic/root stage).
-// Patched in-place into OV 302 .rodata from live a/0/1/6 + a/0/1/9 by build_patch.py / build_redux.py.
+// Patched in-place into OV 302 .rodata from live a/0/1/6 + a/0/1/9 by build_patch.py / build_vol2.py.
 __attribute__((used, aligned(4)))
 const uint16_t kDexPreEvoTable[DEX_PREEVO_CAP] = { 0x5052u, 0x4556u };
 
@@ -1449,7 +1449,7 @@ static void parse_personal_bytes(const uint8_t* raw, uint32_t sz, PersonalInfo* 
         out->tm_bits[i] = raw[0x28u + i];
     }
 
-    // Exact BB2 extended 16-bit ability codec (tools/redux_lib.py:326):
+    // Exact BB2 extended 16-bit ability codec (tools/vol2_lib.py:326):
     // B2 01 magic at 0x39..0x3B, high bytes of ability1/ability2/hidden at 0x35..0x37!
     uint32_t has_ext = (sz >= 60u && raw[0x39] == 0x42u && raw[0x3A] == 0x32u && raw[0x3B] == 0x01u);
     out->abil1  = (uint16_t)(raw[0x18] | (has_ext ? ((uint16_t)raw[0x35] << 8) : 0u));
@@ -1582,7 +1582,7 @@ static uint32_t load_evos_and_megas(uint32_t species, uint32_t form, uint32_t en
     }
 
     // Stream live SCN1 Mega / Primal / Ultra records from a/0/6/5[1017] in 540B chunks (30 x 18B records)!
-    // Layout verified against tools/redux_lib.py:1882:
+    // Layout verified against tools/vol2_lib.py:1882:
     //   +0 u16 sp, +2 u16 item, +4 u16 weight, +6 u16 abil, +8 u8 base_form, +9 u8 tgt_form, +10 u16 req_move
     if (s_dex.arc_mega && s_dex.mega_file_sz >= MEGA_TABLE_END_OFS) {
         uint32_t ofs = MEGA_TABLE_START_OFS;

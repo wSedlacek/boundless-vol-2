@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Emit Boundless Redux prep-window audit stubs from curriculum + trainer JSON specs.
+"""Emit Boundless Vol. II prep-window audit stubs from curriculum + trainer JSON specs.
 
 Also fills structural mart / Mega / TM pointer fields from economy_marts.json
 (see research/notes/audits/PREP_WINDOW_MEGA_AND_MART_AUDIT.md).
@@ -14,7 +14,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
-from tools.redux.redux_preparation import battles, ceilings
+from tools.vol2.vol2_preparation import battles, ceilings
 
 CURRICULUM_PATH = ROOT / "data" / "redux" / "curriculum.json"
 MARTS_PATH = ROOT / "data" / "redux" / "economy_marts.json"
@@ -42,7 +42,7 @@ MEGA_RING_UNLOCK = {
     ),
 }
 
-# Law 6d story Mega Stone unlock splits (tools/redux/validate_redux.py _STORY_MEGA_STONES_6D).
+# Law 6d story Mega Stone unlock splits (tools/vol2/validate_vol2.py _STORY_MEGA_STONES_6D).
 # Stone listed at split N is the *unlock* band; species line must be obtainable by then.
 STORY_MEGA_STONES_BY_SPLIT: dict[int, list[str]] = {
     3: [
@@ -133,13 +133,13 @@ DISCOVER_EARLY_CANDIDATES = [
 ]
 
 CAP_LADDER_MARKDOWN = """\
-## Redux Normal level-cap ladder (Edge EXP)
+## Vol. II Normal level-cap ladder (Edge EXP)
 
-Source: [`nds/payload/difficulty_rules.c`](../../nds/payload/difficulty_rules.c) (`kUnovaRedux`, `kJohtoReduxCaps`, Ghetsis flag `0x0375`); gym ace targets align with `data/redux/curriculum.json` `cap` fields.
+Source: [`nds/payload/difficulty_rules.c`](../../nds/payload/difficulty_rules.c) (`kUnovaRedux`, `kJohtoReduxCaps`, Ghetsis flag `0x0375`); gym ace targets align with `data/vol2/curriculum.json` `cap` fields.
 
 | Phase | Badge / milestone band | Normal cap | Notes |
 | --- | --- | ---: | --- |
-| Unova | Badge 1 → Badge 8 | **13 → 52** | Maps Layer‑1 `kUnovaBase` 15–58 → Redux 13–52 |
+| Unova | Badge 1 → Badge 8 | **13 → 52** | Maps Layer‑1 `kUnovaBase` 15–58 → Vol. II 13–52 |
 | Unova | Post–Team Plasma (pre-Ghetsis) | **57** | Vanilla hook cap 74 split; flag `0x0375` not set |
 | Unova | E4 / Iris (post-Ghetsis) | **62** | After Ghetsis defeat |
 | Johto | Chuck → Clair (8 badges) | **66 → 80** | `kJohtoReduxCaps`: +2 per badge |
@@ -147,7 +147,7 @@ Source: [`nds/payload/difficulty_rules.c`](../../nds/payload/difficulty_rules.c)
 | Postgame | After Johto HoF | **95** | Mt. Silver / Red window (Challenge shares player cap **95** while enemies get `+4` offsets) |
 | Postgame | Red defeated | **100** | Flag `0x0AFA` |
 
-**Challenge Mode** (Redux only): shares the **same Edge EXP player cap ladder** as Normal (`13 → 62`, `66 → 80 → 87 → 90 → 95`), so native zone offsets (Unova `+1..+4`, Johto `+4`) stay active *above* the player cap.
+**Challenge Mode** (Vol. II only): shares the **same Edge EXP player cap ladder** as Normal (`13 → 62`, `66 → 80 → 87 → 90 → 95`), so native zone offsets (Unova `+1..+4`, Johto `+4`) stay active *above* the player cap.
 
 **Easy Mode:** caps **off** (`difficulty == 0`); prep-window audits still describe intended Normal pacing.
 
@@ -337,9 +337,9 @@ def tm_notes_for_milestone(ms: dict, tm_clerks: list[dict]) -> dict:
         "optional_tms": sorted({s["optional_tm"] for s in sols if s.get("optional_tm")}),
         "tm_clerks_unlocked_by_split": clerks_here,
         "docs": [
-            "docs/redux/MOVE_AND_LEARNSET_CHANGES.md",
-            "docs/redux/ITEMS_AND_MARTS.md",
-            "data/redux/balance_learnsets.json",
+            "docs/vol2/MOVE_AND_LEARNSET_CHANGES.md",
+            "docs/vol2/ITEMS_AND_MARTS.md",
+            "data/vol2/balance_learnsets.json",
         ],
         "todo": (
             "Per-window field TM / tutor inventory under incoming cap is not fully "
@@ -410,11 +410,11 @@ def build_milestone_entry(
         "held_items_marts": {
             "specialty_clerks_unlocked": specialty_summary,
             "setup_sponsors_available": setup_sponsors_from_marts(specialty),
-            "source": "data/redux/economy_marts.json",
+            "source": "data/vol2/economy_marts.json",
         },
         "status_berry_answers": {
             "available": status_answers_from_marts(specialty),
-            "source": "data/redux/economy_marts.json specialty replace/add_items",
+            "source": "data/vol2/economy_marts.json specialty replace/add_items",
         },
         "evo_mega_pieces": {
             "mega_ring": {
@@ -457,7 +457,7 @@ def render_markdown(payload: dict) -> str:
     today = payload["generated"]
     milestones = payload["milestones"]
     lines = [
-        "# Boundless Black 2 Redux — prep-window audit (62 milestones)",
+        "# Boundless Black 2 Vol. II — prep-window audit (62 milestones)",
         "",
         f"Generated: {today}. Machine-readable export: [boundless_prep_windows.json](boundless_prep_windows.json).",
         "Checklist schema: [PREP_WINDOW_LEARNINGS.md](../other_hacks/PREP_WINDOW_LEARNINGS.md). "

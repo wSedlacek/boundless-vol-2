@@ -1,6 +1,6 @@
 # Campaign preparation audit
 
-Run `make audit-progression` after rebuilding Redux and the guide. The full move windows are in `build/level_windows.csv`. Each row compares the recommended preparation level with the earliest Normal and Challenge ceilings. Easy has no cap. Wild splits only screen for timing. Check the method, season, and evolution requirements separately.
+Run `make audit-progression` after rebuilding Vol. II and the guide. The full move windows are in `build/level_windows.csv`. Each row compares the recommended preparation level with the earliest Normal and Challenge ceilings. Easy has no cap. Wild splits only screen for timing. Check the method, season, and evolution requirements separately.
 
 ## First encounters
 

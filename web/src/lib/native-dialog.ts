@@ -73,6 +73,10 @@ export const dismissDialog = (dialog: DialogSurface, finish: () => void, immedia
   }
   dialog.removeAttribute('data-present');
   const shell = dialogShell(dialog);
+  // Force style flush so Safari registers the exit CSS transition synchronously before getAnimations().
+  if (shell && 'offsetWidth' in shell) {
+    void (shell as { offsetWidth: number }).offsetWidth;
+  }
   const motion = [dialog, shell].flatMap(
     (element) =>
       element
@@ -89,14 +93,19 @@ export const dismissDialog = (dialog: DialogSurface, finish: () => void, immedia
     finish();
     return;
   }
-  exits.set(dialog, finish);
-  void Promise.allSettled(motion.map((animation) => animation.finished)).then(() => {
-    if (exits.get(dialog) !== finish) {
+  let done = false;
+  const complete = () => {
+    if (done || exits.get(dialog) !== finish) {
       return;
     }
+    done = true;
+    clearTimeout(guardTimer);
     exits.delete(dialog);
     finish();
-  });
+  };
+  const guardTimer = setTimeout(complete, 260);
+  exits.set(dialog, finish);
+  void Promise.allSettled(motion.map((animation) => animation.finished)).then(complete);
 };
 
 const isDialogElement = (el: NativeDialogLike): el is DialogElementLike =>

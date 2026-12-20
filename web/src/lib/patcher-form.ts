@@ -16,7 +16,7 @@ export const DEFAULT_BB2_COMPANION_SPEC: PatchCompanionSpec = {
   downloadUrl: 'https://magickappy.github.io/boundless-black-2/download/',
   downloadLabel: 'Boundless Black 2 Download',
   description:
-    'Stage 1 applies your boundless-black-2-v1.1.0.xdelta onto clean Black 2 locally, then Stage 2 layers our Enhanced + Redux delta on top  -  zero Boundless Black 2 v1.1.0 assets redistributed.',
+    'Stage 1 applies your boundless-black-2-v1.1.0.xdelta onto clean Black 2 locally, then Stage 2 layers our Vol. I + Vol. II delta on top  -  zero Boundless Black 2 v1.1.0 assets redistributed.',
 };
 
 /**

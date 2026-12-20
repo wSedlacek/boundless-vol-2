@@ -8,7 +8,7 @@
   import { getLang } from '../lib/i18n';
 
   const lang = $derived(getLang());
-  let activeAnchor = $state<string>('features-enhanced');
+  let activeAnchor = $state<string>('features-vol1');
   let railEl = $state<HTMLElement | null>(null);
 
   const w = () => window as any;
@@ -20,10 +20,10 @@
     count: g.entries.length,
   }));
 
-  const enhancedCount = FEATURE_GROUPS.find((g) => g.id === 'enhanced')?.entries.length ?? 0;
-  const reduxCount = FEATURE_GROUPS.find((g) => g.id === 'redux')?.entries.length ?? 0;
+  const vol1Count = FEATURE_GROUPS.find((g) => g.id === 'vol1')?.entries.length ?? 0;
+  const vol2Count = FEATURE_GROUPS.find((g) => g.id === 'vol2')?.entries.length ?? 0;
   const n3dsCount = FEATURE_GROUPS.find((g) => g.id === '3ds')?.entries.length ?? 0;
-  const totalFeatures = enhancedCount + reduxCount + n3dsCount;
+  const totalFeatures = vol1Count + vol2Count + n3dsCount;
 
   function trailingSpanClass(total: number, index: number): string {
     if (index !== total - 1) {
@@ -148,17 +148,17 @@
 
 <section
   id="vol-features"
-  class="feat-wrap w-full max-w-[1120px] mx-auto pt-5 pb-7 px-5 max-[720px]:pt-4 max-[720px]:pb-5 max-[720px]:px-3 max-[720px]:gap-4 flex flex-col gap-4 box-border"
-  aria-label="Boundless Black 2 Redux Features"
+  class="feat-wrap w-full max-w-[1120px] mx-auto pt-5 pb-7 px-5 max-[720px]:pt-4 max-[720px]:pb-4 max-[720px]:px-3 max-[720px]:gap-4 flex flex-col gap-4 box-border"
+  aria-label="Boundless Black 2 Vol. II Features"
   data-lang={lang}
 >
   <DirectoryHeader page="features">
     <p
       class="feat-meta mt-0.5 mb-0 flex flex-wrap items-center gap-y-0.5 gap-x-2 font-mono text-[11px] font-semibold text-muted-foreground tabular-nums"
     >
-      <span>{enhancedCount} Enhanced</span>
+      <span>{vol1Count} Vol. I</span>
       <span class="feat-meta-dot" aria-hidden="true">·</span>
-      <span>{reduxCount} Redux</span>
+      <span>{vol2Count} Vol. II</span>
       <span class="feat-meta-dot" aria-hidden="true">·</span>
       <span>{n3dsCount} New 3DS</span>
       <span class="feat-meta-dot" aria-hidden="true">·</span>
@@ -452,7 +452,7 @@
     <p class="m-0">
       <strong class="font-semibold text-foreground">Want the full tables?</strong>
       Species, moves, wild rates, mart inventories, and boss ladders live in the Reference appendices and the
-      <Link href="https://github.com/wSedlacek/bw2-boundless/tree/main/docs/redux" external>docs/redux</Link>
+      <Link href="https://github.com/wSedlacek/bw2-boundless/tree/main/docs/vol2" external>docs/vol2</Link>
       player hub. Credits for every upstream patch are on the
       <Link
         href="/credits"

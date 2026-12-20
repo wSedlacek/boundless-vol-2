@@ -4,12 +4,12 @@ changelog:
     labels:
       - skip-changelog
   categories:
-    - title: Layer 1 — Base Enhanced Engine, QoL & Nuzlocke
+    - title: Layer 1 — Vol. I Engine, QoL & Nuzlocke
       labels:
         - layer1-base
-    - title: Layer 2 — Redux Overhaul & Balance
+    - title: Layer 2 — Vol. II Overhaul & Balance
       labels:
-        - layer2-redux
+        - layer2-vol2
     - title: Interactive Strategy Guide (Web PWA)
       labels:
         - web-guide

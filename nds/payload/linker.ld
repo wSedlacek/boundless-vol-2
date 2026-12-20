@@ -21,7 +21,7 @@ SECTIONS {
     .data : ALIGN(4) {
         *(.data*)
     }
-    ASSERT(. <= 0x0223F280, "Layer 1 payload overflow into Redux-only ability slot")
+    ASSERT(. <= 0x0223F280, "Layer 1 payload overflow into Vol. II-only ability slot")
     .bss 0x02236600 (NOLOAD) : {
         *(.bss*)
         *(COMMON)

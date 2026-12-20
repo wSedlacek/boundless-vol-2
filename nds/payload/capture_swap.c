@@ -1,7 +1,7 @@
 #include <stdint.h>
 
 // ============================================================================
-// Post-Capture Full-Party Swap (Layer 1 Base Enhanced)
+// Post-Capture Full-Party Swap (Layer 1 Vol. I)
 //
 // When the player catches a wild Pokémon with a full 6-Pokémon party:
 //   1. OV 166 runs normal Pokédex registration (OV 297) and Nickname prompt /

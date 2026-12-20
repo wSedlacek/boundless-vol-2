@@ -547,6 +547,7 @@
   :global(#view-ref .ctl-sec),
   :global(#view-ref .handbook),
   :global(#view-ref .ts-section) {
+    padding-top: 12px !important;
     border-bottom: 0 !important;
     background: transparent !important;
   }
@@ -755,11 +756,19 @@
     background: var(--card) !important;
     background-image: none !important;
     box-shadow: none !important;
+    margin: 0 !important;
     padding: 0 !important;
     gap: 0 !important;
+    height: auto !important;
+    min-height: 0 !important;
     cursor: pointer;
     content-visibility: auto !important;
-    contain-intrinsic-block-size: auto 520px !important;
+    contain-intrinsic-block-size: auto 420px !important;
+  }
+
+  :global(#view-ref .leg-dex-card.v2-leg-host:nth-child(-n + 4)) {
+    content-visibility: visible !important;
+    contain-intrinsic-block-size: auto !important;
   }
 
   :global(#view-ref .leg-dex-card.v2-leg-host:hover) {

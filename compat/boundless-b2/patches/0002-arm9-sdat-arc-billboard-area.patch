@@ -298,7 +298,7 @@ index 9d82f1b45..f2bb1a1e0 100644
 +    config->textSpeed = 2;
      config->soundFlags = 0;
 -    config->battleStyle = 0;
-+    config->battleStyle = 1; /* Redux PR #50: New Game defaults to Set. */
++    config->battleStyle = 1; /* Vol. II PR #50: New Game defaults to Set. */
      config->battleScene = 0;
      config->kanji = 0;
      config->saveBeforeIR = 1;

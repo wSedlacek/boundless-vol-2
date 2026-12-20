@@ -1,10 +1,10 @@
 # Prep-window mega, mart & candidate-gate audit
 
-Research date: 2026-12-15. Structural scan of `data/redux/` (curriculum, economy marts/items, encounters via curriculum sources). **Not** a blind playtest.
+Research date: 2026-12-15. Structural scan of `data/vol2/` (curriculum, economy marts/items, encounters via curriculum sources). **Not** a blind playtest.
 
 Machine export refreshed by [`research/scripts/generate_prep_windows.py`](../../scripts/generate_prep_windows.py) → [boundless_prep_windows.json](boundless_prep_windows.json).
 
-Related: [PREP_WINDOW_LEARNINGS.md](../other_hacks/PREP_WINDOW_LEARNINGS.md), [BOUNDLESS_PREP_WINDOWS.md](BOUNDLESS_PREP_WINDOWS.md), [LEVEL_CAPS_AND_PREP.md](../../../docs/redux/LEVEL_CAPS_AND_PREP.md).
+Related: [PREP_WINDOW_LEARNINGS.md](../other_hacks/PREP_WINDOW_LEARNINGS.md), [BOUNDLESS_PREP_WINDOWS.md](BOUNDLESS_PREP_WINDOWS.md), [LEVEL_CAPS_AND_PREP.md](../../../docs/vol2/LEVEL_CAPS_AND_PREP.md).
 
 ---
 
@@ -16,7 +16,7 @@ Related: [PREP_WINDOW_LEARNINGS.md](../other_hacks/PREP_WINDOW_LEARNINGS.md), [B
 | **Burgh exam** | Burgh fields **Mega Scizor** *before* the player owns the Ring (intentional Mega exam) |
 | **Symmetric Mega vs Mega** | From **Elesa (Split 3 / Badge 4)** onward |
 
-Sources: [DIFFICULTY_ANATOMY.md](../../../docs/redux/DIFFICULTY_ANATOMY.md) §5C, [REDUX_PHILOSOPHY.md](../../../docs/redux/REDUX_PHILOSOPHY.md) Law 6c/6d, `tools/redux/validate_redux.py` `_STORY_MEGA_STONES_6D`.
+Sources: [DIFFICULTY_ANATOMY.md](../../../docs/vol2/DIFFICULTY_ANATOMY.md) §5C, [VOL2_PHILOSOPHY.md](../../../docs/vol2/VOL2_PHILOSOPHY.md) Law 6c/6d, `tools/vol2/validate_vol2.py` `_STORY_MEGA_STONES_6D`.
 
 ### Story Mega Stones by unlock split (Law 6d)
 
@@ -33,7 +33,7 @@ Stone listed at split **N** must have its evolutionary line obtainable by that s
 
 ### Bag-before-power candidates
 
-Heartfelt pattern: **Starly + Staraptite early**, power gated by **evo level + Mega Ring**. Redux structural mirrors:
+Heartfelt pattern: **Starly + Staraptite early**, power gated by **evo level + Mega Ring**. Vol. II structural mirrors:
 
 | Piece | Discover early | Activate later |
 | --- | --- | --- |
@@ -62,7 +62,7 @@ Specialty clerks use `replace_items` (full curated stock). Cumulative unlock = a
 | Drayden (47) | 6 | Undella + Lacunosa Specialty; Setup TM Clerk | Yache/Haban, Heat/Icy Rock; Calm Mind / Bulk Up TMs |
 | Marlon (52) | 7 | **Opelucid / League Specialty** + Mall Nine Battle/TM | Focus Sash, Choice, Life Orb, Assault Vest |
 
-Full item lists: `data/redux/economy_marts.json`. Player-facing summary: [ITEMS_AND_MARTS.md](../../../docs/redux/ITEMS_AND_MARTS.md).
+Full item lists: `data/vol2/economy_marts.json`. Player-facing summary: [ITEMS_AND_MARTS.md](../../../docs/vol2/ITEMS_AND_MARTS.md).
 
 ---
 
@@ -106,7 +106,7 @@ Structural “late recruit → evo item → kit → cap” loops called out by c
 | What exists | Pointer |
 | --- | --- |
 | Mart TM clerks by split | `economy_marts.json` (Nimbasa Utility, Mistralton Weather/Flying, Setup, Mall Nine Power/Modern) |
-| Compatibility / learnset changes | [MOVE_AND_LEARNSET_CHANGES.md](../../../docs/redux/MOVE_AND_LEARNSET_CHANGES.md), `balance_learnsets.json` |
+| Compatibility / learnset changes | [MOVE_AND_LEARNSET_CHANGES.md](../../../docs/vol2/MOVE_AND_LEARNSET_CHANGES.md), `balance_learnsets.json` |
 | Per-solution TM citations | `curriculum.json` `intended_solutions[].tm` (exported on each milestone) |
 | **Missing** | No repo `machines.json` field-TM location table |
 

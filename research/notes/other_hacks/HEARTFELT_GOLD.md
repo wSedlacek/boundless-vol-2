@@ -42,9 +42,9 @@ CharizardMT, in feedback supplied by the user (21:05; date/version unspecified),
 
 ### Follow-up feedback: perceived late-game jumps and Johto stagnation
 
-In the user-supplied 21:15–21:16 exchange, CharizardMT recalls a jump from the 50s to 74 after Marlon and a lack of Johto caps; Will describes the tension between keeping New Bark's wild Pokémon low-level and supplying enough trainer EXP for Johto Gyms. The played build/layer/mode is unspecified, so this is experience feedback rather than a verified defect in current Redux.
+In the user-supplied 21:15–21:16 exchange, CharizardMT recalls a jump from the 50s to 74 after Marlon and a lack of Johto caps; Will describes the tension between keeping New Bark's wild Pokémon low-level and supplying enough trainer EXP for Johto Gyms. The played build/layer/mode is unspecified, so this is experience feedback rather than a verified defect in current Vol. II.
 
-The current [`nds/payload/difficulty_rules.c`](../../../nds/payload/difficulty_rules.c) distinguishes the layers: Redux Normal uses Marlon cap 52, late-story cap 57 before the Ghetsis flag, and League cap 62. Its Johto branch explicitly uses badge-based caps starting at 66, with separate Victory Road, League, and Red states. Layer 1 follows a different branch that can return cap 74 before the Unova Hall of Fame and has its own Johto ladder. These are source-code observations, not a replay of the reported build.
+The current [`nds/payload/difficulty_rules.c`](../../../nds/payload/difficulty_rules.c) distinguishes the layers: Vol. II Normal uses Marlon cap 52, late-story cap 57 before the Ghetsis flag, and League cap 62. Its Johto branch explicitly uses badge-based caps starting at 66, with separate Victory Road, League, and Red states. Layer 1 follows a different branch that can return cap 74 before the Unova Hall of Fame and has its own Johto ladder. These are source-code observations, not a replay of the reported build.
 
 **Research priority:** examine EXP pacing and recruitment separately from the existence of caps. Low-level local wildlife can preserve the feel of New Bark while regional trainers sustain the Champion's progression, provided newly caught team members have a discoverable, affordable catch-up path. Audit trainer EXP between milestones, expected player levels on arrival, and replacement-team preparation time. A smoother cap array alone does not establish that those parts work. Also audit Johto's late transitions rather than assuming every large jump is solved.
 
@@ -103,4 +103,4 @@ A useful placement study should record, for each selected boss: the available sp
 
 The upstream repository acknowledges unfinished map polish; redesigned maps are not evidence of verified collision or transition quality. [Project README](https://github.com/Trinsic64/Heartfelt-Gold).
 
-No assets were copied and no mechanics changed. These are candidate lessons for [Boundless's current feature set](../../../docs/nds/FEATURE_CATALOG.md), subject to [our doctrine](../../../docs/redux/REDUX_PHILOSOPHY.md).
+No assets were copied and no mechanics changed. These are candidate lessons for [Boundless's current feature set](../../../docs/nds/FEATURE_CATALOG.md), subject to [our doctrine](../../../docs/vol2/VOL2_PHILOSOPHY.md).

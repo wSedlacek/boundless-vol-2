@@ -18,7 +18,7 @@ Related player tool: **Battle Scan** (hold L/R) — [FEATURE_CATALOG.md](../../.
 
 ## Documented behaviors (design FOR the brain)
 
-[TEAM_DESIGN_CASE_STUDIES.md](../../../docs/redux/TEAM_DESIGN_CASE_STUDIES.md) §8 — synergies Redux teams should expect:
+[TEAM_DESIGN_CASE_STUDIES.md](../../../docs/vol2/TEAM_DESIGN_CASE_STUDIES.md) §8 — synergies Vol. II teams should expect:
 
 1. Baton Pass sponsoring + **Unaware** respect.
 2. Smart **Volt Switch / U-turn** via reserve power checks.
@@ -35,7 +35,7 @@ and Illusion ranking can consume random rolls.
 The [move filter](../../../shared/battle_ai_policy.c) skips exhausted moves. Easy
 uses revealed moves. Normal also considers unrevealed same-type attacks.
 Challenge can consider all moves with PP. No mode needs the player's pending
-command. See the [player FAQ](../../../docs/redux/BATTLE_AI_PLAYER_FAQ.md).
+command. See the [player FAQ](../../../docs/vol2/BATTLE_AI_PLAYER_FAQ.md).
 
 ## Upstream Cascade White 2 (thin public doctrine)
 

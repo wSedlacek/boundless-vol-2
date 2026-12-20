@@ -8,7 +8,7 @@
 extern "C" {
 #endif
 
-/* Collection r29.1 + Enhanced/Redux option bits stored in Config::padding2 ((opts << 3) | 1u)
+/* Collection r29.1 + Vol. I / Vol. II option bits stored in Config::padding2 ((opts << 3) | 1u)
  * and Config[0] bits 11, 13, 14, 15. 100% compatible with DS/melonDS 1 MiB saves. */
 #define BB2_COL_OPT_SPEED_MASTER    (1u << 0)  /* 0x0001 */
 #define BB2_COL_OPT_INSTANT_TEXT    (1u << 1)  /* 0x0002 */

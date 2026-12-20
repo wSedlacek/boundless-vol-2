@@ -1,15 +1,15 @@
 {
   "generated": "2026-12-16",
-  "description": "Boundless Black 2 Redux \u2014 Laws 1 & 2 Milestone & Important Trainer Curriculum (Teach -> Equip -> Test). Covers all 62 major milestones (15 Unova Gyms/Villains/League, 14 individual Johto Gyms/League/Red, 11 Unova Rivals & Plasma Admins, 10 Boundless Cameo & Mega-Stone Bosses, and 12 Postgame & Multiverse Superbosses). Every entry defines its tactical gimmick, battle strategy, and >=3 distinct Tier <=2 counterplay lines ROM-verified reachable before the fight.",
+  "description": "Boundless Black 2 Vol. II \u2014 Laws 1 & 2 Milestone & Important Trainer Curriculum (Teach -> Equip -> Test). Covers all 62 major milestones (15 Unova Gyms/Villains/League, 14 individual Johto Gyms/League/Red, 11 Unova Rivals & Plasma Admins, 10 Boundless Cameo & Mega-Stone Bosses, and 12 Postgame & Multiverse Superbosses). Every entry defines its tactical gimmick, battle strategy, and >=3 distinct Tier <=2 counterplay lines ROM-verified reachable before the fight.",
   "source": {
-    "curriculum": "data/redux/curriculum.json",
+    "curriculum": "data/vol2/curriculum.json",
     "trainers": [
       "trainers_unova.json",
       "trainers_johto.json",
       "trainers_routes.json"
     ],
-    "marts": "data/redux/economy_marts.json",
-    "economy_items": "data/redux/economy_items.json"
+    "marts": "data/vol2/economy_marts.json",
+    "economy_items": "data/vol2/economy_items.json"
   },
   "mega_ring": {
     "after_milestone": "Burgh (Castelia Gym)",
@@ -271,7 +271,7 @@
           }
         ],
         "setup_sponsors_available": [],
-        "source": "data/redux/economy_marts.json"
+        "source": "data/vol2/economy_marts.json"
       },
       "status_berry_answers": {
         "available": [
@@ -280,7 +280,7 @@
           "Cheri Berry",
           "Chesto Berry"
         ],
-        "source": "data/redux/economy_marts.json specialty replace/add_items"
+        "source": "data/vol2/economy_marts.json specialty replace/add_items"
       },
       "evo_mega_pieces": {
         "mega_ring": {
@@ -305,9 +305,9 @@
           }
         ],
         "docs": [
-          "docs/redux/MOVE_AND_LEARNSET_CHANGES.md",
-          "docs/redux/ITEMS_AND_MARTS.md",
-          "data/redux/balance_learnsets.json"
+          "docs/vol2/MOVE_AND_LEARNSET_CHANGES.md",
+          "docs/vol2/ITEMS_AND_MARTS.md",
+          "data/vol2/balance_learnsets.json"
         ],
         "todo": "Per-window field TM / tutor inventory under incoming cap is not fully machine-mapped (no machines.json in repo). Expand via ROM/script audit."
       },
@@ -516,7 +516,7 @@
         "setup_sponsors_available": [
           "Ability Capsule"
         ],
-        "source": "data/redux/economy_marts.json"
+        "source": "data/vol2/economy_marts.json"
       },
       "status_berry_answers": {
         "available": [
@@ -525,7 +525,7 @@
           "Cheri Berry",
           "Chesto Berry"
         ],
-        "source": "data/redux/economy_marts.json specialty replace/add_items"
+        "source": "data/vol2/economy_marts.json specialty replace/add_items"
       },
       "evo_mega_pieces": {
         "mega_ring": {
@@ -564,9 +564,9 @@
           }
         ],
         "docs": [
-          "docs/redux/MOVE_AND_LEARNSET_CHANGES.md",
-          "docs/redux/ITEMS_AND_MARTS.md",
-          "data/redux/balance_learnsets.json"
+          "docs/vol2/MOVE_AND_LEARNSET_CHANGES.md",
+          "docs/vol2/ITEMS_AND_MARTS.md",
+          "data/vol2/balance_learnsets.json"
         ],
         "todo": "Per-window field TM / tutor inventory under incoming cap is not fully machine-mapped (no machines.json in repo). Expand via ROM/script audit."
       },
@@ -801,7 +801,7 @@
         "setup_sponsors_available": [
           "Ability Capsule"
         ],
-        "source": "data/redux/economy_marts.json"
+        "source": "data/vol2/economy_marts.json"
       },
       "status_berry_answers": {
         "available": [
@@ -812,7 +812,7 @@
           "Cheri Berry",
           "Chesto Berry"
         ],
-        "source": "data/redux/economy_marts.json specialty replace/add_items"
+        "source": "data/vol2/economy_marts.json specialty replace/add_items"
       },
       "evo_mega_pieces": {
         "mega_ring": {
@@ -861,9 +861,9 @@
           }
         ],
         "docs": [
-          "docs/redux/MOVE_AND_LEARNSET_CHANGES.md",
-          "docs/redux/ITEMS_AND_MARTS.md",
-          "data/redux/balance_learnsets.json"
+          "docs/vol2/MOVE_AND_LEARNSET_CHANGES.md",
+          "docs/vol2/ITEMS_AND_MARTS.md",
+          "data/vol2/balance_learnsets.json"
         ],
         "todo": "Per-window field TM / tutor inventory under incoming cap is not fully machine-mapped (no machines.json in repo). Expand via ROM/script audit."
       },
@@ -1068,7 +1068,7 @@
         "setup_sponsors_available": [
           "Ability Capsule"
         ],
-        "source": "data/redux/economy_marts.json"
+        "source": "data/vol2/economy_marts.json"
       },
       "status_berry_answers": {
         "available": [
@@ -1079,7 +1079,7 @@
           "Cheri Berry",
           "Chesto Berry"
         ],
-        "source": "data/redux/economy_marts.json specialty replace/add_items"
+        "source": "data/vol2/economy_marts.json specialty replace/add_items"
       },
       "evo_mega_pieces": {
         "mega_ring": {
@@ -1155,9 +1155,9 @@
           }
         ],
         "docs": [
-          "docs/redux/MOVE_AND_LEARNSET_CHANGES.md",
-          "docs/redux/ITEMS_AND_MARTS.md",
-          "data/redux/balance_learnsets.json"
+          "docs/vol2/MOVE_AND_LEARNSET_CHANGES.md",
+          "docs/vol2/ITEMS_AND_MARTS.md",
+          "data/vol2/balance_learnsets.json"
         ],
         "todo": "Per-window field TM / tutor inventory under incoming cap is not fully machine-mapped (no machines.json in repo). Expand via ROM/script audit."
       },
@@ -1395,7 +1395,7 @@
           "White Herb",
           "Mental Herb"
         ],
-        "source": "data/redux/economy_marts.json"
+        "source": "data/vol2/economy_marts.json"
       },
       "status_berry_answers": {
         "available": [
@@ -1406,7 +1406,7 @@
           "Cheri Berry",
           "Chesto Berry"
         ],
-        "source": "data/redux/economy_marts.json specialty replace/add_items"
+        "source": "data/vol2/economy_marts.json specialty replace/add_items"
       },
       "evo_mega_pieces": {
         "mega_ring": {
@@ -1489,9 +1489,9 @@
           }
         ],
         "docs": [
-          "docs/redux/MOVE_AND_LEARNSET_CHANGES.md",
-          "docs/redux/ITEMS_AND_MARTS.md",
-          "data/redux/balance_learnsets.json"
+          "docs/vol2/MOVE_AND_LEARNSET_CHANGES.md",
+          "docs/vol2/ITEMS_AND_MARTS.md",
+          "data/vol2/balance_learnsets.json"
         ],
         "todo": "Per-window field TM / tutor inventory under incoming cap is not fully machine-mapped (no machines.json in repo). Expand via ROM/script audit."
       },
@@ -1768,7 +1768,7 @@
           "Heavy-Duty Boots",
           "Safety Goggles"
         ],
-        "source": "data/redux/economy_marts.json"
+        "source": "data/vol2/economy_marts.json"
       },
       "status_berry_answers": {
         "available": [
@@ -1779,7 +1779,7 @@
           "Cheri Berry",
           "Chesto Berry"
         ],
-        "source": "data/redux/economy_marts.json specialty replace/add_items"
+        "source": "data/vol2/economy_marts.json specialty replace/add_items"
       },
       "evo_mega_pieces": {
         "mega_ring": {
@@ -1885,9 +1885,9 @@
           }
         ],
         "docs": [
-          "docs/redux/MOVE_AND_LEARNSET_CHANGES.md",
-          "docs/redux/ITEMS_AND_MARTS.md",
-          "data/redux/balance_learnsets.json"
+          "docs/vol2/MOVE_AND_LEARNSET_CHANGES.md",
+          "docs/vol2/ITEMS_AND_MARTS.md",
+          "data/vol2/balance_learnsets.json"
         ],
         "todo": "Per-window field TM / tutor inventory under incoming cap is not fully machine-mapped (no machines.json in repo). Expand via ROM/script audit."
       },
@@ -2180,7 +2180,7 @@
           "Heavy-Duty Boots",
           "Safety Goggles"
         ],
-        "source": "data/redux/economy_marts.json"
+        "source": "data/vol2/economy_marts.json"
       },
       "status_berry_answers": {
         "available": [
@@ -2191,7 +2191,7 @@
           "Cheri Berry",
           "Chesto Berry"
         ],
-        "source": "data/redux/economy_marts.json specialty replace/add_items"
+        "source": "data/vol2/economy_marts.json specialty replace/add_items"
       },
       "evo_mega_pieces": {
         "mega_ring": {
@@ -2336,9 +2336,9 @@
           }
         ],
         "docs": [
-          "docs/redux/MOVE_AND_LEARNSET_CHANGES.md",
-          "docs/redux/ITEMS_AND_MARTS.md",
-          "data/redux/balance_learnsets.json"
+          "docs/vol2/MOVE_AND_LEARNSET_CHANGES.md",
+          "docs/vol2/ITEMS_AND_MARTS.md",
+          "data/vol2/balance_learnsets.json"
         ],
         "todo": "Per-window field TM / tutor inventory under incoming cap is not fully machine-mapped (no machines.json in repo). Expand via ROM/script audit."
       },
@@ -2679,7 +2679,7 @@
           "Safety Goggles",
           "Power Herb"
         ],
-        "source": "data/redux/economy_marts.json"
+        "source": "data/vol2/economy_marts.json"
       },
       "status_berry_answers": {
         "available": [
@@ -2690,7 +2690,7 @@
           "Cheri Berry",
           "Chesto Berry"
         ],
-        "source": "data/redux/economy_marts.json specialty replace/add_items"
+        "source": "data/vol2/economy_marts.json specialty replace/add_items"
       },
       "evo_mega_pieces": {
         "mega_ring": {
@@ -2848,9 +2848,9 @@
           }
         ],
         "docs": [
-          "docs/redux/MOVE_AND_LEARNSET_CHANGES.md",
-          "docs/redux/ITEMS_AND_MARTS.md",
-          "data/redux/balance_learnsets.json"
+          "docs/vol2/MOVE_AND_LEARNSET_CHANGES.md",
+          "docs/vol2/ITEMS_AND_MARTS.md",
+          "data/vol2/balance_learnsets.json"
         ],
         "todo": "Per-window field TM / tutor inventory under incoming cap is not fully machine-mapped (no machines.json in repo). Expand via ROM/script audit."
       },
@@ -3166,7 +3166,7 @@
           "Safety Goggles",
           "Power Herb"
         ],
-        "source": "data/redux/economy_marts.json"
+        "source": "data/vol2/economy_marts.json"
       },
       "status_berry_answers": {
         "available": [
@@ -3177,7 +3177,7 @@
           "Cheri Berry",
           "Chesto Berry"
         ],
-        "source": "data/redux/economy_marts.json specialty replace/add_items"
+        "source": "data/vol2/economy_marts.json specialty replace/add_items"
       },
       "evo_mega_pieces": {
         "mega_ring": {
@@ -3335,9 +3335,9 @@
           }
         ],
         "docs": [
-          "docs/redux/MOVE_AND_LEARNSET_CHANGES.md",
-          "docs/redux/ITEMS_AND_MARTS.md",
-          "data/redux/balance_learnsets.json"
+          "docs/vol2/MOVE_AND_LEARNSET_CHANGES.md",
+          "docs/vol2/ITEMS_AND_MARTS.md",
+          "data/vol2/balance_learnsets.json"
         ],
         "todo": "Per-window field TM / tutor inventory under incoming cap is not fully machine-mapped (no machines.json in repo). Expand via ROM/script audit."
       },
@@ -3655,7 +3655,7 @@
           "Safety Goggles",
           "Power Herb"
         ],
-        "source": "data/redux/economy_marts.json"
+        "source": "data/vol2/economy_marts.json"
       },
       "status_berry_answers": {
         "available": [
@@ -3666,7 +3666,7 @@
           "Cheri Berry",
           "Chesto Berry"
         ],
-        "source": "data/redux/economy_marts.json specialty replace/add_items"
+        "source": "data/vol2/economy_marts.json specialty replace/add_items"
       },
       "evo_mega_pieces": {
         "mega_ring": {
@@ -3825,9 +3825,9 @@
           }
         ],
         "docs": [
-          "docs/redux/MOVE_AND_LEARNSET_CHANGES.md",
-          "docs/redux/ITEMS_AND_MARTS.md",
-          "data/redux/balance_learnsets.json"
+          "docs/vol2/MOVE_AND_LEARNSET_CHANGES.md",
+          "docs/vol2/ITEMS_AND_MARTS.md",
+          "data/vol2/balance_learnsets.json"
         ],
         "todo": "Per-window field TM / tutor inventory under incoming cap is not fully machine-mapped (no machines.json in repo). Expand via ROM/script audit."
       },
@@ -4148,7 +4148,7 @@
           "Safety Goggles",
           "Power Herb"
         ],
-        "source": "data/redux/economy_marts.json"
+        "source": "data/vol2/economy_marts.json"
       },
       "status_berry_answers": {
         "available": [
@@ -4159,7 +4159,7 @@
           "Cheri Berry",
           "Chesto Berry"
         ],
-        "source": "data/redux/economy_marts.json specialty replace/add_items"
+        "source": "data/vol2/economy_marts.json specialty replace/add_items"
       },
       "evo_mega_pieces": {
         "mega_ring": {
@@ -4317,9 +4317,9 @@
           }
         ],
         "docs": [
-          "docs/redux/MOVE_AND_LEARNSET_CHANGES.md",
-          "docs/redux/ITEMS_AND_MARTS.md",
-          "data/redux/balance_learnsets.json"
+          "docs/vol2/MOVE_AND_LEARNSET_CHANGES.md",
+          "docs/vol2/ITEMS_AND_MARTS.md",
+          "data/vol2/balance_learnsets.json"
         ],
         "todo": "Per-window field TM / tutor inventory under incoming cap is not fully machine-mapped (no machines.json in repo). Expand via ROM/script audit."
       },
@@ -4644,7 +4644,7 @@
           "Safety Goggles",
           "Power Herb"
         ],
-        "source": "data/redux/economy_marts.json"
+        "source": "data/vol2/economy_marts.json"
       },
       "status_berry_answers": {
         "available": [
@@ -4655,7 +4655,7 @@
           "Cheri Berry",
           "Chesto Berry"
         ],
-        "source": "data/redux/economy_marts.json specialty replace/add_items"
+        "source": "data/vol2/economy_marts.json specialty replace/add_items"
       },
       "evo_mega_pieces": {
         "mega_ring": {
@@ -4815,9 +4815,9 @@
           }
         ],
         "docs": [
-          "docs/redux/MOVE_AND_LEARNSET_CHANGES.md",
-          "docs/redux/ITEMS_AND_MARTS.md",
-          "data/redux/balance_learnsets.json"
+          "docs/vol2/MOVE_AND_LEARNSET_CHANGES.md",
+          "docs/vol2/ITEMS_AND_MARTS.md",
+          "data/vol2/balance_learnsets.json"
         ],
         "todo": "Per-window field TM / tutor inventory under incoming cap is not fully machine-mapped (no machines.json in repo). Expand via ROM/script audit."
       },
@@ -5140,7 +5140,7 @@
           "Safety Goggles",
           "Power Herb"
         ],
-        "source": "data/redux/economy_marts.json"
+        "source": "data/vol2/economy_marts.json"
       },
       "status_berry_answers": {
         "available": [
@@ -5151,7 +5151,7 @@
           "Cheri Berry",
           "Chesto Berry"
         ],
-        "source": "data/redux/economy_marts.json specialty replace/add_items"
+        "source": "data/vol2/economy_marts.json specialty replace/add_items"
       },
       "evo_mega_pieces": {
         "mega_ring": {
@@ -5310,9 +5310,9 @@
           }
         ],
         "docs": [
-          "docs/redux/MOVE_AND_LEARNSET_CHANGES.md",
-          "docs/redux/ITEMS_AND_MARTS.md",
-          "data/redux/balance_learnsets.json"
+          "docs/vol2/MOVE_AND_LEARNSET_CHANGES.md",
+          "docs/vol2/ITEMS_AND_MARTS.md",
+          "data/vol2/balance_learnsets.json"
         ],
         "todo": "Per-window field TM / tutor inventory under incoming cap is not fully machine-mapped (no machines.json in repo). Expand via ROM/script audit."
       },
@@ -5632,7 +5632,7 @@
           "Safety Goggles",
           "Power Herb"
         ],
-        "source": "data/redux/economy_marts.json"
+        "source": "data/vol2/economy_marts.json"
       },
       "status_berry_answers": {
         "available": [
@@ -5643,7 +5643,7 @@
           "Cheri Berry",
           "Chesto Berry"
         ],
-        "source": "data/redux/economy_marts.json specialty replace/add_items"
+        "source": "data/vol2/economy_marts.json specialty replace/add_items"
       },
       "evo_mega_pieces": {
         "mega_ring": {
@@ -5801,9 +5801,9 @@
           }
         ],
         "docs": [
-          "docs/redux/MOVE_AND_LEARNSET_CHANGES.md",
-          "docs/redux/ITEMS_AND_MARTS.md",
-          "data/redux/balance_learnsets.json"
+          "docs/vol2/MOVE_AND_LEARNSET_CHANGES.md",
+          "docs/vol2/ITEMS_AND_MARTS.md",
+          "data/vol2/balance_learnsets.json"
         ],
         "todo": "Per-window field TM / tutor inventory under incoming cap is not fully machine-mapped (no machines.json in repo). Expand via ROM/script audit."
       },
@@ -6145,7 +6145,7 @@
           "Safety Goggles",
           "Power Herb"
         ],
-        "source": "data/redux/economy_marts.json"
+        "source": "data/vol2/economy_marts.json"
       },
       "status_berry_answers": {
         "available": [
@@ -6156,7 +6156,7 @@
           "Cheri Berry",
           "Chesto Berry"
         ],
-        "source": "data/redux/economy_marts.json specialty replace/add_items"
+        "source": "data/vol2/economy_marts.json specialty replace/add_items"
       },
       "evo_mega_pieces": {
         "mega_ring": {
@@ -6316,9 +6316,9 @@
           }
         ],
         "docs": [
-          "docs/redux/MOVE_AND_LEARNSET_CHANGES.md",
-          "docs/redux/ITEMS_AND_MARTS.md",
-          "data/redux/balance_learnsets.json"
+          "docs/vol2/MOVE_AND_LEARNSET_CHANGES.md",
+          "docs/vol2/ITEMS_AND_MARTS.md",
+          "data/vol2/balance_learnsets.json"
         ],
         "todo": "Per-window field TM / tutor inventory under incoming cap is not fully machine-mapped (no machines.json in repo). Expand via ROM/script audit."
       },
@@ -6707,7 +6707,7 @@
           "Choice Scarf",
           "Life Orb"
         ],
-        "source": "data/redux/economy_marts.json"
+        "source": "data/vol2/economy_marts.json"
       },
       "status_berry_answers": {
         "available": [
@@ -6718,7 +6718,7 @@
           "Sitrus Berry",
           "Lum Berry"
         ],
-        "source": "data/redux/economy_marts.json specialty replace/add_items"
+        "source": "data/vol2/economy_marts.json specialty replace/add_items"
       },
       "evo_mega_pieces": {
         "mega_ring": {
@@ -6883,9 +6883,9 @@
           }
         ],
         "docs": [
-          "docs/redux/MOVE_AND_LEARNSET_CHANGES.md",
-          "docs/redux/ITEMS_AND_MARTS.md",
-          "data/redux/balance_learnsets.json"
+          "docs/vol2/MOVE_AND_LEARNSET_CHANGES.md",
+          "docs/vol2/ITEMS_AND_MARTS.md",
+          "data/vol2/balance_learnsets.json"
         ],
         "todo": "Per-window field TM / tutor inventory under incoming cap is not fully machine-mapped (no machines.json in repo). Expand via ROM/script audit."
       },
@@ -7273,7 +7273,7 @@
           "Choice Scarf",
           "Life Orb"
         ],
-        "source": "data/redux/economy_marts.json"
+        "source": "data/vol2/economy_marts.json"
       },
       "status_berry_answers": {
         "available": [
@@ -7284,7 +7284,7 @@
           "Sitrus Berry",
           "Lum Berry"
         ],
-        "source": "data/redux/economy_marts.json specialty replace/add_items"
+        "source": "data/vol2/economy_marts.json specialty replace/add_items"
       },
       "evo_mega_pieces": {
         "mega_ring": {
@@ -7448,9 +7448,9 @@
           }
         ],
         "docs": [
-          "docs/redux/MOVE_AND_LEARNSET_CHANGES.md",
-          "docs/redux/ITEMS_AND_MARTS.md",
-          "data/redux/balance_learnsets.json"
+          "docs/vol2/MOVE_AND_LEARNSET_CHANGES.md",
+          "docs/vol2/ITEMS_AND_MARTS.md",
+          "data/vol2/balance_learnsets.json"
         ],
         "todo": "Per-window field TM / tutor inventory under incoming cap is not fully machine-mapped (no machines.json in repo). Expand via ROM/script audit."
       },
@@ -7839,7 +7839,7 @@
           "Choice Scarf",
           "Life Orb"
         ],
-        "source": "data/redux/economy_marts.json"
+        "source": "data/vol2/economy_marts.json"
       },
       "status_berry_answers": {
         "available": [
@@ -7850,7 +7850,7 @@
           "Sitrus Berry",
           "Lum Berry"
         ],
-        "source": "data/redux/economy_marts.json specialty replace/add_items"
+        "source": "data/vol2/economy_marts.json specialty replace/add_items"
       },
       "evo_mega_pieces": {
         "mega_ring": {
@@ -8015,9 +8015,9 @@
           }
         ],
         "docs": [
-          "docs/redux/MOVE_AND_LEARNSET_CHANGES.md",
-          "docs/redux/ITEMS_AND_MARTS.md",
-          "data/redux/balance_learnsets.json"
+          "docs/vol2/MOVE_AND_LEARNSET_CHANGES.md",
+          "docs/vol2/ITEMS_AND_MARTS.md",
+          "data/vol2/balance_learnsets.json"
         ],
         "todo": "Per-window field TM / tutor inventory under incoming cap is not fully machine-mapped (no machines.json in repo). Expand via ROM/script audit."
       },
@@ -8414,7 +8414,7 @@
           "Choice Scarf",
           "Life Orb"
         ],
-        "source": "data/redux/economy_marts.json"
+        "source": "data/vol2/economy_marts.json"
       },
       "status_berry_answers": {
         "available": [
@@ -8425,7 +8425,7 @@
           "Sitrus Berry",
           "Lum Berry"
         ],
-        "source": "data/redux/economy_marts.json specialty replace/add_items"
+        "source": "data/vol2/economy_marts.json specialty replace/add_items"
       },
       "evo_mega_pieces": {
         "mega_ring": {
@@ -8591,9 +8591,9 @@
           }
         ],
         "docs": [
-          "docs/redux/MOVE_AND_LEARNSET_CHANGES.md",
-          "docs/redux/ITEMS_AND_MARTS.md",
-          "data/redux/balance_learnsets.json"
+          "docs/vol2/MOVE_AND_LEARNSET_CHANGES.md",
+          "docs/vol2/ITEMS_AND_MARTS.md",
+          "data/vol2/balance_learnsets.json"
         ],
         "todo": "Per-window field TM / tutor inventory under incoming cap is not fully machine-mapped (no machines.json in repo). Expand via ROM/script audit."
       },
@@ -8989,7 +8989,7 @@
           "Choice Scarf",
           "Life Orb"
         ],
-        "source": "data/redux/economy_marts.json"
+        "source": "data/vol2/economy_marts.json"
       },
       "status_berry_answers": {
         "available": [
@@ -9000,7 +9000,7 @@
           "Sitrus Berry",
           "Lum Berry"
         ],
-        "source": "data/redux/economy_marts.json specialty replace/add_items"
+        "source": "data/vol2/economy_marts.json specialty replace/add_items"
       },
       "evo_mega_pieces": {
         "mega_ring": {
@@ -9165,9 +9165,9 @@
           }
         ],
         "docs": [
-          "docs/redux/MOVE_AND_LEARNSET_CHANGES.md",
-          "docs/redux/ITEMS_AND_MARTS.md",
-          "data/redux/balance_learnsets.json"
+          "docs/vol2/MOVE_AND_LEARNSET_CHANGES.md",
+          "docs/vol2/ITEMS_AND_MARTS.md",
+          "data/vol2/balance_learnsets.json"
         ],
         "todo": "Per-window field TM / tutor inventory under incoming cap is not fully machine-mapped (no machines.json in repo). Expand via ROM/script audit."
       },
@@ -9564,7 +9564,7 @@
           "Choice Scarf",
           "Life Orb"
         ],
-        "source": "data/redux/economy_marts.json"
+        "source": "data/vol2/economy_marts.json"
       },
       "status_berry_answers": {
         "available": [
@@ -9575,7 +9575,7 @@
           "Sitrus Berry",
           "Lum Berry"
         ],
-        "source": "data/redux/economy_marts.json specialty replace/add_items"
+        "source": "data/vol2/economy_marts.json specialty replace/add_items"
       },
       "evo_mega_pieces": {
         "mega_ring": {
@@ -9740,9 +9740,9 @@
           }
         ],
         "docs": [
-          "docs/redux/MOVE_AND_LEARNSET_CHANGES.md",
-          "docs/redux/ITEMS_AND_MARTS.md",
-          "data/redux/balance_learnsets.json"
+          "docs/vol2/MOVE_AND_LEARNSET_CHANGES.md",
+          "docs/vol2/ITEMS_AND_MARTS.md",
+          "data/vol2/balance_learnsets.json"
         ],
         "todo": "Per-window field TM / tutor inventory under incoming cap is not fully machine-mapped (no machines.json in repo). Expand via ROM/script audit."
       },
@@ -10138,7 +10138,7 @@
           "Choice Scarf",
           "Life Orb"
         ],
-        "source": "data/redux/economy_marts.json"
+        "source": "data/vol2/economy_marts.json"
       },
       "status_berry_answers": {
         "available": [
@@ -10149,7 +10149,7 @@
           "Sitrus Berry",
           "Lum Berry"
         ],
-        "source": "data/redux/economy_marts.json specialty replace/add_items"
+        "source": "data/vol2/economy_marts.json specialty replace/add_items"
       },
       "evo_mega_pieces": {
         "mega_ring": {
@@ -10313,9 +10313,9 @@
           }
         ],
         "docs": [
-          "docs/redux/MOVE_AND_LEARNSET_CHANGES.md",
-          "docs/redux/ITEMS_AND_MARTS.md",
-          "data/redux/balance_learnsets.json"
+          "docs/vol2/MOVE_AND_LEARNSET_CHANGES.md",
+          "docs/vol2/ITEMS_AND_MARTS.md",
+          "data/vol2/balance_learnsets.json"
         ],
         "todo": "Per-window field TM / tutor inventory under incoming cap is not fully machine-mapped (no machines.json in repo). Expand via ROM/script audit."
       },
@@ -10711,7 +10711,7 @@
           "Choice Scarf",
           "Life Orb"
         ],
-        "source": "data/redux/economy_marts.json"
+        "source": "data/vol2/economy_marts.json"
       },
       "status_berry_answers": {
         "available": [
@@ -10722,7 +10722,7 @@
           "Sitrus Berry",
           "Lum Berry"
         ],
-        "source": "data/redux/economy_marts.json specialty replace/add_items"
+        "source": "data/vol2/economy_marts.json specialty replace/add_items"
       },
       "evo_mega_pieces": {
         "mega_ring": {
@@ -10887,9 +10887,9 @@
           }
         ],
         "docs": [
-          "docs/redux/MOVE_AND_LEARNSET_CHANGES.md",
-          "docs/redux/ITEMS_AND_MARTS.md",
-          "data/redux/balance_learnsets.json"
+          "docs/vol2/MOVE_AND_LEARNSET_CHANGES.md",
+          "docs/vol2/ITEMS_AND_MARTS.md",
+          "data/vol2/balance_learnsets.json"
         ],
         "todo": "Per-window field TM / tutor inventory under incoming cap is not fully machine-mapped (no machines.json in repo). Expand via ROM/script audit."
       },
@@ -11296,7 +11296,7 @@
           "Choice Scarf",
           "Life Orb"
         ],
-        "source": "data/redux/economy_marts.json"
+        "source": "data/vol2/economy_marts.json"
       },
       "status_berry_answers": {
         "available": [
@@ -11307,7 +11307,7 @@
           "Sitrus Berry",
           "Lum Berry"
         ],
-        "source": "data/redux/economy_marts.json specialty replace/add_items"
+        "source": "data/vol2/economy_marts.json specialty replace/add_items"
       },
       "evo_mega_pieces": {
         "mega_ring": {
@@ -11471,9 +11471,9 @@
           }
         ],
         "docs": [
-          "docs/redux/MOVE_AND_LEARNSET_CHANGES.md",
-          "docs/redux/ITEMS_AND_MARTS.md",
-          "data/redux/balance_learnsets.json"
+          "docs/vol2/MOVE_AND_LEARNSET_CHANGES.md",
+          "docs/vol2/ITEMS_AND_MARTS.md",
+          "data/vol2/balance_learnsets.json"
         ],
         "todo": "Per-window field TM / tutor inventory under incoming cap is not fully machine-mapped (no machines.json in repo). Expand via ROM/script audit."
       },
@@ -11880,7 +11880,7 @@
           "Choice Scarf",
           "Life Orb"
         ],
-        "source": "data/redux/economy_marts.json"
+        "source": "data/vol2/economy_marts.json"
       },
       "status_berry_answers": {
         "available": [
@@ -11891,7 +11891,7 @@
           "Sitrus Berry",
           "Lum Berry"
         ],
-        "source": "data/redux/economy_marts.json specialty replace/add_items"
+        "source": "data/vol2/economy_marts.json specialty replace/add_items"
       },
       "evo_mega_pieces": {
         "mega_ring": {
@@ -12055,9 +12055,9 @@
           }
         ],
         "docs": [
-          "docs/redux/MOVE_AND_LEARNSET_CHANGES.md",
-          "docs/redux/ITEMS_AND_MARTS.md",
-          "data/redux/balance_learnsets.json"
+          "docs/vol2/MOVE_AND_LEARNSET_CHANGES.md",
+          "docs/vol2/ITEMS_AND_MARTS.md",
+          "data/vol2/balance_learnsets.json"
         ],
         "todo": "Per-window field TM / tutor inventory under incoming cap is not fully machine-mapped (no machines.json in repo). Expand via ROM/script audit."
       },
@@ -12444,7 +12444,7 @@
           "Choice Scarf",
           "Life Orb"
         ],
-        "source": "data/redux/economy_marts.json"
+        "source": "data/vol2/economy_marts.json"
       },
       "status_berry_answers": {
         "available": [
@@ -12455,7 +12455,7 @@
           "Sitrus Berry",
           "Lum Berry"
         ],
-        "source": "data/redux/economy_marts.json specialty replace/add_items"
+        "source": "data/vol2/economy_marts.json specialty replace/add_items"
       },
       "evo_mega_pieces": {
         "mega_ring": {
@@ -12619,9 +12619,9 @@
           }
         ],
         "docs": [
-          "docs/redux/MOVE_AND_LEARNSET_CHANGES.md",
-          "docs/redux/ITEMS_AND_MARTS.md",
-          "data/redux/balance_learnsets.json"
+          "docs/vol2/MOVE_AND_LEARNSET_CHANGES.md",
+          "docs/vol2/ITEMS_AND_MARTS.md",
+          "data/vol2/balance_learnsets.json"
         ],
         "todo": "Per-window field TM / tutor inventory under incoming cap is not fully machine-mapped (no machines.json in repo). Expand via ROM/script audit."
       },
@@ -13029,7 +13029,7 @@
           "Choice Scarf",
           "Life Orb"
         ],
-        "source": "data/redux/economy_marts.json"
+        "source": "data/vol2/economy_marts.json"
       },
       "status_berry_answers": {
         "available": [
@@ -13040,7 +13040,7 @@
           "Sitrus Berry",
           "Lum Berry"
         ],
-        "source": "data/redux/economy_marts.json specialty replace/add_items"
+        "source": "data/vol2/economy_marts.json specialty replace/add_items"
       },
       "evo_mega_pieces": {
         "mega_ring": {
@@ -13206,9 +13206,9 @@
           }
         ],
         "docs": [
-          "docs/redux/MOVE_AND_LEARNSET_CHANGES.md",
-          "docs/redux/ITEMS_AND_MARTS.md",
-          "data/redux/balance_learnsets.json"
+          "docs/vol2/MOVE_AND_LEARNSET_CHANGES.md",
+          "docs/vol2/ITEMS_AND_MARTS.md",
+          "data/vol2/balance_learnsets.json"
         ],
         "todo": "Per-window field TM / tutor inventory under incoming cap is not fully machine-mapped (no machines.json in repo). Expand via ROM/script audit."
       },
@@ -13596,7 +13596,7 @@
           "Choice Scarf",
           "Life Orb"
         ],
-        "source": "data/redux/economy_marts.json"
+        "source": "data/vol2/economy_marts.json"
       },
       "status_berry_answers": {
         "available": [
@@ -13607,7 +13607,7 @@
           "Sitrus Berry",
           "Lum Berry"
         ],
-        "source": "data/redux/economy_marts.json specialty replace/add_items"
+        "source": "data/vol2/economy_marts.json specialty replace/add_items"
       },
       "evo_mega_pieces": {
         "mega_ring": {
@@ -13772,9 +13772,9 @@
           }
         ],
         "docs": [
-          "docs/redux/MOVE_AND_LEARNSET_CHANGES.md",
-          "docs/redux/ITEMS_AND_MARTS.md",
-          "data/redux/balance_learnsets.json"
+          "docs/vol2/MOVE_AND_LEARNSET_CHANGES.md",
+          "docs/vol2/ITEMS_AND_MARTS.md",
+          "data/vol2/balance_learnsets.json"
         ],
         "todo": "Per-window field TM / tutor inventory under incoming cap is not fully machine-mapped (no machines.json in repo). Expand via ROM/script audit."
       },
@@ -14220,7 +14220,7 @@
           "Choice Scarf",
           "Life Orb"
         ],
-        "source": "data/redux/economy_marts.json"
+        "source": "data/vol2/economy_marts.json"
       },
       "status_berry_answers": {
         "available": [
@@ -14231,7 +14231,7 @@
           "Sitrus Berry",
           "Lum Berry"
         ],
-        "source": "data/redux/economy_marts.json specialty replace/add_items"
+        "source": "data/vol2/economy_marts.json specialty replace/add_items"
       },
       "evo_mega_pieces": {
         "mega_ring": {
@@ -14397,9 +14397,9 @@
           }
         ],
         "docs": [
-          "docs/redux/MOVE_AND_LEARNSET_CHANGES.md",
-          "docs/redux/ITEMS_AND_MARTS.md",
-          "data/redux/balance_learnsets.json"
+          "docs/vol2/MOVE_AND_LEARNSET_CHANGES.md",
+          "docs/vol2/ITEMS_AND_MARTS.md",
+          "data/vol2/balance_learnsets.json"
         ],
         "todo": "Per-window field TM / tutor inventory under incoming cap is not fully machine-mapped (no machines.json in repo). Expand via ROM/script audit."
       },
@@ -14593,7 +14593,7 @@
         "setup_sponsors_available": [
           "Ability Capsule"
         ],
-        "source": "data/redux/economy_marts.json"
+        "source": "data/vol2/economy_marts.json"
       },
       "status_berry_answers": {
         "available": [
@@ -14604,7 +14604,7 @@
           "Cheri Berry",
           "Chesto Berry"
         ],
-        "source": "data/redux/economy_marts.json specialty replace/add_items"
+        "source": "data/vol2/economy_marts.json specialty replace/add_items"
       },
       "evo_mega_pieces": {
         "mega_ring": {
@@ -14647,9 +14647,9 @@
           }
         ],
         "docs": [
-          "docs/redux/MOVE_AND_LEARNSET_CHANGES.md",
-          "docs/redux/ITEMS_AND_MARTS.md",
-          "data/redux/balance_learnsets.json"
+          "docs/vol2/MOVE_AND_LEARNSET_CHANGES.md",
+          "docs/vol2/ITEMS_AND_MARTS.md",
+          "data/vol2/balance_learnsets.json"
         ],
         "todo": "Per-window field TM / tutor inventory under incoming cap is not fully machine-mapped (no machines.json in repo). Expand via ROM/script audit."
       },
@@ -14831,7 +14831,7 @@
         "setup_sponsors_available": [
           "Ability Capsule"
         ],
-        "source": "data/redux/economy_marts.json"
+        "source": "data/vol2/economy_marts.json"
       },
       "status_berry_answers": {
         "available": [
@@ -14842,7 +14842,7 @@
           "Cheri Berry",
           "Chesto Berry"
         ],
-        "source": "data/redux/economy_marts.json specialty replace/add_items"
+        "source": "data/vol2/economy_marts.json specialty replace/add_items"
       },
       "evo_mega_pieces": {
         "mega_ring": {
@@ -14915,9 +14915,9 @@
           }
         ],
         "docs": [
-          "docs/redux/MOVE_AND_LEARNSET_CHANGES.md",
-          "docs/redux/ITEMS_AND_MARTS.md",
-          "data/redux/balance_learnsets.json"
+          "docs/vol2/MOVE_AND_LEARNSET_CHANGES.md",
+          "docs/vol2/ITEMS_AND_MARTS.md",
+          "data/vol2/balance_learnsets.json"
         ],
         "todo": "Per-window field TM / tutor inventory under incoming cap is not fully machine-mapped (no machines.json in repo). Expand via ROM/script audit."
       },
@@ -15101,7 +15101,7 @@
         "setup_sponsors_available": [
           "Ability Capsule"
         ],
-        "source": "data/redux/economy_marts.json"
+        "source": "data/vol2/economy_marts.json"
       },
       "status_berry_answers": {
         "available": [
@@ -15112,7 +15112,7 @@
           "Cheri Berry",
           "Chesto Berry"
         ],
-        "source": "data/redux/economy_marts.json specialty replace/add_items"
+        "source": "data/vol2/economy_marts.json specialty replace/add_items"
       },
       "evo_mega_pieces": {
         "mega_ring": {
@@ -15187,9 +15187,9 @@
           }
         ],
         "docs": [
-          "docs/redux/MOVE_AND_LEARNSET_CHANGES.md",
-          "docs/redux/ITEMS_AND_MARTS.md",
-          "data/redux/balance_learnsets.json"
+          "docs/vol2/MOVE_AND_LEARNSET_CHANGES.md",
+          "docs/vol2/ITEMS_AND_MARTS.md",
+          "data/vol2/balance_learnsets.json"
         ],
         "todo": "Per-window field TM / tutor inventory under incoming cap is not fully machine-mapped (no machines.json in repo). Expand via ROM/script audit."
       },
@@ -15406,7 +15406,7 @@
           "White Herb",
           "Mental Herb"
         ],
-        "source": "data/redux/economy_marts.json"
+        "source": "data/vol2/economy_marts.json"
       },
       "status_berry_answers": {
         "available": [
@@ -15417,7 +15417,7 @@
           "Cheri Berry",
           "Chesto Berry"
         ],
-        "source": "data/redux/economy_marts.json specialty replace/add_items"
+        "source": "data/vol2/economy_marts.json specialty replace/add_items"
       },
       "evo_mega_pieces": {
         "mega_ring": {
@@ -15498,9 +15498,9 @@
           }
         ],
         "docs": [
-          "docs/redux/MOVE_AND_LEARNSET_CHANGES.md",
-          "docs/redux/ITEMS_AND_MARTS.md",
-          "data/redux/balance_learnsets.json"
+          "docs/vol2/MOVE_AND_LEARNSET_CHANGES.md",
+          "docs/vol2/ITEMS_AND_MARTS.md",
+          "data/vol2/balance_learnsets.json"
         ],
         "todo": "Per-window field TM / tutor inventory under incoming cap is not fully machine-mapped (no machines.json in repo). Expand via ROM/script audit."
       },
@@ -15716,7 +15716,7 @@
           "White Herb",
           "Mental Herb"
         ],
-        "source": "data/redux/economy_marts.json"
+        "source": "data/vol2/economy_marts.json"
       },
       "status_berry_answers": {
         "available": [
@@ -15727,7 +15727,7 @@
           "Cheri Berry",
           "Chesto Berry"
         ],
-        "source": "data/redux/economy_marts.json specialty replace/add_items"
+        "source": "data/vol2/economy_marts.json specialty replace/add_items"
       },
       "evo_mega_pieces": {
         "mega_ring": {
@@ -15806,9 +15806,9 @@
           }
         ],
         "docs": [
-          "docs/redux/MOVE_AND_LEARNSET_CHANGES.md",
-          "docs/redux/ITEMS_AND_MARTS.md",
-          "data/redux/balance_learnsets.json"
+          "docs/vol2/MOVE_AND_LEARNSET_CHANGES.md",
+          "docs/vol2/ITEMS_AND_MARTS.md",
+          "data/vol2/balance_learnsets.json"
         ],
         "todo": "Per-window field TM / tutor inventory under incoming cap is not fully machine-mapped (no machines.json in repo). Expand via ROM/script audit."
       },
@@ -16090,7 +16090,7 @@
           "Heavy-Duty Boots",
           "Safety Goggles"
         ],
-        "source": "data/redux/economy_marts.json"
+        "source": "data/vol2/economy_marts.json"
       },
       "status_berry_answers": {
         "available": [
@@ -16101,7 +16101,7 @@
           "Cheri Berry",
           "Chesto Berry"
         ],
-        "source": "data/redux/economy_marts.json specialty replace/add_items"
+        "source": "data/vol2/economy_marts.json specialty replace/add_items"
       },
       "evo_mega_pieces": {
         "mega_ring": {
@@ -16243,9 +16243,9 @@
           }
         ],
         "docs": [
-          "docs/redux/MOVE_AND_LEARNSET_CHANGES.md",
-          "docs/redux/ITEMS_AND_MARTS.md",
-          "data/redux/balance_learnsets.json"
+          "docs/vol2/MOVE_AND_LEARNSET_CHANGES.md",
+          "docs/vol2/ITEMS_AND_MARTS.md",
+          "data/vol2/balance_learnsets.json"
         ],
         "todo": "Per-window field TM / tutor inventory under incoming cap is not fully machine-mapped (no machines.json in repo). Expand via ROM/script audit."
       },
@@ -16584,7 +16584,7 @@
           "Safety Goggles",
           "Power Herb"
         ],
-        "source": "data/redux/economy_marts.json"
+        "source": "data/vol2/economy_marts.json"
       },
       "status_berry_answers": {
         "available": [
@@ -16595,7 +16595,7 @@
           "Cheri Berry",
           "Chesto Berry"
         ],
-        "source": "data/redux/economy_marts.json specialty replace/add_items"
+        "source": "data/vol2/economy_marts.json specialty replace/add_items"
       },
       "evo_mega_pieces": {
         "mega_ring": {
@@ -16754,9 +16754,9 @@
           }
         ],
         "docs": [
-          "docs/redux/MOVE_AND_LEARNSET_CHANGES.md",
-          "docs/redux/ITEMS_AND_MARTS.md",
-          "data/redux/balance_learnsets.json"
+          "docs/vol2/MOVE_AND_LEARNSET_CHANGES.md",
+          "docs/vol2/ITEMS_AND_MARTS.md",
+          "data/vol2/balance_learnsets.json"
         ],
         "todo": "Per-window field TM / tutor inventory under incoming cap is not fully machine-mapped (no machines.json in repo). Expand via ROM/script audit."
       },
@@ -17075,7 +17075,7 @@
           "Safety Goggles",
           "Power Herb"
         ],
-        "source": "data/redux/economy_marts.json"
+        "source": "data/vol2/economy_marts.json"
       },
       "status_berry_answers": {
         "available": [
@@ -17086,7 +17086,7 @@
           "Cheri Berry",
           "Chesto Berry"
         ],
-        "source": "data/redux/economy_marts.json specialty replace/add_items"
+        "source": "data/vol2/economy_marts.json specialty replace/add_items"
       },
       "evo_mega_pieces": {
         "mega_ring": {
@@ -17244,9 +17244,9 @@
           }
         ],
         "docs": [
-          "docs/redux/MOVE_AND_LEARNSET_CHANGES.md",
-          "docs/redux/ITEMS_AND_MARTS.md",
-          "data/redux/balance_learnsets.json"
+          "docs/vol2/MOVE_AND_LEARNSET_CHANGES.md",
+          "docs/vol2/ITEMS_AND_MARTS.md",
+          "data/vol2/balance_learnsets.json"
         ],
         "todo": "Per-window field TM / tutor inventory under incoming cap is not fully machine-mapped (no machines.json in repo). Expand via ROM/script audit."
       },
@@ -17584,7 +17584,7 @@
           "Safety Goggles",
           "Power Herb"
         ],
-        "source": "data/redux/economy_marts.json"
+        "source": "data/vol2/economy_marts.json"
       },
       "status_berry_answers": {
         "available": [
@@ -17595,7 +17595,7 @@
           "Cheri Berry",
           "Chesto Berry"
         ],
-        "source": "data/redux/economy_marts.json specialty replace/add_items"
+        "source": "data/vol2/economy_marts.json specialty replace/add_items"
       },
       "evo_mega_pieces": {
         "mega_ring": {
@@ -17754,9 +17754,9 @@
           }
         ],
         "docs": [
-          "docs/redux/MOVE_AND_LEARNSET_CHANGES.md",
-          "docs/redux/ITEMS_AND_MARTS.md",
-          "data/redux/balance_learnsets.json"
+          "docs/vol2/MOVE_AND_LEARNSET_CHANGES.md",
+          "docs/vol2/ITEMS_AND_MARTS.md",
+          "data/vol2/balance_learnsets.json"
         ],
         "todo": "Per-window field TM / tutor inventory under incoming cap is not fully machine-mapped (no machines.json in repo). Expand via ROM/script audit."
       },
@@ -18114,7 +18114,7 @@
           "Safety Goggles",
           "Power Herb"
         ],
-        "source": "data/redux/economy_marts.json"
+        "source": "data/vol2/economy_marts.json"
       },
       "status_berry_answers": {
         "available": [
@@ -18125,7 +18125,7 @@
           "Cheri Berry",
           "Chesto Berry"
         ],
-        "source": "data/redux/economy_marts.json specialty replace/add_items"
+        "source": "data/vol2/economy_marts.json specialty replace/add_items"
       },
       "evo_mega_pieces": {
         "mega_ring": {
@@ -18282,9 +18282,9 @@
           }
         ],
         "docs": [
-          "docs/redux/MOVE_AND_LEARNSET_CHANGES.md",
-          "docs/redux/ITEMS_AND_MARTS.md",
-          "data/redux/balance_learnsets.json"
+          "docs/vol2/MOVE_AND_LEARNSET_CHANGES.md",
+          "docs/vol2/ITEMS_AND_MARTS.md",
+          "data/vol2/balance_learnsets.json"
         ],
         "todo": "Per-window field TM / tutor inventory under incoming cap is not fully machine-mapped (no machines.json in repo). Expand via ROM/script audit."
       },
@@ -18610,7 +18610,7 @@
           "Safety Goggles",
           "Power Herb"
         ],
-        "source": "data/redux/economy_marts.json"
+        "source": "data/vol2/economy_marts.json"
       },
       "status_berry_answers": {
         "available": [
@@ -18621,7 +18621,7 @@
           "Cheri Berry",
           "Chesto Berry"
         ],
-        "source": "data/redux/economy_marts.json specialty replace/add_items"
+        "source": "data/vol2/economy_marts.json specialty replace/add_items"
       },
       "evo_mega_pieces": {
         "mega_ring": {
@@ -18780,9 +18780,9 @@
           }
         ],
         "docs": [
-          "docs/redux/MOVE_AND_LEARNSET_CHANGES.md",
-          "docs/redux/ITEMS_AND_MARTS.md",
-          "data/redux/balance_learnsets.json"
+          "docs/vol2/MOVE_AND_LEARNSET_CHANGES.md",
+          "docs/vol2/ITEMS_AND_MARTS.md",
+          "data/vol2/balance_learnsets.json"
         ],
         "todo": "Per-window field TM / tutor inventory under incoming cap is not fully machine-mapped (no machines.json in repo). Expand via ROM/script audit."
       },
@@ -18946,7 +18946,7 @@
         "setup_sponsors_available": [
           "Ability Capsule"
         ],
-        "source": "data/redux/economy_marts.json"
+        "source": "data/vol2/economy_marts.json"
       },
       "status_berry_answers": {
         "available": [
@@ -18955,7 +18955,7 @@
           "Cheri Berry",
           "Chesto Berry"
         ],
-        "source": "data/redux/economy_marts.json specialty replace/add_items"
+        "source": "data/vol2/economy_marts.json specialty replace/add_items"
       },
       "evo_mega_pieces": {
         "mega_ring": {
@@ -18992,9 +18992,9 @@
           }
         ],
         "docs": [
-          "docs/redux/MOVE_AND_LEARNSET_CHANGES.md",
-          "docs/redux/ITEMS_AND_MARTS.md",
-          "data/redux/balance_learnsets.json"
+          "docs/vol2/MOVE_AND_LEARNSET_CHANGES.md",
+          "docs/vol2/ITEMS_AND_MARTS.md",
+          "data/vol2/balance_learnsets.json"
         ],
         "todo": "Per-window field TM / tutor inventory under incoming cap is not fully machine-mapped (no machines.json in repo). Expand via ROM/script audit."
       },
@@ -19189,7 +19189,7 @@
         "setup_sponsors_available": [
           "Ability Capsule"
         ],
-        "source": "data/redux/economy_marts.json"
+        "source": "data/vol2/economy_marts.json"
       },
       "status_berry_answers": {
         "available": [
@@ -19200,7 +19200,7 @@
           "Cheri Berry",
           "Chesto Berry"
         ],
-        "source": "data/redux/economy_marts.json specialty replace/add_items"
+        "source": "data/vol2/economy_marts.json specialty replace/add_items"
       },
       "evo_mega_pieces": {
         "mega_ring": {
@@ -19245,9 +19245,9 @@
           }
         ],
         "docs": [
-          "docs/redux/MOVE_AND_LEARNSET_CHANGES.md",
-          "docs/redux/ITEMS_AND_MARTS.md",
-          "data/redux/balance_learnsets.json"
+          "docs/vol2/MOVE_AND_LEARNSET_CHANGES.md",
+          "docs/vol2/ITEMS_AND_MARTS.md",
+          "data/vol2/balance_learnsets.json"
         ],
         "todo": "Per-window field TM / tutor inventory under incoming cap is not fully machine-mapped (no machines.json in repo). Expand via ROM/script audit."
       },
@@ -19431,7 +19431,7 @@
         "setup_sponsors_available": [
           "Ability Capsule"
         ],
-        "source": "data/redux/economy_marts.json"
+        "source": "data/vol2/economy_marts.json"
       },
       "status_berry_answers": {
         "available": [
@@ -19442,7 +19442,7 @@
           "Cheri Berry",
           "Chesto Berry"
         ],
-        "source": "data/redux/economy_marts.json specialty replace/add_items"
+        "source": "data/vol2/economy_marts.json specialty replace/add_items"
       },
       "evo_mega_pieces": {
         "mega_ring": {
@@ -19520,9 +19520,9 @@
           }
         ],
         "docs": [
-          "docs/redux/MOVE_AND_LEARNSET_CHANGES.md",
-          "docs/redux/ITEMS_AND_MARTS.md",
-          "data/redux/balance_learnsets.json"
+          "docs/vol2/MOVE_AND_LEARNSET_CHANGES.md",
+          "docs/vol2/ITEMS_AND_MARTS.md",
+          "data/vol2/balance_learnsets.json"
         ],
         "todo": "Per-window field TM / tutor inventory under incoming cap is not fully machine-mapped (no machines.json in repo). Expand via ROM/script audit."
       },
@@ -19703,7 +19703,7 @@
         "setup_sponsors_available": [
           "Ability Capsule"
         ],
-        "source": "data/redux/economy_marts.json"
+        "source": "data/vol2/economy_marts.json"
       },
       "status_berry_answers": {
         "available": [
@@ -19714,7 +19714,7 @@
           "Cheri Berry",
           "Chesto Berry"
         ],
-        "source": "data/redux/economy_marts.json specialty replace/add_items"
+        "source": "data/vol2/economy_marts.json specialty replace/add_items"
       },
       "evo_mega_pieces": {
         "mega_ring": {
@@ -19787,9 +19787,9 @@
           }
         ],
         "docs": [
-          "docs/redux/MOVE_AND_LEARNSET_CHANGES.md",
-          "docs/redux/ITEMS_AND_MARTS.md",
-          "data/redux/balance_learnsets.json"
+          "docs/vol2/MOVE_AND_LEARNSET_CHANGES.md",
+          "docs/vol2/ITEMS_AND_MARTS.md",
+          "data/vol2/balance_learnsets.json"
         ],
         "todo": "Per-window field TM / tutor inventory under incoming cap is not fully machine-mapped (no machines.json in repo). Expand via ROM/script audit."
       },
@@ -20041,7 +20041,7 @@
           "Heavy-Duty Boots",
           "Safety Goggles"
         ],
-        "source": "data/redux/economy_marts.json"
+        "source": "data/vol2/economy_marts.json"
       },
       "status_berry_answers": {
         "available": [
@@ -20052,7 +20052,7 @@
           "Cheri Berry",
           "Chesto Berry"
         ],
-        "source": "data/redux/economy_marts.json specialty replace/add_items"
+        "source": "data/vol2/economy_marts.json specialty replace/add_items"
       },
       "evo_mega_pieces": {
         "mega_ring": {
@@ -20156,9 +20156,9 @@
           }
         ],
         "docs": [
-          "docs/redux/MOVE_AND_LEARNSET_CHANGES.md",
-          "docs/redux/ITEMS_AND_MARTS.md",
-          "data/redux/balance_learnsets.json"
+          "docs/vol2/MOVE_AND_LEARNSET_CHANGES.md",
+          "docs/vol2/ITEMS_AND_MARTS.md",
+          "data/vol2/balance_learnsets.json"
         ],
         "todo": "Per-window field TM / tutor inventory under incoming cap is not fully machine-mapped (no machines.json in repo). Expand via ROM/script audit."
       },
@@ -20411,7 +20411,7 @@
           "Heavy-Duty Boots",
           "Safety Goggles"
         ],
-        "source": "data/redux/economy_marts.json"
+        "source": "data/vol2/economy_marts.json"
       },
       "status_berry_answers": {
         "available": [
@@ -20422,7 +20422,7 @@
           "Cheri Berry",
           "Chesto Berry"
         ],
-        "source": "data/redux/economy_marts.json specialty replace/add_items"
+        "source": "data/vol2/economy_marts.json specialty replace/add_items"
       },
       "evo_mega_pieces": {
         "mega_ring": {
@@ -20527,9 +20527,9 @@
           }
         ],
         "docs": [
-          "docs/redux/MOVE_AND_LEARNSET_CHANGES.md",
-          "docs/redux/ITEMS_AND_MARTS.md",
-          "data/redux/balance_learnsets.json"
+          "docs/vol2/MOVE_AND_LEARNSET_CHANGES.md",
+          "docs/vol2/ITEMS_AND_MARTS.md",
+          "data/vol2/balance_learnsets.json"
         ],
         "todo": "Per-window field TM / tutor inventory under incoming cap is not fully machine-mapped (no machines.json in repo). Expand via ROM/script audit."
       },
@@ -20805,7 +20805,7 @@
           "Heavy-Duty Boots",
           "Safety Goggles"
         ],
-        "source": "data/redux/economy_marts.json"
+        "source": "data/vol2/economy_marts.json"
       },
       "status_berry_answers": {
         "available": [
@@ -20816,7 +20816,7 @@
           "Cheri Berry",
           "Chesto Berry"
         ],
-        "source": "data/redux/economy_marts.json specialty replace/add_items"
+        "source": "data/vol2/economy_marts.json specialty replace/add_items"
       },
       "evo_mega_pieces": {
         "mega_ring": {
@@ -20959,9 +20959,9 @@
           }
         ],
         "docs": [
-          "docs/redux/MOVE_AND_LEARNSET_CHANGES.md",
-          "docs/redux/ITEMS_AND_MARTS.md",
-          "data/redux/balance_learnsets.json"
+          "docs/vol2/MOVE_AND_LEARNSET_CHANGES.md",
+          "docs/vol2/ITEMS_AND_MARTS.md",
+          "data/vol2/balance_learnsets.json"
         ],
         "todo": "Per-window field TM / tutor inventory under incoming cap is not fully machine-mapped (no machines.json in repo). Expand via ROM/script audit."
       },
@@ -21279,7 +21279,7 @@
           "Safety Goggles",
           "Power Herb"
         ],
-        "source": "data/redux/economy_marts.json"
+        "source": "data/vol2/economy_marts.json"
       },
       "status_berry_answers": {
         "available": [
@@ -21290,7 +21290,7 @@
           "Cheri Berry",
           "Chesto Berry"
         ],
-        "source": "data/redux/economy_marts.json specialty replace/add_items"
+        "source": "data/vol2/economy_marts.json specialty replace/add_items"
       },
       "evo_mega_pieces": {
         "mega_ring": {
@@ -21447,9 +21447,9 @@
           }
         ],
         "docs": [
-          "docs/redux/MOVE_AND_LEARNSET_CHANGES.md",
-          "docs/redux/ITEMS_AND_MARTS.md",
-          "data/redux/balance_learnsets.json"
+          "docs/vol2/MOVE_AND_LEARNSET_CHANGES.md",
+          "docs/vol2/ITEMS_AND_MARTS.md",
+          "data/vol2/balance_learnsets.json"
         ],
         "todo": "Per-window field TM / tutor inventory under incoming cap is not fully machine-mapped (no machines.json in repo). Expand via ROM/script audit."
       },
@@ -21770,7 +21770,7 @@
           "Safety Goggles",
           "Power Herb"
         ],
-        "source": "data/redux/economy_marts.json"
+        "source": "data/vol2/economy_marts.json"
       },
       "status_berry_answers": {
         "available": [
@@ -21781,7 +21781,7 @@
           "Cheri Berry",
           "Chesto Berry"
         ],
-        "source": "data/redux/economy_marts.json specialty replace/add_items"
+        "source": "data/vol2/economy_marts.json specialty replace/add_items"
       },
       "evo_mega_pieces": {
         "mega_ring": {
@@ -21939,9 +21939,9 @@
           }
         ],
         "docs": [
-          "docs/redux/MOVE_AND_LEARNSET_CHANGES.md",
-          "docs/redux/ITEMS_AND_MARTS.md",
-          "data/redux/balance_learnsets.json"
+          "docs/vol2/MOVE_AND_LEARNSET_CHANGES.md",
+          "docs/vol2/ITEMS_AND_MARTS.md",
+          "data/vol2/balance_learnsets.json"
         ],
         "todo": "Per-window field TM / tutor inventory under incoming cap is not fully machine-mapped (no machines.json in repo). Expand via ROM/script audit."
       },
@@ -22261,7 +22261,7 @@
           "Safety Goggles",
           "Power Herb"
         ],
-        "source": "data/redux/economy_marts.json"
+        "source": "data/vol2/economy_marts.json"
       },
       "status_berry_answers": {
         "available": [
@@ -22272,7 +22272,7 @@
           "Cheri Berry",
           "Chesto Berry"
         ],
-        "source": "data/redux/economy_marts.json specialty replace/add_items"
+        "source": "data/vol2/economy_marts.json specialty replace/add_items"
       },
       "evo_mega_pieces": {
         "mega_ring": {
@@ -22431,9 +22431,9 @@
           }
         ],
         "docs": [
-          "docs/redux/MOVE_AND_LEARNSET_CHANGES.md",
-          "docs/redux/ITEMS_AND_MARTS.md",
-          "data/redux/balance_learnsets.json"
+          "docs/vol2/MOVE_AND_LEARNSET_CHANGES.md",
+          "docs/vol2/ITEMS_AND_MARTS.md",
+          "data/vol2/balance_learnsets.json"
         ],
         "todo": "Per-window field TM / tutor inventory under incoming cap is not fully machine-mapped (no machines.json in repo). Expand via ROM/script audit."
       },
@@ -22842,7 +22842,7 @@
           "Choice Scarf",
           "Life Orb"
         ],
-        "source": "data/redux/economy_marts.json"
+        "source": "data/vol2/economy_marts.json"
       },
       "status_berry_answers": {
         "available": [
@@ -22853,7 +22853,7 @@
           "Sitrus Berry",
           "Lum Berry"
         ],
-        "source": "data/redux/economy_marts.json specialty replace/add_items"
+        "source": "data/vol2/economy_marts.json specialty replace/add_items"
       },
       "evo_mega_pieces": {
         "mega_ring": {
@@ -23018,9 +23018,9 @@
           }
         ],
         "docs": [
-          "docs/redux/MOVE_AND_LEARNSET_CHANGES.md",
-          "docs/redux/ITEMS_AND_MARTS.md",
-          "data/redux/balance_learnsets.json"
+          "docs/vol2/MOVE_AND_LEARNSET_CHANGES.md",
+          "docs/vol2/ITEMS_AND_MARTS.md",
+          "data/vol2/balance_learnsets.json"
         ],
         "todo": "Per-window field TM / tutor inventory under incoming cap is not fully machine-mapped (no machines.json in repo). Expand via ROM/script audit."
       },
@@ -23429,7 +23429,7 @@
           "Choice Scarf",
           "Life Orb"
         ],
-        "source": "data/redux/economy_marts.json"
+        "source": "data/vol2/economy_marts.json"
       },
       "status_berry_answers": {
         "available": [
@@ -23440,7 +23440,7 @@
           "Sitrus Berry",
           "Lum Berry"
         ],
-        "source": "data/redux/economy_marts.json specialty replace/add_items"
+        "source": "data/vol2/economy_marts.json specialty replace/add_items"
       },
       "evo_mega_pieces": {
         "mega_ring": {
@@ -23605,9 +23605,9 @@
           }
         ],
         "docs": [
-          "docs/redux/MOVE_AND_LEARNSET_CHANGES.md",
-          "docs/redux/ITEMS_AND_MARTS.md",
-          "data/redux/balance_learnsets.json"
+          "docs/vol2/MOVE_AND_LEARNSET_CHANGES.md",
+          "docs/vol2/ITEMS_AND_MARTS.md",
+          "data/vol2/balance_learnsets.json"
         ],
         "todo": "Per-window field TM / tutor inventory under incoming cap is not fully machine-mapped (no machines.json in repo). Expand via ROM/script audit."
       },
@@ -23994,7 +23994,7 @@
           "Choice Scarf",
           "Life Orb"
         ],
-        "source": "data/redux/economy_marts.json"
+        "source": "data/vol2/economy_marts.json"
       },
       "status_berry_answers": {
         "available": [
@@ -24005,7 +24005,7 @@
           "Sitrus Berry",
           "Lum Berry"
         ],
-        "source": "data/redux/economy_marts.json specialty replace/add_items"
+        "source": "data/vol2/economy_marts.json specialty replace/add_items"
       },
       "evo_mega_pieces": {
         "mega_ring": {
@@ -24169,9 +24169,9 @@
           }
         ],
         "docs": [
-          "docs/redux/MOVE_AND_LEARNSET_CHANGES.md",
-          "docs/redux/ITEMS_AND_MARTS.md",
-          "data/redux/balance_learnsets.json"
+          "docs/vol2/MOVE_AND_LEARNSET_CHANGES.md",
+          "docs/vol2/ITEMS_AND_MARTS.md",
+          "data/vol2/balance_learnsets.json"
         ],
         "todo": "Per-window field TM / tutor inventory under incoming cap is not fully machine-mapped (no machines.json in repo). Expand via ROM/script audit."
       },
@@ -24580,7 +24580,7 @@
           "Choice Scarf",
           "Life Orb"
         ],
-        "source": "data/redux/economy_marts.json"
+        "source": "data/vol2/economy_marts.json"
       },
       "status_berry_answers": {
         "available": [
@@ -24591,7 +24591,7 @@
           "Sitrus Berry",
           "Lum Berry"
         ],
-        "source": "data/redux/economy_marts.json specialty replace/add_items"
+        "source": "data/vol2/economy_marts.json specialty replace/add_items"
       },
       "evo_mega_pieces": {
         "mega_ring": {
@@ -24757,9 +24757,9 @@
           }
         ],
         "docs": [
-          "docs/redux/MOVE_AND_LEARNSET_CHANGES.md",
-          "docs/redux/ITEMS_AND_MARTS.md",
-          "data/redux/balance_learnsets.json"
+          "docs/vol2/MOVE_AND_LEARNSET_CHANGES.md",
+          "docs/vol2/ITEMS_AND_MARTS.md",
+          "data/vol2/balance_learnsets.json"
         ],
         "todo": "Per-window field TM / tutor inventory under incoming cap is not fully machine-mapped (no machines.json in repo). Expand via ROM/script audit."
       },
@@ -25165,7 +25165,7 @@
           "Choice Scarf",
           "Life Orb"
         ],
-        "source": "data/redux/economy_marts.json"
+        "source": "data/vol2/economy_marts.json"
       },
       "status_berry_answers": {
         "available": [
@@ -25176,7 +25176,7 @@
           "Sitrus Berry",
           "Lum Berry"
         ],
-        "source": "data/redux/economy_marts.json specialty replace/add_items"
+        "source": "data/vol2/economy_marts.json specialty replace/add_items"
       },
       "evo_mega_pieces": {
         "mega_ring": {
@@ -25340,9 +25340,9 @@
           }
         ],
         "docs": [
-          "docs/redux/MOVE_AND_LEARNSET_CHANGES.md",
-          "docs/redux/ITEMS_AND_MARTS.md",
-          "data/redux/balance_learnsets.json"
+          "docs/vol2/MOVE_AND_LEARNSET_CHANGES.md",
+          "docs/vol2/ITEMS_AND_MARTS.md",
+          "data/vol2/balance_learnsets.json"
         ],
         "todo": "Per-window field TM / tutor inventory under incoming cap is not fully machine-mapped (no machines.json in repo). Expand via ROM/script audit."
       },
@@ -25749,7 +25749,7 @@
           "Choice Scarf",
           "Life Orb"
         ],
-        "source": "data/redux/economy_marts.json"
+        "source": "data/vol2/economy_marts.json"
       },
       "status_berry_answers": {
         "available": [
@@ -25760,7 +25760,7 @@
           "Sitrus Berry",
           "Lum Berry"
         ],
-        "source": "data/redux/economy_marts.json specialty replace/add_items"
+        "source": "data/vol2/economy_marts.json specialty replace/add_items"
       },
       "evo_mega_pieces": {
         "mega_ring": {
@@ -25924,9 +25924,9 @@
           }
         ],
         "docs": [
-          "docs/redux/MOVE_AND_LEARNSET_CHANGES.md",
-          "docs/redux/ITEMS_AND_MARTS.md",
-          "data/redux/balance_learnsets.json"
+          "docs/vol2/MOVE_AND_LEARNSET_CHANGES.md",
+          "docs/vol2/ITEMS_AND_MARTS.md",
+          "data/vol2/balance_learnsets.json"
         ],
         "todo": "Per-window field TM / tutor inventory under incoming cap is not fully machine-mapped (no machines.json in repo). Expand via ROM/script audit."
       },
@@ -26334,7 +26334,7 @@
           "Choice Scarf",
           "Life Orb"
         ],
-        "source": "data/redux/economy_marts.json"
+        "source": "data/vol2/economy_marts.json"
       },
       "status_berry_answers": {
         "available": [
@@ -26345,7 +26345,7 @@
           "Sitrus Berry",
           "Lum Berry"
         ],
-        "source": "data/redux/economy_marts.json specialty replace/add_items"
+        "source": "data/vol2/economy_marts.json specialty replace/add_items"
       },
       "evo_mega_pieces": {
         "mega_ring": {
@@ -26511,9 +26511,9 @@
           }
         ],
         "docs": [
-          "docs/redux/MOVE_AND_LEARNSET_CHANGES.md",
-          "docs/redux/ITEMS_AND_MARTS.md",
-          "data/redux/balance_learnsets.json"
+          "docs/vol2/MOVE_AND_LEARNSET_CHANGES.md",
+          "docs/vol2/ITEMS_AND_MARTS.md",
+          "data/vol2/balance_learnsets.json"
         ],
         "todo": "Per-window field TM / tutor inventory under incoming cap is not fully machine-mapped (no machines.json in repo). Expand via ROM/script audit."
       },
@@ -26912,7 +26912,7 @@
           "Choice Scarf",
           "Life Orb"
         ],
-        "source": "data/redux/economy_marts.json"
+        "source": "data/vol2/economy_marts.json"
       },
       "status_berry_answers": {
         "available": [
@@ -26923,7 +26923,7 @@
           "Sitrus Berry",
           "Lum Berry"
         ],
-        "source": "data/redux/economy_marts.json specialty replace/add_items"
+        "source": "data/vol2/economy_marts.json specialty replace/add_items"
       },
       "evo_mega_pieces": {
         "mega_ring": {
@@ -27088,9 +27088,9 @@
           }
         ],
         "docs": [
-          "docs/redux/MOVE_AND_LEARNSET_CHANGES.md",
-          "docs/redux/ITEMS_AND_MARTS.md",
-          "data/redux/balance_learnsets.json"
+          "docs/vol2/MOVE_AND_LEARNSET_CHANGES.md",
+          "docs/vol2/ITEMS_AND_MARTS.md",
+          "data/vol2/balance_learnsets.json"
         ],
         "todo": "Per-window field TM / tutor inventory under incoming cap is not fully machine-mapped (no machines.json in repo). Expand via ROM/script audit."
       },
@@ -27515,7 +27515,7 @@
           "Choice Scarf",
           "Life Orb"
         ],
-        "source": "data/redux/economy_marts.json"
+        "source": "data/vol2/economy_marts.json"
       },
       "status_berry_answers": {
         "available": [
@@ -27526,7 +27526,7 @@
           "Sitrus Berry",
           "Lum Berry"
         ],
-        "source": "data/redux/economy_marts.json specialty replace/add_items"
+        "source": "data/vol2/economy_marts.json specialty replace/add_items"
       },
       "evo_mega_pieces": {
         "mega_ring": {
@@ -27692,9 +27692,9 @@
           }
         ],
         "docs": [
-          "docs/redux/MOVE_AND_LEARNSET_CHANGES.md",
-          "docs/redux/ITEMS_AND_MARTS.md",
-          "data/redux/balance_learnsets.json"
+          "docs/vol2/MOVE_AND_LEARNSET_CHANGES.md",
+          "docs/vol2/ITEMS_AND_MARTS.md",
+          "data/vol2/balance_learnsets.json"
         ],
         "todo": "Per-window field TM / tutor inventory under incoming cap is not fully machine-mapped (no machines.json in repo). Expand via ROM/script audit."
       },
@@ -28100,7 +28100,7 @@
           "Choice Scarf",
           "Life Orb"
         ],
-        "source": "data/redux/economy_marts.json"
+        "source": "data/vol2/economy_marts.json"
       },
       "status_berry_answers": {
         "available": [
@@ -28111,7 +28111,7 @@
           "Sitrus Berry",
           "Lum Berry"
         ],
-        "source": "data/redux/economy_marts.json specialty replace/add_items"
+        "source": "data/vol2/economy_marts.json specialty replace/add_items"
       },
       "evo_mega_pieces": {
         "mega_ring": {
@@ -28275,9 +28275,9 @@
           }
         ],
         "docs": [
-          "docs/redux/MOVE_AND_LEARNSET_CHANGES.md",
-          "docs/redux/ITEMS_AND_MARTS.md",
-          "data/redux/balance_learnsets.json"
+          "docs/vol2/MOVE_AND_LEARNSET_CHANGES.md",
+          "docs/vol2/ITEMS_AND_MARTS.md",
+          "data/vol2/balance_learnsets.json"
         ],
         "todo": "Per-window field TM / tutor inventory under incoming cap is not fully machine-mapped (no machines.json in repo). Expand via ROM/script audit."
       },
@@ -28684,7 +28684,7 @@
           "Choice Scarf",
           "Life Orb"
         ],
-        "source": "data/redux/economy_marts.json"
+        "source": "data/vol2/economy_marts.json"
       },
       "status_berry_answers": {
         "available": [
@@ -28695,7 +28695,7 @@
           "Sitrus Berry",
           "Lum Berry"
         ],
-        "source": "data/redux/economy_marts.json specialty replace/add_items"
+        "source": "data/vol2/economy_marts.json specialty replace/add_items"
       },
       "evo_mega_pieces": {
         "mega_ring": {
@@ -28862,9 +28862,9 @@
           }
         ],
         "docs": [
-          "docs/redux/MOVE_AND_LEARNSET_CHANGES.md",
-          "docs/redux/ITEMS_AND_MARTS.md",
-          "data/redux/balance_learnsets.json"
+          "docs/vol2/MOVE_AND_LEARNSET_CHANGES.md",
+          "docs/vol2/ITEMS_AND_MARTS.md",
+          "data/vol2/balance_learnsets.json"
         ],
         "todo": "Per-window field TM / tutor inventory under incoming cap is not fully machine-mapped (no machines.json in repo). Expand via ROM/script audit."
       },
@@ -29272,7 +29272,7 @@
           "Choice Scarf",
           "Life Orb"
         ],
-        "source": "data/redux/economy_marts.json"
+        "source": "data/vol2/economy_marts.json"
       },
       "status_berry_answers": {
         "available": [
@@ -29283,7 +29283,7 @@
           "Sitrus Berry",
           "Lum Berry"
         ],
-        "source": "data/redux/economy_marts.json specialty replace/add_items"
+        "source": "data/vol2/economy_marts.json specialty replace/add_items"
       },
       "evo_mega_pieces": {
         "mega_ring": {
@@ -29449,9 +29449,9 @@
           }
         ],
         "docs": [
-          "docs/redux/MOVE_AND_LEARNSET_CHANGES.md",
-          "docs/redux/ITEMS_AND_MARTS.md",
-          "data/redux/balance_learnsets.json"
+          "docs/vol2/MOVE_AND_LEARNSET_CHANGES.md",
+          "docs/vol2/ITEMS_AND_MARTS.md",
+          "data/vol2/balance_learnsets.json"
         ],
         "todo": "Per-window field TM / tutor inventory under incoming cap is not fully machine-mapped (no machines.json in repo). Expand via ROM/script audit."
       },

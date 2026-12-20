@@ -14,14 +14,14 @@ except ImportError:
     unicorn = None
 
 
-@unittest.skipUnless(unicorn and Path('build/nds/payload.elf').exists() and Path('build/nds/bb2_enhanced_redux.nds').exists(),
-                     'build Redux and install unicorn to exercise compiled party selection')
+@unittest.skipUnless(unicorn and Path('build/nds/payload.elf').exists() and Path('build/nds/bb2_vol2.nds').exists(),
+                     'build Vol. II and install unicorn to exercise compiled party selection')
 class ChallengeLoader(unittest.TestCase):
     def test_compiled_party_selection(self):
         names = subprocess.check_output(['llvm-nm', 'build/nds/payload.elf'], text=True)
         symbols = {fields[2]: int(fields[0], 16) for line in names.splitlines()
                    if len(fields := line.split()) == 3}
-        rom = ndspy.rom.NintendoDSRom.fromFile('build/nds/bb2_enhanced_redux.nds')
+        rom = ndspy.rom.NintendoDSRom.fromFile('build/nds/bb2_vol2.nds')
         tr3d = bytes(ndspy.narc.NARC(rom.getFileByName('a/0/9/2')).files[1329])
         payload = Path('build/nds/payload.bin').read_bytes()
         self.assertIn(payload, bytes(rom.arm9))
@@ -38,21 +38,21 @@ class ChallengeLoader(unittest.TestCase):
                 dest = uc.reg_read(UC_ARM_REG_R0)
                 offset = uc.reg_read(UC_ARM_REG_R3)
                 count = int.from_bytes(uc.mem_read(uc.reg_read(UC_ARM_REG_SP), 4), 'little')
-                uc.mem_write(dest, tr3d[offset:offset + count] if redux else bytes(count))
+                uc.mem_write(dest, tr3d[offset:offset + count] if is_vol2 else bytes(count))
             else:
                 return
             uc.reg_write(UC_ARM_REG_PC, uc.reg_read(UC_ARM_REG_LR))
 
         cpu.hook_add(unicorn.UC_HOOK_CODE, intercept)
-        rows = json.loads(Path('data/redux/trainers_routes.json').read_text())['trainers']
-        for redux in (False, True):
+        rows = json.loads(Path('data/vol2/trainers_routes.json').read_text())['trainers']
+        for is_vol2 in (False, True):
             cpu.mem_write(symbols['s_tr3d_count'], b'\xff\xff')
             for mode in (0, 1, 2, 3):
                 for t in rows:
                     tid = t['id']
-                    expected = t['challenge']['party_id'] if redux and mode == 2 and t.get('challenge') else tid
+                    expected = t['challenge']['party_id'] if is_vol2 and mode == 2 and t.get('challenge') else tid
                     cpu.reg_write(UC_ARM_REG_SP, 0x023ff000)
                     cpu.reg_write(UC_ARM_REG_R0, tid)
                     cpu.emu_start(symbols['c_hook_trainer_party_difficulty'] | 1, original, count=300)
                     self.assertEqual(cpu.reg_read(UC_ARM_REG_PC), original)
-                    self.assertEqual(cpu.reg_read(UC_ARM_REG_R0), expected, (redux, mode, tid))
+                    self.assertEqual(cpu.reg_read(UC_ARM_REG_R0), expected, (is_vol2, mode, tid))

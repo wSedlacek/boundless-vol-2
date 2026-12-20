@@ -205,8 +205,8 @@ export const trials: [string, string, string][] = [
   ],
   [
     'How can I reproduce the checks?',
-    'With the project and the Layer 1 Boundless Black 2 ROM set up, run make validate-redux for the proposed edits. Run make audit-redux and make audit-items to inspect the balance and inventory reports. Check that each command succeeded before reading its output. An older report can survive a failed run.',
-    'Build with make redux. Run make test-redux for the regression cases, make verify-redux to read back the game, make audit-design to compare the design with the result and make verify-docs to check the guide. Follow the evidence links below for the rules and test cases.',
+    'With the project and the Layer 1 Boundless Black 2 ROM set up, run make validate-vol2 for the proposed edits. Run make audit-vol2 and make audit-items to inspect the balance and inventory reports. Check that each command succeeded before reading its output. An older report can survive a failed run.',
+    'Build with make redux. Run make test-vol2 for the regression cases, make verify-vol2 to read back the game, make audit-design to compare the design with the result and make verify-docs to check the guide. Follow the evidence links below for the rules and test cases.',
   ],
 ];
 
@@ -244,15 +244,15 @@ export const doctrine = {
     'These 25 automated audit checks sit under the 23 design laws. The numbers count records examined in the December 2026 audit. One fight can appear in several checks. Open a group to see what we measure and when we investigate.',
   scenarios: 'Putting a whole run to the test',
   links: [
-    ['Opening checkpoints', 'data/redux/checkpoints.json'],
-    ['Trainer tactics by party slot', 'data/redux/route_tactics.json'],
-    ['Multi-hit move rules', 'data/redux/move_hits.json'],
-    ['Encounter and loss tests', 'tools/redux/redux_checkpoints.py'],
-    ['Balance thresholds', 'data/redux/balance_policy.json'],
-    ['Matchup checks', 'tools/redux/redux_matchups.py'],
-    ['Item sources', 'docs/redux/ITEM_OBTAINABILITY.md'],
-    ['Campaign tests', 'tests/nds/test_redux_balance.py'],
-    ['Regression tests', 'tests/nds/test_redux_gates.py'],
+    ['Opening checkpoints', 'data/vol2/checkpoints.json'],
+    ['Trainer tactics by party slot', 'data/vol2/route_tactics.json'],
+    ['Multi-hit move rules', 'data/vol2/move_hits.json'],
+    ['Encounter and loss tests', 'tools/vol2/vol2_checkpoints.py'],
+    ['Balance thresholds', 'data/vol2/balance_policy.json'],
+    ['Matchup checks', 'tools/vol2/vol2_matchups.py'],
+    ['Item sources', 'docs/vol2/ITEM_OBTAINABILITY.md'],
+    ['Campaign tests', 'tests/nds/test_vol2_balance.py'],
+    ['Regression tests', 'tests/nds/test_vol2_gates.py'],
     ['Game verification', 'tools/nds/verify_rom.py'],
   ],
 };

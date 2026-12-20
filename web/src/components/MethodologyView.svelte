@@ -52,24 +52,24 @@
   ] as const;
 
   const sources = [
-    ['Study and laws', 'docs/redux/REDUX_PHILOSOPHY.md'],
+    ['Study and laws', 'docs/vol2/VOL2_PHILOSOPHY.md'],
     ['Data collection', 'research/README.md'],
     ['Boss analysis', 'research/scripts/deep_analysis.py'],
-    ['ROM hack matrices', 'docs/redux/DIFFICULTY_ANATOMY.md'],
+    ['ROM hack matrices', 'docs/vol2/DIFFICULTY_ANATOMY.md'],
     ['Comparison definitions', 'research/scripts/analyze_difficulty.py'],
     ['Chart calculations', 'tools/guide/methodology_data.py'],
-    ['Type and stat changes', 'docs/redux/POKEMON_CHANGES.md'],
-    ['Moves and learnsets', 'docs/redux/MOVE_AND_LEARNSET_CHANGES.md'],
-    ['Encounter tables', 'data/redux/encounters.json'],
-    ['Trainer records', 'data/redux/trainers_routes.json'],
-    ['Balance audit', 'docs/redux/BALANCE_AUDIT.md'],
-    ['Validation rules', 'tools/redux/validate_redux.py'],
-    [copy.links[0], 'data/redux/curriculum.json'],
-    [copy.links[1], 'data/redux/trainers_unova.json'],
-    [copy.links[2], 'docs/redux/BATTLE_AI_PLAYER_FAQ.md'],
-    [copy.links[3], 'data/redux/development_windows.json'],
-    [copy.links[4], 'tools/redux/redux_preparation.py'],
-    [copy.links[5], 'tools/redux/redux_balance.py'],
+    ['Type and stat changes', 'docs/vol2/POKEMON_CHANGES.md'],
+    ['Moves and learnsets', 'docs/vol2/MOVE_AND_LEARNSET_CHANGES.md'],
+    ['Encounter tables', 'data/vol2/encounters.json'],
+    ['Trainer records', 'data/vol2/trainers_routes.json'],
+    ['Balance audit', 'docs/vol2/BALANCE_AUDIT.md'],
+    ['Validation rules', 'tools/vol2/validate_vol2.py'],
+    [copy.links[0], 'data/vol2/curriculum.json'],
+    [copy.links[1], 'data/vol2/trainers_unova.json'],
+    [copy.links[2], 'docs/vol2/BATTLE_AI_PLAYER_FAQ.md'],
+    [copy.links[3], 'data/vol2/development_windows.json'],
+    [copy.links[4], 'tools/vol2/vol2_preparation.py'],
+    [copy.links[5], 'tools/vol2/vol2_balance.py'],
     ...doctrine.links,
   ] as const;
   const sourceGroups = [
@@ -113,7 +113,7 @@
         <MethodologyProof />
 
         <section id="methodology-laws" class="scroll-mt-[calc(var(--topbar-h)+16px)]">
-          <h2>The {laws.length} codified laws of Redux</h2>
+          <h2>The {laws.length} codified laws of Vol. II</h2>
           <p class="max-w-3xl pt-2">
             Every promise on this page backs onto an executable rule in our validator. Whenever we uncover a new design
             gap (from climate habitats to redundant level-up moves to over-cap guide recommendations), we codify the

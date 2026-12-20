@@ -320,7 +320,7 @@
   <h2>Co-designed Battle AI (14 codified AI laws)</h2>
   <p class="max-w-3xl">
     Clever teams fall flat if the battle engine does not understand how to pilot them. We cross-referenced all 1,139
-    Redux trainer records (3,125 Pokémon, including 61 Focus Sash and 69 Sturdy sets) directly against the battle AI
+    Vol. II trainer records (3,125 Pokémon, including 61 Focus Sash and 69 Sturdy sets) directly against the battle AI
     hooks, codifying 14 AI laws so opponents recognize survival items, safe setup, purposeful pivots and Doubles partner
     safety without ever reading your button press.
   </p>

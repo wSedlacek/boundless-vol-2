@@ -1,4 +1,4 @@
-"""Audit Enhanced/Redux move animation coverage directly from an NDS or staged pak."""
+"""Audit Vol. I / Vol. II move animation coverage directly from an NDS or staged pak."""
 import argparse
 import pathlib
 import struct

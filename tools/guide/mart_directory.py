@@ -64,7 +64,7 @@ ROM_MART_DIRECTORY: list[tuple[int, str, str, str, str, str]] = [
 ]
 
 
-# First campaign opportunity for each Redux clerk. Directory 24 has no
+# First campaign opportunity for each Vol. II clerk. Directory 24 has no
 # confirmed dispatch, so stock there cannot satisfy any acquisition check.
 MART_SPLITS = {
     0: 0, 1: 1, 2: 3, 3: 5, 4: 7, 5: 8,
