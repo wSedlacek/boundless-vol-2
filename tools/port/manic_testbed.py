@@ -189,10 +189,7 @@ def _discover_romfs_assets() -> tuple[Path, Path]:
     """Find staged Boundless RomFS directory (compat bins + matching pak/manifest)."""
     candidates: list[Path] = []
     for root in workspace.search_roots():
-        candidates.extend([
-            root / "build" / "cia-variants" / "boundless-b2" / "romfs",
-            root / "build" / "cia-variants" / "boundless-b2-cascade" / "romfs",
-        ])
+        candidates.append(root / "build" / "cia-variants" / "boundless-b2" / "romfs")
     parent = ROOT.parent
     if parent.is_dir():
         for wt in sorted(parent.iterdir()):

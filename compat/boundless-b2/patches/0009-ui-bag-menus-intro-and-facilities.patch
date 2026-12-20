@@ -371,7 +371,7 @@ index 2879be6..f4545c6 100644
 +++ b/src/app/config/config_panel.c
 @@ -1,4 +1,5 @@
  #include "types.h"
-+#include "bb2_cascade.h"
++#include "bb2_battle_ext.h"
  #include "app/config/config_panel.h"
  #include "app/ui/ui_scene.h"
  #include "app/ui/ui_touch_bar.h"
@@ -457,7 +457,7 @@ index 2879be6..f4545c6 100644
 +    if (opt == OPTION_BATTLE_STYLE && ConfigPanel_IsBattleStyleLocked()) {
 +        return TRUE;
 +    }
-+    if (opt == OPTION_COL_3D_BACKDROPS && !bb2_cascade_has_3d_backdrops()) {
++    if (opt == OPTION_COL_3D_BACKDROPS && !bb2_battle_has_3d_backdrops()) {
 +        return TRUE;
 +    }
 +    return FALSE;
@@ -552,7 +552,7 @@ index 2879be6..f4545c6 100644
 +    { 0,
 +      2,
 +      { ITEM_COL_3D_BACKDROPS_ON, ITEM_COL_3D_BACKDROPS_OFF },
-+      "ON uses Cascade White 3D scenes.\nOFF uses classic 2D backgrounds." },
++      "ON uses 3D animated battle scenes.\nOFF uses classic 2D backgrounds." },
 +    { 0,
 +      2,
 +      { ITEM_COL_BATTLE_INFO_ON, ITEM_COL_BATTLE_INFO_OFF },

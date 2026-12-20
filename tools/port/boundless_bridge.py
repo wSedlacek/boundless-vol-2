@@ -7,7 +7,7 @@ background builds (`--local-3d-bgs` / `LOCAL_3D_BGS=1`):
     (`--compat boundless-b2`), and packages/repackages `build/cia-variants/boundless-b2/bb2_vol2.cia`
     with animated 3D Kyurem banner, 60 FPS HD intro FMVs, and pre-xBRZ `texcache.bin`.
   - `--local-3d-bgs`: builds `build/nds/bb2_vol2_3d.nds` via untracked
-    `patches/local/battle_bg_3d_ext.py`, overlays untracked `patches/local/bb2_cascade_3d.c`
+    `patches/local/battle_bg_3d_ext.py`, overlays untracked `patches/local/bb2_battle_bg_3d.c`
     into the 3DS ELF build workspace, and packages `build/cia-variants/boundless-b2-3d/bb2_vol2_3d.cia`
     without ever touching tracked files or public `build/handoff.json`.
 

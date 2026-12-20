@@ -34,7 +34,7 @@ crystal stage on the next repackage.
 
 ```sh
 python3 tools/banner3d/y_banner.py "/path/to/Pokemon Y Legacy.3ds"
-python3 tools/build_cia.py --repackage boundless-b2-cascade
+python3 tools/build_cia.py --repackage boundless-b2
 ```
 
 ## Making it directly
@@ -117,8 +117,8 @@ rules below:
 
 ```sh
 make test-banner
-python3 tools/banner3d/harness.py --bnr build/cia-variants/boundless-b2-cascade/boundless-b2-cascade.bnr
-python3 tools/banner3d/harness.py --cia-variant boundless-b2-cascade --azahar-probe
+python3 tools/banner3d/harness.py --bnr build/cia-variants/boundless-b2/boundless-b2.bnr
+python3 tools/banner3d/harness.py --cia-variant boundless-b2 --azahar-probe
 ```
 
 The harness fails on known crash patterns (too many meshes/materials, `DepthFlag(0)`,

@@ -168,13 +168,13 @@ class ReleaseSafetyTests(unittest.TestCase):
         native_tbl = make_narc([release_cia.NATIVE_BATTLE_BG_TABLE_MEMBER0_BYTES, 16])
         release_cia._assert_native_battle_bg_narcs(native_bg, native_tbl, 'native.nds')
 
-        cascade_bg = make_narc([4] * 890)
+        local_3d_bg = make_narc([4] * 890)
         with self.assertRaisesRegex(RuntimeError, 'a/0/1/1 has 890 files'):
-            release_cia._assert_native_battle_bg_narcs(cascade_bg, native_tbl, 'local3d.nds')
+            release_cia._assert_native_battle_bg_narcs(local_3d_bg, native_tbl, 'local3d.nds')
 
-        cascade_tbl = make_narc([84 * 44, 16])
+        local_3d_tbl = make_narc([84 * 44, 16])
         with self.assertRaisesRegex(RuntimeError, 'a/1/5/1\\[0\\] is 3696 bytes'):
-            release_cia._assert_native_battle_bg_narcs(native_bg, cascade_tbl, 'local3d.nds')
+            release_cia._assert_native_battle_bg_narcs(native_bg, local_3d_tbl, 'local3d.nds')
 
         # Public Definitive Edition 3D backgrounds (2221 files, 5-file a/1/5/1, 968-byte [0]) are allowed.
         definitive_bg = make_narc([8] * 2221)
@@ -200,11 +200,11 @@ class ReleaseSafetyTests(unittest.TestCase):
             romfs.mkdir(parents=True)
             pak = romfs / 'black2-nitrofs-1.pak'
             with pak.open('wb') as f:
-                write_pak(f, [(10, cascade_bg), (11, native_tbl)], build_id='black2-nitrofs-1', rom_sha1=ROM_SHA1['black2'])
+                write_pak(f, [(10, local_3d_bg), (11, native_tbl)], build_id='black2-nitrofs-1', rom_sha1=ROM_SHA1['black2'])
             (romfs / 'manifest.json').write_text(json.dumps({
                 'rom_sha1': ROM_SHA1['black2'],
                 'files': [
-                    {'id': 10, 'size': len(cascade_bg), 'path': 'a/0/1/1'},
+                    {'id': 10, 'size': len(local_3d_bg), 'path': 'a/0/1/1'},
                     {'id': 11, 'size': len(native_tbl), 'path': 'a/1/5/1'},
                 ],
             }))

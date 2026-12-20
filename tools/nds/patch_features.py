@@ -499,6 +499,7 @@ LAYER1_FEATURES: tuple[FeaturePatch, ...] = (
             (12,  0x02168C68, 'Hook_CapSwap_OV12_AfterBattle',   0x02016E38),
             (166, 0x0219D040, 'Hook_CapSwap_OV166_LoadBoxMsg',   0x0204898C),
             (166, 0x0219D1C4, 'Hook_CapSwap_OV166_AddMon',       0x0201FD6C),
+            (166, 0x0219D200, 'Hook_CapSwap_OV166_FadeOutBgm',   0x02005EA0),
             (297, 0x021F4932, 'Hook_CapSwap_OV297_FormatPrompt', 0x02024920),
             (297, 0x021F4C40, 'Hook_CapSwap_OV297_YesNoTick',    0x021F4D28),
             (165, 0x0219BA16, 'Hook_CapSwap_OV165_IsEgg',        0x0219F4B8),

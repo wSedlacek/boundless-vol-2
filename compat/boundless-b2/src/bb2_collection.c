@@ -1,6 +1,6 @@
 #include "bb2_collection.h"
 #include "bb2_battle.h"
-#include "bb2_cascade.h"
+#include "bb2_battle_ext.h"
 #include "bb2_compat.h"
 #include "bb2_ext_save.h"
 #include "bb2_nuzlocke.h"
@@ -663,7 +663,7 @@ void bb2_shiny_sparkle_apply_wild_lock(uint32_t encounter_mode, uint16_t species
 
 /* ============================================================================
  * Definitive Edition 3D Animated Battle Backgrounds Runtime Hooks
- * Lives here (not bb2_cascade.c) so local overrides of bb2_cascade.c link cleanly
+ * Lives here (not bb2_battle_ext.c) so local overrides of bb2_battle_ext.c link cleanly
  * and automatically bypass Definitive's table when a/1/5/1 has < 5 subfiles.
  * ============================================================================ */
 
@@ -684,7 +684,7 @@ static bool bb2_def_3d_bg_present(void)
     return sDef3dPresent > 0;
 }
 
-u32 bb2_cascade_battle_bg_table_id(void)
+u32 bb2_battle_bg_table_id(void)
 {
     if (!bb2_def_3d_bg_present()) {
         return 0u;
@@ -692,7 +692,7 @@ u32 bb2_cascade_battle_bg_table_id(void)
     return bb2_col_is_3d_backdrops_enabled() ? 3u : 4u;
 }
 
-void bb2_cascade_resolve_def_3d_bg(const void *bgTableBytes, u32 tableSize,
+void bb2_battle_resolve_def_3d_bg(const void *bgTableBytes, u32 tableSize,
                                    BattleMainModule *mainModule, u32 battleStyle, u32 battleType,
                                    u32 bgType, u32 terrain, u16 zoneId, u8 envSeason, u16 studioMode,
                                    u8 *ioFieldId, u8 *ioFieldSeason, u8 *ioStageId)

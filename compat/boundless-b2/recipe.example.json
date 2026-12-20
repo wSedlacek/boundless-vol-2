@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "game_id": "black2",
-  "variant_id": "boundless-b2-cascade",
+  "variant_id": "boundless-b2",
   "content_version": "1.1.0-vol2",
   "save": {
     "dir": "sdmc:/3ds/pokebw-3ds/boundless-b2",
@@ -24,7 +24,7 @@
     {
       "id": "boundless-b2-v1.1.0-vol1-base",
       "format": "xdelta",
-      "path": "/path/to/boundless-black-2-v1.1.0-with-cascade-features-from-black2.xdelta",
+      "path": "/path/to/boundless-black2-vol1.xdelta",
       "patch_sha256": "64be3a63b7e81d8e9521b62186bcc8305b05ad8ff1903158a7ce9cdc2d30a0a1",
       "input_sha256": "2e6b2415354aa41471bc7617068dce059a59931bf5c4348a264f8043f297683a",
       "output_sha256": "8aaf515be0fb6c3c13a593d0b518e9a06bdb7a1f4c50b4058fe9a6931247c5c4"

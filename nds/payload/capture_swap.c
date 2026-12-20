@@ -1,4 +1,5 @@
 #include <stdint.h>
+#include "jukebox_catalog.h"
 
 // ============================================================================
 // Post-Capture Full-Party Swap (Layer 1 Vol. I)
@@ -26,67 +27,57 @@
 //                   shows "<Caught> was transferred to <Box> in ... PC!".
 // ============================================================================
 
-typedef uint32_t (*fn_u32_void)(void);
-typedef uint32_t (*fn_u32_ptr)(void*);
-typedef uint32_t (*fn_u32_2ptr)(void*, void*);
-typedef uint32_t (*fn_u32_ptr_2ptr)(void*, void*, void*);
-typedef void*    (*fn_ptr_ptr)(void*);
-typedef void*    (*fn_ptr_ptr_u32)(void*, uint32_t);
-typedef void*    (*fn_ptr_4u32)(uint32_t, uint32_t, uint32_t, uint32_t);
-typedef void*    (*fn_ptr_ptr_u32_ptr_u32)(void*, uint32_t, void*, uint32_t);
-typedef void*    (*fn_ptr_3ptr_u32)(void*, void*, void*, uint32_t);
-typedef void*    (*fn_ptr_4ptr)(void*, void*, void*, void*);
-typedef void*    (*fn_heap_alloc)(uint32_t, uint32_t, uint32_t, const void*, uint32_t);
-typedef void     (*fn_void_ptr)(void*);
-typedef void     (*fn_void_2ptr)(void*, void*);
-typedef void     (*fn_void_3ptr)(void*, void*, void*);
-typedef void     (*fn_void_ptr_u32_ptr)(void*, uint32_t, void*);
-typedef void     (*fn_void_ptr_u32_ptr_u32)(void*, uint32_t, void*, uint32_t);
-typedef void     (*fn_void_ptr_2u32)(void*, uint32_t, uint32_t);
-typedef void     (*fn_void_ptr_u32_2ptr)(void*, uint32_t, void*, void*);
+// Verified Pokémon Black 2 (USA, Europe) / BB2 v1.1.0 ARM9 direct Thumb BL symbols (linker.ld)
+extern void*    CS_GFL_HeapAllocMemory(uint32_t, uint32_t, uint32_t, const void*, uint32_t);
+extern void     CS_GFL_HeapFreeMemory(void*);
+extern void*    CS_GMEVENT_Create(void*, void*, void*, uint32_t);
+extern void*    CS_GMEVENT_GetWork(void*);
+extern void     CS_GMEVENT_CallEvent(void*, void*);
+extern void     CS_GMEVENT_CallSubProc(void*, uint32_t, void*, void*);
+extern void*    CS_EventCall_PokeList(void*, void*, void*, void*);
+extern void*    CS_PokeList_AllocParam(void*, uint32_t, void*, uint32_t);
 
-// Verified Pokémon Black 2 (USA, Europe) / BB2 v1.1.0 ARM9 addresses (Thumb, LSB=1)
-#define CS_GFL_HeapAllocMemory         ((fn_heap_alloc)0x0203A1FDu)
-#define CS_GFL_HeapFreeMemory          ((fn_void_ptr)0x0203A24Du)
-#define CS_GMEVENT_Create              ((fn_ptr_3ptr_u32)0x02016CB5u)
-#define CS_GMEVENT_GetWork             ((fn_ptr_ptr)0x02016EDDu)
-#define CS_GMEVENT_CallEvent           ((fn_void_2ptr)0x02016D69u)
-#define CS_GMEVENT_CallSubProc         ((fn_void_ptr_u32_2ptr)0x02016E39u)
-#define CS_EventCall_PokeList          ((fn_ptr_4ptr)0x020197D9u)
-#define CS_PokeList_AllocParam         ((fn_ptr_ptr_u32_ptr_u32)0x02034C55u)
+extern void*    CS_GameData_GetParty(void*);
+extern void*    CS_GameData_GetBoxData(void*);
+extern uint32_t CS_GameData_GetSeason(void*);
+extern void*    CS_GameData_GetZukanSave(void*);
+extern uint32_t CS_ZukanSave_GetFlag(void*);
 
-#define CS_GameData_GetParty           ((fn_ptr_ptr)0x0201735Du)
-#define CS_GameData_GetBoxData         ((fn_ptr_ptr)0x02017365u)
-#define CS_GameData_GetZukanSave       ((fn_ptr_ptr)0x0200D191u)
-#define CS_ZukanSave_GetFlag           ((fn_u32_ptr)0x0200D1ADu)
+extern uint32_t CS_PokeParty_GetPkmCount(void*);
+extern uint32_t CS_PokeParty_Add(void*, void*);
+extern void*    CS_PokeParty_GetMemberPointer(void*, uint32_t);
+extern void     CS_PokeParty_SetMember(void*, uint32_t, void*);
+extern void     CS_PokeParty_SetSlotFlag(void*, uint32_t, uint32_t);
+extern void*    CS_PokemonParam_GetPPP(void*);
+extern uint32_t CS_CheckEvolveSpecies(void*, void*, uint32_t, uint32_t, uint32_t, void*, uint32_t);
 
-#define CS_PokeParty_GetPkmCount       ((fn_u32_ptr)0x0201FDF9u)
-#define CS_PokeParty_Add               ((fn_u32_2ptr)0x0201FD6Du)
-#define CS_PokeParty_GetMemberPointer  ((fn_ptr_ptr_u32)0x0201FF09u)
-#define CS_PokeParty_SetMember         ((fn_void_ptr_u32_ptr)0x0201FF15u)
-#define CS_PokeParty_SetSlotFlag       ((fn_void_ptr_2u32)0x0202015Du)
-#define CS_PokemonParam_GetPPP         ((fn_ptr_ptr)0x0201D621u)
+extern uint32_t CS_BoxData_GetCurrentTray(void*);
+extern uint32_t CS_BoxData_SearchEmptySlot(void*, void*, void*);
+extern uint32_t CS_BoxData_PutPokemon(void*, void*);
 
-#define CS_BoxData_GetCurrentTray      ((fn_u32_ptr)0x0200795Du)
-#define CS_BoxData_SearchEmptySlot     ((fn_u32_ptr_2ptr)0x02007995u)
-#define CS_BoxData_PutPokemon          ((fn_u32_2ptr)0x02007795u)
+extern void*    CS_GFL_MsgDataCreate(uint32_t, uint32_t, uint32_t, uint32_t);
+extern void*    CS_GFL_MsgDataLoadStrbufNew(void*, uint32_t);
+extern void     CS_GFL_MsgDataDelete(void*);
+extern void     CS_GFL_StrBufFree(void*);
+extern void     CS_WordSet_RegisterPokeNick(void*, uint32_t, void*);
+extern void     CS_WordSet_RegisterBoxName(void*, uint32_t, void*, uint32_t);
+extern void     CS_GFL_WordSetFormatStrbuf(void*, void*, void*);
+extern uint32_t CS_GFL_UI_CheckTouchOrKey(void);
 
-#define CS_GFL_MsgDataCreate           ((fn_ptr_4u32)0x0204875Du)
-#define CS_GFL_MsgDataLoadStrbufNew    ((fn_ptr_ptr_u32)0x0204898Du)
-#define CS_GFL_MsgDataDelete           ((fn_void_ptr)0x020487D5u)
-#define CS_GFL_StrBufFree              ((fn_void_ptr)0x02048565u)
-#define CS_WordSet_RegisterPokeNick    ((fn_void_ptr_u32_ptr)0x02024465u)
-#define CS_WordSet_RegisterBoxName     ((fn_void_ptr_u32_ptr_u32)0x0202470Du)
-#define CS_GFL_WordSetFormatStrbuf     ((fn_void_3ptr)0x02024921u)
-#define CS_GFL_UI_CheckTouchOrKey      ((fn_u32_void)0x0203D555u)
+extern uint32_t CS_GFL_SoundBGMGetID(void);
+extern void     CS_GFL_SoundBGMPlay(uint32_t, uint32_t);
+extern void     CS_GFL_SoundBGMFadeOut(uint32_t);
+extern uint32_t CS_GFL_SoundBGMIsPlaying(void);
 
-// Overlay entry / helper addresses (only called when respective overlay is loaded)
+#define CS_SEQ_BGM_WIN1                0x047Cu
+
+// Overlay entry / helper symbols (direct Thumb BL; only called when respective overlay is loaded)
 #define CS_OV166_PROCDATA              ((void*)0x0219D6A0u)
 #define CS_OV297_PROCDATA              ((void*)0x021F4E38u)
-#define CS_OV297_SubTick_Orig          ((fn_void_ptr)0x021F4D29u)
-#define CS_OV168_BtlYesNo_Setup        ((fn_void_ptr_u32_ptr)0x021EAA3Du)
-#define CS_OV168_BtlYesNo_Tick         ((fn_void_ptr)0x021EA4F5u)
-#define CS_OV165_IsEgg_Orig            ((fn_u32_2ptr)0x0219F4B9u)
+extern void     CS_OV297_SubTick_Orig(void*);
+extern void     CS_OV168_BtlYesNo_Setup(void*, uint32_t, void*);
+extern void     CS_OV168_BtlYesNo_Tick(void*);
+extern uint32_t CS_OV165_IsEgg_Orig(void*, void*);
 
 #define CS_PKM_PARAM_SIZE              0xDCu   // 220 bytes
 #define CS_STRBUF_MAGIC                0xB6F8D2ECu
@@ -117,6 +108,8 @@ typedef struct {
     void*         pokelist_param; // +0x10: PokeListParam*
     void*         summary_param;  // +0x14: PokeStatusParam*
     ZukanGetParam zukan_param;    // +0x18..0x38
+    uint16_t      win_bgm;        // +0x38: Victory BGM saved before a real evolution fades it out
+    uint16_t      pad_;
     uint32_t      caught_pkm[CS_PKM_PARAM_SIZE / 4u];  // 220 B, 4-byte aligned
     uint32_t      swapped_pkm[CS_PKM_PARAM_SIZE / 4u]; // 220 B, 4-byte aligned
 } CapSwapEventWork;
@@ -180,6 +173,10 @@ static void zero_bytes(void* ptr, uint32_t n) {
     for (uint32_t i = 0; i < n; i++) {
         p[i] = 0u;
     }
+}
+
+static __attribute__((noinline)) void put_mon_in_box(void* box_data, void* pkm) {
+    CS_BoxData_PutPokemon(box_data, CS_PokemonParam_GetPPP(pkm));
 }
 
 static uint32_t find_dest_box(void* box_data, uint32_t fallback_tray) {
@@ -256,6 +253,12 @@ static uint32_t capswap_event_callback(void* event, uint32_t* seq, void* work_ra
             g_cap_swap.work = (CapSwapEventWork*)0;
             return 1u;
         }
+        // If a real post-capture evolution stopped victory BGM, resume it for the swap/storage flow.
+        if (*(const volatile uint16_t*)BB2_JUKEBOX_NDS_RAM_ADDR == 0u &&
+            !CS_GFL_SoundBGMIsPlaying()) {
+            uint16_t bgm = w->win_bgm ? w->win_bgm : CS_SEQ_BGM_WIN1;
+            CS_GFL_SoundBGMPlay((uint32_t)bgm, 0xFFFFu);
+        }
         launch_ov297(event, w, w->caught_pkm, box_data, OV297_MODE_ASK_SWAP);
         *seq = 2u;
         return 0u;
@@ -295,7 +298,7 @@ static uint32_t capswap_event_callback(void* event, uint32_t* seq, void* work_ra
         }
 
         // Player chose NO (or OOM fallback): deposit caught mon into PC Box
-        CS_BoxData_PutPokemon(box_data, CS_PokemonParam_GetPPP(w->caught_pkm));
+        put_mon_in_box(box_data, w->caught_pkm);
         g_cap_swap.pending = 0u;
         g_cap_swap.work = (CapSwapEventWork*)0;
         return 1u;
@@ -315,7 +318,7 @@ static uint32_t capswap_event_callback(void* event, uint32_t* seq, void* work_ra
             // Swap party[slot] <-> caught_pkm in-place, send old party[slot] to PC Box
             void* old_ptr = CS_PokeParty_GetMemberPointer(party, slot);
             copy_u32_words(w->swapped_pkm, (const uint32_t*)old_ptr, CS_PKM_PARAM_SIZE / 4u);
-            CS_BoxData_PutPokemon(box_data, CS_PokemonParam_GetPPP(w->swapped_pkm));
+            put_mon_in_box(box_data, w->swapped_pkm);
             CS_PokeParty_SetMember(party, slot, w->caught_pkm);
             CS_PokeParty_SetSlotFlag(party, slot, 1u);
 
@@ -323,7 +326,7 @@ static uint32_t capswap_event_callback(void* event, uint32_t* seq, void* work_ra
             launch_ov297(event, w, w->swapped_pkm, box_data, OV297_MODE_SHOW_SWAPPED_MSG);
         } else {
             // Player pressed B / CANCEL: send caught_pkm to PC Box and notify
-            CS_BoxData_PutPokemon(box_data, CS_PokemonParam_GetPPP(w->caught_pkm));
+            put_mon_in_box(box_data, w->caught_pkm);
             launch_ov297(event, w, w->caught_pkm, box_data, OV297_MODE_SHOW_TRANSFER_ONLY);
         }
 
@@ -408,25 +411,20 @@ void c_hook_capswap_ov297_format_prompt(
     }
 
     uint8_t* mw = (uint8_t*)msg_work;
-    if (mode == OV297_MODE_ASK_SWAP) {
-        // Force YES/NO buttons even if caught mon had a different OT (e.g. N's Pokemon)
-        mw[0x48u] = 0u;
-        CS_WordSet_RegisterPokeNick(wordset, 0u, g_cap_swap.work->caught_pkm);
-        CS_GFL_WordSetFormatStrbuf(wordset, dst_strbuf, (void*)&kStrAskSwap);
-        return;
-    }
-
-    if (mode == OV297_MODE_SHOW_SWAPPED_MSG) {
-        // No YES/NO buttons: show "<Caught> was added to your party!", then OV 297 shows boxTransferMsg
-        mw[0x48u] = 1u;
-        CS_WordSet_RegisterPokeNick(wordset, 0u, g_cap_swap.work->caught_pkm);
-        CS_GFL_WordSetFormatStrbuf(wordset, dst_strbuf, (void*)&kStrAddedToParty);
+    CS_WordSet_RegisterPokeNick(wordset, 0u, g_cap_swap.work->caught_pkm);
+    if (mode != OV297_MODE_SHOW_TRANSFER_ONLY) {
+        // ASK_SWAP: force YES/NO even for foreign OT; SHOW_SWAPPED_MSG: no YES/NO buttons
+        mw[0x48u] = (mode == OV297_MODE_ASK_SWAP) ? 0u : 1u;
+        CS_GFL_WordSetFormatStrbuf(
+            wordset,
+            dst_strbuf,
+            (void*)(mode == OV297_MODE_ASK_SWAP ? (const void*)&kStrAskSwap : (const void*)&kStrAddedToParty)
+        );
         return;
     }
 
     // OV297_MODE_SHOW_TRANSFER_ONLY (player cancelled Party Screen)
     mw[0x48u] = 1u;
-    CS_WordSet_RegisterPokeNick(wordset, 0u, g_cap_swap.work->caught_pkm);
     void* box_data = *(void**)(mw + 0x0Cu);
     uint32_t dest_box = *(uint32_t*)(mw + 0x10u);
     CS_WordSet_RegisterBoxName(wordset, 1u, box_data, dest_box);
@@ -474,4 +472,35 @@ uint32_t c_hook_capswap_ov165_is_egg(void* work, void* panel) {
         return 0u;
     }
     return CS_OV165_IsEgg_Orig(work, panel);
+}
+
+// Hook 7: OV 166 @ 0x0219D200 (replaces GFL_SoundBGMFadeOut(30) in STEP_CHECK_EVOLUTIONS)
+// Vanilla OV 166 fades out and kills SEQ_BGM_WIN1 whenever any party member leveled up during
+// battle (even if none can evolve). With EXP-on-capture, that silenced the full-party swap flow.
+void c_hook_capswap_ov166_fadeout_bgm(uint32_t frames, void* work_raw, void* prm_raw) {
+    uint8_t* wk = (uint8_t*)work_raw;
+    void** prm = (void**)prm_raw;
+    uint32_t slot = *(uint16_t*)(wk + 0x38u);
+    uint32_t mask = *(uint16_t*)(wk + 0x3Au);
+    uint32_t heap_id = *(uint16_t*)(wk + 0x3Cu);
+    void* game_data = prm[0];
+    void* party = CS_GameData_GetParty(game_data);
+    uint32_t zone_id = *(uint16_t*)((uint8_t*)prm[1] + 0x12u);
+    uint32_t season = CS_GameData_GetSeason(game_data);
+
+    for (; mask != 0u; mask >>= 1, slot++) {
+        if ((mask & 1u) &&
+            CS_CheckEvolveSpecies(party, CS_PokeParty_GetMemberPointer(party, slot),
+                                  0u, zone_id, season, (void*)0, heap_id) != 0u) {
+            uint32_t cur_bgm = CS_GFL_SoundBGMGetID();
+            if (g_cap_swap.work && cur_bgm != 0u && cur_bgm != 0xFFFFu) {
+                g_cap_swap.work->win_bgm = (uint16_t)cur_bgm;
+            }
+            CS_GFL_SoundBGMFadeOut(frames);
+            return;
+        }
+    }
+
+    *(uint16_t*)(wk + 0x3Au) = 0u; // work->evolveMask = 0
+    *(uint32_t*)(wk + 0x44u) = 1u; // work->musicDone = 1
 }

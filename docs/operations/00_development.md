@@ -33,7 +33,7 @@ make install-3ds    # Build 3DS CIA + wireless install via NSA (default NSA_HOST
 
 ### Local-only 3D battle backgrounds (`LOCAL_3D_BGS=1`)
 
-Private 3D battle background extensions live strictly in gitignored `patches/local/` (`battle_bg_3d_ext.py` and `bb2_cascade_3d.c`). Pass `LOCAL_3D_BGS=1` for local personal builds:
+Private 3D battle background extensions live strictly in gitignored `patches/local/` (`battle_bg_3d_ext.py` and `bb2_battle_bg_3d.c`). Pass `LOCAL_3D_BGS=1` for local personal builds:
 
 ```sh
 make nds LOCAL_3D_BGS=1
@@ -41,7 +41,7 @@ make 3ds LOCAL_3D_BGS=1
 make install-3ds LOCAL_3D_BGS=1
 ```
 
-`LOCAL_3D_BGS=1` overlays `patches/local/bb2_cascade_3d.c` inside `build/workspaces/` without ever modifying tracked `compat/boundless-b2/src/bb2_cascade.c`, writes NDS outputs to `build/nds/*_3d.nds`, and never touches public `build/handoff.json`.
+`LOCAL_3D_BGS=1` overlays `patches/local/bb2_battle_bg_3d.c` inside `build/workspaces/` without ever modifying tracked `compat/boundless-b2/src/bb2_battle_ext.c`, writes NDS outputs to `build/nds/*_3d.nds`, and never touches public `build/handoff.json`.
 
 ## Wireless 3DS install, logs, and saves (NSA)
 

@@ -21,12 +21,12 @@ Authoritative snapshot of the project's current state against [ARCHITECTURE.md](
   - Headless melonDS (`build/melonref/melonref`) cartridge save parity verified (`layout: cartridge`, `bad_blocks: []`,
     boots 3DS-written Black 2 save natively into Route 19).
   - Clean resident release builds pass for **Black 2** (`build/project/black2/resident/black2-resident.3dsx`),
-    **White 2** (`build/project/white2/resident/white2-resident.3dsx`), and **Boundless Black 2 + Cascade**
+    **White 2** (`build/project/white2/resident/white2-resident.3dsx`), and **Boundless Black 2**
     (`build/project/black2-boundless-b2/resident/black2-resident.3dsx`) with zero unresolved required symbols.
   - Standalone animated 3D-banner CIAs build and install cleanly in Azahar:
     - Black 2: `build/cia/pokebw2.cia` (`TitleId=000400000B2D5100`, Black Kyurem 3D banner, `sdmc:/3ds/pokebw-3ds/black2-dev`)
     - White 2: `build/cia-white2/pokew2.cia` (`TitleId=000400000B2D5200`, White Kyurem 3D banner, `sdmc:/3ds/pokebw-3ds/white2-dev`)
-    - Boundless Black 2 + Cascade: `build/cia-variants/boundless-b2-cascade/boundless-b2-cascade.cia`
+    - Boundless Black 2: `build/cia-variants/boundless-b2/boundless-b2.cia`
       (`TitleId=000400000B2D6100`, `CTR-H-BB2C`, Black Kyurem 3D banner, `sdmc:/3ds/pokebw-3ds/boundless-b2`, 1 MiB save)
 
 ## Active Default Configuration (`settings.bin` + `save.sav`)

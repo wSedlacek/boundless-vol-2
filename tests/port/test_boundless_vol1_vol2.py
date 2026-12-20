@@ -110,8 +110,8 @@ class BoundlessVol1Vol2Tests(unittest.TestCase):
         self.assertIn("bb2_static_reroll_wrap_event(", p0006)
         self.assertIn("100% Hidden Grotto respawn every 256 steps", p0006)
 
-        p0007 = (ROOT / "compat/boundless-b2/patches/0007-battle-engine-cascade-and-battle-info.patch").read_text()
-        self.assertIn("bb2_cascade_ai_op81_if_target_is_ally", p0007)
+        p0007 = (ROOT / "compat/boundless-b2/patches/0007-battle-engine-ai-and-battle-info.patch").read_text()
+        self.assertIn("bb2_ai_op81_if_target_is_ally", p0007)
         self.assertIn("HandlerPickupSwitchOut", p0007)
         self.assertIn("HandlerHeavyMetalDef", p0007)
         self.assertIn("ABILITY_RUN_AWAY", p0007)
@@ -204,7 +204,7 @@ class BoundlessVol1Vol2Tests(unittest.TestCase):
     def test_battle_party_summary_wraps_ability_and_move_descriptions(self):
         """Regression guard: Boundless ability/move descriptions exceed the 144px bottom-screen
         battle summary window width and must word-wrap cleanly instead of clipping into SP. ATK."""
-        p0007 = (ROOT / "compat/boundless-b2/patches/0007-battle-engine-cascade-and-battle-info.patch").read_text()
+        p0007 = (ROOT / "compat/boundless-b2/patches/0007-battle-engine-ai-and-battle-info.patch").read_text()
         self.assertIn("BattlePartyListBmp_WrapString(", p0007)
         self.assertIn("GFL_FontGetCharWidth(", p0007)
         self.assertGreaterEqual(p0007.count("BattlePartyListBmp_WrapString(str, work->param->font,"), 2)
@@ -316,12 +316,12 @@ int main(void) {
         self.assertIn("s_dmgMoveDepth--;", btl_c)
         self.assertIn("{ BATTLE_EVENT_CALCULATION_DAMAGE, bb2_handler_fluffy },", btl_c)
 
-        ai_c = (ROOT / "compat/boundless-b2/src/bb2_cascade_ai.c").read_text()
-        self.assertIn("bb2_cascade_ai_calc_damage(sf, GetMonID(atk), GetMonID(def), moveId, TRUE, 0)", ai_c)
+        ai_c = (ROOT / "compat/boundless-b2/src/bb2_battle_ai.c").read_text()
+        self.assertIn("bb2_ai_calc_damage(sf, GetMonID(atk), GetMonID(def), moveId, TRUE, 0)", ai_c)
         self.assertIn("if (sf == NULL || targetMon == NULL || atk == NULL)", ai_c)
         self.assertIn("if (mainMod == NULL || mainMod->server == NULL)", ai_c)
 
-        p0007 = (ROOT / "compat/boundless-b2/patches/0007-battle-engine-cascade-and-battle-info.patch").read_text()
+        p0007 = (ROOT / "compat/boundless-b2/patches/0007-battle-engine-ai-and-battle-info.patch").read_text()
         self.assertIn("if (!VM_Run(vm) && !(work->status & TRAI_STATUS_MOVE_DONE))", p0007)
         self.assertIn("while (value != TRAI_LIST_END && i < 2048);", p0007)
         self.assertIn("if (type >= NELEMS(MOVE_TYPE_TILE_PALETTES))", p0007)
@@ -494,6 +494,26 @@ int main(void) {
         self.assertIn("PokemonListParam_Create(gd, PARTY_LIST_MODE_DAY_CARE, party, HEAPID_GAME_EVENT)", swap)
         self.assertIn("GFL_HeapAllocate(HEAPID_GAME_EVENT, sizeof(PokemonStatusParam)", swap)
 
+    def test_full_party_capture_preserves_victory_music_parity(self):
+        # 3DS: EventBattleReturn must not fade out SEQ_BGM_WIN1 unless a leveled-up mon actually evolves,
+        # and bb2_capture_swap must resume victory BGM after a real evolution when Jukebox is off.
+        p0007 = (ROOT / "compat/boundless-b2/patches/0007-battle-engine-ai-and-battle-info.patch").read_text()
+        self.assertIn("bb2_capswap_note_win_bgm((u16)GFL_SoundBGMGetID());", p0007)
+        self.assertIn("if (!hasEvo) {", p0007)
+
+        cs_3ds = (ROOT / "compat/boundless-b2/src/bb2_capture_swap.c").read_text()
+        self.assertIn("bb2_jukebox_get_track() == 0u && !GFL_SoundBGMIsPlaying()", cs_3ds)
+        self.assertIn("GFL_SoundBGMPlay(bgm, SND_CHANNEL_MASK_ALL);", cs_3ds)
+
+        # NDS: matching OV 166 fade-out hook + capture_swap.c resume fallback.
+        pf = (ROOT / "tools/nds/patch_features.py").read_text()
+        self.assertIn("(166, 0x0219D200, 'Hook_CapSwap_OV166_FadeOutBgm',   0x02005EA0)", pf)
+        cs_nds = (ROOT / "nds/payload/capture_swap.c").read_text()
+        self.assertIn("c_hook_capswap_ov166_fadeout_bgm(", cs_nds)
+        self.assertIn("CS_CheckEvolveSpecies(", cs_nds)
+        self.assertIn("!CS_GFL_SoundBGMIsPlaying()", cs_nds)
+        self.assertIn("CS_GFL_SoundBGMPlay((uint32_t)bgm, 0xFFFFu);", cs_nds)
+
     def test_battle_bag_catch_pct_and_quick_throw(self):
         bi_h = (ROOT / "compat/boundless-b2/src/bb2_battle_info.h").read_text()
         bi_c = (ROOT / "compat/boundless-b2/src/bb2_battle_info.c").read_text()
@@ -512,7 +532,7 @@ int main(void) {
         self.assertIn("InfoWindow_SetQuickThrowStrip", p0005)
         self.assertIn("InfoWindow_ClearQuickThrowStrip", p0005)
 
-        p0007 = (ROOT / "compat/boundless-b2/patches/0007-battle-engine-cascade-and-battle-info.patch").read_text()
+        p0007 = (ROOT / "compat/boundless-b2/patches/0007-battle-engine-ai-and-battle-info.patch").read_text()
         self.assertIn("bb2_battle_info_draw_ball_catch_pct", p0007)
         self.assertIn("bb2_quick_throw_on_root_start", p0007)
         self.assertIn("bb2_quick_throw_poll", p0007)
@@ -543,10 +563,7 @@ int main(void) {
         owe_c = (ROOT / "compat/boundless-b2/src/bb2_ow_encounters.c").read_text()
         self.assertIn("bb2_is_infinite_repel_active", owe_c)
 
-        cas_c = (ROOT / "compat/boundless-b2/src/bb2_cascade.c").read_text()
-        self.assertNotIn("BB2_CASCADE_ZONE_BG_TABLE", cas_c)
-
-        ai_c = (ROOT / "compat/boundless-b2/src/bb2_cascade_ai.c").read_text()
+        ai_c = (ROOT / "compat/boundless-b2/src/bb2_battle_ai.c").read_text()
         self.assertIn("bai_reveal_observe(ai_reveal_state()", ai_c)
 
     def test_no3d_mega_gen69_moves_and_minigames(self):
@@ -563,20 +580,19 @@ int main(void) {
             self.assertIn(f, file_srcs)
 
         # Definitive 3D battle backdrop runtime detection + Options dynamic row hide + OFF default
-        cas_c = (ROOT / "compat/boundless-b2/src/bb2_cascade.c").read_text()
+        bext_c = (ROOT / "compat/boundless-b2/src/bb2_battle_ext.c").read_text()
         col_c = (ROOT / "compat/boundless-b2/src/bb2_collection.c").read_text()
-        self.assertIn("bb2_cascade_has_3d_backdrops", cas_c)
-        self.assertIn("GFL_ArcSystemGetDataMax(ARCID_BATTLE_BG_DATA)", cas_c)
-        self.assertIn("bb2_cascade_battle_bg_table_id", col_c)
-        self.assertIn("bb2_cascade_resolve_def_3d_bg", col_c)
+        self.assertIn("bb2_battle_has_3d_backdrops", bext_c)
+        self.assertIn("GFL_ArcSystemGetDataMax(ARCID_BATTLE_BG_DATA)", bext_c)
+        self.assertIn("bb2_battle_bg_table_id", col_c)
+        self.assertIn("bb2_battle_resolve_def_3d_bg", col_c)
         self.assertIn("bb2_col_default_options", col_c)
-        self.assertNotIn("src/bb2_cascade_zone_bg.h", file_srcs)
         col_h = (ROOT / "compat/boundless-b2/src/bb2_collection.h").read_text()
         self.assertIn("BB2_3D_BACKDROPS_DEFAULT_ON", col_h)
         self.assertIn("BB2_COL_OPT_3D_BACKDROPS_OFF", col_h)
         p0009 = (ROOT / "compat/boundless-b2/patches/0009-ui-bag-menus-intro-and-facilities.patch").read_text()
         self.assertIn("ConfigPanel_IsOptionHidden", p0009)
-        self.assertIn("bb2_cascade_has_3d_backdrops()", p0009)
+        self.assertIn("bb2_battle_has_3d_backdrops()", p0009)
 
         # Native Mega / Primal / Ultra Burst / Crowned Form engine
         mega_c = (ROOT / "compat/boundless-b2/src/bb2_mega.c").read_text()
@@ -604,7 +620,7 @@ int main(void) {
         ):
             self.assertIn(tok, mv_c)
 
-        p0007 = (ROOT / "compat/boundless-b2/patches/0007-battle-engine-cascade-and-battle-info.patch").read_text()
+        p0007 = (ROOT / "compat/boundless-b2/patches/0007-battle-engine-ai-and-battle-info.patch").read_text()
         self.assertIn("bb2_mega_on_move_select_start", p0007)
         self.assertIn("bb2_mega_process_turn_evolutions", p0007)
         self.assertIn("bb2_move_add_extra_item", p0007)
@@ -675,7 +691,7 @@ int main(void) {
         self.assertIn("mg_led_number", mg_c)
         self.assertIn("vf_draw_clue_tile", mg_c)
 
-        p0007 = (ROOT / "compat/boundless-b2/patches/0007-battle-engine-cascade-and-battle-info.patch").read_text()
+        p0007 = (ROOT / "compat/boundless-b2/patches/0007-battle-engine-ai-and-battle-info.patch").read_text()
         self.assertIn("HandlerKnockOffPower", p0007)
         self.assertIn("bb2_sticky_web_clear(flow, side);", p0007)
         self.assertIn("bb2_aurora_veil_clear(flow, GetSideFromMonID(targetId));", p0007)
@@ -701,6 +717,37 @@ int main(void) {
         ):
             self.assertIn(tok, mega_c)
         self.assertIn("bb2_mega_on_move_select_poll(BattleViewCore_IsScreenIdle(client->viewCore))", p0007)
+
+    def test_no_forbidden_third_party_name_in_game_or_patch_files(self):
+        needle = "cas" + "cade"
+        roots = (
+            ROOT / "compat",
+            ROOT / "patches",
+            ROOT / "nds",
+            ROOT / "shared",
+            ROOT / "tools" / "port",
+            ROOT / "tools" / "nds",
+            ROOT / "tools" / "release_cia.py",
+        )
+        binary_suffixes = {".png", ".xdelta", ".bps", ".bin", ".wav", ".pyc", ".o", ".a"}
+        hits: list[str] = []
+        for base in roots:
+            paths = [base] if base.is_file() else sorted(base.rglob("*"))
+            for p in paths:
+                rel = p.relative_to(ROOT).as_posix()
+                if rel.startswith("patches/local/") or "/__pycache__/" in rel:
+                    continue
+                if needle in rel.lower():
+                    hits.append(f"path: {rel}")
+                if not p.is_file() or p.suffix.lower() in binary_suffixes:
+                    continue
+                try:
+                    text = p.read_text(encoding="utf-8")
+                except UnicodeDecodeError:
+                    continue
+                if needle in text.lower():
+                    hits.append(f"content: {rel}")
+        self.assertEqual(hits, [], f"unexpected references in game/patch files: {hits}")
 
 
 if __name__ == "__main__":

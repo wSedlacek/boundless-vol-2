@@ -10,7 +10,7 @@
     "patches/0004-arm9-pml-species-sprites-evo.patch",
     "patches/0005-arm9-trainers-and-system-core.patch",
     "patches/0006-field-scripts-map-encounters-and-followers.patch",
-    "patches/0007-battle-engine-cascade-and-battle-info.patch",
+    "patches/0007-battle-engine-ai-and-battle-info.patch",
     "patches/0008-ui-party-summary-box-pokedex.patch",
     "patches/0009-ui-bag-menus-intro-and-facilities.patch"
   ],
@@ -92,16 +92,16 @@
       "dst": "port/game/src/bb2_battle.c"
     },
     {
-      "src": "src/bb2_cascade.h",
-      "dst": "include/bb2_cascade.h"
+      "src": "src/bb2_battle_ext.h",
+      "dst": "include/bb2_battle_ext.h"
     },
     {
-      "src": "src/bb2_cascade.c",
-      "dst": "port/game/src/bb2_cascade.c"
+      "src": "src/bb2_battle_ext.c",
+      "dst": "port/game/src/bb2_battle_ext.c"
     },
     {
-      "src": "src/bb2_cascade_ai.c",
-      "dst": "port/game/src/bb2_cascade_ai.c"
+      "src": "src/bb2_battle_ai.c",
+      "dst": "port/game/src/bb2_battle_ai.c"
     },
     {
       "src": "src/bb2_ui.h",

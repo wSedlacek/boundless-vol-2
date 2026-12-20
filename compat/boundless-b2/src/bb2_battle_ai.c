@@ -1,4 +1,4 @@
-#include "bb2_cascade.h"
+#include "bb2_battle_ext.h"
 #include "bb2_battle.h"
 #include "bb2_battle_moves.h"
 #include "battle_ai_strategy.h"
@@ -281,7 +281,7 @@ static int grounded_mon(BattleMon *mon, unsigned item);
 static u32 get_move_power_scale(BattleServerFlow *sf, BattleMon *atk, BattleMon *def, u32 moveId) {
     /* Note: Flail/Reversal/Natural Gift/Return/Frustration/Hidden Power/Electro Ball/Gyro Ball/weight moves
      * and Body Press/Foul Play/Psyshock/Psystrike/Secret Sword run their native move events inside
-     * bb2_cascade_ai_calc_damage (via MoveEvent_AddItem); bench switch scoring handles them in
+     * bb2_ai_calc_damage (via MoveEvent_AddItem); bench switch scoring handles them in
      * resolve_variable_bp() and adjust_switch_move_power(). */
 
     if (moveId == MOVE_ERUPTION || moveId == MOVE_WATER_SPOUT || moveId == 820u /* Dragon Energy */) {
@@ -434,7 +434,7 @@ static u32 get_move_power_scale(BattleServerFlow *sf, BattleMon *atk, BattleMon 
  * HOOK 1: AICalculationDamage (src/battle/server/server_flow.c)
  * ============================================================================ */
 
-u32 bb2_cascade_ai_calc_damage(BattleServerFlow *flow, u8 attackerId, u8 defenderId, u16 move,
+u32 bb2_ai_calc_damage(BattleServerFlow *flow, u8 attackerId, u8 defenderId, u16 move,
                                BOOL withEffectiveness, u32 damageRoll) {
     (void)damageRoll;
     if (move == 0) {
@@ -915,7 +915,7 @@ static void sort_candidates_desc(u8 *candidates, u16 *scores, u32 count) {
     }
 }
 
-void bb2_cascade_pick_best_mon_to_switch_into(BattleClient *client, u8 *list, u8 count, BattleMon *defender) {
+void bb2_ai_pick_best_mon_to_switch_into(BattleClient *client, u8 *list, u8 count, BattleMon *defender) {
     if (count == 0) return;
     if (count > 6) count = 6;
 
@@ -965,7 +965,7 @@ void bb2_cascade_pick_best_mon_to_switch_into(BattleClient *client, u8 *list, u8
  * HOOK 3: UpdatePartyIllusionDisguises (src/battle/battle_main.c)
  * ============================================================================ */
 
-void bb2_cascade_update_party_illusion_disguises(BattleMainModule *mainModule, BattleParty *party, u8 clientId) {
+void bb2_ai_update_party_illusion_disguises(BattleMainModule *mainModule, BattleParty *party, u8 clientId) {
     u8 partyCount = party->count;
     s32 lastAlive = (s32)partyCount - 1;
     while (lastAlive > 0) {
@@ -1027,7 +1027,7 @@ static BOOL should_switch_non_choiced(BattleClient *client, BattleMon *selfMon, 
         u16 mid = MoveGetID(selfMon, i);
         if (is_pivot_move(mid) && GetMovePP(selfMon, i) != 0) {
             int statusPivot = (mid == MOVE_BATON_PASS || mid == BB2_MOVE_PARTING_SHOT || mid == 881u);
-            u32 forecast = statusPivot ? 0 : bb2_cascade_ai_calc_damage(sf, GetMonID(selfMon), GetMonID(enemyMon), mid, TRUE, 0);
+            u32 forecast = statusPivot ? 0 : bb2_ai_calc_damage(sf, GetMonID(selfMon), GetMonID(enemyMon), mid, TRUE, 0);
             if (bai_usable_pivot_blocks_hard_switch(1, GetMovePP(selfMon, i), statusPivot, forecast)) return FALSE;
         }
     }
@@ -1043,7 +1043,7 @@ static BOOL should_switch_non_choiced(BattleClient *client, BattleMon *selfMon, 
         u32 maxDmg = 0;
         for (u8 m = 0; m < moveCnt; m++) {
             u16 mid = MoveGetID(selfMon, m);
-            u32 dmg = bb2_cascade_ai_calc_damage(sf, myId, oppId, mid, TRUE, 0);
+            u32 dmg = bb2_ai_calc_damage(sf, myId, oppId, mid, TRUE, 0);
             if ((s32)(dmg << 1) >= oppCurHP) return FALSE;
             if (dmg > maxDmg) maxDmg = dmg;
         }
@@ -1069,7 +1069,7 @@ static BOOL should_switch_non_choiced(BattleClient *client, BattleMon *selfMon, 
     return bb2_client_check_mon_to_switch_with_se_move(client, enemyMon, 2);
 }
 
-BOOL bb2_cascade_should_switch_if_choiced(BattleClient *client, BattleMon *mon, BattleMon *target) {
+BOOL bb2_ai_should_switch_if_choiced(BattleClient *client, BattleMon *mon, BattleMon *target) {
     u16 lockedMove = 0;
 
     if (CheckCondition(mon, CONDITION_CHOICE_LOCK)) {
@@ -1094,7 +1094,7 @@ BOOL bb2_cascade_should_switch_if_choiced(BattleClient *client, BattleMon *mon, 
 
     BattleServerFlow *sf = client_get_server_flow(client);
     if (sf == NULL || target == NULL) return FALSE;
-    u32 dmg = bb2_cascade_ai_calc_damage(sf, GetMonID(mon), GetMonID(target), lockedMove, TRUE, 0);
+    u32 dmg = bb2_ai_calc_damage(sf, GetMonID(mon), GetMonID(target), lockedMove, TRUE, 0);
 
     if (dmg == 0) {
         return bb2_client_check_mon_to_switch_with_se_move(client, target, 1);
@@ -1171,7 +1171,7 @@ fallback_stats:
     return (GetBattleMonStat(mon, BATTLEMON_ATTACK) >= GetBattleMonStat(mon, BATTLEMON_SP_ATTACK)) ? 1 : 2;
 }
 
-BOOL bb2_cascade_ai_op44_if_type_eff(VM *vm, void *work) {
+BOOL bb2_ai_op44_if_type_eff(VM *vm, void *work) {
     TrainerAIContext *ai = (TrainerAIContext *)work;
     s32 cmpEff = (s32)VM_Read32(vm);
     s32 jumpOff = (s32)VM_Read32(vm);
@@ -1224,7 +1224,7 @@ static int residual(BattleServerFlow *sf, BattleMon *mon) {
     return loss;
 }
 
-BOOL bb2_cascade_ai_op46_opp_outspeeds_and_kos(VM *vm, void *work) {
+BOOL bb2_ai_op46_opp_outspeeds_and_kos(VM *vm, void *work) {
     TrainerAIContext *ai = (TrainerAIContext *)work;
     u32 targetArg = VM_Read32(vm);
     u8 targetPos = TrainerAI_GetTargetPosition(ai, targetArg);
@@ -1256,7 +1256,7 @@ BOOL bb2_cascade_ai_op46_opp_outspeeds_and_kos(VM *vm, void *work) {
             int priority = ServerEvent_GetMovePriority(sf, mid, opp);
             if (priority > 7 && bb2_terrain_get() == BB2_TERRAIN_PSYCHIC && grounded_mon(targetMon, active_item(sf, targetMon))) continue;
             if (bai_priority_blocked(priority - 7, GetBattleMonStat(targetMon, 17)) && !has_mold_breaker(opp)) continue;
-            s32 dmg = (s32)bb2_cascade_ai_calc_damage(sf, oppId, tgtId, mid, TRUE, 0);
+            s32 dmg = (s32)bb2_ai_calc_damage(sf, oppId, tgtId, mid, TRUE, 0);
             int own = ai->moveId ? ServerEvent_GetMovePriority(sf, ai->moveId, atk) : 7;
             dmg = surviving_hit(sf, opp, targetMon, mid, dmg);
             if (bai_moves_first(priority - own, oppSpeed, mySpeed, 0)) {
@@ -1269,7 +1269,7 @@ BOOL bb2_cascade_ai_op46_opp_outspeeds_and_kos(VM *vm, void *work) {
     return ai->commandReturn;
 }
 
-BOOL bb2_cascade_ai_op66_target_weak_dmg(VM *vm, void *work) {
+BOOL bb2_ai_op66_target_weak_dmg(VM *vm, void *work) {
     TrainerAIContext *ai = (TrainerAIContext *)work;
     BattleServerFlow *sf = ai->serverFlow;
     BattleMon *atk = ai->attacker;
@@ -1285,7 +1285,7 @@ BOOL bb2_cascade_ai_op66_target_weak_dmg(VM *vm, void *work) {
     for (u8 m = 0; m < moveCnt; m++) {
         u16 mid = MoveGetID(def, m);
         if (!ai_opp_move_is_known(sf, def, m, mid)) continue;
-        s32 dmg = (s32)bb2_cascade_ai_calc_damage(sf, defId, atkId, mid, TRUE, 0);
+        s32 dmg = (s32)bb2_ai_calc_damage(sf, defId, atkId, mid, TRUE, 0);
         if (dmg >= quarterHP) {
             return ai->commandReturn;
         }
@@ -1295,7 +1295,7 @@ BOOL bb2_cascade_ai_op66_target_weak_dmg(VM *vm, void *work) {
     return ai->commandReturn;
 }
 
-BOOL bb2_cascade_ai_op68_sleep_turns_remain(VM *vm, void *work) {
+BOOL bb2_ai_op68_sleep_turns_remain(VM *vm, void *work) {
     TrainerAIContext *ai = (TrainerAIContext *)work;
     BattleMon *atk = ai->attacker;
     s32 jumpOff = (s32)VM_Read32(vm);
@@ -1308,7 +1308,7 @@ BOOL bb2_cascade_ai_op68_sleep_turns_remain(VM *vm, void *work) {
     return ai->commandReturn;
 }
 
-BOOL bb2_cascade_ai_op89_all_opps_faster_or_tied(VM *vm, void *work) {
+BOOL bb2_ai_op89_all_opps_faster_or_tied(VM *vm, void *work) {
     TrainerAIContext *ai = (TrainerAIContext *)work;
     s32 jumpOff = (s32)VM_Read32(vm);
     BattleServerFlow *sf = ai->serverFlow;
@@ -1331,14 +1331,14 @@ BOOL bb2_cascade_ai_op89_all_opps_faster_or_tied(VM *vm, void *work) {
     return ai->commandReturn;
 }
 
-BOOL bb2_cascade_ai_op94_target_attacker_cat(VM *vm, void *work) {
+BOOL bb2_ai_op94_target_attacker_cat(VM *vm, void *work) {
     (void)vm;
     TrainerAIContext *ai = (TrainerAIContext *)work;
     ai->result = classify_attacker_category(ai->serverFlow, ai->defender);
     return ai->commandReturn;
 }
 
-BOOL bb2_cascade_ai_op96_move_kos_check(VM *vm, void *work) {
+BOOL bb2_ai_op96_move_kos_check(VM *vm, void *work) {
     TrainerAIContext *ai = (TrainerAIContext *)work;
     s32 jumpOff = (s32)VM_Read32(vm);
     BattleServerFlow *sf = ai->serverFlow;
@@ -1349,14 +1349,14 @@ BOOL bb2_cascade_ai_op96_move_kos_check(VM *vm, void *work) {
         return ai->commandReturn;
     }
 
-    s32 dmg = (s32)bb2_cascade_ai_calc_damage(sf, GetMonID(atk), GetMonID(def), moveId, TRUE, 0);
+    s32 dmg = (s32)bb2_ai_calc_damage(sf, GetMonID(atk), GetMonID(def), moveId, TRUE, 0);
     s32 defHP = (s32)GetBattleMonStat(def, BATTLEMON_HP);
 
     AIConditionalJump(vm, 6 /* AI_CMP_LE */, defHP, dmg, jumpOff);
     return ai->commandReturn;
 }
 
-BOOL bb2_cascade_ai_op100_no_opp_deals_third_hp(VM *vm, void *work) {
+BOOL bb2_ai_op100_no_opp_deals_third_hp(VM *vm, void *work) {
     TrainerAIContext *ai = (TrainerAIContext *)work;
     BattleServerFlow *sf = ai->serverFlow;
     BattleMon *atk = ai->attacker;
@@ -1376,7 +1376,7 @@ BOOL bb2_cascade_ai_op100_no_opp_deals_third_hp(VM *vm, void *work) {
         for (u8 m = 0; m < moveCnt; m++) {
             u16 mid = MoveGetID(opp, m);
             if (!ai_opp_move_is_known(sf, opp, m, mid)) continue;
-            s32 dmg = (s32)bb2_cascade_ai_calc_damage(sf, oppId, atkId, mid, TRUE, 0);
+            s32 dmg = (s32)bb2_ai_calc_damage(sf, oppId, atkId, mid, TRUE, 0);
             if (dmg >= thirdHP) {
                 return ai->commandReturn;
             }
@@ -1387,7 +1387,7 @@ BOOL bb2_cascade_ai_op100_no_opp_deals_third_hp(VM *vm, void *work) {
     return ai->commandReturn;
 }
 
-BOOL bb2_cascade_ai_op105_opp_kos_or_2hkos(VM *vm, void *work) {
+BOOL bb2_ai_op105_opp_kos_or_2hkos(VM *vm, void *work) {
     TrainerAIContext *ai = (TrainerAIContext *)work;
     s32 jumpOff = (s32)VM_Read32(vm);
     BattleServerFlow *sf = ai->serverFlow;
@@ -1426,7 +1426,7 @@ BOOL bb2_cascade_ai_op105_opp_kos_or_2hkos(VM *vm, void *work) {
             if (bai_priority_blocked(priority, ability) && !has_mold_breaker(opp)) continue;
             int first = bai_moves_first(priority, oppSpeed, myAdjSpeed, room);
             if (BattleServerFlow_IsTargetOutOfRange(sf, oppID, atkID, mid)) continue;
-            int32_t damage = (int32_t)bb2_cascade_ai_calc_damage(sf, oppID, atkID, mid, 1, 0);
+            int32_t damage = (int32_t)bb2_ai_calc_damage(sf, oppID, atkID, mid, 1, 0);
             if (!damage) continue;
             int special = PML_MoveGetParam(mid, 2) == 2 && mid != 473 && mid != 540 && mid != 548;
             int delta = bai_defense_delta(curMove, special, ability, item);
@@ -1532,7 +1532,7 @@ static int roost_hit(BattleServerFlow *sf, BattleMon *foe, BattleMon *atk, unsig
         /* The live damage query returns zero for Flying. Re-evaluate the
          * neutral hit without changing the live battler's typing. */
         if (bai_balloon_blocks(type, move, active_item(sf, atk)) && !IsFieldEffectActive(2)) return 0;
-        damage = bb2_cascade_ai_calc_damage(sf, GetMonID(foe), GetMonID(atk), move, 0, 0);
+        damage = bb2_ai_calc_damage(sf, GetMonID(foe), GetMonID(atk), move, 0, 0);
         before = 3;
     }
     if (!before) return damage;
@@ -1560,7 +1560,7 @@ static int recovery(BattleServerFlow *sf, BattleMon *atk, unsigned move) {
             int prio = ServerEvent_GetMovePriority(sf, mid, foe);
             if (prio > 7 && psyTerr) continue;
             if (bai_priority_blocked(prio-7, GetBattleMonStat(atk, 17)) && !has_mold_breaker(foe)) continue;
-            int damage = bb2_cascade_ai_calc_damage(sf, ids[i], id, mid, 1, 0);
+            int damage = bb2_ai_calc_damage(sf, ids[i], id, mid, 1, 0);
             if (bai_moves_first(prio-priority, BattleServerFlow_CalculationSpeed(sf, foe, 1), speed, 0)) {
                 if (damage > early) early = damage;
             } else {
@@ -1581,7 +1581,7 @@ static int can_finish(BattleServerFlow *sf, BattleMon *atk, BattleMon *def, cons
         unsigned m = MoveGetID(atk, i);
         if (initial[i] <= 0 || !GetMovePP(atk, i) || !PML_MoveIsDamaging(m) || PML_MoveGetParam(m, 4) < 100 ||
             BattleServerFlow_IsTargetOutOfRange(sf, GetMonID(atk), GetMonID(def), m)) continue;
-        int dmg = bb2_cascade_ai_calc_damage(sf, GetMonID(atk), GetMonID(def), m, 1, 0);
+        int dmg = bb2_ai_calc_damage(sf, GetMonID(atk), GetMonID(def), m, 1, 0);
         if (surviving_hit(sf, atk, def, m, dmg) >= (int)GetBattleMonStat(def, 13)) return 1;
     }
     return 0;
@@ -1625,7 +1625,7 @@ static int partner_score(BattleServerFlow *sf, BattleMon *atk, BattleMon *def, u
         unsigned ability = GetBattleMonStat(ally, 17);
         int guard = plan == 182 || plan == 197;
         if (target == 4 && PML_MoveIsDamaging(move)) {
-            int dmg = bb2_cascade_ai_calc_damage(sf, id, ids[i], move, 1, 0);
+            int dmg = bb2_ai_calc_damage(sf, id, ids[i], move, 1, 0);
             int benefit = !has_mold_breaker(atk) &&
                 (((move == 435 || move == 570) && ((ability == 78 && GetBattleMonStat(ally, 5) < 12) ||
                                                    (ability == 31 && GetBattleMonStat(ally, 3) < 12) ||
@@ -1642,7 +1642,7 @@ static int partner_score(BattleServerFlow *sf, BattleMon *atk, BattleMon *def, u
             score += delta;
         }
         if ((move == 182 || move == 197) && plan && PML_MoveGetParam(plan, 27) == 4 &&
-            bb2_cascade_ai_calc_damage(sf, ids[i], id, plan, 1, 0)) score += 4;
+            bb2_ai_calc_damage(sf, ids[i], id, plan, 1, 0)) score += 4;
         if (move == 366 && !BattleServerFlow_IsSideEffectSet(sf, pos & 1u, 4)) {
             int speed = BattleServerFlow_CalculationSpeed(sf, ally, 0);
             int foe = BattleServerFlow_CalculationSpeed(sf, def, 0);
@@ -1653,7 +1653,7 @@ static int partner_score(BattleServerFlow *sf, BattleMon *atk, BattleMon *def, u
             PML_MoveGetParam(plan, 27) == 0 && PML_MoveGetParam(plan, 4) >= 100 &&
             bai_moves_first((int)ServerEvent_GetMovePriority(sf, plan, ally) - (int)ServerEvent_GetMovePriority(sf, move, atk),
                             BattleServerFlow_CalculationSpeed(sf, ally, 1), BattleServerFlow_CalculationSpeed(sf, atk, 1), 0)) {
-            int dmg = bb2_cascade_ai_calc_damage(sf, ids[i], GetMonID(def), plan, 1, 0);
+            int dmg = bb2_ai_calc_damage(sf, ids[i], GetMonID(def), plan, 1, 0);
             uint8_t foes[6];
             if (surviving_hit(sf, ally, def, plan, dmg) >= (int)GetBattleMonStat(def, 13) &&
                 HandlerGetAlivePartyCount(sf, pos | 0x100, foes) > 1) score -= 3;
@@ -1686,7 +1686,7 @@ static int strategy_score(BattleServerFlow *sf, BattleMon *atk, BattleMon *def, 
     if (is_pivot_move(move)) {
         Bench bench = inspect_bench(sf, atk, def);
         int dmg = PML_MoveIsDamaging(move)
-            ? bb2_cascade_ai_calc_damage(sf, GetMonID(atk), GetMonID(def), move, 1, 0) : 0;
+            ? bb2_ai_calc_damage(sf, GetMonID(atk), GetMonID(def), move, 1, 0) : 0;
         int ko = surviving_hit(sf, atk, def, move, dmg) >= (int)GetBattleMonStat(def, 13);
         int regen = GetBattleMonStat(atk, 17) == 144 &&
                     GetBattleMonStat(atk, 13) * 3 <= GetBattleMonStat(atk, 14) * 2;
@@ -1707,7 +1707,7 @@ static int strategy_score(BattleServerFlow *sf, BattleMon *atk, BattleMon *def, 
 }
 
 /* Op 81 (0x51): AIIfTargetIsAlly — Basic AI guard against ability-absorbed & powder-immune moves */
-BOOL bb2_cascade_ai_op81_if_target_is_ally(VM *vm, void *work) {
+BOOL bb2_ai_op81_if_target_is_ally(VM *vm, void *work) {
     TrainerAIContext *ai = (TrainerAIContext *)work;
     s32 jumpOff = (s32)VM_Read32(vm);
     u32 atkSide = (u32)(ai->attackerPosition & 1u);

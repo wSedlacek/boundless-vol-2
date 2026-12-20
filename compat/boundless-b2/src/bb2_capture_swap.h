@@ -24,6 +24,9 @@ enum {
 /* Called at the start of EventBattleReturn_Main / EventBattleCall_Callback to clear state. */
 void bb2_capswap_reset(void);
 
+/* Records the victory BGM ID before a real post-capture evolution fades it out. */
+void bb2_capswap_note_win_bgm(uint16_t bgm_id);
+
 /* Called in EventBattleReturn when party is full during capture.
  * Returns true if there is an empty PC box slot and swap flow should take over
  * (caller should leave work->boxMessage = NULL to suppress premature PC transfer text). */

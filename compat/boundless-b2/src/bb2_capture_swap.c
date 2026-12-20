@@ -1,4 +1,5 @@
 #include "bb2_capture_swap.h"
+#include "bb2_jukebox.h"
 
 #include "types.h"
 #include "app/party_list/party_list.h"
@@ -6,6 +7,7 @@
 #include "app/pokemon_status/pokemon_status.h"
 #include "battle/battle_result.h"
 #include "constants/arc.h"
+#include "constants/sound.h"
 #include "constants/text_banks.h"
 #include "field/encounter/encounter.h"
 #include "field/encounter/encounter_event_wild_battle.h"
@@ -23,6 +25,7 @@
 #include "system/game/game_system.h"
 #include "system/save_data/save_data_box.h"
 #include "system/save_data/save_data_pokedex.h"
+#include "system/sound/sound_system.h"
 #include "system/ui/ui_word_set.h"
 
 #include <string.h>
@@ -66,6 +69,7 @@ typedef struct {
     u32 swappedPkm[BB2_PKM_PARAM_SIZE / 4u];
     u16 destBox;
     u16 boxMsgId;
+    u16 winBgm;
     bool fullPartyArmed;
     bool pending;
     bool isNewDex;
@@ -88,6 +92,14 @@ void bb2_capswap_reset(void)
 {
     memset(&sCapSwap, 0, sizeof(sCapSwap));
     sCapSwap.boxMsgId = 0xB1u;
+    sCapSwap.winBgm = (u16)SEQ_BGM_WIN1;
+}
+
+void bb2_capswap_note_win_bgm(uint16_t bgm_id)
+{
+    if (bgm_id != 0u && bgm_id != 0xFFFFu) {
+        sCapSwap.winBgm = bgm_id;
+    }
 }
 
 bool bb2_capswap_begin_full_party(void *game_data, uint16_t box_msg_id, int *out_box)
@@ -279,6 +291,10 @@ static GameEventReturnCode capswap_event_callback(GameEvent *event, u32 *state, 
     case 0:
         if (!sCapSwap.pending) {
             return GAMEEVENT_DONE;
+        }
+        if (bb2_jukebox_get_track() == 0u && !GFL_SoundBGMIsPlaying()) {
+            u16 bgm = (sCapSwap.winBgm != 0u && sCapSwap.winBgm != 0xFFFFu) ? sCapSwap.winBgm : (u16)SEQ_BGM_WIN1;
+            GFL_SoundBGMPlay(bgm, SND_CHANNEL_MASK_ALL);
         }
         launch_ov297(event, w, (PartyPkm *)sCapSwap.caughtPkm, boxes, BB2_PROMPT_ASK_SWAP);
         *state = 1;
