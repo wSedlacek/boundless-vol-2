@@ -20,6 +20,7 @@ extern int bb2_ai_is_sound_or_bulletproof_blocked(u32 moveId, u32 abil);
 #include "constants/arc.h"
 #include "constants/battle.h"
 #include "constants/moves.h"
+#include "constants/sound.h"
 #include "constants/text_banks.h"
 #include "gfl/archive/archive_arc_tool.h"
 #include "gfl/graphics/graphics_bmp.h"
@@ -1287,7 +1288,7 @@ uint16_t bb2_quick_throw_poll(void)
         return 0u;
     }
     uint16_t ball_id = sQtState.ball_id;
-    GFL_SoundSEPlay(0x0558u);
+    GFL_SoundSEPlay(SEQ_SE_DECIDE2);
     bb2_quick_throw_clear();
     return ball_id;
 }
