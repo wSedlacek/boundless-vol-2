@@ -152,4 +152,11 @@ uint32_t bai_multihit_scale_vs_disguise(uint32_t power_scale, uint32_t hit_count
 /* Basic AI immunity score floor after −20 penalty. */
 int32_t bai_apply_immunity_score_penalty(int32_t score, int blocked);
 
+/* Without Tag Strategy (0x80), scripts 0..2 skip ally targets completely.
+ * Penalize non-ally targets (including Self=7, Field=10, Side=11/12) so OV170
+ * rejects the un-scored ally slot while leaving true ally moves (1, 2) alone. */
+static inline int bai_unflagged_ally_penalize_target(uint32_t target) {
+    return target != 1u && target != 2u;
+}
+
 #endif

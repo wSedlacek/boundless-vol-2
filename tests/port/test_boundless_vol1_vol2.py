@@ -1,7 +1,9 @@
 """Host unit tests for Boundless Black 2 Vol. I + Vol. II base ROM integration."""
 import json
 import struct
+import subprocess
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -111,7 +113,21 @@ class BoundlessVol1Vol2Tests(unittest.TestCase):
         self.assertIn("100% Hidden Grotto respawn every 256 steps", p0006)
 
         p0007 = (ROOT / "compat/boundless-b2/patches/0007-battle-engine-ai-and-battle-info.patch").read_text()
+        self.assertIn("bb2_ai_op63_move_param_or_flag", p0007)
         self.assertIn("bb2_ai_op81_if_target_is_ally", p0007)
+        self.assertIn("bb2_ai_op104_grounded_terrain", p0007)
+        self.assertIn("bb2_client_is_unselectable_move", p0007)
+        self.assertIn("AIConditionalJump(vm, op, GetBattleMonStat(mon, BATTLEMON_ATTACK),", p0007)
+        for stale in (
+            "bb2_ai_op46_opp_outspeeds_and_kos",
+            "bb2_ai_op66_target_weak_dmg",
+            "bb2_ai_op68_sleep_turns_remain",
+            "bb2_ai_op89_all_opps_faster_or_tied",
+            "bb2_ai_op96_move_kos_check",
+            "bb2_ai_op100_no_opp_deals_third_hp",
+            "bb2_ai_op105_opp_kos_or_2hkos",
+        ):
+            self.assertNotIn(stale, p0007)
         self.assertIn("HandlerPickupSwitchOut", p0007)
         self.assertIn("HandlerHeavyMetalDef", p0007)
         self.assertIn("ABILITY_RUN_AWAY", p0007)
@@ -317,8 +333,8 @@ int main(void) {
         self.assertIn("{ BATTLE_EVENT_CALCULATION_DAMAGE, bb2_handler_fluffy },", btl_c)
 
         ai_c = (ROOT / "compat/boundless-b2/src/bb2_battle_ai.c").read_text()
-        self.assertIn("bb2_ai_calc_damage(sf, GetMonID(atk), GetMonID(def), moveId, TRUE, 0)", ai_c)
-        self.assertIn("if (sf == NULL || targetMon == NULL || atk == NULL)", ai_c)
+        self.assertIn("bb2_ai_calc_damage(sf, GetMonID(atk), GetMonID(def), m, 1, 0)", ai_c)
+        self.assertIn("if (sf == NULL || selfMon == NULL || enemyMon == NULL) return FALSE;", ai_c)
         self.assertIn("if (mainMod == NULL || mainMod->server == NULL)", ai_c)
 
         p0007 = (ROOT / "compat/boundless-b2/patches/0007-battle-engine-ai-and-battle-info.patch").read_text()
@@ -748,6 +764,108 @@ int main(void) {
                 if needle in text.lower():
                     hits.append(f"content: {rel}")
         self.assertEqual(hits, [], f"unexpected references in game/patch files: {hits}")
+
+    def test_3ds_ai_custom_opcodes_63_and_104(self) -> None:
+        """Op 63 and op 104 must consume their u32 VM operand, and 3DS AI parity fixes stay intact."""
+        ai_c = (ROOT / "compat/boundless-b2/src/bb2_battle_ai.c").read_text()
+        self.assertNotIn("819", ai_c, "3DS AI must check Heavy-Duty Boots (814), not Electric Seed (819)")
+        self.assertIn("if (moveId == MOVE_DREAM_EATER) return CheckCondition(def, CONDITION_SLEEP) ? 0x1000u : 0u;", ai_c)
+        self.assertIn("bai_balloon_blocks(moveParam.type, moveId,", ai_c)
+        self.assertIn("bai_multihit_scale_vs_disguise(", ai_c)
+        self.assertIn("bb2_client_is_unselectable_move(", ai_c)
+        op63_start = ai_c.index("BOOL bb2_ai_op63_move_param_or_flag(")
+        op63_src = ai_c[op63_start:ai_c.index("\n}", op63_start) + 2]
+        op104_start = ai_c.index("BOOL bb2_ai_op104_grounded_terrain(")
+        op104_src = ai_c[op104_start:ai_c.index("\n}", op104_start) + 2]
+        harness = f'''
+#include <assert.h>
+#include <stdint.h>
+#include <string.h>
+typedef uint8_t u8;
+typedef uint16_t u16;
+typedef uint32_t u32;
+typedef int32_t s32;
+typedef int BOOL;
+#define TRUE 1
+#define FALSE 0
+typedef enum {{
+    BB2_TERRAIN_NONE = 0,
+    BB2_TERRAIN_ELECTRIC = 1,
+    BB2_TERRAIN_GRASSY = 2,
+    BB2_TERRAIN_MISTY = 3,
+    BB2_TERRAIN_PSYCHIC = 4,
+}} Bb2TerrainKind;
+typedef struct {{ const u8 *pc; }} VM;
+typedef struct {{ int grounded; }} BattleMon;
+typedef struct {{ int dummy; }} BattleServerFlow;
+typedef struct {{
+    u16 moveId;
+    s32 result;
+    BattleServerFlow *serverFlow;
+    BattleMon *attacker;
+    BattleMon *defender;
+    BOOL commandReturn;
+}} TrainerAIContext;
+
+static Bb2TerrainKind cur_terrain = BB2_TERRAIN_NONE;
+static u32 VM_Read32(VM *vm) {{
+    u32 v;
+    memcpy(&v, vm->pc, 4);
+    vm->pc += 4;
+    return v;
+}}
+static s32 PML_MoveGetParam(u16 move, u32 param) {{
+    if (move == 116u && param == 27u) return 7;
+    if (move == 98u && param == 6u) return 1;
+    return -1;
+}}
+static BOOL getMoveFlag(u16 move, u32 flag) {{
+    return (move == 304u && flag == 8u) ? TRUE : FALSE;
+}}
+static Bb2TerrainKind bb2_terrain_get(void) {{ return cur_terrain; }}
+static unsigned active_item(BattleServerFlow *sf, BattleMon *mon) {{ (void)sf; (void)mon; return 0u; }}
+static int grounded_mon(BattleMon *mon, unsigned item) {{ (void)item; return mon->grounded; }}
+
+{op63_src}
+{op104_src}
+
+int main(void) {{
+    u32 args[4] = {{ 27u, 108u, 1u, 0u }};
+    VM vm = {{ (const u8 *)args }};
+    BattleServerFlow sf = {{ 0 }};
+    BattleMon atk = {{ 1 }}, def = {{ 0 }};
+    TrainerAIContext ai = {{ 116u, -1, &sf, &atk, &def, TRUE }};
+
+    /* op 63 with param < 100 reads PML_MoveGetParam and advances pc by 4 bytes. */
+    assert(bb2_ai_op63_move_param_or_flag(&vm, &ai) == TRUE);
+    assert(vm.pc == (const u8 *)&args[1]);
+    assert(ai.result == 7);
+
+    /* op 63 with param >= 100 reads getMoveFlag(move, param - 100) and advances pc by 4 bytes. */
+    ai.moveId = 304u;
+    assert(bb2_ai_op63_move_param_or_flag(&vm, &ai) == TRUE);
+    assert(vm.pc == (const u8 *)&args[2]);
+    assert(ai.result == 1);
+
+    /* op 104 returns terrain when queried battler is grounded, 0 when airborne, advancing pc by 4 bytes. */
+    cur_terrain = BB2_TERRAIN_PSYCHIC;
+    assert(bb2_ai_op104_grounded_terrain(&vm, &ai) == TRUE);
+    assert(vm.pc == (const u8 *)&args[3]);
+    assert(ai.result == BB2_TERRAIN_PSYCHIC);
+
+    assert(bb2_ai_op104_grounded_terrain(&vm, &ai) == TRUE);
+    assert(vm.pc == (const u8 *)&args[4]);
+    assert(ai.result == BB2_TERRAIN_NONE);
+    return 0;
+}}
+'''
+        with tempfile.TemporaryDirectory() as d:
+            bin_path = Path(d) / "op63_op104"
+            subprocess.run(
+                ["clang", "-std=c11", "-Wall", "-Wextra", "-Werror", "-x", "c", "-", "-o", str(bin_path)],
+                input=harness, text=True, check=True,
+            )
+            subprocess.run([str(bin_path)], check=True)
 
 
 if __name__ == "__main__":

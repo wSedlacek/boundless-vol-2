@@ -83,15 +83,7 @@ static void reset(void) {
 }
 
 static int danger(unsigned move) {
-    /* The host has wider pointers. These two VM fields are eight bytes apart. */
-    _Alignas(8) uint8_t storage[224]={0};
-    uint8_t* ai = storage+4;
-    *(void**)(ai+0xb4)=fixture_mons;
-    *(void**)(ai+0xbc)=&fixture_mons[1];
-    *(uint16_t*)(ai+2)=move;
-    decision=-1;
-    Hook_AI_Op105_OppKOsOr2HKOs(0,ai);
-    return decision;
+    return setup_danger(fixture_mons, &fixture_mons[1], move);
 }
 static int score(unsigned move) {
     int initial[4]={100};
@@ -212,7 +204,7 @@ int main(void) {
     assert(score(668) < 0);  /* Strength Sap fails at -6 Atk */
     reset();
     fixture_mons[0].move=420; fixture_mons[0].damage=120; /* Priority Ice Shard OHKO */
-    assert(danger(349));
+    assert(danger(349) && score(349) < 0);
     fixture_terrain=4; /* Psychic Terrain blocks priority on grounded user */
-    assert(!danger(349));
+    assert(!danger(349) && score(349) == 0);
 }

@@ -84,15 +84,9 @@ Installed as the Layer 1 `battle_ai` feature (`tools/nds/patch_features.py`).
 | `Hook_AI_RecordChoice` | `0x0217F836` | Observe a trainer's finalized slot and target for its AI partner |
 | `Hook_AI_GuessAbility` | `0x02181920` | Return real ability unless Gastro Acid–suppressed |
 | `Hook_AI_Op44_IfTypeEff` | opcode 44 | Type effectiveness jump (with temporary item event attach) |
-| `Hook_AI_Op46_OppOutspeedsAndKOs` | opcode 46 | Combined known attacks can KO before the user acts |
-| `Hook_AI_Op66_TargetWeakDmg` | opcode 66 | Target has no **known** move dealing ≥ 1/4 user max HP |
-| `Hook_AI_Op68_SleepTurnsRemain` | opcode 68 | User still asleep next turn |
-| `Hook_AI_Op81_IfTargetIsAlly` | opcode 81 | Ally check and Basic AI strategy scoring |
-| `Hook_AI_Op89_AllOppsFasterOrTied` | opcode 89 | Every active foe is ≥ user speed |
+| `Hook_AI_Op81_IfTargetIsAlly` | opcode 81 | Ally check, Basic AI strategy scoring, and setup-danger guard |
 | `Hook_AI_Op94_TargetAttackerCat` | opcode 94 | Classify target as Phys (1) / Spec (2) from **known** moves |
-| `Hook_AI_Op96_MoveKOsCheck` | opcode 96 | Selected AI move KOs defender (`atk → def`) |
-| `Hook_AI_Op100_NoOppDealsThirdHP` | opcode 100 | No active foe has a **known** move ≥ 1/3 user max HP |
-| `Hook_AI_Op105_OppKOsOr2HKOs` | opcode 105 | Foe can KO before a projected normal-priority follow-up |
+| `Hook_AI_Op117..119_Atk*SpA` | opcodes 117–119 | Fix vanilla `CompareOffensiveStats` (`Atk` vs `SpA`, not `pos` vs `SpA`) |
 
 ### Memory and lifetime
 

@@ -60,6 +60,12 @@ static void test_eligibility(void) {
     assert(bai_apply_immunity_score_penalty(15, 1) == 0);
     assert(bai_apply_immunity_score_penalty(30, 1) == 10);
     assert(bai_apply_immunity_score_penalty(30, 0) == 30);
+    assert(!bai_unflagged_ally_penalize_target(1)); /* UserOrAlly (Acupressure) */
+    assert(!bai_unflagged_ally_penalize_target(2)); /* Ally (Helping Hand) */
+    assert(bai_unflagged_ally_penalize_target(0));  /* Selected */
+    assert(bai_unflagged_ally_penalize_target(7));  /* Self (Focus Energy) */
+    assert(bai_unflagged_ally_penalize_target(10)); /* Field */
+    assert(bai_unflagged_ally_penalize_target(12)); /* UserSide */
 }
 
 static void test_pivots_and_switches(void) {

@@ -247,10 +247,43 @@ class BattleAIPolicyTests(unittest.TestCase):
             self.assertIn(claim, faq)
         self.assertNotIn('src/ai_overhaul.c', faq)
 
-    def test_sleep_duration_uses_packed_condition(self):
+    def test_compare_offensive_stats_uses_attack_and_sp_attack(self):
         source = (ROOT / 'nds/payload/battle_ai.c').read_text()
-        self.assertIn('B2_ConditionTurns(B2_GetConditionData(atk, 2))', source)
-        self.assertIn('B2_ConditionElapsed(atk, 2) + 1', source)
+        start = source.index('// ops 117-119')
+        end = source.index('/* OV167 IsFieldEffectActive', start)
+        block = source[start:end].replace('__attribute__((section(".ai_vm"), noinline))', '').replace('__attribute__((used, section(".ai_vm")))', '')
+        program = r'''
+#include <assert.h>
+#include <stdint.h>
+#include <string.h>
+static int32_t mon_atk, mon_spa, last_cmp, last_l, last_r, last_off;
+static int vm_idx;
+static uint32_t vm_args[2] = { 0u, 22u };
+#define B2_VM_Read32(vm) ((void)(vm), vm_args[vm_idx++])
+#define B2_AIGetTargetMonID(ai, side) ((void)(ai), (side))
+#define B2_AIGetPokeParam(ai, id) ((void)(ai), (void*)(uintptr_t)((id) + 1))
+#define B2_GetBattleMonStat(m, s) ((void)(m), ((s) == 8 ? mon_atk : (s) == 10 ? mon_spa : -1))
+#define B2_AIConditionalJump(vm, op, l, r, off) do { (void)(vm); last_cmp=(op); last_l=(l); last_r=(r); last_off=(off); } while (0)
+''' + block + r'''
+int main(void) {
+    _Alignas(8) uint8_t ai[0xD0];
+    memset(ai, 0, sizeof(ai));
+    *(uint32_t*)(ai + 0xC4) = 1u;
+    mon_atk = 130; mon_spa = 65;
+    vm_idx = 0; assert(Hook_AI_Op117_AtkLtSpA(0, ai) == 1u);
+    assert(last_cmp == 0 && last_l == 130 && last_r == 65 && last_off == 22);
+    vm_idx = 0; assert(Hook_AI_Op118_AtkGtSpA(0, ai) == 1u);
+    assert(last_cmp == 1 && last_l == 130 && last_r == 65 && last_off == 22);
+    vm_idx = 0; assert(Hook_AI_Op119_AtkEqSpA(0, ai) == 1u);
+    assert(last_cmp == 2 && last_l == 130 && last_r == 65 && last_off == 22);
+    return 0;
+}
+'''
+        with tempfile.TemporaryDirectory() as directory:
+            binary = Path(directory) / 'cmp_off'
+            subprocess.run(['clang', '-std=c11', '-Wall', '-Wextra', '-Werror', '-x', 'c', '-', '-o', str(binary)],
+                           input=program, text=True, check=True)
+            subprocess.run([str(binary)], check=True)
 
     def test_forecast_and_bench_share_hp_and_item_rules(self):
         source = (ROOT / 'nds/payload/battle_ai.c').read_text()
@@ -515,7 +548,7 @@ int main(void) {
         helpers = ('has_mold_breaker', 'calc_type_eff_vs_mon', 'converted_type', 'active_item',
                      'grounded_mon', 'entry_cost', 'inspect_bench', 'switch_loop', 'is_pivot_move',
                      'setup_speed', 'ai_opp_move_is_known', 'surviving_hit', 'residual',
-                     'Hook_AI_Op105_OppKOsOr2HKOs', 'Hook_AI_RecordChoice',
+                     'setup_danger', 'Hook_AI_RecordChoice',
                      'has_reserve', 'hazardous_side', 'roost_hit',
                      'recovery', 'can_finish', 'setup_score', 'partner_score', 'strategy_score')
         vm_helpers = set(re.findall(r'^static AI_VM \w+ (\w+)\(', source, re.M))
@@ -534,6 +567,12 @@ int main(void) {
         runtime = runtime.replace(getter, 'vm')
         self.assertNotIn('B2_BattleRand', runtime)
         self.assertNotIn('B2_BtlClient', runtime)
+        # Native a/1/6/9 calls opcodes 66/68/89/96/100/105 with vanilla signatures; never hijack them.
+        pf = (ROOT / 'tools/nds/patch_features.py').read_text()
+        for stale in ('Op46_', 'Op66_', 'Op68_', 'Op89_', 'Op96_', 'Op100_', 'Op105_'):
+            self.assertNotIn(stale, pf)
+        for fixed in ('Hook_AI_Op117_AtkLtSpA', 'Hook_AI_Op118_AtkGtSpA', 'Hook_AI_Op119_AtkEqSpA'):
+            self.assertIn(fixed, pf)
         with tempfile.TemporaryDirectory() as directory:
             binary = Path(directory) / 'strategy'
             subprocess.run(['clang', '-std=c11', '-Ishared', '-Inds/include', 'shared/battle_ai_policy.c',
@@ -567,11 +606,13 @@ int main(void) {
 #include <string.h>
 #include "battle_ai_policy.h"
 static int jumped;
+static uint32_t cond_flag9;
 #define B2_VM_Read32(vm) 0x10u
-#define B2_PML_MoveGetParam(m,p) ((p)==27 ? ((m)==270u ? 2u : 0u) : 0u)
+#define B2_PML_MoveGetParam(m,p) ((p)==27 ? ((m)==270u ? 2u : (m)==367u ? 1u : (m)==116u ? 7u : 0u) : 0u)
+#define B2_GetAdditionalConditionFlag(m,f) ((f)==9u ? cond_flag9 : 0u)
 #define B2_GetSideConditionCount(sf,s,e) 0u
 #define hazardous_side(sf,a,e,b) 0
-#define B2_PML_MoveIsDamaging(m) 1u
+#define B2_PML_MoveIsDamaging(m) ((m)==116u ? 0u : 1u)
 #define B2_PML_MoveGetType(m) 10u
 #define B2_GetBattleMonStat(m,s) 0
 #define converted_type(t,a) (t)
@@ -597,6 +638,7 @@ static int jumped;
 ''' + enums + '\n' + is_opp + '\n' + op81 + r'''
 static int32_t run_case(uint32_t ai_flags, uint8_t script_idx, uint8_t atk_pos, uint8_t def_pos, uint16_t move_id) {
     _Alignas(8) uint8_t ai[0xD0];
+    static uint8_t dummy_mon[8];
     memset(ai, 0, sizeof(ai));
     ai[1] = 2; /* slot 2 */
     *(uint16_t*)(ai + 2) = move_id;
@@ -606,6 +648,8 @@ static int32_t run_case(uint32_t ai_flags, uint8_t script_idx, uint8_t atk_pos, 
     ai[0x45] = script_idx;
     ai[0x94] = atk_pos;
     ai[0x95] = def_pos;
+    *(void**)(ai + 0xBC) = dummy_mon;
+    *(void**)(ai + 0xC0) = dummy_mon;
     jumped = -1;
     Hook_AI_Op81_IfTargetIsAlly(0, ai);
     return *(int32_t*)(ai + 4 + 2 * 4);
@@ -613,12 +657,20 @@ static int32_t run_case(uint32_t ai_flags, uint8_t script_idx, uint8_t atk_pos, 
 int main(void) {
     /* Unflagged trainer (0x07) evaluating ally with Aqua Jet (453): penalized below 100 so OV170 rejects ally. */
     assert(run_case(0x07u, 0, 2, 0, 453u) == 80 && jumped == 1);
-    /* Ally-only move (Helping Hand 270, target=2) is left untouched. */
+    /* Self-targeting move (Focus Energy 116, target=7) is also penalized on the un-scored ally slot. */
+    assert(run_case(0x07u, 0, 2, 0, 116u) == 80 && jumped == 1);
+    /* Ally-support moves (Helping Hand 270 target=2, Acupressure 367 target=1) are left untouched. */
     assert(run_case(0x07u, 0, 2, 0, 270u) == 100 && jumped == 1);
+    assert(run_case(0x07u, 0, 2, 0, 367u) == 100 && jumped == 1);
     /* Properly flagged multi/double trainer (0x87) delegates ally scoring to native script 7 (a/1/6/9[7]). */
     assert(run_case(0x87u, 0, 2, 0, 453u) == 100 && jumped == 1);
     /* Non-Basic script does not double-penalize. */
     assert(run_case(0x07u, 1, 2, 0, 453u) == 100 && jumped == 1);
+    /* Focus Energy vs foe: allowed when flag 9 is clear, penalized (-20) when already active. */
+    cond_flag9 = 0u;
+    assert(run_case(0x07u, 0, 1, 0, 116u) == 100 && jumped == 0);
+    cond_flag9 = 1u;
+    assert(run_case(0x07u, 0, 1, 0, 116u) == 80 && jumped == 0);
     return 0;
 }
 '''

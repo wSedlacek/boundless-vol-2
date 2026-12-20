@@ -30,21 +30,17 @@ u32 bb2_ai_calc_damage(BattleServerFlow *flow, u8 attackerId, u8 defenderId, u16
 BOOL bb2_ai_should_switch_if_choiced(BattleClient *client, BattleMon *mon, BattleMon *target);
 void bb2_ai_pick_best_mon_to_switch_into(BattleClient *client, u8 *list, u8 count, BattleMon *defender);
 
-/* Upgraded Battle AI VM Opcodes (ov170 sTrainerAICommands slots 44, 46, 66, 68, 81, 89, 94, 96, 100, 105) */
+/* Upgraded Battle AI VM Opcodes (ov170 sTrainerAICommands slots 44, 63, 81, 94, 104) */
 BOOL bb2_ai_op44_if_type_eff(VM *vm, void *work);
-BOOL bb2_ai_op46_opp_outspeeds_and_kos(VM *vm, void *work);
-BOOL bb2_ai_op66_target_weak_dmg(VM *vm, void *work);
-BOOL bb2_ai_op68_sleep_turns_remain(VM *vm, void *work);
+BOOL bb2_ai_op63_move_param_or_flag(VM *vm, void *work);
 BOOL bb2_ai_op81_if_target_is_ally(VM *vm, void *work);
-BOOL bb2_ai_op89_all_opps_faster_or_tied(VM *vm, void *work);
 BOOL bb2_ai_op94_target_attacker_cat(VM *vm, void *work);
-BOOL bb2_ai_op96_move_kos_check(VM *vm, void *work);
-BOOL bb2_ai_op100_no_opp_deals_third_hp(VM *vm, void *work);
-BOOL bb2_ai_op105_opp_kos_or_2hkos(VM *vm, void *work);
+BOOL bb2_ai_op104_grounded_terrain(VM *vm, void *work);
 
 /* Helpers exported by src/battle/client/client.c for bb2_battle_ai.c */
 BattleMainModule *bb2_client_get_main_module(BattleClient *client);
 BOOL bb2_client_check_mon_to_switch_with_se_move(BattleClient *client, BattleMon *target, s32 minEffectiveness);
+BOOL bb2_client_is_unselectable_move(BattleClient *client, BattleMon *mon, u16 moveId);
 
 #ifdef __cplusplus
 }
