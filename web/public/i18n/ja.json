@@ -1308,7 +1308,7 @@
   "636 National Dex Caught": "全国図鑑 636匹 捕獲済み",
   "64 in ROM": "ROM内に64件",
   "65 BP Grass-type": "威力65 くさタイプ",
-  "65 in ROM": "ROM内番号 65",
+  "65 in ROM": "ROM内に65件",
   "67 in ROM": "ROM内に67件",
   "69 in ROM": "ROM内に69件",
   "6×31 Perfect": "6×31 最高",
@@ -32603,5 +32603,9 @@
   "’s Special Defense by 50%, letting it take hits from": "のとくぼうが50%上がり、次からの攻撃を受けられます：",
   "’s Speed and boost SolarBeam and": "のすばやさを上げ、ソーラービームや次を強化：",
   "’s hazards and hits": "の設置技を解除し、次へ攻撃します：",
-  "“Hey there! I’m Nessa, the Water-type Gym Leader from Galar!” Find Nessa on the Humilau boardwalk (Map Pin E1). Her Pelipper sets rain for Golisopod and Water/Steel Blastoise. Beat her to earn Blastoisinite G and test your rain counters before Marlon.": "「やあ！あたしはガラルのみずタイプジムリーダー、ルリナ！」セイガイハの桟橋（マップピン E1）でルリナに会えます。ペリッパーが雨を降らせ、グソクムシャとみず・はがね型のカメックスを支援します。勝利してカメックスナイトGを入手し、シズイ戦前に雨対策を試しましょう。"
+  "“Hey there! I’m Nessa, the Water-type Gym Leader from Galar!” Find Nessa on the Humilau boardwalk (Map Pin E1). Her Pelipper sets rain for Golisopod and Water/Steel Blastoise. Beat her to earn Blastoisinite G and test your rain counters before Marlon.": "「やあ！あたしはガラルのみずタイプジムリーダー、ルリナ！」セイガイハの桟橋（マップピン E1）でルリナに会えます。ペリッパーが雨を降らせ、グソクムシャとみず・はがね型のカメックスを支援します。勝利してカメックスナイトGを入手し、シズイ戦前に雨対策を試しましょう。",
+  "61 in ROM": "ROM内に61件",
+  "Recommended Compatible TMs (61 Total in ROM)": "おすすめのわざマシン（ROM内で計61種類に対応）",
+  "Level-Up Moveset — Enamorus (25 Moves · ★ = New Move)": "ラブトロスのレベル技（全25種・★は新しい技）",
+  "The user bursts into song, emitting bubbles. Pokémon with a burn are healed by the touch of these bubbles.": "泡を吹きながら歌をうたって攻撃する。この泡に触れたポケモンのやけど状態は治る。"
 }
