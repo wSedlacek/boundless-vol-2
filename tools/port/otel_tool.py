@@ -880,6 +880,8 @@ def cmd_live(args: argparse.Namespace) -> int:
         _ws_send_text(sock, json.dumps({'type': 'sync_time', 'utcUnixSec': int(time.time())}))
         if args.trace_sample is not None:
             _ws_send_text(sock, json.dumps({'type': 'trace_sample', 'every': args.trace_sample}))
+        if args.verbose is not None:
+            _ws_send_text(sock, json.dumps({'type': 'verbose', 'enabled': bool(args.verbose)}))
         if args.profile_gpu:
             _ws_send_text(sock, json.dumps({'type': 'profile_gpu'}))
         print(f'Connected to ws://{host}:{port}/ws/otel (Ctrl+C to stop)', flush=True)
@@ -981,6 +983,10 @@ def build_parser() -> argparse.ArgumentParser:
     pl.add_argument('--save', help='Optionally append raw OTLP/JSON lines to file')
     pl.add_argument('--otlp-forward', help='Optionally forward live OTLP/JSON to OTLP/HTTP collector')
     pl.add_argument('--trace-sample', type=int, help='Set frame trace sampling cadence on 3DS')
+    pl.add_argument('--verbose', dest='verbose', action='store_true', default=None,
+                    help='Enable verbose OTel TRACE + per-frame input/position telemetry on 3DS')
+    pl.add_argument('--no-verbose', dest='verbose', action='store_false',
+                    help='Disable verbose OTel telemetry on 3DS')
     pl.add_argument('--profile-gpu', action='store_true', help='Request immediate GPU pass trace span')
     pl.set_defaults(func=cmd_live)
 

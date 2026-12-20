@@ -73,6 +73,10 @@ int main(void)
     assert(strcmp(msg, "overlay ov167 loaded") == 0);
     assert(NitroOtel_InferSeverity(sub, msg) == NITRO_OTEL_SEV_DEBUG);
 
+    NitroOtel_ParseSubsystem("[nitro] overlay ov338 loaded", sub, sizeof(sub), &msg);
+    assert(strcmp(sub, "nitro") == 0);
+    assert(NitroOtel_InferSeverity(sub, msg) == NITRO_OTEL_SEV_TRACE);
+
     NitroOtel_ParseSubsystem("CRASH: data abort at pc=00123456", sub, sizeof(sub), &msg);
     assert(strcmp(sub, "runtime") == 0);
     assert(NitroOtel_InferSeverity(sub, msg) == NITRO_OTEL_SEV_FATAL);
@@ -862,6 +866,25 @@ int main(void)
             ('compat/boundless-b2/src/bb2_livesync.c', '"game.work"'),
         ):
             self.assertIn(marker, (ROOT / rel).read_text())
+
+        # Zero-overhead default telemetry, verbose gating, HOME suspend safety, and SDAT front pinning
+        p0002 = (ROOT / 'patches/port/0002-nitro-platform-fs-os-options.patch').read_text()
+        self.assertIn('int NitroPort_OtelIsVerbose(void)', otel_3ds)
+        self.assertIn('void NitroPort_OtelSetVerbose(int enabled)', otel_3ds)
+        self.assertIn('void NitroPort_OtelSetSuspended(int suspended)', otel_3ds)
+        self.assertIn('sd_write_logs_batched(', otel_3ds)
+        self.assertIn('sd_write_spans_batched(', otel_3ds)
+        self.assertIn('sPosIdleFrames', otel_3ds)
+        self.assertIn('NitroPort_OtelSetSuspended(1)', p0008)
+        self.assertIn('NitroPort_OtelSetSuspended(0)', p0008)
+        self.assertIn('NitroPort_OtelIsVerbose()', p0008)
+        self.assertIn('NitroPort_OtelStopWriterThread()', p0008)
+        self.assertIn('(now - sPerfStart) < (u64)SYSCLOCK_ARM11 * 2ULL', p0008)
+        self.assertIn('reading = (diskReads != lastDiskReads) ? 1 : 0;', p0008)
+        self.assertIn('NitroPort_OtelIsVerbose()', p0014)
+        self.assertIn('NitroPort_OtelIsVerbose() && ++sProfFrames >= PROF_EVERY', p0009)
+        self.assertIn('NitroPort_OtelSetVerbose(', ls)
+        self.assertIn('sdatCappedEnd', p0002)
 
 
 if __name__ == '__main__':

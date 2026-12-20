@@ -513,6 +513,7 @@ typedef struct NitroOtelMetricsSnapshot {
 typedef struct NitroOtelConfig {
     uint32_t traceSampleEvery;   /* 0 = anomaly/event spans only, N = also sample full frame trace every N frames */
     uint8_t gpuProfileNext;      /* 1 = trigger detailed GPU pass breakdown span on next frame */
+    uint8_t verbose;             /* 0 = low-overhead default (INFO/DEBUG + anomalies), 1 = TRACE + per-frame input/position */
 } NitroOtelConfig;
 
 #define NITRO_OTEL_INPUT_SRC_PHYSICAL   0u
@@ -557,6 +558,7 @@ void NitroPort_OtelSetQuietCheck(NitroOtelQuietCheckFn quietFn);
 void NitroPort_OtelSetNotifyFn(NitroOtelNotifyFn notifyFn);
 void NitroPort_OtelStartWriterThread(void);
 void NitroPort_OtelStopWriterThread(void);
+void NitroPort_OtelSetSuspended(int suspended);
 void NitroPort_OtelFlush(void);
 void NitroPort_OtelEmergencyFlush(void);
 void NitroPort_OtelShutdown(void);
@@ -569,6 +571,8 @@ void NitroPort_OtelGetResource(NitroOtelResource *out);
 void NitroPort_OtelGetConfig(NitroOtelConfig *out);
 uint32_t NitroPort_OtelTraceSampleEvery(void);
 void NitroPort_OtelSetTraceSampleEvery(uint32_t every);
+int NitroPort_OtelIsVerbose(void);
+void NitroPort_OtelSetVerbose(int enabled);
 void NitroPort_OtelRequestGpuProfile(void);
 int NitroPort_OtelConsumeGpuProfileRequest(void);
 

@@ -1,8 +1,8 @@
 diff --git a/port/nitro/include/nitro_port.h b/port/nitro/include/nitro_port.h
-index dbb6bb6..c47790a 100644
+index 2a7c1aa..e3f8363 100644
 --- a/port/nitro/include/nitro_port.h
 +++ b/port/nitro/include/nitro_port.h
-@@ -213,6 +213,7 @@ int NitroPort_DmaHBlankArmed(void);
+@@ -219,6 +219,7 @@ int NitroPort_DmaHBlankArmed(void);
  #define NITRO_LINE_REGS 0x70
  typedef struct NitroLineRegs {
      int active;
@@ -10,7 +10,7 @@ index dbb6bb6..c47790a 100644
      u32 serial;   /* counts the frames gone through (that the renderer's signature has) */
      u8 regs[2][NITRO_PORT_SCREEN_H][NITRO_LINE_REGS];
  } NitroLineRegs;
-@@ -397,6 +398,10 @@ void NitroPort_SetSavePath(const char *path);
+@@ -403,6 +404,10 @@ void NitroPort_SetSavePath(const char *path);
   * sleep and closing (a write under way finishes it itself). And how many
   * writes into the file there have been. Any thread. */
  void NitroPort_CardFlush(void);
@@ -1715,7 +1715,7 @@ index f33c481..e63390b 100644
 +    return sSavePath;
 +}
 diff --git a/port/nitro/src/port_fs.c b/port/nitro/src/port_fs.c
-index 86660b9..f892219 100644
+index 86660b9..f1e18d3 100644
 --- a/port/nitro/src/port_fs.c
 +++ b/port/nitro/src/port_fs.c
 @@ -10,6 +10,9 @@
@@ -1900,18 +1900,21 @@ index 86660b9..f892219 100644
  static BOOL res_add(uint32_t id, uint32_t start, uint32_t size, uint64_t budget, uint64_t left)
  {
      unsigned char *data;
-@@ -731,15 +819,20 @@ static BOOL res_add(uint32_t id, uint32_t start, uint32_t size, uint64_t budget,
+@@ -731,15 +819,22 @@ static BOOL res_add(uint32_t id, uint32_t start, uint32_t size, uint64_t budget,
  
  /* (the sound archive: the end of its sequences', sequence archives' and
   * banks' files, from its INFO and FAT blocks; 0 if it can't tell) */
 -static uint32_t sdat_front(uint32_t id, uint32_t total)
-+static uint32_t sdat_front(uint32_t id, uint32_t total, uint32_t *hdrEndOut)
++static uint32_t sdat_front(uint32_t id, uint32_t total, uint32_t *hdrEndOut,
++                           uint32_t maxFront, uint32_t *cappedEndOut)
  {
      unsigned char h[48], *info = NULL, *fat = NULL;
-     uint32_t infoAt, infoLen, fatAt, fatLen, n, end = 0, t;
+-    uint32_t infoAt, infoLen, fatAt, fatLen, n, end = 0, t;
++    uint32_t infoAt, infoLen, fatAt, fatLen, n, end = 0, cappedEnd = 0, t;
      PakResult r;
  
 +    if (hdrEndOut) *hdrEndOut = 0;
++    if (cappedEndOut) *cappedEndOut = 0;
      if (pak_read(sPak, id, 0, h, sizeof(h)) != PAK_OK || memcmp(h, "SDAT", 4) != 0) return 0;
      infoAt = rd32(h + 24); infoLen = rd32(h + 28); fatAt = rd32(h + 32); fatLen = rd32(h + 36);
      if (infoLen < 64 || fatLen < 12 || infoAt + infoLen > total || fatAt + fatLen > total) return 0;
@@ -1922,7 +1925,22 @@ index 86660b9..f892219 100644
      info = (unsigned char *)malloc(infoLen);
      fat = (unsigned char *)malloc(fatLen);
      if (info == NULL || fat == NULL) goto done;
-@@ -789,8 +882,15 @@ done:
+@@ -761,12 +856,14 @@ static uint32_t sdat_front(uint32_t id, uint32_t total)
+             if (file < n) {
+                 uint32_t e = rd32(fat + 12 + file * 16) + rd32(fat + 16 + file * 16);
+                 if (e > end && e <= total) end = e;
++                if (maxFront > 0 && e > cappedEnd && e <= maxFront && e <= total) cappedEnd = e;
+             }
+         }
+     }
+ done:
+     free(info);
+     free(fat);
++    if (cappedEndOut) *cappedEndOut = cappedEnd;
+     return end;
+ }
+ 
+@@ -789,8 +886,15 @@ done:
  #define WARM_LONG 0x80000000u
  #define WARM_VALUE 0x7FFFFFFFu
  #define WARM_NEW_MAX 1024u
@@ -1939,7 +1957,7 @@ index 86660b9..f892219 100644
  typedef struct {
      uint32_t id, blk, len;
      uint32_t value;   /* (us a block it cost from the card) */
-@@ -847,28 +947,49 @@ static uint32_t warm_tag(void)
+@@ -847,28 +951,49 @@ static uint32_t warm_tag(void)
  /* (res_plan, under the pack's lock) */
  static void warm_load(void)
  {
@@ -2002,7 +2020,7 @@ index 86660b9..f892219 100644
              if (pak_find(sPak, rd32(e), &size) != PAK_OK || (uint64_t)rd32(e + 4) * WARM_BLOCK >= size) continue;
              len = size - rd32(e + 4) * WARM_BLOCK;
              if (len > WARM_BLOCK) len = WARM_BLOCK;
-@@ -901,7 +1022,6 @@ static void warm_load(void)
+@@ -901,7 +1026,6 @@ static void warm_load(void)
      } else {
          NitroPort_Log("[pak] read log: another pack's or version's, started again");
      }
@@ -2010,7 +2028,7 @@ index 86660b9..f892219 100644
  }
  
  /* (under the pack's lock) Piece w and those next to it in the file, up to
-@@ -933,10 +1053,17 @@ static void warm_fill_run(Warm *w)
+@@ -933,10 +1057,17 @@ static void warm_fill_run(Warm *w)
      sWarmRuns++;
  }
  
@@ -2031,7 +2049,7 @@ index 86660b9..f892219 100644
      while (sWarmFill < sWarmCount && (sWarm[sWarmFill].data == NULL || sWarm[sWarmFill].ready)) sWarmFill++;
      if (sWarmFill >= sWarmCount) {
          static int told;
-@@ -944,9 +1071,56 @@ static BOOL warm_fill(void)
+@@ -944,9 +1075,56 @@ static BOOL warm_fill(void)
              told = 1;
              NitroPort_Log("[pak] read log: its pieces in memory, in %lu reads", (unsigned long)sWarmRuns);
          }
@@ -2089,7 +2107,7 @@ index 86660b9..f892219 100644
      return TRUE;
  }
  
-@@ -1062,7 +1236,6 @@ static int warm_by_use(const void *a, const void *b)
+@@ -1062,7 +1240,6 @@ static int warm_by_use(const void *a, const void *b)
  void NitroPort_PakWarmSave(void)
  {
      static WarmKey all[WARM_MAX + WARM_NEW_MAX];
@@ -2097,7 +2115,7 @@ index 86660b9..f892219 100644
      uint32_t n = 0, i, fresh = 0, total;
      FILE *f;
  
-@@ -1097,72 +1270,102 @@ void NitroPort_PakWarmSave(void)
+@@ -1097,73 +1274,90 @@ void NitroPort_PakWarmSave(void)
      }
      if (n > WARM_MAX) n = WARM_MAX;
      qsort(all, n, sizeof(all[0]), warm_by_use);
@@ -2155,15 +2173,15 @@ index 86660b9..f892219 100644
 +                          (unsigned long)n, (unsigned long)total, (unsigned long)fresh,
 +                          (unsigned long)NitroPort_PakWarmHits);
 +            return;
-         }
--        fwrite(e, 1, sizeof(e), f);
--        fresh += warm_find(all[i].id, all[i].blk) < 0;
++        }
 +#endif
 +        f = fopen(sWarmPathBuf, "wb");
 +        if (f == NULL) {
 +            NitroPort_Log("[pak] read log: can't write it");
 +            return;
-+        }
+         }
+-        fwrite(e, 1, sizeof(e), f);
+-        fresh += warm_find(all[i].id, all[i].blk) < 0;
 +        fwrite(raw, 1, rawLen, f);
 +        fclose(f);
      }
@@ -2190,12 +2208,12 @@ index 86660b9..f892219 100644
 -    /* (first the big NARCs' tables and the sound archive's front, then the
 -     * small files: the fill goes in this order) */
 +    /* Priority order (real New 3DS [pakmiss] telemetry):
-+     * 1. Sound archive header/front (280 ms boot & battle miss if late)
-+     * 2. BW2's hottest small NARCs (<1 MB, ~700 ms total misses)
-+     * 3. Whole big resident archives (res_big)
-+     * 4. Large NARC FATB/BTNF header tables
++     * 1. Sound archive header/front (2.8 MB SEQ/BANK cluster prevents route/BGM misses)
++     * 2. Whole big resident archives (res_big, when heap permits)
++     * 3. Large NARC FATB/BTNF header tables (~250 KB total, eliminates header seeks)
++     * 4. BW2's hottest small NARCs (<1 MB, ~700 ms total misses)
 +     * 5. Remaining small files up to limit */
-+    uint32_t sdatId = 0xFFFFFFFFu, sdatEnd = 0, sdatHdrEnd = 0;
++    uint32_t sdatId = 0xFFFFFFFFu, sdatEnd = 0, sdatHdrEnd = 0, sdatCappedEnd = 0;
      for (i = 0; i < sPathCount; i++) {
          uint32_t size = 0;
 -        unsigned char h[24];
@@ -2207,19 +2225,7 @@ index 86660b9..f892219 100644
 -            uint32_t end = sdat_front(sPaths[i].id, size);
 -            if (end) { res_add(sPaths[i].id, 0, end, budget, RES_HEAP_LEFT); sdat = end; }
 -            continue;
-+        if (len > 5 && strcmp(sPaths[i].path + len - 5, ".sdat") == 0 &&
-+            pak_find(sPak, sPaths[i].id, &size) == PAK_OK) {
-+            sdatEnd = sdat_front(sPaths[i].id, size, &sdatHdrEnd);
-+            sdatId = sPaths[i].id;
-+            if (sdatEnd && res_add(sdatId, 0, sdatEnd, budget, RES_HEAP_LEFT)) {
-+                sdat = sdatEnd;
-+            } else if (sdatHdrEnd && res_add(sdatId, 0, sdatHdrEnd, budget, RES_HEAP_LEFT)) {
-+                /* Large modded SDAT (e.g. OST V24 > budget): still pin the full
-+                 * SDAT header + SYMB + INFO + FAT (~400 KB) so lookups never hit SD. */
-+                sdat = sdatHdrEnd;
-+            }
-+            break;
-         }
+-        }
 -        if (pak_read(sPak, sPaths[i].id, 0, h, sizeof(h)) == PAK_OK && memcmp(h, "NARC", 4) == 0 &&
 -            memcmp(h + 16, "BTAF", 4) == 0) {
 -            uint32_t fntAt = 16 + rd32(h + 20);
@@ -2228,42 +2234,33 @@ index 86660b9..f892219 100644
 -                memcmp(f, "BTNF", 4) == 0) {
 -                uint32_t end = fntAt + rd32(f + 4) + 8;   /* (to the file images' header) */
 -                if (end <= size) { res_add(sPaths[i].id, 0, end, budget, RES_HEAP_LEFT); narcs++; }
-+    }
-+    /* BW2's hottest small NARCs (<1 MB, from real New 3DS [pakmiss] telemetry) */
-+    {
-+        static const char *const hot[] = {
-+            "a/0/1/6", "a/0/2/6", "a/0/7/7", "a/0/7/4", "a/0/2/3", "a/0/5/6",
-+            "a/1/2/6", "a/0/7/5", "a/0/7/2", "a/0/6/0", "a/0/6/8", "a/1/3/0",
-+            "a/0/2/5", "a/0/8/7", "a/2/8/7", "a/3/0/2"
-+        };
-+        uint32_t h;
-+        for (h = 0; h < sizeof(hot) / sizeof(hot[0]); h++) {
-+            for (i = 0; i < sPathCount; i++) {
-+                uint32_t size = 0;
-+                if (strcmp(sPaths[i].path, hot[h]) != 0) continue;
-+                if (pak_find(sPak, sPaths[i].id, &size) == PAK_OK && size <= limit &&
-+                    res_add(sPaths[i].id, 0, size, budget, RES_HEAP_LEFT)) smalls++;
-+                break;
++        if (len > 5 && strcmp(sPaths[i].path + len - 5, ".sdat") == 0 &&
++            pak_find(sPak, sPaths[i].id, &size) == PAK_OK) {
++            sdatEnd = sdat_front(sPaths[i].id, size, &sdatHdrEnd, 4u * 1024u * 1024u, &sdatCappedEnd);
++            sdatId = sPaths[i].id;
++            if (sdatEnd && res_add(sdatId, 0, sdatEnd, budget, RES_HEAP_LEFT)) {
++                sdat = sdatEnd;
++            } else if (sdatCappedEnd > sdatHdrEnd &&
++                       res_add(sdatId, 0, sdatCappedEnd, budget, RES_HEAP_LEFT)) {
++                /* Large modded SDAT (e.g. OST patch with outlier sequences past STRMs):
++                 * pin the contiguous front cluster (header + SYMB + INFO + FAT +
++                 * vanilla SEQ/BANK/small SWARs, ~2.8 MB) so route BGM changes never hit SD. */
++                sdat = sdatCappedEnd;
++            } else if (sdatHdrEnd && res_add(sdatId, 0, sdatHdrEnd, budget, RES_HEAP_LEFT)) {
++                /* Tight heap fallback: still pin SDAT header + SYMB + INFO + FAT (~340 KB). */
++                sdat = sdatHdrEnd;
              }
++            break;
          }
      }
-@@ -1176,19 +1379,24 @@ static void res_plan(void)
+     for (i = 0; i < sPathCount; i++) {
+@@ -1176,11 +1370,34 @@ static void res_plan(void)
          NitroPort_Log("[pak] resident whole: %s, %lu KB%s", sPaths[i].path, (unsigned long)(size / 1024u),
                        took ? "" : ": no room");
      }
 -    /* (the mid-size files the replayed map changes read from the card most,
 -     * 2026-11-29, then the small files: up to 128 KB, then the rest up to
 -     * the limit) */
--    {
--        static const char *const hot[] = { "a/0/7/4", "a/0/2/3", "a/0/5/6", "a/0/6/8", "a/1/2/6", "a/0/6/0" };
--        uint32_t h;
--        for (h = 0; h < sizeof(hot) / sizeof(hot[0]); h++) {
--            for (i = 0; i < sPathCount; i++) {
--                uint32_t size = 0;
--                if (strcmp(sPaths[i].path, hot[h]) != 0) continue;
--                if (pak_find(sPak, sPaths[i].id, &size) == PAK_OK && size <= limit &&
--                    res_add(sPaths[i].id, 0, size, budget, RES_HEAP_LEFT)) smalls++;
--                break;
 +    for (i = 0; i < sPathCount; i++) {
 +        uint32_t size = 0;
 +        unsigned char h[24];
@@ -2281,11 +2278,22 @@ index 86660b9..f892219 100644
 +            if (fntAt + 8 <= size && pak_read(sPak, sPaths[i].id, fntAt, f, sizeof(f)) == PAK_OK &&
 +                memcmp(f, "BTNF", 4) == 0) {
 +                uint32_t end = fntAt + rd32(f + 4) + 8;   /* (to the file images' header) */
-+                if (end <= size) { res_add(sPaths[i].id, 0, end, budget, RES_HEAP_LEFT); narcs++; }
-             }
-         }
-     }
-@@ -1214,18 +1422,19 @@ static void res_plan(void)
++                if (end <= size && res_add(sPaths[i].id, 0, end, budget, RES_HEAP_LEFT)) narcs++;
++            }
++        }
++    }
++    /* BW2's hottest small NARCs (<1 MB, from real New 3DS [pakmiss] telemetry) */
+     {
+-        static const char *const hot[] = { "a/0/7/4", "a/0/2/3", "a/0/5/6", "a/0/6/8", "a/1/2/6", "a/0/6/0" };
++        static const char *const hot[] = {
++            "a/0/1/6", "a/0/2/6", "a/0/7/7", "a/0/7/4", "a/0/2/3", "a/0/5/6",
++            "a/1/2/6", "a/0/7/5", "a/0/7/2", "a/0/6/0", "a/0/6/8", "a/1/3/0",
++            "a/0/2/5", "a/0/8/7", "a/2/8/7", "a/3/0/2"
++        };
+         uint32_t h;
+         for (h = 0; h < sizeof(hot) / sizeof(hot[0]); h++) {
+             for (i = 0; i < sPathCount; i++) {
+@@ -1214,18 +1431,19 @@ static void res_plan(void)
      if (sResCount || sWarmCount) NitroPort_PakResidentStart();
  }
  
@@ -2310,7 +2318,7 @@ index 86660b9..f892219 100644
          if (v != NULL && atoi(v) == 0) return;
      }
      NitroPort_PakLock();
-@@ -1239,7 +1448,7 @@ static void res_extend(void)
+@@ -1239,7 +1457,7 @@ static void res_extend(void)
              for (k = 0; k < sResCount && sRes[k].id != sPaths[i].id; k++) {
              }
              if (k < sResCount && sRes[k].size >= size) break;
@@ -2319,7 +2327,7 @@ index 86660b9..f892219 100644
              if (k < sResCount) {
                  unsigned char *data = (unsigned char *)malloc(size);
                  if (data == NULL) break;
-@@ -1250,7 +1459,7 @@ static void res_extend(void)
+@@ -1250,7 +1468,7 @@ static void res_extend(void)
                  sRes[k].loaded = 0;
                  if (sResFill > k) sResFill = k;
                  added++;
@@ -2328,7 +2336,7 @@ index 86660b9..f892219 100644
                  added++;
              }
              break;
-@@ -1268,36 +1477,71 @@ static void res_extend(void)
+@@ -1268,36 +1486,71 @@ static void res_extend(void)
  }
  
  /* One piece (64 KB) of the resident set, in the planned order; FALSE once
@@ -2418,7 +2426,7 @@ index 86660b9..f892219 100644
  }
  
  /* (the game's thread) A read inside a resident part that's filled: copied. */
-@@ -1369,13 +1613,21 @@ void NitroPort_PakDiskStats(uint32_t *reads, uint64_t *bytes)
+@@ -1369,13 +1622,21 @@ void NitroPort_PakDiskStats(uint32_t *reads, uint64_t *bytes)
  
  void NitroPort_PakCacheBlocks(uint32_t blocks)
  {
@@ -2444,7 +2452,7 @@ index 86660b9..f892219 100644
      NULL,
  };
  
-@@ -1385,7 +1637,11 @@ uint32_t NitroPort_PakWarmField(void)
+@@ -1385,7 +1646,11 @@ uint32_t NitroPort_PakWarmField(void)
      uint64_t total = 0;
      size_t i, j;
  
@@ -2457,7 +2465,7 @@ index 86660b9..f892219 100644
      for (i = 0; i < sizeof(sFieldWarm) / sizeof(sFieldWarm[0]); ++i) {
          if (sFieldWarm[i] == NULL) continue;
          for (j = 0; j < sPathCount; ++j) {
-@@ -1428,9 +1684,11 @@ static int sLogReads;
+@@ -1428,9 +1693,11 @@ static int sLogReads;
  #define MISS_SLOTS 128
  static struct { u32 id, reads, card; u64 nanos, bytes; } sMiss[MISS_SLOTS];
  static u32 sMissCount;
@@ -2469,7 +2477,7 @@ index 86660b9..f892219 100644
      for (i = 0; i < sMissCount && sMiss[i].id != id; i++) {
      }
      if (i == sMissCount) {
-@@ -1444,6 +1702,10 @@ static void miss_note(u32 id, u32 card, u64 nanos, u32 bytes)
+@@ -1444,6 +1711,10 @@ static void miss_note(u32 id, u32 card, u64 nanos, u32 bytes)
      sMiss[i].nanos += nanos;
      sMiss[i].bytes += bytes;
  }
@@ -2480,7 +2488,7 @@ index 86660b9..f892219 100644
  void NitroPort_PakMissLog(void)
  {
      keep_linger();   /* (once a second: the field reads no files for minutes) */
-@@ -1454,22 +1716,42 @@ void NitroPort_PakMissLog(void)
+@@ -1454,22 +1725,42 @@ void NitroPort_PakMissLog(void)
          sMissCount = 0;
          return;
      }
@@ -2538,7 +2546,7 @@ index 86660b9..f892219 100644
      sMissCount = 0;
  }
  
-@@ -1495,12 +1777,24 @@ FSResult NitroPort_PakArchiveProc(FSFile *file, FSCommandType command)
+@@ -1495,12 +1786,24 @@ FSResult NitroPort_PakArchiveProc(FSFile *file, FSCommandType command)
                            (int)file->arg.findPath.isDirectory, file->arg.findPath.result);
              return FS_RESULT_FAILURE;
          }
@@ -2569,7 +2577,7 @@ index 86660b9..f892219 100644
              }
          }
          NitroPort_Log("[pak] findpath '%s' -> MISSING", file->arg.findPath.path);
-@@ -1511,7 +1805,6 @@ FSResult NitroPort_PakArchiveProc(FSFile *file, FSCommandType command)
+@@ -1511,7 +1814,6 @@ FSResult NitroPort_PakArchiveProc(FSFile *file, FSCommandType command)
              NitroPort_Log("[pak] openfast id %lu failed", (unsigned long)file->arg.openFileFast.file_id);
              return FS_RESULT_FAILURE;
          }
@@ -2577,7 +2585,7 @@ index 86660b9..f892219 100644
          /* The archive hook runs before the SDK makes prop point at body
           * (FSi_ROMFAT_OpenFileFast does that when the command succeeds), so
           * the file's range is filled in where the SDK reads it. */
-@@ -1532,44 +1825,45 @@ FSResult NitroPort_PakArchiveProc(FSFile *file, FSCommandType command)
+@@ -1532,44 +1834,45 @@ FSResult NitroPort_PakArchiveProc(FSFile *file, FSCommandType command)
          }
          NitroPort_PakNoteRead(sKeep.data != NULL && file->body.file.fileId == sKeep.id && position >= sKeep.start &&
                                position - sKeep.start < sKeep.size);
@@ -2646,7 +2654,7 @@ index 86660b9..f892219 100644
              NitroPort_PakReadDone(file->body.file.fileId, position + length,
                                    (uint32_t)(file->body.file.bottom - file->body.file.top));
          }
-@@ -1585,10 +1879,19 @@ FSResult NitroPort_PakArchiveProc(FSFile *file, FSCommandType command)
+@@ -1585,10 +1888,19 @@ FSResult NitroPort_PakArchiveProc(FSFile *file, FSCommandType command)
              return FS_RESULT_FAILURE;
          file->body.file.position = (s32)(position + length);
          /* The DS card takes its time: about 2 MB/s (16 bus cycles a byte)
@@ -4169,7 +4177,7 @@ index c01b24a..80a7434 100644
          break;
      case PM_REQ_SET_AMP:
 diff --git a/port/nitro/src/port_sound_chip.c b/port/nitro/src/port_sound_chip.c
-index aad0502..57f27e4 100644
+index f028c00..f7f3f72 100644
 --- a/port/nitro/src/port_sound_chip.c
 +++ b/port/nitro/src/port_sound_chip.c
 @@ -82,25 +82,45 @@ static const uint16_t sStep[89] = {
@@ -4658,7 +4666,7 @@ index aad0502..57f27e4 100644
      }
  }
  
-@@ -1008,8 +1168,19 @@ void NitroSound_Mix(NitroSoundChip *chip, int16_t *stereo, size_t frames)
+@@ -1011,8 +1171,19 @@ void NitroSound_Mix(NitroSoundChip *chip, int16_t *stereo, size_t frames)
      {
          /* Channel by channel, a block of frames at a time. */
          enum { BLOCK = 128 };
@@ -4678,7 +4686,7 @@ index aad0502..57f27e4 100644
          for (at = 0; at < frames; at += BLOCK) {
              int32_t mixL[BLOCK], mixR[BLOCK], ch1L[BLOCK], ch1R[BLOCK], ch3L[BLOCK], ch3R[BLOCK];
              int32_t value0[BLOCK], value2[BLOCK];   /* channels 0 and 2, for captures */
-@@ -1017,10 +1188,14 @@ void NitroSound_Mix(NitroSoundChip *chip, int16_t *stereo, size_t frames)
+@@ -1020,10 +1191,14 @@ void NitroSound_Mix(NitroSoundChip *chip, int16_t *stereo, size_t frames)
  
              memset(mixL, 0, n * sizeof(int32_t));
              memset(mixR, 0, n * sizeof(int32_t));
@@ -4697,7 +4705,7 @@ index aad0502..57f27e4 100644
              if (capturing) {
                  memset(value0, 0, n * sizeof(int32_t));
                  memset(value2, 0, n * sizeof(int32_t));
-@@ -1029,12 +1204,29 @@ void NitroSound_Mix(NitroSoundChip *chip, int16_t *stereo, size_t frames)
+@@ -1032,12 +1207,29 @@ void NitroSound_Mix(NitroSoundChip *chip, int16_t *stereo, size_t frames)
                  Channel *c = &channels[k];
  
                  if (!c->v->running || c->dependent) continue;
@@ -4729,7 +4737,7 @@ index aad0502..57f27e4 100644
              for (i = 0; i < n; ++i) {
                  int32_t outputL = 0, outputR = 0;
  
-@@ -1055,26 +1247,31 @@ void NitroSound_Mix(NitroSoundChip *chip, int16_t *stereo, size_t frames)
+@@ -1058,26 +1250,31 @@ void NitroSound_Mix(NitroSoundChip *chip, int16_t *stereo, size_t frames)
                          }
                      }
                  }
