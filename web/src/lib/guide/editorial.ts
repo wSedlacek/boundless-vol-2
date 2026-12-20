@@ -21,11 +21,17 @@ import {
   toggleEditorialPlaybookPlan,
   upgradeBossSpreadV2,
 } from './editorial-bosses';
-import { jumpToChapterBossAnchor, upgradeChapterPlateV2 } from './editorial-chapters';
-import { refreshMiniBossPlatesV2, syncMiniBossStarterV2, upgradeWalkthroughExtrasV2 } from './editorial-extras';
+import { jumpToChapterBossAnchor, syncChapterTransitRailsV2, upgradeChapterPlateV2 } from './editorial-chapters';
+import {
+  refreshMiniBossPlatesV2,
+  syncChecklistProgressV2,
+  syncMiniBossStarterV2,
+  upgradeWalkthroughExtrasV2,
+} from './editorial-extras';
 import { upgradeLegendarySpreadsV2 } from './editorial-legendaries';
 import { syncRivalStarterV2, upgradeRivalSpreadV2 } from './editorial-rivals';
 import { syncRouteFolioProgressV2, upgradeRouteFolioV2 } from './editorial-routes';
+import { countTrackerCompletion } from './tracker';
 import { scoutBossTeamSync } from './services';
 import type { BossScoutingReport } from './services';
 
@@ -567,19 +573,22 @@ export function upgradeBossDoublePageSpread(spread: HTMLElement, ctx?: Editorial
   return true;
 }
 
+export { syncChapterTransitRailsV2, syncChecklistProgressV2 };
+
 export function refreshRouteHeaderProgress(root: GuideDomScope): void {
-  collectMatching<HTMLElement>(root, '.route-spread').forEach((spread) => {
+  const spreads = new Set<HTMLElement>(collectMatching<HTMLElement>(root, '.route-spread'));
+  if (isElement(root)) {
+    const enclosing = root.closest<HTMLElement>('.route-spread');
+    if (enclosing) {
+      spreads.add(enclosing);
+    }
+  }
+  spreads.forEach((spread) => {
     if (spread.dataset['edV2Route'] === '1') {
       syncRouteFolioProgressV2(spread);
+      return;
     }
-    const checkboxes = spread.querySelectorAll<HTMLInputElement>('input.trk-cb[data-trk]');
-    const total = checkboxes.length;
-    let done = 0;
-    checkboxes.forEach((cb) => {
-      if (cb.checked) {
-        done += 1;
-      }
-    });
+    const { done, total } = countTrackerCompletion(spread);
     const badge = spread.querySelector<HTMLElement>(
       ':scope > .rs-main-sec > .rs-hdr [data-ed-route-prog], :scope > .rs-hdr [data-ed-route-prog]',
     );

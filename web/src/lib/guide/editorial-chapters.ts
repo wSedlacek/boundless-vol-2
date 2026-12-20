@@ -1,5 +1,6 @@
 import { isElement, isHtmlElement, isHtmlInputElement } from '../dom-guards';
 import { getArtWrapPolygon } from '../editorial-art-contours';
+import { countTrackerCompletion, isTrackerKeyDone, isTrackerStoreEmpty } from './tracker';
 
 export interface ChapterTransitStop {
   readonly href: string;
@@ -793,7 +794,19 @@ function ensureLiveTransitTrackListeners(doc: Document): void {
  */
 export function syncChapterTransitRailsV2(root: ParentNode = document): void {
   const doc = 'getElementById' in root ? (root as Document) : root.ownerDocument || document;
-  const rails = root.querySelectorAll<HTMLElement>('[data-v2-transit-rail]');
+  const rails = new Set<HTMLElement>(root.querySelectorAll<HTMLElement>('[data-v2-transit-rail]'));
+  if (isElement(root)) {
+    if (root.matches('[data-v2-transit-rail]') && isHtmlElement(root)) {
+      rails.add(root);
+    }
+    const enclosingChapter = root.closest<HTMLElement>('section.chapter');
+    if (enclosingChapter) {
+      enclosingChapter.querySelectorAll<HTMLElement>('[data-v2-transit-rail]').forEach((rail) => {
+        rails.add(rail);
+      });
+    }
+  }
+  const trkEmpty = isTrackerStoreEmpty();
   for (const rail of rails) {
     const stops = [...rail.querySelectorAll<HTMLAnchorElement>('.v2-stop[data-v2-stop-target]')];
     if (stops.length === 0) {
@@ -805,38 +818,57 @@ export function syncChapterTransitRailsV2(root: ParentNode = document): void {
     stops.forEach((stopEl, idx) => {
       const targetId = stopEl.dataset['v2StopTarget'] || '';
       const targetEl = targetId ? doc.getElementById(targetId) : null;
-      const cbs = targetEl ? targetEl.querySelectorAll<HTMLInputElement>('input.trk-cb[data-trk]') : null;
-      const total = cbs?.length ?? 0;
+      const progEl = stopEl.querySelector<HTMLElement>('[data-v2-stop-prog]');
+
       let done = 0;
-      if (cbs) {
-        for (const cb of cbs) {
-          if (cb.checked) {
-            done += 1;
+      let total = 0;
+      let hasLiveCounts = false;
+      if (targetEl) {
+        const counts = countTrackerCompletion(targetEl);
+        done = counts.done;
+        total = counts.total;
+        hasLiveCounts = true;
+      } else if (targetId.startsWith('boss-')) {
+        total = 1;
+        done = isTrackerKeyDone(`boss:${targetId.slice(5)}`) ? 1 : 0;
+        hasLiveCounts = true;
+      }
+
+      if (hasLiveCounts) {
+        const isDone = total > 0 && done === total;
+        const isPartial = total > 0 && done > 0 && done < total;
+
+        stopEl.classList.toggle('is-done', isDone);
+        stopEl.classList.toggle('is-active', isPartial);
+        if (isDone) {
+          furthestProgressIdx = idx;
+          partialFraction = 0;
+        } else if (isPartial && idx >= furthestProgressIdx) {
+          furthestProgressIdx = idx;
+          partialFraction = done / total;
+        }
+
+        if (progEl && total > 0) {
+          const nextText = `${done}/${total}`;
+          if (progEl.textContent !== nextText) {
+            progEl.textContent = nextText;
           }
         }
-      }
-      const isDone = total > 0 && done === total;
-      const isPartial = total > 0 && done > 0 && done < total;
-
-      stopEl.classList.toggle('is-done', isDone);
-      stopEl.classList.toggle('is-active', isPartial);
-      if (isDone) {
+        if (total > 0) {
+          stopEl.title = `${stopEl.querySelector('.v2-stop-name')?.textContent || targetId}: ${done}/${total} completed`;
+        }
+      } else if (trkEmpty) {
+        stopEl.classList.remove('is-done', 'is-active');
+        if (progEl && progEl.textContent) {
+          progEl.textContent = '';
+        }
+      } else if (stopEl.classList.contains('is-done')) {
         furthestProgressIdx = idx;
         partialFraction = 0;
-      } else if (isPartial && idx >= furthestProgressIdx) {
+      } else if (stopEl.classList.contains('is-active') && idx >= furthestProgressIdx) {
         furthestProgressIdx = idx;
-        partialFraction = done / total;
-      }
-
-      const progEl = stopEl.querySelector<HTMLElement>('[data-v2-stop-prog]');
-      if (progEl && total > 0) {
-        const nextText = `${done}/${total}`;
-        if (progEl.textContent !== nextText) {
-          progEl.textContent = nextText;
-        }
-      }
-      if (total > 0) {
-        stopEl.title = `${stopEl.querySelector('.v2-stop-name')?.textContent || targetId}: ${done}/${total} completed`;
+        const match = /^(\d+)\/(\d+)$/.exec((progEl?.textContent || '').trim());
+        partialFraction = match && Number(match[2]) > 0 ? Number(match[1]) / Number(match[2]) : 0.5;
       }
     });
 

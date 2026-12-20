@@ -25,6 +25,7 @@ import {
 } from './editorial-bosses';
 import type { EditorialHydrationContext, V2RosterMon } from './editorial-bosses';
 import { upgradeEncounterContainerV2, upgradeRouteTrainerCardV2 } from './editorial-routes';
+import { countTrackerCompletion } from './tracker';
 
 export type MiniBossStarterChoice = 'snivy' | 'tepig' | 'oshawott';
 
@@ -2348,45 +2349,61 @@ function upgradeStandaloneAreasAndTrainers(root: ParentNode): void {
   });
 }
 
-function upgradeChapterChecklistsAndStoryBeats(root: ParentNode): void {
-  collectNodes<HTMLElement>(root, '.ch-obj-box, .sidebar-box.obj-box, .ch-pickups, .sidebar-box.item-box').forEach(
-    (box) => {
-      box.classList.add('ed-field-checklist');
-      const isObj = box.classList.contains('obj-box') || box.classList.contains('ch-obj-box');
-      box.classList.toggle('is-objectives', isObj);
-      box.classList.toggle('is-pickups', !isObj);
+const CHECKLIST_BOX_SELECTOR = '.ch-obj-box, .sidebar-box.obj-box, .ch-pickups, .sidebar-box.item-box';
 
-      const title = box.querySelector<HTMLElement>(':scope > .sb-title');
-      if (title) {
-        title.classList.add('ed-checklist-kicker');
-        const cbs = box.querySelectorAll<HTMLInputElement>('input.trk-cb[data-trk]');
-        if (cbs.length > 0 && !title.querySelector('[data-ed-chk-prog]')) {
-          let done = 0;
-          cbs.forEach((cb) => {
-            if (cb.checked) {
-              done += 1;
-            }
-          });
-          const prog = box.ownerDocument.createElement('span');
-          prog.className = `ed-checklist-prog${done === cbs.length ? ' is-complete' : ''}`;
+export function syncChecklistProgressV2(root: ParentNode): void {
+  const boxes = new Set<HTMLElement>(collectNodes<HTMLElement>(root, CHECKLIST_BOX_SELECTOR));
+  if (isElement(root)) {
+    const enclosing = root.closest<HTMLElement>(CHECKLIST_BOX_SELECTOR);
+    if (enclosing) {
+      boxes.add(enclosing);
+    }
+  }
+  boxes.forEach((box) => {
+    const prog = box.querySelector<HTMLElement>(':scope > .sb-title [data-ed-chk-prog]');
+    if (!prog) {
+      return;
+    }
+    const { done, total } = countTrackerCompletion(box);
+    prog.textContent = `${done}/${total}`;
+    prog.classList.toggle('is-complete', total > 0 && done === total);
+  });
+}
+
+function upgradeChapterChecklistsAndStoryBeats(root: ParentNode): void {
+  collectNodes<HTMLElement>(root, CHECKLIST_BOX_SELECTOR).forEach((box) => {
+    box.classList.add('ed-field-checklist');
+    const isObj = box.classList.contains('obj-box') || box.classList.contains('ch-obj-box');
+    box.classList.toggle('is-objectives', isObj);
+    box.classList.toggle('is-pickups', !isObj);
+
+    const title = box.querySelector<HTMLElement>(':scope > .sb-title');
+    if (title) {
+      title.classList.add('ed-checklist-kicker');
+      const { done, total } = countTrackerCompletion(box);
+      if (total > 0) {
+        let prog = title.querySelector<HTMLElement>('[data-ed-chk-prog]');
+        if (!prog) {
+          prog = box.ownerDocument.createElement('span');
           prog.dataset['edChkProg'] = '1';
-          prog.textContent = `${done}/${cbs.length}`;
           title.append(prog);
         }
+        prog.className = `ed-checklist-prog${done === total ? ' is-complete' : ''}`;
+        prog.textContent = `${done}/${total}`;
       }
+    }
 
-      const list = box.querySelector<HTMLElement>(':scope > ul.chk-list');
-      if (list) {
-        list.classList.add('ed-checklist-ledger');
-      }
+    const list = box.querySelector<HTMLElement>(':scope > ul.chk-list');
+    if (list) {
+      list.classList.add('ed-checklist-ledger');
+    }
 
-      box.querySelectorAll('img.it-ic').forEach((img) => {
-        img.classList.add('ed-pixel-sprite');
-      });
+    box.querySelectorAll('img.it-ic').forEach((img) => {
+      img.classList.add('ed-pixel-sprite');
+    });
 
-      box.dataset['edExtrasV2'] = '1';
-    },
-  );
+    box.dataset['edExtrasV2'] = '1';
+  });
 
   collectNodes<HTMLElement>(root, '.ev-beat-card').forEach((card) => {
     card.classList.add('ed-story-plate', 'ed-grain');

@@ -15,6 +15,7 @@ import {
 import { isElement, isHtmlElement } from '../dom-guards';
 import { formatGenderBadgeHtml } from '../profile/battle-wire';
 import { computeMonDefense } from '../trainer-dossier';
+import { countTrackerCompletion } from './tracker';
 
 export interface AtlasKeyNodeLike {
   readonly nodeType: number;
@@ -471,20 +472,7 @@ function parseEncounterRatePercent(text: string | null | undefined): number {
 }
 
 function syncRowCompletionState(spread: HTMLElement): { done: number; total: number } {
-  const checkboxes = spread.querySelectorAll<HTMLInputElement>('input.trk-cb[data-trk]');
-  let done = 0;
-  for (const cb of checkboxes) {
-    const checked = cb.checked;
-    if (checked) {
-      done += 1;
-    }
-    const row = cb.closest<HTMLElement>('.ak-row, .enc-chip, .rt-card');
-    if (row) {
-      row.classList.toggle('done', checked);
-      row.classList.toggle('is-done', checked);
-    }
-  }
-  return { done, total: checkboxes.length };
+  return countTrackerCompletion(spread, { syncRowClasses: true });
 }
 
 const HEADER_EXITS_ARROW_SVG =
@@ -1225,8 +1213,6 @@ export function syncRouteFolioProgressV2(spread: HTMLElement): void {
   const { done, total } = syncRowCompletionState(spread);
   const pct = total > 0 ? Math.round((done / total) * 100) : 0;
 
-  refreshRouteTrainerMovesV2(spread);
-
   const hdr = spread.querySelector<HTMLElement>(':scope > .rs-main-sec > .rs-hdr, :scope > .rs-hdr');
   if (!hdr) {
     return;
@@ -1279,9 +1265,9 @@ function upgradeFolioHeader(spread: HTMLElement, mainSec: HTMLElement, folioNum:
     }
   }
 
-  const checkboxes = spread.querySelectorAll<HTMLInputElement>('input.trk-cb[data-trk]');
+  const hasChecklistItems = countTrackerCompletion(spread).total > 0;
   let controls = hdr.querySelector<HTMLElement>('.ed-route-hdr-acts');
-  if (!controls && checkboxes.length > 0) {
+  if (!controls && hasChecklistItems) {
     controls = doc.createElement('div');
     controls.className = 'ed-route-hdr-acts v2-rf-ctrls inline-flex items-center gap-1.5 ml-auto shrink-0';
 
@@ -2099,6 +2085,7 @@ export function upgradeRouteFolioV2(spread: HTMLElement): void {
     spread.querySelectorAll<HTMLElement>('.ak-row').forEach((row) => {
       polishAtlasKeyRow(row, false);
     });
+    refreshRouteTrainerMovesV2(spread);
     syncRouteFolioProgressV2(spread);
     return;
   }
