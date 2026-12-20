@@ -67,6 +67,14 @@
 #define ICON_ANIM_DAT_ID     64u
 
 #define SE_DEX_CLICK         SEQ_SE_SELECT3
+#define SE_DEX_BEEP          SEQ_SE_BEEP
+
+#define EVO_FLAG_MEGA        0x01u
+#define EVO_FLAG_EXPLICIT    0x02u
+#define EVO_FLAG_PREEVO      0x04u
+#define EVO_FLAG_BASEFORM    0x08u
+#define EVO_FLAG_SEEN        0x10u
+#define EVO_FLAG_SKIP_STAGE  0x20u
 
 #define TOP_BG_FRAME         6u    /* SUB BG2 (Top physical screen) */
 #define BTM_BG_FRAME         2u    /* MAIN BG2 (Bottom touch screen, above y=168..191 nav bar) */
@@ -230,7 +238,10 @@ typedef struct {
     u16 species;
     u8  form;
     u8  form_cnt;
+    u8  seen_form_cnt;
+    u8  seen_form_pos;
     u8  evo_sel;
+    PokemonDexSave *zukan;
     u8  move_subtab;
     u8  move_page;
     u8  move_sel;
@@ -239,6 +250,7 @@ typedef struct {
     u8  evo_chain_cnt;
     u8  evo_chain_cur;
     u8  evo_tail_branches;
+    u8  evo_tail_all_seen;
     u8  evo_has_mega;
     u8  evo_jump_cnt;
     u8  evo_modal;
@@ -279,7 +291,8 @@ static u8  s_is_moves_tab = 0u;
 static u16 s_form_species = 0u;
 static u8  s_form_override = 0u;
 static u8  s_form_has_override = 0u;
-static u16 s_evo_jump_sp = 0u;
+static Bb2DexPromoteToNationalFn s_promote_cb = NULL;
+static void *s_promote_ctx = NULL;
 static PokedexDetailTouchbar *s_touchbar = NULL;
 static u8  s_nav_modal_locked = 0u;
 static u8  s_nav_unlock_pending = 0u;
@@ -1534,7 +1547,9 @@ static u32 lookup_entry_idx_for(u32 sp, u32 form) {
     return resolve_entry_idx(sp, form, tp.form_base, tp.form_cnt);
 }
 
-static u32 has_any_mega_for(u32 sp, u32 form) {
+static u32 is_species_form_seen(PokemonDexSave *zukan, u16 sp, u32 form, HeapID heap_id);
+
+static u32 has_seen_mega_for(u32 sp, u32 form) {
     if (!s_dex.arc_mega || s_dex.mega_file_sz < MEGA_TABLE_END_OFS) return 0u;
     u32 ofs = MEGA_TABLE_START_OFS;
     while (ofs + 18u <= MEGA_TABLE_END_OFS) {
@@ -1546,7 +1561,10 @@ static u32 has_any_mega_for(u32 sp, u32 form) {
         for (u32 off = 0u; off + 18u <= chunk; off += 18u) {
             const u8 *r = s_io_buf + off;
             u16 rec_sp = (u16)(r[0] | ((u16)r[1] << 8));
-            if (rec_sp == sp && r[8] == form && r[9] > 0u) return 1u;
+            if (rec_sp == sp && r[8] == form && r[9] > 0u &&
+                is_species_form_seen(s_dex.zukan, rec_sp, r[9], s_dex.heap_id)) {
+                return 1u;
+            }
         }
         ofs += chunk;
     }
@@ -1630,12 +1648,94 @@ static u32 load_direct_species_evos(u32 sp, u32 form, EvoChainNode *out_nodes, u
     return cnt;
 }
 
+static u32 is_species_form_seen(PokemonDexSave *zukan, u16 sp, u32 form, HeapID heap_id) {
+    if (!zukan || sp == 0u || !PokemonDex_IsSeen(zukan, sp)) {
+        return 0u;
+    }
+    u16 ext_fc = bb2_dex_get_ext_form_count(sp);
+    u16 dex_fc = (ext_fc != 0u) ? ext_fc : getNumberOfForms(sp);
+    if (dex_fc <= 1u) {
+        return (form == 0u) ? 1u : 0u;
+    }
+    if (form >= dex_fc) {
+        return 0u;
+    }
+    u32 sex = 0u, rare = 0u, disp_form = 0u;
+    PokemonDex_GetShownSexRareForm(zukan, sp, &sex, &rare, &disp_form, heap_id);
+    if (disp_form == form) {
+        return 1u;
+    }
+    if (PokemonDex_HasSeenVariant(zukan, sp, 2u, FALSE, form) ||
+        PokemonDex_HasSeenVariant(zukan, sp, 2u, TRUE, form)) {
+        return 1u;
+    }
+    /* Match NDS AL[4] 0x021FD8B8 legacy form-0 fallback when a base species was seen before B2DEXEXT form tracking */
+    if (form == 0u && ext_fc != 0u && !bb2_dex_is_ext_species(sp)) {
+        bool any_alt = false;
+        for (u32 f = 1u; f < dex_fc; f++) {
+            if (bb2_dex_ext_has_seen_form(sp, f, false) || bb2_dex_ext_has_seen_form(sp, f, true)) {
+                any_alt = true;
+                break;
+            }
+        }
+        if (!any_alt) {
+            return 1u;
+        }
+    }
+    return 0u;
+}
+
+static void resolve_seen_sex_rare_for_form(PokemonDexSave *zukan, u16 sp, u32 form, HeapID heap_id,
+                                           u32 *out_sex, u32 *out_rare) {
+    u32 sex = 0u, rare = 0u, disp_form = 0u;
+    if (zukan && PokemonDex_IsSeen(zukan, sp)) {
+        PokemonDex_GetShownSexRareForm(zukan, sp, &sex, &rare, &disp_form, heap_id);
+        if (sex > 2u)  sex  = 0u;
+        if (rare > 1u) rare = 0u;
+        if (form != disp_form &&
+            !PokemonDex_HasSeenVariant(zukan, sp, sex, rare != 0u, form) &&
+            PokemonDex_HasSeenVariant(zukan, sp, sex, (rare ^ 1u) != 0u, form)) {
+            rare ^= 1u;
+        }
+    }
+    if (out_sex)  *out_sex  = sex;
+    if (out_rare) *out_rare = rare;
+}
+
+static void commit_displayed_form(PokemonDexSave *zukan, u16 sp, u32 form, HeapID heap_id) {
+    if (!zukan || sp == 0u || !is_species_form_seen(zukan, sp, form, heap_id)) return;
+    u32 sex = 0u, rare = 0u;
+    resolve_seen_sex_rare_for_form(zukan, sp, form, heap_id, &sex, &rare);
+
+    u16 ext_fc = bb2_dex_get_ext_form_count(sp);
+    if (ext_fc != 0u) {
+        bb2_dex_ext_mark_form_seen(sp, ext_fc, form, rare != 0u);
+        bb2_dex_ext_set_displayed_form_flags(sp, form, rare != 0u);
+    }
+    if (bb2_dex_is_ext_species(sp)) {
+        bb2_dex_ext_set_displayed_sex_shiny(sp, sex, rare ? 1u : 0u);
+    } else {
+        addToDex(zukan, sp, sex, rare != 0u, form);
+    }
+}
+
+static u32 evo_jump_has_target(u32 jcnt, u16 tsp, u8 tfm) {
+    if (tsp == s_dex.species && tfm == s_dex.form) return 1u;
+    for (u32 i = 0u; i < jcnt; i++) {
+        if (s_dex.evo_jumps[i].target_sp == tsp && s_dex.evo_jumps[i].target_form == tfm) {
+            return 1u;
+        }
+    }
+    return 0u;
+}
+
 static void build_evo_line_cache(u32 cur_entry_idx) {
     ensure_preevo_table();
 
     s_dex.evo_chain_cnt     = 0u;
     s_dex.evo_chain_cur     = 0u;
     s_dex.evo_tail_branches = 0u;
+    s_dex.evo_tail_all_seen = 0u;
     s_dex.evo_has_mega      = 0u;
     s_dex.evo_jump_cnt      = 0u;
 
@@ -1649,8 +1749,6 @@ static void build_evo_line_cache(u32 cur_entry_idx) {
     EvoChainNode anc[3];
     u32 anc_cnt = 0u;
     u32 walk_entry = line_entry;
-    u16 direct_pre_sp   = 0u;
-    u8  direct_pre_form = 0u;
     for (u32 step = 0u; step < 2u; step++) {
         if (walk_entry == 0u || walk_entry >= DEX_PREEVO_CAP) break;
         u16 packed = s_preevo_tbl[walk_entry];
@@ -1658,10 +1756,6 @@ static void build_evo_line_cache(u32 cur_entry_idx) {
         u16 psp = packed & 0x7FFu;
         u8  pfm = (u8)((packed >> 11) & 0x1Fu);
         if (psp == 0u || psp == line_sp) break;
-        if (step == 0u) {
-            direct_pre_sp   = psp;
-            direct_pre_form = pfm;
-        }
         anc[anc_cnt].sp   = psp;
         anc[anc_cnt].form = pfm;
         anc[anc_cnt].pad  = 0u;
@@ -1702,42 +1796,82 @@ static void build_evo_line_cache(u32 cur_entry_idx) {
                 f_fm = nexts[0].form;
             } else {
                 s_dex.evo_tail_branches = (u8)n;
+                u32 all_seen = 1u;
+                for (u32 k = 0u; k < n; k++) {
+                    if (!is_species_form_seen(s_dex.zukan, nexts[k].sp, nexts[k].form, s_dex.heap_id)) {
+                        all_seen = 0u;
+                        break;
+                    }
+                }
+                s_dex.evo_tail_all_seen = (u8)all_seen;
                 break;
             }
         }
     }
 
-    if (is_mega_form || has_any_mega_for(line_sp, line_form)) {
+    if (is_mega_form || has_seen_mega_for(line_sp, line_form)) {
         s_dex.evo_has_mega = 1u;
     } else if (s_dex.evo_tail_branches == 0u && s_dex.evo_chain_cnt > 0u) {
         const EvoChainNode *tail = &s_dex.evo_chain[s_dex.evo_chain_cnt - 1u];
-        if (has_any_mega_for(tail->sp, tail->form)) {
+        if (has_seen_mega_for(tail->sp, tail->form)) {
             s_dex.evo_has_mega = 1u;
         }
     }
 
+    /* Populate interactive jump list strictly with SEEN targets; bridge across an unseen mid-stage. */
     u32 jcnt = 0u;
     for (u32 i = 0u; i < s_dex.evo_cnt && jcnt < MAX_EVO_JUMPS; i++) {
-        s_dex.evo_jumps[jcnt++] = s_dex.evo_cache[i];
+        const EvoRow *e = &s_dex.evo_cache[i];
+        if (is_species_form_seen(s_dex.zukan, e->target_sp, e->target_form, s_dex.heap_id)) {
+            if (!evo_jump_has_target(jcnt, e->target_sp, e->target_form)) {
+                s_dex.evo_jumps[jcnt] = *e;
+                s_dex.evo_jumps[jcnt].flags |= EVO_FLAG_SEEN;
+                jcnt++;
+            }
+        } else if ((e->flags & EVO_FLAG_MEGA) == 0u) {
+            EvoChainNode nexts[10];
+            u32 n2 = load_direct_species_evos(e->target_sp, e->target_form, nexts, 10u);
+            for (u32 k = 0u; k < n2 && jcnt < MAX_EVO_JUMPS; k++) {
+                if (is_species_form_seen(s_dex.zukan, nexts[k].sp, nexts[k].form, s_dex.heap_id) &&
+                    !evo_jump_has_target(jcnt, nexts[k].sp, nexts[k].form)) {
+                    s_dex.evo_jumps[jcnt].target_sp   = nexts[k].sp;
+                    s_dex.evo_jumps[jcnt].target_form = nexts[k].form;
+                    s_dex.evo_jumps[jcnt].method      = 0u;
+                    s_dex.evo_jumps[jcnt].param       = 0u;
+                    s_dex.evo_jumps[jcnt].flags       = EVO_FLAG_SEEN | EVO_FLAG_SKIP_STAGE;
+                    jcnt++;
+                }
+            }
+        }
     }
-    if (is_mega_form && jcnt < MAX_EVO_JUMPS) {
+    if (is_mega_form && jcnt < MAX_EVO_JUMPS &&
+        is_species_form_seen(s_dex.zukan, s_dex.species, mega_base_form, s_dex.heap_id) &&
+        !evo_jump_has_target(jcnt, s_dex.species, mega_base_form)) {
         s_dex.evo_jumps[jcnt].target_sp   = s_dex.species;
         s_dex.evo_jumps[jcnt].target_form = mega_base_form;
         s_dex.evo_jumps[jcnt].method      = 0u;
         s_dex.evo_jumps[jcnt].param       = 0u;
-        s_dex.evo_jumps[jcnt].flags       = 8u;
+        s_dex.evo_jumps[jcnt].flags       = EVO_FLAG_BASEFORM | EVO_FLAG_SEEN;
         jcnt++;
     }
-    if (direct_pre_sp > 0u && jcnt < MAX_EVO_JUMPS) {
-        s_dex.evo_jumps[jcnt].target_sp   = direct_pre_sp;
-        s_dex.evo_jumps[jcnt].target_form = direct_pre_form;
-        s_dex.evo_jumps[jcnt].method      = 0u;
-        s_dex.evo_jumps[jcnt].param       = 0u;
-        s_dex.evo_jumps[jcnt].flags       = 4u;
-        jcnt++;
+    for (u32 step = 0u; step < anc_cnt && jcnt < MAX_EVO_JUMPS; step++) {
+        if (is_species_form_seen(s_dex.zukan, anc[step].sp, anc[step].form, s_dex.heap_id)) {
+            if (!evo_jump_has_target(jcnt, anc[step].sp, anc[step].form)) {
+                s_dex.evo_jumps[jcnt].target_sp   = anc[step].sp;
+                s_dex.evo_jumps[jcnt].target_form = anc[step].form;
+                s_dex.evo_jumps[jcnt].method      = 0u;
+                s_dex.evo_jumps[jcnt].param       = 0u;
+                s_dex.evo_jumps[jcnt].flags       = (u8)(EVO_FLAG_PREEVO | EVO_FLAG_SEEN |
+                                                         ((step > 0u) ? EVO_FLAG_SKIP_STAGE : 0u));
+                jcnt++;
+            }
+            break;
+        }
     }
     s_dex.evo_jump_cnt = (u8)jcnt;
-    if (s_dex.evo_sel >= s_dex.evo_jump_cnt) s_dex.evo_sel = 0u;
+    if (s_dex.evo_sel >= s_dex.evo_jump_cnt) {
+        s_dex.evo_sel = 0u;
+    }
 }
 
 static void ensure_species_caches(void) {
@@ -1752,6 +1886,17 @@ static void ensure_species_caches(void) {
         s_dex.form = 0u;
         load_personal(s_dex.species, 0u, &s_dex.cur_p);
     }
+
+    u32 seen_cnt = 0u;
+    u32 seen_pos = 1u;
+    for (u32 f = 0u; f < s_dex.form_cnt; f++) {
+        if (f == s_dex.form || is_species_form_seen(s_dex.zukan, s_dex.species, f, s_dex.heap_id)) {
+            seen_cnt++;
+            if (f == s_dex.form) seen_pos = seen_cnt;
+        }
+    }
+    s_dex.seen_form_cnt = (u8)(seen_cnt > 0u ? seen_cnt : 1u);
+    s_dex.seen_form_pos = (u8)seen_pos;
 
     u32 entry_idx = resolve_entry_idx(s_dex.species, s_dex.form, s_dex.cur_p.form_base, s_dex.cur_p.form_cnt);
     s_dex.evo_cnt = (u16)load_evos_and_megas(s_dex.species, s_dex.form, entry_idx, s_dex.evo_cache, MAX_EVO_ROWS);
@@ -2050,13 +2195,13 @@ static void render_info_top_screen(GFLBitmap *bmp) {
     u32 has_unique_ha = (p->abil_h > 0u && p->abil_h != p->abil1 && p->abil_h != p->abil2);
     draw_micro_tag(bmp, 14u, 99u, has_unique_ha ? COL_CRIMSON : COL_CHAR_LIGHT, 0u);
     u32 ha_max_w = 204u;
-    if (s_dex.form_cnt > 1u) {
+    if (s_dex.seen_form_cnt > 1u) {
         LocalStrBuf fb;
         sb_init(&fb);
         sb_append_ascii(&fb, "Form ");
-        sb_append_u32(&fb, (u32)s_dex.form + 1u);
+        sb_append_u32(&fb, (u32)s_dex.seen_form_pos);
         sb_append_ascii(&fb, "/");
-        sb_append_u32(&fb, (u32)s_dex.form_cnt);
+        sb_append_u32(&fb, (u32)s_dex.seen_form_cnt);
         u32 fw = s_dex.font ? sb_get_width(&fb) : 44u;
         draw_text_right(bmp, 242, 97, &fb, COL_CHAR_LIGHT, COL_TEXT_SH);
         ha_max_w = (200u > fw) ? (200u - fw) : 130u;
@@ -2088,9 +2233,17 @@ static void render_info_top_screen(GFLBitmap *bmp) {
         if (s_dex.evo_has_mega)           extra_w += 22u;
 
         u32 total_w = extra_w;
+        u8  node_seen_arr[MAX_EVO_CHAIN];
         for (u32 i = 0u; i < chain_cnt; i++) {
+            u32 is_cur = (i == s_dex.evo_chain_cur);
+            u32 seen = is_cur || is_species_form_seen(s_dex.zukan, s_dex.evo_chain[i].sp, s_dex.evo_chain[i].form, s_dex.heap_id);
+            node_seen_arr[i] = (u8)seen;
             sb_init(&sb);
-            sb_append_msg(&sb, s_dex.msg_species, s_dex.evo_chain[i].sp, 14u);
+            if (seen) {
+                sb_append_msg(&sb, s_dex.msg_species, s_dex.evo_chain[i].sp, 14u);
+            } else {
+                sb_append_ascii(&sb, "?????");
+            }
             total_w += s_dex.font ? sb_get_width(&sb) : 40u;
             if (i > 0u) total_w += 8u;
         }
@@ -2108,13 +2261,19 @@ static void render_info_top_screen(GFLBitmap *bmp) {
                 draw_tri_arrow(bmp, cx + 1u, evo_y + 4u, 1u, COL_CHARCOAL);
                 cx += 7u;
             }
+            u32 is_cur = (i == s_dex.evo_chain_cur);
+            u32 node_seen = node_seen_arr[i];
             sb_init(&sb);
-            sb_append_msg(&sb, s_dex.msg_species, s_dex.evo_chain[i].sp, 14u);
+            if (node_seen) {
+                sb_append_msg(&sb, s_dex.msg_species, s_dex.evo_chain[i].sp, 14u);
+            } else {
+                sb_append_ascii(&sb, "?????");
+            }
             u32 cap = (total_w <= max_chain_w) ? 156u : per_node_cap;
-            if (total_w > max_chain_w && i == s_dex.evo_chain_cur && cap + 10u < avail_names) {
+            if (total_w > max_chain_w && is_cur && cap + 10u < avail_names) {
                 cap += 6u;
             }
-            if (s_dex.font && sb_get_width(&sb) > cap) {
+            if (node_seen && s_dex.font && sb_get_width(&sb) > cap) {
                 while (sb.length > 2u) {
                     sb.length--;
                     sb.chars[sb.length] = (u16)'.';
@@ -2130,8 +2289,7 @@ static void render_info_top_screen(GFLBitmap *bmp) {
                 sb_fit_width(&sb, (246u > cx) ? (246u - cx) : 0u);
                 w = s_dex.font ? sb_get_width(&sb) : 0u;
             }
-            u32 is_cur = (i == s_dex.evo_chain_cur);
-            draw_text_sb(bmp, (s32)cx, (s32)evo_y, &sb, is_cur ? COL_CRIMSON : COL_INK, COL_TEXT_SH);
+            draw_text_sb(bmp, (s32)cx, (s32)evo_y, &sb, is_cur ? COL_CRIMSON : (node_seen ? COL_INK : COL_CHAR_LIGHT), COL_TEXT_SH);
             if (is_cur && w > 2u) {
                 fill_rect(bmp, cx, evo_y + 12u, w, 1u, COL_CRIMSON);
             }
@@ -2142,8 +2300,12 @@ static void render_info_top_screen(GFLBitmap *bmp) {
             draw_tri_arrow(bmp, cx + 1u, evo_y + 4u, 1u, COL_CHARCOAL);
             cx += 7u;
             sb_init(&sb);
-            sb_append_u32(&sb, s_dex.evo_tail_branches);
-            sb_append_ascii(&sb, " Evos");
+            if (s_dex.evo_tail_all_seen) {
+                sb_append_u32(&sb, s_dex.evo_tail_branches);
+                sb_append_ascii(&sb, " Evos");
+            } else {
+                sb_append_ascii(&sb, "?????");
+            }
             draw_text_sb(bmp, (s32)cx, (s32)evo_y, &sb, COL_CHAR_LIGHT, COL_TEXT_SH);
             cx += (s_dex.font ? sb_get_width(&sb) : 32u) + 2u;
         }
@@ -2153,14 +2315,13 @@ static void render_info_top_screen(GFLBitmap *bmp) {
     }
 
     if (jcnt > 0u) {
-        if (s_dex.evo_sel >= jcnt) s_dex.evo_sel = 0u;
-        const EvoRow *jt = &s_dex.evo_jumps[s_dex.evo_sel];
+        const EvoRow *jt = &s_dex.evo_jumps[0];
         u32 sub_y = evo_y + 15u;
         u32 sub_h = (sub_y + 14u <= 176u) ? 14u : (176u - sub_y);
         draw_summary_subbox(bmp, 10u, sub_y, 236u, sub_h);
 
         u32 right_limit = 242u;
-        if (jcnt >= 3u) {
+        if (jcnt >= 2u) {
             sb_init(&sb);
             sb_append_ascii(&sb, "All");
             u32 cw = s_dex.font ? sb_get_width(&sb) : 16u;
@@ -2168,36 +2329,34 @@ static void render_info_top_screen(GFLBitmap *bmp) {
             u32 y_icon_x = (240u > cw + 10u) ? (240u - cw - 10u) : 210u;
             draw_ds_btn_circle(bmp, y_icon_x, sub_y + 2u, 1u, COL_CRIMSON);
             right_limit = (y_icon_x > 4u) ? (y_icon_x - 4u) : 200u;
-        } else if (jcnt == 2u) {
-            sb_init(&sb);
-            sb_append_u32(&sb, (u32)s_dex.evo_sel + 1u);
-            sb_append_ascii(&sb, "/2");
-            u32 cw = s_dex.font ? sb_get_width(&sb) : 18u;
-            draw_text_right(bmp, 242, (s32)sub_y - 1, &sb, COL_CHAR_LIGHT, COL_TEXT_SH);
-            u32 y_icon_x = (240u > cw + 10u) ? (240u - cw - 10u) : 206u;
-            draw_ds_btn_circle(bmp, y_icon_x, sub_y + 2u, 1u, COL_CHAR_LIGHT);
-            right_limit = (y_icon_x > 4u) ? (y_icon_x - 4u) : 196u;
         }
 
-        u32 a_col = (jt->flags & 1u) ? COL_BLUE : ((jt->flags & (4u | 8u)) ? COL_CHARCOAL : COL_CRIMSON);
+        u32 a_col = (jt->flags & EVO_FLAG_MEGA) ? COL_BLUE
+                  : ((jt->flags & (EVO_FLAG_PREEVO | EVO_FLAG_BASEFORM)) ? COL_CHARCOAL : COL_CRIMSON);
         draw_ds_btn_circle(bmp, 14u, sub_y + 2u, 0u, a_col);
 
-        if (jt->flags & 1u) {
+        if (jt->flags & EVO_FLAG_MEGA) {
             sb_init(&sb);
             sb_append_ascii(&sb, (jt->method == 1u && is_gmax_item(jt->param)) ? "G-Max  " : "Mega  ");
             format_evo_condition(&sb, jt, s_dex.species);
             draw_text_sb_fit(bmp, 27, (s32)sub_y - 1, (right_limit > 27u) ? (right_limit - 27u) : 80u,
                              &sb, COL_BLUE, COL_TEXT_SH);
-        } else if (jt->flags & 8u) {
+        } else if (jt->flags & EVO_FLAG_BASEFORM) {
             sb_init(&sb);
             sb_append_msg(&sb, s_dex.msg_species, jt->target_sp, 14u);
             sb_append_ascii(&sb, "  Base Form");
             draw_text_sb_fit(bmp, 27, (s32)sub_y - 1, (right_limit > 27u) ? (right_limit - 27u) : 80u,
                              &sb, COL_INK, COL_TEXT_SH);
-        } else if (jt->flags & 4u) {
+        } else if (jt->flags & EVO_FLAG_PREEVO) {
             sb_init(&sb);
             sb_append_msg(&sb, s_dex.msg_species, jt->target_sp, 14u);
-            sb_append_ascii(&sb, "  Pre-Evo");
+            sb_append_ascii(&sb, (jt->flags & EVO_FLAG_SKIP_STAGE) ? "  Base Stage" : "  Pre-Evo");
+            draw_text_sb_fit(bmp, 27, (s32)sub_y - 1, (right_limit > 27u) ? (right_limit - 27u) : 80u,
+                             &sb, COL_INK, COL_TEXT_SH);
+        } else if (jt->flags & EVO_FLAG_SKIP_STAGE) {
+            sb_init(&sb);
+            sb_append_msg(&sb, s_dex.msg_species, jt->target_sp, 14u);
+            sb_append_ascii(&sb, "  Stage 3");
             draw_text_sb_fit(bmp, 27, (s32)sub_y - 1, (right_limit > 27u) ? (right_limit - 27u) : 80u,
                              &sb, COL_INK, COL_TEXT_SH);
         } else {
@@ -2323,11 +2482,11 @@ static void render_info_details_page(GFLBitmap *bmp) {
     LocalStrBuf sb;
     sb_init(&sb);
     sb_append_msg(&sb, s_dex.msg_species, s_dex.species, 14u);
-    if (s_dex.form_cnt > 1u) {
+    if (s_dex.seen_form_cnt > 1u) {
         sb_append_ascii(&sb, " F");
-        sb_append_u32(&sb, (u32)s_dex.form + 1u);
+        sb_append_u32(&sb, (u32)s_dex.seen_form_pos);
         sb_append_ascii(&sb, "/");
-        sb_append_u32(&sb, (u32)s_dex.form_cnt);
+        sb_append_u32(&sb, (u32)s_dex.seen_form_cnt);
     }
     draw_text_sb_fit(bmp, 12, 8, 142u, &sb, COL_WHITE, COL_BLACK);
 
@@ -2522,21 +2681,25 @@ static void render_evo_modal_top_screen(GFLBitmap *bmp) {
 
         const EvoRow *e = &s_dex.evo_jumps[idx];
         u32 is_sel = (idx == s_dex.evo_sel);
+        u32 can_jump = (e->flags & EVO_FLAG_SEEN) != 0u;
 
         if (is_sel) {
+            u32 hl_col = can_jump ? COL_YELLOW : COL_TEXT_SH;
             fill_rect(bmp, 7u, ry, row_w, 19u, COL_CHARCOAL);
-            fill_rect(bmp, 7u, ry, row_w, 1u, COL_YELLOW);
-            fill_rect(bmp, 7u, ry + 18u, row_w, 1u, COL_YELLOW);
-            fill_rect(bmp, 7u, ry, 1u, 19u, COL_YELLOW);
-            fill_rect(bmp, 7u + row_w - 1u, ry, 1u, 19u, COL_YELLOW);
-            draw_tri_arrow(bmp, 11u, ry + 6u, 1u, COL_YELLOW);
+            fill_rect(bmp, 7u, ry, row_w, 1u, hl_col);
+            fill_rect(bmp, 7u, ry + 18u, row_w, 1u, hl_col);
+            fill_rect(bmp, 7u, ry, 1u, 19u, hl_col);
+            fill_rect(bmp, 7u + row_w - 1u, ry, 1u, 19u, hl_col);
+            draw_tri_arrow(bmp, 11u, ry + 6u, 1u, hl_col);
         } else if (r + 1u < EVO_MODAL_ROWS) {
             fill_rect(bmp, 7u, ry + 18u, row_w, 1u, COL_TEXT_SH);
         }
 
-        u32 fg_name = is_sel ? COL_WHITE : ((e->flags & 1u) ? COL_BLUE : COL_INK);
+        u32 fg_name = is_sel ? (can_jump ? COL_WHITE : COL_TEXT_SH)
+                             : (can_jump ? ((e->flags & 1u) ? COL_BLUE : COL_INK) : COL_CHAR_LIGHT);
         u32 sh_name = is_sel ? COL_BLACK : COL_TEXT_SH;
-        u32 fg_cond = is_sel ? COL_YELLOW : ((e->flags & 1u) ? COL_BLUE : COL_CHAR_LIGHT);
+        u32 fg_cond = is_sel ? (can_jump ? COL_YELLOW : COL_TEXT_SH)
+                             : (can_jump ? ((e->flags & 1u) ? COL_BLUE : COL_CHAR_LIGHT) : COL_CHAR_LIGHT);
 
         sb_init(&sb);
         if (e->flags & 1u) {
@@ -2557,10 +2720,12 @@ static void render_evo_modal_top_screen(GFLBitmap *bmp) {
         draw_text_sb_fit(bmp, 19, (s32)ry + 3, 86u, &sb, fg_name, sh_name);
 
         sb_init(&sb);
-        if (e->flags & 8u) {
+        if (e->flags & EVO_FLAG_BASEFORM) {
             sb_append_ascii(&sb, "Base Form");
-        } else if (e->flags & 4u) {
-            sb_append_ascii(&sb, "Pre-Evo");
+        } else if (e->flags & EVO_FLAG_PREEVO) {
+            sb_append_ascii(&sb, (e->flags & EVO_FLAG_SKIP_STAGE) ? "Base Stage" : "Pre-Evo");
+        } else if (e->flags & EVO_FLAG_SKIP_STAGE) {
+            sb_append_ascii(&sb, "Stage 3");
         } else {
             format_evo_condition(&sb, e, s_dex.species);
         }
@@ -2581,8 +2746,12 @@ static void render_evo_modal_top_screen(GFLBitmap *bmp) {
     fill_rect(bmp, 7u, 152u, 242u, 19u, COL_CHARCOAL);
     fill_rect(bmp, 7u, 152u, 242u, 1u,  COL_CHAR_LIGHT);
 
-    draw_ds_btn_circle(bmp, 16u, 157u, 0u, COL_YELLOW);
-    draw_text(bmp, 29, 155, "Jump", COL_WHITE, COL_BLACK);
+    if ((s_dex.evo_jumps[s_dex.evo_sel].flags & EVO_FLAG_SEEN) != 0u) {
+        draw_ds_btn_circle(bmp, 16u, 157u, 0u, COL_YELLOW);
+        draw_text(bmp, 29, 155, "Jump", COL_WHITE, COL_BLACK);
+    } else {
+        draw_text(bmp, 16, 155, "Unseen", COL_TEXT_SH, COL_BLACK);
+    }
     draw_text(bmp, 94, 155, "D-Pad: Scroll", COL_TEXT_SH, COL_BLACK);
     draw_ds_btn_circle(bmp, 192u, 157u, 2u, COL_WHITE);
     draw_text(bmp, 205, 155, "Close", COL_WHITE, COL_BLACK);
@@ -2634,11 +2803,11 @@ static void update_moves_headbar_species(void) {
     LocalStrBuf sb;
     sb_init(&sb);
     sb_append_msg(&sb, s_dex.msg_species, s_dex.species, 16u);
-    if (s_dex.form_cnt > 1u) {
+    if (s_dex.seen_form_cnt > 1u) {
         sb_append_ascii(&sb, " F");
-        sb_append_u32(&sb, (u32)s_dex.form + 1u);
+        sb_append_u32(&sb, (u32)s_dex.seen_form_pos);
         sb_append_ascii(&sb, "/");
-        sb_append_u32(&sb, (u32)s_dex.form_cnt);
+        sb_append_u32(&sb, (u32)s_dex.seen_form_cnt);
     }
     sb_fit_width(&sb, 80u);
     PokedexDetailHeadbar_SetMovesTitle(s_dex.headbar, (const StringBuf *)&sb);
@@ -2952,20 +3121,19 @@ static void hide_bottom_card_for_moves(PokedexInfo *info_main) {
 static void sync_species_from_common(PokedexDetailCommon *common) {
     u16 sp = PokedexDetailCommon_GetSpecies(common);
     u8 form = 0u;
+    GameData *gd = common ? PokedexDetailCommon_GetGameData(common) : NULL;
+    PokemonDexSave *zukan = gd ? GameData_GetPokedex(gd) : NULL;
+    s_dex.zukan = zukan;
 
-    if (s_form_has_override && s_form_species == sp) {
+    if (s_form_has_override && s_form_species == sp && is_species_form_seen(zukan, sp, s_form_override, s_dex.heap_id)) {
         form = s_form_override;
     } else {
         s_form_has_override = 0u;
         s_form_species = sp;
-        GameData *gd = PokedexDetailCommon_GetGameData(common);
-        if (gd) {
-            PokemonDexSave *zukan = GameData_GetPokedex(gd);
-            if (zukan) {
-                u32 sex = 0u, rare = 0u, disp_form = 0u;
-                bb2_dex_get_display_info(zukan, sp, &sex, &rare, &disp_form, s_dex.heap_id);
-                if (disp_form < 32u) form = (u8)disp_form;
-            }
+        if (zukan) {
+            u32 sex = 0u, rare = 0u, disp_form = 0u;
+            bb2_dex_get_display_info(zukan, sp, &sex, &rare, &disp_form, s_dex.heap_id);
+            if (disp_form < 32u) form = (u8)disp_form;
         }
         s_form_override = form;
     }
@@ -2984,36 +3152,41 @@ static void sync_species_from_common(PokedexDetailCommon *common) {
 static void refresh_bottom_card(PokedexInfo *info_main, PokedexDetailCommon *common, u16 sp, u8 form) {
     if (!info_main || !common || s_is_moves_tab) return;
 
-    u32 sex = 0u, rare = 0u, disp_form = 0u;
+    u32 sex = 0u, rare = 0u, pid = 0u;
     BOOL is_caught = FALSE;
     GameData *gd = PokedexDetailCommon_GetGameData(common);
     if (gd) {
         PokemonDexSave *zukan = GameData_GetPokedex(gd);
         if (zukan) {
             is_caught = PokemonDex_IsCaught(zukan, sp);
-            if (PokemonDex_IsSeen(zukan, sp)) {
-                PokemonDex_GetShownSexRareForm(zukan, sp, &sex, &rare, &disp_form, s_dex.heap_id);
-                if (sex > 2u) sex = 0u;
-                if (rare > 1u) rare = 0u;
+            resolve_seen_sex_rare_for_form(zukan, sp, form, s_dex.heap_id, &sex, &rare);
+            if (sp == 327u) {
+                pid = PokemonDex_GetSpindaPersonality(zukan, 0u);
             }
         }
     }
-    PokedexInfo_SetPokemon(info_main, sp, form, (u16)sex, (u16)rare, 0u, TRUE);
-    if (!is_caught) {
-        PokedexInfo_SetCaughtLabel(info_main, FALSE);
-    }
+    PokedexInfo_SetPokemon(info_main, sp, form, (u16)sex, (u16)rare, pid, is_caught);
 }
 
 static void jump_to_evo_target(PokedexInfo *info_main, PokedexDetailCommon *common,
                                CellActor **lang_actors, u32 lang_count,
                                void (*on_mon_change)(void *ctx), void *ctx,
                                const EvoRow *jt) {
-    if (!jt || jt->target_sp == 0u) return;
+    if (!jt || jt->target_sp == 0u || !common) return;
 
     u16 tsp = jt->target_sp;
     u8  tfm = jt->target_form;
+    GameData *gd = PokedexDetailCommon_GetGameData(common);
+    PokemonDexSave *zukan = gd ? GameData_GetPokedex(gd) : NULL;
+    if (!is_species_form_seen(zukan, tsp, tfm, s_dex.heap_id)) {
+        GFL_SoundSEPlay(SE_DEX_BEEP);
+        return;
+    }
 
     clear_top_icons();
+
+    /* Persist the chosen seen form into the Pokédex save (same as selecting it in FORMS tab) */
+    commit_displayed_form(zukan, tsp, tfm, s_dex.heap_id);
 
     if (tsp == s_dex.species) {
         s_dex.form          = tfm;
@@ -3031,39 +3204,49 @@ static void jump_to_evo_target(PokedexInfo *info_main, PokedexDetailCommon *comm
     }
 
     u32 synced_to_list = 0u;
-    u32 disp_form = 0u;
-    if (common && common->list && common->index) {
-        GameData *gd = PokedexDetailCommon_GetGameData(common);
-        PokemonDexSave *zukan = gd ? GameData_GetPokedex(gd) : NULL;
-        if (zukan && PokemonDex_IsSeen(zukan, tsp)) {
-            u32 sex = 0u, rare = 0u;
-            PokemonDex_GetShownSexRareForm(zukan, tsp, &sex, &rare, &disp_form, s_dex.heap_id);
-            for (u32 i = 0u; i < common->count; i++) {
-                if (common->list[i] == tsp) {
-                    *common->index = (u16)i;
-                    synced_to_list = 1u;
-                    break;
+    if (common->list && common->index) {
+        for (u32 i = 0u; i < common->count; i++) {
+            if (common->list[i] == tsp) {
+                *common->index = (u16)i;
+                synced_to_list = 1u;
+                break;
+            }
+        }
+    }
+    if (!synced_to_list && s_promote_cb) {
+        if (s_promote_cb(s_promote_ctx, tsp, common)) {
+            synced_to_list = 1u;
+            if (s_touchbar) {
+                PokedexDetailTouchbar_EnableNationalMode(s_touchbar, common->count > 1u ? TRUE : FALSE);
+                if (s_nav_modal_locked) {
+                    PokedexDetailTouchbar_SetModalLock(s_touchbar, TRUE);
                 }
             }
         }
     }
+    if (!synced_to_list) {
+        GFL_SoundSEPlay(SE_DEX_BEEP);
+        redraw_panels();
+        return;
+    }
 
-    s_evo_jump_sp       = synced_to_list ? 0u : tsp;
+    PokemonDex_SetLastSpecies(zukan, tsp);
     s_form_species      = tsp;
     s_form_override     = tfm;
     s_form_has_override = 1u;
 
-    if (synced_to_list && tfm == disp_form && on_mon_change) {
+    if (on_mon_change) {
+        /* PokedexDetailInfo_ChangePokemon updates infoMain with exact caught/seen details and calls
+         * bb2_dex_info_on_mon_change -> hide_foreign_sprites + sync_species_from_common + redraw_panels. */
         on_mon_change(ctx);
-        hide_foreign_sprites(lang_actors, lang_count);
+        GFL_SoundSEPlay(SE_DEX_CLICK);
     } else {
         refresh_bottom_card(info_main, common, tsp, tfm);
         hide_foreign_sprites(lang_actors, lang_count);
+        sync_species_from_common(common);
+        GFL_SoundSEPlay(SE_DEX_CLICK);
+        redraw_panels();
     }
-
-    sync_species_from_common(common);
-    GFL_SoundSEPlay(SE_DEX_CLICK);
-    redraw_panels();
 }
 
 static void nav_set_modal_lock(BOOL lock) {
@@ -3086,12 +3269,16 @@ static void nav_set_modal_lock(BOOL lock) {
  * ============================================================================ */
 
 void bb2_dex_on_open(PokemonDexSave *pokedex) {
-    s_evo_jump_sp       = 0u;
     s_form_has_override = 0u;
     if (pokedex) {
         /* Drop Unova Dex completely and always default to Habitat Dex */
         PokemonDex_SetMode(pokedex, DEX_HABITAT);
     }
+}
+
+void bb2_dex_set_promote_cb(Bb2DexPromoteToNationalFn cb, void *ctx) {
+    s_promote_cb  = cb;
+    s_promote_ctx = ctx;
 }
 
 bool bb2_dex_is_moves_tab(void) {
@@ -3153,10 +3340,7 @@ bool bb2_dex_on_command(PokedexDetailCommon *common, int *command, int *nextPage
     if (cmd == POKEDEX_DETAIL_COMMAND_CLOSE || cmd == POKEDEX_DETAIL_COMMAND_RETURN ||
         cmd == POKEDEX_DETAIL_COMMAND_CUR_D || cmd == POKEDEX_DETAIL_COMMAND_CUR_U ||
         cmd == POKEDEX_DETAIL_COMMAND_CUR_D_TOUCH || cmd == POKEDEX_DETAIL_COMMAND_CUR_U_TOUCH) {
-        s_evo_jump_sp = 0u;
-        if (cmd == POKEDEX_DETAIL_COMMAND_CLOSE || cmd == POKEDEX_DETAIL_COMMAND_RETURN) {
-            s_form_has_override = 0u;
-        }
+        s_form_has_override = 0u;
     }
 
     /* Touch commands precede the actual page transition. Keep the move
@@ -3176,7 +3360,7 @@ bool bb2_dex_on_command(PokedexDetailCommon *common, int *command, int *nextPage
 }
 
 u16 bb2_dex_get_species_override(u16 list_species) {
-    return (s_evo_jump_sp != 0u) ? s_evo_jump_sp : list_species;
+    return list_species;
 }
 
 void bb2_dex_get_display_info(PokemonDexSave *pokedex, u16 species,
@@ -3199,8 +3383,16 @@ void bb2_dex_get_display_info(PokemonDexSave *pokedex, u16 species,
         if (out_rare && *out_rare > 1u)   *out_rare = 0u;
         if (out_form && *out_form >= 32u) *out_form = 0u;
     }
-    if (out_form && s_form_has_override && s_form_species == species) {
+    if (out_form && s_form_has_override && s_form_species == species &&
+        is_species_form_seen(pokedex, species, s_form_override, heap_id)) {
         *out_form = s_form_override;
+        if (out_rare) {
+            u32 sex = out_sex ? *out_sex : def_sex;
+            if (!PokemonDex_HasSeenVariant(pokedex, species, sex, *out_rare != 0u, s_form_override) &&
+                PokemonDex_HasSeenVariant(pokedex, species, sex, (*out_rare ^ 1u) != 0u, s_form_override)) {
+                *out_rare ^= 1u;
+            }
+        }
     }
 }
 
@@ -3322,9 +3514,6 @@ void bb2_dex_info_init(HeapID heap_id,
 
     s_dex.active = 1u;
     sync_species_from_common(common);
-    if (!s_is_moves_tab && (s_evo_jump_sp != 0u || s_form_has_override)) {
-        refresh_bottom_card(info_main, common, s_dex.species, s_dex.form);
-    }
     redraw_panels();
 }
 
@@ -3429,6 +3618,10 @@ void bb2_dex_info_keys(PokedexInfo *info_main, PokedexDetailCommon *common,
         if (keys & PAD_BUTTON_A) {
             if (s_dex.evo_sel >= jcnt) s_dex.evo_sel = 0u;
             EvoRow target = s_dex.evo_jumps[s_dex.evo_sel];
+            if ((target.flags & EVO_FLAG_SEEN) == 0u) {
+                GFL_SoundSEPlay(SE_DEX_BEEP);
+                return;
+            }
             s_dex.evo_modal = 0u;
             s_nav_unlock_pending = 1u;
             jump_to_evo_target(info_main, common, lang_actors, lang_count, on_mon_change, ctx, &target);
@@ -3465,10 +3658,19 @@ void bb2_dex_info_keys(PokedexInfo *info_main, PokedexDetailCommon *common,
     if (keys == 0u) return;
 
     if ((keys & PAD_BUTTON_START) && s_dex.form_cnt > 1u) {
-        s_dex.form = (u8)(s_dex.form + 1u);
-        if (s_dex.form >= s_dex.form_cnt) s_dex.form = 0u;
+        u8 next_form = s_dex.form;
+        for (u32 step = 1u; step < s_dex.form_cnt; step++) {
+            u8 cand = (u8)(((u32)s_dex.form + step) % s_dex.form_cnt);
+            if (is_species_form_seen(s_dex.zukan, s_dex.species, cand, s_dex.heap_id)) {
+                next_form = cand;
+                break;
+            }
+        }
+        if (next_form == s_dex.form) return;
+        commit_displayed_form(s_dex.zukan, s_dex.species, next_form, s_dex.heap_id);
+        s_dex.form          = next_form;
         s_form_species      = s_dex.species;
-        s_form_override     = s_dex.form;
+        s_form_override     = next_form;
         s_form_has_override = 1u;
         s_dex.evo_sel       = 0u;
         s_dex.evo_modal     = 0u;
@@ -3490,23 +3692,29 @@ void bb2_dex_info_keys(PokedexInfo *info_main, PokedexDetailCommon *common,
             redraw_panels();
             return;
         }
-        if ((keys & PAD_BUTTON_Y) && s_dex.evo_jump_cnt > 1u) {
+        if ((keys & PAD_BUTTON_Y) && s_dex.evo_jump_cnt >= 2u) {
             s_dex.info_page = 0u;
-            if (s_dex.evo_jump_cnt >= 3u) {
-                s_dex.evo_modal = 1u;
-                s_dex.evo_modal_top = 0u;
-                nav_set_modal_lock(TRUE);
-            } else {
-                s_dex.evo_sel = (u8)(s_dex.evo_sel + 1u);
-                if (s_dex.evo_sel >= s_dex.evo_jump_cnt) s_dex.evo_sel = 0u;
-            }
+            s_dex.evo_modal = 1u;
+            s_dex.evo_modal_top = 0u;
+            nav_set_modal_lock(TRUE);
             GFL_SoundSEPlay(SE_DEX_CLICK);
             redraw_panels();
             return;
         }
         if ((keys & PAD_BUTTON_A) && !s_dex.info_page && s_dex.evo_jump_cnt > 0u) {
-            if (s_dex.evo_sel >= s_dex.evo_jump_cnt) s_dex.evo_sel = 0u;
-            EvoRow target = s_dex.evo_jumps[s_dex.evo_sel];
+            if (s_dex.evo_jump_cnt >= 2u) {
+                s_dex.evo_modal = 1u;
+                s_dex.evo_modal_top = 0u;
+                nav_set_modal_lock(TRUE);
+                GFL_SoundSEPlay(SE_DEX_CLICK);
+                redraw_panels();
+                return;
+            }
+            EvoRow target = s_dex.evo_jumps[0];
+            if ((target.flags & EVO_FLAG_SEEN) == 0u) {
+                GFL_SoundSEPlay(SE_DEX_BEEP);
+                return;
+            }
             jump_to_evo_target(info_main, common, lang_actors, lang_count, on_mon_change, ctx, &target);
             return;
         }

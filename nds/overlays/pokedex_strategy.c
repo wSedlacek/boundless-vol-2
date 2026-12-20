@@ -54,6 +54,7 @@ typedef void     (*fn_void_ptr)(void*);
 typedef void     (*fn_void_ptr_u32)(void*, uint32_t);
 typedef void     (*fn_void_ptr_2u32)(void*, uint32_t, uint32_t);
 typedef void     (*fn_void_ptr_3u32)(void*, uint32_t, uint32_t, uint32_t);
+typedef void     (*fn_void_ptr_4u32)(void*, uint32_t, uint32_t, uint32_t, uint32_t);
 typedef void     (*fn_void_ptr_u32_cptr)(void*, uint32_t, const void*);
 typedef void     (*fn_arc_load_ofs)(void*, uint32_t, uint32_t, uint32_t, void*);
 typedef void     (*fn_void_2ptr)(void*, void*);
@@ -69,6 +70,7 @@ typedef void     (*fn_ov296_card_update)(void*, uint32_t, uint32_t, uint32_t, ui
 
 // ARM9 system / input / audio / cache
 #define DEX_Snd_PlaySE                ((fn_void_u32)0x02006255u)
+#define DEX_HeapFree                  ((fn_void_ptr)0x0203A24Du)
 #define DEX_TP_GetPointTrg            ((fn_tp_get_trg)0x0203DAC9u)
 #define DEX_HID_GetPressed            ((fn_u32_void)0x0203DEFDu)
 #define DEX_HID_GetHeld               ((fn_u32_void)0x0203DF21u)
@@ -86,9 +88,16 @@ typedef uint32_t (*fn_pers_get)(void* rec, uint32_t param_id);
 
 #define DEX_ZukanSave_FromGameData    ((fn_ptr_ptr)0x0200D191u)
 #define DEX_ZukanSave_SetDexMode      ((fn_void_ptr_u32)0x0200D1E5u)
+#define DEX_ZukanSave_SetLastSpecies  ((fn_void_ptr_u32)0x0200D201u)
 #define DEX_ZukanSave_GetDisplayInfo  ((fn_zukan_get_disp)0x0200D3C9u)
 #define DEX_ZukanSave_IsCaught        ((fn_u32_ptr_u32)0x0200D661u)
 #define DEX_ZukanSave_IsSeen          ((fn_u32_ptr_u32)0x0200D7F5u)
+#define DEX_ZukanSave_HasSeenVariant  ((fn_u32_ptr_4u32)0x0200D8D5u)
+#define DEX_ZukanSave_GetSpindaPid    ((fn_u32_ptr_u32)0x0200DA19u)
+
+// AL[4] Boundless Pokédex form helpers (exact parity with OV 298 FORMS tab)
+#define DEX_AL4_GetDexFormCount       ((fn_u32_u32)0x021FD979u)
+#define DEX_AL4_SelectDisplayVariant  ((fn_void_ptr_4u32)0x021FD991u)
 
 // ARM9 Official Type & Category Icon Asset Helpers (a/0/8/2)
 #define DEX_TypeIcon_GetPlttNo        ((fn_u32_u32)0x0202D7E9u)      // 0..17 -> 0/1/2 (incl. Fairy!)
@@ -151,6 +160,7 @@ typedef uint32_t (*fn_pers_get)(void* rec, uint32_t param_id);
 #define DEX_OV298_DispGetClactUnit    ((fn_ptr_ptr)0x021A08E5u)
 #define DEX_OV298_NavCreateBtnsOrig   ((fn_ptr_ptr_u32)0x021A0AE1u)
 #define DEX_OV298_NavBtnSetEnable     ((fn_void_ptr_2u32)0x021A0D01u)
+#define DEX_OV298_NavBtnSetVisible    ((fn_void_ptr_2u32)0x021A0D11u)
 #define DEX_OV298_NavBtnIsVisible     ((fn_u32_ptr_u32)0x021A0D21u)
 #define DEX_OV298_NavBtnGetClact      ((fn_ptr_ptr_u32)0x021A0D59u)
 #define DEX_OV298_NavBtnSetPos        ((fn_void_ptr_u32_cptr)0x021A0D65u)
@@ -164,7 +174,10 @@ typedef uint32_t (*fn_pers_get)(void* rec, uint32_t param_id);
 #define DEX_OV298_InfoEndHookOrig     ((fn_void_3ptr)0x021A3125u)
 
 // Overlay 302 (Zukan Top Controller)
+#define DEX_OV302_FreeList            ((fn_void_ptr)0x021AD01Du)
+#define DEX_OV302_FreeHabitatList     ((fn_void_ptr)0x021AD031u)
 #define DEX_OV302_BuildDexList        ((fn_u32_ptr_ptr_u32)0x021AD625u)
+#define DEX_HEAPID_POKEDEX            0x69u
 
 // Resident ROM TM Move-ID tables
 #define ARM9_STD_TM_MOVE_TBL          ((const uint16_t*)0x02090C84u)
@@ -215,8 +228,16 @@ typedef uint32_t (*fn_pers_get)(void* rec, uint32_t param_id);
 #define KEY_X       0x0400u
 #define KEY_Y       0x0800u
 
-// SE ID matching OV 298 InfoTab click sound
+// SE IDs matching OV 298 InfoTab click & denied beep sounds
 #define SE_DEX_CLICK  0x054Au
+#define SE_DEX_BEEP   0x0557u
+
+#define EVO_FLAG_MEGA      0x01u
+#define EVO_FLAG_EXPLICIT  0x02u
+#define EVO_FLAG_PREEVO    0x04u
+#define EVO_FLAG_BASEFORM   0x08u
+#define EVO_FLAG_SEEN       0x10u
+#define EVO_FLAG_SKIP_STAGE 0x20u
 
 // Nav bar tab indices (0=INFO, 1=AREA, 2=CRY, 3=FORMS, 4=MOVES, 5=NONE)
 #define NAV_TAB_INFO   0u
@@ -426,7 +447,10 @@ typedef struct {
     uint16_t species;
     uint8_t  form;
     uint8_t  form_cnt;
+    uint8_t  seen_form_cnt;
+    uint8_t  seen_form_pos;
     uint8_t  evo_sel;        // Currently highlighted jump target in evo_jumps[]
+    void*    zukan;
     uint8_t  move_subtab;
     uint8_t  move_page;
     uint8_t  move_sel;
@@ -435,7 +459,8 @@ typedef struct {
     uint8_t  evo_chain_cnt;
     uint8_t  evo_chain_cur;  // Index of current Pokémon inside evo_chain[]
     uint8_t  evo_tail_branches; // >1 if final displayed node branches into N evolutions
-    uint8_t  evo_has_mega;   // 1 if this evolution line has a Mega/Primal/Ultra form
+    uint8_t  evo_tail_all_seen; // 1 if all tail branch targets have been seen
+    uint8_t  evo_has_mega;   // 1 if this evolution line has a seen Mega/Primal/Ultra form
     uint8_t  evo_jump_cnt;
     uint8_t  evo_modal;      // 1 when full-screen Top EVOLUTIONS browser is open (for 3+ branch lines like Eevee)
     uint8_t  evo_modal_top;  // Top visible scroll index inside EVOLUTIONS browser
@@ -485,7 +510,7 @@ static uint8_t  s_is_moves_tab = 0u;
 static uint16_t s_form_species = 0u;
 static uint8_t  s_form_override = 0u;
 static uint8_t  s_form_has_override = 0u;
-static uint16_t s_evo_jump_sp = 0u; // Non-zero when viewing an evolution jumped outside current list / unseen!
+static void*    s_pokedex_work = 0; // Active OV 302 PokedexWork* (for promoting Habitat/Search jumps to National Dex)
 static void*    s_nav_bar = 0;
 static uint8_t  s_nav_has_prev_next = 1u;
 static uint8_t  s_nav_modal_locked  = 0u;
@@ -1831,7 +1856,9 @@ static uint32_t lookup_entry_idx_for(uint32_t sp, uint32_t form) {
     return resolve_entry_idx(sp, form, tp.form_base, tp.form_cnt);
 }
 
-static uint32_t has_any_mega_for(uint32_t sp, uint32_t form) {
+static uint32_t is_species_form_seen(void* zukan, uint32_t sp, uint32_t form, uint32_t heap_id);
+
+static uint32_t has_seen_mega_for(uint32_t sp, uint32_t form) {
     if (!s_dex.arc_mega || s_dex.mega_file_sz < MEGA_TABLE_END_OFS) return 0u;
     uint32_t ofs = MEGA_TABLE_START_OFS;
     while (ofs + 18u <= MEGA_TABLE_END_OFS) {
@@ -1843,7 +1870,10 @@ static uint32_t has_any_mega_for(uint32_t sp, uint32_t form) {
         for (uint32_t off = 0u; off + 18u <= chunk; off += 18u) {
             const uint8_t* r = s_io_buf + off;
             uint16_t rec_sp = (uint16_t)(r[0] | ((uint16_t)r[1] << 8));
-            if (rec_sp == sp && r[8] == form && r[9] > 0u) return 1u;
+            if (rec_sp == sp && r[8] == form && r[9] > 0u &&
+                is_species_form_seen(s_dex.zukan, rec_sp, r[9], s_dex.heap_id)) {
+                return 1u;
+            }
         }
         ofs += chunk;
     }
@@ -1931,10 +1961,68 @@ static uint32_t load_direct_species_evos(uint32_t sp, uint32_t form, EvoChainNod
 }
 
 // Builds full Evolution Line chain (for Row 1) and interactive Jump Target list (for Row 2 + A/Y buttons)!
+static uint32_t is_species_form_seen(void* zukan, uint32_t sp, uint32_t form, uint32_t heap_id) {
+    if (!zukan || sp == 0u || !DEX_ZukanSave_IsSeen(zukan, sp)) {
+        return 0u;
+    }
+    uint32_t dex_fc = DEX_AL4_GetDexFormCount(sp);
+    if (dex_fc <= 1u) {
+        return (form == 0u) ? 1u : 0u;
+    }
+    if (form >= dex_fc) {
+        return 0u;
+    }
+    uint32_t sex = 0u, rare = 0u, disp_form = 0u;
+    DEX_ZukanSave_GetDisplayInfo(zukan, sp, &sex, &rare, &disp_form, heap_id);
+    if (disp_form == form) {
+        return 1u;
+    }
+    if (DEX_ZukanSave_HasSeenVariant(zukan, sp, 2u, 0u, form) ||
+        DEX_ZukanSave_HasSeenVariant(zukan, sp, 2u, 1u, form)) {
+        return 1u;
+    }
+    return 0u;
+}
+
+static void resolve_seen_sex_rare_for_form(void* zukan, uint32_t sp, uint32_t form, uint32_t heap_id,
+                                           uint32_t* out_sex, uint32_t* out_rare) {
+    uint32_t sex = 0u, rare = 0u, disp_form = 0u;
+    if (zukan && DEX_ZukanSave_IsSeen(zukan, sp)) {
+        DEX_ZukanSave_GetDisplayInfo(zukan, sp, &sex, &rare, &disp_form, heap_id);
+        if (sex > 2u)  sex  = 0u;
+        if (rare > 1u) rare = 0u;
+        if (form != disp_form &&
+            !DEX_ZukanSave_HasSeenVariant(zukan, sp, sex, rare, form) &&
+            DEX_ZukanSave_HasSeenVariant(zukan, sp, sex, rare ^ 1u, form)) {
+            rare ^= 1u;
+        }
+    }
+    if (out_sex)  *out_sex  = sex;
+    if (out_rare) *out_rare = rare;
+}
+
+static void commit_displayed_form(void* zukan, uint32_t sp, uint32_t form, uint32_t heap_id) {
+    if (!zukan || sp == 0u || !is_species_form_seen(zukan, sp, form, heap_id)) return;
+    uint32_t sex = 0u, rare = 0u;
+    resolve_seen_sex_rare_for_form(zukan, sp, form, heap_id, &sex, &rare);
+    DEX_AL4_SelectDisplayVariant(zukan, sp, sex, rare, form);
+}
+
+static uint32_t evo_jump_has_target(uint32_t jcnt, uint16_t tsp, uint8_t tfm) {
+    if (tsp == s_dex.species && tfm == s_dex.form) return 1u;
+    for (uint32_t i = 0u; i < jcnt; i++) {
+        if (s_dex.evo_jumps[i].target_sp == tsp && s_dex.evo_jumps[i].target_form == tfm) {
+            return 1u;
+        }
+    }
+    return 0u;
+}
+
 static void build_evo_line_cache(uint32_t cur_entry_idx) {
     s_dex.evo_chain_cnt     = 0u;
     s_dex.evo_chain_cur     = 0u;
     s_dex.evo_tail_branches = 0u;
+    s_dex.evo_tail_all_seen = 0u;
     s_dex.evo_has_mega      = 0u;
     s_dex.evo_jump_cnt      = 0u;
 
@@ -1950,8 +2038,6 @@ static void build_evo_line_cache(uint32_t cur_entry_idx) {
     EvoChainNode anc[3];
     uint32_t anc_cnt = 0u;
     uint32_t walk_entry = line_entry;
-    uint16_t direct_pre_sp   = 0u;
-    uint8_t  direct_pre_form = 0u;
     for (uint32_t step = 0u; step < 2u; step++) {
         if (walk_entry == 0u || walk_entry >= DEX_PREEVO_CAP) break;
         uint16_t packed = kDexPreEvoTable[walk_entry];
@@ -1959,10 +2045,6 @@ static void build_evo_line_cache(uint32_t cur_entry_idx) {
         uint16_t psp = packed & 0x7FFu;
         uint8_t  pfm = (uint8_t)((packed >> 11) & 0x1Fu);
         if (psp == 0u || psp == line_sp) break;
-        if (step == 0u) {
-            direct_pre_sp   = psp;
-            direct_pre_form = pfm;
-        }
         anc[anc_cnt].sp   = psp;
         anc[anc_cnt].form = pfm;
         anc[anc_cnt].pad  = 0u;
@@ -1991,14 +2073,11 @@ static void build_evo_line_cache(uint32_t cur_entry_idx) {
         uint32_t n = load_direct_species_evos(f_sp, f_fm, nexts, 10u);
         if (n == 0u) break;
         if (n == 1u) {
-            // Avoid cycles
             if (nexts[0].sp == f_sp) break;
             s_dex.evo_chain[s_dex.evo_chain_cnt++] = nexts[0];
             f_sp = nexts[0].sp;
             f_fm = nexts[0].form;
         } else {
-            // Distinct branches from f_sp (e.g. Eevee -> 8 Evos, Kirlia -> 2 Evos, Toxel -> 2 Forms)
-            // If all branches share the same target species (e.g. Toxel -> Toxtricity Amped/Low Key), show that species!
             uint32_t same_sp = 1u;
             for (uint32_t k = 1u; k < n; k++) {
                 if (nexts[k].sp != nexts[0].sp) { same_sp = 0u; break; }
@@ -2009,47 +2088,87 @@ static void build_evo_line_cache(uint32_t cur_entry_idx) {
                 f_fm = nexts[0].form;
             } else {
                 s_dex.evo_tail_branches = (uint8_t)n;
+                uint32_t all_seen = 1u;
+                for (uint32_t k = 0u; k < n; k++) {
+                    if (!is_species_form_seen(s_dex.zukan, nexts[k].sp, nexts[k].form, s_dex.heap_id)) {
+                        all_seen = 0u;
+                        break;
+                    }
+                }
+                s_dex.evo_tail_all_seen = (uint8_t)all_seen;
                 break;
             }
         }
     }
 
-    // Check if the final stage in the displayed chain (or current mon) has a Mega/Primal/Ultra form
-    if (is_mega_form || has_any_mega_for(line_sp, line_form)) {
+    // Only advertise +M when at least one Mega/Primal/Ultra form in this line has been seen
+    if (is_mega_form || has_seen_mega_for(line_sp, line_form)) {
         s_dex.evo_has_mega = 1u;
     } else if (s_dex.evo_tail_branches == 0u && s_dex.evo_chain_cnt > 0u) {
         const EvoChainNode* tail = &s_dex.evo_chain[s_dex.evo_chain_cnt - 1u];
-        if (has_any_mega_for(tail->sp, tail->form)) {
+        if (has_seen_mega_for(tail->sp, tail->form)) {
             s_dex.evo_has_mega = 1u;
         }
     }
 
-    // 3. Populate interactive jump list in priority order:
-    //    (a) Direct forward evolutions & Megas of current (species, form)
-    //    (b) Return to Base Form if currently viewing a Mega/Primal form
-    //    (c) Direct Pre-Evolution (if any)
+    // 3. Populate interactive jump list strictly with SEEN targets:
+    //    (a) Direct forward evos & Megas if seen; if a direct non-Mega stage is unseen,
+    //        bridge across it to any seen Stage 3 descendants so missing middle stages don't dead-end.
+    //    (b) Return to Base Form if currently viewing a Mega/Primal form (when seen).
+    //    (c) Nearest seen ancestor (direct Pre-Evo if seen, else Stage 1 Base Stage if seen).
     uint32_t jcnt = 0u;
     for (uint32_t i = 0u; i < s_dex.evo_cnt && jcnt < MAX_EVO_JUMPS; i++) {
-        s_dex.evo_jumps[jcnt++] = s_dex.evo_cache[i];
+        const EvoRow* e = &s_dex.evo_cache[i];
+        if (is_species_form_seen(s_dex.zukan, e->target_sp, e->target_form, s_dex.heap_id)) {
+            if (!evo_jump_has_target(jcnt, e->target_sp, e->target_form)) {
+                s_dex.evo_jumps[jcnt] = *e;
+                s_dex.evo_jumps[jcnt].flags |= EVO_FLAG_SEEN;
+                jcnt++;
+            }
+        } else if ((e->flags & EVO_FLAG_MEGA) == 0u) {
+            EvoChainNode nexts[10];
+            uint32_t n2 = load_direct_species_evos(e->target_sp, e->target_form, nexts, 10u);
+            for (uint32_t k = 0u; k < n2 && jcnt < MAX_EVO_JUMPS; k++) {
+                if (is_species_form_seen(s_dex.zukan, nexts[k].sp, nexts[k].form, s_dex.heap_id) &&
+                    !evo_jump_has_target(jcnt, nexts[k].sp, nexts[k].form)) {
+                    s_dex.evo_jumps[jcnt].target_sp   = nexts[k].sp;
+                    s_dex.evo_jumps[jcnt].target_form = nexts[k].form;
+                    s_dex.evo_jumps[jcnt].method      = 0u;
+                    s_dex.evo_jumps[jcnt].param       = 0u;
+                    s_dex.evo_jumps[jcnt].flags       = EVO_FLAG_SEEN | EVO_FLAG_SKIP_STAGE;
+                    jcnt++;
+                }
+            }
+        }
     }
-    if (is_mega_form && jcnt < MAX_EVO_JUMPS) {
+    if (is_mega_form && jcnt < MAX_EVO_JUMPS &&
+        is_species_form_seen(s_dex.zukan, s_dex.species, mega_base_form, s_dex.heap_id) &&
+        !evo_jump_has_target(jcnt, s_dex.species, mega_base_form)) {
         s_dex.evo_jumps[jcnt].target_sp   = s_dex.species;
         s_dex.evo_jumps[jcnt].target_form = mega_base_form;
         s_dex.evo_jumps[jcnt].method      = 0u;
         s_dex.evo_jumps[jcnt].param       = 0u;
-        s_dex.evo_jumps[jcnt].flags       = 8u; // is_base_form
+        s_dex.evo_jumps[jcnt].flags       = EVO_FLAG_BASEFORM | EVO_FLAG_SEEN;
         jcnt++;
     }
-    if (direct_pre_sp > 0u && jcnt < MAX_EVO_JUMPS) {
-        s_dex.evo_jumps[jcnt].target_sp   = direct_pre_sp;
-        s_dex.evo_jumps[jcnt].target_form = direct_pre_form;
-        s_dex.evo_jumps[jcnt].method      = 0u;
-        s_dex.evo_jumps[jcnt].param       = 0u;
-        s_dex.evo_jumps[jcnt].flags       = 4u; // is_pre_evo
-        jcnt++;
+    for (uint32_t step = 0u; step < anc_cnt && jcnt < MAX_EVO_JUMPS; step++) {
+        if (is_species_form_seen(s_dex.zukan, anc[step].sp, anc[step].form, s_dex.heap_id)) {
+            if (!evo_jump_has_target(jcnt, anc[step].sp, anc[step].form)) {
+                s_dex.evo_jumps[jcnt].target_sp   = anc[step].sp;
+                s_dex.evo_jumps[jcnt].target_form = anc[step].form;
+                s_dex.evo_jumps[jcnt].method      = 0u;
+                s_dex.evo_jumps[jcnt].param       = 0u;
+                s_dex.evo_jumps[jcnt].flags       = (uint8_t)(EVO_FLAG_PREEVO | EVO_FLAG_SEEN |
+                                                              ((step > 0u) ? EVO_FLAG_SKIP_STAGE : 0u));
+                jcnt++;
+            }
+            break;
+        }
     }
     s_dex.evo_jump_cnt = (uint8_t)jcnt;
-    if (s_dex.evo_sel >= s_dex.evo_jump_cnt) s_dex.evo_sel = 0u;
+    if (s_dex.evo_sel >= s_dex.evo_jump_cnt) {
+        s_dex.evo_sel = 0u;
+    }
 }
 
 // Loads Personal + Evos + Megas + Evolution Line + Learnset + Egg + TM/HM ONCE per (species, form)!
@@ -2065,6 +2184,18 @@ static void ensure_species_caches(void) {
         s_dex.form = 0u;
         load_personal(s_dex.species, 0u, &s_dex.cur_p);
     }
+
+    // Count seen forms so Form X/N and START cycling reflect only seen forms!
+    uint32_t seen_cnt = 0u;
+    uint32_t seen_pos = 1u;
+    for (uint32_t f = 0u; f < s_dex.form_cnt; f++) {
+        if (f == s_dex.form || is_species_form_seen(s_dex.zukan, s_dex.species, f, s_dex.heap_id)) {
+            seen_cnt++;
+            if (f == s_dex.form) seen_pos = seen_cnt;
+        }
+    }
+    s_dex.seen_form_cnt = (uint8_t)(seen_cnt > 0u ? seen_cnt : 1u);
+    s_dex.seen_form_pos = (uint8_t)seen_pos;
 
     uint32_t entry_idx = resolve_entry_idx(s_dex.species, s_dex.form, s_dex.cur_p.form_base, s_dex.cur_p.form_cnt);
     s_dex.evo_cnt = (uint16_t)load_evos_and_megas(s_dex.species, s_dex.form, entry_idx, s_dex.evo_cache, MAX_EVO_ROWS);
@@ -2374,13 +2505,13 @@ static void render_info_top_screen(void* bmp) {
     uint32_t has_unique_ha = (p->abil_h > 0u && p->abil_h != p->abil1 && p->abil_h != p->abil2);
     draw_micro_tag(bmp, 14u, 99u, has_unique_ha ? COL_CRIMSON : COL_CHAR_LIGHT, 0u);
     uint32_t ha_max_w = 204u;
-    if (s_dex.form_cnt > 1u) {
+    if (s_dex.seen_form_cnt > 1u) {
         LocalStrBuf fb;
         sb_init(&fb);
         sb_append_ascii(&fb, "Form ");
-        sb_append_u32(&fb, (uint32_t)s_dex.form + 1u);
+        sb_append_u32(&fb, (uint32_t)s_dex.seen_form_pos);
         sb_append_ascii(&fb, "/");
-        sb_append_u32(&fb, (uint32_t)s_dex.form_cnt);
+        sb_append_u32(&fb, (uint32_t)s_dex.seen_form_cnt);
         uint32_t fw = s_dex.font ? DEX_Font_GetWidth(&fb, s_dex.font, 0u) : 44u;
         draw_text_right(bmp, 242, 97, &fb, COL_CHAR_LIGHT, COL_TEXT_SH);
         ha_max_w = (200u > fw) ? (200u - fw) : 130u;
@@ -2413,9 +2544,17 @@ static void render_info_top_screen(void* bmp) {
 
         uint32_t total_w = extra_w;
         uint32_t node_w[MAX_EVO_CHAIN];
+        uint8_t  node_seen_arr[MAX_EVO_CHAIN];
         for (uint32_t i = 0u; i < chain_cnt; i++) {
+            uint32_t is_cur = (i == s_dex.evo_chain_cur);
+            uint32_t seen = is_cur || is_species_form_seen(s_dex.zukan, s_dex.evo_chain[i].sp, s_dex.evo_chain[i].form, s_dex.heap_id);
+            node_seen_arr[i] = (uint8_t)seen;
             sb_init(&sb);
-            sb_append_msg(&sb, s_dex.msg_species, s_dex.evo_chain[i].sp, 14u);
+            if (seen) {
+                sb_append_msg(&sb, s_dex.msg_species, s_dex.evo_chain[i].sp, 14u);
+            } else {
+                sb_append_ascii(&sb, "?????");
+            }
             node_w[i] = s_dex.font ? DEX_Font_GetWidth(&sb, s_dex.font, 0u) : 40u;
             total_w += node_w[i];
             if (i > 0u) total_w += 8u;
@@ -2434,13 +2573,19 @@ static void render_info_top_screen(void* bmp) {
                 draw_tri_arrow(bmp, cx + 1u, evo_y + 4u, 1u, COL_CHARCOAL);
                 cx += 7u;
             }
+            uint32_t is_cur = (i == s_dex.evo_chain_cur);
+            uint32_t node_seen = node_seen_arr[i];
             sb_init(&sb);
-            sb_append_msg(&sb, s_dex.msg_species, s_dex.evo_chain[i].sp, 14u);
+            if (node_seen) {
+                sb_append_msg(&sb, s_dex.msg_species, s_dex.evo_chain[i].sp, 14u);
+            } else {
+                sb_append_ascii(&sb, "?????");
+            }
             uint32_t cap = (total_w <= max_chain_w) ? 156u : per_node_cap;
-            if (total_w > max_chain_w && i == s_dex.evo_chain_cur && cap + 10u < avail_names) {
+            if (total_w > max_chain_w && is_cur && cap + 10u < avail_names) {
                 cap += 6u;
             }
-            if (s_dex.font && DEX_Font_GetWidth(&sb, s_dex.font, 0u) > cap) {
+            if (node_seen && s_dex.font && DEX_Font_GetWidth(&sb, s_dex.font, 0u) > cap) {
                 while (sb.len > 2u) {
                     sb.len--;
                     sb.chars[sb.len] = (uint16_t)'.';
@@ -2457,9 +2602,8 @@ static void render_info_top_screen(void* bmp) {
                 sb_fit_width(&sb, (246u > cx) ? (246u - cx) : 0u);
                 w = s_dex.font ? DEX_Font_GetWidth(&sb, s_dex.font, 0u) : 0u;
             }
-            uint32_t is_cur = (i == s_dex.evo_chain_cur);
             draw_text_sb(bmp, (int32_t)cx, (int32_t)evo_y, &sb,
-                         is_cur ? COL_CRIMSON : COL_INK, COL_TEXT_SH);
+                         is_cur ? COL_CRIMSON : (node_seen ? COL_INK : COL_CHAR_LIGHT), COL_TEXT_SH);
             if (is_cur && w > 2u) {
                 fill_rect(bmp, cx, evo_y + 12u, w, 1u, COL_CRIMSON);
             }
@@ -2470,8 +2614,12 @@ static void render_info_top_screen(void* bmp) {
             draw_tri_arrow(bmp, cx + 1u, evo_y + 4u, 1u, COL_CHARCOAL);
             cx += 7u;
             sb_init(&sb);
-            sb_append_u32(&sb, s_dex.evo_tail_branches);
-            sb_append_ascii(&sb, " Evos");
+            if (s_dex.evo_tail_all_seen) {
+                sb_append_u32(&sb, s_dex.evo_tail_branches);
+                sb_append_ascii(&sb, " Evos");
+            } else {
+                sb_append_ascii(&sb, "?????");
+            }
             draw_text_sb(bmp, (int32_t)cx, (int32_t)evo_y, &sb, COL_CHAR_LIGHT, COL_TEXT_SH);
             cx += (s_dex.font ? DEX_Font_GetWidth(&sb, s_dex.font, 0u) : 32u) + 2u;
         }
@@ -2480,16 +2628,15 @@ static void render_info_top_screen(void* bmp) {
         }
     }
 
-    // Row 2: Native DS circular Ⓐ jump target + Ⓨ 1/2 (for 2 targets) or Ⓨ All (for 3+ branches like Eevee!)
+    // Row 2: Seen-only Evo jump bar — 1 seen target: Ⓐ jumps directly; 2+ seen targets: Ⓐ/Ⓨ opens picker!
     if (jcnt > 0u) {
-        if (s_dex.evo_sel >= jcnt) s_dex.evo_sel = 0u;
-        const EvoRow* jt = &s_dex.evo_jumps[s_dex.evo_sel];
+        const EvoRow* jt = &s_dex.evo_jumps[0];
         uint32_t sub_y = evo_y + 15u;
         uint32_t sub_h = (sub_y + 14u <= 176u) ? 14u : (176u - sub_y);
         draw_summary_subbox(bmp, 10u, sub_y, 236u, sub_h);
 
         uint32_t right_limit = 242u;
-        if (jcnt >= 3u) {
+        if (jcnt >= 2u) {
             sb_init(&sb);
             sb_append_ascii(&sb, "All");
             uint32_t cw = s_dex.font ? DEX_Font_GetWidth(&sb, s_dex.font, 0u) : 16u;
@@ -2497,37 +2644,34 @@ static void render_info_top_screen(void* bmp) {
             uint32_t y_icon_x = (240u > cw + 10u) ? (240u - cw - 10u) : 210u;
             draw_ds_btn_circle(bmp, y_icon_x, sub_y + 2u, 1u, COL_CRIMSON);
             right_limit = (y_icon_x > 4u) ? (y_icon_x - 4u) : 200u;
-        } else if (jcnt == 2u) {
-            sb_init(&sb);
-            sb_append_u32(&sb, (uint32_t)s_dex.evo_sel + 1u);
-            sb_append_ascii(&sb, "/2");
-            uint32_t cw = s_dex.font ? DEX_Font_GetWidth(&sb, s_dex.font, 0u) : 18u;
-            draw_text_right(bmp, 242, (int32_t)sub_y - 1, &sb, COL_CHAR_LIGHT, COL_TEXT_SH);
-            uint32_t y_icon_x = (240u > cw + 10u) ? (240u - cw - 10u) : 206u;
-            draw_ds_btn_circle(bmp, y_icon_x, sub_y + 2u, 1u, COL_CHAR_LIGHT);
-            right_limit = (y_icon_x > 4u) ? (y_icon_x - 4u) : 196u;
         }
 
-        // Left: crisp native circular Ⓐ icon + target Pokémon & evolution method!
-        uint32_t a_col = (jt->flags & 1u) ? COL_BLUE : ((jt->flags & (4u | 8u)) ? COL_CHARCOAL : COL_CRIMSON);
+        uint32_t a_col = (jt->flags & EVO_FLAG_MEGA) ? COL_BLUE
+                       : ((jt->flags & (EVO_FLAG_PREEVO | EVO_FLAG_BASEFORM)) ? COL_CHARCOAL : COL_CRIMSON);
         draw_ds_btn_circle(bmp, 14u, sub_y + 2u, 0u, a_col);
 
-        if (jt->flags & 1u) {
+        if (jt->flags & EVO_FLAG_MEGA) {
             sb_init(&sb);
             sb_append_ascii(&sb, (jt->method == 1u && is_gmax_item(jt->param)) ? "G-Max  " : "Mega  ");
             format_evo_condition(&sb, jt, s_dex.species);
             draw_text_sb_fit(bmp, 27, (int32_t)sub_y - 1, (right_limit > 27u) ? (right_limit - 27u) : 80u,
                              &sb, COL_BLUE, COL_TEXT_SH);
-        } else if (jt->flags & 8u) {
+        } else if (jt->flags & EVO_FLAG_BASEFORM) {
             sb_init(&sb);
             sb_append_msg(&sb, s_dex.msg_species, jt->target_sp, 14u);
             sb_append_ascii(&sb, "  Base Form");
             draw_text_sb_fit(bmp, 27, (int32_t)sub_y - 1, (right_limit > 27u) ? (right_limit - 27u) : 80u,
                              &sb, COL_INK, COL_TEXT_SH);
-        } else if (jt->flags & 4u) {
+        } else if (jt->flags & EVO_FLAG_PREEVO) {
             sb_init(&sb);
             sb_append_msg(&sb, s_dex.msg_species, jt->target_sp, 14u);
-            sb_append_ascii(&sb, "  Pre-Evo");
+            sb_append_ascii(&sb, (jt->flags & EVO_FLAG_SKIP_STAGE) ? "  Base Stage" : "  Pre-Evo");
+            draw_text_sb_fit(bmp, 27, (int32_t)sub_y - 1, (right_limit > 27u) ? (right_limit - 27u) : 80u,
+                             &sb, COL_INK, COL_TEXT_SH);
+        } else if (jt->flags & EVO_FLAG_SKIP_STAGE) {
+            sb_init(&sb);
+            sb_append_msg(&sb, s_dex.msg_species, jt->target_sp, 14u);
+            sb_append_ascii(&sb, "  Stage 3");
             draw_text_sb_fit(bmp, 27, (int32_t)sub_y - 1, (right_limit > 27u) ? (right_limit - 27u) : 80u,
                              &sb, COL_INK, COL_TEXT_SH);
         } else {
@@ -2656,11 +2800,11 @@ static void render_info_details_page(void* bmp) {
     LocalStrBuf sb;
     sb_init(&sb);
     sb_append_msg(&sb, s_dex.msg_species, s_dex.species, 14u);
-    if (s_dex.form_cnt > 1u) {
+    if (s_dex.seen_form_cnt > 1u) {
         sb_append_ascii(&sb, " F");
-        sb_append_u32(&sb, (uint32_t)s_dex.form + 1u);
+        sb_append_u32(&sb, (uint32_t)s_dex.seen_form_pos);
         sb_append_ascii(&sb, "/");
-        sb_append_u32(&sb, (uint32_t)s_dex.form_cnt);
+        sb_append_u32(&sb, (uint32_t)s_dex.seen_form_cnt);
     }
     draw_text_sb_fit(bmp, 12, 8, 142u, &sb, COL_WHITE, COL_BLACK);
 
@@ -2860,21 +3004,25 @@ static void render_evo_modal_top_screen(void* bmp) {
 
         const EvoRow* e = &s_dex.evo_jumps[idx];
         uint32_t is_sel = (idx == s_dex.evo_sel);
+        uint32_t can_jump = (e->flags & EVO_FLAG_SEEN) != 0u;
 
         if (is_sel) {
+            uint32_t hl_col = can_jump ? COL_YELLOW : COL_TEXT_SH;
             fill_rect(bmp, 7u, ry, row_w, 19u, COL_CHARCOAL);
-            fill_rect(bmp, 7u, ry, row_w, 1u, COL_YELLOW);
-            fill_rect(bmp, 7u, ry + 18u, row_w, 1u, COL_YELLOW);
-            fill_rect(bmp, 7u, ry, 1u, 19u, COL_YELLOW);
-            fill_rect(bmp, 7u + row_w - 1u, ry, 1u, 19u, COL_YELLOW);
-            draw_tri_arrow(bmp, 11u, ry + 6u, 1u, COL_YELLOW);
+            fill_rect(bmp, 7u, ry, row_w, 1u, hl_col);
+            fill_rect(bmp, 7u, ry + 18u, row_w, 1u, hl_col);
+            fill_rect(bmp, 7u, ry, 1u, 19u, hl_col);
+            fill_rect(bmp, 7u + row_w - 1u, ry, 1u, 19u, hl_col);
+            draw_tri_arrow(bmp, 11u, ry + 6u, 1u, hl_col);
         } else if (r + 1u < EVO_MODAL_ROWS) {
             fill_rect(bmp, 7u, ry + 18u, row_w, 1u, COL_TEXT_SH);
         }
 
-        uint32_t fg_name = is_sel ? COL_WHITE : ((e->flags & 1u) ? COL_BLUE : COL_INK);
+        uint32_t fg_name = is_sel ? (can_jump ? COL_WHITE : COL_TEXT_SH)
+                                  : (can_jump ? ((e->flags & 1u) ? COL_BLUE : COL_INK) : COL_CHAR_LIGHT);
         uint32_t sh_name = is_sel ? COL_BLACK : COL_TEXT_SH;
-        uint32_t fg_cond = is_sel ? COL_YELLOW : ((e->flags & 1u) ? COL_BLUE : COL_CHAR_LIGHT);
+        uint32_t fg_cond = is_sel ? (can_jump ? COL_YELLOW : COL_TEXT_SH)
+                                  : (can_jump ? ((e->flags & 1u) ? COL_BLUE : COL_CHAR_LIGHT) : COL_CHAR_LIGHT);
 
         // Target name (left)
         sb_init(&sb);
@@ -2897,10 +3045,12 @@ static void render_evo_modal_top_screen(void* bmp) {
 
         // Method / condition (right-aligned, pixel-fitted so never collides with name!)
         sb_init(&sb);
-        if (e->flags & 8u) {
+        if (e->flags & EVO_FLAG_BASEFORM) {
             sb_append_ascii(&sb, "Base Form");
-        } else if (e->flags & 4u) {
-            sb_append_ascii(&sb, "Pre-Evo");
+        } else if (e->flags & EVO_FLAG_PREEVO) {
+            sb_append_ascii(&sb, (e->flags & EVO_FLAG_SKIP_STAGE) ? "Base Stage" : "Pre-Evo");
+        } else if (e->flags & EVO_FLAG_SKIP_STAGE) {
+            sb_append_ascii(&sb, "Stage 3");
         } else {
             format_evo_condition(&sb, e, s_dex.species);
         }
@@ -2923,8 +3073,12 @@ static void render_evo_modal_top_screen(void* bmp) {
     fill_rect(bmp, 7u, 152u, 242u, 19u, COL_CHARCOAL);
     fill_rect(bmp, 7u, 152u, 242u, 1u,  COL_CHAR_LIGHT);
 
-    draw_ds_btn_circle(bmp, 16u, 157u, 0u, COL_YELLOW);
-    draw_text(bmp, 29, 155, "Jump", COL_WHITE, COL_BLACK);
+    if ((s_dex.evo_jumps[s_dex.evo_sel].flags & EVO_FLAG_SEEN) != 0u) {
+        draw_ds_btn_circle(bmp, 16u, 157u, 0u, COL_YELLOW);
+        draw_text(bmp, 29, 155, "Jump", COL_WHITE, COL_BLACK);
+    } else {
+        draw_text(bmp, 16, 155, "Unseen", COL_TEXT_SH, COL_BLACK);
+    }
 
     draw_text(bmp, 94, 155, "D-Pad: Scroll", COL_TEXT_SH, COL_BLACK);
 
@@ -2987,11 +3141,11 @@ static void render_moves_top_screen(void* bmp) {
     LocalStrBuf sb;
     sb_init(&sb);
     sb_append_msg(&sb, s_dex.msg_species, s_dex.species, 16u);
-    if (s_dex.form_cnt > 1u) {
+    if (s_dex.seen_form_cnt > 1u) {
         sb_append_ascii(&sb, " F");
-        sb_append_u32(&sb, (uint32_t)s_dex.form + 1u);
+        sb_append_u32(&sb, (uint32_t)s_dex.seen_form_pos);
         sb_append_ascii(&sb, "/");
-        sb_append_u32(&sb, (uint32_t)s_dex.form_cnt);
+        sb_append_u32(&sb, (uint32_t)s_dex.seen_form_cnt);
     }
     sb_fit_width(&sb, 130u);
     draw_text_right(bmp, 214, 3, &sb, COL_WHITE, COL_INK);
@@ -3352,21 +3506,20 @@ static void hide_bottom_card_for_moves(void* tab_work) {
 static void sync_species_from_param(void* param) {
     uint16_t sp = (uint16_t)DEX_OV298_ParamGetSpecies(param);
     uint8_t form = 0u;
+    void* game_data = param ? DEX_OV298_ParamGetGameData(param) : 0;
+    void* zukan = game_data ? DEX_ZukanSave_FromGameData(game_data) : 0;
+    s_dex.zukan = zukan;
 
-    // Preserve user's START form selection seamlessly across INFO <-> MOVES for the same species!
-    if (s_form_has_override && s_form_species == sp) {
+    // Preserve user's seen form selection seamlessly across INFO <-> MOVES for the same species!
+    if (s_form_has_override && s_form_species == sp && is_species_form_seen(zukan, sp, s_form_override, s_dex.heap_id)) {
         form = s_form_override;
     } else {
         s_form_has_override = 0u;
         s_form_species = sp;
-        void* game_data = DEX_OV298_ParamGetGameData(param);
-        if (game_data) {
-            void* zukan = DEX_ZukanSave_FromGameData(game_data);
-            if (zukan) {
-                uint32_t sex = 0u, rare = 0u, disp_form = 0u;
-                DEX_ZukanSave_GetDisplayInfo(zukan, sp, &sex, &rare, &disp_form, s_dex.heap_id);
-                if (disp_form < 32u) form = (uint8_t)disp_form;
-            }
+        if (zukan) {
+            uint32_t sex = 0u, rare = 0u, disp_form = 0u;
+            DEX_ZukanSave_GetDisplayInfo(zukan, sp, &sex, &rare, &disp_form, s_dex.heap_id);
+            if (disp_form < 32u) form = (uint8_t)disp_form;
         }
         s_form_override = form;
     }
@@ -3382,49 +3535,120 @@ static void sync_species_from_param(void* param) {
     s_dex.cache_valid   = 0u;
 }
 
-// Refreshes the native OV 296 bottom-screen Pokédex card (sprite, name, #, types, HT/WT, flavor text)
-// with zero-initialized display params so both START form-switches AND jumps to unseen evolutions are 100% safe!
+// Refreshes the native OV 296 bottom-screen Pokédex card with the exact seen/caught details
+// that the player has unlocked for (sp, form).
 static void refresh_bottom_card(void* tab_work, void* param, uint16_t sp, uint8_t form) {
     if (!tab_work || !param || s_is_moves_tab) return;
     void* btm_card = *(void**)((uint8_t*)tab_work + 4u);
     if (!btm_card) return;
 
-    uint32_t sex = 0u, rare = 0u, disp_form = 0u, is_caught = 0u;
+    uint32_t sex = 0u, rare = 0u, pid = 0u, is_caught = 0u;
     void* game_data = DEX_OV298_ParamGetGameData(param);
     if (game_data) {
         void* zukan = DEX_ZukanSave_FromGameData(game_data);
         if (zukan) {
             is_caught = DEX_ZukanSave_IsCaught(zukan, sp);
-            if (DEX_ZukanSave_IsSeen(zukan, sp)) {
-                DEX_ZukanSave_GetDisplayInfo(zukan, sp, &sex, &rare, &disp_form, s_dex.heap_id);
-                if (sex > 2u) sex = 0u;
-                if (rare > 1u) rare = 0u;
+            resolve_seen_sex_rare_for_form(zukan, sp, form, s_dex.heap_id, &sex, &rare);
+            if (sp == 327u) {
+                pid = DEX_ZukanSave_GetSpindaPid(zukan, 0u);
             }
         }
     }
-    // Always pass is_caught=1 to CardUpdate so jumped evolutions display their FULL Pokédex entry
-    // (Types, Category, HT/WT, Footprint, and Flavor Text), then redraw ONLY the unlit red hexagon
-    // via native OV 296 DEX_OV296_DrawBall (0x0219EA01) when the species is not yet caught!
-    DEX_OV296_CardUpdate(btm_card, sp, form, sex, rare, 0u, 1u);
-    if (!is_caught) {
-        *(uint32_t*)((uint8_t*)btm_card + 8u) = 0u;
-        DEX_OV296_DrawBall(btm_card);
-        *(uint32_t*)((uint8_t*)btm_card + 8u) = 1u;
-    }
+    DEX_OV296_CardUpdate(btm_card, sp, form, sex, rare, pid, is_caught ? 1u : 0u);
 }
 
-// Jumps cleanly to any evolution / Mega / pre-evolution target (works in National, Habitat, AND for unseen evolutions!)
+static void nav_enable_national_mode(uint32_t show_arrows) {
+    if (!s_nav_bar) return;
+    uint8_t* nb = (uint8_t*)s_nav_bar;
+    void* mgr = *(void**)(nb + 0x2Cu);
+    if (!mgr) return;
+    *(uint32_t*)(nb + 0x08u) = 0u; // mode = National
+    DEX_OV298_NavBtnSetVisible(mgr, nav_get_btn_id(s_nav_bar, 5u), 1u);
+    DEX_OV298_NavBtnSetEnable(mgr, nav_get_btn_id(s_nav_bar, 5u), 1u);
+    if (show_arrows) {
+        *(uint32_t*)(nb + 0x3Cu) = 1u; // showArrows = TRUE
+        s_nav_has_prev_next = 1u;
+        DEX_OV298_NavBtnSetVisible(mgr, nav_get_btn_id(s_nav_bar, 7u), 1u);
+        DEX_OV298_NavBtnSetVisible(mgr, nav_get_btn_id(s_nav_bar, 8u), 1u);
+        if (!s_nav_modal_locked) {
+            DEX_OV298_NavBtnSetEnable(mgr, nav_get_btn_id(s_nav_bar, 7u), 1u);
+            DEX_OV298_NavBtnSetEnable(mgr, nav_get_btn_id(s_nav_bar, 8u), 1u);
+        }
+    }
+    nav_recenter_visible_tabs(s_nav_bar);
+}
+
+// Promotes an active Habitat or Search Detail session into the full National Dex list so
+// jumping to an evolution outside the current subset is a genuine full jump (UP/DOWN, AREA,
+// and backing out with cursor on target_sp all work natively!).
+static uint32_t promote_to_national_list(void* param, void* zukan, uint16_t target_sp) {
+    if (!s_pokedex_work || !param || !zukan) return 0u;
+    uint8_t* pw = (uint8_t*)s_pokedex_work;
+    uint8_t* detail = *(uint8_t**)(pw + 0x38u);
+    if (!detail) return 0u;
+
+    DEX_ZukanSave_SetDexMode(zukan, 1u); // DEX_NATIONAL
+    uint16_t* new_list = 0;
+    uint32_t new_cnt = DEX_OV302_BuildDexList(zukan, &new_list, DEX_HEAPID_POKEDEX);
+    if (!new_list || new_cnt == 0u) return 0u;
+
+    uint16_t new_idx = 0u;
+    uint32_t found = 0u;
+    for (uint32_t i = 0u; i < new_cnt; i++) {
+        if (new_list[i] == target_sp) {
+            new_idx = (uint16_t)i;
+            found = 1u;
+            break;
+        }
+    }
+    if (!found) {
+        DEX_HeapFree(new_list);
+        return 0u;
+    }
+
+    // Swap DetailParam + DetailCommon pointers BEFORE freeing old Habitat/Search lists!
+    *(const uint16_t**)(detail + 0x08u) = new_list;
+    *(uint16_t*)(detail + 0x0Cu)        = (uint16_t)new_cnt;
+    *(uint16_t*)(detail + 0x0Eu)        = new_idx;
+    *(uint32_t*)(detail + 0x14u)        = 0u; // mode = National
+    *(const uint16_t**)((uint8_t*)param + 24u) = new_list;
+    *(uint16_t*)((uint8_t*)param + 28u)        = (uint16_t)new_cnt;
+    uint16_t* idx_ptr = *(uint16_t* const*)((const uint8_t*)param + 32u);
+    if (idx_ptr) *idx_ptr = new_idx;
+
+    DEX_OV302_FreeHabitatList(s_pokedex_work);
+    DEX_OV302_FreeList(s_pokedex_work);
+    *(uint16_t**)(pw + 0x0Cu) = new_list;
+    *(uint16_t*)(pw + 0x10u)  = (uint16_t)new_cnt;
+    *(uint16_t*)(pw + 0x12u)  = 0u; // searched = FALSE
+    *(uint32_t*)(pw + 0x30u)  = 0u; // fromHabitat = FALSE
+
+    nav_enable_national_mode(new_cnt > 1u ? 1u : 0u);
+    return 1u;
+}
+
+// Performs a full Pokédex jump to a SEEN evolution / Mega / Base Form / Pre-Evolution target.
+// Unseen species and unseen forms are strictly blocked!
 static void jump_to_evo_target(void* common_work, void* tab_work, void* param, const EvoRow* jt) {
-    if (!jt || jt->target_sp == 0u) return;
+    if (!jt || jt->target_sp == 0u || !param) return;
 
     uint16_t tsp = jt->target_sp;
     uint8_t  tfm = jt->target_form;
+    void* game_data = DEX_OV298_ParamGetGameData(param);
+    void* zukan     = game_data ? DEX_ZukanSave_FromGameData(game_data) : 0;
+    if (!is_species_form_seen(zukan, tsp, tfm, s_dex.heap_id)) {
+        DEX_Snd_PlaySE(SE_DEX_BEEP);
+        return;
+    }
 
     // Free our SUB CGRs first so OV296_CardUpdate always has maximum headroom!
     clear_top_icons();
 
+    // Persist the chosen seen form into the Pokédex save (same as selecting it in FORMS tab)
+    commit_displayed_form(zukan, tsp, tfm, s_dex.heap_id);
+
     if (tsp == s_dex.species) {
-        // Same-species Mega / Primal / Base Form jump!
+        // Same-species seen Mega / Primal / Base Form jump!
         s_dex.form          = tfm;
         s_form_species      = tsp;
         s_form_override     = tfm;
@@ -3439,42 +3663,37 @@ static void jump_to_evo_target(void* common_work, void* tab_work, void* param, c
         return;
     }
 
-    // Cross-species jump: if target is already in param->species_list AND seen, move the real list cursor!
-    // Otherwise set s_evo_jump_sp so OV298_ParamGetSpecies returns target seamlessly across all tabs!
+    // Cross-species full jump: locate tsp in current list, or promote Habitat/Search -> National Dex!
     uint32_t synced_to_list = 0u;
-    uint32_t disp_form = 0u;
-    if (param) {
-        const uint16_t* sp_list = *(const uint16_t* const*)((const uint8_t*)param + 24u);
-        uint16_t        sp_cnt  = *(const uint16_t*)((const uint8_t*)param + 28u);
-        uint16_t*       idx_ptr = *(uint16_t* const*)((const uint8_t*)param + 32u);
-        void* game_data = DEX_OV298_ParamGetGameData(param);
-        void* zukan     = game_data ? DEX_ZukanSave_FromGameData(game_data) : 0;
-        if (sp_list && idx_ptr && zukan && DEX_ZukanSave_IsSeen(zukan, tsp)) {
-            uint32_t sex = 0u, rare = 0u;
-            DEX_ZukanSave_GetDisplayInfo(zukan, tsp, &sex, &rare, &disp_form, s_dex.heap_id);
-            for (uint32_t i = 0u; i < sp_cnt; i++) {
-                if (sp_list[i] == tsp) {
-                    *idx_ptr = (uint16_t)i;
-                    synced_to_list = 1u;
-                    break;
-                }
+    const uint16_t* sp_list = *(const uint16_t* const*)((const uint8_t*)param + 24u);
+    uint16_t        sp_cnt  = *(const uint16_t*)((const uint8_t*)param + 28u);
+    uint16_t*       idx_ptr = *(uint16_t* const*)((const uint8_t*)param + 32u);
+    if (sp_list && idx_ptr) {
+        for (uint32_t i = 0u; i < sp_cnt; i++) {
+            if (sp_list[i] == tsp) {
+                *idx_ptr = (uint16_t)i;
+                synced_to_list = 1u;
+                break;
             }
         }
     }
+    if (!synced_to_list) {
+        synced_to_list = promote_to_national_list(param, zukan, tsp);
+    }
+    if (!synced_to_list) {
+        DEX_Snd_PlaySE(SE_DEX_BEEP);
+        redraw_panels();
+        return;
+    }
 
-    s_evo_jump_sp       = synced_to_list ? 0u : tsp;
+    DEX_ZukanSave_SetLastSpecies(zukan, tsp);
     s_form_species      = tsp;
     s_form_override     = tfm;
     s_form_has_override = 1u;
 
-    // Call OV296_CardUpdate AT MOST ONCE per frame so double-buffered sprite slots stay 100% in sync!
-    if (synced_to_list && tfm == disp_form) {
-        DEX_OV298_InfoOnMonChangeOrig(common_work, tab_work, param);
-        hide_foreign_sprites(tab_work);
-    } else {
-        refresh_bottom_card(tab_work, param, tsp, tfm);
-        hide_foreign_sprites(tab_work);
-    }
+    // Run OV 298's native mon-change path (respects exact caught/seen details, Spinda, etc.!)
+    DEX_OV298_InfoOnMonChangeOrig(common_work, tab_work, param);
+    hide_foreign_sprites(tab_work);
 
     sync_species_from_param(param);
     DEX_Snd_PlaySE(SE_DEX_CLICK);
@@ -3487,14 +3706,12 @@ static void jump_to_evo_target(void* common_work, void* tab_work, void* param, c
 
 __attribute__((used))
 uint32_t c_hook_dex_param_get_species(void* param) {
-    if (s_evo_jump_sp != 0u) return (uint32_t)s_evo_jump_sp;
     const uint16_t* list = *(const uint16_t* const*)((const uint8_t*)param + 24u);
     const uint16_t* idxp = *(const uint16_t* const*)((const uint8_t*)param + 32u);
     return (uint32_t)list[*idxp];
 }
 
 // Safe ZukanSave_GetDisplayInfo wrapper for OV 298 (INFO/AREA/CRY/FORMS):
-// Always initializes (sex, rare, form) cleanly even for UNSEEN jumped evolutions so CRY/FORMS/AREA never crash!
 __attribute__((used))
 void c_hook_dex_get_display_info(void* zukan, uint32_t sp, uint32_t* out_sex,
                                  uint32_t* out_rare, uint32_t* out_form, uint32_t heap_id) {
@@ -3516,14 +3733,22 @@ void c_hook_dex_get_display_info(void* zukan, uint32_t sp, uint32_t* out_sex,
         if (out_rare && *out_rare > 1u)   *out_rare = 0u;
         if (out_form && *out_form >= 32u) *out_form = 0u;
     }
-    if (out_form && s_form_has_override && s_form_species == sp) {
+    if (out_form && s_form_has_override && s_form_species == sp &&
+        is_species_form_seen(zukan, sp, s_form_override, heap_id)) {
         *out_form = s_form_override;
+        if (out_rare) {
+            uint32_t sex = out_sex ? *out_sex : def_sex;
+            if (!DEX_ZukanSave_HasSeenVariant(zukan, sp, sex, *out_rare, s_form_override) &&
+                DEX_ZukanSave_HasSeenVariant(zukan, sp, sex, *out_rare ^ 1u, s_form_override)) {
+                *out_rare ^= 1u;
+            }
+        }
     }
 }
 
 __attribute__((used))
 uint32_t c_hook_dex_default_habitat(void* zukan_save, void* list_out, uint32_t heap_id) {
-    s_evo_jump_sp       = 0u;
+    s_pokedex_work      = list_out ? (void*)((uint8_t*)list_out - 0x0Cu) : 0;
     s_form_has_override = 0u;
     if (zukan_save) {
         // Drop Unova Dex completely and always default to Habitat Dex (mode 2) on Pokédex open
@@ -3585,12 +3810,9 @@ void c_hook_dex_detail_on_button(void* tab_mgr, void* common_work, uint32_t btn_
         nav_set_modal_lock(0u);
     }
 
-    // Clear evolution jump override when user exits detail (X/B = 1/2) or browses UP/DOWN (3/4/12/13)
+    // Clear form override when user exits detail (X/B = 1/2) or browses UP/DOWN (3/4/12/13)
     if (btn_ret == 1u || btn_ret == 2u || btn_ret == 3u || btn_ret == 4u || btn_ret == 12u || btn_ret == 13u) {
-        s_evo_jump_sp = 0u;
-        if (btn_ret == 1u || btn_ret == 2u) {
-            s_form_has_override = 0u;
-        }
+        s_form_has_override = 0u;
     }
     if (btn_ret == 5u && detail_work) {
         *(uint32_t*)((uint8_t*)detail_work + 0x28u) = 5u;
@@ -3868,9 +4090,6 @@ void c_hook_dex_info_init(void* common_work, void* tab_work, void* param) {
 
     s_dex.active = 1u;
     sync_species_from_param(param);
-    if (!s_is_moves_tab && (s_evo_jump_sp != 0u || s_form_has_override)) {
-        refresh_bottom_card(tab_work, param, s_dex.species, s_dex.form);
-    }
     redraw_panels();
 }
 
@@ -3987,6 +4206,10 @@ void c_hook_dex_info_keys(void* common_work, void* tab_work, void* param) {
         if (keys & KEY_A) {
             if (s_dex.evo_sel >= jcnt) s_dex.evo_sel = 0u;
             EvoRow target = s_dex.evo_jumps[s_dex.evo_sel];
+            if ((target.flags & EVO_FLAG_SEEN) == 0u) {
+                DEX_Snd_PlaySE(SE_DEX_BEEP);
+                return;
+            }
             s_dex.evo_modal = 0u;
             s_nav_unlock_pending = 1u;
             jump_to_evo_target(common_work, tab_work, param, &target);
@@ -4023,10 +4246,21 @@ void c_hook_dex_info_keys(void* common_work, void* tab_work, void* param) {
     if (keys == 0u) return;
 
     if ((keys & KEY_START) && s_dex.form_cnt > 1u) {
-        s_dex.form = (uint8_t)(s_dex.form + 1u);
-        if (s_dex.form >= s_dex.form_cnt) s_dex.form = 0u;
+        uint8_t next_form = s_dex.form;
+        for (uint32_t step = 1u; step < s_dex.form_cnt; step++) {
+            uint8_t cand = (uint8_t)(((uint32_t)s_dex.form + step) >= s_dex.form_cnt
+                                     ? ((uint32_t)s_dex.form + step - s_dex.form_cnt)
+                                     : ((uint32_t)s_dex.form + step));
+            if (is_species_form_seen(s_dex.zukan, s_dex.species, cand, s_dex.heap_id)) {
+                next_form = cand;
+                break;
+            }
+        }
+        if (next_form == s_dex.form) return;
+        commit_displayed_form(s_dex.zukan, s_dex.species, next_form, s_dex.heap_id);
+        s_dex.form          = next_form;
         s_form_species      = s_dex.species;
-        s_form_override     = s_dex.form;
+        s_form_override     = next_form;
         s_form_has_override = 1u;
         s_dex.evo_sel       = 0u;
         s_dex.evo_modal     = 0u;
@@ -4048,23 +4282,29 @@ void c_hook_dex_info_keys(void* common_work, void* tab_work, void* param) {
             redraw_panels();
             return;
         }
-        if ((keys & KEY_Y) && s_dex.evo_jump_cnt > 1u) {
+        if ((keys & KEY_Y) && s_dex.evo_jump_cnt >= 2u) {
             s_dex.info_page = 0u;
-            if (s_dex.evo_jump_cnt >= 3u) {
-                s_dex.evo_modal = 1u;
-                s_dex.evo_modal_top = 0u;
-                nav_set_modal_lock(1u);
-            } else {
-                s_dex.evo_sel = (uint8_t)(s_dex.evo_sel + 1u);
-                if (s_dex.evo_sel >= s_dex.evo_jump_cnt) s_dex.evo_sel = 0u;
-            }
+            s_dex.evo_modal = 1u;
+            s_dex.evo_modal_top = 0u;
+            nav_set_modal_lock(1u);
             DEX_Snd_PlaySE(SE_DEX_CLICK);
             redraw_panels();
             return;
         }
         if ((keys & KEY_A) && !s_dex.info_page && s_dex.evo_jump_cnt > 0u) {
-            if (s_dex.evo_sel >= s_dex.evo_jump_cnt) s_dex.evo_sel = 0u;
-            EvoRow target = s_dex.evo_jumps[s_dex.evo_sel];
+            if (s_dex.evo_jump_cnt >= 2u) {
+                s_dex.evo_modal = 1u;
+                s_dex.evo_modal_top = 0u;
+                nav_set_modal_lock(1u);
+                DEX_Snd_PlaySE(SE_DEX_CLICK);
+                redraw_panels();
+                return;
+            }
+            EvoRow target = s_dex.evo_jumps[0];
+            if ((target.flags & EVO_FLAG_SEEN) == 0u) {
+                DEX_Snd_PlaySE(SE_DEX_BEEP);
+                return;
+            }
             jump_to_evo_target(common_work, tab_work, param, &target);
             return;
         }

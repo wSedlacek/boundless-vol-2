@@ -83,7 +83,7 @@ index e007e9c..e821d91 100644
  
  // Whether a move can be taught
 diff --git a/include/app/pokedex/pokedex_detail.h b/include/app/pokedex/pokedex_detail.h
-index c6f219e..befd9b7 100644
+index c6f219e..6162a9c 100644
 --- a/include/app/pokedex/pokedex_detail.h
 +++ b/include/app/pokedex/pokedex_detail.h
 @@ -21,6 +21,7 @@ enum {
@@ -94,15 +94,16 @@ index c6f219e..befd9b7 100644
  };
  
  // What the screen returns to the list
-@@ -386,6 +387,7 @@ void PokedexDetailTouchbar_PushMapPlace(PokedexDetailTouchbar *touchbar);
+@@ -386,6 +387,8 @@ void PokedexDetailTouchbar_PushMapPlace(PokedexDetailTouchbar *touchbar);
  BOOL PokedexDetailTouchbar_IsMapPlaceTriggered(PokedexDetailTouchbar *touchbar);
  BOOL PokedexDetailTouchbar_IsArrowTriggered(PokedexDetailTouchbar *touchbar);
  BOOL PokedexDetailTouchbar_IsFormButtonTriggered(PokedexDetailTouchbar *touchbar);
 +void PokedexDetailTouchbar_SetModalLock(PokedexDetailTouchbar *touchbar, BOOL lock);
++void PokedexDetailTouchbar_EnableNationalMode(PokedexDetailTouchbar *touchbar, BOOL showArrows);
  
  // pokedex_detail_headbar.c: the bar at the top of the screen
  
-@@ -396,6 +398,7 @@ PokedexDetailHeadbar *PokedexDetailHeadbar_Create(HeapID heapId, Font *font);
+@@ -396,6 +399,7 @@ PokedexDetailHeadbar *PokedexDetailHeadbar_Create(HeapID heapId, Font *font);
  void PokedexDetailHeadbar_Free(PokedexDetailHeadbar *headbar);
  void PokedexDetailHeadbar_Update(PokedexDetailHeadbar *headbar);
  void PokedexDetailHeadbar_SetTitle(PokedexDetailHeadbar *headbar, int title);
@@ -110,17 +111,6 @@ index c6f219e..befd9b7 100644
  // The same states as the touch bar's
  int PokedexDetailHeadbar_GetState(PokedexDetailHeadbar *headbar);
  // Slides the bar in or out
-diff --git a/include/app/pokedex/pokedex_info.h b/include/app/pokedex/pokedex_info.h
-index 2f506ad..1b43ef7 100644
---- a/include/app/pokedex/pokedex_info.h
-+++ b/include/app/pokedex/pokedex_info.h
-@@ -52,5 +52,6 @@ void PokedexInfo_SetPokemonInLanguage(PokedexInfo *info, u16 species, u16 form,
-                                       BOOL caught, u32 language);
- void PokedexInfo_Hide(PokedexInfo *info);
- void PokedexInfo_Show(PokedexInfo *info);
-+void PokedexInfo_SetCaughtLabel(PokedexInfo *info, BOOL caught);
- 
- #endif // POKEBW2_APP_POKEDEX_POKEDEX_INFO_H
 diff --git a/include/app/pokedex/pokedex_list_main.h b/include/app/pokedex/pokedex_list_main.h
 index b281759..f3a4bb2 100644
 --- a/include/app/pokedex/pokedex_list_main.h
@@ -1132,7 +1122,7 @@ index 39c9976..a9bcbe7 100644
                  PokemonList_SubFromBag(work, work->param->item);
                  GFL_SoundSEPlay(SEQ_SE_RECOVERY);
 diff --git a/src/app/pokedex/pokedex.c b/src/app/pokedex/pokedex.c
-index 1b6d034..c1a1567 100644
+index 1b6d034..807fb24 100644
 --- a/src/app/pokedex/pokedex.c
 +++ b/src/app/pokedex/pokedex.c
 @@ -1,5 +1,6 @@
@@ -1142,15 +1132,80 @@ index 1b6d034..c1a1567 100644
  #include "app/pokedex/pokedex.h"
  #include "app/pokedex/pokedex_area_list.h"
  #include "app/pokedex/pokedex_common.h"
-@@ -136,6 +137,7 @@ static BOOL Pokedex_Init(GameProc *proc, u32 *state, void *param, void *data) {
+@@ -126,6 +127,54 @@ static const PokedexStateFunction sPokedexStates[STATE_EXIT] = {
+     Pokedex_StateAfterAwards,
+ };
+ 
++static BOOL bb2_pokedex_promote_to_national(void *ctx, u16 target_sp, PokedexDetailCommon *common) {
++    PokedexWork *work = (PokedexWork *)ctx;
++    PokedexDetailParam *detail;
++    u16 *new_list = NULL;
++    u32 new_cnt;
++    u16 new_idx = 0;
++    BOOL found = FALSE;
++    u32 i;
++
++    if (!work || !work->param || !common) return FALSE;
++    detail = (PokedexDetailParam *)work->subParam;
++    if (!detail) return FALSE;
++
++    PokemonDex_SetMode(work->param->pokedex, DEX_NATIONAL);
++    new_cnt = PokedexCommon_CreateList(work->param->pokedex, &new_list, HEAPID_POKEDEX);
++    if (!new_list || new_cnt == 0) return FALSE;
++
++    for (i = 0; i < new_cnt; i++) {
++        if (new_list[i] == target_sp) {
++            new_idx = (u16)i;
++            found = TRUE;
++            break;
++        }
++    }
++    if (!found) {
++        GFL_HeapFree(new_list);
++        return FALSE;
++    }
++
++    detail->list  = new_list;
++    detail->count = (u16)new_cnt;
++    detail->index = new_idx;
++    detail->mode  = 0;
++    common->list  = new_list;
++    common->count = (u16)new_cnt;
++    if (common->index) {
++        *common->index = new_idx;
++    }
++
++    Pokedex_FreeHabitatList(work);
++    Pokedex_FreeList(work);
++    work->list        = new_list;
++    work->count       = (u16)new_cnt;
++    work->searched    = FALSE;
++    work->fromHabitat = FALSE;
++    return TRUE;
++}
++
+ static BOOL Pokedex_Init(GameProc *proc, u32 *state, void *param, void *data) {
+     PokedexWork *work;
+     PokedexParam *pokedexParam = param;
+@@ -136,6 +185,8 @@ static BOOL Pokedex_Init(GameProc *proc, u32 *state, void *param, void *data) {
      MI_CpuFill8(work, 0, sizeof(PokedexWork));
      work->param = pokedexParam;
      work->procManager = CreateGameProcManager(HEAPID_POKEDEX);
 +    bb2_dex_on_open(work->param->pokedex);
++    bb2_dex_set_promote_cb(bb2_pokedex_promote_to_national, work);
      work->count = PokedexCommon_CreateList(work->param->pokedex, &work->list, HEAPID_POKEDEX);
      work->searched = FALSE;
      PokedexCommon_SelectSeen(work->param->pokedex, work->list, work->count);
-@@ -263,7 +265,7 @@ static u32 Pokedex_StateList(PokedexWork *data) {
+@@ -187,6 +238,8 @@ static BOOL Pokedex_Main(GameProc *proc, u32 *state, void *param, void *data) {
+ static BOOL Pokedex_Exit(GameProc *proc, u32 *state, void *param, void *data) {
+     PokedexWork *work = data;
+ 
++    bb2_dex_set_promote_cb(NULL, NULL);
++
+     Pokedex_FreeList(work);
+     Pokedex_FreeHabitatList(work);
+     FreeGameProcManager(work->procManager);
+@@ -263,7 +316,7 @@ static u32 Pokedex_StateList(PokedexWork *data) {
      list->gameData = data->param->gameData;
      list->pokedex = data->param->pokedex;
      if (PokemonDex_GetMode(list->pokedex) == DEX_HABITAT) {
@@ -1159,7 +1214,7 @@ index 1b6d034..c1a1567 100644
      }
      list->searched = data->searched;
      if (data->searched == 0 && PokedexCommon_IsFirstShown(data->param->pokedex) == 0) {
-@@ -346,7 +348,7 @@ static u32 Pokedex_StateAfterSearch(PokedexWork *data) {
+@@ -346,7 +399,7 @@ static u32 Pokedex_StateAfterSearch(PokedexWork *data) {
      case SEARCH_RESULT_FOUND:
          Pokedex_FreeList(data);
          if (PokemonDex_GetMode(data->param->pokedex) == DEX_HABITAT) {
@@ -1168,7 +1223,7 @@ index 1b6d034..c1a1567 100644
          }
          data->list = search->list;
          data->count = search->count;
-@@ -355,7 +357,7 @@ static u32 Pokedex_StateAfterSearch(PokedexWork *data) {
+@@ -355,7 +408,7 @@ static u32 Pokedex_StateAfterSearch(PokedexWork *data) {
          break;
      case SEARCH_RESULT_CANCEL:
          if (PokemonDex_GetMode(data->param->pokedex) == DEX_HABITAT) {
@@ -1177,7 +1232,7 @@ index 1b6d034..c1a1567 100644
          }
          data->searched = 0;
          next = STATE_LIST;
-@@ -418,7 +420,7 @@ static u32 Pokedex_StateAfterDetail(PokedexWork *data) {
+@@ -418,7 +471,7 @@ static u32 Pokedex_StateAfterDetail(PokedexWork *data) {
      case POKEDEX_DETAIL_RESULT_RETURN:
          if (data->fromHabitat == 0) {
              if (PokemonDex_GetMode(data->param->pokedex) == DEX_HABITAT) {
@@ -1186,7 +1241,7 @@ index 1b6d034..c1a1567 100644
              }
              data->param->result = 0;
              next = STATE_LIST;
-@@ -540,7 +542,7 @@ static u32 Pokedex_StateAfterAwards(PokedexWork *data) {
+@@ -540,7 +593,7 @@ static u32 Pokedex_StateAfterAwards(PokedexWork *data) {
          break;
      case AWARDS_RESULT_REGIONAL:
          PokemonDex_GetMode(data->param->pokedex);
@@ -1290,7 +1345,7 @@ index 396de1b..c9ca08b 100644
  
  static void PokedexAreaList_LoadNationalObtained(PokedexAreaListWork *work) {
 diff --git a/src/app/pokedex/pokedex_detail.c b/src/app/pokedex/pokedex_detail.c
-index 49efb15..e280000 100644
+index 49efb15..830a0ec 100644
 --- a/src/app/pokedex/pokedex_detail.c
 +++ b/src/app/pokedex/pokedex_detail.c
 @@ -1,5 +1,6 @@
@@ -1534,7 +1589,7 @@ index 40fd37a..28eb2c4 100644
  // The 3D system calls this once it is set up
  static void PokedexDetailGraphic_G3DInit(void) {
 diff --git a/src/app/pokedex/pokedex_detail_headbar.c b/src/app/pokedex/pokedex_detail_headbar.c
-index 7050dfa..be7c6d0 100644
+index 7050dfa..b5ce241 100644
 --- a/src/app/pokedex/pokedex_detail_headbar.c
 +++ b/src/app/pokedex/pokedex_detail_headbar.c
 @@ -123,6 +123,33 @@ void PokedexDetailHeadbar_SetTitle(PokedexDetailHeadbar *headbar, int title) {
@@ -1572,7 +1627,7 @@ index 7050dfa..be7c6d0 100644
      return headbar->state;
  }
 diff --git a/src/app/pokedex/pokedex_detail_info.c b/src/app/pokedex/pokedex_detail_info.c
-index 5e626b3..757ca0f 100644
+index 5e626b3..223b06a 100644
 --- a/src/app/pokedex/pokedex_detail_info.c
 +++ b/src/app/pokedex/pokedex_detail_info.c
 @@ -1,4 +1,5 @@
@@ -1581,7 +1636,23 @@ index 5e626b3..757ca0f 100644
  #include "app/pokedex/pokedex_detail.h"
  #include "app/pokedex/pokedex_info.h"
  #include "app/ui/ui_scene.h"
-@@ -184,6 +185,7 @@ static BOOL PokedexDetailInfo_Exit(PokedexDetailProcSystem *sys, int *seq, void
+@@ -116,6 +117,15 @@ static BOOL PokedexDetailInfo_CheckKeys(PokedexDetailInfoParam *param, PokedexDe
+                                         PokedexDetailCommon *common);
+ static void PokedexDetailInfo_ChangePokemon(PokedexDetailInfoParam *param, PokedexDetailInfoWork *work,
+                                             PokedexDetailCommon *common);
++typedef struct {
++    PokedexDetailInfoParam *p;
++    PokedexDetailInfoWork *w;
++    PokedexDetailCommon *c;
++} Bb2DexInfoChangeCtx;
++static void bb2_dex_info_change_pokemon_cb(void *ctx) {
++    Bb2DexInfoChangeCtx *c = (Bb2DexInfoChangeCtx *)ctx;
++    PokedexDetailInfo_ChangePokemon(c->p, c->w, c->c);
++}
+ static void PokedexDetailInfo_SetLanguage(PokedexDetailInfoParam *param, PokedexDetailInfoWork *work,
+                                           PokedexDetailCommon *common, int language);
+ static void PokedexDetailInfo_CreateButtons(PokedexDetailInfoParam *param, PokedexDetailInfoWork *work,
+@@ -184,6 +194,7 @@ static BOOL PokedexDetailInfo_Exit(PokedexDetailProcSystem *sys, int *seq, void
      PokedexDetailInfoParam *param = param_;
      PokedexDetailInfoWork *work = data;
  
@@ -1589,7 +1660,7 @@ index 5e626b3..757ca0f 100644
      PokedexDetailInfo_StopGlow(param, work, common);
      PokedexDetailInfo_FreeGlow(param, work, common);
      PokedexInfo_Free(work->infoSub);
-@@ -239,12 +241,14 @@ static BOOL PokedexDetailInfo_Main(PokedexDetailProcSystem *sys, int *seq, void
+@@ -239,12 +250,14 @@ static BOOL PokedexDetailInfo_Main(PokedexDetailProcSystem *sys, int *seq, void
              }
          }
  
@@ -1606,7 +1677,7 @@ index 5e626b3..757ca0f 100644
          }
          PokedexDetailTouchbar_SetActive(touchbar, FALSE);
          PokedexDetailTouchbar_SetCheck(
-@@ -280,6 +284,14 @@ static BOOL PokedexDetailInfo_Main(PokedexDetailProcSystem *sys, int *seq, void
+@@ -280,6 +293,14 @@ static BOOL PokedexDetailInfo_Main(PokedexDetailProcSystem *sys, int *seq, void
          PokedexDetailInfo_ResetButtons(param, work, common, languages);
          PokedexDetailInfo_InitGlow(param, work, common);
          PokedexDetailInfo_StartGlow(param, work, common);
@@ -1621,7 +1692,7 @@ index 5e626b3..757ca0f 100644
          break;
      }
      case INFO_SEQUENCE_FADE_IN:
-@@ -299,6 +311,7 @@ static BOOL PokedexDetailInfo_Main(PokedexDetailProcSystem *sys, int *seq, void
+@@ -299,6 +320,7 @@ static BOOL PokedexDetailInfo_Main(PokedexDetailProcSystem *sys, int *seq, void
      case INFO_SEQUENCE_MAIN:
          if (work->exit != INFO_EXIT_NONE) {
              *seq = INFO_SEQUENCE_WAIT_FADE_OUT;
@@ -1629,7 +1700,7 @@ index 5e626b3..757ca0f 100644
              PokedexDetailBlend_StartOut(work->blendMain);
              PokedexDetailBlend_StartOut(work->blendSub);
              PokedexDetailHeadbar_Disappear(headbar);
-@@ -306,7 +319,21 @@ static BOOL PokedexDetailInfo_Main(PokedexDetailProcSystem *sys, int *seq, void
+@@ -306,7 +328,17 @@ static BOOL PokedexDetailInfo_Main(PokedexDetailProcSystem *sys, int *seq, void
                  PokedexDetailTouchbar_Disappear(touchbar, 0);
              }
          } else if (!PokedexDetailTouchbar_IsArrowTriggered(touchbar) && work->inputEnabled) {
@@ -1637,22 +1708,18 @@ index 5e626b3..757ca0f 100644
 +            if (bb2_dex_is_active()) {
 +                if (!bb2_dex_info_touch(work->infoMain, common)) {
 +                    CellActor *langActors[LANGUAGE_BUTTON_COUNT];
-+                    struct {
-+                        PokedexDetailInfoParam *p;
-+                        PokedexDetailInfoWork *w;
-+                        PokedexDetailCommon *c;
-+                    } ctx = { param, work, common };
++                    Bb2DexInfoChangeCtx ctx = { param, work, common };
 +                    for (u32 bi = 0; bi < LANGUAGE_BUTTON_COUNT; bi++) {
 +                        langActors[bi] = work->buttons[bi].actor;
 +                    }
 +                    bb2_dex_info_keys(work->infoMain, common, langActors, LANGUAGE_BUTTON_COUNT,
-+                                      NULL, &ctx);
++                                      bb2_dex_info_change_pokemon_cb, &ctx);
 +                }
 +            } else if (!PokedexDetailInfo_CheckTouch(param, work, common)) {
                  PokedexDetailInfo_CheckKeys(param, work, common);
              }
          }
-@@ -331,11 +358,12 @@ static BOOL PokedexDetailInfo_Main(PokedexDetailProcSystem *sys, int *seq, void
+@@ -331,11 +363,12 @@ static BOOL PokedexDetailInfo_Main(PokedexDetailProcSystem *sys, int *seq, void
          PokedexDetailInfo_UpdateButton(param, work, common);
          PokedexInfo_Update(work->infoMain);
          PokedexInfo_Update(work->infoSub);
@@ -1666,7 +1733,7 @@ index 5e626b3..757ca0f 100644
      return FALSE;
  }
  
-@@ -402,6 +430,7 @@ static void PokedexDetailInfo_Command(PokedexDetailProcSystem *sys, int *seq, vo
+@@ -402,6 +435,7 @@ static void PokedexDetailInfo_Command(PokedexDetailProcSystem *sys, int *seq, vo
          case POKEDEX_DETAIL_COMMAND_RETURN:
              work->exit = INFO_EXIT_SCREEN;
              break;
@@ -1674,7 +1741,7 @@ index 5e626b3..757ca0f 100644
          case POKEDEX_DETAIL_COMMAND_MAP:
          case POKEDEX_DETAIL_COMMAND_VOICE:
          case POKEDEX_DETAIL_COMMAND_FORM:
-@@ -413,11 +442,6 @@ static void PokedexDetailInfo_Command(PokedexDetailProcSystem *sys, int *seq, vo
+@@ -413,11 +447,6 @@ static void PokedexDetailInfo_Command(PokedexDetailProcSystem *sys, int *seq, vo
          case POKEDEX_DETAIL_COMMAND_CUR_U:
              PokedexDetailTouchbar_Unlock(touchbar);
              break;
@@ -1686,7 +1753,7 @@ index 5e626b3..757ca0f 100644
          default:
              if (unlock) {
                  PokedexDetailTouchbar_Unlock(touchbar);
-@@ -551,6 +575,13 @@ static void PokedexDetailInfo_ChangePokemon(PokedexDetailInfoParam *param, Poked
+@@ -551,6 +580,13 @@ static void PokedexDetailInfo_ChangePokemon(PokedexDetailInfoParam *param, Poked
          PokedexInfo_SetPokemonInLanguage(work->infoSub, species, form, sex, rare, personality, caught, work->language);
      }
      PokedexDetailInfo_ResetButtons(param, work, common, languages);
@@ -1700,7 +1767,7 @@ index 5e626b3..757ca0f 100644
  }
  
  static void PokedexDetailInfo_SetLanguage(PokedexDetailInfoParam *param, PokedexDetailInfoWork *work,
-@@ -677,7 +708,7 @@ static void PokedexDetailInfo_GetPokemon(PokedexDetailInfoParam *param, PokedexD
+@@ -677,7 +713,7 @@ static void PokedexDetailInfo_GetPokemon(PokedexDetailInfoParam *param, PokedexD
      BOOL seenLanguages[LANGUAGE_BUTTON_COUNT];
      u8 i;
  
@@ -1755,7 +1822,7 @@ index 734171a..d5cae0c 100644
          PokedexDetailMap_CreateIcon(&work->iconChars[work->icon], work->iconPalette, work->iconCellAnims, work->unit,
                                      param->heapId, species, form, sex, FALSE, 56, 176);
 diff --git a/src/app/pokedex/pokedex_detail_touch_bar.c b/src/app/pokedex/pokedex_detail_touch_bar.c
-index 357a855..609556b 100644
+index 357a855..0c3d8d6 100644
 --- a/src/app/pokedex/pokedex_detail_touch_bar.c
 +++ b/src/app/pokedex/pokedex_detail_touch_bar.c
 @@ -1,5 +1,6 @@
@@ -1836,7 +1903,7 @@ index 357a855..609556b 100644
          }
          PokedexDetailTouchbar_StopGlow(touchbar);
          PokedexDetailTouchbar_StartGlow(touchbar);
-@@ -407,6 +412,21 @@ void PokedexDetailTouchbar_SetPage(PokedexDetailTouchbar *touchbar, int page) {
+@@ -407,6 +412,36 @@ void PokedexDetailTouchbar_SetPage(PokedexDetailTouchbar *touchbar, int page) {
      }
  }
  
@@ -1855,10 +1922,25 @@ index 357a855..609556b 100644
 +    }
 +}
 +
++void PokedexDetailTouchbar_EnableNationalMode(PokedexDetailTouchbar *touchbar, BOOL showArrows) {
++    if (!touchbar || !touchbar->touchBar || touchbar->type != POKEDEX_DETAIL_TOUCHBAR_GENERAL) return;
++    touchbar->mode = 0;
++    PokedexDetailTouchBar_SetVisible(touchbar->touchBar, touchbar->items[GENERAL_MAP].icon->icon, TRUE);
++    PokedexDetailTouchBar_SetActive(touchbar->touchBar, touchbar->items[GENERAL_MAP].icon->icon, TRUE);
++    if (showArrows) {
++        touchbar->showArrows = TRUE;
++        PokedexDetailTouchBar_SetVisible(touchbar->touchBar, touchbar->items[GENERAL_CUR_U].icon->icon, TRUE);
++        PokedexDetailTouchBar_SetVisible(touchbar->touchBar, touchbar->items[GENERAL_CUR_D].icon->icon, TRUE);
++        PokedexDetailTouchBar_SetActive(touchbar->touchBar, touchbar->items[GENERAL_CUR_U].icon->icon, TRUE);
++        PokedexDetailTouchBar_SetActive(touchbar->touchBar, touchbar->items[GENERAL_CUR_D].icon->icon, TRUE);
++    }
++    PokedexDetailTouchbar_RecenterTabs(touchbar);
++}
++
  void PokedexDetailTouchbar_SetFormArrowsVisible(PokedexDetailTouchbar *touchbar, BOOL visible) {
      if (touchbar->type == POKEDEX_DETAIL_TOUCHBAR_FORM) {
          PokedexDetailTouchBar_SetVisible(touchbar->touchBar, touchbar->items[FORM_CUR_R].icon->icon, visible);
-@@ -415,9 +435,9 @@ void PokedexDetailTouchbar_SetFormArrowsVisible(PokedexDetailTouchbar *touchbar,
+@@ -415,9 +450,9 @@ void PokedexDetailTouchbar_SetFormArrowsVisible(PokedexDetailTouchbar *touchbar,
  }
  
  void PokedexDetailTouchbar_SetCheck(PokedexDetailTouchbar *touchbar, BOOL check) {
@@ -1871,7 +1953,7 @@ index 357a855..609556b 100644
  }
  
  BOOL PokedexDetailTouchbar_GetCheck(PokedexDetailTouchbar *touchbar) {
-@@ -529,6 +549,17 @@ static void PokedexDetailTouchbar_CreateGeneral(PokedexDetailTouchbar *touchbar)
+@@ -529,6 +564,17 @@ static void PokedexDetailTouchbar_CreateGeneral(PokedexDetailTouchbar *touchbar)
          CellActorSystem_LoadChars(arc, 13, FALSE, CELL_ACTOR_VRAM_MAIN, touchbar->heapId);
      touchbar->res[POKEDEX_DETAIL_TOUCHBAR_GENERAL].cellAnims =
          CellActorSystem_LoadCellAnims(arc, 28, 45, touchbar->heapId);
@@ -1889,7 +1971,7 @@ index 357a855..609556b 100644
      GFL_ArcToolFree(arc);
  
      touchbar->itemCount = NELEMS(sPokedexDetailTouchbarGeneralIcons);
-@@ -541,6 +572,15 @@ static void PokedexDetailTouchbar_CreateGeneral(PokedexDetailTouchbar *touchbar)
+@@ -541,6 +587,15 @@ static void PokedexDetailTouchbar_CreateGeneral(PokedexDetailTouchbar *touchbar)
          icons[i].width = touchbar->items[i].icon->width;
      }
  
@@ -1905,7 +1987,7 @@ index 357a855..609556b 100644
      icons[GENERAL_FORM].chars = touchbar->res[POKEDEX_DETAIL_TOUCHBAR_GENERAL].chars;
      icons[GENERAL_FORM].palette = touchbar->res[POKEDEX_DETAIL_TOUCHBAR_GENERAL].palette;
      icons[GENERAL_FORM].cellAnims = touchbar->res[POKEDEX_DETAIL_TOUCHBAR_GENERAL].cellAnims;
-@@ -600,8 +640,8 @@ static void PokedexDetailTouchbar_CreateGeneral(PokedexDetailTouchbar *touchbar)
+@@ -600,8 +655,8 @@ static void PokedexDetailTouchbar_CreateGeneral(PokedexDetailTouchbar *touchbar)
                                                &sPokedexDetailTouchbarModePositions[i]);
          }
          PokedexDetailTouchBar_SetVisible(touchbar->touchBar, touchbar->items[GENERAL_MAP].icon->icon, FALSE);
@@ -1915,7 +1997,7 @@ index 357a855..609556b 100644
  
      i = PokedexDetailTouchbar_GetPageItem(touchbar->page);
      if (i != ITEM_NONE) {
-@@ -627,60 +667,80 @@ static void PokedexDetailTouchbar_FreeGeneral(PokedexDetailTouchbar *touchbar) {
+@@ -627,60 +682,80 @@ static void PokedexDetailTouchbar_FreeGeneral(PokedexDetailTouchbar *touchbar) {
      touchbar->touchBar = NULL;
  }
  
@@ -2042,7 +2124,7 @@ index 357a855..609556b 100644
          }
      }
      if (item != ITEM_NONE) {
-@@ -701,8 +761,8 @@ static void PokedexDetailTouchbar_UpdateGeneral(PokedexDetailTouchbar *touchbar)
+@@ -701,8 +776,8 @@ static void PokedexDetailTouchbar_UpdateGeneral(PokedexDetailTouchbar *touchbar)
          u8 pageItem = PokedexDetailTouchbar_GetCommandItem(trigger);
          u8 page = PokedexDetailTouchbar_GetCommandPage(trigger);
  
@@ -2053,7 +2135,7 @@ index 357a855..609556b 100644
                  PokedexDetailTouchBar_SetActive(touchbar->touchBar, touchbar->items[item].icon->icon,
                                                  item == pageItem ? FALSE : TRUE);
              }
-@@ -712,6 +772,7 @@ static void PokedexDetailTouchbar_UpdateGeneral(PokedexDetailTouchbar *touchbar)
+@@ -712,6 +787,7 @@ static void PokedexDetailTouchbar_UpdateGeneral(PokedexDetailTouchbar *touchbar)
      }
      if (touch != POKEDEX_DETAIL_COMMAND_NONE) {
          switch (touch) {
@@ -2061,7 +2143,7 @@ index 357a855..609556b 100644
          case POKEDEX_DETAIL_COMMAND_INFO_TOUCH:
          case POKEDEX_DETAIL_COMMAND_MAP_TOUCH:
          case POKEDEX_DETAIL_COMMAND_VOICE_TOUCH:
-@@ -753,6 +814,9 @@ static void PokedexDetailTouchbar_StartGlow(PokedexDetailTouchbar *touchbar) {
+@@ -753,6 +829,9 @@ static void PokedexDetailTouchbar_StartGlow(PokedexDetailTouchbar *touchbar) {
      case POKEDEX_DETAIL_PAGE_FORM - 1:
          item = GENERAL_FORM;
          break;
@@ -2071,7 +2153,7 @@ index 357a855..609556b 100644
      }
      if (item != ITEM_NONE) {
          CellActor_SetPalette(PokedexDetailTouchBar_GetActor(touchbar->touchBar, touchbar->items[item].icon->icon), 2,
-@@ -776,11 +840,14 @@ static void PokedexDetailTouchbar_StopGlow(PokedexDetailTouchbar *touchbar) {
+@@ -776,11 +855,14 @@ static void PokedexDetailTouchbar_StopGlow(PokedexDetailTouchbar *touchbar) {
      case POKEDEX_DETAIL_PAGE_FORM - 1:
          item = GENERAL_FORM;
          break;
@@ -2087,7 +2169,7 @@ index 357a855..609556b 100644
      }
  }
  
-@@ -824,6 +891,8 @@ static u8 PokedexDetailTouchbar_GetPageItem(int page) {
+@@ -824,6 +906,8 @@ static u8 PokedexDetailTouchbar_GetPageItem(int page) {
          return GENERAL_VOICE;
      case POKEDEX_DETAIL_PAGE_FORM - 1:
          return GENERAL_FORM;
@@ -2096,7 +2178,7 @@ index 357a855..609556b 100644
      }
      return ITEM_NONE;
  }
-@@ -842,6 +911,9 @@ static u8 PokedexDetailTouchbar_GetCommandItem(int command) {
+@@ -842,6 +926,9 @@ static u8 PokedexDetailTouchbar_GetCommandItem(int command) {
      case POKEDEX_DETAIL_COMMAND_FORM:
      case POKEDEX_DETAIL_COMMAND_FORM_TOUCH:
          return GENERAL_FORM;
@@ -2106,7 +2188,7 @@ index 357a855..609556b 100644
      }
      return ITEM_NONE;
  }
-@@ -860,8 +932,11 @@ static u8 PokedexDetailTouchbar_GetCommandPage(int command) {
+@@ -860,8 +947,11 @@ static u8 PokedexDetailTouchbar_GetCommandPage(int command) {
      case POKEDEX_DETAIL_COMMAND_FORM:
      case POKEDEX_DETAIL_COMMAND_FORM_TOUCH:
          return POKEDEX_DETAIL_PAGE_FORM - 1;
@@ -2169,7 +2251,7 @@ index ef8f287..122b26c 100644
          work->time = 0;
          work->startTime = OS_GetTick();
 diff --git a/src/app/pokedex/pokedex_info.c b/src/app/pokedex/pokedex_info.c
-index 10bed7b..2b27510 100644
+index 10bed7b..22ca3aa 100644
 --- a/src/app/pokedex/pokedex_info.c
 +++ b/src/app/pokedex/pokedex_info.c
 @@ -7,6 +7,10 @@
@@ -2259,21 +2341,6 @@ index 10bed7b..2b27510 100644
      }
      PokedexInfo_PrintMessage(info->heapId, info->windows[POKEDEX_INFO_WINDOW_TEXT], entries, info->printQueue,
                               info->font, messageId, 2, 5, COLOR_TEXT, PRINT_ALIGN_LEFT, NULL);
-@@ -1118,6 +1127,14 @@ static void PokedexInfo_FlushLabelWindow(PokedexInfo *info) {
-     }
- }
- 
-+void PokedexInfo_SetCaughtLabel(PokedexInfo *info, BOOL caught) {
-+    if (!info) return;
-+    BOOL prev = info->caught;
-+    info->caught = caught;
-+    PokedexInfo_FlushLabelWindow(info);
-+    info->caught = prev;
-+}
-+
- static void PokedexInfo_LoadSprite(PokedexInfo *info, int x, u16 y, u32 slot) {
-     PokedexInfo_LoadSpriteResources(info, slot);
-     PokedexInfo_CreateSpriteActor(info, x, y, slot);
 diff --git a/src/app/pokedex/pokedex_list.c b/src/app/pokedex/pokedex_list.c
 index 0fe5af1..407a761 100644
 --- a/src/app/pokedex/pokedex_list.c
@@ -3031,7 +3098,7 @@ index 6bc695e..d8f3db1 100644
      format = GFL_MessageDataLoadStringBufferNew(work->messageData, 5);
      GFL_WordSetFormatStringBuffer(wordSet, str, format);
 diff --git a/src/app/pokemon_status/pokemon_status_system.c b/src/app/pokemon_status/pokemon_status_system.c
-index 408b128..83b5cbc 100644
+index 408b128..959bcad 100644
 --- a/src/app/pokemon_status/pokemon_status_system.c
 +++ b/src/app/pokemon_status/pokemon_status_system.c
 @@ -24,6 +24,7 @@

@@ -428,6 +428,7 @@ int main(void) {
         strat_c = (ROOT / "compat/boundless-b2/src/bb2_pokedex_strategy.c").read_text()
         for sym in (
             "bb2_dex_on_open",
+            "bb2_dex_set_promote_cb",
             "bb2_dex_info_init",
             "bb2_dex_info_keys",
             "bb2_dex_info_touch",
@@ -438,6 +439,15 @@ int main(void) {
         ):
             self.assertIn(sym, strat_h)
             self.assertIn(sym, strat_c)
+        # Seen-only gating, unseen hiding, skipped mid-stage bridging, real caught details, full jump promotion
+        self.assertIn("EVO_FLAG_SEEN", strat_c)
+        self.assertIn("EVO_FLAG_SKIP_STAGE", strat_c)
+        self.assertIn("has_seen_mega_for(", strat_c)
+        self.assertIn("is_species_form_seen(", strat_c)
+        self.assertIn("commit_displayed_form(", strat_c)
+        self.assertIn("PokedexInfo_SetPokemon(info_main, sp, form, (u16)sex, (u16)rare, pid, is_caught);", strat_c)
+        self.assertNotIn("s_evo_jump_sp", strat_c)
+        self.assertNotIn("PokedexInfo_SetCaughtLabel", strat_c)
         # Fade only the list palettes for tab changes and all OBJ on close.
         self.assertNotIn("btm_icons_defer", strat_c)
         self.assertNotIn("set_btm_icons_visible(", strat_c)
@@ -462,9 +472,12 @@ int main(void) {
         self.assertIn("movesNormalAnim = 31;", p0008)
         self.assertIn("movesPushedAnim = 32;", p0008)
         self.assertIn("PokedexDetailTouchbar_RecenterTabs", p0008)
+        self.assertIn("PokedexDetailTouchbar_EnableNationalMode", p0008)
         self.assertIn("PokedexDetailHeadbar_SetMovesTitle", p0008)
         self.assertIn("if (x < 132) x = 132;", p0008)
-        self.assertIn("PokedexInfo_SetCaughtLabel", p0008)
+        self.assertNotIn("PokedexInfo_SetCaughtLabel", p0008)
+        self.assertIn("bb2_pokedex_promote_to_national", p0008)
+        self.assertIn("bb2_dex_info_change_pokemon_cb", p0008)
         self.assertIn("bb2_dex_on_open(", p0008)
         self.assertIn("bb2_dex_info_start_out(work->blendMain, work->exit == INFO_EXIT_SCREEN)", p0008)
         self.assertIn("PokedexDetailBlend_Update(work->blendMain, work->blendSub);\n+    bb2_dex_info_sync_icons(work->blendMain);", p0008)
