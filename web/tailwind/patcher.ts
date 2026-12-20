@@ -82,7 +82,7 @@ export default [
   // Left Column: Flush 2-Column Output Format Radio Plates
   [
     '.pform-choice',
-    'appearance-none text-left w-full min-w-0 min-h-[148px] p-3.5 rounded-none border-0 bg-card text-foreground cursor-pointer flex flex-col items-stretch gap-2 [transition:background-color_0.14s_ease,_box-shadow_0.14s_ease] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring focus-visible:ring-0!',
+    'appearance-none text-left w-full min-w-0 min-h-[148px] p-3.5 rounded-none border-0 bg-card text-foreground cursor-pointer flex flex-col items-stretch gap-2 [transition:background-color_0.14s_ease,_box-shadow_0.14s_ease] focus-visible:outline-2! focus-visible:-outline-offset-2! focus-visible:outline-ring! focus-visible:shadow-none! focus-visible:ring-0!',
   ],
   [
     '.pform-choice:hover:not(:disabled):not(.active)',

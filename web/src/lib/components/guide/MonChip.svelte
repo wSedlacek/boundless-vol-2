@@ -71,7 +71,7 @@
   {#if onSelect}
     <button
       type="button"
-      class="absolute inset-0 z-[1] cursor-pointer border-0 bg-transparent p-0 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-ring"
+      class="absolute inset-0 z-[1] cursor-pointer border-0 bg-transparent p-0 focus-visible:outline-2! focus-visible:outline-offset-[-2px]! focus-visible:outline-ring! focus-visible:shadow-none!"
       aria-label={`Inspect ${mon.name}`}
       onclick={() => {
         onSelect(mon);

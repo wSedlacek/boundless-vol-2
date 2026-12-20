@@ -283,6 +283,13 @@ describe('fast-scroll compositor safety', () => {
     // Dense move/party rows must use inset focus wash  -  not the clipped global 3px outline
     expect(baseCss).toContain('.trm-mv:focus-visible');
     expect(baseCss).toContain('inset_3px_0_0_');
+    // Global :focus-visible fallback stays zero-specificity (:where) so grid/row inset overrides win
+    expect(baseCss).toContain(':where(body :focus-visible');
+    // LiveSync wild highlight must never use an outward outline-offset clipped by encounter grids
+    expect(baseCss).not.toMatch(/\.ls-wild-hi[^\n]*outline-offset:2px/);
+    const editorialCss = readFileSync(new URL('../src/styles/editorial-shell.css', import.meta.url), 'utf8');
+    expect(editorialCss).toContain('@keyframes guideJumpRingInset');
+    expect(editorialCss).toContain('.ls-wild-hi');
   });
 
   test('header rows live inside a single fixed #site-header without sticky or backdrop-filter flicker', async () => {

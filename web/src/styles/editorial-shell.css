@@ -4275,6 +4275,25 @@ html[data-theme='dark'] #view-guide .map-hdr b {
   }
 }
 
+@keyframes guideJumpRingInset {
+  0% {
+    border-color: transparent;
+    box-shadow: inset 0 0 0 0 transparent;
+  }
+  14% {
+    border-color: var(--jump-ring, var(--primary));
+    box-shadow: inset 0 0 0 3px color-mix(in oklch, var(--jump-ring, var(--primary)) 28%, transparent);
+  }
+  52% {
+    border-color: color-mix(in oklch, var(--jump-ring, var(--primary)) 86%, transparent);
+    box-shadow: inset 0 0 0 2px color-mix(in oklch, var(--jump-ring, var(--primary)) 16%, transparent);
+  }
+  100% {
+    border-color: transparent;
+    box-shadow: inset 0 0 0 0 transparent;
+  }
+}
+
 :is(.guide-jump-hi, .warp-jump-hi, .tr-jump-hi, .ls-battle-hi) {
   --jump-ring: var(--primary);
   animation: guideJumpOutline 1.85s cubic-bezier(0.22, 1, 0.36, 1) forwards !important;
@@ -4292,13 +4311,104 @@ html[data-theme='dark'] #view-guide .map-hdr b {
   --jump-ring: #38bdf8;
 }
 
-:is(.rt-card, .area-card, .wt-stage, .cp-box, .route-spread .v2-plate):is(
-  .guide-jump-hi,
-  .warp-jump-hi,
-  .tr-jump-hi,
-  .ls-battle-hi
-) {
+.ls-wild-hi {
+  --jump-ring: #22c55e;
+}
+
+:is(
+  .rt-card,
+  .area-card,
+  .enc-card,
+  .v2-enc-card,
+  .wt-stage,
+  .cp-box,
+  .route-spread .v2-plate,
+  .tr-card,
+  .trc-card,
+  .grotto-card,
+  .gr-card,
+  .dex-card,
+  .leg-dex-card,
+  .tm-card,
+  .bt-card,
+  .bt-rod-card,
+  .mart-box,
+  .mart-dir-card,
+  .st-card,
+  .static-card,
+  .sd-card,
+  .leg-card,
+  .ref-card,
+  .pf-card,
+  .ja-card
+):is(.guide-jump-hi, .warp-jump-hi, .tr-jump-hi, .ls-battle-hi) {
   animation: guideJumpOutlineInset 1.85s cubic-bezier(0.22, 1, 0.36, 1) forwards !important;
+}
+
+/* Flush hairline grid cells (including -mr-px/-mb-px grids inside overflow:hidden parents) draw
+   their selection ring on an inset: 0 padding-box overlay so all four sides stay crisp and unclipped. */
+:is(
+  .ls-wild-hi,
+  :is(
+    .enc-chip,
+    .v2-enc-cell,
+    .ak-row,
+    .v2-item-row,
+    .gm-mon-tile,
+    .gr-mon,
+    .gr-it,
+    .mart-item,
+    .mart-dir-item,
+    .ki-card,
+    .ja-shop,
+    .ja-tip-box,
+    .wt-sec-card,
+    .v2-tr-entry,
+    .v2-cat-cell,
+    .tbc-slot,
+    .trk-cat-card,
+    .wm-static,
+    .wm-boss-link
+  ):is(.guide-jump-hi, .warp-jump-hi, .tr-jump-hi, .ls-battle-hi)
+) {
+  position: relative;
+  animation: none !important;
+  outline: none !important;
+  outline-offset: 0 !important;
+}
+
+:is(
+  .ls-wild-hi,
+  :is(
+    .enc-chip,
+    .v2-enc-cell,
+    .ak-row,
+    .v2-item-row,
+    .gm-mon-tile,
+    .gr-mon,
+    .gr-it,
+    .mart-item,
+    .mart-dir-item,
+    .ki-card,
+    .ja-shop,
+    .ja-tip-box,
+    .wt-sec-card,
+    .v2-tr-entry,
+    .v2-cat-cell,
+    .tbc-slot,
+    .trk-cat-card,
+    .wm-static,
+    .wm-boss-link
+  ):is(.guide-jump-hi, .warp-jump-hi, .tr-jump-hi, .ls-battle-hi)
+)::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  border: 2px solid transparent;
+  pointer-events: none;
+  z-index: 4;
+  animation: guideJumpRingInset 1.85s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -4307,13 +4417,89 @@ html[data-theme='dark'] #view-guide .map-hdr b {
     outline: 2px solid var(--jump-ring, var(--primary)) !important;
     outline-offset: 2px !important;
   }
-  :is(.rt-card, .area-card, .wt-stage, .cp-box, .route-spread .v2-plate):is(
-    .guide-jump-hi,
-    .warp-jump-hi,
-    .tr-jump-hi,
-    .ls-battle-hi
-  ) {
+  :is(
+    .rt-card,
+    .area-card,
+    .enc-card,
+    .v2-enc-card,
+    .wt-stage,
+    .cp-box,
+    .route-spread .v2-plate,
+    .tr-card,
+    .trc-card,
+    .grotto-card,
+    .gr-card,
+    .dex-card,
+    .leg-dex-card,
+    .tm-card,
+    .bt-card,
+    .bt-rod-card,
+    .mart-box,
+    .mart-dir-card,
+    .st-card,
+    .static-card,
+    .sd-card,
+    .leg-card,
+    .ref-card,
+    .pf-card,
+    .ja-card
+  ):is(.guide-jump-hi, .warp-jump-hi, .tr-jump-hi, .ls-battle-hi) {
     outline-offset: -2px !important;
+  }
+  :is(
+    .ls-wild-hi,
+    :is(
+      .enc-chip,
+      .v2-enc-cell,
+      .ak-row,
+      .v2-item-row,
+      .gm-mon-tile,
+      .gr-mon,
+      .gr-it,
+      .mart-item,
+      .mart-dir-item,
+      .ki-card,
+      .ja-shop,
+      .ja-tip-box,
+      .wt-sec-card,
+      .v2-tr-entry,
+      .v2-cat-cell,
+      .tbc-slot,
+      .trk-cat-card,
+      .wm-static,
+      .wm-boss-link
+    ):is(.guide-jump-hi, .warp-jump-hi, .tr-jump-hi, .ls-battle-hi)
+  ) {
+    outline: none !important;
+    outline-offset: 0 !important;
+  }
+  :is(
+    .ls-wild-hi,
+    :is(
+      .enc-chip,
+      .v2-enc-cell,
+      .ak-row,
+      .v2-item-row,
+      .gm-mon-tile,
+      .gr-mon,
+      .gr-it,
+      .mart-item,
+      .mart-dir-item,
+      .ki-card,
+      .ja-shop,
+      .ja-tip-box,
+      .wt-sec-card,
+      .v2-tr-entry,
+      .v2-cat-cell,
+      .tbc-slot,
+      .trk-cat-card,
+      .wm-static,
+      .wm-boss-link
+    ):is(.guide-jump-hi, .warp-jump-hi, .tr-jump-hi, .ls-battle-hi)
+  )::after {
+    animation: none !important;
+    border-color: var(--jump-ring, var(--primary));
+    box-shadow: inset 0 0 0 2px color-mix(in oklch, var(--jump-ring, var(--primary)) 18%, transparent);
   }
 }
 

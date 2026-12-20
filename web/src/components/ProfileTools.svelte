@@ -128,7 +128,7 @@
     <div class="pf-tc pf-tc-open relative" id="pf-trainer-card">
       <button
         type="button"
-        class="absolute inset-0 z-0 cursor-pointer rounded-[inherit] border-0 bg-transparent focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-ring"
+        class="absolute inset-0 z-0 cursor-pointer rounded-[inherit] border-0 bg-transparent focus-visible:outline-2! focus-visible:outline-offset-[-2px]! focus-visible:outline-ring! focus-visible:shadow-none!"
         aria-label="Open Trainer Profile"
         onclick={() => {
           api.setGuideView?.('profile', 'profile');

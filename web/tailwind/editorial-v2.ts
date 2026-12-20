@@ -1453,6 +1453,15 @@ export default [
     'bg-surface-elevated! border-r! border-b! border-border! shadow-none!',
   ],
   [
+    '.v2-enc-cell:focus-visible, .v2-route-folio .enc-chip:focus-visible, .area-card .enc-chip:focus-visible',
+    'outline-none! [outline-offset:0]! bg-surface-elevated! border-r! border-b! border-border! [box-shadow:inset_0_0_0_2px_var(--accent)]!',
+  ],
+  [
+    'html[data-theme="dark"] .v2-enc-cell:focus-visible, html[data-theme="dark"] .v2-route-folio .enc-chip:focus-visible, html[data-theme="dark"] .area-card .enc-chip:focus-visible',
+    'outline-none! [outline-offset:0]! bg-surface-elevated! border-r! border-b! border-border! [box-shadow:inset_0_0_0_2px_var(--primary)]!',
+  ],
+  ['.v2-enc-cell:focus-visible > .v2-enc-bar, .enc-chip:focus-visible > .v2-enc-bar', 'opacity-0'],
+  [
     '.v2-enc-cell img, .v2-route-folio .enc-spr, .area-card .enc-spr',
     'w-8! h-8! object-contain [image-rendering:pixelated] shrink-0',
   ],
@@ -2503,6 +2512,14 @@ export default [
     '.wt-sec-card',
     'flex-[1_1_300px]! min-w-[min(100%,_260px)]! bg-card! border-0! rounded-none! py-3! px-3.5! text-[12px]! text-muted-foreground! shadow-none!',
   ],
+  [
+    '.wt-sec-card:focus-visible',
+    'outline-none! [outline-offset:0]! bg-[var(--surface-elevated)]! [box-shadow:inset_0_0_0_2px_var(--accent)]!',
+  ],
+  [
+    'html[data-theme="dark"] .wt-sec-card:focus-visible',
+    'outline-none! [outline-offset:0]! bg-[var(--surface-elevated)]! [box-shadow:inset_0_0_0_2px_var(--primary)]!',
+  ],
   ['.wt-sec-card b', 'text-foreground! font-bold! mb-1!'],
   [
     '.sidebar-box.mart-box, .v2-mart-shelf',
@@ -2535,6 +2552,14 @@ export default [
   [
     '.mart-item, html[data-theme="dark"] .mart-item',
     'rounded-none! border-0! m-0! shadow-none! bg-card! py-2! px-3! flex! items-center! gap-2! text-[11.5px]! text-foreground! transition-colors hover:bg-[var(--surface-elevated)]!',
+  ],
+  [
+    '.mart-item:focus-visible',
+    'outline-none! [outline-offset:0]! bg-[var(--surface-elevated)]! [box-shadow:inset_0_0_0_2px_var(--accent)]!',
+  ],
+  [
+    'html[data-theme="dark"] .mart-item:focus-visible',
+    'outline-none! [outline-offset:0]! bg-[var(--surface-elevated)]! [box-shadow:inset_0_0_0_2px_var(--primary)]!',
   ],
   ['.mart-item b', 'font-semibold! text-foreground! truncate'],
   [
