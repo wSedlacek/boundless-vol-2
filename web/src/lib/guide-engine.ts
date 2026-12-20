@@ -78,6 +78,8 @@ import {
   switchGiftEvo,
   switchLocalVar,
 } from './guide/engine-preferences';
+import { registerRouteHandler } from './route-bridge';
+import type { RouteHandler } from './route-bridge';
 import { closeAllTopMenus, createJourneyController, toggleRefMenu } from './guide/engine-journey';
 
 let _profileLoader: () => Promise<void> = async () => {};
@@ -113,8 +115,12 @@ async function ensureCreditsLoaded(): Promise<void> {
 }
 
 let _engineMounted = false;
+let _routeApplicator: RouteHandler | null = null;
 export function mountGuideEngine(): void {
   if (_engineMounted) {
+    if (_routeApplicator) {
+      registerRouteHandler(_routeApplicator);
+    }
     return;
   }
   _engineMounted = true;
@@ -427,6 +433,7 @@ export function mountGuideEngine(): void {
   tracker.boot();
   preferences.boot();
   journey.boot();
+  _routeApplicator = journey.applyRoute;
 
   win.filterWildHeld = filterWildHeld;
   win.selectNatureCell = selectNatureCell;

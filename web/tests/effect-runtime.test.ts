@@ -6,7 +6,7 @@ import { request, RequestTimeout, HttpTransport } from '../src/lib/requests';
 import { patchBytes } from '../src/lib/patch-stream';
 import { loadPatchManifest } from '../src/lib/patcher-client';
 import { loadWorldMap } from '../src/lib/extras-data';
-import { lazyModule, optional, parallel } from '../src/lib/tasks';
+import { lazyModule, optional, parallel, resilientLazyModule } from '../src/lib/tasks';
 
 test('the request deadline interrupts stalled body reads', async () => {
   let aborted = false;
@@ -182,4 +182,119 @@ test('hover and navigation share a lazy import and recover on a later attempt', 
 
   expect(reads).toBe(2);
   expect(installed).toEqual(['view']);
+});
+
+test('resilientLazyModule retries transient errors automatically and installs once', async () => {
+  let reads = 0;
+  const installed: Array<string> = [];
+  const errors: Array<boolean> = [];
+
+  const mod = resilientLazyModule(
+    async () => {
+      reads += 1;
+
+      if (reads === 1) {
+        throw new Error('temporary hiccup');
+      }
+
+      return 'patcher';
+    },
+    (value) => {
+      installed.push(value);
+    },
+    {
+      isActive: () => true,
+      retryDelayMs: 0,
+      reloadOnStale: () => false,
+      onError: (stale) => {
+        errors.push(stale);
+      },
+    },
+  );
+
+  await mod.load();
+  await mod.load();
+
+  expect(reads).toBe(2);
+  expect(installed).toEqual(['patcher', 'patcher']);
+  expect(errors).toEqual([]);
+});
+
+test('resilientLazyModule reloads on persistent stale chunk failures and falls back to error UI when guarded', async () => {
+  let reloads = 0;
+  let allowReload = true;
+  const errors: Array<boolean> = [];
+
+  const mod = resilientLazyModule(
+    async (): Promise<string> => {
+      throw new TypeError('Failed to fetch dynamically imported module: /assets/PatcherView-old.js');
+    },
+    () => {},
+    {
+      isActive: () => true,
+      retryDelayMs: 0,
+      reloadOnStale: () => {
+        reloads += 1;
+
+        return allowReload;
+      },
+      onError: (stale) => {
+        errors.push(stale);
+      },
+    },
+  );
+
+  await mod.load();
+  expect(reloads).toBe(1);
+  expect(errors).toEqual([]);
+
+  allowReload = false;
+  await mod.load();
+  expect(reloads).toBe(2);
+  expect(errors).toEqual([true]);
+});
+
+test('resilientLazyModule keeps failed background preloads quiet until the view becomes active', async () => {
+  let active = false;
+  let reads = 0;
+  let reloads = 0;
+  const errors: Array<boolean> = [];
+  const installed: Array<string> = [];
+
+  const mod = resilientLazyModule(
+    async () => {
+      reads += 1;
+
+      if (reads === 1) {
+        throw new TypeError('Failed to fetch dynamically imported module: /assets/PatcherView-old.js');
+      }
+
+      return 'ready';
+    },
+    (value) => {
+      installed.push(value);
+    },
+    {
+      isActive: () => active,
+      retryDelayMs: 0,
+      reloadOnStale: () => {
+        reloads += 1;
+
+        return true;
+      },
+      onError: (stale) => {
+        errors.push(stale);
+      },
+    },
+  );
+
+  await mod.preload();
+  expect(reads).toBe(1);
+  expect(reloads).toBe(0);
+  expect(errors).toEqual([]);
+
+  active = true;
+  await mod.load();
+  expect(reads).toBe(2);
+  expect(installed).toEqual(['ready']);
 });

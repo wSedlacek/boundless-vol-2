@@ -202,7 +202,9 @@ self.addEventListener('fetch', (event) => {
         !url.search &&
         ['/mon/', '/shiny/', '/tr/', '/items/', '/ani/', '/extras/'].some((p) => url.pathname.startsWith(p));
       return fetch(req, isUnhashedAsset ? { cache: 'no-cache' } : undefined).then((res) => {
-        if (res.ok) {
+        const contentType = (res.headers.get('content-type') ?? '').toLowerCase();
+        const isHtml = contentType.includes('text/html') || contentType.includes('application/xhtml');
+        if (res.ok && !isHtml) {
           putBounded(targetCache, maxEntries, req, res.clone()).catch(() => {});
         }
         return res;

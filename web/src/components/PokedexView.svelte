@@ -8,8 +8,16 @@
   import { Spinner } from '$lib/components/ui/spinner';
   import { loadTutors, loadWildHeld } from '../lib/extras-data';
   import EffectTask from './EffectTask.svelte';
-  import { Effect } from 'effect';
+  import ViewLoadError from './ViewLoadError.svelte';
+  import { Cause, Effect, Exit } from 'effect';
   import { parallel } from '$lib/tasks';
+  import {
+    VIEW_IMPORT_RETRY_DELAY_MS,
+    isLikelyDynamicImportError,
+    isStaleReloadPending,
+    triggerStaleAssetReload,
+  } from '$lib/lazy-recovery';
+  import type { LazyErrorInput } from '$lib/lazy-recovery';
   import { Badge } from '$lib/components/ui/badge';
   import { Button } from '$lib/components/ui/button';
   import { Card } from '$lib/components/ui/card';
@@ -95,45 +103,100 @@
     };
   });
 
-  const prepareDex = Effect.gen(function* prepareDexProgram() {
-    const sprites = Effect.gen(function* spritesProgram() {
-      if (isSpritePackReady()) {
-        return;
-      }
+  let dexLoadError = $state<{ readonly stale: boolean } | null>(null);
+  let dexRetrySeq = $state(0);
 
-      yield* loadSpritePack;
-      spriteVer++;
-    });
+  function retryDexIndex(): void {
+    dexLoadError = null;
+    dexRetrySeq += 1;
+  }
 
-    const index = Effect.gen(function* indexProgram() {
-      if (appState.dexIdxReady) {
-        return;
-      }
-
-      yield* loadDexIndex;
-      appState.dexIdxReady = true;
-    });
-
-    yield* Effect.all([Effect.ignore(sprites), Effect.ignore(index)], parallel);
-
-    // Let the grid paint first. Leaving the Dex interrupts this task during the dwell.
-    yield* Effect.sleep('80 millis');
-    const device = navigator as Navigator & {
-      connection?: { saveData?: boolean; effectiveType?: string };
-      deviceMemory?: number;
-    };
-    if (
-      document.hidden ||
-      device.connection?.saveData ||
-      device.connection?.effectiveType?.includes('2g') ||
-      (device.deviceMemory ?? 4) < 4
-    ) {
-      return;
+  function onDexOnline(): void {
+    if (appState.view === 'dex' && !appState.dexIdxReady && dexLoadError) {
+      retryDexIndex();
     }
-    yield* Effect.all(
-      [loadCore, loadDex, loadTutors, loadWildHeld].map((job) => Effect.ignore(job)),
-      parallel,
-    );
+  }
+
+  const prepareDex = $derived.by(() => {
+    void dexRetrySeq;
+
+    return Effect.gen(function* prepareDexProgram() {
+      const sprites = Effect.gen(function* spritesProgram() {
+        if (isSpritePackReady()) {
+          return;
+        }
+
+        yield* loadSpritePack;
+        spriteVer++;
+      });
+
+      const index = Effect.gen(function* indexProgram() {
+        if (appState.dexIdxReady) {
+          dexLoadError = null;
+
+          return;
+        }
+
+        dexLoadError = null;
+        let result = yield* Effect.exit(loadDexIndex);
+
+        if (Exit.isFailure(result)) {
+          const firstCause = Cause.squash(result.cause) as LazyErrorInput;
+
+          if (isLikelyDynamicImportError(firstCause) && triggerStaleAssetReload()) {
+            return;
+          }
+
+          if (typeof navigator === 'undefined' || navigator.onLine !== false) {
+            yield* Effect.sleep(`${VIEW_IMPORT_RETRY_DELAY_MS} millis`);
+            result = yield* Effect.exit(loadDexIndex);
+          }
+
+          if (Exit.isFailure(result)) {
+            const secondCause = Cause.squash(result.cause) as LazyErrorInput;
+            const stale = isLikelyDynamicImportError(secondCause) || isLikelyDynamicImportError(firstCause);
+
+            if (stale && triggerStaleAssetReload()) {
+              return;
+            }
+
+            if (!isStaleReloadPending()) {
+              dexLoadError = { stale };
+            }
+
+            return;
+          }
+        }
+
+        dexLoadError = null;
+        appState.dexIdxReady = true;
+      });
+
+      yield* Effect.all([Effect.ignore(sprites), index], parallel);
+
+      if (!appState.dexIdxReady) {
+        return;
+      }
+
+      // Let the grid paint first. Leaving the Dex interrupts this task during the dwell.
+      yield* Effect.sleep('80 millis');
+      const device = navigator as Navigator & {
+        connection?: { saveData?: boolean; effectiveType?: string };
+        deviceMemory?: number;
+      };
+      if (
+        document.hidden ||
+        device.connection?.saveData ||
+        device.connection?.effectiveType?.includes('2g') ||
+        (device.deviceMemory ?? 4) < 4
+      ) {
+        return;
+      }
+      yield* Effect.all(
+        [loadCore, loadDex, loadTutors, loadWildHeld].map((job) => Effect.ignore(job)),
+        parallel,
+      );
+    });
   });
 
   const prepareShiny = Effect.gen(function* prepareShinyProgram() {
@@ -363,6 +426,8 @@
   }
 </script>
 
+<svelte:window ononline={onDexOnline} />
+
 {#if appState.view === 'dex'}
   <EffectTask task={prepareDex} />
   {#if shinyView}<EffectTask task={prepareShiny} />{/if}
@@ -562,8 +627,12 @@
     </div>
   </div>
 
-  <div class="dex-grid" id="dex-grid" aria-busy={!appState.dexIdxReady}>
-    {#if !appState.dexIdxReady && appState.view === 'dex'}
+  <div class="dex-grid" id="dex-grid" aria-busy={!appState.dexIdxReady && !dexLoadError}>
+    {#if !appState.dexIdxReady && appState.view === 'dex' && dexLoadError}
+      <div class="col-span-full">
+        <ViewLoadError stale={dexLoadError.stale} onRetry={retryDexIndex} />
+      </div>
+    {:else if !appState.dexIdxReady && appState.view === 'dex'}
       {#each DEX_BOOT_SKEL_SLOTS as _idx (_idx)}
         <div class="gs-card gs-dex-card" aria-hidden="true">
           <div class="gs-dex-hdr flex items-center justify-between gap-2 pb-1.5 border-b border-border">

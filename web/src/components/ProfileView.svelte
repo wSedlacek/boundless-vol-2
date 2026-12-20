@@ -1,7 +1,9 @@
 <script lang="ts">
   import EffectTask from './EffectTask.svelte';
-  import { Effect } from 'effect';
+  import { Cause, Effect, Exit } from 'effect';
   import { parallel } from '$lib/tasks';
+  import { VIEW_IMPORT_RETRY_DELAY_MS, isLikelyDynamicImportError, triggerStaleAssetReload } from '$lib/lazy-recovery';
+  import type { LazyErrorInput } from '$lib/lazy-recovery';
   import { Button } from '$lib/components/ui/button';
   import { tick, untrack } from 'svelte';
   import { observeGuideIcons } from '../lib/assets';
@@ -13,7 +15,7 @@
   import { confirmation } from '$lib/profile-controls.svelte';
   import { appState } from '../lib/state.svelte';
 
-  let { onReady, onFailure }: { onReady?: () => void; onFailure?: () => void } = $props();
+  let { onReady, onFailure }: { onReady?: () => void; onFailure?: (stale?: boolean) => void } = $props();
 
   interface DirectoryCard {
     id: ToolPageId | 'patcher';
@@ -106,8 +108,40 @@
     }
   }
 
+  const loadProfileData = Effect.all([loadCore, loadDex, loadTrMons, loadPfData], parallel);
+
   const initializeProfile = Effect.gen(function* initializeProfileProgram() {
-    yield* Effect.all([loadCore, loadDex, loadTrMons, loadPfData], parallel);
+    let first = yield* Effect.exit(loadProfileData);
+
+    if (Exit.isFailure(first)) {
+      const firstCause = Cause.squash(first.cause) as LazyErrorInput;
+
+      if (isLikelyDynamicImportError(firstCause) && triggerStaleAssetReload()) {
+        return;
+      }
+
+      const isOnline = typeof navigator === 'undefined' || navigator.onLine !== false;
+
+      if (isOnline) {
+        yield* Effect.sleep(`${VIEW_IMPORT_RETRY_DELAY_MS} millis`);
+        first = yield* Effect.exit(loadProfileData);
+      }
+
+      if (Exit.isFailure(first)) {
+        const finalCause = Cause.squash(first.cause) as LazyErrorInput;
+        const stale = isLikelyDynamicImportError(finalCause) || isLikelyDynamicImportError(firstCause);
+
+        if (stale && triggerStaleAssetReload()) {
+          return;
+        }
+
+        yield* Effect.logError('Failed to load Trainer Profile suite', first.cause);
+        onFailure?.(stale);
+
+        return;
+      }
+    }
+
     yield* Effect.promise(tick);
     const deps = typeof w().__bb2GetProfileDeps === 'function' ? w().__bb2GetProfileDeps() : null;
 
@@ -120,8 +154,15 @@
   }).pipe(
     Effect.catchCause((cause) =>
       Effect.gen(function* reportProfileFailure() {
+        const squashed = Cause.squash(cause) as LazyErrorInput;
+        const stale = isLikelyDynamicImportError(squashed);
+
+        if (stale && triggerStaleAssetReload()) {
+          return;
+        }
+
         yield* Effect.logError('Failed to load Trainer Profile suite', cause);
-        onFailure?.();
+        onFailure?.(stale);
       }),
     ),
   );

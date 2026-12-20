@@ -1,8 +1,10 @@
 <script lang="ts">
   import type { Component } from 'svelte';
+  import { untrack } from 'svelte';
   import type { ProfileActions } from '$lib/profile-controls.svelte';
-  import { lazyModule } from '$lib/tasks';
+  import { resilientLazyModule } from '$lib/tasks';
   import ToolRoute from './tool-route.svelte';
+  import ViewLoadError from './ViewLoadError.svelte';
   import * as Field from '$lib/components/ui/field';
   import * as InputGroup from '$lib/components/ui/input-group';
   import * as RadioGroup from '$lib/components/ui/radio-group';
@@ -48,19 +50,30 @@
   }
 
   let WorkbenchComp = $state.raw<Component<{ autoOpen?: boolean }> | null>(null);
+  let workbenchError = $state<{ readonly stale: boolean } | null>(null);
   let showWorkbench = $state(
     typeof location !== 'undefined' && new URLSearchParams(location.search).get('workbench') === '1',
   );
-  const loadWorkbench = lazyModule(
+  const workbenchModule = resilientLazyModule(
     () => import('./TrainerWorkbench.svelte'),
     (mod) => {
+      workbenchError = null;
       WorkbenchComp = mod.default;
+    },
+    {
+      isActive: () => showWorkbench,
+      onStart: () => {
+        workbenchError = null;
+      },
+      onError: (stale) => {
+        workbenchError = { stale };
+      },
     },
   );
 
   $effect(() => {
-    if (showWorkbench && !WorkbenchComp) {
-      void loadWorkbench();
+    if (showWorkbench && !WorkbenchComp && !workbenchError) {
+      untrack(() => void workbenchModule.load());
     }
   });
 
@@ -1887,6 +1900,16 @@
     {#if showWorkbench}
       {#if WorkbenchComp}
         <WorkbenchComp autoOpen />
+      {:else if workbenchError}
+        <div class="mt-2">
+          <ViewLoadError
+            stale={workbenchError.stale}
+            onRetry={() => {
+              workbenchError = null;
+              void workbenchModule.load();
+            }}
+          />
+        </div>
       {:else}
         <p class="mt-2 text-xs text-muted-foreground">Loading contributor workbench…</p>
       {/if}
