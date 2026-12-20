@@ -16,9 +16,9 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 from tools.vol2.vol2_preparation import battles, ceilings
 
-CURRICULUM_PATH = ROOT / "data" / "redux" / "curriculum.json"
-MARTS_PATH = ROOT / "data" / "redux" / "economy_marts.json"
-ECONOMY_ITEMS_PATH = ROOT / "data" / "redux" / "economy_items.json"
+CURRICULUM_PATH = ROOT / "data" / "vol2" / "curriculum.json"
+MARTS_PATH = ROOT / "data" / "vol2" / "economy_marts.json"
+ECONOMY_ITEMS_PATH = ROOT / "data" / "vol2" / "economy_items.json"
 TRAINER_GLOBS = ("trainers_unova.json", "trainers_johto.json", "trainers_routes.json")
 OUT_JSON = ROOT / "research" / "notes" / "audits" / "boundless_prep_windows.json"
 OUT_MD = ROOT / "research" / "notes" / "audits" / "BOUNDLESS_PREP_WINDOWS.md"
@@ -30,7 +30,7 @@ OPEN_AUDIT_STUBS = {
     "ai_preferences": None,
 }
 
-# Defeat Burgh → Scizorite + Mega Ring (DIFFICULTY_ANATOMY.md; REDUX_PHILOSOPHY Law 6c).
+# Defeat Burgh → Scizorite + Mega Ring (DIFFICULTY_ANATOMY.md; VOL2_PHILOSOPHY Law 6c).
 MEGA_RING_UNLOCK = {
     "after_milestone": "Burgh (Castelia Gym)",
     "split_gate": 2,
@@ -135,14 +135,14 @@ DISCOVER_EARLY_CANDIDATES = [
 CAP_LADDER_MARKDOWN = """\
 ## Vol. II Normal level-cap ladder (Edge EXP)
 
-Source: [`nds/payload/difficulty_rules.c`](../../nds/payload/difficulty_rules.c) (`kUnovaRedux`, `kJohtoReduxCaps`, Ghetsis flag `0x0375`); gym ace targets align with `data/vol2/curriculum.json` `cap` fields.
+Source: [`nds/payload/difficulty_rules.c`](../../nds/payload/difficulty_rules.c) (`kUnovaVol2`, `kJohtoVol2Caps`, Ghetsis flag `0x0375`); gym ace targets align with `data/vol2/curriculum.json` `cap` fields.
 
 | Phase | Badge / milestone band | Normal cap | Notes |
 | --- | --- | ---: | --- |
 | Unova | Badge 1 → Badge 8 | **13 → 52** | Maps Layer‑1 `kUnovaBase` 15–58 → Vol. II 13–52 |
 | Unova | Post–Team Plasma (pre-Ghetsis) | **57** | Vanilla hook cap 74 split; flag `0x0375` not set |
 | Unova | E4 / Iris (post-Ghetsis) | **62** | After Ghetsis defeat |
-| Johto | Chuck → Clair (8 badges) | **66 → 80** | `kJohtoReduxCaps`: +2 per badge |
+| Johto | Chuck → Clair (8 badges) | **66 → 80** | `kJohtoVol2Caps`: +2 per badge |
 | Johto | VR Silver #3 done → League | **90** | VR gate (`EventWork 0x5182`); stuck at **87** if VR incomplete |
 | Postgame | After Johto HoF | **95** | Mt. Silver / Red window (Challenge shares player cap **95** while enemies get `+4` offsets) |
 | Postgame | Red defeated | **100** | Flag `0x0AFA` |
@@ -158,7 +158,7 @@ Source: [`nds/payload/difficulty_rules.c`](../../nds/payload/difficulty_rules.c)
 def load_trainers_by_id() -> dict[int, dict]:
     by_id: dict[int, dict] = {}
     for name in TRAINER_GLOBS:
-        path = ROOT / "data" / "redux" / name
+        path = ROOT / "data" / "vol2" / name
         if not path.is_file():
             continue
         data = json.loads(path.read_text(encoding="utf-8"))

@@ -100,7 +100,7 @@
         <div class="sprite"><Asset kind="pokemon" name={sample.name} size={56} link={false} /></div>
         <span class="legend-sub">Base stats</span>
         <div><i class="is-base"></i>Black 2</div>
-        <div><i class="is-redux"></i>Vol. II</div>
+        <div><i class="is-vol2"></i>Vol. II</div>
       </div>
     </div>
   </div>
@@ -332,7 +332,7 @@
   .legend i.is-base {
     border-top: 2px dashed var(--info-fg);
   }
-  .legend i.is-redux {
+  .legend i.is-vol2 {
     border-top: 2px solid var(--primary);
   }
   @media (max-width: 900px) {

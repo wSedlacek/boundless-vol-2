@@ -26,7 +26,7 @@ make refresh-progression
 make test-vol2
 
 # Compile Layer 2 Vol. II ROM + verify all 29 NARCs + refresh handoff.json
-make redux verify-vol2 handoff
+make vol2 verify-vol2 handoff
 
 # Regenerate player-facing Markdown guides in docs/vol2/ and verify docs
 PYTHONPATH=. .venv/bin/python3 tools/vol2/generate_vol2_docs.py

@@ -23,7 +23,7 @@ Synthesized from [`other_tracked_hacks.md`](../creator_callouts/other_tracked_ha
 
 ## Boundless-relevant takeaways
 
-- **Symmetric tools** language matches Boundless Lever 6 / fair matrix ([DIFFICULTY_ANATOMY.md](../../../docs/redux/DIFFICULTY_ANATOMY.md)).
+- **Symmetric tools** language matches Boundless Lever 6 / fair matrix ([DIFFICULTY_ANATOMY.md](../../../docs/vol2/DIFFICULTY_ANATOMY.md)).
 - **Transparent cap UI** + candy-to-cap is a UX pattern ER players praise — analog to documenting caps in [BOUNDLESS_PREP_WINDOWS.md](../audits/BOUNDLESS_PREP_WINDOWS.md).
 
 ## Gaps

@@ -52,7 +52,7 @@ def resolve_save(slug_or_path: str) -> tuple[str, Path]:
     return str(entry.get("id") or path.stem), path
 
 
-def resolve_rom(variant: str = "redux", explicit: str | None = None) -> Path:
+def resolve_rom(variant: str = "vol2", explicit: str | None = None) -> Path:
     if explicit:
         p = Path(explicit).expanduser()
         if not p.is_file():
@@ -73,7 +73,8 @@ def resolve_rom(variant: str = "redux", explicit: str | None = None) -> Path:
                 pass
 
     rel_map = {
-        "redux": "build/nds/bb2_vol2.nds",
+        "vol2": "build/nds/bb2_vol2.nds",
+        "vol1": "build/nds/bb2_vol1.nds",
         "enhanced": "build/nds/bb2_vol1.nds",
     }
     rel = rel_map.get(variant)
@@ -350,7 +351,7 @@ def run_scenario(
     out_dir: Path | None = None,
 ) -> dict:
     t0 = time.monotonic()
-    variant = variant_override or spec.get("variant", "redux")
+    variant = variant_override or spec.get("variant", "vol2")
     rom_path = resolve_rom(variant=variant, explicit=rom_override)
     save_path, save_entry = replay_harness.resolve_save(spec["save"])
     save_slug = str(save_entry.get("id") or save_path.stem)
@@ -475,7 +476,7 @@ def main(argv: list[str] | None = None) -> int:
     p_run.add_argument("target", nargs="?", default=None, help="Scenario name/alias or 'all'")
     p_run.add_argument("--tag", default=None, help="Run all NDS scenarios matching tag")
     p_run.add_argument("--save", default=None, help="Override save slug or .sav path")
-    p_run.add_argument("--variant", default=None, help="ROM variant override (redux, enhanced)")
+    p_run.add_argument("--variant", default=None, help="ROM variant override (vol2, vol1)")
     p_run.add_argument("--rom", default=None, help="Explicit .nds ROM path")
     p_run.add_argument("--out", type=Path, default=None, help="Output directory")
     p_run.add_argument("--no-cache", action="store_true", help="Disable boot savestate caching")
@@ -484,7 +485,7 @@ def main(argv: list[str] | None = None) -> int:
     p_adhoc.add_argument("--save", required=True, help="Save slug from catalog or .sav path")
     p_adhoc.add_argument("--name", default="adhoc", help="Run label")
     p_adhoc.add_argument("--keys", required=True, help="Comma-separated macro, e.g. 'X,wait:45,shot:01_menu,touch:120:96'")
-    p_adhoc.add_argument("--variant", default="redux", help="ROM variant (default: redux)")
+    p_adhoc.add_argument("--variant", default="vol2", help="ROM variant (default: vol2)")
     p_adhoc.add_argument("--rom", default=None, help="Explicit .nds ROM path")
     p_adhoc.add_argument("--no-boot", action="store_true", help="Skip automatic overworld boot sequence")
     p_adhoc.add_argument("--no-cache", action="store_true", help="Disable boot savestate caching")

@@ -58,10 +58,9 @@ export function mountPlanner(
     return;
   }
   const key = 'vol2-used-areas-' + profile;
-  const legacyKey = 'redux-used-areas-' + profile;
   const used = new Set<string>();
   try {
-    const saved: unknown = JSON.parse(localStorage.getItem(key) ?? localStorage.getItem(legacyKey) ?? '[]');
+    const saved: unknown = JSON.parse(localStorage.getItem(key) ?? '[]');
     if (Array.isArray(saved)) {
       for (const area of saved) {
         if (typeof area === 'string') {

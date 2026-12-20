@@ -19,7 +19,7 @@ Explicit **adopted / rejected / deferred** design decisions grounded in cross-ha
 | **Signpost mechanics early** | Introduce **Megas / stones / systems** with clear previews before the first exam boss | XY Legacy early Mega stone pedagogy | Burgh `Mega Scizor` exam + Law 6c/6d Mega Stone reward & pre-obtainability parity ([VOL2_VS_LEGACY_COMPARISON.md](../../research/notes/legacy/VOL2_VS_LEGACY_COMPARISON.md)) |
 | **Separate structural vs. feel evidence** | Keep **SQLite/automated structural metrics** distinct from blind playtests | Cross-hack methodology | Audits and docs explicitly separate static/modeled coverage from playtest feel |
 | **Transparency on switches** | Document **when** AI switches and what it knows; never use input reading | Unbound FAQ; XY deterministic stack | Published in [BATTLE_AI_PLAYER_FAQ.md](BATTLE_AI_PLAYER_FAQ.md) |
-| **Johto Act II dynamic boss levels** | Scale open-order Act II Gyms to live Johto badge count | [VOL2_VS_LEGACY_COMPARISON.md](../../research/notes/legacy/VOL2_VS_LEGACY_COMPARISON.md) | Shipped in `Hook_TrainerParty_Difficulty` (`nds/payload/difficulty_rules.c`) across `kJohtoReduxCaps[jb]` (`72 → 74 → 76 → 78 → 80`) and verified by `Law 1c` |
+| **Johto Act II dynamic boss levels** | Scale open-order Act II Gyms to live Johto badge count | [VOL2_VS_LEGACY_COMPARISON.md](../../research/notes/legacy/VOL2_VS_LEGACY_COMPARISON.md) | Shipped in `Hook_TrainerParty_Difficulty` (`nds/payload/difficulty_rules.c`) across `kJohtoVol2Caps[jb]` (`72 → 74 → 76 → 78 → 80`) and verified by `Law 1c` |
 
 ---
 

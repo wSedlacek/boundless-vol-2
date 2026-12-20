@@ -55,7 +55,7 @@ make base-roms         # Patch local vanilla Black 2 & White 2 -> roms/boundless
 make payload           # Compile src/*.c + src/*.s -> build/{payload,ov140_ext,pokedex_ext,dexnav_app,dexnav_panel}.bin
 make rom               # Build Layer 1 Vol. I ROM (roms/boundless_black2_vol1.nds)
 make verify            # Exhaustive ARM9/overlay/NitroFS verification on Layer 1
-make redux             # Compile Layer 2 Vol. II ROM (build/bb2_vol2.nds)
+make vol2              # Compile Layer 2 Vol. II ROM (build/bb2_vol2.nds)
 make verify-vol2      # Verify all 27 Vol. II NARCs + Pokédex invariants
 make validate-vol2    # Run 13-Law Doctrine validator against data/vol2/*.json
 make test-vol2        # Run pytest/unittest Vol. II gate suite (tests/test_vol2_gates.py)

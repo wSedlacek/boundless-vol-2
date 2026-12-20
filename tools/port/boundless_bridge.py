@@ -13,7 +13,7 @@ background builds (`--local-3d-bgs` / `LOCAL_3D_BGS=1`):
 
 Usage:
   python3 tools/port/boundless_bridge.py status
-  python3 tools/port/boundless_bridge.py recipe [--variant redux]
+  python3 tools/port/boundless_bridge.py recipe [--variant vol2]
   python3 tools/port/boundless_bridge.py sync [--build-nds] [--rebuild-elf] [--local-3d-bgs]
 """
 from __future__ import annotations
@@ -78,9 +78,7 @@ def select_variant(handoff: dict, variant: str | None) -> dict:
 def cia_filename_for_variant(variant_key: str) -> str:
     """Return canonical `<bb2_vol{1,2}[_3d]>.cia` output name matching the NDS ROMs."""
     mapping = {
-        "redux": "bb2_vol2.cia",
         "vol2": "bb2_vol2.cia",
-        "redux-3d": "bb2_vol2_3d.cia",
         "vol2-3d": "bb2_vol2_3d.cia",
         "enhanced": "bb2_vol1.cia",
         "vol1": "bb2_vol1.cia",
@@ -403,7 +401,7 @@ def main() -> int:
 
     def add_common(p: argparse.ArgumentParser) -> None:
         p.add_argument("--boundless-repo", default=None, help="Optional repo root override")
-        p.add_argument("--variant", default=None, help="Variant key (redux or enhanced; default: redux)")
+        p.add_argument("--variant", default=None, help="Variant key (vol2 or vol1; default: vol2)")
 
     p_st = sub.add_parser("status", help="Show NDS <-> 3DS CIA sync status")
     add_common(p_st)

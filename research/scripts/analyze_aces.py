@@ -4,7 +4,7 @@ Empirical analysis of Signature Pokemon (Milestone Aces) across 21 ROM hacks in
 research/romhack_analysis.sqlite:
   1. Ace Spotlight Metrics by School: Level Delta, BST Delta vs teammates, Item %,
      Mega %, Setup %, Survival/Anti-Counter Item %.
-  2. Canonical Ace Continuity: How Legacy, Drayano, Cascade W2, BB2 Vol. II, and BB2
+  2. Canonical Ace Continuity: How Legacy, Drayano, Cascade W2, BB2 Redux, and BB2
      handle iconic Unova & Johto Gym Leader / Champion aces (and where BB2 displaced them!).
   3. Top Ace Item + Ability + Move Archetypes (what mechanically makes an Ace memorable).
 """
@@ -82,7 +82,7 @@ def main():
     print(' ', ', '.join(f'{k}({v})' for k, v in non_mega_items))
 
     print('\n' + '=' * 98)
-    print('2. UNOVA ICONIC ACE CONTINUITY: BB2 Vol. II vs Cascade White 2 vs Boundless Black 2')
+    print('2. UNOVA ICONIC ACE CONTINUITY: BB2 Redux vs Cascade White 2 vs Boundless Black 2')
     print('=' * 98)
     unova_bosses = [
         ('Cheren', 'Herdier/Stoutland'),

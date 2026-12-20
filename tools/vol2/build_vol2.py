@@ -46,7 +46,7 @@ from tools.vol2.vol2_lib import (
 from tools.vol2.validate_vol2 import load_json, validate_all
 
 
-def build_redux(base_rom_path: str = BASE_ENHANCED_ROM, out_rom_path: str = VOL2_ROM_OUT):
+def build_vol2(base_rom_path: str = BASE_ENHANCED_ROM, out_rom_path: str = VOL2_ROM_OUT):
     print(f'=== Step 1: Load Layer 1 Vol. I ROM ({base_rom_path}) ===')
     rom = ndspy.rom.NintendoDSRom.fromFile(base_rom_path)
 
@@ -477,7 +477,7 @@ def main():
     parser.add_argument('--base', default=BASE_ENHANCED_ROM)
     parser.add_argument('--out', default=VOL2_ROM_OUT)
     args = parser.parse_args()
-    build_redux(args.base, args.out)
+    build_vol2(args.base, args.out)
 
 
 if __name__ == '__main__':

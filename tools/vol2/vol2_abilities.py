@@ -13,7 +13,7 @@ ABILITY_PAYLOAD_LIMIT = 0x0223F880
 ABILITY_BINARY = Path('build/nds/vol2_abilities.bin')
 ABILITY_ELF = Path('build/nds/vol2_abilities.elf')
 
-REDUX_ABILITY_FEATURE = FeaturePatch(
+VOL2_ABILITY_FEATURE = FeaturePatch(
     id='vol2_abilities', name='Vol. II Ability Rules',
     source='nds/overlays/vol2_abilities.c + nds/overlays/vol2_abilities_native.c',
     ov_entry_hooks=((167, 0x021BE4D4, 'Vol2Ability_Pinch', 'f8b5061c'),),
@@ -102,7 +102,7 @@ def install_ability_rules(rom):
     from tools.nds.patch_features import LAYER1_FEATURES, validate_feature_registry
     syms = load_ability_symbols()
     # Check combined hook sites without requiring Layer 1 symbols in this module.
-    validate_feature_registry(LAYER1_FEATURES + (REDUX_ABILITY_FEATURE,))
+    validate_feature_registry(LAYER1_FEATURES + (VOL2_ABILITY_FEATURE,))
     raw = ability_payload()
     offset, existing = ability_slot(rom.arm9, rom.arm9RamAddress)
     assert not any(existing), 'Vol. II ability slot is occupied in the supplied Layer 1 ROM'
@@ -114,19 +114,19 @@ def install_ability_rules(rom):
     assert flags >> 24 & 1 == 0, 'Layer 1 OV 167 must already be decompressed'
     overlay = bytearray(rom.files[fid])
     assert len(overlay) == size
-    for _, address, symbol, prefix in REDUX_ABILITY_FEATURE.ov_entry_hooks:
+    for _, address, symbol, prefix in VOL2_ABILITY_FEATURE.ov_entry_hooks:
         index = address - ram
         assert overlay[index:index + 4].hex() == prefix
         overlay[index:index + 16] = encode_thumb_safe_jump(address, syms[symbol])
-    for _, address, symbol, expected in REDUX_ABILITY_FEATURE.ov_bl_hooks:
+    for _, address, symbol, expected in VOL2_ABILITY_FEATURE.ov_bl_hooks:
         index = address - ram
         assert decode_thumb_bl(address, overlay[index:index + 4]) == expected
         overlay[index:index + 4] = encode_thumb_bl(address, syms[symbol])
-    for _, address, symbol, expected in REDUX_ABILITY_FEATURE.ov_ptr_hooks:
+    for _, address, symbol, expected in VOL2_ABILITY_FEATURE.ov_ptr_hooks:
         index = address - ram
         assert struct.unpack_from('<I', overlay, index)[0] == expected
         struct.pack_into('<I', overlay, index, syms[symbol] | 1)
-    for _, address, expected, replacement, _ in REDUX_ABILITY_FEATURE.ov_byte_patches:
+    for _, address, expected, replacement, _ in VOL2_ABILITY_FEATURE.ov_byte_patches:
         index = address - ram
         assert overlay[index:index + len(expected)] == expected
         overlay[index:index + len(replacement)] = replacement

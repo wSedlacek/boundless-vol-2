@@ -23,7 +23,7 @@ When working in a linked git worktree, `tools/workspace.py` automatically discov
 Default targets always build the clean public configuration (native 2D battle backgrounds, resident 3DS runtime, animated 3D Kyurem banner, 60 FPS HD intro FMVs, and pre-xBRZ `texcache.bin`):
 
 ```sh
-make nds            # Layer 1 Enhanced + Layer 2 Redux + verify + build/handoff.json
+make nds            # Layer 1 Vol. I + Layer 2 Vol. II + verify + build/handoff.json
 make 3ds            # End-to-end NDS -> incremental 3DS resident ELF -> 3DS CIA
 make 3ds-cia        # Incremental 3DS resident ELF + smart CIA sync/repackage (~4s if RomFS unchanged)
 make 3ds-elf        # Incremental Boundless Black 2 3DS resident ELF only
@@ -62,7 +62,7 @@ Keep the 3DS awake on NSA while installing (~4–6 min for ~575 MB CIAs). Game d
 ```sh
 make web-dev        # unpack committed snapshot if missing + Vite HMR dev server
 make serve-pages    # unpack + production build + vite preview (http://127.0.0.1:4173)
-make guide          # regenerate ROM-derived maps/sprites/extras from built Redux ROM + build web/
+make guide          # regenerate ROM-derived maps/sprites/extras from built Vol. II ROM + build web/
 make test-web       # svelte-check, TypeScript, lint, format, Bun/Vitest tests, lib + prod build
 ```
 
@@ -85,7 +85,7 @@ make release-web-local && make serve-pages
 ## Checks
 
 - `make import-check` — verify byte-exact 3DS upstream imports against `upstream.lock`.
-- `make ci-nds` — ARM5TE syntax check + ROM-free NDS/Redux unit tests.
+- `make ci-nds` — ARM5TE syntax check + ROM-free NDS/Vol. II unit tests.
 - `make ci-3ds` — fast 3DS host tests + unified testbed + release safety + CIA recipe validation.
 - `make test-3ds-host` — full 3DS host C/Python test suite + `.pak` cross-check.
 - `make test-nds` / `make test-3ds` / `make test-parity` — unified headless testbed (`tools/testbed.py`).

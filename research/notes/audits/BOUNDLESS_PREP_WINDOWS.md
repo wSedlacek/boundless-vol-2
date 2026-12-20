@@ -6,14 +6,14 @@ Checklist schema: [PREP_WINDOW_LEARNINGS.md](../other_hacks/PREP_WINDOW_LEARNING
 
 ## Vol. II Normal level-cap ladder (Edge EXP)
 
-Source: [`nds/payload/difficulty_rules.c`](../../../nds/payload/difficulty_rules.c) (`kUnovaRedux`, `kJohtoReduxCaps`, Ghetsis flag `0x0375`); gym ace targets align with `data/vol2/curriculum.json` `cap` fields.
+Source: [`nds/payload/difficulty_rules.c`](../../../nds/payload/difficulty_rules.c) (`kUnovaVol2`, `kJohtoVol2Caps`, Ghetsis flag `0x0375`); gym ace targets align with `data/vol2/curriculum.json` `cap` fields.
 
 | Phase | Badge / milestone band | Normal cap | Notes |
 | --- | --- | ---: | --- |
 | Unova | Badge 1 → Badge 8 | **13 → 52** | Maps Layer‑1 `kUnovaBase` 15–58 → Vol. II 13–52 |
 | Unova | Post–Team Plasma (pre-Ghetsis) | **57** | Vanilla hook cap 74 split; flag `0x0375` not set |
 | Unova | E4 / Iris (post-Ghetsis) | **62** | After Ghetsis defeat |
-| Johto | Chuck → Clair (8 badges) | **66 → 80** | `kJohtoReduxCaps`: +2 per badge |
+| Johto | Chuck → Clair (8 badges) | **66 → 80** | `kJohtoVol2Caps`: +2 per badge |
 | Johto | VR Silver #3 done → League | **90** | VR gate (`EventWork 0x5182`); stuck at **87** if VR incomplete |
 | Postgame | After Johto HoF | **95** | Mt. Silver / Red window (Challenge **+4** on applicable caps) |
 | Postgame | Red defeated | **100** | Flag `0x0AFA` |

@@ -31,7 +31,7 @@ Shared cross-layer entrypoints (`workspace.py`, `doctor.py`, `testbed.py`, `pari
   synthetic Python-generated `.pak` fixtures (`make test-3ds-host`).
 - `check_wide_layout.py PREPARED_SOURCE`: Compile production `PartRuns` against all 108 widescreen layout tables and
   verify canonical column preservation across visible and scrolling rows.
-- `check_boundless_animations.py`: Audit Boundless Enhanced/Redux move animation coverage directly from an NDS ROM or
+- `check_boundless_animations.py`: Audit Boundless Vol. I/Vol. II move animation coverage directly from an NDS ROM or
   staged `.pak`.
 - `run_azahar_test.py BINARY --log LOG --until 'MARKER' [--xdg-root DIR | --sandbox-profile REL] [--window-mode hidden|background|visible] [--window-scale N] [--screenshot PATH] [--cleanup]`: Launch a single isolated
   Azahar test session (default `hidden` with zero on-screen windows, prompt-free exit, and 3DS 5:6 dual-screen aspect ratio),

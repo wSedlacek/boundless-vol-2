@@ -25,7 +25,7 @@ Boundless commits to this pattern via native BW2 scripts augmented with Boundles
 | [unbound.md](unbound.md) | **Pokémon Unbound** | Insane **switch anti-abuse** documented in FAQ mirrors; creator denies input reading; Battle Frontier Demo = fair outlet |
 | [radical_red.md](radical_red.md) | **Pokémon Radical Red** | **Improved AI** + caps; Hardcore adds scenario/rule flags per secondary docs |
 | [run_and_bun.md](run_and_bun.md) | **Pokémon Run & Bun** | Creator goal: avoid "feel bad" wins from stupid AI; hard caps + ~500 hand-built fights |
-| [elite_redux.md](elite_redux.md) | **Pokémon Elite Vol. II** | **No unfair AI advantages**; symmetric strategies; caps shown in Start Menu |
+| [elite_redux.md](elite_redux.md) | **Pokémon Elite Redux** | **No unfair AI advantages**; symmetric strategies; caps shown in Start Menu |
 | [yellow_legacy.md](yellow_legacy.md) | **Pokémon Yellow Legacy** | Kanto Expansion Project AI + Bird-type status fix; Hard Mode does **not** swap AI |
 | *(callout only)* | **Crystal Legacy** | **Trainer AI untouched** ([Romhacking.net #8134](https://www.romhacking.net/hacks/8134/)) |
 | *(catalog)* | **Emerald Legacy** | Battle Factory early-round smart AI; cut RNG cheese ([EMERALD_LEGACY.md](../legacy/EMERALD_LEGACY.md)) |

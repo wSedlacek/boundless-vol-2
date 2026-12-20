@@ -19,7 +19,7 @@ if str(ROOT) not in sys.path:
 from research.scripts.ingest_nds_roms import ENC_SLOTS, TYPES
 from tools.vol2.vol2_lib import (
     BASE_ENHANCED_ROM,
-    REDUX_DATA_DIR,
+    VOL2_DATA_DIR,
     BB2Lookup,
     build_sid_nat_dex_maps,
     decode_evo_target,
@@ -40,7 +40,7 @@ CAT_NAMES = {0: 'Status', 1: 'Phys', 2: 'Spec'}
 
 
 def load_json(name: str):
-    with open(ROOT / REDUX_DATA_DIR / name, 'r', encoding='utf-8') as f:
+    with open(ROOT / VOL2_DATA_DIR / name, 'r', encoding='utf-8') as f:
         return json.load(f)
 
 
@@ -54,13 +54,13 @@ def generate_all(out_dir: Path = OUT_DIR) -> None:
     lut = BB2Lookup(rom)
 
     n016_base = ndspy.narc.NARC(rom.files[rom.filenames.idOf('a/0/1/6')])
-    n016_redux = ndspy.narc.NARC(rom.files[rom.filenames.idOf('a/0/1/6')])
+    n016_vol2 = ndspy.narc.NARC(rom.files[rom.filenames.idOf('a/0/1/6')])
     n018_base = ndspy.narc.NARC(rom.files[rom.filenames.idOf('a/0/1/8')])
     n019_base = ndspy.narc.NARC(rom.files[rom.filenames.idOf('a/0/1/9')])
     n021_base = ndspy.narc.NARC(rom.files[rom.filenames.idOf('a/0/2/1')])
-    n021_redux = ndspy.narc.NARC(rom.files[rom.filenames.idOf('a/0/2/1')])
+    n021_vol2 = ndspy.narc.NARC(rom.files[rom.filenames.idOf('a/0/2/1')])
     n024_base = ndspy.narc.NARC(rom.files[rom.filenames.idOf('a/0/2/4')])
-    n024_redux = ndspy.narc.NARC(rom.files[rom.filenames.idOf('a/0/2/4')])
+    n024_vol2 = ndspy.narc.NARC(rom.files[rom.filenames.idOf('a/0/2/4')])
     n127_base = ndspy.narc.NARC(rom.files[rom.filenames.idOf('a/1/2/7')])
     mart_counts = ndspy.narc.NARC(rom.getFileByName('a/2/8/3')).files[0]
     n282_base = ndspy.narc.NARC(rom.files[rom.filenames.idOf('a/2/8/2')])
@@ -81,19 +81,19 @@ def generate_all(out_dir: Path = OUT_DIR) -> None:
     # Apply moves, species & item prices in memory for exact before/after diffs
     for m in moves_cfg['moves']:
         mid = lut.move_id(m['move'])
-        n021_redux.files[mid] = write_move(bytes(n021_redux.files[mid]), m, lut)
+        n021_vol2.files[mid] = write_move(bytes(n021_vol2.files[mid]), m, lut)
 
     for s in sp_cfg['species']:
         sid = lut.species_id(s['species'])
         fm = int(s.get('form', 0))
-        pidx = get_personal_entry_idx(n016_redux, sid, fm)
-        n016_redux.files[pidx] = write_personal(bytes(n016_redux.files[pidx]), s, lut)
+        pidx = get_personal_entry_idx(n016_vol2, sid, fm)
+        n016_vol2.files[pidx] = write_personal(bytes(n016_vol2.files[pidx]), s, lut)
 
     for ov in marts_cfg.get('item_prices', []):
         iid = lut.item_id(ov['item'])
-        buf = bytearray(n024_redux.files[iid])
+        buf = bytearray(n024_vol2.files[iid])
         struct.pack_into('<H', buf, 0, int(ov['price']) // 10)
-        n024_redux.files[iid] = bytes(buf)
+        n024_vol2.files[iid] = bytes(buf)
 
     # Load canonical vanilla base-game baseline (Gen 1–5 -> Vanilla Black 2; Gen 6–9 -> Native-Gen Official Base Game)
     _van_path = ROOT / 'research' / 'vanilla_base_baseline.json'
@@ -127,7 +127,7 @@ def generate_all(out_dir: Path = OUT_DIR) -> None:
         pidx = get_personal_entry_idx(n016_base, sid, fm)
         b_bb2 = read_personal(bytes(n016_base.files[pidx]))
         b, b_game = _van_personal(sid, fm, b_bb2)
-        r = read_personal(bytes(n016_redux.files[pidx]))
+        r = read_personal(bytes(n016_vol2.files[pidx]))
         nm = lut.species_names[sid] + (f' (Form {fm})' if fm else '')
         bt, rt = fmt_type(b['type1'], b['type2']), fmt_type(r['type1'], r['type2'])
         dbst = r['bst'] - b['bst']
@@ -149,8 +149,8 @@ def generate_all(out_dir: Path = OUT_DIR) -> None:
     nerf_rows.sort(key=lambda x: (x[5], x[0]))
 
     # Compute exact live FE non-legendary BST distribution directly from compiled personal data
-    fe_base_bsts, fe_redux_bsts = [], []
-    for sid in range(1, min(len(lut.species_names), len(n016_redux.files))):
+    fe_base_bsts, fe_vol2_bsts = [], []
+    for sid in range(1, min(len(lut.species_names), len(n016_vol2.files))):
         if 650 <= sid <= 699 or not lut.species_names[sid] or lut.species_names[sid].startswith('-'):
             continue
         ef = n019_base.files[sid] if sid < len(n019_base.files) else b''
@@ -158,17 +158,17 @@ def generate_all(out_dir: Path = OUT_DIR) -> None:
         if has_evo:
             continue
         pb = read_personal(bytes(n016_base.files[sid]))
-        pr = read_personal(bytes(n016_redux.files[sid]))
+        pr = read_personal(bytes(n016_vol2.files[sid]))
         if pb['bst'] >= 570:
             continue
         fe_base_bsts.append(pb['bst'])
-        fe_redux_bsts.append(pr['bst'])
+        fe_vol2_bsts.append(pr['bst'])
     fe_base_bsts.sort()
-    fe_redux_bsts.sort()
-    fe_avg = sum(fe_redux_bsts) / len(fe_redux_bsts) if fe_redux_bsts else 0.0
-    fe_med = fe_redux_bsts[len(fe_redux_bsts) // 2] if fe_redux_bsts else 0
+    fe_vol2_bsts.sort()
+    fe_avg = sum(fe_vol2_bsts) / len(fe_vol2_bsts) if fe_vol2_bsts else 0.0
+    fe_med = fe_vol2_bsts[len(fe_vol2_bsts) // 2] if fe_vol2_bsts else 0
     fe_p10_b = fe_base_bsts[len(fe_base_bsts) // 10] if fe_base_bsts else 0
-    fe_p10_r = fe_redux_bsts[len(fe_redux_bsts) // 10] if fe_redux_bsts else 0
+    fe_p10_r = fe_vol2_bsts[len(fe_vol2_bsts) // 10] if fe_vol2_bsts else 0
 
     pk_lines = [
         '# Boundless Black 2 Vol. II — Pokémon, Retype & Evolution Changes',
@@ -177,7 +177,7 @@ def generate_all(out_dir: Path = OUT_DIR) -> None:
         '',
         '## Highlights',
         '- **Zero Dud Slot 1/2 Abilities From Lv 5:** Every playable non-legendary Pokémon, all **27 starter lines**, **389 non-starter pre-evolutions**, **all 24 regional pre-evolutions**, and **102 regional/alternate/mid-battle forms** roll meaningful, build-defining abilities in Slots 1 & 2.',
-        f'- **Cascade-White-2-Scale Viability Floor:** Fully-evolved non-legendaries (`n={len(fe_redux_bsts)}`) average **`{fe_avg:.1f}` BST** (`{fe_med}` median; bottom 10th percentile lifted from `{fe_p10_b} → {fe_p10_r}`) while preserving pseudo-legendary and Legendary prestige.',
+        f'- **Cascade-White-2-Scale Viability Floor:** Fully-evolved non-legendaries (`n={len(fe_vol2_bsts)}`) average **`{fe_avg:.1f}` BST** (`{fe_med}` median; bottom 10th percentile lifted from `{fe_p10_b} → {fe_p10_r}`) while preserving pseudo-legendary and Legendary prestige.',
         '- **100% 3-Pillar Audited Retypes:** Every retype combines authentic lore/biology, competitive/defensive value, and native level-up STAB moves in `a/0/1/8` (`0` fake-STAB retypes).',
         '',
         f'## 1. Audited Retypes ({len(retype_rows)} Base Species)',
@@ -234,7 +234,7 @@ def generate_all(out_dir: Path = OUT_DIR) -> None:
             'power': vm['power'], 'accuracy': vm['accuracy'], 'pp': vm['pp'],
             'effect_chance': b_bb2['effect_chance'],
         } if vm else b_bb2
-        r = read_move(bytes(n021_redux.files[mid]))
+        r = read_move(bytes(n021_vol2.files[mid]))
         is_trim = (
             r['power'] < b['power']
             or (0 < r['accuracy'] < b['accuracy'])
@@ -284,21 +284,21 @@ def generate_all(out_dir: Path = OUT_DIR) -> None:
         '|---|---|---|---|',
     ]
     mega_ovrs = sp_cfg.get('mega_overrides', [])
-    law8z_battle_ctx = law8z_mega_battle_context(n016_redux, n065_base, lut, mega_ovrs, n016_base=n016_base)
+    law8z_battle_ctx = law8z_mega_battle_context(n016_vol2, n065_base, lut, mega_ovrs, n016_base=n016_base)
     for ls in sorted(ls_cfg['learnsets'], key=lambda x: (lut.species_id(x['species']), int(x.get('form', 0)))):
         sid = lut.species_id(ls['species'])
         fm = int(ls.get('form', 0))
-        lidx = get_personal_entry_idx(n016_redux, sid, fm)
-        p_raw = n016_redux.files[lidx]
+        lidx = get_personal_entry_idx(n016_vol2, sid, fm)
+        p_raw = n016_vol2.files[lidx]
         mtypes = (p_raw[6], p_raw[7]) if len(p_raw) >= 8 else None
         mon_kit = law8z_kit_for_learnset(
-            n016_redux, lut, lidx, n065=n065_base, mega_overrides=mega_ovrs, battle_ctx=law8z_battle_ctx,
+            n016_vol2, lut, lidx, n065=n065_base, mega_overrides=mega_ovrs, battle_ctx=law8z_battle_ctx,
         )
         _, trimmed = patch_learnset_detailed(
             bytes(n018_base.files[lidx]),
             ls.get('add_moves', []),
             lut,
-            n021=n021_redux,
+            n021=n021_vol2,
             mon_types=mtypes,
             remove_moves=ls.get('remove_moves'),
             mon_kit=mon_kit,
@@ -460,7 +460,7 @@ def generate_all(out_dir: Path = OUT_DIR) -> None:
         for xi in iids_c:
             xnm = lut.item_names[xi] if xi < len(lut.item_names) else ''
             if xnm.startswith('TM') and xnm[2:].isdigit():
-                xp = struct.unpack_from('<H', n024_redux.files[xi], 0)[0] * 10
+                xp = struct.unpack_from('<H', n024_vol2.files[xi], 0)[0] * 10
                 if xp <= 10000:
                     tnum = int(xnm[2:])
                     tm125_cheap_set.add(tnum)
@@ -482,7 +482,7 @@ def generate_all(out_dir: Path = OUT_DIR) -> None:
         for ov in price_ovs:
             iid = lut.item_id(ov['item'])
             old_p = struct.unpack_from('<H', n024_base.files[iid], 0)[0] * 10
-            new_p = struct.unpack_from('<H', n024_redux.files[iid], 0)[0] * 10
+            new_p = struct.unpack_from('<H', n024_vol2.files[iid], 0)[0] * 10
             im_lines.append(f"| **{ov['item']}** | ₽{old_p:,} | **₽{new_p:,}** | {ov.get('note') or ov.get('reason', '')} |")
 
     # Build Recovery & Evolution Item Availability summary directly from economy_items.json (scarce early rewards) + economy_marts.json (late/postgame unlimited)
@@ -503,7 +503,7 @@ def generate_all(out_dir: Path = OUT_DIR) -> None:
     ]
     for it_nm in featured_items:
         iid = lut.item_id(it_nm)
-        price = struct.unpack_from('<H', n024_redux.files[iid], 0)[0] * 10 if iid < len(n024_redux.files) else 0
+        price = struct.unpack_from('<H', n024_vol2.files[iid], 0)[0] * 10 if iid < len(n024_vol2.files) else 0
         best_g = None
         for git in items_cfg['items']:
             if lut.item_id(git['new_item']) == iid and git.get('split') is not None:
@@ -640,7 +640,7 @@ def generate_all(out_dir: Path = OUT_DIR) -> None:
         raise KeyError(f'Milestone cap not found for {ms_sub}')
 
     def _price_of(it_nm: str) -> int:
-        return struct.unpack_from('<H', n024_redux.files[lut.item_id(it_nm)], 0)[0] * 10
+        return struct.unpack_from('<H', n024_vol2.files[lut.item_id(it_nm)], 0)[0] * 10
 
     roxie_cap = _cap_for('Roxie')
     skyla_cap = _cap_for('Skyla')

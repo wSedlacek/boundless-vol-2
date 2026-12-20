@@ -4,9 +4,9 @@ Boundless Black 2 is one game on both Nintendo DS and New Nintendo 3DS. The most
 
 ## Why NDS and 3DS diverge if you are not careful
 
-The native New 3DS port **reads** Boundless data assets from the patched NDS ROM (NitroFS NARCs, Redux data, `AL[4]`, `AL[6]`, `AL[8]`, OST audio), but it does **not** execute NDS ARM9 machine code (`AL[7]` or `nds/overlays/`). Every C gameplay, battle, AI, overworld, save, and UI hook in `nds/` runs on 3DS only through its native C implementation in `compat/boundless-b2/` or shared headers in `shared/`.
+The native New 3DS port **reads** Boundless data assets from the patched NDS ROM (NitroFS NARCs, Vol. II data, `AL[4]`, `AL[6]`, `AL[8]`, OST audio), but it does **not** execute NDS ARM9 machine code (`AL[7]` or `nds/overlays/`). Every C gameplay, battle, AI, overworld, save, and UI hook in `nds/` runs on 3DS only through its native C implementation in `compat/boundless-b2/` or shared headers in `shared/`.
 
-- **Data-only changes** (`data/redux/*.json` compiled into Redux NARCs): flow to 3DS automatically when rebuilding NDS + `make 3ds`, **only if** no new engine hook or ID table in C is needed.
+- **Data-only changes** (`data/vol2/*.json` compiled into Vol. II NARCs): flow to 3DS automatically when rebuilding NDS + `make 3ds`, **only if** no new engine hook or ID table in C is needed.
 - **Any code change** (`nds/payload/*.c`, `nds/overlays/*.c`, `nds/include/*.h`, `tools/nds/patch_features.py`, or `compat/boundless-b2/`): MUST ship on **both** NDS and 3DS in the same PR.
 
 ## Mandatory same-PR parity
@@ -39,7 +39,7 @@ Use this map whenever editing either side to verify you touched its counterpart:
 | Subsystem | NDS (`nds/`) | Native 3DS (`compat/boundless-b2/`) | Shared (`shared/`) |
 | --- | --- | --- | --- |
 | Level caps, EXP & PML tables | `nds/payload/level_cap.c`, `nds/payload/pml_ext.c` | `src/bb2_pml.c`, `src/bb2_battle.c`, `patches/0004-*` | — |
-| Battle engine, moves & abilities | `nds/payload/battle_*.c`, `nds/overlays/redux_abilities.c` | `src/bb2_battle.c`, `src/bb2_battle_moves.*`, `patches/0007-*` | — |
+| Battle engine, moves & abilities | `nds/payload/battle_*.c`, `nds/overlays/vol2_abilities.c` | `src/bb2_battle.c`, `src/bb2_battle_moves.*`, `patches/0007-*` | — |
 | Battle AI scoring & opcodes | `nds/payload/battle_ai.c`, `nds/payload/battle_info.c` | `src/bb2_cascade_ai.c`, `patches/0007-*` | `shared/battle_ai_strategy.h` |
 | Overworld encounters & temperament | `nds/payload/ow_encounters.c`, `nds/include/ow_temperament.h` | `src/bb2_ow_encounters.*`, `src/ow_temperament.h`, `patches/0006-*` | — |
 | Extended 1 MiB save & TM/HM pockets | `nds/payload/ext_save.c`, `nds/payload/bag_*.c` | `src/bb2_ext_save.*`, `tools/port/save_factory.py` | — |

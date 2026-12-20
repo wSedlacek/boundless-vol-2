@@ -51,7 +51,7 @@ CharizardMT’s “moves are placed really well” claim is a player lead. Docum
 
 ### 4. Boundless / Vol. II context for the “50s → 74” memory
 
-Current Vol. II Normal Unova badge caps remap Layer‑1’s `kUnovaBase` **15–58** ladder to **13–52**, then split the late vanilla-hook **74** into **57 → 62** (Ghetsis flag), with Johto `kJohtoReduxCaps` **66→80** then VR/League/Red steps. Source: [`nds/payload/difficulty_rules.c`](../../../nds/payload/difficulty_rules.c) (`kUnovaRedux`, `kJohtoReduxCaps`, late-story branch). Curriculum gym aces track those caps (Cheren 13 … Marlon 52; Chuck 66 … Clair 80). Source: `data/vol2/curriculum.json`, `data/vol2/trainers_*.json`.
+Current Vol. II Normal Unova badge caps remap Layer‑1’s `kUnovaBase` **15–58** ladder to **13–52**, then split the late vanilla-hook **74** into **57 → 62** (Ghetsis flag), with Johto `kJohtoVol2Caps` **66→80** then VR/League/Red steps. Source: [`nds/payload/difficulty_rules.c`](../../../nds/payload/difficulty_rules.c) (`kUnovaVol2`, `kJohtoVol2Caps`, late-story branch). Curriculum gym aces track those caps (Cheren 13 … Marlon 52; Chuck 66 … Clair 80). Source: `data/vol2/curriculum.json`, `data/vol2/trainers_*.json`.
 
 **Learning:** remembered jumps may be Layer‑1 / older builds; still audit **EXP + recruitment + catch-up**, not only whether Johto caps exist on paper.
 
@@ -66,7 +66,7 @@ Documented in [Creator & Player Callouts](../creator_callouts/README.md):
 - **Legacy (Smith / cRz-Shadows):** Hard Mode = Set + bag ban + caps **without** changing trainer teams—“not Kaizo.”
 - **Radical Red (soupercell):** soft anti-overlevel caps + mode ladder; Hardcore admits unfair obstacles.
 - **Renegade Platinum (Drayano):** enhancement model, **no** enforced caps (per creator framing in callouts notes).
-- **Inclement Emerald / Run & Bun / Elite Vol. II / Emerald Imperium:** varying cap + Challenge philosophies—see callouts file for citations.
+- **Inclement Emerald / Run & Bun / Elite Redux / Emerald Imperium:** varying cap + Challenge philosophies—see callouts file for citations.
 
 ## Prep-window audit checklist (Boundless)
 

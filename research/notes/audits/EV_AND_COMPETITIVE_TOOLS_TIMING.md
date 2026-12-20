@@ -16,7 +16,7 @@ Contrast references: [Creator & Player Callouts](../creator_callouts/README.md) 
 | **Wings (stat)** | Not mart-listed; guide: Driftveil Drawbridge shadows | **Split ~4** (post-Elesa) per guide |
 | **Vitamins (Protein, etc.)** | Standard marts — unchanged bulk policy | Early marts (vanilla) |
 | **Macho Brace** | **Not** economy scan hit | Johto trade note removes Macho Brace from Machoke gift — uses **Flame Orb** instead (`trades_gifts.json`) |
-| **Destiny Knot / Everstone** | Not in redux mart scan | Unbound community pain point — compare §3 |
+| **Destiny Knot / Everstone** | Not in Vol. II mart scan | Unbound community pain point — compare §3 |
 | **Breeding incenses** | Preserved Law 9 — Driftveil market stall | Midgame |
 
 **Cluster:** Competitive **held** tooling clusters **Split 1** (Capsule), **Split 3+** (BP Power items), **Split 5** (Power Herb, Boots, shards — see [ITEMS_AND_MARTS.md](../../../docs/vol2/ITEMS_AND_MARTS.md)), **Split 7–8** (Focus Sash, Choice, Life Orb — Opelucid/League specialty).

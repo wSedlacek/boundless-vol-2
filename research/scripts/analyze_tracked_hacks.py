@@ -71,7 +71,7 @@ def build_datapoints_section(db_hacks: dict[str, dict | None]) -> dict:
         "hacks_with_zero_encounters": sorted(zero_enc),
         "dynamic_calc_bias_note": (
             "Dynamic-Calc JSON packs are trainer/move/species oriented; "
-            "encounters=0 is common (Renegade, BB2 Vol. II 1.4, etc.). Low synergy % "
+            "encounters=0 is common (Renegade, BB2 Redux 1.4, etc.). Low synergy % "
             "or held/setup tags may reflect sparse move/item fields, not weaker design."
         ),
     }

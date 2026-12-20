@@ -56,7 +56,7 @@ These are **upstream creator** claims about the AI XY Legacy credits. They descr
 
 **Ship-delta caveat:** Without a binary diff of the 3DS patches against a pinned Y Nouveau release, three specifics remain unverified: the exact Pawn script revision imported into XY Legacy, whether Y Nouveau's Switch AI is fully active alongside Battle AI, and whether Legacy tracks post-v1.1.1 Y Nouveau sleep/switch scoring patches 1:1. Treat XY Legacy as proof that Legacy adopted a peer deterministic Gen 6 AI stack and surfaced its status-move priority to players, not as a verbatim mirror of later Y Nouveau changelogs.
 
-**Design reading for Boundless:** XY Legacy’s Gen 6 peer lineage values **determinism** (chess-like evaluation) over input-reading. That aligns with Boundless battle-AI doctrine in [DIFFICULTY_ANATOMY.md](../../../docs/redux/DIFFICULTY_ANATOMY.md) Lever 6 — even though Boundless runs native BW2 scripts plus Boundless C hooks ([AI.md](../../../docs/nds/AI.md)), not Pawn Gen 6 scripts.
+**Design reading for Boundless:** XY Legacy’s Gen 6 peer lineage values **determinism** (chess-like evaluation) over input-reading. That aligns with Boundless battle-AI doctrine in [DIFFICULTY_ANATOMY.md](../../../docs/vol2/DIFFICULTY_ANATOMY.md) Lever 6 — even though Boundless runs native BW2 scripts plus Boundless C hooks ([AI.md](../../../docs/nds/AI.md)), not Pawn Gen 6 scripts.
 
 ---
 
@@ -101,7 +101,7 @@ These are **upstream creator** claims about the AI XY Legacy credits. They descr
 ## 8. Boundless takeaways (grounded)
 
 1. Compare specific decisions with [the Boundless hooks](../../../docs/nds/AI.md). A shared design goal does not establish a shared implementation.
-2. **Telegraph AI habits with economy:** status-heavy AI → Lum/Sitrus placement before League (XY); Boundless AI → design teams that *use* Baton Pass / pivot / Power Herb synergies ([TEAM_DESIGN_CASE_STUDIES.md](../../../docs/redux/TEAM_DESIGN_CASE_STUDIES.md) §8).
+2. **Telegraph AI habits with economy:** status-heavy AI → Lum/Sitrus placement before League (XY); Boundless AI → design teams that *use* Baton Pass / pivot / Power Herb synergies ([TEAM_DESIGN_CASE_STUDIES.md](../../../docs/vol2/TEAM_DESIGN_CASE_STUDIES.md) §8).
 3. **Keep Hard tiers as player contracts** when possible; sell difficulty via **teams + AI baseline**, not silent AI upgrades on Hard only.
 4. **Document AI triggers** publicly (Unbound Insane switch anti-abuse debates show the cost of opacity — [unbound callouts](../creator_callouts/unbound.md)). XY’s status-priority line in the release video is the minimum viable transparency.
 5. **Series lesson:** “Legacy” does not mean “never touch AI”—it means **era-faithful presentation**. Gen 6’s soft vanilla AI was fair game once a deterministic Gen 6 stack existed.

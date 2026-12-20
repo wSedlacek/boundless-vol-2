@@ -4,7 +4,7 @@ Deep Research Pass 2 on research/romhack_analysis.sqlite:
   1. Johto Milestones (Falkner..Clair, E4, Red) across Crystal Legacy, SGSS, Sterling Silver,
      and Boundless Black 2 Definitive (level curves, team sizes, synergy patterns).
   2. Route Trainer Class Identity & Micro-Themes across X&Y Legacy, Cascade White 2,
-     BB2 Vol. II, and Renegade Platinum (how regular trainers embody their class & teach).
+     BB2 Redux, and Renegade Platinum (how regular trainers embody their class & teach).
   3. Encounter Ecology & BST Power Curves across splits (BB2 vs X&Y Legacy vs Emerald Legacy
      vs Radical Red vs Cascade White 2) — spotting early stat-stick leaks & route bloat.
 """
