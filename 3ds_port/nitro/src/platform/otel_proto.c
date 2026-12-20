@@ -723,6 +723,7 @@ static void j_resource(JsonOut *o, const NitroOtelResource *res)
     int first = 1;
     const char *svc = (res && res->serviceName[0]) ? res->serviceName : "bw2-3ds";
     const char *ns = (res && res->serviceNamespace[0]) ? res->serviceNamespace : "pokebw-3ds";
+    const char *ver = (res && res->serviceVersion[0]) ? res->serviceVersion : NITRO_OTEL_BUILD_VERSION;
     const char *inst = (res && res->instanceId[0]) ? res->instanceId : "00000000";
     const char *var = (res && res->variant[0]) ? res->variant : "black2";
     const char *dev = (res && res->deviceModel[0]) ? res->deviceModel : "3ds";
@@ -735,7 +736,7 @@ static void j_resource(JsonOut *o, const NitroOtelResource *res)
     j_lit(o, "{\"attributes\":[");
     j_kv_str(o, &first, "service.name", svc);
     j_kv_str(o, &first, "service.namespace", ns);
-    j_kv_str(o, &first, "service.version", NITRO_OTEL_SDK_VERSION);
+    j_kv_str(o, &first, "service.version", ver);
     j_kv_str(o, &first, "service.instance.id", inst);
     j_kv_str(o, &first, "deployment.environment.name", prof);
     j_kv_str(o, &first, "rum.sessionId", inst);
