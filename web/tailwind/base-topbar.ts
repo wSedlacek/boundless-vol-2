@@ -51,11 +51,11 @@ export default [
   ],
   ['button, input, select', '[font-family:inherit]'],
   [
-    'body :focus-visible:not([tabindex="-1"]):not(.us-input):not(.rp-search):not([data-slot="checkbox"]):not([type="checkbox"]), body [role="option"]:focus-visible',
+    ':where(body :focus-visible:not([tabindex="-1"]):not(.us-input):not(.rp-search):not([data-slot="checkbox"]):not([type="checkbox"]):not(.diff-card):not(.gp-choice-opt):not(.tb-ref-item):not(.v2-mv-btn):not(.v2-meta-link):not(.v2-mc-hdr), body [role="option"]:focus-visible)',
     '[outline:3px_solid_#0284c7]! [outline-offset:2px]! [box-shadow:0_0_0_2px_var(--card)] scroll-my-2',
   ],
   [
-    'html[data-theme="dark"] body :focus-visible:not([tabindex="-1"]):not(.us-input):not(.rp-search):not([data-slot="checkbox"]):not([type="checkbox"]), .site-header :focus-visible:not(.rp-search)',
+    ':where(html[data-theme="dark"] body :focus-visible:not([tabindex="-1"]):not(.us-input):not(.rp-search):not([data-slot="checkbox"]):not([type="checkbox"]):not(.diff-card):not(.gp-choice-opt):not(.tb-ref-item):not(.v2-mv-btn):not(.v2-meta-link):not(.v2-mc-hdr), .site-header :focus-visible:not(.rp-search):not(.tb-ref-item))',
     '[outline-color:#fbbf24]! [box-shadow:0_0_0_2px_#09090b]',
   ],
   // Dense list/table rows clip the global 3px outline into a single edge. Use an inset bar + wash instead.
@@ -66,6 +66,15 @@ export default [
   [
     'html[data-theme="dark"] .trm-mv:focus-visible, html[data-theme="dark"] .mcb-mv:focus-visible, html[data-theme="dark"] .mv-row:focus-visible, html[data-theme="dark"] .clk-row:focus-visible, html[data-theme="dark"] .gm-mon-chip:focus-visible, html[data-theme="dark"] .gm-mon-tile:focus-visible, html[data-theme="dark"] .enc-chip:focus-visible, html[data-theme="dark"] .ak-row:focus-visible, html[data-theme="dark"] .sol-mon:focus-visible, html[data-theme="dark"] .gr-it:focus-visible, html[data-theme="dark"] .mart-item:focus-visible, html[data-theme="dark"] .mart-dir-item:focus-visible, html[data-theme="dark"] .gm-loc-row:focus-visible, html[data-theme="dark"] .gm-loc-chip:focus-visible, html[data-theme="dark"] .trm-slot.is-link:focus-visible, html[data-theme="dark"] .pf-pmon-mv:focus-visible, html[data-theme="dark"] .uc-gift-mv:focus-visible, html[data-theme="dark"] .dex-card[role="button"]:focus-visible, html[data-theme="dark"] .pf-pmon:focus-visible, html[data-theme="dark"] .pf-cmp-card:focus-visible, html[data-theme="dark"] .trm-card:focus-visible, html[data-theme="dark"] .us-row:focus-visible, html[data-theme="dark"] .toc-ch-row:focus-visible',
     'outline-none! [outline-offset:0]! [box-shadow:inset_3px_0_0_#fbbf24]! bg-[var(--surface-elevated)]! border-amber-400/70!',
+  ],
+  // Flush hairline grid cells live inside overflow-hidden containers; draw a full 4-sided inset ring inside the padding box.
+  [
+    '.tbc-slot:focus-visible, .trk-cat-card:focus-visible, .gr-mon:focus-visible, .ki-card:focus-visible, .wm-static:focus-visible, .wm-boss-link:focus-visible, .v2-cat-cell:focus-visible, .v2-mon:focus-visible, .v2-tr-entry:focus-visible, .wt-sec-card:focus-visible, .trc-give:focus-visible, .trc-recv:focus-visible, .rt-mon:focus-visible, .nat-cell:focus-visible',
+    'outline-none! [outline-offset:0]! [box-shadow:inset_0_0_0_2px_#0284c7]! scroll-my-1',
+  ],
+  [
+    'html[data-theme="dark"] .tbc-slot:focus-visible, html[data-theme="dark"] .trk-cat-card:focus-visible, html[data-theme="dark"] .gr-mon:focus-visible, html[data-theme="dark"] .ki-card:focus-visible, html[data-theme="dark"] .wm-static:focus-visible, html[data-theme="dark"] .wm-boss-link:focus-visible, html[data-theme="dark"] .v2-cat-cell:focus-visible, html[data-theme="dark"] .v2-mon:focus-visible, html[data-theme="dark"] .v2-tr-entry:focus-visible, html[data-theme="dark"] .wt-sec-card:focus-visible, html[data-theme="dark"] .trc-give:focus-visible, html[data-theme="dark"] .trc-recv:focus-visible, html[data-theme="dark"] .rt-mon:focus-visible, html[data-theme="dark"] .nat-cell:focus-visible',
+    'outline-none! [outline-offset:0]! [box-shadow:inset_0_0_0_2px_#fbbf24]!',
   ],
   [
     'html[data-theme="dark"] .trm-mv:focus-visible .trm-mv-txt, html[data-theme="dark"] .mcb-mv:focus-visible .mcb-mv-nm, html[data-theme="dark"] .mv-row:focus-visible .mv-nm',
@@ -637,10 +646,7 @@ export default [
     },
   ],
   ['.ls-battle-hi', '[animation:lsBattlePulse_1.8s_ease-out_1] [scroll-margin-top:var(--hdr-offset,_126px)]'],
-  [
-    '.ls-wild-hi',
-    '[outline:2px_solid_#22c55e] [outline-offset:2px] rounded-[8px] [animation:lsBattlePulse_1.6s_ease-out_1]',
-  ],
+  ['.ls-wild-hi', 'relative outline-none! [outline-offset:0]!'],
 
   // Keep the inset inside the measured nav height, including in regular Safari tabs.
   ['.site-header .topbar', 'pt-[env(safe-area-inset-top,_0px)]'],

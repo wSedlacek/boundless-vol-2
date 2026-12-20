@@ -681,7 +681,7 @@
           <Button
             variant="ghost"
             size="auto"
-            class="absolute inset-0 z-1 rounded-[inherit] border-0 bg-transparent! focus-visible:outline-offset-[-3px]!"
+            class="absolute inset-0 z-1 rounded-[inherit] border-0 bg-transparent! focus-visible:outline-offset-[-3px]! focus-visible:shadow-none!"
             aria-label={'View details for ' + p.n}
             aria-haspopup="dialog"
             onfocus={() => (card.height = 0)}

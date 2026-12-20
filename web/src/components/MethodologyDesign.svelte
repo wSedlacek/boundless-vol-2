@@ -708,7 +708,7 @@
             data-card-mode={fight.mode.toLowerCase()}
             aria-haspopup="dialog"
             aria-label={'Open Cheren’s Vol. II ' + fight.mode + ' team'}
-            class="h-auto w-full justify-start gap-2 rounded-none bg-[var(--background)]/60 px-3 py-2 text-left font-bold focus-visible:outline-offset-[-3px]!"
+            class="h-auto w-full justify-start gap-2 rounded-none bg-[var(--background)]/60 px-3 py-2 text-left font-bold focus-visible:outline-offset-[-3px]! focus-visible:shadow-none!"
           >
             <span
               aria-hidden="true"
