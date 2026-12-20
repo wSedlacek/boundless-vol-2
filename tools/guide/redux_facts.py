@@ -24,11 +24,78 @@ def wild_grass(locations, species):
     raise ValueError(f'No year-round grass source for {species}')
 
 
+def validate_strategy_card_caps(chunks_html, dex_entries, locations):
+    """Ensure no rendered boss strategy card recommends a Pokémon whose evolution exceeds that boss's cap."""
+    evo_reqs = {}
+    for entry in (dex_entries if isinstance(dex_entries, list) else dex_entries.values()):
+        if not isinstance(entry, dict) or not entry.get('n') or entry.get('f', 0) != 0:
+            continue
+        parent = entry['n']
+        for ev in entry.get('ev') or ():
+            m = re.match(r'^Lv (\d+)\b.*?→\s*(.+)$', ev)
+            if m:
+                evo_reqs.setdefault(m.group(2).strip(), []).append((parent, int(m.group(1))))
+            else:
+                m2 = re.search(r'→\s*(.+)$', ev)
+                if m2:
+                    evo_reqs.setdefault(m2.group(1).strip(), []).append((parent, 0))
+
+    wild_min_level = {}
+    for loc in locations or ():
+        for pool in (loc.get('methods') or {}).values():
+            for row in pool or ():
+                sp_w = row.get('species')
+                if sp_w:
+                    lv_w = int(row.get('min') or 1)
+                    wild_min_level[sp_w] = min(wild_min_level.get(sp_w, 999), lv_w)
+        for sm in (loc.get('season_methods') or {}).values():
+            for pool in (sm or {}).values():
+                for row in pool or ():
+                    sp_w = row.get('species')
+                    if sp_w:
+                        lv_w = int(row.get('min') or 1)
+                        wild_min_level[sp_w] = min(wild_min_level.get(sp_w, 999), lv_w)
+
+    def evo_legal(species, cap, depth=0):
+        if depth > 3:
+            return True
+        if wild_min_level.get(species, 999) <= cap:
+            return True
+        reqs = evo_reqs.get(species)
+        if not reqs:
+            return True
+        return any(lv <= cap and evo_legal(parent, cap, depth + 1) for parent, lv in reqs)
+
+    starts = [m.start() for m in re.finditer(r'id="boss-[a-z0-9-]+"', chunks_html)]
+    starts.append(len(chunks_html))
+    for a, b in zip(starts, starts[1:]):
+        block = chunks_html[a:b]
+        bid_m = re.search(r'id="(boss-[a-z0-9-]+)"', block)
+        cap_m = re.search(r'Training target Lv(?:&nbsp;| )(\d+)', block)
+        if not bid_m or not cap_m:
+            continue
+        boss_id, cap = bid_m.group(1), int(cap_m.group(1))
+        for card_m in re.finditer(r'<div class="sol-plan-card">.*?(?=<div class="sol-plan-card">|</div></div></div>|$)', block, re.S):
+            for sp_m in re.finditer(r'<span class="sol-name">([^<]+)', card_m.group(0)):
+                sp = html.unescape(sp_m.group(1)).strip()
+                if not evo_legal(sp, cap):
+                    raise ValueError(f'{boss_id} strategy card recommends {sp}, which cannot evolve by Lv {cap} cap')
+
+
 def validate_snapshot(path, trainers, locations):
     """Read the actual shipped chunks, including hand-written story callouts."""
     with zipfile.ZipFile(path) as archive:
         chunks = '\n'.join(html.unescape(json.dumps(json.loads(archive.read(n)), ensure_ascii=False)).replace('\xa0', ' ') for n in archive.namelist()
                            if n.startswith('public/chunks/') and n.endswith('.json'))
+        raw_chunks = '\n'.join(
+            '\n'.join(x for x in json.loads(archive.read(n)) if isinstance(x, str))
+            if isinstance(json.loads(archive.read(n)), list) else str(json.loads(archive.read(n)))
+            for n in archive.namelist()
+            if n.startswith('public/chunks/') and n.endswith('.json')
+        )
+        dex_names = [n for n in archive.namelist() if re.match(r'^public/data/dex\.[^/]+\.json$', n)]
+        dex_entries = json.loads(archive.read(dex_names[0])) if dex_names else []
+    validate_strategy_card_caps(raw_chunks, dex_entries, locations)
     def names(tid):
         return [p['species'] for p in trainers[tid]['pokemon']]
     levels = [p['level'] for p in trainers[870]['pokemon']]
