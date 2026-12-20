@@ -1490,7 +1490,7 @@ BOOL bb2_is_assault_vest_blocked(BattleMon *mon, u16 move, BattleViewStringParam
 
 /* Vol. II Johto smooth +2 ladder: Chuck 66 -> Jasmine 68 -> Morty 70 -> Falkner 72 ->
  * Bugsy 74 -> Pryce 76 -> Whitney 78 -> Clair & Radio Tower 80 -> Act III / Lance 90 */
-static const uint8_t kJohtoReduxCaps[9] = { 66u, 68u, 70u, 72u, 74u, 76u, 78u, 80u, 90u };
+static const uint8_t kJohtoVol2Caps[9] = { 66u, 68u, 70u, 72u, 74u, 76u, 78u, 80u, 90u };
 static const uint8_t kJohtoBaseCaps[9]  = { 76u, 78u, 80u, 82u, 84u, 86u, 88u, 90u, 95u };
 
 static u32 count_johto_badges(EventWork *ew) {
@@ -1523,7 +1523,7 @@ u32 bb2_battle_get_post_unova_cap(bool is_redux) {
     }
     u32 jb = count_johto_badges(ew);
     if (is_redux) {
-        u32 jcap = (u32)kJohtoReduxCaps[jb];
+        u32 jcap = (u32)kJohtoVol2Caps[jb];
         /* Work 0x5182 >= 1 = Johto Victory Road Silver #3 (tr_1260, Ace Lv 88) defeated -> Indigo Plateau cap 90 */
         if (jb >= 8u) {
             uint16_t *vr_done = bb2_event_work_get_work_ptr(0x5182u);
@@ -1578,7 +1578,7 @@ void bb2_battle_apply_tr3d_scaling(u32 trainerId, PokemonParty *party, bool is_r
                 if (jb >= 3u) {
                     /* Clamp jb >= 8 to 7 (Cap 80) so skipped Act II trainers never snap back to delta=0 post-8th-badge. */
                     u32 eff_jb = (jb > 7u) ? 7u : jb;
-                    j_lv_delta = (s32)kJohtoReduxCaps[eff_jb] - (s32)base_cap;
+                    j_lv_delta = (s32)kJohtoVol2Caps[eff_jb] - (s32)base_cap;
                 }
             }
         }

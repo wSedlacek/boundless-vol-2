@@ -24,10 +24,13 @@ import ndspy.narc
 
 from research.scripts.ingest_nds_roms import decode_gen5_text, TYPES, ENC_SLOTS
 
-BASE_ENHANCED_ROM = 'roms/boundless_black2_vol1.nds'
-VOL2_ROM_OUT     = 'build/nds/bb2_vol2.nds'
-REDUX_XDELTA_OUT  = 'build/release/boundless-black2-vol2.xdelta'
-REDUX_DATA_DIR    = 'data/vol2'
+BASE_VOL1_ROM     = 'build/nds/bb2_vol1.nds'
+BASE_ENHANCED_ROM = BASE_VOL1_ROM
+VOL2_ROM_OUT      = 'build/nds/bb2_vol2.nds'
+VOL2_XDELTA_OUT   = 'build/release/boundless-black2-vol2.xdelta'
+REDUX_XDELTA_OUT  = VOL2_XDELTA_OUT
+VOL2_DATA_DIR     = 'data/vol2'
+REDUX_DATA_DIR    = VOL2_DATA_DIR
 
 TYPE_TO_ID = {t.lower(): i for i, t in enumerate(TYPES)}
 CATEGORY_TO_ID = {'status': 0, 'physical': 1, 'special': 2}
@@ -175,7 +178,7 @@ def build_sid_nat_dex_maps(
                 p0, p1 = k.split(':', 1)
                 if p0.isdigit() and p1 == '0' and v.get('name'):
                     nat_by_name[norm_key(v['name'])] = int(p0)
-    dex_path = root / 'data' / 'redux' / 'pokedex_entries.json'
+    dex_path = root / 'data' / 'vol2' / 'pokedex_entries.json'
     if dex_path.is_file():
         dex_sp = json.loads(dex_path.read_text(encoding='utf-8')).get('species', {})
         for k, v in dex_sp.items():

@@ -23,11 +23,11 @@ ROOT = Path(__file__).resolve().parents[2]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from tools.vol2.generate_redux_docs import generate_all
+from tools.vol2.generate_vol2_docs import generate_all
 from tools.vol2.vol2_progression import check_guide_sets, guide_tables, check_learnsets
 from tools.vol2.vol2_lib import BASE_ENHANCED_ROM, BB2Lookup
 
-DATA = ROOT / 'data' / 'redux'
+DATA = ROOT / 'data' / 'vol2'
 COMPILED_VOL2_ROM = ROOT / 'build' / 'nds' / 'bb2_vol2.nds'
 
 
@@ -341,7 +341,7 @@ def verify_docs() -> list[str]:
         if not it.startswith('TM') and it not in ('Heart Scale', 'Ability Capsule', 'Red Shard', 'Blue Shard', 'Yellow Shard', 'Green Shard')
     })
 
-    im_path = ROOT / 'docs' / 'redux' / 'ITEMS_AND_MARTS.md'
+    im_path = ROOT / 'docs' / 'vol2' / 'ITEMS_AND_MARTS.md'
     if im_path.exists():
         im_txt = im_path.read_text(encoding='utf-8')
         factual_im_tokens = [
@@ -364,7 +364,7 @@ def verify_docs() -> list[str]:
             if stale in im_txt:
                 errs.append(f'docs/vol2/ITEMS_AND_MARTS.md: factual error — stale string {stale!r}')
 
-    mb_path = ROOT / 'docs' / 'redux' / 'MILESTONES_AND_BOSSES.md'
+    mb_path = ROOT / 'docs' / 'vol2' / 'MILESTONES_AND_BOSSES.md'
     if mb_path.exists():
         mb_txt = mb_path.read_text(encoding='utf-8')
         if 'Native No Bag Items in Trainer Battles' not in mb_txt:
@@ -384,7 +384,7 @@ def verify_docs() -> list[str]:
             'ITEMS_AND_MARTS.md',
             'MILESTONES_AND_BOSSES.md',
         ):
-            committed = ROOT / 'docs' / 'redux' / guide_name
+            committed = ROOT / 'docs' / 'vol2' / guide_name
             generated = tmp_out / guide_name
             if not committed.exists():
                 errs.append(f'docs/vol2/{guide_name}: missing')

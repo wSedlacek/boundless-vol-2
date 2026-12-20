@@ -2684,7 +2684,7 @@ def crc16_modbus(data: bytes) -> int:
 def main():
     parser = argparse.ArgumentParser(description='Build Boundless Black 2 Vol. I Layer 1 ROM (with built-in opt-in Nuzlocke Challenge)')
     parser.add_argument('--out', default=None,
-                        help='Output ROM path (default: roms/boundless_black2_vol1.nds, or build/nds/boundless_black2_vol1_3d.nds with BOUNDLESS_LOCAL_EXTENSION)')
+                        help='Output ROM path (default: build/nds/bb2_vol1.nds, or build/nds/bb2_vol1_3d.nds with BOUNDLESS_LOCAL_EXTENSION)')
     parser.add_argument('--no-3d-bgs', action='store_true',
                         help='Build without 3D battle backgrounds (native BB2 a/0/1/1 & a/1/5/1)')
     args = parser.parse_args()
@@ -2696,9 +2696,9 @@ def main():
         parser.error('Local extensions cannot be combined with --no-3d-bgs')
     bg_mode = 'local' if has_local_ext else ('none' if args.no_3d_bgs else 'definitive')
     default_out = (
-        'build/nds/boundless_black2_vol1_3d.nds' if has_local_ext
-        else ('roms/boundless_black2_vol1_no3d.nds' if args.no_3d_bgs
-              else 'roms/boundless_black2_vol1.nds')
+        'build/nds/bb2_vol1_3d.nds' if has_local_ext
+        else ('build/nds/bb2_vol1_no3d.nds' if args.no_3d_bgs
+              else 'build/nds/bb2_vol1.nds')
     )
     out_rom = args.out or default_out
     Path(out_rom).parent.mkdir(parents=True, exist_ok=True)

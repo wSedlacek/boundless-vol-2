@@ -25,13 +25,15 @@ LOCAL_3D_BGS          ?= 0
 ifeq ($(LOCAL_3D_BGS),1)
 NDS_EXT_ENV           := BOUNDLESS_LOCAL_EXTENSION=patches/local/battle_bg_3d_ext.py
 PORT_3D_FLAG          := --local-3d-bgs
-VOL1_ROM               := build/nds/boundless_black2_vol1_3d.nds
-VOL2_ROM             := build/nds/bb2_vol2_3d.nds
+VOL1_ROM              := build/nds/bb2_vol1_3d.nds
+VOL2_ROM              := build/nds/bb2_vol2_3d.nds
+CIA_OUT               := build/cia-variants/boundless-b2-3d/bb2_vol2_3d.cia
 else
 NDS_EXT_ENV           :=
 PORT_3D_FLAG          :=
-VOL1_ROM               := roms/boundless_black2_vol1.nds
-VOL2_ROM             := build/nds/bb2_vol2.nds
+VOL1_ROM              := build/nds/bb2_vol1.nds
+VOL2_ROM              := build/nds/bb2_vol2.nds
+CIA_OUT               := build/cia-variants/boundless-b2/bb2_vol2.cia
 endif
 OUT_BB2_XDELTA        := build/release/boundless-black-2-v1.1.0-vol1.xdelta
 OUT_B2_XDELTA         := build/release/boundless-black-2-v1.1.0-vol1-from-black2.xdelta
@@ -193,21 +195,21 @@ boundless-clean:
 	$(PORT_ENV) python3 tools/port/build_sdk.py --compat boundless-b2 --clean $(PORT_3D_FLAG)
 
 boundless-status:
-	$(PORT_ENV) python3 tools/port/boundless_bridge.py status $(if $(BOUNDLESS_VARIANT),--variant "$(BOUNDLESS_VARIANT)")
+	$(PORT_ENV) $(PYTHON) tools/port/boundless_bridge.py status $(if $(BOUNDLESS_VARIANT),--variant "$(BOUNDLESS_VARIANT)")
 
 3ds-cia:
-	$(PORT_ENV) python3 tools/port/boundless_bridge.py sync --rebuild-elf $(PORT_3D_FLAG) $(if $(BOUNDLESS_VARIANT),--variant "$(BOUNDLESS_VARIANT)") $(SYNC_FLAGS)
+	$(PORT_ENV) $(PYTHON) tools/port/boundless_bridge.py sync --rebuild-elf $(PORT_3D_FLAG) $(if $(BOUNDLESS_VARIANT),--variant "$(BOUNDLESS_VARIANT)") $(SYNC_FLAGS)
 
 boundless-sync: 3ds-cia
 boundless-cia: 3ds-cia
 
 3ds:
-	$(PORT_ENV) python3 tools/port/boundless_bridge.py sync --build-nds --rebuild-elf $(PORT_3D_FLAG) $(if $(BOUNDLESS_VARIANT),--variant "$(BOUNDLESS_VARIANT)") $(SYNC_FLAGS)
+	$(PORT_ENV) $(PYTHON) tools/port/boundless_bridge.py sync --build-nds --rebuild-elf $(PORT_3D_FLAG) $(if $(BOUNDLESS_VARIANT),--variant "$(BOUNDLESS_VARIANT)") $(SYNC_FLAGS)
 
 boundless-full: 3ds
 
 install-3ds: 3ds
-	python3 .agents/skills/install-to-3ds/scripts/nsa_tool.py install build/cia-variants/boundless-b2/boundless-b2.cia --host "$(NSA_HOST)"
+	python3 .agents/skills/install-to-3ds/scripts/nsa_tool.py install "$(CIA_OUT)" --host "$(NSA_HOST)"
 
 resident-test:
 	$(PORT_ENV) python3 tools/port/build_resident_test.py
@@ -257,7 +259,9 @@ test: ci-nds test-3ds-host
 
 test-banner:
 	$(PORT_ENV) python3 -m unittest tests.port.test_banner_harness -v
-	@if [ -f build/cia-variants/boundless-b2/boundless-b2.bnr ]; then \
+	@if [ -f build/cia-variants/boundless-b2/bb2_vol2.bnr ]; then \
+		$(PORT_ENV) python3 tools/port/banner3d/harness.py --bnr build/cia-variants/boundless-b2/bb2_vol2.bnr --azahar-probe; \
+	elif [ -f build/cia-variants/boundless-b2/boundless-b2.bnr ]; then \
 		$(PORT_ENV) python3 tools/port/banner3d/harness.py --bnr build/cia-variants/boundless-b2/boundless-b2.bnr --azahar-probe; \
 	else \
 		echo "test-banner: no staged banner/pack; unit tests only"; \
@@ -268,12 +272,12 @@ test-fast:
 	PYTHONPATH=. $(PYTHON) tools/vol2/verify_docs.py
 	PYTHONPATH=. $(PYTHON) -m unittest -v \
 		tests.nds.test_vol2_balance tests.nds.test_battle_ai_policy tests.nds.test_vol2_abilities \
-		tests.nds.test_redux_gates.TestReduxGates.test_01_clean_baseline_and_docs_pass \
-		tests.nds.test_redux_gates.TestReduxGates.test_40_legacy_upgrades_facilities_lean_marts_and_engine_hooks \
-		tests.nds.test_redux_gates.TestReduxGates.test_41_cameo_held_mega_stones_ether_and_c_payload_sync \
-		tests.nds.test_redux_gates.TestReduxGates.test_42_retyped_egg_moves_and_zero_unova_challenge_plus5_leaks \
-		tests.nds.test_redux_gates.TestReduxGates.test_43_distinct_dungeon_land_pools_and_johto_stage_reachability \
-		tests.nds.test_redux_gates.TestReduxGates.test_44_mart_prices_catch_rates_hygiene_and_belly_drum_hp
+		tests.nds.test_vol2_gates.TestReduxGates.test_01_clean_baseline_and_docs_pass \
+		tests.nds.test_vol2_gates.TestReduxGates.test_40_legacy_upgrades_facilities_lean_marts_and_engine_hooks \
+		tests.nds.test_vol2_gates.TestReduxGates.test_41_cameo_held_mega_stones_ether_and_c_payload_sync \
+		tests.nds.test_vol2_gates.TestReduxGates.test_42_retyped_egg_moves_and_zero_unova_challenge_plus5_leaks \
+		tests.nds.test_vol2_gates.TestReduxGates.test_43_distinct_dungeon_land_pools_and_johto_stage_reachability \
+		tests.nds.test_vol2_gates.TestReduxGates.test_44_mart_prices_catch_rates_hygiene_and_belly_drum_hp
 
 test-nds:
 	$(PORT_ENV) $(PYTHON) tools/testbed.py run --platform nds --tag smoke
@@ -288,7 +292,7 @@ test-battles:
 	PYTHONPATH=. $(PYTHON) tools/nds/battle_lab.py run all $(BATTLE_FLAGS)
 
 test-vol2: vol2-abilities
-	PYTHONPATH=. $(PYTHON) -m unittest tests.nds.test_vol2_balance tests.nds.test_campaign_snapshot tests.nds.test_redux_gates -v
+	PYTHONPATH=. $(PYTHON) -m unittest tests.nds.test_vol2_balance tests.nds.test_campaign_snapshot tests.nds.test_vol2_gates -v
 
 verify-docs:
 	PYTHONPATH=. $(PYTHON) tools/guide/methodology_data.py --check

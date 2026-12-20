@@ -102,7 +102,7 @@ def main() -> int:
     # Built NDS ROMs & handoff contract
     for label, rel in (
         ("Base BB2 ROM", "roms/boundless_black2.nds"),
-        ("Layer 1 Vol. I ROM", "roms/boundless_black2_vol1.nds"),
+        ("Layer 1 Vol. I ROM", "build/nds/bb2_vol1.nds"),
         ("Layer 2 Vol. II ROM", "build/nds/bb2_vol2.nds"),
     ):
         found_rom = next((base / rel for base in search_roots() if (base / rel).is_file()), None)

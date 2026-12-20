@@ -50,7 +50,7 @@ def main():
     parser.add_argument('--with-vol2', action='store_true',
                         help='Verify all 27 Layer 2 Vol. II data NARCs in addition to Layer 1 Vol. I')
     parser.add_argument('--rom', default=None,
-                        help='ROM path to verify (default: roms/boundless_black2_vol1.nds, or build/nds/boundless_black2_vol1_3d.nds with BOUNDLESS_LOCAL_EXTENSION)')
+                        help='ROM path to verify (default: build/nds/bb2_vol1.nds, or build/nds/bb2_vol1_3d.nds with BOUNDLESS_LOCAL_EXTENSION)')
     parser.add_argument('--no-3d-bgs', action='store_true',
                         help='Verify a --no-3d-bgs build (native BB2 a/0/1/1 & a/1/5/1, 3D backdrop flags zeroed)')
     args = parser.parse_args()
@@ -61,9 +61,9 @@ def main():
     has_local_ext = bool(os.environ.get("BOUNDLESS_LOCAL_EXTENSION"))
     bg_mode = 'local' if (has_local_ext and not args.no_3d_bgs) else ('none' if args.no_3d_bgs else 'definitive')
     enh_path = args.rom or (
-        'build/nds/boundless_black2_vol1_3d.nds' if has_local_ext
-        else ('roms/boundless_black2_vol1_no3d.nds' if args.no_3d_bgs
-              else 'roms/boundless_black2_vol1.nds')
+        'build/nds/bb2_vol1_3d.nds' if has_local_ext
+        else ('build/nds/bb2_vol1_no3d.nds' if args.no_3d_bgs
+              else 'build/nds/bb2_vol1.nds')
     )
     def_moves_base = DEF_MOVES_BASE
     bb2_found = find_boundless_black2()
@@ -724,7 +724,7 @@ def main():
             patch_custom_mart_prices,
             patch_egg_moves, normalize_postgame_challenge_offsets,
         )
-        from tools.vol2.validate_redux import load_json as load_redux_json
+        from tools.vol2.validate_vol2 import load_json as load_redux_json
         lut_rx = BB2Lookup(r_enh)
         n016_rx_cur = ndspy.narc.NARC(r_enh.files[f_enh['a/0/1/6']])
         # Exhaustive inner-record, structural-bounds, AND byte-exact verification of ALL 29 Vol. II-modified NARCs!

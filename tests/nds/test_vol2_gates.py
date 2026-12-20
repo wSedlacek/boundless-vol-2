@@ -21,13 +21,13 @@ import ndspy.narc
 import ndspy.rom
 
 import tools.vol2.vol2_lib as rl
-import tools.vol2.validate_redux as vr
+import tools.vol2.validate_vol2 as vr
 from tools.vol2.verify_docs import verify_docs
 
 ROOT = Path(__file__).resolve().parents[2]
-BASE_ROM = ROOT / 'roms' / 'boundless_black2_vol1.nds'
+BASE_ROM = ROOT / 'build' / 'nds' / 'bb2_vol1.nds'
 VOL2_ROM = ROOT / 'build' / 'nds' / 'bb2_vol2.nds'
-DATA_DIR = ROOT / 'data' / 'redux'
+DATA_DIR = ROOT / 'data' / 'vol2'
 
 
 def _mutate_rom_narc_in_place(src_rom: Path, dst_rom: Path, narc_path: str, mut_fn) -> None:
@@ -774,7 +774,7 @@ class TestReduxGates(unittest.TestCase):
 
     def test_15_verify_docs_rejects_single_appended_line_in_generated_guide(self):
         orig_read_bytes = Path.read_bytes
-        target = (ROOT / 'docs' / 'redux' / 'ITEMS_AND_MARTS.md').resolve()
+        target = (ROOT / 'docs' / 'vol2' / 'ITEMS_AND_MARTS.md').resolve()
 
         def fake_read_bytes(self_p: Path):
             data = orig_read_bytes(self_p)
@@ -950,7 +950,7 @@ class TestReduxGates(unittest.TestCase):
 
     def test_20_verify_docs_rejects_stale_difficulty_claims_in_hand_maintained_doctrine(self):
         orig_read_text = Path.read_text
-        target = (ROOT / 'docs' / 'redux' / 'VOL2_PHILOSOPHY.md').resolve()
+        target = (ROOT / 'docs' / 'vol2' / 'VOL2_PHILOSOPHY.md').resolve()
 
         def fake_read_text(self_p: Path, *args, **kwargs):
             txt = orig_read_text(self_p, *args, **kwargs)
@@ -1042,7 +1042,7 @@ class TestReduxGates(unittest.TestCase):
 
         # 2. Inject factual cap/price error directly into ITEMS_AND_MARTS.md -> verify_docs rejects
         orig_read_text = Path.read_text
-        target = (ROOT / 'docs' / 'redux' / 'ITEMS_AND_MARTS.md').resolve()
+        target = (ROOT / 'docs' / 'vol2' / 'ITEMS_AND_MARTS.md').resolve()
 
         def fake_read_text(self_p: Path, *args, **kwargs):
             txt = orig_read_text(self_p, *args, **kwargs)
@@ -2564,7 +2564,7 @@ class TestReduxGates(unittest.TestCase):
         rx_rom = ndspy.rom.NintendoDSRom.fromFile(str(VOL2_ROM))
         lut = rl.BB2Lookup(rx_rom)
         n124 = ndspy.narc.NARC(rx_rom.getFileByName('a/1/2/4'))
-        ls_cfg = json.loads((ROOT / 'data' / 'redux' / 'balance_learnsets.json').read_text(encoding='utf-8'))
+        ls_cfg = json.loads((ROOT / 'data' / 'vol2' / 'balance_learnsets.json').read_text(encoding='utf-8'))
         egg_adds = ls_cfg.get('egg_move_additions', [])
         self.assertGreaterEqual(len(egg_adds), 150)
         for entry in egg_adds[:20]:

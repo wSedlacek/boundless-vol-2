@@ -74,7 +74,7 @@ def resolve_rom(variant: str = "redux", explicit: str | None = None) -> Path:
 
     rel_map = {
         "redux": "build/nds/bb2_vol2.nds",
-        "enhanced": "roms/boundless_black2_vol1.nds",
+        "enhanced": "build/nds/bb2_vol1.nds",
     }
     rel = rel_map.get(variant)
     if rel:

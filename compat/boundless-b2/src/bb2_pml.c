@@ -321,7 +321,7 @@ uint32_t bb2_compute_auto_form(uint16_t species, uint32_t pid, uint32_t sex, uin
     return 0;
 }
 
-bool bb2_is_redux(void) {
+bool bb2_is_vol2(void) {
     extern uint16_t PML_MoveGetBasePower(uint16_t move);
     return PML_MoveGetBasePower(15u) == 65u && PML_MoveGetBasePower(249u) == 60u;
 }
@@ -365,11 +365,11 @@ uint32_t bb2_get_level_cap(uint32_t badge_mask)
     }
     if (is_redux) {
         static const uint8_t kUnovaBase[8]  = { 15u, 21u, 28u, 34u, 38u, 45u, 53u, 58u };
-        static const uint8_t kUnovaRedux[8] = { 13u, 18u, 24u, 30u, 35u, 41u, 47u, 52u };
+        static const uint8_t kUnovaVol2[8]  = { 13u, 18u, 24u, 30u, 35u, 41u, 47u, 52u };
         for (uint32_t i = 0u; i < 8u; ++i) {
             if (cap == (uint32_t)kUnovaBase[i]) {
-                /* Normal & Challenge share kUnovaRedux[i] so Challenge +1..+4 native zone offsets sit above the player's cap! */
-                return (uint32_t)kUnovaRedux[i];
+                /* Normal & Challenge share kUnovaVol2[i] so Challenge +1..+4 native zone offsets sit above the player's cap! */
+                return (uint32_t)kUnovaVol2[i];
             }
         }
         /* Flag 0x0375 = Ghetsis defeated: Lv 57 for Colress/Ghetsis -> Lv 62 for E4/Iris (shared Normal & Challenge) */

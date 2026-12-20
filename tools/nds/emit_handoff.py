@@ -256,7 +256,7 @@ def build_handoff(vanilla_rom: Path | None = None) -> dict:
     b2_rom = vanilla_rom if (vanilla_rom and vanilla_rom.is_file()) else find_vanilla_black2()
 
     # Locate built ROMs
-    enh_rom = _find_first(("roms/boundless_black2_vol1.nds",))
+    enh_rom = _find_first(("build/nds/bb2_vol1.nds", "roms/boundless_black2_vol1.nds"))
     redux_rom = _find_first(("build/nds/bb2_vol2.nds",))
 
     def _fresh_patch(patch_path: Path | None, *roms: Path | None) -> Path | None:

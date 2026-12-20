@@ -33,4 +33,4 @@ One table represents each named area. Optional detours count. Johto uses pooled 
 * Morty relies on Strange House in the ordinary grass sample. Check the dark grass options for the other listed counters.
 * Falkner has two options in Giant Chasm, which share one encounter. The representative Seaside Cave floor misses Bastiodon on B1F.
 
-The profile planner lists sources separately from ordinary grass odds. A checked area is spent across gyms and seasons. The opening three gyms must reproduce the existing Law 16 calculations before the report is written.
+The profile planner lists sources separately from ordinary grass odds. A checked area is spent across gyms and seasons. The opening three gyms must reproduce the existing Law 21 calculations before the report is written.

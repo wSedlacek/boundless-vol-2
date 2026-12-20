@@ -561,6 +561,17 @@ def validate_recipe_data(
     if not isinstance(resource_limits, dict):
         raise RecipeValidationError("compatibility_package.resource_limits must be an object")
 
+    cia_filename = raw.get("cia_filename")
+    if cia_filename is None:
+        cia_filename = f"{variant_id}.cia"
+    else:
+        if (
+            not isinstance(cia_filename, str)
+            or not re.fullmatch(r"[A-Za-z0-9._-]+\.cia", cia_filename)
+            or ".." in cia_filename
+        ):
+            raise RecipeValidationError(f"invalid cia_filename {cia_filename!r}")
+
     return {
         "schema_version": 1,
         "game_id": game_id,
@@ -583,7 +594,7 @@ def validate_recipe_data(
         "save_size_bytes": save_size,
         "pak_filename": STOCK_IDENTITIES[game_id]["pak_filename"],
         "build_id": STOCK_IDENTITIES[game_id]["build_id"],
-        "cia_filename": f"{variant_id}.cia",
+        "cia_filename": cia_filename,
         "output_subdir": f"cia-variants/{variant_id}",
         "base_rom": {
             "game": game_id,
