@@ -18,18 +18,18 @@ import sys as _sys; _root = str(Path(__file__).resolve().parents[2]); (_root in 
 from tools.workspace import find_local_patch_file, resolve_upstream_dir, search_roots
 
 
-def resolve_local_3d_cascade(compat: str | None, *, local_3d_bgs: bool | None = None) -> Path | None:
-    """Resolve gitignored `patches/local/bb2_cascade_3d.c` when explicitly enabled for local 3DS builds."""
+def resolve_local_3d_bgs(compat: str | None, *, local_3d_bgs: bool | None = None) -> Path | None:
+    """Resolve gitignored `patches/local/bb2_battle_bg_3d.c` when explicitly enabled for local 3DS builds."""
     enabled = (
         local_3d_bgs if local_3d_bgs is not None
         else os.environ.get('BOUNDLESS_LOCAL_3D_BGS') == '1'
     )
     if not enabled or compat != 'boundless-b2':
         return None
-    path = find_local_patch_file('bb2_cascade_3d.c')
+    path = find_local_patch_file('bb2_battle_bg_3d.c')
     if path is None:
         raise FileNotFoundError(
-            'LOCAL_3D_BGS=1 requires untracked patches/local/bb2_cascade_3d.c'
+            'LOCAL_3D_BGS=1 requires untracked patches/local/bb2_battle_bg_3d.c'
         )
     for base in search_roots(ROOT):
         if path.is_relative_to((base / 'patches' / 'local').resolve()):
@@ -39,7 +39,7 @@ def resolve_local_3d_cascade(compat: str | None, *, local_3d_bgs: bool | None = 
                 capture_output=True,
             )
             if res.returncode == 0:
-                raise ValueError('Refusing to load a tracked patches/local/bb2_cascade_3d.c')
+                raise ValueError('Refusing to load a tracked patches/local/bb2_battle_bg_3d.c')
             return path
     raise ValueError('Local 3D backdrop source must live under ignored patches/local/')
 
@@ -214,13 +214,13 @@ def prepare(source, compat=None, *, include_res=True, local_3d_bgs=False):
         target.parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(ROOT / original, target)
     if compat_spec is not None:
-        local_cascade = resolve_local_3d_cascade(compat, local_3d_bgs=local_3d_bgs)
+        local_3d_src = resolve_local_3d_bgs(compat, local_3d_bgs=local_3d_bgs)
         for patch in compat_spec['patches']:
             apply_patch(source, ROOT / patch)
         for original, destination in compat_spec['files'].items():
             src_path = (
-                local_cascade
-                if (local_cascade is not None and destination == 'port/game/src/bb2_cascade.c')
+                local_3d_src
+                if (local_3d_src is not None and destination == 'port/game/src/bb2_battle_ext.c')
                 else (ROOT / original)
             )
             target = source / destination
@@ -243,11 +243,11 @@ def _sha256_path(path: Path) -> str:
 def _overlay_file_map(compat_spec: dict | None, *, local_3d_bgs: bool = False) -> dict[Path, str]:
     mapping: dict[Path, str] = {ROOT / k: v for k, v in PROJECT_FILES.items()}
     if compat_spec is not None:
-        local_cascade = resolve_local_3d_cascade(compat_spec.get('id'), local_3d_bgs=local_3d_bgs)
+        local_3d_src = resolve_local_3d_bgs(compat_spec.get('id'), local_3d_bgs=local_3d_bgs)
         for orig, dest in compat_spec['files'].items():
             src_path = (
-                local_cascade
-                if (local_cascade is not None and dest == 'port/game/src/bb2_cascade.c')
+                local_3d_src
+                if (local_3d_src is not None and dest == 'port/game/src/bb2_battle_ext.c')
                 else (ROOT / orig)
             )
             mapping[src_path] = dest

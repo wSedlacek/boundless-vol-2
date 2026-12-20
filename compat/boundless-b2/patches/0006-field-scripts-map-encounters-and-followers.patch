@@ -664,7 +664,7 @@ index 1599737..3c7c5f0 100644
  #include "system/zone/zone_data.h"
  #include "system/zone/zone_weather.h"
 +#include "bb2_overworld.h"
-+#include "bb2_cascade.h"
++#include "bb2_battle_ext.h"
 +#include "bb2_ow_encounters.h"
 +#include "bb2_collection.h"
 +#include "bb2_dexnav.h"
@@ -733,7 +733,7 @@ index 1599737..3c7c5f0 100644
      status->minute = time.minute;
      status->weather = ConvFieldWeatherToBattle(field);
      status->season = GameData_GetSeason(gameData);
-+    bb2_cascade_apply_3d_battle_bg(status, gameData, zoneId);
++    bb2_battle_apply_3d_bg(status, gameData, zoneId);
  }
  
  static int FieldEncounter_DecideTypeByTerrain(u32 tileType, u32 mode) {
@@ -749,7 +749,7 @@ index 1599737..3c7c5f0 100644
          status.terrain = terrain;
      }
      status.bgId = CheckOverridenTrainerBattleBG(TrainerData_GetParam(trainerId, TRAINER_PARAM_CLASS), status.bgId);
-+    bb2_cascade_apply_trainer_battle_bg(&status, trainerId);
++    bb2_battle_apply_trainer_bg(&status, trainerId);
      switch (style) {
      case BTL_STYLE_DOUBLE:
          if (partnerId) {

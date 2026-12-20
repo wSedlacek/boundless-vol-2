@@ -617,7 +617,7 @@ class CiaRecipeTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             # Simulate a main checkout with an old pre-upgrade .bnr (no title_source/chime_source/generator_sha256)
-            legacy_target = root / "legacy-main" / "boundless-b2-cascade.bnr"
+            legacy_target = root / "legacy-main" / "boundless-b2.bnr"
             legacy_target.parent.mkdir(parents=True)
             legacy_bytes = b"CBMD_LEGACY_SILENT_BANNER"
             legacy_target.write_bytes(legacy_bytes)
@@ -633,15 +633,15 @@ class CiaRecipeTests(unittest.TestCase):
             (staged / "romfs" / "boundless_al6.bin").write_bytes(
                 struct.pack("<8sIII", b"BB2AL6\0\0", 0x02232080, 16768, 0) + bytes(16768)
             )
-            (staged / "boundless-b2-cascade.rsf").write_text('RomFs:\n  RootPath: "romfs"\n', encoding="utf-8")
-            (staged / "boundless-b2-cascade.smdh").write_bytes(b"SMDH")
-            staged_bnr = staged / "boundless-b2-cascade.bnr"
+            (staged / "boundless-b2.rsf").write_text('RomFs:\n  RootPath: "romfs"\n', encoding="utf-8")
+            (staged / "boundless-b2.smdh").write_bytes(b"SMDH")
+            staged_bnr = staged / "boundless-b2.bnr"
             staged_bnr.symlink_to(legacy_target)
 
             legacy_report = {
                 "game_id": "black2",
-                "variant_id": "boundless-b2-cascade",
-                "cia_filename": "boundless-b2-cascade.cia",
+                "variant_id": "boundless-b2",
+                "cia_filename": "boundless-b2.cia",
                 "banner_sha256": legacy_sha,
                 "banner": {
                     "banner_mode": "3d",
@@ -659,15 +659,15 @@ class CiaRecipeTests(unittest.TestCase):
                 },
             }
             (staged / "report.json").write_text(json.dumps(legacy_report, indent=2) + "\n", encoding="utf-8")
-            (staged / "boundless-b2-cascade.cia").write_bytes(b"OLD_CIA")
+            (staged / "boundless-b2.cia").write_bytes(b"OLD_CIA")
 
             # 1. Staleness detector catches legacy banner; NSA guard refuses by default
             reason = build_cia.banner_staleness_reason(legacy_report, staged_bnr)
             self.assertIsNotNone(reason)
             self.assertIn("legacy", reason)
             with self.assertRaises(SystemExit):
-                nsa_tool._check_cia_banner_freshness(staged / "boundless-b2-cascade.cia", allow_stale=False)
-            nsa_tool._check_cia_banner_freshness(staged / "boundless-b2-cascade.cia", allow_stale=True)
+                nsa_tool._check_cia_banner_freshness(staged / "boundless-b2.cia", allow_stale=False)
+            nsa_tool._check_cia_banner_freshness(staged / "boundless-b2.cia", allow_stale=True)
 
             # 2. Prepare a mock verified resident ELF + mock makerom binary
             elf_dir = root / "resident"
@@ -682,7 +682,7 @@ class CiaRecipeTests(unittest.TestCase):
 
             def fake_make_banner(rom, banner_mode, chime, **kwargs):
                 make_banner_calls.append({"rom": rom, "mode": banner_mode, **kwargs})
-                out_bnr = build_cia.OUT / "boundless-b2-cascade.bnr"
+                out_bnr = build_cia.OUT / "boundless-b2.bnr"
                 out_bnr.write_bytes(fresh_bnr_bytes)
                 return out_bnr, {
                     "banner_mode": "3d",
@@ -775,8 +775,8 @@ class CiaRecipeTests(unittest.TestCase):
                  mock.patch.object(build_cia, "make_banner", side_effect=fake_make_banner), \
                  mock.patch.object(build_cia.subprocess, "run", side_effect=fake_run):
                 wt_cia = build_cia.repackage_cia(args)
-            self.assertEqual(wt_cia, (worktree_out / "boundless-b2-cascade.cia").resolve())
-            self.assertTrue((worktree_out / "boundless-b2-cascade.bnr").is_file())
+            self.assertEqual(wt_cia, (worktree_out / "boundless-b2.cia").resolve())
+            self.assertTrue((worktree_out / "boundless-b2.bnr").is_file())
             self.assertTrue((worktree_out / "report.json").is_file())
             self.assertFalse((worktree_out / "romfs").exists())
             nsa_tool._check_cia_banner_freshness(wt_cia, allow_stale=False)
@@ -801,9 +801,9 @@ class CiaRecipeTests(unittest.TestCase):
             (stale_cia_dir / "romfs").mkdir(parents=True)
             (stale_cia_dir / "romfs" / "black2-nitrofs-1.pak").write_bytes(b"BW2PAK_DUMMY")
             (stale_cia_dir / "romfs" / "manifest.json").write_text('{"files": []}\n', encoding="utf-8")
-            (stale_cia_dir / "boundless-b2-cascade.rsf").write_text('RomFs:\n  RootPath: "romfs"\n', encoding="utf-8")
-            (stale_cia_dir / "boundless-b2-cascade.smdh").write_bytes(b"SMDH")
-            (stale_cia_dir / "boundless-b2-cascade.bnr").write_bytes(legacy_bytes)
+            (stale_cia_dir / "boundless-b2.rsf").write_text('RomFs:\n  RootPath: "romfs"\n', encoding="utf-8")
+            (stale_cia_dir / "boundless-b2.smdh").write_bytes(b"SMDH")
+            (stale_cia_dir / "boundless-b2.bnr").write_bytes(legacy_bytes)
             (stale_cia_dir / "report.json").write_text(json.dumps(legacy_report, indent=2) + "\n", encoding="utf-8")
 
             cxi_banner_seen: list[bytes] = []
@@ -820,7 +820,7 @@ class CiaRecipeTests(unittest.TestCase):
                 "cxi": cxi_dir / "boundless-b2-debug.cxi",
                 "elf": elf,
                 "cia_dir": stale_cia_dir,
-                "cia_stem": "boundless-b2-cascade",
+                "cia_stem": "boundless-b2",
             }
             with mock.patch.object(build_cia, "find_tool", return_value=Path("/usr/bin/true")), \
                  mock.patch.object(build_cia, "make_banner", side_effect=fake_make_banner), \
@@ -829,8 +829,8 @@ class CiaRecipeTests(unittest.TestCase):
 
             self.assertEqual(built_cxi, cxi_dir / "boundless-b2-debug.cxi")
             self.assertEqual(cxi_banner_seen, [fresh_bnr_bytes])
-            self.assertEqual((stale_cia_dir / "boundless-b2-cascade.bnr").read_bytes(), legacy_bytes)
-            self.assertEqual((cxi_dir / "boundless-b2-cascade.bnr").read_bytes(), fresh_bnr_bytes)
+            self.assertEqual((stale_cia_dir / "boundless-b2.bnr").read_bytes(), legacy_bytes)
+            self.assertEqual((cxi_dir / "boundless-b2.bnr").read_bytes(), fresh_bnr_bytes)
 
     def test_compat_recipe_and_staged_romfs_version_guards(self):
         # 1. Stale compat-package recipe (1.0.10) is rejected against compat/boundless-b2 (1.1.0)
@@ -928,7 +928,7 @@ class CiaRecipeTests(unittest.TestCase):
                 boundless_ident = dict(STOCK_IDENTITIES["black2"])
                 boundless_ident.update(
                     {
-                        "variant_id": "boundless-b2-cascade",
+                        "variant_id": "boundless-b2",
                         "unique_id": "0xB2D61",
                         "product_code": "CTR-H-BB2C",
                         "rsf_title": "Pokemon Boundless Black 2 Vol. II",
@@ -950,21 +950,21 @@ class CiaRecipeTests(unittest.TestCase):
             )
             (romfs / "boundless_al6.bin").write_bytes(b"BB2AL6\0\0" + b"\x00" * 16)
             (romfs / "compat_version.txt").write_text("boundless-b2 1.1.0-vol2\n", encoding="utf-8")
-            legacy_rsf = staged / "boundless-b2-cascade.rsf"
+            legacy_rsf = staged / "boundless-b2.rsf"
             legacy_rsf_text = RSF.read_text(encoding="utf-8")
             legacy_rsf.write_text(legacy_rsf_text, encoding="utf-8")
-            (staged / "boundless-b2-cascade.smdh").write_bytes(b"SMDH")
-            bnr = staged / "boundless-b2-cascade.bnr"
+            (staged / "boundless-b2.smdh").write_bytes(b"SMDH")
+            bnr = staged / "boundless-b2.bnr"
             bnr.write_bytes(b"CBMD" + b"\x00" * 16)
             bnr_sha = build_cia.sha256(bnr)
             (staged / "report.json").write_text(
                 json.dumps(
                     {
                         "game_id": "black2",
-                        "variant_id": "boundless-b2-cascade",
+                        "variant_id": "boundless-b2",
                         "compat_id": "boundless-b2",
                         "compat_version": "1.1.0-vol2",
-                        "cia_filename": "boundless-b2-cascade.cia",
+                        "cia_filename": "boundless-b2.cia",
                         "banner_sha256": bnr_sha,
                         "banner": {
                             "banner_mode": "3d",
@@ -1015,7 +1015,7 @@ class CiaRecipeTests(unittest.TestCase):
             # Original staged RSF untouched; out_dir RSF upgraded to 4MB + UseExtSaveData=true
             self.assertEqual(build_cia.read_rsf_field(legacy_rsf.read_text(encoding="utf-8"), "SaveDataSize"), "0KB")
             self.assertEqual(build_cia.read_rsf_field(legacy_rsf.read_text(encoding="utf-8"), "UseExtSaveData"), "false")
-            upgraded_rsf = out_dir / "boundless-b2-cascade.rsf"
+            upgraded_rsf = out_dir / "boundless-b2.rsf"
             self.assertTrue(upgraded_rsf.is_file())
             upgraded_text = upgraded_rsf.read_text(encoding="utf-8")
             self.assertEqual(build_cia.read_rsf_field(upgraded_text, "SaveDataSize"), "4MB")

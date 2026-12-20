@@ -30,7 +30,7 @@ make 3ds
 # Build & install wirelessly to your 3DS via NSA in one command
 make install-3ds
 
-# Local-only 3D battle backgrounds (overlays untracked patches/local/bb2_cascade_3d.c & battle_bg_3d_ext.py)
+# Local-only 3D battle backgrounds (overlays untracked patches/local/bb2_battle_bg_3d.c & battle_bg_3d_ext.py)
 make 3ds LOCAL_3D_BGS=1
 make install-3ds LOCAL_3D_BGS=1
 

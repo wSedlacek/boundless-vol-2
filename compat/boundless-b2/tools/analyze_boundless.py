@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Symbol-annotated binary diff & disassembler for Boundless Black 2 (+ Cascade).
+"""Symbol-annotated binary diff & disassembler for Boundless Black 2.
 
 Compares a clean Black 2 ROM against a patched Boundless Black 2 ROM, maps every
 ARM9 and overlay modification to pokebw2 symbols & C source files, disassembles
@@ -746,7 +746,7 @@ def main() -> None:
     }
     (out_dir / "summary.json").write_text(json.dumps(summary, indent=2) + "\n")
 
-    md = ["# Boundless Black 2 + Cascade Analysis Summary\n\n"]
+    md = ["# Boundless Black 2 Analysis Summary\n\n"]
     md.append("## Autoloads\n\n| Idx | Addr | Size | BSS | Push-LR fns |\n|---|---|---|---|---|\n")
     for al in al_summary:
         p = al.get("scan", {}).get("push_lr_count", "-")

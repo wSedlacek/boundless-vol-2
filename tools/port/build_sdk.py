@@ -10,7 +10,7 @@ import time
 
 from bootstrap import ROOT
 from build_baseline import toolchain, VERSIONS, undefined_symbols
-from prepare_project import sync_prepared_tree, load_compat_manifest, resolve_local_3d_cascade, PATCHES, PROJECT_FILES
+from prepare_project import sync_prepared_tree, load_compat_manifest, resolve_local_3d_bgs, PATCHES, PROJECT_FILES
 
 
 def resolve_build_games(game: str | None, compat: str | None) -> list[str]:
@@ -50,7 +50,7 @@ def build(game, jobs=None, stage='resident', debug=False, compat=None, clean=Fal
     lock = json.loads((ROOT / 'upstream.lock').read_text())
     env, packages = toolchain(lock)
     compat_spec = load_compat_manifest(compat) if compat else None
-    local_cascade = resolve_local_3d_cascade(compat, local_3d_bgs=local_3d_bgs) if compat else None
+    local_3d_src = resolve_local_3d_bgs(compat, local_3d_bgs=local_3d_bgs) if compat else None
     out_game_dir = f'{game}-{compat}' if compat else game
     stage_dir = stage + '-debug' if debug else stage
     output = ROOT / 'build/project' / out_game_dir / stage_dir
@@ -60,7 +60,7 @@ def build(game, jobs=None, stage='resident', debug=False, compat=None, clean=Fal
     report = {'schema': 1, 'game': game, 'game_version': VERSIONS[game],
               'compat': compat,
               'git_commit': git_commit,
-              'local_3d_bgs': local_cascade is not None,
+              'local_3d_bgs': local_3d_src is not None,
               'lock_sha256': hashlib.sha256((ROOT / 'upstream.lock').read_bytes()).hexdigest(),
               'builder_sha256': hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
               'source_commit': lock['sources']['pokebw2']['commit'],
@@ -77,7 +77,7 @@ def build(game, jobs=None, stage='resident', debug=False, compat=None, clean=Fal
         report['compat_manifest_sha256'] = hashlib.sha256((ROOT / compat_spec['manifest_path']).read_bytes()).hexdigest()
         report['compat_patch_sha256'] = {p: hashlib.sha256((ROOT / p).read_bytes()).hexdigest() for p in compat_spec['patches']}
         report['compat_files_sha256'] = {
-            p: hashlib.sha256((local_cascade if (local_cascade is not None and dest == 'port/game/src/bb2_cascade.c') else (ROOT / p)).read_bytes()).hexdigest()
+            p: hashlib.sha256((local_3d_src if (local_3d_src is not None and dest == 'port/game/src/bb2_battle_ext.c') else (ROOT / p)).read_bytes()).hexdigest()
             for p, dest in compat_spec['files'].items()
         }
     report_path = output / 'report.json'
@@ -87,7 +87,7 @@ def build(game, jobs=None, stage='resident', debug=False, compat=None, clean=Fal
     sync_info = sync_prepared_tree(workspace, compat=compat, clean=clean, local_3d_bgs=local_3d_bgs)
     sync_sec = round(time.monotonic() - sync_t0, 2)
     source = workspace
-    bg_tag = ', 3D BGs=local' if local_cascade is not None else ''
+    bg_tag = ', 3D BGs=local' if local_3d_src is not None else ''
     print(
         f'{game}: synced {stage_dir} ({sync_info["mode"]}, {sync_info["changed_files"]} file(s), {sync_sec}s{bg_tag}); '
         f'compiling; log: {output / "build.log"}',
@@ -187,7 +187,7 @@ if __name__ == '__main__':
         '--local-3d-bgs',
         action='store_true',
         default=os.environ.get('BOUNDLESS_LOCAL_3D_BGS') == '1',
-        help='local-only build: overlay untracked patches/local/bb2_cascade_3d.c for 3D battle backgrounds',
+        help='local-only build: overlay untracked patches/local/bb2_battle_bg_3d.c for 3D battle backgrounds',
     )
     args = parser.parse_args()
     if args.jobs < 1:

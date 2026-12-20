@@ -313,3 +313,14 @@ Hook_CapSwap_OV297_FormatPrompt:
     add  sp, #4
     pop  {pc}
 
+.global Hook_CapSwap_OV166_FadeOutBgm
+.thumb_func
+.align 2
+Hook_CapSwap_OV166_FadeOutBgm:
+    @ Caller (OV 166 @ 0x0219D200): r0=frames(30), r4=work, r5=prm
+    push {r4, lr}
+    movs r1, r4
+    movs r2, r5
+    bl   c_hook_capswap_ov166_fadeout_bgm
+    pop  {r4, pc}
+

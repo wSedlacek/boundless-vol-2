@@ -373,7 +373,6 @@ REPACKAGE_ALIASES: dict[str, Path] = {
     "boundless-b2": Path("build/cia-variants/boundless-b2"),
     "boundless-3d": Path("build/cia-variants/boundless-b2-3d"),
     "boundless-b2-3d": Path("build/cia-variants/boundless-b2-3d"),
-    "boundless-b2-cascade": Path("build/cia-variants/boundless-b2-cascade"),
 }
 
 

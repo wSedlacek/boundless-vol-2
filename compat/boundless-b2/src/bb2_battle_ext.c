@@ -1,4 +1,4 @@
-#include "bb2_cascade.h"
+#include "bb2_battle_ext.h"
 #include "bb2_collection.h"
 
 #include "battle/battle_main.h"
@@ -20,8 +20,8 @@
  * inspect the enemy team (typing, stats, movesets, abilities, items).
  * ============================================================================ */
 
-u8 bb2_cascade_battle_scan_get_client_id(BattleMainModule *mainModule, BattleClient *client,
-                                         BattlePartyListParam *param, u8 mode) {
+u8 bb2_battle_scan_get_client_id(BattleMainModule *mainModule, BattleClient *client,
+                                 BattlePartyListParam *param, u8 mode) {
     param->isBattleScan = FALSE;
     if (mode == BATTLE_PARTY_LIST_MODE_SELECT) {
         u32 keys = GCTX_HIDGetHeldKeys();
@@ -45,14 +45,14 @@ u8 bb2_cascade_battle_scan_get_client_id(BattleMainModule *mainModule, BattleCli
  * Feature 2: 3D Animated Battle Backgrounds (Public Definitive Edition Mode)
  * Auto-detected when a/1/5/1 carries Definitive's 5-file table ([3]=3D, [4]=Classic 2D).
  * Toggled by the unified 3D BACKDROPS option (BB2_COL_OPT_3D_BACKDROPS_OFF, OFF by default
- * unless overridden by a local 3D backgrounds build via patches/local/bb2_cascade_3d.c).
- * Note: bb2_cascade_battle_bg_table_id() and bb2_cascade_resolve_def_3d_bg() live in
- * bb2_collection.c so local overrides of bb2_cascade.c link with zero extra symbols.
+ * unless overridden by a local 3D backgrounds build via patches/local/bb2_battle_bg_3d.c).
+ * Note: bb2_battle_bg_table_id() and bb2_battle_resolve_def_3d_bg() live in
+ * bb2_collection.c so local overrides of bb2_battle_ext.c link with zero extra symbols.
  * ============================================================================ */
 
 static int8_t sDef3DBgDetected = 0; /* 0=unprobed, -1=absent, 1=present */
 
-BOOL bb2_cascade_has_3d_backdrops(void) {
+BOOL bb2_battle_has_3d_backdrops(void) {
     if (sDef3DBgDetected == 0) {
         u32 count = GFL_ArcSystemGetDataMax(ARCID_BATTLE_BG_DATA);
         sDef3DBgDetected = (count >= 5u) ? 1 : -1;
@@ -60,9 +60,9 @@ BOOL bb2_cascade_has_3d_backdrops(void) {
     return sDef3DBgDetected > 0;
 }
 
-void bb2_cascade_apply_3d_battle_bg(BattleFieldStatus *status, GameData *gameData, u16 zoneId) {
+void bb2_battle_apply_3d_bg(BattleFieldStatus *status, GameData *gameData, u16 zoneId) {
     (void)status; (void)gameData; (void)zoneId;
 }
-void bb2_cascade_apply_trainer_battle_bg(BattleFieldStatus *status, u32 trainerId) {
+void bb2_battle_apply_trainer_bg(BattleFieldStatus *status, u32 trainerId) {
     (void)status; (void)trainerId;
 }

@@ -26,9 +26,12 @@ PAYLOAD_OBJS := $(EXTRA_PAYLOAD_OBJS) \
 	$(NDS_BUILD)/item_restore.o
 
 $(NDS_BUILD)/battle_scan.o $(NDS_BUILD)/party_rename.o $(NDS_BUILD)/difficulty_rules.o \
-$(NDS_BUILD)/quick_save.o $(NDS_BUILD)/bag_autosort.o \
-$(NDS_BUILD)/ui_themes.o $(NDS_BUILD)/stability_fixes.o $(NDS_BUILD)/battle_info.o \
-$(NDS_BUILD)/capture_swap.o $(NDS_BUILD)/bw1_trainers.o $(NDS_BUILD)/item_restore.o: $(NDS_BUILD)/%.o: nds/payload/%.c nds/include/bw2_addrs.h
+$(NDS_BUILD)/quick_save.o $(NDS_BUILD)/bag_autosort.o $(NDS_BUILD)/ui_themes.o $(NDS_BUILD)/stability_fixes.o $(NDS_BUILD)/battle_info.o \
+$(NDS_BUILD)/bw1_trainers.o $(NDS_BUILD)/item_restore.o: $(NDS_BUILD)/%.o: nds/payload/%.c nds/include/bw2_addrs.h
+	@mkdir -p $(NDS_BUILD)
+	$(ARM_CC) $(NDS_PAYLOAD_CFLAGS) -c $< -o $@
+
+$(NDS_BUILD)/capture_swap.o: nds/payload/capture_swap.c nds/include/bw2_addrs.h shared/jukebox_catalog.h
 	@mkdir -p $(NDS_BUILD)
 	$(ARM_CC) $(NDS_PAYLOAD_CFLAGS) -c $< -o $@
 

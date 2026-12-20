@@ -95,7 +95,7 @@ class ReliefTests(unittest.TestCase):
             path.write_bytes(b"invalid")
             self.assertIsNone(build_cia.boundless_scene("black2"))
             self.assertIsNone(build_cia.boundless_scene("white2"))
-            self.assertEqual(build_cia.boundless_scene("boundless-b2-cascade"), path)
+            self.assertEqual(build_cia.boundless_scene("boundless-b2"), path)
             with self.assertRaises(ValueError):
                 y_banner.backdrop(path, tmp)
             with self.assertRaises(ValueError):

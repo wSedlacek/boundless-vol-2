@@ -79,7 +79,7 @@ index 0493166..3b59356 100644
 @@ -1,5 +1,7 @@
  // The ROM names this file tr_ai.c.
  #include "types.h"
-+#include "bb2_cascade.h"
++#include "bb2_battle_ext.h"
 +#include "battle_ai_policy.h"
  #include "battle/ai/ai_trainer_ai.h"
  #include "battle/battle_field.h"
@@ -141,10 +141,10 @@ index 0493166..3b59356 100644
      AICheckAbility,
      AINop43,
 -    AIIfTypeEffectiveness,
-+    bb2_cascade_ai_op44_if_type_eff,
++    bb2_ai_op44_if_type_eff,
      AIIfStatusInParty,
 -    AIIfStatusNotInParty,
-+    bb2_cascade_ai_op46_opp_outspeeds_and_kos,
++    bb2_ai_op46_opp_outspeeds_and_kos,
      AIGetWeather,
      AIHasMoveID,
      AIDoesNotHaveMoveID,
@@ -153,10 +153,10 @@ index 0493166..3b59356 100644
      AIGetHeldItem,
      AIGetItemEffect,
 -    AIGetGender,
-+    bb2_cascade_ai_op66_target_weak_dmg,
++    bb2_ai_op66_target_weak_dmg,
      AIIsFakeOutActive,
 -    AIGetStockpileCount,
-+    bb2_cascade_ai_op68_sleep_turns_remain,
++    bb2_ai_op68_sleep_turns_remain,
      AIGetBattleStyle,
      AIGetBattleType,
      AIGetConsumedItem,
@@ -165,7 +165,7 @@ index 0493166..3b59356 100644
      AIIfTaunted,
      AIIfNotTaunted,
 -    AIIfTargetIsAlly,
-+    bb2_cascade_ai_op81_if_target_is_ally,
++    bb2_ai_op81_if_target_is_ally,
      AIDoesMonHaveType,
      AIGuessAbility,
      AIIfFlashFireIsActive,
@@ -174,27 +174,27 @@ index 0493166..3b59356 100644
      AIGetSideEffect,
      AIIfPartyMemberDamaged,
 -    AIIfPartyMemberUsedPP,
-+    bb2_cascade_ai_op89_all_opps_faster_or_tied,
++    bb2_ai_op89_all_opps_faster_or_tied,
      AIGetFlingPower,
      AIGetMovePP,
      AIIfCanUseLastJoinAvenue,
      AIGetMoveCategory,
 -    AIGetLastMoveCategory,
-+    bb2_cascade_ai_op94_target_attacker_cat,
++    bb2_ai_op94_target_attacker_cat,
      AIGetOrderInTurn,
 -    AIGetTurnsOnField,
-+    bb2_cascade_ai_op96_move_kos_check,
++    bb2_ai_op96_move_kos_check,
      AIIfPartyMemberDealsMoreDamage,
      AIIfHasSuperEffectiveMove,
      AIIfLastMoveDealsMoreDamage,
 -    AIGetPositiveStatStageTotal,
-+    bb2_cascade_ai_op100_no_opp_deals_third_hp,
++    bb2_ai_op100_no_opp_deals_third_hp,
      AIGetStatStageDifference,
      AINop102,
      AINop103,
      AINop104,
 -    AIGetHighestDamagingMoveWithPartners,
-+    bb2_cascade_ai_op105_opp_kos_or_2hkos,
++    bb2_ai_op105_opp_kos_or_2hkos,
      AIIsFainted,
      AIIsNotFainted,
      AIGetAbility,
@@ -384,7 +384,7 @@ index e4bfac4fbe..bb840352ff 100644
              }
          }
 diff --git a/src/battle/battle_event_battle_return.c b/src/battle/battle_event_battle_return.c
-index bdfe1a5731..ffdb761c79 100644
+index bdfe1a5..fdecbb2 100644
 --- a/src/battle/battle_event_battle_return.c
 +++ b/src/battle/battle_event_battle_return.c
 @@ -1,5 +1,7 @@
@@ -461,7 +461,7 @@ index bdfe1a5731..ffdb761c79 100644
              extern void LiveSyncGame_BeginCatchStore(void);
              extern void LiveSyncGame_EndCatchStore(void);
              extern void LiveSyncGame_OnPokemonCaught(GameData *gameData, PartyPkm *pkm, BOOL isNewDex, BOOL toBox, u32 boxIndex);
-@@ -308,14 +316,14 @@ static BOOL EventBattleReturn_Main(GameProc *proc, u32 *state, void *param, void
+@@ -308,22 +316,44 @@ static BOOL EventBattleReturn_Main(GameProc *proc, u32 *state, void *param, void
              }
              LiveSyncGame_EndCatchStore();
              LiveSyncGame_OnPokemonCaught(prm->gameData, work->pkm, work->dex.mode == 0, work->boxMessage != NULL, work->box);
@@ -482,6 +482,38 @@ index bdfe1a5731..ffdb761c79 100644
          (*state)++;
          break;
      case STEP_CHECK_EVOLUTIONS:
+         if (!work->musicDone) {
+             if (prm->setup->result == BATTLE_RESULT_CAPTURE && work->evolveMask != 0) {
+                 if (!work->musicFading) {
+-                    GFL_SoundBGMFadeOut(30);
+-                    work->musicFading = TRUE;
++                    u16 checkMask = work->evolveMask;
++                    u16 checkSlot = work->evolveSlot;
++                    BOOL hasEvo = FALSE;
++                    party = GameData_GetParty(prm->gameData);
++                    while (checkMask != 0) {
++                        if (checkMask & 1) {
++                            pkm = PokemonParty_GetPkm(party, checkSlot);
++                            if (CheckEvolveSpecies(party, pkm, 0, prm->setup->fieldSituation.env.zoneId,
++                                                   GameData_GetSeason(prm->gameData), &method, work->heapId) != 0) {
++                                hasEvo = TRUE;
++                                break;
++                            }
++                        }
++                        checkMask >>= 1;
++                        checkSlot++;
++                    }
++                    if (!hasEvo) {
++                        work->evolveMask = 0;
++                        work->musicDone = TRUE;
++                    } else {
++                        bb2_capswap_note_win_bgm((u16)GFL_SoundBGMGetID());
++                        GFL_SoundBGMFadeOut(30);
++                        work->musicFading = TRUE;
++                    }
+                 } else if (!GFL_SoundBGMIsFading()) {
+                     GFL_SoundBGMStopImmediate();
+                     work->musicDone = TRUE;
 diff --git a/src/battle/battle_main.c b/src/battle/battle_main.c
 index 907d8af..faddd19 100644
 --- a/src/battle/battle_main.c
@@ -492,7 +524,7 @@ index 907d8af..faddd19 100644
  #include "types.h"
 +#include "bb2_battle.h"
 +#include "bb2_nuzlocke.h"
-+#include "bb2_cascade.h"
++#include "bb2_battle_ext.h"
 +#include "battle_ai_policy.h"
  #if defined(SDK_PORT_3DS)
  #include "nitro_port_options.h"
@@ -581,7 +613,7 @@ index 907d8af..faddd19 100644
 -    for (i = 0; i < party->count; i++) {
 -        IsIllusionEnabled(party->mons[i]);
 -    }
-+    bb2_cascade_update_party_illusion_disguises(mainModule, party, clientId);
++    bb2_ai_update_party_illusion_disguises(mainModule, party, clientId);
  }
  
  void BattleMain_InitTrainers(BattleMainModule *mainModule) {
@@ -831,7 +863,7 @@ index c80c670..cd2947d 100644
 +#include "bb2_battle.h"
 +#include "bb2_battle_info.h"
 +#include "bb2_mega.h"
-+#include "bb2_cascade.h"
++#include "bb2_battle_ext.h"
 +#include "bb2_pml.h"
  #include "battle/ai/ai_trainer_ai.h"
  #include "battle/battle_action.h"
@@ -1047,7 +1079,7 @@ index c80c670..cd2947d 100644
 -        }
 -    }
 -    return FALSE;
-+    return bb2_cascade_should_switch_if_choiced(client, mon, target);
++    return bb2_ai_should_switch_if_choiced(client, mon, target);
  }
  
  static BOOL ShouldSwitchIfTypeAbsorbingAbility(BattleClient *client, BattleMon *mon, BattleMon *target, u8 *slot) {
@@ -1120,7 +1152,7 @@ index c80c670..cd2947d 100644
 -            }
 -        }
 -    }
-+    bb2_cascade_pick_best_mon_to_switch_into(client, list, count, defender);
++    bb2_ai_pick_best_mon_to_switch_into(client, list, count, defender);
  }
  
  static void BattleClient_SetupPokemonSelect(BattleClient *client, u8 mode, u8 count, BattleViewPokemonListCommand *cmd,
@@ -2712,7 +2744,7 @@ index e31b6d01dc..866974eab3 100644
 +#include "bb2_battle.h"
 +#include "bb2_battle_moves.h"
 +#include "bb2_mega.h"
-+#include "bb2_cascade.h"
++#include "bb2_battle_ext.h"
  #include "battle/battle_action.h"
  #include "battle/battle_action_order.h"
  #include "battle/battle_display.h"
@@ -3350,7 +3382,7 @@ index e31b6d01dc..866974eab3 100644
 -        return damage;
 -    }
 -    return 0;
-+    return bb2_cascade_ai_calc_damage(flow, attackerId, defenderId, move, withEffectiveness, damageRoll);
++    return bb2_ai_calc_damage(flow, attackerId, defenderId, move, withEffectiveness, damageRoll);
  }
  
  // Whether the flow is only simulating a move, for the AI
@@ -3676,7 +3708,7 @@ index f3aa87f6e3..7bc1b206b3 100644
  // The ROM names this file btlv_core.c.
  #include "types.h"
 +#include "bb2_battle_info.h"
-+#include "bb2_cascade.h"
++#include "bb2_battle_ext.h"
  #include "app/bag/bag.h"
  #include "battle/ai/ai_trainer_ai.h"
  #include "battle/battle_main.h"
@@ -3701,7 +3733,7 @@ index f3aa87f6e3..7bc1b206b3 100644
      u8 index;
  
 -    clientId = BattleClient_GetClientId(core->client);
-+    clientId = bb2_cascade_battle_scan_get_client_id(core->mainModule, core->client, param, mode);
++    clientId = bb2_battle_scan_get_client_id(core->mainModule, core->client, param, mode);
      param->party = GetClientPokemonParty(core->mainModule, clientId);
      param->isMulti = mode != BATTLE_PARTY_LIST_MODE_ITEM ? BattleMain_IsCommMulti(core->mainModule) : 0;
      if (param->isMulti) {
@@ -4034,7 +4066,7 @@ index 96c5134169..dd7e55ba97 100644
  #include "system/sound/sound_system.h"
  #include "system/ui/ui_palette_anim.h"
 +#include "bb2_battle_info.h"
-+#include "bb2_cascade.h"
++#include "bb2_battle_ext.h"
 +#include "bb2_collection.h"
  #include "system/zone/zone_field_light_status.h"
  
@@ -4044,7 +4076,7 @@ index 96c5134169..dd7e55ba97 100644
      }
  
 -    bgData = GFL_ArcSystemReadHeapNew(ARCID_BATTLE_BG_DATA, 0, HEAPID_TAIL(sBattleViewEffect->heapId));
-+    u32 bgTableId = bb2_cascade_battle_bg_table_id();
++    u32 bgTableId = bb2_battle_bg_table_id();
 +    u32 bgTableLen = GFL_ArcSystemGetDataLength(ARCID_BATTLE_BG_DATA, bgTableId);
 +    bgData = GFL_ArcSystemReadHeapNew(ARCID_BATTLE_BG_DATA, bgTableId, HEAPID_TAIL(sBattleViewEffect->heapId));
      season = 0;
@@ -4055,7 +4087,7 @@ index 96c5134169..dd7e55ba97 100644
 +    u8 fieldId = bgData[setup->fieldEnv.bgType].fieldIds[setup->fieldEnv.terrain];
 +    u8 fieldSeason = season;
 +    if (bgTableId != 0u) {
-+        bb2_cascade_resolve_def_3d_bg(bgData, bgTableLen, setup->mainModule, setup->battleStyle, setup->battleType,
++        bb2_battle_resolve_def_3d_bg(bgData, bgTableLen, setup->mainModule, setup->battleStyle, setup->battleType,
 +                                      setup->fieldEnv.bgType, setup->fieldEnv.terrain, setup->fieldEnv.zoneId,
 +                                      setup->fieldEnv.season, setup->studioMode, &fieldId, &fieldSeason, &stageId);
 +    }
