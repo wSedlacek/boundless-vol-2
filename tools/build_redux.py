@@ -3,7 +3,7 @@
 Layer 2 Compiler: Boundless Black 2 Optional Redux Patch.
 
 Compiles curated data/redux/*.json onto Layer 1 Base Enhanced
-(roms/boundless_black2_enhanced.nds) after passing the full 24-Law Doctrine
+(roms/boundless_black2_enhanced.nds) after passing the full 25-Law Doctrine
 Validator (tools/validate_redux.py), writes build/bb2_enhanced_redux.nds,
 and preserves exact TWL/DSi relocation + header CRC16.
 
@@ -28,12 +28,14 @@ from tools.redux_lib import (
     BASE_ENHANCED_ROM, REDUX_ROM_OUT,
     TML1_FILE_IDX, MEGA_TABLE_FILE_IDX, AL4_BOSS_TR_NUM,
     BB2Lookup, get_personal_entry_idx, write_personal, write_move,
-    patch_evolution_levels, patch_learnset, patch_script_items, disable_infinite_repel_script,
+    patch_evolution_levels, patch_learnset, dedupe_learnset_bytes, patch_script_items, disable_infinite_repel_script,
+    law8z_kit_for_learnset, law8z_mega_battle_context,
     patch_gen5_dialogue_table, patch_trainer_reward_dialogue, encode_trainer, rescale_trainer_levels, patch_encounter_file,
     build_tm_bit_map, build_ext_tm_bit_map, patch_tm_compat, patch_tml1_compat,
     rebuild_pokedex_habitat_narc, rebuild_pokedex_area_narc,
     sync_boss_trainer_overrides, patch_hidden_grotto, sync_mega_forms, sync_alternate_forms,
     patch_field_trade, patch_gift_scripts, patch_static_encounters, BATTLE_FACILITY_NARCS, sanitize_battle_facility_narc,
+    patch_custom_mart_prices,
     patch_egg_moves, normalize_postgame_challenge_offsets,
 )
 from tools.validate_redux import load_json, validate_all
@@ -43,7 +45,7 @@ def build_redux(base_rom_path: str = BASE_ENHANCED_ROM, out_rom_path: str = REDU
     print(f'=== Step 1: Load Layer 1 Base Enhanced ROM ({base_rom_path}) ===')
     rom = ndspy.rom.NintendoDSRom.fromFile(base_rom_path)
 
-    print('=== Step 2: Run 24-Law Doctrine Validation Gate ===')
+    print('=== Step 2: Run 25-Law Doctrine Validation Gate ===')
     errors, stats = validate_all(ndspy.rom.NintendoDSRom.fromFile(base_rom_path))
     if errors:
         print(f'[FAIL] Aborting build — {len(errors)} doctrine violation(s):')
@@ -140,12 +142,17 @@ def build_redux(base_rom_path: str = BASE_ENHANCED_ROM, out_rom_path: str = REDU
 
     # Step 4b: Apply Holistic Learnset Upgrades (a/0/1/8) & TM01-TM95 Compatibility Additions (a/0/1/6 bytes 40..52)
     ls_cfg = load_json('balance_learnsets.json', {'learnsets': [], 'tm_additions': []})
+    mega_ovrs = sp_cfg.get('mega_overrides', [])
+    law8z_battle_ctx = law8z_mega_battle_context(n016, n065, lut, mega_ovrs, n016_base=n016_vanilla)
     for ls in ls_cfg.get('learnsets', []):
         sid = lut.species_id(ls['species'])
         form = int(ls.get('form', 0))
         lidx = get_personal_entry_idx(n016, sid, form)
         p_raw = n016.files[lidx]
         mon_types = (p_raw[6], p_raw[7]) if len(p_raw) >= 8 else None
+        mon_kit = law8z_kit_for_learnset(
+            n016, lut, lidx, n065=n065, mega_overrides=mega_ovrs, battle_ctx=law8z_battle_ctx,
+        )
         n018.files[lidx] = patch_learnset(
             bytes(n018.files[lidx]),
             ls.get('add_moves', []),
@@ -153,10 +160,18 @@ def build_redux(base_rom_path: str = BASE_ENHANCED_ROM, out_rom_path: str = REDU
             n021=n021,
             mon_types=mon_types,
             remove_moves=ls.get('remove_moves'),
+            mon_kit=mon_kit,
         )
-    if ls_cfg.get('learnsets'):
+    deduped_ls = 0
+    for _di in range(1, len(n018.files)):
+        _orig_ls = bytes(n018.files[_di])
+        _clean_ls = dedupe_learnset_bytes(_orig_ls, lut)
+        if _clean_ls != _orig_ls:
+            n018.files[_di] = _clean_ls
+            deduped_ls += 1
+    if ls_cfg.get('learnsets') or deduped_ls:
         rom.files[fid_018] = n018.save()
-        print(f'  Patched a/0/1/8: {len(ls_cfg["learnsets"])} holistic level-up learnsets upgraded')
+        print(f'  Patched a/0/1/8: {len(ls_cfg["learnsets"])} holistic level-up learnsets upgraded ({deduped_ls} vanilla duplicates deduplicated)')
 
     tm_adds = ls_cfg.get('tm_additions', [])
     if tm_adds:
@@ -185,15 +200,16 @@ def build_redux(base_rom_path: str = BASE_ENHANCED_ROM, out_rom_path: str = REDU
         rom.files[fid_025] = n025.save()
         print(f'  Patched a/0/2/5[{TML1_FILE_IDX}] TML1 compat: {len(ext_tm_adds)} species ({ext_grants} TM96-TM199 grants)')
 
-    # Step 4c: Audit & Sync All 128 Mega / G-Max / Ultra Forms + Non-Mega Alternate Forms (Law 8q & Law 8t)
+    # Step 4c: Audit & Sync Non-Mega Alternate Forms FIRST (so alt base forms like Tatsugiri f1/f2 are synced),
+    # then Sync All 128 Mega / G-Max / Ultra Forms against their true base_form u0 (Law 8q & Law 8t)
     tml_mega_buf = bytearray(n025.files[TML1_FILE_IDX])
-    mega_stats = sync_mega_forms(
-        n065, n016, n018, tml_mega_buf, n016_vanilla,
-        sp_cfg.get('mega_overrides', []), lut,
-    )
     alt_stats = sync_alternate_forms(
         n065, n016, n018, tml_mega_buf,
         n016_vanilla, n018_vanilla, tml_vanilla, n021, lut,
+    )
+    mega_stats = sync_mega_forms(
+        n065, n016, n018, tml_mega_buf, n016_vanilla,
+        sp_cfg.get('mega_overrides', []), lut,
     )
     n025.files[TML1_FILE_IDX] = bytes(tml_mega_buf)
     rom.files[fid_065] = n065.save()
@@ -222,13 +238,16 @@ def build_redux(base_rom_path: str = BASE_ENHANCED_ROM, out_rom_path: str = REDU
             orig_cnt = mart_counts[midx] if midx < len(mart_counts) else (len(n282.files[midx]) // 2)
             max_u16 = min(orig_cnt, len(n282.files[midx]) // 2)
             items = [struct.unpack_from('<H', n282.files[midx], j * 2)[0] for j in range(max_u16)]
-            for it in mart.get('add_items', []):
-                iid = lut.item_id(it)
-                if iid not in items:
-                    items.append(iid)
+        for it in mart.get('add_items', []):
+            iid = lut.item_id(it)
+            if iid not in items:
+                items.append(iid)
         n282.files[midx] = b''.join(struct.pack('<H', x) for x in items)
         mart_counts[midx] = len(items)
-    if econ_cfg.get('marts'):
+    if econ_cfg.get('custom_mart_prices'):
+        n_cmp = patch_custom_mart_prices(n282, mart_counts, econ_cfg['custom_mart_prices'], lut)
+        print(f'  Patched a/2/8/2 custom mart prices: {n_cmp} entries')
+    if econ_cfg.get('marts') or econ_cfg.get('custom_mart_prices'):
         n283.files[0] = bytes(mart_counts)
         rom.files[fid_282] = n282.save()
         rom.files[fid_283] = n283.save()

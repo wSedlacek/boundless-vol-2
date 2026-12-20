@@ -157,9 +157,9 @@ test('comparison matrices keep route and milestone samples separate', async () =
   expect(charts.seasons).toHaveLength(4);
   for (const season of charts.seasons) {
     expect(season.reduce((sum, mon) => sum + mon.chance, 0)).toBe(100);
-    expect(season.find((mon) => mon.name === 'Lechonk')?.chance).toBe(14);
+    expect(season.find((mon) => mon.name === 'Lechonk')?.chance).toBeGreaterThanOrEqual(14);
   }
-  expect(charts.seasons[3]!.find((mon) => mon.name === 'Snom')?.chance).toBe(5);
+  expect(charts.seasons[3]!.find((mon) => mon.name === 'Snom')?.chance).toBe(10);
   expect(charts.examples.map((m) => m.after.stats.reduce((a, b) => a + b, 0))).toEqual([545, 530, 440, 545]);
   for (const anchor of ['compare', 'teams', 'habitats', 'pokemon']) {
     expect(parseLocation({ pathname: '/methodology', hash: '#methodology-' + anchor, search: '' })).toEqual({

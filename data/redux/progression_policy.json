@@ -12,7 +12,7 @@
   ],
   "evolutions": [
     [153, "Normal", "Klink", "Klang", 30],
-    [155, "Challenge", "Klang", "Klinklang", 44]
+    [159, "Challenge", "Klang", "Klinklang", 44]
   ],
   "setters": [
     [769, "Tailwind", 2]

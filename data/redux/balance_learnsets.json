@@ -186,6 +186,10 @@
           "level": 48,
           "move": "Flip Turn"
         }
+      ],
+      "remove_moves": [
+        "Detect",
+        "Water Gun"
       ]
     },
     {
@@ -1059,10 +1063,6 @@
           "move": "Moonlight"
         },
         {
-          "level": 22,
-          "move": "Sludge"
-        },
-        {
           "level": 42,
           "move": "Sludge Bomb"
         },
@@ -1082,6 +1082,9 @@
           "level": 48,
           "move": "Apple Acid"
         }
+      ],
+      "remove_moves": [
+        "Sludge"
       ]
     },
     {
@@ -1349,6 +1352,9 @@
           "level": 24,
           "move": "Drain Punch"
         }
+      ],
+      "remove_moves": [
+        "Rock Throw"
       ]
     },
     {
@@ -1585,6 +1591,9 @@
           "level": 42,
           "move": "Stone Edge"
         }
+      ],
+      "remove_moves": [
+        "Wake-Up Slap"
       ]
     },
     {
@@ -1602,6 +1611,9 @@
           "level": 46,
           "move": "Stone Edge"
         }
+      ],
+      "remove_moves": [
+        "Wake-Up Slap"
       ]
     },
     {
@@ -1623,6 +1635,9 @@
           "level": 46,
           "move": "Stone Edge"
         }
+      ],
+      "remove_moves": [
+        "Wake-Up Slap"
       ]
     },
     {
@@ -1707,6 +1722,9 @@
           "level": 16,
           "move": "Brine"
         }
+      ],
+      "remove_moves": [
+        "Acid Armor"
       ]
     },
     {
@@ -1720,6 +1738,9 @@
           "level": 20,
           "move": "Brine"
         }
+      ],
+      "remove_moves": [
+        "Acid Armor"
       ]
     },
     {
@@ -1871,6 +1892,10 @@
           "level": 58,
           "move": "Future Sight"
         }
+      ],
+      "remove_moves": [
+        "Water Gun",
+        "Confusion"
       ]
     },
     {
@@ -1892,6 +1917,9 @@
           "level": 58,
           "move": "Future Sight"
         }
+      ],
+      "remove_moves": [
+        "Water Gun"
       ]
     },
     {
@@ -2500,6 +2528,9 @@
           "level": 43,
           "move": "Psychic Noise"
         }
+      ],
+      "remove_moves": [
+        "Confusion"
       ]
     },
     {
@@ -2534,6 +2565,10 @@
           "level": 54,
           "move": "Head Smash"
         }
+      ],
+      "remove_moves": [
+        "StompingTantrum",
+        "Leer"
       ]
     },
     {
@@ -2563,6 +2598,19 @@
           "level": 58,
           "move": "Head Smash"
         }
+      ],
+      "remove_moves": [
+        "StompingTantrum",
+        "Leer"
+      ]
+    },
+    {
+      "species": "Marowak",
+      "form": 1,
+      "add_moves": [],
+      "remove_moves": [
+        "StompingTantrum",
+        "Leer"
       ]
     },
     {
@@ -2833,6 +2881,9 @@
           "level": 57,
           "move": "Crush Claw"
         }
+      ],
+      "remove_moves": [
+        "Tail Whip"
       ]
     },
     {
@@ -2841,6 +2892,10 @@
         {
           "level": 54,
           "move": "Wave Crash"
+        },
+        {
+          "level": 24,
+          "move": "Water Pulse"
         }
       ]
     },
@@ -2854,6 +2909,10 @@
         {
           "level": 58,
           "move": "Wave Crash"
+        },
+        {
+          "level": 24,
+          "move": "Water Pulse"
         }
       ]
     },
@@ -2920,6 +2979,18 @@
         {
           "level": 44,
           "move": "Icicle Crash"
+        },
+        {
+          "level": 18,
+          "move": "Spark"
+        },
+        {
+          "level": 34,
+          "move": "Wild Charge"
+        },
+        {
+          "level": 48,
+          "move": "Supercell Slam"
         }
       ]
     },
@@ -3326,6 +3397,9 @@
           "level": 42,
           "move": "Bouncy Bubble"
         }
+      ],
+      "remove_moves": [
+        "Water Gun"
       ]
     },
     {
@@ -3375,10 +3449,6 @@
         {
           "level": 24,
           "move": "Flame Charge"
-        },
-        {
-          "level": 30,
-          "move": "Temper Flare"
         },
         {
           "level": 36,
@@ -3442,6 +3512,9 @@
           "level": 36,
           "move": "Muddy Water"
         }
+      ],
+      "remove_moves": [
+        "Detect"
       ]
     },
     {
@@ -3455,6 +3528,10 @@
           "level": 40,
           "move": "Muddy Water"
         }
+      ],
+      "remove_moves": [
+        "Detect",
+        "Water Gun"
       ]
     },
     {
@@ -4413,20 +4490,20 @@
           "move": "Strength Sap"
         },
         {
-          "level": 49,
-          "move": "Sludge Wave"
+          "level": 20,
+          "move": "DisarmingVoice"
         },
         {
-          "level": 40,
-          "move": "Sludge Bomb"
+          "level": 26,
+          "move": "Energy Ball"
         },
         {
-          "level": 13,
-          "move": "PoisonPowder"
+          "level": 36,
+          "move": "Dazzling Gleam"
         },
         {
-          "level": 18,
-          "move": "Acid Spray"
+          "level": 44,
+          "move": "Petal Dance"
         }
       ],
       "remove_moves": [
@@ -4487,6 +4564,14 @@
           "level": 72,
           "move": "Head Smash",
           "replace_level": true
+        },
+        {
+          "level": 18,
+          "move": "Bullet Seed"
+        },
+        {
+          "level": 24,
+          "move": "Trailblaze"
         }
       ]
     },
@@ -4634,6 +4719,9 @@
           "level": 8,
           "move": "Mega Drain"
         }
+      ],
+      "remove_moves": [
+        "GrassWhistle"
       ]
     },
     {
@@ -4858,6 +4946,10 @@
           "level": 9,
           "move": "Water Pulse"
         }
+      ],
+      "remove_moves": [
+        "Water Gun",
+        "Confusion"
       ]
     },
     {
@@ -4908,6 +5000,9 @@
           "level": 46,
           "move": "Steamroller"
         }
+      ],
+      "remove_moves": [
+        "Detect"
       ]
     },
     {
@@ -5072,12 +5167,12 @@
           "move": "Throat Chop"
         },
         {
-          "level": 36,
-          "move": "Flip Turn"
-        },
-        {
           "level": 44,
           "move": "Gunk Shot"
+        },
+        {
+          "level": 15,
+          "move": "Flip Turn"
         }
       ]
     },
@@ -5180,10 +5275,6 @@
           "move": "High Horsepower"
         },
         {
-          "level": 30,
-          "move": "StompingTantrum"
-        },
-        {
           "level": 40,
           "move": "Earthquake"
         }
@@ -5203,10 +5294,6 @@
         {
           "level": 30,
           "move": "High Horsepower"
-        },
-        {
-          "level": 34,
-          "move": "StompingTantrum"
         },
         {
           "level": 44,
@@ -5292,6 +5379,14 @@
         {
           "level": 54,
           "move": "Zap Cannon"
+        },
+        {
+          "level": 36,
+          "move": "Dark Pulse"
+        },
+        {
+          "level": 44,
+          "move": "Dragon Pulse"
         }
       ]
     },
@@ -5321,7 +5416,19 @@
         {
           "level": 58,
           "move": "Zap Cannon"
+        },
+        {
+          "level": 36,
+          "move": "Dark Pulse"
+        },
+        {
+          "level": 44,
+          "move": "Dragon Pulse"
         }
+      ],
+      "remove_moves": [
+        "Constrict",
+        "Wring Out"
       ]
     },
     {
@@ -5416,6 +5523,10 @@
         {
           "level": 46,
           "move": "Drill Run"
+        },
+        {
+          "level": 38,
+          "move": "Stealth Rock"
         }
       ]
     },
@@ -5459,6 +5570,10 @@
         {
           "level": 1,
           "move": "Leer"
+        },
+        {
+          "level": 24,
+          "move": "Water Pulse"
         }
       ]
     },
@@ -5590,6 +5705,9 @@
           "level": 48,
           "move": "Psychic Noise"
         }
+      ],
+      "remove_moves": [
+        "Sing"
       ]
     },
     {
@@ -5677,6 +5795,9 @@
           "level": 48,
           "move": "Play Rough"
         }
+      ],
+      "remove_moves": [
+        "Mega Punch"
       ]
     },
     {
@@ -5792,7 +5913,15 @@
         {
           "level": 58,
           "move": "Future Sight"
+        },
+        {
+          "level": 38,
+          "move": "Hyper Voice"
         }
+      ],
+      "remove_moves": [
+        "Natural Gift",
+        "Punishment"
       ]
     },
     {
@@ -6093,6 +6222,22 @@
         {
           "level": 44,
           "move": "Jaw Lock"
+        },
+        {
+          "level": 18,
+          "move": "Bulldoze"
+        },
+        {
+          "level": 28,
+          "move": "Stomping Tantrum"
+        },
+        {
+          "level": 38,
+          "move": "High Horsepower"
+        },
+        {
+          "level": 48,
+          "move": "Headlong Rush"
         }
       ]
     },
@@ -6154,6 +6299,9 @@
           "level": 58,
           "move": "Hurricane"
         }
+      ],
+      "remove_moves": [
+        "Detect"
       ]
     },
     {
@@ -6660,6 +6808,14 @@
         {
           "level": 58,
           "move": "Ice Hammer"
+        },
+        {
+          "level": 20,
+          "move": "Bulldoze"
+        },
+        {
+          "level": 44,
+          "move": "Earthquake"
         }
       ]
     },
@@ -6683,6 +6839,9 @@
           "level": 58,
           "move": "Steel Beam"
         }
+      ],
+      "remove_moves": [
+        "Rock Throw"
       ]
     },
     {
@@ -6712,6 +6871,9 @@
           "level": 54,
           "move": "Last Resort"
         }
+      ],
+      "remove_moves": [
+        "Fury Swipes"
       ]
     },
     {
@@ -7021,6 +7183,9 @@
           "level": 44,
           "move": "Quiver Dance"
         }
+      ],
+      "remove_moves": [
+        "Detect"
       ]
     },
     {
@@ -7191,10 +7356,6 @@
           "move": "Mud Shot"
         },
         {
-          "level": 13,
-          "move": "Temper Flare"
-        },
-        {
           "level": 54,
           "move": "Heat Wave"
         }
@@ -7212,10 +7373,6 @@
           "move": "Mud Shot"
         },
         {
-          "level": 17,
-          "move": "Temper Flare"
-        },
-        {
           "level": 58,
           "move": "Heat Wave"
         }
@@ -7224,10 +7381,6 @@
     {
       "species": "Torkoal",
       "add_moves": [
-        {
-          "level": 20,
-          "move": "Temper Flare"
-        },
         {
           "level": 36,
           "move": "Weather Ball"
@@ -7248,6 +7401,9 @@
           "level": 58,
           "move": "Overheat"
         }
+      ],
+      "remove_moves": [
+        "Protect"
       ]
     },
     {
@@ -7581,6 +7737,18 @@
         {
           "level": 40,
           "move": "Aqua Tail"
+        },
+        {
+          "level": 11,
+          "move": "Aqua Jet"
+        },
+        {
+          "level": 16,
+          "move": "Bulldoze"
+        },
+        {
+          "level": 22,
+          "move": "Razor Shell"
         }
       ]
     },
@@ -7598,6 +7766,18 @@
         {
           "level": 44,
           "move": "Aqua Tail"
+        },
+        {
+          "level": 11,
+          "move": "Aqua Jet"
+        },
+        {
+          "level": 16,
+          "move": "Bulldoze"
+        },
+        {
+          "level": 22,
+          "move": "Razor Shell"
         }
       ]
     },
@@ -7710,6 +7890,9 @@
           "level": 47,
           "move": "Stone Edge"
         }
+      ],
+      "remove_moves": [
+        "Detect"
       ]
     },
     {
@@ -7723,6 +7906,9 @@
           "level": 51,
           "move": "Stone Edge"
         }
+      ],
+      "remove_moves": [
+        "Detect"
       ]
     },
     {
@@ -7819,6 +8005,10 @@
         {
           "level": 52,
           "move": "Crush Claw"
+        },
+        {
+          "level": 62,
+          "move": "Poltergeist"
         }
       ]
     },
@@ -8948,6 +9138,10 @@
         {
           "level": 23,
           "move": "Giga Drain"
+        },
+        {
+          "level": 42,
+          "move": "Energy Ball"
         }
       ]
     },
@@ -9049,6 +9243,9 @@
           "level": 58,
           "move": "Rock Wrecker"
         }
+      ],
+      "remove_moves": [
+        "Detect"
       ]
     },
     {
@@ -9079,6 +9276,9 @@
           "level": 31,
           "move": "Skitter Smack"
         }
+      ],
+      "remove_moves": [
+        "Detect"
       ]
     },
     {
@@ -9873,6 +10073,9 @@
           "level": 50,
           "move": "Wicked Blow"
         }
+      ],
+      "remove_moves": [
+        "Cross Poison"
       ]
     },
     {
@@ -9894,6 +10097,9 @@
           "level": 50,
           "move": "Wicked Blow"
         }
+      ],
+      "remove_moves": [
+        "Cross Poison"
       ]
     },
     {
@@ -9972,7 +10178,22 @@
         {
           "level": 38,
           "move": "Barb Barrage"
+        },
+        {
+          "level": 30,
+          "move": "Sucker Punch"
+        },
+        {
+          "level": 36,
+          "move": "Knock Off"
+        },
+        {
+          "level": 44,
+          "move": "Jaw Lock"
         }
+      ],
+      "remove_moves": [
+        "Vine Whip"
       ]
     },
     {
@@ -10038,6 +10259,22 @@
         {
           "level": 44,
           "move": "Freeze-Dry"
+        },
+        {
+          "level": 16,
+          "move": "DisarmingVoice"
+        },
+        {
+          "level": 24,
+          "move": "Draining Kiss"
+        },
+        {
+          "level": 34,
+          "move": "Dazzling Gleam"
+        },
+        {
+          "level": 42,
+          "move": "Moonblast"
         }
       ]
     },
@@ -10082,6 +10319,9 @@
           "level": 36,
           "move": "Hammer Arm"
         }
+      ],
+      "remove_moves": [
+        "GrassWhistle"
       ]
     },
     {
@@ -10473,6 +10713,10 @@
         {
           "level": 10,
           "move": "Bulldoze"
+        },
+        {
+          "level": 42,
+          "move": "Roost"
         }
       ]
     },
@@ -10925,6 +11169,10 @@
           "level": 60,
           "move": "Leaf Storm"
         }
+      ],
+      "remove_moves": [
+        "Synthesis",
+        "GrassWhistle"
       ]
     },
     {
@@ -11067,10 +11315,6 @@
           "move": "Flame Wheel"
         },
         {
-          "level": 13,
-          "move": "Temper Flare"
-        },
-        {
           "level": 12,
           "move": "Headbutt"
         },
@@ -11094,10 +11338,6 @@
         {
           "level": 12,
           "move": "Flame Wheel"
-        },
-        {
-          "level": 13,
-          "move": "Temper Flare"
         },
         {
           "level": 12,
@@ -11147,10 +11387,6 @@
         {
           "level": 12,
           "move": "Flame Wheel"
-        },
-        {
-          "level": 13,
-          "move": "Temper Flare"
         },
         {
           "level": 16,
@@ -11233,6 +11469,9 @@
           "level": 54,
           "move": "Wave Crash"
         }
+      ],
+      "remove_moves": [
+        "Water Gun"
       ]
     },
     {
@@ -11340,6 +11579,9 @@
           "level": 54,
           "move": "Last Resort"
         }
+      ],
+      "remove_moves": [
+        "Slam"
       ]
     },
     {
@@ -11356,6 +11598,22 @@
         {
           "level": 58,
           "move": "Last Resort"
+        },
+        {
+          "level": 16,
+          "move": "Spark"
+        },
+        {
+          "level": 28,
+          "move": "ThunderPunch"
+        },
+        {
+          "level": 38,
+          "move": "Wild Charge"
+        },
+        {
+          "level": 48,
+          "move": "Supercell Slam"
         }
       ]
     },
@@ -11489,6 +11747,9 @@
     },
     {
       "species": "Simisage",
+      "remove_moves": [
+        "Vine Whip"
+      ],
       "add_moves": [
         {
           "level": 48,
@@ -11601,6 +11862,9 @@
           "level": 28,
           "move": "Ice Beam"
         }
+      ],
+      "remove_moves": [
+        "Water Gun"
       ]
     },
     {
@@ -11743,6 +12007,9 @@
           "level": 58,
           "move": "Superpower"
         }
+      ],
+      "remove_moves": [
+        "Wing Attack"
       ]
     },
     {
@@ -11947,6 +12214,9 @@
           "level": 54,
           "move": "Rock Wrecker"
         }
+      ],
+      "remove_moves": [
+        "Wake-Up Slap"
       ]
     },
     {
@@ -11968,6 +12238,9 @@
           "level": 58,
           "move": "Rock Wrecker"
         }
+      ],
+      "remove_moves": [
+        "Wake-Up Slap"
       ]
     },
     {
@@ -11989,6 +12262,9 @@
           "level": 58,
           "move": "Rock Wrecker"
         }
+      ],
+      "remove_moves": [
+        "Wake-Up Slap"
       ]
     },
     {
@@ -12044,6 +12320,18 @@
         {
           "level": 50,
           "move": "Earthquake"
+        },
+        {
+          "level": 16,
+          "move": "Bulldoze"
+        },
+        {
+          "level": 28,
+          "move": "Stomping Tantrum"
+        },
+        {
+          "level": 56,
+          "move": "Headlong Rush"
         }
       ]
     },
@@ -12061,6 +12349,22 @@
         {
           "level": 54,
           "move": "Last Resort"
+        },
+        {
+          "level": 16,
+          "move": "Rock Tomb"
+        },
+        {
+          "level": 24,
+          "move": "Stealth Rock"
+        },
+        {
+          "level": 30,
+          "move": "Rock Slide"
+        },
+        {
+          "level": 44,
+          "move": "Stone Edge"
         }
       ]
     },
@@ -12120,6 +12424,10 @@
           "level": 42,
           "move": "Silk Trap"
         }
+      ],
+      "remove_moves": [
+        "Protect",
+        "Seed Bomb"
       ]
     },
     {
@@ -12151,10 +12459,6 @@
           "move": "Poison Fang"
         },
         {
-          "level": 43,
-          "move": "Cross Poison"
-        },
-        {
           "level": 53,
           "move": "Outrage"
         },
@@ -12162,6 +12466,10 @@
           "level": 38,
           "move": "Mortal Spin"
         }
+      ],
+      "remove_moves": [
+        "Detect",
+        "Cross Poison"
       ]
     },
     {
@@ -12176,10 +12484,6 @@
           "move": "Bug Bite"
         },
         {
-          "level": 47,
-          "move": "Cross Poison"
-        },
-        {
           "level": 57,
           "move": "Outrage"
         },
@@ -12187,6 +12491,10 @@
           "level": 38,
           "move": "Mortal Spin"
         }
+      ],
+      "remove_moves": [
+        "Detect",
+        "Cross Poison"
       ]
     },
     {
@@ -12201,10 +12509,6 @@
           "move": "X-Scissor"
         },
         {
-          "level": 47,
-          "move": "Cross Poison"
-        },
-        {
           "level": 57,
           "move": "Outrage"
         },
@@ -12212,6 +12516,9 @@
           "level": 38,
           "move": "Mortal Spin"
         }
+      ],
+      "remove_moves": [
+        "Cross Poison"
       ]
     },
     {
@@ -12324,6 +12631,9 @@
           "level": 33,
           "move": "Energy Ball"
         }
+      ],
+      "remove_moves": [
+        "Synthesis"
       ]
     },
     {
@@ -12337,6 +12647,9 @@
           "level": 52,
           "move": "Dive"
         }
+      ],
+      "remove_moves": [
+        "Aqua Fang"
       ]
     },
     {
@@ -12406,10 +12719,6 @@
       "species": "Darumaka",
       "add_moves": [
         {
-          "level": 18,
-          "move": "Temper Flare"
-        },
-        {
           "level": 43,
           "move": "Zen Headbutt"
         },
@@ -12422,10 +12731,6 @@
     {
       "species": "Darmanitan",
       "add_moves": [
-        {
-          "level": 22,
-          "move": "Temper Flare"
-        },
         {
           "level": 47,
           "move": "Zen Headbutt"
@@ -12604,6 +12909,9 @@
           "level": 45,
           "move": "Stone Edge"
         }
+      ],
+      "remove_moves": [
+        "Detect"
       ]
     },
     {
@@ -12626,6 +12934,9 @@
           "level": 49,
           "move": "Stone Edge"
         }
+      ],
+      "remove_moves": [
+        "Detect"
       ]
     },
     {
@@ -12729,6 +13040,9 @@
           "level": 44,
           "move": "Tidy Up"
         }
+      ],
+      "remove_moves": [
+        "DoubleSlap"
       ]
     },
     {
@@ -12764,14 +13078,6 @@
       "species": "Gothita",
       "add_moves": [
         {
-          "level": 10,
-          "move": "Snarl"
-        },
-        {
-          "level": 24,
-          "move": "Dark Pulse"
-        },
-        {
           "level": 29,
           "move": "Dream Eater"
         },
@@ -12786,6 +13092,18 @@
         {
           "level": 54,
           "move": "Psystrike"
+        },
+        {
+          "level": 12,
+          "move": "Night Shade"
+        },
+        {
+          "level": 20,
+          "move": "Hex"
+        },
+        {
+          "level": 44,
+          "move": "Destiny Bond"
         }
       ]
     },
@@ -12793,14 +13111,6 @@
       "species": "Gothorita",
       "add_moves": [
         {
-          "level": 10,
-          "move": "Snarl"
-        },
-        {
-          "level": 28,
-          "move": "Dark Pulse"
-        },
-        {
           "level": 29,
           "move": "Dream Eater"
         },
@@ -12815,6 +13125,18 @@
         {
           "level": 54,
           "move": "Psystrike"
+        },
+        {
+          "level": 12,
+          "move": "Night Shade"
+        },
+        {
+          "level": 20,
+          "move": "Hex"
+        },
+        {
+          "level": 46,
+          "move": "Destiny Bond"
         }
       ]
     },
@@ -12822,16 +13144,8 @@
       "species": "Gothitelle",
       "add_moves": [
         {
-          "level": 14,
-          "move": "Snarl"
-        },
-        {
           "level": 33,
           "move": "Dream Eater"
-        },
-        {
-          "level": 36,
-          "move": "Dark Pulse"
         },
         {
           "level": 42,
@@ -12848,6 +13162,18 @@
         {
           "level": 58,
           "move": "Psystrike"
+        },
+        {
+          "level": 12,
+          "move": "Night Shade"
+        },
+        {
+          "level": 20,
+          "move": "Hex"
+        },
+        {
+          "level": 50,
+          "move": "Destiny Bond"
         }
       ]
     },
@@ -13247,6 +13573,10 @@
         {
           "level": 31,
           "move": "Seed Bomb"
+        },
+        {
+          "level": 36,
+          "move": "Stealth Rock"
         }
       ]
     },
@@ -13268,6 +13598,10 @@
         {
           "level": 35,
           "move": "Seed Bomb"
+        },
+        {
+          "level": 40,
+          "move": "Stealth Rock"
         }
       ]
     },
@@ -13368,10 +13702,6 @@
       "add_moves": [
         {
           "level": 1,
-          "move": "Water Gun"
-        },
-        {
-          "level": 1,
           "move": "Water Pulse"
         },
         {
@@ -13409,6 +13739,10 @@
         {
           "level": 50,
           "move": "Hydro Pump"
+        },
+        {
+          "level": 1,
+          "move": "Water Gun"
         }
       ]
     },
@@ -13418,10 +13752,6 @@
         {
           "level": 1,
           "move": "Flip Turn"
-        },
-        {
-          "level": 1,
-          "move": "Water Gun"
         },
         {
           "level": 1,
@@ -13470,6 +13800,14 @@
         {
           "level": 0,
           "move": "Crunch"
+        },
+        {
+          "level": 1,
+          "move": "Water Gun"
+        },
+        {
+          "level": 19,
+          "move": "Acid Spray"
         }
       ]
     },
@@ -13901,6 +14239,9 @@
           "level": 46,
           "move": "Stone Edge"
         }
+      ],
+      "remove_moves": [
+        "StompingTantrum"
       ]
     },
     {
@@ -13959,10 +14300,6 @@
           "move": "High Horsepower"
         },
         {
-          "level": 58,
-          "move": "Double-Edge"
-        },
-        {
           "level": 24,
           "move": "Bulldoze"
         },
@@ -13970,6 +14307,9 @@
           "level": 48,
           "move": "Earthquake"
         }
+      ],
+      "remove_moves": [
+        "Double-Edge"
       ]
     },
     {
@@ -14286,6 +14626,9 @@
           "level": 44,
           "move": "Acrobatics"
         }
+      ],
+      "remove_moves": [
+        "Rock Throw"
       ]
     },
     {
@@ -14408,12 +14751,16 @@
           "move": "Energy Ball"
         },
         {
-          "level": 44,
+          "level": 40,
           "move": "Calm Mind"
         },
         {
           "level": 24,
           "move": "Dazzling Gleam"
+        },
+        {
+          "level": 26,
+          "move": "Draining Kiss"
         },
         {
           "level": 34,
@@ -14441,7 +14788,7 @@
           "move": "Energy Ball"
         },
         {
-          "level": 48,
+          "level": 42,
           "move": "Calm Mind"
         },
         {
@@ -14490,7 +14837,7 @@
           "move": "Moonblast"
         },
         {
-          "level": 48,
+          "level": 42,
           "move": "Calm Mind"
         },
         {
@@ -14679,6 +15026,9 @@
           "level": 54,
           "move": "Wave Crash"
         }
+      ],
+      "remove_moves": [
+        "Rock Throw"
       ]
     },
     {
@@ -15460,14 +15810,6 @@
       "species": "Fomantis",
       "add_moves": [
         {
-          "level": 14,
-          "move": "Low Sweep"
-        },
-        {
-          "level": 24,
-          "move": "Brick Break"
-        },
-        {
           "level": 34,
           "move": "X-Scissor"
         },
@@ -15478,20 +15820,20 @@
         {
           "level": 46,
           "move": "FirstImpression"
+        },
+        {
+          "level": 16,
+          "move": "Bug Bite"
+        },
+        {
+          "level": 26,
+          "move": "Lunge"
         }
       ]
     },
     {
       "species": "Lurantis",
       "add_moves": [
-        {
-          "level": 14,
-          "move": "Low Sweep"
-        },
-        {
-          "level": 24,
-          "move": "Brick Break"
-        },
         {
           "level": 34,
           "move": "X-Scissor"
@@ -15507,6 +15849,14 @@
         {
           "level": 46,
           "move": "FirstImpression"
+        },
+        {
+          "level": 16,
+          "move": "Bug Bite"
+        },
+        {
+          "level": 26,
+          "move": "Lunge"
         }
       ]
     },
@@ -15674,7 +16024,14 @@
         {
           "level": 42,
           "move": "Sacred Sword"
+        },
+        {
+          "level": 18,
+          "move": "Aerial Ace"
         }
+      ],
+      "remove_moves": [
+        "Detect"
       ]
     },
     {
@@ -15685,17 +16042,34 @@
           "move": "Acid Spray"
         },
         {
-          "level": 28,
-          "move": "Poison Jab"
-        },
-        {
           "level": 34,
           "move": "Sludge Bomb"
         },
         {
           "level": 40,
           "move": "Toxic Spikes"
+        },
+        {
+          "level": 16,
+          "move": "Shock Wave"
+        },
+        {
+          "level": 24,
+          "move": "Venoshock"
+        },
+        {
+          "level": 30,
+          "move": "Parabolic Charge"
+        },
+        {
+          "level": 38,
+          "move": "Discharge"
         }
+      ],
+      "remove_moves": [
+        "Spark",
+        "Poison Jab",
+        "Zing Zap"
       ]
     },
     {
@@ -15887,6 +16261,9 @@
           "level": 48,
           "move": "Aura Wheel"
         }
+      ],
+      "remove_moves": [
+        "Leer"
       ]
     },
     {
@@ -16325,6 +16702,9 @@
           "level": 60,
           "move": "Steel Beam"
         }
+      ],
+      "remove_moves": [
+        "Laser Focus"
       ]
     },
     {
@@ -16410,6 +16790,9 @@
           "level": 12,
           "move": "Swift"
         }
+      ],
+      "remove_moves": [
+        "Protect"
       ]
     },
     {
@@ -16423,6 +16806,9 @@
           "level": 38,
           "move": "Close Combat"
         }
+      ],
+      "remove_moves": [
+        "Water Gun"
       ]
     },
     {
@@ -16488,6 +16874,9 @@
           "level": 12,
           "move": "Assurance"
         }
+      ],
+      "remove_moves": [
+        "Faint Attack"
       ]
     },
     {
@@ -16500,6 +16889,14 @@
         {
           "level": 50,
           "move": "Fishious Rend"
+        },
+        {
+          "level": 18,
+          "move": "Ice Fang"
+        },
+        {
+          "level": 24,
+          "move": "Aqua Fang"
         }
       ]
     },
@@ -16571,6 +16968,9 @@
           "level": 44,
           "move": "Play Rough"
         }
+      ],
+      "remove_moves": [
+        "Mega Drain"
       ]
     },
     {
@@ -16580,6 +16980,9 @@
           "level": 58,
           "move": "Razor Wind"
         }
+      ],
+      "remove_moves": [
+        "Take Down"
       ]
     },
     {
@@ -16845,6 +17248,10 @@
         {
           "level": 44,
           "move": "Focus Energy"
+        },
+        {
+          "level": 46,
+          "move": "Nasty Plot"
         }
       ]
     },
@@ -16866,16 +17273,16 @@
         {
           "level": 44,
           "move": "Focus Energy"
+        },
+        {
+          "level": 46,
+          "move": "Nasty Plot"
         }
       ]
     },
     {
       "species": "Inteleon",
       "add_moves": [
-        {
-          "level": 36,
-          "move": "Dark Pulse"
-        },
         {
           "level": 36,
           "move": "Flip Turn"
@@ -16895,6 +17302,18 @@
         {
           "level": 48,
           "move": "Nasty Plot"
+        },
+        {
+          "level": 18,
+          "move": "Night Shade"
+        },
+        {
+          "level": 28,
+          "move": "Hex"
+        },
+        {
+          "level": 38,
+          "move": "Shadow Ball"
         }
       ]
     },
@@ -17039,6 +17458,10 @@
         {
           "level": 12,
           "move": "Disarming Voice"
+        },
+        {
+          "level": 48,
+          "move": "Play Rough"
         }
       ]
     },
@@ -17141,10 +17564,6 @@
         {
           "level": 26,
           "move": "Dig"
-        },
-        {
-          "level": 34,
-          "move": "StompingTantrum"
         },
         {
           "level": 44,
@@ -17309,7 +17728,19 @@
         {
           "level": 46,
           "move": "Freezy Frost"
+        },
+        {
+          "level": 34,
+          "move": "Tri Attack"
+        },
+        {
+          "level": 42,
+          "move": "Hyper Voice"
         }
+      ],
+      "remove_moves": [
+        "Pound",
+        "Mimic"
       ]
     },
     {
@@ -17416,7 +17847,10 @@
         }
       ],
       "reason": "Water/Ghost Basculin STAB progression (Blue/White-Striped)",
-      "form": 1
+      "form": 1,
+      "remove_moves": [
+        "Aqua Fang"
+      ]
     },
     {
       "species": "Basculin",
@@ -17448,6 +17882,16 @@
       ],
       "reason": "Water/Ghost Basculin STAB progression (Blue/White-Striped)",
       "form": 2
+    },
+    {
+      "species": "Fletchling",
+      "add_moves": [
+        {
+          "level": 1,
+          "move": "Peck",
+          "replace_level": true
+        }
+      ]
     },
     {
       "species": "Fletchinder",
@@ -17547,7 +17991,10 @@
         }
       ],
       "reason": "Packed-form evolution inheritance",
-      "form": 1
+      "form": 1,
+      "remove_moves": [
+        "Acid Armor"
+      ]
     },
     {
       "species": "Goodra",
@@ -17597,6 +18044,14 @@
         {
           "level": 36,
           "move": "Thrash"
+        },
+        {
+          "level": 32,
+          "move": "Throat Chop"
+        },
+        {
+          "level": 46,
+          "move": "Knock Off"
         }
       ],
       "reason": "Packed-form evolution inheritance",
@@ -17703,6 +18158,15 @@
         {
           "level": 1,
           "move": "Water Gun"
+        },
+        {
+          "level": 1,
+          "move": "Water Sport"
+        },
+        {
+          "level": 20,
+          "move": "Fury Cutter",
+          "replace_level": true
         }
       ],
       "reason": "Packed-form evolution inheritance",
@@ -17769,6 +18233,9 @@
           "level": 35,
           "move": "Psychic"
         }
+      ],
+      "remove_moves": [
+        "Temper Flare"
       ],
       "note": "Zen Psychic STAB"
     },
@@ -17859,7 +18326,10 @@
           "move": "Prismatic Laser"
         }
       ],
-      "reason": "Legendary signature & coverage polish"
+      "reason": "Legendary signature & coverage polish",
+      "remove_moves": [
+        "Moonlight"
+      ]
     },
     {
       "species": "Kartana",
@@ -17959,7 +18429,10 @@
           "move": "Earth Power"
         }
       ],
-      "reason": "Legendary signature & coverage polish"
+      "reason": "Legendary signature & coverage polish",
+      "remove_moves": [
+        "Laser Focus"
+      ]
     },
     {
       "species": "WalkngWake",
@@ -18092,7 +18565,10 @@
           "move": "U-turn"
         }
       ],
-      "reason": "Static National Park Loyal Three polish"
+      "reason": "Static National Park Loyal Three polish",
+      "remove_moves": [
+        "Cross Poison"
+      ]
     },
     {
       "species": "Ogerpon",
@@ -18137,7 +18613,10 @@
           "move": "Nasty Plot"
         }
       ],
-      "reason": "Static Slowpoke Well Mythical signature polish"
+      "reason": "Static Slowpoke Well Mythical signature polish",
+      "remove_moves": [
+        "Withdraw"
+      ]
     },
     {
       "species": "Bellibolt",
@@ -19148,6 +19627,10 @@
         {
           "level": 24,
           "move": "Take Down"
+        },
+        {
+          "level": 58,
+          "move": "Poltergeist"
         }
       ],
       "reason": "Native STAB moves for 3-pillar Redux retype"
@@ -19157,16 +19640,12 @@
       "form": 0,
       "add_moves": [
         {
-          "level": 18,
-          "move": "Snarl"
+          "level": 16,
+          "move": "AncientPower"
         },
         {
-          "level": 32,
-          "move": "Dark Pulse"
-        },
-        {
-          "level": 40,
-          "move": "Foul Play"
+          "level": 42,
+          "move": "Meteor Beam"
         }
       ],
       "reason": "Native STAB moves for 3-pillar Redux retype"
@@ -19176,16 +19655,12 @@
       "form": 0,
       "add_moves": [
         {
-          "level": 18,
-          "move": "Snarl"
+          "level": 16,
+          "move": "AncientPower"
         },
         {
-          "level": 32,
-          "move": "Dark Pulse"
-        },
-        {
-          "level": 44,
-          "move": "Foul Play"
+          "level": 46,
+          "move": "Meteor Beam"
         }
       ],
       "reason": "Native STAB moves for 3-pillar Redux retype"
@@ -19428,7 +19903,10 @@
           "move": "Moongeist Beam"
         }
       ],
-      "form": 2
+      "form": 2,
+      "remove_moves": [
+        "Moonlight"
+      ]
     },
     {
       "species": "Necrozma",
@@ -19438,7 +19916,10 @@
           "move": "Sunsteel Strike"
         }
       ],
-      "form": 1
+      "form": 1,
+      "remove_moves": [
+        "Moonlight"
+      ]
     },
     {
       "species": "Eternatus",
@@ -19447,6 +19928,9 @@
           "level": 65,
           "move": "Eternabeam"
         }
+      ],
+      "remove_moves": [
+        "Cross Poison"
       ]
     },
     {
@@ -19473,6 +19957,9 @@
           "level": 50,
           "move": "Blood Moon"
         }
+      ],
+      "remove_moves": [
+        "StompingTantrum"
       ],
       "form": 1
     },
@@ -19622,12 +20109,12 @@
           "move": "Clear Smog"
         },
         {
-          "level": 24,
-          "move": "Venoshock"
+          "level": 28,
+          "move": "Poison Jab"
         },
         {
           "level": 38,
-          "move": "Sludge Wave"
+          "move": "Liquidation"
         }
       ]
     },
@@ -19637,6 +20124,14 @@
         {
           "level": 50,
           "move": "Supercell Slam"
+        },
+        {
+          "level": 16,
+          "move": "DisarmingVoice"
+        },
+        {
+          "level": 32,
+          "move": "Play Rough"
         }
       ]
     },
@@ -19647,6 +20142,9 @@
           "level": 48,
           "move": "Wave Crash"
         }
+      ],
+      "remove_moves": [
+        "Laser Focus"
       ]
     },
     {
@@ -19666,16 +20164,9 @@
           "level": 44,
           "move": "Wave Crash"
         }
-      ]
-    },
-    {
-      "species": "Fletchling",
-      "add_moves": [
-        {
-          "level": 1,
-          "move": "Peck",
-          "replace_level": true
-        }
+      ],
+      "remove_moves": [
+        "Laser Focus"
       ]
     },
     {
@@ -19755,62 +20246,15 @@
     },
     {
       "species": "Stantler",
-      "add_moves": [
-        {
-          "level": 14,
-          "move": "Icy Wind"
-        },
-        {
-          "level": 26,
-          "move": "Aurora Beam"
-        },
-        {
-          "level": 38,
-          "move": "Ice Beam"
-        },
-        {
-          "level": 50,
-          "move": "Blizzard"
-        }
-      ]
+      "add_moves": []
     },
     {
       "species": "Wyrdeer",
-      "add_moves": [
-        {
-          "level": 14,
-          "move": "Icy Wind"
-        },
-        {
-          "level": 26,
-          "move": "Aurora Beam"
-        },
-        {
-          "level": 38,
-          "move": "Ice Beam"
-        },
-        {
-          "level": 48,
-          "move": "Blizzard"
-        }
-      ]
+      "add_moves": []
     },
     {
       "species": "Furfrou",
-      "add_moves": [
-        {
-          "level": 14,
-          "move": "Ice Shard"
-        },
-        {
-          "level": 24,
-          "move": "Ice Fang"
-        },
-        {
-          "level": 36,
-          "move": "Icicle Crash"
-        }
-      ]
+      "add_moves": []
     },
     {
       "species": "Zapdos",
@@ -19883,6 +20327,320 @@
         {
           "level": 12,
           "move": "Counter"
+        }
+      ]
+    },
+    {
+      "species": "Klawf",
+      "add_moves": [],
+      "remove_moves": [
+        "Protect"
+      ]
+    },
+    {
+      "species": "Polteageist",
+      "add_moves": [],
+      "remove_moves": [
+        "Detect"
+      ]
+    },
+    {
+      "species": "Volcanion",
+      "add_moves": [
+        {
+          "level": 38,
+          "move": "Aura Sphere"
+        },
+        {
+          "level": 44,
+          "move": "Dark Pulse"
+        }
+      ],
+      "remove_moves": [
+        "Hydro Pump"
+      ]
+    },
+    {
+      "species": "Burmy",
+      "add_moves": [],
+      "remove_moves": [
+        "Detect"
+      ]
+    },
+    {
+      "species": "Landorus",
+      "add_moves": [],
+      "remove_moves": [
+        "Rock Throw"
+      ],
+      "form": 1
+    },
+    {
+      "species": "Comfey",
+      "add_moves": [],
+      "remove_moves": [
+        "Bind"
+      ]
+    },
+    {
+      "species": "Sneasler",
+      "add_moves": [],
+      "remove_moves": [
+        "Cross Poison"
+      ]
+    },
+    {
+      "species": "Sneasel",
+      "add_moves": [],
+      "remove_moves": [
+        "Cross Poison"
+      ],
+      "form": 1
+    },
+    {
+      "species": "Spewpa",
+      "add_moves": [],
+      "remove_moves": [
+        "Detect"
+      ]
+    },
+    {
+      "species": "Palafin",
+      "add_moves": [],
+      "remove_moves": [
+        "Aqua Jet"
+      ]
+    },
+    {
+      "species": "Appletun",
+      "add_moves": [],
+      "remove_moves": [
+        "Stomp"
+      ]
+    },
+    {
+      "species": "Type: Null",
+      "add_moves": [],
+      "remove_moves": [
+        "Take Down"
+      ]
+    },
+    {
+      "species": "Lycanroc",
+      "add_moves": [],
+      "remove_moves": [
+        "Take Down"
+      ],
+      "form": 2
+    },
+    {
+      "species": "Morpeko",
+      "form": 1,
+      "add_moves": [],
+      "remove_moves": [
+        "Leer"
+      ]
+    },
+    {
+      "species": "Zacian",
+      "form": 1,
+      "add_moves": [
+        {
+          "level": 50,
+          "move": "Behemoth Blade"
+        }
+      ]
+    },
+    {
+      "species": "Zamazenta",
+      "form": 1,
+      "add_moves": [
+        {
+          "level": 50,
+          "move": "Behemoth Bash"
+        }
+      ]
+    },
+    {
+      "species": "Yamask",
+      "form": 1,
+      "add_moves": [
+        {
+          "level": 60,
+          "move": "Poltergeist"
+        }
+      ],
+      "note": "Ensures wild Lv 62 Galarian Yamask arrives with a damaging STAB move"
+    },
+    {
+      "species": "Runerigus",
+      "add_moves": [
+        {
+          "level": 62,
+          "move": "Poltergeist"
+        }
+      ],
+      "note": "Ensures late wild arrival has physical Ghost STAB (Poltergeist)"
+    },
+    {
+      "species": "Stonjourner",
+      "add_moves": [
+        {
+          "level": 10,
+          "move": "Astonish"
+        },
+        {
+          "level": 22,
+          "move": "Night Shade"
+        },
+        {
+          "level": 32,
+          "move": "Curse"
+        },
+        {
+          "level": 44,
+          "move": "Poltergeist"
+        },
+        {
+          "level": 52,
+          "move": "Phantom Force"
+        }
+      ]
+    },
+    {
+      "species": "Gumshoos",
+      "add_moves": [
+        {
+          "level": 28,
+          "move": "Sucker Punch"
+        },
+        {
+          "level": 38,
+          "move": "Throat Chop"
+        },
+        {
+          "level": 46,
+          "move": "Jaw Lock"
+        }
+      ]
+    },
+    {
+      "species": "Toucannon",
+      "add_moves": [
+        {
+          "level": 18,
+          "move": "Flame Charge"
+        },
+        {
+          "level": 34,
+          "move": "Heat Wave"
+        },
+        {
+          "level": 48,
+          "move": "Flare Blitz"
+        },
+        {
+          "level": 54,
+          "move": "Overheat"
+        }
+      ]
+    },
+    {
+      "species": "Yungoos",
+      "add_moves": [
+        {
+          "level": 44,
+          "move": "Jaw Lock"
+        }
+      ]
+    },
+    {
+      "species": "Cramorant",
+      "add_moves": [
+        {
+          "level": 14,
+          "move": "Water Pulse"
+        },
+        {
+          "level": 32,
+          "move": "Air Slash"
+        },
+        {
+          "level": 38,
+          "move": "Surf"
+        },
+        {
+          "level": 52,
+          "move": "Hurricane"
+        },
+        {
+          "level": 18,
+          "move": "Air Cutter"
+        }
+      ],
+      "remove_moves": [
+        "Pluck",
+        "Drill Peck",
+        "Brave Bird",
+        "Thrash",
+        "Fury Attack"
+      ]
+    },
+    {
+      "species": "Swirlix",
+      "add_moves": [
+        {
+          "level": 24,
+          "move": "Play Rough"
+        },
+        {
+          "level": 28,
+          "move": "Zen Headbutt"
+        },
+        {
+          "level": 18,
+          "move": "Headbutt"
+        }
+      ]
+    },
+    {
+      "species": "Slurpuff",
+      "add_moves": [
+        {
+          "level": 24,
+          "move": "Play Rough"
+        },
+        {
+          "level": 28,
+          "move": "Zen Headbutt"
+        },
+        {
+          "level": 18,
+          "move": "Headbutt"
+        }
+      ]
+    },
+    {
+      "species": "Calyrex",
+      "form": 1,
+      "add_moves": [
+        {
+          "level": 40,
+          "move": "Zen Headbutt"
+        }
+      ]
+    },
+    {
+      "species": "Pikachu",
+      "form": 3,
+      "add_moves": [
+        {
+          "level": 16,
+          "move": "Ice Shard"
+        },
+        {
+          "level": 26,
+          "move": "Icicle Crash"
         }
       ]
     }
@@ -20578,7 +21336,9 @@
     {
       "species": "Sudowoodo",
       "add_tms": [
-        "Rock Smash"
+        "Rock Smash",
+        "Energy Ball",
+        "Grass Knot"
       ]
     },
     {
@@ -20913,7 +21673,10 @@
     {
       "species": "Mightyena",
       "add_tms": [
-        "Rock Smash"
+        "Rock Smash",
+        "Earthquake",
+        "Bulldoze",
+        "Dig"
       ]
     },
     {
@@ -20997,7 +21760,10 @@
     {
       "species": "Hariyama",
       "add_tms": [
-        "Rock Smash"
+        "Rock Smash",
+        "Earthquake",
+        "Bulldoze",
+        "Dig"
       ]
     },
     {
@@ -21575,7 +22341,9 @@
         "Bulldoze",
         "Flash Cannon",
         "Gyro Ball",
-        "Poison Jab"
+        "Poison Jab",
+        "Snarl",
+        "Thief"
       ]
     },
     {
@@ -21789,7 +22557,11 @@
     {
       "species": "Watchog",
       "add_tms": [
-        "Rock Smash"
+        "Rock Smash",
+        "Thunderbolt",
+        "Volt Switch",
+        "Wild Charge",
+        "Thunder Wave"
       ]
     },
     {
@@ -21928,13 +22700,19 @@
     {
       "species": "Throh",
       "add_tms": [
-        "Rock Smash"
+        "Rock Smash",
+        "Earthquake",
+        "Bulldoze",
+        "Dig"
       ]
     },
     {
       "species": "Sawk",
       "add_tms": [
-        "Rock Smash"
+        "Rock Smash",
+        "Rock Tomb",
+        "Rock Slide",
+        "Stone Edge"
       ]
     },
     {
@@ -22039,19 +22817,25 @@
     {
       "species": "Gothita",
       "add_tms": [
-        "Snarl"
+        "Snarl",
+        "Shadow Ball",
+        "Will-O-Wisp"
       ]
     },
     {
       "species": "Gothorita",
       "add_tms": [
-        "Snarl"
+        "Snarl",
+        "Shadow Ball",
+        "Will-O-Wisp"
       ]
     },
     {
       "species": "Gothitelle",
       "add_tms": [
-        "Snarl"
+        "Snarl",
+        "Shadow Ball",
+        "Will-O-Wisp"
       ]
     },
     {
@@ -22454,14 +23238,18 @@
         "Brick Break",
         "Bulk Up",
         "Focus Blast",
-        "Low Sweep"
+        "Low Sweep",
+        "X-Scissor",
+        "U-turn"
       ]
     },
     {
       "species": "Lurantis",
       "add_tms": [
         "Bulk Up",
-        "Focus Blast"
+        "Focus Blast",
+        "X-Scissor",
+        "U-turn"
       ]
     },
     {
@@ -22510,7 +23298,8 @@
     {
       "species": "Inteleon",
       "add_tms": [
-        "Taunt"
+        "Taunt",
+        "Shadow Ball"
       ]
     },
     {
@@ -22618,7 +23407,8 @@
       "form": 0,
       "add_tms": [
         "Snarl",
-        "Thief"
+        "Thief",
+        "Rock Tomb"
       ]
     },
     {
@@ -22626,7 +23416,8 @@
       "form": 0,
       "add_tms": [
         "Snarl",
-        "Thief"
+        "Thief",
+        "Rock Tomb"
       ]
     },
     {
@@ -22644,6 +23435,46 @@
       "add_tms": [
         "Explosion"
       ]
+    },
+    {
+      "species": "Seaking",
+      "add_tms": [
+        "Wild Charge",
+        "Volt Switch",
+        "Thunder Wave",
+        "Thunderbolt"
+      ]
+    },
+    {
+      "species": "Stonjourner",
+      "add_tms": [
+        "Shadow Ball"
+      ]
+    },
+    {
+      "species": "Gumshoos",
+      "add_tms": [
+        "Snarl",
+        "Thief"
+      ]
+    },
+    {
+      "species": "Toucannon",
+      "add_tms": [
+        "Flame Charge",
+        "Flamethrower",
+        "Fire Blast",
+        "Overheat",
+        "Will-O-Wisp"
+      ]
+    },
+    {
+      "species": "Lycanroc",
+      "add_tms": [
+        "Snarl",
+        "Thief"
+      ],
+      "form": 1
     }
   ],
   "ext_tm_additions": [
@@ -22975,7 +23806,8 @@
       "add_tms": [
         "Disarming Voice",
         "Draining Kiss",
-        "Misty Terrain"
+        "Misty Terrain",
+        "Dazzling Gleam"
       ]
     },
     {
@@ -23114,13 +23946,19 @@
       "species": "Spoink",
       "add_tms": [
         "Dark Pulse",
-        "Nasty Plot"
+        "Nasty Plot",
+        "Power Gem",
+        "Meteor Beam",
+        "Stealth Rock"
       ]
     },
     {
       "species": "Grumpig",
       "add_tms": [
-        "Dark Pulse"
+        "Dark Pulse",
+        "Power Gem",
+        "Meteor Beam",
+        "Stealth Rock"
       ]
     },
     {
@@ -23319,7 +24157,9 @@
     {
       "species": "Carnivine",
       "add_tms": [
-        "Heavy Slam"
+        "Heavy Slam",
+        "Dark Pulse",
+        "Throat Chop"
       ]
     },
     {
@@ -23902,7 +24742,8 @@
     {
       "species": "Inteleon",
       "add_tms": [
-        "Nasty Plot"
+        "Nasty Plot",
+        "Hex"
       ]
     },
     {
@@ -24001,8 +24842,95 @@
     {
       "species": "Sawk",
       "add_tms": [
-        "Stomping Tantrum"
+        "Stomping Tantrum",
+        "Stealth Rock"
       ]
+    },
+    {
+      "species": "Darumaka",
+      "add_tms": [
+        "Temper Flare"
+      ]
+    },
+    {
+      "species": "Darmanitan",
+      "add_tms": [
+        "Temper Flare"
+      ]
+    },
+    {
+      "species": "Gothita",
+      "add_tms": [
+        "Hex"
+      ]
+    },
+    {
+      "species": "Gothorita",
+      "add_tms": [
+        "Hex"
+      ]
+    },
+    {
+      "species": "Gothitelle",
+      "add_tms": [
+        "Hex"
+      ]
+    },
+    {
+      "species": "Lumineon",
+      "add_tms": [
+        "Dazzling Gleam",
+        "Draining Kiss"
+      ]
+    },
+    {
+      "species": "Seaking",
+      "add_tms": [
+        "Supercell Slam"
+      ]
+    },
+    {
+      "species": "Boltund",
+      "add_tms": [
+        "Play Rough",
+        "Dazzling Gleam"
+      ]
+    },
+    {
+      "species": "Stonjourner",
+      "add_tms": [
+        "Poltergeist",
+        "Phantom Force",
+        "Hex"
+      ]
+    },
+    {
+      "species": "Sudowoodo",
+      "add_tms": [
+        "Bullet Seed",
+        "Trailblaze"
+      ]
+    },
+    {
+      "species": "Watchog",
+      "add_tms": [
+        "Supercell Slam"
+      ]
+    },
+    {
+      "species": "Gumshoos",
+      "add_tms": [
+        "Throat Chop",
+        "Dark Pulse"
+      ]
+    },
+    {
+      "species": "Lycanroc",
+      "add_tms": [
+        "Throat Chop",
+        "Dark Pulse"
+      ],
+      "form": 1
     }
   ],
   "egg_move_additions": [
@@ -24098,9 +25026,11 @@
       "species": "Lumineon",
       "add_moves": [
         "Freeze-Dry",
-        "Icy Wind"
+        "Icy Wind",
+        "Draining Kiss",
+        "Moonblast"
       ],
-      "reason": "Redux retype (Water/Ice) STAB egg-move parity"
+      "reason": "Redux retype (Water/Fairy) STAB egg-move parity"
     },
     {
       "species": "Spidops",
@@ -24138,9 +25068,11 @@
       "species": "Seaking",
       "add_moves": [
         "Freeze-Dry",
-        "Icy Wind"
+        "Icy Wind",
+        "Wild Charge",
+        "Spark"
       ],
-      "reason": "Redux retype (Water/Ice) STAB egg-move parity"
+      "reason": "Redux retype (Water/Electric) STAB egg-move parity"
     },
     {
       "species": "Granbull",
@@ -24186,9 +25118,11 @@
       "species": "Carnivine",
       "add_moves": [
         "Bullet Punch",
-        "Iron Defense"
+        "Iron Defense",
+        "Knock Off",
+        "Sucker Punch"
       ],
-      "reason": "Redux retype (Grass/Steel) STAB egg-move parity"
+      "reason": "Redux retype (Grass/Dark) STAB egg-move parity"
     },
     {
       "species": "Audino",
@@ -24370,9 +25304,11 @@
       "species": "Inteleon",
       "add_moves": [
         "Knock Off",
-        "Sucker Punch"
+        "Sucker Punch",
+        "Shadow Ball",
+        "Hex"
       ],
-      "reason": "Redux retype (Water/Dark) STAB egg-move parity"
+      "reason": "Redux retype (Water/Ghost) STAB egg-move parity"
     },
     {
       "species": "Ninetales",
@@ -24426,17 +25362,21 @@
       "species": "Bellossom",
       "add_moves": [
         "Toxic Spikes",
-        "Venoshock"
+        "Venoshock",
+        "Draining Kiss",
+        "DisarmingVoice"
       ],
-      "reason": "Redux retype (Grass/Poison) STAB egg-move parity"
+      "reason": "Redux retype (Grass/Fairy) STAB egg-move parity"
     },
     {
       "species": "Grumpig",
       "add_moves": [
         "Knock Off",
-        "Sucker Punch"
+        "Sucker Punch",
+        "Power Gem",
+        "AncientPower"
       ],
-      "reason": "Redux retype (Psychic/Dark) STAB egg-move parity"
+      "reason": "Redux retype (Psychic/Rock) STAB egg-move parity"
     },
     {
       "species": "Zangoose",
@@ -24530,9 +25470,11 @@
       "species": "Gothitelle",
       "add_moves": [
         "Knock Off",
-        "Sucker Punch"
+        "Sucker Punch",
+        "Hex",
+        "Destiny Bond"
       ],
-      "reason": "Redux retype (Psychic/Dark) STAB egg-move parity"
+      "reason": "Redux retype (Psychic/Ghost) STAB egg-move parity"
     },
     {
       "species": "Florges",
@@ -24554,9 +25496,11 @@
       "species": "Lurantis",
       "add_moves": [
         "Cross Chop",
-        "Aura Sphere"
+        "Aura Sphere",
+        "Lunge",
+        "FirstImpression"
       ],
-      "reason": "Redux retype (Grass/Fighting) STAB egg-move parity"
+      "reason": "Redux retype (Grass/Bug) STAB egg-move parity"
     },
     {
       "species": "Tsareena",
@@ -24818,9 +25762,9 @@
       "species": "Pyukumuku",
       "add_moves": [
         "Toxic Spikes",
-        "Venoshock"
+        "Poison Jab"
       ],
-      "reason": "Redux retype (Water/Poison) STAB egg-move parity"
+      "reason": "Redux retype (Water/Poison) physical STAB & hazard egg-move parity"
     },
     {
       "species": "Coalossal",
@@ -24829,22 +25773,6 @@
         "Iron Defense"
       ],
       "reason": "Redux retype (Steel/Fire) STAB egg-move parity"
-    },
-    {
-      "species": "Furfrou",
-      "add_moves": [
-        "Freeze-Dry",
-        "Icy Wind"
-      ],
-      "reason": "Redux retype (Normal/Ice) STAB egg-move parity"
-    },
-    {
-      "species": "Wyrdeer",
-      "add_moves": [
-        "Freeze-Dry",
-        "Icy Wind"
-      ],
-      "reason": "Redux retype (Ice/Psychic) STAB egg-move parity"
     },
     {
       "species": "Dudunsparce",
@@ -25039,16 +25967,6 @@
       "reason": "Redux retype (Fire/Rock) STAB egg-move parity"
     },
     {
-      "species": "Stantler",
-      "add_moves": [
-        "Freeze-Dry",
-        "Icy Wind",
-        "Psyshock",
-        "Expanding Force"
-      ],
-      "reason": "Redux retype (Ice/Psychic) STAB egg-move parity"
-    },
-    {
       "species": "Elekid",
       "add_moves": [
         "Cross Chop",
@@ -25068,9 +25986,11 @@
       "species": "Spoink",
       "add_moves": [
         "Knock Off",
-        "Sucker Punch"
+        "Sucker Punch",
+        "Power Gem",
+        "AncientPower"
       ],
-      "reason": "Redux retype (Psychic/Dark) STAB egg-move parity"
+      "reason": "Redux retype (Psychic/Rock) STAB egg-move parity"
     },
     {
       "species": "Cacnea",
@@ -25188,17 +26108,21 @@
       "species": "Gothita",
       "add_moves": [
         "Knock Off",
-        "Sucker Punch"
+        "Sucker Punch",
+        "Hex",
+        "Destiny Bond"
       ],
-      "reason": "Redux retype (Psychic/Dark) STAB egg-move parity"
+      "reason": "Redux retype (Psychic/Ghost) STAB egg-move parity"
     },
     {
       "species": "Gothorita",
       "add_moves": [
         "Knock Off",
-        "Sucker Punch"
+        "Sucker Punch",
+        "Hex",
+        "Destiny Bond"
       ],
-      "reason": "Redux retype (Psychic/Dark) STAB egg-move parity"
+      "reason": "Redux retype (Psychic/Ghost) STAB egg-move parity"
     },
     {
       "species": "Fraxure",
@@ -25284,9 +26208,11 @@
       "species": "Fomantis",
       "add_moves": [
         "Cross Chop",
-        "Aura Sphere"
+        "Aura Sphere",
+        "Lunge",
+        "FirstImpression"
       ],
-      "reason": "Redux retype (Grass/Fighting) STAB egg-move parity"
+      "reason": "Redux retype (Grass/Bug) STAB egg-move parity"
     },
     {
       "species": "Ursaring",
@@ -25319,6 +26245,86 @@
         "Venoshock"
       ],
       "reason": "Redux Grass/Poison Bellossom egg-move parity"
+    },
+    {
+      "species": "Mightyena",
+      "add_moves": [
+        "High Horsepower",
+        "Bulldoze"
+      ],
+      "reason": "Redux retype (Dark/Ground) STAB egg-move parity"
+    },
+    {
+      "species": "Boltund",
+      "add_moves": [
+        "Play Rough",
+        "DisarmingVoice"
+      ],
+      "reason": "Redux retype (Electric/Fairy) STAB egg-move parity"
+    },
+    {
+      "species": "Sawk",
+      "add_moves": [
+        "Rock Slide",
+        "Stealth Rock"
+      ],
+      "reason": "Redux retype (Fighting/Rock) STAB egg-move parity"
+    },
+    {
+      "species": "Throh",
+      "add_moves": [
+        "Earthquake",
+        "Bulldoze"
+      ],
+      "reason": "Redux retype (Fighting/Ground) STAB egg-move parity"
+    },
+    {
+      "species": "Hariyama",
+      "add_moves": [
+        "Earthquake",
+        "High Horsepower"
+      ],
+      "reason": "Redux retype (Fighting/Ground) STAB egg-move parity"
+    },
+    {
+      "species": "Stonjourner",
+      "add_moves": [
+        "Poltergeist",
+        "Curse"
+      ],
+      "reason": "Redux retype (Rock/Ghost) STAB egg-move parity"
+    },
+    {
+      "species": "Sudowoodo",
+      "add_moves": [
+        "Wood Hammer",
+        "Trailblaze"
+      ],
+      "reason": "Redux retype (Rock/Grass) STAB egg-move parity"
+    },
+    {
+      "species": "Watchog",
+      "add_moves": [
+        "Wild Charge",
+        "ThunderPunch"
+      ],
+      "reason": "Redux retype (Normal/Electric) STAB egg-move parity"
+    },
+    {
+      "species": "Gumshoos",
+      "add_moves": [
+        "Sucker Punch",
+        "Throat Chop"
+      ],
+      "reason": "Redux retype (Normal/Dark) STAB egg-move parity"
+    },
+    {
+      "species": "Toucannon",
+      "add_moves": [
+        "Flame Charge",
+        "Heat Wave"
+      ],
+      "reason": "Redux retype (Fire/Flying) STAB egg-move parity"
     }
   ]
 }

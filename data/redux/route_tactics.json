@@ -24,7 +24,7 @@
   ],
   "226": [
     {"species": "Cleffa", "moves": ["Protect"], "ability": "Friend Guard"},
-    {"species": "Petilil", "moves": ["Mega Drain", "Synthesis"], "ability": "Triage"}
+    {"species": "Petilil", "moves": ["Giga Drain", "Synthesis"], "ability": "Triage"}
   ],
   "252": [
     {"species": "Minccino", "moves": ["Tail Slap"], "ability": "Skill Link"},

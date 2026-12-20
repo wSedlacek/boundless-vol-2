@@ -79,37 +79,37 @@
       "pokemon": [
         {
           "species": "Teddiursa",
-          "level": 9,
+          "level": 10,
+          "ability": "Pickup",
           "moves": [
             "Scratch",
             "Lick",
             "Fury Swipes",
             "Fake Tears"
-          ],
-          "ability": "Pickup"
+          ]
         },
         {
           "species": "Tandemaus",
-          "level": 9,
+          "level": 10,
+          "ability": "Technician",
           "moves": [
             "Pound",
             "Echoed Voice",
-            "Baby-Doll Eyes",
-            "Round"
-          ],
-          "ability": "Technician"
+            "Bite",
+            "Baby-Doll Eyes"
+          ]
         },
         {
           "species": "Litleo",
-          "level": 10,
+          "level": 11,
+          "ability": "Competitive",
+          "item": "Oran Berry",
           "moves": [
             "Work Up",
             "Ember",
-            "Tackle",
+            "Headbutt",
             "Leer"
-          ],
-          "item": "Oran Berry",
-          "ability": "Competitive"
+          ]
         }
       ],
       "note": "Foreshadows Cheren Work Up tempo"
@@ -126,37 +126,37 @@
       "pokemon": [
         {
           "species": "Buneary",
-          "level": 9,
+          "level": 10,
+          "ability": "Scrappy",
           "moves": [
             "Fake Out",
-            "Defense Curl",
-            "Foresight",
-            "Endure"
-          ],
-          "ability": "Scrappy"
+            "Pound",
+            "Quick Attack",
+            "Baby-Doll Eyes"
+          ]
         },
         {
           "species": "Minccino",
-          "level": 9,
+          "level": 10,
+          "ability": "Technician",
           "moves": [
             "Pound",
             "Echoed Voice",
             "Baby-Doll Eyes",
             "Tickle"
-          ],
-          "ability": "Technician"
+          ]
         },
         {
           "species": "Helioptile",
-          "level": 10,
-          "moves": [
-            "Pound",
-            "ThunderShock",
-            "Tail Whip",
-            "Round"
-          ],
+          "level": 11,
+          "ability": "Dry Skin",
           "item": "Oran Berry",
-          "ability": "Dry Skin"
+          "moves": [
+            "ThunderShock",
+            "Mud-Slap",
+            "Quick Attack",
+            "Charge"
+          ]
         }
       ],
       "note": "Foreshadows priority & stat-drop tempo"
@@ -174,36 +174,37 @@
         {
           "species": "Patrat",
           "level": 11,
+          "ability": "Analytic",
           "moves": [
             "Work Up",
-            "Bite",
             "Tackle",
-            "Leer"
-          ],
-          "ability": "Analytic"
+            "Bite",
+            "Revenge"
+          ]
         },
         {
           "species": "Stufful",
           "level": 12,
+          "ability": "Fluffy",
+          "item": "Occa Berry",
           "moves": [
-            "Mach Punch",
-            "Tackle",
-            "Leer",
-            "Baby-Doll Eyes"
-          ],
-          "ability": "Fluffy"
+            "Force Palm",
+            "Brutal Swing",
+            "Stomp",
+            "Mach Punch"
+          ]
         },
         {
           "species": "Lillipup",
-          "level": 13,
+          "level": 14,
+          "ability": "Scrappy",
+          "item": "Oran Berry",
           "moves": [
             "Work Up",
-            "Tackle",
+            "Headbutt",
             "Bite",
-            "Baby-Doll Eyes"
-          ],
-          "item": "Oran Berry",
-          "ability": "Scrappy"
+            "Covet"
+          ]
         }
       ],
       "note": "Split 0 Normal (3 mons): Work Up + Intimidate Lillipup Ace"
@@ -223,9 +224,9 @@
           "level": 10,
           "moves": [
             "Work Up",
-            "Bite",
             "Tackle",
-            "Detect"
+            "Bite",
+            "Revenge"
           ],
           "ability": "Analytic"
         },
@@ -238,7 +239,8 @@
             "Astonish",
             "Tail Whip"
           ],
-          "ability": "Technician"
+          "ability": "Technician",
+          "item": "Silk Scarf"
         },
         {
           "species": "Stufful",
@@ -246,7 +248,7 @@
           "moves": [
             "Mach Punch",
             "Brutal Swing",
-            "Payback",
+            "Force Palm",
             "Baby-Doll Eyes"
           ],
           "item": "Cheri Berry",
@@ -279,37 +281,38 @@
       "pokemon": [
         {
           "species": "Scraggy",
-          "level": 7,
+          "level": 10,
+          "ability": "Intimidate",
+          "item": "Cheri Berry",
           "moves": [
-            "Leer",
-            "Smack Down",
-            "Payback",
-            "Thief"
-          ],
-          "ability": "Intimidate"
+            "Low Sweep",
+            "Knock Off",
+            "Headbutt",
+            "Power-Up Punch"
+          ]
         },
         {
           "species": "Yamper",
-          "level": 7,
+          "level": 10,
+          "ability": "Strong Jaw",
           "moves": [
             "Nuzzle",
-            "Tackle",
-            "Tail Whip",
-            "Round"
-          ],
-          "ability": "Competitive"
+            "Bite",
+            "Flame Charge",
+            "Tackle"
+          ]
         },
         {
           "species": "Tepig",
-          "level": 8,
-          "moves": [
-            "Tackle",
-            "Tail Whip",
-            "Ember",
-            "Flame Charge"
-          ],
+          "level": 11,
+          "ability": "Intimidate",
           "item": "Oran Berry",
-          "ability": "Intimidate"
+          "moves": [
+            "Flame Charge",
+            "Covet",
+            "Ember",
+            "Defense Curl"
+          ]
         }
       ],
       "note": "Floccesy Ranch Rival (Tepig)"
@@ -326,37 +329,38 @@
       "pokemon": [
         {
           "species": "Scraggy",
-          "level": 7,
+          "level": 10,
+          "ability": "Intimidate",
+          "item": "Cheri Berry",
           "moves": [
-            "Leer",
-            "Smack Down",
-            "Payback",
-            "Thief"
-          ],
-          "ability": "Intimidate"
+            "Low Sweep",
+            "Knock Off",
+            "Headbutt",
+            "Power-Up Punch"
+          ]
         },
         {
           "species": "Yamper",
-          "level": 7,
+          "level": 10,
+          "ability": "Strong Jaw",
           "moves": [
             "Nuzzle",
-            "Tackle",
-            "Tail Whip",
-            "Round"
-          ],
-          "ability": "Competitive"
+            "Bite",
+            "Flame Charge",
+            "Tackle"
+          ]
         },
         {
           "species": "Oshawott",
-          "level": 8,
-          "moves": [
-            "Tackle",
-            "Tail Whip",
-            "Water Pulse",
-            "False Swipe"
-          ],
+          "level": 11,
+          "ability": "Regenerator",
           "item": "Oran Berry",
-          "ability": "Regenerator"
+          "moves": [
+            "Water Pulse",
+            "Aqua Jet",
+            "Knock Off",
+            "Focus Energy"
+          ]
         }
       ],
       "note": "Floccesy Ranch Rival (Oshawott)"
@@ -373,37 +377,38 @@
       "pokemon": [
         {
           "species": "Scraggy",
-          "level": 7,
+          "level": 10,
+          "ability": "Intimidate",
+          "item": "Cheri Berry",
           "moves": [
-            "Leer",
-            "Smack Down",
-            "Payback",
-            "Thief"
-          ],
-          "ability": "Intimidate"
+            "Low Sweep",
+            "Knock Off",
+            "Headbutt",
+            "Power-Up Punch"
+          ]
         },
         {
           "species": "Yamper",
-          "level": 7,
+          "level": 10,
+          "ability": "Strong Jaw",
           "moves": [
             "Nuzzle",
-            "Tackle",
-            "Tail Whip",
-            "Round"
-          ],
-          "ability": "Competitive"
+            "Bite",
+            "Flame Charge",
+            "Tackle"
+          ]
         },
         {
           "species": "Snivy",
-          "level": 8,
-          "moves": [
-            "Tackle",
-            "Leer",
-            "Mega Drain",
-            "Flash"
-          ],
+          "level": 11,
+          "ability": "Adaptability",
           "item": "Oran Berry",
-          "ability": "Adaptability"
+          "moves": [
+            "Mega Drain",
+            "Vine Whip",
+            "Glare",
+            "Growth"
+          ]
         }
       ],
       "note": "Floccesy Ranch Rival (Snivy)"
@@ -420,37 +425,37 @@
       "pokemon": [
         {
           "species": "Grimer",
-          "level": 15,
+          "level": 16,
+          "ability": "Poison Touch",
           "moves": [
-            "Poison Gas",
-            "Mud-Slap",
-            "Disable",
-            "Pound"
-          ],
-          "ability": "Poison Touch"
+            "Poison Fang",
+            "Knock Off",
+            "Rock Tomb",
+            "Mud-Slap"
+          ]
         },
         {
           "species": "Mareanie",
-          "level": 15,
+          "level": 17,
+          "ability": "Regenerator",
           "moves": [
-            "Toxic Spikes",
-            "Poison Sting",
-            "Peck",
-            "Bite"
-          ],
-          "ability": "Regenerator"
+            "Venoshock",
+            "Acid Spray",
+            "Bite",
+            "Toxic Spikes"
+          ]
         },
         {
           "species": "Stunky",
-          "level": 16,
-          "moves": [
-            "Scratch",
-            "Poison Gas",
-            "Bite",
-            "Feint"
-          ],
+          "level": 17,
+          "ability": "Neutralizing Gas",
           "item": "Oran Berry",
-          "ability": "Neutralizing Gas"
+          "moves": [
+            "Bite",
+            "Fury Swipes",
+            "Feint",
+            "Poison Gas"
+          ]
         }
       ],
       "note": "Foreshadows Toxic Spikes & Acid Spray"
@@ -467,7 +472,7 @@
       "pokemon": [
         {
           "species": "Venipede",
-          "level": 15,
+          "level": 16,
           "moves": [
             "Venoshock",
             "Poison Fang",
@@ -478,18 +483,18 @@
         },
         {
           "species": "Koffing",
-          "level": 15,
+          "level": 17,
           "moves": [
             "Venoshock",
             "Incinerate",
             "Clear Smog",
-            "Assurance"
+            "Toxic Spikes"
           ],
           "ability": "Levitate"
         },
         {
           "species": "Shroodle",
-          "level": 16,
+          "level": 17,
           "moves": [
             "Venoshock",
             "Poison Fang",
@@ -515,48 +520,49 @@
         {
           "species": "Glimmet",
           "level": 16,
+          "ability": "Toxic Debris",
+          "item": "Oran Berry",
           "moves": [
             "Acid Spray",
-            "Rock Throw",
+            "Rock Tomb",
             "Venoshock",
             "Rock Polish"
-          ],
-          "ability": "Toxic Debris"
+          ]
         },
         {
-          "species": "Toxel",
+          "species": "Qwilfish",
           "level": 16,
+          "ability": "Intimidate",
+          "item": "Black Sludge",
           "moves": [
-            "Acid",
-            "Nuzzle",
-            "Growl",
-            "Tearful Look"
-          ],
-          "item": "Eviolite",
-          "ability": "Punk Rock"
+            "Flip Turn",
+            "Barb Barrage",
+            "Toxic Spikes",
+            "Haze"
+          ]
         },
         {
           "species": "Salandit",
           "level": 17,
+          "ability": "Corrosion",
           "moves": [
             "Venoshock",
-            "Flame Charge",
+            "Ember",
             "Toxic",
-            "Taunt"
-          ],
-          "ability": "Corrosion"
+            "Knock Off"
+          ]
         },
         {
           "species": "Whirlipede",
-          "level": 18,
-          "moves": [
-            "Venoshock",
-            "Bug Bite",
-            "Toxic Spikes",
-            "Protect"
-          ],
+          "level": 19,
+          "ability": "Speed Boost",
           "item": "Sitrus Berry",
-          "ability": "Speed Boost"
+          "moves": [
+            "Poison Fang",
+            "Bug Bite",
+            "Rollout",
+            "Protect"
+          ]
         }
       ],
       "note": "Split 1 Normal (4 mons): Toxic Debris Glimmet -> Speed Boost Whirlipede Ace"
@@ -599,7 +605,7 @@
           "species": "Sneasel",
           "level": 17,
           "moves": [
-            "Venoshock",
+            "Aerial Ace",
             "Brick Break",
             "Quick Attack",
             "Taunt"
@@ -613,7 +619,7 @@
           "level": 17,
           "moves": [
             "Venoshock",
-            "Flame Charge",
+            "Ember",
             "Toxic",
             "Taunt"
           ],
@@ -624,9 +630,9 @@
           "species": "Whirlipede",
           "level": 18,
           "moves": [
-            "Venoshock",
-            "Bug Bite",
             "Poison Fang",
+            "Bug Bite",
+            "Rollout",
             "Protect"
           ],
           "item": "Eviolite",
@@ -647,18 +653,19 @@
       "pokemon": [
         {
           "species": "Scraggy",
-          "level": 19,
+          "level": 20,
           "moves": [
             "Brick Break",
             "Payback",
             "Headbutt",
-            "Leer"
+            "Rock Tomb"
           ],
-          "ability": "Intimidate"
+          "ability": "Intimidate",
+          "item": "Eviolite"
         },
         {
           "species": "Yamper",
-          "level": 19,
+          "level": 20,
           "moves": [
             "Spark",
             "Bite",
@@ -669,7 +676,7 @@
         },
         {
           "species": "Pignite",
-          "level": 20,
+          "level": 21,
           "moves": [
             "Flame Charge",
             "Bulldoze",
@@ -694,18 +701,19 @@
       "pokemon": [
         {
           "species": "Scraggy",
-          "level": 19,
+          "level": 20,
           "moves": [
             "Brick Break",
             "Payback",
             "Headbutt",
-            "Leer"
+            "Rock Tomb"
           ],
-          "ability": "Intimidate"
+          "ability": "Intimidate",
+          "item": "Eviolite"
         },
         {
           "species": "Yamper",
-          "level": 19,
+          "level": 20,
           "moves": [
             "Spark",
             "Bite",
@@ -716,7 +724,7 @@
         },
         {
           "species": "Dewott",
-          "level": 20,
+          "level": 21,
           "moves": [
             "Razor Shell",
             "Revenge",
@@ -741,18 +749,19 @@
       "pokemon": [
         {
           "species": "Scraggy",
-          "level": 19,
+          "level": 20,
           "moves": [
             "Brick Break",
             "Payback",
             "Headbutt",
-            "Leer"
+            "Rock Tomb"
           ],
-          "ability": "Intimidate"
+          "ability": "Intimidate",
+          "item": "Eviolite"
         },
         {
           "species": "Yamper",
-          "level": 19,
+          "level": 20,
           "moves": [
             "Spark",
             "Bite",
@@ -763,7 +772,7 @@
         },
         {
           "species": "Servine",
-          "level": 20,
+          "level": 21,
           "moves": [
             "Leaf Tornado",
             "DragonBreath",
@@ -788,7 +797,7 @@
       "pokemon": [
         {
           "species": "Tarountula",
-          "level": 20,
+          "level": 21,
           "ability": "Insomnia",
           "moves": [
             "Sticky Web",
@@ -799,12 +808,12 @@
         },
         {
           "species": "Swadloon",
-          "level": 21,
+          "level": 22,
           "moves": [
             "Struggle Bug",
             "Razor Leaf",
             "Protect",
-            "String Shot"
+            "Pounce"
           ],
           "item": "Oran Berry",
           "ability": "Sharpness"
@@ -824,18 +833,18 @@
       "pokemon": [
         {
           "species": "Kricketune",
-          "level": 20,
+          "level": 21,
           "moves": [
-            "Bug Bite",
+            "Fury Cutter",
             "Struggle Bug",
-            "Aerial Ace",
-            "Fury Cutter"
+            "Pounce",
+            "Aerial Ace"
           ],
           "ability": "Technician"
         },
         {
           "species": "Dwebble",
-          "level": 21,
+          "level": 22,
           "moves": [
             "Rock Tomb",
             "Bug Bite",
@@ -860,7 +869,7 @@
       "pokemon": [
         {
           "species": "Scyther",
-          "level": 20,
+          "level": 21,
           "ability": "Sharpness",
           "moves": [
             "Quick Attack",
@@ -871,7 +880,7 @@
         },
         {
           "species": "Dottler",
-          "level": 21,
+          "level": 22,
           "moves": [
             "Struggle Bug",
             "Psybeam",
@@ -903,7 +912,8 @@
             "Draining Kiss",
             "Struggle Bug",
             "Stun Spore"
-          ]
+          ],
+          "item": "SilverPowder"
         },
         {
           "species": "Dwebble",
@@ -925,19 +935,19 @@
           "moves": [
             "Bullet Punch",
             "Pounce",
-            "Aerial Ace",
+            "U-turn",
             "Dual Wingbeat"
           ]
         },
         {
           "species": "Leavanny",
-          "level": 24,
+          "level": 25,
           "ability": "Sharpness",
           "item": "Sitrus Berry",
           "moves": [
-            "Trailblaze",
             "Razor Leaf",
-            "Lunge",
+            "X-Scissor",
+            "Shadow Claw",
             "Swords Dance"
           ]
         }
@@ -962,7 +972,7 @@
           "moves": [
             "Sticky Web",
             "Draining Kiss",
-            "Silver Wind",
+            "Struggle Bug",
             "Calm Mind"
           ]
         },
@@ -981,7 +991,7 @@
         {
           "species": "Vivillon",
           "level": 23,
-          "ability": "Compound Eyes",
+          "ability": "Compoundeyes",
           "item": "Sitrus Berry",
           "moves": [
             "Sleep Powder",
@@ -999,7 +1009,7 @@
             "Bullet Punch",
             "Pounce",
             "Dual Wingbeat",
-            "Aerial Ace"
+            "U-turn"
           ]
         },
         {
@@ -1008,7 +1018,7 @@
           "ability": "Sharpness",
           "item": "Life Orb",
           "moves": [
-            "Trailblaze",
+            "Razor Leaf",
             "X-Scissor",
             "Shadow Claw",
             "Swords Dance"
@@ -1090,7 +1100,7 @@
       "pokemon": [
         {
           "species": "Elekid",
-          "level": 26,
+          "level": 27,
           "moves": [
             "Volt Switch",
             "Low Kick",
@@ -1101,10 +1111,10 @@
         },
         {
           "species": "Voltorb",
-          "level": 27,
+          "level": 28,
           "moves": [
             "Volt Switch",
-            "Mirror Shot",
+            "Elec. Terrain",
             "Electro Ball",
             "Taunt"
           ],
@@ -1125,19 +1135,19 @@
       "default_ivs": 160,
       "pokemon": [
         {
-          "species": "Flaaffy",
-          "level": 26,
+          "species": "Helioptile",
+          "level": 27,
+          "ability": "Dry Skin",
           "moves": [
             "Volt Switch",
-            "Power Gem",
-            "Thunder Wave",
-            "Cotton Guard"
-          ],
-          "ability": "Mold Breaker"
+            "Parabolic Charge",
+            "Grass Knot",
+            "Quick Attack"
+          ]
         },
         {
           "species": "Kilowattrel",
-          "level": 27,
+          "level": 28,
           "moves": [
             "Volt Switch",
             "Air Slash",
@@ -1162,19 +1172,19 @@
       "pokemon": [
         {
           "species": "Flaaffy",
-          "level": 26,
+          "level": 27,
           "moves": [
-            "Discharge",
+            "Volt Switch",
             "Reflect",
             "Light Screen",
-            "Signal Beam"
+            "Elec. Terrain"
           ],
           "item": "Light Clay",
           "ability": "Mold Breaker"
         },
         {
           "species": "Furfrou",
-          "level": 27,
+          "level": 28,
           "moves": [
             "Headbutt",
             "Bite",
@@ -1218,7 +1228,8 @@
             "Air Slash",
             "Encore",
             "Roost"
-          ]
+          ],
+          "item": "Charti Berry"
         },
         {
           "species": "Raichu",
@@ -1229,7 +1240,8 @@
             "Surf",
             "Grass Knot",
             "Nasty Plot"
-          ]
+          ],
+          "item": "Shuca Berry"
         },
         {
           "species": "Eelektross",
@@ -1238,14 +1250,14 @@
           "item": "Eelektrossite",
           "moves": [
             "Discharge",
+            "Scald",
             "Acid Spray",
-            "Crunch",
             "Volt Switch"
           ]
         },
         {
           "species": "Zebstrika",
-          "level": 30,
+          "level": 31,
           "ability": "Motor Drive",
           "item": "Magnet",
           "moves": [
@@ -1322,9 +1334,9 @@
           "ability": "Levitate",
           "item": "Eelektrossite",
           "moves": [
-            "Thunderbolt",
+            "Rising Voltage",
+            "Scald",
             "Flamethrower",
-            "Giga Drain",
             "Volt Switch"
           ]
         },
@@ -1355,25 +1367,25 @@
       "pokemon": [
         {
           "species": "Graveler",
-          "level": 30,
+          "level": 32,
           "moves": [
-            "Sandstorm",
+            "Stealth Rock",
             "Rock Slide",
             "Bulldoze",
-            "Stealth Rock"
+            "Explosion"
           ],
           "ability": "Sturdy"
         },
         {
-          "species": "Sandslash",
-          "level": 31,
+          "species": "Krokorok",
+          "level": 33,
+          "ability": "Intimidate",
           "moves": [
             "Earthquake",
+            "Crunch",
             "Rock Slide",
-            "X-Scissor",
-            "Swords Dance"
-          ],
-          "ability": "Sand Rush"
+            "Taunt"
+          ]
         }
       ],
       "note": "Foreshadows Sandstorm + Sand Rush"
@@ -1389,38 +1401,38 @@
       "default_ivs": 170,
       "pokemon": [
         {
-          "species": "Machoke",
-          "level": 30,
+          "species": "Baltoy",
+          "level": 32,
+          "ability": "Levitate",
+          "item": "Smooth Rock",
           "moves": [
-            "Low Sweep",
+            "Sandstorm",
+            "Earth Power",
+            "Psybeam",
+            "Reflect"
+          ]
+        },
+        {
+          "species": "Drilbur",
+          "level": 32,
+          "ability": "Sand Rush",
+          "moves": [
+            "Earthquake",
             "Rock Slide",
-            "Knock Off",
-            "Bulk Up"
-          ],
-          "ability": "No Guard"
+            "Rapid Spin",
+            "Swords Dance"
+          ]
         },
         {
           "species": "Marowak",
-          "level": 30,
+          "level": 33,
+          "ability": "Battle Armor",
           "moves": [
             "Bonemerang",
             "Shadow Bone",
             "Rock Slide",
             "Brick Break"
-          ],
-          "ability": "Battle Armor"
-        },
-        {
-          "species": "Baltoy",
-          "level": 31,
-          "moves": [
-            "Earth Power",
-            "Psybeam",
-            "Reflect",
-            "Sandstorm"
-          ],
-          "item": "Smooth Rock",
-          "ability": "Levitate"
+          ]
         }
       ],
       "note": "Foreshadows Ground coverage & Sandstorm duration"
@@ -1436,26 +1448,26 @@
       "default_ivs": 170,
       "pokemon": [
         {
-          "species": "Donphan",
-          "level": 30,
+          "species": "Hippopotas",
+          "level": 32,
+          "ability": "Sand Stream",
           "moves": [
             "Stealth Rock",
             "Bulldoze",
-            "Ice Shard",
-            "Knock Off"
-          ],
-          "ability": "Sturdy"
+            "Slack Off",
+            "Yawn"
+          ]
         },
         {
           "species": "Krokorok",
-          "level": 31,
+          "level": 33,
+          "ability": "Intimidate",
           "moves": [
             "Crunch",
             "Bulldoze",
             "Rock Tomb",
             "Taunt"
-          ],
-          "ability": "Intimidate"
+          ]
         }
       ],
       "note": "Foreshadows Intimidate + Ground speed control"
@@ -1471,27 +1483,27 @@
       "default_ivs": 170,
       "pokemon": [
         {
-          "species": "Golett",
-          "level": 30,
+          "species": "Donphan",
+          "level": 32,
+          "ability": "Sturdy",
           "moves": [
-            "Shadow Punch",
-            "Stomping Tantrum",
-            "DynamicPunch",
-            "Rock Polish"
-          ],
-          "ability": "Iron Fist"
+            "Rapid Spin",
+            "Earthquake",
+            "Ice Shard",
+            "Knock Off"
+          ]
         },
         {
-          "species": "Donphan",
-          "level": 31,
-          "moves": [
-            "Earthquake",
-            "Rock Slide",
-            "Ice Shard",
-            "Rapid Spin"
-          ],
+          "species": "Gastrodon",
+          "level": 33,
+          "ability": "Storm Drain",
           "item": "Sitrus Berry",
-          "ability": "Sturdy"
+          "moves": [
+            "Earth Power",
+            "Scald",
+            "Ice Beam",
+            "Recover"
+          ]
         }
       ],
       "note": "Foreshadows bulky Ground rapid-spin wall"
@@ -1519,23 +1531,24 @@
           "ability": "Sand Stream"
         },
         {
-          "species": "Krokorok",
+          "species": "Sandslash",
           "level": 33,
+          "ability": "Sand Rush",
+          "item": "Soft Sand",
           "moves": [
-            "Crunch",
-            "Bulldoze",
+            "Earthquake",
             "Rock Slide",
-            "Taunt"
-          ],
-          "ability": "Intimidate"
+            "X-Scissor",
+            "Rapid Spin"
+          ]
         },
         {
           "species": "Seismitoad",
           "level": 34,
           "moves": [
-            "Scald",
-            "Earth Power",
-            "Sludge Bomb",
+            "Liquidation",
+            "Bulldoze",
+            "Drain Punch",
             "Protect"
           ],
           "item": "Rindo Berry",
@@ -1544,17 +1557,18 @@
         {
           "species": "Gliscor",
           "level": 34,
+          "ability": "Tough Claws",
+          "item": "Yache Berry",
           "moves": [
-            "Acrobatics",
             "Earthquake",
-            "Swords Dance",
+            "Knock Off",
+            "U-turn",
             "Roost"
-          ],
-          "ability": "Poison Heal"
+          ]
         },
         {
           "species": "Excadrill",
-          "level": 35,
+          "level": 36,
           "moves": [
             "Earthquake",
             "Iron Head",
@@ -1605,9 +1619,9 @@
           "species": "Seismitoad",
           "level": 34,
           "moves": [
-            "Scald",
-            "Earth Power",
-            "Sludge Bomb",
+            "Liquidation",
+            "Earthquake",
+            "Poison Jab",
             "Knock Off"
           ],
           "item": "Rindo Berry",
@@ -1626,15 +1640,15 @@
           "ability": "Poison Heal"
         },
         {
-          "species": "Donphan",
+          "species": "Golem",
           "level": 34,
           "ability": "Sturdy",
-          "item": "Rocky Helmet",
+          "item": "Passho Berry",
           "moves": [
-            "StompingTantrum",
-            "Knock Off",
+            "Rock Polish",
+            "Earthquake",
             "Rock Slide",
-            "Stealth Rock"
+            "Sucker Punch"
           ]
         },
         {
@@ -1811,7 +1825,7 @@
       "pokemon": [
         {
           "species": "Staraptor",
-          "level": 37,
+          "level": 38,
           "moves": [
             "Brave Bird",
             "Close Combat",
@@ -1822,10 +1836,10 @@
         },
         {
           "species": "Noctowl",
-          "level": 38,
+          "level": 39,
           "moves": [
+            "Calm Mind",
             "Air Slash",
-            "Psychic",
             "Moonblast",
             "Roost"
           ],
@@ -1846,7 +1860,7 @@
       "pokemon": [
         {
           "species": "Togekiss",
-          "level": 37,
+          "level": 38,
           "moves": [
             "Tailwind",
             "Air Slash",
@@ -1858,7 +1872,7 @@
         },
         {
           "species": "Sigilyph",
-          "level": 38,
+          "level": 39,
           "moves": [
             "Air Slash",
             "Psychic",
@@ -1882,23 +1896,23 @@
       "pokemon": [
         {
           "species": "Pidgeot",
-          "level": 37,
+          "level": 38,
           "moves": [
             "Tailwind",
             "Hurricane",
             "Heat Wave",
             "U-turn"
           ],
-          "ability": "No Guard"
+          "ability": "Gale Wings"
         },
         {
           "species": "Unfezant",
-          "level": 38,
+          "level": 39,
           "moves": [
             "Brave Bird",
             "Return",
             "U-turn",
-            "Tailwind"
+            "Quick Attack"
           ],
           "ability": "Gale Wings"
         }
@@ -1917,18 +1931,18 @@
       "pokemon": [
         {
           "species": "Mantine",
-          "level": 37,
+          "level": 38,
           "moves": [
+            "Roost",
             "Scald",
             "Air Slash",
-            "Ice Beam",
-            "Roost"
+            "Ice Beam"
           ],
           "ability": "Water Absorb"
         },
         {
           "species": "Gyarados",
-          "level": 38,
+          "level": 39,
           "moves": [
             "Waterfall",
             "Bounce",
@@ -1952,18 +1966,18 @@
       "pokemon": [
         {
           "species": "Aerodactyl",
-          "level": 37,
+          "level": 38,
           "moves": [
+            "Stealth Rock",
             "Rock Slide",
             "Dual Wingbeat",
-            "Earthquake",
-            "Taunt"
+            "Earthquake"
           ],
-          "ability": "Tough Claws"
+          "ability": "Moxie"
         },
         {
           "species": "Archeops",
-          "level": 38,
+          "level": 39,
           "moves": [
             "Acrobatics",
             "Rock Slide",
@@ -1990,8 +2004,8 @@
           "level": 39,
           "moves": [
             "Stealth Rock",
+            "Tailwind",
             "Brave Bird",
-            "Iron Defense",
             "Roost"
           ],
           "item": "Rocky Helmet",
@@ -2006,7 +2020,8 @@
             "Brave Bird",
             "U-turn"
           ],
-          "ability": "Gale Wings"
+          "ability": "Gale Wings",
+          "item": "Sharp Beak"
         },
         {
           "species": "Kilowattrel",
@@ -2017,7 +2032,8 @@
             "Thunderbolt",
             "Roost"
           ],
-          "ability": "Competitive"
+          "ability": "Competitive",
+          "item": "Magnet"
         },
         {
           "species": "Altaria",
@@ -2033,7 +2049,7 @@
         },
         {
           "species": "Swanna",
-          "level": 41,
+          "level": 42,
           "moves": [
             "Hurricane",
             "Hydro Pump",
@@ -2232,7 +2248,7 @@
           "moves": [
             "Giga Drain",
             "Focus Blast",
-            "Grass Knot",
+            "Rock Slide",
             "Acrobatics"
           ],
           "item": "Sitrus Berry",
@@ -2413,9 +2429,9 @@
           "species": "Flapple",
           "level": 45,
           "moves": [
+            "Dragon Dance",
             "Grav Apple",
             "Dragon Rush",
-            "Sucker Punch",
             "U-turn"
           ],
           "ability": "Tough Claws"
@@ -2482,16 +2498,16 @@
           "ability": "Sap Sipper"
         },
         {
-          "species": "Druddigon",
+          "species": "Dragalge",
           "level": 46,
+          "ability": "Adaptability",
+          "item": "Black Sludge",
           "moves": [
-            "Outrage",
-            "Earthquake",
-            "Iron Head",
-            "Gunk Shot"
-          ],
-          "item": "Assault Vest",
-          "ability": "Rough Skin"
+            "Sludge Bomb",
+            "Dragon Pulse",
+            "Focus Blast",
+            "Flip Turn"
+          ]
         }
       ],
       "note": "Foreshadows bulky Dragon recovery & anti-Fairy"
@@ -2531,16 +2547,16 @@
           "ability": "Clear Body"
         },
         {
-          "species": "Druddigon",
+          "species": "Turtonator",
           "level": 46,
+          "ability": "Shell Armor",
+          "item": "White Herb",
           "moves": [
-            "Dragon Claw",
-            "Superpower",
-            "Fire Punch",
-            "Stealth Rock"
-          ],
-          "item": "Sitrus Berry",
-          "ability": "Rough Skin"
+            "Shell Smash",
+            "Flamethrower",
+            "Dragon Pulse",
+            "Flash Cannon"
+          ]
         }
       ],
       "note": "Foreshadows fast Dragon pivots",
@@ -2560,10 +2576,10 @@
           "species": "Cyclizar",
           "level": 45,
           "moves": [
+            "Shift Gear",
             "Dragon Claw",
             "Rapid Spin",
-            "U-turn",
-            "Knock Off"
+            "U-turn"
           ],
           "item": "Heavy-Duty Boots",
           "ability": "Regenerator"
@@ -2581,16 +2597,16 @@
           "ability": "Light Metal"
         },
         {
-          "species": "Druddigon",
+          "species": "Tyrantrum",
           "level": 46,
+          "ability": "Rock Head",
+          "item": "Sitrus Berry",
           "moves": [
+            "Head Smash",
             "Dragon Claw",
-            "Iron Head",
             "Earthquake",
-            "Sucker Punch"
-          ],
-          "item": "Life Orb",
-          "ability": "Rough Skin"
+            "Dragon Dance"
+          ]
         }
       ],
       "note": "Foreshadows Steel/Dragon anti-Fairy coverage"
@@ -2624,9 +2640,10 @@
             "Earthquake",
             "Scale Shot",
             "U-turn",
-            "Stone Edge"
+            "Dragon Dance"
           ],
-          "ability": "Tinted Lens"
+          "ability": "Tinted Lens",
+          "item": "Soft Sand"
         },
         {
           "species": "Goodra",
@@ -2637,7 +2654,8 @@
             "Sludge Bomb",
             "Flamethrower"
           ],
-          "ability": "Sap Sipper"
+          "ability": "Sap Sipper",
+          "item": "Leftovers"
         },
         {
           "species": "Drampa",
@@ -2653,7 +2671,7 @@
         },
         {
           "species": "Haxorus",
-          "level": 47,
+          "level": 48,
           "moves": [
             "Scale Shot",
             "Iron Head",
@@ -2693,7 +2711,7 @@
           "level": 45,
           "moves": [
             "Earthquake",
-            "Outrage",
+            "Scale Shot",
             "U-turn",
             "Stone Edge"
           ],
@@ -2892,7 +2910,7 @@
             "Acrobatics",
             "U-turn"
           ],
-          "item": "Focus Sash",
+          "item": "White Herb",
           "ability": "Unburden"
         },
         {
@@ -2925,8 +2943,8 @@
           "moves": [
             "Triple Axel",
             "Knock Off",
-            "Ice Spinner",
-            "Night Slash"
+            "Ice Shard",
+            "Low Kick"
           ],
           "item": "Expert Belt",
           "ability": "Technician"
@@ -2945,20 +2963,20 @@
       "default_ivs": 220,
       "pokemon": [
         {
-          "species": "Pelipper",
-          "level": 47,
-          "moves": [
-            "Scald",
-            "Hurricane",
-            "U-turn",
-            "Roost"
-          ],
+          "species": "Lumineon",
+          "level": 49,
+          "ability": "Storm Drain",
           "item": "Damp Rock",
-          "ability": "Drizzle"
+          "moves": [
+            "Rain Dance",
+            "Surf",
+            "Ice Beam",
+            "U-turn"
+          ]
         },
         {
           "species": "Swanna",
-          "level": 47,
+          "level": 49,
           "moves": [
             "Surf",
             "Hurricane",
@@ -2969,10 +2987,10 @@
         },
         {
           "species": "Cramorant",
-          "level": 48,
+          "level": 50,
           "moves": [
             "Surf",
-            "Hurricane",
+            "Air Slash",
             "Ice Beam",
             "Roost"
           ],
@@ -2994,19 +3012,19 @@
       "pokemon": [
         {
           "species": "Toxapex",
-          "level": 47,
+          "level": 49,
           "moves": [
+            "Toxic Spikes",
             "Scald",
             "Toxic",
-            "Recover",
-            "Baneful Bunker"
+            "Recover"
           ],
           "item": "Black Sludge",
           "ability": "Regenerator"
         },
         {
           "species": "Clawitzer",
-          "level": 48,
+          "level": 50,
           "moves": [
             "Water Pulse",
             "Dark Pulse",
@@ -3031,7 +3049,7 @@
       "pokemon": [
         {
           "species": "Grapploct",
-          "level": 47,
+          "level": 49,
           "moves": [
             "Drain Punch",
             "Liquidation",
@@ -3042,16 +3060,16 @@
           "ability": "Iron Fist"
         },
         {
-          "species": "Octillery",
-          "level": 48,
-          "moves": [
-            "Hydro Pump",
-            "Ice Beam",
-            "Flamethrower",
-            "Energy Ball"
-          ],
+          "species": "Floatzel",
+          "level": 50,
+          "ability": "Swift Swim",
           "item": "Expert Belt",
-          "ability": "Sniper"
+          "moves": [
+            "Rain Dance",
+            "Liquidation",
+            "Ice Fang",
+            "Flip Turn"
+          ]
         }
       ],
       "note": "Foreshadows anti-Grass coverage"
@@ -3068,19 +3086,19 @@
       "pokemon": [
         {
           "species": "Lapras",
-          "level": 47,
+          "level": 49,
           "moves": [
-            "Surf",
-            "Dragon Pulse",
             "Freeze-Dry",
-            "Thunderbolt"
+            "Surf",
+            "Thunderbolt",
+            "Ice Shard"
           ],
           "item": "Leftovers",
           "ability": "Water Absorb"
         },
         {
           "species": "Milotic",
-          "level": 48,
+          "level": 50,
           "moves": [
             "Scald",
             "Moonblast",
@@ -3124,7 +3142,8 @@
             "Poison Jab",
             "Flip Turn"
           ],
-          "ability": "Swift Swim"
+          "ability": "Swift Swim",
+          "item": "Mystic Water"
         },
         {
           "species": "Carracosta",
@@ -3139,16 +3158,16 @@
           "ability": "Sturdy"
         },
         {
-          "species": "Wailord",
+          "species": "Ludicolo",
           "level": 51,
+          "ability": "Swift Swim",
           "moves": [
-            "Water Spout",
+            "Weather Ball",
+            "Giga Drain",
             "Ice Beam",
-            "Heavy Slam",
-            "Protect"
+            "Rain Dance"
           ],
-          "item": null,
-          "ability": "Multiscale"
+          "item": null
         },
         {
           "species": "Starmie",
@@ -3156,15 +3175,15 @@
           "ability": "Natural Cure",
           "item": "Starminite",
           "moves": [
-            "Surf",
-            "Psychic",
-            "Ice Beam",
+            "Liquidation",
+            "Psycho Cut",
+            "Ice Spinner",
             "Recover"
           ]
         },
         {
           "species": "Jellicent",
-          "level": 52,
+          "level": 53,
           "moves": [
             "Water Spout",
             "Shadow Ball",
@@ -3175,7 +3194,7 @@
           "ability": "Water Absorb"
         }
       ],
-      "note": "Split 7 Normal (6 mons): Drizzle Pelipper + Swift Swim Barraskewda + Rain Thunder Starmie -> Jellicent Ace"
+      "note": "Split 7 Normal (6 mons): Drizzle Pelipper + Swift Swim Barraskewda + Rain Huge Power Mega Starmie -> Jellicent Ace"
     },
     {
       "id": 771,
@@ -3241,10 +3260,10 @@
           "ability": "Analytic",
           "item": "Starminite",
           "moves": [
-            "Hydro Pump",
-            "Psychic",
-            "Thunder",
-            "Ice Beam"
+            "Liquidation",
+            "Psycho Cut",
+            "Ice Spinner",
+            "Flip Turn"
           ]
         },
         {
@@ -3514,7 +3533,7 @@
             "Will-O-Wisp"
           ],
           "item": "Banettite",
-          "ability": "Prankster"
+          "ability": "Tough Claws"
         }
       ],
       "note": "Shadow Triad Frigate 3"
@@ -3592,7 +3611,7 @@
         },
         {
           "species": "Klinklang",
-          "level": 57,
+          "level": 58,
           "moves": [
             "Shift Gear",
             "Gear Grind",
@@ -3603,7 +3622,78 @@
           "ability": "Clear Body"
         }
       ],
-      "note": "Colress Plasma Frigate: Rotom-Wash + Mega Metagross + Shift Gear Klinklang Ace"
+      "note": "Colress Plasma Frigate: Rotom-Wash + Mega Metagross + Shift Gear Klinklang Ace",
+      "challenge": {
+        "party_id": 931,
+        "title": "Electric Terrain Surge & Mega Metagross",
+        "plan": "Magnezone opens Electric Terrain with Air Balloon, Rotom-Wash holds Leftovers, Beheeyem adds Assault Vest bulk, and Klinklang adds Magnet Rise under a clean Challenge cap.",
+        "responses": [
+          "Ground-type immunity to block Volt Switch and Rising Voltage",
+          "Terrain override or hazard removal to neutralize Sticky Web"
+        ],
+        "sets": [
+          {
+            "moves": [
+              "Elec. Terrain",
+              "Volt Switch",
+              "Flash Cannon",
+              "Body Press"
+            ],
+            "item": "Air Balloon",
+            "level": 54
+          },
+          {
+            "moves": [
+              "Bug Buzz",
+              "Rising Voltage",
+              "Energy Ball",
+              "Sticky Web"
+            ],
+            "item": "Heavy-Duty Boots",
+            "level": 54
+          },
+          {
+            "moves": [
+              "Volt Switch",
+              "Hydro Pump",
+              "Will-O-Wisp",
+              "Thunderbolt"
+            ],
+            "item": "Leftovers",
+            "level": 54
+          },
+          {
+            "moves": [
+              "Psychic",
+              "Rising Voltage",
+              "Energy Ball",
+              "Signal Beam"
+            ],
+            "item": "Assault Vest",
+            "level": 55
+          },
+          {
+            "moves": [
+              "Meteor Mash",
+              "Earthquake",
+              "Ice Punch",
+              "Bullet Punch"
+            ],
+            "item": "Metagrossite",
+            "level": 55
+          },
+          {
+            "moves": [
+              "Shift Gear",
+              "Gear Grind",
+              "Wild Charge",
+              "Magnet Rise"
+            ],
+            "item": "Life Orb",
+            "level": 57
+          }
+        ]
+      }
     },
     {
       "id": 345,
@@ -3632,9 +3722,9 @@
           "level": 55,
           "moves": [
             "Stealth Rock",
-            "Scald",
-            "Earth Power",
-            "Sludge Bomb"
+            "Liquidation",
+            "Earthquake",
+            "Poison Jab"
           ],
           "item": "Rindo Berry",
           "ability": "Water Absorb"
@@ -3677,7 +3767,7 @@
         },
         {
           "species": "Hydreigon",
-          "level": 57,
+          "level": 58,
           "moves": [
             "Draco Meteor",
             "Dark Pulse",
@@ -3688,7 +3778,78 @@
           "ability": "Levitate"
         }
       ],
-      "note": "Ghetsis Giant Chasm Climax: Iconic Unova anti-hero squad + Life Orb Hydreigon Ace"
+      "note": "Ghetsis Giant Chasm Climax: Iconic Unova anti-hero squad + Life Orb Hydreigon Ace",
+      "challenge": {
+        "party_id": 932,
+        "title": "Hazard-Backed Mixed Wallbreakers",
+        "plan": "Cofagrigus adds Colbur Berry + Shadow Ball, Seismitoad upgrades to Leftovers + Toxic, Toxicroak adds Swords Dance, and Hydreigon upgrades to Earth Power + Fire Blast.",
+        "responses": [
+          "Fairy-type tank to wall Hydreigon and Malamar",
+          "Status absorber or Magic Bounce to deny Will-O-Wisp and Stealth Rock"
+        ],
+        "sets": [
+          {
+            "moves": [
+              "Will-O-Wisp",
+              "Hex",
+              "Shadow Ball",
+              "Body Press"
+            ],
+            "item": "Colbur Berry",
+            "level": 54
+          },
+          {
+            "moves": [
+              "Stealth Rock",
+              "Liquidation",
+              "Earthquake",
+              "Toxic"
+            ],
+            "item": "Leftovers",
+            "level": 54
+          },
+          {
+            "moves": [
+              "Drain Punch",
+              "Gunk Shot",
+              "Sucker Punch",
+              "Swords Dance"
+            ],
+            "item": "Focus Sash",
+            "level": 54
+          },
+          {
+            "moves": [
+              "Volt Switch",
+              "Scald",
+              "Flamethrower",
+              "Giga Drain"
+            ],
+            "item": "Assault Vest",
+            "level": 55
+          },
+          {
+            "moves": [
+              "Superpower",
+              "Knock Off",
+              "Psycho Cut",
+              "Rock Slide"
+            ],
+            "item": "Malamarite",
+            "level": 55
+          },
+          {
+            "moves": [
+              "Draco Meteor",
+              "Dark Pulse",
+              "Fire Blast",
+              "Earth Power"
+            ],
+            "item": "Life Orb",
+            "level": 57
+          }
+        ]
+      }
     },
     {
       "id": 684,
@@ -3803,11 +3964,11 @@
           "moves": [
             "Leaf Storm",
             "Focus Blast",
-            "Grass Knot",
+            "Rock Slide",
             "Nasty Plot"
           ],
           "item": "Focus Sash",
-          "ability": "Tough Claws"
+          "ability": "Sap Sipper"
         },
         {
           "species": "Bouffalant",
@@ -3976,7 +4137,8 @@
             "Drain Punch",
             "Rock Slide"
           ],
-          "ability": "No Guard"
+          "ability": "No Guard",
+          "item": "Soft Sand"
         },
         {
           "species": "Drifblim",
@@ -3987,7 +4149,8 @@
             "Will-O-Wisp",
             "Calm Mind"
           ],
-          "ability": "Aftermath"
+          "ability": "Unburden",
+          "item": "Sitrus Berry"
         },
         {
           "species": "Gengar",
@@ -3998,12 +4161,12 @@
             "Focus Blast",
             "Dazzling Gleam"
           ],
-          "item": null,
+          "item": "Expert Belt",
           "ability": "Levitate"
         },
         {
           "species": "Chandelure",
-          "level": 60,
+          "level": 61,
           "moves": [
             "Fire Blast",
             "Shadow Ball",
@@ -4132,7 +4295,8 @@
             "Stone Edge",
             "Stealth Rock"
           ],
-          "ability": "Intimidate"
+          "ability": "Intimidate",
+          "item": "Soft Sand"
         },
         {
           "species": "Scrafty",
@@ -4160,7 +4324,7 @@
         },
         {
           "species": "Absol",
-          "level": 60,
+          "level": 61,
           "moves": [
             "Night Slash",
             "Play Rough",
@@ -4289,7 +4453,8 @@
             "Poison Jab",
             "Knock Off"
           ],
-          "ability": "Sturdy"
+          "ability": "Sturdy",
+          "item": "Black Belt"
         },
         {
           "species": "Mienshao",
@@ -4300,7 +4465,8 @@
             "Knock Off",
             "Fake Out"
           ],
-          "ability": "Regenerator"
+          "ability": "Regenerator",
+          "item": "Expert Belt"
         },
         {
           "species": "Lucario",
@@ -4312,11 +4478,11 @@
             "Vacuum Wave"
           ],
           "item": "Lucarionite",
-          "ability": "Adaptability"
+          "ability": "Inner Focus"
         },
         {
           "species": "Conkeldurr",
-          "level": 60,
+          "level": 61,
           "moves": [
             "Drain Punch",
             "Mach Punch",
@@ -4397,7 +4563,7 @@
             "Nasty Plot"
           ],
           "item": "Lucarionite",
-          "ability": "Adaptability"
+          "ability": "Inner Focus"
         },
         {
           "species": "Conkeldurr",
@@ -4445,7 +4611,8 @@
             "Heat Wave",
             "Roost"
           ],
-          "ability": "Magic Guard"
+          "ability": "Magic Guard",
+          "item": "Sitrus Berry"
         },
         {
           "species": "Reuniclus",
@@ -4468,11 +4635,12 @@
             "Ice Punch",
             "Bullet Punch"
           ],
-          "ability": "Clear Body"
+          "ability": "Clear Body",
+          "item": "Metal Coat"
         },
         {
           "species": "Gardevoir",
-          "level": 60,
+          "level": 61,
           "moves": [
             "Hyper Voice",
             "Psyshock",
@@ -4528,7 +4696,7 @@
             "Calm Mind",
             "Recover"
           ],
-          "item": "Life Orb",
+          "item": "Leftovers",
           "ability": "Magic Guard"
         },
         {
@@ -4536,7 +4704,7 @@
           "level": 59,
           "moves": [
             "Psychic Noise",
-            "Dark Pulse",
+            "Shadow Ball",
             "Thunderbolt",
             "Nasty Plot"
           ],
@@ -4550,7 +4718,7 @@
             "Meteor Mash",
             "Earthquake",
             "ThunderPunch",
-            "Bullet Punch"
+            "Ice Punch"
           ],
           "item": "Assault Vest",
           "ability": "Clear Body"
@@ -4589,7 +4757,8 @@
             "Flamethrower",
             "Flash Cannon"
           ],
-          "ability": "Levitate"
+          "ability": "Levitate",
+          "item": "Expert Belt"
         },
         {
           "species": "Druddigon",
@@ -4600,7 +4769,8 @@
             "Dragon Tail",
             "Fire Punch",
             "Gunk Shot"
-          ]
+          ],
+          "item": null
         },
         {
           "species": "Goodra",
@@ -4640,7 +4810,7 @@
         },
         {
           "species": "Haxorus",
-          "level": 62,
+          "level": 63,
           "moves": [
             "Scale Shot",
             "Iron Head",
@@ -4757,7 +4927,7 @@
             "Tail Whip",
             "Double Kick"
           ],
-          "ability": "Sheer Force"
+          "ability": "Poison Point"
         },
         {
           "species": "Nidoran M",
@@ -4768,7 +4938,7 @@
             "Focus Energy",
             "Double Kick"
           ],
-          "ability": "Sheer Force"
+          "ability": "Poison Point"
         },
         {
           "species": "Volbeat",
@@ -4873,7 +5043,7 @@
           "moves": [
             "Wing Attack",
             "Quick Attack",
-            "Aerial Ace",
+            "U-turn",
             "Endeavor"
           ],
           "ability": "Intimidate"
@@ -4882,10 +5052,10 @@
           "species": "Sandile",
           "level": 24,
           "moves": [
-            "Assurance",
-            "Bulldoze",
             "Bite",
-            "Sand Tomb"
+            "Bulldoze",
+            "Rock Tomb",
+            "Taunt"
           ],
           "ability": "Intimidate"
         },
@@ -5094,8 +5264,8 @@
           "species": "Chansey",
           "level": 23,
           "moves": [
-            "Pound",
-            "DoubleSlap",
+            "Seismic Toss",
+            "Dazzling Gleam",
             "Softboiled",
             "Refresh"
           ],
@@ -5343,7 +5513,8 @@
             "Flash Cannon",
             "Body Press"
           ],
-          "ability": "Purifying Salt"
+          "ability": "Purifying Salt",
+          "item": null
         },
         {
           "species": "Dragapult",
@@ -5354,7 +5525,8 @@
             "Flamethrower",
             "U-turn"
           ],
-          "ability": "Clear Body"
+          "ability": "Clear Body",
+          "item": null
         },
         {
           "species": "Spectrier",
@@ -5387,7 +5559,7 @@
             "Fire Blast",
             "Shadow Ball",
             "Energy Ball",
-            "Trick Room"
+            "Calm Mind"
           ],
           "item": "Spell Tag",
           "ability": "Infiltrator"
@@ -5511,7 +5683,8 @@
             "Bullet Punch",
             "Stone Edge"
           ],
-          "ability": "No Guard"
+          "ability": "No Guard",
+          "item": null
         },
         {
           "species": "Mienshao",
@@ -5522,7 +5695,8 @@
             "Knock Off",
             "Fake Out"
           ],
-          "ability": "Regenerator"
+          "ability": "Regenerator",
+          "item": null
         },
         {
           "species": "Urshifu",
@@ -5546,7 +5720,7 @@
             "Vacuum Wave"
           ],
           "item": "Lucarionite",
-          "ability": "Adaptability"
+          "ability": "Inner Focus"
         },
         {
           "species": "Conkeldurr",
@@ -5631,7 +5805,7 @@
             "Nasty Plot"
           ],
           "item": "Lucarionite",
-          "ability": "Adaptability"
+          "ability": "Inner Focus"
         },
         {
           "species": "Conkeldurr",
@@ -5667,7 +5841,7 @@
             "Encore",
             "Parting Shot"
           ],
-          "item": "Focus Sash",
+          "item": "Eject Button",
           "ability": "Prankster"
         },
         {
@@ -5679,7 +5853,8 @@
             "Knock Off",
             "Earthquake"
           ],
-          "ability": "Sand Stream"
+          "ability": "Sand Stream",
+          "item": null
         },
         {
           "species": "Houndoom",
@@ -5690,7 +5865,8 @@
             "Sludge Bomb",
             "Nasty Plot"
           ],
-          "ability": "Flash Fire"
+          "ability": "Flash Fire",
+          "item": null
         },
         {
           "species": "Kingambit",
@@ -5774,7 +5950,7 @@
             "Ice Shard",
             "Swords Dance"
           ],
-          "item": "Focus Sash",
+          "item": "Heavy-Duty Boots",
           "ability": "Technician"
         },
         {
@@ -5843,11 +6019,12 @@
           "level": 64,
           "moves": [
             "Psychic",
-            "Dark Pulse",
+            "Shadow Ball",
             "Thunderbolt",
             "Calm Mind"
           ],
-          "ability": "Competitive"
+          "ability": "Competitive",
+          "item": null
         },
         {
           "species": "Gallade",
@@ -5858,7 +6035,8 @@
             "Leaf Blade",
             "Night Slash"
           ],
-          "ability": "Sharpness"
+          "ability": "Sharpness",
+          "item": null
         },
         {
           "species": "Reuniclus",
@@ -5950,7 +6128,7 @@
           "level": 65,
           "moves": [
             "Psychic Noise",
-            "Dark Pulse",
+            "Shadow Ball",
             "Thunderbolt",
             "Nasty Plot"
           ],
@@ -5964,7 +6142,7 @@
             "Psychic Fangs",
             "Meteor Mash",
             "Body Press",
-            "Bullet Punch"
+            "Earthquake"
           ],
           "item": "Assault Vest",
           "ability": "Clear Body"
@@ -6015,7 +6193,8 @@
             "Will-O-Wisp",
             "U-turn",
             "Sucker Punch"
-          ]
+          ],
+          "item": null
         },
         {
           "species": "Archaludon",
@@ -6100,14 +6279,14 @@
             "Close Combat",
             "Scale Shot",
             "Clangorous Soul",
-            "Body Press"
+            "Iron Head"
           ]
         },
         {
           "species": "Archaludon",
           "level": 65,
           "ability": "Stamina",
-          "item": "Leftovers",
+          "item": "Assault Vest",
           "moves": [
             "Flash Cannon",
             "Dragon Pulse",
@@ -6160,7 +6339,7 @@
       "name": "Ace Trainer Summer",
       "mode": "Normal",
       "split": 6,
-      "role": "Route Foreshadowing (Rain)",
+      "role": "specialist_route",
       "default_ivs": 180,
       "battle_format": "Single",
       "pokemon": [
@@ -6207,7 +6386,7 @@
       "name": "Black Belt Wesley",
       "mode": "Normal",
       "split": 6,
-      "role": "Route Fighting Showcase",
+      "role": "specialist_route",
       "default_ivs": 180,
       "battle_format": "Single",
       "pokemon": [
@@ -6254,7 +6433,7 @@
       "name": "Ace Trainer Angi",
       "mode": "Normal",
       "split": 6,
-      "role": "Route Redux Showcase (Fairy/Grass & Scrappy)",
+      "role": "specialist_route",
       "default_ivs": 180,
       "battle_format": "Single",
       "pokemon": [
@@ -6273,7 +6452,7 @@
         {
           "species": "Lopunny",
           "level": 42,
-          "ability": "Scrappy",
+          "ability": "Technician",
           "item": "",
           "moves": [
             "Close Combat",
@@ -6301,7 +6480,7 @@
       "name": "Black Belt Jeriel",
       "mode": "Normal",
       "split": 6,
-      "role": "Route Fighting Striker",
+      "role": "specialist_route",
       "default_ivs": 180,
       "battle_format": "Single",
       "pokemon": [
@@ -6348,13 +6527,13 @@
       "name": "Team Plasma Grunt (Frigate)",
       "mode": "Normal",
       "split": 7,
-      "role": "Plasma Frigate Elite Grunt",
+      "role": "elite_route",
       "default_ivs": 180,
       "battle_format": "Single",
       "pokemon": [
         {
           "species": "Bombirdier",
-          "level": 45,
+          "level": 47,
           "ability": "Rocky Payload",
           "item": "",
           "moves": [
@@ -6366,7 +6545,7 @@
         },
         {
           "species": "Toxtricity",
-          "level": 45,
+          "level": 47,
           "ability": "Punk Rock",
           "item": "",
           "moves": [
@@ -6378,7 +6557,7 @@
         },
         {
           "species": "Weezing",
-          "level": 46,
+          "level": 48,
           "ability": "Levitate",
           "item": "Black Sludge",
           "moves": [
@@ -6395,7 +6574,7 @@
       "name": "Black Belt Kenneth",
       "mode": "Normal",
       "split": 7,
-      "role": "Route Crustacean Trio",
+      "role": "specialist_route",
       "default_ivs": 180,
       "battle_format": "Single",
       "pokemon": [
@@ -6442,7 +6621,7 @@
       "name": "Pokemon Ranger Johan",
       "mode": "Normal",
       "split": 7,
-      "role": "Route Steel Showcase",
+      "role": "specialist_route",
       "default_ivs": 180,
       "battle_format": "Single",
       "pokemon": [
@@ -6461,7 +6640,7 @@
         {
           "species": "Steelix",
           "level": 46,
-          "ability": "Sheer Force",
+          "ability": "Sturdy",
           "item": "",
           "moves": [
             "Iron Head",
@@ -6489,7 +6668,7 @@
       "name": "Pokemon Ranger Mikiko",
       "mode": "Normal",
       "split": 7,
-      "role": "Route Ground/Dragon Preview",
+      "role": "specialist_route",
       "default_ivs": 180,
       "battle_format": "Single",
       "pokemon": [
@@ -6536,7 +6715,7 @@
       "name": "Ace Trainer Jeanne",
       "mode": "Normal",
       "split": 7,
-      "role": "Marlon Foreshadowing (Rain)",
+      "role": "specialist_route",
       "default_ivs": 190,
       "battle_format": "Single",
       "pokemon": [
@@ -6583,7 +6762,7 @@
       "name": "Ace Trainer Doyle",
       "mode": "Normal",
       "split": 7,
-      "role": "Route Water/Bug Synergy",
+      "role": "specialist_route",
       "default_ivs": 190,
       "battle_format": "Single",
       "pokemon": [
@@ -6630,7 +6809,7 @@
       "name": "Ace Trainer Enzio",
       "mode": "Normal",
       "split": 7,
-      "role": "Route Water Breaker Squad",
+      "role": "elite_route",
       "default_ivs": 190,
       "battle_format": "Single",
       "pokemon": [
@@ -6677,7 +6856,7 @@
       "name": "Ace Trainer Lucca",
       "mode": "Normal",
       "split": 8,
-      "role": "Victory Road Champions Gauntlet",
+      "role": "elite_route",
       "default_ivs": 200,
       "battle_format": "Single",
       "pokemon": [
@@ -6734,7 +6913,7 @@
     {
       "id": 870,
       "name": "Iono",
-      "role": "Cameo Boss",
+      "role": "cameo_boss",
       "region": "Unova",
       "split": 9,
       "mode": "Normal",
@@ -6762,7 +6941,7 @@
             "Hurricane",
             "Thunderbolt",
             "Volt Switch",
-            "Air Slash"
+            "U-turn"
           ]
         },
         {
@@ -6810,7 +6989,7 @@
             "ParabolicCharge",
             "Muddy Water",
             "Slack Off",
-            "Chilling Water"
+            "Acid Spray"
           ]
         }
       ],

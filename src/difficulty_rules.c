@@ -5,10 +5,13 @@
 //          & Collection Options Flags Override
 //   - Easy Mode (0):      Level caps OFF; Shift/Set choice (defaults to Set via
 //                         Config_Init ARM9 patch); battle items ON.
-//   - Normal Mode (1):    Full-game Edge EXP level caps ON (Unova -> Johto -> Red);
-//                         Forced Set battle style; no Battle Bag items in Trainer battles.
-//   - Challenge Mode (2): Full-game Edge EXP level caps ON (+1..+4 native zone offsets
-//                         in Redux); Forced Set; no Battle Bag items in Trainer battles.
+//   - Normal Mode (1):    Full-game Edge EXP level caps ON (Unova -> Johto -> Red;
+//                         major boss Aces sit +1 above the cap); Forced Set;
+//                         no Battle Bag items in Trainer battles.
+//   - Challenge Mode (2): Shares the exact same Edge EXP level cap table as Normal
+//                         so B2W2's native +1..+4 zone bonus levels stay active
+//                         above the player's cap (+1..+4 on boss Aces); Forced Set;
+//                         no Battle Bag items in Trainer battles.
 //   - TR3D Overrides:     a/0/9/2[1329] 3-difficulty Nature/IV/EV/Shiny overrides +
 //                         dynamic nonlinear Act II Johto Gym scaling & Black Tower clamp.
 // ============================================================================
@@ -56,25 +59,24 @@ uint32_t c_hook_get_difficulty_level_cap(void) {
     uint32_t diff = bb2_get_difficulty_mode();
     if (diff == 0u) return 0u; // Easy Mode: level caps OFF
     uint32_t is_redux = bb2_is_redux_layer();
-    uint32_t chal_rx = (diff == 2u && is_redux) ? 1u : 0u;
     void* sd = B2_SAVEDATA_GLOBAL_PTR;
     void* ev = sd ? B2_SaveData_GetEventWork(sd) : (void*)0;
     // Flag 0x0960 = Unova Hall of Fame (Post-Unova Champion); keeps Level Caps ON through Johto & Mt. Silver!
     if (ev && B2_EventWork_CheckFlag(ev, 0x0960u)) {
         // Flag 0x0AFA = Mt. Silver Red defeated -> Lv 100 post-final-boss cap
         if (B2_EventWork_CheckFlag(ev, 0x0AFAu)) return 100u;
-        // Flag 0x352B = Johto Hall of Fame (scr_1693, checked by Mt. Silver gate scr_1695) -> Red cap (Normal 95, Challenge +4 = 99)
-        if (B2_EventWork_CheckFlag(ev, 0x352Bu)) return 95u + (chal_rx ? 4u : 0u);
+        // Flag 0x352B = Johto Hall of Fame (scr_1693, checked by Mt. Silver gate scr_1695) -> Red cap 95 (shared Normal & Challenge)
+        if (B2_EventWork_CheckFlag(ev, 0x352Bu)) return 95u;
         uint32_t jb = count_johto_badges(ev);
-        // Challenge Mode adds B2W2's native +4 Johto zone offset (70..84, VR 91, Lance 94) so cap matches boss ace!
+        // Normal & Challenge share the exact same player cap (66..80, VR 87, Lance 90) so Challenge +4 enemy bonus levels stay above the cap!
         if (is_redux) {
             uint32_t jcap = (uint32_t)kJohtoReduxCaps[jb];
-            // Work 0x5182 >= 1 = Johto Victory Road Silver #3 (tr_1260, Lv 85-87) defeated -> Indigo Plateau cap 90!
+            // Work 0x5182 >= 1 = Johto Victory Road Silver #3 (tr_1260, Ace Lv 88) defeated -> Indigo Plateau cap 90!
             if (jb >= 8u) {
                 uint16_t* vr_done = B2_EventWork_GetWorkPtr(ev, 0x5182u);
                 if (!vr_done || *vr_done == 0u) jcap = 87u;
             }
-            return jcap + (chal_rx ? 4u : 0u);
+            return jcap;
         }
         return (jb < 8u) ? (76u + (jb << 1)) : 95u;
     }
@@ -85,13 +87,12 @@ uint32_t c_hook_get_difficulty_level_cap(void) {
         static const uint8_t kUnovaRedux[8] = { 13u, 18u, 24u, 30u, 35u, 41u, 47u, 52u };
         for (uint32_t i = 0u; i < 8u; ++i) {
             if (cap == (uint32_t)kUnovaBase[i]) {
-                // Challenge Mode adds B2W2's native Unova zone offset (+1/+1/+2/+2/+3/+3/+4/+4 = 1 + (i >> 1))
-                return (uint32_t)kUnovaRedux[i] + (chal_rx ? (1u + (i >> 1)) : 0u);
+                // Normal & Challenge share kUnovaRedux[i] so Challenge +1..+4 native zone offsets sit above the player's cap!
+                return (uint32_t)kUnovaRedux[i];
             }
         }
-        // Flag 0x0375 = Ghetsis defeated: Lv 57 (Challenge 61) for Colress/Ghetsis -> Lv 62 (Challenge 66) for E4/Iris
-        uint32_t late = (cap == 74u && ev && !B2_EventWork_CheckFlag(ev, 0x0375u)) ? 57u : 62u;
-        return late + (chal_rx ? 4u : 0u);
+        // Flag 0x0375 = Ghetsis defeated: Lv 57 for Colress/Ghetsis -> Lv 62 for E4/Iris (shared Normal & Challenge)
+        return (cap == 74u && ev && !B2_EventWork_CheckFlag(ev, 0x0375u)) ? 57u : 62u;
     }
     return cap ? cap : 74u;
 }
@@ -184,44 +185,65 @@ void c_hook_trainer_party_difficulty(uint32_t trainerId, void* pokeParty, uint32
     B2_ArcSys_ReadDataOffset(slots, 0x5Cu, 1329u, 16u + (trainerId * 3u + diff) * 96u, 96u);
 
     uint32_t source = slots[14] | ((uint32_t)slots[15] << 8);
-    B2_AL4_TrainerParty_Orig(diff == 2u && source >= 871u && source <= 930u
+    B2_AL4_TrainerParty_Orig(diff == 2u && source >= 871u && source <= 999u
                              ? source : trainerId, pokeParty, heapId);
 
-    // 3. Dynamic Level Scaling for Nonlinear Johto Act II Gyms, Route 44 Elites & Silver #2
+    // 3. Dynamic Level Scaling for ALL Nonlinear Johto Act II Gyms, Routes, Dungeons, Rocket HQ, Lyra & Silver #2
     int32_t j_lv_delta = 0;
-    if (trainerId >= 1023u && trainerId <= 1244u) {
-        uint32_t rel = trainerId - 1023u;
-        static const uint8_t kAct2Gyms[7][3] = {
-            {   0u,   4u, 78u }, // 1023..1027 Route 44 Elites (Lois, Phil, Cybil, Allen)
-            {  61u,  63u, 72u }, // 1084..1086 Violet Gym (Falkner + 2)
-            {  81u,  85u, 74u }, // 1104..1108 Azalea Gym (Bugsy + 4 incl. Twins tr_1107)
-            { 114u, 118u, 78u }, // 1137..1141 Goldenrod Gym (Whitney + 4)
-            { 125u, 130u, 76u }, // 1148..1153 Mahogany Gym (Pryce + 5)
-            { 185u, 190u, 80u }, // 1208..1213 Blackthorn Gym (Clair + 5)
-            { 221u, 221u, 80u }, // 1244       Silver #2 (Goldenrod Underground)
+    if (trainerId >= 1002u && trainerId <= 1266u) {
+        // Columns: { lo_tid, hi_tid, base_cap } for every Chapter 12 (Act II, 3..7 Johto Badges) trainer.
+        // Excludes Act I (0..2 badges: Chuck/Jasmine/Morty/Olivine/Cianwood/Ecruteak/Silver #1/Lyra #1)
+        // and Act III (8+ badges: Route 26/27/Dragon's Den 1187..1201, Lysandre 1235..1236, E4/Lance, VR/Mt. Silver).
+        // Shifting every slot by kJohtoReduxCaps[eff_jb] - base_cap preserves each Gym Leader's +1 Ace bonus in any order.
+        static const uint16_t kAct2Gyms[18][3] = {
+            { 1002u, 1010u, 72u }, // Routes 32/34/35/36 Act II early trainers (excl. Act I Route 37 tr_1011/1013/1014/1074)
+            { 1016u, 1016u, 74u }, // Route 46 Act II trainer
+            { 1018u, 1021u, 74u }, // Route 42/43 & Lake of Rage trainers
+            { 1023u, 1027u, 78u }, // Route 44 Elites (Lois, Phil, Edgar, Cybil, Allen)
+            { 1075u, 1081u, 72u }, // Sprout Tower (Sages + Elder Li; excl. Act I Route 37 tr_1074)
+            { 1084u, 1103u, 72u }, // Violet Gym (Falkner + 2) + Route 32 / Union Cave / Route 33
+            { 1104u, 1108u, 74u }, // Azalea Gym (Bugsy + 4 incl. Twins tr_1107)
+            { 1109u, 1112u, 72u }, // Slowpoke Well Team Flare & Admin Mable (excl. tr_1113 Act I Lyra)
+            { 1114u, 1117u, 72u }, // Slowpoke Well Team Rocket
+            { 1118u, 1136u, 74u }, // Route 34 / 35 / National Park / Route 36
+            { 1137u, 1141u, 78u }, // Goldenrod Gym (Whitney + 4)
+            { 1142u, 1147u, 74u }, // Goldenrod Tunnel & Team Flare Admin Bryony
+            { 1148u, 1185u, 76u }, // Mahogany Gym (Pryce + 5) + Routes 42/43/44/45 + Mahogany Rocket HQ + Xerosic/Calem/Aliana
+            { 1205u, 1234u, 80u }, // Lake of Rage Rocket HQ / Proton + Blackthorn Gym (Clair + 5) + Radio Tower Grunts/Bryony
+            { 1240u, 1241u, 76u }, // Route 46 Camper Ted & Picnicker Erin
+            { 1244u, 1251u, 80u }, // Silver #2, Underground Grunts & Blackthorn Lyra (excl. Act III Bell Tower tr_1252/1253)
+            { 1256u, 1259u, 76u }, // Mt. Mortar & Black Belt Kiyo
+            { 1263u, 1266u, 76u }, // Route 47 / 48 coastal trainers
         };
-        uint32_t base_ace = 0u;
-        for (uint32_t g = 0u; g < 7u; ++g) {
-            if (rel >= kAct2Gyms[g][0] && rel <= kAct2Gyms[g][1]) {
-                base_ace = kAct2Gyms[g][2];
+        uint32_t base_cap = 0u;
+        for (uint32_t g = 0u; g < 18u; ++g) {
+            if (trainerId >= kAct2Gyms[g][0] && trainerId <= kAct2Gyms[g][1]) {
+                base_cap = kAct2Gyms[g][2];
                 break;
             }
         }
-        if (base_ace != 0u) {
+        if (base_cap != 0u) {
             void* sd = B2_SAVEDATA_GLOBAL_PTR;
             void* ev = sd ? B2_SaveData_GetEventWork(sd) : (void*)0;
             if (ev && B2_EventWork_CheckFlag(ev, 0x0960u)) {
                 uint32_t jb = count_johto_badges(ev);
-                if (jb >= 3u && jb <= 7u) {
-                    j_lv_delta = (int32_t)kJohtoReduxCaps[jb] - (int32_t)base_ace;
+                if (jb >= 3u) {
+                    // Clamp jb >= 8 to 7 (Cap 80) so skipped Act II trainers never snap back to delta=0 post-8th-badge.
+                    uint32_t eff_jb = (jb > 7u) ? 7u : jb;
+                    j_lv_delta = (int32_t)kJohtoReduxCaps[eff_jb] - (int32_t)base_cap;
                 }
             }
         }
     }
 
     // 3b. Dynamic Cap Clamp for Unova Postgame Black Tower / White Treehollow Boss Trainers (tr_183..202, 504..505)
+    // Preserve Challenge Mode's native +4 zone bonus above the shared cap (up to Lv 100).
     uint32_t bt_cap = ((trainerId - 183u) <= 19u || (trainerId - 504u) <= 1u)
         ? c_hook_get_difficulty_level_cap() : 0u;
+    if (bt_cap != 0u && diff == 2u) {
+        bt_cap += 4u;
+        if (bt_cap > 100u) bt_cap = 100u;
+    }
 
     uint32_t n = B2_PokeParty_GetPkmCount(pokeParty);
     for (uint32_t k = 0u; k < n; k++) {

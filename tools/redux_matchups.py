@@ -120,18 +120,47 @@ def check_matchups(ms, party, lut, personal, moves, megas, *, league_sets=None):
 
     tid = ms['trainer_ids']['Normal']
 
+    def stats(p):
+        sid = lut.species_id(p['species'])
+        mega = evolution(p)
+        idx = get_personal_entry_idx(personal, sid, mega['form'] if mega else p.get('form', 0))
+        raw = personal.files[idx]
+        return raw[0], raw[1], raw[2], raw[4], raw[5], raw[3]  # hp, atk, def, spa, spd, spe
+
     def invalid_attack(sol, move, target, minimum):
         user = types(sol)
-        kind, category = attack(move)
+        mid = lut.move_id(move)
+        raw_mv = moves.files[mid]
+        kind, category, bp = TYPES[raw_mv[0]], raw_mv[2], raw_mv[3]
         foe = target['species']
         mega = evolution(target)
         ability = lut.ability_names[mega['ability_id']] if mega else target.get('ability')
-        obstacle = blocked_by(kind, lut.move_id(move), sol.get('ability'), ability, target.get('item'))
+        obstacle = blocked_by(kind, mid, sol.get('ability'), ability, target.get('item'))
         if obstacle:
             return (f'{tid} {obstacle} blocks {move} against {foe}')
-        if (not category or multiplier(kind, types(target)) < minimum
+        eff = multiplier(kind, types(target))
+        if (not category or eff < minimum
                 or (move == 'Synchronoise' and not user & types(target))):
             return (f'{tid} ineffective recommendation {move} against {foe}')
+        # Real damage sanity check: reject fixed-BP recommendations that tickle (< 20% of equal-level foe HP)
+        if bp > 1 and move not in (
+            'Fake Out', 'Rapid Spin', 'Clear Smog', 'U-turn', 'Volt Switch', 'Flip Turn', 'Icy Wind',
+            'Rock Tomb', 'Bulldoze', 'Struggle Bug', 'Nuzzle', 'Flame Charge', 'Trailblaze', 'Power-Up Punch',
+            'Acid Spray', 'Triple Axel', 'Population Bomb', 'Seismic Toss', 'Night Shade', 'Super Fang', 'Body Press',
+        ):
+            _, u_atk, _, u_spa, _, _ = stats(sol)
+            t_hp, _, t_def, _, t_spd, _ = stats(target)
+            lv = max(10, int(target.get('level', 50)))
+            atk_st = ((2 * (u_atk if category == 1 else u_spa) + 15) * lv) // 100 + 5
+            def_st = max(1, ((2 * (t_def if category == 1 else t_spd) + 15) * lv) // 100 + 5)
+            hp_st = max(1, ((2 * t_hp + 15) * lv) // 100 + lv + 10)
+            stab = 1.5 if kind in user else 1.0
+            hits = 2 if move in ('Dual Wingbeat', 'Bonemerang', 'Dragon Darts', 'Double Hit', 'Gear Grind', 'Tachyon Cutter', 'Twin Beam') else (
+                3 if move in ('Rock Blast', 'Bullet Seed', 'Icicle Spear', 'Pin Missile', 'Bone Rush', 'Scale Shot', 'Tail Slap', 'Arm Thrust', 'Water Shuriken', 'Surging Strikes') else 1
+            )
+            est_dmg = (((2 * lv // 5 + 2) * bp * atk_st // def_st) // 50 + 2) * stab * eff * hits
+            if est_dmg < hp_st * 0.20:
+                return (f"{tid} {sol['species']} {move} deals too little damage ({est_dmg:.0f}/{hp_st}) against {foe}")
         for counter in target['moves']:
             element, damaging = attack(counter)
             if damaging and multiplier(element, user) >= 4:
@@ -259,11 +288,13 @@ def check_battle_facts(tid, party, text, mega_abilities):
     # A guaranteed knockout needs a damage proof. A type advantage is insufficient.
     if re.search(r'\bOHKO|one.hit (?:KO|knockout)|KO .{1,30} before Sticky Web', text, re.I):
         raise ValueError(f'tr_{tid} unsupported knockout claim')
-    if tid in (766, 844, 1260):
-        holder = {766: 'Ribombee', 844: 'Ariados', 1260: 'Weavile'}[tid]
+    if tid in (766, 844):
+        holder = {766: 'Ribombee', 844: 'Ariados'}[tid]
         require(holder, item='Focus Sash')
         if not re.search(holder + r'[^.]{0,40}Focus Sash', text):
             raise ValueError(f'tr_{tid} missing Focus Sash warning for {holder}')
+    if tid == 1260:
+        require('Weavile', item='Heavy-Duty Boots')
     if tid == 844:
         require('Ariados', moves=['Sticky Web'])
         require('Masquerain', 'Intimidate')

@@ -10,6 +10,7 @@ typedef struct {
 } Mon;
 static Mon fixture_mons[6];
 static int foes, allies, reserves, mode, turn, disabled, fixture_room, decision;
+static unsigned fixture_terrain;
 static unsigned layer[9];
 static unsigned expand(unsigned code, uint8_t* out) {
     if ((code >> 8) == 4) { out[0] = 3; return allies; }
@@ -49,6 +50,7 @@ static unsigned stat(Mon* m, unsigned i) {
 #define B2_CalculateSpeed(sf,m,f) ((int)M(m)->speed)
 #define B2_OutOfRange(sf,a,b,m) fixture_mons[a].blocked
 #define B2_ServerEvent_GetWeather(sf) 0
+#define B2_AL4_GetTerrain() fixture_terrain
 #define B2_GetSideFromMonID(id) ((id)&1)
 #define B2_CheckSideCondition(sf,s,i) layer[i]
 #define B2_GetSideConditionCount(sf,s,i) layer[i]
@@ -77,6 +79,7 @@ static void reset(void) {
         fixture_mons[i]=(Mon){.id=i,.hp=100,.max=100,.stage=6,.speed=100,.move=33,.pp=5,.damage=40,.inactive=i>=4};
     for (int i=0; i<9; ++i) layer[i]=0;
     foes=1; allies=0; turn=1; reserves=1; mode=BAI_DIFF_CHALLENGE; disabled=fixture_room=0;
+    fixture_terrain=0;
 }
 
 static int danger(unsigned move) {
@@ -195,4 +198,21 @@ int main(void) {
     fixture_mons[0].speed=160; assert(score(366)>0); fixture_room=1; assert(score(366)<0);
     fixture_mons[1].last=182; assert(score(182)<0);
     for (int i=0; i<50; ++i) { assert(score(435)<0); assert(!danger(349)); }
+    /* 25% heals (Life Dew 791 / Jungle Healing 816), Strength Sap (668), and Psychic Terrain priority block */
+    reset();
+    fixture_mons[1].hp=40; fixture_mons[0].damage=70; fixture_mons[0].speed=80;
+    assert(score(105) > 0);  /* 50% Recover: 40+50=90 > 70 -> survives */
+    assert(score(791) < 0);  /* 25% Life Dew: 40+25=65 <= 70 -> faints */
+    fixture_mons[1].hp=100; fixture_mons[1].status=1;
+    assert(score(816) > 0);  /* Jungle Healing cures status even at full HP */
+    fixture_mons[1].status=0;
+    assert(score(816) < 0);
+    assert(score(668) == 0); /* Strength Sap at full HP still drops target Atk */
+    fixture_mons[0].stage=0;
+    assert(score(668) < 0);  /* Strength Sap fails at -6 Atk */
+    reset();
+    fixture_mons[0].move=420; fixture_mons[0].damage=120; /* Priority Ice Shard OHKO */
+    assert(danger(349));
+    fixture_terrain=4; /* Psychic Terrain blocks priority on grounded user */
+    assert(!danger(349));
 }

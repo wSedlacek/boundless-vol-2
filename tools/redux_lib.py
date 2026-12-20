@@ -41,21 +41,56 @@ BANNED_MOVES = {
     'double team', 'minimize', 'acupressure', 'sheer cold', 'fissure', 'horn drill', 'guillotine',
 }
 
-# Redux Unova badge level caps (synced with src/difficulty_rules.c kUnovaRedux)
+# Redux Unova badge level caps (synced with src/difficulty_rules.c kUnovaRedux; shared Normal & Challenge)
 UNOVA_BADGE_CAPS = [13, 18, 24, 30, 35, 41, 47, 52, 62]
+
+# Major capped bosses whose Ace sits +1 level above the player's shared Edge EXP level cap.
+# Dedicated Challenge-only Unova IDs (tr_764..776) keep stored Ace == Cap so B2W2's native
+# +1..+4 zone offsets lift Challenge Aces to +1..+4 above the shared cap without oppressive +5 stacking.
+CAPPED_BOSS_ACE_BONUS_TIDS = frozenset({
+    # Unova Gyms 1-8 (Normal; Challenge tr_764..771 get +1..+4 natively above shared cap)
+    156,  # Cheren (Cap 13 -> Normal Ace 14 / Challenge 14)
+    157,  # Roxie  (Cap 18 -> Normal Ace 19 / Challenge 19)
+    154,  # Burgh  (Cap 24 -> Normal Ace 25 / Challenge 26)
+    153,  # Elesa  (Cap 30 -> Normal Ace 31 / Challenge 32)
+    158,  # Clay   (Cap 35 -> Normal Ace 36 / Challenge 38)
+    155,  # Skyla  (Cap 41 -> Normal Ace 42 / Challenge 44)
+    159,  # Drayden(Cap 47 -> Normal Ace 48 / Challenge 51)
+    160,  # Marlon (Cap 52 -> Normal Ace 53 / Challenge 56)
+    # Unova Climax & League R1 (Normal; Challenge tr_772..776 & tr_931..932 get +4 natively)
+    344, 345,              # Colress Frigate & Ghetsis (Cap 57 -> Normal Ace 58 / Challenge 61)
+    38, 40, 39, 41,        # Unova E4 R1 (Normal Ace 61 / Challenge 64)
+    341,                   # Champion Iris R1 (Cap 62 -> Normal Ace 63 / Challenge 66)
+    # Johto Gyms 9-16 (shared IDs; Challenge TR3D redirects tr_933..940 get +4 natively)
+    1059, 1061, 1070, 1086, 1108, 1153, 1141, 1213,
+    # Johto Victory Road, Radio Tower Climax, Indigo Plateau & Mt. Silver Red
+    1235, 1236,              # Lysandre & Yveltal (Cap 80 -> Normal Ace 81 / Challenge 84)
+    1260,                    # Silver #3 (Cap 87 -> Normal Ace 88 / Challenge 91)
+    1237, 1238, 1239, 1242,  # Johto E4 (Normal Ace 89-90 / Challenge 92-93)
+    1243,                    # Champion Lance (Cap 90 -> Normal Ace 91 / Challenge 94)
+    834,                     # Trainer Red (Cap 95 -> Normal Ace 96 / Challenge 99)
+})
 
 # Law 8p is keyed by ROM encounter table, never by a mutable display name.
 UNOVA_VICTORY_ROAD = frozenset({31, *range(71, 81)})
-JOHTO_VICTORY_ROAD = frozenset({198, 199, 200})
+JOHTO_ACT1_WILD = frozenset({147, 158, 159, 160, 168, 169, 170, 171, 172, 214, 215, 216, 217})
+JOHTO_VICTORY_ROAD = frozenset({187, 198, 199, 200, 207, 212})
 MT_SILVER = frozenset(range(137, 145))
+JOHTO_ALL_WILD = frozenset(e for e in range(137, 219) if e != 145)
 
 
 def wild_level_ceiling(eid, split, method):
-    """The Super Rod unlocks after Iris. Avoid pre-League catches above Normal Edge."""
+    """Regional wild level ceilings aligned with Unova (13->62) and Johto (66->95) caps."""
     fishing = method.endswith('rod')
     if eid in MT_SILVER:
-        return 70
-    if eid in JOHTO_VICTORY_ROAD or (eid in UNOVA_VICTORY_ROAD and fishing):
+        return 90
+    if eid in JOHTO_VICTORY_ROAD:
+        return 84
+    if eid in JOHTO_ACT1_WILD:
+        return 66
+    if eid in JOHTO_ALL_WILD:
+        return 74
+    if eid in UNOVA_VICTORY_ROAD and fishing:
         return 65
     if eid in UNOVA_VICTORY_ROAD:
         return 62
@@ -608,7 +643,19 @@ def patch_tml1_compat(
 
 MAX_LEARNSET_MOVES = 25  # ARM9 PML_PokemonCalcLevelUpMoves/LevelUp & AL[4] Move Relearner allocate 0x68 (26 * 4 B incl. 0xFFFF terminator)
 
-# Tier 0 filler moves dropped first if a learnset exceeds 25 moves (pure low-value early bloat)
+# Early attacks stay while they are still the current button. They become
+# droppable only after a stronger same-type attack is already available.
+_LEARNSET_EARLY_ATTACK_MOVES = {
+    'tackle', 'scratch', 'pound', 'peck', 'absorb', 'ember', 'watergun',
+    'vinewhip', 'gust', 'thundershock', 'powdersnow', 'confusion', 'lick',
+    'astonish', 'poisonsting', 'smog', 'acid', 'mudslap', 'mudshot', 'rockthrow',
+}
+
+# Tier 0 filler moves dropped first if a learnset exceeds 25 moves.
+# Early attacks are not filler by default: early levels matter more, and a later
+# replacement does not erase the job those moves had before it was learned.
+# Distinct combo payoffs (Rollout, Ice Ball, Spit Up) and utility moves kept by
+# Law 8z (False Swipe, Rest, Endeavor, Fury Cutter, Wring Out) stay out of Tier 0.
 _LEARNSET_FILLER_MOVES = {
     'growl', 'tailwhip', 'leer', 'splash', 'playnice', 'holdhands',
     'watersport', 'mudsport', 'foresight', 'odorsleuth', 'miracleeye', 'bide', 'flash',
@@ -617,19 +664,17 @@ _LEARNSET_FILLER_MOVES = {
     'screech', 'metalsound', 'faketears', 'tickle', 'captivate', 'sweetscent',
     'stringshot', 'cottonspore', 'spite', 'grudge', 'swagger', 'flatter', 'supersonic',
     'confuseray', 'sing', 'grasswhistle', 'attract', 'block', 'meanlook', 'spiderweb',
-    'stockpile', 'swallow', 'spitup', 'snatch', 'imprison', 'powerswap', 'guardswap',
+    'stockpile', 'swallow', 'snatch', 'imprison', 'powerswap', 'guardswap',
     'heartswap', 'psychup', 'naturalgift', 'rototiller', 'magneticflux', 'flowerguard',
     'refresh', 'luckychant', 'mist', 'bestow', 'recycle', 'disable', 'torment',
     'gastroacid', 'worryseed', 'entrainment', 'roleplay', 'skillswap',
     'gravity', 'afteryou', 'quash',
-    'rest', 'sleeptalk', 'substitute',
-    'falseswipe', 'sonicboom', 'dragonrage', 'flail', 'reversal', 'wringout', 'endeavor',
-    'furycutter', 'rollout', 'iceball', 'wrap', 'bind', 'clamp', 'constrict', 'firespin',
+    'sleeptalk', 'substitute',
+    'sonicboom', 'dragonrage',
+    'wrap', 'bind', 'clamp', 'constrict', 'firespin',
     'whirlpool', 'sandtomb', 'doubleslap', 'cometpunch', 'furyattack', 'furyswipes',
-    'spikecannon', 'barrage', 'armthrust', 'twineedle', 'pinmissile', 'tackle', 'scratch',
-    'pound', 'peck', 'absorb', 'ember', 'watergun', 'vinewhip', 'gust', 'thundershock',
-    'powdersnow', 'confusion', 'lick', 'astonish', 'poisonsting', 'smog', 'acid',
-    'mudslap', 'mudshot', 'rockthrow', 'charm', 'featherdance', 'nobleroar',
+    'spikecannon', 'barrage', 'armthrust', 'twineedle', 'pinmissile',
+    'charm', 'featherdance', 'nobleroar',
     'poisonpowder', 'safeguard',
 }
 
@@ -664,6 +709,7 @@ def patch_learnset_detailed(
     n021: ndspy.narc.NARC | None = None,
     mon_types: tuple[int, int] | None = None,
     remove_moves: list[str] | None = None,
+    mon_kit: dict | None = None,
 ) -> tuple[bytes, list[tuple[int, int]]]:
     """Merge (level, move) additions into a Gen 5 a/0/1/8 learnset, keeping sorted order,
     <= 25 moves (104 B cap), & 0xFFFF terminator. Returns (patched_bytes, trimmed_pairs).
@@ -695,42 +741,187 @@ def patch_learnset_detailed(
     trimmed: list[tuple[int, int]] = []
 
     if len(pairs) > MAX_LEARNSET_MOVES:
-        # Compute strongest BP per move type so weak redundant STABs can be dropped before tactical utility
-        max_bp_by_type: dict[int, int] = {}
+        def _move_stats(move_id: int) -> tuple[int, int, int, int]:
+            if n021 is None or not (0 <= move_id < len(n021.files)) or len(n021.files[move_id]) < 7:
+                return (-1, 0, 0, 0)
+            raw_mv = n021.files[move_id]
+            return (raw_mv[0], raw_mv[2], raw_mv[3], struct.unpack_from('<b', raw_mv, 6)[0])
+
+        def _stronger_same_type_already(lv: int, mid: int, m_type: int, bp: int) -> bool:
+            if n021 is None or m_type < 0 or bp <= 0:
+                return False
+            for olv, omid in pairs:
+                if omid == mid or olv > lv:
+                    continue
+                ot, oc, obp, _op = _move_stats(omid)
+                if oc != 0 and ot == m_type and obp >= bp + 15:
+                    return True
+            return False
+
+        def _other_stab_damage_already(lv: int, mid: int) -> bool:
+            if mon_types is None or n021 is None:
+                return False
+            for olv, omid in pairs:
+                if omid == mid or olv > lv:
+                    continue
+                ot, oc, obp, _op = _move_stats(omid)
+                if oc != 0 and obp > 0 and ot in mon_types:
+                    return True
+            return False
+
+        preview = bytearray()
+        for lv, mid in sorted(pairs):
+            preview.extend(struct.pack('<HH', mid, lv))
+        preview.extend(struct.pack('<HH', 0xFFFF, 0xFFFF))
+        redundant_mids = set()
         if n021 is not None:
-            for _, mid in pairs:
-                if 0 <= mid < len(n021.files) and len(n021.files[mid]) >= 4:
-                    mt = n021.files[mid][0]
-                    bp = n021.files[mid][3]
-                    if bp > max_bp_by_type.get(mt, 0):
-                        max_bp_by_type[mt] = bp
+            redundant_mids = {
+                lut.move_id(hit['move'])
+                for hit in find_redundant_levelup_moves(bytes(preview), n021, lut, kit=mon_kit)
+            }
+        learnset_keys = {
+            norm_key(lut.move_names[mid])
+            for _lv, mid in pairs
+            if 0 <= mid < len(lut.move_names) and lut.move_names[mid]
+        }
+        kit_for_rank = None
+        if mon_kit:
+            kit_for_rank = dict(mon_kit)
+            kit_for_rank['learnset_keys'] = set(mon_kit.get('learnset_keys') or ()) | learnset_keys
+            if kit_for_rank.get('alt_kits'):
+                kit_for_rank['alt_kits'] = [
+                    {**alt, 'learnset_keys': set(alt.get('learnset_keys') or ()) | learnset_keys}
+                    for alt in mon_kit.get('alt_kits') or []
+                ]
+
+        # Hidden-partner payoffs stay paired with their enablers only when the payoff itself survives trim.
+        kept_combo_payoffs = {
+            norm_key(lut.move_names[mid])
+            for lv, mid in pairs
+            if 0 <= mid < len(lut.move_names) and lut.move_names[mid]
+            and norm_key(lut.move_names[mid]) in ('rollout', 'iceball', 'spitup', 'swallow')
+            and (
+                mid in added_mids
+                or lv <= 15
+                or (mon_types is not None and _move_stats(mid)[0] in mon_types)
+            )
+        }
 
         def _drop_rank(item: tuple[int, int]) -> tuple[int, int, int, int]:
             lv, mid = item
+            # Later levels drop before earlier ones: early levels matter more.
+            later_first = -lv
             if mid in added_mids:
-                return (5, 1, 999, lv)
+                return (7, 1, 999, later_first)
             mname = lut.move_names[mid] if 0 <= mid < len(lut.move_names) else ''
             nk = norm_key(mname)
-            m_type = -1
-            bp = 0
-            prio = 0
-            if n021 is not None and 0 <= mid < len(n021.files) and len(n021.files[mid]) >= 7:
-                m_type = n021.files[mid][0]
-                bp = n021.files[mid][3]
-                prio = struct.unpack_from('<b', n021.files[mid], 6)[0]
+            m_type, cat, bp, prio = _move_stats(mid)
             is_stab = 1 if (mon_types is not None and m_type in mon_types) else 0
+            desc = None
+            if n021 is not None and kit_for_rank is not None and 0 <= mid < len(n021.files):
+                desc = describe_levelup_move(bytes(n021.files[mid]), mid, mname)
+                if any(
+                    ('stab',) in rl_applied['features']
+                    for rl_applied in (
+                        apply_law8z_kit(desc, scen_kit) for scen_kit in law8z_scenario_kits(kit_for_rank)
+                    )
+                ):
+                    is_stab = 1
+            replaced = _stronger_same_type_already(lv, mid, m_type, bp)
+            damaging = cat != 0 and bp > 0
+            synergy = (
+                desc is not None
+                and mid not in redundant_mids
+                and law8z_move_has_synergy_or_mega_job(desc, kit_for_rank)
+            )
+            if is_stab and damaging and nk not in _LAW8Z_OHKO_MOVES and not _other_stab_damage_already(lv, mid):
+                return (6, 1, bp, later_first)
             if nk in _LEARNSET_PROTECTED_MOVES or prio > 0:
-                return (4, is_stab, bp if bp else 100, lv)
+                return (5, is_stab, bp if bp else 100, lv)
+            if mid in redundant_mids or (lv > 15 and nk in _LEARNSET_EARLY_ATTACK_MOVES and replaced):
+                return (0, is_stab, bp, later_first)
+            # Keep active hidden-partner combos when the payoff survives; otherwise rank right beside Rollout/Ice Ball (above tier-0 filler).
+            if nk == 'defensecurl':
+                if {'rollout', 'iceball'} & kept_combo_payoffs:
+                    return (5, is_stab, 100, lv)
+                if {'rollout', 'iceball'} & learnset_keys:
+                    return (1, is_stab, 35, later_first)
+                return (0, is_stab, bp, later_first)
+            if nk in ('stockpile', 'swallow') and ({'spitup', 'swallow'} & kept_combo_payoffs):
+                return (5, is_stab, 100, lv)
             if nk in _LEARNSET_FILLER_MOVES:
-                return (0, is_stab, bp, lv)
+                return (0, is_stab, bp, later_first)
+            if nk == 'falseswipe':
+                return (1, is_stab, 40, later_first)
+            if nk in _LAW8Z_OHKO_MOVES:
+                return (1, is_stab, bp if bp else 1, later_first)
+            if (
+                nk in _LAW8Z_UNIQUE_JOBS or nk in _LAW8Z_DISTINCT_JOBS
+                or nk in _LAW8Z_RESTRICTED_FUNCTION or nk in _LAW8Z_VARIABLE_BP
+                or nk in _LAW8Z_SELF_DROP or nk in _LAW8Z_FIELD_MOVES
+            ):
+                return (5, is_stab, bp if bp else 100, lv)
+            # Early moves, strong STAB, and ability/Mega synergy jobs stay ahead of generic coverage,
+            # ordered by effective BP (1.5x STAB * 1.5x ability/Mega synergy).
+            if (lv <= 15 and mid not in redundant_mids) or synergy or (is_stab and damaging and bp >= 70):
+                eff_bp = ((bp if bp else 80) * (3 if is_stab else 2) * (3 if synergy else 2)) // 4
+                return (4, 1 if (synergy and (is_stab or lv <= 15)) else 0, eff_bp, lv)
             if bp > 0 and bp <= 60 and not is_stab:
-                return (1, 0, bp, lv)
-            if bp > 0 and bp <= 55 and is_stab and max_bp_by_type.get(m_type, 0) >= bp + 15:
+                return (1, 0, bp, later_first)
+            if bp > 0 and bp <= 55 and is_stab and replaced:
                 return (2, 1, bp, lv)
+            # Keep stronger later upgrades; drop weaker generic moves first.
             return (3, is_stab, bp, lv)
+
+        def _must_keep(item: tuple[int, int]) -> bool:
+            lv, mid = item
+            if mid in added_mids:
+                return True
+            mname = lut.move_names[mid] if 0 <= mid < len(lut.move_names) else ''
+            nk = norm_key(mname)
+            _m_type, cat, bp, prio = _move_stats(mid)
+            if nk in _LEARNSET_PROTECTED_MOVES or prio > 0:
+                return True
+            if nk == 'defensecurl':
+                return bool({'rollout', 'iceball'} & kept_combo_payoffs)
+            if nk in _LEARNSET_FILLER_MOVES or nk in _LAW8Z_OHKO_MOVES or nk == 'falseswipe':
+                return False
+            if mid in redundant_mids:
+                return False
+            if lv <= 15:
+                return True
+            if n021 is None or kit_for_rank is None or not (0 <= mid < len(n021.files)):
+                return False
+            desc = describe_levelup_move(bytes(n021.files[mid]), mid, mname)
+            if cat != 0 and bp > 0 and law8z_move_has_synergy_or_mega_job(desc, kit_for_rank):
+                return True
+            applied = [
+                apply_law8z_kit(desc, scen_kit) for scen_kit in law8z_scenario_kits(kit_for_rank)
+            ]
+            if cat != 0 and bp > 0 and any(('stab',) in row['features'] for row in applied):
+                return True
+            return False
 
         drop_order = sorted(range(len(pairs)), key=lambda idx: _drop_rank(pairs[idx]))
         to_drop = set(drop_order[: len(pairs) - MAX_LEARNSET_MOVES])
+        # If cap-trim hit a Strong Jaw, Mega, or early job, swap in a generic keep.
+        changed = True
+        while changed:
+            changed = False
+            victims = [idx for idx in to_drop if _must_keep(pairs[idx])]
+            if not victims:
+                break
+            victims.sort(key=lambda idx: _drop_rank(pairs[idx]), reverse=True)
+            donors = [
+                idx for idx in range(len(pairs))
+                if idx not in to_drop and pairs[idx][1] not in added_mids and not _must_keep(pairs[idx])
+            ]
+            if not donors:
+                break
+            donors.sort(key=lambda idx: _drop_rank(pairs[idx]))
+            to_drop.remove(victims[0])
+            to_drop.add(donors[0])
+            changed = True
         trimmed = [p for idx, p in enumerate(pairs) if idx in to_drop]
         pairs = [p for idx, p in enumerate(pairs) if idx not in to_drop]
 
@@ -750,11 +941,1461 @@ def patch_learnset(
     n021: ndspy.narc.NARC | None = None,
     mon_types: tuple[int, int] | None = None,
     remove_moves: list[str] | None = None,
+    mon_kit: dict | None = None,
 ) -> bytes:
     """Merge (level, move) additions into a Gen 5 a/0/1/8 learnset, keeping sorted order, <= 25 moves (104 B cap), & 0xFFFF terminator."""
     out, _ = patch_learnset_detailed(
-        raw, add_moves, lut, n021=n021, mon_types=mon_types, remove_moves=remove_moves
+        raw, add_moves, lut, n021=n021, mon_types=mon_types, remove_moves=remove_moves, mon_kit=mon_kit
     )
+    return out
+
+
+def dedupe_learnset_bytes(raw: bytes, lut: BB2Lookup) -> bytes:
+    """Remove duplicate move IDs from a compiled a/0/1/8 learnset (keep earliest level; Sketch exempt)
+    and compress dead Lv 76-100 endgame moves into Lv 73-75 so every move is reachable before Red."""
+    sketch_id = lut.move_id('Sketch')
+    seen: set[int] = set()
+    kept: list[tuple[int, int]] = []
+    changed = False
+    for off in range(0, len(raw) - 3, 4):
+        mid, lv = struct.unpack_from('<HH', raw, off)
+        if mid == 0xFFFF and lv == 0xFFFF:
+            break
+        if mid <= 0:
+            changed = True
+            continue
+        if mid != sketch_id and mid in seen:
+            changed = True
+            continue
+        if lv > 75:
+            lv = 73 + ((lv - 76) * 2) // 24
+            changed = True
+        seen.add(mid)
+        kept.append((lv, mid))
+    if not changed:
+        return raw
+    kept.sort(key=lambda x: (x[0], x[1]))
+    out = bytearray()
+    for lv, mid in kept[:MAX_LEARNSET_MOVES]:
+        out.extend(struct.pack('<HH', mid, lv))
+    out.extend(struct.pack('<HH', 0xFFFF, 0xFFFF))
+    return bytes(out)
+
+
+# Law 8z: compiled a/0/1/8 level-up purpose. TM/egg/tutor pools are out of scope.
+_LAW8Z_FIELD_MOVES = {
+    'cut', 'fly', 'surf', 'strength', 'rocksmash', 'waterfall', 'dive', 'rockclimb',
+}
+# Status jobs that look identical in the 36-byte table still differ by type,
+# sound/powder immunities, or named weather/terrain/protect variants.
+_LAW8Z_STATUS_CLONE_GROUPS = (
+    frozenset({'leer', 'tailwhip'}),
+    frozenset({'acidarmor', 'barrier', 'shelter'}),
+    frozenset({'protect', 'detect'}),
+    frozenset({'lockon', 'mindreader'}),
+    frozenset({'laserfocus', 'focusenergy'}),
+    frozenset({'morningsun', 'moonlight', 'synthesis'}),
+    frozenset({'harden', 'withdraw', 'defensecurl'}),
+)
+# Strict status upgrades: (weaker_key, stronger_keys) where the stronger move strictly
+# dominates the weaker move when already available (same role, better accuracy/effect/safety).
+_LAW8Z_STRICT_STATUS_UPGRADES = {
+    'sing': frozenset({'lovelykiss', 'sleeppowder', 'spore', 'darkvoid'}),
+    'grasswhistle': frozenset({'sleeppowder', 'spore', 'lovelykiss', 'darkvoid'}),
+    'rockpolish': frozenset({'autotomize'}),
+    'synthesis': frozenset({'recover', 'slackoff', 'softboiled', 'milkdrink', 'healorder'}),
+    'moonlight': frozenset({'recover', 'slackoff', 'softboiled', 'milkdrink', 'healorder'}),
+    'morningsun': frozenset({'recover', 'slackoff', 'softboiled', 'milkdrink', 'healorder'}),
+}
+# Named mechanics whose job is not "same attack, bigger number".
+_LAW8Z_DISTINCT_JOBS = {
+    'rapidspin', 'mortalspin', 'fellstinger', 'pollenpuff', 'icespinner',
+    'sparklyswirl', 'grassyglide', 'risingvoltage', 'expandingforce',
+    'mistyterrain', 'grassyterrain', 'electerrain', 'psychicterrain',
+    'hail', 'snowscape', 'sandstorm', 'raindance', 'sunnyday',
+    'protect', 'detect', 'kingsshield', 'spikyshield', 'banefulbunker',
+    'obstruct', 'silktrap', 'burningbulwark',
+    'recover', 'lifedew', 'softboiled', 'milkdrink', 'slackoff',
+    'roost', 'synthesis', 'moonlight', 'morningsun', 'shoreup', 'strengthsap',
+    'healorder', 'rest',
+    'reflect', 'lightscreen', 'auroraveil',
+    'clangoroussoul', 'bellydrum', 'filletaway', 'noretreat',
+    'memento', 'partingshot', 'uturn', 'voltswitch', 'flipturn', 'chillyreception',
+    'batonpass', 'teleport',
+    'grasswhistle', 'sleeppowder', 'spore', 'sing', 'lovelykiss', 'hypnosis',
+    'yawn', 'darkvoid',
+    'psyshock', 'psystrike', 'secretsword', 'sacredsword', 'chipaway',
+    'darkestlariat', 'brickbreak', 'psychicfangs', 'feint',
+    'circlethrow', 'dragontail', 'multiattack',
+    'rage', 'furycutter', 'rollout', 'iceball', 'echoedvoice',
+    'storedpower', 'powertrip', 'punishment', 'trumpcard', 'wringout',
+    'crushgrip',
+    'payday', 'covet', 'thief', 'pluck', 'bugbite', 'incinerate',
+    'barbbarrage', 'gust', 'twister', 'skyuppercut', 'smackdown', 'thousandarrows',
+    'flameburst', 'sparklingaria',
+    'freezedry', 'flyingpress', 'synchronoise',
+}
+# Hard-to-setup or kit-untriggered conditional bonus attacks.
+# When the kit cannot set up the bonus (or it is fail-gated), a comparable
+# always-on attack makes the conditional bonus a TM/tutor option rather than a
+# main-learnset overlap.
+_LAW8Z_CONDITIONAL_BONUS_RULES = {
+    'temperflare': 'fail',
+    'stompingtantrum': 'fail',
+    'wakeupslap': 'sleep',
+    'dreameater': 'sleep',
+    'venoshock': 'poison',
+    'barbbarrage': 'poison',
+    'steelroller': 'terrain',
+}
+_LAW8Z_HARD_SETUP_BONUS = frozenset(_LAW8Z_CONDITIONAL_BONUS_RULES)
+_LAW8Z_SELF_BOOST_SCRIPTS = {20, 39, 138, 139, 140}
+LAW8Z_PUNCH_MOVES = frozenset({
+    'firepunch', 'icepunch', 'thunderpunch', 'drainpunch', 'machpunch', 'bulletpunch',
+    'shadowpunch', 'focuspunch', 'dynamicpunch', 'poweruppunch', 'hammerarm', 'icehammer',
+    'skyuppercut', 'dizzypunch', 'megapunch', 'cometpunch', 'plasmafists', 'wickedblow',
+    'surgingstrikes', 'jetpunch', 'ragefist', 'headlongrush', 'doubleironbash', 'meteormash',
+})
+LAW8Z_BITE_MOVES = frozenset({
+    'bite', 'crunch', 'firefang', 'icefang', 'thunderfang', 'poisonfang', 'psychicfangs',
+    'hyperfang', 'jawlock', 'fishiousrend', 'aquafang',
+})
+LAW8Z_SLICE_MOVES = frozenset({
+    'aircutter', 'airslash', 'aquacutter', 'behemothblade', 'bitterblade', 'ceaselessedge',
+    'crosspoison', 'cut', 'furycutter', 'kowtowcleave', 'leafblade', 'nightslash',
+    'populationbomb', 'psychocut', 'razorshell', 'razorleaf', 'sacredsword', 'secretsword',
+    'slash', 'solarblade', 'stoneaxe', 'xscissor',
+})
+LAW8Z_PULSE_MOVES = frozenset({
+    'aurasphere', 'darkpulse', 'dragonpulse', 'healpulse', 'originpulse', 'terrainpulse',
+    'waterpulse',
+})
+_LAW8Z_PUNCH_MOVES = LAW8Z_PUNCH_MOVES
+_LAW8Z_BITE_MOVES = LAW8Z_BITE_MOVES
+_LAW8Z_SLICE_MOVES = LAW8Z_SLICE_MOVES
+_LAW8Z_PULSE_MOVES = LAW8Z_PULSE_MOVES
+_LAW8Z_ATE_ABILITIES = {
+    'pixilate': 17, 'aerilate': 2, 'refrigerate': 14, 'galvanize': 12, 'dragonize': 15,
+}
+# Type-wide boosts. Both similar same-type moves usually share the tag; the job
+# still marks the kit so cap-trim can keep boosted STAB while coverage drops.
+_LAW8Z_TYPE_BOOST_ABILITIES = {
+    'overgrow': (11,), 'blaze': (9,), 'flashfire': (9,), 'firemane': (9,),
+    'moltencore': (9, 4), 'torrent': (10,), 'swarm': (6,), 'steelyspirit': (8,),
+    'darkaura': (16,), 'fairyaura': (17,), 'waterbubble': (10,), 'steelworker': (8,),
+    'transistor': (12,), 'dragonsmaw': (15,), 'rockypayload': (5,),
+}
+_LAW8Z_DANCE_MOVES = {
+    'swordsdance', 'dragondance', 'quiverdance', 'featherdance', 'petaldance',
+    'teeterdance', 'fierydance', 'revelationdance', 'lunardance', 'clangoroussoul',
+    'victorydance', 'aquastep',
+}
+_LAW8Z_SLEEP_MOVES = {'snore', 'sleeptalk', 'facade', 'rest', 'dreameater'}
+_LAW8Z_SLEEP_INDUCERS = {
+    'spore', 'sleeppowder', 'hypnosis', 'lovelykiss', 'sing', 'grasswhistle', 'yawn', 'darkvoid',
+}
+_LAW8Z_POISON_INDUCING_STATUS = {'toxic', 'poisonpowder', 'poisongas'}
+_LAW8Z_CONTACT_PIERCE_ABILITIES = {
+    'unseenfist', 'piercingdrill', 'oneblow', 'rapidflow',
+}
+_LAW8Z_CONTACT_SYNERGY_ABILITIES = _LAW8Z_CONTACT_PIERCE_ABILITIES | {
+    'toughclaws', 'poisontouch', 'stunshock',
+}
+_LAW8Z_WIND_MOVES = {
+    'gust', 'twister', 'heatwave', 'hurricane', 'aircutter', 'airslash', 'icywind',
+    'tailwind', 'bleakwindstorm', 'sandsearstorm', 'wildboltstorm', 'springtidestorm',
+    'petalblizzard', 'fairywind', 'silverwind', 'ominouswind', 'whirlwind', 'razorwind',
+    'aeroblast',
+}
+_LAW8Z_BLANKET_MOVE_ABILITIES = {
+    'quickdraw', 'download', 'supremeoverlord', 'protosynthesis', 'quarkdrive',
+    'flowergift', 'trace',
+}
+_LAW8Z_UNIQUE_JOBS = {
+    'temperflare', 'stompingtantrum', 'highhorsepower', 'throatchop', 'glaiverush',
+    'sparklingaria', 'multiattack', 'firstimpression', 'upperhand', 'fakeout',
+    'falseswipe', 'rapidspin', 'mortalspin', 'bodypress', 'foulplay',
+    'seismictoss', 'nightshade', 'superfang', 'endeavor', 'counter', 'mirrorcoat',
+    'metalburst', 'comeuppance', 'bide', 'payback', 'assurance', 'avalanche', 'revenge',
+    'retaliate', 'facade', 'acrobatics', 'hex', 'venoshock', 'brine', 'wakeupslap',
+    'knockoff', 'poltergeist', 'pursuit', 'uturn', 'voltswitch', 'flipturn',
+    'partingshot', 'chillyreception', 'batonpass', 'teleport',
+    'waterspout', 'eruption', 'dragonenergy', 'flail', 'reversal', 'lowkick',
+    'grassknot', 'heatcrash', 'heavyslam', 'gyroball', 'electroball', 'punishment',
+    'crushgrip', 'wringout', 'trumpcard', 'return', 'frustration', 'hiddenpower',
+    'weatherball', 'terrainpulse', 'aurorabeam', 'freezedry', 'flyingpress',
+    'thousandarrows', 'thousandwaves', 'landswrath', 'originpulse', 'precipiceblades',
+    'photongeyser', 'sunsteelstrike', 'moongeistbeam',
+    'clangingscales', 'spectralthief',
+    'boltbeak', 'fishiousrend', 'boltstrike', 'blueflare', 'freezeshock', 'iceburn',
+    'fusionbolt', 'fusionflare', 'vcreate', 'dragonascent', 'secretsword',
+    'relicsong', 'technoblast', 'judgment', 'seedflare', 'darkvoid', 'spacialrend',
+    'roaroftime', 'shadowforce', 'hyperspacefury', 'hyperspacehole', 'lightofruin',
+    'oblivionwing', 'diamondstorm', 'steameruption', 'mindblown', 'chloroblast',
+    'burnup', 'doubleshock', 'gigatonhammer', 'bloodmoon', 'lastrespects', 'ragefist',
+    'collisioncourse', 'electrodrift', 'flowertrick', 'snipeshot', 'surgingstrikes',
+    'wickedblow', 'thunderclap', 'saltcure', 'psyblade', 'hydrosteam',
+    'hyperdrill', 'mightycleave', 'syrupbomb', 'terastarstorm', 'ficklebeam',
+    'psychicnoise', 'alluringvoice', 'matchagotcha', 'torchsong', 'aquastep',
+    'tripledive', 'populationbomb', 'kowtowcleave', 'ruination',
+    'tachyoncutter', 'hardpress',
+}
+# Fail-gated, first-turn, self-KO, charge/recharge, lock-in, or crash moves cannot
+# obsolete a similar always-usable attack.
+_LAW8Z_RESTRICTED_FUNCTION = {
+    'fakeout', 'firstimpression', 'suckerpunch', 'thunderclap', 'upperhand',
+    'lastresort', 'falseswipe', 'selfdestruct', 'explosion',
+    'finalgambit', 'memento', 'healingwish', 'lunardance',
+    'focuspunch', 'shelltrap', 'beakblast', 'belch', 'dreameater',
+    'synchronoise', 'steelroller', 'endeavor', 'counter', 'mirrorcoat',
+    'metalburst', 'comeuppance', 'bide', 'spitup', 'present', 'fling',
+    'naturalgift', 'beatup', 'pursuit', 'futuresight', 'doomdesire',
+    'skullbash', 'solarbeam', 'solarblade', 'skyattack', 'fly', 'dig', 'dive',
+    'bounce', 'phantomforce', 'shadowforce', 'freezeshock', 'iceburn',
+    'geomancy', 'meteorbeam', 'electroshot', 'razorwind', 'skydrop',
+    'hyperbeam', 'gigaimpact', 'rockwrecker', 'blastburn', 'hydrocannon',
+    'frenzyplant', 'prismaticlaser', 'eternabeam', 'roaroftime', 'outrage',
+    'petaldance', 'thrash', 'ragingfury', 'uproar', 'jumpkick', 'hijumpkick',
+    'axekick', 'supercellslam', 'glaiverush', 'gigatonhammer', 'bloodmoon',
+    'burnup', 'doubleshock',
+}
+_LAW8Z_CHARGE_MOVES = {
+    'solarbeam', 'solarblade', 'skyattack', 'skullbash', 'razorwind', 'meteorbeam',
+    'electroshot', 'geomancy', 'freezeshock', 'iceburn', 'fly', 'dig', 'dive',
+    'bounce', 'phantomforce', 'shadowforce', 'skydrop',
+}
+_LAW8Z_RECHARGE_OR_TWOTURN = _LAW8Z_CHARGE_MOVES | {
+    'hyperbeam', 'gigaimpact', 'rockwrecker', 'blastburn', 'hydrocannon',
+    'frenzyplant', 'prismaticlaser', 'eternabeam', 'roaroftime',
+}
+_LAW8Z_CRASH = {'jumpkick', 'hijumpkick', 'axekick', 'supercellslam'}
+_LAW8Z_SELF_DROP = {
+    'hammerarm', 'icehammer', 'spinout', 'closecombat', 'superpower',
+    'dragonascent', 'vcreate', 'overheat', 'dracometeor', 'leafstorm',
+    'psychoboost', 'fleurcannon', 'clangingscales',
+    'hyperspacefury', 'armorcannon', 'makeitrain', 'headlongrush',
+}
+# BB2 encodes these self-drops with a foe target byte; the script is the tell.
+_LAW8Z_SELF_DROP_SCRIPTS = {78, 182, 204, 218, 229}
+_LAW8Z_VARIABLE_BP = {
+    'lowkick', 'grassknot', 'heatcrash', 'heavyslam', 'gyroball', 'electroball',
+    'flail', 'reversal', 'waterspout', 'eruption', 'dragonenergy', 'wringout',
+    'crushgrip', 'punishment', 'trumpcard', 'return', 'frustration', 'hiddenpower',
+    'magnitude', 'present', 'beatup', 'spitup', 'naturalgift', 'fling', 'endeavor',
+    'seismictoss', 'nightshade', 'superfang', 'psywave', 'counter', 'mirrorcoat',
+    'metalburst', 'bide', 'finalgambit',
+}
+
+
+def _law8z_acc_rank(acc: int) -> int:
+    return 101 if acc >= 101 else int(acc)
+
+
+def parse_levelup_learnset(raw: bytes) -> list[tuple[int, int]]:
+    pairs: list[tuple[int, int]] = []
+    for off in range(0, len(raw) - 3, 4):
+        mid, lv = struct.unpack_from('<HH', raw, off)
+        if mid == 0xFFFF and lv == 0xFFFF:
+            break
+        if mid:
+            pairs.append((lv, mid))
+    return pairs
+
+
+def describe_levelup_move(raw: bytes, mid: int, name: str) -> dict:
+    drain = struct.unpack_from('<b', raw, 18)[0] if len(raw) > 18 else 0
+    stats = []
+    if len(raw) >= 28:
+        st_chance = raw[27]
+        for i in range(3):
+            sid = raw[21 + i]
+            stg = struct.unpack_from('<b', raw, 24 + i)[0]
+            if sid and stg:
+                stats.append((sid, stg, st_chance))
+    key = norm_key(name)
+    acc = raw[4] if len(raw) > 4 else 0
+    bp = raw[3] if len(raw) > 3 else 0
+    cat = raw[2] if len(raw) > 2 else 0
+    pri = struct.unpack_from('<b', raw, 6)[0] if len(raw) >= 7 else 0
+    hits = raw[7] if len(raw) > 7 else 0
+    effect = struct.unpack_from('<H', raw, 8)[0] if len(raw) >= 10 else 0
+    chance = raw[10] if len(raw) > 10 else 0
+    crit = raw[14] if len(raw) > 14 else 0
+    flinch = raw[15] if len(raw) > 15 else 0
+    script = raw[16] if len(raw) > 16 else 0
+    target = raw[20] if len(raw) > 20 else 0
+    # Scale Shot's Defense drop and Speed boost live in the battle script, not the 36-byte stat slots.
+    if key == 'scaleshot' and not stats:
+        stats = [(2, -1, 100), (5, 1, 100)]
+    features: set[tuple] = set()
+    if pri:
+        features.add(('pri', pri))
+    if flinch:
+        features.add(('flinch', flinch))
+    if drain > 0:
+        features.add(('drain', drain))
+    if effect and (chance or cat != 0):
+        features.add(('status', effect, chance))
+    elif effect and cat == 0:
+        features.add(('status_job', effect))
+    if crit:
+        features.add(('crit', crit))
+    if acc >= 101:
+        features.add(('nevermiss',))
+    if target in (4, 5, 8, 12):
+        features.add(('spread', target))
+    if hits not in (0, 1):
+        features.add(('multi', hits))
+    flags = struct.unpack_from('<I', raw, 32)[0] if len(raw) >= 36 else 0
+    sound = bool(flags & (1 << 8))
+    contact = bool(flags & 0x01)
+    punch = bool(flags & 0x80) or key in LAW8Z_PUNCH_MOVES
+    pulse = key in LAW8Z_PULSE_MOVES
+    bite = key in LAW8Z_BITE_MOVES
+    slicing = key in LAW8Z_SLICE_MOVES
+    powder = key in {'sleeppowder', 'stunspore', 'poisonpowder', 'spore', 'cottonspore', 'ragepowder', 'magicpowder'}
+    self_drop = (
+        key in _LAW8Z_SELF_DROP
+        or script in _LAW8Z_SELF_DROP_SCRIPTS
+        or (target == 7 and any(stg < 0 and sid in (1, 2, 3, 4, 5) for sid, stg, _ch in stats))
+        or (key == 'scaleshot')
+    )
+    self_boost = (
+        key == 'scaleshot'
+        or (
+            cat != 0
+            and script in _LAW8Z_SELF_BOOST_SCRIPTS
+            and any(stg > 0 for _sid, stg, _ch in stats)
+        )
+    )
+    # Positive stat effects go into features; self-inflicted drops are tracked as drawbacks.
+    self_drop_stats: list[tuple[int, int, int]] = []
+    self_boost_stats: list[tuple[int, int, int]] = []
+    foe_stat_changes: list[tuple[int, int, int]] = []
+    for sid, stg, ch in stats:
+        if key == 'scaleshot' or (self_drop and stg < 0) or (self_boost and stg > 0) or target == 7:
+            who = 'self'
+        else:
+            who = 'foe'
+        if who == 'self' and stg < 0:
+            self_drop_stats.append((sid, stg, ch))
+        else:
+            features.add(('stat', sid, stg, ch, who))
+            if who == 'self' and stg > 0:
+                self_boost_stats.append((sid, stg, ch))
+            elif who == 'foe':
+                foe_stat_changes.append((sid, stg, ch))
+    if sound:
+        features.add(('sound',))
+    if powder:
+        features.add(('powder',))
+    if key in _LAW8Z_FIELD_MOVES:
+        features.add(('field', key))
+    if key in _LAW8Z_UNIQUE_JOBS or key in _LAW8Z_DISTINCT_JOBS:
+        features.add(('unique', key))
+    if cat == 0 and script not in (0,):
+        features.add(('status_script', script, target, tuple(stats)))
+    drawbacks: set[str] = set()
+    if drain < 0:
+        drawbacks.add('recoil')
+    if contact and cat != 0:
+        drawbacks.add('contact')
+    if _law8z_acc_rank(acc) < 100:
+        drawbacks.add('inaccurate')
+    if pri < 0:
+        drawbacks.add('neg_priority')
+    if self_drop:
+        drawbacks.add('self_drop')
+    if key in _LAW8Z_RECHARGE_OR_TWOTURN:
+        drawbacks.add('recharge_or_charge')
+    if key in _LAW8Z_CRASH:
+        drawbacks.add('crash')
+    if key in _LAW8Z_RESTRICTED_FUNCTION:
+        drawbacks.add('restricted')
+    variable = key in _LAW8Z_VARIABLE_BP or (cat in (1, 2) and bp <= 1)
+    can_poison = (effect == 5 and (chance > 0 or cat == 0)) or key in _LAW8Z_POISON_INDUCING_STATUS
+    can_sleep = (effect in (2, 14) and (chance > 0 or cat == 0)) or key in _LAW8Z_SLEEP_INDUCERS
+    return {
+        'mid': mid,
+        'name': name,
+        'key': key,
+        'type': raw[0] if raw else 0,
+        'cat': cat,
+        'bp': bp,
+        'acc': acc,
+        'pri': pri,
+        'hits': hits,
+        'target': target,
+        'script': script,
+        'drain': drain,
+        'recoil_pct': -drain if drain < 0 else 0,
+        'status_effect': effect,
+        'status_chance': chance,
+        'flinch': flinch,
+        'crit': crit,
+        'stats': tuple(stats),
+        'self_drop_stats': tuple(self_drop_stats),
+        'self_boost_stats': tuple(self_boost_stats),
+        'foe_stat_changes': tuple(foe_stat_changes),
+        'can_poison': can_poison,
+        'can_sleep': can_sleep,
+        'features': features,
+        'drawbacks': drawbacks,
+        'status': cat == 0,
+        'variable': variable,
+        'restricted': key in _LAW8Z_RESTRICTED_FUNCTION,
+        'unique': key in _LAW8Z_UNIQUE_JOBS or key in _LAW8Z_DISTINCT_JOBS,
+        'distinct': key in _LAW8Z_DISTINCT_JOBS,
+        'field': key in _LAW8Z_FIELD_MOVES,
+        'sound': sound,
+        'powder': powder,
+        'contact': contact,
+        'punch': punch,
+        'pulse': pulse,
+        'bite': bite,
+        'slice': slicing,
+        'pp': raw[5] if len(raw) > 5 else 0,
+        'eff_type': raw[0] if raw else 0,
+        'flags': flags,
+    }
+
+
+def law8z_kit_from_personal(pr: dict, lut: BB2Lookup, learnset_keys: set[str] | None = None) -> dict:
+    """Species context for Law 8z: types, individual ability slots, and the compiled learnset."""
+    abilities: set[str] = set()
+    ability_ids: set[int] = set()
+    ability_slots: list[tuple[int, str]] = []
+    seen_slots: set[tuple[int, str]] = set()
+    for aid in (pr.get('ability1'), pr.get('ability2'), pr.get('ability_hidden')):
+        if aid and 0 <= int(aid) < len(lut.ability_names) and lut.ability_names[int(aid)]:
+            iaid = int(aid)
+            akey = norm_key(lut.ability_names[iaid])
+            ability_ids.add(iaid)
+            abilities.add(akey)
+            slot = (iaid, akey)
+            if slot not in seen_slots:
+                seen_slots.add(slot)
+                ability_slots.append(slot)
+    return {
+        'types': (int(pr.get('type1', 0)), int(pr.get('type2', 0))),
+        'abilities': abilities,
+        'ability_ids': ability_ids,
+        'ability_slots': ability_slots,
+        'learnset_keys': set(learnset_keys or ()),
+        'atk': int(pr.get('atk', 0)),
+        'spa': int(pr.get('spa', 0)),
+    }
+
+
+def law8z_mega_battle_context(
+    n016: ndspy.narc.NARC,
+    n065: ndspy.narc.NARC,
+    lut: BB2Lookup,
+    mega_overrides: list[dict] | None = None,
+    n016_base: ndspy.narc.NARC | None = None,
+) -> tuple[dict[int, list[int]], dict[int, dict]]:
+    """Map shared Mega/G-Max/Ultra and in-battle form learnsets to partner kits."""
+    recs = parse_mega_table(bytes(n065.files[MEGA_TABLE_FILE_IDX]), lut)
+    ovr_by_key = {
+        (lut.species_id(o['species']), int(o['form'])): o
+        for o in (mega_overrides or [])
+    }
+    groups: dict[int, set[int]] = {}
+    meta: dict[int, dict] = {}
+    seen: set[tuple[int, int]] = set()
+    for rec in recs:
+        key = (rec['species_id'], rec['form'])
+        if key in seen:
+            continue
+        seen.add(key)
+        try:
+            p0 = get_personal_entry_idx(n016, rec['species_id'], 0)
+            pf = get_personal_entry_idx(n016, rec['species_id'], rec['form'])
+        except Exception:
+            continue
+        bucket = groups.setdefault(p0, {p0})
+        bucket.add(pf)
+        groups[pf] = bucket
+        ability_id = int(rec['ability_id'] or 0)
+        types = None
+        ovr = ovr_by_key.get(key, {})
+        if 'ability' in ovr:
+            ability_id = lut.ability_id(ovr['ability'])
+        if 'type1' in ovr:
+            types = (lut.type_id(ovr['type1']), lut.type_id(ovr.get('type2', ovr['type1'])))
+        elif n016_base is not None:
+            # Match sync_mega_forms: propagate a Redux Form 0 retype when vanilla
+            # Mega kept the base type pair; otherwise keep the Mega's own typing.
+            b0_van = read_personal(bytes(n016_base.files[p0]))
+            mf_van = read_personal(bytes(n016_base.files[pf]))
+            b0_rx = read_personal(bytes(n016.files[p0]))
+            if (b0_van['type1'], b0_van['type2']) == (mf_van['type1'], mf_van['type2']):
+                types = (int(b0_rx['type1']), int(b0_rx['type2']))
+            else:
+                types = (int(mf_van['type1']), int(mf_van['type2']))
+        meta[pf] = {'ability_id': ability_id, 'types': types}
+    _law8z_add_ingame_battle_forms(n016, lut, groups)
+    return {k: sorted(v) for k, v in groups.items()}, meta
+
+
+# Mid-battle forms share the compiled learnset. A move stays if any of those
+# kits still gives it a job, matching the Mega/G-Max union.
+_LAW8Z_BATTLE_FORM_GROUPS = {
+    'Castform': ((0, 1, 2, 3),),
+    'Darmanitan': ((0, 1), (2, 3)),
+    'Meloetta': ((0, 1),),
+    'Aegislash': ((0, 1),),
+    'Wishiwashi': ((0, 1),),
+    'Minior': (tuple(range(8)),),
+    'Mimikyu': ((0, 1),),
+    'Morpeko': ((0, 1),),
+    'Eiscue': ((0, 1),),
+    'Palafin': ((0, 1),),
+    'Cramorant': ((0, 1, 2),),
+    'Zygarde': ((1, 4), (2, 4)),
+    'Terapagos': ((0, 1, 2),),
+    'Greninja': ((2, 3),),
+}
+
+
+def _law8z_union_learnset_group(groups: dict[int, set[int]], pidxs: list[int]) -> None:
+    bucket: set[int] = set()
+    for pidx in pidxs:
+        bucket |= set(groups.get(pidx) or {pidx})
+    bucket.update(pidxs)
+    for pidx in bucket:
+        groups[pidx] = bucket
+
+
+def _law8z_add_ingame_battle_forms(n016: ndspy.narc.NARC, lut: BB2Lookup, groups: dict[int, set[int]]) -> None:
+    """Union in-battle form kits onto shared compiled learnsets."""
+    for species, form_groups in _LAW8Z_BATTLE_FORM_GROUPS.items():
+        try:
+            sid = lut.species_id(species)
+        except Exception:
+            continue
+        if sid <= 0 or sid >= len(n016.files) or len(n016.files[sid]) < 33:
+            continue
+        form_count = int(n016.files[sid][32] or 1)
+        for form_ids in form_groups:
+            pidxs: list[int] = []
+            for form in form_ids:
+                if form < 0 or form >= form_count:
+                    continue
+                try:
+                    pidx = get_personal_entry_idx(n016, sid, form)
+                except Exception:
+                    continue
+                if pidx not in pidxs:
+                    pidxs.append(pidx)
+            if len(pidxs) >= 2:
+                _law8z_union_learnset_group(groups, pidxs)
+
+
+def law8z_kit_for_learnset(
+    n016: ndspy.narc.NARC,
+    lut: BB2Lookup,
+    pidx: int,
+    n065: ndspy.narc.NARC | None = None,
+    mega_overrides: list[dict] | None = None,
+    battle_ctx: tuple[dict[int, list[int]], dict[int, dict]] | None = None,
+    n016_base: ndspy.narc.NARC | None = None,
+) -> dict | None:
+    """Law 8z kit for a compiled learnset, including Mega and in-battle forms."""
+    if pidx >= len(n016.files) or len(n016.files[pidx]) < 27:
+        return None
+
+    def _kit_for(idx: int, mega_meta: dict[int, dict]) -> dict:
+        kit = law8z_kit_from_personal(read_personal(bytes(n016.files[idx])), lut)
+        info = mega_meta.get(idx)
+        if not info:
+            return kit
+        ability_id = int(info.get('ability_id') or 0)
+        if ability_id and 0 <= ability_id < len(lut.ability_names) and lut.ability_names[ability_id]:
+            akey = norm_key(lut.ability_names[ability_id])
+            kit['abilities'] = {akey}
+            kit['ability_ids'] = {ability_id}
+            kit['ability_slots'] = [(ability_id, akey)]
+        if info.get('types'):
+            kit['types'] = tuple(info['types'])
+        return kit
+
+    mega_meta: dict[int, dict] = {}
+    members = [pidx]
+    if battle_ctx is not None:
+        groups, mega_meta = battle_ctx
+        members = groups.get(pidx, [pidx])
+    elif n065 is not None:
+        groups, mega_meta = law8z_mega_battle_context(
+            n016, n065, lut, mega_overrides, n016_base=n016_base,
+        )
+        members = groups.get(pidx, [pidx])
+    kit = _kit_for(pidx, mega_meta)
+    alts = [_kit_for(other, mega_meta) for other in members if other != pidx]
+    if alts:
+        kit['alt_kits'] = alts
+    return kit
+
+
+def _law8z_weather_terrain(kit: dict) -> tuple[set[str], set[str]]:
+    abilities = kit.get('abilities') or set()
+    keys = kit.get('learnset_keys') or set()
+    weather: set[str] = set()
+    terrain: set[str] = set()
+    if 'drizzle' in abilities or 'primordialsea' in abilities or 'raindance' in keys:
+        weather.add('rain')
+    if (
+        'drought' in abilities or 'orichalcumpulse' in abilities or 'desolateland' in abilities
+        or 'megasol' in abilities or 'sunnyday' in keys
+    ):
+        weather.add('sun')
+    if 'sandstream' in abilities or 'sandspit' in abilities or 'quicksand' in abilities or 'sandstorm' in keys:
+        weather.add('sand')
+    if 'snowwarning' in abilities or 'hail' in keys or 'snowscape' in keys:
+        weather.add('hail')
+    if 'electricsurge' in abilities or 'hadronengine' in abilities or 'electerrain' in keys:
+        terrain.add('electric')
+    if (
+        'grassysurge' in abilities or 'canopy' in abilities or 'seedsower' in abilities
+        or 'grassyterrain' in keys
+    ):
+        terrain.add('grassy')
+    if 'psychicsurge' in abilities or 'psychicterrain' in keys:
+        terrain.add('psychic')
+    if 'mistysurge' in abilities or 'mistyterrain' in keys:
+        terrain.add('misty')
+    # Weather negation only clears jobs when every ability slot ignores weather.
+    if abilities and abilities <= {'canopy', 'cloudnine', 'airlock'}:
+        weather.clear()
+    return weather, terrain
+
+
+def apply_law8z_kit(desc: dict, kit: dict | None) -> dict:
+    """Add STAB, coverage, hidden partners, weather, and ability jobs to a move."""
+    d = dict(desc)
+    features = set(d['features'])
+    drawbacks = set(d['drawbacks'])
+    abilities = (kit or {}).get('abilities') or set()
+    ability_ids = (kit or {}).get('ability_ids') or set()
+    types = (kit or {}).get('types') or ()
+    keys = (kit or {}).get('learnset_keys') or set()
+    etype = d['type']
+    if not d['status']:
+        if 'normalize' in abilities:
+            etype = 0
+        elif d['type'] == 0:
+            for ab, tid in _LAW8Z_ATE_ABILITIES.items():
+                if ab in abilities:
+                    etype = tid
+                    break
+        if d.get('sound') and 'liquidvoice' in abilities:
+            etype = 10
+    d['eff_type'] = etype
+    type_shift = abilities & {
+        'protean', 'libero', 'forecast', 'mimicry', 'multitype', 'rkssystem',
+    }
+    if kit and not d['status']:
+        if etype in types or type_shift:
+            features.add(('stab',))
+        else:
+            features.add(('coverage', etype))
+    weather, terrain = _law8z_weather_terrain(kit or {})
+    acc = d['acc']
+    # Weather and terrain are jobs, not automatic upgrades: Rain Dance is not
+    # always up, and a second ability slot can ignore Drizzle.
+    if d['key'] in {'thunder', 'hurricane'} and 'rain' in weather:
+        features.add(('weather', 'rain'))
+    if d['key'] == 'blizzard' and 'hail' in weather:
+        features.add(('weather', 'hail'))
+    if d['key'] in {'solarbeam', 'solarblade', 'weatherball', 'synthesis', 'moonlight', 'morningsun'} and 'sun' in weather:
+        features.add(('weather', 'sun'))
+    if d['key'] in {'risingvoltage', 'terrainpulse'} and 'electric' in terrain:
+        features.add(('terrain', 'electric'))
+    if d['key'] in {'grassyglide', 'terrainpulse'} and 'grassy' in terrain:
+        features.add(('terrain', 'grassy'))
+    if d['key'] in {'expandingforce', 'terrainpulse'} and 'psychic' in terrain:
+        features.add(('terrain', 'psychic'))
+    if d['key'] == 'terrainpulse' and 'misty' in terrain:
+        features.add(('terrain', 'misty'))
+    all_abilities = abilities if abilities else set()
+    always_norecoil = bool(all_abilities) and all_abilities <= {'rockhead', 'magicguard'}
+    always_noguard = bool(all_abilities) and all_abilities <= {'noguard'}
+    always_longreach = bool(all_abilities) and all_abilities <= {'longreach'}
+    always_hustle = bool(all_abilities) and all_abilities <= {'hustle'}
+    always_soulengine = bool(all_abilities) and all_abilities <= {'soulengine'}
+    contact = bool(d.get('contact')) and not always_longreach
+    if always_longreach:
+        drawbacks.discard('contact')
+    if d['key'] == 'charge':
+        features.add(('partner', 'charge_spd'))
+        if kit and kit.get('has_electric_attack'):
+            features.add(('partner', 'charge_electric'))
+    if d['key'] == 'defensecurl' and ({'rollout', 'iceball'} & keys):
+        features.add(('partner', 'defensecurl_rollout'))
+    if d['key'] == 'stockpile' and ({'swallow', 'spitup'} & keys):
+        features.add(('partner', 'stockpile'))
+    if d['key'] in {'rollout', 'iceball'} and 'defensecurl' in keys:
+        features.add(('partner', 'rollout_curl'))
+    if d['key'] in {'swallow', 'spitup'} and 'stockpile' in keys:
+        features.add(('partner', 'stockpile_payoff'))
+    # Ability jobs stay when the individual ability slot interacts with the move.
+    if 'technician' in abilities and 1 <= d['bp'] <= 60:
+        features.add(('ability', 'technician'))
+    if 'ironfist' in abilities and d.get('punch'):
+        features.add(('ability', 'ironfist'))
+    if 'thunderfist' in abilities and d.get('punch'):
+        features.add(('ability', 'thunderfist'))
+    if 'strongjaw' in abilities and d.get('bite'):
+        features.add(('ability', 'strongjaw'))
+    if 'megalauncher' in abilities and d.get('pulse'):
+        features.add(('ability', 'megalauncher'))
+    if 'sharpness' in abilities and d.get('slice'):
+        features.add(('ability', 'sharpness'))
+    if 'punkrock' in abilities and d.get('sound'):
+        features.add(('ability', 'punkrock'))
+    if 'stunshock' in abilities and d.get('sound'):
+        features.add(('ability', 'stunshock_sound'))
+    if 'toughclaws' in abilities and contact and not d['status']:
+        features.add(('ability', 'toughclaws'))
+        drawbacks.discard('contact')
+    if 'longreach' in abilities and d.get('contact') and not d['status']:
+        features.add(('ability', 'longreach'))
+    for ab in _LAW8Z_CONTACT_PIERCE_ABILITIES:
+        if ab in abilities and contact and not d['status']:
+            features.add(('ability', ab))
+            drawbacks.discard('contact')
+    if 'poisontouch' in abilities and contact and not d['status']:
+        features.add(('ability', 'poisontouch'))
+        drawbacks.discard('contact')
+    if 'stunshock' in abilities and contact and not d['status']:
+        features.add(('ability', 'stunshock_contact'))
+        drawbacks.discard('contact')
+    if 'stench' in abilities and not d['status']:
+        features.add(('ability', 'stench'))
+    if 'reckless' in abilities and ({'recoil', 'crash'} & drawbacks or d['key'] in _LAW8Z_CRASH or d.get('drain', 0) < 0):
+        features.add(('ability', 'reckless'))
+    if 'skilllink' in abilities and d['hits'] not in (0, 1):
+        features.add(('ability', 'skilllink'))
+    # Sheer Force boosts damaging moves with flinch, status, foe stat drops, or self stat boosts (never drain or self-drops).
+    has_sheerforce_sec = (
+        bool(d.get('flinch'))
+        or bool(d.get('status_effect') and d.get('status_chance'))
+        or bool(d.get('foe_stat_changes'))
+        or bool(d.get('self_boost_stats'))
+    )
+    if 'sheerforce' in abilities and not d['status'] and has_sheerforce_sec:
+        features.add(('ability', 'sheerforce'))
+    # Contrary inverts self-drops, self-boosts, and self-targeting stat status moves.
+    has_self_stat = bool(d.get('self_drop_stats')) or bool(d.get('self_boost_stats')) or (
+        d['status'] and d['target'] == 7 and bool(d.get('stats'))
+    )
+    if 'contrary' in abilities and ('self_drop' in drawbacks or has_self_stat):
+        features.add(('ability', 'contrary'))
+        drawbacks.discard('self_drop')
+        d['self_drop_stats'] = ()
+    if 'unburden' in abilities and d['key'] == 'acrobatics':
+        features.add(('ability', 'unburden'))
+    # Redux Harvest restores White Herb (self-drop) & Power Herb (2-turn charge) in addition to Berries.
+    if 'harvest' in abilities and ('self_drop' in drawbacks or d['key'] in _LAW8Z_CHARGE_MOVES):
+        features.add(('ability', 'harvest'))
+    # Soul Engine blocks self-inflicted stat drops (plus Sp. Atk boost on faints).
+    if 'soulengine' in abilities and ('self_drop' in drawbacks or bool(d.get('self_drop_stats'))):
+        features.add(('ability', 'soulengine_nodrop'))
+        if always_soulengine:
+            drawbacks.discard('self_drop')
+            d['self_drop_stats'] = ()
+    if 'guts' in abilities and (d['key'] == 'facade' or d['cat'] == 1):
+        features.add(('ability', 'guts'))
+    if 'toxicboost' in abilities and d['cat'] == 1:
+        features.add(('ability', 'toxicboost'))
+    if 'flareboost' in abilities and d['cat'] == 2:
+        features.add(('ability', 'flareboost'))
+    if 'hugepower' in abilities or 'purepower' in abilities:
+        if d['cat'] == 1:
+            features.add(('ability', 'hugepower'))
+    if 'adaptability' in abilities and ('stab',) in features:
+        features.add(('ability', 'adaptability'))
+    if not d['status']:
+        for ab, tids in _LAW8Z_TYPE_BOOST_ABILITIES.items():
+            if ab in abilities and etype in tids:
+                features.add(('ability', ab))
+        if 'stormcommander' in abilities and etype in (10, 15):
+            features.add(('ability', 'stormcommander'))
+        if 'nihilcore' in abilities and etype == 15:
+            features.add(('ability', 'nihilcore'))
+        if 'boiler' in abilities and etype in (9, 10):
+            features.add(('ability', 'boiler'))
+        if 'electromorphosis' in abilities and etype == 12:
+            features.add(('ability', 'electromorphosis'))
+        if 'hustle' in abilities and d['cat'] == 1:
+            features.add(('ability', 'hustle'))
+            if always_hustle and _law8z_acc_rank(acc) < 101:
+                acc = max(1, int(_law8z_acc_rank(d['acc']) * 80 / 100))
+                if acc < 100:
+                    drawbacks.add('inaccurate')
+        if 'gorillatactics' in abilities and d['cat'] == 1:
+            features.add(('ability', 'gorillatactics'))
+        if 'solarpower' in abilities and d['cat'] == 2:
+            features.add(('ability', 'solarpower'))
+        if 'rivalry' in abilities:
+            features.add(('ability', 'rivalry'))
+        if 'stakeout' in abilities:
+            features.add(('ability', 'stakeout'))
+        if 'underdog' in abilities:
+            features.add(('ability', 'underdog'))
+        if 'tintedlens' in abilities:
+            features.add(('ability', 'tintedlens'))
+        if 'neuroforce' in abilities:
+            features.add(('ability', 'neuroforce'))
+        if 'infiltrator' in abilities:
+            features.add(('ability', 'infiltrator'))
+        if 'moldbreaker' in abilities or 'turboblaze' in abilities or 'teravolt' in abilities:
+            features.add(('ability', 'moldbreaker'))
+        if any(f[0] == 'crit' for f in features):
+            for ab in ('sniper', 'superluck', 'deadeye', 'merciless'):
+                if ab in abilities:
+                    features.add(('ability', ab))
+        if 'toxicchain' in abilities:
+            features.add(('ability', 'toxicchain'))
+        for ab in _LAW8Z_BLANKET_MOVE_ABILITIES:
+            if ab in abilities:
+                features.add(('ability', ab))
+        if 'plus' in abilities or 'minus' in abilities:
+            if d['cat'] == 2:
+                features.add(('ability', 'plus'))
+        if 'slowstart' in abilities and d['cat'] == 1:
+            features.add(('ability', 'slowstart'))
+        if 'intrepidsword' in abilities and d['cat'] == 1:
+            features.add(('ability', 'intrepidsword'))
+        if 'chillingneigh' in abilities and d['cat'] == 1:
+            features.add(('ability', 'chillingneigh'))
+        if 'grimneigh' in abilities and d['cat'] == 2:
+            features.add(('ability', 'grimneigh'))
+        if ('soulheart' in abilities or 'soulengine' in abilities) and d['cat'] == 2:
+            features.add(('ability', 'soulheart' if 'soulheart' in abilities else 'soulengine'))
+        # Ice Rider As One is ability 266; Shadow Rider As One is ability 267.
+        # Both share the display name As One, so the kit keeps the raw IDs.
+        ice_rider = 266 in ability_ids or ('asone' in abilities and not ability_ids and d['cat'] == 1)
+        shadow_rider = 267 in ability_ids or ('asone' in abilities and not ability_ids and d['cat'] == 2)
+        if ice_rider and d['cat'] == 1:
+            features.add(('ability', 'chillingneigh'))
+            features.add(('ability', 'asone'))
+        if shadow_rider and d['cat'] == 2:
+            features.add(('ability', 'grimneigh'))
+            features.add(('ability', 'asone'))
+        if 'moxie' in abilities and d['cat'] == 1:
+            features.add(('ability', 'moxie'))
+        if 'beastboost' in abilities or 'eelevate' in abilities:
+            features.add(('ability', 'beastboost' if 'beastboost' in abilities else 'eelevate'))
+        if 'defiant' in abilities and d['cat'] == 1:
+            features.add(('ability', 'defiant'))
+        if 'competitive' in abilities and d['cat'] == 2:
+            features.add(('ability', 'competitive'))
+        if 'berserk' in abilities and d['cat'] == 2:
+            features.add(('ability', 'berserk'))
+        if 'angerpoint' in abilities and d['cat'] == 1:
+            features.add(('ability', 'angerpoint'))
+        if 'swordofruin' in abilities and d['cat'] == 1:
+            features.add(('ability', 'swordofruin'))
+        if 'beadsofruin' in abilities and d['cat'] == 2:
+            features.add(('ability', 'beadsofruin'))
+        if 'magician' in abilities:
+            features.add(('ability', 'magician'))
+        if 'gulpmissile' in abilities and d['key'] in {'surf', 'dive'}:
+            features.add(('ability', 'gulpmissile'))
+        if 'aurabreak' in abilities and etype in (15, 16, 17):
+            features.add(('ability', 'aurabreak'))
+        if 'powerspot' in abilities:
+            features.add(('ability', 'powerspot'))
+        if 'windpower' in abilities and etype == 12:
+            features.add(('ability', 'windpower'))
+        if 'angershell' in abilities:
+            features.add(('ability', 'angershell'))
+        if 'unaware' in abilities:
+            features.add(('ability', 'unaware'))
+        if 'stalwart' in abilities or 'propellertail' in abilities:
+            features.add(('ability', 'stalwart'))
+        # Heavy Metal / Light Metal scale user-weight moves only (not target-weight Low Kick / Grass Knot).
+        if ('heavymetal' in abilities or 'lightmetal' in abilities) and d['key'] in {'heatcrash', 'heavyslam'}:
+            features.add(('ability', 'heavymetal' if 'heavymetal' in abilities else 'lightmetal'))
+    if ('windrider' in abilities or 'windpower' in abilities) and d['key'] == 'tailwind':
+        features.add(('ability', 'windrider' if 'windrider' in abilities else 'windpower'))
+    if 'sandforce' in abilities and etype in (4, 5, 8) and not d['status']:
+        features.add(('ability', 'sandforce'))
+    if 'galewings' in abilities and etype == 2:
+        features.add(('ability', 'galewings'))
+    if 'corrosion' in abilities and d.get('can_poison'):
+        features.add(('ability', 'corrosion'))
+    if 'poisonpuppeteer' in abilities and d.get('can_poison'):
+        features.add(('ability', 'poisonpuppeteer'))
+    if ('baddreams' in abilities or 'endlessnightmare' in abilities) and d.get('can_sleep'):
+        features.add(('ability', 'endlessnightmare' if 'endlessnightmare' in abilities else 'baddreams'))
+    if 'comatose' in abilities and d['key'] in _LAW8Z_SLEEP_MOVES:
+        features.add(('ability', 'comatose'))
+    if 'dancer' in abilities and d['key'] in _LAW8Z_DANCE_MOVES:
+        features.add(('ability', 'dancer'))
+    if 'myceliummight' in abilities and d['status']:
+        features.add(('ability', 'myceliummight'))
+    # Redux Truant only loafs after damaging moves; status moves never trigger loafing.
+    if 'truant' in abilities and d['status']:
+        features.add(('ability', 'truant_free_turn'))
+    # Simple doubles self-targeting stat changes only.
+    if 'simple' in abilities and (bool(d.get('self_boost_stats')) or (d['status'] and d['target'] == 7 and bool(d.get('stats')))):
+        features.add(('ability', 'simple'))
+    if 'megasol' in abilities and d['key'] in {
+        'solarbeam', 'solarblade', 'weatherball', 'synthesis', 'moonlight', 'morningsun',
+    }:
+        features.add(('ability', 'megasol'))
+    if 'canopy' in abilities and d['key'] in {'grassyglide', 'terrainpulse'}:
+        features.add(('ability', 'canopy'))
+    if ('quicksand' in abilities or 'sandspit' in abilities) and (
+        d['key'] in {'sandstorm', 'sandtomb', 'shoreup', 'scorchingsands'} or etype in (4, 5, 8)
+    ):
+        features.add(('ability', 'quicksand' if 'quicksand' in abilities else 'sandspit'))
+    if 'prankster' in abilities and d['status']:
+        features.add(('ability', 'prankster'))
+    # Triage prioritizes direct healing and draining moves (not Rest or Wish).
+    if 'triage' in abilities and (d.get('drain', 0) > 0 or d['key'] in {
+        'recover', 'roost', 'softboiled', 'milkdrink', 'slackoff', 'synthesis', 'moonlight',
+        'morningsun', 'shoreup', 'strengthsap', 'healorder', 'lifedew', 'healpulse', 'pollenpuff',
+    }):
+        features.add(('ability', 'triage'))
+    if 'noguard' in abilities and not d['status']:
+        features.add(('ability', 'noguard'))
+        if always_noguard:
+            acc = 101
+            drawbacks.discard('inaccurate')
+    # Compound Eyes (1.3x) / Victory Star (1.1x) improve effective accuracy instead of protecting weak inaccurate moves.
+    if 'compoundeyes' in abilities and _law8z_acc_rank(acc) < 100:
+        acc = min(100, int(acc * 130 / 100))
+        if acc >= 100:
+            drawbacks.discard('inaccurate')
+    if 'victorystar' in abilities and _law8z_acc_rank(acc) < 100:
+        acc = min(100, int(acc * 110 / 100))
+        if acc >= 100:
+            drawbacks.discard('inaccurate')
+    if ('rockhead' in abilities or 'magicguard' in abilities) and ('recoil' in drawbacks or d.get('drain', 0) < 0):
+        features.add(('ability', 'norecoil'))
+        if always_norecoil:
+            drawbacks.discard('recoil')
+            d['recoil_pct'] = 0
+    if 'scrappy' in abilities or 'mindseye' in abilities:
+        if etype in (0, 1) and not d['status']:
+            features.add(('ability', 'scrappy'))
+    if 'parentalbond' in abilities and not d['status']:
+        features.add(('ability', 'parentalbond'))
+    if 'analytic' in abilities and not d['status']:
+        features.add(('ability', 'analytic'))
+    # Serene Grace doubles sub-100% damaging secondary chances only.
+    has_sg_sec = (
+        (0 < int(d.get('flinch') or 0) < 100)
+        or (bool(d.get('status_effect')) and 0 < int(d.get('status_chance') or 0) < 100)
+        or any(0 < ch < 100 for _sid, _stg, ch in d.get('foe_stat_changes') or ())
+        or any(0 < ch < 100 for _sid, _stg, ch in d.get('self_boost_stats') or ())
+    )
+    if 'serenegrace' in abilities and not d['status'] and has_sg_sec:
+        features.add(('ability', 'serenegrace'))
+    if 'protean' in abilities or 'libero' in abilities:
+        features.add(('ability', 'protean'))
+    for ab in ('colorchange', 'forecast', 'mimicry', 'multitype', 'rkssystem'):
+        if ab in abilities:
+            features.add(('ability', ab))
+    for ab in (
+        'stancechange', 'zenmode', 'hungerswitch', 'schooling', 'shieldsdown',
+        'iceface', 'zerotohero', 'battlebond', 'powerconstruct', 'terashift', 'disguise',
+    ):
+        if ab in abilities:
+            features.add(('ability', ab))
+    for ab, tid in _LAW8Z_ATE_ABILITIES.items():
+        if ab in abilities and d['type'] == 0 and not d['status']:
+            features.add(('ability', ab))
+    if 'normalize' in abilities and not d['status']:
+        features.add(('ability', 'normalize'))
+    if 'liquidvoice' in abilities and d.get('sound'):
+        features.add(('ability', 'liquidvoice'))
+    d['features'] = features
+    d['drawbacks'] = drawbacks
+    d['acc'] = acc
+    d['restricted'] = d['restricted'] and 'restricted' in drawbacks
+    return d
+
+
+# Move-flag and conversion jobs. Blanket boosts such as Guts or Huge Power tag
+# almost every attack and are not used as cap-trim protection.
+_LAW8Z_MOVE_SYNERGY_JOBS = {
+    'technician', 'ironfist', 'thunderfist', 'strongjaw', 'megalauncher', 'sharpness',
+    'punkrock', 'stunshock_sound', 'stunshock_contact', 'toughclaws', 'longreach',
+    'unseenfist', 'piercingdrill', 'oneblow', 'rapidflow', 'reckless', 'skilllink',
+    'sheerforce', 'norecoil', 'contrary', 'harvest', 'soulengine_nodrop',
+    'unburden', 'waterbubble', 'sandforce', 'steelworker', 'transistor', 'dragonsmaw',
+    'rockypayload', 'galewings', 'scrappy', 'serenegrace', 'pixilate', 'aerilate',
+    'refrigerate', 'galvanize', 'dragonize', 'normalize', 'liquidvoice',
+    'firemane', 'moltencore', 'steelyspirit', 'darkaura', 'fairyaura',
+    'stormcommander', 'boiler', 'electromorphosis', 'corrosion', 'poisonpuppeteer',
+    'dancer', 'comatose', 'baddreams', 'endlessnightmare', 'megasol', 'canopy',
+    'quicksand', 'sandspit', 'sniper', 'superluck', 'deadeye', 'merciless',
+    'poisontouch', 'simple', 'gulpmissile', 'triage', 'heavymetal', 'lightmetal',
+}
+_LAW8Z_OHKO_MOVES = {'sheercold', 'fissure', 'horndrill', 'guillotine'}
+
+# Every ability on a compiled kit is classified here. Move-affecting abilities
+# change power, type, accuracy, contact, recoil, or another move job. Weather
+# and terrain setters are accounted through the weather/terrain jobs. Remaining
+# abilities change switching, items, immunities, or incoming damage.
+_LAW8Z_WEATHER_TERRAIN_ABILITIES = {
+    'drizzle', 'primordialsea', 'drought', 'orichalcumpulse', 'desolateland',
+    'megasol', 'sandstream', 'sandspit', 'quicksand', 'snowwarning',
+    'electricsurge', 'hadronengine', 'grassysurge', 'canopy', 'seedsower',
+    'psychicsurge', 'mistysurge', 'cloudnine', 'airlock', 'deltastream',
+    'teraformzero',
+}
+_LAW8Z_MOVE_AFFECTING_ABILITIES = {
+    'adaptability', 'aerilate', 'analytic', 'angerpoint', 'angershell', 'asone',
+    'aurabreak', 'baddreams', 'battlebond', 'beadsofruin', 'beastboost', 'berserk',
+    'blaze', 'boiler', 'canopy', 'chillingneigh', 'colorchange', 'comatose',
+    'competitive', 'compoundeyes', 'contrary', 'corrosion', 'dancer', 'darkaura',
+    'deadeye', 'defiant', 'disguise', 'download', 'dragonize', 'dragonsmaw',
+    'eelevate', 'electromorphosis', 'endlessnightmare', 'fairyaura', 'firemane',
+    'flareboost', 'flashfire', 'flowergift', 'forecast', 'galewings', 'galvanize',
+    'gorillatactics', 'grimneigh', 'gulpmissile', 'guts', 'harvest', 'heavymetal',
+    'hugepower', 'hungerswitch', 'hustle', 'iceface', 'infiltrator', 'intrepidsword',
+    'ironfist', 'libero', 'lightmetal', 'liquidvoice', 'longreach', 'magicguard',
+    'magician', 'megalauncher', 'megasol', 'merciless', 'mimicry', 'mindseye',
+    'minus', 'moldbreaker', 'moltencore', 'moxie', 'multitype', 'myceliummight',
+    'neuroforce', 'nihilcore', 'noguard', 'normalize', 'oneblow', 'overgrow', 'parentalbond',
+    'piercingdrill', 'pixilate', 'plus', 'poisonpuppeteer', 'poisontouch',
+    'powerconstruct', 'powerspot', 'prankster', 'propellertail', 'protean',
+    'protosynthesis', 'punkrock', 'purepower', 'quarkdrive', 'quickdraw',
+    'rapidflow', 'reckless', 'refrigerate', 'rivalry', 'rkssystem', 'rockhead',
+    'rockypayload', 'sandforce', 'schooling', 'scrappy', 'serenegrace', 'sharpness',
+    'sheerforce', 'shieldsdown', 'simple', 'skilllink', 'slowstart', 'sniper',
+    'solarpower', 'soulengine', 'soulheart', 'stakeout', 'stalwart', 'stancechange',
+    'steelworker', 'steelyspirit', 'stench', 'stormcommander', 'strongjaw',
+    'stunshock', 'superluck', 'supremeoverlord', 'swarm', 'swordofruin',
+    'technician', 'terashift', 'teravolt', 'thunderfist', 'tintedlens', 'torrent',
+    'toughclaws', 'toxicboost', 'toxicchain', 'trace', 'transistor', 'triage',
+    'truant', 'turboblaze', 'unaware', 'unburden', 'underdog', 'unseenfist',
+    'victorystar', 'waterbubble', 'windpower', 'windrider', 'zenmode', 'zerotohero',
+}
+_LAW8Z_NON_MOVE_ABILITIES = {
+    'aftermath', 'anticipation', 'arenatrap', 'armortail', 'aromaveil',
+    'auraguard', 'battlearmor', 'battery', 'bulletproof', 'cheekpouch',
+    'chlorophyll', 'clearbody', 'costar', 'cottondown', 'cudchew',
+    'curiousmedicine', 'cursedbody', 'cutecharm', 'damp', 'dauntlessshield',
+    'dazzling', 'dryskin', 'earlybird', 'eartheater', 'effectspore',
+    'emergencyexit', 'filter', 'flamebody', 'flowerveil', 'fluffy', 'forewarn',
+    'friendguard', 'frisk', 'fullmetalbody', 'furcoat', 'gluttony',
+    'goodasgold', 'gooey', 'grasspelt', 'guarddog', 'healer',
+    'heatproof', 'honeygather', 'hospitality', 'hydration', 'hypercutter',
+    'icebody', 'icescales', 'illusion', 'immunity', 'imposter', 'innardsout',
+    'innerfocus', 'insomnia', 'intimidate', 'ironbarbs', 'justified',
+    'keeneye', 'klutz', 'leafguard', 'levitate', 'lightningrod', 'limber',
+    'lingeringaroma', 'liquidooze', 'magicbounce', 'magmaarmor', 'magnetpull',
+    'marvelscale', 'mirrorarmor', 'moody', 'motordrive', 'multiscale',
+    'mummy', 'naturalcure', 'neutralizinggas', 'oblivious', 'opportunist',
+    'overcoat', 'owntempo', 'pastelveil', 'perishbody', 'pickpocket',
+    'pickup', 'poisonheal', 'poisonpoint', 'powerofalchemy', 'pressure',
+    'prismarmor', 'purifyingsalt', 'queenlymajesty', 'quickfeet', 'raindish',
+    'rattled', 'receiver', 'regenerator', 'ripen', 'roughskin', 'runaway', 'sandrush',
+    'sandveil', 'sapsipper', 'screencleaner', 'shadowshield', 'shadowtag',
+    'shedskin', 'shellarmor', 'shielddust', 'slushrush', 'snowcloak',
+    'solidrock', 'soundproof', 'speedboost', 'spicyspray', 'stall',
+    'stamina', 'static', 'steadfast', 'steamengine', 'stickyhold', 'stormdrain', 'sturdy', 'suctioncups',
+    'supersweetsyrup', 'surgesurfer', 'sweetveil', 'swiftswim', 'symbiosis',
+    'synchronize', 'tabletsofruin', 'tangledfeet', 'tanglinghair',
+    'telepathy', 'terashell', 'thermalexchange', 'thickfat', 'toxicdebris', 'unnerve',
+    'vesselofruin', 'vitalspirit', 'voltabsorb', 'wanderingspirit',
+    'waterabsorb', 'watercompaction', 'waterveil', 'weakarmor',
+    'wellbakedbody', 'whitesmoke', 'wimpout', 'wonderguard', 'wonderskin',
+}
+
+
+def law8z_ability_account_kind(ability: str) -> str | None:
+    """Return how Law 8z accounts for a kit ability, or None if it is unclassified."""
+    key = norm_key(ability)
+    if key in _LAW8Z_MOVE_AFFECTING_ABILITIES:
+        return 'move'
+    if key in _LAW8Z_WEATHER_TERRAIN_ABILITIES:
+        return 'weather'
+    if key in _LAW8Z_NON_MOVE_ABILITIES:
+        return 'nonmove'
+    return None
+
+
+def law8z_battle_kits(kit: dict | None) -> list[dict]:
+    """Form 0 kit plus Mega Evolution and in-battle form kits."""
+    if not kit:
+        return []
+    primary = {k: v for k, v in kit.items() if k != 'alt_kits'}
+    return [primary, *(kit.get('alt_kits') or [])]
+
+
+def law8z_scenario_kits(kit: dict | None) -> list[dict]:
+    """Expand each battle form kit into one scenario per individual ability slot.
+
+    Prevents impossible multi-ability hybrids (e.g. Liquid Voice + Pixilate + Torrent
+    acting simultaneously on the same move).
+    """
+    scenarios: list[dict] = []
+    for bk in law8z_battle_kits(kit):
+        slots = bk.get('ability_slots')
+        if slots:
+            for aid, akey in slots:
+                sc = dict(bk)
+                sc['abilities'] = {akey}
+                sc['ability_ids'] = {aid}
+                sc['ability_slots'] = [(aid, akey)]
+                scenarios.append(sc)
+        else:
+            abilities = sorted(bk.get('abilities') or ())
+            if len(abilities) > 1:
+                aids = set(bk.get('ability_ids') or ())
+                for akey in abilities:
+                    sc = dict(bk)
+                    sc['abilities'] = {akey}
+                    sc['ability_ids'] = aids if akey == 'asone' else set()
+                    scenarios.append(sc)
+            else:
+                scenarios.append(bk)
+    return scenarios
+
+
+def law8z_move_has_synergy_or_mega_job(desc: dict, kit: dict | None) -> bool:
+    """True when Form 0 or a Mega/battle form ability slot still gives this damaging move a job."""
+    if not kit or desc.get('status') or int(desc.get('bp') or 0) <= 0:
+        return False
+    if desc.get('key') in _LAW8Z_OHKO_MOVES:
+        return False
+    battle_kits = law8z_battle_kits(kit)
+    if not battle_kits:
+        return False
+    primary_types = set(battle_kits[0].get('types') or ())
+    for form_idx, bk in enumerate(battle_kits):
+        for sc in law8z_scenario_kits(bk):
+            applied_desc = apply_law8z_kit(desc, sc)
+            if any(
+                feat and feat[0] == 'ability' and feat[1] in _LAW8Z_MOVE_SYNERGY_JOBS
+                for feat in applied_desc['features']
+            ):
+                return True
+            if form_idx > 0 and ('stab',) in applied_desc['features'] and applied_desc.get('eff_type', desc['type']) not in primary_types:
+                return True
+    return False
+
+
+def _law8z_self_drops_covered(a: dict, b: dict) -> bool:
+    """True when B's self-inflicted stat drops are no worse than A's."""
+    b_drops = b.get('self_drop_stats') or ()
+    if not b_drops:
+        return True
+    a_drops = a.get('self_drop_stats') or ()
+    if not a_drops:
+        return False
+    a_by_sid: dict[int, tuple[int, int]] = {}
+    for sid, stg, ch in a_drops:
+        prev = a_by_sid.get(sid)
+        if prev is None or abs(stg) > abs(prev[0]) or (abs(stg) == abs(prev[0]) and ch > prev[1]):
+            a_by_sid[sid] = (stg, ch)
+    for sid, stg, ch in b_drops:
+        a_val = a_by_sid.get(sid)
+        if a_val is None:
+            return False
+        if abs(stg) > abs(a_val[0]) or ch > a_val[1]:
+            return False
+    return True
+
+
+def _law8z_drawbacks_covered(a: dict, b: dict) -> bool:
+    """True when B introduces no new drawback beyond A (allowing smaller recoil/self-drops)."""
+    extra = b['drawbacks'] - a['drawbacks']
+    if extra:
+        return False
+    if int(b.get('recoil_pct') or 0) > int(a.get('recoil_pct') or 0):
+        return False
+    if not _law8z_self_drops_covered(a, b):
+        return False
+    return True
+
+
+def _law8z_feature_covered(feat: tuple, b_features: set[tuple]) -> bool:
+    """True when positive feature `feat` from A is covered (or strictly exceeded) by B."""
+    if feat in b_features:
+        return True
+    tag = feat[0]
+    if tag == 'pri':
+        return any(bf[0] == 'pri' and bf[1] >= feat[1] for bf in b_features)
+    if tag == 'flinch':
+        return any(bf[0] == 'flinch' and bf[1] >= feat[1] for bf in b_features)
+    if tag == 'drain':
+        return any(bf[0] == 'drain' and bf[1] >= feat[1] for bf in b_features)
+    if tag == 'crit':
+        return any(bf[0] == 'crit' and bf[1] >= feat[1] for bf in b_features)
+    if tag == 'status':
+        return any(bf[0] == 'status' and bf[1] == feat[1] and bf[2] >= feat[2] for bf in b_features)
+    if tag == 'stat':
+        # ('stat', sid, stg, ch, who)
+        _t, sid, stg, ch, who = feat
+        return any(
+            bf[0] == 'stat' and bf[1] == sid and bf[4] == who
+            and ((stg > 0 and bf[2] >= stg) or (stg < 0 and bf[2] <= stg))
+            and bf[3] >= ch
+            for bf in b_features
+        )
+    return False
+
+
+def _law8z_always_on_cover(a: dict, b: dict) -> bool:
+    """True when B is an always-usable same-job attack at least as strong as A."""
+    if a['mid'] == b['mid'] or a['status'] or b['status']:
+        return False
+    if a.get('eff_type', a['type']) != b.get('eff_type', b['type']) or a['cat'] != b['cat']:
+        return False
+    if a['target'] != b['target']:
+        return False
+    if b['variable'] or b['restricted'] or 'restricted' in b['drawbacks']:
+        return False
+    if b['pri'] < a['pri']:
+        return False
+    if not _law8z_drawbacks_covered(a, b):
+        return False
+    if b['bp'] < a['bp']:
+        return False
+    if _law8z_acc_rank(b['acc']) < _law8z_acc_rank(a['acc']):
+        return False
+    if int(b.get('pp') or 0) <= 5 and int(a.get('pp') or 0) >= 10:
+        return False
+    return True
+
+
+def _law8z_status_clone(a: dict, b: dict) -> bool:
+    if not (a['status'] and b['status']):
+        return False
+    # Defense Curl is never a clone of Harden/Withdraw when Rollout/Ice Ball is in the kit.
+    if any(f[0] == 'partner' for f in a['features']):
+        return False
+    if a['stats'] != b['stats'] or a['target'] != b['target'] or a['pri'] != b['pri']:
+        return False
+    if a['sound'] != b['sound'] or a['powder'] != b['powder']:
+        return False
+    grouped = any(a['key'] in g and b['key'] in g for g in _LAW8Z_STATUS_CLONE_GROUPS)
+    if not grouped and (a['script'] != b['script'] or a['type'] != b['type']):
+        return False
+    if a['distinct'] or b['distinct']:
+        return grouped and a['key'] != b['key']
+    return True
+
+
+def _law8z_status_upgrade(a: dict, b: dict) -> bool:
+    """True when status move B strictly upgrades status move A (same job, strictly better reliability/effect)."""
+    if not (a['status'] and b['status']):
+        return False
+    if any(f[0] in {'partner', 'weather', 'terrain', 'ability'} for f in a['features'] - b['features']):
+        return False
+    stronger = _LAW8Z_STRICT_STATUS_UPGRADES.get(a['key'])
+    if stronger and b['key'] in stronger:
+        # Don't let powder sleep (Grass-immune) erase non-powder sleep, or vice versa?
+        # Sing (55%, sound) < Lovely Kiss (75%, non-sound) / Sleep Powder (75%) on GrassWhistle (55%, sound).
+        if a['key'] == 'sing' and b['powder'] and not a['powder']:
+            return False
+        return True
+    return False
+
+
+def move_b_dominates_a(a: dict, b: dict) -> bool:
+    """True when already-available B makes A purposeless.
+
+    Similar moves stay when a secondary or its trigger condition still gives A a job.
+    Unconditional extras such as Quick Attack's priority can obsolete a plain clone
+    once both are available; first-turn, fail-gated, or HP-scaled jobs cannot.
+    """
+    if a['mid'] == b['mid']:
+        return False
+    if a['status'] != b['status']:
+        return False
+    grouped_clone = a['status'] and _law8z_status_clone(a, b)
+    strict_status = a['status'] and _law8z_status_upgrade(a, b)
+    if a['restricted'] or a['variable'] or (a['distinct'] and not (grouped_clone or strict_status)):
+        return False
+    if a['status']:
+        if a['field']:
+            return False
+        if strict_status:
+            return True
+        if not grouped_clone:
+            return False
+        return _law8z_acc_rank(b['acc']) >= _law8z_acc_rank(a['acc'])
+    a_type = a.get('eff_type', a['type'])
+    b_type = b.get('eff_type', b['type'])
+    if a_type != b_type or a['cat'] != b['cat']:
+        return False
+    if a['target'] != b['target'] or (a['hits'] not in (0, 1)) != (b['hits'] not in (0, 1)):
+        return False
+    if b['variable'] or b['restricted'] or 'restricted' in b['drawbacks']:
+        return False
+    if b['distinct'] and not a['distinct']:
+        # A named or conditional job such as Rapid Spin or Pluck does not obsolete
+        # a plain early attack such as Tackle or Peck, even when listed BP is higher.
+        return False
+    if a['sound'] != b['sound'] or a['powder'] != b['powder']:
+        return False
+    if not _law8z_drawbacks_covered(a, b):
+        return False
+    if _law8z_acc_rank(b['acc']) < _law8z_acc_rank(a['acc']):
+        return False
+    if b['bp'] < a['bp']:
+        return False
+    # A 5-PP nuke does not erase a >=10-PP workhorse of the same type/category.
+    if int(b.get('pp') or 0) <= 5 and int(a.get('pp') or 0) >= 10:
+        return False
+    # A's distinctive positive jobs must already be covered (or strictly exceeded) by B.
+    if not all(_law8z_feature_covered(f, b['features']) for f in a['features']):
+        return False
+    if (
+        b['bp'] > a['bp']
+        or _law8z_acc_rank(b['acc']) > _law8z_acc_rank(a['acc'])
+        or int(b.get('recoil_pct') or 0) < int(a.get('recoil_pct') or 0)
+        or (a['drawbacks'] - b['drawbacks'])
+    ):
+        return True
+    # Equal listed power: B must be a strict unconditional upgrade or a true clone.
+    extra = {f for f in b['features'] if not _law8z_feature_covered(f, a['features'])}
+    unconditional_extra = {f for f in extra if f[0] in {'pri', 'flinch', 'drain', 'status', 'stat', 'crit', 'nevermiss', 'field'}}
+    # Equal listed power is redundant for true clones or an unconditional upgrade.
+    a_core = {f for f in a['features'] if f[0] not in {'stab', 'coverage', 'ability'}}
+    b_core = {f for f in b['features'] if f[0] not in {'stab', 'coverage', 'ability'}}
+    return (a_core == b_core) or bool(unconditional_extra)
+
+
+def _law8z_conditional_missing_trigger(key: str, described: list[tuple[int, dict]], kit_ctx: dict | None) -> bool:
+    """True when a conditional-bonus attack lacks a reliable self-trigger in the kit."""
+    req = _LAW8Z_CONDITIONAL_BONUS_RULES.get(key)
+    if not req:
+        return False
+    if req == 'fail':
+        return True
+    if req == 'sleep':
+        return not any(d.get('can_sleep') for _lv, d in described)
+    if req == 'poison':
+        return not any(d.get('can_poison') for _lv, d in described)
+    if req == 'terrain':
+        _w, terrain = _law8z_weather_terrain(kit_ctx or {})
+        return not bool(terrain)
+    return False
+
+
+def find_redundant_levelup_moves(raw: bytes, n021, lut, kit: dict | None = None) -> list[dict]:
+    """Return availability-aware redundant compiled level-up moves for Law 8z."""
+    if kit:
+        scenarios = law8z_scenario_kits(kit)
+        if len(scenarios) > 1:
+            hits = find_redundant_levelup_moves(raw, n021, lut, kit=scenarios[0])
+            for alt in scenarios[1:]:
+                alt_keys = {
+                    (h['move'], h['level'])
+                    for h in find_redundant_levelup_moves(raw, n021, lut, kit=alt)
+                }
+                hits = [h for h in hits if (h['move'], h['level']) in alt_keys]
+            return hits
+        kit = scenarios[0] if scenarios else kit
+    pairs = parse_levelup_learnset(raw)
+    described: list[tuple[int, dict]] = []
+    learnset_keys: set[str] = set()
+    has_electric_attack = False
+    for lv, mid in pairs:
+        if mid >= len(n021.files) or mid >= len(lut.move_names):
+            continue
+        name = lut.move_names[mid]
+        if not name or str(name).startswith('-'):
+            continue
+        desc = describe_levelup_move(bytes(n021.files[mid]), mid, name)
+        described.append((lv, desc))
+        learnset_keys.add(desc['key'])
+        if desc['type'] == 12 and desc['cat'] != 0 and desc['bp'] > 0:
+            has_electric_attack = True
+    kit_ctx = dict(kit) if kit else None
+    if kit_ctx is not None:
+        kit_ctx['learnset_keys'] = set(kit_ctx.get('learnset_keys') or ()) | learnset_keys
+        kit_ctx['has_electric_attack'] = bool(kit_ctx.get('has_electric_attack') or has_electric_attack)
+        described = [(lv, apply_law8z_kit(desc, kit_ctx)) for lv, desc in described]
+    elif described:
+        # Partner jobs still apply from the compiled kit even without species data.
+        kit_fallback = {
+            'types': (),
+            'abilities': set(),
+            'learnset_keys': learnset_keys,
+            'has_electric_attack': has_electric_attack,
+        }
+        described = [(lv, apply_law8z_kit(desc, kit_fallback)) for lv, desc in described]
+    out: list[dict] = []
+    seen_mids: dict[int, int] = {}
+    for lv_a, a in described:
+        # Duplicate move ID in the same learnset (Sketch legitimately re-learns every 10 levels).
+        if a['key'] != 'sketch' and a['mid'] in seen_mids:
+            out.append({
+                'move': a['name'],
+                'level': lv_a,
+                'dominated_by': a['name'],
+                'dominator_level': seen_mids[a['mid']],
+                'bp': a['bp'],
+                'dominator_bp': a['bp'],
+            })
+            continue
+        seen_mids.setdefault(a['mid'], lv_a)
+
+        hard_setup = _law8z_conditional_missing_trigger(a['key'], described, kit_ctx)
+        comparable = None
+        if hard_setup:
+            for lv_b, b in described:
+                if lv_b > lv_a or b['mid'] == a['mid']:
+                    continue
+                if _law8z_always_on_cover(a, b):
+                    comparable = (lv_b, b)
+                    break
+            if comparable:
+                a = dict(a)
+                a['features'] = {f for f in a['features'] if f != ('unique', a['key'])}
+                a['unique'] = False
+        if hard_setup and comparable:
+            lv_b, b = comparable
+            out.append({
+                'move': a['name'],
+                'level': lv_a,
+                'dominated_by': b['name'],
+                'dominator_level': lv_b,
+                'bp': a['bp'],
+                'dominator_bp': b['bp'],
+            })
+            continue
+        # Lv 0/1 Move Reminder / pre-evo starting attacks stay (e.g. evolved Lv 1 Tackle/Water Gun
+        # beside Lv 0 evo move); true status clones/upgrades and Lv >= 2 attacks are checked at every level.
+        if lv_a <= 1 and not a['status']:
+            continue
+        winner = None
+        for lv_b, b in described:
+            if lv_b > lv_a:
+                continue
+            if not move_b_dominates_a(a, b):
+                continue
+            if lv_b == lv_a:
+                # Same-level true clones: keep the stronger listed stats or earlier move id.
+                a_score = (a['bp'], _law8z_acc_rank(a['acc']), -a['mid'])
+                b_score = (b['bp'], _law8z_acc_rank(b['acc']), -b['mid'])
+                if b_score < a_score:
+                    continue
+                if b_score == a_score and b['mid'] > a['mid']:
+                    continue
+            winner = (lv_b, b)
+            break
+        if winner:
+            lv_b, b = winner
+            out.append({
+                'move': a['name'],
+                'level': lv_a,
+                'dominated_by': b['name'],
+                'dominator_level': lv_b,
+                'bp': a['bp'],
+                'dominator_bp': b['bp'],
+            })
     return out
 
 
@@ -1600,6 +3241,9 @@ TR3D_ICONIC_ROLES: frozenset[str] = frozenset({
 # Dedicated B2W2 Challenge Mode Gym / E4 / Champion trainer IDs (always battled in Challenge Mode)
 TR3D_CHALLENGE_BOSS_TIDS: frozenset[int] = frozenset(range(764, 782))
 
+# Aspertia Trainers' School gauntlet (Law 14 opening checkpoint)
+TR3D_SCHOOL_TIDS: frozenset[int] = frozenset({817, 818, 819, 820, 821})
+
 
 def classify_trainer_tier(tid: int, tr: dict | None = None, max_lv: int = 0) -> str:
     """Classify any trainer ID into its Law 12 archetype tier."""
@@ -1618,82 +3262,54 @@ def classify_trainer_tier(tid: int, tr: dict | None = None, max_lv: int = 0) -> 
         role not in ('regular', 'specialist_route', 'gym_trainer')
     ):
         return 'route_elite'
+    # Designated minibosses/tough route teams, early/mid Gym Trainers, and Trainers' School
+    # escalate in Normal Mode (with beneficial Natures) while preserving Easy & Challenge calibration.
+    if role == 'gym_trainer' or tid in TR3D_SCHOOL_TIDS or bool((tr or {}).get('challenge')):
+        return 'route_tough'
     return 'route_standard'
 
 
 def _easy_tier_params(tier: str, lv_ref: int, is_ace: bool) -> tuple[int, int, int, bool]:
     """Return (base_iv, key_iv, ev_budget, use_nature) for Easy Mode ('Classic Rules', diff=0) under Law 12.
 
-    Provides light, organic classic-Pokémon stat progression strictly below Normal Mode on every
-    trainer and slot (Law 12a), keeping Neutral Natures everywhere except Pinnacle Aces.
+    Easy Mode uses 0 EVs, gentle IVs (0..12), and neutral natures so story players never face EV-trained walls.
     """
-    if tier == 'incompetent':
-        if lv_ref <= 50:
-            return (4, 4, 0, False)
-        return (6, 6, 16, False)
-
-    if tier == 'opening_duel':
-        return (2, 4, 0, False)
+    if tier in ('incompetent', 'opening_duel'):
+        return (1, 2, 0, False)
 
     if tier == 'pinnacle':
-        if is_ace:
-            return (15, 20, 240, True)
         if lv_ref <= 66:
-            return (12, 16, 176, False)
-        if lv_ref <= 90:
-            return (13, 17, 192, False)
-        return (14, 18, 208, False)
+            return (8, 11 if is_ace else 10, 0, False)
+        return (9, 12 if is_ace else 11, 0, False)
 
     if tier == 'iconic':
-        if lv_ref <= 14:
+        if lv_ref <= 18:
+            return (2, 4 if is_ace else 3, 0, False)
+        if lv_ref <= 35:
             return (4, 7 if is_ace else 6, 0, False)
-        if lv_ref <= 22:
-            return (5, 9 if is_ace else 8, 24 if is_ace else 16, False)
-        if lv_ref <= 30:
-            return (7, 11 if is_ace else 10, 56 if is_ace else 40, False)
-        if lv_ref <= 36:
-            return (8, 13 if is_ace else 11, 88 if is_ace else 68, False)
-        if lv_ref <= 43:
-            return (9, 14 if is_ace else 13, 120 if is_ace else 96, False)
-        if lv_ref <= 52:
-            return (11, 16 if is_ace else 14, 156 if is_ace else 128, False)
-        if lv_ref <= 61:
-            return (12, 17 if is_ace else 16, 188 if is_ace else 160, False)
-        if lv_ref <= 79:
-            return (13, 18 if is_ace else 17, 208 if is_ace else 180, False)
-        return (14, 19 if is_ace else 18, 220 if is_ace else 192, False)
+        if lv_ref <= 55:
+            return (6, 9 if is_ace else 8, 0, False)
+        if lv_ref <= 75:
+            return (7, 10 if is_ace else 9, 0, False)
+        return (8, 12 if is_ace else 10, 0, False)
 
     if tier == 'route_elite':
         if lv_ref <= 22:
-            return (4, 6, 0, False)
-        if lv_ref <= 32:
-            return (6, 9, 32, False)
-        if lv_ref <= 43:
-            return (7, 11, 64, False)
-        if lv_ref <= 54:
-            return (9, 13, 96, False)
-        if lv_ref <= 66:
-            return (11, 15, 136, False)
-        if lv_ref <= 76:
-            return (12, 16, 164, False)
-        return (13, 17, 184, False)
+            return (2, 4, 0, False)
+        if lv_ref <= 45:
+            return (4, 7, 0, False)
+        if lv_ref <= 68:
+            return (6, 9, 0, False)
+        return (8, 11, 0, False)
 
-    # route_standard
-    if lv_ref <= 14:
+    # route_standard / route_tough
+    if lv_ref <= 18:
         return (1, 2, 0, False)
-    if lv_ref <= 22:
-        return (2, 4, 0, False)
-    if lv_ref <= 30:
-        return (4, 6, 0, False)
     if lv_ref <= 38:
-        return (5, 8, 24, False)
-    if lv_ref <= 47:
-        return (7, 10, 48, False)
-    if lv_ref <= 57:
-        return (8, 12, 76, False)
-    if lv_ref <= 74:
-        return (10, 14, 104, False)
-    return (11, 15, 132, False)
+        return (3, 5, 0, False)
+    if lv_ref <= 60:
+        return (5, 7, 0, False)
+    return (7, 9, 0, False)
 
 
 def _normal_tier_params(tier: str, lv_ref: int, is_ace: bool) -> tuple[int, int, int, bool]:
@@ -1710,61 +3326,80 @@ def _normal_tier_params(tier: str, lv_ref: int, is_ace: bool) -> tuple[int, int,
         if is_ace:
             return (31, 31, 508, True)
         if lv_ref <= 66:
-            return (23, 28, 420, True)
+            return (21, 26, 260, True)
         if lv_ref <= 90:
-            return (24, 29, 444, True)
-        return (25, 29, 460, True)
+            return (22, 27, 288, True)
+        return (23, 28, 312, True)
 
     if tier == 'iconic':
         if lv_ref <= 14:
-            return (8, 14 if is_ace else 12, 48 if is_ace else 32, False)
+            return (12, 18 if is_ace else 16, 80 if is_ace else 56, True)
         if lv_ref <= 22:
-            return (10, 16 if is_ace else 14, 88 if is_ace else 64, False)
+            return (14, 20 if is_ace else 18, 112 if is_ace else 84, True)
         if lv_ref <= 30:
-            return (12, 19 if is_ace else 17, 152 if is_ace else 120, True)
+            return (16, 22 if is_ace else 20, 148 if is_ace else 116, True)
         if lv_ref <= 36:
-            return (14, 22 if is_ace else 20, 220 if is_ace else 180, True)
+            return (17, 23 if is_ace else 21, 180 if is_ace else 144, True)
         if lv_ref <= 43:
-            return (16, 25 if is_ace else 22, 288 if is_ace else 240, True)
+            return (18, 24 if is_ace else 22, 208 if is_ace else 172, True)
         if lv_ref <= 52:
-            return (18, 27 if is_ace else 25, 360 if is_ace else 312, True)
+            return (19, 25 if is_ace else 23, 236 if is_ace else 200, True)
         if lv_ref <= 61:
-            return (20, 29 if is_ace else 27, 424 if is_ace else 384, True)
+            return (20, 26 if is_ace else 24, 260 if is_ace else 224, True)
         if lv_ref <= 79:
-            return (22, 30 if is_ace else 28, 452 if is_ace else 416, True)
-        return (23, 30 if is_ace else 29, 468 if is_ace else 436, True)
+            return (21, 27 if is_ace else 25, 276 if is_ace else 240, True)
+        return (22, 28 if is_ace else 26, 292 if is_ace else 256, True)
 
     if tier == 'route_elite':
+        if lv_ref <= 14:
+            return (8, 13, 32, True)
         if lv_ref <= 22:
-            return (8, 13, 48, False)
+            return (10, 15, 56, True)
         if lv_ref <= 32:
-            return (11, 16, 104, False)
+            return (12, 17, 92, True)
         if lv_ref <= 43:
-            return (14, 20, 180, False)
+            return (14, 19, 136, True)
         if lv_ref <= 54:
-            return (17, 23, 260, False)
+            return (16, 21, 180, True)
         if lv_ref <= 66:
-            return (20, 26, 352, True)
+            return (18, 23, 216, True)
         if lv_ref <= 76:
-            return (22, 28, 404, True)
-        return (23, 29, 428, True)
+            return (19, 25, 248, True)
+        return (20, 26, 272, True)
+
+    if tier == 'route_tough':
+        if lv_ref <= 14:
+            return (6, 10, 24, True)
+        if lv_ref <= 22:
+            return (9, 13, 48, True)
+        if lv_ref <= 30:
+            return (11, 16, 80, True)
+        if lv_ref <= 38:
+            return (13, 18, 116, True)
+        if lv_ref <= 47:
+            return (15, 20, 152, True)
+        if lv_ref <= 57:
+            return (17, 22, 188, True)
+        if lv_ref <= 74:
+            return (19, 24, 224, True)
+        return (20, 25, 252, True)
 
     # route_standard
     if lv_ref <= 14:
         return (4, 6, 0, False)
     if lv_ref <= 22:
-        return (6, 9, 20, False)
+        return (6, 9, 16, False)
     if lv_ref <= 30:
-        return (8, 12, 48, False)
+        return (8, 12, 36, False)
     if lv_ref <= 38:
-        return (10, 15, 92, False)
+        return (10, 15, 68, False)
     if lv_ref <= 47:
-        return (13, 18, 148, False)
+        return (12, 17, 104, False)
     if lv_ref <= 57:
-        return (16, 22, 212, False)
+        return (14, 19, 144, False)
     if lv_ref <= 74:
-        return (18, 24, 280, False)
-    return (20, 26, 340, False)
+        return (16, 21, 184, False)
+    return (18, 23, 216, False)
 
 
 def _challenge_tier_params(tier: str, lv_ref: int, is_ace: bool) -> tuple[int, int, int, bool]:
@@ -1781,15 +3416,15 @@ def _challenge_tier_params(tier: str, lv_ref: int, is_ace: bool) -> tuple[int, i
 
     if tier in ('iconic', 'pinnacle'):
         if lv_ref <= 14:
-            return (20, 28 if is_ace else 26, 252 if is_ace else 192, True)
+            return (18, 24 if is_ace else 22, 128 if is_ace else 96, True)
         if lv_ref <= 22:
-            return (22, 30 if is_ace else 28, 320 if is_ace else 260, True)
+            return (20, 26 if is_ace else 24, 192 if is_ace else 152, True)
         if lv_ref <= 30:
-            return (25, 31 if is_ace else 30, 404 if is_ace else 340, True)
+            return (23, 28 if is_ace else 26, 256 if is_ace else 216, True)
         if lv_ref <= 36:
-            return (28, 31, 468 if is_ace else 420, True)
+            return (26, 30 if is_ace else 28, 340 if is_ace else 296, True)
         if lv_ref <= 43:
-            return (30, 31, 508 if is_ace else 476, True)
+            return (29, 31, 440 if is_ace else 396, True)
         return (31, 31, 508, True)
 
     if tier == 'route_elite':
@@ -1805,7 +3440,7 @@ def _challenge_tier_params(tier: str, lv_ref: int, is_ace: bool) -> tuple[int, i
             return (28, 31, 460, True)
         return (31, 31, 508, True)
 
-    # route_standard
+    # route_standard (route_tough preserves Challenge Mode calibration)
     if lv_ref <= 14:
         return (12, 16, 64, True)
     if lv_ref <= 22:
@@ -1871,28 +3506,66 @@ def compute_trainer_slot_spread(
     is_shiny: bool = False,
     slot_lv: int = 0,
     zone_off: int | None = None,
+    ability_nk: str = '',
 ) -> bytes:
     """Compute a 16-byte Law 12 (flags, nature, ivs[6], evs[6], 0, 0) record for (slot, diff=0|1|2)."""
     pidx = get_personal_entry_idx(n016, sid, form)
     pr = read_personal(bytes(n016.files[pidx]))
 
     phys_cnt = spec_cnt = 0
+    real_phys_cnt = real_spec_cnt = 0
+    phys_wt = spec_wt = 0.0
     mon_moves_nk: set[str] = set()
     for mid in move_ids:
         if 0 < mid < len(n021.files):
             mnk = norm_key(lut.move_names[mid]) if mid < len(lut.move_names) else ''
             if mnk:
                 mon_moves_nk.add(mnk)
-            cat = n021.files[mid][2]
-            if cat == 1 and mnk != 'bodypress':
+
+    _UTIL_PHYS = {'knockoff', 'uturn', 'flipturn', 'rapidspin', 'fakeout', 'feint', 'nuzzle', 'flamecharge', 'rocktomb'}
+    _UTIL_SPEC = {'voltswitch', 'icywind', 'clearsmog', 'snarl', 'strugglebug', 'acidspray'}
+    _PRIO_MOVES = {'suckerpunch', 'shadowsneak', 'iceshard', 'aquajet', 'bulletpunch', 'machpunch', 'quickattack', 'vacuumwave', 'watershuriken'}
+    _STATUS_ENABLERS = {'willowisp', 'toxic', 'thunderwave', 'glare', 'spore', 'sleeppowder', 'hypnosis', 'darkvoid', 'toxicspikes', 'nuzzle', 'scald', 'yawn'}
+    _POISON_ENABLERS = {'toxic', 'toxicspikes', 'sludgebomb', 'sludgewave', 'gunkshot', 'poisonjab', 'direclaw', 'mortalspin'}
+    _SPEED_DOUBLERS = {'slushrush', 'swiftswim', 'sandrush', 'chlorophyll', 'surgesurfer', 'unburden'}
+    is_speed_doubler = ability_nk in _SPEED_DOUBLERS
+    eff_spe = max(pr['spe'], 100) if is_speed_doubler else pr['spe']
+    all_team_mvs = team_moves_nk | mon_moves_nk
+    mon_types = {pr['type1'], pr['type2']}
+    for mid in move_ids:
+        if 0 < mid < len(n021.files):
+            mnk = norm_key(lut.move_names[mid]) if mid < len(lut.move_names) else ''
+            mv_raw = n021.files[mid]
+            mtype, cat, bp = mv_raw[0], mv_raw[2], mv_raw[3]
+            stab = 1.5 if mtype in mon_types else 1.0
+            eff_bp = max(bp, 40)
+            if mnk in ('hex', 'infernalparade') and (all_team_mvs & _STATUS_ENABLERS):
+                eff_bp = 130
+            elif mnk in ('venoshock', 'barbbarrage') and (all_team_mvs & _POISON_ENABLERS):
+                eff_bp = 130
+            elif mnk in ('lowkick', 'grassknot'):
+                eff_bp = 80
+            elif mnk in ('boltbeak', 'fishiousrend') and eff_spe >= 85:
+                eff_bp = 160
+            if cat == 1 and mnk != 'bodypress' and mnk != 'foulplay':
                 phys_cnt += 1
+                if mnk not in _UTIL_PHYS:
+                    real_phys_cnt += 1
+                u_fac = 0.45 if mnk in _UTIL_PHYS else (0.70 if mnk in _PRIO_MOVES and len(mon_moves_nk) > 1 else 1.0)
+                phys_wt += eff_bp * stab * u_fac * max(pr['atk'], 30)
             elif cat == 2:
                 spec_cnt += 1
+                if mnk not in _UTIL_SPEC:
+                    real_spec_cnt += 1
+                u_fac = 0.45 if mnk in _UTIL_SPEC else (0.70 if mnk in _PRIO_MOVES and len(mon_moves_nk) > 1 else 1.0)
+                spec_wt += eff_bp * stab * u_fac * max(pr['spa'], 30)
 
-    if item_nk == 'charizarditey':
+    if item_nk in ('charizarditey', 'choicespecs'):
         spec_cnt += 2
-    elif item_nk == 'charizarditex':
+        spec_wt += 50000.0
+    elif item_nk in ('charizarditex', 'choiceband'):
         phys_cnt += 2
+        phys_wt += 50000.0
 
     _RECOV_MOVES = {'roost', 'recover', 'slackoff', 'softboiled', 'moonlight', 'synthesis', 'morningsun', 'shoreup', 'milkdrink', 'strengthsap'}
     _DEF_BOOST_MOVES = {'irondefense', 'cottonguard', 'acidarmor', 'barrier', 'curse', 'coil', 'bulkup'}
@@ -1902,46 +3575,81 @@ def compute_trainer_slot_spread(
     is_def_bruiser = (has_body_press and (has_def_boost or has_recov or pr['def'] >= 100)) or (
         pr['def'] >= 115 and has_recov and (phys_cnt + spec_cnt <= 2)
     )
-    is_phys = (phys_cnt > spec_cnt) or (phys_cnt == spec_cnt and pr['atk'] >= pr['spa'])
-    is_wall = (phys_cnt + spec_cnt <= 1) or (
-        max(pr['atk'], pr['spa']) <= 85 and (pr['hp'] + pr['def'] + pr['spd']) >= 260
+    if phys_wt > 0.0 or spec_wt > 0.0:
+        is_phys = (phys_wt >= spec_wt)
+    else:
+        is_phys = (pr['atk'] >= pr['spa'])
+    is_mixed = (
+        real_phys_cnt >= 1 and real_spec_cnt >= 1
+        and item_nk not in ('choicespecs', 'choiceband', 'charizarditey', 'charizarditex')
+        and (min(phys_wt, spec_wt) >= 0.18 * max(phys_wt, spec_wt) or sid in (25, 681))
     )
-    is_tr_slow = ('trickroom' in team_moves_nk or 'gyroball' in mon_moves_nk) and pr['spe'] <= 55
+    is_wall = (not is_mixed) and (
+        (phys_cnt + spec_cnt <= 1) or (
+            max(pr['atk'], pr['spa']) <= 85 and (pr['hp'] + pr['def'] + pr['spd']) >= 260
+        )
+    )
+    has_self_tr = 'trickroom' in mon_moves_nk
+    has_slow_move = 'gyroball' in mon_moves_nk or 'revenge' in mon_moves_nk
+    is_tr_slow = (
+        (has_self_tr and pr['spe'] <= 90)
+        or (has_slow_move and pr['spe'] <= 75)
+        or ('trickroom' in team_moves_nk and pr['spe'] <= 55)
+    )
 
     # Gen 5 stat indices: 0=HP, 1=Atk, 2=Def, 3=Spe, 4=SpA, 5=SpD
-    # Nature IDs: 0=Hardy, 2=Brave, 3=Adamant, 5=Bold, 8=Impish, 10=Timid, 13=Jolly, 15=Modest, 17=Quiet, 20=Calm, 23=Careful
-    if is_def_bruiser:
-        opt_nature = 8 if (phys_cnt > 0 or not spec_cnt) else 5
-        primary, secondary, tertiary = 2, 0, (1 if phys_cnt > 0 else 5)
+    # Nature IDs: 0=Hardy, 2=Brave(+A-S), 3=Adamant(+A-SpA), 4=Naughty(+A-SpD),
+    # 5=Bold(+D-A), 7=Relaxed(+D-S), 8=Impish(+D-SpA), 10=Timid(+S-A), 11=Hasty(+S-D),
+    # 13=Jolly(+S-SpA), 14=Naive(+S-SpD), 15=Modest(+SpA-A), 17=Quiet(+SpA-S),
+    # 19=Rash(+SpA-SpD), 20=Calm(+SpD-A), 22=Sassy(+SpD-S), 23=Careful(+SpD-SpA)
+    if is_def_bruiser and not is_mixed:
+        if is_tr_slow:
+            opt_nature = 7
+        else:
+            opt_nature = 8 if (phys_wt >= spec_wt and phys_cnt > 0) or not spec_cnt else 5
+        primary, secondary, tertiary = 2, 0, (1 if (phys_wt >= spec_wt and phys_cnt > 0) else 5)
     elif is_wall:
         if pr['def'] >= pr['spd']:
-            opt_nature = 8 if is_phys else 5
+            opt_nature = 7 if is_tr_slow else (8 if is_phys else 5)
             primary, secondary, tertiary = 0, 2, 5
         else:
-            opt_nature = 23 if is_phys else 20
+            opt_nature = 22 if is_tr_slow else (23 if is_phys else 20)
             primary, secondary, tertiary = 0, 5, 2
+    elif is_mixed:
+        if is_tr_slow or sid == 681:  # Aegislash prefers -Spe to stay in Shield Forme
+            opt_nature = 2 if is_phys else 17
+            primary = 1 if is_phys else 4
+            secondary, tertiary = 0, (4 if is_phys else 1)
+        elif eff_spe >= 85:
+            opt_nature = 14 if pr['def'] >= pr['spd'] else 11
+            primary = 1 if is_phys else 4
+            secondary, tertiary = 3, (4 if is_phys else 1)
+        else:
+            opt_nature = 4 if is_phys else 19
+            primary = 1 if is_phys else 4
+            secondary, tertiary = (3, 4 if is_phys else 1) if eff_spe >= 70 else (0, 4 if is_phys else 1)
     elif is_phys:
         if is_tr_slow:
             opt_nature = 2
             primary, secondary, tertiary = 1, 0, 2
-        elif pr['spe'] >= 85:
+        elif eff_spe >= 85:
             opt_nature = 13
             primary, secondary, tertiary = 1, 3, 0
         else:
             opt_nature = 3
             primary = 1
-            secondary, tertiary = (3, 0) if pr['spe'] >= 70 else (0, 2)
+            secondary, tertiary = (3, 0) if eff_spe >= 70 else (0, 2)
     else:
         if is_tr_slow:
             opt_nature = 17
             primary, secondary, tertiary = 4, 0, 5
-        elif pr['spe'] >= 85:
+        elif eff_spe >= 85:
             opt_nature = 10
             primary, secondary, tertiary = 4, 3, 0
         else:
             opt_nature = 15
             primary = 4
-            secondary, tertiary = (3, 0) if pr['spe'] >= 70 else (0, 5)
+            secondary, tertiary = (3, 0) if eff_spe >= 70 else (0, 5)
 
     if diff == 2:
         base_iv, key_iv, ev_budget, use_nature = _challenge_tier_params(tier, lv_ref, is_ace)
@@ -1960,8 +3668,8 @@ def compute_trainer_slot_spread(
 
     scattered = (diff in (0, 1) and tier == 'incompetent')
     evs = _allocate_role_evs(ev_budget, primary, secondary, tertiary, scattered=scattered)
-    # Belly Drum + Sitrus Berry parity: ensure even max HP at the LIVE battle level (using real a/0/1/2 zone offset when available!)
-    if 'bellydrum' in mon_moves_nk and item_nk == 'sitrusberry' and not scattered:
+    # Belly Drum + Sitrus Berry parity: ensure even max HP at the LIVE battle level (Normal & Challenge only; Easy stays 0 EV).
+    if diff >= 1 and 'bellydrum' in mon_moves_nk and item_nk == 'sitrusberry' and not scattered:
         base_lv = max(1, min(100, slot_lv or lv_ref))
         z_off = zone_off if zone_off is not None else (4 if base_lv >= 47 else (3 if base_lv >= 35 else (2 if base_lv >= 24 else 1)))
         eff_lv = min(100, base_lv + z_off) if diff == 2 else (max(1, base_lv - z_off) if diff == 0 else base_lv)
@@ -2027,6 +3735,7 @@ def compute_boss_slot_override(
         team_moves_nk=team_moves_nk, lut=lut, n016=n016, n021=n021,
         tier=tier, diff=diff, lv_ref=lv_ref, is_ace=is_ace, is_shiny=is_shiny,
         slot_lv=int(mon.get('level', lv_ref)),
+        ability_nk=norm_key(mon.get('ability') or ''),
     )
 
 
@@ -2056,7 +3765,7 @@ def _decode_raw_n092_party(hdr: bytes, party: bytes) -> list[dict]:
     return out
 
 
-CHALLENGE_PARTIES = range(871, 931)
+CHALLENGE_PARTIES = range(871, 1000)
 
 
 def party_signature(party):
@@ -2066,13 +3775,13 @@ def party_signature(party):
 
 
 def challenge_team(tr):
-    """Keep encounter identity, species, ability, level and format fixed."""
+    """Keep encounter identity, species, ability and format fixed; allow tactical moves/item/level overrides."""
     plan = tr['challenge']
     if not plan['title'] or not plan['plan'] or len(set(plan['responses'])) < 2:
         raise ValueError(f"Incomplete challenge tactic tr_{tr['id']}")
     party = []
     for mon, edit in zip(tr['pokemon'], plan['sets'], strict=True):
-        if set(edit) != {'moves', 'item'} or not 1 <= len(set(edit['moves'])) == len(edit['moves']) <= 4:
+        if not ({'moves', 'item'} <= set(edit) <= {'moves', 'item', 'level'}) or not 1 <= len(set(edit['moves'])) == len(edit['moves']) <= 4:
             raise ValueError(f"Invalid challenge set tr_{tr['id']}")
         party.append({**mon, **edit})
     if party_signature(party) == party_signature(tr['pokemon']):
@@ -2101,7 +3810,7 @@ def sync_boss_trainer_overrides(
             zid = {497: 561, 1059: 1087}.get(tid_)
         if zid is not None and 0 <= int(zid) < len(_z012_buf) // 48:
             off_val = _z012_buf[int(zid) * 48 + 35] >> 5
-            return min(4, off_val) if int(zid) < 640 and off_val == 5 else off_val
+            return min(4, off_val) if off_val == 5 else off_val
         return None
     boss_tbl = read_boss_override_table(arm9_raw)
     orig_shiny_by_tid: dict[int, set[int]] = {}
@@ -2153,6 +3862,8 @@ def sync_boss_trainer_overrides(
                 or any(n091.files[dst]) or any(n092.files[dst])):
             raise ValueError(f'Challenge party record {dst} is not free')
         alt = challenge_team(tr)
+        if 'zone_id' not in alt and origin in (497, 1059):
+            alt['zone_id'] = {497: 561, 1059: 1087}[origin]
         alt['money'] = n091.files[origin][17]
         try:
             n091.files[dst], n092.files[dst] = encode_trainer(bytes(n091.files[origin]), alt, lut, n016)
@@ -2184,6 +3895,7 @@ def sync_boss_trainer_overrides(
                     norm_key(p.get('item') or ''),
                     is_sh,
                     int(p['level']),
+                    norm_key(p.get('ability') or ''),
                 ))
         elif n091 is not None and tid < len(n091.files) and tid < len(n092.files):
             raw_mons = _decode_raw_n092_party(bytes(n091.files[tid]), bytes(n092.files[tid]))
@@ -2199,7 +3911,7 @@ def sync_boss_trainer_overrides(
             for k, rm in enumerate(raw_mons):
                 it_nm = lut.item_names[rm['item_id']] if 0 < rm['item_id'] < len(lut.item_names) else ''
                 mons_meta.append((
-                    rm['species_id'], rm['form'], rm['move_ids'], norm_key(it_nm), k in sh_orig, rm['level'],
+                    rm['species_id'], rm['form'], rm['move_ids'], norm_key(it_nm), k in sh_orig, rm['level'], '',
                 ))
         else:
             tr3d.extend(b'\x00' * TR3D_STRIDE)
@@ -2209,7 +3921,7 @@ def sync_boss_trainer_overrides(
         for diff in (0, 1, 2):
             for k in range(6):
                 if k < n_mons:
-                    sid, fm, mv_ids, it_nk, is_sh, slv = mons_meta[k]
+                    sid, fm, mv_ids, it_nk, is_sh, slv, ab_nk = mons_meta[k]
                     if 0 < sid < len(n016.files):
                         tr3d.extend(compute_trainer_slot_spread(
                             sid=sid, form=fm, move_ids=mv_ids, item_nk=it_nk,
@@ -2217,6 +3929,7 @@ def sync_boss_trainer_overrides(
                             tier=tier, diff=diff, lv_ref=lv_ref,
                             is_ace=(k == n_mons - 1), is_shiny=is_sh, slot_lv=slv,
                             zone_off=_zone_off_for_tid(t, tid),
+                            ability_nk=ab_nk,
                         ))
                     else:
                         tr3d.extend(b'\x00' * 16)
@@ -2400,7 +4113,8 @@ def sync_mega_forms(
             continue
         seen.add(key)
 
-        p0 = get_personal_entry_idx(n016, sp, 0)
+        base_fm = int(rec.get('u0', 0))
+        p0 = get_personal_entry_idx(n016, sp, base_fm)
         pf = get_personal_entry_idx(n016, sp, fm)
         b0_van = read_personal(bytes(n016_vanilla.files[p0]))
         mf_van = read_personal(bytes(n016_vanilla.files[pf]))
@@ -2442,7 +4156,8 @@ def sync_mega_forms(
             types_synced += 1
 
         new_pf = bytearray(write_personal(bytes(n016.files[pf]), patch, lut))
-        # 5a. Sync TM01-TM95 + HM01-HM06 compatibility bitmask (bytes 40..52 = 0x28..0x35 in a/0/1/6)
+        # 5a. Sync TM01-TM95 + HM01-HM06 compatibility bitmask (0x28..0x34 in a/0/1/6;
+        #     bytes 0x35..0x37 hold BB2's B2\x01 extended ability high-bytes and MUST NOT be overwritten!)
         new_pf[0x28:0x35] = bytes(n016.files[p0])[0x28:0x35]
         n016.files[pf] = bytes(new_pf)
 
@@ -2505,6 +4220,18 @@ def _read_ls_pairs(raw: bytes) -> list[tuple[int, int]]:
     return out
 
 
+EXACT_MIRROR_COSMETIC_FORMS: set[tuple[str, int]] = {
+    ('Cramorant', 1), ('Cramorant', 2),
+    ('Flabébé', 1), ('Flabébé', 2), ('Flabébé', 3), ('Flabébé', 4),
+    ('Floette', 1), ('Floette', 2), ('Floette', 3), ('Floette', 4),
+    ('Florges', 1), ('Florges', 2), ('Florges', 3), ('Florges', 4),
+    ('Mimikyu', 1),
+    ('Morpeko', 1),
+    ('Tatsugiri', 1), ('Tatsugiri', 2),
+    ('Zygarde', 2),
+}
+
+
 def is_distinct_non_mega_form(
     sp: int,
     fm: int,
@@ -2517,12 +4244,14 @@ def is_distinct_non_mega_form(
     sp_name = lut.species_names[sp] if sp < len(lut.species_names) else ''
     if (sp_name, fm) in INTENTIONAL_DISTINCT_FORMS:
         return True
+    if (sp_name, fm) in EXACT_MIRROR_COSMETIC_FORMS:
+        return False
     # Castform weather shifts (Sunny/Rainy/Snowy) are mid-battle Forecast forms -> always sync to Form 0!
     if sp == 351:
         return False
     p0_v = read_personal(bytes(n016_vanilla.files[sp]))
     pf_v = read_personal(bytes(n016_vanilla.files[pidx]))
-    same_type_v = (p0_v['type1'], p0_v['type2']) == (pf_v['type1'], pf_v['type2'])
+    same_type_v = {p0_v['type1'], p0_v['type2']} == {pf_v['type1'], pf_v['type2']}
     same_ls_v = (
         sp < len(n018_vanilla.files)
         and pidx < len(n018_vanilla.files)
@@ -2604,7 +4333,9 @@ def sync_alternate_forms(
                 if (tml_buf[ro + sb] & sm) and not (tml_vanilla[ro + sb] & sm):
                     added_tml_rows.append(r)
 
-        if not added_ls_pairs and not has_added_tm and not added_tml_rows and ls0_van_raw == ls0_rx_raw:
+        sp_nm_loop = lut.species_names[sp] if sp < len(lut.species_names) else ''
+        has_exact_cos = any((sp_nm_loop, _cf) in EXACT_MIRROR_COSMETIC_FORMS for _cf in range(1, fc))
+        if not added_ls_pairs and not has_added_tm and not added_tml_rows and ls0_van_raw == ls0_rx_raw and not has_exact_cos:
             continue
 
         for fm in range(1, fc):
@@ -2620,8 +4351,10 @@ def sync_alternate_forms(
             if sp < len(n018.files) and pidx < len(n018.files):
                 lsf_van_raw = bytes(n018_vanilla.files[pidx])
                 lsf_cur_raw = bytes(n018.files[pidx])
-                if lsf_van_raw == ls0_van_raw and lsf_cur_raw == lsf_van_raw:
-                    # Identical vanilla learnset and not individually customized -> mirror Redux Form 0 exactly!
+                sp_nm = lut.species_names[sp] if sp < len(lut.species_names) else ''
+                is_exact_cosmetic = (sp_nm, fm) in EXACT_MIRROR_COSMETIC_FORMS
+                if is_exact_cosmetic or (lsf_van_raw == ls0_van_raw and lsf_cur_raw in (lsf_van_raw, dedupe_learnset_bytes(lsf_van_raw, lut))):
+                    # Identical vanilla learnset (or exact cosmetic/mid-battle form) -> mirror Redux Form 0 exactly!
                     if ls0_rx_raw != lsf_cur_raw:
                         n018.files[pidx] = ls0_rx_raw
                         ls_synced += 1
@@ -3369,12 +5102,33 @@ def ability_item_issue(ability, item, moves):
     return None
 
 
+_TRAPPING_MOVES = frozenset("""
+    bind wrap firespin whirlpool sandtomb clamp magmastorm infestation snaptrap thundercage
+""".split())
+
+_SELF_DROP_MOVES = frozenset("""
+    overheat leafstorm dracometeor psychoboost fleurcannon makeitrain superpower
+    closecombat headlongrush armorcannon dragonascent vcreate hammerarm icehammer
+    shellsmash clangingscales hyperspacefury spinout curse scaleshot
+""".split())
+
+_LAGGING_OK_MOVES = frozenset("""
+    trick switcheroo fling gyroball payback avalanche revenge metalburst counter mirrorcoat
+""".split())
+
+
 def item_issue(item, moves):
     """Return a definite incompatibility. Conditional payoffs are audited separately."""
     if item == 'powerherb' and not moves & CHARGE:
         return 'no accelerated move'
     if item == 'lightclay' and not moves & {'reflect', 'lightscreen', 'auroraveil'}:
         return 'no screen'
+    if item == 'bindingband' and not moves & _TRAPPING_MOVES:
+        return 'no partial-trapping move'
+    if item == 'whiteherb' and not moves & _SELF_DROP_MOVES:
+        return 'no self-stat-dropping move'
+    if item in ('fullincense', 'laggingtail') and not moves & _LAGGING_OK_MOVES:
+        return 'moves last without Trick/Switcheroo/Fling/payoff'
     return None
 
 
@@ -3508,11 +5262,31 @@ def sanitize_battle_facility_narc(
                 else:
                     seen_in_set.add(mv)
         has_trick = any(m in trick_mids for m in mvs)
+        _choice_bad_nks = {
+            'firstimpression', 'fakeout', 'hyperbeam', 'gigaimpact', 'rockwrecker',
+            'blastburn', 'hydrocannon', 'frenzyplant', 'roaroftime', 'prismaticlaser',
+            'eternabeam', 'meteorassault',
+        }
         anti_syn_slots: set[int] = set()
         if (it in choice_iids and not has_trick) or it == av_iid:
             for slot_i, mv in enumerate(mvs):
-                if 0 < mv < len(n021.files) and n021.files[mv][2] == 0:
+                if 0 < mv < len(n021.files) and (
+                    n021.files[mv][2] == 0
+                    or (it in choice_iids and not has_trick and norm_key(lut.move_names[mv]) in _choice_bad_nks)
+                ):
                     anti_syn_slots.add(slot_i)
+        # Swap Rest off any facility mon whose regular ability slots include sleep/status immunity (Insomnia/Vital Spirit/Purifying Salt)
+        rest_mid = lut.move_id('Rest')
+        if rest_mid in mvs and 0 < sp < len(n016.files):
+            _pr_rs = read_personal(bytes(n016.files[get_personal_entry_idx(n016, sp, fm)]))
+            _ab_nks_rs = {norm_key(lut.ability_names[a]) for a in (_pr_rs['ability1'], _pr_rs['ability2']) if a}
+            if _ab_nks_rs & {'insomnia', 'vitalspirit', 'purifyingsalt', 'sweetveil', 'comatose'}:
+                for slot_i, mv in enumerate(mvs):
+                    if mv == rest_mid:
+                        rep_rs = next((c for c in (lut.move_id('Pain Split'), protect_id) if c not in mvs), protect_id)
+                        mvs[slot_i] = rep_rs
+                        moves_fixed += 1
+                        changed = True
         if any(m in banned_mids for m in mvs) or dup_slots or anti_syn_slots:
             legal = _legal_pool(sp, fm)
             legal_set = set(legal)
@@ -3528,13 +5302,18 @@ def sanitize_battle_facility_narc(
                     if cand in legal_set and cand not in cur_set:
                         if need_dmg and (cand >= len(n021.files) or n021.files[cand][2] == 0):
                             continue
+                        if it in choice_iids and norm_key(lut.move_names[cand]) in _choice_bad_nks:
+                            continue
                         rep = cand
                         break
-                # 2. Fallback to highest-BP legal non-banned move from the species' own movepool
+                # 2. Fallback to highest-BP reliable non-conditional move from the species' own movepool
                 if rep == 0 and legal:
                     best_score = -1
                     for cand in legal:
                         if cand in cur_set or cand >= len(n021.files):
+                            continue
+                        cnk = norm_key(lut.move_names[cand])
+                        if cnk in CONDITIONAL_ATTACKS or cnk in _choice_bad_nks:
                             continue
                         cat = n021.files[cand][2]
                         bp = n021.files[cand][3]
@@ -3585,6 +5364,104 @@ def sanitize_battle_facility_narc(
                     mvs[weak_si] = best_stab
                     moves_fixed += 1
                     changed = True
+            # Post-rebalance Atk/SpA polarization rescue: if a species has a >20-pt stat gap
+            # and its facility moveset runs >=2 attacks entirely in the weaker category without
+            # strong matching setup (or any gap>=35 even with weak setup), rebuild those slots + EV/Nature!
+            if abs(pr_st['atk'] - pr_st['spa']) >= 21 and len(dmg_slots) >= 1:
+                pref_cat_pol = 1 if pr_st['atk'] > pr_st['spa'] else 2
+                wrong_cat_pol = 2 if pref_cat_pol == 1 else 1
+                _EXEMPT_POL = {'bodypress', 'foulplay', 'knockoff', 'uturn', 'flipturn', 'voltswitch', 'rapidspin', 'fakeout', 'icywind', 'bulldoze', 'nightshade', 'seismictoss'}
+                _SETUP_FOR_WRONG = ({'nastyplot', 'calmmind', 'quiverdance', 'tailglow'} if wrong_cat_pol == 2
+                                    else ({'swordsdance', 'dragondance', 'bulkup', 'coil', 'bellydrum', 'shiftgear'}
+                                          if abs(pr_st['atk'] - pr_st['spa']) >= 40
+                                          else {'swordsdance', 'dragondance', 'bulkup', 'curse', 'coil', 'bellydrum', 'shiftgear'}))
+                cur_nks_pol = {norm_key(lut.move_names[m]) for m in mvs if m}
+                non_exempt_dmg = [
+                    (si, m, mt, mc, mbp) for si, m, mt, mc, mbp in dmg_slots
+                    if norm_key(lut.move_names[m]) not in _EXEMPT_POL
+                ]
+                if (len(non_exempt_dmg) >= 1
+                        and all(mc == wrong_cat_pol for _, _, _, mc, _ in non_exempt_dmg)
+                        and not (cur_nks_pol & _SETUP_FOR_WRONG)):
+                    legal_pol = [
+                        c for c in _legal_pool(sp, fm)
+                        if c < len(n021.files) and n021.files[c][2] == pref_cat_pol and n021.files[c][3] >= 55
+                        and norm_key(lut.move_names[c]) not in CONDITIONAL_ATTACKS
+                    ]
+                    if len(legal_pol) >= len(non_exempt_dmg):
+                        # Pick best distinct-type STABs first, then coverage
+                        used_types_pol: set[int] = set()
+                        picked_pol: list[int] = []
+                        cur_keep = {mvs[i] for i in range(4) if i not in {x[0] for x in non_exempt_dmg}}
+                        for stab_pass in (True, False):
+                            cands = sorted(
+                                [c for c in legal_pol if c not in cur_keep and c not in picked_pol
+                                 and ((n021.files[c][0] in cur_types) == stab_pass)],
+                                key=lambda c: (n021.files[c][3] <= 120, n021.files[c][3]),
+                                reverse=True,
+                            )
+                            for c in cands:
+                                ct = n021.files[c][0]
+                                if ct not in used_types_pol:
+                                    picked_pol.append(c)
+                                    used_types_pol.add(ct)
+                                    if len(picked_pol) >= len(non_exempt_dmg):
+                                        break
+                            if len(picked_pol) >= len(non_exempt_dmg):
+                                break
+                        if len(picked_pol) >= len(non_exempt_dmg):
+                            for (si, _, _, _, _), new_m in zip(non_exempt_dmg, picked_pol):
+                                mvs[si] = new_m
+                                moves_fixed += 1
+                            # If Curse was paired with now-Special moves on a >=40 SpA-biased mon, swap Curse -> Protect/Recover
+                            if pref_cat_pol == 2:
+                                curse_id = lut.move_id('Curse')
+                                for ci in range(4):
+                                    if mvs[ci] == curse_id:
+                                        rep_c = next((c for c in _legal_pool(sp, fm) if c not in mvs and norm_key(lut.move_names[c]) in ('recover', 'calmmind', 'amnesia', 'protect')), protect_id)
+                                        if rep_c not in mvs:
+                                            mvs[ci] = rep_c
+                                            moves_fixed += 1
+                            # Flip EV bit (bit1=Atk <-> bit4=SpA) and nature (Adamant/Jolly <-> Modest/Timid)
+                            if pref_cat_pol == 1:
+                                if ev & 0x10:
+                                    ev = (ev & ~0x10) | 0x02
+                                if nat in (10, 15, 16, 17, 18, 19):
+                                    nat = 13 if pr_st['spe'] >= 85 else 3
+                                if it == csp_iid:
+                                    it = cb_iid
+                            else:
+                                if ev & 0x02:
+                                    ev = (ev & ~0x02) | 0x10
+                                if nat in (1, 2, 3, 4, 13):
+                                    nat = 10 if pr_st['spe'] >= 85 else 15
+                                if it == cb_iid:
+                                    it = csp_iid
+                            changed = True
+            # Backwards / orphaned setup rescue (e.g. Claydol Calm Mind / Houndour Howl with 0 matching attacks):
+            _PHYS_SU = {'swordsdance', 'dragondance', 'bulkup', 'coil', 'bellydrum', 'honeclaws', 'shiftgear', 'victorydance', 'howl', 'tidyup'}
+            _SPEC_SU = {'nastyplot', 'calmmind', 'quiverdance', 'tailglow', 'geomancy'}
+            _n_p_now = sum(1 for m in mvs if 0 < m < len(n021.files) and n021.files[m][2] == 1 and n021.files[m][3] > 0)
+            _n_s_now = sum(1 for m in mvs if 0 < m < len(n021.files) and n021.files[m][2] == 2 and n021.files[m][3] > 0)
+            for si_su, m_su in enumerate(mvs):
+                if not m_su:
+                    continue
+                nk_su = norm_key(lut.move_names[m_su])
+                if (nk_su in _PHYS_SU and _n_p_now == 0) or (nk_su in _SPEC_SU and _n_s_now == 0):
+                    want_cat = 2 if (_n_s_now > 0 or (_n_p_now == 0 and pr_st['spa'] >= pr_st['atk'])) else 1
+                    pool_su = [
+                        c for c in _legal_pool(sp, fm)
+                        if c not in mvs and c < len(n021.files) and n021.files[c][2] == want_cat and 50 <= n021.files[c][3] <= 120
+                        and norm_key(lut.move_names[c]) not in CONDITIONAL_ATTACKS
+                    ]
+                    if pool_su:
+                        mvs[si_su] = max(pool_su, key=lambda c: (n021.files[c][0] in cur_types, n021.files[c][3]))
+                        moves_fixed += 1
+                        changed = True
+                        if want_cat == 1:
+                            _n_p_now += 1
+                        else:
+                            _n_s_now += 1
         # Check the final moves, since even a legal STAB substitution can orphan an item.
         if 0 < sp < len(n016.files) and not facility_progress(mvs, lut, n021):
             keep = {'followme', 'batonpass', 'lovelykiss', 'hypnosis', 'stealthrock', 'healpulse', 'trick', 'switcheroo'}
@@ -3603,9 +5480,52 @@ def sanitize_battle_facility_narc(
                                 n021.files[m][2] == preferred, n021.files[m][3]))
                 moves_fixed += 1
                 changed = True
+        # Universal Facility Nature & EV Coherence Rescue (runs after ALL move edits):
+        # never leave -Atk/+SpA nature or SpA EVs on pure-physical sets, or -SpA/+Atk nature or Atk EVs on pure-special sets!
+        if 0 < sp < len(n016.files):
+            _final_ne_cats = {
+                n021.files[m][2] for m in mvs
+                if 0 < m < len(n021.files) and n021.files[m][2] in (1, 2) and n021.files[m][3] > 0
+                and norm_key(lut.move_names[m]) not in {'bodypress', 'foulplay', 'knockoff', 'uturn', 'flipturn', 'voltswitch', 'rapidspin', 'fakeout', 'icywind', 'bulldoze', 'nightshade', 'seismictoss'}
+            }
+            if _final_ne_cats == {1}:
+                if nat in (5, 10, 15, 16, 17, 19, 20):  # -Atk or +SpA on pure-physical
+                    nat = {5: 8, 10: 13, 15: 3, 16: 3, 17: 2, 19: 3, 20: 23}[nat]
+                    changed = True
+                if ev & 0x10:
+                    ev = (ev & ~0x10) | 0x02
+                    changed = True
+            elif _final_ne_cats == {2}:
+                if nat in (1, 2, 3, 4, 8, 13, 23):  # -SpA or +Atk on pure-special
+                    nat = {1: 15, 2: 17, 3: 15, 4: 15, 8: 5, 13: 10, 23: 20}[nat]
+                    changed = True
+                if ev & 0x02:
+                    ev = (ev & ~0x02) | 0x10
+                    changed = True
+            _final_mkeys = {norm_key(lut.move_names[m]) for m in mvs if m}
+            if ('trickroom' in _final_mkeys or 'gyroball' in _final_mkeys) and pr_st['spe'] <= 90:
+                if nat in (10, 11, 13, 14):  # +Spe (Timid/Hasty/Jolly/Naive)
+                    nat = 17 if _final_ne_cats == {2} else (2 if _final_ne_cats == {1} else (7 if pr_st['def'] >= pr_st['spd'] else 22))
+                    changed = True
+                if ev & 0x08:  # Spe EV bit -> move into HP
+                    ev = (ev & ~0x08) | 0x01
+                    changed = True
         move_keys = {norm_key(lut.move_names[m]) for m in mvs if m}
+        mb_iid = lut.item_id('Muscle Band')
+        wg_iid = lut.item_id('Wise Glasses')
+        lefties_iid = lut.item_id('Leftovers')
+        if it in (mb_iid, wg_iid):
+            cats_bw = [n021.files[m][2] for m in mvs if 0 < m < len(n021.files) and n021.files[m][3] > 0]
+            if it == mb_iid and 1 not in cats_bw:
+                it = wg_iid if 2 in cats_bw else sitrus_iid
+                items_fixed += 1
+                changed = True
+            elif it == wg_iid and 2 not in cats_bw:
+                it = mb_iid if 1 in cats_bw else sitrus_iid
+                items_fixed += 1
+                changed = True
         if item_issue(norm_key(lut.item_names[it]), move_keys):
-            it = sitrus_iid
+            it = lefties_iid if norm_key(lut.item_names[it]) in ('bindingband', 'fullincense', 'laggingtail') else sitrus_iid
             items_fixed += 1
             changed = True
         # Fix Choice Band / Choice Specs damage-category mismatches (preserving Trick/Switcheroo)
@@ -3630,6 +5550,38 @@ def sanitize_battle_facility_narc(
         if changed:
             narc.files[idx] = struct.pack('<HHHHHBBHH', sp, mvs[0], mvs[1], mvs[2], mvs[3], ev, nat, it, fm)
     return items_fixed, moves_fixed
+
+
+def patch_custom_mart_prices(
+    n282: ndspy.narc.NARC,
+    mart_counts: bytes | bytearray,
+    custom_mart_prices: list[dict],
+    lut: BB2Lookup,
+) -> int:
+    """Patch 0xFFFF-terminated 4-byte-aligned u32 custom prices in a/2/8/2[midx]."""
+    patched = 0
+    for entry in custom_mart_prices or []:
+        midx = int(entry['mart_id'])
+        raw = bytearray(n282.files[midx])
+        cnt = mart_counts[midx] if midx < len(mart_counts) else (len(raw) // 2)
+        sentinel_off = cnt * 2
+        if len(raw) < sentinel_off + 2 or struct.unpack_from('<H', raw, sentinel_off)[0] != 0xFFFF:
+            raise ValueError(f'mart {midx} does not contain a 0xFFFF custom-price table')
+        price_off = sentinel_off + 2
+        if price_off % 4 != 0:
+            price_off += 2
+        if len(raw) < price_off + cnt * 4:
+            raise ValueError(f'mart {midx} custom-price table truncated ({len(raw)} < {price_off + cnt * 4})')
+        item_ids = [struct.unpack_from('<H', raw, j * 2)[0] for j in range(cnt)]
+        for it_name, new_price in (entry.get('prices') or {}).items():
+            iid = lut.item_id(it_name)
+            if iid not in item_ids:
+                raise ValueError(f'mart {midx} does not stock {it_name!r} (id={iid})')
+            slot_i = item_ids.index(iid)
+            struct.pack_into('<I', raw, price_off + slot_i * 4, int(new_price))
+            patched += 1
+        n282.files[midx] = bytes(raw)
+    return patched
 
 
 def patch_egg_moves(n124: ndspy.narc.NARC, egg_additions: list[dict], lut: BB2Lookup) -> tuple[int, int]:
@@ -3663,19 +5615,163 @@ def patch_egg_moves(n124: ndspy.narc.NARC, egg_additions: list[dict], lut: BB2Lo
 
 
 def normalize_postgame_challenge_offsets(n012: ndspy.narc.NARC) -> int:
-    """Normalize Unova postgame zones (zid < 640) whose native Challenge level offset (byte 35 >> 5)
-    is +5 down to +4 so 100% of Unova postgame & Johto zones match src/difficulty_rules.c chal_rx's +4 cap!
-    Returns count of normalized zones.
+    """Normalize all zones whose native Challenge level offset (byte 35 >> 5) is +5
+    down to +4 so no Unova postgame or Johto zone stacks a +5 level bonus on top of
+    Normal +1 boss Aces or shared Edge EXP caps. Returns count of normalized zones.
     """
     buf = bytearray(n012.files[0])
     fixed = 0
-    for zid in range(min(640, len(buf) // 48)):
+    for zid in range(len(buf) // 48):
         off = zid * 48 + 35
         if (buf[off] >> 5) == 5:
             buf[off] = (buf[off] & 0x1F) | (4 << 5)
             fixed += 1
     n012.files[0] = bytes(buf)
     return fixed
+
+
+# =============================================================================
+# Law 8ae: Zero Unaccounted Unused Abilities & Moves
+#   Every non-placeholder ability and move in the ROM must have at least one
+#   playable learner/holder (across a/0/1/6, a/0/6/5[1017] incl. special Megas,
+#   a/0/1/8, TM01-TM199/HM01-HM06, Gen 5 special tutors, and a/1/2/4 egg moves)
+#   UNLESS explicitly excluded below with a concrete design justification.
+# =============================================================================
+
+GEN5_SPECIAL_TUTOR_MOVES: tuple[int, ...] = (
+    520,  # bit 0: Grass Pledge
+    519,  # bit 1: Fire Pledge
+    518,  # bit 2: Water Pledge
+    338,  # bit 3: Frenzy Plant
+    307,  # bit 4: Blast Burn
+    308,  # bit 5: Hydro Cannon
+    434,  # bit 6: Draco Meteor
+    548,  # bit 7: Secret Sword
+)
+
+EXEMPT_UNUSED_ABILITIES: dict[int, tuple[str, str]] = {
+    35: ('Illuminate', 'Zero combat effect in Gen 5 (wild encounter-rate bloat superseded by DexNav).'),
+    129: ('Defeatist', 'Pure crippling handicap (-50% offenses below half HP) with zero strategic upside.'),
+    145: ('Big Pecks', 'Blocks Defense drops only; strictly inferior subset of Clear Body / White Smoke / Mirror Armor.'),
+    237: ('Ball Fetch', 'Retrieves one failed Poké Ball once if holding no item; dead in trainer battles and obsolete with ₽100 Poké Balls.'),
+}
+
+EXEMPT_UNUSED_MOVES: dict[int, tuple[str, str]] = {
+    165: ('Struggle', 'Engine-only 0-PP desperation fallback; never learnable.'),
+    627: ('Roar of Time', 'Unreferenced duplicate-name Collection custom slot (Dialga uses canonical 459: Roar of Time).'),
+    851: ('Tera Blast', 'Gen 9 Terastallization move; without Terastallization it is a plain 80 BP Normal Special outclassed by Tri Attack / Hyper Voice.'),
+}
+
+
+def parse_all_mega_abilities(raw_mega: bytes, lut: BB2Lookup) -> set[int]:
+    """Return every active transformation ability ID in a/0/6/5[1017], including both
+    standard stone Megas (parse_mega_table) and special move/form-flag Megas
+    (Mega Rayquaza Delta Stream, Terapagos Stellar Teraform Zero, Mega Zygarde Nihil Core).
+    """
+    used = {int(rec['ability_id']) for rec in parse_mega_table(raw_mega, lut) if rec.get('ability_id')}
+    n_sp = len(lut.species_names)
+    n_ab = len(lut.ability_names)
+    for off in range(0, len(raw_mega) - 17, 18):
+        sp, item, _weight, abil, _u0, form = struct.unpack_from('<HHHHBB', raw_mega, off)
+        if not (1 <= sp < n_sp and 1 <= abil < n_ab and 1 <= form <= 15):
+            continue
+        tail = struct.unpack_from('<4H', raw_mega, off + 10)
+        # Standard zero-tail, move-triggered Mega (e.g. Rayquaza Dragon Ascent move 620),
+        # or form-flag Mega (e.g. Terapagos/Zygarde tail=(0,0,0,256)).
+        if tail == (0, 0, 0, 0) or (item == 0 and 1 <= tail[0] < len(lut.move_names) and tail[1:] == (0, 0, 0)) or tail == (0, 0, 0, 256):
+            used.add(int(abil))
+    return used
+
+
+def audit_unused_abilities_and_moves(
+    n016: ndspy.narc.NARC,
+    n018: ndspy.narc.NARC,
+    n021: ndspy.narc.NARC,
+    n065: ndspy.narc.NARC,
+    n124: ndspy.narc.NARC,
+    tml_buf: bytes | bytearray,
+    tm_bit_map: dict[int, int],
+    ext_tm_map: dict[int, int],
+    lut: BB2Lookup,
+) -> dict:
+    """Audit Law 8ae: every non-placeholder ability & move must either be used by a playable
+    species/form/Mega or explicitly registered in EXEMPT_UNUSED_ABILITIES / EXEMPT_UNUSED_MOVES,
+    with zero stale exemptions.
+    """
+    real_pidxs: set[int] = set()
+    for sp in range(1, len(lut.species_names)):
+        sn = lut.species_names[sp]
+        if not sn or sn.startswith('-') or sp >= len(n016.files):
+            continue
+        raw0 = bytes(n016.files[sp])
+        if len(raw0) < 33 or sum(raw0[:6]) == 0:
+            continue
+        real_pidxs.add(sp)
+        fc = max(1, raw0[32])
+        for fm in range(1, fc):
+            try:
+                idx = get_personal_entry_idx(n016, sp, fm)
+            except ValueError:
+                break
+            if idx < len(n016.files) and sum(n016.files[idx][:6]) > 0:
+                real_pidxs.add(idx)
+
+    used_abs = parse_all_mega_abilities(bytes(n065.files[MEGA_TABLE_FILE_IDX]), lut)
+    used_moves: set[int] = set()
+
+    for pidx in real_pidxs:
+        rawp = bytes(n016.files[pidx])
+        pd = read_personal(rawp)
+        for k in ('ability1', 'ability2', 'ability_hidden'):
+            if pd[k]:
+                used_abs.add(int(pd[k]))
+        if pidx < len(n018.files):
+            for _lv, mid in parse_levelup_learnset(bytes(n018.files[pidx])):
+                if mid:
+                    used_moves.add(int(mid))
+        for mid, bit in tm_bit_map.items():
+            if 40 + (bit >> 3) < len(rawp) and ((rawp[40 + (bit >> 3)] >> (bit & 7)) & 1):
+                used_moves.add(int(mid))
+        used_moves.update(read_tml1_compat(bytes(tml_buf), pidx, ext_tm_map))
+        if len(rawp) > 0x38:
+            sb = rawp[0x38]
+            for bit, mid in enumerate(GEN5_SPECIAL_TUTOR_MOVES):
+                if (sb >> bit) & 1:
+                    used_moves.add(mid)
+
+    for sid in range(1, len(n124.files)):
+        eraw = bytes(n124.files[sid])
+        if len(eraw) >= 2:
+            cnt = struct.unpack_from('<H', eraw, 0)[0]
+            if 2 + cnt * 2 <= len(eraw):
+                for mid in struct.unpack_from(f'<{cnt}H', eraw, 2):
+                    if mid:
+                        used_moves.add(int(mid))
+
+    active_abs = {
+        aid for aid in range(1, len(lut.ability_names))
+        if lut.ability_names[aid] and not lut.ability_names[aid].startswith('-') and lut.ability_names[aid].strip()
+    }
+    active_moves = {
+        mid for mid in range(1, min(len(lut.move_names), len(n021.files)))
+        if lut.move_names[mid] and not lut.move_names[mid].startswith('-') and lut.move_names[mid].strip()
+    }
+
+    unused_abs = sorted(active_abs - used_abs)
+    unused_moves = sorted(active_moves - used_moves)
+    return {
+        'active_abilities': len(active_abs),
+        'used_abilities': len(active_abs & used_abs),
+        'exempt_abilities': len(EXEMPT_UNUSED_ABILITIES),
+        'unaccounted_abilities': [(aid, lut.ability_names[aid]) for aid in unused_abs if aid not in EXEMPT_UNUSED_ABILITIES],
+        'stale_ability_exemptions': [(aid, EXEMPT_UNUSED_ABILITIES[aid][0]) for aid in sorted(EXEMPT_UNUSED_ABILITIES) if aid in used_abs],
+        'active_moves': len(active_moves),
+        'used_moves': len(active_moves & used_moves),
+        'exempt_moves': len(EXEMPT_UNUSED_MOVES),
+        'unaccounted_moves': [(mid, lut.move_names[mid]) for mid in unused_moves if mid not in EXEMPT_UNUSED_MOVES],
+        'stale_move_exemptions': [(mid, EXEMPT_UNUSED_MOVES[mid][0]) for mid in sorted(EXEMPT_UNUSED_MOVES) if mid in used_moves],
+    }
+
 
 
 

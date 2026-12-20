@@ -1,9 +1,15 @@
 /* Boundless AI policy rules — independently tested contracts. */
 #include "battle_ai_strategy.h"
 
+#ifdef __arm__
+#define BAI_VM_FN __attribute__((section(".ai_vm")))
+#else
+#define BAI_VM_FN
+#endif
+
 /* Status effects have their own rules. Glare can paralyze a Ground type,
  * and a failed secondary effect never invalidates a damaging attack. */
-int bai_status_fails(uint32_t move, uint32_t condition, uint32_t types,
+BAI_VM_FN int bai_status_fails(uint32_t move, uint32_t condition, uint32_t types,
                      uint32_t status, int already, uint32_t attacker, uint32_t defender) {
     if (condition == BAI_SEED) return already || (types & (1u << 11)); /* Grass */
     if (condition == BAI_CONFUSION) return already || defender == 20u; /* Own Tempo */
@@ -11,13 +17,15 @@ int bai_status_fails(uint32_t move, uint32_t condition, uint32_t types,
         if (already) return 1;
         condition = BAI_SLEEP;
     }
+    if (defender == 272u || defender == 213u) return 1; /* Purifying Salt, Comatose */
     switch (condition) {
     case BAI_SLEEP:
-        return status || defender == 15u || defender == 72u; /* Insomnia, Vital Spirit */
+        return status || defender == 15u || defender == 72u || defender == 175u; /* Insomnia, Vital Spirit, Sweet Veil */
     case BAI_BURN:
-        return status || (types & (1u << 9)) || defender == 41u; /* Fire, Water Veil */
+        return status || (types & (1u << 9)) || defender == 41u || defender == 85u ||
+               defender == 199u || defender == 270u; /* Fire, Water Veil, Heatproof, Water Bubble, Thermal Exchange */
     case BAI_POISON:
-        return status || defender == 17u || /* Immunity */
+        return status || defender == 17u || defender == 257u || /* Immunity, Pastel Veil */
                (attacker != 212u && (types & ((1u << 3) | (1u << 8)))); /* Corrosion */
     case BAI_PARALYSIS:
         return status || defender == 7u || (types & (1u << 12)) || /* Limber, Electric */
@@ -28,7 +36,7 @@ int bai_status_fails(uint32_t move, uint32_t condition, uint32_t types,
 }
 
 /* Return the native side-effect index, or -1 for unrelated moves. */
-int bai_side_effect(uint32_t move) {
+BAI_VM_FN int bai_side_effect(uint32_t move) {
     switch (move) {
     case 115: return 0; /* Reflect */
     case 113: return 1; /* Light Screen */
@@ -37,11 +45,12 @@ int bai_side_effect(uint32_t move) {
     case 191: return 6; /* Spikes */
     case 390: return 7; /* Toxic Spikes */
     case 446: return 8; /* Stealth Rock */
+    case 564: return 9; /* Sticky Web (BB2 extended side effect) */
     default: return -1;
     }
 }
 
-int bai_side_full(uint32_t effect, uint32_t layers) {
+BAI_VM_FN int bai_side_full(uint32_t effect, uint32_t layers) {
     return layers >= (effect == 6 ? 3u : effect == 7 ? 2u : 1u);
 }
 
@@ -85,16 +94,16 @@ uint16_t bai_rank_after_hazards(uint16_t offensive_score, int32_t cur_hp, int32_
     return (scaled > 3u) ? (uint16_t)scaled : 3u;
 }
 
-int bai_status_or_damage_blocked(uint32_t move_type, int damaging, int powder, int priority,
+BAI_VM_FN int bai_status_or_damage_blocked(uint32_t move_type, int damaging, int powder, int priority,
                                  uint32_t def_ability, int grass_or_goggles, int mold_breaker,
                                  int gastro_acid, int sound_bullet_wind_block) {
     if (powder && grass_or_goggles) return 1;
     if (mold_breaker || gastro_acid) return 0;
     if (move_type == 11u /* Grass */ && def_ability == 157u /* Sap Sipper */) return 1;
     if (move_type == 12u /* Electric */ &&
-        (def_ability == 10u || def_ability == 31u || def_ability == 78u)) return 1;
+        (def_ability == 10u || def_ability == 31u || def_ability == 78u || def_ability == 410u /* Thunder Fist */)) return 1;
     if (move_type == 10u /* Water */ &&
-        (def_ability == 11u || def_ability == 114u || def_ability == 87u)) return 1;
+        (def_ability == 11u || def_ability == 114u || def_ability == 87u || def_ability == 411u /* Storm Commander */)) return 1;
     if (move_type == 9u /* Fire */ &&
         (def_ability == 18u || def_ability == 273u)) return 1;
     if (move_type == 4u /* Ground */ &&
@@ -155,12 +164,12 @@ typedef struct {
 } TrainerPlan;
 static TrainerPlan plans[6];
 
-void bai_record_plan(uintptr_t battle, unsigned turn, unsigned pos, unsigned mon,
+BAI_VM_FN void bai_record_plan(uintptr_t battle, unsigned turn, unsigned pos, unsigned mon,
                      unsigned move, unsigned target) {
     if (pos < 6) plans[pos] = (TrainerPlan){battle, turn, move, mon, target};
 }
 
-unsigned bai_partner_plan(uintptr_t battle, unsigned turn, unsigned pos, unsigned ally_pos,
+BAI_VM_FN unsigned bai_partner_plan(uintptr_t battle, unsigned turn, unsigned pos, unsigned ally_pos,
                           unsigned ally, unsigned* target) {
     if (!battle || pos >= 6 || ally_pos >= 6 || pos == ally_pos || ((pos ^ ally_pos) & 1)) return 0;
     const TrainerPlan* p = &plans[ally_pos];
@@ -231,27 +240,27 @@ int bai_choiced_switch_desire(uint32_t dmg, int32_t opp_cur_hp, int32_t opp_max_
     return BAI_SWITCH_STAY;
 }
 
-int bai_move_kos_defender(int32_t forecast_dmg, int32_t def_hp) {
+BAI_VM_FN int bai_move_kos_defender(int32_t forecast_dmg, int32_t def_hp) {
     return forecast_dmg >= def_hp && def_hp > 0;
 }
 
-int bai_next_room(int active, uint32_t duration, uint32_t elapsed, uint32_t setup) {
+BAI_VM_FN int bai_next_room(int active, uint32_t duration, uint32_t elapsed, uint32_t setup) {
     if (setup == 433u) return !active; /* Trick Room toggles immediately. */
     return active && (!duration || elapsed + 1u < duration);
 }
 
-int bai_moves_first(int priority, int32_t speed, int32_t other_speed, int room) {
+BAI_VM_FN int bai_moves_first(int priority, int32_t speed, int32_t other_speed, int room) {
     if (priority) return priority > 0;
     return room ? speed < other_speed : speed > other_speed;
 }
 
-int bai_priority_blocked(int priority, uint32_t ability) {
+BAI_VM_FN int bai_priority_blocked(int priority, uint32_t ability) {
     return priority > 0 && (ability == 214u || ability == 219u || ability == 296u);
 }
 
 /* Two different moves may combine, but one remaining PP cannot pay for both.
  * Track the best complete pair across moves in either order. */
-void bai_setup_hits(int32_t hits[3], int32_t damage, uint32_t move, int status_setup,
+BAI_VM_FN void bai_setup_hits(int32_t hits[3], int32_t damage, uint32_t move, int status_setup,
                     int first_next_turn, uint32_t pp) {
     if (!pp || damage <= 0) return;
     int32_t now = (status_setup && move == 389u /* Sucker Punch */) ? 0 : damage;
@@ -259,20 +268,19 @@ void bai_setup_hits(int32_t hits[3], int32_t damage, uint32_t move, int status_s
     bai_project_pair(hits, now, next, next, pp);
 }
 
-int bai_setup_speed_boost_kind(uint32_t move_id) {
-    /* Agility 97, Shell Smash 504, Shift Gear 508, Autotomize 475, Rock Polish 397, Tailwind 366 */
-    if (move_id == 97u || move_id == 504u || move_id == 508u ||
-        move_id == 475u || move_id == 397u || move_id == 366u)
+BAI_VM_FN int bai_setup_speed_boost_kind(uint32_t move_id) {
+    switch (move_id) {
+    case 97u: case 366u: case 397u: case 475u: case 504u: case 508u: case 868u:
         return BAI_SPEED_BOOST_DOUBLE;
-    /* Dragon Dance 349, Quiver Dance 483, Flame Charge 488, Rapid Spin 229,
-       Scale Shot 799, Aqua Step 872, Trailblaze 885 */
-    if (move_id == 349u || move_id == 483u || move_id == 488u ||
-        move_id == 229u || move_id == 799u || move_id == 872u || move_id == 885u)
+    case 229u: case 349u: case 483u: case 488u: case 748u: case 775u:
+    case 799u: case 837u: case 872u: case 882u: case 885u:
         return BAI_SPEED_BOOST_PLUS_50;
-    return BAI_SPEED_BOOST_NONE;
+    default:
+        return BAI_SPEED_BOOST_NONE;
+    }
 }
 
-int32_t bai_adjust_speed_for_setup(int boost_kind, int32_t speed) {
+BAI_VM_FN int32_t bai_adjust_speed_for_setup(int boost_kind, int32_t speed) {
     if (boost_kind == BAI_SPEED_BOOST_DOUBLE) return speed << 1;
     if (boost_kind == BAI_SPEED_BOOST_PLUS_50) return speed + (speed >> 1);
     return speed;
@@ -285,7 +293,7 @@ uint32_t bai_multihit_scale_vs_disguise(uint32_t power_scale, uint32_t hit_count
     return power_scale - 0x1000u;
 }
 
-int32_t bai_apply_immunity_score_penalty(int32_t score, int blocked) {
+BAI_VM_FN int32_t bai_apply_immunity_score_penalty(int32_t score, int blocked) {
     if (!blocked) return score;
     int32_t sc = score - 20;
     return (sc < 0) ? 0 : sc;

@@ -66,7 +66,8 @@ def ceilings(ms):
     else:
         # Optional post-League opponents may be revisited later.
         normal = [66, 68, 70, 72, 74, 76, 78, 80, 87, 90, 95]
-    return {'Easy': None, 'Normal': normal, 'Challenge': [n + min(4, 1 + split // 2) for n in normal]}
+    # Normal & Challenge share the exact same player Edge EXP level cap (src/difficulty_rules.c).
+    return {'Easy': None, 'Normal': normal, 'Challenge': list(normal)}
 
 
 def overworld_routes(zone_data, entities, labels):

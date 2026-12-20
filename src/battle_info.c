@@ -45,49 +45,79 @@ typedef uint32_t (*fn_get_move_type)(uint32_t, void*);
 #define B2_AL4_BattleViewGauge_Exit   ((fn_void_ptr)0x02221741u)
 #define B2_AL4_GetMoveType            ((fn_get_move_type)0x0221183Du)
 
-#define B2_OV167_ViewCore_GetMon      ((fn_ptr_ptr_u32)0x021CEEC1u)
-#define B2_OV167_GetPokeType          ((fn_u32_ptr)0x021BAFFDu)
-#define B2_OV167_GetBattleMonStat     ((fn_u32_ptr_u32)0x021BB1B5u)
-#define B2_OV167_GetHeldItem          ((fn_u32_ptr)0x021BB341u)
-#define B2_OV167_IsFainted            ((fn_u32_ptr)0x021BB369u)
-#define B2_OV167_GetTypeEff           ((fn_u32_2u32)0x021BD161u)
+extern void*    B2_OV167_ViewCore_GetMon_FN(void*, uint32_t);
+extern uint32_t B2_GetPokeType_FN(void*);
+extern int32_t  B2_GetBattleMonStat_FN(void*, uint32_t);
+extern uint32_t B2_GetBattleMonHeldItem_FN(void*);
+extern uint32_t B2_IsFainted_FN(void*);
+extern uint32_t B2_GetTypeEffectiveness_FN(uint32_t, uint32_t);
+extern uint32_t B2_GetTypeEffectivenessMult_FN(uint32_t, uint32_t);
+extern uint32_t B2_PokeTypePair_GetType1_FN(uint32_t);
+extern uint32_t B2_PokeTypePair_GetType2_FN(uint32_t);
+extern uint32_t B2_PokeTypePair_IsMonotype_FN(uint32_t);
+extern uint32_t B2_PML_MoveGetParam_FN(uint32_t, uint32_t);
+extern void     B2_GFL_BitmapFillArea_FN(void*, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t);
+extern void     B2_PaletteFade_WriteData_FN(void*, const void*, uint32_t, uint32_t, uint32_t);
+extern uint32_t B2_OV168_GetPaletteFade_FN(void);
+extern uint32_t B2_OV168_GetBattleType_FN(void);
+extern uint32_t B2_PokePara_GetParam_BI_FN(void*, uint32_t, uint32_t);
+extern uint32_t B2_PokePara_IsShiny_BI_FN(void*);
+extern void     B2_TextRendererDrawToBitmap_FN(void*, int32_t, int32_t, void*, void*);
+extern uint32_t B2_FontGetBlockWidth_FN(void*, void*, uint32_t);
+extern void     B2_PaletteFade_LoadFromVRAM_FN(void*, uint32_t, uint32_t, uint32_t);
+extern uint32_t B2_CLACT_AllocChars_FN(uint32_t, uint32_t, uint32_t);
+extern void     B2_CLACT_FreeChars_FN(uint32_t);
+extern void     B2_CLACT_WriteCharData_FN(uint32_t, const void*, uint32_t, uint32_t, uint32_t);
+extern uint32_t B2_CLACT_LoadPlttRange_FN(void*, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t);
+extern void     B2_CLACT_FreePltt_FN(uint32_t);
+extern void     B2_CLACT_ReplacePlttData_FN(uint32_t, const void*, uint32_t);
+extern uint32_t B2_CLACT_GetPlttVramAddr_FN(uint32_t, uint32_t);
+extern uint32_t B2_CLACT_LoadCellAnims_FN(void*, uint32_t, uint32_t, uint32_t);
+extern void     B2_CLACT_FreeCellAnims_FN(uint32_t);
+
+#define B2_OV167_ViewCore_GetMon      B2_OV167_ViewCore_GetMon_FN
+#define B2_OV167_GetPokeType          B2_GetPokeType_FN
+#define B2_OV167_GetBattleMonStat     B2_GetBattleMonStat_FN
+#define B2_OV167_GetHeldItem          B2_GetBattleMonHeldItem_FN
+#define B2_OV167_IsFainted            B2_IsFainted_FN
+#define B2_OV167_GetTypeEff           B2_GetTypeEffectiveness_FN
 #define B2_OV167_GetTypePairEff       ((fn_u32_2u32)0x021BD1B1u)
-#define B2_OV167_GetTypeEffMult       ((fn_u32_2u32)0x021BD1FDu)
-#define B2_OV167_PokeType_Get1        ((fn_u32_u32)0x021CE53Du)
-#define B2_OV167_PokeType_Get2        ((fn_u32_u32)0x021CE545u)
-#define B2_OV167_PokeType_IsMono      ((fn_u32_u32)0x021CE5E9u)
+#define B2_OV167_GetTypeEffMult       B2_GetTypeEffectivenessMult_FN
+#define B2_OV167_PokeType_Get1        B2_PokeTypePair_GetType1_FN
+#define B2_OV167_PokeType_Get2        B2_PokeTypePair_GetType2_FN
+#define B2_OV167_PokeType_IsMono      B2_PokeTypePair_IsMonotype_FN
 #define B2_OV167_StartTargetSelect    ((fn_void_3ptr)0x021CEF95u)
-#define B2_PokePara_GetParam_BI       ((uint32_t (*)(void*, uint32_t, uint32_t))0x0201CCF9u)
-#define B2_PokePara_IsShiny_BI        ((uint32_t (*)(void*))0x0201CDADu)
+#define B2_PokePara_GetParam_BI       B2_PokePara_GetParam_BI_FN
+#define B2_PokePara_IsShiny_BI        B2_PokePara_IsShiny_BI_FN
 
 extern void c_dex_register_mega_seen(uint32_t species, uint32_t form, uint32_t isShiny);
 
-#define B2_OV168_GetPaletteFade       ((fn_u32_void)0x021E00B9u)
-#define B2_OV168_GetBattleType        ((fn_u32_void)0x021E00F9u)
+#define B2_OV168_GetPaletteFade       B2_OV168_GetPaletteFade_FN
+#define B2_OV168_GetBattleType        B2_OV168_GetBattleType_FN
 #define B2_OV168_DrawMoveTiles        ((fn_void_2ptr_c)0x021ED81Du)
 #define B2_OV168_DrawTargetPanels     ((fn_void_3ptr)0x021EDC59u)
 
-#define B2_PML_MoveGetParam           ((fn_u32_2u32)0x02021281u)
-#define B2_TextRendererDrawToBitmap   ((fn_text_draw)0x02021CFDu)
-#define B2_FontGetBlockWidth          ((fn_font_width)0x02022889u)
-#define B2_PaletteFade_WriteData      ((fn_pf_write_data)0x02026E65u)
-#define B2_PaletteFade_LoadFromVRAM   ((fn_pf_load_vram)0x02026F7Du)
+#define B2_PML_MoveGetParam           B2_PML_MoveGetParam_FN
+#define B2_TextRendererDrawToBitmap   B2_TextRendererDrawToBitmap_FN
+#define B2_FontGetBlockWidth          B2_FontGetBlockWidth_FN
+#define B2_PaletteFade_WriteData      B2_PaletteFade_WriteData_FN
+#define B2_PaletteFade_LoadFromVRAM   B2_PaletteFade_LoadFromVRAM_FN
 #define B2_AppMenu_GetUINarcIdx       ((fn_u32_void)0x0202D7E1u)
 #define B2_AppMenu_GetTypePlttFile    ((fn_u32_void)0x0202D7E5u)
 #define B2_AppMenu_GetTypeCellFile    ((fn_u32_u32)0x0202D7F9u)
 #define B2_AppMenu_GetTypeAnimFile    ((fn_u32_u32)0x0202D7FDu)
-#define B2_GFL_BitmapFillArea         ((fn_bmp_fill)0x020470F9u)
+#define B2_GFL_BitmapFillArea         B2_GFL_BitmapFillArea_FN
 #define B2_GFL_ArcCreateHandle        ((fn_ptr_2u32)0x0204AA31u)
 #define B2_GFL_ArcFreeHandle          ((fn_void_ptr)0x0204AB0Du)
-#define B2_CLACT_AllocChars           ((fn_alloc_char)0x0204B8BDu)
-#define B2_CLACT_FreeChars            ((fn_void_u32)0x0204B98Du)
-#define B2_CLACT_WriteCharData        ((fn_write_char)0x0204BAB9u)
-#define B2_CLACT_LoadPlttRange        ((fn_load_pltt)0x0204BBB9u)
-#define B2_CLACT_FreePltt             ((fn_void_u32)0x0204BCD1u)
-#define B2_CLACT_ReplacePlttData      ((fn_void_u32_cptr_u32)0x0204BD11u)
-#define B2_CLACT_GetPlttVramAddr      ((fn_u32_2u32)0x0204BDC1u)
-#define B2_CLACT_LoadCellAnims        ((fn_load_cell)0x0204BDE1u)
-#define B2_CLACT_FreeCellAnims        ((fn_void_u32)0x0204BE65u)
+#define B2_CLACT_AllocChars           B2_CLACT_AllocChars_FN
+#define B2_CLACT_FreeChars            B2_CLACT_FreeChars_FN
+#define B2_CLACT_WriteCharData        B2_CLACT_WriteCharData_FN
+#define B2_CLACT_LoadPlttRange        B2_CLACT_LoadPlttRange_FN
+#define B2_CLACT_FreePltt             B2_CLACT_FreePltt_FN
+#define B2_CLACT_ReplacePlttData      B2_CLACT_ReplacePlttData_FN
+#define B2_CLACT_GetPlttVramAddr      B2_CLACT_GetPlttVramAddr_FN
+#define B2_CLACT_LoadCellAnims        B2_CLACT_LoadCellAnims_FN
+#define B2_CLACT_FreeCellAnims        B2_CLACT_FreeCellAnims_FN
 #define B2_CLACT_UnitCreate           ((fn_ptr_3u32)0x0204BF1Du)
 #define B2_CLACT_UnitDelete           ((fn_void_ptr)0x0204BF99u)
 #define B2_CLACT_ActorCreate          ((fn_actor_create)0x0204C041u)

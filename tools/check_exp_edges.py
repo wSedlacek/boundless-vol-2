@@ -58,7 +58,8 @@ def main():
                 flags.add(0x3F62 + step - 11)
             if step == 19:
                 cpu.mem_write(work, b'\1\0')
-            cap = 0 if not mode else min(100, normal + (min(4, 1 + step//2) if mode == 2 else 0))
+            # Normal and Challenge share the exact same Edge EXP level cap; Easy has caps OFF.
+            cap = 0 if not mode else normal
             got = call('get_difficulty_level_cap')
             assert got == cap, (mode, step, got, cap)
             edge = (min(cap or 50, 99) + 1)**3 - 1

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Automated 24-Law Doctrine Validator for Layer 2: Boundless Black 2 Redux.
+Automated 25-Law Doctrine Validator for Layer 2: Boundless Black 2 Redux.
 
 Audits all JSON specs in data/redux/ against the live Layer 1 Base Enhanced ROM
 (after applying Redux species/move/evolution/encounter/mart edits in memory):
@@ -12,7 +12,7 @@ Audits all JSON specs in data/redux/ against the live Layer 1 Base Enhanced ROM
   - Law 8: Wild encounter BST ceilings per Unova split, <= 15 species/location cap,
            100% Pokédex obtainability (Law 8b), and >= 5% standard floor / < 2% Dex curated 1% ultra-rare tier (Law 8c)
   - Law 10: Consistent species/move/evo balance ranges
-  - Law 11: Strict ascending Johto curve (76 -> 100, zero levels > 100)
+  - Law 11: Strict ascending Johto curve (66 -> 95, zero levels > 100)
 """
 from __future__ import annotations
 
@@ -35,13 +35,16 @@ from tools.redux_preparation import STATUS_STARTS, arrival_screen, location_name
 from tools.redux_items import audit_items, bp_stock, collect_sources
 from tools.redux_lib import (
     BASE_ENHANCED_ROM, REDUX_DATA_DIR, TYPES,
-    BANNED_ITEMS, BANNED_MOVES, UNOVA_BADGE_CAPS, SPLIT_WILD_BST_CEILINGS, wild_level_ceiling,
+    BANNED_ITEMS, BANNED_MOVES, UNOVA_BADGE_CAPS, CAPPED_BOSS_ACE_BONUS_TIDS, SPLIT_WILD_BST_CEILINGS, wild_level_ceiling,
     BB2Lookup, ability_item_issue, norm_key, get_personal_entry_idx, read_personal, write_personal,
     write_move, patch_evolution_levels, patch_learnset_detailed, patch_script_items, disable_infinite_repel_script,
+    patch_custom_mart_prices,
     patch_gen5_dialogue_table, encode_trainer, rescale_trainer_levels,
     patch_encounter_file, read_levelup_moves, build_tm_move_map,
     build_tm_bit_map, build_ext_tm_bit_map, read_tml1_compat, patch_tm_compat, patch_tml1_compat,
-    decode_evo_target, _LEARNSET_PROTECTED_MOVES,
+    decode_evo_target, _LEARNSET_PROTECTED_MOVES, find_redundant_levelup_moves,
+    law8z_kit_from_personal, law8z_kit_for_learnset, law8z_mega_battle_context,
+    dedupe_learnset_bytes, LAW8Z_PUNCH_MOVES, LAW8Z_BITE_MOVES, LAW8Z_SLICE_MOVES, LAW8Z_PULSE_MOVES,
     HABITAT_ENC_MAP, bb2_dex_habitat_file_id,
     rebuild_pokedex_habitat_narc, rebuild_pokedex_area_narc,
     read_boss_override_table, sync_boss_trainer_overrides, parse_tr3d_table,
@@ -125,13 +128,21 @@ def validate_all(rom: ndspy.rom.NintendoDSRom | None = None, *, balance_report: 
     n273 = ndspy.narc.NARC(rom.files[rom.filenames.idOf('a/2/7/3')])
     n282 = ndspy.narc.NARC(rom.files[rom.filenames.idOf('a/2/8/2')])
     n296 = ndspy.narc.NARC(rom.files[rom.filenames.idOf('a/2/9/6')])
+    n065 = ndspy.narc.NARC(rom.files[rom.filenames.idOf('a/0/6/5')])
 
     # 1. Validate & simulate balance_moves.json
     moves_cfg = load_json('balance_moves.json', {'moves': []})
     for m in moves_cfg.get('moves', []):
         try:
             mid = lut.move_id(m['move'])
-            patched = write_move(bytes(n021.files[mid]), m, lut)
+            raw_mv = bytes(n021.files[mid])
+            patched = write_move(raw_mv, m, lut)
+            if patched == raw_mv:
+                note_s = str(m.get('note', ''))
+                for _a_str, _b_str in re.findall(r'(\d+)\s*(?:%|PP|BP)?\s*->\s*(\d+)', note_s):
+                    if _a_str != _b_str:
+                        errors.append(f"[balance_moves] {m.get('move')}: note claims {_a_str}->{_b_str} but patch is a no-op against Base ROM!")
+                        break
             n021.files[mid] = patched
         except Exception as exc:
             errors.append(f"[balance_moves] {m.get('move')}: {exc}")
@@ -185,6 +196,9 @@ def validate_all(rom: ndspy.rom.NintendoDSRom | None = None, *, balance_report: 
     redux_added_tms: dict[int, set[int]] = {}
     redux_added_ext_tms: dict[int, set[int]] = {}
     protected_trimmed_count = 0
+    mega_ovrs_early = species_cfg.get('mega_overrides', [])
+    n016_base_kit = ndspy.narc.NARC(rom.files[rom.filenames.idOf('a/0/1/6')])
+    law8z_battle_ctx = law8z_mega_battle_context(n016, n065, lut, mega_ovrs_early, n016_base=n016_base_kit)
     for ls in ls_cfg.get('learnsets', []):
         try:
             sid = lut.species_id(ls['species'])
@@ -195,6 +209,9 @@ def validate_all(rom: ndspy.rom.NintendoDSRom | None = None, *, balance_report: 
             lidx = get_personal_entry_idx(n016, sid, form)
             p_raw = n016.files[lidx]
             mon_types = (p_raw[6], p_raw[7]) if len(p_raw) >= 8 else None
+            mon_kit = law8z_kit_for_learnset(
+                n016, lut, lidx, n065=n065, mega_overrides=mega_ovrs_early, battle_ctx=law8z_battle_ctx,
+            )
             patched, trimmed = patch_learnset_detailed(
                 bytes(n018.files[lidx]),
                 ls.get('add_moves', []),
@@ -202,6 +219,7 @@ def validate_all(rom: ndspy.rom.NintendoDSRom | None = None, *, balance_report: 
                 n021=n021,
                 mon_types=mon_types,
                 remove_moves=ls.get('remove_moves'),
+                mon_kit=mon_kit,
             )
             if len(patched) > 104:
                 errors.append(f"[balance_learnsets] {ls.get('species')} exceeds 104 B (25 moves) ARM9 cap: {len(patched)} B")
@@ -315,6 +333,7 @@ def validate_all(rom: ndspy.rom.NintendoDSRom | None = None, *, balance_report: 
         'Level Ball', 'Heavy Ball', 'Love Ball', 'Friend Ball', 'Moon Ball', 'Sport Ball', 'Cherish Ball',
         'Red Apricorn', 'Blu Apricorn', 'Ylw Apricorn', 'Grn Apricorn', 'Pnk Apricorn', 'Wht Apricorn', 'Blk Apricorn',
         'Razz Berry', 'Nanab Berry', 'Wepear Berry', 'Pinap Berry', 'Cornn Berry', 'Magost Berry', 'Rabuta Berry',
+        'Pomeg Berry', 'Kelpsy Berry', 'Qualot Berry', 'Hondew Berry', 'Grepa Berry', 'Tamato Berry',
         'Nomel Berry', 'Spelon Berry', 'Pamtre Berry', 'Watmel Berry', 'Durin Berry', 'Belue Berry', 'Chilan Berry',
         'Luxury Ball', 'Heal Ball', 'Premier Ball', 'Potion', 'Super Potion', 'Hyper Potion', 'Antidote',
         'Parlyz Heal', 'Awakening', 'Burn Heal', 'Ice Heal', 'Full Heal', 'Escape Rope', 'Poke Toy',
@@ -329,6 +348,32 @@ def validate_all(rom: ndspy.rom.NintendoDSRom | None = None, *, balance_report: 
                 pr = struct.unpack_from('<H', n024.files[iid], 0)[0] * 10
                 if pr <= 500:
                     errors.append(f"[Law 9 Mart Price] mart_{mart['mart_id']} sells {it!r} at vanilla placeholder price ₽{pr} (set real price in item_prices)")
+    # Law 9 Custom-Mart Arbitrage Guard: simulate marts + custom_mart_prices and verify NO custom-priced mart sells below a/0/2/4 sell price!
+    _n283_cnt = bytearray(ndspy.narc.NARC(rom.getFileByName('a/2/8/3')).files[0])
+    _stock_patched_mids = {int(m['mart_id']) for m in econ_cfg.get('marts', [])}
+    try:
+        patch_custom_mart_prices(n282, _n283_cnt, econ_cfg.get('custom_mart_prices', []), lut)
+    except Exception as exc:
+        errors.append(f"[economy_marts] custom_mart_prices: {exc}")
+    for _cmid in range(len(n282.files)):
+        if _cmid in _stock_patched_mids:
+            continue  # Stock-patched marts drop custom tails and use a/0/2/4 prices directly (sell = buy // 2)
+        _craw = bytes(n282.files[_cmid])
+        _ccnt = _n283_cnt[_cmid] if _cmid < len(_n283_cnt) else (len(_craw) // 2)
+        _soff = _ccnt * 2
+        if _ccnt > 0 and len(_craw) >= _soff + 2 and struct.unpack_from('<H', _craw, _soff)[0] == 0xFFFF:
+            _poff = _soff + 2 + (2 if (_soff + 2) % 4 != 0 else 0)
+            if len(_craw) >= _poff + _ccnt * 4:
+                for _j in range(_ccnt):
+                    _ciid = struct.unpack_from('<H', _craw, _j * 2)[0]
+                    _cpr = struct.unpack_from('<I', _craw, _poff + _j * 4)[0]
+                    if _cpr > 0 and 0 < _ciid < len(n024.files) and len(n024.files[_ciid]) >= 2:
+                        _base_buy = struct.unpack_from('<H', n024.files[_ciid], 0)[0] * 10
+                        if _cpr < _base_buy // 2:
+                            errors.append(
+                                f"[Law 9 Arbitrage] mart_{_cmid} sells {lut.item_names[_ciid]!r} for ₽{_cpr} "
+                                f"< sell value ₽{_base_buy // 2} (base ₽{_base_buy})"
+                            )
 
     # 3b. Validate economy_items.json (Law 9: ground/hidden/Johto item preservation + exact u16 match in a/0/5/6)
     items_cfg = load_json('economy_items.json', {'items': []})
@@ -604,21 +649,27 @@ def validate_all(rom: ndspy.rom.NintendoDSRom | None = None, *, balance_report: 
                     if cat_d != 0 and bp_d > boss_bp_cap and not (llv_d is not None and llv_d <= mlv and bp_d <= boss_bp_cap + 5):
                         errors.append(f"[Law 4e-iii Boss Early BP] {label} {m['species']} Lv {mlv} has {mv_nm!r} BP {bp_d} > {boss_bp_cap}")
 
-        # Law 5: Unova badge cap & Ace last-slot spotlight
+        # Law 5: Unova badge cap & Ace last-slot spotlight (capped bosses' Ace sits +1 above player cap)
         if role in ('gym_leader', 'elite_four', 'champion') and split is not None and int(split) < len(UNOVA_BADGE_CAPS):
             cap = UNOVA_BADGE_CAPS[int(split)]
-            if max(levels) > cap:
-                errors.append(f"[Law 5 Level Cap] {label} max Lv {max(levels)} > Split {split} cap {cap}")
+            ace_ceil = cap + (1 if tid in CAPPED_BOSS_ACE_BONUS_TIDS else 0)
+            if max(levels) > ace_ceil:
+                errors.append(f"[Law 5 Level Cap] {label} max Lv {max(levels)} > Split {split} ace ceiling {ace_ceil}")
             if len(levels) >= 2 and levels[-1] < max(levels[:-1]):
                 errors.append(f"[Law 5 Ace Last Slot] {label} final slot Lv {levels[-1]} < earlier mon Lv {max(levels[:-1])}")
+            if tid in CAPPED_BOSS_ACE_BONUS_TIDS and len(levels) >= 2 and max(levels[:-1]) > cap:
+                errors.append(f"[Law 5 Support Cap] {label} non-ace Lv {max(levels[:-1])} > Split {split} cap {cap}")
 
         # Law 11: Johto ascending curve & stage-cap discipline (bind by exact trainer ID so renaming cannot bypass DAG!)
         if tr.get('region') == 'Johto':
             _j_cap = 95 if tid in {834, 1254, 1255} else (
                 90 if tid in {1237, 1238, 1239, 1242, 1243, 1261} else (
-                87 if tid in {1260, 1262, 1267, 1268, 1269, 1270, 1271} else 80))
-            if max(levels) > _j_cap:
-                errors.append(f"[Law 11 Johto Cap] {label} has Lv {max(levels)} > Johto stage cap {_j_cap}")
+                87 if (tid in {1252, 1253, 1260, 1262, 1267, 1268, 1269, 1270, 1271} or 1187 <= tid <= 1201) else 80))
+            _j_ceil = _j_cap + (1 if tid in CAPPED_BOSS_ACE_BONUS_TIDS else 0)
+            if max(levels) > _j_ceil:
+                errors.append(f"[Law 11 Johto Cap] {label} has Lv {max(levels)} > Johto stage ceiling {_j_ceil}")
+            if tid in CAPPED_BOSS_ACE_BONUS_TIDS and len(levels) >= 2 and max(levels[:-1]) > _j_cap:
+                errors.append(f"[Law 11 Johto Support Cap] {label} non-ace Lv {max(levels[:-1])} > Johto stage cap {_j_cap}")
 
     _JOHTO_BOSS_IDS = {
         'Chuck': 1059, 'Jasmine': 1061, 'Morty': 1070,
@@ -919,6 +970,11 @@ def validate_all(rom: ndspy.rom.NintendoDSRom | None = None, *, balance_report: 
         # Regional Hisuian evolutions (packed target-form bits) & special form evolutions
         ('Quilava', 'Typhlosion'), ('Dewott', 'Samurott'), ('Petilil', 'Lilligant'),
         ('Floette', 'Florges'),
+        # Sandbox rebalance single-type -> dual-type evolution awakenings
+        ('Goldeen', 'Seaking'), ('Poochyena', 'Mightyena'), ('Makuhita', 'Hariyama'),
+        ('Bonsly', 'Sudowoodo'), ('Finneon', 'Lumineon'), ('Patrat', 'Watchog'),
+        ('Rockruff', 'Lycanroc'), ('Yamper', 'Boltund'), ('Yungoos', 'Gumshoos'),
+        ('Trumbeak', 'Toucannon'),
     }
     INTENTIONAL_MOVE_SKIP_PRE = {
         norm_key(x) for x in (
@@ -1157,7 +1213,7 @@ def validate_all(rom: ndspy.rom.NintendoDSRom | None = None, *, balance_report: 
     _PUNCH_MOVES = {'machpunch', 'firepunch', 'icepunch', 'thunderpunch', 'drainpunch', 'poweruppunch', 'shadowpunch', 'focuspunch', 'dynamicpunch', 'bulletpunch', 'hammerarm', 'icehammer', 'cometpunch', 'megapunch', 'dizzypunch', 'skyuppercut', 'jetpunch', 'plasmafists'}
     _WING_MOVES = {'wingattack', 'steelwing', 'dualwingbeat', 'roost', 'oblivionwing'}
     _CLAW_MOVES = {'metalclaw', 'dragonclaw', 'shadowclaw', 'crushclaw', 'honeclaws', 'xscissor', 'nightslash'}
-    _FANG_MOVES = {'poisonfang', 'icefang', 'firefang', 'thunderfang', 'psychicfangs', 'hyperfang', 'superfang', 'crunch', 'bite', 'jawlock'}
+    _FANG_MOVES = {'poisonfang', 'icefang', 'firefang', 'thunderfang', 'psychicfangs', 'hyperfang', 'superfang', 'crunch', 'bite', 'jawlock', 'aquafang', 'fishiousrend'}
     _KICK_MOVES = {'jumpkick', 'hijumpkick', 'tropkick', 'blazekick', 'lowkick', 'megakick', 'rollingkick', 'triplekick', 'tripleaxel'}
     _TAIL_MOVES = {'irontail', 'aquatail', 'dragontail', 'poisontail', 'tailslap', 'tailglow', 'shedtail'}
     _SHELL_MOVES = {'razorshell', 'shellsmash'}
@@ -1556,10 +1612,10 @@ def validate_all(rom: ndspy.rom.NintendoDSRom | None = None, *, balance_report: 
     stats['ecology_tables_audited'] = f'{eco_checked} active seasonal pools ({len(errors) - ecology_start} violations)'
 
     # Law 4d (Zero Trainer AI Anti-Synergies with effective compiled abilities), Law 4e (55 Boss EV/Nature Overrides), Law 6b (Normal vs Challenge Differentiation), Law 11 (Per-Region & Aggregate Route Pacing)
-    _BITE_MVS = {'bite','crunch','firefang','icefang','thunderfang','poisonfang','psychicfangs','hyperfang','jawlock','fishiousrend'}
-    _PUNCH_MVS = {'firepunch','icepunch','thunderpunch','drainpunch','machpunch','bulletpunch','shadowpunch','focuspunch','dynamicpunch','poweruppunch','hammerarm','icehammer','skyuppercut','dizzypunch','megapunch','cometpunch','plasmafists','wickedblow','surgingstrikes','jetpunch','ragefist','headlongrush'}
-    _SLICE_MVS = {'aircutter','airslash','aquacutter','behemothblade','bitterblade','ceaselessedge','crosspoison','cut','furycutter','kowtowcleave','leafblade','nightslash','populationbomb','psychocut','razorshell','razorleaf','sacredsword','secretsword','slash','solarblade','stoneaxe','xscissor'}
-    _PULSE_MVS = {'aurasphere','darkpulse','dragonpulse','healpulse','originpulse','terrainpulse','waterpulse'}
+    _BITE_MVS = LAW8Z_BITE_MOVES
+    _PUNCH_MVS = LAW8Z_PUNCH_MOVES
+    _SLICE_MVS = LAW8Z_SLICE_MOVES
+    _PULSE_MVS = LAW8Z_PULSE_MOVES
     _VAR_MULTI_MVS = {'bulletseed','iciclespear','rockblast','pinmissile','bonerush','tailslap','watershuriken','scaleshot','armthrust','furyattack','furyswipes','spikecannon','barrage','cometpunch','doubleslap','tripleaxel','triplekick','populationbomb'}
     _CONSUMABLES = {'flyinggem','normalgem','focussash','sitrusberry','lumberry','whiteherb','powerherb','mentalherb','weaknesspolicy','redcard','ejectbutton','airballoon','electricseed','grassyseed','mistyseed','psychicseed','berryjuice','oranberry','liechiberry','salacberry','petayaberry','custapberry','boosterenergy','yacheberry','occaberry','passhoberry','wacanberry','rindoberry','chopleberry','kebiaberry','shucaberry','cobaberry','payapaberry','tangaberry','chartiberry','kasibberry','habanberry','colburberry','babiriberry','roseliberry','chilanberry'}
 
@@ -1865,12 +1921,17 @@ def validate_all(rom: ndspy.rom.NintendoDSRom | None = None, *, balance_report: 
             for _mname8o, _moff8o, _cnt8o, _ in ENC_SLOTS:
                 if _raw127[_b8o + _rate_off_8o[_mname8o]] == 0:
                     continue
+                _method_mn8p, _method_mx8p = 200, 0
                 for _k8o in range(_cnt8o):
                     _w8o, _mn8o, _mx8o = struct.unpack_from('<HBB', _raw127, _b8o + _moff8o + _k8o * 4)
                     _sp8o = _w8o & 0x7FF
                     if 1 <= _sp8o <= 1025:
                         _law8o_wild_sp.add(_sp8o)
                     if _sp8o != 0:
+                        if _mn8o < _method_mn8p:
+                            _method_mn8p = _mn8o
+                        if _mx8o > _method_mx8p:
+                            _method_mx8p = _mx8o
                         if _mx8o > _law8p_max_lv:
                             _law8p_max_lv = _mx8o
                         # Rod access is postgame even on maps visited before the League.
@@ -1880,15 +1941,11 @@ def validate_all(rom: ndspy.rom.NintendoDSRom | None = None, *, balance_report: 
                             errors.append(
                                 f"[Law 8p Wild Level Cap] enc_{_eid8o} s={_s8o} {_mname8o} slot {_k8o} ({lut.species_names[_sp8o] if _sp8o < len(lut.species_names) else _sp8o}) Lv {_mn8o}-{_mx8o} exceeds Lore Cap Lv {ceiling}!"
                             )
-                        if _eid8o in _STARTER_JOHTO_EIDS:
-                            if _mx8o > 20:
-                                errors.append(
-                                    f"[Law 8p Peaceful Johto Cap] enc_{_eid8o} s={_s8o} {_mname8o} slot {_k8o} Lv {_mn8o}-{_mx8o} exceeds starter Johto countryside cap Lv 20!"
-                                )
-                            if _sp8o in _evolved_base_sp:
-                                errors.append(
-                                    f"[Law 8p Starter Johto Stage] enc_{_eid8o} s={_s8o} {_mname8o} slot {_k8o} ({lut.species_names[_sp8o]}) is an evolved stage in Lv {_mn8o}-{_mx8o} Starter Johto countryside!"
-                                )
+                # Law 8p-iii (Intra-Table Level Spread Sanity): forbid >=12-level evo-clamped outliers inside one encounter pool.
+                if _method_mx8p > 0 and (_method_mx8p - _method_mn8p) > 11:
+                    errors.append(
+                        f"[Law 8p-iii Wild Spread] enc_{_eid8o} s={_s8o} {_mname8o} spans Lv {_method_mn8p}-{_method_mx8p} (spread {_method_mx8p - _method_mn8p} > 11)!"
+                    )
     # Also enforce Law 8p Lore Cap Lv 58 across ALL 20 Hidden Grottos (a/2/7/3)!
     for _gr8p in grottos_list:
         for _ti8p, _tier8p in enumerate(_gr8p.get('pokemon_tiers', [])):
@@ -1900,7 +1957,7 @@ def validate_all(rom: ndspy.rom.NintendoDSRom | None = None, *, balance_report: 
                     errors.append(
                         f"[Law 8p Grotto Level Cap] Grotto {_gr8p.get('grotto_id')} tier {_ti8p} ({_sl8p.get('species')}) Lv {_gmn}-{_gmx} exceeds Lore Cap Lv 58!"
                     )
-    stats['max_wild_level'] = f'Lv {_law8p_max_lv} (Mt. Silver <=70, Victory Road <=65, other zones and Grottos <=58; 16 Starter Johto <=20 base-stage)'
+    stats['max_wild_level'] = f'Lv {_law8p_max_lv} (Mt. Silver <=90, Johto Act III <=84, Act II <=74, Act I <=66, Unova VR <=62, Unova/Grottos <=58; spread <=11)'
     _johto_elite_tr = 0
     _UNOVA_STORY_CAPS = {0: 13, 1: 18, 2: 24, 3: 30, 4: 35, 5: 41, 6: 47, 7: 52}
     for _tr8p in all_trainers:
@@ -1909,7 +1966,8 @@ def validate_all(rom: ndspy.rom.NintendoDSRom | None = None, *, balance_report: 
             continue
         _reg8p = str(_tr8p.get('region', '')).lower()
         if _reg8p != 'johto' and _tr8p.get('split') in _UNOVA_STORY_CAPS:
-            _cap8p = _UNOVA_STORY_CAPS[int(_tr8p['split'])]
+            _tid8p = int(_tr8p['id'])
+            _cap8p = _UNOVA_STORY_CAPS[int(_tr8p['split'])] + (1 if _tid8p in CAPPED_BOSS_ACE_BONUS_TIDS else 0)
             if max(_lvs8p) > _cap8p:
                 errors.append(
                     f"[Law 4c Story Cap] tr_{_tr8p['id']} ({_tr8p.get('name')}) Split {_tr8p['split']} max Lv {max(_lvs8p)} exceeds Unova split cap Lv {_cap8p}!"
@@ -1982,7 +2040,7 @@ def validate_all(rom: ndspy.rom.NintendoDSRom | None = None, *, balance_report: 
 
     # Audit EVERY active curated trainer across Easy (0), Normal (1), and Challenge (2)
     _law12_checked = 0
-    _law12_400s_norm = 0
+    _law12_200s_norm = 0
     _law12_easy_organic_evs = 0
     for _tid12, _tr12 in sorted(all_tr_by_id.items()):
         _mons12 = _tr12.get('pokemon', [])
@@ -2016,22 +2074,16 @@ def validate_all(rom: ndspy.rom.NintendoDSRom | None = None, *, balance_report: 
                 if any(not (0 <= v <= 252) or (v % 4 != 0) for v in _sl['evs']) or sum(_sl['evs']) > 508:
                     errors.append(f"[Law 12 Bounds] tr_{_tid12} ({_dlbl}) slot {_k12} illegal EVs {_sl['evs']}")
 
-            # Law 12b: Easy Mode ('Classic Rules') light organic IV/EV curve (forgiving ceiling, alive late-game)
-            if min(_es['ivs']) < 1 or max(_es['ivs']) > 20 or _e_ev_s > 240:
-                errors.append(f"[Law 12b Easy Cap] tr_{_tid12} ({_tr12['name']}) slot {_k12} outside Easy Classic band (IVs 1..20, EV<=240): {_es}")
+            # Law 12b: Easy Mode ('Story Rules') — strictly 0 EVs, gentle IVs (1..15), neutral natures everywhere
+            if min(_es['ivs']) < 1 or max(_es['ivs']) > 15 or _e_ev_s != 0:
+                errors.append(f"[Law 12b Easy Cap] tr_{_tid12} ({_tr12['name']}) slot {_k12} outside Easy Story band (IVs 1..15, EV=0): {_es}")
             if _lv12 <= 14 and (max(_es['ivs']) > 8 or _e_ev_s > 0):
                 errors.append(f"[Law 12b Easy Early] Early tr_{_tid12} (Lv {_lv12}) slot {_k12} exceeds Easy early cap (maxIV<=8, EV=0): {_es}")
             if _tid12 in TR3D_INCOMPETENT_TIDS:
-                if max(_es['ivs']) > 6 or _e_ev_s > 16 or _es['nature'] != 0:
+                if max(_es['ivs']) > 6 or _e_ev_s > 0 or _es['nature'] != 0:
                     errors.append(f"[Law 12b Easy Bianca] Incompetent tr_{_tid12} slot {_k12} exceeds Easy Bianca cap: {_es}")
-            if _tier12 == 'pinnacle' and _is_ace12:
-                if _es['nature'] % 6 == 0 or not (160 <= _e_ev_s <= 240):
-                    errors.append(f"[Law 12b Easy Pinnacle Ace] Pinnacle Ace tr_{_tid12} ({_tr12['name']}) must carry signature Nature + 160..240 EVs in Easy: {_es}")
-            else:
-                if _es['nature'] != 0:
-                    errors.append(f"[Law 12b Easy Nature] Non-pinnacle-ace tr_{_tid12} slot {_k12} must keep Neutral Nature in Easy: {_es}")
-            if _e_ev_s >= 120:
-                _law12_easy_organic_evs += 1
+            if _es['nature'] != 0:
+                errors.append(f"[Law 12b Easy Nature] Easy tr_{_tid12} slot {_k12} must keep Neutral Nature in Easy: {_es}")
 
             # Law 12a: Strict per-slot Easy < Normal, and Normal < Challenge on all non-pinnacle-ace slots
             if _n_iv_s <= _e_iv_s or (_n_ev_s > 0 and _e_ev_s >= _n_ev_s) or (_n_ev_s == 0 and _e_ev_s > 0):
@@ -2051,7 +2103,10 @@ def validate_all(rom: ndspy.rom.NintendoDSRom | None = None, *, balance_report: 
                 if max(_ns['ivs']) > 12 or _n_ev_s > 40 or _ns['nature'] != 0:
                     errors.append(f"[Law 12c Bianca Cap] Incompetent tr_{_tid12} slot {_k12} too optimized in Normal: {_ns}")
             if _lv12 <= 22:
-                if max(_ns['ivs']) > 16 or _n_ev_s > 88:
+                if _tier12 == 'route_standard':
+                    if max(_ns['ivs']) > 9 or _n_ev_s > 20:
+                        errors.append(f"[Law 12c Early Cap] Early route tr_{_tid12} (Lv {_lv12}) slot {_k12} exceeds early Normal route cap: maxIV={max(_ns['ivs'])}, EV={_n_ev_s}")
+                elif max(_ns['ivs']) > 22 or _n_ev_s > 184:
                     errors.append(f"[Law 12c Early Cap] Early tr_{_tid12} (Lv {_lv12}) slot {_k12} exceeds early Normal cap: maxIV={max(_ns['ivs'])}, EV={_n_ev_s}")
             _is_perf_n = (min(_ns['ivs']) == 31 and _n_ev_s >= 500)
             if _is_perf_n:
@@ -2062,8 +2117,8 @@ def validate_all(rom: ndspy.rom.NintendoDSRom | None = None, *, balance_report: 
             else:
                 if not _is_ace12 and (min(_ns['ivs']) == 31 or _n_ev_s >= 500):
                     errors.append(f"[Law 12c Pinnacle Non-Ace] Pinnacle tr_{_tid12} ({_tr12['name']}) non-ace slot {_k12} cannot be perfect in Normal: {_ns}")
-            if _n_ev_s >= 400:
-                _law12_400s_norm += 1
+            if _n_ev_s >= 200:
+                _law12_200s_norm += 1
 
             # Law 12d: Challenge Mode competitive Nature & Trick Room 0-Spe IV discipline
             _cnat = _cs['nature']
@@ -2075,29 +2130,64 @@ def validate_all(rom: ndspy.rom.NintendoDSRom | None = None, *, balance_report: 
             _sid12 = lut.species_id(_p12['species'])
             _pr12 = read_personal(bytes(n016.files[get_personal_entry_idx(n016, _sid12, int(_p12.get('form', 0)))]))
             _pc12 = _sc12 = 0
+            _pw12 = _sw12 = 0.0
+            _UTIL_P12 = {'knockoff', 'uturn', 'flipturn', 'rapidspin', 'fakeout', 'feint', 'nuzzle', 'flamecharge', 'rocktomb'}
+            _UTIL_S12 = {'voltswitch', 'icywind', 'clearsmog', 'snarl', 'strugglebug', 'acidspray'}
+            _mtypes12 = {_pr12['type1'], _pr12['type2']}
             _mm12 = {norm_key(m) for m in _p12.get('moves', [])}
             for _mn12 in _p12.get('moves', []):
                 _mid12 = lut.move_id(_mn12)
                 if 0 < _mid12 < len(n021.files):
-                    if n021.files[_mid12][2] == 1:
+                    _mnk12 = norm_key(_mn12)
+                    _mt12, _mc12, _mbp12 = n021.files[_mid12][0], n021.files[_mid12][2], n021.files[_mid12][3]
+                    _st12 = 1.5 if _mt12 in _mtypes12 else 1.0
+                    _ebp12 = max(_mbp12, 40)
+                    if _mc12 == 1 and _mnk12 not in ('bodypress', 'foulplay'):
                         _pc12 += 1
-                    elif n021.files[_mid12][2] == 2:
+                        _pw12 += _ebp12 * _st12 * (0.45 if _mnk12 in _UTIL_P12 else 1.0) * max(_pr12['atk'], 30)
+                    elif _mc12 == 2:
                         _sc12 += 1
+                        _sw12 += _ebp12 * _st12 * (0.45 if _mnk12 in _UTIL_S12 else 1.0) * max(_pr12['spa'], 30)
             _itnk12 = norm_key(_p12.get('item') or '')
-            if _itnk12 == 'charizarditey':
+            if _itnk12 in ('charizarditey', 'choicespecs'):
                 _sc12 += 2
-            elif _itnk12 == 'charizarditex':
+                _sw12 += 50000.0
+            elif _itnk12 in ('charizarditex', 'choiceband'):
                 _pc12 += 2
+                _pw12 += 50000.0
             _minus_g5 = _cnat % 5  # 0=Atk, 1=Def, 2=Spe, 3=SpA, 4=SpD
-            if _pc12 > _sc12 and _minus_g5 == 0:
+            _plus_g5 = _cnat // 5  # 0=Atk, 1=Def, 2=Spe, 3=SpA, 4=SpD
+            _real_p12 = sum(
+                1 for _mn12 in _p12.get('moves', [])
+                if 0 < lut.move_id(_mn12) < len(n021.files)
+                and n021.files[lut.move_id(_mn12)][2] == 1 and n021.files[lut.move_id(_mn12)][3] > 0
+                and norm_key(_mn12) not in (_UTIL_P12 | {'bodypress', 'foulplay'})
+            )
+            _real_s12 = sum(
+                1 for _mn12 in _p12.get('moves', [])
+                if 0 < lut.move_id(_mn12) < len(n021.files)
+                and n021.files[lut.move_id(_mn12)][2] == 2 and n021.files[lut.move_id(_mn12)][3] > 0
+                and norm_key(_mn12) not in _UTIL_S12
+            )
+            if _pc12 > 0 and _sc12 == 0 and _minus_g5 == 0:
                 errors.append(f"[Law 12d Challenge Nature] Physical tr_{_tid12} {_p12['species']} has -Atk Nature {_cnat}")
-            if _sc12 > _pc12 and _minus_g5 == 3:
+            if _sc12 > 0 and _pc12 == 0 and _minus_g5 == 3:
                 errors.append(f"[Law 12d Challenge Nature] Special tr_{_tid12} {_p12['species']} has -SpA Nature {_cnat}")
-            if ('trickroom' in _team_mvs12 or 'gyroball' in _mm12) and _pr12['spe'] <= 55 and not (
-                (_pc12 + _sc12 <= 1) or (max(_pr12['atk'], _pr12['spa']) <= 85 and (_pr12['hp'] + _pr12['def'] + _pr12['spd']) >= 260)
+            if _real_p12 >= 1 and _real_s12 >= 1 and _itnk12 not in ('choicespecs', 'choiceband', 'charizarditey', 'charizarditex') and min(_pw12, _sw12) >= 0.25 * max(_pw12, _sw12):
+                if _minus_g5 in (0, 3):
+                    errors.append(f"[Law 12d Challenge Mixed Nature] Mixed tr_{_tid12} {_p12['species']} has hindering -Atk/-SpA Nature {_cnat}")
+            _self_tr_or_slow12 = (('trickroom' in _mm12 and _pr12['spe'] <= 90) or (('gyroball' in _mm12 or 'revenge' in _mm12) and _pr12['spe'] <= 75))
+            if _self_tr_or_slow12:
+                if _plus_g5 == 2 or _cs['evs'][3] > 0:
+                    errors.append(f"[Law 12d Challenge TR/Slow] tr_{_tid12} {_p12['species']} carries Trick Room/Gyro Ball/Revenge with +Spe Nature {_cnat} or Speed EVs {_cs['evs'][3]}")
+            if (('trickroom' in _team_mvs12 and _pr12['spe'] <= 55) or _self_tr_or_slow12) and not (
+                (_pc12 + _sc12 <= 1 and not _self_tr_or_slow12) or (max(_pr12['atk'], _pr12['spa']) <= 85 and (_pr12['hp'] + _pr12['def'] + _pr12['spd']) >= 260 and not _self_tr_or_slow12)
             ):
                 if _cs['ivs'][3] != 0:
                     errors.append(f"[Law 12d Challenge TR IV] Slow TR/Gyro tr_{_tid12} {_p12['species']} missing 0 Spe IV in Challenge ({_cs['ivs'][3]})")
+            if norm_key(_p12.get('ability') or '') in ('slushrush', 'swiftswim', 'sandrush', 'chlorophyll', 'surgesurfer', 'unburden') and _c_ev_s >= 200 and not _self_tr_or_slow12 and (_real_p12 + _real_s12 >= 2):
+                if _cs['evs'][3] == 0:
+                    errors.append(f"[Law 12d Challenge Speed Doubler] tr_{_tid12} {_p12['species']} ({_p12.get('ability')}) has 0 Speed EVs in Challenge")
             if _tier12 in ('iconic', 'pinnacle') and _lv12 >= 44:
                 if _c_ev_s != 508:
                     errors.append(f"[Law 12d Challenge Endgame EV] Late Challenge boss tr_{_tid12} slot {_k12} must have 508 EVs, got {_c_ev_s}")
@@ -2111,12 +2201,10 @@ def validate_all(rom: ndspy.rom.NintendoDSRom | None = None, *, balance_report: 
         if _tier12 == 'pinnacle' and _n_perf_cnt > 1:
             errors.append(f"[Law 12c Pinnacle Cap] Pinnacle tr_{_tid12} ({_tr12['name']}) has {_n_perf_cnt} perfect mons in Normal (max 1 Ace!)")
 
-    if _law12_easy_organic_evs < 100:
-        errors.append(f"[Law 12b Easy Organic EVs] Expected >=100 mid/late Easy mons with >=120 light organic EVs, got {_law12_easy_organic_evs}")
-    if _law12_400s_norm < 50:
-        errors.append(f"[Law 12c Late Normal EVs] Expected >=50 late-game Normal mons with 400+ EVs, got {_law12_400s_norm}")
+    if _law12_200s_norm < 50:
+        errors.append(f"[Law 12c Late Normal EVs] Expected >=50 mid/late Normal mons with 200+ EVs, got {_law12_200s_norm}")
     stats['boss_overrides_synced'] = f'{boss_synced}/{AL4_BOSS_TR_NUM}'
-    stats['law12_tr3d_tiers'] = f'{_law12_checked} trainers x3 tiers ({_law12_easy_organic_evs} Easy 120+ EV, {_law12_400s_norm} Normal 400+ EV mons)'
+    stats['law12_tr3d_tiers'] = f'{_law12_checked} trainers x3 tiers (0 EV Easy Story, {_law12_200s_norm} Normal 200+ EV mons)'
 
     # Law 6b: Normal vs Challenge Boss Differentiation Monotonicity (all 18 pairs, effective compiled TR3D IVs & EVs)
     _DIFF_PAIRS = [
@@ -2611,8 +2699,9 @@ def validate_all(rom: ndspy.rom.NintendoDSRom | None = None, *, balance_report: 
             errors.append(f"[Law 2 Cap Binding] {ms_name} missing valid Normal trainer_id ({norm_tid!r})")
         else:
             boss_ace_lv = max(int(p['level']) for p in all_tr_by_id[int(norm_tid)]['pokemon'])
-            if cap != boss_ace_lv:
-                errors.append(f"[Law 2 Cap Binding] {ms_name} claims cap={cap} != actual Normal boss tr_{norm_tid} ace Lv {boss_ace_lv}")
+            exp_ace_lv = cap + (1 if int(norm_tid) in CAPPED_BOSS_ACE_BONUS_TIDS else 0)
+            if boss_ace_lv != exp_ace_lv:
+                errors.append(f"[Law 2 Cap Binding] {ms_name} claims cap={cap} (expected ace Lv {exp_ace_lv}) != actual Normal boss tr_{norm_tid} ace Lv {boss_ace_lv}")
         ms_self_tids = {int(v) for v in ms.get('trainer_ids', {}).values() if v is not None}
         f_trainers = ms.get('foreshadowing_trainers', [])
         if norm_tid in all_tr_by_id and all_tr_by_id[norm_tid]['split'] != split:
@@ -2958,14 +3047,22 @@ def validate_all(rom: ndspy.rom.NintendoDSRom | None = None, *, balance_report: 
     for s in species_cfg.get('species', []):
         pidx = get_personal_entry_idx(n016_sim, lut.species_id(s['species']), int(s.get('form', 0)))
         n016_sim.files[pidx] = write_personal(bytes(n016_sim.files[pidx]), s, lut)
+    mega_ovrs = species_cfg.get('mega_overrides', [])
+    law8z_battle_ctx_sim = law8z_mega_battle_context(n016_sim, n065_val, lut, mega_ovrs, n016_base=n016_van_val)
     for ls in ls_cfg.get('learnsets', []):
         lidx = get_personal_entry_idx(n016_sim, lut.species_id(ls['species']), int(ls.get('form', 0)))
         p_raw = n016_sim.files[lidx]
         mon_types = (p_raw[6], p_raw[7]) if len(p_raw) >= 8 else None
+        mon_kit = law8z_kit_for_learnset(
+            n016_sim, lut, lidx, n065=n065_val, mega_overrides=mega_ovrs, battle_ctx=law8z_battle_ctx_sim,
+        )
         n018_sim.files[lidx] = patch_learnset(
             bytes(n018_sim.files[lidx]), ls.get('add_moves', []), lut,
             n021=n021, mon_types=mon_types, remove_moves=ls.get('remove_moves'),
+            mon_kit=mon_kit,
         )
+    for _di in range(1, len(n018_sim.files)):
+        n018_sim.files[_di] = dedupe_learnset_bytes(bytes(n018_sim.files[_di]), lut)
     tm_bmap_val = build_tm_bit_map(rom)
     for te in ls_cfg.get('tm_additions', []):
         pidx = get_personal_entry_idx(n016_sim, lut.species_id(te['species']), int(te.get('form', 0)))
@@ -2975,7 +3072,6 @@ def validate_all(rom: ndspy.rom.NintendoDSRom | None = None, *, balance_report: 
     for te in ls_cfg.get('ext_tm_additions', []):
         pidx = get_personal_entry_idx(n016_sim, lut.species_id(te['species']), int(te.get('form', 0)))
         patch_tml1_compat(tml_sim, pidx, te['add_tms'], ext_bmap_val, lut)
-    mega_ovrs = species_cfg.get('mega_overrides', [])
     for mo in mega_ovrs:
         try:
             _msid = lut.species_id(mo['species'])
@@ -2987,6 +3083,33 @@ def validate_all(rom: ndspy.rom.NintendoDSRom | None = None, *, balance_report: 
                     errors.append(f"[Law 8q Mega Override] {mo['species']} F{_mfm} invalid stat {sk}={mo[sk]}")
         except Exception as exc:
             errors.append(f"[Law 8q Mega Override] Invalid entry {mo}: {exc}")
+    # Law 8t runs BEFORE Law 8q so non-Form-0 Mega base forms (e.g. Tatsugiri f1/f2) are already synced!
+    alt_res = sync_alternate_forms(
+        n065_val, n016_sim, n018_sim, tml_sim,
+        n016_van_val, n018_van_val, tml_van_val, n021, lut,
+    )
+    # Verify every balance_learnsets add_moves entry survives post-sync compilation unless cap-trimmed at 25 moves!
+    for _lse in ls_cfg.get('learnsets', []):
+        _ls_fm = int(_lse.get('form', 0))
+        _ls_sid = lut.species_id(_lse['species'])
+        _ls_pidx = get_personal_entry_idx(n016_sim, _ls_sid, _ls_fm)
+        if _ls_pidx < len(n018_sim.files):
+            _ls_raw = bytes(n018_sim.files[_ls_pidx])
+            _ls_comp = []
+            for _o_ls in range(0, len(_ls_raw) - 3, 4):
+                _m_ls, _lv_ls = struct.unpack_from('<HH', _ls_raw, _o_ls)
+                if _m_ls == 0xFFFF:
+                    break
+                _ls_comp.append(_m_ls)
+            if len(_ls_comp) < 25:
+                _ls_set = set(_ls_comp)
+                for _am in _lse.get('add_moves', []):
+                    _amid = lut.move_id(_am['move'])
+                    if _amid not in _ls_set:
+                        errors.append(
+                            f"[Law 8t Learnset Sync] {_lse['species']} F{_ls_fm} add_move {_am['move']!r} "
+                            f"was silently dropped after sync_alternate_forms (len={len(_ls_comp)} < 25)"
+                        )
     m_res = sync_mega_forms(n065_val, n016_sim, n018_sim, tml_sim, n016_van_val, mega_ovrs, lut)
     mega_recs_val = parse_mega_table(bytes(n065_val.files[MEGA_TABLE_FILE_IDX]), lut)
     seen_megas = set()
@@ -2995,7 +3118,7 @@ def validate_all(rom: ndspy.rom.NintendoDSRom | None = None, *, balance_report: 
         if key in seen_megas:
             continue
         seen_megas.add(key)
-        p0 = get_personal_entry_idx(n016_sim, mr['species_id'], 0)
+        p0 = get_personal_entry_idx(n016_sim, mr['species_id'], int(mr.get('u0', 0)))
         pf = get_personal_entry_idx(n016_sim, mr['species_id'], mr['form'])
         b0_v = read_personal(bytes(n016_van_val.files[p0]))
         mf_v = read_personal(bytes(n016_van_val.files[pf]))
@@ -3025,10 +3148,6 @@ def validate_all(rom: ndspy.rom.NintendoDSRom | None = None, *, balance_report: 
     )
 
     # Law 8t: Non-Mega Alternate Form Learnset & TM Parity Gate
-    alt_res = sync_alternate_forms(
-        n065_val, n016_sim, n018_sim, tml_sim,
-        n016_van_val, n018_van_val, tml_van_val, n021, lut,
-    )
     mega_pidxs_val = {get_personal_entry_idx(n016_sim, mr['species_id'], mr['form']) for mr in mega_recs_val}
     has_tml_v = len(tml_sim) >= 8 and bytes(tml_sim[:4]) == b'TML1'
     tml_ent_v, tml_str_v = struct.unpack_from('<HH', tml_sim, 4) if has_tml_v else (0, 0)
@@ -3103,6 +3222,74 @@ def validate_all(rom: ndspy.rom.NintendoDSRom | None = None, *, balance_report: 
     stats['alt_forms_synced'] = (
         f"{alt_res['forms_synced']} synced / {alt_checked} audited "
         f"({alt_res['ls_synced']} learnsets, {alt_res['tm_synced']} TM01-95, {alt_res['tml_synced']} TML1)"
+    )
+
+    # Law 8z: Level-up move purpose. TM/egg/tutor pools are out of scope.
+    # A compiled a/0/1/8 move is redundant only when an already-available similar
+    # move covers its job. Learn level matters, and earlier levels matter more.
+    # Moves learned at Lv 15 or below stay: early kits are expected to hold
+    # weaker similar moves and replace them later. Similar moves with a distinct
+    # secondary stay, including Rapid Spin beside Tackle and Pluck beside Peck.
+    # Hidden partners, weather, and ability synergies count as jobs. Hard-to-setup
+    # bonuses such as Temper Flare or Stomping Tantrum belong on TM/tutor when a
+    # similar always-on attack of the same type, category, and target is already
+    # available, even at Lv 15 or below. Mega Evolution battle forms keep a move
+    # when Form 0 or the Mega form still gives that move a job.
+    _pidx_to_sf_8z: dict[int, tuple[int, int]] = {}
+    for _sp8z in range(1, len(lut.species_names)):
+        if _sp8z >= len(n016_sim.files) or len(n016_sim.files[_sp8z]) < 33:
+            continue
+        _sp_nm8z = lut.species_names[_sp8z]
+        if not _sp_nm8z or str(_sp_nm8z).startswith('-'):
+            continue
+        _fc8z = max(1, n016_sim.files[_sp8z][32])
+        for _fm8z in range(_fc8z):
+            _px8z = get_personal_entry_idx(n016_sim, _sp8z, _fm8z)
+            if _px8z < len(n018_sim.files) and _px8z not in _pidx_to_sf_8z:
+                _pidx_to_sf_8z[_px8z] = (_sp8z, _fm8z)
+    _law8z_hits = 0
+    _law8z_lsets = 0
+    _law8z_battle_ctx = law8z_mega_battle_context(n016_sim, n065_val, lut, mega_ovrs, n016_base=n016_van_val)
+    for _px8z in range(1, len(n018_sim.files)):
+        _kit8z = None
+        if _px8z < len(n016_sim.files) and len(n016_sim.files[_px8z]) >= 27:
+            _kit8z = law8z_kit_for_learnset(
+                n016_sim, lut, _px8z, n065=n065_val, mega_overrides=mega_ovrs, battle_ctx=_law8z_battle_ctx,
+            )
+        _hits8z = find_redundant_levelup_moves(bytes(n018_sim.files[_px8z]), n021, lut, kit=_kit8z)
+        if not _hits8z:
+            continue
+        _law8z_lsets += 1
+        _sid8z, _fm8z = _pidx_to_sf_8z.get(_px8z, (_px8z, 0))
+        _nm8z = lut.species_names[_sid8z] if 0 <= _sid8z < len(lut.species_names) else f'pidx{_px8z}'
+        _lbl8z = _nm8z if _fm8z == 0 else f'{_nm8z}(f={_fm8z})'
+        for _h8z in _hits8z:
+            _law8z_hits += 1
+            errors.append(
+                f"[Law 8z Level-Up Purpose] {_lbl8z} learns {_h8z['move']} at Lv {_h8z['level']} "
+                f"with no remaining purpose after {_h8z['dominated_by']} at Lv {_h8z['dominator_level']}"
+            )
+    stats['law8z_levelup_purpose'] = (
+        f'{len(n018_sim.files) - 1} compiled learnsets audited ({_law8z_hits} redundant level-up moves across {_law8z_lsets} learnsets)'
+        if _law8z_hits else
+        f'{len(n018_sim.files) - 1} compiled learnsets audited (0 redundant level-up moves)'
+    )
+
+    # Move coverage audit (abilities are reported informationally without forcing dead HAs onto species)
+    from tools.redux_lib import audit_unused_abilities_and_moves, patch_egg_moves
+    _n124_sim = ndspy.narc.NARC(rom.getFileByName('a/1/2/4'))
+    _egg_cfg_ae = load_json('balance_egg_moves.json', {'egg_moves': []})
+    patch_egg_moves(_n124_sim, _egg_cfg_ae.get('egg_moves', []), lut)
+    _ae = audit_unused_abilities_and_moves(
+        n016_sim, n018_sim, n021, n065_val, _n124_sim, tml_sim, tm_bit_map, ext_tm_map, lut,
+    )
+    for _mid, _mnm in _ae['unaccounted_moves']:
+        errors.append(f"[Law 8ae Unused Move] Move {_mid} ({_mnm!r}) has 0 playable learners and is not in EXEMPT_UNUSED_MOVES")
+    for _mid, _mnm in _ae['stale_move_exemptions']:
+        errors.append(f"[Law 8ae Stale Move Exemption] Move {_mid} ({_mnm!r}) is now used and must be removed from EXEMPT_UNUSED_MOVES")
+    stats['law8ae_unused_coverage'] = (
+        f"abilities {_ae['used_abilities']}/{_ae['active_abilities']} used (informational), "
+        f"moves {_ae['used_moves']}/{_ae['active_moves']} ({_ae['exempt_moves']} exempt, 0 unaccounted)"
     )
 
     # Law 8u: Signature Move Exclusivity, Owner Acquisition Timing & Viability Floor
@@ -3180,6 +3367,11 @@ def validate_all(rom: ndspy.rom.NintendoDSRom | None = None, *, balance_report: 
                     allowed_pidxs.add(_px)
                     allowed_sf.add((osp, _fm))
                     timing_targets.append((f"{own['species']}(f={_fm})", osp, _fm))
+                    for _mr_u in mega_recs_val:
+                        if _mr_u['species_id'] == osp and int(_mr_u.get('u0', 0)) == _fm:
+                            _mpx = get_personal_entry_idx(n016_sim, osp, _mr_u['form'])
+                            allowed_pidxs.add(_mpx)
+                            allowed_sf.add((osp, _mr_u['form']))
 
             # Law 8u-i (Learnset Exclusivity): zero unauthorized species/forms in compiled a/0/1/8
             for _px in pidxs_by_move.get(mid, []):
@@ -3357,13 +3549,14 @@ def validate_all(rom: ndspy.rom.NintendoDSRom | None = None, *, balance_report: 
 
         stats['signature_abilities_governed'] = f'{len(ab_sigs)} abilities ({ab_sac} Sacred, {ab_can} Canonical, {ab_arc} Archetype; 0 leaks)'
 
-    # Law 8w: Zero-Dead-Ability-Pair Gate (no non-gimmick FE species < 540 BST carries >=2 filler/RNG-banned abilities)
+    # Law 8w: Zero-Dead-Ability-Pair Gate (no non-gimmick FE species < 540 BST carries >=2 filler/RNG-banned abilities;
+    # excludes Run Away, Pickup, Rivalry, Heavy Metal & Light Metal which are custom-buffed in src/redux_abilities.c)
     _LAW8W_FILLER_ABS = {
-        'Run Away', 'Illuminate', 'Honey Gather', 'Pickup', 'Ball Fetch',
+        'Illuminate', 'Honey Gather', 'Ball Fetch',
         'Klutz', 'Healer', 'Symbiosis', 'Telepathy', 'Plus', 'Minus',
-        'Keen Eye', 'Big Pecks', 'Tangled Feet', 'Rivalry', 'Stench',
+        'Keen Eye', 'Big Pecks', 'Tangled Feet', 'Stench',
         'Anticipation', 'Forewarn', 'Sand Veil', 'Snow Cloak', 'Leaf Guard',
-        'Damp', 'Moody', 'Heavy Metal', 'Light Metal', 'Insomnia', 'Vital Spirit',
+        'Damp', 'Moody', 'Insomnia', 'Vital Spirit',
         'Inner Focus', 'Early Bird', 'Swarm', 'Water Veil', 'Hyper Cutter',
         'Shed Skin', 'Limber', 'Oblivious', 'Own Tempo', 'Gluttony', 'Frisk',
         'Unnerve', 'Pickpocket', 'Steadfast', 'Rattled', 'Immunity', 'Cute Charm',
@@ -3471,15 +3664,15 @@ def validate_all(rom: ndspy.rom.NintendoDSRom | None = None, *, balance_report: 
         # Law 8x-iii: No sole debilitating ability lock under 600 BST
         if _p8x['bst'] < 600 and _abs8x and all(a in _LAW8X_NEG_ABS for a in _abs8x):
             errors.append(f"[Law 8x-iii Ability] FE species {_sn} (BST {_p8x['bst']}) locked solely to debilitating ability {_abs8x}")
-        # Law 8x-iv: Effective BST >= 470 for conventional FE species
+        # Law 8x-iv: Effective BST >= 435 for conventional FE species (allows distinct mid-tier underdog niches)
         _eff_atk8x = int(_p8x['atk'] * 2.0) if any(a in ('Huge Power', 'Pure Power') for a in _abs8x) else _p8x['atk']
         _eff_def8x = int(_p8x['def'] * 1.55) if any(a in ('Fur Coat', 'Fluffy') for a in _abs8x) else _p8x['def']
         _eff_spd8x = int(_p8x['spd'] * 1.55) if 'Ice Scales' in _abs8x else _p8x['spd']
         _eff_bst8x = _p8x['hp'] + _eff_atk8x + _eff_def8x + _p8x['spa'] + _eff_spd8x + _p8x['spe']
         if any(a in ('Water Bubble', 'Adaptability', 'Gorilla Tactics', 'Transistor', "Dragon's Maw") for a in _abs8x):
             _eff_bst8x += 50
-        if _sn not in _LAW8X_EXEMPT_BST and _eff_bst8x < 470:
-            errors.append(f"[Law 8x-iv Stat Floor] FE species {_sn} effective BST {_eff_bst8x} < 470 (raw {_p8x['bst']})")
+        if _sn not in _LAW8X_EXEMPT_BST and _eff_bst8x < 435:
+            errors.append(f"[Law 8x-iv Stat Floor] FE species {_sn} effective BST {_eff_bst8x} < 435 (raw {_p8x['bst']})")
         # Law 8x-v: Movepool depth >= 12 moves
         if len(_mvs8x) < 12:
             errors.append(f"[Law 8x-v Movepool] FE species {_sn} knows only {len(_mvs8x)} moves (need >=12)")
@@ -3508,6 +3701,25 @@ def validate_all(rom: ndspy.rom.NintendoDSRom | None = None, *, balance_report: 
         nat_l = str(tr_s.get('nature', '')).strip().lower()
         if nat_l in _NEUTRAL_NATURES or nat_l not in TRADE_NATURE_TO_ID:
             errors.append(f"[Law 8r Trades] Trade #{tidx} ({tr_s['species']}) uses neutral/invalid nature {tr_s.get('nature')!r}")
+        # Verify trade nature does not penalize the evolved line's dominant attacking stat (>=35-pt bias)
+        _tsid = lut.species_id(tr_s['species'])
+        _tfinal = _tsid
+        for _ in range(3):
+            _ev_r = bytes(n019.files[_tfinal]) if _tfinal < len(n019.files) else b''
+            _nxt_sp = 0
+            for _eo in range(0, len(_ev_r) - 5, 6):
+                _em, _ep, _et = struct.unpack_from('<HHH', _ev_r, _eo)
+                if _em and _et:
+                    _nxt_sp = decode_evo_target(_et)[0]
+                    break
+            if not _nxt_sp or _nxt_sp == _tfinal:
+                break
+            _tfinal = _nxt_sp
+        _tpr = read_personal(bytes(n016_sim.files[get_personal_entry_idx(n016_sim, _tfinal, int(tr_s.get('form', 0)))]))
+        if _tpr['atk'] - _tpr['spa'] >= 35 and nat_l in ('bold', 'timid', 'modest', 'calm'):
+            errors.append(f"[Law 8r Trades] Trade #{tidx} ({tr_s['species']}) uses -Atk nature {tr_s.get('nature')!r} on physical line (Atk {_tpr['atk']} vs SpA {_tpr['spa']})")
+        elif _tpr['spa'] - _tpr['atk'] >= 35 and nat_l in ('adamant', 'impish', 'jolly', 'careful'):
+            errors.append(f"[Law 8r Trades] Trade #{tidx} ({tr_s['species']}) uses -SpA nature {tr_s.get('nature')!r} on special line (SpA {_tpr['spa']} vs Atk {_tpr['atk']})")
         ivs = [int(v) for v in tr_s.get('ivs', [])]
         if sum(1 for v in ivs if v == 31) < 2 or min(ivs, default=0) < 15:
             errors.append(f"[Law 8r Trades] Trade #{tidx} ({tr_s['species']}) weak IVs {ivs} (need >=2x31 and min >=15)")
@@ -3922,12 +4134,61 @@ def validate_all(rom: ndspy.rom.NintendoDSRom | None = None, *, balance_report: 
     }
     _SG_FLINCH_4F = {'Air Slash', 'Iron Head', 'Rock Slide', 'Zen Headbutt'}
     _status_mvs_4f = {lut.move_names[i] for i in range(len(n021.files)) if len(n021.files[i]) >= 4 and n021.files[i][2] == 0}
-    for group in (unova_cfg, johto_cfg, routes_cfg, {'trainers': variants}):
+    _NON_MEGA_ITE_4F = {'Eviolite', 'Meteorite'}
+    def _is_mega_stone_4f(it_s: str) -> bool:
+        s = (it_s or '').strip()
+        return bool(s) and s not in _NON_MEGA_ITE_4F and (
+            s.endswith('ite') or s.endswith('ite X') or s.endswith('ite Y') or s.endswith('ite G')
+        )
+    _inline_chal_4f = []
+    for _grp_c in (unova_cfg, johto_cfg, routes_cfg):
+        for _tc_src in _grp_c.get('trainers', []):
+            _chp = _tc_src.get('challenge')
+            if not (_chp and _chp.get('party_id') and _chp.get('sets')):
+                continue
+            _cmons = []
+            for _s_idx, (_pm, _cs) in enumerate(zip(_tc_src['pokemon'], _chp['sets'])):
+                _mc = dict(_pm)
+                if _cs.get('moves'):
+                    _mc['moves'] = list(_cs['moves'])
+                if 'item' in _cs:
+                    _mc['item'] = _cs['item']
+                for _kov in ('level', 'ability', 'form', 'species'):
+                    if _cs.get(_kov) is not None:
+                        _mc[_kov] = int(_cs[_kov]) if _kov in ('level', 'form') else _cs[_kov]
+                _norm_it = (_pm.get('item') or '').strip()
+                _chal_it = (_mc.get('item') or '').strip()
+                if _norm_it and not _chal_it:
+                    errors.append(
+                        f"[Law 4f Challenge Item Drop] tr_{_tc_src['id']}→{_chp['party_id']} "
+                        f"slot {_s_idx} ({_mc['species']}) drops Normal held item {_norm_it!r}"
+                    )
+                if _is_mega_stone_4f(_norm_it) and not _is_mega_stone_4f(_chal_it):
+                    errors.append(
+                        f"[Law 4f Challenge Mega Stone Drop] tr_{_tc_src['id']}→{_chp['party_id']} "
+                        f"slot {_s_idx} ({_mc['species']}) drops Normal Mega Stone {_norm_it!r} for {_chal_it!r}"
+                    )
+                _cmons.append(_mc)
+            _crec = dict(_tc_src)
+            _crec['id'] = int(_chp['party_id'])
+            _crec['mode'] = 'Challenge'
+            _crec['pokemon'] = _cmons
+            _inline_chal_4f.append(_crec)
+    for group in (unova_cfg, johto_cfg, routes_cfg, {'trainers': variants}, {'trainers': _inline_chal_4f}):
         for _t4f in group.get('trainers', []):
             _tmvs4f = {m for p in _t4f['pokemon'] for m in p.get('moves', [])}
             _tabs4f = {p.get('ability') for p in _t4f['pokemon']}
             _tits4f = {p.get('item') for p in _t4f['pokemon']}
             _hasw4f = bool((_tmvs4f | _tabs4f) & _WSET_4F) or ('Charizardite Y' in _tits4f)
+            # Law 4f Boss Duplicate Held Item Gate (applies to BOTH Normal & inline Challenge bosses!)
+            if _t4f.get('role') in ('gym', 'e4', 'champion', 'boss', 'rival', 'superboss'):
+                _seen_boss_it: set[str] = set()
+                for _p4f_it in _t4f['pokemon']:
+                    _bit = (_p4f_it.get('item') or '').strip()
+                    if _bit and _bit in _seen_boss_it:
+                        errors.append(f"[Law 4f Boss Dup Item] tr_{_t4f['id']} ({_t4f.get('name', '?')}) carries duplicate held item {_bit!r}")
+                    elif _bit:
+                        _seen_boss_it.add(_bit)
             for _p4f in _t4f['pokemon']:
                 _m4f = set(_p4f.get('moves', []))
                 _a4f = _p4f.get('ability')
@@ -3951,6 +4212,51 @@ def validate_all(rom: ndspy.rom.NintendoDSRom | None = None, *, balance_report: 
                     errors.append(f"[Law 4f Guaranteed Confusion] tr_{_t4f['id']} {_p4f['species']} pairs No Guard + DynamicPunch")
                 if _a4f == 'Serene Grace' and (_m4f & _SG_FLINCH_4F):
                     errors.append(f"[Law 4f Serene Grace Flinch] tr_{_t4f['id']} {_p4f['species']} pairs Serene Grace + {sorted(_m4f & _SG_FLINCH_4F)}")
+                # Law 4f Backwards Setup & Dead Route Abilities gates
+                _cats4f = [n021.files[lut.move_id(m)][2] for m in _m4f if 0 < lut.move_id(m) < len(n021.files)]
+                _np4f = sum(1 for c in _cats4f if c == 1)
+                _ns4f = sum(1 for c in _cats4f if c == 2)
+                _mnk4f = {norm_key(m) for m in _m4f}
+                _tmnk4f = {norm_key(m) for m in _tmvs4f}
+                _tabnk4f = {norm_key(a or '') for a in _tabs4f}
+                _ank4f = norm_key(_a4f or '')
+                _itnk4f = norm_key(_it4f)
+                if (_mnk4f & {'swordsdance', 'dragondance', 'bulkup', 'coil', 'bellydrum', 'honeclaws', 'shiftgear', 'victorydance', 'tidyup', 'howl'}) and _np4f == 0 and _ns4f > 0:
+                    errors.append(f"[Law 4f Backwards Setup] tr_{_t4f['id']} {_p4f['species']} has Physical setup with 0 Physical attacks: {sorted(_m4f)}")
+                if (_mnk4f & {'nastyplot', 'calmmind', 'quiverdance', 'tailglow', 'geomancy', 'takeheart'}) and _ns4f == 0 and _np4f > 0:
+                    errors.append(f"[Law 4f Backwards Setup] tr_{_t4f['id']} {_p4f['species']} has Special setup with 0 Special attacks: {sorted(_m4f)}")
+                if _ank4f == 'sheerforce' and not _itnk4f.endswith('ite') and not any(
+                    n021.files[lut.move_id(m)][1] in (4, 6, 7) and n021.files[lut.move_id(m)][2] in (1, 2)
+                    for m in _m4f if 0 < lut.move_id(m) < len(n021.files)
+                ):
+                    errors.append(f"[Law 4f Dead Sheer Force] tr_{_t4f['id']} {_p4f['species']} has Sheer Force with 0 secondary-effect attacks")
+                if _ank4f in ('poisonheal', 'toxicboost') and _itnk4f != 'toxicorb':
+                    errors.append(f"[Law 4f Dead {_a4f}] tr_{_t4f['id']} {_p4f['species']} has {_a4f} without Toxic Orb")
+                if _ank4f == 'quickfeet' and _itnk4f not in ('toxicorb', 'flameorb'):
+                    errors.append(f"[Law 4f Dead Quick Feet] tr_{_t4f['id']} {_p4f['species']} has Quick Feet without Toxic/Flame Orb")
+                if _ank4f == 'baddreams' and not (_tmnk4f & {'hypnosis', 'spore', 'sleeppowder', 'yawn', 'darkvoid', 'lovelykiss', 'sing', 'grasswhistle', 'relicsong'}):
+                    errors.append(f"[Law 4f Dead Bad Dreams] tr_{_t4f['id']} {_p4f['species']} has Bad Dreams with 0 team sleep moves")
+                if _ank4f == 'surgesurfer' and 'electricterrain' not in _tmnk4f and 'electricsurge' not in _tabnk4f and 'hadronengine' not in _tabnk4f:
+                    errors.append(f"[Law 4f Dead Surge Surfer] tr_{_t4f['id']} {_p4f['species']} has Surge Surfer without Electric Terrain")
+                if _ank4f == 'liquidvoice' and not (_mnk4f & {'hypervoice', 'boomburst', 'uproar', 'round', 'echoedvoice', 'disarmingvoice', 'alluringvoice', 'snarl', 'overdrive', 'clangingscales', 'sparklingaria', 'relicsong', 'bugbuzz', 'chatter', 'torchsong', 'psychicnoise'}):
+                    errors.append(f"[Law 4f Dead Liquid Voice] tr_{_t4f['id']} {_p4f['species']} has Liquid Voice with 0 sound moves")
+                if _ank4f in ('friendguard', 'telepathy') and _t4f.get('battle_format', 'Single') == 'Single':
+                    errors.append(f"[Law 4f Dead Singles {_a4f}] tr_{_t4f['id']} {_p4f['species']} has Doubles-only {_a4f} in Single battle")
+                if _ank4f == 'contrary' and not (_mnk4f & {'leafstorm', 'superpower', 'overheat', 'dracometeor', 'closecombat', 'hammerarm', 'vcreate', 'fleurcannon', 'psychoboost', 'makeitrain', 'spinout', 'headlongrush', 'armorcannon', 'scaleshot', 'dragonascent', 'clangingscales', 'hyperspacefury'}):
+                    errors.append(f"[Law 4f Dead Contrary] tr_{_t4f['id']} {_p4f['species']} has Contrary with 0 self-stat-drop moves")
+                if _ank4f in ('pixilate', 'aerilate', 'refrigerate', 'galvanize', 'dragonize') and _itnk4f in ('silkscarf', 'normalgem'):
+                    errors.append(f"[Law 4f Dead -ate Item] tr_{_t4f['id']} {_p4f['species']} pairs {_a4f} with {_it4f} (Normal moves convert types)")
+                if _itnk4f == 'muscleband' and _np4f == 0:
+                    errors.append(f"[Law 4f Dead Muscle Band] tr_{_t4f['id']} {_p4f['species']} holds Muscle Band with 0 Physical moves")
+                if _itnk4f == 'wiseglasses' and _ns4f == 0:
+                    errors.append(f"[Law 4f Dead Wise Glasses] tr_{_t4f['id']} {_p4f['species']} holds Wise Glasses with 0 Special moves")
+                _it_iss_4f = item_issue(_itnk4f, _mnk4f)
+                if _it_iss_4f:
+                    errors.append(f"[Law 4f Dead Item] tr_{_t4f['id']} {_p4f['species']} {_it4f}: {_it_iss_4f}")
+                if _ank4f == 'mistysurge' and (_mnk4f & {'thunderwave', 'willowisp', 'toxic', 'glare', 'yawn', 'spore', 'hypnosis', 'sleeppowder', 'stunspore', 'poisonpowder', 'lovelykiss', 'sing', 'darkvoid', 'rest'}):
+                    errors.append(f"[Law 4f Self-Anti-Synergy] tr_{_t4f['id']} {_p4f['species']} pairs Misty Surge with status move(s)")
+                if _ank4f in ('electricsurge', 'hadronengine') and (_mnk4f & {'spore', 'hypnosis', 'sleeppowder', 'yawn', 'lovelykiss', 'sing', 'darkvoid', 'rest'}):
+                    errors.append(f"[Law 4f Self-Anti-Synergy] tr_{_t4f['id']} {_p4f['species']} pairs {_a4f} with sleep move(s)")
 
     # Law 8q: Wild Catch-Rate Floor (>= 25 across all wild species) & Abundant Shrine Cap (<= 47)
     _sp_8q = load_json('balance_species.json', {})
@@ -4123,16 +4429,55 @@ def validate_all(rom: ndspy.rom.NintendoDSRom | None = None, *, balance_report: 
                 errors.append(f"[Law 3 Facility Item] {_fp}[{_sidx}] {issue}")
             if len(_non0) != len(set(_non0)):
                 errors.append(f"[Law 3 Facility DupMove] {_fp}[{_sidx}] has duplicate moves {_non0}")
+            _fac_choice_bad_nks = {
+                'firstimpression', 'fakeout', 'hyperbeam', 'gigaimpact', 'rockwrecker',
+                'blastburn', 'hydrocannon', 'frenzyplant', 'roaroftime',
+                'prismaticlaser', 'eternabeam', 'meteorassault',
+            }
             if (_fit in _fac_choice_iids and not any(m in _fac_trick_mids for m in _non0)) or _fit == _fac_av_iid:
                 for _fmv in _non0:
-                    if _fmv < len(n021.files) and n021.files[_fmv][2] == 0:
-                        errors.append(f"[Law 3 Facility Choice/AV] {_fp}[{_sidx}] holds item {_fit} with status move {_fmv}")
+                    if _fmv < len(n021.files) and (
+                        n021.files[_fmv][2] == 0
+                        or (_fit in _fac_choice_iids and not any(m in _fac_trick_mids for m in _non0) and norm_key(lut.move_names[_fmv]) in _fac_choice_bad_nks)
+                    ):
+                        errors.append(f"[Law 3 Facility Choice/AV] {_fp}[{_sidx}] holds item {_fit} with incompatible move {_fmv}")
             if _fit in (lut.item_id('Choice Band'), lut.item_id('Choice Specs')) and _non0 and not any(m in _fac_trick_mids for m in _non0):
                 _fcats = [n021.files[m][2] for m in _non0 if m < len(n021.files)]
                 if _fit == lut.item_id('Choice Band') and 1 not in _fcats:
                     errors.append(f"[Law 3 Facility Choice Cat] {_fp}[{_sidx}] holds Choice Band with 0 Physical moves")
                 elif _fit == lut.item_id('Choice Specs') and 2 not in _fcats:
                     errors.append(f"[Law 3 Facility Choice Cat] {_fp}[{_sidx}] holds Choice Specs with 0 Special moves")
+            if _fit in (lut.item_id('Muscle Band'), lut.item_id('Wise Glasses')) and _non0:
+                _fcats_bw = [n021.files[m][2] for m in _non0 if m < len(n021.files) and n021.files[m][3] > 0]
+                if _fit == lut.item_id('Muscle Band') and 1 not in _fcats_bw:
+                    errors.append(f"[Law 3 Facility Item Cat] {_fp}[{_sidx}] holds Muscle Band with 0 Physical moves")
+                elif _fit == lut.item_id('Wise Glasses') and 2 not in _fcats_bw:
+                    errors.append(f"[Law 3 Facility Item Cat] {_fp}[{_sidx}] holds Wise Glasses with 0 Special moves")
+            if 'rest' in move_keys and 0 < _fsp < len(n016_sim.files):
+                _pr_frs = read_personal(bytes(n016_sim.files[get_personal_entry_idx(n016_sim, _fsp, _ffm)]))
+                _ab_frs = {norm_key(lut.ability_names[a]) for a in (_pr_frs['ability1'], _pr_frs['ability2']) if a}
+                if _ab_frs & {'insomnia', 'vitalspirit', 'purifyingsalt', 'sweetveil', 'comatose'}:
+                    errors.append(f"[Law 3 Facility Rest] {_fp}[{_sidx}] pairs Rest with status/sleep immunity {_ab_frs}")
+            # Backwards/orphan setup & nature/EV coherence gates across all 6 Battle Facility NARCs
+            _f_np = sum(1 for m in _non0 if m < len(n021.files) and n021.files[m][2] == 1 and n021.files[m][3] > 0)
+            _f_ns = sum(1 for m in _non0 if m < len(n021.files) and n021.files[m][2] == 2 and n021.files[m][3] > 0)
+            if (move_keys & {'swordsdance', 'dragondance', 'bulkup', 'coil', 'bellydrum', 'honeclaws', 'shiftgear', 'victorydance', 'howl', 'tidyup'}) and _f_np == 0:
+                errors.append(f"[Law 3 Facility Setup] {_fp}[{_sidx}] has Physical setup with 0 Physical attacks")
+            if (move_keys & {'nastyplot', 'calmmind', 'quiverdance', 'tailglow', 'geomancy'}) and _f_ns == 0:
+                errors.append(f"[Law 3 Facility Setup] {_fp}[{_sidx}] has Special setup with 0 Special attacks")
+            _f_ne_cats = {
+                n021.files[m][2] for m in _non0
+                if m < len(n021.files) and n021.files[m][2] in (1, 2) and n021.files[m][3] > 0
+                and norm_key(lut.move_names[m]) not in {'bodypress', 'foulplay', 'knockoff', 'uturn', 'flipturn', 'voltswitch', 'rapidspin', 'fakeout', 'icywind', 'bulldoze', 'nightshade', 'seismictoss'}
+            }
+            if _f_ne_cats == {1} and (_fnat in (5, 10, 15, 16, 17, 19, 20) or (_fev & 0x10)):
+                errors.append(f"[Law 3 Facility Nature/EV] {_fp}[{_sidx}] pure-Physical set has -Atk/+SpA nature {_fnat} or SpA EVs {_fev:#x}")
+            elif _f_ne_cats == {2} and (_fnat in (1, 2, 3, 4, 8, 13, 23) or (_fev & 0x02)):
+                errors.append(f"[Law 3 Facility Nature/EV] {_fp}[{_sidx}] pure-Special set has -SpA/+Atk nature {_fnat} or Atk EVs {_fev:#x}")
+            if ('trickroom' in move_keys or 'gyroball' in move_keys) and 0 < _fsp < len(n016_sim.files):
+                _f_pr = read_personal(bytes(n016_sim.files[get_personal_entry_idx(n016_sim, _fsp, _ffm)]))
+                if _f_pr['spe'] <= 90 and (_fnat in (10, 11, 13, 14) or (_fev & 0x08)):
+                    errors.append(f"[Law 3 Facility TR/Gyro] {_fp}[{_sidx}] Trick Room/Gyro Ball set has +Spe nature {_fnat} or Spe EVs {_fev:#x}")
     stats['battle_facilities_sanitized'] = (
         f'{len(BATTLE_FACILITY_NARCS)} NARCs / {_fac_sets_tot:,} sets '
         f'({_fac_i_tot} item + {_fac_m_tot} move substitutions, 0 leaks)'
@@ -4196,22 +4541,26 @@ def validate_all(rom: ndspy.rom.NintendoDSRom | None = None, *, balance_report: 
             for _tid_c, _exp_c in _expected_act1_end.items():
                 if _tid_c in _johto_by_id:
                     _ace_c = max(int(m['level']) for m in _johto_by_id[_tid_c]['pokemon'])
-                    if _ace_c != _exp_c:
+                    _exp_ace_c = _exp_c + (1 if _tid_c in CAPPED_BOSS_ACE_BONUS_TIDS else 0)
+                    if _ace_c != _exp_ace_c:
                         errors.append(
-                            f'[Law 1c C-Sync] tr_{_tid_c} ace Lv {_ace_c} != src/difficulty_rules.c kJohtoReduxCaps {_exp_c}'
+                            f'[Law 1c C-Sync] tr_{_tid_c} ace Lv {_ace_c} != expected {_exp_ace_c} (kJohtoReduxCaps {_exp_c} +1 Ace)'
                         )
             _act2_rows = re.findall(r'\{\s*(\d+)u?\s*,\s*(\d+)u?\s*,\s*(\d+)u?\s*\}', _m_act2.group(1))
             _act2_leader_ids = {1086, 1108, 1141, 1153, 1213, 1244}
             _matched_act2 = 0
             for _lo_s, _hi_s, _ace_s in _act2_rows:
-                _lo, _hi, _c_ace = 1023 + int(_lo_s), 1023 + int(_hi_s), int(_ace_s)
+                _lo, _hi, _c_cap = int(_lo_s), int(_hi_s), int(_ace_s)
+                if _lo < 1000:
+                    _lo, _hi = 1023 + _lo, 1023 + _hi
                 for _lid in range(_lo, _hi + 1):
                     if _lid in _act2_leader_ids and _lid in _johto_by_id:
                         _matched_act2 += 1
                         _j_ace = max(int(m['level']) for m in _johto_by_id[_lid]['pokemon'])
-                        if _j_ace != _c_ace:
+                        _exp_j_ace = _c_cap + (1 if _lid in CAPPED_BOSS_ACE_BONUS_TIDS else 0)
+                        if _j_ace != _exp_j_ace:
                             errors.append(
-                                f'[Law 1c C-Sync] Act II leader tr_{_lid} ace Lv {_j_ace} != src/difficulty_rules.c kAct2Gyms {_c_ace}'
+                                f'[Law 1c C-Sync] Act II leader tr_{_lid} ace Lv {_j_ace} != expected {_exp_j_ace} (kAct2Gyms cap {_c_cap})'
                             )
             if _matched_act2 != len(_act2_leader_ids):
                 errors.append(f'[Law 1c C-Sync] Matched only {_matched_act2}/{len(_act2_leader_ids)} Act II bosses in kAct2Gyms')
@@ -4223,9 +4572,155 @@ def validate_all(rom: ndspy.rom.NintendoDSRom | None = None, *, balance_report: 
                 errors.append(f'[Law 1c C-Sync] src/difficulty_rules.c kUnovaBase {_ubase_c} != [15, 21, 28, 34, 38, 45, 53, 58]')
             if _uredux_c != [13, 18, 24, 30, 35, 41, 47, 52]:
                 errors.append(f'[Law 1c C-Sync] src/difficulty_rules.c kUnovaRedux {_uredux_c} != [13, 18, 24, 30, 35, 41, 47, 52]')
+            if 'chal_rx' in _pc_txt:
+                errors.append('[Law 1c C-Sync] src/difficulty_rules.c must share Edge EXP caps across Normal & Challenge (no chal_rx cap bump)!')
             if '0x5182u' not in _pc_txt or 'jcap = 87u' not in _pc_txt:
                 errors.append('[Law 1c C-Sync] src/difficulty_rules.c missing Work 0x5182 Johto Victory Road intermediate cap 87u!')
-            stats['c_payload_sync'] = f'kUnovaRedux={_uredux_c}, kJohtoReduxCaps={_jcaps_c}, {_matched_act2}/6 Act II bosses synced'
+            # Also verify web/src/lib/level-caps-data.ts ACT_II_GROUPS stays 100% identical to C kAct2Gyms!
+            _ts_caps = _Path(__file__).resolve().parent.parent / 'web' / 'src' / 'lib' / 'level-caps-data.ts'
+            if _ts_caps.exists():
+                _ts_txt = _ts_caps.read_text(encoding='utf-8')
+                _m_ts_act2 = re.search(r'ACT_II_GROUPS[^=]*=\s*\[(.*?)\];', _ts_txt, re.S)
+                _ts_rows = [(int(a), int(b), int(c)) for a, b, c in re.findall(r'\[\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)\s*\]', _m_ts_act2.group(1))] if _m_ts_act2 else []
+                _c_rows = [(int(a) if int(a) >= 1000 else 1023 + int(a), int(b) if int(b) >= 1000 else 1023 + int(b), int(c)) for a, b, c in _act2_rows]
+                if _ts_rows != _c_rows:
+                    errors.append(f'[Law 1c TS-Sync] web/src/lib/level-caps-data.ts ACT_II_GROUPS ({len(_ts_rows)} rows) != src/difficulty_rules.c kAct2Gyms ({len(_c_rows)} rows)!')
+                # Verify LEVEL_CAP_ROWS challengeAce matches compiled stored Challenge Ace + zone delta (<= +4)
+                _expected_chal_aces = {
+                    'u-cheren': 14, 'u-roxie': 19, 'u-burgh': 26, 'u-elesa': 32,
+                    'u-clay': 38, 'u-skyla': 44, 'u-drayden': 51, 'u-marlon': 56,
+                    'u-ghetsis': 61, 'u-league': 66,
+                    'j-0': 70, 'j-1': 72, 'j-2': 74, 'j-3': 76,
+                    'j-4': 78, 'j-5': 80, 'j-6': 82, 'j-7': 84,
+                    'j-vr': 91, 'j-league': 94, 'p-red': 99,
+                }
+                for _rid_ts, _exp_ca in _expected_chal_aces.items():
+                    _m_ca = re.search(rf"id:\s*'{re.escape(_rid_ts)}'.*?challengeAce:\s*(\d+)", _ts_txt, re.S)
+                    if not _m_ca or int(_m_ca.group(1)) != _exp_ca:
+                        errors.append(f"[Law 1c TS-Sync] level-caps-data.ts row '{_rid_ts}' challengeAce={_m_ca.group(1) if _m_ca else '?'} != expected {_exp_ca}")
+            stats['c_payload_sync'] = f'kUnovaRedux={_uredux_c}, kJohtoReduxCaps={_jcaps_c}, {_matched_act2}/6 Act II bosses & TS synced'
+
+    # Law 9b (Mart Schema & Evolution-Item Progression Gate):
+    # 1. No mart may set BOTH replace_items and non-empty add_items (prevents silent item loss like Opelucid Mart).
+    # 2. No Split 0-1 mart may sell standard Evolution Stones (prevents 555 BST Arcanine before Gym 2 Roxie).
+    # 3. Every key Unova evolution item must be obtainable in Unova (Splits 0-8 marts or overworld items).
+    _EVO_STONES_9B = {
+        'Fire Stone', 'Water Stone', 'Thunderstone', 'Leaf Stone', 'Moon Stone',
+        'Sun Stone', 'Shiny Stone', 'Dusk Stone', 'Dawn Stone', 'Ice Stone',
+    }
+    _unova_mart_items_9b: set[str] = set()
+    for _m9b in econ_cfg.get('marts', []):
+        _mid9b = int(_m9b['mart_id'])
+        if 'replace_items' in _m9b and _m9b.get('add_items'):
+            errors.append(f"[Law 9b Mart Schema] mart_{_mid9b} defines both replace_items and non-empty add_items")
+        _stock9b = list(_m9b.get('replace_items', [])) + list(_m9b.get('add_items', []))
+        _msplit9b = int(_m9b.get('split', 9))
+        if _msplit9b <= 1:
+            for _st_it in _stock9b:
+                if _st_it in _EVO_STONES_9B:
+                    errors.append(f"[Law 9b Early Stone] Split {_msplit9b} mart_{_mid9b} sells '{_st_it}' before Split 2")
+        if _msplit9b <= 8:
+            _unova_mart_items_9b.update(_stock9b)
+    _unova_ow_items_9b = {
+        it.get('new_item') for it in items_cfg.get('items', [])
+        if int(it.get('split', 9)) <= 8 and it.get('new_item')
+    }
+    _unova_avail_9b = _unova_mart_items_9b | _unova_ow_items_9b
+    _REQ_UNOVA_EVO_ITEMS = (
+        'Tart Apple', 'Sweet Apple', 'Strawberry Sweet', 'Cracked Pot', 'Dragon Scale',
+        'Prism Scale', 'Peat Block', 'Syrupy Apple', 'Whipped Dream', 'Protector',
+        'Up-Grade', 'Electirizer', 'Magmarizer', 'Dubious Disc', 'Reaper Cloth',
+        'Razor Claw', 'Razor Fang', 'Metal Coat', "King's Rock", 'Black Augurite', 'Linking Cord',
+        'Ability Patch',
+    )
+    for _req_it in _REQ_UNOVA_EVO_ITEMS:
+        if _req_it not in _unova_avail_9b:
+            errors.append(f"[Law 9b Unova Item Access] Required Unova progression item '{_req_it}' is missing from Split 0-8 marts/overworld")
+
+    # Law 11 (Act III Johto Route Neighbor Cliff Gate): Act III trainers (1187..1201, 1252..1253) must sit >= Lv 78!
+    for _tr11c in all_trainers:
+        _tid11c = int(_tr11c['id'])
+        if (1187 <= _tid11c <= 1201 or _tid11c in (1252, 1253)) and _tr11c.get('pokemon'):
+            _ace11c = max(int(m['level']) for m in _tr11c['pokemon'])
+            if _ace11c < 78:
+                errors.append(f"[Law 11 Act III Cliff] Act III Johto tr_{_tid11c} ({_tr11c['name']}) ace Lv {_ace11c} < 78")
+
+    # Law 4f-iii (Boss Choice Coherence & Non-Dead Boost/Mega/Weather Abilities):
+    _PUNCH_4F3 = {'bulletpunch','cometpunch','dizzypunch','doubleironbash','drainpunch','dynamicpunch','firepunch','focuspunch','hammerarm','headlongrush','icepunch','jetpunch','machpunch','megapunch','meteormash','plasmafists','poweruppunch','ragefist','shadowpunch','skyuppercut','thunderpunch','wickedblow'}
+    _BITE_4F3 = {'aquafang','bite','crunch','firefang','fishiousrend','hyperfang','icefang','jawlock','poisonfang','psychicfangs','thunderfang'}
+    _SLICE_4F3 = {'aerialace','aircutter','airslash','aquacutter','behemothblade','bitterblade','ceaselessedge','crosspoison','cut','furycutter','kowtowcleave','leafblade','mightycleave','nightslash','populationbomb','psychocut','razorleaf','razorshell','sacredsword','secretsword','slash','solarblade','stoneaxe','tachyoncutter','xscissor'}
+    _PULSE_4F3 = {'aurasphere','darkpulse','dragonpulse','healpulse','originpulse','terrainpulse','waterpulse'}
+    _MULTI_4F3 = {'armthrust','barrage','bonerush','bulletseed','cometpunch','doubleslap','furyattack','furyswipes','iciclespear','pinmissile','populationbomb','rockblast','scaleshot','spikecannon','tailslap','watershuriken'}
+    _SLEEP_4F3 = {'spore','sleeppowder','hypnosis','darkvoid','lovelykiss','sing','grasswhistle','yawn','relicsong'}
+    _MEGA_AB_4F3: dict[tuple[int, int], str] = {}
+    for _mr4 in mega_recs_val:
+        _MEGA_AB_4F3[(_mr4['species_id'], _mr4['item_id'])] = norm_key(lut.ability_names[_mr4['ability_id']])
+    _BOSS_ROLES_4F3 = {'gym_leader', 'rival', 'evil_boss', 'elite_four', 'champion', 'cameo'}
+    for _tr4f3 in all_trainers:
+        _is_boss4f3 = _tr4f3.get('role') in _BOSS_ROLES_4F3
+        _tid4f3 = int(_tr4f3['id'])
+        _variants4f3 = [('Normal', _tr4f3.get('pokemon', []))]
+        if _tr4f3.get('challenge') and 'sets' in _tr4f3['challenge']:
+            _variants4f3.append(('Challenge', [{**p, **s} for p, s in zip(_tr4f3.get('pokemon', []), _tr4f3['challenge']['sets'])]))
+        for _vname, _mons4f3 in _variants4f3:
+            _team_abs4 = set()
+            _team_mvs4 = set()
+            for _tm4 in _mons4f3:
+                _tsid4 = lut.species_id(_tm4['species'])
+                _tit4 = lut.item_id(_tm4['item']) if _tm4.get('item') else 0
+                _tab4 = _MEGA_AB_4F3.get((_tsid4, _tit4), norm_key(_tm4.get('ability') or ''))
+                _team_abs4.add(norm_key(_tm4.get('ability') or ''))
+                _team_abs4.add(_tab4)
+                _team_mvs4.update(norm_key(mv) for mv in _tm4.get('moves', []))
+            _has_sun4 = bool(_team_abs4 & {'drought', 'orichalcumpulse', 'desolateland', 'megasol'}) or 'sunnyday' in _team_mvs4
+            _has_rain4 = bool(_team_abs4 & {'drizzle', 'primordialsea'}) or 'raindance' in _team_mvs4
+            _has_sand4 = bool(_team_abs4 & {'sandstream', 'sandspit', 'quicksand'}) or 'sandstorm' in _team_mvs4
+            _has_snow4 = bool(_team_abs4 & {'snowwarning'}) or bool(_team_mvs4 & {'hail', 'snowscape', 'chillyreception'})
+            for _m4f3 in _mons4f3:
+                _it4f3 = norm_key(_m4f3.get('item') or '')
+                _sid4f3 = lut.species_id(_m4f3['species'])
+                _iid4f3 = lut.item_id(_m4f3['item']) if _m4f3.get('item') else 0
+                _eff_ab4 = _MEGA_AB_4F3.get((_sid4f3, _iid4f3), norm_key(_m4f3.get('ability') or ''))
+                _mvs4f3 = _m4f3.get('moves', [])
+                _mnks4f3 = {norm_key(mv) for mv in _mvs4f3}
+                _mids4f3 = [lut.move_id(mv) for mv in _mvs4f3]
+                _cats4f3 = [n021.files[mid][2] for mid in _mids4f3 if 0 < mid < len(n021.files)]
+                if _is_boss4f3:
+                    if _it4f3 == 'choicespecs' and 1 in _cats4f3 and not (_mnks4f3 & {'uturn', 'flipturn', 'knockoff', 'rapidspin', 'trick', 'switcheroo'}):
+                        errors.append(f"[Law 4f-iii Boss Choice] tr_{_tid4f3} ({_vname}) {_m4f3['species']} holds Choice Specs with physical move(s)")
+                    if _it4f3 == 'choiceband' and 2 in _cats4f3 and not (_mnks4f3 & {'voltswitch', 'trick', 'switcheroo'}):
+                        errors.append(f"[Law 4f-iii Boss Choice] tr_{_tid4f3} ({_vname}) {_m4f3['species']} holds Choice Band with special move(s)")
+                    if _eff_ab4 == 'ironfist' and not (_mnks4f3 & _PUNCH_4F3):
+                        errors.append(f"[Law 4f-iii Dead Ability] tr_{_tid4f3} ({_vname}) {_m4f3['species']} has Iron Fist with 0 punch moves")
+                    elif _eff_ab4 == 'strongjaw' and not (_mnks4f3 & _BITE_4F3):
+                        errors.append(f"[Law 4f-iii Dead Ability] tr_{_tid4f3} ({_vname}) {_m4f3['species']} has Strong Jaw with 0 bite moves")
+                    elif _eff_ab4 == 'sharpness' and not (_mnks4f3 & _SLICE_4F3):
+                        errors.append(f"[Law 4f-iii Dead Ability] tr_{_tid4f3} ({_vname}) {_m4f3['species']} has Sharpness with 0 slicing moves")
+                    elif _eff_ab4 == 'megalauncher' and not (_mnks4f3 & _PULSE_4F3):
+                        errors.append(f"[Law 4f-iii Dead Ability] tr_{_tid4f3} ({_vname}) {_m4f3['species']} has Mega Launcher with 0 pulse moves")
+                    elif _eff_ab4 == 'technician' and not any(0 < mid < len(n021.files) and n021.files[mid][2] in (1, 2) and 1 <= n021.files[mid][3] <= 60 for mid in _mids4f3):
+                        errors.append(f"[Law 4f-iii Dead Ability] tr_{_tid4f3} ({_vname}) {_m4f3['species']} has Technician with 0 <=60 BP attacks")
+                    elif _eff_ab4 == 'solarpower' and not _has_sun4:
+                        errors.append(f"[Law 4f-iii Dead Ability] tr_{_tid4f3} ({_vname}) {_m4f3['species']} has Solar Power with 0 Sun setters on team")
+                    elif _eff_ab4 == 'baddreams' and not (_team_mvs4 & _SLEEP_4F3):
+                        errors.append(f"[Law 4f-iii Dead Ability] tr_{_tid4f3} ({_vname}) {_m4f3['species']} has Bad Dreams with 0 sleep moves on team")
+                # Enforce universally (all bosses + route trainers) on blatant dead-kit abilities (including post-Mega!)
+                if _eff_ab4 in ('hugepower', 'purepower') and 1 not in _cats4f3:
+                    errors.append(f"[Law 4f-iii Dead Ability] tr_{_tid4f3} ({_vname}) {_m4f3['species']} has {_eff_ab4} with 0 physical moves")
+                elif _eff_ab4 in ('pixilate', 'aerilate', 'refrigerate', 'galvanize', 'dragonize') and not any(0 < mid < len(n021.files) and n021.files[mid][0] == 0 and n021.files[mid][2] in (1, 2) for mid in _mids4f3):
+                    errors.append(f"[Law 4f-iii Dead Ability] tr_{_tid4f3} ({_vname}) {_m4f3['species']} has {_eff_ab4} with 0 Normal attacks")
+                elif _eff_ab4 == 'skilllink' and not (_mnks4f3 & _MULTI_4F3):
+                    errors.append(f"[Law 4f-iii Dead Ability] tr_{_tid4f3} ({_vname}) {_m4f3['species']} has Skill Link with 0 multi-hit moves")
+                elif _eff_ab4 == 'sheerforce' and not any(0 < mid < len(n021.files) and n021.files[mid][2] in (1, 2) and (n021.files[mid][1] in (4, 6, 7) or n021.files[mid][15] > 0) for mid in _mids4f3):
+                    errors.append(f"[Law 4f-iii Dead Ability] tr_{_tid4f3} ({_vname}) {_m4f3['species']} has Sheer Force with 0 secondary-effect attacks")
+                elif _eff_ab4 == 'toughclaws' and not any(0 < mid < len(n021.files) and n021.files[mid][2] in (1, 2) and (n021.files[mid][32] & 1) for mid in _mids4f3):
+                    errors.append(f"[Law 4f-iii Dead Ability] tr_{_tid4f3} ({_vname}) {_m4f3['species']} has Tough Claws with 0 contact moves")
+                elif _eff_ab4 == 'swiftswim' and not _has_rain4:
+                    errors.append(f"[Law 4f-iii Dead Ability] tr_{_tid4f3} ({_vname}) {_m4f3['species']} has Swift Swim with 0 Rain setters on team")
+                elif _eff_ab4 in ('sandrush', 'sandforce') and not _has_sand4:
+                    errors.append(f"[Law 4f-iii Dead Ability] tr_{_tid4f3} ({_vname}) {_m4f3['species']} has {_eff_ab4} with 0 Sand setters on team")
+                elif _eff_ab4 == 'slushrush' and not _has_snow4:
+                    errors.append(f"[Law 4f-iii Dead Ability] tr_{_tid4f3} ({_vname}) {_m4f3['species']} has Slush Rush with 0 Snow/Hail setters on team")
 
     # Law 2d (Curriculum & Boss Note Claim Cross-Check): verify every "Mega <Species>" in curriculum gimmicks
     # and every "(N mons)" / "Mega <Species>" in boss trainer notes matches the actual compiled roster!
@@ -4483,6 +4978,15 @@ def validate_all(rom: ndspy.rom.NintendoDSRom | None = None, *, balance_report: 
         except (KeyError, ValueError) as exc:
             errors.append(f'[Balance audit] {type(exc).__name__}: {exc}')
 
+    from tools.redux_level_curve import audit_level_curve
+    normal_curve = [
+        t for t in all_trainers
+        if t.get('mode', 'Normal') == 'Normal' and t.get('role') != 'unused_placeholder'
+    ]
+    curve_errors = audit_level_curve(normal_curve, enc_cfg.get('locations', []), rom=rom)
+    errors.extend(curve_errors)
+    stats['level_curve'] = 'Law 25 Normal curve holds' if not curve_errors else f'{len(curve_errors)} Law 25 issue(s)'
+
     return errors, stats
 
 
@@ -4568,7 +5072,7 @@ def main():
         print(f'Wrote {args.balance_report}')
         for law, count in report['counts'].items():
             print(f"  {law:7} {count:5} records  {report['warning_counts'].get(law, 0):4} advisories")
-    print('=== Boundless Black 2 Redux — 24-Law Doctrine Validation ===')
+    print('=== Boundless Black 2 Redux — 25-Law Doctrine Validation ===')
     for k, v in stats.items():
         print(f'  {k:24s}: {v}')
     if errors:
@@ -4576,7 +5080,7 @@ def main():
         for e in errors:
             print('  -', e)
         sys.exit(1)
-    print('\n[PASS] ALL 24 REDUX DOCTRINE LAWS VERIFIED (0 violations)!')
+    print('\n[PASS] ALL 25 REDUX DOCTRINE LAWS VERIFIED (0 violations)!')
 
 
 if __name__ == '__main__':

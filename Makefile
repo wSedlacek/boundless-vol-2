@@ -84,7 +84,7 @@ help:
 	@echo "  make audit-progression  Check gym seasons, caps, move windows and rewards against the guide"
 	@echo "  make refresh-progression  Regenerate planner data after reviewed balance changes"
 	@echo "  make audit-redux      Write detailed balance findings to build/redux_balance.json"
-	@echo "  make validate-redux   Run 24-Law Doctrine validator against data/redux/*.json"
+	@echo "  make validate-redux   Run 25-Law Doctrine validator against data/redux/*.json"
 	@echo "  make redux            Compile Layer 2 Optional Redux ROM (build/bb2_enhanced_redux.nds)"
 	@echo "  make redux-no3d       Compile Layer 2 Optional Redux No-3D ROM (build/bb2_enhanced_redux_no3d.nds)"
 	@echo "  make verify-redux     Verify all 29 Redux NARCs (incl. byte-exact a/0/0/2 Mega/Regional Pokédex & trainer reward dialogue, a/0/1/2 Challenge offsets, a/0/2/4 117 prices, a/0/6/5[1017] 128 Megas, a/0/8/9 & a/0/9/0 trainer dialogue tables, a/1/2/4 164 egg moves, a/1/6/3 35 trades, TML1, 20 Grottos, 57 boss overrides, Pokédex Habitats & Areas)"

@@ -4,8 +4,8 @@ import { axis, games, labels, measures, studies } from '../src/lib/methodology-c
 test('team pressure uses comparable samples and holds Redux out of the reference medians', () => {
   expect(studies.filter((row) => !row.sets[1]).map((row) => row.name)).toEqual(['Emerald Kaizo · Normal']);
   const challenge = games.find((game) => game.name === 'Redux · Challenge')!;
-  expect(challenge.route[0]).toBeCloseTo(3, 2);
-  expect(challenge.boss[0]).toBeCloseTo(11.86, 2);
+  expect(challenge.route[0]).toBeCloseTo(3.03, 2);
+  expect(challenge.boss[0]).toBeCloseTo(11.9, 2);
   expect(axis('route', 0).median).toBeCloseTo((4.08272 + 4.11474) / 2, 5);
   expect(axis('boss', 0).median).toBeCloseTo((8.3845 + 9.3342) / 2, 5);
 });

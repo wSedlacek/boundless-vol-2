@@ -108,7 +108,7 @@
             "Light Screen"
           ],
           "ability": "Analytic",
-          "role": "Magnemite ignores Toxic Spikes. Salandit can still poison it with Corrosion and Toxic, and Flame Charge hits hard. Use Magnet Bomb against Glimmet.",
+          "role": "Magnemite ignores Toxic Spikes. Salandit can still poison it with Corrosion and Toxic, and Ember hits hard. Use Magnet Bomb against Glimmet.",
           "source_enc_id": 46,
           "ability_required": false,
           "matchups": {
@@ -1273,7 +1273,7 @@
       "trainer_ids": {
         "Normal": 1059
       },
-      "gimmick": "Mixed Fighting wallbreakers & setup tempo (Special Life Orb Lucario, Annihilape Rage Fist, Quaquaval Focus Sash, Mega Medicham, Belly Drum Poliwrath Ace)",
+      "gimmick": "Mixed Fighting wallbreakers & setup tempo (Special Wise Glasses Lucario, Annihilape Rage Fist, Quaquaval Focus Sash, Mega Medicham, Belly Drum Poliwrath Ace)",
       "prep": "Bring Flying, Psychic, or Fairy attackers plus a burn or Rocky Helmet to punish contact moves, and avoid clicking weak multi-hit moves into Annihilape.",
       "strategy_plan": "Use a strong special hit against Annihilape. Switch Drifblim into Close Combat from Medicham. Save Energy Ball for Poliwrath and avoid giving it a free turn for Belly Drum.",
       "foreshadowing_trainers": [
@@ -1436,7 +1436,7 @@
           ],
           "role": "Use Poltergeist against Drifblim. Strike before the target consumes its held item.",
           "source_enc_id": 61,
-          "ability": "Prankster",
+          "ability": "Tough Claws",
           "tm": "TM29",
           "matchups": {
             "Drifblim": "Poltergeist"
@@ -1562,9 +1562,9 @@
       "trainer_ids": {
         "Normal": 1108
       },
-      "gimmick": "Hyper-offensive Bug pivot & Mega Scizor core (Araquanid Water Bubble, Yanmega Speed Boost, Sash Kleavor, Assault Vest Golisopod, Scarf Heracross, Mega Scizor Ace)",
-      "prep": "Bring Fire, Flying, and Rock STAB with Stealth Rock or priority to break Focus Sash Kleavor and punish Mega Scizor immediately.",
-      "strategy_plan": "Respect Araquanid Water Bubble with Electric or Flying moves, break Kleavor Focus Sash cleanly, and keep a Fire-type or fast Flying pivot healthy to shut down Scarf Heracross and Mega Scizor Bullet Punch.",
+      "gimmick": "Hyper-offensive Bug pivot & Mega Heracross core (Araquanid Water Bubble, Yanmega Speed Boost, Sash Kleavor, Assault Vest Golisopod, Mega Heracross Skill Link, Choice Band Scizor Ace)",
+      "prep": "Bring Fire, Flying, and Rock STAB with Stealth Rock or priority to break Focus Sash Kleavor and punish Mega Heracross and Choice Band Scizor immediately.",
+      "strategy_plan": "Respect Araquanid Water Bubble with Electric or Flying moves, break Kleavor Focus Sash cleanly, and keep a Fire-type or fast Flying pivot healthy to shut down Mega Heracross and Choice Band Scizor Bullet Punch.",
       "foreshadowing_trainers": [
         1059
       ],
@@ -1650,7 +1650,7 @@
             "Meteor Mash",
             "ExtremeSpeed"
           ],
-          "ability": "Adaptability",
+          "ability": "Inner Focus",
           "role": "Aura Sphere bypasses Fluffy on Bewear. Meteor Mash threatens Clefable, but avoid switching into Flamethrower.",
           "source_enc_id": 71,
           "matchups": {
@@ -1777,7 +1777,7 @@
       "trainer_ids": {
         "Normal": 1213
       },
-      "gimmick": "Dragon-core sweepers with resist berries & Mega Dragalge (Life Orb Gyarados, Rocky Helmet Druddigon, Yache Garchomp, Lum Kommo-o, Mega Dragalge, Life Orb Kingdra Ace)",
+      "gimmick": "Dragon-core sweepers with resist berries & Mega Dragalge (Leftovers Gyarados, Rocky Helmet Druddigon, Yache Garchomp, Lum Kommo-o, Mega Dragalge, Life Orb Kingdra Ace)",
       "prep": "Bring Fairy-types paired with Ground/Steel coverage for Mega Dragalge and Electric/Ice coverage for Gyarados and Garchomp.",
       "strategy_plan": "KO Gyarados with Electric STAB before Dragon Dance snowballs, lure Garchomp Yache Berry with Ice/Fairy coverage, break Mega Dragalge with Ground or Psychic moves, and finish Kingdra with Fairy or Freeze-Dry pressure.",
       "foreshadowing_trainers": [
@@ -1865,7 +1865,7 @@
             "Hammer Arm",
             "Thunder Wave"
           ],
-          "role": "Use Darkest Lariat against Farigiraf. Use Thunder Wave to slow Latios outside Trick Room. Avoid Magic Bounce.",
+          "role": "Use Darkest Lariat against Farigiraf. Use Thunder Wave to slow Latios. Avoid Magic Bounce.",
           "source_enc_id": 204,
           "ability": "Prankster",
           "matchups": {
@@ -1922,8 +1922,8 @@
           }
         }
       ],
-      "preview_move": "Trick Room",
-      "arrival_tip": "Farigiraf at Whitney’s Gym demonstrates Trick Room. Protect and switches can run down its turns. One team for all five battles is Tyranitar for Will, Chimecho and Claydol for Koga, Drifblim for Bruno, Lucario for Karen and Abomasnow for Lance. Catch Tyranitar at Lv 59–62 on Johto Victory Road 1F. Train all six before entering.",
+      "preview_move": "Calm Mind",
+      "arrival_tip": "Clefable at Whitney’s Gym demonstrates Calm Mind setup. Bring Haze, Taunt, or physical Dark breakers. One team for all five battles is Tyranitar for Will, Chimecho and Claydol for Koga, Drifblim for Bruno, Lucario for Karen and Abomasnow for Lance. Catch Tyranitar at Lv 77–81 on Johto Victory Road 1F. Train all six before entering.",
       "league_team": [
         "Tyranitar",
         "Chimecho",
@@ -2019,7 +2019,7 @@
         }
       ],
       "preview_move": "Stealth Rock",
-      "arrival_tip": "Clair’s Druddigon shows how Stealth Rock punishes switching. Hit Glimmora on the special side to avoid adding Toxic Spikes. Claydol starts at Lv 36–40. Train it before entering the League if you want Earth Power for Glimmora. Chimecho starts at Lv 36–40 in Whirl Islands B1F. In summer, catch Jynx at Lv 46–50 on Ice Path B2F instead of raising Smoochum."
+      "arrival_tip": "Clair’s Druddigon shows how Stealth Rock punishes switching. Hit Glimmora on the special side to avoid adding Toxic Spikes. Claydol starts at Lv 58–62. Train it before entering the League if you want Earth Power for Glimmora. Chimecho starts at Lv 58–62 in Whirl Islands B1F. In summer, catch Jynx at Lv 68–72 on Ice Path B2F instead of raising Smoochum."
     },
     {
       "name": "Elite Four Bruno (Indigo Plateau)",
@@ -2030,9 +2030,9 @@
       "trainer_ids": {
         "Normal": 1239
       },
-      "gimmick": "Mixed Fighting powerhouse gauntlet (Assault Vest Hitmontop & Iron Hands, Choice Specs Lucario, Leftovers Annihilape, Rocky Helmet Buzzwole, Band Machamp Ace)",
+      "gimmick": "Mixed Fighting powerhouse gauntlet (Sitrus Berry Hitmontop, Assault Vest Iron Hands, Mega Lucario, Leftovers Annihilape, Rocky Helmet Buzzwole, Band Machamp Ace)",
       "prep": "Bring Fairy, Flying, and Psychic attackers alongside Will-O-Wisp or physical walls to neutralize Choice Band Machamp and Iron Hands.",
-      "strategy_plan": "Open with Fairy or Flying STAB to handle Hitmontop and Buzzwole, pressure Specs Lucario and Annihilape before they snowball, and keep a Ghost/Fairy or bulky Psychic check healthy to wall Iron Hands and Band Machamp.",
+      "strategy_plan": "Open with Fairy or Flying STAB to handle Hitmontop and Buzzwole, pressure Mega Lucario and Annihilape before they snowball, and keep a Ghost/Fairy or bulky Psychic check healthy to wall Iron Hands and Band Machamp.",
       "foreshadowing_trainers": [
         1141
       ],
@@ -2175,7 +2175,7 @@
           "matchups": {
             "Weavile": "Close Combat"
           },
-          "ability": "Adaptability"
+          "ability": "Inner Focus"
         }
       ],
       "first_encounter_tip": "Save the Ranch roll for Riolu or use a Fighting attack from your existing team against Dark types.",
@@ -2190,8 +2190,8 @@
       "trainer_ids": {
         "Normal": 1243
       },
-      "gimmick": "Pseudo-legendary Dragon onslaught (Wacan Berry Gyarados, Sash Garchomp, Expert Belt Baxcalibur, Choice Band Roaring Moon, Mega Salamence, Boots Dragonite Ace)",
-      "prep": "Bring Fairy and Ice STAB (including Ice Shard priority) plus Electric or Rock coverage to punish Gyarados, Mega Salamence, and Multiscale Dragonite.",
+      "gimmick": "Pseudo-legendary Dragon onslaught (Mega Gyarados, Sash Garchomp, Expert Belt Baxcalibur, Choice Band Roaring Moon, Leftovers Salamence, Boots Dragonite Ace)",
+      "prep": "Bring Fairy and Ice STAB (including Ice Shard priority) plus Electric or Rock coverage to punish Mega Gyarados, Leftovers Salamence, and Multiscale Dragonite.",
       "strategy_plan": "Hit Gyarados with Electric attacks. Stealth Rock can break Garchomp’s Focus Sash on entry. Dragonite wears Heavy-Duty Boots. Use direct damage to break Multiscale, then follow up with Ice coverage.",
       "foreshadowing_trainers": [
         1267,
@@ -2914,9 +2914,9 @@
       "trainer_ids": {
         "Normal": 583
       },
-      "gimmick": "High-speed mixed Dark/Poison/Steel ambush (Focus Sash Sneasler, Eviolite Bisharp, Focus Sash Zoroark, Weavile Ace)",
+      "gimmick": "High-speed mixed Dark/Poison/Steel ambush (White Herb Sneasler, Eviolite Bisharp, Focus Sash Zoroark, Weavile Ace)",
       "prep": "Use Ground against Sneasler and Fighting against Bisharp. Keep a bulky Steel type for Weavile.",
-      "strategy_plan": "Break Sash Sneasler with Psychic or Ground moves, punish 4x Fighting-weak Bisharp and Weavile immediately, and use Fairy or Fighting STAB to shut down Zoroark.",
+      "strategy_plan": "Check White Herb Unburden Sneasler with Psychic or Ground moves, punish 4x Fighting-weak Bisharp and Weavile immediately, and use Fairy or Fighting STAB to shut down Zoroark.",
       "foreshadowing_trainers": [
         381,
         382
@@ -3071,7 +3071,7 @@
       "trainer_ids": {
         "Normal": 348
       },
-      "gimmick": "Three consecutive teams open with Focus Sash Sneasler, Focus Sash Ninjask and Leftovers Sableye.",
+      "gimmick": "Three consecutive teams open with White Herb Sneasler, Focus Sash Ninjask and Leftovers Sableye.",
       "prep": "Bring Fire attacks for Accelgor and Escavalier, Fighting for Bisharp, Bug for Malamar and Dark for the final Ghost squad.",
       "strategy_plan": "Stop Contrary Malamar before Superpower snowballs using Bug or Fairy STAB, clear Accelgor with priority or Fire/Flying moves, and punish Sneasler and Bisharp with Ground and Fighting coverage.",
       "foreshadowing_trainers": [
@@ -3231,7 +3231,7 @@
           ],
           "role": "Use Headlong Rush against Boltund. Use Protect to scout a Choice lock.",
           "source_enc_id": 21,
-          "ability": "Swift Swim",
+          "ability": "Sheer Force",
           "matchups": {
             "Boltund": "Headlong Rush"
           }
@@ -3557,11 +3557,11 @@
       "region": "Unova",
       "category": "cameo",
       "split": 5,
-      "cap": 32,
+      "cap": 35,
       "trainer_ids": {
         "Normal": 868
       },
-      "gimmick": "Electric/Grass pivot squad (Emolga Lv 30, Quilladin Lv 30, Heliolisk Ace Lv 32)",
+      "gimmick": "Electric/Grass pivot squad (Emolga Lv 33, Quilladin Lv 33, Heliolisk Ace Lv 35)",
       "prep": "Pack Ice, Fire, or Rock coverage for Emolga & Quilladin alongside Fighting or Ground STAB for Heliolisk.",
       "strategy_plan": "Snipe Emolga with Rock or Ice STAB (remember Emolga is immune to Ground!), roast Quilladin with Fire/Flying/Ice, and break Heliolisk with Ground or Fighting moves.",
       "foreshadowing_trainers": [
@@ -3803,14 +3803,14 @@
         {
           "species": "Jolteon",
           "tier": 1,
-          "source": "Castelia Park (enc_1)",
+          "source": "Lostlorn Forest (enc_126, catch Eevee)",
           "moves": [
             "Thunder",
             "Aura Sphere",
             "Hyper Voice"
           ],
           "role": "While rain lasts, use Thunder against Blastoise.",
-          "source_enc_id": 1,
+          "source_enc_id": 126,
           "ability": "Volt Absorb",
           "matchups": {
             "Blastoise": "Thunder"
@@ -3841,7 +3841,7 @@
       "region": "Unova",
       "category": "cameo",
       "split": 7,
-      "cap": 46,
+      "cap": 47,
       "trainer_ids": {
         "Normal": 857
       },
@@ -4140,7 +4140,7 @@
       "strategy_plan": "Punish Weavile with Fighting/Steel priority, drop Talonflame with Rock or Electric STAB, pop Magnezone Air Balloon, break Mimikyu Disguise before firing Steel/Ghost moves, check Mega Alakazam with Dark priority, and finish Feraligatr with Electric or Grass STAB.",
       "foreshadowing_trainers": [
         1000,
-        1075
+        1062
       ],
       "intended_solutions": [
         {
@@ -4327,7 +4327,7 @@
             "Meteor Mash",
             "ExtremeSpeed"
           ],
-          "ability": "Adaptability",
+          "ability": "Inner Focus",
           "role": "Fast Fighting/Steel priority breaker demolishing Kingambit and Mega Baxcalibur. Use Close Combat against Kingambit.",
           "source_enc_id": 71,
           "matchups": {
@@ -4397,7 +4397,7 @@
             "Meteor Mash",
             "ExtremeSpeed"
           ],
-          "ability": "Adaptability",
+          "ability": "Inner Focus",
           "role": "Fast Fighting/Steel breaker punishing Zoroark, Klinklang, and Vanilluxe. Use Close Combat against Zoroark.",
           "source_enc_id": 71,
           "matchups": {
@@ -4489,7 +4489,7 @@
       "trainer_ids": {
         "Normal": 1235
       },
-      "gimmick": "Radio Tower climax trio (Mienshao Lv 78, Aegislash Lv 79, Gyarados Ace Lv 80) followed by Lv 80 Destruction Yveltal under Cap 80",
+      "gimmick": "Radio Tower climax trio (Mienshao Lv 78, Aegislash Lv 79, Mega Gyarados Ace Lv 81) followed by Lv 81 Destruction Yveltal under Cap 80",
       "prep": "Use Fairy or Flying against Mienshao. Save Electric coverage for Gyarados and Yveltal.",
       "strategy_plan": "Break Mienshao’s sash, then pressure Aegislash with Ground or Fire. Electric damage falls from 4× to 2× when Gyarados Mega Evolves. Preserve a healthy Electric attacker for Yveltal’s Oblivion Wing.",
       "foreshadowing_trainers": [
@@ -4602,7 +4602,7 @@
           "moves": [
             "Hydro Pump",
             "Ice Beam",
-            "Drill Peck"
+            "Air Slash"
           ],
           "role": "Use Hydro Pump against Torkoal.",
           "source_enc_id": 169,
@@ -4676,9 +4676,9 @@
       "trainer_ids": {
         "Normal": 1260
       },
-      "gimmick": "Full Lv 87 6-mon Rival climax (Sash Weavile, Boots Crobat, Magnezone, Sash Gengar, Assault Vest Tyranitar & Feraligatr Ace)",
+      "gimmick": "Full Lv 87 6-mon Rival climax (Boots Weavile, Black Sludge Crobat, Specs Magnezone, Spell Tag Gengar, Assault Vest Tyranitar & Feraligatr Ace)",
       "prep": "Bring Fighting/Steel priority, Ground STAB, and Dark/Electric coverage to counter every threat on Silver maxed-out squad.",
-      "strategy_plan": "Check Sash Weavile with Fighting/Steel priority, pressure Crobat with Electric or Rock STAB, punish Specs Magnezone with Ground STAB, break Sash Gengar cleanly, crush Assault Vest Tyranitar with Fighting STAB, and stop Feraligatr with Electric or Grass STAB.",
+      "strategy_plan": "Check Boots Weavile with Fighting/Steel priority, pressure Crobat with Electric or Rock STAB, punish Specs Magnezone with Ground STAB, break Spell Tag Gengar cleanly, crush Assault Vest Tyranitar with Fighting STAB, and stop Feraligatr with Electric or Grass STAB.",
       "foreshadowing_trainers": [
         1267,
         1218
@@ -4693,7 +4693,7 @@
             "Bullet Punch",
             "Knock Off"
           ],
-          "role": "Use Close Combat on Tyranitar or Magnezone. Weavile has a Focus Sash. Chip it first or follow up with Bullet Punch.",
+          "role": "Use Close Combat on Tyranitar or Magnezone. Punish Heavy-Duty Boots Weavile cleanly with Bullet Punch.",
           "source_enc_id": 187,
           "ability": "Guts",
           "tm": "TM31",

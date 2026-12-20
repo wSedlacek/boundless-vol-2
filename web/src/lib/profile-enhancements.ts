@@ -688,15 +688,16 @@ export function initProfileEnhancements(ctx: ProfileEnhCtx): {
 
     const capRowsHtml = LEVEL_CAP_ROWS.map((r, i) => {
       const regionHdr =
-        r.region === lastRegion ? '' : `<tr class="is-reg"><td colspan="3">${ctx.esc(r.region)}</td></tr>`;
+        r.region === lastRegion ? '' : `<tr class="is-reg"><td colspan="4">${ctx.esc(r.region)}</td></tr>`;
 
       lastRegion = r.region;
 
       return (
         `${regionHdr}<tr class="${i === capIdx && capDiff !== 'easy' ? 'is-now' : ''}">` +
         `<td>${ctx.esc(r.label)}</td>` +
-        `<td class="num${capDiff === 'normal' ? ' is-col' : ''}">${r.normal}</td>` +
-        `<td class="num${capDiff === 'challenge' ? ' is-col' : ''}">${r.challenge}</td>` +
+        `<td class="num${capDiff !== 'easy' ? ' is-col' : ''}">${r.normal}</td>` +
+        `<td class="num${capDiff === 'normal' ? ' is-col' : ''}">${r.normalAce}</td>` +
+        `<td class="num${capDiff === 'challenge' ? ' is-col' : ''}">${r.challengeAce}</td>` +
         `</tr>`
       );
     }).join('');
@@ -708,8 +709,8 @@ export function initProfileEnhancements(ctx: ProfileEnhCtx): {
       `<span class="pf-pill${capDiff === 'easy' ? '' : ' is-ok'}">${capDiff === 'easy' ? 'Easy · Caps OFF' : `${capDiff === 'challenge' ? 'Challenge' : 'Normal'} · Current Lv ${capNow}`}</span>` +
       `</div>` +
       `<details${capDiff === 'easy' ? '' : ' open'}>` +
-      `<summary class="pf-muted cursor-pointer! text-[11.5px]!">Edge EXP caps per milestone (Redux). Easy Mode has no caps; Lv 100 after Red.</summary>` +
-      `<table class="pf-cap-tbl"><thead><tr><th>Next Battle</th><th class="num">Normal</th><th class="num">Challenge</th></tr></thead><tbody>${capRowsHtml}</tbody></table>` +
+      `<summary class="pf-muted cursor-pointer! text-[11.5px]!">Shared Edge EXP cap across Normal &amp; Challenge (boss Aces sit +1 in Normal, +1..+4 in Challenge up to Lv 99 Red). Easy Mode has no caps; Lv 100 after Red.</summary>` +
+      `<table class="pf-cap-tbl"><thead><tr><th>Next Battle</th><th class="num">Cap</th><th class="num">Norm Ace</th><th class="num">Chal Ace</th></tr></thead><tbody>${capRowsHtml}</tbody></table>` +
       `</details>` +
       `</div>`;
 

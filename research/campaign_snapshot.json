@@ -2,87 +2,87 @@
   "caps": [
     [
       13,
-      14
+      13
     ],
     [
       18,
-      19
+      18
     ],
     [
       24,
-      26
+      24
     ],
     [
       30,
-      32
+      30
     ],
     [
       35,
-      38
+      35
     ],
     [
       41,
-      44
+      41
     ],
     [
       47,
-      51
+      47
     ],
     [
       52,
-      56
+      52
     ],
     [
       57,
-      61
+      57
     ],
     [
       62,
-      66
+      62
     ],
     [
       66,
-      70
+      66
     ],
     [
       68,
-      72
+      68
     ],
     [
       70,
-      74
+      70
     ],
     [
       72,
-      76
+      72
     ],
     [
       74,
-      78
+      74
     ],
     [
       76,
-      80
+      76
     ],
     [
       78,
-      82
+      78
     ],
     [
       80,
-      84
+      80
     ],
     [
       87,
-      91
+      87
     ],
     [
       90,
-      94
+      90
     ],
     [
       95,
-      99
+      95
     ]
   ],
   "gyms": [
@@ -122,7 +122,7 @@
           "species": "Rookidee",
           "recruit": "Rookidee",
           "area": "Route 20",
-          "method": "shimmering grass",
+          "method": "grass",
           "ability": "",
           "seasons": [
             "autumn",
@@ -149,22 +149,22 @@
       ],
       "seasons": [
         {
-          "Route 20": 0.21,
+          "Route 20": 0.25,
           "Pledge Grove": 0.2,
           "Floccesy Ranch": 0.45
         },
         {
-          "Route 20": 0.21,
+          "Route 20": 0.25,
           "Pledge Grove": 0.2,
           "Floccesy Ranch": 0.45
         },
         {
-          "Route 20": 0.21,
+          "Route 20": 0.25,
           "Pledge Grove": 0.2,
           "Floccesy Ranch": 0.45
         },
         {
-          "Route 20": 0.21,
+          "Route 20": 0.25,
           "Pledge Grove": 0.2,
           "Floccesy Ranch": 0.45
         }
@@ -220,7 +220,7 @@
           "species": "Timburr",
           "recruit": "Timburr",
           "area": "Virbank Complex",
-          "method": "shimmering grass",
+          "method": "grass",
           "ability": "Guts",
           "seasons": [
             "autumn",
@@ -261,23 +261,23 @@
       ],
       "seasons": [
         {
-          "Route 20": 0.14,
-          "Floccesy Ranch": 0.15,
+          "Route 20": 0.15,
+          "Floccesy Ranch": 0.25,
           "Virbank Complex": 0.5
         },
         {
-          "Route 20": 0.14,
-          "Floccesy Ranch": 0.15,
+          "Route 20": 0.15,
+          "Floccesy Ranch": 0.25,
           "Virbank Complex": 0.5
         },
         {
-          "Route 20": 0.14,
-          "Floccesy Ranch": 0.15,
+          "Route 20": 0.15,
+          "Floccesy Ranch": 0.25,
           "Virbank Complex": 0.5
         },
         {
-          "Route 20": 0.14,
-          "Floccesy Ranch": 0.15,
+          "Route 20": 0.2,
+          "Floccesy Ranch": 0.25,
           "Virbank Complex": 0.5
         }
       ]
@@ -290,7 +290,7 @@
           "species": "Fletchinder",
           "recruit": "Fletchling",
           "area": "Castelia City",
-          "method": "shimmering grass",
+          "method": "dark grass",
           "ability": "",
           "seasons": [
             "autumn",
@@ -332,7 +332,7 @@
           "species": "Roggenrola",
           "recruit": "Roggenrola",
           "area": "Relic Passage",
-          "method": "shimmering grass",
+          "method": "grass",
           "ability": "Sturdy",
           "seasons": [
             "autumn",
@@ -376,29 +376,29 @@
           "Route 19": 0.2,
           "Virbank Complex": 0.1,
           "Castelia City": 0.05,
-          "Castelia Sewers": 0.1,
-          "Relic Passage": 0.375
+          "Castelia Sewers": 0.25,
+          "Relic Passage": 0.275
         },
         {
           "Route 19": 0.2,
           "Virbank Complex": 0.1,
           "Castelia City": 0.05,
-          "Castelia Sewers": 0.1,
-          "Relic Passage": 0.375
+          "Castelia Sewers": 0.25,
+          "Relic Passage": 0.275
         },
         {
           "Route 19": 0.2,
           "Virbank Complex": 0.1,
           "Castelia City": 0.05,
-          "Castelia Sewers": 0.1,
-          "Relic Passage": 0.375
+          "Castelia Sewers": 0.25,
+          "Relic Passage": 0.275
         },
         {
           "Route 19": 0.2,
           "Virbank Complex": 0.1,
           "Castelia City": 0.05,
-          "Castelia Sewers": 0.1,
-          "Relic Passage": 0.375
+          "Castelia Sewers": 0.25,
+          "Relic Passage": 0.275
         }
       ]
     },
@@ -516,7 +516,7 @@
           "species": "Ferroseed",
           "recruit": "Ferroseed",
           "area": "Route 5",
-          "method": "dark grass",
+          "method": "shimmering grass",
           "ability": "Iron Barbs",
           "seasons": [
             "autumn",
@@ -614,7 +614,7 @@
           "species": "Ferrothorn",
           "recruit": "Ferroseed",
           "area": "Route 5",
-          "method": "dark grass",
+          "method": "shimmering grass",
           "ability": "Iron Barbs",
           "seasons": [
             "autumn",
@@ -628,7 +628,7 @@
           "species": "Gigalith",
           "recruit": "Roggenrola",
           "area": "Relic Passage",
-          "method": "shimmering grass",
+          "method": "grass",
           "ability": "Sturdy",
           "seasons": [
             "autumn",
@@ -824,7 +824,7 @@
           "Lostlorn Forest": 0.05,
           "Route 6": 0.1,
           "Chargestone Cave": 0.025,
-          "Route 7": 0.025,
+          "Route 7": 0.05,
           "Reversal Mountain": 0.1
         },
         {
@@ -1006,7 +1006,7 @@
           "recruit": "Banette",
           "area": "Strange House",
           "method": "grass",
-          "ability": "Prankster",
+          "ability": "Tough Claws",
           "seasons": [
             "autumn",
             "spring",
@@ -1206,7 +1206,7 @@
           "recruit": "Lucario",
           "area": "Victory Road",
           "method": "grass",
-          "ability": "Adaptability",
+          "ability": "Inner Focus",
           "seasons": [
             "autumn",
             "spring",
@@ -1457,17 +1457,17 @@
       "split": 0
     },
     {
-      "id": 745,
-      "name": "Youngster Masahiro",
-      "location": "Virbank Complex",
-      "prize": "Magnet",
-      "split": 0
-    },
-    {
       "id": 738,
       "name": "Lass Daya",
       "location": "Virbank Complex",
       "prize": "Cheri Berry",
+      "split": 1
+    },
+    {
+      "id": 745,
+      "name": "Youngster Masahiro",
+      "location": "Virbank Complex",
+      "prize": "Magnet",
       "split": 1
     },
     {
@@ -1524,13 +1524,6 @@
       "name": "Scientist Terrance",
       "location": "Relic Passage",
       "prize": "Hard Stone",
-      "split": 2
-    },
-    {
-      "id": 220,
-      "name": "Hooligans Rob & Sal",
-      "location": "Route 4",
-      "prize": "Mental Herb",
       "split": 2
     },
     {
@@ -1664,6 +1657,13 @@
       "name": "Backers Stu & Art",
       "location": "Route 16",
       "prize": "Chople Berry",
+      "split": 3
+    },
+    {
+      "id": 220,
+      "name": "Hooligans Rob & Sal",
+      "location": "Route 4",
+      "prize": "Mental Herb",
       "split": 3
     },
     {

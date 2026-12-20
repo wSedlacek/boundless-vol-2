@@ -2136,6 +2136,10 @@
         {
           "species": "Turtonator",
           "all_forms": true
+        },
+        {
+          "species": "Coalossal",
+          "all_forms": true
         }
       ],
       "note": "Dachsbun line + kiln-shelled Turtonator"
@@ -2288,6 +2292,10 @@
         {
           "species": "Camerupt",
           "all_forms": true
+        },
+        {
+          "species": "Sandaconda",
+          "all_forms": true
         }
       ],
       "note": "Orthworm + volcanic Ground-healing Camerupt line"
@@ -2413,6 +2421,10 @@
       "ability": "Mega Launcher",
       "tier": "archetype",
       "owners": [
+        {
+          "species": "Lucario",
+          "all_forms": true
+        },
         {
           "species": "Clauncher",
           "all_forms": true
@@ -2771,6 +2783,10 @@
         },
         {
           "species": "Skuntank",
+          "all_forms": true
+        },
+        {
+          "species": "Garbodor",
           "all_forms": true
         }
       ],

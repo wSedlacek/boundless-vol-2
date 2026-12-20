@@ -5,7 +5,7 @@
       "gym": "Aspertia City Gym (Cheren)",
       "bank_id": 171,
       "line_id": 22,
-      "text": "Cheren uses Work Up to hit harder.\nDon't give him a quiet turn![PAGE]\nBring a Fighting attack or Taunt can\nstop him getting started.[PAGE]\nTry Floccesy Ranch if you need a new\npartner."
+      "text": "Cheren uses Work Up to hit harder.\nDon't give him a quiet turn![PAGE]\nBring a Fighting move or drop his\nAttack before he sets up.[PAGE]\nTry Floccesy Ranch if you need a new\npartner."
     },
     {
       "gym": "Virbank City Gym (Roxie)",
@@ -65,7 +65,7 @@
       "gym": "Azalea Town Gym (Bugsy)",
       "bank_id": 798,
       "line_id": 0,
-      "text": "Bugsy likes to switch attackers to\nkeep you guessing.[PAGE]\nSave a Fire attack for Mega Scizor. A\nrocky field punishes every switch."
+      "text": "Bugsy likes to switch attackers to\nkeep you guessing.[PAGE]\nPack Flying for Mega Heracross and\nFire for Scizor! Rocks punish swaps."
     },
     {
       "gym": "Goldenrod City Gym (Whitney)",
@@ -95,7 +95,7 @@
       "gym": "Blackthorn City Gym (Clair)",
       "bank_id": 845,
       "line_id": 0,
-      "text": "Clair's Dragons carry berries that\nsoften a hard hit. Watch Kingdra![PAGE]\nTry a Fairy attack, but keep an answer\nfor Poison types in reserve."
+      "text": "Clair's Garchomp carries a berry that\nsoftens Ice hits. Watch Kingdra![PAGE]\nTry a Fairy attack, but keep an answer\nfor Poison types in reserve."
     },
     {
       "gym": "Mahogany Town Gym (Pryce)",

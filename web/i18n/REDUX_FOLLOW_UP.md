@@ -25,6 +25,13 @@ GPT-6.3 Astra drafted the changes and Apple Foundation Models screened them
 in groups. Check localized place names, Mega Stones and the text on each
 side of the map pin in Hugh’s first battle.
 
+The Law 8z learnset audit, unified difficulty cap table, Law 25 trainer curve,
+and TR3D IV/EV rebalance update 23,108 catalog/scope entries across all four
+locales—overwhelmingly deterministic stat tooltips, IV/EV/BST strips, trainer
+summaries, and unified cap-banner strings plus 92 updated boss/walkthrough copy
+entries. Existing pack terms and templates fill the structured entries; new
+prose drafts await bilingual review alongside the rest of `automated.json`.
+
 1. Run `bun run i18n:check` from `web` after unpacking the current guide.
 2. Open `i18n/work/audit.json` and filter by language and chapter. Start with
    sensitive messages and flagged drafts. Check unchanged names against the

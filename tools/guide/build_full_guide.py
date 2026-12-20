@@ -1924,6 +1924,34 @@ def main() -> None:
     # Challenge Mode boss TIDs are difficulty variants of the Normal roster — never list them
     # as separate trainers (boss cards already expose both teams via Easy/Normal/Challenge panes).
     rendered_trainer_ids: set[int] = set(TR3D_CHALLENGE_BOSS_TIDS)
+    # Synthesize virtual Challenge boss records for inline `challenge` plans (Colress, Ghetsis, Johto bosses)
+    # so boss cards render distinct Normal vs Challenge rosters and validate_battle_advice audits both modes.
+    for _t_src in tr_unova + tr_johto:
+        _ch_plan = _t_src.get('challenge')
+        if not (_ch_plan and _ch_plan.get('party_id') and _ch_plan.get('sets')):
+            continue
+        _cpid = int(_ch_plan['party_id'])
+        if _cpid in tr_by_id:
+            continue
+        _c_mons = []
+        for _pm, _cs in zip(_t_src['pokemon'], _ch_plan['sets']):
+            _m_copy = dict(_pm)
+            if _cs.get('moves'):
+                _m_copy['moves'] = list(_cs['moves'])
+            if 'item' in _cs:
+                _m_copy['item'] = _cs['item']
+            for _k_ov in ('level', 'ability', 'form', 'species'):
+                if _cs.get(_k_ov) is not None:
+                    _m_copy[_k_ov] = int(_cs[_k_ov]) if _k_ov in ('level', 'form') else _cs[_k_ov]
+            _c_mons.append(_m_copy)
+        _c_rec = dict(_t_src)
+        _c_rec['id'] = _cpid
+        _c_rec['mode'] = 'Challenge'
+        _c_rec['pokemon'] = _c_mons
+        _c_rec['_tr3d_tid'] = int(_t_src['id'])
+        tr_by_id[_cpid] = _c_rec
+        all_tr_by_id[_cpid] = _c_rec
+        rendered_trainer_ids.add(_cpid)
     rendered_trainer_anchor: dict[int, str] = {}
     gift_anchor_by_sp: dict[tuple[str, int], str] = {}
     gift_anchors_list_by_sp: dict[tuple[str, int], list[tuple[str, str]]] = defaultdict(list)
@@ -2030,6 +2058,12 @@ def main() -> None:
         (r['species_id'], r['item_id']): r['form']
         for r in mega_records
     }
+    mega_ability_by_sp_item: dict[tuple[int, int], str] = {}
+    for _mk, _mfm in mega_form_by_sp_item.items():
+        _mpidx = get_personal_entry_idx(n016_rx, _mk[0], _mfm)
+        _mab1 = read_personal(bytes(n016_rx.files[_mpidx]))['ability1']
+        if 0 < _mab1 < len(lut.ability_names):
+            mega_ability_by_sp_item[_mk] = lut.ability_names[_mab1]
     mega_by_key: dict[tuple[int, int], dict] = {}
     for mr in mega_records:
         mkey_t = (mr['species_id'], mr['form'])
@@ -2916,7 +2950,7 @@ def main() -> None:
                     'subtitle': 'Opens After Basic Badge · Dark Grass Tutorial, Muscle Band & Virbank Road',
                     'enc_id': 129, 'enc_methods': ['dark_grass', 'shimmering_grass'], 'enc_title': 'Route 20 — East Dark Grass (Post-Cheren)',
                     'region': 'Unova', 'file': 'z_44602.png', 'w': ew, 'h': eh, 'pins': e_pins,
-                    'split_note': '⚡ <b>Part 2 of 3 (Post-Cheren):</b> With the Basic Badge in hand, defeat Hiker Jerome at the eastern stairs to reach Cheren’s Dark Grass tutorial (<code>Pecha Berry</code>), grab <b>Muscle Band</b>, battle 4 Lv 11–12 Trainers, and cross east into Virbank City! (You also chase a Team Plasma Grunt back here after beating Roxie!)',
+                    'split_note': '⚡ <b>Part 2 of 3 (Post-Cheren):</b> With the Basic Badge in hand, defeat Hiker Jerome at the eastern stairs to reach Cheren’s Dark Grass tutorial (<code>Pecha Berry</code>), grab <b>Muscle Band</b>, battle 4 Lv 15–16 Trainers, and cross east into Virbank City! (You also chase a Team Plasma Grunt back here after beating Roxie!)',
                 }))
 
                 # Part 3: Route 20 — South Riverbank & Cave of Being (Ch. 6, Requires HM03 Surf)
@@ -3703,6 +3737,9 @@ def main() -> None:
         if _tid_fb not in trainer_diff_delta:
             _spl_fb = int(_trec_fb.get('split', 0) or 0)
             trainer_diff_delta[_tid_fb] = 1 if _spl_fb <= 1 else (2 if _spl_fb <= 3 else (3 if _spl_fb <= 5 else 4))
+    for _tid_fb, _trec_fb in all_tr_by_id.items():
+        if _trec_fb.get('_tr3d_tid') and int(_trec_fb['_tr3d_tid']) in trainer_diff_delta:
+            trainer_diff_delta[_tid_fb] = trainer_diff_delta[int(_trec_fb['_tr3d_tid'])]
 
     def get_tr_diff_delta(tid: int, zid: int | None = None) -> int:
         if zid is not None:
@@ -5508,16 +5545,28 @@ def main() -> None:
                     )))
                 i += 1
                 continue
-            # 3. Normal single trainer
+            # 3. Normal single trainer (with inline Challenge Mode roster switcher when present!)
             trec = all_tr_by_id.get(t0) or get_live_trainer(t0)
             if trec and trec.get('pokemon'):
                 rendered_trainer_ids.add(t0)
                 max_lv = max(int(m['level']) for m in trec['pokemon'])
                 t_sidx = get_trainer_sprite_idx(t0) if use_portraits else None
-                items.append((
-                    len(trec['pokemon']),
-                    lambda c=False, _t=trec, _l=f'{trec["name"]} · Ace Lv {max_lv}', _a=acc, _s=t_sidx, _cb=show_tr_cb: render_team_grid(_t, _l, _a, tr_spr_idx=_s, compact_ace=c, show_tr_cb=_cb),
-                ))
+                _ch_pid = int((trec.get('challenge') or {}).get('party_id') or 0)
+                _c_trec = tr_by_id.get(_ch_pid) if _ch_pid else None
+                if _c_trec and _c_trec.get('pokemon'):
+                    _c_max_lv = max(int(m['level']) for m in _c_trec['pokemon'])
+                    items.append((
+                        len(trec['pokemon']),
+                        lambda c=False, _t=trec, _ct=_c_trec, _l=f'{trec["name"]} · Ace Lv {max_lv}', _cl=f'{_c_trec["name"]} (Challenge) · Ace Lv {_c_max_lv}', _a=acc, _s=t_sidx, _cb=show_tr_cb: (
+                            f'<div class="diff-pane diff-normal">{render_team_grid(_t, _l, _a, tr_spr_idx=_s, compact_ace=c, show_tr_cb=_cb)}</div>'
+                            f'<div class="diff-pane diff-challenge">{render_team_grid(_ct, _cl, "#dc2626", tr_spr_idx=_s, compact_ace=c, show_tr_cb=_cb)}</div>'
+                        ),
+                    ))
+                else:
+                    items.append((
+                        len(trec['pokemon']),
+                        lambda c=False, _t=trec, _l=f'{trec["name"]} · Ace Lv {max_lv}', _a=acc, _s=t_sidx, _cb=show_tr_cb: render_team_grid(_t, _l, _a, tr_spr_idx=_s, compact_ace=c, show_tr_cb=_cb),
+                    ))
             i += 1
         return pack_team_blocks(items)
 
@@ -5643,8 +5692,20 @@ def main() -> None:
             _sd_loc = d.get('badge') or d.get('title') or _cur_ch_ctx.get('lbl', '')
             _sd_role = re.sub(r'^[^\w]+', '', str(kicker_txt or '')).strip() or 'Story Battle'
             _sd_zid = int(d['zid']) if d.get('zid') else None
+            _sd_name_counts = Counter((all_tr_by_id.get(_t) or {}).get('name', '') for _t in d_tids)
+            _sd_name_seen: dict[str, int] = {}
             for _dtid in d_tids:
-                _register_trainer_meta(_dtid, role=_sd_role, loc=_sd_loc, zid=_sd_zid, anchor=sd_id, prio=2)
+                _drec = all_tr_by_id.get(_dtid) or {}
+                _d_ch_pid = int((_drec.get('challenge') or {}).get('party_id') or 0)
+                if _d_ch_pid and _d_ch_pid in tr_by_id:
+                    _base_dnm = _drec.get('name') or f'Trainer #{_dtid}'
+                    if _sd_name_counts[_base_dnm] > 1:
+                        _sd_name_seen[_base_dnm] = _sd_name_seen.get(_base_dnm, 0) + 1
+                        _base_dnm = f'{_base_dnm} #{_sd_name_seen[_base_dnm]}'
+                    _register_trainer_meta(_dtid, name=f'{_base_dnm} (Normal)', role=f'{_sd_role} · Normal', loc=_sd_loc, zid=_sd_zid, anchor=sd_id, prio=2)
+                    _register_trainer_meta(_d_ch_pid, name=f'{_base_dnm} (Challenge)', role=f'{_sd_role} · Challenge', loc=_sd_loc, zid=_sd_zid, anchor=sd_id, prio=2)
+                else:
+                    _register_trainer_meta(_dtid, role=_sd_role, loc=_sd_loc, zid=_sd_zid, anchor=sd_id, prio=2)
         _k_parts = [x.strip() for x in str(kicker_txt).split('·') if x.strip()]
         _b_parts = [x.strip() for x in str(d['badge']).split('·') if x.strip()]
         _k_main = _k_parts[0] if _k_parts else ''
@@ -5657,10 +5718,27 @@ def main() -> None:
             _sd_k_pri = ' · '.join(([ _k_main ] if _k_main else []) + _b_lv)
             _sd_k_ext = ' · '.join(_k_parts[1:] + _b_rest)
         _sd_k_full_plain = ' · '.join(x for x in (_k_parts + _b_parts) if x)
-        if _sd_k_ext:
-            _sd_kicker_h = _tag_lv_html(f'{html.escape(_sd_k_pri)}<span class="k-extra"> · {html.escape(_sd_k_ext)}</span>', _sd_dd)
+        # If this story dossier has inline Challenge boss(es) with a different base Ace level (Normal - 1),
+        # render separate Normal/Easy vs Challenge topbar level panes so Challenge topbars match the roster!
+        _sd_ch_ace_lv = None
+        _sd_n_ace_lv = None
+        for _dtid_lv in d_tids:
+            _dr_lv = all_tr_by_id.get(_dtid_lv)
+            _cp_lv = int(((_dr_lv or {}).get('challenge') or {}).get('party_id') or 0)
+            if _dr_lv and _cp_lv and _cp_lv in tr_by_id:
+                _n_mx = max(int(m['level']) for m in _dr_lv['pokemon'])
+                _c_mx = max(int(m['level']) for m in tr_by_id[_cp_lv]['pokemon'])
+                _sd_n_ace_lv = max(_sd_n_ace_lv or 0, _n_mx)
+                _sd_ch_ace_lv = max(_sd_ch_ace_lv or 0, _c_mx)
+        _sd_k_raw = f'{html.escape(_sd_k_pri)}<span class="k-extra"> · {html.escape(_sd_k_ext)}</span>' if _sd_k_ext else html.escape(_sd_k_pri or _sd_k_full_plain)
+        if _sd_ch_ace_lv is not None and _sd_n_ace_lv is not None and _sd_ch_ace_lv != _sd_n_ace_lv:
+            _sd_k_chal = re.sub(r'\bLv\s*\d+', f'Lv {_sd_ch_ace_lv}', _sd_k_raw)
+            _sd_kicker_h = (
+                f'<span class="diff-pane diff-normal">{_tag_lv_html(_sd_k_raw, _sd_dd)}</span>'
+                f'<span class="diff-pane diff-challenge">{_tag_lv_html(_sd_k_chal, _sd_dd)}</span>'
+            )
         else:
-            _sd_kicker_h = _tag_lv_html(html.escape(_sd_k_pri or _sd_k_full_plain), _sd_dd)
+            _sd_kicker_h = _tag_lv_html(_sd_k_raw, _sd_dd)
         _sd_title_h = _tag_lv_html(html.escape(d['title']), _sd_dd)
         sd_id_cls = 'sd-id-row'
         if not sd_port_specs:
@@ -6628,6 +6706,8 @@ def main() -> None:
             m_list = p.get('moves', [])
             sid_r = lut.species_id(sp)
             sp_info_r = _compute_boss_stat_spread(tid, slot_i, p, sid_r, fm, it)
+            if sp_info_r['is_mega'] and it:
+                ab = mega_ability_by_sp_item.get((sid_r, lut.item_id(it)), ab)
             eff_pidx = get_personal_entry_idx(n016_rx, sid_r, mega_form_by_sp_item[(sid_r, lut.item_id(it))] if sp_info_r['is_mega'] else fm)
             mv_ids_r = []
             mv_spans = []
@@ -6813,7 +6893,7 @@ def main() -> None:
         kind_txt = sc.get('kind', 'MINI-BOSS ENCOUNTER')
         rew_raw = str(sc.get('reward', '') or '').strip()
         mb_max_lv = max((int(p['level']) for t in t_objs for p in t.get('pokemon', [])), default=0)
-        _mb_zid = int(sc['zid']) if sc.get('zid') else None
+        _mb_zid = int(sc['meta_zid']) if sc.get('meta_zid') else (int(sc['zid']) if sc.get('zid') else None)
         mb_dd = get_tr_diff_delta(avail_tids[0], _mb_zid) if avail_tids else 0
         if rew_raw:
             _has_lead_ico = bool(re.match(r'^[^\w\s]', rew_raw))
@@ -7300,7 +7380,15 @@ def main() -> None:
             pr = read_personal(bytes(n016_rx.files[pidx]))
             item_name = p.get('item') or ''
             is_mega = norm_key(item_name) in bsg.MEGA_STONE_SPECIES
-            sp_info = _compute_boss_stat_spread(tid_int, slot_idx, p, sid, fm, item_name)
+            sp_info = _compute_boss_stat_spread(
+                int(tr_obj.get('_tr3d_tid', tid_int)),
+                slot_idx,
+                p,
+                sid,
+                fm,
+                item_name,
+                diff_tier=(2 if tr_obj.get('mode') == 'Challenge' else None),
+            )
             # If Mega-evolving, show Mega form types on the card too!
             if sp_info['is_mega']:
                 iid_m = lut.item_id(item_name)
@@ -7390,7 +7478,11 @@ def main() -> None:
                 item_str = f'<span class="clk-inline" data-item-link="{html.escape(norm_key(item_name))}">{ic}{html.escape(item_name)}</span>'
             else:
                 item_str = '—'
-            ab_b = p.get('ability') or ''
+            ab_b = (
+                mega_ability_by_sp_item.get((sid, iid_m), p.get('ability') or '')
+                if sp_info['is_mega']
+                else (p.get('ability') or '')
+            )
             ab_html = f'<b class="clk-inline" data-ab-link="{html.escape(norm_key(ab_b))}">{html.escape(ab_b)}</b>' if ab_b else '<b>—</b>'
             eff_pidx_b = pidx_m if sp_info['is_mega'] else pidx
             is_sh_b = bool(sp_info.get('is_shiny'))
@@ -8190,7 +8282,7 @@ def main() -> None:
             rendered_curriculum_names.add(curr['name'])
         dossier = MILESTONE_DOSSIERS.get(slug, {})
         validate_battle_advice(spec, dossier, all_tr_by_id, lut, mega_form_by_sp_item,
-                               advice_machines, compatible_machine)
+                               advice_machines, compatible_machine, mega_ability_by_sp_item)
         theme = spec['theme']
 
         portrait = boss_trainer_b64.get(slug)
@@ -10286,8 +10378,15 @@ def main() -> None:
     abilities_db_js: dict[str, list[str]] = {}
     for aid in range(1, min(len(ab_names_374), len(ab_desc_375))):
         anm = _clean_rom_desc(ab_names_374[aid])
-        if anm:
-            abilities_db_js[norm_key(anm)] = [anm, _clean_rom_desc(ab_desc_375[aid])]
+        if anm and not anm.startswith('-'):
+            ak = norm_key(anm)
+            if not ak:
+                continue
+            desc_s = _clean_rom_desc(ab_desc_375[aid])
+            if ak in abilities_db_js and desc_s and desc_s not in abilities_db_js[ak][1]:
+                abilities_db_js[ak] = [anm, f"{abilities_db_js[ak][1]} / {desc_s}"]
+            else:
+                abilities_db_js[ak] = [anm, desc_s]
 
     # Build ITEMS_DB (norm_key -> [name, reduxPrice, basePrice, desc, sources, tmMid, megaPidx])
     n024_bs = ndspy.narc.NARC(rom_base.getFileByName('a/0/2/4'))
@@ -10297,6 +10396,13 @@ def main() -> None:
         referenced_items_norm.add(ik)
         if src and src not in item_sources_map[ik]:
             item_sources_map[ik].append(src)
+        # Keep ROM name (`Darkness Scroll`) synced with guide prose (`Scroll of Darkness`)
+        _alias_map = {'scrollofdarkness': 'darknessscroll', 'darknessscroll': 'scrollofdarkness'}
+        if ik in _alias_map:
+            ak = _alias_map[ik]
+            referenced_items_norm.add(ak)
+            if src and src not in item_sources_map[ak]:
+                item_sources_map[ak].append(src)
     def _short_req_tag(req: str) -> str:
         r = (req or '').strip()
         if not r or r.lower() == 'anytime':
@@ -10438,10 +10544,9 @@ def main() -> None:
     }
     _std_mart_tiers: dict[str, list[int]] = defaultdict(list)
     _std_mart_names: dict[str, str] = {}
-    for m in marts_all:
-        mid = int(m['mart_id'])
+    for mid in sorted(MART_LABELS.keys()):
         mlbl = MART_LABELS[mid]
-        for it in (m.get('add_items') or m.get('replace_items') or []):
+        for _iid, it, _mv_nm, _pr in read_rom_mart_items(mid):
             if mid in _STD_TIER_META:
                 ik_m = norm_key(it)
                 referenced_items_norm.add(ik_m)
@@ -11074,6 +11179,11 @@ def main() -> None:
     # Compile complete Trainer Directory payload (every rendered Boss, Rival, Mini-Boss, Gym & Route Trainer!)
     _tmk_by_tid: dict[int, list[tuple[int, str]]] = defaultdict(list)
     for _tmk, _tm in trainer_mon_db.items():
+        if _tm.get('mg') == 1 and int(_tm.get('i', 0)) < len(n016_rx.files):
+            _exp_mab = lut.ability_names[read_personal(bytes(n016_rx.files[int(_tm['i'])]))['ability1']]
+            assert _tm.get('ab') == _exp_mab, (
+                f"Mega boss {_tmk} ({_tm.get('tr')}) ability {_tm.get('ab')!r} != Mega ability {_exp_mab!r}"
+            )
         try:
             _tid_k = int(_tm['tid'])
             _slot_k = int(_tmk.split(':')[1])

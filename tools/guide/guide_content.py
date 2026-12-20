@@ -1376,13 +1376,13 @@ CHAPTER_STORY_DOSSIERS: dict[str, list[dict]] = {
         },
         {
             'zid': 445, 'order': 10,
-            'kind': 'RIVAL SHOWDOWN #2 · FLOCCESY RANCH', 'accent': '#b91c1c', 'badge': 'FLOCCESY RANCH · Lv 8',
+            'kind': 'RIVAL SHOWDOWN #2 · FLOCCESY RANCH', 'accent': '#b91c1c', 'badge': 'FLOCCESY RANCH · Lv 11',
             'title': 'Rival Hugh #2',
             'subtitle': 'Floccesy Ranch · Scraggy Debut',
             'portraits': ['hugh'],
             'story': (
                 (
-                    'Hugh’s added Scraggy and Yamper since you last saw him. His starter is now Lv 8. Beat him here and he’ll '
+                    'Hugh’s added Scraggy and Yamper since you last saw him. His starter is now Lv 11. Beat him here and he’ll '
                     'help you search the woods behind the ranch for the missing Herdier. Remember Scraggy. By Victory Road, it’ll '
                     'be a Mega Scrafty.'
                 )
@@ -2025,7 +2025,7 @@ CHAPTER_STORY_DOSSIERS: dict[str, list[dict]] = {
         },
         {
             'zid': 1051, 'order': 10,
-            'kind': 'KALOS CROSSOVER · BEAT 1 OF 3', 'accent': '#be123c', 'badge': 'MAHOGANY HIDEOUT · Lv 72',
+            'kind': 'KALOS CROSSOVER · BEAT 1 OF 3', 'accent': '#be123c', 'badge': 'MAHOGANY HIDEOUT · Lv 74',
             'title': 'Admin Aliana',
             'subtitle': 'Mahogany Town · Team Flare Raid',
             'portraits': ['aliana'],
@@ -2043,7 +2043,7 @@ CHAPTER_STORY_DOSSIERS: dict[str, list[dict]] = {
         },
         {
             'zid': 1051, 'order': 20,
-            'kind': 'KALOS CROSSOVER · BEAT 2 OF 3', 'accent': '#991b1b', 'badge': 'MAHOGANY HIDEOUT · Lv 72',
+            'kind': 'KALOS CROSSOVER · BEAT 2 OF 3', 'accent': '#991b1b', 'badge': 'MAHOGANY HIDEOUT · Lv 74',
             'title': 'Scientist Xerosic',
             'subtitle': 'Mahogany Hideout · Chief Scientist',
             'portraits': ['xerosic'],
@@ -2061,7 +2061,7 @@ CHAPTER_STORY_DOSSIERS: dict[str, list[dict]] = {
         },
         {
             'zid': 1051, 'order': 30,
-            'kind': 'KALOS CROSSOVER · BEAT 3 OF 3', 'accent': '#2563eb', 'badge': 'KALOS HERO CAMEO · Lv 72',
+            'kind': 'KALOS CROSSOVER · BEAT 3 OF 3', 'accent': '#2563eb', 'badge': 'KALOS HERO CAMEO · Lv 74',
             'title': 'Calem',
             'subtitle': 'Kalos Ace · Johto Crossover Duel',
             'portraits': ['calem'],
@@ -2119,7 +2119,7 @@ CHAPTER_STORY_DOSSIERS: dict[str, list[dict]] = {
     'ch-13': [
         {
             'zid': 1207, 'after_stage': '13.1', 'order': 20,
-            'kind': 'TEAM FLARE FINALE · RADIO TOWER SUMMIT', 'accent': '#dc2626', 'badge': 'GOLDENROD RADIO TOWER · Lv 80 · 2 PHASES',
+            'kind': 'TEAM FLARE FINALE · RADIO TOWER SUMMIT', 'accent': '#dc2626', 'badge': 'GOLDENROD RADIO TOWER · Lv 81 · 2 PHASES',
             'title': 'Boss Lysandre',
             'subtitle': 'Radio Tower · Two-Phase Climax',
             'portraits': ['lysandre'],
@@ -2131,8 +2131,8 @@ CHAPTER_STORY_DOSSIERS: dict[str, list[dict]] = {
                 )
             ),
             'bullets': [
-                ('Phase 1 (Mienshao, Aegislash, Mega Gyarados · Lv 80):', 'Electric and Fairy shred Gyarados and Mienshao; Fire or Ground breaks Aegislash.'),
-                ('Phase 2 (Yveltal · Lv 80):', 'Dark/Flying legendary menace—Electric, Fairy, Ice, and Rock moves bring Yveltal down fast!'),
+                ('Phase 1 (Mienshao, Aegislash, Mega Gyarados · Lv 78–81):', 'Electric and Fairy shred Gyarados and Mienshao; Fire or Ground breaks Aegislash.'),
+                ('Phase 2 (Yveltal · Lv 81):', 'Dark/Flying legendary menace—Electric, Fairy, Ice, and Rock moves bring Yveltal down fast!'),
             ],
             'trainer_ids': [1235, 1236],
             'tip': (
@@ -2165,23 +2165,23 @@ CHAPTER_STORY_DOSSIERS: dict[str, list[dict]] = {
         },
         {
             'zid': 1221, 'order': 10,
-            'kind': 'RIVAL MILESTONE #3 · JOHTO VICTORY ROAD 3F', 'accent': '#b91c1c', 'badge': 'RIVAL SHOWDOWN #3 · Lv 87',
+            'kind': 'RIVAL MILESTONE #3 · JOHTO VICTORY ROAD 3F', 'accent': '#b91c1c', 'badge': 'RIVAL SHOWDOWN #3 · Lv 88',
             'title': 'Rival Silver #3',
             'subtitle': 'Victory Road · Final 6-Mon Test',
             'portraits': ['silver'],
             'story': (
                 (
-                    'Silver waits by the exit on 3F of Johto Victory Road with all six Pokémon. His ace is Lv 87. Beat him and '
+                    'Silver waits by the exit on 3F of Johto Victory Road with all six Pokémon. His ace is Lv 88 (one above your Lv 87 cap). Beat him and '
                     'your Edge EXP cap rises from 87 to 90 for the League.'
                 )
             ),
             'bullets': [
-                ('Silver’s Peak Team (Lv 87):', 'Full 6-Pokémon offensive machine (Weavile, Talonflame, Magnezone, Mimikyu, Alakazam, Feraligatr).'),
+                ('Silver’s Peak Team (Lv 85–88):', 'Full 6-Pokémon offensive machine (Weavile, Crobat, Magnezone, Gengar, Tyranitar, Feraligatr).'),
             ],
             'trainer_ids': [1260],
             'tip': (
-                'Use priority against Weavile, Rock or Electric attacks against Talonflame and Ground against Magnezone. '
-                'Don’t give Mimikyu a free turn to set up.'
+                'Use priority against Weavile, Electric or Rock attacks against Crobat, Ground against Magnezone, and Fighting against Tyranitar. '
+                'Watch out for Gengar’s coverage and keep Electric or Grass ready for Feraligatr.'
             ),
         },
         {
@@ -2561,7 +2561,7 @@ SCRIPTED_ENCOUNTERS: dict[str, list[dict]] = {
             'reward': '🎁 Ph.D. Costume',
             'desc': (
                 '“Pardon me, I was just testing my weather sensor. I’m Clemont!” Beat Clemont at the Weather Institute to get '
-                'the **Ph.D. Costume**. His Lv 32 team includes Emolga, Quilladin and Heliolisk.'
+                'the **Ph.D. Costume**. His Lv 35 team includes Emolga, Quilladin and Heliolisk.'
             ),
             'tids': [868],
         },
@@ -2598,7 +2598,7 @@ SCRIPTED_ENCOUNTERS: dict[str, list[dict]] = {
             'loc': 'Opelucid City Frozen Plaza',
             'reward': '🔓 Clears Path to Sage Zinzolin',
             'desc': (
-                'Once Kyurem freezes Opelucid, three groups of Plasma Grunts block the way to Zinzolin. Expect Lv 46 '
+                'Once Kyurem freezes Opelucid, three groups of Plasma Grunts block the way to Zinzolin. Expect Lv 47–48 '
                 'opponents as you cross the ice.'
             ),
             'tids': [585, 586, 587],
@@ -2814,7 +2814,7 @@ SCRIPTED_ENCOUNTERS: dict[str, list[dict]] = {
             'tids': [1271, 1267, 1270, 1268, 1269],
         },
         {
-            'placement': 'area', 'zid': 1207, 'after_stage': '13.3', 'order': 10, 'kind': 'MT. MORTAR WATERFALL DEPTHS', 'accent': '#ea580c',
+            'placement': 'area', 'zid': 1207, 'meta_zid': 1224, 'after_stage': '13.3', 'order': 10, 'kind': 'MT. MORTAR WATERFALL DEPTHS', 'accent': '#ea580c',
             'title': 'Karate King Kiyo',
             'sub': 'Mt. Mortar Waterfall Master',
             'loc': 'Mt. Mortar Inner Cavern',
@@ -2967,7 +2967,7 @@ MILESTONE_DOSSIERS: dict[str, dict] = {
         'bio': (
             'Driven to cold fury after N and the previous hero shattered his first conspiracy two years ago, Ghetsis dropped all pretense of Pokémon liberation and rebuilt '
             'Neo Team Plasma as an outright military force wielding Kyurem’s glacial power. Cornered inside Giant Chasm after you defeat fused Black/White Kyurem, '
-            'Ghetsis unleashes his ruthless, max-Frustration villain squad led by Contrary Mega Malamar.'
+            'Ghetsis unleashes his ruthless villain squad led by Contrary Mega Malamar.'
         ),
         'signature': (
             'Contrary raises Mega Malamar’s Attack and Defense each time it uses Superpower. A Bug attack hits for four '
@@ -2981,10 +2981,10 @@ MILESTONE_DOSSIERS: dict[str, dict] = {
         'quote': '“Every battle is a gripping chapter—let me record the tale of how you face my spirits!”',
         'bio': (
             'An imaginative author who weaves real Trainers’ battles into bestselling gothic novels, Shauntal greets challengers amidst floating spectral flames. '
-            'Her Ghost-type squad punishes careless physical attackers with Will-O-Wisp burns, Focus Sash reversals, and blazing Special Attack from Infiltrator Mega Chandelure.'
+            'Her Ghost-type squad punishes careless physical attackers with Will-O-Wisp burns, Focus Sash reversals, and blazing Special Attack from Sheer Force Mega Chandelure.'
         ),
         'signature': (
-            'Mega Chandelure’s Infiltrator lets it hit through Substitute, Reflect and Light Screen. Switch to a Dark, '
+            'Mega Chandelure’s Sheer Force boosts Fire Blast, Shadow Ball and Energy Ball by 30%. Switch to a Dark, '
             'Water or Ground attacker if you can. A special attacker won’t lose power to a burn.'
         ),
     },
@@ -2995,7 +2995,7 @@ MILESTONE_DOSSIERS: dict[str, dict] = {
         'quote': '“Life is a serious battle, and you have to use the tools you’re given. Let’s see your hand!”',
         'bio': (
             'Scion of a fallen noble family who turned to high-stakes philosophy, Grimsley treats every turn of battle like a calculated wager. '
-            'His Dark-type lineup stacks Knock Off item disruption, priority Sucker Punch mind games (on Challenge), and Moxie/Strong Jaw sweepers that snowball the instant you drop a slot.'
+            'His Dark-type lineup stacks Knock Off item disruption, priority Sucker Punch mind games (on Challenge), and Moxie / Supreme Overlord sweepers that snowball the instant you drop a slot.'
         ),
         'signature': (
             'Knock Off can strip the item from your switch-in. Send in a Fighting or Fairy type that can manage without '
@@ -3065,7 +3065,7 @@ MILESTONE_DOSSIERS: dict[str, dict] = {
             'Her Steel fortress boasts sky-high Defense, Electric/Water support, and Sheer Force Mega Steelix—rewarding Fire, Ground, and Fighting special/physical precision.'
         ),
         'signature': (
-            'Mega Steelix has enormous Defense at Lv 68. Try a special Fire, Water or Ground attack before it can hit '
+            'Mega Steelix has enormous Defense at Lv 69. Try a special Fire, Water or Ground attack before it can hit '
             'back with a Sheer Force boost.'
         ),
     },
@@ -3076,7 +3076,7 @@ MILESTONE_DOSSIERS: dict[str, dict] = {
         'quote': '“I have trained my whole life to witness the rainbow bird… Show me the future your Pokémon can carve!”',
         'bio': (
             'Keeper of Ecruteak City’s sacred legends of Ho-Oh and the Burned Tower, Morty possesses quiet clairvoyance and razor-sharp Ghost tactics. '
-            'Defeating his high-Speed Ghost lineup (featuring Shadow Tag / Bad Dreams Mega Gengar pressure and status traps) unlocks both non-linear Act II branches across Johto.'
+            'Defeating his high-Speed Ghost lineup (featuring Shadow Tag Mega Gengar pressure and status traps) unlocks both non-linear Act II branches across Johto.'
         ),
         'signature': (
             'Morty’s Mega Gengar is fast even at the Lv 70 cap. Try Sucker Punch if you expect an attack or Pursuit if '
@@ -3104,7 +3104,7 @@ MILESTONE_DOSSIERS: dict[str, dict] = {
         'quote': '“My research into Bug-types never stops—let’s test every synergy I’ve uncovered!”',
         'bio': (
             'Though still young, Azalea Town’s prodigy researcher knows every nuance of Bug-type momentum, pivot chains, and setup combos. '
-            'His Choice Scarf Heracross threatens fast knockouts. Save a Fire move for Mega Scizor.'
+            'His Mega Heracross punishes slow switch-ins with Skill Link multi-hits. Save a Fire move for Choice Band Scizor.'
         ),
         'signature': (
             'Use Stealth Rock early. Every time Bugsy uses U-turn, the Pokémon coming in takes damage. Fire, Flying and '
@@ -3118,7 +3118,7 @@ MILESTONE_DOSSIERS: dict[str, dict] = {
         'quote': '“Everyone’s into Pokémon, so I got into it too! Just try stopping my unstoppable Normal-type squad!”',
         'bio': (
             'Infamous across Pokémon history for traumatizing challengers with Miltank’s Rollout and Attract, Goldenrod’s bubbly powerhouse returns at Lv 78 '
-            'with a thoroughly modernized Normal-type squad—stacking Scrappy/Parental Bond wallbreaking, recovery, and bulky disruptors that hit far harder than their cute looks suggest.'
+            'with a thoroughly modernized Normal-type squad—stacking Scrappy Mega Lopunny wallbreaking, recovery, and bulky disruptors that hit far harder than their cute looks suggest.'
         ),
         'signature': (
             'Try a Fighting attack or let a Rocky Helmet wear down Whitney’s contact attackers. Check for Scrappy before '
@@ -3159,11 +3159,11 @@ MILESTONE_DOSSIERS: dict[str, dict] = {
         'specialty': ['Psychic'],
         'quote': '“I have trained all around the world to sharpen my Psychic craft. Losing is not an option!”',
         'bio': (
-            'Opening the Johto Elite Four gauntlet at Lv 87–88, the enigmatic masked Psychic Will wields Trick Room Bronzong, Magic Bounce Xatu, '
+            'Opening the Johto Elite Four gauntlet at Lv 87–89, the enigmatic masked Psychic Will wields Stealth Rock Reflect Bronzong, Magic Bounce Xatu, '
             'Speed Boost Focus Sash Espathra, Life Orb Latios, and Mega Slowbro to punish anyone who enters Indigo Plateau without Dark or U-turn pressure.'
         ),
         'signature': (
-            'Will can reverse the turn order with Trick Room. Bring a priority move for those turns. A Dark type gives '
+            'Bronzong sets Stealth Rock and Reflect for Speed Boost Espathra and Life Orb Latios. A Dark type gives '
             'you a safe switch into Psychic moves, and U-turn lets you pick a better matchup against Mega Slowbro.'
         ),
     },
@@ -3174,7 +3174,7 @@ MILESTONE_DOSSIERS: dict[str, dict] = {
         'quote': '“Fwahahaha! Prepare to experience the despair of my Poison techniques and shadow traps!”',
         'bio': (
             'Having passed Fuchsia City’s Gym to his daughter Janine, master shinobi Koga ascended to the Indigo Elite Four with lethal Poison-type discipline. '
-            'At Lv 87–88, his squad mixes Toxic/hazard pressure, blistering Speed, and brutal Steel-covered Poison attackers.'
+            'At Lv 87–89, his squad mixes Toxic/hazard pressure, blistering Speed, and brutal Steel-covered Poison attackers.'
         ),
         'signature': (
             'Koga’s team wears you down with poison and entry hazards. Bring a Steel type to take Poison attacks and keep '
@@ -3187,7 +3187,7 @@ MILESTONE_DOSSIERS: dict[str, dict] = {
         'specialty': ['Fighting'],
         'quote': '“Through rigorous training, people and Pokémon can become stronger without limit! Hoo hah!”',
         'bio': (
-            'A towering martial artist who trains alongside his Fighting-types in mountain wilderness, Bruno tests pure physical endurance at Lv 88–89. '
+            'A towering martial artist who trains alongside his Fighting-types in mountain wilderness, Bruno tests pure physical endurance at Lv 88–90. '
             'Every bruiser on his team hits like a freight train and packs Rock/Dark/Ice coverage to punish frail Fairy, Psychic, and Flying counters.'
         ),
         'signature': (
@@ -3201,7 +3201,7 @@ MILESTONE_DOSSIERS: dict[str, dict] = {
         'specialty': ['Dark'],
         'quote': '“Strong Pokémon. Weak Pokémon. That is only the selfish perception of people. Truly skilled Trainers win with their favorites.”',
         'bio': (
-            'Beloved for her iconic philosophy of winning with the Pokémon you love, Karen is the final gatekeeper before Champion Lance at Lv 88–89. '
+            'Beloved for her iconic philosophy of winning with the Pokémon you love, Karen is the final gatekeeper before Champion Lance at Lv 88–90. '
             'Her Dark-type ensemble blends nasty status disruption, priority Sucker Punch, and ferocious Mega Dark sweepers.'
         ),
         'signature': (
@@ -3216,9 +3216,9 @@ MILESTONE_DOSSIERS: dict[str, dict] = {
         'quote': '“There is no need for words now—we will battle to determine who is the stronger of the two of us!”',
         'bio': (
             'Born of Blackthorn’s Dragon clan, sworn protector of justice across Kanto and Johto, and victor alongside you against villain plots, Champion Lance '
-            'stands at the summit of Indigo Plateau at Lv 90. His iconic Dragon armada features Gyarados, Spikes Garchomp, Baxcalibur, Choice Band Roaring Moon, Mega Salamence, and Heavy-Duty Boots Multiscale Dragonite.'
+            'stands at the summit of Indigo Plateau at up to Lv 91. His iconic Dragon armada features Mega Gyarados, Spikes Garchomp, Baxcalibur, Choice Band Roaring Moon, Salamence, and Heavy-Duty Boots Multiscale Dragonite.'
         ),
-        'signature': 'Indigo Dragon Armada + Mega Salamence & Boots Dragonite (Lv 90) — Stealth Rock chips Salamence and Baxcalibur. multi-hit Ice or priority breaks Dragonite’s Multiscale through Boots.',
+        'signature': 'Indigo Dragon Armada + Mega Gyarados & Boots Dragonite (Lv 91) — Stealth Rock chips Mega Gyarados and Baxcalibur; multi-hit Ice or priority breaks Dragonite’s Multiscale through Boots.',
     },
     'red': {
         'epithet': 'Silent Legend of Mt. Silver',
@@ -3227,11 +3227,11 @@ MILESTONE_DOSSIERS: dict[str, dict] = {
         'quote': '“. . . . . .”',
         'bio': (
             'Three years after toppling Team Rocket and conquering Kanto’s Pokémon League as a ten-year-old prodigy, Red ascended the frozen summit of Mt. Silver '
-            'to train in utter silence far above the world. At Lv 95—the pinnacle encounter of Boundless Black 2 Redux—his legendary Kanto dream team (Light Ball Pikachu, '
+            'to train in utter silence far above the world. At up to Lv 96—the pinnacle encounter of Boundless Black 2 Redux—his legendary Kanto dream team (Light Ball Pikachu, '
             'Mewtwo, Snorlax, Venusaur, Blastoise, and Mega Charizard Y) demands every ounce of strategy you mastered across both regions.'
         ),
         'signature': (
-            'Red’s team reaches Lv 95. Check which Pokémon can switch into Mega Charizard Y after it brings out the sun. '
+            'Red’s ace reaches Lv 96 under the Lv 95 cap. Check which Pokémon can switch into Mega Charizard Y after it brings out the sun. '
             'On Challenge, plan around max IVs and 508 EVs per Pokémon.'
         ),
     },

@@ -98,6 +98,7 @@ export function resolveDifficultyTid(
   const curAnchor = String(cur.a || '');
   const wantSuffix = wantChallenge ? '(challenge)' : '(normal)';
 
+  let anchorFallback = '';
   for (const [id, rec] of Object.entries(trainers)) {
     if (id === tidStr || !rec) {
       continue;
@@ -109,16 +110,16 @@ export function resolveDifficultyTid(
       continue;
     }
 
-    if (curAnchor && rec.a && rec.a === curAnchor) {
-      return id;
-    }
-
     if (cleanTrainerName(rec.n).toLowerCase() === baseName) {
       return id;
     }
+
+    if (!anchorFallback && curAnchor && rec.a && rec.a === curAnchor) {
+      anchorFallback = id;
+    }
   }
 
-  return tidStr;
+  return anchorFallback || tidStr;
 }
 
 export interface NatureHint {
@@ -146,15 +147,18 @@ export function formatNatureHint(nat: string | undefined, pi: number | undefined
 // Defensive multiplier modifiers for active battle abilities
 const ABILITY_IMMUNITY_TYPE: Record<string, string> = {
   levitate: 'Ground',
+  eelevate: 'Ground',
   eartheater: 'Ground',
   flashfire: 'Fire',
   wellbakedbody: 'Fire',
   waterabsorb: 'Water',
   stormdrain: 'Water',
   dryskin: 'Water',
+  stormcommander: 'Water',
   voltabsorb: 'Electric',
   lightningrod: 'Electric',
   motordrive: 'Electric',
+  thunderfist: 'Electric',
   sapsipper: 'Grass',
 };
 

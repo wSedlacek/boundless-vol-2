@@ -7,8 +7,8 @@ test('one catch per area, including previously used locations', () => {
   expect(campaign.gyms).toHaveLength(16);
   for (const gym of campaign.gyms) expect(gym.seasons).toHaveLength(4);
   const grass = campaign.gyms[0]!.seasons[0]! as Record<string, number>;
-  expect(remainingChance(grass, new Set())).toBeCloseTo(0.6524, 6);
-  expect(remainingChance(grass, new Set(['Floccesy Ranch']))).toBeCloseTo(0.368, 6);
+  expect(remainingChance(grass, new Set())).toBeCloseTo(0.67, 6);
+  expect(remainingChance(grass, new Set(['Floccesy Ranch']))).toBeCloseTo(0.4, 6);
   expect(remainingChance(grass, new Set(Object.keys(grass)))).toBe(0);
 });
 

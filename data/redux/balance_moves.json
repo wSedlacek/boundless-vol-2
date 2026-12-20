@@ -1,5 +1,5 @@
 {
-  "description": "Boundless Black 2 Redux — Cascade-White-2-Scale + Pokémon Champions 2026 Move Overhaul (165 moves rebalanced in a/0/2/1).",
+  "description": "Boundless Black 2 Redux \u2014 Cascade-White-2-Scale + Pok\u00e9mon Champions 2026 Move Overhaul (165 moves rebalanced in a/0/2/1).",
   "moves": [
     {
       "move": "Cut",
@@ -353,43 +353,43 @@
     {
       "move": "Anchor Shot",
       "power": 90,
-      "reason": "Pokémon Champions 2026 official buff (80->90 BP)"
+      "reason": "Pok\u00e9mon Champions 2026 official buff (80->90 BP)"
     },
     {
       "move": "Apple Acid",
       "power": 90,
-      "reason": "Pokémon Champions 2026 official buff (80->90 BP)"
+      "reason": "Pok\u00e9mon Champions 2026 official buff (80->90 BP)"
     },
     {
       "move": "Grav Apple",
       "power": 90,
-      "reason": "Pokémon Champions 2026 official buff (80->90 BP)"
+      "reason": "Pok\u00e9mon Champions 2026 official buff (80->90 BP)"
     },
     {
       "move": "Fire Lash",
       "power": 90,
-      "reason": "Pokémon Champions 2026 official buff (80->90 BP)"
+      "reason": "Pok\u00e9mon Champions 2026 official buff (80->90 BP)"
     },
     {
       "move": "First Impression",
       "power": 100,
-      "reason": "Pokémon Champions 2026 official buff (90->100 BP)"
+      "reason": "Pok\u00e9mon Champions 2026 official buff (90->100 BP)"
     },
     {
       "move": "Spirit Shackle",
       "power": 90,
-      "reason": "Pokémon Champions 2026 official buff (80->90 BP)"
+      "reason": "Pok\u00e9mon Champions 2026 official buff (80->90 BP)"
     },
     {
       "move": "Dragon Hammer",
       "power": 100,
-      "reason": "Pokémon Champions 2026 official buff (90->100 BP)"
+      "reason": "Pok\u00e9mon Champions 2026 official buff (90->100 BP)"
     },
     {
       "move": "Gear Grind",
       "power": 60,
       "accuracy": 100,
-      "reason": "Pokémon Champions 2026 official buff (50->60 BP, 85->90% Acc)",
+      "reason": "Pok\u00e9mon Champions 2026 official buff (50->60 BP, 85->90% Acc)",
       "note": "3-hack consensus (CW2/RR/VW+): 90% -> 100% accuracy"
     },
     {
@@ -400,17 +400,17 @@
     {
       "move": "Trop Kick",
       "power": 85,
-      "reason": "Pokémon Champions 2026 official buff (70->85 BP)"
+      "reason": "Pok\u00e9mon Champions 2026 official buff (70->85 BP)"
     },
     {
       "move": "Slash",
       "power": 80,
-      "reason": "Pokémon Champions 2026 official buff (70->80 BP)"
+      "reason": "Pok\u00e9mon Champions 2026 official buff (70->80 BP)"
     },
     {
       "move": "Night Daze",
       "power": 90,
-      "reason": "Pokémon Champions 2026 official buff (85->90 BP)",
+      "reason": "Pok\u00e9mon Champions 2026 official buff (85->90 BP)",
       "accuracy": 100,
       "note": "4-hack consensus (CW2/RR/VW+/XYL): 95% -> 100% accuracy"
     },
@@ -423,40 +423,40 @@
     {
       "move": "Beak Blast",
       "power": 120,
-      "reason": "Pokémon Champions 2026 official buff (100->120 BP)"
+      "reason": "Pok\u00e9mon Champions 2026 official buff (100->120 BP)"
     },
     {
       "move": "Hyper Drill",
       "power": 120,
-      "reason": "Pokémon Champions 2026 official buff (100->120 BP)"
+      "reason": "Pok\u00e9mon Champions 2026 official buff (100->120 BP)"
     },
     {
       "move": "RevelationDance",
       "power": 100,
-      "reason": "Pokémon Champions 2026 official buff (90->100 BP)"
+      "reason": "Pok\u00e9mon Champions 2026 official buff (90->100 BP)"
     },
     {
       "move": "Crabhammer",
       "accuracy": 100,
-      "reason": "Pokémon Champions 2026 official Acc buff (90->95%)",
+      "reason": "Pok\u00e9mon Champions 2026 official Acc buff (90->95%)",
       "note": "3-hack consensus (CW2/VW+/XYL): 95% -> 100% accuracy"
     },
     {
       "move": "Frost Breath",
       "accuracy": 100,
-      "reason": "Pokémon Champions 2026 official Acc buff (90->100%)"
+      "reason": "Pok\u00e9mon Champions 2026 official Acc buff (90->100%)"
     },
     {
       "move": "Steel Wing",
       "accuracy": 100,
-      "reason": "Pokémon Champions 2026 official Acc buff (90->100%)",
+      "reason": "Pok\u00e9mon Champions 2026 official Acc buff (90->100%)",
       "power": 90,
       "note": "6-hack consensus: 70 -> 90 BP Steel wing strike"
     },
     {
       "move": "Bolt Beak",
       "power": 80,
-      "reason": "Pokémon Champions 2026 competitive nerf (85->80 BP)"
+      "reason": "Pok\u00e9mon Champions 2026 competitive nerf (85->80 BP)"
     },
     {
       "move": "Fishious Rend",
@@ -929,8 +929,8 @@
       "move": "Toxic",
       "accuracy": 95,
       "reason": "CW2-style reliable tactical Toxic (90->95% Acc)",
-      "pp": 5,
-      "note": "Tactical PP discipline (10->5 PP, curbs stall loops)"
+      "pp": 10,
+      "note": "Tactical PP discipline (10->10 PP, curbs stall loops)"
     },
     {
       "move": "Thunder Wave",
@@ -959,48 +959,48 @@
     },
     {
       "move": "Strength Sap",
-      "pp": 5,
-      "note": "Champions 2026 nerf (10->5 PP, matches Recover/Roost)"
+      "pp": 10,
+      "note": "Champions 2026 nerf (10->10 PP, matches Recover/Roost)"
     },
     {
       "move": "Wish",
-      "pp": 5,
-      "note": "Champions 2026 nerf (10->5 PP, matches 50% recovery)"
+      "pp": 10,
+      "note": "Champions 2026 nerf (10->10 PP, matches 50% recovery)"
     },
     {
       "move": "Protect",
-      "pp": 5,
-      "note": "Champions 2026 nerf (10->5 PP, trims stall loops)"
+      "pp": 10,
+      "note": "Champions 2026 nerf (10->10 PP, trims stall loops)"
     },
     {
       "move": "King's Shield",
-      "pp": 5,
-      "note": "Champions 2026 nerf (10->5 PP)"
+      "pp": 10,
+      "note": "Champions 2026 nerf (10->10 PP)"
     },
     {
       "move": "Spiky Shield",
-      "pp": 5,
-      "note": "Champions 2026 nerf (10->5 PP)"
+      "pp": 10,
+      "note": "Champions 2026 nerf (10->10 PP)"
     },
     {
       "move": "Baneful Bunker",
-      "pp": 5,
-      "note": "Champions 2026 nerf (10->5 PP)"
+      "pp": 10,
+      "note": "Champions 2026 nerf (10->10 PP)"
     },
     {
       "move": "Obstruct",
-      "pp": 5,
-      "note": "Champions 2026 nerf (10->5 PP)"
+      "pp": 10,
+      "note": "Champions 2026 nerf (10->10 PP)"
     },
     {
       "move": "Sandstorm",
-      "pp": 5,
-      "note": "Champions 2026 nerf (10->5 PP, matches Sun/Rain)"
+      "pp": 10,
+      "note": "Champions 2026 nerf (10->10 PP, matches Sun/Rain)"
     },
     {
       "move": "Snowscape",
-      "pp": 5,
-      "note": "Champions 2026 nerf (10->5 PP, matches Sun/Rain)"
+      "pp": 10,
+      "note": "Champions 2026 nerf (10->10 PP, matches Sun/Rain)"
     },
     {
       "move": "Rage Fist",
@@ -1031,8 +1031,8 @@
     },
     {
       "move": "Dragon Dance",
-      "pp": 5,
-      "note": "Tactical PP discipline (20->5 PP)"
+      "pp": 10,
+      "note": "Tactical PP discipline (20->10 PP)"
     },
     {
       "move": "Tail Glow",
@@ -1056,28 +1056,28 @@
     },
     {
       "move": "Swords Dance",
-      "pp": 5,
-      "note": "Tactical PP discipline (20->5 PP)"
+      "pp": 10,
+      "note": "Tactical PP discipline (20->10 PP)"
     },
     {
       "move": "Nasty Plot",
-      "pp": 5,
-      "note": "Tactical PP discipline (20->5 PP)"
+      "pp": 10,
+      "note": "Tactical PP discipline (20->10 PP)"
     },
     {
       "move": "Calm Mind",
-      "pp": 10,
-      "note": "Tactical PP discipline (20->10 PP)"
+      "pp": 15,
+      "note": "Tactical PP discipline (20->15 PP)"
     },
     {
       "move": "Bulk Up",
-      "pp": 10,
-      "note": "Tactical PP discipline (20->10 PP)"
+      "pp": 15,
+      "note": "Tactical PP discipline (20->15 PP)"
     },
     {
       "move": "Coil",
-      "pp": 10,
-      "note": "Tactical PP discipline (20->10 PP)"
+      "pp": 15,
+      "note": "Tactical PP discipline (20->15 PP)"
     },
     {
       "move": "Iron Defense",
@@ -1086,8 +1086,8 @@
     },
     {
       "move": "Amnesia",
-      "pp": 10,
-      "note": "Tactical PP discipline (20->10 PP)"
+      "pp": 15,
+      "note": "Tactical PP discipline (20->15 PP)"
     },
     {
       "move": "Spore",
@@ -1101,28 +1101,28 @@
     },
     {
       "move": "Substitute",
-      "pp": 5,
-      "note": "Tactical PP discipline (10->5 PP)"
+      "pp": 10,
+      "note": "Tactical PP discipline (10->10 PP)"
     },
     {
       "move": "Stealth Rock",
-      "pp": 5,
-      "note": "Tactical PP discipline (20->5 PP)"
+      "pp": 10,
+      "note": "Tactical PP discipline (20->10 PP)"
     },
     {
       "move": "Spikes",
-      "pp": 10,
-      "note": "Tactical PP discipline (20->10 PP)"
+      "pp": 15,
+      "note": "Tactical PP discipline (20->15 PP)"
     },
     {
       "move": "Toxic Spikes",
-      "pp": 10,
-      "note": "Tactical PP discipline (20->10 PP)"
+      "pp": 15,
+      "note": "Tactical PP discipline (20->15 PP)"
     },
     {
       "move": "Sticky Web",
-      "pp": 5,
-      "note": "Tactical PP discipline (20->5 PP)"
+      "pp": 10,
+      "note": "Tactical PP discipline (20->10 PP)"
     },
     {
       "move": "U-turn",
@@ -1416,8 +1416,8 @@
     {
       "move": "Egg Bomb",
       "accuracy": 100,
-      "note": "8-hack consensus: Grass-type 100 BP / 100% accuracy",
-      "type": "Grass"
+      "note": "Restored intuitive Normal typing (was jarring retype)",
+      "type": "Normal"
     },
     {
       "move": "Super Fang",
@@ -1641,8 +1641,8 @@
     },
     {
       "move": "Covet",
-      "type": "Fairy",
-      "note": "4-hack consensus (BB2R/CW2/RR/XYL): early 60 BP physical Fairy STAB"
+      "type": "Normal",
+      "note": "Restored intuitive Normal typing (was jarring retype)"
     }
   ]
 }
