@@ -19,7 +19,7 @@ import {
 import { upgradeStaticRoutes } from '../atlas-statics';
 import { giftRowTarget, giftTargets } from '../atlas-gifts';
 import { grottoMapTarget } from '../where-map';
-import { isElement, isHtmlElement, isNode } from '../dom-guards';
+import { isElement, isHtmlElement, isNode, replaceElementWithHtml } from '../dom-guards';
 import type { Difficulty, MapMeta } from '../types';
 import { ITEM_ICONS, getMapImg, replaceUiEmojis, trkKeyForTid, esc } from '../assets';
 import {
@@ -2694,16 +2694,19 @@ export function createAtlasController(ctx: GuideEngineContext): AtlasController 
                <div class="atlas-stage-col">${buildAtlasViewportHtml(renderZid, true)}${legendHtml}</div>
                <div class="atlas-key">${buildInteriorKeyHtml(renderZid)}</div>
              </div>`;
-      slot.outerHTML = replaceUiEmojis(
-        `<article class="route-spread mb-3.5" id="zone-${slotZid}" data-zid="${renderZid}">
-           <div class="rs-main-sec">
-             <div class="rs-hdr"><h4 class="rs-title">${esc(map.t)}</h4>
-               <a class="bt-orig-link ak-link" href="#${map.ba}"><span>Gym Leader</span><span class="icon-[lucide--chevron-right] size-3 shrink-0" aria-hidden="true"></span></a>
+      replaceElementWithHtml(
+        slot,
+        replaceUiEmojis(
+          `<article class="route-spread mb-3.5" id="zone-${slotZid}" data-zid="${renderZid}">
+             <div class="rs-main-sec">
+               <div class="rs-hdr"><h4 class="rs-title">${esc(map.t)}</h4>
+                 <a class="bt-orig-link ak-link" href="#${map.ba}"><span>Gym Leader</span><span class="icon-[lucide--chevron-right] size-3 shrink-0" aria-hidden="true"></span></a>
+               </div>
+               ${floors ? `<div class="atlas-var-bar">${floors}</div>` : ''}
+               ${body}
              </div>
-             ${floors ? `<div class="atlas-var-bar">${floors}</div>` : ''}
-             ${body}
-           </div>
-         </article>`,
+           </article>`,
+        ),
       );
     }
   }

@@ -25,3 +25,21 @@ export function isHtmlInputElement(value: EventTarget | Node | null | undefined)
 export function isSet<T>(value: Set<T> | ReadonlyArray<T> | null | undefined): value is Set<T> {
   return Object.prototype.toString.call(value) === '[object Set]';
 }
+
+export interface ReplaceableElement<TNode = Node> {
+  readonly ownerDocument: {
+    createElement(tagName: 'template'): {
+      innerHTML: string;
+      readonly content: TNode;
+    };
+  };
+  replaceWith(node: TNode): void;
+}
+
+// Safari throws NoModificationAllowedError when assigning outerHTML on an
+// element whose parent is a DocumentFragment; parse via <template> instead.
+export function replaceElementWithHtml<TNode = Node>(el: ReplaceableElement<TNode>, html: string): void {
+  const tpl = el.ownerDocument.createElement('template');
+  tpl.innerHTML = html;
+  el.replaceWith(tpl.content);
+}

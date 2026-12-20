@@ -373,6 +373,7 @@ export default defineConfig({
       { name: 'anti-slop', specifier: './tools/oxlint/anti-slop/index.ts' },
       { name: 'anti-slop-effect', specifier: './tools/oxlint/anti-slop/effect/index.ts' },
       { name: 't3code', specifier: './tools/oxlint/t3code/index.ts' },
+      { name: 'guide', specifier: './tools/oxlint/guide/index.ts' },
     ],
     overrides: [
       ...(cloudflare.overrides ?? []),
@@ -424,6 +425,7 @@ export default defineConfig({
       ...effectTsgoErrorRules,
       ...antiSlopErrorRules,
       ...t3codeErrorRules,
+      'guide/no-outer-html-assignment': 'error',
       // Project shape: named ESM exports, modern syntax, unordered game tables.
       'import/no-named-export': 'off',
       'import/no-namespace': 'off',

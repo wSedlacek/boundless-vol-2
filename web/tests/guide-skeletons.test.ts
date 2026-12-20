@@ -345,7 +345,7 @@ describe('fast-scroll compositor safety', () => {
 
     // Async hydrateSection must preserve caller opts (e.g. skipAnchor / force) instead of hardcoding false
     expect(engineJs.replaceAll(/\s+/g, '')).toMatch(
-      /return_finishHydrateSection\(sec,tmp\.content,payload\.blocks\|\|\[\],payload\.packs\|\|\[\],opts\|\|\{skipAnchor:false\},?\);/,
+      /returnawait_finishHydrateSection\(sec,tmp\.content,payload\.blocks\|\|\[\],payload\.packs\|\|\[\],opts\|\|\{skipAnchor:false\},?\);/,
     );
 
     // Sprite pack arrival must NOT overwrite already-painted images (prevents first-load sprite blink)
