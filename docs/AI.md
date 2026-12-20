@@ -284,6 +284,12 @@ blocked (floored at 0). Covers damaging and status:
 - Soundproof / Bulletproof / Wind Rider via `ai_is_sound_or_bulletproof_blocked`
 - Mold Breaker / Gastro Acid bypass where applicable
 
+If Basic AI evaluates an **ally** target (`atkSide == defSide`) on a trainer
+whose `aiFlags` omit Double/Multi Battle AI (`0x80`, script `a/1/6/9[7]`),
+opponent-targeting moves also take the −20 penalty (dropping score 100 → 80 so
+OV 170's `< 100` ally gate rejects attacking a partner). Trainers with `0x80`
+leave ally scoring to native `a/1/6/9[7]`.
+
 Then the original “target is ally?” conditional jump still runs.
 
 ## Setup-aware KO risk (opcode 105)

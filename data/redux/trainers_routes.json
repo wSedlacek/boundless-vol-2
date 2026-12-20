@@ -118,7 +118,7 @@
       "format_flag": 3,
       "battle_format": "Single",
       "default_ivs": 175,
-      "ai_flags": 7,
+      "ai_flags": 135,
       "pokemon": [
         {
           "species": "Musharna",
@@ -12767,7 +12767,7 @@
       "format_flag": 1,
       "battle_format": "Single",
       "default_ivs": 175,
-      "ai_flags": 7,
+      "ai_flags": 135,
       "pokemon": [
         {
           "species": "Snubbull",
@@ -12839,7 +12839,7 @@
       "format_flag": 3,
       "battle_format": "Single",
       "default_ivs": 175,
-      "ai_flags": 7,
+      "ai_flags": 135,
       "pokemon": [
         {
           "species": "Cryogonal",
@@ -13060,7 +13060,7 @@
       "format_flag": 1,
       "battle_format": "Single",
       "default_ivs": 175,
-      "ai_flags": 7,
+      "ai_flags": 135,
       "pokemon": [
         {
           "species": "Sandile",
@@ -13169,7 +13169,7 @@
       "format_flag": 1,
       "battle_format": "Single",
       "default_ivs": 140,
-      "ai_flags": 7,
+      "ai_flags": 135,
       "pokemon": [
         {
           "species": "Pansear",
@@ -13205,7 +13205,7 @@
       "format_flag": 1,
       "battle_format": "Single",
       "default_ivs": 140,
-      "ai_flags": 7,
+      "ai_flags": 135,
       "pokemon": [
         {
           "species": "Panpour",
@@ -13241,7 +13241,7 @@
       "format_flag": 1,
       "battle_format": "Single",
       "default_ivs": 140,
-      "ai_flags": 7,
+      "ai_flags": 135,
       "pokemon": [
         {
           "species": "Pansage",
@@ -13277,7 +13277,7 @@
       "format_flag": 1,
       "battle_format": "Single",
       "default_ivs": 140,
-      "ai_flags": 7,
+      "ai_flags": 135,
       "pokemon": [
         {
           "species": "Pansear",
@@ -13313,7 +13313,7 @@
       "format_flag": 1,
       "battle_format": "Single",
       "default_ivs": 140,
-      "ai_flags": 7,
+      "ai_flags": 135,
       "pokemon": [
         {
           "species": "Panpour",
@@ -13349,7 +13349,7 @@
       "format_flag": 1,
       "battle_format": "Single",
       "default_ivs": 140,
-      "ai_flags": 7,
+      "ai_flags": 135,
       "pokemon": [
         {
           "species": "Pansage",
@@ -13476,7 +13476,7 @@
       "format_flag": 1,
       "battle_format": "Single",
       "default_ivs": 140,
-      "ai_flags": 7,
+      "ai_flags": 135,
       "pokemon": [
         {
           "species": "Bewear",
@@ -13585,7 +13585,7 @@
       "format_flag": 3,
       "battle_format": "Single",
       "default_ivs": 175,
-      "ai_flags": 7,
+      "ai_flags": 135,
       "pokemon": [
         {
           "species": "Salazzle",
@@ -13621,7 +13621,7 @@
       "format_flag": 3,
       "battle_format": "Single",
       "default_ivs": 175,
-      "ai_flags": 7,
+      "ai_flags": 135,
       "pokemon": [
         {
           "species": "Golbat",
@@ -13658,7 +13658,7 @@
       "format_flag": 3,
       "battle_format": "Single",
       "default_ivs": 175,
-      "ai_flags": 7,
+      "ai_flags": 135,
       "pokemon": [
         {
           "species": "Seviper",
@@ -13694,7 +13694,7 @@
       "format_flag": 3,
       "battle_format": "Single",
       "default_ivs": 175,
-      "ai_flags": 7,
+      "ai_flags": 135,
       "pokemon": [
         {
           "species": "Pangoro",
@@ -18644,7 +18644,7 @@
       "format_flag": 3,
       "battle_format": "Single",
       "default_ivs": 210,
-      "ai_flags": 7,
+      "ai_flags": 135,
       "pokemon": [
         {
           "species": "Arcanine",
@@ -18691,7 +18691,7 @@
       "format_flag": 3,
       "battle_format": "Single",
       "default_ivs": 210,
-      "ai_flags": 7,
+      "ai_flags": 135,
       "pokemon": [
         {
           "species": "Basculgion",
@@ -18738,7 +18738,7 @@
       "format_flag": 3,
       "battle_format": "Single",
       "default_ivs": 210,
-      "ai_flags": 7,
+      "ai_flags": 135,
       "pokemon": [
         {
           "species": "Lilligant",
@@ -19382,7 +19382,7 @@
       "format_flag": 1,
       "battle_format": "Single",
       "default_ivs": 140,
-      "ai_flags": 7,
+      "ai_flags": 135,
       "pokemon": [
         {
           "species": "Pelipper",
@@ -19418,7 +19418,7 @@
       "format_flag": 1,
       "battle_format": "Single",
       "default_ivs": 140,
-      "ai_flags": 7,
+      "ai_flags": 135,
       "pokemon": [
         {
           "species": "Golbat",
@@ -19598,7 +19598,7 @@
       "format_flag": 3,
       "battle_format": "Single",
       "default_ivs": 210,
-      "ai_flags": 7,
+      "ai_flags": 135,
       "pokemon": [
         {
           "species": "Vibrava",
@@ -19634,7 +19634,7 @@
       "format_flag": 3,
       "battle_format": "Single",
       "default_ivs": 210,
-      "ai_flags": 7,
+      "ai_flags": 135,
       "pokemon": [
         {
           "species": "Grumpig",
@@ -19671,7 +19671,7 @@
       "format_flag": 3,
       "battle_format": "Single",
       "default_ivs": 175,
-      "ai_flags": 7,
+      "ai_flags": 135,
       "pokemon": [
         {
           "species": "Garganacl",
@@ -19707,7 +19707,7 @@
       "format_flag": 3,
       "battle_format": "Single",
       "default_ivs": 175,
-      "ai_flags": 7,
+      "ai_flags": 135,
       "pokemon": [
         {
           "species": "Sudowoodo",
@@ -23239,7 +23239,7 @@
       "format_flag": 3,
       "battle_format": "Single",
       "default_ivs": 210,
-      "ai_flags": 7,
+      "ai_flags": 135,
       "pokemon": [
         {
           "species": "Klinklang",
@@ -23287,7 +23287,7 @@
       "format_flag": 3,
       "battle_format": "Single",
       "default_ivs": 210,
-      "ai_flags": 7,
+      "ai_flags": 135,
       "pokemon": [
         {
           "species": "Salazzle",
@@ -23839,7 +23839,7 @@
       "format_flag": 3,
       "battle_format": "Single",
       "default_ivs": 210,
-      "ai_flags": 7,
+      "ai_flags": 135,
       "pokemon": [
         {
           "species": "Tyrantrum",
@@ -23887,7 +23887,7 @@
       "format_flag": 3,
       "battle_format": "Single",
       "default_ivs": 210,
-      "ai_flags": 7,
+      "ai_flags": 135,
       "pokemon": [
         {
           "species": "Armaldo",
@@ -24445,7 +24445,7 @@
       "format_flag": 3,
       "battle_format": "Single",
       "default_ivs": 175,
-      "ai_flags": 7,
+      "ai_flags": 135,
       "pokemon": [
         {
           "species": "Stoutland",
@@ -25033,7 +25033,7 @@
       "format_flag": 3,
       "battle_format": "Single",
       "default_ivs": 210,
-      "ai_flags": 7,
+      "ai_flags": 135,
       "pokemon": [
         {
           "species": "Ludicolo",
@@ -25081,7 +25081,7 @@
       "format_flag": 3,
       "battle_format": "Single",
       "default_ivs": 210,
-      "ai_flags": 7,
+      "ai_flags": 135,
       "pokemon": [
         {
           "species": "Crobat",
@@ -26986,7 +26986,7 @@
       "format_flag": 3,
       "battle_format": "Rotation",
       "default_ivs": 210,
-      "ai_flags": 7,
+      "ai_flags": 135,
       "pokemon": [
         {
           "species": "Zoroark",
@@ -27609,7 +27609,7 @@
       "format_flag": 3,
       "battle_format": "Single",
       "default_ivs": 175,
-      "ai_flags": 7,
+      "ai_flags": 135,
       "pokemon": [
         {
           "species": "Unfezant",
@@ -27645,7 +27645,7 @@
       "format_flag": 3,
       "battle_format": "Single",
       "default_ivs": 175,
-      "ai_flags": 7,
+      "ai_flags": 135,
       "pokemon": [
         {
           "species": "Unfezant",
@@ -27681,7 +27681,7 @@
       "format_flag": 3,
       "battle_format": "Single",
       "default_ivs": 175,
-      "ai_flags": 7,
+      "ai_flags": 135,
       "pokemon": [
         {
           "species": "Unfezant",
@@ -27717,7 +27717,7 @@
       "format_flag": 3,
       "battle_format": "Single",
       "default_ivs": 175,
-      "ai_flags": 7,
+      "ai_flags": 135,
       "pokemon": [
         {
           "species": "Skuntank",
@@ -28532,7 +28532,7 @@
       "format_flag": 3,
       "battle_format": "Single",
       "default_ivs": 175,
-      "ai_flags": 7,
+      "ai_flags": 135,
       "pokemon": [
         {
           "species": "Jumpluff",
@@ -28568,7 +28568,7 @@
       "format_flag": 3,
       "battle_format": "Single",
       "default_ivs": 175,
-      "ai_flags": 7,
+      "ai_flags": 135,
       "pokemon": [
         {
           "species": "Bellossom",
@@ -30065,7 +30065,7 @@
       "format_flag": 3,
       "battle_format": "Single",
       "default_ivs": 210,
-      "ai_flags": 7,
+      "ai_flags": 135,
       "pokemon": [
         {
           "species": "Druddigon",
@@ -30101,7 +30101,7 @@
       "format_flag": 3,
       "battle_format": "Single",
       "default_ivs": 210,
-      "ai_flags": 7,
+      "ai_flags": 135,
       "pokemon": [
         {
           "species": "Grumpig",
@@ -30138,7 +30138,7 @@
       "format_flag": 1,
       "battle_format": "Single",
       "default_ivs": 140,
-      "ai_flags": 7,
+      "ai_flags": 135,
       "pokemon": [
         {
           "species": "Golbat",
@@ -30171,7 +30171,7 @@
       "format_flag": 1,
       "battle_format": "Single",
       "default_ivs": 140,
-      "ai_flags": 7,
+      "ai_flags": 135,
       "pokemon": [
         {
           "species": "Armarouge",
@@ -30207,7 +30207,7 @@
       "format_flag": 3,
       "battle_format": "Single",
       "default_ivs": 175,
-      "ai_flags": 7,
+      "ai_flags": 135,
       "pokemon": [
         {
           "species": "Chansey",
@@ -30244,7 +30244,7 @@
       "format_flag": 3,
       "battle_format": "Single",
       "default_ivs": 175,
-      "ai_flags": 7,
+      "ai_flags": 135,
       "pokemon": [
         {
           "species": "Forretress",
@@ -30280,7 +30280,7 @@
       "format_flag": 3,
       "battle_format": "Single",
       "default_ivs": 175,
-      "ai_flags": 7,
+      "ai_flags": 135,
       "pokemon": [
         {
           "species": "Dustox",
@@ -30327,7 +30327,7 @@
       "format_flag": 3,
       "battle_format": "Single",
       "default_ivs": 175,
-      "ai_flags": 7,
+      "ai_flags": 135,
       "pokemon": [
         {
           "species": "Nidoqueen",
@@ -30363,7 +30363,7 @@
       "format_flag": 3,
       "battle_format": "Single",
       "default_ivs": 175,
-      "ai_flags": 7,
+      "ai_flags": 135,
       "pokemon": [
         {
           "species": "Unfezant",
@@ -30399,7 +30399,7 @@
       "format_flag": 3,
       "battle_format": "Single",
       "default_ivs": 175,
-      "ai_flags": 7,
+      "ai_flags": 135,
       "pokemon": [
         {
           "species": "Unfezant",
@@ -30435,7 +30435,7 @@
       "format_flag": 3,
       "battle_format": "Single",
       "default_ivs": 175,
-      "ai_flags": 7,
+      "ai_flags": 135,
       "pokemon": [
         {
           "species": "Unfezant",
@@ -30471,7 +30471,7 @@
       "format_flag": 3,
       "battle_format": "Single",
       "default_ivs": 175,
-      "ai_flags": 7,
+      "ai_flags": 135,
       "pokemon": [
         {
           "species": "Galvantula",
@@ -30507,7 +30507,7 @@
       "format_flag": 3,
       "battle_format": "Single",
       "default_ivs": 175,
-      "ai_flags": 7,
+      "ai_flags": 135,
       "pokemon": [
         {
           "species": "Crobat",
@@ -30544,7 +30544,7 @@
       "format_flag": 3,
       "battle_format": "Single",
       "default_ivs": 175,
-      "ai_flags": 7,
+      "ai_flags": 135,
       "pokemon": [
         {
           "species": "Nidoqueen",
@@ -30834,7 +30834,7 @@
       "format_flag": 3,
       "battle_format": "Single",
       "default_ivs": 175,
-      "ai_flags": 7,
+      "ai_flags": 135,
       "pokemon": [
         {
           "species": "Tropius",
@@ -30907,7 +30907,7 @@
       "format_flag": 3,
       "battle_format": "Single",
       "default_ivs": 175,
-      "ai_flags": 7,
+      "ai_flags": 135,
       "pokemon": [
         {
           "species": "Bronzong",
@@ -31814,7 +31814,7 @@
       "format_flag": 3,
       "battle_format": "Single",
       "default_ivs": 175,
-      "ai_flags": 7,
+      "ai_flags": 135,
       "pokemon": [
         {
           "species": "Scrafty",
@@ -31861,7 +31861,7 @@
       "format_flag": 3,
       "battle_format": "Single",
       "default_ivs": 175,
-      "ai_flags": 7,
+      "ai_flags": 135,
       "pokemon": [
         {
           "species": "Grafaiai",
@@ -32249,7 +32249,7 @@
       "format_flag": 3,
       "battle_format": "Single",
       "default_ivs": 210,
-      "ai_flags": 7,
+      "ai_flags": 135,
       "pokemon": [
         {
           "species": "Ariados",
@@ -32299,7 +32299,7 @@
       "format_flag": 3,
       "battle_format": "Single",
       "default_ivs": 210,
-      "ai_flags": 7,
+      "ai_flags": 135,
       "pokemon": [
         {
           "species": "Muk",
@@ -32347,7 +32347,7 @@
       "format_flag": 3,
       "battle_format": "Single",
       "default_ivs": 210,
-      "ai_flags": 7,
+      "ai_flags": 135,
       "pokemon": [
         {
           "species": "Porygon-Z",
@@ -32395,7 +32395,7 @@
       "format_flag": 3,
       "battle_format": "Single",
       "default_ivs": 210,
-      "ai_flags": 7,
+      "ai_flags": 135,
       "pokemon": [
         {
           "species": "Ninetales",
@@ -38664,7 +38664,7 @@
       "format_flag": 3,
       "battle_format": "Single",
       "default_ivs": 210,
-      "ai_flags": 7,
+      "ai_flags": 135,
       "pokemon": [
         {
           "species": "Meganium",
@@ -38711,7 +38711,7 @@
       "format_flag": 3,
       "battle_format": "Single",
       "default_ivs": 210,
-      "ai_flags": 7,
+      "ai_flags": 135,
       "pokemon": [
         {
           "species": "Krookodile",
@@ -38747,7 +38747,7 @@
       "format_flag": 3,
       "battle_format": "Single",
       "default_ivs": 210,
-      "ai_flags": 7,
+      "ai_flags": 135,
       "pokemon": [
         {
           "species": "Arbok",
@@ -38783,7 +38783,7 @@
       "format_flag": 3,
       "battle_format": "Single",
       "default_ivs": 210,
-      "ai_flags": 7,
+      "ai_flags": 135,
       "pokemon": [
         {
           "species": "Kingambit",
@@ -38820,7 +38820,7 @@
       "format_flag": 3,
       "battle_format": "Single",
       "default_ivs": 210,
-      "ai_flags": 7,
+      "ai_flags": 135,
       "pokemon": [
         {
           "species": "Persian",
@@ -38969,7 +38969,7 @@
       "format_flag": 3,
       "battle_format": "Single",
       "default_ivs": 210,
-      "ai_flags": 7,
+      "ai_flags": 135,
       "pokemon": [
         {
           "species": "Lumineon",
@@ -39016,7 +39016,7 @@
       "format_flag": 3,
       "battle_format": "Single",
       "default_ivs": 210,
-      "ai_flags": 7,
+      "ai_flags": 135,
       "pokemon": [
         {
           "species": "Pelipper",
@@ -41398,7 +41398,7 @@
       "format_flag": 3,
       "battle_format": "Single",
       "default_ivs": 210,
-      "ai_flags": 7,
+      "ai_flags": 135,
       "pokemon": [
         {
           "species": "Talonflame",
@@ -41434,7 +41434,7 @@
       "format_flag": 3,
       "battle_format": "Single",
       "default_ivs": 210,
-      "ai_flags": 7,
+      "ai_flags": 135,
       "pokemon": [
         {
           "species": "Mightyena",
@@ -41481,7 +41481,7 @@
       "format_flag": 3,
       "battle_format": "Single",
       "default_ivs": 210,
-      "ai_flags": 7,
+      "ai_flags": 135,
       "pokemon": [
         {
           "species": "Gourgeist",
@@ -43885,7 +43885,7 @@
       "format_flag": 3,
       "battle_format": "Single",
       "default_ivs": 210,
-      "ai_flags": 7,
+      "ai_flags": 135,
       "pokemon": [
         {
           "species": "Liepard",
@@ -43933,7 +43933,7 @@
       "format_flag": 3,
       "battle_format": "Single",
       "default_ivs": 210,
-      "ai_flags": 7,
+      "ai_flags": 135,
       "pokemon": [
         {
           "species": "Toxicroak",
@@ -43969,7 +43969,7 @@
       "format_flag": 3,
       "battle_format": "Single",
       "default_ivs": 210,
-      "ai_flags": 7,
+      "ai_flags": 135,
       "pokemon": [
         {
           "species": "Houndoom",
@@ -44016,7 +44016,7 @@
       "format_flag": 3,
       "battle_format": "Single",
       "default_ivs": 210,
-      "ai_flags": 7,
+      "ai_flags": 135,
       "pokemon": [
         {
           "species": "Sharpedo",
@@ -44053,7 +44053,7 @@
       "format_flag": 3,
       "battle_format": "Single",
       "default_ivs": 210,
-      "ai_flags": 7,
+      "ai_flags": 135,
       "pokemon": [
         {
           "species": "Banette",
@@ -44100,7 +44100,7 @@
       "format_flag": 3,
       "battle_format": "Single",
       "default_ivs": 210,
-      "ai_flags": 7,
+      "ai_flags": 135,
       "pokemon": [
         {
           "species": "Salazzle",
@@ -44136,7 +44136,7 @@
       "format_flag": 3,
       "battle_format": "Single",
       "default_ivs": 210,
-      "ai_flags": 7,
+      "ai_flags": 135,
       "pokemon": [
         {
           "species": "Meganium",

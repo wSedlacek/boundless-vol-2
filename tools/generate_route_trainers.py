@@ -442,6 +442,7 @@ def main() -> None:
                 mon_entry['item'] = item_name
             out_mons.append(mon_entry)
 
+        orig_ai = struct.unpack_from('<I', hdr, 12)[0] if len(hdr) >= 16 else 0
         route_trainers.append({
             'id': tid,
             'name': f'{cls_name} {tr_name}'.strip(),
@@ -451,7 +452,7 @@ def main() -> None:
             'format_flag': 3 if use_items else 1,
             'battle_format': bfmt,
             'default_ivs': default_ivs,
-            'ai_flags': 0x87 if bfmt == 1 else 0x07,
+            'ai_flags': 0x87 if (bfmt in (1, 2) or (orig_ai & 0x80)) else 0x07,
             'pokemon': out_mons,
         })
 

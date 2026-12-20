@@ -800,9 +800,9 @@ def encode_trainer(orig_tr_hdr: bytes, spec: dict, lut: BB2Lookup, n016: ndspy.n
         iid = lut.item_id(bag_items[i]) if i < len(bag_items) else 0
         struct.pack_into('<H', hdr, 4 + i * 2, iid)
 
-    # AI flags: default 7 (Basic + CheckBadMove + Expert); preserve base BB2's higher boss AI bits (0x08 SetupFirstTurn, 0x100 CheckHP)
+    # AI flags: default 7 (Basic + CheckBadMove + Expert); preserve base BB2's higher/multi-battle AI bits (0x08 SetupFirstTurn, 0x80 Double/Multi, 0x100 CheckHP)
     orig_ai = struct.unpack_from('<I', hdr, 12)[0] if len(hdr) >= 16 else 0
-    base_hi = orig_ai & 0x0108
+    base_hi = orig_ai & 0x0188
     default_ai = (0x87 if hdr[2] in (1, 2) else 0x07) | base_hi
     ai_flags = int(spec.get('ai_flags', default_ai)) | base_hi
     if hdr[2] in (1, 2):

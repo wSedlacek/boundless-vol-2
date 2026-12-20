@@ -529,6 +529,73 @@ int main(void) {
             result = subprocess.run([str(binary)], check=True, capture_output=True, text=True)
             self.assertIn('PASS: Boundless AI policy contracts', result.stdout)
 
+    def test_op81_unflagged_ally_attack_guard(self):
+        source = (ROOT / 'src/battle_ai.c').read_text()
+        enums = source[source.index('// --- Types'):source.index('static uint32_t g_IllusionDisguiseIdx')]
+        is_opp = source[source.index('static int is_opponent_targeting_move('):source.index('\n}', source.index('static int is_opponent_targeting_move(')) + 2]
+        op81_start = source.index('uint32_t Hook_AI_Op81_IfTargetIsAlly(')
+        op81 = source[op81_start:source.index('\n}', op81_start) + 2]
+        program = r'''
+#include <assert.h>
+#include <stdint.h>
+#include <string.h>
+#include "battle_ai_policy.h"
+static int jumped;
+#define B2_VM_Read32(vm) 0x10u
+#define B2_PML_MoveGetParam(m,p) ((p)==27 ? ((m)==270u ? 2u : 0u) : 0u)
+#define B2_GetSideConditionCount(sf,s,e) 0u
+#define hazardous_side(sf,a,e,b) 0
+#define B2_PML_MoveIsDamaging(m) 1u
+#define B2_PML_MoveGetType(m) 10u
+#define B2_GetBattleMonStat(m,s) 0
+#define converted_type(t,a) (t)
+#define B2_BattleField_GetWeather() 0u
+#define is_powder_move(m) 0
+#define B2_DoesMonHaveType(m,t) 0u
+#define B2_GetBattleMonHeldItem(m) 0u
+#define bai_gravity() 0
+#define attack_unavailable(a,d,m) 0
+#define status_wasted(a,d,m,aa,da) 0
+#define has_mold_breaker(m) 0
+#define B2_CheckCondition(m,c) 0u
+#define ai_is_sound_or_bulletproof_blocked(m,a) 0
+#define strategy_score(sf,a,d,m,i) 0
+#define B2_AIConditionalJump(vm,op,l,r,off) (jumped = ((op)==2 && (l)==(r)))
+''' + enums + '\n' + is_opp + '\n' + op81 + r'''
+static int32_t run_case(uint32_t ai_flags, uint8_t script_idx, uint8_t atk_pos, uint8_t def_pos, uint16_t move_id) {
+    _Alignas(8) uint8_t ai[0xD0];
+    memset(ai, 0, sizeof(ai));
+    ai[1] = 2; /* slot 2 */
+    *(uint16_t*)(ai + 2) = move_id;
+    *(int32_t*)(ai + 4 + 2 * 4) = 100;
+    *(int32_t*)(ai + 0x14 + 2 * 4) = 100;
+    *(uint32_t*)(ai + 0x40) = ai_flags;
+    ai[0x45] = script_idx;
+    ai[0x94] = atk_pos;
+    ai[0x95] = def_pos;
+    jumped = -1;
+    Hook_AI_Op81_IfTargetIsAlly(0, ai);
+    return *(int32_t*)(ai + 4 + 2 * 4);
+}
+int main(void) {
+    /* Unflagged trainer (0x07) evaluating ally with Aqua Jet (453): penalized below 100 so OV170 rejects ally. */
+    assert(run_case(0x07u, 0, 2, 0, 453u) == 80 && jumped == 1);
+    /* Ally-only move (Helping Hand 270, target=2) is left untouched. */
+    assert(run_case(0x07u, 0, 2, 0, 270u) == 100 && jumped == 1);
+    /* Properly flagged multi/double trainer (0x87) delegates ally scoring to native script 7 (a/1/6/9[7]). */
+    assert(run_case(0x87u, 0, 2, 0, 453u) == 100 && jumped == 1);
+    /* Non-Basic script does not double-penalize. */
+    assert(run_case(0x07u, 1, 2, 0, 453u) == 100 && jumped == 1);
+    return 0;
+}
+'''
+        with tempfile.TemporaryDirectory() as directory:
+            binary = Path(directory) / 'op81_ally'
+            subprocess.run(['clang', '-std=c11', '-Isrc', 'src/battle_ai_policy.c',
+                            '-x', 'c', '-', '-o', str(binary)], cwd=ROOT,
+                           input=program, text=True, check=True)
+            subprocess.run([str(binary)], check=True)
+
 
 if __name__ == '__main__':
     unittest.main()
