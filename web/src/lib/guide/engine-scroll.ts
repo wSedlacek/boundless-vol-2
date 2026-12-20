@@ -1,5 +1,5 @@
 import { Effect } from 'effect';
-import { scrollBehavior } from '../guide-motion';
+import { resolveAnchorScrollBehavior, scrollBehavior } from '../guide-motion';
 import { optional } from '../tasks';
 import { isElement, isHtmlElement } from '../dom-guards';
 import { isSpritePackReady, replaceUiEmojis, replaceUiEmojisInNode } from '../assets';
@@ -63,6 +63,35 @@ import {
   initTypeChart,
   viewForAnchor,
 } from './engine-renderers';
+
+function _isSafariBrowser(): boolean {
+  return document.documentElement.dataset['safari'] === '1';
+}
+
+function _getGuideChapters(): HTMLElement[] {
+  return [...document.querySelectorAll<HTMLElement>('#view-guide > section.chapter')];
+}
+
+function _getTargetGuideChapterIndex(chapters: readonly HTMLElement[], target: 'top' | 'end' | Element): number | null {
+  if (target === 'top') {
+    return 0;
+  }
+  if (target === 'end' || target.id === 'guide-end') {
+    return chapters.length;
+  }
+  const chapterEl = target.closest<HTMLElement>('#view-guide > section.chapter');
+  if (chapterEl) {
+    const idx = chapters.indexOf(chapterEl);
+    if (idx >= 0) {
+      return idx + 1;
+    }
+  }
+  const guide = document.getElementById('view-guide');
+  if (guide && (target === guide || guide.contains(target))) {
+    return 0;
+  }
+  return null;
+}
 
 export function createScrollController(ctx: GuideEngineContext): ScrollController {
   const state = ctx.scrollState;
@@ -138,6 +167,9 @@ export function createScrollController(ctx: GuideEngineContext): ScrollControlle
 
   function _pinActiveAnchor(): boolean {
     const aa = state.activeAnchor;
+    if (state.isAnchorScrolling) {
+      return false;
+    }
     if (!aa || aa.token !== state.anchorJumpToken || performance.now() > aa.until) {
       state.activeAnchor = null;
       return false;
@@ -1334,17 +1366,17 @@ export function createScrollController(ctx: GuideEngineContext): ScrollControlle
     ctx.virtualizer.scheduleFlushVisibleLazy();
   }
 
-  function selectGuidePage(id: string, target?: Element | null, opts?: ScrollAnchorOpts): void {
+  function selectGuidePage(id: string, target?: Element | null, opts?: ScrollAnchorOpts): boolean {
     if (!state.guidePages) {
-      return;
+      return false;
     }
     const next = state.guidePages.resolve(id, target ?? null);
     if (next < 0) {
-      return;
+      return false;
     }
     if (next === state.guidePages.index) {
       ensureActiveGuidePageHydrated(document.querySelector<HTMLElement>('#view-guide > .chapter[data-page-active]'));
-      return;
+      return false;
     }
     _pageNavToken++;
     const outgoing = document.querySelector('#view-guide > .chapter[data-page-active]');
@@ -1375,6 +1407,7 @@ export function createScrollController(ctx: GuideEngineContext): ScrollControlle
     const top = target?.getClientRects().length ? _computeAnchorY(target, opts) : 0;
     window.scrollTo({ top, behavior: 'instant' });
     ctx.win._refreshJourneyBar?.(true, true);
+    return true;
   }
   const JUMP_CARD_SELECTOR = [
     '.boss-spread',
@@ -1468,25 +1501,137 @@ export function createScrollController(ctx: GuideEngineContext): ScrollControlle
     });
   }
 
-  function scheduleJumpHighlight(targetEl: Element, flashCls: string, behavior: ScrollBehavior, dist: number): void {
+  function _getCurrentGuideChapterIndex(chapters: readonly HTMLElement[]): number {
+    const sy = window.scrollY || window.pageYOffset || 0;
+    if (sy <= 2) {
+      return 0;
+    }
+    const maxScrollY = Math.max(
+      0,
+      (document.documentElement.scrollHeight || document.body.scrollHeight || 0) - (window.innerHeight || 900),
+    );
+    if (maxScrollY > 0 && sy >= maxScrollY - 6) {
+      return chapters.length;
+    }
+    const headerHeight = state.lastTopbarH > 0 ? state.lastTopbarH : getTopbarHeight();
+    const hdrOff = getStickyHeaderOffset();
+    const cutoff = hdrOff + Math.max(24, Math.round(hdrOff - headerHeight + 18));
+    let curIdx = 0;
+    for (let i = 0; i < chapters.length; i++) {
+      const ch = chapters[i];
+      if (!ch) {
+        continue;
+      }
+      const rect = ch.getBoundingClientRect();
+      if (rect.height === 0) {
+        continue;
+      }
+      if (rect.top <= cutoff) {
+        curIdx = i + 1;
+      } else {
+        break;
+      }
+    }
+    return curIdx;
+  }
+
+  function _resolveScrollBehavior(
+    requestedBehavior: ScrollBehavior | undefined,
+    curView: string,
+    originChapterIndex: number | null | undefined,
+    target: 'top' | 'end' | Element | null,
+  ): ScrollBehavior {
+    const isSafari = _isSafariBrowser();
+    if (isSafari || curView !== 'guide' || target === null) {
+      return resolveAnchorScrollBehavior({
+        requestedBehavior,
+        reducedMotion: scrollBehavior() === 'instant',
+        isSafari,
+        currentChapterIndex: null,
+        targetChapterIndex: null,
+      });
+    }
+    const chapters = _getGuideChapters();
+    const currentChapterIndex =
+      originChapterIndex !== undefined ? originChapterIndex : _getCurrentGuideChapterIndex(chapters);
+    const targetChapterIndex = _getTargetGuideChapterIndex(chapters, target);
+    return resolveAnchorScrollBehavior({
+      requestedBehavior,
+      reducedMotion: scrollBehavior() === 'instant',
+      isSafari: false,
+      currentChapterIndex,
+      targetChapterIndex,
+    });
+  }
+
+  function _onSmoothScrollSettled(token: number, onDone: () => void, dist: number): void {
+    let done = false;
+    let idleTimer = 0;
+    let maxTimer = 0;
+    const cleanup = () => {
+      window.removeEventListener('scrollend', finish);
+      window.removeEventListener('scroll', onScroll);
+      window.clearTimeout(idleTimer);
+      window.clearTimeout(maxTimer);
+    };
+    const finish = () => {
+      if (done) {
+        return;
+      }
+      done = true;
+      cleanup();
+      if (token !== state.anchorJumpToken) {
+        return;
+      }
+      onDone();
+    };
+    const armIdle = (delayMs: number) => {
+      window.clearTimeout(idleTimer);
+      idleTimer = window.setTimeout(finish, delayMs);
+    };
+    const onScroll = () => {
+      if (token !== state.anchorJumpToken) {
+        done = true;
+        cleanup();
+        return;
+      }
+      armIdle(180);
+    };
+    if (dist < 1) {
+      requestAnimationFrame(() => {
+        if (token === state.anchorJumpToken) {
+          finish();
+        }
+      });
+      return;
+    }
+    if ('onscrollend' in window) {
+      window.addEventListener('scrollend', finish, { once: true });
+    }
+    window.addEventListener('scroll', onScroll, { passive: true });
+    // Settle promptly when clamped (no scroll events), but let long smooth scrolls finish.
+    armIdle(280);
+    maxTimer = window.setTimeout(finish, 4000);
+  }
+
+  function scheduleJumpHighlight(
+    targetEl: Element,
+    flashCls: string,
+    behavior: ScrollBehavior,
+    dist: number,
+    token: number,
+  ): void {
     if (behavior !== 'smooth' || dist < 24) {
       triggerJumpHighlightNow(targetEl, flashCls);
       return;
     }
-    let fired = false;
-    const fire = () => {
-      if (fired) {
-        return;
-      }
-      fired = true;
-      window.removeEventListener('scrollend', onScrollEnd);
-      window.clearTimeout(fallbackTimer);
-      triggerJumpHighlightNow(targetEl, flashCls);
-    };
-    const onScrollEnd = () => fire();
-    window.addEventListener('scrollend', onScrollEnd, { once: true });
-    const fallbackMs = Math.min(460, Math.max(160, Math.round(dist * 0.35)));
-    const fallbackTimer = window.setTimeout(fire, fallbackMs);
+    _onSmoothScrollSettled(
+      token,
+      () => {
+        triggerJumpHighlightNow(targetEl, flashCls);
+      },
+      dist,
+    );
   }
 
   function scrollToAnchor(targetOrId: string | Element | null | undefined, opts?: ScrollAnchorOpts): boolean {
@@ -1496,6 +1641,13 @@ export function createScrollController(ctx: GuideEngineContext): ScrollControlle
     }
     const id = typeof targetOrId === 'string' ? targetOrId.replace(/^#/, '') : targetOrId?.id ? targetOrId.id : '';
     const curView = document.documentElement.dataset['view'] || 'guide';
+    const originChapterIndex =
+      o.originChapterIndex !== undefined
+        ? o.originChapterIndex
+        : curView === 'guide' && !_isSafariBrowser()
+          ? _getCurrentGuideChapterIndex(_getGuideChapters())
+          : null;
+    const nextOpts: ScrollAnchorOpts = o.originChapterIndex !== undefined ? o : { ...o, originChapterIndex };
     const targetView = typeof viewForAnchor === 'function' ? viewForAnchor(id) : id === 'vol2-dex' ? 'dex' : 'guide';
     if (targetView === 'dex') {
       ctx.journey.setGuideView('dex');
@@ -1510,7 +1662,10 @@ export function createScrollController(ctx: GuideEngineContext): ScrollControlle
         return true;
       }
       if (id === targetRefPage) {
-        window.scrollTo({ top: 0, behavior: o.behavior === 'instant' ? 'instant' : 'smooth' });
+        window.scrollTo({
+          top: 0,
+          behavior: o.behavior === 'instant' || scrollBehavior() === 'instant' ? 'instant' : o.behavior || 'smooth',
+        });
         return true;
       }
       ctx.modalShell.ensureTargetVisibleInRef(id);
@@ -1535,7 +1690,10 @@ export function createScrollController(ctx: GuideEngineContext): ScrollControlle
         ctx.journey.setGuideView('profile', targetTool);
         return true;
       }
-      window.scrollTo({ top: 0, behavior: o.behavior === 'instant' ? 'instant' : 'smooth' });
+      window.scrollTo({
+        top: 0,
+        behavior: o.behavior === 'instant' || scrollBehavior() === 'instant' ? 'instant' : o.behavior || 'smooth',
+      });
       return true;
     }
     if (targetView !== curView) {
@@ -1543,22 +1701,24 @@ export function createScrollController(ctx: GuideEngineContext): ScrollControlle
       ctx.journey.setGuideView(targetView, topTarget);
       return true;
     }
+    let topEndPageSwitched = false;
     if (curView === 'guide' && (id === 'top' || id === 'view-guide' || id === 'guide-end')) {
-      selectGuidePage(id);
+      topEndPageSwitched = selectGuidePage(id);
     }
     if (id === 'view-guide' || id === 'view-ref' || id === 'vol-ref' || id === 'top') {
-      state.anchorJumpToken++;
-      state.isAnchorScrolling = false;
+      const token = ++state.anchorJumpToken;
       state.scrollDir = 0;
       const curTopY = window.scrollY || window.pageYOffset || 0;
-      const topBeh =
-        o.behavior === 'instant' || curTopY > window.innerHeight * 2.5 ? 'instant' : o.behavior || 'smooth';
+      const topBeh = topEndPageSwitched
+        ? 'instant'
+        : _resolveScrollBehavior(o.behavior, curView, originChapterIndex, curView === 'guide' ? 'top' : null);
+      state.isAnchorScrolling = topBeh === 'smooth' && curTopY >= 1;
       window.scrollTo({ top: 0, behavior: topBeh });
       if (topBeh === 'instant') {
         document.documentElement.scrollTop = 0;
         document.body.scrollTop = 0;
       }
-      state.lastScrollY = 0;
+      state.lastScrollY = topBeh === 'instant' ? 0 : curTopY;
       state.lastScrollTs = performance.now();
       if (o.updateHash && id) {
         try {
@@ -1571,7 +1731,19 @@ export function createScrollController(ctx: GuideEngineContext): ScrollControlle
           // History writes can fail in restricted contexts.
         }
       }
-      if (ctx.win._refreshJourneyBar) {
+      if (topBeh === 'smooth' && curTopY >= 1) {
+        _onSmoothScrollSettled(
+          token,
+          () => {
+            state.isAnchorScrolling = false;
+            state.lastScrollY = window.scrollY || window.pageYOffset || 0;
+            state.lastScrollTs = performance.now();
+            ctx.virtualizer.flushVisibleLazy();
+            ctx.win._refreshJourneyBar?.();
+          },
+          curTopY,
+        );
+      } else if (ctx.win._refreshJourneyBar) {
         ctx.win._refreshJourneyBar(topBeh === 'instant');
       }
       return true;
@@ -1588,7 +1760,7 @@ export function createScrollController(ctx: GuideEngineContext): ScrollControlle
           hydrateSection(ch13, { skipAnchor: true, force: true })
             .then(() => {
               if (token === state.anchorJumpToken) {
-                scrollToAnchor('guide-end', o);
+                scrollToAnchor('guide-end', nextOpts);
               }
             })
             .catch(() => {
@@ -1607,13 +1779,17 @@ export function createScrollController(ctx: GuideEngineContext): ScrollControlle
       const vh = window.innerHeight || 900;
       const maxY = Math.max(0, (document.documentElement.scrollHeight || document.body.scrollHeight || 0) - vh);
       const curY = window.scrollY || window.pageYOffset || 0;
-      const endBeh = o.behavior === 'instant' || Math.abs(maxY - curY) > vh * 2.5 ? 'instant' : o.behavior || 'smooth';
+      const endDist = Math.abs(maxY - curY);
+      const endBeh = topEndPageSwitched
+        ? 'instant'
+        : _resolveScrollBehavior(o.behavior, curView, originChapterIndex, curView === 'guide' ? 'end' : null);
+      state.isAnchorScrolling = endBeh === 'smooth' && endDist >= 1;
       window.scrollTo({ top: maxY, behavior: endBeh });
       if (endBeh === 'instant') {
         document.documentElement.scrollTop = maxY;
         document.body.scrollTop = maxY;
       }
-      state.lastScrollY = maxY;
+      state.lastScrollY = endBeh === 'instant' ? maxY : curY;
       state.lastScrollTs = performance.now();
       if (o.updateHash) {
         try {
@@ -1624,6 +1800,18 @@ export function createScrollController(ctx: GuideEngineContext): ScrollControlle
       }
       if (isBoot) {
         _finishBootHashReveal();
+      } else if (endBeh === 'smooth' && endDist >= 1) {
+        _onSmoothScrollSettled(
+          token,
+          () => {
+            state.isAnchorScrolling = false;
+            state.lastScrollY = window.scrollY || window.pageYOffset || maxY;
+            state.lastScrollTs = performance.now();
+            ctx.virtualizer.flushVisibleLazy();
+            ctx.win._refreshJourneyBar?.();
+          },
+          endDist,
+        );
       } else {
         requestAnimationFrame(() => {
           ctx.virtualizer.flushVisibleLazy();
@@ -1651,7 +1839,7 @@ export function createScrollController(ctx: GuideEngineContext): ScrollControlle
               releaseChapters();
             }
             if (found && isCurrentNav()) {
-              scrollToAnchor(found, o);
+              scrollToAnchor(found, nextOpts);
             } else if (isBoot && isCurrentNav()) {
               _finishBootHashReveal();
             }
@@ -1688,7 +1876,7 @@ export function createScrollController(ctx: GuideEngineContext): ScrollControlle
         hydrateSection(lazyTarget, hydrateOpts)
           .then(() => {
             if (isCurrentNav()) {
-              scrollToAnchor(lazyTarget, o);
+              scrollToAnchor(lazyTarget, nextOpts);
             }
           })
           .catch(() => {
@@ -1719,7 +1907,7 @@ export function createScrollController(ctx: GuideEngineContext): ScrollControlle
           const current = () => navToken === _pageNavToken && targetEl.isConnected && appState.view === 'guide';
           const resume = () => {
             if (current()) {
-              scrollToAnchor(targetEl, { ...o, openingReady: true });
+              scrollToAnchor(targetEl, { ...nextOpts, openingReady: true });
             }
           };
           void Promise.resolve(ctx.virtualizer.mountVBlock(first, { force: true, skipAnchor: true, current })).then(
@@ -1730,8 +1918,9 @@ export function createScrollController(ctx: GuideEngineContext): ScrollControlle
         }
       }
       // Keep the outgoing page visible until the destination chapter has loaded.
+      let pageSwitched = false;
       if (curView === 'guide' && state.guidePages && !o.landingReady) {
-        selectGuidePage(id, el, o);
+        pageSwitched = selectGuidePage(id, el, nextOpts);
       }
       // Open any enclosing <details> (e.g., route trainers or collapsed sections)
       let p = el.parentElement;
@@ -1761,6 +1950,9 @@ export function createScrollController(ctx: GuideEngineContext): ScrollControlle
         if (!o.landingReady) {
           const targetEl = el;
           const current = () => token === state.anchorJumpToken && targetEl.isConnected && appState.view === 'guide';
+          const landingOpts: ScrollAnchorOpts = pageSwitched
+            ? { ...nextOpts, landingReady: true, behavior: 'instant' }
+            : { ...nextOpts, landingReady: true };
           // A distant warp target is still offscreen while its neighbors load.
           // Keep eviction from removing it before the scroll can commit.
           state.pendingLandingToken = token;
@@ -1770,14 +1962,14 @@ export function createScrollController(ctx: GuideEngineContext): ScrollControlle
                 return;
               }
               if (y !== null && y !== undefined) {
-                scrollToAnchor(targetEl, { ...o, landingReady: true });
+                scrollToAnchor(targetEl, landingOpts);
               } else if (isBoot) {
                 _finishBootHashReveal();
               }
             })
             .catch(() => {
               if (current()) {
-                scrollToAnchor(targetEl, { ...o, landingReady: true });
+                scrollToAnchor(targetEl, landingOpts);
               }
             })
             .finally(() => {
@@ -1802,21 +1994,7 @@ export function createScrollController(ctx: GuideEngineContext): ScrollControlle
     const y0 = _computeAnchorY(anchorEl, o);
     const curStartY = window.scrollY || window.pageYOffset || 0;
     const dist = Math.abs(y0 - curStartY);
-    // Use instant jump for chapter/section jumps or long distances so lazy block hydration mid-flight cannot shift smooth-scroll destination
-    const isChapterJump = Boolean(
-      id &&
-      (id.startsWith('ch-') ||
-        id.startsWith('app-') ||
-        id.startsWith('boss-') ||
-        id === 'unova-backtracking' ||
-        id === 'toc' ||
-        id === 'trainers-school' ||
-        id === 'type-chart-sec'),
-    );
-    const behavior =
-      scrollBehavior() === 'instant' || o.behavior === 'instant' || isChapterJump || dist > window.innerHeight * 1.2
-        ? 'instant'
-        : o.behavior || 'smooth';
+    const behavior = _resolveScrollBehavior(o.behavior, curView, originChapterIndex, anchorEl);
     // A fractional change above a deep link can round to a whole pixel of
     // native scroll adjustment. Let only the guide pin the initial landing.
     const awaitingReveal = isBoot && state.isBootHydrating;
@@ -1871,7 +2049,7 @@ export function createScrollController(ctx: GuideEngineContext): ScrollControlle
     const effectiveFlashCls = !isBoot && o.flash !== false ? o.flashClass || 'guide-jump-hi' : '';
     if (effectiveFlashCls) {
       const highlightEl = resolveJumpHighlightTarget(anchorEl);
-      scheduleJumpHighlight(highlightEl, effectiveFlashCls, behavior, dist);
+      scheduleJumpHighlight(highlightEl, effectiveFlashCls, behavior, dist, token);
     }
     // The permanent input listeners in _cancelAnchorAdjust invalidate this
     // token. Adding wheel/touch listeners for every jump makes WebKit rebuild
@@ -1881,6 +2059,9 @@ export function createScrollController(ctx: GuideEngineContext): ScrollControlle
         return;
       }
       state.isAnchorScrolling = false;
+      if (state.activeAnchor?.token === token) {
+        state.activeAnchor.until = performance.now() + ANCHOR_HOLD_MS;
+      }
       syncHeaderOffsetVar();
       // Correct first (without flushing) so a lazy mount cannot invent a second jump.
       const desiredY = _anchorCorrectionY(anchorEl, o);
@@ -1930,17 +2111,7 @@ export function createScrollController(ctx: GuideEngineContext): ScrollControlle
       });
       setTimeout(verify, 420);
     } else {
-      let settled = false;
-      const onEnd = () => {
-        if (!settled) {
-          settled = true;
-          verify();
-        }
-      };
-      if ('onscrollend' in window) {
-        window.addEventListener('scrollend', onEnd, { once: true });
-      }
-      setTimeout(onEnd, 750);
+      _onSmoothScrollSettled(token, verify, dist);
     }
     return true;
   }
