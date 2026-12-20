@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Workspace discovery helpers connecting bw2-boundless and bw2-3ds.
+"""Unified workspace, ROM, cache, and worktree discovery helpers for bw2-boundless.
 
-Supports both the canonical repository names (`bw2-boundless` / `bw2-3ds`) and
-legacy folder names (`boundless-black2-enhanced` / `pokebw-3ds`), as well as
-linked git worktrees (falling back to the main checkout's caches/ROMs).
+Handles linked git worktrees sharing read-only caches (`build/upstream`,
+`build/cia-tools`, `build/save-collection`, `build/fmv-cache`,
+`build/texcache-cache`, `build/libretro`, and `roms/`) with the main checkout.
 """
 from __future__ import annotations
 
@@ -20,7 +20,6 @@ CLEAN_B2_SIZE = 536870912
 CLEAN_W2_SHA256 = "3e50aec3db401332175a5d2b5fe2a68ac1a05ec63995dba9d1506b1b51837446"
 CLEAN_W2_SIZE = 536870912
 CLEAN_B1_SHA256 = "b9979189d299a0231d01c8885c0d054b706976ffc75427ca59d84e0ce1493034"
-
 
 BB2_PATCH_VERSION = "1.1.0"
 BB2_PATCH_FILENAME = "boundless-black-2-v1.1.0.xdelta"
@@ -68,8 +67,11 @@ def main_repo_root(repo: Path = ROOT) -> Path | None:
     return candidate if candidate != repo.resolve() and candidate.is_dir() else None
 
 
+common_repo_root = main_repo_root
+
+
 def search_roots(repo: Path = ROOT) -> list[Path]:
-    """Return `[repo]` plus the main repo checkout if running in a linked worktree."""
+    """Return `[repo]` plus the main repo checkout when running in a linked worktree."""
     roots = [repo.resolve()]
     main = main_repo_root(repo)
     if main is not None and main not in roots:
@@ -77,43 +79,68 @@ def search_roots(repo: Path = ROOT) -> list[Path]:
     return roots
 
 
-def find_bw2_3ds(explicit: str | Path | None = None) -> Path | None:
-    """Locate the sibling `bw2-3ds` (or legacy `pokebw-3ds`) repository."""
-    candidates: list[Path] = []
-    if explicit:
-        candidates.append(Path(explicit).expanduser())
-    for env_key in ("BW2_3DS_DIR", "POKEBW3DS_DIR"):
-        val = os.environ.get(env_key)
-        if val:
-            candidates.append(Path(val).expanduser())
-    for base in search_roots():
-        for name in ("bw2-3ds", "pokebw-3ds"):
-            candidates.append(base.parent / name)
-    for home_code in (Path.home() / "Code", Path.home() / "code"):
-        for name in ("bw2-3ds", "pokebw-3ds"):
-            candidates.append(home_code / name)
+def resolve_upstream_dir(name: str, repo: Path = ROOT) -> Path:
+    """Resolve `build/upstream/<name>`, falling back to the main checkout in worktrees."""
+    local = repo / "build" / "upstream" / name
+    if local.exists():
+        return local
+    common = common_repo_root(repo)
+    if common is not None:
+        shared = common / "build" / "upstream" / name
+        if shared.exists():
+            return shared
+    return local
 
-    seen: set[Path] = set()
-    for c in candidates:
-        try:
-            resolved = c.resolve()
-        except OSError:
-            continue
-        if resolved in seen:
-            continue
-        seen.add(resolved)
-        if (resolved / "tools" / "build_cia.py").is_file():
-            return resolved
-    return None
+
+def resolve_shared_dir(
+    rel: str | Path,
+    *,
+    require_file: str | None = None,
+    repo: Path = ROOT,
+) -> Path:
+    """Resolve a `build/...` cache directory, falling back to the main checkout."""
+    local = repo / rel
+    if local.is_dir() and (require_file is None or (local / require_file).is_file()):
+        return local
+    common = common_repo_root(repo)
+    if common is not None:
+        shared = common / rel
+        if shared.is_dir() and (require_file is None or (shared / require_file).is_file()):
+            return shared
+    return local
+
+
+def find_bw2_3ds(explicit: str | Path | None = None) -> Path | None:
+    """Return the unified monorepo root (or an explicit override)."""
+    if explicit:
+        p = Path(explicit).expanduser().resolve()
+        if (p / "tools" / "port" / "build_cia.py").is_file() or (p / "tools" / "build_cia.py").is_file():
+            return p
+        return None
+    return ROOT
 
 
 def require_bw2_3ds(explicit: str | Path | None = None) -> Path:
     found = find_bw2_3ds(explicit)
     if found is None:
-        raise FileNotFoundError(
-            "Could not locate bw2-3ds (or pokebw-3ds) repository. "
-            "Pass --bw2-3ds /path/to/bw2-3ds or set BW2_3DS_DIR."
-        )
+        raise FileNotFoundError(f"Invalid 3DS repository override: {explicit!r}")
+    return found
+
+
+def find_bw2_boundless(explicit: str | Path | None = None) -> Path | None:
+    """Return the unified monorepo root (or an explicit override)."""
+    if explicit:
+        p = Path(explicit).expanduser().resolve()
+        if (p / "tools" / "nds" / "build_patch.py").is_file() or (p / "tools" / "build_patch.py").is_file():
+            return p
+        return None
+    return ROOT
+
+
+def require_bw2_boundless(explicit: str | Path | None = None) -> Path:
+    found = find_bw2_boundless(explicit)
+    if found is None:
+        raise FileNotFoundError(f"Invalid Boundless repository override: {explicit!r}")
     return found
 
 
@@ -157,21 +184,19 @@ def find_vanilla_black1(explicit: str | Path | None = None) -> Path | None:
     return _find_vanilla_rom(explicit, "BLACK1_ROM", _B1_FILENAMES)
 
 
-def find_shared_save_collection(explicit_3ds: str | Path | None = None) -> Path | None:
-    """Locate the shared save-collection directory (preferring bw2-3ds's collection)."""
-    for env_key in ("BW2_SAVE_COLLECTION",):
-        val = os.environ.get(env_key)
-        if val:
-            p = Path(val).expanduser()
-            if (p / "catalog.json").is_file():
-                return p.resolve()
+def find_shared_save_collection(explicit: str | Path | None = None) -> Path | None:
+    """Locate the shared save-collection directory (`build/save-collection`)."""
+    if explicit:
+        p = Path(explicit).expanduser()
+        cand = p / "build" / "save-collection" if (p / "build" / "save-collection" / "catalog.json").is_file() else p
+        if (cand / "catalog.json").is_file():
+            return cand.resolve()
 
-    repo_3ds = find_bw2_3ds(explicit_3ds)
-    if repo_3ds is not None:
-        for base in search_roots(repo_3ds):
-            cand = base / "build" / "save-collection"
-            if (cand / "catalog.json").is_file():
-                return cand.resolve()
+    val = os.environ.get("BW2_SAVE_COLLECTION")
+    if val:
+        p = Path(val).expanduser()
+        if (p / "catalog.json").is_file():
+            return p.resolve()
 
     for base in search_roots():
         cand = base / "build" / "save-collection"

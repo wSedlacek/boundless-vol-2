@@ -1,0 +1,3307 @@
+diff --git a/include/system/linkroom_game.h b/include/system/linkroom_game.h
+new file mode 100644
+index 0000000000..79a22a4263
+--- /dev/null
++++ b/include/system/linkroom_game.h
+@@ -0,0 +1,22 @@
++#ifndef POKEBW2_SYSTEM_LINKROOM_GAME_H
++#define POKEBW2_SYSTEM_LINKROOM_GAME_H
++
++#include "types.h"
++#include "struct_decls.h"
++
++#if defined(SDK_PORT_3DS)
++
++void LinkRoomGame_OnFieldUpdate(GameSystem *gsys, Field *field);
++void LinkRoomGame_OnMapUnload(void);
++
++#else
++
++static inline void LinkRoomGame_OnFieldUpdate(GameSystem *gsys, Field *field) {
++    (void)gsys;
++    (void)field;
++}
++static inline void LinkRoomGame_OnMapUnload(void) {}
++
++#endif
++
++#endif /* POKEBW2_SYSTEM_LINKROOM_GAME_H */
+diff --git a/include/system/livesync_game.h b/include/system/livesync_game.h
+new file mode 100644
+index 0000000000..6b5cc362c4
+--- /dev/null
++++ b/include/system/livesync_game.h
+@@ -0,0 +1,52 @@
++#ifndef POKEBW2_SYSTEM_LIVESYNC_GAME_H
++#define POKEBW2_SYSTEM_LIVESYNC_GAME_H
++
++#include "types.h"
++#include "struct_decls.h"
++
++#if defined(SDK_PORT_3DS)
++#include <nitro_port_livesync.h>
++
++void LiveSyncGame_OnGameInit(GameSystem *gsys);
++void LiveSyncGame_OnFrame(GameSystem *gsys);
++void LiveSyncGame_OnCGearPower(BOOL on);
++void LiveSyncGame_OnZoneChanged(u16 zoneId);
++void LiveSyncGame_OnBattleStart(const BattleSetup *setup);
++void LiveSyncGame_OnBattleEnd(const BattleSetup *setup);
++void LiveSyncGame_OnBattleSpriteAddPokemon(int pos, u16 species, u8 form, BOOL shiny);
++void LiveSyncGame_OnBattleSpriteAddTrainer(int pos, u32 trainerType);
++void LiveSyncGame_OnBattleSpriteRemove(int pos);
++void LiveSyncGame_OnBattleSpritesClear(void);
++void LiveSyncGame_OnBattleMoveStart(u16 moveId, u8 attackerPos, u8 targetPos, u8 variant);
++void LiveSyncGame_OnBattleMoveEnd(void);
++void LiveSyncGame_OnBattleEffectStart(u16 effectId);
++void LiveSyncGame_OnBattleEffectEnd(void);
++void LiveSyncGame_OnPokemonCaught(GameData *gameData, PartyPkm *pkm, BOOL isNewDex, BOOL toBox, u32 boxIndex);
++void LiveSyncGame_BeginCatchStore(void);
++void LiveSyncGame_EndCatchStore(void);
++void LiveSyncGame_OnPartyAddPkm(PokemonParty *party, PartyPkm *pkm);
++void LiveSyncGame_OnBagChange(BagSave *bag, u16 item, s32 delta);
++void LiveSyncGame_OnBoxDirty(u32 boxIndex);
++void LiveSyncGame_OnDexSeen(PartyPkm *pkm);
++void LiveSyncGame_OnFlagChanged(u16 flagId, BOOL value);
++void LiveSyncGame_OnScriptStarted(u16 zoneId, u16 scriptId);
++void LiveSyncGame_OnDifficultyChanged(u8 difficulty);
++void LiveSyncGame_OnEvolved(PartyPkm *pkm, u16 fromSpecies, u16 toSpecies);
++void LiveSyncGame_OnEggHatched(PartyPkm *pkm);
++void LiveSyncGame_OnGrottoEntered(u8 hollow);
++void LiveSyncGame_OnNpcTrade(u8 offerIndex, PartyPkm *receivedPkm);
++void LiveSyncGame_OnGameSaved(void);
++
++/* Weak extension hooks overridden by compat/boundless-b2/src/bb2_livesync.c. */
++const char *LiveSyncExt_GameId(void);
++uint8_t LiveSyncExt_BoxCount(void);
++uint16_t LiveSyncExt_NormalizeSpecies(uint16_t species);
++void LiveSyncExt_OnFlagNotified(uint16_t flagId, uint8_t value);
++void LiveSyncExt_FillSnapshot(void *gameData, NitroLiveSyncSnapshot *out);
++int LiveSyncExt_GetBoxMeta(void *boxes, uint8_t boxIndex, char outName[24], uint8_t *outWallpaper);
++uint8_t LiveSyncExt_GetJohtoBadgeMask(void);
++uint8_t LiveSyncExt_GetJohtoLeague(void);
++void LiveSyncExt_DiffWorks(void);
++#endif
++
++#endif // POKEBW2_SYSTEM_LIVESYNC_GAME_H
+diff --git a/include/wifi/game_sync/game_sync.h b/include/wifi/game_sync/game_sync.h
+index b3fc41df8a..d606ca8489 100644
+--- a/include/wifi/game_sync/game_sync.h
++++ b/include/wifi/game_sync/game_sync.h
+@@ -73,6 +73,10 @@ typedef struct {
+     Box2Param box;
+     // Whether the menu comes back from the Wi-Fi settings, which it fades in from white
+     BOOL fromWifiSettings;
++#if defined(SDK_PORT_3DS)
++    // Open directly into the 3DS LiveSync Status / QR / LinkRoom screen and exit straight back.
++    BOOL directLiveSync;
++#endif
+ } EventGameSync;
+ 
+ // PDW_ACCOUNT_PROC_FUNCTIONS's parameter, from the start menu's Game Sync settings
+diff --git a/src/app/box/box_main.c b/src/app/box/box_main.c
+index 5a8c659bd8..a2e8cb7864 100644
+--- a/src/app/box/box_main.c
++++ b/src/app/box/box_main.c
+@@ -900,6 +900,12 @@ BoxPkm *Box2Main_GetBoxPkm(Box2SystemWork *syswk, u32 tray, u32 pos) {
+ void Box2Main_ClearPokemonData(Box2SystemWork *syswk, u32 tray, u32 pos) {
+     if (pos < BOX_PARTY_POSITION) {
+         BoxSaveAccessor_ClearPkm(syswk->param->boxes, tray, pos);
++#if defined(SDK_PORT_3DS)
++        {
++            extern void LiveSyncGame_OnBoxDirty(u32 boxIndex);
++            LiveSyncGame_OnBoxDirty(tray);
++        }
++#endif
+     } else {
+         PokemonParty_RemovePkm(syswk->param->party, pos - BOX_PARTY_POSITION);
+     }
+@@ -1033,6 +1039,12 @@ static u32 PokemonDataMoveToTray(Box2SystemWork *syswk, u32 tray, u32 pos, u32 d
+ 
+     BoxSaveAccessor_InsertPkmCore(syswk->param->boxes, box, pkm);
+     BoxSaveAccessor_ClearPkm(syswk->param->boxes, tray, pos);
++#if defined(SDK_PORT_3DS)
++    {
++        extern void LiveSyncGame_OnBoxDirty(u32 boxIndex);
++        LiveSyncGame_OnBoxDirty(tray);
++    }
++#endif
+     return box;
+ }
+ 
+@@ -5338,6 +5350,12 @@ static void PokemonDataRangeMoveBox(Box2SystemWork *syswk, u32 getPosition, u32
+                 pkms[i] = copyBoxedPkmToBuf(syswk->param->boxes, syswk->getTray, getPosition + i,
+                                             HEAPID_TAIL(HEAPID_BOX_APP));
+                 BoxSaveAccessor_ClearPkm(syswk->param->boxes, syswk->getTray, getPosition + i);
++#if defined(SDK_PORT_3DS)
++                {
++                    extern void LiveSyncGame_OnBoxDirty(u32 boxIndex);
++                    LiveSyncGame_OnBoxDirty(syswk->getTray);
++                }
++#endif
+             }
+         }
+     }
+diff --git a/src/app/c_gear/c_gear.c b/src/app/c_gear/c_gear.c
+index 055a649c3c..79464dc80a 100644
+--- a/src/app/c_gear/c_gear.c
++++ b/src/app/c_gear/c_gear.c
+@@ -733,6 +733,21 @@ static void CGearSw_SetLampPattern(CGearSw *work, int pattern, int lamp, BOOL in
+             }
+         }
+     }
++#if defined(SDK_PORT_3DS)
++    {
++        extern int NitroPort_LiveSyncIsEnabled(void);
++        extern int NitroPort_LiveSyncTakeActivity(void);
++        if (NitroPort_LiveSyncTakeActivity()) {
++            CGearSw_TryLampPattern(work, 2, 3, fast, pattern, lamp);
++            busy |= 4;
++            idle = FALSE;
++        } else if (NitroPort_LiveSyncIsEnabled() && !(busy & 4)) {
++            CGearSw_TryLampPattern(work, 2, 7, slow, pattern, lamp);
++            busy |= 4;
++            idle = FALSE;
++        }
++    }
++#endif
+     if (!idle) {
+         CGearSw_TryLampPattern(work, 0, 6, slow, pattern, lamp);
+         if (!(busy & 4)) {
+diff --git a/src/app/config/config_panel.c b/src/app/config/config_panel.c
+index 15756887da..2879be60ba 100644
+--- a/src/app/config/config_panel.c
++++ b/src/app/config/config_panel.c
+@@ -325,6 +325,13 @@ typedef struct {
+     void *titleCharBuf;
+     NNSG2dCharacterData *titleChars;
+     u16 cursorPalette[16];
++#if defined(SDK_PORT_3DS)
++    BmpWindow *liveSyncWin;
++    u8 lsLastState;
++    u8 lsTick;
++    u8 lsShowingMsg;
++    u32 lsLastIp;
++#endif
+ } ConfigPanelBg;
+ 
+ typedef struct {
+@@ -481,6 +488,8 @@ static void ConfigPanelMessage_PrintAscii(ConfigPanelMessage *msg, const char *t
+ static void ConfigPanelScroll_EnsureVisible(ConfigPanelScroll *scroll);
+ static void ConfigPanelBg_UpdateAccentLabel(ConfigPanelBg *bg, u8 theme);
+ static void ConfigPanelGraphic_UpdateAccentLabel(ConfigPanelGraphic *graphic, u8 theme);
++static void ConfigPanelBg_UpdateLiveSyncLabel(ConfigPanelBg *bg);
++static void ConfigPanelGraphic_UpdateLiveSyncLabel(ConfigPanelGraphic *graphic);
+ #endif
+ static BOOL ConfigPanelMessage_IsDone(ConfigPanelMessage *msg);
+ static void ConfigPanelAppBar_Init(ConfigPanelAppBar *appBar, CellActorUnit *unit, Font *font, PrintQueue *queue,
+@@ -826,6 +835,10 @@ static void ConfigPanelGraphic_ResetPulse(ConfigPanelGraphic *graphic) {
+ static void ConfigPanelGraphic_UpdateAccentLabel(ConfigPanelGraphic *graphic, u8 theme) {
+     ConfigPanelBg_UpdateAccentLabel(&graphic->bg, theme);
+ }
++
++static void ConfigPanelGraphic_UpdateLiveSyncLabel(ConfigPanelGraphic *graphic) {
++    ConfigPanelBg_UpdateLiveSyncLabel(&graphic->bg);
++}
+ #endif
+ 
+ static void ConfigPanelGraphic_VBlank(TCB *tcb, void *data) {
+@@ -914,13 +927,26 @@ static void ConfigPanelBg_Init(ConfigPanelBg *bg, HeapID heapId) {
+     bg->windows[WINDOW_MESSAGE] = BmpWindow_CreateDynamic(BG_MESSAGE, 1, 19, 30, 4, 4, TRUE);
+     bg->windows[WINDOW_CONFIRM] = BmpWindow_CreateDynamic(BG_CONFIRM, 1, 1, 30, 4, 15, TRUE);
+     bg->windows[WINDOW_TITLE] = BmpWindow_CreateDynamic(BG_BAR, 0, 0, 16, 3, 8, TRUE);
++#if defined(SDK_PORT_3DS)
++    bg->liveSyncWin = BmpWindow_CreateDynamic(BG_BAR, 17, 0, 14, 3, 8, TRUE);
++    bg->lsLastState = 0xFFu;
++#endif
+     ConfigPanelBg_PrintLabels(bg);
++#if defined(SDK_PORT_3DS)
++    ConfigPanelBg_UpdateLiveSyncLabel(bg);
++#endif
+     GFL_BGSystemSetBGEnabled(BG_MESSAGE, FALSE);
+ }
+ 
+ static void ConfigPanelBg_Exit(ConfigPanelBg *bg) {
+     int i;
+ 
++#if defined(SDK_PORT_3DS)
++    if (bg->liveSyncWin != NULL) {
++        BmpWindow_Free(bg->liveSyncWin);
++        bg->liveSyncWin = NULL;
++    }
++#endif
+     for (i = 0; i < WINDOW_COUNT; i++) {
+         if (bg->windows[i] != NULL) {
+             BmpWindow_Free(bg->windows[i]);
+@@ -941,6 +967,12 @@ static void ConfigPanelBg_Exit(ConfigPanelBg *bg) {
+ static void ConfigPanelBg_Main(ConfigPanelBg *bg) {
+     ConfigPanel_PulseColor(&bg->pulseColor, &bg->pulseAngle, 0x400, PALETTE_CURSOR, 1, bg->cursorPalette[11],
+                            bg->cursorPalette[12]);
++#if defined(SDK_PORT_3DS)
++    if (++bg->lsTick >= 30u) {
++        bg->lsTick = 0;
++        ConfigPanelBg_UpdateLiveSyncLabel(bg);
++    }
++#endif
+ }
+ 
+ static BmpWindow *ConfigPanelBg_GetWindow(ConfigPanelBg *bg, u32 index) {
+@@ -1049,6 +1081,97 @@ static void ConfigPanelBg_UpdateAccentLabel(ConfigPanelBg *bg, u8 theme) {
+     GFL_StringBufFree(str);
+     GFL_FontFree(font);
+ }
++
++#include <nitro_port_livesync.h>
++
++static void ConfigPanelBg_UpdateLiveSyncLabel(ConfigPanelBg *bg) {
++    NitroLiveSyncStatus st;
++    BmpWindow *win = bg->liveSyncWin;
++    Font *font;
++    StringBuf *str;
++    const char *label;
++    u8 *dst;
++    const u8 *src;
++    int row, col, x;
++
++    if (win == NULL || bg->titleChars == NULL) {
++        return;
++    }
++    NitroPort_LiveSyncGetStatus(&st);
++    if (st.state == bg->lsLastState) {
++        return;
++    }
++    bg->lsLastState = st.state;
++    switch (st.state) {
++    case NITRO_LIVESYNC_CONNECTED: label = "L:SYNC LINK"; break;
++    case NITRO_LIVESYNC_LISTENING: label = "L:SYNC ON"; break;
++    case NITRO_LIVESYNC_WAITING_WIFI: label = "L:SYNC ..."; break;
++    default: label = "L:SYNC OFF"; break;
++    }
++    /* Fill the 14x3 tile bar window using the plain bar strip from titleChars col 15 */
++    dst = (u8 *)GFL_BitmapGetPixelData(BmpWindow_GetBitmap(win));
++    src = (const u8 *)bg->titleChars->pRawData;
++    for (row = 0; row < 3; row++) {
++        const u8 *tile = src + (row * 16 + 15) * 0x20;
++        for (col = 0; col < 14; col++) {
++            MI_CpuCopy8(tile, dst + (row * 14 + col) * 0x20, 0x20);
++        }
++    }
++    font = GFL_FontCreate(ARCID_FONT, 0, 0, FALSE, HEAPID_CONFIG_PANEL);
++    str = GFL_StringBufCreate(32, HEAPID_CONFIG_PANEL);
++    ConfigPanel_LoadAscii(str, label);
++    x = BmpWindow_GetSizeX(win) * 8 - GFL_FontGetBlockWidth(str, font, 0) - 4;
++    if (x < 0) {
++        x = 0;
++    }
++    GFL_TextRendererDrawToBitmapEx(BmpWindow_GetBitmap(win), x, 4, str, font, PRINT_COLOR(15, 14, 1));
++    BmpWindow_Transfer(win);
++    GFL_StringBufFree(str);
++    GFL_FontFree(font);
++}
++
++static void ConfigPanel_PrintLiveSyncMessage(ConfigPanelGraphic *graphic, ConfigPanelMessage *msg, int isOn) {
++    NitroLiveSyncStatus st;
++    char buf[160];
++    size_t pos = 0;
++    const char *p;
++
++    NitroPort_LiveSyncGetStatus(&st);
++    graphic->bg.lsLastIp = st.ip;
++    graphic->bg.lsShowingMsg = 1;
++    buf[0] = '\0';
++    if (isOn) {
++        const char *m = st.mdnsUrl[0] ? st.mdnsUrl : "http://pokebw.local:8765";
++        for (p = "LiveSync ON: "; *p && pos + 1 < sizeof(buf); p++) buf[pos++] = *p;
++        for (p = m; *p && pos + 1 < sizeof(buf); p++) buf[pos++] = *p;
++        if (st.url[0]) {
++            for (p = "\nIP: "; *p && pos + 1 < sizeof(buf); p++) buf[pos++] = *p;
++            for (p = st.url; *p && pos + 1 < sizeof(buf); p++) buf[pos++] = *p;
++        } else {
++            for (p = "\nStarting server (L: toggle)."; *p && pos + 1 < sizeof(buf); p++) buf[pos++] = *p;
++        }
++    } else {
++        for (p = "LiveSync OFF. Press L to enable.\nSync your guide anytime without C-Gear.";
++             *p && pos + 1 < sizeof(buf); p++) {
++            buf[pos++] = *p;
++        }
++    }
++    buf[pos] = '\0';
++    GFL_BGSystemSetBGEnabled(BG_MESSAGE, TRUE);
++    ConfigPanelMessage_PrintAscii(msg, buf, 0, FALSE);
++}
++
++static void ConfigPanel_ToggleLiveSync(ConfigPanelGraphic *graphic, ConfigPanelMessage *msg) {
++    int nextOn = !NitroPort_LiveSyncIsEnabled();
++
++    GFL_SoundSEPlay(SEQ_SE_SELECT1);
++    NitroPort_OptionSet(NITRO_OPT_LIVESYNC_AUTOSTART, nextOn);
++    NitroPort_OptionsSave();
++    NitroPort_LiveSyncSetEnabled(nextOn);
++    graphic->bg.lsLastState = 0xFFu;
++    ConfigPanelGraphic_UpdateLiveSyncLabel(graphic);
++    ConfigPanel_PrintLiveSyncMessage(graphic, msg, nextOn);
++}
+ #endif
+ 
+ static void ConfigPanelBg_VBlank(ConfigPanelBg *bg) {
+@@ -1203,7 +1326,12 @@ static void ConfigPanelUi_Main(ConfigPanelUi *ui) {
+ 
+     pressed = GCTX_HIDGetPressedKeys();
+     held = GCTX_HIDGetHeldKeys();
++#if defined(SDK_PORT_3DS)
++    if (pressed != 0 && GCTX_HIDIsUsingTouch() == TRUE &&
++        !(pressed & (PAD_BUTTON_B | PAD_BUTTON_X | PAD_BUTTON_Y | PAD_BUTTON_L))) {
++#else
+     if (pressed != 0 && GCTX_HIDIsUsingTouch() == TRUE && !(pressed & (PAD_BUTTON_B | PAD_BUTTON_X | PAD_BUTTON_Y))) {
++#endif
+         GCTX_HIDSetUsingTouch(FALSE);
+         ui->input = INPUT_KEY_MODE;
+         GFL_SoundSEPlay(SEQ_SE_SELECT1);
+@@ -1640,6 +1768,20 @@ static void ConfigPanelScroll_Main(ConfigPanelScroll *scroll, ConfigPanelUi *ui,
+     ConfigPanelPoint point;
+ 
+     GFL_BGSystemGetBGOffsetY(scroll->rowsBg);
++#if defined(SDK_PORT_3DS)
++    if (GCTX_HIDGetPressedKeys() & PAD_BUTTON_L) {
++        ConfigPanel_ToggleLiveSync(graphic, msg);
++        scroll->update = FALSE;
++        return;
++    }
++    if (graphic->bg.lsShowingMsg && NitroPort_LiveSyncIsEnabled()) {
++        NitroLiveSyncStatus st;
++        NitroPort_LiveSyncGetStatus(&st);
++        if (st.ip != graphic->bg.lsLastIp) {
++            ConfigPanel_PrintLiveSyncMessage(graphic, msg, 1);
++        }
++    }
++#endif
+     switch (input) {
+     case INPUT_KEY_MODE:
+         scroll->cursor = MATH_CLAMP(scroll->cursor, 0, CURSOR_MAX);
+@@ -1715,6 +1857,12 @@ static void ConfigPanelScroll_Main(ConfigPanelScroll *scroll, ConfigPanelUi *ui,
+                 GCTX_HIDSetUsingTouch(TRUE);
+             }
+         }
++#if defined(SDK_PORT_3DS)
++        else if (point.y < ROWS_TOP && point.x >= 136) {
++            ConfigPanel_ToggleLiveSync(graphic, msg);
++            scroll->update = FALSE;
++        }
++#endif
+         break;
+     case INPUT_RIGHT:
+         if (scroll->cursor < OPTION_COUNT) {
+@@ -1768,6 +1916,9 @@ static void ConfigPanelScroll_Main(ConfigPanelScroll *scroll, ConfigPanelUi *ui,
+     }
+ 
+     if (scroll->update) {
++#if defined(SDK_PORT_3DS)
++        graphic->bg.lsShowingMsg = 0;
++#endif
+         if (scroll->cursor >= 0 && scroll->cursor < OPTION_COUNT) {
+             BOOL stream;
+             s32 wait;
+diff --git a/src/battle/battle_event_battle_return.c b/src/battle/battle_event_battle_return.c
+index aa715fe7c1..bdfe1a5731 100644
+--- a/src/battle/battle_event_battle_return.c
++++ b/src/battle/battle_event_battle_return.c
+@@ -295,11 +295,27 @@ static BOOL EventBattleReturn_Main(GameProc *proc, u32 *state, void *param, void
+     case STEP_STORE_CAUGHT:
+         party = GameData_GetParty(prm->gameData);
+         EventBattleReturn_HealBall(work->pkm);
++#if defined(SDK_PORT_3DS)
++        {
++            extern void LiveSyncGame_BeginCatchStore(void);
++            extern void LiveSyncGame_EndCatchStore(void);
++            extern void LiveSyncGame_OnPokemonCaught(GameData *gameData, PartyPkm *pkm, BOOL isNewDex, BOOL toBox, u32 boxIndex);
++            LiveSyncGame_BeginCatchStore();
++            if (work->boxMessage == NULL) {
++                PokemonParty_AddPkm(party, work->pkm);
++            } else {
++                BoxSaveAccessor_InsertPkm(GameData_GetBoxSaveAccessor(prm->gameData), PokemonParty_GetBoxPkm(work->pkm));
++            }
++            LiveSyncGame_EndCatchStore();
++            LiveSyncGame_OnPokemonCaught(prm->gameData, work->pkm, work->dex.mode == 0, work->boxMessage != NULL, work->box);
++        }
++#else
+         if (work->boxMessage == NULL) {
+             PokemonParty_AddPkm(party, work->pkm);
+         } else {
+             BoxSaveAccessor_InsertPkm(GameData_GetBoxSaveAccessor(prm->gameData), PokemonParty_GetBoxPkm(work->pkm));
+         }
++#endif
+         (*state)++;
+         break;
+     case STEP_CHECK_EVOLUTIONS:
+diff --git a/src/battle/battle_main.c b/src/battle/battle_main.c
+index 1b33caf839..907d8af180 100644
+--- a/src/battle/battle_main.c
++++ b/src/battle/battle_main.c
+@@ -200,6 +200,12 @@ BOOL BattleMain_ProcInit(GameProc *proc, u32 *state, void *param, void *work) {
+         }
+         mainModule->heapId = HEAPID_BATTLE;
+         mainModule->setup = setup;
++#if defined(SDK_PORT_3DS)
++        {
++            extern void LiveSyncGame_OnBattleStart(const BattleSetup *setup);
++            LiveSyncGame_OnBattleStart(setup);
++        }
++#endif
+         setup->capturedSlot = BATTLE_SLOT_NONE;
+         mainModule->playerInfo = mainModule->setup->playerInfo[0];
+         mainModule->gameTimeLimit = mainModule->setup->gameTimeLimit;
+@@ -380,6 +386,12 @@ BOOL BattleMain_ProcExit(GameProc *proc, u32 *state, void *param, void *work) {
+         }
+         break;
+     case BATTLE_MAIN_EXIT_SEQUENCE_FREE:
++#if defined(SDK_PORT_3DS)
++        {
++            extern void LiveSyncGame_OnBattleEnd(const BattleSetup *setup);
++            LiveSyncGame_OnBattleEnd(mainModule->setup);
++        }
++#endif
+         if (mainModule->field != NULL) {
+             BattleField_Delete(mainModule->field);
+             mainModule->field = NULL;
+diff --git a/src/battle/view/view_multi_cell_sprite.c b/src/battle/view/view_multi_cell_sprite.c
+index d9f2777ae6..71d79952fb 100644
+--- a/src/battle/view/view_multi_cell_sprite.c
++++ b/src/battle/view/view_multi_cell_sprite.c
+@@ -285,6 +285,12 @@ void BattleViewMultiCellSprite_Delete(BattleViewMultiCellSprite *work) {
+     }
+     MultiCellSpriteSystem_Free(work->multiCellSpriteSystem);
+     GFL_HeapFree(work);
++#if defined(SDK_PORT_3DS)
++    {
++        extern void LiveSyncGame_OnBattleSpritesClear(void);
++        LiveSyncGame_OnBattleSpritesClear();
++    }
++#endif
+ }
+ 
+ void BattleViewMultiCellSprite_Main(BattleViewMultiCellSprite *work) {
+@@ -482,6 +488,14 @@ void BattleViewMultiCellSprite_AddPokemon(BattleViewMultiCellSprite *work, Party
+     BattleViewMultiCellSprite_UpdateScale(work, pos);
+     MultiCellSprite_SetAnimationEndCallback(work->entries[index].multiCellSprite, index,
+                                             BattleViewMultiCellSprite_OnAnimationEnd, 1);
++#if defined(SDK_PORT_3DS)
++    {
++        extern void LiveSyncGame_OnBattleSpriteAddPokemon(int pos, u16 species, u8 form, BOOL shiny);
++        LiveSyncGame_OnBattleSpriteAddPokemon(
++            pos, (u16)work->entries[index].mon.species, (u8)work->entries[index].mon.form,
++            (work->entries[index].flags & BATTLE_VIEW_MULTI_CELL_SPRITE_FLAG_RARE) != 0);
++    }
++#endif
+ }
+ 
+ void BattleViewMultiCellSprite_AddTrainer(BattleViewMultiCellSprite *work, u32 trainerType, int pos) {
+@@ -504,6 +518,12 @@ void BattleViewMultiCellSprite_AddTrainer(BattleViewMultiCellSprite *work, u32 t
+             MultiCellSpriteSystem_Add(work->multiCellSpriteSystem, position3d.x, position3d.y, position3d.z, &info);
+         BattleViewMultiCellSprite_UpdateScale(work, pos);
+         BattleViewMultiCellSprite_SetShadowVanish(work, pos, work->entries[index].shadow ^ 1);
++#if defined(SDK_PORT_3DS)
++        {
++            extern void LiveSyncGame_OnBattleSpriteAddTrainer(int pos, u32 trainerType);
++            LiveSyncGame_OnBattleSpriteAddTrainer(pos, trainerType);
++        }
++#endif
+     }
+ }
+ 
+@@ -512,6 +532,12 @@ void BattleViewMultiCellSprite_Remove(BattleViewMultiCellSprite *work, int pos)
+ 
+     MultiCellSpriteSystem_Remove(work->multiCellSpriteSystem, work->entries[index].multiCellSprite);
+     work->entries[index].multiCellSprite = NULL;
++#if defined(SDK_PORT_3DS)
++    {
++        extern void LiveSyncGame_OnBattleSpriteRemove(int pos);
++        LiveSyncGame_OnBattleSpriteRemove(pos);
++    }
++#endif
+     if (work->entries[index].idleTask != NULL) {
+         GFL_HeapFree(GFL_TCBGetData(work->entries[index].idleTask));
+         GFL_TCBRemove(work->entries[index].idleTask);
+diff --git a/src/battle/view/view_upper_screen.c b/src/battle/view/view_upper_screen.c
+index c5897350d0..dfdf78e2ad 100644
+--- a/src/battle/view/view_upper_screen.c
++++ b/src/battle/view/view_upper_screen.c
+@@ -2283,13 +2283,26 @@ static BOOL BattleViewUpperScreen_MoveEffectProc(s32 *seq, void *arg) {
+         break;
+     case BATTLE_VIEW_UPPER_SCREEN_MOVE_EFFECT_SEQUENCE_START_MOVE:
+         if (BattleViewUpperScreenWindowFade_Update(&upperScreen->messageFade)) {
++            BattleViewMoveEffectParam *mp = (BattleViewMoveEffectParam *)upperScreen->work;
+             BattleViewUpperScreen_ClearMessageWindow(upperScreen);
+-            BattleViewEffect_StartMove((BattleViewMoveEffectParam *)upperScreen->work);
++#if defined(SDK_PORT_3DS)
++            {
++                extern void LiveSyncGame_OnBattleMoveStart(u16 moveId, u8 attackerPos, u8 targetPos, u8 variant);
++                LiveSyncGame_OnBattleMoveStart(mp->move, mp->attackerPosition, mp->targetPosition, (u8)mp->variant);
++            }
++#endif
++            BattleViewEffect_StartMove(mp);
+             (*seq)++;
+         }
+         break;
+     case BATTLE_VIEW_UPPER_SCREEN_MOVE_EFFECT_SEQUENCE_WAIT_EFFECT:
+         if (!BattleViewEffect_IsBusy()) {
++#if defined(SDK_PORT_3DS)
++            {
++                extern void LiveSyncGame_OnBattleMoveEnd(void);
++                LiveSyncGame_OnBattleMoveEnd();
++            }
++#endif
+             GFL_SoundStop();
+             (*seq)++;
+         }
+diff --git a/src/communication/communication_field_trade.c b/src/communication/communication_field_trade.c
+index f5115d562e..a450b54c2a 100644
+--- a/src/communication/communication_field_trade.c
++++ b/src/communication/communication_field_trade.c
+@@ -226,6 +226,12 @@ GameEventReturnCode EventFieldTrade_Callback(GameEvent *event, u32 *state, void
+         pokedex = GameData_GetPokedex(gameData);
+         PokemonDex_RegistPkm(pokedex, work->input->tradeData);
+         addPkmToDex(pokedex, work->input->tradeData);
++#if defined(SDK_PORT_3DS)
++        {
++            extern void LiveSyncGame_OnNpcTrade(u8 offerIndex, PartyPkm *receivedPkm);
++            LiveSyncGame_OnNpcTrade(work->offerIndex, work->input->tradeData);
++        }
++#endif
+         *state = FIELD_TRADE_STEP_FINISH;
+         break;
+     case FIELD_TRADE_STEP_CHECK_EVOLUTION:
+diff --git a/src/demo/egg/egg_demo.c b/src/demo/egg/egg_demo.c
+index 788cdca968..8517e6f413 100644
+--- a/src/demo/egg/egg_demo.c
++++ b/src/demo/egg/egg_demo.c
+@@ -273,6 +273,12 @@ static BOOL EggDemo_Main(GameProc *proc, u32 *state, void *param, void *data) {
+         playerState = GameData_GetPlayerState(demoParam->gameData);
+         playerInfo = GetGameDataPlayerInfo(demoParam->gameData);
+         hatchEgg(demoParam->pkm, playerInfo, ZoneData_GetPlaceNameID(PlayerState_GetZoneID(playerState)), work->heapId);
++#if defined(SDK_PORT_3DS)
++        {
++            extern void LiveSyncGame_OnEggHatched(PartyPkm *pkm);
++            LiveSyncGame_OnEggHatched(demoParam->pkm);
++        }
++#endif
+         pokedex = GameData_GetPokedex(demoParam->gameData);
+         PokemonDex_RegistPkm(pokedex, demoParam->pkm);
+         addPkmToDex(pokedex, demoParam->pkm);
+diff --git a/src/demo/evolution/evolution_demo.c b/src/demo/evolution/evolution_demo.c
+index 955fd5cde2..d86eb227dc 100644
+--- a/src/demo/evolution/evolution_demo.c
++++ b/src/demo/evolution/evolution_demo.c
+@@ -449,7 +449,16 @@ static BOOL EvolutionDemo_Main(GameProc *proc, u32 *state, void *param, void *da
+         }
+         break;
+     case EVOLUTION_DEMO_EVOLVED:
++#if defined(SDK_PORT_3DS)
++        {
++            extern void LiveSyncGame_OnEvolved(PartyPkm *pkm, u16 fromSpecies, u16 toSpecies);
++            u16 fromSp = (u16)PokemonParty_GetParam(work->pkm, PKM_PARAM_SPECIES, NULL);
++            setChangedPkmSpecies(work->pkm, demoParam->species);
++            LiveSyncGame_OnEvolved(work->pkm, fromSp, demoParam->species);
++        }
++#else
+         setChangedPkmSpecies(work->pkm, demoParam->species);
++#endif
+         if (demoParam->gameData != NULL) {
+             pokedex = GameData_GetPokedex(demoParam->gameData);
+             PokemonDex_RegistPkm(pokedex, work->pkm);
+diff --git a/src/demo/title/title_start_menu.c b/src/demo/title/title_start_menu.c
+index 4c9e5acd5b..5a0a4588b1 100644
+--- a/src/demo/title/title_start_menu.c
++++ b/src/demo/title/title_start_menu.c
+@@ -1522,10 +1522,15 @@ static void StartMenu_InitItems(StartMenuWork *work) {
+         work->items[n] = ITEM_BATTLE_COMPETITION;
+         n++;
+     }
++#if defined(SDK_PORT_3DS)
++    work->items[n] = ITEM_GAME_SYNC_SETTINGS;
++    n++;
++#else
+     if (TrainerGameInfo_GetStartMenuItemFlags(work->gameInfo, 2)) {
+         work->items[n] = ITEM_GAME_SYNC_SETTINGS;
+         n++;
+     }
++#endif
+     work->items[n] = ITEM_WFC_SETTINGS;
+     *(work->items + n + 1) = ITEM_MICROPHONE_TEST;
+     n += 2;
+diff --git a/src/field/map/map.c b/src/field/map/map.c
+index 7c97bb6c92..8b7ae03d2f 100644
+--- a/src/field/map/map.c
++++ b/src/field/map/map.c
+@@ -75,6 +75,7 @@
+ #include "system/game/game_system.h"
+ #include "system/join_avenue/join_avenue_data.h"
+ #include "system/join_avenue/join_avenue_work.h"
++#include "system/linkroom_game.h"
+ #include "system/net/net_game_beacon.h"
+ #include "system/net/net_game_comm.h"
+ #include "system/player/player_medal_box.h"
+@@ -531,6 +532,7 @@ u32 FieldRoutine_Run(GameSystem *gsys, Field *field) {
+     }
+     GFL_TCBManagerUpdate(field->tcbManager);
+     FieldTaskManager_Update(field->taskManager);
++    LinkRoomGame_OnFieldUpdate(gsys, field);
+     if (field->playerPositionPtr != NULL) {
+         field->playerPosition = *field->playerPositionPtr;
+     }
+@@ -586,6 +588,7 @@ u32 FieldRoutine_MapUnload(GameSystem *gsys, Field *field) {
+     GSYS_SetEventProvider(gsys, NULL, NULL);
+     FieldPlayer_SyncState(field->player);
+     FieldAsyncProcManager_Free(field->asyncProcManager);
++    LinkRoomGame_OnMapUnload();
+     GameCommSystem_FieldDelete(GSYS_GetGameCommSystem(gsys), field);
+     if (field->funfestMissionInfo != NULL) {
+         FieldFunfestMissionInfo_Free(field->funfestMissionInfo);
+@@ -1210,6 +1213,12 @@ void Field_SwapFog(Field *field, u32 zoneId) {
+ 
+ void Field_UpdatePlayerStateZoneID(GameData *gameData, u32 zoneId) {
+     PlayerState_SetZoneID(GameData_GetPlayerState(gameData), zoneId);
++#if defined(SDK_PORT_3DS)
++    {
++        extern void LiveSyncGame_OnZoneChanged(u16 zoneId);
++        LiveSyncGame_OnZoneChanged((u16)zoneId);
++    }
++#endif
+ }
+ 
+ void Field_SwapCameraBoundaries(Field *field, u32 zoneId) {
+diff --git a/src/field/map/map_zone_change.c b/src/field/map/map_zone_change.c
+index a818454317..d9a4ec3f0d 100644
+--- a/src/field/map/map_zone_change.c
++++ b/src/field/map/map_zone_change.c
+@@ -30,6 +30,12 @@ void ZoneChange_OnMapChange(GameData *gameData, u16 zoneId) {
+     if (IsZoneAbyssalRuinsInside(zoneId) == FALSE) {
+         PlayerSave_SetAbyssalRuinsStepCounter(SaveControl_GetPlayerSave(GameData_GetSaveControl(gameData)), 0);
+     }
++#if defined(SDK_PORT_3DS)
++    {
++        extern void LiveSyncGame_OnZoneChanged(u16 zoneId);
++        LiveSyncGame_OnZoneChanged(zoneId);
++    }
++#endif
+ }
+ 
+ void ZoneChange_OnFly(GameData *gameData, u16 zoneId) {
+diff --git a/src/field/script/script_system.c b/src/field/script/script_system.c
+index ad25fcc475..8e6f63a855 100644
+--- a/src/field/script/script_system.c
++++ b/src/field/script/script_system.c
+@@ -552,6 +552,12 @@ VM *FieldScript_CreateVM(HeapID heapId, ScriptWork *work, u16 zoneId, u16 script
+     args.zoneId = zoneId;
+     args.scriptId = scriptId;
+     args.featureLevel = featureLevel;
++#if defined(SDK_PORT_3DS)
++    {
++        extern void LiveSyncGame_OnScriptStarted(u16 zoneId, u16 scriptId);
++        LiveSyncGame_OnScriptStarted(zoneId, scriptId);
++    }
++#endif
+     args.reducedFeatureLevel = reduced;
+     args.work = work;
+     env = CreateFieldScriptEnv(&args, heapId);
+diff --git a/src/pml/pml_pokemon_party.c b/src/pml/pml_pokemon_party.c
+index 540e346a20..8d67a9203b 100644
+--- a/src/pml/pml_pokemon_party.c
++++ b/src/pml/pml_pokemon_party.c
+@@ -49,6 +49,12 @@ BOOL PokemonParty_AddPkm(PokemonParty *party, PartyPkm *pkm) {
+     party->pkms[party->count] = *pkm;
+     PokemonParty_SetSlotExists(party, party->count, TRUE);
+     party->count++;
++#if defined(SDK_PORT_3DS)
++    {
++        extern void LiveSyncGame_OnPartyAddPkm(PokemonParty *party, PartyPkm *pkm);
++        LiveSyncGame_OnPartyAddPkm(party, pkm);
++    }
++#endif
+     return TRUE;
+ }
+ 
+diff --git a/src/system/game/game_event_work.c b/src/system/game/game_event_work.c
+index 0fa595c696..825f1ea50b 100644
+--- a/src/system/game/game_event_work.c
++++ b/src/system/game/game_event_work.c
+@@ -33,7 +33,16 @@ void EventWork_FlagSet(EventWork *eventWork, u16 flag) {
+     u8 *byte = EventWork_GetFlagBytePtr(eventWork, flag);
+ 
+     if (byte != NULL) {
+-        *byte |= 1 << (flag % 8);
++        u8 mask = (u8)(1u << (flag % 8));
++        if (!(*byte & mask)) {
++            *byte |= mask;
++#if defined(SDK_PORT_3DS)
++            {
++                extern void LiveSyncGame_OnFlagChanged(u16 flagId, BOOL value);
++                LiveSyncGame_OnFlagChanged(flag, TRUE);
++            }
++#endif
++        }
+     }
+ }
+ 
+@@ -41,7 +50,16 @@ void EventWork_FlagReset(EventWork *eventWork, u16 flag) {
+     u8 *byte = EventWork_GetFlagBytePtr(eventWork, flag);
+ 
+     if (byte != NULL) {
+-        *byte &= 0xff ^ (1 << (flag % 8));
++        u8 mask = (u8)(1u << (flag % 8));
++        if (*byte & mask) {
++            *byte &= (u8)(0xffu ^ mask);
++#if defined(SDK_PORT_3DS)
++            {
++                extern void LiveSyncGame_OnFlagChanged(u16 flagId, BOOL value);
++                LiveSyncGame_OnFlagChanged(flag, FALSE);
++            }
++#endif
++        }
+     }
+ }
+ 
+diff --git a/src/system/game/game_system.c b/src/system/game/game_system.c
+index 35c3b57126..58f8efa939 100644
+--- a/src/system/game/game_system.c
++++ b/src/system/game/game_system.c
+@@ -170,6 +170,12 @@ static BOOL GameSystem_Init(GameProc *proc, u32 *state, void *param, void *work)
+     MI_CpuFill8(gsys, 0, size);
+     g_GameSystem = gsys;
+     SetupGameSystem(gsys, HEAPID_GAME_SYSTEM, param);
++#if defined(SDK_PORT_3DS)
++    {
++        extern void LiveSyncGame_OnGameInit(GameSystem *gsys);
++        LiveSyncGame_OnGameInit(gsys);
++    }
++#endif
+     GSYS_SetNowEvent(gsys, CallCreateGameEntryPointEvent(gsys, param));
+ 
+     if (seed % 0x12af != 0) {
+@@ -181,7 +187,17 @@ static BOOL GameSystem_Init(GameProc *proc, u32 *state, void *param, void *work)
+     return TRUE;
+ }
+ 
++GameSystem *GSYS_GetActive(void) {
++    return g_GameSystem;
++}
++
+ static BOOL GameSystem_MainLoop(GameProc *proc, u32 *state, void *param, void *work) {
++#if defined(SDK_PORT_3DS)
++    {
++        extern void LiveSyncGame_OnFrame(GameSystem *gsys);
++        LiveSyncGame_OnFrame(work);
++    }
++#endif
+     if (GSYS_Update(work)) {
+         return TRUE;
+     }
+@@ -385,6 +401,12 @@ u32 GSYS_IsCGearOn(GameSystem *gsys) {
+ 
+ void GSYS_SetCGearOn(GameSystem *gsys, u32 value) {
+     GameData_SetCGearOn(gsys->gameData, value);
++#if defined(SDK_PORT_3DS)
++    {
++        extern void LiveSyncGame_OnCGearPower(BOOL on);
++        LiveSyncGame_OnCGearPower(value != 0);
++    }
++#endif
+ }
+ 
+ static BOOL GSYS_CanBootGameComm(GameSystem *gsys) {
+diff --git a/src/system/linkroom_game.c b/src/system/linkroom_game.c
+new file mode 100644
+index 0000000000..d3e0d8ec14
+--- /dev/null
++++ b/src/system/linkroom_game.c
+@@ -0,0 +1,430 @@
++#include "types.h"
++#if defined(SDK_PORT_3DS)
++
++#include <stdint.h>
++#include <string.h>
++
++#include <nitro_port_linkroom.h>
++#include "constants/directions.h"
++#include "field/actor/actor.h"
++#include "field/actor/actor_internal.h"
++#include "field/field_internal.h"
++#include "field/map/map.h"
++#include "field/map/map_attribute.h"
++#include "field/player/player.h"
++#include "nitro/mi.h"
++#include "system/game/game_data.h"
++#include "system/game/game_system.h"
++#include "system/linkroom_game.h"
++#include "system/player/player_my_status.h"
++
++extern const char *LiveSyncExt_GameId(void);
++
++/* Weak extension hooks overridden by compat/boundless-b2/src/bb2_linkroom.c */
++__attribute__((weak)) int LinkRoomExt_GetLocalFollower(void *gameDataPtr, uint16_t *outSpecies,
++                                                       uint8_t *outForm, uint8_t *outShiny) {
++    (void)gameDataPtr;
++    (void)outSpecies;
++    (void)outForm;
++    (void)outShiny;
++    return 0;
++}
++
++__attribute__((weak)) uint16_t LinkRoomExt_ResolveFollowerObjCode(uint16_t species, uint8_t form,
++                                                                  uint8_t shiny) {
++    (void)species;
++    (void)form;
++    (void)shiny;
++    return 0;
++}
++
++#define LR_REMOTE_MAX         7u
++#define LR_REMOTE_UID_BASE    0x00E0u
++#define LR_FOLLOWER_UID_BASE  0x00E8u
++#define LR_INTERP_FRAMES      6u
++#define LR_SNAP_DIST_FX       (4 * 0x10000)
++
++typedef struct LrRemoteSlot {
++    uint8_t peerId;
++    uint16_t modelId;
++    uint16_t followerObjCode;
++    FieldActor *actor;
++    FieldActor *followerActor;
++    uint32_t lastUpdateSeq;
++    VecFx32 curPos;
++    VecFx32 startPos;
++    VecFx32 targetPos;
++    uint8_t interpStep;
++    uint8_t dir;
++    uint16_t drawStatus;
++    /* Follower smooth trail behind remote player */
++    VecFx32 folCurPos;
++    VecFx32 folTargetPos;
++    uint8_t folDir;
++} LrRemoteSlot;
++
++static LrRemoteSlot sRemote[LR_REMOTE_MAX];
++static MMSystem *sBoundSys;
++static u16 sBoundZone = 0xFFFFu;
++static u8 sSendDiv;
++
++static const s32 kDirDxFx[4] = { 0, 0, -0x10000, 0x10000 };
++static const s32 kDirDzFx[4] = { -0x10000, 0x10000, 0, 0 };
++
++static s32 lr_iabs32(s32 v) {
++    return v < 0 ? -v : v;
++}
++
++static void lr_copy_str(char *dst, size_t cap, const char *src) {
++    size_t i = 0;
++    if (cap == 0) return;
++    if (src != NULL) {
++        while (i + 1u < cap && src[i] != '\0') {
++            dst[i] = src[i];
++            i++;
++        }
++    }
++    dst[i] = '\0';
++}
++
++static void lr_u16_to_ascii(const u16 *src, size_t maxChars, char *dst, size_t cap) {
++    size_t i = 0, o = 0;
++    if (dst == NULL || cap == 0) return;
++    if (src == NULL) {
++        dst[0] = '\0';
++        return;
++    }
++    while (i < maxChars && o + 1u < cap) {
++        u16 ch = src[i++];
++        if (ch == 0u || ch == 0xFFFFu) break;
++        if (ch >= 0x20u && ch < 0x7Fu) {
++            dst[o++] = (char)ch;
++        }
++    }
++    dst[o] = '\0';
++}
++
++static BOOL lr_actor_has_free_slot(const MMSystem *sys) {
++    u32 i;
++    if (sys == NULL || sys->actorHeap == NULL) {
++        return FALSE;
++    }
++    for (i = 0; i < sys->actorCapacity; i++) {
++        if ((sys->actorHeap[i].flags & 1u) == 0u) {
++            return TRUE;
++        }
++    }
++    return FALSE;
++}
++
++static BOOL lr_actor_still_alive(const MMSystem *sys, const FieldActor *actor, u16 expectedUid) {
++    if (sys == NULL || actor == NULL) {
++        return FALSE;
++    }
++    if ((actor->flags & 1u) == 0u) {
++        return FALSE;
++    }
++    return actor->uid == expectedUid;
++}
++
++static void lr_despawn_slot(u32 idx, BOOL callDelete) {
++    LrRemoteSlot *r = &sRemote[idx];
++    if (callDelete && sBoundSys != NULL) {
++        if (lr_actor_still_alive(sBoundSys, r->followerActor, (u16)(LR_FOLLOWER_UID_BASE + idx))) {
++            DeleteActor(r->followerActor);
++        }
++        if (lr_actor_still_alive(sBoundSys, r->actor, (u16)(LR_REMOTE_UID_BASE + idx))) {
++            DeleteActor(r->actor);
++        }
++    }
++    memset(r, 0, sizeof(*r));
++}
++
++static void lr_despawn_all(BOOL callDelete) {
++    u32 i;
++    for (i = 0; i < LR_REMOTE_MAX; i++) {
++        lr_despawn_slot(i, callDelete);
++    }
++    sBoundSys = NULL;
++    sBoundZone = 0xFFFFu;
++}
++
++static FieldActor *lr_spawn_ghost_actor(MMSystem *sys, u16 uid, u16 modelId, u16 zoneId,
++                                        const VecFx32 *pos, u8 dir) {
++    ZoneNPC npc;
++    FieldActor *actor;
++
++    if (sys == NULL || modelId == 0 || !lr_actor_has_free_slot(sys)) {
++        return NULL;
++    }
++    MI_CpuFill8(&npc, 0, sizeof(npc));
++    npc.uid = uid;
++    npc.modelId = modelId;
++    npc.moveCode = 0;
++    npc.evType = 0;
++    npc.spawnFlag = 0xFFFFu;
++    npc.scriptId = 0xFFFFu;
++    npc.direction = (u16)(dir & 3u);
++    npc.areaW = 1;
++    npc.areaH = 1;
++    npc.isRail = FALSE;
++    npc.pos.grid.x = (u16)(pos->x >> 16);
++    npc.pos.grid.z = (u16)(pos->z >> 16);
++    npc.pos.grid.y = pos->y;
++
++    actor = CreateNewActorByEntityNoWKOBJCODE(sys, &npc, zoneId);
++    if (actor == NULL) {
++        return NULL;
++    }
++    SetActorCollisionEnabled(actor, FALSE);
++    actor->flags |= 0x8020u;
++    actor->movementFlags &= ~0x100000u;
++    actor->wPosition = *pos;
++    actor->gPos.x = (s16)(pos->x >> 16);
++    actor->gPos.y = (s16)((pos->y >> 4) / FX32_ONE);
++    actor->gPos.z = (s16)(pos->z >> 16);
++    actor->initGPosition = actor->gPos;
++    SetActorFaceDirection(actor, (u16)(dir & 3u));
++    FieldActor_CacheTerrainInfo(actor);
++    return actor;
++}
++
++static void lr_apply_actor_transform(FieldActor *actor, const VecFx32 *pos, u8 dir, u16 drawStatus) {
++    if (actor == NULL) return;
++    actor->wPosition = *pos;
++    actor->gPos.x = (s16)(pos->x >> 16);
++    actor->gPos.y = (s16)((pos->y >> 4) / FX32_ONE);
++    actor->gPos.z = (s16)(pos->z >> 16);
++    actor->initGPosition = actor->gPos;
++    SetActorFaceDirection(actor, (u16)(dir & 3u));
++    FieldActor_SetDrawStatus(actor, drawStatus);
++    FieldActor_CacheTerrainInfo(actor);
++}
++
++static void lr_publish_local(GameSystem *gsys, Field *field, FieldActor *player) {
++    NitroLinkRoomLocalState st;
++    GameData *gd = field->gameData;
++    PlayerInfo *pinfo = gd != NULL ? GetGameDataPlayerInfo(gd) : NULL;
++
++    memset(&st, 0, sizeof(st));
++    st.valid = 1;
++    lr_copy_str(st.game, sizeof(st.game), LiveSyncExt_GameId());
++    if (pinfo != NULL) {
++        lr_u16_to_ascii(GetPlayerName(pinfo), 8, st.name, sizeof(st.name));
++        st.gender = (uint8_t)getTrainerGender(pinfo);
++    }
++    if (st.name[0] == '\0') {
++        lr_copy_str(st.name, sizeof(st.name), "Player");
++    }
++    st.modelId = player->modelId;
++    st.zoneId = (uint16_t)field->zoneId;
++    st.x = (int32_t)player->wPosition.x;
++    st.y = (int32_t)player->wPosition.y;
++    st.z = (int32_t)player->wPosition.z;
++    st.dir = (uint8_t)(player->faceDirection & 3u);
++    st.drawStatus = player->drawStatus;
++
++    {
++        uint16_t fsp = 0;
++        uint8_t fform = 0, fshiny = 0;
++        if (LinkRoomExt_GetLocalFollower(gd, &fsp, &fform, &fshiny) && fsp != 0) {
++            st.hasFollower = 1;
++            st.followerSpecies = fsp;
++            st.followerForm = fform;
++            st.followerShiny = fshiny;
++        }
++    }
++    (void)gsys;
++    NitroPort_LinkRoomUpdateLocal(&st);
++}
++
++void LinkRoomGame_OnMapUnload(void) {
++    /* Actors are already being torn down by MapUnload; just drop pointers safely. */
++    lr_despawn_all(FALSE);
++}
++
++void LinkRoomGame_OnFieldUpdate(GameSystem *gsys, Field *field) {
++    MMSystem *sys;
++    FieldActor *player;
++    NitroLinkRoomPeer peers[NITRO_LINKROOM_MAX_PEERS];
++    uint8_t peerCount;
++    u32 i, j;
++
++    if (gsys == NULL || field == NULL || field->actorSystem == NULL) {
++        return;
++    }
++    sys = field->actorSystem;
++    player = FindPlayerFieldActor(sys);
++    if (player == NULL) {
++        return;
++    }
++
++    /* Reset cached actor pointers if map/actorSystem changed */
++    if (sBoundSys != sys || sBoundZone != (u16)field->zoneId) {
++        lr_despawn_all(FALSE);
++        sBoundSys = sys;
++        sBoundZone = (u16)field->zoneId;
++        sSendDiv = 0;
++    }
++
++    /* Publish local player pose every 3 frames (network thread rate-limits to ~11 Hz) */
++    if (sSendDiv == 0u) {
++        lr_publish_local(gsys, field, player);
++    }
++    sSendDiv = (u8)((sSendDiv + 1u) % 3u);
++
++    /* Pull active remote peers from Core-0 LinkRoom thread */
++    peerCount = NitroPort_LinkRoomGetPeers(peers);
++    if (peerCount == 0u) {
++        for (i = 0; i < LR_REMOTE_MAX; i++) {
++            if (sRemote[i].peerId != 0u) {
++                lr_despawn_slot(i, TRUE);
++            }
++        }
++        return;
++    }
++
++    /* 1. Despawn any slot whose peer disappeared or left this zone */
++    for (i = 0; i < LR_REMOTE_MAX; i++) {
++        LrRemoteSlot *r = &sRemote[i];
++        BOOL found = FALSE;
++        if (r->peerId == 0u) continue;
++        for (j = 0; j < NITRO_LINKROOM_MAX_PEERS; j++) {
++            if (peers[j].active && peers[j].id == r->peerId && peers[j].zoneId == (uint16_t)field->zoneId) {
++                found = TRUE;
++                break;
++            }
++        }
++        if (!found) {
++            lr_despawn_slot(i, TRUE);
++        }
++    }
++
++    /* 2. Spawn or smoothly update every peer in our zone */
++    for (j = 0; j < NITRO_LINKROOM_MAX_PEERS; j++) {
++        const NitroLinkRoomPeer *p = &peers[j];
++        int slotIdx = -1;
++        LrRemoteSlot *r;
++        u16 wantModel;
++        u16 wantFolObj;
++
++        if (!p->active || p->zoneId != (uint16_t)field->zoneId) {
++            continue;
++        }
++        for (i = 0; i < LR_REMOTE_MAX; i++) {
++            if (sRemote[i].peerId == p->id) {
++                slotIdx = (int)i;
++                break;
++            }
++            if (sRemote[i].peerId == 0u && slotIdx < 0) {
++                slotIdx = (int)i;
++            }
++        }
++        if (slotIdx < 0) continue;
++
++        r = &sRemote[slotIdx];
++        wantModel = p->modelId != 0u ? p->modelId : (p->gender ? 0x0002u : 0x0001u);
++        wantFolObj = p->hasFollower
++                         ? LinkRoomExt_ResolveFollowerObjCode(p->followerSpecies, p->followerForm, p->followerShiny)
++                         : 0u;
++
++        /* Respawn player actor if first time, missing, or modelId changed (Bike/Surf) */
++        if (r->peerId != p->id ||
++            !lr_actor_still_alive(sys, r->actor, (u16)(LR_REMOTE_UID_BASE + (u32)slotIdx)) ||
++            r->modelId != wantModel) {
++            lr_despawn_slot((u32)slotIdx, TRUE);
++            r->peerId = p->id;
++            r->modelId = wantModel;
++            r->curPos.x = (fx32)p->x;
++            r->curPos.y = (fx32)p->y;
++            r->curPos.z = (fx32)p->z;
++            r->startPos = r->curPos;
++            r->targetPos = r->curPos;
++            r->dir = p->dir & 3u;
++            r->drawStatus = p->drawStatus;
++            r->interpStep = LR_INTERP_FRAMES;
++            r->lastUpdateSeq = p->updateSeq;
++            r->actor = lr_spawn_ghost_actor(sys, (u16)(LR_REMOTE_UID_BASE + (u32)slotIdx),
++                                            wantModel, (u16)field->zoneId, &r->curPos, r->dir);
++            /* Initial follower spot 1 tile behind */
++            r->folDir = r->dir;
++            r->folCurPos.x = r->curPos.x - kDirDxFx[r->dir];
++            r->folCurPos.y = r->curPos.y;
++            r->folCurPos.z = r->curPos.z - kDirDzFx[r->dir];
++            r->folTargetPos = r->folCurPos;
++        } else if (p->updateSeq != r->lastUpdateSeq) {
++            VecFx32 nextPos = { (fx32)p->x, (fx32)p->y, (fx32)p->z };
++            s32 dist = lr_iabs32(nextPos.x - r->curPos.x) + lr_iabs32(nextPos.z - r->curPos.z);
++            if (dist >= 0x4000) {
++                /* Follower trails the player's previous position */
++                r->folTargetPos.x = nextPos.x - kDirDxFx[p->dir & 3u];
++                r->folTargetPos.y = nextPos.y;
++                r->folTargetPos.z = nextPos.z - kDirDzFx[p->dir & 3u];
++                r->folDir = p->dir & 3u;
++            }
++            if (dist > LR_SNAP_DIST_FX) {
++                r->curPos = nextPos;
++                r->startPos = nextPos;
++                r->targetPos = nextPos;
++                r->interpStep = LR_INTERP_FRAMES;
++                r->folCurPos = r->folTargetPos;
++            } else {
++                r->startPos = r->curPos;
++                r->targetPos = nextPos;
++                r->interpStep = 0;
++            }
++            r->dir = p->dir & 3u;
++            r->drawStatus = p->drawStatus;
++            r->lastUpdateSeq = p->updateSeq;
++        }
++
++        /* Step smooth interpolation */
++        if (r->interpStep < LR_INTERP_FRAMES) {
++            r->interpStep++;
++            r->curPos.x = r->startPos.x + (fx32)(((s64)(r->targetPos.x - r->startPos.x) * r->interpStep) / LR_INTERP_FRAMES);
++            r->curPos.y = r->startPos.y + (fx32)(((s64)(r->targetPos.y - r->startPos.y) * r->interpStep) / LR_INTERP_FRAMES);
++            r->curPos.z = r->startPos.z + (fx32)(((s64)(r->targetPos.z - r->startPos.z) * r->interpStep) / LR_INTERP_FRAMES);
++        }
++
++        if (r->actor != NULL) {
++            u16 anim = (r->interpStep < LR_INTERP_FRAMES) ? (r->drawStatus ? r->drawStatus : 1u) : 0u;
++            lr_apply_actor_transform(r->actor, &r->curPos, r->dir, anim);
++        }
++
++        /* Manage remote follower actor */
++        if (wantFolObj == 0u) {
++            if (lr_actor_still_alive(sys, r->followerActor, (u16)(LR_FOLLOWER_UID_BASE + (u32)slotIdx))) {
++                DeleteActor(r->followerActor);
++            }
++            r->followerActor = NULL;
++            r->followerObjCode = 0u;
++        } else {
++            if (!lr_actor_still_alive(sys, r->followerActor, (u16)(LR_FOLLOWER_UID_BASE + (u32)slotIdx)) ||
++                r->followerObjCode != wantFolObj) {
++                if (lr_actor_still_alive(sys, r->followerActor, (u16)(LR_FOLLOWER_UID_BASE + (u32)slotIdx))) {
++                    DeleteActor(r->followerActor);
++                }
++                r->followerActor = lr_spawn_ghost_actor(sys, (u16)(LR_FOLLOWER_UID_BASE + (u32)slotIdx),
++                                                        wantFolObj, (u16)field->zoneId, &r->folCurPos, r->folDir);
++                r->followerObjCode = wantFolObj;
++            }
++            if (r->followerActor != NULL) {
++                s32 fdx = r->folTargetPos.x - r->folCurPos.x;
++                s32 fdy = r->folTargetPos.y - r->folCurPos.y;
++                s32 fdz = r->folTargetPos.z - r->folCurPos.z;
++                u16 folAnim = 0u;
++                if (lr_iabs32(fdx) + lr_iabs32(fdz) > 0x400) {
++                    r->folCurPos.x += fdx / 4;
++                    r->folCurPos.y += fdy / 4;
++                    r->folCurPos.z += fdz / 4;
++                    folAnim = 1u;
++                } else {
++                    r->folCurPos = r->folTargetPos;
++                }
++                lr_apply_actor_transform(r->followerActor, &r->folCurPos, r->folDir, folAnim);
++            }
++        }
++    }
++}
++
++#endif /* SDK_PORT_3DS */
+diff --git a/src/system/livesync_game.c b/src/system/livesync_game.c
+new file mode 100644
+index 0000000000..2a99b7a2a9
+--- /dev/null
++++ b/src/system/livesync_game.c
+@@ -0,0 +1,1406 @@
++#include "types.h"
++#if defined(SDK_PORT_3DS)
++
++#include <string.h>
++
++#include "battle/battle_result.h"
++#include "communication/xtransceiver/local/local_common.h"
++#include "constants/battle.h"
++#include "constants/flags.h"
++#include "constants/pokemon.h"
++#include "constants/vars.h"
++#include "constants/zones.h"
++#include "field/actor/actor_internal.h"
++#include "field/field_internal.h"
++#include "field/player/player_state.h"
++#include "nitro/rtc.h"
++#include "system/sound/sound_field_sound.h"
++#include "gfl/gfl_gf_standard.h"
++#include "gfl/text/text_string_buffer.h"
++#include "pml/pml_pokemon_party.h"
++#include "system/battle/battle_setup.h"
++#include "system/game/game_data.h"
++#include "system/game/game_event_work.h"
++#include "system/game/game_playtime.h"
++#include "system/game/game_system.h"
++#include "system/livesync_game.h"
++#include <nitro_port_options.h>
++#include <nitro_port_otel.h>
++#include "system/player/player_my_status.h"
++#include "system/save_data/save_data_bag.h"
++#include "system/save_data/save_data_box.h"
++#include "system/save_data/save_data_hollow_rival.h"
++#include "system/save_data/save_data_misc.h"
++#include "system/save_data/save_data_pokedex.h"
++#include "system/save_data/save_data_save_control.h"
++#include "system/save_data/save_data_traded_pokemon.h"
++#include "system/save_data/save_data_trainer_data.h"
++#include "system/save_data/save_data_trainer_game_info.h"
++#include "system/ui/ui_key_info.h"
++
++extern GameSystem *GSYS_GetActive(void);
++
++/* ---- Weak extension hooks (overridden by Boundless Black 2) ---- */
++
++__attribute__((weak)) const char *LiveSyncExt_GameId(void) {
++#if defined(WHITE2)
++    return "white2";
++#else
++    return "black2";
++#endif
++}
++
++__attribute__((weak)) uint8_t LiveSyncExt_BoxCount(void) {
++    return BOX_MAX_TRAY;
++}
++
++__attribute__((weak)) uint16_t LiveSyncExt_NormalizeSpecies(uint16_t species) {
++    return species;
++}
++
++__attribute__((weak)) void LiveSyncExt_OnFlagNotified(uint16_t flagId, uint8_t value) {
++    (void)flagId;
++    (void)value;
++}
++
++__attribute__((weak)) void LiveSyncExt_FillSnapshot(void *gameData, NitroLiveSyncSnapshot *out) {
++    (void)gameData;
++    (void)out;
++}
++
++__attribute__((weak)) int LiveSyncExt_GetBoxMeta(void *boxes, uint8_t boxIndex, char outName[24],
++                                                 uint8_t *outWallpaper) {
++    (void)boxes;
++    (void)boxIndex;
++    (void)outName;
++    (void)outWallpaper;
++    return 0;
++}
++
++__attribute__((weak)) uint8_t LiveSyncExt_GetJohtoBadgeMask(void) {
++    return 0;
++}
++
++__attribute__((weak)) uint8_t LiveSyncExt_GetJohtoLeague(void) {
++    return 0;
++}
++
++__attribute__((weak)) void LiveSyncExt_DiffWorks(void) {
++}
++
++/* ---- Internal state ---- */
++
++static int sProviderRegistered;
++static int sSuppressPartyReceive;
++static uint16_t sLastZone = 0xFFFFu;
++static uint8_t sShadowInit;
++static uint16_t sShadowWorks[EVENT_WORK_COUNT];
++static uint8_t sShadowSeason = 0xFFu;
++static uint8_t sShadowTimeOfDay = 0xFFu;
++static uint8_t sShadowUnovaBadges;
++static uint8_t sShadowJohtoBadges;
++static uint8_t sShadowFirstLeague;
++static uint8_t sShadowJohtoLeague;
++static int8_t sShadowStarter = -1;
++static uint32_t sShadowPartyHash;
++static uint32_t sFrameCounter;
++static uint8_t sInBattle;
++static NitroLiveSyncBattleInfo sActiveBattle;
++static uint32_t sSessionGrottoVisitedMask;
++static uint32_t sSessionTradeMask;
++
++/* Convert Gen V UTF-16LE (0xFFFF terminated) string to clean UTF-8. */
++static void ls_u16_to_utf8(const u16 *src, size_t maxUnits, char *dst, size_t dstSize) {
++    size_t i = 0, o = 0;
++
++    if (dstSize == 0) {
++        return;
++    }
++    if (src == NULL) {
++        dst[0] = '\0';
++        return;
++    }
++    while (i < maxUnits) {
++        u16 ch = src[i++];
++        if (ch == 0xFFFFu || ch == 0x0000u) {
++            break;
++        }
++        if (ch < 0x80u) {
++            if (o + 1 >= dstSize) break;
++            dst[o++] = (char)ch;
++        } else if (ch < 0x800u) {
++            if (o + 2 >= dstSize) break;
++            dst[o++] = (char)(0xC0u | (ch >> 6));
++            dst[o++] = (char)(0x80u | (ch & 0x3Fu));
++        } else {
++            if (o + 3 >= dstSize) break;
++            dst[o++] = (char)(0xE0u | (ch >> 12));
++            dst[o++] = (char)(0x80u | ((ch >> 6) & 0x3Fu));
++            dst[o++] = (char)(0x80u | (ch & 0x3Fu));
++        }
++    }
++    dst[o] = '\0';
++}
++
++static int ls_fill_box_pkm(BoxPkm *bp, uint8_t slot, NitroLiveSyncMon *out) {
++    u16 nameBuf[16];
++    u16 otBuf[16];
++    u32 species;
++    BOOL wasEnc;
++
++    memset(out, 0, sizeof(*out));
++    if (bp == NULL) {
++        return 0;
++    }
++    wasEnc = PML_PkmDecrypt(bp);
++    species = PML_PkmGetParam(bp, PKM_PARAM_SPECIES, NULL);
++    if (species == 0 || PML_PkmGetParam(bp, PKM_PARAM_SPECIES_VALID, NULL) == 0) {
++        PML_PkmReEncrypt(bp, wasEnc);
++        return 0;
++    }
++    out->slot = slot;
++    out->species = LiveSyncExt_NormalizeSpecies((uint16_t)species);
++    out->form = (uint8_t)PML_PkmGetParam(bp, PKM_PARAM_FORM, NULL);
++    out->gender = PML_PkmGetSex(bp);
++    out->level = (uint8_t)PML_PkmGetLevel(bp);
++    out->exp = PML_PkmGetParam(bp, PKM_PARAM_EXP, NULL);
++    out->pid = PML_PkmGetParam(bp, PKM_PARAM_PID, NULL);
++    out->shiny = PML_PkmIsRare(bp) ? 1u : 0u;
++    out->egg = PML_PkmGetParam(bp, PKM_PARAM_IS_EGG, NULL) ? 1u : 0u;
++    out->ball = (uint8_t)PML_PkmGetParam(bp, PKM_PARAM_POKEBALL, NULL);
++    out->heldItem = (uint16_t)PML_PkmGetParam(bp, PKM_PARAM_ITEM, NULL);
++    out->ability = (uint16_t)PML_PkmGetParam(bp, PKM_PARAM_ABILITY, NULL);
++    out->nature = (uint8_t)PML_PkmGetNature(bp);
++    out->metLocation = (uint16_t)PML_PkmGetParam(bp, PKM_PARAM_MET_LOCATION, NULL);
++
++    /* IVs & EVs in HP, Atk, Def, SpA, SpD, Spe order */
++    out->ivs[0] = (uint8_t)PML_PkmGetParam(bp, PKM_PARAM_IV_HP, NULL);
++    out->ivs[1] = (uint8_t)PML_PkmGetParam(bp, PKM_PARAM_IV_ATTACK, NULL);
++    out->ivs[2] = (uint8_t)PML_PkmGetParam(bp, PKM_PARAM_IV_DEFENSE, NULL);
++    out->ivs[3] = (uint8_t)PML_PkmGetParam(bp, PKM_PARAM_IV_SP_ATTACK, NULL);
++    out->ivs[4] = (uint8_t)PML_PkmGetParam(bp, PKM_PARAM_IV_SP_DEFENSE, NULL);
++    out->ivs[5] = (uint8_t)PML_PkmGetParam(bp, PKM_PARAM_IV_SPEED, NULL);
++
++    out->evs[0] = (uint8_t)PML_PkmGetParam(bp, PKM_PARAM_EV_HP, NULL);
++    out->evs[1] = (uint8_t)PML_PkmGetParam(bp, PKM_PARAM_EV_ATTACK, NULL);
++    out->evs[2] = (uint8_t)PML_PkmGetParam(bp, PKM_PARAM_EV_DEFENSE, NULL);
++    out->evs[3] = (uint8_t)PML_PkmGetParam(bp, PKM_PARAM_EV_SP_ATTACK, NULL);
++    out->evs[4] = (uint8_t)PML_PkmGetParam(bp, PKM_PARAM_EV_SP_DEFENSE, NULL);
++    out->evs[5] = (uint8_t)PML_PkmGetParam(bp, PKM_PARAM_EV_SPEED, NULL);
++
++    out->moves[0] = (uint16_t)PML_PkmGetParam(bp, PKM_PARAM_MOVE1, NULL);
++    out->moves[1] = (uint16_t)PML_PkmGetParam(bp, PKM_PARAM_MOVE2, NULL);
++    out->moves[2] = (uint16_t)PML_PkmGetParam(bp, PKM_PARAM_MOVE3, NULL);
++    out->moves[3] = (uint16_t)PML_PkmGetParam(bp, PKM_PARAM_MOVE4, NULL);
++    out->pp[0] = (uint8_t)PML_PkmGetParam(bp, PKM_PARAM_MOVE1_PP, NULL);
++    out->pp[1] = (uint8_t)PML_PkmGetParam(bp, PKM_PARAM_MOVE2_PP, NULL);
++    out->pp[2] = (uint8_t)PML_PkmGetParam(bp, PKM_PARAM_MOVE3_PP, NULL);
++    out->pp[3] = (uint8_t)PML_PkmGetParam(bp, PKM_PARAM_MOVE4_PP, NULL);
++
++    memset(nameBuf, 0, sizeof(nameBuf));
++    memset(otBuf, 0, sizeof(otBuf));
++    PML_PkmGetParam(bp, PKM_PARAM_NICKNAME_RAW, nameBuf);
++    PML_PkmGetParam(bp, PKM_PARAM_OT_NAME_RAW, otBuf);
++    ls_u16_to_utf8(nameBuf, 12, out->nickname, sizeof(out->nickname));
++    ls_u16_to_utf8(otBuf, 8, out->otName, sizeof(out->otName));
++
++    PML_PkmReEncrypt(bp, wasEnc);
++    return 1;
++}
++
++static int ls_fill_party_pkm(PartyPkm *pkm, uint8_t slot, NitroLiveSyncMon *out) {
++    if (pkm == NULL) {
++        return 0;
++    }
++    if (!ls_fill_box_pkm(PokemonParty_GetBoxPkm(pkm), slot, out)) {
++        return 0;
++    }
++    out->level = (uint8_t)PokemonParty_GetParam(pkm, PKM_PARAM_LEVEL, NULL);
++    out->hp = (uint16_t)PokemonParty_GetParam(pkm, PKM_PARAM_HP, NULL);
++    out->maxHp = (uint16_t)PokemonParty_GetParam(pkm, PKM_PARAM_MAX_HP, NULL);
++    return 1;
++}
++
++static GameData *ls_get_game_data(void) {
++    GameSystem *gsys = GSYS_GetActive();
++    if (gsys == NULL) {
++        return NULL;
++    }
++    return GSYS_GetGameData(gsys);
++}
++
++static uint16_t ls_current_zone(GameData *gd) {
++    PlayerState *ps;
++    if (gd == NULL) {
++        return 0;
++    }
++    ps = GameData_GetPlayerState(gd);
++    return ps != NULL ? (uint16_t)PlayerState_GetZoneID(ps) : 0u;
++}
++
++static uint32_t ls_compute_grotto_visited_mask(EventWork *ew, RivalDataSave *rival, uint16_t zoneId) {
++    uint32_t mask = sSessionGrottoVisitedMask & 0xFFFFFu;
++    uint32_t i;
++
++    if (ew != NULL) {
++        for (i = 0; i < HIDDEN_HOLLOW_COUNT; i++) {
++            if (EventWork_FlagGet(ew, (u16)(EVENT_FLAG_EXAMINED_FLOCCESY_RANCH + i))) {
++                mask |= (1u << i);
++            }
++        }
++    }
++    if (rival != NULL && zoneId == ZONE_HIDDEN_GROTTO) {
++        u8 cur = rival->hollowNumber;
++        if (cur < HIDDEN_HOLLOW_COUNT) {
++            mask |= (1u << cur);
++        }
++    }
++    return mask;
++}
++
++static void ls_add_owned_form(NitroLiveSyncSnapshot *s, uint16_t species, uint8_t form, uint8_t shiny) {
++    uint16_t i;
++    for (i = 0; i < s->ownedFormCount; i++) {
++        if (s->ownedForms[i].species == species && s->ownedForms[i].form == form) {
++            if (shiny) {
++                s->ownedForms[i].shiny = 1;
++            }
++            return;
++        }
++    }
++    if (s->ownedFormCount < NITRO_LIVESYNC_MAX_OWNED_FORMS) {
++        s->ownedForms[s->ownedFormCount].species = species;
++        s->ownedForms[s->ownedFormCount].form = form;
++        s->ownedForms[s->ownedFormCount].shiny = shiny;
++        s->ownedFormCount++;
++    }
++}
++
++static void ls_add_pc_held_item(NitroLiveSyncSnapshot *s, uint16_t itemId) {
++    uint16_t i;
++    if (itemId == 0) {
++        return;
++    }
++    for (i = 0; i < s->pcHeldItemCount; i++) {
++        if (s->pcHeldItems[i] == itemId) {
++            return;
++        }
++    }
++    if (s->pcHeldItemCount < NITRO_LIVESYNC_MAX_PC_HELD) {
++        s->pcHeldItems[s->pcHeldItemCount++] = itemId;
++    }
++}
++
++static void ls_bag_add_pocket(NitroLiveSyncSnapshot *s, const BagItem *items, u32 cap) {
++    u32 i;
++    for (i = 0; i < cap; i++) {
++        u16 id = items[i].item;
++        u16 cnt = items[i].count;
++        uint16_t k;
++
++        if (id == 0 || cnt == 0) {
++            continue;
++        }
++        for (k = 0; k < s->bagCount; k++) {
++            if (s->bag[k].id == id) {
++                s->bag[k].count = (uint16_t)(s->bag[k].count + cnt);
++                break;
++            }
++        }
++        if (k == s->bagCount && s->bagCount < NITRO_LIVESYNC_MAX_BAG_ITEMS) {
++            s->bag[s->bagCount].id = id;
++            s->bag[s->bagCount].count = cnt;
++            s->bagCount++;
++        }
++    }
++}
++
++static void ls_copy_str(char *dst, size_t cap, const char *src) {
++    size_t i = 0;
++    if (cap == 0) {
++        return;
++    }
++    if (src != NULL) {
++        while (i + 1u < cap && src[i] != '\0') {
++            dst[i] = src[i];
++            i++;
++        }
++    }
++    dst[i] = '\0';
++}
++
++static void ls_format_box_default(char outName[24], uint8_t boxIdx) {
++    unsigned num = (unsigned)boxIdx + 1u;
++    size_t pos = 0;
++    outName[pos++] = 'B';
++    outName[pos++] = 'o';
++    outName[pos++] = 'x';
++    outName[pos++] = ' ';
++    if (num >= 10u) {
++        outName[pos++] = (char)('0' + (num / 10u));
++    }
++    outName[pos++] = (char)('0' + (num % 10u));
++    outName[pos] = '\0';
++}
++
++static void ls_get_box_meta(BoxSaveAccessor *boxes, uint8_t boxIdx, char outName[24], uint8_t *outWall) {
++    outName[0] = '\0';
++    *outWall = 0;
++    if (boxes == NULL) {
++        return;
++    }
++    if (LiveSyncExt_GetBoxMeta(boxes, boxIdx, outName, outWall)) {
++        return;
++    }
++    *outWall = (uint8_t)getBoxNumberFromIdx(boxes, boxIdx);
++    ls_format_box_default(outName, boxIdx);
++    {
++        StringBuf *sb = GFL_StringBufCreate(24, HEAPID_GAME_SYSTEM);
++        if (sb != NULL) {
++            loadBoxNameToStringBuffer(boxes, boxIdx, sb);
++            ls_u16_to_utf8(GFL_StringBufGetStringPtr(sb), 20, outName, 24);
++            GFL_StringBufFree(sb);
++        }
++    }
++}
++
++static int ls_provider_fill_party(NitroLiveSyncMon outParty[NITRO_LIVESYNC_MAX_PARTY], uint8_t *outCount) {
++    GameData *gd = ls_get_game_data();
++    PokemonParty *party;
++    int i, count;
++    uint8_t n = 0;
++
++    if (gd == NULL) {
++        return 0;
++    }
++    party = GameData_GetParty(gd);
++    if (party == NULL) {
++        return 0;
++    }
++    count = PokemonParty_GetPkmCount(party);
++    if (count > NITRO_LIVESYNC_MAX_PARTY) {
++        count = NITRO_LIVESYNC_MAX_PARTY;
++    }
++    for (i = 0; i < count; i++) {
++        PartyPkm *p = PokemonParty_GetPkm(party, (u32)i);
++        if (ls_fill_party_pkm(p, (uint8_t)i, &outParty[n])) {
++            n++;
++        }
++    }
++    *outCount = n;
++    return 1;
++}
++
++static int ls_provider_fill_box(uint8_t boxIndex, NitroLiveSyncBox *out) {
++    GameData *gd = ls_get_game_data();
++    BoxSaveAccessor *boxes;
++    uint8_t total = LiveSyncExt_BoxCount();
++    uint32_t slot;
++
++    memset(out, 0, sizeof(*out));
++    out->boxIndex = boxIndex;
++    if (gd == NULL || boxIndex >= total) {
++        return 0;
++    }
++    boxes = GameData_GetBoxSaveAccessor(gd);
++    if (boxes == NULL) {
++        return 0;
++    }
++    ls_get_box_meta(boxes, boxIndex, out->name, &out->wallpaper);
++    for (slot = 0; slot < BOX_MAX_POSITION; slot++) {
++        BoxPkm *bp = BoxSaveAccessor_GetPkm(boxes, boxIndex, slot);
++        if (bp != NULL && ls_fill_box_pkm(bp, (uint8_t)slot, &out->mons[out->monCount])) {
++            out->monCount++;
++        }
++    }
++    return 1;
++}
++
++static int ls_provider_fill_snapshot(NitroLiveSyncSnapshot *out) {
++    GameData *gd = ls_get_game_data();
++    SaveControl *save;
++    PlayerInfo *pinfo;
++    PlayTime *pt;
++    TrainerGameInfoSave *tgi;
++    EventWork *ew;
++    PokemonDexSave *dex;
++    BagSave *bag;
++    BoxSaveAccessor *boxes;
++    PokemonParty *party;
++    PlayerState *ps;
++    uint8_t b, slot;
++
++    memset(out, 0, sizeof(*out));
++    ls_copy_str(out->game, sizeof(out->game), LiveSyncExt_GameId());
++    out->starter = -1;
++    out->currentGrottoId = -1;
++    out->boxesTotal = LiveSyncExt_BoxCount();
++
++    if (gd == NULL) {
++        return 1;
++    }
++    save = GameData_GetSaveControl(gd);
++    pinfo = GetGameDataPlayerInfo(gd);
++    if (save == NULL || pinfo == NULL || PlayerInfo_IsNameEmpty(pinfo)) {
++        return 1;
++    }
++
++    out->inGame = 1;
++    ls_u16_to_utf8(GetPlayerName(pinfo), 8, out->trainerName, sizeof(out->trainerName));
++    {
++        u32 fullId = getIDAsUInt(pinfo);
++        out->tid = (uint16_t)(fullId & 0xFFFFu);
++        out->sid = (uint16_t)(fullId >> 16);
++    }
++    out->gender = (uint8_t)getTrainerGender(pinfo);
++    pt = SaveControl_GetPlayTime(save);
++    if (pt != NULL) {
++        out->playSeconds = (uint32_t)PlayTime_GetHours(pt) * 3600u +
++                           (uint32_t)PlayTime_GetMinutes(pt) * 60u +
++                           (uint32_t)PlayTime_GetSeconds(pt);
++    }
++
++    {
++        KeyInfoSave *ki = getKeyInfoSaveBlk(save);
++        out->difficulty = ki != NULL ? (uint8_t)GetGameDifficulty(ki) : (uint8_t)GAME_DIFFICULTY_NORMAL;
++    }
++
++    ps = GameData_GetPlayerState(gd);
++    out->zoneId = ps != NULL ? PlayerState_GetZoneID(ps) : 0;
++    out->season = GameData_GetSeason(gd);
++    out->timeOfDay = (uint8_t)GameData_GetDayPeriod(gd);
++
++    tgi = getTrainerGameInfoAddress(save);
++    if (tgi != NULL) {
++        out->unovaBadgeMask = (uint8_t)(tgi->badges & 0xFFu);
++    }
++    out->johtoBadgeMask = LiveSyncExt_GetJohtoBadgeMask();
++    out->johtoLeague = LiveSyncExt_GetJohtoLeague();
++
++    /* Party */
++    ls_provider_fill_party(out->party, &out->partyCount);
++    party = GameData_GetParty(gd);
++
++    /* EventWork + starter + Unova League flag (2400) */
++    ew = GameData_GetEventWork(gd);
++    if (ew != NULL) {
++        out->stdFlagsLen = (uint16_t)sizeof(ew->flags);
++        memcpy(out->stdFlags, ew->flags, sizeof(ew->flags));
++        out->stdWorksCount = EVENT_WORK_COUNT;
++        memcpy(out->stdWorks, ew->works, sizeof(ew->works));
++        out->firstLeague = EventWork_FlagGet(ew, 2400) ? 1u : 0u;
++        if (party != NULL && PokemonParty_GetPkmCount(party) > 0) {
++            u16 *sp = EventWork_GetWorkPtr(ew, EVENT_WORK_STARTER);
++            if (sp != NULL && *sp <= 2u) {
++                out->starter = (int8_t)*sp;
++            }
++        }
++    }
++
++    /* Vanilla Pokédex */
++    dex = GameData_GetPokedex(gd);
++    if (dex != NULL && dex->magic == POKEDEX_MAGIC) {
++        out->hasVanillaDex = 1;
++        memcpy(out->vanillaCaught, dex->caught, POKEDEX_SPECIES_BYTES);
++        memcpy(out->vanillaSeen[0], dex->seen + 0 * POKEDEX_SPECIES_BYTES, POKEDEX_SPECIES_BYTES);
++        memcpy(out->vanillaSeen[1], dex->seen + 1 * POKEDEX_SPECIES_BYTES, POKEDEX_SPECIES_BYTES);
++        memcpy(out->vanillaSeen[2], dex->seen + 2 * POKEDEX_SPECIES_BYTES, POKEDEX_SPECIES_BYTES);
++        memcpy(out->vanillaSeen[3], dex->seen + 3 * POKEDEX_SPECIES_BYTES, POKEDEX_SPECIES_BYTES);
++        memcpy(out->vanillaSeenForms[0], dex->seenForms + 0 * POKEDEX_FORM_BYTES, POKEDEX_FORM_BYTES);
++        memcpy(out->vanillaSeenForms[1], dex->seenForms + 1 * POKEDEX_FORM_BYTES, POKEDEX_FORM_BYTES);
++    }
++
++    /* Bag (all 5 pockets) */
++    bag = GameData_GetBag(gd);
++    if (bag != NULL) {
++        ls_bag_add_pocket(out, bag->items, BAG_ITEMS_MAX);
++        ls_bag_add_pocket(out, bag->keyItems, BAG_KEY_ITEMS_MAX);
++        ls_bag_add_pocket(out, bag->tmsHms, BAG_TMS_HMS_MAX);
++        ls_bag_add_pocket(out, bag->medicine, BAG_MEDICINE_MAX);
++        ls_bag_add_pocket(out, bag->berries, BAG_BERRIES_MAX);
++    }
++
++    /* Owned summary from Party */
++    for (slot = 0; slot < out->partyCount; slot++) {
++        const NitroLiveSyncMon *m = &out->party[slot];
++        if (m->egg) continue;
++        ls_add_owned_form(out, m->species, m->form, m->shiny);
++        if (m->shiny && out->ownedShinyCount < NITRO_LIVESYNC_MAX_OWNED_SHINY) {
++            out->ownedShinies[out->ownedShinyCount].species = m->species;
++            out->ownedShinies[out->ownedShinyCount].form = m->form;
++            out->ownedShinies[out->ownedShinyCount].box = 0;
++            out->ownedShinies[out->ownedShinyCount].slot = m->slot;
++            out->ownedShinyCount++;
++        }
++    }
++
++    /* PC boxes metadata + owned summary (shinies, forms, PC held items) */
++    boxes = GameData_GetBoxSaveAccessor(gd);
++    if (boxes != NULL) {
++        uint8_t total = out->boxesTotal;
++        out->boxesUnlocked = BoxSaveAccessor_GetAvailableBoxCount(boxes);
++        for (b = 0; b < total; b++) {
++            uint8_t occ = 0;
++            ls_get_box_meta(boxes, b, out->boxNames[b], &out->boxWallpapers[b]);
++            for (slot = 0; slot < BOX_MAX_POSITION; slot++) {
++                BoxPkm *bp = BoxSaveAccessor_GetPkm(boxes, b, slot);
++                u32 species;
++                BOOL wasEnc;
++
++                if (bp == NULL) continue;
++                wasEnc = PML_PkmDecrypt(bp);
++                species = PML_PkmGetParam(bp, PKM_PARAM_SPECIES, NULL);
++                if (species != 0 && PML_PkmGetParam(bp, PKM_PARAM_SPECIES_VALID, NULL) != 0) {
++                    uint8_t egg = PML_PkmGetParam(bp, PKM_PARAM_IS_EGG, NULL) ? 1u : 0u;
++                    uint8_t form = (uint8_t)PML_PkmGetParam(bp, PKM_PARAM_FORM, NULL);
++                    uint8_t shiny = PML_PkmIsRare(bp) ? 1u : 0u;
++                    uint16_t held = (uint16_t)PML_PkmGetParam(bp, PKM_PARAM_ITEM, NULL);
++                    uint16_t natSpecies = LiveSyncExt_NormalizeSpecies((uint16_t)species);
++
++                    occ++;
++                    ls_add_pc_held_item(out, held);
++                    if (!egg) {
++                        ls_add_owned_form(out, natSpecies, form, shiny);
++                        if (shiny && out->ownedShinyCount < NITRO_LIVESYNC_MAX_OWNED_SHINY) {
++                            out->ownedShinies[out->ownedShinyCount].species = natSpecies;
++                            out->ownedShinies[out->ownedShinyCount].form = form;
++                            out->ownedShinies[out->ownedShinyCount].box = (uint8_t)(b + 1);
++                            out->ownedShinies[out->ownedShinyCount].slot = slot;
++                            out->ownedShinyCount++;
++                        }
++                    }
++                }
++                PML_PkmReEncrypt(bp, wasEnc);
++            }
++            out->boxOccupiedCounts[b] = occ;
++        }
++    }
++
++    /* Active battle */
++    if (sInBattle) {
++        out->hasActiveBattle = 1;
++        out->activeBattle = sActiveBattle;
++    }
++
++    /* Hidden Grottos (20 grottos, IDs 0..19) */
++    {
++        RivalDataSave *rival = getHollow_RivalData(save);
++        uint32_t g;
++        out->grottoVisitedMask = ls_compute_grotto_visited_mask(ew, rival, out->zoneId);
++        if (rival != NULL) {
++            for (g = 0; g < HIDDEN_HOLLOW_COUNT; g++) {
++                if (isHollowFilled(rival, (u8)g)) {
++                    out->grottoFilledMask |= (1u << g);
++                }
++            }
++            if (out->zoneId == ZONE_HIDDEN_GROTTO) {
++                u8 cur = rival->hollowNumber;
++                if (cur < HIDDEN_HOLLOW_COUNT) {
++                    out->currentGrottoId = (int8_t)cur;
++                }
++            }
++        }
++    }
++
++    /* In-game & Xtransceiver (Yancy/Curtis) trades */
++    {
++        HollowRivalSave *hr = getHollow_RivalBlk(save);
++        TradedPokemonSave *tps = GetTradedPokemonBlock(gd);
++        uint16_t counter = 0;
++        uint8_t base = (out->gender == 0u) ? 0u : 12u;
++        uint32_t completedMask = sSessionTradeMask & 0xFFFFFFu;
++        uint32_t slotIdx;
++
++        if (ew != NULL) {
++            u16 *cp = EventWork_GetWorkPtr(ew, EVENT_WORK_DROPPED_ITEM_RETURN_COUNTER);
++            if (cp != NULL) {
++                counter = *cp;
++            }
++        }
++        out->xtransceiverCounter = counter;
++        out->xtransceiverBase = base;
++        if (hr != NULL) {
++            out->xtransceiverCallCount = (uint8_t)HollowRivalSave_GetValue(hr, LOCAL_XTRANSCEIVER_CALL_SECRET);
++            out->xtransceiverMeeting = (uint8_t)HollowRivalSave_GetMeeting(hr);
++            out->xtransceiverMet = HollowRivalSave_IsMet(hr) ? 1u : 0u;
++            out->xtransceiverHasSpecies = HollowRivalSave_HasSpecies(hr) ? 1u : 0u;
++            out->xtransceiverLastSpecies = LiveSyncExt_NormalizeSpecies(HollowRivalSave_GetSpecies(hr));
++        }
++        if (counter > 0u && counter <= 12u) {
++            completedMask |= (((1u << counter) - 1u) << base);
++        } else if (counter == 0u && out->xtransceiverHasSpecies) {
++            /* Counter wraps 12 -> 0 on the 12th trade while hasSpecies stays set until next call. */
++            completedMask |= (0xFFFu << base);
++        }
++        out->xtransceiverCompletedMask = completedMask;
++
++        if (tps != NULL) {
++            for (slotIdx = 0; slotIdx < TRADED_POKEMON_COUNT; slotIdx++) {
++                if (TradedPokemonSave_IsTraded(tps, slotIdx)) {
++                    out->fieldTradedMask |= (uint8_t)(1u << slotIdx);
++                }
++            }
++        }
++    }
++
++    /* Let ROM-hack bridge (e.g., Boundless Black 2) fill extended dex, flags, works, TMs */
++    LiveSyncExt_FillSnapshot(gd, out);
++    return 1;
++}
++
++static uint32_t ls_hash_party(PokemonParty *party) {
++    uint32_t h = 2166136261u;
++    int i, count;
++
++    if (party == NULL) {
++        return 0;
++    }
++    count = PokemonParty_GetPkmCount(party);
++    h = (h ^ (uint32_t)count) * 16777619u;
++    for (i = 0; i < count && i < NITRO_LIVESYNC_MAX_PARTY; i++) {
++        PartyPkm *p = PokemonParty_GetPkm(party, (u32)i);
++        if (p == NULL) continue;
++        h = (h ^ PokemonParty_GetParam(p, PKM_PARAM_PID, NULL)) * 16777619u;
++        h = (h ^ PokemonParty_GetParam(p, PKM_PARAM_SPECIES, NULL)) * 16777619u;
++        h = (h ^ PokemonParty_GetParam(p, PKM_PARAM_FORM, NULL)) * 16777619u;
++        h = (h ^ PokemonParty_GetParam(p, PKM_PARAM_LEVEL, NULL)) * 16777619u;
++        h = (h ^ PokemonParty_GetParam(p, PKM_PARAM_HP, NULL)) * 16777619u;
++        h = (h ^ PokemonParty_GetParam(p, PKM_PARAM_ITEM, NULL)) * 16777619u;
++        h = (h ^ PokemonParty_GetParam(p, PKM_PARAM_MOVE1, NULL)) * 16777619u;
++        h = (h ^ PokemonParty_GetParam(p, PKM_PARAM_MOVE2, NULL)) * 16777619u;
++        h = (h ^ PokemonParty_GetParam(p, PKM_PARAM_MOVE3, NULL)) * 16777619u;
++        h = (h ^ PokemonParty_GetParam(p, PKM_PARAM_MOVE4, NULL)) * 16777619u;
++        h = (h ^ PokemonParty_GetParam(p, PKM_PARAM_IS_EGG, NULL)) * 16777619u;
++    }
++    return h;
++}
++
++static void ls_reset_shadows(GameData *gd) {
++    SaveControl *save = gd != NULL ? GameData_GetSaveControl(gd) : NULL;
++    EventWork *ew = gd != NULL ? GameData_GetEventWork(gd) : NULL;
++    TrainerGameInfoSave *tgi = save != NULL ? getTrainerGameInfoAddress(save) : NULL;
++    PokemonParty *party = gd != NULL ? GameData_GetParty(gd) : NULL;
++
++    sShadowInit = 0;
++    if (gd == NULL || ew == NULL) {
++        return;
++    }
++    memcpy(sShadowWorks, ew->works, sizeof(sShadowWorks));
++    sShadowSeason = GameData_GetSeason(gd);
++    sShadowTimeOfDay = (uint8_t)GameData_GetDayPeriod(gd);
++    sShadowUnovaBadges = tgi != NULL ? (uint8_t)(tgi->badges & 0xFFu) : 0;
++    sShadowJohtoBadges = LiveSyncExt_GetJohtoBadgeMask();
++    sShadowFirstLeague = EventWork_FlagGet(ew, 2400) ? 1u : 0u;
++    sShadowJohtoLeague = LiveSyncExt_GetJohtoLeague();
++    sShadowStarter = -1;
++    if (party != NULL && PokemonParty_GetPkmCount(party) > 0) {
++        u16 *sp = EventWork_GetWorkPtr(ew, EVENT_WORK_STARTER);
++        if (sp != NULL && *sp <= 2u) {
++            sShadowStarter = (int8_t)*sp;
++        }
++    }
++    sShadowPartyHash = ls_hash_party(party);
++    sShadowInit = 1;
++}
++
++/* ---- Public game hooks ---- */
++
++static uint32_t sOtelFrameCounter;
++static uint16_t sLastScriptId;
++
++typedef struct OtelBattleSpriteSlot {
++    uint8_t kind;   /* 0=empty, 1=pokemon, 2=trainer */
++    uint8_t form;
++    uint8_t shiny;
++    uint16_t id;    /* normalized species or trainerType */
++} OtelBattleSpriteSlot;
++
++static OtelBattleSpriteSlot sBattleSprites[12];
++
++static size_t ls_append_char(char *buf, size_t pos, size_t cap, char c) {
++    if (pos + 1u < cap) {
++        buf[pos++] = c;
++        buf[pos] = '\0';
++    }
++    return pos;
++}
++
++static size_t ls_append_u32(char *buf, size_t pos, size_t cap, uint32_t v) {
++    char tmp[12];
++    size_t n = 0;
++    do {
++        tmp[n++] = (char)('0' + (v % 10u));
++        v /= 10u;
++    } while (v != 0u && n < sizeof(tmp));
++    while (n > 0u) {
++        pos = ls_append_char(buf, pos, cap, tmp[--n]);
++    }
++    return pos;
++}
++
++static void ls_flush_otel_battle_sprites(void) {
++    char buf[NITRO_OTEL_SPRITES_MAX];
++    size_t pos = 0;
++    uint8_t count = 0;
++    int i;
++
++    buf[0] = '\0';
++    for (i = 0; i < 12; i++) {
++        char tok[20];
++        size_t tpos = 0;
++        if (sBattleSprites[i].kind == 0u) {
++            continue;
++        }
++        count++;
++        tok[0] = '\0';
++        if (sBattleSprites[i].kind == 1u) {
++            tpos = ls_append_char(tok, tpos, sizeof(tok), (i & 1) ? 'E' : 'P');
++            tpos = ls_append_u32(tok, tpos, sizeof(tok), (uint32_t)i);
++            tpos = ls_append_char(tok, tpos, sizeof(tok), ':');
++            tpos = ls_append_u32(tok, tpos, sizeof(tok), (uint32_t)sBattleSprites[i].id);
++            if (sBattleSprites[i].form != 0u) {
++                tpos = ls_append_char(tok, tpos, sizeof(tok), 'f');
++                tpos = ls_append_u32(tok, tpos, sizeof(tok), (uint32_t)sBattleSprites[i].form);
++            }
++            if (sBattleSprites[i].shiny) {
++                tpos = ls_append_char(tok, tpos, sizeof(tok), '*');
++            }
++        } else {
++            tpos = ls_append_char(tok, tpos, sizeof(tok), 'T');
++            tpos = ls_append_u32(tok, tpos, sizeof(tok), (uint32_t)i);
++            tpos = ls_append_char(tok, tpos, sizeof(tok), ':');
++            tpos = ls_append_u32(tok, tpos, sizeof(tok), (uint32_t)sBattleSprites[i].id);
++        }
++        if (tpos == 0u) continue;
++        if (pos > 0u) {
++            if (pos + 1u + tpos >= sizeof(buf)) break;
++            buf[pos++] = ',';
++        } else if (tpos >= sizeof(buf)) {
++            break;
++        }
++        memcpy(buf + pos, tok, tpos);
++        pos += tpos;
++        buf[pos] = '\0';
++    }
++    NitroPort_OtelBattleSpritesUpdate(count, buf);
++}
++
++static void ls_collect_field_sprites(GameSystem *gsys, int32_t px, int32_t pz, NitroOtelGameContext *ctx) {
++    Field *field;
++    MMSystem *mm;
++    uint16_t seenModels[16];
++    uint8_t seenCount = 0;
++    uint8_t total = 0, visible = 0;
++    size_t pos = 0;
++    u16 i;
++
++    if (gsys == NULL) {
++        return;
++    }
++    field = GSYS_GetField(gsys);
++    if (field == NULL) {
++        return;
++    }
++    ctx->fieldFading = field->fadeFlag ? 1u : 0u;
++    ctx->fieldEffectRunning = field->effectRunningFlag ? 1u : 0u;
++    ctx->fieldCasteliaRush = field->casteliaRush != NULL ? 1u : 0u;
++    ctx->fieldRenderMode = (uint8_t)(field->renderMode & 0xFFu);
++
++    mm = field->actorSystem;
++    if (mm == NULL || mm->actorHeap == NULL || mm->actorCapacity == 0u || mm->actorCapacity > 128u) {
++        return;
++    }
++    for (i = 0; i < mm->actorCapacity; i++) {
++        const FieldActor *a = &mm->actorHeap[i];
++        int32_t dx, dz;
++        uint8_t j, dup = 0;
++        if ((a->flags & 1u) == 0u) {
++            continue;
++        }
++        total++;
++        if ((a->flags & 4u) != 0u) {
++            continue; /* hidden */
++        }
++        dx = (int32_t)a->gPos.x - px;
++        dz = (int32_t)a->gPos.z - pz;
++        if (dx < 0) dx = -dx;
++        if (dz < 0) dz = -dz;
++        if (dx > 14 || dz > 12) {
++            continue;
++        }
++        visible++;
++        for (j = 0; j < seenCount; j++) {
++            if (seenModels[j] == a->modelId) {
++                dup = 1;
++                break;
++            }
++        }
++        if (!dup && seenCount < 16u) {
++            char tok[12];
++            seenModels[seenCount++] = a->modelId;
++            tok[0] = '\0';
++            {
++                size_t tpos = 0;
++                tpos = ls_append_char(tok, tpos, sizeof(tok), 'm');
++                tpos = ls_append_u32(tok, tpos, sizeof(tok), (uint32_t)a->modelId);
++                if (tpos > 0u) {
++                    if (pos > 0u) {
++                        if (pos + 1u + tpos < sizeof(ctx->fieldSprites)) {
++                            ctx->fieldSprites[pos++] = ',';
++                            memcpy(ctx->fieldSprites + pos, tok, tpos);
++                            pos += tpos;
++                            ctx->fieldSprites[pos] = '\0';
++                        }
++                    } else if (tpos < sizeof(ctx->fieldSprites)) {
++                        memcpy(ctx->fieldSprites + pos, tok, tpos);
++                        pos += tpos;
++                        ctx->fieldSprites[pos] = '\0';
++                    }
++                }
++            }
++        }
++    }
++    ctx->fieldActorTotal = total;
++    ctx->fieldActorVisible = visible;
++}
++
++static void ls_push_otel_game_context(GameSystem *gsys) {
++    GameSystem *activeGsys = gsys != NULL ? gsys : GSYS_GetActive();
++    GameData *gd = activeGsys != NULL ? GSYS_GetGameData(activeGsys) : ls_get_game_data();
++    PlayerState *ps = gd != NULL ? GameData_GetPlayerState(gd) : NULL;
++    PokemonParty *party = gd != NULL ? GameData_GetParty(gd) : NULL;
++    SaveControl *save = gd != NULL ? GameData_GetSaveControl(gd) : NULL;
++    KeyInfoSave *ki = save != NULL ? getKeyInfoSaveBlk(save) : NULL;
++    NitroOtelGameContext ctx;
++    const char *scene;
++    RTCTime now;
++
++    memset(&ctx, 0, sizeof(ctx));
++    ctx.weatherId = 0xFFFFu;
++    if (RTC_GetTime(&now) == RTC_RESULT_SUCCESS) {
++        ctx.clockHour = (uint8_t)now.hour;
++        ctx.clockMinute = (uint8_t)now.minute;
++        ctx.clockValid = 1u;
++    }
++    if (gd != NULL && ps != NULL) {
++        VecFx32 *pos = PlayerState_GetWPosition(ps);
++        ctx.inGame = 1u;
++        ctx.zoneId = PlayerState_GetZoneID(ps);
++        if (pos != NULL) {
++            ctx.playerTileX = (int32_t)(pos->x >> 16);
++            ctx.playerTileY = (int32_t)(pos->y >> 16);
++            ctx.playerTileZ = (int32_t)(pos->z >> 16);
++        }
++        ctx.facing = (uint8_t)PlayerState_CalculationDirection(ps);
++        ctx.moveMode = PlayerState_IsRail(ps) ? 4u : (uint8_t)FieldPlayerState_GetExState(ps);
++        ctx.weatherId = (uint16_t)GetNowWeather(gd);
++        ctx.season = GameData_GetSeason(gd);
++        ctx.timeOfDay = (uint8_t)GameData_GetDayPeriod(gd);
++        ctx.difficulty = ki != NULL ? (uint8_t)GetGameDifficulty(ki) : (uint8_t)GAME_DIFFICULTY_NORMAL;
++        ctx.partyCount = party != NULL ? (uint8_t)PokemonParty_GetPkmCount(party) : 0u;
++        ctx.bgmId = (uint16_t)(GameData_GetNowBGM(gd) & 0xFFFFu);
++        ctx.scriptId = sLastScriptId;
++        ctx.battleActive = sInBattle ? 1u : 0u;
++        if (sInBattle) {
++            ctx.battleKind = sActiveBattle.kind;
++            ctx.battleStyle = sActiveBattle.style;
++            ctx.battleOppCount = sActiveBattle.oppCount;
++            ctx.battleTrainer0 = sActiveBattle.trainers[0];
++            ctx.battleTrainer1 = sActiveBattle.trainers[1];
++            if (sActiveBattle.oppCount > 0) {
++                ctx.battleLeadSpecies = sActiveBattle.opps[0].species;
++            }
++        } else if (NitroPort_FieldOverlayLoaded()) {
++            ls_collect_field_sprites(activeGsys, ctx.playerTileX, ctx.playerTileZ, &ctx);
++        }
++    }
++    NitroPort_OverlaySummary(ctx.overlays, sizeof(ctx.overlays));
++    scene = NitroPort_DetectSceneName(ctx.inGame, ctx.battleActive);
++    if (scene != NULL) {
++        size_t slen = strlen(scene);
++        if (slen >= sizeof(ctx.scene)) slen = sizeof(ctx.scene) - 1u;
++        memcpy(ctx.scene, scene, slen);
++        ctx.scene[slen] = '\0';
++    }
++    NitroPort_OtelUpdateGameContext(&ctx);
++}
++
++void LiveSyncGame_OnBattleSpriteAddPokemon(int pos, u16 species, u8 form, BOOL shiny) {
++    if (pos < 0 || pos >= 12) return;
++    sBattleSprites[pos].kind = 1u;
++    sBattleSprites[pos].id = LiveSyncExt_NormalizeSpecies(species);
++    sBattleSprites[pos].form = form;
++    sBattleSprites[pos].shiny = shiny ? 1u : 0u;
++    ls_flush_otel_battle_sprites();
++}
++
++void LiveSyncGame_OnBattleSpriteAddTrainer(int pos, u32 trainerType) {
++    if (pos < 0 || pos >= 12) return;
++    sBattleSprites[pos].kind = 2u;
++    sBattleSprites[pos].id = (uint16_t)(trainerType & 0xFFFFu);
++    sBattleSprites[pos].form = 0u;
++    sBattleSprites[pos].shiny = 0u;
++    ls_flush_otel_battle_sprites();
++}
++
++void LiveSyncGame_OnBattleSpriteRemove(int pos) {
++    if (pos < 0 || pos >= 12) return;
++    memset(&sBattleSprites[pos], 0, sizeof(sBattleSprites[pos]));
++    ls_flush_otel_battle_sprites();
++}
++
++void LiveSyncGame_OnBattleSpritesClear(void) {
++    memset(sBattleSprites, 0, sizeof(sBattleSprites));
++    NitroPort_OtelBattleSpritesUpdate(0u, "");
++}
++
++void LiveSyncGame_OnBattleMoveStart(u16 moveId, u8 attackerPos, u8 targetPos, u8 variant) {
++    NitroPort_OtelBattleMoveStart(moveId, attackerPos, targetPos, variant);
++}
++
++void LiveSyncGame_OnBattleMoveEnd(void) {
++    NitroPort_OtelBattleMoveEnd();
++}
++
++void LiveSyncGame_OnBattleEffectStart(u16 effectId) {
++    NitroPort_OtelBattleEffectSet(effectId);
++}
++
++void LiveSyncGame_OnBattleEffectEnd(void) {
++    NitroPort_OtelBattleEffectSet(0u);
++}
++
++void LiveSyncGame_OnGameInit(GameSystem *gsys) {
++    GameData *gd;
++    SaveControl *save;
++
++    if (!sProviderRegistered) {
++        NitroLiveSyncProvider prov;
++        prov.fill_snapshot = ls_provider_fill_snapshot;
++        prov.fill_box = ls_provider_fill_box;
++        prov.fill_party = ls_provider_fill_party;
++        NitroPort_LiveSyncRegisterProvider(&prov);
++        sProviderRegistered = 1;
++    }
++    sInBattle = 0;
++    sLastZone = 0xFFFFu;
++    sSessionGrottoVisitedMask = 0;
++    sSessionTradeMask = 0;
++    gd = gsys != NULL ? GSYS_GetGameData(gsys) : NULL;
++    ls_reset_shadows(gd);
++    save = gd != NULL ? GameData_GetSaveControl(gd) : NULL;
++    if (save != NULL && SaveControl_GetStatus(save)) {
++        NitroPort_LiveSyncEmitSimple(NITRO_LS_EVT_NEW_GAME);
++    } else {
++        NitroPort_LiveSyncEmitSimple(NITRO_LS_EVT_SAVE_LOADED);
++    }
++    if (NitroPort_Option(NITRO_OPT_LIVESYNC_AUTOSTART) != 0 ||
++        (gsys != NULL && GSYS_IsCGearOn(gsys))) {
++        NitroPort_LiveSyncSetEnabled(1);
++    }
++    sOtelFrameCounter = 0;
++    sLastScriptId = 0;
++    ls_push_otel_game_context(gsys);
++}
++
++void LiveSyncGame_OnFrame(GameSystem *gsys) {
++    NitroPort_LiveSyncPollGame();
++    if (gsys != NULL && ++sOtelFrameCounter >= 15u) {
++        sOtelFrameCounter = 0;
++        ls_push_otel_game_context(gsys);
++    }
++    if (!NitroPort_LiveSyncIsEnabled() || gsys == NULL) {
++        return;
++    }
++    if (++sFrameCounter < 15u) {
++        return;
++    }
++    sFrameCounter = 0;
++
++    {
++        GameData *gd = GSYS_GetGameData(gsys);
++        SaveControl *save = gd != NULL ? GameData_GetSaveControl(gd) : NULL;
++        EventWork *ew = gd != NULL ? GameData_GetEventWork(gd) : NULL;
++        TrainerGameInfoSave *tgi = save != NULL ? getTrainerGameInfoAddress(save) : NULL;
++        PokemonParty *party = gd != NULL ? GameData_GetParty(gd) : NULL;
++        uint8_t season, tod, unova, johto, fl, jl;
++        uint32_t i, phash;
++
++        if (gd == NULL || ew == NULL) {
++            return;
++        }
++        if (!sShadowInit) {
++            ls_reset_shadows(gd);
++            return;
++        }
++
++        /* 1. Season & time of day */
++        season = GameData_GetSeason(gd);
++        tod = (uint8_t)GameData_GetDayPeriod(gd);
++        if (season != sShadowSeason || tod != sShadowTimeOfDay) {
++            sShadowSeason = season;
++            sShadowTimeOfDay = tod;
++            NitroPort_LiveSyncEmitWorldState(season, tod);
++        }
++
++        /* 2. Badges & League clears */
++        unova = tgi != NULL ? (uint8_t)(tgi->badges & 0xFFu) : 0;
++        johto = LiveSyncExt_GetJohtoBadgeMask();
++        fl = EventWork_FlagGet(ew, 2400) ? 1u : 0u;
++        jl = LiveSyncExt_GetJohtoLeague();
++        if (unova != sShadowUnovaBadges) {
++            uint8_t gained = (uint8_t)(unova & ~sShadowUnovaBadges);
++            uint8_t bit;
++            sShadowUnovaBadges = unova;
++            for (bit = 0; bit < 8; bit++) {
++                if (gained & (1u << bit)) {
++                    NitroPort_LiveSyncEmitBadge(NITRO_LS_BADGE_UNOVA, (uint8_t)(bit + 1), unova, johto);
++                }
++            }
++        }
++        if (johto != sShadowJohtoBadges) {
++            uint8_t gained = (uint8_t)(johto & ~sShadowJohtoBadges);
++            uint8_t bit;
++            sShadowJohtoBadges = johto;
++            for (bit = 0; bit < 8; bit++) {
++                if (gained & (1u << bit)) {
++                    NitroPort_LiveSyncEmitBadge(NITRO_LS_BADGE_JOHTO, (uint8_t)(bit + 1), unova, johto);
++                }
++            }
++        }
++        if (fl && !sShadowFirstLeague) {
++            sShadowFirstLeague = 1;
++            NitroPort_LiveSyncEmitBadge(NITRO_LS_BADGE_LEAGUE, 1, unova, johto);
++        }
++        if (jl && !sShadowJohtoLeague) {
++            sShadowJohtoLeague = 1;
++            NitroPort_LiveSyncEmitBadge(NITRO_LS_BADGE_LEAGUE, 2, unova, johto);
++        }
++
++        /* 3. Starter detection */
++        if (sShadowStarter < 0 && party != NULL && PokemonParty_GetPkmCount(party) > 0) {
++            u16 *sp = EventWork_GetWorkPtr(ew, EVENT_WORK_STARTER);
++            if (sp != NULL && *sp <= 2u) {
++                static const uint16_t kStarterSpecies[3] = { 495u, 498u, 501u };
++                sShadowStarter = (int8_t)*sp;
++                NitroPort_LiveSyncEmitStarter((uint8_t)*sp, kStarterSpecies[*sp]);
++            }
++        }
++
++        /* 4. Stock saved EventWork diff (skip local scratch 0..31) */
++        for (i = 32; i < EVENT_WORK_COUNT; i++) {
++            if (ew->works[i] != sShadowWorks[i]) {
++                uint16_t oldVal = sShadowWorks[i];
++                sShadowWorks[i] = ew->works[i];
++                NitroPort_LiveSyncEmitWork((uint16_t)(EVENT_WORK_LOCAL_00 + i), oldVal, ew->works[i]);
++            }
++        }
++        LiveSyncExt_DiffWorks();
++
++        /* 5. Party change detection (coalesced) */
++        phash = ls_hash_party(party);
++        if (phash != sShadowPartyHash) {
++            sShadowPartyHash = phash;
++            NitroPort_LiveSyncNotifyPartyDirty();
++        }
++    }
++}
++
++void LiveSyncGame_OnCGearPower(BOOL on) {
++    if (on) {
++        NitroPort_LiveSyncSetEnabled(1);
++    } else if (NitroPort_Option(NITRO_OPT_LIVESYNC_AUTOSTART) == 0) {
++        NitroPort_LiveSyncSetEnabled(0);
++    }
++}
++
++void LiveSyncGame_OnZoneChanged(u16 zoneId) {
++    if (zoneId != sLastZone) {
++        u16 prev = sLastZone == 0xFFFFu ? zoneId : sLastZone;
++        sLastZone = zoneId;
++        sLastScriptId = 0;
++        NitroPort_LiveSyncEmitZone(zoneId, prev);
++    }
++    ls_push_otel_game_context(NULL);
++}
++
++void LiveSyncGame_OnBattleStart(const BattleSetup *setup) {
++    NitroLiveSyncBattleInfo info;
++    int pIdx, i;
++
++    if (setup == NULL) {
++        return;
++    }
++    memset(&info, 0, sizeof(info));
++    info.kind = (setup->battleType == BTL_TYPE_WILD) ? NITRO_LS_BATTLE_WILD : NITRO_LS_BATTLE_TRAINER;
++    switch (setup->battleStyle) {
++    case BTL_STYLE_DOUBLE: info.style = NITRO_LS_STYLE_DOUBLE; break;
++    case BTL_STYLE_TRIPLE: info.style = NITRO_LS_STYLE_TRIPLE; break;
++    case BTL_STYLE_ROTATION: info.style = NITRO_LS_STYLE_ROTATION; break;
++    default: info.style = NITRO_LS_STYLE_SINGLE; break;
++    }
++    info.zoneId = setup->fieldSituation.env.zoneId;
++    if (setup->trainers[1] != NULL) {
++        info.trainers[0] = (uint16_t)setup->trainers[1]->trainerId;
++    }
++    if (setup->trainers[3] != NULL) {
++        info.trainers[1] = (uint16_t)setup->trainers[3]->trainerId;
++    }
++    for (pIdx = 1; pIdx <= 3; pIdx += 2) {
++        PokemonParty *opp = setup->party[pIdx];
++        int cnt;
++        if (opp == NULL) continue;
++        cnt = PokemonParty_GetPkmCount(opp);
++        for (i = 0; i < cnt && info.oppCount < NITRO_LIVESYNC_MAX_BATTLE_OPPS; i++) {
++            PartyPkm *m = PokemonParty_GetPkm(opp, (u32)i);
++            if (m == NULL) continue;
++            info.opps[info.oppCount].species =
++                LiveSyncExt_NormalizeSpecies((uint16_t)PokemonParty_GetParam(m, PKM_PARAM_SPECIES, NULL));
++            info.opps[info.oppCount].form = (uint8_t)PokemonParty_GetParam(m, PKM_PARAM_FORM, NULL);
++            info.opps[info.oppCount].level = (uint8_t)PokemonParty_GetParam(m, PKM_PARAM_LEVEL, NULL);
++            info.oppCount++;
++        }
++    }
++    sActiveBattle = info;
++    sInBattle = 1;
++    NitroPort_LiveSyncEmitBattleStart(&info);
++    ls_push_otel_game_context(NULL);
++}
++
++void LiveSyncGame_OnBattleEnd(const BattleSetup *setup) {
++    uint8_t res = NITRO_LS_RESULT_DRAW;
++
++    if (setup != NULL) {
++        switch (setup->result) {
++        case BATTLE_RESULT_VICTORY: res = NITRO_LS_RESULT_WIN; break;
++        case BATTLE_RESULT_DEFEAT: res = NITRO_LS_RESULT_LOSE; break;
++        case BATTLE_RESULT_FLEE:
++        case BATTLE_RESULT_FLEE_FOE: res = NITRO_LS_RESULT_FLEE; break;
++        case BATTLE_RESULT_CAPTURE: res = NITRO_LS_RESULT_CAPTURE; break;
++        default: res = NITRO_LS_RESULT_DRAW; break;
++        }
++    }
++    NitroPort_LiveSyncEmitBattleEnd(res, sActiveBattle.kind, sActiveBattle.trainers[0], sActiveBattle.trainers[1]);
++    sInBattle = 0;
++    LiveSyncGame_OnBattleMoveEnd();
++    LiveSyncGame_OnBattleEffectEnd();
++    LiveSyncGame_OnBattleSpritesClear();
++    NitroPort_LiveSyncNotifyPartyDirty();
++    ls_push_otel_game_context(NULL);
++}
++
++void LiveSyncGame_BeginCatchStore(void) {
++    sSuppressPartyReceive = 1;
++}
++
++void LiveSyncGame_EndCatchStore(void) {
++    sSuppressPartyReceive = 0;
++}
++
++void LiveSyncGame_OnPokemonCaught(GameData *gameData, PartyPkm *pkm, BOOL isNewDex, BOOL toBox, u32 boxIndex) {
++    NitroLiveSyncMon mon;
++    uint8_t slot = 0;
++
++    if (pkm == NULL || !ls_fill_party_pkm(pkm, 0, &mon)) {
++        return;
++    }
++    if (!toBox && gameData != NULL) {
++        PokemonParty *party = GameData_GetParty(gameData);
++        if (party != NULL && PokemonParty_GetPkmCount(party) > 0) {
++            slot = (uint8_t)(PokemonParty_GetPkmCount(party) - 1);
++            mon.slot = slot;
++        }
++    }
++    NitroPort_LiveSyncEmitCatch(&mon, isNewDex ? 1u : 0u, toBox ? NITRO_LS_DEST_BOX : NITRO_LS_DEST_PARTY,
++                                toBox ? (uint8_t)(boxIndex + 1) : 0u, slot, ls_current_zone(gameData));
++    if (!toBox) {
++        NitroPort_LiveSyncNotifyPartyDirty();
++    } else if (boxIndex < NITRO_LIVESYNC_MAX_BOXES) {
++        NitroPort_LiveSyncNotifyBoxDirty((uint8_t)boxIndex);
++    }
++}
++
++void LiveSyncGame_OnPartyAddPkm(PokemonParty *party, PartyPkm *pkm) {
++    GameData *gd = ls_get_game_data();
++    NitroLiveSyncMon mon;
++    uint8_t slot;
++
++    if (gd == NULL || party == NULL || pkm == NULL || party != GameData_GetParty(gd)) {
++        return;
++    }
++    slot = PokemonParty_GetPkmCount(party) > 0 ? (uint8_t)(PokemonParty_GetPkmCount(party) - 1) : 0u;
++    if (!sSuppressPartyReceive && ls_fill_party_pkm(pkm, slot, &mon)) {
++        uint16_t zoneId = ls_current_zone(gd);
++        if (mon.egg) {
++            NitroPort_LiveSyncEmitEgg(0, slot, mon.species, mon.form, mon.shiny, zoneId);
++        } else {
++            NitroPort_LiveSyncEmitReceiveMon(&mon, NITRO_LS_DEST_PARTY, 0, slot, zoneId);
++        }
++    }
++    NitroPort_LiveSyncNotifyPartyDirty();
++}
++
++void LiveSyncGame_OnBagChange(BagSave *bag, u16 item, s32 delta) {
++    GameData *gd = ls_get_game_data();
++    PlayerState *ps;
++    u16 zoneId = 0;
++    u16 total;
++
++    if (gd == NULL || bag == NULL || bag != GameData_GetBag(gd) || item == 0) {
++        return;
++    }
++    ps = GameData_GetPlayerState(gd);
++    if (ps != NULL) {
++        zoneId = PlayerState_GetZoneID(ps);
++    }
++    total = (u16)BagSave_GetExistingItemCount(bag, item);
++    NitroPort_LiveSyncEmitItem(item, delta, total, zoneId);
++}
++
++void LiveSyncGame_OnBoxDirty(u32 boxIndex) {
++    if (boxIndex < NITRO_LIVESYNC_MAX_BOXES) {
++        NitroPort_LiveSyncNotifyBoxDirty((uint8_t)boxIndex);
++    }
++}
++
++void LiveSyncGame_OnDexSeen(PartyPkm *pkm) {
++    BOOL wasEnc;
++    u16 species;
++    u8 form, gender, shiny;
++
++    if (pkm == NULL || !NitroPort_LiveSyncIsEnabled()) {
++        return;
++    }
++    wasEnc = PokemonParty_DecryptPkm(pkm);
++    if (PokemonParty_GetParam(pkm, PKM_PARAM_IS_EGG, NULL)) {
++        PokemonParty_EncryptPkm(pkm, wasEnc);
++        return;
++    }
++    species = LiveSyncExt_NormalizeSpecies((u16)PokemonParty_GetParam(pkm, PKM_PARAM_SPECIES, NULL));
++    form = (u8)PokemonParty_GetParam(pkm, PKM_PARAM_FORM, NULL);
++    gender = PokemonParty_GetSex(pkm);
++    shiny = PokemonParty_IsRare(pkm) ? 1u : 0u;
++    PokemonParty_EncryptPkm(pkm, wasEnc);
++    if (species != 0) {
++        NitroPort_LiveSyncEmitDexSeen(species, form, gender, shiny);
++    }
++}
++
++void LiveSyncGame_OnFlagChanged(u16 flagId, BOOL value) {
++    if (flagId == 0 || (flagId >= EVENT_FLAG_TEMP_0 && flagId < EVENT_FLAG_TEMP_0 + EVENT_FLAG_TEMP_COUNT)) {
++        return;
++    }
++    LiveSyncExt_OnFlagNotified(flagId, value ? 1u : 0u);
++    NitroPort_LiveSyncEmitFlag(flagId, value ? 1u : 0u);
++    if (value && flagId >= EVENT_FLAG_EXAMINED_FLOCCESY_RANCH &&
++        flagId < EVENT_FLAG_EXAMINED_FLOCCESY_RANCH + HIDDEN_HOLLOW_COUNT) {
++        uint8_t grottoId = (uint8_t)(flagId - EVENT_FLAG_EXAMINED_FLOCCESY_RANCH);
++        if ((sSessionGrottoVisitedMask & (1u << grottoId)) == 0u) {
++            GameData *gd = ls_get_game_data();
++            EventWork *ew = gd != NULL ? GameData_GetEventWork(gd) : NULL;
++            SaveControl *save = gd != NULL ? GameData_GetSaveControl(gd) : NULL;
++            RivalDataSave *rival = save != NULL ? getHollow_RivalData(save) : NULL;
++            uint32_t mask;
++            sSessionGrottoVisitedMask |= (1u << grottoId);
++            mask = ls_compute_grotto_visited_mask(ew, rival, ls_current_zone(gd));
++            NitroPort_LiveSyncEmitGrotto(grottoId, mask);
++        }
++    }
++}
++
++void LiveSyncGame_OnGrottoEntered(u8 hollow) {
++    GameData *gd;
++    EventWork *ew;
++    SaveControl *save;
++    RivalDataSave *rival;
++    uint32_t mask;
++
++    if (hollow >= HIDDEN_HOLLOW_COUNT) {
++        return;
++    }
++    sSessionGrottoVisitedMask |= (1u << hollow);
++    gd = ls_get_game_data();
++    ew = gd != NULL ? GameData_GetEventWork(gd) : NULL;
++    save = gd != NULL ? GameData_GetSaveControl(gd) : NULL;
++    rival = save != NULL ? getHollow_RivalData(save) : NULL;
++    mask = ls_compute_grotto_visited_mask(ew, rival, ZONE_HIDDEN_GROTTO);
++    NitroPort_LiveSyncEmitGrotto(hollow, mask);
++}
++
++void LiveSyncGame_OnNpcTrade(u8 offerIndex, PartyPkm *receivedPkm) {
++    GameData *gd = ls_get_game_data();
++    uint16_t species = 0;
++
++    if (offerIndex < 24u) {
++        sSessionTradeMask |= (1u << offerIndex);
++    }
++    if (receivedPkm != NULL) {
++        BOOL wasEnc = PokemonParty_DecryptPkm(receivedPkm);
++        species = LiveSyncExt_NormalizeSpecies((uint16_t)PokemonParty_GetParam(receivedPkm, PKM_PARAM_SPECIES, NULL));
++        PokemonParty_EncryptPkm(receivedPkm, wasEnc);
++    }
++    NitroPort_LiveSyncEmitNpcTrade(offerIndex, species, ls_current_zone(gd));
++    NitroPort_LiveSyncNotifyPartyDirty();
++}
++
++void LiveSyncGame_OnScriptStarted(u16 zoneId, u16 scriptId) {
++    sLastScriptId = scriptId;
++    NitroPort_LiveSyncEmitScript(zoneId, scriptId);
++    ls_push_otel_game_context(NULL);
++}
++
++void LiveSyncGame_OnDifficultyChanged(u8 difficulty) {
++    NitroPort_LiveSyncEmitDifficulty(difficulty);
++    ls_push_otel_game_context(NULL);
++}
++
++void LiveSyncGame_OnEvolved(PartyPkm *pkm, u16 fromSpecies, u16 toSpecies) {
++    GameData *gd = ls_get_game_data();
++    uint8_t slot = 0;
++
++    if (gd != NULL && pkm != NULL) {
++        PokemonParty *party = GameData_GetParty(gd);
++        int i, cnt = party != NULL ? PokemonParty_GetPkmCount(party) : 0;
++        for (i = 0; i < cnt; i++) {
++            if (PokemonParty_GetPkm(party, (u32)i) == pkm) {
++                slot = (uint8_t)i;
++                break;
++            }
++        }
++    }
++    NitroPort_LiveSyncEmitEvolve(slot, LiveSyncExt_NormalizeSpecies(fromSpecies),
++                                 LiveSyncExt_NormalizeSpecies(toSpecies));
++    NitroPort_LiveSyncNotifyPartyDirty();
++}
++
++void LiveSyncGame_OnEggHatched(PartyPkm *pkm) {
++    GameData *gd = ls_get_game_data();
++    uint8_t slot = 0;
++    u16 species;
++    u8 form, shiny;
++
++    if (pkm == NULL) {
++        return;
++    }
++    if (gd != NULL) {
++        PokemonParty *party = GameData_GetParty(gd);
++        int i, cnt = party != NULL ? PokemonParty_GetPkmCount(party) : 0;
++        for (i = 0; i < cnt; i++) {
++            if (PokemonParty_GetPkm(party, (u32)i) == pkm) {
++                slot = (uint8_t)i;
++                break;
++            }
++        }
++    }
++    species = LiveSyncExt_NormalizeSpecies((u16)PokemonParty_GetParam(pkm, PKM_PARAM_SPECIES, NULL));
++    form = (u8)PokemonParty_GetParam(pkm, PKM_PARAM_FORM, NULL);
++    shiny = PokemonParty_IsRare(pkm) ? 1u : 0u;
++    NitroPort_LiveSyncEmitEgg(1, slot, species, form, shiny, ls_current_zone(gd));
++    NitroPort_LiveSyncNotifyPartyDirty();
++}
++
++void LiveSyncGame_OnGameSaved(void) {
++    NitroPort_LiveSyncEmitSimple(NITRO_LS_EVT_GAME_SAVED);
++}
++
++#endif // SDK_PORT_3DS
+diff --git a/src/system/net/net_game_sync_settings_proc.c b/src/system/net/net_game_sync_settings_proc.c
+index 73be601658..7daad8fbc8 100644
+--- a/src/system/net/net_game_sync_settings_proc.c
++++ b/src/system/net/net_game_sync_settings_proc.c
+@@ -9,6 +9,9 @@
+ #include "system/save_data/save_data_save_control.h"
+ #include "wifi/game_sync/game_sync.h"
+ #include "wifi/login/login.h"
++#if defined(SDK_PORT_3DS)
++#include "demo/title/title_start_menu.h"
++#endif
+ 
+ // The proc of the start menu's Game Sync settings: logs in, runs the Dream World account screens of overlay 199,
+ // logs out and restarts the game. The file's name is a guess, from what it does: the ROM has no string for it
+@@ -29,6 +32,9 @@ typedef struct {
+     u8 loginBuffer[0x174];
+     HeapID heapId;
+     u32 state;
++#if defined(SDK_PORT_3DS)
++    EventGameSync liveSyncEvent;
++#endif
+ } GameSyncSettingsWork;
+ 
+ static BOOL GameSyncSettings_Init(GameProc *proc, u32 *state, void *param, void *work);
+@@ -50,6 +56,13 @@ static BOOL GameSyncSettings_Init(GameProc *proc, u32 *state, void *param, void
+     MI_CpuFill8(work, 0, sizeof(GameSyncSettingsWork));
+     work->heapId = HEAPID_GAME_SYNC_SETTINGS;
+     work->gameData = GameData_Create(HEAPID_GAME_SYNC_SETTINGS);
++#if defined(SDK_PORT_3DS)
++    work->liveSyncEvent.gsys = NULL;
++    work->liveSyncEvent.gameData = work->gameData;
++    work->liveSyncEvent.save = GameData_GetSaveControl(work->gameData);
++    work->liveSyncEvent.directLiveSync = TRUE;
++    work->state = GAME_SYNC_SETTINGS_LOGIN;
++#else
+     if (DreamWorldSave_GetIDShown(getDreamWorldStuffAddress(GameData_GetSaveControl(work->gameData)))) {
+         work->state = GAME_SYNC_SETTINGS_ACCOUNT;
+         work->account.mode = PDW_ACCOUNT_MODE_SHOW_ID;
+@@ -57,12 +70,23 @@ static BOOL GameSyncSettings_Init(GameProc *proc, u32 *state, void *param, void
+         work->state = GAME_SYNC_SETTINGS_LOGIN;
+         work->account.mode = PDW_ACCOUNT_MODE_CREATE;
+     }
++#endif
+     return TRUE;
+ }
+ 
+ static BOOL GameSyncSettings_Main(GameProc *proc, u32 *state, void *param, void *data) {
+     GameSyncSettingsWork *work = data;
+ 
++#if defined(SDK_PORT_3DS)
++    switch (work->state) {
++    case GAME_SYNC_SETTINGS_LOGIN:
++        GCTX_ProcManagerQueueProc(OVERLAY_GAME_SYNC, &GAME_SYNC_MENU_PROC_FUNCTIONS, &work->liveSyncEvent);
++        work->state = GAME_SYNC_SETTINGS_END;
++        return FALSE;
++    default:
++        return TRUE;
++    }
++#else
+     switch (work->state) {
+     case GAME_SYNC_SETTINGS_LOGIN:
+         work->login.gameData = work->gameData;
+@@ -109,6 +133,7 @@ static BOOL GameSyncSettings_Main(GameProc *proc, u32 *state, void *param, void
+         return TRUE;
+     }
+     return FALSE;
++#endif
+ }
+ 
+ static BOOL freeMemResetSystem(GameProc *proc, u32 *state, void *param, void *data) {
+@@ -117,6 +142,10 @@ static BOOL freeMemResetSystem(GameProc *proc, u32 *state, void *param, void *da
+     GameData_Free(work->gameData);
+     GFL_ProcReleaseSubsystem(proc);
+     GFL_HeapDelete(HEAPID_GAME_SYNC_SETTINGS);
++#if defined(SDK_PORT_3DS)
++    GCTX_ProcManagerReplaceProc(OVERLAY_ID(162), &START_MENU_PROC_FUNCTIONS, NULL);
++#else
+     OS_ResetSystem(0);
++#endif
+     return TRUE;
+ }
+diff --git a/src/system/save_data/save_data_bag.c b/src/system/save_data/save_data_bag.c
+index 0ba413e974..e0ea4514fd 100644
+--- a/src/system/save_data/save_data_bag.c
++++ b/src/system/save_data/save_data_bag.c
+@@ -832,6 +832,10 @@ static BagItem *BagSave_AddItemCore(BagSave *bag, u32 item, int count) {
+ 
+ BOOL BagSave_AddItem(BagSave *bag, u16 item, u16 count, u32 heapId) {
+     if (BagSave_AddItemCore(bag, item, count) != NULL) {
++#if defined(SDK_PORT_3DS)
++        extern void LiveSyncGame_OnBagChange(BagSave *bag, u16 item, s32 delta);
++        LiveSyncGame_OnBagChange(bag, item, (s32)count);
++#endif
+         return TRUE;
+     }
+     return FALSE;
+@@ -848,6 +852,12 @@ BOOL BagSave_AddItemAsFirst(BagSave *bag, u32 item, u32 count, u32 heapId) {
+     BagSave_GetPocketPtrByItem(bag, item, &items, &max);
+     BagSave_ForceItemAsLast(bag, slot->item);
+     BagSave_MoveLastToFirst(items, BagSave_GetUniqueItemCount(items, max));
++#if defined(SDK_PORT_3DS)
++    {
++        extern void LiveSyncGame_OnBagChange(BagSave *bag, u16 item, s32 delta);
++        LiveSyncGame_OnBagChange(bag, (u16)item, (s32)count);
++    }
++#endif
+     return TRUE;
+ }
+ 
+@@ -952,6 +962,12 @@ BOOL BagSave_SubItem(BagSave *bag, u16 item, u16 count, HeapID heapId) {
+     }
+     BagSave_GetPocketPtrByItem(bag, item, &slot, &max);
+     BagSave_Defragment(slot, max);
++#if defined(SDK_PORT_3DS)
++    {
++        extern void LiveSyncGame_OnBagChange(BagSave *bag, u16 item, s32 delta);
++        LiveSyncGame_OnBagChange(bag, item, -(s32)count);
++    }
++#endif
+     return TRUE;
+ }
+ 
+diff --git a/src/system/save_data/save_data_box.c b/src/system/save_data/save_data_box.c
+index 66acd6163a..284d619297 100644
+--- a/src/system/save_data/save_data_box.c
++++ b/src/system/save_data/save_data_box.c
+@@ -114,6 +114,12 @@ BOOL BoxSaveAccessor_InsertPkmCore(BoxSaveAccessor *boxes, u32 trayNumber, BoxPk
+         if (PML_PkmGetParam(&tray->pkm[pos], PKM_PARAM_SPECIES, NULL) == 0) {
+             tray->pkm[pos] = *pkm;
+             PML_PkmPPRecover(&tray->pkm[pos]);
++#if defined(SDK_PORT_3DS)
++            {
++                extern void LiveSyncGame_OnBoxDirty(u32 boxIndex);
++                LiveSyncGame_OnBoxDirty(trayNumber);
++            }
++#endif
+             return TRUE;
+         }
+     }
+@@ -131,6 +137,12 @@ BOOL BoxSaveAccessor_SetPkm(BoxSaveAccessor *boxes, u32 trayNumber, u32 pos, Box
+         tray = BoxSaveAccessor_GetBox(boxes, trayNumber);
+         tray->pkm[pos] = *pkm;
+         PML_PkmPPRecover(&tray->pkm[pos]);
++#if defined(SDK_PORT_3DS)
++        {
++            extern void LiveSyncGame_OnBoxDirty(u32 boxIndex);
++            LiveSyncGame_OnBoxDirty(trayNumber);
++        }
++#endif
+         return TRUE;
+     }
+     GFL_ASSERT(0);
+@@ -144,6 +156,13 @@ void BoxSaveAccessor_SwapPkms(BoxSaveAccessor *boxes, u32 trayNumber1, u32 posit
+ 
+     tray1->pkm[position1] = tray2->pkm[pos2];
+     tray2->pkm[pos2] = pkm;
++#if defined(SDK_PORT_3DS)
++    {
++        extern void LiveSyncGame_OnBoxDirty(u32 boxIndex);
++        LiveSyncGame_OnBoxDirty(trayNumber1);
++        if (trayNumber2 != trayNumber1) LiveSyncGame_OnBoxDirty(trayNumber2);
++    }
++#endif
+ }
+ 
+ void BoxSaveAccessor_ClearPkm(BoxSaveAccessor *boxes, u32 trayNumber, u32 pos) {
+diff --git a/src/system/save_data/save_data_misc.c b/src/system/save_data/save_data_misc.c
+index 6f99324531..d6f9055125 100644
+--- a/src/system/save_data/save_data_misc.c
++++ b/src/system/save_data/save_data_misc.c
+@@ -127,4 +127,10 @@ u8 getHollowNumber(RivalDataSave *save) {
+ 
+ void setHollowNumber(RivalDataSave *data, u8 num) {
+     data->hollowNumber = num;
++#if defined(SDK_PORT_3DS)
++    {
++        extern void LiveSyncGame_OnGrottoEntered(u8 hollow);
++        LiveSyncGame_OnGrottoEntered(num);
++    }
++#endif
+ }
+diff --git a/src/system/save_data/save_data_pokedex.c b/src/system/save_data/save_data_pokedex.c
+index 797148e909..fed4bf84d1 100644
+--- a/src/system/save_data/save_data_pokedex.c
++++ b/src/system/save_data/save_data_pokedex.c
+@@ -508,7 +508,14 @@ u16 PokemonDex_GetCaughtNoUnova(PokemonDexSave *pokedex, HeapID heapId) {
+ }
+ 
+ void PokemonDex_RegistPkm(PokemonDexSave *pokedex, PartyPkm *pkm) {
+-    BOOL wasEncrypted = PokemonParty_DecryptPkm(pkm);
++    BOOL wasEncrypted;
++#if defined(SDK_PORT_3DS)
++    {
++        extern void LiveSyncGame_OnDexSeen(PartyPkm *pkm);
++        LiveSyncGame_OnDexSeen(pkm);
++    }
++#endif
++    wasEncrypted = PokemonParty_DecryptPkm(pkm);
+     BOOL rare;
+     u32 personality;
+     u32 sex;
+diff --git a/src/system/save_data/save_data_save_control.c b/src/system/save_data/save_data_save_control.c
+index e9e7d74467..af9f6fba34 100644
+--- a/src/system/save_data/save_data_save_control.c
++++ b/src/system/save_data/save_data_save_control.c
+@@ -211,6 +211,12 @@ u32 SaveControl_ContinueSave(SaveControl *save) {
+         }
+         save->newGame = FALSE;
+         save->dataExists = TRUE;
++#if defined(SDK_PORT_3DS)
++        {
++            extern void LiveSyncGame_OnGameSaved(void);
++            LiveSyncGame_OnGameSaved();
++        }
++#endif
+     }
+     return result;
+ }
+diff --git a/src/system/ui/ui_key_info.c b/src/system/ui/ui_key_info.c
+index dd5809f109..8adec2d1a2 100644
+--- a/src/system/ui/ui_key_info.c
++++ b/src/system/ui/ui_key_info.c
+@@ -77,6 +77,12 @@ void SetGameDifficulty(KeyInfoSave *keyInfo, u32 difficulty) {
+     u32 value = UNOVA_LINK_DIFFICULTY_KEYS[difficulty];
+ 
+     keyInfo->difficulty = value ^ keyInfo->seed;
++#if defined(SDK_PORT_3DS)
++    {
++        extern void LiveSyncGame_OnDifficultyChanged(u8 difficulty);
++        LiveSyncGame_OnDifficultyChanged((u8)difficulty);
++    }
++#endif
+ }
+ 
+ u32 GetGameDifficulty(KeyInfoSave *keyInfo) {
+diff --git a/src/wifi/game_sync/game_sync_menu.c b/src/wifi/game_sync/game_sync_menu.c
+index 9a05a6d1d3..d0dc81ee14 100644
+--- a/src/wifi/game_sync/game_sync_menu.c
++++ b/src/wifi/game_sync/game_sync_menu.c
+@@ -357,7 +357,7 @@ static void GameSyncMenu_StateFadeOut(GameSyncMenuWork *work) {
+     switch (work->result) {
+     case GAME_SYNC_RESULT_CONNECT:
+     case GAME_SYNC_RESULT_WIFI_SETTINGS:
+-        if (GFL_NetIsInitialized()) {
++        if (GFL_NetIsInitialized() && work->gsys != NULL) {
+             GameCommSystem_ExitRequest(GSYS_GetGameCommSystem(work->gsys));
+         }
+         break;
+@@ -411,8 +411,16 @@ static void GameSyncMenu_OnButtonAnimEnd(u32 param, fx32 frame) {
+             GameSyncMenu_DimSubScreen(work, TRUE);
+             GameSyncMenu_ChangeState(work, GameSyncMenu_StateWifiSettingsYesNumber, 486);
+         }
++#if defined(SDK_PORT_3DS)
++    } else if (work->result == GAME_SYNC_RESULT_CONNECT) {
++        extern void GameSyncMenu_EnterLiveSyncStatus(GameSyncMenuWork *work);
++        GameSyncMenu_EnterLiveSyncStatus(work);
++    } else if (work->result == GAME_SYNC_RESULT_WIFI_SETTINGS) {
++        GameSyncMenu_ChangeState(work, GameSyncMenu_StateSaveAsk, 498);
++#else
+     } else if (work->result == GAME_SYNC_RESULT_CONNECT || work->result == GAME_SYNC_RESULT_WIFI_SETTINGS) {
+         GameSyncMenu_ChangeState(work, GameSyncMenu_StateSaveAsk, 498);
++#endif
+     } else {
+         GameSyncMenu_ChangeState(work, GameSyncMenu_StateFadeOut, 501);
+     }
+@@ -920,8 +928,22 @@ static BOOL GameSyncMenu_ProcInit(GameProc *proc, u32 *state, void *param, void
+     GFL_WipeSet(WIPE_MODE_BOTH, WIPE_TYPE_FADE_IN, WIPE_TYPE_FADE_IN, color, 6, 1, work->heapId);
+     event->fromWifiSettings = FALSE;
+     GFL_BGSystemSetEnabledBGsB(GX_PLANEMASK_ALL);
+-    GameSyncMenu_ChangeState(work, GameSyncMenu_StateShowButtons, 1471);
+     work->param = event;
++#if defined(SDK_PORT_3DS)
++    if (event->directLiveSync) {
++        extern void GameSyncMenu_EnterLiveSyncStatus(GameSyncMenuWork *work);
++        int i;
++        for (i = 0; i < GAME_SYNC_MENU_ACTOR_COUNT; i++) {
++            if (work->actors[i] != NULL) {
++                CellActor_SetVisible(work->actors[i], FALSE);
++            }
++        }
++        GameSyncMenu_EnterLiveSyncStatus(work);
++    } else
++#endif
++    {
++        GameSyncMenu_ChangeState(work, GameSyncMenu_StateShowButtons, 1471);
++    }
+     GFL_NetSetIconScreen(FALSE, work->heapId);
+     GCTX_HIDSetUsingTouch(TRUE);
+     return TRUE;
+@@ -948,10 +970,10 @@ static BOOL GameSyncMenu_ProcMain(GameProc *proc, u32 *state, void *param, void
+     GFL_BGSystemMoveBG(4, BG_MOVE_SET_Y, work->bgScroll);
+     work->bgScroll--;
+     CellActorSystem_Draw();
+-    if (!work->ending) {
++    if (!work->ending && work->gsys != NULL) {
+         GSYS_TryBootGameComm(work->gsys);
+     }
+-    if (GFL_WipeIsFinished() && GSYS_IsLowBatteryCGearOff(work->gsys)) {
++    if (GFL_WipeIsFinished() && work->gsys != NULL && GSYS_IsLowBatteryCGearOff(work->gsys)) {
+         work->result = GAME_SYNC_RESULT_NONE;
+         done = TRUE;
+         Wipe_SetScreenCovered(0, WIPE_COLOR_BLACK);
+@@ -1013,3 +1035,346 @@ const GameProcFunctions GAME_SYNC_MENU_PROC_FUNCTIONS = {
+     GameSyncMenu_ProcMain,
+     GameSyncMenu_ProcExit,
+ };
++
++#if defined(SDK_PORT_3DS)
++#include <string.h>
++#include <nitro_port_livesync.h>
++#include <nitro_port_linkroom.h>
++#include <nitro_port_options.h>
++#include "gfl/input/input_key.h"
++
++static size_t gsm_put_str(char *dst, size_t cap, size_t pos, const char *src) {
++    if (src == NULL) {
++        return pos;
++    }
++    while (*src != '\0' && pos + 1u < cap) {
++        dst[pos++] = *src++;
++    }
++    dst[pos] = '\0';
++    return pos;
++}
++
++static size_t gsm_put_u32(char *dst, size_t cap, size_t pos, u32 val) {
++    char tmp[12];
++    size_t n = 0;
++    if (val == 0) {
++        return gsm_put_str(dst, cap, pos, "0");
++    }
++    while (val > 0 && n < sizeof(tmp)) {
++        tmp[n++] = (char)('0' + (val % 10u));
++        val /= 10u;
++    }
++    while (n > 0 && pos + 1u < cap) {
++        dst[pos++] = tmp[--n];
++    }
++    dst[pos] = '\0';
++    return pos;
++}
++
++static u32 sLiveSyncQrTick;
++static u8 sLiveSyncQrMode; /* 0=HTTPS LAN TLS (fallback IP), 1=HTTP IP, 2=HTTP .local */
++static u8 sLiveSyncLastState = 0xFFu;
++static u8 sLiveSyncLastClients = 0xFFu;
++static u32 sLiveSyncLastIp = 0xFFFFFFFFu;
++static u8 sLiveSyncLastTlsReady = 0xFFu;
++static u8 sLinkLastState = 0xFFu;
++static u8 sLinkLastPeers = 0xFFu;
++static u8 sLinkPickerMode;
++static u8 sLinkPickerCursor;
++static u8 sLinkPickerIdx[4] = { 0, 0, 0, 0 };
++static const char kLinkAlphabet[] = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
++
++static void GameSyncMenu_AppendAscii(StringBuf *buf, const char *s) {
++    GFL_StringBufClear(buf);
++    while (*s != '\0') {
++        unsigned char c = (unsigned char)*s++;
++        if (c == '\n') {
++            GFL_StringBufAppend(buf, CHAR_NEWLINE);
++        } else {
++            GFL_StringBufAppend(buf, (u16)c);
++        }
++    }
++}
++
++static void GameSyncMenu_DrawLiveSyncPanel(GameSyncMenuWork *work) {
++    NitroLiveSyncStatus st;
++    NitroLinkRoomStatus rs;
++    GFLBitmap *bmp;
++    char text[420];
++    const char *stateStr;
++    const char *roomStr;
++    const char *qrUrl;
++    uint8_t mods[NITRO_LIVESYNC_QR_MAX_SIZE * NITRO_LIVESYNC_QR_MAX_SIZE];
++    int qrSize;
++
++    if (work->messageWindow == NULL) {
++        return;
++    }
++    NitroPort_LiveSyncGetStatus(&st);
++    NitroPort_LinkRoomGetStatus(&rs);
++    sLiveSyncLastState = st.state;
++    sLiveSyncLastClients = st.clientCount;
++    sLiveSyncLastIp = st.ip;
++    sLiveSyncLastTlsReady = st.tlsReady;
++    sLinkLastState = rs.state;
++    sLinkLastPeers = rs.peerCount;
++
++    switch (st.state) {
++    case NITRO_LIVESYNC_CONNECTED: stateStr = "Connected"; break;
++    case NITRO_LIVESYNC_LISTENING: stateStr = "Listening"; break;
++    case NITRO_LIVESYNC_WAITING_WIFI: stateStr = "Waiting Wi-Fi"; break;
++    case NITRO_LIVESYNC_ERROR: stateStr = "Port Error"; break;
++    default: stateStr = "Off"; break;
++    }
++
++    switch (rs.state) {
++    case NITRO_LINKROOM_HOSTING: roomStr = "Hosting..."; break;
++    case NITRO_LINKROOM_CONNECTING: roomStr = "Connecting..."; break;
++    case NITRO_LINKROOM_JOINED: roomStr = "Joined"; break;
++    case NITRO_LINKROOM_ERROR: roomStr = rs.errorMsg[0] ? rs.errorMsg : "Error"; break;
++    default: roomStr = "Off"; break;
++    }
++
++    bmp = BmpWindow_GetBitmap(work->messageWindow);
++    GFL_BitmapFill(bmp, 15);
++    GFL_TextRndUpdateColorIndexLUT(1, 2, 15);
++
++    if (sLinkPickerMode) {
++        size_t pos = 0;
++        u32 i;
++        text[0] = '\0';
++        pos = gsm_put_str(text, sizeof(text), pos, "Join Online Room\n\nCode:  ");
++        for (i = 0; i < 4u; i++) {
++            char ch[2];
++            ch[0] = kLinkAlphabet[sLinkPickerIdx[i] & 31u];
++            ch[1] = '\0';
++            if (i == sLinkPickerCursor) {
++                pos = gsm_put_str(text, sizeof(text), pos, "[");
++                pos = gsm_put_str(text, sizeof(text), pos, ch);
++                pos = gsm_put_str(text, sizeof(text), pos, "] ");
++            } else {
++                pos = gsm_put_str(text, sizeof(text), pos, " ");
++                pos = gsm_put_str(text, sizeof(text), pos, ch);
++                pos = gsm_put_str(text, sizeof(text), pos, "  ");
++            }
++        }
++        pos = gsm_put_str(text, sizeof(text), pos,
++                          "\n\nLeft/Right: Slot\nUp/Down: Letter\nA: Join Room\nB: Cancel");
++        GameSyncMenu_AppendAscii(work->stringBuf, text);
++        GFL_TextRendererDrawToBitmap(bmp, 8, 8, work->stringBuf, work->font);
++    } else {
++        size_t pos = 0;
++        char httpsUrl[96];
++        const char *qrModeLabel = "TLS";
++        httpsUrl[0] = '\0';
++        if (st.tlsReady && st.tlsHostname[0] != '\0') {
++            size_t hpos = 0;
++            hpos = gsm_put_str(httpsUrl, sizeof(httpsUrl), hpos, "https://");
++            hpos = gsm_put_str(httpsUrl, sizeof(httpsUrl), hpos, st.tlsHostname);
++            hpos = gsm_put_str(httpsUrl, sizeof(httpsUrl), hpos, ":");
++            gsm_put_u32(httpsUrl, sizeof(httpsUrl), hpos, st.port ? st.port : 8765u);
++        }
++        text[0] = '\0';
++        pos = gsm_put_str(text, sizeof(text), pos, "LiveSync: ");
++        pos = gsm_put_str(text, sizeof(text), pos, stateStr);
++        pos = gsm_put_str(text, sizeof(text), pos, " (");
++        pos = gsm_put_u32(text, sizeof(text), pos, st.clientCount);
++        pos = gsm_put_str(text, sizeof(text), pos, st.tlsReady ? ") TLS\n" : ")\n");
++        if (st.tlsReady && st.wssUrl[0] != '\0') {
++            pos = gsm_put_str(text, sizeof(text), pos, st.wssUrl);
++        } else {
++            pos = gsm_put_str(text, sizeof(text), pos, st.mdnsUrl[0] ? st.mdnsUrl : "pokebw.local");
++        }
++        pos = gsm_put_str(text, sizeof(text), pos, "\n");
++        pos = gsm_put_str(text, sizeof(text), pos, st.url[0] ? st.url : "(no IP yet)");
++        pos = gsm_put_str(text, sizeof(text), pos, "\nRoom: ");
++        if (rs.state == NITRO_LINKROOM_JOINED && rs.code[0]) {
++            pos = gsm_put_str(text, sizeof(text), pos, rs.code);
++            pos = gsm_put_str(text, sizeof(text), pos, " (");
++            pos = gsm_put_u32(text, sizeof(text), pos, rs.peerCount);
++            pos = gsm_put_str(text, sizeof(text), pos, "/8)");
++        } else {
++            pos = gsm_put_str(text, sizeof(text), pos, roomStr);
++        }
++
++        if (sLiveSyncQrMode == 0u && httpsUrl[0] != '\0') {
++            qrUrl = httpsUrl;
++            qrModeLabel = "HTTPS";
++        } else if (sLiveSyncQrMode == 2u) {
++            qrUrl = st.mdnsUrl[0] ? st.mdnsUrl : "http://pokebw.local:8765";
++            qrModeLabel = ".local";
++        } else {
++            qrUrl = st.url[0] ? st.url : st.mdnsUrl;
++            qrModeLabel = "IP";
++        }
++
++        pos = gsm_put_str(text, sizeof(text), pos, "\n\nA: Toggle\nX: QR (");
++        pos = gsm_put_str(text, sizeof(text), pos, qrModeLabel);
++        pos = gsm_put_str(text, sizeof(text), pos, ")\nY: ");
++        pos = gsm_put_str(text, sizeof(text), pos,
++                          rs.state == NITRO_LINKROOM_JOINED ? "Leave Room" : "Host Room");
++        gsm_put_str(text, sizeof(text), pos, "\nL: Join Room\nB: Back");
++
++        GameSyncMenu_AppendAscii(work->stringBuf, text);
++        GFL_TextRendererDrawToBitmap(bmp, 4, 4, work->stringBuf, work->font);
++
++        if (qrUrl != NULL && qrUrl[0] != '\0' && st.state != NITRO_LIVESYNC_OFF) {
++            qrSize = NitroPort_LiveSyncEncodeQR(qrUrl, mods, (int)sizeof(mods));
++            if (qrSize > 0) {
++                int scale = 2;
++                int quiet = scale * 4; /* ISO/IEC 18004 full 4-module quiet zone */
++                int pxSize = qrSize * scale;
++                int x0 = 236 - quiet - pxSize;
++                int y0 = 172 - quiet - pxSize;
++                int x, y;
++                GFL_BitmapFillArea(bmp, (s16)(x0 - quiet), (s16)(y0 - quiet),
++                                   (u16)(pxSize + quiet * 2), (u16)(pxSize + quiet * 2), 15);
++                for (y = 0; y < qrSize; y++) {
++                    for (x = 0; x < qrSize; x++) {
++                        if (mods[y * qrSize + x]) {
++                            GFL_BitmapFillArea(bmp, (s16)(x0 + x * scale), (s16)(y0 + y * scale),
++                                               (u16)scale, (u16)scale, 1);
++                        }
++                    }
++                }
++            }
++        }
++    }
++
++    BmpWindow_DrawFrame(work->messageWindow, TRUE, work->frameChars, 12);
++    BmpWindow_FlushChar(work->messageWindow);
++    BmpWindow_FlushMap(work->messageWindow);
++    GFL_BGSystemQueueScriptLoad(5);
++}
++
++static void GameSyncMenu_StateLiveSyncStatus(GameSyncMenuWork *work) {
++    u32 keys;
++    if (!GFL_WipeIsFinished()) {
++        return;
++    }
++    keys = GCTX_HIDGetPressedKeys();
++
++    if (sLinkPickerMode) {
++        if (keys & PAD_BUTTON_B) {
++            GFL_SoundSEPlay(SEQ_SE_SYS_70);
++            sLinkPickerMode = 0;
++            GameSyncMenu_DrawLiveSyncPanel(work);
++            return;
++        }
++        if (keys & PAD_KEY_LEFT) {
++            GFL_SoundSEPlay(SEQ_SE_SYS_69);
++            sLinkPickerCursor = (u8)((sLinkPickerCursor + 3u) & 3u);
++            GameSyncMenu_DrawLiveSyncPanel(work);
++            return;
++        }
++        if (keys & PAD_KEY_RIGHT) {
++            GFL_SoundSEPlay(SEQ_SE_SYS_69);
++            sLinkPickerCursor = (u8)((sLinkPickerCursor + 1u) & 3u);
++            GameSyncMenu_DrawLiveSyncPanel(work);
++            return;
++        }
++        if (keys & PAD_KEY_UP) {
++            GFL_SoundSEPlay(SEQ_SE_SYS_69);
++            sLinkPickerIdx[sLinkPickerCursor] = (u8)((sLinkPickerIdx[sLinkPickerCursor] + 1u) & 31u);
++            GameSyncMenu_DrawLiveSyncPanel(work);
++            return;
++        }
++        if (keys & PAD_KEY_DOWN) {
++            GFL_SoundSEPlay(SEQ_SE_SYS_69);
++            sLinkPickerIdx[sLinkPickerCursor] = (u8)((sLinkPickerIdx[sLinkPickerCursor] + 31u) & 31u);
++            GameSyncMenu_DrawLiveSyncPanel(work);
++            return;
++        }
++        if (keys & PAD_BUTTON_A) {
++            char code[8];
++            u32 i;
++            for (i = 0; i < 4u; i++) {
++                code[i] = kLinkAlphabet[sLinkPickerIdx[i] & 31u];
++            }
++            code[4] = '\0';
++            GFL_SoundSEPlay(SEQ_SE_SYS_69);
++            sLinkPickerMode = 0;
++            NitroPort_LinkRoomJoin(code);
++            GameSyncMenu_DrawLiveSyncPanel(work);
++            return;
++        }
++        return;
++    }
++
++    if ((keys & PAD_BUTTON_B) || GFL_HIDIsTouchPressed()) {
++        GFL_SoundSEPlay(SEQ_SE_SYS_70);
++        if (work->messageWindow != NULL) {
++            GameSyncMenu_FreeMessage(work);
++        }
++        GFL_BGSystemClearScript(5);
++        work->result = GAME_SYNC_RESULT_NONE;
++        work->previousWifiStatus = 0;
++        if (work->param != NULL && work->param->directLiveSync) {
++            GameSyncMenu_ChangeState(work, GameSyncMenu_StateFadeOut, 949);
++        } else {
++            GameSyncMenu_DimSubScreen(work, FALSE);
++            GameSyncMenu_ChangeState(work, GameSyncMenu_StateShowButtons, 950);
++        }
++        return;
++    }
++    if (keys & PAD_BUTTON_A) {
++        int nextOn = !NitroPort_LiveSyncIsEnabled();
++        GFL_SoundSEPlay(SEQ_SE_SYS_69);
++        NitroPort_OptionSet(NITRO_OPT_LIVESYNC_AUTOSTART, nextOn);
++        NitroPort_OptionsSave();
++        NitroPort_LiveSyncSetEnabled(nextOn);
++        GameSyncMenu_DrawLiveSyncPanel(work);
++        return;
++    }
++    if (keys & PAD_BUTTON_X) {
++        GFL_SoundSEPlay(SEQ_SE_SYS_69);
++        sLiveSyncQrMode = (u8)((sLiveSyncQrMode + 1u) % 3u);
++        GameSyncMenu_DrawLiveSyncPanel(work);
++        return;
++    }
++    if (keys & PAD_BUTTON_Y) {
++        NitroLinkRoomStatus rs;
++        GFL_SoundSEPlay(SEQ_SE_SYS_69);
++        NitroPort_LinkRoomGetStatus(&rs);
++        if (rs.state == NITRO_LINKROOM_JOINED || rs.state == NITRO_LINKROOM_CONNECTING ||
++            rs.state == NITRO_LINKROOM_HOSTING) {
++            NitroPort_LinkRoomLeave();
++        } else {
++            NitroPort_LinkRoomHost();
++        }
++        GameSyncMenu_DrawLiveSyncPanel(work);
++        return;
++    }
++    if (keys & PAD_BUTTON_L) {
++        GFL_SoundSEPlay(SEQ_SE_SYS_69);
++        sLinkPickerMode = 1;
++        sLinkPickerCursor = 0;
++        GameSyncMenu_DrawLiveSyncPanel(work);
++        return;
++    }
++    if (++sLiveSyncQrTick >= 30u) {
++        NitroLiveSyncStatus st;
++        NitroLinkRoomStatus rs;
++        sLiveSyncQrTick = 0;
++        NitroPort_LiveSyncGetStatus(&st);
++        NitroPort_LinkRoomGetStatus(&rs);
++        if (st.state != sLiveSyncLastState || st.clientCount != sLiveSyncLastClients ||
++            st.ip != sLiveSyncLastIp || st.tlsReady != sLiveSyncLastTlsReady ||
++            rs.state != sLinkLastState || rs.peerCount != sLinkLastPeers) {
++            GameSyncMenu_DrawLiveSyncPanel(work);
++        }
++    }
++}
++
++void GameSyncMenu_EnterLiveSyncStatus(GameSyncMenuWork *work) {
++    if (work->messageWindow != NULL) {
++        GameSyncMenu_FreeMessage(work);
++    }
++    work->messageWindow = BmpWindow_CreateDynamic(5, 1, 1, 30, 22, 13, TRUE);
++    sLiveSyncQrTick = 0;
++    sLinkPickerMode = 0;
++    GameSyncMenu_DimSubScreen(work, TRUE);
++    GameSyncMenu_DrawLiveSyncPanel(work);
++    GameSyncMenu_ChangeState(work, GameSyncMenu_StateLiveSyncStatus, 960);
++}
++#endif

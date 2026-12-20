@@ -1,0 +1,105 @@
+{
+  "commit": "ff08704cd8846757711245c0378b173c72373b41",
+  "excluded": {},
+  "files": [
+    {
+      "blob": "580e440320397d26095f03f67e493d92c4455980",
+      "bytes": 120876,
+      "destination": "3ds_port/game/resident/port_gx3d_pica.c",
+      "mode": "100644",
+      "sha256": "5d71ac2e14bd4a311c4599966e8ac98e6a5c684bde6a9af614cefdbc55e2b463",
+      "source": "3ds_port/game/app/port_gx3d_pica.c"
+    },
+    {
+      "blob": "1544baa47eb7076531b46ee86bf95a1d29044eef",
+      "bytes": 1958,
+      "destination": "3ds_port/game/resident/gx3d_passthrough.v.pica",
+      "mode": "100644",
+      "sha256": "222b21062fe6d3ab92e1c028bbbd51983dbe33f400a054a06a6be3f229d6d841",
+      "source": "3ds_port/game/app/gx3d_passthrough.v.pica"
+    },
+    {
+      "blob": "992f07823afacbc8a14ea945247e2e05bf499e90",
+      "bytes": 1363,
+      "destination": "3ds_port/game/resident/gx3d_shadow_cast.v.pica",
+      "mode": "100644",
+      "sha256": "1c69fcb24191a26b1918522007f9ca89f1ba90c046dd0631ca610ac9f77a1eb1",
+      "source": "3ds_port/game/app/gx3d_shadow_cast.v.pica"
+    },
+    {
+      "blob": "9e6c2e527d230863c07e88ce31d310adfcbcd8ee",
+      "bytes": 2039,
+      "destination": "3ds_port/game/resident/gx3d_shadow_recv.v.pica",
+      "mode": "100644",
+      "sha256": "71aa30a18c4a34dabed17d4240c57f995a5850bb9cfbf1a45b5b55ac731e8254",
+      "source": "3ds_port/game/app/gx3d_shadow_recv.v.pica"
+    },
+    {
+      "blob": "f288702d2fa16d3cdf0035b15a9fcbc552cd88e7",
+      "bytes": 35149,
+      "destination": "3ds_port/game/resident/LICENSE",
+      "mode": "100644",
+      "sha256": "3972dc9744f6499f0f9b2dbf76696f2ae7ad8af9b23dde66d6af86c9dfb36986",
+      "source": "LICENSE"
+    },
+    {
+      "blob": "7bf3559281a3faec3645d31294b33d84c170cce6",
+      "bytes": 255764,
+      "destination": "3ds_port/game/resident/port_compose_pica.c",
+      "mode": "100644",
+      "sha256": "9229bb571f135e9eed335066aa383ce2ec5803034e9d869d7afbaa5646c9ac74",
+      "source": "3ds_port/game/app/port_compose_pica.c"
+    },
+    {
+      "blob": "415d598736ab438ba794c4a279100538420cb9f0",
+      "bytes": 152163,
+      "destination": "3ds_port/game/resident/main_3ds.c",
+      "mode": "100644",
+      "sha256": "5715d06f2251885c24b3f26746f88addbf6b6cd81c0267f909401ef112c1feb4",
+      "source": "3ds_port/game/app/main_3ds.c"
+    },
+    {
+      "blob": "b7c3df679c84331cbd9a2c1a47f6df633c139b94",
+      "bytes": 26449,
+      "destination": "3ds_port/game/resident/port_pica.h",
+      "mode": "100644",
+      "sha256": "c1996e0c3a247f17952074e0a3906d208cd66d5b462fd8c70a2caac3ae316534",
+      "source": "3ds_port/game/app/port_pica.h"
+    },
+    {
+      "blob": "e73cd1868206374ef8c9c581d3dcfcfa0edea19d",
+      "bytes": 2854,
+      "destination": "3ds_port/game/resident/port_pica_abi.c",
+      "mode": "100644",
+      "sha256": "9917f4e5f49c3b12d02b60a5aa602ef19f6ec64f09cfd857e92e78bef35c76a8",
+      "source": "3ds_port/game/app/port_pica_abi.c"
+    },
+    {
+      "blob": "88ce330bb6ff5dea4e474dad4d46ada418a58e7c",
+      "bytes": 6300,
+      "destination": "3ds_port/game/resident/nitro/port_speed.c",
+      "mode": "100644",
+      "sha256": "8ce34e4e003b886e810c179ba3449ac0b1de27cafe0bec883baae4b44671411b",
+      "source": "3ds_port/nitro/src/port_speed.c"
+    },
+    {
+      "blob": "ef86961dbcbbe7969a114e6df58c3cdbb33d1676",
+      "bytes": 3540,
+      "destination": "3ds_port/game/resident/nitro/nitro_port_speed.h",
+      "mode": "100644",
+      "sha256": "baf9ea2b2c7849cb641bedce89de9eec42d5f0a9a06d7b4d248c7439a9057f40",
+      "source": "3ds_port/nitro/include/nitro_port_speed.h"
+    },
+    {
+      "blob": "0ecdde9248941cb75cff728e157a80f061bf61a5",
+      "bytes": 8516,
+      "destination": "3ds_port/game/resident/nitro/test_speed.c",
+      "mode": "100644",
+      "sha256": "0780de7c52efb289c06d394a714c10fb4f33ceab5eca90f0b835b9498f2ce59b",
+      "source": "3ds_port/nitro/tests/test_speed.c"
+    }
+  ],
+  "license": "GPL-3.0; preserve embedded third-party notices",
+  "repository": "https://github.com/GabeSud0/pokeplatinum-3ds.git",
+  "schema": 1
+}

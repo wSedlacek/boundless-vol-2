@@ -1,0 +1,32 @@
+diff --git a/src/ARM.cpp b/src/ARM.cpp
+--- a/src/ARM.cpp
++++ b/src/ARM.cpp
+@@ -19,6 +19,7 @@
+ #include <stdio.h>
+ #include <assert.h>
+ #include <algorithm>
++#include <functional>
+ #include "NDS.h"
+ #include "DSi.h"
+ #include "ARM.h"
+@@ -33,6 +34,11 @@
+ {
+ using Platform::Log;
+ using Platform::LogLevel;
++
++// Host-side observation only: no guest writes or emulated cycle changes.
++// melonref uses this with the interpreter to count actual input calls.
++u32 ARM9ObservedAddress = ~0u;
++std::function<void()> ARM9InstructionObserver;
+ 
+ #ifdef GDBSTUB_ENABLED
+ void ARM::GdbCheckA()
+@@ -657,6 +663,8 @@
+         else
+ #endif
+         {
++            if (ARM9ObservedAddress == R[15] - ((CPSR & 0x20) ? 2u : 4u) && ARM9InstructionObserver)
++                ARM9InstructionObserver();
+             if (CPSR & 0x20) // THUMB
+             {
+                 if constexpr (mode == CPUExecuteMode::InterpreterGDB)

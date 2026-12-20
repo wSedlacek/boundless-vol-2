@@ -1,0 +1,782 @@
+diff --git a/port/nitro/src/port_wm.c b/port/nitro/src/port_wm.c
+index f4846d3..2e9b34d 100644
+--- a/port/nitro/src/port_wm.c
++++ b/port/nitro/src/port_wm.c
+@@ -35,9 +35,12 @@
+  */
+ #include <nitro.h>
+ #include <nitro_port.h>
++#include <nitro_port_linkroom.h>
+ #include <nitro/wm.h>
+ 
+ #include <stddef.h>
++#include <stdio.h>
++#include <stdlib.h>
+ #include <string.h>
+ 
+ /* (a diagnosis: every request logged) */
+@@ -159,6 +162,430 @@ static BOOL sDcf;
+ static u8 sDcfBufs[DCF_BUFS][DCF_BUF_BYTES] ATTRIBUTE_ALIGN(32);
+ static u32 sNextDcfBuf;
+ 
++/* ------------------------------------------- Internet WM Tunnel (unova-link) */
++static void *NewReply(u16 apiid, u16 errcode);
++static void Send(void *reply, u32 delay);
++static void SetState(u16 state);
++
++#define WM_TUNNEL_MAX_BEACONS 8
++#define WM_TUNNEL_MP_BUFS 16
++#define WM_TUNNEL_BEACON_TTL 300u /* 5 seconds at 60Hz */
++
++typedef struct WmRemoteBeacon {
++    u8 active;
++    u8 fromPeer;
++    u8 mac[6];
++    u32 ggid;
++    u16 tgid;
++    u16 pSize;
++    u16 cSize;
++    u8 entry;
++    u8 infoLen;
++    u8 info[WM_SIZE_USER_GAMEINFO];
++    u32 lastVBlank;
++} WmRemoteBeacon;
++
++static WmRemoteBeacon sRemoteBeacons[WM_TUNNEL_MAX_BEACONS];
++static u8 sMpRxBufs[WM_TUNNEL_MP_BUFS][WM_SIZE_MP_DATA_MAX] ATTRIBUTE_ALIGN(32);
++static u32 sNextMpRxBuf;
++static u8 sRemoteParentPeer;
++static u8 sRemoteParentMac[6];
++static u16 sRemoteParentPSize;
++static u16 sRemoteParentCSize;
++static u8 sChildPeerByAid[8];
++static u8 sChildMacByAid[8][6];
++static u32 sNextTunnelBeacon;
++static u16 sMpSeqNo;
++static u16 sBeaconIndEnabled = 1;
++
++static size_t wm_b64_encode(const u8 *src, size_t len, char *dst, size_t cap)
++{
++    static const char T[65] = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
++    size_t i = 0, o = 0;
++    if (cap == 0) return 0;
++    while (i < len && o + 4u < cap) {
++        u32 b0 = src[i];
++        u32 b1 = (i + 1u < len) ? src[i + 1u] : 0u;
++        u32 b2 = (i + 2u < len) ? src[i + 2u] : 0u;
++        u32 n = (b0 << 16) | (b1 << 8) | b2;
++        dst[o++] = T[(n >> 18) & 63u];
++        dst[o++] = T[(n >> 12) & 63u];
++        dst[o++] = (i + 1u < len) ? T[(n >> 6) & 63u] : '=';
++        dst[o++] = (i + 2u < len) ? T[n & 63u] : '=';
++        i += 3u;
++    }
++    dst[o] = '\0';
++    return o;
++}
++
++static int wm_b64_val(unsigned char c)
++{
++    if (c >= 'A' && c <= 'Z') return (int)(c - 'A');
++    if (c >= 'a' && c <= 'z') return (int)(c - 'a' + 26);
++    if (c >= '0' && c <= '9') return (int)(c - '0' + 52);
++    if (c == '+' || c == '-') return 62;
++    if (c == '/' || c == '_') return 63;
++    return -1;
++}
++
++static size_t wm_b64_decode(const char *src, size_t slen, u8 *dst, size_t cap)
++{
++    int vals[4];
++    int n = 0;
++    size_t i = 0, o = 0;
++    for (i = 0; i < slen && o < cap; i++) {
++        unsigned char c = (unsigned char)src[i];
++        int v;
++        if (c == '=' || c == ' ' || c == '\r' || c == '\n' || c == '\t') continue;
++        v = wm_b64_val(c);
++        if (v < 0) break;
++        vals[n++] = v;
++        if (n == 4) {
++            if (o < cap) dst[o++] = (u8)((vals[0] << 2) | (vals[1] >> 4));
++            if (o < cap) dst[o++] = (u8)(((vals[1] & 15) << 4) | (vals[2] >> 2));
++            if (o < cap) dst[o++] = (u8)(((vals[2] & 3) << 6) | vals[3]);
++            n = 0;
++        }
++    }
++    if (n >= 2 && o < cap) dst[o++] = (u8)((vals[0] << 2) | (vals[1] >> 4));
++    if (n >= 3 && o < cap) dst[o++] = (u8)(((vals[1] & 15) << 4) | (vals[2] >> 2));
++    return o;
++}
++
++static int wm_json_u32(const char *json, const char *key, u32 *out)
++{
++    char pat[32];
++    const char *p;
++    snprintf(pat, sizeof(pat), "\"%s\":", key);
++    p = strstr(json, pat);
++    if (p == NULL) return 0;
++    p += strlen(pat);
++    while (*p == ' ') p++;
++    if (*p == 't') { *out = 1; return 1; }
++    if (*p == 'f') { *out = 0; return 1; }
++    *out = (u32)strtoul(p, NULL, 10);
++    return 1;
++}
++
++static size_t wm_json_str(const char *json, const char *key, char *dst, size_t cap)
++{
++    char pat[32];
++    const char *p, *e;
++    size_t n;
++    if (cap == 0) return 0;
++    dst[0] = '\0';
++    snprintf(pat, sizeof(pat), "\"%s\":\"", key);
++    p = strstr(json, pat);
++    if (p == NULL) return 0;
++    p += strlen(pat);
++    e = strchr(p, '"');
++    if (e == NULL) return 0;
++    n = (size_t)(e - p);
++    if (n >= cap) n = cap - 1u;
++    memcpy(dst, p, n);
++    dst[n] = '\0';
++    return n;
++}
++
++static void wm_parse_mac_hex(const char *hex, u8 mac[6])
++{
++    int i;
++    memset(mac, 0, 6);
++    if (strlen(hex) < 12) return;
++    for (i = 0; i < 6; i++) {
++        char b[3] = { hex[i * 2], hex[i * 2 + 1], '\0' };
++        mac[i] = (u8)strtoul(b, NULL, 16);
++    }
++}
++
++static void wm_my_tunnel_mac(u8 peerId, u8 mac[6])
++{
++    mac[0] = 0x02;
++    mac[1] = 0xb2;
++    mac[2] = 0x3d;
++    mac[3] = 0x51;
++    mac[4] = peerId;
++    mac[5] = 0x01;
++}
++
++static void wm_send_tunnel_beacon(void)
++{
++    u8 myPeer = 0;
++    u8 mac[6];
++    char infoB64[200];
++    char msg[512];
++    size_t infoLen = 0;
++    int n;
++
++    if (!NitroPort_LinkRoomIsJoined(&myPeer)) return;
++    wm_my_tunnel_mac(myPeer, mac);
++    if (sParam.userGameInfo != NULL && sParam.userGameInfoLength > 0) {
++        infoLen = sParam.userGameInfoLength;
++        if (infoLen > WM_SIZE_USER_GAMEINFO) infoLen = WM_SIZE_USER_GAMEINFO;
++        wm_b64_encode((const u8 *)sParam.userGameInfo, infoLen, infoB64, sizeof(infoB64));
++    } else {
++        infoB64[0] = '\0';
++    }
++    n = snprintf(msg, sizeof(msg),
++                 "{\"t\":\"wm_beacon\",\"mac\":\"%02x%02x%02x%02x%02x%02x\","
++                 "\"ggid\":%lu,\"tgid\":%u,\"pSize\":%u,\"cSize\":%u,\"entry\":%u,\"infoB64\":\"%s\"}",
++                 mac[0], mac[1], mac[2], mac[3], mac[4], mac[5],
++                 (unsigned long)sParam.ggid, (unsigned)sParam.tgid,
++                 (unsigned)sParam.parentMaxSize, (unsigned)sParam.childMaxSize,
++                 (unsigned)(sParam.entryFlag ? 1 : 0), infoB64);
++    if (n > 0 && (size_t)n < sizeof(msg)) {
++        NitroPort_LinkRoomSendWmJson(msg, (size_t)n);
++    }
++}
++
++static void wm_fill_remote_bss(WMBssDesc *desc, const WmRemoteBeacon *b, u16 channel)
++{
++    memset(desc, 0, sizeof(*desc));
++    desc->length = (u16)(sizeof(WMBssDesc) / 2);
++    desc->rssi = 0xd0;
++    memcpy(desc->bssid, b->mac, 6);
++    desc->capaInfo = 0x0001;
++    desc->rateSetBasic = 0x0003;
++    desc->rateSetSupport = 0x0003;
++    desc->beaconPeriod = 100;
++    desc->dtimPeriod = 1;
++    desc->channel = channel;
++    desc->gameInfoLength = (u16)(16u + b->infoLen);
++    desc->gameInfo.magicNumber = 0x0001;
++    desc->gameInfo.ver = 1;
++    desc->gameInfo.platform = 0;
++    desc->gameInfo.ggid = b->ggid;
++    desc->gameInfo.tgid = b->tgid;
++    desc->gameInfo.userGameInfoLength = b->infoLen;
++    desc->gameInfo.gameNameCount_attribute = (u8)(b->entry ? 1u : 0u);
++    desc->gameInfo.parentMaxSize = b->pSize;
++    desc->gameInfo.childMaxSize = b->cSize;
++    if (b->infoLen > 0) {
++        memcpy(desc->gameInfo.userGameInfo, b->info, b->infoLen);
++    }
++}
++
++static void wm_send_disconnect_notice(u8 toPeer, u16 aid)
++{
++    char msg[96];
++    int n = snprintf(msg, sizeof(msg), "{\"t\":\"wm_disconnect\",\"to\":%u,\"aid\":%u}",
++                     (unsigned)toPeer, (unsigned)aid);
++    if (n > 0 && (size_t)n < sizeof(msg)) {
++        NitroPort_LinkRoomSendWmJson(msg, (size_t)n);
++    }
++}
++
++static void wm_clear_tunnel_links(int notifyRemote)
++{
++    u8 myPeer = 0;
++    if (notifyRemote && NitroPort_LinkRoomIsJoined(&myPeer)) {
++        if (sRemoteParentPeer != 0) {
++            wm_send_disconnect_notice(sRemoteParentPeer, sStatus != NULL ? sStatus->aid : 1);
++        } else {
++            int a;
++            for (a = 1; a < 8; a++) {
++                if (sChildPeerByAid[a] != 0) {
++                    wm_send_disconnect_notice(sChildPeerByAid[a], (u16)a);
++                }
++            }
++        }
++    }
++    sRemoteParentPeer = 0;
++    memset(sRemoteParentMac, 0, sizeof(sRemoteParentMac));
++    memset(sChildPeerByAid, 0, sizeof(sChildPeerByAid));
++    memset(sChildMacByAid, 0, sizeof(sChildMacByAid));
++}
++
++static void wm_poll_tunnel_rx(void)
++{
++    static char msg[1024];
++    int budget = 8;
++
++    while (budget-- > 0) {
++        size_t len = NitroPort_LinkRoomPopWmJson(msg, sizeof(msg));
++        u32 from = 0;
++        if (len == 0) break;
++        if (!wm_json_u32(msg, "from", &from) || from == 0) continue;
++
++        if (strstr(msg, "\"t\":\"wm_beacon\"") != NULL) {
++            char macHex[16], infoB64[200];
++            u32 ggid = 0, tgid = 0, pSize = 0, cSize = 0, entry = 1;
++            int slot = -1, i;
++            wm_json_str(msg, "mac", macHex, sizeof(macHex));
++            wm_json_u32(msg, "ggid", &ggid);
++            wm_json_u32(msg, "tgid", &tgid);
++            wm_json_u32(msg, "pSize", &pSize);
++            wm_json_u32(msg, "cSize", &cSize);
++            wm_json_u32(msg, "entry", &entry);
++            wm_json_str(msg, "infoB64", infoB64, sizeof(infoB64));
++            for (i = 0; i < WM_TUNNEL_MAX_BEACONS; i++) {
++                if (sRemoteBeacons[i].active && sRemoteBeacons[i].fromPeer == (u8)from) {
++                    slot = i;
++                    break;
++                }
++                if (!sRemoteBeacons[i].active && slot < 0) slot = i;
++            }
++            if (slot >= 0) {
++                WmRemoteBeacon *b = &sRemoteBeacons[slot];
++                b->active = 1;
++                b->fromPeer = (u8)from;
++                wm_parse_mac_hex(macHex, b->mac);
++                b->ggid = ggid;
++                b->tgid = (u16)tgid;
++                b->pSize = (u16)pSize;
++                b->cSize = (u16)cSize;
++                b->entry = (u8)entry;
++                b->infoLen = (u8)wm_b64_decode(infoB64, strlen(infoB64), b->info, WM_SIZE_USER_GAMEINFO);
++                b->lastVBlank = sVBlank;
++                if (sBeaconIndEnabled && sStatus != NULL &&
++                    sStatus->state != WM_STATE_READY && sStatus->state != WM_STATE_STOP) {
++                    WMIndCallback *icb = NewReply(WM_APIID_INDICATION, WM_ERRCODE_SUCCESS);
++                    icb->state = WM_STATECODE_BEACON_RECV;
++                    icb->reason = 0;
++                    Send(icb, 1);
++                }
++            }
++        } else if (strstr(msg, "\"t\":\"wm_connect\"") != NULL) {
++            if (sStatus != NULL && (sStatus->state == WM_STATE_PARENT || sStatus->state == WM_STATE_MP_PARENT)) {
++                int aid = 0, a;
++                char macHex[16], ssidB64[64];
++                u8 childMac[6];
++                char ack[160];
++                int n;
++                wm_json_str(msg, "mac", macHex, sizeof(macHex));
++                wm_json_str(msg, "ssidB64", ssidB64, sizeof(ssidB64));
++                wm_parse_mac_hex(macHex, childMac);
++                for (a = 1; a < 8; a++) {
++                    if (sChildPeerByAid[a] == (u8)from) { aid = a; break; }
++                    if (sChildPeerByAid[a] == 0 && aid == 0) aid = a;
++                }
++                if (aid > 0 && aid <= (sParam.maxEntry ? (int)sParam.maxEntry : 7)) {
++                    WMStartParentCallback *cb = NewReply(WM_APIID_START_PARENT, WM_ERRCODE_SUCCESS);
++                    sChildPeerByAid[aid] = (u8)from;
++                    memcpy(sChildMacByAid[aid], childMac, 6);
++                    sStatus->child_bitmap |= (u16)(1u << aid);
++                    sStatus->linkLevel = WM_LINK_LEVEL_3;
++                    cb->state = WM_STATECODE_CONNECTED;
++                    cb->aid = (u16)aid;
++                    memcpy(cb->macAddress, childMac, 6);
++                    wm_b64_decode(ssidB64, strlen(ssidB64), cb->ssid, sizeof(cb->ssid));
++                    cb->parentSize = sParam.parentMaxSize;
++                    cb->childSize = sParam.childMaxSize;
++                    Send(cb, 1);
++                    n = snprintf(ack, sizeof(ack),
++                                 "{\"t\":\"wm_connect_ack\",\"to\":%lu,\"aid\":%d,\"ok\":true,\"pSize\":%u,\"cSize\":%u}",
++                                 (unsigned long)from, aid, (unsigned)sParam.parentMaxSize, (unsigned)sParam.childMaxSize);
++                    if (n > 0 && (size_t)n < sizeof(ack)) NitroPort_LinkRoomSendWmJson(ack, (size_t)n);
++                } else {
++                    n = snprintf(ack, sizeof(ack),
++                                 "{\"t\":\"wm_connect_ack\",\"to\":%lu,\"aid\":0,\"ok\":false,\"pSize\":0,\"cSize\":0}",
++                                 (unsigned long)from);
++                    if (n > 0 && (size_t)n < sizeof(ack)) NitroPort_LinkRoomSendWmJson(ack, (size_t)n);
++                }
++            }
++        } else if (strstr(msg, "\"t\":\"wm_connect_ack\"") != NULL) {
++            if (sRemoteParentPeer == (u8)from) {
++                u32 aid = 0, ok = 0, pSize = 0, cSize = 0;
++                WMStartConnectCallback *cb;
++                wm_json_u32(msg, "aid", &aid);
++                wm_json_u32(msg, "ok", &ok);
++                wm_json_u32(msg, "pSize", &pSize);
++                wm_json_u32(msg, "cSize", &cSize);
++                if (ok && aid > 0) {
++                    sRemoteParentPSize = (u16)pSize;
++                    sRemoteParentCSize = (u16)cSize;
++                    cb = NewReply(WM_APIID_START_CONNECT, WM_ERRCODE_SUCCESS);
++                    cb->state = WM_STATECODE_CONNECTED;
++                    cb->aid = (u16)aid;
++                    memcpy(cb->macAddress, sRemoteParentMac, 6);
++                    cb->parentSize = sRemoteParentPSize;
++                    cb->childSize = sRemoteParentCSize;
++                    Send(cb, 1);
++                    SetState(WM_STATE_CHILD);
++                    if (sStatus != NULL) {
++                        sStatus->aid = (u16)aid;
++                        sStatus->linkLevel = WM_LINK_LEVEL_3;
++                        sStatus->mp_maxSendSize = sRemoteParentCSize;
++                        sStatus->mp_maxRecvSize = sRemoteParentPSize;
++                    }
++                } else {
++                    sRemoteParentPeer = 0;
++                    cb = NewReply(WM_APIID_START_CONNECT, WM_ERRCODE_FAILED);
++                    cb->state = WM_STATECODE_CONNECT_START;
++                    Send(cb, 1);
++                }
++            }
++        } else if (strstr(msg, "\"t\":\"wm_mp\"") != NULL) {
++            if (sStatus != NULL && (sStatus->state == WM_STATE_MP_PARENT || sStatus->state == WM_STATE_MP_CHILD)) {
++                u32 port = 0, seq = 0, senderAid = 0;
++                char dataB64[720];
++                u8 *dstBuf;
++                size_t dlen;
++                WMPortRecvCallback *pcb;
++                wm_json_u32(msg, "port", &port);
++                wm_json_u32(msg, "seq", &seq);
++                wm_json_str(msg, "dataB64", dataB64, sizeof(dataB64));
++                if (sStatus->state == WM_STATE_MP_PARENT) {
++                    int a;
++                    for (a = 1; a < 8; a++) {
++                        if (sChildPeerByAid[a] == (u8)from) { senderAid = (u32)a; break; }
++                    }
++                    if (senderAid == 0) continue;
++                } else {
++                    if (sRemoteParentPeer != (u8)from) continue;
++                    senderAid = 0;
++                }
++                dstBuf = sMpRxBufs[sNextMpRxBuf];
++                sNextMpRxBuf = (sNextMpRxBuf + 1u) % WM_TUNNEL_MP_BUFS;
++                dlen = wm_b64_decode(dataB64, strlen(dataB64), dstBuf, WM_SIZE_MP_DATA_MAX);
++                pcb = NewReply(WM_APIID_PORT_RECV, WM_ERRCODE_SUCCESS);
++                pcb->state = WM_STATECODE_PORT_RECV;
++                pcb->port = (u16)port;
++                pcb->recvBuf = (WMMpRecvBuf *)dstBuf;
++                pcb->data = (u16 *)dstBuf;
++                pcb->length = (u16)dlen;
++                pcb->aid = (u16)senderAid;
++                pcb->myAid = sStatus->aid;
++                pcb->seqNo = (u16)seq;
++                if (senderAid == 0) {
++                    memcpy(pcb->macAddress, sRemoteParentMac, 6);
++                    pcb->maxSendDataSize = sRemoteParentCSize;
++                    pcb->maxRecvDataSize = sRemoteParentPSize;
++                } else {
++                    memcpy(pcb->macAddress, sChildMacByAid[senderAid], 6);
++                    pcb->maxSendDataSize = sParam.parentMaxSize;
++                    pcb->maxRecvDataSize = sParam.childMaxSize;
++                }
++                Send(pcb, 1);
++            }
++        } else if (strstr(msg, "\"t\":\"wm_disconnect\"") != NULL) {
++            if (sStatus != NULL && (sStatus->state == WM_STATE_PARENT || sStatus->state == WM_STATE_MP_PARENT)) {
++                int a;
++                for (a = 1; a < 8; a++) {
++                    if (sChildPeerByAid[a] == (u8)from) {
++                        WMStartParentCallback *cb = NewReply(WM_APIID_START_PARENT, WM_ERRCODE_SUCCESS);
++                        sChildPeerByAid[a] = 0;
++                        sStatus->child_bitmap &= (u16)~(1u << a);
++                        cb->state = WM_STATECODE_DISCONNECTED;
++                        cb->aid = (u16)a;
++                        memcpy(cb->macAddress, sChildMacByAid[a], 6);
++                        Send(cb, 1);
++                        break;
++                    }
++                }
++            } else if (sRemoteParentPeer == (u8)from) {
++                WMStartConnectCallback *cb = NewReply(WM_APIID_START_CONNECT, WM_ERRCODE_SUCCESS);
++                sRemoteParentPeer = 0;
++                cb->state = WM_STATECODE_DISCONNECTED;
++                cb->aid = sStatus != NULL ? sStatus->aid : 1;
++                memcpy(cb->macAddress, sRemoteParentMac, 6);
++                Send(cb, 1);
++                SetState(WM_STATE_IDLE);
++            }
++        }
++    }
++}
++
+ extern void OS_GetMacAddress(u8 *macAddress);
+ static void *NewReply(u16 apiid, u16 errcode);
+ static void Send(void *reply, u32 delay);
+@@ -363,6 +787,7 @@ static void HandleCommand(const u32 *cmd)
+         Plain(apiid, WM_ERRCODE_SUCCESS);
+         break;
+     case WM_APIID_RESET:
++        wm_clear_tunnel_links(1);
+         if (sStatus != NULL) {
+             sStatus->mp_flag = FALSE;
+             sStatus->child_bitmap = 0;
+@@ -374,6 +799,7 @@ static void HandleCommand(const u32 *cmd)
+     case WM_APIID_END:
+         /* (the library then lets go of its buffers, WM_Finish: no more
+          * beacons from them) */
++        wm_clear_tunnel_links(1);
+         SetState(WM_STATE_READY);
+         Plain(apiid, WM_ERRCODE_SUCCESS);
+         sStatus = NULL;
+@@ -396,56 +822,74 @@ static void HandleCommand(const u32 *cmd)
+         cb->state = WM_STATECODE_PARENT_START;
+         Send(cb, 1);
+         sNextBeacon = sVBlank + 1 + MsToVBlanks(sParam.beaconPeriod ? sParam.beaconPeriod : 200);
++        wm_send_tunnel_beacon();
++        sNextTunnelBeacon = sVBlank + 30u;
+         break;
+     }
+     case WM_APIID_END_PARENT:
++        wm_clear_tunnel_links(1);
+         SetState(WM_STATE_IDLE);
+         Plain(apiid, WM_ERRCODE_SUCCESS);
+         break;
+     case PORT_WM_APIID_START_SCAN: {
+         const PortWmStartScanOldReq *req = (const PortWmStartScanOldReq *)cmd;
+         PortWmStartScanCallback *cb = NewReply(apiid, WM_ERRCODE_SUCCESS);
++        static const u8 anyMac[6] = { 0xff, 0xff, 0xff, 0xff, 0xff, 0xff };
++        int i;
+ 
+         SetState(WM_STATE_SCAN);
+         cb->state = WM_STATECODE_PARENT_NOT_FOUND;
+         cb->channel = req->channel;
++        if (req->scanBuf != NULL) {
++            for (i = 0; i < WM_TUNNEL_MAX_BEACONS; i++) {
++                const WmRemoteBeacon *b = &sRemoteBeacons[i];
++                if (!b->active || (sVBlank - b->lastVBlank) > WM_TUNNEL_BEACON_TTL) continue;
++                if (memcmp(req->bssid, anyMac, 6) != 0 && memcmp(req->bssid, b->mac, 6) != 0) continue;
++                wm_fill_remote_bss(req->scanBuf, b, req->channel ? req->channel : 1);
++                cb->state = WM_STATECODE_PARENT_FOUND;
++                break;
++            }
++        }
+         Send(cb, MsToVBlanks(req->maxChannelTime));
+         break;
+     }
+     case WM_APIID_START_SCAN_EX: {
+         const PortWmStartScanReq *req = (const PortWmStartScanReq *)cmd;
+         WMStartScanExCallback *cb = NewReply(apiid, WM_ERRCODE_SUCCESS);
++        static const u8 anyMac[6] = { 0xff, 0xff, 0xff, 0xff, 0xff, 0xff };
+         u32 channels = 0, c;
++        u16 channel = 1;
++        u16 maxDescs = (req->scanBuf != NULL) ? (u16)(req->scanBufSize / sizeof(WMBssDesc)) : 0;
+ 
+         for (c = req->channelList; c; c &= c - 1) {
+             channels++;
+         }
++        while (channel < 14 && !(req->channelList & (1u << (channel - 1)))) {
++            channel++;
++        }
+         SetState(WM_STATE_SCAN);
+         cb->state = WM_STATECODE_PARENT_NOT_FOUND;
+         cb->channelList = req->channelList;
+         cb->bssDescCount = 0;
+-        if (ScanWantsAp(req) && req->scanBuf != NULL && req->scanBufSize >= sizeof(WMBssDesc)) {
+-            u16 channel = 1;
+-
+-            while (channel < 14 && !(req->channelList & (1u << (channel - 1)))) {
+-                channel++;
+-            }
+-            FillAp(req->scanBuf, channel);
++        if (ScanWantsAp(req) && req->scanBuf != NULL && maxDescs >= 1) {
++            FillAp(&req->scanBuf[0], channel);
+             cb->state = WM_STATECODE_PARENT_FOUND;
+-            cb->bssDescCount = 1;
+-            cb->bssDesc[0] = req->scanBuf;
++            cb->bssDesc[0] = &req->scanBuf[0];
+             cb->linkLevel[0] = WM_LINK_LEVEL_3;
+-            {
+-                static int told;
+-
+-                if (told++ < 3) {
+-                    NitroPort_Log("[wm] a scan: the access point %s found (SSID asked: %u bytes)", NitroPort_WifiSsid,
+-                                  (unsigned)req->ssidLength);
+-                }
++            cb->bssDescCount = 1;
++        }
++        if (req->ssidLength == 0 && req->scanBuf != NULL) {
++            int i;
++            for (i = 0; i < WM_TUNNEL_MAX_BEACONS && cb->bssDescCount < maxDescs && cb->bssDescCount < 16; i++) {
++                const WmRemoteBeacon *b = &sRemoteBeacons[i];
++                if (!b->active || (sVBlank - b->lastVBlank) > WM_TUNNEL_BEACON_TTL) continue;
++                if (memcmp(req->bssid, anyMac, 6) != 0 && memcmp(req->bssid, b->mac, 6) != 0) continue;
++                wm_fill_remote_bss(&req->scanBuf[cb->bssDescCount], b, channel);
++                cb->bssDesc[cb->bssDescCount] = &req->scanBuf[cb->bssDescCount];
++                cb->linkLevel[cb->bssDescCount] = WM_LINK_LEVEL_3;
++                cb->bssDescCount++;
++                cb->state = WM_STATECODE_PARENT_FOUND;
+             }
+-        } else if (req->ssidLength != 0) {
+-            NitroPort_Log("[wm] a scan for SSID %.*s (%u of it): nothing", (int)(req->ssidLength > 32 ? 32 : req->ssidLength),
+-                          (const char *)req->ssid, (unsigned)req->ssidMatchLength);
+         }
+         Send(cb, MsToVBlanks(req->maxChannelTime * (channels ? channels : 1)));
+         break;
+@@ -460,8 +904,35 @@ static void HandleCommand(const u32 *cmd)
+         const WMBssDesc *desc = *(const WMBssDesc *const *)((const u8 *)cmd + 4);
+         WMStartConnectCallback *cb;
+ 
++        if (desc != NULL && memcmp(desc->bssid, sApMac, 6) != 0) {
++            int i;
++            u8 myPeer = 0;
++            for (i = 0; i < WM_TUNNEL_MAX_BEACONS; i++) {
++                const WmRemoteBeacon *b = &sRemoteBeacons[i];
++                if (b->active && memcmp(desc->bssid, b->mac, 6) == 0 && NitroPort_LinkRoomIsJoined(&myPeer)) {
++                    u8 myMac[6];
++                    char ssidB64[48];
++                    char reqJson[192];
++                    int n;
++                    wm_my_tunnel_mac(myPeer, myMac);
++                    wm_b64_encode((const u8 *)cmd + 8, 24, ssidB64, sizeof(ssidB64));
++                    sRemoteParentPeer = b->fromPeer;
++                    memcpy(sRemoteParentMac, b->mac, 6);
++                    n = snprintf(reqJson, sizeof(reqJson),
++                                 "{\"t\":\"wm_connect\",\"to\":%u,\"mac\":\"%02x%02x%02x%02x%02x%02x\",\"ssidB64\":\"%s\"}",
++                                 (unsigned)b->fromPeer,
++                                 myMac[0], myMac[1], myMac[2], myMac[3], myMac[4], myMac[5], ssidB64);
++                    if (n > 0 && (size_t)n < sizeof(reqJson)) {
++                        NitroPort_LinkRoomSendWmJson(reqJson, (size_t)n);
++                    }
++                    cb = NewReply(apiid, WM_ERRCODE_SUCCESS);
++                    cb->state = WM_STATECODE_CONNECT_START;
++                    Send(cb, 1);
++                    goto connect_done;
++                }
++            }
++        }
+         if (desc == NULL || memcmp(desc->bssid, sApMac, 6) != 0) {
+-            /* No DS parent is ever found, so there's none to connect to. */
+             cb = NewReply(apiid, WM_ERRCODE_FAILED);
+             cb->state = WM_STATECODE_CONNECT_START;
+             Send(cb, 1);
+@@ -481,6 +944,7 @@ static void HandleCommand(const u32 *cmd)
+             sStatus->linkLevel = WM_LINK_LEVEL_3;
+         }
+         NitroPort_Log("[wm] connected to the access point %s", NitroPort_WifiSsid);
++    connect_done:
+         break;
+     }
+     case WM_APIID_START_DCF: {
+@@ -519,19 +991,35 @@ static void HandleCommand(const u32 *cmd)
+         break;
+     case WM_APIID_DISCONNECT: {
+         WMDisconnectCallback *cb = NewReply(apiid, WM_ERRCODE_SUCCESS);
++        u16 tryBmp = (u16)cmd[1];
++        u16 discBmp = 0;
+ 
+-        if (sDcf || State() == WM_STATE_CHILD || State() == WM_STATE_DCF_CHILD) {
+-            /* (from the access point) */
++        if (sDcf || State() == WM_STATE_CHILD || State() == WM_STATE_DCF_CHILD || State() == WM_STATE_MP_CHILD) {
++            if (sRemoteParentPeer != 0) {
++                wm_clear_tunnel_links(1);
++                discBmp = 1;
++            }
+             sDcf = FALSE;
+             if (sStatus != NULL) {
+                 sStatus->dcf_flag = FALSE;
++                sStatus->mp_flag = FALSE;
+             }
+             NitroPort_NetStop();
+             SetState(WM_STATE_IDLE);
++        } else if (State() == WM_STATE_PARENT || State() == WM_STATE_MP_PARENT) {
++            int a;
++            for (a = 1; a < 8; a++) {
++                if ((tryBmp & (1u << a)) && sChildPeerByAid[a] != 0) {
++                    wm_send_disconnect_notice(sChildPeerByAid[a], (u16)a);
++                    sChildPeerByAid[a] = 0;
++                    if (sStatus != NULL) sStatus->child_bitmap &= (u16)~(1u << a);
++                    discBmp |= (u16)(1u << a);
++                }
++            }
+         }
+ 
+-        cb->tryBitmap = (u16)cmd[1];
+-        cb->disconnectedBitmap = 0;
++        cb->tryBitmap = tryBmp;
++        cb->disconnectedBitmap = discBmp;
+         Send(cb, 1);
+         break;
+     }
+@@ -557,8 +1045,59 @@ static void HandleCommand(const u32 *cmd)
+         Plain(apiid, WM_ERRCODE_SUCCESS);
+         break;
+     case WM_APIID_SET_MP_DATA: {
+-        /* (only with someone connected, which never happens: the library
+-         * itself refuses while no child is there) */
++        const void *sendData = (const void *)(uintptr_t)cmd[1];
++        u16 sendSize = (u16)cmd[2];
++        u16 destBitmap = (u16)cmd[3];
++        u16 port = (u16)cmd[4];
++        WMCallbackFunc userCb = (WMCallbackFunc)(uintptr_t)cmd[6];
++        void *userArg = (void *)(uintptr_t)cmd[7];
++        u8 myPeer = 0;
++
++        if (sendData != NULL && sendSize > 0 && sendSize <= WM_SIZE_MP_DATA_MAX &&
++            NitroPort_LinkRoomIsJoined(&myPeer) &&
++            (State() == WM_STATE_MP_PARENT || State() == WM_STATE_MP_CHILD)) {
++            static char dataB64[720];
++            static char mpJson[960];
++            WMPortSendCallback *scb;
++            u16 seq = ++sMpSeqNo;
++            u16 sentBmp = 0;
++            wm_b64_encode((const u8 *)sendData, sendSize, dataB64, sizeof(dataB64));
++            if (State() == WM_STATE_MP_CHILD && sRemoteParentPeer != 0) {
++                int n = snprintf(mpJson, sizeof(mpJson),
++                                 "{\"t\":\"wm_mp\",\"to\":%u,\"port\":%u,\"aid\":%u,\"seq\":%u,\"dataB64\":\"%s\"}",
++                                 (unsigned)sRemoteParentPeer, (unsigned)port,
++                                 (unsigned)(sStatus != NULL ? sStatus->aid : 1), (unsigned)seq, dataB64);
++                if (n > 0 && (size_t)n < sizeof(mpJson)) {
++                    NitroPort_LinkRoomSendWmJson(mpJson, (size_t)n);
++                    sentBmp = 1;
++                }
++            } else if (State() == WM_STATE_MP_PARENT) {
++                int a;
++                for (a = 1; a < 8; a++) {
++                    if (sChildPeerByAid[a] != 0 && (destBitmap == 0 || (destBitmap & (1u << a)))) {
++                        int n = snprintf(mpJson, sizeof(mpJson),
++                                         "{\"t\":\"wm_mp\",\"to\":%u,\"port\":%u,\"aid\":0,\"seq\":%u,\"dataB64\":\"%s\"}",
++                                         (unsigned)sChildPeerByAid[a], (unsigned)port, (unsigned)seq, dataB64);
++                        if (n > 0 && (size_t)n < sizeof(mpJson)) {
++                            NitroPort_LinkRoomSendWmJson(mpJson, (size_t)n);
++                            sentBmp |= (u16)(1u << a);
++                        }
++                    }
++                }
++            }
++            scb = NewReply(WM_APIID_PORT_SEND, WM_ERRCODE_SUCCESS);
++            scb->port = port;
++            scb->destBitmap = destBitmap;
++            scb->sentBitmap = sentBmp;
++            scb->restBitmap = (u16)(destBitmap & ~sentBmp);
++            scb->data = (const u16 *)sendData;
++            scb->length = sendSize;
++            scb->seqNo = seq;
++            scb->callback = userCb;
++            scb->arg = userArg;
++            Send(scb, 1);
++            break;
++        }
+         Plain(WM_APIID_PORT_SEND, WM_ERRCODE_FAILED);
+         break;
+     }
+@@ -567,9 +1106,15 @@ static void HandleCommand(const u32 *cmd)
+         sParam.userGameInfoLength = (u16)cmd[2];
+         sParam.ggid = cmd[3];
+         sParam.tgid = (u16)cmd[4];
++        if (State() == WM_STATE_PARENT || State() == WM_STATE_MP_PARENT) {
++            wm_send_tunnel_beacon();
++        }
+         Plain(apiid, WM_ERRCODE_SUCCESS);
+         break;
+     case PORT_WM_APIID_SET_ENTRY:
+         sParam.entryFlag = (u16)cmd[1];
++        if (State() == WM_STATE_PARENT || State() == WM_STATE_MP_PARENT) {
++            wm_send_tunnel_beacon();
++        }
+         Plain(apiid, WM_ERRCODE_SUCCESS);
+         break;
+@@ -587,5 +1132,10 @@ static void HandleCommand(const u32 *cmd)
+         break;
+     }
+     case WM_APIID_SET_LIFETIME:
+-    case WM_APIID_SET_BEACON_IND:
++        Plain(apiid, WM_ERRCODE_SUCCESS);
++        break;
++    case WM_APIID_SET_BEACON_IND:
++        sBeaconIndEnabled = (u16)cmd[1];
++        Plain(apiid, WM_ERRCODE_SUCCESS);
++        break;
+     case WM_APIID_SET_WEPKEY:
+@@ -656,6 +1204,11 @@ void NitroPort_ResetWmState(void)
+     sDcf = FALSE;
+     memset(&sParam, 0, sizeof(sParam));
+     memset(sReported, 0, sizeof(sReported));
++    memset(sRemoteBeacons, 0, sizeof(sRemoteBeacons));
++    wm_clear_tunnel_links(0);
++    sNextTunnelBeacon = 0;
++    sMpSeqNo = 0;
++    sBeaconIndEnabled = 1;
+ }
+ 
+ /* Each V-blank (interrupts masked; they're taken when the V-blank's are):
+@@ -663,6 +1216,36 @@ void NitroPort_ResetWmState(void)
+ void NitroPort_WmVBlank(void)
+ {
+     sVBlank++;
++    wm_poll_tunnel_rx();
++    if (!NitroPort_LinkRoomIsJoined(NULL) && sStatus != NULL) {
++        if (sRemoteParentPeer != 0) {
++            WMStartConnectCallback *cb = NewReply(WM_APIID_START_CONNECT, WM_ERRCODE_SUCCESS);
++            cb->state = WM_STATECODE_DISCONNECTED;
++            cb->aid = sStatus->aid;
++            memcpy(cb->macAddress, sRemoteParentMac, 6);
++            Send(cb, 1);
++            sRemoteParentPeer = 0;
++            SetState(WM_STATE_IDLE);
++        } else if (sStatus->state == WM_STATE_PARENT || sStatus->state == WM_STATE_MP_PARENT) {
++            int a;
++            for (a = 1; a < 8; a++) {
++                if (sChildPeerByAid[a] != 0) {
++                    WMStartParentCallback *cb = NewReply(WM_APIID_START_PARENT, WM_ERRCODE_SUCCESS);
++                    sChildPeerByAid[a] = 0;
++                    sStatus->child_bitmap &= (u16)~(1u << a);
++                    cb->state = WM_STATECODE_DISCONNECTED;
++                    cb->aid = (u16)a;
++                    memcpy(cb->macAddress, sChildMacByAid[a], 6);
++                    Send(cb, 1);
++                }
++            }
++        }
++    }
++    if (sStatus != NULL && (sStatus->state == WM_STATE_PARENT || sStatus->state == WM_STATE_MP_PARENT) &&
++        (s32)(sVBlank - sNextTunnelBeacon) >= 0) {
++        wm_send_tunnel_beacon();
++        sNextTunnelBeacon = sVBlank + 30u;
++    }
+     if (sStatus != NULL && (sStatus->state == WM_STATE_PARENT || sStatus->state == WM_STATE_MP_PARENT) &&
+         (s32)(sVBlank - sNextBeacon) >= 0) {
+         WMStartParentCallback *cb = NewReply(WM_APIID_START_PARENT, WM_ERRCODE_SUCCESS);

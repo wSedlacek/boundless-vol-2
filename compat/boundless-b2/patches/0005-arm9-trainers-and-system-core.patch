@@ -1,0 +1,632 @@
+diff --git a/include/system/ui/ui_info_window.h b/include/system/ui/ui_info_window.h
+index 096ec9b..50b638e 100644
+--- a/include/system/ui/ui_info_window.h
++++ b/include/system/ui/ui_info_window.h
+@@ -14,4 +14,8 @@ void InfoWindow_Init(u8 bg, u8 palette, GameData *gameData, HeapID heapId);
+ void InfoWindow_Update(void);
+ void InfoWindow_Exit(void);
+ 
++/* Boundless Quick Throw Ball status-bar strip helpers */
++void InfoWindow_SetQuickThrowStrip(const void *tiles, u32 tilesBytes);
++void InfoWindow_ClearQuickThrowStrip(void);
++
+ #endif // POKEBW2_SYSTEM_UI_UI_INFO_WINDOW_H
+diff --git a/include/system/ui/ui_word_set.h b/include/system/ui/ui_word_set.h
+index 05f21a9..254f52a 100644
+--- a/include/system/ui/ui_word_set.h
++++ b/include/system/ui/ui_word_set.h
+@@ -52,9 +52,9 @@ void loadNatureToStringBuffer(WordSet *wordSet, u32 index, u32 nature);
+ void loadSayingForDisplay(WordSet *wordSet, u32 index, u16 saying);
+ void WordSet_SetSlotMarkerFlag(WordSet *wordSet, u32 index, u32 value);
+ void loadTypeTextToStringBuffer(WordSet *wordSet, u32 index, u32 type);
+-void loadTrainerTypeText(WordSet *wordSet, u32 index, u8 trainerType);
++void loadTrainerTypeText(WordSet *wordSet, u32 index, u16 trainerType);
+ void loadTrainerTypeToStringBuffer(WordSet *wordSet, u32 index, u32 trainerId);
+-void loadTrainerTypeWithArticleToStringBuffer(WordSet *wordSet, u32 index, u8 trainerType);
++void loadTrainerTypeWithArticleToStringBuffer(WordSet *wordSet, u32 index, u16 trainerType);
+ void loadTrainerNamesToStringBuffer(WordSet *wordSet, u32 index, u32 trainerId);
+ void loadStatNameToStringBuffer(WordSet *wordSet, u32 index, u8 stat);
+ void loadBoxNameForDisplay(WordSet *wordSet, u32 index, BoxSaveAccessor *boxData, u32 box);
+diff --git a/lib/nnsys/include/nnsys/snd.h b/lib/nnsys/include/nnsys/snd.h
+index b1e5b17..a060717 100644
+--- a/lib/nnsys/include/nnsys/snd.h
++++ b/lib/nnsys/include/nnsys/snd.h
+@@ -28,6 +28,7 @@ typedef struct NNSSndHeap *NNSSndHeapHandle;
+ 
+ // Sets a sound player's volume, 0 to 127
+ void NNS_SndPlayerSetVolume(NNSSndHandle *handle, int volume);
++int NNS_SndPlayerGetCurrentVolume(NNSSndHandle *handle);
+ // Sets the pitch of the tracks in trackBitMask, in 64ths of a semitone
+ void NNS_SndPlayerSetTrackPitch(NNSSndHandle *handle, u16 trackBitMask, int pitch);
+ // Set a value of the tracks in trackBitMask, as NNS_SndPlayerSetTrackPitch does the pitch
+@@ -342,6 +343,8 @@ BOOL NNS_SndArcStrmPrepare(NNSSndStrmHandle *handle, int strmNo, u32 offset);
+ void NNS_SndArcStrmStartPrepared(NNSSndStrmHandle *handle);
+ BOOL NNS_SndArcStrmStart(NNSSndStrmHandle *handle, int strmNo, u32 offset);
+ void NNS_SndArcStrmStop(NNSSndStrmHandle *handle, int fadeFrames);
++void NNS_SndArcStrmSetVolume(NNSSndStrmHandle *handle, int volume);
++BOOL NNS_SndArcStrmSetPlayerBuffer(int playerNo, void *buffer, u32 size);
+ void NNS_SndStrmHandleInit(NNSSndStrmHandle *handle);
+ void NNS_SndStrmHandleRelease(NNSSndStrmHandle *handle);
+ // In milliseconds
+diff --git a/lib/nnsys/src/snd/snd_arc.c b/lib/nnsys/src/snd/snd_arc.c
+index 61e6ec2..3f8d47e 100644
+--- a/lib/nnsys/src/snd/snd_arc.c
++++ b/lib/nnsys/src/snd/snd_arc.c
+@@ -13,6 +13,43 @@ static void FatDisposeCallback(void *mem, u32 size, u32 data1, u32 data2);
+ static void SymbolDisposeCallback(void *mem, u32 size, u32 data1, u32 data2);
+ 
+ static NNSSndArc *sCurrent;
++static u8 sBoundlessSndArcInfoBuf[0x10400];
++static NNSSndArc *sBoundlessSndArcInfoOwner;
++
++typedef struct {
++    u32 count;
++    u16 gapStart;
++    u16 gapSize;
++    u8 entries[];
++} BoundlessSndArcPackedTable;
++
++static inline const void *GetPackedInfo(const NNSSndArc *arc, u32 tableOffset, int no, u32 stride) {
++    const BoundlessSndArcPackedTable *tbl;
++    s32 idx;
++    const u8 *entry;
++    u32 firstWord;
++
++    if (tableOffset == 0 || no < 0) {
++        return NULL;
++    }
++    tbl = (const BoundlessSndArcPackedTable *)((const u8 *)arc->info + tableOffset);
++    if ((u32)no >= tbl->count) {
++        return NULL;
++    }
++    idx = no;
++    if (idx >= (s32)tbl->gapStart) {
++        idx -= (s32)tbl->gapSize;
++        if (idx < (s32)tbl->gapStart) {
++            return NULL;
++        }
++    }
++    entry = tbl->entries + (u32)idx * stride;
++    firstWord = (u32)entry[0] | ((u32)entry[1] << 8) | ((u32)entry[2] << 16) | ((u32)entry[3] << 24);
++    if ((firstWord & 0x00FFFFFFu) == 0x00FFFFFFu) {
++        return NULL;
++    }
++    return entry;
++}
+ 
+ // An offset from base, NULL for 0
+ static inline void *GetAddress(const void *base, u32 offset) {
+@@ -56,7 +93,13 @@ static BOOL NNS_SndArcSetup(NNSSndArc *arc, NNSSndHeapHandle heap, BOOL symbolLo
+     }
+ 
+     if (heap != NNS_SND_HEAP_INVALID_HANDLE) {
+-        arc->info = NNS_SndHeapAlloc(heap, arc->header.infoSize, InfoDisposeCallback, (u32)arc, 0);
++        if ((sBoundlessSndArcInfoOwner == NULL || sBoundlessSndArcInfoOwner == arc) &&
++            arc->header.infoSize >= 0x28 && arc->header.infoSize <= sizeof(sBoundlessSndArcInfoBuf)) {
++            sBoundlessSndArcInfoOwner = arc;
++            arc->info = (NNSSndArcInfo *)sBoundlessSndArcInfoBuf;
++        } else {
++            arc->info = NNS_SndHeapAlloc(heap, arc->header.infoSize, InfoDisposeCallback, (u32)arc, 0);
++        }
+         if (arc->info == NULL) {
+             return FALSE;
+         }
+@@ -153,7 +196,7 @@ static inline const void *GetInfo(const NNSSndArc *arc, const NNSSndArcOffsetTab
+ }
+ 
+ const NNSSndArcSeqInfo *NNS_SndArcGetSeqInfo(int seqNo) {
+-    return GetInfo(sCurrent, GetAddress(sCurrent->info, sCurrent->info->seqOffset), seqNo);
++    return GetPackedInfo(sCurrent, sCurrent->info->seqOffset, seqNo, sizeof(NNSSndArcSeqInfo));
+ }
+ 
+ const NNSSndArcSeqArcInfo *NNS_SndArcGetSeqArcInfo(int seqArcNo) {
+@@ -161,11 +204,11 @@ const NNSSndArcSeqArcInfo *NNS_SndArcGetSeqArcInfo(int seqArcNo) {
+ }
+ 
+ const NNSSndArcBankInfo *NNS_SndArcGetBankInfo(int bankNo) {
+-    return GetInfo(sCurrent, GetAddress(sCurrent->info, sCurrent->info->bankOffset), bankNo);
++    return GetPackedInfo(sCurrent, sCurrent->info->bankOffset, bankNo, sizeof(NNSSndArcBankInfo));
+ }
+ 
+ const NNSSndArcWaveArcInfo *NNS_SndArcGetWaveArcInfo(int waveArcNo) {
+-    return GetInfo(sCurrent, GetAddress(sCurrent->info, sCurrent->info->waveArcOffset), waveArcNo);
++    return GetPackedInfo(sCurrent, sCurrent->info->waveArcOffset, waveArcNo, sizeof(NNSSndArcWaveArcInfo));
+ }
+ 
+ const NNSSndArcStrmInfo *NNS_SndArcGetStrmInfo(int strmNo) {
+diff --git a/lib/nnsys/src/snd/snd_arc_stream.c b/lib/nnsys/src/snd/snd_arc_stream.c
+index cdd162a..0b9a8d7 100644
+--- a/lib/nnsys/src/snd/snd_arc_stream.c
++++ b/lib/nnsys/src/snd/snd_arc_stream.c
+@@ -304,6 +304,48 @@ void NNS_SndArcStrmStop(NNSSndStrmHandle *handle, int fadeFrames) {
+     }
+ }
+ 
++void NNS_SndArcStrmSetVolume(NNSSndStrmHandle *handle, int volume) {
++    if (!NNS_SndStrmHandleIsValid(handle)) {
++        return;
++    }
++    if (volume < 0) {
++        volume = 0;
++    } else if (volume > 127) {
++        volume = 127;
++    }
++    handle->player->userVolume = volume;
++}
++
++// Boundless: gives player playerNo a buffer its caller keeps, size bytes for all the player's channels, in place of
++// one from a sound heap. The game's BGM changes rewind its sound heap (NNS_SndHeapLoadState), which freed a heap
++// buffer under a stream that a sequence change didn't start: the battle's streamed BGM stopped, and every later one
++// found its player without a buffer. Stops what the player plays when the buffer is a new one
++BOOL NNS_SndArcStrmSetPlayerBuffer(int playerNo, void *buffer, u32 size) {
++    NNSSndStrmPlayer *player;
++    const NNSSndArcStrmPlayerInfo *info;
++    int i;
++
++    if (!sArcStrm.initialized || playerNo < 0 || playerNo >= NNS_SND_STRM_PLAYER_NUM || buffer == NULL) {
++        return FALSE;
++    }
++    info = NNS_SndArcGetStrmPlayerInfo(playerNo);
++    if (info == NULL || info->numChannels == 0 || size < info->numChannels * STRM_BUFFER_SIZE_PER_CH) {
++        return FALSE;
++    }
++    player = &sStrmPlayer[playerNo];
++    if (player->buffer == buffer && player->bufSize == size) {
++        return TRUE;
++    }
++    ForceStopStrm(player);
++    player->numChannels = info->numChannels;
++    for (i = 0; i < info->numChannels; i++) {
++        player->chNoList[i] = info->chNoList[i];
++    }
++    player->buffer = buffer;
++    player->bufSize = size;
++    return TRUE;
++}
++
+ void NNS_SndStrmHandleInit(NNSSndStrmHandle *handle) {
+     handle->player = NULL;
+ }
+@@ -652,6 +694,37 @@ static void DisposeCallback(void *mem, u32 size, u32 data1, u32 data2) {
+     }
+ }
+ 
++#if defined(SDK_PORT_3DS)
++#include <nitro_port_otel.h>
++static struct {
++    OSTick last;
++    int lastStreamId;
++    u32 lastBytes;
++    u32 lastGapMs;
++} sStrmDiag;
++
++static void StrmDiagRefill(NNSSndStrmPlayer *player, NNSSndStrmCallbackStatus status, u32 len) {
++    OSTick now = OS_GetTick();
++    u32 gap = 0;
++
++    if (status == NNS_SND_STRM_CALLBACK_INTERVAL && sStrmDiag.last != 0) {
++        gap = (u32)OS_TicksToMilliSeconds(now - sStrmDiag.last);
++    }
++    sStrmDiag.last = status == NNS_SND_STRM_CALLBACK_INTERVAL ? now : 0;
++    sStrmDiag.lastStreamId = player->strmNo;
++    sStrmDiag.lastBytes = len;
++    sStrmDiag.lastGapMs = gap;
++    if (player->cmdCount >= 2) {
++        NitroPort_OtelRecordStreamRefill(player->strmNo, len, 0u, gap, 1);
++    }
++}
++
++static void StrmDiagFilled(OSTick start) {
++    u32 ms = (u32)OS_TicksToMilliSeconds(OS_GetTick() - start);
++    NitroPort_OtelRecordStreamRefill(sStrmDiag.lastStreamId, sStrmDiag.lastBytes, ms, sStrmDiag.lastGapMs, 0);
++}
++#endif
++
+ // The stream asks for a block: queue it for a thread, dropping the oldest of the player's when two are waiting
+ static void StrmCallback(NNSSndStrmCallbackStatus status, int numChannels, void *buffer[], u32 len,
+                          NNSSndStrmFormat format, void *arg) {
+@@ -660,6 +733,9 @@ static void StrmCallback(NNSSndStrmCallbackStatus status, int numChannels, void
+     NNSSndStrmThread *thread;
+     int i;
+ 
++#if defined(SDK_PORT_3DS)
++    StrmDiagRefill(player, status, len);
++#endif
+     if (player->cmdCount >= 2) {
+         for (command = NNS_FndGetNextListObject(&sStrmThread.commandList, NULL); command != NULL;
+              command = NNS_FndGetNextListObject(&sStrmThread.commandList, command)) {
+@@ -1068,7 +1144,15 @@ static void StrmThread(void *arg) {
+                 OS_UnlockMutex(&thread->mutex);
+                 break;
+             }
++#if defined(SDK_PORT_3DS)
++            {
++                OSTick start = OS_GetTick();
++                MakeWaveData(command);
++                StrmDiagFilled(start);
++            }
++#else
+             MakeWaveData(command);
++#endif
+             FreeCommandBuffer(command);
+             OS_UnlockMutex(&thread->mutex);
+         }
+diff --git a/lib/nnsys/src/snd/snd_player.c b/lib/nnsys/src/snd/snd_player.c
+index c82ac63..3848ede 100644
+--- a/lib/nnsys/src/snd/snd_player.c
++++ b/lib/nnsys/src/snd/snd_player.c
+@@ -130,6 +130,30 @@ void NNS_SndPlayerSetVolume(NNSSndHandle *handle, int volume) {
+     handle->player->extVolume = volume;
+ }
+ 
++int NNS_SndPlayerGetCurrentVolume(NNSSndHandle *handle) {
++    int faderVol;
++    int vol;
++    if (!NNS_SndHandleIsValid(handle)) {
++        return 0;
++    }
++    if (handle->player->pauseFlag) {
++        return 0;
++    }
++    faderVol = NNSi_SndFaderGet(&handle->player->fader) >> 8;
++    if (faderVol < 0) {
++        faderVol = 0;
++    } else if (faderVol > 127) {
++        faderVol = 127;
++    }
++    vol = ((int)handle->player->extVolume * faderVol) / 127;
++    if (vol < 0) {
++        vol = 0;
++    } else if (vol > 127) {
++        vol = 127;
++    }
++    return vol;
++}
++
+ void NNS_SndPlayerSetInitialVolume(NNSSndHandle *handle, int volume) {
+     if (!NNS_SndHandleIsValid(handle)) {
+         return;
+diff --git a/src/gfl/gfl_rtc_cache.c b/src/gfl/gfl_rtc_cache.c
+index 5958c71..74cffcd 100644
+--- a/src/gfl/gfl_rtc_cache.c
++++ b/src/gfl/gfl_rtc_cache.c
+@@ -1,4 +1,5 @@
+ #include "types.h"
++#include "bb2_overworld.h"
+ #include "gfl/gfl_gf_standard.h"
+ #include "gfl/gfl_rtc_cache.h"
+ #include "nitro/rtc.h"
+@@ -65,7 +66,14 @@ void RTC_GetCachedDateTime(RTCDate *date, RTCTime *time) {
+ }
+ 
+ void RTC_GetCachedTime(RTCTime *time) {
+-    *time = sRTCCache.time;
++    RTCTime t = sRTCCache.time;
++    uint32_t h = t.hour, m = t.minute, s = t.second;
++
++    bb2_apply_fake_rtc_time(&h, &m, &s);
++    t.hour = h;
++    t.minute = m;
++    t.second = s;
++    *time = t;
+ }
+ 
+ void RTC_GetCachedDate(RTCDate *date) {
+@@ -73,9 +81,12 @@ void RTC_GetCachedDate(RTCDate *date) {
+ }
+ 
+ int RTC_ConvertDaySecondsCached(void) {
+-    const RTCTime *time = &sRTCCache.time;
++    uint32_t h = sRTCCache.time.hour;
++    uint32_t m = sRTCCache.time.minute;
++    uint32_t s = sRTCCache.time.second;
+ 
+-    return time->second + (time->minute * 60 + time->hour * 3600);
++    bb2_apply_fake_rtc_time(&h, &m, &s);
++    return (int)(s + (m * 60u + h * 3600u));
+ }
+ 
+ s64 RTC_ConvertSecondsCached(void) {
+diff --git a/src/system/battle/battle_setup.c b/src/system/battle/battle_setup.c
+index 03abad9..d7f4299 100644
+--- a/src/system/battle/battle_setup.c
++++ b/src/system/battle/battle_setup.c
+@@ -171,6 +171,9 @@ static void BattleSetup_LoadTrainer(BattleSetup *setup, GameData *gameData, u32
+     }
+     if (trainerId != 0) {
+         TrainerUtil_LoadTrainer(gameData, trainerId, setup->trainers[client], heapId);
++        if (GetGameDifficulty(getKeyInfoSaveBlk(GameData_GetSaveControl(gameData))) == GAME_DIFFICULTY_CHALLENGE) {
++            setup->trainers[client]->aiFlags |= 0x107u;
++        }
+         TrainerUtil_LoadParty(trainerId, *party, heapId);
+         TransformVsPokemonPartyBySeason(gameData, *party, GameData_GetSeason(gameData));
+         switch (GetTrainerClassBGMGroupId(setup->trainers[client]->trainerClass)) {
+@@ -486,6 +489,7 @@ void adjustPkmLvForChallengeKeys(BattleSetup *setup, GameData *gameData, u16 zon
+                         level = 1;
+                     }
+                     PokemonParty_SetParam(pkm, PKM_PARAM_LEVEL, level);
++                    PokemonParty_RecalcStats(pkm);
+                 }
+             }
+         }
+diff --git a/src/system/net/net_game_beacon.c b/src/system/net/net_game_beacon.c
+index f3bc3ec..cd905c0 100644
+--- a/src/system/net/net_game_beacon.c
++++ b/src/system/net/net_game_beacon.c
+@@ -32,6 +32,7 @@
+ #include "system/system_link_festival.h"
+ #include "system/zone/zone_data.h"
+ #include "wifi/device/device_net_wh_pipe.h"
++#include "bb2_pml.h"
+ 
+ // The game's beacons. The file's name is from the ROM's string
+ 
+@@ -729,9 +730,9 @@ static void GameBeacon_Init(GameBeacon *beacon, GameData *gameData) {
+ 
+     OS_GetOwnerInfo(&owner);
+     beacon->targetVersions = GAME_BEACON_TARGET_VERSIONS_ALL;
+-    beacon->zoneId = PlayerState_GetZoneID(GameData_GetPlayerState(gameData));
++    beacon->zoneId = bb2_beacon_remap_zone(PlayerState_GetZoneID(GameData_GetPlayerState(gameData)));
+     if (GetZoneIsUnionRoom(beacon->zoneId) == TRUE || IsZone150Or151(beacon->zoneId) == TRUE) {
+-        beacon->zoneId = GameData_GetNextZone(gameData)->zoneId;
++        beacon->zoneId = bb2_beacon_remap_zone(GameData_GetNextZone(gameData)->zoneId);
+     }
+     beacon->parentZoneId = TownMap_GetMapZone(gameData, beacon->zoneId);
+     if (IsZoneBlackCityOrWhiteForestLobby(beacon->zoneId)) {
+@@ -1137,6 +1138,7 @@ static void GameBeacon_SetItem(GameBeacon *beacon, u16 item) {
+ }
+ 
+ void GameBeacon_SetZone(u16 zoneId, GameData *gameData) {
++    zoneId = bb2_beacon_remap_zone(zoneId);
+     if (!IsZoneFlashbackMemoryPostFX(zoneId)) {
+         GameBeacon_UpdateZone(&gGameBeaconSystem->mine.beacon, zoneId, gameData);
+         gGameBeaconSystem->mine.updated = TRUE;
+diff --git a/src/system/net/net_game_beacon_accessor.c b/src/system/net/net_game_beacon_accessor.c
+index 9fe0bf5..8fbfb4d 100644
+--- a/src/system/net/net_game_beacon_accessor.c
++++ b/src/system/net/net_game_beacon_accessor.c
+@@ -17,6 +17,7 @@
+ #include "system/save_data/save_data_survey.h"
+ #include "system/ui/ui_word_set.h"
+ #include "system/zone/zone_data.h"
++#include "bb2_ext_save.h"
+ 
+ // The tables of received beacons and the readers of a beacon's fields, which give a default for a value out of range.
+ // The file's name is from the ROM's string.
+@@ -50,7 +51,7 @@ enum {
+ #define BEACON_PLAY_HOURS_MAX 999
+ #define BEACON_PLAY_MINUTES_MAX 59
+ #define BEACON_ZONE_COUNT (ZONE_PLEDGE_GROVE + 1)
+-#define BEACON_TRAINER_COUNT (TRAINER_COLRESS_2 + 1)
++#define BEACON_TRAINER_COUNT 1272
+ #define BEACON_MOVE_COUNT (MOVE_FUSION_BOLT + 1)
+ 
+ static int GameBeaconInfoTable_Add(GameBeaconInfoTable *table, const GameBeacon *beacon, const GameBeaconTime *time,
+@@ -789,7 +790,7 @@ static BOOL GameBeacon_IsSpeciesNicknameInvalid(const GameBeacon *beacon) {
+ }
+ 
+ static BOOL GameBeacon_IsItemInvalid(const GameBeacon *beacon) {
+-    if (beacon->payload.value == ITEM_NONE || beacon->payload.value > ITEM_LAST) {
++    if (beacon->payload.value == ITEM_NONE || beacon->payload.value > BB2_ITEM_LAST) {
+         return TRUE;
+     }
+     return FALSE;
+diff --git a/src/system/ui/ui_app_menu_common.c b/src/system/ui/ui_app_menu_common.c
+index 6d209c7..c267c18 100644
+--- a/src/system/ui/ui_app_menu_common.c
++++ b/src/system/ui/ui_app_menu_common.c
+@@ -9,6 +9,7 @@
+ #include "nnsys/g2d.h"
+ #include "pml/pml_pokemon_party.h"
+ #include "system/ui/ui_app_menu_common.h"
++#include "bb2_pml.h"
+ 
+ // The graphics that the game's menus share: the archive's id, and the files of its icons. The file's name is a
+ // guess: the ROM has no string for it
+@@ -43,7 +44,7 @@ u32 AppMenuCommon_GetTypeIconPaletteFile(void) {
+ }
+ 
+ u8 AppMenuCommon_GetTypeIconPaletteIndex(u8 type) {
+-    return sTypeIconPalettes[type];
++    return bb2_type_icon_palette(type);
+ }
+ 
+ u32 AppMenuCommon_GetTypeIconCharFile(u8 type) {
+diff --git a/src/system/ui/ui_info_window.c b/src/system/ui/ui_info_window.c
+index f677de3..fb6b8ad 100644
+--- a/src/system/ui/ui_info_window.c
++++ b/src/system/ui/ui_info_window.c
+@@ -82,6 +82,7 @@ static const u16 sWifiColors[][2] = {
+ };
+ 
+ static InfoWindow *sInfoWindow;
++static BOOL sQuickThrowStripActive;
+ 
+ static inline BOOL InfoWin_IsFlagSet(u16 flag) {
+     return (sInfoWindow->flags & flag) ? TRUE : FALSE;
+@@ -224,6 +225,7 @@ void InfoWindow_Update(void) {
+ }
+ 
+ void InfoWindow_Exit(void) {
++    sQuickThrowStripActive = FALSE;
+     if (sInfoWindow != NULL) {
+         GFL_TCBRemove(sInfoWindow->vblankTask);
+         GFL_BGSystemFreeCharMemory(sInfoWindow->bg, sInfoWindow->charBase, INFO_WINDOW_CHAR_SIZE);
+@@ -232,6 +234,39 @@ void InfoWindow_Exit(void) {
+     }
+ }
+ 
++void InfoWindow_SetQuickThrowStrip(const void *tiles, u32 tilesBytes) {
++    u16 strip[32];
++    u32 i;
++    u16 base;
++
++    if (sInfoWindow == NULL || tiles == NULL || tilesBytes == 0) {
++        return;
++    }
++    GFL_BGSystemLoadChar(sInfoWindow->bg, tiles, tilesBytes, sInfoWindow->charBase + 0x60u);
++    GFL_BGSystemFillScriptArea(sInfoWindow->bg, (u16)(sInfoWindow->charBase + 0x0Fu), 6, 0, 22, 1, sInfoWindow->palette);
++    GFL_BGSystemFillScriptArea(sInfoWindow->bg, (u16)(sInfoWindow->charBase + 0x1Fu), 6, 1, 22, 1, sInfoWindow->palette);
++    base = (u16)(sInfoWindow->charBase | ((u16)sInfoWindow->palette << 12));
++    for (i = 0; i < 16; i++) {
++        strip[i] = (u16)(base + 0x60u + i);
++        strip[16 + i] = (u16)(base + 0x70u + i);
++    }
++    GFL_BGSystemLoadScriptArea(sInfoWindow->bg, 9, 0, 16, 2, strip, 0, 0, 16, 2);
++    sInfoWindow->flags &= (u16)~(INFO_WINDOW_DRAW_WIRELESS | INFO_WINDOW_DRAW_WIFI | INFO_WINDOW_DRAW_SIGNAL);
++    sQuickThrowStripActive = TRUE;
++    GFL_BGSystemQueueScriptLoad(sInfoWindow->bg);
++}
++
++void InfoWindow_ClearQuickThrowStrip(void) {
++    sQuickThrowStripActive = FALSE;
++    if (sInfoWindow == NULL) {
++        return;
++    }
++    GFL_BGSystemFillScriptArea(sInfoWindow->bg, (u16)(sInfoWindow->charBase + 0x0Fu), 6, 0, 22, 1, sInfoWindow->palette);
++    GFL_BGSystemFillScriptArea(sInfoWindow->bg, (u16)(sInfoWindow->charBase + 0x1Fu), 6, 1, 22, 1, sInfoWindow->palette);
++    sInfoWindow->flags |= (INFO_WINDOW_DRAW_WIRELESS | INFO_WINDOW_DRAW_WIFI | INFO_WINDOW_DRAW_SIGNAL);
++    GFL_BGSystemQueueScriptLoad(sInfoWindow->bg);
++}
++
+ static void InfoWindow_VBlankTask(TCB *tcb, void *data) {
+     BOOL redraw = FALSE;
+     BOOL on;
+@@ -262,6 +297,9 @@ static void InfoWindow_VBlankTask(TCB *tcb, void *data) {
+         redraw = TRUE;
+         sInfoWindow->flags -= INFO_WINDOW_DRAW_CLOCK;
+     }
++    if (sQuickThrowStripActive) {
++        sInfoWindow->flags &= (u16)~(INFO_WINDOW_DRAW_WIRELESS | INFO_WINDOW_DRAW_WIFI | INFO_WINDOW_DRAW_SIGNAL);
++    }
+     if (sInfoWindow->flags & INFO_WINDOW_DRAW_WIRELESS) {
+         lit = InfoWin_IsFlagSet(INFO_WINDOW_WIRELESS_ON);
+         InfoWindow_LoadScreen(sWirelessTiles[lit], sInfoWindow->palette, 9, 0, 3, 2);
+diff --git a/src/system/ui/ui_shortcut_util.c b/src/system/ui/ui_shortcut_util.c
+index e3ea5f2..eb436f9 100644
+--- a/src/system/ui/ui_shortcut_util.c
++++ b/src/system/ui/ui_shortcut_util.c
+@@ -25,6 +25,7 @@ static const ItemShortcut sItemShortcuts[] = {
+     { ITEM_DNA_SPLICERS_FUSE, SHORTCUT_DNA_SPLICERS_FUSE },
+     { ITEM_DNA_SPLICERS_SEPARATE, SHORTCUT_DNA_SPLICERS_SEPARATE },
+     { ITEM_REVEAL_GLASS, SHORTCUT_REVEAL_GLASS },
++    { ITEM_POKE_RADAR, 34 },
+ };
+ 
+ void ShortcutMenuPosition_Init(ShortcutMenuPosition *pos) {
+diff --git a/src/system/ui/ui_text_speed.c b/src/system/ui/ui_text_speed.c
+index 4e3cbf3..0096486 100644
+--- a/src/system/ui/ui_text_speed.c
++++ b/src/system/ui/ui_text_speed.c
+@@ -2,6 +2,7 @@
+ #include "types.h"
+ #include "system/game/game_config.h"
+ #include "system/save_data/save_data_trainer_data.h"
++#include "bb2_collection.h"
+ 
+ // The waits between characters that the text speeds give. The file has no name in the ROM: text_speed.c is a guess
+ // from what its functions do. It follows game_data.c and keeps its own pointer to the save control
+@@ -21,7 +22,12 @@ void saveMainSaveAreaAddress(SaveControl *save) {
+ }
+ 
+ s32 TextSpeed_GetCurrentWait(void) {
+-    u32 speed = Config_GetTextSpeed(&getTrainerDataBlkAddress(sSaveControl)->config);
++    u32 speed;
++
++    if (bb2_col_is_instant_text()) {
++        return -127;
++    }
++    speed = Config_GetTextSpeed(&getTrainerDataBlkAddress(sSaveControl)->config);
+ 
+     if (speed >= TEXT_SPEED_MAX) {
+         speed = TEXT_SPEED_MAX - 1;
+@@ -64,6 +70,9 @@ s32 TextSpeed_GetSlowerWait(void) {
+ }
+ 
+ s32 TextSpeed_GetWait(u32 speed) {
++    if (bb2_col_is_instant_text()) {
++        return -127;
++    }
+     if (speed >= TEXT_SPEED_MAX) {
+         speed = TEXT_SPEED_MAX - 1;
+     }
+diff --git a/src/system/ui/ui_word_set.c b/src/system/ui/ui_word_set.c
+index 938dcd5..d2a35e9 100644
+--- a/src/system/ui/ui_word_set.c
++++ b/src/system/ui/ui_word_set.c
+@@ -284,15 +284,15 @@ void loadCountryAreaToStringBuffer(WordSet *wordSet, u32 index, u32 country, u32
+     GFL_WordSetClearBuf(wordSet, index);
+ }
+ 
+-void loadTrainerTypeText(WordSet *wordSet, u32 index, u8 trainerType) {
++void loadTrainerTypeText(WordSet *wordSet, u32 index, u16 trainerType) {
+     GFL_WordSetLoadMessage(wordSet, index, TEXT_BANK_TRAINER_CLASS_NAMES, trainerType);
+ }
+ 
+ void loadTrainerTypeToStringBuffer(WordSet *wordSet, u32 index, u32 trainerId) {
+-    loadTrainerTypeText(wordSet, index, TrainerData_GetParam(trainerId, TRAINER_PARAM_CLASS));
++    loadTrainerTypeText(wordSet, index, (u16)TrainerData_GetParam(trainerId, TRAINER_PARAM_CLASS));
+ }
+ 
+-void loadTrainerTypeWithArticleToStringBuffer(WordSet *wordSet, u32 index, u8 trainerType) {
++void loadTrainerTypeWithArticleToStringBuffer(WordSet *wordSet, u32 index, u16 trainerType) {
+     GFL_WordSetLoadMessage(wordSet, index, TEXT_BANK_TRAINER_CLASS_NAMES_WITH_ARTICLE, trainerType);
+ }
+ 
+diff --git a/src/system/zone/zone_area_data.c b/src/system/zone/zone_area_data.c
+index 342d20e..cfeffed 100644
+--- a/src/system/zone/zone_area_data.c
++++ b/src/system/zone/zone_area_data.c
+@@ -4,11 +4,12 @@
+ #include "constants/areas.h"
+ #include "gfl/heap/heap.h"
+ #include "system/game/game_file_util.h"
++#include "bb2_pml.h"
+ 
+ // An area's record, which names the graphics its zones share. The ROM doesn't name the file; the name is a guess.
+ // Function names from swan (https://github.com/ds-pokemon-hacking/swan, GPL-3.0)
+ 
+-#define AREA_COUNT 0x199
++#define AREA_COUNT 0x37e
+ 
+ AreaData *AreaData_Create(HeapID heapId, u16 areaId, u32 variant) {
+     u16 id = areaId + (u16)variant;
+@@ -66,10 +67,7 @@ u8 AreaData_GetActorMatColorID(AreaData *areaData) {
+ }
+ 
+ BOOL AreaData_HasSeasons(u16 areaId) {
+-    if (areaId >= 2 && areaId < 0x11a) {
+-        return TRUE;
+-    }
+-    return FALSE;
++    return bb2_area_has_seasons(areaId) ? TRUE : FALSE;
+ }
+ 
+ BOOL AreaData_IsInfinityDungeon(u16 areaId) {
+diff --git a/src/system/zone/zone_season.c b/src/system/zone/zone_season.c
+index dd982a6..ed42a6f 100644
+--- a/src/system/zone/zone_season.c
++++ b/src/system/zone/zone_season.c
+@@ -4,6 +4,7 @@
+ #include "nitro/rtc.h"
+ #include "system/game/game_data.h"
+ #include "system/game/game_system.h"
++#include "bb2_ext_save.h"
+ 
+ // The seasons, which change with the month. The file's name is a guess. Function names from swan
+ // (https://github.com/ds-pokemon-hacking/swan, GPL-3.0)
+@@ -27,9 +28,14 @@ BOOL GameData_GetSeasons(GameData *gameData, u16 *previousSeason, u16 *season) {
+ }
+ 
+ u8 Season_GetRealTime(void) {
++    u16 *seasonOverride;
+     RTCDate date;
+     u8 season;
+ 
++    seasonOverride = bb2_event_work_get_work_ptr(0x5014u);
++    if (seasonOverride != NULL && *seasonOverride >= 1u && *seasonOverride <= 4u) {
++        return (u8)(*seasonOverride - 1u);
++    }
+     RTC_GetCachedDate(&date);
+     season = (date.month - 1) % SEASON_COUNT;
+     return season;

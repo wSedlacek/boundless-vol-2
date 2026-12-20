@@ -1,0 +1,2105 @@
+diff --git a/port/nitro/include/nitro_port_wide.h b/port/nitro/include/nitro_port_wide.h
+index 0f39ea0..c647066 100644
+--- a/port/nitro/include/nitro_port_wide.h
++++ b/port/nitro/include/nitro_port_wide.h
+@@ -27,6 +27,33 @@ extern "C" {
+ #endif
+ 
+ #define NITRO_WIDE_MAX_WINDOWS 24
++#define NITRO_WIDE_DIALOGUE_CANVAS 320
++#define NITRO_WIDE_DIALOGUE_WIDTH (NITRO_WIDE_DIALOGUE_CANVAS - 4 * 8)
++#define NITRO_WIDE_DIALOGUE_HEIGHT 32
++#define NITRO_WIDE_DIALOGUE_BYTES (NITRO_WIDE_DIALOGUE_WIDTH * NITRO_WIDE_DIALOGUE_HEIGHT / 2)
++#define NITRO_WIDE_DIALOGUE_COUNT 3
++
++/* Packed 4-bit text bitmap in the same 8x8 tile order as the game's font
++ * renderer. The 320-pixel presentation reserves two frame tiles and two
++ * tile for the continue arrow. */
++typedef struct NitroWideDialogue {
++    uint8_t pixels[NITRO_WIDE_DIALOGUE_BYTES];
++    uint8_t palette, background;
++} NitroWideDialogue;
++
++#define NITRO_WIDE_SURFACE_MAX_WIDTH 304
++#define NITRO_WIDE_SURFACE_MAX_HEIGHT 56
++#define NITRO_WIDE_SURFACE_MAX_BYTES (NITRO_WIDE_SURFACE_MAX_WIDTH * NITRO_WIDE_SURFACE_MAX_HEIGHT / 2)
++#define NITRO_WIDE_SURFACE_COUNT 2
++
++/* Packed 4-bit text bitmap in 8x8 tile order for an unframed wide text
++ * window (e.g. Bag and Shop item descriptions) on a 320-pixel upper screen. */
++typedef struct NitroWideSurface {
++    uint8_t pixels[NITRO_WIDE_SURFACE_MAX_BYTES];
++    uint16_t width, height;
++    int16_t x0;
++    uint8_t palette, background;
++} NitroWideSurface;
+ 
+ /* A window: its rectangle of the BG's tilemap, in tiles (with its frame,
+  * when the game drew one round it), and the edge it goes to (-1 left, 1
+@@ -35,16 +62,27 @@ extern "C" {
+  * screen's left edge, its right frameRight tiles at the right edge, the
+  * window inside them (its text) where the DS has it, and between them each
+  * line of the frame's inner columns drawn on. */
++enum {
++    NITRO_WIDE_INDICATOR_TOP = 1,
++    NITRO_WIDE_INDICATOR_CONTINUE = 2,
++    NITRO_WIDE_INDICATOR_KEY_CURSOR = 3,
++};
+ typedef struct NitroWideWindow {
+     uint8_t left, top, width, height;
+     int8_t anchor;
+     uint8_t widen, frameLeft, frameRight;
+-    uint8_t indicator;   /* (widen) its last 3 tiles' first 32 lines go with the frame's right part */
++    uint8_t indicator;   /* NITRO_WIDE_INDICATOR_* or 0 */
++    uint8_t dialogue;    /* 1-based index in the frame's wide text snapshot */
++    uint8_t smoothBubble;/* 1: outer 8px DS frame cleared, drawn smoothly on GPU */
++    uint8_t surface;     /* 1-based index in the frame's wide surface snapshot */
+ } NitroWideWindow;
+ 
+ /* From the game (bgLayer: 0-3 engine A's BGs, 4-7 engine B's). */
+ void NitroPort_WindowAdded(const void *window, int bgLayer, int left, int top, int width, int height);
+ void NitroPort_WindowRemoved(const void *window);
++void NitroPort_WindowFrameDefault(const void *window);
++/* Geometry changes preserve the frame/anchor policy; no dangling old rectangle. */
++void NitroPort_WindowGeometry(const void *window, int left, int top, int width, int height);
+ /* From the game: this window goes to the wider screen's left (side < 0)
+  * or right (side > 0) edge; 0 puts it back where the DS has it. widthTiles:
+  * only the window's first (left) tiles move, when what it shows is
+@@ -52,9 +90,16 @@ void NitroPort_WindowRemoved(const void *window);
+ void NitroPort_WindowAnchor(const void *window, int side, int widthTiles);
+ /* From the game: a screen indicator drawn in the window (on: the game's
+  * icon in its last 3 tiles, its first 32 lines: "look at the lower
+- * screen"...), or the window cleared (off). A widened text box's goes to
+- * its right end with the frame. */
++ * screen"...), a field dialogue continue arrow, or the window cleared.
++ * In wide mode the indicated region moves with the right frame. */
+ void NitroPort_WindowIndicator(const void *window, int on);
++void NitroPort_WindowIndicatorKind(const void *window, int kind);
++int NitroPort_WideDialogueEnabled(const void *window);
++void NitroPort_PublishWideDialogue(const void *window, const uint8_t *pixels, uint8_t palette, uint8_t background);
++int NitroPort_WideSurfaceEnabled(const void *window, int width, int height);
++void NitroPort_PublishWideSurface(const void *window, const uint8_t *pixels, int x0, int width, int height,
++                                  uint8_t palette, uint8_t background);
++void NitroPort_ClearWideSurface(const void *window);
+ /* From the game: a BG (0-7, engine B's 4-7) set up anew or freed: the text
+  * box frames kept there after their windows went (NitroPort_WindowRemoved)
+  * are gone. */
+@@ -65,12 +110,16 @@ void NitroPort_WideBgReset(int bgLayer);
+  * DS's left or right edge (within 2 tiles) goes to the wider screen's edge,
+  * keeping its distance from it (the menus, YES/NO, the save's summary); a
+  * text box across the DS's screen has its frame widened to the screen's
+- * edges. */
++ * edges. 3: Black 2's field talk box, a tile all round, widened as a text
++ * box when it's across the DS's screen. */
+ void NitroPort_WindowFramed(const void *window, int frame);
+ /* The windows on an engine's BG that move or widen, as they are (up to
+  * max): how many. A window whose struct the game reused or cleared without
+  * removing it is left out. Any thread. */
+ int NitroPort_WideWindows(int engine, int bg, NitroWideWindow *out, int max);
++int NitroPort_WideWindowsSnapshot(int engine, int bg, NitroWideWindow *out, int max, NitroWideDialogue *dialogue);
++int NitroPort_WideWindowsSnapshotEx(int engine, int bg, NitroWideWindow *out, int max, NitroWideDialogue *dialogue,
++                                    NitroWideSurface *surface);
+ /* Whether the screens are pictures (the opening movie, the title, the
+  * cutscenes) rather than the game's UI: pictures are mirrored at the DS's
+  * edges, the UI isn't. */
+@@ -183,6 +232,11 @@ enum {
+     NITRO_WIDE_CLEAR = 6,
+     NITRO_WIDE_SHOW = 7,
+     NITRO_WIDE_NO_ART = 8,
++    /* Repeat an unscaled decorative strip without removing its source. */
++    NITRO_WIDE_COPY = 9,
++    /* Move only 4bpp objects in owned palette banks and selected OAM modes.
++     * bgs: mode bits; col: palette bitmask. No sprite stretching. */
++    NITRO_WIDE_OBJS_PALETTE = 10,
+ };
+ /* The pictures a screen's layout can draw (NITRO_WIDE_PICTURE's col): each
+  * a file <name>.png in the wide art folder (NitroPort_WidePictureName). */
+@@ -219,6 +273,13 @@ void NitroPort_WideScreenParts(int engine, const short *rows, int count);
+  * out): how many. Any thread. */
+ int NitroPort_WideParts(int engine, NitroWidePart *out);
+ 
++/* Map a touch on the remaster's canvas (origin 0, width 256+2*extra) back
++ * to DS coordinates when that engine is laid out with MOVE parts. Returns
++ * 1 and writes dsx/dsy when a MOVE covers the point; 0 if the canvas point
++ * should be used as-is (native 320 UIs that already place hit targets in
++ * canvas space, e.g. the field menu). Any thread. */
++int NitroPort_WideTouchToDs(int engine, int cx, int cy, int *dsx, int *dsy);
++
+ /* The wider screen: how many DS pixels it adds each side (32 for the
+  * remaster's upper screen: 400 pixels at 1.25 times the DS's size; 0 for
+  * the DS's screen). The game reads it (patches/pokeplatinum/0013: the
+@@ -264,6 +325,14 @@ void NitroPort_EngineABeside(int *x, int *top);
+  * The game's thread. */
+ void NitroPort_SetFieldEffect(int on);
+ int NitroPort_FieldEffect(void);
++void NitroPort_SetFieldEffectDim(int on);
++int NitroPort_FieldEffectDim(void);
++/* Full-screen capture hold through cut-in RomFS load (cleared at START_SCENE). */
++void NitroPort_SetFieldEffectHold(int on);
++int NitroPort_FieldEffectHold(void);
++/* (the display thread) Whether to show the held capture with the scene about
++ * to be drawn: while held, then until a newer scene and its capture BG are ready. */
++int NitroPort_FieldEffectHoldShown(int hasScene, uint32_t swapSeq, int captureReady, int fieldReady);
+ /* (BW2: src/ov148, src/ov149) The encounter effects draw a capture of the
+  * screen as a 3D texture. On the wider field the capture's 256 columns hold
+  * the whole wider view (the 3D's clip x scaled to fit it,
+@@ -308,9 +377,119 @@ void NitroPort_WideLayoutLower(int engine, struct NitroRender2DSplit *split);
+ 
+ /* (port_overlay.c) Whether the overlay of that name is loaded. */
+ int NitroPort_OverlayLoadedNamed(const char *name);
++/* Field map overlay loaded (Platinum overlay5 or BW2 ov036). */
++int NitroPort_FieldOverlayLoaded(void);
++/* Battle overlay loaded (Platinum "battle" or BW2 ov168). */
++int NitroPort_BattleOverlayLoaded(void);
+ /* (port_overlay.c) Changes whenever an overlay is loaded or unloaded. */
+ uint32_t NitroPort_OverlaySerial(void);
+ 
++/* Smooth GPU-rendered route/city place-name banner ribbons (BW2):
++ * The game's BG3 halftone pattern (16x192 repeating strip) is captured from
++ * live DS VRAM by port_render2d.c and rendered as anti-aliased slanted GPU
++ * quads in port_compose_pica.c instead of jagged 1-bit DS OBJ-window masks. */
++#define NITRO_PLACE_RIBBON_TEX_W 16
++#define NITRO_PLACE_RIBBON_TEX_H 256
++
++typedef struct NitroPlaceRibbonState {
++    uint32_t seq;
++    uint8_t active;
++    uint8_t bg3Ready;
++    uint8_t topVisible;
++    uint8_t botVisible;
++    uint8_t texValid;
++    uint8_t topHasPrev;
++    uint8_t botHasPrev;
++    uint8_t pad;
++    int16_t topOffY;
++    int16_t botOffY;
++    int16_t prevTopOffY;
++    int16_t prevBotOffY;
++    uint16_t pixels[NITRO_PLACE_RIBBON_TEX_W * NITRO_PLACE_RIBBON_TEX_H];
++} NitroPlaceRibbonState;
++
++void NitroPort_PlaceRibbonSetActive(int active);
++void NitroPort_PlaceRibbonSetTop(int visible, int offY);
++void NitroPort_PlaceRibbonSetBot(int visible, int offY);
++void NitroPort_PlaceRibbonSetBg3Ready(int ready);
++void NitroPort_PlaceRibbonPublishTex(const uint16_t *pixels, uint32_t hash);
++int NitroPort_PlaceRibbonActive(void);
++int NitroPort_PlaceRibbonMoving(void);
++int NitroPort_PlaceRibbonSnapshot(NitroPlaceRibbonState *out, uint32_t lastSeq, int *texChanged);
++
++/* Smooth 480x800 GPU rounded/spiky/bumpy speech-bubble frame for wide field talk boxes. */
++typedef struct NitroSpeechBubbleState {
++    uint8_t active;
++    uint8_t bgLayer;      /* 0..7 */
++    uint8_t tailSide;     /* 0 none, 1 top, 2 bottom */
++    uint8_t hasTip;       /* 1: draw unified smooth GPU pointer triangle to (tipX, tipY) */
++    uint8_t openNum;      /* opening animation step (0..openDen) */
++    uint8_t prevOpenNum;  /* previous step */
++    uint8_t openDen;      /* total opening steps (0 or openNum >= openDen => fully open) */
++    uint8_t style;        /* 0 normal rounded, 1 spiky shout, 2 bumpy cloud */
++    int16_t x0, y0, x1, y1;       /* outer frame rect in 320x192 wide DS coords */
++    int16_t notchX0, notchX1;     /* tail base span in 320x192 wide DS coords */
++    int16_t tipX, tipY;           /* speaker pointer tip in 320x192 wide DS coords */
++    int16_t yOff;                 /* vertical BG scroll/shake offset in DS pixels */
++    int16_t pad16;
++} NitroSpeechBubbleState;
++
++void NitroPort_SpeechBubbleSet(const void *window, int bgLayer, int winX, int winY,
++                               int winW, int winH, int tailSide, int notchX0, int notchX1);
++void NitroPort_SpeechBubbleSetStyle(const void *window, int bgLayer, int winX, int winY,
++                                    int winW, int winH, int tailSide, int notchX0, int notchX1,
++                                    int style);
++void NitroPort_SpeechBubbleUpdateTail(const void *window, int bgLayer, int winX, int winY,
++                                      int winW, int winH, int tailSide, int notchX0, int notchX1,
++                                      int tipX, int tipY, int openNum, int openDen);
++void NitroPort_SpeechBubbleUpdateTailEx(const void *window, int bgLayer, int winX, int winY,
++                                        int winW, int winH, int tailSide, int notchX0, int notchX1,
++                                        int tipX, int tipY, int openNum, int openDen,
++                                        int style, int yOff);
++void NitroPort_SpeechBubbleSetYOff(const void *window, int yOff);
++void NitroPort_SpeechBubbleClear(const void *window);
++int NitroPort_SpeechBubbleGet(int engine, uint32_t dispcnt, NitroSpeechBubbleState *out);
++
++/* Dual-3D top-screen GPU capture bank (0..3 = VRAM A..D, -1 = inactive). */
++void NitroPort_SetDual3DTopBank(int bank);
++int NitroPort_Dual3DTopBank(void);
++
++/* Uniform 1:1 cinema-crop presentation for letterboxed 256x192 FMV movies
++ * (e.g. BW2 opening movie's 256x160 active band inside 16px top/bottom bars):
++ * zooms the canonical 256px width uniformly to fill 400x240 without stretching
++ * or windowboxing. Pass (0, 0) to disable. */
++void NitroPort_SetWideCinemaCrop(int cropTop, int cropBot);
++int NitroPort_WideCinemaCrop(int *cropTop, int *cropBot);
++
++/* Smooth 60 FPS sub-pixel GPU battle selection cursor (BW2 lower screen):
++ * Replaces the DS's 3-frame, 12-tick (5 FPS) integer-pixel corner-bracket NANR
++ * with a PICA200 bilinear-filtered sinusoidal pulse driven at 60 Hz using the
++ * ROM's own 16x16 bracket sprite art. */
++#define NITRO_BATTLE_CURSOR_MAX 6
++#define NITRO_BATTLE_CURSOR_TEX_SIZE 16
++
++typedef struct NitroBattleCursorState {
++    uint8_t active;
++    uint8_t count;
++    uint8_t texValid;
++    uint8_t pad;
++    int16_t x[NITRO_BATTLE_CURSOR_MAX];
++    int16_t y[NITRO_BATTLE_CURSOR_MAX];
++    uint8_t corner[NITRO_BATTLE_CURSOR_MAX]; /* 0=TL, 1=BL, 2=TR, 3=BR */
++    uint32_t overlaySerial;
++    uint32_t texSeq;
++    uint32_t stateSeq;
++    uint32_t pixels[NITRO_BATTLE_CURSOR_TEX_SIZE * NITRO_BATTLE_CURSOR_TEX_SIZE]; /* RGBA8 */
++} NitroBattleCursorState;
++
++void NitroPort_BattleCursorSetSprite(const uint32_t *rgba16x16);
++void NitroPort_BattleCursorSetState(int active, int count, const int16_t *x, const int16_t *y,
++                                    const uint8_t *corner);
++void NitroPort_BattleCursorClear(void);
++int NitroPort_BattleCursorGpuEnabled(void);
++int NitroPort_BattleCursorActive(uint32_t *stateSeqOut);
++int NitroPort_BattleCursorSnapshot(NitroBattleCursorState *out, uint32_t lastTexSeq, int *texChanged);
++
+ #ifdef __cplusplus
+ }
+ #endif
+diff --git a/port/nitro/include/nitro_port_wideart.h b/port/nitro/include/nitro_port_wideart.h
+index 5bc258f..3fb438c 100644
+--- a/port/nitro/include/nitro_port_wideart.h
++++ b/port/nitro/include/nitro_port_wideart.h
+@@ -96,6 +96,7 @@ int NitroPort_WideArtLoad(const char *dir);
+ int NitroPort_WideArtPreload(int max);
+ const char *NitroPort_WideArtDir(void);
+ int NitroPort_WideArtCount(void);
++int NitroPort_WideArtHasObj(void);
+ /* A picture a screen's layout draws (NITRO_WIDE_PICTURE: the folder's
+  * <NitroPort_WidePictureName>.png, any size up to 320 x 192, transparent
+  * where alpha < 128): its pixels (RGB555 | 0x8000, 0 transparent), only
+diff --git a/port/nitro/src/port_wide.c b/port/nitro/src/port_wide.c
+index ee3c416..6e50432 100644
+--- a/port/nitro/src/port_wide.c
++++ b/port/nitro/src/port_wide.c
+@@ -8,7 +8,9 @@
+ #include <nitro_port_wide.h>
+ #include <nitro_port_gx3d.h>
+ #include <nitro_port_render2d.h>
+-#include <nitro_port_lowermenu.h>
++#ifdef __3DS__
++#include "port_platform.h"
++#endif
+ #include <string.h>
+ 
+ #define MAX_TRACKED 96
+@@ -26,35 +28,167 @@ typedef struct Tracked {
+ 
+ static Tracked sTable[MAX_TRACKED];
+ static int sCount;
++#ifdef __3DS__
++static int32_t sLock;
++#else
+ static volatile int sLock;
++#endif
+ static volatile uint32_t sSerial;
++static int sWideExtra;
++static const void *sDialogueOwner[NITRO_WIDE_DIALOGUE_COUNT];
++static NitroWideDialogue sDialogue[NITRO_WIDE_DIALOGUE_COUNT];
++static const void *sSurfaceOwner[NITRO_WIDE_SURFACE_COUNT];
++static NitroWideSurface sSurface[NITRO_WIDE_SURFACE_COUNT];
++static const void *sSpeechBubbleWindow;
++static NitroSpeechBubbleState sSpeechBubble;
+ 
+ static void lock(void)
+ {
++#ifdef __3DS__
++    NitroPortPlatform_Lock(&sLock);
++#else
+     while (__atomic_test_and_set(&sLock, __ATOMIC_ACQUIRE)) {
+     }
++#endif
+ }
+ 
+ static void unlock(void)
+ {
++#ifdef __3DS__
++    NitroPortPlatform_Unlock(&sLock);
++#else
+     __atomic_clear(&sLock, __ATOMIC_RELEASE);
++#endif
+ }
+ 
+-/* The game's Window struct (bg_window.h): a BgConfig pointer, then the BG
+- * layer and the rectangle, a byte each. Read back to tell whether the
+- * window is still the one added (the game sometimes reuses or frees a
+- * window's struct without removing it). */
+-static int still_there(const Tracked *t)
++static int dialogue_slot(const void *window)
++{
++    for (int i = 0; i < NITRO_WIDE_DIALOGUE_COUNT; i++) {
++        if (sDialogueOwner[i] == window) {
++            return i;
++        }
++    }
++    return -1;
++}
++
++int NitroPort_WideDialogueEnabled(const void *window)
++{
++    int enabled = 0;
++
++    if (256 + 2 * sWideExtra != NITRO_WIDE_DIALOGUE_CANVAS || !window) {
++        return 0;
++    }
++    lock();
++    for (int i = 0; i < sCount; i++) {
++        const Tracked *t = &sTable[i];
++
++        if (t->window == window) {
++            enabled = t->frame == 3 && t->left == 1 && t->width == 30 &&
++                      t->height * 8 == NITRO_WIDE_DIALOGUE_HEIGHT;
++            break;
++        }
++    }
++    unlock();
++    return enabled;
++}
++
++void NitroPort_PublishWideDialogue(const void *window, const uint8_t *pixels, uint8_t palette, uint8_t background)
++{
++    lock();
++    int slot = dialogue_slot(window);
++    if (slot < 0) {
++        slot = dialogue_slot(NULL);
++    }
++    if (slot >= 0) {
++        sDialogueOwner[slot] = window;
++        memcpy(sDialogue[slot].pixels, pixels, NITRO_WIDE_DIALOGUE_BYTES);
++        sDialogue[slot].palette = palette & 15;
++        sDialogue[slot].background = background & 15;
++        sSerial++;
++    }
++    unlock();
++}
++
++static int surface_slot(const void *window)
++{
++    for (int i = 0; i < NITRO_WIDE_SURFACE_COUNT; i++) {
++        if (sSurfaceOwner[i] == window) {
++            return i;
++        }
++    }
++    return -1;
++}
++
++int NitroPort_WideSurfaceEnabled(const void *window, int width, int height)
++{
++    int enabled = 0;
++
++    if (256 + 2 * sWideExtra != NITRO_WIDE_DIALOGUE_CANVAS || !window) {
++        return 0;
++    }
++    if (width <= 0 || width > NITRO_WIDE_SURFACE_MAX_WIDTH || (width & 7) != 0 ||
++        height <= 0 || height > NITRO_WIDE_SURFACE_MAX_HEIGHT || (height & 7) != 0) {
++        return 0;
++    }
++    lock();
++    for (int i = 0; i < sCount; i++) {
++        if (sTable[i].window == window && !sTable[i].ghost) {
++            enabled = 1;
++            break;
++        }
++    }
++    unlock();
++    return enabled;
++}
++
++void NitroPort_PublishWideSurface(const void *window, const uint8_t *pixels, int x0, int width, int height,
++                                  uint8_t palette, uint8_t background)
+ {
+-    const uint8_t *w;
++    if (!window || !pixels || x0 < 0 || width <= 0 || width > NITRO_WIDE_SURFACE_MAX_WIDTH || (width & 7) != 0 ||
++        height <= 0 || height > NITRO_WIDE_SURFACE_MAX_HEIGHT || (height & 7) != 0 ||
++        x0 + width > NITRO_WIDE_DIALOGUE_CANVAS) {
++        return;
++    }
++    lock();
++    int slot = surface_slot(window);
++    if (slot < 0) {
++        slot = surface_slot(NULL);
++    }
++    if (slot >= 0) {
++        sSurfaceOwner[slot] = window;
++        memcpy(sSurface[slot].pixels, pixels, (size_t)(width * height) / 2u);
++        sSurface[slot].width = (uint16_t)width;
++        sSurface[slot].height = (uint16_t)height;
++        sSurface[slot].x0 = (int16_t)x0;
++        sSurface[slot].palette = palette & 15;
++        sSurface[slot].background = background & 15;
++        sSerial++;
++    }
++    unlock();
++}
+ 
+-    if (t->ghost) {
+-        return t->overlays == NitroPort_OverlaySerial();
++void NitroPort_ClearWideSurface(const void *window)
++{
++    if (!window) {
++        return;
+     }
+-    w = (const uint8_t *)t->window + sizeof(void *);
++    lock();
++    int slot = surface_slot(window);
++    if (slot >= 0) {
++        sSurfaceOwner[slot] = NULL;
++        sSerial++;
++    }
++    unlock();
++}
+ 
+-    return w[0] == t->bgLayer && w[1] == t->left && w[2] == t->top && w[3] == t->width &&
+-           w[4] == t->height;
++/* Windows are opaque identities. The shared BmpWindow constructor, geometry
++ * setters and destructor report their lifecycle under this registry's lock.
++ * Never inspect game memory from a drawing thread: a freed/reused window or
++ * an in-progress setter must not race a snapshot. */
++static int still_there(const Tracked *t)
++{
++    if (t->ghost) return t->overlays == NitroPort_OverlaySerial();
++    return t->window != NULL;
+ }
+ 
+ void NitroPort_WindowAdded(const void *window, int bgLayer, int left, int top, int width, int height)
+@@ -111,6 +245,41 @@ void NitroPort_WindowAdded(const void *window, int bgLayer, int left, int top, i
+     unlock();
+ }
+ 
++void NitroPort_WindowFrameDefault(const void *window)
++{
++    int i;
++    lock();
++    for (i = 0; i < sCount; i++) {
++        if (sTable[i].window == window && !sTable[i].frame) {
++            Tracked *t = &sTable[i];
++            t->frame = t->left == 1 && t->width == 30 && t->height == 4 ? 3 : 1;
++            sSerial++;
++            break;
++        }
++    }
++    unlock();
++}
++
++void NitroPort_WindowGeometry(const void *window, int left, int top, int width, int height)
++{
++    int i;
++    if (left < 0 || left > 255 || top < 0 || top > 255 || width < 1 || width > 255 || height < 0 || height > 255) return;
++    lock();
++    for (i = 0; i < sCount; i++) {
++        Tracked *t = &sTable[i];
++        if (t->window == window && !t->ghost) {
++            if (t->left != left || t->top != top || t->width != width || t->height != height) {
++                t->left = (uint8_t)left; t->top = (uint8_t)top;
++                t->width = (uint8_t)width; t->height = (uint8_t)height;
++                if (t->anchorWidth > width) t->anchorWidth = (uint8_t)width;
++                sSerial++;
++            }
++            break;
++        }
++    }
++    unlock();
++}
++
+ void NitroPort_WindowFramed(const void *window, int frame)
+ {
+     int i;
+@@ -118,7 +287,16 @@ void NitroPort_WindowFramed(const void *window, int frame)
+     lock();
+     for (i = 0; i < sCount; i++) {
+         if (sTable[i].window == window) {
+-            sTable[i].frame = (uint8_t)(frame == 1 || frame == 2 ? frame : 0);
++            sTable[i].frame = (uint8_t)(frame >= 1 && frame <= 3 ? frame : 0);
++            if (sTable[i].frame == 0) {
++                int slot = dialogue_slot(window);
++                if (slot >= 0) sDialogueOwner[slot] = NULL;
++                if (sSpeechBubbleWindow == window) {
++                    sSpeechBubbleWindow = NULL;
++                    sSpeechBubble.active = 0;
++                }
++                sTable[i].indicator = 0;
++            }
+             break;
+         }
+     }
+@@ -143,14 +321,20 @@ void NitroPort_WindowAnchor(const void *window, int side, int widthTiles)
+ }
+ 
+ void NitroPort_WindowIndicator(const void *window, int on)
++{
++    NitroPort_WindowIndicatorKind(window, on ? 1 : 0);
++}
++
++void NitroPort_WindowIndicatorKind(const void *window, int kind)
+ {
+     int i;
++    if (kind < 0 || kind > NITRO_WIDE_INDICATOR_KEY_CURSOR) return;
+ 
+     lock();
+     for (i = 0; i < sCount; i++) {
+         if (sTable[i].window == window && !sTable[i].ghost) {
+-            if (sTable[i].indicator != (on != 0)) {
+-                sTable[i].indicator = on != 0;
++            if (sTable[i].indicator != kind) {
++                sTable[i].indicator = (uint8_t)kind;
+                 sSerial++;
+             }
+             break;
+@@ -164,6 +348,18 @@ void NitroPort_WindowRemoved(const void *window)
+     int i;
+ 
+     lock();
++    int dialogue = dialogue_slot(window);
++    if (dialogue >= 0) {
++        sDialogueOwner[dialogue] = NULL;
++    }
++    int surf = surface_slot(window);
++    if (surf >= 0) {
++        sSurfaceOwner[surf] = NULL;
++    }
++    if (sSpeechBubbleWindow == window) {
++        sSpeechBubbleWindow = NULL;
++        sSpeechBubble.active = 0;
++    }
+     for (i = 0; i < sCount; i++) {
+         if (sTable[i].window == window && !sTable[i].ghost) {
+             if (sTable[i].frame == 2) {
+@@ -189,7 +385,21 @@ void NitroPort_WideBgReset(int bgLayer)
+     int i;
+ 
+     lock();
++    if (sSpeechBubble.active && sSpeechBubble.bgLayer == (uint8_t)bgLayer) {
++        sSpeechBubbleWindow = NULL;
++        sSpeechBubble.active = 0;
++    }
+     for (i = 0; i < sCount; i++) {
++        if (sTable[i].bgLayer == bgLayer && sTable[i].window) {
++            int dialogue = dialogue_slot(sTable[i].window);
++            if (dialogue >= 0) {
++                sDialogueOwner[dialogue] = NULL;
++            }
++            int surf = surface_slot(sTable[i].window);
++            if (surf >= 0) {
++                sSurfaceOwner[surf] = NULL;
++            }
++        }
+         if (sTable[i].ghost && sTable[i].bgLayer == bgLayer) {
+             sTable[i--] = sTable[--sCount];
+         }
+@@ -198,7 +408,8 @@ void NitroPort_WideBgReset(int bgLayer)
+     unlock();
+ }
+ 
+-int NitroPort_WideWindows(int engine, int bg, NitroWideWindow *out, int max)
++int NitroPort_WideWindowsSnapshotEx(int engine, int bg, NitroWideWindow *out, int max, NitroWideDialogue *dialogue,
++                                    NitroWideSurface *surface)
+ {
+     int i, n = 0;
+     uint8_t layer = (uint8_t)((engine ? 4 : 0) + bg);
+@@ -208,7 +419,22 @@ int NitroPort_WideWindows(int engine, int bg, NitroWideWindow *out, int max)
+         const Tracked *t = &sTable[i];
+         NitroWideWindow *w = &out[n];
+ 
+-        if (t->bgLayer != layer || (t->anchor == 0 && t->frame == 0) || !still_there(t)) {
++        if (t->bgLayer != layer || !still_there(t)) {
++            continue;
++        }
++        if (t->anchor == 0 && t->frame == 0) {
++            int sslot = (surface && t->window) ? surface_slot(t->window) : -1;
++            if (sslot < 0) {
++                continue;
++            }
++            memset(w, 0, sizeof(*w));
++            w->left = t->left;
++            w->top = t->top;
++            w->width = t->width;
++            w->height = t->height;
++            surface[sslot] = sSurface[sslot];
++            w->surface = (uint8_t)(sslot + 1);
++            n++;
+             continue;
+         }
+         memset(w, 0, sizeof(*w));
+@@ -224,23 +450,38 @@ int NitroPort_WideWindows(int engine, int bg, NitroWideWindow *out, int max)
+         }
+         {
+             /* With its frame: a menu's a tile all round, a text box's 2
+-             * tiles left, 3 right, a tile above and below. */
++             * tiles left, 3 right, a tile above and below; Black 2's field
++             * talk box (3) a tile all round, widened as a text box. */
+             int fl = t->frame == 2 ? 2 : 1, fr = t->frame == 2 ? 3 : 1;
+             int left = t->left - fl, right = t->left + t->width + fr;
+             int byLeft = left <= 2, byRight = right >= 30;
+ 
+-            if (left < 0 || right > 32 || t->top < 1 || t->top + t->height + 1 > 32) {
+-                continue;   /* (a frame past the DS's screen: not one of these) */
++            if (left < 0 || right > 32 || t->top < 1 || t->top + t->height + 1 > 64) {
++                continue;   /* Text BGs can be 512px tall: level-up/stat panels scroll from row 37. */
+             }
+             w->left = (uint8_t)left;
+             w->top = (uint8_t)(t->top - 1);
+             w->width = (uint8_t)(right - left);
+             w->height = (uint8_t)(t->height + 2);
+-            if (t->frame == 2 && byLeft && byRight) {
++            if ((t->frame == 2 || t->frame == 3) && byLeft && byRight) {
+                 w->widen = 1;
+                 w->frameLeft = (uint8_t)fl;
+                 w->frameRight = (uint8_t)fr;
+-                w->indicator = t->indicator && t->width > 3;
++                if (t->indicator && t->width > 3) {
++                    w->indicator = t->indicator == NITRO_WIDE_INDICATOR_KEY_CURSOR ? NITRO_WIDE_INDICATOR_KEY_CURSOR
++                                     : t->frame == 3 ? NITRO_WIDE_INDICATOR_CONTINUE : NITRO_WIDE_INDICATOR_TOP;
++                }
++                if (dialogue && t->frame == 3 && t->window) {
++                    int slot = dialogue_slot(t->window);
++                    if (slot >= 0) {
++                        dialogue[slot] = sDialogue[slot];
++                        w->dialogue = (uint8_t)(slot + 1);
++                    }
++                }
++                if (t->frame == 3 && t->window && sSpeechBubble.active &&
++                    sSpeechBubbleWindow == t->window) {
++                    w->smoothBubble = 1;
++                }
+             } else if (byRight && !byLeft) {
+                 w->anchor = 1;
+             } else if (byLeft && !byRight) {
+@@ -255,6 +496,16 @@ int NitroPort_WideWindows(int engine, int bg, NitroWideWindow *out, int max)
+     return n;
+ }
+ 
++int NitroPort_WideWindowsSnapshot(int engine, int bg, NitroWideWindow *out, int max, NitroWideDialogue *dialogue)
++{
++    return NitroPort_WideWindowsSnapshotEx(engine, bg, out, max, dialogue, NULL);
++}
++
++int NitroPort_WideWindows(int engine, int bg, NitroWideWindow *out, int max)
++{
++    return NitroPort_WideWindowsSnapshotEx(engine, bg, out, max, NULL, NULL);
++}
++
+ static int sForcePictures = -1;
+ static volatile int sFieldCells;      /* (NitroPort_SetFieldCells) */
+ static volatile int sWeatherSprites;  /* (NitroPort_SetWeatherSprites) */
+@@ -275,7 +526,7 @@ int NitroPort_GpuSprites(void)
+                : __atomic_load_n(&sWeatherSprites, __ATOMIC_ACQUIRE) ? 2
+                                                                      : 0;
+ 
+-    return mode && NitroPort_OverlayLoadedNamed("overlay5") && !NitroPort_OverlayLoadedNamed("battle") ? mode : 0;
++    return mode && NitroPort_FieldOverlayLoaded() && !NitroPort_BattleOverlayLoaded() ? mode : 0;
+ }
+ 
+ void NitroPort_WideForcePictures(int mode)
+@@ -291,7 +542,7 @@ int NitroPort_WideCells(void)
+     int cells;
+ 
+     if (sForcePictures >= 0) {
+-        return sForcePictures || NitroPort_OverlayLoadedNamed("battle");
++        return sForcePictures || NitroPort_BattleOverlayLoaded();
+     }
+     if (__atomic_load_n(&sFieldCells, __ATOMIC_ACQUIRE)) {
+         return 1;   /* (a field effect's: the HM cut-in's wind) */
+@@ -302,7 +553,7 @@ int NitroPort_WideCells(void)
+     /* The pictures' screens, and the battle: its trainers slide off and
+      * its balls fly beside the DS's screen (the player went a frame early,
+      * half a sprite still showing, 2026-10-26). */
+-    cells = NitroPort_WidePictures() || NitroPort_OverlayLoadedNamed("battle");
++    cells = NitroPort_WidePictures() || NitroPort_BattleOverlayLoaded();
+     __atomic_store_n(&cache, (serial << 1) | (uint32_t)cells, __ATOMIC_RELAXED);
+     return cells;
+ }
+@@ -326,7 +577,8 @@ int NitroPort_WidePictures(void)
+      * movie and the title (game_opening), the opening cutscene (game_start),
+      * the credits, the cutscenes. */
+     pictures = NitroPort_OverlayLoadedNamed("game_opening") || NitroPort_OverlayLoadedNamed("game_start") ||
+-               NitroPort_OverlayLoadedNamed("end_credits") || NitroPort_OverlayLoadedNamed("cutscenes");
++               NitroPort_OverlayLoadedNamed("end_credits") || NitroPort_OverlayLoadedNamed("cutscenes") ||
++               NitroPort_OverlayLoadedNamed("ov264") || NitroPort_OverlayLoadedNamed("ov265");
+     __atomic_store_n(&cache, (serial << 1) | (uint32_t)pictures, __ATOMIC_RELAXED);
+     return pictures;
+ }
+@@ -398,9 +650,12 @@ void NitroPort_WideScreenParts(int engine, const short *rows, int count)
+         const short *row = rows + i * 8;
+         NitroWidePart *p = &got[n];
+ 
+-        if (row[0] < NITRO_WIDE_MOVE || row[0] > NITRO_WIDE_NO_ART) {
++        if (row[0] < NITRO_WIDE_MOVE || row[0] > NITRO_WIDE_OBJS_PALETTE) {
+             continue;
+         }
++        if (row[0] == NITRO_WIDE_OBJS_PALETTE && ((row[1] & 15) == 0 || row[7] == 0)) {
++            continue;   /* Never turn an empty resource selection into all field sprites. */
++        }
+         if (row[0] == NITRO_WIDE_CLEAR) {
+             if ((row[1] & 0x0F) == 0 || row[6] < 0 || row[6] > 15 || row[7] == 0) {
+                 continue;   /* (no BG, no such palette, no colours) */
+@@ -416,7 +671,7 @@ void NitroPort_WideScreenParts(int engine, const short *rows, int count)
+         } else if (row[0] != NITRO_WIDE_SHIFT3D && (row[3] <= row[2] || row[5] <= row[4])) {
+             continue;   /* (no lines, or no columns) */
+         }
+-        if ((row[0] == NITRO_WIDE_MOVE || row[0] == NITRO_WIDE_FILL || row[0] == NITRO_WIDE_SHOW) && (row[1] & 0x0F) == 0) {
++        if ((row[0] == NITRO_WIDE_MOVE || row[0] == NITRO_WIDE_COPY || row[0] == NITRO_WIDE_FILL || row[0] == NITRO_WIDE_SHOW) && (row[1] & 0x0F) == 0) {
+             continue;   /* (no BGs) */
+         }
+         p->kind = (uint8_t)row[0];
+@@ -469,9 +724,66 @@ int NitroPort_WideParts(int engine, NitroWidePart *out)
+     return n;
+ }
+ 
++int NitroPort_WideTouchToDs(int engine, int cx, int cy, int *dsx, int *dsy)
++{
++    NitroWidePart parts[NITRO_WIDE_MAX_PARTS];
++    int n, i, best = -1, bestDist = 0x7fffffff;
++
++    n = NitroPort_WideParts(engine, parts);
++    for (i = 0; i < n; i++) {
++        const NitroWidePart *p = &parts[i];
++        int left, right, x, dist = 0;
++
++        if (p->kind != NITRO_WIDE_MOVE) {
++            continue;
++        }
++        if (cy < p->top || cy >= p->bottom) {
++            continue;
++        }
++        left = p->x0 + p->dx;
++        right = p->x1 + p->dx;
++        if (cx < left) {
++            dist = left - cx;
++            x = p->x0;
++        } else if (cx >= right) {
++            dist = cx - (right - 1);
++            x = p->x1 - 1;
++        } else {
++            dist = 0;
++            x = cx - p->dx;
++        }
++        if (dist > bestDist) {
++            continue;
++        }
++        /* Prefer an exact hit (dist 0); among misses, the nearest MOVE. */
++        if (dist == bestDist && best >= 0 && dist != 0) {
++            continue;
++        }
++        if (x < 0) {
++            x = 0;
++        } else if (x > 255) {
++            x = 255;
++        }
++        best = x;
++        bestDist = dist;
++        if (dist == 0) {
++            break;
++        }
++    }
++    if (best < 0) {
++        return 0;
++    }
++    if (dsx != NULL) {
++        *dsx = best;
++    }
++    if (dsy != NULL) {
++        *dsy = cy < 0 ? 0 : cy > 191 ? 191 : cy;
++    }
++    return 1;
++}
++
+ /* ------------------------------------------------------- the layout */
+ 
+-static int sWideExtra;
+ static unsigned sRepeating;   /* (NitroPort_RepeatingBg: engine A's BGs, a bit each) */
+ 
+ void NitroPort_RepeatingBg(int bg, int on)
+@@ -486,17 +798,27 @@ void NitroPort_RepeatingBg(int bg, int on)
+ 
+ int NitroPort_RepeatingBgs(void)
+ {
+-    unsigned bgs;
+-    int laidOut;
++    unsigned bgs, partBgs = 0;
++    int i;
+ 
+-    if (!NitroPort_OverlayLoadedNamed("overlay5") || NitroPort_OverlayLoadedNamed("battle")) {
++    if (!NitroPort_FieldOverlayLoaded() || NitroPort_BattleOverlayLoaded()) {
+         return 0;
+     }
+     lock();
+     bgs = sRepeating;
+-    laidOut = sPartCount[0] > 0;
++    for (i = 0; i < sSplitCount[0]; i++) {
++        partBgs |= (unsigned)(sSplits[0][i].bgs & 0x0Fu);
++    }
++    for (i = 0; i < sPartCount[0]; i++) {
++        uint8_t kind = sParts[0][i].kind;
++
++        if (kind == NITRO_WIDE_MOVE || kind == NITRO_WIDE_FILL ||
++            kind == NITRO_WIDE_SHOW || kind == NITRO_WIDE_COPY) {
++            partBgs |= (unsigned)(sParts[0][i].bgs & 0x0Fu);
++        }
++    }
+     unlock();
+-    return laidOut ? 0 : (int)bgs;
++    return (int)(bgs & ~partBgs);
+ }
+ 
+ void NitroPort_SetWideScreen(int extra)
+@@ -535,12 +857,12 @@ static int NitroPort_PixelFieldAnywhere(void)
+     if (c != 0xFFFFFFFFu && (c >> 1) == serial) {
+         field = (int)(c & 1);
+     } else {
+-        field = NitroPort_OverlayLoadedNamed("overlay5") && !NitroPort_OverlayLoadedNamed("battle") &&
++        field = NitroPort_FieldOverlayLoaded() && !NitroPort_BattleOverlayLoaded() &&
+                 !NitroPort_WidePictures();
+         __atomic_store_n(&cache, (serial << 1) | (uint32_t)field, __ATOMIC_RELAXED);
+     }
+-    if (!field || NitroPort_LowerMenuPanelShowsUpper()) {
+-        return 0;   /* (the lower menu's panel showing the upper screen: at the DS's size there) */
++    if (!field) {
++        return 0;
+     }
+     lock();
+     laidOut = sPartCount[0] > 0;
+@@ -566,9 +888,8 @@ void NitroPort_EngineABeside(int *x, int *top)
+         if (NitroPort_PixelField()) {
+             *x = NITRO_PIXEL_FIELD_EXTRA;
+             *top = NITRO_PIXEL_FIELD_TOP;
+-        } else if (!NitroPort_LowerMenuPanelShowsUpper() &&
+-                   !(NitroPort_FieldEffect() && NitroPort_OverlayLoadedNamed("overlay5") &&
+-                     !NitroPort_OverlayLoadedNamed("battle"))) {
++        } else if (!(NitroPort_FieldEffect() && NitroPort_FieldOverlayLoaded() &&
++                     !NitroPort_BattleOverlayLoaded())) {
+             *x = sWideExtra;   /* (not a battle's start: stretched, NitroPort_WideLayout) */
+         }
+     } else if (NitroPort_PixelFieldLower()) {
+@@ -612,15 +933,49 @@ int NitroPort_WideScreenExtra(void)
+  * (TextBgSegments, port_render2d.c).
+  */
+ static volatile int sFieldEffect;
++static volatile int sFieldEffectDim;
++/* Full-screen capture hold through RomFS cut-in load (until START_SCENE). */
++static volatile int sFieldEffectHold;
++/* START_SCENE releases the game-side hold before the drawing threads have
++ * necessarily published the cut-in BG2. Keep the capture until both a newer
++ * 3D scene and its capture-backed 2D layers are ready for presentation. */
++static volatile int sFieldEffectHoldPending;
++static volatile uint32_t sFieldEffectHoldSeq;
++static volatile uint32_t sFieldRestoreStamp;
++enum { FIELD_HOLD_ACTIVE = 1, FIELD_HOLD_RESTORE = 2 };
+ 
+ /* (NitroPort_SetCaptureWide) whether the screen captured last was the
+  * wider view's */
+ static volatile int sCaptureWide;
+ 
++__attribute__((weak)) void NitroPort_PicaCaptureClearHold(void)
++{
++}
++
+ void NitroPort_SetFieldEffect(int on)
+ {
+-    __atomic_store_n(&sFieldEffect, on != 0, __ATOMIC_RELEASE);
+-    if (on && __atomic_load_n(&sCaptureWide, __ATOMIC_ACQUIRE)) {
++    /* FREE holds the cut-in snapshot. WAIT_RESTORE restores registers on
++     * the game thread, but the renderer can still have the outgoing scene.
++     * Publish the fence before allowing field rendering and ZL skipping. */
++    int restore = !on && NitroPort_FieldEffectHold() == FIELD_HOLD_ACTIVE;
++    if (restore) {
++        __atomic_store_n(&sFieldEffectHoldSeq, NitroPort_Gx3dSwapsMade(), __ATOMIC_RELEASE);
++        __atomic_store_n(&sFieldRestoreStamp, NitroPort_Gx3dStamp(), __ATOMIC_RELEASE);
++        __atomic_store_n(&sFieldEffectHold, FIELD_HOLD_RESTORE, __ATOMIC_RELEASE);
++    }
++    __atomic_store_n(&sFieldEffect, on, __ATOMIC_RELEASE);
++    if (!on) {
++        __atomic_store_n(&sFieldEffectDim, 0, __ATOMIC_RELEASE);
++        __atomic_store_n(&sFieldEffectHoldPending, 0, __ATOMIC_RELEASE);
++        __atomic_store_n(&sCaptureWide, 0, __ATOMIC_RELEASE);
++        if (!restore) {
++            __atomic_store_n(&sFieldEffectHold, 0, __ATOMIC_RELEASE);
++            NitroPort_PicaCaptureClearHold();
++        }
++    } else if (NitroPort_FieldEffectHold() == FIELD_HOLD_RESTORE) {
++        __atomic_store_n(&sFieldEffectHold, 0, __ATOMIC_RELEASE);
++    }
++    if (on == 1 && __atomic_load_n(&sCaptureWide, __ATOMIC_ACQUIRE)) {
+         /* (the 3D's view the DS's from the next scene on, asked for on the
+          * game's thread as the effect starts: main_3ds.c's WideDecide asks
+          * for it a frame later. Not set at once: a scene half in either
+@@ -633,7 +988,65 @@ void NitroPort_SetFieldEffect(int on)
+ 
+ int NitroPort_FieldEffect(void)
+ {
+-    return __atomic_load_n(&sFieldEffect, __ATOMIC_ACQUIRE);
++    return __atomic_load_n(&sFieldEffect, __ATOMIC_ACQUIRE) != 0;
++}
++
++void NitroPort_SetFieldEffectDim(int on)
++{
++    __atomic_store_n(&sFieldEffectDim, on != 0, __ATOMIC_RELEASE);
++}
++
++int NitroPort_FieldEffectDim(void)
++{
++    return __atomic_load_n(&sFieldEffectDim, __ATOMIC_ACQUIRE);
++}
++
++void NitroPort_SetFieldEffectHold(int on)
++{
++    if (on) {
++        __atomic_store_n(&sFieldEffectHoldPending, 0, __ATOMIC_RELEASE);
++        __atomic_store_n(&sFieldEffectHold, 1, __ATOMIC_RELEASE);
++        return;
++    }
++    if (__atomic_load_n(&sFieldEffectHold, __ATOMIC_ACQUIRE)) {
++        __atomic_store_n(&sFieldEffectHoldSeq, NitroPort_Gx3dSwapsMade(), __ATOMIC_RELEASE);
++        __atomic_store_n(&sFieldEffectHoldPending, 1, __ATOMIC_RELEASE);
++    }
++    __atomic_store_n(&sFieldEffectHold, 0, __ATOMIC_RELEASE);
++}
++
++int NitroPort_FieldEffectHold(void)
++{
++    return __atomic_load_n(&sFieldEffectHold, __ATOMIC_ACQUIRE);
++}
++
++int NitroPort_FieldEffectHoldShown(int hasScene, uint32_t swapSeq, int captureReady, int fieldReady)
++{
++    int hold = NitroPort_FieldEffectHold();
++    if (hold == FIELD_HOLD_RESTORE) {
++        /* Never strand a snapshot if another screen replaces the field. */
++        uint32_t age = NitroPort_Gx3dStamp() - __atomic_load_n(&sFieldRestoreStamp, __ATOMIC_ACQUIRE);
++        if (age < 12u && (!hasScene || !fieldReady ||
++            (int32_t)(swapSeq - __atomic_load_n(&sFieldEffectHoldSeq, __ATOMIC_ACQUIRE)) <= 0)) {
++            return 1;
++        }
++        if (__atomic_compare_exchange_n(&sFieldEffectHold, &hold, 0, 0, __ATOMIC_ACQ_REL, __ATOMIC_ACQUIRE)) {
++            NitroPort_PicaCaptureClearHold();
++        }
++        return NitroPort_FieldEffectHold() != 0;
++    }
++    if (hold) {
++        return 1;
++    }
++    if (!__atomic_load_n(&sFieldEffectHoldPending, __ATOMIC_ACQUIRE)) {
++        return 0;
++    }
++    if (hasScene && captureReady &&
++        (int32_t)(swapSeq - __atomic_load_n(&sFieldEffectHoldSeq, __ATOMIC_ACQUIRE)) > 0) {
++        __atomic_store_n(&sFieldEffectHoldPending, 0, __ATOMIC_RELEASE);
++        return 0;
++    }
++    return 1;
+ }
+ 
+ void NitroPort_SetCaptureWide(int wide)
+@@ -643,7 +1056,8 @@ void NitroPort_SetCaptureWide(int wide)
+ 
+ int NitroPort_FieldEffectStretched(void)
+ {
+-    return NitroPort_FieldEffect() && __atomic_load_n(&sCaptureWide, __ATOMIC_ACQUIRE);
++    return __atomic_load_n(&sFieldEffect, __ATOMIC_ACQUIRE) == 1 &&
++           __atomic_load_n(&sCaptureWide, __ATOMIC_ACQUIRE);
+ }
+ 
+ void NitroPort_WideLayout(int engine, struct NitroRender2DSplit *split)
+@@ -652,8 +1066,8 @@ void NitroPort_WideLayout(int engine, struct NitroRender2DSplit *split)
+ 
+     split->top = 0;
+     split->stretch = 0;
+-    if (engine == 0 && sWideExtra > 0 && NitroPort_FieldEffect() && NitroPort_OverlayLoadedNamed("overlay5") &&
+-        !NitroPort_OverlayLoadedNamed("battle")) {
++    if (engine == 0 && sWideExtra > 0 && NitroPort_FieldEffectStretched() && NitroPort_FieldOverlayLoaded() &&
++        !NitroPort_BattleOverlayLoaded()) {
+         /* (a battle's start: the DS's picture, stretched by the compositor
+          * over the 3D at the screen's size) */
+         split->width = 256;
+@@ -677,7 +1091,7 @@ void NitroPort_WideLayout(int engine, struct NitroRender2DSplit *split)
+     for (bg = 0; bg < 4; bg++) {
+         split->clip[bg] = 1;
+     }
+-    if (engine == 0 && NitroPort_OverlayLoadedNamed("battle")) {
++    if (engine == 0 && NitroPort_BattleOverlayLoaded()) {
+         int laidOut;
+ 
+         /* (not a screen laid out in parts while the battle's loaded: the
+@@ -723,3 +1137,551 @@ void NitroPort_WideLayoutLower(int engine, struct NitroRender2DSplit *split)
+     }
+     split->anchorWindows = 1;
+ }
++
++static NitroPlaceRibbonState sPlaceRibbon;
++static uint32_t sPlaceRibbonHash;
++#ifdef __3DS__
++static int32_t sPlaceRibbonLock;
++#else
++static volatile int sPlaceRibbonLock;
++#endif
++
++static void ribbon_lock(void)
++{
++#ifdef __3DS__
++    NitroPortPlatform_Lock(&sPlaceRibbonLock);
++#else
++    while (__atomic_test_and_set(&sPlaceRibbonLock, __ATOMIC_ACQUIRE)) {
++    }
++#endif
++}
++
++static void ribbon_unlock(void)
++{
++#ifdef __3DS__
++    NitroPortPlatform_Unlock(&sPlaceRibbonLock);
++#else
++    __atomic_clear(&sPlaceRibbonLock, __ATOMIC_RELEASE);
++#endif
++}
++
++void NitroPort_PlaceRibbonSetActive(int active)
++{
++    ribbon_lock();
++    sPlaceRibbon.active = active ? 1u : 0u;
++    if (!active) {
++        sPlaceRibbon.bg3Ready = 0;
++        sPlaceRibbon.topVisible = 0;
++        sPlaceRibbon.botVisible = 0;
++        sPlaceRibbon.topHasPrev = 0;
++        sPlaceRibbon.botHasPrev = 0;
++    }
++    ribbon_unlock();
++}
++
++void NitroPort_PlaceRibbonSetTop(int visible, int offY)
++{
++    ribbon_lock();
++    uint8_t wasVis = sPlaceRibbon.topVisible;
++    if (visible >= 0) {
++        sPlaceRibbon.topVisible = visible ? 1u : 0u;
++    }
++    if (!wasVis || !sPlaceRibbon.topVisible) {
++        sPlaceRibbon.prevTopOffY = (int16_t)offY;
++        sPlaceRibbon.topOffY = (int16_t)offY;
++        sPlaceRibbon.topHasPrev = 0;
++    } else {
++        sPlaceRibbon.prevTopOffY = sPlaceRibbon.topOffY;
++        sPlaceRibbon.topOffY = (int16_t)offY;
++        sPlaceRibbon.topHasPrev = 1;
++    }
++    ribbon_unlock();
++}
++
++void NitroPort_PlaceRibbonSetBot(int visible, int offY)
++{
++    ribbon_lock();
++    uint8_t wasVis = sPlaceRibbon.botVisible;
++    if (visible >= 0) {
++        sPlaceRibbon.botVisible = visible ? 1u : 0u;
++    }
++    if (!wasVis || !sPlaceRibbon.botVisible) {
++        sPlaceRibbon.prevBotOffY = (int16_t)offY;
++        sPlaceRibbon.botOffY = (int16_t)offY;
++        sPlaceRibbon.botHasPrev = 0;
++    } else {
++        sPlaceRibbon.prevBotOffY = sPlaceRibbon.botOffY;
++        sPlaceRibbon.botOffY = (int16_t)offY;
++        sPlaceRibbon.botHasPrev = 1;
++    }
++    ribbon_unlock();
++}
++
++void NitroPort_PlaceRibbonSetBg3Ready(int ready)
++{
++    ribbon_lock();
++    sPlaceRibbon.bg3Ready = ready ? 1u : 0u;
++    ribbon_unlock();
++}
++
++void NitroPort_PlaceRibbonPublishTex(const uint16_t *pixels, uint32_t hash)
++{
++    if (!pixels) {
++        return;
++    }
++    ribbon_lock();
++    sPlaceRibbon.bg3Ready = 1;
++    if (!sPlaceRibbon.texValid || sPlaceRibbonHash != hash) {
++        memcpy(sPlaceRibbon.pixels, pixels, sizeof(sPlaceRibbon.pixels));
++        sPlaceRibbonHash = hash;
++        sPlaceRibbon.texValid = 1;
++        sPlaceRibbon.seq++;
++        if (sPlaceRibbon.seq == 0) {
++            sPlaceRibbon.seq = 1;
++        }
++    }
++    ribbon_unlock();
++}
++
++int NitroPort_PlaceRibbonActive(void)
++{
++    int on;
++    ribbon_lock();
++    on = sPlaceRibbon.active != 0;
++    ribbon_unlock();
++    return on;
++}
++
++int NitroPort_PlaceRibbonMoving(void)
++{
++    int moving = 0;
++    ribbon_lock();
++    if (sPlaceRibbon.active && sPlaceRibbon.bg3Ready && sPlaceRibbon.texValid) {
++        if ((sPlaceRibbon.topVisible && sPlaceRibbon.topHasPrev && sPlaceRibbon.topOffY != sPlaceRibbon.prevTopOffY) ||
++            (sPlaceRibbon.botVisible && sPlaceRibbon.botHasPrev && sPlaceRibbon.botOffY != sPlaceRibbon.prevBotOffY)) {
++            moving = 1;
++        }
++    }
++    ribbon_unlock();
++    return moving;
++}
++
++int NitroPort_PlaceRibbonSnapshot(NitroPlaceRibbonState *out, uint32_t lastSeq, int *texChanged)
++{
++    int changed = 0;
++    if (!out) {
++        return 0;
++    }
++    ribbon_lock();
++    out->seq = sPlaceRibbon.seq;
++    out->active = sPlaceRibbon.active;
++    out->bg3Ready = sPlaceRibbon.bg3Ready;
++    out->topVisible = sPlaceRibbon.topVisible;
++    out->botVisible = sPlaceRibbon.botVisible;
++    out->texValid = sPlaceRibbon.texValid;
++    out->topHasPrev = sPlaceRibbon.topHasPrev;
++    out->botHasPrev = sPlaceRibbon.botHasPrev;
++    out->topOffY = sPlaceRibbon.topOffY;
++    out->botOffY = sPlaceRibbon.botOffY;
++    out->prevTopOffY = sPlaceRibbon.prevTopOffY;
++    out->prevBotOffY = sPlaceRibbon.prevBotOffY;
++    if (sPlaceRibbon.texValid && sPlaceRibbon.seq != lastSeq) {
++        memcpy(out->pixels, sPlaceRibbon.pixels, sizeof(out->pixels));
++        changed = 1;
++    }
++    ribbon_unlock();
++    if (texChanged) {
++        *texChanged = changed;
++    }
++    return out->active && out->bg3Ready && out->texValid && (out->topVisible || out->botVisible);
++}
++
++void NitroPort_SpeechBubbleSetStyle(const void *window, int bgLayer, int winX, int winY,
++                                    int winW, int winH, int tailSide, int notchX0, int notchX1,
++                                    int style)
++{
++    (void)winX;
++    if (!window || bgLayer < 0 || bgLayer > 7 || winW <= 0 || winH <= 0) {
++        return;
++    }
++    lock();
++    if (sSpeechBubbleWindow != window) {
++        sSpeechBubble.hasTip = 0;
++        sSpeechBubble.yOff = 0;
++    }
++    sSpeechBubbleWindow = window;
++    sSpeechBubble.active = 1;
++    sSpeechBubble.bgLayer = (uint8_t)bgLayer;
++    sSpeechBubble.tailSide = (uint8_t)(tailSide >= 0 && tailSide <= 2 ? tailSide : 0);
++    if (sSpeechBubble.tailSide == 0) {
++        sSpeechBubble.hasTip = 0;
++    }
++    sSpeechBubble.style = (uint8_t)(style >= 0 && style <= 2 ? style : 0);
++    sSpeechBubble.openNum = 8;
++    sSpeechBubble.prevOpenNum = 8;
++    sSpeechBubble.openDen = 8;
++    sSpeechBubble.x0 = 0;
++    sSpeechBubble.y0 = (int16_t)((winY - 1) * 8);
++    sSpeechBubble.x1 = NITRO_WIDE_DIALOGUE_CANVAS;
++    sSpeechBubble.y1 = (int16_t)((winY + winH + 1) * 8);
++    sSpeechBubble.notchX0 = (int16_t)notchX0;
++    sSpeechBubble.notchX1 = (int16_t)notchX1;
++    sSerial++;
++    unlock();
++}
++
++void NitroPort_SpeechBubbleSet(const void *window, int bgLayer, int winX, int winY,
++                               int winW, int winH, int tailSide, int notchX0, int notchX1)
++{
++    NitroPort_SpeechBubbleSetStyle(window, bgLayer, winX, winY, winW, winH,
++                                   tailSide, notchX0, notchX1, 0);
++}
++
++void NitroPort_SpeechBubbleUpdateTailEx(const void *window, int bgLayer, int winX, int winY,
++                                        int winW, int winH, int tailSide, int notchX0, int notchX1,
++                                        int tipX, int tipY, int openNum, int openDen,
++                                        int style, int yOff)
++{
++    int changed = 0;
++    uint8_t ts, onum, oden, htip, st;
++    int16_t ny0, ny1, yo;
++    (void)winX;
++    if (!window || bgLayer < 0 || bgLayer > 7 || winW <= 0 || winH <= 0) {
++        return;
++    }
++    ts = (uint8_t)(tailSide >= 0 && tailSide <= 2 ? tailSide : 0);
++    htip = ts != 0 ? 1u : 0u;
++    st = (uint8_t)(style >= 0 && style <= 2 ? style : 0);
++    oden = (uint8_t)(openDen > 0 ? openDen : 8);
++    if (openNum < 0) openNum = 0;
++    if (openNum > oden) openNum = oden;
++    onum = (uint8_t)openNum;
++    ny0 = (int16_t)((winY - 1) * 8);
++    ny1 = (int16_t)((winY + winH + 1) * 8);
++    if (yOff < -32) yOff = -32;
++    if (yOff > 32) yOff = 32;
++    yo = (int16_t)yOff;
++    lock();
++    if (!sSpeechBubble.active || sSpeechBubbleWindow != window) {
++        sSpeechBubble.prevOpenNum = onum;
++        changed = 1;
++    } else {
++        if (sSpeechBubble.openNum != onum) {
++            sSpeechBubble.prevOpenNum = sSpeechBubble.openNum;
++            changed = 1;
++        } else {
++            sSpeechBubble.prevOpenNum = onum;
++        }
++    }
++    if (sSpeechBubble.bgLayer != (uint8_t)bgLayer || sSpeechBubble.tailSide != ts ||
++        sSpeechBubble.hasTip != htip || sSpeechBubble.openDen != oden ||
++        sSpeechBubble.style != st || sSpeechBubble.yOff != yo ||
++        sSpeechBubble.y0 != ny0 || sSpeechBubble.y1 != ny1 ||
++        sSpeechBubble.notchX0 != (int16_t)notchX0 || sSpeechBubble.notchX1 != (int16_t)notchX1 ||
++        sSpeechBubble.tipX != (int16_t)tipX || sSpeechBubble.tipY != (int16_t)tipY) {
++        changed = 1;
++    }
++    sSpeechBubbleWindow = window;
++    sSpeechBubble.active = 1;
++    sSpeechBubble.bgLayer = (uint8_t)bgLayer;
++    sSpeechBubble.tailSide = ts;
++    sSpeechBubble.hasTip = htip;
++    sSpeechBubble.style = st;
++    sSpeechBubble.openNum = onum;
++    sSpeechBubble.openDen = oden;
++    sSpeechBubble.x0 = 0;
++    sSpeechBubble.y0 = ny0;
++    sSpeechBubble.x1 = NITRO_WIDE_DIALOGUE_CANVAS;
++    sSpeechBubble.y1 = ny1;
++    sSpeechBubble.notchX0 = (int16_t)notchX0;
++    sSpeechBubble.notchX1 = (int16_t)notchX1;
++    sSpeechBubble.tipX = (int16_t)tipX;
++    sSpeechBubble.tipY = (int16_t)tipY;
++    sSpeechBubble.yOff = yo;
++    if (changed) {
++        sSerial++;
++    }
++    unlock();
++}
++
++void NitroPort_SpeechBubbleUpdateTail(const void *window, int bgLayer, int winX, int winY,
++                                      int winW, int winH, int tailSide, int notchX0, int notchX1,
++                                      int tipX, int tipY, int openNum, int openDen)
++{
++    NitroPort_SpeechBubbleUpdateTailEx(window, bgLayer, winX, winY, winW, winH,
++                                       tailSide, notchX0, notchX1, tipX, tipY,
++                                       openNum, openDen, 0, 0);
++}
++
++void NitroPort_SpeechBubbleSetYOff(const void *window, int yOff)
++{
++    int16_t yo;
++    if (!window) {
++        return;
++    }
++    if (yOff < -32) yOff = -32;
++    if (yOff > 32) yOff = 32;
++    yo = (int16_t)yOff;
++    lock();
++    if (sSpeechBubble.active && sSpeechBubbleWindow == window && sSpeechBubble.yOff != yo) {
++        sSpeechBubble.yOff = yo;
++        sSerial++;
++    }
++    unlock();
++}
++
++void NitroPort_SpeechBubbleClear(const void *window)
++{
++    lock();
++    if (!window || sSpeechBubbleWindow == window) {
++        if (sSpeechBubble.active) {
++            sSpeechBubble.active = 0;
++            sSpeechBubbleWindow = NULL;
++            sSerial++;
++        }
++    }
++    unlock();
++}
++
++int NitroPort_SpeechBubbleGet(int engine, uint32_t dispcnt, NitroSpeechBubbleState *out)
++{
++    int eng = engine ? 1 : 0;
++    if (!out) {
++        return 0;
++    }
++    memset(out, 0, sizeof(*out));
++    if (NitroPort_BattleOverlayLoaded()) {
++        return 0;
++    }
++    lock();
++    if (sSpeechBubble.active && ((sSpeechBubble.bgLayer >= 4 ? 1 : 0) == eng)) {
++        int bg = sSpeechBubble.bgLayer & 3;
++        int ok = 1;
++        if (dispcnt != 0) {
++            if ((dispcnt & 0x80u) || (((dispcnt >> 16) & (eng ? 1u : 3u)) != 1u) ||
++                ((dispcnt & (0x100u << bg)) == 0u)) {
++                ok = 0;
++            }
++        }
++        if (ok) {
++            *out = sSpeechBubble;
++        }
++    }
++    unlock();
++    return out->active != 0;
++}
++
++static volatile int sDual3DTopBank = -1;
++
++void NitroPort_SetDual3DTopBank(int bank)
++{
++    __atomic_store_n(&sDual3DTopBank, (bank >= 0 && bank < 4) ? bank : -1, __ATOMIC_RELEASE);
++}
++
++int NitroPort_Dual3DTopBank(void)
++{
++    return __atomic_load_n(&sDual3DTopBank, __ATOMIC_ACQUIRE);
++}
++
++static volatile int sCinemaCropTop;
++static volatile int sCinemaCropBot;
++
++void NitroPort_SetWideCinemaCrop(int cropTop, int cropBot)
++{
++    if (cropTop < 0 || cropBot <= cropTop || cropBot > 192) {
++        cropTop = 0;
++        cropBot = 0;
++    }
++    __atomic_store_n(&sCinemaCropTop, cropTop, __ATOMIC_RELEASE);
++    __atomic_store_n(&sCinemaCropBot, cropBot, __ATOMIC_RELEASE);
++}
++
++int NitroPort_WideCinemaCrop(int *cropTop, int *cropBot)
++{
++    int top = __atomic_load_n(&sCinemaCropTop, __ATOMIC_ACQUIRE);
++    int bot = __atomic_load_n(&sCinemaCropBot, __ATOMIC_ACQUIRE);
++
++    if (bot <= top || bot > 192 || top < 0) {
++        return 0;
++    }
++    if (cropTop != NULL) {
++        *cropTop = top;
++    }
++    if (cropBot != NULL) {
++        *cropBot = bot;
++    }
++    return 1;
++}
++
++/* Smooth 60 FPS GPU battle selection cursor state (lower screen). */
++static NitroBattleCursorState sBattleCursor;
++#ifdef __3DS__
++static int32_t sBattleCursorLock;
++#else
++static volatile int sBattleCursorLock;
++#endif
++
++static void battle_cursor_lock(void)
++{
++#ifdef __3DS__
++    NitroPortPlatform_Lock(&sBattleCursorLock);
++#else
++    while (__atomic_test_and_set(&sBattleCursorLock, __ATOMIC_ACQUIRE)) {
++    }
++#endif
++}
++
++static void battle_cursor_unlock(void)
++{
++#ifdef __3DS__
++    NitroPortPlatform_Unlock(&sBattleCursorLock);
++#else
++    __atomic_clear(&sBattleCursorLock, __ATOMIC_RELEASE);
++#endif
++}
++
++void NitroPort_BattleCursorSetSprite(const uint32_t *rgba16x16)
++{
++    if (!rgba16x16) {
++        return;
++    }
++    battle_cursor_lock();
++    memcpy(sBattleCursor.pixels, rgba16x16, sizeof(sBattleCursor.pixels));
++    sBattleCursor.texValid = 1;
++    sBattleCursor.texSeq++;
++    if (sBattleCursor.texSeq == 0u) {
++        sBattleCursor.texSeq = 1u;
++    }
++    sBattleCursor.stateSeq++;
++    if (sBattleCursor.stateSeq == 0u) {
++        sBattleCursor.stateSeq = 1u;
++    }
++    battle_cursor_unlock();
++}
++
++void NitroPort_BattleCursorSetState(int active, int count, const int16_t *x, const int16_t *y,
++                                    const uint8_t *corner)
++{
++    int i;
++    int changed = 0;
++    uint8_t newActive;
++    uint8_t newCount;
++    uint32_t ov = NitroPort_OverlaySerial();
++
++    if (count < 0) {
++        count = 0;
++    }
++    if (count > NITRO_BATTLE_CURSOR_MAX) {
++        count = NITRO_BATTLE_CURSOR_MAX;
++    }
++    newActive = (active && count > 0 && x != NULL && y != NULL && corner != NULL) ? 1u : 0u;
++    newCount = newActive ? (uint8_t)count : 0u;
++
++    battle_cursor_lock();
++    if (sBattleCursor.active != newActive || sBattleCursor.count != newCount ||
++        (newActive && sBattleCursor.overlaySerial != ov)) {
++        changed = 1;
++    }
++    if (newActive) {
++        for (i = 0; i < newCount; i++) {
++            if (sBattleCursor.x[i] != x[i] || sBattleCursor.y[i] != y[i] ||
++                sBattleCursor.corner[i] != corner[i]) {
++                changed = 1;
++            }
++            sBattleCursor.x[i] = x[i];
++            sBattleCursor.y[i] = y[i];
++            sBattleCursor.corner[i] = corner[i];
++        }
++        sBattleCursor.overlaySerial = ov;
++    }
++    sBattleCursor.active = newActive;
++    sBattleCursor.count = newCount;
++    if (changed) {
++        sBattleCursor.stateSeq++;
++        if (sBattleCursor.stateSeq == 0u) {
++            sBattleCursor.stateSeq = 1u;
++        }
++    }
++    battle_cursor_unlock();
++}
++
++void NitroPort_BattleCursorClear(void)
++{
++    battle_cursor_lock();
++    if (sBattleCursor.active || sBattleCursor.count != 0) {
++        sBattleCursor.active = 0;
++        sBattleCursor.count = 0;
++        sBattleCursor.stateSeq++;
++        if (sBattleCursor.stateSeq == 0u) {
++            sBattleCursor.stateSeq = 1u;
++        }
++    }
++    battle_cursor_unlock();
++}
++
++int NitroPort_BattleCursorActive(uint32_t *stateSeqOut)
++{
++    int on;
++    uint32_t seq;
++    uint32_t ov = NitroPort_OverlaySerial();
++
++    battle_cursor_lock();
++    on = (sBattleCursor.active && sBattleCursor.count > 0 && sBattleCursor.texValid &&
++          sBattleCursor.overlaySerial == ov);
++    seq = sBattleCursor.stateSeq;
++    battle_cursor_unlock();
++    if (stateSeqOut != NULL) {
++        *stateSeqOut = on ? (seq ? seq : 1u) : 0u;
++    }
++    return on;
++}
++
++int NitroPort_BattleCursorSnapshot(NitroBattleCursorState *out, uint32_t lastTexSeq, int *texChanged)
++{
++    int on;
++    int changed = 0;
++    uint32_t ov = NitroPort_OverlaySerial();
++
++    if (!out) {
++        return 0;
++    }
++    battle_cursor_lock();
++    on = (sBattleCursor.active && sBattleCursor.count > 0 && sBattleCursor.texValid &&
++          sBattleCursor.overlaySerial == ov);
++    if (on) {
++        out->active = sBattleCursor.active;
++        out->count = sBattleCursor.count;
++        out->texValid = sBattleCursor.texValid;
++        memcpy(out->x, sBattleCursor.x, sizeof(out->x));
++        memcpy(out->y, sBattleCursor.y, sizeof(out->y));
++        memcpy(out->corner, sBattleCursor.corner, sizeof(out->corner));
++        out->overlaySerial = sBattleCursor.overlaySerial;
++        out->texSeq = sBattleCursor.texSeq;
++        out->stateSeq = sBattleCursor.stateSeq;
++        if (sBattleCursor.texSeq != lastTexSeq) {
++            memcpy(out->pixels, sBattleCursor.pixels, sizeof(out->pixels));
++            changed = 1;
++        }
++    }
++    battle_cursor_unlock();
++    if (texChanged != NULL) {
++        *texChanged = changed;
++    }
++    return on;
++}
++
++/* Weak fallbacks for non-resident targets (classic app, core, host tests). */
++__attribute__((weak)) int NitroPort_BattleCursorGpuEnabled(void) { return 0; }
++__attribute__((weak)) int NitroPort_FmvPrepare(int demoId) { (void)demoId; return 0; }
++__attribute__((weak)) int NitroPort_FmvStart(int demoId) { (void)demoId; return 0; }
++__attribute__((weak)) int NitroPort_FmvActive(void) { return 0; }
++__attribute__((weak)) int NitroPort_FmvStep(void) { return 0; }
++__attribute__((weak)) void NitroPort_FmvStop(void) {}
++__attribute__((weak)) void NitroPort_FmvSuspend(int suspended) { (void)suspended; }
++__attribute__((weak)) uint32_t NitroPort_FmvFrameSerial(void) { return 0u; }
++__attribute__((weak)) int NitroPort_FmvAcquireFrame(void **t, uint32_t *s, int *w, int *h)
++{
++    (void)t; (void)s; (void)w; (void)h;
++    return 0;
++}
++__attribute__((weak)) void NitroPort_FmvReleaseFrame(void) {}
+diff --git a/port/nitro/src/port_wideart.c b/port/nitro/src/port_wideart.c
+index 19fcacb..3c09a43 100644
+--- a/port/nitro/src/port_wideart.c
++++ b/port/nitro/src/port_wideart.c
+@@ -11,6 +11,9 @@
+ #include <nitro_port_wideart.h>
+ #include <nitro_port_render2d.h>
+ #include <nitro_port_wide.h>
++#ifdef __3DS__
++#include "port_platform.h"
++#endif
+ 
+ #include <dirent.h>
+ #include <stdio.h>
+@@ -55,15 +58,20 @@ int NitroPort_EngineAOnTop(void);
+ typedef struct Picture {
+     uint64_t key;
+     int16_t hofs, vofs;
+-    int16_t builtIn;       /* its NitroPort_WideArtBuiltIn file, or -1: the folder's */
++    int16_t builtIn;       /* its NitroPort_WideArtBuiltIn file, or -1: folder/romfs */
+     uint8_t full, bad;
+     uint8_t shared;        /* (the folder's) in its share/, as it is now */
++    uint8_t fromRomfs;     /* 1: loaded from ROMFS_WIDE_ART_DIR ("romfs:/wide") */
+     /* (once read) its opaque pixels' columns: left .. right - 1 */
+     uint8_t extentKnown;
+     int16_t left, right;
+     char name[48];
+ } Picture;
+ 
++#ifndef ROMFS_WIDE_ART_DIR
++#define ROMFS_WIDE_ART_DIR "romfs:/wide"
++#endif
++
+ typedef struct Slot {
+     uint64_t key;          /* 0: empty */
+     int16_t hofs, vofs;    /* (with key: which of its pictures) */
+@@ -75,31 +83,335 @@ typedef struct Slot {
+ } Slot;
+ 
+ static Picture sPictures[MAX_PICTURES];
+-static int sCount, sUnshared;
++static int sCount, sUnshared, sLocalCount;
+ static char sDir[256];
+ static Slot sSlots[CACHE_SLOTS];
+ static uint32_t sUse;
+ static volatile uint32_t sSerial;
++#ifdef __3DS__
++static int32_t sLock;
++#else
+ static volatile int sLock;
++#endif
+ 
+ static void lock(void)
+ {
++#ifdef __3DS__
++    NitroPortPlatform_Lock(&sLock);
++#else
+     while (__atomic_test_and_set(&sLock, __ATOMIC_ACQUIRE)) {
+     }
++#endif
+ }
+ 
+ static void unlock(void)
+ {
++#ifdef __3DS__
++    NitroPortPlatform_Unlock(&sLock);
++#else
+     __atomic_clear(&sLock, __ATOMIC_RELEASE);
++#endif
+ }
+ 
+ /* ------------------------------------------------------------- the folder */
+ 
+-/* (the program's: the build makes one from wideart/, tools/embed_wideart.py) */
++/* Built-in zero-ROM-pixel wide-art offset map for the Unova Pokédex Habitat
++ * upper-screen map (Sub BG2, scroll 0, 232). Every non-transparent pixel uses
++ * alpha=64 NITRO_WIDE_ART_GAME (dx, dy) offsets referencing the player's own
++ * live BG VRAM at runtime, embedding zero copyrighted ROM pixel data. */
++static const unsigned char sWideArtUnovaHabitatPng[] = {
++    0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0x00, 0x00, 0x00, 0x0d, 0x49, 0x48, 0x44, 0x52,
++    0x00, 0x00, 0x01, 0x40, 0x00, 0x00, 0x00, 0xc0, 0x08, 0x06, 0x00, 0x00, 0x00, 0x75, 0x57, 0xba,
++    0xc6, 0x00, 0x00, 0x11, 0x46, 0x49, 0x44, 0x41, 0x54, 0x78, 0xda, 0xed, 0xdd, 0x4d, 0x8c, 0x24,
++    0xe7, 0x5d, 0xc7, 0xf1, 0x5f, 0x55, 0xd7, 0xf4, 0xbc, 0xee, 0xee, 0xec, 0x7a, 0x3d, 0x8e, 0x03,
++    0x7b, 0x40, 0x08, 0x14, 0x05, 0x21, 0x82, 0xe4, 0x2c, 0x39, 0xc4, 0xc1, 0x16, 0xb6, 0xc4, 0x02,
++    0xce, 0x81, 0x8b, 0x15, 0x24, 0x04, 0xc8, 0x89, 0x70, 0xb0, 0x31, 0xeb, 0x5c, 0x90, 0xe0, 0x8e,
++    0xc4, 0x81, 0x08, 0x19, 0x93, 0x58, 0xc8, 0xc6, 0xc6, 0x17, 0x04, 0x91, 0x38, 0x40, 0xc0, 0x48,
++    0x01, 0xc1, 0x6e, 0x14, 0x09, 0x05, 0x89, 0x70, 0xb0, 0x4c, 0x14, 0x0e, 0x91, 0x12, 0x39, 0x56,
++    0x66, 0x87, 0xdd, 0x99, 0x9d, 0x97, 0x9e, 0x7e, 0xab, 0xe2, 0x50, 0x55, 0x5b, 0x4f, 0x3f, 0x5d,
++    0x55, 0x5d, 0xd5, 0x5d, 0x2f, 0xb3, 0xdb, 0xdf, 0x8f, 0xf4, 0xa8, 0xaa, 0x6b, 0x7b, 0xbb, 0x67,
++    0xb7, 0x46, 0x3f, 0xfd, 0x9f, 0x7a, 0x9e, 0x7a, 0x4a, 0x02, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
++    0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
++    0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
++    0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x45, 0x39, 0xdf, 0xfe, 0x03, 0x3d, 0xd1, 0xe6, 0x0f, 0xf0,
++    0x91, 0x3f, 0xd2, 0xbf, 0x73, 0x1a, 0x80, 0xe5, 0xf4, 0x3f, 0xd7, 0x9d, 0xa9, 0xfc, 0x09, 0xce,
++    0x37, 0xf7, 0xfd, 0x2e, 0xa7, 0x00, 0xc0, 0x59, 0xd1, 0x64, 0xf8, 0x11, 0x80, 0x00, 0xce, 0x56,
++    0x97, 0xf4, 0x2e, 0x01, 0x08, 0x00, 0x04, 0x20, 0x00, 0x3c, 0xb0, 0x01, 0xf8, 0x8e, 0xcf, 0x09,
++    0x00, 0xd0, 0x1e, 0x8f, 0xe0, 0x03, 0x40, 0x05, 0x48, 0xf8, 0x01, 0x20, 0x00, 0x27, 0x1d, 0xae,
++    0x85, 0xad, 0x2a, 0xd7, 0x8c, 0x6f, 0xfc, 0xb3, 0x0e, 0x27, 0x00, 0xc0, 0x19, 0xec, 0x02, 0xdb,
++    0xa1, 0x77, 0xb8, 0x26, 0x9d, 0x3b, 0x5d, 0xfc, 0x0b, 0x7f, 0xc9, 0x91, 0x44, 0xf0, 0x01, 0x50,
++    0xfb, 0xf3, 0x00, 0x3d, 0x3b, 0xd8, 0xf2, 0xaa, 0xbd, 0x2a, 0x42, 0xf0, 0x9f, 0x82, 0x28, 0x04,
++    0x01, 0xc0, 0x0c, 0xbf, 0x1a, 0x2e, 0xc8, 0x3d, 0xdd, 0x97, 0x14, 0x84, 0x45, 0xd7, 0x7a, 0x5f,
++    0xfa, 0xfb, 0xad, 0xf0, 0xf8, 0xa7, 0x7b, 0x92, 0x9c, 0xa8, 0x02, 0x8c, 0x83, 0xad, 0x48, 0x57,
++    0xd7, 0x0c, 0xc1, 0xb4, 0x40, 0x34, 0x3f, 0x23, 0xf3, 0xcf, 0xfa, 0x9c, 0x6c, 0x00, 0x29, 0xa1,
++    0x77, 0x24, 0x69, 0xab, 0xdc, 0x67, 0x7c, 0x72, 0x14, 0x86, 0x9b, 0x1c, 0xe9, 0x6b, 0x1b, 0x46,
++    0xf0, 0x49, 0xba, 0x7e, 0x41, 0x72, 0x14, 0xb5, 0x73, 0xd2, 0xa7, 0x6f, 0x87, 0x81, 0xf8, 0xbb,
++    0x0f, 0x85, 0xc7, 0xbc, 0x22, 0x95, 0x5f, 0x5e, 0xf7, 0x38, 0xde, 0x4f, 0x0b, 0xd0, 0xac, 0x60,
++    0xfd, 0x9b, 0x55, 0xe9, 0x1b, 0x03, 0xe9, 0x95, 0x80, 0x5f, 0x00, 0x00, 0xf3, 0xf9, 0xd4, 0x20,
++    0xdc, 0x7e, 0xe1, 0x42, 0x18, 0x6e, 0x8e, 0xa4, 0x5f, 0xbc, 0x25, 0xc9, 0x95, 0x5e, 0x8a, 0x02,
++    0x4e, 0x92, 0x7e, 0xda, 0x0f, 0xf7, 0xdf, 0x75, 0xa5, 0x17, 0xac, 0xe3, 0x95, 0x4d, 0x83, 0xc9,
++    0x0a, 0xd0, 0xb4, 0xe3, 0xdf, 0x88, 0x7e, 0xf0, 0x97, 0x1c, 0xe9, 0x3a, 0xe7, 0x11, 0x40, 0xcc,
++    0xaa, 0xfe, 0x1e, 0x1b, 0x86, 0xdd, 0xd7, 0x8d, 0x9e, 0x74, 0x73, 0x33, 0x0a, 0xbe, 0x5e, 0x78,
++    0xec, 0xa5, 0xed, 0xc9, 0x30, 0x7b, 0xd7, 0x95, 0x3e, 0xbf, 0x33, 0x1d, 0x7c, 0xcf, 0xdd, 0x0a,
++    0xb7, 0x7f, 0xb9, 0x63, 0x54, 0x83, 0xd1, 0xf1, 0xc6, 0xe7, 0x01, 0xc6, 0xe1, 0x07, 0x00, 0x59,
++    0x3e, 0x3e, 0x0a, 0xb7, 0x2f, 0x6f, 0x27, 0xdd, 0xd7, 0x27, 0x7e, 0x18, 0x56, 0x77, 0x2f, 0x3e,
++    0x1c, 0x1e, 0x8b, 0x03, 0xee, 0xb3, 0xbb, 0x49, 0xa8, 0xc5, 0x21, 0x67, 0x1e, 0x73, 0xa2, 0x44,
++    0x8c, 0x83, 0xd0, 0x3c, 0xee, 0xf1, 0x5f, 0x0d, 0xe0, 0xac, 0xb8, 0x3a, 0x90, 0x14, 0x4c, 0x77,
++    0x61, 0xdf, 0x75, 0xa5, 0xe7, 0x3f, 0x34, 0x19, 0x7c, 0xf7, 0x02, 0xcd, 0x18, 0x54, 0x4d, 0x3b,
++    0xa6, 0xb3, 0x74, 0x27, 0xc8, 0xe3, 0x97, 0xa4, 0xaf, 0xdf, 0x0e, 0xb7, 0x00, 0x20, 0x49, 0x57,
++    0xbd, 0xb0, 0xba, 0x7b, 0xed, 0x62, 0x14, 0x60, 0xc1, 0x64, 0x57, 0xd5, 0xec, 0xbe, 0x96, 0x0d,
++    0x39, 0xbf, 0x13, 0xbe, 0xbf, 0x33, 0x9e, 0x3e, 0xde, 0x4a, 0x05, 0x48, 0xf8, 0x01, 0xb8, 0x17,
++    0x7e, 0x1d, 0xe9, 0x4b, 0x97, 0x93, 0x8a, 0xef, 0x5e, 0x35, 0xb7, 0x9b, 0x04, 0xdd, 0x44, 0xf7,
++    0xd5, 0xc9, 0x0e, 0x39, 0xbb, 0x75, 0x06, 0x92, 0xeb, 0x4f, 0x7f, 0xb6, 0x14, 0x1e, 0x6f, 0x24,
++    0x00, 0x4f, 0x36, 0xa4, 0x8d, 0x13, 0x4e, 0x34, 0x00, 0xab, 0x18, 0x92, 0xf4, 0xe7, 0x3b, 0xd9,
++    0xc1, 0x57, 0xa4, 0xba, 0x33, 0x43, 0xce, 0x6e, 0x72, 0x0a, 0x76, 0x81, 0x4f, 0x36, 0x92, 0x83,
++    0x45, 0xc3, 0x2a, 0x2b, 0xd8, 0xcc, 0xe3, 0xf1, 0xe7, 0xc6, 0xc7, 0xfc, 0x23, 0xc9, 0xdd, 0xe2,
++    0xc4, 0x03, 0x90, 0xfe, 0xe4, 0xc3, 0x56, 0xe8, 0xcd, 0x11, 0x7c, 0xb3, 0x42, 0xce, 0xf7, 0xd2,
++    0xc3, 0xd1, 0x91, 0xe4, 0x99, 0xc1, 0x97, 0x17, 0x6c, 0xf1, 0x31, 0xfb, 0xfd, 0xf1, 0xeb, 0xb4,
++    0xc0, 0x4b, 0xfb, 0xdc, 0x2d, 0x56, 0x20, 0x04, 0x10, 0xf9, 0xad, 0xbb, 0x51, 0x18, 0xad, 0x49,
++    0x9d, 0x7e, 0xfe, 0x35, 0x3c, 0xbb, 0x5b, 0x6b, 0x06, 0x5f, 0x5e, 0xc8, 0x39, 0xf3, 0x0c, 0x82,
++    0x64, 0x05, 0x58, 0x99, 0xf7, 0xa7, 0x39, 0xf2, 0x09, 0x41, 0x00, 0x91, 0x28, 0x9d, 0x56, 0x0f,
++    0xc2, 0xdd, 0xd1, 0x5a, 0xca, 0xe0, 0xc5, 0x20, 0xbb, 0x5b, 0x6b, 0x06, 0x9f, 0xee, 0x97, 0xf5,
++    0x00, 0x8f, 0x7c, 0x69, 0xeb, 0x94, 0x73, 0x0f, 0x10, 0x80, 0xe9, 0xdb, 0xb8, 0x8b, 0x9b, 0x75,
++    0x1d, 0x6f, 0xd1, 0xe0, 0x6b, 0x35, 0x00, 0x25, 0xe9, 0x68, 0x8d, 0x10, 0x04, 0x08, 0xc0, 0xb0,
++    0xfa, 0x93, 0x23, 0x0d, 0xd7, 0xc2, 0x40, 0x8b, 0xc3, 0xef, 0x5e, 0x18, 0x7a, 0xe5, 0xba, 0xb5,
++    0xd3, 0x69, 0x79, 0x06, 0x03, 0x50, 0x92, 0x7e, 0xbc, 0xcb, 0xf9, 0x07, 0x96, 0xd9, 0xea, 0xdd,
++    0x24, 0xfc, 0x02, 0xa3, 0xcb, 0x6b, 0x87, 0xdf, 0x22, 0x21, 0x97, 0xf7, 0x01, 0xee, 0xe5, 0xfd,
++    0x76, 0xfe, 0xe1, 0x3f, 0xc3, 0xca, 0xd0, 0x00, 0x1c, 0x69, 0xb8, 0x1e, 0x06, 0x9d, 0x1c, 0xc9,
++    0x1d, 0x86, 0x5b, 0x7f, 0x25, 0x6c, 0xb9, 0x23, 0x1b, 0x8e, 0xc2, 0xa5, 0xae, 0x82, 0x02, 0xef,
++    0xcb, 0x68, 0xae, 0x24, 0x5d, 0xde, 0x0f, 0x5b, 0x19, 0xf1, 0xfb, 0xe7, 0x09, 0x50, 0xc2, 0x0f,
++    0x80, 0x24, 0xf5, 0xb7, 0xc2, 0xf0, 0x73, 0x87, 0x93, 0xe1, 0x37, 0x33, 0xf0, 0x16, 0x0c, 0xbe,
++    0xb8, 0x79, 0x69, 0xa1, 0xb6, 0xb7, 0x9d, 0x1d, 0x78, 0x59, 0x21, 0x18, 0xff, 0x1d, 0x73, 0xdf,
++    0x7c, 0x5f, 0xda, 0x67, 0x02, 0x58, 0x6e, 0xee, 0x30, 0x19, 0xe8, 0x48, 0x1d, 0xd8, 0xf0, 0x8b,
++    0x77, 0x67, 0x2b, 0x7b, 0x26, 0x88, 0x19, 0x76, 0x45, 0xab, 0x43, 0xf3, 0x7d, 0xf6, 0xdf, 0x9f,
++    0xb7, 0x52, 0x04, 0xf0, 0x60, 0x8b, 0xbb, 0xba, 0x53, 0x55, 0x5f, 0x45, 0x15, 0x5e, 0x6a, 0xd5,
++    0x68, 0x34, 0x6f, 0x56, 0x17, 0x77, 0x5e, 0x79, 0x15, 0xe3, 0xfb, 0x92, 0x7e, 0xe4, 0x3c, 0x27,
++    0x1f, 0x10, 0xd7, 0x00, 0xab, 0xab, 0xf4, 0xfc, 0xf2, 0x83, 0x20, 0x2c, 0x87, 0x05, 0xa0, 0x3d,
++    0x81, 0x11, 0x52, 0x7e, 0xce, 0x73, 0x2a, 0xfd, 0x8c, 0xbe, 0xab, 0xbf, 0x58, 0x68, 0xb6, 0x76,
++    0x4f, 0xc6, 0xfb, 0x77, 0x39, 0xf7, 0x00, 0x01, 0x68, 0x75, 0x77, 0xed, 0xae, 0x6f, 0x56, 0x57,
++    0xb8, 0x8e, 0x41, 0x10, 0x00, 0x68, 0xa5, 0x0b, 0x9c, 0x57, 0x19, 0xaa, 0x85, 0xe7, 0x02, 0xc7,
++    0x36, 0xd7, 0xa4, 0xe3, 0x1a, 0xee, 0xd8, 0xe0, 0x1a, 0x20, 0x80, 0xba, 0x46, 0x77, 0x2b, 0x09,
++    0xc0, 0xcd, 0xb5, 0x7a, 0x43, 0x10, 0x00, 0xc1, 0xd7, 0x66, 0x00, 0xba, 0x59, 0xc1, 0x17, 0x87,
++    0x9f, 0x1d, 0x86, 0x45, 0x03, 0x33, 0xef, 0xef, 0x52, 0xfd, 0x01, 0xb8, 0x17, 0x7c, 0x2d, 0x36,
++    0xaf, 0x6c, 0xc0, 0x99, 0x95, 0xa0, 0xf9, 0xda, 0x0e, 0xbf, 0xb4, 0x10, 0x8c, 0xdf, 0xfb, 0xfe,
++    0x5d, 0x42, 0x10, 0x40, 0xfb, 0x15, 0xa0, 0xb7, 0xb9, 0x56, 0xee, 0x2f, 0xcc, 0x53, 0x19, 0xce,
++    0xf3, 0x5e, 0x00, 0x4b, 0x54, 0x01, 0xea, 0x0c, 0x5e, 0x03, 0x04, 0x00, 0x35, 0x7e, 0x11, 0x6e,
++    0x09, 0x02, 0x70, 0x7f, 0x20, 0x6d, 0xb3, 0x1c, 0x16, 0xb0, 0xdc, 0x3a, 0x2a, 0xbe, 0xac, 0x15,
++    0x15, 0x20, 0x80, 0x07, 0x2e, 0x00, 0xfd, 0x9c, 0xd7, 0x0f, 0x72, 0x00, 0xbe, 0xe0, 0x70, 0xfe,
++    0x01, 0x2d, 0xfb, 0x35, 0xc0, 0xb4, 0x10, 0x6c, 0xa8, 0x1a, 0x6c, 0x2d, 0x00, 0xff, 0x70, 0x95,
++    0x73, 0x0f, 0x2c, 0x3b, 0xef, 0x96, 0x34, 0xde, 0xc9, 0xa8, 0xfc, 0x1c, 0xba, 0xc0, 0x00, 0x1e,
++    0x60, 0xa3, 0x47, 0x8c, 0x9c, 0x73, 0x96, 0x24, 0x00, 0xa9, 0xfe, 0x00, 0xc8, 0xbe, 0xf7, 0xd7,
++    0xb1, 0x06, 0x43, 0x1e, 0xc4, 0x00, 0x34, 0xc3, 0xef, 0xca, 0x80, 0xf3, 0x0e, 0x88, 0x69, 0x80,
++    0xad, 0x84, 0x5f, 0xe3, 0x01, 0xf8, 0x9a, 0x43, 0xe8, 0x01, 0xc8, 0x2f, 0xfe, 0x9a, 0x9c, 0x18,
++    0xcd, 0x35, 0x40, 0x00, 0xed, 0x55, 0x80, 0x81, 0xb1, 0xc4, 0x5f, 0x0b, 0xb7, 0xc5, 0xd5, 0x3a,
++    0x0f, 0x7b, 0x34, 0x9c, 0xdc, 0x3e, 0x1f, 0x48, 0x23, 0x37, 0x6c, 0x00, 0x10, 0xa7, 0x5f, 0xe0,
++    0xd4, 0xb3, 0xde, 0xc1, 0xac, 0xf5, 0x16, 0xdc, 0xa6, 0xc2, 0x4f, 0x92, 0x5e, 0x35, 0x66, 0x7d,
++    0x13, 0x82, 0x00, 0x8a, 0x84, 0x54, 0x15, 0x21, 0x98, 0xb5, 0xf8, 0x8c, 0x57, 0x67, 0xf8, 0x99,
++    0x5e, 0xed, 0xa4, 0xbc, 0x8f, 0x10, 0x04, 0x96, 0x9a, 0x1f, 0xd4, 0xd8, 0xe3, 0x75, 0xa6, 0x3f,
++    0x3b, 0x90, 0xb1, 0xda, 0x74, 0x1c, 0x80, 0xa3, 0xa1, 0xe4, 0xad, 0xe4, 0x07, 0x9a, 0xf9, 0xe7,
++    0x59, 0xef, 0x4f, 0x0b, 0x3e, 0x00, 0x68, 0x63, 0x35, 0xe8, 0x20, 0xeb, 0xeb, 0x8c, 0xef, 0x73,
++    0xd3, 0xba, 0xaa, 0x66, 0xa0, 0xd9, 0x7f, 0x9e, 0xb6, 0x35, 0xdf, 0x97, 0xe5, 0x79, 0x56, 0x94,
++    0x06, 0x90, 0x12, 0x7e, 0x41, 0x50, 0x43, 0xcb, 0x0b, 0x46, 0xe3, 0x7d, 0x5e, 0x99, 0x0a, 0xce,
++    0xfe, 0xf3, 0xb2, 0x15, 0xdf, 0xf3, 0xa7, 0xd2, 0xab, 0x5b, 0x92, 0x37, 0xe2, 0xbc, 0x03, 0x08,
++    0x43, 0xc8, 0xa9, 0xa1, 0x02, 0xec, 0xdc, 0xce, 0xbe, 0x26, 0xe8, 0x5f, 0x6a, 0x79, 0x1a, 0xcc,
++    0xc8, 0x23, 0x04, 0x01, 0x48, 0xea, 0xd7, 0x10, 0x7e, 0xbd, 0x19, 0xdd, 0xea, 0xd3, 0x33, 0x30,
++    0x0f, 0x70, 0xc4, 0x0c, 0x44, 0x00, 0x4e, 0xc3, 0xe1, 0x67, 0x7d, 0x67, 0xa5, 0x31, 0xd4, 0x59,
++    0x91, 0xc6, 0x0c, 0x84, 0x00, 0x68, 0x38, 0x00, 0x3b, 0xbd, 0x94, 0x5b, 0xea, 0xea, 0x0e, 0xc0,
++    0x4e, 0x34, 0x12, 0x3c, 0x1e, 0x26, 0xfb, 0xe6, 0x31, 0x00, 0xa8, 0x3b, 0x00, 0x0b, 0x55, 0x7d,
++    0xe6, 0xfb, 0x4f, 0x25, 0x7f, 0x7d, 0xc1, 0x00, 0xec, 0xac, 0xa4, 0xef, 0xcf, 0xaa, 0x06, 0x5f,
++    0x3c, 0x92, 0xae, 0x74, 0xa5, 0xdf, 0x67, 0x39, 0x7c, 0x60, 0xe9, 0x75, 0x4e, 0x73, 0x06, 0x2b,
++    0xd6, 0x67, 0x57, 0x7c, 0x85, 0xab, 0xbe, 0x8c, 0xe0, 0xad, 0xf5, 0x4a, 0x5c, 0x1c, 0x82, 0x66,
++    0x40, 0x8e, 0x87, 0xd2, 0xf7, 0x07, 0xd2, 0x1f, 0x47, 0xaf, 0xff, 0x94, 0xdf, 0x01, 0x80, 0x0a,
++    0xb0, 0x64, 0x38, 0x2e, 0x5c, 0x39, 0x3a, 0x0d, 0x0d, 0x82, 0xd8, 0xd5, 0x61, 0x67, 0x45, 0x7a,
++    0x84, 0x11, 0x60, 0x00, 0x2d, 0x3e, 0x0f, 0x38, 0xfe, 0xde, 0x56, 0x6e, 0x46, 0xfb, 0xa1, 0xc7,
++    0x35, 0x42, 0x00, 0xaa, 0xf7, 0x26, 0xe0, 0x9c, 0xd6, 0x39, 0x0d, 0xb7, 0x73, 0x57, 0x80, 0x76,
++    0xd7, 0x76, 0x9e, 0x10, 0x7c, 0x84, 0x10, 0x04, 0x08, 0xc0, 0x16, 0xbf, 0xbb, 0x54, 0x00, 0xf6,
++    0xb6, 0x93, 0xfd, 0xf5, 0xfd, 0xe9, 0x10, 0x5c, 0xed, 0x25, 0xfb, 0xfd, 0x75, 0xce, 0x2d, 0x80,
++    0x33, 0x1c, 0x80, 0x7e, 0x89, 0x00, 0x34, 0xc3, 0xcf, 0x7c, 0xfd, 0xd0, 0x5e, 0xfa, 0xfb, 0x57,
++    0x7b, 0x84, 0x20, 0x80, 0xfb, 0xb8, 0x02, 0xb4, 0x43, 0x4f, 0x92, 0x56, 0x76, 0xa5, 0xe1, 0x4e,
++    0xb1, 0xcf, 0xcf, 0x0b, 0x41, 0x06, 0x42, 0x00, 0x9c, 0x89, 0x00, 0xec, 0x6d, 0x87, 0x5d, 0xda,
++    0xb4, 0xc0, 0x8b, 0x43, 0x2f, 0x2d, 0x04, 0xb3, 0xaa, 0x3f, 0x3b, 0x04, 0xed, 0x2e, 0x71, 0xf7,
++    0x54, 0x92, 0x27, 0xdd, 0x21, 0x04, 0x01, 0x02, 0xb0, 0x25, 0x9e, 0x2f, 0x79, 0x71, 0xe8, 0x65,
++    0x55, 0x7b, 0x59, 0x8a, 0x84, 0x9f, 0x24, 0x75, 0x07, 0xd2, 0x20, 0x9a, 0xf4, 0x7c, 0xee, 0x40,
++    0xea, 0x47, 0x4f, 0x85, 0x23, 0xfc, 0x00, 0x9c, 0x99, 0x2e, 0x70, 0xe7, 0x07, 0xe1, 0x76, 0xfc,
++    0xe1, 0xd9, 0xe1, 0x77, 0x79, 0x94, 0x84, 0x5a, 0x5e, 0xf0, 0x99, 0xfb, 0xf1, 0xeb, 0xd5, 0x68,
++    0xf5, 0x87, 0x3e, 0xcf, 0x06, 0x06, 0xd0, 0x76, 0x00, 0xc6, 0xc1, 0x67, 0x06, 0xa1, 0xeb, 0x49,
++    0xfe, 0x28, 0xdc, 0x4a, 0xe1, 0xbe, 0x14, 0xbe, 0xbe, 0x3c, 0x9a, 0xae, 0xec, 0xf2, 0xc2, 0x2f,
++    0xb3, 0x6b, 0xdc, 0x27, 0x04, 0x01, 0x02, 0xb0, 0xbd, 0xaf, 0x76, 0xb3, 0xee, 0x04, 0x89, 0x03,
++    0xcf, 0x1f, 0x15, 0xaf, 0xf2, 0xa4, 0x30, 0x10, 0xbb, 0x3c, 0xf7, 0x17, 0xc0, 0x7d, 0x10, 0x80,
++    0xe3, 0xa0, 0xc4, 0x9d, 0x20, 0x97, 0x36, 0xc3, 0xed, 0xc8, 0xda, 0x96, 0xad, 0xfc, 0x62, 0x54,
++    0x7f, 0x00, 0xda, 0xba, 0x13, 0x24, 0x6e, 0x33, 0xe7, 0x01, 0x5e, 0x78, 0x54, 0x3a, 0xf8, 0x40,
++    0x1a, 0x9f, 0x97, 0xb6, 0xef, 0x4e, 0x87, 0xa0, 0x77, 0xcc, 0x39, 0x04, 0x30, 0x7f, 0x15, 0xd6,
++    0x66, 0x06, 0x16, 0xaa, 0x00, 0x2f, 0x3c, 0x1a, 0xfd, 0xb0, 0xe7, 0x25, 0xe7, 0x60, 0xf2, 0xcf,
++    0xd2, 0x2a, 0xc1, 0xa2, 0xba, 0x7d, 0x7e, 0x01, 0x00, 0x2a, 0xc0, 0xf6, 0x5a, 0xe9, 0xc5, 0x10,
++    0x46, 0x57, 0xc2, 0x10, 0x8c, 0xdb, 0xbc, 0x21, 0x48, 0xf8, 0x01, 0x68, 0x53, 0x77, 0xde, 0xd5,
++    0x60, 0x46, 0x57, 0x8c, 0x00, 0x3f, 0x98, 0xae, 0x0a, 0xcf, 0xfa, 0xe8, 0x37, 0x00, 0x0a, 0x40,
++    0xd9, 0x01, 0xe8, 0x78, 0x61, 0x2b, 0x1b, 0x82, 0xa3, 0x2b, 0x52, 0xff, 0x51, 0x4e, 0x26, 0x00,
++    0x95, 0x9e, 0x8a, 0xd2, 0x56, 0x73, 0x14, 0x0d, 0x82, 0xd8, 0xa1, 0xe7, 0x78, 0x52, 0x30, 0x2a,
++    0x17, 0x82, 0x52, 0x18, 0x82, 0xab, 0x1f, 0x68, 0xa1, 0xa7, 0xb6, 0x03, 0x40, 0x63, 0x01, 0x9c,
++    0x55, 0xf1, 0x39, 0xde, 0x83, 0x3b, 0x01, 0x1c, 0x00, 0x5d, 0x60, 0x77, 0xd6, 0x92, 0xf8, 0x8e,
++    0x27, 0xdd, 0xbd, 0x95, 0xbc, 0x3e, 0xff, 0x30, 0x21, 0x08, 0xe0, 0xc1, 0xe0, 0x97, 0x1d, 0x04,
++    0x31, 0xc3, 0x10, 0x00, 0xee, 0xf7, 0xea, 0xd3, 0x75, 0x4a, 0xde, 0xba, 0x56, 0x38, 0x04, 0x7d,
++    0xfe, 0x83, 0x01, 0x9c, 0x6d, 0xe1, 0x20, 0xc8, 0x40, 0x0a, 0xba, 0x15, 0xd7, 0x96, 0x59, 0x21,
++    0x68, 0xd4, 0x9c, 0xce, 0x98, 0x13, 0x00, 0x2c, 0xb3, 0xe0, 0x2c, 0x04, 0x60, 0x1c, 0x82, 0x99,
++    0x3f, 0x64, 0x81, 0x70, 0x5c, 0x7d, 0x5f, 0xc5, 0xc6, 0xbc, 0x09, 0x3f, 0x00, 0x2d, 0x07, 0x60,
++    0x57, 0x33, 0x1e, 0x8b, 0xf9, 0x94, 0x11, 0x50, 0x66, 0x38, 0x3e, 0x3c, 0x90, 0x7e, 0xee, 0x7b,
++    0x61, 0xe0, 0x99, 0x2d, 0xcb, 0x61, 0x46, 0xd0, 0x05, 0x1d, 0x4e, 0x3e, 0x00, 0xb5, 0x3a, 0xfa,
++    0xec, 0x65, 0x85, 0x9e, 0xfd, 0xfa, 0x5f, 0x06, 0xc9, 0xeb, 0xff, 0x2e, 0x18, 0x5e, 0x71, 0xf8,
++    0x1d, 0x8e, 0xa5, 0x73, 0xd6, 0x23, 0x34, 0xa9, 0x00, 0x01, 0x04, 0x6d, 0x07, 0xe0, 0x53, 0x05,
++    0x83, 0xe8, 0xa9, 0x92, 0x81, 0x75, 0x48, 0xc0, 0x01, 0x98, 0x61, 0xcb, 0x9a, 0x9b, 0x77, 0xd4,
++    0xd0, 0xf7, 0x76, 0xd2, 0x2a, 0xc0, 0xa2, 0x3e, 0x36, 0xce, 0xaf, 0x02, 0x8b, 0x84, 0xdf, 0x1a,
++    0x93, 0x00, 0x01, 0xba, 0xa2, 0x56, 0x3b, 0xaf, 0x64, 0x7e, 0x70, 0x9d, 0x13, 0xa0, 0x9d, 0x45,
++    0x02, 0x70, 0x9e, 0xca, 0x6f, 0x3d, 0x1a, 0x11, 0xde, 0x8f, 0x9e, 0x39, 0xd2, 0x97, 0xb4, 0xfd,
++    0x03, 0x7e, 0x01, 0x00, 0x02, 0x30, 0x7f, 0xc1, 0x82, 0xd6, 0xd7, 0x03, 0xcc, 0xaa, 0x02, 0xcb,
++    0x54, 0x7e, 0x3d, 0x23, 0xfc, 0x62, 0xf6, 0x6b, 0x00, 0xcb, 0x65, 0x34, 0xa3, 0x8d, 0xa3, 0x56,
++    0x65, 0xe8, 0x99, 0x9f, 0xef, 0x2e, 0xf2, 0xc3, 0x7f, 0xcc, 0x18, 0xe4, 0x30, 0xc3, 0xef, 0xdc,
++    0x4e, 0xd8, 0xb8, 0x26, 0x08, 0xa0, 0xaa, 0xa0, 0xac, 0x2a, 0xfc, 0x94, 0x3e, 0x33, 0x6f, 0xfe,
++    0x10, 0x5c, 0xbd, 0x34, 0x19, 0x7e, 0x69, 0xfb, 0x92, 0x34, 0xf8, 0x7e, 0xf2, 0x58, 0x4c, 0x00,
++    0xe8, 0x96, 0x68, 0x66, 0xb7, 0xb8, 0xaa, 0xef, 0xf3, 0x6e, 0x98, 0x01, 0xb5, 0x1e, 0x6e, 0x9f,
++    0xee, 0x25, 0xc7, 0xbe, 0x79, 0x49, 0xba, 0x7a, 0x7b, 0x72, 0x2b, 0x4d, 0xee, 0x4b, 0x49, 0x08,
++    0x1e, 0xee, 0x49, 0xe7, 0x2e, 0x4f, 0x86, 0xe0, 0xe1, 0x6e, 0x18, 0xb5, 0xe6, 0x71, 0x00, 0x18,
++    0xce, 0x59, 0xc9, 0xad, 0x54, 0xf4, 0x7d, 0x13, 0x83, 0x20, 0xdd, 0x28, 0xf8, 0xbe, 0x66, 0x05,
++    0xe1, 0x0d, 0x23, 0x0c, 0x95, 0xb2, 0x2f, 0x49, 0xfd, 0x7d, 0xa3, 0xbb, 0xbb, 0x67, 0x04, 0xe0,
++    0xe5, 0xa4, 0xce, 0x3c, 0xdc, 0x93, 0xb6, 0x3f, 0xc4, 0x49, 0x07, 0x90, 0x74, 0x41, 0xe7, 0x09,
++    0x40, 0x3f, 0xda, 0x76, 0x16, 0xfc, 0xbe, 0xd4, 0x51, 0xe0, 0xae, 0x11, 0x7c, 0xbd, 0xdb, 0xe1,
++    0x7e, 0xef, 0x76, 0x58, 0x21, 0x5e, 0x58, 0x9f, 0x7e, 0xbf, 0x19, 0x7e, 0x36, 0x33, 0x0c, 0xe3,
++    0xf0, 0xdb, 0x88, 0xae, 0x07, 0x9e, 0x70, 0x37, 0x08, 0x40, 0x00, 0x6a, 0xb1, 0x65, 0xed, 0xf7,
++    0x4b, 0xbc, 0xff, 0x62, 0x91, 0x00, 0xcc, 0xec, 0x3f, 0xf7, 0xa4, 0x7e, 0x5f, 0x5a, 0xdd, 0xce,
++    0x0f, 0x3d, 0x15, 0x5c, 0x1d, 0x66, 0x83, 0x81, 0x11, 0x60, 0xa9, 0x0d, 0x2a, 0x18, 0xd8, 0xd8,
++    0x90, 0xb4, 0x5a, 0xf0, 0xbd, 0x83, 0x45, 0x02, 0x50, 0x92, 0x7c, 0x3f, 0xac, 0x06, 0x5d, 0x37,
++    0xdc, 0x8f, 0xed, 0x39, 0xd2, 0x8e, 0x23, 0xed, 0x46, 0xf7, 0xb6, 0xec, 0x58, 0x57, 0x2b, 0xb7,
++    0xad, 0x29, 0x2f, 0xc3, 0x3d, 0x69, 0x85, 0x6b, 0x82, 0x80, 0x96, 0x7d, 0x39, 0xaa, 0x2a, 0x46,
++    0x77, 0xfd, 0x82, 0xdd, 0x61, 0xaf, 0xaa, 0x79, 0x80, 0x76, 0xf8, 0x49, 0x49, 0xf8, 0xd9, 0xfb,
++    0x92, 0xf4, 0x9d, 0x0f, 0x92, 0xe0, 0x1b, 0xee, 0x25, 0xfb, 0x00, 0xc4, 0x44, 0xe8, 0x0a, 0x5a,
++    0x30, 0xc7, 0xf7, 0x2d, 0x7c, 0x27, 0xc8, 0x5e, 0xce, 0xb8, 0xb4, 0x19, 0x82, 0x3b, 0x8e, 0x34,
++    0x1e, 0x71, 0xc2, 0x01, 0xa8, 0xb2, 0x6b, 0x80, 0x59, 0xd7, 0x05, 0x17, 0x1a, 0x04, 0x59, 0x34,
++    0xf8, 0x72, 0x7f, 0x80, 0x6d, 0xc9, 0xdf, 0xe7, 0xc4, 0x03, 0x90, 0x0e, 0x7c, 0xe9, 0x82, 0xab,
++    0xc6, 0xaa, 0xca, 0x20, 0x6b, 0x41, 0xd4, 0xba, 0x83, 0x6f, 0x37, 0x90, 0xb4, 0x27, 0x6d, 0x7a,
++    0x9c, 0x74, 0x00, 0x49, 0x5a, 0xd5, 0x51, 0x05, 0x3a, 0x79, 0xcf, 0x01, 0x31, 0x2b, 0xc0, 0x38,
++    0xd0, 0x2e, 0x07, 0xd5, 0x85, 0x5d, 0x9a, 0x78, 0x50, 0xe4, 0x78, 0x24, 0x6d, 0x6e, 0xab, 0xb9,
++    0x75, 0x6f, 0x00, 0x9c, 0xe9, 0x00, 0xac, 0x73, 0xb1, 0x83, 0x59, 0x15, 0xa1, 0x67, 0x86, 0x9d,
++    0x19, 0x82, 0x7b, 0x35, 0x2e, 0x57, 0x75, 0xbc, 0x1f, 0x85, 0x20, 0x80, 0xa5, 0xb6, 0xa9, 0xea,
++    0xee, 0xf3, 0xcd, 0xbb, 0x6b, 0xc4, 0xbe, 0x1f, 0x38, 0xf5, 0x1a, 0x60, 0x9d, 0xa1, 0xb7, 0x1b,
++    0x4c, 0x4f, 0x8d, 0x01, 0xa0, 0xa5, 0x7f, 0x36, 0xaf, 0x57, 0x73, 0x00, 0x8e, 0xad, 0xa0, 0x73,
++    0xea, 0x5c, 0x0f, 0x30, 0x37, 0xed, 0xa9, 0xfa, 0x00, 0xd4, 0x38, 0x15, 0xa6, 0xc8, 0x3c, 0xc1,
++    0x8e, 0xc2, 0xc1, 0x10, 0xa7, 0x8a, 0xd5, 0x60, 0xca, 0xf8, 0xee, 0x9d, 0x70, 0xbb, 0x7e, 0x14,
++    0x36, 0x00, 0xcb, 0x6d, 0x25, 0x0a, 0xa3, 0x26, 0xda, 0xd8, 0x7a, 0x16, 0x49, 0xd0, 0x74, 0x05,
++    0x18, 0x87, 0x5f, 0xda, 0x3e, 0x00, 0xf1, 0x50, 0x24, 0x35, 0xb7, 0xb6, 0xa0, 0x9a, 0xae, 0x00,
++    0x25, 0xe9, 0xbd, 0x21, 0x27, 0x1d, 0xc0, 0x64, 0x25, 0xd6, 0x54, 0x1b, 0x5a, 0xaf, 0x5b, 0x99,
++    0x95, 0xd7, 0x5b, 0xe1, 0xc4, 0x03, 0x68, 0xef, 0xb1, 0x98, 0x6a, 0xab, 0x02, 0x94, 0xa4, 0xef,
++    0x9e, 0x70, 0xe2, 0x01, 0x34, 0x33, 0x00, 0x52, 0x68, 0x1e, 0x60, 0x13, 0x7e, 0x6c, 0x83, 0x13,
++    0x0e, 0x20, 0x71, 0x37, 0x0a, 0xa2, 0x87, 0x96, 0x21, 0x00, 0x01, 0xc0, 0x74, 0xd1, 0xb8, 0x47,
++    0x77, 0xd8, 0x42, 0x00, 0xd6, 0xde, 0x05, 0xbe, 0x16, 0x4c, 0x6e, 0x25, 0xe9, 0x3d, 0x9f, 0x13,
++    0x0f, 0x40, 0x3a, 0x0e, 0x92, 0xd6, 0x51, 0xf3, 0xcd, 0x2b, 0x1a, 0x62, 0xef, 0x94, 0xbc, 0x8b,
++    0xc3, 0x0c, 0xbc, 0x6b, 0x81, 0xf4, 0xed, 0xcd, 0xc9, 0xe0, 0x7b, 0xcf, 0x97, 0x3e, 0xea, 0xf2,
++    0x0b, 0x00, 0x68, 0xd9, 0x2f, 0x02, 0x2a, 0x79, 0x76, 0xf8, 0xba, 0x9a, 0x5f, 0x90, 0xb5, 0x54,
++    0x05, 0xf7, 0x8e, 0x33, 0x19, 0x6e, 0x76, 0x30, 0x5e, 0xcb, 0x18, 0xd6, 0x49, 0xab, 0xfa, 0xa8,
++    0x04, 0x01, 0x2d, 0xfd, 0xad, 0x70, 0x65, 0x17, 0x35, 0xad, 0x34, 0x00, 0xf3, 0xaa, 0xbb, 0xb4,
++    0x30, 0xb3, 0x8f, 0x5d, 0x0b, 0x38, 0x89, 0x00, 0xe6, 0xb3, 0x32, 0x94, 0xfc, 0x95, 0xf4, 0x85,
++    0x0a, 0x1a, 0x1b, 0x04, 0xb1, 0x43, 0xb0, 0xee, 0x50, 0xfb, 0x49, 0x47, 0xfa, 0x4e, 0x10, 0x6e,
++    0x01, 0x2c, 0xaf, 0xc1, 0xca, 0xf4, 0x3d, 0xbb, 0x1b, 0x6d, 0x8c, 0x02, 0xd7, 0x1d, 0x7a, 0xbf,
++    0xda, 0x93, 0xfe, 0x6e, 0x3d, 0x09, 0x3d, 0xc2, 0x0f, 0xc0, 0xba, 0xe6, 0x7b, 0xb6, 0x47, 0x63,
++    0xd7, 0x00, 0xab, 0x62, 0x86, 0x1f, 0x00, 0xa8, 0xe0, 0x75, 0xc1, 0x07, 0x62, 0x1e, 0x20, 0xe1,
++    0x07, 0xc0, 0x36, 0x4e, 0x09, 0xa5, 0x2f, 0xdf, 0x0e, 0xb7, 0xbf, 0x73, 0xe9, 0x3e, 0xad, 0x00,
++    0x37, 0x2e, 0x26, 0xfb, 0x27, 0x77, 0xc2, 0xd7, 0x57, 0xa3, 0xd7, 0xdf, 0xec, 0x73, 0xd2, 0x01,
++    0x68, 0xea, 0x5e, 0x60, 0xc7, 0xda, 0x19, 0xe8, 0x3e, 0x9c, 0x08, 0x6d, 0x86, 0x5f, 0xda, 0xeb,
++    0xab, 0xab, 0x61, 0x03, 0x00, 0x37, 0x48, 0x9a, 0x13, 0xb5, 0x17, 0xb6, 0xc3, 0x74, 0x7a, 0x63,
++    0x3f, 0x5c, 0x2f, 0xb0, 0xce, 0xe6, 0x15, 0x09, 0xb4, 0x93, 0x3b, 0x93, 0x61, 0x16, 0xbf, 0x9e,
++    0x15, 0x7e, 0x79, 0x56, 0xd6, 0x38, 0xf9, 0xc0, 0xb2, 0x1b, 0xfa, 0x52, 0xb7, 0x33, 0x7d, 0xfc,
++    0x85, 0x6d, 0xe9, 0x4b, 0x07, 0xd2, 0x6b, 0x07, 0x93, 0x15, 0xdb, 0xe7, 0x2f, 0xd4, 0xb0, 0x1a,
++    0xcc, 0xc6, 0xc5, 0xc9, 0x66, 0x1e, 0xb3, 0xf7, 0xb3, 0x82, 0xae, 0x4c, 0xf8, 0x01, 0x80, 0x24,
++    0x79, 0x9d, 0x30, 0x04, 0x47, 0xc1, 0x74, 0xfb, 0xed, 0xf3, 0xd3, 0x7d, 0xd6, 0xd7, 0xee, 0x56,
++    0xbb, 0x3e, 0xa0, 0x3b, 0x6f, 0x98, 0xcd, 0x0a, 0xc4, 0x3c, 0xdf, 0x72, 0xce, 0xc8, 0x62, 0x60,
++    0x00, 0x5a, 0xd5, 0x95, 0xd4, 0x75, 0xa2, 0x28, 0x48, 0xb9, 0x48, 0x97, 0x16, 0x82, 0x03, 0x55,
++    0xd7, 0xdc, 0x45, 0xaf, 0xf7, 0x95, 0x0e, 0x3f, 0x11, 0x7e, 0x00, 0x94, 0x8c, 0x02, 0x3b, 0x49,
++    0x08, 0xfa, 0xc1, 0x74, 0xb3, 0x03, 0xf0, 0xcd, 0xa3, 0x86, 0x17, 0x43, 0xa8, 0xd2, 0xcf, 0x4a,
++    0xfa, 0x16, 0xe1, 0x07, 0x40, 0xd2, 0xab, 0x92, 0x5e, 0x54, 0x72, 0x0b, 0xdc, 0xeb, 0x3d, 0xe9,
++    0xb3, 0xd6, 0xba, 0xa1, 0x9f, 0xdb, 0x92, 0x5e, 0x3f, 0x9e, 0x3c, 0xf6, 0xb7, 0x7b, 0xf7, 0xc9,
++    0x72, 0x58, 0x99, 0x15, 0x20, 0x00, 0x31, 0x0d, 0x46, 0x7a, 0x42, 0xd2, 0xd3, 0x4a, 0xba, 0xc1,
++    0x6f, 0xf4, 0xa6, 0xaf, 0xd5, 0xd5, 0x35, 0x0f, 0xc6, 0xbd, 0x53, 0xc1, 0x94, 0x14, 0xfb, 0x33,
++    0xd2, 0x3e, 0xf3, 0xce, 0x6a, 0xfa, 0x71, 0x00, 0xcb, 0x2d, 0xee, 0x8e, 0xfa, 0x46, 0xd0, 0xf9,
++    0x9a, 0x6c, 0xb5, 0x05, 0x60, 0x56, 0x60, 0x95, 0x0d, 0xbf, 0xac, 0xad, 0xbd, 0xff, 0x18, 0x21,
++    0x08, 0x20, 0x6b, 0x28, 0x20, 0x0a, 0xa6, 0xb7, 0xfa, 0xf9, 0x15, 0xe0, 0xb8, 0xca, 0x00, 0xcc,
++    0x0a, 0xae, 0x45, 0x2b, 0x3f, 0xbb, 0xea, 0xbb, 0xd8, 0x27, 0x04, 0x01, 0x4c, 0xfb, 0x6a, 0x20,
++    0x05, 0xc1, 0x74, 0x38, 0xc5, 0xed, 0xb9, 0xb5, 0x7a, 0x2a, 0x40, 0x2f, 0xab, 0x9a, 0xbb, 0xd8,
++    0x2f, 0x16, 0x7a, 0xf3, 0x22, 0x04, 0x01, 0xc4, 0x7e, 0xc5, 0x91, 0xfe, 0xd1, 0x5a, 0x21, 0x3a,
++    0x08, 0xb2, 0x57, 0x8f, 0x96, 0x53, 0xf3, 0x63, 0x31, 0x67, 0x55, 0x73, 0x8b, 0xea, 0xf5, 0x38,
++    0xe9, 0x00, 0xac, 0xc0, 0x33, 0xaa, 0xb3, 0xb7, 0xc6, 0xd9, 0x95, 0xdb, 0xf1, 0x46, 0x0d, 0x15,
++    0x60, 0x5d, 0xd5, 0x9e, 0x69, 0xdc, 0x97, 0x06, 0x3e, 0x21, 0x08, 0xc0, 0xaa, 0xc0, 0x9c, 0xe9,
++    0xca, 0xee, 0xcd, 0xb1, 0x71, 0xd8, 0xc9, 0xa9, 0x08, 0x75, 0xc6, 0xd7, 0x03, 0x8c, 0x03, 0x75,
++    0x93, 0xd0, 0x03, 0x60, 0x04, 0x60, 0x30, 0x96, 0xfe, 0xc1, 0xc9, 0x08, 0xb9, 0x0c, 0x9b, 0xbd,
++    0x6a, 0x02, 0xb0, 0xf1, 0x79, 0x80, 0xc7, 0xeb, 0x9c, 0x74, 0x00, 0x93, 0x95, 0xdc, 0x33, 0x6a,
++    0xe7, 0xc9, 0xe8, 0x73, 0x57, 0x80, 0x37, 0x33, 0xd2, 0xf7, 0x53, 0x05, 0xee, 0xf2, 0x08, 0xce,
++    0x45, 0xff, 0xee, 0x43, 0xce, 0x3d, 0xb0, 0xf4, 0x5d, 0x60, 0x27, 0x09, 0xc2, 0xdf, 0x90, 0xf4,
++    0x76, 0xc9, 0xc7, 0x69, 0x36, 0x52, 0x01, 0xde, 0x74, 0x92, 0xd0, 0xbb, 0xe9, 0x94, 0x0f, 0xc6,
++    0xbc, 0x20, 0x04, 0xb0, 0xe4, 0xcf, 0x06, 0x76, 0xa6, 0x5f, 0x3a, 0x92, 0x5c, 0x3f, 0x69, 0xb5,
++    0x4d, 0x84, 0x2e, 0x53, 0xed, 0x15, 0x09, 0xb8, 0xbc, 0xf7, 0x6c, 0x78, 0x9c, 0x6f, 0x00, 0xba,
++    0xf7, 0x30, 0xf4, 0x38, 0x8f, 0x9e, 0x89, 0xda, 0x57, 0x14, 0x2e, 0x92, 0x30, 0xb6, 0xd2, 0x70,
++    0x62, 0x21, 0x83, 0xba, 0xba, 0xc0, 0x37, 0x9d, 0xa4, 0x1b, 0x7b, 0x73, 0x81, 0x32, 0xd3, 0xfc,
++    0x1c, 0xc2, 0x0f, 0x40, 0x9a, 0x2d, 0xe3, 0x6e, 0x90, 0xe7, 0xfa, 0x49, 0x36, 0x1d, 0xaf, 0x4e,
++    0x0e, 0x8a, 0xac, 0x0f, 0x26, 0xb3, 0xab, 0xaa, 0x2e, 0xb0, 0x97, 0x16, 0x74, 0x37, 0x2b, 0xfa,
++    0x70, 0xfb, 0x73, 0x3e, 0x63, 0xac, 0xfc, 0x7a, 0x67, 0xcc, 0xc9, 0x07, 0x20, 0xbd, 0xe3, 0x87,
++    0x79, 0xf6, 0x9c, 0x93, 0xde, 0x2b, 0xae, 0x32, 0xf0, 0x6c, 0xee, 0xcd, 0x06, 0x9f, 0xd6, 0xf6,
++    0xd7, 0x83, 0x64, 0xff, 0x62, 0x87, 0x13, 0x0f, 0x88, 0x85, 0x10, 0x24, 0x47, 0xfa, 0x8a, 0x31,
++    0xe9, 0xf9, 0xb0, 0x1b, 0x2d, 0x80, 0x60, 0x57, 0x7c, 0x6d, 0x5d, 0x03, 0xac, 0x0b, 0x21, 0x08,
++    0xc0, 0x0e, 0x25, 0x27, 0xad, 0xe0, 0xb3, 0x43, 0xab, 0xed, 0x69, 0x30, 0x00, 0xa0, 0x0a, 0xae,
++    0xc1, 0xdd, 0xbb, 0x05, 0xce, 0x98, 0x9a, 0x62, 0x06, 0xe0, 0xaa, 0x5f, 0x63, 0x17, 0xb8, 0xc9,
++    0x7f, 0xec, 0x67, 0xba, 0xd2, 0xd7, 0x07, 0x9c, 0x74, 0x00, 0xd6, 0xf5, 0xbd, 0x94, 0x6e, 0x69,
++    0x5a, 0xf7, 0xb7, 0xca, 0xea, 0x6f, 0xaa, 0x0b, 0xfc, 0x78, 0x37, 0x6c, 0x55, 0x79, 0xd2, 0xf8,
++    0xac, 0x1f, 0x55, 0x12, 0x7e, 0xf6, 0x16, 0x80, 0x96, 0xfb, 0x5e, 0x60, 0x23, 0x94, 0xba, 0x92,
++    0x56, 0x8d, 0x56, 0xe7, 0x9d, 0x20, 0xae, 0x19, 0x7e, 0xb3, 0xf6, 0x6d, 0x79, 0x7f, 0x16, 0x87,
++    0xdf, 0x93, 0x19, 0xef, 0x21, 0xfc, 0x00, 0x38, 0x56, 0x00, 0x9e, 0x38, 0xd2, 0xa9, 0xa4, 0x61,
++    0xd4, 0x5c, 0x4d, 0xce, 0xff, 0xab, 0xe5, 0x56, 0xb8, 0xb4, 0x20, 0xcb, 0x0b, 0x41, 0x4f, 0xe1,
++    0x43, 0x4c, 0xb2, 0x42, 0xcc, 0x0e, 0xbd, 0x27, 0xbb, 0xd2, 0xff, 0x12, 0x78, 0x00, 0x52, 0x5c,
++    0x1b, 0x49, 0x6f, 0x44, 0x99, 0xf4, 0x6b, 0xd1, 0xa8, 0xc4, 0x7a, 0xf4, 0xfa, 0xd4, 0xca, 0xac,
++    0xf5, 0x8a, 0x33, 0xd0, 0x9b, 0xa7, 0xcb, 0x3b, 0x4a, 0x09, 0xbb, 0x7f, 0x1b, 0x64, 0x57, 0x7b,
++    0x92, 0xf4, 0x13, 0x84, 0x20, 0x00, 0xcb, 0x5f, 0xf8, 0xe1, 0x63, 0x31, 0x25, 0xe9, 0xd9, 0x4e,
++    0x38, 0xfd, 0xc5, 0x93, 0x74, 0x92, 0x32, 0x18, 0xb2, 0x5e, 0x43, 0x2f, 0x78, 0xa1, 0x51, 0xe0,
++    0xc7, 0xbb, 0xd2, 0x8d, 0x68, 0xdf, 0x9f, 0x11, 0xa4, 0x17, 0xa2, 0xd4, 0x7c, 0xcc, 0xe5, 0xa4,
++    0x03, 0x98, 0x5e, 0xd4, 0x60, 0x20, 0xe9, 0x61, 0x23, 0x9c, 0x7a, 0xb3, 0x9e, 0x1f, 0xa2, 0x06,
++    0x47, 0x81, 0x6f, 0x28, 0x09, 0xbb, 0xb4, 0xd7, 0xa9, 0x8c, 0xc7, 0x3a, 0x1d, 0xb8, 0x84, 0x1f,
++    0x80, 0xf4, 0x10, 0x7c, 0xd6, 0x95, 0xd6, 0x24, 0x1d, 0x45, 0x6d, 0x28, 0x69, 0xc5, 0x68, 0x5f,
++    0xfe, 0x40, 0xb5, 0x4d, 0xc3, 0x29, 0x14, 0x7e, 0x69, 0xfb, 0xa9, 0x81, 0xe7, 0x2a, 0x99, 0xc6,
++    0x6d, 0x39, 0xf0, 0x92, 0x4a, 0x10, 0x00, 0x9e, 0x75, 0xc2, 0x91, 0xde, 0x59, 0xdd, 0xd2, 0x97,
++    0x1f, 0x55, 0x3b, 0xf3, 0x00, 0x6f, 0x14, 0xfc, 0xa0, 0x5f, 0xf0, 0x8d, 0x10, 0xcc, 0xb0, 0x13,
++    0x70, 0xc2, 0x01, 0x24, 0xce, 0x5b, 0xe1, 0xd7, 0xc9, 0xa8, 0xd2, 0xea, 0x9a, 0x09, 0xe3, 0xa5,
++    0x05, 0xde, 0xcf, 0x97, 0x08, 0xbe, 0xd8, 0xbf, 0xba, 0x46, 0x08, 0xe6, 0x58, 0xe5, 0xf6, 0x37,
++    0x00, 0x46, 0xbd, 0xb4, 0x2a, 0xe9, 0x8b, 0xbb, 0x93, 0xc1, 0xf4, 0x7b, 0x3b, 0xd2, 0x2b, 0xbb,
++    0xd2, 0x17, 0x76, 0xea, 0xb9, 0xf6, 0x97, 0xda, 0x05, 0xbe, 0x51, 0xb2, 0xea, 0x03, 0x00, 0x2d,
++    0x38, 0x06, 0x12, 0xa4, 0xac, 0xf6, 0xf2, 0xca, 0xad, 0x30, 0xfc, 0xea, 0xe6, 0x55, 0x15, 0x76,
++    0x45, 0xaa, 0xbf, 0xdd, 0x40, 0xda, 0x71, 0x38, 0xe9, 0x00, 0x52, 0x6e, 0x77, 0x53, 0xfd, 0xa3,
++    0xbe, 0xb5, 0x3d, 0x15, 0xae, 0x68, 0x17, 0x98, 0x10, 0x04, 0x60, 0x86, 0xdc, 0x17, 0xff, 0x2f,
++    0x99, 0x0b, 0x18, 0xbb, 0xf8, 0x90, 0xf4, 0x57, 0x0d, 0x3c, 0x17, 0x69, 0x66, 0x00, 0x7e, 0x22,
++    0x1a, 0xb5, 0xfd, 0x0f, 0x2f, 0x67, 0x3d, 0x2f, 0x49, 0x4f, 0xf8, 0xc5, 0xff, 0xd1, 0x84, 0x20,
++    0x80, 0xbc, 0x07, 0x1c, 0xfd, 0x66, 0x43, 0x0f, 0x86, 0x2b, 0x3c, 0x33, 0xef, 0x13, 0xa3, 0xe9,
++    0xe0, 0x5b, 0x64, 0x3c, 0x63, 0x37, 0x90, 0xfe, 0x99, 0x10, 0x04, 0x96, 0xda, 0xdb, 0x29, 0xf7,
++    0xf7, 0x5e, 0xbf, 0x14, 0x56, 0x86, 0x4d, 0xb4, 0x52, 0x5d, 0xe0, 0x38, 0x04, 0xff, 0x93, 0x55,
++    0x04, 0x01, 0xd4, 0x54, 0x01, 0xbe, 0xdd, 0xe0, 0xa3, 0x81, 0xe7, 0xba, 0x37, 0xe3, 0xe3, 0x56,
++    0x35, 0x78, 0x75, 0x8e, 0xe7, 0x7b, 0xfc, 0x97, 0x2b, 0x7d, 0xf2, 0x88, 0x73, 0x0f, 0x10, 0x80,
++    0x56, 0x53, 0xb3, 0x0b, 0xb2, 0x6a, 0xde, 0x10, 0x74, 0x9c, 0x68, 0x35, 0xd7, 0x39, 0x1e, 0x5a,
++    0x42, 0xf8, 0x01, 0x48, 0x1b, 0x01, 0x7e, 0xa6, 0xc1, 0x0a, 0x70, 0xa1, 0xce, 0x6c, 0xb0, 0xc0,
++    0x38, 0xf5, 0xc9, 0x86, 0xb4, 0x71, 0xc2, 0x2f, 0x00, 0xb0, 0xcc, 0xdc, 0x40, 0x7a, 0xe4, 0x9c,
++    0xf4, 0xcb, 0xd1, 0xb3, 0x40, 0xde, 0x3a, 0x94, 0xbe, 0x7a, 0xbf, 0x04, 0xe0, 0x22, 0x08, 0x3f,
++    0x00, 0x76, 0xf5, 0xf7, 0xeb, 0xe7, 0x9a, 0x0b, 0xbf, 0xf0, 0x1a, 0xe0, 0xa1, 0x34, 0xd1, 0x1a,
++    0x72, 0xb2, 0xc1, 0xb9, 0x07, 0x96, 0xdd, 0x75, 0x49, 0x2f, 0x47, 0x61, 0xf4, 0xe6, 0x71, 0x8b,
++    0x4b, 0xf2, 0x03, 0x40, 0xd3, 0xc6, 0xe6, 0xc2, 0xa7, 0x4e, 0x3b, 0x4f, 0xa5, 0xcb, 0xaf, 0x50,
++    0x0b, 0xfe, 0x50, 0x27, 0x81, 0xb4, 0xc1, 0xbc, 0x3e, 0x00, 0x25, 0xac, 0x69, 0xf2, 0x76, 0xb8,
++    0x9f, 0x52, 0xb3, 0x5d, 0xe0, 0x4a, 0xaf, 0x01, 0x96, 0x09, 0x41, 0xae, 0x01, 0x02, 0x88, 0xab,
++    0xbf, 0xd7, 0x4f, 0xc3, 0x62, 0xcb, 0x6d, 0x38, 0x00, 0xff, 0x1f, 0x78, 0xa9, 0x1f, 0x51, 0xbb,
++    0xb2, 0x84, 0xd1, 0x00, 0x00, 0x00, 0x00, 0x49, 0x45, 0x4e, 0x44, 0xae, 0x42, 0x60, 0x82,
++};
++
++static const NitroWideArtFile sWideArtBuiltIn[] = {
++    { "d894373b44ce1b3d_0_232.png", sWideArtUnovaHabitatPng, (unsigned)sizeof(sWideArtUnovaHabitatPng) },
++};
++
++/* (the program's: built-in offset-only wide art; a file of the same name in
++ * WIDE_ART_DIR overrides it at runtime) */
+ __attribute__((weak)) const NitroWideArtFile *NitroPort_WideArtBuiltIn(int *count)
+ {
+-    *count = 0;
+-    return NULL;
++    *count = (int)(sizeof(sWideArtBuiltIn) / sizeof(sWideArtBuiltIn[0]));
++    return sWideArtBuiltIn;
+ }
+ 
+ /* Whether the folder's file name is in its share/ as it is now (written
+@@ -196,7 +508,7 @@ int NitroPort_WideArtLoad(const char *dir)
+     DIR *d;
+     struct dirent *ent;
+     const NitroWideArtFile *files;
+-    int n = 0, i, k, files_n = 0, built = 0, local = 0, unshared = 0, used = 0, listed = 0;
++    int n = 0, i, k, files_n = 0, built = 0, romfsCount = 0, local = 0, unshared = 0, used = 0, listed = 0;
+     char line[256];
+ 
+     lock();
+@@ -216,12 +528,14 @@ int NitroPort_WideArtLoad(const char *dir)
+         p->bad = 0;
+         p->extentKnown = 0;
+         p->builtIn = (int16_t)k;
++        p->fromRomfs = 0;
+         p->shared = 1;
+         snprintf(p->name, sizeof(p->name), "%s", files[k].name);
+         n++;
+         built++;
+     }
+-    d = opendir(dir);
++#if defined(__3DS__) || defined(NITRO_PORT_TEST_ROMFS_WIDE)
++    d = opendir(ROMFS_WIDE_ART_DIR);
+     if (d != NULL) {
+         while ((ent = readdir(d)) != NULL && n < MAX_PICTURES) {
+             Picture *p;
+@@ -232,7 +546,6 @@ int NitroPort_WideArtLoad(const char *dir)
+                 !NitroPort_WideArtParseName(ent->d_name, &key, &h, &v, &f)) {
+                 continue;
+             }
+-            /* (the folder's in the place of a built-in one of its name) */
+             for (i = 0; i < n && !(sPictures[i].builtIn >= 0 && strcmp(sPictures[i].name, ent->d_name) == 0); i++) {
+             }
+             p = &sPictures[i];
+@@ -248,6 +561,45 @@ int NitroPort_WideArtLoad(const char *dir)
+             p->bad = 0;
+             p->extentKnown = 0;
+             p->builtIn = -1;
++            p->fromRomfs = 1;
++            p->shared = 1;
++            snprintf(p->name, sizeof(p->name), "%s", ent->d_name);
++            romfsCount++;
++        }
++        closedir(d);
++    }
++#endif
++    d = opendir(dir);
++    if (d != NULL) {
++        while ((ent = readdir(d)) != NULL && n < MAX_PICTURES) {
++            Picture *p;
++            uint64_t key;
++            int h, v, f;
++
++            if (strlen(ent->d_name) >= sizeof(p->name) ||
++                !NitroPort_WideArtParseName(ent->d_name, &key, &h, &v, &f)) {
++                continue;
++            }
++            /* (the SD folder overrides a built-in or romfs:/wide picture of the same name) */
++            for (i = 0; i < n && !((sPictures[i].builtIn >= 0 || sPictures[i].fromRomfs) &&
++                                   strcmp(sPictures[i].name, ent->d_name) == 0); i++) {
++            }
++            p = &sPictures[i];
++            if (i == n) {
++                n++;
++            } else if (p->builtIn >= 0) {
++                built--;
++            } else if (p->fromRomfs) {
++                romfsCount--;
++            }
++            p->key = key;
++            p->hofs = (int16_t)h;
++            p->vofs = (int16_t)v;
++            p->full = (uint8_t)f;
++            p->bad = 0;
++            p->extentKnown = 0;
++            p->builtIn = -1;
++            p->fromRomfs = 0;
+             snprintf(p->name, sizeof(p->name), "%s", ent->d_name);
+             p->shared = (uint8_t)shared_now(dir, ent->d_name);
+             unshared += !p->shared;
+@@ -259,6 +611,7 @@ int NitroPort_WideArtLoad(const char *dir)
+     qsort(sPictures, (size_t)n, sizeof(sPictures[0]), by_key);
+     sCount = n;
+     sUnshared = unshared;
++    __atomic_store_n(&sLocalCount, local + romfsCount, __ATOMIC_RELEASE);
+     for (i = 0; i < CACHE_SLOTS; i++) {
+         sSlots[i].key = 0;
+     }
+@@ -280,8 +633,8 @@ int NitroPort_WideArtLoad(const char *dir)
+     }
+     unlock();
+     if (n > 0) {
+-        NitroPort_Log("[wide art] %d hand-drawn pictures: %d built in, %d in %s (%d of those not shared yet)", n,
+-                      built, local, dir, unshared);
++        NitroPort_Log("[wide art] %d hand-drawn pictures: %d built in, %d in %s, %d in %s (%d of those not shared yet)",
++                      n, built, romfsCount, ROMFS_WIDE_ART_DIR, local, dir, unshared);
+     }
+     if (unshared > 0) {
+         NitroPort_Log("[wide art] not shared yet (the PC runner writes them into %s/share as their screens show, "
+@@ -331,6 +684,11 @@ int NitroPort_WideArtCount(void)
+     return __atomic_load_n(&sCount, __ATOMIC_RELAXED);
+ }
+ 
++int NitroPort_WideArtHasObj(void)
++{
++    return __atomic_load_n(&sLocalCount, __ATOMIC_ACQUIRE) > 0;
++}
++
+ uint32_t NitroPort_WideArtSerial(void)
+ {
+     return sSerial;
+@@ -457,7 +815,7 @@ static int read_picture(const Picture *pic, const char *dir, uint16_t *out)
+ 
+         return pic->builtIn < count && decode_picture(files[pic->builtIn].data, (long)files[pic->builtIn].size, out);
+     }
+-    snprintf(path, sizeof(path), "%s/%s", dir, pic->name);
++    snprintf(path, sizeof(path), "%s/%s", pic->fromRomfs ? ROMFS_WIDE_ART_DIR : dir, pic->name);
+     bytes = read_file(path, 8 * 1024 * 1024, &size);
+     if (bytes == NULL) {
+         return 0;
+@@ -581,6 +939,12 @@ static uint16_t *read_named(const char *dir, const char *name, int *w, int *h, i
+         snprintf(path, sizeof(path), "%s/%s.png", dir, name);
+         bytes = read_file(path, 1024 * 1024, &size);
+     }
++#if defined(__3DS__) || defined(NITRO_PORT_TEST_ROMFS_WIDE)
++    if (bytes == NULL) {
++        snprintf(path, sizeof(path), "%s/%s.png", ROMFS_WIDE_ART_DIR, name);
++        bytes = read_file(path, 1024 * 1024, &size);
++    }
++#endif
+     if (bytes != NULL) {
+         out = decode_named(bytes, size, w, h, dx, dy);
+         free(bytes);
+@@ -1180,11 +1544,14 @@ int NitroPort_WideArtCapture(const char *dir, char *made, size_t madeSize)
+         uint16_t c = (uint16_t)(under[i] | 0x8000);
+ 
+         if (split.has3d && (over[i] & 0x8000)) {
+-            int a = overAlpha[i] > 16 ? 16 : overAlpha[i], k;
++            int a = (int)NitroPort_OverCover(overAlpha[i]), k, scaled = NitroPort_OverScaled(overAlpha[i]);
+             uint16_t m = 0x8000;
+ 
+             for (k = 0; k < 15; k += 5) {
+-                m |= (uint16_t)(((((over[i] >> k) & 31) * a + ((c >> k) & 31) * (16 - a)) / 16) << k);
++                int v = scaled ? ((over[i] >> k) & 31) + ((c >> k) & 31) * (16 - a) / 16
++                               : ((((over[i] >> k) & 31) * a + ((c >> k) & 31) * (16 - a)) / 16);
++
++                m |= (uint16_t)((v > 31 ? 31 : v) << k);
+             }
+             c = m;
+         }

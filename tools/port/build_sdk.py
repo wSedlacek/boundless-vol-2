@@ -1,0 +1,176 @@
+#!/usr/bin/env python3
+"""Build the SDK/HAL, game core or native development app against the selected pokebw2 pin.
+
+App builds are development executables, not release CIAs. Compilation does not establish runtime correctness.
+Makefile `make`/`make game` prefer `--stage resident`; use `--stage app` (or `make classic`) for the older path.
+"""
+import argparse
+import hashlib
+import json
+import os
+from pathlib import Path
+import subprocess
+import time
+
+from bootstrap import ROOT
+from build_baseline import toolchain, VERSIONS, undefined_symbols
+from prepare_project import sync_prepared_tree, load_compat_manifest, PATCHES, PROJECT_FILES
+
+
+def resolve_build_games(game: str | None, compat: str | None) -> list[str]:
+    """Resolve target game list; --compat defaults to its manifest's game instead of 'both'."""
+    if game is not None:
+        return list(VERSIONS) if game == 'both' else [game]
+    if compat is not None:
+        spec = load_compat_manifest(compat)
+        compat_game = spec.get('game')
+        if compat_game in VERSIONS:
+            return [compat_game]
+    return list(VERSIONS)
+
+
+def default_jobs() -> int:
+    return max(1, os.cpu_count() or 8)
+
+
+def build(game, jobs=None, stage='resident', debug=False, compat=None, clean=False):
+    started = time.monotonic()
+    jobs = default_jobs() if jobs is None else jobs
+    lock = json.loads((ROOT / 'upstream.lock').read_text())
+    env, packages = toolchain(lock)
+    compat_spec = load_compat_manifest(compat) if compat else None
+    out_game_dir = f'{game}-{compat}' if compat else game
+    stage_dir = stage + '-debug' if debug else stage
+    output = ROOT / 'build/project' / out_game_dir / stage_dir
+    output.mkdir(parents=True, exist_ok=True)
+    workspace = ROOT / 'build/workspaces' / out_game_dir / stage_dir
+    report = {'schema': 1, 'game': game, 'game_version': VERSIONS[game],
+              'compat': compat,
+              'lock_sha256': hashlib.sha256((ROOT / 'upstream.lock').read_bytes()).hexdigest(),
+              'builder_sha256': hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
+              'source_commit': lock['sources']['pokebw2']['commit'],
+              'port_commit': lock['sources']['ezequiel']['commit'],
+              'toolchain_packages': packages,
+              'scope': ('native development application; not a release CIA' if stage in ('app', 'resident')
+                        else f'pinned {stage} libraries; not a game executable'),
+              'build': 'running', 'debug': debug, 'clean': clean,
+              'runtime_tested': False, 'physical_hardware_tested': False,
+              'patch_sha256': {p: hashlib.sha256((ROOT / p).read_bytes()).hexdigest() for p in PATCHES},
+              'project_files_sha256': {p: hashlib.sha256((ROOT / p).read_bytes()).hexdigest() for p in PROJECT_FILES}}
+    if compat_spec is not None:
+        report['compat_version'] = compat_spec.get('version')
+        report['compat_manifest_sha256'] = hashlib.sha256((ROOT / compat_spec['manifest_path']).read_bytes()).hexdigest()
+        report['compat_patch_sha256'] = {p: hashlib.sha256((ROOT / p).read_bytes()).hexdigest() for p in compat_spec['patches']}
+        report['compat_files_sha256'] = {p: hashlib.sha256((ROOT / p).read_bytes()).hexdigest() for p in compat_spec['files']}
+    report_path = output / 'report.json'
+    report_path.write_text(json.dumps(report, indent=2) + '\n')
+
+    sync_t0 = time.monotonic()
+    sync_info = sync_prepared_tree(workspace, compat=compat, clean=clean)
+    sync_sec = round(time.monotonic() - sync_t0, 2)
+    source = workspace
+    print(
+        f'{game}: synced {stage_dir} ({sync_info["mode"]}, {sync_info["changed_files"]} file(s), {sync_sec}s); '
+        f'compiling; log: {output / "build.log"}',
+        flush=True,
+    )
+    with (output / 'build.log').open('w') as log:
+        common = ['TARGET=3ds', f'GAME_VERSION={VERSIONS[game]}', f'-j{jobs}']
+        if debug:
+            common.append('PORT_DEBUG=1')
+        commands = [['make', '-C', str(source / 'port'), 'gen', *common]]
+        commands += [['make', '-C', str(source / 'port' / name), *common]
+                     for name in ('nitro', 'nnsys', 'twl', 'libs')]
+        if stage in ('core', 'app', 'resident'):
+            commands.append(['make', '-C', str(source / 'port/game'), *common])
+        if stage == 'app':
+            commands.append(['make', '-C', str(source / 'port/game'), 'program', *common])
+        if stage == 'resident':
+            commands.append(['make', '-C', str(source / 'port/game'), 'resident-program', *common])
+        code = 0
+        for command in commands:
+            code = subprocess.run(command, env=env, stdout=log, stderr=subprocess.STDOUT).returncode
+            if code:
+                break
+    report.update(
+        build='pass' if code == 0 else 'fail',
+        exit_code=code,
+        sync_mode=sync_info['mode'],
+        changed_files=sync_info['changed_files'],
+        sync_seconds=sync_sec,
+        elapsed_seconds=round(time.monotonic() - started, 2),
+    )
+    report['warning_lines'] = sum('warning:' in l for l in (output / 'build.log').read_text(errors='replace').splitlines())
+    report['archives'] = {}
+    if code == 0:
+        for archive in (source / 'port/build/3ds').rglob('*.a'):
+            relative = archive.relative_to(source / 'port/build/3ds')
+            target = output / relative
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_bytes(archive.read_bytes())
+            report['archives'][str(relative)] = hashlib.sha256(target.read_bytes()).hexdigest()
+        if stage in ('app', 'resident'):
+            program = 'Black-And-White-2-3DS' + ('-resident' if stage == 'resident' else '')
+            for suffix in ('3dsx', 'elf', 'smdh'):
+                binary = source / f'port/build/3ds/game/{program}.{suffix}'
+                if suffix == 'smdh':
+                    binary = source / 'port/build/3ds/game/Black-And-White-2-3DS.smdh'
+                target = output / f'{game}-{stage if stage == "resident" else "dev"}.{suffix}'
+                target.write_bytes(binary.read_bytes())
+                report[suffix + '_sha256'] = hashlib.sha256(target.read_bytes()).hexdigest()
+            nm = Path(env['DEVKITARM']) / 'bin/arm-none-eabi-nm'
+            required, weak = undefined_symbols(subprocess.check_output(
+                [str(nm), '--undefined-only', str(output / f'{game}-{stage if stage == "resident" else "dev"}.elf')],
+                text=True))
+            report['undefined_symbols'] = required
+            report['undefined_weak_symbols'] = weak
+            definitions = subprocess.check_output(
+                [str(nm), '--defined-only', str(output / f'{game}-{stage if stage == "resident" else "dev"}.elf')],
+                text=True)
+            symbol_types = {fields[2]: fields[1] for line in definitions.splitlines()
+                            if len(fields := line.split()) == 3}
+            # Optional caches must use real platform budgets, not the SDK's
+            # weak unlimited-room fallback. An executable can link cleanly
+            # while retaining that fallback and then exhaust its gameplay heap.
+            report['platform_overrides'] = {
+                name: symbol_types.get(name, 'missing') for name in ('NitroPort_HeapFree',)
+            }
+            if required or any(kind != 'T' for kind in report['platform_overrides'].values()):
+                code = 1
+                report.update(build='fail', exit_code=code)
+    report_path.write_text(json.dumps(report, indent=2) + '\n')
+    print(f'{game}: {stage} {report["build"]} in {report["elapsed_seconds"]}s; {report_path}', flush=True)
+    return code == 0
+
+
+if __name__ == '__main__':
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        '--game',
+        choices=[*VERSIONS, 'both'],
+        default=None,
+        help="game version to build (default: compat manifest's game with --compat, else both)",
+    )
+    parser.add_argument(
+        '--jobs',
+        type=int,
+        default=default_jobs(),
+        help='parallel make jobs (default: CPU count)',
+    )
+    parser.add_argument(
+        '--stage',
+        choices=['sdk', 'core', 'app', 'resident'],
+        default='resident',
+        help='build stage (default: resident)',
+    )
+    parser.add_argument('--debug', action='store_true', help='build the resident replay app in a separate directory')
+    parser.add_argument('--compat', default=None, help='isolated compatibility package under compat/<name>/')
+    parser.add_argument('--clean', action='store_true', help='wipe persistent build workspace before compiling')
+    args = parser.parse_args()
+    if args.jobs < 1:
+        parser.error('--jobs must be positive')
+    if args.debug and args.stage != 'resident':
+        parser.error('--debug requires --stage resident')
+    games = resolve_build_games(args.game, args.compat)
+    results = [build(game, args.jobs, args.stage, args.debug, compat=args.compat, clean=args.clean) for game in games]
+    raise SystemExit(0 if all(results) else 1)

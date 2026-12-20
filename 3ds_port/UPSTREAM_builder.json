@@ -1,0 +1,33 @@
+{
+  "commit": "1e285ca10a81d74bcd520bf4caa7ab6b0eb7c3c7",
+  "excluded": {},
+  "files": [
+    {
+      "blob": "51d090ab402700fa3f52bba2d9702ce15e5ae9e0",
+      "bytes": 5518,
+      "destination": "builder/extract_rom.py",
+      "mode": "100644",
+      "sha256": "5806b5a036d4bf23cdcac9dddf349f7dd69871a4f9cef8aa88afef5305074179",
+      "source": "port/builder/extract_rom.py"
+    },
+    {
+      "blob": "a4b876ca67bc17ecb7360bc0e6637e5da129ba12",
+      "bytes": 13116,
+      "destination": "builder/pack.py",
+      "mode": "100644",
+      "sha256": "07d40faf96502d472ac4cc237e39a9286cca7c56110591871d13a0c714d045ec",
+      "source": "port/builder/pack.py"
+    },
+    {
+      "blob": "1735802c7f40fa0789881b31c41335f8871d4631",
+      "bytes": 1417,
+      "destination": "builder/verify_rom.py",
+      "mode": "100644",
+      "sha256": "ff7de6041163c34e1287b9334b21119f572b634ef026bc004a6d0b7d4e8ca95b",
+      "source": "port/builder/verify_rom.py"
+    }
+  ],
+  "license": "GPL-3.0; preserve embedded third-party notices",
+  "repository": "https://github.com/EzequielLuppino/Black-And-White-2-3DS.git",
+  "schema": 1
+}

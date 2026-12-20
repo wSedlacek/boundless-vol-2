@@ -1,0 +1,728 @@
+diff --git a/include/app/pokemon_status/pokemon_status_local.h b/include/app/pokemon_status/pokemon_status_local.h
+index 7a5e042..05d0046 100644
+--- a/include/app/pokemon_status/pokemon_status_local.h
++++ b/include/app/pokemon_status/pokemon_status_local.h
+@@ -268,4 +268,16 @@ enum {
+ u32 Ribbon_GetData(u32 ribbon, u32 field);
+ u32 Ribbon_GetDescription(u32 ribbon);
+ 
++
++#if defined(SDK_PORT_3DS)
++enum {
++    PSTATUS_WIDE_INFO = 0,
++    PSTATUS_WIDE_STATS,
++    PSTATUS_WIDE_MOVE,
++    PSTATUS_WIDE_RIBBON_LIST,
++    PSTATUS_WIDE_RIBBON_DETAIL,
++};
++void PokemonStatus_SetWideMode(int mode);
++#endif
++
+ #endif // POKEBW2_APP_POKEMON_STATUS_POKEMON_STATUS_LOCAL_H
+diff --git a/src/app/bag/bag_item_menu_display.c b/src/app/bag/bag_item_menu_display.c
+index dde8c5d..00af2c3 100644
+--- a/src/app/bag/bag_item_menu_display.c
++++ b/src/app/bag/bag_item_menu_display.c
+@@ -41,6 +41,41 @@
+ #include "system/ui/ui_text_speed.h"
+ #include "system/ui/ui_word_set.h"
+ #include "text/system/bag_menu.h"
++#if defined(SDK_PORT_3DS)
++#include "port_wide_layout.h"
++
++/* Bag across the remaster's 320-pixel screens (SUB_MAIN: main=lower,
++ * sub=upper). Same edge rule as the party list: left margin filled from
++ * column 0, panels and sprites moved +32 to the right edge.
++ * Lower (main): bag picture BG0, list chrome BG1-3, pocket/list OBJs.
++ * Upper (sub): detail frame BG0/1 (GFL 4/5), text BG2 (GFL 6), type OBJs. */
++static const short sBagWideLower[][8] = {
++    WIDE_FILL(WIDE_BG(0) | WIDE_BG(1) | WIDE_BG(2) | WIDE_BG(3), 0, 192, -32, 0, 0),
++    WIDE_FILL(WIDE_BG(0) | WIDE_BG(1) | WIDE_BG(2) | WIDE_BG(3), 0, 192, 256, 288, 0),
++    WIDE_MOVE(WIDE_BG(0) | WIDE_BG(1) | WIDE_BG(2) | WIDE_BG(3), 0, 192, 0, 256, 0),
++    WIDE_OBJS(0, 192, -128, 384, 0),
++};
++static const short sBagWideUpper[][8] = {
++    /* Original backplate is exactly 32px periodic, including all palettes. */
++    WIDE_SHOW(WIDE_BG(0), 0, 256, 0, 256, 0),
++    /* Outer frame docks at the edges; preserve the centered item socket. */
++    WIDE_MOVE(WIDE_BG(1), 0, 256, 0, 24, -32),
++    WIDE_MOVE(WIDE_BG(1), 0, 256, 24, 232, 0),
++    WIDE_MOVE(WIDE_BG(1), 0, 256, 232, 256, 32),
++    WIDE_COPY(WIDE_BG(1), 0, 256, 24, 56, -32),
++    WIDE_COPY(WIDE_BG(1), 0, 256, 200, 232, 32),
++    /* Item name/count stay with the centered icon. Description docks left. */
++    WIDE_MOVE(WIDE_BG(2), 0, 96, 0, 256, 0),
++    WIDE_MOVE(WIDE_BG(2), 96, 152, 0, 256, -32),
++    /* TM type/category, power/accuracy, and PP retain their own groups. */
++    WIDE_MOVE(WIDE_BG(2), 152, 256, 0, 104, -32),
++    WIDE_MOVE(WIDE_BG(2), 152, 256, 104, 208, 0),
++    WIDE_MOVE(WIDE_BG(2), 152, 256, 208, 256, 32),
++    WIDE_OBJS(152, 192, -128, 104, -32),
++    WIDE_OBJS(152, 192, 208, 384, 32),
++    WIDE_OBJS(0, 192, -128, 384, 0),
++};
++#endif
+ 
+ // The bag's screens: BGs, windows, OBJ, the drawing of the item list and of the item under the cursor, and the menus'
+ // windows. The ROM doesn't name this file; it is named after itemmenu.c for what it holds
+@@ -444,6 +479,10 @@ void ItemMenuDisplay_Init(ItemMenuWork *work) {
+     CellActor_SetVisible(work->sortButton, TRUE);
+     CellActor_SetDrawAnim(work->sortButton, FALSE);
+     ItemMenuDisplay_UpdateSortButton(work);
++#if defined(SDK_PORT_3DS)
++    WIDE_LAYOUT(WIDE_ENGINE_MAIN, sBagWideLower);
++    WIDE_LAYOUT(WIDE_ENGINE_SUB, sBagWideUpper);
++#endif
+ }
+ 
+ void ItemMenuDisplay_FreeBGChars(ItemMenuWork *work) {
+@@ -546,6 +585,17 @@ void ItemMenuDisplay_DrawItemInfo(ItemMenuWork *work) {
+         BmpWindow_FlushChar(work->pocketLabelWindow.window);
+     }
+     setItemDescriptionTextToStringBuffer(work->stringBuffer, slot->item, work->heapId);
++#if defined(SDK_PORT_3DS)
++    {
++        GFLBitmap *wide = BmpWindow_StartWideSurface(work->descWindow.window, 16, 288, 56, 0);
++        if (wide != NULL) {
++            StringBuf *wrapped = PrintSystem_WrapWideText(work->stringBuffer, work->font, 286, work->heapId);
++            PrintQueue_PrintColor(work->printQueue, wide, 0, 4, wrapped, work->font, ITEM_MENU_TEXT_COLOR);
++            GFL_StringBufFree(wrapped);
++            BmpWindow_DirtyWideSurface(work->descWindow.window);
++        }
++    }
++#endif
+     ItemMenuDisplay_Print(work, &work->descWindow, work->stringBuffer, 0, 4, ITEM_MENU_TEXT_COLOR);
+     ItemMenuDisplay_TransferScreen(&work->pocketLabelWindow);
+     ItemMenuDisplay_TransferScreen(&work->itemNameWindow);
+@@ -558,6 +608,9 @@ void ItemMenuDisplay_DrawItemInfo(ItemMenuWork *work) {
+ void ItemMenuDisplay_HideItemInfo(ItemMenuWork *work) {
+     u32 i;
+ 
++#if defined(SDK_PORT_3DS)
++    BmpWindow_ClearWideSurface(work->descWindow.window);
++#endif
+     ItemMenuDisplay_ShowTMIcons(work, FALSE);
+     BmpWindow_ClearScreen(work->tmInfoWindow.window);
+     for (i = 0; i < NELEMS(work->categoryIcons); i++) {
+@@ -571,6 +624,10 @@ void ItemMenuDisplay_HideItemInfo(ItemMenuWork *work) {
+ void ItemMenuDisplay_Exit(ItemMenuWork *work) {
+     s32 i;
+ 
++#if defined(SDK_PORT_3DS)
++    WIDE_LAYOUT_NONE(WIDE_ENGINE_MAIN);
++    WIDE_LAYOUT_NONE(WIDE_ENGINE_SUB);
++#endif
+     BmpWindow_Free(work->pocketLabelWindow.window);
+     BmpWindow_Free(work->itemNameWindow.window);
+     BmpWindow_Free(work->descWindow.window);
+diff --git a/src/app/box/box_main.c b/src/app/box/box_main.c
+index 20e2311..5a8c659 100644
+--- a/src/app/box/box_main.c
++++ b/src/app/box/box_main.c
+@@ -38,6 +38,70 @@
+ #include "pml/pml_item.h"
+ #include "pml/pml_pokemon_party.h"
+ #include "pml/pml_pokemon_personal.h"
++#if defined(SDK_PORT_3DS)
++#include "port_wide_layout.h"
++
++/* PC boxes across remaster screens: left margin filled from column 0,
++ * panels and sprites moved +32. Same edge rule as party/bag. Wallpaper
++ * slide and jump panels can refine this later. */
++static const short sBoxWideMain[][8] = {
++    WIDE_FILL(WIDE_BG(0) | WIDE_BG(1) | WIDE_BG(2) | WIDE_BG(3), 0, 192, -32, 0, 0),
++    WIDE_FILL(WIDE_BG(0) | WIDE_BG(1) | WIDE_BG(2) | WIDE_BG(3), 0, 192, 256, 288, 0),
++    WIDE_MOVE(WIDE_BG(0) | WIDE_BG(1) | WIDE_BG(2) | WIDE_BG(3), 0, 192, 0, 256, 0),
++    WIDE_OBJS(0, 192, -128, 384, 0),
++};
++static const short sBoxWideSub[][8] = {
++    /* Upper info: complete title, left data column, right moves card. */
++    WIDE_MOVE(WIDE_BG(0), 0, 24, 0, 256, -32),
++    WIDE_MOVE(WIDE_BG(0), 24, 256, 0, 144, -32),
++    WIDE_MOVE(WIDE_BG(0), 24, 256, 144, 256, 32),
++    /* The 152px cyan title is wider than the 144px body column. */
++    WIDE_MOVE(WIDE_BG(1), 0, 32, 0, 160, -32),
++    WIDE_MOVE(WIDE_BG(1), 0, 32, 160, 256, 32),
++    WIDE_MOVE(WIDE_BG(1), 32, 96, 0, 152, -32),
++    WIDE_MOVE(WIDE_BG(1), 32, 96, 152, 256, 32),
++    WIDE_MOVE(WIDE_BG(1), 96, 256, 0, 144, -32),
++    WIDE_MOVE(WIDE_BG(1), 96, 256, 144, 256, 32),
++    /* These are verified 6px grid strips between the complete cards.
++     * Repeat actual tiles, never a text/card/marking or a single column. */
++    WIDE_COPY(WIDE_BG(1), 0, 32, 160, 166, -32),
++    WIDE_COPY(WIDE_BG(1), 0, 32, 160, 166, -26),
++    WIDE_COPY(WIDE_BG(1), 0, 32, 160, 166, -20),
++    WIDE_COPY(WIDE_BG(1), 0, 32, 160, 166, -14),
++    WIDE_COPY(WIDE_BG(1), 0, 32, 160, 166, -8),
++    WIDE_COPY(WIDE_BG(1), 0, 32, 160, 166, -2),
++    WIDE_COPY(WIDE_BG(1), 0, 32, 160, 166, 4),
++    WIDE_COPY(WIDE_BG(1), 0, 32, 160, 166, 10),
++    WIDE_COPY(WIDE_BG(1), 0, 32, 160, 166, 16),
++    WIDE_COPY(WIDE_BG(1), 0, 32, 160, 166, 22),
++    WIDE_COPY(WIDE_BG(1), 0, 32, 160, 164, 28),
++    WIDE_COPY(WIDE_BG(1), 32, 96, 152, 158, -32),
++    WIDE_COPY(WIDE_BG(1), 32, 96, 152, 158, -26),
++    WIDE_COPY(WIDE_BG(1), 32, 96, 152, 158, -20),
++    WIDE_COPY(WIDE_BG(1), 32, 96, 152, 158, -14),
++    WIDE_COPY(WIDE_BG(1), 32, 96, 152, 158, -8),
++    WIDE_COPY(WIDE_BG(1), 32, 96, 152, 158, -2),
++    WIDE_COPY(WIDE_BG(1), 32, 96, 152, 158, 4),
++    WIDE_COPY(WIDE_BG(1), 32, 96, 152, 158, 10),
++    WIDE_COPY(WIDE_BG(1), 32, 96, 152, 158, 16),
++    WIDE_COPY(WIDE_BG(1), 32, 96, 152, 158, 22),
++    WIDE_COPY(WIDE_BG(1), 32, 96, 152, 156, 28),
++    WIDE_COPY(WIDE_BG(1), 96, 256, 138, 144, -26),
++    WIDE_COPY(WIDE_BG(1), 96, 256, 138, 144, -20),
++    WIDE_COPY(WIDE_BG(1), 96, 256, 138, 144, -14),
++    WIDE_COPY(WIDE_BG(1), 96, 256, 138, 144, -8),
++    WIDE_COPY(WIDE_BG(1), 96, 256, 138, 144, -2),
++    WIDE_COPY(WIDE_BG(1), 96, 256, 138, 144, 4),
++    WIDE_COPY(WIDE_BG(1), 96, 256, 138, 144, 10),
++    WIDE_COPY(WIDE_BG(1), 96, 256, 138, 144, 16),
++    WIDE_COPY(WIDE_BG(1), 96, 256, 138, 144, 22),
++    WIDE_COPY(WIDE_BG(1), 96, 256, 138, 144, 28),
++    WIDE_COPY(WIDE_BG(1), 96, 256, 138, 142, 34),
++    WIDE_MOVE(WIDE_BG(2) | WIDE_BG(3), 0, 256, 0, 256, 0),
++    WIDE_OBJS(0, 256, -128, 144, -32),
++    WIDE_OBJS(0, 256, 144, 384, 32),
++};
++#endif
+ #include "system/game/game_data.h"
+ #include "system/save_data/save_data_box.h"
+ #include "system/save_data/save_data_dream_world.h"
+@@ -508,9 +572,17 @@ void Box2Main_InitBg(Box2SystemWork *syswk) {
+ 
+     GFL_BGSystemSetBGEnabledA(GX_PLANEMASK_BG0 | GX_PLANEMASK_BG1 | GX_PLANEMASK_BG2 | GX_PLANEMASK_BG3, TRUE);
+     GFL_BGSystemSetBGEnabledB(GX_PLANEMASK_BG0 | GX_PLANEMASK_BG1 | GX_PLANEMASK_BG2, TRUE);
++#if defined(SDK_PORT_3DS)
++    WIDE_LAYOUT(WIDE_ENGINE_MAIN, sBoxWideMain);
++    WIDE_LAYOUT(WIDE_ENGINE_SUB, sBoxWideSub);
++#endif
+ }
+ 
+ void Box2Main_ExitBg(Box2SystemWork *syswk) {
++#if defined(SDK_PORT_3DS)
++    WIDE_LAYOUT_NONE(WIDE_ENGINE_MAIN);
++    WIDE_LAYOUT_NONE(WIDE_ENGINE_SUB);
++#endif
+     GFL_BGSystemSetBGEnabledA(GX_PLANEMASK_BG0 | GX_PLANEMASK_BG1 | GX_PLANEMASK_BG2 | GX_PLANEMASK_BG3, FALSE);
+     GFL_BGSystemSetBGEnabledB(GX_PLANEMASK_BG0 | GX_PLANEMASK_BG1 | GX_PLANEMASK_BG2, FALSE);
+     GFL_BGSystemReleaseBG(6);
+diff --git a/src/app/move_tutor/move_tutor_main.c b/src/app/move_tutor/move_tutor_main.c
+index 735e769..17a28e8 100644
+--- a/src/app/move_tutor/move_tutor_main.c
++++ b/src/app/move_tutor/move_tutor_main.c
+@@ -41,6 +41,27 @@
+ #include "system/ui/ui_gf_font.h"
+ #include "system/ui/ui_print_system.h"
+ #include "system/ui/ui_text_speed.h"
++#if defined(SDK_PORT_3DS)
++#include "port_wide_layout.h"
++
++/* Move Tutor puts Main on the upper screen (DisplayLayout 1). BG3 has plain
++ * horizontal header/footer bars (y=0..24, 168..256), four angled move slots on
++ * the left (x<155), a white Pokemon info card on the right (x>=157), and a
++ * uniform horizontal-lined slate gutter at x=151..156. BG2 windows and Main
++ * OBJs (type icons at x=38, Pokemon front sprite at x=204) follow their side. */
++static const short sMoveTutorWideMain[][8] = {
++    WIDE_SHOW(WIDE_BG(3), 0, 24, 0, 256, 0),
++    WIDE_MOVE(WIDE_BG(3), 24, 168, 0, 155, -32),
++    WIDE_MOVE(WIDE_BG(3), 24, 168, 155, 256, 32),
++    WIDE_FILL(WIDE_BG(3), 24, 168, 123, 187, 155),
++    WIDE_SHOW(WIDE_BG(3), 168, 256, 0, 256, 0),
++    WIDE_MOVE(WIDE_BG(2), 0, 24, 0, 256, -32),
++    WIDE_MOVE(WIDE_BG(2), 24, 256, 0, 155, -32),
++    WIDE_MOVE(WIDE_BG(2), 24, 256, 155, 256, 32),
++    WIDE_OBJS(0, 192, -128, 155, -32),
++    WIDE_OBJS(0, 192, 155, 384, 32),
++};
++#endif
+ #include "system/ui/ui_wipe.h"
+ #include "system/ui/ui_word_set.h"
+ #include "text/system/move_learning.h"
+@@ -597,6 +618,9 @@ static void MoveTutor_InitScreen(MoveTutorWork *data) {
+     MoveTutor_InitArrows(data);
+     GFL_WipeSet(WIPE_MODE_BOTH, WIPE_TYPE_FADE_IN, WIPE_TYPE_FADE_IN, WIPE_COLOR_BLACK, 6, 1, HEAPID_MOVE_TUTOR);
+     GFL_BGSystemSetDisplayLayout(1);
++#if defined(SDK_PORT_3DS)
++    WIDE_LAYOUT(WIDE_ENGINE_MAIN, sMoveTutorWideMain);
++#endif
+     data->vblankTcb = GFL_VBlankTCBAdd(MoveTutor_VBlank, data, 16);
+     GFL_ArcToolFree(arc);
+     MoveTutor_InitMenu(data);
+@@ -765,6 +789,9 @@ static void MoveTutor_FreeBG(void) {
+     GFL_BGSystemReleaseBG(3);
+     GFL_BGSystemReleaseBG(2);
+     GX_SetDispSelect(GX_DISP_SELECT_MAIN_SUB);
++#if defined(SDK_PORT_3DS)
++    WIDE_LAYOUT_NONE(WIDE_ENGINE_MAIN);
++#endif
+     GFL_BGSystemFree();
+ }
+ 
+diff --git a/src/app/party_list/party_list_system.c b/src/app/party_list/party_list_system.c
+index b188310..39c9976 100644
+--- a/src/app/party_list/party_list_system.c
++++ b/src/app/party_list/party_list_system.c
+@@ -48,6 +48,26 @@
+ #include "system/ui/ui_wipe.h"
+ #include "system/ui/ui_word_set.h"
+ #include "system/zone/zone_data.h"
++#if defined(SDK_PORT_3DS)
++#include "port_wide_layout.h"
++
++/* Party across the remaster's wider screens (SUB_MAIN: main=lower interactive
++ * party plates, sub=upper blue grid on GFL BG7 = Sub BG3). Sub BG3 is an exact
++ * 32px-periodic grid, so WIDE_SHOW tiles it seamlessly across the full 320px/400px
++ * upper screen instead of exposing the green pal0[0] backdrop in side margins. */
++static const short sPartyListWideLayout[][8] = {
++    WIDE_FILL(WIDE_BG(3), 0, 192, -32, 0, 0),
++    WIDE_FILL(WIDE_BG(3), 0, 192, 256, 288, 0),
++    WIDE_MOVE(WIDE_BG(3), 0, 192, 0, 256, 0),
++    WIDE_MOVE(WIDE_BG(1) | WIDE_BG(2), 0, 192, 0, 256, 0),
++    WIDE_OBJS(0, 192, -128, 384, 0),
++};
++static const short sPartyListWideSub[][8] = {
++    WIDE_SHOW(WIDE_BG(3), 0, 256, 0, 256, 0),
++    WIDE_MOVE(WIDE_BG(0) | WIDE_BG(1) | WIDE_BG(2), 0, 256, 0, 256, 0),
++    WIDE_OBJS(0, 192, -128, 384, 0),
++};
++#endif
+ #include "text/system/party_list.h"
+ #include "wifi/net/net_sync.h"
+ 
+@@ -230,12 +250,20 @@ BOOL PokemonList_Init(PokemonListWork *work) {
+     GFL_BGSystemQueueScriptLoad(2);
+     GFL_BGSystemQueueScriptLoad(7);
+     GFL_NetSetIconScreen(TRUE, work->heapId);
++#if defined(SDK_PORT_3DS)
++    WIDE_LAYOUT(WIDE_ENGINE_MAIN, sPartyListWideLayout);
++    WIDE_LAYOUT(WIDE_ENGINE_SUB, sPartyListWideSub);
++#endif
+     return TRUE;
+ }
+ 
+ BOOL PokemonList_Exit(PokemonListWork *work) {
+     u8 i;
+ 
++#if defined(SDK_PORT_3DS)
++    WIDE_LAYOUT_NONE(WIDE_ENGINE_MAIN);
++    WIDE_LAYOUT_NONE(WIDE_ENGINE_SUB);
++#endif
+     GFL_TCBRemove(work->vblankTask);
+     if (PokemonList_IsBattle(work) == TRUE) {
+         PokemonListMenu_FreeButton(work->buttons[0]);
+diff --git a/src/app/pokemon_select/pokemon_select_graphic.c b/src/app/pokemon_select/pokemon_select_graphic.c
+index d363013..8e851ce 100644
+--- a/src/app/pokemon_select/pokemon_select_graphic.c
++++ b/src/app/pokemon_select/pokemon_select_graphic.c
+@@ -13,6 +13,29 @@
+ #include "nitro/fx.h"
+ #include "nitro/gx.h"
+ #include "system/ui/ui_gf_font.h"
++#if defined(SDK_PORT_3DS)
++#include "port_wide_layout.h"
++
++/* Starter choice runs with Sub on the upper screen (smooth cyclorama podium on
++ * BG0/1 = GFL 4/5, full-width dark text band on BG2 = GFL 6 rows 17..22, centered
++ * text on BG3 = GFL 7) and Main on the lower screen (3D gift box on BG0, dark
++ * text band on BG1, centered text on BG2). Lay out both engines cleanly. */
++static const short sPokemonSelectWideMain[][8] = {
++    WIDE_SHOW(WIDE_BG(1), 0, 256, 0, 256, 0),
++    WIDE_MOVE(WIDE_BG(2), 0, 256, 0, 256, 0),
++    WIDE_OBJS(0, 192, -128, 384, 0),
++    WIDE_SHIFT3D(0),
++};
++static const short sPokemonSelectWideSub[][8] = {
++    WIDE_FILL(WIDE_BG(0), 0, 192, -32, 0, 0),
++    WIDE_FILL(WIDE_BG(0), 0, 192, 256, 288, 255),
++    WIDE_MOVE(WIDE_BG(0), 0, 192, 0, 256, 0),
++    WIDE_MOVE(WIDE_BG(1), 0, 192, 0, 256, 0),
++    WIDE_SHOW(WIDE_BG(2), 0, 256, 0, 256, 0),
++    WIDE_MOVE(WIDE_BG(3), 0, 256, 0, 256, 0),
++    WIDE_OBJS(0, 192, -128, 384, 0),
++};
++#endif
+ 
+ // The BGs, cell actors and 3D system of the starter Pokémon choice, named after the ROM's "psel_graphic.c"
+ 
+@@ -152,6 +175,10 @@ PokemonSelectGraphic *PokemonSelectGraphic_Create(u32 layout, HeapID heapId) {
+     GFL_BGSystemDisableAllB();
+     GFL_TextRndInitColorIndexLUT();
+     PokemonSelectBG_Init(&graphic->bg, heapId);
++#if defined(SDK_PORT_3DS)
++    WIDE_LAYOUT(WIDE_ENGINE_MAIN, sPokemonSelectWideMain);
++    WIDE_LAYOUT(WIDE_ENGINE_SUB, sPokemonSelectWideSub);
++#endif
+     PokemonSelectCellActor_Init(&graphic->cellActor, &sPokemonSelectVRAMConfig, heapId);
+     PokemonSelectG3dSystem_Init(&graphic->g3d, heapId);
+     graphic->vblankTask = GFL_VBlankTCBAdd(PokemonSelectGraphic_VBlank, graphic, 0);
+@@ -162,6 +189,10 @@ void PokemonSelectGraphic_Free(PokemonSelectGraphic *graphic) {
+     GFL_TCBRemove(graphic->vblankTask);
+     PokemonSelectG3dSystem_Free(&graphic->g3d);
+     PokemonSelectCellActor_Free(&graphic->cellActor);
++#if defined(SDK_PORT_3DS)
++    WIDE_LAYOUT_NONE(WIDE_ENGINE_MAIN);
++    WIDE_LAYOUT_NONE(WIDE_ENGINE_SUB);
++#endif
+     PokemonSelectBG_Free(&graphic->bg);
+     GFL_TextRndResetColorIndexLUT();
+     G2_BlendNone();
+diff --git a/src/app/pokemon_status/pokemon_status_info.c b/src/app/pokemon_status/pokemon_status_info.c
+index 38980b7..2a77bc2 100644
+--- a/src/app/pokemon_status/pokemon_status_info.c
++++ b/src/app/pokemon_status/pokemon_status_info.c
+@@ -129,6 +129,9 @@ void PokemonStatusInfo_Load(PokemonStatusWork *work, PokemonStatusInfoWork *info
+ }
+ 
+ void PokemonStatusInfo_Draw(PokemonStatusWork *work, PokemonStatusInfoWork *info) {
++#if defined(SDK_PORT_3DS)
++    PokemonStatus_SetWideMode(PSTATUS_WIDE_INFO);
++#endif
+     BoxPkm *pkm = PokemonStatus_GetBoxPkm(work);
+     u8 i;
+     BmpWindow *window;
+diff --git a/src/app/pokemon_status/pokemon_status_ribbon.c b/src/app/pokemon_status/pokemon_status_ribbon.c
+index b39683b..401999d 100644
+--- a/src/app/pokemon_status/pokemon_status_ribbon.c
++++ b/src/app/pokemon_status/pokemon_status_ribbon.c
+@@ -461,6 +461,9 @@ void PokemonStatusRibbon_Load(PokemonStatusWork *work, PokemonStatusRibbonWork *
+ }
+ 
+ void PokemonStatusRibbon_Draw(PokemonStatusWork *work, PokemonStatusRibbonWork *ribbon) {
++#if defined(SDK_PORT_3DS)
++    PokemonStatus_SetWideMode(PSTATUS_WIDE_RIBBON_LIST);
++#endif
+     u8 i;
+     u16 entry;
+ 
+@@ -698,6 +701,9 @@ static void PokemonStatusRibbon_ShowDetail(PokemonStatusWork *work, PokemonStatu
+                                     work->clResources[PSTA_RESOURCE_CELL(11)], &setup, 1, work->heapId);
+     CellActor_SetPalette(ribbon->icon, (u8)Ribbon_GetData(id, RIBBON_DATA_PALETTE), 1);
+     CellActor_SetVisible(ribbon->icon, TRUE);
++#if defined(SDK_PORT_3DS)
++    PokemonStatus_SetWideMode(PSTATUS_WIDE_RIBBON_DETAIL);
++#endif
+     GFL_BGSystemBufferScriptDefault(6, ribbon->screens[2].screen->rawData, ribbon->screens[2].screen->szByte);
+     GFL_BGSystemQueueScriptLoad(6);
+     ribbon->isDetailShown = TRUE;
+@@ -721,6 +727,9 @@ static void PokemonStatusRibbon_HideDetail(PokemonStatusWork *work, PokemonStatu
+         GFL_BGSystemFillScriptAsync(4, 0);
+         GFL_BGSystemQueueScriptLoad(4);
+         ribbon->isDetailShown = FALSE;
++#if defined(SDK_PORT_3DS)
++        PokemonStatus_SetWideMode(PSTATUS_WIDE_RIBBON_LIST);
++#endif
+         GFL_BGSystemBufferScriptDefault(6, ribbon->screens[1].screen->rawData, ribbon->screens[1].screen->szByte);
+         GFL_BGSystemQueueScriptLoad(6);
+     }
+diff --git a/src/app/pokemon_status/pokemon_status_skill.c b/src/app/pokemon_status/pokemon_status_skill.c
+index 34ff8b0..8dfbb4d 100644
+--- a/src/app/pokemon_status/pokemon_status_skill.c
++++ b/src/app/pokemon_status/pokemon_status_skill.c
+@@ -387,6 +387,9 @@ static void PokemonStatusSkill_PrintStats(PokemonStatusWork *work, PokemonStatus
+ }
+ 
+ static void PokemonStatusSkill_DrawStats(PokemonStatusWork *work, PokemonStatusSkillWork *skill) {
++#if defined(SDK_PORT_3DS)
++    PokemonStatus_SetWideMode(PSTATUS_WIDE_STATS);
++#endif
+     u8 i;
+     BmpWindow *window;
+ 
+@@ -412,6 +415,9 @@ static void PokemonStatusSkill_PrintDetail(PokemonStatusWork *work, PokemonStatu
+ }
+ 
+ static void PokemonStatusSkill_DrawDetail(PokemonStatusWork *work, PokemonStatusSkillWork *skill) {
++#if defined(SDK_PORT_3DS)
++    PokemonStatus_SetWideMode(PSTATUS_WIDE_MOVE);
++#endif
+     u8 i;
+     BmpWindow *window;
+     BoxPkm *pkm;
+diff --git a/src/app/pokemon_status/pokemon_status_sub.c b/src/app/pokemon_status/pokemon_status_sub.c
+index 2b8b644..6bc695e 100644
+--- a/src/app/pokemon_status/pokemon_status_sub.c
++++ b/src/app/pokemon_status/pokemon_status_sub.c
+@@ -103,6 +103,9 @@ struct PokemonStatusSubWork {
+     u8 lapTimer;
+     u8 lapIndex;
+     u8 turnTimer;
++#if defined(SDK_PORT_3DS)
++    u8 vramSlot;
++#endif
+ };
+ 
+ static void PokemonStatusSub_PrintInfo(PokemonStatusWork *work, PokemonStatusSubWork *sub, BoxPkm *pkm);
+@@ -904,6 +907,18 @@ static void PokemonStatusSub_CreateSprites(PokemonStatusWork *work, PokemonStatu
+     VecFx32 pos = { FX32_CONST(4.7), 0, FX32_CONST(-32) };
+     PartyPkm *pkm = PokemonStatus_GetPartyPkm(work);
+ 
++#if defined(SDK_PORT_3DS)
++    /* Rotate front/back sprite pairs across 4 disjoint slots in 128 KB VRAM_D
++     * (0x0000..0x1FFFF) and 16 KB VRAM_F (0x1000..0x10FF, below shadow pltt at
++     * 0x1100) so rapid Pokémon switching never overwrites an in-flight sprite's
++     * VRAM texture or palette on the GPU thread. */
++    {
++        u32 slot = sub->vramSlot & 3u;
++        sub->vramSlot = (u8)((slot + 1u) & 3u);
++        MultiCellSpriteSystem_SetTexBase(work->multiCellSpriteSystem, slot * 0x8000u);
++        MultiCellSpriteSystem_SetPlttBase(work->multiCellSpriteSystem, 0x1000u + slot * 0x40u);
++    }
++#endif
+     PokemonStatusSub_AdjustForSpecies(work, sub, &size, &scale);
+     sub->multiCellSprite[0] =
+         MultiCellSpriteSystem_AddPartyPkm(work->multiCellSpriteSystem, pkm, 0, FX32_CONST(216), FX32_CONST(72), 0);
+diff --git a/src/app/pokemon_status/pokemon_status_system.c b/src/app/pokemon_status/pokemon_status_system.c
+index a3d4d50..609f5c3 100644
+--- a/src/app/pokemon_status/pokemon_status_system.c
++++ b/src/app/pokemon_status/pokemon_status_system.c
+@@ -24,6 +24,132 @@
+ #include "system/sound/sound_system.h"
+ #include "system/ui/ui_app_menu_common.h"
+ #include "system/ui/ui_wipe.h"
++#if defined(SDK_PORT_3DS)
++#include "port_wide_layout.h"
++
++/* Summary across both remaster screens (SUB_MAIN). Left margin filled from
++ * column 0; panels and sprites moved +32 to the right edge - same rule as
++ * the party list. Page-specific splits can refine this later. */
++static const short sStatusWideLower[][8] = {
++    WIDE_FILL(WIDE_BG(1) | WIDE_BG(2) | WIDE_BG(3), 0, 192, -32, 0, 0),
++    WIDE_FILL(WIDE_BG(1) | WIDE_BG(2) | WIDE_BG(3), 0, 192, 256, 288, 0),
++    WIDE_MOVE(WIDE_BG(1) | WIDE_BG(2) | WIDE_BG(3), 0, 192, 0, 256, 0),
++    WIDE_OBJS(0, 192, -128, 384, 0),
++};
++static const short sStatusWideUpper[][8] = {
++    /* Page title at the left edge, navigation label at the right. */
++    WIDE_MOVE(WIDE_BG(1), 0, 256, 0, 144, -32),
++    WIDE_MOVE(WIDE_BG(1), 0, 256, 144, 256, 32),
++    WIDE_FILL(WIDE_BG(1), 0, 256, 112, 176, 144),
++    /* Keep the complete angled right corner and the left footer. */
++    WIDE_MOVE(WIDE_BG(2), 0, 256, 0, 32, -32),
++    WIDE_MOVE(WIDE_BG(2), 0, 256, 32, 144, 0),
++    WIDE_MOVE(WIDE_BG(2), 0, 256, 144, 256, 32),
++    WIDE_COPY(WIDE_BG(2), 0, 256, 24, 56, -24),
++    WIDE_COPY(WIDE_BG(2), 0, 256, 128, 144, 16),
++    WIDE_COPY(WIDE_BG(2), 0, 256, 128, 144, 32),
++    /* The animated base remains a tiled surface, rather than a smeared column. */
++    WIDE_SHOW(WIDE_BG(3), 0, 256, 0, 256, 0),
++    WIDE_MOVE(WIDE_BG(0), 0, 256, 0, 256, 0),
++    WIDE_OBJS(0, 192, -128, 384, 0),
++    WIDE_SHIFT3D(0),
++};
++static const short sStatusWideStatsUpper[][8] = {
++    /* Page title at the left edge, navigation label at the right. */
++    WIDE_MOVE(WIDE_BG(1), 0, 256, 0, 144, -32),
++    WIDE_MOVE(WIDE_BG(1), 0, 256, 144, 256, 32),
++    WIDE_FILL(WIDE_BG(1), 0, 256, 112, 176, 144),
++    /* Keep the complete angled right corner and the left footer. */
++    WIDE_MOVE(WIDE_BG(2), 0, 144, 0, 32, -32),
++    WIDE_MOVE(WIDE_BG(2), 0, 144, 32, 144, 0),
++    WIDE_MOVE(WIDE_BG(2), 0, 144, 144, 256, 32),
++    WIDE_COPY(WIDE_BG(2), 0, 144, 24, 56, -24),
++    WIDE_COPY(WIDE_BG(2), 0, 144, 128, 144, 16),
++    WIDE_COPY(WIDE_BG(2), 0, 144, 128, 144, 32),
++    /* The animated base remains a tiled surface, rather than a smeared column. */
++    WIDE_SHOW(WIDE_BG(3), 0, 256, 0, 256, 0),
++    WIDE_MOVE(WIDE_BG(0), 0, 256, 0, 256, 0),
++    WIDE_OBJS(0, 192, -128, 384, 0),
++    /* Ability card is a complete centered component, never a repeat strip. */
++    WIDE_MOVE(WIDE_BG(2), 144, 256, 0, 256, 0),
++    WIDE_SHIFT3D(0),
++};
++static const short sStatusWideMoveUpper[][8] = {
++    /* Page title at the left edge, navigation label at the right. */
++    WIDE_MOVE(WIDE_BG(1), 0, 256, 0, 144, -32),
++    WIDE_MOVE(WIDE_BG(1), 0, 256, 144, 256, 32),
++    WIDE_FILL(WIDE_BG(1), 0, 256, 112, 176, 144),
++    /* Move detail (NSCR 76): keep left bevel (0..24), bullet dots (72..80),
++     * vertical divider (136..144) and right bevel (184..256) intact; fill
++     * only from verified uniform strips (24..56 left, 144..176 right). */
++    WIDE_MOVE(WIDE_BG(2), 0, 256, 0, 24, -32),
++    WIDE_MOVE(WIDE_BG(2), 0, 256, 24, 152, 0),
++    WIDE_MOVE(WIDE_BG(2), 0, 256, 152, 256, 32),
++    WIDE_COPY(WIDE_BG(2), 0, 256, 24, 56, -32),
++    WIDE_COPY(WIDE_BG(2), 0, 256, 144, 176, 8),
++    WIDE_SHOW(WIDE_BG(3), 0, 256, 0, 256, 0),
++    WIDE_MOVE(WIDE_BG(0), 0, 256, 0, 256, 0),
++    WIDE_OBJS(0, 192, -128, 384, 0),
++    WIDE_SHIFT3D(0),
++};
++static const short sStatusWideRibbonListUpper[][8] = {
++    /* Page title at the left edge, navigation label at the right. */
++    WIDE_MOVE(WIDE_BG(1), 0, 256, 0, 144, -32),
++    WIDE_MOVE(WIDE_BG(1), 0, 256, 144, 256, 32),
++    WIDE_FILL(WIDE_BG(1), 0, 256, 112, 176, 144),
++    /* Ribbon list (NSCR 69): keep complete bottom-left diagonal bevel (0..64)
++     * and top-right bevel (144..256) intact; extend uniform interior (64..144). */
++    WIDE_MOVE(WIDE_BG(2), 0, 256, 0, 64, -32),
++    WIDE_MOVE(WIDE_BG(2), 0, 256, 64, 144, 0),
++    WIDE_MOVE(WIDE_BG(2), 0, 256, 144, 256, 32),
++    WIDE_COPY(WIDE_BG(2), 0, 256, 64, 96, -32),
++    WIDE_COPY(WIDE_BG(2), 0, 256, 112, 144, 32),
++    WIDE_SHOW(WIDE_BG(3), 0, 256, 0, 256, 0),
++    WIDE_MOVE(WIDE_BG(0), 0, 256, 0, 256, 0),
++    WIDE_OBJS(0, 192, -128, 384, 0),
++    WIDE_SHIFT3D(0),
++};
++static const short sStatusWideRibbonDetailUpper[][8] = {
++    /* Page title at the left edge, navigation label at the right. */
++    WIDE_MOVE(WIDE_BG(1), 0, 256, 0, 144, -32),
++    WIDE_MOVE(WIDE_BG(1), 0, 256, 144, 256, 32),
++    WIDE_FILL(WIDE_BG(1), 0, 256, 112, 176, 144),
++    /* Ribbon detail (NSCR 70): keep left bevel (0..24), bullet dot (32..40),
++     * and right bevel (176..256) intact; fill from pure interior (48..80, 112..144). */
++    WIDE_MOVE(WIDE_BG(2), 0, 256, 0, 24, -32),
++    WIDE_MOVE(WIDE_BG(2), 0, 256, 24, 144, 0),
++    WIDE_MOVE(WIDE_BG(2), 0, 256, 144, 256, 32),
++    WIDE_COPY(WIDE_BG(2), 0, 256, 48, 80, -56),
++    WIDE_COPY(WIDE_BG(2), 0, 256, 112, 144, 32),
++    WIDE_SHOW(WIDE_BG(3), 0, 256, 0, 256, 0),
++    WIDE_MOVE(WIDE_BG(0), 0, 256, 0, 256, 0),
++    WIDE_OBJS(0, 192, -128, 384, 0),
++    WIDE_SHIFT3D(0),
++};
++static int sStatusWideMode;
++
++void PokemonStatus_SetWideMode(int mode) {
++    sStatusWideMode = mode;
++    switch (mode) {
++    case PSTATUS_WIDE_STATS:
++        WIDE_LAYOUT(WIDE_ENGINE_SUB, sStatusWideStatsUpper);
++        break;
++    case PSTATUS_WIDE_MOVE:
++        WIDE_LAYOUT(WIDE_ENGINE_SUB, sStatusWideMoveUpper);
++        break;
++    case PSTATUS_WIDE_RIBBON_LIST:
++        WIDE_LAYOUT(WIDE_ENGINE_SUB, sStatusWideRibbonListUpper);
++        break;
++    case PSTATUS_WIDE_RIBBON_DETAIL:
++        WIDE_LAYOUT(WIDE_ENGINE_SUB, sStatusWideRibbonDetailUpper);
++        break;
++    default:
++        WIDE_LAYOUT(WIDE_ENGINE_SUB, sStatusWideUpper);
++        break;
++    }
++}
++
++#endif
+ 
+ // The summary screen's core: setting up and tearing down the screens, the main loop, the buttons of the bottom
+ // screen, changing the page or the Pokémon behind a mosaic, and printing for the pages. The file's name is a guess
+@@ -158,12 +284,21 @@ BOOL PokemonStatus_Init(PokemonStatusWork *work) {
+         }
+     }
+     GFL_NetSetIconScreen(TRUE, work->heapId);
++#if defined(SDK_PORT_3DS)
++    WIDE_LAYOUT(WIDE_ENGINE_MAIN, sStatusWideLower);
++    PokemonStatus_SetWideMode(sStatusWideMode);
++#endif
+     return TRUE;
+ }
+ 
+ BOOL PokemonStatus_Exit(PokemonStatusWork *work) {
+     u8 i;
+ 
++#if defined(SDK_PORT_3DS)
++    WIDE_LAYOUT_NONE(WIDE_ENGINE_MAIN);
++    WIDE_LAYOUT_NONE(WIDE_ENGINE_SUB);
++    sStatusWideMode = PSTATUS_WIDE_INFO;
++#endif
+     GFL_TCBRemove(work->vblankTcb);
+     work->param->partyIndex = work->partyIndex;
+     PokemonStatus_FreeActors(work);
+diff --git a/include/field/script/script.h b/include/field/script/script.h
+index ae0efc5..611335f 100644
+--- a/include/field/script/script.h
++++ b/include/field/script/script.h
+@@ -116,7 +116,7 @@ struct FieldScriptEnv {
+     MessageData *messageData;
+     u16 messageFileNumber;
+     u8 vmIndex;
+-    u8 pad1B;
++    u8 returningFromStarter; // Match the black exit fade in this script only.
+     void *ownedHeap;
+     ScriptSubwork *subwork;
+ };
+diff --git a/src/app/pokemon_select/pokemon_select.c b/src/app/pokemon_select/pokemon_select.c
+index 1829821..1933318 100644
+--- a/src/app/pokemon_select/pokemon_select.c
++++ b/src/app/pokemon_select/pokemon_select.c
+@@ -104,7 +104,7 @@ enum {
+ #define POKEMON_SELECT_BG_REQUEST_MESSAGE_OFF 0x80
+ 
+ // The frames of the intro, the box opening: when the screen flashes white, when the balls appear, and its length
+-#define POKEMON_SELECT_INTRO_FLASH_FRAME 160
++#define POKEMON_SELECT_INTRO_REVEAL_FRAME 160
+ #define POKEMON_SELECT_INTRO_BALLS_FRAME 162
+ #define POKEMON_SELECT_INTRO_SE_FRAME 202
+ #define POKEMON_SELECT_INTRO_FRAMES 278
+@@ -504,7 +504,7 @@ static BOOL PokemonSelectProc_Init(GameProc *proc, u32 *state, void *param, void
+ static BOOL PokemonSelectProc_Exit(GameProc *proc, u32 *state, void *param, void *data) {
+     PokemonSelectWork *work = data;
+ 
+-    GFL_FadeSet(FADE_ENGINE_A_WHITE | FADE_ENGINE_B_WHITE, 16, 16, 0);
++    GFL_FadeSet(FADE_ENGINE_A_BLACK | FADE_ENGINE_B_BLACK, 16, 16, 0);
+     GCTX_HIDSetUsingTouch(work->touchMode);
+     GFL_FadeSetUpdateFreq(work->fadeFreq);
+     switch (work->choice) {
+@@ -1790,7 +1790,7 @@ static s32 PokemonSelectSequence_FadeIn(PokemonSelectWork *work, s32 *step) {
+     PokemonSelectPalette_Update(work);
+     switch (*step) {
+     case POKEMON_SELECT_FADE_IN_STEP_START:
+-        GFL_FadeSet(FADE_ENGINE_A_WHITE, 16, 0, 2);
++        GFL_FadeSet(FADE_ENGINE_A_BLACK, 16, 0, 2);
+         (*step)++;
+         break;
+     case POKEMON_SELECT_FADE_IN_STEP_WAIT:
+@@ -1835,10 +1835,10 @@ static s32 PokemonSelectSequence_Main(PokemonSelectWork *work, s32 *step) {
+     switch (*step) {
+     case POKEMON_SELECT_MAIN_STEP_INTRO:
+         PokemonSelect3D_UpdateIntro(work);
+-        if (work->introFrame == POKEMON_SELECT_INTRO_FLASH_FRAME) {
++        if (work->introFrame == POKEMON_SELECT_INTRO_REVEAL_FRAME) {
+             GFL_SoundSEPlay(SEQ_SE_SW_BELLBOX_01);
+             GFL_SoundSEPlay(SEQ_SE_SW_BELLBOX_02);
+-            GFL_FadeSet(FADE_ENGINE_B_WHITE, 16, 0, 2);
++            GFL_FadeSet(FADE_ENGINE_B_BLACK, 16, 0, 2);
+         } else if (work->introFrame == POKEMON_SELECT_INTRO_SE_FRAME) {
+             GFL_SoundSEPlay(SEQ_SE_SW_BELLBOX_03);
+         }
+@@ -2081,7 +2081,7 @@ static s32 PokemonSelectSequence_FadeOut(PokemonSelectWork *work, s32 *step) {
+     PokemonSelectPalette_Update(work);
+     switch (*step) {
+     case POKEMON_SELECT_FADE_OUT_STEP_START:
+-        GFL_FadeSet(FADE_ENGINE_A_WHITE | FADE_ENGINE_B_WHITE, 0, 16, 2);
++        GFL_FadeSet(FADE_ENGINE_A_BLACK | FADE_ENGINE_B_BLACK, 0, 16, 2);
+         (*step)++;
+         break;
+     case POKEMON_SELECT_FADE_OUT_STEP_WAIT:
+diff --git a/src/field/script/script_command_fade.c b/src/field/script/script_command_fade.c
+index 146a440..d3bf3fa 100644
+--- a/src/field/script/script_command_fade.c
++++ b/src/field/script/script_command_fade.c
+@@ -117,7 +117,10 @@ BOOL ScriptCommand_Fade_FadeInWhiteQ(VM *vm, FieldScriptEnv *env) {
+     FieldScriptEnv_GetScriptWork(env);
+     GameSystem *gsys = FieldScriptEnv_GetGameSystem(env);
+ 
+-    FieldFadeTCB_Start(gsys, GSYS_GetField(gsys), FIELD_FADE_TYPE_IN_QUICK, 1, 0);
++    // Aspertia's script requests FadeInWhiteQ after FieldOpen. Continue the
++    // starter overlay's black fade without changing other white transitions.
++    FieldFadeTCB_Start(gsys, GSYS_GetField(gsys), FIELD_FADE_TYPE_IN_QUICK, !env->returningFromStarter, 0);
++    env->returningFromStarter = FALSE;
+     return FALSE;
+ }
+ 
+diff --git a/src/field/script/script_command_proc.c b/src/field/script/script_command_proc.c
+index 9521f5c..bd8c24e 100644
+--- a/src/field/script/script_command_proc.c
++++ b/src/field/script/script_command_proc.c
+@@ -339,6 +339,7 @@ BOOL ScriptCommand_Proc_callPokemon3Select(VM *vm, FieldScriptEnv *env) {
+     result = ScriptReadVar(vm, env);
+     param = GFL_HeapAllocate(HEAPID_GAME_EVENT, sizeof(PokemonSelectParam), TRUE, "scrcmd_proc.c", 597);
+     param->result = result;
++    env->returningFromStarter = TRUE;
+     CreateScriptCommandOverlayProcess(vm, env, OVERLAY_POKEMON_SELECT, &PokemonSelectProcFunctions, param, NULL, NULL);
+     return TRUE;
+ }

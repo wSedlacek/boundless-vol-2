@@ -1,0 +1,626 @@
+diff --git a/src/gfl/archive/archive_arc_tool.c b/src/gfl/archive/archive_arc_tool.c
+index d137f1d94..2608183cc 100644
+--- a/src/gfl/archive/archive_arc_tool.c
++++ b/src/gfl/archive/archive_arc_tool.c
+@@ -4,6 +4,7 @@
+ #include "gfl/gfl_gf_standard.h"
+ #include "gfl/heap/heap.h"
+ #include "nitro/fs.h"
++#include "bb2_pml.h"
+ 
+ // A NARC starts with a header whose size is at offset 0xc. The blocks follow it: FATB, the start and end of each file
+ // in FIMG, then FNTB and FIMG. Each block starts with its magic and size
+@@ -27,6 +28,7 @@ struct ArcTool {
+     u32 fimgOffset;
+     u16 fatbOffset;
+     u16 fileCount;
++    u32 arcId;
+ };
+ 
+ typedef struct {
+@@ -61,6 +63,7 @@ void GFL_ArcSystemInit(const char **paths, u32 count) {
+ static void GFL_ArcSystemReadImpl(void *dest, u32 arcId, u32 fileId, u32 offset, u32 size) {
+     FSFile file;
+ 
++    fileId = bb2_remap_arc_file_id(arcId, fileId);
+     GFL_ArcSystemInitArcHandle(&file, arcId);
+     size = ArchiveMoveImageTop(&file, fileId, offset, size);
+     FS_ReadFile(&file, dest, size);
+@@ -72,6 +75,7 @@ static void *GFL_ArcSystemReadHeapNewImpl(u32 arcId, u32 fileId, HeapID heapId,
+     u32 dataSize;
+     void *data;
+ 
++    fileId = bb2_remap_arc_file_id(arcId, fileId);
+     GFL_ArcSystemInitArcHandle(&file, arcId);
+     dataSize = ArchiveMoveImageTop(&file, fileId, offset, size);
+     data = GFL_HeapAllocate(heapId, dataSize, FALSE, sArcFileName, 187);
+@@ -265,6 +269,7 @@ u32 GFL_ArcSystemGetDataLength(u32 arcId, u32 fileId) {
+     FSFile file;
+     u32 size;
+ 
++    fileId = bb2_remap_arc_file_id(arcId, fileId);
+     GFL_ArcSystemInitArcHandle(&file, arcId);
+     size = ArchiveMoveImageTop(&file, fileId, 0, 0);
+     FS_CloseFile(&file);
+@@ -274,6 +279,7 @@ u32 GFL_ArcSystemGetDataLength(u32 arcId, u32 fileId) {
+ ArcTool *GFL_ArcSystemCreateFileHandle(u32 arcId, HeapID heapId) {
+     ArcTool *handle = GFL_HeapAllocate(heapId, sizeof(ArcTool), FALSE, sArcFileName, 521);
+ 
++    handle->arcId = arcId;
+     GFL_ArcSystemInitArcHandle(&handle->file, arcId);
+     GFL_ArcToolInit(handle);
+     return handle;
+@@ -282,6 +288,7 @@ ArcTool *GFL_ArcSystemCreateFileHandle(u32 arcId, HeapID heapId) {
+ ArcTool *GFL_ArcSystemCreateMemoryHandle(void *data, u32 size, HeapID heapId) {
+     ArcTool *handle = GFL_HeapAllocate(heapId, sizeof(ArcTool), FALSE, sArcFileName, 543);
+ 
++    handle->arcId = 0xFFFFu;
+     FS_InitFile(&handle->file);
+     FS_CreateFileFromMemory(&handle->file, data, size);
+     GFL_ArcToolInit(handle);
+@@ -314,6 +321,7 @@ void *GFL_ArcToolReadHeapNew(ArcTool *handle, u32 fileId, HeapID heapId) {
+     NarcFATBEntry entry;
+     void *data;
+ 
++    fileId = bb2_remap_arc_file_id(handle->arcId, fileId);
+     if (!(handle->fileCount > fileId)) {
+         GFL_DebugAssertFailEx(sAssertNameAndFormat, 0, "DatCount=%d, DatID=%d", handle->fileCount, fileId);
+     }
+@@ -331,6 +339,7 @@ void *GFL_ArcToolReadHeapNew(ArcTool *handle, u32 fileId, HeapID heapId) {
+ void GFL_ArcToolRead(ArcTool *handle, u32 fileId, void *dest) {
+     NarcFATBEntry entry;
+ 
++    fileId = bb2_remap_arc_file_id(handle->arcId, fileId);
+     if (!(handle->fileCount > fileId)) {
+         GFL_DebugAssertFailEx(sAssertNameAndFormat, 0, "DatCount=%d, DatID=%d", handle->fileCount, fileId);
+     }
+@@ -344,6 +353,7 @@ void GFL_ArcToolRead(ArcTool *handle, u32 fileId, void *dest) {
+ u32 GFL_ArcToolGetDataLength(ArcTool *handle, u32 fileId) {
+     NarcFATBEntry entry;
+ 
++    fileId = bb2_remap_arc_file_id(handle->arcId, fileId);
+     if (!(handle->fileCount > fileId)) {
+         GFL_DebugAssertFailEx(sAssertNameAndFormat, 0, "DatCount=%d, DatID=%d", handle->fileCount, fileId);
+     }
+@@ -356,6 +366,7 @@ u32 GFL_ArcToolGetDataLength(ArcTool *handle, u32 fileId) {
+ void GFL_ArcToolReadRange(ArcTool *handle, u32 fileId, u32 offset, u32 size, void *dest) {
+     u32 start;
+ 
++    fileId = bb2_remap_arc_file_id(handle->arcId, fileId);
+     if (!(handle->fileCount > fileId)) {
+         GFL_DebugAssertFailEx(sAssertNameAndFormat, 0, "DatCount=%d, DatID=%d", handle->fileCount, fileId);
+     }
+@@ -369,6 +380,7 @@ void GFL_ArcToolReadRange(ArcTool *handle, u32 fileId, u32 offset, u32 size, voi
+ void GFL_ArcToolCopyDataOffset(ArcTool *handle, u32 fileId, u32 *offset) {
+     u32 start;
+ 
++    fileId = bb2_remap_arc_file_id(handle->arcId, fileId);
+     if (!(handle->fileCount > fileId)) {
+         GFL_DebugAssertFailEx(sAssertNameAndFormat, 0, "DatCount=%d, DatID=%d", handle->fileCount, fileId);
+     }
+@@ -381,6 +393,7 @@ void GFL_ArcToolCopyDataOffset(ArcTool *handle, u32 fileId, u32 *offset) {
+ u32 GFL_ArcToolGetDataOffset(ArcTool *handle, u32 fileId) {
+     u32 start;
+ 
++    fileId = bb2_remap_arc_file_id(handle->arcId, fileId);
+     if (!(handle->fileCount > fileId)) {
+         GFL_DebugAssertFailEx(sAssertNameAndFormat, 0, "DatCount=%d, DatID=%d", handle->fileCount, fileId);
+     }
+diff --git a/src/gfl/g3d/g3d_billboard.c b/src/gfl/g3d/g3d_billboard.c
+index ccae355bf..4aeb837fa 100644
+--- a/src/gfl/g3d/g3d_billboard.c
++++ b/src/gfl/g3d/g3d_billboard.c
+@@ -1,5 +1,8 @@
+ // The ROM names this file billboard.c.
+ #include "types.h"
++#include "bb2_pml.h"
++#include "field/player/player_state.h"
++#include "system/game/game_system.h"
+ #include "gfl/g3d/g3d_billboard.h"
+ #include "gfl/g3d/g3d_system.h"
+ #include "gfl/heap/heap.h"
+@@ -516,8 +519,12 @@ void BillboardActorScene_Draw(BillboardActorScene *scene, G3DCamera *camera, G3D
+         G3_TexPlttBase(mat->plttAddr, mat->texFormat);
+         G3_MaterialColorDiffAmb(setup->diffuse, setup->ambient, TRUE);
+         G3_MaterialColorSpecEmi(setup->specular, setup->emission, FALSE);
+-        G3_PolygonAttr(actor->lights, GX_POLYGONMODE_MODULATE, GX_CULL_NONE, setup->basePolygonId + actor->polygonId,
+-                       actor->alpha, GX_POLYGON_ATTR_MISC_FOG);
++        {
++            u16 zoneId = (g_GameSystem != NULL) ? PlayerState_GetZoneID(GSYS_GetPlayerState(g_GameSystem)) : 0;
++            int misc = bb2_should_suppress_billboard_fog(zoneId) ? 0 : GX_POLYGON_ATTR_MISC_FOG;
++            G3_PolygonAttr(actor->lights, GX_POLYGONMODE_MODULATE, GX_CULL_NONE, setup->basePolygonId + actor->polygonId,
++                           actor->alpha, misc);
++        }
+         top = BILLBOARD_ACTOR_GEOM_QUADS[setup->origin].top;
+         bottom = BILLBOARD_ACTOR_GEOM_QUADS[setup->origin].bottom;
+         left = BILLBOARD_ACTOR_GEOM_QUADS[setup->origin].left;
+diff --git a/src/gfl/g3d/g3d_billboard_actor.c b/src/gfl/g3d/g3d_billboard_actor.c
+index a3a1a78fa..7b345d14d 100644
+--- a/src/gfl/g3d/g3d_billboard_actor.c
++++ b/src/gfl/g3d/g3d_billboard_actor.c
+@@ -13,7 +13,7 @@ static void BillboardActorTexMat_Reset(BillboardActorTexMat *texMat);
+ static void BillboardActorHandle_ResetAnim(BillboardActorHandle *handle);
+ static void BillboardActorHandle_Reset(BillboardActorHandle *handle);
+ static void BillboardActorSystem_UpdateHandleAnim(BillboardActorSystem *sys, BillboardActorHandle *handle);
+-static void BillboardActorSystem_TransferFace(BillboardActorSystem *sys, BillboardActorTexMat *texMat, u16 face);
++void BillboardActorSystem_TransferFace(BillboardActorSystem *sys, BillboardActorTexMat *texMat, u16 face);
+ static void BillboardActorSystem_TransferPltt(BillboardActorSystem *sys, BillboardActorTexMat *texMat);
+ static BOOL BillboardActorAnimStep_IsCommand(const BillboardActorAnimStep *step);
+ static BOOL BillboardActorHandle_RunCommand(BillboardActorHandle *handle, const BillboardActorAnimStep *step);
+@@ -281,7 +281,7 @@ static void BillboardActorSystem_UpdateHandleAnim(BillboardActorSystem *sys, Bil
+ }
+ 
+ // Sends a face's characters to the material's place in VRAM
+-static void BillboardActorSystem_TransferFace(BillboardActorSystem *sys, BillboardActorTexMat *texMat, u16 face) {
++void BillboardActorSystem_TransferFace(BillboardActorSystem *sys, BillboardActorTexMat *texMat, u16 face) {
+     u8 *image = GFL_G3DResourceGetTexImageData(texMat->texResource);
+     u32 texAddr;
+     u32 offset;
+diff --git a/src/gfl/save/save_backup_card.c b/src/gfl/save/save_backup_card.c
+index 09d370726..4b13d9077 100644
+--- a/src/gfl/save/save_backup_card.c
++++ b/src/gfl/save/save_backup_card.c
+@@ -18,7 +18,7 @@ BOOL identifyGameCardBackup(void) {
+ 
+     GFL_ASSERT(lock_id != OS_LOCK_ID_ERROR);
+     CARD_LockBackup(lock_id);
+-    type = CARD_BACKUP_TYPE_FLASH_4MBITS_EX;
++    type = (CARDBackupType)0x00ff1402u; /* CARD_BACKUP_TYPE_FLASH_8MBITS_EX (1 MiB) */
+     if (!CARD_IdentifyBackup(type)) {
+         type = 0;
+     }
+diff --git a/src/gfl/save/save_backup_system.c b/src/gfl/save/save_backup_system.c
+index 493f53c93..576251898 100644
+--- a/src/gfl/save/save_backup_system.c
++++ b/src/gfl/save/save_backup_system.c
+@@ -7,6 +7,7 @@
+ #include "gfl/save/save_backup_system.h"
+ #include "gfl/save/save_data.h"
+ #include "nitro/math.h"
++#include "bb2_ext_save.h"
+ 
+ // The copies of a save, as SaveData_GetCopyOffset takes them
+ #define SAVE_COPY_MAIN 1
+@@ -110,6 +111,54 @@ static u32 SaveData_CompareBlock(SaveData *sv, u32 gmdataid, u32 copy, u32 *rema
+ static u16 SaveData_WriteBlock(SaveData *sv, u32 gmdataid, u32 copy, u32 pass);
+ static u16 SaveData_WriteBlockCrcs(SaveData *sv, u32 copy);
+ static u32 SaveData_SaveStepSingle(SaveData *sv, BOOL *passEnded);
++static u32 SaveData_SaveStepSingle_Stock(SaveData *sv, BOOL *passEnded);
++
++static BackupSystem *svsys;
++
++static uint32_t bb2_host_get_off(void *sv, uint32_t id) {
++    return getStartOffsetOfSaveBlockDataInSave(((SaveData *)sv)->table, id);
++}
++static uint32_t bb2_host_get_sz(void *sv, uint32_t id) {
++    return getSizeOfSaveBlockData(((SaveData *)sv)->table, id);
++}
++static uint16_t bb2_host_crc16(const void *ptr, uint32_t len) {
++    return MATH_CalcCRC16CCITT(&svsys->crcTable, ptr, len);
++}
++static void bb2_host_fill_footer(void *sv) {
++    SaveData *s = (SaveData *)sv;
++    SaveData_FillFooter(s, s->data);
++}
++static bool bb2_host_flash_read(uint32_t addr, void *dst, uint32_t len) {
++    return readFlashWaitSuccess(addr, dst, len, svsys->readErrorCallback) ? true : false;
++}
++static bool bb2_host_flash_write(uint32_t addr, const void *src, uint32_t len) {
++    return writeFlashWaitSuccess(addr, src, len, svsys->writeErrorCallback) ? true : false;
++}
++static uint32_t bb2_host_stock_step(void *sv, int *pass_ended) {
++    BOOL pe = FALSE;
++    uint32_t r = SaveData_SaveStepSingle_Stock((SaveData *)sv, &pe);
++    *pass_ended = pe ? 1 : 0;
++    return r;
++}
++static void bb2_make_save_ctx(SaveData *sv, Bb2SaveCtx *out) {
++    out->sv = sv;
++    out->data = sv->data;
++    out->main_offset = sv->mainOffset;
++    out->backup_offset = sv->backupOffset;
++    out->save_size = sv->saveSize;
++    out->block_count = getSaveSize(sv->table);
++    out->count = (uint32_t *)&sv->count;
++    out->prev_count = (uint32_t *)&sv->previousCount;
++    out->state = &sv->state;
++    out->pass = &sv->pass;
++    out->get_block_offset = bb2_host_get_off;
++    out->get_block_size = bb2_host_get_sz;
++    out->calc_crc16 = bb2_host_crc16;
++    out->fill_footer = bb2_host_fill_footer;
++    out->flash_read = bb2_host_flash_read;
++    out->flash_write = bb2_host_flash_write;
++    out->stock_save_step = bb2_host_stock_step;
++}
+ static void SaveData_EndSave(SaveData *sv, u32 result, BOOL unblockSleep);
+ static void SaveData_CancelSave(SaveData *sv);
+ static void SaveData_EraseFooter(SaveData *sv, u32 copy);
+@@ -121,8 +170,6 @@ static void SaveData_SwapBlockStatuses(SaveData *sv);
+ static void SaveData_ClearBlockStatuses(SaveData *sv);
+ static void SaveData_SetAllBlockStatuses(SaveData *sv, u32 status);
+ 
+-static BackupSystem *svsys;
+-
+ void mainBackupSystemInit(u32 heapId, BackupReadErrorCallback readErrorCallback,
+                           BackupWriteErrorCallback writeErrorCallback) {
+     svsys = GFL_HeapAllocate(heapId, sizeof(BackupSystem), FALSE, "backup_system.c", 223);
+@@ -255,6 +302,11 @@ u32 SaveData_Load(SaveData *sv, u32 heapId) {
+     }
+     if (sv->mainOffset != sv->backupOffset) {
+         result = SaveData_LoadWithBackup(sv, heapId, FALSE, 0);
++        {
++            Bb2SaveCtx bctx;
++            bb2_make_save_ctx(sv, &bctx);
++            result = bb2_on_save_load(&bctx, result);
++        }
+     } else {
+         result = SaveData_LoadSingle(sv, FALSE, 0);
+     }
+@@ -738,6 +790,11 @@ static u16 SaveData_WriteFooterLastByte(SaveData *sv, u32 copy) {
+ }
+ 
+ static void SaveData_BeginSave(SaveData *sv, BOOL blockSleep) {
++    {
++        Bb2SaveCtx bctx;
++        bb2_make_save_ctx(sv, &bctx);
++        bb2_on_begin_save(&bctx);
++    }
+     sv->previousCount = sv->count;
+     sv->count++;
+     sv->state = 0;
+@@ -865,6 +922,16 @@ static u16 SaveData_WriteBlockCrcs(SaveData *sv, u32 copy) {
+ // Saves a step at a time: finds the blocks that differ from the card, then writes them, the CRCs and the footer, to
+ // the main copy and then the backup. *passEnded tells when the main copy is done
+ static u32 SaveData_SaveStepSingle(SaveData *sv, BOOL *passEnded) {
++    Bb2SaveCtx bctx;
++    int pe = 0;
++    u32 res;
++    bb2_make_save_ctx(sv, &bctx);
++    res = bb2_on_save_step_single(&bctx, &pe);
++    *passEnded = pe ? TRUE : FALSE;
++    return res;
++}
++
++static u32 SaveData_SaveStepSingle_Stock(SaveData *sv, BOOL *passEnded) {
+     BOOL result;
+     u32 status;
+ 
+diff --git a/src/system/game/game_config.c b/src/system/game/game_config.c
+index 9d82f1b45..f2bb1a1e0 100644
+--- a/src/system/game/game_config.c
++++ b/src/system/game/game_config.c
+@@ -28,9 +28,9 @@ void initConfig(const Config *config, Config *dest) {
+ // The original clears each option after the memset
+ void Config_Init(Config *config) {
+     MI_CpuFill8(config, 0, sizeof(Config));
+-    config->textSpeed = 1;
++    config->textSpeed = 2;
+     config->soundFlags = 0;
+-    config->battleStyle = 0;
++    config->battleStyle = 1; /* Redux PR #50: New Game defaults to Set. */
+     config->battleScene = 0;
+     config->kanji = 0;
+     config->saveBeforeIR = 1;
+diff --git a/src/system/game/game_data.c b/src/system/game/game_data.c
+index 7beb9aa0d..b3dfa6729 100644
+--- a/src/system/game/game_data.c
++++ b/src/system/game/game_data.c
+@@ -46,6 +46,7 @@
+ #include "system/zone/zone_data.h"
+ #include "system/zone/zone_field_status.h"
+ #include "system/zone/zone_season.h"
++#include "bb2_pml.h"
+ 
+ // The game's data while it runs: the save control, the works the field and its applications share, and the copies
+ // of the save's blocks that the report writes back. Names from swan (https://github.com/ds-pokemon-hacking/swan,
+@@ -376,6 +377,7 @@ BagSave *GameData_GetBag(GameData *gameData) {
+ }
+ 
+ PokemonParty *GameData_GetParty(GameData *gameData) {
++    bb2_cache_game_data(gameData);
+     return gameData->party;
+ }
+ 
+diff --git a/src/system/game/game_event.c b/src/system/game/game_event.c
+index 1f2ea8672..c721b15f1 100644
+--- a/src/system/game/game_event.c
++++ b/src/system/game/game_event.c
+@@ -118,6 +118,18 @@ void GameEvent_ChainNext(GameEvent *event, GameEvent *next) {
+     GSYS_SetNowEvent(event->gsys, next);
+ }
+ 
++BOOL GameEvent_HasCallbackInChain(GameEvent *event, GameEventCallback callback, u32 maxDepth) {
++    u32 depth = 0;
++    while (event != NULL && depth < maxDepth) {
++        if (event->callback == callback) {
++            return TRUE;
++        }
++        event = event->parent;
++        depth++;
++    }
++    return FALSE;
++}
++
+ BOOL GSYS_UpdateEvents(GameSystem *gsys) {
+     GameEvent *event;
+     GameEvent *parent;
+diff --git a/src/system/game/game_event_work.c b/src/system/game/game_event_work.c
+index 825f1ea50..8df2d0cd3 100644
+--- a/src/system/game/game_event_work.c
++++ b/src/system/game/game_event_work.c
+@@ -3,6 +3,7 @@
+ #include "constants/vars.h"
+ #include "gfl/gfl_gf_standard.h"
+ #include "system/game/game_event_work.h"
++#include "bb2_ext_save.h"
+ 
+ // The event work save block: the work values and the flags of the scripts. The temporary flags, from
+ // EVENT_FLAG_TEMP_0, are not saved.
+@@ -18,6 +19,7 @@ u32 EventWork_GetBlockSize(void) {
+ 
+ void EventWork_Init(EventWork *eventWork) {
+     MI_CpuFill8(eventWork, 0, sizeof(EventWork));
++    bb2_event_work_init_ext();
+ }
+ 
+ BOOL EventWork_FlagGet(EventWork *eventWork, u16 flag) {
+@@ -72,9 +74,15 @@ void EventWork_FlagResetRange(EventWork *eventWork, u16 first, u16 last) {
+ }
+ 
+ static u8 *EventWork_GetFlagBytePtr(EventWork *eventWork, u16 flag) {
++    u8 *ext;
++
+     if (flag == 0) {
+         return NULL;
+     }
++    ext = bb2_event_work_get_flag_byte(flag);
++    if (ext != NULL) {
++        return ext;
++    }
+     if (flag < EVENT_FLAG_TEMP_0) {
+         if (flag / 8 >= (int)sizeof(eventWork->flags)) {
+             return NULL;
+@@ -88,6 +96,10 @@ static u8 *EventWork_GetFlagBytePtr(EventWork *eventWork, u16 flag) {
+ }
+ 
+ u16 *EventWork_GetWorkPtr(EventWork *eventWork, u16 work) {
++    u16 *ext = bb2_event_work_get_work_ptr(work);
++    if (ext != NULL) {
++        return ext;
++    }
+     return &eventWork->works[work - EVENT_WORK_LOCAL_00];
+ }
+ 
+diff --git a/src/system/game/game_gfl_use.c b/src/system/game/game_gfl_use.c
+index 1401f24b8..183f9720b 100644
+--- a/src/system/game/game_gfl_use.c
++++ b/src/system/game/game_gfl_use.c
+@@ -90,7 +90,12 @@ static const char *NARC_PATH_LIST[ARC_PATH_COUNT] = {
+ // The root heaps 0 and 1, of a DS and of a DSi
+ static const HeapDef HEAP_SETUP_NTR[] = {
+     { 0x6000, 0 },
+-    { 0x1a3e00, 0 },
++    // Boundless's save-data heap is 0x10800 larger (below), and its DS arena smaller (its code). The user heap left
++    // too little for the move relearner's summary over the relearner (0xfc000 with 0x50000 in use: 0xf0078 free,
++    // the game stopped itself, December 2026); vanilla has about 0x5800 to spare there. The port's code isn't in
++    // the DS's memory: its arena has 0x39edc free past these heaps (logged), so 0x20000 more here, about 0x14000
++    // to spare
++    { 0x1c2e00, 0 },
+ };
+ 
+ static const HeapDef HEAP_SETUP_TWL[] = {
+@@ -122,7 +127,7 @@ void GFLAppInit(void) {
+         GFL_MemInit(HEAP_SETUP_NTR, 2, 193, 0);
+     }
+     GFL_HeapDTCMInit(0x2000);
+-    GFL_HeapCreateChild(HEAPID_USER, HEAPID_SAVE_DATA, 0x27000);
++    GFL_HeapCreateChild(HEAPID_USER, HEAPID_SAVE_DATA, 0x37800);
+     if (!OS_IsRunOnTwl()) {
+         GFL_HeapCreateRoot(sExtraHeapMemory, EXTRA_HEAP_SIZE, 9);
+     } else {
+diff --git a/src/system/game/game_main.c b/src/system/game/game_main.c
+index fc38269e0..20e2f962d 100644
+--- a/src/system/game/game_main.c
++++ b/src/system/game/game_main.c
+@@ -28,6 +28,151 @@
+ #include "system/ui/ui_print_system.h"
+ #include "system/ui/ui_text_speed.h"
+ #include "system/ui/ui_wipe.h"
++#include "bb2_pml.h"
++
++static void bb2_getResourceIDFunction(u32 species, u32 form, u32 *waveArc) {
++    u32 customArc = 0;
++    if (bb2_voice_get_resource((u16)species, (u16)form, &customArc)) {
++        *waveArc = customArc;
++        return;
++    }
++    getResourceIDFunction(species, form, waveArc);
++}
++
++static BOOL bb2_getWaveInfoFunction(u32 species, u32 form, const PokemonVoiceChatterInfo *chatterInfo,
++                                    void **samples, u32 *size, u32 *sampleRate, u32 *speed, s8 *volume) {
++    if (bb2_voice_is_custom((u16)species, (u16)form)) {
++        if (volume != NULL) {
++            *volume = 127;
++        }
++        return FALSE;
++    }
++    return getWaveInfoFunction(species, form, chatterInfo, samples, size, sampleRate, speed, volume);
++}
++
++// The battle themes OST V25 streams (STRM) beside a silent looping sequence. The stream's buffer is ours, not the
++// sound heap's: a BGM change rewinds that heap, which freed a heap buffer mid-battle (the music stopped) and left
++// every later stream without one (no music at all). It is 16 times the DS's 0x800 bytes a channel, 0.75 s of a
++// 21.8 kHz track: the port's stream thread runs on the game's thread, and its refills, read from the SD card
++// when the stream isn't kept in memory, wait out the game's file loads, which underran the DS's 47 ms (crackles)
++#define BB2_BGM_STRM_BUFFER_PER_CH 0x8000
++#define BB2_BGM_STRM_CHANNELS 2
++
++#define BB2_BGM_STRM_STACK_MAX 4
++
++static NNSSndStrmHandle sBb2BgmStrmHandle;
++static BOOL sBb2BgmStrmInit = FALSE;
++static s32 sBb2BgmActiveStrm = -1;
++static s32 sBb2BgmActiveDepth = -1;
++// Playback offsets saved while an ME/jingle (e.g. SEQ_ME_LVUP) is pushed onto GFL_SoundBGMStack above a streamed BGM
++static s32 sBb2BgmPausedStrm[BB2_BGM_STRM_STACK_MAX] = { -1, -1, -1, -1 };
++static u32 sBb2BgmPausedPosMs[BB2_BGM_STRM_STACK_MAX];
++// A stream that wouldn't start: not tried again until another one is wanted, rather than every frame
++static s32 sBb2BgmFailedStrm = -1;
++static u8 sBb2BgmStrmBuffer[BB2_BGM_STRM_BUFFER_PER_CH * BB2_BGM_STRM_CHANNELS] ATTRIBUTE_ALIGN(32);
++
++static void bb2_clearPausedStreamedBgmFrom(s32 minDepth) {
++    s32 i;
++
++    if (minDepth < 0) {
++        minDepth = 0;
++    }
++    for (i = minDepth; i < BB2_BGM_STRM_STACK_MAX; i++) {
++        sBb2BgmPausedStrm[i] = -1;
++        sBb2BgmPausedPosMs[i] = 0;
++    }
++}
++
++static void bb2_stopStreamedBgm(BOOL saveForResume) {
++    if (sBb2BgmActiveStrm >= 0) {
++        if (saveForResume && sBb2BgmStrmHandle.player != NULL &&
++            sBb2BgmActiveDepth >= 0 && sBb2BgmActiveDepth < BB2_BGM_STRM_STACK_MAX) {
++            sBb2BgmPausedStrm[sBb2BgmActiveDepth] = sBb2BgmActiveStrm;
++            sBb2BgmPausedPosMs[sBb2BgmActiveDepth] = NNS_SndArcStrmGetCurrentPlayingPos(&sBb2BgmStrmHandle);
++        }
++        NNS_SndArcStrmStop(&sBb2BgmStrmHandle, 0);
++        sBb2BgmActiveStrm = -1;
++        sBb2BgmActiveDepth = -1;
++    }
++}
++
++static BOOL bb2_startStreamedBgm(s16 strmNo, u32 offsetMs) {
++    const NNSSndArcStrmInfo *info = NNS_SndArcGetStrmInfo(strmNo);
++
++    if (info == NULL) {
++        return FALSE;
++    }
++    // (again before each start: the title's stream gives the player a sound heap buffer of its own)
++    if (!NNS_SndArcStrmSetPlayerBuffer(info->playerNo, sBb2BgmStrmBuffer, sizeof(sBb2BgmStrmBuffer))) {
++        return FALSE;
++    }
++    return NNS_SndArcStrmStart(&sBb2BgmStrmHandle, (int)strmNo, offsetMs);
++}
++
++static void bb2_updateStreamedBgm(void) {
++    u32 seqNo;
++    s32 depth;
++    s16 strmNo = -1;
++
++    if (GFL_SoundStreamCheckInit()) {
++        bb2_stopStreamedBgm(FALSE);
++        bb2_clearPausedStreamedBgmFrom(0);
++        return;
++    }
++
++    depth = GFL_SoundBGMStack_GetDepth();
++    seqNo = GFL_SoundGetLastResourceID();
++    if (seqNo != 0 && NNS_SndPlayerCountPlayingSeqBySeqNo((int)seqNo) != 0) {
++        strmNo = bb2_bgm_seq_to_stream(seqNo);
++    }
++
++    if (strmNo < 0) {
++        if (sBb2BgmActiveStrm >= 0 && depth > sBb2BgmActiveDepth) {
++            // A fanfare/ME (e.g. SEQ_ME_LVUP) was pushed above this streamed BGM: save its offset to resume on pop
++            bb2_stopStreamedBgm(TRUE);
++        } else {
++            bb2_stopStreamedBgm(FALSE);
++        }
++        bb2_clearPausedStreamedBgmFrom(depth);
++        sBb2BgmFailedStrm = -1;
++        return;
++    }
++
++    if (!sBb2BgmStrmInit) {
++        // (no heap: the buffer is sBb2BgmStrmBuffer)
++        NNS_SndArcStrmInit(15, NNS_SND_HEAP_INVALID_HANDLE);
++        NNS_SndStrmHandleInit(&sBb2BgmStrmHandle);
++        sBb2BgmStrmInit = TRUE;
++    }
++    // Stopped by something else (the title's stream setting the player up, a read that failed): started again
++    if (sBb2BgmActiveStrm >= 0 && sBb2BgmStrmHandle.player == NULL) {
++        sBb2BgmActiveStrm = -1;
++        sBb2BgmActiveDepth = -1;
++    }
++    if (sBb2BgmFailedStrm != (s32)strmNo) {
++        sBb2BgmFailedStrm = -1;
++    }
++    if (sBb2BgmActiveStrm != (s32)strmNo && sBb2BgmFailedStrm < 0) {
++        BOOL pushed = sBb2BgmActiveStrm >= 0 && depth > sBb2BgmActiveDepth;
++        u32 resumeMs = 0;
++
++        if (!pushed && depth >= 0 && depth < BB2_BGM_STRM_STACK_MAX &&
++            sBb2BgmPausedStrm[depth] == (s32)strmNo) {
++            resumeMs = sBb2BgmPausedPosMs[depth];
++        }
++        bb2_clearPausedStreamedBgmFrom(depth);
++        bb2_stopStreamedBgm(pushed);
++        if (bb2_startStreamedBgm(strmNo, resumeMs)) {
++            sBb2BgmActiveStrm = (s32)strmNo;
++            sBb2BgmActiveDepth = depth;
++        } else {
++            sBb2BgmFailedStrm = (s32)strmNo;
++        }
++    }
++    if (sBb2BgmActiveStrm >= 0) {
++        NNS_SndArcStrmSetVolume(&sBb2BgmStrmHandle, NNS_SndPlayerGetCurrentVolume(GFL_SoundBGMGetHandle()));
++    }
++}
+ 
+ // The game's main file: the main loop, the game's setup and its per-frame updates. The file name is a guess, as the
+ // ROM does not embed it. Names from swan (https://github.com/ds-pokemon-hacking/swan, GPL-3.0), except those of the
+@@ -157,7 +302,7 @@ static void GameInit(void) {
+     PML_SpeciesNamesResidentInit(0);
+     PML_PersonalInit(0);
+     GFL_SoundInit();
+-    PokemonVoice_Init(1, getResourceIDFunction, getWaveInfoFunction);
++    PokemonVoice_Init(1, bb2_getResourceIDFunction, bb2_getWaveInfoFunction);
+     setMonoSound(&getTrainerDataBlkAddress(SaveControl_GetInstance())->config);
+     initKeyBlk();
+     GameBeaconSystem_Create(1);
+@@ -169,6 +314,7 @@ static void GameUpdate(void) {
+     GFL_WipeMain();
+     GFL_NetErrorUpdate();
+     GFL_SoundUpdate();
++    bb2_updateStreamedBgm();
+     PokemonVoice_Update();
+     GameBeaconSystem_Update();
+     PassPower_Update();
+diff --git a/src/system/game/game_system.c b/src/system/game/game_system.c
+index 58f8efa93..2371210dc 100644
+--- a/src/system/game/game_system.c
++++ b/src/system/game/game_system.c
+@@ -72,12 +72,8 @@ void GetMt(TCB *tcb, void *data) {
+ 
+ // What a failed anti-piracy check does: each one makes the random numbers of every frame after it skip two more
+ static void *GameSystem_DSProtTamper1(void *arg0, void *arg1) {
+-    u32 *seed = arg0;
+-
+-    GFL_VBlankTCBAdd(GetMt, NULL, 0x7f);
+-    g_AntiPiracyTaskCount++;
+-    *seed += 0x47;
+-    return seed;
++    (void)arg1;
++    return arg0;
+ }
+ 
+ static void *GameSystem_DSProtNop1(void *arg0, void *arg1) {
+@@ -88,10 +84,8 @@ static void *GameSystem_DSProtNop1(void *arg0, void *arg1) {
+ }
+ 
+ static void *GameSystem_DSProtTamper2(void *arg0, void *arg1) {
+-    u32 *seed = arg0;
+-
+-    *seed += 0x191;
+-    return seed;
++    (void)arg1;
++    return arg0;
+ }
+ 
+ static void *GameSystem_DSProtNop2(void *arg0, void *arg1) {

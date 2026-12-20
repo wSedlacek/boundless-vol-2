@@ -1,0 +1,3139 @@
+diff --git a/include/field/event/event_proc_link.h b/include/field/event/event_proc_link.h
+index e7f1321..4024276 100644
+--- a/include/field/event/event_proc_link.h
++++ b/include/field/event/event_proc_link.h
+@@ -62,6 +62,9 @@ enum {
+     FIELD_APP_BATTLE_RECORDER,
+     FIELD_APP_XTRANSCEIVER,
+     FIELD_APP_MEDALBOX,
++    FIELD_APP_MOVE_REMINDER,
++    // Rename from the overworld party Summary (Redux #103)
++    FIELD_APP_PARTY_RENAME,
+     FIELD_APP_COUNT,
+ };
+ 
+diff --git a/include/field/menu/menu_subscreen.h b/include/field/menu/menu_subscreen.h
+index 5565969..5979e99 100644
+--- a/include/field/menu/menu_subscreen.h
++++ b/include/field/menu/menu_subscreen.h
+@@ -21,6 +21,7 @@ enum FieldSubscreenID {
+     FIELD_SUBSCREEN_ID_PWT,
+     // inf_dungeon_retire.c's menu for leaving the dungeon, which swan calls FLD_SUBSCREEN_ID_12
+     FIELD_SUBSCREEN_ID_INFINITY_DUNGEON_RETIRE,
++    FIELD_SUBSCREEN_ID_DEXNAV,
+     FIELD_SUBSCREEN_ID_COUNT,
+ };
+ 
+diff --git a/src/field/actor/actor.c b/src/field/actor/actor.c
+index ae1d27c..70752d5 100644
+--- a/src/field/actor/actor.c
++++ b/src/field/actor/actor.c
+@@ -3,6 +3,8 @@
+ #include "constants/arc.h"
+ #include "constants/obj_codes.h"
+ #include "field/actor/actor.h"
++#include "bb2_follower.h"
++#include "bb2_ow_encounters.h"
+ #include "field/actor/actor_internal.h"
+ #include "field/field_grid.h"
+ #include "gfl/archive/archive_arc_tool.h"
+@@ -195,6 +197,7 @@ MMSystem *FieldActorSystem_Create(HeapID heapId, u32 capacity, StrengthRockSave
+ }
+ 
+ void FieldActorSystem_Free(MMSystem *system) {
++    bb2_follower_on_system_free(system);
+     FieldActorSystem_FreeConfigArc(system);
+     GFL_HeapFree(system->actorConfigCache);
+     GFL_HeapFree(system->actorHeap);
+@@ -228,6 +231,7 @@ static void FieldActorSystem_FreeFieldResources(MMSystem *system) {
+ }
+ 
+ void FieldActorSystem_DetachField(MMSystem *system) {
++    bb2_follower_on_detach_field(system);
+     FieldActionCommandTCB_DeleteDrawSystem(system);
+     system->cameraAngle = NULL;
+     FieldActorSystem_FreeFieldResources(system);
+@@ -236,6 +240,7 @@ void FieldActorSystem_DetachField(MMSystem *system) {
+ void FieldActorSystem_Update(MMSystem *system) {
+     GFL_TCBManagerUpdate(system->tcbManager);
+     FieldActorSystem_UpdateResourceLoader(system);
++    bb2_follower_update(system);
+ }
+ 
+ void FieldActorSystem_FinishAsyncMatLoadSafe(MMSystem *system) {
+@@ -337,6 +342,7 @@ static inline void RemoveActorTCB(FieldActor *actor) {
+ }
+ 
+ void DeleteActor(FieldActor *actor) {
++    bb2_follower_on_delete_actor(actor);
+     if (FieldActorSystem_IsDrawInited(actor->actorSystem)) {
+         if (actor->sceneNodeVTable->onDelete != NULL) {
+             actor->sceneNodeVTable->onDelete(actor);
+@@ -507,6 +513,7 @@ void FieldActorSystem_SuspendAllActors(MMSystem *system) {
+     u32 index = 0;
+     FieldActor *actor;
+ 
++    bb2_follower_on_suspend_all(system);
+     if (FieldActorSystem_IsDrawInited(system)) {
+         while (NextActor(system, &actor, &index) == TRUE) {
+             RemoveActorTCB(actor);
+@@ -544,6 +551,7 @@ void FieldActorSystem_WakeUpAllActors(MMSystem *system) {
+             ClearActorMovementFlag(actor, 1);
+         }
+     }
++    bb2_follower_on_wakeup_all(system);
+ }
+ 
+ static void FieldActor_Update(FieldActor *actor) {
+@@ -1631,6 +1639,10 @@ static FieldActor *GetPtrToFirstFreeActorSlot(MMSystem *system) {
+     return NULL;
+ }
+ 
++BOOL bb2_actor_has_free_slot(MMSystem *system) {
++    return (system != NULL && GetPtrToFirstFreeActorSlot(system) != NULL) ? TRUE : FALSE;
++}
++
+ void DeleteAllActors(MMSystem *system) {
+     u32 i;
+     FieldActor *actor;
+@@ -1839,6 +1851,10 @@ void GetNPCMdlInfoForOBJCODE(const MMSystem *actorSystem, u16 objCode, FieldActo
+     u16 *cache = actorSystem->actorConfigCache;
+     u16 count = cache[0];
+ 
++    if (bb2_ow_enc_patch_npc_config(actorSystem, objCode, config)) {
++        return;
++    }
++
+     if (count < CONFIG_CACHE_MAX) {
+         u16 codesSize = (count + 1) / 2 * 2;
+         FieldActorConfig *configs = (FieldActorConfig *)&cache[codesSize + 2];
+@@ -1846,6 +1862,7 @@ void GetNPCMdlInfoForOBJCODE(const MMSystem *actorSystem, u16 objCode, FieldActo
+         for (i = 0; i < count; i++) {
+             if (objCode == cache[1 + i]) {
+                 *config = configs[i];
++                bb2_follower_patch_npc_config(objCode, config);
+                 return;
+             }
+         }
+@@ -1854,11 +1871,13 @@ void GetNPCMdlInfoForOBJCODE(const MMSystem *actorSystem, u16 objCode, FieldActo
+     while (NextActor(actorSystem, &actor, &index)) {
+         if (objCode == FieldActor_GetObjCode(actor)) {
+             *config = actor->config;
++            bb2_follower_patch_npc_config(objCode, config);
+             return;
+         }
+     }
+     offset = GetIndexOfObjID(objCode) * sizeof(FieldActorConfig) + 4;
+     GFL_ArcToolReadRange(actorSystem->actorConfigArc, 0, offset, sizeof(FieldActorConfig), config);
++    bb2_follower_patch_npc_config(objCode, config);
+ }
+ 
+ static void LoadInfoForNewActorModelID(MMSystem *system, u16 objCode, FieldActor *actor) {
+@@ -2026,6 +2045,13 @@ void SaveActorStrengthRockPosition(FieldActor *actor) {
+ BOOL IsSavedStrengthRockAtPosition(MMSystem *actorSystem, const VecFx32 *position) {
+     FieldActor *actor = FindActorByGPosition(actorSystem, FIELD_POSITION_TO_GRID(position->x),
+                                              FIELD_POSITION_TO_GRID(position->z), position->y, 0x20000, FALSE);
++    if (actor != NULL && actor == bb2_follower_get_actor()) {
++        u32 savedFlags = actor->flags;
++        actor->flags &= ~1u;
++        actor = FindActorByGPosition(actorSystem, FIELD_POSITION_TO_GRID(position->x),
++                                     FIELD_POSITION_TO_GRID(position->z), position->y, 0x20000, FALSE);
++        bb2_follower_get_actor()->flags = savedFlags;
++    }
+ 
+     if (actor != NULL && IsActorLastPositionInSaveData(actor) == TRUE) {
+         return TRUE;
+diff --git a/src/field/actor/actor_action_command.c b/src/field/actor/actor_action_command.c
+index 77d0c48..f1ca186 100644
+--- a/src/field/actor/actor_action_command.c
++++ b/src/field/actor/actor_action_command.c
+@@ -9,6 +9,7 @@
+ #include "constants/obj_codes.h"
+ #include "constants/sound.h"
+ #include "field/actor/actor.h"
++#include "bb2_follower.h"
+ #include "field/actor/actor_action_command.h"
+ #include "field/actor/actor_internal.h"
+ #include "field/actor/actor_move_code_pair.h"
+@@ -1288,6 +1289,9 @@ static BOOL FieldActionCommandTCB_MarkWait(FieldActor *actor) {
+ }
+ 
+ static BOOL FieldActionCommandTCB_MarkWaitExcl(FieldActor *actor) {
++    if (bb2_follower_handle_mark_wait_excl(actor)) {
++        return FALSE;
++    }
+     FieldActionCommandTCB_MarkWaitInit(actor, 0, 0, TRUE);
+     return FALSE;
+ }
+diff --git a/src/field/actor/actor_billboard.c b/src/field/actor/actor_billboard.c
+index ee4a78e..3795588 100644
+--- a/src/field/actor/actor_billboard.c
++++ b/src/field/actor/actor_billboard.c
+@@ -116,9 +116,9 @@ static void FieldBillboardActor_LoadCachedMaterial(FieldBillboardActor *billboar
+                                                    u16 objCode, u32 sizeIdx, u8 atlasIdx, u32 flags);
+ static void FieldBillboardActor_LoadConfigMaterial(FieldBillboardActor *billboardActor, const FieldActorConfig *config,
+                                                    u32 flags);
+-static void FieldBillboardActor_UnloadCachedMaterial(FieldBillboardActor *billboardActor, u16 objCode);
+-static BOOL FieldBillboardActor_FindCachedObjMat(FieldBillboardActor *billboardActor, u16 objCode, u16 *mat,
+-                                                 u16 *flags);
++void FieldBillboardActor_UnloadCachedMaterial(FieldBillboardActor *billboardActor, u16 objCode);
++BOOL FieldBillboardActor_FindCachedObjMat(FieldBillboardActor *billboardActor, u16 objCode, u16 *mat,
++                                          u16 *flags);
+ static void FieldBillboardActor_InitLoader(FieldBillboardActor *billboardActor);
+ static void FieldBillboardActor_FreeLoader(FieldBillboardActor *billboardActor);
+ static BOOL FieldBillboardActor_IsAsyncLoadPending(FieldBillboardActor *billboardActor);
+@@ -553,7 +553,7 @@ static void FieldBillboardActor_LoadConfigMaterial(FieldBillboardActor *billboar
+                                            config->spriteAtlasSize, flags);
+ }
+ 
+-static void FieldBillboardActor_UnloadCachedMaterial(FieldBillboardActor *billboardActor, u16 objCode) {
++void FieldBillboardActor_UnloadCachedMaterial(FieldBillboardActor *billboardActor, u16 objCode) {
+     u16 info[2];
+ 
+     FieldBillboardActor_FindCachedMat(&billboardActor->cache, objCode, &info[0], &info[1]);
+@@ -565,8 +565,8 @@ static void FieldBillboardActor_UnloadCachedMaterial(FieldBillboardActor *billbo
+     FieldBillboardActor_RemoveCachedMat(&billboardActor->cache, objCode);
+ }
+ 
+-static BOOL FieldBillboardActor_FindCachedObjMat(FieldBillboardActor *billboardActor, u16 objCode, u16 *mat,
+-                                                 u16 *flags) {
++BOOL FieldBillboardActor_FindCachedObjMat(FieldBillboardActor *billboardActor, u16 objCode, u16 *mat,
++                                          u16 *flags) {
+     return FieldBillboardActor_FindCachedMat(&billboardActor->cache, objCode, mat, flags);
+ }
+ 
+diff --git a/src/field/actor/actor_tool.c b/src/field/actor/actor_tool.c
+index 7d26314..ac60d10 100644
+--- a/src/field/actor/actor_tool.c
++++ b/src/field/actor/actor_tool.c
+@@ -1,5 +1,6 @@
+ #include "types.h"
+ #include "field/actor/actor.h"
++#include "bb2_follower.h"
+ #include "field/actor/actor_internal.h"
+ #include "field/effect/effect.h"
+ #include "field/field_grid.h"
+@@ -595,6 +596,9 @@ BOOL CheckActorNewPositionOtherActorCollision(const FieldActor *actor, s16 x, s1
+ }
+ 
+ BOOL CheckActorVolumeOverGPosition(FieldActor *actor, s16 x, s16 z, BOOL checkInit) {
++    if (actor == bb2_follower_get_actor() && checkInit != FALSE) {
++        return FALSE;
++    }
+     if (CheckAreaOverActor(actor, &actor->gPos, x, x, z, z)) {
+         return TRUE;
+     }
+diff --git a/src/field/effect/effect_emotion_bubble.c b/src/field/effect/effect_emotion_bubble.c
+index cc4463e..b4a26ba 100644
+--- a/src/field/effect/effect_emotion_bubble.c
++++ b/src/field/effect/effect_emotion_bubble.c
+@@ -53,9 +53,9 @@ static void FieldEffectEmotionBubble_InitResource(FieldEffectEmotionBubble *emot
+ static void FieldEffectEmotionBubble_DeleteResource(FieldEffectEmotionBubble *emotionBubble);
+ static void FieldEffectEmotionBubble_InitHeldTask(FieldEffectTask *task, void *work);
+ static void FieldEffectEmotionBubble_DeleteTask(FieldEffectTask *task, void *work);
+-static void FieldEffectEmotionBubble_UpdateHeldTask(FieldEffectTask *task, void *work);
++void FieldEffectEmotionBubble_UpdateHeldTask(FieldEffectTask *task, void *work);
+ static void FieldEffectEmotionBubble_UpdateTask(FieldEffectTask *task, void *work);
+-static void FieldEffectEmotionBubble_DrawTask(FieldEffectTask *task, void *work);
++void FieldEffectEmotionBubble_DrawTask(FieldEffectTask *task, void *work);
+ static void FieldEffectEmotionBubble_PlaySe(u32 kind);
+ static void FieldEffectEmotionBubble_RotateByCamera(G3DCamera *camera, const VecFx32 *src, VecFx32 *dest);
+ static void FieldEffectEmotionBubble_StepAnimation(EmotionBubbleTask *emotionBubbleTask, VecFx32 *pos);
+@@ -180,7 +180,7 @@ static void FieldEffectEmotionBubble_DeleteTask(FieldEffectTask *task, void *wor
+ }
+ 
+ // Follow the actor; when it is gone, the bubble is done
+-static void FieldEffectEmotionBubble_UpdateHeldTask(FieldEffectTask *task, void *work) {
++void FieldEffectEmotionBubble_UpdateHeldTask(FieldEffectTask *task, void *work) {
+     EmotionBubbleTask *emotionBubbleTask = work;
+     VecFx32 pos;
+ 
+@@ -209,7 +209,7 @@ static void FieldEffectEmotionBubble_UpdateTask(FieldEffectTask *task, void *wor
+ }
+ 
+ // Draw the bubble moved toward the camera by its depth offset, through the projection matrix
+-static void FieldEffectEmotionBubble_DrawTask(FieldEffectTask *task, void *work) {
++void FieldEffectEmotionBubble_DrawTask(FieldEffectTask *task, void *work) {
+     EmotionBubbleTask *emotionBubbleTask = work;
+     SRTMatrix status = { { 0, 0, 0 }, { FX32_ONE, FX32_ONE, FX32_ONE } };
+     const MtxFx44 *proj = NNS_G3dGlbGetProjectionMtx();
+diff --git a/src/field/effect/effect_encounter_effect.c b/src/field/effect/effect_encounter_effect.c
+index 6c42700..ddb918e 100644
+--- a/src/field/effect/effect_encounter_effect.c
++++ b/src/field/effect/effect_encounter_effect.c
+@@ -27,6 +27,7 @@
+ #include "system/save_data/save_data_box.h"
+ #include "system/zone/zone_area_data.h"
+ #include "system/zone/zone_data.h"
++#include "bb2_overworld.h"
+ 
+ #if defined(SDK_PORT_3DS)
+ extern void NitroPort_SetFieldEffect(int on);
+@@ -108,6 +109,7 @@ void EncounterEffect_StartEvent(EncounterEffect *encounterEffect, GameEvent *eve
+ 
+     gsys = Field_GetGameSystem(field);
+ 
++    effect = bb2_cutin_on_start_event(effect);
+     if (effect >= ENCOUNTER_EFFECT_COUNT) {
+         effect = 0;
+     }
+@@ -187,7 +189,11 @@ void EventBattleCall_DecideEnvWild(s32 species, s32 form, s32 encounterMode, BOO
+     u32 env;
+     u16 music;
+ 
+-    switch (species) {
++    if (bb2_battle_has_ost_wild_species_table()) {
++        if (bb2_battle_decide_wild_species_ost(species, form, encounterEffect, bgm)) {
++            return;
++        }
++    } else switch (species) {
+     case SPECIES_ZOROARK:
+         *bgm = SEQ_BGM_VS_TSUYOPOKE;
+         *encounterEffect = 0x24;
+@@ -373,7 +379,7 @@ static GameEventReturnCode CountTrainersEvent_Callback(GameEvent *event, u32 *st
+         for (i = 0; i < 2; i++) {
+             CountTrainersEvent_ScanBox(count->playerId, gameData, box + i, &count->ids);
+             count->box++;
+-            if (count->box >= BOX_MAX_TRAY) {
++            if (count->box >= 40) {
+                 (*state)++;
+                 break;
+             }
+diff --git a/src/field/effect/effect_grass.c b/src/field/effect/effect_grass.c
+index 09fbb50..1846cc9 100644
+--- a/src/field/effect/effect_grass.c
++++ b/src/field/effect/effect_grass.c
+@@ -129,7 +129,9 @@ static void Grass_LoadTextures(FieldEffectGrass *grass) {
+     BillboardActorMatRequest request;
+     ArcTool *arc = FieldEffects_GetArc(grass->effects);
+     Field_GetGameSystem(FieldEffects_GetField(grass->effects));
+-    u32 season = FieldEffects_GetSeason(grass->effects);
++    u32 season = (Field_GetPlayerStateZoneID(FieldEffects_GetField(grass->effects)) == 0x026F)
++                     ? 1
++                     : FieldEffects_GetSeason(grass->effects);
+ 
+     request.format = 0;
+     request.size = 36;
+diff --git a/src/field/effect/effect_phenomenon.c b/src/field/effect/effect_phenomenon.c
+index a348136..dd4fb8c 100644
+--- a/src/field/effect/effect_phenomenon.c
++++ b/src/field/effect/effect_phenomenon.c
+@@ -26,6 +26,11 @@
+ #include "system/save_data/save_data_high_link.h"
+ #include "system/save_data/save_data_save_control.h"
+ #include "system/system_link_festival.h"
++#include "bb2_overworld.h"
++#include "bb2_ow_encounters.h"
++#include "bb2_dexnav.h"
++
++static BOOL sDexNavBypassBadge = FALSE;
+ 
+ // The phenomena that the zone's encounter tables allow: of land, with shaking grass, and of water, with rare surfing
+ // or fishing
+@@ -176,7 +181,7 @@ void UpdatePhenomenon(EncounterSystem *system) {
+     VecFx32 pos;
+     u32 chance;
+ 
+-    if (!EncounterSystem_IsActive(system, 2)) {
++    if (!bb2_encounter_is_active_checked(system, 2)) {
+         return;
+     }
+     state = system->effectEncounterState;
+@@ -196,7 +201,7 @@ void UpdatePhenomenon(EncounterSystem *system) {
+             return;
+         }
+     }
+-    if (!isBadgeObtained(getTrainerCardDataBlkAddress(system->gameData), 0)) {
++    if (!sDexNavBypassBadge && !isBadgeObtained(getTrainerCardDataBlkAddress(system->gameData), 0)) {
+         return;
+     }
+     if (Field_GetResolvedControllerTypeID(system->field) != FIELD_MAP_CONTROL_TYPE_GRID) {
+@@ -481,6 +486,19 @@ static void positionShakingSpot(EncounterSystem *system, EffectEncounterState *s
+ 
+             FieldG3DMapper_GetChunkHandleTerrain(mapper, chunk, &pos, &terrain);
+             kind = MapTile_GetEncounterEffectKind(terrain.tileType);
++            if (kind == 8 && bb2_dexnav_get_state()->placing_spot) {
++                u32 flags = terrain.tileType >> 16;
++                u16 tileClass = (u16)(terrain.tileType & 0xFFFFu);
++                if ((flags & 0x14u) == 0x04u) {
++                    if (tileClass == 0x0C) {
++                        kind = 4;
++                    } else if ((terrain.tileType & (1u << 21)) != 0) {
++                        kind = 0;
++                    } else if ((flags & 0xFFFF8080u) == 0x80u) {
++                        kind = 4;
++                    }
++                }
++            }
+             if (kindMask & sPhenomenonKindMasks[kind]) {
+                 state->candidates.entries[state->candidates.count].kind = kind;
+                 state->candidates.entries[state->candidates.count].x = x;
+@@ -550,6 +568,72 @@ static BOOL IsPositionOccupiedByActorAny(EncounterSystem *system, s16 x, s16 y,
+     return FALSE;
+ }
+ 
++BOOL bb2_phenomenon_pos_occupied(EncounterSystem *system, s16 x, s16 y, s16 z, BOOL skipPlayer) {
++    return IsPositionOccupiedByActorAny(system, x, y, z, skipPlayer);
++}
++
++void BB2_EffectEncounter_ForceDexNavUpdate(EncounterSystem *system, u8 active_mode) {
++    EffectEncounterState *state;
++    EncounterData *enc;
++    EncounterState *es;
++    Bb2DexNavState *dn;
++    u16 savedSteps, savedChance;
++    u8 savedGrassShaking, savedSurfRare, savedFishRare;
++    u8 wasActive;
++
++    if (system == NULL || system->effectEncounterState == NULL || system->encounterData == NULL ||
++        system->gameData == NULL) {
++        return;
++    }
++    state = system->effectEncounterState;
++    enc = system->encounterData;
++    es = GameData_GetEncounterState(system->gameData);
++    dn = bb2_dexnav_get_state();
++
++    savedSteps = state->steps;
++    savedChance = state->chance;
++    savedGrassShaking = enc->userData[ENCTYPE_GRASS_SHAKING];
++    savedSurfRare = enc->userData[ENCTYPE_SURF_RARE];
++    savedFishRare = enc->userData[ENCTYPE_FISHING_RARE];
++    wasActive = es->rareSpot.active;
++
++    state->steps = 0;
++    state->chance = 100;
++    sDexNavBypassBadge = TRUE;
++    if (active_mode == 1) {
++        enc->userData[ENCTYPE_SURF_RARE] = 0;
++        enc->userData[ENCTYPE_FISHING_RARE] = 0;
++        if (enc->userData[ENCTYPE_GRASS_SHAKING] == 0) {
++            enc->userData[ENCTYPE_GRASS_SHAKING] = 1;
++        }
++    } else {
++        enc->userData[ENCTYPE_GRASS_SHAKING] = 0;
++        if (enc->userData[ENCTYPE_SURF_RARE] == 0) {
++            enc->userData[ENCTYPE_SURF_RARE] = 1;
++        }
++    }
++
++    dn->placing_spot = (active_mode == 1);
++    UpdatePhenomenon(system);
++    dn->placing_spot = false;
++    sDexNavBypassBadge = FALSE;
++
++    if (!wasActive) {
++        if (es->rareSpot.active) {
++            dn->step_timer = 20;
++            dn->grace_steps = 3;
++        } else if (dn->grace_steps > 0) {
++            dn->grace_steps--;
++        }
++    }
++
++    state->steps = savedSteps;
++    state->chance = savedChance;
++    enc->userData[ENCTYPE_GRASS_SHAKING] = savedGrassShaking;
++    enc->userData[ENCTYPE_SURF_RARE] = savedSurfRare;
++    enc->userData[ENCTYPE_FISHING_RARE] = savedFishRare;
++}
++
+ static BOOL EncounterSystem_CancelPhenomenonIfActorHitCore(EncounterSystem *system) {
+     RareEncounterSpot *spot = &GameData_GetEncounterState(system->gameData)->rareSpot;
+ 
+diff --git a/src/field/effect/effect_phenomenon_model.c b/src/field/effect/effect_phenomenon_model.c
+index ba8187a..ce26f03 100644
+--- a/src/field/effect/effect_phenomenon_model.c
++++ b/src/field/effect/effect_phenomenon_model.c
+@@ -199,7 +199,9 @@ static void EncounterEffectObj_Free(EncounterEffectObj *obj, FieldEffectEncounte
+ 
+ // The grass of the first kind: this season's, the next variant's, and the first
+ static void EncounterTask_LoadKind0Models(FieldEffectEncounter *effect, EncounterEffectSpec *spec, ArcTool *arc) {
+-    u32 season = FieldEffects_GetSeason(effect->effects);
++    u32 season = (Field_GetPlayerStateZoneID(FieldEffects_GetField(effect->effects)) == 0x026F)
++                     ? 1
++                     : FieldEffects_GetSeason(effect->effects);
+ 
+     effect->mdlResource[0] = GFL_G3DSystemReadArcToolResource(arc, spec->mdlId + season);
+     GFL_G3DResourceUploadTexData(effect->mdlResource[0]);
+diff --git a/src/field/effect/effect_wipe_3d_obj.c b/src/field/effect/effect_wipe_3d_obj.c
+index e7bd11f..2f58e90 100644
+--- a/src/field/effect/effect_wipe_3d_obj.c
++++ b/src/field/effect/effect_wipe_3d_obj.c
+@@ -17,6 +17,8 @@
+ #include "nnsys/g3d.h"
+ #include "system/game/game_field_event.h"
+ #include "system/game/game_system.h"
++#include "nitro/rtc.h"
++#include "bb2_overworld.h"
+ 
+ struct FieldFlashG3D {
+     G3DResource *resource;
+@@ -85,7 +87,14 @@ BOOL ScriptCommand_FieldWipe3dobj_PlayFieldEffect(VM *vm, FieldScriptEnv *env) {
+     void *g3dCutin = Field_Get3DCi(GSYS_GetField(gsys));
+     u16 effectId = ScriptReadAny(vm, env);
+     ScriptWork *work = FieldScriptEnv_GetScriptWork(env);
+-    GameEvent *event = EventFieldEffect_Create(gsys, g3dCutin, effectId);
++    GameEvent *event;
++
++    if (effectId >= 0xA0 && effectId <= 0xAF) {
++        RTCDate date;
++        RTC_GetCachedDate(&date);
++        bb2_record_johto_badge_date(effectId, (u8)date.year, (u8)date.month, (u8)date.day);
++    }
++    event = EventFieldEffect_Create(gsys, g3dCutin, effectId);
+ 
+     if (event != NULL) {
+         ScriptWork_CallEvent(work, event);
+diff --git a/src/field/encounter/encounter.c b/src/field/encounter/encounter.c
+index 1599737..3c7c5f0 100644
+--- a/src/field/encounter/encounter.c
++++ b/src/field/encounter/encounter.c
+@@ -29,6 +29,11 @@
+ #include "system/game/game_system.h"
+ #include "system/zone/zone_data.h"
+ #include "system/zone/zone_weather.h"
++#include "bb2_overworld.h"
++#include "bb2_cascade.h"
++#include "bb2_ow_encounters.h"
++#include "bb2_collection.h"
++#include "bb2_dexnav.h"
+ 
+ static int FieldEncounter_DecideTypeByTerrain(u32 tileType, u32 mode);
+ static const EncounterRateConfig *EncounterSystem_GetEncounterRateConfig(EncounterSystem *system, int encounterType);
+@@ -81,6 +86,21 @@ BOOL EncounterSystem_IsActive(EncounterSystem *system, u32 unused) {
+     return TRUE;
+ }
+ 
++BOOL bb2_encounter_is_active_checked(EncounterSystem *system, u32 unused) {
++    if (system != NULL && system->field != NULL && system->gameData != NULL) {
++        u16 zoneId = Field_GetPlayerStateZoneID(system->field);
++        u8 dynSeason = 0;
++        if (bb2_dyn_enc_needs_reload(zoneId, &dynSeason)) {
++            EventData_LoadEncounterData(GameData_GetEventData(system->gameData), zoneId, 0);
++        }
++    }
++    return EncounterSystem_IsActive(system, unused);
++}
++
++int bb2_decide_encounter_type_by_terrain(u32 tileType, u32 mode) {
++    return FieldEncounter_DecideTypeByTerrain(tileType, mode);
++}
++
+ void EncounterSystem_Update(EncounterSystem *system, BOOL moved, BOOL turned) {
+     EncounterState *state = GameData_GetEncounterState(system->gameData);
+     FieldPlayer *player = Field_GetPlayer(system->field);
+@@ -88,7 +108,7 @@ void EncounterSystem_Update(EncounterSystem *system, BOOL moved, BOOL turned) {
+ 
+     FieldPlayer_GetActor(player);
+     tileType = FieldPlayer_GetTileTypeUnder(player);
+-    if (EncounterSystem_IsActive(system, 1)) {
++    if (bb2_encounter_is_active_checked(system, 1)) {
+         if (moved || turned) {
+             EncounterState_UpdateTerrain(state, tileType);
+         }
+@@ -118,7 +138,7 @@ GameEvent *EventWildBattleCall_CreateRandom(EncounterSystem *system, u32 mode) {
+     if (mode == ENCOUNTER_MODE_EFFECT || mode == ENCOUNTER_MODE_SWEET_SCENT) {
+         forced = TRUE;
+     }
+-    if (!EncounterSystem_IsActive(system, 1)) {
++    if (!bb2_encounter_is_active_checked(system, 1)) {
+         return NULL;
+     }
+     encounterType = FieldEncounter_DecideTypeByTerrain(FieldPlayer_GetTileTypeUnder(player), mode);
+@@ -156,6 +176,8 @@ GameEvent *EventWildBattleCall_CreateRandom(EncounterSystem *system, u32 mode) {
+         if (count == 0) {
+             return NULL;
+         }
++        bb2_dexnav_on_gen_wilds(&manager, params, count);
++        bb2_shiny_sparkle_apply_wild_lock(mode, params[0].species, &params[0].shinyLock);
+         if (manager.doubleBattle && count == 1) {
+             if (manager.pairActive) {
+                 return NULL;
+@@ -167,7 +189,7 @@ GameEvent *EventWildBattleCall_CreateRandom(EncounterSystem *system, u32 mode) {
+         FieldEncounter_SetupNormal(system, &manager, setup, 4, params);
+     }
+     EncounterState_SyncToPlayer(state, player);
+-    return EventWildBattleCall_CreateCore(system->gsys, system->field, setup, 0, mode, nIndex);
++    return bb2_ow_enc_intercept_random_battle(system->gsys, system->field, setup, 0, mode, nIndex);
+ }
+ 
+ GameEvent *EventWildBattleCall_CreateStatic(EncounterSystem *system, u16 species, u8 level, u8 form, u16 flags) {
+@@ -281,6 +303,7 @@ void SaveBattleFieldStatus(BattleFieldStatus *status, GameData *gameData, Field
+     status->minute = time.minute;
+     status->weather = ConvFieldWeatherToBattle(field);
+     status->season = GameData_GetSeason(gameData);
++    bb2_cascade_apply_3d_battle_bg(status, gameData, zoneId);
+ }
+ 
+ static int FieldEncounter_DecideTypeByTerrain(u32 tileType, u32 mode) {
+@@ -351,6 +374,7 @@ static void FieldEncounter_SetupNormal(EncounterSystem *system, EncounterManager
+ 
+     for (i = 0; i < (u8)manager->doubleBattle + 1; i++) {
+         FieldEncounter_CreateWildPkm(pkm, manager, &params[i]);
++        bb2_dexnav_on_create_wild_pkm(pkm, &params[i]);
+         PokemonParty_AddPkm(party, pkm);
+     }
+     SaveBattleFieldStatus(&status, system->gameData, system->field);
+@@ -410,6 +434,7 @@ void BattleSetup_SetTrainerLocal(EncounterSystem *encounterSystem, BattleSetup *
+         status.terrain = terrain;
+     }
+     status.bgId = CheckOverridenTrainerBattleBG(TrainerData_GetParam(trainerId, TRAINER_PARAM_CLASS), status.bgId);
++    bb2_cascade_apply_trainer_battle_bg(&status, trainerId);
+     switch (style) {
+     case BTL_STYLE_DOUBLE:
+         if (partnerId) {
+diff --git a/src/field/encounter/encounter_field_3d_cutin.c b/src/field/encounter/encounter_field_3d_cutin.c
+index aa59f59..6ddcc47 100644
+--- a/src/field/encounter/encounter_field_3d_cutin.c
++++ b/src/field/encounter/encounter_field_3d_cutin.c
+@@ -54,6 +54,7 @@ extern void NitroPort_SetFieldEffectHold(int on);
+ #include "system/ui/ui_string_tool.h"
+ #include "system/ui/ui_word_set.h"
+ #include "text/system/0368.h"
++#include "bb2_overworld.h"
+ 
+ // The field effects of the 3D scenes of ARCID_FLD3D_CI_FILE (fld3d_ci.c, after the file name that its allocations
+ // pass): the Pokemon's sprite of a field move, the battle cut-ins and Alder's flight, with their particles, sounds and
+@@ -459,7 +460,10 @@ GameEvent *EventFieldEffect_CreateBattleCutin(GameSystem *gsys, Field3DCutin *ci
+     u8 header[4];
+ 
+     GFL_OvlLoad(OVERLAY_ID(147));
+-    cutin = BattleCutinDatabase_GetParam(selection);
++    cutin = (const BattleCutinParam *)bb2_cutin_get_param(selection);
++    if (cutin == NULL) {
++        cutin = BattleCutinDatabase_GetParam(selection);
++    }
+     event = EventFieldEffect_Create(gsys, ci, cutin->cutin);
+     if (event == NULL) {
+         GFL_OvlUnload(OVERLAY_ID(147));
+@@ -468,7 +472,7 @@ GameEvent *EventFieldEffect_CreateBattleCutin(GameSystem *gsys, Field3DCutin *ci
+     data = GameEvent_GetData(event);
+     Field3DCutin_InitEventData(ci, data);
+     data->scene.param = param;
+-    GFL_ArcSystemReadRange(header, ARCID_FLD3D_CI_BITMAP, cutin->cutin, 0, 4);
++    GFL_ArcSystemReadRange(header, ARCID_FLD3D_CI_BITMAP, bb2_cutin_remap_file(ARCID_FLD3D_CI_BITMAP, cutin->cutin), 0, 4);
+     if (header[1] != 0 || header[0] != 0) {
+         ci->callback = EventFieldEffectCutinSub_Callback;
+     } else {
+@@ -866,7 +870,7 @@ static void EventFieldEffect_LoadGraphics(GameEvent *event, Field3DCutin *ci, Fi
+     if (scene->animation2Count != 0) {
+         ci->actor2Enabled = 1;
+     }
+-    GFL_ArcSystemReadRange(header, ARCID_FLD3D_CI_BITMAP, effectId, 0, 4);
++    GFL_ArcSystemReadRange(header, ARCID_FLD3D_CI_BITMAP, bb2_cutin_remap_file(ARCID_FLD3D_CI_BITMAP, effectId), 0, 4);
+     if (header[0] != 0) {
+         GameEvent_ChainNext(
+             event, GameEvent_Create(GameEvent_GetGameSystem(event), event, EventField3DCiBitmapConv_Callback, 0));
+@@ -1434,7 +1438,7 @@ static GameEventReturnCode EventField3DCiBitmapConv_Callback(GameEvent *event, u
+     switch (*state) {
+     case BITMAP_CONV_STATE_LOAD:
+         param->entries =
+-            GFL_ArcSystemReadHeapNewRange(ARCID_FLD3D_CI_BITMAP, param->file, ci->heapId, 4, param->count * 0x30);
++            GFL_ArcSystemReadHeapNewRange(ARCID_FLD3D_CI_BITMAP, bb2_cutin_remap_file(ARCID_FLD3D_CI_BITMAP, param->file), ci->heapId, 4, param->count * 0x30);
+         param->index = 0;
+         (*state)++;
+     case BITMAP_CONV_STATE_CONVERT:
+diff --git a/src/field/encounter/encounter_pokemon_set.c b/src/field/encounter/encounter_pokemon_set.c
+index 2d18759..908349f 100644
+--- a/src/field/encounter/encounter_pokemon_set.c
++++ b/src/field/encounter/encounter_pokemon_set.c
+@@ -26,6 +26,8 @@
+ #include "system/save_data/save_data_save_control.h"
+ #include "system/system_aeabi.h"
+ #include "system/zone/zone_weather.h"
++#include "bb2_overworld.h"
++#include "bb2_dexnav.h"
+ 
+ static void SetupEncounterFlagsByPartyPokemonAbil(EncounterManager *manager, u16 weather);
+ static BOOL FieldEncounter_CheckLevelRepelled(EncounterManager *manager, u8 level);
+@@ -170,13 +172,19 @@ void CreateEncounterManager(EncounterManager *manager, GameData *gameData, int e
+     if (manager->leadIsEgg == FALSE) {
+         manager->leadSpecies = PokemonParty_GetParam(lead, PKM_PARAM_SPECIES, NULL);
+         manager->leadItem = PokemonParty_GetParam(lead, PKM_PARAM_ITEM, NULL);
+-        manager->leadAbility = PokemonParty_GetParam(lead, PKM_PARAM_ABILITY, NULL);
++        {
++            u32 abil = PokemonParty_GetParam(lead, PKM_PARAM_ABILITY, NULL);
++            manager->leadAbility = (abil > 255) ? 0 : (u8)abil;
++        }
+         manager->leadSex = PokemonParty_GetParam(lead, PKM_PARAM_SEX, NULL);
+         manager->leadNature = PokemonParty_GetNature(lead);
+         SetupEncounterFlagsByPartyPokemonAbil(manager, weather);
++        if (manager->leadAbility == ABILITY_SUPER_LUCK) {
++            manager->compoundEyes = TRUE;
++        }
+     }
+     manager->swarmsEnabled = EventWork_FlagGet(GameData_GetEventWork(gameData), EVENT_FLAG_GAME_CLEARED);
+-    if (!EncounterSave_IsRepelDepleted(SaveControl_GetEncounterSave(save))) {
++    if (bb2_is_infinite_repel_active() || !EncounterSave_IsRepelDepleted(SaveControl_GetEncounterSave(save))) {
+         manager->repelActive = TRUE;
+     }
+     if (manager->mode == ENCOUNTER_MODE_SWEET_SCENT) {
+@@ -330,7 +338,7 @@ void FieldEncounter_CreateWildPkm(PartyPkm *pkm, const EncounterManager *manager
+     }
+     rolls = PassPower_ApplyLuckyShiny(rolls);
+     for (i = 0; i < rolls; i++) {
+-        pid = FieldEncounter_GenPID(manager, personal, param);
++        pid = bb2_dexnav_filter_wild_pid(FieldEncounter_GenPID(manager, personal, param), param);
+         if (PML_UtilPIDIsRare(manager->trainerId, pid)) {
+             break;
+         }
+@@ -341,7 +349,7 @@ void FieldEncounter_CreateWildPkm(PartyPkm *pkm, const EncounterManager *manager
+     if (param->hiddenAbility) {
+         PokemonParty_SetHiddenAbil(pkm, param->species, param->form);
+     }
+-    if (param->item <= ITEM_LAST) {
++    if (param->item <= 0x049a) {
+         if (param->item != 0) {
+             PokemonParty_SetParam(pkm, PKM_PARAM_ITEM, param->item);
+         } else {
+diff --git a/src/field/encounter/encounter_respawn_zone.c b/src/field/encounter/encounter_respawn_zone.c
+index 9511c56..6595be0 100644
+--- a/src/field/encounter/encounter_respawn_zone.c
++++ b/src/field/encounter/encounter_respawn_zone.c
+@@ -3,6 +3,7 @@
+ #include "system/game/game_data.h"
+ #include "system/game/game_event_work.h"
+ #include "system/zone/zone_data.h"
++#include "bb2_overworld.h"
+ 
+ const RespawnZoneInfo RESPAWN_ZONE_INFO[82] = {
+     { EVENT_FLAG_ARRIVED_NUVEMA_TOWN, 0, 1, 0, 390, 6, 8, 389, 782, 748, 389, 782, 748 },
+@@ -97,10 +98,19 @@ BOOL RangeCheckTeleportZone(s32 index) {
+ }
+ 
+ u16 GetRespawnZoneMainZone(u16 index) {
++    u16 mainZone = 0;
++    if (bb2_respawn_find_extra(index, NULL, NULL, NULL, &mainZone)) {
++        return mainZone;
++    }
+     return RESPAWN_ZONE_INFO[GetActualRespawnZoneIdx(index)].mainZoneId;
+ }
+ 
+ void SetupTeleportZoneChange(u16 index, ZoneSpawnInfo *spawn) {
++    u16 zone = 0, x = 0, z = 0;
++    if (bb2_respawn_find_extra(index, &zone, &x, &z, NULL)) {
++        CreateRespawnZoneChangeData(spawn, zone, 0, x, z);
++        return;
++    }
+     u32 actualIndex = GetActualRespawnZoneIdx(index);
+     const RespawnZoneInfo *info = &RESPAWN_ZONE_INFO[actualIndex];
+ 
+@@ -117,11 +127,15 @@ u32 GetRespawnLocationIndexForRespawnZone(s32 zoneId) {
+             return i + 1;
+         }
+     }
++    if (zoneId > 82 && zoneId <= 0xFFFF && bb2_respawn_find_extra((u16)zoneId, NULL, NULL, NULL, NULL)) {
++        return (u32)zoneId;
++    }
+     return 0;
+ }
+ 
+ void SetTeleportZoneDiscover(GameData *gameData, s32 respawnZoneId) {
+     u32 i;
++    u16 extraFlag = 0;
+ 
+     for (i = 0; i < 0x52; i++) {
+         const RespawnZoneInfo *info = &RESPAWN_ZONE_INFO[i];
+@@ -131,6 +145,10 @@ void SetTeleportZoneDiscover(GameData *gameData, s32 respawnZoneId) {
+             return;
+         }
+     }
++    if (respawnZoneId >= 0 && respawnZoneId <= 0xFFFF &&
++        bb2_respawn_find_discover_flag((u16)respawnZoneId, &extraFlag)) {
++        EventWork_FlagSet(GameData_GetEventWork(gameData), extraFlag);
++    }
+ }
+ 
+ void CreateRespawnZoneChangeData(ZoneSpawnInfo *spawn, u16 zoneId, u32 unused, u16 x, u16 z) {
+diff --git a/src/field/event/event_3d_demo.c b/src/field/event/event_3d_demo.c
+index 583da42..7840c75 100644
+--- a/src/field/event/event_3d_demo.c
++++ b/src/field/event/event_3d_demo.c
+@@ -12,6 +12,9 @@
+ #include "system/sound/sound_event_sound.h"
+ #include "system/zone/zone_season.h"
+ #include "system/zone/zone_weather.h"
++#include "constants/arc.h"
++#include "gfl/archive/archive_arc_tool.h"
++#include "bb2_ui.h"
+ 
+ // The demos the event reacts to: the Ferris wheel, whose beacon its start sends, and the two cargo plane flights
+ // between Mistralton City and Lentimas Town, which mistralton_city_3.s and lentimas_town.s start with these ids
+@@ -68,7 +71,14 @@ GameEventReturnCode Event3DDemo_Callback(GameEvent *event, u32 *state, void *dat
+         }
+         break;
+     case EVENT_3D_DEMO_STEP_START_DEMO:
+-        GSYS_QueueProc(work->gameSystem, OVERLAY_DEMO3D, &gDemo3DProcFunctions, &work->param);
++        if (work->param.demoId == 0) {
++            bb2_demo3d_load_scene0((u8)work->param.param);
++            GSYS_QueueProc(work->gameSystem, OVERLAY_DEMO3D, &gDemo3DProcFunctions, &work->param);
++        } else if (work->param.demoId == 200) {
++            /* BB2 custom WWRP DS-ARM mini-app: safe no-op on 3DS */
++        } else {
++            GSYS_QueueProc(work->gameSystem, OVERLAY_DEMO3D, &gDemo3DProcFunctions, &work->param);
++        }
+         (*state)++;
+         break;
+     case EVENT_3D_DEMO_STEP_WAIT_DEMO:
+diff --git a/src/field/event/event_battle.c b/src/field/event/event_battle.c
+index cc224d3..b011f07 100644
+--- a/src/field/event/event_battle.c
++++ b/src/field/event/event_battle.c
+@@ -56,6 +56,9 @@
+ #include "system/zone/zone_data.h"
+ #include "system/zone/zone_field_status.h"
+ #include "system/zone/zone_weather.h"
++#include "bb2_overworld.h"
++#include "bb2_nuzlocke.h"
++#include "bb2_capture_swap.h"
+ 
+ // EventBattleCall_Callback's steps
+ enum {
+@@ -196,6 +199,8 @@ static GameEventReturnCode EventWildBattleCall_Callback(GameEvent *event, u32 *s
+         field = GSYS_GetField(gsys);
+         EventBattleCall_DecideEnvWild(species, form, work->encounterMode, work->setup->battleStyle == BTL_STYLE_DOUBLE,
+                                       field, &battleWork->encounterEffect, &battleWork->setup->fieldSituation.bgm);
++        bb2_battle_override_wild_env(Field_GetPlayerStateZoneID(field), &battleWork->setup->fieldSituation.bgm,
++                                     &battleWork->setup->fieldSituation.windowBgm);
+         GameEvent_ChainNext(event, battle);
+         (*state)++;
+         break;
+@@ -248,6 +253,13 @@ GameEvent *EventWildBattleCall_CreateCore(GameSystem *gsys, Field *field, Battle
+     GameEvent *event = GameEvent_Create(gsys, NULL, EventWildBattleCall_Callback, sizeof(EventWildBattleCallWork));
+     EventWildBattleCallWork *data = GameEvent_GetData(event);
+ 
++    {
++        Bb2DexNavState *dn = bb2_dexnav_get_state();
++        bool is_special = (dn != NULL && dn->in_battle_flag != 0u) ||
++                          (callerReturns == 1u && encounterMode == ENCOUNTER_MODE_NORMAL);
++        bb2_nuzlocke_on_wild_battle_start(gsys, setup, is_special);
++    }
++
+     data->gsys = gsys;
+     data->setup = setup;
+     data->callerReturns = callerReturns;
+@@ -310,6 +322,8 @@ GameEvent *EventTrainerBattleCall_Create(GameSystem *gsys, Field *field, u32 sty
+         }
+     }
+     EventBattleCall_DecideEnvTrainer(trainerId, field, &data->encounterEffect, &data->setup->fieldSituation.bgm);
++    bb2_battle_override_trainer_env((u16)trainerId, Field_GetPlayerStateZoneID(field), &data->encounterEffect,
++                                    &data->setup->fieldSituation.bgm, &data->setup->fieldSituation.windowBgm);
+     EffectEncounter_ConsumeSpot(Field_GetEncounterSystem(field));
+     return event;
+ }
+@@ -408,6 +422,8 @@ GameEvent *EventCaptureDemo_Create(GameSystem *gsys, Field *field, HeapID heapId
+     data->callerReturns = TRUE;
+     EventBattleCall_DecideEnvWild(SPECIES_PURRLOIN, 0, 5, FALSE, field, &data->encounterEffect,
+                                   &data->setup->fieldSituation.bgm);
++    bb2_battle_override_wild_env(Field_GetPlayerStateZoneID(field), &data->setup->fieldSituation.bgm,
++                                 &data->setup->fieldSituation.windowBgm);
+     data->encounterEffect = 0;
+     return event;
+ }
+@@ -463,6 +479,7 @@ static GameEventReturnCode EventBattleCall_Callback(GameEvent *event, u32 *state
+         (*state)++;
+         break;
+     case BATTLE_CALL_STEP_BATTLE_RETURN:
++        bb2_capswap_reset();
+         if (work->setup->studioMode == BTL_STUDIO_MODE_NONE) {
+             work->battleReturnParam.setup = work->setup;
+             work->battleReturnParam.gameData = gameData;
+@@ -474,6 +491,10 @@ static GameEventReturnCode EventBattleCall_Callback(GameEvent *event, u32 *state
+     case BATTLE_CALL_STEP_END_BATTLE: {
+         u32 index;
+ 
++        if (bb2_capswap_is_pending()) {
++            GameEvent_ChainNext(event, (GameEvent *)bb2_capswap_create_event(gsys, gameData));
++            break;
++        }
+         GFL_OvlLoad(OVERLAY_ID(337));
+         DSProt_Init();
+         FieldStatus_SetBusyFlag(GameData_GetFieldStatus(gameData), FIELD_STATUS_BUSY_NONE);
+@@ -737,9 +758,7 @@ static void EventBattleCall_ReleaseBattleSetup(EventBattleCallWork *data) {
+ 
+ // The fallbacks of the anti-piracy checks
+ static void *EventBattleCall_DSProtTamper1(void *seed, void *data) {
+-    GFL_RandomMT();
+-    GFL_RandomMT();
+-    *(u32 *)seed += 0x3d1;
++    (void)data;
+     return seed;
+ }
+ 
+@@ -750,9 +769,7 @@ static void *EventBattleCall_DSProtNop1(void *seed, void *data) {
+ }
+ 
+ static void *EventBattleCall_DSProtTamper3(void *seed, void *data) {
+-    GFL_RandomMT();
+-    GFL_RandomMT();
+-    *(u32 *)seed += 0x9d;
++    (void)data;
+     return seed;
+ }
+ 
+diff --git a/src/field/event/event_data_system.c b/src/field/event/event_data_system.c
+index 721ba64..63038e6 100644
+--- a/src/field/event/event_data_system.c
++++ b/src/field/event/event_data_system.c
+@@ -12,6 +12,7 @@
+ #include "nitro/fx.h"
+ #include "system/game/game_event_work.h"
+ #include "system/zone/zone_data.h"
++#include "bb2_overworld.h"
+ 
+ EventData *EventData_Create(HeapID heapId) {
+     EventData *data;
+@@ -51,7 +52,14 @@ void EventData_LoadEntities(EventData *data, u16 zoneId, u8 season) {
+ }
+ 
+ void EventData_LoadEncounterData(EventData *data, u16 zoneId, u8 season) {
+-    EncounterData_Load(&data->encounterData, data->encounterArc, zoneId, season);
++    u8 dynSeason = season;
++    if (bb2_dyn_enc_eval_season(zoneId, &dynSeason)) {
++        bb2_dyn_enc_set_cached(zoneId, dynSeason);
++        EncounterData_Load(&data->encounterData, data->encounterArc, zoneId, dynSeason);
++    } else {
++        bb2_dyn_enc_set_cached(0xFFFF, 0);
++        EncounterData_Load(&data->encounterData, data->encounterArc, zoneId, season);
++    }
+     data->encounterLoaded = 1;
+ }
+ 
+diff --git a/src/field/event/event_day_care.c b/src/field/event/event_day_care.c
+index 7b97bf5..d0bbd54 100644
+--- a/src/field/event/event_day_care.c
++++ b/src/field/event/event_day_care.c
+@@ -20,6 +20,10 @@
+ #include "pml/pml_item.h"
+ #include "pml/pml_met_data.h"
+ #include "pml/pml_pokemon_party.h"
++#include "bb2_compat.h"
++#include "bb2_overworld.h"
++
++extern BOOL isTMValidForPkm(u16 species, u16 form, s32 tm);
+ #include "pml/pml_pokemon_personal.h"
+ #include "pml/pml_species_names.h"
+ #include "system/game/game_data.h"
+@@ -521,7 +525,20 @@ static void breeding(GameSystem *gsys, HeapID heapId, PlayerInfo *info, u16 plac
+     genderSort(&parents);
+     setGenderlessFirst(&parents);
+     clearEggDataBlk(&egg);
+-    getChild(&parents, &egg);
++    {
++        PartyPkm *mother = checkSecondPokemonDitto(&parents);
++        u16 mSpec = (u16)PokemonParty_GetParam(mother, PKM_PARAM_SPECIES, NULL);
++        u16 mForm = (u16)PokemonParty_GetParam(mother, PKM_PARAM_FORM, NULL);
++        Bb2RegionalBreedEntry reg;
++        Bb2ExtBabyEntry baby;
++        if (bb2_breed_find_regional(mSpec, mForm, &reg)) {
++            egg.species = reg.child_species;
++        } else if (bb2_breed_find_ext_baby(mSpec, &baby)) {
++            egg.species = baby.child_species;
++        } else {
++            getChild(&parents, &egg);
++        }
++    }
+     nidoranCompute(&parents, &egg, rnd);
+     volbeatCompute(&parents, &egg, rnd);
+     manaphyHandler(&parents, &egg);
+@@ -530,10 +547,49 @@ static void breeding(GameSystem *gsys, HeapID heapId, PlayerInfo *info, u16 plac
+     shellosHandler(&parents, &egg);
+     burmyHandler(&parents, &egg);
+     basculinHandler(&parents, &egg);
++    {
++        Bb2RegionalBreedEntry reg;
++        Bb2ExtBabyEntry baby;
++        if (bb2_breed_has_regional_child((u16)egg.species)) {
++            int pIdx;
++            if (bb2_breed_find_regional((u16)egg.species, (u16)egg.form, NULL)) {
++                egg.form = 0;
++            }
++            for (pIdx = 1; pIdx >= 0; pIdx--) {
++                u16 pSpec = (u16)PokemonParty_GetParam(parents.parents[pIdx], PKM_PARAM_SPECIES, NULL);
++                u16 pForm = (u16)PokemonParty_GetParam(parents.parents[pIdx], PKM_PARAM_FORM, NULL);
++                u16 pItem = (u16)PokemonParty_GetParam(parents.parents[pIdx], PKM_PARAM_ITEM, NULL);
++                if (pItem == ITEM_EVERSTONE && pForm != 0 && bb2_breed_find_regional(pSpec, pForm, &reg) &&
++                    reg.child_species == (u16)egg.species) {
++                    egg.form = reg.child_form;
++                    break;
++                }
++            }
++        }
++        {
++            PartyPkm *mother = checkSecondPokemonDitto(&parents);
++            u16 mSpec = (u16)PokemonParty_GetParam(mother, PKM_PARAM_SPECIES, NULL);
++            if (bb2_breed_find_ext_baby(mSpec, &baby) && baby.child_form != 0 &&
++                (u16)egg.species == baby.form_check_species) {
++                egg.form = baby.child_form;
++            }
++        }
++    }
+     getNature(&parents, &egg, rnd);
+     everstoneHandler(&parents, &egg, rnd);
+-    abilDecision(&parents, &egg, heapId, rnd);
+-    dittoAbilFix(&parents, &egg, rnd);
++    {
++        BOOL isReg = bb2_breed_find_regional((u16)egg.species, (u16)egg.form, NULL);
++        if (isReg && PokemonParty_GetParam(parents.parents[1], PKM_PARAM_SPECIES, NULL) == SPECIES_DITTO) {
++            EggParents localParents = parents;
++            localParents.parents[1] = parents.parents[0];
++            abilDecision(&localParents, &egg, heapId, rnd);
++        } else {
++            abilDecision(&parents, &egg, heapId, rnd);
++        }
++        if (!isReg) {
++            dittoAbilFix(&parents, &egg, rnd);
++        }
++    }
+     FetchEggBaseHappiness(&egg, heapId);
+     SetPowerItemInheritedIVs(&parents, &egg, rnd);
+     SetRandomInheritedIVs(&parents, &egg, rnd);
+@@ -542,9 +598,42 @@ static void breeding(GameSystem *gsys, HeapID heapId, PlayerInfo *info, u16 plac
+     rerollEggPID(&parents, &egg);
+     shinyBreedHandler(&parents, &egg, hasShinyCharm);
+     levelMoves(&egg);
+-    inheritEggMoves(&parents, &egg, heapId);
+-    inheritLvlUpMoves(&parents, &egg);
+-    inheritTmMoves(&parents, &egg, heapId);
++    {
++        Bb2RegionalBreedEntry reg;
++        if (bb2_breed_find_regional((u16)egg.species, (u16)egg.form, &reg)) {
++            BOOL p0Ditto = (PokemonParty_GetParam(parents.parents[0], PKM_PARAM_SPECIES, NULL) == SPECIES_DITTO);
++            BOOL p1Ditto = (PokemonParty_GetParam(parents.parents[1], PKM_PARAM_SPECIES, NULL) == SPECIES_DITTO);
++            if (!p0Ditto && !p1Ditto) {
++                inheritLvlUpMoves(&parents, &egg);
++            }
++            if (reg.egg_moves_addr != 0 && reg.egg_move_count > 0) {
++                const u16 *em = (const u16 *)bb2_al4_ptr(reg.egg_moves_addr, reg.egg_move_count * 2u);
++                if (em != NULL) {
++                    int pIdx;
++                    for (pIdx = 0; pIdx < 2; pIdx++) {
++                        int mSlot;
++                        if (PokemonParty_GetParam(parents.parents[pIdx], PKM_PARAM_SPECIES, NULL) == SPECIES_DITTO) {
++                            continue;
++                        }
++                        for (mSlot = 0; mSlot < 4; mSlot++) {
++                            u16 mv = (u16)PokemonParty_GetParam(parents.parents[pIdx], PKM_PARAM_MOVE1 + mSlot, NULL);
++                            u32 e;
++                            for (e = 0; e < reg.egg_move_count; e++) {
++                                if (em[e] == mv) {
++                                    PushEggPkmMove(&egg, mv);
++                                    break;
++                                }
++                            }
++                        }
++                    }
++                }
++            }
++        } else {
++            inheritEggMoves(&parents, &egg, heapId);
++            inheritLvlUpMoves(&parents, &egg);
++            inheritTmMoves(&parents, &egg, heapId);
++        }
++    }
+     pichuLightBallHandler(&parents, &egg);
+     createEggPkm(out, &egg, info, place, heapId);
+ }
+@@ -977,7 +1066,7 @@ static void inheritTmMoves(EggParents *parents, EggData *egg, HeapID heapId) {
+         int move = PokemonParty_GetParam(parents->parents[0], moveParams.values[i], NULL);
+         int item;
+ 
+-        for (item = ITEM_TM01; item <= ITEM_LAST; item++) {
++        for (item = ITEM_TM01; item <= 0x049a; item++) {
+             if (move == PML_ItemGetTMMoveID(item) && canPkmLearnTMItemNumber(heapId, egg->species, egg->form, item)) {
+                 PushEggPkmMove(egg, move);
+                 break;
+@@ -1025,7 +1114,12 @@ static void createEggPkm(PartyPkm *pkm, const EggData *egg, PlayerInfo *info, u3
+     int i;
+ 
+     PokemonParty_CreatePkm(pkm, egg->species, egg->level, egg->trainerId, -1, egg->pid);
+-    PokemonParty_SetParam(pkm, PKM_PARAM_FORM, egg->form);
++    if (bb2_breed_find_regional((u16)egg->species, (u16)egg->form, NULL) ||
++        (egg->form != 0 && bb2_breed_is_ext_baby_form((u16)egg->species, (u16)egg->form))) {
++        PokemonParty_ChangeForme(pkm, egg->form);
++    } else {
++        PokemonParty_SetParam(pkm, PKM_PARAM_FORM, egg->form);
++    }
+     PokemonParty_SetParam(pkm, PKM_PARAM_NATURE, egg->nature);
+     PokemonParty_SetParam(pkm, PKM_PARAM_HAPPINESS, egg->happiness);
+     if (egg->abilitySlot == ABILITY_SLOT_HIDDEN) {
+@@ -1052,32 +1146,11 @@ static void createEggPkm(PartyPkm *pkm, const EggData *egg, PlayerInfo *info, u3
+ }
+ 
+ static BOOL canPkmLearnTMItemNumber(HeapID heapId, u16 species, u16 form, u16 item) {
+-    u32 flags;
+-    u32 bit;
+-    PersonalData *personal;
+-
+-    if (species >= SPECIES_GENESECT) {
+-        return FALSE;
+-    }
++    (void)heapId;
+     if (!PML_ItemIsTMHM(item)) {
+         return FALSE;
+     }
+-    personal = PML_PersonalLoad(species, form, heapId);
+-    bit = PML_ItemGetTMBitMask(item);
+-    if (bit < 32) {
+-        flags = PML_PersonalGetParam(personal, PERSONAL_MACHINES_1);
+-    } else if (bit < 64) {
+-        flags = PML_PersonalGetParam(personal, PERSONAL_MACHINES_2);
+-        bit -= 32;
+-    } else if (bit < 96) {
+-        flags = PML_PersonalGetParam(personal, PERSONAL_MACHINES_3);
+-        bit -= 64;
+-    } else {
+-        flags = PML_PersonalGetParam(personal, PERSONAL_MACHINES_4);
+-        bit -= 96;
+-    }
+-    PML_PersonalFree(personal);
+-    return (1 << bit) & flags;
++    return isTMValidForPkm(species, form, (s32)PML_ItemGetTMBitMask(item));
+ }
+ 
+ static u32 validateSpeciesAndGetOffspring(u32 species) {
+diff --git a/src/field/event/event_game_clear.c b/src/field/event/event_game_clear.c
+index 2eee82a..7a3253b 100644
+--- a/src/field/event/event_game_clear.c
++++ b/src/field/event/event_game_clear.c
+@@ -212,6 +212,32 @@ GameEvent *EventGameClear_Create(GameSystem *gsys, u32 repeat) {
+     work->unovaLinkParam.key = KEY_SYSTEM_KEY_EASY;
+ #endif
+     SetGameClearStatusSequence(work);
++    {
++        u16 *altFlag = EventWork_GetWorkPtr(GameData_GetEventWork(work->gameData), 0x517B);
++        if (altFlag != NULL && *altFlag == 1 && work->repeat == 1) {
++            static const u8 kAltRepeatClearStates[15] = {
++                GAME_CLEAR_STATE_POST_HOF_SETUP,
++                GAME_CLEAR_STATE_SAVE,
++                GAME_CLEAR_STATE_WAIT,
++                GAME_CLEAR_STATE_STOP_BGM,
++                GAME_CLEAR_STATE_STAFF_ROLL,
++                GAME_CLEAR_STATE_WAIT_STAFF_ROLL,
++                GAME_CLEAR_STATE_OPEN_FIELD,
++                GAME_CLEAR_STATE_WARP_ENDING_B,
++                GAME_CLEAR_STATE_SCRIPT_ENDING_B,
++                GAME_CLEAR_STATE_FADE_OUT_BGM,
++                GAME_CLEAR_STATE_WAIT_BGM,
++                GAME_CLEAR_STATE_CLOSE_FIELD,
++                GAME_CLEAR_STATE_PLAY_BGM,
++                GAME_CLEAR_STATE_THE_END,
++                GAME_CLEAR_STATE_END,
++            };
++            int i;
++            for (i = 0; i < 15; i++) {
++                work->states[6 + i] = kAltRepeatClearStates[i];
++            }
++        }
++    }
+     return event;
+ }
+ 
+diff --git a/src/field/event/event_hidden_item.c b/src/field/event/event_hidden_item.c
+index 1d9697b..dcc20a7 100644
+--- a/src/field/event/event_hidden_item.c
++++ b/src/field/event/event_hidden_item.c
+@@ -2,6 +2,9 @@
+ #include "field/event/event_hidden_item.h"
+ #include "gfl/gfl_random.h"
+ #include "system/game/game_event_work.h"
++#include "system/game/game_system.h"
++#include "field/player/player_state.h"
++#include "bb2_overworld.h"
+ 
+ // The script IDs of the hidden items, and the event flags that hide them once they are found
+ #define HIDDEN_ITEM_SCRIPT_START 8000
+@@ -235,6 +238,14 @@ u16 GetHiddenItemNoBySCRID(u16 scriptId) {
+ }
+ 
+ u16 GetHiddenItemEventFlagNoBySCRID(u16 scriptId) {
++    if (scriptId < HIDDEN_ITEM_SCRIPT_START || scriptId > HIDDEN_ITEM_SCRIPT_END) {
++        u16 extraFlag = 0;
++        u16 zoneId = (g_GameSystem != NULL) ? PlayerState_GetZoneID(GSYS_GetPlayerState(g_GameSystem)) : 0;
++        if (bb2_hidden_item_find_extra(scriptId, zoneId, &extraFlag)) {
++            return extraFlag;
++        }
++        return HIDDEN_ITEMS[0].index + HIDDEN_ITEM_FLAG_START;
++    }
+     return HIDDEN_ITEMS[GetHiddenItemNoBySCRID(scriptId)].index + HIDDEN_ITEM_FLAG_START;
+ }
+ 
+diff --git a/src/field/event/event_item_use_event.c b/src/field/event/event_item_use_event.c
+index 38fabb8..be4ebd6 100644
+--- a/src/field/event/event_item_use_event.c
++++ b/src/field/event/event_item_use_event.c
+@@ -17,6 +17,7 @@
+ #include "system/game/game_system.h"
+ #include "system/player/player_action_perms.h"
+ #include "system/zone/zone_data.h"
++#include "bb2_dexnav.h"
+ 
+ typedef FieldActionResult (*FieldActionBlockCheck)(GameData *gameData, Field *field, PlayerState *state);
+ 
+@@ -94,6 +95,9 @@ static FieldActionResult CheckFieldActionBlocked(u32 action, GameSystem *gsys, F
+ }
+ 
+ GameEvent *CallFieldCommonEventFunction(u32 id, GameSystem *gsys, Field *field) {
++    if (id == 7) {
++        return bb2_dexnav_create_open_event(gsys, field);
++    }
+     return FIELD_COMMON_EVENTS[id].create(field, gsys);
+ }
+ 
+diff --git a/src/field/event/event_map_change.c b/src/field/event/event_map_change.c
+index 2aaf15a..08f152b 100644
+--- a/src/field/event/event_map_change.c
++++ b/src/field/event/event_map_change.c
+@@ -15,6 +15,21 @@
+ #include "field/event/event_3d_demo.h"
+ #include "field/event/event_data.h"
+ #include "field/event/event_map_change.h"
++#include "bb2_overworld.h"
++
++static GameEventReturnCode BB2_InstantDoneEvent_Callback(GameEvent *event, u32 *state, void *data) {
++    (void)event;
++    (void)state;
++    (void)data;
++    return GAMEEVENT_DONE;
++}
++
++static BOOL BB2_IsZoneOutdoorForEscapeRope(u16 zoneId) {
++    if (zoneId <= 0x0267) {
++        return GetIsZoneMatrix0(zoneId);
++    }
++    return GetZoneFlagsEnableFlyFrom(zoneId);
++}
+ #include "field/event/event_one_time_gifts.h"
+ #include "field/event/event_season_banner.h"
+ #include "field/event/event_shaymin_form.h"
+@@ -793,7 +808,11 @@ GameEventReturnCode EventMapChangeQuicksand_Callback(GameEvent *event, u32 *stat
+         (*state)++;
+         break;
+     case QUICKSAND_DRAW_IN:
+-        GameEvent_ChainNext(event, EventQuicksandDrawIn_Create(event, gsys, field, &work->effectPosition));
++        if (bb2_quicksand_should_skip_draw_in(PlayerState_GetZoneID(GSYS_GetPlayerState(gsys)))) {
++            GameEvent_ChainNext(event, GameEvent_Create(gsys, event, BB2_InstantDoneEvent_Callback, 4));
++        } else {
++            GameEvent_ChainNext(event, EventQuicksandDrawIn_Create(event, gsys, field, &work->effectPosition));
++        }
+         (*state)++;
+         break;
+     case QUICKSAND_SET_BGM:
+@@ -1406,7 +1425,8 @@ GameEvent *EventMapChangeWarp_CreateFromEntity(GameSystem *gsys, Field *field, Z
+ 
+     // Remember the exit when going from the overworld into a building or cave
+     remember = GetOutboundWarpRememberSpawnInfo(gameData);
+-    if (GetIsZoneMatrix0(remember->zoneId) == TRUE && GetIsZoneMatrix0(work->spawn.zoneId) == FALSE) {
++    if (BB2_IsZoneOutdoorForEscapeRope(remember->zoneId) == TRUE &&
++        BB2_IsZoneOutdoorForEscapeRope(work->spawn.zoneId) == FALSE) {
+         GameData_SetEscapeRopeZone(gameData, remember);
+     }
+     GameData_UpdateEscapeRopeZone(gameData, &work->spawn);
+@@ -1956,13 +1976,13 @@ void GameData_UpdatePartyForTimeOfDay(GameData *gameData) {
+ 
+ // DS Protect tamper responses, which leak memory
+ void *EventMapChange_DSProtTamper1(void *arg0, void *arg1) {
+-    GFL_HeapAllocate(HEAPID_TAIL(HEAPID_GAME_EVENT), 0x1000, FALSE, "event_mapchange.c", 3931);
++    (void)arg1;
+     return arg0;
+ }
+ 
+ void *EventMapChange_DSProtTamper2(void *arg0, void *arg1) {
+-    GFL_HeapAllocate(HEAPID_TAIL(HEAPID_GAME_EVENT), 0x1000, FALSE, "event_mapchange.c", 3937);
+-    return arg1;
++    (void)arg1;
++    return arg0;
+ }
+ 
+ void *EventMapChange_DSProtNop(void *arg0, void *arg1) {
+diff --git a/src/field/event/event_proc_link.c b/src/field/event/event_proc_link.c
+index b468409..d000761 100644
+--- a/src/field/event/event_proc_link.c
++++ b/src/field/event/event_proc_link.c
+@@ -40,6 +40,110 @@
+ #include "system/sound/sound_field_sound.h"
+ #include "system/zone/zone_data.h"
+ #include "wifi/note/note.h"
++#include "pml/pml_move_reminder.h"
++#include "app/name_input/name_input_setup.h"
++#include "bb2_overworld.h"
++
++static void *BB2_CreatePokemonListParam(FieldAppCallWork *work, s32 appParam, s32 previousAppId,
++                                        const void *previousParam) {
++    void *param = FieldAppCall_CreatePokemonListParam(work, appParam, previousAppId, previousParam);
++    bb2_set_active_field_party_param(param);
++    return param;
++}
++
++static u32 BB2_GetPokemonListResult(FieldAppCallWork *work, void *data) {
++    PokemonListParam *param = data;
++    u32 res = FieldAppCall_GetPokemonListResult(work, data);
++    bb2_set_active_field_party_param(NULL);
++    if (param->result == 32) {
++        work->nextAppId = FIELD_APP_MOVE_REMINDER;
++        return FIELD_APP_RESULT_NEXT;
++    }
++    return res;
++}
++
++static void *BB2_CreateMoveReminderParam(FieldAppCallWork *work, s32 appParam, s32 previousAppId,
++                                         const void *previousParam) {
++    GameSystem *gsys = work->input->gameSystem;
++    GameData *gd = GSYS_GetGameData(gsys);
++    const PokemonListParam *partyParam = previousParam;
++    PartyPkm *pkm = PokemonParty_GetPkm(GameData_GetParty(gd), partyParam->index);
++    u16 *moves = PokemonParty_GetRememberableMoves(pkm, HEAPID_GAME_EVENT);
++    MoveReminderProcessData *mr = MoveReminderProcessData_Create(HEAPID_GAME_EVENT);
++    (void)appParam;
++    (void)previousAppId;
++    mr->pkm = pkm;
++    mr->playerInfo = GetGameDataPlayerInfo(gd);
++    mr->trainerData = NULL;
++    mr->gsys = gsys;
++    mr->moves = moves;
++    mr->mode = MOVE_REMINDER_MODE_REMEMBER;
++    return mr;
++}
++
++static u32 BB2_GetMoveReminderResult(FieldAppCallWork *work, void *data) {
++    (void)data;
++    work->nextAppId = FIELD_APP_PARTY_LIST;
++    return FIELD_APP_RESULT_NEXT;
++}
++
++static void BB2_FreeMoveReminderParam(void *data) {
++    MoveReminderProcessData *mr = data;
++    if (mr != NULL) {
++        if (mr->moves != NULL) {
++            GFL_HeapFree(mr->moves);
++        }
++        MoveReminderProcessData_Free(mr);
++    }
++}
++
++// Redux #103: tapping the nickname on the overworld party Summary renames the Pokémon. The Summary leaves as with
++// Back, which writes back the slot it shows; the name entry runs; the Summary opens again on that slot and page. A
++// blank name keeps the old one. Only a Summary of the player's party in its normal mode can start it
++static struct {
++    const PokemonStatusParam *summary;
++    BOOL requested;
++    PokemonParty *party;
++    TrainerDataSave *trainerData;
++    u8 partyIndex;
++    u8 page;
++} sBb2Rename;
++
++bool bb2_party_rename_allowed(const void *summaryParam) {
++    return summaryParam != NULL && summaryParam == sBb2Rename.summary;
++}
++
++void bb2_party_rename_request(const void *summaryParam, uint8_t page) {
++    if (bb2_party_rename_allowed(summaryParam)) {
++        sBb2Rename.requested = TRUE;
++        sBb2Rename.page = page;
++    }
++}
++
++static void *BB2_CreatePartyRenameParam(FieldAppCallWork *work, s32 appParam, s32 previousAppId,
++                                        const void *previousParam) {
++    GameData *gd = GSYS_GetGameData(work->input->gameSystem);
++    PartyPkm *pkm = PokemonParty_GetPkm(sBb2Rename.party, sBb2Rename.partyIndex);
++    (void)appParam;
++    (void)previousAppId;
++    (void)previousParam;
++    return setupPokemonNameEntry(HEAPID_GAME_EVENT, pkm, 10, NULL,
++                                 getTrainerGameInfoAddress(GameData_GetSaveControl(gd)));
++}
++
++static u32 BB2_GetPartyRenameResult(FieldAppCallWork *work, void *data) {
++    NameEntryParam *entry = data;
++
++    if (entry->canceled != TRUE) {
++        PokemonParty_SetParam(entry->pkm, PKM_PARAM_NICKNAME, (u32)entry->name);
++    }
++    work->nextAppId = FIELD_APP_POKESTATUS;
++    return FIELD_APP_RESULT_NEXT;
++}
++
++static void BB2_FreePartyRenameParam(void *data) {
++    NameEntryParam_Free(data);
++}
+ 
+ // The app call's states: an app with a proc closes the field, runs and opens the next app until one gives another
+ // result, then the field opens again; an app with a call function (the save) runs over the field
+@@ -62,7 +166,7 @@ enum {
+ 
+ // clang-format off
+ const FieldProcLink FIELD_PROC_LINK_LIST[FIELD_APP_COUNT] = {
+-    { OVERLAY_ID(165), &PARTY_LIST_PROC_FUNCTIONS, FieldAppCall_CreatePokemonListParam, FieldAppCall_GetPokemonListResult, NULL, FieldProcLink_FreeParam },
++    { OVERLAY_ID(165), &PARTY_LIST_PROC_FUNCTIONS, BB2_CreatePokemonListParam, BB2_GetPokemonListResult, NULL, FieldProcLink_FreeParam },
+     { OVERLAY_ID(302), &POKEDEX_PROC_FUNCTIONS, FieldAppCall_CreatePokedexParam, FieldAppCall_GetPokedexResult, NULL, FieldProcLink_FreeParam },
+     { OVERLAY_ID(142), &BAG_PROC_FUNCTIONS, FieldAppCall_CreateBagParam, FieldAppCall_GetBagResult, NULL, FieldProcLink_FreeParam },
+     { OVERLAY_ID(186), &TRAINER_CARD_SYSTEM_PROC_FUNCTIONS, FieldAppCall_CreateTrainerCardParam, FieldAppCall_GetTrainerCardResult, NULL, FieldProcLink_FreeParam },
+@@ -77,6 +181,8 @@ const FieldProcLink FIELD_PROC_LINK_LIST[FIELD_APP_COUNT] = {
+     { OVERLAY_ID(272), &BATTLE_RECORDER_MAIN_PROC_FUNCTIONS, FieldAppCall_CreateBattleRecorderParam, FieldAppCall_GetBattleRecorderResult, NULL, FieldProcLink_FreeParam },
+     { OVERLAY_ID(259), &XTRANSCEIVER_PROC_FUNCTIONS, FieldAppCall_CreateXtransceiverParam, FieldAppCall_GetXtransceiverResult, NULL, FieldProcLink_FreeParam },
+     { OVERLAY_ID(145), &MEDALBOX_PROC_FUNCTIONS, FieldAppCall_CreateMedalBoxParam, FieldAppCall_GetMedalBoxResult, NULL, FieldProcLink_FreeParam },
++    { OVERLAY_MOVE_REMINDER, &MoveTutorProcFunctions, BB2_CreateMoveReminderParam, BB2_GetMoveReminderResult, NULL, BB2_FreeMoveReminderParam },
++    { OVERLAY_ID(280), &NAME_ENTRY_PROC_FUNCTIONS, BB2_CreatePartyRenameParam, BB2_GetPartyRenameResult, NULL, BB2_FreePartyRenameParam },
+ };
+ 
+ // clang-format on
+@@ -573,13 +679,34 @@ void *FieldAppCall_CreatePokemonStatusParam(FieldAppCallWork *work, s32 appParam
+         } else {
+             param->page = PSTATUS_PAGE_INFO;
+         }
++    } else if (previousAppId == FIELD_APP_PARTY_RENAME) {
++        param->party = sBb2Rename.party;
++        param->trainerData = sBb2Rename.trainerData;
++        param->partyCount = PokemonParty_GetPkmCount(sBb2Rename.party);
++        param->partyIndex = sBb2Rename.partyIndex;
++        param->page = sBb2Rename.page;
++        param->mode = PSTATUS_MODE_NORMAL;
++        param->fromFieldMenu = TRUE;
+     }
++    sBb2Rename.requested = FALSE;
++    sBb2Rename.summary = (param->mode == PSTATUS_MODE_NORMAL && param->party == GameData_GetParty(gameData)) ? param
++                                                                                                             : NULL;
+     return param;
+ }
+ 
+ u32 FieldAppCall_GetPokemonStatusResult(FieldAppCallWork *work, void *data) {
+     PokemonStatusParam *param = data;
+-
++    BOOL rename = sBb2Rename.requested && param == sBb2Rename.summary;
++
++    sBb2Rename.summary = NULL;
++    sBb2Rename.requested = FALSE;
++    if (rename) {
++        sBb2Rename.party = param->party;
++        sBb2Rename.trainerData = param->trainerData;
++        sBb2Rename.partyIndex = param->partyIndex;
++        work->nextAppId = FIELD_APP_PARTY_RENAME;
++        return FIELD_APP_RESULT_NEXT;
++    }
+     switch (param->result) {
+     case PSTATUS_RESULT_FORGET:
+     case PSTATUS_RESULT_BACK:
+@@ -702,6 +829,9 @@ u32 FieldAppCall_GetBagResult(FieldAppCallWork *work, void *data) {
+     case 20:
+         work->input->eventId = FIELD_COMMON_EVENT_DOWSING;
+         return FIELD_APP_RESULT_COMMON_EVENT;
++    case 23: /* BB2 DexNav */
++        work->input->eventId = 7;
++        return FIELD_APP_RESULT_COMMON_EVENT;
+     case 2:
+         if (PML_ItemIsMail(param->item) == TRUE) {
+             work->subMode = 0;
+@@ -760,6 +890,9 @@ void *FieldAppCall_CreateTownMapParam(FieldAppCallWork *work, s32 appParam, s32
+     param->escapeZoneId = GameData_GetEscapeRopeZone(gameData)->zoneId;
+     if (work->input->appId == FIELD_APP_PARTY_LIST) {
+         param->mode = TOWNMAP_MODE_FLY;
++    } else if (EventFly_Check(&work->action) == 0 &&
++               BagSave_CheckAmount(GameData_GetBag(GSYS_GetGameData(param->gsys)), ITEM_HM02, 1, HEAPID_GAME_EVENT)) {
++        param->mode = TOWNMAP_MODE_FLY;
+     } else {
+         param->mode = TOWNMAP_MODE_VIEW;
+     }
+@@ -769,6 +902,17 @@ void *FieldAppCall_CreateTownMapParam(FieldAppCallWork *work, s32 appParam, s32
+ u32 FieldAppCall_GetTownMapResult(FieldAppCallWork *work, void *data) {
+     TownMapParam *param = data;
+ 
++    if (param->result == TOWNMAP_RESULT_FLY &&
++        (work->input->appId == FIELD_APP_PARTY_LIST || work->input->appId == FIELD_APP_BAG ||
++         work->input->appId == FIELD_APP_TOWNMAP)) {
++        work->input->eventId = HM_EVENT_FLY;
++        work->input->eventValue = param->zoneId;
++        work->input->warpX = param->warpX;
++        work->input->warpZ = param->warpZ;
++        work->input->warpY = 0;
++        RecordAddOne(GameData_GetRecords(GSYS_GetGameData(param->gsys)), 0x2a);
++        return FIELD_APP_RESULT_HM_EVENT;
++    }
+     if (work->input->appId == FIELD_APP_TOWNMAP) {
+         switch (param->result) {
+         case TOWNMAP_RESULT_RETURN:
+diff --git a/src/field/event/event_shortcut_menu.c b/src/field/event/event_shortcut_menu.c
+index ec56363..b7afa64 100644
+--- a/src/field/event/event_shortcut_menu.c
++++ b/src/field/event/event_shortcut_menu.c
+@@ -495,6 +495,9 @@ u32 ShortcutMenu_SetKeyItemID(FieldAppCallInput *input, u32 item) {
+         input->appId = FIELD_APP_PARTY_LIST;
+         input->appParam = ITEM_REVEAL_GLASS;
+         return SHORTCUT_CALL_APP;
++    case 34: /* BB2 DexNav shortcut */
++        input->eventId = 7;
++        return SHORTCUT_CALL_COMMON_EVENT;
+     default:
+         input->appId = FIELD_APP_POKEDEX;
+         return SHORTCUT_CALL_APP;
+diff --git a/src/field/gimmick/gimmick_dragonspiral_tower_9.c b/src/field/gimmick/gimmick_dragonspiral_tower_9.c
+index df0d274..683e5c9 100644
+--- a/src/field/gimmick/gimmick_dragonspiral_tower_9.c
++++ b/src/field/gimmick/gimmick_dragonspiral_tower_9.c
+@@ -1,4 +1,5 @@
+ #include "types.h"
++#include "bb2_ext_save.h"
+ #include "constants/arc.h"
+ #include "constants/sound.h"
+ #include "constants/version.h"
+@@ -84,10 +85,13 @@ void GimmickDT9_Setup(Field *field) {
+     int i;
+ 
+     work->fadeWait = 0;
+-    if (getGameVersion() == VERSION_BLACK2) {
+-        LoadFieldExpandObjData(expObj, &sSceneSetupBlack2, 0);
+-    } else {
+-        LoadFieldExpandObjData(expObj, &sSceneSetupWhite2, 0);
++    {
++        u16 *stoneWork = bb2_event_work_get_work_ptr(0x507Fu);
++        if (stoneWork != NULL && *stoneWork == 1u) {
++            LoadFieldExpandObjData(expObj, &sSceneSetupWhite2, 0);
++        } else {
++            LoadFieldExpandObjData(expObj, &sSceneSetupBlack2, 0);
++        }
+     }
+     work->fadeMode = FADE_ENGINE_A_WHITE;
+     FieldExpObj_SetActorHidden(expObj, 0, MODEL_RELEASE, TRUE);
+diff --git a/src/field/gimmick/gimmick_infinity_dungeon.c b/src/field/gimmick/gimmick_infinity_dungeon.c
+index 8833536..2a23050 100644
+--- a/src/field/gimmick/gimmick_infinity_dungeon.c
++++ b/src/field/gimmick/gimmick_infinity_dungeon.c
+@@ -406,7 +406,7 @@ GameEvent *InfinityDungeon_CreateBattleEvent(GameSystem *gsys, Field *field, u8
+ 
+     MATH_InitRand32(&rand, seed);
+     trainerData = BattleInst_MakeRomTrainer(&trainer, INFINITY_DUNGEON_ARC_TRAINERS, trainerId, 0x35, HEAPID_FIELD_MAP);
+-    BattleInst_MakeRomTeam(trainerData, trainerId, trainer.pokemon, 2, INFINITY_DUNGEON_ARC_POKEMON, NULL, NULL, NULL,
++    BattleInst_MakeRomTeam(trainerData, trainerId, trainer.pokemon, 3, INFINITY_DUNGEON_ARC_POKEMON, NULL, NULL, NULL,
+                            &rand, InfinityDungeon_GetIvs(mode), HEAPID_FIELD_MAP);
+     GFL_HeapFree(trainerData);
+     levels = InfinityDungeon_GetLevelRange(mode);
+@@ -417,7 +417,7 @@ GameEvent *InfinityDungeon_CreateBattleEvent(GameSystem *gsys, Field *field, u8
+     for (i = 0; i < partyCount; i++) {
+         PokemonParty_AddPkm(battleParty, PokemonParty_GetPkm(party, i));
+     }
+-    setup = SetupInfinityDungeonBattle(gsys, battleParty, partyCount, 0, 2, &trainer, 0, 0x500, levels->maxLevel,
++    setup = SetupInfinityDungeonBattle(gsys, battleParty, partyCount, 0, 3, &trainer, 0, 0x500, levels->maxLevel,
+                                        levels->minLevel, 0, version, mode, field, &rand);
+     GFL_HeapFree(battleParty);
+     return EventInfinityDungeonBattleCall_Create(gsys, field, setup);
+diff --git a/src/field/gimmick/gimmick_infinity_dungeon_rooms.c b/src/field/gimmick/gimmick_infinity_dungeon_rooms.c
+index dc2e914..3707508 100644
+--- a/src/field/gimmick/gimmick_infinity_dungeon_rooms.c
++++ b/src/field/gimmick/gimmick_infinity_dungeon_rooms.c
+@@ -9,6 +9,8 @@
+ #include "field/gimmick/gimmick_infinity_dungeon.h"
+ #include "gfl/gfl_gf_standard.h"
+ #include "nitro/math.h"
++#include "system/game/game_data.h"
++#include "system/game/game_system.h"
+ 
+ // The grid a floor's rooms are in is 4 rooms wide, and a walk can go back at most this many rooms
+ #define INFINITY_DUNGEON_GRID_WIDTH 4
+@@ -1255,12 +1257,37 @@ const InfinityDungeonPosition *InfinityDungeon_GetTrainerPosition(u8 version, u8
+     return &sWhite2TrainerPositions[kind][index];
+ }
+ 
++static const InfinityDungeonLevelRange kBb2LevelRanges[20] = {
++    /* Black Tower (0..9) */
++    { 72, 74 }, { 75, 77 }, { 78, 80 }, { 81, 83 }, { 84, 86 },
++    { 87, 89 }, { 90, 92 }, { 93, 95 }, { 96, 98 }, { 98, 100 },
++    /* White Treehollow (10..19) */
++    { 84, 85 }, { 85, 87 }, { 87, 88 }, { 88, 90 }, { 90, 91 },
++    { 91, 93 }, { 93, 94 }, { 94, 96 }, { 96, 98 }, { 98, 100 },
++};
++
++static const u8 kBb2Ivs[20] = {
++    /* Black Tower (0..9) */       15, 16, 18, 20, 22, 24, 26, 28, 31, 31,
++    /* White Treehollow (10..19) */ 24, 25, 26, 27, 28, 29, 30, 31, 31, 31,
++};
++
++static u32 bb2_inf_dungeon_table_index(u16 mode) {
++    u32 city = (g_GameSystem != NULL && GSYS_GetGameData(g_GameSystem) != NULL)
++                   ? GameData_GetMyCity(GSYS_GetGameData(g_GameSystem))
++                   : 0u;
++    u32 base = (city != 0u) ? 10u : 0u;
++    if (mode > 9u) {
++        mode = 9u;
++    }
++    return base + mode;
++}
++
+ const InfinityDungeonLevelRange *InfinityDungeon_GetLevelRange(u16 mode) {
+-    return &sLevelRanges[mode];
++    return &kBb2LevelRanges[bb2_inf_dungeon_table_index(mode)];
+ }
+ 
+ u8 InfinityDungeon_GetIvs(u16 mode) {
+-    return sIvs[mode];
++    return kBb2Ivs[bb2_inf_dungeon_table_index(mode)];
+ }
+ 
+ const u8 *InfinityDungeon_GetTrainerClassShares(u16 rank, u8 version) {
+diff --git a/src/field/map/map.c b/src/field/map/map.c
+index 8b7ae03..19062bb 100644
+--- a/src/field/map/map.c
++++ b/src/field/map/map.c
+@@ -91,6 +91,12 @@
+ #include "system/zone/zone_field_status.h"
+ #include "system/zone/zone_season.h"
+ #include "system/zone/zone_weather.h"
++#include "system/game/game_event_work.h"
++#include "bb2_compat.h"
++#include "bb2_pml.h"
++#include "bb2_overworld.h"
++#include "bb2_collection.h"
++#include "bb2_ow_encounters.h"
+ #include "tournament/world_tournament/world_tournament.h"
+ 
+ // What a field routine returns: run on, with the other of its pair next frame; go on to the next routine; or end the
+@@ -351,7 +357,14 @@ u32 FieldRoutine_MapLoad(GameSystem *gsys, Field *field) {
+         if (railId != ZONE_RAIL_NONE) {
+             FieldNoGridMapper_LoadByHeader(field->noGridMapper, railId, field->heapId);
+         }
+-        field->objectProjectionMatrixOffset = GetObjectProjectionMatrixOffset(field->zoneId);
++        {
++            u16 customOffset = 0;
++            if (bb2_get_custom_proj_mtx_offset(field->zoneId, &customOffset)) {
++                field->objectProjectionMatrixOffset = customOffset;
++            } else {
++                field->objectProjectionMatrixOffset = GetObjectProjectionMatrixOffset(field->zoneId);
++            }
++        }
+         FieldCameraBoundary_ChangeZone(field, field->zoneId, field->heapId);
+         field->funfestGimmick = FunfestGimmick_Create(gsys, field, field->heapId);
+         break;
+@@ -391,6 +404,10 @@ u32 FieldRoutine_MapLoad(GameSystem *gsys, Field *field) {
+         {
+             u32 lightsId = AreaData_GetLightsID(field->areaData);
+             u32 daySeconds = RTC_ConvertDaySecondsCached();
++            if (field->zoneId == 0x042B) {
++                EventWork *ew = GameData_GetEventWork(gameData);
++                lightsId = 200u + (EventWork_FlagGet(ew, 0x3F61) ? 1u : 0u);
++            }
+ 
+             field->lightSystem = FieldLight_Create(lightsId, daySeconds, GameSystem_GetSeason(gsys), field->fog,
+                                                    field->g3dLights, field->heapId);
+@@ -522,6 +539,7 @@ u32 FieldRoutine_Run(GameSystem *gsys, Field *field) {
+         MI_SetMainMemoryPriority(MI_PROCESSOR_ARM7);
+     }
+     Field_UpdateGimmick(field);
++    bb2_shiny_sparkle_on_field_update(field);
+     FieldEffects_Update(field->fieldEffects);
+     if (field->unionEffect != NULL) {
+         UnionEffect_Update(field->unionEffect);
+@@ -582,6 +600,7 @@ u32 FieldRoutine_MapUnload(GameSystem *gsys, Field *field) {
+     GameData *gameData;
+ 
+     FunfestGimmick_DeleteSparkles(field->funfestGimmick);
++    bb2_shiny_sparkle_on_map_unload(field);
+     EncounterEffect_Free(field->encounterEffect);
+     Field3DCutin_Free(field->g3dCutin);
+     FieldParticle_Free(field->particleSystem);
+@@ -600,6 +619,7 @@ u32 FieldRoutine_MapUnload(GameSystem *gsys, Field *field) {
+     Field_TerminateGimmick(field);
+     FieldLensFlare_Free(field->lensFlare);
+     FieldExpObj_Free(field->expObjSystem);
++    bb2_ow_enc_on_map_unload(field->encounterSystem);
+     EncounterSystem_Free(field->encounterSystem);
+     gameData = GSYS_GetGameData(gsys);
+     GameData_SetLastSubscreen(gameData, FieldSubscreen_Free(field->subscreen));
+@@ -627,6 +647,10 @@ u32 FieldRoutine_MapUnload(GameSystem *gsys, Field *field) {
+     if (field->moneyWindow != NULL) {
+         MessageBGPrinter_DeleteMessageWindow(field->moneyWindow);
+     }
++    if (bb2_get_coin_window() != NULL) {
++        MessageBGPrinter_DeleteMessageWindow((MoneyWindow *)bb2_get_coin_window());
++        bb2_set_coin_window(NULL);
++    }
+     if (field->messageBGSystem != NULL) {
+         MessageBGPrinter_Delete(field->messageBGSystem);
+     }
+@@ -1058,7 +1082,7 @@ void Field_InitActorSystem(Field *field) {
+     field->actorSystem = actorSystem;
+     FieldActorSystem_AttachField(actorSystem, field->heapId, gameData, field, field->g3DMapper, field->noGridMapper,
+                                  &field->colorPostFX);
+-    FieldActorSystem_InitBillboardActor(field->actorSystem, field->actorBillboardActor, 0x20);
++    FieldActorSystem_InitBillboardActor(field->actorSystem, field->actorBillboardActor, 0x30);
+     FieldActorSystem_LoadCachedBillboardActor(field->actorSystem);
+     FieldActorSystem_LoadStaticBillboardActor(
+         actorSystem,
+@@ -1364,6 +1388,19 @@ void *Field_GetGimmickWorkBlock(Field *field, u32 password) {
+ }
+ 
+ void FieldRenderPhase1_FieldMap(Field *field) {
++    if (field->zoneId == 0x044A) {
++        static const u8 kDenseFogTable[32] = {
++            0x7f, 0x7f, 0x7f, 0x7f, 0x7f, 0x7f, 0x7f, 0x7f, 0x7f, 0x7f, 0x7f, 0x7f, 0x7f, 0x7f, 0x7f, 0x7f,
++            0x7f, 0x7f, 0x7f, 0x7f, 0x7f, 0x7f, 0x7f, 0x7f, 0x7f, 0x7f, 0x7f, 0x7f, 0x7f, 0x7f, 0x7f, 0x7f,
++        };
++        FieldFog_SetEnabled(field->fog, TRUE);
++        FieldFog_SetAlphaMode(field->fog, 0);
++        FieldFog_SetDepthShift(field->fog, 0x0a);
++        FieldFog_SetAlpha(field->fog, 0x1f);
++        FieldFog_SetOffset(field->fog, 0);
++        FieldFog_SetColor(field->fog, 0);
++        FieldFog_SetTable(field->fog, kDenseFogTable);
++    }
+     FieldFog_Flush(field->fog);
+     FieldLight_Flush(field->lightSystem, FALSE);
+     GFL_G3DCameraFlush(field->g3dCamera);
+@@ -1387,8 +1424,26 @@ void FieldRenderPhase2_FieldMap(Field *field) {
+     NNS_G3dGlbFlushP();
+     NNS_G3dGeFlushBuffer();
+     FieldEffects_Draw(field->fieldEffects);
+-    FieldG3DObjSystem_Draw(field->g3DObjSystem);
++    {
++        u16 customOffset = 0;
++        if (bb2_get_custom_proj_mtx_offset(field->zoneId, &customOffset)) {
++            fx32 delta = FX_Mul(NNS_G3dGlb.projMtx.m[2][2], (fx32)customOffset);
++            NNS_G3dGlb.projMtx.m[3][2] -= delta;
++            NNS_G3dGlb.cmd0 &= ~0x50u;
++            NNS_G3dGlbFlushP();
++            NNS_G3dGeFlushBuffer();
++            FieldG3DObjSystem_Draw(field->g3DObjSystem);
++            NNS_G3dGlb.projMtx.m[3][2] += delta;
++            NNS_G3dGlb.cmd0 &= ~0x50u;
++            NNS_G3dGlbFlushP();
++            NNS_G3dGeFlushBuffer();
++        } else {
++            FieldG3DObjSystem_Draw(field->g3DObjSystem);
++        }
++    }
++    bb2_set_drawing_field_billboards(true);
+     BillboardActorSystem_Draw(field->actorBillboardActor, field->g3dCamera, field->g3dLights);
++    bb2_set_drawing_field_billboards(false);
+     BillboardActorSystem_Draw(field->wildEffectBillboardActor, field->g3dCamera, field->g3dLights);
+     if (field->unionEffect != NULL) {
+         UnionEffect_Draw(field->unionEffect);
+diff --git a/src/field/map/map_control_grid.c b/src/field/map/map_control_grid.c
+index ed4869b..5296c5f 100644
+--- a/src/field/map/map_control_grid.c
++++ b/src/field/map/map_control_grid.c
+@@ -8,6 +8,7 @@
+ #include "field/player/player.h"
+ #include "gfl/heap/heap.h"
+ #include "gfl/input/input_key.h"
++#include "bb2_overworld.h"
+ 
+ typedef struct {
+     u16 heapId;
+@@ -53,7 +54,7 @@ static void FieldMapControlGrid_Update(Field *field, VecFx32 *pos) {
+ 
+     if (!controller->updateDisable) {
+         u32 pressedKeys = GCTX_HIDGetPressedKeys();
+-        u32 heldKeys = GCTX_HIDGetHeldKeys();
++        u32 heldKeys = bb2_apply_autorun_keys(GCTX_HIDGetHeldKeys());
+         u32 flags = 0;
+ 
+         if (FieldPlayer_CheckRunningShoesFlag(player) == TRUE) {
+diff --git a/src/field/map/map_control_hybrid.c b/src/field/map/map_control_hybrid.c
+index e77230f..ca731ac 100644
+--- a/src/field/map/map_control_hybrid.c
++++ b/src/field/map/map_control_hybrid.c
+@@ -13,6 +13,7 @@
+ #include "field/rail/rail_field_rail.h"
+ #include "gfl/heap/heap.h"
+ #include "gfl/input/input_key.h"
++#include "bb2_overworld.h"
+ #include "gfl/input/input_touch_panel.h"
+ #include "gfl/input/input_ui.h"
+ #include "nitro/fx.h"
+@@ -123,7 +124,7 @@ VecFx32 *FieldMapControlHybrid_GetPosition(Field *field) {
+ // On the grid: walks onto a rail when the player walks against a wall from a rail's tile
+ void FieldMapControlHybrid_UpdateGrid(Field *field, FieldMapControlHybrid *controller) {
+     u32 pressedKeys = GCTX_HIDGetPressedKeys();
+-    u32 heldKeys = GCTX_HIDGetHeldKeys();
++    u32 heldKeys = bb2_apply_autorun_keys(GCTX_HIDGetHeldKeys());
+     u32 flags = 0;
+     FieldActor *actor = FieldPlayer_GetActor(controller->player);
+     u16 dir = FieldPlayer_GetMoveDirectionByKey(controller->player, heldKeys);
+@@ -150,7 +151,7 @@ void FieldMapControlHybrid_UpdateGrid(Field *field, FieldMapControlHybrid *contr
+ // On a rail: steps off onto the grid the same way
+ void FieldMapControlHybrid_UpdateNoGrid(Field *field, FieldMapControlHybrid *controller) {
+     u32 pressedKeys = GCTX_HIDGetPressedKeys();
+-    u32 heldKeys = GCTX_HIDGetHeldKeys();
++    u32 heldKeys = bb2_apply_autorun_keys(GCTX_HIDGetHeldKeys());
+     FieldActor *actor = FieldPlayer_GetActor(controller->player);
+     u16 dir;
+     BOOL keyDirection;
+diff --git a/src/field/map/map_control_no_grid_work.c b/src/field/map/map_control_no_grid_work.c
+index 88884f6..9028554 100644
+--- a/src/field/map/map_control_no_grid_work.c
++++ b/src/field/map/map_control_no_grid_work.c
+@@ -12,6 +12,7 @@
+ #include "field/player/player_state.h"
+ #include "gfl/heap/heap.h"
+ #include "gfl/input/input_key.h"
++#include "bb2_overworld.h"
+ #include "system/game/game_data.h"
+ #include "system/game/game_system.h"
+ 
+@@ -83,7 +84,7 @@ static void FieldMapControlNoGrid_FreeWork(FieldMapControlNoGrid *controller) {
+ 
+ static void FieldMapControlNoGrid_MovePlayer(FieldMapControlNoGrid *controller) {
+     u32 pressedKeys = GCTX_HIDGetPressedKeys();
+-    u32 heldKeys = GCTX_HIDGetHeldKeys();
++    u32 heldKeys = bb2_apply_autorun_keys(GCTX_HIDGetHeldKeys());
+ 
+     FieldPlayer_UpdateRailMovement(controller->player, pressedKeys, heldKeys);
+ }
+diff --git a/src/field/map/map_event.c b/src/field/map/map_event.c
+index ed6ecf6..f262591 100644
+--- a/src/field/map/map_event.c
++++ b/src/field/map/map_event.c
+@@ -13,7 +13,14 @@
+ #include "constants/abilities.h"
+ #include "constants/directions.h"
+ #include "constants/flags.h"
++#include "constants/items.h"
+ #include "constants/moves.h"
++#include "field/event/event_hm_event.h"
++#include "system/save_data/save_data_bag.h"
++#include "bb2_overworld.h"
++#include "bb2_collection.h"
++#include "bb2_ow_encounters.h"
++#include "bb2_dexnav.h"
+ #include "constants/pokemon.h"
+ #include "entralink/entree_forest/entree_forest.h"
+ #include "entralink/funfest/funfest_event_funfest.h"
+@@ -220,6 +227,40 @@ static u16 CheckFieldEnvInteraction(FieldInteractWork *work, Field *field);
+ static u32 GameData_FindPartyPkmByMove(GameData *gameData, u16 move);
+ static BOOL IsSurfExitPathClear(FieldInteractWork *work, Field *field, int steps);
+ 
++typedef struct {
++    GameSystem *gsys;
++    Field *field;
++    HeapID heapId;
++    u32 partySlot;
++} BB2AutoFlashWork;
++
++static GameEventReturnCode BB2_AutoFlashEvent_Callback(GameEvent *event, u32 *state, void *data) {
++    BB2AutoFlashWork *w = data;
++    if (*state == 0) {
++        GameEvent_ChainNext(event, EventScriptCall_Create(w->gsys, 0x2720, NULL, w->heapId));
++        *state = 1;
++        return GAMEEVENT_CONTINUE;
++    }
++    if (*state == 1) {
++        GameData *gd = GSYS_GetGameData(w->gsys);
++        u16 *wk = EventWork_GetWorkPtr(GameData_GetEventWork(gd), 0x5007);
++        if (wk != NULL && *wk == 0) {
++            PlayerActionPossibilities poss;
++            HiddenEventArgs args;
++            CalculationPlayerActionPossibilities(w->field, &poss);
++            HiddenEventArgs_Set(&args, w->partySlot, HM_EVENT_FLASH, 0);
++            GameEvent_ChainNext(event, EventFlash_Create(&args, &poss));
++        }
++        *state = 2;
++        return GAMEEVENT_CONTINUE;
++    }
++    return GAMEEVENT_DONE;
++}
++
++static GameEvent *BB2_VanillaRandomEncAdapter(void *workCtx, GameSystem *gsys, Field *field) {
++    return CheckCallRandomEncounter((FieldInteractWork *)workCtx, gsys, field);
++}
++
+ static const SpecialTileScript SPECIAL_TILE_SCRIPTS[] = {
+     { MapTile_IsPC, DIR_UP, SCRID_PC },
+     { MapTile_IsUnused0xD7, PLAYER_DIRECTION_NONE, SCRIPT_ID_NONE },
+@@ -244,6 +285,7 @@ static GameEvent *FieldEventProvider_Grid_CheckForEvent(GameSystem *gsys, Field
+     *scriptCalled = FALSE;
+     *menuOpened = FALSE;
+     FieldEventProvider_InitCheckData(&work, gsys, field);
++    bb2_dexnav_on_field_check(gsys, field, work.pressed);
+     event = CheckReserveEventScriptCall(&work);
+     if (event != NULL) {
+         *scriptCalled = TRUE;
+@@ -267,6 +309,7 @@ static GameEvent *FieldEventProvider_Grid_CheckForEvent(GameSystem *gsys, Field
+     if (work.walking) {
+         EncounterSystem_Update(Field_GetEncounterSystem(field), work.stepped, work.verticalOnly);
+     }
++    bb2_shiny_sparkle_on_dexnav_update(work.gameData);
+     if (work.stepped) {
+         GameData_UpdateGlobalStepCounter(work.gameData);
+     }
+@@ -302,7 +345,7 @@ static GameEvent *FieldEventProvider_Grid_CheckForEvent(GameSystem *gsys, Field
+     if (event != NULL) {
+         return event;
+     }
+-    event = CheckCallRandomEncounter(&work, gsys, field);
++    event = bb2_ow_enc_check_for_event(&work, gsys, field, work.aPressed, BB2_VanillaRandomEncAdapter);
+     if (event != NULL) {
+         return event;
+     }
+@@ -343,6 +386,12 @@ static GameEvent *FieldEventProvider_Grid_CheckForEvent(GameSystem *gsys, Field
+             return EventScriptCall_Create(gsys, scriptId, NULL, work.heapId);
+         }
+         scriptId = CheckFieldEnvInteraction(&work, field);
++        if (scriptId == SCRIPT_ID_NONE && FieldPlayer_GetExState(work.player) == FIELD_PLAYER_EXSTATE_NONE) {
++            u16 tile = (u16)FieldPlayer_GetTileTypeInDirection(work.player, faceDirection);
++            if ((faceDirection <= DIR_DOWN && tile == 0x4B) || (faceDirection > DIR_DOWN && tile == 0x4C)) {
++                scriptId = 0x2721; /* BB2 Rock Climb */
++            }
++        }
+         if (scriptId != SCRIPT_ID_NONE) {
+             return EventScriptCall_Create(gsys, scriptId, NULL, work.heapId);
+         }
+@@ -361,6 +410,18 @@ static GameEvent *FieldEventProvider_Grid_CheckForEvent(GameSystem *gsys, Field
+         if (event != NULL) {
+             return event;
+         }
++        if ((work.pressed & PAD_BUTTON_SELECT) && GFL_WipeIsFinished() &&
++            FieldSubscreen_GetScreenID(Field_GetSubscreen(field)) != 6 &&
++            PokemonParty_GetPkmCount(GameData_GetParty(work.gameData)) > 0) {
++            /* Layer 1 Base Enhanced SELECT Quick Menu (Portable PC / Season Override / Auto Run / Auto Fast Forward) */
++            GameEvent *selectEvent = EventScriptCall_Create(gsys, 10091, NULL, work.heapId);
++#if defined(SDK_PORT_3DS)
++            if (selectEvent != NULL) {
++                GameEvent_HoldNormalSpeed(selectEvent);
++            }
++#endif
++            return selectEvent;
++        }
+     }
+     if (work.directionHeld) {
+         event = CheckWallWarpEvent(&work, gsys, field);
+@@ -563,7 +624,7 @@ static GameEvent *FieldEventProvider_NoGrid_CheckForEvent(GameSystem *gsys, Fiel
+             return event;
+         }
+     }
+-    event = CheckCallRandomEncounter(&work, gsys, field);
++    event = bb2_ow_enc_check_for_event(&work, gsys, field, work.aPressed, BB2_VanillaRandomEncAdapter);
+     if (event != NULL) {
+         return event;
+     }
+@@ -591,6 +652,19 @@ static GameEvent *FieldEventProvider_NoGrid_CheckForEvent(GameSystem *gsys, Fiel
+             return EventScriptCall_Create(gsys, scriptId, NULL, work.heapId);
+         }
+     }
++    if ((work.observeStatus == PLAYER_OBSERVE_END || work.observeStatus == PLAYER_OBSERVE_NONE) &&
++        (work.pressed & PAD_BUTTON_SELECT) && GFL_WipeIsFinished() &&
++        FieldSubscreen_GetScreenID(Field_GetSubscreen(field)) != 6 &&
++        PokemonParty_GetPkmCount(GameData_GetParty(work.gameData)) > 0) {
++        /* Layer 1 Base Enhanced SELECT Quick Menu on No-Grid (Rail) maps */
++        GameEvent *selectEvent = EventScriptCall_Create(gsys, 10091, NULL, work.heapId);
++#if defined(SDK_PORT_3DS)
++        if (selectEvent != NULL) {
++            GameEvent_HoldNormalSpeed(selectEvent);
++        }
++#endif
++        return selectEvent;
++    }
+     if (work.directionHeld) {
+         if (!CanMoveOnRail(Field_GetPlayer(field), &work)) {
+             event = CheckRailWallWarpEvent(&work, gsys, field, &frontPosition);
+@@ -723,6 +797,9 @@ static void StopXtransceiverRinging(GameSystem *gsys, Field *field) {
+ 
+ static void GameData_UpdateGlobalStepCounter(GameData *gameData) {
+     int steps;
++    PokemonParty *party;
++    int count;
++    int i;
+ 
+     RecordAddOne(GameData_GetRecords(gameData), 0);
+     steps = getCurrentStepTotal(gameData) + 1;
+@@ -730,6 +807,30 @@ static void GameData_UpdateGlobalStepCounter(GameData *gameData) {
+         steps = 0;
+     }
+     setCurrentStepTotal(gameData, steps);
++
++    /* Boundless walking-evolution step counter (species 731, 881, 886) */
++    party = GameData_GetParty(gameData);
++    if (party != NULL) {
++        count = PokemonParty_GetPkmCount(party);
++        for (i = 0; i < count; i++) {
++            PartyPkm *pkm = PokemonParty_GetPkm(party, (u32)i);
++            u32 species;
++            if (pkm == NULL || PokemonParty_GetParam(pkm, PKM_PARAM_IS_EGG, NULL)) {
++                continue;
++            }
++            species = PokemonParty_GetParam(pkm, PKM_PARAM_SPECIES, NULL);
++            if (species == 731u || species == 881u || species == 886u) {
++                u32 lo = PokemonParty_GetParam(pkm, PKM_PARAM_CONTEST_CUTE, NULL) & 0xffu;
++                u32 hi = PokemonParty_GetParam(pkm, PKM_PARAM_CONTEST_SMART, NULL) & 0xffu;
++                u32 val = (hi << 8) | lo;
++                if (val < 0xffffu) {
++                    val++;
++                    PokemonParty_SetParam(pkm, PKM_PARAM_CONTEST_CUTE, val & 0xffu);
++                    PokemonParty_SetParam(pkm, PKM_PARAM_CONTEST_SMART, (val >> 8) & 0xffu);
++                }
++            }
++        }
++    }
+ }
+ 
+ static void GameData_UpdateUserStepCounter(GameData *gameData) {
+@@ -751,6 +852,28 @@ static GameEvent *CheckReserveEventScriptCall(FieldInteractWork *work) {
+     if (event != NULL) {
+         return event;
+     }
++    {
++        FieldStatus *fs = GameData_GetFieldStatus(work->gameData);
++        u16 perms = FieldStatus_GetFlashPerms(fs);
++        if ((perms & 5) == 1 && !FieldStatus_CheckFlashUsed(fs)) {
++            u32 slot = GameData_FindPartyPkmByMove(work->gameData, MOVE_FLASH);
++            if (slot == PARTY_SIZE &&
++                BagSave_CheckAmount(GameData_GetBag(work->gameData), ITEM_TM70, 1, HEAPID_GAME_EVENT)) {
++                slot = 0;
++            }
++            if (slot != PARTY_SIZE) {
++                GameEvent *flashEv = GameEvent_Create(work->gsys, NULL, BB2_AutoFlashEvent_Callback,
++                                                      sizeof(BB2AutoFlashWork));
++                BB2AutoFlashWork *fw = GameEvent_GetData(flashEv);
++                FieldStatus_SetFlashPerms(fs, perms | 4);
++                fw->gsys = work->gsys;
++                fw->field = GSYS_GetField(work->gsys);
++                fw->heapId = work->heapId;
++                fw->partySlot = slot;
++                return flashEv;
++            }
++        }
++    }
+     return NULL;
+ }
+ 
+@@ -774,6 +897,9 @@ static GameEvent *CheckTriggerScriptEvent(FieldInteractWork *work, u16 dir) {
+         return NULL;
+     }
+     scriptId = GetTriggerSCRIDAtPositionGrid(work->eventData, eventWork, &pos, dir);
++    if (scriptId == 4 && work->zoneId == 0x0277) {
++        scriptId = SCRIPT_ID_NONE;
++    }
+     if (scriptId != SCRIPT_ID_NONE) {
+         return EventScriptCall_Create(work->gsys, scriptId, NULL, work->heapId);
+     }
+@@ -1052,11 +1178,9 @@ static void hollowSet(GameData *gameData) {
+     if (steps % HIDDEN_HOLLOW_STEPS == 0) {
+         for (i = 0; i < HIDDEN_HOLLOW_COUNT; i++) {
+             if (!isHollowFilled(rivalData, i)) {
+-                u32 chance = PassPower_ApplyGrotto(HIDDEN_HOLLOW_CHANCE);
+-
+-                if (GFL_RandomLC(100) < chance) {
+-                    generateHollow(rivalData, i);
+-                }
++                /* Layer 1 Base Enhanced: 100% Hidden Grotto respawn every 256 steps */
++                (void)PassPower_ApplyGrotto;
++                generateHollow(rivalData, i);
+             }
+         }
+     }
+@@ -1069,11 +1193,12 @@ static GameEvent *CheckPhenomenonEvent(Field *field, GameSystem *gsys, GameData
+     // The original reads the save and drops it
+     GameData_GetSaveControl(gameData);
+     system = Field_GetEncounterSystem(field);
+-    event = CreateRandomPhenomenonEvent(system);
++    event = bb2_dexnav_check_phenomenon_event(system);
+     if (event != NULL) {
+         return event;
+     }
+-    UpdatePhenomenon(system);
++    bb2_dexnav_update_phenomenon(system);
++    bb2_shiny_sparkle_on_phenom_update(gameData);
+     return NULL;
+ }
+ 
+@@ -1542,6 +1667,14 @@ static u32 GameData_FindPartyPkmByMove(GameData *gameData, u16 move) {
+             return i;
+         }
+     }
++    if (move == MOVE_SURF &&
++        BagSave_CheckAmount(GameData_GetBag(gameData), ITEM_HM03, 1, HEAPID_GAME_EVENT)) {
++        return 0;
++    }
++    if (move == MOVE_WATERFALL &&
++        BagSave_CheckAmount(GameData_GetBag(gameData), ITEM_HM05, 1, HEAPID_GAME_EVENT)) {
++        return 0;
++    }
+     return PARTY_SIZE;
+ }
+ 
+diff --git a/src/field/map/map_ground_anim.c b/src/field/map/map_ground_anim.c
+index f34e902..85baa7a 100644
+--- a/src/field/map/map_ground_anim.c
++++ b/src/field/map/map_ground_anim.c
+@@ -17,7 +17,7 @@
+ // The texture pattern animations a map can have
+ #define FIELD_TERRAIN_TEXPAT_ANIMATION_MAX 16
+ // The size of each chunk's SRT animation object, fixed whatever the animation
+-#define FIELD_TERRAIN_SRT_ANMOBJ_SIZE 0x80
++#define FIELD_TERRAIN_SRT_ANMOBJ_SIZE 0xff
+ 
+ // A texture pattern animation's value at a frame
+ typedef struct {
+diff --git a/src/field/menu/menu_place_name.c b/src/field/menu/menu_place_name.c
+index 8c09795..e3fbd99 100644
+--- a/src/field/menu/menu_place_name.c
++++ b/src/field/menu/menu_place_name.c
+@@ -668,9 +668,6 @@ BOOL IsLocNameIdxChanged(PlaceName *work) {
+ void PlaceName_LoadMessage(PlaceName *work) {
+     u16 zoneId = PlaceName_GetRequestZoneID(work);
+     u16 nameId = ZoneData_GetPlaceNameID(zoneId);
+-    if (nameId >= PLACE_NAME_COUNT) {
+-        nameId = PLACE_NONE;
+-    }
+     if (nameId == PLACE_NONE) {
+         PlaceName_Cancel(work);
+         return;
+diff --git a/src/field/menu/menu_subscreen.c b/src/field/menu/menu_subscreen.c
+index 3937c06..1b72fd5 100644
+--- a/src/field/menu/menu_subscreen.c
++++ b/src/field/menu/menu_subscreen.c
+@@ -39,10 +39,11 @@
+ #include "system/ui/ui_wipe.h"
+ #include "system/zone/zone_data.h"
+ #include "tournament/world_tournament/world_tournament_subscreen.h"
++#include "bb2_dexnav.h"
+ 
+ // The previous screen that FieldSubscreen_Create gives the first screen's init. It is no screen, past
+ // FIELD_SUBSCREEN_ID_COUNT, so it stays out of swan's FieldSubscreenID
+-#define FIELD_SUBSCREEN_ID_NONE 14
++#define FIELD_SUBSCREEN_ID_NONE 15
+ 
+ // The steps of changing the screen, swan's FieldSubscreenState. swan has no step 3, which nothing sets, and so numbers
+ // the last two one lower. FIELD_SUBSCREEN_STATE_UNUSED is ours
+@@ -129,6 +130,9 @@ static void FieldSubscreen_CGearPowerOnOff_Terminate(FieldSubscreen *subscreen);
+ static void FieldSubscreen_InfinityDungeonRetire_Init(FieldSubscreen *subscreen, u32 previousScreenId);
+ static void FieldSubscreen_InfinityDungeonRetire_Update(FieldSubscreen *subscreen, BOOL active);
+ static void FieldSubscreen_InfinityDungeonRetire_Terminate(FieldSubscreen *subscreen);
++static void FieldSubscreen_DexNav_Init(FieldSubscreen *subscreen, u32 previousScreenId);
++static void FieldSubscreen_DexNav_Update(FieldSubscreen *subscreen, BOOL active);
++static void FieldSubscreen_DexNav_Terminate(FieldSubscreen *subscreen);
+ 
+ static const BGSetup sFieldMenuBGSetup = {
+     0,
+@@ -175,6 +179,8 @@ static const FieldSubscreenDef sFieldSubscreenDefs[FIELD_SUBSCREEN_ID_COUNT] = {
+       FieldSubscreen_WorldTournament_Terminate, FieldSubscreen_WorldTournament_Draw },
+     { FIELD_SUBSCREEN_ID_INFINITY_DUNGEON_RETIRE, FieldSubscreen_InfinityDungeonRetire_Init,
+       FieldSubscreen_InfinityDungeonRetire_Update, NULL, NULL, FieldSubscreen_InfinityDungeonRetire_Terminate, NULL },
++    { FIELD_SUBSCREEN_ID_DEXNAV, FieldSubscreen_DexNav_Init, FieldSubscreen_DexNav_Update, NULL, NULL,
++      FieldSubscreen_DexNav_Terminate, NULL },
+ };
+ 
+ FieldSubscreen *FieldSubscreen_Create(u32 heapId, Field *field, u32 mode) {
+@@ -185,7 +191,7 @@ FieldSubscreen *FieldSubscreen_Create(u32 heapId, Field *field, u32 mode) {
+     subscreen->heapId = heapId;
+     subscreen->work = NULL;
+     subscreen->field = field;
+-    screenId = FieldSubscreen_GetIDForChange(subscreen, mode);
++    screenId = FieldSubscreen_GetIDForChange(subscreen, (mode == FIELD_SUBSCREEN_ID_DEXNAV) ? FIELD_SUBSCREEN_ID_DEFAULT : mode);
+     subscreen->screenId = screenId;
+     subscreen->nextScreenId = screenId;
+     sFieldSubscreenDefs[screenId].init(subscreen, FIELD_SUBSCREEN_ID_NONE);
+@@ -286,21 +292,22 @@ u32 FieldSubscreen_GetIDForChange(FieldSubscreen *subscreen, u32 param) {
+     GameData *gameData = GSYS_GetGameData(gsys);
+     u32 screenId = FieldSubscreen_GetOverrideScreen(subscreen, gsys, gameData);
+ 
++    u32 resolved = param;
+     if (param == FIELD_SUBSCREEN_ID_DEFAULT) {
+         u8 powerRequest = GameData_GetCGearPowerRequest(gameData);
+         if (screenId != FIELD_SUBSCREEN_ID_COUNT) {
+-            return screenId;
+-        }
+-        if (powerRequest == 1) {
++            resolved = screenId;
++        } else if (powerRequest == 1) {
+             if (GSYS_IsCGearOn(gsys) != 0) {
+-                return FIELD_SUBSCREEN_ID_ENTRALINK;
++                resolved = FIELD_SUBSCREEN_ID_ENTRALINK;
++            } else {
++                GameData_SetCGearPowerRequest(gameData, 0);
+             }
+-            GameData_SetCGearPowerRequest(gameData, 0);
+         }
+     } else if (param == FIELD_SUBSCREEN_ID_ENTRALINK && screenId != FIELD_SUBSCREEN_ID_COUNT) {
+-        return screenId;
++        resolved = screenId;
+     }
+-    return param;
++    return bb2_dexnav_filter_subscreen_id(gsys, param, resolved);
+ }
+ 
+ void FieldSubscreen_RequestChange(FieldSubscreen *subscreen, u32 mode) {
+@@ -473,7 +480,8 @@ static void FieldSubscreen_FieldMenu_Init(FieldSubscreen *subscreen, u32 previou
+     if (previousScreenId == FIELD_SUBSCREEN_ID_DEFAULT || previousScreenId == FIELD_SUBSCREEN_ID_BLANK_STANDBY_2 ||
+         previousScreenId == FIELD_SUBSCREEN_ID_UNION_ROOM_STANDBY ||
+         previousScreenId == FIELD_SUBSCREEN_ID_BLANK_STANDBY || previousScreenId == FIELD_SUBSCREEN_ID_ENTRALINK ||
+-        previousScreenId == FIELD_SUBSCREEN_ID_FUNFEST || previousScreenId == FIELD_SUBSCREEN_ID_DOWSING) {
++        previousScreenId == FIELD_SUBSCREEN_ID_FUNFEST || previousScreenId == FIELD_SUBSCREEN_ID_DOWSING ||
++        previousScreenId == FIELD_SUBSCREEN_ID_DEXNAV) {
+         open = TRUE;
+     }
+     GFL_BGSystemCreateBG(BGSYS_BG_SUB, &sFieldMenuBGSetup, BGMODE_TEXT);
+@@ -703,3 +711,17 @@ static void FieldSubscreen_InfinityDungeonRetire_Update(FieldSubscreen *subscree
+ static void FieldSubscreen_InfinityDungeonRetire_Terminate(FieldSubscreen *subscreen) {
+     InfinityDungeonRetire_Free(subscreen->work);
+ }
++
++static void FieldSubscreen_DexNav_Init(FieldSubscreen *subscreen, u32 previousScreenId) {
++    (void)previousScreenId;
++    subscreen->work = bb2_dexnav_subscreen_init(subscreen, subscreen->field, subscreen->heapId);
++}
++
++static void FieldSubscreen_DexNav_Update(FieldSubscreen *subscreen, BOOL active) {
++    bb2_dexnav_subscreen_update(subscreen->work, subscreen, subscreen->field, active);
++}
++
++static void FieldSubscreen_DexNav_Terminate(FieldSubscreen *subscreen) {
++    bb2_dexnav_subscreen_terminate(subscreen->work);
++    subscreen->work = NULL;
++}
+diff --git a/src/field/player/player_grid_event.c b/src/field/player/player_grid_event.c
+index f2a055e..29752be 100644
+--- a/src/field/player/player_grid_event.c
++++ b/src/field/player/player_grid_event.c
+@@ -13,6 +13,52 @@
+ #include "field/field_grid.h"
+ #include "field/map/map.h"
+ #include "field/map/map_attribute.h"
++#include "field/map/map_g3d_mapper.h"
++
++static BOOL BB2_WaterfallGetHeight(FieldActor *actor, const VecFx32 *pos, fx32 *outHeight, BOOL isUp) {
++    BOOL ret = GetHeightFromMap(actor, pos, outHeight);
++    Field *field = GetMMSystemField(GetActorMModelSystem(actor));
++    if (field == NULL || Field_GetPlayerStateZoneID(field) != 0x04C2) {
++        return ret;
++    }
++    {
++        FieldG3DMapperTerrain terrainAll;
++        VecFx32 actorPos;
++        BOOL found = FALSE;
++        fx32 bestY = 0;
++        u32 i, n;
++        CopyActorWPosition(actor, &actorPos);
++        if (!FieldG3DMapper_GetTerrainAll(Field_GetG3DMapper(field), pos, &terrainAll)) {
++            return ret;
++        }
++        n = terrainAll.layerCount;
++        if (n > FIELD_G3D_MAPPER_LAYER_MAX) {
++            n = FIELD_G3D_MAPPER_LAYER_MAX;
++        }
++        for (i = 0; i < n; i++) {
++            u32 tt = terrainAll.layers[i].tileType;
++            fx32 ly = terrainAll.layers[i].height;
++            if ((tt & 0x30000u) == 0x20000u && (tt & 0xFFFFu) != 0xFFFFu) {
++                if (isUp) {
++                    if (ly > actorPos.y && (!found || ly < bestY)) {
++                        bestY = ly;
++                        found = TRUE;
++                    }
++                } else {
++                    if (ly < actorPos.y && (!found || ly > bestY)) {
++                        bestY = ly;
++                        found = TRUE;
++                    }
++                }
++            }
++        }
++        if (found) {
++            *outHeight = bestY;
++            return TRUE;
++        }
++    }
++    return ret;
++}
+ #include "field/map/map_tcb_camera_zoom.h"
+ #include "field/player/player.h"
+ #include "field/player/player_core.h"
+@@ -483,7 +529,7 @@ static BOOL FieldPlayerGrid_JumpUpStart(WaterfallTCB *waterfall) {
+     ConvGXZToVector(FIELD_POSITION_TO_GRID(positionB.x), FIELD_POSITION_TO_GRID(positionB.z), &positionB);
+     ConvGXZToVector(FIELD_POSITION_TO_GRID(positionC.x), FIELD_POSITION_TO_GRID(positionC.z), &waterfall->dest);
+     waterfall->dest = positionC;
+-    GetHeightFromMap(actor, &positionC, &waterfall->dest.y);
++    BB2_WaterfallGetHeight(actor, &positionC, &waterfall->dest.y, TRUE);
+     waterfall->stepX = (positionB.x - pos.x) / 2 / 16;
+     waterfall->stepZ = (positionB.z - pos.z) / 2 / 16;
+     waterfall->stepY = FX32_CONST(6);
+@@ -657,7 +703,7 @@ static void FieldPlayerGrid_UpdateJumpDown(WaterfallTCB *waterfall) {
+         ExpandVecInGridDirection(waterfall->dir, &positionB, FX32_CONST(4));
+         ConvGXZToVector(FIELD_POSITION_TO_GRID(positionC.x), FIELD_POSITION_TO_GRID(positionC.z), &positionC);
+         waterfall->dest = positionC;
+-        GetHeightFromMap(actor, &positionC, &waterfall->dest.y);
++        BB2_WaterfallGetHeight(actor, &positionC, &waterfall->dest.y, FALSE);
+         waterfall->stepX = (positionB.x - startPosition.x) / 16;
+         waterfall->stepZ = (positionB.z - startPosition.z) / 16;
+         waterfall->stepY = -0x6000;
+diff --git a/src/field/rail/rail_loader.c b/src/field/rail/rail_loader.c
+index 68c8276..ffbb834 100644
+--- a/src/field/rail/rail_loader.c
++++ b/src/field/rail/rail_loader.c
+@@ -13,6 +13,7 @@
+ #include "field/actor/actor_internal.h"
+ #include "field/camera/camera.h"
+ #include "field/map/map.h"
++#include "bb2_overworld.h"
+ #include "field/player/player.h"
+ #include "field/rail/rail_field_rail.h"
+ #include "field/rail/rail_loader.h"
+@@ -120,10 +121,10 @@ static void RailActorAnim_DrawTwoPattern(FieldActor *actor);
+ static void RailActorAnim_DrawThreePattern(FieldActor *actor);
+ static void RailActorAnim_Reset(RailActorAnim *anim);
+ static void RailActorAnim_Update(RailActorAnim *anim, FieldActor *actor, BillboardActorSystem *sys, u16 index);
+-static void RailActorAnim_AddHeightOffset(FieldActor *actor, VecFx32 *pos);
++void RailActorAnim_AddHeightOffset(FieldActor *actor, VecFx32 *pos);
+ static u8 RailActor_GetCameraRelativeDirection(FieldActor *actor);
+-static void RailActor_UpdateVisibilityAndAnimation(FieldActor *actor, BillboardActorSystem *sys, u16 index,
+-                                                   BOOL changed, BOOL flag);
++void RailActor_UpdateVisibilityAndAnimation(FieldActor *actor, BillboardActorSystem *sys, u16 index,
++                                            BOOL changed, BOOL flag);
+ 
+ RailLoader *FieldRailLoader_Create(u32 heapId) {
+     RailLoader *loader = GFL_HeapAllocate(heapId, sizeof(RailLoader), TRUE, "field_rail_loader.c", 192);
+@@ -895,10 +896,18 @@ static void RailActorAnim_DrawMultiPattern(FieldActor *actor) {
+         u32 i;
+         VecFx32 pos;
+ 
+-        for (i = 0; i < 12; i++) {
+-            if (objCode == RAIL_OBJ_ANIMS[i].objCode) {
+-                entry = &RAIL_OBJ_ANIMS[i];
+-                break;
++        {
++            u32 count = 0;
++            const RailObjAnim *table = (const RailObjAnim *)bb2_get_rail_multipatt_table(&count);
++            if (table == NULL) {
++                table = RAIL_OBJ_ANIMS;
++                count = 12;
++            }
++            for (i = 0; i < count; i++) {
++                if (objCode == table[i].objCode) {
++                    entry = &table[i];
++                    break;
++                }
+             }
+         }
+         if (entry == NULL) {
+@@ -1191,7 +1200,7 @@ static void RailActorAnim_Update(RailActorAnim *anim, FieldActor *actor, Billboa
+     RailActor_UpdateVisibilityAndAnimation(actor, sys, index, changed, FALSE);
+ }
+ 
+-static void RailActorAnim_AddHeightOffset(FieldActor *actor, VecFx32 *pos) {
++void RailActorAnim_AddHeightOffset(FieldActor *actor, VecFx32 *pos) {
+     pos->y += Field_GetActorYOffset(GetMMSystemField(GetActorMModelSystem(actor)));
+ }
+ 
+@@ -1205,8 +1214,8 @@ static u8 RailActor_GetCameraRelativeDirection(FieldActor *actor) {
+     return RotateDirectionByAngle(dir, angle);
+ }
+ 
+-static void RailActor_UpdateVisibilityAndAnimation(FieldActor *actor, BillboardActorSystem *sys, u16 index,
+-                                                   BOOL changed, BOOL flag) {
++void RailActor_UpdateVisibilityAndAnimation(FieldActor *actor, BillboardActorSystem *sys, u16 index,
++                                            BOOL changed, BOOL flag) {
+     BOOL animate = TRUE;
+     BOOL visible;
+     u8 shown = FieldBillboardActor_GetEntryHookFlag(actor);
+diff --git a/src/field/script/script_command_encounter.c b/src/field/script/script_command_encounter.c
+index 395deac..fbe7b03 100644
+--- a/src/field/script/script_command_encounter.c
++++ b/src/field/script/script_command_encounter.c
+@@ -8,6 +8,7 @@
+ #include "constants/sound.h"
+ #include "constants/zones.h"
+ #include "field/encounter/encounter.h"
++#include "field/encounter/encounter_event_wild_battle.h"
+ #include "field/encounter/encounter_pokemon_set.h"
+ #include "field/event/event_battle.h"
+ #include "field/map/map.h"
+@@ -26,6 +27,77 @@
+ #include "system/save_data/save_data_encounter.h"
+ #include "system/save_data/save_data_save_control.h"
+ #include "system/sound/sound_system.h"
++#include "pml/pml_pokemon_party.h"
++#include "system/battle/battle_setup.h"
++#include "field/weather/weather_light.h"
++#include "constants/battle.h"
++#include "bb2_capture_swap.h"
++
++GameEvent *BB2_EventWildBattleCall_CreateStaticCore(EncounterSystem *encSys, u16 species, u8 level, u8 form,
++                                                    u16 flags) {
++    u16 cleanFlags = (u16)(flags & ~0x3000u);
++    if ((flags & 0x3000u) != 0 && encSys != NULL && encSys->gameData != NULL) {
++        PokemonParty *playerParty = GameData_GetParty(encSys->gameData);
++        if (howManyPokesAreAbleToFight(playerParty) >= 2) {
++            EncounterManager manager;
++            WildPkmParam param;
++            BattleFieldStatus fieldStatus;
++            BattleSetup *setup;
++            PokemonParty *wildParty;
++            PartyPkm *pkm;
++            int i;
++
++            CreateEncounterManager(&manager, encSys->gameData, ENCTYPE_NONE, ENCOUNTER_MODE_NORMAL,
++                                   FieldWeather_GetWeatherId(Field_GetWeatherSystem(encSys->field)));
++            MI_CpuFill8(&param, 0, sizeof(param));
++            param.species = species;
++            param.level = level;
++            param.form = form;
++            if (flags & STATIC_ENCOUNTER_FLAG_NO_ITEM) {
++                param.item = 0xffff;
++            }
++            if (flags & STATIC_ENCOUNTER_FLAG_SHINY) {
++                param.shinyLock = WILD_SHINY_FORCED;
++            } else if (flags & STATIC_ENCOUNTER_FLAG_NOT_SHINY) {
++                param.shinyLock = WILD_SHINY_NEVER;
++            } else {
++                param.shinyLock = WILD_SHINY_RANDOM;
++            }
++            if (flags & STATIC_ENCOUNTER_FLAG_HIDDEN_ABILITY) {
++                param.hiddenAbility = TRUE;
++            }
++            if (flags & STATIC_ENCOUNTER_FLAG_MALE) {
++                param.sex = WILD_SEX_MALE;
++            } else if (flags & STATIC_ENCOUNTER_FLAG_FEMALE) {
++                param.sex = WILD_SEX_FEMALE;
++            }
++            wildParty = PokemonParty_Create(HEAPID_TAIL(4));
++            pkm = GFL_HeapAllocate(HEAPID_TAIL(4), PokemonParty_GetPkmRawSize(), TRUE, "scrcmd_enc_bb2.c", 1);
++            for (i = 0; i < 2; i++) {
++                FieldEncounter_CreateWildPkm(pkm, &manager, &param);
++                PokemonParty_AddPkm(wildParty, pkm);
++            }
++            SaveBattleFieldStatus(&fieldStatus, encSys->gameData, encSys->field);
++            setup = BattleSetup_Create(4);
++            BattleSetup_SetWildNormal(setup, encSys->gameData, wildParty, &fieldStatus, TRUE, 4);
++            GFL_HeapFree(pkm);
++            GFL_HeapFree(wildParty);
++            if (flags & 1) {
++                BattleSetup_SetFlag(setup, BATTLE_SETUP_FLAG_LEGENDARY);
++            } else if (flags & 0x80) {
++                BattleSetup_SetFlag(setup, BATTLE_SETUP_FLAG_AMBUSH);
++            }
++            if (flags & 0x100) {
++                BattleSetup_SetFlag(setup, BATTLE_SETUP_FLAG_200);
++            }
++            if (flags & 0x400) {
++                BattleSetup_SetFlag(setup, BATTLE_SETUP_FLAG_DISGUISED);
++            }
++            return EventWildBattleCall_Create(encSys->gsys, encSys->field, setup, 1, ENCOUNTER_MODE_NORMAL);
++        }
++    }
++    return EventWildBattleCall_CreateStatic(encSys, species, level, form, cleanFlags);
++}
+ 
+ #define FISHING_CHALLENGE_ZONE_COUNT 6
+ #define FISHING_SLOT_COUNT 5
+@@ -42,10 +114,10 @@ BOOL ScriptCommand_Encounter_CallWildBattle(VM *vm, FieldScriptEnv *env) {
+     u16 flags = ScriptReadAny(vm, env);
+     ScriptFieldWork *fieldWork;
+ 
+-    ScriptWork_GetGameSystem(work);
+     fieldWork = ScriptWork_GetFieldWork(work);
+     ScriptWork_CallEvent(
+-        work, EventWildBattleCall_CreateStatic(Field_GetEncounterSystem(fieldWork->field), species, level, 0, flags));
++        work, (GameEvent *)bb2_static_reroll_wrap_event(ScriptWork_GetGameSystem(work), fieldWork->field,
++                                                        species, (u8)level, 0, flags));
+     return TRUE;
+ }
+ 
+@@ -57,10 +129,10 @@ BOOL ScriptCommand_Encounter_CallWildBattleEx(VM *vm, FieldScriptEnv *env) {
+     u16 flags = ScriptReadAny(vm, env);
+     ScriptFieldWork *fieldWork;
+ 
+-    ScriptWork_GetGameSystem(work);
+     fieldWork = ScriptWork_GetFieldWork(work);
+-    ScriptWork_CallEvent(work, EventWildBattleCall_CreateStatic(Field_GetEncounterSystem(fieldWork->field), species,
+-                                                                level, form, flags));
++    ScriptWork_CallEvent(
++        work, (GameEvent *)bb2_static_reroll_wrap_event(ScriptWork_GetGameSystem(work), fieldWork->field,
++                                                        species, (u8)level, (u8)form, flags));
+     return TRUE;
+ }
+ 
+diff --git a/src/field/script/script_command_field_move.c b/src/field/script/script_command_field_move.c
+index ff56bfe..2ace60f 100644
+--- a/src/field/script/script_command_field_move.c
++++ b/src/field/script/script_command_field_move.c
+@@ -12,6 +12,13 @@
+ #include "struct_decls.h"
+ #include "system/game/game_system.h"
+ #include "system/game/game_vm.h"
++#include "gfl/gfl_gf_standard.h"
++#include "gfl/task/task_tcb.h"
++
++static void BB2_WaterfallNoopTCB_Callback(TCB *tcb, void *data) {
++    (void)tcb;
++    (void)data;
++}
+ 
+ BOOL ScriptNative_SurfTCBWait(VM *vm, void *env) {
+     TCB *tcb;
+@@ -69,7 +76,14 @@ BOOL ScriptCommand_FieldMove_CallWaterfall(VM *vm, FieldScriptEnv *env) {
+     player = Field_GetPlayer(GSYS_GetField(FieldScriptEnv_GetGameSystem(env)));
+     direction = FieldPlayer_GetFaceDirection(player);
+     param = ScriptReadAny(vm, env);
+-    tcb = FieldWaterfallTCB_Create(player, direction, param, heapId);
++    if ((param & 0xFF00u) == 0x3B00u || (param & 0xFF00u) == 0x3A00u) {
++        u16 *stubWork = GFL_HeapAllocate(HEAPID_TAIL(heapId), 8, TRUE, "field_move_bb2.c", 1);
++        stubWork[3] = 1; /* WaterfallTCB->finished at offset +6 */
++        tcb = GFL_TCBManagerAddTask(Field_GetTCBManager(FieldPlayer_GetField(player)),
++                                    BB2_WaterfallNoopTCB_Callback, stubWork, 0);
++    } else {
++        tcb = FieldWaterfallTCB_Create(player, direction, param, heapId);
++    }
+     FieldScriptEnv_SetPlayerGridEventTCB(env, tcb);
+     VM_SetNativeCallback(vm, ScriptNative_WaterfallTCBWait);
+     return TRUE;
+diff --git a/src/field/script/script_command_hidden_hollow.c b/src/field/script/script_command_hidden_hollow.c
+index c798f32..bd55151 100644
+--- a/src/field/script/script_command_hidden_hollow.c
++++ b/src/field/script/script_command_hidden_hollow.c
+@@ -8,6 +8,7 @@
+ #include "constants/flags.h"
+ #include "constants/obj_codes.h"
+ #include "constants/species.h"
++#include "bb2_overworld.h"
+ #include "constants/zones.h"
+ #include "entralink/entralink_rival_select.h"
+ #include "entralink/funfest_mission/funfest_mission_hollow.h"
+@@ -340,8 +341,11 @@ static void CreateGenericHiddenHollowPokemonActor(HollowEventWork *work) {
+ 
+ static void CreateHiddenHollowPokemonActor(MMSystem *actors, u16 species, u16 sex, u16 form, u32 moves, u32 heapId) {
+     FieldActor *actor;
++    u16 customObjCode = 0;
+ 
+-    if (!isFoongusAmoongus(species)) {
++    if (bb2_hollow_find_custom_objcode(species, &customObjCode)) {
++        actor = CreateNewActorByParam(actors, 0xf, 0xc, 1, 0xe0, customObjCode, MOVE_CODE_NONE, ZONE_HIDDEN_GROTTO);
++    } else if (species <= SPECIES_GENESECT && !isFoongusAmoongus(species)) {
+         WalkingPokemonData *data = LoadWalkingPokemonData(HEAPID_FIELD_MAP);
+         u16 objCode = GetPokemonFieldOBJCODE(data, species, sex, form);
+         FreeWalkingPokemonData(data);
+diff --git a/src/field/script/script_command_item.c b/src/field/script/script_command_item.c
+index 99d6eee..329eab8 100644
+--- a/src/field/script/script_command_item.c
++++ b/src/field/script/script_command_item.c
+@@ -101,7 +101,7 @@ BOOL ScriptCommand_Item_ItemGetTMCount(VM *vm, FieldScriptEnv *env) {
+     u16 *result = ScriptReadVar(vm, env);
+ 
+     count = 0;
+-    for (item = ITEM_TM01; item <= ITEM_TM95; item++) {
++    for (item = ITEM_TM01; item <= 0x049a; item++) {
+         if (PML_ItemIsTM(item) && BagSave_CheckAmount(bag, item, 1, heapId)) {
+             count++;
+         }
+diff --git a/src/field/script/script_command_leaves.c b/src/field/script/script_command_leaves.c
+index 966bed2..6d3a5cd 100644
+--- a/src/field/script/script_command_leaves.c
++++ b/src/field/script/script_command_leaves.c
+@@ -7,6 +7,9 @@
+ #include "constants/pokemon.h"
+ #include "constants/sound.h"
+ #include "constants/species.h"
++#include "bb2_overworld.h"
++#include "bb2_ext_save.h"
++#include "bb2_pml.h"
+ #include "constants/text_banks.h"
+ #include "constants/zones.h"
+ #include "field/actor/actor_field_g3d_obj.h"
+@@ -118,6 +121,11 @@ void LeavesEffect_UpdateTCB(TCB *tcb, void *data) {
+ }
+ 
+ const WorldTournamentTournamentInfo *GetPWTTournamentInfo(s32 tournament) {
++    const WorldTournamentTournamentInfo *bb2Info =
++        (const WorldTournamentTournamentInfo *)bb2_get_pwt_tournament_info(tournament);
++    if (bb2Info != NULL) {
++        return bb2Info;
++    }
+     if (tournament == 0 || tournament >= 16) {
+         tournament = 4;
+     }
+@@ -419,7 +427,8 @@ void CheckResetKeldeoOrdinaryForme(GameSystem *gsys) {
+                 PokemonParty_ChangeForme(pkm, 0);
+             }
+         }
+-        if (species > SPECIES_GENESECT) {
++        if (species > SPECIES_GENESECT &&
++            !(species >= BB2_EXT_SPECIES_FIRST && species <= BB2_EXT_SPECIES_LAST)) {
+             pkm->base.contentBuffer.chunks[0].rawData[0x16] = 0xff;
+             pkm->base.contentBuffer.chunks[0].rawData[0x17] = 0xff;
+         }
+diff --git a/src/field/script/script_command_pokemon.c b/src/field/script/script_command_pokemon.c
+index c7710f9..7dae9fe 100644
+--- a/src/field/script/script_command_pokemon.c
++++ b/src/field/script/script_command_pokemon.c
+@@ -2,6 +2,7 @@
+ // Names from swan (https://github.com/ds-pokemon-hacking/swan, GPL-3.0). swan gives sWifiLocation, sStatsList and
+ // sIVSet one byte after each table, and calls sIVSet's second column iv_val
+ #include "types.h"
++#include "bb2_nuzlocke.h"
+ #include "constants/places.h"
+ #include "constants/pokemon.h"
+ #include "field/map/map.h"
+@@ -18,6 +19,7 @@
+ #include "pml/pml_pokemon_personal.h"
+ #include "pml/pml_species_names.h"
+ #include "system/game/game_data.h"
++#include "system/game/game_event_work.h"
+ #include "system/game/game_system.h"
+ #include "system/game/game_version.h"
+ #include "system/game/game_vm.h"
+@@ -348,10 +350,10 @@ BOOL ScriptCommand_Pokemon_BoxGetCount(VM *vm, FieldScriptEnv *env) {
+         break;
+     case BOX_COUNT_EMPTY_SLOTS:
+         count = howManyTotalPokesAreInBoxes(boxes);
+-        if (count > 720) {
++        if (count > 1200) {
+             count = 0;
+         } else {
+-            count = 720 - count;
++            count = 1200 - count;
+         }
+         break;
+     default:
+@@ -454,6 +456,9 @@ BOOL ScriptCommand_Pokemon_PokemonPartyAdd(VM *vm, FieldScriptEnv *env) {
+     params.param1C = 2;
+     params.ball = 4;
+     *result = addPkmToParty(gameData, &params);
++    if (*result) {
++        bb2_nuzlocke_on_gift_pkm(gameData);
++    }
+     return FALSE;
+ }
+ 
+@@ -506,6 +511,9 @@ BOOL ScriptCommand_Pokemon_PokemonPartyAddEx(VM *vm, FieldScriptEnv *env) {
+     }
+     params.ball = ball;
+     *result = addPkmToParty(gameData, &params);
++    if (*result) {
++        bb2_nuzlocke_on_gift_pkm(gameData);
++    }
+     return FALSE;
+ }
+ 
+@@ -835,6 +843,9 @@ BOOL ScriptCommand_Pokemon_BoxAdd(VM *vm, FieldScriptEnv *env) {
+     params.param1C = 2;
+     params.ball = 4;
+     *result = GameData_AddBoxPkm(gameData, &params);
++    if (*result) {
++        bb2_nuzlocke_on_gift_pkm(gameData);
++    }
+     return FALSE;
+ }
+ 
+@@ -882,6 +893,9 @@ BOOL ScriptCommand_Pokemon_BoxAddEx(VM *vm, FieldScriptEnv *env) {
+         params.param1C = 2;
+     params.ball = ball;
+     *result = GameData_AddBoxPkm(gameData, &params);
++    if (*result) {
++        bb2_nuzlocke_on_gift_pkm(gameData);
++    }
+     return FALSE;
+ }
+ 
+@@ -955,6 +969,24 @@ PartyPkm *GameData_MakeBoxPkm(GameData *gameData, BoxPkmCreateParams *params) {
+     zoneId = PlayerState_GetZoneID(GameData_GetPlayerState(gameData));
+     placeName = ZoneData_GetPlaceNameID(zoneId);
+     PokemonParty_SetupMetData(pkm, 0, playerInfo, placeName, params->heapId);
++    {
++        u16 *otWork = EventWork_GetWorkPtr(GameData_GetEventWork(gameData), 0x5009);
++        if (otWork != NULL && (*otWork == 1 || *otWork == 2)) {
++            u16 idx = *otWork - 1;
++            *otWork = 0;
++            if (idx == 0) {
++                static const u16 kLillieOt[8] = { 'L', 'i', 'l', 'l', 'i', 'e', 0xFFFF, 0xFFFF };
++                PokemonParty_SetParam(pkm, PKM_PARAM_OT_NAME_RAW, (u32)(uintptr_t)kLillieOt);
++                PokemonParty_SetParam(pkm, PKM_PARAM_ID, 30405);
++                PokemonParty_SetParam(pkm, PKM_PARAM_OT_GENDER, 1);
++            } else {
++                static const u16 kAlderOt[8] = { 'A', 'l', 'd', 'e', 'r', 0xFFFF, 0xFFFF, 0xFFFF };
++                PokemonParty_SetParam(pkm, PKM_PARAM_OT_NAME_RAW, (u32)(uintptr_t)kAlderOt);
++                PokemonParty_SetParam(pkm, PKM_PARAM_ID, 10638);
++                PokemonParty_SetParam(pkm, PKM_PARAM_OT_GENDER, 0);
++            }
++        }
++    }
+     PokemonParty_RecalcStats(pkm);
+     return pkm;
+ }
+@@ -966,7 +998,7 @@ BOOL GameData_AddBoxPkm(GameData *gameData, BoxPkmCreateParams *params) {
+     PokemonDexSave *dex;
+ 
+     boxes = GameData_GetBoxSaveAccessor(gameData);
+-    if ((int)howManyTotalPokesAreInBoxes(boxes) >= 720) {
++    if ((int)howManyTotalPokesAreInBoxes(boxes) >= 1200) {
+         return FALSE;
+     }
+     pkm = GameData_MakeBoxPkm(gameData, params);
+diff --git a/src/field/script/script_command_pokemon_field.c b/src/field/script/script_command_pokemon_field.c
+index 06b4589..ac56e41 100644
+--- a/src/field/script/script_command_pokemon_field.c
++++ b/src/field/script/script_command_pokemon_field.c
+@@ -80,8 +80,8 @@ static BOOL ScriptCommandPokemonField_FindBoxedLegend(GameData *gameData, u16 sp
+     boxes = GameData_GetBoxSaveAccessor(gameData);
+     lastBox = BoxSaveAccessor_GetLastOpenedBox(boxes);
+     id = getIDAsUInt(player);
+-    for (i = 0; i < BOX_MAX_TRAY; i++) {
+-        s32 box = (i + lastBox) % BOX_MAX_TRAY;
++    for (i = 0; i < 40; i++) {
++        s32 box = (i + lastBox) % 40;
+         s32 slot;
+ 
+         for (slot = 0; slot < BOX_MAX_POSITION; slot++) {
+diff --git a/src/field/script/script_command_shop.c b/src/field/script/script_command_shop.c
+index b62e766..eb9abd8 100644
+--- a/src/field/script/script_command_shop.c
++++ b/src/field/script/script_command_shop.c
+@@ -34,6 +34,7 @@
+ #include "musical/musical_event.h"
+ #include "nitro/gx.h"
+ #include "pml/pml_item.h"
++#include "bb2_overworld.h"
+ #include "pml/pml_pokemon_party.h"
+ #include "system/game/game_data.h"
+ #include "system/game/game_event.h"
+@@ -1164,7 +1165,8 @@ static void ShopUI_AppendOption(ShopUIWork *work, u32 index, u8 mode, u32 item,
+         GFL_WordSetFormatStringBuffer(work->wordSet, work->message, work->moveLabelFormat);
+         ListMenuCore_AppendStringBufOption(&work->options[index], work->message, index, work->heapId);
+     } else if (mode == SHOP_LIST_TMS) {
+-        WordSetNumber(work->wordSet, 0, item - ITEM_TM01 + 1, 2, NUMBER_PAD_ZERO, 1);
++        u32 tmNum = bb2_item_get_tm_display_num((u16)item);
++        WordSetNumber(work->wordSet, 0, tmNum, (tmNum >= 100) ? 3 : 2, NUMBER_PAD_ZERO, 1);
+         loadMoveNameToStringBuffer(work->wordSet, 1, PML_ItemGetTMMoveID(item));
+         GFL_WordSetFormatStringBuffer(work->wordSet, work->message, work->moveLabelFormat);
+         ListMenuCore_AppendStringBufOption(&work->options[index], work->message, index, work->heapId);
+@@ -1199,7 +1201,11 @@ static void ShopUI_LoadPokemonMartItems(ShopUIWork *work, u32 shopId, u32 fileId
+ 
+         ShopUI_AppendOption(work, i, work->listMode, item, messageData);
+         work->entries[i].item = item;
+-        work->entries[i].price = PassPower_ApplyBargain(GetItemParam(item, ITEM_PARAM_PRICE, work->heapId));
++        {
++            u32 basePrice = GetItemParam(item, ITEM_PARAM_PRICE, work->heapId);
++            u32 price = bb2_shop_get_custom_mart_price(items, file, item, basePrice);
++            work->entries[i].price = PassPower_ApplyBargain(price);
++        }
+     }
+     work->entryCount = i;
+     ShopUI_CheckSellingTMHM(work->entries, work->entryCount);
+@@ -1218,6 +1224,14 @@ static void ShopUI_LoadBPShopItems(ShopUIWork *work, u32 index) {
+     const ShopItem *items = BP_SHOP_ITEMS[index];
+ 
+     count = BP_SHOP_ITEM_COUNTS[index];
++    if (index == 0) {
++        u32 bb2Count = 0;
++        const ShopItem *bb2Items = (const ShopItem *)bb2_get_bp_shop_items_normal(&bb2Count);
++        if (bb2Items != NULL && bb2Count > 0) {
++            items = bb2Items;
++            count = (int)bb2Count;
++        }
++    }
+     work->options = ListMenuCore_CreateOptionList(count + 1, work->heapId);
+     for (; i < count; i++) {
+         ShopUI_AppendOption(work, i, work->listMode, items[i].item, messageData);
+@@ -1364,7 +1378,7 @@ static void ShopUI_LoadItemSprite(ShopUIWork *work, u16 item) {
+     void *nclr;
+     void *ncgr;
+ 
+-    if (item <= ITEM_LAST) {
++    if (item != 0xffff) {
+         nclr = GFL_G2DIOReadNCLRArc(work->iconArc, GetItemGraphicsDataID(item, ITEM_FILE_ICON_PLTT), &palette,
+                                     work->heapId);
+         ncgr = GFL_G2DIOReadOBJNCGRArc(work->iconArc, GetItemGraphicsDataID(item, ITEM_FILE_ICON_CHAR), FALSE,
+@@ -1534,7 +1548,7 @@ static void ShopUI_PrintDescription(ShopUIWork *work, u16 item) {
+     GFLBitmap *bitmap = BmpWindow_GetBitmap(work->windows[5]);
+ 
+     GFL_BitmapFill(bitmap, 0);
+-    if (item <= ITEM_LAST) {
++    if (item != 0xffff) {
+         StringBuf *stringBuffer;
+ 
+         if (work->listMode == SHOP_LIST_MOVES) {
+@@ -1635,7 +1649,7 @@ static void ShopUI_PrintPrice(BmpMenuList *list, s32 value, u8 y) {
+     if (value == BMP_MENU_LIST_CANCEL) {
+         return;
+     }
+-    WordSetNumber(work->wordSet, 1, work->entries[value].price, 5, NUMBER_PAD_NONE, 1);
++    WordSetNumber(work->wordSet, 1, work->entries[value].price, 6, NUMBER_PAD_NONE, 1);
+     GFL_WordSetFormatStringBuffer(work->wordSet, work->message, work->priceFormat);
+     width = GFL_FontGetBlockWidth(work->message, work->font, 0);
+     windowWidth = GFL_BitmapGetWidth(BmpWindow_GetBitmap(work->windows[2]));
+@@ -1767,8 +1781,9 @@ static void ShopUI_PrintItemBuyMessage(ShopUIWork *work, u32 messageId, u16 item
+ 
+ // Asks whether to buy a TM
+ static void ShopUI_PrintTMBuyMessage(ShopUIWork *work, u32 messageId, u16 item, u32 price) {
++    u32 tmNum = bb2_item_get_tm_display_num(item);
+     ShopUI_DrawMessageFrame(work->windows[6]);
+-    WordSetNumber(work->wordSet, 0, item - ITEM_TM01 + 1, 2, NUMBER_PAD_ZERO, 1);
++    WordSetNumber(work->wordSet, 0, tmNum, (tmNum >= 100) ? 3 : 2, NUMBER_PAD_ZERO, 1);
+     loadMoveNameToStringBuffer(work->wordSet, 1, PML_ItemGetTMMoveID(item));
+     WordSetNumber(work->wordSet, 2, price, 5, NUMBER_PAD_NONE, 1);
+     ShopUI_PrintMessageInFrame(work, messageId);
+diff --git a/src/field/script/script_command_vm.c b/src/field/script/script_command_vm.c
+index b476cac..a844182 100644
+--- a/src/field/script/script_command_vm.c
++++ b/src/field/script/script_command_vm.c
+@@ -72,6 +72,110 @@
+ #include "system/sound/sound_event_sound.h"
+ #include "system/sound/sound_field_sound.h"
+ #include "system/zone/zone_field_status.h"
++#include "field/map/map.h"
++#include "field/menu/menu_message_bg.h"
++#include "gfl/text/text_string_buffer.h"
++#include "system/ui/ui_word_set.h"
++#include "system/save_data/save_data_battle_subway.h"
++#include "system/ui/ui_key_info.h"
++#include "bb2_minigames.h"
++#include "bb2_overworld.h"
++
++static void BB2_PrintCoinWindow(FieldScriptEnv *env, MoneyWindow *win) {
++    GameSystem *gsys = FieldScriptEnv_GetGameSystem(env);
++    GameData *gameData = GSYS_GetGameData(gsys);
++    Field *field = GSYS_GetField(gsys);
++    HeapID heapId = Field_GetHeapID(field);
++    ScriptWork *work = FieldScriptEnv_GetScriptWork(env);
++    WordSet *wordSet = ScriptWork_GetWordSet(work);
++    u16 *coinsPtr = EventWork_GetWorkPtr(GameData_GetEventWork(gameData), 0x5012);
++    u16 coins = (coinsPtr != NULL) ? *coinsPtr : 0;
++    static const u16 kCoinsFmt[] = { 0xF000, 0x0204, 0x0001, 0x0000, ' ', 'C', 'o', 'i', 'n', 's', 0xFFFF };
++    StringBuf *fmtBuf = GFL_StringBufCreate(0x40, heapId);
++    StringBuf *outBuf = GFL_StringBufCreate(0x40, heapId);
++
++    GFL_StringBufLoadString(fmtBuf, kCoinsFmt);
++    WordSetNumber(wordSet, 0, coins, 5, 1, TRUE);
++    GFL_WordSetFormatStringBuffer(wordSet, outBuf, fmtBuf);
++    MessageBGPrinter_ClearMessageWindow(win);
++    MessageBGPrinter_MessageWindowPrintString(win, 0, 0, outBuf);
++    GFL_StringBufFree(outBuf);
++    GFL_StringBufFree(fmtBuf);
++}
++
++static BOOL BB2_EvCmd_CallVoltorbFlip(VM *vm, FieldScriptEnv *env) {
++    (void)vm;
++    return bb2_minigame_launch_voltorb_flip(env);
++}
++
++static BOOL BB2_EvCmd_CoinWindowOpen(VM *vm, FieldScriptEnv *env) {
++    u16 x = ScriptReadAny(vm, env);
++    u16 y = ScriptReadAny(vm, env);
++    Field *field = GSYS_GetField(FieldScriptEnv_GetGameSystem(env));
++    FieldMessageBG *msgBg = Field_GetMessageBGSystem(field);
++    MoneyWindow *win = (MoneyWindow *)bb2_get_coin_window();
++
++    if (win != NULL) {
++        MessageBGPrinter_DeleteMessageWindow(win);
++        bb2_set_coin_window(NULL);
++    }
++    win = FieldMessageBG_CreateMoneyWindow(msgBg, NULL, x, y, 10, 2);
++    bb2_set_coin_window(win);
++    if (win != NULL) {
++        BB2_PrintCoinWindow(env, win);
++    }
++    return FALSE;
++}
++
++static BOOL BB2_EvCmd_CoinWindowUpdate(VM *vm, FieldScriptEnv *env) {
++    MoneyWindow *win = (MoneyWindow *)bb2_get_coin_window();
++    (void)vm;
++    if (win != NULL) {
++        BB2_PrintCoinWindow(env, win);
++    }
++    return FALSE;
++}
++
++static BOOL BB2_EvCmd_CoinWindowClose(VM *vm, FieldScriptEnv *env) {
++    MoneyWindow *win = (MoneyWindow *)bb2_get_coin_window();
++    (void)vm;
++    (void)env;
++    if (win != NULL) {
++        MessageBGPrinter_DeleteMessageWindow(win);
++        bb2_set_coin_window(NULL);
++    }
++    return FALSE;
++}
++
++static BOOL BB2_EvCmd_CallSlots(VM *vm, FieldScriptEnv *env) {
++    (void)ScriptReadAny(vm, env);
++    return bb2_minigame_launch_slots(env);
++}
++
++static BOOL BB2_EvCmd_SetGameDifficulty(VM *vm, FieldScriptEnv *env) {
++    u16 diff = ScriptReadAny(vm, env);
++    if (diff <= 2) {
++        SaveControl *save = GameData_GetSaveControl(GSYS_GetGameData(FieldScriptEnv_GetGameSystem(env)));
++        SetGameDifficulty(getKeyInfoSaveBlk(save), diff);
++    }
++    return FALSE;
++}
++
++static BOOL BB2_EvCmd_KeyInfoEnableKey(VM *vm, FieldScriptEnv *env) {
++    u16 key = ScriptReadAny(vm, env);
++    if (key <= 4) {
++        SaveControl *save = GameData_GetSaveControl(GSYS_GetGameData(FieldScriptEnv_GetGameSystem(env)));
++        KeyInfo_EnableKey(getKeyInfoSaveBlk(save), key);
++    }
++    return FALSE;
++}
++
++static BOOL BB2_EvCmd_AddBattlePoints(VM *vm, FieldScriptEnv *env) {
++    u16 bp = ScriptReadAny(vm, env);
++    GameData *gameData = GSYS_GetGameData(FieldScriptEnv_GetGameSystem(env));
++    BSubwayScoreData_AddBattlePoints(GameData_GetBSubwayScoreData(gameData), bp);
++    return FALSE;
++}
+ 
+ // Whether a comparison's result meets each condition of the conditional jumps and calls, by VMCmp's result (less,
+ // equal, greater)
+@@ -469,13 +573,13 @@ const FieldScriptCommand EVCMD_TABLE[] = {
+     ScriptCommand_Musical_MusicalAddProp,                          // 0x168
+     ScriptCommand_Musical_MusicalClearAudienceGift,                // 0x169
+     ScriptCommand_Musical_MusicalSelectPokemon,                    // 0x16a
+-    NULL,                                                          // 0x16b
+-    NULL,                                                          // 0x16c
+-    NULL,                                                          // 0x16d
++    BB2_EvCmd_CallVoltorbFlip,                                     // 0x16b
++    BB2_EvCmd_CoinWindowOpen,                                      // 0x16c
++    BB2_EvCmd_CoinWindowUpdate,                                    // 0x16d
+     ScriptCommand_Proc_CallMonolith,                               // 0x16e
+-    NULL,                                                          // 0x16f
++    BB2_EvCmd_CoinWindowClose,                                     // 0x16f
+     ScriptCommand_Funfest_HasPassPower,                            // 0x170
+-    NULL,                                                          // 0x171
++    BB2_EvCmd_CallSlots,                                           // 0x171
+     ScriptCommand_Funfest_IsFunfestMissionAvailable,               // 0x172
+     NULL,                                                          // 0x173
+     ScriptCommand_Encounter_CallWildBattle,                        // 0x174
+@@ -494,11 +598,11 @@ const FieldScriptCommand EVCMD_TABLE[] = {
+     NULL,                                                          // 0x181
+     NULL,                                                          // 0x182
+     NULL,                                                          // 0x183
+-    NULL,                                                          // 0x184
+-    NULL,                                                          // 0x185
++    BB2_EvCmd_SetGameDifficulty,                                   // 0x184
++    BB2_EvCmd_KeyInfoEnableKey,                                    // 0x185
+     ScriptCommand_Gym_DriftveilGymPrepareFreight,                  // 0x186
+     ScriptCommand_Gym_DriftveilLiftPlaceAtBottom,                  // 0x187
+-    NULL,                                                          // 0x188
++    BB2_EvCmd_AddBattlePoints,                                     // 0x188
+     NULL,                                                          // 0x189
+     NULL,                                                          // 0x18a
+     NULL,                                                          // 0x18b
+diff --git a/src/field/script/script_command_word.c b/src/field/script/script_command_word.c
+index 11a0e51..523b300 100644
+--- a/src/field/script/script_command_word.c
++++ b/src/field/script/script_command_word.c
+@@ -21,8 +21,8 @@
+ #include "system/zone/zone_data.h"
+ 
+ typedef void (*WordSetLoadFunction)(WordSet *wordSet, u32 index, u32 value);
+-// The trainer class loaders take the class as a u8
+-typedef void (*WordSetLoadByteFunction)(WordSet *wordSet, u32 index, u8 value);
++// The trainer class loaders take the class as a u16 (Boundless 10-bit trainer classes)
++typedef void (*WordSetLoadByteFunction)(WordSet *wordSet, u32 index, u16 value);
+ 
+ static BOOL loadAllItemText(VM *vm, FieldScriptEnv *env, WordSetLoadFunction load);
+ static BOOL loadAllPkmNameText(VM *vm, FieldScriptEnv *env, WordSetLoadFunction load);
+diff --git a/src/field/script/script_command_work.c b/src/field/script/script_command_work.c
+index f045c0c..34f4627 100644
+--- a/src/field/script/script_command_work.c
++++ b/src/field/script/script_command_work.c
+@@ -243,11 +243,37 @@ void InitListMenu(FieldScriptEnv *env, u16 x, u16 y, u16 cursor, u16 flags, u32
+     menu->options = InitListMenuOptionHeap(32, env->heapId);
+ }
+ 
++#if defined(SDK_PORT_3DS)
++#include "nitro_port_options.h"
++
++#define BB2_SELECT_QUICK_MENU_SCRID      10091u
++#define BB2_SELECT_CLOSE_MSG_ID          51u
++#define BB2_SELECT_CLOSE_VALUE           3u
++#define BB2_SELECT_OPT_AUTO_FAST_FORWARD 0x7F01
++
++static void bb2_select_load_ascii(StringBuf *buf, const char *text) {
++    GFL_StringBufClear(buf);
++    while (*text != '\0') {
++        GFL_StringBufAppend(buf, (u16)(u8)*text);
++        text++;
++    }
++}
++#endif
++
+ void AddItemToListMenu(FieldScriptEnv *env, u32 messageId, u32 descriptionId, u32 value, StringBuf *expanded,
+                        StringBuf *temp) {
+     ScriptListMenu *menu = &env->subwork->listMenu;
+     u32 index;
+ 
++#if defined(SDK_PORT_3DS)
++    if (ScriptWork_GetSCRID(FieldScriptEnv_GetScriptWork(env)) == BB2_SELECT_QUICK_MENU_SCRID &&
++        messageId == BB2_SELECT_CLOSE_MSG_ID && value == BB2_SELECT_CLOSE_VALUE) {
++        int autoFastFwd = NitroPort_Option(NITRO_OPT_AUTO_FAST_FORWARD) != 0;
++        bb2_select_load_ascii(expanded,
++                              autoFastFwd ? "Auto FF: ON" : "Auto FF: OFF");
++        AppendListMenuOption(menu->options, expanded, BB2_SELECT_OPT_AUTO_FAST_FORWARD, env->heapId);
++    }
++#endif
+     if (descriptionId != LIST_MENU_DESCRIPTION_NONE) {
+         index = ListMenuCore_GetFirstFreeIndex(menu->options);
+         if (index >= 32) {
+@@ -277,6 +303,32 @@ void FieldScriptEnv_ShowListMenu(FieldScriptEnv *env) {
+         request.rowHeight = 14;
+     }
+     width = CalculationListMenuWidth(messageBGSystem, menu->options, request.fontSizeX, request.letterSpacing);
++#if defined(SDK_PORT_3DS)
++    {
++        ListMenuOption *opt;
++        for (opt = menu->options; opt->text != NULL && opt->text != LIST_MENU_END; opt++) {
++            if (opt->value == BB2_SELECT_OPT_AUTO_FAST_FORWARD) {
++                StringBuf *probe = GFL_StringBufCreate(32, env->heapId);
++                if (probe != NULL) {
++                    ListMenuOption probeOpts[2];
++                    u32 offWidth;
++                    bb2_select_load_ascii(probe, "Auto FF: OFF");
++                    probeOpts[0].text = probe;
++                    probeOpts[0].value = 0;
++                    probeOpts[1].text = LIST_MENU_END;
++                    probeOpts[1].value = 0;
++                    offWidth = CalculationListMenuWidth(messageBGSystem, probeOpts, request.fontSizeX,
++                                                        request.letterSpacing);
++                    if (offWidth > width) {
++                        width = offWidth;
++                    }
++                    GFL_StringBufFree(probe);
++                }
++                break;
++            }
++        }
++    }
++#endif
+     if (menu->align == 1) {
+         menu->x -= (u16)width;
+     }
+@@ -311,6 +363,29 @@ BOOL FieldScriptEnv_UpdateListMenu(FieldScriptEnv *env) {
+     if (result == BMP_MENU_LIST_NULL) {
+         return FALSE;
+     }
++#if defined(SDK_PORT_3DS)
++    if (result == BB2_SELECT_OPT_AUTO_FAST_FORWARD) {
++        int nextOn = NitroPort_Option(NITRO_OPT_AUTO_FAST_FORWARD) ? 0 : 1;
++        ListMenuOption *opt;
++
++        NitroPort_OptionSet(NITRO_OPT_AUTO_FAST_FORWARD, nextOn);
++        NitroPort_OptionsSave();
++        for (opt = menu->options; opt->text != NULL && opt->text != LIST_MENU_END; opt++) {
++            if (opt->value == BB2_SELECT_OPT_AUTO_FAST_FORWARD) {
++                StringBuf *nextText = GFL_StringBufCreate(32, env->heapId);
++                if (nextText != NULL) {
++                    bb2_select_load_ascii(nextText,
++                                          nextOn ? "Auto FF: ON" : "Auto FF: OFF");
++                    GFL_StringBufFree(opt->text);
++                    opt->text = nextText;
++                }
++                break;
++            }
++        }
++        MessageBGPrinter_RewriteMenuFunction(menu->ui);
++        return FALSE;
++    }
++#endif
+     FreeListMenuWork(menu);
+     if (result != BMP_MENU_LIST_CANCEL) {
+         *menu->result = result;
+diff --git a/src/field/script/script_system.c b/src/field/script/script_system.c
+index 8e6f63a..6680542 100644
+--- a/src/field/script/script_system.c
++++ b/src/field/script/script_system.c
+@@ -160,11 +160,11 @@ static const struct OpcodePermissions EVCMD_PERM_TABLE[] = {
+     { 1, 0, 0 }, { 1, 0, 0 }, { 1, 0, 0 }, { 1, 0, 0 }, { 1, 0, 0 }, { 1, 0, 0 }, { 1, 0, 0 }, { 1, 0, 0 }, // 0x150
+     { 1, 0, 0 }, { 1, 0, 0 }, { 1, 0, 0 }, { 1, 0, 0 }, { 1, 0, 0 }, { 1, 0, 0 }, { 1, 0, 0 }, { 0, 0, 0 }, // 0x158
+     { 1, 0, 0 }, { 1, 0, 0 }, { 1, 0, 0 }, { 1, 0, 0 }, { 1, 0, 0 }, { 1, 1, 1 }, { 1, 1, 1 }, { 1, 1, 1 }, // 0x160
+-    { 1, 1, 1 }, { 1, 1, 1 }, { 1, 1, 1 }, { 0, 0, 0 }, { 0, 0, 0 }, { 0, 0, 0 }, { 1, 0, 0 }, { 0, 0, 0 }, // 0x168
+-    { 1, 0, 0 }, { 0, 0, 0 }, { 1, 0, 0 }, { 0, 0, 0 }, { 1, 0, 0 }, { 1, 0, 0 }, { 1, 0, 0 }, { 1, 0, 0 }, // 0x170
++    { 1, 1, 1 }, { 1, 1, 1 }, { 1, 1, 1 }, { 1, 0, 0 }, { 1, 0, 0 }, { 1, 0, 0 }, { 1, 0, 0 }, { 1, 0, 0 }, // 0x168
++    { 1, 0, 0 }, { 1, 0, 0 }, { 1, 0, 0 }, { 0, 0, 0 }, { 1, 0, 0 }, { 1, 0, 0 }, { 1, 0, 0 }, { 1, 0, 0 }, // 0x170
+     { 1, 0, 0 }, { 1, 0, 0 }, { 1, 0, 0 }, { 0, 0, 1 }, { 1, 0, 0 }, { 1, 0, 0 }, { 0, 0, 0 }, { 0, 0, 0 }, // 0x178
+-    { 0, 0, 0 }, { 0, 0, 0 }, { 0, 0, 0 }, { 0, 0, 0 }, { 0, 0, 0 }, { 0, 0, 0 }, { 1, 0, 0 }, { 1, 0, 0 }, // 0x180
+-    { 0, 0, 0 }, { 0, 0, 0 }, { 0, 0, 0 }, { 0, 0, 0 }, { 1, 0, 0 }, { 1, 0, 0 }, { 1, 0, 0 }, { 1, 0, 0 }, // 0x188
++    { 0, 0, 0 }, { 0, 0, 0 }, { 0, 0, 0 }, { 0, 0, 0 }, { 1, 0, 0 }, { 1, 0, 0 }, { 1, 0, 0 }, { 1, 0, 0 }, // 0x180
++    { 1, 0, 0 }, { 0, 0, 0 }, { 0, 0, 0 }, { 0, 0, 0 }, { 1, 0, 0 }, { 1, 0, 0 }, { 1, 0, 0 }, { 1, 0, 0 }, // 0x188
+     { 1, 0, 0 }, { 1, 0, 0 }, { 0, 0, 0 }, { 0, 0, 0 }, { 0, 0, 0 }, { 0, 0, 0 }, { 0, 0, 0 }, { 1, 0, 0 }, // 0x190
+     { 1, 0, 0 }, { 1, 0, 0 }, { 1, 0, 0 }, { 1, 0, 0 }, { 1, 0, 0 }, { 1, 0, 0 }, { 0, 0, 0 }, { 0, 0, 0 }, // 0x198
+     { 0, 0, 0 }, { 1, 0, 1 }, { 1, 0, 0 }, { 1, 0, 0 }, { 1, 0, 0 }, { 1, 0, 0 }, { 1, 0, 0 }, { 1, 0, 0 }, // 0x1a0
+diff --git a/src/field/script/script_trainer_script.c b/src/field/script/script_trainer_script.c
+index a0bfe25..9756fe1 100644
+--- a/src/field/script/script_trainer_script.c
++++ b/src/field/script/script_trainer_script.c
+@@ -4,6 +4,7 @@
+ #include "nitro/os.h"
+ #include "pml/pml_trainer_tool.h"
+ #include "system/game/game_event_work.h"
++#include "bb2_overworld.h"
+ 
+ // The Trainers whose battles resetRebattleTrainers resets, by Trainer ID less 0x5f0
+ enum { REBATTLE_TRAINER_COUNT_VALUE = 12 };
+@@ -47,15 +48,15 @@ u8 getBattleType(u16 trainerId) {
+ }
+ 
+ BOOL TrainerFlagGet(EventWork *eventWork, u16 trainerId) {
+-    return EventWork_FlagGet(eventWork, (trainerId + 0x5f0));
++    return EventWork_FlagGet(eventWork, bb2_trainer_flag_id(trainerId));
+ }
+ 
+ void setTrainerBattleFlag(EventWork *eventWork, u16 trainerId) {
+-    EventWork_FlagSet(eventWork, (trainerId + 0x5f0));
++    EventWork_FlagSet(eventWork, bb2_trainer_flag_id(trainerId));
+ }
+ 
+ void clearTrainerBattleFlag(EventWork *eventWork, u16 trainerId) {
+-    EventWork_FlagReset(eventWork, (trainerId + 0x5f0));
++    EventWork_FlagReset(eventWork, bb2_trainer_flag_id(trainerId));
+ }
+ 
+ void resetRebattleTrainers(EventWork *eventWork) {
+diff --git a/src/field/script_facility/script_facility_script_command_battle_subway.c b/src/field/script_facility/script_facility_script_command_battle_subway.c
+index f60a685..c81d900 100644
+--- a/src/field/script_facility/script_facility_script_command_battle_subway.c
++++ b/src/field/script_facility/script_facility_script_command_battle_subway.c
+@@ -1,4 +1,5 @@
+ #include "types.h"
++#include "bb2_ui.h"
+ #include "app/battle_recorder/battle_recorder_tool.h"
+ #include "battle/battle_result.h"
+ #include "communication/communication_comm_entry_menu.h"
+@@ -534,7 +535,7 @@ BOOL ScriptCommand_BattleSubway_Tool(VM *vm, FieldScriptEnv *env) {
+         *retWork = BSubwayScoreData_GetStage(score, operand0);
+         break;
+     case BATTLE_SUBWAY_TOOL_GET_PARTNER_OBJ_CODE:
+-        *retWork = FieldPlayer_GetObjCodeByExState(
++        *retWork = bb2_subway_get_partner_obj_code(
+             getTrainerGender(&GameData_GetPlayerState(gameData)->playerInfo) == GENDER_MALE ? 1 : 0, 0);
+         break;
+     case BATTLE_SUBWAY_TOOL_HAS_BATTLE_BOX: {
+diff --git a/src/field/script_facility/script_facility_script_command_join_avenue_shop.c b/src/field/script_facility/script_facility_script_command_join_avenue_shop.c
+index e0efe86..69f7154 100644
+--- a/src/field/script_facility/script_facility_script_command_join_avenue_shop.c
++++ b/src/field/script_facility/script_facility_script_command_join_avenue_shop.c
+@@ -1,5 +1,6 @@
+ // The ROM names this file scrcmd_resort_shop.c.
+ #include "types.h"
++#include "bb2_ext_save.h"
+ #include "constants/arc.h"
+ #include "constants/items.h"
+ #include "constants/script_text_banks.h"
+@@ -1482,7 +1483,7 @@ static void JoinAvenueShop_ShowItemIcon(JoinAvenueShopWork *work, u16 item) {
+     void *nclr;
+     void *ncgr;
+ 
+-    if (item <= ITEM_REVEAL_GLASS) {
++    if (item <= BB2_ITEM_LAST) {
+         nclr = GFL_G2DIOReadNCLRArc(work->iconArc, GetItemGraphicsDataID(item, ITEM_FILE_ICON_PLTT), &palette,
+                                     work->heapId);
+         ncgr = GFL_G2DIOReadOBJNCGRArc(work->iconArc, GetItemGraphicsDataID(item, ITEM_FILE_ICON_CHAR), FALSE,
+diff --git a/src/field/script_facility/script_facility_script_command_pokemon_center.c b/src/field/script_facility/script_facility_script_command_pokemon_center.c
+index e75bc57..93c3ca4 100644
+--- a/src/field/script_facility/script_facility_script_command_pokemon_center.c
++++ b/src/field/script_facility/script_facility_script_command_pokemon_center.c
+@@ -1,4 +1,5 @@
+ #include "types.h"
++#include "bb2_ext_save.h"
+ #include "constants/arc.h"
+ #include "constants/flags.h"
+ #include "constants/pokemon.h"
+@@ -380,7 +381,7 @@ static BOOL PokemonCenter_CheckBoxes(MedalCheckContext *ctx, GameData *gameData,
+         save = GameData_GetSaveControl(gameData);
+         boxes = GameData_GetBoxSaveAccessor(gameData);
+         battleBox = getBattleBox(save);
+-        for (box = 0; box < 24; box++) {
++        for (box = 0; box < BB2_BOX_MAX_TRAY; box++) {
+             for (slot = 0; slot < 30; slot++) {
+                 if (BoxSaveAccessor_GetPkmParam(boxes, box, slot, PKM_PARAM_SPECIES_VALID, NULL)) {
+                     PokemonCenter_CheckBoxPkm(BoxSaveAccessor_GetPkm(boxes, box, slot), ctx);

@@ -1,0 +1,3060 @@
+diff --git a/include/app/box/box_main.h b/include/app/box/box_main.h
+index e81b92d..4a2bc2f 100644
+--- a/include/app/box/box_main.h
++++ b/include/app/box/box_main.h
+@@ -19,7 +19,7 @@
+ // The PC box's work and the functions of box2_main.c, which the sequences in box2_seq.c call. Names are ours
+ 
+ // The number of boxes once all are open
+-#define BOX_TRAY_MAX 24
++#define BOX_TRAY_MAX 40
+ // Positions: a tray's 30 Pokémon, then the party's 6, then the boxes of the box list
+ #define BOX_TRAY_POKEMON_MAX 30
+ #define BOX_PARTY_POSITION 30
+@@ -233,8 +233,8 @@ enum {
+ #define BOX_MARK_COUNT 6
+ #define BOX_FRAME_COUNT 12
+ #define BOX_POKEMON_ICON_COUNT 66
+-#define BOX_ACTOR_MAX 145
+-#define BOX_CHAR_RESOURCE_MAX 129
++#define BOX_ACTOR_MAX 146
++#define BOX_CHAR_RESOURCE_MAX 130
+ #define BOX_PALETTE_RESOURCE_MAX 11
+ #define BOX_CELL_RESOURCE_MAX 13
+ 
+@@ -266,7 +266,7 @@ typedef struct {
+     u8 marks;
+     // The nature and the sex, plus 1, or 0 for any
+     u8 nature;
+-    u8 ability;
++    u16 ability;
+     u8 sex;
+     u8 active;
+ } Box2SearchParam;
+@@ -431,7 +431,7 @@ typedef struct {
+     u32 pid;
+     u8 type1;
+     u8 type2;
+-    u8 ability;
++    u16 ability;
+     u8 nature;
+     u16 mark;
+     u8 level : 7;
+diff --git a/include/app/box/box_obj.h b/include/app/box/box_obj.h
+index a4001e0..eadd020 100644
+--- a/include/app/box/box_obj.h
++++ b/include/app/box/box_obj.h
+@@ -9,12 +9,12 @@
+ 
+ // The actors, by ID: those of sActorData first, then these groups
+ #define BOX_ACTOR_TYPE_ICON 32
+-#define BOX_ACTOR_TRAY_ICON 49
+-#define BOX_ACTOR_POKEMON_ICON 55
+-#define BOX_ACTOR_ITEM_OUTLINE 121
+-#define BOX_ACTOR_RANGE_DOT 129
++#define BOX_ACTOR_TRAY_ICON 50
++#define BOX_ACTOR_POKEMON_ICON 56
++#define BOX_ACTOR_ITEM_OUTLINE 122
++#define BOX_ACTOR_RANGE_DOT 130
+ // How many type icons and copies of the item icon that outline it there are
+-#define BOX_TYPE_ICON_MAX 17
++#define BOX_TYPE_ICON_MAX 18
+ #define BOX_ITEM_OUTLINE_MAX 8
+ 
+ // Sets an actor's animation
+diff --git a/include/app/party_list/party_list.h b/include/app/party_list/party_list.h
+index e007e9c..e821d91 100644
+--- a/include/app/party_list/party_list.h
++++ b/include/app/party_list/party_list.h
+@@ -222,6 +222,7 @@ enum {
+     PARTY_LIST_MENU_MOVE_ITEM = 22,
+     PARTY_LIST_MENU_MOVE_MAIL = 23,
+     PARTY_LIST_MENU_NONE = 25,
++    PARTY_LIST_MENU_BOTTLE_CAP_FIRST = 64,
+     PARTY_LIST_MENU_END = 16,
+ };
+ 
+@@ -251,6 +252,7 @@ enum {
+     PARTY_LIST_RESULT_DIVE = 21,
+     PARTY_LIST_RESULT_MILK_DRINK = 22,
+     PARTY_LIST_RESULT_SOFTBOILED = 23,
++    PARTY_LIST_RESULT_MOVE_RELEARNER = 32,
+ };
+ 
+ // Whether a move can be taught
+diff --git a/include/app/pokedex/pokedex_detail.h b/include/app/pokedex/pokedex_detail.h
+index c6f219e..befd9b7 100644
+--- a/include/app/pokedex/pokedex_detail.h
++++ b/include/app/pokedex/pokedex_detail.h
+@@ -21,6 +21,7 @@ enum {
+     POKEDEX_DETAIL_PAGE_MAP,
+     POKEDEX_DETAIL_PAGE_VOICE,
+     POKEDEX_DETAIL_PAGE_FORM,
++    POKEDEX_DETAIL_PAGE_MOVES,
+ };
+ 
+ // What the screen returns to the list
+@@ -386,6 +387,7 @@ void PokedexDetailTouchbar_PushMapPlace(PokedexDetailTouchbar *touchbar);
+ BOOL PokedexDetailTouchbar_IsMapPlaceTriggered(PokedexDetailTouchbar *touchbar);
+ BOOL PokedexDetailTouchbar_IsArrowTriggered(PokedexDetailTouchbar *touchbar);
+ BOOL PokedexDetailTouchbar_IsFormButtonTriggered(PokedexDetailTouchbar *touchbar);
++void PokedexDetailTouchbar_SetModalLock(PokedexDetailTouchbar *touchbar, BOOL lock);
+ 
+ // pokedex_detail_headbar.c: the bar at the top of the screen
+ 
+@@ -396,6 +398,7 @@ PokedexDetailHeadbar *PokedexDetailHeadbar_Create(HeapID heapId, Font *font);
+ void PokedexDetailHeadbar_Free(PokedexDetailHeadbar *headbar);
+ void PokedexDetailHeadbar_Update(PokedexDetailHeadbar *headbar);
+ void PokedexDetailHeadbar_SetTitle(PokedexDetailHeadbar *headbar, int title);
++void PokedexDetailHeadbar_SetMovesTitle(PokedexDetailHeadbar *headbar, const StringBuf *speciesName);
+ // The same states as the touch bar's
+ int PokedexDetailHeadbar_GetState(PokedexDetailHeadbar *headbar);
+ // Slides the bar in or out
+diff --git a/include/app/pokedex/pokedex_info.h b/include/app/pokedex/pokedex_info.h
+index 2f506ad..1b43ef7 100644
+--- a/include/app/pokedex/pokedex_info.h
++++ b/include/app/pokedex/pokedex_info.h
+@@ -52,5 +52,6 @@ void PokedexInfo_SetPokemonInLanguage(PokedexInfo *info, u16 species, u16 form,
+                                       BOOL caught, u32 language);
+ void PokedexInfo_Hide(PokedexInfo *info);
+ void PokedexInfo_Show(PokedexInfo *info);
++void PokedexInfo_SetCaughtLabel(PokedexInfo *info, BOOL caught);
+ 
+ #endif // POKEBW2_APP_POKEDEX_POKEDEX_INFO_H
+diff --git a/include/app/pokedex/pokedex_list_main.h b/include/app/pokedex/pokedex_list_main.h
+index b281759..f3a4bb2 100644
+--- a/include/app/pokedex/pokedex_list_main.h
++++ b/include/app/pokedex/pokedex_list_main.h
+@@ -19,7 +19,7 @@
+ #define HEAPID_POKEDEX_LIST 0x6b
+ 
+ // How many species the list can hold, and the rows it shows
+-#define POKEDEX_LIST_SPECIES_COUNT 649
++#define POKEDEX_LIST_SPECIES_COUNT 1025
+ #define POKEDEX_LIST_ROW_COUNT 7
+ 
+ // The icons of the rows that a screen can show while the list scrolls
+diff --git a/include/app/pokemon_status/pokemon_status_local.h b/include/app/pokemon_status/pokemon_status_local.h
+index 05d0046..0dc609d 100644
+--- a/include/app/pokemon_status/pokemon_status_local.h
++++ b/include/app/pokemon_status/pokemon_status_local.h
+@@ -24,7 +24,7 @@
+ #define PSTA_RESOURCE_CELL(i) (25 + (i))
+ #define PSTA_RESOURCE_COUNT 38
+ 
+-#define PSTA_TYPE_COUNT 17
++#define PSTA_TYPE_COUNT 18
+ 
+ // PokemonStatusWork.shownPage before the first page is drawn
+ #define PSTA_PAGE_NONE 4
+diff --git a/src/app/box/box.c b/src/app/box/box.c
+index e47fb03..6b13a5c 100644
+--- a/src/app/box/box.c
++++ b/src/app/box/box.c
+@@ -32,11 +32,7 @@ static BOOL Box2Proc_Init(GameProc *proc, u32 *state, void *param, void *data) {
+ 
+     // Once every box that is open holds a Pokémon, more boxes open
+     if (syswk->trayMax != BOX_TRAY_MAX) {
+-        if (syswk->trayMax == BOX_INITIAL_TRAY_COUNT) {
+-            count = 8;
+-        } else if (syswk->trayMax == BOX_FIRST_EXPANSION_TRAY_COUNT) {
+-            count = 16;
+-        }
++        count = syswk->trayMax;
+         for (tray = 0; tray < count; tray++) {
+             if (howManyPokesInGeneralAreInBox(syswk->param->boxes, tray) == 0) {
+                 break;
+diff --git a/src/app/box/box_bmp.c b/src/app/box/box_bmp.c
+index 8957757..f086669 100644
+--- a/src/app/box/box_bmp.c
++++ b/src/app/box/box_bmp.c
+@@ -1,4 +1,5 @@
+ #include "types.h"
++#include "bb2_ui.h"
+ #include "app/box/box.h"
+ #include "app/box/box_bmp.h"
+ #include "app/box/box_main.h"
+@@ -248,7 +249,7 @@ static void PrintInfoDexNumber(Box2SystemWork *syswk, Box2PokemonInfo *info, u32
+             PrintFormattedMessage(syswk->app, index, syswk->app->messageData, Box_Text_No, 0, 0, syswk->app->font,
+                                   BOX_COLOR_NORMAL);
+             width = GFL_FontGetBlockWidth(syswk->app->expandBuf, syswk->app->font, 0);
+-            WordSetNumber(syswk->app->wordSet, 0, number, 3, 2, TRUE);
++            bb2_wordset_dex_number(syswk->app->wordSet, 0, number, 3, 2, TRUE);
+             PrintFormattedMessage(syswk->app, index, syswk->app->messageData, Box_Text_Empty_24, width, 0,
+                                   syswk->app->font, BOX_COLOR_NORMAL);
+         } else {
+diff --git a/src/app/box/box_obj.c b/src/app/box/box_obj.c
+index 7ad8add..4222c17 100644
+--- a/src/app/box/box_obj.c
++++ b/src/app/box/box_obj.c
+@@ -56,14 +56,14 @@ enum {
+     BOX_CHAR_POKEMON_GRAPHIC_SECOND = 97,
+     BOX_CHAR_ITEM_ICON = 98,
+     BOX_CHAR_TYPE_ICON_FIRST = 99,
+-    BOX_CHAR_TRAY_ICON_FIRST = 116,
+-    BOX_CHAR_BOX_UI = 122,
+-    BOX_CHAR_SUMMARY_BUTTON = 123,
+-    BOX_CHAR_TOUCH_BAR = 124,
+-    BOX_CHAR_MARK_MAIN = 125,
+-    BOX_CHAR_MARK_SUB = 126,
+-    BOX_CHAR_POKERUS = 127,
+-    BOX_CHAR_SEARCH_BUTTON = 128,
++    BOX_CHAR_TRAY_ICON_FIRST = 117,
++    BOX_CHAR_BOX_UI = 123,
++    BOX_CHAR_SUMMARY_BUTTON = 124,
++    BOX_CHAR_TOUCH_BAR = 125,
++    BOX_CHAR_MARK_MAIN = 126,
++    BOX_CHAR_MARK_SUB = 127,
++    BOX_CHAR_POKERUS = 128,
++    BOX_CHAR_SEARCH_BUTTON = 129,
+ };
+ 
+ // Palette-resource slots.
+@@ -1056,7 +1056,7 @@ static void LoadInfoResources(Box2AppWork *app) {
+     ArcTool *arc = GFL_ArcSystemCreateFileHandle(getUINarcIdx(), HEAPID_BOX_APP | HEAPID_TAIL_BIT);
+     u32 i;
+ 
+-    for (i = 0; i < 17; i++) {
++    for (i = 0; i < BOX_TYPE_ICON_MAX; i++) {
+         app->characterResource[BOX_CHAR_TYPE_ICON_FIRST + i] = CellActorSystem_LoadChars(
+             arc, AppMenuCommon_GetTypeIconCharFile(i), FALSE, CELL_ACTOR_VRAM_SUB, HEAPID_BOX_APP);
+     }
+@@ -1096,7 +1096,7 @@ static void CreateTypeIconActors(Box2AppWork *app) {
+     Box2ActorData data = sTypeIconData;
+     u32 i;
+ 
+-    for (i = 0; i < 17; i++) {
++    for (i = 0; i < BOX_TYPE_ICON_MAX; i++) {
+         data.character = BOX_CHAR_TYPE_ICON_FIRST + i;
+         app->actors[BOX_ACTOR_TYPE_ICON + i] = CreateActor(app, &data);
+         CellActor_SetPalette(app->actors[BOX_ACTOR_TYPE_ICON + i], AppMenuCommon_GetTypeIconPaletteIndex(i), 1);
+@@ -1105,12 +1105,13 @@ static void CreateTypeIconActors(Box2AppWork *app) {
+ }
+ 
+ static void ShowTypeIcons(Box2AppWork *app, u32 type1, u32 type2) {
+-    u32 id = BOX_ACTOR_TYPE_ICON + type1;
+-
+-    Box2Obj_SetVisible(app, id, TRUE);
+-    Box2Obj_SetPosition(app, id, 88, 56, CELL_ACTOR_SURFACE_SUB);
+-    if (type2 != 0 && type1 != type2) {
+-        id = BOX_ACTOR_TYPE_ICON + type2;
++    if (type1 < BOX_TYPE_ICON_MAX) {
++        u32 id = BOX_ACTOR_TYPE_ICON + type1;
++        Box2Obj_SetVisible(app, id, TRUE);
++        Box2Obj_SetPosition(app, id, 88, 56, CELL_ACTOR_SURFACE_SUB);
++    }
++    if (type2 != 0 && type2 < BOX_TYPE_ICON_MAX && type1 != type2) {
++        u32 id = BOX_ACTOR_TYPE_ICON + type2;
+         Box2Obj_SetVisible(app, id, TRUE);
+         Box2Obj_SetPosition(app, id, 122, 56, CELL_ACTOR_SURFACE_SUB);
+     }
+@@ -1119,7 +1120,7 @@ static void ShowTypeIcons(Box2AppWork *app, u32 type1, u32 type2) {
+ void Box2Obj_PutTypeIcons(Box2AppWork *app, Box2PokemonInfo *info) {
+     u32 i;
+ 
+-    for (i = BOX_ACTOR_TYPE_ICON; i < BOX_ACTOR_TYPE_ICON + 17; i++) {
++    for (i = BOX_ACTOR_TYPE_ICON; i < BOX_ACTOR_TYPE_ICON + BOX_TYPE_ICON_MAX; i++) {
+         Box2Obj_SetVisible(app, i, FALSE);
+     }
+     if (info->egg == 0) {
+diff --git a/src/app/box/box_sequence.c b/src/app/box/box_sequence.c
+index 00af440..7f50d63 100644
+--- a/src/app/box/box_sequence.c
++++ b/src/app/box/box_sequence.c
+@@ -614,7 +614,7 @@ static int Box2Sequence_Init(Box2SystemWork *syswk) {
+     G2_BlendNone();
+     G2S_BlendNone();
+     GFL_BGSystemSetDisplayLayout(0);
+-    GFL_HeapCreateChild(HEAPID_USER, HEAPID_BOX_APP, 0x80000);
++    GFL_HeapCreateChild(HEAPID_USER, HEAPID_BOX_APP, 0x84000);
+     syswk->app = GFL_HeapAllocate(HEAPID_BOX_APP, sizeof(Box2AppWork), TRUE, "box2_seq.c", 737);
+     syswk->app->pokemonIconArc = GFL_ArcSystemCreateFileHandle(ARCID_POKEICON, HEAPID_BOX_APP);
+     GCTX_HIDGetRepeat(&syswk->app->keyRepeatWait, &syswk->app->keyRepeatStart);
+diff --git a/src/app/party_list/party_list_demo.c b/src/app/party_list/party_list_demo.c
+index 6a3ca7a..4c4a7c9 100644
+--- a/src/app/party_list/party_list_demo.c
++++ b/src/app/party_list/party_list_demo.c
+@@ -1,5 +1,8 @@
+ // The ROM names this file plist_demo.c.
+ #include "app/party_list/party_list.h"
++#include "bb2_pml.h"
++#include "bb2_ui.h"
++#include "nitro/mi.h"
+ #include "constants/battle.h"
+ #include "constants/items.h"
+ #include "constants/moves.h"
+@@ -170,9 +173,12 @@ static void PokemonListDemo_Setup(PokemonListWork *work) {
+     }
+     case PARTY_LIST_DEMO_KYUREM_SEPARATE: {
+         int zekrom = FALSE;
++        Bb2ExtFusionSlot *extSlot = bb2_party_get_active_ext_fusion_slot();
+ 
+-        if (PokemonParty_GetParam(ReshiramZekromSave_GetPkm(work->param->reshiramZekrom), PKM_PARAM_SPECIES, NULL) ==
+-            SPECIES_ZEKROM) {
++        if (extSlot != NULL && extSlot->occupied != 0) {
++            zekrom = (extSlot->subFormIdx != 0) ? TRUE : FALSE;
++        } else if (PokemonParty_GetParam(ReshiramZekromSave_GetPkm(work->param->reshiramZekrom), PKM_PARAM_SPECIES,
++                                         NULL) == SPECIES_ZEKROM) {
+             zekrom = TRUE;
+         }
+         PokemonListDemo_CreateParticles(work, 0, zekrom + 5, work->cursorPos);
+@@ -270,9 +276,43 @@ static BOOL PokemonListDemo_UpdateFusion(PokemonListWork *work) {
+             }
+         }
+         if (work->demoForm == PARTY_LIST_FUSION_PARTNER_SEPARATE) {
+-            PokemonListDemo_Separate(work, work->pkm);
++            Bb2ExtFusionEntry extEntry;
++            Bb2ExtFusionSlot *extSlot = NULL;
++            if (bb2_party_find_ext_fusion_item(work->param->item, &extEntry) &&
++                (extSlot = bb2_party_get_ext_fusion_slot(extEntry.saveSlot)) != NULL &&
++                PokemonParty_GetParam(work->pkm, PKM_PARAM_SPECIES, NULL) == extEntry.hostSpecies) {
++                bb2_party_set_active_ext_fusion_slot(NULL);
++                PokemonParty_ChangeForme(work->pkm, 0);
++                addPkmToDex(work->param->pokedex, work->pkm);
++                {
++                    PartyPkm *partner = boxPkmRegenToPartyPkm((BoxPkm *)extSlot->boxPkmBytes, work->heapId);
++                    PokemonParty_AddPkm(work->param->party, partner);
++                    GFL_HeapFree(partner);
++                }
++                extSlot->occupied = 0;
++                bb2_party_swap_bag_key_item(work->param->bag, extEntry.item, extEntry.swapItem);
++            } else {
++                bb2_party_set_active_ext_fusion_slot(NULL);
++                PokemonListDemo_Separate(work, work->pkm);
++            }
+         } else {
+-            PokemonListDemo_Fuse(work, work->demoForm, work->selectPosition, work->cursorPos);
++            Bb2ExtFusionEntry extEntry;
++            Bb2ExtFusionSlot *extSlot = NULL;
++            PartyPkm *host = PokemonParty_GetPkm(work->param->party, work->selectPosition);
++            if (bb2_party_find_ext_fusion_item(work->param->item, &extEntry) &&
++                (extSlot = bb2_party_get_ext_fusion_slot(extEntry.saveSlot)) != NULL &&
++                PokemonParty_GetParam(host, PKM_PARAM_SPECIES, NULL) == extEntry.hostSpecies) {
++                PartyPkm *partner = PokemonParty_GetPkm(work->param->party, work->cursorPos);
++                MI_CpuCopy8(PokemonParty_GetBoxPkm(partner), extSlot->boxPkmBytes, 136u);
++                extSlot->occupied = 1;
++                extSlot->subFormIdx = (u8)work->demoForm;
++                PokemonParty_ChangeForme(host, work->demoForm + 1);
++                addPkmToDex(work->param->pokedex, host);
++                PokemonParty_RemovePkm(work->param->party, work->cursorPos);
++                bb2_party_swap_bag_key_item(work->param->bag, extEntry.item, extEntry.swapItem);
++            } else {
++                PokemonListDemo_Fuse(work, work->demoForm, work->selectPosition, work->cursorPos);
++            }
+         }
+         if (work->cursorPos < work->selectPosition) {
+             work->selectPosition--;
+@@ -343,20 +383,23 @@ static BOOL PokemonListDemo_UpdateFusion(PokemonListWork *work) {
+ BOOL PokemonListDemo_CanBecomeOrigin(PokemonListWork *work, PartyPkm *pkm) {
+     BOOL result = FALSE;
+ 
+-    if (PokemonParty_GetParam(work->pkm, PKM_PARAM_SPECIES, NULL) != SPECIES_GIRATINA) {
+-        return result;
+-    }
+-    if (PokemonParty_GetParam(work->pkm, PKM_PARAM_ITEM, NULL) != ITEM_GRISEOUS_ORB) {
+-        return result;
++    if (PokemonParty_GetParam(work->pkm, PKM_PARAM_SPECIES, NULL) == SPECIES_GIRATINA &&
++        PokemonParty_GetParam(work->pkm, PKM_PARAM_ITEM, NULL) == ITEM_GRISEOUS_ORB &&
++        PokemonParty_GetParam(work->pkm, PKM_PARAM_FORM, NULL) == 0) {
++        return TRUE;
+     }
+-    if (PokemonParty_GetParam(work->pkm, PKM_PARAM_FORM, NULL) == 0) {
+-        result = TRUE;
++    if (bb2_auto_form_get_pending_pkm() == work->pkm && bb2_auto_form_get_pending_form() != 0u) {
++        bb2_auto_form_set_pending_item(NULL, 0u);
++        return TRUE;
+     }
+     return result;
+ }
+ 
+ void PokemonListDemo_SetOrigin(PokemonListWork *work, PartyPkm *pkm) {
+-    PokemonParty_ChangeForme(pkm, 1);
++    u16 species = (u16)PokemonParty_GetParam(pkm, PKM_PARAM_SPECIES, NULL);
++    if (!bb2_is_auto_form_managed(species, 0u)) {
++        PokemonParty_ChangeForme(pkm, 1);
++    }
+     addPkmToDex(work->param->pokedex, pkm);
+ }
+ 
+@@ -364,24 +407,27 @@ void PokemonListDemo_SetOrigin(PokemonListWork *work, PartyPkm *pkm) {
+ BOOL PokemonListDemo_CanBecomeAltered(PokemonListWork *work, PartyPkm *pkm) {
+     BOOL result = FALSE;
+ 
+-    if (PokemonParty_GetParam(work->pkm, PKM_PARAM_ITEM, NULL) == ITEM_GRISEOUS_ORB) {
+-        return result;
+-    }
+-    if (PokemonParty_GetParam(work->pkm, PKM_PARAM_SPECIES, NULL) != SPECIES_GIRATINA) {
+-        return result;
++    if (PokemonParty_GetParam(work->pkm, PKM_PARAM_ITEM, NULL) != ITEM_GRISEOUS_ORB &&
++        PokemonParty_GetParam(work->pkm, PKM_PARAM_SPECIES, NULL) == SPECIES_GIRATINA &&
++        PokemonParty_GetParam(work->pkm, PKM_PARAM_FORM, NULL) == 1) {
++        return TRUE;
+     }
+-    if (PokemonParty_GetParam(work->pkm, PKM_PARAM_FORM, NULL) == 1) {
+-        result = TRUE;
++    if (bb2_auto_form_get_pending_pkm() == work->pkm && bb2_auto_form_get_pending_form() == 0u) {
++        bb2_auto_form_set_pending_item(NULL, 0u);
++        return TRUE;
+     }
+     return result;
+ }
+ 
+ void PokemonListDemo_SetAltered(PokemonListWork *work, PartyPkm *pkm) {
+-    PokemonParty_ChangeForme(pkm, 0);
++    u16 species = (u16)PokemonParty_GetParam(pkm, PKM_PARAM_SPECIES, NULL);
++    if (!bb2_is_auto_form_managed(species, 0u)) {
++        PokemonParty_ChangeForme(pkm, 0);
++    }
+     addPkmToDex(work->param->pokedex, pkm);
+ }
+ 
+-// The Gracidea, used on a Shaymin in its Land Forme that has met the player in a fateful encounter, in the day
++// The Gracidea, used on a Shaymin in its Land Forme, in the day
+ BOOL PokemonListDemo_CanBecomeSky(PokemonListWork *work, PartyPkm *pkm) {
+     BOOL result = FALSE;
+     u8 start;
+@@ -394,9 +440,6 @@ BOOL PokemonListDemo_CanBecomeSky(PokemonListWork *work, PartyPkm *pkm) {
+     if (PokemonParty_GetParam(work->pkm, PKM_PARAM_FORM, NULL) != 0) {
+         return result;
+     }
+-    if (PokemonParty_GetParam(work->pkm, PKM_PARAM_FATEFUL_ENCOUNTER, NULL) != TRUE) {
+-        return result;
+-    }
+     // BUG: The status condition is a number, not the bits of Diamond and Pearl, where 0x20 was freeze, so a frozen
+     // Shaymin changes too
+ #ifdef BUGFIX
+diff --git a/src/app/party_list/party_list_item.c b/src/app/party_list/party_list_item.c
+index b5863e2..9501541 100644
+--- a/src/app/party_list/party_list_item.c
++++ b/src/app/party_list/party_list_item.c
+@@ -1,4 +1,8 @@
+ #include "app/party_list/party_list.h"
++#include "bb2_ui.h"
++#include "bb2_nuzlocke.h"
++#include "constants/arc.h"
++#include "constants/text_banks.h"
+ #include "constants/pokemon.h"
+ #include "constants/sound.h"
+ #include "constants/species.h"
+@@ -20,6 +24,17 @@
+ #include "system/ui/ui_word_set.h"
+ #include "text/system/party_list.h"
+ 
++static BOOL bb2_can_lv100_candy_evolve(PokemonListWork *work, PartyPkm *pkm, u16 item, u32 heapId) {
++    if (!work || !work->param || !pkm) return FALSE;
++    if (PokemonParty_GetParam(pkm, PKM_PARAM_LEVEL, NULL) != 100) return FALSE;
++    void *data = PML_ItemReadDataFile(item, ITEM_FILE_DATA, heapId);
++    BOOL isLvUp = (data != NULL && PML_ItemGetParam(data, ITEM_PARAM_LEVEL_UP) != 0);
++    if (data != NULL) GFL_HeapFree(data);
++    if (!isLvUp) return FALSE;
++    return CheckEvolveSpecies(work->param->party, pkm, EVO_CHECK_LEVEL_UP,
++                              work->param->zoneId, work->param->season, NULL, heapId) != 0;
++}
++
+ // Using an item from the bag on a Pokémon of the party list, and the stats shown after a level up. The ROM doesn't
+ // name this file; it is named for what it does
+ 
+@@ -225,7 +240,9 @@ s32 PokemonList_FindItemTarget(PokemonListWork *work) {
+     for (i = 0; i < count; i++) {
+         PartyPkm *pkm = PokemonParty_GetPkm(work->param->party, i);
+ 
+-        if (StatusRecover_CanUseItem(pkm, work->param->item, 0, work->heapId) == TRUE) {
++        if (!bb2_nuzlocke_blocks_field_revive(pkm, work->param->item, (int)work->heapId) &&
++            (StatusRecover_CanUseItem(pkm, work->param->item, 0, work->heapId) == TRUE ||
++             bb2_can_lv100_candy_evolve(work, pkm, work->param->item, work->heapId) == TRUE)) {
+             return i;
+         }
+     }
+@@ -293,7 +310,41 @@ void PokemonList_ShowItemMessageSelect(PokemonListWork *work, u32 offset) {
+ 
+ // Shows what the item did, and returns its effect
+ u32 PokemonList_ShowItemResult(PokemonListWork *work, u32 move) {
+-    u32 effect = PokemonList_GetItemEffect(work->param->item);
++    u16 item = work->param->item;
++    if (item == 823u) {
++        PokemonList_ShowPkmMessage(work, 213u);
++        return PARTY_LIST_ITEM_EFFECT_RAISE_HP_EV;
++    }
++    {
++        s32 mintIdx = bb2_party_mint_find_index(item);
++        if (mintIdx >= 0) {
++            PokemonList_ShowPkmMessage(work, 192u + (u32)mintIdx);
++            return PARTY_LIST_ITEM_EFFECT_NONE;
++        }
++    }
++    if (item == 770u || item == 771u) {
++        u32 mode = (item == 771u) ? 1u : 0u;
++        u32 newAbil = bb2_party_ability_item_resolve(work->pkm, mode, NULL, NULL);
++        if (newAbil != 0u) {
++            MessageData *abilNames =
++                GFL_MessageSystemLoadData(FALSE, ARCID_SYSTEM_MESSAGE, TEXT_BANK_ABILITY_NAMES, work->heapId);
++            StringBuf *abilStr = GFL_MessageDataLoadStringBufferNew(abilNames, newAbil);
++            work->param->result = PARTY_LIST_RESULT_ITEM_DONE;
++            PokemonListMessage_CreateWordSet(work, work->message);
++            PokemonListMessage_SetPkmName(work, work->message, 0, work->pkm);
++            PokemonListMessage_SetString(work, work->message, 1, abilStr, 0);
++            PokemonList_ShowMessage(work, 214u + mode, TRUE, PokemonList_MessageDoneItem);
++            PokemonListMessage_FreeWordSet(work, work->message);
++            GFL_StringBufFree(abilStr);
++            GFL_MessageDataFree(abilNames);
++            return PARTY_LIST_ITEM_EFFECT_NONE;
++        }
++    }
++    if (item == 812u) {
++        PokemonList_ShowPkmMessage(work, 220u);
++        return PARTY_LIST_ITEM_EFFECT_RAISE_HP_EV;
++    }
++    u32 effect = PokemonList_GetItemEffect(item);
+ 
+     switch (effect) {
+     case PARTY_LIST_ITEM_EFFECT_REVIVE_ALL:
+@@ -303,6 +354,9 @@ u32 PokemonList_ShowItemResult(PokemonListWork *work, u32 move) {
+         break;
+     case PARTY_LIST_ITEM_EFFECT_LEVEL_UP: {
+         u32 level = PokemonParty_GetLevel(work->pkm);
++        if (level > 99) {
++            level = 99;
++        }
+         StringBuf *name;
+         u8 i;
+ 
+@@ -421,7 +475,9 @@ static void PokemonList_ItemReviveNext(PokemonListWork *work) {
+     work->cursorPos = pos;
+     work->pkm = PokemonParty_GetPkm(work->param->party, pos);
+     PokemonList_ShowItemResult(work, 0);
+-    StatusRecover_UseItem(work->pkm, work->param->item, 0, work->param->zoneId, work->heapId);
++    if (!bb2_can_lv100_candy_evolve(work, work->pkm, work->param->item, work->heapId)) {
++        StatusRecover_UseItem(work->pkm, work->param->item, 0, work->param->zoneId, work->heapId);
++    }
+     PokemonListPlate_Redraw(work, work->plates[work->cursorPos]);
+     GFL_SoundSEPlay(SEQ_SE_RECOVERY);
+ }
+diff --git a/src/app/party_list/party_list_menu.c b/src/app/party_list/party_list_menu.c
+index 7bb0116..ebf9020 100644
+--- a/src/app/party_list/party_list_menu.c
++++ b/src/app/party_list/party_list_menu.c
+@@ -1,5 +1,8 @@
+ // The ROM names this file plist_menu.c.
+ #include "app/party_list/party_list.h"
++#include "bb2_compat.h"
++#include "bb2_overworld.h"
++#include "bb2_nuzlocke.h"
+ #include "constants/arc.h"
+ #include "constants/pokemon.h"
+ #include "constants/text_banks.h"
+@@ -78,7 +81,25 @@ void PokemonListMenu_Free(PokemonListWork *work, PokemonListMenu *menu) {
+ void PokemonListMenu_Open(PokemonListWork *work, PokemonListMenu *menu, const u32 *items) {
+     AppTaskMenuInit setup;
+ 
+-    PokemonListMenu_SetItems(work, menu, items);
++    if (work->param->mode == PARTY_LIST_MODE_USE_ITEM && items[0] == PARTY_LIST_MENU_ITEM_MOVES &&
++        work->param->item == 811u) {
++        u32 i;
++        for (i = 0; i < 6u; i++) {
++            u8 stat = bb2_al4_u8(0x02214059u + i);
++            u32 msgId = (i == 0u) ? 217u : (161u + i);
++            menu->items[i] = PARTY_LIST_MENU_BOTTLE_CAP_FIRST + stat;
++            menu->entries[i].str = GFL_MessageDataLoadStringBufferNew(work->messageData, msgId);
++            menu->entries[i].color = 0x39e0;
++            menu->entries[i].type = 0;
++        }
++        menu->items[6] = PARTY_LIST_MENU_BACK;
++        menu->entries[6].str = GFL_MessageDataLoadStringBufferNew(work->messageData, 125u);
++        menu->entries[6].color = 0x39e0;
++        menu->entries[6].type = APP_TASKMENU_ITEM_RETURN;
++        menu->count = 7;
++    } else {
++        PokemonListMenu_SetItems(work, menu, items);
++    }
+     setup.heapId = work->heapId;
+     setup.itemCount = menu->count;
+     setup.items = menu->entries;
+@@ -95,7 +116,25 @@ void PokemonListMenu_OpenYesNumber(PokemonListWork *work, PokemonListMenu *menu)
+     AppTaskMenuInit setup;
+     u32 items[3] = { PARTY_LIST_MENU_YES, PARTY_LIST_MENU_NUMBER, PARTY_LIST_MENU_END };
+ 
+-    PokemonListMenu_SetItems(work, menu, items);
++    if (work->param->mode == PARTY_LIST_MODE_USE_ITEM && items[0] == PARTY_LIST_MENU_ITEM_MOVES &&
++        work->param->item == 811u) {
++        u32 i;
++        for (i = 0; i < 6u; i++) {
++            u8 stat = bb2_al4_u8(0x02214059u + i);
++            u32 msgId = (i == 0u) ? 217u : (161u + i);
++            menu->items[i] = PARTY_LIST_MENU_BOTTLE_CAP_FIRST + stat;
++            menu->entries[i].str = GFL_MessageDataLoadStringBufferNew(work->messageData, msgId);
++            menu->entries[i].color = 0x39e0;
++            menu->entries[i].type = 0;
++        }
++        menu->items[6] = PARTY_LIST_MENU_BACK;
++        menu->entries[6].str = GFL_MessageDataLoadStringBufferNew(work->messageData, 125u);
++        menu->entries[6].color = 0x39e0;
++        menu->entries[6].type = APP_TASKMENU_ITEM_RETURN;
++        menu->count = 7;
++    } else {
++        PokemonListMenu_SetItems(work, menu, items);
++    }
+     setup.heapId = work->heapId;
+     setup.itemCount = menu->count;
+     setup.items = menu->entries;
+@@ -262,6 +301,14 @@ static StringBuf *PokemonListMenu_GetItemName(PokemonListWork *work, PokemonList
+ 
+         str = GFL_MessageDataLoadStringBufferNew(moveNames, move);
+         GFL_MessageDataFree(moveNames);
++    } else if (item == PARTY_LIST_MENU_SELECT && bb2_nuzlocke_is_dead_menu()) {
++        static const u16 kReleaseStr[] = { 'R', 'E', 'L', 'E', 'A', 'S', 'E', 0xFFFF };
++        str = GFL_StringBufCreate(16, work->heapId);
++        GFL_StringBufLoadString(str, kReleaseStr);
++    } else if (item == PARTY_LIST_MENU_CHOOSE && work->param != NULL &&
++               work->param == bb2_get_active_field_party_param() &&
++               work->param->mode == PARTY_LIST_MODE_FIELD) {
++        str = GFL_MessageDataLoadStringBufferNew(work->messageData, 221u);
+     } else {
+         str = GFL_MessageDataLoadStringBufferNew(work->messageData, sItemNames[item]);
+     }
+diff --git a/src/app/party_list/party_list_status_recover.c b/src/app/party_list/party_list_status_recover.c
+index 0a16907..79a4650 100644
+--- a/src/app/party_list/party_list_status_recover.c
++++ b/src/app/party_list/party_list_status_recover.c
+@@ -1,4 +1,5 @@
+ #include "app/party_list/party_list.h"
++#include "bb2_ui.h"
+ #include "constants/battle.h"
+ #include "constants/pokemon.h"
+ #include "constants/species.h"
+@@ -38,6 +39,10 @@ BOOL StatusRecover_CanUseItem(PartyPkm *pkm, u16 item, u16 pos, u32 heapId) {
+     s32 noLimit;
+     s32 effort;
+ 
++    if (bb2_party_is_custom_item(item)) {
++        return bb2_party_custom_item_can_use(pkm, item);
++    }
++
+     data = PML_ItemReadDataFile(item, ITEM_FILE_DATA, heapId);
+     if (PML_ItemGetParam(data, ITEM_PARAM_WORK_TYPE) != ITEM_WORK_PARAMS) {
+         GFL_HeapFree(data);
+@@ -79,7 +84,8 @@ BOOL StatusRecover_CanUseItem(PartyPkm *pkm, u16 item, u16 pos, u32 heapId) {
+         return TRUE;
+     }
+ 
+-    if (PML_ItemGetParam(data, ITEM_PARAM_LEVEL_UP) != 0 && PokemonParty_GetParam(pkm, PKM_PARAM_LEVEL, NULL) < 100) {
++    if (PML_ItemGetParam(data, ITEM_PARAM_LEVEL_UP) != 0 && PokemonParty_GetParam(pkm, PKM_PARAM_LEVEL, NULL) < 100 &&
++        !bb2_party_is_level_capped_for_candy(pkm)) {
+         GFL_HeapFree(data);
+         return TRUE;
+     }
+@@ -115,7 +121,7 @@ BOOL StatusRecover_CanUseItem(PartyPkm *pkm, u16 item, u16 pos, u32 heapId) {
+     if (PML_ItemGetParam(data, ITEM_PARAM_HP_EV_UP) != 0) {
+         effort = PML_ItemGetParam(data, ITEM_PARAM_HP_EV);
+         if (effort > 0 && PokemonParty_GetParam(pkm, PKM_PARAM_SPECIES, NULL) != SPECIES_SHEDINJA) {
+-            if ((hpEffort < 100 || noLimit != 0) && hpEffort < 255 &&
++            if ((hpEffort < 252 || noLimit != 0) && hpEffort < 252 &&
+                 hpEffort + atkEffort + defEffort + speedEffort + specialAtkEffort + specialDefEffort < 510) {
+                 GFL_HeapFree(data);
+                 return TRUE;
+@@ -134,7 +140,7 @@ BOOL StatusRecover_CanUseItem(PartyPkm *pkm, u16 item, u16 pos, u32 heapId) {
+     if (PML_ItemGetParam(data, ITEM_PARAM_ATTACK_EV_UP) != 0) {
+         effort = PML_ItemGetParam(data, ITEM_PARAM_ATTACK_EV);
+         if (effort > 0) {
+-            if ((atkEffort < 100 || noLimit != 0) && atkEffort < 255 &&
++            if ((atkEffort < 252 || noLimit != 0) && atkEffort < 252 &&
+                 hpEffort + atkEffort + defEffort + speedEffort + specialAtkEffort + specialDefEffort < 510) {
+                 GFL_HeapFree(data);
+                 return TRUE;
+@@ -153,7 +159,7 @@ BOOL StatusRecover_CanUseItem(PartyPkm *pkm, u16 item, u16 pos, u32 heapId) {
+     if (PML_ItemGetParam(data, ITEM_PARAM_DEFENSE_EV_UP) != 0) {
+         effort = PML_ItemGetParam(data, ITEM_PARAM_DEFENSE_EV);
+         if (effort > 0) {
+-            if ((defEffort < 100 || noLimit != 0) && defEffort < 255 &&
++            if ((defEffort < 252 || noLimit != 0) && defEffort < 252 &&
+                 hpEffort + atkEffort + defEffort + speedEffort + specialAtkEffort + specialDefEffort < 510) {
+                 GFL_HeapFree(data);
+                 return TRUE;
+@@ -172,7 +178,7 @@ BOOL StatusRecover_CanUseItem(PartyPkm *pkm, u16 item, u16 pos, u32 heapId) {
+     if (PML_ItemGetParam(data, ITEM_PARAM_SPEED_EV_UP) != 0) {
+         effort = PML_ItemGetParam(data, ITEM_PARAM_SPEED_EV);
+         if (effort > 0) {
+-            if ((speedEffort < 100 || noLimit != 0) && speedEffort < 255 &&
++            if ((speedEffort < 252 || noLimit != 0) && speedEffort < 252 &&
+                 hpEffort + atkEffort + defEffort + speedEffort + specialAtkEffort + specialDefEffort < 510) {
+                 GFL_HeapFree(data);
+                 return TRUE;
+@@ -191,7 +197,7 @@ BOOL StatusRecover_CanUseItem(PartyPkm *pkm, u16 item, u16 pos, u32 heapId) {
+     if (PML_ItemGetParam(data, ITEM_PARAM_SPECIAL_ATTACK_EV_UP) != 0) {
+         effort = PML_ItemGetParam(data, ITEM_PARAM_SPECIAL_ATTACK_EV);
+         if (effort > 0) {
+-            if ((specialAtkEffort < 100 || noLimit != 0) && specialAtkEffort < 255 &&
++            if ((specialAtkEffort < 252 || noLimit != 0) && specialAtkEffort < 252 &&
+                 hpEffort + atkEffort + defEffort + speedEffort + specialAtkEffort + specialDefEffort < 510) {
+                 GFL_HeapFree(data);
+                 return TRUE;
+@@ -210,7 +216,7 @@ BOOL StatusRecover_CanUseItem(PartyPkm *pkm, u16 item, u16 pos, u32 heapId) {
+     if (PML_ItemGetParam(data, ITEM_PARAM_SPECIAL_DEFENSE_EV_UP) != 0) {
+         effort = PML_ItemGetParam(data, ITEM_PARAM_SPECIAL_DEFENSE_EV);
+         if (effort > 0) {
+-            if ((specialDefEffort < 100 || noLimit != 0) && specialDefEffort < 255 &&
++            if ((specialDefEffort < 252 || noLimit != 0) && specialDefEffort < 252 &&
+                 hpEffort + atkEffort + defEffort + speedEffort + specialAtkEffort + specialDefEffort < 510) {
+                 GFL_HeapFree(data);
+                 return TRUE;
+@@ -252,6 +258,10 @@ BOOL StatusRecover_UseItem(PartyPkm *pkm, u16 item, u16 pos, u16 zoneId, u32 hea
+     s32 friendship;
+     s32 effort;
+ 
++    if (bb2_party_is_custom_item(item)) {
++        return bb2_party_custom_item_use(pkm, item);
++    }
++
+     data = PML_ItemReadDataFile(item, ITEM_FILE_DATA, heapId);
+     if (PML_ItemGetParam(data, ITEM_PARAM_WORK_TYPE) != ITEM_WORK_PARAMS) {
+         GFL_HeapFree(data);
+@@ -538,18 +548,18 @@ static s32 StatusRecover_AddEffort(s32 effort, s32 total, s32 add, s32 noLimit)
+     if (effort == 0 && add < 0) {
+         return -1;
+     }
+-    if (effort == 255 && add > 0) {
++    if (effort == 252 && add > 0) {
+         return -1;
+     }
+-    if (effort >= 100 && noLimit == 0 && add > 0) {
++    if (effort >= 252 && noLimit == 0 && add > 0) {
+         return -1;
+     }
+     if (effort + total >= 510 && add > 0) {
+         return -1;
+     }
+     effort += add;
+-    if (add > 0 && effort > 100 && noLimit == 0) {
+-        effort = 100;
++    if (add > 0 && effort > 252 && noLimit == 0) {
++        effort = 252;
+     } else if (effort < 0) {
+         effort = 0;
+     }
+diff --git a/src/app/party_list/party_list_system.c b/src/app/party_list/party_list_system.c
+index 39c9976..a9bcbe7 100644
+--- a/src/app/party_list/party_list_system.c
++++ b/src/app/party_list/party_list_system.c
+@@ -1,4 +1,8 @@
+ #include "app/party_list/party_list.h"
++#include "bb2_overworld.h"
++#include "bb2_nuzlocke.h"
++#include "bb2_ui.h"
++#include "bb2_capture_swap.h"
+ #include "app/ui/ui_touch_bar.h"
+ #include "constants/arc.h"
+ #include "constants/items.h"
+@@ -40,6 +44,7 @@
+ #include "system/join_avenue/join_avenue_data.h"
+ #include "system/player/player_mail.h"
+ #include "system/save_data/save_data_bag.h"
++#include "system/save_data/save_data_pokedex.h"
+ #include "system/sound/sound_system.h"
+ #include "system/ui/ui_app_menu_common.h"
+ #include "system/ui/ui_app_task_menu.h"
+@@ -48,6 +53,50 @@
+ #include "system/ui/ui_wipe.h"
+ #include "system/ui/ui_word_set.h"
+ #include "system/zone/zone_data.h"
++
++static BOOL bb2_sys_can_lv100_candy_evolve(PokemonListWork *work, PartyPkm *pkm, u16 item, u32 heapId) {
++    if (!work || !work->param || !pkm) return FALSE;
++    if (PokemonParty_GetParam(pkm, PKM_PARAM_LEVEL, NULL) != 100) return FALSE;
++    void *data = PML_ItemReadDataFile(item, ITEM_FILE_DATA, heapId);
++    BOOL isLvUp = (data != NULL && PML_ItemGetParam(data, ITEM_PARAM_LEVEL_UP) != 0);
++    if (data != NULL) GFL_HeapFree(data);
++    if (!isLvUp) return FALSE;
++    return CheckEvolveSpecies(work->param->party, pkm, EVO_CHECK_LEVEL_UP,
++                              work->param->zoneId, work->param->season, NULL, heapId) != 0;
++}
++
++static BOOL bb2_sys_can_use_item_ex(PokemonListWork *work, PartyPkm *pkm, u16 item, u16 pos, u32 heapId) {
++    if (bb2_nuzlocke_blocks_field_revive(pkm, item, (int)heapId)) return FALSE;
++    if (StatusRecover_CanUseItem(pkm, item, pos, heapId)) return TRUE;
++    return bb2_sys_can_lv100_candy_evolve(work, pkm, item, heapId);
++}
++
++static BOOL bb2_sys_use_item_ex(PokemonListWork *work, PartyPkm *pkm, u16 item, u16 pos, u16 zoneId, u32 heapId) {
++    if (bb2_sys_can_lv100_candy_evolve(work, pkm, item, heapId)) return TRUE;
++    return StatusRecover_UseItem(pkm, item, pos, zoneId, heapId);
++}
++
++static void PokemonList_SubFromBag(PokemonListWork *work, u16 item);
++
++static void bb2_sys_sub_from_bag_ex(PokemonListWork *work, u16 item) {
++    if (!bb2_party_is_infinite_candy(item, work->heapId)) {
++        PokemonList_SubFromBag(work, item);
++    }
++}
++
++static BOOL bb2_sys_is_silver_bottle_cap_usable(PartyPkm *pkm) {
++    if (pkm == NULL || PokemonParty_GetParam(pkm, PKM_PARAM_IS_EGG, NULL) != 0) return FALSE;
++    for (u32 i = 0; i < 6u; i++) {
++        if (PokemonParty_GetParam(pkm, PKM_PARAM_IV_HP + i, NULL) < 31u) return TRUE;
++    }
++    return FALSE;
++}
++
++static BOOL bb2_sys_is_move_relearner_enabled(PokemonListWork *work) {
++    return (work != NULL && work->param != NULL &&
++            work->param == bb2_get_active_field_party_param() &&
++            work->param->mode == PARTY_LIST_MODE_FIELD);
++}
+ #if defined(SDK_PORT_3DS)
+ #include "port_wide_layout.h"
+ 
+@@ -224,6 +273,8 @@ BOOL PokemonList_Init(PokemonListWork *work) {
+     }
+     PokemonList_InitGraphics(work);
+     PokemonList_LoadResources(work);
++    bb2_nuzlocke_grayscale_palette(((u16 *)HW_BG_PLTT) + 4 * 16);
++    bb2_nuzlocke_grayscale_palette(work->baseColors[1]);
+     PokemonList_InitText(work);
+     for (i = 0; i < PARTY_LIST_PLATE_COUNT; i++) {
+         if (i < count) {
+@@ -827,12 +878,12 @@ static void PokemonList_InitMode(PokemonListWork *work) {
+                 work->cursorPos = pos;
+                 work->pkm = PokemonParty_GetPkm(work->param->party, pos);
+                 PokemonList_ShowItemResult(work, 0);
+-                StatusRecover_UseItem(work->pkm, work->param->item, 0, work->param->zoneId, work->heapId);
++                bb2_sys_use_item_ex(work, work->pkm, work->param->item, 0, work->param->zoneId, work->heapId);
+                 PokemonListPlate_Redraw(work, work->plates[work->cursorPos]);
+                 work->playHealSe = TRUE;
+                 work->nextState = work->state;
+                 work->state = PARTY_LIST_STATE_FADE_IN;
+-                PokemonList_SubFromBag(work, work->param->item);
++                bb2_sys_sub_from_bag_ex(work, work->param->item);
+             } else {
+                 PokemonList_ShowItemUselessExit(work);
+                 work->nextState = work->state;
+@@ -1039,12 +1090,13 @@ static void PokemonList_SelectPokemon(PokemonListWork *work) {
+         PokemonList_OpenMenu(work);
+         break;
+     case PARTY_LIST_MODE_USE_ITEM:
+-        if (PokemonList_IsItemForMove(work, work->param->item) == TRUE) {
++        if ((work->param->item == 811u && bb2_sys_is_silver_bottle_cap_usable(work->pkm)) ||
++            (work->param->item != 811u && PokemonList_IsItemForMove(work, work->param->item) == TRUE)) {
+             PokemonList_BeginMenu(work);
+             PokemonList_OpenMenu(work);
+-        } else if (StatusRecover_CanUseItem(work->pkm, work->param->item, 0, work->heapId) == TRUE) {
++        } else if (bb2_sys_can_use_item_ex(work, work->pkm, work->param->item, 0, work->heapId) == TRUE) {
+             u32 result = PokemonList_ShowItemResult(work, 0);
+-            BOOL used = StatusRecover_UseItem(work->pkm, work->param->item, 0, work->param->zoneId, work->heapId);
++            BOOL used = bb2_sys_use_item_ex(work, work->pkm, work->param->item, 0, work->param->zoneId, work->heapId);
+ 
+             if (result == PARTY_LIST_ITEM_EFFECT_LEVEL_UP) {
+                 if (used) {
+@@ -1059,7 +1111,7 @@ static void PokemonList_SelectPokemon(PokemonListWork *work) {
+                 }
+                 GFL_SoundSEPlay(SEQ_SE_RECOVERY);
+             }
+-            PokemonList_SubFromBag(work, work->param->item);
++            bb2_sys_sub_from_bag_ex(work, work->param->item);
+         } else if (work->param->item == ITEM_GRACIDEA && PokemonListDemo_CanBecomeSky(work, work->pkm) == TRUE) {
+             PokemonListDemo_SetSky(work, work->pkm);
+             work->param->result = PARTY_LIST_RESULT_ITEM_DONE;
+@@ -1105,7 +1157,99 @@ static void PokemonList_SelectPokemon(PokemonListWork *work) {
+                 work->demoForm = PARTY_LIST_FUSION_PARTNER_SEPARATE;
+             }
+         } else {
+-            PokemonList_ShowItemUseless(work);
++            Bb2ExtFusionEntry extFus;
++            Bb2FormeItemEntry fEntry;
++            if (bb2_party_find_ext_fusion_item(work->param->item, &extFus)) {
++                Bb2ExtFusionSlot *slot = bb2_party_get_ext_fusion_slot(extFus.saveSlot);
++                u32 sp = PokemonParty_GetParam(work->pkm, PKM_PARAM_SPECIES, NULL);
++                u32 fm = PokemonParty_GetParam(work->pkm, PKM_PARAM_FORM, NULL);
++                u32 isEgg = PokemonParty_GetParam(work->pkm, PKM_PARAM_EGG_OR_BAD_EGG, NULL);
++                if (slot == NULL || sp != extFus.hostSpecies || isEgg != 0) {
++                    PokemonList_ShowItemUseless(work);
++                } else if (!extFus.isSep) {
++                    if (fm != 0 || slot->occupied != 0) {
++                        PokemonList_ShowItemUseless(work);
++                    } else if (PokemonParty_GetParam(work->pkm, PKM_PARAM_HP, NULL) == 0) {
++                        PokemonList_ShowItemMessageSelect(work, PARTY_LIST_ITEM_MESSAGE_FAINTED);
++                    } else {
++                        PokemonList_ShowCursor(work, work->cursorPos);
++                        PokemonList_ShowSubCursor(work, work->cursorPos);
++                        work->selectPosition = work->cursorPos;
++                        work->param->result = PARTY_LIST_RESULT_ITEM_DONE;
++                        work->state = PARTY_LIST_STATE_SELECT_FUSION;
++                        work->showCloseAndShortcut = FALSE;
++                        PokemonListMessage_Open(work, work->message, PARTY_LIST_MESSAGE_WINDOW_SHORT);
++                        PokemonListMessage_Print(work, work->message, PartyList_Text_FuseWhichPokemon);
++                        PokemonList_RefreshCursor(work);
++                    }
++                } else {
++                    u16 reqPartner = (slot->subFormIdx == 0) ? extFus.partner0 : extFus.partner1;
++                    if (slot->occupied == 0 || slot->subFormIdx > 1 || reqPartner == 0 ||
++                        fm != (u32)(slot->subFormIdx + 1)) {
++                        PokemonList_ShowItemUseless(work);
++                    } else if (PokemonParty_GetPkmCount(work->param->party) >= 6) {
++                        PokemonList_ShowItemMessageSelect(work, PARTY_LIST_ITEM_MESSAGE_NO_FUSION_SPACE);
++                    } else {
++                        work->selectPosition = work->cursorPos;
++                        work->param->result = PARTY_LIST_RESULT_ITEM_DONE;
++                        work->state = PARTY_LIST_STATE_DEMO_START;
++                        work->demo = PARTY_LIST_DEMO_KYUREM_SEPARATE;
++                        work->demoForm = PARTY_LIST_FUSION_PARTNER_SEPARATE;
++                        bb2_party_set_active_ext_fusion_slot(slot);
++                    }
++                }
++            } else if (bb2_party_find_forme_item(work->param->item, &fEntry)) {
++                u32 isEgg = PokemonParty_GetParam(work->pkm, PKM_PARAM_IS_EGG, NULL);
++                u32 sp = PokemonParty_GetParam(work->pkm, PKM_PARAM_SPECIES, NULL);
++                u32 fm = PokemonParty_GetParam(work->pkm, PKM_PARAM_FORM, NULL);
++                BOOL ok = (!isEgg && sp == fEntry.species &&
++                           (!fEntry.cosplayMaskFlag || (fm <= 31 && ((0x7Eu >> fm) & 1u) != 0)) &&
++                           (fEntry.formA == 0xFFu || fm != fEntry.formA || fEntry.formB != 0xFFu));
++                if (!ok) {
++                    PokemonList_ShowItemUseless(work);
++                } else {
++                    if (fEntry.formA == 0xFFu) {
++                        PokemonListDemo_ToggleTherian(work, work->pkm);
++                    } else {
++                        u8 newForm = (fm == fEntry.formA) ? fEntry.formB : fEntry.formA;
++                        u16 newMove = (fm == fEntry.formA) ? fEntry.moveB : fEntry.moveA;
++                        PokemonParty_ChangeForme(work->pkm, newForm);
++                        if (newMove != 0) {
++                            BOOL alreadyKnown = FALSE;
++                            for (u32 s = 0; s < 4u; s++) {
++                                if (PokemonParty_GetParam(work->pkm, PKM_PARAM_MOVE1 + s, NULL) == newMove) {
++                                    alreadyKnown = TRUE;
++                                    break;
++                                }
++                            }
++                            if (!alreadyKnown) {
++                                BOOL replaced = FALSE;
++                                for (u32 s = 0; s < 4u && !replaced; s++) {
++                                    u16 curMv = (u16)PokemonParty_GetParam(work->pkm, PKM_PARAM_MOVE1 + s, NULL);
++                                    for (u32 j = 0; j < 11u; j++) {
++                                        if (bb2_party_forme_item_get_species(j) == fEntry.species &&
++                                            (curMv == bb2_party_forme_item_get_move_a(j) ||
++                                             curMv == bb2_party_forme_item_get_move_b(j))) {
++                                            PokemonParty_SetMove(work->pkm, newMove, s);
++                                            replaced = TRUE;
++                                            break;
++                                        }
++                                    }
++                                }
++                                if (!replaced) {
++                                    PokemonParty_LearnMove(work->pkm, newMove);
++                                }
++                            }
++                        }
++                        addPkmToDex(work->param->pokedex, work->pkm);
++                    }
++                    work->param->result = PARTY_LIST_RESULT_ITEM_DONE;
++                    work->state = PARTY_LIST_STATE_DEMO_START;
++                    work->demo = PARTY_LIST_DEMO_TOGGLE_THERIAN;
++                }
++            } else {
++                PokemonList_ShowItemUseless(work);
++            }
+         }
+         break;
+     case PARTY_LIST_MODE_EVOLUTION_ITEM:
+@@ -1274,11 +1418,13 @@ static void PokemonList_OpenMenu(PokemonListWork *work) {
+         PokemonListMessage_CreateWordSet(work, work->message);
+         PokemonListMessage_SetPkmName(work, work->message, 0, work->pkm);
+         PokemonListMessage_Open(work, work->message, PARTY_LIST_MESSAGE_WINDOW_MENU);
+-        PokemonListMessage_Print(work, work->message, PokemonList_GetItemMenuMessage(work, work->param->item));
++        PokemonListMessage_Print(work, work->message,
++                                 work->param->item == 811u ? 216u
++                                                           : PokemonList_GetItemMenuMessage(work, work->param->item));
+         PokemonListMessage_FreeWordSet(work, work->message);
+         break;
+     case PARTY_LIST_MODE_DAY_CARE:
+-        if (PokemonListPlate_IsEgg(work, work->plates[work->cursorPos]) == TRUE) {
++        if (!bb2_capswap_is_in_pokelist() && PokemonListPlate_IsEgg(work, work->plates[work->cursorPos]) == TRUE) {
+             items[0] = PARTY_LIST_MENU_SUMMARY;
+             items[1] = PARTY_LIST_MENU_BACK;
+             items[2] = PARTY_LIST_MENU_END;
+@@ -1336,6 +1482,38 @@ static void PokemonList_OpenMenu(PokemonListWork *work) {
+         items[2] = PARTY_LIST_MENU_END;
+         break;
+     }
++    bb2_nuzlocke_set_dead_menu(false);
++    if (items[0] == PARTY_LIST_MENU_SUMMARY && items[1] == PARTY_LIST_MENU_FIELD_MOVES &&
++        bb2_nuzlocke_is_pkm_dead(work->pkm)) {
++        if (PokemonParty_GetPkmCount(work->param->party) > 1) {
++            items[0] = PARTY_LIST_MENU_SELECT;
++            items[1] = PARTY_LIST_MENU_BACK;
++            items[2] = PARTY_LIST_MENU_END;
++            bb2_nuzlocke_set_dead_menu(true);
++        } else {
++            items[0] = PARTY_LIST_MENU_BACK;
++            items[1] = PARTY_LIST_MENU_END;
++        }
++    }
++    if (bb2_sys_is_move_relearner_enabled(work) && items[1] == PARTY_LIST_MENU_FIELD_MOVES) {
++        u32 hmCount = 0;
++        for (u8 s = 0; s < 4; s++) {
++            if (PokemonList_GetHMResult(work->pkm, s) != 0) {
++                hmCount++;
++            }
++        }
++        if (hmCount <= 3) {
++            u32 endIdx = 0;
++            while (endIdx < 7 && items[endIdx] != PARTY_LIST_MENU_END) {
++                endIdx++;
++            }
++            if (endIdx >= 1 && endIdx < 7 && items[endIdx - 1] == PARTY_LIST_MENU_BACK) {
++                items[endIdx - 1] = PARTY_LIST_MENU_CHOOSE;
++                items[endIdx] = PARTY_LIST_MENU_BACK;
++                items[endIdx + 1] = PARTY_LIST_MENU_END;
++            }
++        }
++    }
+     PokemonListMenu_Open(work, work->menu, items);
+ }
+ 
+@@ -1540,7 +1718,29 @@ static void PokemonList_HandleFusionSelection(PokemonListWork *work) {
+         int form;
+ 
+         GFL_SoundSEPlay(SEQ_SE_DECIDE1);
+-        form = PokemonList_CheckFusionPartner(work, work->cursorPos);
++        {
++            Bb2ExtFusionEntry extFus;
++            if (bb2_party_find_ext_fusion_item(work->param->item, &extFus) && !extFus.isSep) {
++                PartyPkm *cand = PokemonParty_GetPkm(work->param->party, work->cursorPos);
++                if (PokemonParty_GetParam(cand, PKM_PARAM_EGG_OR_BAD_EGG, NULL) != 0) {
++                    form = PARTY_LIST_FUSION_PARTNER_EGG;
++                } else {
++                    u32 sp = PokemonParty_GetParam(cand, PKM_PARAM_SPECIES, NULL);
++                    if (extFus.partner0 != 0 && sp == extFus.partner0) {
++                        form = 0;
++                    } else if (extFus.partner1 != 0 && sp == extFus.partner1) {
++                        form = 1;
++                    } else {
++                        form = PARTY_LIST_FUSION_PARTNER_WRONG_SPECIES;
++                    }
++                    if ((form == 0 || form == 1) && PokemonParty_GetParam(cand, PKM_PARAM_HP, NULL) == 0) {
++                        form = PARTY_LIST_FUSION_PARTNER_FAINTED;
++                    }
++                }
++            } else {
++                form = PokemonList_CheckFusionPartner(work, work->cursorPos);
++            }
++        }
+         if (form == PARTY_LIST_FUSION_PARTNER_RESHIRAM || form == PARTY_LIST_FUSION_PARTNER_ZEKROM) {
+             work->param->result = PARTY_LIST_RESULT_ITEM_DONE;
+             work->state = PARTY_LIST_STATE_DEMO_START;
+@@ -2146,6 +2346,25 @@ static void PokemonList_UpdateMenu(PokemonListWork *work) {
+     }
+     case PARTY_LIST_SUBSTATE_HANDLE_INPUT:
+         PokemonList_EndMenu(work);
++        if (bb2_sys_is_move_relearner_enabled(work) && !work->param->forceExit &&
++            work->menuItem == PARTY_LIST_MENU_CHOOSE) {
++            u16 *moves = PokemonParty_GetRememberableMoves(work->pkm, work->heapId);
++            u16 first = (moves != NULL) ? moves[0] : 0xFFFFu;
++            if (moves != NULL) {
++                GFL_HeapFree(moves);
++            }
++            if (first == 0xFFFFu) {
++                PokemonListMessage_CreateWordSet(work, work->message);
++                PokemonListMessage_SetPkmName(work, work->message, 0, work->pkm);
++                PokemonList_ShowMessage(work, 222u, TRUE, PokemonList_MessageDoneSelect);
++                PokemonListMessage_FreeWordSet(work, work->message);
++            } else {
++                work->state = PARTY_LIST_STATE_EXIT_WAIT_BUTTON;
++                work->param->index = work->cursorPos;
++                work->param->result = PARTY_LIST_RESULT_MOVE_RELEARNER;
++            }
++            break;
++        }
+         PokemonList_DoMenuItem(work);
+         break;
+     }
+@@ -2192,6 +2411,45 @@ static void PokemonList_DoMenuItem(PokemonListWork *work) {
+         work->state = PARTY_LIST_STATE_EXIT_WAIT_BUTTON;
+         return;
+     }
++    if (bb2_nuzlocke_is_dead_menu() && work->menuItem == PARTY_LIST_MENU_SELECT) {
++        u16 held;
++        bb2_nuzlocke_set_dead_menu(false);
++        held = (u16)PokemonParty_GetParam(work->pkm, PKM_PARAM_ITEM, NULL);
++        if (held != 0) {
++            BagSave_AddItem(work->param->bag, held, 1, work->heapId);
++        }
++        PokemonParty_RemovePkm(work->param->party, work->cursorPos);
++        work->pkm = NULL;
++        work->state = PARTY_LIST_STATE_EXIT_WAIT_BUTTON;
++        return;
++    }
++    bb2_nuzlocke_set_dead_menu(false);
++    if (work->menuItem >= PARTY_LIST_MENU_BOTTLE_CAP_FIRST &&
++        work->menuItem < PARTY_LIST_MENU_BOTTLE_CAP_FIRST + 6) {
++        u32 stat = work->menuItem - PARTY_LIST_MENU_BOTTLE_CAP_FIRST;
++        if (PokemonParty_GetParam(work->pkm, PKM_PARAM_IS_EGG, NULL) != 0 ||
++            PokemonParty_GetParam(work->pkm, PKM_PARAM_IV_HP + stat, NULL) >= 31u) {
++            PokemonListMessage_CreateWordSet(work, work->message);
++            PokemonListMessage_SetPkmName(work, work->message, 0, work->pkm);
++            PokemonListMessage_SetStatName(work, work->message, 1, stat);
++            PokemonList_ShowMessage(work, 219u, TRUE, PokemonList_MessageDoneSelect);
++            PokemonListMessage_FreeWordSet(work, work->message);
++        } else {
++            GFL_BGSystemLoadScript(0);
++            work->param->result = PARTY_LIST_RESULT_ITEM_DONE;
++            PokemonListMessage_CreateWordSet(work, work->message);
++            PokemonListMessage_SetPkmName(work, work->message, 0, work->pkm);
++            PokemonListMessage_SetStatName(work, work->message, 1, stat);
++            PokemonList_ShowMessage(work, 218u, TRUE, PokemonList_MessageDoneItem);
++            PokemonListMessage_FreeWordSet(work, work->message);
++            PokemonParty_SetParam(work->pkm, PKM_PARAM_IV_HP + stat, 31u);
++            PokemonParty_RecalcStats(work->pkm);
++            PokemonListPlate_SetPkm(work, work->plates[work->cursorPos], work->pkm, 0);
++            PokemonList_SubFromBag(work, work->param->item);
++            GFL_SoundSEPlay(SEQ_SE_RECOVERY);
++        }
++        return;
++    }
+     switch (work->menuItem) {
+     case PARTY_LIST_MENU_BACK:
+         PokemonList_ShowCursor(work, work->cursorPos);
+@@ -2392,15 +2650,15 @@ static void PokemonList_DoMenuItem(PokemonListWork *work) {
+     case PARTY_LIST_MENU_MOVE3:
+     case PARTY_LIST_MENU_MOVE4:
+         if (work->param->mode == PARTY_LIST_MODE_USE_ITEM) {
+-            if (StatusRecover_CanUseItem(work->pkm, work->param->item, work->menuItem - PARTY_LIST_MENU_MOVE1,
+-                                         work->heapId) == TRUE) {
++            if (bb2_sys_can_use_item_ex(work, work->pkm, work->param->item, work->menuItem - PARTY_LIST_MENU_MOVE1,
++                                        work->heapId) == TRUE) {
+                 u32 move =
+                     PokemonParty_GetParam(work->pkm, PKM_PARAM_MOVE1 + work->menuItem - PARTY_LIST_MENU_MOVE1, NULL);
+ 
+                 GFL_BGSystemLoadScript(0);
+                 PokemonList_ShowItemResult(work, move);
+-                StatusRecover_UseItem(work->pkm, work->param->item, work->menuItem - PARTY_LIST_MENU_MOVE1,
+-                                      work->param->zoneId, work->heapId);
++                bb2_sys_use_item_ex(work, work->pkm, work->param->item, work->menuItem - PARTY_LIST_MENU_MOVE1,
++                                    work->param->zoneId, work->heapId);
+                 PokemonListPlate_Redraw(work, work->plates[work->cursorPos]);
+                 PokemonList_SubFromBag(work, work->param->item);
+                 GFL_SoundSEPlay(SEQ_SE_RECOVERY);
+diff --git a/src/app/pokedex/pokedex.c b/src/app/pokedex/pokedex.c
+index 1b6d034..c1a1567 100644
+--- a/src/app/pokedex/pokedex.c
++++ b/src/app/pokedex/pokedex.c
+@@ -1,5 +1,6 @@
+ // The ROM names this file zukan.c.
+ #include "types.h"
++#include "bb2_pokedex_strategy.h"
+ #include "app/pokedex/pokedex.h"
+ #include "app/pokedex/pokedex_area_list.h"
+ #include "app/pokedex/pokedex_common.h"
+@@ -136,6 +137,7 @@ static BOOL Pokedex_Init(GameProc *proc, u32 *state, void *param, void *data) {
+     MI_CpuFill8(work, 0, sizeof(PokedexWork));
+     work->param = pokedexParam;
+     work->procManager = CreateGameProcManager(HEAPID_POKEDEX);
++    bb2_dex_on_open(work->param->pokedex);
+     work->count = PokedexCommon_CreateList(work->param->pokedex, &work->list, HEAPID_POKEDEX);
+     work->searched = FALSE;
+     PokedexCommon_SelectSeen(work->param->pokedex, work->list, work->count);
+@@ -263,7 +265,7 @@ static u32 Pokedex_StateList(PokedexWork *data) {
+     list->gameData = data->param->gameData;
+     list->pokedex = data->param->pokedex;
+     if (PokemonDex_GetMode(list->pokedex) == DEX_HABITAT) {
+-        PokemonDex_SetMode(data->param->pokedex, DEX_REGIONAL);
++        PokemonDex_SetMode(data->param->pokedex, DEX_NATIONAL);
+     }
+     list->searched = data->searched;
+     if (data->searched == 0 && PokedexCommon_IsFirstShown(data->param->pokedex) == 0) {
+@@ -346,7 +348,7 @@ static u32 Pokedex_StateAfterSearch(PokedexWork *data) {
+     case SEARCH_RESULT_FOUND:
+         Pokedex_FreeList(data);
+         if (PokemonDex_GetMode(data->param->pokedex) == DEX_HABITAT) {
+-            PokemonDex_SetMode(data->param->pokedex, DEX_REGIONAL);
++            PokemonDex_SetMode(data->param->pokedex, DEX_NATIONAL);
+         }
+         data->list = search->list;
+         data->count = search->count;
+@@ -355,7 +357,7 @@ static u32 Pokedex_StateAfterSearch(PokedexWork *data) {
+         break;
+     case SEARCH_RESULT_CANCEL:
+         if (PokemonDex_GetMode(data->param->pokedex) == DEX_HABITAT) {
+-            PokemonDex_SetMode(data->param->pokedex, DEX_REGIONAL);
++            PokemonDex_SetMode(data->param->pokedex, DEX_NATIONAL);
+         }
+         data->searched = 0;
+         next = STATE_LIST;
+@@ -418,7 +420,7 @@ static u32 Pokedex_StateAfterDetail(PokedexWork *data) {
+     case POKEDEX_DETAIL_RESULT_RETURN:
+         if (data->fromHabitat == 0) {
+             if (PokemonDex_GetMode(data->param->pokedex) == DEX_HABITAT) {
+-                PokemonDex_SetMode(data->param->pokedex, DEX_REGIONAL);
++                PokemonDex_SetMode(data->param->pokedex, DEX_NATIONAL);
+             }
+             data->param->result = 0;
+             next = STATE_LIST;
+@@ -540,7 +542,7 @@ static u32 Pokedex_StateAfterAwards(PokedexWork *data) {
+         break;
+     case AWARDS_RESULT_REGIONAL:
+         PokemonDex_GetMode(data->param->pokedex);
+-        PokemonDex_SetMode(data->param->pokedex, DEX_REGIONAL);
++        PokemonDex_SetMode(data->param->pokedex, DEX_NATIONAL);
+         Pokedex_FreeList(data);
+         data->count = PokedexCommon_CreateList(data->param->pokedex, &data->list, HEAPID_POKEDEX);
+         next = STATE_LIST;
+diff --git a/src/app/pokedex/pokedex_area_list.c b/src/app/pokedex/pokedex_area_list.c
+index 396de1b..c9ca08b 100644
+--- a/src/app/pokedex/pokedex_area_list.c
++++ b/src/app/pokedex/pokedex_area_list.c
+@@ -503,13 +503,9 @@ static BOOL PokedexAreaList_Input(PokedexAreaListWork *work) {
+         break;
+     case TOUCH_MODE:
+         GFL_SoundSEPlay(SEQ_SE_DECIDE1);
+-        PokedexAreaList_SetResult(work, POKEDEX_AREA_LIST_RESULT_REGIONAL);
++        PokedexAreaList_SetResult(work, POKEDEX_AREA_LIST_RESULT_NATIONAL);
+         PokedexAreaListView_SetActorAnim(&work->view, POKEDEX_AREA_LIST_OBJ_MODE_HABITAT, 13);
+-        if (work->nationalObtained == TRUE) {
+-            PokedexAreaListView_SetActorAnim(&work->view, POKEDEX_AREA_LIST_OBJ_MODE_UPPER, 14);
+-        } else {
+-            PokedexAreaListView_SetActorAnim(&work->view, POKEDEX_AREA_LIST_OBJ_MODE_LOWER, 14);
+-        }
++        PokedexAreaListView_SetActorAnim(&work->view, POKEDEX_AREA_LIST_OBJ_MODE_LOWER, 14);
+         PokedexAreaList_StartButton(work, POKEDEX_AREA_LIST_OBJ_MODE, 5, STATE_FADE_OUT, STATE_PARAM_NORMAL,
+                                     STATE_PARAM_NORMAL);
+         break;
+@@ -530,21 +526,10 @@ static BOOL PokedexAreaList_Input(PokedexAreaListWork *work) {
+                                     STATE_PARAM_NORMAL);
+         break;
+     case TOUCH_MODE_UPPER:
+-        if (work->nationalObtained == TRUE) {
+-            GFL_SoundSEPlay(SEQ_SE_DECIDE1);
+-            PokedexAreaList_SetResult(work, POKEDEX_AREA_LIST_RESULT_REGIONAL);
+-            PokedexAreaListView_SetActorAnim(&work->view, POKEDEX_AREA_LIST_OBJ_MODE_HABITAT, 13);
+-            PokedexAreaList_StartButton(work, POKEDEX_AREA_LIST_OBJ_MODE_UPPER, 42, STATE_FADE_OUT, STATE_PARAM_NORMAL,
+-                                        STATE_PARAM_NORMAL);
+-        }
+         break;
+     case TOUCH_MODE_LOWER:
+         GFL_SoundSEPlay(SEQ_SE_DECIDE1);
+-        if (work->nationalObtained == TRUE) {
+-            PokedexAreaList_SetResult(work, POKEDEX_AREA_LIST_RESULT_NATIONAL);
+-        } else {
+-            PokedexAreaList_SetResult(work, POKEDEX_AREA_LIST_RESULT_REGIONAL);
+-        }
++        PokedexAreaList_SetResult(work, POKEDEX_AREA_LIST_RESULT_NATIONAL);
+         PokedexAreaListView_SetActorAnim(&work->view, POKEDEX_AREA_LIST_OBJ_MODE_HABITAT, 13);
+         PokedexAreaList_StartButton(work, POKEDEX_AREA_LIST_OBJ_MODE_LOWER, 42, STATE_FADE_OUT, STATE_PARAM_NORMAL,
+                                     STATE_PARAM_NORMAL);
+@@ -567,12 +552,8 @@ static BOOL PokedexAreaList_Input(PokedexAreaListWork *work) {
+             PokedexAreaList_ToggleShortcut(work);
+         } else if (keys & PAD_BUTTON_SELECT) {
+             GFL_SoundSEPlay(SEQ_SE_DECIDE1);
+-            PokedexAreaList_SetResult(work, POKEDEX_AREA_LIST_RESULT_REGIONAL);
+-            if (work->nationalObtained == TRUE) {
+-                PokedexAreaListView_SetActorAnim(&work->view, POKEDEX_AREA_LIST_OBJ_MODE_UPPER, 14);
+-            } else {
+-                PokedexAreaListView_SetActorAnim(&work->view, POKEDEX_AREA_LIST_OBJ_MODE_LOWER, 14);
+-            }
++            PokedexAreaList_SetResult(work, POKEDEX_AREA_LIST_RESULT_NATIONAL);
++            PokedexAreaListView_SetActorAnim(&work->view, POKEDEX_AREA_LIST_OBJ_MODE_LOWER, 14);
+             PokedexAreaListView_SetActorAnim(&work->view, POKEDEX_AREA_LIST_OBJ_MODE_HABITAT, 13);
+             PokedexAreaList_StartButton(work, POKEDEX_AREA_LIST_OBJ_MODE, 5, STATE_FADE_OUT, STATE_PARAM_NORMAL,
+                                         STATE_PARAM_NORMAL);
+@@ -654,29 +635,18 @@ static void PokedexAreaList_PrintHeading(PokedexAreaListWork *work) {
+     GFL_StringBufFree(stringBuffer);
+ }
+ 
+-// Prints the names of the buttons at the left: the habitats' at the bottom, and above it the Pokédex's lists
++// Drop Unova Dex completely: 2-button layout (NATIONAL + HABITAT)
+ static void PokedexAreaList_PrintModes(PokedexAreaListWork *work) {
+     StringBuf *stringBuffer = GFL_MessageDataLoadStringBufferNew(work->messageData, PokedexHabitat_Text_Habitat);
+ 
+     PokedexAreaListView_Print(POKEDEX_AREA_LIST_WINDOW_MAIN, stringBuffer, &work->view, 2, 149, 40, 16,
+                               PRINT_COLOR(15, 2, 1));
+     GFL_StringBufFree(stringBuffer);
+-    if (work->nationalObtained == TRUE) {
+-        stringBuffer = GFL_MessageDataLoadStringBufferNew(work->messageData, PokedexHabitat_Text_Unova);
+-        PokedexAreaListView_Print(POKEDEX_AREA_LIST_WINDOW_MAIN, stringBuffer, &work->view, 2, 103, 40, 16,
+-                                  PRINT_COLOR(15, 2, 1));
+-        GFL_StringBufFree(stringBuffer);
+-        stringBuffer = GFL_MessageDataLoadStringBufferNew(work->messageData, PokedexHabitat_Text_National);
+-        PokedexAreaListView_Print(POKEDEX_AREA_LIST_WINDOW_MAIN, stringBuffer, &work->view, 2, 126, 40, 16,
+-                                  PRINT_COLOR(15, 2, 1));
+-        GFL_StringBufFree(stringBuffer);
+-    } else {
+-        stringBuffer = GFL_MessageDataLoadStringBufferNew(work->messageData, PokedexHabitat_Text_Unova);
+-        PokedexAreaListView_Print(POKEDEX_AREA_LIST_WINDOW_MAIN, stringBuffer, &work->view, 2, 126, 40, 16,
+-                                  PRINT_COLOR(15, 2, 1));
+-        GFL_StringBufFree(stringBuffer);
+-        CellActor_SetVisible(PokedexAreaListView_GetActor(&work->view, POKEDEX_AREA_LIST_OBJ_MODE_UPPER), FALSE);
+-    }
++    stringBuffer = GFL_MessageDataLoadStringBufferNew(work->messageData, PokedexHabitat_Text_National);
++    PokedexAreaListView_Print(POKEDEX_AREA_LIST_WINDOW_MAIN, stringBuffer, &work->view, 2, 126, 40, 16,
++                              PRINT_COLOR(15, 2, 1));
++    GFL_StringBufFree(stringBuffer);
++    CellActor_SetVisible(PokedexAreaListView_GetActor(&work->view, POKEDEX_AREA_LIST_OBJ_MODE_UPPER), FALSE);
+ }
+ 
+ static void PokedexAreaList_LoadNationalObtained(PokedexAreaListWork *work) {
+diff --git a/src/app/pokedex/pokedex_detail.c b/src/app/pokedex/pokedex_detail.c
+index 49efb15..e280000 100644
+--- a/src/app/pokedex/pokedex_detail.c
++++ b/src/app/pokedex/pokedex_detail.c
+@@ -1,5 +1,6 @@
+ // The ROM names this file zukan_detail.c.
+ #include "types.h"
++#include "bb2_pokedex_strategy.h"
+ #include "app/pokedex/pokedex_detail.h"
+ #include "constants/arc.h"
+ #include "gfl/gfl_gf_standard.h"
+@@ -43,7 +44,7 @@ static BOOL PokedexDetail_Init(GameProc *proc, u32 *state, void *param_, void *d
+     PokedexDetailParam *param = param_;
+     PokedexDetailWork *work;
+ 
+-    GFL_HeapCreateChild(HEAPID_USER, HEAPID_POKEDEX_DETAIL, 0x90000);
++    GFL_HeapCreateChild(HEAPID_USER, HEAPID_POKEDEX_DETAIL, 0xE0000);
+     work = GFL_ProcInitSubsystem(proc, sizeof(PokedexDetailWork), HEAPID_POKEDEX_DETAIL);
+     MI_CpuFill8(work, 0, sizeof(PokedexDetailWork));
+     work->heapId = HEAPID_POKEDEX_DETAIL;
+@@ -122,30 +123,33 @@ static BOOL PokedexDetail_Main(GameProc *proc, u32 *state, void *param_, void *d
+         if (command == POKEDEX_DETAIL_COMMAND_NONE) {
+             command = PokedexDetailTouchbar_GetTouch(work->touchbar);
+         }
+-        PokedexDetailProcSystem_Command(work->procSystem, work->common, command);
+-        switch (command) {
+-        case POKEDEX_DETAIL_COMMAND_CLOSE:
+-            param->result = POKEDEX_DETAIL_RESULT_CLOSE;
+-            break;
+-        case POKEDEX_DETAIL_COMMAND_RETURN:
+-            param->result = POKEDEX_DETAIL_RESULT_RETURN;
+-            break;
+-        case POKEDEX_DETAIL_COMMAND_INFO:
+-            work->nextPage = POKEDEX_DETAIL_PAGE_INFO;
+-            break;
+-        case POKEDEX_DETAIL_COMMAND_MAP:
+-            work->nextPage = POKEDEX_DETAIL_PAGE_MAP;
+-            break;
+-        case POKEDEX_DETAIL_COMMAND_VOICE:
+-            work->nextPage = POKEDEX_DETAIL_PAGE_VOICE;
+-            break;
+-        case POKEDEX_DETAIL_COMMAND_FORM:
+-            work->nextPage = POKEDEX_DETAIL_PAGE_FORM;
+-            break;
+-        case POKEDEX_DETAIL_COMMAND_MAP_PLACE_TOUCH:
+-            param->place = ((PokedexDetailMapParam *)work->pageParam)->place;
+-            param->result = POKEDEX_DETAIL_RESULT_PLACE;
+-            break;
++        int rawCommand = command;
++        if (!bb2_dex_on_command(work->common, &command, &work->nextPage)) {
++            PokedexDetailProcSystem_Command(work->procSystem, work->common, command);
++            switch (rawCommand) {
++            case POKEDEX_DETAIL_COMMAND_CLOSE:
++                param->result = POKEDEX_DETAIL_RESULT_CLOSE;
++                break;
++            case POKEDEX_DETAIL_COMMAND_RETURN:
++                param->result = POKEDEX_DETAIL_RESULT_RETURN;
++                break;
++            case POKEDEX_DETAIL_COMMAND_INFO:
++                work->nextPage = POKEDEX_DETAIL_PAGE_INFO;
++                break;
++            case POKEDEX_DETAIL_COMMAND_MAP:
++                work->nextPage = POKEDEX_DETAIL_PAGE_MAP;
++                break;
++            case POKEDEX_DETAIL_COMMAND_VOICE:
++                work->nextPage = POKEDEX_DETAIL_PAGE_VOICE;
++                break;
++            case POKEDEX_DETAIL_COMMAND_FORM:
++                work->nextPage = POKEDEX_DETAIL_PAGE_FORM;
++                break;
++            case POKEDEX_DETAIL_COMMAND_MAP_PLACE_TOUCH:
++                param->place = ((PokedexDetailMapParam *)work->pageParam)->place;
++                param->result = POKEDEX_DETAIL_RESULT_PLACE;
++                break;
++            }
+         }
+     }
+ 
+@@ -174,6 +178,8 @@ static void PokedexDetail_StartPage(PokedexDetailParam *param, PokedexDetailWork
+         GFL_HeapFree(work->pageParam);
+     }
+ 
++    bb2_dex_on_start_page(&param->page);
++
+     switch (param->page) {
+     case POKEDEX_DETAIL_PAGE_INFO: {
+         PokedexDetailInfoParam *pageParam =
+diff --git a/src/app/pokedex/pokedex_detail_common.c b/src/app/pokedex/pokedex_detail_common.c
+index 0bbf828..7313b0b 100644
+--- a/src/app/pokedex/pokedex_detail_common.c
++++ b/src/app/pokedex/pokedex_detail_common.c
+@@ -1,5 +1,6 @@
+ // The ROM names this file zukan_detail_common.c.
+ #include "types.h"
++#include "bb2_pokedex_strategy.h"
+ #include "app/pokedex/pokedex_detail.h"
+ #include "constants/arc.h"
+ #include "gfl/archive/archive_arc_tool.h"
+@@ -95,7 +96,7 @@ u16 PokedexDetailCommon_GetCount(PokedexDetailCommon *common) {
+ }
+ 
+ u16 PokedexDetailCommon_GetSpecies(PokedexDetailCommon *common) {
+-    return common->list[*common->index];
++    return bb2_dex_get_species_override(common->list[*common->index]);
+ }
+ 
+ // Moves to the next Pokémon of the list that has been seen, wrapping around
+diff --git a/src/app/pokedex/pokedex_detail_form.c b/src/app/pokedex/pokedex_detail_form.c
+index 243f905..e5f695b 100644
+--- a/src/app/pokedex/pokedex_detail_form.c
++++ b/src/app/pokedex/pokedex_detail_form.c
+@@ -1,5 +1,9 @@
+ // The ROM names this file zukan_detail_form.c.
+ #include "types.h"
++#include "bb2_ext_save.h"
++#include "bb2_ui.h"
++#include "bb2_mega_pokedex.h"
++#include "bb2_pokedex_strategy.h"
+ #include "app/pokedex/pokedex_detail.h"
+ #include "constants/arc.h"
+ #include "constants/pokemon.h"
+@@ -37,6 +41,22 @@
+ #include "system/ui/ui_word_set.h"
+ #include "text/system/pokedex_detail.h"
+ 
++static void bb2_dex_select_displayed_variant(PokemonDexSave *pokedex, u16 species, u32 sex, BOOL rare, u32 form) {
++    u16 extFormCount = bb2_dex_get_ext_form_count(species);
++    if (extFormCount != 0) {
++        if (!bb2_dex_ext_has_seen_form(species, form, rare != 0)) {
++            return;
++        }
++        bb2_dex_ext_mark_form_seen(species, extFormCount, form, rare != 0);
++        bb2_dex_ext_set_displayed_form_flags(species, form, rare != 0);
++    }
++    if (bb2_dex_is_ext_species(species)) {
++        bb2_dex_ext_set_displayed_sex_shiny(species, sex, rare ? 1u : 0u);
++    } else {
++        addToDex(pokedex, species, sex, rare, form);
++    }
++}
++
+ // The detail screen's forms page, pokedex_detail_form.c, zukan_detail_form.c by the ROM's own string: the Pokémon's
+ // sprite on the top screen in each sex, color and form that the Pokédex has seen, one at a time or two side by side to
+ // compare them, with its icon, the names of the forms shown and a slider to pick the second one on the touch screen.
+@@ -1138,6 +1158,7 @@ static void PokedexDetailForm_Command(PokedexDetailProcSystem *sys, int *seq, vo
+         case POKEDEX_DETAIL_COMMAND_RETURN:
+             work->exit = FORM_EXIT_SCREEN;
+             break;
++        case POKEDEX_DETAIL_COMMAND_CHECK:
+         case POKEDEX_DETAIL_COMMAND_INFO:
+         case POKEDEX_DETAIL_COMMAND_MAP:
+         case POKEDEX_DETAIL_COMMAND_VOICE:
+@@ -1151,11 +1172,6 @@ static void PokedexDetailForm_Command(PokedexDetailProcSystem *sys, int *seq, vo
+         case POKEDEX_DETAIL_COMMAND_FORM_CUR_U:
+             PokedexDetailTouchbar_Unlock(touchbar);
+             break;
+-        case POKEDEX_DETAIL_COMMAND_CHECK:
+-            GameData_SetKeyItemRegistration(PokedexDetailCommon_GetGameData(common), SHORTCUT_POKEDEX_FORM,
+-                                            PokedexDetailTouchbar_GetCheck(touchbar));
+-            PokedexDetailTouchbar_Unlock(touchbar);
+-            break;
+         case POKEDEX_DETAIL_COMMAND_FORM_CUR_R:
+             PokedexDetailTouchbar_Unlock(touchbar);
+             break;
+@@ -1233,15 +1249,27 @@ static void PokedexDetailForm_GetEntryText(PokedexDetailFormParam *param, Pokede
+         break;
+     case ENTRY_NAME_FORM: {
+         u16 form = work->entries[index].value;
+-        u16 i;
+-
+-        for (i = 0; i != form; i++) {
+-            species = work->formNameTable[species];
+-            if (species == 0) {
+-                break;
++        u32 megaMsg = bb2_mega_dex_form_msg_id(species, form, 0u);
++        s32 slot = bb2_dex_form_slot(species, form);
++        u32 msgId;
++        if (megaMsg != 0u) {
++            msgId = megaMsg;
++        } else if (slot >= 0) {
++            msgId = (u32)(1109 + slot);
++        } else if (bb2_dex_is_ext_species(species)) {
++            msgId = (u32)species + 23u;
++        } else {
++            u16 i;
++            u16 cur = species;
++            for (i = 0; i != form; i++) {
++                cur = work->formNameTable[cur];
++                if (cur == 0) {
++                    break;
++                }
+             }
++            msgId = cur;
+         }
+-        nameString = GFL_MessageDataLoadStringBufferNew(work->formMessageData, species);
++        nameString = GFL_MessageDataLoadStringBufferNew(work->formMessageData, msgId);
+         nameNew = TRUE;
+         break;
+     }
+@@ -1732,8 +1760,11 @@ static void PokedexDetailForm_GatherEntries(PokedexDetailFormParam *param, Poked
+ 
+     sexRatio = PML_PersonalGetParam(personal, PERSONAL_SEX_RATIO);
+     PML_PersonalFree(personal);
+-    formCount = getNumberOfForms(species);
+-    PokemonDex_GetShownSexRareForm(pokedex, species, &shownSex, &shownRare, &shownForm, param->heapId);
++    formCount = bb2_dex_get_ext_form_count(species);
++    if (formCount == 0) {
++        formCount = getNumberOfForms(species);
++    }
++    bb2_dex_get_display_info(pokedex, species, &shownSex, &shownRare, &shownForm, param->heapId);
+     shownEntry = 0;
+     {
+         BOOL hasSex[3] = { FALSE, FALSE, FALSE };
+@@ -2880,7 +2911,7 @@ static void PokedexDetailForm_UpdateSelect(PokedexDetailFormParam *param, Pokede
+                     u8 sex = work->entries[work->cur].sex;
+                     BOOL rare = work->entries[work->cur].rare ? TRUE : FALSE;
+ 
+-                    addToDex(pokedex, species, sex, rare, work->entries[work->cur].form);
++                    bb2_dex_select_displayed_variant(pokedex, species, sex, rare, work->entries[work->cur].form);
+                 }
+                 if (work->count >= 3) {
+                     work->sliderSnap = TRUE;
+@@ -3093,7 +3124,7 @@ static void PokedexDetailForm_UpdateSlide(PokedexDetailFormParam *param, Pokedex
+             if (work->entries[work->cur].rare) {
+                 rare = TRUE;
+             }
+-            addToDex(pokedex, species, sex, rare, work->entries[work->cur].form);
++            bb2_dex_select_displayed_variant(pokedex, species, sex, rare, work->entries[work->cur].form);
+         }
+         if (work->sprites[SPRITE_CUR_FRONT].multiCellSprite != NULL) {
+             VecFx32 pos;
+diff --git a/src/app/pokedex/pokedex_detail_graphic.c b/src/app/pokedex/pokedex_detail_graphic.c
+index 40fd37a..28eb2c4 100644
+--- a/src/app/pokedex/pokedex_detail_graphic.c
++++ b/src/app/pokedex/pokedex_detail_graphic.c
+@@ -135,7 +135,7 @@ static const Light sLights[] = {
+ };
+ 
+ static const BGSystemLCDConfig sLCDConfig = { GX_DISPMODE_GRAPHICS, GX_BGMODE_0, GX_BGMODE_0, GX_BG0_AS_2D };
+-static const CellActorSystemSetup sCellActorSetup = { 0, 0, 0, 512, 4, 124, 4, 124, 0, 32, 32, 32, 32, 16, 16 };
++static const CellActorSystemSetup sCellActorSetup = { 0, 0, 0, 512, 4, 124, 4, 124, 0, 64, 64, 48, 48, 32, 32 };
+ 
+ // The 3D system calls this once it is set up
+ static void PokedexDetailGraphic_G3DInit(void) {
+diff --git a/src/app/pokedex/pokedex_detail_headbar.c b/src/app/pokedex/pokedex_detail_headbar.c
+index 7050dfa..be7c6d0 100644
+--- a/src/app/pokedex/pokedex_detail_headbar.c
++++ b/src/app/pokedex/pokedex_detail_headbar.c
+@@ -123,6 +123,33 @@ void PokedexDetailHeadbar_SetTitle(PokedexDetailHeadbar *headbar, int title) {
+     PokedexDetailHeadbar_PrintTitle(headbar);
+ }
+ 
++void PokedexDetailHeadbar_SetMovesTitle(PokedexDetailHeadbar *headbar, const StringBuf *speciesName) {
++    if (!headbar) return;
++    ArcTool *arc = GFL_ArcSystemCreateFileHandle(ARCID_POKEDEX_GRA, headbar->heapId);
++    GFL_G2DIOLoadArcNCLR(arc, 4, PALTYPE_SUB_BG, 0, 13 * 32, 32, headbar->heapId);
++    GFL_ArcToolFree(arc);
++    GFLBitmap *bitmap = GFL_G2DIOLoadBitmap(ARCID_POKEDEX_GRA, 14, FALSE, headbar->heapId);
++    GFL_BitmapCopy(bitmap, headbar->bitmap);
++    GFL_BitmapFree(bitmap);
++    StringBuf *titleBuf = GFL_StringBufCreate(16, headbar->heapId);
++    if (titleBuf) {
++        static const u16 kMoves[] = { 'M', 'O', 'V', 'E', 'S', 0xFFFF };
++        GFL_StringBufLoadString(titleBuf, kMoves);
++        GFL_TextRendererDrawToBitmapEx(headbar->bitmap, 24, 5, titleBuf, headbar->font, PRINT_COLOR(15, 14, 0));
++        GFL_StringBufFree(titleBuf);
++    }
++    if (speciesName) {
++        u32 w = GFL_FontGetBlockWidth(speciesName, headbar->font, 0);
++        s16 x = (s16)(212 - (s32)w);
++        if (x < 132) x = 132;
++        GFL_TextRendererDrawToBitmapEx(headbar->bitmap, x, 5, speciesName, headbar->font, PRINT_COLOR(15, 14, 0));
++    }
++    GFL_BGSystemLoadChar(HEADBAR_BG, GFL_BitmapGetPixelData(headbar->bitmap), headbar->charSize,
++                         headbar->charPosition);
++    GFL_BGSystemQueueScriptLoad(HEADBAR_BG);
++    headbar->transferPending = FALSE;
++}
++
+ int PokedexDetailHeadbar_GetState(PokedexDetailHeadbar *headbar) {
+     return headbar->state;
+ }
+diff --git a/src/app/pokedex/pokedex_detail_info.c b/src/app/pokedex/pokedex_detail_info.c
+index 5e626b3..757ca0f 100644
+--- a/src/app/pokedex/pokedex_detail_info.c
++++ b/src/app/pokedex/pokedex_detail_info.c
+@@ -1,4 +1,5 @@
+ #include "types.h"
++#include "bb2_pokedex_strategy.h"
+ #include "app/pokedex/pokedex_detail.h"
+ #include "app/pokedex/pokedex_info.h"
+ #include "app/ui/ui_scene.h"
+@@ -184,6 +185,7 @@ static BOOL PokedexDetailInfo_Exit(PokedexDetailProcSystem *sys, int *seq, void
+     PokedexDetailInfoParam *param = param_;
+     PokedexDetailInfoWork *work = data;
+ 
++    bb2_dex_info_end(work->blendSub);
+     PokedexDetailInfo_StopGlow(param, work, common);
+     PokedexDetailInfo_FreeGlow(param, work, common);
+     PokedexInfo_Free(work->infoSub);
+@@ -239,12 +241,14 @@ static BOOL PokedexDetailInfo_Main(PokedexDetailProcSystem *sys, int *seq, void
+             }
+         }
+ 
++        int activeTab = bb2_dex_is_moves_tab() ? (POKEDEX_DETAIL_PAGE_MOVES - 1) : (POKEDEX_DETAIL_PAGE_INFO - 1);
++        bb2_dex_register_touchbar(touchbar);
+         if (PokedexDetailTouchbar_GetState(touchbar) != POKEDEX_DETAIL_TOUCHBAR_SHOWN) {
+-            PokedexDetailTouchbar_SetType(touchbar, POKEDEX_DETAIL_TOUCHBAR_GENERAL, POKEDEX_DETAIL_PAGE_INFO - 1,
++            PokedexDetailTouchbar_SetType(touchbar, POKEDEX_DETAIL_TOUCHBAR_GENERAL, activeTab,
+                                           PokedexDetailCommon_GetCount(common) > 1 ? TRUE : FALSE);
+             PokedexDetailTouchbar_Appear(touchbar, 0);
+         } else {
+-            PokedexDetailTouchbar_SetPage(touchbar, POKEDEX_DETAIL_PAGE_INFO - 1);
++            PokedexDetailTouchbar_SetPage(touchbar, activeTab);
+         }
+         PokedexDetailTouchbar_SetActive(touchbar, FALSE);
+         PokedexDetailTouchbar_SetCheck(
+@@ -280,6 +284,14 @@ static BOOL PokedexDetailInfo_Main(PokedexDetailProcSystem *sys, int *seq, void
+         PokedexDetailInfo_ResetButtons(param, work, common, languages);
+         PokedexDetailInfo_InitGlow(param, work, common);
+         PokedexDetailInfo_StartGlow(param, work, common);
++        {
++            CellActor *langActors[LANGUAGE_BUTTON_COUNT];
++            for (u32 bi = 0; bi < LANGUAGE_BUTTON_COUNT; bi++) {
++                langActors[bi] = work->buttons[bi].actor;
++            }
++            bb2_dex_info_init(param->heapId, work->infoMain, work->infoSub, work->blendSub,
++                              work->font, common, langActors, LANGUAGE_BUTTON_COUNT);
++        }
+         break;
+     }
+     case INFO_SEQUENCE_FADE_IN:
+@@ -299,6 +311,7 @@ static BOOL PokedexDetailInfo_Main(PokedexDetailProcSystem *sys, int *seq, void
+     case INFO_SEQUENCE_MAIN:
+         if (work->exit != INFO_EXIT_NONE) {
+             *seq = INFO_SEQUENCE_WAIT_FADE_OUT;
++            bb2_dex_info_start_out(work->blendMain, work->exit == INFO_EXIT_SCREEN);
+             PokedexDetailBlend_StartOut(work->blendMain);
+             PokedexDetailBlend_StartOut(work->blendSub);
+             PokedexDetailHeadbar_Disappear(headbar);
+@@ -306,7 +319,21 @@ static BOOL PokedexDetailInfo_Main(PokedexDetailProcSystem *sys, int *seq, void
+                 PokedexDetailTouchbar_Disappear(touchbar, 0);
+             }
+         } else if (!PokedexDetailTouchbar_IsArrowTriggered(touchbar) && work->inputEnabled) {
+-            if (!PokedexDetailInfo_CheckTouch(param, work, common)) {
++            if (bb2_dex_is_active()) {
++                if (!bb2_dex_info_touch(work->infoMain, common)) {
++                    CellActor *langActors[LANGUAGE_BUTTON_COUNT];
++                    struct {
++                        PokedexDetailInfoParam *p;
++                        PokedexDetailInfoWork *w;
++                        PokedexDetailCommon *c;
++                    } ctx = { param, work, common };
++                    for (u32 bi = 0; bi < LANGUAGE_BUTTON_COUNT; bi++) {
++                        langActors[bi] = work->buttons[bi].actor;
++                    }
++                    bb2_dex_info_keys(work->infoMain, common, langActors, LANGUAGE_BUTTON_COUNT,
++                                      NULL, &ctx);
++                }
++            } else if (!PokedexDetailInfo_CheckTouch(param, work, common)) {
+                 PokedexDetailInfo_CheckKeys(param, work, common);
+             }
+         }
+@@ -331,11 +358,12 @@ static BOOL PokedexDetailInfo_Main(PokedexDetailProcSystem *sys, int *seq, void
+         PokedexDetailInfo_UpdateButton(param, work, common);
+         PokedexInfo_Update(work->infoMain);
+         PokedexInfo_Update(work->infoSub);
+-        if (work->pushed == LANGUAGE_NONE) {
++        if (work->pushed == LANGUAGE_NONE && !bb2_dex_is_active()) {
+             PokedexDetailInfo_UpdateGlow(param, work, common);
+         }
+     }
+     PokedexDetailBlend_Update(work->blendMain, work->blendSub);
++    bb2_dex_info_sync_icons(work->blendMain);
+     return FALSE;
+ }
+ 
+@@ -402,6 +430,7 @@ static void PokedexDetailInfo_Command(PokedexDetailProcSystem *sys, int *seq, vo
+         case POKEDEX_DETAIL_COMMAND_RETURN:
+             work->exit = INFO_EXIT_SCREEN;
+             break;
++        case POKEDEX_DETAIL_COMMAND_CHECK:
+         case POKEDEX_DETAIL_COMMAND_MAP:
+         case POKEDEX_DETAIL_COMMAND_VOICE:
+         case POKEDEX_DETAIL_COMMAND_FORM:
+@@ -413,11 +442,6 @@ static void PokedexDetailInfo_Command(PokedexDetailProcSystem *sys, int *seq, vo
+         case POKEDEX_DETAIL_COMMAND_CUR_U:
+             PokedexDetailTouchbar_Unlock(touchbar);
+             break;
+-        case POKEDEX_DETAIL_COMMAND_CHECK:
+-            GameData_SetKeyItemRegistration(PokedexDetailCommon_GetGameData(common), SHORTCUT_POKEDEX_INFO,
+-                                            PokedexDetailTouchbar_GetCheck(touchbar));
+-            PokedexDetailTouchbar_Unlock(touchbar);
+-            break;
+         default:
+             if (unlock) {
+                 PokedexDetailTouchbar_Unlock(touchbar);
+@@ -551,6 +575,13 @@ static void PokedexDetailInfo_ChangePokemon(PokedexDetailInfoParam *param, Poked
+         PokedexInfo_SetPokemonInLanguage(work->infoSub, species, form, sex, rare, personality, caught, work->language);
+     }
+     PokedexDetailInfo_ResetButtons(param, work, common, languages);
++    {
++        CellActor *langActors[LANGUAGE_BUTTON_COUNT];
++        for (u32 bi = 0; bi < LANGUAGE_BUTTON_COUNT; bi++) {
++            langActors[bi] = work->buttons[bi].actor;
++        }
++        bb2_dex_info_on_mon_change(work->infoMain, common, langActors, LANGUAGE_BUTTON_COUNT);
++    }
+ }
+ 
+ static void PokedexDetailInfo_SetLanguage(PokedexDetailInfoParam *param, PokedexDetailInfoWork *work,
+@@ -677,7 +708,7 @@ static void PokedexDetailInfo_GetPokemon(PokedexDetailInfoParam *param, PokedexD
+     BOOL seenLanguages[LANGUAGE_BUTTON_COUNT];
+     u8 i;
+ 
+-    PokemonDex_GetShownSexRareForm(pokedex, shown, &shownSex, &shownRare, &shownForm, param->heapId);
++    bb2_dex_get_display_info(pokedex, shown, &shownSex, &shownRare, &shownForm, param->heapId);
+     if (shown == SPECIES_SPINDA) {
+         shownPersonality = PokemonDex_GetSpindaPersonality(pokedex, shownPersonality);
+     }
+diff --git a/src/app/pokedex/pokedex_detail_map.c b/src/app/pokedex/pokedex_detail_map.c
+index 734171a..d5cae0c 100644
+--- a/src/app/pokedex/pokedex_detail_map.c
++++ b/src/app/pokedex/pokedex_detail_map.c
+@@ -1,4 +1,6 @@
+ #include "types.h"
++#include "bb2_ui.h"
++#include "bb2_pokedex_strategy.h"
+ #include "app/pokedex/pokedex_common.h"
+ #include "app/pokedex/pokedex_detail.h"
+ #include "app/town_map/town_map.h"
+@@ -822,9 +824,7 @@ static void PokedexDetailMap_Command(PokedexDetailProcSystem *sys, int *seq, voi
+             }
+             break;
+         case POKEDEX_DETAIL_COMMAND_CHECK:
+-            GameData_SetKeyItemRegistration(PokedexDetailCommon_GetGameData(common), SHORTCUT_POKEDEX_MAP,
+-                                            PokedexDetailTouchbar_GetCheck(touchbar));
+-            PokedexDetailTouchbar_Unlock(touchbar);
++            work->exit = MAP_EXIT_PAGE;
+             break;
+         case POKEDEX_DETAIL_COMMAND_MAP_RETURN:
+             PokedexDetailMap_SetState(param, work, common, MAP_STATE_CLOSE_START);
+@@ -1999,8 +1999,10 @@ static void PokedexDetailMap_LoadPokemon(PokedexDetailMapParam *param, PokedexDe
+     u32 rare;
+     u32 form;
+ 
++    bb2_dex_get_display_info(GameData_GetPokedex(PokedexDetailCommon_GetGameData(common)), species, &sex, &rare,
++                             &form, param->heapId);
+     PokedexDetailMap_FreeHabitat(work->habitat);
+-    work->habitat = PokedexDetailMap_LoadHabitat(species, param->heapId, work->habitatArc);
++    work->habitat = PokedexDetailMap_LoadHabitat((u16)bb2_dex_habitat_file_id(species, (u16)form), param->heapId, work->habitatArc);
+     work->bySeason = work->habitat->allYear == FALSE ? TRUE : FALSE;
+     if (!work->bySeason) {
+         work->found = work->habitat->seasons[0].none == FALSE ? TRUE : FALSE;
+@@ -2019,8 +2021,8 @@ static void PokedexDetailMap_LoadPokemon(PokedexDetailMapParam *param, PokedexDe
+         }
+         work->icons[work->icon] = NULL;
+     }
+-    PokemonDex_GetShownSexRareForm(GameData_GetPokedex(PokedexDetailCommon_GetGameData(common)), species, &sex, &rare,
+-                                   &form, param->heapId);
++    bb2_dex_get_display_info(GameData_GetPokedex(PokedexDetailCommon_GetGameData(common)), species, &sex, &rare,
++                             &form, param->heapId);
+     work->icons[work->icon] =
+         PokedexDetailMap_CreateIcon(&work->iconChars[work->icon], work->iconPalette, work->iconCellAnims, work->unit,
+                                     param->heapId, species, form, sex, FALSE, 56, 176);
+diff --git a/src/app/pokedex/pokedex_detail_touch_bar.c b/src/app/pokedex/pokedex_detail_touch_bar.c
+index 357a855..609556b 100644
+--- a/src/app/pokedex/pokedex_detail_touch_bar.c
++++ b/src/app/pokedex/pokedex_detail_touch_bar.c
+@@ -1,5 +1,6 @@
+ // The ROM names this file zukan_detail_touchbar.c.
+ #include "types.h"
++#include "bb2_pokedex_strategy.h"
+ #include "app/pokedex/pokedex_detail.h"
+ #include "constants/arc.h"
+ #include "constants/sound.h"
+@@ -58,6 +59,7 @@ enum {
+     ICON_MAP,
+     ICON_VOICE,
+     ICON_FORM,
++    ICON_MOVES,
+ };
+ 
+ typedef struct {
+@@ -124,6 +126,7 @@ static void PokedexDetailTouchbar_UpdateGlow(PokedexDetailTouchbar *touchbar);
+ static u8 PokedexDetailTouchbar_GetPageItem(int page);
+ static u8 PokedexDetailTouchbar_GetCommandItem(int command);
+ static u8 PokedexDetailTouchbar_GetCommandPage(int command);
++static void PokedexDetailTouchbar_RecenterTabs(PokedexDetailTouchbar *touchbar);
+ static void PokedexDetailTouchbar_CreateMap(PokedexDetailTouchbar *touchbar);
+ static void PokedexDetailTouchbar_FreeMap(PokedexDetailTouchbar *touchbar);
+ static void PokedexDetailTouchbar_CreateForm(PokedexDetailTouchbar *touchbar);
+@@ -134,15 +137,16 @@ static void PokedexDetailTouchbar_UpdateForm(PokedexDetailTouchbar *touchbar);
+ static const u8 sPokedexDetailTouchbarWaits[2] = { 0, 0 };
+ static const u32 sPokedexDetailTouchbarSpeeds[2] = { 3, 3 };
+ 
+-// Where the general icons go when the bar is in the other mode, and when the forms' tab is hidden
++// Where the general icons go when the forms' tab is hidden (4 tabs: INFO 64, AREA 96, MOVES 128, CRY 160)
+ static const CellActorPosition sPokedexDetailTouchbarNoFormPositions[ITEM_MAX] = {
+-    { 232, 168 }, { 208, 168 }, { 184, 172 }, { 168, 168 }, { 136, 168 },
+-    { 96, 168 },  { 56, 168 },  { 24, 168 },  { 0, 168 },
++    { 232, 168 }, { 208, 168 }, { 128, 168 }, { 160, 168 }, { 160, 168 },
++    { 96, 168 },  { 64, 168 },  { 24, 168 },  { 0, 168 },
+ };
+ 
++// Where the general icons go in Habitat mode (AREA hidden; 4 tabs: INFO 64, MOVES 96, CRY 128, FORMS 160)
+ static const CellActorPosition sPokedexDetailTouchbarModePositions[ITEM_MAX] = {
+-    { 232, 168 }, { 208, 168 }, { 184, 172 }, { 136, 168 }, { 96, 168 },
+-    { 96, 168 },  { 56, 168 },  { 24, 168 },  { 0, 168 },
++    { 232, 168 }, { 208, 168 }, { 96, 168 },  { 160, 168 }, { 128, 168 },
++    { 96, 168 },  { 64, 168 },  { 24, 168 },  { 0, 168 },
+ };
+ 
+ static const PokedexDetailTouchbarIcon sPokedexDetailTouchbarMapIcons[] = {
+@@ -194,13 +198,13 @@ static const PokedexDetailTouchbarIcon sPokedexDetailTouchbarGeneralIcons[] = {
+       24,
+       POKEDEX_DETAIL_COMMAND_CLOSE,
+       POKEDEX_DETAIL_COMMAND_CLOSE_TOUCH },
+-    { POKEDEX_DETAIL_TOUCH_BAR_ICON_CHECK,
+-      { 184, 172 },
+-      24,
++    { ICON_MOVES,
++      { 112, 168 },
++      32,
+       POKEDEX_DETAIL_COMMAND_CHECK,
+       POKEDEX_DETAIL_COMMAND_CHECK_TOUCH },
+-    { ICON_FORM, { 144, 168 }, 32, POKEDEX_DETAIL_COMMAND_FORM, POKEDEX_DETAIL_COMMAND_FORM_TOUCH },
+-    { ICON_VOICE, { 112, 168 }, 32, POKEDEX_DETAIL_COMMAND_VOICE, POKEDEX_DETAIL_COMMAND_VOICE_TOUCH },
++    { ICON_FORM, { 176, 168 }, 32, POKEDEX_DETAIL_COMMAND_FORM, POKEDEX_DETAIL_COMMAND_FORM_TOUCH },
++    { ICON_VOICE, { 144, 168 }, 32, POKEDEX_DETAIL_COMMAND_VOICE, POKEDEX_DETAIL_COMMAND_VOICE_TOUCH },
+     { ICON_MAP, { 80, 168 }, 32, POKEDEX_DETAIL_COMMAND_MAP, POKEDEX_DETAIL_COMMAND_MAP_TOUCH },
+     { ICON_INFO, { 48, 168 }, 32, POKEDEX_DETAIL_COMMAND_INFO, POKEDEX_DETAIL_COMMAND_INFO_TOUCH },
+     { POKEDEX_DETAIL_TOUCH_BAR_ICON_CUR_D,
+@@ -393,11 +397,12 @@ void PokedexDetailTouchbar_SetPage(PokedexDetailTouchbar *touchbar, int page) {
+         BOOL restore = FALSE;
+         int selectedPage;
+ 
++        PokedexDetailTouchbar_RecenterTabs(touchbar);
+         touchbar->page = page;
+         if (page == touchbar->selectedPage) {
+             selectedPage = touchbar->selectedPage;
+             restore = TRUE;
+-            touchbar->selectedPage = POKEDEX_DETAIL_PAGE_FORM;
++            touchbar->selectedPage = POKEDEX_DETAIL_PAGE_MOVES;
+         }
+         PokedexDetailTouchbar_StopGlow(touchbar);
+         PokedexDetailTouchbar_StartGlow(touchbar);
+@@ -407,6 +412,21 @@ void PokedexDetailTouchbar_SetPage(PokedexDetailTouchbar *touchbar, int page) {
+     }
+ }
+ 
++void PokedexDetailTouchbar_SetModalLock(PokedexDetailTouchbar *touchbar, BOOL lock) {
++    if (!touchbar || !touchbar->touchBar || touchbar->type != POKEDEX_DETAIL_TOUCHBAR_GENERAL) return;
++    if (lock) {
++        PokedexDetailTouchBar_SetActive(touchbar->touchBar, touchbar->items[GENERAL_RETURN].icon->icon, FALSE);
++        PokedexDetailTouchBar_SetActive(touchbar->touchBar, touchbar->items[GENERAL_CUR_D].icon->icon, FALSE);
++        PokedexDetailTouchBar_SetActive(touchbar->touchBar, touchbar->items[GENERAL_CUR_U].icon->icon, FALSE);
++    } else {
++        PokedexDetailTouchBar_SetActive(touchbar->touchBar, touchbar->items[GENERAL_RETURN].icon->icon, TRUE);
++        if (touchbar->showArrows) {
++            PokedexDetailTouchBar_SetActive(touchbar->touchBar, touchbar->items[GENERAL_CUR_D].icon->icon, TRUE);
++            PokedexDetailTouchBar_SetActive(touchbar->touchBar, touchbar->items[GENERAL_CUR_U].icon->icon, TRUE);
++        }
++    }
++}
++
+ void PokedexDetailTouchbar_SetFormArrowsVisible(PokedexDetailTouchbar *touchbar, BOOL visible) {
+     if (touchbar->type == POKEDEX_DETAIL_TOUCHBAR_FORM) {
+         PokedexDetailTouchBar_SetVisible(touchbar->touchBar, touchbar->items[FORM_CUR_R].icon->icon, visible);
+@@ -415,9 +435,9 @@ void PokedexDetailTouchbar_SetFormArrowsVisible(PokedexDetailTouchbar *touchbar,
+ }
+ 
+ void PokedexDetailTouchbar_SetCheck(PokedexDetailTouchbar *touchbar, BOOL check) {
+-    if (touchbar->type == POKEDEX_DETAIL_TOUCHBAR_GENERAL) {
+-        PokedexDetailTouchBar_SetFlip(touchbar->touchBar, touchbar->items[GENERAL_CHECK].icon->icon, check);
+-    }
++    /* GENERAL_CHECK is repurposed as the unified 5th tab (MOVES) */
++    (void)touchbar;
++    (void)check;
+ }
+ 
+ BOOL PokedexDetailTouchbar_GetCheck(PokedexDetailTouchbar *touchbar) {
+@@ -529,6 +549,17 @@ static void PokedexDetailTouchbar_CreateGeneral(PokedexDetailTouchbar *touchbar)
+         CellActorSystem_LoadChars(arc, 13, FALSE, CELL_ACTOR_VRAM_MAIN, touchbar->heapId);
+     touchbar->res[POKEDEX_DETAIL_TOUCHBAR_GENERAL].cellAnims =
+         CellActorSystem_LoadCellAnims(arc, 28, 45, touchbar->heapId);
++    u16 movesNormalAnim = 0;
++    u16 movesPushedAnim = 4;
++    if (GFL_ArcToolGetDataLength(arc, 45) >= 0x1Au) {
++        u8 nanrHdr[0x1A];
++        GFL_ArcToolReadRange(arc, 45, 0, sizeof(nanrHdr), nanrHdr);
++        u16 numAnims = (u16)(nanrHdr[0x18] | ((u16)nanrHdr[0x19] << 8));
++        if (nanrHdr[0] == 'R' && nanrHdr[1] == 'N' && nanrHdr[2] == 'A' && nanrHdr[3] == 'N' && numAnims > 32u) {
++            movesNormalAnim = 31;
++            movesPushedAnim = 32;
++        }
++    }
+     GFL_ArcToolFree(arc);
+ 
+     touchbar->itemCount = NELEMS(sPokedexDetailTouchbarGeneralIcons);
+@@ -541,6 +572,15 @@ static void PokedexDetailTouchbar_CreateGeneral(PokedexDetailTouchbar *touchbar)
+         icons[i].width = touchbar->items[i].icon->width;
+     }
+ 
++    icons[GENERAL_CHECK].chars = touchbar->res[POKEDEX_DETAIL_TOUCHBAR_GENERAL].chars;
++    icons[GENERAL_CHECK].palette = touchbar->res[POKEDEX_DETAIL_TOUCHBAR_GENERAL].palette;
++    icons[GENERAL_CHECK].cellAnims = touchbar->res[POKEDEX_DETAIL_TOUCHBAR_GENERAL].cellAnims;
++    icons[GENERAL_CHECK].activeAnim = movesNormalAnim;
++    icons[GENERAL_CHECK].inactiveAnim = movesNormalAnim;
++    icons[GENERAL_CHECK].pushedAnim = movesPushedAnim;
++    icons[GENERAL_CHECK].key = 0;
++    icons[GENERAL_CHECK].se = SEQ_SE_SELECT3;
++
+     icons[GENERAL_FORM].chars = touchbar->res[POKEDEX_DETAIL_TOUCHBAR_GENERAL].chars;
+     icons[GENERAL_FORM].palette = touchbar->res[POKEDEX_DETAIL_TOUCHBAR_GENERAL].palette;
+     icons[GENERAL_FORM].cellAnims = touchbar->res[POKEDEX_DETAIL_TOUCHBAR_GENERAL].cellAnims;
+@@ -600,8 +640,8 @@ static void PokedexDetailTouchbar_CreateGeneral(PokedexDetailTouchbar *touchbar)
+                                               &sPokedexDetailTouchbarModePositions[i]);
+         }
+         PokedexDetailTouchBar_SetVisible(touchbar->touchBar, touchbar->items[GENERAL_MAP].icon->icon, FALSE);
+-        PokedexDetailTouchBar_SetVisible(touchbar->touchBar, touchbar->items[GENERAL_CHECK].icon->icon, FALSE);
+     }
++    PokedexDetailTouchbar_RecenterTabs(touchbar);
+ 
+     i = PokedexDetailTouchbar_GetPageItem(touchbar->page);
+     if (i != ITEM_NONE) {
+@@ -627,60 +667,80 @@ static void PokedexDetailTouchbar_FreeGeneral(PokedexDetailTouchbar *touchbar) {
+     touchbar->touchBar = NULL;
+ }
+ 
+-// The left and right keys move between the pages' tabs, skipping hidden ones, and the up and down keys repeat the
+-// arrows
++static void PokedexDetailTouchbar_RecenterTabs(PokedexDetailTouchbar *touchbar) {
++    static const u8 kOrderItems[5] = {
++        GENERAL_INFO, GENERAL_MAP, GENERAL_CHECK, GENERAL_VOICE, GENERAL_FORM
++    };
++    u8 vis[5];
++    u32 visCnt = 0;
++    u32 i;
++
++    if (!touchbar || !touchbar->touchBar || touchbar->type != POKEDEX_DETAIL_TOUCHBAR_GENERAL) return;
++    for (i = 0; i < 5; i++) {
++        u8 idx = kOrderItems[i];
++        if (PokedexDetailTouchBar_GetVisible(touchbar->touchBar, touchbar->items[idx].icon->icon)) {
++            vis[visCnt++] = idx;
++        }
++    }
++    if (visCnt == 0 || visCnt > 5) return;
++    u32 startX = 128u - visCnt * 16u;
++    for (i = 0; i < visCnt; i++) {
++        CellActorPosition pos;
++        pos.x = (s16)(startX + i * 32u);
++        pos.y = 168;
++        PokedexDetailTouchBar_SetPosition(touchbar->touchBar, touchbar->items[vis[i]].icon->icon, &pos);
++    }
++}
++
++// The left and right (and L/R on INFO/MOVES) keys move between the 5 visible tabs, skipping hidden ones
+ static void PokedexDetailTouchbar_UpdateGeneral(PokedexDetailTouchbar *touchbar) {
++    static const u8 kOrderPages[5] = {
++        POKEDEX_DETAIL_PAGE_INFO - 1,
++        POKEDEX_DETAIL_PAGE_MAP - 1,
++        POKEDEX_DETAIL_PAGE_MOVES - 1,
++        POKEDEX_DETAIL_PAGE_VOICE - 1,
++        POKEDEX_DETAIL_PAGE_FORM - 1,
++    };
++    static const u8 kOrderItems[5] = {
++        GENERAL_INFO, GENERAL_MAP, GENERAL_CHECK, GENERAL_VOICE, GENERAL_FORM
++    };
+     u8 item = ITEM_NONE;
+-    u32 pressed = GCTX_HIDGetPressedKeys();
+-    u32 typed = GCTX_HIDGetTypedKeys();
++    u32 pressed;
++    u32 typed;
+     int trigger;
+     int touch;
++    BOOL goLeft;
++    BOOL goRight;
+ 
+-    if (typed & PAD_KEY_LEFT) {
+-        switch (touchbar->page) {
+-        case POKEDEX_DETAIL_PAGE_INFO - 1:
+-            if (PokedexDetailTouchBar_GetVisible(touchbar->touchBar, touchbar->items[GENERAL_FORM].icon->icon)) {
+-                item = GENERAL_FORM;
+-            } else {
+-                item = GENERAL_VOICE;
+-            }
+-            break;
+-        case POKEDEX_DETAIL_PAGE_MAP - 1:
+-            item = GENERAL_INFO;
+-            break;
+-        case POKEDEX_DETAIL_PAGE_VOICE - 1:
+-            if (PokedexDetailTouchBar_GetVisible(touchbar->touchBar, touchbar->items[GENERAL_MAP].icon->icon)) {
+-                item = GENERAL_MAP;
+-            } else {
+-                item = GENERAL_INFO;
++    if (bb2_dex_is_nav_locked()) {
++        return;
++    }
++
++    pressed = GCTX_HIDGetPressedKeys();
++    typed = GCTX_HIDGetTypedKeys();
++    goLeft = (typed & PAD_KEY_LEFT) != 0;
++    goRight = (typed & PAD_KEY_RIGHT) != 0;
++    if (touchbar->page == POKEDEX_DETAIL_PAGE_INFO - 1 || touchbar->page == POKEDEX_DETAIL_PAGE_MOVES - 1) {
++        if (pressed & PAD_BUTTON_L) goLeft = TRUE;
++        if (pressed & PAD_BUTTON_R) goRight = TRUE;
++    }
++
++    if (goLeft || goRight) {
++        u32 pos = 0;
++        u32 step;
++        for (u32 i = 0; i < 5; i++) {
++            if (kOrderPages[i] == touchbar->page) {
++                pos = i;
++                break;
+             }
+-            break;
+-        case POKEDEX_DETAIL_PAGE_FORM - 1:
+-            item = GENERAL_VOICE;
+-            break;
+         }
+-    } else if (typed & PAD_KEY_RIGHT) {
+-        switch (touchbar->page) {
+-        case POKEDEX_DETAIL_PAGE_INFO - 1:
+-            if (PokedexDetailTouchBar_GetVisible(touchbar->touchBar, touchbar->items[GENERAL_MAP].icon->icon)) {
+-                item = GENERAL_MAP;
+-            } else {
+-                item = GENERAL_VOICE;
+-            }
+-            break;
+-        case POKEDEX_DETAIL_PAGE_MAP - 1:
+-            item = GENERAL_VOICE;
+-            break;
+-        case POKEDEX_DETAIL_PAGE_VOICE - 1:
+-            if (PokedexDetailTouchBar_GetVisible(touchbar->touchBar, touchbar->items[GENERAL_FORM].icon->icon)) {
+-                item = GENERAL_FORM;
+-            } else {
+-                item = GENERAL_INFO;
++        for (step = 1; step <= 4; step++) {
++            u32 npos = goRight ? ((pos + step) % 5) : ((pos + 5 - step) % 5);
++            u8 cand = kOrderItems[npos];
++            if (PokedexDetailTouchBar_GetVisible(touchbar->touchBar, touchbar->items[cand].icon->icon)) {
++                item = cand;
++                break;
+             }
+-            break;
+-        case POKEDEX_DETAIL_PAGE_FORM - 1:
+-            item = GENERAL_INFO;
+-            break;
+         }
+     }
+     if (item != ITEM_NONE) {
+@@ -701,8 +761,8 @@ static void PokedexDetailTouchbar_UpdateGeneral(PokedexDetailTouchbar *touchbar)
+         u8 pageItem = PokedexDetailTouchbar_GetCommandItem(trigger);
+         u8 page = PokedexDetailTouchbar_GetCommandPage(trigger);
+ 
+-        if (pageItem != ITEM_NONE && page != POKEDEX_DETAIL_PAGE_FORM) {
+-            for (item = GENERAL_FORM; item <= GENERAL_INFO; item++) {
++        if (pageItem != ITEM_NONE && page != POKEDEX_DETAIL_PAGE_MOVES) {
++            for (item = GENERAL_CHECK; item <= GENERAL_INFO; item++) {
+                 PokedexDetailTouchBar_SetActive(touchbar->touchBar, touchbar->items[item].icon->icon,
+                                                 item == pageItem ? FALSE : TRUE);
+             }
+@@ -712,6 +772,7 @@ static void PokedexDetailTouchbar_UpdateGeneral(PokedexDetailTouchbar *touchbar)
+     }
+     if (touch != POKEDEX_DETAIL_COMMAND_NONE) {
+         switch (touch) {
++        case POKEDEX_DETAIL_COMMAND_CHECK_TOUCH:
+         case POKEDEX_DETAIL_COMMAND_INFO_TOUCH:
+         case POKEDEX_DETAIL_COMMAND_MAP_TOUCH:
+         case POKEDEX_DETAIL_COMMAND_VOICE_TOUCH:
+@@ -753,6 +814,9 @@ static void PokedexDetailTouchbar_StartGlow(PokedexDetailTouchbar *touchbar) {
+     case POKEDEX_DETAIL_PAGE_FORM - 1:
+         item = GENERAL_FORM;
+         break;
++    case POKEDEX_DETAIL_PAGE_MOVES - 1:
++        item = GENERAL_CHECK;
++        break;
+     }
+     if (item != ITEM_NONE) {
+         CellActor_SetPalette(PokedexDetailTouchBar_GetActor(touchbar->touchBar, touchbar->items[item].icon->icon), 2,
+@@ -776,11 +840,14 @@ static void PokedexDetailTouchbar_StopGlow(PokedexDetailTouchbar *touchbar) {
+     case POKEDEX_DETAIL_PAGE_FORM - 1:
+         item = GENERAL_FORM;
+         break;
++    case POKEDEX_DETAIL_PAGE_MOVES - 1:
++        item = GENERAL_CHECK;
++        break;
+     }
+     if (item != ITEM_NONE) {
+         CellActor_SetPalette(PokedexDetailTouchBar_GetActor(touchbar->touchBar, touchbar->items[item].icon->icon), 0,
+                              0);
+-        touchbar->selectedPage = POKEDEX_DETAIL_PAGE_FORM;
++        touchbar->selectedPage = POKEDEX_DETAIL_PAGE_MOVES;
+     }
+ }
+ 
+@@ -824,6 +891,8 @@ static u8 PokedexDetailTouchbar_GetPageItem(int page) {
+         return GENERAL_VOICE;
+     case POKEDEX_DETAIL_PAGE_FORM - 1:
+         return GENERAL_FORM;
++    case POKEDEX_DETAIL_PAGE_MOVES - 1:
++        return GENERAL_CHECK;
+     }
+     return ITEM_NONE;
+ }
+@@ -842,6 +911,9 @@ static u8 PokedexDetailTouchbar_GetCommandItem(int command) {
+     case POKEDEX_DETAIL_COMMAND_FORM:
+     case POKEDEX_DETAIL_COMMAND_FORM_TOUCH:
+         return GENERAL_FORM;
++    case POKEDEX_DETAIL_COMMAND_CHECK:
++    case POKEDEX_DETAIL_COMMAND_CHECK_TOUCH:
++        return GENERAL_CHECK;
+     }
+     return ITEM_NONE;
+ }
+@@ -860,8 +932,11 @@ static u8 PokedexDetailTouchbar_GetCommandPage(int command) {
+     case POKEDEX_DETAIL_COMMAND_FORM:
+     case POKEDEX_DETAIL_COMMAND_FORM_TOUCH:
+         return POKEDEX_DETAIL_PAGE_FORM - 1;
++    case POKEDEX_DETAIL_COMMAND_CHECK:
++    case POKEDEX_DETAIL_COMMAND_CHECK_TOUCH:
++        return POKEDEX_DETAIL_PAGE_MOVES - 1;
+     }
+-    return POKEDEX_DETAIL_PAGE_FORM;
++    return POKEDEX_DETAIL_PAGE_MOVES;
+ }
+ 
+ static void PokedexDetailTouchbar_CreateMap(PokedexDetailTouchbar *touchbar) {
+diff --git a/src/app/pokedex/pokedex_detail_voice.c b/src/app/pokedex/pokedex_detail_voice.c
+index ef8f287..122b26c 100644
+--- a/src/app/pokedex/pokedex_detail_voice.c
++++ b/src/app/pokedex/pokedex_detail_voice.c
+@@ -1,5 +1,6 @@
+ // The ROM names this file zukan_detail_voice.c.
+ #include "types.h"
++#include "bb2_pokedex_strategy.h"
+ #include "app/pokedex/pokedex_detail.h"
+ #include "constants/arc.h"
+ #include "constants/species.h"
+@@ -546,6 +547,7 @@ static void PokedexDetailVoice_Command(PokedexDetailProcSystem *sys, int *seq, v
+         case POKEDEX_DETAIL_COMMAND_RETURN:
+             work->exit = VOICE_EXIT_SCREEN;
+             break;
++        case POKEDEX_DETAIL_COMMAND_CHECK:
+         case POKEDEX_DETAIL_COMMAND_INFO:
+         case POKEDEX_DETAIL_COMMAND_MAP:
+         case POKEDEX_DETAIL_COMMAND_FORM:
+@@ -557,11 +559,6 @@ static void PokedexDetailVoice_Command(PokedexDetailProcSystem *sys, int *seq, v
+         case POKEDEX_DETAIL_COMMAND_CUR_U:
+             PokedexDetailTouchbar_Unlock(touchbar);
+             break;
+-        case POKEDEX_DETAIL_COMMAND_CHECK:
+-            GameData_SetKeyItemRegistration(PokedexDetailCommon_GetGameData(common), SHORTCUT_POKEDEX_VOICE,
+-                                            PokedexDetailTouchbar_GetCheck(touchbar));
+-            PokedexDetailTouchbar_Unlock(touchbar);
+-            break;
+         default:
+             if (unlock) {
+                 PokedexDetailTouchbar_Unlock(touchbar);
+@@ -693,7 +690,7 @@ static void PokedexDetailVoice_CreatePokemon(PokedexDetailVoiceParam *param, Pok
+     ArcTool *arc;
+     CellActorSetupEx setup;
+ 
+-    PokemonDex_GetShownSexRareForm(pokedex, species, &sex, &rare, &form, param->heapId);
++    bb2_dex_get_display_info(pokedex, species, &sex, &rare, &form, param->heapId);
+     if (species == SPECIES_SPINDA) {
+         personality = PokemonDex_GetSpindaPersonality(pokedex, personality);
+     }
+@@ -960,7 +957,7 @@ static void PokedexDetailVoice_CheckInput(PokedexDetailVoiceParam *param, Pokede
+         u32 sex;
+         u32 rare;
+ 
+-        PokemonDex_GetShownSexRareForm(pokedex, species, &sex, &rare, &form, param->heapId);
++        bb2_dex_get_display_info(pokedex, species, &sex, &rare, &form, param->heapId);
+         work->voice = PokemonVoice_Play(species, form, 64, 0, 0, 0, 0, NULL);
+         work->time = 0;
+         work->startTime = OS_GetTick();
+diff --git a/src/app/pokedex/pokedex_info.c b/src/app/pokedex/pokedex_info.c
+index 10bed7b..2b27510 100644
+--- a/src/app/pokedex/pokedex_info.c
++++ b/src/app/pokedex/pokedex_info.c
+@@ -7,6 +7,10 @@
+ #include "constants/species.h"
+ #include "constants/text_banks.h"
+ #include "constants/types.h"
++#include "bb2_ui.h"
++#include "bb2_mega_pokedex.h"
++#undef TYPE_NULL
++#define TYPE_NULL 18
+ #include "gfl/archive/archive_arc_tool.h"
+ #include "gfl/archive/archive_arc_util.h"
+ #include "gfl/gfl_gf_standard.h"
+@@ -815,7 +819,7 @@ static void PokedexInfo_InitWindows(PokedexInfo *info) {
+             { 2, 0, 28, 3 },
+             { 16, 4, 15, 5 },
+             { 18, 12, 13, 5 },
+-            { 2, 17, 28, 7 },
++            { 1, 17, 30, 7 },
+         };
+ 
+         for (i = 0; i < POKEDEX_INFO_WINDOW_COUNT; i++) {
+@@ -894,7 +898,7 @@ static void PokedexInfo_PrintEntry(PokedexInfo *info) {
+     u16 message = info->species;
+     u16 n = 0;
+     u8 i;
+-    u16 number;
++    u32 number;
+     WordSet *wordSet;
+     StringBuf *name;
+     u32 messageId;
+@@ -916,16 +920,20 @@ static void PokedexInfo_PrintEntry(PokedexInfo *info) {
+                                  PRINT_ALIGN_CENTER, NULL);
+     }
+ 
+-    number = info->species;
+-    if (!info->national) {
++    if (info->national) {
++        number = bb2_dex_get_display_number(info->species);
++    } else {
+         u16 *table = PML_PersonalLoadRegionalDexTable(info->heapId, 0);
+ 
+         number = table[info->species];
+         GFL_HeapFree(table);
++        if (number == REGIONAL_DEX_NONE) {
++            number = 0xFFFFFFFFu;
++        }
+     }
+-    if (number != REGIONAL_DEX_NONE) {
++    if (number != 0xFFFFFFFFu) {
+         wordSet = GFL_WordSetSystemCreateDefault(info->heapId);
+-        WordSetNumber(wordSet, 0, number, 3, NUMBER_PAD_ZERO, TRUE);
++        bb2_wordset_number_4digit(wordSet, 0, (s32)number, 3, NUMBER_PAD_ZERO, TRUE);
+         PokedexInfo_PrintStringBuffer(info->heapId, info->windows[POKEDEX_INFO_WINDOW_NAME], info->printQueue,
+                                       info->font, info->labels[0], 8, 5, COLOR_LABEL, PRINT_ALIGN_LEFT, wordSet);
+         GFL_WordSetSystemFree(wordSet);
+@@ -941,7 +949,7 @@ static void PokedexInfo_PrintEntry(PokedexInfo *info) {
+ 
+     messageId = 0;
+     if (info->caught) {
+-        messageId = info->species;
++        messageId = bb2_dex_category_msg_id(info->species, info->form, info->species);
+     }
+     PokedexInfo_PrintMessage(info->heapId, info->windows[POKEDEX_INFO_WINDOW_NAME], categories, info->printQueue,
+                              info->font, messageId, 0, 22, COLOR_LABEL, PRINT_ALIGN_CENTER, NULL);
+@@ -953,19 +961,20 @@ static void PokedexInfo_PrintEntry(PokedexInfo *info) {
+ 
+     messageId = 0;
+     if (info->caught) {
+-        messageId = message;
++        messageId = bb2_dex_entry_msg_id(info->species, info->form, message);
+     }
+     PokedexInfo_PrintMessage(info->heapId, info->windows[POKEDEX_INFO_WINDOW_SIZE], heights, info->printQueue,
+                              info->font, messageId, 101, 4, COLOR_LABEL, PRINT_ALIGN_RIGHT, NULL);
+     messageId = 0;
+     if (info->caught) {
+-        messageId = message;
++        messageId = bb2_dex_entry_msg_id(info->species, info->form, message);
+     }
+     PokedexInfo_PrintMessage(info->heapId, info->windows[POKEDEX_INFO_WINDOW_SIZE], weights, info->printQueue,
+                              info->font, messageId, 102, 20, COLOR_LABEL, PRINT_ALIGN_RIGHT, NULL);
+     messageId = 0;
+     if (info->caught) {
+-        messageId = message;
++        u32 megaMsg = bb2_mega_dex_form_msg_id(info->species, info->form, 0u);
++        messageId = megaMsg ? megaMsg : bb2_dex_entry_msg_id(info->species, info->form, message);
+     }
+     PokedexInfo_PrintMessage(info->heapId, info->windows[POKEDEX_INFO_WINDOW_TEXT], entries, info->printQueue,
+                              info->font, messageId, 2, 5, COLOR_TEXT, PRINT_ALIGN_LEFT, NULL);
+@@ -1118,6 +1127,14 @@ static void PokedexInfo_FlushLabelWindow(PokedexInfo *info) {
+     }
+ }
+ 
++void PokedexInfo_SetCaughtLabel(PokedexInfo *info, BOOL caught) {
++    if (!info) return;
++    BOOL prev = info->caught;
++    info->caught = caught;
++    PokedexInfo_FlushLabelWindow(info);
++    info->caught = prev;
++}
++
+ static void PokedexInfo_LoadSprite(PokedexInfo *info, int x, u16 y, u32 slot) {
+     PokedexInfo_LoadSpriteResources(info, slot);
+     PokedexInfo_CreateSpriteActor(info, x, y, slot);
+diff --git a/src/app/pokedex/pokedex_list.c b/src/app/pokedex/pokedex_list.c
+index 0fe5af1..407a761 100644
+--- a/src/app/pokedex/pokedex_list.c
++++ b/src/app/pokedex/pokedex_list.c
+@@ -22,7 +22,7 @@ const GameProcFunctions PokedexList_ProcFunctions = {
+ static BOOL PokedexList_ProcInit(GameProc *proc, u32 *state, void *param, void *data) {
+     PokedexListWork *work;
+ 
+-    GFL_HeapCreateChild(HEAPID_USER, HEAPID_POKEDEX_LIST, 0x60000);
++    GFL_HeapCreateChild(HEAPID_USER, HEAPID_POKEDEX_LIST, 0x68000);
+     work = GFL_ProcInitSubsystem(proc, sizeof(PokedexListWork), HEAPID_POKEDEX_LIST);
+     MI_CpuFill8(work, 0, sizeof(PokedexListWork));
+     work->param = param;
+diff --git a/src/app/pokedex/pokedex_list_bmp.c b/src/app/pokedex/pokedex_list_bmp.c
+index 4ae1936..bfe96f6 100644
+--- a/src/app/pokedex/pokedex_list_bmp.c
++++ b/src/app/pokedex/pokedex_list_bmp.c
+@@ -1,4 +1,5 @@
+ #include "types.h"
++#include "bb2_ui.h"
+ #include "app/pokedex/pokedex_list_bmp.h"
+ #include "app/pokedex/pokedex_list_main.h"
+ #include "app/ui/ui_frame_list.h"
+@@ -147,31 +148,19 @@ static void PokedexListBmp_PutTitle(PokedexListWork *work) {
+     PokedexListBmp_PutWindow(&work->windows[POKEDEX_LIST_WINDOW_TITLE]);
+ }
+ 
+-// The names of the Pokédexes on their buttons: without the National Pokédex, Unova's is on the second
++// Drop Unova Dex completely: 2-button layout (NATIONAL + HABITAT)
+ static void PokedexListBmp_PutModes(PokedexListWork *work) {
+-    BOOL national;
+     BOOL habitat;
+ 
+     if (work->param->searched != FALSE) {
+         return;
+     }
+-    national = PokemonDex_IsNationalObtained(work->param->pokedex);
+     habitat = PokemonDex_IsHabitatListEnabled(work->param->pokedex);
+-    if (national == TRUE && habitat == TRUE) {
+-        PokedexListBmp_Print(work, POKEDEX_LIST_WINDOW_UNOVA, PokedexList_Text_Unova, 2, 7, COLOR_BUTTON,
+-                             PRINT_ALIGN_LEFT);
++    if (habitat == TRUE) {
+         PokedexListBmp_Print(work, POKEDEX_LIST_WINDOW_NATIONAL, PokedexList_Text_National, 2, 6, COLOR_BUTTON,
+                              PRINT_ALIGN_LEFT);
+         PokedexListBmp_Print(work, POKEDEX_LIST_WINDOW_HABITAT, PokedexList_Text_Habitat, 2, 5, COLOR_BUTTON,
+                              PRINT_ALIGN_LEFT);
+-        PokedexListBmp_PutWindow(&work->windows[POKEDEX_LIST_WINDOW_UNOVA]);
+-        PokedexListBmp_PutWindow(&work->windows[POKEDEX_LIST_WINDOW_NATIONAL]);
+-        PokedexListBmp_PutWindow(&work->windows[POKEDEX_LIST_WINDOW_HABITAT]);
+-    } else if (national == FALSE && habitat == TRUE) {
+-        PokedexListBmp_Print(work, POKEDEX_LIST_WINDOW_NATIONAL, PokedexList_Text_Unova, 2, 6, COLOR_BUTTON,
+-                             PRINT_ALIGN_LEFT);
+-        PokedexListBmp_Print(work, POKEDEX_LIST_WINDOW_HABITAT, PokedexList_Text_Habitat, 2, 5, COLOR_BUTTON,
+-                             PRINT_ALIGN_LEFT);
+         PokedexListBmp_PutWindow(&work->windows[POKEDEX_LIST_WINDOW_NATIONAL]);
+         PokedexListBmp_PutWindow(&work->windows[POKEDEX_LIST_WINDOW_HABITAT]);
+     }
+@@ -191,12 +180,12 @@ void PokedexListBmp_PutCounts(PokedexListWork *work) {
+     PokedexListBmp_LoadWindowBG(work, POKEDEX_LIST_WINDOW_SEEN);
+     PokedexListBmp_LoadWindowBG(work, POKEDEX_LIST_WINDOW_CAUGHT);
+     PokedexListBmp_Print(work, POKEDEX_LIST_WINDOW_SEEN, PokedexList_Text_Seen, 72, 4, COLOR_COUNT, PRINT_ALIGN_RIGHT);
+-    WordSetNumber(work->wordSet, 0, seen, 3, 0, TRUE);
++    bb2_wordset_number_4digit(work->wordSet, 0, seen, 3, 0, TRUE);
+     PokedexListBmp_PrintFormat(work, POKEDEX_LIST_WINDOW_SEEN, PokedexList_Text_Empty, 104, 4, COLOR_COUNT,
+                                PRINT_ALIGN_RIGHT);
+     PokedexListBmp_Print(work, POKEDEX_LIST_WINDOW_CAUGHT, PokedexList_Text_Obtained, 88, 4, COLOR_COUNT,
+                          PRINT_ALIGN_RIGHT);
+-    WordSetNumber(work->wordSet, 0, caught, 3, 0, TRUE);
++    bb2_wordset_number_4digit(work->wordSet, 0, caught, 3, 0, TRUE);
+     PokedexListBmp_PrintFormat(work, POKEDEX_LIST_WINDOW_CAUGHT, PokedexList_Text_Empty, 120, 4, COLOR_COUNT,
+                                PRINT_ALIGN_RIGHT);
+     PokedexListBmp_PutWindow(&work->windows[POKEDEX_LIST_WINDOW_SEEN]);
+@@ -207,7 +196,7 @@ void PokedexListBmp_PutSearchCount(PokedexListWork *work) {
+     PokedexListBmp_LoadWindowBG(work, POKEDEX_LIST_WINDOW_CAUGHT);
+     PokedexListBmp_Print(work, POKEDEX_LIST_WINDOW_CAUGHT, PokedexList_Text_SearchResults, 88, 4, COLOR_COUNT,
+                          PRINT_ALIGN_RIGHT);
+-    WordSetNumber(work->wordSet, 0, work->param->count, 3, 0, TRUE);
++    bb2_wordset_number_4digit(work->wordSet, 0, work->param->count, 3, 0, TRUE);
+     PokedexListBmp_PrintFormat(work, POKEDEX_LIST_WINDOW_CAUGHT, PokedexList_Text_Empty, 120, 4, COLOR_COUNT,
+                                PRINT_ALIGN_RIGHT);
+     PokedexListBmp_PutWindow(&work->windows[POKEDEX_LIST_WINDOW_CAUGHT]);
+@@ -222,7 +211,7 @@ void PokedexListBmp_PrintItem(PokedexListWork *work, PrintWindow *window, String
+         number = work->regionalNumbers[number];
+     }
+     stringBuffer = GFL_MessageDataLoadStringBufferNew(work->messageData, PokedexList_Text_Empty_4);
+-    WordSetNumber(work->wordSet, 0, number, 3, 2, TRUE);
++    bb2_wordset_dex_number(work->wordSet, 0, number, 3, 2, TRUE);
+     GFL_WordSetFormatStringBuffer(work->wordSet, work->stringBuffer, stringBuffer);
+     GFL_StringBufFree(stringBuffer);
+     PrintStringAligned(window, queue, 0, 4, work->stringBuffer, work->font, COLOR_ITEM, PRINT_ALIGN_LEFT);
+diff --git a/src/app/pokedex/pokedex_list_main.c b/src/app/pokedex/pokedex_list_main.c
+index 3709af6..44cafea 100644
+--- a/src/app/pokedex/pokedex_list_main.c
++++ b/src/app/pokedex/pokedex_list_main.c
+@@ -443,7 +443,22 @@ void PokedexListMain_ExitMessage(PokedexListWork *work) {
+ }
+ 
+ void PokedexListMain_LoadRegionalNumbers(PokedexListWork *work) {
+-    work->regionalNumbers = PML_PersonalLoadRegionalDexTable(HEAPID_POKEDEX_LIST, NULL);
++    u16 count = 0;
++    u16 *raw = PML_PersonalLoadRegionalDexTable(HEAPID_POKEDEX_LIST, &count);
++    if (count < 1086) {
++        u16 *ext = GFL_HeapAllocate(HEAPID_POKEDEX_LIST, 1086 * sizeof(u16), TRUE, "pokedex_list_main.c", 447);
++        MI_CpuFill8(ext, 0, 1086 * sizeof(u16));
++        if (raw != NULL) {
++            MI_CpuCopy8(raw, ext, (u32)count * sizeof(u16));
++            GFL_HeapFree(raw);
++        }
++        work->regionalNumbers = ext;
++    } else {
++        work->regionalNumbers = raw;
++    }
++    for (u16 i = 710; i <= 1085; i++) {
++        work->regionalNumbers[i] = i;
++    }
+ }
+ 
+ void PokedexListMain_FreeRegionalNumbers(PokedexListWork *work) {
+diff --git a/src/app/pokedex/pokedex_list_obj.c b/src/app/pokedex/pokedex_list_obj.c
+index 2f79ddf..dbd1491 100644
+--- a/src/app/pokedex/pokedex_list_obj.c
++++ b/src/app/pokedex/pokedex_list_obj.c
+@@ -318,23 +318,16 @@ static void PokedexListObj_CreateActors(PokedexListWork *work) {
+         PokedexListObj_GetPosition(work, POKEDEX_LIST_OBJ_START, &x, &y, CELL_ACTOR_SURFACE_MAIN);
+         PokedexListObj_SetPosition(work, POKEDEX_LIST_OBJ_START, x - 32, y, CELL_ACTOR_SURFACE_MAIN);
+     }
+-    // The button of the Pokédex that the list is of stays pressed
+-    if (national == FALSE && habitat == FALSE) {
++    // Drop Unova Dex completely: hide top UNOVA sprite, show NATIONAL (pressed) + HABITAT
++    (void)national;
++    if (habitat == FALSE) {
+         PokedexListObj_SetVisible(work, POKEDEX_LIST_OBJ_UNOVA, FALSE);
+         PokedexListObj_SetVisible(work, POKEDEX_LIST_OBJ_NATIONAL, FALSE);
+         PokedexListObj_SetVisible(work, POKEDEX_LIST_OBJ_HABITAT, FALSE);
+-    } else if (national == FALSE && habitat == TRUE) {
++    } else {
+         PokedexListObj_SetVisible(work, POKEDEX_LIST_OBJ_UNOVA, FALSE);
+         PokedexListObj_SetAnimSequence(work, POKEDEX_LIST_OBJ_NATIONAL, 14);
+         PokedexListObj_EndAnim(work, POKEDEX_LIST_OBJ_NATIONAL);
+-    } else if (national == TRUE && habitat == TRUE) {
+-        if (PokemonDex_GetMode(work->param->pokedex) != 1) {
+-            PokedexListObj_SetAnimSequence(work, POKEDEX_LIST_OBJ_UNOVA, 14);
+-            PokedexListObj_EndAnim(work, POKEDEX_LIST_OBJ_UNOVA);
+-        } else {
+-            PokedexListObj_SetAnimSequence(work, POKEDEX_LIST_OBJ_NATIONAL, 14);
+-            PokedexListObj_EndAnim(work, POKEDEX_LIST_OBJ_NATIONAL);
+-        }
+     }
+     if (work->param->searched == TRUE) {
+         PokedexListObj_SetVisible(work, POKEDEX_LIST_OBJ_SELECT, FALSE);
+diff --git a/src/app/pokedex/pokedex_list_ui.c b/src/app/pokedex/pokedex_list_ui.c
+index 6858148..092656f 100644
+--- a/src/app/pokedex/pokedex_list_ui.c
++++ b/src/app/pokedex/pokedex_list_ui.c
+@@ -63,37 +63,10 @@ int PokedexListUI_Main(PokedexListWork *work) {
+             }
+         }
+         if (ret == POKEDEX_LIST_UI_UNOVA) {
+-            if (PokemonDex_IsNationalObtained(work->param->pokedex) != TRUE ||
+-                PokemonDex_IsHabitatListEnabled(work->param->pokedex) != TRUE) {
+-                return -1;
+-            }
+-            if (work->param->searched == TRUE) {
+-                return -1;
+-            }
+-            if (PokemonDex_GetMode(work->param->pokedex) != 1) {
+-                return -1;
+-            }
+-            GCTX_HIDSetUsingTouch(TRUE);
++            return -1;
+         }
+         if (ret == POKEDEX_LIST_UI_NATIONAL) {
+-            if (PokemonDex_IsNationalObtained(work->param->pokedex) != TRUE ||
+-                PokemonDex_IsHabitatListEnabled(work->param->pokedex) != TRUE) {
+-                return -1;
+-            }
+-            if (work->param->searched == TRUE) {
+-                return -1;
+-            }
+-            // The button of the Pokédex that the list is of does nothing
+-            if (PokemonDex_IsNationalObtained(work->param->pokedex) == TRUE) {
+-                if (PokemonDex_GetMode(work->param->pokedex) == 1) {
+-                    return -1;
+-                }
+-            } else {
+-                if (PokemonDex_GetMode(work->param->pokedex) == 1) {
+-                    return -1;
+-                }
+-            }
+-            GCTX_HIDSetUsingTouch(TRUE);
++            return -1;
+         }
+         if (ret == POKEDEX_LIST_UI_HABITAT) {
+             if (PokemonDex_IsHabitatListEnabled(work->param->pokedex) == FALSE) {
+diff --git a/src/app/pokedex/pokedex_nickname.c b/src/app/pokedex/pokedex_nickname.c
+index 3550127..3ecb6f0 100644
+--- a/src/app/pokedex/pokedex_nickname.c
++++ b/src/app/pokedex/pokedex_nickname.c
+@@ -1,5 +1,7 @@
+ // The ROM names this file zukan_nickname.c.
+ #include "types.h"
++#include "bb2_nuzlocke.h"
++#include "bb2_capture_swap.h"
+ #include "app/pokedex/pokedex_nickname.h"
+ #include "battle/view/view_input.h"
+ #include "constants/arc.h"
+@@ -142,11 +144,14 @@ PokedexNickname *PokedexNickname_Create(HeapID heapId, PartyPkm *pkm, StringBuf
+     wordSet = GFL_WordSetSystemCreateDefault(nickname->heapId);
+     setPartyPokemonSpeciesNameToStringBuffer(wordSet, 0, nickname->pkm);
+     messageData = GFL_MessageSystemLoadData(FALSE, ARCID_SYSTEM_MESSAGE, TEXT_BANK_POKEDEX_DETAIL, nickname->heapId);
+-    template =
+-        GFL_MessageDataLoadStringBufferNew(messageData, PokedexDetail_Text_GiveNicknameCaught + nickname->isNPokemon);
+     nickname->message = GFL_StringBufCreate(0x60, nickname->heapId);
+-    GFL_WordSetFormatStringBuffer(wordSet, nickname->message, template);
+-    GFL_StringBufFree(template);
++    if (!bb2_capswap_format_prompt(wordSet, nickname->message, messageData,
++                                   nickname->boxes, nickname->box, &nickname->isNPokemon)) {
++        template =
++            GFL_MessageDataLoadStringBufferNew(messageData, PokedexDetail_Text_GiveNicknameCaught + nickname->isNPokemon);
++        GFL_WordSetFormatStringBuffer(wordSet, nickname->message, template);
++        GFL_StringBufFree(template);
++    }
+     GFL_MessageDataFree(messageData);
+     GFL_WordSetSystemFree(wordSet);
+ 
+@@ -358,6 +363,8 @@ static void PokedexNickname_FreeInput(PokedexNickname *nickname) {
+     GFL_OvlUnload(OVERLAY_ID(168));
+ }
+ 
++extern void BB2_BattleViewInput_DisableNoButton(BattleViewInput *work, const StringBuf *noStr);
++
+ static void PokedexNickname_UpdateInput(PokedexNickname *nickname) {
+     switch (nickname->inputStep) {
+     case INPUT_IDLE:
+@@ -386,8 +393,14 @@ static void PokedexNickname_UpdateInput(PokedexNickname *nickname) {
+         messageData = GFL_MessageSystemLoadData(FALSE, ARCID_SYSTEM_MESSAGE, TEXT_BANK_YES_NO, nickname->heapId);
+         param.strs[0] = GFL_MessageDataLoadStringBufferNew(messageData, YesNo_Text_Yes);
+         param.strs[1] = GFL_MessageDataLoadStringBufferNew(messageData, YesNo_Text_No);
+-        param.canCancel = TRUE;
+-        BattleViewInput_SetScreen(nickname->input, BATTLE_VIEW_INPUT_SCREEN_YES_NUMBER, &param);
++        {
++            bool nuzForceNick = bb2_nuzlocke_clause(0u) && bb2_capswap_get_prompt_mode() == BB2_PROMPT_NORMAL;
++            param.canCancel = nuzForceNick ? FALSE : TRUE;
++            BattleViewInput_SetScreen(nickname->input, BATTLE_VIEW_INPUT_SCREEN_YES_NUMBER, &param);
++            if (nuzForceNick) {
++                BB2_BattleViewInput_DisableNoButton(nickname->input, param.strs[1]);
++            }
++        }
+         GFL_StringBufFree(param.strs[0]);
+         GFL_StringBufFree(param.strs[1]);
+         GFL_MessageDataFree(messageData);
+diff --git a/src/app/pokedex/pokedex_registration.c b/src/app/pokedex/pokedex_registration.c
+index e589d3e..997f1ff 100644
+--- a/src/app/pokedex/pokedex_registration.c
++++ b/src/app/pokedex/pokedex_registration.c
+@@ -1,4 +1,5 @@
+ #include "types.h"
++#include "bb2_capture_swap.h"
+ #include "app/pokedex/pokedex_info.h"
+ #include "app/pokedex/pokedex_nickname.h"
+ #include "app/pokedex/pokedex_registration.h"
+@@ -230,7 +231,9 @@ static BOOL PokedexRegistration_Main(GameProc *proc, u32 *state, void *param, vo
+         switch (work->step) {
+         case NICKNAME_WAIT_FADE_IN:
+             if (!GFL_FadeIsRunning()) {
+-                PokedexInfo_RequestCry(work->info);
++                if (!bb2_capswap_suppress_cry()) {
++                    PokedexInfo_RequestCry(work->info);
++                }
+                 work->step = NICKNAME_START;
+             }
+             break;
+diff --git a/src/app/pokedex/pokedex_search_engine.c b/src/app/pokedex/pokedex_search_engine.c
+index d005e5e..dfa2e0b 100644
+--- a/src/app/pokedex/pokedex_search_engine.c
++++ b/src/app/pokedex/pokedex_search_engine.c
+@@ -1,5 +1,7 @@
+ // The ROM names this file zukan_search_engine.c.
+ #include "types.h"
++#include "bb2_ext_save.h"
++#include "bb2_ui.h"
+ #include "app/pokedex/pokedex_search_engine.h"
+ #include "constants/arc.h"
+ #include "gfl/archive/archive_arc_tool.h"
+@@ -18,13 +20,13 @@
+ // The file of the national Pokédex's species, in their order
+ #define FILE_NATIONAL_ORDER 4
+ // The number of species of the national Pokédex
+-#define NATIONAL_COUNT 649
++#define NATIONAL_COUNT 1025
+ // A species' value in the regional Pokédex's table when it is not in it
+ #define REGIONAL_NONE 999
+ // The species and the form of an entry of the list
+-#define ENTRY_SPECIES_MASK 0x3ff
+-#define ENTRY_FORM_MASK 0xfc00
+-#define ENTRY_FORM_SHIFT 10
++#define ENTRY_SPECIES_MASK 0x7ff
++#define ENTRY_FORM_MASK 0xf800
++#define ENTRY_FORM_SHIFT 11
+ // The entries that a step looks at
+ #define STEP_ENTRIES 7
+ // Any value of a criterion
+@@ -262,12 +264,12 @@ u32 PokedexSearchEngine_LoadList(u32 type, HeapID heapId, u16 **outList) {
+     u16 size;
+ 
+     if (type == 0) {
+-        u32 bytes = 0x512;
++        u32 bytes = NATIONAL_COUNT * 2;
+         u16 *list = GFL_HeapAllocate(heapId, bytes, FALSE, "zukan_search_engine.c", 825);
+         u16 i;
+ 
+-        for (i = 0; i < bytes / 2; i++) {
+-            list[i] = i + 1;
++        for (i = 0; i < NATIONAL_COUNT; i++) {
++            list[i] = bb2_dex_nat_order_species((u32)i + 1u);
+         }
+         *outList = list;
+         return NATIONAL_COUNT;
+@@ -301,12 +303,12 @@ static u16 PokedexSearchEngine_LoadOrder(ArcTool *arc, u32 regional, u32 order,
+     u16 *data;
+ 
+     if (regional == 0 && order == 0) {
+-        u32 bytes = 0x512;
++        u32 bytes = NATIONAL_COUNT * 2;
+         u16 i;
+ 
+         data = GFL_HeapAllocate(heapId, bytes, FALSE, "zukan_search_engine.c", 945);
+-        for (i = 0; i < bytes / 2; i++) {
+-            data[i] = i + 1;
++        for (i = 0; i < NATIONAL_COUNT; i++) {
++            data[i] = bb2_dex_nat_order_species((u32)i + 1u);
+         }
+         count = NATIONAL_COUNT;
+     } else {
+@@ -325,7 +327,7 @@ static void PokedexSearchEngine_LoadTables(ArcTool *arc, HeapID heapId, u16 *unk
+     u32 length;
+ 
+     *regionalTable = PML_PersonalLoadRegionalDexTable(heapId, 0);
+-    *unk1c = 650;
++    *unk1c = 1086;
+     *initials = GFL_ArcToolReadHeapNewLZGetLen(arc, FILE_INITIALS, FALSE, heapId, &length);
+     *initialsSize = length;
+     *shapes = GFL_ArcToolReadHeapNewLZGetLen(arc, FILE_SHAPES, FALSE, heapId, &length);
+@@ -337,6 +339,12 @@ static void PokedexSearchEngine_LoadTables(ArcTool *arc, HeapID heapId, u16 *unk
+ static u8 PokedexSearchEngine_GetShape(const u8 *shapes, const u16 *forms, u16 species, u16 form) {
+     u16 i = 0;
+ 
++    if (bb2_dex_is_ext_species(species)) {
++        return shapes[species + 23];
++    }
++    if (bb2_dex_form_slot(species, form) >= 0) {
++        form = 0;
++    }
+     if (form != 0) {
+         do {
+             species = forms[species];
+diff --git a/src/app/pokemon_status/pokemon_status.c b/src/app/pokemon_status/pokemon_status.c
+index afa3313..0f6de15 100644
+--- a/src/app/pokemon_status/pokemon_status.c
++++ b/src/app/pokemon_status/pokemon_status.c
+@@ -34,7 +34,7 @@ static BOOL PokemonStatus_ProcInit(GameProc *proc, u32 *state, void *data, void
+ 
+     switch (*state) {
+     case 0:
+-        GFL_HeapCreateChild(HEAPID_USER, HEAPID_POKEMON_STATUS, 0x50000);
++        GFL_HeapCreateChild(HEAPID_USER, HEAPID_POKEMON_STATUS, 0xfc000);
+         work = GFL_ProcInitSubsystem(proc, sizeof(PokemonStatusWork), HEAPID_POKEMON_STATUS);
+         MI_CpuFill8(work, 0, sizeof(PokemonStatusWork));
+         work->heapId = HEAPID_POKEMON_STATUS;
+diff --git a/src/app/pokemon_status/pokemon_status_info.c b/src/app/pokemon_status/pokemon_status_info.c
+index 2a77bc2..bb36c1e 100644
+--- a/src/app/pokemon_status/pokemon_status_info.c
++++ b/src/app/pokemon_status/pokemon_status_info.c
+@@ -1,5 +1,6 @@
+ // The ROM names this file p_sta_info.c.
+ #include "app/pokemon_status/pokemon_status_local.h"
++#include "bb2_ui.h"
+ #include "constants/arc.h"
+ #include "constants/met_locations.h"
+ #include "constants/pokemon.h"
+@@ -248,7 +249,7 @@ static void PokemonStatusInfo_PrintInfo(PokemonStatusWork *work, PokemonStatusIn
+         if (dexNumber == DEX_NUMBER_NONE) {
+             PokemonStatus_PrintFormattedToWindow(work, info->windows[0], wordSet, 22, 65, 1, color);
+         } else {
+-            WordSetNumber(wordSet, 0, dexNumber, 3, 2, 1);
++            bb2_wordset_dex_number(wordSet, 0, dexNumber, 3, 2, 1);
+             PokemonStatus_PrintFormattedToWindow(work, info->windows[0], wordSet, 9, 65, 1, color);
+         }
+         GFL_WordSetSystemFree(wordSet);
+diff --git a/src/app/pokemon_status/pokemon_status_skill.c b/src/app/pokemon_status/pokemon_status_skill.c
+index 8dfbb4d..69f618e 100644
+--- a/src/app/pokemon_status/pokemon_status_skill.c
++++ b/src/app/pokemon_status/pokemon_status_skill.c
+@@ -1,5 +1,6 @@
+ // The ROM names this file p_sta_skill.c.
+ #include "app/pokemon_status/pokemon_status_local.h"
++#include "bb2_ui.h"
+ #include "constants/arc.h"
+ #include "constants/moves.h"
+ #include "constants/pokemon.h"
+@@ -15,6 +16,7 @@
+ #include "nitro/math.h"
+ #include "pml/pml_hm_check.h"
+ #include "pml/pml_move_tool.h"
++#include "pml/pml_pokemon_personal.h"
+ #include "pml/pml_pokemon_party.h"
+ #include "system/sound/sound_system.h"
+ #include "system/ui/ui_app_menu_common.h"
+@@ -70,6 +72,7 @@ struct PokemonStatusSkillWork {
+     u8 cursor;
+     u8 swapSrc;
+     u8 moveCount;
++    u8 showDetailTable;
+     u32 dragStartX;
+     u32 dragStartY;
+     PokemonStatusScreen screens[5];
+@@ -120,17 +123,80 @@ static inline u32 PokemonStatusSkill_GetMove(PokemonStatusWork *work, u32 slot)
+ static const PlatePosition sPlatePosition[PLATE_COUNT] = { { 1, 2 }, { 1, 6 }, { 1, 10 }, { 1, 14 }, { 1, 20 } };
+ 
+ static const PokemonStatusWindowSetup sSkillWindows[SKILL_WINDOW_COUNT] = {
+-    { 8, 4, 16, 2 },   { 17, 6, 6, 1 },  { 8, 7, 14, 2 },  { 8, 9, 14, 2 },  { 8, 11, 14, 2 },
+-    { 8, 13, 14, 2 },  { 8, 15, 14, 2 }, { 6, 18, 20, 6 }, { 10, 6, 14, 2 }, { 10, 8, 14, 2 },
++    { 8, 4, 16, 2 },   { 17, 6, 6, 1 },  { 8, 7, 16, 2 },  { 8, 9, 16, 2 },  { 8, 11, 16, 2 },
++    { 8, 13, 16, 2 },  { 8, 15, 16, 2 }, { 6, 18, 20, 6 }, { 10, 6, 14, 2 }, { 10, 8, 14, 2 },
+     { 10, 10, 14, 2 }, { 1, 13, 30, 6 }, { 4, 20, 24, 4 },
+ };
+ 
++/* Native Boundless Black 2 Summary Screen (SCN1 Module 4, a/0/6/5[848]):
++ * Mode 0 = Stats + color-coded IV ratings (S, A+, A, B+, B, B-, C, D)
++ * Mode 1 = Unified BS | EV | IV table toggled via L/R */
++typedef struct {
++    u8 winIdx;
++    u8 statIdx;
++} Bb2StatRow;
++
++static const Bb2StatRow sBb2StatRows[6] = {
++    { 0, 0 }, /* HP */
++    { 2, 1 }, /* Attack */
++    { 3, 2 }, /* Defense */
++    { 4, 4 }, /* Sp. Atk */
++    { 5, 5 }, /* Sp. Def */
++    { 6, 3 }, /* Speed */
++};
++
++static const u8 sBb2IvThresholds[8] = { 31, 29, 26, 23, 20, 17, 11, 0 };
++
++static const u16 sBb2RatingStrings[8][3] = {
++    { 'S', 0xffff, 0xffff },
++    { 'A', '+', 0xffff },
++    { 'A', 0xffff, 0xffff },
++    { 'B', '+', 0xffff },
++    { 'B', 0xffff, 0xffff },
++    { 'B', '-', 0xffff },
++    { 'C', 0xffff, 0xffff },
++    { 'D', 0xffff, 0xffff },
++};
++
++static const u16 sBb2RatingColors[8] = {
++    PRINT_COLOR(11, 12, 0), /* S  : Cyan */
++    PRINT_COLOR(13, 14, 0), /* A+ : Green */
++    PRINT_COLOR(13, 14, 0), /* A  : Green */
++    PRINT_COLOR(7, 8, 0),   /* B+ : Gold */
++    PRINT_COLOR(7, 8, 0),   /* B  : Gold */
++    PRINT_COLOR(7, 8, 0),   /* B- : Gold */
++    PRINT_COLOR(3, 4, 0),   /* C  : Red */
++    PRINT_COLOR(1, 2, 0),   /* D  : Dark Gray */
++};
++
++static const u8 sBb2ColX[3] = { 74, 100, 120 };
++static const u8 sBb2HdrGlyphs[3][2] = { { 0, 1 }, { 2, 3 }, { 4, 3 } }; /* BS, EV, IV */
++static const u8 sBb2GlyphWidth[5] = { 5, 5, 5, 5, 3 };                  /* B, S, E, V, I */
++static const u8 sBb2GlyphBitmap[5][8] = {
++    { 0x58, 0x66, 0x66, 0x5a, 0x66, 0x66, 0x5a, 0xa8 }, /* 'B' */
++    { 0x18, 0x66, 0x6a, 0x98, 0x26, 0x66, 0x9a, 0x28 }, /* 'S' */
++    { 0x56, 0x6a, 0x60, 0x56, 0x6a, 0x60, 0x56, 0xaa }, /* 'E' */
++    { 0x66, 0x66, 0x66, 0x66, 0x66, 0x9a, 0x18, 0x28 }, /* 'V' */
++    { 0x60, 0x60, 0x60, 0x60, 0x60, 0x60, 0x60, 0xa0 }, /* 'I' */
++};
++
++static u8 PokemonStatusSkill_GetIvRatingIndex(u32 iv) {
++    u8 r;
++    for (r = 0; r < 7; r++) {
++        if (iv >= sBb2IvThresholds[r]) {
++            return r;
++        }
++    }
++    return 7;
++}
++
+ PokemonStatusSkillWork *PokemonStatusSkill_Create(PokemonStatusWork *work) {
+     PokemonStatusSkillWork *skill =
+         GFL_HeapAllocate(work->heapId, sizeof(PokemonStatusSkillWork), FALSE, "p_sta_skill.c", 334);
+     u8 i;
+ 
+     skill->isShown = FALSE;
++    skill->showDetailTable = 0;
+     skill->redrawStats = FALSE;
+     skill->redrawDetail = FALSE;
+     skill->isSwapPending = FALSE;
+@@ -408,6 +474,46 @@ static void PokemonStatusSkill_DrawStats(PokemonStatusWork *work, PokemonStatusS
+     CellActor_SetVisible(skill->actors[1], FALSE);
+     CellActor_SetVisible(work->typeIcons[0], FALSE);
+     CellActor_SetVisible(work->typeIcons[1], FALSE);
++
++    if (skill->showDetailTable == 1 && work->isEgg == FALSE) {
++        BmpWindow *hdrWin = skill->windows[12];
++        GFLBitmap *bmp = BmpWindow_GetBitmap(hdrWin);
++        u16 mapRow[16];
++        u16 baseTile;
++        int col, gi, row, px, t;
++
++        GFL_BGSystemLoadScriptArea(6, 12, 4, 3, 14, skill->screens[1].screen->rawData, 13, 4, 32, 32);
++        GFL_BGSystemQueueScriptLoad(6);
++
++        GFL_BitmapFillArea(bmp, 0, 0, 128, 8, 0);
++        for (col = 0; col < 3; col++) {
++            u8 g0 = sBb2HdrGlyphs[col][0];
++            u8 g1 = sBb2HdrGlyphs[col][1];
++            u8 x = (u8)((sBb2ColX[col] + 1) - sBb2GlyphWidth[g0] - sBb2GlyphWidth[g1]);
++
++            for (gi = 0; gi < 2; gi++) {
++                u8 g = sBb2HdrGlyphs[col][gi];
++                for (row = 0; row < 8; row++) {
++                    u8 bits = sBb2GlyphBitmap[g][row];
++                    for (px = 0; px < 4; px++) {
++                        u8 v = (u8)((bits >> (6 - px * 2)) & 3u);
++                        if (v != 0) {
++                            GFL_BitmapFillArea(bmp, x + px, row, 1, 1, (v == 1) ? 15 : 1);
++                        }
++                    }
++                }
++                x = (u8)(x + sBb2GlyphWidth[g]);
++            }
++        }
++        BmpWindow_FlushChar(hdrWin);
++        baseTile = BmpWindow_GetCharPosition(hdrWin);
++        for (t = 0; t < 16; t++) {
++            mapRow[t] = (u16)(0xe000u | (u16)(baseTile + t));
++        }
++        GFL_BGSystemLoadScriptArea(4, 8, 3, 16, 1, mapRow, 0, 0, 16, 1);
++        GFL_BGSystemQueueScriptLoad(4);
++        skill->redrawMessage = FALSE;
++    }
+ }
+ 
+ static void PokemonStatusSkill_PrintDetail(PokemonStatusWork *work, PokemonStatusSkillWork *skill) {
+@@ -476,48 +582,116 @@ static void PokemonStatusSkill_PrintStatValues(PokemonStatusWork *work, PokemonS
+     u32 ability;
+     MessageData *messageData;
+     StringBuf *str;
++    u8 i;
++
++    GFL_BitmapFill(BmpWindow_GetBitmap(skill->windows[0]), 0);
++    for (i = 2; i <= 7; i++) {
++        GFL_BitmapFill(BmpWindow_GetBitmap(skill->windows[i]), 0);
++    }
+ 
+-    PokemonStatus_PrintToWindow(work, skill->windows[0], 0x6e, 25, 1, PRINT_COLOR(15, 2, 0));
+-    wordSet = GFL_WordSetSystemCreateDefault(work->heapId);
+-    WordSetNumber(wordSet, 0, PokemonParty_GetParam(pkm, PKM_PARAM_HP, NULL), 3, 1, 1);
+-    PokemonStatus_PrintFormattedRightToWindow(work, skill->windows[0], wordSet, 0x77, 89, 1, PRINT_COLOR(1, 2, 0));
+-    GFL_WordSetSystemFree(wordSet);
+-    PokemonStatus_PrintToWindow(work, skill->windows[0], 0x75, 93, 1, PRINT_COLOR(1, 2, 0));
+-    wordSet = GFL_WordSetSystemCreateDefault(work->heapId);
+-    WordSetNumber(wordSet, 0, PokemonParty_GetParam(pkm, PKM_PARAM_MAX_HP, NULL), 3, 1, 1);
+-    PokemonStatus_PrintFormattedRightToWindow(work, skill->windows[0], wordSet, 0x76, 121, 1, PRINT_COLOR(1, 2, 0));
+-    GFL_WordSetSystemFree(wordSet);
+-
+-    PokemonStatus_PrintToWindow(work, skill->windows[2], 0x6f, 1, 1,
+-                                PokemonStatusSkill_GetStatColor(work, skill, nature, 1));
+-    wordSet = GFL_WordSetSystemCreateDefault(work->heapId);
+-    WordSetNumber(wordSet, 0, PokemonParty_GetParam(pkm, PKM_PARAM_ATTACK, NULL), 3, 1, 1);
+-    PokemonStatus_PrintFormattedRightToWindow(work, skill->windows[2], wordSet, 0x78, 105, 1, PRINT_COLOR(1, 2, 0));
+-    GFL_WordSetSystemFree(wordSet);
+-    PokemonStatus_PrintToWindow(work, skill->windows[3], 0x70, 1, 1,
+-                                PokemonStatusSkill_GetStatColor(work, skill, nature, 2));
+-    wordSet = GFL_WordSetSystemCreateDefault(work->heapId);
+-    WordSetNumber(wordSet, 0, PokemonParty_GetParam(pkm, PKM_PARAM_DEFENSE, NULL), 3, 1, 1);
+-    PokemonStatus_PrintFormattedRightToWindow(work, skill->windows[3], wordSet, 0x79, 105, 1, PRINT_COLOR(1, 2, 0));
+-    GFL_WordSetSystemFree(wordSet);
+-    PokemonStatus_PrintToWindow(work, skill->windows[4], 0x71, 1, 1,
+-                                PokemonStatusSkill_GetStatColor(work, skill, nature, 3));
+-    wordSet = GFL_WordSetSystemCreateDefault(work->heapId);
+-    WordSetNumber(wordSet, 0, PokemonParty_GetParam(pkm, PKM_PARAM_SP_ATTACK, NULL), 3, 1, 1);
+-    PokemonStatus_PrintFormattedRightToWindow(work, skill->windows[4], wordSet, 0x7a, 105, 1, PRINT_COLOR(1, 2, 0));
+-    GFL_WordSetSystemFree(wordSet);
+-    PokemonStatus_PrintToWindow(work, skill->windows[5], 0x72, 1, 1,
+-                                PokemonStatusSkill_GetStatColor(work, skill, nature, 4));
+-    wordSet = GFL_WordSetSystemCreateDefault(work->heapId);
+-    WordSetNumber(wordSet, 0, PokemonParty_GetParam(pkm, PKM_PARAM_SP_DEFENSE, NULL), 3, 1, 1);
+-    PokemonStatus_PrintFormattedRightToWindow(work, skill->windows[5], wordSet, 0x7b, 105, 1, PRINT_COLOR(1, 2, 0));
+-    GFL_WordSetSystemFree(wordSet);
+-    PokemonStatus_PrintToWindow(work, skill->windows[6], 0x73, 1, 1,
+-                                PokemonStatusSkill_GetStatColor(work, skill, nature, 5));
+-    wordSet = GFL_WordSetSystemCreateDefault(work->heapId);
+-    WordSetNumber(wordSet, 0, PokemonParty_GetParam(pkm, PKM_PARAM_SPEED, NULL), 3, 1, 1);
+-    PokemonStatus_PrintFormattedRightToWindow(work, skill->windows[6], wordSet, 0x7c, 105, 1, PRINT_COLOR(1, 2, 0));
+-    GFL_WordSetSystemFree(wordSet);
++    if (pkm == NULL || work->isEgg != FALSE || skill->showDetailTable == 0) {
++        PokemonStatus_PrintToWindow(work, skill->windows[0], 0x6e, 25, 1, PRINT_COLOR(15, 2, 0));
++        wordSet = GFL_WordSetSystemCreateDefault(work->heapId);
++        WordSetNumber(wordSet, 0, PokemonParty_GetParam(pkm, PKM_PARAM_HP, NULL), 3, 1, 1);
++        PokemonStatus_PrintFormattedRightToWindow(work, skill->windows[0], wordSet, 0x77, 95, 1, PRINT_COLOR(1, 2, 0));
++        GFL_WordSetSystemFree(wordSet);
++        PokemonStatus_PrintToWindow(work, skill->windows[0], 0x75, 99, 1, PRINT_COLOR(1, 2, 0));
++        wordSet = GFL_WordSetSystemCreateDefault(work->heapId);
++        WordSetNumber(wordSet, 0, PokemonParty_GetParam(pkm, PKM_PARAM_MAX_HP, NULL), 3, 1, 1);
++        PokemonStatus_PrintFormattedRightToWindow(work, skill->windows[0], wordSet, 0x76, 127, 1, PRINT_COLOR(1, 2, 0));
++        GFL_WordSetSystemFree(wordSet);
++
++        PokemonStatus_PrintToWindow(work, skill->windows[2], 0x6f, 1, 1,
++                                    PokemonStatusSkill_GetStatColor(work, skill, nature, 1));
++        wordSet = GFL_WordSetSystemCreateDefault(work->heapId);
++        WordSetNumber(wordSet, 0, PokemonParty_GetParam(pkm, PKM_PARAM_ATTACK, NULL), 3, 1, 1);
++        PokemonStatus_PrintFormattedRightToWindow(work, skill->windows[2], wordSet, 0x78, 105, 1, PRINT_COLOR(1, 2, 0));
++        GFL_WordSetSystemFree(wordSet);
++
++        PokemonStatus_PrintToWindow(work, skill->windows[3], 0x70, 1, 1,
++                                    PokemonStatusSkill_GetStatColor(work, skill, nature, 2));
++        wordSet = GFL_WordSetSystemCreateDefault(work->heapId);
++        WordSetNumber(wordSet, 0, PokemonParty_GetParam(pkm, PKM_PARAM_DEFENSE, NULL), 3, 1, 1);
++        PokemonStatus_PrintFormattedRightToWindow(work, skill->windows[3], wordSet, 0x79, 105, 1, PRINT_COLOR(1, 2, 0));
++        GFL_WordSetSystemFree(wordSet);
++
++        PokemonStatus_PrintToWindow(work, skill->windows[4], 0x71, 1, 1,
++                                    PokemonStatusSkill_GetStatColor(work, skill, nature, 3));
++        wordSet = GFL_WordSetSystemCreateDefault(work->heapId);
++        WordSetNumber(wordSet, 0, PokemonParty_GetParam(pkm, PKM_PARAM_SP_ATTACK, NULL), 3, 1, 1);
++        PokemonStatus_PrintFormattedRightToWindow(work, skill->windows[4], wordSet, 0x7a, 105, 1, PRINT_COLOR(1, 2, 0));
++        GFL_WordSetSystemFree(wordSet);
++
++        PokemonStatus_PrintToWindow(work, skill->windows[5], 0x72, 1, 1,
++                                    PokemonStatusSkill_GetStatColor(work, skill, nature, 4));
++        wordSet = GFL_WordSetSystemCreateDefault(work->heapId);
++        WordSetNumber(wordSet, 0, PokemonParty_GetParam(pkm, PKM_PARAM_SP_DEFENSE, NULL), 3, 1, 1);
++        PokemonStatus_PrintFormattedRightToWindow(work, skill->windows[5], wordSet, 0x7b, 105, 1, PRINT_COLOR(1, 2, 0));
++        GFL_WordSetSystemFree(wordSet);
++
++        PokemonStatus_PrintToWindow(work, skill->windows[6], 0x73, 1, 1,
++                                    PokemonStatusSkill_GetStatColor(work, skill, nature, 5));
++        wordSet = GFL_WordSetSystemCreateDefault(work->heapId);
++        WordSetNumber(wordSet, 0, PokemonParty_GetParam(pkm, PKM_PARAM_SPEED, NULL), 3, 1, 1);
++        PokemonStatus_PrintFormattedRightToWindow(work, skill->windows[6], wordSet, 0x7c, 105, 1, PRINT_COLOR(1, 2, 0));
++        GFL_WordSetSystemFree(wordSet);
++
++        if (pkm != NULL && work->isEgg == FALSE) {
++            GXRgb *pltt = (GXRgb *)(HW_DB_BG_PLTT + 0x1c0);
++
++            pltt[7] = 0x0257;
++            pltt[8] = 0x337e;
++            pltt[11] = 0x7e64;
++            pltt[12] = 0x7f73;
++            pltt[13] = 0x0e63;
++            pltt[14] = 0x3b70;
++
++            str = GFL_StringBufCreate(4, work->heapId);
++            for (i = 0; i < 6; i++) {
++                u32 iv = PokemonParty_GetParam(pkm, PKM_PARAM_IV_HP + sBb2StatRows[i].statIdx, NULL);
++                u8 rating = PokemonStatusSkill_GetIvRatingIndex(iv);
++
++                GFL_StringBufLoadString(str, sBb2RatingStrings[rating]);
++                PrintQueue_PrintColor(work->printQueue, BmpWindow_GetBitmap(skill->windows[sBb2StatRows[i].winIdx]), 59,
++                                      1, str, work->font, sBb2RatingColors[rating]);
++            }
++            GFL_StringBufFree(str);
++        }
++    } else {
++        u16 species = (u16)PokemonParty_GetParam(pkm, PKM_PARAM_SPECIES, NULL);
++        u16 form = (u16)PokemonParty_GetParam(pkm, PKM_PARAM_FORM, NULL);
++
++        PokemonStatus_PrintToWindow(work, skill->windows[0], 0x6e, 25, 1, PRINT_COLOR(15, 2, 0));
++        wordSet = GFL_WordSetSystemCreateDefault(work->heapId);
++        for (i = 0; i < 6; i++) {
++            BmpWindow *win = skill->windows[sBb2StatRows[i].winIdx];
++            u8 pkmStat = sBb2StatRows[i].statIdx;
++            u16 valColor = PRINT_COLOR(1, 2, 0);
++            u32 vals[3];
++            int c;
++
++            if (i > 0) {
++                u16 labelColor = PokemonStatusSkill_GetStatColor(work, skill, nature, i);
++                u16 shadow = (u16)((labelColor >> 5) & 0x1fu);
++
++                PokemonStatus_PrintToWindow(work, win, 0x6e + i, 1, 1, labelColor);
++                if (shadow == 9) {
++                    valColor = PRINT_COLOR(3, 4, 0);
++                } else if (shadow == 10) {
++                    valColor = PRINT_COLOR(5, 6, 0);
++                }
++            }
++
++            vals[0] = PML_PersonalGetParamSingle(species, form, pkmStat);
++            vals[1] = PokemonParty_GetParam(pkm, PKM_PARAM_EV_HP + pkmStat, NULL);
++            vals[2] = PokemonParty_GetParam(pkm, PKM_PARAM_IV_HP + pkmStat, NULL);
++            for (c = 0; c < 3; c++) {
++                WordSetNumber(wordSet, 0, vals[c], 3, 1, 1);
++                PokemonStatus_PrintFormattedRightToWindow(work, win, wordSet, 0x78, sBb2ColX[c], 1, valColor);
++            }
++        }
++        GFL_WordSetSystemFree(wordSet);
++    }
+ 
+     PokemonStatus_PrintToWindow(work, skill->windows[7], 0x74, 5, 1, PRINT_COLOR(15, 2, 0));
+     ability = PokemonParty_GetParam(pkm, PKM_PARAM_ABILITY, NULL);
+@@ -708,6 +882,20 @@ void PokemonStatusSkill_ClearForget(PokemonStatusWork *work, PokemonStatusSkillW
+ }
+ 
+ static void PokemonStatusSkill_HandleInput(PokemonStatusWork *work, PokemonStatusSkillWork *skill) {
++    if ((GCTX_HIDGetPressedKeys() & (PAD_BUTTON_L | PAD_BUTTON_R)) != 0 && work->isInputEnabled == TRUE &&
++        work->param->mode != PSTATUS_MODE_FORGET_MOVE && skill->isDragging != TRUE && work->seq == PSTA_SEQUENCE_MAIN &&
++        work->isEgg == FALSE && PrintQueue_IsEmpty(work->printQueue) != FALSE) {
++        u8 i;
++
++        GFL_BitmapFill(BmpWindow_GetBitmap(skill->windows[0]), 0);
++        for (i = 2; i <= 7; i++) {
++            GFL_BitmapFill(BmpWindow_GetBitmap(skill->windows[i]), 0);
++        }
++        skill->showDetailTable ^= 1u;
++        PokemonStatusSkill_PrintStats(work, skill);
++        GFL_SoundSEPlay(SEQ_SE_SYS_38);
++        return;
++    }
+     if (work->param->mode != PSTATUS_MODE_FORGET_MOVE) {
+         if (PokemonStatusSkill_HandleKeys(work, skill) == FALSE) {
+             PokemonStatusSkill_HandleTouch(work, skill);
+@@ -1318,7 +1506,7 @@ static void PokemonStatusSkill_DrawPlate(PokemonStatusWork *work, PokemonStatusS
+     }
+     if (plate->isDirty == TRUE) {
+         if (move != MOVE_NONE) {
+-            type = PML_MoveGetType(move);
++            type = bb2_get_box_pkm_move_type(PokemonStatus_GetBoxPkm(work), move);
+             CellActorSystem_GetCharProxy(work->typeIconChars[type], &proxy);
+             CellActor_SetImageProxy(plate->typeIcon, &proxy);
+             CellActor_SetPalette(plate->typeIcon, AppMenuCommon_GetTypeIconPaletteIndex(type), 1);
+diff --git a/src/app/pokemon_status/pokemon_status_sub.c b/src/app/pokemon_status/pokemon_status_sub.c
+index 6bc695e..d8f3db1 100644
+--- a/src/app/pokemon_status/pokemon_status_sub.c
++++ b/src/app/pokemon_status/pokemon_status_sub.c
+@@ -470,7 +470,7 @@ static void PokemonStatusSub_PrintInfo(PokemonStatusWork *work, PokemonStatusSub
+ 
+     if (work->isEgg == FALSE) {
+         wordSet = GFL_WordSetSystemCreateDefault(work->heapId);
+-        str = GFL_StringBufCreate(16, work->heapId);
++        str = GFL_StringBufCreate(32, work->heapId);
+         WordSetNumber(wordSet, 0, PML_PkmGetLevel(pkm), 3, 0, 1);
+         format = GFL_MessageDataLoadStringBufferNew(work->messageData, 3);
+         GFL_WordSetFormatStringBuffer(wordSet, str, format);
+@@ -487,7 +487,7 @@ static void PokemonStatusSub_PrintInfo(PokemonStatusWork *work, PokemonStatusSub
+     GFL_StringBufFree(str);
+ 
+     wordSet = GFL_WordSetSystemCreateDefault(work->heapId);
+-    str = GFL_StringBufCreate(16, work->heapId);
++    str = GFL_StringBufCreate(32, work->heapId);
+     loadItemNameToStringBuffer(wordSet, 0, PML_PkmGetParam(pkm, PKM_PARAM_ITEM, NULL));
+     format = GFL_MessageDataLoadStringBufferNew(work->messageData, 5);
+     GFL_WordSetFormatStringBuffer(wordSet, str, format);
+diff --git a/src/app/pokemon_status/pokemon_status_system.c b/src/app/pokemon_status/pokemon_status_system.c
+index 408b128..83b5cbc 100644
+--- a/src/app/pokemon_status/pokemon_status_system.c
++++ b/src/app/pokemon_status/pokemon_status_system.c
+@@ -24,6 +24,7 @@
+ #include "system/sound/sound_system.h"
+ #include "system/ui/ui_app_menu_common.h"
+ #include "system/ui/ui_wipe.h"
++#include "bb2_overworld.h"
+ #if defined(SDK_PORT_3DS)
+ #include "port_wide_layout.h"
+ #if defined(SDK_PORT_3DS)
+@@ -727,6 +728,15 @@ static void PokemonStatus_CheckTouch(PokemonStatusWork *work) {
+ static void PokemonStatus_HandleInput(PokemonStatusWork *work) {
+     if (work->isInputEnabled == TRUE && PrintQueue_IsEmpty(work->printQueue) == TRUE &&
+         PokemonStatus_HandleKeys(work) == FALSE) {
++        u32 x, y;
++
++        // Redux #103: a tap on the nickname, at the top right, renames the Pokémon (not an egg): leave as Back does,
++        // and the field's app call opens the name entry, then this screen again (bb2_party_rename_request)
++        if (work->touchHit == TOUCH_RECT_NONE && work->isEgg == FALSE && bb2_party_rename_allowed(work->param) &&
++            GFL_HIDGetTouchPressedPoint(&x, &y) == TRUE && x >= 174 && y < 18) {
++            bb2_party_rename_request(work->param, (u8)work->page);
++            work->touchHit = PSTA_BUTTON_BACK;
++        }
+         PokemonStatus_HandleTouch(work);
+     }
+ }

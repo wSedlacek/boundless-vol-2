@@ -1,0 +1,126 @@
+{
+  "schema": 1,
+  "scope": "Black 2 USA widescreen UI visual routes; not full-game or hardware acceptance",
+  "save_sha256": "e8754e818f03f1e6852d55a112c9d6e7f895a9ef2458ad03958a9764e6a3c15f",
+  "rom_sha1": "e51e6dfb8678a3d19dcd2a10691b96a569ca0abb",
+  "clock": "2026-12-03-12-00",
+  "routes": {
+    "start-menu": {
+      "script": "start-menu.txt",
+      "sha256": "a3ca80d9133b1ae7be3ae5db12a79971857a74bbb790b485284b4a64edbf3781"
+    },
+    "bag": {
+      "script": "bag.txt",
+      "sha256": "e7ce63e341cc8b0499d77611fc2a97bab3393840083f987c6ac227de11650e5d"
+    },
+    "summary": {
+      "script": "summary.txt",
+      "sha256": "74569ff00e838f57383ccbb1143812698851221eb1e4fbec3697fb8608c84be9"
+    },
+    "pokedex-list": {
+      "script": "pokedex-list.txt",
+      "sha256": "049e23b90304a163da207c123f6b477ef9988c26f86167fc62a7ac7edaf64709"
+    },
+    "options": {
+      "script": "options.txt",
+      "sha256": "5e34d1c63e9e2af157108be551838b9b9882ce85822159c280a3a99deabff20a"
+    },
+    "trainer-card": {
+      "script": "trainer-card.txt",
+      "sha256": "a699de47ae1c712a99f522aee3d7b4198a32bbf6af818e02a498abf2c817d998"
+    },
+    "catching-demo": {
+      "script": "catching-demo.txt",
+      "sha256": "946d92c885f98e0ab4ee38b82105a698ab0d483a0737a47fe5ce007eddbca8eb"
+    },
+    "summary-stats": {
+      "script": "summary-stats.txt",
+      "sha256": "69e13b8721e0cb86abc0186cdbee2628d3e42af87dd830d42f184174cfb362c9"
+    },
+    "pokedex-detail": {
+      "script": "pokedex-detail.txt",
+      "sha256": "79b463a96c890cd77ae069a5780a3864794c9e7c4af6c09332406e3fd1312ca3"
+    },
+    "pokedex-search": {
+      "script": "pokedex-search.txt",
+      "sha256": "bf90e44fb2bba1d748a38a0e4315d6c2ecb678a2ed18089eda8a9086a2b01894"
+    },
+    "summary-stats-to-memo": {
+      "script": "summary-stats-to-memo.txt",
+      "sha256": "6a7aa69c490312fef20c869ec9e071e6175678d580c436786e5437e388e60fab"
+    },
+    "speech-pointer": {
+      "script": "speech-pointer.txt",
+      "sha256": "51f68be78403a657380aff03f5b7feaf69add814cdc07b89902a2a777f49ad2e"
+    },
+    "route-banner": {
+      "script": "route-banner.txt",
+      "sha256": "dd969aea1294b227e010194301a9f2b986972cc812fa65abede06c7ee818dc92"
+    },
+    "route-banner-exit": {
+      "script": "route-banner-exit.txt",
+      "sha256": "7e42992b8bdb8f07684f1bfdc929b63f093b4d7d265df5abd55fc2cd31f7d799"
+    },
+    "aspertia-checkpoint": {
+      "script": "aspertia-checkpoint.txt",
+      "sha256": "731eaaa80339a608c9798a7b1071198d660a1e52b1fb66ebd09b2fb43b0b8d99"
+    },
+    "shop-browse": {
+      "script": "shop-browse.txt",
+      "sha256": "4db65df89933ef0d3849a61ed7527842123a513b2aac0a1620f5b93f901eadde",
+      "save_sha256": "c1a3465b85d510b8c83e6cbb2ef0f19f07636c071d134d331e374e1e989f458d",
+      "save_source": "Private shop checkpoint produced by shop-checkpoint.txt; canonical CRC copies valid."
+    },
+    "shop-checkpoint": {
+      "script": "shop-checkpoint.txt",
+      "sha256": "2823db56f1044c8e3304a48a7580872b9c2aa2019541abf088a4c01b8642ad45",
+      "save_sha256": "a0203c75a31d62ecaee4b7a4d5554929e3f1b77121093817413760edefa24eb0",
+      "save_source": "Private Aspertia checkpoint produced by aspertia-checkpoint.txt."
+    },
+    "shop-amount": {
+      "script": "shop-amount.txt",
+      "sha256": "83e2c2a4b7339a3796959b2359e5f3f21ecc277298ad6886df1de0f28776afb8",
+      "save_sha256": "c1a3465b85d510b8c83e6cbb2ef0f19f07636c071d134d331e374e1e989f458d",
+      "save_source": "Private shop checkpoint produced by shop-checkpoint.txt; canonical CRC copies valid."
+    },
+    "shop-cancel": {
+      "script": "shop-cancel.txt",
+      "sha256": "68b8dfeae4940e738fade1fc7e3843b1b708f9daf4b981a77f1fea59c5645e25",
+      "save_sha256": "c1a3465b85d510b8c83e6cbb2ef0f19f07636c071d134d331e374e1e989f458d",
+      "save_source": "Private shop checkpoint produced by shop-checkpoint.txt; canonical CRC copies valid."
+    },
+    "pc-system-message": {
+      "script": "pc-system-message.txt",
+      "sha256": "ca883a6517b225c88820b5b93d575a6c28f56c686a52723df0b39625dfc946ab",
+      "save_sha256": "c1a3465b85d510b8c83e6cbb2ef0f19f07636c071d134d331e374e1e989f458d",
+      "save_source": "Private shop checkpoint produced by shop-checkpoint.txt; canonical CRC copies valid."
+    },
+    "pc-storage": {
+      "script": "pc-storage.txt",
+      "sha256": "33389d39d0346f1f54bb201ebb463f6da14ac5da643effeaa19f6dd6e7a19b1b",
+      "save_sha256": "c1a3465b85d510b8c83e6cbb2ef0f19f07636c071d134d331e374e1e989f458d",
+      "save_source": "Private shop checkpoint produced by shop-checkpoint.txt; canonical CRC copies valid."
+    },
+    "route-banner-repeat": {
+      "script": "route-banner-repeat.txt",
+      "sha256": "8ae5d1ebf17faf4d05c885166002b341c3b6410eba55b8d94cd5d9385da49212"
+    },
+    "route-banner-spring": {
+      "script": "route-banner-spring.txt",
+      "sha256": "dd969aea1294b227e010194301a9f2b986972cc812fa65abede06c7ee818dc92",
+      "clock": "2026-05-03-12-00"
+    },
+    "join-florist-browse": {
+      "script": "join-florist-browse.txt",
+      "sha256": "4bf000d5a72e17a615b80a06ca2b83c3239bed8a34a4b3a5140ceb7d48c47408",
+      "save_sha256": "f90a73031161a1cc5b2098769f04aa98f541a7348aa6a1dbd17a1286aba3d4cc",
+      "save_source": "Synthetic scene derivative of pinned RoCs-PC save: location and matching saved gimmick state only. See build/external-save-fixtures/rocs-black2/join-florist-scene.json; not travel acceptance."
+    },
+    "join-florist-cycle": {
+      "script": "join-florist-cycle.txt",
+      "sha256": "348bd47130ee4e68dc1c3a51de0432ff6a5a18bcc560ee594774e1e63f181c67",
+      "save_sha256": "f90a73031161a1cc5b2098769f04aa98f541a7348aa6a1dbd17a1286aba3d4cc",
+      "save_source": "Synthetic scene derivative of pinned RoCs-PC save: location and matching saved gimmick state only. See build/external-save-fixtures/rocs-black2/join-florist-scene.json; not travel acceptance."
+    }
+  }
+}

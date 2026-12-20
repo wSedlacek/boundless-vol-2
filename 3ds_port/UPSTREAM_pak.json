@@ -1,0 +1,49 @@
+{
+  "commit": "1e285ca10a81d74bcd520bf4caa7ab6b0eb7c3c7",
+  "excluded": {},
+  "files": [
+    {
+      "blob": "ab51c81598e1e9301a4d3901e0bfac62e168226c",
+      "bytes": 1986,
+      "destination": "3ds_port/pak/Makefile",
+      "mode": "100644",
+      "sha256": "7e90b8c19f641fddc2b79c15254109720c817c68d5398926d318461c9da8f41c",
+      "source": "port/pak/Makefile"
+    },
+    {
+      "blob": "d1afe64e4e5b4c91b3b1822665c9465afb8b304b",
+      "bytes": 2834,
+      "destination": "3ds_port/pak/include/pak.h",
+      "mode": "100644",
+      "sha256": "111dd21f4e172e7e254e00d4d4c6f75219b78afa4bc8d9d6b3628cdb5597405c",
+      "source": "port/pak/include/pak.h"
+    },
+    {
+      "blob": "ba9b1ad725d47426a169e9e2e11d41dcab99dedb",
+      "bytes": 20471,
+      "destination": "3ds_port/pak/src/pak.c",
+      "mode": "100644",
+      "sha256": "68fb23c1398b829e21b0db76e2ba2104aaa209f127397fa1d42f4eceebdb00a3",
+      "source": "port/pak/src/pak.c"
+    },
+    {
+      "blob": "5877945cf3a1ab8c5544b6357ddfed39e9bea658",
+      "bytes": 981,
+      "destination": "3ds_port/pak/tests/make_python_fixture.py",
+      "mode": "100644",
+      "sha256": "2d2a8cff0506eb0d10fab73dc1ecd888388f8ea66d7f5559925ca6e829526ce7",
+      "source": "port/pak/tests/make_python_fixture.py"
+    },
+    {
+      "blob": "a6fca69702ebbe2309f441700861042d17ed33d3",
+      "bytes": 11703,
+      "destination": "3ds_port/pak/tests/test_pak.c",
+      "mode": "100644",
+      "sha256": "86b0b2a3e4815e48c5329f90c1af27ae19e657d541363e3263c5302547f3bf4a",
+      "source": "port/pak/tests/test_pak.c"
+    }
+  ],
+  "license": "GPL-3.0; preserve embedded third-party notices",
+  "repository": "https://github.com/EzequielLuppino/Black-And-White-2-3DS.git",
+  "schema": 1
+}

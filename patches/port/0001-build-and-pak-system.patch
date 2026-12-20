@@ -1,0 +1,548 @@
+diff --git a/port/common.mk b/port/common.mk
+index 0cc41fd..cfa02b5 100644
+--- a/port/common.mk
++++ b/port/common.mk
+@@ -36,6 +36,13 @@ else
+ PORT_DEFINES += -DWHITE2
+ endif
+ 
++PORT_DEBUG ?= 0
++ifeq ($(PORT_DEBUG),1)
++PORT_DEFINES += -DPORT_DEBUG=1
++else
++PORT_DEFINES += -DPORT_DEBUG=0
++endif
++
+ # Matching how Metrowerks compiled the originals:
+ #   gnu89 inline rules match how the SDK's .c files use `inline`.
+ #   No strict aliasing: the SDK reinterprets memory through casts on purpose.
+diff --git a/port/game/Makefile b/port/game/Makefile
+index 8aa2c4c..eb66876 100644
+--- a/port/game/Makefile
++++ b/port/game/Makefile
+@@ -56,7 +56,7 @@ $(OUT)/obj/%.o: $(ROOT)/%.c | $(OVERLAY_MK)
+ 	$(PORT_RENAME_OVERLAY)
+ 
+ # The game's own entry point, renamed so that the app's main() can call it.
+-$(OUT)/obj/src/system/main.o: $(ROOT)/src/system/main.c | $(OVERLAY_MK)
++$(OUT)/obj/src/system/game/game_main.o: $(ROOT)/src/system/game/game_main.c | $(OVERLAY_MK)
+ 	@mkdir -p $(dir $@)
+ 	@echo "  CC  main.c (as BW2Main)"
+ 	@$(CC) $(CFLAGS) -Dmain=BW2Main -MMD -MP -c $< -o $@
+@@ -87,7 +87,7 @@ LIBRARIES := $(LIBNITRO) $(LIBNNS) $(LIBTWL) $(LIBLIBS)
+ 
+ APP_OBJS := $(OUT)/app/main_3ds.o $(OUT)/app/start.o $(OUT)/app/port_compose.o \
+             $(OUT)/app/port_gx3d_pica.o $(OUT)/app/port_pica_abi.o $(OUT)/app/gx3d_passthrough_shbin.o \
+-            $(OUT)/app/port_osd.o $(OUT)/app/port_lowermenu.o $(OUT)/app/port_rompick.o
++            $(OUT)/app/port_osd.o $(OUT)/app/port_rompick.o
+ PROGRAM_ELF := $(OUT)/Black-And-White-2-3DS.elf
+ PROGRAM_3DSX := $(OUT)/Black-And-White-2-3DS.3dsx
+ # The Homebrew Launcher's entry: the title, a line about it and the icon
+@@ -171,12 +171,6 @@ $(OUT)/app/port_osd.o: $(PORT)/game/app/port_osd.c $(PORT)/game/app/port_osd.h
+ 	@echo "  CC  port_osd.c"
+ 	@$(CC) $(PORT_CFLAGS) $(PORT_OWN_CFLAGS) -I$(PORT)/game/app -MMD -MP -c $< -o $@
+ 
+-# The lower screen as a menu: plain C.
+-$(OUT)/app/port_lowermenu.o: $(PORT)/game/app/port_lowermenu.c $(PORT)/game/app/port_lowermenu.h $(PORT)/game/app/port_osd.h
+-	@mkdir -p $(dir $@)
+-	@echo "  CC  port_lowermenu.c"
+-	@$(CC) $(PORT_CFLAGS) $(PORT_OWN_CFLAGS) -I$(PORT)/game/app -MMD -MP -c $< -o $@
+-
+ # The player's game file: the file browser and the ROM's checks (libctru).
+ $(OUT)/app/port_rompick.o: $(PORT)/game/app/port_rompick.c $(PORT)/game/app/port_rompick.h $(PORT)/game/app/port_osd.h
+ 	@mkdir -p $(dir $@)
+@@ -196,7 +190,7 @@ $(OUT)/app/port_gx3d_pica.o: $(PORT)/game/app/port_gx3d_pica.c $(PORT)/game/app/
+ $(OUT)/app/port_pica_abi.o: $(PORT)/game/app/port_pica_abi.c $(PORT)/game/app/port_pica.h
+ 	@mkdir -p $(dir $@)
+ 	@echo "  CC  port_pica_abi.c"
+-	@$(CC) $(PORT_CFLAGS) $(PORT_OWN_CFLAGS) -fshort-enums -I$(PORT)/nitro/include -I$(DEVKITPRO)/libctru/include -I$(PORT)/game/app -MMD -MP -c $< -o $@
++	@$(CC) $(filter-out -fno-short-enums,$(PORT_CFLAGS)) -fshort-enums $(PORT_OWN_CFLAGS) -I$(PORT)/nitro/include -I$(DEVKITPRO)/libctru/include -I$(PORT)/game/app -MMD -MP -c $< -o $@
+ 
+ # The PICA200 vertex program, assembled into one blob and linked as data
+ # (the generated symbol is gx3d_passthrough_shbin, consumed by
+@@ -220,12 +214,12 @@ $(OUT)/app/debug/%.o: $(PORT)/game/app/debug/%.c $(PORT)/game/app/debug/debug_in
+ 
+ $(PROGRAM_ELF): $(APP_OBJS) $(DEBUG_OBJS) $(LIB) $(LIBRARIES)
+ 	@echo "  LD  $(notdir $@)"
+-	@$(CC) $(PORT_CFLAGS) -Wl,--allow-multiple-definition $(APP_DEBUG_LDFLAGS) -specs=3dsx.specs -L$(DEVKITPRO)/libctru/lib \
++	@$(CC) $(PORT_CFLAGS) -Wl,--allow-multiple-definition $(APP_DEBUG_LDFLAGS) -specs=3dsx.specs -L$(DEVKITPRO)/libctru/lib -L$(DEVKITPRO)/portlibs/3ds/lib \
+ 		$(APP_OBJS) $(DEBUG_OBJS) \
+ 		$(APP_DEBUG_FIRST_LIBS) -lctru \
+ 		-Wl,--whole-archive $(LIB) -Wl,--no-whole-archive \
+ 		-Wl,--start-group $(LIBRARIES) -Wl,--end-group \
+-		-lcitro3d -lctru -lm -o $@
++		-lmbedtls -lmbedx509 -lmbedcrypto -lcitro3d -lctru -lm -o $@
+ 
+ $(PROGRAM_SMDH): $(APP_ICON)
+ 	@echo "  SMDH $(notdir $@)"
+@@ -244,3 +238,57 @@ endif
+ 
+ clean:
+ 	rm -rf $(OUT)
++
++# ---------------------------------------------------------------------------
++# The resident (Platinum) display pipeline: docs/PIPELINE_PORT.md stage B.
++RESIDENT_SRCS := main_3ds port_compose_pica port_gx3d_pica port_pica_abi port_fmv vram_owner capture_contract capture_arith soft_reset_shutdown
++RESIDENT_OBJS := $(patsubst %,$(OUT)/resident/%.o,$(RESIDENT_SRCS))
++$(OUT)/resident/port_pica_abi.o: $(PORT)/game/resident/port_pica_abi.c FORCE
++	@mkdir -p $(dir $@)
++	@echo "  CC  resident/port_pica_abi.c"
++	@$(CC) $(filter-out -fno-short-enums,$(PORT_CFLAGS)) -fshort-enums $(PORT_OWN_CFLAGS) -I$(PORT)/nitro/include -I$(DEVKITPRO)/libctru/include -I$(PORT)/game/resident -MMD -MP -c $< -o $@
++$(OUT)/resident/port_fmv.o: $(PORT)/game/resident/port_fmv.c $(PORT)/nitro/include/nitro_port_fmv.h $(PORT)/nitro/third_party/pl_mpeg.h FORCE
++	@mkdir -p $(dir $@)
++	@echo "  CC  resident/port_fmv.c"
++	@$(CC) $(filter-out -fno-short-enums -O2 -Os,$(PORT_CFLAGS)) -fshort-enums -O3 $(PORT_OWN_CFLAGS) -Wno-unused-function -I$(PORT)/nitro/include -I$(PORT)/nitro/third_party -I$(DEVKITPRO)/libctru/include -I$(PORT)/game/resident -MMD -MP -c $< -o $@
++RESIDENT_HOT_CFLAGS := -O3 -fbuiltin -fno-math-errno -fno-trapping-math
++$(OUT)/resident/port_gx3d_pica.o: $(PORT)/game/resident/port_gx3d_pica.c $(PORT)/game/resident/resident_bw2.h FORCE
++	@mkdir -p $(dir $@)
++	@echo "  CC  resident/port_gx3d_pica.c"
++	@$(CC) $(PORT_CFLAGS) $(RESIDENT_HOT_CFLAGS) $(PORT_OWN_CFLAGS) $(APP_DEBUG_FLAGS) -I$(PORT)/nitro/include -I$(DEVKITPRO)/libctru/include -I$(PORT)/game/resident -include resident_bw2.h -MMD -MP -c $< -o $@
++$(OUT)/resident/port_compose_pica.o: $(PORT)/game/resident/port_compose_pica.c FORCE
++	@mkdir -p $(dir $@)
++	@echo "  CC  resident/port_compose_pica.c"
++	@$(CC) $(PORT_CFLAGS) $(RESIDENT_HOT_CFLAGS) $(PORT_OWN_CFLAGS) $(APP_DEBUG_FLAGS) -I$(PORT)/nitro/include -I$(DEVKITPRO)/libctru/include -I$(PORT)/game/resident -I$(PORT)/game/app -MMD -MP -c $< -o $@
++$(OUT)/resident/%.o: $(PORT)/game/resident/%.c FORCE
++	@mkdir -p $(dir $@)
++	@echo "  CC  resident/$(notdir $<)"
++	@$(CC) $(PORT_CFLAGS) $(PORT_OWN_CFLAGS) $(APP_DEBUG_FLAGS) -I$(PORT)/nitro/include -I$(DEVKITPRO)/libctru/include -I$(PORT)/game/resident -I$(PORT)/game/app -MMD -MP -c $< -o $@
++.PHONY: resident-check
++resident-check:
++	@$(MAKE) -k $(RESIDENT_OBJS)
++
++RESIDENT_SHADERS := $(PORT)/game/resident/gx3d_passthrough.v.pica $(PORT)/game/resident/gx3d_shadow_cast.v.pica \
++                    $(PORT)/game/resident/gx3d_shadow_recv.v.pica $(PORT)/game/resident/gx3d_passthrough_3d.v.pica
++$(OUT)/resident/gx3d_passthrough.shbin: $(RESIDENT_SHADERS)
++	@mkdir -p $(dir $@)
++	@echo "  PICASSO resident/gx3d_passthrough"
++	@picasso -o $@ $(RESIDENT_SHADERS)
++$(OUT)/resident/gx3d_passthrough_shbin.o: $(OUT)/resident/gx3d_passthrough.shbin
++	@echo "  BIN2S resident/gx3d_passthrough"
++	@cd $(OUT)/resident && bin2s gx3d_passthrough.shbin | $(DEVKITARM)/bin/arm-none-eabi-as -o gx3d_passthrough_shbin.o
++RESIDENT_APP_OBJS := $(RESIDENT_OBJS) $(OUT)/app/start.o $(OUT)/app/port_rompick.o $(OUT)/app/port_osd.o $(OUT)/resident/gx3d_passthrough_shbin.o
++RESIDENT_ELF := $(OUT)/Black-And-White-2-3DS-resident.elf
++RESIDENT_3DSX := $(OUT)/Black-And-White-2-3DS-resident.3dsx
++.PHONY: resident-program
++resident-program: $(RESIDENT_3DSX)
++$(RESIDENT_ELF): $(RESIDENT_APP_OBJS) $(LIB) $(LIBRARIES)
++	@echo "  LD  $(notdir $@)"
++	@$(CC) $(PORT_CFLAGS) -Wl,--allow-multiple-definition -Wl,--no-wchar-size-warning -Wl,--no-enum-size-warning -Wl,--no-warn-execstack -Wl,-Map,$(OUT)/resident.map -specs=3dsx.specs -L$(DEVKITPRO)/libctru/lib -L$(DEVKITPRO)/portlibs/3ds/lib \
++		$(RESIDENT_APP_OBJS) -lctru \
++		-Wl,--whole-archive $(LIB) -Wl,--no-whole-archive \
++		-Wl,--start-group $(LIBRARIES) -Wl,--end-group \
++		-lmbedtls -lmbedx509 -lmbedcrypto -lcitro3d -lctru -lm -o $@
++$(RESIDENT_3DSX): $(RESIDENT_ELF) $(PROGRAM_SMDH)
++	@echo "  3DSX $(notdir $@)"
++	@$(DEVKITPRO)/tools/bin/3dsxtool $< $@ --smdh=$(PROGRAM_SMDH)
+diff --git a/port/nitro/Makefile b/port/nitro/Makefile
+index 5baea8a..5c3462c 100644
+--- a/port/nitro/Makefile
++++ b/port/nitro/Makefile
+@@ -58,9 +58,18 @@ PORT_SKIP := dgt.c mi_memory.c mi_swap.c mi_uncompress.c
+ 
+ PORT_SRCS := $(filter-out $(addprefix $(PORT)/nitro/src/,$(PORT_SKIP)), \
+                 $(wildcard $(PORT)/nitro/src/*.c))
++PORT_SRCS += $(PORT)/nitro/src/platform/livesync_proto.c
++PORT_SRCS += $(PORT)/nitro/src/platform/livesync_qr.c
++PORT_SRCS += $(PORT)/nitro/src/platform/linkroom_proto.c
++PORT_SRCS += $(PORT)/nitro/src/platform/online_proto.c
++PORT_SRCS += $(PORT)/nitro/src/platform/otel_proto.c
+ ifeq ($(TARGET),3ds)
+ PORT_SRCS += $(PORT)/nitro/src/platform/3ds.c
+ PORT_SRCS += $(PORT)/nitro/src/platform/net_3ds.c
++PORT_SRCS += $(PORT)/nitro/src/platform/livesync_3ds.c
++PORT_SRCS += $(PORT)/nitro/src/platform/linkroom_3ds.c
++PORT_SRCS += $(PORT)/nitro/src/platform/online_3ds.c
++PORT_SRCS += $(PORT)/nitro/src/platform/otel_3ds.c
+ else
+ PORT_SRCS += $(PORT)/nitro/src/platform/host.c
+ endif
+@@ -111,7 +120,16 @@ $(OUT)/port/%.o: $(PORT)/%.c
+ # the same results (no fused multiply-add on the 3DS's VFP): its edges and
+ # vertices ~0.5 ms less a scene on the console (2026-11-28).
+ # The same results (no fused multiply-add on the 3DS's VFP), loops unrolled.
+-$(OUT)/port/nitro/src/port_gx3d_vertex.o: PORT_CFLAGS_OWN += -O3
++# Hot port rendering TUs: -O3 + inline builtins + no errno/trapping math on VFP
++# (never applied to DS game C or NitroSDK, keeping DS semantics 100% untouched).
++PORT_HOT_CFLAGS := -O3 -fbuiltin -fno-math-errno -fno-trapping-math
++$(OUT)/port/nitro/src/port_gx3d_vertex.o: PORT_CFLAGS_OWN += $(PORT_HOT_CFLAGS)
++$(OUT)/port/nitro/src/port_gx3d.o: PORT_CFLAGS_OWN += $(PORT_HOT_CFLAGS)
++$(OUT)/port/nitro/src/port_render2d.o: PORT_CFLAGS_OWN += $(PORT_HOT_CFLAGS)
++$(OUT)/port/nitro/src/port_upscale.o: PORT_CFLAGS_OWN += $(PORT_HOT_CFLAGS)
++$(OUT)/port/nitro/src/port_xbrz.o: PORT_CFLAGS_OWN += $(PORT_HOT_CFLAGS)
++$(OUT)/port/nitro/src/port_gx3d_texture.o: PORT_CFLAGS_OWN += $(PORT_HOT_CFLAGS)
++$(OUT)/port/nitro/src/port_sound_chip.o: PORT_CFLAGS_OWN += $(PORT_HOT_CFLAGS)
+ # PORT_PROF=1: the geometry's code hooked for main_3ds.c's sampler (only
+ # this file: with all the port's code hooked the console crashed at start)
+ ifeq ($(PORT_PROF),1)
+@@ -130,6 +148,26 @@ $(OUT)/port/nitro/src/platform/net_3ds.o: $(PORT)/nitro/src/platform/net_3ds.c
+ 	@mkdir -p $(dir $@)
+ 	@echo "  CC  platform/net_3ds.c"
+ 	@$(CC) $(PORT_CFLAGS) -I$(DEVKITPRO)/libctru/include -MMD -MP -c $< -o $@
++# (C-Gear LiveSync HTTP/HTTPS/WebSocket/mDNS server: libctru sockets + 3ds-mbedtls)
++$(OUT)/port/nitro/src/platform/livesync_3ds.o: $(PORT)/nitro/src/platform/livesync_3ds.c
++	@mkdir -p $(dir $@)
++	@echo "  CC  platform/livesync_3ds.c"
++	@$(CC) $(PORT_CFLAGS) -I$(DEVKITPRO)/libctru/include -I$(DEVKITPRO)/portlibs/3ds/include -I$(PORT)/nitro/include -MMD -MP -c $< -o $@
++# (LinkRoom Internet Room Relay WS/WSS client: libctru sockets + 3ds-mbedtls)
++$(OUT)/port/nitro/src/platform/linkroom_3ds.o: $(PORT)/nitro/src/platform/linkroom_3ds.c
++	@mkdir -p $(dir $@)
++	@echo "  CC  platform/linkroom_3ds.c"
++	@$(CC) $(PORT_CFLAGS) -I$(DEVKITPRO)/libctru/include -I$(DEVKITPRO)/portlibs/3ds/include -I$(PORT)/nitro/include -MMD -MP -c $< -o $@
++# (Online Services async HTTP/TLS worker: Mystery Gift, GTS, Wonder Trade)
++$(OUT)/port/nitro/src/platform/online_3ds.o: $(PORT)/nitro/src/platform/online_3ds.c
++	@mkdir -p $(dir $@)
++	@echo "  CC  platform/online_3ds.c"
++	@$(CC) $(PORT_CFLAGS) -I$(DEVKITPRO)/libctru/include -I$(PORT)/nitro/include -MMD -MP -c $< -o $@
++# (Unified OpenTelemetry OTLP/JSON v1 Logs, Metrics, Traces runtime)
++$(OUT)/port/nitro/src/platform/otel_3ds.o: $(PORT)/nitro/src/platform/otel_3ds.c
++	@mkdir -p $(dir $@)
++	@echo "  CC  platform/otel_3ds.c"
++	@$(CC) $(PORT_CFLAGS) -I$(DEVKITPRO)/libctru/include -I$(PORT)/nitro/include -MMD -MP -c $< -o $@
+ endif
+ 
+ $(PAK_OBJ): $(PORT)/pak/src/pak.c $(PORT)/pak/include/pak.h
+diff --git a/port/pak/include/pak.h b/port/pak/include/pak.h
+index d1afe64..b8c2f38 100644
+--- a/port/pak/include/pak.h
++++ b/port/pak/include/pak.h
+@@ -35,6 +35,11 @@ typedef enum PakResult {
+  */
+ PakResult pak_open(const char *path, const char *expected_build_id, Pak **out_pak);
+ 
++/* Allow one additional pinned 40-hex-char ROM SHA-1 (supplied by a bespoke
++ * standalone CIA's read-only romfs:/rom_sha1.txt) alongside stock Black 2 and
++ * White 2 SHA-1 digests. Invalid digests are ignored. */
++void pak_allow_rom_sha1(const char *hex_sha1);
++
+ /* The player's cartridge image (.nds, full or trimmed) read in place, its
+  * NitroFS files by their FAT IDs. Only the header's tables are checked here:
+  * the ROM's identity is the caller's (port_rompick.c). */
+@@ -60,6 +65,13 @@ PakResult pak_read(Pak *pak, uint32_t file_id, uint32_t offset,
+  * 2048 at most); only raised. The memory comes as the blocks are used. */
+ void pak_set_cache_blocks(Pak *pak, uint32_t blocks);
+ 
++/* Optional platform memory budget for lazy cache allocations. Without a
++ * callback the portable reader uses malloc normally. Cache denial never
++ * changes read results: existing blocks are reused or reads bypass caching.
++ * Call under the same serialization used for pak_read. */
++void pak_set_cache_budget(Pak *pak, uint64_t (*heap_free)(void), uint64_t reserve);
++
++
+ /* How many reads of the file itself (not from the blocks kept) there have
+  * been, and their bytes. */
+ void pak_stats(const Pak *pak, uint32_t *disk_reads, uint64_t *disk_bytes);
+diff --git a/port/pak/src/pak.c b/port/pak/src/pak.c
+index ba9b1ad..389d2e7 100644
+--- a/port/pak/src/pak.c
++++ b/port/pak/src/pak.c
+@@ -68,6 +68,8 @@ struct Pak {
+     unsigned char *scratch; /* (for reading several blocks at once) */
+     uint64_t last_miss_end; /* (the end of the last read of the file: read_cached's read-ahead) */
+     size_t scratch_size;
++    uint64_t (*heap_free)(void);
++    uint64_t heap_reserve;
+ };
+ 
+ static uint32_t read_u32(const unsigned char *bytes)
+@@ -85,9 +87,30 @@ static int hex_nibble(char c)
+ {
+     if (c >= '0' && c <= '9') return c - '0';
+     if (c >= 'a' && c <= 'f') return c - 'a' + 10;
++    if (c >= 'A' && c <= 'F') return c - 'A' + 10;
+     return -1;
+ }
+ 
++static unsigned char sAllowedVariantSha1[20];
++static int sHasAllowedVariantSha1;
++
++void pak_allow_rom_sha1(const char *hex_sha1)
++{
++    unsigned char parsed[20];
++    size_t i;
++
++    if (hex_sha1 == NULL) return;
++    for (i = 0; i < 20; ++i) {
++        int hi = hex_nibble(hex_sha1[2 * i]);
++        int lo = hex_nibble(hex_sha1[2 * i + 1]);
++        if (hi < 0 || lo < 0) return;
++        parsed[i] = (unsigned char)((hi << 4) | lo);
++    }
++    if (hex_sha1[40] != '\0') return;
++    memcpy(sAllowedVariantSha1, parsed, sizeof(sAllowedVariantSha1));
++    sHasAllowedVariantSha1 = 1;
++}
++
+ static int matches_sha1(const unsigned char *digest, const char *hex)
+ {
+     size_t i;
+@@ -103,7 +126,9 @@ static int supported_sha1(const unsigned char *digest)
+ {
+     /* Keep these in sync with builder/verify_rom.py (Black 2 and White 2, USA). */
+     return matches_sha1(digest, "e51e6dfb8678a3d19dcd2a10691b96a569ca0abb") ||
+-           matches_sha1(digest, "b5d7490be7b415b8f1e672a53e978a9cc667e56a");
++           matches_sha1(digest, "b5d7490be7b415b8f1e672a53e978a9cc667e56a") ||
++           (sHasAllowedVariantSha1 &&
++            memcmp(digest, sAllowedVariantSha1, sizeof(sAllowedVariantSha1)) == 0);
+ }
+ 
+ static int read_exact(FILE *file, void *data, size_t length)
+@@ -384,33 +409,39 @@ static struct PakBlock *cached_block(Pak *pak, uint32_t number)
+  * 0, and not in slot_of until it is (keep_block). Slots get their memory
+  * as they're first used, in order; if there's none for one, the cache
+  * stays at the slots it has (the rest of the program needing it more). */
++static int cache_room(const Pak *pak, size_t size)
++{
++    uint64_t available;
++    if (pak->heap_free == NULL) return 1;
++    available = pak->heap_free();
++    return available >= pak->heap_reserve && size <= available - pak->heap_reserve;
++}
++
+ static struct PakBlock *free_slot(Pak *pak)
+ {
+-    for (;;) {
+-        struct PakBlock *slot = NULL;
+-        uint32_t i;
+-        for (i = 0; i < pak->slots; ++i) {
+-            struct PakBlock *b = &pak->blocks[i];
+-            if (b->length == 0) {
+-                slot = b;
+-                break;
+-            }
+-            if (slot == NULL || b->used < slot->used) slot = b;
+-        }
+-        if (slot == NULL) return NULL;
+-        if (slot->length != 0) {
+-            pak->slot_of[slot->number] = 0;
+-            slot->length = 0;
+-        }
+-        if (slot->data == NULL) {
+-            slot->data = (unsigned char *)malloc(PAK_BLOCK_BYTES);
+-            if (slot->data == NULL) {
+-                pak->slots = (uint32_t)(slot - pak->blocks);
+-                continue;
+-            }
++    struct PakBlock *empty = NULL, *oldest = NULL;
++    uint32_t i;
++
++    for (i = 0; i < pak->slots; ++i) {
++        struct PakBlock *b = &pak->blocks[i];
++        if (b->data == NULL) {
++            if (empty == NULL) empty = b;
++        } else {
++            if (b->length == 0) return b;
++            if (oldest == NULL || b->used < oldest->used) oldest = b;
+         }
+-        return slot;
+     }
++    if (empty != NULL && cache_room(pak, PAK_BLOCK_BYTES)) {
++        empty->data = (unsigned char *)malloc(PAK_BLOCK_BYTES);
++        if (empty->data != NULL) return empty;
++    }
++    /* Budget pressure is temporary. Reuse the LRU allocation instead of
++     * permanently reducing the configured slot limit after one denial. */
++    if (oldest != NULL) {
++        pak->slot_of[oldest->number] = 0;
++        oldest->length = 0;
++    }
++    return oldest;
+ }
+ 
+ static uint32_t block_length(const Pak *pak, uint32_t number)
+@@ -433,16 +464,22 @@ static struct PakBlock *keep_block(Pak *pak, uint32_t number, const unsigned cha
+     return slot;
+ }
+ 
+-/* A buffer of at least size bytes for reading several blocks at once
+- * (kept for the next time); NULL if there's no memory for one. */
+-static unsigned char *scratch(Pak *pak, size_t size)
++/* A buffer of up to size bytes (capped at PAK_SCRATCH_MAX) for reading several
++ * blocks at once, kept for reuse. Never destroys an existing scratch buffer when
++ * a larger request is denied by the heap budget; returns whatever size is ready
++ * in *avail so callers can clamp runs instead of losing read-ahead & caching. */
++static unsigned char *scratch_capped(Pak *pak, size_t size, size_t *avail)
+ {
+-    if (size > PAK_SCRATCH_MAX) return NULL;
++    if (size > PAK_SCRATCH_MAX) size = PAK_SCRATCH_MAX;
+     if (pak->scratch_size < size) {
+-        free(pak->scratch);
+-        pak->scratch = (unsigned char *)malloc(size);
+-        pak->scratch_size = pak->scratch != NULL ? size : 0;
++        size_t grow = size - pak->scratch_size;
++        if (cache_room(pak, grow)) {
++            free(pak->scratch);
++            pak->scratch = (unsigned char *)malloc(size);
++            pak->scratch_size = pak->scratch != NULL ? size : 0;
++        }
+     }
++    *avail = pak->scratch_size;
+     return pak->scratch;
+ }
+ 
+@@ -473,6 +510,7 @@ static PakResult read_cached(Pak *pak, uint64_t absolute, unsigned char *out, si
+         const struct PakBlock *b = cached_block(pak, n);
+         uint64_t start = (uint64_t)n * PAK_BLOCK_BYTES, from, to, run_end;
+         uint32_t m;
++        size_t buf_size = 0;
+         unsigned char *buf;
+ 
+         if (b != NULL) {
+@@ -487,34 +525,69 @@ static PakResult read_cached(Pak *pak, uint64_t absolute, unsigned char *out, si
+          * kept whole (the first and last too, though the read wants only
+          * part of them: the next read of the same piece finds them all). */
+         for (m = n; m < last && pak->slot_of[m + 1u] == 0; ++m) {}
+-        if (m == last && pak->last_miss_end != 0 && start + PAK_NEAR_BEFORE >= pak->last_miss_end &&
+-            start <= pak->last_miss_end + PAK_NEAR_AFTER) {
+-            uint32_t k;
+-            for (k = 0; k < PAK_READ_AHEAD && m + 1u < pak->nblocks && pak->slot_of[m + 1u] == 0; ++k) ++m;
+-        }
+-        run_end = (uint64_t)m * PAK_BLOCK_BYTES + block_length(pak, m);
+-        pak->last_miss_end = run_end;
+-        from = absolute > start ? absolute : start;
+-        to = end < run_end ? end : run_end;
+-        buf = scratch(pak, (size_t)(run_end - start));
+-        if (buf == NULL) {
+-            /* (too big for the buffer: what's wanted straight into out,
+-             * the blocks it covers whole kept) */
+-            uint32_t k;
+-            if (read_file(pak, from, out + (from - absolute), (size_t)(to - from)) != PAK_OK)
+-                return PAK_ERR_IO;
+-            for (k = n; k <= m; ++k) {
+-                uint64_t s = (uint64_t)k * PAK_BLOCK_BYTES;
+-                if (s >= from && s + block_length(pak, k) <= to)
+-                    (void)keep_block(pak, k, out + (s - absolute));
++        {
++            uint32_t m_need = m;
++            if (m == last && pak->last_miss_end != 0 && start + PAK_NEAR_BEFORE >= pak->last_miss_end &&
++                start <= pak->last_miss_end + PAK_NEAR_AFTER) {
++                uint32_t k;
++                for (k = 0; k < PAK_READ_AHEAD && m + 1u < pak->nblocks && pak->slot_of[m + 1u] == 0; ++k) ++m;
++            }
++            run_end = (uint64_t)m * PAK_BLOCK_BYTES + block_length(pak, m);
++            buf = scratch_capped(pak, (size_t)(run_end - start), &buf_size);
++            if (buf != NULL && buf_size >= PAK_BLOCK_BYTES) {
++                uint32_t max_blocks = (uint32_t)(buf_size / PAK_BLOCK_BYTES);
++                if (m - n + 1u > max_blocks) {
++                    m = n + max_blocks - 1u;
++                    run_end = (uint64_t)m * PAK_BLOCK_BYTES + block_length(pak, m);
++                }
++                pak->last_miss_end = run_end;
++                from = absolute > start ? absolute : start;
++                to = end < run_end ? end : run_end;
++                {
++                    uint32_t k;
++                    if (read_file(pak, start, buf, (size_t)(run_end - start)) != PAK_OK)
++                        return PAK_ERR_IO;
++                    for (k = n; k <= m; ++k)
++                        (void)keep_block(pak, k, buf + (size_t)(k - n) * PAK_BLOCK_BYTES);
++                    memcpy(out + (from - absolute), buf + (from - start), (size_t)(to - from));
++                }
++            } else {
++                /* No scratch buffer: drop speculative read-ahead. */
++                m = m_need;
++                run_end = (uint64_t)m * PAK_BLOCK_BYTES + block_length(pak, m);
++                pak->last_miss_end = run_end;
++                from = absolute > start ? absolute : start;
++                to = end < run_end ? end : run_end;
++                if (n == m) {
++                    /* Single-block read with no scratch buffer: read the full block
++                     * directly into an available/LRU cache slot so sub-8 KB reads
++                     * (such as SDAT wave chunks) still populate the block cache. */
++                    uint32_t blen = block_length(pak, n);
++                    struct PakBlock *slot = free_slot(pak);
++                    if (slot != NULL) {
++                        if (read_file(pak, start, slot->data, blen) != PAK_OK)
++                            return PAK_ERR_IO;
++                        slot->length = blen;
++                        slot->number = n;
++                        slot->used = ++pak->clock;
++                        pak->slot_of[n] = (uint16_t)(slot - pak->blocks + 1);
++                        memcpy(out + (from - absolute), slot->data + (from - start), (size_t)(to - from));
++                    } else if (read_file(pak, from, out + (from - absolute), (size_t)(to - from)) != PAK_OK) {
++                        return PAK_ERR_IO;
++                    }
++                } else {
++                    /* (too big for the buffer: what's wanted straight into out,
++                     * the blocks it covers whole kept) */
++                    uint32_t k;
++                    if (read_file(pak, from, out + (from - absolute), (size_t)(to - from)) != PAK_OK)
++                        return PAK_ERR_IO;
++                    for (k = n; k <= m; ++k) {
++                        uint64_t s = (uint64_t)k * PAK_BLOCK_BYTES;
++                        if (s >= from && s + block_length(pak, k) <= to)
++                            (void)keep_block(pak, k, out + (s - absolute));
++                    }
++                }
+             }
+-        } else {
+-            uint32_t k;
+-            if (read_file(pak, start, buf, (size_t)(run_end - start)) != PAK_OK)
+-                return PAK_ERR_IO;
+-            for (k = n; k <= m; ++k)
+-                (void)keep_block(pak, k, buf + (size_t)(k - n) * PAK_BLOCK_BYTES);
+-            memcpy(out + (from - absolute), buf + (from - start), (size_t)(to - from));
+         }
+         n = m + 1u;
+     }
+@@ -544,6 +617,13 @@ void pak_set_cache_blocks(Pak *pak, uint32_t blocks)
+     if (blocks > pak->slots) pak->slots = blocks;
+ }
+ 
++void pak_set_cache_budget(Pak *pak, uint64_t (*heap_free)(void), uint64_t reserve)
++{
++    if (pak == NULL) return;
++    pak->heap_free = heap_free;
++    pak->heap_reserve = reserve;
++}
++
+ void pak_stats(const Pak *pak, uint32_t *disk_reads, uint64_t *disk_bytes)
+ {
+     if (disk_reads) *disk_reads = pak != NULL ? pak->disk_reads : 0;
+diff --git a/port/tools/gen_headers.py b/port/tools/gen_headers.py
+index bc7413c..56f7ac8 100644
+--- a/port/tools/gen_headers.py
++++ b/port/tools/gen_headers.py
+@@ -49,11 +49,16 @@ def main() -> int:
+         print(f"Generated the game's headers in {output} (message IDs from port/text_ids)")
+         return 0
+ 
+-    # Each message file's header of its message IDs
++    # Use the pinned generator's public function in one interpreter. Its JSON-backed
++    # text sources cache validated tables; a new subprocess per file discards that cache.
++    sys.path.insert(0, str(ROOT))
++    from tools.text.text_ids import header
++
+     for directory in ("system", "script"):
+         for source in sorted((ROOT / "res" / "text" / directory).glob("*.txt")):
+-            run("tools/text/text_ids.py", str(source.relative_to(ROOT)),
+-                str(output / "text" / directory / source.with_suffix(".h").name))
++            target = output / "text" / directory / source.with_suffix(".h").name
++            target.parent.mkdir(parents=True, exist_ok=True)
++            target.write_text(header(source), encoding="utf-8")
+ 
+     # The easy chat words, numbered across their categories' message files
+     run("tools/text/pms_words.py", str(output / "constants" / "pms_words.h"))
+diff --git a/port/tools/render2d_replay/stubs.c b/port/tools/render2d_replay/stubs.c
+index 39ead08..294db11 100644
+--- a/port/tools/render2d_replay/stubs.c
++++ b/port/tools/render2d_replay/stubs.c
+@@ -43,6 +43,7 @@ void NitroPort_WideLayout(int engine, struct NitroRender2DSplit *split) { (void)
+ #ifndef RENDER2D_REC
+ int NitroPort_WideArtCount(void) { return 0; }
+ #endif
++int NitroPort_WideArtHasObj(void) { return 0; }
+ const uint16_t *NitroPort_WideArtPicture(int picture, int *w, int *h, int *dx, int *dy) { (void)picture; (void)w; (void)h; (void)dx; (void)dy; return NULL; }
+ uint32_t NitroPort_WideArtSerial(void) { return 0; }
+ const uint16_t *NitroPort_WideArtFindNear(uint64_t key, int curH, int curV, int periodH, int periodV, int maxH,
+diff --git a/port/tools/render2d_replay/stubs_host.c b/port/tools/render2d_replay/stubs_host.c
+index 882bc7f..da7a8ef 100644
+--- a/port/tools/render2d_replay/stubs_host.c
++++ b/port/tools/render2d_replay/stubs_host.c
+@@ -45,6 +45,7 @@ void NitroPort_WideLayout(int engine, struct NitroRender2DSplit *split) { (void)
+ #ifndef RENDER2D_REC
+ int NitroPort_WideArtCount(void) { return 0; }
+ #endif
++int NitroPort_WideArtHasObj(void) { return 0; }
+ const uint16_t *NitroPort_WideArtPicture(int picture, int *w, int *h, int *dx, int *dy) { (void)picture; (void)w; (void)h; (void)dx; (void)dy; return NULL; }
+ uint32_t NitroPort_WideArtSerial(void) { return 0; }
+ const uint16_t *NitroPort_WideArtFindNear(uint64_t key, int curH, int curV, int periodH, int periodV, int maxH,

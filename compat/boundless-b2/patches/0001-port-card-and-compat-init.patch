@@ -1,0 +1,160 @@
+diff --git a/port/game/resident/main_3ds.c b/port/game/resident/main_3ds.c
+index 49e468e..bac2ab2 100644
+--- a/port/game/resident/main_3ds.c
++++ b/port/game/resident/main_3ds.c
+@@ -583,6 +583,8 @@ static void MkdirParents(const char *path)
+     mkdir(buf, 0777);
+ }
+ 
++static char sCompatRomfsErr[256];
++
+ static void InitRuntimePaths(void)
+ {
+     extern void NitroPort_SetPakWarmPath(const char *path);
+@@ -644,6 +646,58 @@ static void InitRuntimePaths(void)
+     MkdirParents(sRuntimeDir);
+ #endif
+     NitroPort_SetPakWarmPath(sWarmPath);
++    {
++        extern bool bb2_compat_init_buf(const uint8_t *file_buf, size_t file_size);
++        extern bool bb2_compat_init_al6_buf(const uint8_t *file_buf, size_t file_size);
++        extern bool bb2_compat_init_al8_buf(const uint8_t *file_buf, size_t file_size);
++        extern bool bb2_compat_init_wild_bgm_buf(const uint8_t *file_buf, size_t file_size);
++        static const struct {
++            const char *path;
++            bool (*init_fn)(const uint8_t *, size_t);
++        } kCompatBins[4] = {
++            { "romfs:/boundless_al4.bin", bb2_compat_init_buf },
++            { "romfs:/boundless_al6.bin", bb2_compat_init_al6_buf },
++            { "romfs:/boundless_al8.bin", bb2_compat_init_al8_buf },
++            { "romfs:/boundless_ost_wild.bin", bb2_compat_init_wild_bgm_buf },
++        };
++        for (size_t ci = 0; ci < 4; ci++) {
++            FILE *f = fopen(kCompatBins[ci].path, "rb");
++            if (f != NULL) {
++                long sz = 0;
++                if (fseek(f, 0, SEEK_END) == 0) {
++                    sz = ftell(f);
++                }
++                if (sz > 0 && sz <= 0x200000L && fseek(f, 0, SEEK_SET) == 0) {
++                    uint8_t *buf = (uint8_t *)malloc((size_t)sz);
++                    if (buf != NULL) {
++                        if (fread(buf, 1, (size_t)sz, f) != (size_t)sz ||
++                            !kCompatBins[ci].init_fn(buf, (size_t)sz)) {
++                            free(buf);
++                        }
++                    }
++                }
++                fclose(f);
++            }
++        }
++        {
++            extern bool bb2_compat_verify_romfs(const char *compat_version_txt, char *err_buf, size_t err_buf_len);
++            char ver_buf[128];
++            ver_buf[0] = '\0';
++            FILE *vf = fopen("romfs:/compat_version.txt", "rb");
++            if (vf != NULL) {
++                if (fgets(ver_buf, sizeof(ver_buf), vf) == NULL) {
++                    ver_buf[0] = '\0';
++                }
++                fclose(vf);
++            }
++            sCompatRomfsErr[0] = '\0';
++            if (!bb2_compat_verify_romfs(ver_buf[0] ? ver_buf : NULL, sCompatRomfsErr, sizeof(sCompatRomfsErr))) {
++                if (sCompatRomfsErr[0] == '\0') {
++                    snprintf(sCompatRomfsErr, sizeof(sCompatRomfsErr), "Boundless RomFS compatibility mismatch");
++                }
++            }
++        }
++    }
+ }
+ 
+ const char *NitroPort_DataDir(void)
+@@ -5463,12 +5517,16 @@ int main(int argc, char **argv)
+ 
+     /* Feature 13 / Architecture D7: try the embedded RomFS pack first, then
+      * the SD development path. Saves always stay under DATA_DIR. */
+-    error = ResolvePack() ? NULL : "no data pack";
++    error = ResolvePack() ? (sCompatRomfsErr[0] != '\0' ? sCompatRomfsErr : NULL) : "no data pack";
+     if (error != NULL) {
+         ShowLogNow();
+         NitroPort_Log("Can't start: %s.", error);
+-        NitroPort_Log("Put " PAK_FILENAME " and manifest.json (made with the builder "
+-                      "from your own cartridge) in RomFS or in " DATA_DIR "/.");
++        if (sCompatRomfsErr[0] != '\0') {
++            NitroPort_Log("Rebuild the full Boundless Black 2 CIA with the matching v1.1.0 RomFS.");
++        } else {
++            NitroPort_Log("Put " PAK_FILENAME " and manifest.json (made with the builder "
++                          "from your own cartridge) in RomFS or in " DATA_DIR "/.");
++        }
+         WaitForStart();
+     } else {
+         svcGetThreadPriority(&priority, CUR_THREAD_HANDLE);
+diff --git a/port/nitro/src/port_card.c b/port/nitro/src/port_card.c
+index 1419d6c..4c90685 100644
+--- a/port/nitro/src/port_card.c
++++ b/port/nitro/src/port_card.c
+@@ -18,7 +18,9 @@
+ #include <string.h>
+ #include <unistd.h>
+ 
+-#define SAVE_BYTES (512u * 1024u)
++#define SAVE_BYTES (1024u * 1024u)
++#define BB2_FLASH_8MBITS_EX ((CARDBackupType)0x00ff1402u)
++#define BB2_FLASH_8MBITS    ((CARDBackupType)0x00001402u)
+ #define ERASE_SECTOR_BYTES (64u * 1024u)
+ #define ERASE_SUBSECTOR_BYTES 4096u
+ #define ERASE_PAGE_BYTES 256u
+@@ -277,32 +279,7 @@ static BOOL open_save(void)
+         (size = ftell(sSave)) != (long)SAVE_BYTES) goto invalid;
+     if (fseek(sSave, 0, SEEK_SET) != 0 ||
+         fread(sImage, 1, SAVE_BYTES, sSave) != SAVE_BYTES) goto invalid;
+-    {
+-        static u8 sOriginal[SAVE_BYTES];
+-
+-        memcpy(sOriginal, sImage, SAVE_BYTES);
+-        if (convert_old_save(sImage)) {
+-            /* (the file as it was, beside it; then the DS's layout in it) */
+-            char keep[512];
+-            FILE *f;
+-
+-            snprintf(keep, sizeof(keep), "%s.old-layout", sSavePath);
+-            f = fopen(keep, "wb");
+-            if (f == NULL || fwrite(sOriginal, 1, SAVE_BYTES, f) != SAVE_BYTES || fclose(f) != 0) {
+-                if (f != NULL) {
+-                    fclose(f);
+-                }
+-                NitroPort_Log("[card] the save is in the older ports' layout, but %s can't be written: left as it is",
+-                              keep);
+-                memcpy(sImage, sOriginal, SAVE_BYTES);
+-            } else if (!store(0, SAVE_BYTES)) {
+-                NitroPort_Log("[card] the save couldn't be converted to the DS's layout");
+-            } else {
+-                NitroPort_Log("[card] the save converted from the older ports' layout to the DS's (the old one: %s)",
+-                              keep);
+-            }
+-        }
+-    }
++    (void)convert_old_save;
+     return TRUE;
+ invalid:
+     close_save();
+@@ -616,12 +593,14 @@ static CARDResult execute_card_command(CARDRequest request)
+         return CARD_RESULT_FAILURE;
+     }
+     if (request == CARD_REQ_IDENTIFY) {
+-        /* Black 2 and White 2 use the 4 Mbit flash chip. Reject other sizes
+-         * so the port can never silently corrupt a 512 KiB .sav image. */
+-        return cmd->type == CARD_BACKUP_TYPE_FLASH_4MBITS_EX && open_save()
++        /* Boundless Black 2 uses the 8 Mbit (1 MiB) flash chip (0x00ff1402). */
++        BOOL type_ok = (cmd->type == BB2_FLASH_8MBITS_EX ||
++                        cmd->type == BB2_FLASH_8MBITS);
++        return type_ok && open_save()
+                    ? CARD_RESULT_SUCCESS : CARD_RESULT_UNSUPPORTED;
+     }
+-    if (cmd->type != CARD_BACKUP_TYPE_FLASH_4MBITS_EX)
++    if (cmd->type != BB2_FLASH_8MBITS_EX &&
++        cmd->type != BB2_FLASH_8MBITS)
+         return CARD_RESULT_UNSUPPORTED;
+ 
+     switch (request) {

@@ -1,0 +1,455 @@
+#ifndef NITRO_PORT_LIVESYNC_H
+#define NITRO_PORT_LIVESYNC_H
+
+/*
+ * Native 3DS C-Gear LiveSync interface (HTTP + RFC 6455 WebSocket + mDNS).
+ *
+ * Uses only standard integer/size types so both libctru (3ds.h) platform code
+ * and NitroSDK / pokebw2 game code can include this header without conflicts.
+ */
+
+#include <stddef.h>
+#include <stdint.h>
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+#define NITRO_LIVESYNC_PROTOCOL_VERSION 1
+#define NITRO_LIVESYNC_DEFAULT_PORT     8765
+#define NITRO_LIVESYNC_MAX_PARTY        6
+#define NITRO_LIVESYNC_MAX_BOXES        40
+#define NITRO_LIVESYNC_BOX_SLOTS        30
+#define NITRO_LIVESYNC_MAX_BAG_ITEMS    512
+#define NITRO_LIVESYNC_MAX_EXT_FORMS    192
+#define NITRO_LIVESYNC_MAX_OWNED_SHINY  256
+#define NITRO_LIVESYNC_MAX_OWNED_FORMS  384
+#define NITRO_LIVESYNC_MAX_PC_HELD      256
+#define NITRO_LIVESYNC_MAX_BATTLE_OPPS  6
+#define NITRO_LIVESYNC_QR_MAX_SIZE      33 /* QR Versions 1..4 (21..33 modules) */
+
+enum {
+    NITRO_LIVESYNC_OFF = 0,
+    NITRO_LIVESYNC_WAITING_WIFI = 1,
+    NITRO_LIVESYNC_LISTENING = 2,
+    NITRO_LIVESYNC_CONNECTED = 3,
+    NITRO_LIVESYNC_ERROR = 4
+};
+
+enum {
+    NITRO_LS_EVT_NONE = 0,
+    NITRO_LS_EVT_SAVE_LOADED,
+    NITRO_LS_EVT_NEW_GAME,
+    NITRO_LS_EVT_GAME_SAVED,
+    NITRO_LS_EVT_ZONE_CHANGED,
+    NITRO_LS_EVT_DIFFICULTY_CHANGED,
+    NITRO_LS_EVT_STARTER_CHOSEN,
+    NITRO_LS_EVT_BADGE_EARNED,
+    NITRO_LS_EVT_FLAG_CHANGED,
+    NITRO_LS_EVT_WORK_CHANGED,
+    NITRO_LS_EVT_SCRIPT_STARTED,
+    NITRO_LS_EVT_WORLD_STATE_CHANGED,
+    NITRO_LS_EVT_BATTLE_START,
+    NITRO_LS_EVT_BATTLE_END,
+    NITRO_LS_EVT_POKEMON_CAUGHT,
+    NITRO_LS_EVT_POKEMON_RECEIVED,
+    NITRO_LS_EVT_POKEMON_EVOLVED,
+    NITRO_LS_EVT_EGG_RECEIVED,
+    NITRO_LS_EVT_EGG_HATCHED,
+    NITRO_LS_EVT_DEX_SEEN,
+    NITRO_LS_EVT_ITEM_OBTAINED,
+    NITRO_LS_EVT_ITEM_USED,
+    NITRO_LS_EVT_GROTTO_VISITED,
+    NITRO_LS_EVT_NPC_TRADE_COMPLETED
+};
+
+enum {
+    NITRO_LS_BADGE_UNOVA = 0,
+    NITRO_LS_BADGE_JOHTO = 1,
+    NITRO_LS_BADGE_LEAGUE = 2
+};
+
+enum {
+    NITRO_LS_BATTLE_WILD = 0,
+    NITRO_LS_BATTLE_TRAINER = 1
+};
+
+enum {
+    NITRO_LS_STYLE_SINGLE = 0,
+    NITRO_LS_STYLE_DOUBLE = 1,
+    NITRO_LS_STYLE_TRIPLE = 2,
+    NITRO_LS_STYLE_ROTATION = 3
+};
+
+enum {
+    NITRO_LS_RESULT_WIN = 0,
+    NITRO_LS_RESULT_LOSE = 1,
+    NITRO_LS_RESULT_FLEE = 2,
+    NITRO_LS_RESULT_CAPTURE = 3,
+    NITRO_LS_RESULT_DRAW = 4
+};
+
+enum {
+    NITRO_LS_DEST_PARTY = 0,
+    NITRO_LS_DEST_BOX = 1
+};
+
+typedef struct NitroLiveSyncStatus {
+    uint8_t state;
+    uint8_t clientCount;
+    uint16_t port;
+    uint32_t ip; /* Host-order IPv4 (0 if offline) */
+    uint32_t eventsSent;
+    char hostname[40];
+    char url[64];
+    char mdnsUrl[64];
+    uint8_t tlsReady;
+    char tlsHostname[64];
+    char wssUrl[96];
+} NitroLiveSyncStatus;
+
+typedef struct NitroLiveSyncMon {
+    uint16_t species;
+    uint16_t heldItem;
+    uint16_t ability;
+    uint16_t hp;
+    uint16_t maxHp;
+    uint16_t moves[4];
+    uint16_t metLocation;
+    uint32_t exp;
+    uint32_t pid;
+    uint8_t slot;
+    uint8_t form;
+    uint8_t gender; /* 0=male, 1=female, 2=genderless */
+    uint8_t level;
+    uint8_t shiny;
+    uint8_t egg;
+    uint8_t ball;
+    uint8_t nature;
+    uint8_t ivs[6]; /* HP, Atk, Def, SpA, SpD, Spe */
+    uint8_t evs[6]; /* HP, Atk, Def, SpA, SpD, Spe */
+    uint8_t pp[4];
+    char nickname[28];
+    char otName[24];
+} NitroLiveSyncMon;
+
+typedef struct NitroLiveSyncBattleOpp {
+    uint16_t species;
+    uint8_t form;
+    uint8_t level;
+} NitroLiveSyncBattleOpp;
+
+typedef struct NitroLiveSyncBattleInfo {
+    uint8_t kind;  /* NITRO_LS_BATTLE_* */
+    uint8_t style; /* NITRO_LS_STYLE_* */
+    uint8_t oppCount;
+    uint8_t result; /* NITRO_LS_RESULT_* (for battle_end) */
+    uint16_t zoneId;
+    uint16_t trainers[2];
+    NitroLiveSyncBattleOpp opps[NITRO_LIVESYNC_MAX_BATTLE_OPPS];
+} NitroLiveSyncBattleInfo;
+
+typedef struct NitroLiveSyncExtForm {
+    uint16_t species;
+    uint32_t normalMask;
+    uint32_t shinyMask;
+} NitroLiveSyncExtForm;
+
+typedef struct NitroLiveSyncOwnedShiny {
+    uint16_t species;
+    uint8_t form;
+    uint8_t box; /* 0 = party, 1..40 = PC box */
+    uint8_t slot;
+} NitroLiveSyncOwnedShiny;
+
+typedef struct NitroLiveSyncOwnedForm {
+    uint16_t species;
+    uint8_t form;
+    uint8_t shiny;
+} NitroLiveSyncOwnedForm;
+
+typedef struct NitroLiveSyncBagEntry {
+    uint16_t id;
+    uint16_t count;
+} NitroLiveSyncBagEntry;
+
+typedef struct NitroLiveSyncSnapshot {
+    uint8_t inGame;
+    char game[20]; /* "black2", "white2", "boundless-b2" */
+
+    /* Trainer & metadata */
+    char trainerName[24];
+    uint16_t tid;
+    uint16_t sid;
+    uint8_t gender;
+    uint32_t playSeconds;
+    uint8_t difficulty; /* 0=easy, 1=normal, 2=challenge */
+    int8_t starter;     /* -1=none, 0=snivy, 1=tepig, 2=oshawott */
+    uint16_t zoneId;
+    uint8_t season;
+    uint8_t timeOfDay;
+
+    /* Badges & leagues */
+    uint8_t unovaBadgeMask;
+    uint8_t johtoBadgeMask;
+    uint8_t firstLeague;
+    uint8_t johtoLeague;
+
+    /* Party */
+    uint8_t partyCount;
+    NitroLiveSyncMon party[NITRO_LIVESYNC_MAX_PARTY];
+
+    /* Vanilla Pokédex bitmaps */
+    uint8_t hasVanillaDex;
+    uint8_t vanillaCaught[84];
+    uint8_t vanillaSeen[4][84]; /* male, female, shinyMale, shinyFemale */
+    uint8_t vanillaSeenForms[2][11]; /* normal, shiny */
+
+    /* Extended Pokédex (Boundless Black 2) */
+    uint8_t hasExtDex;
+    uint16_t extDexBytes;
+    uint8_t extCaught[154];
+    uint8_t extSeen[4][154];
+    uint16_t extFormCount;
+    NitroLiveSyncExtForm extForms[NITRO_LIVESYNC_MAX_EXT_FORMS];
+
+    /* Bag & extra TMs */
+    uint16_t bagCount;
+    NitroLiveSyncBagEntry bag[NITRO_LIVESYNC_MAX_BAG_ITEMS];
+    uint8_t extraTmLen;
+    uint8_t extraTm[64];
+
+    /* Event flags */
+    uint16_t stdFlagsLen;
+    uint8_t stdFlags[384];
+    uint16_t extFlagsLen;
+    uint8_t extFlags[128];
+    uint16_t rgnFlagsLen;
+    uint8_t rgnFlags[384];
+    uint16_t rgnExtraFlagsLen;
+    uint8_t rgnExtraFlags[64];
+
+    /* Event works */
+    uint16_t stdWorksCount;
+    uint16_t stdWorks[431];
+    uint16_t extWorksCount;
+    uint16_t extWorks[128];
+    uint16_t rgnWorksCount;
+    uint16_t rgnWorks[256];
+    uint16_t highWorksCount;
+    uint16_t highWorks[64];
+
+    /* PC boxes metadata */
+    uint8_t boxesTotal;
+    uint8_t boxesUnlocked;
+    uint8_t boxOccupiedCounts[NITRO_LIVESYNC_MAX_BOXES];
+    uint8_t boxWallpapers[NITRO_LIVESYNC_MAX_BOXES];
+    char boxNames[NITRO_LIVESYNC_MAX_BOXES][24];
+
+    /* Owned summary across party + all PC boxes */
+    uint16_t ownedShinyCount;
+    NitroLiveSyncOwnedShiny ownedShinies[NITRO_LIVESYNC_MAX_OWNED_SHINY];
+    uint16_t ownedFormCount;
+    NitroLiveSyncOwnedForm ownedForms[NITRO_LIVESYNC_MAX_OWNED_FORMS];
+    uint16_t pcHeldItemCount;
+    uint16_t pcHeldItems[NITRO_LIVESYNC_MAX_PC_HELD];
+
+    /* Active battle (if mid-battle on snapshot) */
+    uint8_t hasActiveBattle;
+    NitroLiveSyncBattleInfo activeBattle;
+
+    /* Hidden Grottos (20 grottos, IDs 0..19) */
+    uint32_t grottoVisitedMask;
+    uint32_t grottoFilledMask;
+    int8_t currentGrottoId; /* 0..19 when inside Zone 600, -1 otherwise */
+
+    /* In-game & Xtransceiver (Yancy/Curtis) trades */
+    uint32_t xtransceiverCompletedMask; /* bits 0..11 = Yancy, 12..23 = Curtis */
+    uint16_t xtransceiverCounter;       /* work 0x4189 (0..11) */
+    uint16_t xtransceiverLastSpecies;   /* NatDex species last traded to Yancy/Curtis */
+    uint8_t xtransceiverBase;           /* 0=male/Yancy, 12=female/Curtis */
+    uint8_t xtransceiverCallCount;      /* HollowRivalSave.values[5] (0..51) */
+    uint8_t xtransceiverMeeting;        /* HollowRivalSave.meeting (0/1/2) */
+    uint8_t xtransceiverMet;            /* HollowRivalSave.met */
+    uint8_t xtransceiverHasSpecies;     /* HollowRivalSave.hasSpecies */
+    uint8_t fieldTradedMask;            /* 4-bit mask from TradedPokemonSave slots 0..3 */
+} NitroLiveSyncSnapshot;
+
+typedef struct NitroLiveSyncBox {
+    uint8_t boxIndex;
+    uint8_t wallpaper;
+    uint8_t monCount;
+    char name[24];
+    NitroLiveSyncMon mons[NITRO_LIVESYNC_BOX_SLOTS];
+} NitroLiveSyncBox;
+
+typedef struct NitroLiveSyncEvent {
+    uint8_t type;
+    union {
+        struct {
+            uint16_t zoneId;
+            uint16_t prevZoneId;
+        } zone;
+        struct {
+            uint8_t difficulty;
+        } difficulty;
+        struct {
+            uint8_t starter;
+            uint16_t species;
+        } starter;
+        struct {
+            uint8_t region;
+            uint8_t badge;
+            uint8_t unovaMask;
+            uint8_t johtoMask;
+        } badge;
+        struct {
+            uint16_t flagId;
+            uint8_t value;
+        } flag;
+        struct {
+            uint16_t workId;
+            uint16_t oldValue;
+            uint16_t value;
+        } work;
+        struct {
+            uint16_t zoneId;
+            uint16_t scriptId;
+        } script;
+        struct {
+            uint8_t season;
+            uint8_t timeOfDay;
+        } world;
+        NitroLiveSyncBattleInfo battle;
+        struct {
+            NitroLiveSyncMon mon;
+            uint16_t zoneId;
+            uint8_t newDex;
+            uint8_t destination;
+            uint8_t box;
+            uint8_t slot;
+        } monEvent;
+        struct {
+            uint8_t slot;
+            uint16_t fromSpecies;
+            uint16_t toSpecies;
+        } evolve;
+        struct {
+            uint8_t slot;
+            uint16_t species;
+            uint16_t zoneId;
+            uint8_t form;
+            uint8_t shiny;
+        } egg;
+        struct {
+            uint16_t species;
+            uint8_t form;
+            uint8_t gender;
+            uint8_t shiny;
+        } dexSeen;
+        struct {
+            uint16_t itemId;
+            int32_t delta;
+            uint16_t total;
+            uint16_t zoneId;
+        } item;
+        struct {
+            uint8_t grottoId;
+            uint32_t visitedMask;
+        } grotto;
+        struct {
+            uint8_t tradeId;
+            uint16_t species;
+            uint16_t zoneId;
+        } npcTrade;
+    } u;
+} NitroLiveSyncEvent;
+
+typedef struct NitroLiveSyncProvider {
+    int (*fill_snapshot)(NitroLiveSyncSnapshot *out);
+    int (*fill_box)(uint8_t boxIndex, NitroLiveSyncBox *out);
+    int (*fill_party)(NitroLiveSyncMon outParty[NITRO_LIVESYNC_MAX_PARTY], uint8_t *outCount);
+} NitroLiveSyncProvider;
+
+/* Streaming write callback used by portable JSON / protocol emitters. */
+typedef int (*NitroLiveSyncWriteFn)(void *ctx, const char *data, size_t len);
+
+/* ---- Control & status (3DS platform + C-Gear UI) ---- */
+void NitroPort_LiveSyncRegisterProvider(const NitroLiveSyncProvider *provider);
+void NitroPort_LiveSyncSetEnabled(int enabled);
+int NitroPort_LiveSyncIsEnabled(void);
+void NitroPort_LiveSyncGetStatus(NitroLiveSyncStatus *out);
+int NitroPort_LiveSyncTakeActivity(void);
+void NitroPort_LiveSyncPollGame(void);
+void NitroPort_LiveSyncSuspend(int suspended);
+void NitroPort_LiveSyncShutdown(void);
+
+/* ---- Event emitters (safe to call from GameThread; no-op when disabled) ---- */
+void NitroPort_LiveSyncEmitSimple(uint8_t type);
+void NitroPort_LiveSyncEmitZone(uint16_t zoneId, uint16_t prevZoneId);
+void NitroPort_LiveSyncEmitDifficulty(uint8_t difficulty);
+void NitroPort_LiveSyncEmitStarter(uint8_t starter, uint16_t species);
+void NitroPort_LiveSyncEmitBadge(uint8_t region, uint8_t badge, uint8_t unovaMask, uint8_t johtoMask);
+void NitroPort_LiveSyncEmitFlag(uint16_t flagId, uint8_t value);
+void NitroPort_LiveSyncEmitWork(uint16_t workId, uint16_t oldValue, uint16_t value);
+void NitroPort_LiveSyncEmitScript(uint16_t zoneId, uint16_t scriptId);
+void NitroPort_LiveSyncEmitWorldState(uint8_t season, uint8_t timeOfDay);
+void NitroPort_LiveSyncEmitBattleStart(const NitroLiveSyncBattleInfo *info);
+void NitroPort_LiveSyncEmitBattleEnd(uint8_t result, uint8_t kind, uint16_t trainer0, uint16_t trainer1);
+void NitroPort_LiveSyncEmitCatch(const NitroLiveSyncMon *mon, uint8_t newDex, uint8_t dest, uint8_t box, uint8_t slot,
+                                 uint16_t zoneId);
+void NitroPort_LiveSyncEmitReceiveMon(const NitroLiveSyncMon *mon, uint8_t dest, uint8_t box, uint8_t slot,
+                                      uint16_t zoneId);
+void NitroPort_LiveSyncEmitEvolve(uint8_t slot, uint16_t fromSpecies, uint16_t toSpecies);
+void NitroPort_LiveSyncEmitEgg(uint8_t hatched, uint8_t slot, uint16_t species, uint8_t form, uint8_t shiny,
+                               uint16_t zoneId);
+void NitroPort_LiveSyncEmitDexSeen(uint16_t species, uint8_t form, uint8_t gender, uint8_t shiny);
+void NitroPort_LiveSyncEmitItem(uint16_t itemId, int32_t delta, uint16_t total, uint16_t zoneId);
+void NitroPort_LiveSyncEmitGrotto(uint8_t grottoId, uint32_t visitedMask);
+void NitroPort_LiveSyncEmitNpcTrade(uint8_t tradeId, uint16_t species, uint16_t zoneId);
+void NitroPort_LiveSyncNotifyPartyDirty(void);
+void NitroPort_LiveSyncNotifyBoxDirty(uint8_t boxIndex);
+
+/* ---- Portable protocol helpers (livesync_proto.c, host-testable) ---- */
+int NitroLiveSync_WsAcceptKey(const char *clientKey, char outAccept[32]);
+size_t NitroLiveSync_WsFrameHeader(uint8_t *out, uint8_t fin, uint8_t opcode, size_t payloadLen);
+int NitroLiveSync_WsParseFrame(const uint8_t *buf, size_t len, uint8_t *outFin, uint8_t *outOpcode,
+                               const uint8_t **outPayload, size_t *outPayloadLen, uint8_t outMask[4],
+                               size_t *outConsumed);
+void NitroLiveSync_WsUnmask(uint8_t *data, size_t len, const uint8_t mask[4]);
+
+size_t NitroLiveSync_MdnsBuildProbe(uint8_t *out, size_t outSize, const char *name);
+size_t NitroLiveSync_MdnsBuildAnswer(uint8_t *out, size_t outSize, const char *name,
+                                     uint32_t ipHostOrder, uint16_t queryId, int legacy);
+int NitroLiveSync_MdnsHandleQuery(const uint8_t *pkt, size_t len, const char *ourName,
+                                  uint32_t ipHostOrder, int legacy, uint8_t *outReply,
+                                  size_t outReplySize, size_t *outReplyLen, int *outUnicast);
+int NitroLiveSync_MdnsCheckConflict(const uint8_t *pkt, size_t len, const char *probingName);
+
+int NitroLiveSync_WriteHelloJson(NitroLiveSyncWriteFn writeFn, void *ctx, uint32_t seq, const char *session,
+                                 const char *game, const char *hostname, uint8_t boxCount);
+int NitroLiveSync_WriteEventJson(NitroLiveSyncWriteFn writeFn, void *ctx, uint32_t seq, const char *session,
+                                 const NitroLiveSyncEvent *ev);
+int NitroLiveSync_WritePartyJson(NitroLiveSyncWriteFn writeFn, void *ctx, uint32_t seq, const char *session,
+                                 const NitroLiveSyncMon *party, uint8_t count);
+int NitroLiveSync_WriteBoxJson(NitroLiveSyncWriteFn writeFn, void *ctx, uint32_t seq, const char *session,
+                               const char *msgType, const NitroLiveSyncBox *box);
+int NitroLiveSync_WriteSnapshotJson(NitroLiveSyncWriteFn writeFn, void *ctx, uint32_t seq, const char *session,
+                                    const NitroLiveSyncSnapshot *snap);
+
+/* ---- Direct LAN TLS (*.lan.pokebw.dev) helpers (host-testable) ---- */
+int NitroLiveSync_IsRfc1918(uint32_t ipHostOrder);
+int NitroLiveSync_FormatLanTlsHost(uint32_t ipHostOrder, const char *domain, char *out, size_t outCap);
+int NitroLiveSync_ParseLanRegisterJson(const char *json, char *outHost, size_t hostCap,
+                                       int *outCertReady, uint64_t *outExpiresAtMs,
+                                       char *outCertPem, size_t certCap,
+                                       char *outKeyPem, size_t keyCap);
+
+/* ---- Portable QR encoder (livesync_qr.c, host-testable) ---- */
+int NitroPort_LiveSyncEncodeQR(const char *text, uint8_t *outModules, int maxModules);
+
+#ifdef __cplusplus
+}
+#endif
+
+#endif /* NITRO_PORT_LIVESYNC_H */

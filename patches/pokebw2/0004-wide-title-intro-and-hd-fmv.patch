@@ -1,0 +1,373 @@
+diff --git a/src/demo/intro/intro_graphic.c b/src/demo/intro/intro_graphic.c
+index 53cf6b1..f03d3a3 100644
+--- a/src/demo/intro/intro_graphic.c
++++ b/src/demo/intro/intro_graphic.c
+@@ -4,6 +4,22 @@
+ #include "gfl/gfl_gf_standard.h"
+ #include "gfl/gfl_graphics.h"
+ #include "gfl/graphics/graphics_bg_system.h"
++#if defined(SDK_PORT_3DS)
++#include "port_wide_layout.h"
++
++/* Intro across remaster screens (W3). Backdrop art is dark at x=0/255, so
++ * FILL samples mid-gray column 128 into both remaster margins. Main uses
++ * BG1/2/3; sub stays DS-centered (Juniper lower is empty — sub OBJS caused
++ * a pink edge artifact). */
++static const short sIntroWideMain[][8] = {
++    /* BG2 is a scrolling 512x256 ribbon motif (INTRO[7]); unlock its wide tiles instead of clamping edges. */
++    WIDE_SHOW(WIDE_BG(2), 0, 256, 0, 256, 0),
++    WIDE_FILL(WIDE_BG(3), 0, 192, -32, 0, 128),
++    WIDE_FILL(WIDE_BG(3), 0, 192, 256, 288, 128),
++    WIDE_MOVE(WIDE_BG(3), 0, 192, 0, 256, 0),
++    WIDE_OBJS(0, 192, -128, 384, 0),
++};
++#endif
+ #include "gfl/graphics/graphics_bmp_window.h"
+ #include "gfl/graphics/graphics_cell_actor.h"
+ #include "gfl/graphics/graphics_gx_layers.h"
+@@ -213,9 +229,17 @@ static void IntroBG_Init(IntroBG *bg, HeapID heapId) {
+         GFL_BGSystemClearBG(sBGSetups[i].bg);
+         GFL_BGSystemSetBGEnabled(sBGSetups[i].bg, sBGSetups[i].enabled);
+     }
++#if defined(SDK_PORT_3DS)
++    WIDE_LAYOUT(WIDE_ENGINE_MAIN, sIntroWideMain);
++    WIDE_LAYOUT_NONE(WIDE_ENGINE_SUB);
++#endif
+ }
+ 
+ static void IntroBG_Free(IntroBG *bg) {
++#if defined(SDK_PORT_3DS)
++    WIDE_LAYOUT_NONE(WIDE_ENGINE_MAIN);
++    WIDE_LAYOUT_NONE(WIDE_ENGINE_SUB);
++#endif
+     BmpWindow_FreeAllocator();
+     GFL_BGSystemFree();
+     MI_CpuFill8(bg, 0, sizeof(IntroBG));
+@@ -321,8 +345,13 @@ static void IntroBG_InitNamed(IntroBG *bg, HeapID heapId) {
+     GFL_BGSystemSetBGEnabled(3, TRUE);
+     GFL_BGSystemSetBGEnabled(4, TRUE);
+     GFL_BGSystemSetBGEnabled(6, TRUE);
++#if defined(SDK_PORT_3DS)
++    WIDE_LAYOUT(WIDE_ENGINE_MAIN, sIntroWideMain);
++    WIDE_LAYOUT_NONE(WIDE_ENGINE_SUB);
++#endif
+ }
+ 
++
+ static void IntroCellActor_Init(IntroCellActor *cellActor, const BGSystemVRAMConfig *vramConfig, HeapID heapId) {
+     MI_CpuFill8(cellActor, 0, sizeof(IntroCellActor));
+     CellActorSystem_Create(&sCellActorSetup, vramConfig, heapId);
+diff --git a/src/demo/intro/intro_message.c b/src/demo/intro/intro_message.c
+index 616dde9..510162d 100644
+--- a/src/demo/intro/intro_message.c
++++ b/src/demo/intro/intro_message.c
+@@ -1,3 +1,6 @@
++#if defined(SDK_PORT_3DS)
++#include "nitro_port_wide.h"
++#endif
+ // The ROM names this file intro_msg.c.
+ #include "types.h"
+ #include "constants/arc.h"
+@@ -87,6 +90,9 @@ IntroMessage *IntroMessage_Create(HeapID heapId) {
+ }
+ 
+ void IntroMessage_Free(IntroMessage *msg) {
++#if defined(SDK_PORT_3DS)
++    NitroPort_WindowRemoved(msg->window);
++#endif
+     IntroMessage_HideWaitIcon(msg);
+     KeyCursor_Free(msg->keyCursor);
+     GFL_StringBufFree(msg->stringBuffer);
+@@ -128,6 +134,10 @@ void IntroMessage_Print(IntroMessage *msg, u32 messageId, BOOL frame) {
+     GFL_TextRndUpdateColorIndexLUT(1, 2, 15);
+     GFL_MessageDataLoadStringBuffer(msg->messageData, messageId, msg->stringBuffer);
+     GFL_WordSetFormatStringBuffer(msg->wordSet, msg->expanded, msg->stringBuffer);
++#if defined(SDK_PORT_3DS)
++    NitroPort_WindowAdded(window, 1, 1, 19, 30, 4);
++    NitroPort_WindowFramed(window, 3);
++#endif
+     msg->printStream =
+         PrintStream_Create(window, 4, 0, msg->expanded, msg->font, wait, msg->tcbManager, 0xffff, msg->heapId, 15);
+     if (!frame) {
+@@ -141,6 +151,9 @@ void IntroMessage_Print(IntroMessage *msg, u32 messageId, BOOL frame) {
+ }
+ 
+ void IntroMessage_Clear(IntroMessage *msg) {
++#if defined(SDK_PORT_3DS)
++    NitroPort_WindowRemoved(msg->window);
++#endif
+     BmpWindow_ClearFrame(msg->window, WINDOW_FRAME_TRANSFER_NOW);
+ }
+ 
+diff --git a/src/demo/title/title.c b/src/demo/title/title.c
+index e220051..91c101f 100644
+--- a/src/demo/title/title.c
++++ b/src/demo/title/title.c
+@@ -34,6 +34,34 @@
+ #include "system/ui/ui_gf_font.h"
+ #include "system/ui/ui_print_system.h"
+ #include "text/system/title.h"
++#if defined(SDK_PORT_3DS)
++#include "port_wide_layout.h"
++#include "nitro_port_options.h"
++
++/* Title 2D overlays across remaster screens.
++ * Sub BG2 (ARCID_TITLE file 3) is an 8-tile icy period strip: WIDE_SHOW lets
++ * the 256-wide map wrap into both remaster margins (origin 32 samples
++ * map x-32 via &255). Do not MOVE BG2 — that breaks the period. Keep
++ * BGRES_256x256; a 512-wide map would wrap into empty columns. Logo BG3
++ * edges are tile 0 (transparent); FILL+MOVE keeps the logo in the DS
++ * rectangle so the period shows beside it. Main engine is VRAM-D capture on
++ * the lower LCD under SUB_MAIN — text fills do not reach that bank; port
++ * 0051 soaks solid margins. Authored wideart still needed for a true wider
++ * logo glyph and Kyurem capture (wideart/README). */
++static const short sTitleWideMain[][8] = {
++    WIDE_FILL(WIDE_BG(0) | WIDE_BG(1) | WIDE_BG(2) | WIDE_BG(3), 0, 192, -32, 0, 0),
++    WIDE_FILL(WIDE_BG(0) | WIDE_BG(1) | WIDE_BG(2) | WIDE_BG(3), 0, 192, 256, 288, 0),
++    WIDE_MOVE(WIDE_BG(0) | WIDE_BG(1) | WIDE_BG(2) | WIDE_BG(3), 0, 192, 0, 256, 0),
++    WIDE_OBJS(0, 192, -128, 384, 0),
++};
++static const short sTitleWideSub[][8] = {
++    WIDE_SHOW(WIDE_BG(2), 0, 192, 0, 256, 0),
++    WIDE_FILL(WIDE_BG(1) | WIDE_BG(3), 0, 192, -32, 0, 0),
++    WIDE_FILL(WIDE_BG(1) | WIDE_BG(3), 0, 192, 256, 288, 0),
++    WIDE_MOVE(WIDE_BG(1) | WIDE_BG(3), 0, 192, 0, 256, 0),
++    WIDE_OBJS(0, 192, -128, 384, 0),
++};
++#endif
+ 
+ // The title screen: a 3D scene under a camera that follows a curve, with 2D layers over it. The main engine draws to
+ // VRAM D through the display capture, blending each frame with the last for a motion blur, and shows VRAM D.
+@@ -94,6 +122,9 @@ typedef struct {
+     // The display capture's blend factors, out of 16, for the new frame and the last
+     s16 captureEva;
+     s16 captureEvb;
++#if defined(SDK_PORT_3DS)
++    BOOL direct3D;
++#endif
+ } TitleSystem;
+ 
+ typedef struct {
+@@ -314,6 +345,9 @@ const GameProcFunctions TITLE_PROC_FUNCTIONS = { Title_Init, Title_Main, Title_E
+ static BOOL Title_Init(GameProc *proc, u32 *state, void *param, void *data) {
+     TitleWork *work;
+ 
++#if defined(SDK_PORT_3DS)
++    NitroPort_SpeedHold(4u, 1);
++#endif
+     GFL_HeapCreateChild(HEAPID_USER, HEAPID_TITLE, 0x120000);
+     work = GFL_ProcInitSubsystem(proc, sizeof(TitleWork), HEAPID_TITLE);
+     MI_CpuFill8(work, 0, sizeof(TitleWork));
+@@ -326,6 +360,12 @@ static void Title_UpdateTimer(TitleWork *work) {
+     if (work->frames == HIDE_LAYERS_FRAMES) {
+         GFL_FadeSet(FADE_ENGINE_A_WHITE | FADE_ENGINE_B_WHITE, 16, 0, 3);
+         GFL_BGSystemSetDisplayLayout(GX_DISP_SELECT_MAIN_SUB);
++#if defined(SDK_PORT_3DS)
++        /* Phase 2 puts Main on the top screen with only BG0 (3D Kyurem) shown:
++         * switch from 256x192 VRAM-D capture display to live wide 320x192 3D. */
++        GX_SetGraphicsMode(GX_DISPMODE_GRAPHICS, GX_BGMODE_0, GX_BG0_AS_3D);
++        work->sys.direct3D = TRUE;
++#endif
+         GFL_BGSystemSetBGEnabled(6, FALSE);
+         GFL_BGSystemSetBGEnabledB(GX_PLANEMASK_OBJ, FALSE);
+         GFL_BGSystemSetBGEnabledA(GX_PLANEMASK_BG3, FALSE);
+@@ -344,6 +384,10 @@ static void Title_HandleInput(TitleWork *work) {
+     if ((GCTX_HIDGetPressedKeys() & (PAD_BUTTON_A | PAD_BUTTON_B | PAD_BUTTON_START)) &&
+         work->layers == LAYERS_HIDDEN) {
+         GFL_BGSystemSetDisplayLayout(GX_DISP_SELECT_SUB_MAIN);
++#if defined(SDK_PORT_3DS)
++        GX_SetGraphicsMode(GX_DISPMODE_VRAM_D, GX_BGMODE_0, GX_BG0_AS_3D);
++        work->sys.direct3D = FALSE;
++#endif
+         GFL_BGSystemSetBGEnabled(6, TRUE);
+         GFL_BGSystemSetBGEnabled(3, TRUE);
+         GFL_BGSystemSetBGEnabledB(GX_PLANEMASK_OBJ, TRUE);
+@@ -452,6 +496,9 @@ static BOOL Title_Exit(GameProc *proc, u32 *state, void *param, void *data) {
+     } else if (next == NEXT_MICROPHONE_TEST) {
+         GCTX_ProcManagerReplaceProc(OVERLAY_ID(253), &MIC_TEST_PROC_FUNCTIONS, NULL);
+     }
++#if defined(SDK_PORT_3DS)
++    NitroPort_SpeedHold(4u, 0);
++#endif
+     return TRUE;
+ }
+ 
+@@ -490,8 +537,15 @@ static void TitleSystem_VBlank(TCB *tcb, void *data) {
+     TitleSystem *sys = data;
+ 
+     CellActorSystem_VBlank();
++#if defined(SDK_PORT_3DS)
++    if (!sys->direct3D) {
++        GX_SetCapture(GX_CAPTURE_SIZE_256x192, GX_CAPTURE_MODE_AB, GX_CAPTURE_SRCA_2D3D, GX_CAPTURE_SRCB_VRAM_0x00000,
++                      GX_CAPTURE_DEST_VRAM_D_0x00000, sys->captureEva, sys->captureEvb);
++    }
++#else
+     GX_SetCapture(GX_CAPTURE_SIZE_256x192, GX_CAPTURE_MODE_AB, GX_CAPTURE_SRCA_2D3D, GX_CAPTURE_SRCB_VRAM_0x00000,
+                   GX_CAPTURE_DEST_VRAM_D_0x00000, sys->captureEva, sys->captureEvb);
++#endif
+ }
+ 
+ static void TitleSystem_Init(TitleSystem *sys, HeapID heapId) {
+@@ -505,6 +559,9 @@ static void TitleSystem_Init(TitleSystem *sys, HeapID heapId) {
+     GFL_BGSystemEnableEngines();
+     sys->captureEva = 12;
+     sys->captureEvb = 4;
++#if defined(SDK_PORT_3DS)
++    sys->direct3D = FALSE;
++#endif
+ }
+ 
+ static void TitleSystem_Update(TitleSystem *sys, HeapID heapId) {
+@@ -556,6 +613,10 @@ static void TitleBG_Init(TitleBG *bg, HeapID heapId) {
+     bg->print.window = bg->window;
+     bg->print.flushPending = FALSE;
+     GFL_BGSystemLoadScript(5);
++#if defined(SDK_PORT_3DS)
++    WIDE_LAYOUT(WIDE_ENGINE_MAIN, sTitleWideMain);
++    WIDE_LAYOUT(WIDE_ENGINE_SUB, sTitleWideSub);
++#endif
+     bg->font = GFL_FontCreate(ARCID_FONT, 0, 0, 0, heapId);
+     bg->printQueue = PrintQueue_CreateDefault(heapId);
+     bg->messageData = GFL_MessageSystemLoadData(FALSE, ARCID_SYSTEM_MESSAGE, TEXT_BANK_TITLE, heapId);
+@@ -578,6 +639,10 @@ static void TitleBG_Update(TitleBG *bg, HeapID heapId) {
+ }
+ 
+ static void TitleBG_Free(TitleBG *bg) {
++#if defined(SDK_PORT_3DS)
++    WIDE_LAYOUT_NONE(WIDE_ENGINE_MAIN);
++    WIDE_LAYOUT_NONE(WIDE_ENGINE_SUB);
++#endif
+     GFL_StringBufFree(bg->stringBuffer);
+     GFL_MessageDataFree(bg->messageData);
+     PrintQueue_Free(bg->printQueue);
+diff --git a/src/demo/title/title_boot_screens.c b/src/demo/title/title_boot_screens.c
+index 9d2ee65..3d0a538 100644
+--- a/src/demo/title/title_boot_screens.c
++++ b/src/demo/title/title_boot_screens.c
+@@ -12,6 +12,19 @@
+ #include "gfl/task/task_proc_system.h"
+ #include "nitro/gx.h"
+ #include "nitro/hw.h"
++#if defined(SDK_PORT_3DS)
++#include "port_wide_layout.h"
++
++/* Boot logos (ARCID_TITLE 13) and copyright (ARCID_COPYRIGHT 2) put Main on
++ * the upper screen. BG1 has uniform outer columns (0/255) on all visible rows
++ * around the centered logos and legal notice. */
++static const short sTitleBootScreensWideMain[][8] = {
++    WIDE_FILL(WIDE_BG(1), 0, 256, -32, 0, 0),
++    WIDE_FILL(WIDE_BG(1), 0, 256, 256, 288, 255),
++    WIDE_MOVE(WIDE_BG(1), 0, 256, 0, 256, 0),
++    WIDE_OBJS(0, 192, -128, 384, 0),
++};
++#endif
+ 
+ // The screens that the game shows when it starts: The Pokémon Company and Nintendo logos, which a button skips, then
+ // the copyright notice
+@@ -108,6 +121,9 @@ static BOOL BootScreens_Main(GameProc *proc, u32 *state, void *param, void *data
+         GFL_BGSystemSetLCDConfig(&sBootLCDConfig);
+         GFL_BGSystemCreateBG(1, &sBootBGSetupMain, BGMODE_TEXT);
+         GFL_BGSystemCreateBG(5, &sBootBGSetupSub, BGMODE_TEXT);
++#if defined(SDK_PORT_3DS)
++        WIDE_LAYOUT(WIDE_ENGINE_MAIN, sTitleBootScreensWideMain);
++#endif
+         if (bootParam->skipLogos == TRUE) {
+             GX_SetMasterBrightness(-16);
+             GXS_SetMasterBrightness(-16);
+@@ -205,6 +221,9 @@ static BOOL BootScreens_Main(GameProc *proc, u32 *state, void *param, void *data
+         }
+         break;
+     case STATE_END:
++#if defined(SDK_PORT_3DS)
++        WIDE_LAYOUT_NONE(WIDE_ENGINE_MAIN);
++#endif
+         GFL_BGSystemFree();
+         return TRUE;
+     }
+diff --git a/src/demo/title/title_start_menu.c b/src/demo/title/title_start_menu.c
+index 02647b3..3256192 100644
+--- a/src/demo/title/title_start_menu.c
++++ b/src/demo/title/title_start_menu.c
+@@ -10,6 +10,34 @@
+ #include "demo/title/title.h"
+ #include "demo/title/title_game_start.h"
+ #include "demo/title/title_start_menu.h"
++#if defined(SDK_PORT_3DS)
++#include "port_wide_layout.h"
++#include "nitro_port_options.h"
++
++/* Title start menu across remaster screens: left margin filled from column 0;
++ * panels and sprites moved +32. Same edge rule as party/bag/options.
++ * Main: BG0 messages, BG1/2 item names/screens, BG3 background.
++ * Sub: BG0 C-Gear warning, BG1 saved game, BG2 background. */
++static const short sStartMenuWideMain[][8] = {
++    /* Preserve the left-hand motif; only its striped right edge continues. */
++    WIDE_MOVE(WIDE_BG(3), 0, 256, 0, 256, -32),
++    WIDE_FILL(WIDE_BG(3), 0, 256, 224, 288, 255),
++    /* Menu chrome is a nine-slice: intact ends, repeated plain middle. */
++    WIDE_MOVE(WIDE_BG(2), 0, 512, 0, 128, -32),
++    WIDE_MOVE(WIDE_BG(2), 0, 512, 128, 256, 32),
++    WIDE_FILL(WIDE_BG(2), 0, 512, 96, 160, 128),
++    /* Labels remain unscaled and left-aligned; status icons dock right. */
++    WIDE_MOVE(WIDE_BG(1), 0, 512, 0, 256, -32),
++    WIDE_OBJS(0, 192, -128, 128, -32),
++    WIDE_OBJS(0, 192, 128, 384, 32),
++};
++static const short sStartMenuWideSub[][8] = {
++    WIDE_FILL(WIDE_BG(0) | WIDE_BG(1) | WIDE_BG(2), 0, 192, -32, 0, 0),
++    WIDE_FILL(WIDE_BG(0) | WIDE_BG(1) | WIDE_BG(2), 0, 192, 256, 288, 0),
++    WIDE_MOVE(WIDE_BG(0) | WIDE_BG(1) | WIDE_BG(2), 0, 192, 0, 256, 0),
++    WIDE_OBJS(0, 192, -128, 384, 0),
++};
++#endif
+ #include "gfl/archive/archive_arc_tool.h"
+ #include "gfl/archive/archive_arc_util.h"
+ #include "gfl/gfl_gf_standard.h"
+@@ -407,6 +435,9 @@ static BOOL StartMenu_Init(GameProc *proc, u32 *state, void *param, void *data)
+     StartMenuWork *work;
+     void *ov331;
+ 
++#if defined(SDK_PORT_3DS)
++    NitroPort_SpeedHold(4u, 1);
++#endif
+     GFL_HeapCreateChild(HEAPID_USER, HEAPID_START_MENU, 0x80000);
+     work = GFL_ProcInitSubsystem(proc, sizeof(StartMenuWork), HEAPID_START_MENU);
+     MI_CpuFill8(work, 0, sizeof(StartMenuWork));
+@@ -492,6 +523,9 @@ static BOOL StartMenu_Exit(GameProc *proc, u32 *state, void *param, void *data)
+         GCTX_ProcManagerReplaceProc(OVERLAY_ID(162), &TITLE_PROC_FUNCTIONS, NULL);
+         break;
+     }
++#if defined(SDK_PORT_3DS)
++    NitroPort_SpeedHold(4u, 0);
++#endif
+     return TRUE;
+ }
+ 
+@@ -1078,9 +1112,17 @@ static void StartMenu_InitBG(void) {
+     }
+     GFL_BGSystemSetBGEnabledA(GX_PLANEMASK_BG0 | GX_PLANEMASK_BG1 | GX_PLANEMASK_BG2 | GX_PLANEMASK_BG3, TRUE);
+     GFL_BGSystemSetBGEnabledB(GX_PLANEMASK_BG0 | GX_PLANEMASK_BG1 | GX_PLANEMASK_BG2, TRUE);
++#if defined(SDK_PORT_3DS)
++    WIDE_LAYOUT(WIDE_ENGINE_MAIN, sStartMenuWideMain);
++    WIDE_LAYOUT(WIDE_ENGINE_SUB, sStartMenuWideSub);
++#endif
+ }
+ 
+ static void StartMenu_FreeBG(void) {
++#if defined(SDK_PORT_3DS)
++    WIDE_LAYOUT_NONE(WIDE_ENGINE_MAIN);
++    WIDE_LAYOUT_NONE(WIDE_ENGINE_SUB);
++#endif
+     GFL_BGSystemSetBGEnabledA(GX_PLANEMASK_BG0 | GX_PLANEMASK_BG1 | GX_PLANEMASK_BG2 | GX_PLANEMASK_BG3, FALSE);
+     GFL_BGSystemSetBGEnabledB(GX_PLANEMASK_BG0 | GX_PLANEMASK_BG1 | GX_PLANEMASK_BG2, FALSE);
+     GFL_BGSystemReleaseBG(6);
+@@ -1830,6 +1872,9 @@ static void StartMenu_Print(StartMenuWork *work, u32 messageId) {
+     GFL_MessageDataLoadStringBuffer(work->messageData, messageId, work->stringBuffer);
+     GFL_BitmapFill(BmpWindow_GetBitmap(work->windows[WINDOW_MESSAGE].window), 15);
+     BmpWindow_DrawFrame(work->windows[WINDOW_MESSAGE].window, WINDOW_FRAME_TRANSFER_NONE, 1, 14);
++#if defined(SDK_PORT_3DS)
++    NitroPort_WindowFramed(work->windows[WINDOW_MESSAGE].window, 3);
++#endif
+     work->printStream = PrintStream_Create(work->windows[WINDOW_MESSAGE].window, 0, 0, work->stringBuffer, work->font,
+                                            TextSpeed_GetCurrentWait(), work->tcbManager, 10, HEAPID_START_MENU, 15);
+     work->continued = FALSE;

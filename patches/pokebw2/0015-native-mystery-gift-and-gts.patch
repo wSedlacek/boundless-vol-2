@@ -1,0 +1,2152 @@
+diff --git a/include/app/mystery_gift/mystery_gift_data.h b/include/app/mystery_gift/mystery_gift_data.h
+index 4d60a81..e86c585 100644
+--- a/include/app/mystery_gift/mystery_gift_data.h
++++ b/include/app/mystery_gift/mystery_gift_data.h
+@@ -20,6 +20,7 @@
+ #include "system/game/game_version.h"
+ #include "system/player/player_my_status.h"
+ #include "system/player/player_mystery_data.h"
++#include "system/online_game.h"
+ 
+ // The ribbons a gift can give, by bit
+ static const u32 sRibbonParams[15] = {
+@@ -66,7 +67,7 @@ static inline PartyPkm *Mystery_CreateGiftPokemon(const MysteryGift *gift, HeapI
+     if (gift->kind != 1) {
+         return NULL;
+     }
+-    if (species > 649) {
++    if (species > OnlineExt_MaxSpecies()) {
+         return NULL;
+     }
+     if (species == 0) {
+@@ -75,7 +76,7 @@ static inline PartyPkm *Mystery_CreateGiftPokemon(const MysteryGift *gift, HeapI
+     if (level > 100) {
+         return NULL;
+     }
+-    if (pokemon->heldItem > 638) {
++    if (pokemon->heldItem > OnlineExt_MaxItem()) {
+         return NULL;
+     }
+     if (level == 0) {
+@@ -125,10 +126,16 @@ static inline PartyPkm *Mystery_CreateGiftPokemon(const MysteryGift *gift, HeapI
+     }
+     PokemonParty_CreatePkm(pkm, pokemon->species, level, trainerId, ivs, pid);
+     PokemonParty_SetParam(pkm, PKM_PARAM_ITEM, pokemon->heldItem);
++    if (pokemon->form != 0) {
++        PokemonParty_ChangeForme(pkm, pokemon->form);
++        PokemonParty_SetParam(pkm, PKM_PARAM_SEX, 0);
++    } else {
++        PokemonParty_SetParam(pkm, PKM_PARAM_FORM, 0);
++    }
+     PokemonParty_SetDefaultMoves(pkm);
+     for (i = 0; i < 4; i++) {
+         move = moves[i];
+-        if (move != 0 && move < 560) {
++        if (move != 0 && move < OnlineExt_MaxMove()) {
+             if (PokemonParty_LearnMove(pkm, move) == LEARN_MOVE_FULL) {
+                 PokemonParty_SetLastMove(pkm, move);
+             }
+@@ -137,7 +144,6 @@ static inline PartyPkm *Mystery_CreateGiftPokemon(const MysteryGift *gift, HeapI
+     if (pokemon->personality == 0 && abilityType == 2) {
+         PokemonParty_SetHiddenAbil(pkm, species, pokemon->form);
+     }
+-    PokemonParty_SetParam(pkm, PKM_PARAM_FORM, pokemon->form);
+     if (pokemon->ball != 0 && pokemon->ball <= 25) {
+         PokemonParty_SetParam(pkm, PKM_PARAM_POKEBALL, pokemon->ball);
+     } else {
+@@ -234,7 +240,7 @@ static inline u16 Mystery_GetGiftItem(const MysteryGift *gift) {
+         value = MYSTERY_GIFT_ITEM_NONE;
+     } else {
+         value = gift->value;
+-        if (value <= 0 || value > 638) {
++        if (value <= 0 || value > OnlineExt_MaxItem()) {
+             value = MYSTERY_GIFT_ITEM_NONE;
+         }
+     }
+diff --git a/include/system/online_game.h b/include/system/online_game.h
+new file mode 100644
+index 0000000..051146a
+--- /dev/null
++++ b/include/system/online_game.h
+@@ -0,0 +1,30 @@
++#ifndef POKEBW2_SYSTEM_ONLINE_GAME_H
++#define POKEBW2_SYSTEM_ONLINE_GAME_H
++
++#include "types.h"
++#include "struct_decls.h"
++
++#if defined(SDK_PORT_3DS)
++#include <nitro_port_online.h>
++#include "system/player/player_mystery_data.h"
++
++/* Weak Boundless capability hooks (overridden in compat/boundless-b2/src/bb2_online.c). */
++u16 OnlineExt_MaxSpecies(void);
++u16 OnlineExt_ResolveSpecies(u16 species);
++u16 OnlineExt_MaxItem(void);
++u16 OnlineExt_MaxMove(void);
++
++/* Build native Gen 5 MysteryGiftRecvData (with CRC16) from a NitroOnlineGift fetched from Cloudflare. */
++BOOL OnlineGame_BuildGiftRecvData(const NitroOnlineGift *gift, MysteryGiftRecvData *out);
++
++/* Build comma-separated list of already-claimed gift IDs (e.g. "901,951") for /api/v1/gifts/next. */
++void OnlineGame_BuildSkipCsv(MysteryGiftSave *mgSave, char *out, u32 cap);
++
++/* Non-blocking Join Avenue daily visitor sync (called on cloud WifiLogout). */
++void OnlineGame_StartAvenueSync(GameData *gameData);
++BOOL OnlineGame_PollAvenueSync(GameData *gameData);
++/* Game identifier ("boundless-b2", "black2", "white2"). */
++const char *OnlineGame_GetGameSlug(void);
++#endif
++
++#endif // POKEBW2_SYSTEM_ONLINE_GAME_H
+diff --git a/lib/dwc/src/enc/dwc_encsession.c b/lib/dwc/src/enc/dwc_encsession.c
+index d9a7467..8566dc2 100644
+--- a/lib/dwc/src/enc/dwc_encsession.c
++++ b/lib/dwc/src/enc/dwc_encsession.c
+@@ -1,5 +1,13 @@
+ #include "dwc/dwc_encsession.h"
+ #include "enc_internal.h"
++#if defined(SDK_PORT_3DS)
++#include <nitro_port_linkroom.h>
++#include <nitro_port_online.h>
++extern const char *LiveSyncExt_GameId(void);
++static BOOL sRelayEncActive;
++static uint8_t sRelayRespBuf[NITRO_ONLINE_DPW_MAX_BYTES];
++static int sRelayRespSize;
++#endif
+ 
+ // DWC's encrypted session, the client of the game statistics server, see dwc_encsession.h. The file and its functions
+ // have the names that Black 1's decompilation (aletheia) gives the same functions, in the same order, of
+@@ -253,6 +261,26 @@ void DWCi_EncSessionInitialize(int server, const char *key) {
+     u32 modulus;
+     u32 hashKey;
+ 
++#if defined(SDK_PORT_3DS)
++    if (NitroPort_LinkRoomHasRelayUrl()) {
++        sRelayEncActive = TRUE;
++        sRelayRespSize = 0;
++        sClient.request = -1;
++        sClient.url = NULL;
++        sClient.hashField = NULL;
++        sClient.urlEnd = NULL;
++        sClient.answer = NULL;
++        sClient.answerSize = 0;
++        sClient.body = (const char *)sRelayRespBuf;
++        sClient.bodySize = 0;
++        sClient.configured = TRUE;
++        sClient.state = 3;
++        sClient.active = TRUE;
++        return;
++    }
++    sRelayEncActive = FALSE;
++#endif
++
+     sClient.request = -1;
+     sClient.url = NULL;
+     sClient.hashField = NULL;
+@@ -291,6 +319,23 @@ static void DWCi_EncSetError(void) {
+ }
+ 
+ int DWCi_EncSessionProcess(void) {
++#if defined(SDK_PORT_3DS)
++    if (sRelayEncActive) {
++        if (sClient.state == 5) {
++            size_t outLen = 0;
++            int st = NitroPort_OnlinePollDpw(sRelayRespBuf, sizeof(sRelayRespBuf), &outLen);
++            if (st == NITRO_ONLINE_JOB_DONE) {
++                sRelayRespSize = (int)outLen;
++                sClient.body = (const char *)sRelayRespBuf;
++                sClient.bodySize = sRelayRespSize;
++                sClient.state = GAMESTATS_STATE_DONE;
++            } else if (st == NITRO_ONLINE_JOB_ERROR) {
++                sClient.state = GAMESTATS_STATE_FAILED;
++            }
++        }
++        return sClient.state;
++    }
++#endif
+     switch (sClient.state) {
+     case 0:
+     case 2:
+@@ -333,6 +378,13 @@ int DWCi_EncSessionProcess(void) {
+ }
+ 
+ void DWCi_EncSessionCancel(void) {
++#if defined(SDK_PORT_3DS)
++    if (sRelayEncActive) {
++        NitroPort_OnlineCancelDpw();
++        sClient.state = 0;
++        return;
++    }
++#endif
+     if (sClient.request >= 0) {
+         DWC_CancelGHTTPRequest(sClient.request);
+     }
+@@ -340,6 +392,16 @@ void DWCi_EncSessionCancel(void) {
+ }
+ 
+ void DWCi_EncSessionShutdown(void) {
++#if defined(SDK_PORT_3DS)
++    if (sRelayEncActive) {
++        NitroPort_OnlineCancelDpw();
++        sRelayEncActive = FALSE;
++        sRelayRespSize = 0;
++        sClient.state = 2;
++        sClient.active = FALSE;
++        return;
++    }
++#endif
+     if (sClient.active) {
+         if (sClient.url != NULL) {
+             DWC_Free(8, sClient.url, 0);
+@@ -357,6 +419,12 @@ void DWCi_EncSessionShutdown(void) {
+ }
+ 
+ void *DWCi_EncSessionGetResponse(int *size) {
++#if defined(SDK_PORT_3DS)
++    if (sRelayEncActive) {
++        *size = sRelayRespSize;
++        return sRelayRespBuf;
++    }
++#endif
+     *size = sClient.bodySize;
+     return sClient.body;
+ }
+@@ -408,5 +476,18 @@ static int DWCi_EncSessionGetPrivateAsync(const char *page, int pid, const void
+ }
+ 
+ int DWCi_EncSessionGetAsync(const char *page, int pid, const void *payload, int size, GamestatsCheckFunc check) {
++#if defined(SDK_PORT_3DS)
++    if (sRelayEncActive) {
++        const char *game = LiveSyncExt_GameId();
++        (void)check;
++        sRelayRespSize = 0;
++        if (NitroPort_OnlineStartDpwRequest(game, page, (int32_t)pid,
++                                            (const uint8_t *)payload, size > 0 ? (size_t)size : 0u) != 0) {
++            return 2;
++        }
++        sClient.state = 5;
++        return 0;
++    }
++#endif
+     return DWCi_EncSessionGetPrivateAsync(page, pid, payload, size, check, FALSE);
+ }
+diff --git a/lib/irc/src/irc_spi.c b/lib/irc/src/irc_spi.c
+index 4738be5..eb7c3b8 100644
+--- a/lib/irc/src/irc_spi.c
++++ b/lib/irc/src/irc_spi.c
+@@ -7,6 +7,9 @@
+ #include "nitro/card.h"
+ #include "nitro/hw.h"
+ #include "nitro/os.h"
++#if defined(SDK_PORT_3DS)
++#include <nitro_port_linkroom.h>
++#endif
+ 
+ // The most bytes the chip answers with
+ #define IRC_RECV_MAX 0xb5
+@@ -92,6 +95,18 @@ u8 IRCi_Read(u8 *buf) {
+     u8 size;
+     int i;
+ 
++#if defined(SDK_PORT_3DS)
++    if (NitroPort_LinkRoomIsJoined(NULL)) {
++        size_t n = NitroPort_LinkRoomPopIrcFrame(buf, IRC_RECV_MAX);
++        if (n > IRC_RECV_MAX) {
++            n = IRC_RECV_MAX;
++        }
++        for (i = 0; i < (int)n; i++) {
++            buf[i] ^= IRC_XOR;
++        }
++        return (u8)n;
++    }
++#endif
+     IrcSpi.send = gIrcReadBuffer;
+     IrcSpi.recv = buf;
+     gIrcReadBuffer[0] = 1;
+@@ -136,6 +151,14 @@ u8 IRCi_Read(u8 *buf) {
+ void IRCi_Write(const u8 *data, int size) {
+     int i;
+ 
++#if defined(SDK_PORT_3DS)
++    if (NitroPort_LinkRoomIsJoined(NULL)) {
++        if (data != NULL && size > 0) {
++            NitroPort_LinkRoomSendIrcFrame(data, (size_t)size);
++        }
++        return;
++    }
++#endif
+     IrcSpi.send = gIrcWriteBuffer;
+     IrcSpi.recv = NULL;
+     gIrcWriteBuffer[0] = 2;
+diff --git a/lib/poke_net/src/poke_net.c b/lib/poke_net/src/poke_net.c
+index cdfe401..210dc33 100644
+--- a/lib/poke_net/src/poke_net.c
++++ b/lib/poke_net/src/poke_net.c
+@@ -10,6 +10,12 @@
+ #include "nitro/mi.h"
+ #include "nitro/os.h"
+ #include "poke_net_internal.h"
++#if defined(SDK_PORT_3DS)
++#include <nitro_port_linkroom.h>
++#include <nitro_port_online.h>
++extern const char *LiveSyncExt_GameId(void);
++static BOOL sRelayGdsActive;
++#endif
+ 
+ #define POKE_NET_THREAD_STACK_SIZE 0x800
+ #define POKE_NET_THREAD_PRIORITY 16
+@@ -58,6 +64,16 @@ static u8 sPOKE_NET_ThreadStack[POKE_NET_THREAD_STACK_SIZE];
+ #define POKE_NET_GetTime() POKE_NET_TicksToSeconds(OS_GetTick())
+ 
+ void POKE_NET_Release(void) {
++#if defined(SDK_PORT_3DS)
++    if (sRelayGdsActive) {
++        NitroPort_OnlineCancelGds();
++        sRelayGdsActive = FALSE;
++        gPOKE_NET_Control.Status = POKE_NET_GDS_STATUS_INACTIVE;
++        gPOKE_NET_Control.RecvBuffer = NULL;
++        gPOKE_NET_Control.RecvSize = 0;
++        return;
++    }
++#endif
+     POKE_NET_Clear();
+     memset(&gPOKE_NET_Control.Auth, 0, sizeof(POKE_NET_REQUESTCOMMON_AUTH));
+     gPOKE_NET_Control.HasSvlToken = FALSE;
+@@ -72,6 +88,22 @@ BOOL POKE_NET_Initialize(const char *url, u16 port, POKE_NET_REQUESTCOMMON_AUTH
+         gPOKE_NET_Control.Auth = *auth;
+         gPOKE_NET_Control.HasSvlToken = FALSE;
+     }
++#if defined(SDK_PORT_3DS)
++    if (NitroPort_LinkRoomHasRelayUrl()) {
++        sRelayGdsActive = TRUE;
++        POKE_NET_CreateMutex();
++        strcpy(gPOKE_NET_Control.ServerURL, url);
++        gPOKE_NET_Control.ServerPort = port;
++        gPOKE_NET_Control.SendBuffer = NULL;
++        gPOKE_NET_Control.Socket = -1;
++        gPOKE_NET_Control.RecvBuffer = NULL;
++        gPOKE_NET_Control.RecvSize = 0;
++        gPOKE_NET_Control.Status = POKE_NET_GDS_STATUS_INITIALIZED;
++        gPOKE_NET_Control.LastErrorCode = POKE_NET_GDS_LASTERROR_NONE;
++        return TRUE;
++    }
++    sRelayGdsActive = FALSE;
++#endif
+     POKE_NET_SslInitialize();
+     if (POKE_NET_ExInitialize() == FALSE) {
+         return FALSE;
+@@ -253,6 +285,23 @@ BOOL POKE_NET_Request(u16 reqno, void *param, void *response, s32 size) {
+         }
+     }
+ 
++#if defined(SDK_PORT_3DS)
++    if (sRelayGdsActive) {
++        s32 payloadLen = reqsize - POKE_NET_REQUEST_HEADER_SIZE;
++        s32 pid = gPOKE_NET_Control.Auth.PID;
++        if (pid == 0) pid = 0x40000001;
++        if (NitroPort_OnlineStartGdsRequest(LiveSyncExt_GameId(), reqno, pid,
++                                            (const uint8_t *)param, payloadLen > 0 ? (size_t)payloadLen : 0u) != 0) {
++            gPOKE_NET_Control.Status = POKE_NET_GDS_STATUS_ERROR;
++            gPOKE_NET_Control.LastErrorCode = POKE_NET_GDS_LASTERROR_CONNECT;
++            return FALSE;
++        }
++        gPOKE_NET_Control.Status = POKE_NET_GDS_STATUS_RECEIVING;
++        gPOKE_NET_Control.LastErrorCode = POKE_NET_GDS_LASTERROR_NONE;
++        return TRUE;
++    }
++#endif
++
+     gPOKE_NET_Control.SendBuffer = POKE_NET_AllocFunc(reqsize);
+     if (gPOKE_NET_Control.SendBuffer == NULL) {
+         return FALSE;
+@@ -278,6 +327,31 @@ BOOL POKE_NET_Request(u16 reqno, void *param, void *response, s32 size) {
+ }
+ 
+ int POKE_NET_GetStatus(void) {
++#if defined(SDK_PORT_3DS)
++    if (sRelayGdsActive && gPOKE_NET_Control.Status == POKE_NET_GDS_STATUS_RECEIVING) {
++        size_t outLen = 0;
++        size_t maxCap = gPOKE_NET_Control.RecvSize > POKE_NET_SIZE_LENGTH
++                            ? (size_t)(gPOKE_NET_Control.RecvSize - POKE_NET_SIZE_LENGTH)
++                            : 0u;
++        int st = NitroPort_OnlinePollGds(gPOKE_NET_Control.RecvBuffer != NULL
++                                             ? (gPOKE_NET_Control.RecvBuffer + POKE_NET_SIZE_LENGTH)
++                                             : NULL,
++                                         maxCap, &outLen);
++        if (st == NITRO_ONLINE_JOB_DONE) {
++            s32 total = (s32)outLen;
++            if (gPOKE_NET_Control.RecvBuffer != NULL) {
++                memcpy(gPOKE_NET_Control.RecvBuffer, &total, POKE_NET_SIZE_LENGTH);
++            }
++            gPOKE_NET_Control.RecvSize = total;
++            gPOKE_NET_Control.Status = POKE_NET_GDS_STATUS_FINISHED;
++            NitroPort_OnlineCancelGds();
++        } else if (st == NITRO_ONLINE_JOB_ERROR) {
++            gPOKE_NET_Control.Status = POKE_NET_GDS_STATUS_ERROR;
++            gPOKE_NET_Control.LastErrorCode = POKE_NET_GDS_LASTERROR_RECVRESPONSE;
++            NitroPort_OnlineCancelGds();
++        }
++    }
++#endif
+     return gPOKE_NET_Control.Status;
+ }
+ 
+diff --git a/src/app/battle_recorder/battle_recorder_gds_wrapper.c b/src/app/battle_recorder/battle_recorder_gds_wrapper.c
+index 06e695a..1fe136a 100644
+--- a/src/app/battle_recorder/battle_recorder_gds_wrapper.c
++++ b/src/app/battle_recorder/battle_recorder_gds_wrapper.c
+@@ -26,6 +26,9 @@
+ #include "system/player/player_my_status.h"
+ #include "system/ui/ui_word_set.h"
+ #include "wifi/device/device_nhttp_wrapper.h"
++#if defined(SDK_PORT_3DS)
++#include <nitro_port_linkroom.h>
++#endif
+ 
+ // The server, and the frames to wait before a request with data is sent
+ #define GDS_WRAPPER_SERVER_URL "pkgdsprod.nintendo.co.jp"
+@@ -320,6 +323,13 @@ static BOOL GdsWrapper_MainSend(GdsWrapperWork *gdsrap, BOOL *checkError) {
+             int i;
+             BOOL ret;
+ 
++#if defined(SDK_PORT_3DS)
++            if (NitroPort_LinkRoomHasRelayUrl()) {
++                MI_CpuFill8(gdsrap->signature, 0, sizeof(gdsrap->signature));
++                gdsrap->uploadSequence = GDS_WRAPPER_UPLOAD_SEQUENCE_ENCRYPT;
++                break;
++            }
++#endif
+             GFL_ASSERT(gdsrap->p_nhttp == NULL);
+             gdsrap->p_nhttp = NHttpRap_Create(
+                 gdsrap->heapId, PlayerInfo_GetProfileId(GetGameDataPlayerInfo(gdsrap->gameData)), gdsrap->loginBuffer);
+diff --git a/src/app/battle_recorder/battle_recorder_net.c b/src/app/battle_recorder/battle_recorder_net.c
+index adbfab6..e4cf140 100644
+--- a/src/app/battle_recorder/battle_recorder_net.c
++++ b/src/app/battle_recorder/battle_recorder_net.c
+@@ -356,6 +356,9 @@ u32 BattleRecorderNet_CheckError(BattleRecorderNet *net) {
+ 
+     // TRUE is also BATTLE_RECORDER_NET_ERROR_DISCONNECTED
+     ret = TRUE;
++    if (!GFL_NetIsInitialized()) {
++        return BATTLE_RECORDER_NET_ERROR_NONE;
++    }
+     switch (DWCWrapperCommon_CheckError(TRUE, FALSE)) {
+     case DWC_WRAPPER_RESULT_DISCONNECTED:
+         GFL_SoundStop();
+diff --git a/src/app/mystery_gift/mystery_gift_mystery.c b/src/app/mystery_gift/mystery_gift_mystery.c
+index d536f2c..79f99c2 100644
+--- a/src/app/mystery_gift/mystery_gift_mystery.c
++++ b/src/app/mystery_gift/mystery_gift_mystery.c
+@@ -2,6 +2,13 @@
+ #include "types.h"
+ #include "app/mystery_gift/mystery_gift.h"
+ #include "app/mystery_gift/mystery_gift_data.h"
++#if defined(SDK_PORT_3DS)
++#include <nitro_port_linkroom.h>
++#include <nitro_port_online.h>
++#include "system/online_game.h"
++extern const char *LiveSyncExt_GameId(void);
++static u8 sMysteryCloudActive;
++#endif
+ #include "app/mystery_gift/mystery_gift_mystery_album.h"
+ #include "app/mystery_gift/mystery_gift_mystery_check.h"
+ #include "app/mystery_gift/mystery_gift_mystery_graphic.h"
+@@ -805,7 +812,11 @@ static void MysterySequence_Top(MysterySequence *seq, u32 *state, void *data) {
+                 } else {
+                     *state = TOP_STATE_SHOW_FULL_PROMPT;
+                 }
+-            } else if (!isWirelessEnabled()) {
++            } else if (!isWirelessEnabled()
++#if defined(SDK_PORT_3DS)
++                       && !NitroPort_LinkRoomHasRelayUrl()
++#endif
++            ) {
+                 MysterySequence_SetNext(seq, MysterySequence_WirelessOff);
+             } else {
+                 *state = TOP_STATE_SHOW_RECEIVE_PROMPT;
+@@ -926,8 +937,20 @@ static void MysterySequence_Top(MysterySequence *seq, u32 *state, void *data) {
+     case TOP_STATE_WAIT_WIRELESS_STOP:
+         if (MysteryNet_GetState(work->net) == MYSTERY_NET_STATE_IDLE) {
+             if (work->receiveMode == RECEIVE_WIFI) {
++#if defined(SDK_PORT_3DS)
++                const char *relay = NitroPort_LinkRoomGetRelayUrl();
++                if (relay != NULL && relay[0] != '\0') {
++                    sMysteryCloudActive = 1;
++                    MysterySequence_SetNext(seq, MysterySequence_Receive);
++                    break;
++                }
++                sMysteryCloudActive = 0;
++#endif
+                 MysterySequence_SetNext(seq, MysterySequence_WifiLogin);
+             } else {
++#if defined(SDK_PORT_3DS)
++                sMysteryCloudActive = 0;
++#endif
+                 MysterySequence_SetNext(seq, MysterySequence_Receive);
+             }
+         }
+@@ -1024,6 +1047,21 @@ static void MysterySequence_Receive(MysterySequence *seq, u32 *state, void *data
+     case RECEIVE_STATE_START:
+         switch (work->receiveMode) {
+         case RECEIVE_WIFI:
++#if defined(SDK_PORT_3DS)
++            if (sMysteryCloudActive) {
++                char skipCsv[256];
++                OnlineGame_BuildSkipCsv(work->giftSave, skipCsv, sizeof(skipCsv));
++                if (NitroPort_OnlineStartGiftNext(LiveSyncExt_GameId(), skipCsv) != 0) {
++                    sMysteryCloudActive = 0;
++                    *state = RECEIVE_STATE_SHOW_STOPPING;
++                    break;
++                }
++                MysteryMessageWindow_Print(work->messageWindow, work->messageData, 0x1a, MYSTERY_PRINT_QUEUE);
++                work->wait = 0;
++                *state = RECEIVE_STATE_WAIT_DATA;
++                return;
++            }
++#endif
+             MysteryNet_ChangeState(work->net, MYSTERY_NET_STATE_WIFI);
+             break;
+         case RECEIVE_WIRELESS:
+@@ -1038,6 +1076,36 @@ static void MysterySequence_Receive(MysterySequence *seq, u32 *state, void *data
+         *state = RECEIVE_STATE_WAIT_DATA;
+         break;
+     case RECEIVE_STATE_WAIT_DATA:
++#if defined(SDK_PORT_3DS)
++        if (sMysteryCloudActive) {
++            NitroOnlineJobResult res;
++            int st = NitroPort_OnlinePollJob(&res);
++            if (st == NITRO_ONLINE_JOB_DONE) {
++                sMysteryCloudActive = 0;
++                NitroPort_OnlineClearJob();
++                if (res.gift.found) {
++                    OnlineGame_BuildGiftRecvData(&res.gift, &work->recv);
++                    if (Mystery_IsRecvDataValid(&work->recv, MysteryCheck_CountErrors(&work->recv, work->gameData,
++                                                                                      HEAPID_TAIL(HEAPID_MYSTERY)))) {
++                        *state = RECEIVE_STATE_SHOW_CARD;
++                    } else {
++                        *state = RECEIVE_STATE_SHOW_INVALID;
++                    }
++                } else {
++                    *state = RECEIVE_STATE_SHOW_STOPPING;
++                }
++                return;
++            }
++            if (st == NITRO_ONLINE_JOB_ERROR || (GCTX_HIDGetPressedKeys() & PAD_BUTTON_B) || work->wait++ > 7200) {
++                sMysteryCloudActive = 0;
++                NitroPort_OnlineClearJob();
++                *state = RECEIVE_STATE_SHOW_STOPPING;
++                work->wait = 0;
++                return;
++            }
++            break;
++        }
++#endif
+         if (MysteryNet_GetState(work->net) == MYSTERY_NET_STATE_IDLE) {
+             ret = MysteryNet_GetRecvData(work->net, &work->recv, sizeof(work->recv));
+             if (ret == MYSTERY_NET_RECV_OK) {
+diff --git a/src/app/unova_link/unova_link_cygnus_flow.c b/src/app/unova_link/unova_link_cygnus_flow.c
+index 217579e..4240ee2 100644
+--- a/src/app/unova_link/unova_link_cygnus_flow.c
++++ b/src/app/unova_link/unova_link_cygnus_flow.c
+@@ -42,6 +42,11 @@
+ #include "system/ui/ui_bmp_window_frame.h"
+ #include "system/ui/ui_word_set.h"
+ #include "text/system/key_system.h"
++#if defined(SDK_PORT_3DS)
++#include "nitro_port_linkroom.h"
++#include "nitro_port_online.h"
++#include "system/online_game.h"
++#endif
+ 
+ // Pokémon Dream Radar: receiving the Pokémon and items that the 3DS game writes to the card. A legendary Pokémon
+ // appears in a flash of light before the rest show up as icons. Named after the ROM's assertion string
+@@ -76,6 +81,10 @@ enum {
+     MENU_SEQUENCE_WAIT_MENU,
+     MENU_SEQUENCE_SELECT,
+     MENU_SEQUENCE_END_MENU_SCENE,
++#if defined(SDK_PORT_3DS)
++    MENU_SEQUENCE_CLOUD_START,
++    MENU_SEQUENCE_CLOUD_POLL,
++#endif
+     MENU_SEQUENCE_RECEIVE,
+     MENU_SEQUENCE_END_SCENE,
+     MENU_SEQUENCE_END,
+@@ -375,6 +384,26 @@ static const KeySystemSceneFuncs sCygnusMenuSceneFuncs = {
+ // The level of the Pokémon by the number of badges
+ static const u32 sLevelsByBadges[9] = { 5, 10, 10, 20, 20, 30, 30, 40, 40 };
+ 
++#if defined(SDK_PORT_3DS)
++static char sCloudDreamRadarBatchId[48];
++static u8 sCloudDreamRadarLoaded;
++
++static void CygnusData_ReloadCloudBuffer(CygnusData *data, const u8 raw[NITRO_ONLINE_CYGNUS_BYTES], HeapID heapId) {
++    u32 words[CYGNUS_DATA_WORD_MAX];
++    if (data == NULL || data->radarData == NULL || data->save == NULL) {
++        return;
++    }
++    MI_CpuCopy8(raw, data->radarData, sizeof(CygnusSaveData));
++    data->received = GetDreamRadarFlag(data->save, DREAM_RADAR_FLAG_RECEIVED);
++    data->status = CygnusSaveData_Load(data->radarData, GetDreamRadarFlag(data->save, DREAM_RADAR_FLAG_SEED), words);
++    MI_CpuFill8(data->entries, 0, sizeof(data->entries));
++    data->count = 0;
++    if (data->status == CYGNUS_DATA_VALID && words[CYGNUS_DATA_WORD_MAX - 1] == 0) {
++        CygnusData_ReadEntries(data, words, heapId);
++    }
++}
++#endif
++
+ void CygnusFlow_Init(KeySystemWork *work, HeapID heapId) {
+     work->cygnusData = CygnusData_Create(work->param->gameData, heapId);
+     work->cygnusIcons = CygnusIcons_Create(work->graphic, work->cygnusData, heapId);
+@@ -435,6 +464,54 @@ void CygnusFlow_SequenceMenu(KeySystemSequence *seq, int *state, void *data) {
+         KeySystemSequence_Push(seq, KeySystem_SequenceEndScene);
+         (*state)++;
+         break;
++#if defined(SDK_PORT_3DS)
++    case MENU_SEQUENCE_CLOUD_START: {
++        u8 localBuf[NITRO_ONLINE_CYGNUS_BYTES];
++        sCloudDreamRadarBatchId[0] = '\0';
++        sCloudDreamRadarLoaded = 0;
++        if (CygnusData_GetState(work->cygnusData) == CYGNUS_STATE_NEW) {
++            *state = MENU_SEQUENCE_RECEIVE;
++            break;
++        }
++        if (NitroPort_OnlineLoadLocalDreamRadar(localBuf)) {
++            CygnusData_ReloadCloudBuffer(work->cygnusData, localBuf, HEAPID_KEY_SYSTEM);
++            sCloudDreamRadarLoaded = 1;
++            *state = MENU_SEQUENCE_RECEIVE;
++            break;
++        }
++        {
++            const char *relay = NitroPort_LinkRoomGetRelayUrl();
++            if (relay != NULL && relay[0] != '\0') {
++                u32 tid = getIDAsUInt(GetGameDataPlayerInfo(work->param->gameData));
++                u32 seed = GetDreamRadarFlag(work->cygnusData->save, DREAM_RADAR_FLAG_SEED);
++                u32 rmask = GetDreamRadarFlag(work->cygnusData->save, DREAM_RADAR_FLAG_RECEIVED);
++                if (NitroPort_OnlineStartDreamRadarFetch(OnlineGame_GetGameSlug(), tid, seed, rmask) == 0) {
++                    *state = MENU_SEQUENCE_CLOUD_POLL;
++                    break;
++                }
++            }
++        }
++        *state = MENU_SEQUENCE_RECEIVE;
++        break;
++    }
++    case MENU_SEQUENCE_CLOUD_POLL: {
++        int hasData = 0;
++        u8 cloudBuf[NITRO_ONLINE_CYGNUS_BYTES];
++        int st = NitroPort_OnlinePollDreamRadar(&hasData, sCloudDreamRadarBatchId, cloudBuf);
++        if (st == NITRO_ONLINE_JOB_BUSY) {
++            break;
++        }
++        if (st == NITRO_ONLINE_JOB_DONE && hasData) {
++            CygnusData_ReloadCloudBuffer(work->cygnusData, cloudBuf, HEAPID_KEY_SYSTEM);
++            sCloudDreamRadarLoaded = 1;
++        } else {
++            sCloudDreamRadarBatchId[0] = '\0';
++        }
++        NitroPort_OnlineClearDreamRadar();
++        *state = MENU_SEQUENCE_RECEIVE;
++        break;
++    }
++#endif
+     case MENU_SEQUENCE_RECEIVE:
+         switch (CygnusFlow_GetState(work, NULL)) {
+         case CYGNUS_FLOW_RECEIVE:
+@@ -1153,6 +1230,14 @@ static void CygnusData_Commit(CygnusData *data) {
+     SetDreamRadarFlag(data->save, DREAM_RADAR_FLAG_READ, TRUE);
+     CygnusSaveData_Store(data->radarData, seed, data->received);
+     SetDreamRadarFlag(data->save, DREAM_RADAR_FLAG_RECEIVED, data->received);
++#if defined(SDK_PORT_3DS)
++    if (sCloudDreamRadarLoaded && sCloudDreamRadarBatchId[0] != '\0') {
++        u32 tid = getIDAsUInt(GetGameDataPlayerInfo(data->gameData));
++        NitroPort_OnlineStartDreamRadarAck(sCloudDreamRadarBatchId, tid);
++        sCloudDreamRadarBatchId[0] = '\0';
++        sCloudDreamRadarLoaded = 0;
++    }
++#endif
+     GCTX_HIDBlockSoftReset(8);
+     data->saveState = SAVE_STATE_START;
+ }
+@@ -1361,6 +1446,23 @@ static void CygnusData_ReadEntries(CygnusData *data, const u32 *words, HeapID he
+         species = words[i] >> 16;
+         form = words[i] >> 8;
+         sex = words[i];
++#if defined(SDK_PORT_3DS)
++        species = OnlineExt_ResolveSpecies(species);
++        if (species > 0 && species <= OnlineExt_MaxSpecies()) {
++            PersonalData *pd = PML_PersonalLoad(species, 0, heapId);
++            u32 sr = PML_PersonalGetParam(pd, PERSONAL_SEX_RATIO);
++            PML_PersonalFree(pd);
++            if (sr == GENDER_RATIO_GENDERLESS) {
++                sex = GENDER_UNKNOWN;
++            } else if (sr == GENDER_RATIO_FEMALE_ONLY) {
++                sex = GENDER_FEMALE;
++            } else if (sr == GENDER_RATIO_MALE_ONLY) {
++                sex = GENDER_MALE;
++            } else if (sex != GENDER_MALE && sex != GENDER_FEMALE) {
++                sex = GENDER_MALE;
++            }
++        }
++#endif
+         if (CygnusData_IsPokemonValid(species, form, sex, heapId)) {
+             data->entries[data->count].type = CYGNUS_ENTRY_POKEMON;
+             data->entries[data->count].id = species;
+@@ -1379,7 +1481,11 @@ static void CygnusData_ReadEntries(CygnusData *data, const u32 *words, HeapID he
+         }
+         item = words[i] >> 16;
+         quantity = words[i];
++#if defined(SDK_PORT_3DS)
++        if (item != 0 && item <= OnlineExt_MaxItem() && quantity != 0) {
++#else
+         if (item != 0 && item < 638 && quantity != 0) {
++#endif
+             data->entries[data->count].type = CYGNUS_ENTRY_ITEM;
+             data->entries[data->count].id = item;
+             data->entries[data->count].quantity = quantity;
+@@ -1396,7 +1502,11 @@ static BOOL CygnusData_IsPokemonValid(u16 species, u8 form, u8 sex, HeapID heapI
+     u32 formCount;
+     u32 sexRatio;
+ 
++#if defined(SDK_PORT_3DS)
++    if (species > OnlineExt_MaxSpecies() || species == 0) {
++#else
+     if (species > 649 || species == 0) {
++#endif
+         return FALSE;
+     }
+     personal = PML_PersonalLoad(species, 0, heapId);
+diff --git a/src/communication/world_trade/world_trade_enter.c b/src/communication/world_trade/world_trade_enter.c
+index 0fbe63a..a28c554 100644
+--- a/src/communication/world_trade/world_trade_enter.c
++++ b/src/communication/world_trade/world_trade_enter.c
+@@ -23,6 +23,9 @@
+ #include "wifi/device/device_dpw_profile.h"
+ #include "wifi/login/login.h"
+ #include "wifi/login/login_message.h"
++#if defined(SDK_PORT_3DS)
++#include <nitro_port_linkroom.h>
++#endif
+ 
+ // Internet/server/profile polling helper results; these are not WifiLogin callback results.
+ enum {
+@@ -160,11 +163,21 @@ static int Enter_Start(WorldTradeWork *work) {
+ }
+ 
+ static int Enter_InternetConnect(WorldTradeWork *work) {
++#if defined(SDK_PORT_3DS)
++    if (NitroPort_LinkRoomHasRelayUrl()) {
++        return TRUE;
++    }
++#endif
+     DWC_NASLoginAsync();
+     return TRUE;
+ }
+ 
+ static int Enter_InternetConnectWait(WorldTradeWork *work) {
++#if defined(SDK_PORT_3DS)
++    if (NitroPort_LinkRoomHasRelayUrl()) {
++        return ENTER_RESULT_OK;
++    }
++#endif
+     switch (DWC_NASLoginProcess()) {
+     case DWC_NASLOGIN_STATE_SUCCESS:
+         return ENTER_RESULT_OK;
+@@ -182,6 +195,11 @@ static int Enter_DpwTrainerInit(WorldTradeWork *work) {
+ 
+     PlayerInfo_InitProfileId(work->param->mystatus, WifiList_GetMyGSID(work->param->wifilist));
+     pid = PlayerInfo_GetProfileId(work->param->mystatus);
++#if defined(SDK_PORT_3DS)
++    if (NitroPort_LinkRoomHasRelayUrl() && pid == 0) {
++        pid = (s32)((getIDAsUInt(work->param->mystatus) & 0x3FFFFFFFu) | 0x40000000u);
++    }
++#endif
+     DpwTr_Init(pid, DWC_CreateFriendKey(userData), 0);
+     return TRUE;
+ }
+diff --git a/src/communication/world_trade/world_trade_upload.c b/src/communication/world_trade/world_trade_upload.c
+index 9e987c6..63aa02d 100644
+--- a/src/communication/world_trade/world_trade_upload.c
++++ b/src/communication/world_trade/world_trade_upload.c
+@@ -1,5 +1,8 @@
+ #include "types.h"
+ #include "communication/world_trade/world_trade_local.h"
++#if defined(SDK_PORT_3DS)
++#include <nitro_port_linkroom.h>
++#endif
+ #include "constants/arc.h"
+ #include "constants/pokemon.h"
+ #include "constants/sound.h"
+@@ -462,6 +465,13 @@ static int Upload_SubSequenceEvilCheckStart(WorldTradeWork *work) {
+         work->uploadPokemonData.countryCode, work->uploadPokemonData.localCode, work->uploadPokemonData.langCode);
+     work->uploadPokemonData.localCode = Country_GetValidRegion(
+         work->uploadPokemonData.countryCode, work->uploadPokemonData.localCode, work->uploadPokemonData.langCode);
++#if defined(SDK_PORT_3DS)
++    if (NitroPort_LinkRoomHasRelayUrl()) {
++        MI_CpuFill8(work->evilCheckSign, 0, sizeof(work->evilCheckSign));
++        work->subprocessSequence = work->nameCheckNextSequence;
++        return WT_SEQUENCE_MAIN;
++    }
++#endif
+     work->evilCheck =
+         NHttpRap_Create(HEAPID_WORLD_TRADE, PlayerInfo_GetProfileId(work->param->mystatus), work->wifiLoginBuffer);
+     NHttpRap_BeginPost(work->evilCheck, HEAPID_WORLD_TRADE, PokemonParty_GetPkmRawSize(), 1);
+@@ -1584,7 +1594,9 @@ static void Upload_TradeDateUpDate(WorldTradeData *data, int type) {
+     RTCTime time;
+     u32 value;
+ 
+-    DWC_GetDateTime(&date, &time);
++    if (!DWC_GetDateTime(&date, &time)) {
++        RTC_GetDateTime(&date, &time);
++    }
+     value = (date.year << 24) | ((date.month & 0xff) << 16) | ((date.day & 0xff) << 8) | date.week;
+     if (type == UPLOAD_DATE_EXCHANGE) {
+         WorldTradeData_SetExchangeDate(data, value);
+diff --git a/src/system/battle/battle_video_proc.c b/src/system/battle/battle_video_proc.c
+index fe1d00d..878a93e 100644
+--- a/src/system/battle/battle_video_proc.c
++++ b/src/system/battle/battle_video_proc.c
+@@ -142,7 +142,7 @@ static BOOL BattleVideo_Main(GameProc *proc, u32 *state, void *param, void *data
+     case BATTLE_VIDEO_END:
+         return TRUE;
+     }
+-    if (work->online == TRUE) {
++    if (work->online == TRUE && GFL_NetIsInitialized()) {
+         DWC_UpdateConnection();
+     }
+     return FALSE;
+diff --git a/src/system/online_game.c b/src/system/online_game.c
+new file mode 100644
+index 0000000..8e5aba4
+--- /dev/null
++++ b/src/system/online_game.c
+@@ -0,0 +1,295 @@
++#include "types.h"
++
++#if defined(SDK_PORT_3DS)
++#include <string.h>
++#include <nitro_port_linkroom.h>
++#include <nitro_port_online.h>
++#include "system/online_game.h"
++#include "system/game/game_data.h"
++#include "system/join_avenue/join_avenue_data.h"
++#include "system/player/player_my_status.h"
++#include "system/player/player_mystery_data.h"
++#include "system/save_data/save_data_save_control.h"
++#include "gfl/gfl_gf_standard.h"
++#include "nitro/rtc.h"
++
++extern const char *LiveSyncExt_GameId(void);
++
++const char *OnlineGame_GetGameSlug(void) {
++    const char *g = LiveSyncExt_GameId();
++    return (g != NULL && g[0] != '\0') ? g : "black2";
++}
++
++__attribute__((weak)) u16 OnlineExt_MaxSpecies(void) {
++    return 649u;
++}
++
++__attribute__((weak)) u16 OnlineExt_ResolveSpecies(u16 species) {
++    return species;
++}
++
++__attribute__((weak)) u16 OnlineExt_MaxItem(void) {
++    return 638u;
++}
++
++__attribute__((weak)) u16 OnlineExt_MaxMove(void) {
++    return 560u;
++}
++
++static size_t og_put_str(char *dst, size_t cap, size_t pos, const char *src) {
++    if (src == NULL) {
++        return pos;
++    }
++    while (*src != '\0' && pos + 1u < cap) {
++        dst[pos++] = *src++;
++    }
++    dst[pos] = '\0';
++    return pos;
++}
++
++static size_t og_put_u32(char *dst, size_t cap, size_t pos, u32 val) {
++    char tmp[12];
++    size_t n = 0;
++    if (val == 0) {
++        return og_put_str(dst, cap, pos, "0");
++    }
++    while (val > 0 && n < sizeof(tmp)) {
++        tmp[n++] = (char)('0' + (val % 10u));
++        val /= 10u;
++    }
++    while (n > 0 && pos + 1u < cap) {
++        dst[pos++] = tmp[--n];
++    }
++    dst[pos] = '\0';
++    return pos;
++}
++
++static void og_ascii_to_u16(u16 *dst, u32 maxChars, const char *src) {
++    u32 i = 0;
++    if (maxChars == 0) {
++        return;
++    }
++    if (src != NULL) {
++        while (src[i] != '\0' && i + 1u < maxChars) {
++            unsigned char c = (unsigned char)src[i];
++            dst[i] = (c == '\n') ? 0xFFFEu : (u16)c;
++            i++;
++        }
++    }
++    dst[i] = 0xFFFFu;
++    for (i++; i < maxChars; i++) {
++        dst[i] = 0xFFFFu;
++    }
++}
++
++BOOL OnlineGame_BuildGiftRecvData(const NitroOnlineGift *gift, MysteryGiftRecvData *out) {
++    MysteryGift *card;
++    RTCDate date;
++    u32 i;
++
++    if (gift == NULL || out == NULL || !gift->found) {
++        return FALSE;
++    }
++    MI_CpuFill8(out, 0, sizeof(*out));
++    out->versions = 0xFFFFFFFFu;
++    out->special = (gift->special || gift->shiny) ? 1u : 0u;
++    og_ascii_to_u16(out->text, 253, gift->text[0] ? gift->text : "Thank you for playing pokebw-3ds!");
++
++    card = &out->gift;
++    if (gift->hasPgf) {
++        MI_CpuCopy8(gift->pgf, card, sizeof(MysteryGift));
++    } else {
++        og_ascii_to_u16(card->title, 37, gift->title[0] ? gift->title : "Mystery Gift");
++        card->id = gift->id;
++        card->msgIndex = 0;
++        card->once = gift->once ? 1u : 0u;
++        card->delivered = 0;
++
++        RTC_GetDate(&date);
++        card->date = (s32)(((u32)(date.year + 2000u) << 16) | ((u32)(date.month & 0xFFu) << 8) | (u32)(date.day & 0xFFu));
++
++        if (gift->kind == NITRO_ONLINE_GIFT_POKEMON) {
++            MysteryGiftPokemon *p = (MysteryGiftPokemon *)card;
++            card->kind = MYSTERY_GIFT_KIND_POKEMON;
++            p->trainerId = gift->isEgg ? 0u : (gift->trainerId ? gift->trainerId : ((54321u << 16) | 12345u));
++            p->version = 0;
++            p->personality = 0;
++            p->ribbons = gift->isEgg ? 0u : (gift->ribbonMask ? gift->ribbonMask : 0x0010u);
++            p->ball = gift->ball ? gift->ball : 16u; /* Cherish Ball */
++            p->heldItem = gift->item;
++            for (i = 0; i < 4u; i++) {
++                p->moves[i] = gift->moves[i];
++            }
++            p->species = OnlineExt_ResolveSpecies(gift->species);
++            p->form = gift->form;
++            p->language = gift->language; /* 0 = match receiver, 1 = JPN (Masuda), etc. */
++            p->nickname[0] = 0xFFFFu;
++            p->nature = 0xFFu;
++            p->gender = 2u; /* random */
++            p->abilityType = gift->abilityType;
++            p->shininess = gift->shiny ? 1u : 0u; /* 1 = always shiny, 0 = any */
++            p->eggLocation = gift->isEgg ? 40001u : 0u;
++            p->metLocation = gift->isEgg ? 0u : 40001u; /* Lovely Place */
++            p->metLevel = gift->isEgg ? 0u : (gift->level ? gift->level : 50u);
++            for (i = 0; i < 6u; i++) {
++                p->contest[i] = 0xFFu;
++                p->ivs[i] = gift->perfectIvs ? 31u : 0xFFu;
++            }
++            if (!gift->perfectIvs) {
++                p->ivs[0] = 31u;
++                p->ivs[3] = 31u;
++                p->ivs[5] = 31u;
++            }
++            p->otGender = 0;
++            if (gift->isEgg) {
++                p->otName[0] = 0xFFFFu;
++            } else {
++                og_ascii_to_u16(p->otName, 8, gift->otName[0] ? gift->otName : "CLOUD");
++            }
++            p->level = gift->isEgg ? 1u : (gift->level ? gift->level : 50u);
++            p->isEgg = gift->isEgg ? 1u : 0u;
++        } else {
++            card->kind = MYSTERY_GIFT_KIND_ITEM;
++            card->value = gift->item ? gift->item : 1u;
++        }
++    }
++
++    out->crc = getCRC16(out, sizeof(MysteryGiftRecvData) - sizeof(out->crc));
++    return TRUE;
++}
++
++void OnlineGame_BuildSkipCsv(MysteryGiftSave *mgSave, char *out, u32 cap) {
++    u32 id;
++    size_t pos = 0;
++    if (out == NULL || cap == 0) {
++        return;
++    }
++    out[0] = '\0';
++    if (mgSave == NULL) {
++        return;
++    }
++    for (id = 1u; id < MG_ID_MAX && pos + 8u < cap; id++) {
++        if (MysteryGiftSave_IsIdReceived(mgSave, id)) {
++            if (pos > 0) {
++                pos = og_put_str(out, cap, pos, ",");
++            }
++            pos = og_put_u32(out, cap, pos, id);
++        }
++    }
++}
++
++/* ---- Join Avenue Daily Visitor Exchange (authentic post-online sync) ---- */
++
++enum {
++    AVENUE_SYNC_IDLE = 0,
++    AVENUE_SYNC_PUBLISHING = 1,
++    AVENUE_SYNC_FETCHING = 2,
++    AVENUE_SYNC_DONE = 3
++};
++
++static u8 sAvenueSyncState;
++static u16 sAvenueSyncFrames;
++static JoinAvenueVisitor sAvenueMyVisitor;
++static u8 sAvenueBufs[NITRO_ONLINE_AVENUE_MAX_VISITORS][NITRO_ONLINE_AVENUE_VISITOR_MAX];
++static u16 sAvenueLens[NITRO_ONLINE_AVENUE_MAX_VISITORS];
++
++static void og_u16_to_ascii(const u16 *src, u32 maxSrc, char *dst, size_t cap) {
++    u32 i = 0;
++    size_t o = 0;
++    if (cap == 0) return;
++    while (src != NULL && i < maxSrc && o + 1u < cap) {
++        u16 ch = src[i++];
++        if (ch == 0xFFFFu || ch == 0u) break;
++        if (ch >= 0x20u && ch < 0x7Fu) dst[o++] = (char)ch;
++    }
++    dst[o] = '\0';
++}
++
++void OnlineGame_StartAvenueSync(GameData *gameData) {
++    PlayerInfo *pi;
++    char name[20];
++    u32 tid;
++
++    sAvenueSyncState = AVENUE_SYNC_DONE;
++    sAvenueSyncFrames = 0;
++    if (gameData == NULL || !NitroPort_LinkRoomHasRelayUrl()) {
++        return;
++    }
++    if (sizeof(JoinAvenueVisitor) > NITRO_ONLINE_AVENUE_VISITOR_MAX) {
++        return;
++    }
++    pi = GetGameDataPlayerInfo(gameData);
++    if (pi == NULL) {
++        return;
++    }
++    tid = getIDAsUInt(pi);
++    og_u16_to_ascii(GetPlayerName(pi), 8, name, sizeof(name));
++    MI_CpuFill8(&sAvenueMyVisitor, 0, sizeof(sAvenueMyVisitor));
++    JoinAvenueVisitor_InitPlayer(&sAvenueMyVisitor, 0, gameData);
++    if (NitroPort_OnlineStartAvenuePublish(LiveSyncExt_GameId(), tid, name,
++                                           (const uint8_t *)&sAvenueMyVisitor, sizeof(sAvenueMyVisitor)) == 0) {
++        sAvenueSyncState = AVENUE_SYNC_PUBLISHING;
++    } else if (NitroPort_OnlineStartAvenueFetch(LiveSyncExt_GameId(), tid) == 0) {
++        sAvenueSyncState = AVENUE_SYNC_FETCHING;
++    }
++}
++
++BOOL OnlineGame_PollAvenueSync(GameData *gameData) {
++    if (sAvenueSyncState == AVENUE_SYNC_IDLE || sAvenueSyncState == AVENUE_SYNC_DONE) {
++        return TRUE;
++    }
++    if (++sAvenueSyncFrames > 180u) {
++        NitroPort_OnlineClearAvenue();
++        sAvenueSyncState = AVENUE_SYNC_DONE;
++        return TRUE;
++    }
++    if (sAvenueSyncState == AVENUE_SYNC_PUBLISHING) {
++        int st = NitroPort_OnlinePollJob(NULL);
++        if (st == NITRO_ONLINE_JOB_DONE || st == NITRO_ONLINE_JOB_ERROR || st == NITRO_ONLINE_JOB_IDLE) {
++            u32 tid = (gameData != NULL && GetGameDataPlayerInfo(gameData) != NULL)
++                          ? getIDAsUInt(GetGameDataPlayerInfo(gameData))
++                          : 0u;
++            NitroPort_OnlineClearJob();
++            if (NitroPort_OnlineStartAvenueFetch(LiveSyncExt_GameId(), tid) == 0) {
++                sAvenueSyncState = AVENUE_SYNC_FETCHING;
++            } else {
++                sAvenueSyncState = AVENUE_SYNC_DONE;
++                return TRUE;
++            }
++        }
++        return FALSE;
++    }
++    if (sAvenueSyncState == AVENUE_SYNC_FETCHING) {
++        uint8_t count = 0;
++        int st = NitroPort_OnlinePollAvenue(sAvenueBufs, sAvenueLens, &count);
++        if (st == NITRO_ONLINE_JOB_DONE) {
++            if (gameData != NULL) {
++                SaveControl *save = GameData_GetSaveControl(gameData);
++                JoinAvenueSave *ja = save != NULL ? SaveControl_GetJoinAvenue(save) : NULL;
++                if (ja != NULL) {
++                    uint8_t i;
++                    for (i = 0; i < count; i++) {
++                        if (sAvenueLens[i] == sizeof(JoinAvenueVisitor)) {
++                            JoinAvenueVisitor v;
++                            MI_CpuCopy8(sAvenueBufs[i], &v, sizeof(v));
++                            if (JoinAvenueVisitor_IsValid(&v)) {
++                                JoinAvenue_Add(ja, gameData, &v, 0);
++                            }
++                        }
++                    }
++                }
++            }
++            NitroPort_OnlineClearAvenue();
++            sAvenueSyncState = AVENUE_SYNC_DONE;
++            return TRUE;
++        }
++        if (st == NITRO_ONLINE_JOB_ERROR) {
++            NitroPort_OnlineClearAvenue();
++            sAvenueSyncState = AVENUE_SYNC_DONE;
++            return TRUE;
++        }
++        return FALSE;
++    }
++    return TRUE;
++}
++#endif
+diff --git a/src/tournament/battle_subway/battle_subway_wifi_battle_subway.c b/src/tournament/battle_subway/battle_subway_wifi_battle_subway.c
+index 6a8d907..7e7da91 100644
+--- a/src/tournament/battle_subway/battle_subway_wifi_battle_subway.c
++++ b/src/tournament/battle_subway/battle_subway_wifi_battle_subway.c
+@@ -64,6 +64,9 @@
+ #include "wifi/device/device_dwc_wrapper_common.h"
+ #include "wifi/device/device_nhttp_wrapper.h"
+ #include "wifi/login/login.h"
++#if defined(SDK_PORT_3DS)
++#include <nitro_port_linkroom.h>
++#endif
+ 
+ // The Wi-Fi Battle Subway's screen: its proc, the three things it does with the Battle Subway's server (sending the
+ // player's record, downloading a train's trainers and downloading a train's leaders), the requests behind them and the
+@@ -735,7 +738,9 @@ static void WifiBSubwayRoom_SavePlayers(WifiBSubwayRoom *room, BSubwayWifiData *
+     RTCTime time;
+     RTCDate date;
+ 
+-    DWC_GetDateTime(&date, &time);
++    if (!DWC_GetDateTime(&date, &time)) {
++        RTC_GetDateTime(&date, &time);
++    }
+     BSubwayWifiData_SetPlayers(wifiData, room->data.players, room->rank, room->number);
+     BSubwayWifiData_SetRoomFlag(wifiData, room->rank, room->number, &date);
+ }
+@@ -776,6 +781,12 @@ static void WifiBSubwayUpload_CheckName(WifiBSubwayUpload *upload, GameData *gam
+     }
+     upload->nameCheck.words = upload->nameCheck.name;
+     upload->nameCheck.badWordCount = 0;
++#if defined(SDK_PORT_3DS)
++    if (NitroPort_LinkRoomHasRelayUrl()) {
++        GFL_StringBufFree(name);
++        return;
++    }
++#endif
+     DWC_CheckProfanityExAsync(&upload->nameCheck.words, 1, NULL, 0, &upload->nameCheck.result,
+                               &upload->nameCheck.badWordCount, sizeof(upload->sign));
+     GFL_StringBufFree(name);
+@@ -783,6 +794,11 @@ static void WifiBSubwayUpload_CheckName(WifiBSubwayUpload *upload, GameData *gam
+ 
+ // Returns 0 until the check ends, 1 once it does, and 2 when the name was replaced
+ static u32 WifiBSubwayUpload_WaitCheckName(WifiBSubwayUpload *upload, HeapID heapId) {
++#if defined(SDK_PORT_3DS)
++    if (NitroPort_LinkRoomHasRelayUrl()) {
++        return NAME_CHECK_DONE;
++    }
++#endif
+     BOOL done = DWC_CheckProfanityProcess() == DWC_PROF_STATE_SUCCESS;
+     BOOL bad;
+ 
+@@ -867,6 +883,14 @@ static void WifiBSubwayUpload_OnError(void *data, int code, int type, int error)
+ // Asks the server to check the team's Pokémon
+ static void WifiBSubwayUpload_CheckPokemon(WifiBSubwayUpload *upload, WifiBSubwayError *error, void *loginBuffer,
+                                            HeapID heapId) {
++#if defined(SDK_PORT_3DS)
++    if (NitroPort_LinkRoomHasRelayUrl()) {
++        MI_CpuFill8(upload->sign, 0, sizeof(upload->sign));
++        upload->pokemonCount = TEAM_POKEMON_COUNT;
++        upload->nhttp = NULL;
++        return;
++    }
++#endif
+     upload->nhttp = NHttpRap_Create(heapId, PlayerInfo_GetProfileId(upload->playerInfo), loginBuffer);
+     DWCWrapper_SetErrorFunc(WifiBSubwayUpload_OnError, upload);
+     NHttpRap_BeginPost(upload->nhttp, heapId, sizeof(upload->player.pokemon), 4);
+@@ -880,6 +904,11 @@ static void WifiBSubwayUpload_CheckPokemon(WifiBSubwayUpload *upload, WifiBSubwa
+ // Returns a CHECK_RESULT_*. A Pokémon that fails the check gets its species' name for a nickname, to be checked
+ // again; on the last check, the failure is an error instead
+ static u32 WifiBSubwayUpload_WaitCheckPokemon(WifiBSubwayUpload *upload, WifiBSubwayError *error, BOOL last) {
++#if defined(SDK_PORT_3DS)
++    if (NitroPort_LinkRoomHasRelayUrl() && upload->nhttp == NULL) {
++        return CHECK_RESULT_OK;
++    }
++#endif
+     u32 result = CHECK_RESULT_WAIT;
+     int status = NHttpRap_GetStatus(upload->nhttp);
+     int poll = NHttpRap_Poll(upload->nhttp);
+@@ -1331,7 +1360,9 @@ static u32 WifiBSubway_DownloadTrainMain(WifiBSubwayWork *work, HeapID heapId) {
+             u32 number = work->inputNumber;
+             u32 count = WifiBSubwayRoom_GetCount(&work->room);
+ 
+-            DWC_GetDateTime(&date, &time);
++            if (!DWC_GetDateTime(&date, &time)) {
++        RTC_GetDateTime(&date, &time);
++    }
+             if (number < 1 || number > count) {
+                 work->seq = TRAIN_PRINT_CANCEL_PROMPT;
+             } else if (BSubwayWifiData_GetRoomFlag(work->wifiData, rank, number, &date)) {
+@@ -1567,6 +1598,11 @@ static void WifiBSubway_Connect(WifiBSubwayWork *work) {
+ 
+     PlayerInfo_InitProfileId(work->playerInfo, WifiList_GetMyGSID(work->wifiList));
+     profileId = PlayerInfo_GetProfileId(work->playerInfo);
++#if defined(SDK_PORT_3DS)
++    if (NitroPort_LinkRoomHasRelayUrl() && profileId == 0) {
++        profileId = (s32)((getIDAsUInt(work->playerInfo) & 0x3FFFFFFFu) | 0x40000000u);
++    }
++#endif
+     DpwBt_Init(profileId, DWC_CreateFriendKey(userData), GAMESTATS_SERVER_LIVE);
+     DpwBt_GetServerState();
+     WifiBSubwayError_StartDpw(&work->error);
+@@ -1604,7 +1640,7 @@ static BOOL WifiBSubway_WaitDisconnect(WifiBSubwayWork *work) {
+ // Prints the message of the screen's own error and returns TRUE; an error of the Wi-Fi library or the network is left
+ // to the error screen
+ static BOOL WifiBSubway_PrintError(WifiBSubwayWork *work) {
+-    if (DWCWrapperCommon_CheckError(TRUE, FALSE)) {
++    if (GFL_NetIsInitialized() && DWCWrapperCommon_CheckError(TRUE, FALSE)) {
+         return FALSE;
+     }
+     if (GFL_NetErrorCheck()) {
+diff --git a/src/wifi/device/device_dwc_wrapper.c b/src/wifi/device/device_dwc_wrapper.c
+index 47ac5ab..4414aa5 100644
+--- a/src/wifi/device/device_dwc_wrapper.c
++++ b/src/wifi/device/device_dwc_wrapper.c
+@@ -17,6 +17,46 @@
+ #include "wifi/device/device_dwc_wrapper.h"
+ #include "wifi/device/device_dwc_wrapper_common.h"
+ #include "wifi/device/device_dwc_wrapper_voice_chat.h"
++#if defined(SDK_PORT_3DS)
++#include <nitro_port_linkroom.h>
++#include "system/online_game.h"
++#include <string.h>
++
++static int sDwcCloudEnabled;
++static int sDwcCloudActive;
++static int sDwcCloudMatched;
++static u8 sDwcCloudSelfAid;
++static u8 sDwcCloudPeerAid;
++static int sDwcCloudIsServer;
++static u16 sDwcCloudAidBitmap;
++static u8 sDwcCloudRxBuf[0x200];
++
++static void DWCWrapper_CloudSanitizeBucket(const char *prefix, const char *raw, char *out, size_t cap) {
++    size_t o = 0;
++    if (prefix != NULL) {
++        while (*prefix && o + 1 < cap) out[o++] = *prefix++;
++    }
++    if (raw != NULL) {
++        while (*raw && o + 1 < cap) {
++            char c = *raw++;
++            if ((c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') ||
++                (c >= '0' && c <= '9') || c == '-' || c == '_') {
++                out[o++] = c;
++            }
++        }
++    }
++    if (o == 0 && cap > 5) {
++        out[0] = 'o'; out[1] = 'p'; out[2] = 'e'; out[3] = 'n'; o = 4;
++    }
++    out[o] = '\0';
++}
++
++static u8 DWCWrapper_MyAid(void) {
++    return sDwcCloudActive ? sDwcCloudSelfAid : DWC_GetMyAID();
++}
++#else
++static u8 DWCWrapper_MyAid(void) { return DWC_GetMyAID(); }
++#endif
+ 
+ #define _MATCHSTRINGNUM 0x80
+ #define MYDWC_STATUS_DATA_SIZE_MAX 0x20
+@@ -214,6 +254,17 @@ int DWCWrapper_Init(DWCUserData *userData, DWCFriendData *friendList) {
+     for (i = 0; i < DWC_WRAPPER_FRIEND_MAX; i++) {
+         _dWork->friendStatus[i] = 0;
+     }
++#if defined(SDK_PORT_3DS)
++    sDwcCloudEnabled = NitroPort_LinkRoomHasRelayUrl() ? 1 : 0;
++    sDwcCloudActive = 0;
++    sDwcCloudMatched = 0;
++    sDwcCloudSelfAid = 0;
++    sDwcCloudPeerAid = 1;
++    sDwcCloudAidBitmap = 1;
++    if (sDwcCloudEnabled) {
++        return DWC_WRAPPER_INIT_OK;
++    }
++#endif
+     if (!DWC_CheckHasProfile(_dWork->userData)) {
+         return DWC_WRAPPER_INIT_NO_PROFILE;
+     }
+@@ -240,6 +291,13 @@ static u32 DWCWrapper_UpdateLogin(void) {
+     int friendListLen;
+     u32 result;
+ 
++#if defined(SDK_PORT_3DS)
++    if (sDwcCloudEnabled) {
++        DWCWrapper_SetState(DWC_WRAPPER_STATE_READY);
++        _dWork->errorCode = GFL_NET_DEVICE_STATUS_READY;
++        return GFL_NET_DEVICE_STATUS_READY;
++    }
++#endif
+     switch (_dWork->state) {
+     case DWC_WRAPPER_STATE_INIT:
+         GFL_NetGetInitData();
+@@ -352,6 +410,24 @@ BOOL DWCWrapper_StartMatch(const char *key, int numEntry, BOOL useQuery, int unu
+     }
+     DWCWrapper_SetState(DWC_WRAPPER_STATE_MATCHING);
+     _dWork->maxPlayers = numEntry;
++#if defined(SDK_PORT_3DS)
++    if (sDwcCloudEnabled) {
++        char bucket[48];
++        DWCWrapper_CloudSanitizeBucket("any-", key, bucket, sizeof(bucket));
++        sDwcCloudActive = 1;
++        sDwcCloudMatched = 0;
++        sDwcCloudAidBitmap = 1;
++        _dWork->matchType = DWC_WRAPPER_MATCH_ANYBODY;
++        _dWork->sending = 0;
++        _dWork->sendReady = 1;
++        _dWork->connectArmed = 1;
++        if (NitroPort_DwcCloudStart(bucket, OnlineGame_GetGameSlug(), "Player", 0) != 0) {
++            sDwcCloudActive = 0;
++            return FALSE;
++        }
++        return TRUE;
++    }
++#endif
+     if (!DWC_ConnectToAnybodyAsync(2, numEntry, _dWork->randommatchQuery, DWCWrapper_MatchedCallback, GFL_NetGetWork(),
+                              DWCWrapper_NewClientCallback, GFL_NetGetWork(), DWCWrapper_EvalCallback, GFL_NetGetWork(),
+                              DWCWrapper_AttemptCallback, &_dWork->connectResult, GFL_NetGetWork())) {
+@@ -380,6 +456,25 @@ BOOL DWCWrapper_StartMatchQuery(const char *query, int numEntry, DWCEvalPlayerCa
+     }
+     DWCWrapper_SetState(DWC_WRAPPER_STATE_MATCHING);
+     _dWork->maxPlayers = numEntry;
++#if defined(SDK_PORT_3DS)
++    if (sDwcCloudEnabled) {
++        char bucket[48];
++        DWCWrapper_CloudSanitizeBucket("qry-", query, bucket, sizeof(bucket));
++        sDwcCloudActive = 1;
++        sDwcCloudMatched = 0;
++        sDwcCloudAidBitmap = 1;
++        _dWork->matchType = DWC_WRAPPER_MATCH_ANYBODY;
++        _dWork->sending = 0;
++        _dWork->sendReady = 1;
++        _dWork->connectArmed = 1;
++        _dWork->errorCode = GFL_NET_DEVICE_STATUS_READY;
++        if (NitroPort_DwcCloudStart(bucket, OnlineGame_GetGameSlug(), "Player", 0) != 0) {
++            sDwcCloudActive = 0;
++            return FALSE;
++        }
++        return TRUE;
++    }
++#endif
+     if (!DWC_ConnectToAnybodyAsync(1, numEntry, query, DWCWrapper_MatchedCallback, NULL, DWCWrapper_NewClientCallback, NULL,
+                              evalFunction, evalWork, NULL, NULL, NULL)) {
+         return FALSE;
+@@ -427,6 +522,13 @@ int DWCWrapper_Process(int cancelMatch) {
+         break;
+     case DWC_WRAPPER_STATE_MATCH_CANCEL:
+     case DWC_WRAPPER_STATE_MATCH_FAILED:
++#if defined(SDK_PORT_3DS)
++        if (sDwcCloudActive) {
++            NitroPort_DwcCloudStop();
++            sDwcCloudActive = 0;
++            sDwcCloudMatched = 0;
++        } else
++#endif
+         DWC_CloseAllConnectionsHard();
+         DWCWrapper_MatchFailed();
+         break;
+@@ -457,6 +559,13 @@ int DWCWrapper_Process(int cancelMatch) {
+         return DWCWrapper_HandleError();
+     case DWC_WRAPPER_STATE_CLOSED:
+         if (_dWork->vctActive == 0) {
++#if defined(SDK_PORT_3DS)
++            if (sDwcCloudActive) {
++                NitroPort_DwcCloudStop();
++                sDwcCloudActive = 0;
++                sDwcCloudMatched = 0;
++            } else
++#endif
+             DWC_CloseAllConnectionsHard();
+             DWCWrapper_SetState(DWC_WRAPPER_STATE_ENDING);
+             break;
+@@ -487,6 +596,16 @@ BOOL DWCWrapper_SendPacket(const void *data, int size, int type) {
+     _dWork->header.bytes[2] = _dWork->sendSequence;
+     MI_CpuCopy8(data, _dWork->data, size);
+     _dWork->sending = 1;
++#if defined(SDK_PORT_3DS)
++    if (sDwcCloudActive) {
++        if (NitroPort_DwcCloudSend(sDwcCloudPeerAid, 1, (const uint8_t *)&_dWork->header, (size_t)(size + 4)) != 0) {
++            _dWork->sending = 0;
++            return FALSE;
++        }
++        DWCWrapper_SendCallback(size + 4, sDwcCloudPeerAid, NULL);
++        return TRUE;
++    }
++#endif
+     netIds = DWC_GetAIDBitmap();
+     if (netIds != DWC_SendReliableBitmap(netIds, &_dWork->header, size + 4)) {
+         _dWork->sending = 0;
+@@ -511,7 +630,7 @@ BOOL DWCWrapper_Send(const void *data, int size) {
+     }
+     _dWork->sendReady = 0;
+     if (_dWork->childRecvFunction != NULL) {
+-        _dWork->childRecvFunction(DWC_GetMyAID(), (u8 *)data, size);
++        _dWork->childRecvFunction(DWCWrapper_MyAid(), (u8 *)data, size);
+     }
+     return TRUE;
+ }
+@@ -658,7 +777,7 @@ static void DWCWrapper_RecvCallback(u8 aid, u8 *data, int size, void *param) {
+             }
+             return;
+         }
+-        if (DWC_GetMyAID() == 0) {
++        if (DWCWrapper_MyAid() == 0) {
+             if (_dWork->parentRecvFunction != NULL) {
+                 _dWork->parentRecvFunction(aid, data + 4, size - 4);
+             }
+@@ -837,6 +956,66 @@ static u32 DWCWrapper_Update(void) {
+     int i;
+ 
+     DWCWrapper_FlushPendingErrors();
++#if defined(SDK_PORT_3DS)
++    if (sDwcCloudEnabled) {
++        if (sDwcCloudActive) {
++            uint8_t sa = 0, pa = 1;
++            int isSrv = 0;
++            int32_t peerPid = 0;
++            int mst = NitroPort_DwcCloudPollMatch(&sa, &pa, &isSrv, &peerPid);
++            if (_dWork->state == DWC_WRAPPER_STATE_MATCHING) {
++                if (mst == 1) {
++                    sDwcCloudMatched = 1;
++                    sDwcCloudSelfAid = sa;
++                    sDwcCloudPeerAid = pa;
++                    sDwcCloudIsServer = isSrv;
++                    sDwcCloudAidBitmap = (u16)((1u << sa) | (1u << pa));
++                    _dWork->connected = 1;
++                    _dWork->sendReady = 1;
++                    _dWork->connectBits = sDwcCloudAidBitmap;
++                    _dWork->matchingBusy = 0;
++                    DWCWrapper_ResetIdleFrames();
++                    DWCWrapper_SetState(DWC_WRAPPER_STATE_CONNECTED);
++                    if (_dWork->connectFunction != NULL) {
++                        _dWork->connectFunction(sa, _dWork->connectWork);
++                    }
++                } else if (mst < 0) {
++                    NitroPort_DwcCloudStop();
++                    sDwcCloudActive = 0;
++                    sDwcCloudMatched = 0;
++                    _dWork->matchingBusy = 0;
++                    DWCWrapper_SetState(DWC_WRAPPER_STATE_MATCH_FAILED);
++                }
++            } else if (_dWork->state == DWC_WRAPPER_STATE_CONNECTED ||
++                       _dWork->state == DWC_WRAPPER_STATE_CONNECTED_IDLE) {
++                if (mst < 0) {
++                    NitroPort_DwcCloudStop();
++                    sDwcCloudActive = 0;
++                    sDwcCloudMatched = 0;
++                    DWCWrapper_SetState(DWC_WRAPPER_STATE_CLOSED);
++                    if (_dWork->disconnectFunction != NULL) {
++                        _dWork->disconnectFunction(sDwcCloudPeerAid, _dWork->disconnectWork);
++                    }
++                } else {
++                    int budget = 8;
++                    while (budget-- > 0) {
++                        uint8_t fromAid = 0;
++                        size_t n = NitroPort_DwcCloudPop(&fromAid, sDwcCloudRxBuf, sizeof(sDwcCloudRxBuf));
++                        if (n < 4) break;
++                        DWCWrapper_RecvCallback(fromAid, sDwcCloudRxBuf, (int)n, NULL);
++                    }
++                }
++            }
++        }
++        if (_dWork->state == DWC_WRAPPER_STATE_ENDED) {
++            return GFL_NET_DEVICE_STATUS_ENDED;
++        }
++        if (_dWork->state == DWC_WRAPPER_STATE_ENDING) {
++            return GFL_NET_DEVICE_STATUS_ENDING;
++        }
++        return 0;
++    }
++#endif
+     DWC_ProcessFriendsMatch();
+     DWCWrapper_UpdateFriendStatus();
+     if (_dWork->vctActive != 0) {
+@@ -875,7 +1054,7 @@ int DWCWrapper_GetNetId(void) {
+     if (_dWork != NULL) {
+         if (_dWork->state == DWC_WRAPPER_STATE_CONNECTED || _dWork->state == DWC_WRAPPER_STATE_CONNECTED_IDLE ||
+             _dWork->state == DWC_WRAPPER_STATE_CLOSED) {
+-            return DWC_GetMyAID();
++            return DWCWrapper_MyAid();
+         }
+     }
+     return -1;
+@@ -1130,6 +1309,14 @@ BOOL DWCWrapper_ResetToReady(void) {
+ }
+ 
+ void DWCWrapper_Shutdown(void) {
++#if defined(SDK_PORT_3DS)
++    if (sDwcCloudActive) {
++        NitroPort_DwcCloudStop();
++        sDwcCloudActive = 0;
++        sDwcCloudMatched = 0;
++    }
++    sDwcCloudEnabled = 0;
++#endif
+     if (_dWork != NULL) {
+         DWC_ClearError();
+         if (_dWork->friendsMatchActive != 0) {
+@@ -1201,6 +1388,30 @@ int DWCWrapper_Connect(int friendIndex, int numEntry, BOOL twoEntries) {
+         entries = 2;
+     }
+     _dWork->matchingBusy = 1;
++#if defined(SDK_PORT_3DS)
++    if (sDwcCloudEnabled) {
++        NitroLinkRoomStatus rs;
++        char bucket[48];
++        NitroPort_LinkRoomGetStatus(&rs);
++        DWCWrapper_CloudSanitizeBucket("club-", rs.code[0] ? rs.code : "open", bucket, sizeof(bucket));
++        sDwcCloudActive = 1;
++        sDwcCloudMatched = 0;
++        sDwcCloudAidBitmap = 1;
++        _dWork->matchType = (friendIndex < 0) ? DWC_WRAPPER_MATCH_SERVER : DWC_WRAPPER_MATCH_FRIEND;
++        _dWork->retryCount = 0;
++        _dWork->sending = 0;
++        _dWork->sendReady = 1;
++        for (i = 0; i < numEntry; i++) {
++            DWCWrapper_AllocRecvBuffer(i);
++        }
++        DWCWrapper_SetState(DWC_WRAPPER_STATE_MATCHING);
++        if (NitroPort_DwcCloudStart(bucket, OnlineGame_GetGameSlug(), "Player", 0) != 0) {
++            sDwcCloudActive = 0;
++            return -2;
++        }
++        return 0;
++    }
++#endif
+     if (friendIndex < 0) {
+         ok = DWC_SetupGameServer(2, entries, DWCWrapper_AnybodyMatchedCallback, GFL_NetGetWork(),
+                                  DWCWrapper_ConnectedCallback, GFL_NetGetWork(), DWCWrapper_AttemptCallback,
+diff --git a/src/wifi/device/device_nhttp_wrapper.c b/src/wifi/device/device_nhttp_wrapper.c
+index a7b7940..0ef0704 100644
+--- a/src/wifi/device/device_nhttp_wrapper.c
++++ b/src/wifi/device/device_nhttp_wrapper.c
+@@ -12,6 +12,68 @@
+ #include "nitro/os.h"
+ #include "wifi/device/device_dwc_wrapper_common.h"
+ #include "wifi/device/device_nhttp_wrapper.h"
++#if defined(SDK_PORT_3DS)
++#include <nitro_port_linkroom.h>
++#include <nitro_port_online.h>
++#include "system/online_game.h"
++#include "system/player/player_my_status.h"
++
++/* Synthetic BW1 save offsets matching unova_link_black_white_save_block.c */
++#define CLOUD_BW1_HEADER_SIZE   0x80u
++#define CLOUD_BW1_BLK_PLAYER    0x19400u
++#define CLOUD_BW1_BLK_MUSICAL   0x1f700u
++#define CLOUD_BW1_BLK_EVENTWORK 0x20100u
++#define CLOUD_BW1_BLK_UNK52     0x21200u
++#define CLOUD_BW1_BLK_UNK66     0x23b00u
++
++static int sCloudMode;       /* 0=off, 1=local BW1 sav ready, 2=memorylink cloud, 3=gamesync rap cloud */
++static u32 sCloudReqIndex;
++static u32 sCloudReqId;
++static int sCloudHttpStatus;
++
++static void NHttpRap_CloudPopulateBw1Save(void *answer, u32 answerSize, const NitroOnlineMemoryLink *ml) {
++    u8 *dst = (u8 *)answer;
++    u8 *save;
++    PlayerInfo *info;
++    u8 *evWork;
++    u32 *blk52;
++    int i;
++
++    if (dst == NULL || answerSize < CLOUD_BW1_HEADER_SIZE + CLOUD_BW1_BLK_UNK66 + 0x170u) {
++        return;
++    }
++    MI_CpuFill8(dst, 0, answerSize);
++    *(s32 *)dst = 0; /* status OK */
++    save = dst + CLOUD_BW1_HEADER_SIZE;
++
++    info = (PlayerInfo *)(save + CLOUD_BW1_BLK_PLAYER + 4);
++    info->id = ml->trainerId ? ml->trainerId : 12345u;
++    info->gender = ml->gender;
++    info->version = ml->version ? ml->version : VERSION_BLACK;
++    for (i = 0; i < 7 && ml->trainerName[i] != '\0'; i++) {
++        info->name[i] = (u16)(unsigned char)ml->trainerName[i];
++    }
++    info->name[i] = 0xFFFFu;
++
++    evWork = save + CLOUD_BW1_BLK_EVENTWORK;
++    /* Event work flags for Memory Link (2400/2401/2427 = TRUE, 681..685 = FALSE) */
++    if (ml->memoriesMask & (1u << 0)) evWork[0x27c + 2400 / 8] |= (u8)(1u << (2400 % 8));
++    if (ml->memoriesMask & (1u << 1)) evWork[0x27c + 2401 / 8] |= (u8)(1u << (2401 % 8));
++    if (ml->memoriesMask & (1u << 2)) evWork[0x27c + 2427 / 8] |= (u8)(1u << (2427 % 8));
++    for (i = 0; i < 5; i++) {
++        if (!(ml->memoriesMask & (1u << (3 + i)))) {
++            u32 f = 681u + (u32)i;
++            evWork[0x27c + f / 8] |= (u8)(1u << (f % 8));
++        }
++    }
++    /* Starter variable 0x4030 -> index 0x30 */
++    ((u16 *)evWork)[0x30] = (u16)ml->starter;
++
++    /* Block 52 flagSource[1] maps bits 0..7 -> Memory Link bits 8..15 */
++    blk52 = (u32 *)(save + CLOUD_BW1_BLK_UNK52);
++    blk52[1] = (u32)ml->memoriesMask;
++}
++#endif
+ 
+ #define NHTTP_RAP_URL_SIZE 0x190
+ #define NHTTP_RAP_BODY_SIZE 0x400
+@@ -141,6 +203,16 @@ static void NHttpRap_BuildUrl(NHttpRap *wrapper, u32 index) {
+ }
+ 
+ BOOL NHttpRap_SendRequest(u32 index, NHttpRap *wrapper) {
++#if defined(SDK_PORT_3DS)
++    if (NitroPort_LinkRoomHasRelayUrl() && wrapper != NULL) {
++        sCloudMode = 3;
++        sCloudReqIndex = index;
++        sCloudReqId = (u32)wrapper->profileId;
++        sCloudHttpStatus = 200;
++        wrapper->connection = 1;
++        return TRUE;
++    }
++#endif
+     if (NHTTPStartup(NHttpRap_Alloc, NHttpRap_Free, 12) != 0) {
+         GFL_ASSERT(0);
+         return FALSE;
+@@ -153,6 +225,28 @@ BOOL NHttpRap_SendRequest(u32 index, NHttpRap *wrapper) {
+ }
+ 
+ BOOL NHttpRap_SendRequestWithId(u32 index, u32 id, NHttpRap *wrapper) {
++#if defined(SDK_PORT_3DS)
++    if (NitroPort_LinkRoomHasRelayUrl() && wrapper != NULL) {
++        sCloudReqIndex = index;
++        sCloudReqId = id;
++        sCloudHttpStatus = 200;
++        wrapper->connection = 1;
++        if (index == NHTTP_RAP_REQUEST_SAVEDATA_GET_BW) {
++            if (wrapper->answer != NULL && wrapper->answerSize >= CLOUD_BW1_HEADER_SIZE + NITRO_ONLINE_BW1_SAV_BYTES &&
++                NitroPort_OnlineLoadLocalMemoryLinkSav((u8 *)wrapper->answer + CLOUD_BW1_HEADER_SIZE,
++                                                       NITRO_ONLINE_BW1_SAV_BYTES)) {
++                MI_CpuFill8(wrapper->answer, 0, CLOUD_BW1_HEADER_SIZE);
++                *(s32 *)wrapper->answer = 0;
++                sCloudMode = 1;
++            } else {
++                sCloudMode = 2;
++            }
++        } else {
++            sCloudMode = 3;
++        }
++        return TRUE;
++    }
++#endif
+     if (NHTTPStartup(NHttpRap_Alloc, NHttpRap_Free, 12) != 0) {
+         GFL_ASSERT(0);
+         return FALSE;
+@@ -180,6 +274,20 @@ int NHttpRap_GetConnection(NHttpRap *wrapper) {
+ int NHttpRap_StartRequest(NHttpRap *wrapper) {
+     int error;
+ 
++#if defined(SDK_PORT_3DS)
++    if (sCloudMode != 0 && wrapper != NULL) {
++        if (sCloudMode == 1) {
++            return 0; /* local SDMC BW1 save already staged */
++        }
++        if (sCloudMode == 2) {
++            return NitroPort_OnlineStartMemoryLinkFetch(OnlineGame_GetGameSlug(), sCloudReqId) == 0 ? 0 : 1;
++        }
++        return NitroPort_OnlineStartGameSyncRap(OnlineGame_GetGameSlug(), (u8)sCloudReqIndex, sCloudReqId,
++                                                wrapper->data, wrapper->size) == 0
++                   ? 0
++                   : 1;
++    }
++#endif
+     if (wrapper != NULL) {
+         error = NHTTPStartConnection(wrapper->connection);
+         if (error != 0) {
+@@ -192,6 +300,20 @@ int NHttpRap_StartRequest(NHttpRap *wrapper) {
+ }
+ 
+ void NHttpRap_EndRequest(NHttpRap *wrapper) {
++#if defined(SDK_PORT_3DS)
++    if (sCloudMode != 0) {
++        if (sCloudMode == 2) {
++            NitroPort_OnlineClearMemoryLink();
++        } else if (sCloudMode == 3) {
++            NitroPort_OnlineCancelGameSyncRap();
++        }
++        sCloudMode = 0;
++        if (wrapper != NULL) {
++            wrapper->connection = 0;
++        }
++        return;
++    }
++#endif
+     if (wrapper != NULL && wrapper->connection != 0) {
+         NHTTPDestroyConnection(wrapper->connection);
+         wrapper->connection = 0;
+@@ -209,6 +331,42 @@ int NHttpRap_Poll(NHttpRap *wrapper) {
+     if (wrapper == NULL) {
+         return -1;
+     }
++#if defined(SDK_PORT_3DS)
++    if (sCloudMode != 0) {
++        if (sCloudMode == 1) {
++            NHttpRap_EndRequest(wrapper);
++            return 0;
++        }
++        if (sCloudMode == 2) {
++            NitroOnlineMemoryLink ml;
++            int st = NitroPort_OnlinePollMemoryLink(&ml);
++            if (st == NITRO_ONLINE_JOB_BUSY) {
++                return NHTTP_STATUS_RUNNING;
++            }
++            if (st == NITRO_ONLINE_JOB_DONE && ml.found) {
++                NHttpRap_CloudPopulateBw1Save(wrapper->answer, wrapper->answerSize, &ml);
++                NHttpRap_EndRequest(wrapper);
++                return 0;
++            }
++            if (wrapper->answer != NULL && wrapper->answerSize >= 4) {
++                *(s32 *)wrapper->answer = 8; /* invalid/missing ID */
++            }
++            NHttpRap_EndRequest(wrapper);
++            return (st == NITRO_ONLINE_JOB_DONE) ? 0 : -1;
++        }
++        {
++            size_t gotLen = 0;
++            int hs = 200;
++            int st = NitroPort_OnlinePollGameSyncRap(&hs, (uint8_t *)wrapper->answer, wrapper->answerSize, &gotLen);
++            if (st == NITRO_ONLINE_JOB_BUSY) {
++                return NHTTP_STATUS_RUNNING;
++            }
++            sCloudHttpStatus = hs;
++            NHttpRap_EndRequest(wrapper);
++            return (st == NITRO_ONLINE_JOB_DONE) ? 0 : -1;
++        }
++    }
++#endif
+     if (wrapper->connection == 0) {
+         return 0;
+     }
+@@ -294,6 +452,16 @@ BOOL NHttpRap_SendValidate(NHttpRap *wrapper) {
+     if (wrapper == NULL) {
+         return FALSE;
+     }
++#if defined(SDK_PORT_3DS)
++    if (NitroPort_LinkRoomHasRelayUrl()) {
++        sCloudMode = 3;
++        sCloudReqIndex = sValidateRequest;
++        sCloudReqId = (u32)wrapper->profileId;
++        sCloudHttpStatus = 200;
++        wrapper->connection = 1;
++        return TRUE;
++    }
++#endif
+     if (NHTTPStartup(NHttpRap_Alloc, NHttpRap_Free, 12) != 0) {
+         GFL_ASSERT(0);
+         return FALSE;
+@@ -330,6 +498,11 @@ void NHttpRap_FreePostData(NHttpRap *wrapper) {
+ }
+ 
+ int NHttpRap_GetStatus(NHttpRap *wrapper) {
++#if defined(SDK_PORT_3DS)
++    if (sCloudMode != 0) {
++        return sCloudHttpStatus;
++    }
++#endif
+     if (wrapper != NULL) {
+         return NHTTPGetResultCode(wrapper->connection);
+     }
+diff --git a/src/wifi/game_sync/game_sync_download.c b/src/wifi/game_sync/game_sync_download.c
+index 7f0e444..e02e5fe 100644
+--- a/src/wifi/game_sync/game_sync_download.c
++++ b/src/wifi/game_sync/game_sync_download.c
+@@ -11,6 +11,17 @@
+ #include "nitro/os.h"
+ #include "wifi/device/device_dwc_wrapper.h"
+ #include "wifi/game_sync/game_sync_download.h"
++#if defined(SDK_PORT_3DS)
++#include <nitro_port_linkroom.h>
++#include <nitro_port_online.h>
++#include "system/online_game.h"
++#include <string.h>
++
++static int sGsCloudActive;
++static int sGsCloudFetching;
++static char sGsCloudKind[16];
++static char sGsCloudId[24];
++#endif
+ 
+ // How long a call may take, in frames
+ #define GAME_SYNC_DOWNLOAD_TIMEOUT 3600
+@@ -95,6 +106,18 @@ static u32 GameSyncDownload_OnDwcError(void *work, int code, int errorType, int
+ 
+ BOOL GameSyncDownload_Init(GameSyncDownload *dl) {
+     dl->done = FALSE;
++#if defined(SDK_PORT_3DS)
++    if (NitroPort_LinkRoomHasRelayUrl()) {
++        sGsCloudActive = 1;
++        sGsCloudFetching = 0;
++        sGsCloudKind[0] = '\0';
++        sGsCloudId[0] = '\0';
++        dl->done = TRUE;
++        dl->error = DWC_ND_ERROR_NONE;
++        return TRUE;
++    }
++    sGsCloudActive = 0;
++#endif
+     if (!DWC_NdInitAsync(GameSyncDownload_OnNdEvent, "IRAO", "WX9x7Zh6J3aBC4zQ")) {
+         return FALSE;
+     }
+@@ -124,6 +147,21 @@ BOOL GameSyncDownload_SetAttribute(GameSyncDownload *dl, const char *attr1, int
+     char buf[20];
+ 
+     dl->done = FALSE;
++#if defined(SDK_PORT_3DS)
++    if (sGsCloudActive) {
++        if (attr1 != NULL && strncmp(attr1, "MUSICAL", 7) == 0) {
++            STD_CopyString(sGsCloudKind, "musical");
++        } else if (attr1 != NULL && strncmp(attr1, "ZUKAN", 5) == 0) {
++            STD_CopyString(sGsCloudKind, "pokedex");
++        } else {
++            STD_CopyString(sGsCloudKind, "cgear");
++        }
++        STD_TSNPrintf(sGsCloudId, sizeof(sGsCloudId), "%d", attr2);
++        dl->done = TRUE;
++        dl->error = DWC_ND_ERROR_NONE;
++        return TRUE;
++    }
++#endif
+     STD_TSNPrintf(buf, sizeof(buf), "%d", attr2);
+     if (DWC_NdSetAttr(attr1, buf, "")) {
+         result = TRUE;
+@@ -160,6 +198,18 @@ BOOL GameSyncDownload_GetFileList(GameSyncDownload *dl) {
+     dl->done = FALSE;
+     dl->timer = 1;
+     dl->timedOut = FALSE;
++#if defined(SDK_PORT_3DS)
++    if (sGsCloudActive) {
++        sGsCloudFetching = 1;
++        if (NitroPort_OnlineStartGameSyncAsset(OnlineGame_GetGameSlug(), sGsCloudKind, sGsCloudId) != 0) {
++            sGsCloudFetching = 0;
++            dl->done = TRUE;
++            dl->error = DWC_ND_ERROR_HTTP;
++            return FALSE;
++        }
++        return TRUE;
++    }
++#endif
+     if (!DWC_NdGetFileListAsync(&dl->file, 0, 1)) {
+         result = FALSE;
+     }
+@@ -172,6 +222,14 @@ BOOL GameSyncDownload_GetFile(GameSyncDownload *dl) {
+     dl->done = FALSE;
+     dl->timer = 1;
+     dl->timedOut = FALSE;
++#if defined(SDK_PORT_3DS)
++    if (sGsCloudActive) {
++        /* Already downloaded into dl->buffer during GetFileList */
++        dl->done = TRUE;
++        dl->error = (dl->file.size > 0) ? DWC_ND_ERROR_NONE : DWC_ND_ERROR_HTTP;
++        return TRUE;
++    }
++#endif
+     if (!DWC_NdGetFileAsync(&dl->file, dl->buffer, dl->bufferSize + GAME_SYNC_DOWNLOAD_BUFFER_EXTRA)) {
+         result = FALSE;
+     }
+@@ -179,6 +237,17 @@ BOOL GameSyncDownload_GetFile(GameSyncDownload *dl) {
+ }
+ 
+ BOOL GameSyncDownload_Cleanup(GameSyncDownload *dl) {
++#if defined(SDK_PORT_3DS)
++    if (sGsCloudActive) {
++        NitroPort_OnlineCancelGameSyncAsset();
++        sGsCloudActive = 0;
++        sGsCloudFetching = 0;
++        dl->cleanedUp = TRUE;
++        dl->done = TRUE;
++        dl->error = DWC_ND_ERROR_NONE;
++        return TRUE;
++    }
++#endif
+     if (!dl->cleanedUp) {
+         dl->done = FALSE;
+         if (!DWC_NdCleanupAsync()) {
+@@ -189,6 +258,28 @@ BOOL GameSyncDownload_Cleanup(GameSyncDownload *dl) {
+ }
+ 
+ void GameSyncDownload_Main(GameSyncDownload *dl) {
++#if defined(SDK_PORT_3DS)
++    if (sGsCloudActive) {
++        if (sGsCloudFetching) {
++            int found = 0;
++            size_t gotLen = 0;
++            int st = NitroPort_OnlinePollGameSyncAsset(&found, (uint8_t *)dl->buffer, dl->bufferSize, &gotLen);
++            if (st == NITRO_ONLINE_JOB_BUSY) {
++                return;
++            }
++            sGsCloudFetching = 0;
++            if (st == NITRO_ONLINE_JOB_DONE && found && gotLen > 0) {
++                dl->file.size = (u32)gotLen;
++                dl->error = DWC_ND_ERROR_NONE;
++            } else {
++                dl->file.size = 0;
++                dl->error = DWC_ND_ERROR_HTTP;
++            }
++            dl->done = TRUE;
++        }
++        return;
++    }
++#endif
+     if (GameSyncDownload_UpdateTimer(dl)) {
+         NdReportResults();
+     }
+diff --git a/src/wifi/login/login.c b/src/wifi/login/login.c
+index 4bd10b4..e08cba3 100644
+--- a/src/wifi/login/login.c
++++ b/src/wifi/login/login.c
+@@ -34,6 +34,9 @@
+ #include "wifi/login/login.h"
+ #include "wifi/login/login_display.h"
+ #include "wifi/login/login_message.h"
++#if defined(SDK_PORT_3DS)
++#include <nitro_port_linkroom.h>
++#endif
+ 
+ typedef struct WifiLoginWork WifiLoginWork;
+ typedef void (*WifiLoginStateFunction)(WifiLoginWork *work);
+@@ -156,6 +159,30 @@ static GFLNetInitData sNetInit = {
+ // The game service ID that the network library shares with the other machine, which the login gets from its parameter
+ static u32 sGameType;
+ 
++#if defined(SDK_PORT_3DS)
++static BOOL WifiLogin_IsCloudRelay(const WifiLoginWork *data) {
++    u32 svc;
++    if (!NitroPort_LinkRoomHasRelayUrl() || data == NULL || data->param == NULL) {
++        return FALSE;
++    }
++    svc = data->param->serviceId;
++    return svc == WIFILOGIN_SERVICE_GTS || svc == WIFILOGIN_SERVICE_BATTLE_SUBWAY ||
++           svc == WIFILOGIN_SERVICE_BATTLE_RECORDER || svc == WIFILOGIN_SERVICE_TOURNAMENT_DOWNLOAD ||
++           svc == WIFILOGIN_SERVICE_MEMORY_LINK || svc == WIFILOGIN_SERVICE_GAME_SYNC ||
++           svc == WIFILOGIN_SERVICE_GAME_SYNC_ACCOUNT;
++}
++
++static BOOL WifiLogin_IsCloudDwcService(const WifiLoginWork *data) {
++    u32 svc;
++    if (!NitroPort_LinkRoomHasRelayUrl() || data == NULL || data->param == NULL) {
++        return FALSE;
++    }
++    svc = data->param->serviceId;
++    return svc == WIFILOGIN_SERVICE_WIFI_CLUB || svc == WIFILOGIN_SERVICE_GTS_NEGOTIATION ||
++           svc == WIFILOGIN_SERVICE_RANDOM_MATCHUP || svc == WIFILOGIN_SERVICE_WIFI_BATTLE_MATCH;
++}
++#endif
++
+ // Whether the player presses A or B, or touches the screen when the login lets them
+ static BOOL WifiLogin_IsInputPressed(WifiLoginWork *data) {
+     if (GCTX_HIDGetPressedKeys() & (PAD_BUTTON_A | PAD_BUTTON_B)) {
+@@ -239,6 +266,18 @@ static void WifiLogin_StateWaitInputThenExit(WifiLoginWork *data) {
+ 
+ // Goes on once the network is up: tells the player the settings were fixed, or goes to the connection
+ static void WifiLogin_CheckLoggedIn(WifiLoginWork *data) {
++#if defined(SDK_PORT_3DS)
++    if (WifiLogin_IsCloudRelay(data)) {
++        if (data->param->buffer != NULL) {
++            static const char kTok[] = "unova-link";
++            MI_CpuFill8(data->param->buffer, 0, 0x174);
++            MI_CpuCopy8(kTok, (u8 *)data->param->buffer + 0x45, sizeof(kTok));
++        }
++        data->param->result = WIFILOGIN_RESULT_OK;
++        WifiLogin_SetState(data, WifiLogin_StateRunCallback);
++        return;
++    }
++#endif
+     if (NetState_IsWifiConnecting()) {
+         if (data->userDataInvalid) {
+             WifiLoginMessage_ClearTitle(data->msg);
+@@ -283,6 +322,12 @@ static void WifiLogin_StateStartSave(WifiLoginWork *data) {
+ 
+ static void WifiLogin_StateWaitMessageThenSave(WifiLoginWork *data) {
+     if (WifiLoginMessage_IsDone(data->msg)) {
++#if defined(SDK_PORT_3DS)
++        if (WifiLogin_IsCloudRelay(data)) {
++            WifiLogin_CheckLoggedIn(data);
++            return;
++        }
++#endif
+         if (DWCWrapper_IsUserDataDirty() && !data->saved && data->param->mode != WIFILOGIN_MODE_NO_SAVE) {
+             WifiLoginMessage_PrintWaiting(data->msg, WifiError_Text_SavingDontTurnOff);
+             WifiLogin_SetState(data, WifiLogin_StateStartSave);
+@@ -294,6 +339,14 @@ static void WifiLogin_StateWaitMessageThenSave(WifiLoginWork *data) {
+ 
+ // Starts the network library for the Wi-Fi connection
+ static void WifiLogin_StateStartNet(WifiLoginWork *data) {
++#if defined(SDK_PORT_3DS)
++    if (WifiLogin_IsCloudRelay(data)) {
++        WifiLoginMessage_PrintWaiting(data->msg, WifiError_Text_ConnectingNintendoWiFi);
++        WifiLoginDisplay_SetPaletteFlag(data->disp);
++        WifiLogin_SetState(data, WifiLogin_StateWaitMessageThenSave);
++        return;
++    }
++#endif
+     if (OS_IsRunOnTwl()) {
+         sNetInit.wifiHeapSize = 0x79000;
+     } else {
+@@ -523,6 +576,19 @@ static void WifiLogin_StateWaitInputThenFix(WifiLoginWork *data) {
+ 
+ // Checks that the console can connect, and what state its settings are in
+ static void WifiLogin_StateCheckStart(WifiLoginWork *data) {
++#if defined(SDK_PORT_3DS)
++    if (WifiLogin_IsCloudRelay(data) || WifiLogin_IsCloudDwcService(data)) {
++        if (data->param->mode == WIFILOGIN_MODE_RETRY) {
++            WifiLoginMessage_ClearTitle(data->msg);
++            WifiLoginMessage_PrintNotice(data->msg, WifiError_Text_DisconnectedFromNintendoWi);
++            WifiLogin_SetState(data, WifiLogin_StateOpenConfirmError);
++        } else {
++            WifiLoginMessage_Print(data->msg, WifiError_Text_ConnectNintendoWiFi);
++            WifiLogin_SetState(data, WifiLogin_StateOpenYesNumber);
++        }
++        return;
++    }
++#endif
+     if (!isWirelessEnabled()) {
+         WifiLoginMessage_ClearTitle(data->msg);
+         WifiLoginMessage_PrintNotice(data->msg, WifiError_Text_WirelessCommunicationsTurnedOff);
+diff --git a/src/wifi/login/login_logout.c b/src/wifi/login/login_logout.c
+index c41471d..46aedc2 100644
+--- a/src/wifi/login/login_logout.c
++++ b/src/wifi/login/login_logout.c
+@@ -26,6 +26,11 @@
+ #include "wifi/login/login.h"
+ #include "wifi/login/login_display.h"
+ #include "wifi/login/login_message.h"
++#if defined(SDK_PORT_3DS)
++#include <nitro_port_linkroom.h>
++#include "system/online_game.h"
++static BOOL sCloudAvenueSyncStarted;
++#endif
+ 
+ typedef struct WifiLogoutWork WifiLogoutWork;
+ typedef void (*WifiLogoutStateFunction)(WifiLogoutWork *work);
+@@ -169,6 +174,20 @@ static void WifiLogout_StateWaitDisconnecting(WifiLogoutWork *data) {
+ }
+ 
+ static void WifiLogout_StateDisconnect(WifiLogoutWork *data) {
++#if defined(SDK_PORT_3DS)
++    if (NitroPort_LinkRoomHasRelayUrl() && !GFL_NetIsInitialized()) {
++        if (!sCloudAvenueSyncStarted) {
++            sCloudAvenueSyncStarted = TRUE;
++            OnlineGame_StartAvenueSync(data->param->gameData);
++        }
++        if (!OnlineGame_PollAvenueSync(data->param->gameData)) {
++            return;
++        }
++        sCloudAvenueSyncStarted = FALSE;
++        WifiLogout_ChangeState(data, WifiLogout_StatePrintDisconnected, 452);
++        return;
++    }
++#endif
+     if (GFL_NetErrorCheck()) {
+         GFL_NetCancelEnd();
+         GFL_NetIwFree();
+diff --git a/src/wifi/net/net_common_download.c b/src/wifi/net/net_common_download.c
+index dbba6d3..022ea2f 100644
+--- a/src/wifi/net/net_common_download.c
++++ b/src/wifi/net/net_common_download.c
+@@ -9,6 +9,12 @@
+ #include "wifi/device/device_dwc_wrapper.h"
+ #include "wifi/device/device_dwc_wrapper_common.h"
+ #include "wifi/net/net_common_download.h"
++#if defined(SDK_PORT_3DS)
++#include <nitro_port_linkroom.h>
++#include <nitro_port_online.h>
++extern const char *LiveSyncExt_GameId(void);
++static BOOL sRelayPwtActive;
++#endif
+ 
+ // The states of a download that wait for the download library
+ enum {
+@@ -267,6 +273,23 @@ static BOOL NetCommonDownload_DownloadFileList(NetCommonDownload *download, u32
+ 
+     switch (*state) {
+     case FILE_LIST_INIT:
++#if defined(SDK_PORT_3DS)
++        if (NitroPort_LinkRoomHasRelayUrl()) {
++            download->status = NET_COMMON_DOWNLOAD_STATUS_NONE;
++            session->initialized = TRUE;
++            session->timeout = 0;
++            if (NitroPort_OnlineStartPwtDownload(LiveSyncExt_GameId()) == 0) {
++                sRelayPwtActive = TRUE;
++                *state = FILE_LIST_RECEIVE;
++            } else {
++                sRelayPwtActive = FALSE;
++                download->status = NET_COMMON_DOWNLOAD_STATUS_ERROR;
++                *state = FILE_LIST_FREE;
++            }
++            break;
++        }
++        sRelayPwtActive = FALSE;
++#endif
+         DWCWrapper_SetEventFunc(NetCommonDownload_OnDwcEvent, session);
+         NetCommonDownload_AllocFileList(session, args, download->param.heapId);
+         download->status = NET_COMMON_DOWNLOAD_STATUS_NONE;
+@@ -339,6 +362,37 @@ static BOOL NetCommonDownload_DownloadFileList(NetCommonDownload *download, u32
+         *state = FILE_LIST_RECEIVE;
+         break;
+     case FILE_LIST_RECEIVE:
++#if defined(SDK_PORT_3DS)
++        if (sRelayPwtActive) {
++            size_t gotLen = 0;
++            int found = 0;
++            int st = NitroPort_OnlinePollPwt(download->data, download->param.dataSize, &gotLen, &found);
++            if (session->cancel) {
++                NitroPort_OnlineCancelPwt();
++                sRelayPwtActive = FALSE;
++                download->status = NET_COMMON_DOWNLOAD_STATUS_CANCELLED;
++                *state = FILE_LIST_FREE;
++                break;
++            }
++            if (st == NITRO_ONLINE_JOB_DONE) {
++                NitroPort_OnlineCancelPwt();
++                sRelayPwtActive = FALSE;
++                download->status = (found && gotLen > 0) ? NET_COMMON_DOWNLOAD_STATUS_DONE
++                                                         : NET_COMMON_DOWNLOAD_STATUS_NO_FILE;
++                *state = FILE_LIST_FREE;
++                break;
++            }
++            if (st == NITRO_ONLINE_JOB_ERROR || session->timeout++ > DOWNLOAD_TIMEOUT) {
++                NitroPort_OnlineCancelPwt();
++                sRelayPwtActive = FALSE;
++                download->status = (st == NITRO_ONLINE_JOB_ERROR) ? NET_COMMON_DOWNLOAD_STATUS_ERROR
++                                                                  : NET_COMMON_DOWNLOAD_STATUS_TIMEOUT;
++                *state = FILE_LIST_FREE;
++                break;
++            }
++            break;
++        }
++#endif
+         NdReportResults();
+         if (session->timeout++ > DOWNLOAD_TIMEOUT) {
+             NetState_RecordError(0, 0, 0, 1013);

@@ -1,0 +1,1486 @@
+diff --git a/src/app/battle_recorder/battle_recorder_graphic.c b/src/app/battle_recorder/battle_recorder_graphic.c
+index 3007254..68fa93b 100644
+--- a/src/app/battle_recorder/battle_recorder_graphic.c
++++ b/src/app/battle_recorder/battle_recorder_graphic.c
+@@ -13,6 +13,22 @@
+ #include "gfl/task/task_tcb.h"
+ #include "nitro/gx.h"
+ #include "system/ui/ui_gf_font.h"
++#if defined(SDK_PORT_3DS)
++#include "port_wide_layout.h"
++
++/* Battle Recorder puts Main on the upper screen. BG3 (NSCR 40) is a symmetric
++ * horizontal vignette (cols 0..4 left bevel, cols 5..26 pure tile 0x02, cols
++ * 27..31 right bevel); dock both bevels outward and fill the middle from pure
++ * interior columns while keeping BG0..BG2 cards and sprites centered. */
++static const short sBattleRecorderWideMain[][8] = {
++    WIDE_MOVE(WIDE_BG(3), 0, 256, 0, 128, -32),
++    WIDE_MOVE(WIDE_BG(3), 0, 256, 128, 256, 32),
++    WIDE_COPY(WIDE_BG(3), 0, 256, 48, 112, 48),
++    WIDE_MOVE(WIDE_BG(0) | WIDE_BG(1) | WIDE_BG(2), 0, 256, 0, 256, 0),
++    WIDE_OBJS(0, 192, -128, 384, 0),
++    WIDE_SHIFT3D(0),
++};
++#endif
+ 
+ #define BATTLE_RECORDER_GRAPHIC_BG_NUMBER 7
+ 
+@@ -138,6 +154,9 @@ BattleRecorderGraphic *BattleRecorderGraphic_Init(u32 type, u32 displayLayout, H
+     GFL_TextRndInitColorIndexLUT();
+ 
+     BattleRecorderGraphic_BG_Init(&work->bg, heapId);
++#if defined(SDK_PORT_3DS)
++    WIDE_LAYOUT(WIDE_ENGINE_MAIN, sBattleRecorderWideMain);
++#endif
+     BattleRecorderGraphic_OBJ_Init(&work->obj, vram, heapId);
+     work->vblankTask = GFL_VBlankTCBAdd(BattleRecorderGraphic_VBlankTask, work, 0);
+     return work;
+@@ -146,6 +165,9 @@ BattleRecorderGraphic *BattleRecorderGraphic_Init(u32 type, u32 displayLayout, H
+ void BattleRecorderGraphic_Exit(BattleRecorderGraphic *work) {
+     GFL_TCBRemove(work->vblankTask);
+     BattleRecorderGraphic_OBJ_Exit(&work->obj);
++#if defined(SDK_PORT_3DS)
++    WIDE_LAYOUT_NONE(WIDE_ENGINE_MAIN);
++#endif
+     BattleRecorderGraphic_BG_Exit(&work->bg);
+     GFL_TextRndResetColorIndexLUT();
+     G2_BlendNone();
+diff --git a/src/app/battle_recorder/battle_recorder_record_select_graphic.c b/src/app/battle_recorder/battle_recorder_record_select_graphic.c
+index df8223d..4a59383 100644
+--- a/src/app/battle_recorder/battle_recorder_record_select_graphic.c
++++ b/src/app/battle_recorder/battle_recorder_record_select_graphic.c
+@@ -13,6 +13,20 @@
+ #include "nitro/fx.h"
+ #include "nitro/gx.h"
+ #include "system/ui/ui_gf_font.h"
++#if defined(SDK_PORT_3DS)
++#include "port_wide_layout.h"
++
++/* Battle Video Save Select puts Main on the upper screen. BG2 extends its
++ * uniform outer columns (0/255) across the side margins while BG1/BG2/BG3
++ * content and 3D stay centered. */
++static const short sBattleRecordSelectWideMain[][8] = {
++    WIDE_FILL(WIDE_BG(2), 0, 256, -32, 0, 0),
++    WIDE_FILL(WIDE_BG(2), 0, 256, 256, 288, 255),
++    WIDE_MOVE(WIDE_BG(1) | WIDE_BG(2) | WIDE_BG(3), 0, 256, 0, 256, 0),
++    WIDE_OBJS(0, 192, -128, 384, 0),
++    WIDE_SHIFT3D(0),
++};
++#endif
+ 
+ // The BGs, cell actors and 3D system of the "save this battle video?" screen, named after the ROM's
+ // "btl_rec_sel_graphic.c". The file starts at the 3D system's set-up callback, as its siblings of the same template do
+@@ -133,6 +147,9 @@ BattleRecordSelectGraphic *BattleRecordSelectGraphic_Create(u32 layout, HeapID h
+     GFL_BGSystemDisableAllB();
+     GFL_TextRndInitColorIndexLUT();
+     BattleRecordSelectBG_Init(&graphic->bg, heapId);
++#if defined(SDK_PORT_3DS)
++    WIDE_LAYOUT(WIDE_ENGINE_MAIN, sBattleRecordSelectWideMain);
++#endif
+     BattleRecordSelectCellActor_Init(&graphic->cellActor, &sBattleRecordSelectVRAMConfig, heapId);
+     BattleRecordSelectG3dSystem_Init(&graphic->g3d, heapId);
+     graphic->vblankTask = GFL_VBlankTCBAdd(BattleRecordSelectGraphic_VBlank, graphic, 0);
+@@ -143,6 +160,9 @@ void BattleRecordSelectGraphic_Free(BattleRecordSelectGraphic *graphic) {
+     GFL_TCBRemove(graphic->vblankTask);
+     BattleRecordSelectG3dSystem_Free(&graphic->g3d);
+     BattleRecordSelectCellActor_Free(&graphic->cellActor);
++#if defined(SDK_PORT_3DS)
++    WIDE_LAYOUT_NONE(WIDE_ENGINE_MAIN);
++#endif
+     BattleRecordSelectBG_Free(&graphic->bg);
+     GFL_TextRndResetColorIndexLUT();
+     G2_BlendNone();
+diff --git a/src/app/c_gear/c_gear.c b/src/app/c_gear/c_gear.c
+index a4a31c7..d85d9b4 100644
+--- a/src/app/c_gear/c_gear.c
++++ b/src/app/c_gear/c_gear.c
+@@ -1478,9 +1478,13 @@ static void CGearSw_AddActors(CGearSw *work) {
+                              sActorData[i].priority, sActorData[i].res);
+     }
+     CellActor_SetAutoAnim(work->actors[ACTOR_CLOCK], FALSE);
++#if defined(SDK_PORT_3DS)
++    CGearSw_SetActorAnim(work->actors[ACTOR_BATTERY], 4);
++#else
+     if (OS_IsRunOnTwl()) {
+         CGearSw_SetActorAnim(work->actors[ACTOR_BATTERY], 4);
+     }
++#endif
+     CellActor_SetDrawAnim(work->actors[ACTOR_TOUCH], TRUE);
+     CGearSw_UpdateClock(work);
+ }
+@@ -2011,7 +2015,17 @@ static void CGearSw_ExitGraphics(CGearSw *work) {
+ }
+ 
+ static u8 CGearSw_GetBatteryFrame(void) {
++#if defined(SDK_PORT_3DS)
++    int level = GCTX_HIDGetBatteryLevel();
++    if (level < 0) {
++        level = 0;
++    } else if (level > 5) {
++        level = 5;
++    }
++    return sBatteryFrames[level];
++#else
+     return sBatteryFrames[GCTX_HIDGetBatteryLevel()];
++#endif
+ }
+ 
+ static void CGearSw_UpdateClock(CGearSw *work) {
+@@ -2051,6 +2065,12 @@ static void CGearSw_UpdateClock(CGearSw *work) {
+         CellActor_SetAnimFrame(actor, frame);
+     }
+     actor = work->actors[ACTOR_BATTERY];
++#if defined(SDK_PORT_3DS)
++    frame = CGearSw_GetBatteryFrame();
++    if (frame != CellActor_GetAnimFrame(actor)) {
++        CellActor_SetAnimFrame(actor, frame);
++    }
++#else
+     if (OS_IsRunOnTwl()) {
+         frame = CGearSw_GetBatteryFrame();
+         if (frame != CellActor_GetAnimFrame(actor)) {
+@@ -2062,6 +2082,7 @@ static void CGearSw_UpdateClock(CGearSw *work) {
+             CellActor_SetAnimFrame(actor, frame);
+         }
+     }
++#endif
+ }
+ 
+ static void CGearSw_UpdateMain(CGearSw *work) {
+diff --git a/src/app/c_gear/c_gear_help.c b/src/app/c_gear/c_gear_help.c
+index 7b7774d..9027e57 100644
+--- a/src/app/c_gear/c_gear_help.c
++++ b/src/app/c_gear/c_gear_help.c
+@@ -417,7 +417,13 @@ static void CGearHelp_InitText(CGearHelp *help) {
+     help->quitButton = AppTaskMenuWindow_Create(help->taskMenuResource, &item, 22, 21, 10, help->heapId);
+     GFL_StringBufFree(item.str);
+     AppTaskMenuWindow_ClearScreen(help->previousButton);
++#if defined(SDK_PORT_3DS)
++    // (the port: the sub screen's BG palette where the port keeps it; at the DS's own address the write faulted and
++    // the help screen took the console down, 2026-12-05)
++    *(vu16 *)(HW_DB_BG_PLTT + 0x1e2) = 0;
++#else
+     *(vu16 *)0x050005e2 = 0;
++#endif
+ }
+ 
+ static void CGearHelp_FreeText(CGearHelp *help) {
+diff --git a/src/app/code_input/code_input.c b/src/app/code_input/code_input.c
+index 486c127..dd459f6 100644
+--- a/src/app/code_input/code_input.c
++++ b/src/app/code_input/code_input.c
+@@ -16,6 +16,17 @@
+ #include "gfl/task/task_tcb.h"
+ #include "gfl/text/text_string_buffer.h"
+ #include "nitro/gx.h"
++#if defined(SDK_PORT_3DS)
++#include "port_wide_layout.h"
++
++/* Code Input places the keypad on the lower screen (Main) and a horizontally
++ * uniform gradient backdrop (Sub BG1) plus messages (Sub BG0) on the upper. */
++static const short sCodeInputWideSub[][8] = {
++    WIDE_MOVE(WIDE_BG(0) | WIDE_BG(2) | WIDE_BG(3), 0, 256, 0, 256, 0),
++    WIDE_SHOW(WIDE_BG(1), 0, 256, 0, 256, 0),
++    WIDE_OBJS(0, 192, -128, 384, 0),
++};
++#endif
+ #include "nitro/hw.h"
+ #include "system/player/player_code_input_param.h"
+ #include "system/ui/ui_gf_font.h"
+@@ -123,6 +134,9 @@ static BOOL CodeInput_ProcExit(GameProc *proc, u32 *state, void *param, void *da
+     GFL_BGSystemReleaseBG(5);
+     GFL_BGSystemReleaseBG(6);
+     GFL_BGSystemReleaseBG(7);
++#if defined(SDK_PORT_3DS)
++    WIDE_LAYOUT_NONE(WIDE_ENGINE_SUB);
++#endif
+     GFL_BGSystemFree();
+     PaletteFade_FreeBuffer(work->fade, 0);
+     PaletteFade_Free(work->fade);
+@@ -189,6 +203,9 @@ static void CodeInput_InitBG(void) {
+     GFL_BGSystemSetBGEnabledB(GX_PLANEMASK_BG2, FALSE);
+     GFL_BGSystemSetBGEnabledB(GX_PLANEMASK_BG3, FALSE);
+     GFL_BGSystemSetDisplayLayout(0);
++#if defined(SDK_PORT_3DS)
++    WIDE_LAYOUT(WIDE_ENGINE_SUB, sCodeInputWideSub);
++#endif
+     GFL_BGSystemSetBGEnabledA(GX_PLANEMASK_OBJ, TRUE);
+     GFL_BGSystemSetBGEnabledB(GX_PLANEMASK_OBJ, TRUE);
+ }
+diff --git a/src/app/drawing/drawing.c b/src/app/drawing/drawing.c
+index 21f60fa..a03a15d 100644
+--- a/src/app/drawing/drawing.c
++++ b/src/app/drawing/drawing.c
+@@ -42,6 +42,21 @@
+ #include "system/ui/ui_wipe.h"
+ #include "system/ui/ui_word_set.h"
+ #include "text/system/drawing_board.h"
++#if defined(SDK_PORT_3DS)
++#include "port_wide_layout.h"
++
++/* Union Room Drawing puts Sub on the upper screen. Sub BG1 (BG5) repeats its
++ * 16px right decorative strip (x=240..256) into both 32px margins while BG0
++ * and BG1 remain centered. */
++static const short sDrawingWideSub[][8] = {
++    WIDE_MOVE(WIDE_BG(0) | WIDE_BG(1), 0, 256, 0, 256, 0),
++    WIDE_COPY(WIDE_BG(1), 0, 256, 240, 256, -272),
++    WIDE_COPY(WIDE_BG(1), 0, 256, 240, 256, -256),
++    WIDE_COPY(WIDE_BG(1), 0, 256, 240, 256, 16),
++    WIDE_COPY(WIDE_BG(1), 0, 256, 240, 256, 32),
++    WIDE_OBJS(0, 192, -128, 384, 0),
++};
++#endif
+ 
+ // drawing.c, which the ROM names: the drawing board of the Union Room. The parent collects what every member draws
+ // in a frame and sends it back to all of them, so that each machine draws the same lines; a newcomer gets the
+@@ -548,6 +563,9 @@ static void Drawing_FreeWork(DrawingWork *work) {
+ static void Drawing_FreeBG(void) {
+     GX_SetMasterBrightness(-16);
+     GXS_SetMasterBrightness(-16);
++#if defined(SDK_PORT_3DS)
++    WIDE_LAYOUT_NONE(WIDE_ENGINE_SUB);
++#endif
+     GFL_BGSystemReleaseBG(5);
+     GFL_BGSystemReleaseBG(4);
+     GFL_BGSystemReleaseBG(2);
+@@ -567,6 +585,9 @@ static void Drawing_LoadGraphics(DrawingWork *work, ArcTool *arc) {
+     loadBGScreenToVramByFileNoReserveNegAlign(arc, 7, 5, 0, 0x600, FALSE, HEAPID_DRAWING);
+     LoadSystemMessageBox(0, 1, 10, 0, HEAPID_DRAWING);
+     LoadSystemMessageBox(0, 31, 11, 0, HEAPID_DRAWING);
++#if defined(SDK_PORT_3DS)
++    WIDE_LAYOUT(WIDE_ENGINE_SUB, sDrawingWideSub);
++#endif
+ }
+ 
+ static void Drawing_LoadActorResources(DrawingWork *work, ArcTool *arc) {
+diff --git a/src/app/dress_up_fitting/dress_up_fitting.c b/src/app/dress_up_fitting/dress_up_fitting.c
+index a0bab5c..54bfc91 100644
+--- a/src/app/dress_up_fitting/dress_up_fitting.c
++++ b/src/app/dress_up_fitting/dress_up_fitting.c
+@@ -45,6 +45,30 @@
+ #include "text/system/musical_dressing_room.h"
+ #include "text/system/musical_info_words.h"
+ #include "text/system/musical_prop_names.h"
++#if defined(SDK_PORT_3DS)
++#include "port_wide_layout.h"
++
++/* Musical Dressing Room puts Sub on the upper screen (GX_DISP_SELECT_SUB_MAIN).
++ * Sub BG3 (BG7, NSCR 13) is a uniform stage backdrop, Sub BG1/BG2 (BG5/BG6,
++ * NSCR 14/15) are 512px sliding curtains, and Sub BG0 (BG4, NSCR 16) holds the
++ * pink theater curtains with a 48px-periodic top scalloped valance (104..152).
++ * Dock the curtains 24px outward, copy one center scallop peak-to-peak, and
++ * fill the outer 8px from sparkle/pleat-free pink gradient columns. */
++static const short sDressUpFittingWideSub[][8] = {
++    WIDE_FILL(WIDE_BG(0), 0, 168, -32, -24, 10),
++    WIDE_FILL(WIDE_BG(0), 168, 256, -32, -24, 0),
++    WIDE_FILL(WIDE_BG(0), 0, 168, 280, 288, 245),
++    WIDE_FILL(WIDE_BG(0), 168, 256, 280, 288, 255),
++    WIDE_MOVE(WIDE_BG(0), 0, 32, 0, 152, -24),
++    WIDE_COPY(WIDE_BG(0), 0, 32, 104, 152, 24),
++    WIDE_MOVE(WIDE_BG(0), 0, 32, 152, 256, 24),
++    WIDE_MOVE(WIDE_BG(0), 32, 256, 0, 128, -24),
++    WIDE_COPY(WIDE_BG(0), 32, 256, 104, 152, 0),
++    WIDE_MOVE(WIDE_BG(0), 32, 256, 128, 256, 24),
++    WIDE_SHOW(WIDE_BG(1) | WIDE_BG(2) | WIDE_BG(3), 0, 256, 0, 256, 0),
++    WIDE_OBJS(0, 192, -128, 384, 0),
++};
++#endif
+ 
+ // Overlay 208's dup_fitting.c, named after its string: the musical's dressing room. A ring of the props the player
+ // owns turns on the touch screen, and the player pulls them off it to put them on the Pokémon on the top screen.
+@@ -363,6 +387,9 @@ void DressUpFitting_Free(DressUpFittingWork *work) {
+     BillboardActorScene_Delete(work->billboardActor);
+     GFL_G3DCameraFree(work->camera);
+     GFL_G3DSystemFree();
++#if defined(SDK_PORT_3DS)
++    WIDE_LAYOUT_NONE(WIDE_ENGINE_SUB);
++#endif
+     GFL_BGSystemReleaseBG(0);
+     GFL_BGSystemReleaseBG(1);
+     GFL_BGSystemReleaseBG(2);
+@@ -783,6 +810,9 @@ static void DressUpFitting_InitGraphics(DressUpFittingWork *work) {
+     DressUpFitting_InitBG(&DRESS_UP_FITTING_BG4_SETUP, 4);
+     DressUpFitting_InitBG(&DRESS_UP_FITTING_BG5_SETUP, 5);
+     DressUpFitting_InitBG(&DRESS_UP_FITTING_BG6_SETUP, 6);
++#if defined(SDK_PORT_3DS)
++    WIDE_LAYOUT(WIDE_ENGINE_SUB, sDressUpFittingWideSub);
++#endif
+     GFL_BGSystemSetBGEnabled(0, TRUE);
+     G2x_SetBlendAlpha_(REG_DB_BLDCNT_ADDR, 0, 0xf, 4, 16);
+     cellActorSetup = gCellActorSystemSetupSplitScreens;
+diff --git a/src/app/easy_chat/easy_chat_input_view.c b/src/app/easy_chat/easy_chat_input_view.c
+index f66eb6b..09dd53c 100644
+--- a/src/app/easy_chat/easy_chat_input_view.c
++++ b/src/app/easy_chat/easy_chat_input_view.c
+@@ -21,6 +21,17 @@
+ #include "gfl/text/text_message_data.h"
+ #include "gfl/text/text_string_buffer.h"
+ #include "nitro/gx.h"
++#if defined(SDK_PORT_3DS)
++#include "port_wide_layout.h"
++
++/* Easy Chat Input has a pure 8px-periodic grid on Sub BG1 and centered word
++ * and prompt cards on Sub BG0/BG2/BG3 (upper screen, SUB_MAIN). */
++static const short sEasyChatInputWideSub[][8] = {
++    WIDE_SHOW(WIDE_BG(1), 0, 256, 0, 256, 0),
++    WIDE_MOVE(WIDE_BG(0) | WIDE_BG(2) | WIDE_BG(3), 0, 256, 0, 256, 0),
++    WIDE_OBJS(0, 192, -128, 384, 0),
++};
++#endif
+ #include "nitro/hw.h"
+ #include "nitro/os.h"
+ #include "system/easy_chat/easy_chat_input_param.h"
+@@ -420,6 +431,9 @@ static void EasyChatInputView_CommandQuit(TCB *tcb, void *data) {
+             GFL_BGSystemReleaseBG(4);
+             GFL_BGSystemReleaseBG(5);
+             GFL_BGSystemReleaseBG(6);
++#if defined(SDK_PORT_3DS)
++            WIDE_LAYOUT_NONE(WIDE_ENGINE_SUB);
++#endif
+             GX_SetDispSelect(GX_DISP_SELECT_MAIN_SUB);
+             EasyChatInputView_DeleteCommand(cwk);
+         }
+@@ -556,6 +570,9 @@ static void EasyChatInputView_SetupBG(EasyChatInputViewCommandWork *cwk) {
+     int i;
+ 
+     GX_SetDispSelect(GX_DISP_SELECT_SUB_MAIN);
++#if defined(SDK_PORT_3DS)
++    WIDE_LAYOUT(WIDE_ENGINE_SUB, sEasyChatInputWideSub);
++#endif
+     GFL_BGSystemSetVRAMBanks(&sEasyChatInputViewVRAMConfig);
+     GFL_BGSystemSetLCDConfig(&sEasyChatInputViewLCDConfig);
+     GFL_BGSystemCreateBG(0, &sEasyChatInputViewBG0Setup, BGMODE_TEXT);
+diff --git a/src/app/easy_chat/easy_chat_select_graphic.c b/src/app/easy_chat/easy_chat_select_graphic.c
+index eb4d02e..9ded130 100644
+--- a/src/app/easy_chat/easy_chat_select_graphic.c
++++ b/src/app/easy_chat/easy_chat_select_graphic.c
+@@ -9,6 +9,17 @@
+ #include "gfl/heap/heap.h"
+ #include "gfl/task/task_tcb.h"
+ #include "nitro/gx.h"
++#if defined(SDK_PORT_3DS)
++#include "port_wide_layout.h"
++
++/* Easy Chat Select has a pure 8px-periodic grid on Sub BG0 and a centered
++ * title/message card on Sub BG1 (upper screen, layout 0). */
++static const short sEasyChatSelectWideSub[][8] = {
++    WIDE_SHOW(WIDE_BG(0), 0, 256, 0, 256, 0),
++    WIDE_MOVE(WIDE_BG(1) | WIDE_BG(2) | WIDE_BG(3), 0, 256, 0, 256, 0),
++    WIDE_OBJS(0, 192, -128, 384, 0),
++};
++#endif
+ #include "system/ui/ui_gf_font.h"
+ 
+ // The BGs and cell actors of the phrase select, named after the ROM's "pms_select_graphic.c". The names are ours
+@@ -109,6 +120,9 @@ EasyChatSelectGraphic *EasyChatSelectGraphic_Create(u32 layout, HeapID heapId) {
+     GFL_BGSystemDisableAllB();
+     GFL_TextRndInitColorIndexLUT();
+     EasyChatSelectGraphic_BGInit(&graphic->bg, heapId);
++#if defined(SDK_PORT_3DS)
++    WIDE_LAYOUT(WIDE_ENGINE_SUB, sEasyChatSelectWideSub);
++#endif
+     EasyChatSelectGraphic_CellActorInit(&graphic->cellActor, &sEasyChatSelectVRAMConfig, heapId);
+     graphic->vblankTask = GFL_VBlankTCBAdd(EasyChatSelectGraphic_VBlank, graphic, 0);
+     return graphic;
+@@ -117,6 +131,9 @@ EasyChatSelectGraphic *EasyChatSelectGraphic_Create(u32 layout, HeapID heapId) {
+ void EasyChatSelectGraphic_Delete(EasyChatSelectGraphic *graphic) {
+     GFL_TCBRemove(graphic->vblankTask);
+     EasyChatSelectGraphic_CellActorExit(&graphic->cellActor);
++#if defined(SDK_PORT_3DS)
++    WIDE_LAYOUT_NONE(WIDE_ENGINE_SUB);
++#endif
+     EasyChatSelectGraphic_BGExit(&graphic->bg);
+     GFL_TextRndResetColorIndexLUT();
+     G2_BlendNone();
+diff --git a/src/app/geonet/geonet.c b/src/app/geonet/geonet.c
+index 121131a..2db4de2 100644
+--- a/src/app/geonet/geonet.c
++++ b/src/app/geonet/geonet.c
+@@ -44,6 +44,20 @@
+ #include "system/ui/ui_wipe.h"
+ #include "system/ui/ui_word_set.h"
+ #include "text/system/geonet.h"
++#if defined(SDK_PORT_3DS)
++#include "port_wide_layout.h"
++
++/* Geonet puts Sub on the upper screen. Sub BG3 (BG7, NSCR 7) is a symmetric
++ * panel with uniform interior columns across the middle; dock both edges
++ * outward, copy the interior strip across the gap, and keep BG2 text centered. */
++static const short sGeonetWideSub[][8] = {
++    WIDE_MOVE(WIDE_BG(3), 0, 256, 0, 128, -32),
++    WIDE_MOVE(WIDE_BG(3), 0, 256, 128, 256, 32),
++    WIDE_COPY(WIDE_BG(3), 0, 256, 64, 128, 32),
++    WIDE_MOVE(WIDE_BG(2), 0, 256, 0, 256, 0),
++    WIDE_OBJS(0, 192, -128, 384, 0),
++};
++#endif
+ 
+ // Geonet, the globe of the Pokémon Centers: the player registers where they live, and the globe shows the places of
+ // the people they have traded and battled with. The ROM has no name for this file; "geonet.c" is a guess. It is the
+@@ -1115,6 +1129,9 @@ static void Geonet_LoadBG(GeonetWork *work, ArcTool *arc) {
+     GFL_BGSystemClearCharCore(2, 0x20, 0, work->heapId);
+     GFL_BGSystemResetStdPalette(2, GX_RGB(0, 0, 0));
+     Geonet_InitButtons(work);
++#if defined(SDK_PORT_3DS)
++    WIDE_LAYOUT(WIDE_ENGINE_SUB, sGeonetWideSub);
++#endif
+ }
+ 
+ static void Geonet_InitButtons(GeonetWork *work) {
+@@ -1154,6 +1171,9 @@ static void Geonet_FreeBG(GeonetWork *work) {
+     work->buttons[BUTTON_VIEW] = NULL;
+     work->buttons[BUTTON_QUIT] = NULL;
+     BmpWindow_Free(work->windows[WINDOW_INFO].window);
++#if defined(SDK_PORT_3DS)
++    WIDE_LAYOUT_NONE(WIDE_ENGINE_SUB);
++#endif
+     GFL_BGSystemReleaseBG(2);
+     GFL_BGSystemReleaseBG(6);
+     GFL_BGSystemReleaseBG(3);
+diff --git a/src/app/hall_of_fame_pc/hall_of_fame_pc_main.c b/src/app/hall_of_fame_pc/hall_of_fame_pc_main.c
+index 938df83..514fce8 100644
+--- a/src/app/hall_of_fame_pc/hall_of_fame_pc_main.c
++++ b/src/app/hall_of_fame_pc/hall_of_fame_pc_main.c
+@@ -12,6 +12,19 @@
+ #include "gfl/text/text_message_data.h"
+ #include "gfl/text/text_string_buffer.h"
+ #include "nitro/gx.h"
++#if defined(SDK_PORT_3DS)
++#include "port_wide_layout.h"
++
++/* Hall of Fame PC shows the ornate gold info card on Sub BG0 (upper screen)
++ * with crimson margins outside x=0..255 (col 0 == col 255 on every row). Keep
++ * the gold card, colons and underlines intact and aligned with Sub BG1 text. */
++static const short sHallOfFamePCWideSub[][8] = {
++    WIDE_FILL(WIDE_BG(0), 0, 256, -32, 0, 0),
++    WIDE_FILL(WIDE_BG(0), 0, 256, 256, 288, 255),
++    WIDE_MOVE(WIDE_BG(0) | WIDE_BG(1), 0, 256, 0, 256, 0),
++    WIDE_OBJS(0, 192, -128, 384, 0),
++};
++#endif
+ #include "nitro/hw.h"
+ #include "nitro/os.h"
+ #include "system/game/game_data.h"
+@@ -181,9 +194,15 @@ void HallOfFamePCMain_InitBg(void) {
+ 
+     GFL_BGSystemSetBGEnabledA(GX_PLANEMASK_BG0 | GX_PLANEMASK_BG2 | GX_PLANEMASK_BG3, TRUE);
+     GFL_BGSystemSetBGEnabledB(GX_PLANEMASK_BG0 | GX_PLANEMASK_BG1, TRUE);
++#if defined(SDK_PORT_3DS)
++    WIDE_LAYOUT(WIDE_ENGINE_SUB, sHallOfFamePCWideSub);
++#endif
+ }
+ 
+ void HallOfFamePCMain_ExitBg(void) {
++#if defined(SDK_PORT_3DS)
++    WIDE_LAYOUT_NONE(WIDE_ENGINE_SUB);
++#endif
+     GFL_BGSystemSetBGEnabledA(GX_PLANEMASK_BG0 | GX_PLANEMASK_BG1 | GX_PLANEMASK_BG2 | GX_PLANEMASK_BG3, FALSE);
+     GFL_BGSystemSetBGEnabledB(GX_PLANEMASK_BG0 | GX_PLANEMASK_BG1, FALSE);
+     GFL_BGSystemReleaseBG(5);
+diff --git a/src/app/mail/mail_mailbox_main.c b/src/app/mail/mail_mailbox_main.c
+index f35c2d5..caffb7b 100644
+--- a/src/app/mail/mail_mailbox_main.c
++++ b/src/app/mail/mail_mailbox_main.c
+@@ -18,6 +18,25 @@
+ #include "gfl/text/text_message_data.h"
+ #include "gfl/text/text_string_buffer.h"
+ #include "nitro/gx.h"
++#if defined(SDK_PORT_3DS)
++#include "port_wide_layout.h"
++
++/* Mailbox keeps the envelope card and title tab centered on Sub BG3 (upper
++ * screen) and tiles the verified 8px pure teal-grid strip at x=248..255 across
++ * both outer margins. */
++static const short sMailBoxWideSub[][8] = {
++    WIDE_MOVE(WIDE_BG(0) | WIDE_BG(1) | WIDE_BG(2) | WIDE_BG(3), 0, 256, 0, 256, 0),
++    WIDE_COPY(WIDE_BG(3), 0, 256, 248, 256, -280),
++    WIDE_COPY(WIDE_BG(3), 0, 256, 248, 256, -272),
++    WIDE_COPY(WIDE_BG(3), 0, 256, 248, 256, -264),
++    WIDE_COPY(WIDE_BG(3), 0, 256, 248, 256, -256),
++    WIDE_COPY(WIDE_BG(3), 0, 256, 248, 256, 8),
++    WIDE_COPY(WIDE_BG(3), 0, 256, 248, 256, 16),
++    WIDE_COPY(WIDE_BG(3), 0, 256, 248, 256, 24),
++    WIDE_COPY(WIDE_BG(3), 0, 256, 248, 256, 32),
++    WIDE_OBJS(0, 192, -128, 384, 0),
++};
++#endif
+ #include "pml/pml_item.h"
+ #include "system/easy_chat/easy_chat_draw.h"
+ #include "system/game/game_data.h"
+@@ -224,9 +243,15 @@ void MailBox_InitBGs(MailBoxWork *work) {
+     GFL_BGSystemSetBGEnabledB(GX_PLANEMASK_BG2, TRUE);
+     GFL_BGSystemSetBGEnabledB(GX_PLANEMASK_BG3, TRUE);
+     GFL_BGSystemSetBGEnabledB(GX_PLANEMASK_OBJ, TRUE);
++#if defined(SDK_PORT_3DS)
++    WIDE_LAYOUT(WIDE_ENGINE_SUB, sMailBoxWideSub);
++#endif
+ }
+ 
+ void MailBox_FreeBGs(MailBoxWork *work) {
++#if defined(SDK_PORT_3DS)
++    WIDE_LAYOUT_NONE(WIDE_ENGINE_SUB);
++#endif
+     GFL_BGSystemReleaseBG(3);
+     GFL_BGSystemReleaseBG(2);
+     GFL_BGSystemReleaseBG(1);
+diff --git a/src/app/mail/mail_view.c b/src/app/mail/mail_view.c
+index b94ae4f..b239fb0 100644
+--- a/src/app/mail/mail_view.c
++++ b/src/app/mail/mail_view.c
+@@ -18,6 +18,16 @@
+ #include "gfl/text/text_message_data.h"
+ #include "gfl/text/text_string_buffer.h"
+ #include "nitro/gx.h"
++#if defined(SDK_PORT_3DS)
++#include "port_wide_layout.h"
++
++/* Mail View puts the illustrated stationery on the lower screen (Main) and a
++ * repeating single-tile decorative backdrop (tile 0x2001) on Sub BG0 (upper). */
++static const short sMailViewWideSub[][8] = {
++    WIDE_SHOW(WIDE_BG(0), 0, 256, 0, 256, 0),
++    WIDE_OBJS(0, 192, -128, 384, 0),
++};
++#endif
+ #include "nitro/hw.h"
+ #include "system/easy_chat/easy_chat_draw.h"
+ #include "system/easy_chat/easy_chat_word.h"
+@@ -136,6 +146,9 @@ static void MailView_InitBGs(MailSystemWork *work) {
+     BGSystemLCDConfig lcdConfig = { GX_DISPMODE_GRAPHICS, GX_BGMODE_0, GX_BGMODE_0, GX_BG0_AS_2D };
+     GFL_BGSystemSetLCDConfig(&lcdConfig);
+     GFL_BGSystemSetDisplayLayout(0);
++#if defined(SDK_PORT_3DS)
++    WIDE_LAYOUT(WIDE_ENGINE_SUB, sMailViewWideSub);
++#endif
+     BGSetup bgSetups[MAIL_BG_COUNT] = {
+         { 0, 0, 0x800, 0, BGRES_256x256, GX_BG_COLORMODE_16, GX_BG_SCRBASE(0xf800), GX_BG_CHARBASE(0x8000), 0x4000,
+           GX_BG_EXTPLTT_01, 0, GX_BG_AREAOVER_XLU, FALSE },
+@@ -167,6 +180,9 @@ static void MailView_InitBGs(MailSystemWork *work) {
+ }
+ 
+ static void MailView_ReleaseBGs(MailSystemWork *work) {
++#if defined(SDK_PORT_3DS)
++    WIDE_LAYOUT_NONE(WIDE_ENGINE_SUB);
++#endif
+     GFL_BGSystemReleaseBG(4);
+     GFL_BGSystemReleaseBG(3);
+     GFL_BGSystemReleaseBG(2);
+diff --git a/src/app/marine_tube/marine_tube_board_graphic.c b/src/app/marine_tube/marine_tube_board_graphic.c
+index a58ddc2..ff105ab 100644
+--- a/src/app/marine_tube/marine_tube_board_graphic.c
++++ b/src/app/marine_tube/marine_tube_board_graphic.c
+@@ -9,6 +9,19 @@
+ #include "gfl/task/task_tcb.h"
+ #include "nitro/gx.h"
+ #include "system/ui/ui_gf_font.h"
++#if defined(SDK_PORT_3DS)
++#include "port_wide_layout.h"
++
++/* Marine Tube Board puts Main on the upper screen. BG1 holds the framed
++ * underwater illustration; extend only its outer dark-navy wall columns (0/255)
++ * across the 32px margins while keeping the framed illustration centered. */
++static const short sMarineTubeBoardWideMain[][8] = {
++    WIDE_FILL(WIDE_BG(1), 0, 256, -32, 0, 0),
++    WIDE_FILL(WIDE_BG(1), 0, 256, 256, 288, 255),
++    WIDE_MOVE(WIDE_BG(1), 0, 256, 0, 256, 0),
++    WIDE_OBJS(0, 192, -128, 384, 0),
++};
++#endif
+ 
+ // The BGs and cell actors of the Marine Tube's board
+ 
+@@ -91,6 +104,9 @@ MarineTubeBoardGraphic *MarineTubeBoardGraphic_Create(u32 layout, HeapID heapId)
+     GFL_BGSystemDisableAllB();
+     GFL_TextRndInitColorIndexLUT();
+     MarineTubeBoardBG_Init(&graphic->bg, heapId);
++#if defined(SDK_PORT_3DS)
++    WIDE_LAYOUT(WIDE_ENGINE_MAIN, sMarineTubeBoardWideMain);
++#endif
+     MarineTubeBoardCellActor_Init(&graphic->cellActor, &sMarineTubeBoardVRAMConfig, heapId);
+     graphic->vblankTask = GFL_VBlankTCBAdd(MarineTubeBoardGraphic_VBlank, graphic, 0);
+     return graphic;
+@@ -99,6 +115,9 @@ MarineTubeBoardGraphic *MarineTubeBoardGraphic_Create(u32 layout, HeapID heapId)
+ void MarineTubeBoardGraphic_Free(MarineTubeBoardGraphic *graphic) {
+     GFL_TCBRemove(graphic->vblankTask);
+     MarineTubeBoardCellActor_Free(&graphic->cellActor);
++#if defined(SDK_PORT_3DS)
++    WIDE_LAYOUT_NONE(WIDE_ENGINE_MAIN);
++#endif
+     MarineTubeBoardBG_Free(&graphic->bg);
+     GFL_TextRndResetColorIndexLUT();
+     G2_BlendNone();
+diff --git a/src/app/medal_box/medal_box.c b/src/app/medal_box/medal_box.c
+index 4ff133c..c8136b4 100644
+--- a/src/app/medal_box/medal_box.c
++++ b/src/app/medal_box/medal_box.c
+@@ -44,6 +44,25 @@
+ #include "system/ui/ui_gf_font.h"
+ #include "system/ui/ui_print_system.h"
+ #include "system/ui/ui_text_speed.h"
++#if defined(SDK_PORT_3DS)
++#include "port_wide_layout.h"
++
++/* Medal Box keeps the interactive case on the lower screen (Main). On the
++ * upper screen (Sub), BG2 is a horizontally uniform metallic gradient, BG0/BG1
++ * are the scrolling medal info bezel and pinstriped interior (uniform across
++ * x=120..135 for all 512 rows), and BG3 holds the header title (left), medal
++ * number (right, x>=200) and body text (centered with the medal sprite). */
++static const short sMedalBoxWideSub[][8] = {
++    WIDE_SHOW(WIDE_BG(2), 0, 512, 0, 256, 0),
++    WIDE_MOVE(WIDE_BG(0) | WIDE_BG(1), 0, 512, 0, 128, -32),
++    WIDE_MOVE(WIDE_BG(0) | WIDE_BG(1), 0, 512, 128, 256, 32),
++    WIDE_FILL(WIDE_BG(0) | WIDE_BG(1), 0, 512, 96, 160, 128),
++    WIDE_MOVE(WIDE_BG(3), 0, 32, 0, 192, -32),
++    WIDE_MOVE(WIDE_BG(3), 0, 32, 192, 256, 32),
++    WIDE_MOVE(WIDE_BG(3), 32, 512, 0, 256, 0),
++    WIDE_OBJS(0, 192, -128, 384, 0),
++};
++#endif
+ #include "system/ui/ui_word_set.h"
+ #include "text/system/medal_box.h"
+ 
+@@ -574,12 +593,18 @@ static void MedalBoxApp_InitGraphics(MedalBoxApp *work) {
+     GFL_BGSystemDisableAllA();
+     GFL_TextRndInitColorIndexLUT();
+     MedalBoxApp_InitBG(work);
++#if defined(SDK_PORT_3DS)
++    WIDE_LAYOUT(WIDE_ENGINE_SUB, sMedalBoxWideSub);
++#endif
+     MedalBoxApp_InitObj(work);
+     AppPrintSystemCommon_Init(&work->printCommon, 6);
+     work->vblankTask = GFL_VBlankTCBAdd(MedalBoxApp_VBlank, work, 0);
+ }
+ 
+ static void MedalBoxApp_FreeGraphics(MedalBoxApp *work) {
++#if defined(SDK_PORT_3DS)
++    WIDE_LAYOUT_NONE(WIDE_ENGINE_SUB);
++#endif
+     GX_SetVisibleWnd(GX_WNDMASK_NONE);
+     GXS_SetVisibleWnd(GX_WNDMASK_NONE);
+ }
+diff --git a/src/app/medal_box/medal_box_medal_info_viewer.c b/src/app/medal_box/medal_box_medal_info_viewer.c
+index e6f36ff..a5cceb5 100644
+--- a/src/app/medal_box/medal_box_medal_info_viewer.c
++++ b/src/app/medal_box/medal_box_medal_info_viewer.c
+@@ -32,6 +32,15 @@
+ #include "system/player/player_medal_box.h"
+ #include "system/sound/sound_system.h"
+ #include "system/ui/ui_gf_font.h"
++#if defined(SDK_PORT_3DS)
++#include "port_wide_layout.h"
++
++/* Medal Info Viewer shows a 64px-periodic patterned backplate on Sub BG0. */
++static const short sMedalInfoViewerWideSub[][8] = {
++    WIDE_SHOW(WIDE_BG(0), 0, 256, 0, 256, 0),
++    WIDE_OBJS(0, 192, -128, 384, 0),
++};
++#endif
+ #include "system/ui/ui_print_system.h"
+ #include "system/ui/ui_word_set.h"
+ #include "text/system/medal_info_viewer.h"
+@@ -538,6 +547,9 @@ static void MedalInfoViewer_GraphicInit(MedalInfoViewer *viewer) {
+     GFL_BGSystemDisableAllA();
+     GFL_TextRndInitColorIndexLUT();
+     MedalInfoViewer_BGInit(viewer);
++#if defined(SDK_PORT_3DS)
++    WIDE_LAYOUT(WIDE_ENGINE_SUB, sMedalInfoViewerWideSub);
++#endif
+     MedalInfoViewer_CellActorInit(viewer);
+     MedalInfoViewer_WindowInit(viewer);
+     viewer->vblankTask = GFL_VBlankTCBAdd(MedalInfoViewer_VBlank, viewer, 0);
+@@ -605,6 +617,9 @@ static void MedalInfoViewer_GraphicExit(MedalInfoViewer *viewer) {
+     GFL_TCBRemove(viewer->vblankTask);
+     MedalInfoViewer_WindowExit(viewer);
+     MedalInfoViewer_CellActorExit(viewer);
++#if defined(SDK_PORT_3DS)
++    WIDE_LAYOUT_NONE(WIDE_ENGINE_SUB);
++#endif
+     MedalInfoViewer_BGExit(viewer);
+ }
+ 
+diff --git a/src/app/monolith/monolith_main.c b/src/app/monolith/monolith_main.c
+index fb71e61..4d2b02a 100644
+--- a/src/app/monolith/monolith_main.c
++++ b/src/app/monolith/monolith_main.c
+@@ -44,6 +44,18 @@
+ #include "system/ui/ui_print_system.h"
+ #include "system/ui/ui_wipe.h"
+ #include "system/ui/ui_word_set.h"
++#if defined(SDK_PORT_3DS)
++#include "port_wide_layout.h"
++
++/* Entralink Monolith puts Main on the upper screen (layout 1). BG3
++ * (MONOLITH_BG_MAIN, NSCR 11) is the wrapping dark-blue hexagon scanline
++ * backdrop; child views draw centered cards and text on BG0..BG2. */
++static const short sMonolithWideMain[][8] = {
++    WIDE_SHOW(WIDE_BG(3), 0, 256, 0, 256, 0),
++    WIDE_MOVE(WIDE_BG(0) | WIDE_BG(1) | WIDE_BG(2), 0, 256, 0, 256, 0),
++    WIDE_OBJS(0, 192, -128, 384, 0),
++};
++#endif
+ 
+ // The steps of the proc
+ enum {
+@@ -334,9 +346,15 @@ static void Monolith_CreateBGs(void) {
+     }
+     GFL_BGSystemSetBGEnabled(MONOLITH_BG_MAIN, TRUE);
+     GFL_BGSystemSetBGEnabled(MONOLITH_BG_SUB, TRUE);
++#if defined(SDK_PORT_3DS)
++    WIDE_LAYOUT(WIDE_ENGINE_MAIN, sMonolithWideMain);
++#endif
+ }
+ 
+ static void Monolith_ReleaseBGs(void) {
++#if defined(SDK_PORT_3DS)
++    WIDE_LAYOUT_NONE(WIDE_ENGINE_MAIN);
++#endif
+     GFL_BGSystemSetBGEnabled(MONOLITH_BG_MAIN, FALSE);
+     GFL_BGSystemSetBGEnabled(MONOLITH_BG_SUB, FALSE);
+     GFL_BGSystemReleaseBG(MONOLITH_BG_MAIN);
+diff --git a/src/app/multiboot_parent/multiboot_parent_system.c b/src/app/multiboot_parent/multiboot_parent_system.c
+index 716be4b..8eb6425 100644
+--- a/src/app/multiboot_parent/multiboot_parent_system.c
++++ b/src/app/multiboot_parent/multiboot_parent_system.c
+@@ -57,6 +57,31 @@
+ #include "system/ui/ui_word_set.h"
+ #include "text/system/net_error.h"
+ #include "wifi/device/device_wireless_scan.h"
++#if defined(SDK_PORT_3DS)
++#include "port_wide_layout.h"
++
++/* DS Download Play Parent puts Main on the upper screen. Poke Transfer Lab
++ * (ARCID_DATA_CONVERT) has a wrapping BG3 backdrop; the start-menu Dream Radar
++ * transfer (ARCID_MYSTERY) repeats 8px decorative edge strips on BG3. */
++static const short sMultibootDataConvertWideMain[][8] = {
++    WIDE_SHOW(WIDE_BG(3), 0, 256, 0, 256, 0),
++    WIDE_MOVE(WIDE_BG(0) | WIDE_BG(1) | WIDE_BG(2), 0, 256, 0, 256, 0),
++    WIDE_OBJS(0, 192, -128, 384, 0),
++};
++
++static const short sMultibootMysteryWideMain[][8] = {
++    WIDE_MOVE(WIDE_BG(0) | WIDE_BG(1) | WIDE_BG(2) | WIDE_BG(3), 0, 256, 0, 256, 0),
++    WIDE_COPY(WIDE_BG(3), 0, 256, 0, 8, -32),
++    WIDE_COPY(WIDE_BG(3), 0, 256, 0, 8, -24),
++    WIDE_COPY(WIDE_BG(3), 0, 256, 0, 8, -16),
++    WIDE_COPY(WIDE_BG(3), 0, 256, 0, 8, -8),
++    WIDE_COPY(WIDE_BG(3), 0, 256, 248, 256, 8),
++    WIDE_COPY(WIDE_BG(3), 0, 256, 248, 256, 16),
++    WIDE_COPY(WIDE_BG(3), 0, 256, 248, 256, 24),
++    WIDE_COPY(WIDE_BG(3), 0, 256, 248, 256, 32),
++    WIDE_OBJS(0, 192, -128, 384, 0),
++};
++#endif
+ 
+ // The DS Download Play parent (mb_parent_sys.c): sends a program to another system by DS Download Play and stores the
+ // Pokémon it sends back. The Poké Transfer Lab starts it to bring Pokémon over from the Gen 4 games, and the start
+@@ -710,6 +735,9 @@ static void MBParent_FreeGraphics(MBParentWork *work) {
+     CellActor_Delete(work->cancelButton);
+     CellActorUnit_Delete(work->actorUnit);
+     CellActorSystem_Delete();
++#if defined(SDK_PORT_3DS)
++    WIDE_LAYOUT_NONE(WIDE_ENGINE_MAIN);
++#endif
+     GFL_BGSystemReleaseBG(0);
+     GFL_BGSystemReleaseBG(1);
+     GFL_BGSystemReleaseBG(2);
+@@ -748,6 +776,9 @@ static void MBParent_LoadGraphics(MBParentWork *work) {
+         loadBGScreenToVramByFileNoReserveNegAlign(arc, 11, 0, 0, 0, FALSE, work->heapId);
+         GFL_BGSystemLoadScript(2);
+         GFL_ArcToolFree(arc);
++#if defined(SDK_PORT_3DS)
++        WIDE_LAYOUT(WIDE_ENGINE_MAIN, sMultibootDataConvertWideMain);
++#endif
+     } else {
+         arc = GFL_ArcSystemCreateFileHandle(ARCID_MYSTERY, work->heapId);
+         GFL_G2DIOLoadArcNCLRDefault(arc, 6, 4, 0, 0, work->heapId);
+@@ -768,6 +799,9 @@ static void MBParent_LoadGraphics(MBParentWork *work) {
+         GFL_BGSystemSetBGEnabled(5, FALSE);
+         GFL_BGSystemSetBGEnabled(4, FALSE);
+         GFL_ArcToolFree(arc);
++#if defined(SDK_PORT_3DS)
++        WIDE_LAYOUT(WIDE_ENGINE_MAIN, sMultibootMysteryWideMain);
++#endif
+     }
+     {
+         CellActorSetup setup;
+diff --git a/src/app/mystery_gift/mystery_gift_mystery_album.c b/src/app/mystery_gift/mystery_gift_mystery_album.c
+index 96d74a9..489d19c 100644
+--- a/src/app/mystery_gift/mystery_gift_mystery_album.c
++++ b/src/app/mystery_gift/mystery_gift_mystery_album.c
+@@ -2113,7 +2113,8 @@ static void MysteryAlbum_LoadIcon(MysteryAlbum *album, MysteryCardResource *res,
+     if (MysteryCard_GetKind(&album->card) == MYSTERY_GIFT_KIND_POKEMON) {
+         // BUG: this passes the palette's colors where the palette data goes, so it uploads 32 bytes from wherever its
+         // seventh and eighth colors point, read as the data's pointer. The colors written to the palette below hide it
+-#ifdef BUGFIX
++        // (on the DS: the port's copy faults on that address, so the port takes the fix)
++#if defined(BUGFIX) || defined(SDK_PORT_3DS)
+         CellActorSystem_ReplacePlttData(res->pokemonPalette, album->palette, 1);
+ #else
+         CellActorSystem_ReplacePlttData(res->pokemonPalette, album->palette->pRawData, 1);
+diff --git a/src/app/mystery_gift/mystery_gift_mystery_graphic.c b/src/app/mystery_gift/mystery_gift_mystery_graphic.c
+index b5b9e21..021944d 100644
+--- a/src/app/mystery_gift/mystery_gift_mystery_graphic.c
++++ b/src/app/mystery_gift/mystery_gift_mystery_graphic.c
+@@ -12,6 +12,31 @@
+ #include "gfl/task/task_tcb.h"
+ #include "nitro/fx.h"
+ #include "nitro/gx.h"
++#if defined(SDK_PORT_3DS)
++#include "port_wide_layout.h"
++
++/* Mystery Gift puts Main on the upper screen (layout 1). BG3 is BGRES_512x256
++ * with its cyan radial grid loaded only into x=0..255 (x=256..511 is empty),
++ * so extend both outer 8px grid strips explicitly rather than wrapping. BG2
++ * holds the translucent dark menu overlay whose outer columns (0 and 255) are
++ * plain dark panel + white horizontal rules; menu buttons and text stay centered. */
++static const short sMysteryGiftWideMain[][8] = {
++    WIDE_MOVE(WIDE_BG(0) | WIDE_BG(1), 0, 256, 0, 256, 0),
++    WIDE_FILL(WIDE_BG(2), 0, 256, -32, 0, 0),
++    WIDE_FILL(WIDE_BG(2), 0, 256, 256, 288, 255),
++    WIDE_MOVE(WIDE_BG(2), 0, 256, 0, 256, 0),
++    WIDE_MOVE(WIDE_BG(3), 0, 256, 0, 256, 0),
++    WIDE_COPY(WIDE_BG(3), 0, 256, 0, 8, -32),
++    WIDE_COPY(WIDE_BG(3), 0, 256, 0, 8, -24),
++    WIDE_COPY(WIDE_BG(3), 0, 256, 0, 8, -16),
++    WIDE_COPY(WIDE_BG(3), 0, 256, 0, 8, -8),
++    WIDE_COPY(WIDE_BG(3), 0, 256, 248, 256, 8),
++    WIDE_COPY(WIDE_BG(3), 0, 256, 248, 256, 16),
++    WIDE_COPY(WIDE_BG(3), 0, 256, 248, 256, 24),
++    WIDE_COPY(WIDE_BG(3), 0, 256, 248, 256, 32),
++    WIDE_OBJS(0, 192, -128, 384, 0),
++};
++#endif
+ #include "system/ui/ui_gf_font.h"
+ 
+ // Mystery Gift's BGs, cell actors and 3D system, which it turns on for the effect of a received gift. Our names; swan
+@@ -163,6 +188,9 @@ MysteryGraphic *MysteryGraphic_Create(u32 layout, HeapID heapId) {
+     GFL_BGSystemDisableAllB();
+     GFL_TextRndInitColorIndexLUT();
+     MysteryGraphicBG_Init(&graphic->bg, heapId);
++#if defined(SDK_PORT_3DS)
++    WIDE_LAYOUT(WIDE_ENGINE_MAIN, sMysteryGiftWideMain);
++#endif
+     MysteryGraphicCellActor_Init(&graphic->cellActor, &sVRAMConfig, heapId);
+     graphic->vblankTask = GFL_VBlankTCBAdd(MysteryGraphic_VBlank, graphic, 0);
+     return graphic;
+@@ -171,6 +199,9 @@ MysteryGraphic *MysteryGraphic_Create(u32 layout, HeapID heapId) {
+ void MysteryGraphic_Delete(MysteryGraphic *graphic) {
+     GFL_TCBRemove(graphic->vblankTask);
+     MysteryGraphicCellActor_Free(&graphic->cellActor);
++#if defined(SDK_PORT_3DS)
++    WIDE_LAYOUT_NONE(WIDE_ENGINE_MAIN);
++#endif
+     MysteryGraphicBG_Free(&graphic->bg);
+     GFL_TextRndResetColorIndexLUT();
+     G2_BlendNone();
+diff --git a/src/app/name_input/name_input_graphic.c b/src/app/name_input/name_input_graphic.c
+index 9dfbe16..796e700 100644
+--- a/src/app/name_input/name_input_graphic.c
++++ b/src/app/name_input/name_input_graphic.c
+@@ -10,6 +10,18 @@
+ #include "gfl/heap/heap.h"
+ #include "gfl/task/task_tcb.h"
+ #include "nitro/gx.h"
++#if defined(SDK_PORT_3DS)
++#include "port_wide_layout.h"
++
++/* Name Input places the keyboard on the lower screen (Main) and an 8px-grid
++ * backdrop (Sub BG1, solid navy above y=56 and 8px periodic grid below) plus
++ * standard message box (Sub BG0) on the upper screen. */
++static const short sNameInputWideSub[][8] = {
++    WIDE_MOVE(WIDE_BG(0) | WIDE_BG(2) | WIDE_BG(3), 0, 256, 0, 256, 0),
++    WIDE_SHOW(WIDE_BG(1), 0, 256, 0, 256, 0),
++    WIDE_OBJS(0, 192, -128, 384, 0),
++};
++#endif
+ #include "system/ui/ui_gf_font.h"
+ 
+ // The BGs and cell actors of the name-entry screen, named after the ROM's "namein_graphic.c". The name-entry screen
+@@ -118,6 +130,9 @@ NameInputGraphic *NameInputGraphic_Create(u32 layout, HeapID heapId) {
+     GFL_BGSystemDisableAllB();
+     GFL_TextRndInitColorIndexLUT();
+     NameInputGraphic_BGInit(&graphic->bg, heapId);
++#if defined(SDK_PORT_3DS)
++    WIDE_LAYOUT(WIDE_ENGINE_SUB, sNameInputWideSub);
++#endif
+     NameInputGraphic_CellActorInit(&graphic->cellActor, &sVRAMConfig, heapId);
+     graphic->vblankTask = GFL_VBlankTCBAdd(NameInputGraphic_VBlank, graphic, 0);
+     return graphic;
+@@ -126,6 +141,9 @@ NameInputGraphic *NameInputGraphic_Create(u32 layout, HeapID heapId) {
+ void NameInputGraphic_Delete(NameInputGraphic *graphic) {
+     GFL_TCBRemove(graphic->vblankTask);
+     NameInputGraphic_CellActorExit(&graphic->cellActor);
++#if defined(SDK_PORT_3DS)
++    WIDE_LAYOUT_NONE(WIDE_ENGINE_SUB);
++#endif
+     NameInputGraphic_BGExit(&graphic->bg);
+     GFL_TextRndResetColorIndexLUT();
+     G2_BlendNone();
+diff --git a/src/app/report/report_event.c b/src/app/report/report_event.c
+index 5755ac1..fe8fc5c 100644
+--- a/src/app/report/report_event.c
++++ b/src/app/report/report_event.c
+@@ -62,6 +62,12 @@ enum {
+     REPORT_STATE_BACK_END,
+     REPORT_STATE_EXIT,
+     REPORT_STATE_END,
++#if defined(SDK_PORT_3DS)
++    // On 3DS, quick save is always enabled: write the save directly without the player animation,
++    // save icon, or subscreen progress bar, then show the "saved" message immediately.
++    REPORT_STATE_QUICK_SAVING,
++    REPORT_STATE_QUICK_PRINT,
++#endif
+ };
+ 
+ typedef struct {
+@@ -101,7 +107,9 @@ static void Report_CreateYesNoResource(EventSaveWork *work);
+ static void Report_FreeYesNoResource(EventSaveWork *work);
+ static void Report_OpenYesNoMenu(EventSaveWork *work);
+ static int Report_UpdateYesNoMenu(EventSaveWork *work);
++#if !defined(SDK_PORT_3DS)
+ static void Report_StartPlayerSaveSequence(EventSaveWork *work);
++#endif
+ static void Report_EndPlayerSaveSequence(EventSaveWork *work);
+ static BOOL Report_IsPlayerSequenceDone(EventSaveWork *work);
+ static BOOL Report_IsAvatarReady(EventSaveWork *work);
+@@ -171,10 +179,66 @@ u32 EventSave_Update(EventSaveWork *work, u32 *state) {
+         break;
+     case REPORT_STATE_WAIT_PRINT:
+         if (Report_UpdatePrintQueue(work) == TRUE) {
++#if defined(SDK_PORT_3DS)
++            GameData_StartSave(GSYS_GetGameData(work->gameSystem));
++            *state = REPORT_STATE_QUICK_SAVING;
++#else
+             Report_StartPlayerSaveSequence(work);
+             *state = REPORT_STATE_WAIT_PLAYER;
++#endif
++        }
++        break;
++#if defined(SDK_PORT_3DS)
++    case REPORT_STATE_QUICK_SAVING: {
++        int result = SAVE_RESULT_CONTINUE;
++        int steps;
++
++        for (steps = 0; steps < 2000; steps++) {
++            if (GFL_SoundIsLoadThreadRunning() == TRUE) {
++                break;
++            }
++            result = GameData_UpdateSave(GSYS_GetGameData(work->gameSystem));
++            if (result == SAVE_RESULT_OK || result == SAVE_RESULT_NG) {
++                break;
++            }
++        }
++        switch (result) {
++        case SAVE_RESULT_CONTINUE:
++        case SAVE_RESULT_LAST:
++            break;
++        case SAVE_RESULT_OK: {
++            ReportWindow *reportWindow = &work->report->window;
++
++            GFL_SoundSEPlay(SEQ_SE_SAVE);
++            wordSet = GFL_WordSetSystemCreateDefault(work->heapId);
++            str = GFL_MessageDataLoadStringBufferNew(work->report->messageData, GlobalCommon_Text_SavedGame);
++            copyVarForText(wordSet, 0, GetGameDataPlayerInfo(GSYS_GetGameData(work->gameSystem)));
++            GFL_WordSetFormatStringBuffer(wordSet, work->report->stringBuffer, str);
++            GFL_StringBufFree(str);
++            GFL_WordSetSystemFree(wordSet);
++            GFL_BitmapFill(BmpWindow_GetBitmap(reportWindow->window), 15);
++            BmpWindow_DrawFrame(reportWindow->window, 2, 1, 13);
++            PrintQueue_Print(work->report->printQueue, BmpWindow_GetBitmap(reportWindow->window), 0, 0,
++                             work->report->stringBuffer, MessageBGPrinter_GetFont(work->messageBgSystem));
++            reportWindow->printing = TRUE;
++            BmpWindow_Transfer(reportWindow->window);
++            *state = REPORT_STATE_QUICK_PRINT;
++            break;
++        }
++        case SAVE_RESULT_NG:
++            Report_PrintMessage(work, GlobalCommon_Text_SaveError);
++            *state = REPORT_STATE_WAIT_MESSAGE;
++            break;
++        }
++        break;
++    }
++    case REPORT_STATE_QUICK_PRINT:
++        if (Report_UpdatePrintQueue(work) == TRUE) {
++            work->report->timer = 150 - 60;
++            *state = REPORT_STATE_WAIT_KEY_OR_TIMER;
+         }
+         break;
++#endif
+     case REPORT_STATE_WAIT_PLAYER:
+         if (Report_IsPlayerSequenceDone(work) == TRUE) {
+             *state = REPORT_STATE_SAVE;
+@@ -447,6 +511,7 @@ static int Report_UpdateYesNoMenu(EventSaveWork *work) {
+     return -1;
+ }
+ 
++#if !defined(SDK_PORT_3DS)
+ static void Report_StartPlayerSaveSequence(EventSaveWork *work) {
+     FieldPlayer *player = Field_GetPlayer(work->field);
+     FieldActor *actor;
+@@ -459,6 +524,7 @@ static void Report_StartPlayerSaveSequence(EventSaveWork *work) {
+         FieldPlayer_StepFormChange(player);
+     }
+ }
++#endif
+ 
+ static void Report_EndPlayerSaveSequence(EventSaveWork *work) {
+     FieldPlayer *player = Field_GetPlayer(work->field);
+diff --git a/src/app/spin_trade/spin_trade_main.c b/src/app/spin_trade/spin_trade_main.c
+index 7c26c63..1d5e2c3 100644
+--- a/src/app/spin_trade/spin_trade_main.c
++++ b/src/app/spin_trade/spin_trade_main.c
+@@ -53,6 +53,19 @@
+ #include "system/ui/ui_wipe.h"
+ #include "system/ui/ui_word_set.h"
+ #include "text/system/spin_trade.h"
++#if defined(SDK_PORT_3DS)
++#include "port_wide_layout.h"
++
++/* Spin Trade Main puts Main on the upper screen. BG0 renders the 3D disc, BG3
++ * has uniform outer columns (0/255), and BG1/BG2 hold centered UI layers. */
++static const short sSpinTradeMainWideMain[][8] = {
++    WIDE_FILL(WIDE_BG(3), 0, 256, -32, 0, 0),
++    WIDE_FILL(WIDE_BG(3), 0, 256, 256, 288, 255),
++    WIDE_MOVE(WIDE_BG(1) | WIDE_BG(2) | WIDE_BG(3), 0, 256, 0, 256, 0),
++    WIDE_OBJS(0, 192, -128, 384, 0),
++    WIDE_SHIFT3D(0),
++};
++#endif
+ 
+ // spin_trade_main.c (the ROM's guru2_main.c, from its allocations): the Spin Trade's screen with the disc. The Eggs
+ // drop onto the disc, which the parent spins while every player's touches of the button make the Eggs jump; when the
+@@ -1986,6 +1999,9 @@ static void SpinTradeMain_InitBGs(SpinTradeMainWork *g2m) {
+         GFL_BGSystemCreateBG(7, &setup, BGMODE_TEXT);
+         GFL_BGSystemClearScript(7);
+     }
++#if defined(SDK_PORT_3DS)
++    WIDE_LAYOUT(WIDE_ENGINE_MAIN, sSpinTradeMainWideMain);
++#endif
+ }
+ 
+ static void SpinTradeMain_LoadBGs(SpinTradeMainWork *g2m) {
+@@ -2043,6 +2059,9 @@ static void SpinTradeMain_LoadBGs(SpinTradeMainWork *g2m) {
+ }
+ 
+ static void SpinTradeMain_FreeBGs(SpinTradeMainWork *g2m) {
++#if defined(SDK_PORT_3DS)
++    WIDE_LAYOUT_NONE(WIDE_ENGINE_MAIN);
++#endif
+     BmpWindow_FreeAllocator();
+     GFL_BGSystemReleaseBG(1);
+     GFL_BGSystemReleaseBG(2);
+diff --git a/src/app/spin_trade/spin_trade_receipt.c b/src/app/spin_trade/spin_trade_receipt.c
+index 9d273a4..2202fc9 100644
+--- a/src/app/spin_trade/spin_trade_receipt.c
++++ b/src/app/spin_trade/spin_trade_receipt.c
+@@ -35,6 +35,18 @@
+ #include "system/ui/ui_wipe.h"
+ #include "system/ui/ui_word_set.h"
+ #include "text/system/spin_trade_receipt.h"
++#if defined(SDK_PORT_3DS)
++#include "port_wide_layout.h"
++
++/* Spin Trade Receipt puts Main on the upper screen. BG1 has uniform outer
++ * columns (0/255) on all rows while BG0 holds the centered status window. */
++static const short sSpinTradeReceiptWideMain[][8] = {
++    WIDE_FILL(WIDE_BG(1), 0, 256, -32, 0, 0),
++    WIDE_FILL(WIDE_BG(1), 0, 256, 256, 288, 255),
++    WIDE_MOVE(WIDE_BG(0) | WIDE_BG(1), 0, 256, 0, 256, 0),
++    WIDE_OBJS(0, 192, -128, 384, 0),
++};
++#endif
+ 
+ // The Spin Trade's receipt screen, where the parent waits for the group to gather and closes it, and the others wait
+ // for the parent. The ROM has no name for the file; it is named after pokeplatinum's spin_trade_receipt.c, the same
+@@ -620,6 +632,9 @@ static void SpinTradeReceipt_FreeWork(SpinTradeReceiptWork *work) {
+ }
+ 
+ static void SpinTradeReceipt_ExitBG(void) {
++#if defined(SDK_PORT_3DS)
++    WIDE_LAYOUT_NONE(WIDE_ENGINE_MAIN);
++#endif
+     GFL_BGSystemReleaseBG(6);
+     GFL_BGSystemReleaseBG(5);
+     GFL_BGSystemReleaseBG(4);
+@@ -643,6 +658,9 @@ static void SpinTradeReceipt_LoadBG(SpinTradeReceiptWork *work, ArcTool *arc) {
+     GFL_BGSystemSetBGEnabled(0, TRUE);
+     GFL_BGSystemSetBGEnabled(1, TRUE);
+     GFL_BGSystemSetBGEnabled(6, TRUE);
++#if defined(SDK_PORT_3DS)
++    WIDE_LAYOUT(WIDE_ENGINE_MAIN, sSpinTradeReceiptWideMain);
++#endif
+ }
+ 
+ // The files of the trainers' cell actor by the player's gender: characters, palette, cells, and animations
+diff --git a/src/app/town_map/town_map_graphic.c b/src/app/town_map/town_map_graphic.c
+index dbcd7d8..451ceb4 100644
+--- a/src/app/town_map/town_map_graphic.c
++++ b/src/app/town_map/town_map_graphic.c
+@@ -13,6 +13,20 @@
+ #include "gfl/task/task_tcb.h"
+ #include "nitro/gx.h"
+ #include "system/ui/ui_gf_font.h"
++#if defined(SDK_PORT_3DS)
++#include "port_wide_layout.h"
++
++/* Town Map keeps the interactive map on the lower screen (Main) and expands
++ * the upper info dome (Sub BG1, horizontally uniform across x=124..131) to
++ * both outer bevels while keeping place/landmark text (Sub BG0) centered. */
++static const short sTownMapWideSub[][8] = {
++    WIDE_MOVE(WIDE_BG(0) | WIDE_BG(2), 0, 256, 0, 256, 0),
++    WIDE_MOVE(WIDE_BG(1), 0, 256, 0, 128, -32),
++    WIDE_MOVE(WIDE_BG(1), 0, 256, 128, 256, 32),
++    WIDE_FILL(WIDE_BG(1), 0, 256, 96, 160, 128),
++    WIDE_OBJS(0, 192, -128, 384, 0),
++};
++#endif
+ 
+ // The BGs and cell actors of the town map. It starts at TownMapGraphic_Create, as its sibling graphic files start at
+ // theirs and as the first use of its name shows; the empty VBlank task before it is townmap.c's, which adds it with
+@@ -106,6 +120,9 @@ TownMapGraphic *TownMapGraphic_Create(HeapID heapId) {
+     MI_CpuFill8(graphic, 0, sizeof(TownMapGraphic));
+     TownMapGraphic_InitDisplay();
+     TownMapBG_Init(&graphic->bg, heapId);
++#if defined(SDK_PORT_3DS)
++    WIDE_LAYOUT(WIDE_ENGINE_SUB, sTownMapWideSub);
++#endif
+     TownMapCellActor_Init(&graphic->cellActor, &sTownMapVRAMConfig, heapId);
+     graphic->vblankTask = GFL_VBlankTCBAdd(TownMapGraphic_VBlank, graphic, 1);
+     return graphic;
+@@ -114,6 +131,9 @@ TownMapGraphic *TownMapGraphic_Create(HeapID heapId) {
+ void TownMapGraphic_Free(TownMapGraphic *graphic) {
+     GFL_TCBRemove(graphic->vblankTask);
+     TownMapCellActor_Free(&graphic->cellActor);
++#if defined(SDK_PORT_3DS)
++    WIDE_LAYOUT_NONE(WIDE_ENGINE_SUB);
++#endif
+     TownMapBG_Free(&graphic->bg);
+     GFL_HeapFree(graphic);
+ }
+diff --git a/src/app/trainer_card/trainer_card.c b/src/app/trainer_card/trainer_card.c
+index a75840c..11b4675 100644
+--- a/src/app/trainer_card/trainer_card.c
++++ b/src/app/trainer_card/trainer_card.c
+@@ -38,6 +38,26 @@
+ #include "system/ui/ui_text_speed.h"
+ #include "system/ui/ui_wipe.h"
+ #include "system/ui/ui_word_set.h"
++#if defined(SDK_PORT_3DS)
++#include "port_wide_layout.h"
++
++/* Trainer card across remaster screens (MAIN_SUB: main=upper). Fill left
++ * margin from column 0; shift panels and sprites +32. Same edge rule as
++ * party/bag; flip-specific splits can refine this later. */
++static const short sTrainerCardWideUpper[][8] = {
++    /* The editable card stays on the 4:3 touch screen. Its upper backdrop
++     * is an 8px grid; continue the tiles without stretching the grid lines. */
++    WIDE_SHOW(WIDE_BG(3), 0, 256, 0, 256, 0),
++    WIDE_MOVE(WIDE_BG(0) | WIDE_BG(1) | WIDE_BG(2), 0, 256, 0, 256, 0),
++    WIDE_OBJS(0, 192, -128, 384, 0),
++};
++static const short sTrainerCardWideLower[][8] = {
++    WIDE_FILL(WIDE_BG(0) | WIDE_BG(1) | WIDE_BG(2) | WIDE_BG(3), 0, 192, -32, 0, 0),
++    WIDE_FILL(WIDE_BG(0) | WIDE_BG(1) | WIDE_BG(2) | WIDE_BG(3), 0, 192, 256, 288, 0),
++    WIDE_MOVE(WIDE_BG(0) | WIDE_BG(1) | WIDE_BG(2) | WIDE_BG(3), 0, 192, 0, 256, 0),
++    WIDE_OBJS(0, 192, -128, 384, 0),
++};
++#endif
+ 
+ // The trainer card screen of overlay 186: the card's front and back on the touch screen, which the player flips,
+ // scrolls and signs. The ROM has no name for this file; trainer_card.c is a guess
+@@ -334,6 +354,10 @@ BOOL TrainerCard_Init(GameProc *proc, u32 *state, void *param, void *data) {
+     work->tcbList = GFL_TCBExManagerCreate(work->heapId, work->heapId, 3, 0);
+     GFL_NetSetIconScreen(TRUE, work->heapId);
+     GFL_WipeSet(WIPE_MODE_MAIN_FIRST, 3, 3, 0, 6, 1, work->heapId);
++#if defined(SDK_PORT_3DS)
++    WIDE_LAYOUT(WIDE_ENGINE_MAIN, sTrainerCardWideUpper);
++    WIDE_LAYOUT(WIDE_ENGINE_SUB, sTrainerCardWideLower);
++#endif
+     return TRUE;
+ }
+ 
+@@ -446,6 +470,10 @@ BOOL TrainerCard_Exit(GameProc *proc, u32 *state, void *param, void *data) {
+     PlayerInfo *info;
+     TimeSigSave *timeSig;
+ 
++#if defined(SDK_PORT_3DS)
++    WIDE_LAYOUT_NONE(WIDE_ENGINE_MAIN);
++    WIDE_LAYOUT_NONE(WIDE_ENGINE_SUB);
++#endif
+     if (!work->data->isLocked) {
+         TrainerCard_PackSign(work->signPixels, work->data->signature);
+         MI_CpuCopy8(work->data->signature, TimeSigSave_GetSignature(getTimeSigSaveBlock(work->param->gameData)),
+diff --git a/src/app/trial_house/trial_house_award_graphic.c b/src/app/trial_house/trial_house_award_graphic.c
+index 2185b3f..55d927a 100644
+--- a/src/app/trial_house/trial_house_award_graphic.c
++++ b/src/app/trial_house/trial_house_award_graphic.c
+@@ -10,6 +10,18 @@
+ #include "gfl/heap/heap.h"
+ #include "gfl/task/task_tcb.h"
+ #include "nitro/gx.h"
++#if defined(SDK_PORT_3DS)
++#include "port_wide_layout.h"
++
++/* Trial House Award puts Main on the upper screen (layout 1). BG1 is an exact
++ * 128px-periodic green certificate backdrop; BG2 (tapered diploma sheet) and
++ * BG0/BG3 text remain centered and intact. */
++static const short sTrialHouseAwardWideMain[][8] = {
++    WIDE_SHOW(WIDE_BG(1), 0, 256, 0, 256, 0),
++    WIDE_MOVE(WIDE_BG(0) | WIDE_BG(2) | WIDE_BG(3), 0, 256, 0, 256, 0),
++    WIDE_OBJS(0, 192, -128, 384, 0),
++};
++#endif
+ #include "system/ui/ui_gf_font.h"
+ 
+ // The BGs and cell actors of the Trial House's results screen, named after the ROM's "th_award_graphic.c"
+@@ -87,6 +99,9 @@ TrialHouseAwardGraphic *TrialHouseAwardGraphic_Create(u32 layout, HeapID heapId)
+     GFL_BGSystemDisableAllB();
+     GFL_TextRndInitColorIndexLUT();
+     TrialHouseAwardBG_Init(&graphic->bg, heapId);
++#if defined(SDK_PORT_3DS)
++    WIDE_LAYOUT(WIDE_ENGINE_MAIN, sTrialHouseAwardWideMain);
++#endif
+     TrialHouseAwardCellActor_Init(&graphic->cellActor, &sTrialHouseAwardVRAMConfig, heapId);
+     graphic->vblankTask = GFL_VBlankTCBAdd(TrialHouseAwardGraphic_VBlank, graphic, 0);
+     return graphic;
+@@ -95,6 +110,9 @@ TrialHouseAwardGraphic *TrialHouseAwardGraphic_Create(u32 layout, HeapID heapId)
+ void TrialHouseAwardGraphic_Free(TrialHouseAwardGraphic *graphic) {
+     GFL_TCBRemove(graphic->vblankTask);
+     TrialHouseAwardCellActor_Free(&graphic->cellActor);
++#if defined(SDK_PORT_3DS)
++    WIDE_LAYOUT_NONE(WIDE_ENGINE_MAIN);
++#endif
+     TrialHouseAwardBG_Free(&graphic->bg);
+     GFL_TextRndResetColorIndexLUT();
+     G2_BlendNone();
+diff --git a/src/app/ui/ui_shortcut_menu.c b/src/app/ui/ui_shortcut_menu.c
+index 21afe78..e5a0f3b 100644
+--- a/src/app/ui/ui_shortcut_menu.c
++++ b/src/app/ui/ui_shortcut_menu.c
+@@ -153,6 +153,9 @@ static void ClampListPosition(u16 *listTop, u16 *cursorRow, u16 count);
+ static void CreateList(ShortcutMenuList *menu, u16 listTop, u16 cursorRow, HeapID heapId);
+ static void SetActorsY(ShortcutMenuList *menu, u32 y);
+ static void ScrollBgIn(TCB *tcb, void *data);
++#if defined(SDK_PORT_3DS)
++static void ScrollBgOut(TCB *tcb, void *data);
++#endif
+ static BOOL PrintDone(ShortcutMenuList *menu);
+ static s32 GetInput(ShortcutMenuList *menu);
+ static void OnListCursor(BmpMenuList *list, s32 value, u8 init);
+@@ -232,6 +235,12 @@ ShortcutMenuApp *ShortcutMenu_Create(GameData *gameData, u32 mode, ShortcutMenuP
+ void ShortcutMenu_Delete(ShortcutMenuApp *work) {
+     int i;
+ 
++#if defined(SDK_PORT_3DS)
++    if (work->tcb != NULL) {
++        GFL_TCBRemove(work->tcb);
++        work->tcb = NULL;
++    }
++#endif
+     G2_BlendNone();
+     GFL_BGSystemSetBGEnabled(BG, FALSE);
+     FreeMenu(&work->menu, work->listPosition);
+@@ -268,6 +277,10 @@ void ShortcutMenu_Main(ShortcutMenuApp *work) {
+     case STATE_SCROLL_IN:
+         if (work->scrolling) {
+             GFL_TCBRemove(work->tcb);
++            work->tcb = NULL;
++#if defined(SDK_PORT_3DS)
++            GFL_BGSystemMoveBG(BG, BG_MOVE_SET_Y, 0);
++#endif
+             work->state = STATE_INPUT;
+         }
+         break;
+@@ -294,14 +307,28 @@ void ShortcutMenu_Main(ShortcutMenuApp *work) {
+         for (i = 0; i < ACTORS; i++) {
+             CellActor_SetVisible(work->cellActorActors[i], FALSE);
+         }
++#if defined(SDK_PORT_3DS)
++        work->scroll = 0;
++        work->scrolling = FALSE;
++        work->tcb = GFL_VBlankTCBAdd(ScrollBgOut, work, 0);
++#else
+         work->scroll = 4;
++#endif
+         work->state = STATE_SCROLL_OUT;
+         break;
+     case STATE_SCROLL_OUT:
++#if defined(SDK_PORT_3DS)
++        if (work->scrolling) {
++            GFL_TCBRemove(work->tcb);
++            work->tcb = NULL;
++            work->state = STATE_CLOSED;
++        }
++#else
+         GFL_BGSystemMoveBG(BG, BG_MOVE_SET_Y, work->scroll * 0xc0 / 4 - 0xc0);
+         if (work->scroll-- == 0) {
+             work->state = STATE_CLOSED;
+         }
++#endif
+         break;
+     }
+ }
+@@ -329,9 +356,16 @@ void ShortcutMenu_RequestClose(ShortcutMenuApp *work) {
+ BOOL ShortcutMenu_IsWaitingInput(ShortcutMenuApp *work) {
+     BOOL busy = TRUE;
+ 
++#if defined(SDK_PORT_3DS)
++    if (work->state != STATE_OPENING && work->state != STATE_SCROLL_IN &&
++        work->state != STATE_CLOSING && work->state != STATE_SCROLL_OUT) {
++        busy = FALSE;
++    }
++#else
+     if (work->state != STATE_SCROLL_IN && work->state != STATE_SCROLL_OUT) {
+         busy = FALSE;
+     }
++#endif
+     return busy;
+ }
+ 
+@@ -632,14 +666,42 @@ static void FreeList(ShortcutMenuList *menu, u16 *listTop, u16 *cursorRow) {
+ 
+ static void ScrollBgIn(TCB *tcb, void *data) {
+     ShortcutMenuApp *work = data;
++#if defined(SDK_PORT_3DS)
++    static const s16 sInY[] = { -192, -156, -124, -95, -70, -49, -31, -18, -8, -2, 0 };
++    s32 y;
++
++    if (work->scroll >= (u16)(sizeof(sInY) / sizeof(sInY[0]) - 1)) {
++        y = 0;
++        work->scrolling = TRUE;
++    } else {
++        y = sInY[work->scroll++];
++    }
++#else
+     s32 y = work->scroll * 0xc0 / 4 - 0xc0;
+ 
+     if (work->scroll++ >= 4) {
+         y = 0;
+         work->scrolling = TRUE;
+     }
++#endif
++    GFL_BGSystemMoveBG(BG, BG_MOVE_SET_Y, y);
++}
++
++#if defined(SDK_PORT_3DS)
++static void ScrollBgOut(TCB *tcb, void *data) {
++    ShortcutMenuApp *work = data;
++    static const s16 sOutY[] = { -8, -20, -38, -62, -92, -128, -162, -192 };
++    s32 y;
++
++    if (work->scroll >= (u16)(sizeof(sOutY) / sizeof(sOutY[0]) - 1)) {
++        y = -0xc0;
++        work->scrolling = TRUE;
++    } else {
++        y = sOutY[work->scroll++];
++    }
+     GFL_BGSystemMoveBG(BG, BG_MOVE_SET_Y, y);
+ }
++#endif
+ 
+ static void SetActorsY(ShortcutMenuList *menu, u32 y) {
+     CellActorPosition pos;
+diff --git a/src/app/unity_tower/unity_tower_floor_select_graphic.c b/src/app/unity_tower/unity_tower_floor_select_graphic.c
+index 1915eef..00a90a8 100644
+--- a/src/app/unity_tower/unity_tower_floor_select_graphic.c
++++ b/src/app/unity_tower/unity_tower_floor_select_graphic.c
+@@ -13,6 +13,19 @@
+ #include "nitro/fx.h"
+ #include "nitro/gx.h"
+ #include "system/ui/ui_gf_font.h"
++#if defined(SDK_PORT_3DS)
++#include "port_wide_layout.h"
++
++/* Unity Tower Floor Select puts Sub on the upper screen (layout 0). Sub BG3
++ * (BG7, NSCR 6) has uniform dark-navy outer columns (0/255) on all 24 rows;
++ * extend those margins while keeping the tower and BG4 title bar centered. */
++static const short sUnityTowerFloorSelectWideSub[][8] = {
++    WIDE_FILL(WIDE_BG(3), 0, 256, -32, 0, 0),
++    WIDE_FILL(WIDE_BG(3), 0, 256, 256, 288, 255),
++    WIDE_MOVE(WIDE_BG(0) | WIDE_BG(1) | WIDE_BG(2) | WIDE_BG(3), 0, 256, 0, 256, 0),
++    WIDE_OBJS(0, 192, -128, 384, 0),
++};
++#endif
+ 
+ // The BGs, cell actors and 3D system of the Unity Tower's floor select, named after the ROM's "un_select_graphic.c".
+ // The names are ours
+@@ -154,6 +167,9 @@ UnityTowerFloorSelectGraphic *UnityTowerFloorSelectGraphic_Create(u32 layout, He
+     GFL_BGSystemDisableAllB();
+     GFL_TextRndInitColorIndexLUT();
+     UnityTowerFloorSelectBG_Init(&graphic->bg, heapId);
++#if defined(SDK_PORT_3DS)
++    WIDE_LAYOUT(WIDE_ENGINE_SUB, sUnityTowerFloorSelectWideSub);
++#endif
+     UnityTowerFloorSelectCellActor_Init(&graphic->cellActor, &sUnityTowerFloorSelectVRAMConfig, heapId);
+     UnityTowerFloorSelectG3dSystem_Init(&graphic->g3d, heapId);
+     graphic->vblankTask = GFL_VBlankTCBAdd(UnityTowerFloorSelectGraphic_VBlank, graphic, 0);
+@@ -164,6 +180,9 @@ void UnityTowerFloorSelectGraphic_Free(UnityTowerFloorSelectGraphic *graphic) {
+     GFL_TCBRemove(graphic->vblankTask);
+     UnityTowerFloorSelectG3dSystem_Free(&graphic->g3d);
+     UnityTowerFloorSelectCellActor_Free(&graphic->cellActor);
++#if defined(SDK_PORT_3DS)
++    WIDE_LAYOUT_NONE(WIDE_ENGINE_SUB);
++#endif
+     UnityTowerFloorSelectBG_Free(&graphic->bg);
+     GFL_TextRndResetColorIndexLUT();
+     G2_BlendNone();
+diff --git a/src/app/unova_link/unova_link_key_system_graphic.c b/src/app/unova_link/unova_link_key_system_graphic.c
+index fdb8a6d..9e7821e 100644
+--- a/src/app/unova_link/unova_link_key_system_graphic.c
++++ b/src/app/unova_link/unova_link_key_system_graphic.c
+@@ -12,6 +12,35 @@
+ #include "gfl/task/task_tcb.h"
+ #include "nitro/fx.h"
+ #include "nitro/gx.h"
++#if defined(SDK_PORT_3DS)
++#include "port_wide_layout.h"
++
++/* Unova Link Key System uses Main on the upper screen (layout 1). BG3 is a
++ * symmetric vignette grid whose center columns (112..135) are exact 8px
++ * periodic tiles. BG2 holds the top brown header bar with the white tab on
++ * x=0..115 (docked left with BG0's title text) and plain brown bar across
++ * x=120..255. Menu buttons (BG1) and lower panels remain centered. */
++static const short sKeySystemWideMain[][8] = {
++    WIDE_MOVE(WIDE_BG(0), 0, 32, 0, 256, -32),
++    WIDE_MOVE(WIDE_BG(0), 32, 256, 0, 256, 0),
++    WIDE_MOVE(WIDE_BG(1), 0, 256, 0, 256, 0),
++    WIDE_MOVE(WIDE_BG(2), 0, 32, 0, 120, -32),
++    WIDE_MOVE(WIDE_BG(2), 0, 32, 120, 256, 32),
++    WIDE_FILL(WIDE_BG(2), 0, 32, 88, 152, 200),
++    WIDE_MOVE(WIDE_BG(2), 32, 256, 0, 256, 0),
++    WIDE_MOVE(WIDE_BG(3), 0, 256, 0, 128, -32),
++    WIDE_MOVE(WIDE_BG(3), 0, 256, 128, 256, 32),
++    WIDE_COPY(WIDE_BG(3), 0, 256, 120, 128, -24),
++    WIDE_COPY(WIDE_BG(3), 0, 256, 120, 128, -16),
++    WIDE_COPY(WIDE_BG(3), 0, 256, 120, 128, -8),
++    WIDE_COPY(WIDE_BG(3), 0, 256, 120, 128, 0),
++    WIDE_COPY(WIDE_BG(3), 0, 256, 120, 128, 8),
++    WIDE_COPY(WIDE_BG(3), 0, 256, 120, 128, 16),
++    WIDE_COPY(WIDE_BG(3), 0, 256, 120, 128, 24),
++    WIDE_COPY(WIDE_BG(3), 0, 256, 120, 128, 32),
++    WIDE_OBJS(0, 192, -128, 384, 0),
++};
++#endif
+ #include "system/ui/ui_gf_font.h"
+ 
+ // Unova Link's BGs, cell actors and 3D system, which it turns on for the key animations
+@@ -162,6 +191,9 @@ KeySystemGraphic *KeySystemGraphic_Create(u32 layout, HeapID heapId) {
+     GFL_BGSystemDisableAllB();
+     GFL_TextRndInitColorIndexLUT();
+     KeySystemGraphicBG_Init(&graphic->bg, heapId);
++#if defined(SDK_PORT_3DS)
++    WIDE_LAYOUT(WIDE_ENGINE_MAIN, sKeySystemWideMain);
++#endif
+     KeySystemGraphicCellActor_Init(&graphic->cellActor, &sVRAMConfig, heapId);
+     graphic->vblankTask = GFL_VBlankTCBAdd(KeySystemGraphic_VBlank, graphic, 0);
+     return graphic;
+@@ -170,6 +202,9 @@ KeySystemGraphic *KeySystemGraphic_Create(u32 layout, HeapID heapId) {
+ void KeySystemGraphic_Free(KeySystemGraphic *graphic) {
+     GFL_TCBRemove(graphic->vblankTask);
+     KeySystemGraphicCellActor_Free(&graphic->cellActor);
++#if defined(SDK_PORT_3DS)
++    WIDE_LAYOUT_NONE(WIDE_ENGINE_MAIN);
++#endif
+     KeySystemGraphicBG_Free(&graphic->bg);
+     GFL_TextRndResetColorIndexLUT();
+     G2_BlendNone();

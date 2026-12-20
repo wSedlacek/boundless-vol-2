@@ -1,0 +1,167 @@
+{
+  "schema": 1,
+  "sources": {
+    "pokebw2": {
+      "url": "https://github.com/fuddlesworth/pokebw2.git",
+      "commit": "0d9be105b563c48dbff260a1e8d2e127f91ae35b",
+      "role": "Selected game/SDK source; native development apps link with patches/pokebw2; resident GPU composition integration remains open."
+    },
+    "ezequiel": {
+      "url": "https://github.com/EzequielLuppino/Black-And-White-2-3DS.git",
+      "commit": "1e285ca10a81d74bcd520bf4caa7ab6b0eb7c3c7",
+      "license": "GPL-3.0; preserve embedded third-party notices",
+      "imports": [
+        {
+          "source": "port/nitro",
+          "destination": "3ds_port/nitro"
+        }
+      ],
+      "excluded": {
+        "port/nitro/src/port_lowermenu.c": "Bottom-screen replacement UI is excluded by the accepted architecture.",
+        "port/nitro/include/nitro_port_lowermenu.h": "Interface for the excluded bottom-screen replacement UI.",
+        "port/nitro/src/port_lowermap.c": "Town-map panel belongs to the excluded replacement bottom-screen menu.",
+        "port/nitro/src/port_lowermap.h": "Town-map panel belongs to the excluded replacement bottom-screen menu.",
+        "port/nitro/include/port_cheats.h": "Gameplay cheat menu and Following Pokemon interface excluded by engine-focused vision."
+      },
+      "manifest": "3ds_port/nitro/UPSTREAM.json",
+      "components": {
+        "pipeline": {
+          "imports": [
+            {
+              "source": "port/game",
+              "destination": "3ds_port/game"
+            }
+          ],
+          "excluded": {
+            "port/game/app/port_lowermenu.c": "Replacement bottom-screen menu excluded by the architecture.",
+            "port/game/app/port_lowermenu.h": "Interface to excluded replacement menu.",
+            "port/game/src/port_cheats.c": "Gameplay cheat menu and Following Pokemon implementation excluded by engine-focused vision."
+          },
+          "manifest": "3ds_port/UPSTREAM_pipeline.json"
+        },
+        "pak": {
+          "imports": [
+            {
+              "source": "port/pak",
+              "destination": "3ds_port/pak"
+            }
+          ],
+          "excluded": {},
+          "manifest": "3ds_port/UPSTREAM_pak.json"
+        },
+        "builder": {
+          "imports": [
+            {
+              "source": "port/builder",
+              "destination": "builder"
+            }
+          ],
+          "excluded": {},
+          "manifest": "3ds_port/UPSTREAM_builder.json"
+        },
+        "support": {
+          "imports": [
+            {
+              "source": "port/Makefile",
+              "destination": "3ds_port/Makefile"
+            },
+            {
+              "source": "port/common.mk",
+              "destination": "3ds_port/common.mk"
+            },
+            {
+              "source": "port/nnsys",
+              "destination": "3ds_port/nitrosystem"
+            },
+            {
+              "source": "port/twl",
+              "destination": "3ds_port/twl"
+            },
+            {
+              "source": "port/libs",
+              "destination": "3ds_port/libs"
+            },
+            {
+              "source": "port/tools",
+              "destination": "tools/upstream"
+            },
+            {
+              "source": "port/text_ids",
+              "destination": "3ds_port/text_ids"
+            }
+          ],
+          "excluded": {},
+          "manifest": "3ds_port/UPSTREAM_support.json"
+        }
+      }
+    },
+    "platinum": {
+      "url": "https://github.com/GabeSud0/pokeplatinum-3ds.git",
+      "commit": "ff08704cd8846757711245c0378b173c72373b41",
+      "license": "GPL-3.0; preserve embedded third-party notices",
+      "role": "Display pipeline (resident PICA backend, compositor, app shell display loop, speed module) being ported to Black 2 (docs/PIPELINE_PORT.md); not a HAL or game-base replacement.",
+      "imports": [
+        {
+          "source": "3ds_port/game/app/port_gx3d_pica.c",
+          "destination": "3ds_port/game/resident/port_gx3d_pica.c"
+        },
+        {
+          "source": "3ds_port/game/app/gx3d_passthrough.v.pica",
+          "destination": "3ds_port/game/resident/gx3d_passthrough.v.pica"
+        },
+        {
+          "source": "3ds_port/game/app/gx3d_shadow_cast.v.pica",
+          "destination": "3ds_port/game/resident/gx3d_shadow_cast.v.pica"
+        },
+        {
+          "source": "3ds_port/game/app/gx3d_shadow_recv.v.pica",
+          "destination": "3ds_port/game/resident/gx3d_shadow_recv.v.pica"
+        },
+        {
+          "source": "LICENSE",
+          "destination": "3ds_port/game/resident/LICENSE"
+        },
+        {
+          "source": "3ds_port/game/app/port_compose_pica.c",
+          "destination": "3ds_port/game/resident/port_compose_pica.c"
+        },
+        {
+          "source": "3ds_port/game/app/main_3ds.c",
+          "destination": "3ds_port/game/resident/main_3ds.c"
+        },
+        {
+          "source": "3ds_port/game/app/port_pica.h",
+          "destination": "3ds_port/game/resident/port_pica.h"
+        },
+        {
+          "source": "3ds_port/game/app/port_pica_abi.c",
+          "destination": "3ds_port/game/resident/port_pica_abi.c"
+        },
+        {
+          "source": "3ds_port/nitro/src/port_speed.c",
+          "destination": "3ds_port/game/resident/nitro/port_speed.c"
+        },
+        {
+          "source": "3ds_port/nitro/include/nitro_port_speed.h",
+          "destination": "3ds_port/game/resident/nitro/nitro_port_speed.h"
+        },
+        {
+          "source": "3ds_port/nitro/tests/test_speed.c",
+          "destination": "3ds_port/game/resident/nitro/test_speed.c"
+        }
+      ],
+      "excluded": {},
+      "manifest": "3ds_port/UPSTREAM_resident_backend.json"
+    }
+  },
+  "toolchain": {
+    "packages": {
+      "devkitARM": "r68-1",
+      "libctru": "2.7.1-1",
+      "citro3d": "1.7.1-2",
+      "3dstools": "1.3.1-3",
+      "general-tools": "1.4.4-1"
+    },
+    "gcc_version": "16.1.0"
+  }
+}

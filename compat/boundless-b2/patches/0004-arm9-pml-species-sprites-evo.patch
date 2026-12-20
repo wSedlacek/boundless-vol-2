@@ -1,0 +1,1380 @@
+diff --git a/include/pml/pml_multi_cell_sprite.h b/include/pml/pml_multi_cell_sprite.h
+index b7dedb7..6468579 100644
+--- a/include/pml/pml_multi_cell_sprite.h
++++ b/include/pml/pml_multi_cell_sprite.h
+@@ -162,6 +162,8 @@ void MultiCellSprite_DrawSpindaSpots(void *chars, u32 personality);
+ // Adds the sprite of a party Pokémon
+ MultiCellSprite *MultiCellSpriteSystem_AddPartyPkm(MultiCellSpriteSystem *system, PartyPkm *pkm, u32 dir, fx32 x,
+                                                    fx32 y, fx32 z);
++MultiCellSprite *MultiCellSpriteSystem_AddPartyPkmBB2(MultiCellSpriteSystem *system, PartyPkm *pkm, u32 dir, fx32 x,
++                                                      fx32 y, fx32 z);
+ 
+ // SetupPokemonLoaderByBoxData for a party Pokémon
+ void SetupPokemonLoaderByPartyPkm(PartyPkm *pkm, MultiCellSpriteLoadInfo *info, u32 dir);
+diff --git a/include/pml/pml_pokemon_personal.h b/include/pml/pml_pokemon_personal.h
+index bdc72a1..ccb365d 100644
+--- a/include/pml/pml_pokemon_personal.h
++++ b/include/pml/pml_pokemon_personal.h
+@@ -152,6 +152,7 @@ u32 PML_UtilGetPkmLvExp(u16 species, u16 form, u16 level);
+ // The regional Pokédex numbers, by national number, and, if count is not NULL, how many species have one. The caller
+ // frees the table
+ u16 *PML_PersonalLoadRegionalDexTable(HeapID heapId, u16 *count);
++u16 PML_PersonalGetDataID(u16 species, u16 form);
+ 
+ ArcTool *loadEvolutionFile(HeapID heapId);
+ BOOL getEvolutionInfoParam(ArcTool *evoFile, u16 species, u16 form, u16 index);
+diff --git a/include/pml/pml_trainer_tool.h b/include/pml/pml_trainer_tool.h
+index 9f4a9ba..2de9e62 100644
+--- a/include/pml/pml_trainer_tool.h
++++ b/include/pml/pml_trainer_tool.h
+@@ -91,7 +91,7 @@ void TrainerMessage_Load(int trainerId, u32 messageId, StringBuf *stringBuffer,
+ // 0 for a male class, 1 for a female one
+ u8 TrainerClass_GetSex(u32 trainerClass);
+ // The class's sprite in ARCID_TRSPRITE_FRONT, or with TRAINER_SPRITE_BACK in flags in ARCID_TRSPRITE_BACK
+-u8 GetTrainerSpriteBaseDataID(u32 trainerClass, u32 flags);
++u16 GetTrainerSpriteBaseDataID(u32 trainerClass, u32 flags);
+ // The BGM played when the class's trainers spot the player
+ u16 GetTrainerClassEyeBGMID(u32 trainerClass);
+ // The class's index among the classes with a battle BGM or pedestal of their own, or TRAINER_CLASS_SPECIAL_COUNT
+diff --git a/src/pml/pml_evolution_check.c b/src/pml/pml_evolution_check.c
+index f45444b..6c5bc85 100644
+--- a/src/pml/pml_evolution_check.c
++++ b/src/pml/pml_evolution_check.c
+@@ -8,9 +8,12 @@
+ #include "gfl/heap/heap.h"
+ #include "pml/pml_evolution.h"
+ #include "pml/pml_item.h"
++#include "pml/pml_move_tool.h"
+ #include "pml/pml_pokemon_party.h"
+ #include "pml/pml_pokemon_personal.h"
++#include "system/game/game_data.h"
+ #include "system/game/game_rtc.h"
++#include "bb2_pml.h"
+ 
+ // Whether a Pokémon evolves, by its species' evolution table. The ROM's string names the file shinka_check.c. The
+ // functions' and the zone lists' names are swan's (https://github.com/ds-pokemon-hacking/swan, GPL-3.0)
+@@ -27,7 +30,204 @@ static u16 EVOLVE_MOSSROCK_ZONES[] = { ZONE_PINWHEEL_FOREST_2 };
+ static u16 EVOLVE_ELEC_ZONES[] = { ZONE_CHARGESTONE_CAVE_2, ZONE_CHARGESTONE_CAVE_3, ZONE_CHARGESTONE_CAVE_4 };
+ static u16 EVOLVE_ELEC2_ZONES[] = { ZONE_CHARGESTONE_CAVE_2, ZONE_CHARGESTONE_CAVE_3, ZONE_CHARGESTONE_CAVE_4 };
+ 
++static u16 bb2_unpack_evo_target(PartyPkm *pkm, u16 rawSpecies) {
++    u16 target = (u16)(rawSpecies & 0x7ffu);
++    u16 formPlus1 = (u16)(rawSpecies >> 11);
++    u32 pid = PokemonParty_GetParam(pkm, PKM_PARAM_PID, NULL);
++    bb2_evo_set_pending(pid, target, formPlus1);
++    return target;
++}
++
++static int bb2_load_evo_entries(PartyPkm *pkm, Evolution *buf) {
++    u16 species = PokemonParty_GetParam(pkm, PKM_PARAM_SPECIES, NULL);
++    u16 form = PokemonParty_GetParam(pkm, PKM_PARAM_FORM, NULL);
++    getEvolutionInfoFile(bb2_evo_get_form_file_id(species, form), buf);
++    if (species == SPECIES_EEVEE && form == 0) {
++        buf[EVOLUTION_COUNT].method = EVO_METHOD_ITEM;
++        buf[EVOLUTION_COUNT].param = 84; /* ITEM_WATER_STONE */
++        buf[EVOLUTION_COUNT].species = SPECIES_VAPOREON;
++        return EVOLUTION_COUNT + 1;
++    }
++    return EVOLUTION_COUNT;
++}
++
++static u16 CheckEvolveSpecies_Stock(PokemonParty *party, PartyPkm *pkm, u32 mode, u32 param, u8 season, u32 *method,
++                                    HeapID heapId);
++
+ u16 CheckEvolveSpecies(PokemonParty *party, PartyPkm *pkm, u32 mode, u32 param, u8 season, u32 *method, HeapID heapId) {
++    u32 dummy = 0;
++    u16 res;
++    Evolution evoBuf[EVOLUTION_COUNT + 1];
++    int count;
++    int i;
++
++    if (method == NULL) {
++        method = &dummy;
++    }
++    bb2_evo_clear_pending();
++
++    /* Link Cable (item 731): trigger trade evolutions */
++    if (mode == EVO_CHECK_ITEM && param == 731u) {
++        res = CheckEvolveSpecies_Stock(party, pkm, EVO_CHECK_TRADE, (u32)(uintptr_t)pkm, season, method, heapId);
++        if (res != 0) {
++            return bb2_unpack_evo_target(pkm, res);
++        }
++        if (PokemonParty_GetParam(pkm, PKM_PARAM_IS_EGG, NULL) == 0 &&
++            GetItemParam(PokemonParty_GetParam(pkm, PKM_PARAM_ITEM, NULL), ITEM_PARAM_HOLD_EFFECT, heapId) !=
++                HOLD_EFFECT_NO_EVOLVE) {
++            count = bb2_load_evo_entries(pkm, evoBuf);
++            for (i = 0; i < count; i++) {
++                if (evoBuf[i].method == EVO_METHOD_TRADE_WITH_SPECIES && evoBuf[i].species != 0) {
++                    *method = EVO_METHOD_TRADE_WITH_SPECIES;
++                    return bb2_unpack_evo_target(pkm, evoBuf[i].species);
++                }
++            }
++        }
++        return 0;
++    }
++
++    res = CheckEvolveSpecies_Stock(party, pkm, mode, param, season, method, heapId);
++    if (res != 0) {
++        return bb2_unpack_evo_target(pkm, res);
++    }
++
++    if (PokemonParty_GetParam(pkm, PKM_PARAM_IS_EGG, NULL) != 0) {
++        return 0;
++    }
++    if (mode == EVO_CHECK_LEVEL_UP) {
++        u16 species = PokemonParty_GetParam(pkm, PKM_PARAM_SPECIES, NULL);
++        u16 held = PokemonParty_GetParam(pkm, PKM_PARAM_ITEM, NULL);
++        if (species != SPECIES_KADABRA &&
++            GetItemParam(held, ITEM_PARAM_HOLD_EFFECT, heapId) == HOLD_EFFECT_NO_EVOLVE) {
++            return 0;
++        }
++        u8 level = PokemonParty_GetParam(pkm, PKM_PARAM_LEVEL, NULL);
++        u16 friendship = PokemonParty_GetParam(pkm, PKM_PARAM_HAPPINESS, NULL);
++        BOOL isNight = IsDayPeriodNight(season);
++        u16 stepCount = (u16)((PokemonParty_GetParam(pkm, PKM_PARAM_CONTEST_SMART, NULL) << 8) |
++                              PokemonParty_GetParam(pkm, PKM_PARAM_CONTEST_CUTE, NULL));
++        count = bb2_load_evo_entries(pkm, evoBuf);
++        for (i = 0; i < count; i++) {
++            u16 m = evoBuf[i].method;
++            u16 p = evoBuf[i].param;
++            u16 sp = evoBuf[i].species;
++            BOOL ok = FALSE;
++            if (sp == 0) continue;
++            switch (m) {
++            case EVO_METHOD_FRIENDSHIP:
++                ok = (friendship >= 160);
++                break;
++            case EVO_METHOD_FRIENDSHIP_DAY:
++                ok = (friendship >= 160 && !isNight);
++                break;
++            case EVO_METHOD_FRIENDSHIP_NIGHT:
++                ok = (friendship >= 160 && isNight);
++                break;
++            case 32: /* level + day */
++                ok = (level >= p && !isNight);
++                break;
++            case 33: /* level + night */
++                ok = (level >= p && isNight);
++                break;
++            case 34: /* level + party member of type (Pancham -> Pangoro) */
++                if (level >= (p & 0xffu) && party != NULL) {
++                    u8 wantType = (u8)(p >> 8);
++                    u32 pcnt = PokemonParty_GetPkmCount(party);
++                    for (u32 k = 0; k < pcnt; k++) {
++                        PartyPkm *mate = PokemonParty_GetPkm(party, k);
++                        if (mate == pkm || PokemonParty_GetParam(mate, PKM_PARAM_IS_EGG, NULL)) continue;
++                        u16 msp = PokemonParty_GetParam(mate, PKM_PARAM_SPECIES, NULL);
++                        u16 mfm = PokemonParty_GetParam(mate, PKM_PARAM_FORM, NULL);
++                        if (PML_PersonalGetParamSingle(msp, mfm, PERSONAL_TYPE_1) == wantType ||
++                            PML_PersonalGetParamSingle(msp, mfm, PERSONAL_TYPE_2) == wantType) {
++                            ok = TRUE;
++                            break;
++                        }
++                    }
++                }
++                break;
++            case 35: { /* level + rain weather (Sliggoo -> Goodra) */
++                GameData *gd = (GameData *)bb2_get_cached_game_data();
++                if (level >= p && gd != NULL && party != NULL && GameData_GetParty(gd) == party &&
++                    (GetNowWeather(gd) & 0xfbu) == 2u) {
++                    ok = TRUE;
++                }
++                break;
++            }
++            case 36:
++                ok = (friendship >= (p < 160 ? p : 160) && !isNight);
++                break;
++            case 37:
++                ok = (friendship >= (p < 160 ? p : 160) && isNight);
++                break;
++            case 38: /* walking steps */
++                ok = (stepCount >= p);
++                break;
++            case 39:
++                ok = (friendship >= (p < 160 ? p : 160));
++                break;
++            case 42: { /* friendship + knows move of type (Sylveon) */
++                u16 reqFr = (p >> 8);
++                if (reqFr > 160) reqFr = 160;
++                u8 reqType = (u8)(p & 0xffu);
++                if (friendship >= reqFr) {
++                    for (int s = 0; s < 4; s++) {
++                        u16 mv = PokemonParty_GetParam(pkm, PKM_PARAM_MOVE1 + s, NULL);
++                        if (mv != 0 && PML_MoveGetType(mv) == reqType) {
++                            ok = TRUE;
++                            break;
++                        }
++                    }
++                }
++                break;
++            }
++            case 43: /* level + evening (Lycanroc Dusk) */
++                ok = (level >= p && GetRealTimeDayPeriod(season) == 2);
++                break;
++            case 45: /* level + Toxtricity nature bitmask */
++                ok = (level >= (p & 0xffu) &&
++                      bb2_toxtricity_nature_matches(p >> 8, PokemonParty_GetNature(pkm)));
++                break;
++            }
++            if (ok) {
++                *method = m;
++                return bb2_unpack_evo_target(pkm, sp);
++            }
++        }
++    } else if (mode == EVO_CHECK_ITEM_UNUSED || mode == EVO_CHECK_ITEM) {
++        if (mode == EVO_CHECK_ITEM_UNUSED &&
++            GetItemParam(PokemonParty_GetParam(pkm, PKM_PARAM_ITEM, NULL), ITEM_PARAM_HOLD_EFFECT, heapId) ==
++                HOLD_EFFECT_NO_EVOLVE) {
++            return 0;
++        }
++        BOOL isNight = IsDayPeriodNight(season);
++        count = bb2_load_evo_entries(pkm, evoBuf);
++        for (i = 0; i < count; i++) {
++            u16 m = evoBuf[i].method;
++            u16 p = evoBuf[i].param;
++            u16 sp = evoBuf[i].species;
++            BOOL ok = FALSE;
++            if (sp == 0) continue;
++            if (m == EVO_METHOD_ITEM && i == EVOLUTION_COUNT && p == param) {
++                ok = TRUE;
++            } else if (m == 40 && p == param && !isNight) {
++                ok = TRUE;
++            } else if (m == 41 && p == param && isNight) {
++                ok = TRUE;
++            } else if (m == 44 && p == param) {
++                ok = TRUE;
++            }
++            if (ok) {
++                *method = m;
++                return bb2_unpack_evo_target(pkm, sp);
++            }
++        }
++    }
++    return 0;
++}
++
++static u16 CheckEvolveSpecies_Stock(PokemonParty *party, PartyPkm *pkm, u32 mode, u32 param, u8 season, u32 *method,
++                                    HeapID heapId) {
+     Evolution *evo;
+     u16 species;
+     u16 item;
+@@ -59,7 +259,7 @@ u16 CheckEvolveSpecies(PokemonParty *party, PartyPkm *pkm, u32 mode, u32 param,
+         method = &dummy;
+     }
+     evo = GFL_HeapAllocate(heapId, EVOLUTION_COUNT * sizeof(Evolution), FALSE, "shinka_check.c", 106);
+-    getEvolutionInfoFile(species, evo);
++    getEvolutionInfoFile(bb2_evo_get_form_file_id(species, PokemonParty_GetParam(pkm, PKM_PARAM_FORM, NULL)), evo);
+     switch (mode) {
+     case EVO_CHECK_LEVEL_UP:
+         level = PokemonParty_GetParam(pkm, PKM_PARAM_LEVEL, NULL);
+diff --git a/src/pml/pml_hm_check.c b/src/pml/pml_hm_check.c
+index 6c439a6..81b45d8 100644
+--- a/src/pml/pml_hm_check.c
++++ b/src/pml/pml_hm_check.c
+@@ -7,7 +7,8 @@
+ // Whether a Pokémon's moves are HMs. The file's name is a guess, from what it does: the ROM has no string for it
+ 
+ BOOL isPkmMoveHmMove(GameData *gameData, u16 move, HeapID heapId) {
+-    return PML_MoveIsHM(move);
++    /* BB2 v1.1.0 patches isPkmMoveHmMove (0x02036000) to return FALSE so HMs can be forgotten natively. */
++    return FALSE;
+ }
+ 
+ BOOL doesPkmHaveTmMove(BoxPkm *pkm, u32 unused) {
+diff --git a/src/pml/pml_item.c b/src/pml/pml_item.c
+index fa1d279..ec31553 100644
+--- a/src/pml/pml_item.c
++++ b/src/pml/pml_item.c
+@@ -10,6 +10,8 @@
+ #include "pml/pml_item.h"
+ #include "pml/pml_pokemon_party.h"
+ #include "system/player/player_shooter_item.h"
++#include "bb2_ext_save.h"
++#include "bb2_pml.h"
+ 
+ // Item data. The file's name is a guess: the ROM has no string for it. The tables are named by swan except
+ // DUMMY_ITEMS, UNHOLDABLE_ITEMS and LIST_ITEM_GRAPHICS, which are ours
+@@ -788,9 +790,9 @@ u16 GetItemGraphicsDataID(u16 item, u32 type) {
+     // BUG: 0xffff, the return arrow's icon, is past ITEM_LAST, so it becomes ITEM_NONE here and the checks for it below
+     // never pass: it gets the empty icon
+ #ifdef BUGFIX
+-    if (item > ITEM_LAST && item != 0xffff) {
++    if (item > BB2_ITEM_LAST && item != 0xffff) {
+ #else
+-    if (item > ITEM_LAST) {
++    if (item > BB2_ITEM_LAST) {
+ #endif
+         item = ITEM_NONE;
+     }
+@@ -807,6 +809,12 @@ u16 GetItemGraphicsDataID(u16 item, u32 type) {
+         if (item == 0xffff) {
+             return ITEM_ICON_RETURN;
+         }
++        {
++            u32 extId = 0;
++            if (bb2_item_get_ext_graphics_id(item, 0, &extId)) {
++                return extId;
++            }
++        }
+         return ITEM_GRAPHICS_CHARS_AND_PALETTES[item][0];
+     case ITEM_FILE_ICON_PLTT:
+         if (item == ITEM_NONE) {
+@@ -815,6 +823,12 @@ u16 GetItemGraphicsDataID(u16 item, u32 type) {
+         if (item == 0xffff) {
+             return ITEM_ICON_PALETTE_RETURN;
+         }
++        {
++            u32 extId = 0;
++            if (bb2_item_get_ext_graphics_id(item, 1, &extId)) {
++                return extId;
++            }
++        }
+         return ITEM_GRAPHICS_CHARS_AND_PALETTES[item][1];
+     case ITEM_FILE_LIST_ICON_CHAR:
+         return LIST_ITEM_GRAPHICS[ShooterItem_GetIndex(item)][0];
+@@ -841,31 +855,41 @@ ArcTool *PML_ItemArcHandleCreate(HeapID heapId) {
+ }
+ 
+ ItemData *PML_ItemArcHandleReadFile(ArcTool *handle, u16 item, HeapID heapId) {
+-    if (item > ITEM_LAST) {
++    if (item > BB2_ITEM_LAST) {
+         item = ITEM_NONE;
+     }
+     return GFL_ArcToolReadHeapNew(handle, item, heapId);
+ }
+ 
+ void *PML_ItemReadDataFile(u16 item, u32 type, HeapID heapId) {
+-    if (item > ITEM_LAST) {
++    if (item > BB2_ITEM_LAST) {
+         item = ITEM_NONE;
+     }
+     switch (type) {
+     case ITEM_FILE_DATA:
+         return GFL_ArcSystemReadHeapNew(ARCID_ITEMINFO, item, heapId);
+-    case ITEM_FILE_ICON_CHAR:
++    case ITEM_FILE_ICON_CHAR: {
++        u32 extId = 0;
++        if (bb2_item_get_ext_graphics_id(item, 0, &extId)) {
++            return GFL_ArcSystemReadHeapNew(ARCID_ITEMGRA, extId, heapId);
++        }
+         return GFL_ArcSystemReadHeapNew(ARCID_ITEMGRA, ITEM_GRAPHICS_CHARS_AND_PALETTES[item][0], heapId);
+-    case ITEM_FILE_ICON_PLTT:
++    }
++    case ITEM_FILE_ICON_PLTT: {
++        u32 extId = 0;
++        if (bb2_item_get_ext_graphics_id(item, 1, &extId)) {
++            return GFL_ArcSystemReadHeapNew(ARCID_ITEMGRA, extId, heapId);
++        }
+         return GFL_ArcSystemReadHeapNew(ARCID_ITEMGRA, ITEM_GRAPHICS_CHARS_AND_PALETTES[item][1], heapId);
+     }
++    }
+     return NULL;
+ }
+ 
+ void setItemNameToStringBuffer(StringBuf *stringBuffer, u16 item, HeapID heapId) {
+     MessageData *messageData;
+ 
+-    if (item > ITEM_LAST) {
++    if (item > BB2_ITEM_LAST) {
+         item = ITEM_NONE;
+     }
+     messageData = GFL_MessageSystemLoadData(FALSE, ARCID_SYSTEM_MESSAGE, MESSAGE_ITEM_NAMES, heapId);
+@@ -876,7 +900,7 @@ void setItemNameToStringBuffer(StringBuf *stringBuffer, u16 item, HeapID heapId)
+ void setItemDescriptionTextToStringBuffer(StringBuf *stringBuffer, u16 item, HeapID heapId) {
+     MessageData *messageData;
+ 
+-    if (item > ITEM_LAST) {
++    if (item > BB2_ITEM_LAST) {
+         item = ITEM_NONE;
+     }
+     messageData = GFL_MessageSystemLoadData(FALSE, ARCID_SYSTEM_MESSAGE, MESSAGE_ITEM_DESCRIPTIONS, heapId);
+@@ -1038,20 +1062,26 @@ static s32 PML_ItemGetBattleStat(ItemParams *params, u32 param) {
+ }
+ 
+ BOOL PML_ItemIsTMHM(u16 item) {
+-    if ((item >= ITEM_TM01 && item <= ITEM_HM06) || (item >= ITEM_TM93 && item <= ITEM_TM95)) {
++    if ((item >= ITEM_TM01 && item <= ITEM_HM06) || (item >= ITEM_TM93 && item <= ITEM_TM95) ||
++        bb2_extra_tmhm_find_index(item) >= 0) {
+         return TRUE;
+     }
+     return FALSE;
+ }
+ 
+ BOOL PML_ItemIsTM(u16 item) {
+-    if ((item >= ITEM_TM01 && item <= ITEM_TM92) || (item >= ITEM_TM93 && item <= ITEM_TM95)) {
++    if ((item >= ITEM_TM01 && item <= ITEM_TM92) || (item >= ITEM_TM93 && item <= ITEM_TM95) ||
++        (bb2_extra_tmhm_find_index(item) >= 0 && !bb2_extra_tmhm_is_hm(item))) {
+         return TRUE;
+     }
+     return FALSE;
+ }
+ 
+ u16 PML_ItemGetTMMoveID(u16 item) {
++    u16 extraMove = bb2_extra_tmhm_move_id(item);
++    if (extraMove != 0) {
++        return extraMove;
++    }
+     if (PML_ItemIsTMHM(item) == FALSE) {
+         return MOVE_NONE;
+     }
+@@ -1071,10 +1101,16 @@ BOOL PML_MoveIsHM(u16 move) {
+             return TRUE;
+         }
+     }
++    if (bb2_extra_move_is_hm(move)) {
++        return TRUE;
++    }
+     return FALSE;
+ }
+ 
+ u8 PML_ItemGetTMBitMask(u16 item) {
++    if (bb2_extra_tmhm_find_index(item) >= 0) {
++        return bb2_extra_tmhm_bit_index(item);
++    }
+     if (PML_ItemIsTMHM(item) == FALSE) {
+         return 0xff;
+     }
+@@ -1092,6 +1128,10 @@ u8 PML_ItemGetHMID(u16 item) {
+     if (item >= ITEM_HM01 && item <= ITEM_HM06) {
+         return item - ITEM_HM01;
+     }
++    if (bb2_extra_tmhm_is_hm(item)) {
++        u16 num = (u16)(bb2_extra_tmhm_num_flags(item) & 0x7fffu);
++        return (num > 0u) ? (u8)(num - 1u) : 0u;
++    }
+     return 0xff;
+ }
+ 
+@@ -1161,17 +1201,17 @@ u16 PML_ItemGetMonsBallID(u16 item) {
+ }
+ 
+ u32 PML_ItemIsUnholdable(u16 item) {
+-    if (item > ITEM_LAST) {
++    if (item > BB2_ITEM_LAST) {
+         return FALSE;
+     }
+-    return UNHOLDABLE_ITEMS[item / (sizeof(u32) * 8)] & (1 << (item % 32));
++    return bb2_item_is_unholdable(item) ? 1u : 0u;
+ }
+ 
+ u32 PML_ItemIsDummy(u16 item) {
+-    if (item > ITEM_LAST) {
++    if (item > BB2_ITEM_LAST) {
+         return TRUE;
+     }
+-    return DUMMY_ITEMS[item / (sizeof(u32) * 8)] & (1 << (item % 32));
++    return bb2_item_is_dummy(item) ? 1u : 0u;
+ }
+ 
+ BOOL PML_ItemIsB2W2Only(u16 item) {
+diff --git a/src/pml/pml_met_data.c b/src/pml/pml_met_data.c
+index 8b196c9..0aeeedc 100644
+--- a/src/pml/pml_met_data.c
++++ b/src/pml/pml_met_data.c
+@@ -239,7 +239,7 @@ BOOL SpecialTransfers(BoxPkm *pkm, u32 kind, PlayerInfo *playerInfo) {
+         }
+         break;
+     case SPECIAL_TRANSFER_MELOETTA:
+-        if (species == SPECIES_MELOETTA && fateful == TRUE && hatched == FALSE) {
++        if (species == SPECIES_MELOETTA && hatched == FALSE) {
+             return TRUE;
+         }
+         break;
+@@ -249,7 +249,7 @@ BOOL SpecialTransfers(BoxPkm *pkm, u32 kind, PlayerInfo *playerInfo) {
+         }
+         break;
+     case SPECIAL_TRANSFER_SHAYMIN:
+-        if (species == SPECIES_SHAYMIN && fateful == TRUE && hatched == FALSE) {
++        if (species == SPECIES_SHAYMIN && hatched == FALSE) {
+             return TRUE;
+         }
+         break;
+@@ -311,7 +311,7 @@ u32 MetLocation_GetNameFile(u32 location) {
+ 
+ u32 MetLocation_GetNameIndex(u32 location) {
+     if (location < 30001) {
+-        if (location < 154) {
++        if (location < 1024) {
+             return location;
+         }
+         return PLACE_NAME_FALLBACK;
+diff --git a/src/pml/pml_multi_cell_sprite.c b/src/pml/pml_multi_cell_sprite.c
+index 20fb203..8e12845 100644
+--- a/src/pml/pml_multi_cell_sprite.c
++++ b/src/pml/pml_multi_cell_sprite.c
+@@ -15,6 +15,8 @@
+ #include "nnsys/g2d.h"
+ #include "nnsys/g3d.h"
+ #include "pml/pml_multi_cell_sprite.h"
++#include "bb2_b2st.h"
++#include "bb2_ui.h"
+ #include "system/ui/ui_palette_anim.h"
+ 
+ // MultiCellSprite, the multi-cell sprite system: each sprite is a multi-cell animation whose cells are drawn as
+@@ -466,9 +468,35 @@ void MultiCellSpriteSystem_Draw(MultiCellSpriteSystem *system) {
+                                              &system->shadowPltt, node, ortho, &z, flip);
+                 }
+             }
+-            MultiCellSprite_DrawQuad(system, multiCellSprite, cell->quad.x, cell->quad.y, cell->quad.width,
+-                                     cell->quad.height, cell->quad.s, cell->quad.t, &cellSrt, &mcSrt,
+-                                     &system->shadowPltt, node, ortho, &z, flip);
++            {
++                uint32_t rowBytes = 0, b2Height = 0;
++                const uint8_t *b2Pixels = NULL;
++                u32 texAddr = system->texBase + multiCellSprite->index * MULTI_CELL_SPRITE_TEX_SIZE;
++                if (bb2_b2st_step_and_upload(multiCellSprite->mcBank, multiCellSprite->bin, (uint16_t)cellSrt.index,
++                                             multiCellSprite->loadTcb != NULL || multiCellSprite->pause != 0, texAddr,
++                                             &rowBytes, &b2Height, &b2Pixels)) {
++                    u32 r;
++                    GX_BeginLoadTex();
++                    for (r = 0; r < b2Height; r++) {
++                        GX_LoadTex(b2Pixels + r * rowBytes, texAddr + r * 128u, rowBytes);
++                    }
++                    GX_EndLoadTex();
++                    NNS_G2dSetImageLocation(&multiCellSprite->imageProxy, NNS_G2D_VRAM_TYPE_3DMAIN, texAddr);
++                    multiCellSprite->loaded = 1;
++                }
++                if (bb2_b2st_suppress_z(multiCellSprite->mcBank)) {
++                    fx32 savedZ = z;
++                    z = 0;
++                    MultiCellSprite_DrawQuad(system, multiCellSprite, cell->quad.x, cell->quad.y, cell->quad.width,
++                                             cell->quad.height, cell->quad.s, cell->quad.t, &cellSrt, &mcSrt,
++                                             &system->shadowPltt, node, ortho, &z, flip);
++                    z += savedZ;
++                } else {
++                    MultiCellSprite_DrawQuad(system, multiCellSprite, cell->quad.x, cell->quad.y, cell->quad.width,
++                                             cell->quad.height, cell->quad.s, cell->quad.t, &cellSrt, &mcSrt,
++                                             &system->shadowPltt, node, ortho, &z, flip);
++                }
++            }
+             if (cell->quad2.width != 0 && multiCellSprite->reverse == TRUE) {
+                 if (multiCellSprite->flipV) {
+                     MultiCellSprite_DrawQuad(system, multiCellSprite, cell->quad2.x, cell->quad2.y, cell->quad2.width,
+@@ -1543,3 +1571,27 @@ static void MultiCellSprite_MulVecMtx44(const VecFx32 *vec, const MtxFx44 *mtx,
+     *w = (fx32)((x * mtx->m[0][3] + y * mtx->m[1][3] + z * mtx->m[2][3]) >> FX32_SHIFT);
+     *w += mtx->m[3][3];
+ }
++
++MultiCellSprite *MultiCellSpriteSystem_AddPartyPkmBB2(MultiCellSpriteSystem *system, PartyPkm *pkm, u32 dir, fx32 x,
++                                                      fx32 y, fx32 z) {
++    s8 dx = 0;
++    s8 dy = 0;
++    BOOL hasOffset = bb2_multicell_get_party_pkm_offset(pkm, dir, x, z, &dx, &dy);
++    MultiCellSprite *sprite = MultiCellSpriteSystem_AddPartyPkm(system, pkm, dir, x, hasOffset ? 0 : y, z);
++    if (hasOffset && sprite != NULL && sprite->bin != NULL) {
++        fx32 addX = (fx32)dx << 8;
++        fx32 subY = (fx32)((s32)dy + 0x30) << 8;
++        for (u32 i = 0; i < sprite->bin->count; i++) {
++            MultiCellSpriteCell *cell = &sprite->bin->cells[i];
++            if (cell->quad.width != 0) {
++                cell->quad.x += addX;
++                cell->quad.y -= subY;
++            }
++            if (cell->quad2.width != 0) {
++                cell->quad2.x += addX;
++                cell->quad2.y -= subY;
++            }
++        }
++    }
++    return sprite;
++}
+diff --git a/src/pml/pml_pokemon_graphic.c b/src/pml/pml_pokemon_graphic.c
+index 9f2be40..4016294 100644
+--- a/src/pml/pml_pokemon_graphic.c
++++ b/src/pml/pml_pokemon_graphic.c
+@@ -13,6 +13,7 @@
+ #include "pml/pml_pokemon_personal.h"
+ #include "pml/pml_trainer_tool.h"
+ #include "system/ui/ui_app_menu_common.h"
++#include "bb2_pml.h"
+ 
+ // The files of Pokémon and trainer sprites, and loading them as cell actor resources. Named after the file name its
+ // allocations give. Names from swan (https://github.com/ds-pokemon-hacking/swan, GPL-3.0), except PokeGra_*, TrGra_*,
+@@ -272,6 +273,12 @@ static void GetPokemonDataIDBase(u32 arcId, int species, int form, u32 sex, BOOL
+     u32 directionFile = dir == POKEMON_GRAPHIC_DIRECTION_FRONT ? 0 : POKEMON_GRAPHIC_FILE_BACK;
+     u32 charsFile;
+ 
++    if (bb2_get_pokemon_sprite_base((uint16_t)species, (uint16_t)form, (uint32_t)rare, dir, egg != FALSE,
++                                    (uint32_t *)base, (uint32_t *)directionOffset, (uint32_t *)sexOffset,
++                                    (uint32_t *)rareOffset)) {
++        return;
++    }
++
+     if (singleCell) {
+         charsFile = dir == POKEMON_GRAPHIC_DIRECTION_FRONT
+                         ? POKEMON_GRAPHIC_FILE_SINGLE_CELL_CHARS
+diff --git a/src/pml/pml_pokemon_icon.c b/src/pml/pml_pokemon_icon.c
+index 0154353..48549ef 100644
+--- a/src/pml/pml_pokemon_icon.c
++++ b/src/pml/pml_pokemon_icon.c
+@@ -7,6 +7,7 @@
+ #include "pml/pml_pokemon_icon.h"
+ #include "pml/pml_pokemon_party.h"
+ #include "pml/pml_pokemon_personal.h"
++#include "bb2_pml.h"
+ 
+ // The Pokémon icons of ARCID_POKEICON: the file and the palette of a Pokémon's icon, the files of the icons' palette,
+ // cells and animations, and a species packed with its form and sex. The ROM has no string for this file, so its name
+@@ -114,8 +115,13 @@ u32 PokemonIcon_GetFileOfPkm(BoxPkm *pkm) {
+ }
+ 
+ u32 PokemonParty_GetIconIndex(u32 species, u32 form, u32 sex, BOOL egg) {
++    uint32_t extIdx;
+     u32 file = POKEMON_ICON_FILE_ICONS + species * 2;
+ 
++    if (bb2_get_icon_index((uint16_t)species, (uint16_t)form, egg != FALSE, &extIdx)) {
++        return extIdx;
++    }
++
+     if (egg) {
+         file = POKEMON_ICON_FILE_ICONS + ((species == SPECIES_MANAPHY) + POKEMON_ICON_EGG) * 2;
+     } else if (form != 0) {
+@@ -145,6 +151,10 @@ u32 PokemonParty_GetIconIndex(u32 species, u32 form, u32 sex, BOOL egg) {
+ }
+ 
+ u8 PokemonIcon_GetPalette(u32 species, u32 form, u32 sex, BOOL egg) {
++    uint8_t extPal;
++    if (bb2_get_icon_palette((uint16_t)species, (uint16_t)form, egg != FALSE, &extPal)) {
++        return extPal;
++    }
+     if (egg) {
+         species = (species == SPECIES_MANAPHY) + POKEMON_ICON_PALETTE_EGG;
+     } else if (form != 0) {
+@@ -242,6 +252,9 @@ u32 getOBJTileMapping_SubEng(void) {
+ }
+ 
+ u16 PokemonIcon_PackSpecies(u32 species, u32 form, u32 sex) {
++    if (species > 649) {
++        return 0;
++    }
+     if (species == SPECIES_UNOWN || species == SPECIES_ARCEUS) {
+         return species | ((form & 0x3f) << POKEMON_ICON_PACK_FORM_SHIFT);
+     }
+diff --git a/src/pml/pml_pokemon_personal.c b/src/pml/pml_pokemon_personal.c
+index 519dc2d..8ee6d7f 100644
+--- a/src/pml/pml_pokemon_personal.c
++++ b/src/pml/pml_pokemon_personal.c
+@@ -14,7 +14,7 @@
+ // The file of ARCID_PERSONAL that holds the regional Pokédex numbers, and the number of a species that has none
+ #define PERSONAL_FILE_REGIONAL_DEX 709
+ 
+-static u16 PML_PersonalGetDataID(u16 species, u16 form);
++u16 PML_PersonalGetDataID(u16 species, u16 form);
+ 
+ // The archives: this game's, then Black and White's
+ static ArcTool *g_PMLPersonalArcBW2[2];
+@@ -103,11 +103,15 @@ u32 PML_PersonalGetParam(PersonalData *data, u32 param) {
+     case PERSONAL_EGG_GROUP_2:
+         return data->eggGroup2;
+     case PERSONAL_ABILITY_1:
+-        return data->abilities[0];
+     case PERSONAL_ABILITY_2:
+-        return data->abilities[1];
+-    case PERSONAL_ABILITY_HIDDEN:
+-        return data->abilities[2];
++    case PERSONAL_ABILITY_HIDDEN: {
++        const u8 *raw = (const u8 *)data;
++        u32 ability = data->abilities[param - PERSONAL_ABILITY_1];
++        if (raw[57] == 'B' && raw[58] == '2' && raw[59] == 0x01) {
++            ability |= ((u32)raw[53 + (param - PERSONAL_ABILITY_1)] << 8);
++        }
++        return ability;
++    }
+     case PERSONAL_FLEE_RATE:
+         return data->fleeRate;
+     case PERSONAL_FORM_FILE:
+@@ -180,7 +184,7 @@ u16 *PML_PersonalLoadRegionalDexTable(HeapID heapId, u16 *count) {
+ }
+ 
+ // The file of a species' form in the personal and learnset archives: an egg's is 0, and a form's follows the species'
+-static u16 PML_PersonalGetDataID(u16 species, u16 form) {
++u16 PML_PersonalGetDataID(u16 species, u16 form) {
+     PersonalData personal;
+ 
+     if (species == SPECIES_EGG || species == SPECIES_EGG + 1) {
+diff --git a/src/pml/pml_pokemon_recover.c b/src/pml/pml_pokemon_recover.c
+index 007a557..67fc4c8 100644
+--- a/src/pml/pml_pokemon_recover.c
++++ b/src/pml/pml_pokemon_recover.c
+@@ -1,4 +1,5 @@
+ #include "types.h"
++#include "bb2_nuzlocke.h"
+ #include "constants/pokemon.h"
+ #include "pml/pml_move_tool.h"
+ #include "pml/pml_pokemon_party.h"
+@@ -55,6 +56,10 @@ BOOL PokemonParty_AddPP(PartyPkm *pkm, u32 slot, u32 amount) {
+ void PokemonParty_Recover(PartyPkm *pkm) {
+     int i;
+ 
++    if (bb2_nuzlocke_is_pkm_dead(pkm)) {
++        return;
++    }
++
+     PokemonParty_SetParam(pkm, PKM_PARAM_HP, PokemonParty_GetParam(pkm, PKM_PARAM_MAX_HP, NULL));
+     PokemonParty_SetParam(pkm, PKM_PARAM_STATUS, 0);
+     for (i = 0; i < 4; i++) {
+diff --git a/src/pml/pml_pokemon_tool.c b/src/pml/pml_pokemon_tool.c
+index 2beaea4..78f9f38 100644
+--- a/src/pml/pml_pokemon_tool.c
++++ b/src/pml/pml_pokemon_tool.c
+@@ -1,5 +1,6 @@
+ // The ROM names this file poke_tool.c.
+ #include "types.h"
++#include "bb2_nuzlocke.h"
+ #include "constants/abilities.h"
+ #include "constants/arc.h"
+ #include "constants/items.h"
+@@ -19,11 +20,16 @@
+ #include "pml/pml_pokemon_party.h"
+ #include "pml/pml_pokemon_personal.h"
+ #include "pml/pml_species_names.h"
++#include "system/game/game_system.h"
+ #include "system/game/game_version.h"
+ #include "system/player/player_mail.h"
+ #include "system/player/player_my_status.h"
++#include "system/save_data/save_data_save_control.h"
++#include "system/save_data/save_data_trainer_game_info.h"
+ #include "system/ui/ui_string_tool.h"
+ #include "text/system/species_names.h"
++#include "bb2_ext_save.h"
++#include "bb2_pml.h"
+ 
+ // Pokémon: creating them, their forms, moves and stats, their encryption and their fields, and the cache of the
+ // species data read last. The file's name is the ROM's string; the functions' names are swan's
+@@ -63,7 +69,7 @@ enum {
+ 
+ // The most effort values a Pokémon has in all, and in one stat
+ #define PKM_EV_TOTAL_MAX 510
+-#define PKM_EV_MAX 255
++#define PKM_EV_MAX 252
+ 
+ // The sizes of the encrypted data: the four blocks, and the fields that only a Pokémon of the party has
+ #define PKM_BOX_DATA_SIZE sizeof(PkmBuffer)
+@@ -217,7 +223,7 @@ static void PML_PkmSetMoveKeepPP(BoxPkm *pkm, u16 move, u8 slot);
+ static u32 getExpForPkm(BoxPkm *pkm);
+ static u32 getGenderValue(u16 species, u16 form, u8 sex);
+ static BOOL canPkmLearnTM(BoxPkm *pkm, u8 tm);
+-static BOOL isTMValidForPkm(u16 species, u16 form, s32 tm);
++BOOL isTMValidForPkm(u16 species, u16 form, s32 tm);
+ static BOOL PML_UtilCheckMoveTutorNormal(u16 species, u16 form, s32 moveIndex);
+ static BOOL PML_UtilCheckMoveTutorPaid(u16 species, u16 form, int moveIndex, u32 tutor);
+ static s8 isStatAdjustedByPokemonNature(BoxPkm *pkm, u32 flavor);
+@@ -341,7 +347,17 @@ static void PML_CreatePkm(BoxPkm *pkm, u16 species, u16 level, u64 trainerId, u3
+     personal = PML_PersonalLoadBW2(species, 0);
+ 
+     if (pid == PKM_PID_RANDOM) {
++        u32 tidHi = (u32)(trainerId >> 32);
++        u32 tidLo = (u32)trainerId;
+         pid = GFL_RandomLC(0);
++        if (tidHi == 0) {
++            for (int rerolls = 15; rerolls > 0; rerolls--) {
++                if (PML_UtilPIDIsRare(tidLo, (u32)pid)) {
++                    break;
++                }
++                pid = GFL_RandomLC(0);
++            }
++        }
+         GFL_RandomMT();
+     } else if (pid == PKM_PID_FROM_ID) {
+         pid = trainerId;
+@@ -397,10 +413,26 @@ static void PML_CreatePkm(BoxPkm *pkm, u16 species, u16 level, u64 trainerId, u3
+ 
+ void setChangedPkmSpecies(PartyPkm *pkm, u16 species) {
+     u8 wasEncrypted = PokemonParty_DecryptPkm(pkm);
++    uint16_t pendingForm = 0;
+ 
+     setNameChangedPkm(&pkm->base, species);
+     PokemonParty_RecalcStats(pkm);
+     PokemonParty_EncryptPkm(pkm, wasEncrypted);
++
++    if (bb2_evo_match_pending(PokemonParty_GetParam(pkm, PKM_PARAM_PID, NULL), species, &pendingForm)) {
++        PokemonParty_ChangeForme(pkm, pendingForm);
++        return;
++    }
++    if (species > 709) {
++        u32 form = PokemonParty_GetParam(pkm, PKM_PARAM_FORM, NULL);
++        if (form != 0) {
++            PersonalData personal;
++            PML_PersonalFetchBW2(species, 0, &personal);
++            if (form >= PML_PersonalGetParam(&personal, PERSONAL_FORM_COUNT)) {
++                PokemonParty_ChangeForme(pkm, 0);
++            }
++        }
++    }
+ }
+ 
+ // Changes the species, with its ability and sex, and its name unless the Pokémon has a nickname
+@@ -631,17 +663,73 @@ u32 PokemonParty_GetParam(const PartyPkm *pkm, PkmField param, void *buffer) {
+ }
+ 
+ void PokemonParty_SetParam(PartyPkm *pkm, PkmField param, u32 value) {
++    if (param == PKM_PARAM_FORM) {
++        u16 sp = (u16)PML_PkmGetParam(&pkm->base, PKM_PARAM_SPECIES, NULL);
++        if (bb2_is_auto_form_managed(sp, value)) {
++            value = bb2_compute_auto_form(sp, PML_PkmGetParam(&pkm->base, PKM_PARAM_PID, NULL),
++                                          PML_PkmGetParam(&pkm->base, PKM_PARAM_SEX, NULL),
++                                          PML_PkmGetParam(&pkm->base, PKM_PARAM_ITEM, NULL));
++        }
++    } else if (param == PKM_PARAM_ITEM) {
++        bb2_auto_form_set_pending_item(NULL, 0);
++    }
+     if (PokemonParty_PkmDecryptCheck(pkm) == TRUE) {
+         PokemonParty_SetParamCore(pkm, param, value);
+     }
+     PokemonParty_PkmEncrypt(pkm);
++    if (param == PKM_PARAM_SEX || param == PKM_PARAM_SPECIES || param == PKM_PARAM_ITEM) {
++        u16 sp = (u16)PML_PkmGetParam(&pkm->base, PKM_PARAM_SPECIES, NULL);
++        u32 oldForm = PML_PkmGetParam(&pkm->base, PKM_PARAM_FORM, NULL);
++        if (bb2_is_auto_form_managed(sp, oldForm)) {
++            u32 targetForm = bb2_compute_auto_form(sp, PML_PkmGetParam(&pkm->base, PKM_PARAM_PID, NULL),
++                                                   PML_PkmGetParam(&pkm->base, PKM_PARAM_SEX, NULL),
++                                                   PML_PkmGetParam(&pkm->base, PKM_PARAM_ITEM, NULL));
++            PokemonParty_ChangeForme(pkm, targetForm);
++            if (param == PKM_PARAM_ITEM) {
++                u32 newForm = PML_PkmGetParam(&pkm->base, PKM_PARAM_FORM, NULL);
++                if (newForm != oldForm) {
++                    bb2_auto_form_set_pending_item(pkm, newForm);
++                }
++            } else {
++                setAbilityForForm(&pkm->base, sp, sp);
++            }
++        }
++    }
+ }
+ 
+ void PML_PkmSetParam(BoxPkm *pkm, u32 param, u32 value) {
++    if (param == PKM_PARAM_FORM) {
++        u16 sp = (u16)PML_PkmGetParam(pkm, PKM_PARAM_SPECIES, NULL);
++        if (bb2_is_auto_form_managed(sp, value)) {
++            value = bb2_compute_auto_form(sp, PML_PkmGetParam(pkm, PKM_PARAM_PID, NULL),
++                                          PML_PkmGetParam(pkm, PKM_PARAM_SEX, NULL),
++                                          PML_PkmGetParam(pkm, PKM_PARAM_ITEM, NULL));
++        }
++    } else if (param == PKM_PARAM_ITEM) {
++        bb2_auto_form_set_pending_item(NULL, 0);
++    }
+     if (PML_PkmDecryptCheck(pkm) == TRUE) {
+         PML_PkmSetParamCore(pkm, param, value);
+     }
+     PML_PkmEncryptForce(pkm);
++    if (param == PKM_PARAM_SEX || param == PKM_PARAM_SPECIES || param == PKM_PARAM_ITEM) {
++        u16 sp = (u16)PML_PkmGetParam(pkm, PKM_PARAM_SPECIES, NULL);
++        u32 oldForm = PML_PkmGetParam(pkm, PKM_PARAM_FORM, NULL);
++        if (bb2_is_auto_form_managed(sp, oldForm)) {
++            u32 targetForm = bb2_compute_auto_form(sp, PML_PkmGetParam(pkm, PKM_PARAM_PID, NULL),
++                                                   PML_PkmGetParam(pkm, PKM_PARAM_SEX, NULL),
++                                                   PML_PkmGetParam(pkm, PKM_PARAM_ITEM, NULL));
++            PML_PkmChangeForme(pkm, targetForm);
++            if (param == PKM_PARAM_ITEM) {
++                u32 newForm = PML_PkmGetParam(pkm, PKM_PARAM_FORM, NULL);
++                if (newForm != oldForm) {
++                    bb2_auto_form_set_pending_item(pkm, newForm);
++                }
++            } else {
++                setAbilityForForm(pkm, sp, sp);
++            }
++        }
++    }
+ }
+ 
+ void setPkmBattleData(PartyPkm *pkm, u32 param, u32 value) {
+@@ -676,10 +764,7 @@ BOOL PML_UtilPIDIsRare(u32 id, u32 pid) {
+ }
+ 
+ BOOL isKyuremTransformed(u16 species, u8 form) {
+-    if (species == SPECIES_KYUREM && form != 0) {
+-        return TRUE;
+-    }
+-    return FALSE;
++    return bb2_is_kyurem_transformed(species, form) ? TRUE : FALSE;
+ }
+ 
+ // Whether the species and form are Tornadus, Thundurus or Landorus in its Therian form
+@@ -1025,15 +1110,15 @@ BOOL PML_UtilCheckForeignOT(BoxPkm *pkm, PlayerInfo *playerInfo) {
+ // The level a Pokémon of the species has with the experience
+ u32 CalculationLevelByExp(u16 species, u16 form, u32 exp) {
+     u16 growthRate = PML_PersonalGetParam(PML_PersonalLoadBW2(species, form), PERSONAL_GROWTH_RATE);
+-    u16 level;
++    u32 level;
+ 
+     PML_GrowTableRead(growthRate, g_PMLGrowTableCache);
+-    for (level = 1; level < MAX_LEVEL + 1; level++) {
+-        if (g_PMLGrowTableCache[level] > exp) {
+-            break;
++    for (level = 1; level <= 255; level++) {
++        if (bb2_grow_table_get_lv_exp(g_PMLGrowTableCache, level) > exp) {
++            return level - 1;
+         }
+     }
+-    return level - 1;
++    return 255;
+ }
+ 
+ u32 getExpForPkm_Wrapper(PartyPkm *pkm) {
+@@ -1130,7 +1215,7 @@ u32 makeSpecialPID(u32 id, u16 species, u16 form, u8 sex, u8 ability, BOOL rare)
+     return pid;
+ }
+ 
+-u32 PML_GenPID(u32 id, u16 species, u16 form, u32 sex, u32 ability, u32 rare) {
++static u32 PML_GenPID_Once(u32 id, u16 species, u16 form, u32 sex, u32 ability, u32 rare) {
+     u32 pid;
+ 
+     if (sex == GENDER_UNKNOWN) {
+@@ -1167,6 +1252,19 @@ u32 PML_GenPID(u32 id, u16 species, u16 form, u32 sex, u32 ability, u32 rare) {
+     return pid;
+ }
+ 
++u32 PML_GenPID(u32 id, u16 species, u16 form, u32 sex, u32 ability, u32 rare) {
++    u32 pid = PML_GenPID_Once(id, species, form, sex, ability, rare);
++    if (rare == PID_RARE_RANDOM) {
++        for (int rerolls = 15; rerolls > 0; rerolls--) {
++            if (PML_UtilPIDIsRare(id, pid)) {
++                break;
++            }
++            pid = PML_GenPID_Once(id, species, form, sex, ability, rare);
++        }
++    }
++    return pid;
++}
++
+ u8 getHiddenPowerType(PartyPkm *pkm) {
+     u32 value = 0;
+ 
+@@ -1230,11 +1328,45 @@ static BOOL canPkmLearnTM(BoxPkm *pkm, u8 tm) {
+     return isTMValidForPkm(species, form, tm);
+ }
+ 
+-static BOOL isTMValidForPkm(u16 species, u16 form, s32 tm) {
++BOOL isTMValidForPkm(u16 species, u16 form, s32 tm) {
++    static u32 sTmlFileId = 0;
++    static u32 sTmlStride = 0;
++    static u32 sTmlEntries = 0;
++
+     if (species == SPECIES_EGG) {
+         return FALSE;
+     }
+-    return (PML_PersonalGetParamSingle(species, form, PERSONAL_MACHINES_1 + tm / 32) & (1 << (tm % 32))) != 0;
++    if ((u32)tm <= 100u) {
++        return (PML_PersonalGetParamSingle(species, form, PERSONAL_MACHINES_1 + ((u32)tm >> 5)) &
++                (1u << ((u32)tm & 31u))) != 0;
++    }
++    if (sTmlStride == 0) {
++        u32 hdr[2] = { 0, 0 };
++        u32 nFiles = GFL_ArcSystemGetDataMax(ARCID_ITEMGRA);
++        u32 cand = (nFiles >= 2u) ? (nFiles - 2u) : 0x697u;
++        GFL_ArcSystemReadRange(hdr, ARCID_ITEMGRA, cand, 0, 8);
++        if (hdr[0] != 0x314c4d54u) { /* "TML1" */
++            cand = 0x5ffu;
++            GFL_ArcSystemReadRange(hdr, ARCID_ITEMGRA, cand, 0, 8);
++            if (hdr[0] != 0x314c4d54u) {
++                return FALSE;
++            }
++        }
++        sTmlFileId = cand;
++        sTmlEntries = hdr[1] & 0xffffu;
++        sTmlStride = hdr[1] >> 16;
++    }
++    {
++        u16 dataId = PML_PersonalGetDataID(species, form);
++        u8 byteVal = 0;
++        u32 offset;
++        if (dataId >= sTmlEntries || (u32)tm > 254u) {
++            return FALSE;
++        }
++        offset = 8u + ((u32)tm - 101u) * sTmlStride + ((u32)dataId >> 3);
++        GFL_ArcSystemReadRange(&byteVal, ARCID_ITEMGRA, sTmlFileId, offset, 1);
++        return ((byteVal >> (dataId & 7u)) & 1u) != 0 ? TRUE : FALSE;
++    }
+ }
+ 
+ // Whether the Pokémon can learn the move at moveIndex of the list of the tutors that teach for free
+@@ -1414,7 +1546,11 @@ static void PokemonParty_RecalcStatsCore(PartyPkm *pkm) {
+         }
+     }
+     if (hp != 0) {
+-        PokemonParty_SetParam(pkm, PKM_PARAM_HP, hp);
++        if (bb2_nuzlocke_is_pkm_dead(pkm)) {
++            PokemonParty_SetParam(pkm, PKM_PARAM_HP, 0);
++        } else {
++            PokemonParty_SetParam(pkm, PKM_PARAM_HP, hp);
++        }
+     }
+ }
+ 
+@@ -1550,7 +1686,7 @@ static u32 PML_PkmGetParamCore(BoxPkm *pkm, PkmField field, void *buffer) {
+         break;
+     case PKM_PARAM_ITEM:
+         result = blockA->item;
+-        if (result > ITEM_LAST) {
++        if (result > BB2_ITEM_LAST) {
+             result = ITEM_NONE;
+         }
+         break;
+@@ -1563,9 +1699,14 @@ static u32 PML_PkmGetParamCore(BoxPkm *pkm, PkmField field, void *buffer) {
+     case PKM_PARAM_HAPPINESS:
+         result = blockA->friendship;
+         break;
+-    case PKM_PARAM_ABILITY:
++    case PKM_PARAM_ABILITY: {
++        const u8 *rawB = (const u8 *)blockB;
+         result = blockA->ability;
++        if (rawB[28] == 'B' && rawB[29] == '2' && rawB[30] == 'A' && rawB[31] == 0x01) {
++            result |= ((u32)rawB[27] << 8);
++        }
+         break;
++    }
+     case PKM_PARAM_MARKINGS:
+         result = blockA->markings;
+         break;
+@@ -1943,7 +2084,7 @@ static void PML_PkmSetParamCore(BoxPkm *pkm, PkmField field, u32 value) {
+         blockA->species = value;
+         break;
+     case PKM_PARAM_ITEM:
+-        if (value <= ITEM_LAST) {
++        if (value <= BB2_ITEM_LAST) {
+             blockA->item = value;
+         }
+         break;
+@@ -1956,9 +2097,24 @@ static void PML_PkmSetParamCore(BoxPkm *pkm, PkmField field, u32 value) {
+     case PKM_PARAM_HAPPINESS:
+         blockA->friendship = value;
+         break;
+-    case PKM_PARAM_ABILITY:
+-        blockA->ability = value;
++    case PKM_PARAM_ABILITY: {
++        u8 *rawB = (u8 *)blockB;
++        blockA->ability = (u8)value;
++        if (value > 0xffu) {
++            rawB[27] = (u8)(value >> 8);
++            rawB[28] = 'B';
++            rawB[29] = '2';
++            rawB[30] = 'A';
++            rawB[31] = 0x01;
++        } else if (rawB[28] == 'B' && rawB[29] == '2' && rawB[30] == 'A' && rawB[31] == 0x01) {
++            rawB[27] = 0;
++            rawB[28] = 0;
++            rawB[29] = 0;
++            rawB[30] = 0;
++            rawB[31] = 0;
++        }
+         break;
++    }
+     case PKM_PARAM_MARKINGS:
+         blockA->markings = value;
+         break;
+@@ -2360,6 +2516,25 @@ static void PML_PkmAddParam(BoxPkm *pkm, int param, int value) {
+     switch (param) {
+     case PKM_PARAM_EXP: {
+         u32 maxExp = PML_UtilGetPkmLvExp(blockA->species, blockB->form, MAX_LEVEL);
++        u32 capLv = 0;
++        if (g_GameSystem != NULL && GSYS_GetGameData(g_GameSystem) != NULL) {
++            TrainerCardSave *card = getTrainerCardDataBlkAddress(GSYS_GetGameData(g_GameSystem));
++            capLv = bb2_get_level_cap(card != NULL ? card->badges : 0u);
++        } else {
++            u16 over = bb2_get_level_cap_override();
++            if (over >= 1u && over <= 99u) {
++                capLv = over;
++            }
++        }
++        if (capLv != 0) {
++            u32 capExp = (capLv < MAX_LEVEL)
++                ? (PML_UtilGetPkmLvExp(blockA->species, blockB->form, (u16)(capLv + 1u)) - 1u)
++                : maxExp;
++            u32 effMax = (blockA->exp >= capExp) ? blockA->exp : capExp;
++            if (maxExp > effMax) {
++                maxExp = effMax;
++            }
++        }
+ 
+         if (blockA->exp + value > maxExp) {
+             blockA->exp = maxExp;
+@@ -2499,46 +2674,11 @@ static void PML_GrowTableRead(u32 growthRate, u32 *dest) {
+ 
+ static u32 PML_GrowTableGetLvExp(u32 growthRate, u32 level) {
+     PML_GrowTableRead(growthRate, g_PMLGrowTableCache);
+-    return g_PMLGrowTableCache[level];
++    return bb2_grow_table_get_lv_exp(g_PMLGrowTableCache, level);
+ }
+ 
+ static u16 PML_ItemGetArceusPlateType(u16 item) {
+-    switch (item) {
+-    case ITEM_FLAME_PLATE:
+-        return TYPE_FIRE;
+-    case ITEM_SPLASH_PLATE:
+-        return TYPE_WATER;
+-    case ITEM_ZAP_PLATE:
+-        return TYPE_ELECTRIC;
+-    case ITEM_MEADOW_PLATE:
+-        return TYPE_GRASS;
+-    case ITEM_ICICLE_PLATE:
+-        return TYPE_ICE;
+-    case ITEM_FIST_PLATE:
+-        return TYPE_FIGHTING;
+-    case ITEM_TOXIC_PLATE:
+-        return TYPE_POISON;
+-    case ITEM_EARTH_PLATE:
+-        return TYPE_GROUND;
+-    case ITEM_SKY_PLATE:
+-        return TYPE_FLYING;
+-    case ITEM_MIND_PLATE:
+-        return TYPE_PSYCHIC;
+-    case ITEM_INSECT_PLATE:
+-        return TYPE_BUG;
+-    case ITEM_STONE_PLATE:
+-        return TYPE_ROCK;
+-    case ITEM_SPOOKY_PLATE:
+-        return TYPE_GHOST;
+-    case ITEM_DRACO_PLATE:
+-        return TYPE_DRAGON;
+-    case ITEM_DREAD_PLATE:
+-        return TYPE_DARK;
+-    case ITEM_IRON_PLATE:
+-        return TYPE_STEEL;
+-    default:
+-        return TYPE_NORMAL;
+-    }
++    return (u16)bb2_item_get_arceus_plate_type(item);
+ }
+ 
+ void *PML_PkmGetParamBlockCore(BoxPkm *pkm, u32 pid, u32 block) {
+diff --git a/src/pml/pml_trainer_tool.c b/src/pml/pml_trainer_tool.c
+index 0fc29da..e35083c 100644
+--- a/src/pml/pml_trainer_tool.c
++++ b/src/pml/pml_trainer_tool.c
+@@ -23,6 +23,12 @@
+ #include "system/easy_chat/easy_chat_data.h"
+ #include "system/game/game_data.h"
+ #include "system/save_data/save_data_save_control.h"
++#include "bb2_pml.h"
++
++static inline u16 bb2_decode_trainer_class(const TrainerData *data) {
++    const u8 *raw = (const u8 *)data;
++    return (u16)data->trainerClass | (u16)(((raw[0x10] >> 1) & 3u) << 8);
++}
+ 
+ // The trainers' records, parties and messages, and the trainer classes' tables. Names from swan
+ // (https://github.com/ds-pokemon-hacking/swan, GPL-3.0), except the structs, the constants and the fields
+@@ -398,7 +404,7 @@ u32 TrainerData_GetParam(int trainerId, TrainerDataParam param) {
+         value = data.partyKind;
+         break;
+     case TRAINER_PARAM_CLASS:
+-        value = data.trainerClass;
++        value = bb2_decode_trainer_class(&data);
+         break;
+     case TRAINER_PARAM_BATTLE_STYLE:
+         value = data.battleStyle;
+@@ -527,30 +533,24 @@ static void TrainerData_ReadParty(int trainerId, void *party) {
+ }
+ 
+ u8 TrainerClass_GetSex(u32 trainerClass) {
+-    return TRAINER_CLASS_RESOURCES[trainerClass].sex;
++    return bb2_trainer_class_get_sex((u16)trainerClass);
+ }
+ 
+-u8 GetTrainerSpriteBaseDataID(u32 trainerClass, u32 flags) {
+-    u32 i;
+-
++u16 GetTrainerSpriteBaseDataID(u32 trainerClass, u32 flags) {
+     if (flags & TRAINER_SPRITE_BACK) {
+-        for (i = 0; i < NELEMS(TRAINER_CLASS_BACK_SPRITES); i++) {
+-            if (trainerClass == TRAINER_CLASS_BACK_SPRITES[i].trainerClass) {
+-                return TRAINER_CLASS_BACK_SPRITES[i].sprite;
+-            }
++        u16 backSprite = 0;
++        if (bb2_trainer_class_get_back_sprite((u16)trainerClass, &backSprite)) {
++            return backSprite;
+         }
+         // Any other class has the player's back: a female class Nate's and a male class Rosa's
+         return TrainerClass_GetSex(trainerClass) == 1 ? TRAINER_BACK_SPRITE_PKMN_TRAINER_NATE
+                                                       : TRAINER_BACK_SPRITE_PKMN_TRAINER_ROSA;
+     }
+-    if (trainerClass < TRAINER_CLASS_COUNT) {
+-        return TRAINER_CLASS_RESOURCES[trainerClass].sprite;
+-    }
+-    return 0;
++    return bb2_trainer_class_get_front_sprite((u16)trainerClass);
+ }
+ 
+ u16 GetTrainerClassEyeBGMID(u32 trainerClass) {
+-    return TRAINER_CLASS_RESOURCES[trainerClass].eyeBGM;
++    return bb2_trainer_class_get_eye_bgm((u16)trainerClass);
+ }
+ 
+ u8 GetTrainerClassSpecialId(u32 trainerClass) {
+@@ -598,7 +598,7 @@ void TrainerUtil_LoadTrainer(GameData *gameData, int trainerId, BattleSetupTrain
+ 
+     TrainerData_ReadTrainerData(trainerId, data);
+     trainer->trainerId = trainerId;
+-    trainer->trainerClass = data->trainerClass;
++    trainer->trainerClass = bb2_decode_trainer_class(data);
+     trainer->aiFlags = data->aiFlags;
+     if (trainer->trainerClass == TRAINER_CLASS_PKMN_TRAINER_RIVAL) {
+         GFL_StringBufLoadString(trainer->name,
+@@ -633,12 +633,33 @@ void TrainerUtil_LoadParty(int trainerId, PokemonParty *party, HeapID heapId) {
+     data = GFL_HeapAllocate(HEAPID_TAIL(heapId), sizeof(TrainerData), FALSE, "tr_tool.c", 573);
+     pokes = GFL_HeapAllocate(HEAPID_TAIL(heapId), sizeof(TrainerPokemonItemMoves) * 6, FALSE, "tr_tool.c", 574);
+     pkm = GFL_HeapAllocate(HEAPID_TAIL(heapId), PokemonParty_GetPkmRawSize(), FALSE, "tr_tool.c", 575);
++    /* Only party construction uses the Challenge source. TR3D overrides
++     * and the battle's trainer identity remain keyed by the map trainer. */
++    u8 slots[6 * 16];
++    int mapTrainerId = trainerId;
++    BOOL hasSlots = FALSE;
++    u32 nTrFiles = GFL_ArcSystemGetDataMax(ARCID_TRPOKE);
++    if (nTrFiles > 1272u) {
++        u32 hdr[4] = { 0 };
++        GFL_ArcSystemReadRange(hdr, ARCID_TRPOKE, nTrFiles - 1u, 0, sizeof(hdr));
++        if (hdr[0] == 0x44335254u && (u32)trainerId < (hdr[1] >> 16)) {
++            extern u32 bb2_battle_get_difficulty_mode(void);
++            u32 diff = bb2_battle_get_difficulty_mode();
++            if (diff > 2u) diff = 1u;
++            u32 off = 16u + ((u32)trainerId * 3u + diff) * sizeof(slots);
++            GFL_ArcSystemReadRange(slots, ARCID_TRPOKE, nTrFiles - 1u, off, sizeof(slots));
++            hasSlots = TRUE;
++            u32 source = slots[14] | ((u32)slots[15] << 8);
++            if (diff == 2u && source >= 871u && source <= 930u) trainerId = source;
++        }
++    }
+     TrainerData_ReadTrainerData(trainerId, data);
+     TrainerData_ReadParty(trainerId, pokes);
++    u16 trainerClass = bb2_decode_trainer_class(data);
+     // BUG: TrainerUtil_CalculationBasePID only changes the PID base for a Pokémon that asks for a sex or an ability,
+     // and the base is never reset, so a later Pokémon that asks for neither keeps the one before it. Grimsley's Liepard
+     // asks to be female, and his Scrafty, Krookodile and Bisharp, which ask only for an ability, come out female too.
+-    pidBase = TrainerClass_GetSex(data->trainerClass) == 1 ? PID_BASE_FEMALE_TRAINER : PID_BASE_MALE_TRAINER;
++    pidBase = TrainerClass_GetSex(trainerClass) == 1 ? PID_BASE_FEMALE_TRAINER : PID_BASE_MALE_TRAINER;
+ #ifdef BUGFIX
+     trainerPidBase = pidBase;
+ #endif
+@@ -655,7 +676,7 @@ void TrainerUtil_LoadParty(int trainerId, PokemonParty *party, HeapID heapId) {
+                                            heapId);
+             rnd = pokemon[i].difficulty + pokemon[i].level + pokemon[i].species + trainerId;
+             MATH_InitRand32(&rand, rnd);
+-            for (j = 0; j < data->trainerClass; j++) {
++            for (j = 0; j < trainerClass; j++) {
+                 rnd = MATH_Rand32(&rand, 0x10000);
+             }
+             rnd = (rnd << 8) + pidBase;
+@@ -678,7 +699,7 @@ void TrainerUtil_LoadParty(int trainerId, PokemonParty *party, HeapID heapId) {
+                                            &pidBase, heapId);
+             rnd = pokemon[i].base.difficulty + pokemon[i].base.level + pokemon[i].base.species + trainerId;
+             MATH_InitRand32(&rand, rnd);
+-            for (j = 0; j < data->trainerClass; j++) {
++            for (j = 0; j < trainerClass; j++) {
+                 rnd = MATH_Rand32(&rand, 0x10000);
+             }
+             rnd = (rnd << 8) + pidBase;
+@@ -704,7 +725,7 @@ void TrainerUtil_LoadParty(int trainerId, PokemonParty *party, HeapID heapId) {
+                                            &pidBase, heapId);
+             rnd = pokemon[i].base.difficulty + pokemon[i].base.level + pokemon[i].base.species + trainerId;
+             MATH_InitRand32(&rand, rnd);
+-            for (j = 0; j < data->trainerClass; j++) {
++            for (j = 0; j < trainerClass; j++) {
+                 rnd = MATH_Rand32(&rand, 0x10000);
+             }
+             rnd = (rnd << 8) + pidBase;
+@@ -728,7 +749,7 @@ void TrainerUtil_LoadParty(int trainerId, PokemonParty *party, HeapID heapId) {
+                                            &pidBase, heapId);
+             rnd = pokemon[i].base.difficulty + pokemon[i].base.level + pokemon[i].base.species + trainerId;
+             MATH_InitRand32(&rand, rnd);
+-            for (j = 0; j < data->trainerClass; j++) {
++            for (j = 0; j < trainerClass; j++) {
+                 rnd = MATH_Rand32(&rand, 0x10000);
+             }
+             rnd = (rnd << 8) + pidBase;
+@@ -745,6 +766,96 @@ void TrainerUtil_LoadParty(int trainerId, PokemonParty *party, HeapID heapId) {
+         break;
+     }
+     }
++    {
++        u8 bossSlots = 0;
++        int bossIdx = bb2_boss_trainer_find((u16)trainerId, &bossSlots);
++        if (bossIdx >= 0) {
++            u8 ovr[6 * 16];
++            int count = PokemonParty_GetPkmCount(party);
++            if (bossSlots < count) {
++                count = bossSlots;
++            }
++            if (count > 6) {
++                count = 6;
++            }
++            MI_CpuFill8(ovr, 0, sizeof(ovr));
++            GFL_ArcSystemRead(ovr, ARCID_TRPOKE, 1272 + bossIdx);
++            for (i = 0; i < count; i++) {
++                const u8 *e = &ovr[i * 16];
++                u8 flags = e[0];
++                if (flags == 0) {
++                    continue;
++                }
++                PartyPkm *mon = PokemonParty_GetPkm(party, i);
++                if (flags & 1u) {
++                    PokemonParty_SetNature(mon, e[1]);
++                }
++                if (flags & 2u) {
++                    if (e[2] != 0xffu) PokemonParty_SetParam(mon, PKM_PARAM_IV_HP, e[2]);
++                    if (e[3] != 0xffu) PokemonParty_SetParam(mon, PKM_PARAM_IV_ATTACK, e[3]);
++                    if (e[4] != 0xffu) PokemonParty_SetParam(mon, PKM_PARAM_IV_DEFENSE, e[4]);
++                    if (e[5] != 0xffu) PokemonParty_SetParam(mon, PKM_PARAM_IV_SPEED, e[5]);
++                    if (e[6] != 0xffu) PokemonParty_SetParam(mon, PKM_PARAM_IV_SP_ATTACK, e[6]);
++                    if (e[7] != 0xffu) PokemonParty_SetParam(mon, PKM_PARAM_IV_SP_DEFENSE, e[7]);
++                }
++                if (flags & 4u) {
++                    PokemonParty_SetParam(mon, PKM_PARAM_EV_HP, e[8]);
++                    PokemonParty_SetParam(mon, PKM_PARAM_EV_ATTACK, e[9]);
++                    PokemonParty_SetParam(mon, PKM_PARAM_EV_DEFENSE, e[10]);
++                    PokemonParty_SetParam(mon, PKM_PARAM_EV_SPEED, e[11]);
++                    PokemonParty_SetParam(mon, PKM_PARAM_EV_SP_ATTACK, e[12]);
++                    PokemonParty_SetParam(mon, PKM_PARAM_EV_SP_DEFENSE, e[13]);
++                }
++                if (flags & 8u) {
++                    u32 pid = PokemonParty_GetParam(mon, PKM_PARAM_PID, NULL);
++                    u32 tid = ((pid >> 16) ^ (pid & 0xffffu)) & 0xffffu;
++                    PokemonParty_SetParam(mon, PKM_PARAM_ID, tid);
++                }
++                PokemonParty_RecalcStats(mon);
++            }
++        }
++        if (hasSlots) {
++            int count = PokemonParty_GetPkmCount(party);
++            if (count > 6) count = 6;
++            for (i = 0; i < count; i++) {
++                const u8 *e = &slots[i * 16];
++                u8 flags = e[0];
++                if ((flags & 0x0fu) == 0u) {
++                    continue;
++                }
++                PartyPkm *mon = PokemonParty_GetPkm(party, i);
++                if (flags & 1u) {
++                    PokemonParty_SetNature(mon, e[1]);
++                }
++                if (flags & 2u) {
++                    if (e[2] != 0xffu) PokemonParty_SetParam(mon, PKM_PARAM_IV_HP, e[2]);
++                    if (e[3] != 0xffu) PokemonParty_SetParam(mon, PKM_PARAM_IV_ATTACK, e[3]);
++                    if (e[4] != 0xffu) PokemonParty_SetParam(mon, PKM_PARAM_IV_DEFENSE, e[4]);
++                    if (e[5] != 0xffu) PokemonParty_SetParam(mon, PKM_PARAM_IV_SPEED, e[5]);
++                    if (e[6] != 0xffu) PokemonParty_SetParam(mon, PKM_PARAM_IV_SP_ATTACK, e[6]);
++                    if (e[7] != 0xffu) PokemonParty_SetParam(mon, PKM_PARAM_IV_SP_DEFENSE, e[7]);
++                }
++                if (flags & 4u) {
++                    PokemonParty_SetParam(mon, PKM_PARAM_EV_HP, e[8]);
++                    PokemonParty_SetParam(mon, PKM_PARAM_EV_ATTACK, e[9]);
++                    PokemonParty_SetParam(mon, PKM_PARAM_EV_DEFENSE, e[10]);
++                    PokemonParty_SetParam(mon, PKM_PARAM_EV_SPEED, e[11]);
++                    PokemonParty_SetParam(mon, PKM_PARAM_EV_SP_ATTACK, e[12]);
++                    PokemonParty_SetParam(mon, PKM_PARAM_EV_SP_DEFENSE, e[13]);
++                }
++                if (flags & 8u) {
++                    u32 pid = PokemonParty_GetParam(mon, PKM_PARAM_PID, NULL);
++                    u32 tid = ((pid >> 16) ^ (pid & 0xffffu)) & 0xffffu;
++                    PokemonParty_SetParam(mon, PKM_PARAM_ID, tid);
++                }
++                PokemonParty_RecalcStats(mon);
++            }
++            {
++                extern void bb2_battle_apply_tr3d_scaling(uint32_t trainer_id, void *party_ptr, bool has_tr3d);
++                bb2_battle_apply_tr3d_scaling((u32)mapTrainerId, party, true);
++            }
++        }
++    }
+     GFL_HeapFree(data);
+     GFL_HeapFree(pokes);
+     GFL_HeapFree(pkm);

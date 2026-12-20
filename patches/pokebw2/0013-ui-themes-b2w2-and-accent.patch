@@ -1,0 +1,1497 @@
+diff --git a/include/gfl/archive/archive_arc_util.h b/include/gfl/archive/archive_arc_util.h
+index 1b4375b..135d535 100644
+--- a/include/gfl/archive/archive_arc_util.h
++++ b/include/gfl/archive/archive_arc_util.h
+@@ -49,6 +49,12 @@ void GFL_G2DIOLoadArcNCLRDefault(ArcTool *arc, u32 fileId, u32 type, u32 offset,
+ // The same from srcOffset into the file
+ void GFL_G2DIOLoadNCLR(u32 arcId, u32 fileId, u32 type, u32 srcOffset, u32 offset, u32 size, HeapID heapId);
+ void GFL_G2DIOLoadArcNCLR(ArcTool *arc, u32 fileId, u32 type, u32 srcOffset, u32 offset, u32 size, HeapID heapId);
++#if defined(SDK_PORT_3DS)
++void GFL_BGSystemLoadNCLRAccent(u32 arcId, u32 fileId, u32 type, u32 offset, u32 size, HeapID heapId, int baseMode,
++                                int targetTheme);
++void GFL_G2DIOLoadArcNCLRAccent(ArcTool *arc, u32 fileId, u32 type, u32 srcOffset, u32 offset, u32 size, HeapID heapId,
++                                int baseMode, int targetTheme);
++#endif
+ // Read a graphics file, and return the file for GFL_HeapFree, or NULL if it is not of its kind
+ void *GFL_G2DIOReadBGNCGR(u32 arcId, u32 fileId, BOOL compressed, NNSG2dCharacterData **character, HeapID heapId);
+ void *GFL_G2DIOReadBGNCGRArc(ArcTool *arc, u32 fileId, BOOL compressed, NNSG2dCharacterData **character, HeapID heapId);
+diff --git a/include/gfl/graphics/graphics_cell_actor.h b/include/gfl/graphics/graphics_cell_actor.h
+index 4309e3c..009825b 100644
+--- a/include/gfl/graphics/graphics_cell_actor.h
++++ b/include/gfl/graphics/graphics_cell_actor.h
+@@ -266,6 +266,12 @@ u32 CellActorSystem_LoadPltt(ArcTool *arc, u32 fileId, u32 vramType, u16 offset,
+ // CellActorSystem_LoadPltt loading count palettes from start, all when 0
+ u32 CellActorSystem_LoadPlttRange(ArcTool *arc, u32 fileId, u32 vramType, u16 offset, u16 start, u16 count,
+                                   HeapID heapId);
++#if defined(SDK_PORT_3DS)
++u32 CellActorSystem_LoadPlttAccent(ArcTool *arc, u32 fileId, u32 vramType, u16 offset, HeapID heapId, int baseMode,
++                                   int targetTheme);
++u32 CellActorSystem_LoadPlttRangeAccent(ArcTool *arc, u32 fileId, u32 vramType, u16 offset, u16 start, u16 count,
++                                        HeapID heapId, int baseMode, int targetTheme);
++#endif
+ u32 CellActorSystem_LoadPlttEx(ArcTool *arc, u32 fileId, u32 vramType, u16 offset, HeapID heapId);
+ void CellActorSystem_FreePltt(u32 palette);
+ // Replace the data of a loaded palette, count palettes of it or all when 0
+diff --git a/src/app/bag/bag_item_menu_display.c b/src/app/bag/bag_item_menu_display.c
+index 00af2c3..df8922d 100644
+--- a/src/app/bag/bag_item_menu_display.c
++++ b/src/app/bag/bag_item_menu_display.c
+@@ -303,6 +303,10 @@ void ItemMenuDisplay_ShowBGs(void) {
+     GFL_BGSystemSetBGEnabled(6, TRUE);
+ }
+ 
++#if defined(SDK_PORT_3DS)
++#include "nitro_port_options.h"
++#endif
++
+ // Loads the bag's picture for the player's gender
+ static void ItemMenuDisplay_LoadBagPicture(ItemMenuWork *work, ArcTool *arc) {
+     u32 gender;
+@@ -320,7 +324,15 @@ static void ItemMenuDisplay_LoadBagPicture(ItemMenuWork *work, ArcTool *arc) {
+         chars = 0;
+         screen = 2;
+     }
++#if defined(SDK_PORT_3DS)
++    {
++        int target = NitroPort_AccentThemeResolved((int)gender);
++        int baseMode = (gender == GENDER_FEMALE) ? NITRO_ACCENT_BASE_PINK : NITRO_ACCENT_BASE_BLUE;
++        GFL_G2DIOLoadArcNCLRAccent(arc, palette, PALTYPE_MAIN_BG, 0, 0, 0x20, work->heapId, baseMode, target);
++    }
++#else
+     GFL_G2DIOLoadArcNCLRDefault(arc, palette, PALTYPE_MAIN_BG, 0, 0x20, work->heapId);
++#endif
+     work->bg0Chars = GFL_BGSystemLoadArcNCGRDynamic(arc, chars, 0, 0, FALSE, work->heapId);
+     GFL_G2DIOLoadNSCRSync(arc, screen, 0, 0, CHAR_POSITION(work->bg0Chars), 0, FALSE, work->heapId);
+ }
+@@ -345,7 +357,16 @@ static void ItemMenuDisplay_LoadPocketTabResource(ItemMenuWork *work, ArcTool *a
+         cells = 10;
+         anims = 9;
+     }
++#if defined(SDK_PORT_3DS)
++    {
++        int target = NitroPort_AccentThemeResolved((int)gender);
++        int baseMode = (gender == GENDER_FEMALE) ? NITRO_ACCENT_BASE_PINK : NITRO_ACCENT_BASE_BLUE;
++        work->pocketTabPlt = CellActorSystem_LoadPlttRangeAccent(arc, palette, CELL_ACTOR_VRAM_MAIN, 0xc0, 0, 5,
++                                                                 work->heapId, baseMode, target);
++    }
++#else
+     work->pocketTabPlt = CellActorSystem_LoadPlttRange(arc, palette, CELL_ACTOR_VRAM_MAIN, 0xc0, 0, 5, work->heapId);
++#endif
+     work->pocketTabCharacter = CellActorSystem_LoadChars(arc, chars, FALSE, CELL_ACTOR_VRAM_MAIN, work->heapId);
+     work->pocketTabCel = CellActorSystem_LoadCellAnims(arc, cells, anims, work->heapId);
+ }
+@@ -387,9 +408,19 @@ void ItemMenuDisplay_Init(ItemMenuWork *work) {
+ 
+     arc = GFL_ArcSystemCreateFileHandle(ARCID_ITEMMENU, work->heapId);
+     GFL_G2DIOLoadArcNCLRDefault(arc, 8, PALTYPE_SUB_BG, 0, 0, work->heapId);
++#if defined(SDK_PORT_3DS)
++    {
++        int target = NitroPort_AccentThemeResolved((int)getTrainerGender(work->playerInfo));
++        if (target != NITRO_ACCENT_PINK) {
++            GFL_G2DIOLoadArcNCLRAccent(arc, 8, PALTYPE_SUB_BG, 0x20, 0, 0x20, work->heapId, NITRO_ACCENT_BASE_BLUE,
++                                       target);
++        }
++    }
++#else
+     if (getTrainerGender(work->playerInfo) == GENDER_MALE) {
+         GFL_G2DIOLoadArcNCLR(arc, 8, PALTYPE_SUB_BG, 0x20, 0, 0x20, work->heapId);
+     }
++#endif
+     work->bg4Chars = GFL_BGSystemLoadArcNCGRDynamic(arc, 6, 4, 0, FALSE, work->heapId);
+     GFL_G2DIOLoadNSCRSync(arc, 7, 4, 0, CHAR_POSITION(work->bg4Chars), 0, FALSE, work->heapId);
+     ItemMenuDisplay_LoadBagPicture(work, arc);
+diff --git a/src/app/battle_recorder/battle_recorder_record_select.c b/src/app/battle_recorder/battle_recorder_record_select.c
+index 65ea972..e980045 100644
+--- a/src/app/battle_recorder/battle_recorder_record_select.c
++++ b/src/app/battle_recorder/battle_recorder_record_select.c
+@@ -1356,6 +1356,10 @@ static void BattleRecordSelect_ClearBG(BattleRecordSelectParam *param, BattleRec
+     GFL_BGSystemFillScriptAsync(2, 0);
+ }
+ 
++#if defined(SDK_PORT_3DS)
++#include "nitro_port_options.h"
++#endif
++
+ // The sub screen's background, in the player's color
+ static void BattleRecordSelect_InitSubBG(BattleRecordSelectParam *param, BattleRecordSelectWork *data) {
+     u8 gender = getTrainerGender(GetGameDataPlayerInfo(param->gameData));
+@@ -1383,7 +1387,18 @@ static void BattleRecordSelect_InitSubBG(BattleRecordSelectParam *param, BattleR
+         palette = 0;
+     }
+     arc = GFL_ArcSystemCreateFileHandle(ARCID_C_GEAR, heapId);
++#if defined(SDK_PORT_3DS)
++    {
++        int rawGender = (gender == 1) ? 1 : 0;
++        int target = NitroPort_AccentThemeResolved(rawGender);
++        int baseGender = NitroPort_AccentThemeBaseGender(rawGender);
++        GFL_G2DIOLoadArcNCLRAccent(arc, (u32)baseGender, 4, 0, 0, 0, heapId,
++                                   baseGender ? NITRO_ACCENT_BASE_PINK : NITRO_ACCENT_BASE_BLUE, target);
++    }
++    (void)palette;
++#else
+     GFL_G2DIOLoadArcNCLRDefault(arc, palette, 4, 0, 0, heapId);
++#endif
+     GFL_BGSystemLoadArcNCGRStatic(arc, 2, 4, 0, 0, FALSE, heapId);
+     loadBGScreenToVramByFileNoReserveNegAlign(arc, 3, 4, 0, 0, FALSE, heapId);
+     GFL_ArcToolFree(arc);
+diff --git a/src/app/c_gear/c_gear.c b/src/app/c_gear/c_gear.c
+index a4a31c7..a9e7db9 100644
+--- a/src/app/c_gear/c_gear.c
++++ b/src/app/c_gear/c_gear.c
+@@ -263,6 +263,9 @@ struct CGearSw {
+     u8 unk2f4[2];
+     u8 newBeacon;
+     u8 sleep;
++#if defined(SDK_PORT_3DS)
++    u8 accentTheme;
++#endif
+     u8 touchX;
+     u8 touchY;
+     u8 active;
+@@ -476,6 +479,15 @@ static const u8 sPatternLoops[PATTERN_COUNT] = { TRUE, TRUE, TRUE, TRUE, FALSE }
+ // The color the screen fades to while it is dark, by the player's gender
+ static const u16 sDarkColors[2] = { 0x0441, 0x0423 };
+ 
++#if defined(SDK_PORT_3DS)
++#include "nitro_port_options.h"
++
++static u16 CGearSw_DarkColor(const CGearSw *work) {
++    int baseMode = work->gender ? NITRO_ACCENT_BASE_PINK : NITRO_ACCENT_BASE_BLUE;
++    return NitroPort_AccentRecolorBgr555(sDarkColors[work->gender], baseMode, (int)work->accentTheme);
++}
++#endif
++
+ // The wireless states that the wireless lamp shows in turn, and the lamp palette of each
+ static const u32 sWirelessBits[3] = { 0x20, 0x10, 0 };
+ 
+@@ -980,8 +992,16 @@ static void CGearSw_SetDark(CGearSw *work, BOOL dark) {
+     for (; i < NELEMS(sDarkActors); i++) {
+         CellActor_SetAutoAnim(work->actors[sDarkActors[i]], animate);
+     }
++#if defined(SDK_PORT_3DS)
++    {
++        u16 darkColor = CGearSw_DarkColor(work);
++        PaletteFade_BlendPalettes(work->fade, PALFADE_BUFFER_SUB_OBJ, 0x3fff, fraction, darkColor);
++        PaletteFade_BlendPalettes(work->fade, PALFADE_BUFFER_SUB_BG, 0x3e, fraction, darkColor);
++    }
++#else
+     PaletteFade_BlendPalettes(work->fade, PALFADE_BUFFER_SUB_OBJ, 0x3fff, fraction, sDarkColors[work->gender]);
+     PaletteFade_BlendPalettes(work->fade, PALFADE_BUFFER_SUB_BG, 0x3e, fraction, sDarkColors[work->gender]);
++#endif
+ }
+ 
+ // Shows the buttons that can't be used while the player is called as dark
+@@ -1003,7 +1023,11 @@ static void CGearSw_ShowAlert(CGearSw *work, BOOL alert) {
+         CellActor_SetPalette(work->actors[ACTOR_NOTICE], 0, 0);
+         CellActor_SetAutoAnim(work->actors[ACTOR_NOTICE], TRUE);
+     }
++#if defined(SDK_PORT_3DS)
++    PaletteFade_BlendPalettes(work->fade, PALFADE_BUFFER_SUB_OBJ, 0x20, fraction, CGearSw_DarkColor(work));
++#else
+     PaletteFade_BlendPalettes(work->fade, PALFADE_BUFFER_SUB_OBJ, 0x20, fraction, sDarkColors[work->gender]);
++#endif
+ }
+ 
+ static void CGearSw_StopFade(CGearSw *work) {
+@@ -1017,13 +1041,22 @@ static void CGearSw_LoadBG(CGearSw *work, int gender, int skin, BOOL palettes) {
+     int i;
+ 
+     if (palettes) {
++#if defined(SDK_PORT_3DS)
++        int baseMode = gender ? NITRO_ACCENT_BASE_PINK : NITRO_ACCENT_BASE_BLUE;
++        GFL_G2DIOLoadArcNCLRAccent(work->arc, gender + 4, 4, 0, 0, 0x1c0, HEAPID_TAIL(work->heapId), baseMode,
++                                   (int)work->accentTheme);
++#else
+         GFL_G2DIOLoadArcNCLRDefault(work->arc, gender + 4, 4, 0, 0x1c0, HEAPID_TAIL(work->heapId));
++#endif
+ 
+         file = GFL_G2DIOReadNCLRArc(work->arc, gender + 14, &palette, HEAPID_TAIL(work->heapId));
+         colors = palette->pRawData;
+         for (i = 0; i < LAMP_COUNT; i++) {
+             work->lampBaseColors[i] = colors[(i + 2) * 16 + 13];
+         }
++#if defined(SDK_PORT_3DS)
++        NitroPort_AccentRecolorPalette(work->lampBaseColors, LAMP_COUNT, baseMode, (int)work->accentTheme);
++#endif
+         GFL_HeapFree(file);
+ 
+         file = GFL_G2DIOReadNCLRArc(work->arc, 13, &palette, HEAPID_TAIL(work->heapId));
+@@ -1037,6 +1070,11 @@ static void CGearSw_LoadBG(CGearSw *work, int gender, int skin, BOOL palettes) {
+         colors = palette->pRawData;
+         for (i = 0; i < PANEL_COUNT + 1; i++) {
+             MI_CpuCopy8(&colors[(i + gender * 6) * 16], work->panelColors[i], sizeof(work->panelColors[i]));
++#if defined(SDK_PORT_3DS)
++            if (work->accentTheme != NITRO_ACCENT_BLUE && work->accentTheme != NITRO_ACCENT_PINK) {
++                NitroPort_AccentRecolorPalette(work->panelColors[i], 9, NITRO_ACCENT_BASE_ALL, (int)work->accentTheme);
++            }
++#endif
+         }
+         GFL_HeapFree(file);
+ 
+@@ -1044,6 +1082,11 @@ static void CGearSw_LoadBG(CGearSw *work, int gender, int skin, BOOL palettes) {
+         colors = palette->pRawData;
+         for (i = 0; i < PANEL_COUNT + 1; i++) {
+             MI_CpuCopy8(&colors[(i + gender * 6) * 16], work->skinColors[i], sizeof(work->skinColors[i]));
++#if defined(SDK_PORT_3DS)
++            if (work->accentTheme != NITRO_ACCENT_BLUE && work->accentTheme != NITRO_ACCENT_PINK) {
++                NitroPort_AccentRecolorPalette(work->skinColors[i], 16, NITRO_ACCENT_BASE_ALL, (int)work->accentTheme);
++            }
++#endif
+         }
+         GFL_HeapFree(file);
+     }
+@@ -1062,7 +1105,13 @@ static void CGearSw_LoadObjResource(CGearSw *work, int gender) {
+     NNSG2dPaletteData *palette;
+     void *file;
+ 
++#if defined(SDK_PORT_3DS)
++    work->objResource[0] = CellActorSystem_LoadPlttAccent(
++        work->arc, work->gender + 14, 1, 0, work->heapId,
++        work->gender ? NITRO_ACCENT_BASE_PINK : NITRO_ACCENT_BASE_BLUE, (int)work->accentTheme);
++#else
+     work->objResource[0] = CellActorSystem_LoadPltt(work->arc, work->gender + 14, 1, 0, work->heapId);
++#endif
+     work->objResource[1] = CellActorSystem_LoadChars(work->arc, 16, FALSE, 1, work->heapId);
+     work->objResource[2] =
+         CellActorSystem_LoadChars(work->arc, work->gender * SKIN_COUNT + work->skin + 19, FALSE, 1, work->heapId);
+@@ -1589,7 +1638,11 @@ static void CGearSw_AddPanelTask(CGearSw *work, u8 appear, u8 panel, u8 color, u
+     task->target = 0;
+     task->step = 2;
+     CGearSw_LoadPanelColors(work, panel, color);
++#if defined(SDK_PORT_3DS)
++    CGearSw_BlendPanel(work, panel, 16, CGearSw_DarkColor(work));
++#else
+     CGearSw_BlendPanel(work, panel, 16, sDarkColors[work->gender]);
++#endif
+     if (counter != NULL) {
+         task->counter = counter;
+         (*task->counter)++;
+@@ -1605,7 +1658,11 @@ static void CGearSw_PanelTask(TCBEx *task, void *data) {
+     int index;
+ 
+     colors[0] = 0x7fff;
++#if defined(SDK_PORT_3DS)
++    colors[1] = CGearSw_DarkColor(work);
++#else
+     colors[1] = sDarkColors[work->gender];
++#endif
+     switch (panelTask->seq) {
+     case PANEL_TASK_DELAY:
+         if (panelTask->delay-- == 0) {
+@@ -1852,7 +1909,11 @@ static void CGearSw_BlendPanels(CGearSw *work) {
+ 
+     CGearSw_LoadColors(work);
+     for (i = 0; i < PANEL_COUNT; i++) {
++#if defined(SDK_PORT_3DS)
++        CGearSw_BlendPanel(work, i, 16, CGearSw_DarkColor(work));
++#else
+         CGearSw_BlendPanel(work, i, 16, sDarkColors[work->gender]);
++#endif
+     }
+ }
+ 
+@@ -1954,7 +2015,15 @@ static void CGearSw_SetDragging(CGearSw *work, int marker, BOOL dragging) {
+ static void CGearSw_InitGraphics(CGearSw *work, BOOL startup) {
+     int i;
+ 
++#if defined(SDK_PORT_3DS)
++    {
++        int rawGender = (int)(getTrainerGender(GetGameDataPlayerInfo(work->gameData)) & 1);
++        work->accentTheme = (u8)NitroPort_AccentThemeResolved(rawGender);
++        work->gender = (u8)NitroPort_AccentThemeBaseGender(rawGender);
++    }
++#else
+     work->gender = getTrainerGender(GetGameDataPlayerInfo(work->gameData)) & 1;
++#endif
+     work->skin = CGearSettings_GetSkin(work->settings);
+     for (i = 0; i < PANEL_COUNT + 1; i++) {
+         work->panels[i] = CGearSettings_GetPanel(work->settings, (u8)i);
+diff --git a/src/app/c_gear/c_gear_help.c b/src/app/c_gear/c_gear_help.c
+index 9027e57..b514452 100644
+--- a/src/app/c_gear/c_gear_help.c
++++ b/src/app/c_gear/c_gear_help.c
+@@ -334,6 +334,10 @@ static void CGearHelp_CreateBG(const BGSetup *setup, u8 bg, u8 mode) {
+     GFL_BGSystemLoadScript(bg);
+ }
+ 
++#if defined(SDK_PORT_3DS)
++#include "nitro_port_options.h"
++#endif
++
+ static void CGearHelp_LoadGraphics(CGearHelp *help) {
+     ArcTool *arc = GFL_ArcSystemCreateFileHandle(ARCID_GSYNC_MENU, help->heapId);
+     CellActorSetup actorSetup;
+@@ -348,7 +352,17 @@ static void CGearHelp_LoadGraphics(CGearHelp *help) {
+     GFL_ArcToolFree(arc);
+     gender = getTrainerGender(help->param->playerInfo) & 1;
+     arc = GFL_ArcSystemCreateFileHandle(ARCID_C_GEAR, help->heapId);
++#if defined(SDK_PORT_3DS)
++    {
++        int target = NitroPort_AccentThemeResolved((int)gender);
++        int baseGender = NitroPort_AccentThemeBaseGender((int)gender);
++        help->palette = CellActorSystem_LoadPlttRangeAccent(
++            arc, 14 + baseGender, CELL_ACTOR_VRAM_SUB, 0, 0, 15, help->heapId,
++            baseGender ? NITRO_ACCENT_BASE_PINK : NITRO_ACCENT_BASE_BLUE, target);
++    }
++#else
+     help->palette = CellActorSystem_LoadPlttRange(arc, 14 + gender, CELL_ACTOR_VRAM_SUB, 0, 0, 15, help->heapId);
++#endif
+     help->chars[0] = CellActorSystem_LoadChars(arc, 16, FALSE, CELL_ACTOR_VRAM_SUB, help->heapId);
+     help->cellAnims[0] = CellActorSystem_LoadCellAnims(arc, 17, 18, help->heapId);
+     help->chars[1] = CellActorSystem_LoadChars(arc, 19, FALSE, CELL_ACTOR_VRAM_SUB, help->heapId);
+diff --git a/src/app/c_gear/c_gear_no_c_gear.c b/src/app/c_gear/c_gear_no_c_gear.c
+index eb9298e..4a2c494 100644
+--- a/src/app/c_gear/c_gear_no_c_gear.c
++++ b/src/app/c_gear/c_gear_no_c_gear.c
+@@ -96,11 +96,24 @@ static void NoGear_SetFunction(NoGearWork *work, NoGearFunction func, int line)
+     NoGear_SetFunctionCore(work, func, line);
+ }
+ 
++#if defined(SDK_PORT_3DS)
++#include "nitro_port_options.h"
++#endif
++
+ static void NoGear_LoadGraphics(NoGearWork *work) {
+     ArcTool *arc = GFL_ArcSystemCreateFileHandle(ARCID_C_GEAR, work->heapId);
+     u32 gender = getTrainerGender(GetGameDataPlayerInfo(GSYS_GetGameData(work->gsys)));
+ 
++#if defined(SDK_PORT_3DS)
++    {
++        int target = NitroPort_AccentThemeResolved((int)gender);
++        int baseGender = NitroPort_AccentThemeBaseGender((int)gender);
++        GFL_G2DIOLoadArcNCLRAccent(arc, sPaletteFileIds[baseGender], PALTYPE_SUB_BG, 0, 0, 0, work->heapId,
++                                   baseGender ? NITRO_ACCENT_BASE_PINK : NITRO_ACCENT_BASE_BLUE, target);
++    }
++#else
+     GFL_G2DIOLoadArcNCLRDefault(arc, sPaletteFileIds[gender], PALTYPE_SUB_BG, 0, 0, work->heapId);
++#endif
+     work->chars = GFL_BGSystemLoadArcNCGRDynamic(arc, 2, 6, 0, FALSE, work->heapId);
+     GFL_G2DIOLoadNSCRSync(arc, 3, 6, 0, (u16)work->chars, 0, FALSE, work->heapId);
+     GFL_ArcToolFree(arc);
+diff --git a/src/app/c_gear/c_gear_power_on_off.c b/src/app/c_gear/c_gear_power_on_off.c
+index e70655c..644da7b 100644
+--- a/src/app/c_gear/c_gear_power_on_off.c
++++ b/src/app/c_gear/c_gear_power_on_off.c
+@@ -251,6 +251,10 @@ static void CGearPowerOnOff_Exit(CGearPowerOnOff *work) {
+     GFL_FontFree(work->font);
+ }
+ 
++#if defined(SDK_PORT_3DS)
++#include "nitro_port_options.h"
++#endif
++
+ static void CGearPowerOnOff_InitBG(CGearPowerOnOff *work, HeapID heapId) {
+     int bg;
+     ArcTool *arc;
+@@ -278,7 +282,16 @@ static void CGearPowerOnOff_InitBG(CGearPowerOnOff *work, HeapID heapId) {
+     arc = GFL_ArcSystemCreateFileHandle(ARCID_C_GEAR, heapId);
+     // The gender is masked to one bit
+     gender = getTrainerGender(GetGameDataPlayerInfo(GSYS_GetGameData(work->gsys))) & 1;
++#if defined(SDK_PORT_3DS)
++    {
++        int target = NitroPort_AccentThemeResolved((int)gender);
++        int baseGender = NitroPort_AccentThemeBaseGender((int)gender);
++        GFL_G2DIOLoadArcNCLRAccent(arc, sPaletteFileIds[baseGender], PALTYPE_SUB_BG, 0, 0, 0x20, heapId,
++                                   baseGender ? NITRO_ACCENT_BASE_PINK : NITRO_ACCENT_BASE_BLUE, target);
++    }
++#else
+     GFL_G2DIOLoadArcNCLRDefault(arc, sPaletteFileIds[gender], PALTYPE_SUB_BG, 0, 0x20, heapId);
++#endif
+     work->bgChars = GFL_BGSystemLoadArcNCGRDynamic(arc, 2, 6, 0, FALSE, heapId);
+     GFL_G2DIOLoadNSCRSync(arc, 3, 6, 0, (u16)work->bgChars, 0, FALSE, heapId);
+     GFL_ArcToolFree(arc);
+diff --git a/src/app/marine_tube/marine_tube_board.c b/src/app/marine_tube/marine_tube_board.c
+index 0412411..6609c4f 100644
+--- a/src/app/marine_tube/marine_tube_board.c
++++ b/src/app/marine_tube/marine_tube_board.c
+@@ -58,6 +58,10 @@ static void MarineTubeBoard_LoadGraphics(u16 board, HeapID heapId);
+ const GameProcFunctions MARINE_TUBE_BOARD_PROC_FUNCTIONS = { MarineTubeBoard_Init, MarineTubeBoard_Main,
+                                                              MarineTubeBoard_Exit };
+ 
++#if defined(SDK_PORT_3DS)
++#include "nitro_port_options.h"
++#endif
++
+ static BOOL MarineTubeBoard_Init(GameProc *proc, u32 *state, void *param, void *data) {
+     MarineTubeBoardParam *boardParam = param;
+     GameData *gameData = GSYS_GetGameData(boardParam->gsys);
+@@ -83,7 +87,18 @@ static BOOL MarineTubeBoard_Init(GameProc *proc, u32 *state, void *param, void *
+         palette = 0;
+     }
+     arc = GFL_ArcSystemCreateFileHandle(ARCID_C_GEAR, heapId);
++#if defined(SDK_PORT_3DS)
++    {
++        int rawGender = (gender == GENDER_FEMALE) ? 1 : 0;
++        int target = NitroPort_AccentThemeResolved(rawGender);
++        int baseGender = NitroPort_AccentThemeBaseGender(rawGender);
++        GFL_G2DIOLoadArcNCLRAccent(arc, (u32)baseGender, PALTYPE_SUB_BG, 0, 0, 0, heapId,
++                                   baseGender ? NITRO_ACCENT_BASE_PINK : NITRO_ACCENT_BASE_BLUE, target);
++    }
++    (void)palette;
++#else
+     GFL_G2DIOLoadArcNCLRDefault(arc, palette, PALTYPE_SUB_BG, 0, 0, heapId);
++#endif
+     GFL_BGSystemLoadArcNCGRStatic(arc, 2, BG_SUB_BACKGROUND, 0, 0, FALSE, heapId);
+     loadBGScreenToVramByFileNoReserveNegAlign(arc, 3, BG_SUB_BACKGROUND, 0, 0, FALSE, heapId);
+     GFL_ArcToolFree(arc);
+diff --git a/src/app/medal_box/medal_box.c b/src/app/medal_box/medal_box.c
+index c8136b4..a72dc74 100644
+--- a/src/app/medal_box/medal_box.c
++++ b/src/app/medal_box/medal_box.c
+@@ -46,6 +46,9 @@
+ #include "system/ui/ui_text_speed.h"
+ #if defined(SDK_PORT_3DS)
+ #include "port_wide_layout.h"
++#if defined(SDK_PORT_3DS)
++#include "nitro_port_options.h"
++#endif
+ 
+ /* Medal Box keeps the interactive case on the lower screen (Main). On the
+  * upper screen (Sub), BG2 is a horizontally uniform metallic gradient, BG0/BG1
+@@ -651,7 +654,11 @@ static int MedalBoxApp_GetRankPalette(MedalBox *box) {
+     int palette = rank;
+ 
+     if (rank == MEDAL_RANK_MAX) {
++#if defined(SDK_PORT_3DS)
++        palette = rank + (NitroPort_UiThemeIsWhite2() ? 0 : 1);
++#else
+         palette = rank + GAME_VERSION - VERSION_WHITE2;
++#endif
+     }
+     return palette;
+ }
+diff --git a/src/app/medal_box/medal_box_medal_info_viewer.c b/src/app/medal_box/medal_box_medal_info_viewer.c
+index a5cceb5..1ee98c4 100644
+--- a/src/app/medal_box/medal_box_medal_info_viewer.c
++++ b/src/app/medal_box/medal_box_medal_info_viewer.c
+@@ -34,6 +34,9 @@
+ #include "system/ui/ui_gf_font.h"
+ #if defined(SDK_PORT_3DS)
+ #include "port_wide_layout.h"
++#if defined(SDK_PORT_3DS)
++#include "nitro_port_options.h"
++#endif
+ 
+ /* Medal Info Viewer shows a 64px-periodic patterned backplate on Sub BG0. */
+ static const short sMedalInfoViewerWideSub[][8] = {
+@@ -573,9 +576,15 @@ static void MedalInfoViewer_BGInit(MedalInfoViewer *viewer) {
+     commonArc = GFL_ArcSystemCreateFileHandle(ARCID_APP_MENU_COMMON, heapId);
+     if (viewer->param->mode != MEDAL_INFO_VIEWER_MODE_LIST) {
+         rank = viewer->entry->rank;
++#if defined(SDK_PORT_3DS)
++        if (rank == MEDAL_RANK_MAX && !NitroPort_UiThemeIsWhite2()) {
++            rank++;
++        }
++#else
+         if (rank == MEDAL_RANK_MAX && getGameVersion() == VERSION_BLACK2) {
+             rank++;
+         }
++#endif
+     } else {
+         rank = 7;
+     }
+diff --git a/src/app/pokedex/pokedex_national_pokedex_award.c b/src/app/pokedex/pokedex_national_pokedex_award.c
+index 821310a..6e42cdb 100644
+--- a/src/app/pokedex/pokedex_national_pokedex_award.c
++++ b/src/app/pokedex/pokedex_national_pokedex_award.c
+@@ -138,6 +138,10 @@ static const NationalPokedexAwardWindowPosition sNationalPokedexAwardKanjiWindow
+ const GameProcFunctions NATIONAL_POKEDEX_AWARD_PROC_FUNCTIONS = { NationalPokedexAward_Init, NationalPokedexAward_Main,
+                                                                   NationalPokedexAward_Exit };
+ 
++#if defined(SDK_PORT_3DS)
++#include "nitro_port_options.h"
++#endif
++
+ static BOOL NationalPokedexAward_Init(GameProc *proc, u32 *state, void *param, void *data) {
+     NationalPokedexAwardWork *work;
+     PlayerInfo *playerInfo;
+@@ -181,7 +185,18 @@ static BOOL NationalPokedexAward_Init(GameProc *proc, u32 *state, void *param, v
+         palette = FALSE;
+     }
+     arc = GFL_ArcSystemCreateFileHandle(ARCID_C_GEAR, heapId);
++#if defined(SDK_PORT_3DS)
++    {
++        int rawGender = (playerInfo->gender == GENDER_FEMALE) ? 1 : 0;
++        int target = NitroPort_AccentThemeResolved(rawGender);
++        int baseGender = NitroPort_AccentThemeBaseGender(rawGender);
++        GFL_G2DIOLoadArcNCLRAccent(arc, (u32)baseGender, PALTYPE_SUB_BG, 0, 0, 0, heapId,
++                                   baseGender ? NITRO_ACCENT_BASE_PINK : NITRO_ACCENT_BASE_BLUE, target);
++    }
++    (void)palette;
++#else
+     GFL_G2DIOLoadArcNCLRDefault(arc, palette, PALTYPE_SUB_BG, 0, 0, heapId);
++#endif
+     GFL_BGSystemLoadArcNCGRStatic(arc, 2, BG_SUB_C_GEAR, 0, 0, FALSE, heapId);
+     loadBGScreenToVramByFileNoReserveNegAlign(arc, 3, BG_SUB_C_GEAR, 0, 0, FALSE, heapId);
+     GFL_ArcToolFree(arc);
+diff --git a/src/app/pokedex/pokedex_open.c b/src/app/pokedex/pokedex_open.c
+index 8c70e68..269bc09 100644
+--- a/src/app/pokedex/pokedex_open.c
++++ b/src/app/pokedex/pokedex_open.c
+@@ -299,9 +299,38 @@ static void PokedexOpen_FreeBG(void) {
+     GFL_BGSystemFree();
+ }
+ 
++#if defined(SDK_PORT_3DS)
++#include "nitro_port_options.h"
++#endif
++
+ static void PokedexOpen_LoadGraphics(PokedexOpenWork *data) {
+     ArcTool *arc = GFL_ArcSystemCreateFileHandle(ARCID_POKEDEX_GRA, HEAPID_TAIL(HEAPID_POKEDEX_OPEN));
+ 
++#if defined(SDK_PORT_3DS)
++    {
++        int target = NitroPort_AccentThemeResolved((int)getTrainerGender(data->param->playerInfo));
++        if (target == NITRO_ACCENT_BLUE || target == NITRO_ACCENT_RED) {
++            GFL_G2DIOLoadArcNCLRDefault(arc, 0x68, PALTYPE_MAIN_BG_EX, 0x4000, 0, HEAPID_POKEDEX_OPEN);
++            GFL_G2DIOLoadArcNCLRDefault(arc, 0x68, PALTYPE_MAIN_BG_EX, 0x6000, 0, HEAPID_POKEDEX_OPEN);
++            GFL_G2DIOLoadArcNCLRDefault(arc, 0x68, PALTYPE_SUB_BG_EX, 0x4000, 0, HEAPID_POKEDEX_OPEN);
++            GFL_G2DIOLoadArcNCLRDefault(arc, 0x68, PALTYPE_SUB_BG_EX, 0x6000, 0, HEAPID_POKEDEX_OPEN);
++        } else if (target == NITRO_ACCENT_PINK) {
++            GFL_G2DIOLoadArcNCLRDefault(arc, 0x69, PALTYPE_MAIN_BG_EX, 0x4000, 0, HEAPID_POKEDEX_OPEN);
++            GFL_G2DIOLoadArcNCLRDefault(arc, 0x69, PALTYPE_MAIN_BG_EX, 0x6000, 0, HEAPID_POKEDEX_OPEN);
++            GFL_G2DIOLoadArcNCLRDefault(arc, 0x69, PALTYPE_SUB_BG_EX, 0x4000, 0, HEAPID_POKEDEX_OPEN);
++            GFL_G2DIOLoadArcNCLRDefault(arc, 0x69, PALTYPE_SUB_BG_EX, 0x6000, 0, HEAPID_POKEDEX_OPEN);
++        } else {
++            GFL_G2DIOLoadArcNCLRAccent(arc, 0x68, PALTYPE_MAIN_BG_EX, 0, 0x4000, 0, HEAPID_POKEDEX_OPEN,
++                                       NITRO_ACCENT_BASE_PINK, target);
++            GFL_G2DIOLoadArcNCLRAccent(arc, 0x68, PALTYPE_MAIN_BG_EX, 0, 0x6000, 0, HEAPID_POKEDEX_OPEN,
++                                       NITRO_ACCENT_BASE_PINK, target);
++            GFL_G2DIOLoadArcNCLRAccent(arc, 0x68, PALTYPE_SUB_BG_EX, 0, 0x4000, 0, HEAPID_POKEDEX_OPEN,
++                                       NITRO_ACCENT_BASE_PINK, target);
++            GFL_G2DIOLoadArcNCLRAccent(arc, 0x68, PALTYPE_SUB_BG_EX, 0, 0x6000, 0, HEAPID_POKEDEX_OPEN,
++                                       NITRO_ACCENT_BASE_PINK, target);
++        }
++    }
++#else
+     if (getTrainerGender(data->param->playerInfo) == GENDER_MALE) {
+         GFL_G2DIOLoadArcNCLRDefault(arc, 0x68, PALTYPE_MAIN_BG_EX, 0x4000, 0, HEAPID_POKEDEX_OPEN);
+         GFL_G2DIOLoadArcNCLRDefault(arc, 0x68, PALTYPE_MAIN_BG_EX, 0x6000, 0, HEAPID_POKEDEX_OPEN);
+@@ -313,6 +342,7 @@ static void PokedexOpen_LoadGraphics(PokedexOpenWork *data) {
+         GFL_G2DIOLoadArcNCLRDefault(arc, 0x69, PALTYPE_SUB_BG_EX, 0x4000, 0, HEAPID_POKEDEX_OPEN);
+         GFL_G2DIOLoadArcNCLRDefault(arc, 0x69, PALTYPE_SUB_BG_EX, 0x6000, 0, HEAPID_POKEDEX_OPEN);
+     }
++#endif
+     GFL_BGSystemLoadArcNCGRStatic(arc, 0x6b, BG_COVER_FRONT, 0, 0, FALSE, HEAPID_POKEDEX_OPEN);
+     GFL_BGSystemLoadArcNCGRStatic(arc, 0x6b, BG_COVER_SUB, 0, 0, FALSE, HEAPID_POKEDEX_OPEN);
+     loadBGScreenToVramByFileNoReserveNegAlign(arc, 0x6e, BG_COVER_TOP, 0, 0, FALSE, HEAPID_POKEDEX_OPEN);
+diff --git a/src/app/pokedex/pokedex_regional_pokedex_award.c b/src/app/pokedex/pokedex_regional_pokedex_award.c
+index bb31072..803bc65 100644
+--- a/src/app/pokedex/pokedex_regional_pokedex_award.c
++++ b/src/app/pokedex/pokedex_regional_pokedex_award.c
+@@ -124,6 +124,10 @@ static const RegionalPokedexAwardWindowSetup sRegionalPokedexAwardWindowSetups[W
+ const GameProcFunctions REGIONAL_POKEDEX_AWARD_PROC_FUNCTIONS = { RegionalPokedexAward_Init, RegionalPokedexAward_Main,
+                                                                   RegionalPokedexAward_Exit };
+ 
++#if defined(SDK_PORT_3DS)
++#include "nitro_port_options.h"
++#endif
++
+ static BOOL RegionalPokedexAward_Init(GameProc *proc, u32 *state, void *param, void *data) {
+     RegionalPokedexAwardWork *work;
+     PlayerInfo *playerInfo;
+@@ -167,7 +171,18 @@ static BOOL RegionalPokedexAward_Init(GameProc *proc, u32 *state, void *param, v
+         palette = FALSE;
+     }
+     arc = GFL_ArcSystemCreateFileHandle(ARCID_C_GEAR, heapId);
++#if defined(SDK_PORT_3DS)
++    {
++        int rawGender = (playerInfo->gender == GENDER_FEMALE) ? 1 : 0;
++        int target = NitroPort_AccentThemeResolved(rawGender);
++        int baseGender = NitroPort_AccentThemeBaseGender(rawGender);
++        GFL_G2DIOLoadArcNCLRAccent(arc, (u32)baseGender, PALTYPE_SUB_BG, 0, 0, 0, heapId,
++                                   baseGender ? NITRO_ACCENT_BASE_PINK : NITRO_ACCENT_BASE_BLUE, target);
++    }
++    (void)palette;
++#else
+     GFL_G2DIOLoadArcNCLRDefault(arc, palette, PALTYPE_SUB_BG, 0, 0, heapId);
++#endif
+     GFL_BGSystemLoadArcNCGRStatic(arc, 2, BG_SUB_C_GEAR, 0, 0, FALSE, heapId);
+     loadBGScreenToVramByFileNoReserveNegAlign(arc, 3, BG_SUB_C_GEAR, 0, 0, FALSE, heapId);
+     GFL_ArcToolFree(arc);
+diff --git a/src/app/pokemon_status/pokemon_status_system.c b/src/app/pokemon_status/pokemon_status_system.c
+index 609f5c3..408b128 100644
+--- a/src/app/pokemon_status/pokemon_status_system.c
++++ b/src/app/pokemon_status/pokemon_status_system.c
+@@ -26,6 +26,9 @@
+ #include "system/ui/ui_wipe.h"
+ #if defined(SDK_PORT_3DS)
+ #include "port_wide_layout.h"
++#if defined(SDK_PORT_3DS)
++#include "nitro_port_options.h"
++#endif
+ 
+ /* Summary across both remaster screens (SUB_MAIN). Left margin filled from
+  * column 0; panels and sprites moved +32 to the right edge - same rule as
+@@ -155,7 +158,10 @@ void PokemonStatus_SetWideMode(int mode) {
+ // screen, changing the page or the Pokémon behind a mosaic, and printing for the pages. The file's name is a guess
+ 
+ // The BG palettes of each screen, in the version's colors
+-#ifdef BLACK2
++#if defined(SDK_PORT_3DS)
++#define NCLR_MAIN_BG (NitroPort_UiThemeIsWhite2() ? 0 : 1)
++#define NCLR_SUB_BG (NitroPort_UiThemeIsWhite2() ? 2 : 3)
++#elif defined(BLACK2)
+ #define NCLR_MAIN_BG 1
+ #define NCLR_SUB_BG 3
+ #else
+diff --git a/src/app/report/report.c b/src/app/report/report.c
+index 34889b1..3af5476 100644
+--- a/src/app/report/report.c
++++ b/src/app/report/report.c
+@@ -294,11 +294,17 @@ static void Report_ReleaseBGs(void) {
+     GFL_BGSystemReleaseBG(4);
+ }
+ 
++#if defined(SDK_PORT_3DS)
++#include "nitro_port_options.h"
++#endif
++
+ static void Report_LoadGraphics(HeapID heapId) {
+     ArcTool *arc = GFL_ArcSystemCreateFileHandle(ARCID_REPORT, heapId);
+ 
+     // Each version has its own palette
+-#ifdef BLACK2
++#if defined(SDK_PORT_3DS)
++    GFL_G2DIOLoadArcNCLRDefault(arc, NitroPort_UiThemeIsWhite2() ? 2 : 3, PALTYPE_SUB_BG, 0, 0x60, heapId);
++#elif defined(BLACK2)
+     GFL_G2DIOLoadArcNCLRDefault(arc, 3, PALTYPE_SUB_BG, 0, 0x60, heapId);
+ #else
+     GFL_G2DIOLoadArcNCLRDefault(arc, 2, PALTYPE_SUB_BG, 0, 0x60, heapId);
+diff --git a/src/app/spin_trade/spin_trade_receipt.c b/src/app/spin_trade/spin_trade_receipt.c
+index 2202fc9..a9513b6 100644
+--- a/src/app/spin_trade/spin_trade_receipt.c
++++ b/src/app/spin_trade/spin_trade_receipt.c
+@@ -643,6 +643,10 @@ static void SpinTradeReceipt_ExitBG(void) {
+     GFL_BGSystemFree();
+ }
+ 
++#if defined(SDK_PORT_3DS)
++#include "nitro_port_options.h"
++#endif
++
+ static void SpinTradeReceipt_LoadBG(SpinTradeReceiptWork *work, ArcTool *arc) {
+     int gender = getTrainerGender(GetGameDataPlayerInfo(work->g2p->param->gameData));
+ 
+@@ -650,7 +654,16 @@ static void SpinTradeReceipt_LoadBG(SpinTradeReceiptWork *work, ArcTool *arc) {
+     GFL_BGSystemLoadArcNCGRStatic(arc, 7, 1, 0, 0x2000, FALSE, HEAPID_SPIN_TRADE);
+     loadBGScreenToVramByFileNoReserveNegAlign(arc, 13, 1, 0, 0x600, FALSE, HEAPID_SPIN_TRADE);
+     GFL_BGSystemLoadNCLRDefault(ARCID_FONT, 5, PALTYPE_MAIN_BG, 13 * 0x20, 0x20, HEAPID_SPIN_TRADE);
++#if defined(SDK_PORT_3DS)
++    {
++        int target = NitroPort_AccentThemeResolved(gender & 1);
++        int baseGender = NitroPort_AccentThemeBaseGender(gender & 1);
++        GFL_BGSystemLoadNCLRAccent(ARCID_C_GEAR, (u32)baseGender, PALTYPE_SUB_BG, 0, 0x160, HEAPID_SPIN_TRADE,
++                                   baseGender ? NITRO_ACCENT_BASE_PINK : NITRO_ACCENT_BASE_BLUE, target);
++    }
++#else
+     GFL_BGSystemLoadNCLRDefault(ARCID_C_GEAR, gender % 2, PALTYPE_SUB_BG, 0, 0x160, HEAPID_SPIN_TRADE);
++#endif
+     GFL_BGSystemLoadNCGRStatic(ARCID_C_GEAR, 2, 6, 0, 0, FALSE, HEAPID_SPIN_TRADE);
+     loadBGScreenToVramByNarcNoReserveNegAlign(ARCID_C_GEAR, 3, 6, 0, 0, FALSE, HEAPID_SPIN_TRADE);
+     LoadSystemMessageBox(0, 1, 10, 0, HEAPID_SPIN_TRADE);
+diff --git a/src/app/trainer_card/trainer_card.c b/src/app/trainer_card/trainer_card.c
+index 11b4675..b541775 100644
+--- a/src/app/trainer_card/trainer_card.c
++++ b/src/app/trainer_card/trainer_card.c
+@@ -40,6 +40,9 @@
+ #include "system/ui/ui_word_set.h"
+ #if defined(SDK_PORT_3DS)
+ #include "port_wide_layout.h"
++#if defined(SDK_PORT_3DS)
++#include "nitro_port_options.h"
++#endif
+ 
+ /* Trainer card across remaster screens (MAIN_SUB: main=upper). Fill left
+  * margin from column 0; shift panels and sprites +32. Same edge rule as
+@@ -554,13 +557,23 @@ static void TrainerCard_FreeMessages(TrainerCardWork *work) {
+     GFL_FontFree(work->font);
+ }
+ 
++static u32 TrainerCard_DisplayVersion(const TrainerCardWork *work) {
++#if defined(SDK_PORT_3DS)
++    if (work->data != NULL && !work->data->isOtherCard) {
++        return NitroPort_UiThemeIsWhite2() ? VERSION_WHITE2 : VERSION_BLACK2;
++    }
++#endif
++    return work->data->version;
++}
++
+ static void TrainerCard_LoadCardPalette(TrainerCardWork *work, int stars, u32 hasPokedex) {
+     int color = 1;
+     u32 file;
++    u32 version = TrainerCard_DisplayVersion(work);
+ 
+-    if (work->data->version == VERSION_WHITE2 || work->data->version == VERSION_WHITE) {
++    if (version == VERSION_WHITE2 || version == VERSION_WHITE) {
+         color = 0;
+-    } else if (work->data->version == VERSION_BLACK2 || work->data->version == VERSION_BLACK) {
++    } else if (version == VERSION_BLACK2 || version == VERSION_BLACK) {
+         color = 1;
+     } else {
+         stars = 6;
+@@ -659,10 +672,11 @@ static void TrainerCard_LoadGraphics(TrainerCardWork *work) {
+         TrainerCard_LoadUnionPalette(work, work->data->unionView);
+     }
+     TrainerCard_DrawTrainer(work);
+-    GFL_BGSystemLoadNCGRStatic(ARCID_TRAINER_CARD_GRA, TrainerCard_GetFrontCharFile(work->data->version), 6, 0, 0,
+-                               FALSE, work->heapId);
+-    loadBGScreenToVramByNarcNoReserveNegAlign(
+-        ARCID_TRAINER_CARD_GRA, TrainerCard_GetFrontScreenFile(work->data->version), 6, 0, 0, FALSE, work->heapId);
++    GFL_BGSystemLoadNCGRStatic(ARCID_TRAINER_CARD_GRA, TrainerCard_GetFrontCharFile(TrainerCard_DisplayVersion(work)),
++                               6, 0, 0, FALSE, work->heapId);
++    loadBGScreenToVramByNarcNoReserveNegAlign(ARCID_TRAINER_CARD_GRA,
++                                              TrainerCard_GetFrontScreenFile(TrainerCard_DisplayVersion(work)), 6, 0, 0,
++                                              FALSE, work->heapId);
+     GFL_BGSystemLoadNCGRStatic(ARCID_TRAINER_CARD_GRA, 35, 5, 0, 0, FALSE, work->heapId);
+     loadBGScreenToVramByNarcNoReserveNegAlign(ARCID_TRAINER_CARD_GRA, 47, 5, 0, 0, FALSE, work->heapId);
+     GFL_BGSystemLoadNCGRStatic(ARCID_TRAINER_CARD_GRA, 35, 3, 0, 0, FALSE, work->heapId);
+@@ -803,12 +817,14 @@ static const TrainerCardArrowAnim sTrainerCardArrowAnimes[2][3] = {
+ };
+ 
+ static void TrainerCard_LoadSideScreen(TrainerCardWork *work) {
++    u32 version = TrainerCard_DisplayVersion(work);
++
+     if (work->side == TRAINER_CARD_SIDE_FRONT) {
+-        loadBGScreenToVramByNarcNoReserveNegAlign(
+-            ARCID_TRAINER_CARD_GRA, TrainerCard_GetFrontScreenFile(work->data->version), 6, 0, 0, FALSE, work->heapId);
++        loadBGScreenToVramByNarcNoReserveNegAlign(ARCID_TRAINER_CARD_GRA, TrainerCard_GetFrontScreenFile(version), 6, 0,
++                                                  0, FALSE, work->heapId);
+         GFL_BGSystemClearScript(7);
+     } else {
+-        TrainerCard_LoadBackScreen(work, work->data->version);
++        TrainerCard_LoadBackScreen(work, version);
+         TrainerCard_ClearSignArea(work);
+         GFL_BGSystemClearScript(7);
+     }
+@@ -1268,7 +1284,7 @@ static int TrainerCard_TouchCard(TrainerCardWork *work, int button) {
+             if (work->param->shownData->canEdit) {
+                 TrainerCard_PressPenButton(work, work->data->signBlinks);
+                 work->data->signBlinks ^= 1;
+-                TrainerCard_LoadBackScreen(work, work->data->version);
++                TrainerCard_LoadBackScreen(work, TrainerCard_DisplayVersion(work));
+                 TrainerCard_SetSignBlink(work, work->data->signBlinks);
+                 GFL_SoundSEPlay(SEQ_SE_SW_CARD_02);
+             }
+@@ -2012,7 +2028,7 @@ static void TrainerCard_InitRank(TrainerCardWork *work) {
+     rank = TrainerCardData_GetMedalRank(work->param->data);
+     if (rank >= 4) {
+         rank = 4;
+-        if (work->data->version != VERSION_BLACK2) {
++        if (TrainerCard_DisplayVersion(work) != VERSION_BLACK2) {
+             rank = 5;
+         }
+     }
+diff --git a/src/app/trial_house/trial_house_award.c b/src/app/trial_house/trial_house_award.c
+index de4c58c..ec7fefb 100644
+--- a/src/app/trial_house/trial_house_award.c
++++ b/src/app/trial_house/trial_house_award.c
+@@ -181,6 +181,10 @@ static const TrialHouseAwardRankInfo sTrialHouseAwardRankInfos[RANK_COUNT] = {
+     { GlobalTrialHouse_Text_BeginnerRank, 1, 0, 0, SEQ_ME_HYOUKA1 },
+ };
+ 
++#if defined(SDK_PORT_3DS)
++#include "nitro_port_options.h"
++#endif
++
+ static BOOL TrialHouseAward_Init(GameProc *proc, u32 *state, void *param, void *data) {
+     TrialHouseAwardWork *work;
+     TrialHouseRecord *record;
+@@ -230,7 +234,18 @@ static BOOL TrialHouseAward_Init(GameProc *proc, u32 *state, void *param, void *
+         palette = FALSE;
+     }
+     arc = GFL_ArcSystemCreateFileHandle(ARCID_C_GEAR, heapId);
++#if defined(SDK_PORT_3DS)
++    {
++        int rawGender = (work->param->gender == GENDER_FEMALE) ? 1 : 0;
++        int target = NitroPort_AccentThemeResolved(rawGender);
++        int baseGender = NitroPort_AccentThemeBaseGender(rawGender);
++        GFL_G2DIOLoadArcNCLRAccent(arc, (u32)baseGender, PALTYPE_SUB_BG, 0, 0, 0, heapId,
++                                   baseGender ? NITRO_ACCENT_BASE_PINK : NITRO_ACCENT_BASE_BLUE, target);
++    }
++    (void)palette;
++#else
+     GFL_G2DIOLoadArcNCLRDefault(arc, palette, PALTYPE_SUB_BG, 0, 0, heapId);
++#endif
+     GFL_BGSystemLoadArcNCGRStatic(arc, 2, BG_SUB_C_GEAR, 0, 0, FALSE, heapId);
+     loadBGScreenToVramByFileNoReserveNegAlign(arc, 3, BG_SUB_C_GEAR, 0, 0, FALSE, heapId);
+     GFL_ArcToolFree(arc);
+diff --git a/src/battle/select/select_bag_main.c b/src/battle/select/select_bag_main.c
+index 17966e9..4a66c52 100644
+--- a/src/battle/select/select_bag_main.c
++++ b/src/battle/select/select_bag_main.c
+@@ -794,13 +794,20 @@ static void BattleBagMain_ExitBG(void) {
+     GFL_BGSystemReleaseBG(7);
+ }
+ 
++#if defined(SDK_PORT_3DS)
++#include "nitro_port_options.h"
++#endif
++
+ static void BattleBagMain_LoadGraphics(BattleBagWork *work) {
+     ArcTool *arc = GFL_ArcSystemCreateFileHandle(ARCID_B_BAG, HEAPID_TAIL(work->param->heapId));
+ 
+     GFL_BGSystemLoadArcNCGRStatic(arc, 0, 6, 0, 0, TRUE, work->param->heapId);
+     loadBGScreenToVramByFileNoReserveNegAlign(arc, 4, 6, 0, 0, TRUE, work->param->heapId);
+     loadBGScreenToVramByFileNoReserveNegAlign(arc, 3, 7, 0, 0, TRUE, work->param->heapId);
+-#ifdef BLACK2
++#if defined(SDK_PORT_3DS)
++    PaletteFade_LoadArcNCLR(work->paletteFade, arc, NitroPort_UiThemeIsWhite2() ? 1 : 2, work->param->heapId,
++                            PALFADE_BUFFER_SUB_BG, 0xe0, 0);
++#elif defined(BLACK2)
+     PaletteFade_LoadArcNCLR(work->paletteFade, arc, 2, work->param->heapId, PALFADE_BUFFER_SUB_BG, 0xe0, 0);
+ #else
+     PaletteFade_LoadArcNCLR(work->paletteFade, arc, 1, work->param->heapId, PALFADE_BUFFER_SUB_BG, 0xe0, 0);
+diff --git a/src/battle/select/select_party_list_main.c b/src/battle/select/select_party_list_main.c
+index 0bd9853..352855a 100644
+--- a/src/battle/select/select_party_list_main.c
++++ b/src/battle/select/select_party_list_main.c
+@@ -1089,6 +1089,10 @@ static void BattlePartyListMain_ExitBG(void) {
+     GFL_BGSystemReleaseBG(7);
+ }
+ 
++#if defined(SDK_PORT_3DS)
++#include "nitro_port_options.h"
++#endif
++
+ static void BattlePartyListMain_LoadGraphics(BattlePartyListWork *work) {
+     ArcTool *arc;
+     NNSG2dScreenData *scrn;
+@@ -1102,7 +1106,10 @@ static void BattlePartyListMain_LoadGraphics(BattlePartyListWork *work) {
+     buf = GFL_G2DIOReadNSCRArc(arc, 17, TRUE, &scrn, work->param->heapId);
+     BattlePartyListAnim_CutPageScrn(work, scrn->rawData);
+     GFL_HeapFree(buf);
+-#ifdef BLACK2
++#if defined(SDK_PORT_3DS)
++    PaletteFade_LoadNCLR(work->paletteFade, 99, NitroPort_UiThemeIsWhite2() ? 19 : 20, work->param->heapId,
++                         PALFADE_BUFFER_SUB_BG, 0x1e0, 0);
++#elif defined(BLACK2)
+     PaletteFade_LoadNCLR(work->paletteFade, 99, 20, work->param->heapId, PALFADE_BUFFER_SUB_BG, 0x1e0, 0);
+ #else
+     PaletteFade_LoadNCLR(work->paletteFade, 99, 19, work->param->heapId, PALFADE_BUFFER_SUB_BG, 0x1e0, 0);
+diff --git a/src/battle/select/select_vs_multi_list.c b/src/battle/select/select_vs_multi_list.c
+index 3ded13d..b5ae3c7 100644
+--- a/src/battle/select/select_vs_multi_list.c
++++ b/src/battle/select/select_vs_multi_list.c
+@@ -1,6 +1,9 @@
+ // The ROM names this file vs_multi_list.c.
+ #include "types.h"
+ #include "battle/select/select_vs_multi_list.h"
++#if defined(SDK_PORT_3DS)
++#include "nitro_port_options.h"
++#endif
+ #include "constants/arc.h"
+ #include "constants/pokemon.h"
+ #include "constants/sound.h"
+@@ -386,7 +389,9 @@ static void VsMultiList_LoadBG(VsMultiListWork *work) {
+     GFL_BGSystemLoadArcNCGRStatic(arc, 18, 2, 0, 0, TRUE, BG_HEAP);
+     loadBGScreenToVramByFileNoReserveNegAlign(arc, 0, 2, 0, 0, TRUE, BG_HEAP);
+     // The palette is file 20 of the archive in Black 2 and file 19 in White 2
+-#ifdef BLACK2
++#if defined(SDK_PORT_3DS)
++    GFL_G2DIOLoadArcNCLRDefault(arc, NitroPort_UiThemeIsWhite2() ? 19 : 20, 0, 0, 0, BG_HEAP);
++#elif defined(BLACK2)
+     GFL_G2DIOLoadArcNCLRDefault(arc, 20, 0, 0, 0, BG_HEAP);
+ #else
+     GFL_G2DIOLoadArcNCLRDefault(arc, 19, 0, 0, 0, BG_HEAP);
+diff --git a/src/battle/view/view_gauge.c b/src/battle/view/view_gauge.c
+index ba8a267..4ed766c 100644
+--- a/src/battle/view/view_gauge.c
++++ b/src/battle/view/view_gauge.c
+@@ -3,6 +3,9 @@
+ // none for this file
+ 
+ #include "battle/view/view_gauge.h"
++#if defined(SDK_PORT_3DS)
++#include "nitro_port_options.h"
++#endif
+ #include "types.h"
+ #include "battle/battle_main.h"
+ #include "battle/battle_pokemon_param.h"
+@@ -47,7 +50,10 @@
+ #define GAUGE_TILE_BLANK 0x660
+ 
+ // Archive 11's palettes of the gauges and of the rotation's back mons, one apart in each version
+-#ifdef BLACK2
++#if defined(SDK_PORT_3DS)
++#define GAUGE_PALETTE_FILE (NitroPort_UiThemeIsWhite2() ? 0x1ae : 0x1af)
++#define GAUGE_PALETTE_FILE_BACK (NitroPort_UiThemeIsWhite2() ? 0x1b0 : 0x1b1)
++#elif defined(BLACK2)
+ #define GAUGE_PALETTE_FILE 0x1af
+ #define GAUGE_PALETTE_FILE_BACK 0x1b1
+ #else
+diff --git a/src/battle/view/view_input.c b/src/battle/view/view_input.c
+index 951e4e6..1122434 100644
+--- a/src/battle/view/view_input.c
++++ b/src/battle/view/view_input.c
+@@ -186,8 +186,14 @@ struct BattleViewInput {
+ 
+ #define BATTLE_VIEW_INPUT_TYPE_COUNT 22
+ 
++#if defined(SDK_PORT_3DS)
++#include "nitro_port_options.h"
++#endif
++
+ // Archive 11's palette of the lower screen's BGs
+-#ifdef BLACK2
++#if defined(SDK_PORT_3DS)
++#define BATTLE_VIEW_INPUT_BG_PALETTE_FILE (NitroPort_UiThemeIsWhite2() ? 0x167 : 0x168)
++#elif defined(BLACK2)
+ #define BATTLE_VIEW_INPUT_BG_PALETTE_FILE 0x168
+ #else
+ #define BATTLE_VIEW_INPUT_BG_PALETTE_FILE 0x167
+diff --git a/src/communication/xtransceiver/comm/comm_draw.c b/src/communication/xtransceiver/comm/comm_draw.c
+index 12e10f9..6c46a8e 100644
+--- a/src/communication/xtransceiver/comm/comm_draw.c
++++ b/src/communication/xtransceiver/comm/comm_draw.c
+@@ -1,5 +1,8 @@
+ // The ROM names this file ctvt_draw.c.
+ #include "communication/xtransceiver/comm/comm_draw.h"
++#if defined(SDK_PORT_3DS)
++#include "nitro_port_options.h"
++#endif
+ #include "types.h"
+ #include "communication/xtransceiver/comm/comm.h"
+ #include "communication/xtransceiver/comm/comm_camera.h"
+@@ -32,7 +35,9 @@
+ // a color picked from a palette or from the screen. The strokes are sent to the others through ctvt_comm.c
+ 
+ // The color a pen starts with: black in Black 2, white in White 2
+-#ifdef BLACK2
++#if defined(SDK_PORT_3DS)
++#define XTRANSCEIVER_COMM_DRAW_DEFAULT_COLOR (NitroPort_UiThemeIsWhite2() ? 0xffff : 0x8000)
++#elif defined(BLACK2)
+ #define XTRANSCEIVER_COMM_DRAW_DEFAULT_COLOR 0x8000
+ #else
+ #define XTRANSCEIVER_COMM_DRAW_DEFAULT_COLOR 0xffff
+diff --git a/src/communication/xtransceiver/comm/comm_system.c b/src/communication/xtransceiver/comm/comm_system.c
+index 884f753..2dafe71 100644
+--- a/src/communication/xtransceiver/comm/comm_system.c
++++ b/src/communication/xtransceiver/comm/comm_system.c
+@@ -549,6 +549,10 @@ static void CommXtransceiver_CreateBG(const BGSetup *setup, u8 bg, u8 mode) {
+     GFL_BGSystemLoadScript(bg);
+ }
+ 
++#if defined(SDK_PORT_3DS)
++#include "nitro_port_options.h"
++#endif
++
+ static void CommXtransceiver_LoadResources(CommXtransceiverWork *sys) {
+     PlayerInfo *player = GetGameDataPlayerInfo(sys->param->gameData);
+     ArcTool *arc;
+@@ -557,11 +561,20 @@ static void CommXtransceiver_LoadResources(CommXtransceiverWork *sys) {
+     void *file;
+ 
+     sys->arc = GFL_ArcSystemCreateFileHandle(ARCID_TVT, sys->heapId);
++#if defined(SDK_PORT_3DS)
++    {
++        int target = NitroPort_AccentThemeResolved((int)getTrainerGender(player));
++        int baseGender = NitroPort_AccentThemeBaseGender((int)getTrainerGender(player));
++        GFL_G2DIOLoadArcNCLRAccent(sys->arc, baseGender ? 6 : 7, 4, 0, 0, 0xc0, sys->heapId,
++                                   baseGender ? NITRO_ACCENT_BASE_PINK : NITRO_ACCENT_BASE_BLUE, target);
++    }
++#else
+     if (getTrainerGender(player) == GENDER_MALE) {
+         GFL_G2DIOLoadArcNCLRDefault(sys->arc, 7, 4, 0, 0xc0, sys->heapId);
+     } else {
+         GFL_G2DIOLoadArcNCLRDefault(sys->arc, 6, 4, 0, 0xc0, sys->heapId);
+     }
++#endif
+     GFL_BGSystemLoadArcNCGRStatic(sys->arc, 12, 7, 0, 0, FALSE, sys->heapId);
+     loadBGScreenToVramByFileNoReserveNegAlign(sys->arc, 14, 7, 0, 0, FALSE, sys->heapId);
+     GFL_BGSystemLoadScript(7);
+@@ -605,12 +618,23 @@ static void CommXtransceiver_LoadResources(CommXtransceiverWork *sys) {
+     CellActor_SetVisible(sys->talkerCursor, FALSE);
+     CellActor_SetAutoAnim(sys->talkerCursor, TRUE);
+ 
++#if defined(SDK_PORT_3DS)
++    {
++        int target = NitroPort_AccentThemeResolved((int)getTrainerGender(player));
++        int baseGender = NitroPort_AccentThemeBaseGender((int)getTrainerGender(player));
++        file = GFL_G2DIOReadNCLRArc(sys->arc, baseGender ? 6 : 7, &palette, sys->heapId);
++        MIi_CpuCopy32((u8 *)palette->pRawData + 0xc0, sys->palettes, sizeof(sys->palettes));
++        NitroPort_AccentRecolorPalette((u16 *)sys->palettes, (int)(sizeof(sys->palettes) / sizeof(u16)),
++                                       baseGender ? NITRO_ACCENT_BASE_PINK : NITRO_ACCENT_BASE_BLUE, target);
++    }
++#else
+     if (getTrainerGender(player) == GENDER_MALE) {
+         file = GFL_G2DIOReadNCLRArc(sys->arc, 7, &palette, sys->heapId);
+     } else {
+         file = GFL_G2DIOReadNCLRArc(sys->arc, 6, &palette, sys->heapId);
+     }
+     MIi_CpuCopy32((u8 *)palette->pRawData + 0xc0, sys->palettes, sizeof(sys->palettes));
++#endif
+     GFL_HeapFree(file);
+ }
+ 
+diff --git a/src/communication/xtransceiver/local/local_util.c b/src/communication/xtransceiver/local/local_util.c
+index b00b2ba..c20b769 100644
+--- a/src/communication/xtransceiver/local/local_util.c
++++ b/src/communication/xtransceiver/local/local_util.c
+@@ -238,12 +238,29 @@ u32 LocalXtransceiverUtil_GetTime(GameData *gameData) {
+     return LOCAL_XTRANSCEIVER_TIME_NIGHT;
+ }
+ 
++#if defined(SDK_PORT_3DS)
++#include "nitro_port_options.h"
++#endif
++
+ LocalXtransceiverBG *LocalXtransceiverBG_Create(GameData *gameData, HeapID heapId, u32 swapPalette) {
+     LocalXtransceiverBG *bg = GFL_HeapAllocate(heapId, sizeof(LocalXtransceiverBG), TRUE, "local_tvt_util.c", 126);
+     BOOL isMale = TRUE;
+     PlayerInfo *playerInfo = GetGameDataPlayerInfo(gameData);
+     ArcTool *arc = GFL_ArcSystemCreateFileHandle(ARCID_TVT, heapId);
+ 
++#if defined(SDK_PORT_3DS)
++    {
++        int target = NitroPort_AccentThemeResolved((int)getTrainerGender(playerInfo));
++        int baseGender = NitroPort_AccentThemeBaseGender((int)getTrainerGender(playerInfo));
++        if (swapPalette) {
++            GFL_G2DIOLoadArcNCLRDefault(arc, baseGender ? 7 : 6, PALTYPE_SUB_BG, 0, 3 * 0x20, heapId);
++        } else {
++            GFL_G2DIOLoadArcNCLRAccent(arc, baseGender ? 6 : 7, PALTYPE_SUB_BG, 0, 0, 3 * 0x20, heapId,
++                                       baseGender ? NITRO_ACCENT_BASE_PINK : NITRO_ACCENT_BASE_BLUE, target);
++        }
++    }
++    (void)isMale;
++#else
+     if (getTrainerGender(playerInfo) != GENDER_MALE) {
+         isMale = FALSE;
+     }
+@@ -252,6 +269,7 @@ LocalXtransceiverBG *LocalXtransceiverBG_Create(GameData *gameData, HeapID heapI
+     } else {
+         GFL_G2DIOLoadArcNCLRDefault(arc, 6, PALTYPE_SUB_BG, 0, 3 * 0x20, heapId);
+     }
++#endif
+     GFL_BGSystemLoadArcNCGRStatic(arc, 12, BG_SUB_NOISE, 0, 0, FALSE, heapId);
+     loadBGScreenToVramByFileNoReserveNegAlign(arc, 14, BG_SUB_NOISE, 0, 0, FALSE, heapId);
+     GFL_BGSystemLoadScript(BG_SUB_NOISE);
+diff --git a/src/demo/intro/intro_command.c b/src/demo/intro/intro_command.c
+index c0fbbaf..d2c7547 100644
+--- a/src/demo/intro/intro_command.c
++++ b/src/demo/intro/intro_command.c
+@@ -72,8 +72,14 @@ typedef BOOL (*IntroCommandFunction)(IntroCommand *cmd, IntroCommandWork *work,
+ typedef BOOL (*IntroCondFunction)(IntroCommand *cmd);
+ typedef void (*IntroWordFunction)(IntroCommand *cmd, u32 slot);
+ 
++#if defined(SDK_PORT_3DS)
++#include "nitro_port_options.h"
++#endif
++
+ // Each version has its own palette for the BGs
+-#ifdef BLACK2
++#if defined(SDK_PORT_3DS)
++#define BG_PALETTE_FILE (NitroPort_UiThemeIsWhite2() ? 1 : 2)
++#elif defined(BLACK2)
+ #define BG_PALETTE_FILE 2
+ #else
+ #define BG_PALETTE_FILE 1
+diff --git a/src/demo/intro/intro_g3d.c b/src/demo/intro/intro_g3d.c
+index 4273016..c3a1be6 100644
+--- a/src/demo/intro/intro_g3d.c
++++ b/src/demo/intro/intro_g3d.c
+@@ -1,5 +1,8 @@
+ #include "types.h"
+ #include "constants/arc.h"
++#if defined(SDK_PORT_3DS)
++#include "nitro_port_options.h"
++#endif
+ #include "constants/sound.h"
+ #include "demo/intro/intro.h"
+ #include "gfl/g3d/g3d_system.h"
+@@ -50,6 +53,14 @@ enum {
+ 
+ // The model and its animations, which differ by version
+ // clang-format off
++#if defined(SDK_PORT_3DS)
++static const G3DSceneResourceSetup sResourcesBlack2[] = {
++    { ARCID_INTRO, 22, 0 }, { ARCID_INTRO, 16, 0 }, { ARCID_INTRO, 17, 0 }, { ARCID_INTRO, 18, 0 }, { ARCID_INTRO, 12, 0 }, { ARCID_INTRO, 13, 0 },
++};
++static const G3DSceneResourceSetup sResourcesWhite2[] = {
++    { ARCID_INTRO, 23, 0 }, { ARCID_INTRO, 19, 0 }, { ARCID_INTRO, 20, 0 }, { ARCID_INTRO, 21, 0 }, { ARCID_INTRO, 14, 0 }, { ARCID_INTRO, 15, 0 },
++};
++#endif
+ static const G3DSceneResourceSetup sResources[] = {
+ #ifdef BLACK2
+     { ARCID_INTRO, 22, 0 }, { ARCID_INTRO, 16, 0 }, { ARCID_INTRO, 17, 0 }, { ARCID_INTRO, 18, 0 }, { ARCID_INTRO, 12, 0 }, { ARCID_INTRO, 13, 0 },
+@@ -89,7 +100,16 @@ IntroG3d *IntroG3d_Create(IntroGraphic *graphic, u32 mode, HeapID heapId) {
+         GFL_G3DCameraCreate(G3DCAM_PROJECTION_ORTHO, FX32_CONST(6), -FX32_CONST(6), -FX32_CONST(8), FX32_CONST(8),
+                             FX32_ONE, FX32_CONST(1024), FX32_ONE, &position, &upVector, &target, heapId);
+     if (mode != INTRO_MODE_PLAYER_NAMED && mode != INTRO_MODE_RIVAL_NAMED) {
++#if defined(SDK_PORT_3DS)
++        static const G3DSceneSetup sSceneSetupBlack2 = { sResourcesBlack2, NELEMS(sResourcesBlack2), sActors,
++                                                         NELEMS(sActors) };
++        static const G3DSceneSetup sSceneSetupWhite2 = { sResourcesWhite2, NELEMS(sResourcesWhite2), sActors,
++                                                         NELEMS(sActors) };
++        g3d->scene = GFL_G3DManagerNewScene(g3d->manager,
++                                            NitroPort_UiThemeIsWhite2() ? &sSceneSetupWhite2 : &sSceneSetupBlack2);
++#else
+         g3d->scene = GFL_G3DManagerNewScene(g3d->manager, &sSceneSetup);
++#endif
+         actor = GFL_G3DManagerGetActor(g3d->manager, g3d->scene);
+         GFL_G3DActorBindAnim(actor, INTRO_G3D_ANIM_OPEN_JOINT);
+         GFL_G3DActorBindAnim(actor, INTRO_G3D_ANIM_OPEN_MATERIAL);
+diff --git a/src/demo/title/title_start_menu.c b/src/demo/title/title_start_menu.c
+index 3256192..4c9e5ac 100644
+--- a/src/demo/title/title_start_menu.c
++++ b/src/demo/title/title_start_menu.c
+@@ -1148,7 +1148,15 @@ static void StartMenu_LoadBGGraphics(void) {
+     LoadSystemMessageBox(0, 1, 14, 0, HEAPID_START_MENU);
+     GFL_BGSystemLoadNCLRDefault(ARCID_FONT, 5, 0, 15 * 0x20, 0x20, HEAPID_START_MENU);
+     GFL_BGSystemLoadNCLRDefault(ARCID_FONT, 5, 4, 15 * 0x20, 0x20, HEAPID_START_MENU);
+-#ifdef WHITE2
++#if defined(SDK_PORT_3DS)
++    if (NitroPort_UiThemeIsWhite2()) {
++        // White 2 draws BGs 3 and 6, one on each screen, in palette 4
++        GFL_BGSystemSetScriptPaletteNumber(3, 0, 0, 32, 24, 4);
++        GFL_BGSystemSetScriptPaletteNumber(6, 0, 0, 32, 24, 4);
++        GFL_BGSystemQueueScriptLoad(3);
++        GFL_BGSystemQueueScriptLoad(6);
++    }
++#elif defined(WHITE2)
+     // White 2 draws BGs 3 and 6, one on each screen, in palette 4
+     GFL_BGSystemSetScriptPaletteNumber(3, 0, 0, 32, 24, 4);
+     GFL_BGSystemSetScriptPaletteNumber(6, 0, 0, 32, 24, 4);
+@@ -1221,6 +1229,19 @@ static void StartMenu_InitWindows(StartMenuWork *work) {
+     fmt = GFL_MessageDataLoadStringBufferNew(work->messageData, StartMenu_Text_Empty_3);
+     copyVarForText(work->wordSet, 0, work->playerInfo);
+     GFL_WordSetFormatStringBuffer(work->wordSet, work->stringBuffer, fmt);
++#if defined(SDK_PORT_3DS)
++    {
++        int target = NitroPort_AccentThemeResolved((int)getTrainerGender(work->playerInfo));
++        u16 nameColor = PRINT_COLOR(3, 4, 0);
++        if (target == NITRO_ACCENT_PINK || target == NITRO_ACCENT_RED) {
++            nameColor = PRINT_COLOR(5, 6, 0);
++        } else if (target == NITRO_ACCENT_BLACK) {
++            nameColor = PRINT_COLOR(1, 2, 0);
++        }
++        PrintWindow_Print(&work->windows[WINDOW_PLAYER_NAME], work->printQueue, 0, 0, work->stringBuffer, work->font,
++                          nameColor);
++    }
++#else
+     if (getTrainerGender(work->playerInfo) == GENDER_MALE) {
+         PrintWindow_Print(&work->windows[WINDOW_PLAYER_NAME], work->printQueue, 0, 0, work->stringBuffer, work->font,
+                           PRINT_COLOR(3, 4, 0));
+@@ -1228,6 +1249,7 @@ static void StartMenu_InitWindows(StartMenuWork *work) {
+         PrintWindow_Print(&work->windows[WINDOW_PLAYER_NAME], work->printQueue, 0, 0, work->stringBuffer, work->font,
+                           PRINT_COLOR(5, 6, 0));
+     }
++#endif
+     GFL_StringBufFree(fmt);
+ 
+     // Where the player saved, or where the player goes next after flag 0x965 is set
+diff --git a/src/field/effect/effect_save_anim.c b/src/field/effect/effect_save_anim.c
+index 1067512..19215e0 100644
+--- a/src/field/effect/effect_save_anim.c
++++ b/src/field/effect/effect_save_anim.c
+@@ -83,12 +83,25 @@ void FieldSaveAnim_Stop(FieldSaveAnim *anim) {
+     }
+ }
+ 
++#if defined(SDK_PORT_3DS)
++#include "nitro_port_options.h"
++#endif
++
+ static void FieldSaveAnim_LoadResource(FieldSaveAnim *anim, HeapID heapId) {
+     ArcTool *arc = GFL_ArcSystemCreateFileHandle(ARCID_FIELD_SAVEANIME, heapId);
+     u32 gender = getTrainerGender(GetGameDataPlayerInfo(GSYS_GetGameData(Field_GetGameSystem(anim->field))));
+ 
+     anim->bitmap = GFL_G2DIOLoadBitmap(ARCID_FIELD_SAVEANIME, 0, FALSE, heapId);
++#if defined(SDK_PORT_3DS)
++    {
++        int target = NitroPort_AccentThemeResolved((int)gender);
++        int baseGender = NitroPort_AccentThemeBaseGender((int)gender);
++        GFL_G2DIOLoadArcNCLRAccent(arc, 1, 0, SAVE_ANIM_PALETTE_OFFSETS[baseGender] << 5, 0x120, 0x20, heapId,
++                                   baseGender ? NITRO_ACCENT_BASE_PINK : NITRO_ACCENT_BASE_BLUE, target);
++    }
++#else
+     GFL_G2DIOLoadArcNCLR(arc, 1, 0, SAVE_ANIM_PALETTE_OFFSETS[gender] << 5, 0x120, 0x20, heapId);
++#endif
+     GFL_ArcToolFree(arc);
+ }
+ 
+diff --git a/src/field/gimmick/gimmick_aspertia_city.c b/src/field/gimmick/gimmick_aspertia_city.c
+index c29e80f..98337f4 100644
+--- a/src/field/gimmick/gimmick_aspertia_city.c
++++ b/src/field/gimmick/gimmick_aspertia_city.c
+@@ -1,5 +1,8 @@
+ #include "types.h"
+ #include "constants/arc.h"
++#if defined(SDK_PORT_3DS)
++#include "nitro_port_options.h"
++#endif
+ #include "field/gimmick/gimmick_aspertia_city.h"
+ #include "field/map/map.h"
+ #include "field/map/map_expansion_obj.h"
+@@ -22,7 +25,9 @@
+ #define GIMMICK_WORK_ID 1
+ #define GIMMICK_BG 3
+ // The BG's palette in that archive, one for each version
+-#ifdef BLACK2
++#if defined(SDK_PORT_3DS)
++#define GIMMICK_BG_NCLR (NitroPort_UiThemeIsWhite2() ? 5 : 4)
++#elif defined(BLACK2)
+ #define GIMMICK_BG_NCLR 4
+ #else
+ #define GIMMICK_BG_NCLR 5
+diff --git a/src/field/gimmick/gimmick_league_center.c b/src/field/gimmick/gimmick_league_center.c
+index 8cff947..9805707 100644
+--- a/src/field/gimmick/gimmick_league_center.c
++++ b/src/field/gimmick/gimmick_league_center.c
+@@ -1,5 +1,8 @@
+ #include "types.h"
+ #include "constants/arc.h"
++#if defined(SDK_PORT_3DS)
++#include "nitro_port_options.h"
++#endif
+ #include "field/gimmick/gimmick_league_center.h"
+ #include "field/map/map.h"
+ #include "field/map/map_expansion_obj.h"
+@@ -20,7 +23,9 @@
+ #define GIMMICK_WORK_ID 1
+ #define GIMMICK_BG 3
+ // The BG's palette in that archive, one for each version
+-#ifdef BLACK2
++#if defined(SDK_PORT_3DS)
++#define GIMMICK_BG_NCLR (NitroPort_UiThemeIsWhite2() ? 5 : 4)
++#elif defined(BLACK2)
+ #define GIMMICK_BG_NCLR 4
+ #else
+ #define GIMMICK_BG_NCLR 5
+diff --git a/src/field/menu/menu.c b/src/field/menu/menu.c
+index 588722e..b56ae3f 100644
+--- a/src/field/menu/menu.c
++++ b/src/field/menu/menu.c
+@@ -554,6 +554,10 @@ void FieldMenu_UpdateScroll(FieldMenu *menu) {
+     }
+ }
+ 
++#if defined(SDK_PORT_3DS)
++#include "nitro_port_options.h"
++#endif
++
+ static void FieldMenu_LoadResources(FieldMenu *menu, ArcTool *arc, u8 menuType, FieldMessageBG *messageBGSystem) {
+     static const BGSetup sFieldMenuBG6Setup = { 0, 0, 0x1000, 0, 2, 0, 0xc, 0, 0x5800, 0, 1, 0, 0 };
+     static const BGSetup sFieldMenuBG7Setup = { 0, 0, 0x800, 0, 1, 0, 0xa, 0, 0x5800, 0, 3, 0, 0 };
+@@ -576,7 +580,9 @@ static void FieldMenu_LoadResources(FieldMenu *menu, ArcTool *arc, u8 menuType,
+     GFL_BGSystemClearScript(7);
+     GFL_BGSystemMoveBG(6, BG_MOVE_SET_Y, -5);
+     // Each version's colors
+-#ifdef BLACK2
++#if defined(SDK_PORT_3DS)
++    GFL_G2DIOLoadArcNCLRDefault(arc, NitroPort_UiThemeIsWhite2() ? 0 : 1, 4, 0, 0, menu->tmpHeapId);
++#elif defined(BLACK2)
+     GFL_G2DIOLoadArcNCLRDefault(arc, 1, 4, 0, 0, menu->tmpHeapId);
+ #else
+     GFL_G2DIOLoadArcNCLRDefault(arc, 0, 4, 0, 0, menu->tmpHeapId);
+@@ -704,7 +710,12 @@ static void LoadFieldMenuTexts(FieldMenu *menu, ArcTool *arc, u8 menuType) {
+                 setup.cellFile = 0x18;
+                 setup.animFile = 0x23;
+             }
++#if defined(SDK_PORT_3DS)
++            if (itemId == FIELD_MENU_ITEM_POKEDEX &&
++                NitroPort_AccentThemeResolved((int)getTrainerGender(menu->playerInfo)) == NITRO_ACCENT_PINK) {
++#else
+             if (itemId == FIELD_MENU_ITEM_POKEDEX && getTrainerGender(menu->playerInfo) == GENDER_FEMALE) {
++#endif
+                 setup.charFile = 0xe;
+                 setup.cellFile = 0x1e;
+                 setup.animFile = 0x29;
+diff --git a/src/field/menu/menu_place_name.c b/src/field/menu/menu_place_name.c
+index e498968..8c09795 100644
+--- a/src/field/menu/menu_place_name.c
++++ b/src/field/menu/menu_place_name.c
+@@ -196,6 +196,7 @@ static const CellActorSurfaceSetup sPlaceNameSurfaceSetup = { 0, 0, 256, 192, 0,
+ static const BGSetup sPlaceNameBGSetup = { 0, 0, 0x800, 0, 1, 0, 2, 1, 0x8000, 0, 1, 0, 0 };
+ 
+ #if defined(SDK_PORT_3DS)
++#include "nitro_port_options.h"
+ #include "nitro_port_wide.h"
+ static BOOL sPlaceNameWideActive;
+ #endif
+@@ -224,7 +225,11 @@ PlaceName *FieldPlaceName_Create(GameSystem *gsys, HeapID heapId, FieldMessageBG
+     PlaceName_CreateBmpOam(work);
+     PlaceName_CreateLetters(work);
+     GFL_BGSystemCreateBG(3, &sPlaceNameBGSetup, BGMODE_TEXT);
++#if defined(SDK_PORT_3DS)
++    if (NitroPort_UiThemeIsWhite2()) {
++#else
+     if (isGameVerWhite2()) {
++#endif
+         PlaceName_LoadPaletteFile(work, 4);
+         PlaceName_LoadCharFile(work, 3);
+         PlaceName_LoadScreenFile(work, 5);
+diff --git a/src/field/menu/menu_place_name_letter.c b/src/field/menu/menu_place_name_letter.c
+index 9ceeeb8..b37cb92 100644
+--- a/src/field/menu/menu_place_name_letter.c
++++ b/src/field/menu/menu_place_name_letter.c
+@@ -10,6 +10,9 @@
+ #include "gfl/heap/heap.h"
+ #include "nitro/fx.h"
+ #include "system/game/game_version.h"
++#if defined(SDK_PORT_3DS)
++#include "nitro_port_options.h"
++#endif
+ #include "system/ui/ui_bmp_oam.h"
+ #include "system/ui/ui_print_system.h"
+ #include "system/zone/zone_data.h"
+@@ -378,9 +381,15 @@ static u32 PlaceNameText_Print(PlaceNameLetter *letter, PlaceNameTextWork *work,
+         break;
+     case PLACE_NAME_TEXT_PRINT_NAME: {
+         u16 color = 0x440;
++#if defined(SDK_PORT_3DS)
++        if (NitroPort_UiThemeIsWhite2()) {
++            color = 0x3c40;
++        }
++#else
+         if (getGameVersion() == VERSION_WHITE2) {
+             color = 0x3c40;
+         }
++#endif
+         PrintQueue_PrintColor(work->queue, work->bitmap, 0, 0, work->text.name, work->text.font, color);
+         (*step)++;
+         break;
+diff --git a/src/gfl/archive/archive_arc_util.c b/src/gfl/archive/archive_arc_util.c
+index 7f596fe..6303890 100644
+--- a/src/gfl/archive/archive_arc_util.c
++++ b/src/gfl/archive/archive_arc_util.c
+@@ -194,6 +194,12 @@ static void GFL_BGSystemLoadNSCR(void *file, u32 bg, u32 offset, u32 paletteOffs
+     GFL_HeapFree(file);
+ }
+ 
++#if defined(SDK_PORT_3DS)
++#include "nitro_port_options.h"
++static int sNclrAccentBaseMode;
++static int sNclrAccentTargetTheme;
++#endif
++
+ void GFL_BGSystemLoadNCLRDefault(u32 arcId, u32 fileId, u32 type, u32 offset, u32 size, HeapID heapId) {
+     GFL_G2DIOLoadNCLR(arcId, fileId, type, 0, offset, size, heapId);
+ }
+@@ -214,6 +220,24 @@ void GFL_G2DIOLoadArcNCLR(ArcTool *arc, u32 fileId, u32 type, u32 srcOffset, u32
+     GFL_BGSystemLoadNCLR(file, type, srcOffset, offset, size);
+ }
+ 
++#if defined(SDK_PORT_3DS)
++void GFL_BGSystemLoadNCLRAccent(u32 arcId, u32 fileId, u32 type, u32 offset, u32 size, HeapID heapId, int baseMode,
++                                int targetTheme) {
++    sNclrAccentBaseMode = baseMode;
++    sNclrAccentTargetTheme = targetTheme;
++    GFL_G2DIOLoadNCLR(arcId, fileId, type, 0, offset, size, heapId);
++    sNclrAccentTargetTheme = 0;
++}
++
++void GFL_G2DIOLoadArcNCLRAccent(ArcTool *arc, u32 fileId, u32 type, u32 srcOffset, u32 offset, u32 size, HeapID heapId,
++                                int baseMode, int targetTheme) {
++    sNclrAccentBaseMode = baseMode;
++    sNclrAccentTargetTheme = targetTheme;
++    GFL_G2DIOLoadArcNCLR(arc, fileId, type, srcOffset, offset, size, heapId);
++    sNclrAccentTargetTheme = 0;
++}
++#endif
++
+ static const VramLoadFunction sPaletteTypeLookupTable[] = {
+     GX_LoadBGPltt,  GX_LoadOBJPltt,  GX_LoadBGExtPltt,  GX_LoadOBJExtPltt,
+     GXS_LoadBGPltt, GXS_LoadOBJPltt, GXS_LoadBGExtPltt, GXS_LoadOBJExtPltt,
+@@ -239,6 +263,12 @@ static void GFL_BGSystemLoadNCLR(void *file, u32 type, u32 srcOffset, u32 offset
+             }
+             size -= srcOffset;
+         }
++#if defined(SDK_PORT_3DS)
++        if (sNclrAccentTargetTheme > NITRO_ACCENT_DEFAULT) {
++            NitroPort_AccentRecolorPalette((u16 *)palette->pRawData, (int)(size / 2), sNclrAccentBaseMode,
++                                           sNclrAccentTargetTheme);
++        }
++#endif
+         DC_FlushRange(palette->pRawData, size);
+         switch (type) {
+         case PALTYPE_MAIN_BG_EX:
+diff --git a/src/gfl/graphics/graphics_cell_actor.c b/src/gfl/graphics/graphics_cell_actor.c
+index 2983d50..310ed69 100644
+--- a/src/gfl/graphics/graphics_cell_actor.c
++++ b/src/gfl/graphics/graphics_cell_actor.c
+@@ -552,6 +552,12 @@ u32 CellActorSystem_GetCharVramAddr(u32 chars, BOOL sub) {
+     return NNS_G2dGetImageLocation(&proxy, type);
+ }
+ 
++#if defined(SDK_PORT_3DS)
++#include "nitro_port_options.h"
++static int sCellPlttAccentBaseMode;
++static int sCellPlttAccentTargetTheme;
++#endif
++
+ u32 CellActorSystem_LoadPltt(ArcTool *arc, u32 fileId, u32 vramType, u16 offset, HeapID heapId) {
+     return CellActorSystem_LoadPlttRange(arc, fileId, vramType, offset, 0, 0, heapId);
+ }
+@@ -570,6 +576,23 @@ u32 CellActorSystem_LoadPlttRange(ArcTool *arc, u32 fileId, u32 vramType, u16 of
+     return idx;
+ }
+ 
++#if defined(SDK_PORT_3DS)
++u32 CellActorSystem_LoadPlttAccent(ArcTool *arc, u32 fileId, u32 vramType, u16 offset, HeapID heapId, int baseMode,
++                                   int targetTheme) {
++    return CellActorSystem_LoadPlttRangeAccent(arc, fileId, vramType, offset, 0, 0, heapId, baseMode, targetTheme);
++}
++
++u32 CellActorSystem_LoadPlttRangeAccent(ArcTool *arc, u32 fileId, u32 vramType, u16 offset, u16 start, u16 count,
++                                        HeapID heapId, int baseMode, int targetTheme) {
++    u32 idx;
++    sCellPlttAccentBaseMode = baseMode;
++    sCellPlttAccentTargetTheme = targetTheme;
++    idx = CellActorSystem_LoadPlttRange(arc, fileId, vramType, offset, start, count, heapId);
++    sCellPlttAccentTargetTheme = 0;
++    return idx;
++}
++#endif
++
+ u32 CellActorSystem_LoadPlttEx(ArcTool *arc, u32 fileId, u32 vramType, u16 offset, HeapID heapId) {
+     u32 idx = CellActor_FindFreePltt(&g_CellActorSystem->res);
+ 
+@@ -2159,6 +2182,13 @@ static void CellActorResourceManager_SetupPlttRange(CellActorResourceManager *ma
+             pltt->pRawData = (u8 *)pltt->pRawData + start * 32;
+             pltt->szByte -= start * 32;
+         }
++#if defined(SDK_PORT_3DS)
++        if (sCellPlttAccentTargetTheme > NITRO_ACCENT_DEFAULT) {
++            u32 recolorBytes = (count != 0 && count * 32 < pltt->szByte) ? (u32)(count * 32) : pltt->szByte;
++            NitroPort_AccentRecolorPalette((u16 *)pltt->pRawData, (int)(recolorBytes / 2), sCellPlttAccentBaseMode,
++                                           sCellPlttAccentTargetTheme);
++        }
++#endif
+         if (count != 0 && start + count <= maxPalettes && count * 32 < pltt->szByte) {
+             pltt->szByte = count * 32;
+         }
+diff --git a/src/tournament/battle_subway/battle_subway_subway_map.c b/src/tournament/battle_subway/battle_subway_subway_map.c
+index cb4f78c..fcef7eb 100644
+--- a/src/tournament/battle_subway/battle_subway_subway_map.c
++++ b/src/tournament/battle_subway/battle_subway_subway_map.c
+@@ -61,6 +61,10 @@ static const SubwayMapBGSetup sSubBGSetups[1] = {
+       TRUE },
+ };
+ 
++#if defined(SDK_PORT_3DS)
++#include "nitro_port_options.h"
++#endif
++
+ static BOOL SubwayMap_Init(GameProc *proc, u32 *state, void *param, void *data) {
+     SubwayMapWork *work;
+     ArcTool *arc;
+@@ -98,7 +102,18 @@ static BOOL SubwayMap_Init(GameProc *proc, u32 *state, void *param, void *data)
+         palette = FALSE;
+     }
+     arc = GFL_ArcSystemCreateFileHandle(ARCID_C_GEAR, heapId);
++#if defined(SDK_PORT_3DS)
++    {
++        int rawGender = (work->param->playerInfo->gender == GENDER_FEMALE) ? 1 : 0;
++        int target = NitroPort_AccentThemeResolved(rawGender);
++        int baseGender = NitroPort_AccentThemeBaseGender(rawGender);
++        GFL_G2DIOLoadArcNCLRAccent(arc, (u32)baseGender, PALTYPE_SUB_BG, 0, 0, 0, heapId,
++                                   baseGender ? NITRO_ACCENT_BASE_PINK : NITRO_ACCENT_BASE_BLUE, target);
++    }
++    (void)palette;
++#else
+     GFL_G2DIOLoadArcNCLRDefault(arc, palette, PALTYPE_SUB_BG, 0, 0, heapId);
++#endif
+     GFL_BGSystemLoadArcNCGRStatic(arc, 2, BG_SUB_MAP, 0, 0, FALSE, heapId);
+     loadBGScreenToVramByFileNoReserveNegAlign(arc, 3, BG_SUB_MAP, 0, 0, FALSE, heapId);
+     GFL_ArcToolFree(arc);

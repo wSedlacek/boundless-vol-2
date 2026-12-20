@@ -1,0 +1,110 @@
+{
+  "schema_version": 1,
+  "game_id": "black2",
+  "variant_id": "boundless-b2-cascade",
+  "content_version": "1.1.0-enhanced-redux",
+  "save": {
+    "dir": "sdmc:/3ds/pokebw-3ds/boundless-b2",
+    "schema": "bw2-boundless-1m",
+    "size_bytes": 1048576
+  },
+  "presentation": {
+    "title_short": "Boundless Black 2",
+    "title_long": "Pokemon Boundless Black 2 Enhanced Redux",
+    "publisher": "bw2-3ds",
+    "banner_mode": "3d",
+    "kyurem": "black"
+  },
+  "base_rom": {
+    "game": "black2",
+    "sha256": "2e6b2415354aa41471bc7617068dce059a59931bf5c4348a264f8043f297683a",
+    "sha1": "e51e6dfb8678a3d19dcd2a10691b96a569ca0abb"
+  },
+  "patches": [
+    {
+      "id": "boundless-b2-v1.1.0-enhanced-base",
+      "format": "xdelta",
+      "path": "/path/to/boundless-black-2-v1.1.0-with-cascade-features-from-black2.xdelta",
+      "patch_sha256": "64be3a63b7e81d8e9521b62186bcc8305b05ad8ff1903158a7ce9cdc2d30a0a1",
+      "input_sha256": "2e6b2415354aa41471bc7617068dce059a59931bf5c4348a264f8043f297683a",
+      "output_sha256": "8aaf515be0fb6c3c13a593d0b518e9a06bdb7a1f4c50b4058fe9a6931247c5c4"
+    },
+    {
+      "id": "boundless-b2-redux",
+      "format": "xdelta",
+      "path": "/path/to/boundless-black2-redux.xdelta",
+      "patch_sha256": "2b2dce6ca79ab1259a2971ab8dd49b78055c7f5b80d20b40de2f8997a3bce679",
+      "input_sha256": "8aaf515be0fb6c3c13a593d0b518e9a06bdb7a1f4c50b4058fe9a6931247c5c4",
+      "output_sha256": "4612111f7b22624da6fb129fe35826a9bfe0296373f5198bcdc73c0431de1ce7"
+    }
+  ],
+  "expected_final_sha256": "4612111f7b22624da6fb129fe35826a9bfe0296373f5198bcdc73c0431de1ce7",
+  "compatibility_package": {
+    "id": "boundless-b2",
+    "version": "1.1.0-enhanced-redux",
+    "mode": "compat-package",
+    "allow_executable_changes": true,
+    "expected_executable_sha256": {
+      "arm9": "2e6685ee763fc0dd5e5d4af9417abd6d228feffab6b4717b7398b47e42fb1b30",
+      "ov9_0012": "2009040593b9f77b499a01df32501a943be9ab2e935540cb23b919b29bccf923",
+      "ov9_0033": "917332f338770b34e82bf3299c2797625c85c044d4f699243329c1d250921a66",
+      "ov9_0035": "82db7f9815f2c9441c60af2fe460c51e7387e31803cc5e2840ee28232fd4e45f",
+      "ov9_0036": "119e1942cf8d1908e76cd42ac0e2f59efe560affe482acf21f95a0ce38a7c460",
+      "ov9_0050": "1d74a4d3521111db68e7d44a64678f5e51bade0f4f5455218f73cd5432943004",
+      "ov9_0055": "d954e6c48668bece185e9309030230096ec6f7506bd9fce7c9392a87fed70211",
+      "ov9_0056": "c70ba9560575f973379df025b6f441ebed33be2240b3493482845afb3da48e18",
+      "ov9_0060": "82ade8db0a312094e5458cb071cf114dc8bebccbfee75d17b5ca607b73bb8b8e",
+      "ov9_0065": "9e355640c73adacb70f98e6f1953f3fcfc72d61ebbf19b402d2f63c9b34152dd",
+      "ov9_0079": "b58c828786d887f660d392cf3003e39535d9b04a8acdf0998c5c9833521baae7",
+      "ov9_0086": "a51bc01d93fa743a84130d3194fb7f8654fd663b7c00cac8e2143f3ba60e957a",
+      "ov9_0087": "7217bb89049e5fcb87cb8f4166a42bcb7792f4bf5cb373fea97296ce8a51070a",
+      "ov9_0127": "52e85e05115331b9c94e45275e693eadaab5e487ff3c322787ce72a80a284c66",
+      "ov9_0132": "b9a09ee5f0688523922c04ef4af099255dfa927cd71f7a2d2de49b5ba564a140",
+      "ov9_0134": "a7d48d1ecde459a124f30407eb3e9441744b1edc868acd03b4664f294c1390d9",
+      "ov9_0135": "1035fb16ec2c22b5af67bbf7d40acb4e2be423e50e90290f158519bfa553bf9d",
+      "ov9_0140": "abfd42d6b577d45902eb59f86766d070313391f87ebd5091a2d0db6e31645e42",
+      "ov9_0142": "d55b35051cae99e7774925a121f454b2e04ffc19d946dd02c63acb947773f979",
+      "ov9_0144": "b14912342b6e46595791769da4b35387df672c406586c14b3ea5157b08349df2",
+      "ov9_0145": "c304a2ca6e2b5ed8478bf6fbed22121d0f9ea375035414e3662465bea1a819bc",
+      "ov9_0162": "72c364783e57daf740307991c225f3e45990597b0c0375e35b193f9bb278a32b",
+      "ov9_0165": "c715c1d4557fec9b76552de977f17971b925782f6653e0c13566d0b6d23134d3",
+      "ov9_0166": "1077b56a037c21005f2884bc13c025dbb32ffe064d5ad9592e3b8c1119801652",
+      "ov9_0167": "b1f6dc7f20c2e6ddeff5cc558e6bc4ea1a4453918afd7d4b833bfe3d388a0d85",
+      "ov9_0168": "a101910e58e685b6006cdd88c67e85d41cb16aa29a40ee2391f9aef8f731b961",
+      "ov9_0169": "b5ce5e862f865ff38eb258e434b2593f5e5f0d7f4f99b1f751ca3601928afb6d",
+      "ov9_0170": "b1797c2e58b5162607d42cef1f61d46e62a4ad3e895ed9c2a61b6b3ce5b8d50c",
+      "ov9_0186": "ae8bb3ce4359756864a4cd812d49023f045026566e2aac7826c69daa9b44f0bb",
+      "ov9_0187": "4122033aa7b81dcd65e02d2942643f2ef93a6a23a0d988d75da53fa6cf35d98d",
+      "ov9_0194": "0dfe618c88fa0585a1c2d8db1204a86324a4f4654c5ddb97f1453e23c55873c1",
+      "ov9_0197": "652429676abb42776572278865b28e5ac60d75b0da572ca0f9624028b3e9f64b",
+      "ov9_0207": "39603e976d0f2f30b64815536a423f0a55f09991fc3fec8c9be51485968a4c0d",
+      "ov9_0210": "68b9789382011a2edb927929f3b4fd7cd25cf1caf16334feb40ce3d8940ff969",
+      "ov9_0214": "4ae63e3872fb065861483a3613ee26401d335824d91c6f63f1c2cf94db90be27",
+      "ov9_0255": "9c40727b91e07091e93033a9b43871b0336773a7af5f687fc4903c8cb90e4a01",
+      "ov9_0258": "3ca50516ebf4c9b7ed698119decb0408aa40ade1db3643931a3f4c2e2a84e343",
+      "ov9_0259": "3e76f55932c849184b87371638c87d04120afdd84c00e13a8ffd53d1bd40a6f9",
+      "ov9_0265": "5244e94981f320eeef2d565c948a03951774358874d6642e8c00e157e512ad16",
+      "ov9_0273": "c12d57c87bcc58f290b6ed650cc063ed7c66a33a5f9440d48d3fa9e23bcbeeb8",
+      "ov9_0284": "7be74636e21af6cbe73d2a0177b9dad35721096cd827148fe76c915a044d1954",
+      "ov9_0286": "d5626179b8ff55615da41de8f812a17e981a119ecfe37a930bdf87c88c09a27b",
+      "ov9_0287": "7879027b288fc1848d8c6b83de8790670b43c5edfe9395e80c91d46a376dcc66",
+      "ov9_0288": "fea9be81309568947282eae1198d791a7e6dca53d845009016e9c7204d946b9a",
+      "ov9_0293": "25f3f91fc412a52c76fae76a860110cbdba96b5bbc166391c97e65a25c32f874",
+      "ov9_0294": "cea18057b09ed8dffee084ae9ef152c4f7f38ba63429ca4bada5c7c5bbd882f7",
+      "ov9_0296": "25008644fbae091d4b5fd5cc102708771168035550e6619aebb18cc436fef27b",
+      "ov9_0298": "4a462ab5d892c6ba7178c223104f0b156509e0761bbcde4a6c82bf4519518722",
+      "ov9_0299": "f541acc80ccca6b4efd4a7afd21a21fb37b6b47f1adf4e4f1991cdbd4d200420",
+      "ov9_0302": "54054a85e020c6b20cfdb8e4c5480b145da4c6973942c8d288a77dcd1cae10a1",
+      "ov9_0322": "b22ef1eb819d296bc5ddf69bef376aa6e41784aa9e40655c7da52795b69ce54c",
+      "ov9_0326": "ccddfbea6cb61ac408bf6ea72a173c5433b6ee575a2d019956bf9446aa9efc7f",
+      "ov9_0332": "0c537cd86fb383ac6902be3fdddfc5451b29173897ce8fd59caa1c7ac8332ad5",
+      "ov9_0338": "1c46d1c97317eea955fa873762e9a053de7a557e24683e068c4f43e7e1c579af"
+    },
+    "resource_limits": {
+      "max_nitrofs_files": 512
+    }
+  },
+  "unique_id": "0xB2D61",
+  "title_id": "000400000B2D6100",
+  "product_code": "CTR-H-BB2C"
+}
