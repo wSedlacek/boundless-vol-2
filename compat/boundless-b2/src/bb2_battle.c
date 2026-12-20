@@ -1503,7 +1503,7 @@ static u32 count_johto_badges(EventWork *ew) {
     return jb;
 }
 
-u32 bb2_battle_get_post_unova_cap(bool is_redux) {
+u32 bb2_battle_get_post_unova_cap(bool is_vol2) {
     SaveControl *sc = SaveControl_GetInstance();
     if (sc == NULL) {
         return 0u;
@@ -1522,7 +1522,7 @@ u32 bb2_battle_get_post_unova_cap(bool is_redux) {
         return 95u;
     }
     u32 jb = count_johto_badges(ew);
-    if (is_redux) {
+    if (is_vol2) {
         u32 jcap = (u32)kJohtoVol2Caps[jb];
         /* Work 0x5182 >= 1 = Johto Victory Road Silver #3 (tr_1260, Ace Lv 88) defeated -> Indigo Plateau cap 90 */
         if (jb >= 8u) {
@@ -1536,8 +1536,8 @@ u32 bb2_battle_get_post_unova_cap(bool is_redux) {
     return (u32)kJohtoBaseCaps[jb];
 }
 
-void bb2_battle_apply_tr3d_scaling(u32 trainerId, PokemonParty *party, bool is_redux) {
-    if (party == NULL || !is_redux) {
+void bb2_battle_apply_tr3d_scaling(u32 trainerId, PokemonParty *party, bool is_vol2) {
+    if (party == NULL || !is_vol2) {
         return;
     }
     /* Dynamic Level Scaling for ALL Nonlinear Johto Act II Gyms, Routes, Dungeons, Rocket HQ, Lyra & Silver #2 */

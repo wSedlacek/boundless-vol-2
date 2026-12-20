@@ -46,7 +46,7 @@ from tools.vol2.vol2_lib import (
 )
 
 ROOT = Path(__file__).resolve().parents[2]
-REDUX_DIR = ROOT / 'data' / 'vol2'
+VOL2_DIR = ROOT / 'data' / 'vol2'
 DB_PATH = ROOT / 'research' / 'romhack_analysis.sqlite'
 
 # Move synergy groups for ability-aware scoring (shared single source of truth from vol2_lib)
@@ -105,11 +105,11 @@ def main() -> None:
     tr_classes = decode_gen5_text(bytes(n002.files[383]))
 
     # Apply Vol. II moves, species, evos, learnsets in memory so route trainers use 100% Vol. II data!
-    for m in json.loads((REDUX_DIR / 'balance_moves.json').read_text()).get('moves', []):
+    for m in json.loads((VOL2_DIR / 'balance_moves.json').read_text()).get('moves', []):
         mid = lut.move_id(m['move'])
         n021.files[mid] = write_move(bytes(n021.files[mid]), m, lut)
 
-    sp_cfg = json.loads((REDUX_DIR / 'balance_species.json').read_text())
+    sp_cfg = json.loads((VOL2_DIR / 'balance_species.json').read_text())
     for s in sp_cfg.get('species', []):
         sid = lut.species_id(s['species'])
         pidx = get_personal_entry_idx(n016, sid, int(s.get('form', 0)))
@@ -120,7 +120,7 @@ def main() -> None:
         tgt = lut.species_id(e['target']) if 'target' in e else None
         n019.files[sid] = patch_evolution_levels(bytes(n019.files[sid]), int(e['new_level']), tgt, replace_method=e.get('replace_method'))
 
-    for ls in json.loads((REDUX_DIR / 'balance_learnsets.json').read_text()).get('learnsets', []):
+    for ls in json.loads((VOL2_DIR / 'balance_learnsets.json').read_text()).get('learnsets', []):
         sid = lut.species_id(ls['species'])
         lidx = get_personal_entry_idx(n016, sid, int(ls.get('form', 0)))
         n018.files[lidx] = patch_learnset(bytes(n018.files[lidx]), ls['add_moves'], lut)
@@ -171,15 +171,15 @@ def main() -> None:
         conn.close()
 
     # Hard safety guard: never overwrite curated trainers_routes.json unless explicitly requested!
-    if (REDUX_DIR / 'trainers_routes.json').exists() and '--force-overwrite-curated' not in sys.argv:
+    if (VOL2_DIR / 'trainers_routes.json').exists() and '--force-overwrite-curated' not in sys.argv:
         raise SystemExit(
             'Refusing to overwrite hand-curated data/vol2/trainers_routes.json! '
             'Edit trainers_routes.json directly or pass --force-overwrite-curated intentionally.'
         )
 
     # Load existing curated trainers (trainer_polish.json retired — all 1,139 trainers are curated directly)
-    curated_ids = {int(t['id']) for t in json.loads((REDUX_DIR / 'trainers_unova.json').read_text())['trainers']}
-    curated_ids |= {int(t['id']) for t in json.loads((REDUX_DIR / 'trainers_johto.json').read_text())['trainers']}
+    curated_ids = {int(t['id']) for t in json.loads((VOL2_DIR / 'trainers_unova.json').read_text())['trainers']}
+    curated_ids |= {int(t['id']) for t in json.loads((VOL2_DIR / 'trainers_johto.json').read_text())['trainers']}
     johto_band: dict[int, tuple[int, int]] = {}
 
     # Pre-cache level-up learnsets per (personal_idx, max_lv)
@@ -464,7 +464,7 @@ def main() -> None:
             'pokemon': out_mons,
         })
 
-    out_path = REDUX_DIR / 'trainers_routes.json'
+    out_path = VOL2_DIR / 'trainers_routes.json'
     out_path.write_text(json.dumps({
         'description': (
             f'Boundless Black 2 Vol. II — 100% ROM-Wide Route, Dungeon, Plasma & Johto Trainer Overhaul '

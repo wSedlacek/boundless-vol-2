@@ -127,7 +127,7 @@ export const CREDIT_GROUPS: ReadonlyArray<CreditGroup> = [
           {
             label: 'Move & Learnset References',
             names:
-              'soupercell & the Radical Red team (4.1 move data), JwowSquared (Radical Red Pokédex), iriv24 (Emerald Imperium), Elite Vol. II team (ER-nextdex), Buffel Saft (Inclement Emerald), Skeli (Unbound / Dynamic Pokémon Expansion), DS Pokémon Hacking',
+              'soupercell & the Radical Red team (4.1 move data), JwowSquared (Radical Red Pokédex), iriv24 (Emerald Imperium), Elite Redux team (ER-nextdex), Buffel Saft (Inclement Emerald), Skeli (Unbound / Dynamic Pokémon Expansion), DS Pokémon Hacking',
           },
           {
             label: 'Showcase & Sprites',
@@ -547,7 +547,7 @@ export const CREDIT_GROUPS: ReadonlyArray<CreditGroup> = [
         author: 'soupercell & dekzeh',
         role: 'Cross-Generation Comparative Analysis',
         details:
-          'Radical Red 4.1 (soupercell & JwowSquared): Gen 1–9 kit buffs, signature co-ownership precedent, boss synergy. Run & Bun (dekzeh): pivot/bait Challenge composition. Emerald Imperium, Elite Vol. II, Sterling Silver, Luminescent Platinum, Vintage White+, Emerald Kaizo: difficulty anatomy, ecology ceilings, and unfair-vs-fair matrices. Adapted into Laws 3/4/8/9/11, signature move/ability registries, lean marts, and facility sanitization.',
+          'Radical Red 4.1 (soupercell & JwowSquared): Gen 1–9 kit buffs, signature co-ownership precedent, boss synergy. Run & Bun (dekzeh): pivot/bait Challenge composition. Emerald Imperium, Elite Redux, Sterling Silver, Luminescent Platinum, Vintage White+, Emerald Kaizo: difficulty anatomy, ecology ceilings, and unfair-vs-fair matrices. Adapted into Laws 3/4/8/9/11, signature move/ability registries, lean marts, and facility sanitization.',
         url: 'https://github.com/JwowSquared/Radical-Red-Pokedex',
         urlLabel: 'Radical Red Dex',
         secondaryUrl: 'https://github.com/Skeli789/Dynamic-Pokemon-Expansion',

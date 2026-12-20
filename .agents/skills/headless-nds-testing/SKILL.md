@@ -29,7 +29,7 @@ make test-nds
 python3 tools/testbed.py run boundless-route19-overworld --platform nds
 python3 tools/testbed.py run boundless-pokedex-strategy --platform nds
 python3 tools/testbed.py run all --platform nds
-python3 tools/testbed.py run --platform nds --tag smoke --variant enhanced
+python3 tools/testbed.py run --platform nds --tag smoke --variant vol1
 
 # One-off ad-hoc macro (buttons, wait:frames, touch:x:y[:gap] or T<x>_<y>, shot:label)
 # Supports inline Save Factory conditions (--preset, --badges, --money, --item, --party-hp, --set, etc.)!
@@ -74,7 +74,7 @@ For custom RAM assertions, memory dumps (`0x02000000..0x023FFFFF`), or branching
 from tools.headless_nds import HeadlessNDS
 from tools.nds_harness import boot_into_overworld, resolve_rom, resolve_save, sha256_file
 
-rom = resolve_rom("redux")
+rom = resolve_rom("vol2")
 _, sav = resolve_save("boundless-route19-starter")
 with HeadlessNDS(rom_path=rom, sav_path=sav) as nds:
     boot_into_overworld(nds, rom_sha=sha256_file(rom), sav_sha=sha256_file(sav), mode="continue")

@@ -45,7 +45,7 @@ def main(argv: list[str] | None = None) -> int:
 
     p_run = sub.add_parser("run", help="Run one parity scenario or 'all'")
     p_run.add_argument("target", help="Scenario name/alias or 'all'")
-    p_run.add_argument("--variant", default="redux", help="NDS ROM variant (default: redux)")
+    p_run.add_argument("--variant", default="vol2", help="NDS ROM variant (default: vol2)")
     p_run.add_argument("--rom", default=None, help="Explicit NDS .nds ROM path")
     p_run.add_argument("--save", default=None, help="Override save slug or .sav path")
     group = p_run.add_mutually_exclusive_group()

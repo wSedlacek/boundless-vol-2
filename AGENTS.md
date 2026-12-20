@@ -114,7 +114,7 @@ Most code changes do not need an internal documentation change. Agents can read 
 - `patches/` — Tracked upstream NDS base patches (`patches/nds/`) and 3DS port/pokebw2 patch stacks (`patches/port/`, `patches/pokebw2/`). Local private extensions live exclusively in gitignored `patches/local/`.
 - `data/vol2/` & `data/guide/` — Layer 2 Vol. II JSON specs (29 NARCs) and unpacked Strategy Guide snapshot assets.
 - `web/` — Svelte 5 + Vite + Bun Interactive Strategy Guide, LiveSync companion, and client-side VCDIFF patcher PWA (see also [web/AGENTS.md](web/AGENTS.md)).
-- `tools/` — Unified build, verification, release, and testbed tooling (`testbed.py`, `release_cia.py`, `workspace.py`, `doctor.py`, `nds/`, `port/`, `redux/`, `guide/`).
+- `tools/` — Unified build, verification, release, and testbed tooling (`testbed.py`, `release_cia.py`, `workspace.py`, `doctor.py`, `nds/`, `port/`, `vol2/`, `guide/`).
 - `tests/` — Unit/host tests (`tests/nds/`, `tests/port/`, `tests/native/`) and the single unified replay scenario catalog (`tests/replays/scenarios.json`).
 - `.agents/skills/` — Project Agent Skills (single source of truth; `.claude/skills`, `.codex/skills`, `.grok/skills` symlink here — validate with `python3 .agents/check-skills.py`).
 
@@ -128,7 +128,7 @@ Read the matching doc before changing code in that area; review enforces them.
 | **NDS ↔ 3DS parity (read on every edit)** | [01_nds-3ds-parity.md](docs/internals/01_nds-3ds-parity.md)                                                |
 | NDS Layer 1 payloads & overlays          | [02_nds-architecture.md](docs/internals/02_nds-architecture.md)                                            |
 | Native 3DS port, patches & upstream sync | [03_3ds-port-and-patches.md](docs/internals/03_3ds-port-and-patches.md)                                    |
-| Vol. II doctrine, progression & Web PWA    | [04_redux-and-guide.md](docs/internals/04_redux-and-guide.md), [web/AGENTS.md](web/AGENTS.md)              |
+| Vol. II doctrine, progression & Web PWA    | [04_vol2-and-guide.md](docs/internals/04_vol2-and-guide.md), [web/AGENTS.md](web/AGENTS.md)              |
 | 1 MiB Save ABI & public web releases     | [05_save-abi-and-releases.md](docs/internals/05_save-abi-and-releases.md)                                  |
 | Testing & unified NDS + 3DS testbed      | [06_testing.md](docs/internals/06_testing.md)                                                              |
 | Make targets & tool conventions          | [07_scripts-and-targets.md](docs/internals/07_scripts-and-targets.md)                                      |
@@ -145,7 +145,7 @@ Read the matching doc before changing code in that area; review enforces them.
 | `cross-platform-testing` | Running unified NDS + 3DS parity tests via `tools/testbed.py` |
 | `headless-nds-testing` | NDS libretro melonDS DS scenarios, RAM inspection, or `battle_lab.py` |
 | `headless-replays` | Hidden Azahar 3DS replays, OTel telemetry, or widescreen routes |
-| `redux-and-guide` | Editing `data/vol2/*.json`, Vol. II doctrine checks, or `web/` companion |
+| `vol2-and-guide` | Editing `data/vol2/*.json`, Vol. II doctrine checks, or `web/` companion |
 | `strategy-guide-preview` | Starting or visually inspecting the Strategy Guide dev/preview server |
 | `svelte-code-writer` / `svelte-core-bestpractices` | Creating, editing, or reviewing `.svelte` or `.svelte.ts` modules |
 

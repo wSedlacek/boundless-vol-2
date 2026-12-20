@@ -106,7 +106,7 @@ Related: prep-window citations [PREP_WINDOW_LEARNINGS.md](../other_hacks/PREP_WI
 
 ### Boundless takeaways (grounded)
 
-- **Soft cap + published boss milestones** as pacing contract ([RR thread](https://www.pokecommunity.com/threads/pok%C3%A9mon-radical-red-version-4-1-released-gen-9-dlc-pokemon-character-customization-now-available.437688/))—cited benchmark in BB2 Vol. II announcement discourse ([Vol. II announcement](https://www.reddit.com/r/PokemonROMhacks/comments/rb264e/pok%C3%A9mon_blaze_black_2_and_volt_white_2_redux/)).
+- **Soft cap + published boss milestones** as pacing contract ([RR thread](https://www.pokecommunity.com/threads/pok%C3%A9mon-radical-red-version-4-1-released-gen-9-dlc-pokemon-character-customization-now-available.437688/))—cited benchmark in BB2 Redux announcement discourse ([BB2 Redux announcement](https://www.reddit.com/r/PokemonROMhacks/comments/rb264e/pok%C3%A9mon_blaze_black_2_and_volt_white_2_redux/)).
 - Separate **Restrict/Normal** from **Hardcore** rather than one knob ([RR thread](https://www.pokecommunity.com/threads/pok%C3%A9mon-radical-red-version-4-1-released-gen-9-dlc-pokemon-character-customization-now-available.437688/)).
 
 ---
@@ -207,7 +207,7 @@ Related: prep-window citations [PREP_WINDOW_LEARNINGS.md](../other_hacks/PREP_WI
 
 ### Creator callouts
 
-- **Upcoming White 2 difficulty hack**; Expressive Backgrounds shared with BB2 Vol. II v2; backgrounds optional ([Mar 2026 thread](https://www.reddit.com/r/PokemonROMhacks/comments/1rodagv/unova_has_never_looked_so_good_introducing/)).
+- **Upcoming White 2 difficulty hack**; Expressive Backgrounds shared with BB2 Redux v2; backgrounds optional ([Mar 2026 thread](https://www.reddit.com/r/PokemonROMhacks/comments/1rodagv/unova_has_never_looked_so_good_introducing/)).
 
 ### Community callouts
 
@@ -260,5 +260,5 @@ Related: prep-window citations [PREP_WINDOW_LEARNINGS.md](../other_hacks/PREP_WI
 - [Pokémon Heartfelt Gold catalog](../other_hacks/HEARTFELT_GOLD.md)
 - [Unbound and Heartfelt statistics](../other_hacks/UNBOUND_HEARTFELT_STATS.md)
 - [Pokémon Legacy series catalog](../legacy/README.md)
-- [Redux Design Decision Log](../../../docs/redux/DESIGN_DECISION_LOG.md)
-- [Redux Philosophy](../../../docs/redux/REDUX_PHILOSOPHY.md)
+- [Vol. II Design Decision Log](../../../docs/vol2/DESIGN_DECISION_LOG.md)
+- [Vol. II Philosophy](../../../docs/vol2/VOL2_PHILOSOPHY.md)

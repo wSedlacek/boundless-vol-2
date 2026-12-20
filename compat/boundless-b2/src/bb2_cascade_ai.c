@@ -645,7 +645,7 @@ static u32 adjust_switch_move_power(BattleClient *client, BattleMon *candMon, Ba
         val += (val >> 1);
     }
 
-    /* Redux Pinch abilities (Overgrow/Blaze/Torrent/Swarm: always-on ~1.156x, 1.5x at <= 1/3 HP) */
+    /* Vol. II Pinch abilities (Overgrow/Blaze/Torrent/Swarm: always-on ~1.156x, 1.5x at <= 1/3 HP) */
     if ((candAbil == BB2_ABIL_OVERGROW && moveType == TYPE_GRASS) ||
         (candAbil == BB2_ABIL_BLAZE && moveType == TYPE_FIRE) ||
         (candAbil == BB2_ABIL_TORRENT && moveType == TYPE_WATER) ||
@@ -656,7 +656,7 @@ static u32 adjust_switch_move_power(BattleClient *client, BattleMon *candMon, Ba
         else val += (val >> 3) + (val >> 5);
     }
 
-    /* Redux Rivalry (1.25x whenever attacker and defender share any type) */
+    /* Vol. II Rivalry (1.25x whenever attacker and defender share any type) */
     if (candAbil == BB2_ABIL_RIVALRY) {
         PokemonTypePair cPair = GetPokemonType(candMon);
         u8 ct1 = PokemonTypePair_GetType1(cPair);

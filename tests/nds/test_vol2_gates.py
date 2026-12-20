@@ -47,7 +47,7 @@ def _mutate_rom_narc_in_place(src_rom: Path, dst_rom: Path, narc_path: str, mut_
 _ORIG_LOAD_JSON = vr.load_json
 
 
-class TestReduxGates(unittest.TestCase):
+class TestVol2Gates(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.rom = ndspy.rom.NintendoDSRom.fromFile(str(BASE_ROM))
@@ -1360,7 +1360,7 @@ class TestReduxGates(unittest.TestCase):
             'Apply the Vol. II patch first, then the Nuzlocke patch.',
             'Patch Base, then Vol. II, then Nuzlocke.',
             'Apply nuzlocke.xdelta onto your Vol. II ROM.',
-            'Apply redux-on-nuzlocke.xdelta to the Layer 1 Vol. I ROM.',
+            'Apply vol2-on-nuzlocke.xdelta to the Layer 1 Vol. I ROM.',
             'Install Vol. II, then Nuzlocke.',
         ]
         orig_read_text = Path.read_text

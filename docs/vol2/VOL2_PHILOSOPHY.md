@@ -17,14 +17,14 @@ We grouped the 21 ingested hacks into four creator schools and measured how they
 | Creator School | Studied Hacks | Milestones | Lead Utility % | Lead Item % | Ace Setup % | Ace Item % | Ace Lv vs Avg | Species Avg / Med BST Lift | Retype % | Ability Change % |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 | **Legacy Team** | Yellow, Crystal, Emerald, **X&Y Legacy** | 555 | `33.9%` | `34.4%` | `13.9%` | `50.1%` | `+0.64` | `+23.3 / +15` | `0.0%` | `50.5%` |
-| **Drayano** | FRO, SGSS, BB1, BB2 Vol. II, RenPlat, RRSS | 712 | `34.4%` | `52.8%` | `18.5%` | `62.5%` | `+0.93` | `+21.1 / +10` | `54.4%` | *(varies)* |
+| **Drayano** | FRO, SGSS, BB1, BB2 Redux, RenPlat, RRSS | 712 | `34.4%` | `52.8%` | `18.5%` | `62.5%` | `+0.93` | `+21.1 / +10` | `54.4%` | *(varies)* |
 | **Buffel Saft** | Eternal X/WY, Photonic Sun/PM, Inclement Em | 228 | `40.8%` | `81.1%` | `16.2%` | `81.1%` | `+0.11` | `+17.6 / +15` | `59.6%` | *(varies)* |
 | **Tactical / Modern** | Cascade W2, Sterling Silver, Radical Red, LumiPlat, VW+ | 645 | `51.2%` | `81.2%` | `24.3%` | `83.3%` | `+0.46` | `+38.9 / +30` | `37.2%` | `38.6%` |
 
 ### Core Synthesis for Boundless Black 2 Vol. II
 We deliberately combine the strongest proven techniques from each school rather than blindly copying any single one:
 - **From Legacy Team (especially X&Y, Crystal, Emerald Legacy):** Disciplined team-size scaling (`3 → 5 → 6` mons), **clean route pacing**, **cohesive single-mechanic Gym identities**, **explicit town trades/gifts as counterplay anchors**, **pre-evolution buffs for late-evolving lines**, and **rebalancing the curve so Global EXP Share works intentionally**.
-- **From Drayano (Renegade Platinum, BB2 Vol. II, SGSS, RRSS):** **Ace spotlight (`+1` level above team average)**, **signature Gym TM woven into the boss's identity** (e.g. Cheren Work Up, Korrina Power-Up Punch), **anti-weakness type-resist berries**, and **thoughtful, modest underdog lifts** so weak lines feel rewarding.
+- **From Drayano (Renegade Platinum, BB2 Redux, SGSS, RRSS):** **Ace spotlight (`+1` level above team average)**, **signature Gym TM woven into the boss's identity** (e.g. Cheren Work Up, Korrina Power-Up Punch), **anti-weakness type-resist berries**, and **thoughtful, modest underdog lifts** so weak lines feel rewarding.
 - **From Buffel Saft & Cascade White 2 (Eternal X, Inclement Emerald, Cascade W2):** **Dedicated utility/field leads**, **real coverage moves that punish mono-type sweeping**, **transparent tactical depth paired with Battle Scan**, and **hazard-/immunity-aware enemy AI policy** that rewards defensive pivoting over glass-cannon spam.
 - **From Run & Bun / Dekzeh & Unbound / Skeli:** **Curated encounter economy over Dex bloat** (every route slot earns its keep) and **mechanically distinct boss puzzles** with multiple discoverable answers.
 
@@ -39,7 +39,7 @@ Every split in Unova and Johto is engineered in strict backward order:
 3. **Place Multiple Intended Solutions Along the Route:** Every milestone must have **at least 3 distinct viable counterplay paths** seeded across the split's wild encounters, DexNav/grottos, town trades, gifts, and TMs (e.g., X&Y Legacy placing a `Bergmite` trade in Santalune before Viola and `Rotom` in Snowbelle before Wulfric; seeding `Roar`/`Whirlwind`/`Haze`/`Clear Smog`/`Taunt`/`Unaware` ahead of a setup/Baton Pass boss).
    - **Discovery gradient:** Splits 1–2 signpost solutions clearly; Splits 3–5 expect active reading of trainer cues + Battle Scan; Splits 6–8 and Johto expect full mastery of pivoting, items, and counter-building.
 4. **Keep Route Trainers Lean & Self-Consistent:**
-   - **Empirical rule:** Regular trainers average **2.2–2.9 mons** with **≤15% held items** (matching BB2 Vol. II `13.6%`, RenPlat `8.6%`, Sterling Silver `7.8%`, Legacy `5–7%` — explicitly rejecting Emerald Kaizo's `75.8%` route-item exhaustion).
+   - **Empirical rule:** Regular trainers average **2.2–2.9 mons** with **≤15% held items** (matching BB2 Redux `13.6%`, RenPlat `8.6%`, Sterling Silver `7.8%`, Legacy `5–7%` — explicitly rejecting Emerald Kaizo's `75.8%` route-item exhaustion).
    - Every regular trainer's team reflects their trainer class and local ecology, with zero random OHKO/evasion cheese.
 5. **Thematic, Curated Wild Encounters Within Split Power Bounds:**
    - Preserve Boundless Black 2's thematic Gen 1–9 ecology while reducing route bloat from Base BB2's **21.05 species/location** down to a disciplined **≤15 curated species/location** (`11.3` avg) across methods (grass, dark grass, water, fishing, DexNav, grottos), ensuring no early-route pseudo-legendary/stat-stick inflation while every split supplies real type & utility breadth.
@@ -131,7 +131,7 @@ Before finalizing any milestone split `S` in Unova or Johto, we run a query agai
 
 ## 6. Difficulty Mode Scaling (Easy / Normal / Challenge)
 
-Informed directly by **Radical Red 4.1**, **BB2 Vol. II 1.4**, and **Pokémon Unbound**:
+Informed directly by **Radical Red 4.1**, **BB2 Redux 1.4**, and **Pokémon Unbound**:
 
 | Mode | Level Caps | Battle Style | Options Menu | Team, IV/EV/Nature & Engine Tuning (`TR3D` Law 3) |
 |---|---|---|---|---|
@@ -144,7 +144,7 @@ Informed directly by **Radical Red 4.1**, **BB2 Vol. II 1.4**, and **Pokémon Un
 ## 7. Johto Post-Game Curve (Olivine-First Entry & Open Non-Linear Act II)
 In Boundless Black 2, the player sails from Unova directly into **Olivine City** (`bank 698`), with Route 38 closed until Amphy is healed at the Glitter Lighthouse (`bank 719`). That makes Johto an **Olivine-first progression with an open multi-branch midgame**:
 - **Act I (Linear Entry):** `Chuck (Cianwood, 64–66)` → `Jasmine (Olivine, 66–68)` → `Morty (Ecruteak, 68–70)`.
-- **Act II (Open Non-Linear Branches — Dynamic Badge Scaling):** After Morty, players can explore **West/South** (`Falkner → Bugsy → Whitney`) OR **East** (`Pryce → Clair`) in **any order** — `Hook_TrainerParty_Difficulty` (`nds/payload/difficulty_rules.c`) dynamically scales all 5 Act II Johto Gym Leaders (`tr_1086, 1108, 1153, 1141, 1213`), all 19 Act II Gym Trainers, Route 44 Elites (`tr_1023..1027`), and Silver #2 (`tr_1244`) to match `kJohtoReduxCaps[jb]` (`72 → 74 → 76 → 78 → 80` across Badges 3–7, preserving Easy `-4` / Challenge `+4` offsets; verified automatically by `Law 1a` C-vs-JSON sync) alongside `122` act-capped static wild encounters (`Law 12c` in `a/0/5/6`) so neither branch ever becomes a wall or a stomp! Optional **Black Tower Areas 1–10 (`Lv 62–80`; Areas 4–10 `Lv 67–80` scale in parallel with Johto Badges 1–8 `Cap 66→80`)** remain available throughout.
+- **Act II (Open Non-Linear Branches — Dynamic Badge Scaling):** After Morty, players can explore **West/South** (`Falkner → Bugsy → Whitney`) OR **East** (`Pryce → Clair`) in **any order** — `Hook_TrainerParty_Difficulty` (`nds/payload/difficulty_rules.c`) dynamically scales all 5 Act II Johto Gym Leaders (`tr_1086, 1108, 1153, 1141, 1213`), all 19 Act II Gym Trainers, Route 44 Elites (`tr_1023..1027`), and Silver #2 (`tr_1244`) to match `kJohtoVol2Caps[jb]` (`72 → 74 → 76 → 78 → 80` across Badges 3–7, preserving Easy `-4` / Challenge `+4` offsets; verified automatically by `Law 1a` C-vs-JSON sync) alongside `122` act-capped static wild encounters (`Law 12c` in `a/0/5/6`) so neither branch ever becomes a wall or a stomp! Optional **Black Tower Areas 1–10 (`Lv 62–80`; Areas 4–10 `Lv 67–80` scale in parallel with Johto Badges 1–8 `Cap 66→80`)** remain available throughout.
 - **Act III (Linear Climax):** `Kimono Girls (83–87) / AZ (85–87) / Silver #3 (85–87)` under Act III Victory Road Cap `87` → `Will (87–88)` → `Koga (87–88)` → `Bruno (88–89)` → `Karen (88–89)` → `Lance (89–90)` under Indigo Plateau Cap `90` → `Red / Hilda / Hilbert (93–95)` under Mt. Silver Cap `95`.
 - **No encounter stagnation:** Distribute late-blooming Gen 6–9 lines, Starters, Megas/G-Max forms, and regional variants across Johto's routes so Johto feels like a fresh second sandbox rather than a victory lap.
 

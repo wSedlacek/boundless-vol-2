@@ -288,21 +288,21 @@ def verify_docs() -> list[str]:
         'higher AI flags',
         'TM124 Misty Terrain',
         'boundless-black2-nuzlocke.xdelta',
-        'redux-on-nuzlocke.xdelta',
-        'redux-with-nuzlocke.xdelta',
+        'vol2-on-nuzlocke.xdelta',
+        'vol2-with-nuzlocke.xdelta',
         'Layer 2b: Optional Nuzlocke',
         '0 IVs across all 6 stats',
         '0 IV / 0 EV',
     ]
 
     forbidden_patterns = [
-        (re.compile(r'Base\s*\+\s*Vol. II[^\n]*(?:nuzlocke|redux-on-nuzlocke)', re.I), 'contradicting Base + Vol. II -> Nuzlocke patch order'),
+        (re.compile(r'Base\s*\+\s*Vol. II[^\n]*(?:nuzlocke|vol2-on-nuzlocke)', re.I), 'contradicting Base + Vol. II -> Nuzlocke patch order'),
         (re.compile(r'Vol. II\s*(?:→|->)\s*Nuzlocke', re.I), 'contradicting Vol. II -> Nuzlocke patch order'),
         (re.compile(r'Vol. II\b[^\n.]{0,35}\bfirst\b[^\n.]{0,40}\bNuzlocke\b', re.I), 'contradicting Vol. II-first then Nuzlocke prose'),
         (re.compile(r'(?:then|after(?:\s+installing)?)\s+Vol. II\b[^\n.]{0,25}\bthen\s+Nuzlocke\b', re.I), 'contradicting Base, then Vol. II, then Nuzlocke prose'),
         (re.compile(r'Vol. II,\s*then\s+Nuzlocke\b', re.I), 'contradicting Vol. II, then Nuzlocke prose'),
         (re.compile(r'\bNuzlocke(?:\.xdelta|\s+patch)?\s+(?:onto|on\s+top\s+of|after(?:\s+installing)?)\s+(?:your\s+|a\s+|the\s+)?(?:Base\s*\+\s*)?Vol. II\b', re.I), 'contradicting applying Nuzlocke onto/after Vol. II prose'),
-        (re.compile(r'redux-on-nuzlocke\.xdelta[^\n.]{0,40}(?:onto|on\s+top\s+of|to)\s+(?:the\s+|a\s+|your\s+)?(?:plain\s+|Layer\s+1\s+)?(?:Base(?:\s+Enhanced)?|Enhanced\s+ROM|Vol. II)\b(?![^\n.]{0,25}Nuzlocke)', re.I), 'contradicting redux-on-nuzlocke target ROM'),
+        (re.compile(r'vol2-on-nuzlocke\.xdelta[^\n.]{0,40}(?:onto|on\s+top\s+of|to)\s+(?:the\s+|a\s+|your\s+)?(?:plain\s+|Layer\s+1\s+)?(?:Base(?:\s+Enhanced)?|Enhanced\s+ROM|Vol. II)\b(?![^\n.]{0,25}Nuzlocke)', re.I), 'contradicting vol2-on-nuzlocke target ROM'),
     ]
 
     for rel, tokens in expected_tokens.items():

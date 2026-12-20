@@ -30,7 +30,7 @@ def published(text, heading, size):
         if not line.startswith('| **'):
             continue
         name, *values = line.strip('|').replace('*', '').replace('`', '').split('|')
-        name = name.strip().replace('BB2 Vol. II', 'Blaze Black 2 Redux').replace(' (Norm)', ' · Normal').replace(' (Hard)', ' · Hardcore')
+        name = name.strip().replace('BB2 Redux', 'Blaze Black 2 Redux').replace(' (Norm)', ' · Normal').replace(' (Hard)', ' · Hardcore')
         if name.startswith('Radical Red ·'):
             name = name.replace('Radical Red', 'Radical Red 4.1')
         rows.append(dict(name=name, values=[float(v.strip().rstrip('%')) for v in values[:size]]))
@@ -56,7 +56,7 @@ def metrics(teams, bosses):
             moves(PRIORITY_MOVES), moves(PIVOT_MOVES), moves(HAZARD_MOVES)]
 
 
-def redux_species():
+def vol2_species():
     guide = (ROOT / 'docs/vol2/POKEMON_CHANGES.md').read_text().split('## 4. Complete Rebalanced')[1]
     for line in guide.splitlines():
         if '| Black 2 |' not in line or '(Form ' in line:
@@ -267,7 +267,7 @@ def build(refresh_base=False):
         (480, 519, '480–519'), (520, 559, '520–559'), (560, 599, '560–599'), (600, 999, '600+'),
     ]
     b_counts, a_counts = Counter(), Counter()
-    redux_bst = {k: v['bst'] for k, v in by_nf.items()}
+    vol2_bst = {k: v['bst'] for k, v in by_nf.items()}
     edited_base_total = 0
     for e in species['species']:
         fm = int(e.get('form', 0) or 0)
@@ -275,7 +275,7 @@ def build(refresh_base=False):
         if not orig:
             continue
         a_bst = sum(e.get(k, orig[k]) for k in stats)
-        redux_bst[(e['species'], fm)] = a_bst
+        vol2_bst[(e['species'], fm)] = a_bst
         if fm == 0 and (e['species'], 0) in by_nf:
             edited_base_total += 1
             b_bst = by_nf[(e['species'], 0)]['bst']
@@ -298,7 +298,7 @@ def build(refresh_base=False):
                 seen.add((s['species'], fm))
                 sp = loc.get('split')
                 if sp is not None and sp <= 7 and 'rod' not in m and 'surf' not in m:
-                    b = redux_bst.get((s['species'], fm)) or redux_bst.get((s['species'], 0))
+                    b = vol2_bst.get((s['species'], fm)) or vol2_bst.get((s['species'], 0))
                     if b:
                         split_bsts[sp].append((b, s['species']))
         if seen:
@@ -321,9 +321,9 @@ def build(refresh_base=False):
         ))
     ecology_stats = dict(
         baseAvgSpecies=21.05,
-        reduxAvgSpecies=round(sum(sp_counts) / len(sp_counts), 2),
+        vol2AvgSpecies=round(sum(sp_counts) / len(sp_counts), 2),
         baseMaxAreas=19,
-        reduxMaxAreas=8,
+        vol2MaxAreas=8,
         zeroBreedingBase=354,
         ultraRareCount=16,
     )
@@ -357,7 +357,7 @@ def build(refresh_base=False):
         ],
     )
 
-    return dict(vol1=enhanced, vol2=species_sample(base['species'], 'Vol. II', redux_species()), routes=routes, bosses=bosses, groups=groups, gyms=gyms[::-1], seasons=seasons, examples=examples,
+    return dict(vol1=enhanced, vol2=species_sample(base['species'], 'Vol. II', vol2_species()), routes=routes, bosses=bosses, groups=groups, gyms=gyms[::-1], seasons=seasons, examples=examples,
                 changes=changes, learn=counts, moves=len(moves), species=len(species['species']),
                 evolutions=len(species['evolutions']), locations=len(enc_locs),
                 shops=len(read('economy_marts')['marts']), trades=len(read('trades_gifts')['trades']),

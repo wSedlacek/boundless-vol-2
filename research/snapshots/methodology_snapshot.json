@@ -1120,9 +1120,9 @@
   ],
   "ecologyStats": {
     "baseAvgSpecies": 21.05,
-    "reduxAvgSpecies": 11.42,
+    "vol2AvgSpecies": 11.42,
     "baseMaxAreas": 19,
-    "reduxMaxAreas": 8,
+    "vol2MaxAreas": 8,
     "zeroBreedingBase": 354,
     "ultraRareCount": 16
   },

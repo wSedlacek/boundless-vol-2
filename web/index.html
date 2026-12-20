@@ -80,9 +80,7 @@
         if (path === '/tools/sync' || (path === '/' && (h === 'vol-sync' || h === 'tool-sync'))) {
           document.documentElement.dataset.syncBoot = '1';
           try {
-            var profile = JSON.parse(
-              localStorage.getItem('bb2_vol2_profile_v1') || localStorage.getItem('bb2_redux_profile_v1') || 'null',
-            );
+            var profile = JSON.parse(localStorage.getItem('bb2_vol2_profile_v1') || 'null');
             if (profile && (profile.source === 'save' || profile.source === 'livesync'))
               document.documentElement.setAttribute('data-has-trainer', '');
           } catch (e) {}

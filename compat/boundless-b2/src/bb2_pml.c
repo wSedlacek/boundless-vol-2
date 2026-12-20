@@ -329,7 +329,7 @@ bool bb2_is_vol2(void) {
 uint32_t bb2_get_level_cap(uint32_t badge_mask)
 {
     extern uint32_t bb2_battle_get_difficulty_mode(void);
-    extern uint32_t bb2_battle_get_post_unova_cap(bool is_redux);
+    extern uint32_t bb2_battle_get_post_unova_cap(bool is_vol2);
     extern int bb2_battle_check_event_flag(uint16_t flagId);
     extern uint16_t PML_MoveGetBasePower(uint16_t move);
     uint32_t diff = bb2_battle_get_difficulty_mode();
@@ -338,12 +338,12 @@ uint32_t bb2_get_level_cap(uint32_t badge_mask)
     }
     /* Layer 2a Vol. II EXP-calibrated level caps (auto-detected from a/0/2/1:
      * Cut (15) == 65 BP && Rock Smash (249) == 60 BP; Layer 1 Base stays vanilla). */
-    static int sReduxCapDetect = -1;
-    if (sReduxCapDetect < 0) {
-        sReduxCapDetect = (PML_MoveGetBasePower(15u) == 65u && PML_MoveGetBasePower(249u) == 60u) ? 1 : 0;
+    static int sVol2CapDetect = -1;
+    if (sVol2CapDetect < 0) {
+        sVol2CapDetect = (PML_MoveGetBasePower(15u) == 65u && PML_MoveGetBasePower(249u) == 60u) ? 1 : 0;
     }
-    bool is_redux = (sReduxCapDetect > 0);
-    uint32_t johto_cap = bb2_battle_get_post_unova_cap(is_redux);
+    bool is_vol2 = (sVol2CapDetect > 0);
+    uint32_t johto_cap = bb2_battle_get_post_unova_cap(is_vol2);
     if (johto_cap != 0u) {
         return johto_cap;
     }
@@ -363,7 +363,7 @@ uint32_t bb2_get_level_cap(uint32_t badge_mask)
     if (over > cap) {
         cap = over;
     }
-    if (is_redux) {
+    if (is_vol2) {
         static const uint8_t kUnovaBase[8]  = { 15u, 21u, 28u, 34u, 38u, 45u, 53u, 58u };
         static const uint8_t kUnovaVol2[8]  = { 13u, 18u, 24u, 30u, 35u, 41u, 47u, 52u };
         for (uint32_t i = 0u; i < 8u; ++i) {

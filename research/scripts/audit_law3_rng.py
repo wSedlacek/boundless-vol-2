@@ -6,7 +6,7 @@ VOL2_PHILOSOPHY / DESIGN_DECISION_LOG:
   BrightPowder, Quick Claw, King's Rock, Double Team, Minimize, OHKO moves.
 
 Exit 0 when no active violations; prints human report to stdout.
-See docs/redux/REDUX_PHILOSOPHY.md (Law 3) and docs/redux/BALANCE_AUDIT.md.
+See docs/vol2/VOL2_PHILOSOPHY.md (Law 3) and docs/vol2/BALANCE_AUDIT.md.
 """
 
 from __future__ import annotations
@@ -47,7 +47,7 @@ def main() -> int:
     mon_count = 0
 
     for name in TRAINER_GLOBS:
-        path = ROOT / "data" / "redux" / name
+        path = ROOT / "data" / "vol2" / name
         if not path.is_file():
             continue
         for tr in load_trainers(path):

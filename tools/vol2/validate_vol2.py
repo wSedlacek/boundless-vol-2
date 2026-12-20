@@ -38,7 +38,7 @@ from tools.vol2.vol2_checkpoints import campaign, check_routes, route_access
 from tools.vol2.vol2_preparation import STATUS_STARTS, arrival_screen, location_names, overworld_routes
 from tools.vol2.vol2_items import audit_items, bp_stock, collect_sources
 from tools.vol2.vol2_lib import (
-    BASE_ENHANCED_ROM, REDUX_DATA_DIR, TYPES,
+    BASE_ENHANCED_ROM, VOL2_DATA_DIR, TYPES,
     BANNED_ITEMS, BANNED_MOVES, UNOVA_BADGE_CAPS, CAPPED_BOSS_ACE_BONUS_TIDS, SPLIT_WILD_BST_CEILINGS, wild_level_ceiling,
     BB2Lookup, ability_item_issue, norm_key, get_personal_entry_idx, read_personal, write_personal,
     write_move, patch_evolution_levels, patch_learnset_detailed, patch_script_items, disable_infinite_repel_script,
@@ -64,7 +64,7 @@ from research.scripts.ingest_nds_roms import ENC_SLOTS
 
 
 def load_json(name: str, default):
-    path = os.path.join(REDUX_DATA_DIR, name)
+    path = os.path.join(VOL2_DATA_DIR, name)
     if not os.path.exists(path):
         return default
     with open(path, 'r', encoding='utf-8') as f:
@@ -196,9 +196,9 @@ def validate_all(rom: ndspy.rom.NintendoDSRom | None = None, *, balance_report: 
     tm_bit_map = build_tm_bit_map(rom)
     ext_tm_map = build_ext_tm_bit_map(rom)
     tml_buf = bytearray(n025.files[TML1_FILE_IDX])
-    redux_added_moves: dict[int, set[int]] = {}
-    redux_added_tms: dict[int, set[int]] = {}
-    redux_added_ext_tms: dict[int, set[int]] = {}
+    vol2_added_moves: dict[int, set[int]] = {}
+    vol2_added_tms: dict[int, set[int]] = {}
+    vol2_added_ext_tms: dict[int, set[int]] = {}
     protected_trimmed_count = 0
     mega_ovrs_early = species_cfg.get('mega_overrides', [])
     n016_base_kit = ndspy.narc.NARC(rom.files[rom.filenames.idOf('a/0/1/6')])
@@ -234,7 +234,7 @@ def validate_all(rom: ndspy.rom.NintendoDSRom | None = None, *, balance_report: 
                     protected_trimmed_count += 1
                     errors.append(f"[Law 5c Protected Trim] {ls['species']}(f={form}) cap-trimmed protected/priority move {tname!r}")
             n018.files[lidx] = patched
-            redux_added_moves.setdefault(lidx, set()).update(lut.move_id(m['move']) for m in ls['add_moves'])
+            vol2_added_moves.setdefault(lidx, set()).update(lut.move_id(m['move']) for m in ls['add_moves'])
         except Exception as exc:
             errors.append(f"[balance_learnsets] {ls.get('species')}: {exc}")
     tm_grants_total = 0
@@ -248,7 +248,7 @@ def validate_all(rom: ndspy.rom.NintendoDSRom | None = None, *, balance_report: 
             pidx = get_personal_entry_idx(n016, sid, form)
             n016.files[pidx] = patch_tm_compat(bytes(n016.files[pidx]), tm_entry['add_tms'], tm_bit_map, lut)
             tm_grants_total += len(tm_entry['add_tms'])
-            redux_added_tms.setdefault(pidx, set()).update(lut.move_id(m) for m in tm_entry['add_tms'])
+            vol2_added_tms.setdefault(pidx, set()).update(lut.move_id(m) for m in tm_entry['add_tms'])
         except Exception as exc:
             errors.append(f"[tm_additions] {tm_entry.get('species')}: {exc}")
     ext_tm_grants_total = 0
@@ -261,7 +261,7 @@ def validate_all(rom: ndspy.rom.NintendoDSRom | None = None, *, balance_report: 
             form = int(ext_entry.get('form', 0))
             pidx = get_personal_entry_idx(n016, sid, form)
             ext_tm_grants_total += patch_tml1_compat(tml_buf, pidx, ext_entry['add_tms'], ext_tm_map, lut)
-            redux_added_ext_tms.setdefault(pidx, set()).update(lut.move_id(m) for m in ext_entry['add_tms'])
+            vol2_added_ext_tms.setdefault(pidx, set()).update(lut.move_id(m) for m in ext_entry['add_tms'])
         except Exception as exc:
             errors.append(f"[ext_tm_additions] {ext_entry.get('species')}: {exc}")
     tml_patched = bytes(tml_buf)
@@ -861,17 +861,17 @@ def validate_all(rom: ndspy.rom.NintendoDSRom | None = None, *, balance_report: 
         return found
 
     base_wild_sf = _scan_wild_sf(base_n127_files)
-    redux_wild_sf = _scan_wild_sf([bytes(f) for f in n127.files])
+    vol2_wild_sf = _scan_wild_sf([bytes(f) for f in n127.files])
 
     base_wild_fams = {comp_of[sp] for (sp, _fm) in base_wild_sf}
-    redux_wild_fams = {comp_of[sp] for (sp, _fm) in redux_wild_sf}
-    missing_wild_fams = sorted(base_wild_fams - redux_wild_fams)
+    vol2_wild_fams = {comp_of[sp] for (sp, _fm) in vol2_wild_sf}
+    missing_wild_fams = sorted(base_wild_fams - vol2_wild_fams)
     for fam in missing_wild_fams:
         errors.append(f"[Law 11a Obtainability] Missing wild evolutionary family {lut.species_names[fam]} ({fam})")
 
     base_f0_fams = {comp_of[sp] for (sp, fm) in base_wild_sf if fm == 0}
-    redux_f0_fams = {comp_of[sp] for (sp, fm) in redux_wild_sf if fm == 0}
-    for fam in sorted(base_f0_fams - redux_f0_fams):
+    vol2_f0_fams = {comp_of[sp] for (sp, fm) in vol2_wild_sf if fm == 0}
+    for fam in sorted(base_f0_fams - vol2_f0_fams):
         if fam not in missing_wild_fams:
             errors.append(f"[Law 11a Obtainability] Missing base form (form=0) for family {lut.species_names[fam]} ({fam})")
 
@@ -879,15 +879,15 @@ def validate_all(rom: ndspy.rom.NintendoDSRom | None = None, *, balance_report: 
         (sp, fm) for (sp, fm) in base_wild_sf
         if fm > 0 and sp < len(n016.files) and struct.unpack_from('<H', bytes(n016.files[sp]), 28)[0] > 0
     }
-    redux_noncosmetic_alt = {
-        (sp, fm) for (sp, fm) in redux_wild_sf
+    vol2_noncosmetic_alt = {
+        (sp, fm) for (sp, fm) in vol2_wild_sf
         if fm > 0 and sp < len(n016.files) and struct.unpack_from('<H', bytes(n016.files[sp]), 28)[0] > 0
     }
-    for sp, fm in sorted(base_noncosmetic_alt - redux_noncosmetic_alt):
+    for sp, fm in sorted(base_noncosmetic_alt - vol2_noncosmetic_alt):
         errors.append(f"[Law 11a Obtainability] Missing wild regional/alt form {lut.species_names[sp]} (id={sp}, form={fm})")
 
-    stats['wild_families_kept'] = f"{len(base_wild_fams & redux_wild_fams)}/{len(base_wild_fams)}"
-    stats['wild_alt_forms_kept'] = f"{len(base_noncosmetic_alt & redux_noncosmetic_alt)}/{len(base_noncosmetic_alt)}"
+    stats['wild_families_kept'] = f"{len(base_wild_fams & vol2_wild_fams)}/{len(base_wild_fams)}"
+    stats['wild_alt_forms_kept'] = f"{len(base_noncosmetic_alt & vol2_noncosmetic_alt)}/{len(base_noncosmetic_alt)}"
 
     # 5d. Law 9b Encounter Rate Floor & Curated 1% Ultra-Rare Tier:
     #     - Standard floor (>= 5%): every non-rare (species, form) in every active method across all 219 tables
@@ -1077,17 +1077,17 @@ def validate_all(rom: ndspy.rom.NintendoDSRom | None = None, *, balance_report: 
         if norm_key(nb) not in INTENTIONAL_MOVE_SKIP_EVO:
             moves_b = _learnset_ids(bytes(n018.files[pb_idx]))
             tms_b_all = _tm_ids(bytes(n016.files[pb_idx])) | read_tml1_compat(tml_patched, pb_idx, ext_tm_map)
-            for mid in redux_added_moves.get(pa_idx, set()):
+            for mid in vol2_added_moves.get(pa_idx, set()):
                 if mid < len(n021.files) and n021.files[mid][0] in dropped_types:
                     continue
                 if mid not in moves_b and mid not in tms_b_all and len(moves_b) < 25:
                     errors.append(f"[Law 5c Family Move] Pre-evo {na}(f={fm_a}) got Vol. II move {lut.move_names[mid]!r} missing on {nb}(f={fm_b})")
-            for mid in redux_added_tms.get(pa_idx, set()):
+            for mid in vol2_added_tms.get(pa_idx, set()):
                 if mid < len(n021.files) and n021.files[mid][0] in dropped_types:
                     continue
                 if mid not in tms_b_all:
                     errors.append(f"[Law 5c Family TM] Pre-evo {na}(f={fm_a}) got Vol. II TM {lut.move_names[mid]!r} missing on {nb}(f={fm_b})")
-            for mid in redux_added_ext_tms.get(pa_idx, set()):
+            for mid in vol2_added_ext_tms.get(pa_idx, set()):
                 if mid < len(n021.files) and n021.files[mid][0] in dropped_types:
                     continue
                 if mid not in tms_b_all:
@@ -1097,7 +1097,7 @@ def validate_all(rom: ndspy.rom.NintendoDSRom | None = None, *, balance_report: 
         if out_degree[(sid_a, fm_a)] == 1 and norm_key(na) not in INTENTIONAL_MOVE_SKIP_PRE and (norm_key(na), fm_a) not in _NON_EVOLVING_ALT_FORMS:
             moves_a = _learnset_ids(bytes(n018.files[pa_idx]))
             if len(moves_a) < 25:
-                for mid in redux_added_moves.get(pb_idx, set()):
+                for mid in vol2_added_moves.get(pb_idx, set()):
                     if mid < len(n021.files) and n021.files[mid][0] in gained_types:
                         continue
                     if norm_key(lut.move_names[mid]) in INTENTIONAL_FINAL_STAGE_MOVES:
@@ -1420,7 +1420,7 @@ def validate_all(rom: ndspy.rom.NintendoDSRom | None = None, *, balance_report: 
     if len(grottos_list) != 20:
         errors.append(f"[Law 10c Hidden Grottos] Expected 20 curated Hidden Grottos, found {len(grottos_list)}")
     _JUNK_GROTTO_ITEMS = {'potion', 'pokeball', 'repel', 'growthmulch', 'dampmulch', 'stablemulch', 'gooeymulch', 'tinymushroom'}
-    wild_base_fams_all = {comp_of[sp] for (sp, _fm) in redux_wild_sf}
+    wild_base_fams_all = {comp_of[sp] for (sp, _fm) in vol2_wild_sf}
     seen_grotto_ids: set[int] = set()
     for gr in grottos_list:
         gid = int(gr['grotto_id'])
@@ -1474,7 +1474,7 @@ def validate_all(rom: ndspy.rom.NintendoDSRom | None = None, *, balance_report: 
                 mn_g, mx_g = int(sl.get('min_level', 0)), int(sl.get('max_level', 0))
                 if not (1 <= mn_g <= mx_g <= 100):
                     errors.append(f"[Law 10c Hidden Grottos] Grotto {gid} tier {t_idx} {sl['species']} has invalid levels {mn_g}-{mx_g}")
-                if (gsp, gfm) not in redux_wild_sf:
+                if (gsp, gfm) not in vol2_wild_sf:
                     errors.append(f"[Law 10c Zero-Grind Grotto] Grotto {gid} tier {t_idx} {sl['species']}(f={gfm}) lacks a direct wild slot in a/1/2/7!")
         for it_nm in (vis_it or []) + (hid_it or []):
             if norm_key(it_nm) in _JUNK_GROTTO_ITEMS:
@@ -4569,13 +4569,13 @@ def validate_all(rom: ndspy.rom.NintendoDSRom | None = None, *, balance_report: 
             if _matched_act2 != len(_act2_leader_ids):
                 errors.append(f'[Law 1a C-Sync] Matched only {_matched_act2}/{len(_act2_leader_ids)} Act II bosses in kAct2Gyms')
             _m_ubase = re.search(r'kUnovaBase\[8\]\s*=\s*\{([^}]+)\}', _pc_txt)
-            _m_uredux = re.search(r'kUnovaVol2\[8\]\s*=\s*\{([^}]+)\}', _pc_txt)
+            _m_uvol2 = re.search(r'kUnovaVol2\[8\]\s*=\s*\{([^}]+)\}', _pc_txt)
             _ubase_c = [int(x) for x in re.findall(r'\d+', _m_ubase.group(1))] if _m_ubase else []
-            _uredux_c = [int(x) for x in re.findall(r'\d+', _m_uredux.group(1))] if _m_uredux else []
+            _uvol2_c = [int(x) for x in re.findall(r'\d+', _m_uvol2.group(1))] if _m_uvol2 else []
             if _ubase_c != [15, 21, 28, 34, 38, 45, 53, 58]:
                 errors.append(f'[Law 1a C-Sync] nds/payload/difficulty_rules.c kUnovaBase {_ubase_c} != [15, 21, 28, 34, 38, 45, 53, 58]')
-            if _uredux_c != [13, 18, 24, 30, 35, 41, 47, 52]:
-                errors.append(f'[Law 1a C-Sync] nds/payload/difficulty_rules.c kUnovaVol2 {_uredux_c} != [13, 18, 24, 30, 35, 41, 47, 52]')
+            if _uvol2_c != [13, 18, 24, 30, 35, 41, 47, 52]:
+                errors.append(f'[Law 1a C-Sync] nds/payload/difficulty_rules.c kUnovaVol2 {_uvol2_c} != [13, 18, 24, 30, 35, 41, 47, 52]')
             if 'chal_rx' in _pc_txt:
                 errors.append('[Law 1a C-Sync] nds/payload/difficulty_rules.c must share Edge EXP caps across Normal & Challenge (no chal_rx cap bump)!')
             if '0x5182u' not in _pc_txt or 'jcap = 87u' not in _pc_txt:
@@ -4602,7 +4602,7 @@ def validate_all(rom: ndspy.rom.NintendoDSRom | None = None, *, balance_report: 
                     _m_ca = re.search(rf"id:\s*'{re.escape(_rid_ts)}'.*?challengeAce:\s*(\d+)", _ts_txt, re.S)
                     if not _m_ca or int(_m_ca.group(1)) != _exp_ca:
                         errors.append(f"[Law 1a TS-Sync] level-caps-data.ts row '{_rid_ts}' challengeAce={_m_ca.group(1) if _m_ca else '?'} != expected {_exp_ca}")
-            stats['c_payload_sync'] = f'kUnovaVol2={_uredux_c}, kJohtoVol2Caps={_jcaps_c}, {_matched_act2}/6 Act II bosses & TS synced'
+            stats['c_payload_sync'] = f'kUnovaVol2={_uvol2_c}, kJohtoVol2Caps={_jcaps_c}, {_matched_act2}/6 Act II bosses & TS synced'
 
     # Law 12a (Mart Schema & Evolution-Item Progression Gate):
     # 1. No mart may set BOTH replace_items and non-empty add_items (prevents silent item loss like Opelucid Mart).
@@ -5084,7 +5084,7 @@ def main():
         for e in errors:
             print('  -', e)
         sys.exit(1)
-    print('\n[PASS] ALL 23 REDUX DOCTRINE LAWS VERIFIED (0 violations)!')
+    print('\n[PASS] ALL 23 VOL. II DOCTRINE LAWS VERIFIED (0 violations)!')
 
 
 if __name__ == '__main__':

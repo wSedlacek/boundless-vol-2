@@ -273,12 +273,12 @@ test-fast:
 	PYTHONPATH=. $(PYTHON) tools/vol2/verify_docs.py
 	PYTHONPATH=. $(PYTHON) -m unittest -v \
 		tests.nds.test_vol2_balance tests.nds.test_battle_ai_policy tests.nds.test_vol2_abilities \
-		tests.nds.test_vol2_gates.TestReduxGates.test_01_clean_baseline_and_docs_pass \
-		tests.nds.test_vol2_gates.TestReduxGates.test_40_legacy_upgrades_facilities_lean_marts_and_engine_hooks \
-		tests.nds.test_vol2_gates.TestReduxGates.test_41_cameo_held_mega_stones_ether_and_c_payload_sync \
-		tests.nds.test_vol2_gates.TestReduxGates.test_42_retyped_egg_moves_and_zero_unova_challenge_plus5_leaks \
-		tests.nds.test_vol2_gates.TestReduxGates.test_43_distinct_dungeon_land_pools_and_johto_stage_reachability \
-		tests.nds.test_vol2_gates.TestReduxGates.test_44_mart_prices_catch_rates_hygiene_and_belly_drum_hp
+		tests.nds.test_vol2_gates.TestVol2Gates.test_01_clean_baseline_and_docs_pass \
+		tests.nds.test_vol2_gates.TestVol2Gates.test_40_legacy_upgrades_facilities_lean_marts_and_engine_hooks \
+		tests.nds.test_vol2_gates.TestVol2Gates.test_41_cameo_held_mega_stones_ether_and_c_payload_sync \
+		tests.nds.test_vol2_gates.TestVol2Gates.test_42_retyped_egg_moves_and_zero_unova_challenge_plus5_leaks \
+		tests.nds.test_vol2_gates.TestVol2Gates.test_43_distinct_dungeon_land_pools_and_johto_stage_reachability \
+		tests.nds.test_vol2_gates.TestVol2Gates.test_44_mart_prices_catch_rates_hygiene_and_belly_drum_hp
 
 test-nds:
 	$(PORT_ENV) $(PYTHON) tools/testbed.py run --platform nds --tag smoke

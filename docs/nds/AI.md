@@ -390,6 +390,6 @@ Good as Gold avoidance and low-HP KO selection once a Turn-1 battle savestate
 is available (`boundless-castelia-double` bootstrap). Run with:
 
 ```sh
-make payload && make rom && make redux
+make payload && make rom && make vol2
 PYTHONPATH=. .venv/bin/python3 tools/nds/battle_lab.py run --tag ai --workers 3
 ```

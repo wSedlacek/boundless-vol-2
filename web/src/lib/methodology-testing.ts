@@ -206,7 +206,7 @@ export const trials: [string, string, string][] = [
   [
     'How can I reproduce the checks?',
     'With the project and the Layer 1 Boundless Black 2 ROM set up, run make validate-vol2 for the proposed edits. Run make audit-vol2 and make audit-items to inspect the balance and inventory reports. Check that each command succeeded before reading its output. An older report can survive a failed run.',
-    'Build with make redux. Run make test-vol2 for the regression cases, make verify-vol2 to read back the game, make audit-design to compare the design with the result and make verify-docs to check the guide. Follow the evidence links below for the rules and test cases.',
+    'Build with make vol2. Run make test-vol2 for the regression cases, make verify-vol2 to read back the game, make audit-design to compare the design with the result and make verify-docs to check the guide. Follow the evidence links below for the rules and test cases.',
   ],
 ];
 

@@ -4,43 +4,10 @@ import { parseLocation, routeFromLegacyHash } from './router';
 import type { GuideRoute } from './router';
 
 const TRK_KEY = 'bb2_vol2_tracker_v1';
-const LEGACY_TRK_KEY = 'bb2_redux_tracker_v1';
-
-// One-time transparent migration from pre-Vol. II localStorage keys.
-const LEGACY_STORAGE_MIGRATIONS: ReadonlyArray<readonly [string, string]> = [
-  ['bb2_redux_tracker_v1', 'bb2_vol2_tracker_v1'],
-  ['bb2_redux_tracker_hide_v1', 'bb2_vol2_tracker_hide_v1'],
-  ['bb2_redux_profile_v1', 'bb2_vol2_profile_v1'],
-  ['bb2_redux_shinyhunt_v1', 'bb2_vol2_shinyhunt_v1'],
-  ['bb2_redux_livesync_host', 'bb2_vol2_livesync_host'],
-  ['bb2_redux_ls_autofollow_v1', 'bb2_vol2_ls_autofollow_v1'],
-  ['bb2_redux_unova_connect_v1', 'bb2_vol2_unova_connect_v1'],
-  ['redux.trainer.draft', 'vol2.trainer.draft'],
-];
-
-function migrateLegacyStorage(): void {
-  try {
-    if (typeof localStorage === 'undefined') {
-      return;
-    }
-    for (const [oldKey, newKey] of LEGACY_STORAGE_MIGRATIONS) {
-      if (localStorage.getItem(newKey) === null) {
-        const legacy = localStorage.getItem(oldKey);
-        if (legacy !== null) {
-          localStorage.setItem(newKey, legacy);
-        }
-      }
-    }
-  } catch {
-    /* ignore storage error */
-  }
-}
-
-migrateLegacyStorage();
 
 function loadTrk(): Record<string, 1> {
   try {
-    const raw = localStorage.getItem(TRK_KEY) ?? localStorage.getItem(LEGACY_TRK_KEY);
+    const raw = localStorage.getItem(TRK_KEY);
     const parsed = raw ? JSON.parse(raw) : null;
 
     return parsed && typeof parsed === 'object' ? parsed : {};

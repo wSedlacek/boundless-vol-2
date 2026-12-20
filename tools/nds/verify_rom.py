@@ -109,10 +109,10 @@ def main():
     syms = load_payload_symbols()
     features = LAYER1_FEATURES
     from tools.vol2.vol2_abilities import (
-        REDUX_ABILITY_FEATURE, ABILITY_DESCRIPTIONS, load_ability_symbols, verify_ability_slot,
+        VOL2_ABILITY_FEATURE, ABILITY_DESCRIPTIONS, load_ability_symbols, verify_ability_slot,
     )
     if with_vol2:
-        features += (REDUX_ABILITY_FEATURE,)
+        features += (VOL2_ABILITY_FEATURE,)
         syms.update(load_ability_symbols())
     validate_feature_registry(features, syms)
     hooks = collect_hooks(features)
@@ -720,7 +720,7 @@ def main():
         else:
             assert bytes(n002_enh.files[idx]) == bytes(n002_col.files[idx]), f'Unintended a/0/0/2[{idx}] change!'
 
-    redux_override_narcs = {'a/0/1/6', 'a/0/1/8', 'a/0/2/1', 'a/0/2/4', 'a/0/2/5', 'a/0/6/5', 'a/0/9/1', 'a/0/9/2', 'a/1/2/4', 'a/2/8/2', 'a/2/8/3'} if with_vol2 else set()
+    vol2_override_narcs = {'a/0/1/6', 'a/0/1/8', 'a/0/2/1', 'a/0/2/4', 'a/0/2/5', 'a/0/6/5', 'a/0/9/1', 'a/0/9/2', 'a/1/2/4', 'a/2/8/2', 'a/2/8/3'} if with_vol2 else set()
     base_016_raw, _, base_016_restored = merge_tm_compat_union(
         ndspy.narc.NARC(r_bb.files[f_bb['a/0/1/6']]),
         ndspy.narc.NARC(r_def.files[f_def['a/0/1/6']]),
@@ -732,17 +732,17 @@ def main():
     assert base_018_fixed_sp == 10 and base_018_fixed_mv == 10, (
         f'Expected 10 restored Layer 1 learnsets / 10 moves, got {base_018_fixed_sp} / {base_018_fixed_mv}'
     )
-    if 'a/0/1/6' not in redux_override_narcs:
+    if 'a/0/1/6' not in vol2_override_narcs:
         assert bytes(r_enh.files[f_enh['a/0/1/6']]) == base_016_raw, 'Merged a/0/1/6 TM union mismatch!'
-    if 'a/0/1/8' not in redux_override_narcs:
+    if 'a/0/1/8' not in vol2_override_narcs:
         assert bytes(r_enh.files[f_enh['a/0/1/8']]) == base_018_raw, 'Merged a/0/1/8 restored learnsets mismatch!'
     for fn in ('a/0/2/1', 'a/1/2/4'):
-        if fn in redux_override_narcs:
+        if fn in vol2_override_narcs:
             continue
         assert bytes(r_enh.files[f_enh[fn]]) == bytes(r_def.files[f_def[fn]]), f'Definitive {fn} mismatch!'
-    if 'a/0/9/1' not in redux_override_narcs:
+    if 'a/0/9/1' not in vol2_override_narcs:
         assert bytes(r_enh.files[f_enh['a/0/9/1']]) == bytes(r_bb.files[f_bb['a/0/9/1']]), 'Clean BB2 a/0/9/1 restore mismatch!'
-    if 'a/0/9/2' not in redux_override_narcs:
+    if 'a/0/9/2' not in vol2_override_narcs:
         n092_e = ndspy.narc.NARC(r_enh.files[f_enh['a/0/9/2']])
         n092_b = ndspy.narc.NARC(r_bb.files[f_bb['a/0/9/2']])
         assert len(n092_e.files) == len(n092_b.files) + 1 == 1330, f'Expected 1330 files in Base a/0/9/2, got {len(n092_e.files)}'
@@ -753,13 +753,13 @@ def main():
     n024_enh = ndspy.narc.NARC(r_enh.files[f_enh['a/0/2/4']])
     n024_col = ndspy.narc.NARC(r_col.files[f_col['a/0/2/4']])
     n024_def = ndspy.narc.NARC(r_def.files[f_def['a/0/2/4']])
-    if 'a/0/2/4' not in redux_override_narcs:
+    if 'a/0/2/4' not in vol2_override_narcs:
         for idx in range(len(n024_enh.files)):
             expected_entry = n024_def.files[idx] if idx in DEF_024_TM_INDICES else n024_col.files[idx]
             assert bytes(n024_enh.files[idx]) == bytes(expected_entry), f'a/0/2/4[{idx}] mismatch!'
 
     for fn, target_indices in (('a/0/2/5', {1687}), ('a/0/6/5', {1016, 1018}), ('a/2/8/2', {26, 103}), ('a/2/8/3', {0})):
-        if fn in redux_override_narcs:
+        if fn in vol2_override_narcs:
             continue
         ne = ndspy.narc.NARC(r_enh.files[f_enh[fn]])
         nc = ndspy.narc.NARC(r_col.files[f_col[fn]])
@@ -787,11 +787,11 @@ def main():
             patch_custom_mart_prices,
             patch_egg_moves, normalize_postgame_challenge_offsets,
         )
-        from tools.vol2.validate_vol2 import load_json as load_redux_json
+        from tools.vol2.validate_vol2 import load_json as load_vol2_json
         lut_rx = BB2Lookup(r_enh)
         n016_rx_cur = ndspy.narc.NARC(r_enh.files[f_enh['a/0/1/6']])
         # Exhaustive inner-record, structural-bounds, AND byte-exact verification of ALL 29 Vol. II-modified NARCs!
-        redux_all_narcs = (
+        vol2_all_narcs = (
             'a/0/0/2', 'a/0/0/3', 'a/0/1/2', 'a/0/1/6', 'a/0/1/8', 'a/0/1/9', 'a/0/2/1', 'a/0/2/4', 'a/0/2/5',
             'a/0/5/6', 'a/0/6/5', 'a/0/8/9', 'a/0/9/0', 'a/0/9/1', 'a/0/9/2', 'a/1/2/4', 'a/1/2/7', 'a/1/6/3', 'a/1/7/6',
             'a/2/7/3', 'a/2/8/2', 'a/2/8/3', 'a/2/9/6',
@@ -804,13 +804,13 @@ def main():
 
         # Independent expected NARC reconstruction from clean base ROMs + data/vol2/*.json
         n021_exp = ndspy.narc.NARC(r_def.files[f_def['a/0/2/1']])
-        for m in load_redux_json('balance_moves.json', {'moves': []}).get('moves', []):
+        for m in load_vol2_json('balance_moves.json', {'moves': []}).get('moves', []):
             mid = lut_rx.move_id(m['move'])
             n021_exp.files[mid] = write_move(bytes(n021_exp.files[mid]), m, lut_rx)
 
         n016_exp = ndspy.narc.NARC(base_016_raw)
         n016_van_exp = ndspy.narc.NARC(base_016_raw)
-        sp_cfg_rx = load_redux_json('balance_species.json', {'species': [], 'evolutions': [], 'mega_overrides': []})
+        sp_cfg_rx = load_vol2_json('balance_species.json', {'species': [], 'evolutions': [], 'mega_overrides': []})
         for s in sp_cfg_rx.get('species', []):
             pidx = get_personal_entry_idx(n016_exp, lut_rx.species_id(s['species']), int(s.get('form', 0)))
             n016_exp.files[pidx] = write_personal(bytes(n016_exp.files[pidx]), s, lut_rx)
@@ -821,7 +821,7 @@ def main():
             tgt = lut_rx.species_id(ev['target']) if 'target' in ev else None
             n019_exp.files[sid] = patch_evolution_levels(bytes(n019_exp.files[sid]), int(ev['new_level']), tgt, replace_method=ev.get('replace_method'))
 
-        ls_rx_cfg = load_redux_json('balance_learnsets.json', {'learnsets': [], 'tm_additions': [], 'ext_tm_additions': []})
+        ls_rx_cfg = load_vol2_json('balance_learnsets.json', {'learnsets': [], 'tm_additions': [], 'ext_tm_additions': []})
         n018_exp = ndspy.narc.NARC(base_018_raw)
         n018_van_exp = ndspy.narc.NARC(base_018_raw)
         n065_kit = ndspy.narc.NARC(r_def.files[f_def['a/0/6/5']])
@@ -879,7 +879,7 @@ def main():
         for bid, repl in deluxe_polish['a/0/0/3'].items():
             n003_exp.files[bid] = patch_gen5_text_table(bytes(n003_exp.files[bid]), repl)
         by_bank_rx: dict[int, dict[int, str]] = {}
-        for h in load_redux_json('dialogue_hints.json', {'hints': []}).get('hints', []):
+        for h in load_vol2_json('dialogue_hints.json', {'hints': []}).get('hints', []):
             by_bank_rx.setdefault(int(h['bank_id']), {})[int(h['line_id'])] = h['text']
         for bid, repl in by_bank_rx.items():
             n003_exp.files[bid] = patch_gen5_dialogue_table(bytes(n003_exp.files[bid]), repl)
@@ -892,8 +892,8 @@ def main():
             bytes(n056_exp.files[GOLDENROD_RADIO_TOWER_SCRIPT_IDX])
         )
         center_script = bytes(n056_exp.files[FAST_POKECENTER_SCRIPT_IDX])
-        items_rx_cfg = load_redux_json('economy_items.json', {'items': []})
-        tg_rx_cfg = load_redux_json('trades_gifts.json', {'trades': [], 'gift_patches': [], 'static_patches': []})
+        items_rx_cfg = load_vol2_json('economy_items.json', {'items': []})
+        tg_rx_cfg = load_vol2_json('trades_gifts.json', {'trades': [], 'gift_patches': [], 'static_patches': []})
         if items_rx_cfg.get('items'):
             patch_script_items(n056_exp, items_rx_cfg['items'], lut_rx)
         if tg_rx_cfg.get('gift_patches'):
@@ -912,14 +912,14 @@ def main():
 
         n127_exp = ndspy.narc.NARC(r_col.files[f_col['a/1/2/7']])
         encounter_splits = {}
-        for loc in load_redux_json('encounters.json', {'locations': []}).get('locations', []):
+        for loc in load_vol2_json('encounters.json', {'locations': []}).get('locations', []):
             encounter_splits[int(loc['enc_id'])] = loc.get('split')
             n127_exp.files[int(loc['enc_id'])] = patch_encounter_file(bytes(n127_exp.files[int(loc['enc_id'])]), loc, lut_rx)
 
         n024_exp = ndspy.narc.NARC(r_col.files[f_col['a/0/2/4']])
         for idx in DEF_024_TM_INDICES:
             n024_exp.files[idx] = bytes(n024_def.files[idx])
-        econ_rx_cfg = load_redux_json('economy_marts.json', {'marts': [], 'item_prices': []})
+        econ_rx_cfg = load_vol2_json('economy_marts.json', {'marts': [], 'item_prices': []})
         for pe in econ_rx_cfg.get('item_prices', []):
             iid = lut_rx.item_id(pe['item'])
             buf_p = bytearray(n024_exp.files[iid])
@@ -934,7 +934,7 @@ def main():
         n283_def = ndspy.narc.NARC(r_def.files[f_def['a/2/8/3']])
         n283_exp.files[0] = bytes(n283_def.files[0])
         mart_counts_exp = bytearray(n283_exp.files[0])
-        econ_exp_cfg = load_redux_json('economy_marts.json', {'marts': []})
+        econ_exp_cfg = load_vol2_json('economy_marts.json', {'marts': []})
         for mart in econ_exp_cfg.get('marts', []):
             midx = int(mart['mart_id'])
             if 'replace_items' in mart:
@@ -953,7 +953,7 @@ def main():
             patch_custom_mart_prices(n282_exp, mart_counts_exp, econ_exp_cfg['custom_mart_prices'], lut_rx)
         n283_exp.files[0] = bytes(mart_counts_exp)
 
-        for fn in redux_all_narcs:
+        for fn in vol2_all_narcs:
             raw_narc_bytes = bytes(r_enh.files[f_enh[fn]])
             assert len(raw_narc_bytes) >= 16 and raw_narc_bytes[:4] == b'NARC', f'Vol. II {fn} invalid NARC magic!'
             n_bom, n_ver, n_declared_sz, n_hdr_sz, n_chunks = struct.unpack_from('<HHIHH', raw_narc_bytes, 4)
@@ -965,7 +965,7 @@ def main():
             exp_cnt = len(n_ref.files) + (1 if fn == 'a/0/9/2' else 0)
             assert len(n_rx.files) == exp_cnt, f'Vol. II {fn} file count mismatch: {len(n_rx.files)} vs {exp_cnt}'
             if fn == 'a/0/0/2':
-                dex_cfg_rx = load_redux_json('pokedex_entries.json', {'bank442_overrides': {}, 'bank450_overrides': {}, 'megas': {}})
+                dex_cfg_rx = load_vol2_json('pokedex_entries.json', {'bank442_overrides': {}, 'bank450_overrides': {}, 'megas': {}})
                 dex_ov_rx = {int(k): str(v) for k, v in dex_cfg_rx.get('bank442_overrides', {}).items()}
                 dex_ov_450_rx = {int(k): str(v) for k, v in dex_cfg_rx.get('bank450_overrides', {}).items()}
                 dex_ov_451_rx: dict[int, str] = {}
@@ -1184,7 +1184,7 @@ def main():
                     assert len(n_rx.files[fid_a]) == 345, f'Vol. II Pokédex Area a/1/7/6[{fid_a}] bad len {len(n_rx.files[fid_a])}'
                     assert bytes(n_rx.files[fid_a]) == bytes(n176_exp.files[fid_a]), f'Vol. II Pokédex Area a/1/7/6[{fid_a}] out of sync with a/1/2/7!'
             elif fn == 'a/2/7/3':
-                gr_cfg = load_redux_json('hidden_grottos.json', {'grottos': []})
+                gr_cfg = load_vol2_json('hidden_grottos.json', {'grottos': []})
                 gr_by_id = {int(g['grotto_id']): g for g in gr_cfg.get('grottos', [])}
                 for gi in range(len(n_rx.files)):
                     rec_g = bytes(n_rx.files[gi])
@@ -1223,13 +1223,13 @@ def main():
         n092_exp = ndspy.narc.NARC(r_bb.files[f_bb['a/0/9/2']])
         all_tr_rx = {}
         for tfn in ('trainers_unova.json', 'trainers_johto.json', 'trainers_routes.json'):
-            for t in load_redux_json(tfn, {'trainers': []}).get('trainers', []):
+            for t in load_vol2_json(tfn, {'trainers': []}).get('trainers', []):
                 tid = int(t['id'])
                 all_tr_rx[tid] = t
                 hdr_e, party_e = encode_trainer(bytes(n091_exp.files[tid]), t, lut_rx, n016_exp)
                 n091_exp.files[tid] = hdr_e
                 n092_exp.files[tid] = party_e
-        for band in load_redux_json('trainer_polish.json', {'level_bands': []}).get('level_bands', []):
+        for band in load_vol2_json('trainer_polish.json', {'level_bands': []}).get('level_bands', []):
             tmin, tmax = int(band['min_level']), int(band['max_level'])
             for tid in band.get('trainer_ids', []):
                 tid = int(tid)
@@ -1366,7 +1366,7 @@ def main():
 
         # Verify a/1/2/4 Egg Moves byte-for-byte against Definitive + Vol. II egg_move_additions!
         n124_exp = ndspy.narc.NARC(r_def.files[f_def['a/1/2/4']])
-        patch_egg_moves(n124_exp, load_redux_json('balance_learnsets.json', {}).get('egg_move_additions', []), lut_rx)
+        patch_egg_moves(n124_exp, load_vol2_json('balance_learnsets.json', {}).get('egg_move_additions', []), lut_rx)
         n124_rx = ndspy.narc.NARC(r_enh.files[f_enh['a/1/2/4']])
         assert len(n124_rx.files) == len(n124_exp.files), 'a/1/2/4 file count mismatch!'
         for _ei in range(len(n124_exp.files)):
@@ -1440,7 +1440,7 @@ def main():
             assert not _sub_bad_nat, f'Compiled facility {_fac_narc} has {len(_sub_bad_nat)} antisynergistic natures: {_sub_bad_nat[:8]}'
             assert not _sub_mis, f'Compiled facility {_fac_narc} still has {len(_sub_mis)} severe Atk/SpA mismatches: {_sub_mis[:8]}'
 
-        print(f'[PASS] All {len(redux_all_narcs)} Vol. II NARCs verified byte-for-byte & structurally bounded (0 corruptions across personal, moves, learnsets, egg moves, evos, TML1, scripts, dialogue, encounters, grottos, marts, trainers, {len(boss_tbl)} boss overrides, {len(_expected_zone_offsets)}/{len(_expected_zone_offsets)} Challenge zone offsets + 0 Unova +5 leaks, Pokédex Habitats & Areas, and 6 Battle Facility NARCs)!')
+        print(f'[PASS] All {len(vol2_all_narcs)} Vol. II NARCs verified byte-for-byte & structurally bounded (0 corruptions across personal, moves, learnsets, egg moves, evos, TML1, scripts, dialogue, encounters, grottos, marts, trainers, {len(boss_tbl)} boss overrides, {len(_expected_zone_offsets)}/{len(_expected_zone_offsets)} Challenge zone offsets + 0 Unova +5 leaks, Pokédex Habitats & Areas, and 6 Battle Facility NARCs)!')
 
     # Verify Pokédex Strategy Guide live data invariants (Egg-form table, Mega SCN1 table, Mew 206 TMs/HMs)
     dexnav_egg_tbl = bytes(n296_col.files[58][0x1474 : 0x1474 + 50 * 6])

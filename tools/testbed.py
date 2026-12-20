@@ -634,7 +634,7 @@ def print_report_summary(report: dict) -> None:
 
     if plat == "nds":
         cache_tag = "cached-boot" if report.get("boot_cached") else "fresh-boot"
-        variant = report.get("variant", "redux")
+        variant = report.get("variant", "vol2")
         print(f"[{status}] {name} (nds/{variant}, {cache_tag}, {len(report.get('shots', []))} shots, {dur}s) -> {out_dir}")
     else:
         tel = report.get("telemetry", {})
@@ -766,7 +766,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_run.add_argument("--platform", choices=PLATFORM_CHOICES, default="both", help="Target platform (default: both)")
     p_run.add_argument("--tag", default=None, help="Run all matching scenarios with this tag")
     p_run.add_argument("--save", default=None, help="Override save (catalog ID or file path)")
-    p_run.add_argument("--variant", default=None, help="NDS ROM variant override (redux, enhanced)")
+    p_run.add_argument("--variant", default=None, help="NDS ROM variant override (vol2, vol1)")
     p_run.add_argument("--rom", default=None, help="Explicit NDS .nds ROM path")
     p_run.add_argument("--no-cache", action="store_true", help="Disable NDS boot savestate caching")
     p_run.add_argument("--target", choices=sorted(replay_harness.TARGETS.keys()), default=None, help="3DS target override")
@@ -787,7 +787,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_ad.add_argument("--boot", choices=("continue", "cgear_no", "none"), default="continue")
     p_ad.add_argument("--no-boot", action="store_true", help="Alias for --boot none")
     p_ad.add_argument("--zl", action="store_true", help="Hold ZL fast-forward on 3DS during --keys")
-    p_ad.add_argument("--variant", default="redux", help="NDS ROM variant (default: redux)")
+    p_ad.add_argument("--variant", default="vol2", help="NDS ROM variant (default: vol2)")
     p_ad.add_argument("--rom", default=None, help="Explicit NDS .nds ROM path")
     p_ad.add_argument("--no-cache", action="store_true", help="Disable NDS boot savestate caching")
     p_ad.add_argument("--target", choices=sorted(replay_harness.TARGETS.keys()), default=None)

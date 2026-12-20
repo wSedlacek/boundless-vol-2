@@ -399,7 +399,7 @@ def generate_recipe(
     *,
     vanilla_rom: Path,
     base_xdelta: Path,
-    redux_xdelta: Path,
+    vol2_xdelta: Path,
     recipe_out: Path,
     content_version: str,
     variant_id: str = "boundless-b2",
@@ -414,11 +414,11 @@ def generate_recipe(
         cia_inputs.apply_xdelta(vanilla_rom, base_xdelta, base_out)
         base_out_sha = sha256_file(base_out)
 
-        redux_out = td_path / "stage1_redux.nds"
-        cia_inputs.apply_xdelta(base_out, redux_xdelta, redux_out)
-        final_sha = sha256_file(redux_out)
+        vol2_out = td_path / "stage1_vol2.nds"
+        cia_inputs.apply_xdelta(base_out, vol2_xdelta, vol2_out)
+        final_sha = sha256_file(vol2_out)
 
-        verify_clean_nds_rom(redux_out)
+        verify_clean_nds_rom(vol2_out)
 
         patches = [
             {
@@ -430,17 +430,17 @@ def generate_recipe(
                 "output_sha256": base_out_sha,
             },
             {
-                "id": "boundless-b2-redux",
+                "id": "boundless-b2-vol2",
                 "format": "xdelta",
-                "path": str(redux_xdelta.resolve()),
-                "patch_sha256": sha256_file(redux_xdelta),
+                "path": str(vol2_xdelta.resolve()),
+                "patch_sha256": sha256_file(vol2_xdelta),
                 "input_sha256": base_out_sha,
                 "output_sha256": final_sha,
             },
         ]
 
         base_bytes = vanilla_rom.read_bytes()
-        patched_bytes = redux_out.read_bytes()
+        patched_bytes = vol2_out.read_bytes()
         analysis = cia_inputs.analyze_nds_compatibility(base_bytes, patched_bytes)
         exec_hashes: dict[str, str] = {}
         for comp_key, info in sorted(analysis["executable_changes"].items()):
@@ -631,7 +631,7 @@ def _build_clean_public_cia(
     *,
     vanilla_rom: Path,
     base_xdelta: Path,
-    redux_xdelta: Path,
+    vol2_xdelta: Path,
     expected_nds_sha256: str,
     content_version: str,
     clean_env: dict[str, str],
@@ -643,7 +643,7 @@ def _build_clean_public_cia(
     generate_recipe(
         vanilla_rom=vanilla_rom,
         base_xdelta=base_xdelta,
-        redux_xdelta=redux_xdelta,
+        vol2_xdelta=vol2_xdelta,
         recipe_out=recipe_path,
         content_version=content_version,
         variant_id="boundless-b2",
@@ -761,7 +761,7 @@ def main() -> int:
     print(f"Verified clean native-2D NDS ROM: {clean_nds_rom} ({clean_nds_sha[:16]}…)", flush=True)
 
     base_ver = detect_base_version()
-    content_version = args.version or f"{base_ver}-enhanced-redux"
+    content_version = args.version or f"{base_ver}-vol2"
     now_iso = dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 
     release_dir = ROOT / "build" / "release" / "web-deltas" / content_version
@@ -773,7 +773,7 @@ def main() -> int:
 
     releases_manifest: list[dict] = []
     label_core = "Boundless Black 2 Vol. I + Vol. II"
-    fname_core = "boundless-black2-enhanced-redux"
+    fname_core = "boundless-black2-vol2"
 
     # 3. Emit clean public NDS ROM browser delta.
     nds_name = f"{fname_core}.nds"
@@ -789,7 +789,7 @@ def main() -> int:
     )
     n_parts = split_into_parts(nds_gz, parts_dir, rel_url_prefix, args.chunk_mb)
     releases_manifest.append({
-        "id": "boundless-b2-redux-nds",
+        "id": "boundless-b2-vol2-nds",
         "title": f"{label_core} (DS ROM)",
         "subtitle": (
             f"Official Vol. II build with native battle backgrounds — chains your {BB2_PATCH_FILENAME} "
@@ -823,15 +823,15 @@ def main() -> int:
     # 4. Build and emit clean public New 3DS CIA browser delta (default unless --nds-only).
     if not args.nds_only:
         base_xdelta = ROOT / "build" / "release" / f"boundless-black-2-v{base_ver}-enhanced-from-black2.xdelta"
-        redux_xdelta = ROOT / "build" / "release" / "boundless-black2-vol2.xdelta"
-        for p in (base_xdelta, redux_xdelta):
+        vol2_xdelta = ROOT / "build" / "release" / "boundless-black2-vol2.xdelta"
+        for p in (base_xdelta, vol2_xdelta):
             if not p.is_file():
                 raise FileNotFoundError(f"Expected freshly built xdelta not found: {p}")
 
         built_cia = _build_clean_public_cia(
             vanilla_rom=vanilla_rom,
             base_xdelta=base_xdelta,
-            redux_xdelta=redux_xdelta,
+            vol2_xdelta=vol2_xdelta,
             expected_nds_sha256=clean_nds_sha,
             content_version=content_version,
             clean_env=clean_env,
@@ -850,7 +850,7 @@ def main() -> int:
         )
         c_parts = split_into_parts(cia_gz, parts_dir, rel_url_prefix, args.chunk_mb)
         releases_manifest.insert(0, {
-            "id": "boundless-b2-redux-cia",
+            "id": "boundless-b2-vol2-cia",
             "title": f"{label_core} (New 3DS)",
             "subtitle": (
                 f"Official native New 3DS widescreen build with native battle backgrounds — chains your "

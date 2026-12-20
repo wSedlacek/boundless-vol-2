@@ -6,14 +6,14 @@ Rules for verifying changes across NDS, New 3DS, and Web, and for deciding which
 
 - **Proof is not automatically a permanent test.** Every fix needs proof recorded in the PR's Verification section (a fast unit/host test, a unified testbed run + contact sheet, a Battle Lab trace, or a `make test-web` pass). Delete temporary repro scripts before committing unless they clear the keep bar below. Zero new tests is a valid outcome for narrow fixes.
 - **Keep bar.** Commit a new test or scenario only when **both** hold:
-  1. It catches a realistic regression that compilers (`clang`, `devkitARM`, `svelte-check`), `validate-redux`, and existing suites miss.
+  1. It catches a realistic regression that compilers (`clang`, `devkitARM`, `svelte-check`), `validate-vol2`, and existing suites miss.
   2. Players would hit it or it guards a high-consequence boundary (NDS ↔ 3DS parity, 1 MiB save integrity, public release cleanliness, upstream provenance, battle/render hang guards).
 - Extend existing suites (`tests/nds/`, `tests/port/`, `tests/replays/scenarios.json`, `web/tests/`) instead of creating one-off files per bug fix.
 
 ## Fast ROM-free checks (CI)
 
 - `make import-check` — upstream import byte-exactness.
-- `make ci-nds` — ARM5TE `-fsyntax-only` check on `nds/` + `shared/` and ROM-free NDS/Redux unit tests.
+- `make ci-nds` — ARM5TE `-fsyntax-only` check on `nds/` + `shared/` and ROM-free NDS/Vol. II unit tests.
 - `make ci-3ds` — fast 3DS host tests (`test_build_baseline`, `test_save_abi_layout`, `test_release_safety`, `test_unified_testbed`, etc.) + CIA recipe validation.
 - `make test-3ds-host` — full 3DS host Python + C fixture suite (`tests/port/`) + `.pak` C/Python cross-check.
 - `make test-web` — `web/` typecheck, lint, formatting, Bun/Vitest tests, lib + production build.

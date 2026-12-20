@@ -103,7 +103,7 @@ test('Cheren comparison uses the guide trainer ID for each mode', () => {
 });
 
 const readRepoFile = (path: string) => readFileSync(new URL('../../' + path, import.meta.url), 'utf8');
-const readReduxJson = (name: string) =>
+const readVol2Json = (name: string) =>
   JSON.parse(readFileSync(new URL('../../data/vol2/' + name + '.json', import.meta.url), 'utf8'));
 
 test('the testing section covers each registered balance check and links its evidence', async () => {
@@ -130,11 +130,11 @@ test('the testing section covers each registered balance check and links its evi
 test('comparison matrices keep route and milestone samples separate', async () => {
   const { default: charts } = await import('../../research/snapshots/methodology_snapshot.json');
   const ids = new Set(
-    readReduxJson('curriculum').milestones.map((m: { trainer_ids: { Normal: number } }) => m.trainer_ids.Normal),
+    readVol2Json('curriculum').milestones.map((m: { trainer_ids: { Normal: number } }) => m.trainer_ids.Normal),
   );
   type Mon = { item?: string };
   type Trainer = { id: number; role: string; pokemon: Mon[]; challenge?: { sets: Mon[] } };
-  const trainers: Trainer[] = readReduxJson('trainers_routes').trainers.filter(
+  const trainers: Trainer[] = readVol2Json('trainers_routes').trainers.filter(
     (t: Trainer) => t.role !== 'unused_placeholder' && !ids.has(t.id),
   );
   for (const [i, mode] of ['Normal', 'Challenge'].entries()) {

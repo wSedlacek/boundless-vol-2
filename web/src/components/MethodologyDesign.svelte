@@ -520,12 +520,12 @@
   >
     <div class="bg-card px-3 py-3 text-xs font-medium text-muted-foreground">
       <strong class="block font-mono text-lg font-extrabold text-foreground">
-        {data.ecologyStats.baseAvgSpecies} → {data.ecologyStats.reduxAvgSpecies}
+        {data.ecologyStats.baseAvgSpecies} → {data.ecologyStats.vol2AvgSpecies}
       </strong>avg species per location
     </div>
     <div class="bg-card px-3 py-3 text-xs font-medium text-muted-foreground">
       <strong class="block font-mono text-lg font-extrabold text-foreground">
-        {data.ecologyStats.baseMaxAreas} → ≤{data.ecologyStats.reduxMaxAreas}
+        {data.ecologyStats.baseMaxAreas} → ≤{data.ecologyStats.vol2MaxAreas}
       </strong>max areas per species
     </div>
     <div class="bg-card px-3 py-3 text-xs font-medium text-muted-foreground">

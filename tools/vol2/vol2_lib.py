@@ -28,9 +28,7 @@ BASE_VOL1_ROM     = 'build/nds/bb2_vol1.nds'
 BASE_ENHANCED_ROM = BASE_VOL1_ROM
 VOL2_ROM_OUT      = 'build/nds/bb2_vol2.nds'
 VOL2_XDELTA_OUT   = 'build/release/boundless-black2-vol2.xdelta'
-REDUX_XDELTA_OUT  = VOL2_XDELTA_OUT
 VOL2_DATA_DIR     = 'data/vol2'
-REDUX_DATA_DIR    = VOL2_DATA_DIR
 
 TYPE_TO_ID = {t.lower(): i for i, t in enumerate(TYPES)}
 CATEGORY_TO_ID = {'status': 0, 'physical': 1, 'special': 2}
@@ -44,7 +42,7 @@ BANNED_MOVES = {
     'double team', 'minimize', 'acupressure', 'sheer cold', 'fissure', 'horn drill', 'guillotine',
 }
 
-# Vol. II Unova badge level caps (synced with nds/payload/difficulty_rules.c kUnovaRedux; shared Normal & Challenge)
+# Vol. II Unova badge level caps (synced with nds/payload/difficulty_rules.c kUnovaVol2; shared Normal & Challenge)
 UNOVA_BADGE_CAPS = [13, 18, 24, 30, 35, 41, 47, 52, 62]
 
 # Major capped bosses whose Ace sits +1 level above the player's shared Edge EXP level cap.
@@ -4070,7 +4068,7 @@ def sync_mega_forms(
        (`ability1 = ability2 = ability_hidden = mega_ability`, with B2\\x01 extended encoding
        when ability_id >= 256).
     3. Propagates vanilla BB2 per-stat Mega transformation deltas onto Vol. II Form 0 stats
-       (`redux_mega[s] = clamp(redux_base[s] + (vanilla_mega[s] - vanilla_base[s]), 1, 255)`),
+       (`vol2_mega[s] = clamp(vol2_base[s] + (vanilla_mega[s] - vanilla_base[s]), 1, 255)`),
        guaranteeing `mega.hp == base.hp` and zero unintended BST shrinkage or stat drops.
     4. Propagates Vol. II base retypes to any Mega whose vanilla form kept the base form's
        type pair (while preserving intentional Mega type changes like Charizard Y, Pinsir,

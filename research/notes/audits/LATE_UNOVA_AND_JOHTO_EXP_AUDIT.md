@@ -8,9 +8,9 @@ Evidence buckets: [PREP_WINDOW_LEARNINGS.md](../other_hacks/PREP_WINDOW_LEARNING
 
 ## 1. Layer 1 vs Vol. II — Unova badge caps & the old **74** hook
 
-Vanilla BW2 drives badge caps through `B2_GetActiveLevelCap()` (Layer 1 **Vol. I** still uses the `kUnovaBase` ladder when Vol. II TR3D is absent). **Layer 2 Vol. II** remaps each matching vanilla cap through `kUnovaRedux` and replaces the single late-story **74** plateau with a **two-step** post-Marlon ladder gated by Ghetsis.
+Vanilla BW2 drives badge caps through `B2_GetActiveLevelCap()` (Layer 1 **Vol. I** still uses the `kUnovaBase` ladder when Vol. II TR3D is absent). **Layer 2 Vol. II** remaps each matching vanilla cap through `kUnovaVol2` and replaces the single late-story **74** plateau with a **two-step** post-Marlon ladder gated by Ghetsis.
 
-| Badge # | Layer 1 `kUnovaBase` | Vol. II `kUnovaRedux` | Δ (Normal) |
+| Badge # | Layer 1 `kUnovaBase` | Vol. II `kUnovaVol2` | Δ (Normal) |
 | ---: | ---: | ---: | ---: |
 | 1 | 15 | 13 | −2 |
 | 2 | 21 | 18 | −3 |
@@ -47,7 +47,7 @@ return (cap == 74u && ev && !B2_EventWork_CheckFlag(ev, 0x0375u)) ? 57u : 62u;
 
 ---
 
-## 2. Johto `kJohtoReduxCaps` (post-Unova HoF, flag `0x0960`)
+## 2. Johto `kJohtoVol2Caps` (post-Unova HoF, flag `0x0960`)
 
 Vol. II replaces vanilla’s coarse Johto badge formula (`76 + 2×badges` below 8 badges) with a smooth **+2** ladder shared by Normal and Challenge so Challenge Mode's native `+4` enemy bonus levels stay above the player's cap.
 
@@ -67,9 +67,9 @@ Vol. II replaces vanilla’s coarse Johto badge formula (`76 + 2×badges` below 
 | Post–Johto HoF (`0x352B`) | Mt. Silver / Red | **95** | **99** |
 | Red defeated (`0x0AFA`) | — | **100** | **100** |
 
-Source: `kJohtoReduxCaps[9]` and post-Unova branch in [`nds/payload/difficulty_rules.c`](../../../nds/payload/difficulty_rules.c).
+Source: `kJohtoVol2Caps[9]` and post-Unova branch in [`nds/payload/difficulty_rules.c`](../../../nds/payload/difficulty_rules.c).
 
-**Act II dynamic scaling:** nonlinear gym order adjusts trainer levels toward the **live** `kJohtoReduxCaps[jb]` ace target (`kAct2Gyms` table, same file). Structural intent: open-order Johto keeps **cap ≡ badge band**, not vanilla order.
+**Act II dynamic scaling:** nonlinear gym order adjusts trainer levels toward the **live** `kJohtoVol2Caps[jb]` ace target (`kAct2Gyms` table, same file). Structural intent: open-order Johto keeps **cap ≡ badge band**, not vanilla order.
 
 ---
 

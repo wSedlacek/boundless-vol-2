@@ -20,8 +20,8 @@ web/bun.lockb binary linguist-generated=true
 # Generated assets & auto-generated player docs (auto-collapsed in GitHub PR diffs)
 data/guide/guide_assets.zip binary linguist-generated=true
 data/guide/rom_ani.bin binary linguist-generated=true
-docs/redux/ITEMS_AND_MARTS.md linguist-generated=true
-docs/redux/MILESTONES_AND_BOSSES.md linguist-generated=true
-docs/redux/MOVE_AND_LEARNSET_CHANGES.md linguist-generated=true
-docs/redux/POKEMON_CHANGES.md linguist-generated=true
-docs/redux/WILD_ENCOUNTERS.md linguist-generated=true
+docs/vol2/ITEMS_AND_MARTS.md linguist-generated=true
+docs/vol2/MILESTONES_AND_BOSSES.md linguist-generated=true
+docs/vol2/MOVE_AND_LEARNSET_CHANGES.md linguist-generated=true
+docs/vol2/POKEMON_CHANGES.md linguist-generated=true
+docs/vol2/WILD_ENCOUNTERS.md linguist-generated=true
