@@ -909,7 +909,7 @@
                 <span aria-hidden="true" class="ui-ic ui-ic-gold icon-[lucide--triangle-alert]"></span>
                 <span>
                   CDN chunks not published yet. Generate locally via
-                  <code>{outputPlatform === 'nds-rom' ? 'make release-web-local' : 'make release-cia-local'}</code>.
+                  <code>make release-web-local</code>.
                 </span>
               </div>
             {/if}

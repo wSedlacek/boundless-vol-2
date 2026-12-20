@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Emit `build/handoff.json` — the formal build contract between bw2-boundless and bw2-3ds.
+"""Emit `build/handoff.json` — the formal NDS-to-3DS build contract in bw2-boundless.
 
-Records every built NDS ROM variant (`enhanced`, `redux`),
+Records every built clean NDS ROM variant (`enhanced`, `redux`),
 its SHA-256/SHA-1, any generated `.xdelta` patch chain, and exact ARM9 + modified
-overlay executable hashes (matching `bw2-3ds/tools/cia_inputs.py` byte-for-byte).
+overlay executable hashes (matching `tools/port/cia_inputs.py` byte-for-byte).
 
 Uses a stat-keyed cache (`build/.handoff-cache.json`) so re-running after unchanged
 files finishes in milliseconds.
@@ -217,7 +217,7 @@ def _git_info() -> dict[str, object]:
 
 
 def _detect_base_version() -> str:
-    manifest = ROOT / "patches" / "manifest.json"
+    manifest = ROOT / "patches" / "nds" / "manifest.json"
     if manifest.is_file():
         try:
             text = manifest.read_text(encoding="utf-8")
@@ -405,8 +405,13 @@ def main() -> int:
     parser.add_argument("--vanilla-rom", type=Path, default=None, help="Path to clean Pokémon Black 2 .nds")
     parser.add_argument("--quiet", action="store_true", help="Suppress summary output")
     args = parser.parse_args()
-    if os.environ.get('BOUNDLESS_LOCAL_EXTENSION'):
-        parser.error('Public handoff contracts require a build without local extensions')
+    if (
+        os.environ.get("BOUNDLESS_LOCAL_EXTENSION")
+        or os.environ.get("LOCAL_FEATURES_MK")
+        or os.environ.get("LOCAL_3D_BGS", "").strip().lower() in ("1", "true", "yes", "on")
+        or os.environ.get("BOUNDLESS_LOCAL_3D_BGS", "").strip().lower() in ("1", "true", "yes", "on")
+    ):
+        parser.error("Public handoff contracts require a clean build without local extensions or LOCAL_3D_BGS=1")
 
     handoff = build_handoff(vanilla_rom=args.vanilla_rom)
     args.out.parent.mkdir(parents=True, exist_ok=True)

@@ -11,11 +11,28 @@ def load_local_extension():
     value = os.environ.get('BOUNDLESS_LOCAL_EXTENSION')
     if not value:
         return None
-    path = Path(value).resolve(strict=True)
     root = Path(__file__).resolve().parents[2]
-    if not path.is_relative_to(root / 'patches/local'):
-        raise ValueError('Local extensions must live under ignored patches/local/')
-    result = subprocess.run(['git', 'ls-files', '--error-unmatch', str(path)], cwd=root,
+    from tools.workspace import search_roots
+    raw = Path(value)
+    candidates = [raw] if raw.is_absolute() else [base / raw for base in search_roots(root)]
+    path = None
+    owner_root = None
+    for cand in candidates:
+        if cand.is_file():
+            resolved = cand.resolve(strict=True)
+            for base in search_roots(root):
+                if resolved.is_relative_to((base / 'patches/local').resolve()):
+                    path = resolved
+                    owner_root = base
+                    break
+            if path is not None:
+                break
+    if path is None:
+        # Preserve original strict error when path exists outside patches/local/
+        if raw.exists():
+            raise ValueError('Local extensions must live under ignored patches/local/')
+        raise FileNotFoundError(f'Local extension not found under patches/local/: {value}')
+    result = subprocess.run(['git', 'ls-files', '--error-unmatch', str(path)], cwd=owner_root,
                             capture_output=True)
     if result.returncode == 0:
         raise ValueError('Refusing to load a tracked local extension')

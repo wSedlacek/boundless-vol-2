@@ -1512,27 +1512,26 @@ u32 bb2_battle_get_post_unova_cap(bool is_redux) {
     if (ew == NULL || !EventWork_FlagGet(ew, 0x0960u)) {
         return 0u;
     }
-    bool chal_rx = is_redux && (bb2_battle_get_difficulty_mode() == GAME_DIFFICULTY_CHALLENGE);
     /* Post-Unova Champion: keep Level Caps ON continuously through Johto Gyms,
      * Johto League & Mt. Silver Red (matches bw2-boundless difficulty_rules.c). */
     if (EventWork_FlagGet(ew, 0x0AFAu)) {
         return 100u; /* Mt. Silver Red defeated -> Lv 100 cap */
     }
-    /* Flag 0x352B = Johto Hall of Fame (scr_1693, checked by Mt. Silver gate scr_1695) */
+    /* Flag 0x352B = Johto Hall of Fame (scr_1693, checked by Mt. Silver gate scr_1695) -> Red cap 95 (shared Normal & Challenge) */
     if (EventWork_FlagGet(ew, 0x352Bu)) {
-        return 95u + (chal_rx ? 4u : 0u);
+        return 95u;
     }
     u32 jb = count_johto_badges(ew);
     if (is_redux) {
         u32 jcap = (u32)kJohtoReduxCaps[jb];
-        /* Work 0x5182 >= 1 = Johto Victory Road Silver #3 (tr_1260) defeated -> Indigo Plateau cap 90 */
+        /* Work 0x5182 >= 1 = Johto Victory Road Silver #3 (tr_1260, Ace Lv 88) defeated -> Indigo Plateau cap 90 */
         if (jb >= 8u) {
             uint16_t *vr_done = bb2_event_work_get_work_ptr(0x5182u);
             if (vr_done == NULL || *vr_done == 0u) {
                 jcap = 87u;
             }
         }
-        return jcap + (chal_rx ? 4u : 0u);
+        return jcap;
     }
     return (u32)kJohtoBaseCaps[jb];
 }
@@ -1541,41 +1540,58 @@ void bb2_battle_apply_tr3d_scaling(u32 trainerId, PokemonParty *party, bool is_r
     if (party == NULL || !is_redux) {
         return;
     }
-    /* Dynamic Level Scaling for Nonlinear Johto Act II Gyms, Route 44 Elites & Silver #2 */
+    /* Dynamic Level Scaling for ALL Nonlinear Johto Act II Gyms, Routes, Dungeons, Rocket HQ, Lyra & Silver #2 */
     s32 j_lv_delta = 0;
-    if (trainerId >= 1023u && trainerId <= 1244u) {
-        u32 rel = trainerId - 1023u;
-        static const u8 kAct2Gyms[7][3] = {
-            {   0u,   4u, 78u }, /* 1023..1027 Route 44 Elites */
-            {  61u,  63u, 72u }, /* 1084..1086 Violet Gym (Falkner) */
-            {  81u,  85u, 74u }, /* 1104..1108 Azalea Gym (Bugsy) */
-            { 114u, 118u, 78u }, /* 1137..1141 Goldenrod Gym (Whitney) */
-            { 125u, 130u, 76u }, /* 1148..1153 Mahogany Gym (Pryce) */
-            { 185u, 190u, 80u }, /* 1208..1213 Blackthorn Gym (Clair) */
-            { 221u, 221u, 80u }, /* 1244       Silver #2 (Goldenrod Underground) */
+    if (trainerId >= 1002u && trainerId <= 1266u) {
+        static const u16 kAct2Gyms[18][3] = {
+            { 1002u, 1010u, 72u }, /* Routes 32/34/35/36 Act II early trainers (excl. Act I Route 37 tr_1011/1013/1014/1074) */
+            { 1016u, 1016u, 74u }, /* Route 46 Act II trainer */
+            { 1018u, 1021u, 74u }, /* Route 42/43 & Lake of Rage trainers */
+            { 1023u, 1027u, 78u }, /* Route 44 Elites (Lois, Phil, Edgar, Cybil, Allen) */
+            { 1075u, 1081u, 72u }, /* Sprout Tower (Sages + Elder Li; excl. Act I Route 37 tr_1074) */
+            { 1084u, 1103u, 72u }, /* Violet Gym (Falkner + 2) + Route 32 / Union Cave / Route 33 */
+            { 1104u, 1108u, 74u }, /* Azalea Gym (Bugsy + 4 incl. Twins tr_1107) */
+            { 1109u, 1112u, 72u }, /* Slowpoke Well Team Flare & Admin Mable (excl. tr_1113 Act I Lyra) */
+            { 1114u, 1117u, 72u }, /* Slowpoke Well Team Rocket */
+            { 1118u, 1136u, 74u }, /* Route 34 / 35 / National Park / Route 36 */
+            { 1137u, 1141u, 78u }, /* Goldenrod Gym (Whitney + 4) */
+            { 1142u, 1147u, 74u }, /* Goldenrod Tunnel & Team Flare Admin Bryony */
+            { 1148u, 1185u, 76u }, /* Mahogany Gym (Pryce + 5) + Routes 42/43/44/45 + Mahogany Rocket HQ + Xerosic/Calem/Aliana */
+            { 1205u, 1234u, 80u }, /* Lake of Rage Rocket HQ / Proton + Blackthorn Gym (Clair + 5) + Radio Tower Grunts/Bryony */
+            { 1240u, 1241u, 76u }, /* Route 46 Camper Ted & Picnicker Erin */
+            { 1244u, 1251u, 80u }, /* Silver #2, Underground Grunts & Blackthorn Lyra (excl. Act III Bell Tower tr_1252/1253) */
+            { 1256u, 1259u, 76u }, /* Mt. Mortar & Black Belt Kiyo */
+            { 1263u, 1266u, 76u }, /* Route 47 / 48 coastal trainers */
         };
-        u32 base_ace = 0u;
-        for (u32 g = 0u; g < 7u; ++g) {
-            if (rel >= kAct2Gyms[g][0] && rel <= kAct2Gyms[g][1]) {
-                base_ace = kAct2Gyms[g][2];
+        u32 base_cap = 0u;
+        for (u32 g = 0u; g < 18u; ++g) {
+            if (trainerId >= kAct2Gyms[g][0] && trainerId <= kAct2Gyms[g][1]) {
+                base_cap = kAct2Gyms[g][2];
                 break;
             }
         }
-        if (base_ace != 0u) {
+        if (base_cap != 0u) {
             SaveControl *sc = SaveControl_GetInstance();
             EventWork *ew = (sc != NULL) ? getConstDataBlock(sc) : NULL;
             if (ew != NULL && EventWork_FlagGet(ew, 0x0960u)) {
                 u32 jb = count_johto_badges(ew);
-                if (jb >= 3u && jb <= 7u) {
-                    j_lv_delta = (s32)kJohtoReduxCaps[jb] - (s32)base_ace;
+                if (jb >= 3u) {
+                    /* Clamp jb >= 8 to 7 (Cap 80) so skipped Act II trainers never snap back to delta=0 post-8th-badge. */
+                    u32 eff_jb = (jb > 7u) ? 7u : jb;
+                    j_lv_delta = (s32)kJohtoReduxCaps[eff_jb] - (s32)base_cap;
                 }
             }
         }
     }
-    /* Dynamic Cap Clamp for Unova Postgame Black Tower / White Treehollow Boss Trainers */
+    /* Dynamic Cap Clamp for Unova Postgame Black Tower / White Treehollow Boss Trainers (tr_183..202, 504..505).
+     * Preserve Challenge Mode's native +4 zone bonus above the shared cap (up to Lv 100). */
     u32 bt_cap = ((trainerId >= 183u && trainerId <= 202u) || (trainerId >= 504u && trainerId <= 505u))
                      ? bb2_battle_get_level_cap()
                      : 0u;
+    if (bt_cap != 0u && bb2_battle_get_difficulty_mode() == GAME_DIFFICULTY_CHALLENGE) {
+        bt_cap += 4u;
+        if (bt_cap > 100u) bt_cap = 100u;
+    }
     if (j_lv_delta == 0 && bt_cap == 0u) {
         return;
     }

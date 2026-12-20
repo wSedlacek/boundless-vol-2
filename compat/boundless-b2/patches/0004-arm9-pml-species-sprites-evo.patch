@@ -1231,7 +1231,7 @@ index 0fc29da..e35083c 100644
 +            GFL_ArcSystemReadRange(slots, ARCID_TRPOKE, nTrFiles - 1u, off, sizeof(slots));
 +            hasSlots = TRUE;
 +            u32 source = slots[14] | ((u32)slots[15] << 8);
-+            if (diff == 2u && source >= 871u && source <= 930u) trainerId = source;
++            if (diff == 2u && source >= 871u && source <= 999u) trainerId = source;
 +        }
 +    }
      TrainerData_ReadTrainerData(trainerId, data);

@@ -10,7 +10,7 @@ description: >-
 
 # Syncing Upstream Updates (`upstream.lock`)
 
-`bw2-3ds` pins three upstream git repositories in `upstream.lock` (cloned into ignored `build/upstream/`, shared automatically across linked git worktrees via `tools/workspace_paths.py`):
+`bw2-boundless` pins three upstream git repositories in `upstream.lock` (cloned into ignored `build/upstream/`, shared automatically across linked git worktrees via `tools/workspace.py`):
 - `ezequiel` (`EzequielLuppino/Black-And-White-2-3DS`) — imported into `3ds_port/` and `tools/upstream/` via `tools/port/import_ezequiel.py`, verified by 5 manifests (`3ds_port/nitro/UPSTREAM.json`, `3ds_port/UPSTREAM_{pipeline,pak,builder,support}.json`).
 - `pokebw2` — game decomp source exported during `prepare_project.py`.
 - `platinum` — resident PICA200 pipeline base (`3ds_port/game/resident/`).

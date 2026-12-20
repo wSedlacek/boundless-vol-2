@@ -1,0 +1,21 @@
+# NDS architecture
+
+`nds/` builds the Nintendo DS ROM in two modular layers on top of `roms/boundless_black2.nds` (`BB2 v1.1.0`):
+
+1. **Layer 1 Base Enhanced (`make rom` → `roms/boundless_black2_enhanced.nds`):** Compiles ARM5TE Thumb C payloads (`nds/payload/*.c`, `nds/overlays/*.c`, `shared/*.c`) via Clang/LLD (`nds/Makefile`) and injects hooks/binaries with `tools/nds/build_patch.py` and `tools/nds/patch_features.py`. Includes the opt-in Nuzlocke Challenge directly in Layer 1.
+2. **Layer 2 Redux (`make redux` → `build/nds/bb2_enhanced_redux.nds`):** Compiles `data/redux/*.json` into 29 NitroFS NARCs + Redux-only ability code via `tools/redux/build_redux.py`.
+
+## Hard constraints & traps
+
+- **4 MB DS mode only.** Never assume DSi/TWL extended RAM; every NDS test runs in 4 MB DS mode with FreeBIOS.
+- **35 KB Layer 1 payload budget (`AL[7]`).** Layer 1 payload code shares a fixed memory region right before the Redux-only ability slot. Exceeding it causes `ld.lld: error: Layer 1 payload overflow into Redux-only ability slot`. Keep hot/large Redux-only logic in the Redux overlay, and never inflate Layer 1 with local-only assets or dead code.
+- **Always run `make verify` / `make verify-redux` after payload or hook edits.** `tools/nds/verify_rom.py` validates branch targets, symbol offsets, overlay headers, NitroFS counts, and Pokédex invariants.
+- **Local extensions (`patches/local/`).** `tools/nds/local_extensions.py` loads untracked local hooks only when `BOUNDLESS_LOCAL_EXTENSION` is set (wired cleanly by `LOCAL_3D_BGS=1`), refusing any tracked file or path outside `patches/local/`. Note: `patches/local/battle_bg_3d_ext.py` uses `FEATURES = ()` (NitroFS NARC merge only, no extra ARM9 payload) so it never overflows the Layer 1 slot and feeds the 3DS port's native `bb2_cascade_3d.c`.
+- **NDS changes must stay in sync with 3DS.** Every engine/gameplay edit here needs its matching update in `compat/boundless-b2/` (or `shared/`). See [01_nds-3ds-parity.md](./01_nds-3ds-parity.md).
+
+## Deep references
+
+- Full ARM9 memory map & overlay table: [`docs/nds/ARCHITECTURE.md`](../nds/ARCHITECTURE.md)
+- Feature inventory: [`docs/nds/FEATURE_CATALOG.md`](../nds/FEATURE_CATALOG.md)
+- Battle AI design: [`docs/nds/AI.md`](../nds/AI.md)
+- Upstream BB2 update procedure: [`docs/nds/UPDATING.md`](../nds/UPDATING.md)

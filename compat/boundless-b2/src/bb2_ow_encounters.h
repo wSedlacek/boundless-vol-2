@@ -31,6 +31,10 @@ BOOL bb2_phenomenon_pos_occupied(EncounterSystem *system, s16 x, s16 y, s16 z, B
 int bb2_decide_encounter_type_by_terrain(u32 tileType, u32 mode);
 BOOL bb2_encounter_is_active_checked(EncounterSystem *system, u32 unused);
 
+/* Overworld wild reaction bubbles (effect_emotion_bubble.c, PR #106) */
+void bb2_ow_emotion_set(u32 slot, Field *field, FieldActor *actor, u32 kind);
+void bb2_ow_emotion_combat_start(Field *field, FieldActor *markActor, u32 kind);
+
 #ifdef __cplusplus
 }
 #endif

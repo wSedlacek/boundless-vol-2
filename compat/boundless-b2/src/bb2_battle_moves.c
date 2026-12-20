@@ -356,6 +356,10 @@ BOOL bb2_aurora_veil_is_active(u8 side) {
     return (side < 2 && sAuroraVeilTurns[side] > 0) ? TRUE : FALSE;
 }
 
+BOOL bb2_sticky_web_is_active(u8 side) {
+    return (side < 2 && sStickyWebSide[side] != 0) ? TRUE : FALSE;
+}
+
 void bb2_sticky_web_clear(BattleServerFlow *flow, u8 side) {
     if (side < 2 && sStickyWebSide[side]) {
         sStickyWebSide[side] = 0;

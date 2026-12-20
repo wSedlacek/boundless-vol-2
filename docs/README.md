@@ -1,5 +1,16 @@
 # Documentation Index
 
+- **[`docs/internals/`](internals/):** Cross-cutting architecture, invariants, and maintainer contracts (linked from [`AGENTS.md`](../AGENTS.md)).
+  - [00_glossary.md](internals/00_glossary.md) — Shared vocabulary across NDS, 3DS, Redux, Save ABI, and Web
+  - [01_nds-3ds-parity.md](internals/01_nds-3ds-parity.md) — Mandatory NDS ↔ 3DS parity contract & PR Surfaces checklist
+  - [02_nds-architecture.md](internals/02_nds-architecture.md) — Layer 1 payload budget, Layer 2 Redux, and local extensions
+  - [03_3ds-port-and-patches.md](internals/03_3ds-port-and-patches.md) — Resident 3DS runtime, pinned upstreams, and zero-overlap patch stacks
+  - [04_redux-and-guide.md](internals/04_redux-and-guide.md) — Redux doctrine, progression checks, and Strategy Guide (`web/`)
+  - [05_save-abi-and-releases.md](internals/05_save-abi-and-releases.md) — 1 MiB Save ABI (`bw2-boundless-1m`) & clean public web delta releases
+  - [06_testing.md](internals/06_testing.md) — Test keep bar, CI checks, and unified NDS + 3DS testbed (`tools/testbed.py`)
+  - [07_scripts-and-targets.md](internals/07_scripts-and-targets.md) — Canonical Make targets and Python tool conventions
+- **[`docs/operations/`](operations/):** Maintainer setup, builds, hardware installs, and release runbooks.
+  - [00_development.md](operations/00_development.md) — First checkout, daily NDS/3DS builds (`LOCAL_3D_BGS=1`), NSA installs, and `make release-web`
 - **[`docs/nds/`](nds/):** Layer 1 Base Enhanced architecture, hook tables, feature catalog, Enemy Battle AI, and upstream NDS patch update workflow.
   - [ARCHITECTURE.md](nds/ARCHITECTURE.md) — ARM9 autoload memory map, overlay hook table, and NitroFS ownership
   - [FEATURE_CATALOG.md](nds/FEATURE_CATALOG.md) — Complete Layer 1, Layer 2 Redux, and companion feature catalog

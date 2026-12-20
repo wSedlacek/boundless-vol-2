@@ -16,8 +16,13 @@ import argparse
 import os
 import struct
 import sys
+from pathlib import Path
 import ndspy.rom
 import ndspy.narc
+
+_ROOT = str(Path(__file__).resolve().parents[2])
+if _ROOT not in sys.path:
+    sys.path.insert(0, _ROOT)
 
 from tools.nds.build_patch import (
     TWL_ORIG_ARM9I_OFF, TWL_ORIG_TOTAL_END, TWL_NEW_BASE, TWL_SHIFT_DELTA,

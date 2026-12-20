@@ -39,11 +39,12 @@ import urllib.request
 TOOLS_DIR = Path(__file__).resolve().parent
 ROOT = TOOLS_DIR.parents[1]
 BUILD = ROOT / 'build'
-sys.path[:0] = [str(ROOT), str(TOOLS_DIR)]
+sys.path[:0] = [str(ROOT), str(ROOT / 'tools'), str(TOOLS_DIR)]
 from tools.workspace import resolve_shared_dir  # noqa: E402
+import testbed  # noqa: E402
 COLLECTION_DIR = resolve_shared_dir('build/save-collection', require_file='catalog.json')
 CATALOG_PATH = COLLECTION_DIR / 'catalog.json'
-SCENARIOS_PATH = ROOT / 'tests' / 'replays' / 'scenarios.json'
+SCENARIOS_PATH = testbed.SCENARIOS_PATH
 WIDESCREEN_FIXTURES_PATH = ROOT / 'tests' / 'replays' / 'widescreen' / 'fixtures.json'
 AZAHAR_SDMC = Path.home() / 'Library/Application Support/Azahar/sdmc'
 
@@ -99,8 +100,7 @@ TARGETS = {
 _ZONE_ID_TO_NAME_CACHE: dict[int, str] | None = None
 
 
-def sha256_bytes(data: bytes) -> str:
-    return hashlib.sha256(data).hexdigest()
+sha256_bytes = testbed.sha256_bytes
 
 
 def load_zone_id_map() -> dict[int, str]:
@@ -184,10 +184,7 @@ def save_catalog(catalog: dict, catalog_path: Path = CATALOG_PATH) -> None:
         raise
 
 
-def validate_slug(slug: str) -> str:
-    if not re.fullmatch(r'[a-zA-Z0-9][a-zA-Z0-9._-]{0,63}', slug):
-        raise ValueError(f'invalid save/scenario id {slug!r}: use letters, digits, ".", "_", "-"')
-    return slug
+validate_slug = testbed.validate_slug
 
 
 def add_save_to_collection(
@@ -407,12 +404,29 @@ def compile_script_and_shots(steps: list[dict]) -> tuple[str, str, dict[int, str
         nonlocal shot_on_done
         for step in items:
             zl = bool(step.get('zl', inherit_zl))
-            if 'wait' in step:
+            if 'boot' in step:
+                walk(
+                    testbed.expand_3ds_boot_step(str(step['boot']), wait_after=step.get('wait_after')),
+                    inherit_zl=inherit_zl,
+                )
+            elif 'wait' in step:
                 emit(int(step['wait']), _format_keys(None, zl=zl))
             elif 'keys' in step and 'frames' in step:
                 emit(int(step['frames']), _format_keys(step['keys'], zl=zl))
             elif 'hold' in step and 'frames' in step:
                 emit(int(step['frames']), _format_keys(step['hold'], zl=zl))
+            elif 'touch' in step:
+                xy = step['touch']
+                tok = testbed.format_touch_token(int(xy[0]), int(xy[1]))
+                rep = int(step.get('repeat', 1))
+                hold_f = int(step.get('frames', 6))
+                gap_f = int(step.get('gap', 14))
+                btn_spec = _format_keys(tok, zl=zl)
+                gap_spec = _format_keys(None, zl=zl)
+                for _ in range(rep):
+                    emit(hold_f, btn_spec)
+                    if gap_f > 0:
+                        emit(gap_f, gap_spec)
             elif 'tap' in step:
                 rep = int(step.get('repeat', 1))
                 hold_f = int(step.get('frames', 6))
@@ -454,32 +468,7 @@ def compile_script_and_shots(steps: list[dict]) -> tuple[str, str, dict[int, str
     return '\n'.join(script_lines) + '\n', '\n'.join(shot_lines) + '\n', shot_labels
 
 
-def parse_adhoc_script_keys(spec: str, *, zl: bool = False) -> list[dict]:
-    """Parse concise CLI macro like 'wait:480,A*4,UP:40,shot:ow' into script steps."""
-    steps: list[dict] = []
-    for raw in spec.split(','):
-        token = raw.strip()
-        if not token:
-            continue
-        # A trailing '+' holds ZL (fast-forward) for this step alone, e.g. 'A+' or 'wait:30+'
-        step_zl = zl
-        if token.endswith('+') and len(token) > 1:
-            token = token[:-1].strip()
-            step_zl = True
-        low = token.lower()
-        if low.startswith('wait:'):
-            steps.append({'wait': int(token.split(':', 1)[1]), 'zl': step_zl})
-        elif low.startswith('shot:'):
-            steps.append({'shot': token.split(':', 1)[1].strip()})
-        elif ':' in token:
-            btn, fr = token.split(':', 1)
-            steps.append({'hold': btn.strip().upper(), 'frames': int(fr), 'zl': step_zl})
-        elif '*' in token:
-            btn, rep = token.split('*', 1)
-            steps.append({'tap': btn.strip().upper(), 'frames': 6, 'gap': 18, 'repeat': int(rep), 'zl': step_zl})
-        else:
-            steps.append({'tap': token.upper(), 'frames': 6, 'gap': 20, 'zl': step_zl})
-    return steps
+parse_adhoc_script_keys = testbed.parse_adhoc_keys
 
 
 # ---------------------------------------------------------------------------
@@ -547,37 +536,7 @@ def decode_shot_raw(raw_path: Path, out_dir: Path, label: str | None = None) -> 
     }
 
 
-def build_contact_sheet(
-    decoded_shots: list[dict],
-    dest: Path,
-    *,
-    crop: str = 'both',
-    cols: int = 4,
-) -> Path | None:
-    if not decoded_shots:
-        return None
-    from PIL import Image, ImageDraw
-
-    key = 'top' if crop == 'top' else ('bottom' if crop == 'bottom' else 'both')
-    paths = [(s['label'], Path(s[key])) for s in decoded_shots if Path(s[key]).is_file()]
-    if not paths:
-        return None
-    with Image.open(paths[0][1]) as sample:
-        tw, th = sample.size
-    rows = (len(paths) + cols - 1) // cols
-    sheet = Image.new('RGB', (cols * tw, rows * th), (18, 18, 18))
-    draw = ImageDraw.Draw(sheet)
-    for idx, (label, p) in enumerate(paths):
-        with Image.open(p) as im:
-            tile = im.convert('RGB')
-            if tile.size != (tw, th):
-                tile = tile.resize((tw, th))
-        r, c = divmod(idx, cols)
-        sheet.paste(tile, (c * tw, r * th))
-        draw.rectangle([c * tw, r * th, c * tw + max(90, len(label) * 7 + 10), r * th + 16], fill=(0, 0, 0))
-        draw.text((c * tw + 4, r * th + 2), label, fill=(255, 255, 0))
-    sheet.save(dest)
-    return dest
+build_contact_sheet = testbed.build_contact_sheet
 
 
 # ---------------------------------------------------------------------------
@@ -750,34 +709,12 @@ def evaluate_assertions(assertions: dict, otel_text: str, telemetry: dict, decod
 # ---------------------------------------------------------------------------
 
 def load_scenarios(path: Path = SCENARIOS_PATH) -> dict:
-    if not path.is_file():
-        return {'schema': 1, 'scenarios': {}}
-    return json.loads(path.read_text())
+    return testbed.load_scenarios_doc(path)
 
 
 def _allocate_replay_out_dir(name: str, out_dir: Path | None = None) -> Path:
     """Create a collision-free output directory even when parallel runs start in the same second."""
-    if out_dir is not None:
-        resolved = Path(out_dir).resolve()
-        resolved.mkdir(parents=True, exist_ok=True)
-        return resolved
-    replays_root = BUILD / 'replays'
-    replays_root.mkdir(parents=True, exist_ok=True)
-    slug = validate_slug(name)
-    stamp = datetime.now().strftime('%Y%m%d-%H%M%S')
-    base = replays_root / f'{stamp}-{slug}'
-    try:
-        base.mkdir(parents=True, exist_ok=False)
-        return base.resolve()
-    except FileExistsError:
-        for _ in range(32):
-            candidate = replays_root / f'{stamp}-{slug}-{os.getpid()}-{secrets.token_hex(2)}'
-            try:
-                candidate.mkdir(parents=True, exist_ok=False)
-                return candidate.resolve()
-            except FileExistsError:
-                continue
-        raise
+    return testbed.allocate_run_dir(BUILD / 'replays' / '3ds', name, out_dir=out_dir)
 
 
 def run_script_scenario(
@@ -794,40 +731,24 @@ def run_script_scenario(
     collection_dir: Path = COLLECTION_DIR,
     keep_sandbox: bool | None = None,
 ) -> dict:
+    if 'steps_by_platform' in scenario or 'assert_by_platform' in scenario:
+        scenario = testbed.resolve_scenario_for_platform(name, scenario, '3ds')
+
     mode = run_azahar_test.resolve_window_mode(window_mode=window_mode, hidden=hidden)
     save_ref = save_override or scenario.get('save')
     if not save_ref:
         raise ValueError(f'scenario {name!r} needs a save (pass --save <id_or_path>)')
     save_path, save_entry = resolve_save(save_ref, collection_dir)
-    save_conditions_summary: dict | None = None
-    temp_conditioned_dir: tempfile.TemporaryDirectory | None = None
-    conditioned_settings_bin: bytes | None = None
-    conditioned_options_text: str | None = None
-
-    # Auto-load any sidecar <slug>.settings.bin registered with the catalog save
-    if save_entry.get('settings_bin'):
-        sidecar = collection_dir / save_entry['settings_bin']
-        if sidecar.is_file():
-            conditioned_settings_bin = sidecar.read_bytes()
-
-    effective_conditions = dict(scenario.get('save_conditions') or {})
-    if scenario.get('settings'):
-        merged_s = dict(effective_conditions.get('settings') or {})
-        merged_s.update(scenario['settings'])
-        effective_conditions['settings'] = merged_s
-
-    if effective_conditions:
-        temp_conditioned_dir = tempfile.TemporaryDirectory(prefix='bw2-cond-sav-')
-        cond_bytes, save_conditions_summary = save_factory.apply_conditions(
-            save_path.read_bytes(), effective_conditions
+    temp_conditioned_dir = tempfile.TemporaryDirectory(prefix='bw2-cond-sav-')
+    save_path, save_conditions_summary, conditioned_settings_bin, conditioned_options_text = (
+        testbed.prepare_conditioned_save(
+            save_path,
+            save_entry,
+            scenario,
+            collection_dir=collection_dir,
+            temp_dir=Path(temp_conditioned_dir.name),
         )
-        cond_path = Path(temp_conditioned_dir.name) / 'conditioned.sav'
-        cond_path.write_bytes(cond_bytes)
-        save_path = cond_path
-        if save_conditions_summary.get('settings_bin_hex'):
-            conditioned_settings_bin = bytes.fromhex(save_conditions_summary['settings_bin_hex'])
-        if save_conditions_summary.get('options_text'):
-            conditioned_options_text = save_conditions_summary['options_text']
+    )
     target_name = target_override or scenario.get('target') or save_entry.get('variant') or 'boundless-b2-debug'
     if target_name not in TARGETS:
         raise ValueError(f'unknown target {target_name!r}; choose from {", ".join(sorted(TARGETS))}')
@@ -951,8 +872,13 @@ def run_script_scenario(
     if error_msg:
         failures.insert(0, error_msg)
 
+    duration = round(time.monotonic() - started, 2)
+    passed = not failures
     report = {
+        'schema': 2,
+        'platform': '3ds',
         'scenario': name,
+        'name': name,
         'target': target_name,
         'binary': str(binary),
         'hidden': mode == 'hidden',
@@ -964,13 +890,16 @@ def run_script_scenario(
             'zone_name': save_entry.get('zone_name'),
             'size_bytes': save_entry['size_bytes'],
         },
-        'duration_sec': round(time.monotonic() - started, 2),
+        'duration_sec': duration,
+        'elapsed_sec': duration,
         'shots': decoded_shots,
         'sheet': str(sheet_path) if sheet_path else None,
         'telemetry': telemetry,
         'failures': failures,
-        'result': 'pass' if not failures else 'fail',
+        'result': 'pass' if passed else 'fail',
+        'passed': passed,
         'output_dir': str(out_dir),
+        'out_dir': str(out_dir),
     }
     if save_conditions_summary is not None:
         report['save_conditions'] = save_conditions_summary
@@ -1034,21 +963,7 @@ def run_widescreen_route(
 # CLI formatting & subcommands
 # ---------------------------------------------------------------------------
 
-def print_report_summary(report: dict) -> None:
-    status = report['result'].upper()
-    tel = report.get('telemetry', {})
-    dfps = tel.get('display_fps')
-    gfps = tel.get('game_fps')
-    dfps_s = f"display p50={dfps['p50']} (min={dfps['min']})" if dfps else 'display n/a'
-    gfps_s = f"game max={gfps['max']} p50={gfps['p50']}" if gfps else 'game n/a'
-    print(f"[{status}] {report['scenario']} ({report.get('duration_sec', '?')}s) -> {report['output_dir']}")
-    print(f"  perf: {dfps_s} | {gfps_s} | underruns={tel.get('sound_underruns_total', 0)} | shots={len(report.get('shots', []))}")
-    if tel.get('captures'):
-        print(f"  captures: {len(tel['captures'])} ({tel['captures'][-1]})")
-    if report.get('sheet'):
-        print(f"  sheet: {report['sheet']}")
-    for fail in report.get('failures', []):
-        print(f"  FAIL: {fail}")
+print_report_summary = testbed.print_report_summary
 
 
 def cmd_saves(args: argparse.Namespace) -> int:
@@ -1214,6 +1129,8 @@ def cmd_scenarios(args: argparse.Namespace) -> int:
     scenarios = data.get('scenarios', {})
     print(f"{'SCENARIO':30s} {'SAVE':26s} {'TARGET':20s} TAGS")
     for name, sc in sorted(scenarios.items()):
+        if '3ds' not in testbed.scenario_platforms(sc):
+            continue
         if args.tag and args.tag not in sc.get('tags', []):
             continue
         print(
@@ -1240,41 +1157,30 @@ def _window_mode_from_args(args: argparse.Namespace) -> str:
 def cmd_run(args: argparse.Namespace) -> int:
     data = load_scenarios()
     scenarios = data.get('scenarios', {})
-    to_run: list[str] = []
-    if args.tag:
-        to_run = [k for k, v in sorted(scenarios.items()) if args.tag in v.get('tags', [])]
-        if not to_run:
-            raise ValueError(f'no scenarios matched tag {args.tag!r}')
-    elif args.name == 'all':
-        to_run = sorted(scenarios.keys())
-    elif args.name:
-        to_run = [args.name]
-    else:
-        raise ValueError('specify a scenario name, "all", or --tag <tag>')
-
     mode = _window_mode_from_args(args)
+    if args.name and args.name.startswith('widescreen:'):
+        rep = run_widescreen_route(
+            args.name.split(':', 1)[1],
+            save_override=args.save,
+            out_dir=args.out,
+            window_mode=mode,
+            window_scale=args.window_scale,
+        )
+        print_report_summary(rep)
+        return 0 if rep['result'] == 'pass' else 1
+
+    to_run = testbed.select_scenarios(scenarios, name=args.name, tag=args.tag, platform='3ds')
     failed = 0
     for name in to_run:
-        if name.startswith('widescreen:'):
-            rep = run_widescreen_route(
-                name.split(':', 1)[1],
-                save_override=args.save,
-                out_dir=args.out if len(to_run) == 1 else None,
-                window_mode=mode,
-                window_scale=args.window_scale,
-            )
-        else:
-            if name not in scenarios:
-                raise KeyError(f'unknown scenario {name!r} (run "scenarios list" to see available ones)')
-            rep = run_script_scenario(
-                name,
-                scenarios[name],
-                save_override=args.save,
-                target_override=args.target,
-                out_dir=args.out if len(to_run) == 1 else None,
-                window_mode=mode,
-                window_scale=args.window_scale,
-            )
+        rep = run_script_scenario(
+            name,
+            testbed.resolve_scenario_for_platform(name, scenarios[name], '3ds'),
+            save_override=args.save,
+            target_override=args.target,
+            out_dir=args.out if len(to_run) == 1 else None,
+            window_mode=mode,
+            window_scale=args.window_scale,
+        )
         print_report_summary(rep)
         if rep['result'] != 'pass':
             failed += 1
@@ -1332,11 +1238,8 @@ def cmd_report(args: argparse.Namespace) -> int:
     return 0
 
 
-def build_parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(description=__doc__)
-    sub = parser.add_subparsers(dest='cmd', required=True)
-
-    p_saves = sub.add_parser('saves', help='manage the local save collection')
+def add_saves_subparsers(p_saves: argparse.ArgumentParser) -> None:
+    """Attach the shared `saves` subcommand tree (used by testbed.py, nds_harness.py, and replay_harness.py)."""
     sub_s = p_saves.add_subparsers(dest='saves_cmd', required=True)
     sub_s.add_parser('bootstrap', help='import known local saves into build/save-collection/')
     p_sl = sub_s.add_parser('list', help='list saves in the collection')
@@ -1388,6 +1291,14 @@ def build_parser() -> argparse.ArgumentParser:
     p_sm.add_argument('--desc', default=None, help='human description')
     p_sm.add_argument('--force', action='store_true', help='overwrite existing slug')
     save_factory.add_condition_args(p_sm)
+
+
+def build_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(description=__doc__)
+    sub = parser.add_subparsers(dest='cmd', required=True)
+
+    p_saves = sub.add_parser('saves', help='manage the local save collection')
+    add_saves_subparsers(p_saves)
 
     p_sc = sub.add_parser('scenarios', help='list declarative replay scenarios')
     sub_sc = p_sc.add_subparsers(dest='sc_cmd', required=True)

@@ -5,8 +5,15 @@ import argparse
 import base64
 import hashlib
 import struct
+import sys
+from pathlib import Path
 import ndspy.rom
 import ndspy.narc
+
+_ROOT = str(Path(__file__).resolve().parents[2])
+if _ROOT not in sys.path:
+    sys.path.insert(0, _ROOT)
+
 from tools.nds.build_patch import (
     blz_decompress, decode_thumb_bl, encode_thumb_bl, encode_thumb_safe_jump,
     encode_thumb_r3_veneer, build_dex_preevo_table, crc16_modbus,
@@ -41,20 +48,22 @@ def main():
     parser = argparse.ArgumentParser(description='Verify Boundless Black 2 Enhanced ROM (Layer 1 Base or Layer 2 Redux)')
     parser.add_argument('--with-redux', action='store_true',
                         help='Verify all 27 Layer 2 Redux data NARCs in addition to Layer 1 Base Enhanced')
-    parser.add_argument('--no-3d-bgs', action='store_true',
-                        help='Verify a --no-3d-bgs build (native BB2 a/0/1/1 & a/1/5/1, 3D backdrop flags zeroed)')
     parser.add_argument('--rom', default=None,
-                        help='ROM path to verify (default: roms/boundless_black2_enhanced.nds)')
+                        help='ROM path to verify (default: roms/boundless_black2_enhanced.nds, or build/nds/boundless_black2_enhanced_3d.nds with BOUNDLESS_LOCAL_EXTENSION)')
     args = parser.parse_args()
     from tools.nds.local_extensions import validate_payload_configuration
+    from tools.workspace import find_boundless_black2
     validate_payload_configuration()
     with_redux = args.with_redux
-    include_3d_bgs = bool(os.environ.get("BOUNDLESS_LOCAL_EXTENSION")) and not args.no_3d_bgs
+    include_3d_bgs = bool(os.environ.get("BOUNDLESS_LOCAL_EXTENSION"))
     enh_path = args.rom or (
-        'roms/boundless_black2_enhanced.nds' if not args.no_3d_bgs else 'roms/boundless_black2_enhanced_no3d.nds'
+        'build/nds/boundless_black2_enhanced_3d.nds' if include_3d_bgs
+        else 'roms/boundless_black2_enhanced.nds'
     )
     def_moves_base = DEF_MOVES_BASE
-    bb_path = 'roms/boundless_black2.nds'
+    bb2_found = find_boundless_black2()
+    assert bb2_found is not None, 'Missing roms/boundless_black2.nds. Run `make base-roms` first.'
+    bb_path = str(bb2_found)
     print(f'=== Verifying {enh_path} (with_redux={with_redux}, 3d_bgs={include_3d_bgs}) ===')
 
     # 1. Raw NDS header checks

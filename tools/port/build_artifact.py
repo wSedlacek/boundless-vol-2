@@ -5,7 +5,7 @@ import json
 from pathlib import Path
 import struct
 
-from prepare_project import PATCHES, PROJECT_FILES, ROOT, load_compat_manifest
+from prepare_project import PATCHES, PROJECT_FILES, ROOT, load_compat_manifest, resolve_local_3d_cascade
 
 
 def sha256(path):
@@ -35,13 +35,25 @@ def verify_resident_build(report_path, game='black2', compat=None):
             raise ValueError(f'build inputs changed: {key}; rebuild resident')
     if compat is not None:
         compat_spec = load_compat_manifest(compat)
+        local_cascade = resolve_local_3d_cascade(compat, local_3d_bgs=bool(report.get('local_3d_bgs')))
         if report.get('compat_manifest_sha256') != sha256(ROOT / compat_spec['manifest_path']):
             raise ValueError('compat manifest changed; rebuild resident')
-        for key, paths in [('compat_patch_sha256', compat_spec['patches']),
-                           ('compat_files_sha256', compat_spec['files'])]:
-            recorded = report.get(key, {})
-            if set(recorded) != set(paths) or any(recorded[p] != sha256(ROOT / p) for p in paths):
-                raise ValueError(f'compat build inputs changed: {key}; rebuild resident')
+        recorded_patches = report.get('compat_patch_sha256', {})
+        if set(recorded_patches) != set(compat_spec['patches']) or any(
+            recorded_patches[p] != sha256(ROOT / p) for p in compat_spec['patches']
+        ):
+            raise ValueError('compat build inputs changed: compat_patch_sha256; rebuild resident')
+        recorded_files = report.get('compat_files_sha256', {})
+        if set(recorded_files) != set(compat_spec['files']):
+            raise ValueError('compat build inputs changed: compat_files_sha256; rebuild resident')
+        for p, dest in compat_spec['files'].items():
+            src_path = (
+                local_cascade
+                if (local_cascade is not None and dest == 'port/game/src/bb2_cascade.c')
+                else (ROOT / p)
+            )
+            if recorded_files[p] != sha256(src_path):
+                raise ValueError('compat build inputs changed: compat_files_sha256; rebuild resident')
     for suffix in ('elf', '3dsx'):
         path = report_path.parent / f'{game}-resident.{suffix}'
         if not path.is_file() or report.get(suffix + '_sha256') != sha256(path):

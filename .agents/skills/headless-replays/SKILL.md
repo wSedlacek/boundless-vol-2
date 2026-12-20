@@ -11,7 +11,7 @@ description: >-
 
 # Headless Azahar Replays & Visual Verification
 
-All automated emulator verification in `pokebw-3ds` runs through **`tools/port/replay_harness.py`** (or `tools/run_resident_replay.py` for raw multi-frame / `melonref` captures). Azahar runs hidden with zero host keyboard injection: button inputs come from in-emulator `replay/input-script.txt` and screenshots are dumped natively by the debug build via `replay/shots.txt` into `shot_*.raw` (400×240 top + 320×240 bottom RGB565), then decoded into PNGs and a `sheet.png` contact sheet.
+All automated 3DS emulator verification runs through **`tools/testbed.py --platform 3ds`** / **`tools/port/replay_harness.py`** (or `tools/port/run_resident_replay.py` for raw multi-frame / `melonref` captures). Azahar runs hidden with zero host keyboard injection: button inputs come from in-emulator `replay/input-script.txt` and screenshots are dumped natively by the debug build via `replay/shots.txt` into `shot_*.raw` (400×240 top + 320×240 bottom RGB565), then decoded into PNGs and a `sheet.png` contact sheet.
 
 ## Strict Rules
 
@@ -137,10 +137,10 @@ For frame-accurate 2D/3D comparisons against DS reference hardware:
 
 ```sh
 # Capture N consecutive frames + trace TSV (runs hidden with no window by default; pass --background or --visible to show)
-python3 tools/run_resident_replay.py --save <path.sav> --script <script.txt> \
+python3 tools/port/run_resident_replay.py --save <path.sav> --script <script.txt> \
   --capture-from 100 --capture-count 60 --output build/replays/raw-check
 
 # Build pinned melonDS reference runner and compare captures
-python3 tools/build_melonref.py
-python3 tools/melonref/compare.py <capture_a> <capture_b>
+python3 tools/port/build_melonref.py
+python3 tools/port/melonref/compare.py <capture_a> <capture_b>
 ```

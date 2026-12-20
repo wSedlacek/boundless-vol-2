@@ -19,11 +19,14 @@ from pathlib import Path
 import ndspy.narc
 import ndspy.rom
 
+ROOT = Path(__file__).resolve().parents[2]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
 from tools.redux.generate_redux_docs import generate_all
 from tools.redux.redux_progression import check_guide_sets, guide_tables, check_learnsets
 from tools.redux.redux_lib import BASE_ENHANCED_ROM, BB2Lookup
 
-ROOT = Path(__file__).resolve().parents[2]
 DATA = ROOT / 'data' / 'redux'
 COMPILED_REDUX_ROM = ROOT / 'build' / 'nds' / 'bb2_enhanced_redux.nds'
 
@@ -524,6 +527,9 @@ def verify_docs() -> list[str]:
 
 
 def main():
+    import argparse
+
+    argparse.ArgumentParser(description=__doc__).parse_args()
     errs = verify_docs()
     if errs:
         print(f'[FAIL] {len(errs)} documentation parity violation(s):')

@@ -1,9 +1,5 @@
 #!/usr/bin/env python3
-"""Build the SDK/HAL, game core or native development app against the selected pokebw2 pin.
-
-App builds are development executables, not release CIAs. Compilation does not establish runtime correctness.
-Makefile `make`/`make game` prefer `--stage resident`; use `--stage app` (or `make classic`) for the older path.
-"""
+"""Build the SDK/HAL, game core or native resident 3DS executable against the selected pokebw2 pin."""
 import argparse
 import hashlib
 import json
@@ -14,7 +10,7 @@ import time
 
 from bootstrap import ROOT
 from build_baseline import toolchain, VERSIONS, undefined_symbols
-from prepare_project import sync_prepared_tree, load_compat_manifest, PATCHES, PROJECT_FILES
+from prepare_project import sync_prepared_tree, load_compat_manifest, resolve_local_3d_cascade, PATCHES, PROJECT_FILES
 
 
 def resolve_build_games(game: str | None, compat: str | None) -> list[str]:
@@ -48,12 +44,13 @@ def resolve_git_commit() -> str:
     return 'unknown'
 
 
-def build(game, jobs=None, stage='resident', debug=False, compat=None, clean=False):
+def build(game, jobs=None, stage='resident', debug=False, compat=None, clean=False, local_3d_bgs=False):
     started = time.monotonic()
     jobs = default_jobs() if jobs is None else jobs
     lock = json.loads((ROOT / 'upstream.lock').read_text())
     env, packages = toolchain(lock)
     compat_spec = load_compat_manifest(compat) if compat else None
+    local_cascade = resolve_local_3d_cascade(compat, local_3d_bgs=local_3d_bgs) if compat else None
     out_game_dir = f'{game}-{compat}' if compat else game
     stage_dir = stage + '-debug' if debug else stage
     output = ROOT / 'build/project' / out_game_dir / stage_dir
@@ -63,12 +60,13 @@ def build(game, jobs=None, stage='resident', debug=False, compat=None, clean=Fal
     report = {'schema': 1, 'game': game, 'game_version': VERSIONS[game],
               'compat': compat,
               'git_commit': git_commit,
+              'local_3d_bgs': local_cascade is not None,
               'lock_sha256': hashlib.sha256((ROOT / 'upstream.lock').read_bytes()).hexdigest(),
               'builder_sha256': hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
               'source_commit': lock['sources']['pokebw2']['commit'],
               'port_commit': lock['sources']['ezequiel']['commit'],
               'toolchain_packages': packages,
-              'scope': ('native development application; not a release CIA' if stage in ('app', 'resident')
+              'scope': ('native resident 3DS application' if stage == 'resident'
                         else f'pinned {stage} libraries; not a game executable'),
               'build': 'running', 'debug': debug, 'clean': clean,
               'runtime_tested': False, 'physical_hardware_tested': False,
@@ -78,16 +76,20 @@ def build(game, jobs=None, stage='resident', debug=False, compat=None, clean=Fal
         report['compat_version'] = compat_spec.get('version')
         report['compat_manifest_sha256'] = hashlib.sha256((ROOT / compat_spec['manifest_path']).read_bytes()).hexdigest()
         report['compat_patch_sha256'] = {p: hashlib.sha256((ROOT / p).read_bytes()).hexdigest() for p in compat_spec['patches']}
-        report['compat_files_sha256'] = {p: hashlib.sha256((ROOT / p).read_bytes()).hexdigest() for p in compat_spec['files']}
+        report['compat_files_sha256'] = {
+            p: hashlib.sha256((local_cascade if (local_cascade is not None and dest == 'port/game/src/bb2_cascade.c') else (ROOT / p)).read_bytes()).hexdigest()
+            for p, dest in compat_spec['files'].items()
+        }
     report_path = output / 'report.json'
     report_path.write_text(json.dumps(report, indent=2) + '\n')
 
     sync_t0 = time.monotonic()
-    sync_info = sync_prepared_tree(workspace, compat=compat, clean=clean)
+    sync_info = sync_prepared_tree(workspace, compat=compat, clean=clean, local_3d_bgs=local_3d_bgs)
     sync_sec = round(time.monotonic() - sync_t0, 2)
     source = workspace
+    bg_tag = ', 3D BGs=local' if local_cascade is not None else ''
     print(
-        f'{game}: synced {stage_dir} ({sync_info["mode"]}, {sync_info["changed_files"]} file(s), {sync_sec}s); '
+        f'{game}: synced {stage_dir} ({sync_info["mode"]}, {sync_info["changed_files"]} file(s), {sync_sec}s{bg_tag}); '
         f'compiling; log: {output / "build.log"}',
         flush=True,
     )
@@ -98,10 +100,8 @@ def build(game, jobs=None, stage='resident', debug=False, compat=None, clean=Fal
         commands = [['make', '-C', str(source / 'port'), 'gen', *common]]
         commands += [['make', '-C', str(source / 'port' / name), *common]
                      for name in ('nitro', 'nnsys', 'twl', 'libs')]
-        if stage in ('core', 'app', 'resident'):
+        if stage in ('core', 'resident'):
             commands.append(['make', '-C', str(source / 'port/game'), *common])
-        if stage == 'app':
-            commands.append(['make', '-C', str(source / 'port/game'), 'program', *common])
         if stage == 'resident':
             commands.append(['make', '-C', str(source / 'port/game'), 'resident-program', *common])
         code = 0
@@ -126,23 +126,23 @@ def build(game, jobs=None, stage='resident', debug=False, compat=None, clean=Fal
             target.parent.mkdir(parents=True, exist_ok=True)
             target.write_bytes(archive.read_bytes())
             report['archives'][str(relative)] = hashlib.sha256(target.read_bytes()).hexdigest()
-        if stage in ('app', 'resident'):
-            program = 'Black-And-White-2-3DS' + ('-resident' if stage == 'resident' else '')
+        if stage == 'resident':
+            program = 'Black-And-White-2-3DS-resident'
             for suffix in ('3dsx', 'elf', 'smdh'):
                 binary = source / f'port/build/3ds/game/{program}.{suffix}'
                 if suffix == 'smdh':
                     binary = source / 'port/build/3ds/game/Black-And-White-2-3DS.smdh'
-                target = output / f'{game}-{stage if stage == "resident" else "dev"}.{suffix}'
+                target = output / f'{game}-resident.{suffix}'
                 target.write_bytes(binary.read_bytes())
                 report[suffix + '_sha256'] = hashlib.sha256(target.read_bytes()).hexdigest()
             nm = Path(env['DEVKITARM']) / 'bin/arm-none-eabi-nm'
             required, weak = undefined_symbols(subprocess.check_output(
-                [str(nm), '--undefined-only', str(output / f'{game}-{stage if stage == "resident" else "dev"}.elf')],
+                [str(nm), '--undefined-only', str(output / f'{game}-resident.elf')],
                 text=True))
             report['undefined_symbols'] = required
             report['undefined_weak_symbols'] = weak
             definitions = subprocess.check_output(
-                [str(nm), '--defined-only', str(output / f'{game}-{stage if stage == "resident" else "dev"}.elf')],
+                [str(nm), '--defined-only', str(output / f'{game}-resident.elf')],
                 text=True)
             symbol_types = {fields[2]: fields[1] for line in definitions.splitlines()
                             if len(fields := line.split()) == 3}
@@ -176,18 +176,27 @@ if __name__ == '__main__':
     )
     parser.add_argument(
         '--stage',
-        choices=['sdk', 'core', 'app', 'resident'],
+        choices=['sdk', 'core', 'resident'],
         default='resident',
         help='build stage (default: resident)',
     )
     parser.add_argument('--debug', action='store_true', help='build the resident replay app in a separate directory')
     parser.add_argument('--compat', default=None, help='isolated compatibility package under compat/<name>/')
     parser.add_argument('--clean', action='store_true', help='wipe persistent build workspace before compiling')
+    parser.add_argument(
+        '--local-3d-bgs',
+        action='store_true',
+        default=os.environ.get('BOUNDLESS_LOCAL_3D_BGS') == '1',
+        help='local-only build: overlay untracked patches/local/bb2_cascade_3d.c for 3D battle backgrounds',
+    )
     args = parser.parse_args()
     if args.jobs < 1:
         parser.error('--jobs must be positive')
     if args.debug and args.stage != 'resident':
         parser.error('--debug requires --stage resident')
     games = resolve_build_games(args.game, args.compat)
-    results = [build(game, args.jobs, args.stage, args.debug, compat=args.compat, clean=args.clean) for game in games]
+    results = [
+        build(game, args.jobs, args.stage, args.debug, compat=args.compat, clean=args.clean, local_3d_bgs=args.local_3d_bgs)
+        for game in games
+    ]
     raise SystemExit(0 if all(results) else 1)

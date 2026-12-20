@@ -1,110 +1,55 @@
 #!/usr/bin/env python3
-"""Declarative headless NDS test harness for bw2-boundless.
+"""Headless NDS testbed backend for bw2-boundless (in-process libretro melonDS DS).
 
-Mirrors bw2-3ds's `tools/replay_harness.py` CLI and scenario structure while
-running 100% headless in-process via libretro melonDS DS (`tools/nds/headless_nds.py`):
+Shares the unified scenario catalog (`tests/replays/scenarios.json`), step DSL,
+save collection/conditioning (`tools/port/save_factory.py`), contact-sheet
+generator, and `report.json` schema via `tools/testbed.py`.
 
-  - Shares the save collection with sibling `bw2-3ds` (`build/save-collection/catalog.json`)
-    so NDS and 3DS tests run on the exact same 1 MiB Boundless saves.
-  - Caches ROM-SHA + save-SHA bound overworld boot savestates under
-    `build/nds-state-cache/` so repeated UI/battle checks boot in <1 second and
-    automatically invalidate on any ROM rebuild.
-  - Generates labeled contact sheets (`sheet.png`), split top/bot PNGs, Main RAM
-    dumps, and structured `report.json` assertion reports.
-
-Usage:
-  .venv/bin/python3 tools/nds/nds_harness.py saves list
-  .venv/bin/python3 tools/nds/nds_harness.py scenarios list
-  .venv/bin/python3 tools/nds/nds_harness.py run nds-route19-overworld
-  .venv/bin/python3 tools/nds/nds_harness.py run --tag smoke
-  .venv/bin/python3 tools/nds/nds_harness.py adhoc --save boundless-route19-starter \\
-      --name check-menu --keys "X,WAIT:45,shot:01_xmenu"
+Prefer `python3 tools/testbed.py ... --platform nds` for unified cross-platform
+usage; this CLI remains available for direct NDS invocations and exports
+helpers (`boot_into_overworld`, `resolve_rom`, `resolve_save`, `ensure_core`)
+used by `tools/nds/battle_lab.py`.
 """
 from __future__ import annotations
 
 import argparse
-import datetime as dt
-import hashlib
 import json
-import re
-import struct
 import sys
+import tempfile
 import time
-import zlib
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 TOOLS_DIR = ROOT / "tools"
-sys.path.insert(0, str(TOOLS_DIR))
+NDS_TOOLS_DIR = TOOLS_DIR / "nds"
+PORT_TOOLS_DIR = TOOLS_DIR / "port"
+for _p in (str(ROOT), str(TOOLS_DIR), str(NDS_TOOLS_DIR), str(PORT_TOOLS_DIR)):
+    if _p not in sys.path:
+        sys.path.insert(0, _p)
 
 import headless_nds  # noqa: E402
-from workspace import (  # noqa: E402
-    find_bw2_3ds,
-    find_libretro_core,
-    find_shared_save_collection,
-    search_roots,
-)
+import replay_harness  # noqa: E402
+import save_factory  # noqa: E402
+import testbed  # noqa: E402
+from workspace import find_libretro_core, search_roots  # noqa: E402
 
-
-def _load_save_factory():
-    repo_3ds = find_bw2_3ds()
-    if repo_3ds is None:
-        return None
-    tools_3ds = str(repo_3ds / "tools")
-    if tools_3ds not in sys.path:
-        sys.path.append(tools_3ds)
-    try:
-        import save_factory  # type: ignore
-        return save_factory
-    except ImportError:
-        return None
-
-SCENARIOS_PATH = ROOT / "tests" / "replays" / "nds_scenarios.json"
-OUT_ROOT = ROOT / "build" / "nds" / "replays"
+SCENARIOS_PATH = testbed.SCENARIOS_PATH
+OUT_ROOT = ROOT / "build" / "replays" / "nds"
 STATE_CACHE_DIR = ROOT / "build" / "nds" / "state-cache"
 
-
-def sha256_file(path: Path) -> str:
-    h = hashlib.sha256()
-    with path.open("rb") as f:
-        while True:
-            chunk = f.read(2 * 1024 * 1024)
-            if not chunk:
-                break
-            h.update(chunk)
-    return h.hexdigest()
+sha256_file = testbed.sha256_file
+parse_adhoc_keys = testbed.parse_adhoc_keys
+print_summary = testbed.print_report_summary
 
 
 # ---------------------------------------------------------------------------
 # Save collection & ROM resolution
 # ---------------------------------------------------------------------------
 
-def load_save_catalog() -> tuple[Path | None, dict]:
-    col_dir = find_shared_save_collection()
-    if col_dir is None:
-        return None, {}
-    cat_path = col_dir / "catalog.json"
-    if not cat_path.is_file():
-        return col_dir, {}
-    data = json.loads(cat_path.read_text(encoding="utf-8"))
-    return col_dir, data.get("saves", {})
-
-
 def resolve_save(slug_or_path: str) -> tuple[str, Path]:
-    p = Path(slug_or_path).expanduser()
-    if p.is_file():
-        return p.stem, p.resolve()
-    col_dir, saves = load_save_catalog()
-    if col_dir is not None and slug_or_path in saves:
-        entry = saves[slug_or_path]
-        rel = entry.get("file") or f"{slug_or_path}.sav"
-        cand = col_dir / rel
-        if cand.is_file():
-            return slug_or_path, cand.resolve()
-    raise FileNotFoundError(
-        f"Save {slug_or_path!r} not found as file or in shared save collection "
-        f"(collection={col_dir})."
-    )
+    """Resolve a save by shared catalog ID or filesystem path."""
+    path, entry = replay_harness.resolve_save(slug_or_path)
+    return str(entry.get("id") or path.stem), path
 
 
 def resolve_rom(variant: str = "redux", explicit: str | None = None) -> Path:
@@ -114,7 +59,6 @@ def resolve_rom(variant: str = "redux", explicit: str | None = None) -> Path:
             raise FileNotFoundError(f"ROM not found: {p}")
         return p.resolve()
 
-    # Prefer handoff.json if present
     for base in search_roots():
         hf = base / "build" / "handoff.json"
         if hf.is_file():
@@ -139,7 +83,7 @@ def resolve_rom(variant: str = "redux", explicit: str | None = None) -> Path:
             if cand.is_file():
                 return cand.resolve()
     raise FileNotFoundError(
-        f"Could not find NDS ROM for variant {variant!r}. Run `make dev` or pass --rom PATH."
+        f"Could not find NDS ROM for variant {variant!r}. Run `make nds` or pass --rom PATH."
     )
 
 
@@ -151,30 +95,8 @@ def ensure_core() -> Path:
 
 
 # ---------------------------------------------------------------------------
-# Pure-Python PNG helpers (split top/bot + labeled contact sheet, zero Pillow dep)
+# Screenshot capture (writes unified top/bottom/both PNGs)
 # ---------------------------------------------------------------------------
-
-def _write_png_rgb(path: Path, width: int, height: int, rgb: bytes) -> None:
-    raw = bytearray()
-    stride = width * 3
-    for y in range(height):
-        raw.append(0)
-        raw.extend(rgb[y * stride : (y + 1) * stride])
-
-    def chunk(tag: bytes, payload: bytes) -> bytes:
-        crc = zlib.crc32(tag + payload) & 0xFFFFFFFF
-        return struct.pack(">I", len(payload)) + tag + payload + struct.pack(">I", crc)
-
-    ihdr = struct.pack(">IIBBBBB", width, height, 8, 2, 0, 0, 0)
-    png = (
-        b"\x89PNG\r\n\x1a\n"
-        + chunk(b"IHDR", ihdr)
-        + chunk(b"IDAT", zlib.compress(bytes(raw), 6))
-        + chunk(b"IEND", b"")
-    )
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_bytes(png)
-
 
 def _capture_shot(
     nds: headless_nds.HeadlessNDS,
@@ -184,25 +106,29 @@ def _capture_shot(
 ) -> dict:
     w, h, rgb = nds.get_rgb_frame()
     full_path = out_dir / f"{label}.png"
-    _write_png_rgb(full_path, w, h, rgb)
+    testbed.write_png_rgb(full_path, w, h, rgb)
     half = h // 2
     stride = w * 3
     top_rgb = rgb[: half * stride]
     bot_rgb = rgb[half * stride :]
     top_path = out_dir / f"{label}_top.png"
     bot_path = out_dir / f"{label}_bot.png"
-    _write_png_rgb(top_path, w, half, top_rgb)
-    _write_png_rgb(bot_path, w, h - half, bot_rgb)
+    testbed.write_png_rgb(top_path, w, half, top_rgb)
+    testbed.write_png_rgb(bot_path, w, h - half, bot_rgb)
 
-    if crop == "top":
+    norm_crop = testbed.normalize_crop(crop)
+    if norm_crop == "top":
         tile = (w, half, top_rgb)
-    elif crop == "bot":
+    elif norm_crop == "bottom":
         tile = (w, h - half, bot_rgb)
     else:
         tile = (w, h, rgb)
 
     return {
         "label": label,
+        "top": str(top_path),
+        "bottom": str(bot_path),
+        "both": str(full_path),
         "path": str(full_path),
         "top_path": str(top_path),
         "bot_path": str(bot_path),
@@ -212,100 +138,6 @@ def _capture_shot(
         "nonblack_bot_pct": round(nds.nonblack_pct("bot"), 2),
         "_tile": tile,
     }
-
-
-def _build_contact_sheet(shots: list[dict], out_path: Path, cols: int = 3) -> Path | None:
-    if not shots:
-        return None
-    tw, th, _ = shots[0]["_tile"]
-    cols = max(1, min(cols, len(shots)))
-    rows = (len(shots) + cols - 1) // cols
-    pad = 8
-    header = 18
-    sheet_w = cols * (tw + pad) + pad
-    sheet_h = rows * (th + header + pad) + pad
-    buf = bytearray(sheet_w * sheet_h * 3)
-    # Dark slate background (#181a20)
-    for i in range(0, len(buf), 3):
-        buf[i : i + 3] = b"\x18\x1a\x20"
-
-    def blit(tile_rgb: bytes, ox: int, oy: int, w: int, h: int) -> None:
-        s_stride = sheet_w * 3
-        t_stride = w * 3
-        for y in range(h):
-            dst = (oy + y) * s_stride + ox * 3
-            src = y * t_stride
-            buf[dst : dst + t_stride] = tile_rgb[src : src + t_stride]
-
-    # Tiny 3x5 bitmap font for sheet labels (zero external dependencies)
-    FONT = {
-        "A": ["010", "101", "111", "101", "101"],
-        "B": ["110", "101", "110", "101", "110"],
-        "C": ["011", "100", "100", "100", "011"],
-        "D": ["110", "101", "101", "101", "110"],
-        "E": ["111", "100", "110", "100", "111"],
-        "F": ["111", "100", "110", "100", "100"],
-        "G": ["011", "100", "101", "101", "011"],
-        "H": ["101", "101", "111", "101", "101"],
-        "I": ["111", "010", "010", "010", "111"],
-        "J": ["001", "001", "001", "101", "010"],
-        "K": ["101", "101", "110", "101", "101"],
-        "L": ["100", "100", "100", "100", "111"],
-        "M": ["101", "111", "101", "101", "101"],
-        "N": ["110", "101", "101", "101", "101"],
-        "O": ["010", "101", "101", "101", "010"],
-        "P": ["110", "101", "110", "100", "100"],
-        "Q": ["010", "101", "101", "111", "001"],
-        "R": ["110", "101", "110", "101", "101"],
-        "S": ["011", "100", "010", "001", "110"],
-        "T": ["111", "010", "010", "010", "010"],
-        "U": ["101", "101", "101", "101", "111"],
-        "V": ["101", "101", "101", "101", "010"],
-        "W": ["101", "101", "101", "111", "101"],
-        "X": ["101", "101", "010", "101", "101"],
-        "Y": ["101", "101", "010", "010", "010"],
-        "Z": ["111", "001", "010", "100", "111"],
-        "0": ["111", "101", "101", "101", "111"],
-        "1": ["010", "110", "010", "010", "111"],
-        "2": ["110", "001", "010", "100", "111"],
-        "3": ["110", "001", "010", "001", "110"],
-        "4": ["101", "101", "111", "001", "001"],
-        "5": ["111", "100", "110", "001", "110"],
-        "6": ["011", "100", "111", "101", "111"],
-        "7": ["111", "001", "010", "010", "010"],
-        "8": ["111", "101", "111", "101", "111"],
-        "9": ["111", "101", "111", "001", "110"],
-        "_": ["000", "000", "000", "000", "111"],
-        "-": ["000", "000", "111", "000", "000"],
-        " ": ["000", "000", "000", "000", "000"],
-    }
-
-    def draw_text(text: str, ox: int, oy: int) -> None:
-        cx = ox
-        for ch in text.upper():
-            glyph = FONT.get(ch, FONT[" "])
-            for gy, row_bits in enumerate(glyph):
-                for gx, bit in enumerate(row_bits):
-                    if bit == "1":
-                        for sy in range(2):
-                            for sx in range(2):
-                                px = cx + gx * 2 + sx
-                                py = oy + gy * 2 + sy
-                                if 0 <= px < sheet_w and 0 <= py < sheet_h:
-                                    idx = (py * sheet_w + px) * 3
-                                    buf[idx : idx + 3] = b"\xe8\xec\xf4"
-            cx += 8
-
-    for idx, shot in enumerate(shots):
-        r, c = divmod(idx, cols)
-        ox = pad + c * (tw + pad)
-        oy = pad + r * (th + header + pad)
-        draw_text(shot["label"][: tw // 8], ox + 2, oy + 4)
-        w, h, tile_rgb = shot["_tile"]
-        blit(tile_rgb, ox, oy + header, w, h)
-
-    _write_png_rgb(out_path, sheet_w, sheet_h, bytes(buf))
-    return out_path
 
 
 # ---------------------------------------------------------------------------
@@ -326,23 +158,22 @@ def boot_into_overworld(
     if use_cache and state_path.is_file():
         try:
             nds.load_state(state_path)
-            nds.run_frames(2)  # populate framebuffer after state restore
+            nds.run_frames(2)
             return True
         except Exception:
             state_path.unlink(missing_ok=True)
 
-    # Fresh boot through intro -> Title -> Main Menu -> Continue -> Overworld
     nds.run_frames(900)
-    nds.tap("A", hold=6, gap=180)      # Skip intro
-    nds.tap("A", hold=6, gap=180)      # Reach Title screen
-    nds.tap("START", hold=6, gap=260)  # Enter Main Menu (CONTINUE highlighted)
-    nds.tap("A", hold=6, gap=160)      # Select CONTINUE
+    nds.tap("A", hold=6, gap=180)
+    nds.tap("A", hold=6, gap=180)
+    nds.tap("START", hold=6, gap=260)
+    nds.tap("A", hold=6, gap=160)
     if mode == "cgear_no":
-        nds.tap("DOWN", hold=6, gap=30)   # C-Gear -> NO
-        nds.tap("A", hold=6, gap=100)     # Confirm NO
-        nds.tap("A", hold=6, gap=680)     # "Some functions restricted -> YES" + Season splash -> Overworld
+        nds.tap("DOWN", hold=6, gap=30)
+        nds.tap("A", hold=6, gap=100)
+        nds.tap("A", hold=6, gap=680)
     else:
-        nds.run_frames(640)               # Early-game save + Season splash -> Overworld
+        nds.run_frames(640)
 
     if use_cache:
         STATE_CACHE_DIR.mkdir(parents=True, exist_ok=True)
@@ -354,8 +185,160 @@ def boot_into_overworld(
 
 
 # ---------------------------------------------------------------------------
-# Scenario execution
+# Unified Step DSL execution on NDS
 # ---------------------------------------------------------------------------
+
+def _execute_steps(
+    nds: headless_nds.HeadlessNDS,
+    steps: list[dict],
+    *,
+    out_dir: Path,
+    crop: str,
+    rom_sha: str,
+    sav_sha: str,
+    use_cache: bool,
+    shots: list[dict],
+    ram_reads: dict[str, dict],
+    failures: list[str],
+    state: dict,
+    range_ctx: dict | None = None,
+) -> None:
+    def advance(n: int) -> None:
+        if n <= 0:
+            return
+        if range_ctx is None:
+            nds.run_frames(n)
+            return
+        step_f = range_ctx["step"]
+        prefix = range_ctx["prefix"]
+        for _ in range(n):
+            nds.run_frames(1)
+            if range_ctx["counter"] % step_f == 0:
+                idx = range_ctx["idx"]
+                shots.append(_capture_shot(nds, out_dir, f"{prefix}_{idx:03d}", crop=crop))
+                range_ctx["idx"] = idx + 1
+            range_ctx["counter"] += 1
+
+    def press_or_touch(token: str, hold: int, gap: int) -> None:
+        touch_xy = testbed.parse_touch_token(token)
+        if touch_xy is not None:
+            x, y = touch_xy
+            if range_ctx is None:
+                nds.touch(x, y, hold=hold, gap=gap)
+            else:
+                nds.set_touch(x, y)
+                advance(hold)
+                nds.clear_touch()
+                advance(gap)
+            return
+        btn = token.upper()
+        # Strip ZL (3DS fast-forward key) gracefully when running shared specs on NDS
+        parts = [p for p in btn.split("+") if p and p != "ZL"]
+        if not parts:
+            advance(hold + gap)
+            return
+        if len(parts) == 1 and range_ctx is None:
+            nds.tap(parts[0], hold=hold, gap=gap)
+        else:
+            nds.set_buttons(parts)
+            advance(hold)
+            nds.set_buttons([])
+            advance(gap)
+
+    for step in steps:
+        if "boot" in step:
+            state["boot_cached"] = boot_into_overworld(
+                nds,
+                rom_sha=rom_sha,
+                sav_sha=sav_sha,
+                mode=str(step["boot"]),
+                use_cache=use_cache,
+            )
+        elif "wait" in step:
+            advance(int(step["wait"]))
+        elif "tap" in step:
+            tok = str(step["tap"])
+            frames = int(step.get("frames", 6))
+            gap = int(step.get("gap", 60))
+            repeat = int(step.get("repeat", 1))
+            for _ in range(repeat):
+                press_or_touch(tok, frames, gap)
+        elif "hold" in step:
+            tok = str(step["hold"])
+            frames = int(step.get("frames", 30))
+            gap = int(step.get("gap", 0))
+            press_or_touch(tok, frames, gap)
+        elif "keys" in step and "frames" in step:
+            raw_keys = step["keys"]
+            tok = "+".join(raw_keys) if isinstance(raw_keys, list) else str(raw_keys)
+            press_or_touch(tok, int(step["frames"]), int(step.get("gap", 0)))
+        elif "touch" in step:
+            xy = step["touch"]
+            frames = int(step.get("frames", 6))
+            gap = int(step.get("gap", 60))
+            repeat = int(step.get("repeat", 1))
+            tok = testbed.format_touch_token(int(xy[0]), int(xy[1]))
+            for _ in range(repeat):
+                press_or_touch(tok, frames, gap)
+        elif "shot" in step:
+            shots.append(_capture_shot(nds, out_dir, str(step["shot"]), crop=crop))
+        elif "shot_done" in step:
+            if step["shot_done"]:
+                shots.append(_capture_shot(nds, out_dir, "done", crop=crop))
+        elif "shot_range" in step and "actions" in step:
+            cfg = step["shot_range"]
+            sub_ctx = {
+                "step": max(1, int(cfg.get("step", 15))),
+                "prefix": testbed.validate_slug(str(cfg.get("prefix", "seq"))),
+                "counter": 0,
+                "idx": 0,
+            }
+            _execute_steps(
+                nds,
+                step["actions"],
+                out_dir=out_dir,
+                crop=crop,
+                rom_sha=rom_sha,
+                sav_sha=sav_sha,
+                use_cache=use_cache,
+                shots=shots,
+                ram_reads=ram_reads,
+                failures=failures,
+                state=state,
+                range_ctx=sub_ctx,
+            )
+        elif "repeat" in step and "actions" in step:
+            for _ in range(int(step["repeat"])):
+                _execute_steps(
+                    nds,
+                    step["actions"],
+                    out_dir=out_dir,
+                    crop=crop,
+                    rom_sha=rom_sha,
+                    sav_sha=sav_sha,
+                    use_cache=use_cache,
+                    shots=shots,
+                    ram_reads=ram_reads,
+                    failures=failures,
+                    state=state,
+                    range_ctx=range_ctx,
+                )
+        elif "read_ram" in step:
+            rr = step["read_ram"]
+            addr = int(rr["addr"], 0) if isinstance(rr["addr"], str) else int(rr["addr"])
+            size = int(rr["size"])
+            label = str(rr.get("label", f"ram_{addr:08x}"))
+            raw = nds.read_main_ram(addr, size)
+            ram_reads[label] = {"addr": f"0x{addr:08x}", "size": size, "hex": raw.hex()}
+        elif "assert_nonblack" in step:
+            which = str(step["assert_nonblack"])
+            min_pct = float(step.get("min_pct", 1.0))
+            pct = nds.nonblack_pct(which)
+            if pct < min_pct:
+                failures.append(f"nonblack({which})={pct:.2f}% < {min_pct:.2f}%")
+        else:
+            raise ValueError(f"Unknown NDS scenario step: {step!r}")
+
 
 def run_scenario(
     name: str,
@@ -364,96 +347,64 @@ def run_scenario(
     variant_override: str | None = None,
     rom_override: str | None = None,
     use_cache: bool = True,
+    out_dir: Path | None = None,
 ) -> dict:
     t0 = time.monotonic()
     variant = variant_override or spec.get("variant", "redux")
     rom_path = resolve_rom(variant=variant, explicit=rom_override)
-    save_slug, save_path = resolve_save(spec["save"])
+    save_path, save_entry = replay_harness.resolve_save(spec["save"])
+    save_slug = str(save_entry.get("id") or save_path.stem)
     core_path = ensure_core()
 
-    stamp = dt.datetime.now().strftime("%Y%m%d-%H%M%S")
-    safe_name = re.sub(r"[^a-zA-Z0-9._-]+", "-", name).strip("-") or "nds-run"
-    out_dir = OUT_ROOT / f"{stamp}-{safe_name}"
-    out_dir.mkdir(parents=True, exist_ok=True)
+    run_dir = testbed.allocate_run_dir(OUT_ROOT, name, out_dir=out_dir)
 
     cond_summary: dict | None = None
-    if spec.get("save_conditions"):
-        sf = _load_save_factory()
-        if sf is None:
-            raise RuntimeError("save_conditions requires sibling bw2-3ds/tools/save_factory.py")
-        cond_bytes, cond_summary = sf.apply_conditions(save_path.read_bytes(), spec["save_conditions"])
-        cond_path = out_dir / "_conditioned.sav"
-        cond_path.write_bytes(cond_bytes)
-        save_path = cond_path
+    temp_cond_dir: tempfile.TemporaryDirectory | None = None
+    if spec.get("save_conditions") or spec.get("settings"):
+        temp_cond_dir = tempfile.TemporaryDirectory(prefix="bw2-nds-cond-")
+        save_path, cond_summary, _, _ = testbed.prepare_conditioned_save(
+            save_path,
+            save_entry,
+            spec,
+            collection_dir=replay_harness.COLLECTION_DIR,
+            temp_dir=Path(temp_cond_dir.name),
+        )
 
     rom_sha = sha256_file(rom_path)
     sav_sha = sha256_file(save_path)
-
-    crop = spec.get("crop", "both")
+    crop = testbed.normalize_crop(spec.get("crop", "both"))
     cols = int(spec.get("cols", 3))
+
     shots: list[dict] = []
     ram_reads: dict[str, dict] = {}
-    boot_cached = False
     failures: list[str] = []
+    state = {"boot_cached": False}
 
-    with headless_nds.HeadlessNDS(
-        rom_path=rom_path,
-        sav_path=save_path,
-        core_path=core_path,
-    ) as nds:
-        for step in spec.get("steps", []):
-            if "boot" in step:
-                boot_cached = boot_into_overworld(
-                    nds,
-                    rom_sha=rom_sha,
-                    sav_sha=sav_sha,
-                    mode=str(step["boot"]),
-                    use_cache=use_cache,
-                )
-            elif "wait" in step:
-                nds.run_frames(int(step["wait"]))
-            elif "tap" in step:
-                btn = str(step["tap"]).upper()
-                frames = int(step.get("frames", 6))
-                gap = int(step.get("gap", 60))
-                repeat = int(step.get("repeat", 1))
-                for _ in range(repeat):
-                    nds.tap(btn, hold=frames, gap=gap)
-            elif "hold" in step:
-                btn = str(step["hold"]).upper()
-                frames = int(step.get("frames", 30))
-                gap = int(step.get("gap", 0))
-                nds.tap(btn, hold=frames, gap=gap)
-            elif "touch" in step:
-                xy = step["touch"]
-                frames = int(step.get("frames", 6))
-                gap = int(step.get("gap", 60))
-                nds.touch(int(xy[0]), int(xy[1]), hold=frames, gap=gap)
-            elif "shot" in step:
-                shots.append(_capture_shot(nds, out_dir, str(step["shot"]), crop=crop))
-            elif "read_ram" in step:
-                rr = step["read_ram"]
-                addr = int(rr["addr"], 0) if isinstance(rr["addr"], str) else int(rr["addr"])
-                size = int(rr["size"])
-                label = str(rr.get("label", f"ram_{addr:08x}"))
-                raw = nds.read_main_ram(addr, size)
-                ram_reads[label] = {
-                    "addr": f"0x{addr:08x}",
-                    "size": size,
-                    "hex": raw.hex(),
-                }
-            elif "assert_nonblack" in step:
-                which = str(step["assert_nonblack"])
-                min_pct = float(step.get("min_pct", 1.0))
-                pct = nds.nonblack_pct(which)
-                if pct < min_pct:
-                    failures.append(f"nonblack({which})={pct:.2f}% < {min_pct:.2f}%")
-            else:
-                raise ValueError(f"Unknown NDS scenario step: {step!r}")
+    try:
+        with headless_nds.HeadlessNDS(
+            rom_path=rom_path,
+            sav_path=save_path,
+            core_path=core_path,
+        ) as nds:
+            _execute_steps(
+                nds,
+                spec.get("steps", []),
+                out_dir=run_dir,
+                crop=crop,
+                rom_sha=rom_sha,
+                sav_sha=sav_sha,
+                use_cache=use_cache,
+                shots=shots,
+                ram_reads=ram_reads,
+                failures=failures,
+                state=state,
+            )
+    finally:
+        if temp_cond_dir is not None:
+            temp_cond_dir.cleanup()
 
-    sheet_path = _build_contact_sheet(shots, out_dir / "sheet.png", cols=cols) if shots else None
+    sheet_path = testbed.build_contact_sheet(shots, run_dir / "sheet.png", crop=crop, cols=cols) if shots else None
 
-    # Evaluate assertions
     asserts = spec.get("assert", {})
     min_shots = int(asserts.get("min_shots", 0))
     if len(shots) < min_shots:
@@ -465,199 +416,116 @@ def run_scenario(
 
     elapsed = round(time.monotonic() - t0, 2)
     clean_shots = [{k: v for k, v in s.items() if k != "_tile"} for s in shots]
+    passed = len(failures) == 0
     report = {
-        "schema": 1,
+        "schema": 2,
         "platform": "nds",
+        "scenario": name,
         "name": name,
         "variant": variant,
         "rom_path": str(rom_path),
         "rom_sha256": rom_sha,
-        "save": save_slug,
-        "save_path": str(save_path),
-        "save_sha256": sav_sha,
+        "save": {
+            "id": save_slug,
+            "sha256": sav_sha,
+            "zone_name": save_entry.get("zone_name"),
+            "size_bytes": save_entry.get("size_bytes"),
+        },
         "save_conditions": cond_summary,
-        "boot_cached": boot_cached,
+        "boot_cached": state["boot_cached"],
+        "duration_sec": elapsed,
         "elapsed_sec": elapsed,
-        "out_dir": str(out_dir),
+        "output_dir": str(run_dir),
+        "out_dir": str(run_dir),
         "sheet": str(sheet_path) if sheet_path else None,
         "shots": clean_shots,
         "ram_reads": ram_reads,
-        "passed": len(failures) == 0,
+        "result": "pass" if passed else "fail",
+        "passed": passed,
         "failures": failures,
     }
-    (out_dir / "report.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
+    (run_dir / "report.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
     return report
 
 
-def parse_adhoc_keys(keys_str: str) -> list[dict]:
-    steps: list[dict] = []
-    for raw_tok in keys_str.split(","):
-        tok = raw_tok.strip()
-        if not tok:
-            continue
-        parts = tok.split(":")
-        head = parts[0].strip()
-        upper = head.upper()
-        if upper == "WAIT":
-            steps.append({"wait": int(parts[1]) if len(parts) > 1 else 60})
-        elif head.lower() == "shot":
-            steps.append({"shot": parts[1] if len(parts) > 1 else f"shot_{len(steps):02d}"})
-        elif head.lower() == "touch":
-            x, y = int(parts[1]), int(parts[2])
-            gap = int(parts[3]) if len(parts) > 3 else 60
-            steps.append({"touch": [x, y], "frames": 6, "gap": gap})
-        elif upper in headless_nds.BUTTON_MAP:
-            frames = int(parts[1]) if len(parts) > 1 else 6
-            gap = int(parts[2]) if len(parts) > 2 else 45
-            steps.append({"tap": upper, "frames": frames, "gap": gap})
-        else:
-            raise ValueError(f"Unrecognized adhoc token: {tok!r}")
-    return steps
-
-
-def print_summary(rep: dict) -> None:
-    status = "PASS" if rep["passed"] else "FAIL"
-    cache_tag = "cached-boot" if rep.get("boot_cached") else "fresh-boot"
-    print(
-        f"[{status}] {rep['name']} (nds/{rep['variant']}, {cache_tag}, "
-        f"{len(rep['shots'])} shots, {rep['elapsed_sec']}s)"
-    )
-    if rep.get("sheet"):
-        print(f"       sheet:  {rep['sheet']}")
-    print(f"       report: {Path(rep['out_dir']) / 'report.json'}")
-    for fail in rep.get("failures", []):
-        print(f"       FAIL:   {fail}")
-
-
 # ---------------------------------------------------------------------------
-# CLI
+# Direct NDS CLI (delegates shared catalog & saves cleanly to testbed)
 # ---------------------------------------------------------------------------
 
 def load_scenarios() -> dict[str, dict]:
-    if not SCENARIOS_PATH.is_file():
-        return {}
-    return json.loads(SCENARIOS_PATH.read_text(encoding="utf-8")).get("scenarios", {})
+    doc = testbed.load_scenarios_doc(SCENARIOS_PATH)
+    return {
+        k: v for k, v in doc.get("scenarios", {}).items()
+        if "nds" in testbed.scenario_platforms(v)
+    }
 
 
-def main() -> int:
+def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = parser.add_subparsers(dest="cmd", required=True)
 
-    sf = _load_save_factory()
-
-    p_saves = sub.add_parser("saves", help="Inspect or mint saves in the shared save collection")
-    sub_s = p_saves.add_subparsers(dest="saves_cmd", required=True)
-    sub_s.add_parser("list", help="List saves in the shared save collection")
-    sub_s.add_parser("presets", help="List built-in save_factory condition presets")
-    sub_s.add_parser("settings", help="List all DS/Boundless save.sav & auto-discovered 3DS settings.bin keys")
-    p_sm = sub_s.add_parser("make", help="Mint a conditioned 512 KiB or 1 MiB test save into the shared collection")
-    p_sm.add_argument("id", help="New catalog slug for the conditioned save")
-    p_sm.add_argument("--from", dest="base_save", required=True, help="Base save slug or .sav path")
-    p_sm.add_argument("--variant", default=None)
-    p_sm.add_argument("--tags", default=None)
-    p_sm.add_argument("--desc", default=None)
-    p_sm.add_argument("--force", action="store_true")
-    if sf is not None:
-        sf.add_condition_args(p_sm)
+    p_saves = sub.add_parser("saves", help="Manage the shared NDS + 3DS save collection")
+    replay_harness.add_saves_subparsers(p_saves)
 
     p_scen = sub.add_parser("scenarios", help="List declarative NDS scenarios")
     p_scen.add_argument("action", choices=("list",), default="list", nargs="?")
+    p_scen.add_argument("--tag", default=None)
 
-    p_run = sub.add_parser("run", help="Run one or more named NDS scenarios")
-    p_run.add_argument("target", nargs="?", default=None, help="Scenario name or 'all'")
-    p_run.add_argument("--tag", default=None, help="Run all scenarios matching tag")
+    p_run = sub.add_parser("run", help="Run one or more NDS scenarios")
+    p_run.add_argument("target", nargs="?", default=None, help="Scenario name/alias or 'all'")
+    p_run.add_argument("--tag", default=None, help="Run all NDS scenarios matching tag")
+    p_run.add_argument("--save", default=None, help="Override save slug or .sav path")
     p_run.add_argument("--variant", default=None, help="ROM variant override (redux, enhanced)")
     p_run.add_argument("--rom", default=None, help="Explicit .nds ROM path")
+    p_run.add_argument("--out", type=Path, default=None, help="Output directory")
     p_run.add_argument("--no-cache", action="store_true", help="Disable boot savestate caching")
 
     p_adhoc = sub.add_parser("adhoc", help="Run a one-off NDS key/touch macro")
     p_adhoc.add_argument("--save", required=True, help="Save slug from catalog or .sav path")
     p_adhoc.add_argument("--name", default="adhoc", help="Run label")
-    p_adhoc.add_argument("--keys", required=True, help="Comma-separated macro, e.g. 'X,WAIT:45,shot:01_menu,touch:120:96'")
+    p_adhoc.add_argument("--keys", required=True, help="Comma-separated macro, e.g. 'X,wait:45,shot:01_menu,touch:120:96'")
     p_adhoc.add_argument("--variant", default="redux", help="ROM variant (default: redux)")
     p_adhoc.add_argument("--rom", default=None, help="Explicit .nds ROM path")
     p_adhoc.add_argument("--no-boot", action="store_true", help="Skip automatic overworld boot sequence")
     p_adhoc.add_argument("--no-cache", action="store_true", help="Disable boot savestate caching")
-    p_adhoc.add_argument("--crop", choices=("both", "top", "bot"), default="both")
-    if sf is not None:
-        sf.add_condition_args(p_adhoc)
+    p_adhoc.add_argument("--crop", choices=("both", "top", "bottom", "bot"), default="both")
+    p_adhoc.add_argument("--out", type=Path, default=None)
+    save_factory.add_condition_args(p_adhoc)
 
     p_rep = sub.add_parser("report", help="Print summary for a completed run directory")
     p_rep.add_argument("run_dir", type=Path)
 
-    args = parser.parse_args()
+    args = parser.parse_args(argv)
 
     if args.cmd == "saves":
-        if args.saves_cmd == "list":
-            col_dir, saves = load_save_catalog()
-            print(f"Save collection: {col_dir}")
-            for slug, info in sorted(saves.items()):
-                sz = info.get("size_bytes", 0) // 1024
-                tags = ",".join(info.get("tags", []))
-                zone = info.get("zone_name", "?")
-                print(f"  • {slug:30s} | {sz:4d} KiB | {zone:22s} | {tags}")
-            return 0
-        if args.saves_cmd == "presets":
-            if sf is None:
-                print("ERROR: sibling bw2-3ds/tools/save_factory.py not found", file=sys.stderr)
-                return 1
-            for pname, pspec in sorted(sf.PRESETS.items()):
-                print(f"  • {pname:20s} — {pspec['description']}")
-            return 0
-        if args.saves_cmd == "settings":
-            repo_3ds = find_bw2_3ds()
-            if repo_3ds is None:
-                print("ERROR: sibling bw2-3ds repo not found (set BW2_3DS_DIR)", file=sys.stderr)
-                return 1
-            import subprocess
-            return subprocess.run(
-                [sys.executable, str(repo_3ds / "tools" / "replay_harness.py"), "saves", "settings"],
-                cwd=repo_3ds,
-            ).returncode
-        if args.saves_cmd == "make":
-            repo_3ds = find_bw2_3ds()
-            if repo_3ds is None:
-                print("ERROR: sibling bw2-3ds repo not found (set BW2_3DS_DIR)", file=sys.stderr)
-                return 1
-            import subprocess
-            fwd = [sys.executable, str(repo_3ds / "tools" / "replay_harness.py"), "saves", "make"] + sys.argv[3:]
-            return subprocess.run(fwd, cwd=repo_3ds).returncode
-        return 2
+        return replay_harness.cmd_saves(args)
 
     if args.cmd == "scenarios":
         scenarios = load_scenarios()
         for name, spec in sorted(scenarios.items()):
+            if args.tag and args.tag not in spec.get("tags", []):
+                continue
             tags = ",".join(spec.get("tags", []))
-            print(f"  • {name:30s} | save={spec.get('save', '?'):26s} | [{tags}]")
+            print(f"  • {name:32s} | save={spec.get('save', '?'):26s} | [{tags}]")
             if spec.get("description"):
                 print(f"      {spec['description']}")
         return 0
 
     if args.cmd == "run":
-        scenarios = load_scenarios()
-        selected: list[tuple[str, dict]] = []
-        if args.tag:
-            selected = [(k, v) for k, v in scenarios.items() if args.tag in v.get("tags", [])]
-        elif args.target == "all":
-            selected = list(scenarios.items())
-        elif args.target in scenarios:
-            selected = [(args.target, scenarios[args.target])]
-        else:
-            print(f"ERROR: scenario {args.target!r} not found. Run `scenarios list`.", file=sys.stderr)
-            return 2
-
-        if not selected:
-            print("ERROR: no matching scenarios found.", file=sys.stderr)
-            return 2
-
+        all_scenarios = testbed.load_scenarios_doc(SCENARIOS_PATH).get("scenarios", {})
+        selected = testbed.select_scenarios(all_scenarios, name=args.target, tag=args.tag, platform="nds")
         ok = True
-        for name, spec in selected:
+        for name in selected:
+            spec = testbed.resolve_scenario_for_platform(name, all_scenarios[name], "nds")
+            if args.save:
+                spec["save"] = args.save
             rep = run_scenario(
                 name,
                 spec,
                 variant_override=args.variant,
                 rom_override=args.rom,
                 use_cache=not args.no_cache,
+                out_dir=args.out if len(selected) == 1 else None,
             )
             print_summary(rep)
             if not rep["passed"]:
@@ -669,20 +537,20 @@ def main() -> int:
         spec: dict = {
             "save": args.save,
             "variant": args.variant,
-            "crop": args.crop,
+            "crop": testbed.normalize_crop(args.crop),
             "steps": steps,
             "assert": {"no_black": True},
         }
-        if sf is not None:
-            cond = sf.conditions_from_args(args)
-            if cond:
-                spec["save_conditions"] = cond
+        cond = save_factory.conditions_from_args(args)
+        if cond:
+            spec["save_conditions"] = cond
         rep = run_scenario(
             args.name,
             spec,
             variant_override=args.variant,
             rom_override=args.rom,
             use_cache=not args.no_cache,
+            out_dir=args.out,
         )
         print_summary(rep)
         return 0 if rep["passed"] else 1

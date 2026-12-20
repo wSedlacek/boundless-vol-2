@@ -1,5 +1,6 @@
 #include "bb2_cascade.h"
 #include "bb2_battle.h"
+#include "bb2_battle_moves.h"
 #include "battle_ai_strategy.h"
 #include "battle/handler/handler_ability_handlers.h"
 
@@ -42,8 +43,13 @@ enum {
     BB2_ABIL_CHLOROPHYLL     = 34,
     BB2_ABIL_SOUNDPROOF      = 43,
     BB2_ABIL_THICK_FAT       = 47,
+    BB2_ABIL_OVERGROW        = 65,
+    BB2_ABIL_BLAZE           = 66,
+    BB2_ABIL_TORRENT         = 67,
+    BB2_ABIL_SWARM           = 68,
     BB2_ABIL_SHELL_ARMOR     = 75,
     BB2_ABIL_MOTOR_DRIVE     = 78,
+    BB2_ABIL_RIVALRY         = 79,
     BB2_ABIL_HEATPROOF       = 85,
     BB2_ABIL_DRY_SKIN        = 87,
     BB2_ABIL_SKILL_LINK      = 92,
@@ -56,6 +62,8 @@ enum {
     BB2_ABIL_SCRAPPY         = 113,
     BB2_ABIL_STORM_DRAIN     = 114,
     BB2_ABIL_FLOWER_GIFT     = 122,
+    BB2_ABIL_HEAVY_METAL     = 134,
+    BB2_ABIL_LIGHT_METAL     = 135,
     BB2_ABIL_OVERCOAT        = 142,
     BB2_ABIL_ILLUSION        = 149,
     BB2_ABIL_SAP_SIPPER      = 157,
@@ -76,6 +84,7 @@ enum {
     BB2_ABIL_GOOD_AS_GOLD    = 283,
     BB2_ABIL_ARMOR_TAIL      = 296,
     BB2_ABIL_EARTH_EATER     = 297,
+    BB2_ABIL_DRAGONIZE       = 309,
     BB2_ABIL_EELEVATE        = 312,
 };
 
@@ -112,12 +121,13 @@ static const u16 kNaturePowerTerrainMoves[9] = {
 };
 
 static const u16 kBulletproofMoves[] = {
-    491, 396, 140, 331, 121, 486, 412, 411, 360, 301,
-    443, 426, 190, 350, 439, 402, 247, 188, 311, 192,
+    491, 396, 140, 690, 331, 121, 486, 412, 411, 360, 301,
+    443, 426, 296, 190, 676, 780, 350, 439, 545, 402, 247, 188, 903, 311, 192,
 };
 
 static const u16 kWindMoves[] = {
     403, 542, 257, 466, 318, 16, 59, 572, 584, 177, 196, 366, 239, 18, 314,
+    13, 846, 848, 847, 831,
 };
 
 static const u16 kAlwaysCritMoves[] = {
@@ -125,6 +135,7 @@ static const u16 kAlwaysCritMoves[] = {
     MOVE_FROST_BREATH,
     BB2_MOVE_WICKED_BLOW,
     BB2_MOVE_FLOWER_TRICK,
+    729u, /* Zippy Zap */
     818u, /* Surging Strikes */
 };
 
@@ -172,6 +183,8 @@ static u32 projected_type_eff(u32 moveType, u32 moveId, u32 atkAbil, PokemonType
         e1 = TYPE_EFFECTIVENESS_NORMAL;
     } else if (atkAbil == BB2_ABIL_CORROSION && moveType == TYPE_POISON && t1 == TYPE_STEEL) {
         e1 = TYPE_EFFECTIVENESS_NORMAL;
+    } else if (atkAbil == 412u /* Nihil Core */ && moveType == TYPE_DRAGON && t1 == BB2_TYPE_FAIRY) {
+        e1 = TYPE_EFFECTIVENESS_NORMAL;
     } else {
         e1 = (u32)GetTypeEffectiveness((u8)moveType, t1);
     }
@@ -188,6 +201,8 @@ static u32 projected_type_eff(u32 moveType, u32 moveId, u32 atkAbil, PokemonType
     } else if (atkAbil == BB2_ABIL_SCRAPPY && (moveType == TYPE_NORMAL || moveType == TYPE_FIGHTING) && t2 == TYPE_GHOST) {
         e2 = TYPE_EFFECTIVENESS_NORMAL;
     } else if (atkAbil == BB2_ABIL_CORROSION && moveType == TYPE_POISON && t2 == TYPE_STEEL) {
+        e2 = TYPE_EFFECTIVENESS_NORMAL;
+    } else if (atkAbil == 412u /* Nihil Core */ && moveType == TYPE_DRAGON && t2 == BB2_TYPE_FAIRY) {
         e2 = TYPE_EFFECTIVENESS_NORMAL;
     } else {
         e2 = (u32)GetTypeEffectiveness((u8)moveType, (u8)t2);
@@ -213,9 +228,9 @@ static int is_immune_by_ability(u32 moveType, u32 moveId, BattleMon *defMon) {
     if (moveType == TYPE_FIRE) {
         if (abil == BB2_ABIL_FLASH_FIRE || abil == BB2_ABIL_WELL_BAKED_BODY) return 1;
     } else if (moveType == TYPE_ELECTRIC) {
-        if (abil == BB2_ABIL_VOLT_ABSORB || abil == BB2_ABIL_LIGHTNINGROD || abil == BB2_ABIL_MOTOR_DRIVE) return 1;
+        if (abil == BB2_ABIL_VOLT_ABSORB || abil == BB2_ABIL_LIGHTNINGROD || abil == BB2_ABIL_MOTOR_DRIVE || abil == 410u /* Thunder Fist */) return 1;
     } else if (moveType == TYPE_WATER) {
-        if (abil == BB2_ABIL_WATER_ABSORB || abil == BB2_ABIL_STORM_DRAIN || abil == BB2_ABIL_DRY_SKIN) return 1;
+        if (abil == BB2_ABIL_WATER_ABSORB || abil == BB2_ABIL_STORM_DRAIN || abil == BB2_ABIL_DRY_SKIN || abil == 411u /* Storm Commander */) return 1;
     } else if (moveType == TYPE_GRASS) {
         if (abil == BB2_ABIL_SAP_SIPPER) return 1;
     } else if (moveType == TYPE_GROUND) {
@@ -242,6 +257,9 @@ static u32 resolve_variable_bp(BattleServerFlow *sf, BattleMon *atk, BattleMon *
         if (r <= 0x42000) return bp + (bp << 1);
         return (r < 0x64000) ? (bp << 1) : bp;
     }
+    if (moveId == MOVE_FLAIL || moveId == MOVE_REVERSAL) return 20u;
+    if (moveId == 216u /* Return */ || moveId == 218u /* Frustration */) return 102u;
+    if (moveId == 237u /* Hidden Power */) return 60u;
     if (bp <= 1u && (moveId == 67u || moveId == 447u || moveId == 484u || moveId == 535u)) {
         return 60u;
     }
@@ -258,37 +276,46 @@ static unsigned active_item(BattleServerFlow *sf, BattleMon *mon) {
     return BattleServerFlow_CanUseHeldItem(sf, GetMonID(mon)) ? GetBattleMonHeldItem(mon) : 0;
 }
 
-static u32 get_move_power_scale(BattleServerFlow *sf, BattleMon *atk, BattleMon *def, u32 moveId) {
-    if (moveId == MOVE_FLAIL || moveId == MOVE_REVERSAL) {
-        s32 ratio = GetHPRatio(atk);
-        if (ratio >= 0x44C00) return 0x1000;
-        if (ratio >= 0x23668) return 0x2000;
-        if (ratio >= 0x14D34) return 0x4000;
-        if (ratio >= 0x0A6CC) return 0x5000;
-        if (ratio >= 0x042CC) return 0x7800;
-        return 0xA000;
-    }
+static int grounded_mon(BattleMon *mon, unsigned item);
 
-    if (moveId == MOVE_ERUPTION || moveId == MOVE_WATER_SPOUT) {
+static u32 get_move_power_scale(BattleServerFlow *sf, BattleMon *atk, BattleMon *def, u32 moveId) {
+    /* Note: Flail/Reversal/Natural Gift/Return/Frustration/Hidden Power/Electro Ball/Gyro Ball/weight moves
+     * and Body Press/Foul Play/Psyshock/Psystrike/Secret Sword run their native move events inside
+     * bb2_cascade_ai_calc_damage (via MoveEvent_AddItem); bench switch scoring handles them in
+     * resolve_variable_bp() and adjust_switch_move_power(). */
+
+    if (moveId == MOVE_ERUPTION || moveId == MOVE_WATER_SPOUT || moveId == 820u /* Dragon Energy */) {
         return bai_hp_power_scale(GetHPRatio(atk));
     }
 
-    if (moveId == MOVE_ELECTRO_BALL) {
-        u16 sAtk = BattleServerFlow_CalculationSpeed(sf, atk, FALSE);
-        u16 sDef = BattleServerFlow_CalculationSpeed(sf, def, FALSE);
-        return (sAtk > sDef) ? 0x2000u : 0x1000u;
-    }
-
-    if (moveId == MOVE_VENOSHOCK) {
+    if (moveId == MOVE_VENOSHOCK || moveId == 839u /* Barb Barrage */) {
         return CheckCondition(def, CONDITION_POISON) ? 0x2000u : 0x1000u;
     }
 
-    if (moveId == MOVE_HEX) {
+    if (moveId == MOVE_HEX || moveId == 844u /* Infernal Parade */) {
         return (GetBattleMonStatus(def) != 0) ? 0x2000u : 0x1000u;
     }
 
+    /* Bolt Beak (754) / Fishious Rend (755): 2x if attacker moves before target */
+    if (moveId == 754u || moveId == 755u) {
+        u16 sAtk = BattleServerFlow_CalculationSpeed(sf, atk, TRUE);
+        u16 sDef = BattleServerFlow_CalculationSpeed(sf, def, TRUE);
+        return (sAtk > sDef) ? 0x2000u : 0x1000u;
+    }
+
+    /* Rising Voltage (804): 2x if Electric Terrain and defender is grounded */
+    if (moveId == 804u) {
+        return (bb2_terrain_get() == BB2_TERRAIN_ELECTRIC && grounded_mon(def, active_item(sf, def))) ? 0x2000u : 0x1000u;
+    }
+
+    /* Expanding Force (797): 1.5x if Psychic Terrain and attacker is grounded */
+    if (moveId == 797u) {
+        return (bb2_terrain_get() == BB2_TERRAIN_PSYCHIC && grounded_mon(atk, active_item(sf, atk))) ? 0x1800u : 0x1000u;
+    }
+
     if (moveId == MOVE_FACADE) {
-        return (GetBattleMonStatus(atk) != 0) ? 0x2000u : 0x1000u;
+        u32 status = GetBattleMonStatus(atk);
+        return (status != 0 && status != CONDITION_SLEEP && status != CONDITION_FREEZE) ? 0x2000u : 0x1000u;
     }
 
     if (moveId == MOVE_WAKE_UP_SLAP || moveId == MOVE_DREAM_EATER) {
@@ -341,26 +368,43 @@ static u32 get_move_power_scale(BattleServerFlow *sf, BattleMon *atk, BattleMon 
         return (BattleCalculation_RandomRange(0, 100) < 60) ? 0x1000u : 0u;
     }
 
-    if (moveId == MOVE_DOUBLE_KICK || moveId == MOVE_TWINEEDLE || moveId == MOVE_BONEMERANG ||
-        moveId == MOVE_DOUBLE_HIT || moveId == MOVE_DUAL_CHOP || moveId == BB2_MOVE_DUAL_WINGBEAT) {
+    static const u16 kTwoHit[] = {
+        MOVE_DOUBLE_KICK, MOVE_TWINEEDLE, MOVE_BONEMERANG, MOVE_DOUBLE_HIT,
+        MOVE_DUAL_CHOP, BB2_MOVE_DUAL_WINGBEAT, 544u, 742u, 751u, 888u, 911u,
+    };
+    if (move_in_table(kTwoHit, NELEMS(kTwoHit), moveId)) {
         return 0x2000u;
     }
 
+    /* Escalating 3-hit moves: Triple Kick (10+20+30=6x base) & Triple Axel (20+40+60=6x base) */
     if (moveId == MOVE_TRIPLE_KICK || moveId == BB2_MOVE_TRIPLE_AXEL) {
+        return 0x6000u;
+    }
+    /* Flat 3-hit moves: Surging Strikes (818) & Triple Dive (865) */
+    if (moveId == 818u || moveId == 865u) {
         return 0x3000u;
     }
+    /* Population Bomb (860): ~9x with Wide Lens/Compound Eyes/Skill Link, ~6x raw */
+    if (moveId == 860u) {
+        u32 abil = GetBattleMonStat(atk, BATTLEMON_EFFECTIVE_ABILITY);
+        return (GetBattleMonHeldItem(atk) == 265u /* Wide Lens */ ||
+                abil == 14u || abil == BB2_ABIL_SKILL_LINK) ? 0x9000u : 0x6000u;
+    }
 
-    if (moveId == MOVE_DOUBLE_SLAP || moveId == MOVE_COMET_PUNCH || moveId == MOVE_PIN_MISSILE ||
-        moveId == MOVE_SPIKE_CANNON || moveId == MOVE_BARRAGE || moveId == MOVE_FURY_SWIPES ||
-        moveId == MOVE_BONE_RUSH || moveId == MOVE_BULLET_SEED || moveId == MOVE_ICICLE_SPEAR ||
-        moveId == MOVE_ROCK_BLAST || moveId == MOVE_TAIL_SLAP || moveId == BB2_MOVE_SCALE_SHOT) {
+    static const u16 kMultiHit[] = {
+        MOVE_DOUBLE_SLAP, MOVE_COMET_PUNCH, 31u /* Fury Attack */, MOVE_PIN_MISSILE, MOVE_SPIKE_CANNON,
+        MOVE_BARRAGE, MOVE_FURY_SWIPES, 292u /* Arm Thrust */, MOVE_BONE_RUSH, MOVE_BULLET_SEED,
+        MOVE_ICICLE_SPEAR, MOVE_ROCK_BLAST, MOVE_TAIL_SLAP, 594u /* Water Shuriken */,
+        BB2_MOVE_SCALE_SHOT,
+    };
+    if (move_in_table(kMultiHit, NELEMS(kMultiHit), moveId)) {
         u32 abil = GetBattleMonStat(atk, BATTLEMON_EFFECTIVE_ABILITY);
         return (abil == BB2_ABIL_SKILL_LINK) ? 0x5000u : 0x3000u;
     }
 
     if (moveId == MOVE_PAYBACK || moveId == MOVE_AVALANCHE || moveId == MOVE_REVENGE) {
-        u16 sAtk = BattleServerFlow_CalculationSpeed(sf, atk, FALSE);
-        u16 sDef = BattleServerFlow_CalculationSpeed(sf, def, FALSE);
+        u16 sAtk = BattleServerFlow_CalculationSpeed(sf, atk, TRUE);
+        u16 sDef = BattleServerFlow_CalculationSpeed(sf, def, TRUE);
         return (sAtk < sDef) ? 0x2000u : 0x1000u;
     }
 
@@ -435,14 +479,43 @@ u32 bb2_cascade_ai_calc_damage(BattleServerFlow *flow, u8 attackerId, u8 defende
         return 0;
     }
 
-    flow->simulationDepth++;
-
     if (IsIllusionEnabled(def)) {
         def = GetIllusionDisguise(flow->mainModule, flow->pokemonCon, def);
     }
 
-    u32 typeEff = CalculationMoveEffectiveness(flow, attackerId, defenderId, (u16)moveId);
+    /* Zero out priority attacks blocked by Psychic Terrain or Dazzling/Queenly Majesty/Armor Tail */
+    if ((int)ServerEvent_GetMovePriority(flow, (u16)moveId, atk) > 7) {
+        if (bb2_terrain_get() == BB2_TERRAIN_PSYCHIC && grounded_mon(def, active_item(flow, def))) {
+            return 0;
+        }
+        u32 dAbil = CheckCondition(def, 0x10) ? 0u : GetBattleMonStat(def, BATTLEMON_EFFECTIVE_ABILITY);
+        if (!moldBreaker && (dAbil == BB2_ABIL_DAZZLING || dAbil == BB2_ABIL_QUEENLY_MAJESTY || dAbil == BB2_ABIL_ARMOR_TAIL)) {
+            return 0;
+        }
+    }
+
+    flow->simulationDepth++;
+
+    u32 typeEff = withEffectiveness ? CalculationMoveEffectiveness(flow, attackerId, defenderId, (u16)moveId)
+                                    : TYPE_EFFECTIVENESS_NORMAL;
+    if (withEffectiveness && typeEff == 0u && atkAbil == 412u /* Nihil Core */ &&
+        PML_MoveGetType((u16)moveId) == TYPE_DRAGON) {
+        typeEff = calc_type_eff_vs_mon(TYPE_DRAGON, moveId, 412u, GetPokemonType(def));
+    }
     u32 powerScale = get_move_power_scale(flow, atk, def, moveId);
+
+    static const u16 kNativeCalcEventMoves[] = {
+        67u /*Low Kick*/, 175u /*Flail*/, 179u /*Reversal*/, 216u /*Return*/,
+        218u /*Frustration*/, 237u /*Hidden Power*/, 360u /*Gyro Ball*/,
+        363u /*Natural Gift*/, 447u /*Grass Knot*/, 473u /*Psyshock*/,
+        484u /*Heavy Slam*/, 486u /*Electro Ball*/, 492u /*Foul Play*/,
+        535u /*Heat Crash*/, 540u /*Psystrike*/, 548u /*Secret Sword*/,
+        776u /*Body Press*/,
+    };
+    BOOL addedMoveEv = FALSE;
+    if (move_in_table(kNativeCalcEventMoves, NELEMS(kNativeCalcEventMoves), moveId)) {
+        addedMoveEv = MoveEvent_AddItem(atk, (u16)moveId, GetBattleMonStat(atk, BATTLEMON_SPEED)) != FALSE;
+    }
 
     BattleFlowMoveParam moveParam;
     MI_CpuFill8(&moveParam, 0, sizeof(moveParam));
@@ -462,15 +535,16 @@ u32 bb2_cascade_ai_calc_damage(BattleServerFlow *flow, u8 attackerId, u8 defende
         else if (w == BTL_WEATHER_SANDSTORM) { moveParam.type = TYPE_ROCK;  proxyMove = MOVE_ROCK_SLIDE; }
     }
 
+    if (moveId == 237u /* Hidden Power */ && withEffectiveness) {
+        typeEff = calc_type_eff_vs_mon(moveParam.type, moveId, atkAbil, GetPokemonType(def));
+    }
+
     if (moveId == MOVE_NATURAL_GIFT) {
         u16 item = GetBattleMonHeldItem(atk);
         if (PML_ItemIsBerry(item)) {
-            u8 ngType = (u8)(ItemGetParam(item, 0x0C) & 0xFFu);
-            u32 ngPow = ItemGetParam(item, 0x0B);
-            moveParam.type = ngType;
-            typeEff = calc_type_eff_vs_mon(ngType, moveId, atkAbil, GetPokemonType(def));
-            if (ngPow == 90)       powerScale = 0x1200;
-            else if (ngPow == 100) powerScale = 0x1400;
+            if (withEffectiveness) {
+                typeEff = calc_type_eff_vs_mon(moveParam.type, moveId, atkAbil, GetPokemonType(def));
+            }
         } else {
             powerScale = 0;
         }
@@ -484,7 +558,7 @@ u32 bb2_cascade_ai_calc_damage(BattleServerFlow *flow, u8 attackerId, u8 defende
         else if (item == ITEM_SHOCK_DRIVE) { moveParam.type = TYPE_ELECTRIC; proxyMove = MOVE_THUNDERBOLT; }
     }
 
-    if (proxyMove != 0) {
+    if (proxyMove != 0 && withEffectiveness) {
         typeEff = CalculationMoveEffectiveness(flow, attackerId, defenderId, proxyMove);
     }
 
@@ -492,6 +566,12 @@ u32 bb2_cascade_ai_calc_damage(BattleServerFlow *flow, u8 attackerId, u8 defende
         if (is_immune_by_ability(moveParam.type, moveId, def)) {
             powerScale = 0;
         }
+    }
+
+    if (!powerScale || !typeEff) {
+        if (addedMoveEv) MoveEvent_RemoveItem(atk, (u16)moveId);
+        flow->simulationDepth--;
+        return 0; /* Never turn a blocked attack into minimum damage. */
     }
 
     BOOL isCrit = FALSE;
@@ -506,8 +586,9 @@ u32 bb2_cascade_ai_calc_damage(BattleServerFlow *flow, u8 attackerId, u8 defende
     }
 
     u16 dmg = 0;
-    BOOL fixedRoll = (withEffectiveness == 0) ? TRUE : FALSE;
+    BOOL fixedRoll = (damageRoll == 0) ? TRUE : FALSE;
     ServerEvent_CalculationDamage(flow, atk, def, &moveParam, typeEff, powerScale, isCrit, fixedRoll, &dmg);
+    if (addedMoveEv) MoveEvent_RemoveItem(atk, (u16)moveId);
 
     flow->simulationDepth--;
 
@@ -542,6 +623,12 @@ static u32 adjust_switch_move_power(BattleClient *client, BattleMon *candMon, Ba
     u32 enemyAbil = GetBattleMonStat(enemyMon, BATTLEMON_EFFECTIVE_ABILITY);
 
     u32 scale = get_move_power_scale(sf, candMon, enemyMon, moveId);
+    if (moveId == MOVE_FLAIL || moveId == MOVE_REVERSAL) {
+        s32 ratio = GetHPRatio(candMon);
+        scale = (ratio >= 0x44C00) ? 0x1000u : (ratio >= 0x23668) ? 0x2000u
+              : (ratio >= 0x14D34) ? 0x4000u : (ratio >= 0x0A6CC) ? 0x5000u
+              : (ratio >= 0x042CC) ? 0x7800u : 0xA000u;
+    }
     if (scale == 0) return 0;
     u32 val = (bpFixed >> 12) * scale;
 
@@ -549,12 +636,41 @@ static u32 adjust_switch_move_power(BattleClient *client, BattleMon *candMon, Ba
         u8 enemySide = GetSideFromMonID(GetMonID(enemyMon));
         if ((moldBreaker || (enemyAbil != BB2_ABIL_BATTLE_ARMOR && enemyAbil != BB2_ABIL_SHELL_ARMOR)) &&
             !BattleServerFlow_IsSideEffectSet(sf, enemySide, SIDE_CONDITION_LUCKY_CHANT)) {
-            val = (candAbil == BB2_ABIL_SNIPER) ? (val * 3u) : (val * 2u);
+            val = (candAbil == BB2_ABIL_SNIPER) ? ((val * 9u) >> 2) : (val + (val >> 1));
         }
     }
 
-    if (candAbil == BB2_ABIL_TECHNICIAN && PML_MoveGetBasePower((u16)moveId) <= 60) {
+    u32 effBp = ((bpFixed >> (13u + eff)) * scale) >> 12;
+    if (candAbil == BB2_ABIL_TECHNICIAN && effBp > 0u && effBp <= 60u) {
         val += (val >> 1);
+    }
+
+    /* Redux Pinch abilities (Overgrow/Blaze/Torrent/Swarm: always-on ~1.156x, 1.5x at <= 1/3 HP) */
+    if ((candAbil == BB2_ABIL_OVERGROW && moveType == TYPE_GRASS) ||
+        (candAbil == BB2_ABIL_BLAZE && moveType == TYPE_FIRE) ||
+        (candAbil == BB2_ABIL_TORRENT && moveType == TYPE_WATER) ||
+        (candAbil == BB2_ABIL_SWARM && moveType == TYPE_BUG)) {
+        s32 curHP = (s32)GetBattleMonStat(candMon, BATTLEMON_HP);
+        s32 maxHP = (s32)GetBattleMonStat(candMon, BATTLEMON_MAX_HP);
+        if (maxHP > 0 && curHP * 3 <= maxHP) val += (val >> 1);
+        else val += (val >> 3) + (val >> 5);
+    }
+
+    /* Redux Rivalry (1.25x whenever attacker and defender share any type) */
+    if (candAbil == BB2_ABIL_RIVALRY) {
+        PokemonTypePair cPair = GetPokemonType(candMon);
+        u8 ct1 = PokemonTypePair_GetType1(cPair);
+        u8 ct2 = PokemonTypePair_GetType2(cPair);
+        if ((ct1 < 18u && DoesMonHaveType(enemyMon, ct1)) ||
+            (ct2 < 18u && DoesMonHaveType(enemyMon, ct2))) {
+            val += (val >> 2);
+        }
+    }
+
+    /* Storm Commander (411): Rain boosts Water and Dragon moves ~1.3x */
+    if (candAbil == 411u && ServerEvent_GetWeather(sf) == BTL_WEATHER_RAIN &&
+        (moveType == TYPE_WATER || moveType == TYPE_DRAGON)) {
+        val += (val >> 2) + (val >> 4);
     }
 
     if (DoesMonHaveType(candMon, (u8)moveType)) {
@@ -572,8 +688,13 @@ static u32 adjust_switch_move_power(BattleClient *client, BattleMon *candMon, Ba
             val >>= 1;
         } else if (enemyAbil == BB2_ABIL_PURIFYING_SALT && moveType == TYPE_GHOST) {
             val >>= 1;
-        } else if ((enemyAbil == BB2_ABIL_DRY_SKIN || enemyAbil == BB2_ABIL_FLUFFY) && moveType == TYPE_FIRE) {
+        } else if (enemyAbil == BB2_ABIL_DRY_SKIN && moveType == TYPE_FIRE) {
+            val += (val >> 2);
+        } else if (enemyAbil == BB2_ABIL_FLUFFY && moveType == TYPE_FIRE) {
             val <<= 1;
+        } else if (PML_MoveGetParam((u16)moveId, MOVE_PARAM_CATEGORY) == 1) {
+            if (enemyAbil == BB2_ABIL_HEAVY_METAL) val -= (val >> 3) + (val >> 4);
+            else if (enemyAbil == BB2_ABIL_LIGHT_METAL) val += (val >> 2);
         }
     }
 
@@ -589,6 +710,7 @@ static uint32_t converted_type(uint32_t type, uint32_t ability) {
     if (ability == BB2_ABIL_REFRIGERATE) return TYPE_ICE;
     if (ability == BB2_ABIL_AERILATE) return TYPE_FLYING;
     if (ability == BB2_ABIL_PIXILATE) return BB2_TYPE_FAIRY;
+    if (ability == BB2_ABIL_DRAGONIZE) return TYPE_DRAGON;
     return type;
 }
 
@@ -718,16 +840,11 @@ static u16 score_candidate_mon(BattleClient *client, BattleMon *candMon, BattleM
         }
 
         u32 origType = PML_MoveGetType((u16)moveId);
-        u32 moveType = origType;
+        u32 moveType = converted_type(origType, candAbil);
         u32 bp = resolve_variable_bp(sf, candMon, enemyMon, moveId, PML_MoveGetBasePower((u16)moveId));
 
-        if (origType == TYPE_NORMAL) {
-            if (candAbil == BB2_ABIL_GALVANIZE)        { moveType = TYPE_ELECTRIC; bp = FixedRound(bp, 0x1333); }
-            else if (candAbil == BB2_ABIL_REFRIGERATE) { moveType = TYPE_ICE;      bp = FixedRound(bp, 0x1333); }
-            else if (candAbil == BB2_ABIL_AERILATE)    { moveType = TYPE_FLYING;   bp = FixedRound(bp, 0x1333); }
-            else if (candAbil == BB2_ABIL_PIXILATE)    { moveType = BB2_TYPE_FAIRY; bp = FixedRound(bp, 0x1333); }
-        } else if (candAbil == BB2_ABIL_NORMALIZE) {
-            moveType = TYPE_NORMAL;
+        if ((origType == TYPE_NORMAL && moveType != origType) || candAbil == BB2_ABIL_NORMALIZE) {
+            bp = FixedRound(bp, 0x1333);
         }
 
         if (moveId == MOVE_WEATHER_BALL) {
@@ -892,7 +1009,7 @@ void bb2_cascade_update_party_illusion_disguises(BattleMainModule *mainModule, B
 static int is_pivot_move(u32 moveId) {
     return (moveId == MOVE_U_TURN || moveId == MOVE_VOLT_SWITCH ||
             moveId == BB2_MOVE_FLIP_TURN || moveId == BB2_MOVE_PARTING_SHOT ||
-            moveId == MOVE_BATON_PASS);
+            moveId == MOVE_BATON_PASS || moveId == 881u /* Chilly Reception */);
 }
 
 static BOOL should_switch_non_choiced(BattleClient *client, BattleMon *selfMon, BattleMon *enemyMon) {
@@ -909,7 +1026,7 @@ static BOOL should_switch_non_choiced(BattleClient *client, BattleMon *selfMon, 
     for (u8 i = 0; i < moveCnt; i++) {
         u16 mid = MoveGetID(selfMon, i);
         if (is_pivot_move(mid) && GetMovePP(selfMon, i) != 0) {
-            int statusPivot = mid == MOVE_BATON_PASS || mid == BB2_MOVE_PARTING_SHOT;
+            int statusPivot = (mid == MOVE_BATON_PASS || mid == BB2_MOVE_PARTING_SHOT || mid == 881u);
             u32 forecast = statusPivot ? 0 : bb2_cascade_ai_calc_damage(sf, GetMonID(selfMon), GetMonID(enemyMon), mid, TRUE, 0);
             if (bai_usable_pivot_blocks_hard_switch(1, GetMovePP(selfMon, i), statusPivot, forecast)) return FALSE;
         }
@@ -1135,11 +1252,12 @@ BOOL bb2_cascade_ai_op46_opp_outspeeds_and_kos(VM *vm, void *work) {
 
         for (u8 m = 0; m < moveCnt; m++) {
             u16 mid = MoveGetID(opp, m);
-            if (!ai_opp_move_is_known(sf, opp, m, mid)) continue;
-            s32 dmg = (s32)bb2_cascade_ai_calc_damage(sf, oppId, tgtId, mid, FALSE, 0);
+            if (!ai_opp_move_is_known(sf, opp, m, mid) || !PML_MoveIsDamaging(mid)) continue;
             int priority = ServerEvent_GetMovePriority(sf, mid, opp);
-            int own = ai->moveId ? ServerEvent_GetMovePriority(sf, ai->moveId, atk) : 7;
+            if (priority > 7 && bb2_terrain_get() == BB2_TERRAIN_PSYCHIC && grounded_mon(targetMon, active_item(sf, targetMon))) continue;
             if (bai_priority_blocked(priority - 7, GetBattleMonStat(targetMon, 17)) && !has_mold_breaker(opp)) continue;
+            s32 dmg = (s32)bb2_cascade_ai_calc_damage(sf, oppId, tgtId, mid, TRUE, 0);
+            int own = ai->moveId ? ServerEvent_GetMovePriority(sf, ai->moveId, atk) : 7;
             dmg = surviving_hit(sf, opp, targetMon, mid, dmg);
             if (bai_moves_first(priority - own, oppSpeed, mySpeed, 0)) {
                 if (AIConditionalJump(vm, 6 /* AI_CMP_LE */, targetHP, dmg, jumpOff)) {
@@ -1167,7 +1285,7 @@ BOOL bb2_cascade_ai_op66_target_weak_dmg(VM *vm, void *work) {
     for (u8 m = 0; m < moveCnt; m++) {
         u16 mid = MoveGetID(def, m);
         if (!ai_opp_move_is_known(sf, def, m, mid)) continue;
-        s32 dmg = (s32)bb2_cascade_ai_calc_damage(sf, defId, atkId, mid, FALSE, 0);
+        s32 dmg = (s32)bb2_cascade_ai_calc_damage(sf, defId, atkId, mid, TRUE, 0);
         if (dmg >= quarterHP) {
             return ai->commandReturn;
         }
@@ -1231,7 +1349,7 @@ BOOL bb2_cascade_ai_op96_move_kos_check(VM *vm, void *work) {
         return ai->commandReturn;
     }
 
-    s32 dmg = (s32)bb2_cascade_ai_calc_damage(sf, GetMonID(atk), GetMonID(def), moveId, FALSE, 0);
+    s32 dmg = (s32)bb2_cascade_ai_calc_damage(sf, GetMonID(atk), GetMonID(def), moveId, TRUE, 0);
     s32 defHP = (s32)GetBattleMonStat(def, BATTLEMON_HP);
 
     AIConditionalJump(vm, 6 /* AI_CMP_LE */, defHP, dmg, jumpOff);
@@ -1258,7 +1376,7 @@ BOOL bb2_cascade_ai_op100_no_opp_deals_third_hp(VM *vm, void *work) {
         for (u8 m = 0; m < moveCnt; m++) {
             u16 mid = MoveGetID(opp, m);
             if (!ai_opp_move_is_known(sf, opp, m, mid)) continue;
-            s32 dmg = (s32)bb2_cascade_ai_calc_damage(sf, oppId, atkId, mid, FALSE, 0);
+            s32 dmg = (s32)bb2_cascade_ai_calc_damage(sf, oppId, atkId, mid, TRUE, 0);
             if (dmg >= thirdHP) {
                 return ai->commandReturn;
             }
@@ -1304,6 +1422,7 @@ BOOL bb2_cascade_ai_op105_opp_kos_or_2hkos(VM *vm, void *work) {
             if (!ai_opp_move_is_known(sf, opp, m, mid) || !PML_MoveIsDamaging(mid)) continue;
             // Native event includes ability modifiers. Priority zero is encoded as 7.
             int priority = (int)ServerEvent_GetMovePriority(sf, mid, opp) - 7;
+            if (priority > 0 && bb2_terrain_get() == BB2_TERRAIN_PSYCHIC && grounded_mon(atk, item)) continue;
             if (bai_priority_blocked(priority, ability) && !has_mold_breaker(opp)) continue;
             int first = bai_moves_first(priority, oppSpeed, myAdjSpeed, room);
             if (BattleServerFlow_IsTargetOutOfRange(sf, oppID, atkID, mid)) continue;
@@ -1344,12 +1463,24 @@ static int is_opponent_targeting_move(u16 moveId) {
     return (tgt == 0 || tgt == 3 || tgt == 4 || tgt == 5 || tgt == 9 || tgt == 13);
 }
 
-static int status_wasted(BattleMon *atk, BattleMon *def, uint32_t move, uint32_t atkAbility, uint32_t defAbility) {
-    if (PML_MoveGetParam(move, 1) != 1u || PML_MoveGetParam(move, 27) != 0u) return 0;
+static int status_wasted(BattleServerFlow *sf, BattleMon *atk, BattleMon *def, uint32_t move, uint32_t atkAbility, uint32_t defAbility) {
+    if (PML_MoveGetParam(move, 1) != 1u) return 0;
+    uint32_t tgt = PML_MoveGetParam(move, 27);
+    if (tgt != 0u) {
+        if (tgt != 5u) return 0;
+        uint8_t oppIDs[6];
+        if (HandlerGetAlivePartyCount(sf, (u16)(BattleServerFlow_GetMonBattlePosition(sf, GetMonID(atk)) | 0x100u), oppIDs) > 1u)
+            return 0;
+    }
     uint32_t condition = PML_MoveGetParam(move, 11);
     if (condition != BAI_PARALYSIS && condition != BAI_SLEEP && condition != BAI_BURN &&
         condition != BAI_POISON && condition != BAI_CONFUSION && condition != BAI_YAWN &&
         condition != BAI_SEED) return 0;
+    Bb2TerrainKind terr = bb2_terrain_get();
+    if (terr != BB2_TERRAIN_NONE && grounded_mon(def, active_item(sf, def))) {
+        if (terr == BB2_TERRAIN_MISTY && condition != BAI_SEED) return 1;
+        if (terr == BB2_TERRAIN_ELECTRIC && (condition == BAI_SLEEP || condition == BAI_YAWN)) return 1;
+    }
     uint32_t pair = GetPokemonType(def);
     uint32_t types = (1u << PokemonTypePair_GetType1(pair)) | (1u << PokemonTypePair_GetType2(pair));
     if (CheckCondition(atk, 0x10)) atkAbility = 0;
@@ -1411,12 +1542,13 @@ static int roost_hit(BattleServerFlow *sf, BattleMon *foe, BattleMon *atk, unsig
 static int recovery(BattleServerFlow *sf, BattleMon *atk, unsigned move) {
     unsigned id = GetMonID(atk);
     int hp = GetBattleMonStat(atk, 13), max = GetBattleMonStat(atk, 14);
-    if (hp >= max) return -20;
+    if (hp >= max) return (move == 816u && GetBattleMonStatus(atk) != 0) ? 2 : -20;
     uint8_t ids[6];
     unsigned n = HandlerGetAlivePartyCount(sf, BattleServerFlow_GetMonBattlePosition(sf, id) | 0x600, ids);
     int before = 0, after = 0, race = 0;
     int speed = BattleServerFlow_CalculationSpeed(sf, atk, 1);
     int priority = ServerEvent_GetMovePriority(sf, move, atk);
+    int psyTerr = (bb2_terrain_get() == BB2_TERRAIN_PSYCHIC && grounded_mon(atk, active_item(sf, atk)));
     for (unsigned i = 0; i < n; ++i) {
         BattleMon *foe = GetBattleMon(sf, ids[i]);
         int early = 0, late = 0;
@@ -1426,6 +1558,7 @@ static int recovery(BattleServerFlow *sf, BattleMon *atk, unsigned move) {
             if (!ai_opp_move_is_known(sf, foe, j, mid) || !PML_MoveIsDamaging(mid) ||
                 mid == 389 || BattleServerFlow_IsTargetOutOfRange(sf, ids[i], id, mid)) continue;
             int prio = ServerEvent_GetMovePriority(sf, mid, foe);
+            if (prio > 7 && psyTerr) continue;
             if (bai_priority_blocked(prio-7, GetBattleMonStat(atk, 17)) && !has_mold_breaker(foe)) continue;
             int damage = bb2_cascade_ai_calc_damage(sf, ids[i], id, mid, 1, 0);
             if (bai_moves_first(prio-priority, BattleServerFlow_CalculationSpeed(sf, foe, 1), speed, 0)) {
@@ -1439,7 +1572,8 @@ static int recovery(BattleServerFlow *sf, BattleMon *atk, unsigned move) {
         if (early >= hp || early >= late) before += early;
         else after += late;
     }
-    return bai_recovery_score(hp, max, before, after, residual(sf, atk), race);
+    int heal = (move == 791u || move == 816u) ? (max >> 2) : (max >> 1);
+    return bai_recovery_score_amt(hp, max, heal, before, after, residual(sf, atk), race);
 }
 
 static int can_finish(BattleServerFlow *sf, BattleMon *atk, BattleMon *def, const int* initial) {
@@ -1493,11 +1627,16 @@ static int partner_score(BattleServerFlow *sf, BattleMon *atk, BattleMon *def, u
         if (target == 4 && PML_MoveIsDamaging(move)) {
             int dmg = bb2_cascade_ai_calc_damage(sf, id, ids[i], move, 1, 0);
             int benefit = !has_mold_breaker(atk) &&
-                ((move == 435 && ((ability == 78 && GetBattleMonStat(ally, 5) < 12) ||
-                                  (ability == 31 && GetBattleMonStat(ally, 3) < 12) ||
-                                  (ability == 10 && GetBattleMonStat(ally, 13) < GetBattleMonStat(ally, 14)))) ||
-                 (move == 57 && ((ability == 11 || ability == 87) &&
-                                 GetBattleMonStat(ally, 13) < GetBattleMonStat(ally, 14))));
+                (((move == 435 || move == 570) && ((ability == 78 && GetBattleMonStat(ally, 5) < 12) ||
+                                                   (ability == 31 && GetBattleMonStat(ally, 3) < 12) ||
+                                                   ((ability == 10 || ability == 410) && GetBattleMonStat(ally, 13) < GetBattleMonStat(ally, 14)))) ||
+                 (move == 57 && (((ability == 11 || ability == 87) &&
+                                  GetBattleMonStat(ally, 13) < GetBattleMonStat(ally, 14)) ||
+                                 ((ability == 114 || ability == 411) && GetBattleMonStat(ally, 3) < 12))) ||
+                 (move == 436 && (ability == 18 || (ability == 273 && GetBattleMonStat(ally, 2) < 12))) ||
+                 ((move == 89 || move == 523) && ability == 297 &&
+                  GetBattleMonStat(ally, 13) < GetBattleMonStat(ally, 14)) ||
+                 (move == 572 && ability == 157 && GetBattleMonStat(ally, 1) < 12));
             int delta = bai_partner_score(dmg, GetBattleMonStat(ally, 13), benefit, guard);
             if (delta < 0) return delta;
             score += delta;
@@ -1511,7 +1650,7 @@ static int partner_score(BattleServerFlow *sf, BattleMon *atk, BattleMon *def, u
         }
         if (plan && aim == BattleServerFlow_GetMonBattlePosition(sf, GetMonID(def)) && target == 0 &&
             PML_MoveIsDamaging(move) && PML_MoveIsDamaging(plan) &&
-            PML_MoveGetParam(plan, 27) == 0 && PML_MoveGetParam(plan, 4) == 100 &&
+            PML_MoveGetParam(plan, 27) == 0 && PML_MoveGetParam(plan, 4) >= 100 &&
             bai_moves_first((int)ServerEvent_GetMovePriority(sf, plan, ally) - (int)ServerEvent_GetMovePriority(sf, move, atk),
                             BattleServerFlow_CalculationSpeed(sf, ally, 1), BattleServerFlow_CalculationSpeed(sf, atk, 1), 0)) {
             int dmg = bb2_cascade_ai_calc_damage(sf, ids[i], GetMonID(def), plan, 1, 0);
@@ -1527,11 +1666,19 @@ static int strategy_score(BattleServerFlow *sf, BattleMon *atk, BattleMon *def, 
     unsigned side = GetSideFromMonID(GetMonID(atk));
     unsigned target = PML_MoveGetParam(move, 27);
     int score = 0;
-    if (move == 105 || move == 135 || move == 208 || move == 303 || move == 355 || move == 456)
+    if (move == 105 || move == 135 || move == 208 || move == 234 || move == 235 ||
+        move == 236 || move == 303 || move == 355 || move == 456 || move == 659 ||
+        move == 791 || move == 816)
         return recovery(sf, atk, move);
+    if (move == 668) {
+        if (GetBattleMonStat(def, 1) == 0) return -20; /* Target already at -6 Atk: fails */
+        if (GetBattleMonStat(atk, 13) < GetBattleMonStat(atk, 14)) return recovery(sf, atk, move);
+        return 0; /* Full HP: still valuable as a physical Attack drop */
+    }
     unsigned mask = bai_setup_mask(move);
     if (mask) return setup_score(sf, atk, def, move, mask, initial);
-    if ((move == 229 || move == 866) && CalculationMoveEffectiveness(sf, GetMonID(atk), GetMonID(def), move)) {
+    if (((move == 229 || move == 866) && CalculationMoveEffectiveness(sf, GetMonID(atk), GetMonID(def), move)) ||
+        move == 432) {
         Bench bench = inspect_bench(sf, atk, 0);
         if (bench.vulnerable) score += 4;
         else if (bench.live && !bench.absorber && BattleServerFlow_IsSideEffectSet(sf, side, 7)) score += 2;
@@ -1575,10 +1722,16 @@ BOOL bb2_cascade_ai_op81_if_target_is_ally(VM *vm, void *work) {
         int blocked = 0, delta = 0;
         BattleServerFlow *sf = ai->serverFlow;
         int effect = bai_side_effect(moveId);
-        if (atk && effect >= 0 && slot < 4) {
-            // Side screens protect the user. Hazards go on the opposing side.
+        if (atk && moveId == 694u && slot < 4) {
+            /* Aurora Veil fails unless Hail/Snow is active or if Aurora Veil is already up. */
+            blocked = (ServerEvent_GetWeather(sf) != BTL_WEATHER_HAIL) || bb2_aurora_veil_is_active((u8)atkSide);
+        } else if (atk && effect >= 0 && slot < 4) {
+            /* Side screens protect the user. Hazards go on the opposing side. */
             uint32_t side = atkSide ^ (effect >= 6);
-            blocked = bai_side_full(effect, BattleServerFlow_GetSideEffectLayers(sf, side, effect));
+            uint32_t layers = (effect == 9)
+                ? (uint32_t)(bb2_sticky_web_is_active((u8)side) ? 1u : 0u)
+                : (uint32_t)BattleServerFlow_GetSideEffectLayers(sf, (u8)side, (u32)effect);
+            blocked = bai_side_full((uint32_t)effect, layers);
             if (effect >= 6) delta = hazardous_side(sf, atk, effect, blocked);
         } else if (atk && def && moveId && slot < 4 &&
                    is_opponent_targeting_move(moveId)) {
@@ -1589,7 +1742,7 @@ BOOL bb2_cascade_ai_op81_if_target_is_ally(VM *vm, void *work) {
             if (isDamaging) {
                 moveType = converted_type(moveType, atkAbil);
                 if (moveId == MOVE_WEATHER_BALL) {
-                    uint32_t w = GetFieldWeather();
+                    uint32_t w = ServerEvent_GetWeather(sf);
                     if (w == 1)      moveType = TYPE_FIRE;
                     else if (w == 2) moveType = TYPE_WATER;
                     else if (w == 3) moveType = TYPE_ICE;
@@ -1604,13 +1757,20 @@ BOOL bb2_cascade_ai_op81_if_target_is_ally(VM *vm, void *work) {
             if (moveType == TYPE_GROUND && (defAbil == BB2_ABIL_LEVITATE || defAbil == BB2_ABIL_EELEVATE) &&
                 bai_ground_hits_air(moveId, GetBattleMonHeldItem(def) & 0xffffu, IsFieldEffectActive(2)))
                 defAbil = 0;
+            int isPrio = (int)ServerEvent_GetMovePriority(sf, moveId, atk) > 7;
+            int mb = has_mold_breaker(atk);
+            int gastro = CheckCondition(def, 0x10) != 0;
+            int psychicBlock = isPrio && bb2_terrain_get() == BB2_TERRAIN_PSYCHIC && grounded_mon(def, active_item(sf, def));
+            int bounceBlock = !isDamaging && !mb && !gastro && defAbil == 156 /* Magic Bounce */ &&
+                              getMoveFlag(moveId, MOVE_FLAG_REFLECTABLE) != 0;
             blocked = attack_unavailable(atk, def, moveId) ||
-                      (!isDamaging && status_wasted(atk, def, moveId, atkAbil, defAbil)) ||
+                      psychicBlock || bounceBlock ||
+                      (!isDamaging && status_wasted(sf, atk, def, moveId, atkAbil, defAbil)) ||
                       bai_status_or_damage_blocked(
                 moveType, isDamaging, powder,
-                (int8_t)PML_MoveGetParam(moveId, 6) > 0,
-                (uint32_t)defAbil, goggles, has_mold_breaker(atk),
-                CheckCondition(def, 0x10) != 0,
+                isPrio,
+                (uint32_t)defAbil, goggles, mb,
+                gastro,
                 bb2_ai_is_sound_or_bulletproof_blocked(moveId, (uint32_t)defAbil));
         }
         if (slot < 4 && moveId && atk && def) {
@@ -1622,6 +1782,18 @@ BOOL bb2_cascade_ai_op81_if_target_is_ally(VM *vm, void *work) {
                     delta += strategy_score(sf, atk, def, moveId, initial);
                     *scorePtr = *scorePtr + delta > 0 ? *scorePtr + delta : 0;
                 }
+            }
+        }
+    } else if (ai->scriptIndex == 0 && atkSide == defSide && (ai->aiFlags & 0x80u) == 0u) {
+        /* PR #109: Without Double/Multi Battle AI (0x80 / a/1/6/9[7]), scripts 0..2 all skip ally
+         * targets and leave selectable moves at score 100, which passes the `< 100` ally filter. */
+        u16 moveId = ai->moveId;
+        u8 slot = ai->moveIdx;
+        if (slot < 4 && moveId && is_opponent_targeting_move(moveId)) {
+            int *scorePtr = &ai->scores[slot];
+            const int *initial = ai->initialScores;
+            if (initial[slot] > 0 && *scorePtr > 0) {
+                *scorePtr = bai_apply_immunity_score_penalty(*scorePtr, 1);
             }
         }
     }

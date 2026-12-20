@@ -27,6 +27,10 @@ from pathlib import Path
 import ndspy.rom
 import ndspy.narc
 
+_ROOT = str(Path(__file__).resolve().parents[2])
+if _ROOT not in sys.path:
+    sys.path.insert(0, _ROOT)
+
 from tools.redux.redux_progression import campaign_artifacts, check_learnsets, check_windows, sync_campaign
 from tools.redux.redux_balance import Audit, item_issue
 from tools.guide.mart_directory import ROM_MART_DIRECTORY, validate_shop_directory

@@ -31,8 +31,10 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 TOOLS_DIR = ROOT / "tools"
-if str(TOOLS_DIR) not in sys.path:
-    sys.path.insert(0, str(TOOLS_DIR))
+PORT_TOOLS_DIR = TOOLS_DIR / "port"
+for _p in (str(ROOT), str(TOOLS_DIR), str(PORT_TOOLS_DIR)):
+    if _p not in sys.path:
+        sys.path.insert(0, _p)
 
 import save_image  # noqa: E402
 import settings_registry  # noqa: E402

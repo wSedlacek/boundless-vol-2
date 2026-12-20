@@ -77,12 +77,13 @@ make import-check
 make base-roms
 
 # 5. Fast dev loop (Layer 1 Enhanced + Layer 2 Redux + verify + build/handoff.json)
-make dev
+make nds
 
-# 6. Native New 3DS builds & CIA packaging (uses devkitARM + build/handoff.json in-repo)
-make boundless        # incremental Boundless Black 2 3DS resident ELF
-make boundless-cia    # build ELF + fast repackage animated 3D-banner CIA
-make boundless-full   # end-to-end NDS dev -> 3DS ELF -> direct-ROM CIA
+# 6. Native New 3DS builds, CIA packaging & wireless NSA install
+make 3ds-elf          # incremental Boundless Black 2 3DS resident ELF
+make 3ds-cia          # build ELF + fast repackage animated 3D-banner CIA
+make 3ds              # end-to-end NDS -> 3DS ELF -> direct-ROM CIA
+make install-3ds      # build + install wirelessly to 3DS via NSA
 
 # 7. Automated tests & headless parity suites
 make ci-nds           # ROM-free ARM5TE syntax check + NDS/Redux unit tests
@@ -92,9 +93,9 @@ make test-3ds         # hidden Azahar 3DS smoke replay suite
 make test-parity      # side-by-side NDS <-> 3DS parity tests
 make test-web         # Strategy Guide typecheck, lint, unit tests, and build
 
-# 8. Full release build & Strategy Guide / Patcher packaging
+# 8. Clean public release & website delta replace (always native 2D backgrounds)
 make release
-make release-cia-local
+make release-web-local
 PYTHONPATH=. .venv/bin/python3 tools/redux/generate_redux_docs.py
 ```
 

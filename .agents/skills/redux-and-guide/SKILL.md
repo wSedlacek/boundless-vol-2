@@ -57,10 +57,12 @@ make test-web
 
 ## 3. Client-Side 3DS CIA / NDS ROM Patcher Releases
 
-```sh
-# Full release: build ROMs/xdeltas -> build CIA in bw2-3ds -> generate gzipped VCDIFF chunks
-make release-cia CIA_BASE_URL=https://your-cdn.example.com
+Public website deltas ALWAYS build clean native-2D-background NDS + New 3DS CIA artifacts (refusing and stripping `LOCAL_3D_BGS=1` and all local extensions):
 
-# Local browser preview (stages chunks into gitignored web/public/patcher/releases/)
-make release-cia-local && make serve-pages
+```sh
+# Rebuild & replace BOTH NDS + New 3DS CIA web deltas + web/public/patcher/manifest.json
+make release-web BASE_URL=https://your-cdn.example.com
+
+# Local browser preview (cleanly replaces chunks in gitignored web/public/patcher/releases/)
+make release-web-local && make serve-pages
 ```
