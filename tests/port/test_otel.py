@@ -12,10 +12,12 @@ import unittest
 ROOT = Path(__file__).resolve().parents[2]
 sys.path[:0] = [str(ROOT), str(ROOT / 'tools' / 'port')]
 
+import build_sdk  # noqa: E402
 import otel_tool  # noqa: E402
 
 INC = ROOT / '3ds_port/nitro/include'
 OTEL_PROTO_C = ROOT / '3ds_port/nitro/src/platform/otel_proto.c'
+TEST_COMMIT_HASH = 'deadbeef'
 
 
 class OpenTelemetryTests(unittest.TestCase):
@@ -333,6 +335,7 @@ int main(void)
         cls.binary = cls.tmp / 'otel_harness'
         subprocess.run(
             ['cc', '-std=c99', '-O2', '-Wall', '-Wextra', '-Werror',
+             f'-DNITRO_OTEL_BUILD_VERSION="{TEST_COMMIT_HASH}"',
              f'-I{INC}', str(OTEL_PROTO_C), str(harness), '-lm', '-o', str(cls.binary)],
             check=True,
         )
@@ -355,7 +358,7 @@ int main(void)
         self.assertEqual(rl['scopeLogs'][0]['schemaUrl'], 'https://opentelemetry.io/schemas/1.29.0')
         res_attrs = otel_tool.attrs_to_dict(rl['resource']['attributes'])
         self.assertEqual(res_attrs['service.name'], 'bw2-3ds')
-        self.assertEqual(res_attrs['service.version'], '1.0.0')
+        self.assertEqual(res_attrs['service.version'], TEST_COMMIT_HASH)
         self.assertEqual(res_attrs['deployment.environment.name'], 'release')
         self.assertEqual(res_attrs['rum.sessionId'], '0123456789abcdef')
         self.assertEqual(res_attrs['os.type'], 'nintendo_3ds')
@@ -367,6 +370,8 @@ int main(void)
         self.assertEqual(res_attrs['game.variant'], 'boundless-b2')
         self.assertEqual(res_attrs['storage.pak.source'], 'romfs')
         self.assertEqual(res_attrs['telemetry.sdk.name'], 'nitro-otel-c')
+        self.assertEqual(res_attrs['telemetry.sdk.version'], TEST_COMMIT_HASH)
+        self.assertEqual(rl['scopeLogs'][0]['scope']['version'], TEST_COMMIT_HASH)
         # Static InstrumentationScope (no dynamic scope.attributes dropped by ClickHouse)
         self.assertNotIn('attributes', rl['scopeLogs'][0]['scope'])
         recs = rl['scopeLogs'][0]['logRecords']
@@ -395,6 +400,7 @@ int main(void)
         rs = spans_obj['resourceSpans'][0]
         self.assertEqual(rs['schemaUrl'], 'https://opentelemetry.io/schemas/1.29.0')
         self.assertEqual(rs['scopeSpans'][0]['schemaUrl'], 'https://opentelemetry.io/schemas/1.29.0')
+        self.assertEqual(rs['scopeSpans'][0]['scope']['version'], TEST_COMMIT_HASH)
         self.assertNotIn('attributes', rs['scopeSpans'][0]['scope'])
         spans = rs['scopeSpans'][0]['spans']
         self.assertEqual(len(spans), 2)
@@ -452,6 +458,7 @@ int main(void)
         self.assertEqual(rm0['schemaUrl'], 'https://opentelemetry.io/schemas/1.29.0')
         sm0 = rm0['scopeMetrics'][0]
         self.assertEqual(sm0['schemaUrl'], 'https://opentelemetry.io/schemas/1.29.0')
+        self.assertEqual(sm0['scope']['version'], TEST_COMMIT_HASH)
         self.assertNotIn('attributes', sm0['scope'])
         metrics = {m['name']: m for m in sm0['metrics']}
         self.assertIn('bw2.game.frame', metrics)
@@ -530,6 +537,88 @@ int main(void)
         self.assertIn('game.zone.name', stall_dips[0]['attributes'])
         self.assertIn('FLAMETHROWER', stall_dips[0]['attributes'].get('game.battle.move_name', ''))
         self.assertIn('SNIVY', stall_dips[0]['attributes'].get('game.sprites_named', ''))
+
+    def test_commit_version_override_fallback_and_build_wiring(self):
+        # 1. Explicit res.serviceVersion overrides service.version while default build falls back to 'unknown'
+        src = self.tmp / 'version_check.c'
+        src.write_text(r'''
+#include <assert.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <nitro_port_otel.h>
+
+typedef struct BufCtx { char *data; size_t len; size_t cap; } BufCtx;
+
+static int buf_write(void *ctx, const char *s, size_t len)
+{
+    BufCtx *b = (BufCtx *)ctx;
+    if (b->len + len + 1 > b->cap) {
+        size_t ncap = (b->cap + len + 1024) * 2;
+        char *p = (char *)realloc(b->data, ncap);
+        if (!p) return -1;
+        b->data = p;
+        b->cap = ncap;
+    }
+    memcpy(b->data + b->len, s, len);
+    b->len += len;
+    b->data[b->len] = '\0';
+    return 0;
+}
+
+int main(void)
+{
+    NitroOtelResource res;
+    NitroOtelLogRecord rec;
+    BufCtx b = {0};
+    memset(&res, 0, sizeof(res));
+    memset(&rec, 0, sizeof(rec));
+    rec.severityNumber = NITRO_OTEL_SEV_INFO;
+    strcpy(rec.body, "default");
+    assert(NitroOtel_WriteLogsJson(buf_write, &b, &res, NULL, &rec, 1) == 0);
+    printf("DEFAULT:%s\n", b.data);
+    b.len = 0; b.data[0] = '\0';
+
+    strcpy(res.serviceVersion, "cafe1234");
+    assert(NitroOtel_WriteLogsJson(buf_write, &b, &res, NULL, &rec, 1) == 0);
+    printf("OVERRIDE:%s\n", b.data);
+    free(b.data);
+    return 0;
+}
+''')
+        exe = self.tmp / 'version_check'
+        subprocess.run(
+            ['cc', '-std=c99', '-O2', '-Wall', '-Wextra', '-Werror',
+             f'-I{INC}', str(OTEL_PROTO_C), str(src), '-lm', '-o', str(exe)],
+            check=True,
+        )
+        out = {}
+        for line in subprocess.run([str(exe)], capture_output=True, text=True, check=True).stdout.splitlines():
+            tag, payload = line.split(':', 1)
+            out[tag] = json.loads(payload)
+
+        def_rl = out['DEFAULT']['resourceLogs'][0]
+        def_attrs = otel_tool.attrs_to_dict(def_rl['resource']['attributes'])
+        self.assertEqual(def_attrs['service.version'], 'unknown')
+        self.assertEqual(def_attrs['telemetry.sdk.version'], 'unknown')
+        self.assertEqual(def_rl['scopeLogs'][0]['scope']['version'], 'unknown')
+
+        ov_rl = out['OVERRIDE']['resourceLogs'][0]
+        ov_attrs = otel_tool.attrs_to_dict(ov_rl['resource']['attributes'])
+        self.assertEqual(ov_attrs['service.version'], 'cafe1234')
+
+        # 2. build_sdk.resolve_git_commit matches git rev-parse --short HEAD
+        expected_sha = subprocess.check_output(
+            ['git', '-C', str(ROOT), 'rev-parse', '--short', 'HEAD'], text=True
+        ).strip()
+        self.assertEqual(build_sdk.resolve_git_commit(), expected_sha)
+
+        # 3. 0001 patch wires PORT_GIT_COMMIT -> NITRO_OTEL_BUILD_VERSION into both OTel TUs
+        p0001 = (ROOT / 'patches/port/0001-build-and-pak-system.patch').read_text()
+        self.assertIn('PORT_GIT_COMMIT', p0001)
+        self.assertIn('NITRO_OTEL_BUILD_VERSION', p0001)
+        self.assertIn('otel_proto.o:', p0001)
+        self.assertIn('otel_3ds.o:', p0001)
 
     def test_single_otel_implementation_and_livesync_contracts(self):
         p0008 = (ROOT / 'patches/port/0008-resident-3ds-runtime-and-threading.patch').read_text()

@@ -154,6 +154,7 @@ static void otel_ensure_locks(void)
     }
     copy_str(sResource.serviceName, sizeof(sResource.serviceName), "bw2-3ds");
     copy_str(sResource.serviceNamespace, sizeof(sResource.serviceNamespace), "pokebw-3ds");
+    copy_str(sResource.serviceVersion, sizeof(sResource.serviceVersion), NITRO_OTEL_BUILD_VERSION);
     copy_str(sResource.variant, sizeof(sResource.variant), "black2");
     copy_str(sResource.deviceModel, sizeof(sResource.deviceModel), "3DS");
     copy_str(sResource.buildProfile, sizeof(sResource.buildProfile), "release");

@@ -2324,16 +2324,18 @@ static void otel_ws_pump_conn(LsConn *conn, int isDedicated, int slot,
 
     if (needHello && *needHello) {
         WsStreamCtx w;
-        char hello[320];
+        char hello[384];
         int hlen;
         memset(&w, 0, sizeof(w));
         w.conn = conn;
         hlen = snprintf(hello, sizeof(hello),
                         "{\"type\":\"otel_hello\",\"protocol\":\"otlp/json-v1\","
-                        "\"service\":\"%s\",\"variant\":\"%s\",\"device\":\"%s\","
+                        "\"service\":\"%s\",\"version\":\"%s\",\"variant\":\"%s\",\"device\":\"%s\","
                         "\"build\":\"%s\",\"instanceId\":\"%s\"}",
-                        res.serviceName, res.variant, res.deviceModel,
+                        res.serviceName, res.serviceVersion, res.variant, res.deviceModel,
                         res.buildProfile, res.instanceId);
+        if (hlen < 0) hlen = 0;
+        if ((size_t)hlen >= sizeof(hello)) hlen = (int)sizeof(hello) - 1;
         ws_stream_write(&w, hello, (size_t)hlen);
         if (ws_stream_finish(&w) != 0) {
             if (isDedicated) ls_close_otel_ws_slot(slot);

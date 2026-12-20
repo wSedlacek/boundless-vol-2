@@ -33,6 +33,21 @@ def default_jobs() -> int:
     return max(1, os.cpu_count() or 8)
 
 
+def resolve_git_commit() -> str:
+    """Resolve the short git commit SHA of this repository for build/telemetry versioning."""
+    try:
+        sha = subprocess.check_output(
+            ['git', '-C', str(ROOT), 'rev-parse', '--short', 'HEAD'],
+            stderr=subprocess.DEVNULL,
+            text=True,
+        ).strip()
+        if sha:
+            return sha
+    except (OSError, subprocess.SubprocessError):
+        pass
+    return 'unknown'
+
+
 def build(game, jobs=None, stage='resident', debug=False, compat=None, clean=False):
     started = time.monotonic()
     jobs = default_jobs() if jobs is None else jobs
@@ -44,8 +59,10 @@ def build(game, jobs=None, stage='resident', debug=False, compat=None, clean=Fal
     output = ROOT / 'build/project' / out_game_dir / stage_dir
     output.mkdir(parents=True, exist_ok=True)
     workspace = ROOT / 'build/workspaces' / out_game_dir / stage_dir
+    git_commit = resolve_git_commit()
     report = {'schema': 1, 'game': game, 'game_version': VERSIONS[game],
               'compat': compat,
+              'git_commit': git_commit,
               'lock_sha256': hashlib.sha256((ROOT / 'upstream.lock').read_bytes()).hexdigest(),
               'builder_sha256': hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
               'source_commit': lock['sources']['pokebw2']['commit'],
@@ -75,7 +92,7 @@ def build(game, jobs=None, stage='resident', debug=False, compat=None, clean=Fal
         flush=True,
     )
     with (output / 'build.log').open('w') as log:
-        common = ['TARGET=3ds', f'GAME_VERSION={VERSIONS[game]}', f'-j{jobs}']
+        common = ['TARGET=3ds', f'GAME_VERSION={VERSIONS[game]}', f'PORT_GIT_COMMIT={git_commit}', f'-j{jobs}']
         if debug:
             common.append('PORT_DEBUG=1')
         commands = [['make', '-C', str(source / 'port'), 'gen', *common]]

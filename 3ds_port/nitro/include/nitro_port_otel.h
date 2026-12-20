@@ -24,8 +24,11 @@
 extern "C" {
 #endif
 
+#ifndef NITRO_OTEL_BUILD_VERSION
+#define NITRO_OTEL_BUILD_VERSION "unknown"
+#endif
 #define NITRO_OTEL_SDK_NAME     "nitro-otel-c"
-#define NITRO_OTEL_SDK_VERSION  "1.0.0"
+#define NITRO_OTEL_SDK_VERSION  NITRO_OTEL_BUILD_VERSION
 #define NITRO_OTEL_SCOPE_NAME   "bw2-3ds"
 #define NITRO_OTEL_SCHEMA_URL   "https://opentelemetry.io/schemas/1.29.0"
 
@@ -96,6 +99,7 @@ typedef struct NitroOtelAttr {
 typedef struct NitroOtelResource {
     char serviceName[32];
     char serviceNamespace[32];
+    char serviceVersion[48];
     char instanceId[24];
     char variant[32];
     char deviceModel[32];
