@@ -18,6 +18,10 @@ struct PokedexInfo;
 /* Top-level Pokédex open hook: drop Unova Dex & default to Habitat Dex */
 void bb2_dex_on_open(PokemonDexSave *pokedex);
 
+/* Promotion callback registered by Pokedex_Init so Habitat/Search jumps promote cleanly to National Dex */
+typedef BOOL (*Bb2DexPromoteToNationalFn)(void *ctx, u16 target_sp, struct PokedexDetailCommon *common);
+void bb2_dex_set_promote_cb(Bb2DexPromoteToNationalFn cb, void *ctx);
+
 /* Detail page / tab coordination (5-tab bar: INFO | AREA | MOVES | CRY | FORMS) */
 bool bb2_dex_is_moves_tab(void);
 bool bb2_dex_is_active(void);
