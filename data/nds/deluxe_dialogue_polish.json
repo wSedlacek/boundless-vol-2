@@ -1,0 +1,205 @@
+{
+  "_comment": "Stylistic dialogue & tournament prose polish from Boundless Black 2 Deluxe Edition (by CharizardMT). Zero overlap with Redux dialogue_hints or Layer 1 menus.",
+  "a/0/0/2": {
+    "377": {
+      "218": "Pokémon test their skills here\nin the Pokéathlon."
+    },
+    "381": {
+      "2345": "My last Pokémon...\nNo more room for mistakes!",
+      "2350": "Oh, goodness... What a pity.\nAnd yet, what a stirring battle.",
+      "2365": "Gwahaha! You pinned me\nclean!",
+      "2405": "Wonderful! Your Pokémon's strength\nis exactly what I hoped to see!",
+      "2447": "Huh?! No way! OK, maybe I\nworried a little bit...",
+      "3158": "That Reshiram Trainer... and now\nyou. What a day this is turning out to be."
+    },
+    "407": {
+      "1010": "Last round! I'll frame this battle\nas my best shot yet![PAGE]",
+      "1026": "Final round! Time to roll right\nover you and take the title![PAGE]",
+      "1062": "Olympia: Fate is not easily\nturned aside.[PAGE]",
+      "1073": "An impressive showing so far! Shall\nwe make this one memorable?[PAGE]",
+      "1075": "Excellent! You've bested me\ncleanly.",
+      "1090": "Last round! My dance has never\nburned hotter than now![PAGE]",
+      "1118": "Acerola: Watch out for\nshadows on your way home![PAGE]",
+      "1131": "Ho ho! Wonderful! You've\nthrown this old kahuna!",
+      "1138": "Final round! I polished every one\nof my Rock-types for this.[PAGE]",
+      "1156": "See? I told you we'd win![PAGE]",
+      "1166": "Ethan: Ha, that was a blast!\nWanna go exploring sometime?[PAGE]",
+      "1169": "Don't go easy on us just 'cause\nwe're cute, OK? Ehehe![PAGE]",
+      "1170": "Last round! Meganium, stay close\nto me. Let's have fun out there![PAGE]",
+      "1174": "Lyra: That was so fun!\nYour Pokémon look happy too![PAGE]",
+      "1186": "Final round! One more win, and\nDad's gonna hear all about it![PAGE]",
+      "1202": "Last round! Lucario, I can feel\nyour aura. Let's win this![PAGE]",
+      "1205": "Lucas: Impressive! I'm\nputting that in my notes.[PAGE]",
+      "1213": "Dawn: Wow, you're good! OK,\nmaybe you can teach ME a thing![PAGE]",
+      "1218": "Final round! Reshiram, let's go\nall out. I hate losing, so...[PAGE]",
+      "1219": "Gah... I really hate losing.\nOK. Next time, for sure.",
+      "1229": "Hilda: OK, OK, you win! Now\nI wanna battle you even more![PAGE]",
+      "1245": "Serena: That was lovely! I'll learn\nfrom this loss, I promise.[PAGE]",
+      "1251": "Agh, man! You're strong...\nThat's OK. One step at a time.",
+      "1258": "Last round! Lunala, let's show\nthem how the moon shines![PAGE]",
+      "1274": "Last round! Right then, time to\nshow who the real ace is![PAGE]",
+      "1306": "Last round! I must become a foe\nworthy of Rei. Decidueye![PAGE]",
+      "1309": "Akari: Well fought! Shall we share\nsome potato mochi and talk?[PAGE]",
+      "1317": "Paxton: This round's yours!\nRematch soon?[PAGE]",
+      "1321": "...OK, that was tough talk to\nhype myself up. Clefable, go![PAGE]",
+      "1322": "Final round! Clefable, let's Mega\nEvolve and shine bright![PAGE]",
+      "1325": "Harmony: You win, no question!\nCoffee after?[PAGE]",
+      "1338": "Last round! Spotlight's on, and\nI always do my best![PAGE]",
+      "1347": "Magnificent! Studying you has\ntruly paid off!",
+      "1353": "Second round! You're making me\nall excited![PAGE]",
+      "1378": "Ah, the final! Hit me with your\nvery best shot![PAGE]",
+      "1379": "Ha ha! You're too much for\nme! Bravo!",
+      "1385": "Round two, cousin! This'll hit you\nlike a Thunderbolt, yeah![PAGE]",
+      "1386": "Final round! I'm coming at you\nwith all my might! Woo![PAGE]",
+      "1387": "Whew! I gave it everything...\nWhat a refreshing feeling!",
+      "1393": "On to round two! You're bang on\nform, aren't you? Ace![PAGE]",
+      "1394": "Last round! Don't blink, or\nyou'll miss it![PAGE]",
+      "1401": "Round two. Observe the power\nthe ancient past holds.[PAGE]",
+      "1405": "Sada: Impressive. You may yet\nreach Area Zero's depths.[PAGE]",
+      "1409": "Round two. Observe the power\nthe distant future holds.[PAGE]",
+      "1413": "Turo: Impressive. You may yet\nreach Area Zero's depths.[PAGE]",
+      "1429": "Trace: Man... That's OK. I'll\njust keep on training, pal![PAGE]",
+      "1442": "The final, with you! OK...\nGet ready... Here I come![PAGE]",
+      "1481": "Second round! My partners are\nall fired up! Back me up![PAGE]",
+      "1497": "On to round two! Time to bust out\nsome real footwork![PAGE]",
+      "1498": "The final! Shall we dance?\nAhaha, all right![PAGE]",
+      "1500": "Ahaha, all right! I was born\nto dance, and to win![PAGE]",
+      "1504": "Simply put... I've studied\nyour team carefully.[PAGE]",
+      "1508": "We won! My research paid off![PAGE]",
+      "1514": "Last round! Yeah, a fist bump!\nNow c'mon, let's go![PAGE]",
+      "1530": "Final round! The funnest thing is\nbattling all out, you know?[PAGE]",
+      "1589": "Arven: You won. Guess I owe\nyou a sandwich.[PAGE]",
+      "1610": "Last round! It's the rope's end\nfor you and your Pokémon![PAGE]",
+      "1620": "As it should be. The land\nalways prevails.[PAGE]",
+      "1640": "Wonderful! Let me see how much\npotential you can draw out![PAGE]",
+      "1641": "Second round! Now, for science,\nshow me more of your power![PAGE]",
+      "1645": "Colress: Remarkable! I learned\na great deal from that.[PAGE]",
+      "1658": "Final round! I'mma smash you\nso hard you won't get up![PAGE]",
+      "1672": "Ah, wonderful! Let's have a\ngood battle for Galar's future![PAGE]",
+      "1677": "Rose: Marvelous! You're the\nkind who'll inherit the future.[PAGE]",
+      "1690": "The final act! Gardevoir and I have\nbeen waiting for this scene.[PAGE]",
+      "1698": "Last round! Charizard and I are\nready for the best match yet![PAGE]",
+      "1700": "And that's how the Champion wins!\nWhat a match![PAGE]"
+    }
+  },
+  "a/0/0/3": {
+    "74": {
+      "19": "That is Mawilite. Let Mawile hold it,\nand with a Key Stone...[PAGE]\n...it blooms into Mega Mawile.\nLovely, is it not?[PAGE]"
+    },
+    "107": {
+      "71": "Anthea told me you went after it.[PAGE]\nSo... it chose to go with you.[PAGE]\nIt was alone for a long, long time.\nWe could hear it, even from the house.[PAGE]\nPlease be kind to it.\nAs my lord N would have been.[PAGE]"
+    },
+    "133": {
+      "8": "Brycen: Well fought. I see why\nAlder speaks of you so.[PAGE]\nTake this. With it, Crabominable\ncan Mega Evolve.[PAGE]"
+    },
+    "169": {
+      "131": "Oak: Hm? Oh! Sorry about that.\nI was lost in this view.[PAGE]\nMy name is Oak![PAGE]\nPeople call me the\nPokémon Professor![PAGE]\nAnd you must be [VAR:0100:0000],\nUnova's new Champion![PAGE]\nAurea has told me so much\nabout you![PAGE]\nMay I see your Pokédex?[PAGE]\nHm... Hmm...[PAGE]\nSplendid! You truly\nlove Pokémon![PAGE]\nAh, that reminds me!\nI've written a letter for a[SCROLL]\nTrainer worthy of it.[PAGE]"
+    },
+    "304": {
+      "22": "Let her go? Lillie is my daughter.\nAnd this little one will open a path.[PAGE]\nBeyond the wormhole, my beautiful\nUltra Beasts are waiting. I love them![PAGE]\nI won't let anyone take that from me![PAGE]"
+    },
+    "320": {
+      "9": "Looker: You caught Dialga! You never\nfail to amaze me![PAGE]"
+    },
+    "400": {
+      "2": "Colress: Excellent! Your Pokémon\nrespond to you perfectly.[PAGE]\nHm? Palkia...[PAGE]"
+    },
+    "619": {
+      "52": "N: [VAR:BE09:0001]...I have something for you,\ntoo.[PAGE]\nI found it on my travels. An old\nsea map.[PAGE]\nIt shows an island far to the\nsouth, where the Pokémon whisper[SCROLL]\nabout one of their own...[PAGE]\nA Pokémon said to carry the\nbeginnings of every Pokémon.[PAGE]\nThe sailor on Castelia's pier\nwill know the way.[VAR:BE09:0000]",
+      "59": "Bianca: Ehehe... I might have\neaten a little more cake.[PAGE]\nDon't tell Hilbert's mom, OK?",
+      "60": "Bianca: Ehehe... I might have\neaten a little more cake.[PAGE]\nDon't tell Hilda's mom, OK?"
+    },
+    "620": {
+      "9": "Hilbert: Hey! Welcome to my room.[PAGE]\nMom kept it exactly as I left it.\nTwo years, and she didn't move[SCROLL]\na thing.[PAGE]\nSamurott and I are taking it easy\nfor a while.",
+      "10": "Hilda: Ahahaha! Welcome to my room![PAGE]\nMom kept it exactly as I left it.\nTwo years, and she didn't move[SCROLL]\na thing![PAGE]\nEmboar and I are taking it easy for\na while."
+    },
+    "625": {
+      "78": "Oh, thank you so much![PAGE]\nI'm really, really grateful!\nPlease call me anytime, OK?"
+    },
+    "647": {
+      "94": "Looker: You were magnificent, my\nfriend![PAGE]\nI must report to my chief. Until\nwe meet again![PAGE]"
+    },
+    "653": {
+      "49": "Alder: Kubfu may be small, but\nits heart is mighty![PAGE]\nIt grows stronger the more it\ntrusts its Trainer.[PAGE]\nTravel and battle together, and\nbuild your bond with it![PAGE]\nWhen it trusts you completely,\ncome and show me! Kiai!"
+    },
+    "673": {
+      "122": "[VAR:BE09:0001]You came...[PAGE]\nI love Ferris wheels. Their circles\nare like elegant formulas.[PAGE]\nRide it with me. I'll tell you\nthe rest up there.[VAR:BE09:0000]",
+      "124": "[VAR:BE09:0001]That Trainer became\nUnova's Champion.[PAGE]\nYou know their name, don't you?[VAR:BE09:0000]",
+      "129": "[VAR:BE09:0001]After I left Unova, my friend Zekrom\ncarried me across the sea to Johto.[PAGE]\nIn a town called Ecruteak, there used to\nbe two towers. One burned down long ago.[PAGE]\nHo-Oh once rested on top of the other.\nAfter the fire, it left.[PAGE]\nThey say it only appears for a Trainer\nwho is pure of heart.[PAGE]\nI can't measure that with a formula.\nBut Zekrom chose me once...[PAGE]\nand I wanted to know why a Pokémon\nchooses a person.[PAGE]\nI...wanted to see what no one else could.\nSo Zekrom flew me up to that tower's roof.[PAGE]\n...And Ho-Oh came down to me.[VAR:BE09:0000][PAGE]",
+      "130": "[VAR:BE09:0001]It said my heart wasn't pure. I'd never\nleft my room, so it was just empty.[PAGE]\nThen it told me about the fire. Three\nPokémon died, and Ho-Oh gave them new life.[PAGE]\nI never thought that could happen.\n...I think it was talking about me, too.[PAGE]\nIt told me about the tower that burned.\nLugia lived there.[PAGE]\nWhen the fire came, Lugia went out to sea\nand never came back.[PAGE]\nHo-Oh and Lugia belong together, and now\nthey're apart. Like Reshiram and Zekrom.[PAGE]\nTruth and ideals used to be one Pokémon.[PAGE]\nIt said the towers would ring again\nwhen truth and ideals stand together.[PAGE]\nThen it showed me Unova, buried in ice.[PAGE]\nSo I came back. ...You know the rest.[VAR:BE09:0000][PAGE]",
+      "131": "[VAR:BE09:0001]One more thing. Ho-Oh said someone\nwould come to it carrying a white flame.[PAGE]\nI thought it meant Reshiram, coming back\nto me. But it meant that Trainer.[PAGE]\nThey followed my path to Johto to ask\nHo-Oh what it means to be chosen.[PAGE]\nWe've been missing each other for two\nyears. I don't want that to go on.[PAGE]\nSo I talked to a sailor in Castelia City.\nHis ship can take us to Johto.[PAGE]\nYou! Will you come with me?[PAGE]\n...Your Pokémon just said it wants\nto see the world.[PAGE]\nEhahaha... Then it's decided.[PAGE]\nI'll be waiting at the pier\nin Castelia City.[VAR:BE09:0000]",
+      "132": "[VAR:BE09:0001]You came back.[PAGE]\nThe ship's waiting in Castelia...[PAGE]\nBut first, ride this wheel with me\none more time.[VAR:BE09:0000][PAGE]",
+      "133": "[VAR:BE09:0001]I rode this wheel with that Trainer once.[PAGE]\nI wonder if they remember it.[PAGE]\n...I'll be at the pier in Castelia.\nCome when you're ready.[VAR:BE09:0000]"
+    },
+    "697": {
+      "14": "...Hey. You.[PAGE]\nThat's Cianwood's Badge.\nJust the one, huh?[PAGE]\nYour Pokémon are strong, though.\nAnd they trust you.[SCROLL]\nYou didn't pick that up around here.[PAGE]\nYou came from far away, didn't you?[PAGE]\nTeam Rocket's crawling all over\nJohto again.[PAGE]\nThey keep asking people about a\nwhite dragon.[PAGE]\nSomeone strong enough to\nraise Pokémon like that...[PAGE]\nIs it you? Are you the one they're\nlooking for?"
+    },
+    "698": {
+      "3": "[VAR:BE09:0001]...Johto.[PAGE]\nIt smells of the sea.\n...And this place feels older.[VAR:BE09:0000][PAGE]",
+      "5": "[VAR:BE09:0001]The lighthouse...[PAGE]\nLast time, I saw its light from\nfar out at sea.[PAGE]\nIt wouldn't just go out.\nSomething must have happened.[VAR:BE09:0000][PAGE]",
+      "6": "[VAR:BE09:0001]Some Pokémon here helped me two years\nago. They're my friends.[PAGE]\nI want to find them. If anyone saw\nwhere Reshiram went, it'll be them.[PAGE]\nBut they stay away from the towns.\nAnd people here...[PAGE]\nThey don't talk to me like they do to you.[PAGE]\nYou're better at that than I am. So you\nask around, and I'll look for my friends.[VAR:BE09:0000][PAGE]",
+      "7": "[VAR:BE09:0001]When I find something, I'll call you.[PAGE]\n...On that device of yours.\nI'm still learning how it works.[PAGE]\nTwo years ago, I walked this region alone.[PAGE]\nIt's strange... but I like having\nsomeone to call.[VAR:BE09:0000][PAGE]"
+    },
+    "711": {
+      "18": "Serena: Hey, I've got a great idea![PAGE]\nLet's team up and kick them out of\ntown![PAGE]\nYour Pokémon look like they really\nlove you. That's all I need to know.[PAGE]\nThen it's settled!\nI'll meet you at the well!",
+      "22": "Serena: Yes! That's the power of\nfriendship![PAGE]\nAmazing job, Delphox!\nTake a good rest."
+    },
+    "713": {
+      "28": "Serena: Ehehe, but a locked door\nnever stopped me.[PAGE]\nI'll go in and clear the way.\nFollow me when you're ready!"
+    },
+    "717": {
+      "9": "[VAR:BE09:0001]...You came out of the tower.[PAGE]\nIt ran from you, not from me.\nIt is still deciding about you.[PAGE]\nThose three slept in that tower\nfor a very long time.[PAGE]\nThey told me something.[PAGE]\nHalf a year ago, a white flame passed\nover this town. They felt it,[SCROLL]\neven in their sleep.[PAGE]\nReshiram... It came this way.[PAGE]\nAnd people in black are asking\nabout it. They want to find it too.[PAGE]\nCome with me.[PAGE]\nThere is a tall tower in this town.\nI want to show it to you.[VAR:BE09:0000]",
+      "62": "Thank you very much for battling\nwith me. Now I finally feel free...[PAGE]\nFree from the part of me mired in\nsorrow... the part that built the[SCROLL]\nultimate weapon...[PAGE]\nHo-Oh's flames are warm, nothing like the\nfire of my weapon.[PAGE]\nThey give life and take none.\nPerhaps that is why it chose you."
+    },
+    "727": {
+      "10": "...The bird that gave life back to\nthree Pokémon, and took nothing for it.[PAGE]\nIf only there had been such a bird,\nlong ago...[PAGE]\nAn old man's\nfoolish wish."
+    },
+    "728": {
+      "13": "...OK, that last part slipped out.[PAGE]\nWhatever! If you want in there, you'll\nhave to get through me first!"
+    },
+    "773": {
+      "10": "Welcome. My name is Zuki.[PAGE]\nLong ago, Ecruteak had two towers.\nHo-Oh rested atop the Bell Tower,[SCROLL]\nand Lugia atop the Brass Tower.[PAGE]\nWhen the Brass Tower burned, Lugia\nleft for the sea.[SCROLL]\nAnd Ho-Oh flew far from people.[PAGE]\nWe dance to honor them both...\nand, it is said, to call them back.",
+      "33": "...It is a beautiful dance.[PAGE]\nA flower Pokémon... I once knew one.\nShe loved to dance like that.[PAGE]\nI have been looking for her.\nA long time. A very long time.[PAGE]\nI heard she might have come here.\nA town with two towers.[SCROLL]\nA bird that gives back what was lost.[PAGE]\nShe is not here. I will leave\nEcruteak soon. I may see you on the road.[PAGE]\n...My name is AZ.",
+      "34": "...She is not here.\nI will keep looking.",
+      "49": "Grunt: Why, you...!",
+      "70": "Zuki: We five dance to honor Ho-Oh.\nNow that it has chosen you, we would[SCROLL]\nsee your bond for ourselves.[PAGE]\nWe shall battle you one after another,\nwith no rest between.[PAGE]\nI must test you.\nAre you ready?"
+    },
+    "782": {
+      "6": "Elder: Ho ho... I can see it in how\nyour Pokémon stand beside you.[PAGE]\nThe Sprout Tower's training is never\nfinished, young one. Nor is yours."
+    },
+    "793": {
+      "27": "Lyra: Wheee! We did it![PAGE]\nThey said your Pokémon has a power\nlike a white dragon...?[PAGE]\nTeam Rocket... I thought they were\ngone for good two years ago.[PAGE]\nI'm going right back to tell\nGrandpa about this![PAGE]\nThe Day Care's just past the\nforest, on Route 34.[PAGE]\nCome visit us sometime!\nGrandma and Grandpa would love[SCROLL]\nto meet you![PAGE]\nCome on, Azumarill!",
+      "32": "Sada: Sorry to intrude. I'm Professor\nSada, from the Paldea region.[PAGE]\nI study ancient Pokémon. Pokémon\nfrom the distant past.",
+      "34": "Sada: Don't you see? With Celebi's\npower, the past is within reach![PAGE]\nAncient Pokémon, alive, just as\nthey were! I could discover them![PAGE]\nThis is it! The chance I've waited\nmy whole life for!",
+      "39": "Calem: Umm... you weren't supposed\nto do that.[PAGE]\nIt's OK. It must have retreated to\nrest up.[PAGE]\nIt'll return if we leave the forest\nand come back later.",
+      "43": "Calem: Xerneas needs to rest for\na while.[PAGE]\nLet's leave the forest for now. It'll\nbe here when we return."
+    },
+    "795": {
+      "0": "Serena: Oh! You made it![PAGE]\nThe Slowpoke are deeper in, and so\nis whatever Team Flare is up to.[PAGE]\nI'm going in ahead to help clear out\nsome of those Grunts.[PAGE]\nMeet me inside, OK?"
+    },
+    "796": {
+      "4": "Serena: There you are! Are you OK?[PAGE]\nThe Grunts all ran off after their\nAdmin. We did it![PAGE]\nThe Slowpoke are calming down, too.\nThank you, really![PAGE]\nI'm going to contact Calem. He came\nto Johto to do research with me.[PAGE]\nHe'll want to know Team Flare is\nback. Something feels very wrong...[PAGE]\nOh! One more thing...[PAGE]\nHave you ever met a very tall man?\nAn old man, dressed all in gray?[PAGE]\nDid he ever say anything about Ho-Oh,\nor... a Pokémon he lost?[PAGE]\n......[PAGE]\nOh, never mind! It's nothing.[PAGE]\n(Is he still searching, after all\nthis time...?)[PAGE]\nWell! I hope we meet again soon!\nBye for now!"
+    },
+    "818": {
+      "10": "Serena: [VAR:0100:0000]! You're back![PAGE]\nIs that the Card Key? You found\nthe Director? Nice work![PAGE]\nThose two Grunts finally gave up and\nran off upstairs.[PAGE]\nI'll head up first and keep the path\nclear for you. See you up there!"
+    },
+    "821": {
+      "48": "N: It was in pain.[PAGE]\nThat sound was still ringing inside\nits head, and it couldn't stop it."
+    },
+    "833": {
+      "11": "Calem: Hold it![PAGE]\nTwo on one? That's just\ncowardice.[PAGE]\nTypical Team Flare. I'm in."
+    },
+    "858": {
+      "8": "Professor Elm: Oh! That device holds\nthe Pokémon I give to new Trainers.[PAGE]\nYou came all the way from Unova,\nand Johto's Pokémon are new to you...[PAGE]\nSo please, take one with you as a\nwelcome to Johto![PAGE]\nAnd these three are a rare color,\ntoo. You don't see that every day!"
+    },
+    "866": {
+      "9": "Bryony: No matter. This floor was\nnever going to work.[PAGE]\nWe are moving the transmitter to the\ntop of the tower.[PAGE]\nFrom there, the waves will spread\nacross all of Johto.",
+      "16": "Calem: It's OK. Take the time you\nneed.[PAGE]\nBut be ready soon. Johto can't wait\nmuch longer."
+    },
+    "867": {
+      "10": "Lysandre: ...Impressive. But it makes\nno difference.[PAGE]\nI never needed to win this battle.\nI only needed time.[PAGE]\nThe transmitter is ready.\nListen.",
+      "17": "Serena: It doesn't matter! We beat\nyou, and that's that.[PAGE]\nNow hand over the transmitter's\nremote, Lysandre!",
+      "22": "AZ: ...So it has begun.[PAGE]\nThe waves have already spread over\nall of Goldenrod.[PAGE]\nOnce they boost the signal, it will\nreach the whole region.[PAGE]\nThere is only one hope now...\nXerneas. Its life energy can undo this."
+    }
+  }
+}

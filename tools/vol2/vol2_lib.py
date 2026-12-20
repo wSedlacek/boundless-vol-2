@@ -998,6 +998,7 @@ _LAW8Z_STATUS_CLONE_GROUPS = (
     frozenset({'lockon', 'mindreader'}),
     frozenset({'laserfocus', 'focusenergy'}),
     frozenset({'morningsun', 'moonlight', 'synthesis'}),
+    frozenset({'recover', 'slackoff', 'softboiled', 'milkdrink', 'healorder'}),
     frozenset({'harden', 'withdraw', 'defensecurl'}),
 )
 # Strict status upgrades: (weaker_key, stronger_keys) where the stronger move strictly

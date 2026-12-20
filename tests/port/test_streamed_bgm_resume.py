@@ -62,6 +62,9 @@ static u32 sSeqNo = 0;
 static int sPlayingCount = 0;
 static u32 sMockPosMs = 0;
 static int sMockVol = 127;
+static u16 sMockJbTrack = 0;
+static s32 sMockJbDepth = -1;
+static BOOL sMockJbMeAbove = FALSE;
 
 static int sStartCalls = 0;
 static int sLastStartStrm = -1;
@@ -74,6 +77,14 @@ static u32 GFL_SoundGetLastResourceID(void) { return sSeqNo; }
 static int NNS_SndPlayerCountPlayingSeqBySeqNo(int seqNo) { return seqNo != 0 ? sPlayingCount : 0; }
 static NNSSndHandle GFL_SoundBGMGetHandle(void) { return (void *)1; }
 static int NNS_SndPlayerGetCurrentVolume(NNSSndHandle h) { (void)h; return sMockVol; }
+static u16 bb2_jukebox_get_track(void) { return sMockJbTrack; }
+static s32 GFL_SoundBGMStack_FindSeq(u32 seq) { return (sMockJbTrack != 0 && seq == sMockJbTrack) ? sMockJbDepth : -1; }
+static BOOL GFL_SoundBGMStack_HasMeAbove(s32 depth) { (void)depth; return sMockJbMeAbove; }
+static NNSSndHandle *GFL_SoundBGMStack_GetEntryHandle(s32 depth) {
+    static NNSSndHandle sMockHandle = (void *)1;
+    (void)depth;
+    return &sMockHandle;
+}
 
 static s16 bb2_bgm_seq_to_stream(u32 seqNo) {
     if (seqNo == 2964u) return 12;
@@ -175,7 +186,19 @@ int main(void) {
     bb2_updateStreamedBgm();
     assert(sStartCalls == 8 && sLastStartStrm == 12 && sLastStartOffsetMs == 0u);
 
-    printf("streamed_bgm_resume: all 7 scenarios passed\n");
+    /* 8. Jukebox streamed track at depth 0 persists while battle slot pushed at depth 1, pauses on ME, resumes on pop. */
+    sMockJbTrack = 2964u; sMockJbDepth = 0; sMockJbMeAbove = FALSE;
+    sDepth = 1; sSeqNo = 0xFFFFu; sPlayingCount = 0; sMockPosMs = 18500u;
+    bb2_updateStreamedBgm();
+    assert(sStartCalls == 8); /* stays continuously playing! */
+    sMockJbMeAbove = TRUE; sDepth = 1; sSeqNo = 0x515u; sPlayingCount = 1;
+    bb2_updateStreamedBgm();
+    assert(sStopCalls > 0);
+    sMockJbMeAbove = FALSE; sDepth = 0; sSeqNo = 2964u;
+    bb2_updateStreamedBgm();
+    assert(sStartCalls == 9 && sLastStartStrm == 12 && sLastStartOffsetMs == 18500u);
+
+    printf("streamed_bgm_resume: all 8 scenarios passed\n");
     return 0;
 }
 """
@@ -194,7 +217,7 @@ class StreamedBgmResumeTests(unittest.TestCase):
                 check=True,
             )
             res = subprocess.run([str(bin_path)], check=True, text=True, capture_output=True)
-            self.assertIn("all 7 scenarios passed", res.stdout)
+            self.assertIn("all 8 scenarios passed", res.stdout)
 
 
 if __name__ == "__main__":

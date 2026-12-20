@@ -49,7 +49,7 @@ PAYLOAD_ADDR = 0x02236880
 ARENALO_ARM9_ADDR = 0x0207B3F0
 NDS_HEAP1_SIZE_ADDR = 0x0208EE70
 NDS_HEAP1_COL_SIZE = 0x0019FD00        # Collection r30 Heap 1 size
-NDS_HEAP1_NEW_SIZE = 0x00195100        # Layer 1 Base (ArenaLo 0x02242F00 + 0x6000 + Heap1 = 0x023DE000)
+NDS_HEAP1_NEW_SIZE = 0x00194A00        # Layer 1 Base (ArenaLo 0x02243600 + 0x6000 + Heap1 = 0x023DE000)
 
 OV170_OPCODE_TABLE_ADDR = 0x02181CB4
 
@@ -80,6 +80,10 @@ OW_AL4_HOOK_ORIG = 0x0220F62C
 DEF_MOVES_BASE       = 0x022419C0
 DEF_MOVES_TOTAL_SIZE = 0x000011F0      # 0x022419C0..0x02242BB0
 DEF_MOVES_BSS_SIZE   = 0x00000340      # DEF_AL13_TMTBL trailing BSS (0x02242BB0..0x02242EF0)
+
+# Always-resident In-Game Jukebox Engine (Autoload[9] right after AL[8], protected below ArenaLo)
+JUKEBOX_ADDR         = 0x02242F00
+JUKEBOX_MAX_SIZE     = 0x00000700      # 0x02242F00..0x02243600 (1.75 KB slot: Jukebox + JIT/GX hooks)
 DEF_MOVE_BLOBS = (
     # (name, def_seg_idx, src_off_in_seg, old_base, size, rel_off, code_start_rel, code_end_rel, exp_bls, exp_ptrs)
     ('DEF_AL4_TAIL',   12, 0x00000, 0x02235340, 0x007C, 0x0000, 0x0000, 0x007C,  0, 0),
@@ -118,7 +122,9 @@ class FeaturePatch:
     arm9_byte_patches: tuple[tuple[int, bytes, bytes, str], ...] = ()
     al4_entry_hooks: tuple[tuple[int, str, str], ...] = ()           # (addr, sym, exp_first4_hex)
     al4_bl_hooks: tuple[tuple[int, str, int], ...] = ()              # (addr, sym, exp_orig_target)
+    al4_blx_to_bl_hooks: tuple[tuple[int, str, bytes], ...] = ()     # (addr, sym, exp_orig_4bytes)
     al4_ptr_hooks: tuple[tuple[int, int, str], ...] = ()             # (addr, exp_orig_ptr, sym) [Thumb |1]
+    al4_byte_patches: tuple[tuple[int, bytes, bytes, str], ...] = ()
     al6_entry_hooks: tuple[tuple[int, str, str], ...] = ()           # (addr, sym, exp_first4_hex)
     al6_data_ptr_patches: tuple[tuple[int, int, str], ...] = ()      # (addr, exp_orig_ptr, sym) [raw addr]
     al6_byte_patches: tuple[tuple[int, bytes, bytes, str], ...] = ()
@@ -330,8 +336,17 @@ LAYER1_FEATURES: tuple[FeaturePatch, ...] = (
     ),
     FeaturePatch(
         id='stability_fixes',
-        name='Stability Fixes, Battle Summary Word-Wrap & Actor Capacity Fixes',
-        source='nds/payload/stability_fixes.c',
+        name='Stability Fixes, Overflow Learnsets, VBlank-Safe GX DMA & melonDS JIT Free Touch',
+        source='nds/payload/stability_fixes.c + nds/payload/trampolines.s',
+        arm9_bl_hooks=(
+            (0x0207613A, 'Hook_GX_BeginLoadTex',     0x02076CA0),
+            (0x0207629A, 'Hook_GX_EndLoadTex',       0x02076860),
+            (0x020762B6, 'Hook_GX_BeginLoadTexPltt', 0x02076CB0),
+            (0x02076356, 'Hook_GX_EndLoadTexPltt',   0x0207695C),
+        ),
+        arm9_blx_to_bl_hooks=(
+            (0x02076172, 'Hook_GX_LoadTex',          b'\x83\xb0\x0b\x1c'),
+        ),
         arm9_ptr_hooks=(
             (0x020074A8, 'Hook_SaveControl_InitNewGame', 0x0203AD95),
             (0x020074B0, 'Hook_SaveControl_Erase',       0x022043F9),
@@ -341,6 +356,9 @@ LAYER1_FEATURES: tuple[FeaturePatch, ...] = (
              'WalkingPokemon GetFieldPokemonActorLUTIndex: clamp unsigned 0xFFFF -> 0'),
             (0x02041DB0, b'\x04\xd0', b'\x10\xd0',
              'NetState_End: return early when _pNetState == NULL'),
+        ),
+        al4_ptr_hooks=(
+            (0x02211AF4, 0x0203A24D, 'Hook_GFL_HeapFree_JitTouch'),
         ),
         ov_bl_hooks=(
             (287, 0x021F6308, 'Hook_OV287_LoadWrapAbilityDesc', 0x0204898C),
@@ -501,11 +519,41 @@ LAYER1_FEATURES: tuple[FeaturePatch, ...] = (
             (140, 0x0219E764, 'Hook_OV140_Scroll',           0x0219CEEE),
             (140, 0x0219D0D6, 'Hook_OV140_SetBtnSpriteAnm',  0x0204C4B8),
             (140, 0x0219E06A, 'Hook_OV140_FreeWins',         0x0203A24C),
+            (140, 0x0219E514, 'Hook_OV140_FrameTick',        0x0219D1C0),
             (140, 0x0219E6E4, 'Hook_OV140_Step',             0x0219DE44),
         ),
         ov_entry_hooks=(
             (140, 0x0219CEC0, 'Hook_OV140_CommitVanilla', '10b50400'),
             (140, 0x0219E10C, 'Hook_OV140_SaveOptions',   'f0b5bb23'),
+        ),
+    ),
+    FeaturePatch(
+        id='jukebox_engine',
+        name='In-Game Jukebox BGM Override Engine (AL[9] @ 0x02242F00)',
+        source='nds/jukebox/jukebox_engine.c + nds/jukebox/jukebox_trampolines.s + shared/jukebox_catalog.h',
+        arm9_bl_hooks=(
+            (0x02005AD6, 'JB_Hook_BGMPopReload',   0x0206D2AC),
+            (0x02005E02, 'JB_Hook_BGMPlayCore',    0x02005D98),
+            (0x02005E7A, 'JB_Hook_BGMFadeIn',      0x0200602C),
+            (0x02005F00, 'JB_Hook_BGMPush',        0x02005A5C),
+            (0x0202EC90, 'JB_Hook_FieldSoundSend', 0x0202F090),
+        ),
+        arm9_blx_to_bl_hooks=(
+            (0x0203C0A8, 'JB_Hook_SaveStreamCooldown', bytes.fromhex('19490120')),
+        ),
+        arm9_ptr_hooks=(
+            (0x020300BC, 'JB_Hook_DecideZoneBGM', 0x02018969),
+        ),
+        al4_blx_to_bl_hooks=(
+            (0x022191EE, 'JB_Hook_AL4_StrmVolume', bytes.fromhex('2b68002b')),
+        ),
+        al4_ptr_hooks=(
+            (0x02219228, 0x02005C19, 'JB_Hook_AL4_FrameTick'),
+            (0x0221922C, 0x0200592D, 'JB_Hook_AL4_GetPlayingSeq'),
+            (0x0221924C, 0x0206DCE5, 'JB_Hook_AL4_StrmStart'),
+        ),
+        al4_byte_patches=(
+            (0x022191F2, bytes.fromhex('0fdb'), bytes.fromhex('70bd'), 'Jukebox OST stream volume tail pop {r4-r6,pc}'),
         ),
     ),
     FeaturePatch(
@@ -695,9 +743,18 @@ def validate_feature_registry(
             claim('AL4', addr, 4, f'{feat.id}:{sym}')
             check_sym(sym, feat.id)
             n_sites += 1
+        for addr, sym, exp_b in feat.al4_blx_to_bl_hooks:
+            assert len(exp_b) == 4
+            claim('AL4', addr, 4, f'{feat.id}:{sym}')
+            check_sym(sym, feat.id)
+            n_sites += 1
         for addr, _, sym in feat.al4_ptr_hooks:
             claim('AL4', addr, 4, f'{feat.id}:{sym}')
             check_sym(sym, feat.id)
+            n_sites += 1
+        for addr, exp_b, new_b, desc in feat.al4_byte_patches:
+            assert len(exp_b) == len(new_b), f'{feat.id} AL4 patch len mismatch: {desc}'
+            claim('AL4', addr, len(new_b), f'{feat.id}:{desc}')
             n_sites += 1
 
         for addr, sym, _ in feat.al6_entry_hooks:
@@ -754,7 +811,9 @@ def collect_hooks(features: tuple[FeaturePatch, ...] = LAYER1_FEATURES) -> dict[
         'arm9_bytes': [],
         'al4_entry': [],
         'al4_bl': [],
+        'al4_blx_to_bl': [],
         'al4_ptr': [],
+        'al4_bytes': [],
         'al6_entry': [],
         'al6_data_ptr': [],
         'al6_bytes': [],
@@ -773,7 +832,9 @@ def collect_hooks(features: tuple[FeaturePatch, ...] = LAYER1_FEATURES) -> dict[
         out['arm9_bytes'].extend(feat.arm9_byte_patches)
         out['al4_entry'].extend(feat.al4_entry_hooks)
         out['al4_bl'].extend(feat.al4_bl_hooks)
+        out['al4_blx_to_bl'].extend(feat.al4_blx_to_bl_hooks)
         out['al4_ptr'].extend(feat.al4_ptr_hooks)
+        out['al4_bytes'].extend(feat.al4_byte_patches)
         out['al6_entry'].extend(feat.al6_entry_hooks)
         out['al6_data_ptr'].extend(feat.al6_data_ptr_patches)
         out['al6_bytes'].extend(feat.al6_byte_patches)
