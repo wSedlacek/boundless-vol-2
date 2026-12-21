@@ -400,21 +400,18 @@ export function createTrainerDexController(ctx: ProfileRuntimeCtx): TrainerDexCo
       return;
     }
     const facilities = getFacilitiesSync();
-    if (!facilities) {
-      if (!towerLoading) {
-        towerLoading = true;
-        void ensureFacilitiesLoaded()
-          .then(() => window.pfRenderTrainerDex?.())
-          .catch(() => {
-            root.textContent = '⚠ Black Tower / White Treehollow';
-          })
-          .finally(() => {
-            towerLoading = false;
-          });
-      }
-      return;
+    if (!facilities && !towerLoading) {
+      towerLoading = true;
+      void ensureFacilitiesLoaded()
+        .then(() => window.pfRenderTrainerDex?.())
+        .catch(() => {
+          root.textContent = '⚠ Black Tower / White Treehollow';
+        })
+        .finally(() => {
+          towerLoading = false;
+        });
     }
-    const trainers = facilities.venues.find((v) => v.id === 'tower')?.trainers ?? [];
+    const trainers = facilities?.venues.find((v) => v.id === 'tower')?.trainers ?? [];
     const floors = [1, 1, 1, 1, 1, 2, 3, 2, 3, 4];
     const progress = PF.tower;
     const run = progress?.run;
@@ -441,7 +438,7 @@ export function createTrainerDexController(ctx: ProfileRuntimeCtx): TrainerDexCo
               return '';
             }
             const team = tr.mons.map((m) => ({ i: m.i, label: (DEX_BY_I[m.i]?.n ?? '#' + m.i) + ' Lv ' + m.lv }));
-            const pool = (facilities.towerPool ?? []).flatMap(([tid, white, mask, trainer, ids]) => {
+            const pool = (facilities?.towerPool ?? []).flatMap(([tid, white, mask, trainer, ids]) => {
               if (white !== Number(start === 183) || !(mask & (1 << index))) {
                 return [];
               }
@@ -484,9 +481,12 @@ export function createTrainerDexController(ctx: ProfileRuntimeCtx): TrainerDexCo
         start += size;
       }
     }
-    root.innerHTML = body
-      ? `<details class="py-2" ${expanded || q ? 'open' : ''}><summary class="font-semibold cursor-pointer">Black Tower · ${progress?.black ?? '?'}/10 / White Treehollow · ${progress?.white ?? '?'}/10 ${active}</summary>${body}</details>`
-      : '';
+    // Progress is already in the save. Render the disclosure before its trainer data arrives.
+    const pending = !facilities && (!hide || venues.some(({ count }) => (count ?? 0) < floors.length));
+    root.innerHTML =
+      body || pending
+        ? `<details class="py-2" ${expanded || q ? 'open' : ''}><summary class="font-semibold cursor-pointer">Black Tower · ${progress?.black ?? '?'}/10 / White Treehollow · ${progress?.white ?? '?'}/10 ${active}</summary>${body}</details>`
+        : '';
   }
 
   window.pfRenderTrainerDex = function pfRenderTrainerDex(): void {
