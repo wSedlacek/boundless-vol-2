@@ -4,9 +4,11 @@ Actions are pinned to release commits. Dependabot groups GitHub Actions updates 
 
 ## Pull requests to main
 
-Four checks protect main directly. **NDS and guide checks** and **3DS quality**
-run alongside the production build. **Guide and patcher tests** and **Guide builds
-and browser audits** each require that build and download the same Pages artifact.
+Four required checks can start together. **NDS and guide checks** runs static
+checks and localization unit tests. **3DS quality** runs the native host checks.
+**Guide and patcher tests** and **Guide builds and browser audits** each build
+the guide locally. The latter also builds the decoder, generates the translation
+inventory for the icon audit and uploads its verified build for Pages when needed.
 They split navigation by viewport (320/869 and 390/1440). Locally, run
 `cd web && bun run audit:navigation` after building to exercise all widths, or
 set `NAVIGATION_SHARD=1` or `2` to reproduce a single runner.
