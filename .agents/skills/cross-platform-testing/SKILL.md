@@ -1,8 +1,8 @@
 ---
 name: cross-platform-testing
 description: >-
-  Run unified headless tests across BOTH Nintendo DS (bw2-boundless via
-  libretro melonDS DS) and New Nintendo 3DS (bw2-3ds via hidden Azahar) using
+  Run unified headless tests across BOTH Nintendo DS (boundless-vol-2 via
+  libretro melonDS DS) and New Nintendo 3DS (the native port via hidden Azahar) using
   the shared 1 MiB Boundless save collection, ROM-SHA-cached NDS boot states,
   and side-by-side parity contact sheets. Use whenever verifying features, UI,
   battle mechanics, options, saves, or regressions across NDS and 3DS builds.

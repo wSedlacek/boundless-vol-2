@@ -336,7 +336,7 @@ native engine, embedded patched RomFS pack, unique title ID, icon/3D banner, and
 
 ---
 
-## 5. Repository Layout & Build (3DS Port Subtree in `bw2-boundless`)
+## 5. Repository Layout & Build (3DS Port Subtree in `boundless-vol-2`)
 
 ```
 upstream.lock            Pinned upstream commits and devkitPro toolchain versions

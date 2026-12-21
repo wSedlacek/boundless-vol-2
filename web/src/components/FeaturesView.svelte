@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { REPOSITORY_URL } from '$lib/repository';
   import WaterStoneExample from './WaterStoneExample.svelte';
   import * as Card from '$lib/components/ui/card';
   import ClayBattle from './ClayBattle.svelte';
@@ -698,7 +699,7 @@
               Vol. II Methodology
             </Link>
             page, browse the
-            <Link href="https://github.com/wSedlacek/bw2-boundless/tree/main/docs/vol2" external>docs/vol2</Link>
+            <Link href={`${REPOSITORY_URL}/tree/main/docs/vol2`} external>docs/vol2</Link>
             player hub, or view every upstream author and open-source dependency on the
             <Link
               href="/credits"

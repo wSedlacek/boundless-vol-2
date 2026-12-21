@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""BW2 Map-Data Pathfinder & Button-Sequence Generator for bw2-boundless.
+"""BW2 Map-Data Pathfinder & Button-Sequence Generator for boundless-vol-2.
 
 Parses real Nintendo DS map matrices (`a/0/0/9`), map chunk collision/behavior
 grids (`a/0/0/8`), zone metadata (`a/0/1/2`), and static overworld events

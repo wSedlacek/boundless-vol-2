@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Unified workspace, ROM, cache, and worktree discovery helpers for bw2-boundless.
+"""Unified workspace, ROM, cache, and worktree discovery helpers for boundless-vol-2.
 
 Handles linked git worktrees sharing read-only caches (`build/upstream`,
 `build/cia-tools`, `build/save-collection`, `build/fmv-cache`,

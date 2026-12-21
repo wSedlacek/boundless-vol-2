@@ -34,7 +34,7 @@ extern "C" {
 #define BB2_COL_OPT_DEFAULT          (BB2_COL_OPT_BATTLE_INFO | BB2_COL_OPT_HARDLOCKED_MASK | BB2_COL_OPT_3D_BACKDROPS_OFF) /* 0x1F00 (3D OFF) */
 #endif
 
-/* Config word 0 custom option bits (100% bit-exact parity with bw2-boundless src/bw2_addrs.h):
+/* Config word 0 custom option bits (100% bit-exact parity with nds/include/bw2_addrs.h):
  *   bit 11: UI THEME      (0 = Black 2 [default], 1 = White 2)
  *   bit 13: QUICK SAVE    (DS option bit; 3DS always uses quick save and leaves bit 13 untouched)
  *   bit 14: BAG AUTO-SORT (0 = ON [default], 1 = OFF)

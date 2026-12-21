@@ -4,7 +4,7 @@ description: >-
   Author, edit, rebase, and verify clean zero-overlap feature patches across
   patches/port/, patches/pokebw2/, and compat/boundless-b2/patches/, or add new
   3DS options to settings.bin and the in-game Options menu. Use when changing
-  game or port C code in bw2-3ds.
+  game or port C code in the native 3DS port.
 ---
 
 # Patch Authoring & Adding 3DS Options

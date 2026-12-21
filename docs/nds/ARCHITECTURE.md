@@ -1,6 +1,6 @@
 # Architecture & Memory Map
 
-This document details how all seven feature suites coexist inside **Boundless Black 2 `v1.1.0`** with zero byte conflicts across ARM9, overlays, NitroFS, and NDS RAM, and how the NDS build pipeline hands verified ROMs off to the native New 3DS port inside the unified `bw2-boundless` monorepo.
+This document details how all seven feature suites coexist inside **Boundless Black 2 `v1.1.0`** with zero byte conflicts across ARM9, overlays, NitroFS, and NDS RAM, and how the NDS build pipeline hands verified ROMs off to the native New 3DS port inside the unified `boundless-vol-2` monorepo.
 
 ---
 

@@ -8,7 +8,7 @@ description: >-
   companion app.
 ---
 
-# Vol. II Authoring & Strategy Guide PWA (`bw2-boundless`)
+# Vol. II Authoring & Strategy Guide PWA (`boundless-vol-2`)
 
 ## 1. Vol. II Validation & Build
 

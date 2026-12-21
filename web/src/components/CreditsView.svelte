@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { REPOSITORY, REPOSITORY_URL } from '$lib/repository';
   import CreditsHeader from './CreditsHeader.svelte';
   import { scrollBehavior } from '$lib/guide-motion';
   import { Button } from '$lib/components/ui/button';
@@ -449,7 +450,7 @@
             Vol. II strives to credit every upstream creator, patch author, reverse engineer, and open-source dependency
             accurately. If your work is referenced or depended on and needs an updated credit or link, please open an
             issue or pull request on
-            <Link href="https://github.com/wSedlacek/bw2-boundless" external>wSedlacek/bw2-boundless</Link>.
+            <Link href={REPOSITORY_URL} external>{REPOSITORY}</Link>.
           </p>
         </aside>
       </div>

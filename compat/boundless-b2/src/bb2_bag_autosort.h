@@ -7,7 +7,7 @@
 extern "C" {
 #endif
 
-/* Bag Auto-Sort (100% save-compatible with bw2-boundless src/bag_autosort.c):
+/* Bag Auto-Sort (100% save-compatible with nds/payload/bag_autosort.c):
  *   - Master toggle persisted in Config[0] bit 14 (0 = ON default, 1 = OFF).
  *   - Per-pocket preferred sort order persisted in EventWork 0x50BF (3 bits x 5 pockets).
  *   - Name sort reads live item/TM move names from a/0/0/2[64]/[403], supporting all 1,179+ items. */

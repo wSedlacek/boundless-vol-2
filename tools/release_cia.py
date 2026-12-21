@@ -461,7 +461,7 @@ def generate_recipe(
         "presentation": {
             "title_short": "Boundless Black 2",
             "title_long": "Pokemon Boundless Black 2 Vol. I Vol. II",
-            "publisher": "bw2-3ds",
+            "publisher": "boundless-vol-2",
             "banner_mode": "3d",
             "kyurem": "black",
         },

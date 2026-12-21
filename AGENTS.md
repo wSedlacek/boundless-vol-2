@@ -1,6 +1,6 @@
 # Boundless Black 2
 
-`bw2-boundless` is a unified monorepo for **Pokémon Boundless Black 2 Vol. I + Vol. II**, its **native New Nintendo 3DS C port**, and its **offline-first Interactive Strategy Guide & Client-Side Patcher PWA** (`boundless.pokebw.dev`).
+`boundless-vol-2` is a unified monorepo for **Pokémon Boundless Black 2 Vol. I + Vol. II**, its **native New Nintendo 3DS C port**, and its **offline-first Interactive Strategy Guide & Client-Side Patcher PWA** (`boundless.pokebw.dev`).
 
 One repository owns the NDS ARM5TE engine payloads and Vol. II data specs (`nds/`, `data/vol2/`), the shared C policy headers (`shared/`), the native New 3DS port and Boundless compatibility package (`3ds_port/`, `patches/`, `compat/boundless-b2/`), and the Svelte 5 Strategy Guide & browser VCDIFF patcher (`web/`).
 
@@ -22,7 +22,7 @@ The 1 MiB `bw2-boundless-1m` save layout is shared bit-for-bit across DS hardwar
 
 ### 4. Multi-surface: NDS, New 3DS, and Web
 
-`bw2-boundless` ships on **three surfaces**:
+`boundless-vol-2` ships on **three surfaces**:
 
 - **NDS** (`nds/`, `data/vol2/`): Vol. I ARM5TE payload + overlays and Vol. II data/NARCs, running in 4 MB DS mode.
 - **New 3DS** (`3ds_port/`, `patches/`, `compat/boundless-b2/`): Native ARM11 resident port built from pinned upstreams + zero-overlap patch stacks, reading Boundless NitroFS/NARCs and executing native C gameplay/AI/UI hooks.
@@ -36,7 +36,7 @@ Measure twice, cut once. Fight scope creep. Think of these instructions as stron
 
 ## Terminology
 
-- **you** = the agent reading this file. **we / us / maintainers** = the people building `bw2-boundless`. **player** = person playing Boundless Black 2 on DS, 3DS, or using the Strategy Guide.
+- **you** = the agent reading this file. **we / us / maintainers** = the people building `boundless-vol-2`. **player** = person playing Boundless Black 2 on DS, 3DS, or using the Strategy Guide.
 - Domain terms (Base BB2, Vol. I, Vol. II, `AL[4]`/`AL[6]`/`AL[7]`/`AL[8]`, compat package, resident ELF, `B2DEXEXT`, VCDIFF delta, etc.): [00_glossary.md](docs/internals/00_glossary.md).
 
 ## The four ways to hurt yourself

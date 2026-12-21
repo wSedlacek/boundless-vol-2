@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""BW2 Battle Action Sequencer & Shared-AI Fast-Forward Driver for bw2-boundless.
+"""BW2 Battle Action Sequencer & Shared-AI Fast-Forward Driver for boundless-vol-2.
 
 Provides:
   1. Exact BW2 battle bottom-screen touch & button sequence generators

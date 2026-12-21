@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Save Fixture Factory for bw2-3ds and bw2-boundless.
+"""Save Fixture Factory for the native 3DS port and NDS.
 
 Rapidly derives isolated, CRC- and SHA-256-verified BW2 test saves (both 512 KiB
 vanilla and 1 MiB Boundless Black 2) with exact gameplay conditions:
@@ -100,7 +100,7 @@ OPT_COLOR_MASK = 0x03C0          # bits 6..9 (4-bit accent color)
 OPT_COLOR_SHIFT = 6
 OPT_DEFAULT_OPTS = 0x1700 | (0xC << OPT_COLOR_SHIFT)
 
-# Config word 0 extra Boundless bits (matches bw2-boundless src/bw2_addrs.h)
+# Config word 0 extra Boundless bits (matches nds/include/bw2_addrs.h)
 CFG0_UI_THEME_W2_BIT = 1 << 11
 CFG0_QUICK_SAVE_ON_BIT = 1 << 13
 CFG0_BAG_AUTOSORT_OFF_BIT = 1 << 14

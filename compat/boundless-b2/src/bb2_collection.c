@@ -226,7 +226,7 @@ bool bb2_col_is_ow_encounters_enabled(void)
 bool bb2_col_is_battle_style_locked(void)
 {
     /* Set battle style is strictly governed by Difficulty Mode (Easy = player choice,
-     * Normal & Challenge = forced Set), matching bw2-boundless Layer 1 doctrine. */
+     * Normal & Challenge = forced Set), matching boundless-vol-2 Layer 1 doctrine. */
     return bb2_battle_get_difficulty_mode() != 0u;
 }
 

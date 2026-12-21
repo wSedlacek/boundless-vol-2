@@ -408,7 +408,7 @@ bool bb2_is_infinite_repel_active(void)
 /* Fake RTC (EventWork 0x5015):
  *   0 (default): 1 real hour (3600 s) = full 24h in-game day cycle (150 real s = 1 in-game hour).
  *   1:           Real 24h hardware clock.
- * Matches bw2-boundless PR #29 (src/overworld_qol.c) bit-for-bit. */
+ * Matches boundless-vol-2 PR #29 (nds/payload/overworld_qol.c) bit-for-bit. */
 void bb2_apply_fake_rtc_time(uint32_t *hour, uint32_t *minute, uint32_t *second)
 {
     if (hour == NULL || minute == NULL || second == NULL) {

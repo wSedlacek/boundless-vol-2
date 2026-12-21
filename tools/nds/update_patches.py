@@ -28,7 +28,7 @@ from tools.workspace import search_roots
 
 MANIFEST_PATH = 'patches/nds/manifest.json'
 HTTP_HEADERS = {
-    'User-Agent': 'bw2-boundless/update_patches',
+    'User-Agent': 'boundless-vol-2/update_patches',
     'Accept': 'application/vnd.github+json',
 }
 

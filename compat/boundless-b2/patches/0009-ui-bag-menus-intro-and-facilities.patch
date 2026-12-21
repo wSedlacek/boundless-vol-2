@@ -2600,7 +2600,7 @@ index a5dc2ab..4386a6d 100644
 +    { INTRO_COMMAND_YES_NUMBER, { GameStart_Text_Yes, GameStart_Text_No, TRUE } },
 +    { INTRO_COMMAND_NUZLOCKE_BIT, { 3 } },
 +    { INTRO_COMMAND_NOP },
-+    /* Set battle style question skipped (governed by Difficulty Mode, bw2-boundless #10) */
++    /* Set battle style question skipped (governed by Difficulty Mode, boundless-vol-2 #10) */
 +    { INTRO_COMMAND_MESSAGE, { 48, TRUE } },
 +    { INTRO_COMMAND_GOTO, { INTRO_SCRIPT_ASK_NAME } },
 +    { INTRO_COMMAND_END },

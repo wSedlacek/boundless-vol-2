@@ -174,7 +174,7 @@ static const Bb2MegaEntry *bb2_mega_find_entry(BattleMon *mon, bool autoOnly) {
 }
 
 /* ============================================================================
- * 2. Battle Move-Select Mega Evolve Button (bw2-boundless PR #37 parity)
+ * 2. Battle Move-Select Mega Evolve Button (boundless-vol-2 PR #37 parity)
  *    - Standard battles: 80x48 (10x6 tile) Gen 5 hexagonal twin of Back button
  *      at bottom-left (Sub BG2 tile x=0, y=18 -> px 0..79, 144..191; pal 14)
  *    - Rotation battles: 32x32 (4x4 tile) Gen 5 octagonal Mega Medallion at

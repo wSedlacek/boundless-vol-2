@@ -1,6 +1,6 @@
 # Glossary
 
-Shared vocabulary across `bw2-boundless`. Cross-surface rules belong in [NDS ↔ 3DS parity](./01_nds-3ds-parity.md) and the subsystem docs.
+Shared vocabulary across `boundless-vol-2`. Cross-surface rules belong in [NDS ↔ 3DS parity](./01_nds-3ds-parity.md) and the subsystem docs.
 
 ## ROM layers & binaries
 

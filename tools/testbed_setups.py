@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Pre-recorded Setup Scripts / Recipes Runner for the bw2-boundless Live Testbed.
+"""Pre-recorded Setup Scripts / Recipes Runner for the boundless-vol-2 Live Testbed.
 
 Executes reusable, versioned setup recipes from `tests/replays/setups.json` over
 the live LiveSync v3 WebSocket protocol (`TestbedClient`), working identically on:

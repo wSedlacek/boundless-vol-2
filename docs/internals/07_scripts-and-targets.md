@@ -15,7 +15,7 @@ Default targets always build the clean public configuration (native 2D backgroun
 
 ## Python tool conventions (`tools/`)
 
-- **Worktree-aware discovery:** Always resolve shared local assets (`roms/`, `build/upstream/`, `build/cia-tools/`, `build/save-collection/`, `patches/local/`) via `tools/workspace.py` — never hardcode absolute paths or legacy sibling-repo (`bw2-3ds`) layouts.
+- **Worktree-aware discovery:** Always resolve shared local assets (`roms/`, `build/upstream/`, `build/cia-tools/`, `build/save-collection/`, `patches/local/`) via `tools/workspace.py` — never hardcode absolute paths or legacy sibling-repo layouts.
 - **Shared primitives over copies:** Testbed logic lives in `tools/testbed.py` (with NDS execution in `tools/nds/nds_harness.py` and 3DS execution in `tools/port/replay_harness.py`). Save inspection/conditioning lives in `tools/port/save_image.py`, `tools/port/save_factory.py`, and `tools/port/settings_registry.py`.
 - **Fail closed:** Verify ROM/patch/ELF/banner SHA-256s, NARC counts, and save sizes before writing outputs. Write files atomically (temp file + `replace`) for manifests, catalogs, and staged artifacts.
 - **Linting:** CI runs `ruff check --select E9,F63,F7,F82` across `tools/` and `tests/` — keep imports and symbols clean.

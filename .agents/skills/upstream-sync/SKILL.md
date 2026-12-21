@@ -1,7 +1,7 @@
 ---
 name: upstream-sync
 description: >-
-  Check for and pull upstream updates across BOTH tracks of the bw2-boundless
+  Check for and pull upstream updates across BOTH tracks of the boundless-vol-2
   monorepo: (1) Native 3DS port repositories pinned in upstream.lock (ezequiel,
   pokebw2, platinum), re-importing upstream files and rebasing patches/port/ and
   patches/pokebw2/; and (2) NDS ROM-hack patch upstreams tracked in

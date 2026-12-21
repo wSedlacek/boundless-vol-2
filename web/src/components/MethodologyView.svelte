@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { REPOSITORY_URL } from '$lib/repository';
   import { Effect } from 'effect';
   import { parallel } from '$lib/tasks';
   import { loadCore, loadDexIndex } from '$lib/data';
@@ -78,7 +79,7 @@
     { title: 'Battle planning', links: sources.slice(12, 18) },
     { title: 'Verification', links: sources.slice(18) },
   ];
-  const repo = 'https://github.com/wSedlacek/bw2-boundless/blob/main/';
+  const repo = `${REPOSITORY_URL}/blob/main/`;
 </script>
 
 {#snippet notes(title: string, entries: [string, string, string][], intro?: string)}

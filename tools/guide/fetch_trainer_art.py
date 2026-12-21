@@ -38,7 +38,7 @@ WEBP_QUALITY = 90
 MIN_SOURCE_LONG_EDGE = 300
 MIN_SOURCE_SHORT_EDGE = 100
 
-USER_AGENT = "bw2-boundless-trainer-art-fetcher/2.0 (+https://github.com/boundless-black2-vol1)"
+USER_AGENT = "boundless-vol-2-trainer-art-fetcher/2.0 (+https://github.com/wSedlacek/boundless-vol-2)"
 
 
 @dataclass(frozen=True)

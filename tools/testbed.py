@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Unified NDS + 3DS headless testbed core and CLI for bw2-boundless.
+"""Unified NDS + 3DS headless testbed core and CLI for boundless-vol-2.
 
 Provides one shared scenario catalog (`tests/replays/scenarios.json`), one shared
 step DSL (`boot`, `wait`, `tap`, `hold`, `touch`, `shot`, `shot_range`, `repeat`),

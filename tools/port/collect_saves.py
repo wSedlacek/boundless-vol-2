@@ -45,7 +45,7 @@ import save_editor  # noqa: E402
 import save_factory  # noqa: E402
 from tools.workspace import resolve_shared_dir  # noqa: E402
 
-USER_AGENT = "bw2-boundless-save-collector/1.0"
+USER_AGENT = "boundless-vol-2-save-collector/1.0"
 
 # Curated direct-download public BW2 saves (no auth walls or CAPTCHAs)
 PUBLIC_SAVE_SOURCES: dict[str, dict[str, Any]] = {

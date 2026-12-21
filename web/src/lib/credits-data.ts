@@ -1,3 +1,5 @@
+import { PORT_URL, REPOSITORY, REPOSITORY_URL } from './repository';
+
 /**
  * Single source of truth for Credits, upstream patches, 3DS dependencies, and legal notices.
  * Rendered by CreditsView.svelte and verified by web/tests/credits.test.ts.
@@ -51,9 +53,14 @@ export const FAN_PROJECT_NOTICE = {
   maintainer: 'William Sedlacek (wSedlacek)',
   repos: [
     {
-      label: 'wSedlacek/bw2-boundless',
-      url: 'https://github.com/wSedlacek/bw2-boundless',
+      label: REPOSITORY,
+      url: REPOSITORY_URL,
       note: 'Vol. I, Vol. II, Native New 3DS Port & Strategy Guide PWA',
+    },
+    {
+      label: '3ds_port',
+      url: PORT_URL,
+      note: 'Native New 3DS Port',
     },
   ],
 } as const;
@@ -504,8 +511,7 @@ export const CREDIT_GROUPS: ReadonlyArray<CreditGroup> = [
           'The Heartfelt Gold guide documents when players can find Starly and Staraptite, when Staravia evolves and when the level cap rises. That example helped us check when a Vol. II player can actually use a discovery. We now compare encounter locations, evolution requirements, moves and items before each major fight.',
         url: 'https://github.com/Trinsic64/Heartfelt-Gold/blob/main/Docs/Guides/README.md',
         urlLabel: 'Heartfelt Gold guides',
-        secondaryUrl:
-          'https://github.com/wSedlacek/bw2-boundless/blob/main/research/notes/other_hacks/PREP_WINDOW_LEARNINGS.md',
+        secondaryUrl: `${REPOSITORY_URL}/blob/main/research/notes/other_hacks/PREP_WINDOW_LEARNINGS.md`,
         secondaryUrlLabel: 'Preparation research',
         tags: ['Evolution timing', 'Mega Stones', 'Level caps'],
       },
@@ -519,8 +525,7 @@ export const CREDIT_GROUPS: ReadonlyArray<CreditGroup> = [
           'Skeli’s battles prompted us to ask whether a familiar counter still works under a special field effect. We compared team variants using the community trainer and location workbooks collected by jimineybillybob1 in the Pokémon Unbound Field Guide, alongside the Dynamic Pokémon Expansion and Complete FireRed Upgrade data.',
         url: 'https://github.com/jimineybillybob1/pokemon-unbound-field-guide',
         urlLabel: 'Unbound Field Guide',
-        secondaryUrl:
-          'https://github.com/wSedlacek/bw2-boundless/blob/main/research/notes/other_hacks/UNBOUND_HEARTFELT_STATS.md',
+        secondaryUrl: `${REPOSITORY_URL}/blob/main/research/notes/other_hacks/UNBOUND_HEARTFELT_STATS.md`,
         secondaryUrlLabel: 'Comparison and limitations',
         tags: ['Field effects', 'Trainer teams', 'Difficulty'],
       },
@@ -670,9 +675,9 @@ export const CREDIT_GROUPS: ReadonlyArray<CreditGroup> = [
         role: 'Navigation, maps and trainer tools',
         details:
           'sv-router gives guide pages shareable addresses. TanStack Table and Virtual help display large reference lists. Bits UI supplies accessible controls, Tailwind CSS styles the guide, and Iconify supplies the Lucide icons. Effect and TanStack Query help manage asynchronous work and data loading.',
-        url: 'https://github.com/wSedlacek/bw2-boundless/blob/main/web/package.json',
+        url: `${REPOSITORY_URL}/blob/main/web/package.json`,
         urlLabel: 'Guide dependencies',
-        secondaryUrl: 'https://github.com/wSedlacek/bw2-boundless/pull/90',
+        secondaryUrl: `${REPOSITORY_URL}/pull/90`,
         secondaryUrlLabel: 'Guide and patcher update',
         tags: ['Svelte', 'TanStack', 'Bits UI', 'Lucide', 'Tailwind CSS'],
       },
@@ -683,9 +688,9 @@ export const CREDIT_GROUPS: ReadonlyArray<CreditGroup> = [
         role: 'Builds, benchmarks and browser checks',
         details:
           'Vite+ runs the guide build and code checks. Vitest benchmarks search, rendering, save processing and patching. Playwright drives browser checks for navigation, contrast and layout at different screen sizes.',
-        url: 'https://github.com/wSedlacek/bw2-boundless/blob/main/web/BENCHMARKS.md',
+        url: `${REPOSITORY_URL}/blob/main/web/BENCHMARKS.md`,
         urlLabel: 'Guide benchmarks',
-        secondaryUrl: 'https://github.com/wSedlacek/bw2-boundless/blob/main/web/scripts/contrast-audit.ts',
+        secondaryUrl: `${REPOSITORY_URL}/blob/main/web/scripts/contrast-audit.ts`,
         secondaryUrlLabel: 'Contrast checks',
         tags: ['Vite+', 'Vitest', 'Playwright'],
       },
@@ -744,9 +749,9 @@ export const CREDIT_GROUPS: ReadonlyArray<CreditGroup> = [
         role: 'Vol. II balance, trainer AI and guide development',
         details:
           'Assisted with encounter and reward tuning, checks for accessible counters, and trainer decisions about setup, switching and partner safety. Guide work included interior maps, LiveSync battle controls, the patcher, localization checks and the Vol. II Methodology charts.',
-        url: 'https://github.com/wSedlacek/bw2-boundless/pull/88',
+        url: `${REPOSITORY_URL}/pull/88`,
         urlLabel: 'Balance and preparation',
-        secondaryUrl: 'https://github.com/wSedlacek/bw2-boundless/pull/89',
+        secondaryUrl: `${REPOSITORY_URL}/pull/89`,
         secondaryUrlLabel: 'Trainer battle decisions',
         tags: ['Codex', 'Battle AI', 'Vol. II Methodology'],
       },
@@ -759,7 +764,7 @@ export const CREDIT_GROUPS: ReadonlyArray<CreditGroup> = [
           'The guide uses PokéAPI terminology, existing translations and recurring text templates. Local Qwen3 models and GPT-6.3 Astra helped draft translations. Apple Foundation Models reviewed batches of guide text. Automated checks protect numbers and game terms. Some translations still await bilingual review.',
         url: 'https://github.com/PokeAPI/pokeapi/tree/master/data/v2/csv',
         urlLabel: 'PokéAPI terminology',
-        secondaryUrl: 'https://github.com/wSedlacek/bw2-boundless/blob/main/web/i18n/README.md',
+        secondaryUrl: `${REPOSITORY_URL}/blob/main/web/i18n/README.md`,
         secondaryUrlLabel: 'Translation and review process',
         tags: ['Qwen3', 'Apple Foundation Models', 'Localization'],
       },

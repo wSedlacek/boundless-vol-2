@@ -2,18 +2,18 @@
 name: strategy-guide-preview
 description: >-
   Start, view, and interactively inspect the Boundless Black 2 Vol. II Strategy
-  Guide & Companion PWA (bw2-boundless/web/) in a local Vite HMR dev server or
+  Guide & Companion PWA (boundless-vol-2/web/) in a local Vite HMR dev server or
   production preview server. Use whenever the user asks to preview, view, open,
   debug, or visually verify the Strategy Guide in a dev server or browser.
 ---
 
-# Strategy Guide Dev Server & Live Browser Preview (`bw2-boundless/web/`)
+# Strategy Guide Dev Server & Live Browser Preview (`boundless-vol-2/web/`)
 
-The Interactive Strategy Guide, National Pokédex, LiveSync Companion, and Client-Side 3DS CIA / NDS ROM Patcher PWA is a **Svelte 5 + Vite 6 + Bun** app located at `web/` inside the `bw2-boundless` repository (legacy folder name `boundless-black2-vol1`).
+The Interactive Strategy Guide, National Pokédex, LiveSync Companion, and Client-Side 3DS CIA / NDS ROM Patcher PWA is a **Svelte 5 + Vite 6 + Bun** app located at `web/` inside the `boundless-vol-2` repository (legacy folder name `boundless-black2-vol1`).
 
 ## 1. Locate `web/`
 
-`web/` lives directly at the root of the unified `bw2-boundless` monorepo (`BOUNDLESS_DIR="$(pwd)"`).
+`web/` lives directly at the root of the unified `boundless-vol-2` monorepo (`BOUNDLESS_DIR="$(pwd)"`).
 
 ## 2. Ensure Generated Guide Data & Dependencies Exist
 
@@ -34,7 +34,7 @@ if [ ! -d web/node_modules ]; then
 fi
 ```
 
-> **Note:** If you edited `data/vol2/*.json` or want freshly compiled ROM sprites/maps/data reflected in the guide, run `make guide` in `bw2-boundless` instead of `--unpack`.
+> **Note:** If you edited `data/vol2/*.json` or want freshly compiled ROM sprites/maps/data reflected in the guide, run `make guide` in `boundless-vol-2` instead of `--unpack`.
 
 ## 3. Start the Dev Server (HMR) or Production Preview
 
@@ -51,7 +51,7 @@ cd "$BOUNDLESS_DIR/web" && bun run dev -- --host 127.0.0.1 --port 5173
 ```
 
 - `web/vite.config.ts` has `strictPort: false`, so if `5173` is already occupied by another worktree, Vite auto-increments (`5174`, `5175`, …) — read the printed `Local: http://127.0.0.1:<port>/` URL from the daemon log before opening the browser.
-- `make web-dev` in `bw2-boundless` runs the unpack check, `bun install`, and `bun run dev` in one command.
+- `make web-dev` in `boundless-vol-2` runs the unpack check, `bun install`, and `bun run dev` in one command.
 
 ### Option B: Production PWA Preview (Service Worker, Offline, & Local Patcher Testing)
 

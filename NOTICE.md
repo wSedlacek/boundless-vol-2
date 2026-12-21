@@ -4,7 +4,7 @@ This repository is licensed under **GPL-3.0** ([`LICENSE`](LICENSE)).
 
 ## Native New 3DS Port (`3ds_port/`, `builder/`, `compat/`, `patches/{pokebw2,port}/`, `tools/port/`, `tools/upstream/`, `wideart/`, `relay/`)
 
-Imported into `bw2-boundless` as a clean snapshot from `pokebw-3ds` (`wSedlacek/bw2-3ds`) at commit `a09ef5a` (PR #32).
+Imported into `boundless-vol-2` as a clean snapshot from `pokebw-3ds` (`wSedlacek/bw2-3ds`) at commit `a09ef5a` (PR #32).
 
 The hardware, program, pack, builder, and build-support imports come from Ezequiel Luppino's GPL-3.0 Black 2 port at `1e285ca10a81d74bcd520bf4caa7ab6b0eb7c3c7` (`v0.7.0`), derived from GabeSud0's `pokeplatinum-3ds` (`ff08704cd8846757711245c0378b173c72373b41`). File-level provenance is recorded in `3ds_port/nitro/UPSTREAM.json` and `3ds_port/UPSTREAM_*.json`; embedded third-party notices remain authoritative for their files (including the dual-license notice in `third_party/stb_image.h` and the MIT license notice in `third_party/pl_mpeg.h` by Dominic Szablewski). Upstream projects and references:
 

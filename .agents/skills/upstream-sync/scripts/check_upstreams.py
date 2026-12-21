@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Unified upstream update checker for bw2-boundless (both 3DS port and NDS ROM-hack layers).
+"""Unified upstream update checker for boundless-vol-2 (both 3DS port and NDS ROM-hack layers).
 
 Checks:
   1. 3DS Native Port upstreams pinned in upstream.lock (ezequiel, pokebw2, platinum)
