@@ -765,9 +765,10 @@ def generate_all(out_dir: Path = OUT_DIR) -> None:
                    'Johto coast', *GYM_WINDOWS[8:], 'Indigo Plateau')
     access = load_json('checkpoints.json')['route_access']
     marked = [t for t in route_tr if t.get('challenge')]
-    mb_lines.extend(['Minibosses are the main route tests. Tough trainers use a focused tactic. '
-                     'The three opening minibosses also teach their tactics on Easy and Normal. '
-                     'Gym names group nearby battles. Johto lets you choose a branch. Optional describes the planned route. Sight lines and story flags may affect whether you can walk past a trainer.', '',
+    mb_lines.extend(['Minibosses are the toughest route battles in each stretch, while other tough trainers run a focused tactic. '
+                     'The three early minibosses use their signature tactics on Easy and Normal too. '
+                     'Gym names group nearby battles, and Johto lets you tackle branches in your preferred order. '
+                     'Listed battles are optional detours, though trainer sight lines and story flags can still pull you into a fight if you walk past carelessly.', '',
                      '| Stretch | Minibosses | Other tough trainers |', '|---|---|---|'])
     for window in progression:
         group = [t for t in marked if t['challenge']['window'] == window]
@@ -781,7 +782,7 @@ def generate_all(out_dir: Path = OUT_DIR) -> None:
         route = access[str(tr['id'])]
         mb_lines.extend([f"#### {plan['tier'].title()} · {tr['name']} · {tr['victory_location']} · {tr['battle_format']}", '',
                          f"**{plan['title']}.** {plan['plan']} {' '.join(plan['responses'])}", '',
-                         f"{route['access'].title()} by design · Prepare at {route['prepare']} · Victory prize · {tr['victory_item']}", '',
+                         f"{route['access'].title()} battle · Heal up at {route['prepare']} · Victory prize · {tr['victory_item']}", '',
                          '| Base Lv | Pokémon | Ability | Held item | Moves |', '|---:|---|---|---|---|'])
         for mon, edit in zip(tr['pokemon'], plan['sets'], strict=True):
             mb_lines.append(f"| {mon['level']} | {mon['species']} | {mon['ability']} | "

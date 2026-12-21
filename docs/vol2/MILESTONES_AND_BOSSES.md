@@ -131,7 +131,7 @@ Targets are suggested training levels. Easy has no cap. Normal and Challenge lim
 
 The levels below are base levels. Challenge adds the local level adjustment. Each prize is separate from the items the opposing team holds.
 
-Minibosses are the main route tests. Tough trainers use a focused tactic. The three opening minibosses also teach their tactics on Easy and Normal. Gym names group nearby battles. Johto lets you choose a branch. Optional describes the planned route. Sight lines and story flags may affect whether you can walk past a trainer.
+Minibosses are the toughest route battles in each stretch, while other tough trainers run a focused tactic. The three early minibosses use their signature tactics on Easy and Normal too. Gym names group nearby battles, and Johto lets you tackle branches in your preferred order. Listed battles are optional detours, though trainer sight lines and story flags can still pull you into a fight if you walk past carelessly.
 
 | Stretch | Minibosses | Other tough trainers |
 |---|---|---|
@@ -164,7 +164,7 @@ On Route 5 and Route 47, check HP and status before facing the second team. Vete
 
 **Seed and switch.** Cottonee can use Leech Seed and protect itself. Spritzee builds up Echoed Voice. Switch out to shed the seed. Grass types ignore Leech Seed. Pressure Spritzee early.
 
-Optional by design · Prepare at Floccesy Town · Victory prize · Oran Berry
+Optional battle · Heal up at Floccesy Town · Victory prize · Oran Berry
 
 | Base Lv | Pokémon | Ability | Held item | Moves |
 |---:|---|---|---|---|
@@ -175,7 +175,7 @@ Optional by design · Prepare at Floccesy Town · Victory prize · Oran Berry
 
 **Pivot into Reflect.** Noibat can bring Abra in with U-turn. Reflect buys time against physical attackers. Use a Dark attack on Abra before it sets both screens. Use a Ground type against Shock Wave and watch for Hidden Power.
 
-Optional by design · Prepare at Virbank City · Victory prize · Cheri Berry
+Optional battle · Heal up at Virbank City · Victory prize · Cheri Berry
 
 | Base Lv | Pokémon | Ability | Held item | Moves |
 |---:|---|---|---|---|
@@ -186,7 +186,7 @@ Optional by design · Prepare at Virbank City · Victory prize · Cheri Berry
 
 **Slow retaliation.** Magnemite can set Light Screen. Both attackers get Analytic when they move last. Use a physical Ground attack on Magnemite. Finish Elgyem with a faster Dark attack.
 
-Optional by design · Prepare at Castelia City · Victory prize · Cheri Berry
+Optional battle · Heal up at Castelia City · Victory prize · Cheri Berry
 
 | Base Lv | Pokémon | Ability | Held item | Moves |
 |---:|---|---|---|---|
@@ -197,7 +197,7 @@ Optional by design · Prepare at Castelia City · Victory prize · Cheri Berry
 
 **Echo into Retaliate.** Hoothoot builds power with Echoed Voice. Herdier threatens Retaliate after a knockout. Interrupt the echoes early. Send a Ghost type into Retaliate.
 
-Optional by design · Prepare at Castelia City · Victory prize · Pecha Berry
+Optional battle · Heal up at Castelia City · Victory prize · Pecha Berry
 
 | Base Lv | Pokémon | Ability | Held item | Moves |
 |---:|---|---|---|---|
@@ -208,7 +208,7 @@ Optional by design · Prepare at Castelia City · Victory prize · Pecha Berry
 
 **Protect the healer.** Friend Guard supports Petilil while Triage gives Giga Drain and Draining Kiss priority. Concentrate attacks on Cleffa. Use a Poison attack on Petilil before it can keep healing.
 
-Optional by design · Prepare at Castelia City · Victory prize · Pecha Berry
+Optional battle · Heal up at Castelia City · Victory prize · Pecha Berry
 
 | Base Lv | Pokémon | Ability | Held item | Moves |
 |---:|---|---|---|---|
@@ -219,7 +219,7 @@ Optional by design · Prepare at Castelia City · Victory prize · Pecha Berry
 
 **Protect the striker.** Shieldon slows targets so Zangoose can land its coverage punches first. Focus on Zangoose. Use Fighting moves against Shieldon.
 
-Optional by design · Prepare at Nimbasa City · Victory prize · Chople Berry
+Optional battle · Heal up at Nimbasa City · Victory prize · Chople Berry
 
 | Base Lv | Pokémon | Ability | Held item | Moves |
 |---:|---|---|---|---|
@@ -230,7 +230,7 @@ Optional by design · Prepare at Nimbasa City · Victory prize · Chople Berry
 
 **Sand and speed drops.** Sandile lowers Attack and Speed before Hippopotas brings sand. Lead with a special attacker. Use a Grass type against both Ground types.
 
-Optional by design · Prepare at Nimbasa City · Victory prize · Soft Sand
+Optional battle · Heal up at Nimbasa City · Victory prize · Soft Sand
 
 | Base Lv | Pokémon | Ability | Held item | Moves |
 |---:|---|---|---|---|
@@ -241,7 +241,7 @@ Optional by design · Prepare at Nimbasa City · Victory prize · Soft Sand
 
 **Cover fire.** Swablu can boost Minccino’s five-hit Tail Slap with Helping Hand. Use Protect to waste a boosted attack. Target Minccino with Fighting damage first.
 
-Optional by design · Prepare at Nimbasa City · Victory prize · Sitrus Berry
+Optional battle · Heal up at Nimbasa City · Victory prize · Sitrus Berry
 
 | Base Lv | Pokémon | Ability | Held item | Moves |
 |---:|---|---|---|---|
@@ -252,7 +252,7 @@ Optional by design · Prepare at Nimbasa City · Victory prize · Sitrus Berry
 
 **Seed and drain.** Pumpkaboo can seed a target. Roselia can use Toxic to double Venoshock’s power. Switch to clear the seed. Save a Flying attack for Roselia.
 
-Optional by design · Prepare at Nimbasa City · Victory prize · Cheri Berry
+Optional battle · Heal up at Nimbasa City · Victory prize · Cheri Berry
 
 | Base Lv | Pokémon | Ability | Held item | Moves |
 |---:|---|---|---|---|
@@ -263,7 +263,7 @@ Optional by design · Prepare at Nimbasa City · Victory prize · Cheri Berry
 
 **Rain relay.** Castform sets rain to strengthen Water moves. Brionne can use Flip Turn to return to Castform. Replace the rain or stall it out. Resist Water and hit Brionne with an Electric move.
 
-Optional by design · Prepare at Driftveil City · Victory prize · Mystic Water
+Optional battle · Heal up at Driftveil City · Victory prize · Mystic Water
 
 | Base Lv | Pokémon | Ability | Held item | Moves |
 |---:|---|---|---|---|
@@ -274,7 +274,7 @@ Optional by design · Prepare at Driftveil City · Victory prize · Mystic Water
 
 **Poison pressure.** Gumshoos can poison a target for Seviper’s Merciless and Venoshock. Switching risks Stakeout. Keep a Steel type in front. Use a Pecha Berry or remove Seviper first.
 
-Optional by design · Prepare at Mistralton City · Victory prize · Pecha Berry
+Optional battle · Heal up at Mistralton City · Victory prize · Pecha Berry
 
 | Base Lv | Pokémon | Ability | Held item | Moves |
 |---:|---|---|---|---|
@@ -285,7 +285,7 @@ Optional by design · Prepare at Mistralton City · Victory prize · Pecha Berry
 
 **Paralysis and flinches.** Phantump drains HP. Emolga can follow Thunder Wave with Air Slash. Use an Electric immunity against Thunder Wave. Save an Ice attack for Emolga.
 
-Optional by design · Prepare at Driftveil City · Victory prize · Cheri Berry
+Optional battle · Heal up at Driftveil City · Victory prize · Cheri Berry
 
 | Base Lv | Pokémon | Ability | Held item | Moves |
 |---:|---|---|---|---|
@@ -296,7 +296,7 @@ Optional by design · Prepare at Driftveil City · Victory prize · Cheri Berry
 
 **Deny setup.** Intimidate weakens physical leads and Unaware limits offensive boosts against Clefable. Lead with special damage. Use direct Steel damage against Clefable.
 
-Optional by design · Prepare at Mistralton City · Victory prize · Lum Berry
+Optional battle · Heal up at Mistralton City · Victory prize · Lum Berry
 
 | Base Lv | Pokémon | Ability | Held item | Moves |
 |---:|---|---|---|---|
@@ -307,7 +307,7 @@ Optional by design · Prepare at Mistralton City · Victory prize · Lum Berry
 
 **Recoil-free impact.** Rock Head lets Tyrantrum fire off Head Smash without losing HP. Use a Steel type against Rock attacks. Hit Onix with a special Water move.
 
-Optional by design · Prepare at Driftveil City · Victory prize · Hard Stone
+Optional battle · Heal up at Driftveil City · Victory prize · Hard Stone
 
 | Base Lv | Pokémon | Ability | Held item | Moves |
 |---:|---|---|---|---|
@@ -318,7 +318,7 @@ Optional by design · Prepare at Driftveil City · Victory prize · Hard Stone
 
 **Two electric threats.** Dry Skin deters Water attacks and Levitate keeps Eelektross safe from Ground moves. Use Ground damage on Heliolisk. Use strong neutral attacks on Eelektross.
 
-Optional by design · Prepare at Undella Town · Victory prize · Magnet
+Optional battle · Heal up at Undella Town · Victory prize · Magnet
 
 | Base Lv | Pokémon | Ability | Held item | Moves |
 |---:|---|---|---|---|
@@ -330,7 +330,7 @@ Optional by design · Prepare at Undella Town · Victory prize · Magnet
 
 **Speed control.** Plusle can slow a threat while Roserade poisons a target for Venoshock. Lightningrod draws single-target Electric moves. Stop Plusle with a Ground attack. Hit Roserade with a Flying move before it can use Toxic.
 
-Optional by design · Prepare at Lacunosa Town · Victory prize · Cheri Berry
+Optional battle · Heal up at Lacunosa Town · Victory prize · Cheri Berry
 
 | Base Lv | Pokémon | Ability | Held item | Moves |
 |---:|---|---|---|---|
@@ -341,7 +341,7 @@ Optional by design · Prepare at Lacunosa Town · Victory prize · Cheri Berry
 
 **Break the screen.** Psychic Fangs breaks screens. Mantine can absorb Water attacks. Hit Bruxish with Dark damage. Use Electric damage against Mantine.
 
-Optional by design · Prepare at Undella Town · Victory prize · Wacan Berry
+Optional battle · Heal up at Undella Town · Victory prize · Wacan Berry
 
 | Base Lv | Pokémon | Ability | Held item | Moves |
 |---:|---|---|---|---|
@@ -352,7 +352,7 @@ Optional by design · Prepare at Undella Town · Victory prize · Wacan Berry
 
 **Rocks and revenge.** Rhydon taxes switches with rocks before Sandslash covers Flying types. Use special Water attacks. Remove hazards before rotating your team.
 
-Optional by design · Prepare at Lacunosa Town · Victory prize · Rindo Berry
+Optional battle · Heal up at Lacunosa Town · Victory prize · Rindo Berry
 
 | Base Lv | Pokémon | Ability | Held item | Moves |
 |---:|---|---|---|---|
@@ -363,7 +363,7 @@ Optional by design · Prepare at Lacunosa Town · Victory prize · Rindo Berry
 
 **Scout and finish.** Cyclizar can pivot out of a bad matchup. Unfezant can pick off a weakened target with priority. Resist Normal attacks with Steel. Keep an Electric move for Unfezant.
 
-Optional by design · Prepare at Undella Town · Victory prize · Sharp Beak
+Optional battle · Heal up at Undella Town · Victory prize · Sharp Beak
 
 | Base Lv | Pokémon | Ability | Held item | Moves |
 |---:|---|---|---|---|
@@ -374,7 +374,7 @@ Optional by design · Prepare at Undella Town · Victory prize · Sharp Beak
 
 **Hazard pressure.** Glimmora can lay Stealth Rock and punish physical hits with Toxic Debris. Starmie pressures switches. Pop the Air Balloon before using a Ground attack. Clear hazards or absorb Toxic Spikes with a grounded Poison type.
 
-Optional by design · Prepare at Humilau City · Victory prize · Shuca Berry
+Optional battle · Heal up at Humilau City · Victory prize · Shuca Berry
 
 | Base Lv | Pokémon | Ability | Held item | Moves |
 |---:|---|---|---|---|
@@ -386,7 +386,7 @@ Optional by design · Prepare at Humilau City · Victory prize · Shuca Berry
 
 **Accelerating steel.** Revavroom gains Speed behind an Air Balloon. Bisharp turns a physical attacker’s strength against it. Break the balloon before using Ground moves. Use special Fire damage.
 
-Optional by design · Prepare at Opelucid City · Victory prize · Shuca Berry
+Optional battle · Heal up at Opelucid City · Victory prize · Shuca Berry
 
 | Base Lv | Pokémon | Ability | Held item | Moves |
 |---:|---|---|---|---|
@@ -397,7 +397,7 @@ Optional by design · Prepare at Opelucid City · Victory prize · Shuca Berry
 
 **Cut and flood.** Sharpness powers Veluza’s cuts. A healthy Jellicent hits hard with Water Spout. Chip Jellicent before it moves. Use Grass attacks against both.
 
-Optional by design · Prepare at Humilau City · Victory prize · Mystic Water
+Optional battle · Heal up at Humilau City · Victory prize · Mystic Water
 
 | Base Lv | Pokémon | Ability | Held item | Moves |
 |---:|---|---|---|---|
@@ -408,7 +408,7 @@ Optional by design · Prepare at Humilau City · Victory prize · Mystic Water
 
 **Punish stat drops.** Defiant punishes Intimidate leads. Scrafty lowers Attack when it enters. Open with special damage. Keep Fairy coverage for Scrafty.
 
-Optional by design · Prepare at Humilau City · Victory prize · Chople Berry
+Optional battle · Heal up at Humilau City · Victory prize · Chople Berry
 
 | Base Lv | Pokémon | Ability | Held item | Moves |
 |---:|---|---|---|---|
@@ -419,7 +419,7 @@ Optional by design · Prepare at Humilau City · Victory prize · Chople Berry
 
 **Rain and Thunder.** Swanna brings rain with Drizzle and can use U-turn to bring in Galvantula for Thunder. Replace rain before facing Galvantula. Switch a Ground type into Thunder and watch for Energy Ball.
 
-Optional by design · Prepare at Giant Chasm entrance · Victory prize · Wacan Berry
+Optional battle · Heal up at Giant Chasm entrance · Victory prize · Wacan Berry
 
 | Base Lv | Pokémon | Ability | Held item | Moves |
 |---:|---|---|---|---|
@@ -431,7 +431,7 @@ Optional by design · Prepare at Giant Chasm entrance · Victory prize · Wacan 
 
 **Delayed pressure.** Bronzong can line up Future Sight with the next attacker. Golurk threatens item holders. Bring a Dark type for the delayed hit. Use an itemless switch against Poltergeist.
 
-Optional by design · Prepare at Victory Road entrance · Victory prize · Kasib Berry
+Optional battle · Heal up at Victory Road entrance · Victory prize · Kasib Berry
 
 | Base Lv | Pokémon | Ability | Held item | Moves |
 |---:|---|---|---|---|
@@ -444,7 +444,7 @@ Optional by design · Prepare at Victory Road entrance · Victory prize · Kasib
 
 **Web and blades.** Return around level 58. Leavanny can lay Sticky Web before Scolipede and Volcarona attack. Keep a Rock attack ready for Volcarona. Use Flying moves on Leavanny.
 
-Optional by design · Prepare at Nimbasa City · Victory prize · Heracronite
+Optional battle · Heal up at Nimbasa City · Victory prize · Heracronite
 
 | Base Lv | Pokémon | Ability | Held item | Moves |
 |---:|---|---|---|---|
@@ -456,7 +456,7 @@ Optional by design · Prepare at Nimbasa City · Victory prize · Heracronite
 
 **Finish with Speed Boost.** Galvantula pressures Flying types before Scolipede starts gaining Speed. Use Fire damage on Escavalier. Save priority for Scolipede.
 
-Optional by design · Prepare at Undella Town · Victory prize · Charti Berry
+Optional battle · Heal up at Undella Town · Victory prize · Charti Berry
 
 | Base Lv | Pokémon | Ability | Held item | Moves |
 |---:|---|---|---|---|
@@ -468,7 +468,7 @@ Optional by design · Prepare at Undella Town · Victory prize · Charti Berry
 
 **Grounded switch tax.** Venomoth lays Toxic Spikes and Vikavolt punishes Flying types. Send in a grounded Poison type to absorb the spikes. Use Fire damage against the bugs.
 
-Optional by design · Prepare at Nacrene City · Victory prize · Pecha Berry
+Optional battle · Heal up at Nacrene City · Victory prize · Pecha Berry
 
 | Base Lv | Pokémon | Ability | Held item | Moves |
 |---:|---|---|---|---|
@@ -480,7 +480,7 @@ Optional by design · Prepare at Nacrene City · Victory prize · Pecha Berry
 
 **Poison Heal opener.** Breloom heals once its Toxic Orb activates. Amoonguss can punish contact. Attack Breloom immediately. Use special Flying moves to avoid contact.
 
-Optional by design · Prepare at Striaton City · Victory prize · Black Sludge
+Optional battle · Heal up at Striaton City · Victory prize · Black Sludge
 
 | Base Lv | Pokémon | Ability | Held item | Moves |
 |---:|---|---|---|---|
@@ -492,7 +492,7 @@ Optional by design · Prepare at Striaton City · Victory prize · Black Sludge
 
 **Drought relay.** Ninetales brings sun for Flareon. Delphox can block priority with Psychic Terrain. Change the weather before using Water attacks. Use Ground damage against Flareon.
 
-Optional by design · Prepare at Striaton City · Victory prize · Charcoal
+Optional battle · Heal up at Striaton City · Victory prize · Charcoal
 
 | Base Lv | Pokémon | Ability | Held item | Moves |
 |---:|---|---|---|---|
@@ -504,7 +504,7 @@ Optional by design · Prepare at Striaton City · Victory prize · Charcoal
 
 **Contact punishment.** Future Sight pressures switches. Runerigus adds Rocky Helmet damage to Iron Barbs. Avoid contact against Runerigus. Use Dark moves against the Ghost types.
 
-Optional by design · Prepare at Icirrus City · Victory prize · Spell Tag
+Optional battle · Heal up at Icirrus City · Victory prize · Spell Tag
 
 | Base Lv | Pokémon | Ability | Held item | Moves |
 |---:|---|---|---|---|
@@ -516,7 +516,7 @@ Optional by design · Prepare at Icirrus City · Victory prize · Spell Tag
 
 **Water immunity chain.** Every opponent can absorb Water attacks. Vaporeon covers Grass types with Ice Beam. Use Grass against Seismitoad. Keep Psychic damage for Toxicroak.
 
-Optional by design · Prepare at Icirrus City · Victory prize · Rindo Berry
+Optional battle · Heal up at Icirrus City · Victory prize · Rindo Berry
 
 | Base Lv | Pokémon | Ability | Held item | Moves |
 |---:|---|---|---|---|
@@ -529,7 +529,7 @@ Optional by design · Prepare at Icirrus City · Victory prize · Rindo Berry
 
 **Sturdy anchor.** Rock Head removes recoil from Golem. Sturdy lets Garganacl survive a single hit from full health. Use special Water damage. Chip Garganacl before committing a heavy attack.
 
-Optional by design · Prepare at Driftveil City · Victory prize · Passho Berry
+Optional battle · Heal up at Driftveil City · Victory prize · Passho Berry
 
 | Base Lv | Pokémon | Ability | Held item | Moves |
 |---:|---|---|---|---|
@@ -541,7 +541,7 @@ Optional by design · Prepare at Driftveil City · Victory prize · Passho Berry
 
 **Sand endurance.** Hippowdon extends sand for Rhyperior. Marowak avoids Head Smash recoil. Replace the weather. Use Grass attacks on Rhyperior.
 
-Optional by design · Prepare at Striaton City · Victory prize · Soft Sand
+Optional battle · Heal up at Striaton City · Victory prize · Soft Sand
 
 | Base Lv | Pokémon | Ability | Held item | Moves |
 |---:|---|---|---|---|
@@ -553,7 +553,7 @@ Optional by design · Prepare at Striaton City · Victory prize · Soft Sand
 
 **Tailwind and Rock Slide.** Altaria can set Tailwind so Steelix can move earlier with Rock Slide. High Horsepower targets one opponent without hitting Altaria. Use Wide Guard against Rock Slide. Remove Altaria before it sets Tailwind.
 
-Optional by design · Prepare at Cianwood City · Victory prize · Yache Berry
+Optional battle · Heal up at Cianwood City · Victory prize · Yache Berry
 
 | Base Lv | Pokémon | Ability | Held item | Moves |
 |---:|---|---|---|---|
@@ -565,7 +565,7 @@ Optional by design · Prepare at Cianwood City · Victory prize · Yache Berry
 
 **Protect the pivot.** Electivire can set Light Screen or Protect while Excadrill uses Rock Slide. Follow Me can redirect a single-target attack after a knockout. Use a physical Ground attack on Electivire. Use Wide Guard or target Excadrill with a Water move.
 
-Optional by design · Prepare at Cianwood City · Victory prize · Shuca Berry
+Optional battle · Heal up at Cianwood City · Victory prize · Shuca Berry
 
 | Base Lv | Pokémon | Ability | Held item | Moves |
 |---:|---|---|---|---|
@@ -577,7 +577,7 @@ Optional by design · Prepare at Cianwood City · Victory prize · Shuca Berry
 
 **Poisoned shoreline.** Tentacruel punishes repeated switches before Dragalge fires off Adaptability attacks. Use a grounded Poison type to absorb spikes. Attack with Psychic moves.
 
-Optional by design · Prepare at Olivine City · Victory prize · Pecha Berry
+Optional battle · Heal up at Olivine City · Victory prize · Pecha Berry
 
 | Base Lv | Pokémon | Ability | Held item | Moves |
 |---:|---|---|---|---|
@@ -588,7 +588,7 @@ Optional by design · Prepare at Olivine City · Victory prize · Pecha Berry
 
 **Charge and cover.** Power Herb speeds up Meteor Beam. Pincurchin can absorb Electric attacks. Use Grass damage against Omastar. Use Ground damage against Pincurchin.
 
-Optional by design · Prepare at Cianwood City · Victory prize · Power Herb
+Optional battle · Heal up at Cianwood City · Victory prize · Power Herb
 
 | Base Lv | Pokémon | Ability | Held item | Moves |
 |---:|---|---|---|---|
@@ -600,7 +600,7 @@ Optional by design · Prepare at Cianwood City · Victory prize · Power Herb
 
 **Deny recovery.** Comfey disrupts support moves and Jumpluff can bypass screens. Attack directly against Taunt. Use Ice attacks against Jumpluff.
 
-Optional by design · Prepare at Olivine City · Victory prize · Miracle Seed
+Optional battle · Heal up at Olivine City · Victory prize · Miracle Seed
 
 | Base Lv | Pokémon | Ability | Held item | Moves |
 |---:|---|---|---|---|
@@ -612,7 +612,7 @@ Optional by design · Prepare at Olivine City · Victory prize · Miracle Seed
 
 **Absorb and pivot.** Snorlax invites Fighting attacks. Hitmontop can weaken a physical attacker with Intimidate. Use special damage after Intimidate. Keep a Steel type ready for Togekiss.
 
-Optional by design · Prepare at Olivine City · Victory prize · Chople Berry
+Optional battle · Heal up at Olivine City · Victory prize · Chople Berry
 
 | Base Lv | Pokémon | Ability | Held item | Moves |
 |---:|---|---|---|---|
@@ -624,7 +624,7 @@ Optional by design · Prepare at Olivine City · Victory prize · Chople Berry
 
 **Turn up the heat.** Coalossal can gain Speed from Fire or Water hits. Magmortar covers Water types with Energy Ball. Use Ground damage on Coalossal. Save a Rock move for Magmortar.
 
-Optional by design · Prepare at Ecruteak City · Victory prize · Passho Berry
+Optional battle · Heal up at Ecruteak City · Victory prize · Passho Berry
 
 | Base Lv | Pokémon | Ability | Held item | Moves |
 |---:|---|---|---|---|
@@ -636,7 +636,7 @@ Optional by design · Prepare at Ecruteak City · Victory prize · Passho Berry
 
 **Thunder Wave and screens.** Plusle can slow an opponent while Solrock sets Light Screen. Lunatone carries a Power Herb for Meteor Beam. Remove the screen with Brick Break. Target Lunatone as soon as it enters.
 
-Optional by design · Prepare at Ecruteak City · Victory prize · Sitrus Berry
+Optional battle · Heal up at Ecruteak City · Victory prize · Sitrus Berry
 
 | Base Lv | Pokémon | Ability | Held item | Moves |
 |---:|---|---|---|---|
@@ -648,7 +648,7 @@ Optional by design · Prepare at Ecruteak City · Victory prize · Sitrus Berry
 
 **First Impression.** Butterfree threatens flinches. Golisopod hits hardest on its first turn. Protect when Golisopod enters. Use Rock attacks against Butterfree.
 
-Optional by design · Prepare at Cherrygrove City · Victory prize · Coba Berry
+Optional battle · Heal up at Cherrygrove City · Victory prize · Coba Berry
 
 | Base Lv | Pokémon | Ability | Held item | Moves |
 |---:|---|---|---|---|
@@ -659,7 +659,7 @@ Optional by design · Prepare at Cherrygrove City · Victory prize · Coba Berry
 
 **Delayed hits.** Sigilyph can set up delayed damage. Farigiraf pressures substitutes with Hyper Voice. Catch Future Sight with a Dark type. Use Ice coverage on Claydol.
 
-Optional by design · Prepare at Violet City · Victory prize · TwistedSpoon
+Optional battle · Heal up at Violet City · Victory prize · TwistedSpoon
 
 | Base Lv | Pokémon | Ability | Held item | Moves |
 |---:|---|---|---|---|
@@ -671,7 +671,7 @@ Optional by design · Prepare at Violet City · Victory prize · TwistedSpoon
 
 **Mirror Armor lead.** Skarmory reflects stat drops. Goodra can absorb Grass moves aimed at Ursaluna. Use special Fire attacks on Skarmory. Keep Fighting damage for Ursaluna.
 
-Optional by design · Prepare at Cherrygrove City · Victory prize · Metal Coat
+Optional battle · Heal up at Cherrygrove City · Victory prize · Metal Coat
 
 | Base Lv | Pokémon | Ability | Held item | Moves |
 |---:|---|---|---|---|
@@ -683,7 +683,7 @@ Optional by design · Prepare at Cherrygrove City · Victory prize · Metal Coat
 
 **Scrappy opening.** Scrappy lets Bewear hit Ghost types. Copperajah covers Fairy switches. Use special Psychic attacks against Bewear. Bring Water coverage for Golem.
 
-Optional by design · Prepare at Azalea Town · Victory prize · Black Belt
+Optional battle · Heal up at Azalea Town · Victory prize · Black Belt
 
 | Base Lv | Pokémon | Ability | Held item | Moves |
 |---:|---|---|---|---|
@@ -695,7 +695,7 @@ Optional by design · Prepare at Azalea Town · Victory prize · Black Belt
 
 **Earth Eater reserve.** Steelix sets rocks. Orthworm can recover HP from Ground attacks. Use a special Fire move. Keep Fighting coverage for Orthworm.
 
-Optional by design · Prepare at Violet City · Victory prize · Occa Berry
+Optional battle · Heal up at Violet City · Victory prize · Occa Berry
 
 | Base Lv | Pokémon | Ability | Held item | Moves |
 |---:|---|---|---|---|
@@ -706,7 +706,7 @@ Optional by design · Prepare at Violet City · Victory prize · Occa Berry
 
 **Break the switch.** Volbeat can cut Special Attack with Struggle Bug. Spidops threatens switches with Stakeout. Use physical Flying moves. Focus on Spidops before switching.
 
-Optional by design · Prepare at Azalea Town · Victory prize · Charti Berry
+Optional battle · Heal up at Azalea Town · Victory prize · Charti Berry
 
 | Base Lv | Pokémon | Ability | Held item | Moves |
 |---:|---|---|---|---|
@@ -718,7 +718,7 @@ Optional by design · Prepare at Azalea Town · Victory prize · Charti Berry
 
 **Moxie into Contrary.** Scrafty snowballs after a knockout. Contrary turns Malamar’s defensive drops into boosts. Use Fairy damage on Scrafty. Hit Malamar with Bug moves before it builds defenses.
 
-Optional by design · Prepare at Azalea Town · Victory prize · Lum Berry
+Optional battle · Heal up at Azalea Town · Victory prize · Lum Berry
 
 | Base Lv | Pokémon | Ability | Held item | Moves |
 |---:|---|---|---|---|
@@ -730,7 +730,7 @@ Optional by design · Prepare at Azalea Town · Victory prize · Lum Berry
 
 **Contact deterrent.** Intimidate softens physical leads. Houndstone carries Rocky Helmet to punish contact. Use special Dark attacks against Houndstone. Avoid Fire moves when Arcanine comes in.
 
-Optional by design · Prepare at Goldenrod City · Victory prize · Rawst Berry
+Optional battle · Heal up at Goldenrod City · Victory prize · Rawst Berry
 
 | Base Lv | Pokémon | Ability | Held item | Moves |
 |---:|---|---|---|---|
@@ -742,7 +742,7 @@ Optional by design · Prepare at Goldenrod City · Victory prize · Rawst Berry
 
 **Race Speed Boost.** Espathra gains Speed each turn. Alakazam covers Dark types with Aura Sphere. Attack quickly with Bug damage. Keep priority for Alakazam.
 
-Optional by design · Prepare at Violet City · Victory prize · Colbur Berry
+Optional battle · Heal up at Violet City · Victory prize · Colbur Berry
 
 | Base Lv | Pokémon | Ability | Held item | Moves |
 |---:|---|---|---|---|
@@ -753,7 +753,7 @@ Optional by design · Prepare at Violet City · Victory prize · Colbur Berry
 
 **Fairy coverage.** Alcremie attacks physical Defense with Psyshock. Slurpuff carries Fire coverage for Steel types. Use Steel damage on Alcremie. Save a Poison move for Slurpuff.
 
-Optional by design · Prepare at Goldenrod City · Victory prize · Babiri Berry
+Optional battle · Heal up at Goldenrod City · Victory prize · Babiri Berry
 
 | Base Lv | Pokémon | Ability | Held item | Moves |
 |---:|---|---|---|---|
@@ -765,7 +765,7 @@ Optional by design · Prepare at Goldenrod City · Victory prize · Babiri Berry
 
 **Rain and Hurricane.** Politoed sets rain for Gyarados to use Hurricane reliably. Change the weather. Target Gyarados with an Electric move. Life Orb costs it HP when it deals damage.
 
-Optional by design · Prepare at Mahogany Town · Victory prize · Damp Rock
+Optional battle · Heal up at Mahogany Town · Victory prize · Damp Rock
 
 | Base Lv | Pokémon | Ability | Held item | Moves |
 |---:|---|---|---|---|
@@ -776,7 +776,7 @@ Optional by design · Prepare at Mahogany Town · Victory prize · Damp Rock
 
 **Slow special attacker.** Delcatty can paralyze a target for Drampa. Berserk punishes leaving Drampa just below half health. Use a Ground type to avoid Thunder Wave. Finish Drampa in a single strong hit.
 
-Optional by design · Prepare at Ecruteak City · Victory prize · Kasib Berry
+Optional battle · Heal up at Ecruteak City · Victory prize · Kasib Berry
 
 | Base Lv | Pokémon | Ability | Held item | Moves |
 |---:|---|---|---|---|
@@ -788,7 +788,7 @@ Optional by design · Prepare at Ecruteak City · Victory prize · Kasib Berry
 
 **Scrappy cleanup.** Nidoking sets rocks and Kangaskhan can hit Ghost types with Normal moves. Pressure Nidoking with Water moves. Use Fighting damage on Kangaskhan.
 
-Optional by design · Prepare at Ecruteak City · Victory prize · Silk Scarf
+Optional battle · Heal up at Ecruteak City · Victory prize · Silk Scarf
 
 | Base Lv | Pokémon | Ability | Held item | Moves |
 |---:|---|---|---|---|
@@ -799,7 +799,7 @@ Optional by design · Prepare at Ecruteak City · Victory prize · Silk Scarf
 
 **Screens and delayed hits.** Xatu and Espeon reflect status moves. Future Sight can land behind a screen. Time a Dark switch for Future Sight. Use Brick Break to clear the screens.
 
-Optional by design · Prepare at Mahogany Town · Victory prize · Light Clay
+Optional battle · Heal up at Mahogany Town · Victory prize · Light Clay
 
 | Base Lv | Pokémon | Ability | Held item | Moves |
 |---:|---|---|---|---|
@@ -810,7 +810,7 @@ Optional by design · Prepare at Mahogany Town · Victory prize · Light Clay
 
 **Punish burns.** Machamp activates Guts with a Flame Orb. Rhyperior covers Flying types. Use special Psychic damage on Machamp. Save special Water moves for Rhyperior.
 
-Optional by design · Prepare at Blackthorn City · Victory prize · Rawst Berry
+Optional battle · Heal up at Blackthorn City · Victory prize · Rawst Berry
 
 | Base Lv | Pokémon | Ability | Held item | Moves |
 |---:|---|---|---|---|
@@ -822,7 +822,7 @@ Optional by design · Prepare at Blackthorn City · Victory prize · Rawst Berry
 
 **Grassy recovery.** Meganium sets Grassy Terrain for Torterra’s recoil-free Wood Hammer. Lead with Flying damage. Save Ice attacks for Torterra.
 
-Optional by design · Prepare at New Bark Town · Victory prize · Miracle Seed
+Optional battle · Heal up at New Bark Town · Victory prize · Miracle Seed
 
 | Base Lv | Pokémon | Ability | Held item | Moves |
 |---:|---|---|---|---|
@@ -834,7 +834,7 @@ Optional by design · Prepare at New Bark Town · Victory prize · Miracle Seed
 
 **Lure Electric attacks.** Seaking absorbs Electric damage and threatens Electric types with Drill Run. Use Grass attacks on Seaking. Use Ground damage on Overqwil.
 
-Optional by design · Prepare at New Bark Town · Victory prize · Magnet
+Optional battle · Heal up at New Bark Town · Victory prize · Magnet
 
 | Base Lv | Pokémon | Ability | Held item | Moves |
 |---:|---|---|---|---|
@@ -846,7 +846,7 @@ Optional by design · Prepare at New Bark Town · Victory prize · Magnet
 
 **Dragon crossfire.** Dragonite can Protect while Goodra spreads paralysis with Dragon Breath. Tyrantrum threatens both opponents with Rock Slide. Focus Goodra before sending in a Fairy type. Watch for Sludge Bomb. Use Wide Guard against Rock Slide.
 
-Optional by design · Prepare at Blackthorn City · Victory prize · Yache Berry
+Optional battle · Heal up at Blackthorn City · Victory prize · Yache Berry
 
 | Base Lv | Pokémon | Ability | Held item | Moves |
 |---:|---|---|---|---|

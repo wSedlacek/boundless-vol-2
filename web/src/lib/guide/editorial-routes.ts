@@ -1847,15 +1847,18 @@ export function upgradeRouteTrainerCardV2(card: HTMLElement): void {
     fmtPill.style.removeProperty('background-color');
     fmtPill.style.removeProperty('color');
     fmtPill.classList.add(
+      'inline-flex',
+      'items-center',
       'rounded-[3px]',
       'border',
       'border-border',
       'bg-[var(--background)]',
       'px-1.5',
-      'py-0.5',
+      'py-px',
       'font-mono',
       'text-[9px]',
       'font-bold',
+      'leading-[1.2]',
       'tracking-[0.06em]',
       'uppercase',
       'text-muted-foreground',
@@ -1877,12 +1880,12 @@ export function upgradeRouteTrainerCardV2(card: HTMLElement): void {
   }
 
   // Condense stacked .trainer-warning and top-level .rt-mvs bands into at most 1 compact note strip below .rt-hdr.
-  // Keep warning/lesson badges inside the note strip (never inside .rt-hdr) so long chips never crush the trainer title.
+  // Move warning/lesson badges (Miniboss, Specialist, Tough in Challenge, etc.) into .rt-hdr alongside format & level.
   if (hdr && card.dataset['v2HdrCondensed'] !== '1') {
     card.dataset['v2HdrCondensed'] = '1';
     const warnEl = card.querySelector<HTMLElement>(':scope > .trainer-warning');
     const topNotes = [...card.querySelectorAll<HTMLElement>(':scope > .rt-mvs')];
-    const noteBadges: HTMLElement[] = [];
+    const hdrBadges: HTMLElement[] = [];
     const noteFragments: HTMLElement[] = [];
 
     if (warnEl) {
@@ -1893,8 +1896,8 @@ export function upgradeRouteTrainerCardV2(card: HTMLElement): void {
         ),
       ];
       for (const badge of badges) {
-        badge.classList.add('v2-tr-note-badge');
-        noteBadges.push(badge);
+        badge.classList.add('v2-tr-hdr-badge');
+        hdrBadges.push(badge);
         badge.remove();
       }
       const remHtml = warnEl.innerHTML.trim().replace(/^(?:&middot;|·)\s*/u, '');
@@ -1917,6 +1920,15 @@ export function upgradeRouteTrainerCardV2(card: HTMLElement): void {
       warnEl.remove();
     }
 
+    if (hdrBadges.length > 0) {
+      const metaEl = hdr.querySelector<HTMLElement>(':scope > .rt-meta');
+      if (metaEl) {
+        metaEl.prepend(...hdrBadges);
+      } else {
+        hdr.append(...hdrBadges);
+      }
+    }
+
     for (const noteEl of topNotes) {
       const html = noteEl.innerHTML.trim().replace(/^(?:&middot;|·)\s*/u, '');
       if (html) {
@@ -1934,16 +1946,13 @@ export function upgradeRouteTrainerCardV2(card: HTMLElement): void {
       noteEl.remove();
     }
 
-    if (noteBadges.length > 0 || noteFragments.length > 0) {
+    if (noteFragments.length > 0) {
       const strip = doc.createElement('div');
       strip.className = 'v2-tr-note';
-      for (const badge of noteBadges) {
-        strip.append(badge);
-      }
       for (const frag of noteFragments) {
         strip.append(frag);
       }
-      hdr.after(strip);
+      card.append(strip);
     }
   }
 
@@ -1961,8 +1970,8 @@ export function upgradeRouteTrainerCardV2(card: HTMLElement): void {
     const grid = doc.createElement('div');
     grid.className =
       mons.length >= 2
-        ? 'v2-tr-party-grid grid grid-cols-1 @[680px]:grid-cols-2 gap-px bg-[var(--border)] border-t border-border'
-        : 'v2-tr-party-grid grid grid-cols-1 gap-px bg-[var(--border)] border-t border-border';
+        ? 'v2-tr-party-grid grid grid-cols-1 @[680px]:grid-cols-2 gap-px bg-[var(--border)]'
+        : 'v2-tr-party-grid grid grid-cols-1 gap-px bg-[var(--border)]';
     const hasTrailingOdd = mons.length >= 3 && mons.length % 2 === 1;
     mons.forEach((mon, idx) => {
       if (hasTrailingOdd && idx === mons.length - 1) {

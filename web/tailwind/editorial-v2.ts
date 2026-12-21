@@ -2178,20 +2178,52 @@ export default [
   ],
   [
     '.rt-hdr .rt-name, .rt-card.v2-tr-entry .rt-hdr .rt-name',
-    'flex-[1_1_140px]! min-w-[min(140px,100%)]! whitespace-normal! overflow-visible! [text-overflow:clip]! leading-snug! break-words!',
+    'flex-[1_1_105px]! min-w-[min(105px,100%)]! whitespace-normal! overflow-visible! [text-overflow:clip]! leading-snug! break-words!',
   ],
   [
     '.rt-card:has(.trainer-warning) > .rt-hdr, .rt-card[data-has-warn="1"] > .rt-hdr',
     '[box-shadow:inset_3px_0_0_var(--crimson)]!',
   ],
-  ['.rt-card.v2-tr-entry .rt-meta, .rt-hdr .rt-meta', 'ml-auto inline-flex items-center gap-1.5 shrink-0'],
+  [
+    '.rt-card.v2-tr-entry .rt-meta, .rt-hdr .rt-meta',
+    'ml-auto inline-flex flex-wrap items-center justify-end gap-1.5 max-w-full shrink-0',
+  ],
+  [
+    '.rt-hdr .v2-tr-hdr-badge, .rt-hdr .fmt-pill',
+    'inline-flex! items-center! h-[15px]! py-0! px-1.5! rounded-[3px]! [font-family:var(--font-mono)]! text-[9px]! font-bold! leading-none! tracking-[0.06em]! uppercase! whitespace-nowrap! shrink-0!',
+  ],
+  [
+    '.rt-hdr .fmt-pill',
+    '[border:1px_solid_rgba(100,116,139,.34)]! [background:rgba(100,116,139,.08)]! text-muted-foreground!',
+  ],
+  [
+    'html[data-theme="dark"] .rt-hdr .fmt-pill',
+    '[border-color:rgba(161,161,170,.32)]! [background:rgba(161,161,170,.08)]! text-muted-foreground!',
+  ],
+  [
+    '.rt-hdr .lesson-badge.v2-tr-hdr-badge',
+    '[border:1px_solid_rgba(14,116,144,.36)]! [background:rgba(14,116,144,.08)]! text-sky-800!',
+  ],
+  [
+    'html[data-theme="dark"] .rt-hdr .lesson-badge.v2-tr-hdr-badge',
+    '[border-color:rgba(56,189,248,.36)]! [background:rgba(56,189,248,.1)]! text-sky-300!',
+  ],
+  [
+    '.rt-hdr :is(.tough-badge, .rt-chal-tag, .rt-warn-pill, .chal-warn-pill).v2-tr-hdr-badge',
+    '[border:1px_solid_rgba(180,83,9,.36)]! [background:rgba(180,83,9,.08)]! text-amber-800!',
+  ],
+  [
+    'html[data-theme="dark"] .rt-hdr :is(.tough-badge, .rt-chal-tag, .rt-warn-pill, .chal-warn-pill).v2-tr-hdr-badge',
+    '[border-color:rgba(245,158,11,.36)]! [background:rgba(245,158,11,.1)]! text-amber-300!',
+  ],
+  ['.rt-hdr .tough-badge.v2-tr-hdr-badge::before', 'hidden! [content:none]!'],
   [
     '.v2-tr-note',
     'm-0! py-1! px-3! border-b! [border-bottom-color:color-mix(in_oklch,_var(--border)_65%,_transparent)]! bg-background/55! block! text-[10.5px]! leading-[1.3]! text-muted-foreground!',
   ],
   [
-    '.v2-tr-note .v2-tr-note-badge',
-    'inline-flex! align-middle! py-0! px-1! mr-1.5! text-[8.5px]! leading-[1.25]! tracking-[0.04em]! -translate-y-[0.5px]',
+    '.rt-card > .v2-tr-note:last-child',
+    'py-1.5! border-t! [border-top-color:color-mix(in_oklch,_var(--border)_75%,_transparent)]! border-b-0!',
   ],
   ['.v2-tr-note .v2-tr-note-prize', 'whitespace-nowrap font-medium text-foreground/85'],
   [
@@ -2207,7 +2239,6 @@ export default [
     [
       ['.rt-hdr, .rt-card.v2-tr-entry .rt-hdr', 'py-1.5! px-2.5!'],
       ['.v2-tr-note', 'py-[3px]! px-2.5! text-[10px]! leading-[1.28]!'],
-      ['.v2-tr-note .v2-tr-note-badge', 'text-[8px]! px-1! mr-1!'],
     ],
   ],
   ['.rt-party, .rt-mons, .rt-card.v2-tr-entry .rt-party', 'flex! flex-col! gap-0! p-0! m-0!'],

@@ -102,7 +102,7 @@ The route samples give recruits no items. With Poltergeist restricted to item ho
 
 A change of more than 12 wipes in either direction, a decrease of more than 48 knockouts, fewer than five knockouts or more than 64 wipes in 96 trials triggers review. The upper limit also applies to repeated Helping Hand and to consecutive opponents after healing. These thresholds call for a review of coverage and tactical tradeoffs before a team ships.
 
-The access ledger in `checkpoints.json` records all 60 marked trainers. Each entry links the intended progression window and preparation stop to a specific map and guide chapter. The audit reads NPC scripts, positions and visibility flags from the ROM. The guide labels these encounters optional by design. Exact walking paths, story flags and recovery access remain unverified. Never assume an optional prize for mandatory preparation.
+The access ledger in `checkpoints.json` records all 60 marked trainers. Each entry links the intended progression window and preparation stop to a specific map and guide chapter. The audit reads NPC scripts, positions and visibility flags from the ROM. The guide labels these encounters optional battles. Exact walking paths, story flags and recovery access remain unverified. Never assume an optional prize for mandatory preparation.
 
 ### Trying a route team
 
