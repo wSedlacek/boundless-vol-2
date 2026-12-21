@@ -959,6 +959,16 @@ static void j_battle_info_fields(JsonOut *j, const NitroLiveSyncBattleInfo *b)
     if (b->turn > 0) {
         j_fmt(j, ",\"turn\":%u", (unsigned)b->turn);
     }
+    if (b->weather != 0 || b->weatherTurns != 0) {
+        j_fmt(j, ",\"weather\":%u,\"weatherTurns\":%u",
+              (unsigned)b->weather, (unsigned)b->weatherTurns);
+    }
+    if (b->fieldFlags != 0) {
+        j_fmt(j, ",\"fieldFlags\":%u", (unsigned)b->fieldFlags);
+        if (b->fieldFlags & NITRO_LS_FIELD_WAITING_CMD) {
+            j_lit(j, ",\"waitingForCommand\":true");
+        }
+    }
     if (b->trainers[0] != 0) {
         j_fmt(j, ",\"trainers\":[%u", (unsigned)b->trainers[0]);
         if (b->trainers[1] != 0) {
@@ -1092,18 +1102,123 @@ static void j_envelope(JsonOut *j, uint32_t seq, const char *session, const char
     j_str(j, type);
 }
 
-int NitroLiveSync_WriteHelloJson(NitroLiveSyncWriteFn writeFn, void *ctx, uint32_t seq, const char *session,
-                                 const char *game, const char *hostname, uint8_t boxCount)
+typedef struct LsBufWriteCtx {
+    char *buf;
+    size_t len;
+    size_t cap;
+} LsBufWriteCtx;
+
+static int ls_buf_write_cb(void *ctx, const char *data, size_t len)
+{
+    LsBufWriteCtx *b = (LsBufWriteCtx *)ctx;
+    if (b->cap == 0) return 0;
+    if (b->len + len >= b->cap) {
+        len = (b->len < b->cap - 1) ? (b->cap - 1 - b->len) : 0;
+    }
+    if (len > 0) {
+        memcpy(b->buf + b->len, data, len);
+        b->len += len;
+    }
+    b->buf[b->len] = '\0';
+    return 0;
+}
+
+int NitroLiveSync_WriteCapabilitiesJson(NitroLiveSyncWriteFn writeFn, void *ctx, uint32_t capsMask)
+{
+    static const struct {
+        uint32_t bit;
+        const char *name;
+    } kBaseCaps[] = {
+        { NITRO_LS_CAP_SNAPSHOT,      "snapshot" },
+        { NITRO_LS_CAP_EVENTS,        "events" },
+        { NITRO_LS_CAP_LOCATION,      "location" },
+        { NITRO_LS_CAP_BATTLE_LIVE,   "battle_live" },
+        { NITRO_LS_CAP_BATTLE_FIELD,  "battle_field" },
+        { NITRO_LS_CAP_BOXES,         "boxes" },
+        { NITRO_LS_CAP_SAVE_EXPORT,   "save_export" },
+        { NITRO_LS_CAP_OTEL,          "otel" },
+        { NITRO_LS_CAP_LINKROOM,      "linkroom" },
+        { NITRO_LS_CAP_TIME_SYNC,       "time_sync" },
+        { NITRO_LS_CAP_PLAYER_POSITION, "player_position" },
+        { NITRO_LS_CAP_BOUNDLESS_EXT,   "boundless_ext" },
+        { NITRO_LS_CAP_LAN_TLS,         "lan_tls" },
+    };
+#if defined(PORT_DEBUG) && PORT_DEBUG
+    static const struct {
+        uint32_t bit;
+        const char *name;
+    } kDebugCaps[] = {
+        { NITRO_LS_CAP_RPC,            "rpc" },
+        { NITRO_LS_CAP_INPUT,          "input" },
+        { NITRO_LS_CAP_FRAME_CONTROL,  "frame_control" },
+        { NITRO_LS_CAP_CLOCK_OVERRIDE, "clock_override" },
+        { NITRO_LS_CAP_RNG_CONTROL,    "rng_control" },
+        { NITRO_LS_CAP_STATE_MUTATE,   "state_mutate" },
+        { NITRO_LS_CAP_WORLD_CONTROL,  "world_control" },
+        { NITRO_LS_CAP_MOCK_BATTLE,    "mock_battle" },
+        { NITRO_LS_CAP_SCREENSHOT,     "screenshot" },
+        { NITRO_LS_CAP_ANIM_CAPTURE,   "anim_capture" },
+    };
+#endif
+    JsonOut j = { writeFn, ctx, 0 };
+    size_t i;
+    int first = 1;
+
+    j_raw(&j, "[", 1);
+    for (i = 0; i < sizeof(kBaseCaps) / sizeof(kBaseCaps[0]); i++) {
+        if ((capsMask & kBaseCaps[i].bit) != 0u) {
+            if (!first) j_raw(&j, ",", 1);
+            first = 0;
+            j_str(&j, kBaseCaps[i].name);
+        }
+    }
+#if defined(PORT_DEBUG) && PORT_DEBUG
+    for (i = 0; i < sizeof(kDebugCaps) / sizeof(kDebugCaps[0]); i++) {
+        if ((capsMask & kDebugCaps[i].bit) != 0u) {
+            if (!first) j_raw(&j, ",", 1);
+            first = 0;
+            j_str(&j, kDebugCaps[i].name);
+        }
+    }
+#endif
+    j_raw(&j, "]", 1);
+    return j.err;
+}
+
+size_t NitroLiveSync_FormatCapabilitiesJson(char *out, size_t outCap, uint32_t capsMask)
+{
+    LsBufWriteCtx b = { out, 0, outCap };
+    if (out != NULL && outCap > 0) out[0] = '\0';
+    NitroLiveSync_WriteCapabilitiesJson(ls_buf_write_cb, &b, capsMask);
+    return b.len;
+}
+
+int NitroLiveSync_WriteHelloCapsJson(NitroLiveSyncWriteFn writeFn, void *ctx, uint32_t seq, const char *session,
+                                     const char *platform, const char *game, const char *hostname,
+                                     uint8_t boxCount, uint32_t capsMask)
 {
     JsonOut j = { writeFn, ctx, 0 };
 
     j_envelope(&j, seq, session, "hello");
-    j_fmt(&j, ",\"protocol\":%u,\"game\":", (unsigned)NITRO_LIVESYNC_PROTOCOL_VERSION);
+    j_fmt(&j, ",\"protocol\":%u,\"platform\":", (unsigned)NITRO_LIVESYNC_PROTOCOL_VERSION);
+    j_str(&j, (platform != NULL && platform[0] != '\0') ? platform : "3ds");
+    j_lit(&j, ",\"game\":");
     j_str(&j, game != NULL ? game : "black2");
     j_lit(&j, ",\"hostname\":");
     j_str(&j, hostname != NULL ? hostname : "pokebw.local");
-    j_fmt(&j, ",\"boxCount\":%u}", (unsigned)boxCount);
+    j_fmt(&j, ",\"boxCount\":%u,\"capabilities\":", (unsigned)boxCount);
+    if (NitroLiveSync_WriteCapabilitiesJson(writeFn, ctx, capsMask) != 0) {
+        j.err = -1;
+    }
+    j_raw(&j, "}", 1);
     return j.err;
+}
+
+int NitroLiveSync_WriteHelloJson(NitroLiveSyncWriteFn writeFn, void *ctx, uint32_t seq, const char *session,
+                                 const char *game, const char *hostname, uint8_t boxCount)
+{
+    return NitroLiveSync_WriteHelloCapsJson(writeFn, ctx, seq, session, "3ds", game, hostname,
+                                            boxCount, NITRO_LS_CAPS_BASE);
 }
 
 int NitroLiveSync_WritePartyJson(NitroLiveSyncWriteFn writeFn, void *ctx, uint32_t seq, const char *session,
@@ -1345,7 +1460,9 @@ int NitroLiveSync_BattleHasDiff(const NitroLiveSyncBattleInfo *prev, const Nitro
     if (prev == NULL) {
         return 1;
     }
-    if (prev->turn != curr->turn || prev->allyCount != curr->allyCount || prev->foeCount != curr->foeCount) {
+    if (prev->turn != curr->turn || prev->allyCount != curr->allyCount || prev->foeCount != curr->foeCount ||
+        prev->weather != curr->weather || prev->weatherTurns != curr->weatherTurns ||
+        prev->fieldFlags != curr->fieldFlags) {
         return 1;
     }
     for (i = 0; i < curr->allyCount && i < NITRO_LIVESYNC_MAX_BATTLE_ALLY; i++) {
@@ -1379,6 +1496,15 @@ int NitroLiveSync_WriteBattleUpdateJson(NitroLiveSyncWriteFn writeFn, void *ctx,
     j_envelope(&j, seq, session, "battle_update");
     if (prev->turn != curr->turn) {
         j_fmt(&j, ",\"turn\":%u", (unsigned)curr->turn);
+    }
+    if (prev->weather != curr->weather || prev->weatherTurns != curr->weatherTurns) {
+        j_fmt(&j, ",\"weather\":%u,\"weatherTurns\":%u",
+              (unsigned)curr->weather, (unsigned)curr->weatherTurns);
+    }
+    if (prev->fieldFlags != curr->fieldFlags) {
+        j_fmt(&j, ",\"fieldFlags\":%u,\"waitingForCommand\":%s",
+              (unsigned)curr->fieldFlags,
+              (curr->fieldFlags & NITRO_LS_FIELD_WAITING_CMD) ? "true" : "false");
     }
 
     for (i = 0; i < curr->allyCount && i < NITRO_LIVESYNC_MAX_BATTLE_ALLY; i++) {
@@ -1450,8 +1576,9 @@ int NitroLiveSync_WriteSnapshotJson(NitroLiveSyncWriteFn writeFn, void *ctx, uin
     /* Trainer & metadata */
     j_lit(&j, ",\"trainer\":{\"name\":");
     j_str(&j, s->trainerName);
-    j_fmt(&j, ",\"tid\":%u,\"sid\":%u,\"gender\":%u,\"playSeconds\":%lu}",
-          (unsigned)s->tid, (unsigned)s->sid, (unsigned)s->gender, (unsigned long)s->playSeconds);
+    j_fmt(&j, ",\"tid\":%u,\"sid\":%u,\"gender\":%u,\"money\":%lu,\"playSeconds\":%lu}",
+          (unsigned)s->tid, (unsigned)s->sid, (unsigned)s->gender,
+          (unsigned long)s->money, (unsigned long)s->playSeconds);
     j_fmt(&j, ",\"difficulty\":\"%s\",\"starter\":", difficulty_name(s->difficulty));
     sname = starter_name(s->starter);
     if (sname != NULL) {
@@ -1465,6 +1592,17 @@ int NitroLiveSync_WriteSnapshotJson(NitroLiveSyncWriteFn writeFn, void *ctx, uin
         j_fmt(&j, ",\"playerPos\":{\"zoneId\":%u,\"x\":%ld,\"y\":%ld,\"z\":%ld,\"facing\":%u}",
               (unsigned)s->playerPos.zoneId, (long)s->playerPos.x, (long)s->playerPos.y,
               (long)s->playerPos.z, (unsigned)s->playerPos.facing);
+    }
+    if (s->levelCap > 0u) {
+        j_fmt(&j, ",\"levelCap\":%u", (unsigned)s->levelCap);
+    }
+    if (s->nuzlocke) {
+        j_lit(&j, ",\"nuzlocke\":true");
+    }
+    if (s->hasLocation) {
+        j_fmt(&j, ",\"location\":{\"zoneId\":%u,\"gridX\":%d,\"gridY\":%d,\"gridZ\":%d,\"facing\":%u,\"weather\":%u}",
+              (unsigned)s->zoneId, (int)s->gridX, (int)s->gridY, (int)s->gridZ,
+              (unsigned)s->facing, (unsigned)s->fieldWeather);
     }
 
     /* Badges & leagues */

@@ -152,7 +152,15 @@ def build(game, jobs=None, stage='resident', debug=False, compat=None, clean=Fal
             report['platform_overrides'] = {
                 name: symbol_types.get(name, 'missing') for name in ('NitroPort_HeapFree',)
             }
-            if required or any(kind != 'T' for kind in report['platform_overrides'].values()):
+            if not debug:
+                from build_artifact import scan_forbidden_release_elf
+                elf_path = output / f'{game}-resident.elf'
+                bad_syms, bad_strs = scan_forbidden_release_elf(elf_path, symbol_types.keys())
+                report['forbidden_debug_symbols'] = bad_syms
+                report['forbidden_debug_strings'] = bad_strs
+            else:
+                bad_syms, bad_strs = [], []
+            if required or any(kind != 'T' for kind in report['platform_overrides'].values()) or bad_syms or bad_strs:
                 code = 1
                 report.update(build='fail', exit_code=code)
     report_path.write_text(json.dumps(report, indent=2) + '\n')

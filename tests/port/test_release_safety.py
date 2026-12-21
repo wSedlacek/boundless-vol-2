@@ -43,6 +43,17 @@ class ReleaseSafetyTests(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     verify_resident_build(path)
 
+            # Release verification must fail closed if any test-only symbol or string leaks into the ELF.
+            path.write_text(json.dumps(dict(report, forbidden_debug_symbols=['NitroPort_TestbedInit'])))
+            with self.assertRaisesRegex(ValueError, 'debug-only testbed'):
+                verify_resident_build(path)
+
+            tainted_elf = bytes(elf) + b'\0/ws/debug\0battle.trigger\0'
+            (root / 'black2-resident.elf').write_bytes(tainted_elf)
+            path.write_text(json.dumps(dict(report, elf_sha256=sha256(root / 'black2-resident.elf'))))
+            with self.assertRaisesRegex(ValueError, 'forbidden testbed strings'):
+                verify_resident_build(path)
+
     def test_manifest_pack_agreement_and_canonical_romfs_name(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)

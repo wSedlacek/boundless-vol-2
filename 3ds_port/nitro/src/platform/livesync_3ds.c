@@ -1591,6 +1591,18 @@ static int ls_format_room_json(char *buf, size_t cap)
 }
 
 /* Handles a newly accepted connection (HTTP or HTTPS). Returns 1 if upgraded to WebSocket (caller keeps conn open). */
+static uint32_t ls_runtime_capabilities(const char *game, uint8_t boxCount)
+{
+    uint32_t caps = NITRO_LS_CAPS_BASE;
+    if (boxCount > 24u || (game != NULL && strncmp(game, "boundless", 9) == 0)) {
+        caps |= NITRO_LS_CAP_BOUNDLESS_EXT;
+    }
+    if (sTlsConfigured) {
+        caps |= NITRO_LS_CAP_LAN_TLS;
+    }
+    return caps;
+}
+
 static int ls_handle_http(LsConn *conn)
 {
     char req[LS_HTTP_HEAD_MAX + 1];
@@ -1866,16 +1878,21 @@ static int ls_handle_http(LsConn *conn)
     }
     if (strcmp(path, "/api/v1/health") == 0) {
         char roomJson[256];
-        char body[1024];
+        char capsJson[256];
+        char body[1280];
         char lanWssUrl[96];
         ls_format_room_json(roomJson, sizeof(roomJson));
+        NitroLiveSync_FormatCapabilitiesJson(
+            capsJson, sizeof(capsJson),
+            ls_runtime_capabilities(sSnapStage.game[0] ? sSnapStage.game : NULL, sSnapStage.boxesTotal));
         if (sTlsHostname[0] != '\0') {
             snprintf(lanWssUrl, sizeof(lanWssUrl), "wss://%s:%u/ws", sTlsHostname, (unsigned)sPort);
         } else {
             lanWssUrl[0] = '\0';
         }
         int n = snprintf(body, sizeof(body),
-                         "{\"ok\":true,\"protocol\":%u,\"hostname\":\"%s\",\"ip\":\"%u.%u.%u.%u\","
+                         "{\"ok\":true,\"protocol\":%u,\"platform\":\"3ds\",\"capabilities\":%s,"
+                         "\"hostname\":\"%s\",\"ip\":\"%u.%u.%u.%u\","
                          "\"port\":%u,\"seq\":%lu,\"clients\":%d,"
                          "\"lanTlsReady\":%s,\"lanTlsHostname\":\"%s\",\"lanWssUrl\":\"%s\","
                          "\"lanTlsError\":\"%s\","
@@ -1883,7 +1900,7 @@ static int ls_handle_http(LsConn *conn)
                          "\"logs\":\"/api/v1/otel/logs\",\"snapshot\":\"/api/v1/otel/snapshot\","
                          "\"export\":\"/api/v1/otel/export\",\"config\":\"/api/v1/otel/config\","
                          "\"ws\":\"/ws/otel\",\"ui\":\"/debug\"},\"room\":%s}",
-                         (unsigned)NITRO_LIVESYNC_PROTOCOL_VERSION, sHostname,
+                         (unsigned)NITRO_LIVESYNC_PROTOCOL_VERSION, capsJson, sHostname,
                          (unsigned)((sIpHost >> 24) & 0xFFu), (unsigned)((sIpHost >> 16) & 0xFFu),
                          (unsigned)((sIpHost >> 8) & 0xFFu), (unsigned)(sIpHost & 0xFFu),
                          (unsigned)sPort, (unsigned long)sSeq, ls_count_clients(),
@@ -2184,6 +2201,27 @@ static void ws_handle_client_msg(int slot, const char *msg, size_t len)
         uint64_t utcSec = 0;
         if (ls_extract_json_u64(text, "utcUnixSec", &utcSec) && utcSec >= 1577836800ULL) {
             NitroPort_OtelSyncUtcUnixSec(utcSec);
+        }
+    } else if (strstr(text, "\"capabilities\"") != NULL) {
+        char capsJson[384];
+        char resp[512];
+        int n;
+        NitroLiveSync_FormatCapabilitiesJson(
+            capsJson, sizeof(capsJson),
+            ls_runtime_capabilities(sSnapStage.game[0] ? sSnapStage.game : NULL, sSnapStage.boxesTotal));
+        n = snprintf(resp, sizeof(resp),
+                     "{\"seq\":%lu,\"session\":\"%s\",\"type\":\"capabilities\","
+                     "\"protocol\":%u,\"platform\":\"3ds\",\"capabilities\":%s}",
+                     (unsigned long)(++sSeq), sSession,
+                     (unsigned)NITRO_LIVESYNC_PROTOCOL_VERSION, capsJson);
+        if (n > 0) {
+            WsStreamCtx w;
+            memset(&w, 0, sizeof(w));
+            w.conn = sWs[slot].conn;
+            ws_stream_write(&w, resp, (size_t)n);
+            if (ws_stream_finish(&w) != 0) {
+                ls_close_ws_slot(slot);
+            }
         }
     }
 }
@@ -2534,7 +2572,8 @@ static void ws_service_client_requests(void)
             }
             memset(&w, 0, sizeof(w));
             w.conn = sWs[i].conn;
-            NitroLiveSync_WriteHelloJson(ws_stream_write, &w, ++sSeq, sSession, game, sHostname, boxes);
+            NitroLiveSync_WriteHelloCapsJson(ws_stream_write, &w, ++sSeq, sSession, "3ds",
+                                             game, sHostname, boxes, ls_runtime_capabilities(game, boxes));
             if (ws_stream_finish(&w) != 0) {
                 ls_close_ws_slot(i);
                 continue;

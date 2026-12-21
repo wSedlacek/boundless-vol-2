@@ -807,6 +807,82 @@ def build_parser() -> argparse.ArgumentParser:
     p_rep = sub.add_parser("report", help="Print summary for any NDS, 3DS, or parity run directory")
     p_rep.add_argument("run_dir", type=Path)
 
+    # Live WebSocket remote-control session / RPC command
+    p_live = sub.add_parser("live", help="Start or query a live WebSocket testbed session (NDS or 3DS)")
+    sub_live = p_live.add_subparsers(dest="live_cmd", required=True)
+
+    p_lsrv = sub_live.add_parser("serve", help="Boot an isolated NDS or 3DS instance exposing ws://127.0.0.1:<port>/ws/debug")
+    p_lsrv.add_argument("--platform", choices=PLATFORMS, required=True)
+    p_lsrv.add_argument("--save", default=None, help="Save catalog ID, .sav path, or 'blank' (optional when --setup is set)")
+    p_lsrv.add_argument("--setup", default=None, help="Run a pre-recorded setup from tests/replays/setups.json before serving")
+    p_lsrv.add_argument("--param", action="append", default=[], help="Setup parameter override as key=value (repeatable)")
+    p_lsrv.add_argument("--port", type=int, default=18765)
+    p_lsrv.add_argument("--boot", choices=("continue", "cgear_no", "none"), default=None)
+    p_lsrv.add_argument("--variant", default="vol2")
+    p_lsrv.add_argument("--rom", default=None)
+    p_lsrv.add_argument("--target", choices=sorted(replay_harness.TARGETS.keys()), default="boundless-b2-debug")
+    p_lsrv.add_argument("--no-fast-forward", action="store_true")
+    p_lsrv.add_argument("--window-mode", choices=run_azahar_test.WINDOW_MODES, default="hidden")
+
+    # Pre-recorded setup recipes (tests/replays/setups.json)
+    p_set = sub.add_parser("setup", help="List or run pre-recorded testbed setup scripts (NDS, 3DS, or both)")
+    sub_set = p_set.add_subparsers(dest="setup_cmd", required=True)
+
+    p_setl = sub_set.add_parser("list", help="List available pre-recorded setup scripts")
+    p_setl.add_argument("--platform", choices=PLATFORM_CHOICES, default=None)
+    p_setl.add_argument("--tag", default=None)
+
+    p_setr = sub_set.add_parser("run", help="Run a pre-recorded setup script on nds, 3ds, or both")
+    p_setr.add_argument("name", help="Setup ID or alias from tests/replays/setups.json")
+    p_setr.add_argument("--platform", choices=PLATFORM_CHOICES, default="3ds")
+    p_setr.add_argument("--param", action="append", default=[], help="Setup parameter override as key=value (repeatable)")
+    p_setr.add_argument("--save", default=None, help="Override setup save (catalog ID, .sav path, or 'blank')")
+    p_setr.add_argument("--variant", default="vol2")
+    p_setr.add_argument("--rom", default=None)
+    p_setr.add_argument("--target", choices=sorted(replay_harness.TARGETS.keys()), default="boundless-b2-debug")
+    p_setr.add_argument("--out", type=Path, default=None, help="Output directory for screenshots and setup_report.json")
+    p_setr.add_argument("--port", type=int, default=None, help="Optional fixed WebSocket port (useful with --keep-open)")
+    p_setr.add_argument("--keep-open", action="store_true", help="Keep the live WebSocket server running after setup completes")
+    p_setr.add_argument("--no-fast-forward", action="store_true")
+    p_setr.add_argument("--window-mode", choices=run_azahar_test.WINDOW_MODES, default="hidden")
+
+    p_lrpc = sub_live.add_parser("rpc", help="Send a JSON-RPC command to a running testbed WebSocket server")
+    p_lrpc.add_argument("method", help="RPC method, e.g. state, battle.trigger, warp, bag.give, party.set")
+    p_lrpc.add_argument("--params", default="{}", help="JSON object params string")
+    p_lrpc.add_argument("--host", default="127.0.0.1")
+    p_lrpc.add_argument("--port", type=int, default=18765)
+
+    p_lshot = sub_live.add_parser("screenshot", help="Capture a live screenshot from a running testbed server")
+    p_lshot.add_argument("out_png", type=Path)
+    p_lshot.add_argument("--host", default="127.0.0.1")
+    p_lshot.add_argument("--port", type=int, default=18765)
+
+    # Mock in-game battle simulator (debug-only on 3DS, live RAM on NDS)
+    p_btl = sub.add_parser("battle", help="Trigger and simulate a mock in-game battle on nds, 3ds, or both")
+    p_btl.add_argument("--platform", choices=PLATFORM_CHOICES, default="3ds")
+    p_btl.add_argument("--save", default="boundless-route19-starter")
+    p_btl.add_argument("--mode", choices=("wild", "trainer", "custom"), default="wild")
+    p_btl.add_argument("--style", choices=("single", "double", "triple", "rotation"), default="single")
+    p_btl.add_argument("--trainer-id", type=int, default=0)
+    p_btl.add_argument("--trainer-id2", type=int, default=0)
+    p_btl.add_argument("--partner-id", type=int, default=0)
+    p_btl.add_argument("--species", type=int, default=25, help="Wild foe NatDex species ID")
+    p_btl.add_argument("--level", type=int, default=50, help="Wild foe level")
+    p_btl.add_argument("--form", type=int, default=0)
+    p_btl.add_argument("--ability", type=int, default=None)
+    p_btl.add_argument("--item", type=int, default=None)
+    p_btl.add_argument("--moves", default=None, help="Comma-separated foe move IDs")
+    p_btl.add_argument("--spec-json", default=None, help="Full JSON battle spec (overrides individual flags)")
+    p_btl.add_argument("--turns", type=int, default=2, help="Number of turns to execute")
+    p_btl.add_argument("--move-slot", type=int, default=0, help="Player move slot (0..3) each turn")
+    p_btl.add_argument("--weather", type=int, default=None)
+    p_btl.add_argument("--rng-seed", type=int, default=None)
+    p_btl.add_argument("--capture-anim", action="store_true")
+    p_btl.add_argument("--out", type=Path, default=None)
+    p_btl.add_argument("--variant", default="vol2")
+    p_btl.add_argument("--rom", default=None)
+    p_btl.add_argument("--target", choices=sorted(replay_harness.TARGETS.keys()), default="boundless-b2-debug")
+
     return parser
 
 
@@ -978,6 +1054,214 @@ def main(argv: list[str] | None = None) -> int:
         if not rp.is_file():
             raise FileNotFoundError(f"no report.json or parity_report.json in {args.run_dir}")
         print_report_summary(json.loads(rp.read_text(encoding="utf-8")))
+        return 0
+
+    if args.cmd == "live":
+        import testbed_client  # type: ignore
+
+        if args.live_cmd == "rpc":
+            params = json.loads(args.params)
+            with testbed_client.TestbedClient(args.host, args.port) as cl:
+                res = cl.rpc(args.method, params)
+                print(json.dumps(res, indent=2))
+            return 0
+        if args.live_cmd == "screenshot":
+            with testbed_client.TestbedClient(args.host, args.port) as cl:
+                info = cl.screenshot(args.out_png)
+                print(json.dumps(info, indent=2))
+            return 0
+        if args.live_cmd == "serve":
+            import testbed_setups  # type: ignore
+
+            setup_spec = None
+            setup_canonical = None
+            setup_params = testbed_setups.parse_param_overrides(args.param)
+            if args.setup:
+                setup_canonical, setup_spec = testbed_setups.get_setup(args.setup)
+            save_ref = args.save or (str(setup_spec["save"]) if setup_spec else None)
+            if not save_ref:
+                raise SystemExit("error: specify --save or --setup")
+            if args.boot is not None:
+                boot_mode = args.boot
+            elif setup_spec is not None:
+                boot_by_plat = setup_spec.get("boot_by_platform") or {}
+                boot_mode = str(boot_by_plat.get(args.platform, setup_spec.get("boot", "continue")))
+            else:
+                boot_mode = "continue"
+
+            sess = testbed_client.TestbedSession(
+                platform=args.platform,
+                save=save_ref,
+                variant=args.variant,
+                rom=args.rom,
+                target=args.target,
+                port=args.port,
+                boot=boot_mode,
+                fast_forward=not args.no_fast_forward,
+                window_mode=args.window_mode,
+            )
+            cl = sess.start()
+            try:
+                if setup_canonical is not None:
+                    rep = testbed_setups.run_setup(
+                        cl,
+                        setup_canonical,
+                        params=setup_params,
+                        fast_forward=not args.no_fast_forward,
+                    )
+                    status = "PASS" if rep["passed"] else "FAIL"
+                    print(
+                        f"[setup:{setup_canonical}:{args.platform}] {status} in {rep['elapsed_sec']}s "
+                        f"(in_overworld={rep['in_overworld']}, in_battle={rep['in_battle']}, party={rep['party_count']})",
+                        flush=True,
+                    )
+                    for fail in rep["failures"]:
+                        print(f"  FAIL: {fail}", flush=True)
+                print(
+                    f"[live:{args.platform}] ready at http://127.0.0.1:{sess.port} "
+                    f"(ws://127.0.0.1:{sess.port}/ws/debug); Ctrl+C to stop",
+                    flush=True,
+                )
+                while True:
+                    cl.poll_events(wait_s=0.5)
+            except KeyboardInterrupt:
+                pass
+            finally:
+                sess.stop()
+            return 0
+
+    if args.cmd == "setup":
+        import testbed_client  # type: ignore
+        import testbed_setups  # type: ignore
+
+        if args.setup_cmd == "list":
+            setups = testbed_setups.list_setups(platform=args.platform, tag=args.tag)
+            print(f"{'SETUP':26s} {'PLATFORMS':10s} {'SAVE':26s} {'TAGS':24s} DESCRIPTION")
+            for name, spec in setups.items():
+                plats = ",".join(spec.get("platforms", ("nds", "3ds")))
+                tags = ",".join(spec.get("tags", ()))
+                print(f"{name:26s} {plats:10s} {str(spec.get('save', '-')):26s} {tags:24s} {spec.get('description', '')}")
+            return 0
+
+        if args.setup_cmd == "run":
+            canonical, spec = testbed_setups.get_setup(args.name)
+            params = testbed_setups.parse_param_overrides(args.param)
+            if args.keep_open and args.platform == "both":
+                raise SystemExit("error: --keep-open requires --platform nds or --platform 3ds")
+
+            plats = list(PLATFORMS) if args.platform == "both" else [args.platform]
+            out_root = allocate_run_dir(BUILD / "replays" / "setups", canonical, out_dir=args.out)
+            summary: dict = {"setup": canonical, "params": params, "results": {}}
+            all_passed = True
+
+            for plat in plats:
+                plat_dir = out_root / plat if len(plats) > 1 else out_root
+                boot_by_plat = spec.get("boot_by_platform") or {}
+                boot_mode = str(boot_by_plat.get(plat, spec.get("boot", "continue")))
+                save_ref = args.save or str(spec["save"])
+                sess = testbed_client.TestbedSession(
+                    platform=plat,
+                    save=save_ref,
+                    variant=args.variant,
+                    rom=args.rom,
+                    target=args.target,
+                    port=args.port,
+                    boot=boot_mode,
+                    fast_forward=not args.no_fast_forward,
+                    window_mode=args.window_mode,
+                )
+                cl = sess.start()
+                try:
+                    rep = testbed_setups.run_setup(
+                        cl,
+                        canonical,
+                        params=params,
+                        out_dir=plat_dir,
+                        fast_forward=not args.no_fast_forward,
+                    )
+                    summary["results"][plat] = rep
+                    status = "PASS" if rep["passed"] else "FAIL"
+                    if not rep["passed"]:
+                        all_passed = False
+                    print(
+                        f"[{status}] setup={canonical} ({plat}, {rep['elapsed_sec']}s) "
+                        f"in_overworld={rep['in_overworld']} in_battle={rep['in_battle']} "
+                        f"party={rep['party_count']} sheet={rep.get('sheet')}"
+                    )
+                    for fail in rep["failures"]:
+                        print(f"  FAIL: {fail}")
+                    if args.keep_open:
+                        print(
+                            f"[live:{plat}] setup ready at http://127.0.0.1:{sess.port} "
+                            f"(ws://127.0.0.1:{sess.port}/ws/debug); Ctrl+C to stop",
+                            flush=True,
+                        )
+                        try:
+                            while True:
+                                cl.poll_events(wait_s=0.5)
+                        except KeyboardInterrupt:
+                            pass
+                finally:
+                    sess.stop()
+
+            report_path = out_root / "setup_report.json"
+            report_path.write_text(json.dumps(summary, indent=2) + "\n", encoding="utf-8")
+            print(f"[setup] report: {report_path}")
+            return 0 if all_passed else 1
+
+    if args.cmd == "battle":
+        import testbed_client  # type: ignore
+
+        if args.spec_json:
+            bspec = json.loads(args.spec_json)
+        else:
+            bspec = {"mode": args.mode, "style": args.style, "no_blackout": True}
+            if args.mode == "trainer":
+                bspec["trainer_id"] = args.trainer_id
+                if args.trainer_id2:
+                    bspec["trainer_id2"] = args.trainer_id2
+                if args.partner_id:
+                    bspec["partner_id"] = args.partner_id
+            else:
+                bspec["species"] = args.species
+                bspec["level"] = args.level
+                bspec["form"] = args.form
+                if args.ability is not None:
+                    bspec["ability"] = args.ability
+                if args.item is not None:
+                    bspec["item"] = args.item
+                if args.moves:
+                    bspec["moves"] = [int(m.strip(), 0) for m in args.moves.split(",") if m.strip()]
+            if args.weather is not None:
+                bspec["weather"] = args.weather
+            if args.rng_seed is not None:
+                bspec["rng_seed"] = args.rng_seed
+
+        plats = list(PLATFORMS) if args.platform == "both" else [args.platform]
+        out_root = allocate_run_dir(BUILD / "replays" / "battle-sim", f"{args.mode}-sim", out_dir=args.out)
+        summary: dict = {"spec": bspec, "results": {}}
+        for plat in plats:
+            plat_dir = out_root / plat
+            with testbed_client.TestbedSession(
+                platform=plat,
+                save=args.save,
+                variant=args.variant,
+                rom=args.rom,
+                target=args.target,
+            ) as cl:
+                res = testbed_client.simulate_battle(
+                    cl,
+                    bspec,
+                    turns=[{"move_slot": args.move_slot} for _ in range(max(0, args.turns))],
+                    capture_dir=plat_dir,
+                    capture_anim=args.capture_anim,
+                )
+                summary["results"][plat] = res
+        report_path = out_root / "battle_sim_report.json"
+        report_path.write_text(json.dumps(summary, indent=2) + "\n", encoding="utf-8")
+        print(f"[battle-sim] report: {report_path}")
+        for plat, res in summary["results"].items():
+            print(f"  {plat.upper():3s}: {len(res['turns'])} turn(s) in {res['elapsed_sec']}s | sheet={res.get('sheet')}")
         return 0
 
     return 2

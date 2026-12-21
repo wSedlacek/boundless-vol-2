@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'bun:test';
 import { dexKicker } from '../src/lib/trainer-dossier';
 import {
+  BATTLE_FIELD_FLAGS,
   BATTLE_MON_FLAGS,
   applyLiveBattleUpdate,
   buildBattleMonPayload,
@@ -10,6 +11,7 @@ import {
   formatGenderLabel,
   formatGenderSuffix,
   normalizeLiveBattle,
+  normalizeLiveSyncCapabilities,
   normalizeMonGender,
   normalizeWireMon,
 } from '../src/lib/profile/battle-wire';
@@ -194,6 +196,47 @@ describe('Unova Link LiveSync v2 battle wire protocol', () => {
     expect(turn2?.ally?.[0]?.ivs).toEqual([31, 31, 31, 31, 31, 31]); // preserved across delta!
     expect(turn2?.foe?.[0]?.hp).toBe(42);
     expect(turn2?.foe?.[0]?.status).toBe(1);
+
+    // LiveSync v3 battle field conditions & capability negotiation
+    const fieldStart = normalizeLiveBattle(
+      {
+        kind: 'trainer',
+        style: 'double',
+        turn: 1,
+        weather: 2,
+        weatherTurns: 5,
+        fieldFlags: BATTLE_FIELD_FLAGS.TRICK_ROOM | BATTLE_FIELD_FLAGS.WAITING_CMD,
+        ally: [],
+        foe: [],
+      },
+      identitySpecies,
+    );
+    expect(fieldStart?.weather).toBe(2);
+    expect(fieldStart?.weatherTurns).toBe(5);
+    expect(fieldStart?.trickRoom).toBe(true);
+    expect(fieldStart?.gravity).toBe(false);
+    expect(fieldStart?.waitingForCommand).toBe(true);
+
+    const fieldDelta = applyLiveBattleUpdate(
+      fieldStart,
+      {
+        type: 'battle_update',
+        turn: 2,
+        weather: 4,
+        weatherTurns: 3,
+        fieldFlags: BATTLE_FIELD_FLAGS.GRAVITY,
+      },
+      identitySpecies,
+    );
+    expect(fieldDelta?.weather).toBe(4);
+    expect(fieldDelta?.weatherTurns).toBe(3);
+    expect(fieldDelta?.trickRoom).toBe(false);
+    expect(fieldDelta?.gravity).toBe(true);
+    expect(fieldDelta?.waitingForCommand).toBe(false);
+
+    const caps = normalizeLiveSyncCapabilities(['snapshot', 'battle_live', 'battle_field', 'location']);
+    expect(caps.has('battle_field')).toBe(true);
+    expect(caps.has('mock_battle')).toBe(false);
 
     // Switch out + stage reset + foe faint + next foe sends in
     const turn3 = applyLiveBattleUpdate(
