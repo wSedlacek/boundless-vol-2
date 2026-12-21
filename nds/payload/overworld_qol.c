@@ -76,11 +76,12 @@ static inline uint32_t is_ow_encounters_enabled(void) {
 //   +0x0C/+0x0E step target x/z, +0x11 stepping flag.
 // BSS+0xBB8 counts field ticks (one per 2 vsync). Directions: 0 up, 1 down, 2 left, 3 right.
 //
-// Bold enough spawns (see ow_slot_reaction) notice a nearby player standing on their
-// terrain, chase them while staying on that terrain, and start the battle once they stand
-// next to the player or the player's follower. Chase speed and pursuit tenacity scale with
-// species Base Speed and temperament (normal mons are outrunnable at 5..9 field ticks/tile;
-// elite fast/ferocious mons sprint at 2..3 ticks/tile, faster than player running at 4).
+// Bold enough spawns (see ow_slot_reaction) notice a nearby player even outside their
+// terrain (turning to watch with '...'), then chase or flee once the player steps onto
+// that terrain and start the battle once they stand next to the player or follower.
+// Chase speed and pursuit tenacity scale with species Base Speed and temperament
+// (normal mons are outrunnable at 5..9 field ticks/tile; elite fast/ferocious mons
+// sprint at 2..3 ticks/tile, faster than player running at 4).
 // The original bump check (patched to call c_hook_ow_bump_check) accepts these pounces.
 
 #define OW_SLOT_COUNT            12u
@@ -92,22 +93,6 @@ static inline uint32_t is_ow_encounters_enabled(void) {
 
 #define OW_SPAWN_GRACE_TICKS     12u    // grace after spawning before reacting (~0.40s = 3 run tiles)
 #define OW_AGGRO_COOLDOWN        180u   // field ticks after a pounce before another
-
-#define OW_AGGRO_IDLE            0u
-#define OW_AGGRO_NOTICE          1u
-#define OW_AGGRO_CHASING         2u
-#define OW_AGGRO_SEARCHING       3u
-#define OW_AGGRO_SPOOKED         4u
-#define OW_AGGRO_FLEEING         5u
-#define OW_AGGRO_GRACE           6u     // newly spawned; cannot aggro, pounce, or spook yet
-
-#define OW_MARK_EXCLAIM          0u     // FLDEFF_GYOE type 0: '!' (player attacked wild mon)
-#define OW_MARK_QUESTION         1u     // FLDEFF_GYOE type 1: '?' (searching)
-#define OW_MARK_ELLIPSIS         3u     // FLDEFF_GYOE type 3: '...' (thinking: notice / spooked)
-#define OW_MARK_ANGRY            5u     // FLDEFF_GYOE ext +0x38: a/0/7/4[163] angry face (chasing)
-#define OW_MARK_ENGAGE           6u     // FLDEFF_GYOE ext +0x3C: a/0/7/4[175] bold '!' (combat start)
-#define OW_MARK_SCARED           7u     // FLDEFF_GYOE ext +0x40: a/0/7/4[179] scared face (fleeing)
-#define OW_MARK_CLEAR            0xFFu
 
 #define OW_GYOE_AUTO_UPDATE_FN   0x021B4035u
 
@@ -652,7 +637,7 @@ static void ow_aggro_tick(uint32_t gameSys, uint32_t fieldMap) {
     int32_t pz = *(const int16_t*)(pm + 0x40u);
     uint32_t frame = *OW_FRAME_PTR;
 
-    // Reactions only apply while the player stands on the spawn's own terrain (grass, water...).
+    // Notice applies across terrain boundaries; chasing, fleeing, and pouncing require matching terrain.
     uint32_t ctx[5];
     BB2_OW_MAP_CTX_INIT_FN(ctx, (void*)fieldMap, pm);
     if (ctx[0] == 0u) return;
@@ -701,83 +686,44 @@ static void ow_aggro_tick(uint32_t gameSys, uint32_t fieldMap) {
 
         int32_t mx = *(const int16_t*)((const uint8_t*)actor + 0x3Cu);
         int32_t mz = *(const int16_t*)((const uint8_t*)actor + 0x40u);
-        int32_t dx = px - mx;
-        int32_t dz = pz - mz;
-        int32_t adx = ow_abs(dx), adz = ow_abs(dz);
-        uint32_t active = (st != OW_AGGRO_IDLE && st != OW_AGGRO_SEARCHING) ? 1u : 0u;
-        int32_t range = (int32_t)sight + (active ? (int32_t)s_ow_tier_give_up[tier] : 0);
-        uint32_t sees = (*(const uint16_t*)((const uint8_t*)actor + 0x3Eu) == py &&
-                         adx <= range && adz <= range &&
-                         playerBehavior == *(const uint16_t*)(slot + 0x16u)) ? 1u : 0u;
+        int32_t adx = ow_abs(px - mx), adz = ow_abs(pz - mz);
+        uint32_t sameLayer = (*(const uint16_t*)((const uint8_t*)actor + 0x3Eu) == py) ? 1u : 0u;
+        uint32_t onTerrain = (playerBehavior == *(const uint16_t*)(slot + 0x16u)) ? 1u : 0u;
+        uint32_t noticeMin = s_ow_tier_notice_min[tier];
+        if (react < 0 && repelActive && noticeMin > 8u) noticeMin = 8u;
+        uint32_t noticeWait = noticeMin + ((h >> 6) & 7u);
+        uint32_t searchWait = s_ow_tier_search_min[tier] + (((h >> 9) & 7u) * 7u);
+        uint8_t nextSt = (uint8_t)st;
+        uint8_t mark = OW_MARK_CLEAR;
+        uint32_t act = ow_react_step(react, sameLayer, adx, adz, onTerrain,
+                                     s_ow_tier_give_up[tier], noticeWait, searchWait,
+                                     &nextSt, &s_ow_aggro.wait[i], &mark);
+        s_ow_aggro.state[i] = (uint8_t)(tagBits | (nextSt & 7u));
 
-        if (!sees && st == OW_AGGRO_IDLE) continue;
+        if (act == OW_REACT_ACT_IDLE) continue;
+        if (act == OW_REACT_ACT_CLEAR) {
+            ow_aggro_mark(i, fieldMap, actor, OW_MARK_CLEAR);
+            continue;
+        }
 
-        // Keep searching/active chasers and fleers from despawning or wandering off.
+        // Keep noticing/searching/active chasers and fleers from despawning or wandering off.
         ow_keep_alive(mv, frame);
+        ow_aggro_mark(i, fieldMap, actor, mark);
 
-        if (!sees) {
-            // Fleeing Pokémon relax back to idle once the player leaves their terrain/sight.
-            if (st == OW_AGGRO_SPOOKED || st == OW_AGGRO_FLEEING) {
-                s_ow_aggro.state[i] = (uint8_t)(tagBits | OW_AGGRO_IDLE);
-                ow_aggro_mark(i, fieldMap, actor, OW_MARK_CLEAR);
-                continue;
-            }
-            if (st != OW_AGGRO_SEARCHING) {
-                s_ow_aggro.state[i] = (uint8_t)(tagBits | OW_AGGRO_SEARCHING);
-                s_ow_aggro.wait[i] = (uint8_t)(s_ow_tier_search_min[tier] + (((h >> 9) & 7u) * 7u));
-            } else if (s_ow_aggro.wait[i] == 0u) {
-                s_ow_aggro.state[i] = (uint8_t)(tagBits | OW_AGGRO_IDLE);
-                ow_aggro_mark(i, fieldMap, actor, OW_MARK_CLEAR);
-                continue;
-            }
-            ow_aggro_mark(i, fieldMap, actor, OW_MARK_QUESTION);
+        if (act == OW_REACT_ACT_LOOK_AROUND) {
             if ((s_ow_aggro.wait[i] & 31u) == 0u) {
                 ow_try_set_acmd(actor, ((s_ow_aggro.wait[i] >> 5) + h) & 3u);
             }
             continue;
         }
-
-        if (react < 0) {
-            // Afraid: show '...' while startled/thinking, then scared face (#179) while fleeing.
-            if (st != OW_AGGRO_SPOOKED && st != OW_AGGRO_FLEEING) {
-                uint32_t noticeMin = s_ow_tier_notice_min[tier];
-                if (repelActive && noticeMin > 8u) noticeMin = 8u;
-                s_ow_aggro.state[i] = (uint8_t)(tagBits | OW_AGGRO_SPOOKED);
-                s_ow_aggro.wait[i] = (uint8_t)(noticeMin + ((h >> 6) & 7u));
-                ow_try_set_acmd(actor, ow_dir_toward((const uint8_t*)actor, pm));
-                ow_aggro_mark(i, fieldMap, actor, OW_MARK_ELLIPSIS);
-                continue;
+        if (act == OW_REACT_ACT_LOOK_PLAYER) {
+            uint32_t needDir = ow_dir_toward((const uint8_t*)actor, pm);
+            if (*(const uint16_t*)((const uint8_t*)actor + 0x18u) != needDir) {
+                ow_try_set_acmd(actor, needDir);
             }
-            if (st == OW_AGGRO_SPOOKED) {
-                if (s_ow_aggro.wait[i] != 0u) {
-                    ow_aggro_mark(i, fieldMap, actor, OW_MARK_ELLIPSIS);
-                    continue;
-                }
-                s_ow_aggro.state[i] = (uint8_t)(tagBits | OW_AGGRO_FLEEING);
-            }
-            ow_aggro_mark(i, fieldMap, actor, OW_MARK_SCARED);
-        } else {
-            // Aggressive: show '...' while sizing up/thinking, then angry face (#163) while chasing.
-            if (st == OW_AGGRO_IDLE || st == OW_AGGRO_SPOOKED || st == OW_AGGRO_FLEEING) {
-                s_ow_aggro.state[i] = (uint8_t)(tagBits | OW_AGGRO_NOTICE);
-                s_ow_aggro.wait[i] = (uint8_t)(s_ow_tier_notice_min[tier] + ((h >> 6) & 7u));
-                ow_try_set_acmd(actor, ow_dir_toward((const uint8_t*)actor, pm));
-                ow_aggro_mark(i, fieldMap, actor, OW_MARK_ELLIPSIS);
-                continue;
-            }
-            if (st == OW_AGGRO_NOTICE) {
-                if (s_ow_aggro.wait[i] != 0u) {
-                    ow_aggro_mark(i, fieldMap, actor, OW_MARK_ELLIPSIS);
-                    continue;
-                }
-                s_ow_aggro.state[i] = (uint8_t)(tagBits | OW_AGGRO_CHASING);
-            } else if (st == OW_AGGRO_SEARCHING) {
-                // Re-entered grass/sight while searching: resume chasing immediately without delay.
-                s_ow_aggro.state[i] = (uint8_t)(tagBits | OW_AGGRO_CHASING);
-                s_ow_aggro.wait[i] = 0u;
-            }
-            ow_aggro_mark(i, fieldMap, actor, OW_MARK_ANGRY);
-
+            continue;
+        }
+        if (act == OW_REACT_ACT_CHASE) {
             // Next to the player or their follower: must turn to face them before pouncing.
             const uint8_t* adj = ow_adj_target(mx, mz, pm, follower);
             if (adj || adx + adz == 0) {
@@ -794,7 +740,7 @@ static void ow_aggro_tick(uint32_t gameSys, uint32_t fieldMap) {
         if (s_ow_aggro.wait[i] != 0u || B2_MMDL_CanSetAcmd(actor) == 0u) continue;
         if (ctx[3] == 0u || ctx[4] == 0u) return;
 
-        uint32_t chasing = (react >= 0) ? 1u : 0u;
+        uint32_t chasing = (act == OW_REACT_ACT_CHASE) ? 1u : 0u;
         uint32_t walkKind = 16u;
         uint8_t stepWait = ow_move_pace(tier, ow_slot_base_spe(i, slot), h, frame, chasing, &walkKind);
         uint32_t dir = chasing
