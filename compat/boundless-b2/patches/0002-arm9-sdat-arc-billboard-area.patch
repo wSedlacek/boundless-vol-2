@@ -1,5 +1,5 @@
 diff --git a/src/gfl/archive/archive_arc_tool.c b/src/gfl/archive/archive_arc_tool.c
-index d137f1d94..2608183cc 100644
+index d137f1d..c6e0835 100644
 --- a/src/gfl/archive/archive_arc_tool.c
 +++ b/src/gfl/archive/archive_arc_tool.c
 @@ -4,6 +4,7 @@
@@ -58,7 +58,43 @@ index d137f1d94..2608183cc 100644
      FS_InitFile(&handle->file);
      FS_CreateFileFromMemory(&handle->file, data, size);
      GFL_ArcToolInit(handle);
-@@ -314,6 +321,7 @@ void *GFL_ArcToolReadHeapNew(ArcTool *handle, u32 fileId, HeapID heapId) {
+@@ -305,6 +312,35 @@ static void GFL_ArcToolInit(ArcTool *handle) {
+     handle->fimgOffset = fntbOffset + fntbSize;
+ }
+
++/* Read a run of small NARC members in two transfers. Remapped and oversized
++ * runs stay on the regular per-member path. */
++bool bb2_arc_read_batch(ArcTool *arc, uint32_t first, Bb2ArcBatch *batch) {
++    batch->count = 0;
++    if (first >= arc->fileCount) return false;
++    u32 count = arc->fileCount - first;
++    if (count > BB2_ARC_BATCH_COUNT) count = BB2_ARC_BATCH_COUNT;
++    u32 table = arc->fatbOffset + NARC_FATB_ENTRIES_OFFSET + first * sizeof(NarcFATBEntry);
++    u32 bytes = count * sizeof(NarcFATBEntry);
++    if (!FS_SeekFile(&arc->file, table, FS_SEEK_SET) ||
++        FS_ReadFile(&arc->file, batch->entries, bytes) != (s32)bytes) return false;
++
++    u32 base = batch->entries[0].start;
++    u32 end = base;
++    for (u32 i = 0; i < count; ++i) {
++        if (bb2_remap_arc_file_id(arc->arcId, first + i) != first + i ||
++            batch->entries[i].start < end || batch->entries[i].end < batch->entries[i].start) return false;
++        end = batch->entries[i].end;
++    }
++    u64 start = (u64)arc->fimgOffset + NARC_FIMG_DATA_OFFSET + base;
++    bytes = end - base;
++    if (bytes > sizeof(batch->data) || start + bytes > FS_GetFileLength(&arc->file) ||
++        !FS_SeekFile(&arc->file, (s32)start, FS_SEEK_SET) ||
++        FS_ReadFile(&arc->file, batch->data, bytes) != (s32)bytes) return false;
++    batch->first = first;
++    batch->count = count;
++    return true;
++}
++
+ void GFL_ArcToolFree(ArcTool *handle) {
+     FS_CloseFile(&handle->file);
+     GFL_HeapFree(handle);
+@@ -314,6 +350,7 @@ void *GFL_ArcToolReadHeapNew(ArcTool *handle, u32 fileId, HeapID heapId) {
      NarcFATBEntry entry;
      void *data;
  
@@ -66,7 +102,7 @@ index d137f1d94..2608183cc 100644
      if (!(handle->fileCount > fileId)) {
          GFL_DebugAssertFailEx(sAssertNameAndFormat, 0, "DatCount=%d, DatID=%d", handle->fileCount, fileId);
      }
-@@ -331,6 +339,7 @@ void *GFL_ArcToolReadHeapNew(ArcTool *handle, u32 fileId, HeapID heapId) {
+@@ -331,6 +368,7 @@ void *GFL_ArcToolReadHeapNew(ArcTool *handle, u32 fileId, HeapID heapId) {
  void GFL_ArcToolRead(ArcTool *handle, u32 fileId, void *dest) {
      NarcFATBEntry entry;
  
@@ -74,7 +110,7 @@ index d137f1d94..2608183cc 100644
      if (!(handle->fileCount > fileId)) {
          GFL_DebugAssertFailEx(sAssertNameAndFormat, 0, "DatCount=%d, DatID=%d", handle->fileCount, fileId);
      }
-@@ -344,6 +353,7 @@ void GFL_ArcToolRead(ArcTool *handle, u32 fileId, void *dest) {
+@@ -344,6 +382,7 @@ void GFL_ArcToolRead(ArcTool *handle, u32 fileId, void *dest) {
  u32 GFL_ArcToolGetDataLength(ArcTool *handle, u32 fileId) {
      NarcFATBEntry entry;
  
@@ -82,7 +118,7 @@ index d137f1d94..2608183cc 100644
      if (!(handle->fileCount > fileId)) {
          GFL_DebugAssertFailEx(sAssertNameAndFormat, 0, "DatCount=%d, DatID=%d", handle->fileCount, fileId);
      }
-@@ -356,6 +366,7 @@ u32 GFL_ArcToolGetDataLength(ArcTool *handle, u32 fileId) {
+@@ -356,6 +395,7 @@ u32 GFL_ArcToolGetDataLength(ArcTool *handle, u32 fileId) {
  void GFL_ArcToolReadRange(ArcTool *handle, u32 fileId, u32 offset, u32 size, void *dest) {
      u32 start;
  
@@ -90,7 +126,7 @@ index d137f1d94..2608183cc 100644
      if (!(handle->fileCount > fileId)) {
          GFL_DebugAssertFailEx(sAssertNameAndFormat, 0, "DatCount=%d, DatID=%d", handle->fileCount, fileId);
      }
-@@ -369,6 +380,7 @@ void GFL_ArcToolReadRange(ArcTool *handle, u32 fileId, u32 offset, u32 size, voi
+@@ -369,6 +409,7 @@ void GFL_ArcToolReadRange(ArcTool *handle, u32 fileId, u32 offset, u32 size, voi
  void GFL_ArcToolCopyDataOffset(ArcTool *handle, u32 fileId, u32 *offset) {
      u32 start;
  
@@ -98,7 +134,7 @@ index d137f1d94..2608183cc 100644
      if (!(handle->fileCount > fileId)) {
          GFL_DebugAssertFailEx(sAssertNameAndFormat, 0, "DatCount=%d, DatID=%d", handle->fileCount, fileId);
      }
-@@ -381,6 +393,7 @@ void GFL_ArcToolCopyDataOffset(ArcTool *handle, u32 fileId, u32 *offset) {
+@@ -381,6 +422,7 @@ void GFL_ArcToolCopyDataOffset(ArcTool *handle, u32 fileId, u32 *offset) {
  u32 GFL_ArcToolGetDataOffset(ArcTool *handle, u32 fileId) {
      u32 start;
  

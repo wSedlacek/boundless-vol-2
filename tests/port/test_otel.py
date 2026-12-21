@@ -366,6 +366,10 @@ int main(void)
     snap.windowStartTimeUnixNano = 1700000002000000000ULL;
     snap.timeUnixNano            = 1700000004000000000ULL;
     snap.context = octx;
+    snap.perf.pakPrefetched = 19;
+    snap.perf.pakPrefetchUsed = 13;
+    snap.perf.pakDemandMisses = 5;
+    snap.perf.pakWarmReads = 21;
     snap.perf.frame = 4441;
     snap.perf.vblank = 4450;
     snap.perf.windowSeconds = 2.0;
@@ -378,6 +382,7 @@ int main(void)
     snap.perf.gameReadWaitMs = 0.0;
     snap.perf.speedMultiplier = 4.0;
     snap.perf.speedComposeEvery = 2;
+    snap.perf.mixedSpeed = 1;
     snap.perf.displayFps = 29.9;
     snap.perf.displayBuildMs = 4.2;
     snap.perf.displayGpuMs = 6.1;
@@ -591,8 +596,17 @@ int main(void)
         self.assertIn('bw2.game.fps', metrics)
         self.assertIn('bw2.display.lcd_upper_interval_ms', metrics)
         self.assertIn('bw2.display.lcd_upper_p95_ms', metrics)
+        self.assertEqual(metrics['bw2.display.upper_idle']['gauge']['dataPoints'][0]['asDouble'], 0)
+        idle = {'bw2.display.upper_idle': 1, 'bw2.display.fps': 32, 'bw2.display.lcd_upper_p95_ms': 1003}
+        self.assertFalse(otel_tool.find_fps_dips({'_metric_windows': [idle]}))
+        dropped = {**idle, 'bw2.display.upper_present_dropped_window': 1}
+        self.assertTrue(otel_tool.find_fps_dips({'_metric_windows': [dropped]}))
         self.assertIn('bw2.display.lcd_upper_max_ms', metrics)
         self.assertIn('bw2.stall.game_count', metrics)
+        for name, value in [('prefetch_blocks', 19), ('prefetch_blocks_used', 13),
+                            ('demand_misses', 5), ('warm_reads', 21)]:
+            point = metrics['bw2.pak.' + name]['sum']['dataPoints'][0]
+            self.assertEqual(int(point['asInt']), value)
         self.assertIn('bw2.device.battery_level', metrics)
         self.assertIn('bw2.gfx.stereo_slider', metrics)
         self.assertIn('bw2.gfx.oam_engine_a_sprites', metrics)
@@ -605,6 +619,7 @@ int main(void)
         self.assertEqual(disp_attrs['game.time_of_day'], 'evening')
         self.assertEqual(disp_attrs['game.battle.move_id'], 53)
         self.assertTrue(disp_attrs['speed.fast_forward'])
+        self.assertTrue(disp_attrs['speed.mixed_window'])
         # Regression guard: NEVER emit monotonic/continuous keys into metric attributes (ClickHouse cardinality!)
         for forbidden in ('bw2.frame', 'bw2.vblank', 'game.player.x', 'quantile.p50', 'quantile.p95', 'samples.lost'):
             self.assertNotIn(forbidden, disp_attrs)
@@ -885,6 +900,23 @@ int main(void)
         self.assertIn('NitroPort_OtelIsVerbose() && ++sProfFrames >= PROF_EVERY', p0009)
         self.assertIn('NitroPort_OtelSetVerbose(', ls)
         self.assertIn('sdatCappedEnd', p0002)
+
+    def test_reconnect_only_skips_accepted_spans(self):
+        recent = otel_tool.RecentSpans()
+
+        def batch(*ids):
+            spans = [{'traceId': trace, 'spanId': span} for trace, span in ids]
+            return {'resourceSpans': [{'scopeSpans': [{'spans': spans}]}]}
+
+        first = batch(('a', '1'), ('a', '1'))
+        filtered, pending = recent.filter(first)
+        self.assertEqual(filtered, batch(('a', '1')))
+        self.assertEqual(recent.filter(first)[0], filtered)  # failed POST can retry
+        recent.accept(pending)
+        self.assertIsNone(recent.filter(first)[0])
+        overlap = batch(('a', '1'), ('a', '2'), ('b', '1'))
+        self.assertEqual(recent.filter(overlap)[0], batch(('a', '2'), ('b', '1')))
+        self.assertEqual(recent.filter({'resourceMetrics': []})[0], {'resourceMetrics': []})
 
     def test_cli_mdns_discovery_and_optional_host(self):
         parser = otel_tool.build_parser()

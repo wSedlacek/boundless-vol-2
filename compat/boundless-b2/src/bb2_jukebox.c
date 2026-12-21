@@ -5,6 +5,10 @@
 #include "jukebox_catalog.h"
 
 #include <string.h>
+#if defined(SDK_PORT_3DS)
+#include "nnsys/snd.h"
+extern void NitroPort_PakHintWave(uint32_t offset, uint32_t length);
+#endif
 
 static size_t jb_append_str(char *dst, size_t pos, size_t cap, const char *src, size_t max_chars) {
     size_t n = 0u;
@@ -127,7 +131,7 @@ uint32_t bb2_jukebox_find_index(uint16_t bgm_id) {
     return bb2_jukebox_find_track_index(bgm_id);
 }
 
-uint32_t bb2_jukebox_step_track(uint32_t cur_idx, int dir) {
+static uint32_t step_track(uint32_t cur_idx, int dir) {
     int32_t v = (int32_t)(cur_idx % BB2_JUKEBOX_TRACK_COUNT) + dir;
     if (v < 0) {
         v = (int32_t)BB2_JUKEBOX_TRACK_COUNT - 1;
@@ -135,6 +139,28 @@ uint32_t bb2_jukebox_step_track(uint32_t cur_idx, int dir) {
         v = 0;
     }
     return (uint32_t)v;
+}
+
+uint32_t bb2_jukebox_step_track(uint32_t cur_idx, int dir) {
+    uint32_t selected = step_track(cur_idx, dir);
+#if defined(SDK_PORT_3DS)
+    uint16_t next = bb2_jukebox_track_id(step_track(selected, dir));
+    const NNSSndArcSeqInfo *seq = next && NNS_SndArcGetCurrent() ? NNS_SndArcGetSeqInfo(next) : NULL;
+    const NNSSndArcBankInfo *bank = seq ? NNS_SndArcGetBankInfo(seq->param.bankNo) : NULL;
+    uint32_t offset = 0, bytes = 0;
+    for (unsigned i = 0; bank && i < NNS_SND_ARC_BANK_TO_WAVEARC_NUM; ++i) {
+        if (bank->waveArcNo[i] == NNS_SND_ARC_INVALID_WAVEARC_NO) continue;
+        const NNSSndArcWaveArcInfo *wave = NNS_SndArcGetWaveArcInfo(bank->waveArcNo[i]);
+        if (!wave || NNS_SndArcGetFileAddress(wave->fileId)) continue;
+        uint32_t size = NNS_SndArcGetFileSize(wave->fileId);
+        if (size > bytes) {
+            offset = NNS_SndArcGetFileOffset(wave->fileId);
+            bytes = size;
+        }
+    }
+    NitroPort_PakHintWave(offset, bytes);
+#endif
+    return selected;
 }
 
 uint32_t bb2_jukebox_step_category(uint32_t cur_idx, int dir) {

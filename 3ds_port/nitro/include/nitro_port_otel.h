@@ -365,6 +365,7 @@ typedef struct NitroOtelPerfWindow {
     double gameReadWaitMs;
     double speedMultiplier;
     int32_t speedComposeEvery;
+    uint8_t mixedSpeed;
     NitroOtelHistogram gameFrameIntervals;
 
     /* Display & compositor */
@@ -456,6 +457,7 @@ typedef struct NitroOtelPerfWindow {
     uint32_t pakDiskReadsTotal;
     uint64_t pakDiskBytesTotal;
     uint32_t pakCacheMissesTotal;
+    uint32_t pakPrefetched, pakPrefetchUsed, pakDemandMisses, pakWarmReads;
     uint32_t capturesCompletedTotal;
     uint32_t captures2dOnlyTotal;
     uint32_t capturesLostTotal;

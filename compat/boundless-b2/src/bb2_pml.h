@@ -23,6 +23,16 @@ typedef struct {
     uint16_t sprite_offset;
 } Bb2FormAsset;
 
+struct ArcTool;
+#define BB2_ARC_BATCH_COUNT 64u
+typedef struct {
+    uint32_t first, count;
+    struct { uint32_t start, end; } entries[BB2_ARC_BATCH_COUNT];
+    uint8_t data[8192];
+} Bb2ArcBatch;
+
+bool bb2_arc_read_batch(struct ArcTool *arc, uint32_t first, Bb2ArcBatch *batch);
+
 /* Domain A helpers */
 uint32_t bb2_remap_arc_file_id(uint32_t arc_id, uint32_t file_id);
 bool bb2_area_has_seasons(uint16_t area_id);

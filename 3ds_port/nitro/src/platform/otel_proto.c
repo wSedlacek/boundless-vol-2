@@ -1645,8 +1645,8 @@ int NitroOtel_WriteMetricsJson(NitroOtelWriteFn writeFn, void *ctx,
     const NitroOtelContext *oc;
     uint64_t tS, tW, tN;
     int first = 1;
-    NitroOtelAttr dimAttr[12];
-    NitroOtelAttr upperAttr[13];
+    NitroOtelAttr dimAttr[13];
+    NitroOtelAttr upperAttr[14];
     NitroOtelAttr lowerAttr[1];
     uint8_t dimN, upperN;
     uint8_t di;
@@ -1661,6 +1661,7 @@ int NitroOtel_WriteMetricsJson(NitroOtelWriteFn writeFn, void *ctx,
     tN = snap->timeUnixNano;
 
     dimN = build_metric_dim_attrs(dimAttr, 12u, oc, NULL);
+    NitroOtel_AttrBool(&dimAttr[dimN++], "speed.mixed_window", p->mixedSpeed);
     upperN = build_metric_dim_attrs(upperAttr, 13u, oc, "upper");
     NitroOtel_AttrStr(&lowerAttr[0], "display.screen", "lower");
 
@@ -1712,12 +1713,26 @@ int NitroOtel_WriteMetricsJson(NitroOtelWriteFn writeFn, void *ctx,
             m_gauge_dbl(&o, &first, "bw2.display.cmd_list_peak_ratio", "1", tW, tN, p->displayCmdListPeakRatio, NULL, 0);
             m_gauge_dbl(&o, &first, "bw2.display.under_fills_per_frame", "1", tW, tN, p->displayUnderFillsPerFrame, NULL, 0);
 
+            /* An unchanged top screen can go a second between presents while
+             * the lower menu animates. Preserve raw intervals and real stalls. */
+            int idle = 0;
+            if (!p->mixedSpeed && p->speedMultiplier == 1.0 && p->gameFps >= 55.0 &&
+                p->gameFrameIntervals.count && p->gameFrameIntervals.maxVal < 34.0 &&
+                !p->displayUpperPresentDroppedDelta && p->displayNew3dFps == 0.0) {
+                for (di = 0; di < p->drawerCount && di < NITRO_OTEL_MAX_DRAWERS; ++di) {
+                    const NitroOtelDrawerMetrics *d = &p->drawers[di];
+                    if (d->active && !strcmp(d->screen, "upper") && d->fps >= 50.0 && d->newFps <= 1.0)
+                        idle = 1;
+                }
+            }
+            NitroOtel_AttrBool(&upperAttr[upperN++], "display.upper_idle", idle);
+            m_gauge_dbl(&o, &first, "bw2.display.upper_idle", "1", tW, tN, idle, dimAttr, dimN);
             m_hist(&o, &first, "bw2.display.lcd_upper_interval_ms", "ms", tW, tN, &p->lcdUpperIntervals, upperAttr, upperN, dEx);
             if (p->lcdUpperIntervals.count > 0) {
                 m_gauge_dbl(&o, &first, "bw2.display.lcd_upper_p50_ms", "ms", tW, tN, p->lcdUpperIntervals.p50, NULL, 0);
-                m_gauge_dbl(&o, &first, "bw2.display.lcd_upper_p95_ms", "ms", tW, tN, p->lcdUpperIntervals.p95, dimAttr, dimN);
+                m_gauge_dbl(&o, &first, "bw2.display.lcd_upper_p95_ms", "ms", tW, tN, p->lcdUpperIntervals.p95, upperAttr, upperN);
                 m_gauge_dbl(&o, &first, "bw2.display.lcd_upper_p99_ms", "ms", tW, tN, p->lcdUpperIntervals.p99, NULL, 0);
-                m_gauge_dbl(&o, &first, "bw2.display.lcd_upper_max_ms", "ms", tW, tN, p->lcdUpperIntervals.maxVal, NULL, 0);
+                m_gauge_dbl(&o, &first, "bw2.display.lcd_upper_max_ms", "ms", tW, tN, p->lcdUpperIntervals.maxVal, upperAttr, upperN);
             }
             m_hist(&o, &first, "bw2.display.lcd_lower_interval_ms", "ms", tW, tN, &p->lcdLowerIntervals, lowerAttr, 1, NULL);
 
@@ -1806,6 +1821,10 @@ int NitroOtel_WriteMetricsJson(NitroOtelWriteFn writeFn, void *ctx,
     m_sum_u64(&o, &first, "bw2.fs.read_bytes", "By", tS, tN, p->fsReadBytesTotal);
     m_sum_u64(&o, &first, "bw2.pak.disk_reads", "1", tS, tN, p->pakDiskReadsTotal);
     m_sum_u64(&o, &first, "bw2.pak.disk_bytes", "By", tS, tN, p->pakDiskBytesTotal);
+    m_sum_u64(&o, &first, "bw2.pak.prefetch_blocks", "1", tS, tN, p->pakPrefetched);
+    m_sum_u64(&o, &first, "bw2.pak.prefetch_blocks_used", "1", tS, tN, p->pakPrefetchUsed);
+    m_sum_u64(&o, &first, "bw2.pak.demand_misses", "1", tS, tN, p->pakDemandMisses);
+    m_sum_u64(&o, &first, "bw2.pak.warm_reads", "1", tS, tN, p->pakWarmReads);
     m_sum_u64(&o, &first, "bw2.pak.cache_misses", "1", tS, tN, p->pakCacheMissesTotal);
     m_sum_u64(&o, &first, "bw2.capture.completed", "1", tS, tN, p->capturesCompletedTotal);
     m_sum_u64(&o, &first, "bw2.capture.2d_only", "1", tS, tN, p->captures2dOnlyTotal);

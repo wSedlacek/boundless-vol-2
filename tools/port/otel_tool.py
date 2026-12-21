@@ -306,6 +306,40 @@ def extract_metric_value(metric: dict):
     return None
 
 
+class RecentSpans:
+    """Reconnect snapshots can overlap even when their ending sequence changes."""
+
+    def __init__(self):
+        self.seen = {}
+
+    def filter(self, payload):
+        pending = {}
+        if 'resourceSpans' not in payload:
+            return payload, pending
+        resources = []
+        for resource in payload['resourceSpans']:
+            scopes = []
+            for scope in resource.get('scopeSpans', ()):
+                spans = []
+                for span in scope.get('spans', ()):
+                    key = (span.get('traceId'), span.get('spanId'))
+                    if all(key):
+                        if key in self.seen or key in pending:
+                            continue
+                        pending[key] = None
+                    spans.append(span)
+                if spans:
+                    scopes.append({**scope, 'spans': spans})
+            if scopes:
+                resources.append({**resource, 'scopeSpans': scopes})
+        return ({**payload, 'resourceSpans': resources} if resources else None), pending
+
+    def accept(self, pending):
+        self.seen.update(pending)
+        if len(self.seen) > 8192:
+            self.seen = dict.fromkeys(list(self.seen)[-4096:])
+
+
 def iter_otel_records(text: str):
     """Yield parsed OTLP/JSON objects from NDJSON text (skipping blank or partial trailing lines)."""
     for raw in text.splitlines():
@@ -640,6 +674,8 @@ def find_fps_dips(parsed: dict) -> list[dict]:
         if max_val == 0.0 and isinstance(upper_h, dict):
             max_val = float(upper_h.get('max', 0.0))
         drops = int(w.get('bw2.display.upper_present_dropped_window', 0))
+        if w.get('bw2.display.upper_idle') and not drops:
+            continue
         if (dfps > 0.0 and dfps < expected_min) or drops > 0 or (
             p95_val > (36.0 if speed > 1.1 else 20.0)
         ):
@@ -928,9 +964,14 @@ def cmd_forward(args: argparse.Namespace) -> int:
     text = Path(args.file).read_text(encoding='utf-8', errors='ignore')
     ok_count = 0
     err_count = 0
+    recent = RecentSpans()
     for obj in iter_otel_records(text):
+        obj, pending = recent.filter(obj)
+        if obj is None:
+            continue
         ok, status = forward_otlp_payload(args.endpoint, obj)
         if ok:
+            recent.accept(pending)
             ok_count += 1
         else:
             err_count += 1
@@ -942,6 +983,7 @@ def cmd_forward(args: argparse.Namespace) -> int:
 
 def cmd_live(args: argparse.Namespace) -> int:
     host, port = _resolve_cli_host_port(args.host)
+    recent = RecentSpans()
     sock = _ws_connect(host, port, '/ws/otel')
     sock.settimeout(None)
     save_fp = Path(args.save).open('a', encoding='utf-8') if args.save else None
@@ -966,7 +1008,9 @@ def cmd_live(args: argparse.Namespace) -> int:
                     save_fp.write(json.dumps(otlp, separators=(',', ':')) + '\n')
                     save_fp.flush()
                 if args.otlp_forward:
-                    forward_otlp_payload(args.otlp_forward, otlp)
+                    batch, pending = recent.filter(otlp)
+                    if batch is not None and forward_otlp_payload(args.otlp_forward, batch)[0]:
+                        recent.accept(pending)
             if mtype == 'otel_hello':
                 print(f'[HELLO] {obj}', flush=True)
             elif mtype == 'otel_metrics' and otlp:

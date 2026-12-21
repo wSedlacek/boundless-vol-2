@@ -41,6 +41,8 @@ typedef struct { int screens; } Drawer;
 static Drawer sDrawers[2] = {{ENGINE_A}, {ENGINE_B}};
 static int sDrawerCount = 2;
 static unsigned sHaltsSinceVBlankWork;
+static uint64_t sVBlankDoneTick, sMainDoneTick, ticks;
+static uint64_t svcGetSystemTick(void) { return ++ticks; }
 static bool sRemaster = true, sShowLog, sScreensDirty, sDrawPending = true;
 static void *sGeoThread;
 static unsigned liveControl = 0x11f10, liveOam = 1, drawnControl, drawnOam, draws, begins, traces;
@@ -67,6 +69,7 @@ int main(void) {
     // Main updates DISPCNT before a later V-blank replaces OAM.
     liveControl = 0x11e10; liveAControl = 2;
     NitroPort_GameFrameMainDone();
+    assert(sVBlankDoneTick == 1 && sMainDoneTick == 2);
     assert(draws == 1 && drawnControl == 0x11e10 && drawnOam == 1 && !sDrawPending);
     assert(aDraws == 1 && aControl == 1); // lower handoff cannot shift engine A
     NitroPort_GameFrameMainDone();
