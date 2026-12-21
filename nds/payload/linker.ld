@@ -21,7 +21,7 @@ SECTIONS {
     .data : ALIGN(4) {
         *(.data*)
     }
-    ASSERT(. <= 0x0223F380, "Layer 1 payload overflow into Vol. II-only ability slot")
+    ASSERT(. <= 0x0223F580, "Layer 1 payload overflow into Vol. II-only ability slot")
     .bss 0x02236660 (NOLOAD) : {
         *(.bss*)
         *(COMMON)
@@ -225,12 +225,14 @@ B2_GameData_GetSaveData_FN   = 0x02017935;
 B2_SaveData_GetEncountSave_FN = 0x0200DCF1;
 B2_OV36_EncCtx_Init_FN       = 0x021A0A1D;
 OW_GameData_GetParty_FN      = 0x0201735D;
-BB2_OW_FIELD_TICK_SYM        = 0x0223F8DD;
-BB2_OW_DESPAWN_SLOT_SYM      = 0x02240085;
-BB2_OW_WILD_ENCOUNTER_SYM    = 0x02240211;
-BB2_OW_GET_SLOT_ACTOR_SYM    = 0x022400A1;
-BB2_OW_MAP_CTX_INIT_SYM      = 0x022404BD;
-BB2_OW_SPACING_SYM           = 0x02240511;
+/* Thumb entry points within the relocated overworld AL6 blob. */
+BB2_OW_AL6                   = 0x0223F980;
+BB2_OW_FIELD_TICK_SYM        = BB2_OW_AL6 + 0x05D;
+BB2_OW_DESPAWN_SLOT_SYM      = BB2_OW_AL6 + 0x805;
+BB2_OW_WILD_ENCOUNTER_SYM    = BB2_OW_AL6 + 0x991;
+BB2_OW_GET_SLOT_ACTOR_SYM    = BB2_OW_AL6 + 0x821;
+BB2_OW_MAP_CTX_INIT_SYM      = BB2_OW_AL6 + 0xC3D;
+BB2_OW_SPACING_SYM           = BB2_OW_AL6 + 0xC91;
 B2_OV12_EvScriptCall_FN      = 0x0215366D;
 B2_OV33_FieldEvCheckArea_FN  = 0x02176EC5;
 B2_ActorSave_Init_FN         = 0x0200FB5D;

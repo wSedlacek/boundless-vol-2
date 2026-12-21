@@ -97,7 +97,7 @@ compares the entire extension and checks the original trainer getters.
 `NOCROSSREFS_TO` prevents permanent code and data from referencing this
 temporary section. The switch hooks, shared damage code and battle memory
 stay resident. ArenaLo and Heap 1 keep their addresses. Vol. II ability handlers
-occupy the final 1,536 bytes of the payload slot starting at `0x0223F180`.
+occupy the final 1,024 bytes of the payload slot starting at `0x0223F580`.
 
 ## Damage forecasting (`Hook_AI_CalcDamage`)
 

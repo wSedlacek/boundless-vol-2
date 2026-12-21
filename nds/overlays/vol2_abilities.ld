@@ -1,4 +1,4 @@
-/* Vol. II owns only the last 1536 bytes of the existing zero-filled payload slot. */
+/* Vol. II owns only the last 1024 bytes of the existing zero-filled payload slot. */
 ENTRY(Vol2Ability_Pinch)
 /* Overlay BL/entry sites reference these by address; keep them through LTO. */
 EXTERN(Vol2Ability_Pinch)
@@ -11,7 +11,7 @@ EXTERN(Vol2Ability_HeavyMetalEvents)
 EXTERN(Vol2Ability_LightMetalEvents)
 EXTERN(Vol2Ability_PickupEvents)
 SECTIONS {
-    . = 0x0223F380;
+    . = 0x0223F580;
     .text : { *(.text*) }
     .rodata : ALIGN(4) { *(.rodata*) }
     .data : ALIGN(4) { *(.data*) }

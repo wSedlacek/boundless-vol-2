@@ -91,7 +91,6 @@ static inline uint32_t is_ow_encounters_enabled(void) {
 #define OW_MOVE_STRIDE           0x14u
 #define OW_FRAME_PTR             ((volatile uint32_t*)(BB2_OW_BSS_BASE + 0xBB8u))
 
-#define OW_SPAWN_GRACE_TICKS     12u    // grace after spawning before reacting (~0.40s = 3 run tiles)
 #define OW_AGGRO_COOLDOWN        180u   // field ticks after a pounce before another
 
 #define OW_GYOE_AUTO_UPDATE_FN   0x021B4035u
@@ -188,6 +187,7 @@ static struct {
     uint8_t  wait[OW_SLOT_COUNT];    // +0x14: ticks remaining in grace / notice / step / search
     void*    mark[OW_SLOT_COUNT];    // +0x20: live GYOE_AUTO FLDEFF_TASK* per slot
     uint8_t  baseSpe[OW_SLOT_COUNT]; // +0x50: cached Personal Base Speed per slot (0 = uncached)
+    OwPursuit pursuit[OW_SLOT_COUNT];
 } s_ow_aggro;
 
 static inline int32_t ow_abs(int32_t v) { return v < 0 ? -v : v; }
@@ -217,11 +217,9 @@ static const uint8_t s_ow_tier_base_floor[7] = { 0u, 0u, 0u, 0u, 0u, 8u, 20u };
 static const uint8_t s_ow_tier_base_span[7]  = { 0u, 0u, 0u, 0u, 0u, 112u, 160u };
 // Pursuit tenacity & effort scaled by temperament (territorial -> aggressive -> ferocious):
 //   give_up:    extra tiles beyond sight before dropping chase/flee
-//   notice_min: base '...' thinking ticks before moving (+0..7 PID jitter)
 //   search_min: base '?' searching ticks after losing sight (+0..49 PID jitter)
 //   spe_bias:   effective Base Speed bonus from temperament effort/panic
 static const uint8_t s_ow_tier_give_up[7]    = { 2u, 2u, 1u, 1u, 1u, 3u, 5u };
-static const uint8_t s_ow_tier_notice_min[7] = { 5u, 8u, 10u, 14u, 18u, 13u, 9u };
 static const uint8_t s_ow_tier_search_min[7] = { 0u, 0u, 0u, 0u, 64u, 96u, 144u };
 static const int8_t  s_ow_tier_spe_bias[7]   = { 8, 0, -8, 0, -10, 0, 12 };
 
@@ -364,18 +362,20 @@ static uint32_t ow_tile_ok(uint8_t* slot, const uint8_t* actor, void* mmdlSys, c
     return zone[0] == *(const uint32_t*)(slot + 0x04u) ? 1u : 0u;
 }
 
-// Lazily cache Personal Base Speed (param 3) once per spawn so chasing/fleeing never hits NitroFS.
-__attribute__((noinline))
-static uint32_t ow_slot_base_spe(uint32_t i, uint8_t* slot) {
-    uint32_t spe = s_ow_aggro.baseSpe[i];
-    if (spe != 0u) return spe;
+static uint8_t ow_spawn_speed(uint8_t* slot) {
     uint32_t sp = *(const uint16_t*)(slot + 0x10u);
     void* pp = slot + 0x1Cu;
     uint32_t form = (B2_PokePara_GetParam(pp, 5u, 0u) == sp) ? B2_PokePara_GetParam(pp, 0x6Fu, 0u) : 0u;
-    spe = B2_PML_PersonalGetParam(sp, form, 3u) & 0xFFu;
+    uint32_t spe = B2_PML_PersonalGetParam(sp, form, 3u) & 0xFFu;
     if (spe == 0u) spe = 50u;
-    s_ow_aggro.baseSpe[i] = (uint8_t)spe;
-    return spe;
+    return (uint8_t)spe;
+}
+
+__attribute__((used))
+uint32_t c_hook_ow_wander(uint32_t i, uint32_t seed) {
+    uint32_t speed = s_ow_aggro.baseSpe[i];
+    *(uint32_t*)(ow_move(i) + 4u) = *OW_FRAME_PTR + ow_wander_interval(speed, seed);
+    return ow_wander_walk(speed);
 }
 
 static const int8_t s_ow_dx[4] = { 0, 0, -1, 1 };
@@ -652,9 +652,9 @@ static void ow_aggro_tick(uint32_t gameSys, uint32_t fieldMap) {
         uint8_t* mv = ow_move(i);
         if (s_ow_aggro.wait[i] != 0u) s_ow_aggro.wait[i]--;
 
-        int32_t react = *(const uint16_t*)(slot + 0x0Eu) != 0u ? ow_slot_reaction(slot, leadLevel, repelActive) : 0;
-        uint32_t sight = (uint32_t)(react < 0 ? -react : react);
-        void* actor = (sight != 0u) ? (void*)BB2_OW_GET_SLOT_ACTOR_FN(actorSys, slot, i) : (void*)0;
+        void* actor = *(const uint16_t*)(slot + 0x0Eu) != 0u
+            ? (void*)BB2_OW_GET_SLOT_ACTOR_FN(actorSys, slot, i) : (void*)0;
+        OwPursuit* pursuit = &s_ow_aggro.pursuit[i];
         if (!actor) {
             s_ow_aggro.state[i] = 0u;
             s_ow_aggro.mark[i] = (void*)0;
@@ -671,15 +671,20 @@ static void ow_aggro_tick(uint32_t gameSys, uint32_t fieldMap) {
         uint32_t rawSt = s_ow_aggro.state[i];
         uint32_t st = rawSt & 7u;
         if ((rawSt & ~7u) != tagBits) {
+            pursuit->nature = (uint8_t)B2_PokePara_GetParam(slot + 0x1Cu, 0x70u, 0u);
             // Fresh spawn in this slot: grant a brief grace period before it can react or attack.
             s_ow_aggro.state[i] = (uint8_t)(tagBits | OW_AGGRO_GRACE);
             s_ow_aggro.wait[i] = (uint8_t)OW_SPAWN_GRACE_TICKS;
             s_ow_aggro.mark[i] = (void*)0;
-            s_ow_aggro.baseSpe[i] = 0u;
+            s_ow_aggro.baseSpe[i] = ow_spawn_speed(slot);
+            c_hook_ow_wander(i, h);
             continue;
         }
         if (st == OW_AGGRO_GRACE) {
             if (s_ow_aggro.wait[i] != 0u) continue;
+            pursuit->x = (int16_t)px;
+            pursuit->z = (int16_t)pz;
+            pursuit->pressure = 0;
             st = OW_AGGRO_IDLE;
             s_ow_aggro.state[i] = (uint8_t)(tagBits | OW_AGGRO_IDLE);
         }
@@ -689,15 +694,16 @@ static void ow_aggro_tick(uint32_t gameSys, uint32_t fieldMap) {
         int32_t adx = ow_abs(px - mx), adz = ow_abs(pz - mz);
         uint32_t sameLayer = (*(const uint16_t*)((const uint8_t*)actor + 0x3Eu) == py) ? 1u : 0u;
         uint32_t onTerrain = (playerBehavior == *(const uint16_t*)(slot + 0x16u)) ? 1u : 0u;
-        uint32_t noticeMin = s_ow_tier_notice_min[tier];
-        if (react < 0 && repelActive && noticeMin > 8u) noticeMin = 8u;
-        uint32_t noticeWait = noticeMin + ((h >> 6) & 7u);
+        int32_t react = ow_slot_reaction(slot, leadLevel, repelActive);
+        uint32_t pursued = ow_pursuit_step(pursuit, px, pz, mx, mz, sameLayer && onTerrain);
+        uint32_t noticeWait = ow_notice_ticks(tier, react, repelActive, h);
         uint32_t searchWait = s_ow_tier_search_min[tier] + (((h >> 9) & 7u) * 7u);
         uint8_t nextSt = (uint8_t)st;
         uint8_t mark = OW_MARK_CLEAR;
-        uint32_t act = ow_react_step(react, sameLayer, adx, adz, onTerrain,
-                                     s_ow_tier_give_up[tier], noticeWait, searchWait,
-                                     &nextSt, &s_ow_aggro.wait[i], &mark);
+        uint32_t act = ow_threat_step(pursued, tier, pursuit->nature,
+                                      react, sameLayer, adx, adz, onTerrain,
+                                      s_ow_tier_give_up[tier], noticeWait, searchWait,
+                                      &nextSt, &s_ow_aggro.wait[i], &mark);
         s_ow_aggro.state[i] = (uint8_t)(tagBits | (nextSt & 7u));
 
         if (act == OW_REACT_ACT_IDLE) continue;
@@ -742,7 +748,8 @@ static void ow_aggro_tick(uint32_t gameSys, uint32_t fieldMap) {
 
         uint32_t chasing = (act == OW_REACT_ACT_CHASE) ? 1u : 0u;
         uint32_t walkKind = 16u;
-        uint8_t stepWait = ow_move_pace(tier, ow_slot_base_spe(i, slot), h, frame, chasing, &walkKind);
+        uint8_t stepWait = ow_move_pace(tier, s_ow_aggro.baseSpe[i] + pursued * OW_PURSUIT_SPEED_BONUS,
+                                        h, frame, chasing, &walkKind);
         uint32_t dir = chasing
             ? ow_path_dir(slot, (const uint8_t*)actor, mmdlSys, ctx, pm, follower)
             : ow_flee_dir(slot, (const uint8_t*)actor, mmdlSys, ctx, pm, follower, h >> 12);
