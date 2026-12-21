@@ -1124,7 +1124,7 @@ export const DICT: Record<string, Record<GuideLang, string>> = {
     fr: 'Acte 3 Johto',
     it: 'Atto 3 Johto',
     es: 'Acto 3 Johto',
-    ja: '第III幕 ジョウト再集結',
+    ja: '第3幕 ジョウト再会',
   },
   'vol3.milestonesHeading': {
     en: 'Trilogy progress',
@@ -1191,10 +1191,10 @@ export const DICT: Record<string, Record<GuideLang, string>> = {
   },
   'vol3.successionDesc': {
     en: 'Revisit Unova two years later to see which Pokémon stayed, evolved or moved away, and which species arrived.',
-    fr: 'Comparez les zones communes d’Unys après 2 ans. Environ 35% des espèces sont restées ou ont évolué, 30% ont quitté leur zone de NB1 et 35% sont arrivées dans NB2 en 2 ans.',
-    it: 'Confronta le zone di Unima dopo 2 anni. Circa il 35% delle specie è rimasto o si è evoluto, il 30% ha lasciato le zone di NB1 e il 35% è arrivato in NB2 in 2 anni.',
-    es: 'Compara las zonas de Teselia tras 2 años. Un 35% de las especies se quedó o evolucionó, un 30% dejó su zona de BN1 y un 35% llegó a BN2 en esos 2 años.',
-    ja: '2年後のイッシュ地方を比較。定着または進化した種（約35%）、第1幕から移動した種（約30%）、2年間で第2幕に新たに現れた種（約35%）。',
+    fr: 'Revisitez Unys deux ans plus tard pour voir quels Pokémon sont restés, ont évolué ou sont partis, et quelles espèces sont arrivées.',
+    it: 'Torna a Unima due anni dopo per vedere quali Pokémon sono rimasti, si sono evoluti o se ne sono andati, e quali specie sono arrivate.',
+    es: 'Vuelve a Teselia dos años después para ver qué Pokémon se quedaron, evolucionaron o se fueron, y qué especies llegaron.',
+    ja: '二年後のイッシュを再訪し、残ったポケモン、進化したポケモン、去ったポケモン、新たに来た種を確かめましょう。',
   },
   'vol3.filterSuccession': {
     en: 'Filter route or species…',
@@ -1261,10 +1261,10 @@ export const DICT: Record<string, Record<GuideLang, string>> = {
   },
   'vol3.staticsDesc': {
     en: 'You can catch each of these Pokémon once. If you miss one, look for it again two years later.',
-    fr: 'Capturer un Pokémon fixe lié dans l’Acte 1 supprime automatiquement son doublon dans l’Acte 2 via le masque natif caught_statics (et inversement).',
-    it: 'Catturare uno statico collegato nell’Atto 1 rimuove automaticamente il duplicato nell’Atto 2 tramite la bitmask nativa caught_statics (e viceversa).',
-    es: 'Capturar cualquier estático enlazado en el Acto 1 suprime automáticamente su duplicado en el Acto 2 mediante la máscara nativa caught_statics (y viceversa).',
-    ja: '第I幕で連動する固定シンボルを捕獲すると、ネイティブの caught_statics ビットマスクにより第II幕の重複個体が自動で非表示になります（逆も同様）。',
+    fr: 'Chacun de ces Pokémon ne peut être capturé qu’une fois. Si vous en manquez un, cherchez-le à nouveau deux ans plus tard.',
+    it: 'Puoi catturare ciascuno di questi Pokémon una sola volta. Se ne perdi uno, cercalo di nuovo due anni dopo.',
+    es: 'Solo puedes capturar cada uno de estos Pokémon una vez. Si te falta uno, búscalo de nuevo dos años después.',
+    ja: 'これらのポケモンはそれぞれ一度だけ捕まえられます。逃したら、二年後にもう一度探しましょう。',
   },
   'vol3.bw1PostgameTag': {
     en: 'Act 1 Postgame (Cap 75)',
@@ -1429,10 +1429,10 @@ export const DICT: Record<string, Record<GuideLang, string>> = {
   },
   'edition.vol3Campaign': {
     en: '21 Chapters · Two journeys through Unova and one through Johto',
-    fr: '21 chapitres · Acte 1, Acte 2 & Acte 3 Johto',
-    it: '21 capitoli · Atto 1, Atto 2 & Atto 3 Johto',
-    es: '21 capítulos · Acto 1, Acto 2 y Acto 3 Johto',
-    ja: '全21章 · 第I部 第1幕・第II部 第2幕・第III部 ジョウト',
+    fr: '21 chapitres · Deux voyages à Unys et un à Johto',
+    it: '21 capitoli · Due viaggi a Unima e uno a Johto',
+    es: '21 capítulos · Dos viajes por Teselia y uno por Johto',
+    ja: '全21章 · イッシュの旅が二つ、ジョウトの旅が一つ',
   },
   'edition.vol3Platform': {
     en: 'Native New Nintendo 3DS & Azahar (Exclusive)',
@@ -1450,10 +1450,10 @@ export const DICT: Record<string, Record<GuideLang, string>> = {
   },
   'edition.vol3Who': {
     en: 'Following both generations of Unova trainers through all 24 badges on New Nintendo 3DS.',
-    fr: 'Jouer à les 3 actes de la trilogie Acte 1 + Acte 2 + Johto sur New 3DS avec 56 boss Acte 1 et 24 sanctuaires.',
-    it: 'Giocare ai 3 atti della trilogia Atto 1 + Atto 2 + Johto su New 3DS con 56 boss Atto 1 e 24 santuari.',
-    es: 'Jugar a los 3 actos de la trilogía Acto 1 + Acto 2 + Johto en New 3DS con 56 jefes Acto 1 y 24 santuarios.',
-    ja: '第1幕＋第2幕＋ジョウト全3部作（第1幕ボス56編成・伝説の祠24箇所）をNew 3DSで遊ぶ方に。',
+    fr: 'Suivez deux générations de Dresseurs d’Unys à travers les 24 badges sur New Nintendo 3DS.',
+    it: 'Segui due generazioni di Allenatori di Unima attraverso tutte le 24 medaglie su New Nintendo 3DS.',
+    es: 'Sigue a dos generaciones de Entrenadores de Teselia a través de las 24 medallas en New Nintendo 3DS.',
+    ja: 'New Nintendo 3DSで、イッシュの二世代のトレーナーと24個のバッジすべてを巡る方に。',
   },
   'edition.selectVol3': {
     en: 'Select Vol. III',
@@ -1464,10 +1464,10 @@ export const DICT: Record<string, Record<GuideLang, string>> = {
   },
   'vol3.editionVol2Sub': {
     en: 'Unova + Johto (13 Chapters)',
-    fr: 'Unys NB2 + Johto (13 chapitres)',
-    it: 'Unima BN2 + Johto (13 capitoli)',
-    es: 'Teselia NB2 + Johto (13 capítulos)',
-    ja: '第2幕 イッシュ＋ジョウト（全13章）',
+    fr: 'Unys + Johto (13 chapitres)',
+    it: 'Unima + Johto (13 capitoli)',
+    es: 'Teselia + Johto (13 capítulos)',
+    ja: 'イッシュ＋ジョウト（全13章）',
   },
   'vol3.editionVol3Sub': {
     en: '3-Act Trilogy · Act 1 + Act 2 + Johto',
@@ -1551,7 +1551,7 @@ export const DICT: Record<string, Record<GuideLang, string>> = {
     fr: 'Deux ans plus tard',
     it: 'Due anni dopo',
     es: 'Dos años después',
-    ja: '2年後',
+    ja: '二年後',
   },
   'vol3.returnLabel': {
     en: 'Backtracking Sweep',
@@ -1600,7 +1600,7 @@ export const DICT: Record<string, Record<GuideLang, string>> = {
     fr: 'Commencez avec Écho ou sélectionnez Continuer après la fin de Ludwig pour la retrouver deux ans plus tard.',
     it: 'Inizia con Rina o scegli Continua dopo il finale di Alcide per incontrarla due anni dopo.',
     es: 'Empieza con Nanci o elige Continuar tras el final de Lucho para verla dos años después.',
-    ja: 'メイで始めるか、トウヤの旅を終えて「つづきから」を選ぶと、2年後のメイの旅が始まります。',
+    ja: 'メイで始めるか、トウヤの旅を終えて「つづきから」を選ぶと、二年後のメイに会えます。',
   },
   'vol3.actContinue': {
     en: 'Wait for the game to save and return to the title screen. Choose Continue to play the other journey or, if both are complete, meet up and head to Johto.',
@@ -1618,10 +1618,10 @@ export const DICT: Record<string, Record<GuideLang, string>> = {
   },
   'vol3.act2BannerEyebrow': {
     en: 'Act 2 of 3 · Two Years Later',
-    fr: 'Acte 2 sur III · Deux ans plus tard (Unys Acte 2)',
-    it: 'Atto 2 di III · Due anni dopo (Unima Atto 2)',
-    es: 'Acto 2 de III · Dos años después (Teselia Acto 2)',
-    ja: '第II部 / 全III部 · 二年後（第2幕 イッシュ）',
+    fr: 'Acte 2 sur 3 · Deux ans plus tard',
+    it: 'Atto 2 di 3 · Due anni dopo',
+    es: 'Acto 2 de 3 · Dos años después',
+    ja: '第2幕 / 全3幕 · 二年後',
   },
   'vol3.act2BannerTitle': {
     en: 'Two Years Later: Memory Link, Locked PC Vault & Ecological Succession',
@@ -1632,10 +1632,10 @@ export const DICT: Record<string, Record<GuideLang, string>> = {
   },
   'vol3.act3BannerEyebrow': {
     en: 'Act 3 of 3 · Johto & Mt. Silver (PC Vault Reunion)',
-    fr: 'Acte 3 sur III · Johto & Mont Argenté (Réunion du Coffre PC)',
-    it: 'Atto 3 di III · Johto & Monte Argento (Riunione Caveau PC)',
-    es: 'Acto 3 de III · Johto y Monte Plateado (Reunión Bóveda PC)',
-    ja: '第III部 / 全III部 · ジョウト＆シロガネ山（PC保管庫再会）',
+    fr: 'Acte 3 sur 3 · Johto & Mont Argenté (retrouvailles du Coffre PC)',
+    it: 'Atto 3 di 3 · Johto & Monte Argento (riunione del Caveau PC)',
+    es: 'Acto 3 de 3 · Johto y Monte Plateado (reencuentro en la Bóveda PC)',
+    ja: '第3幕 / 全3幕 · ジョウト＆シロガネやま（PC保管庫で再会）',
   },
   'vol3.act3BannerTitle': {
     en: 'Full PC Vault Reunion, 24 Retabled Johto Routes & 508-EV Bosses',
