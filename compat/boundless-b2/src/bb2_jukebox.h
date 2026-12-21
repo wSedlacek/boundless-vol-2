@@ -19,7 +19,6 @@ bool bb2_jukebox_is_gameplay_active(void);
 
 /* Shared override policy (delegates to shared/jukebox_catalog.h). */
 bool bb2_jukebox_is_overridable_seq(uint16_t seq_id);
-void bb2_jukebox_note_zone_bgm(uint16_t bgm_id);
 uint16_t bb2_jukebox_get_restore_bgm(uint16_t fallback);
 uint32_t bb2_jukebox_decide_zone_bgm(uint32_t orig_bgm);
 /* Returns true if the FieldSound request should be dropped (e.g. fade-out). */

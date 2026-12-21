@@ -67,7 +67,7 @@ bool bb2_jukebox_is_overridable_seq(uint16_t seq_id) {
     return bb2_jukebox_is_overridable_bgm(seq_id) != 0;
 }
 
-void bb2_jukebox_note_zone_bgm(uint16_t bgm_id) {
+static void bb2_jukebox_note_zone_bgm(uint16_t bgm_id) {
     if (bb2_jukebox_is_overridable_bgm(bgm_id)) {
         sLastZoneBgm = bgm_id;
     }
@@ -90,7 +90,7 @@ bool bb2_jukebox_filter_field_request(int *cmd, uint32_t *bgm, uint16_t *fade_ou
     }
     if (*cmd >= 5 && *cmd <= 7) {
         uint16_t orig = (uint16_t)(*bgm);
-        if (orig != track) {
+        if (bb2_jukebox_should_remember_field_bgm(*cmd, orig, track)) {
             bb2_jukebox_note_zone_bgm(orig);
         }
         if (track != 0u && bb2_jukebox_is_overridable_bgm(orig)) {
