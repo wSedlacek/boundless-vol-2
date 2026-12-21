@@ -356,6 +356,22 @@ BOOL bb2_aurora_veil_is_active(u8 side) {
     return (side < 2 && sAuroraVeilTurns[side] > 0) ? TRUE : FALSE;
 }
 
+static u32 live_side_state(BattleServerFlow *flow, u8 side) {
+    return (BattleServerFlow_IsSideEffectSet(flow, side, SIDE_CONDITION_REFLECT) ? 1u : 0u)
+         | (BattleServerFlow_IsSideEffectSet(flow, side, SIDE_CONDITION_LIGHT_SCREEN) ? 2u : 0u)
+         | (BattleServerFlow_IsSideEffectSet(flow, side, SIDE_CONDITION_TAILWIND) ? 4u : 0u)
+         | (BattleServerFlow_IsSideEffectSet(flow, side, SIDE_CONDITION_STEALTH_ROCK) ? 8u : 0u)
+         | (bb2_aurora_veil_is_active(side) ? 16u : 0u)
+         | (sStickyWebSide[side] ? 32u : 0u)
+         | ((BattleServerFlow_GetSideEffectLayers(flow, side, SIDE_CONDITION_SPIKES) & 3u) << 6)
+         | ((BattleServerFlow_GetSideEffectLayers(flow, side, SIDE_CONDITION_TOXIC_SPIKES) & 3u) << 8);
+}
+
+u32 BB2_LiveFieldState(BattleServerFlow *flow, u8 side) {
+    return (1u << 24) | (u32)bb2_terrain_get() | (live_side_state(flow, side) << 4)
+         | (live_side_state(flow, side ^ 1u) << 14);
+}
+
 BOOL bb2_sticky_web_is_active(u8 side) {
     return (side < 2 && sStickyWebSide[side] != 0) ? TRUE : FALSE;
 }

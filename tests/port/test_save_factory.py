@@ -97,6 +97,7 @@ class TestSaveFactory(unittest.TestCase):
             {
                 "preset": "rich-tester",
                 "badges": 6,
+                "field_weather": 2,
                 "party_hp": {"0": 1},
                 "party_status": {"0": "par"},
                 "flags": {"0x18F": 1},
@@ -108,6 +109,13 @@ class TestSaveFactory(unittest.TestCase):
         self.assertEqual(len(patched), save_factory.SAVE_SIZE_VANILLA)
         copies = save_image.inspect(patched)
         self.assertTrue(all(c["layout"] == "cartridge" and not c["bad_blocks"] for c in copies))
+
+        for bank in (0, save_image.COPY_BYTES):
+            player = bank + save_image.BLOCKS[save_factory.BLK_PLAYER][0]
+            self.assertEqual(patched[player + 0x74], 2)
+            self.assertEqual(patched[player + 0x73], raw[player + 0x73])
+        with self.assertRaises(ValueError):
+            save_factory.apply_conditions(raw, {"field_weather": 15})
 
         # Verify money & badges written in Block 52
         m_off = save_image.BLOCKS[save_factory.BLK_MISC_MONEY][0]

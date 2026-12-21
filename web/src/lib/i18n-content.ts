@@ -143,7 +143,7 @@ export function isLangPackLoaded(lang: GuideLang): boolean {
   return lang === 'en' || Boolean(loadedPacks[lang]);
 }
 
-const PACK_VERSION = '6';
+const PACK_VERSION = '7';
 
 function packUrlFor(lang: NonEnLang): string {
   const base = (import.meta as any)?.env?.BASE_URL || './';

@@ -55,6 +55,9 @@ export interface ParsedMon {
   heldItem: number;
   ability: number | null;
   hiddenAbility?: boolean;
+  companionSteps?: number;
+  markings?: number;
+  fateful?: boolean;
   nature: number;
   gender?: number | string | null;
   friendship?: number;
@@ -89,7 +92,14 @@ import type { LiveBattleMon, LiveBattleState } from './battle-wire';
 export type { LiveBattleMon, LiveBattleState };
 export type LiveBattleOpponent = Partial<LiveBattleMon> & { species: number };
 
+export interface TowerProgress {
+  black: number;
+  white: number;
+  run: { floor: number; room: number; flags: Array<number> } | null;
+}
+
 export interface ParsedSave {
+  tower?: TowerProgress | null;
   source: 'save' | 'livesync';
   trainer: string | null;
   tid: number | null;
@@ -218,6 +228,9 @@ export function normWireSpecies(raw: number | string | null | undefined, sidToNa
 }
 
 export function trainerIdFromFlag(fid: number): number {
+  if (fid === 0x35_0d) {
+    return 1259;
+  }
   if (fid >= 1521 && fid <= 2336) {
     return fid - 1520;
   }
@@ -363,6 +376,9 @@ export function decodePk5(
     form,
     level,
     exp,
+    companionSteps: d.getUint16(0x18, true),
+    markings: (plain[0x0e] ?? 0) & 63,
+    fateful: Boolean((plain[0x38] ?? 0) & 1),
     shiny: shinyXor < 8,
     egg,
     heldItem,
@@ -483,6 +499,28 @@ export function parseBb2Save(buf: ArrayBuffer | Uint8Array, options: SaveParseOp
     return best;
   };
 
+  let tower: TowerProgress | null = null;
+  const keyBank = latestBank(0x2_58_00, 0x60);
+  if (keyBank >= 0) {
+    const key = keyBank + 0x2_58_00;
+    const black = a[key + 32] ?? 255;
+    const white = a[key + 31] ?? 255;
+    const floor = a[key + 29] ?? 255;
+    if (black <= 10 && white <= 10) {
+      tower = {
+        black,
+        white,
+        run:
+          a[key + 28] === 1 && floor < 19
+            ? {
+                floor,
+                room: a[key + 30] ?? 0,
+                flags: Array.from({ length: 5 }, (_, i) => u32(key + 4 + 4 * i)),
+              }
+            : null,
+      };
+    }
+  }
   const pBank = latestBank(0x1_94_00, 0xb0);
   let gender = 0;
   let money: number | null = null;
@@ -607,7 +645,7 @@ export function parseBb2Save(buf: ArrayBuffer | Uint8Array, options: SaveParseOp
       }
     } else if (!foundTmhm && ch0 === 0x54 && matchTag(p, 'TMHM', 0x40)) {
       foundTmhm = true;
-      for (let id = 1024; id <= 1122; id++) {
+      for (let id = 1024; id <= 1178; id++) {
         const bIdx = id - 1024;
         if ((a[p + 8 + (bIdx >>> 3)] ?? 0) & (1 << (bIdx & 7))) {
           ownedItems.add(id);
@@ -617,7 +655,12 @@ export function parseBb2Save(buf: ArrayBuffer | Uint8Array, options: SaveParseOp
       foundRgnf = true;
       for (let bit = 0; bit < 0x1_80 * 8; bit++) {
         if ((a[p + 8 + (bit >>> 3)] ?? 0) & (1 << (bit & 7))) {
-          activeFlags.add(0x34_00 + bit);
+          const fid = 0x34_00 + bit;
+          activeFlags.add(fid);
+          const trainer = trainerIdFromFlag(fid);
+          if (trainer) {
+            trainerWins.add(trainer);
+          }
         }
       }
       for (let i = 0; i < 8; i++) {
@@ -692,6 +735,7 @@ export function parseBb2Save(buf: ArrayBuffer | Uint8Array, options: SaveParseOp
   }
 
   // Bag items (Gen 5 B2W2 inventory block 0x18400, size 0x9ec, CRC at +0x9ee)
+  const bagItems = new Set<number>();
   const bagBank = latestBank(0x1_84_00, 0x9_ec);
   if (bagBank >= 0) {
     const bo = bagBank + 0x1_84_00;
@@ -699,6 +743,7 @@ export function parseBb2Save(buf: ArrayBuffer | Uint8Array, options: SaveParseOp
       const iid = u16(bo + off);
       const qty = u16(bo + off + 2);
       if (iid > 0 && iid < 1536 && qty > 0 && qty <= 999) {
+        bagItems.add(iid);
         ownedItems.add(iid);
       }
     }
@@ -794,6 +839,7 @@ export function parseBb2Save(buf: ArrayBuffer | Uint8Array, options: SaveParseOp
 
   return {
     source: 'save',
+    tower,
     trainer,
     tid,
     sid,
@@ -820,6 +866,7 @@ export function parseBb2Save(buf: ArrayBuffer | Uint8Array, options: SaveParseOp
     shinySpeciesIds: [...shinySet].sort((x, y) => x - y),
     ownedForms: [...formsSet],
     ownedItemIds: [...ownedItems],
+    bagItems: [...bagItems],
     trainerWins: [...trainerWins],
     activeFlags: [...activeFlags],
     workVars,

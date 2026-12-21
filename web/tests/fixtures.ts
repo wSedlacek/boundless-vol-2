@@ -1,6 +1,16 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import meta from '../src/generated/meta.json';
-import type { AbilityRow, DexEntry, EvoEdge, ItemRow, MapMeta, MoveRow, TmRow, TrainerRec } from '../src/lib/types';
+import type {
+  AbilityRow,
+  PfData,
+  DexEntry,
+  EvoEdge,
+  ItemRow,
+  MapMeta,
+  MoveRow,
+  TmRow,
+  TrainerRec,
+} from '../src/lib/types';
 
 type GuideMeta = typeof meta;
 
@@ -31,6 +41,10 @@ export type DexRecord = DexEntry;
 
 export function loadMeta(): GuideMeta {
   return meta;
+}
+
+export function loadProfileData(): PfData {
+  return readPublicJson<PfData>(meta.data.pf);
 }
 
 export function loadCore(): CoreDataset {

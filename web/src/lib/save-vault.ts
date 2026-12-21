@@ -4,6 +4,10 @@ export interface Snapshot {
   readonly id: number;
   readonly ts: number;
   readonly trainer: string;
+  readonly tid?: number | null | undefined;
+  readonly owner?: string | undefined;
+  readonly caught?: number | undefined;
+  readonly pinned?: boolean | undefined;
   readonly badges: number;
   readonly label: string;
   readonly data: Uint8Array;
@@ -20,11 +24,12 @@ export const VaultStorage = Context.Reference<() => IDBFactory>('guide/VaultStor
 const open = Effect.flatMap(VaultStorage, (storage) =>
   Effect.callback<IDBDatabase, VaultFailure>((resume, signal) => {
     try {
-      const request = storage().open('bb2_vol2_save_backups_v1', 1);
+      const request = storage().open('bb2_vol2_save_backups_v1', 2);
       request.onupgradeneeded = () => {
         if (!request.result.objectStoreNames.contains(storeName)) {
           request.result.createObjectStore(storeName, { keyPath: 'id', autoIncrement: true });
         }
+        request.transaction?.objectStore(storeName).createIndex('owner', 'owner');
       };
       request.onerror = () => resume(Effect.fail(new VaultFailure({ cause: request.error })));
       request.onsuccess = () => {
@@ -73,14 +78,33 @@ function transaction<A>(mode: IDBTransactionMode, start: (store: IDBObjectStore)
 export const saveSnapshot = Effect.fn('vault.save')(function* (snapshot: Omit<Snapshot, 'id' | 'ts'>) {
   const ts = yield* Clock.currentTimeMillis;
   return yield* transaction('readwrite', (store) => {
-    const added = store.add({ ...snapshot, ts });
-    const keys = store.getAllKeys();
-    keys.onsuccess = () => {
-      for (const key of keys.result.slice(0, -limit)) {
-        store.delete(key);
+    const cursor = snapshot.owner
+      ? store.index('owner').openCursor(snapshot.owner, 'prev')
+      : store.openCursor(null, 'prev');
+    const old: Array<number> = [];
+    let inserted = false;
+    cursor.onsuccess = () => {
+      const entry = cursor.result;
+      if (!entry) {
+        for (const key of old.slice(limit - 1)) {
+          store.delete(key);
+        }
+        store.add({ ...snapshot, ts });
+        inserted = true;
+        return;
       }
+      const row = entry.value as Snapshot;
+      if (row.owner === snapshot.owner && row.trainer === snapshot.trainer) {
+        if (row.data.length === snapshot.data.length && row.data.every((byte, i) => byte === snapshot.data[i])) {
+          return;
+        }
+        if (!row.pinned) {
+          old.push(row.id);
+        }
+      }
+      entry.continue();
     };
-    return () => added.result;
+    return () => inserted;
   });
 });
 
@@ -93,8 +117,8 @@ export const listSnapshots = transaction('readonly', (store) => {
     if (!entry) {
       return;
     }
-    const { id, ts, label, trainer, badges } = entry.value as Snapshot;
-    rows.push({ id, ts, label, trainer, badges });
+    const { id, ts, label, trainer, badges, tid, owner, caught, pinned } = entry.value as Snapshot;
+    rows.push({ id, ts, label, trainer, badges, tid, owner, caught, pinned });
     entry.continue();
   };
   return () => rows;
@@ -111,3 +135,32 @@ export const deleteSnapshot = (id: number) =>
     store.delete(id);
     return () => undefined;
   });
+
+export const togglePin = (id: number) =>
+  transaction('readwrite', (store) => {
+    const read = store.get(id);
+    read.onsuccess = () => {
+      const row = read.result as Snapshot | undefined;
+      if (row) {
+        store.put({ ...row, pinned: !row.pinned });
+      }
+    };
+    return () => undefined;
+  });
+
+export const vaultArchive = Effect.gen(function* () {
+  const { zipSync } = yield* Effect.promise(() => import('fflate'));
+  const files: Record<string, Uint8Array> = {};
+  const rows = yield* listSnapshots;
+  for (const row of rows) {
+    const snapshot = yield* readSnapshot(row.id);
+    if (!snapshot) {
+      return yield* new VaultFailure({ cause: 'Snapshot changed' });
+    }
+    const trainer = row.trainer.replaceAll(/[^a-z0-9_-]/gi, '_');
+    const ext = row.label.toLowerCase().endsWith('.dsv') ? 'dsv' : 'sav';
+    files[`${trainer}-${row.id}.${ext}`] = snapshot.data;
+  }
+  files['index.json'] = new TextEncoder().encode(JSON.stringify(rows, null, 2));
+  return zipSync(files, { level: 0 });
+});

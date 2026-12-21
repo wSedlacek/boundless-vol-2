@@ -386,6 +386,7 @@ def run_scenario(
             rom_path=rom_path,
             sav_path=save_path,
             core_path=core_path,
+            clock=spec.get("clock"),
         ) as nds:
             _execute_steps(
                 nds,
@@ -394,7 +395,7 @@ def run_scenario(
                 crop=crop,
                 rom_sha=rom_sha,
                 sav_sha=sav_sha,
-                use_cache=use_cache,
+                use_cache=use_cache and not spec.get("clock"),
                 shots=shots,
                 ram_reads=ram_reads,
                 failures=failures,
@@ -410,6 +411,13 @@ def run_scenario(
     min_shots = int(asserts.get("min_shots", 0))
     if len(shots) < min_shots:
         failures.append(f"captured {len(shots)} shots < min_shots {min_shots}")
+    if asserts.get("distinct_shots"):
+        seen = {}
+        for shot in shots:
+            frame = shot["_tile"][2]
+            if frame in seen:
+                failures.append(f"shot {shot['label']!r} is identical to {seen[frame]!r}")
+            seen[frame] = shot["label"]
     if asserts.get("no_black", True):
         for s in shots:
             if s["nonblack_top_pct"] < 0.5 and s["nonblack_bot_pct"] < 0.5:
@@ -433,6 +441,7 @@ def run_scenario(
             "size_bytes": save_entry.get("size_bytes"),
         },
         "save_conditions": cond_summary,
+        "clock": spec.get("clock"),
         "boot_cached": state["boot_cached"],
         "duration_sec": elapsed,
         "elapsed_sec": elapsed,

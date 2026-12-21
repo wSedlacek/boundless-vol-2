@@ -720,6 +720,10 @@ def apply_conditions(raw_save: bytes, conditions: dict) -> tuple[bytes, dict]:
             raise ValueError("Both tile_x and tile_z are required when setting tile coordinates")
         tile_xz = (_coordinate_fx32(cond["tile_x"]), _coordinate_fx32(cond["tile_z"]))
 
+    weather = cond.get("field_weather")
+    if weather is not None and (type(weather) is not int or not 0 <= weather < 15):
+        raise ValueError("Field weather must be a weather ID from 0 to 14")
+
     parsed_items = [_parse_item_spec(spec) for spec in cond.get("items", [])]
 
     for b_idx, base in enumerate(valid_banks):
@@ -743,6 +747,12 @@ def apply_conditions(raw_save: bytes, conditions: dict) -> tuple[bytes, dict]:
                 if record_notes:
                     notes.append(f"tile=({tile_xz[0]/65536:.2f}, {tile_xz[1]/65536:.2f})")
             modified_blocks.add(BLK_PLAYER)
+
+        if weather is not None:
+            buf[base + blocks[BLK_PLAYER][0] + 0x74] = weather
+            modified_blocks.add(BLK_PLAYER)
+            if record_notes:
+                notes.append(f"field_weather={weather}")
 
         # 2. Money & Unova Badges (Block 52)
         if "money" in cond or "badges" in cond:
@@ -859,6 +869,7 @@ def add_condition_args(parser: argparse.ArgumentParser) -> None:
     )
     parser.add_argument("--preset", action="append", default=[], help=f"Named preset ({', '.join(sorted(PRESETS))})")
     parser.add_argument("--zone", default=None, help="Zone enum name or numeric ID (e.g. ZONE_CASTELIA_CITY)")
+    parser.add_argument("--field-weather", type=int, choices=range(15), help="Saved field weather (0 clear, 2 rain, 6 thunderstorm)")
     parser.add_argument("--tile", default=None, help="Player tile coordinates 'X,Z' (e.g. '11.5,2.5')")
     parser.add_argument("--badges", default=None, help="Badge count 0..8, hex mask 0xFF, or list '1,2,3'")
     parser.add_argument("--money", type=int, default=None, help="Pokédollars (0..9999999)")
@@ -904,7 +915,7 @@ def conditions_from_args(args: argparse.Namespace) -> dict:
         cond["settings"] = kv_map
     if getattr(args, "preset", None):
         cond["preset"] = list(args.preset)
-    for attr in ("zone", "tile", "badges", "money", "text_speed", "battle_style", "ui_theme", "color_theme"):
+    for attr in ("zone", "tile", "field_weather", "badges", "money", "text_speed", "battle_style", "ui_theme", "color_theme"):
         val = getattr(args, attr, None)
         if val is not None:
             cond[attr] = val

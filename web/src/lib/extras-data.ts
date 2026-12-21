@@ -53,6 +53,7 @@ export interface FacilityVenue {
 }
 
 export interface FacilitiesDataset {
+  towerPool?: Array<[id: number, white: number, areas: number, name: string, team: Array<number>]>;
   schema: number;
   venues: Array<FacilityVenue>;
   totalTrainers: number;

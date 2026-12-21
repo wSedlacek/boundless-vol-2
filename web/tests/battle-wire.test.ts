@@ -205,12 +205,14 @@ describe('Unova Link LiveSync v2 battle wire protocol', () => {
         turn: 1,
         weather: 2,
         weatherTurns: 5,
+        fieldState: (1 << 24) | (7 << 14) | 2,
         fieldFlags: BATTLE_FIELD_FLAGS.TRICK_ROOM | BATTLE_FIELD_FLAGS.WAITING_CMD,
         ally: [],
         foe: [],
       },
       identitySpecies,
     );
+    expect(fieldStart?.fieldState).toBe((1 << 24) | (7 << 14) | 2);
     expect(fieldStart?.weather).toBe(2);
     expect(fieldStart?.weatherTurns).toBe(5);
     expect(fieldStart?.trickRoom).toBe(true);
@@ -224,10 +226,12 @@ describe('Unova Link LiveSync v2 battle wire protocol', () => {
         turn: 2,
         weather: 4,
         weatherTurns: 3,
+        fieldState: 1 << 24,
         fieldFlags: BATTLE_FIELD_FLAGS.GRAVITY,
       },
       identitySpecies,
     );
+    expect(fieldDelta?.fieldState).toBe(1 << 24);
     expect(fieldDelta?.weather).toBe(4);
     expect(fieldDelta?.weatherTurns).toBe(3);
     expect(fieldDelta?.trickRoom).toBe(false);
@@ -291,6 +295,15 @@ describe('Unova Link LiveSync v2 battle wire protocol', () => {
     expect(compactMon.evs).toEqual([0, 0, 0, 0, 0, 0]);
     expect(compactMon.moves).toEqual([]);
     expect(compactMon.nickname).toBe('');
+    expect(compactMon.markings).toBeUndefined();
+    expect(compactMon.fateful).toBeUndefined();
+    const marked = normalizeWireMon(
+      { species: 501, markings: 0x85, fateful: true, companionSteps: 1000 },
+      identitySpecies,
+    );
+    expect(marked.companionSteps).toBe(1000);
+    expect(marked.markings).toBe(5);
+    expect(marked.fateful).toBe(true);
 
     const decoded = decodeBattleMon({ species: 25, level: 5 }, identitySpecies, 2);
     expect(decoded.slot).toBe(2);

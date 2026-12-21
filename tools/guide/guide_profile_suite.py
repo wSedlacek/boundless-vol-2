@@ -63,6 +63,90 @@ NATURES_5X5 = [
 NATURE_STAT_HDRS = ['Attack', 'Defense', 'Sp. Atk', 'Sp. Def', 'Speed']
 
 
+def _dec_item_scr(blob: bytes, s_idx_1: int, is_hid: bool = False) -> tuple[int, int, int] | None:
+    idx = s_idx_1 - 1 if not is_hid else s_idx_1
+    if idx < 0 or (idx + 1) * 4 > len(blob):
+        return None
+    rel = struct.unpack_from('<i', blob, idx * 4)[0]
+    off = idx * 4 + 4 + rel
+    if off < 0 or off + 14 > len(blob):
+        return None
+    ch = blob[off : off + 96]
+    p1 = ch.find(b'\x28\x00\x0c\x80')
+    if p1 != -1 and p1 + 6 <= len(ch):
+        iid_d = struct.unpack_from('<H', ch, p1 + 4)[0]
+        p2 = ch.find(b'\x28\x00\x0d\x80')
+        qty_d = struct.unpack_from('<H', ch, p2 + 4)[0] if (p2 != -1 and p2 + 6 <= len(ch)) else 1
+        return (iid_d, qty_d, 0)
+    for op_b in (b'\x2a\x00', b'\x28\x00'):
+        h1 = ch.find(op_b + b'\x00\x80')
+        if h1 != -1 and h1 + 6 <= len(ch):
+            iid_d = struct.unpack_from('<H', ch, h1 + 4)[0]
+            h2 = ch.find(op_b + b'\x01\x80')
+            qty_d = struct.unpack_from('<H', ch, h2 + 4)[0] if (h2 != -1 and h2 + 6 <= len(ch)) else 1
+            h3 = ch.find(op_b + b'\x02\x80')
+            fl_d = struct.unpack_from('<H', ch, h3 + 4)[0] if (h3 != -1 and h3 + 6 <= len(ch)) else 0
+            if fl_d > 0:
+                return (iid_d, qty_d, fl_d)
+    return None
+
+def scan_pickups(zh_blob, n126, n056):
+    nz = len(zh_blob) // 48
+    f1240, f1241 = n056.files[1240:1242]
+    _BG_STRUCT = struct.Struct('<HHHH12s')
+    _NPC_STRUCT = struct.Struct('<HHHHHHHHHHHHH12s')
+    pickups = []
+    grotto_ids_by_real_zid: dict[int, list[int]] = defaultdict(list)
+    for z_all in range(nz):
+        rec_a = zh_blob[z_all * 48 : (z_all + 1) * 48]
+        ent_a = struct.unpack_from('<H', rec_a, 0x16)[0]
+        scr_a = struct.unpack_from('<H', rec_a, 0x06)[0]
+        zscr_a = bytes(n056.files[scr_a]) if scr_a < len(n056.files) else b''
+        if ent_a >= len(n126.files):
+            continue
+        ed_a = bytes(n126.files[ent_a])
+        if len(ed_a) < 8:
+            continue
+        nb_a, nn_a = ed_a[4], ed_a[5]
+        pos_a = 8
+        for _ in range(nb_a):
+            if pos_a + 20 > len(ed_a):
+                break
+            scr_ba, cond_ba, _d_ba, is_r_ba, _u_ba = _BG_STRUCT.unpack_from(ed_a, pos_a)
+            pos_a += 20
+            if is_r_ba:
+                continue
+            if 10795 <= scr_ba <= 10814:
+                gid_a = scr_ba - 10795
+                if gid_a not in grotto_ids_by_real_zid[z_all]:
+                    grotto_ids_by_real_zid[z_all].append(gid_a)
+            dec_ha = None
+            if cond_ba == 2 and scr_ba >= 8000:
+                dec_ha = _dec_item_scr(f1241, scr_ba - 8000, is_hid=True)
+            elif cond_ba == 2 and 1 <= scr_ba < 2000 and zscr_a:
+                dec_ha = _dec_item_scr(zscr_a, scr_ba, is_hid=False)
+            if dec_ha and dec_ha[2] > 0:
+                iid_ha, _q_ha, fl_ha = dec_ha
+                pickups.append((z_all, iid_ha, fl_ha, True))
+        for _ in range(nn_a):
+            if pos_a + 36 > len(ed_a):
+                break
+            _uid_na, mdl_na, _mv_na, _k_na, fl_na, scr_na, _dr_na, _p0_na, _p1_na, _p2_na, _w_na, _h_na, is_r_na, _u_na = _NPC_STRUCT.unpack_from(ed_a, pos_a)
+            pos_a += 36
+            if is_r_na or fl_na == 0:
+                continue
+            if mdl_na == 110:
+                dec_ba = None
+                if 7000 <= scr_na < 8000:
+                    dec_ba = _dec_item_scr(f1240, scr_na - 7000 + 1, is_hid=False)
+                elif 1 <= scr_na < 2000 and zscr_a:
+                    dec_ba = _dec_item_scr(zscr_a, scr_na, is_hid=False)
+                if dec_ba:
+                    iid_ba = dec_ba[0]
+                    pickups.append((z_all, iid_ba, fl_na, False))
+    return pickups, grotto_ids_by_real_zid
+
+
 def build_profile_datasets(
     *,
     rom_rx,
@@ -444,33 +528,6 @@ def build_profile_datasets(
     _BG_STRUCT = struct.Struct('<HHHH12s')
     _NPC_STRUCT = struct.Struct('<HHHHHHHHHHHHH12s')
 
-    def _dec_item_scr(blob: bytes, s_idx_1: int, is_hid: bool = False) -> tuple[int, int, int] | None:
-        idx = s_idx_1 - 1 if not is_hid else s_idx_1
-        if idx < 0 or (idx + 1) * 4 > len(blob):
-            return None
-        rel = struct.unpack_from('<i', blob, idx * 4)[0]
-        off = idx * 4 + 4 + rel
-        if off < 0 or off + 14 > len(blob):
-            return None
-        ch = blob[off : off + 96]
-        p1 = ch.find(b'\x28\x00\x0c\x80')
-        if p1 != -1 and p1 + 6 <= len(ch):
-            iid_d = struct.unpack_from('<H', ch, p1 + 4)[0]
-            p2 = ch.find(b'\x28\x00\x0d\x80')
-            qty_d = struct.unpack_from('<H', ch, p2 + 4)[0] if (p2 != -1 and p2 + 6 <= len(ch)) else 1
-            return (iid_d, qty_d, 0)
-        for op_b in (b'\x2a\x00', b'\x28\x00'):
-            h1 = ch.find(op_b + b'\x00\x80')
-            if h1 != -1 and h1 + 6 <= len(ch):
-                iid_d = struct.unpack_from('<H', ch, h1 + 4)[0]
-                h2 = ch.find(op_b + b'\x01\x80')
-                qty_d = struct.unpack_from('<H', ch, h2 + 4)[0] if (h2 != -1 and h2 + 6 <= len(ch)) else 1
-                h3 = ch.find(op_b + b'\x02\x80')
-                fl_d = struct.unpack_from('<H', ch, h3 + 4)[0] if (h3 != -1 and h3 + 6 <= len(ch)) else 0
-                if fl_d > 0:
-                    return (iid_d, qty_d, fl_d)
-        return None
-
     # Index chapter ki:... keys by (item_norm, zone_norm) so picking up a map item checks both mp: and ki:!
     ki_by_ik_zk: dict[tuple[str, str], list[str]] = defaultdict(list)
     ki_by_ik: dict[str, list[str]] = defaultdict(list)
@@ -533,58 +590,11 @@ def build_profile_datasets(
 
     # Pre-scan ALL ROM zones 0..nz-1 for item balls, hidden items (incl. Johto 0x0028) and Hidden Grotto BG entrances (10795..10814)
     rom_items_by_ik: dict[str, list[tuple[int, str, str, int, int]]] = defaultdict(list)
-    grotto_ids_by_real_zid: dict[int, list[int]] = defaultdict(list)
-    for z_all in range(nz):
-        rec_a = zh_blob[z_all * 48 : (z_all + 1) * 48]
-        ent_a = struct.unpack_from('<H', rec_a, 0x16)[0]
-        scr_a = struct.unpack_from('<H', rec_a, 0x06)[0]
-        zscr_a = bytes(n056.files[scr_a]) if scr_a < len(n056.files) else b''
-        z_title_a = pf_zones.get(str(z_all), ['Unknown Area'])[0]
-        z_slug_a = norm_key(z_title_a)
-        if ent_a >= len(n126.files):
-            continue
-        ed_a = bytes(n126.files[ent_a])
-        if len(ed_a) < 8:
-            continue
-        nb_a, nn_a = ed_a[4], ed_a[5]
-        pos_a = 8
-        for _ in range(nb_a):
-            if pos_a + 20 > len(ed_a):
-                break
-            scr_ba, cond_ba, _d_ba, is_r_ba, _u_ba = _BG_STRUCT.unpack_from(ed_a, pos_a)
-            pos_a += 20
-            if is_r_ba:
-                continue
-            if 10795 <= scr_ba <= 10814:
-                gid_a = scr_ba - 10795
-                if gid_a not in grotto_ids_by_real_zid[z_all]:
-                    grotto_ids_by_real_zid[z_all].append(gid_a)
-            dec_ha = None
-            if cond_ba == 2 and scr_ba >= 8000:
-                dec_ha = _dec_item_scr(f1241, scr_ba - 8000, is_hid=True)
-            elif cond_ba == 2 and 1 <= scr_ba < 2000 and zscr_a:
-                dec_ha = _dec_item_scr(zscr_a, scr_ba, is_hid=False)
-            if dec_ha and dec_ha[2] > 0:
-                iid_ha, _q_ha, fl_ha = dec_ha
-                if iid_ha < len(lut.item_names):
-                    rom_items_by_ik[norm_key(lut.item_names[iid_ha])].append((z_all, z_slug_a, z_title_a, iid_ha, fl_ha))
-        for _ in range(nn_a):
-            if pos_a + 36 > len(ed_a):
-                break
-            _uid_na, mdl_na, _mv_na, _k_na, fl_na, scr_na, _dr_na, _p0_na, _p1_na, _p2_na, _w_na, _h_na, is_r_na, _u_na = _NPC_STRUCT.unpack_from(ed_a, pos_a)
-            pos_a += 36
-            if is_r_na or fl_na == 0:
-                continue
-            if mdl_na == 110:
-                dec_ba = None
-                if 7000 <= scr_na < 8000:
-                    dec_ba = _dec_item_scr(f1240, scr_na - 7000 + 1, is_hid=False)
-                elif 1 <= scr_na < 2000 and zscr_a:
-                    dec_ba = _dec_item_scr(zscr_a, scr_na, is_hid=False)
-                if dec_ba:
-                    iid_ba = dec_ba[0]
-                    if iid_ba < len(lut.item_names):
-                        rom_items_by_ik[norm_key(lut.item_names[iid_ba])].append((z_all, z_slug_a, z_title_a, iid_ba, fl_na))
+    pickups, grotto_ids_by_real_zid = scan_pickups(zh_blob, n126, n056)
+    for zone, item, flag, _hidden in pickups:
+        if item < len(lut.item_names):
+            title = pf_zones.get(str(zone), ['Unknown Area'])[0]
+            rom_items_by_ik[norm_key(lut.item_names[item])].append((zone, norm_key(title), title, item, flag))
 
     # Map ALL 20 Hidden Grottos (gr:0..19 + matching mp:* G1/G2 pins + EVENT_FLAG_EXAMINED_* flags 2640..2659!)
     for gid_g in range(20):
@@ -854,7 +864,7 @@ def build_profile_datasets(
                 _add_pair(sp_to_trk, '670-5', tk, "AZ's Eternal Flower Floette")
             elif tk.startswith('gift:236_0_'):
                 _add_pair(flag_to_trk, '13580', tk, "Kiyo's Tyrogue")
-                _add_pair(flag_to_trk, '13581', tk, "Kiyo's Tyrogue")
+                _add_pair(flag_to_trk, '13581', 'tr:1259', 'Black Belt Kiyo')
             elif tk.startswith('gift:147_0_'):
                 _add_var(20853, 4, tk, 'Extreme Speed Dratini')
         elif tk.startswith('secret:'):
@@ -923,7 +933,7 @@ def build_profile_datasets(
 
     for _ef_id, _ef_trk, _ef_lbl in (
         (12468, 'tm:184', 'TM184 (Iono Reward)'),
-        (14388, 'tm:18', 'TM18'),
+        (14388, 'tm:171', 'TM171'),
         (14585, 'tm:99', 'TM99'),
         (14600, 'tm:103', 'TM103'),
         (14591, 'tm:111', 'TM111'),

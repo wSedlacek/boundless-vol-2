@@ -1,5 +1,6 @@
 import { t } from '../i18n';
 import { isHtmlElement, isHtmlInputElement } from '../dom-guards';
+import johtoPickups from '../profile/johto-pickups.json';
 import { GYM_BADGES, TRK_TOTALS_INIT, esc } from '../assets';
 import { DEX_IDX, MAPS_META, dexIdxReady, ensureCoreLoaded, ensureDexLoaded } from '../data';
 import { TRK, saveTrk, isTrk, appState, showGuideToast } from '../state.svelte';
@@ -286,6 +287,7 @@ export function createTrackerController(ctx: GuideEngineContext): TrackerControl
   const trackedSpecies = new Map<number, number>();
   function computeTrkTotals(): void {
     Object.assign(TRK_TOTALS, TRK_TOTALS_INIT);
+    TRK_TOTALS.mp += Object.keys(johtoPickups).length;
     for (const entry of DEX_IDX) {
       if (!entry.m && !entry.nt) {
         trackedSpecies.set(entry.i, entry.d);

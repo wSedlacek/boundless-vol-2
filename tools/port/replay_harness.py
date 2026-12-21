@@ -808,6 +808,9 @@ def run_script_scenario(
     ) as sandbox:
         replay_dir = sandbox.replay_dir(profile_rel)
         otel_path = replay_dir / 'telemetry.otel.jsonl'
+        # Normal SD logging favors hitches and scene changes. Sample every 2s for FPS medians.
+        if 'min_display_fps_p50' in scenario.get('assert', {}):
+            (replay_dir / 'otel-verbose').touch()
         shutil.copy2(save_path, replay_dir / 'save.sav')
         (replay_dir / 'input-script.txt').write_text(script_text)
         (replay_dir / 'shots.txt').write_text(shots_text)
@@ -884,6 +887,7 @@ def run_script_scenario(
     report = {
         'schema': 2,
         'platform': '3ds',
+        'clock': scenario.get('clock'),
         'scenario': name,
         'name': name,
         'target': target_name,

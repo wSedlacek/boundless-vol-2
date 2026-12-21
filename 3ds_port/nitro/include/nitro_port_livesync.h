@@ -199,6 +199,9 @@ typedef struct NitroLiveSyncMon {
     uint8_t level;
     uint8_t shiny;
     uint8_t egg;
+    uint16_t companionSteps;
+    uint8_t markings;
+    uint8_t fateful;
     uint8_t hiddenAbility;
     uint8_t status; /* NITRO_LS_STATUS_* */
     uint8_t friendship;
@@ -257,6 +260,7 @@ typedef struct NitroLiveSyncBattleInfo {
     uint16_t zoneId;
     uint16_t turn;
     uint16_t trainers[2];
+    uint32_t fieldState; /* bit 24 valid, terrain + two 10-bit side masks */
     NitroLiveSyncBattleMon ally[NITRO_LIVESYNC_MAX_BATTLE_ALLY];
     NitroLiveSyncBattleMon foe[NITRO_LIVESYNC_MAX_BATTLE_SIDE];
 } NitroLiveSyncBattleInfo;
@@ -324,6 +328,8 @@ typedef struct NitroLiveSyncSnapshot {
     /* Badges & leagues */
     uint8_t unovaBadgeMask;
     uint8_t johtoBadgeMask;
+    uint8_t hasTower, towerBlack, towerWhite, towerRunning, towerFloor, towerRoom;
+    uint32_t towerFlags[5];
     uint8_t firstLeague;
     uint8_t johtoLeague;
 

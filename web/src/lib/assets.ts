@@ -8,6 +8,38 @@ import { binary, json } from './requests';
 import { normalizeKey } from './text-utils';
 import { isElement, isTextNode } from './dom-guards';
 import rawMeta from '../generated/meta.json';
+import abilitycapsule from '../assets/items/abilitycapsule.svg';
+import abilitypatch from '../assets/items/abilitypatch.svg';
+import assaultvest from '../assets/items/assaultvest.svg';
+import bellecostume from '../assets/items/bellecostume.svg';
+import boosterenergy from '../assets/items/boosterenergy.svg';
+import bottlecap from '../assets/items/bottlecap.svg';
+import carefulmint from '../assets/items/carefulmint.svg';
+import cornerstonemask from '../assets/items/cornerstonemask.svg';
+import goldbottlecap from '../assets/items/goldbottlecap.svg';
+import grassyseed from '../assets/items/grassyseed.svg';
+import hearthflamemask from '../assets/items/hearthflamemask.svg';
+import heavydutyboots from '../assets/items/heavydutyboots.svg';
+import icestone from '../assets/items/icestone.svg';
+import librecostume from '../assets/items/librecostume.svg';
+import mtsilverpass from '../assets/items/mtsilverpass.svg';
+import pixieplate from '../assets/items/pixieplate.svg';
+import prisonbottle from '../assets/items/prisonbottle.svg';
+import reinsofunity from '../assets/items/reinsofunity.svg';
+import rustedshield from '../assets/items/rustedshield.svg';
+import rustedsword from '../assets/items/rustedsword.svg';
+import safetygoggles from '../assets/items/safetygoggles.svg';
+import stoneblue from '../assets/items/stoneblue.svg';
+import stonegold from '../assets/items/stonegold.svg';
+import stonegreen from '../assets/items/stonegreen.svg';
+import stonepink from '../assets/items/stonepink.svg';
+import stonepurple from '../assets/items/stonepurple.svg';
+import stonered from '../assets/items/stonered.svg';
+import stonesteel from '../assets/items/stonesteel.svg';
+import tealmask from '../assets/items/tealmask.svg';
+import terrainextender from '../assets/items/terrainextender.svg';
+import weaknesspolicy from '../assets/items/weaknesspolicy.svg';
+import wellspringmask from '../assets/items/wellspringmask.svg';
 import linkingCordIcon from '../assets/items/linkingcord.webp';
 import type { GuideMeta } from './types';
 
@@ -213,6 +245,86 @@ function makeSetProxy(
 
 const STATIC_ITEM_ICONS: Readonly<Record<string, string>> = {
   linkingcord: linkingCordIcon,
+  abilitycapsule,
+  abilitypatch,
+  absolite: stonepurple,
+  absolitez: stonepurple,
+  aggronite: stonesteel,
+  ampharosite: stonegold,
+  assaultvest,
+  baxcalibrite: stonepurple,
+  beedrillite: stonegreen,
+  bellecostume,
+  blastoisinite: stoneblue,
+  blastoisiniteg: stoneblue,
+  blazikenite: stonered,
+  boosterenergy,
+  bottlecap,
+  butterfreeiteg: stonepurple,
+  cameruptite: stonered,
+  carefulmint,
+  charizarditeg: stonered,
+  charizarditex: stonesteel,
+  chimechite: stonepink,
+  coalossaliteg: stonesteel,
+  cornerstonemask,
+  corviknightiteg: stonepurple,
+  diancite: stonepink,
+  dragoninite: stonegold,
+  emboarite: stonered,
+  falinksite: stonegold,
+  feraligite: stoneblue,
+  garbodoriteg: stonegreen,
+  gardevoirite: stonepink,
+  glimmoranite: stonepurple,
+  goldbottlecap,
+  golurkite: stoneblue,
+  grassyseed,
+  gyaradosite: stoneblue,
+  hawluchanite: stonered,
+  hearthflamemask,
+  heatranite: stonered,
+  heavydutyboots,
+  houndoominite: stonered,
+  icestone,
+  kangaskhanite: stonegold,
+  librecostume,
+  lopunnite: stonepink,
+  lucarionitez: stoneblue,
+  machampiteg: stonepurple,
+  mawilite: stonepink,
+  medichamite: stonered,
+  meganiumite: stonegreen,
+  mtsilverpass,
+  pidgeotite: stonegold,
+  pinsirite: stonegold,
+  pixieplate,
+  prisonbottle,
+  pyroarite: stonered,
+  reinsofunity,
+  rustedshield,
+  rustedsword,
+  sablenite: stonepurple,
+  safetygoggles,
+  salamencite: stoneblue,
+  sceptilite: stonegreen,
+  scolipite: stonepurple,
+  sharpedonite: stoneblue,
+  skarmorite: stonesteel,
+  slowbronite: stonepurple,
+  staraptite: stonesteel,
+  steelixite: stonesteel,
+  swampertite: stoneblue,
+  tealmask,
+  terapagosite: stoneblue,
+  terrainextender,
+  tyranitarite: stonesteel,
+  venusaurite: stonegreen,
+  victreebelite: stonegreen,
+  weaknesspolicy,
+  wellspringmask,
+  zeraorite: stonegold,
+  zygardite: stonegreen,
 };
 
 export const MON_IMG = makeSetProxy(META.monKeys, 'mon/', 'm', _CORE_SPR_VER);
@@ -787,34 +899,26 @@ function hydrateMissingItemIcons(root: Node): void {
     return;
   }
 
-  const targets: Array<Element> = [];
-
-  if (isElement(container) && container.getAttribute('data-item-link') === 'linkingcord') {
+  const targets = Array.from(container.querySelectorAll('[data-item-link]'));
+  if (isElement(container) && container.hasAttribute('data-item-link')) {
     targets.push(container);
   }
-
-  for (const el of container.querySelectorAll('[data-item-link="linkingcord"]')) {
-    targets.push(el);
-  }
-
-  if (targets.length === 0) {
-    return;
-  }
-
-  const src = ITEM_ICONS['linkingcord'];
-
-  if (!src) {
-    return;
-  }
-
   for (const el of targets) {
-    if (el.classList.contains('atlas-pin') || el.querySelector('img.it-ic, img[data-item="linkingcord"]')) {
+    const key = el.getAttribute('data-item-link') ?? '';
+    if (
+      !Object.hasOwn(STATIC_ITEM_ICONS, key) ||
+      el.classList.contains('atlas-pin') ||
+      el.querySelector('img.it-ic, img[data-item]')
+    ) {
       continue;
     }
-
+    const src = ITEM_ICONS[key];
+    if (!src) {
+      continue;
+    }
     const img = document.createElement('img');
     img.className = 'it-ic';
-    img.dataset['item'] = 'linkingcord';
+    img.dataset['item'] = key;
     img.src = src;
     img.width = 24;
     img.height = 24;

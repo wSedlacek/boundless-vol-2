@@ -134,7 +134,7 @@ export class Sha256 {
     this.h7 = (this.h7 + h) >>> 0;
   }
 
-  digestHex(): string {
+  private digestWords(): number[] {
     const pad = new Uint8Array(this.blockLen < 56 ? 64 : 128);
     pad.set(this.block.subarray(0, this.blockLen), 0);
     pad[this.blockLen] = 0x80;
@@ -152,8 +152,19 @@ export class Sha256 {
       this.compress(pad, 64);
     }
 
-    const words = [this.h0, this.h1, this.h2, this.h3, this.h4, this.h5, this.h6, this.h7];
+    return [this.h0, this.h1, this.h2, this.h3, this.h4, this.h5, this.h6, this.h7];
+  }
 
-    return words.map((n) => n.toString(16).padStart(8, '0')).join('');
+  digestBytes(): Uint8Array {
+    const result = new Uint8Array(32);
+    const view = new DataView(result.buffer);
+    this.digestWords().forEach((word, i) => view.setUint32(i * 4, word, false));
+    return result;
+  }
+
+  digestHex(): string {
+    return this.digestWords()
+      .map((n) => n.toString(16).padStart(8, '0'))
+      .join('');
   }
 }

@@ -65,6 +65,7 @@ import {
   getInputEl,
   getVideoEl,
   parseHexBitmap,
+  recordJournal,
 } from './dom-helpers';
 import type {
   BarcodeDetectorInstance,
@@ -224,6 +225,8 @@ export function createUnovaLiveSyncController(ctx: ProfileRuntimeCtx): UnovaLive
 
   // 3. 3DS C-Gear LiveSync WebSocket + HTTP Client (Direct LAN TLS / LAN, shared across tabs)
   const _lsBus = createLiveSyncBus();
+  let dayPeriod: number | undefined;
+  let fieldWeather: number | undefined;
   let _ws: SharedLiveSocket | null = null;
   let _wsConnSeq = 0;
   let _wsHost = '';
@@ -339,8 +342,23 @@ export function createUnovaLiveSyncController(ctx: ProfileRuntimeCtx): UnovaLive
     pfSyncTopDot(isRetrying ? 'connecting' : state);
   }
 
+  function updateWorld(value?: number | null, weather?: number | null, flush = true) {
+    const next = typeof value === 'number' && Number.isInteger(value) && value >= 0 && value <= 4 ? value : undefined;
+    const nextWeather =
+      typeof weather === 'number' && Number.isInteger(weather) && weather >= 0 && weather < 15 ? weather : undefined;
+    if (dayPeriod !== next || fieldWeather !== nextWeather) {
+      fieldWeather = nextWeather;
+      dayPeriod = next;
+      pfMarkDirty('zones');
+      if (flush) {
+        pfFlushDirtyPanels();
+      }
+    }
+  }
+
   function lsHandleSnapshot(s: any): void {
     if (!s || s.inGame === false) {
+      updateWorld();
       lsSetUi('live', 'Connected to 3DS  -  waiting on title screen for save load…');
       return;
     }
@@ -423,8 +441,9 @@ export function createUnovaLiveSyncController(ctx: ProfileRuntimeCtx): UnovaLive
         }
       }
     }
+    const bagItems = [...items];
     if (s.extraTmHex) {
-      parseHexBitmap(s.extraTmHex, 1024, 128).forEach((id) => items.add(id));
+      parseHexBitmap(s.extraTmHex, 1024, 155).forEach((id) => items.add(id));
     }
     const own = s.ownedSummary || {};
     (own.shinies || []).forEach((x: any) => {
@@ -553,7 +572,8 @@ export function createUnovaLiveSyncController(ctx: ProfileRuntimeCtx): UnovaLive
       }
     }
 
-    const boxes: Record<number, StoredBox> = Object.assign({}, PF.boxes);
+    const sameTrainer = PF.tid === s.trainer?.tid && PF.sid === s.trainer?.sid && PF.trainer === s.trainer?.name;
+    const boxes: Record<number, StoredBox> = sameTrainer ? { ...PF.boxes } : {};
     if (s.boxesMeta && Array.isArray(s.boxesMeta.names)) {
       (s.boxesMeta.names as Array<string>).forEach((bn, bi) => {
         if (!boxes[bi]) {
@@ -564,10 +584,30 @@ export function createUnovaLiveSyncController(ctx: ProfileRuntimeCtx): UnovaLive
       });
     }
 
+    const tower = s.tower;
+    const run = tower?.run;
+    const validTower = tower && [tower.black, tower.white].every((n) => Number.isInteger(n) && n >= 0 && n <= 10);
+    const validRun =
+      run &&
+      Number.isInteger(run.floor) &&
+      run.floor >= 0 &&
+      run.floor < 19 &&
+      Number.isInteger(run.room) &&
+      Array.isArray(run.flags) &&
+      run.flags.length === 5 &&
+      run.flags.every(Number.isInteger);
+    updateWorld(s.timeOfDay, s.location?.zoneId === s.zoneId ? s.location?.weather : undefined, false);
     ctx.setActiveBattle(normalizeLiveBattle(s.activeBattle || s.battle || null, normWireSpecies));
     applySyncedProfile(
       {
         source: 'livesync',
+        tower: validTower
+          ? {
+              black: tower.black,
+              white: tower.white,
+              run: validRun ? { floor: run.floor, room: run.room, flags: run.flags } : null,
+            }
+          : null,
         trainer: s.trainer?.name || 'Trainer',
         tid: s.trainer?.tid ?? 0,
         sid: s.trainer?.sid ?? 0,
@@ -586,6 +626,7 @@ export function createUnovaLiveSyncController(ctx: ProfileRuntimeCtx): UnovaLive
         shinySpeciesIds: [...shiny].sort((a, b) => a - b),
         ownedForms: [...forms],
         ownedItemIds: [...items],
+        bagItems,
         trainerWins: [...trWins],
         activeFlags: [...activeFlags],
         workVars,
@@ -720,13 +761,8 @@ export function createUnovaLiveSyncController(ctx: ProfileRuntimeCtx): UnovaLive
     }
 
     if (journals.length > 0) {
-      const now = new Date();
-      const ts = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
       for (const [icon, text] of journals) {
-        PF.journal.unshift({ ts, icon, text });
-      }
-      if (PF.journal.length > 80) {
-        PF.journal.length = 80;
+        recordJournal(PF, icon, text);
       }
       panels.add('journal');
     }
@@ -757,6 +793,20 @@ export function createUnovaLiveSyncController(ctx: ProfileRuntimeCtx): UnovaLive
       return;
     }
     const sync = PF_DATA.sync || {};
+    if ((msg.type === 'item_obtained' || msg.type === 'item_used') && Number.isInteger(msg.itemId) && msg.itemId > 0) {
+      const bag = new Set(PF.bagItems);
+      const available = Number(msg.total ?? (msg.type === 'item_obtained' ? 1 : 0)) > 0;
+      if (bag.has(msg.itemId) !== available) {
+        if (available) {
+          bag.add(msg.itemId);
+        } else {
+          bag.delete(msg.itemId);
+        }
+        PF.bagItems = [...bag];
+        _lsBurst.dirtyPanels.add('zones');
+        lsScheduleBurstFlush();
+      }
+    }
     switch (msg.type) {
       case 'hello': {
         _wsProtocol = Number(msg.protocol ?? 2) || 2;
@@ -795,6 +845,7 @@ export function createUnovaLiveSyncController(ctx: ProfileRuntimeCtx): UnovaLive
         break;
       }
       case 'zone_changed': {
+        updateWorld(dayPeriod, undefined, false);
         PF.zoneId = msg.zoneId;
         if (msg.zoneId !== null && msg.zoneId !== undefined) {
           pfAddUnique('visitedZones', ctx.indexSets.visitedZones, Number(msg.zoneId));
@@ -819,7 +870,7 @@ export function createUnovaLiveSyncController(ctx: ProfileRuntimeCtx): UnovaLive
           pfToast(`Objective reached: ${newlyLabels[0]}`, 'ok');
         }
         savePfState();
-        pfMarkDirty('topbar', 'header');
+        pfMarkDirty('topbar', 'header', 'zones');
         if (newlyAdded.length > 0) {
           pfMarkDirty('kpis', 'dashboard');
         }
@@ -879,6 +930,7 @@ export function createUnovaLiveSyncController(ctx: ProfileRuntimeCtx): UnovaLive
         const fid = Number(msg.flagId || 0);
         if (fid > 0 && msg.value) {
           pfAddUnique('activeFlags', ctx.indexSets.flags, fid);
+          _lsBurst.dirtyPanels.add('zones');
           pfMarkPairList((sync.flagToTrk || {})[String(fid)], _lsBurst.newlyAdded, _lsBurst.newlyLabels);
           if (fid >= 2640 && fid <= 2659) {
             const gid = fid - 2640;
@@ -982,7 +1034,14 @@ export function createUnovaLiveSyncController(ctx: ProfileRuntimeCtx): UnovaLive
         const sp = normWireSpecies(msg.species);
         const trGender = formatGenderSuffix(msg.gender);
         if (sp > 0) {
-          pfAddSortedUnique('caughtIds', ctx.indexSets.caught, sp);
+          if (pfAddSortedUnique('caughtIds', ctx.indexSets.caught, sp)) {
+            for (const [, name, , seasons] of PF_DATA.zoneDex ?? []) {
+              const pool = seasons.flat();
+              if (pool.includes(sp) && pool.every((id) => ctx.indexSets.caught.has(id))) {
+                _lsBurst.journalEntries.push(['🗺', name + ' · 100%']);
+              }
+            }
+          }
           pfAddSortedUnique('seenIds', ctx.indexSets.seen, sp);
           if (msg.shiny) {
             pfAddSortedUnique('shinySpeciesIds', ctx.indexSets.shiny, sp);
@@ -1026,6 +1085,7 @@ export function createUnovaLiveSyncController(ctx: ProfileRuntimeCtx): UnovaLive
           });
           if (PF.zoneId !== zId) {
             PF.zoneId = zId;
+            updateWorld(dayPeriod);
             pfUpdateLiveBar();
           }
         }
@@ -1035,6 +1095,7 @@ export function createUnovaLiveSyncController(ctx: ProfileRuntimeCtx): UnovaLive
         // Optional cutscene/story-event tracking: if zone has a non-trainer story event, highlight/sync gracefully
         if (msg.zoneId !== null && msg.zoneId !== undefined && PF.zoneId !== msg.zoneId) {
           PF.zoneId = msg.zoneId;
+          updateWorld(dayPeriod);
           const zEntry = (PF_DATA.zones || {})[String(msg.zoneId)];
           updateLiveZone({
             zoneId: Number(msg.zoneId),
@@ -1053,7 +1114,7 @@ export function createUnovaLiveSyncController(ctx: ProfileRuntimeCtx): UnovaLive
           ? msg.party.map((rawMon: any, idx: number) => normalizeWireMon(rawMon, normWireSpecies, idx))
           : [];
         savePfState();
-        pfMarkDirty('party', 'dashboard', 'livingdex', 'topbar');
+        pfMarkDirty('party', 'dashboard', 'livingdex', 'topbar', 'zones');
         pfFlushDirtyPanels();
         break;
       }
@@ -1067,6 +1128,7 @@ export function createUnovaLiveSyncController(ctx: ProfileRuntimeCtx): UnovaLive
               : [],
           };
           _lsBurst.dirtyPanels.add('boxes');
+          _lsBurst.dirtyPanels.add('zones');
           _lsBurst.dirtyPanels.add('livingdex');
           _lsBurst.dirtyPanels.add('dashboard');
           lsScheduleBurstFlush();
@@ -1210,20 +1272,13 @@ export function createUnovaLiveSyncController(ctx: ProfileRuntimeCtx): UnovaLive
           const zId = msg.zoneId !== null && msg.zoneId !== undefined ? msg.zoneId : PF.zoneId;
           if (zId !== null && zId !== undefined) {
             const zPairs = (sync.zoneItemToTrk || {})[zId + ':' + msg.itemId] || [];
-            // Check first unchecked mp: pin for this (zone, item), plus all linked ki: entries in this zone
-            let checkedMp = false;
-            for (const pair of zPairs) {
-              if (!pair?.[0] || TRK[pair[0]]) {
+            // Identical pickups need the exact flag, even when only one pin remains unchecked.
+            const ambiguous = zPairs.filter(([key]) => key.startsWith('mp:')).length > 1;
+            for (const [key, label] of zPairs) {
+              if (TRK[key] || (ambiguous && key.startsWith('mp:'))) {
                 continue;
               }
-              if (pair[0].startsWith('mp:')) {
-                if (!checkedMp) {
-                  pfMarkTrk(pair[0], pair[1], _lsBurst.newlyAdded, _lsBurst.newlyLabels);
-                  checkedMp = true;
-                }
-              } else {
-                pfMarkTrk(pair[0], pair[1], _lsBurst.newlyAdded, _lsBurst.newlyLabels);
-              }
+              pfMarkTrk(key, label, _lsBurst.newlyAdded, _lsBurst.newlyLabels);
             }
           }
           const inm = (PF_DATA.itemsById || {})[String(msg.itemId)]?.[0] || 'Item #' + msg.itemId;
@@ -1249,6 +1304,7 @@ export function createUnovaLiveSyncController(ctx: ProfileRuntimeCtx): UnovaLive
         break;
       }
       case 'world_state_changed': {
+        updateWorld(msg.timeOfDay, undefined, false);
         if (msg.season !== null && msg.season !== undefined) {
           const nextS = Number(msg.season);
           if (Number.isFinite(nextS) && nextS >= 0 && nextS <= 3) {
@@ -1259,7 +1315,6 @@ export function createUnovaLiveSyncController(ctx: ProfileRuntimeCtx): UnovaLive
               window.setGuideSeason(nextS);
             }
             pfMarkDirty('zones', 'header', 'topbar');
-            pfFlushDirtyPanels();
             if (changed) {
               const sLbl = SEASON_LABELS[nextS] || 'Season ' + nextS;
               addJournal(sLbl.split(' ')[0] || '🍂', `Season switched to ${sLbl.split(' ').slice(1).join(' ')}`);
@@ -1267,9 +1322,11 @@ export function createUnovaLiveSyncController(ctx: ProfileRuntimeCtx): UnovaLive
             }
           }
         }
+        pfFlushDirtyPanels();
         break;
       }
       case 'save_loaded': {
+        updateWorld();
         addJournal('💾', '3DS save loaded  -  refreshing snapshot');
         break;
       }
@@ -1347,6 +1404,7 @@ export function createUnovaLiveSyncController(ctx: ProfileRuntimeCtx): UnovaLive
         }
         _ws = null;
         _wsSharedFollower = false;
+        updateWorld();
         ctx.setActiveBattle(null);
         pfUpdateLiveBar();
         if (intentional || _wsIntentional) {
@@ -1498,6 +1556,7 @@ export function createUnovaLiveSyncController(ctx: ProfileRuntimeCtx): UnovaLive
         }
         _ws = null;
       }
+      updateWorld();
       ctx.setActiveBattle(null);
       pfUpdateLiveBar();
       lsSetUi('off', 'Disconnected.');
@@ -2218,6 +2277,7 @@ export function createUnovaLiveSyncController(ctx: ProfileRuntimeCtx): UnovaLive
 
   return {
     unova,
+    liveWorld: () => (_ws?.isLive() ? { timeOfDay: dayPeriod, fieldWeather } : undefined),
     isWsOpen: () => Boolean(_ws?.isLive()),
     sendWsJson: (payload: { type: string }) => {
       if (!_ws?.isLive()) {

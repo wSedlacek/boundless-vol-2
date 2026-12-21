@@ -124,7 +124,10 @@ export interface CalcSideState {
   nat: number;
   item: string;
   ab: string;
-  status: '' | 'brn' | 'par' | 'psn';
+  status: '' | 'brn' | 'par' | 'psn' | 'tox' | 'frz' | 'slp';
+  liveHp?: number;
+  liveStats?: CalcSideState['ivs'];
+  liveTypes?: Array<number>;
   ivs: [number, number, number, number, number, number];
   evs: [number, number, number, number, number, number];
   stages: [number, number, number, number, number, number]; // HP unused (0), Atk, Def, SpA, SpD, Spe
@@ -145,11 +148,15 @@ export interface CalcFieldState {
   reflect: boolean;
   lightScreen: boolean;
   auroraVeil?: boolean;
+  doubles?: boolean;
   spread: boolean;
   helpingHand: boolean;
   gravity: boolean;
   trickRoom?: boolean;
   stealthRock?: boolean;
+  spikes?: number;
+  toxicSpikes?: number;
+  stickyWeb?: boolean;
   tailwindA: boolean;
   tailwindB: boolean;
 }
@@ -162,6 +169,7 @@ export interface SwitchInRankEntry {
   fainted: boolean;
   active: boolean;
   aiScore: number;
+  rankScore: number;
   bestMoveName: string;
   bestMoveEff: number;
   loPct: number;
@@ -201,10 +209,19 @@ export interface CalcDamageResult {
   koVerdict: string;
   koTier: 'ohko' | '2hko' | '3hko' | 'chip' | 'immune' | 'status';
   ohkoChance: number; // 0..100
+  survival?: string;
   effectiveBp?: number;
   effMoveType?: number;
   modifiers: Array<string>;
   summary: string;
+}
+
+export function projectedDamage({ lo, hi, curHp, survival }: CalcDamageResult) {
+  if (!survival) {
+    return { lo, hi };
+  }
+  const limit = Math.max(0, curHp - 1);
+  return { lo: Math.min(lo, limit), hi: Math.min(hi, limit) };
 }
 
 export interface CalcSpeedComparison {
@@ -214,7 +231,7 @@ export interface CalcSpeedComparison {
   diff: number;
 }
 
-const STAT_LABELS = ['HP', 'Atk', 'Def', 'SpA', 'SpD', 'Spe'] as const;
+export const STAT_LABELS = ['HP', 'Atk', 'Def', 'SpA', 'SpD', 'Spe'] as const;
 
 export function normKey(s: string | null | undefined): string {
   return String(s || '')
@@ -469,6 +486,9 @@ export function computeAllRawStats(
   mon: CalcMonSpec,
   side: CalcSideState,
 ): [number, number, number, number, number, number] {
+  if (side.liveStats) {
+    return side.liveStats;
+  }
   const nm = getNatureMultipliers(side.nat);
   const out: Array<number> = [];
 
@@ -596,7 +616,7 @@ export function compareSpeeds(
   return { speA, speB, faster, diff: Math.abs(speA - speB) };
 }
 
-const MOLD_BREAKER_ABS = new Set(['moldbreaker', 'teravolt', 'turboblaze']);
+export const MOLD_BREAKER_ABS = new Set(['moldbreaker', 'teravolt', 'turboblaze']);
 
 const PUNCH_MOVES = new Set([
   'bulletpunch',
@@ -1137,7 +1157,8 @@ export function calculateDamage(
     srChip = Math.max(1, Math.floor((maxHp * rockEff) / 8));
   }
 
-  const baseCurHp = Math.max(1, Math.round((maxHp * Math.max(1, Math.min(100, defSide.hpPct ?? 100))) / 100));
+  const baseCurHp =
+    defSide.liveHp ?? Math.max(1, Math.round((maxHp * Math.max(1, Math.min(100, defSide.hpPct ?? 100))) / 100));
   const curHp = Math.max(1, baseCurHp - srChip);
 
   const abA = normKey(atkSide.ab);
@@ -1398,7 +1419,9 @@ export function calculateDamage(
     if (mvKey === 'superfang' || mvKey === 'naturesmadness' || mvKey === 'ruination') {
       fixed = Math.max(1, Math.floor(curHp / 2));
     } else if (mvKey === 'finalgambit') {
-      fixed = Math.max(1, Math.round((atkStats[0] * Math.max(1, Math.min(100, atkSide.hpPct ?? 100))) / 100));
+      fixed =
+        atkSide.liveHp ??
+        Math.max(1, Math.round((atkStats[0] * Math.max(1, Math.min(100, atkSide.hpPct ?? 100))) / 100));
     }
     const survival =
       curHp === maxHp && fixed >= curHp
@@ -1431,6 +1454,7 @@ export function calculateDamage(
       koVerdict: survival ? `${survival} prevents a one-hit KO` : ohko ? 'Guaranteed OHKO' : `${pct}% fixed damage`,
       koTier: ohko ? 'ohko' : fixed * 2 >= curHp ? '2hko' : fixed * 3 >= curHp ? '3hko' : 'chip',
       ohkoChance: ohko ? 100 : 0,
+      survival,
       effectiveBp: fixed,
       modifiers: [`${move.name} (Fixed)`, ...(survival ? [survival] : [])],
       summary: `Lv ${atkSide.lv} ${atkMon.name} ${move.name} vs. Lv ${defSide.lv} ${defMon.name}: ${fixed} HP (${pct}%)`,
@@ -2246,7 +2270,7 @@ export function calculateDamage(
     }
 
     if (screenPen) {
-      d = Math.floor(d * 0.5);
+      d = Math.floor(d * (field.doubles ? 2 / 3 : 0.5));
     }
 
     if (filterPen) {
@@ -2379,6 +2403,7 @@ export function calculateDamage(
     koVerdict,
     koTier,
     ohkoChance,
+    survival,
     effectiveBp: power,
     effMoveType: moveType,
     modifiers,
@@ -2386,11 +2411,70 @@ export function calculateDamage(
   };
 }
 
-/**
- * Approximate post-KO switch ranking. The engine also evaluates incoming pressure.
- * Scores each remaining enemy Pokémon by max(move.bp * typeEff) against playerMon
- * (0 if blocked by ability immunity), with live damage %, OHKO %, and speed check.
- */
+// Keep integer rounding in sync with bai_hazard_damage in shared/battle_ai_policy.c.
+export function switchEntry(mon: CalcMonSpec, side: CalcSideState, field: CalcFieldState) {
+  const maxHp = computeAllRawStats(mon, side)[0];
+  const hp = side.liveHp ?? Math.max(1, Math.round((maxHp * side.hpPct) / 100));
+  const ability = normKey(side.ab);
+  const grounded =
+    field.gravity ||
+    side.item === 'ironball' ||
+    (!mon.types.includes(TYPE_ID.Flying) &&
+      ability !== 'levitate' &&
+      ability !== 'eelevate' &&
+      side.item !== 'airballoon');
+  const exposed = grounded && side.item !== 'heavydutyboots';
+  let chip = 0;
+  if (side.item !== 'heavydutyboots' && ability !== 'magicguard') {
+    if (field.stealthRock) {
+      const rock = mon.types.reduce((v, t) => v * (TYPE_CHART[TYPE_ID.Rock]?.[t] ?? 1), 1);
+      if (rock) {
+        chip += Math.max(1, Math.floor((maxHp * rock) / 8));
+      }
+    }
+    if (grounded && field.spikes) {
+      const scale = field.spikes >= 3 ? 64 : field.spikes === 2 ? 43 : 32;
+      chip += Math.max(1, Math.floor((maxHp * scale) / 256));
+    }
+  }
+  const remaining = hp - chip;
+  const stages: CalcSideState['stages'] = [...side.stages];
+  if (exposed && field.stickyWeb) {
+    stages[5] = Math.max(-6, stages[5] - 1);
+  }
+  const toxic = exposed && field.toxicSpikes;
+  const absorbs = Boolean(toxic && mon.types.includes(TYPE_ID.Poison));
+  const poisoned = Boolean(
+    toxic &&
+    !absorbs &&
+    !mon.types.includes(TYPE_ID.Steel) &&
+    !side.status &&
+    !['magicguard', 'immunity', 'poisonheal'].includes(ability),
+  );
+  const next = { ...side, stages, liveHp: remaining, hpPct: (100 * remaining) / maxHp };
+  return { chip, remaining, maxHp, absorbs, poisoned, next };
+}
+
+// Use the policy's type fallback because the stream does not expose the AI's revealed-move memory.
+function switchScore(
+  score: number,
+  entry: ReturnType<typeof switchEntry>,
+  attacker: CalcMonSpec,
+  candidate: CalcMonSpec,
+) {
+  const { remaining, maxHp, absorbs, poisoned } = entry;
+  if (remaining <= 0) {
+    return 1;
+  }
+  const worst = Math.max(
+    ...attacker.types.map((type) => candidate.types.reduce((v, t) => v * (TYPE_CHART[type]?.[t] ?? 1), 1)),
+  );
+  const hpScale = remaining * 4 < maxHp ? 1 : remaining * 2 < maxHp ? 2 : remaining * 4 < maxHp * 3 ? 3 : 4;
+  const typeScale = worst < 1 ? 9 : worst >= 4 ? 6 : worst >= 2 ? 7 : 8;
+  const rank = score > 0 ? Math.max(3, Math.floor((Math.floor((score * hpScale) / 4) * typeScale) / 8)) : 2;
+  return absorbs ? rank + 8 : poisoned && rank > 6 ? rank - 3 : rank;
+}
+
 export function rankGen5SwitchIn(
   playerMon: CalcMonSpec,
   playerSide: CalcSideState,
@@ -2412,18 +2496,20 @@ export function rankGen5SwitchIn(
   };
 
   const results: Array<SwitchInRankEntry> = enemyTeam.map((slot, idx) => {
+    const entry = switchEntry(slot.mon, slot.side, field);
+    const candidate = entry.remaining > 0 ? entry.next : slot.side;
     let bestScore = -1;
     let bestRes: CalcDamageResult | null = null;
     let bestMoveName = ' - ';
     let bestMoveEff = 1;
 
     for (const mv of slot.moves) {
-      if (!mv || mv.cat === 0 || mv.bp <= 0) {
+      if (!mv || mv.cat === 0 || mv.bp <= 0 || mv.id === 120 || mv.id === 153) {
         continue;
       }
 
-      const res = calculateDamage(slot.mon, slot.side, playerMon, playerSide, mv, enemyField);
-      const abSlot = normKey(slot.side.ab);
+      const res = calculateDamage(slot.mon, candidate, playerMon, playerSide, mv, enemyField);
+      const abSlot = normKey(candidate.ab);
       const effBp = res.effectiveBp ?? mv.bp;
       const effType = res.effMoveType ?? mv.type;
       const lensMult = res.eff < 1 && abSlot === 'tintedlens' ? 2 : 1;
@@ -2441,7 +2527,7 @@ export function rankGen5SwitchIn(
         (abSlot === 'blaze' && effType === TYPE_ID.Fire) ||
         (abSlot === 'torrent' && effType === TYPE_ID.Water) ||
         (abSlot === 'swarm' && effType === TYPE_ID.Bug)
-          ? (slot.side.hpPct ?? 100) <= 33.34
+          ? (candidate.hpPct ?? 100) <= 33.34
             ? 1.5
             : 1.15
           : 1;
@@ -2456,9 +2542,9 @@ export function rankGen5SwitchIn(
     }
 
     const weatherSuppressed =
-      WEATHER_SUPPRESS_ABS.has(normKey(slot.side.ab)) || WEATHER_SUPPRESS_ABS.has(normKey(playerSide.ab));
+      WEATHER_SUPPRESS_ABS.has(normKey(candidate.ab)) || WEATHER_SUPPRESS_ABS.has(normKey(playerSide.ab));
     const effSwitchWeather: CalcFieldState['weather'] = weatherSuppressed ? '' : field.weather;
-    const enemySpe = computeEffectiveSpeed(slot.mon, slot.side, effSwitchWeather, field.tailwindB, field.terrain);
+    const enemySpe = computeEffectiveSpeed(slot.mon, candidate, effSwitchWeather, field.tailwindB, field.terrain);
     const playerSpe = computeEffectiveSpeed(playerMon, playerSide, effSwitchWeather, field.tailwindA, field.terrain);
     const speedTie = enemySpe === playerSpe;
     const enemyFaster = field.trickRoom ? enemySpe < playerSpe : enemySpe > playerSpe;
@@ -2466,11 +2552,12 @@ export function rankGen5SwitchIn(
     return {
       slotIndex: idx,
       name: slot.mon.name,
-      level: slot.side.lv,
+      level: candidate.lv,
       pidx: slot.pidx,
       fainted: Boolean(slot.fainted),
       active: Boolean(slot.active),
       aiScore: Math.max(0, bestScore),
+      rankScore: switchScore(bestScore, entry, playerMon, slot.mon),
       bestMoveName,
       bestMoveEff,
       loPct: bestRes ? bestRes.loPct : 0,
@@ -2493,8 +2580,8 @@ export function rankGen5SwitchIn(
       return a.active ? 1 : -1;
     }
 
-    if (b.aiScore !== a.aiScore) {
-      return b.aiScore - a.aiScore;
+    if (b.rankScore !== a.rankScore) {
+      return b.rankScore - a.rankScore;
     }
 
     if (b.hiPct !== a.hiPct) {

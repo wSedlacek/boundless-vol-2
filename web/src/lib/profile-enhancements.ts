@@ -651,6 +651,9 @@ export function initProfileEnhancements(ctx: ProfileEnhCtx): {
       rematchComplete: rematchDone,
     };
 
+    const arcLabel = ({ region, arc }: (typeof STORY_MILESTONES)[number]) =>
+      ctx.esc(arc.startsWith(region + ' ') ? arc : region + ' · ' + arc);
+
     const advRow = (m: (typeof STORY_MILESTONES)[number]) => {
       const done = m.isDone(milestoneCtx);
       const isCur = nextObj?.id === m.id;
@@ -664,7 +667,7 @@ export function initProfileEnhancements(ctx: ProfileEnhCtx): {
       return (
         `<div class="pf-adv-row${done ? ' is-done' : ''}${isCur ? ' is-current' : ''}">` +
         `<span class="pf-adv-mark">${markHtml}</span>` +
-        `<span class="pf-adv-txt"><small>${ctx.esc(m.region)} · ${ctx.esc(m.arc)}</small>${ctx.esc(m.title)}</span>` +
+        `<span class="pf-adv-txt"><small>${arcLabel(m)}</small>${ctx.esc(m.title)}</span>` +
         `<button type="button" class="pf-story-chip h-6 py-0 px-2 rounded-[4px] border border-border bg-[var(--surface-elevated)] text-foreground text-[10.5px] font-bold cursor-pointer transition-colors" onclick="jumpToGuideAnchor('${ctx.esc(m.anchor)}')">Open</button>` +
         `<button type="button" class="pf-adv-pin inline-grid place-items-center w-6 h-6 shrink-0${pinned ? ' is-on' : ''}" title="${pinned ? 'Unpin' : 'Pin'}" aria-pressed="${pinned}" onclick="${pinned ? 'pfUnpinAdventure' : 'pfPinAdventure'}('${m.id}')">${pinned ? '★' : '☆'}</button>` +
         `</div>`
@@ -798,7 +801,7 @@ export function initProfileEnhancements(ctx: ProfileEnhCtx): {
         nextObj
           ? `<div class="pf-story-now flex items-center justify-between gap-3 flex-wrap">` +
             `<div class="pf-story-copy">` +
-            `<div class="pf-story-arc font-mono text-[10px] font-bold tracking-[0.12em] uppercase text-milestone-fg">${ctx.esc(nextObj.region)} · ${ctx.esc(nextObj.arc)}</div>` +
+            `<div class="pf-story-arc font-mono text-[10px] font-bold tracking-[0.12em] uppercase text-milestone-fg">${arcLabel(nextObj)}</div>` +
             `<b>${ctx.esc(nextObj.title)}</b>` +
             `<p>${ctx.esc(nextObj.guidance)}</p>` +
             `</div>` +

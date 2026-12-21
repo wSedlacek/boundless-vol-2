@@ -590,6 +590,11 @@ int main(void)
 #include <stddef.h>
 #include "bb2_ext_save.h"
 
+#include "bb2_pml.h"
+#include "bb2_nuzlocke.h"
+
+uint32_t bb2_get_level_cap(uint32_t mask) { (void)mask; return 100; }
+bool bb2_nuzlocke_clause(uint32_t idx) { (void)idx; return false; }
 void NitroPort_LiveSyncEmitFlag(uint16_t id, uint8_t val) { (void)id; (void)val; }
 void NitroPort_LiveSyncEmitWork(uint16_t id, uint16_t val) { (void)id; (void)val; }
 const uint8_t *bb2_ext_get_dex_section(uint32_t section, uint16_t *out_len) { (void)section; if (out_len) *out_len = 0; return NULL; }

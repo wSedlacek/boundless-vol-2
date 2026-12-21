@@ -63,6 +63,19 @@ export interface ManualPartyMon {
   pidx?: number;
 }
 
+export function trainerKey(profile: Pick<ProfileState, 'trainer' | 'tid' | 'sid'>): string {
+  return JSON.stringify([profile.trainer, profile.tid, profile.sid]);
+}
+
+export function recordJournal(profile: ProfileState, icon: string, text: string): void {
+  const source = ({ livesync: 'LiveSync', save: '.sav' } as Record<string, string>)[profile.source ?? ''] ?? '';
+  const ts = [source, new Date().toLocaleString()].filter(Boolean).join(' · ');
+  profile.journal.unshift({ ts, icon, text });
+  if (profile.journal.length > 200) {
+    profile.journal.length = 200;
+  }
+}
+
 export interface JournalEntry {
   ts: string;
   icon: string;
@@ -70,6 +83,7 @@ export interface JournalEntry {
 }
 
 export interface ProfileState {
+  tower?: ParsedSave['tower'];
   source: 'save' | 'livesync' | null;
   trainer: string | null;
   tid: number | null;
@@ -109,6 +123,7 @@ export interface ProfileState {
   boxesTotal: number;
   manualParty: Array<ManualPartyMon>;
   journal: Array<JournalEntry>;
+  journals?: Record<string, Array<JournalEntry>>;
   lastRawSaveB64: string | null;
 }
 
@@ -319,6 +334,7 @@ export interface TeamBoxesController {
 }
 
 export interface CalcController {
+  syncBattle: () => boolean;
   applySmartDefaultCalcAttacker: () => boolean;
   calcLoadEnemyTeam: (label: string, slots: Array<CalcEnemySlot>, selectIdx?: number) => void;
   calcRenderBoth: () => void;
@@ -357,6 +373,7 @@ export interface UnovaConnectController {
 
 export interface UnovaLiveSyncController {
   readonly unova: UnovaConnectController;
+  liveWorld: () => { timeOfDay: number | undefined; fieldWeather: number | undefined } | undefined;
   isWsOpen: () => boolean;
   sendWsJson: (payload: { type: string }) => boolean;
   lsIsHttpsPage: () => boolean;
@@ -574,6 +591,8 @@ declare global {
     calcResetField?: () => void;
     calcToggleRolls?: () => void;
     calcCopySummary?: () => void;
+    calcFollow?: (on: boolean) => void;
+    calcBench?: (slot: number) => void;
     calcRun?: () => void;
     shSelectTarget?: (pidx: number) => void;
     shStep?: (delta: number) => void;
@@ -596,6 +615,8 @@ declare global {
     pfRenderCompare?: () => void;
     pfSendCompareToCalc?: () => void;
     pfBackupCurrentSave?: () => Promise<void>;
+    pfPinBackup?: (id: number) => Promise<void>;
+    pfExportVault?: () => Promise<void>;
     pfLoadBackup?: (id: number) => Promise<void>;
     pfDownloadBackup?: (id: number) => Promise<void>;
     pfDeleteBackup?: (id: number) => Promise<void>;

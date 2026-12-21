@@ -492,11 +492,15 @@ static const char *tb_battle_phase_name(BattleMainModule *mm)
     return "executing";
 }
 
+extern BOOL BB2_TestbedCommandReady(BattleViewCore *core);
+
 static int tb_battle_waiting_for_cmd(BattleMainModule *mm)
 {
     if (mm == NULL || mm->server == NULL) return 0;
-    return (mm->server->proc == BattleServer_ProcSelectAction ||
-            mm->server->proc == BattleServer_ProcChangePokemonEndTurn ||
+    /* The server can already be selecting while the client still animates the previous turn. */
+    if (mm->server->proc == BattleServer_ProcSelectAction)
+        return BB2_TestbedCommandReady(mm->viewCore);
+    return (mm->server->proc == BattleServer_ProcChangePokemonEndTurn ||
             mm->server->proc == BattleServer_ProcChangePokemonMidTurn ||
             mm->server->proc == BattleServer_ProcAskEscape) ? 1 : 0;
 }

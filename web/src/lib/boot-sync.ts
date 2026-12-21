@@ -204,7 +204,7 @@ export function prepareBootIntroHtml(rawHtml: string) {
   // Always strip the generated cover (even without a DOM) so SSR / module init never
   // double-paints the long snapshot subtitle under the interactive cover.
   const figures = extractCoverStatsHtml(cleanHtml);
-  const bodyHtml = stripCoverHeader(cleanHtml);
+  const bodyHtml = stripCoverHeader(cleanHtml).replaceAll('src="ui/', 'src="/ui/');
   if (!cleanHtml || typeof document === 'undefined') {
     return { figures, bootIntroHtml: bodyHtml };
   }

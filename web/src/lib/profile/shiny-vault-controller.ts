@@ -2,10 +2,10 @@ import { Effect, Option, Schema } from 'effect';
 import { t } from '../i18n';
 import { confirmation, profileChecks } from '../profile-controls.svelte';
 import { mountShinyCounter } from '../profile-popups';
-import { deleteSnapshot, listSnapshots, readSnapshot, saveSnapshot } from '../save-vault';
+import { deleteSnapshot, listSnapshots, readSnapshot, saveSnapshot, togglePin, vaultArchive } from '../save-vault';
 import { crc16 } from './save-parser';
 import type { LiveBattleOpponent } from './save-parser';
-import { SH_STORE_KEY, getButtonEl, getDocumentPiP, getEl, getSelectEl, popcount } from './dom-helpers';
+import { SH_STORE_KEY, getButtonEl, getDocumentPiP, getEl, getSelectEl, popcount, trainerKey } from './dom-helpers';
 import type { ComboHandle, ProfileRuntimeCtx, ShinyHuntState, ShinyVaultController } from './dom-helpers';
 
 const SH_ODDS: ReadonlyArray<readonly [number, number]> = [
@@ -450,21 +450,49 @@ export function createShinyVaultController(ctx: ProfileRuntimeCtx): ShinyVaultCo
 
   // Local Save Backups Vault (IndexedDB, up to 20 snapshots)
   async function pfSaveBackupBytes(bytes: Uint8Array, label: string): Promise<boolean> {
-    const saved = await Effect.runPromise(
-      Effect.isSuccess(
+    try {
+      const parsed = ctx.parseBb2Save(bytes);
+      const owner = trainerKey(parsed);
+      const inserted = await Effect.runPromise(
         saveSnapshot({
           label,
-          trainer: PF.trainer || 'Trainer',
-          badges: popcount(PF.unovaBadgeMask) + popcount(PF.johtoBadgeMask),
+          owner,
+          trainer: parsed.trainer || 'Trainer',
+          tid: parsed.tid,
+          caught: parsed.caughtIds.length,
+          badges: popcount(parsed.unovaBadgeMask) + popcount(parsed.johtoBadgeMask),
           data: bytes,
         }),
-      ),
-    );
-    if (saved) {
+      );
+      if (inserted && owner === trainerKey(PF)) {
+        ctx.addJournal('💾', 'Backup · ' + label);
+      }
       void pfRenderBackups();
+      return true;
+    } catch {
+      return false;
     }
-    return saved;
   }
+
+  window.pfPinBackup = async (id: number) => {
+    if (!(await Effect.runPromise(Effect.isSuccess(togglePin(id))))) {
+      ctx.pfToast(t('error.indexedDb'), 'warn');
+    }
+    void pfRenderBackups();
+  };
+
+  window.pfExportVault = async () => {
+    try {
+      const zip = await Effect.runPromise(vaultArchive);
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([new Uint8Array(zip)], { type: 'application/zip' }));
+      a.download = 'boundless-backups.zip';
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+    } catch {
+      ctx.pfToast(t('error.indexedDb'), 'warn');
+    }
+  };
 
   async function pfRenderBackups(): Promise<void> {
     const el = getEl('pf-backups-list');
@@ -478,17 +506,26 @@ export function createShinyVaultController(ctx: ProfileRuntimeCtx): ShinyVaultCo
           '<div class="pf-flush-empty">No backups yet. Importing a save or downloading a wireless 3DS backup archives a copy here automatically.</div>';
         return;
       }
-      el.innerHTML = items
-        .map(
-          (it) =>
-            `<div class="pf-journal-item"><span><b>${esc(it.trainer)}</b> · <span class="font-mono tabular-nums">${it.badges}/16</span> Badges · <span class="pf-muted">${new Date(it.ts).toLocaleString()}</span></span>` +
-            `<span class="pf-row">` +
-            `<button type="button" class="pf-btn pf-btn-sm" onclick="pfLoadBackup(${it.id})" title="Load this snapshot into the viewer">Load</button>` +
-            `<button type="button" class="pf-btn pf-btn-sm" onclick="pfDownloadBackup(${it.id})" title="Download .sav file" aria-label="Download .sav file"><span class="ui-ic icon-[lucide--download]" aria-hidden="true"></span></button>` +
-            `<button type="button" class="pf-btn pf-btn-sm pf-danger" onclick="pfDeleteBackup(${it.id})" title="Delete snapshot" aria-label="Delete snapshot">×</button>` +
-            `</span></div>`,
-        )
-        .join('');
+      items.sort(
+        (a, b) =>
+          Number(b.owner === trainerKey(PF)) - Number(a.owner === trainerKey(PF)) ||
+          (a.owner ?? '').localeCompare(b.owner ?? '') ||
+          Number(Boolean(b.pinned)) - Number(Boolean(a.pinned)) ||
+          b.id - a.id,
+      );
+      el.innerHTML =
+        '<button type="button" class="pf-btn pf-btn-sm" onclick="pfExportVault()">↓ ZIP</button>' +
+        items
+          .map(
+            (it) =>
+              `<div class="pf-journal-item"><span><b>${esc(it.trainer)}</b> ${it.tid ?? ''} ${it.caught === undefined ? '' : `· ${it.caught}/1025`} · <span class="font-mono tabular-nums">${it.badges}/16</span> Badges · <span class="pf-muted">${new Date(it.ts).toLocaleString()}</span></span>` +
+              `<span class="pf-row">` +
+              `<button type="button" class="pf-btn pf-btn-sm" aria-label="Pin" aria-pressed="${Boolean(it.pinned)}" onclick="pfPinBackup(${it.id})">${it.pinned ? '★' : '☆'}</button><button type="button" class="pf-btn pf-btn-sm" onclick="pfLoadBackup(${it.id})" title="Load this snapshot into the viewer">Load</button>` +
+              `<button type="button" class="pf-btn pf-btn-sm" onclick="pfDownloadBackup(${it.id})" title="Download .sav file" aria-label="Download .sav file"><span class="ui-ic icon-[lucide--download]" aria-hidden="true"></span></button>` +
+              `<button type="button" class="pf-btn pf-btn-sm pf-danger" onclick="pfDeleteBackup(${it.id})" title="Delete snapshot" aria-label="Delete snapshot">×</button>` +
+              `</span></div>`,
+          )
+          .join('');
     } catch {
       el.innerHTML = '<div class="pf-flush-empty">IndexedDB unavailable in this browser context.</div>';
     }

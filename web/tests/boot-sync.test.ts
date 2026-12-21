@@ -275,6 +275,7 @@ describe('boot-sync', () => {
     const { prepareBootIntroHtml } = getBootSync();
 
     expect(prepareBootIntroHtml('')).toEqual({ figures: '', bootIntroHtml: '' });
+    expect(prepareBootIntroHtml('<img src="ui/map.webp">').bootIntroHtml).toContain('src="/ui/map.webp"');
 
     const { figures, bootIntroHtml } = prepareBootIntroHtml(SAMPLE_INTRO_HTML);
 

@@ -1,3 +1,4 @@
+import { t } from '../i18n';
 import { Effect, Fiber } from 'effect';
 import { EMPTY_BATTLE_HUD, liveBattleHud, liveOpponents } from '../live-opponents';
 import type { LiveBattleHudState, LiveOpponent } from '../live-opponents';
@@ -23,6 +24,7 @@ import {
   ALL_PANELS,
   GEN_RANGES,
   PF_STORE_KEY,
+  trainerKey,
   SEASON_LABELS,
   fmtPlayHours,
   getButtonEl,
@@ -544,7 +546,9 @@ export function createTeamBoxesController(ctx: ProfileRuntimeCtx): TeamBoxesCont
         const boxTotal = Object.values(parsed.boxes || {}).reduce((a, b) => a + b.mons.length, 0);
         msgEl.textContent = `Loaded ${parsed.trainer} (ID ${parsed.tid}) · ${parsed.caughtIds.length} caught · ${popcount(parsed.unovaBadgeMask) + popcount(parsed.johtoBadgeMask)} badges · ${boxTotal} PC Pokémon.`;
       }
-      await pfSaveBackupBytes(bytes, fileName);
+      if (!(await pfSaveBackupBytes(bytes, fileName))) {
+        pfToast(t('error.indexedDb'), 'warn');
+      }
       return parsed;
     } catch (error) {
       if (pill) {
@@ -700,6 +704,10 @@ export function createTeamBoxesController(ctx: ProfileRuntimeCtx): TeamBoxesCont
     }
     lsFlushBurst();
     cancelPendingPfSave();
+    if (PF.source && PF.journal.length) {
+      (PF.journals ??= {})[trainerKey(PF)] = PF.journal;
+      PF.journal = [];
+    }
     PF.source = null;
     PF.trainer = null;
     PF.tid = null;
@@ -715,6 +723,7 @@ export function createTeamBoxesController(ctx: ProfileRuntimeCtx): TeamBoxesCont
     PF.shinySpeciesIds = [];
     PF.ownedForms = [];
     PF.ownedItemIds = [];
+    PF.bagItems = [];
     PF.trainerWins = [];
     PF.activeFlags = [];
     PF.workVars = {};
@@ -725,11 +734,17 @@ export function createTeamBoxesController(ctx: ProfileRuntimeCtx): TeamBoxesCont
     PF.boxes = {};
     PF.unovaBadgeMask = 0;
     PF.johtoBadgeMask = 0;
+    PF.tower = null;
     PF.firstLeague = false;
     PF.johtoLeague = false;
     clearLiveLocation();
     pfRebuildIndexSets();
-    if (opts?.silent && (!PF.manualParty || PF.manualParty.length === 0) && (!PF.journal || PF.journal.length === 0)) {
+    if (
+      opts?.silent &&
+      !Object.keys(PF.journals ?? {}).length &&
+      (!PF.manualParty || PF.manualParty.length === 0) &&
+      (!PF.journal || PF.journal.length === 0)
+    ) {
       try {
         localStorage.removeItem(PF_STORE_KEY);
       } catch {

@@ -153,6 +153,7 @@ export interface LiveBattleState {
   turn?: number;
   weather?: number;
   weatherTurns?: number;
+  fieldState?: number;
   fieldFlags?: number;
   trickRoom?: boolean;
   gravity?: boolean;
@@ -273,6 +274,15 @@ export function normalizeWireMon(raw: any, normSpecies: (id: number) => number, 
     pid: typeof raw?.pid === 'string' ? raw.pid : '',
     status: Number(raw?.status ?? raw?.st ?? 0),
   };
+  if (Number.isInteger(raw?.companionSteps) && raw.companionSteps >= 0 && raw.companionSteps <= 65_535) {
+    out.companionSteps = Number(raw.companionSteps);
+  }
+  if (typeof raw?.markings === 'number') {
+    out.markings = raw.markings & 63;
+  }
+  if (typeof raw?.fateful === 'boolean') {
+    out.fateful = raw.fateful;
+  }
   return out;
 }
 
@@ -376,6 +386,7 @@ export function normalizeLiveBattle(raw: any, normSpecies: (id: number) => numbe
     turn: Number(raw.turn ?? 0),
     weather: Number(raw.weather ?? 0) || 0,
     weatherTurns: Number(raw.weatherTurns ?? 0) || 0,
+    fieldState: Number(raw.fieldState) || 0,
     fieldFlags,
     trickRoom: Boolean(fieldFlags & BATTLE_FIELD_FLAGS.TRICK_ROOM || raw.trickRoom),
     gravity: Boolean(fieldFlags & BATTLE_FIELD_FLAGS.GRAVITY || raw.gravity),
@@ -532,6 +543,9 @@ export function applyLiveBattleUpdate(
   }
   if (delta.weatherTurns !== undefined) {
     next.weatherTurns = Number(delta.weatherTurns) || 0;
+  }
+  if (delta.fieldState !== undefined) {
+    next.fieldState = Number(delta.fieldState) || 0;
   }
   if (delta.fieldFlags !== undefined) {
     const ff = Number(delta.fieldFlags) || 0;

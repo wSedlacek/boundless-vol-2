@@ -20,6 +20,7 @@ REPO = Path(__file__).resolve().parent.parent.parent
 if str(REPO) not in sys.path:
     sys.path.insert(0, str(REPO))
 
+import ndspy.codeCompression
 import ndspy.narc
 import ndspy.rom
 from tools.vol2.vol2_lib import BB2Lookup, decode_gen5_text, norm_key
@@ -614,11 +615,115 @@ def decode_std_trainer_party(hdr: bytes, pty: bytes, lut: BB2Lookup, sid_to_nat:
     return mons
 
 
+def profile_table(rows):
+    entries = (f'  "{key}": {json.dumps(value)}' for key, value in sorted(rows.items()))
+    return "{\n" + ",\n".join(entries) + "\n}\n"
+
+
+def breeding_forms(rom, pf_data):
+    from tools.nds.build_patch import extract_autoloads
+
+    # AL[4] tables used by bb2_breed_find_regional and bb2_breed_find_ext_baby.
+    arm9 = ndspy.codeCompression.decompress(rom.arm9)
+    base, data, *_ = next(x for x in extract_autoloads(arm9) if isinstance(x, list))[4]
+    national = dict(enumerate(pf_data["sidToNat"], start=710))
+
+    def dex(species):
+        return national[species] if species >= 710 else species
+
+    rows = {}
+    for i in range(50):
+        parent, form, child, inherited = struct.unpack_from("<4H", data, 0x0220717C - base + 16 * i)
+        rows[f"{dex(parent)}-{form}"] = [dex(child), inherited]
+    for i in range(164):
+        parent, child, check, fixed = struct.unpack_from("<4H", data, 0x02206C5C - base + 8 * i)
+        rows[f"{dex(parent)}-*"] = [dex(child), fixed, dex(check)]
+    if len(rows) != 214 or rows.get("19-1") != [19, 1]:
+        raise ValueError("Unexpected Boundless Day Care tables")
+    return rows
+
+
+def setup_masks():
+    source = (REPO / "shared/battle_ai_strategy.h").read_text(encoding="utf-8")
+    body = source.split("unsigned bai_setup_mask(unsigned move) {", 1)[1].split("default:", 1)[0]
+    rows = {}
+    for cases, mask in re.findall(r"((?:case\s+\d+:\s*)+)return\s+(\d+);", body):
+        for move in re.findall(r"case\s+(\d+):", cases):
+            rows[int(move)] = int(mask)
+    if not rows or len(rows) != body.count("case "):
+        raise ValueError("Unable to read the complete shared setup policy")
+    return rows
+
+
+def spread_moves(rom):
+    moves = ndspy.narc.NARC(rom.getFileByName("a/0/2/1")).files
+    return {i: raw[20] for i, raw in enumerate(moves) if len(raw) > 20 and raw[20] in (4, 5, 8)}
+
+
+def unpinned_pickups(rom, pf_data):
+    from tools.guide.guide_profile_suite import scan_pickups
+
+    def archive(path):
+        return ndspy.narc.NARC(rom.getFileByName(path))
+
+    pickups, _ = scan_pickups(archive("a/0/1/2").files[0], archive("a/1/2/6"), archive("a/0/5/6"))
+    linked = pf_data["sync"]["flagToTrk"]
+    result = {}
+    for zone, item, flag, hidden in pickups:
+        if zone < 1024 or any(key.startswith("mp:") for key, _ in linked.get(str(flag), [])):
+            continue
+        name, _ = pf_data["itemsById"][str(item)]
+        if name == "Pass Orb":
+            continue
+        if flag in result and result[flag][1] != item:
+            raise ValueError(f"Conflicting pickup flag {flag}")
+        result[flag] = [zone, item, int(hidden)]
+    return result
+
+
+def tower_candidates(rom, classes, sid_to_nat, pidx_by_sp_fm):
+    from tools.workspace import resolve_upstream_dir
+
+    rooms = resolve_upstream_dir("pokebw2") / "src/field/gimmick/gimmick_infinity_dungeon_rooms.c"
+    source = rooms.read_text(encoding="utf-8")
+    def table(name):
+        return source.split(name + " = {", 1)[1].split("};", 1)[0]
+
+    ranks = re.findall(r"\{ (\d+), (\d+), VERSION_(WHITE2|BLACK2), (\d+) \}", table("sTrainers[640]"))
+    shares = {}
+    for city in ("White2", "Black2"):
+        rows = table(f"sTrainerClassShares{city}[INFINITY_DUNGEON_AREA_COUNT][30]")
+        shares[city.upper()] = [list(map(int, re.findall(r"\d+", row))) for row in rows.splitlines() if "{" in row]
+    if len(ranks) != 640 or any(len(rows) != 10 for rows in shares.values()):
+        raise ValueError("Unexpected Infinity Dungeon trainer tables")
+
+    def archive(path):
+        return ndspy.narc.NARC(rom.getFileByName(path)).files
+
+    names = decode_gen5_text(archive("a/0/0/2")[0x35])
+    teams = archive("a/2/6/1")
+    trainers = archive("a/2/6/2")
+    result = []
+    for tid, (low, high, city, group) in enumerate(ranks):
+        areas = sum(1 << i for i in range(int(low), int(high) + 1) if shares[city][i][int(group)])
+        if not areas:
+            continue
+        # Only the trainer archive has a leading dummy record.
+        raw = trainers[tid + 1]
+        cls, count = struct.unpack_from("<HH", raw)
+        pool = set()
+        for slot in struct.unpack_from(f"<{count}H", raw, 4):
+            species = struct.unpack_from("<H", teams[slot])[0]
+            dex = sid_to_nat.get(species, species)
+            form = teams[slot][14] & 31
+            pool.add(pidx_by_sp_fm.get((dex, form)) or pidx_by_sp_fm[dex, 0])
+        result.append([tid, int(city == "WHITE2"), areas, f"{classes[cls]} {names[tid]}", sorted(pool)])
+    return result
+
+
 def build_facilities_json(rom: ndspy.rom.NintendoDSRom, lut: BB2Lookup, dex: list[dict], pf_data: dict) -> dict:
     sid_to_nat: dict[int, int] = {i: i for i in range(1, 650)}
-    for pair in pf_data.get("sidToNat", []):
-        if isinstance(pair, list) and len(pair) == 2:
-            sid_to_nat[int(pair[0])] = int(pair[1])
+    sid_to_nat.update(enumerate(pf_data["sidToNat"], start=710))
     pidx_by_sp_fm: dict[tuple[int, int], int] = {}
     for d in dex:
         pidx_by_sp_fm[(int(d["d"]), int(d.get("f", 0)))] = int(d["i"])
@@ -788,6 +893,7 @@ def build_facilities_json(rom: ndspy.rom.NintendoDSRom, lut: BB2Lookup, dex: lis
     return {
         "schema": 1,
         "venues": venues,
+        "towerPool": tower_candidates(rom, tr_classes, sid_to_nat, pidx_by_sp_fm),
         "totalTrainers": sum(len(v["trainers"]) for v in venues),
     }
 
@@ -1388,6 +1494,14 @@ def main() -> None:
     (out_dir / "tutors.json").write_text(json.dumps(tutors, separators=(",", ":")), encoding="utf-8")
     print(f"Wrote tutors.json ({tutors['count']} moves, {len(tutors['byMon'])} mons)")
 
+    (REPO / "web/src/lib/profile/breeding-forms.json").write_text(
+        profile_table(breeding_forms(rom, pf_data)), encoding="utf-8")
+    (REPO / "web/src/lib/profile/setup-moves.json").write_text(profile_table(setup_masks()), encoding="utf-8")
+    (REPO / "web/src/lib/profile/spread-moves.json").write_text(
+        profile_table(spread_moves(rom)), encoding="utf-8")
+    pickups = unpinned_pickups(rom, pf_data)
+    (REPO / "web/src/lib/profile/johto-pickups.json").write_text(
+        profile_table(pickups), encoding="utf-8")
     facilities = build_facilities_json(rom, lut, dex, pf_data)
     (out_dir / "facilities.json").write_text(json.dumps(facilities, separators=(",", ":")), encoding="utf-8")
     print(f"Wrote facilities.json ({len(facilities['venues'])} venues, {facilities['totalTrainers']} trainers)")

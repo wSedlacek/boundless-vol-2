@@ -261,6 +261,7 @@ class HeadlessNDS:
         verbose: bool = False,
         tmp_root: str | Path | None = None,
         console_mode: str = 'ds',
+        clock: str | None = None,
         quiet_core: bool = True,
     ):
         self.core_path = str(ensure_core(Path(core_path) if core_path else None).resolve())
@@ -312,6 +313,12 @@ class HeadlessNDS:
             b'melonds_show_mic_state': b'disabled',
             b'melonds_show_cursor': b'never',
         }
+
+        if clock is not None:
+            self._vars[b'melonds_start_time_mode'] = b'absolute'
+            parts = (*clock.split('-'), '0')
+            for field, value in zip(('year', 'month', 'day', 'hour', 'minute', 'second'), parts, strict=True):
+                self._vars[f'melonds_start_time_absolute_{field}'.encode()] = str(int(value)).encode()
 
         self.lib = ctypes.CDLL(self.core_path)
         self._setup_sigs()

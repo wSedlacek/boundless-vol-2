@@ -23,7 +23,7 @@ class ReplayClockTests(unittest.TestCase):
 #include <stdio.h>
 #include <stdint.h>
 #include "replay_clock.h"
-#define REPLAY_DIR "."
+static const char sRuntimeDir[] = "profile";
 #define NitroPort_Log(...) ((void)0)
 static uint32_t sGameFrames;
 ''' + function + '''
@@ -63,7 +63,8 @@ int main(int argc, char **argv) {
             binary = temporary / 'test'
             subprocess.run(['cc', '-std=c99', '-O2', '-Wall', '-Wextra', '-Werror',
                             '-I' + str(ROOT / 'tools' / 'port'), str(source), '-o', str(binary)], check=True)
-            clock = temporary / 'clock.txt'
+            (temporary / "profile").mkdir()
+            clock = temporary / "profile" / "clock.txt"
             for zone in ('UTC', 'America/Los_Angeles'):
                 env = dict(os.environ, TZ=zone)
                 clock.unlink(missing_ok=True)

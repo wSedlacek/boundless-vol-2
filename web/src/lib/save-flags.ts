@@ -1136,7 +1136,7 @@ export const EXTENDED_ITEM_RULES: ReadonlyArray<SpecialProgressRule> = [
   },
 
   // Extended TM pickup flags (Johto & v1.1.0)
-  { id: 'tm-18', label: 'TM18', category: 'tm', flag: 14_388, trkKeys: ['tm:18'] },
+  { id: 'tm-171', label: 'TM171', category: 'tm', flag: 14_388, trkKeys: ['tm:171'] },
   { id: 'tm-99', label: 'TM99', category: 'tm', flag: 14_585, trkKeys: ['tm:99'] },
   { id: 'tm-103', label: 'TM103', category: 'tm', flag: 14_600, trkKeys: ['tm:103'] },
   { id: 'tm-111', label: 'TM111', category: 'tm', flag: 14_591, trkKeys: ['tm:111'] },

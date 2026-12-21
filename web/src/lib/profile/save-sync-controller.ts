@@ -3,7 +3,16 @@ import { profileChecks } from '../profile-controls.svelte';
 import { advanceShadowTracker, evaluateSpecialRules } from '../save-flags';
 import { updateLiveZone } from '../live-location';
 import type { LiveBattleState } from './save-parser';
-import { ALL_PANELS, JOHTO_BADGES, LS_AF_KEY, UNOVA_BADGES, getEl, popcount } from './dom-helpers';
+import {
+  ALL_PANELS,
+  JOHTO_BADGES,
+  LS_AF_KEY,
+  UNOVA_BADGES,
+  getEl,
+  popcount,
+  trainerKey,
+  recordJournal,
+} from './dom-helpers';
 import type { ProfileRuntimeCtx, SaveSyncController, SyncedProfileInput } from './dom-helpers';
 
 export function createSaveSyncController(ctx: ProfileRuntimeCtx): SaveSyncController {
@@ -325,23 +334,41 @@ export function createSaveSyncController(ctx: ProfileRuntimeCtx): SaveSyncContro
   ): number {
     ctx.liveSync.lsFlushBurst();
     const o = opts || {};
-    const prevCaught = new Set(PF.caughtIds || []);
-    const prevShiny = new Set(PF.shinySpeciesIds || []);
-    const prevBadges = (PF.unovaBadgeMask || 0) | ((PF.johtoBadgeMask || 0) << 8);
-    const visSet = new Set(PF.visitedZones || []);
+    const previous = trainerKey(PF);
+    const current = trainerKey({
+      trainer: next.trainer ?? PF.trainer,
+      tid: next.tid ?? PF.tid,
+      sid: next.sid ?? PF.sid,
+    });
+    const switching = Boolean(next.source && previous !== current);
+    if (switching) {
+      const journals = (PF.journals ??= {});
+      if (PF.journal.length) {
+        journals[previous] = PF.journal;
+      }
+      PF.journal = journals[current] ?? [];
+      delete journals[current];
+    }
+    const prevWins = new Set(PF.trainerWins);
+    const prevItems = new Set(PF.ownedItemIds);
+    const prevCaught = new Set(switching ? [] : PF.caughtIds || []);
+    const prevShiny = new Set(switching ? [] : PF.shinySpeciesIds || []);
+    const prevBadges = switching ? 0 : (PF.unovaBadgeMask || 0) | ((PF.johtoBadgeMask || 0) << 8);
+    const visSet = new Set(switching ? [] : PF.visitedZones || []);
     if (next.zoneId !== null && next.zoneId !== undefined) {
       visSet.add(Number(next.zoneId));
     }
-    if (PF.zoneId !== null && PF.zoneId !== undefined) {
+    if (!switching && PF.zoneId !== null && PF.zoneId !== undefined) {
       visSet.add(Number(PF.zoneId));
     }
     const flagSet = new Set(next.activeFlags || PF.activeFlags || []);
-    const mergedVars: Record<number, number> = Object.assign({}, PF.workVars || {}, next.workVars || {});
-    const mergedGrottoMask = ((PF.grottoVisitedMask || 0) | (next.grottoVisitedMask || 0)) >>> 0;
-    const tradeSet = new Set([...(PF.completedTradeIds || []), ...(next.completedTradeIds || [])]);
+    const mergedVars: Record<number, number> = next.workVars ?? PF.workVars ?? {};
+    const mergedGrottoMask = (next.grottoVisitedMask ?? PF.grottoVisitedMask ?? 0) >>> 0;
+    const tradeSet = new Set(next.completedTradeIds ?? PF.completedTradeIds ?? []);
 
     Object.assign(PF, {
       source: next.source || PF.source,
+      tower: next.tower === undefined && !switching ? PF.tower : (next.tower ?? null),
       trainer: next.trainer || PF.trainer,
       tid: next.tid === null || next.tid === undefined ? PF.tid : next.tid,
       sid: next.sid === null || next.sid === undefined ? PF.sid : next.sid,
@@ -365,6 +392,7 @@ export function createSaveSyncController(ctx: ProfileRuntimeCtx): SaveSyncContro
       shinySpeciesIds: next.shinySpeciesIds || PF.shinySpeciesIds,
       ownedForms: next.ownedForms || PF.ownedForms,
       ownedItemIds: next.ownedItemIds || PF.ownedItemIds,
+      bagItems: next.bagItems ?? PF.bagItems,
       trainerWins: next.trainerWins || PF.trainerWins,
       activeFlags: [...flagSet],
       workVars: mergedVars,
@@ -372,7 +400,7 @@ export function createSaveSyncController(ctx: ProfileRuntimeCtx): SaveSyncContro
       completedTradeIds: [...tradeSet],
       visitedZones: [...visSet],
       party: next.party || PF.party,
-      boxes: next.boxes && Object.keys(next.boxes).length > 0 ? next.boxes : PF.boxes,
+      boxes: next.boxes ?? PF.boxes,
       boxesTotal: next.boxesTotal || PF.boxesTotal || 40,
       hallCount: next.hallCount === null || next.hallCount === undefined ? PF.hallCount : next.hallCount,
       rematchStatus: next.rematchStatus || PF.rematchStatus || null,
@@ -407,11 +435,31 @@ export function createSaveSyncController(ctx: ProfileRuntimeCtx): SaveSyncContro
       );
     }
 
+    if (!switching && PF.source && next.source) {
+      for (const id of PF.trainerWins) {
+        if (!prevWins.has(id)) {
+          recordJournal(PF, '🏆', getTrainers()[id]?.n ?? '#' + id);
+        }
+      }
+      for (const id of PF.ownedItemIds) {
+        if (!prevItems.has(id)) {
+          recordJournal(PF, '🎒', PF_DATA.itemsById?.[id]?.[0] ?? '#' + id);
+        }
+      }
+    }
+    if (!switching && next.caughtIds) {
+      for (const [, name, , seasons] of PF_DATA.zoneDex ?? []) {
+        const pool = seasons.flat();
+        if (pool.some((id) => !prevCaught.has(id)) && pool.every((id) => ctx.indexSets.caught.has(id))) {
+          recordJournal(PF, '🗺', name + ' · 100%');
+        }
+      }
+    }
     // Session Diff Journal
     const newCatches = (PF.caughtIds || []).filter((id) => !prevCaught.has(id));
     const newShinies = (PF.shinySpeciesIds || []).filter((id) => !prevShiny.has(id));
     const curBadges = (PF.unovaBadgeMask || 0) | ((PF.johtoBadgeMask || 0) << 8);
-    if (prevCaught.size > 0 && newCatches.length > 0) {
+    if (!switching && newCatches.length > 0) {
       const names = newCatches
         .slice(0, 5)
         .map((id) => DEX_BASE_BY_ID.get(id)?.n || `#${id}`)
@@ -420,14 +468,15 @@ export function createSaveSyncController(ctx: ProfileRuntimeCtx): SaveSyncContro
         '🎯',
         `+${newCatches.length} new Pokédex catch${newCatches.length > 1 ? 'es' : ''}: ${names}${newCatches.length > 5 ? '…' : ''}`,
       );
-    } else if (label) {
+    }
+    if (label && (next.source || !newCatches.length)) {
       ctx.addJournal(next.source === 'livesync' ? '📡' : '💾', label);
     }
-    if (prevShiny.size > 0 && newShinies.length > 0) {
+    if (!switching && newShinies.length > 0) {
       const names = newShinies.map((id) => DEX_BASE_BY_ID.get(id)?.n || `#${id}`).join(', ');
       ctx.addJournal('✨', `New Shiny registered: ${names}!`);
     }
-    if (prevBadges !== curBadges && prevBadges !== 0) {
+    if (!switching && prevBadges !== curBadges) {
       ctx.addJournal(
         '🏅',
         `Gym Badges updated (${popcount(PF.unovaBadgeMask)} Unova · ${popcount(PF.johtoBadgeMask)} Johto)`,

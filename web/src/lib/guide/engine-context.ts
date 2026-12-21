@@ -83,20 +83,6 @@ export interface GuideTrainerRec extends TrainerRec {
 }
 
 export interface GuideDexEntry extends Omit<DexEntry, 'eg' | 'xt' | 'ot'> {
-  bi?: [
-    number,
-    number,
-    number,
-    number,
-    number,
-    number,
-    number,
-    number,
-    number,
-    number,
-    string,
-    Array<[string, string, string]>,
-  ];
   dg?: string;
   eg?: Array<number | string>;
   xt?: Array<number | string>;

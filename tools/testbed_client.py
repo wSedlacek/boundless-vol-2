@@ -909,11 +909,14 @@ def simulate_battle(
         shots.append(client.screenshot(capture_dir / "00_battle_start.png", label="00_battle_start"))
 
     planned = turns or [{"move_slot": 0} for _ in range(max_turns)]
-    is_double = initial_battle.get("style") == "double"
+    is_double = initial_battle.get("style") == "double" or (
+        client.platform == "nds" and len(initial_battle.get("active_ids", [])) == 4
+    )
 
     for idx, action in enumerate(planned):
         pre = client.battle_state()
-        if not pre.get("in_battle"):
+        # The fight macro cannot answer replacement or escape prompts.
+        if not pre.get("in_battle") or pre.get("phase") in {"ending", "switch_end_turn", "switch_mid_turn", "ask_escape"}:
             break
         slot = int(action.get("move_slot", 0))
         mega = bool(action.get("mega", False))
@@ -927,6 +930,7 @@ def simulate_battle(
         if has_battle_field:
             client.wait_until(
                 lambda s: (not s.get("in_battle"))
+                or (s.get("battle") or {}).get("phase") == "ending"
                 or (
                     bool((s.get("battle") or {}).get("waiting_for_command"))
                     and int((s.get("battle") or {}).get("turn", 0)) > prev_turn
@@ -937,7 +941,14 @@ def simulate_battle(
             client.step(300)
 
         post = client.battle_state()
-        turn_log.append({"turn_index": idx + 1, "action": action, "before": pre, "after": post})
+        # Locked moves can span several turns before the next command prompt.
+        elapsed_turns = None
+        if "turn" in pre and "turn" in post and post["turn"] >= prev_turn:
+            elapsed_turns = post["turn"] - prev_turn
+        turn_log.append({
+            "turn_index": idx + 1, "elapsed_turns": elapsed_turns,
+            "action": action, "before": pre, "after": post,
+        })
         if capture_dir is not None:
             shots.append(
                 client.screenshot(capture_dir / f"{idx + 1:02d}_after_turn_{idx + 1}.png", label=f"turn_{idx + 1}")
