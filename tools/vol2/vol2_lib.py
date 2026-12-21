@@ -2961,8 +2961,8 @@ def patch_trainer_reward_dialogue(
 # =============================================================================
 # Pokédex Habitat List (a/2/9/6[0..57]) & Area Detail Map (a/1/7/6[0..1246])
 # =============================================================================
-# Exact 84-entry BB2 form-slot run table (matches sBb2DexFormRuns in bb2_ui.c):
-# (species, form_start, form_count, slot_base) -> file_id = 1086 + slot_base + (form - form_start)
+# BB2 form-slot run table (matches sBb2DexFormRuns in bb2_ui.c):
+# (species, form_start, form_count, slot_base) -> one-based habitat ID = 1086 + slot_base + (form - form_start)
 BB2_DEX_FORM_RUNS: tuple[tuple[int, int, int, int], ...] = (
     (19, 1, 1, 0), (20, 1, 1, 1), (25, 1, 14, 2), (26, 1, 1, 16),
     (27, 1, 1, 17), (28, 1, 1, 18), (37, 1, 1, 19), (38, 1, 1, 20),
@@ -2990,15 +2990,15 @@ BB2_DEX_FORM_RUNS: tuple[tuple[int, int, int, int], ...] = (
 
 
 def bb2_dex_habitat_file_id(species: int, form: int, n_files: int = 1247) -> int:
-    """Resolve (species, form) -> file index inside a/1/7/6 (Pokédex Area Detail Map)."""
+    """Both games subtract one from the species or form ID when reading a/1/7/6."""
     if form > 0:
         for sp, f_start, f_cnt, s_base in BB2_DEX_FORM_RUNS:
             if sp == species and f_start <= form < f_start + f_cnt:
-                fid = 1086 + s_base + (form - f_start)
+                fid = 1085 + s_base + (form - f_start)
                 if fid < n_files:
                     return fid
                 break
-    return species
+    return species - 1
 
 
 # Exact 58-entry Unova Pokédex Habitat List mapping: a/2/9/6[hidx] -> (place_name_id, label, enc_ids)
