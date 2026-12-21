@@ -53,7 +53,6 @@ extern u64 svcGetSystemTick(void);
 #define BB2_OW_ENC_FLAG_LONG_LIFE    0x8000u
 #define BB2_OW_ENC_ALLOWED_FLAGS     (BATTLE_SETUP_FLAG_MET_AMANITA | BATTLE_SETUP_FLAG_DARK_GRASS | BATTLE_SETUP_FLAG_BOXES_FULL)
 
-#define OW_SPAWN_GRACE_TICKS         12u
 #define OW_AGGRO_COOLDOWN            180u
 
 typedef struct {
@@ -83,6 +82,7 @@ typedef struct {
     u8 aggroState;
     u8 aggroWait;
     u8 baseSpe;
+    OwPursuit pursuit;
 } OwEncSlotMotion;
 
 typedef struct {
@@ -561,6 +561,16 @@ static OwEncSlot *ow_find_spawn_slot_and_tile(Field *field, FieldPlayer *player,
     return freeSlot;
 }
 
+static u32 ow_pid_hash(const OwEncSlot *slot)
+{
+    u32 h = 0u;
+    memcpy(&h, &slot->pkm.base.pid, 4);
+    h ^= h >> 16;
+    h *= 0x45D9F3Bu;
+    h ^= h >> 16;
+    return h;
+}
+
 static BOOL ow_populate_slot(Field *field, PartyPkm *pkm, OwEncSlot *slot, u32 slotIdx,
                              u32 dir, u32 encType, u32 battleFlags)
 {
@@ -601,8 +611,10 @@ static BOOL ow_populate_slot(Field *field, PartyPkm *pkm, OwEncSlot *slot, u32 s
     mot = &sOwWander.motion[slotIdx];
     mot->aggroState = OW_AGGRO_GRACE;
     mot->aggroWait = (u8)OW_SPAWN_GRACE_TICKS;
-    mot->baseSpe = 0u;
-    mot->nextMoveTick = sOwWander.tick + 60u + ((r >> 3) & 0x3Fu);
+    mot->baseSpe = (u8)PML_PersonalGetParamSingle(species, form, 3u);
+    if (!mot->baseSpe) mot->baseSpe = 50u;
+    mot->pursuit.nature = (u8)PokemonParty_GetParam(pkm, PKM_PARAM_NATURE, NULL);
+    mot->nextMoveTick = sOwWander.tick + ow_wander_interval(mot->baseSpe, ow_pid_hash(slot));
     x = (r >> 22) & 0xFFu;
     jitter = x + (x >> 1);
     expire = sOwWander.tick + 960u + jitter;
@@ -687,7 +699,6 @@ static const s8 s_ow_tier_flee_diff[7]  = { -5, 1, 5, 127, 12, 20, 127 };
 static const u8 s_ow_tier_base_floor[7] = { 0u, 0u, 0u, 0u, 0u, 8u, 20u };
 static const u8 s_ow_tier_base_span[7]  = { 0u, 0u, 0u, 0u, 0u, 112u, 160u };
 static const u8 s_ow_tier_give_up[7]    = { 2u, 2u, 1u, 1u, 1u, 3u, 5u };
-static const u8 s_ow_tier_notice_min[7] = { 5u, 8u, 10u, 14u, 18u, 13u, 9u };
 static const u8 s_ow_tier_search_min[7] = { 0u, 0u, 0u, 0u, 64u, 96u, 144u };
 static const s8 s_ow_tier_spe_bias[7]   = { 8, 0, -8, 0, -10, 0, 12 };
 
@@ -704,25 +715,6 @@ static u32 ow_base_aggro_chance(u32 tier, u32 excess)
     u32 hi = (q < 8u) ? (sp >> q) : 0u;
     u32 lo = (q + 1u < 8u) ? (sp >> (q + 1u)) : 0u;
     return fl + hi - (((hi - lo) * r) >> 4);
-}
-
-static u32 ow_pid_hash(const OwEncSlot *slot)
-{
-    u32 h = 0u;
-    memcpy(&h, &slot->pkm.base.pid, 4);
-    h ^= h >> 16;
-    h *= 0x45D9F3Bu;
-    h ^= h >> 16;
-    return h;
-}
-
-static u32 ow_slot_base_spe(OwEncSlot *s, OwEncSlotMotion *m)
-{
-    if (m->baseSpe != 0u) return m->baseSpe;
-    u32 spe = PML_PersonalGetParamSingle(s->species, s->form, 3u) & 0xFFu;
-    if (spe == 0u) spe = 50u;
-    m->baseSpe = (u8)spe;
-    return spe;
 }
 
 static u8 ow_move_pace(u32 tier, u32 baseSpe, u32 h, u32 tick, BOOL chasing, u16 *outWalkCmd)
@@ -944,17 +936,12 @@ static BOOL ow_react_tick(Field *field, FieldActor *player, u32 i, u32 lead,
     if (m->aggroState == OW_AGGRO_GRACE) {
         if (m->aggroWait != 0u) return FALSE;
         m->aggroState = OW_AGGRO_IDLE;
+        m->pursuit.x = player->gPos.x;
+        m->pursuit.z = player->gPos.z;
+        m->pursuit.pressure = 0;
     }
 
     s32 react = ow_slot_reaction(s, lead, repelActive);
-    if (react == 0) {
-        if (m->aggroState != OW_AGGRO_IDLE) {
-            m->aggroState = OW_AGGRO_IDLE;
-            bb2_ow_emotion_set(i, field, s->actor, OW_MARK_CLEAR);
-        }
-        return FALSE;
-    }
-
     u32 tier = ow_species_temperament(s->species);
     if (tier >= 7u) tier = OW_TEMP_CALM;
     u32 h = ow_pid_hash(s);
@@ -962,14 +949,15 @@ static BOOL ow_react_tick(Field *field, FieldActor *player, u32 i, u32 lead,
     s32 adz = iabs32(player->gPos.z - s->gridZ);
     u32 sameLayer = (player->gPos.y == s->gridY) ? 1u : 0u;
     u32 onTerrain = (terrain == (int)s->encType) ? 1u : 0u;
-    u32 noticeMin = s_ow_tier_notice_min[tier];
-    if (react < 0 && repelActive && noticeMin > 8u) noticeMin = 8u;
-    u32 noticeWait = noticeMin + ((h >> 6) & 7u);
+    u32 pursued = ow_pursuit_step(&m->pursuit, player->gPos.x, player->gPos.z,
+                                  s->gridX, s->gridZ, sameLayer && onTerrain);
+    u32 noticeWait = ow_notice_ticks(tier, react, repelActive, h);
     u32 searchWait = s_ow_tier_search_min[tier] + (((h >> 9) & 7u) * 7u);
     u8 mark = OW_MARK_CLEAR;
-    u32 act = ow_react_step(react, sameLayer, adx, adz, onTerrain,
-                            s_ow_tier_give_up[tier], noticeWait, searchWait,
-                            &m->aggroState, &m->aggroWait, &mark);
+    u32 act = ow_threat_step(pursued, tier, m->pursuit.nature,
+                             react, sameLayer, adx, adz, onTerrain,
+                             s_ow_tier_give_up[tier], noticeWait, searchWait,
+                             &m->aggroState, &m->aggroWait, &mark);
 
     if (act == OW_REACT_ACT_IDLE) return FALSE;
     if (act == OW_REACT_ACT_CLEAR) {
@@ -1007,7 +995,8 @@ static BOOL ow_react_tick(Field *field, FieldActor *player, u32 i, u32 lead,
         ow_init_map_ctx(&ctx, field, player);
         if (!ctx.g3dMapper || !ctx.encSys || !ctx.mapMatrix || !ctx.eventData) return FALSE;
         u16 walkCmd = ACTION_COMMAND_WALK_4F;
-        u8 stepWait = ow_move_pace(tier, ow_slot_base_spe(s, m), h, tick, FALSE, &walkCmd);
+        u8 stepWait = ow_move_pace(tier, m->baseSpe + pursued * OW_PURSUIT_SPEED_BONUS,
+                                   h, tick, FALSE, &walkCmd);
         int dir = ow_flee_direction(&ctx, s, follower, h >> 12);
         if (dir >= 0) ow_step_actor(s, m, dir, walkCmd);
         m->aggroWait = stepWait;
@@ -1036,7 +1025,8 @@ static BOOL ow_react_tick(Field *field, FieldActor *player, u32 i, u32 lead,
     ow_init_map_ctx(&ctx, field, player);
     if (!ctx.g3dMapper || !ctx.encSys || !ctx.mapMatrix || !ctx.eventData) return FALSE;
     u16 walkCmd = ACTION_COMMAND_WALK_4F;
-    u8 stepWait = ow_move_pace(tier, ow_slot_base_spe(s, m), h, tick, TRUE, &walkCmd);
+    u8 stepWait = ow_move_pace(tier, m->baseSpe + pursued * OW_PURSUIT_SPEED_BONUS,
+                               h, tick, TRUE, &walkCmd);
     int dir = ow_chase_direction(&ctx, s, follower);
     if (dir >= 0) ow_step_actor(s, m, dir, walkCmd);
     m->aggroWait = stepWait;
@@ -1086,7 +1076,7 @@ GameEvent *bb2_ow_enc_check_for_event(void *work_ctx, GameSystem *gsys, Field *f
         realAdv = ow_real_tick_advance();
         if (sOwState.field == NULL) {
             sOwWander.pauseUntilTick = prevTick + 120u;
-            sOwWander.reactPauseUntil = prevRealTick + 120u;
+            sOwWander.reactPauseUntil = prevRealTick + 12u;
         }
         sOwState.field = field;
         curTick = prevTick + 1u;
@@ -1099,7 +1089,7 @@ GameEvent *bb2_ow_enc_check_for_event(void *work_ctx, GameSystem *gsys, Field *f
             sOwState.pendingBattleSlotOneBased = 0u;
             sOwState.slots[idx].objCode = 0u;
             sOwWander.pauseUntilTick = prevTick + 121u;
-            sOwWander.reactPauseUntil = prevRealTick + 121u;
+            sOwWander.reactPauseUntil = prevRealTick + 13u;
             sOwRt.lastStatus = 0x200u;
             if (sOwState.activeCount > 0u) sOwState.activeCount--;
         }
@@ -1277,6 +1267,7 @@ GameEvent *bb2_ow_enc_check_for_event(void *work_ctx, GameSystem *gsys, Field *f
                     for (i = 0; i < BB2_OW_ENC_MAX_SLOTS; i++) {
                         sOwWander.motion[i].aggroState = OW_AGGRO_IDLE;
                         sOwWander.motion[i].aggroWait = 0u;
+                        sOwWander.motion[i].pursuit.pressure = 0;
                     }
                     if (!pounce && interactSlot->actor != NULL && playerActor != NULL) {
                         ow_halt_slot_on_tile(interactSlot, interactIdx, frontX, frontY, frontZ,
@@ -1349,7 +1340,7 @@ GameEvent *bb2_ow_enc_check_for_event(void *work_ctx, GameSystem *gsys, Field *f
 
             memcpy(&pidWord, &s->pkm.base.pid, 4);
             r = pidWord ^ tickHash;
-            mot->nextMoveTick = prevTick + 61u + ((r >> 17) & 0x3Fu);
+            mot->nextMoveTick = curTick + ow_wander_interval(mot->baseSpe, r);
             if (!IsAllActorActionCommandFinished(s->actor)) continue;
 
             ow_init_map_ctx(&ctx, field, playerActor);
@@ -1384,7 +1375,7 @@ GameEvent *bb2_ow_enc_check_for_event(void *work_ctx, GameSystem *gsys, Field *f
                 mot->isMoving = 1u;
                 mot->targetX = nx;
                 mot->targetZ = nz;
-                FieldActor_SetActionCommand(s->actor, GetActionCommandForDirection((u16)dir, ACTION_COMMAND_WALK_16F));
+                FieldActor_SetActionCommand(s->actor, GetActionCommandForDirection((u16)dir, ow_wander_walk(mot->baseSpe)));
                 break;
             }
         }

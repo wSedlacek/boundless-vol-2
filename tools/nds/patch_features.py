@@ -41,7 +41,7 @@ NUZ_AL4_FLAG_ADDR = 0x02216370         # 1 B: 0x0F (Nuzlocke intro script table 
 NUZ_BATTLE_STYLE_ADDR = 0x02233BF8     # B2_Nuzlocke_GetBattleStyle in Collection r30.1 AL[6]
 
 # Autoload[7] payload + Overworld Encounters layout:
-# - payload.bin:  0x02236980..0x0223F980 (36,864 B max slot; 0x0223F380..0x0223F980 Vol. II abilities)
+# - payload.bin:  0x02236980..0x0223F980 (36,864 B max slot; 0x0223F580..0x0223F980 Vol. II abilities)
 # - OW AL6:       0x0223F980..0x02240734 (0x0DB4 B)
 # - OW AL7:       0x02240740..0x02240D80 (0x0640 B)
 # - OW BSS:       0x02240D80..0x02241AC0 (0x0D40 B via Autoload[7].bss)

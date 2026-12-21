@@ -260,41 +260,103 @@ int main(void) {{
     expect_eq("opp_left", ow_opposite_dir(2u), 3u);
     expect_eq("opp_right", ow_opposite_dir(3u), 2u);
 
+    expect_eq("slow_walk", ow_wander_walk(59), 4);
+    expect_eq("normal_walk", ow_wander_walk(60), 8);
+    for (unsigned speed = 1; speed <= 255; ++speed) {{
+        unsigned shortest = ow_wander_interval(speed, 0);
+        unsigned longest = ow_wander_interval(speed, 0xffffffffu);
+        expect_eq("shorter_with_speed", shortest <= ow_wander_interval(speed - 1, 0), 1);
+        expect_eq("no_idle_sprint", ow_wander_walk(speed) <= 8, 1);
+        expect_eq("at_least_two_seconds_between_starts", shortest >= 60, 1);
+        expect_eq("wander_variation", longest > shortest, 1);
+    }}
+    expect_eq("different_pacing", ow_wander_interval(15, 0) > ow_wander_interval(130, 0xffffffffu), 1);
+
+    OwPursuit p = {{0}};
+    expect_eq("wild_moves", ow_pursuit_step(&p, 0, 0, 3, 0, 1), 0);
+    expect_eq("first_step", ow_pursuit_step(&p, 1, 0, 4, 0, 1), 0);
+    for (int i = 0; i < 7; ++i)
+        expect_eq("walking", ow_pursuit_step(&p, 1, 0, 5, 0, 1), 0);
+    expect_eq("follow_retreat", ow_pursuit_step(&p, 2, 0, 5, 0, 1), 1);
+    for (int i = 0; i < 30; ++i) ow_pursuit_step(&p, 2, 0, 5, 0, 1);
+    expect_eq("settled", ow_pursuit_step(&p, 2, 0, 5, 0, 1), 0);
+    expect_eq("back_off", ow_pursuit_step(&p, 1, 0, 5, 0, 1), 0);
+    expect_eq("off_terrain", ow_pursuit_step(&p, 2, 0, 5, 0, 0), 0);
+    expect_eq("fresh_approach", ow_pursuit_step(&p, 3, 0, 5, 0, 1), 0);
+    expect_eq("close_in", ow_pursuit_step(&p, 4, 0, 5, 0, 1), 1);
+    expect_eq("break_contact", ow_pursuit_step(&p, 3, 0, 5, 0, 1), 0);
+
+    for (unsigned tier = 0; tier < 7; ++tier) {{
+        for (unsigned nature = 0; nature < 25; ++nature) {{
+            uint8_t state = OW_AGGRO_IDLE, ticks = 0, bubble = OW_MARK_CLEAR;
+            expect_eq("turn_first", ow_threat_step(1, tier, nature, 0, 1, 2, 0, 1, 1, 15, 60,
+                      &state, &ticks, &bubble), OW_REACT_ACT_LOOK_PLAYER);
+            unsigned base = tier < OW_TEMP_TERRITORIAL ? 3 + tier : 9 - tier;
+            if (tier != OW_TEMP_CALM) {{
+                expect_eq("bounded_nature", ticks >= base - 2 && ticks <= base + 2, 1);
+                if (nature == 10) expect_eq("timid", ticks, base - 2);
+                if (nature == 2) expect_eq("brave", ticks, base + 2);
+            }}
+            ticks = 0;
+            unsigned expected = tier < OW_TEMP_CALM ? OW_REACT_ACT_FLEE :
+                                tier == OW_TEMP_CALM ? OW_REACT_ACT_LOOK_PLAYER : OW_REACT_ACT_CHASE;
+            expect_eq("species_response", ow_threat_step(1, tier, nature, 0, 1, 2, 0, 1, 1, 15, 60,
+                      &state, &ticks, &bubble), expected);
+            expect_eq("calm_down", ow_threat_step(0, tier, nature, 0, 1, 2, 0, 1, 1, 15, 60,
+                      &state, &ticks, &bubble), OW_REACT_ACT_CLEAR);
+            state = OW_AGGRO_FLEEING;
+            expect_eq("repel_wins", ow_threat_step(1, tier, nature, -4, 1, 2, 0, 1, 1, 15, 60,
+                      &state, &ticks, &bubble), OW_REACT_ACT_FLEE);
+        }}
+    }}
+
+    /* Even the slowest initial chase starts within 17 ticks of spawning. */
+    for (unsigned tier = OW_TEMP_TERRITORIAL; tier <= OW_TEMP_FEROCIOUS; ++tier) {{
+        unsigned notice = ow_notice_ticks(tier, 4, 0, 0xffffffffu);
+        expect_eq("chase_grace", OW_SPAWN_GRACE_TICKS + notice + 2 <= 17, 1);
+        uint8_t state = OW_AGGRO_NOTICE, ticks = notice, bubble = OW_MARK_CLEAR;
+        ow_threat_step(1, tier, 0, 4, 1, 2, 0, 1, 1, notice, 60, &state, &ticks, &bubble);
+        expect_eq("shorten_existing_notice", ticks, 9 - tier);
+    }}
+
     /* 8. Aggressive wild mon notices player OUTSIDE grass, holds '...' and never chases off-terrain. */
     uint8_t st = OW_AGGRO_IDLE, wait = 0u, mark = OW_MARK_CLEAR;
     expect_eq("agg_off_notice", ow_react_step(4, 1u, 3, 2, 0u, 3u, 3u, 64u, &st, &wait, &mark), OW_REACT_ACT_LOOK_PLAYER);
     expect_eq("agg_off_st", st, OW_AGGRO_NOTICE);
     expect_eq("agg_off_wait", wait, 3u);
     expect_eq("agg_off_mark", mark, OW_MARK_ELLIPSIS);
-    for (int t = 0; t < 5; ++t) {{
-        if (wait != 0u) wait--;
+    while (--wait) {{
         expect_eq("agg_off_hold", ow_react_step(4, 1u, 3, 2, 0u, 3u, 3u, 64u, &st, &wait, &mark), OW_REACT_ACT_LOOK_PLAYER);
         expect_eq("agg_off_hold_st", st, OW_AGGRO_NOTICE);
         expect_eq("agg_off_hold_mark", mark, OW_MARK_ELLIPSIS);
     }}
-    expect_eq("agg_off_wait_zero", wait, 0u);
+    expect_eq("agg_relax", ow_react_step(4, 1, 3, 2, 0, 3, 3, 64, &st, &wait, &mark), OW_REACT_ACT_CLEAR);
+    expect_eq("agg_clear_mark", mark, OW_MARK_CLEAR);
+    for (int t = 0; t < 300; ++t) {{
+        expect_eq("agg_free_to_wander", ow_react_step(4, 1, 3, 2, 0, 3, 3, 64, &st, &wait, &mark), OW_REACT_ACT_IDLE);
+    }}
 
     /* 9. Stepping INTO grass after noticing off-terrain immediately chases without restarting notice wait. */
     expect_eq("agg_enter_chase", ow_react_step(4, 1u, 3, 2, 1u, 3u, 3u, 64u, &st, &wait, &mark), OW_REACT_ACT_CHASE);
     expect_eq("agg_enter_st", st, OW_AGGRO_CHASING);
     expect_eq("agg_enter_mark", mark, OW_MARK_ANGRY);
 
-    /* 10. Stepping OUT of grass within sight stops chase and watches with '...' (wait=0); re-entering resumes immediately. */
+    /* 10. Stepping OUT of grass within sight ends the chase; re-entering resumes immediately. */
     wait = 5u;
-    expect_eq("agg_leave_watch", ow_react_step(4, 1u, 2, 1, 0u, 3u, 10u, 64u, &st, &wait, &mark), OW_REACT_ACT_LOOK_PLAYER);
-    expect_eq("agg_leave_st", st, OW_AGGRO_NOTICE);
+    expect_eq("agg_leave_settle", ow_react_step(4, 1u, 2, 1, 0u, 3u, 10u, 64u, &st, &wait, &mark), OW_REACT_ACT_CLEAR);
+    expect_eq("agg_leave_st", st, OW_AGGRO_SETTLED);
     expect_eq("agg_leave_wait", wait, 0u);
-    expect_eq("agg_leave_mark", mark, OW_MARK_ELLIPSIS);
+    expect_eq("agg_leave_mark", mark, OW_MARK_CLEAR);
     expect_eq("agg_reenter_chase", ow_react_step(4, 1u, 2, 1, 1u, 3u, 10u, 64u, &st, &wait, &mark), OW_REACT_ACT_CHASE);
     expect_eq("agg_reenter_st", st, OW_AGGRO_CHASING);
 
-    /* 11. Breaking sight while CHASING enters SEARCHING ('?'); walking away from off-terrain NOTICE relaxes to IDLE. */
+    /* 11. Breaking sight while CHASING enters SEARCHING ('?'); leaving sight after settling resets to IDLE. */
     expect_eq("agg_chase_lost", ow_react_step(4, 1u, 5, 0, 0u, 3u, 10u, 2u, &st, &wait, &mark), OW_REACT_ACT_LOOK_AROUND);
     expect_eq("agg_chase_search_st", st, OW_AGGRO_SEARCHING);
     expect_eq("agg_chase_search_mark", mark, OW_MARK_QUESTION);
-    /* Walking back into sight outside grass while SEARCHING transitions to NOTICE (wait=0) instead of chasing. */
-    expect_eq("agg_search_off_sight", ow_react_step(4, 1u, 2, 0, 0u, 3u, 10u, 2u, &st, &wait, &mark), OW_REACT_ACT_LOOK_PLAYER);
-    expect_eq("agg_search_off_st", st, OW_AGGRO_NOTICE);
+    /* Walking back into sight outside grass while SEARCHING ends the search. */
+    expect_eq("agg_search_off_sight", ow_react_step(4, 1u, 2, 0, 0u, 3u, 10u, 2u, &st, &wait, &mark), OW_REACT_ACT_CLEAR);
+    expect_eq("agg_search_off_st", st, OW_AGGRO_SETTLED);
     expect_eq("agg_search_off_wait", wait, 0u);
     /* Walking 1 tile past sight off-terrain (no giveUp leash off-terrain) clears cleanly to IDLE without '?'. */
     expect_eq("agg_off_walk_away", ow_react_step(4, 1u, 5, 0, 0u, 3u, 10u, 64u, &st, &wait, &mark), OW_REACT_ACT_CLEAR);
@@ -306,24 +368,28 @@ int main(void) {{
     expect_eq("flee_off_notice", ow_react_step(-4, 1u, 4, 0, 0u, 2u, 2u, 0u, &st, &wait, &mark), OW_REACT_ACT_LOOK_PLAYER);
     expect_eq("flee_off_st", st, OW_AGGRO_SPOOKED);
     expect_eq("flee_off_mark", mark, OW_MARK_ELLIPSIS);
-    for (int t = 0; t < 4; ++t) {{
-        if (wait != 0u) wait--;
+    while (--wait) {{
         expect_eq("flee_off_hold", ow_react_step(-4, 1u, 4, 0, 0u, 2u, 2u, 0u, &st, &wait, &mark), OW_REACT_ACT_LOOK_PLAYER);
         expect_eq("flee_off_hold_st", st, OW_AGGRO_SPOOKED);
     }}
+    expect_eq("flee_relax", ow_react_step(-4, 1, 4, 0, 0, 2, 2, 0, &st, &wait, &mark), OW_REACT_ACT_CLEAR);
+    expect_eq("flee_clear_mark", mark, OW_MARK_CLEAR);
+    expect_eq("flee_free_to_wander", ow_react_step(-4, 1, 4, 0, 0, 2, 2, 0, &st, &wait, &mark), OW_REACT_ACT_IDLE);
     /* Stepping into grass triggers immediate fleeing. */
     expect_eq("flee_enter", ow_react_step(-4, 1u, 4, 0, 1u, 2u, 2u, 0u, &st, &wait, &mark), OW_REACT_ACT_FLEE);
     expect_eq("flee_enter_st", st, OW_AGGRO_FLEEING);
     expect_eq("flee_enter_mark", mark, OW_MARK_SCARED);
-    /* Stepping back out of grass within sight halts fleeing and watches with '...'. */
-    expect_eq("flee_leave_watch", ow_react_step(-4, 1u, 3, 0, 0u, 2u, 8u, 0u, &st, &wait, &mark), OW_REACT_ACT_LOOK_PLAYER);
-    expect_eq("flee_leave_st", st, OW_AGGRO_SPOOKED);
+    /* Stepping back out of grass within sight ends the retreat. */
+    expect_eq("flee_leave_settle", ow_react_step(-4, 1u, 3, 0, 0u, 2u, 8u, 0u, &st, &wait, &mark), OW_REACT_ACT_CLEAR);
+    expect_eq("flee_leave_st", st, OW_AGGRO_SETTLED);
     expect_eq("flee_leave_wait", wait, 0u);
-    expect_eq("flee_leave_mark", mark, OW_MARK_ELLIPSIS);
+    expect_eq("flee_leave_mark", mark, OW_MARK_CLEAR);
     /* Walking out of sight clears back to IDLE. */
     expect_eq("flee_walk_away", ow_react_step(-4, 1u, 5, 0, 0u, 2u, 8u, 0u, &st, &wait, &mark), OW_REACT_ACT_CLEAR);
     expect_eq("flee_idle_st", st, OW_AGGRO_IDLE);
 
+    expect_eq("notice_again", ow_react_step(-4, 1, 3, 0, 0, 2, 2, 0, &st, &wait, &mark), OW_REACT_ACT_LOOK_PLAYER);
+    st = OW_AGGRO_IDLE;
     /* 13. Different elevation layer never reacts. */
     expect_eq("diff_layer", ow_react_step(5, 0u, 1, 1, 0u, 5u, 10u, 64u, &st, &wait, &mark), OW_REACT_ACT_IDLE);
     expect_eq("diff_layer_st", st, OW_AGGRO_IDLE);
@@ -384,7 +450,7 @@ int main(void) {{
 '''
         with tempfile.TemporaryDirectory() as directory:
             exe = Path(directory) / 'ow_interact_test'
-            subprocess.run(['cc', '-std=c11', '-Wall', '-Wextra', '-Werror', '-x', 'c', '-', '-o', exe],
+            subprocess.run(['cc', '-I', ROOT / 'nds/include', '-std=c11', '-Wall', '-Wextra', '-Werror', '-x', 'c', '-', '-o', exe],
                            input=program, text=True, check=True)
             subprocess.run([exe], check=True)
 
@@ -400,7 +466,8 @@ int main(void) {{
             self.assertIn('ow_interact_tile_rank(', src, label)
             self.assertIn('ow_halt_slot_on_tile(', src, label)
             self.assertIn('ow_opposite_dir(', src, label)
-            self.assertIn('ow_react_step(', src, label)
+            self.assertIn('ow_pursuit_step(', src, label)
+            self.assertIn('ow_threat_step(', src, label)
         self.assertIn('ow_real_tick_step(', ctr_src)
         self.assertIn('ow_is_grace_state(', ctr_src)
 

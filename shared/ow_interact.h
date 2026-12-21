@@ -2,6 +2,7 @@
 #define BOUNDLESS_OW_INTERACT_H
 
 #include <stdint.h>
+#include "ow_temperament.h"
 
 /* Matches FieldPlayer moveStatus / observeStatus enums on both NDS and 3DS. */
 #define OW_PLAYER_MOVE_NONE      0u
@@ -110,6 +111,7 @@ static inline uint16_t ow_opposite_dir(uint16_t dir) {
 #define OW_AGGRO_SPOOKED         4u
 #define OW_AGGRO_FLEEING         5u
 #define OW_AGGRO_GRACE           6u
+#define OW_AGGRO_SETTLED         7u
 
 /* Overhead emotion bubble kinds (FLDEFF_GYOE / FieldEffectEmotionBubble). */
 #define OW_MARK_EXCLAIM          0u
@@ -127,6 +129,64 @@ static inline uint16_t ow_opposite_dir(uint16_t dir) {
 #define OW_REACT_ACT_LOOK_AROUND 3u
 #define OW_REACT_ACT_FLEE        4u
 #define OW_REACT_ACT_CHASE       5u
+
+typedef struct {
+    int16_t x, z;
+    uint8_t pressure, nature;
+} OwPursuit;
+
+/* Compare both player positions to the same target tile. A fleeing Pokémon
+ * can keep its distance even while the player follows it step for step. */
+static inline uint32_t ow_pursuit_step(OwPursuit *p, int32_t x, int32_t z,
+                                       int32_t mx, int32_t mz, uint32_t reachable) {
+    int32_t dx = x - p->x, dz = z - p->z;
+    p->x = (int16_t)x;
+    p->z = (int16_t)z;
+    int32_t rx = mx - x, rz = mz - z;
+    if (!reachable || rx < -4 || rx > 4 || rz < -4 || rz > 4) {
+        p->pressure = 0;
+    } else if (dx * rx + dz * rz < 0) {
+        p->pressure = 0;
+    } else if ((uint32_t)dx * dx + (uint32_t)dz * dz == 1) {
+        p->pressure = p->pressure ? 48 : 18;
+    } else if (p->pressure) {
+        p->pressure--;
+    }
+    return p->pressure > 18;
+}
+
+/* Keep casual steps at 32 or 16 frames. Reserve faster commands for reactions. */
+static inline uint32_t ow_wander_walk(uint32_t speed) {
+    return speed < 60u ? 4u : 8u;
+}
+
+static inline uint32_t ow_wander_interval(uint32_t speed, uint32_t seed) {
+    if (speed > 128u) speed = 128u;
+    return 132u - (speed >> 1) + ((seed >> 17) & 31u);
+}
+
+#define OW_SPAWN_GRACE_TICKS 4u
+
+static inline uint32_t ow_notice_ticks(uint32_t tier, int32_t react, uint32_t repel, uint32_t hash) {
+    static const uint8_t base[7] = { 5, 8, 10, 14, 18, 13, 9 };
+    if (react > 0) {
+        /* Territorial, aggressive and ferocious chasers pause 8, 6 and 4 ticks. */
+        return 8u - 2u * (tier - OW_TEMP_TERRITORIAL) + ((hash >> 6) & 3u);
+    }
+    uint32_t ticks = base[tier];
+    if (react < 0 && repel && ticks > 8u) ticks = 8u;
+    return ticks + ((hash >> 6) & 7u);
+}
+
+/* Gen V nature order. Skittish individuals startle a little sooner. */
+static inline int32_t ow_startle_delay(uint32_t nature) {
+    static const int8_t delay[25] = {
+         0, -1,  2,  0,  0,  2,  0,  2, -1,  0,
+        -2, -2,  0, -1, -1,  0, -1,  1,  0, -1,
+         2, -1,  1,  0,  0
+    };
+    return nature < 25 ? delay[nature] : 0;
+}
 
 /*
  * Advance an overworld wild Pokémon's reaction state by one field tick.
@@ -182,59 +242,61 @@ static inline uint32_t ow_react_step(int32_t react,
         return OW_REACT_ACT_CLEAR;
     }
 
-    if (react < 0) {
-        if (onTerrain == 0u) {
-            if (st != OW_AGGRO_SPOOKED) {
-                *ioState = OW_AGGRO_SPOOKED;
-                *ioWait = (st == OW_AGGRO_FLEEING) ? 0u : (uint8_t)noticeWait;
-            }
-            *outMark = OW_MARK_ELLIPSIS;
-            return OW_REACT_ACT_LOOK_PLAYER;
+    uint32_t notice = react < 0 ? OW_AGGRO_SPOOKED : OW_AGGRO_NOTICE;
+    uint32_t moving = react < 0 ? OW_AGGRO_FLEEING : OW_AGGRO_CHASING;
+    if (st == OW_AGGRO_SETTLED) {
+        if (!onTerrain) {
+            *outMark = OW_MARK_CLEAR;
+            return OW_REACT_ACT_IDLE;
         }
-        if (st != OW_AGGRO_SPOOKED && st != OW_AGGRO_FLEEING) {
-            *ioState = OW_AGGRO_SPOOKED;
+    } else if (st == moving || (react > 0 && st == OW_AGGRO_SEARCHING)) {
+        if (!onTerrain || st == OW_AGGRO_SEARCHING) *ioWait = 0;
+    } else {
+        if (st != notice) {
+            *ioState = (uint8_t)notice;
             *ioWait = (uint8_t)noticeWait;
+        }
+        if (*ioWait) {
             *outMark = OW_MARK_ELLIPSIS;
             return OW_REACT_ACT_LOOK_PLAYER;
         }
-        if (st == OW_AGGRO_SPOOKED) {
-            if (*ioWait != 0u) {
-                *outMark = OW_MARK_ELLIPSIS;
-                return OW_REACT_ACT_LOOK_PLAYER;
-            }
-            *ioState = OW_AGGRO_FLEEING;
-        }
-        *outMark = OW_MARK_SCARED;
-        return OW_REACT_ACT_FLEE;
     }
 
-    if (onTerrain == 0u) {
-        if (st != OW_AGGRO_NOTICE) {
-            *ioState = OW_AGGRO_NOTICE;
-            *ioWait = (st == OW_AGGRO_CHASING || st == OW_AGGRO_SEARCHING) ? 0u : (uint8_t)noticeWait;
-        }
-        *outMark = OW_MARK_ELLIPSIS;
-        return OW_REACT_ACT_LOOK_PLAYER;
+    if (!onTerrain) {
+        /* Release the wander timer once, without noticing the same player again. */
+        *ioState = OW_AGGRO_SETTLED;
+        *outMark = OW_MARK_CLEAR;
+        return OW_REACT_ACT_CLEAR;
     }
-    if (st == OW_AGGRO_IDLE || st == OW_AGGRO_SPOOKED || st == OW_AGGRO_FLEEING) {
-        *ioState = OW_AGGRO_NOTICE;
-        *ioWait = (uint8_t)noticeWait;
-        *outMark = OW_MARK_ELLIPSIS;
-        return OW_REACT_ACT_LOOK_PLAYER;
-    }
-    if (st == OW_AGGRO_NOTICE) {
-        if (*ioWait != 0u) {
-            *outMark = OW_MARK_ELLIPSIS;
+    *ioState = (uint8_t)moving;
+    *outMark = react < 0 ? OW_MARK_SCARED : OW_MARK_ANGRY;
+    return react < 0 ? OW_REACT_ACT_FLEE : OW_REACT_ACT_CHASE;
+}
+
+static inline uint32_t ow_threat_step(uint32_t pursued, uint32_t tier, uint32_t nature,
+                                      int32_t react, uint32_t sameLayer, int32_t adx, int32_t adz,
+                                      uint32_t onTerrain, uint32_t giveUp, uint32_t noticeWait,
+                                      uint32_t searchWait, uint8_t *state, uint8_t *wait, uint8_t *mark) {
+    int32_t delay = ow_startle_delay(nature);
+    if (pursued) {
+        /* Calm species stand their ground during active pursuit only.
+         * Never reverse a retreat caused by level or Repel. */
+        if (!react && tier == OW_TEMP_CALM) {
+            *state = OW_AGGRO_SPOOKED;
+            *mark = OW_MARK_ELLIPSIS;
             return OW_REACT_ACT_LOOK_PLAYER;
         }
-        *ioState = OW_AGGRO_CHASING;
-    } else if (st == OW_AGGRO_SEARCHING) {
-        *ioState = OW_AGGRO_CHASING;
-        *ioWait = 0u;
+        if (!react) react = tier >= OW_TEMP_TERRITORIAL ? 4 : -4;
+        noticeWait = react > 0 ? 3u + OW_TEMP_FEROCIOUS - tier : 3u + tier;
+        if ((*state == OW_AGGRO_NOTICE || *state == OW_AGGRO_SPOOKED) &&
+            *wait > noticeWait + delay)
+            *wait = (uint8_t)(noticeWait + delay);
     }
-    *outMark = OW_MARK_ANGRY;
-    return OW_REACT_ACT_CHASE;
+    return ow_react_step(react, sameLayer, adx, adz, onTerrain, giveUp,
+                         noticeWait + delay, searchWait, state, wait, mark);
 }
+
+#define OW_PURSUIT_SPEED_BONUS 25u
 
 /* Grace/reaction states whose countdowns track real-world time under Fast-Forward. */
 static inline uint32_t ow_is_grace_state(uint32_t st) {

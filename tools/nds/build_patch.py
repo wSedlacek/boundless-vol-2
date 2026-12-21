@@ -1991,6 +1991,23 @@ def patch_ow_spawn_repel(al6: bytes) -> bytes:
     return bytes(buf)
 
 
+def patch_ow_wander(al6: bytes) -> bytes:
+    """Keep the original wander bounds and tile checks. Save the selected walk
+    command in the stack word that formerly held the fixed delay base."""
+    buf = bytearray(al6)
+    schedule = 0x0221F8AA - OW_OLD_AL6_BASE
+    walk = 0x0221FA04 - OW_OLD_AL6_BASE
+    assert buf[schedule:schedule + 10] == bytes.fromhex('6002800e0e9908187060')
+    assert buf[walk:walk + 4] == bytes.fromhex('08210698')
+    target = load_payload_symbols()['c_hook_ow_wander'] & ~1
+    code = struct.pack('<HH', 0x0028, 0x0021)  # movs r0,r5 (slot index); movs r1,r4 (seed)
+    code += encode_thumb_bl(OW_NEW_AL6_BASE + schedule + 4, target)
+    code += struct.pack('<H', 0x900E)  # str r0,[sp,#0x38]
+    buf[schedule:schedule + 10] = code
+    struct.pack_into('<H', buf, walk, 0x990E)  # ldr r1,[sp,#0x38]
+    return bytes(buf)
+
+
 def build_ow_encounters_blobs() -> tuple[bytes, bytes]:
     """Build the relocated Overworld Encounters AL6 and AL7 blobs (chained with Collection wild-battle/Nuzlocke hook)."""
     with open('patches/nds/ow_encounters_al6.bin', 'rb') as f:
@@ -2004,6 +2021,7 @@ def build_ow_encounters_blobs() -> tuple[bytes, bytes]:
     assert bl6 == 29 and bl7 == 14, f'Unexpected OW BL counts: {bl6}, {bl7}'
     rel6 = patch_ow_bump_check(rel6)
     rel6 = patch_ow_spawn_repel(rel6)
+    rel6 = patch_ow_wander(rel6)
     print(f'  Relocated Overworld Encounters AL6 -> {OW_NEW_AL6_BASE:#010x} ({bl6} BLs, {ptr6} ptrs)')
     print(f'  Relocated Overworld Encounters AL7 -> {OW_NEW_AL7_BASE:#010x} ({bl7} BLs, {ptr7} ptrs)')
     print(f'  Allocated Overworld Encounters BSS -> {OW_NEW_BSS_BASE:#010x} ({OW_BSS_SIZE:#x} bytes via AL[7].bss)')
@@ -2032,6 +2050,8 @@ def load_payload_symbols() -> dict[str, int]:
             parts = line.split()
             if len(parts) == 3:
                 syms[parts[2]] = int(parts[0], 16)
+    if syms['BB2_OW_AL6'] != OW_NEW_AL6_BASE:
+        raise ValueError('Overworld payload calls do not match the relocated AL6 base')
     # Add relocated Overworld Encounters entry points
     syms['Hook_OW_SpriteHook']    = OW_NEW_AL6_BASE + (0x0221F414 - OW_OLD_AL6_BASE)
     syms['Hook_OW_FieldTick']     = OW_NEW_AL6_BASE + (0x0221F470 - OW_OLD_AL6_BASE)
