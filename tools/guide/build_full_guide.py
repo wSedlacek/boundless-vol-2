@@ -4923,13 +4923,14 @@ def main() -> None:
             ) if leaders_svg else ''
 
             # Build complete numbered Official Map Key directly in HTML (100% Cmd+F searchable!)
-            def _key_row(p: dict, idx: int, bg_col: str, fg_col: str, sub_txt: str = '', href: str = '', onclick_js: str = '', trk_key: str = '') -> str:
+            def _key_row(p: dict, idx: int, bg_col: str, fg_col: str, sub_txt: str = '', href: str = '', onclick_js: str = '', trk_key: str = '', trk_group: str = '') -> str:
                 lbl_c = _clean_pin_txt(p.get('l', ''))
                 code_c = p.get('c', '')
                 ic = ''
                 item_attr = ''
+                grp_attr = f' data-trk-group="{html.escape(trk_group)}"' if trk_group else ''
                 cb_html = (
-                    f'<input type="checkbox" class="trk-cb" data-trk="{html.escape(trk_key)}" '
+                    f'<input type="checkbox" class="trk-cb" data-trk="{html.escape(trk_key)}"{grp_attr} '
                     f'data-mp="{zid}:{idx}" title="Mark as obtained / completed" onclick="event.stopPropagation()">'
                 ) if trk_key else ''
                 badge = f'<span class="ak-code" style="background:{bg_col};color:{fg_col}">{html.escape(code_c)}</span>' if code_c else ''
@@ -4996,7 +4997,8 @@ def main() -> None:
                         ev_oc = f"event.preventDefault();scrollToMapTarget('{html.escape(ev_ea)}')" if ev_ea else ''
                         sub_e = p.get('s', '')
                         ev_subs.append(sub_e)
-                        ev_key_rows.append(_key_row(p, i, '#f59e0b', '#0f172a', sub_e, href=ev_href, onclick_js=ev_oc))
+                        ev_tk, ev_tg = _event_anchor_trk(ev_ea)
+                        ev_key_rows.append(_key_row(p, i, '#f59e0b', '#0f172a', sub_e, href=ev_href, onclick_js=ev_oc, trk_key=ev_tk, trk_group=ev_tg))
                     kp.append((_est_h(ev_subs),
                         f'<div class="ak-sec"><div class="ak-hdr">⚡ Story Events &amp; Cutscenes ({len(ev_p)})</div>'
                         f'<div class="ak-rows">{"".join(ev_key_rows)}</div></div>'
@@ -5567,6 +5569,28 @@ def main() -> None:
     def _trainer_trk_key(tid: int) -> str:
         ti = int(tid)
         return _TR_TID_TO_KEY_MAP.get(ti, f'tr:{ti}')
+
+    _EVENT_ANCHOR_TRK_EXPLICIT: dict[str, tuple[str, str]] = {
+        'sd-hugh-pwt': ('boss:hugh-3', ''),
+        'join-avenue-hub': ('ev:490:E1', ''),
+        'sd-tr-342': ('sd:342', 'tr:342,tr:356'),
+        'sd-tr-687': ('sd:687', 'tr:687,tr:688,tr:689'),
+        'mb-tr-821': ('mb:821', 'tr:821,tr:820,tr:817'),
+    }
+
+    def _event_anchor_trk(ev_ea: str) -> tuple[str, str]:
+        clean = str(ev_ea or '').lstrip('#').strip()
+        if not clean:
+            return ('', '')
+        if clean in _EVENT_ANCHOR_TRK_EXPLICIT:
+            return _EVENT_ANCHOR_TRK_EXPLICIT[clean]
+        m_ev = re.match(r'^ev-(\d+)-(e\d+)$', clean, re.I)
+        if m_ev:
+            return (f'ev:{m_ev.group(1)}:{m_ev.group(2).upper()}', '')
+        m_tr = re.match(r'^(?:sd|mb)-tr-(\d+)$', clean, re.I)
+        if m_tr:
+            return (_trainer_trk_key(int(m_tr.group(1))), '')
+        return ('', '')
 
     _STARTER_TID_TRIPLES: dict[int, tuple[int, int, int]] = {}
     for _sg in _STARTER_GROUPS:
@@ -9691,10 +9715,16 @@ def main() -> None:
                             ev_cls = 'ak-row ak-jump' if ev_ea else 'ak-row'
                             ev_t = f'<a class="ak-link" href="#{html.escape(ev_ea)}"><b>{html.escape(lbl_c)}</b></a>' if ev_ea else f'<b>{html.escape(lbl_c)}</b>'
                             sub_s = html.escape(_clean_pin_txt(p.get('s', '')))
+                            ev_tk, ev_tg = _event_anchor_trk(ev_ea)
+                            ev_grp = f' data-trk-group="{html.escape(ev_tg)}"' if ev_tg else ''
+                            ev_cb = (
+                                f'<input type="checkbox" class="trk-cb" data-trk="{html.escape(ev_tk)}"{ev_grp} '
+                                f'data-mp="{_pzid}:{_pi}" title="Mark as obtained / completed" onclick="event.stopPropagation()">'
+                            ) if ev_tk else ''
                             _k_rows.append(
                                 f'<div class="{ev_cls}" onmouseenter="hiZonePin({_pzid},{_pi},true)" onmouseleave="hiZonePin({_pzid},{_pi},false)"{ev_oc}>'
                                 f'<span class="ak-code" style="background:{bbg};color:{bfg}">{html.escape(code_c)}</span>'
-                                f'<div>{ev_t}<span class="ak-sub">{sub_s}</span></div></div>'
+                                f'<div>{ev_t}<span class="ak-sub">{sub_s}</span></div>{ev_cb}</div>'
                             )
                         else:
                             it_nm = p.get('it') or (p['its'][0][1] if p.get('its') and len(p['its']) and len(p['its'][0]) > 1 else '')

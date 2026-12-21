@@ -356,7 +356,7 @@ export const SPECIAL_TRAINER_RULES: ReadonlyArray<SpecialProgressRule> = [
     category: 'cameo',
     varId: 20_529,
     varEq: 1,
-    trkKeys: ['boss:valerie'],
+    trkKeys: ['boss:valerie', 'tr:823'],
   },
   {
     id: 'boss-wattson',
@@ -368,7 +368,13 @@ export const SPECIAL_TRAINER_RULES: ReadonlyArray<SpecialProgressRule> = [
   { id: 'boss-korrina', label: 'Korrina (Mistralton Gym)', category: 'cameo', flag: 12_757, trkKeys: ['boss:korrina'] },
   { id: 'boss-clemont', label: 'Clemont (Route 6)', category: 'cameo', flag: 12_756, trkKeys: ['boss:clemont'] },
   { id: 'boss-dawn', label: 'Dawn (Pokéstar Studios)', category: 'cameo', flag: 12_755, trkKeys: ['boss:dawn'] },
-  { id: 'boss-misty', label: 'Misty (Undella Town)', category: 'cameo', flag: 12_647, trkKeys: ['boss:misty'] },
+  {
+    id: 'boss-misty',
+    label: 'Misty (Undella Town)',
+    category: 'cameo',
+    flag: 12_647,
+    trkKeys: ['boss:misty', 'tr:856'],
+  },
   { id: 'boss-nessa', label: 'Nessa (Humilau Gym)', category: 'cameo', flag: 12_649, trkKeys: ['boss:nessa'] },
   {
     id: 'boss-diantha',
@@ -430,7 +436,7 @@ export const SPECIAL_TRAINER_RULES: ReadonlyArray<SpecialProgressRule> = [
   },
   { id: 'boss-alder', label: 'Alder (Floccesy Town)', category: 'boss', flag: 428, trkKeys: ['boss:alder'] },
   { id: 'boss-cheren-r5', label: 'Cheren (Route 5)', category: 'boss', flag: 438 },
-  { id: 'boss-bianca-r1', label: 'Bianca (Route 1)', category: 'boss', varId: 16_694, varEq: 2 },
+  { id: 'boss-bianca-r1', label: 'Bianca (Route 1)', category: 'boss', varId: 16_694, varEq: 2, trkKeys: ['tr:706'] },
   { id: 'boss-wake', label: 'Crasher Wake (Route 18)', category: 'cameo', flag: 849 },
   { id: 'boss-rood', label: 'Rood (Driftveil City)', category: 'boss', flag: 715 },
   {
@@ -492,7 +498,7 @@ export const SPECIAL_TRAINER_RULES: ReadonlyArray<SpecialProgressRule> = [
     varId: 20_552,
     varMin: 4,
     varMax: 11,
-    trkKeys: ['boss:gladion'],
+    trkKeys: ['boss:gladion', 'tr:837'],
   },
   {
     id: 'boss-guzma-plumeria',
@@ -501,7 +507,7 @@ export const SPECIAL_TRAINER_RULES: ReadonlyArray<SpecialProgressRule> = [
     varId: 20_552,
     varMin: 5,
     varMax: 11,
-    trkKeys: ['boss:guzma'],
+    trkKeys: ['boss:guzma', 'tr:844'],
   },
   {
     id: 'boss-lusamine',

@@ -21,7 +21,7 @@ import { giftRowTarget, giftTargets } from '../atlas-gifts';
 import { grottoMapTarget } from '../where-map';
 import { isElement, isHtmlElement, isNode, replaceElementWithHtml } from '../dom-guards';
 import type { Difficulty, MapMeta } from '../types';
-import { ITEM_ICONS, getMapImg, replaceUiEmojis, trkKeyForTid, esc } from '../assets';
+import { ITEM_ICONS, getMapImg, replaceUiEmojis, esc } from '../assets';
 import {
   MAPS_META,
   coreReady,
@@ -90,6 +90,7 @@ import {
   renderStaticCard,
   routeGateTooltipHtml,
 } from './engine-renderers';
+import { isPinTrackerDone, resolveMapPinTracker } from './pin-tracker';
 
 export function _writeAtlasViewport(job: AtlasViewportJob): void {
   const { vp, W, H, pins, markers, controls } = job;
@@ -204,6 +205,15 @@ export function _writeAtlasViewport(job: AtlasViewportJob): void {
       }
     }
   }
+}
+
+function resolveViewportZid(vp: Element): string {
+  return (
+    vp.closest<HTMLElement>('#atlas-modal-body')?.dataset['zid'] ||
+    vp.closest<HTMLElement>('[data-zid]')?.dataset['zid'] ||
+    vp.querySelector<HTMLElement>('img[data-map]')?.dataset['map'] ||
+    ''
+  );
 }
 
 export function _resolveRowZoneId(row: Element): string | null {
@@ -1539,8 +1549,8 @@ export function createAtlasController(ctx: GuideEngineContext): AtlasController 
               ? ` data-item-link="${esc(ik)}"`
               : '') + ` onclick="event.stopPropagation();jumpToAtlasPin(${zid},${idx},event)"`;
         }
-        const _pinTrkK = p.k === 'trainer' && p.id && p.id > 0 ? trkKeyForTid(p.id) : `mp:${zid}:${idx}`;
-        const colCls = TRK !== undefined && TRK[_pinTrkK] ? ' collected' : '';
+        const pinBinding = resolveMapPinTracker(zid, idx, p);
+        const colCls = isPinTrackerDone(pinBinding, TRK) ? ' collected' : '';
         let pxS = warpSpan ? warpSpan.ax : Number(p.x);
         let pyS = warpSpan ? warpSpan.ay : Number(p.y);
         if (p.k === 'warp' || gate) {
@@ -2167,7 +2177,7 @@ export function createAtlasController(ctx: GuideEngineContext): AtlasController 
 
     // 1. Standard atlas map pins (inline spreads & modal viewports)
     root.querySelectorAll('.atlas-viewport').forEach((vp) => {
-      const zid = vp.querySelector<HTMLElement>('img[data-map]')?.dataset['map'];
+      const zid = resolveViewportZid(vp);
       if (!zid) {
         return;
       }
@@ -2336,7 +2346,7 @@ export function createAtlasController(ctx: GuideEngineContext): AtlasController 
       if (vp.closest('#atlas-modal')) {
         return;
       }
-      const zidStr = vp.querySelector<HTMLElement>('img[data-map]')?.dataset['map'] || '';
+      const zidStr = resolveViewportZid(vp);
       const zid = Number(zidStr);
       if (!zid) {
         return;
@@ -2483,7 +2493,7 @@ export function createAtlasController(ctx: GuideEngineContext): AtlasController 
       if (vp.closest('#atlas-modal') || vp.querySelector(':scope > .atlas-layer-btn')) {
         return;
       }
-      const zid = vp.querySelector<HTMLElement>('img[data-map]')?.dataset['map'] || '';
+      const zid = resolveViewportZid(vp);
       const pins = getActiveMapPins(zid);
       if (Number(zid) === OLD_NIMBASA_GYM) {
         vp.removeAttribute('onclick');

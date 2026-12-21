@@ -4,6 +4,7 @@
  */
 import { META } from './assets';
 import { ensureIdMapLoaded, fetchBlockPack, fetchSectionChunk } from './data';
+import { ensureEventKeyCheckboxes } from './guide/editorial-routes';
 
 export interface ZoneParts {
   zid: string;
@@ -216,6 +217,8 @@ export async function loadZoneParts(zid: string, prefix = 'wm-', includeEncounte
   if (!art) {
     return null;
   }
+
+  ensureEventKeyCheckboxes(art);
 
   const title = art.querySelector('.rs-title')?.textContent?.trim() || '';
   const enc = includeEncounters ? art.querySelector('.rs-enc-wrap') : null;

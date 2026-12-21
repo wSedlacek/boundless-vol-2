@@ -16,6 +16,7 @@ import { isElement, isHtmlElement } from '../dom-guards';
 import { formatGenderBadgeHtml } from '../profile/battle-wire';
 import { computeMonDefense } from '../trainer-dossier';
 import { countTrackerCompletion } from './tracker';
+import { resolveEventAnchorTracker } from './pin-tracker';
 
 export interface AtlasKeyNodeLike {
   readonly nodeType: number;
@@ -2082,6 +2083,54 @@ function upgradeBottomSplit(mainSec: HTMLElement): void {
   }
 }
 
+const HI_ZONE_PIN_RE = /hiZonePin\(\s*(\d+)\s*,\s*(\d+)\s*,/;
+const SCROLL_MAP_TARGET_RE = /scrollToMapTarget\(\s*['"]([^'"]+)['"]\s*\)/;
+const EVENT_CODE_RE = /^E\d+$/i;
+
+/**
+ * Ensures Story Event legend rows (`E1`, `E2`, ...) carry tracker checkboxes wired to
+ * both the event's tracker key and its map pin (`data-mp`), matching item and trainer rows.
+ */
+export function ensureEventKeyCheckboxes(root: ParentNode | null | undefined): void {
+  if (!root || typeof root.querySelectorAll !== 'function') {
+    return;
+  }
+  const rows = root.querySelectorAll<HTMLElement>('.atlas-key .ak-row');
+  for (const row of rows) {
+    if (row.querySelector(':scope > input.trk-cb')) {
+      continue;
+    }
+    const codeText = (row.querySelector('.ak-code')?.textContent || '').trim();
+    if (!EVENT_CODE_RE.test(codeText)) {
+      continue;
+    }
+    const hover = row.getAttribute('onmouseenter') || '';
+    const pinMatch = HI_ZONE_PIN_RE.exec(hover);
+    if (!pinMatch?.[1] || !pinMatch[2]) {
+      continue;
+    }
+    const href = row.querySelector<HTMLAnchorElement>('a.ak-link')?.getAttribute('href');
+    const onclickMatch = SCROLL_MAP_TARGET_RE.exec(row.getAttribute('onclick') || '');
+    const anchor = href || onclickMatch?.[1];
+    const binding = resolveEventAnchorTracker(anchor);
+    if (!binding) {
+      continue;
+    }
+    const doc = row.ownerDocument;
+    const cb = doc.createElement('input');
+    cb.type = 'checkbox';
+    cb.className = 'trk-cb';
+    cb.dataset['trk'] = binding.key;
+    cb.dataset['mp'] = `${pinMatch[1]}:${pinMatch[2]}`;
+    if (binding.group && binding.group.length > 0) {
+      cb.dataset['trkGroup'] = binding.group.join(',');
+    }
+    cb.title = 'Mark as obtained / completed';
+    cb.setAttribute('onclick', 'event.stopPropagation()');
+    row.append(cb);
+  }
+}
+
 /**
  * Transforms a live `.route-spread` into the V2 Route Cartographic Folio (`.v2-route-folio`),
  * reparenting live interactive DOM nodes so every pin, gate button, checkbox, and modal link stays intact.
@@ -2101,6 +2150,7 @@ export function upgradeRouteFolioV2(spread: HTMLElement): void {
 
   spread.dataset['edV2Route'] = '1';
   spread.classList.add('v2-route-folio');
+  ensureEventKeyCheckboxes(spread);
 
   const mainSec = spread.querySelector<HTMLElement>(':scope > .rs-main-sec') ?? spread;
   const folioNum = resolveFolioIndex(spread);
