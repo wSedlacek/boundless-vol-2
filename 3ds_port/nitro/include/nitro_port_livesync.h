@@ -15,7 +15,7 @@
 extern "C" {
 #endif
 
-#define NITRO_LIVESYNC_PROTOCOL_VERSION 2
+#define NITRO_LIVESYNC_PROTOCOL_VERSION 3
 #define NITRO_LIVESYNC_DEFAULT_PORT     8765
 #define NITRO_LIVESYNC_MAX_PARTY        6
 #define NITRO_LIVESYNC_MAX_BOXES        40
@@ -117,6 +117,58 @@ enum {
     NITRO_LS_BMON_NICKNAMED      = 1u << 7
 };
 
+/* Active battle field condition bitmask (v3+) */
+enum {
+    NITRO_LS_FIELD_TRICK_ROOM  = 1u << 0,
+    NITRO_LS_FIELD_GRAVITY     = 1u << 1,
+    NITRO_LS_FIELD_WONDER_ROOM = 1u << 2,
+    NITRO_LS_FIELD_MAGIC_ROOM  = 1u << 3,
+    NITRO_LS_FIELD_WAITING_CMD = 1u << 4
+};
+
+/* LiveSync v3 capability bitmask — every bit maps 1-to-1 to endpoints/RPCs */
+enum {
+    /* Core read-only telemetry (Release LiveSync & Debug Testbed) */
+    NITRO_LS_CAP_SNAPSHOT      = 1u << 0,
+    NITRO_LS_CAP_EVENTS        = 1u << 1,
+    NITRO_LS_CAP_LOCATION      = 1u << 2,
+    NITRO_LS_CAP_BATTLE_LIVE   = 1u << 3,
+    NITRO_LS_CAP_BATTLE_FIELD  = 1u << 4,
+    NITRO_LS_CAPS_TELEMETRY    = (1u << 5) - 1u,
+
+    /* Companion services (Release LiveSync server only) */
+    NITRO_LS_CAP_BOXES           = 1u << 5,
+    NITRO_LS_CAP_SAVE_EXPORT     = 1u << 6,
+    NITRO_LS_CAP_OTEL            = 1u << 7,
+    NITRO_LS_CAP_LINKROOM        = 1u << 8,
+    NITRO_LS_CAP_TIME_SYNC       = 1u << 9,
+    NITRO_LS_CAP_PLAYER_POSITION = 1u << 10, /* ~12.5 Hz live player_position stream + snapshot.playerPos */
+    NITRO_LS_CAP_BOUNDLESS_EXT   = 1u << 11, /* dynamic: 40 boxes / Boundless ext save */
+    NITRO_LS_CAP_LAN_TLS         = 1u << 12, /* dynamic: Direct LAN TLS ready */
+    NITRO_LS_CAPS_COMPANION      = (NITRO_LS_CAP_BOXES | NITRO_LS_CAP_SAVE_EXPORT |
+                                    NITRO_LS_CAP_OTEL | NITRO_LS_CAP_LINKROOM |
+                                    NITRO_LS_CAP_TIME_SYNC | NITRO_LS_CAP_PLAYER_POSITION),
+    NITRO_LS_CAPS_BASE           = (NITRO_LS_CAPS_TELEMETRY | NITRO_LS_CAPS_COMPANION)
+};
+
+#if defined(PORT_DEBUG) && PORT_DEBUG
+/* Debug-only testbed capability bits — never defined or emitted in release builds */
+enum {
+    NITRO_LS_CAP_RPC            = 1u << 16,
+    NITRO_LS_CAP_INPUT          = 1u << 17,
+    NITRO_LS_CAP_FRAME_CONTROL  = 1u << 18,
+    NITRO_LS_CAP_CLOCK_OVERRIDE = 1u << 19,
+    NITRO_LS_CAP_RNG_CONTROL    = 1u << 20,
+    NITRO_LS_CAP_STATE_MUTATE   = 1u << 21,
+    NITRO_LS_CAP_WORLD_CONTROL  = 1u << 22,
+    NITRO_LS_CAP_MOCK_BATTLE    = 1u << 23,
+    NITRO_LS_CAP_SCREENSHOT     = 1u << 24,
+    NITRO_LS_CAP_ANIM_CAPTURE   = 1u << 25,
+    NITRO_LS_CAPS_DEBUG_ALL     = (0x3FFu << 16),
+    NITRO_LS_CAPS_TESTBED_3DS   = (NITRO_LS_CAPS_TELEMETRY | NITRO_LS_CAPS_DEBUG_ALL)
+};
+#endif
+
 typedef struct NitroLiveSyncStatus {
     uint8_t state;
     uint8_t clientCount;
@@ -199,6 +251,9 @@ typedef struct NitroLiveSyncBattleInfo {
     uint8_t allyCount;
     uint8_t foeCount;
     uint8_t result; /* NITRO_LS_RESULT_* (for battle_end) */
+    uint8_t weather;       /* 0=none, 1=sun, 2=rain, 3=hail, 4=sandstorm (v3+) */
+    uint8_t weatherTurns;  /* remaining weather turns (v3+) */
+    uint8_t fieldFlags;    /* NITRO_LS_FIELD_* bitmask (v3+) */
     uint16_t zoneId;
     uint16_t turn;
     uint16_t trainers[2];
@@ -249,13 +304,22 @@ typedef struct NitroLiveSyncSnapshot {
     uint16_t sid;
     uint8_t gender;
     uint32_t playSeconds;
+    uint32_t money;     /* trainer cash (v3+) */
     uint8_t difficulty; /* 0=easy, 1=normal, 2=challenge */
     int8_t starter;     /* -1=none, 0=snivy, 1=tepig, 2=oshawott */
+    uint8_t levelCap;   /* active Boundless level cap, 0 if none (v3+) */
+    uint8_t nuzlocke;   /* 1 if Nuzlocke active (v3+) */
     uint16_t zoneId;
     uint8_t hasPlayerPos;
     NitroLiveSyncPlayerPos playerPos;
     uint8_t season;
     uint8_t timeOfDay;
+    uint8_t hasLocation;   /* 1 if overworld tile coordinates valid (v3+) */
+    uint8_t facing;        /* 0=up, 1=down, 2=left, 3=right (v3+) */
+    uint8_t fieldWeather;  /* overworld weather ID (v3+) */
+    int16_t gridX;
+    int16_t gridY;
+    int16_t gridZ;
 
     /* Badges & leagues */
     uint8_t unovaBadgeMask;
@@ -510,8 +574,13 @@ int NitroLiveSync_MdnsHandleQuery(const uint8_t *pkt, size_t len, const char *ou
                                   size_t outReplySize, size_t *outReplyLen, int *outUnicast);
 int NitroLiveSync_MdnsCheckConflict(const uint8_t *pkt, size_t len, const char *probingName);
 
+int NitroLiveSync_WriteCapabilitiesJson(NitroLiveSyncWriteFn writeFn, void *ctx, uint32_t capsMask);
+size_t NitroLiveSync_FormatCapabilitiesJson(char *out, size_t outCap, uint32_t capsMask);
 int NitroLiveSync_WriteHelloJson(NitroLiveSyncWriteFn writeFn, void *ctx, uint32_t seq, const char *session,
                                  const char *game, const char *hostname, uint8_t boxCount);
+int NitroLiveSync_WriteHelloCapsJson(NitroLiveSyncWriteFn writeFn, void *ctx, uint32_t seq, const char *session,
+                                     const char *platform, const char *game, const char *hostname,
+                                     uint8_t boxCount, uint32_t capsMask);
 int NitroLiveSync_WriteEventJson(NitroLiveSyncWriteFn writeFn, void *ctx, uint32_t seq, const char *session,
                                  const NitroLiveSyncEvent *ev);
 int NitroLiveSync_WriteBattleStartJson(NitroLiveSyncWriteFn writeFn, void *ctx, uint32_t seq, const char *session,

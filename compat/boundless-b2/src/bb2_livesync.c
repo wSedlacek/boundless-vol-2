@@ -15,6 +15,8 @@
 #include <string.h>
 
 #include "bb2_ext_save.h"
+#include "bb2_nuzlocke.h"
+#include "bb2_pml.h"
 #include <nitro_port_livesync.h>
 #ifdef __3DS__
 #include <nitro_port_otel.h>
@@ -157,6 +159,11 @@ void LiveSyncExt_FillSnapshot(void *gameData, NitroLiveSyncSnapshot *out)
     uint8_t tmLen = 0;
     const uint8_t *p;
     uint32_t i;
+
+    if (out != NULL) {
+        out->levelCap = (uint8_t)bb2_get_level_cap(out->unovaBadgeMask);
+        out->nuzlocke = bb2_nuzlocke_clause(0) ? 1u : 0u;
+    }
 
     (void)gameData;
     if (out == NULL) {

@@ -14,6 +14,28 @@ export const BATTLE_MON_FLAGS = {
   NICKNAMED: 1 << 7,
 } as const;
 
+export const BATTLE_FIELD_FLAGS = {
+  TRICK_ROOM: 1 << 0,
+  GRAVITY: 1 << 1,
+  WONDER_ROOM: 1 << 2,
+  MAGIC_ROOM: 1 << 3,
+  WAITING_CMD: 1 << 4,
+} as const;
+
+export type WireCapabilitiesInput = ReadonlyArray<WireScalar> | null | undefined;
+
+export function normalizeLiveSyncCapabilities(raw: WireCapabilitiesInput): Set<string> {
+  const out = new Set<string>();
+  if (Array.isArray(raw)) {
+    for (const item of raw) {
+      if (typeof item === 'string' && item.length > 0) {
+        out.add(item);
+      }
+    }
+  }
+  return out;
+}
+
 export const BATTLE_STATUS_LABELS: Readonly<Record<number, string>> = {
   1: 'PAR',
   2: 'SLP',
@@ -129,6 +151,14 @@ export interface LiveBattleState {
   kind?: string;
   style?: string;
   turn?: number;
+  weather?: number;
+  weatherTurns?: number;
+  fieldFlags?: number;
+  trickRoom?: boolean;
+  gravity?: boolean;
+  wonderRoom?: boolean;
+  magicRoom?: boolean;
+  waitingForCommand?: boolean;
   trainerId?: number;
   trainerName?: string;
   trainers?: Array<number>;
@@ -338,11 +368,20 @@ export function normalizeLiveBattle(raw: any, normSpecies: (id: number) => numbe
       ? [Number(raw.trainerId)]
       : [];
 
+  const fieldFlags = Number(raw.fieldFlags ?? 0) || 0;
   const out: LiveBattleState = {
     active: true,
     kind: typeof raw.kind === 'string' ? raw.kind : trainers.length > 0 ? 'trainer' : 'wild',
     style: typeof raw.style === 'string' ? raw.style : 'single',
     turn: Number(raw.turn ?? 0),
+    weather: Number(raw.weather ?? 0) || 0,
+    weatherTurns: Number(raw.weatherTurns ?? 0) || 0,
+    fieldFlags,
+    trickRoom: Boolean(fieldFlags & BATTLE_FIELD_FLAGS.TRICK_ROOM || raw.trickRoom),
+    gravity: Boolean(fieldFlags & BATTLE_FIELD_FLAGS.GRAVITY || raw.gravity),
+    wonderRoom: Boolean(fieldFlags & BATTLE_FIELD_FLAGS.WONDER_ROOM || raw.wonderRoom),
+    magicRoom: Boolean(fieldFlags & BATTLE_FIELD_FLAGS.MAGIC_ROOM || raw.magicRoom),
+    waitingForCommand: Boolean(fieldFlags & BATTLE_FIELD_FLAGS.WAITING_CMD || raw.waitingForCommand),
     trainers,
     ally,
     foe,
@@ -487,6 +526,24 @@ export function applyLiveBattleUpdate(
   };
   if (delta.turn !== undefined) {
     next.turn = Number(delta.turn) || 0;
+  }
+  if (delta.weather !== undefined) {
+    next.weather = Number(delta.weather) || 0;
+  }
+  if (delta.weatherTurns !== undefined) {
+    next.weatherTurns = Number(delta.weatherTurns) || 0;
+  }
+  if (delta.fieldFlags !== undefined) {
+    const ff = Number(delta.fieldFlags) || 0;
+    next.fieldFlags = ff;
+    next.trickRoom = Boolean(ff & BATTLE_FIELD_FLAGS.TRICK_ROOM);
+    next.gravity = Boolean(ff & BATTLE_FIELD_FLAGS.GRAVITY);
+    next.wonderRoom = Boolean(ff & BATTLE_FIELD_FLAGS.WONDER_ROOM);
+    next.magicRoom = Boolean(ff & BATTLE_FIELD_FLAGS.MAGIC_ROOM);
+    next.waitingForCommand = Boolean(ff & BATTLE_FIELD_FLAGS.WAITING_CMD);
+  }
+  if (delta.waitingForCommand !== undefined) {
+    next.waitingForCommand = Boolean(delta.waitingForCommand);
   }
   return next;
 }

@@ -114,6 +114,12 @@ PROJECT_FILES = {'3ds_port/nitro/include/nitro_port_build_policy.h':
                  'port/nitro/src/platform/otel_proto.c',
                  '3ds_port/nitro/src/platform/otel_3ds.c':
                  'port/nitro/src/platform/otel_3ds.c',
+                 '3ds_port/nitro/include/nitro_port_testbed.h':
+                 'port/nitro/include/nitro_port_testbed.h',
+                 '3ds_port/nitro/src/platform/testbed_proto.c':
+                 'port/nitro/src/platform/testbed_proto.c',
+                 '3ds_port/nitro/src/platform/testbed_3ds.c':
+                 'port/nitro/src/platform/testbed_3ds.c',
                  '3ds_port/nitro/third_party/pl_mpeg.h':
                  'port/nitro/third_party/pl_mpeg.h',
                  '3ds_port/game/resident/port_fmv.c':

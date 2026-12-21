@@ -521,6 +521,22 @@ class HeadlessNDS:
             self.lib.retro_run()
             self.frame_count += 1
 
+    def set_buttons(self, buttons: list[str] | tuple[str, ...]) -> None:
+        mask = 0
+        for b in buttons:
+            key = str(b).upper()
+            if key in BUTTON_MAP:
+                mask |= 1 << BUTTON_MAP[key]
+        self.buttons_mask = mask
+
+    def set_touch(self, x: int, y: int) -> None:
+        self.touch_x = int(x)
+        self.touch_y = int(y)
+        self.touch_pressed = True
+
+    def clear_touch(self) -> None:
+        self.touch_pressed = False
+
     def tap(self, btn: str, hold: int = 6, gap: int = 12) -> None:
         bit = 1 << BUTTON_MAP[btn.upper()]
         self.buttons_mask |= bit

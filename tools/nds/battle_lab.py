@@ -158,22 +158,55 @@ def _rd32(nds: headless_nds.HeadlessNDS, addr: int) -> int:
     return struct.unpack("<I", nds.read_main_ram(addr, 4))[0]
 
 
+def _scan_battle_pcons_fallback(nds: headless_nds.HeadlessNDS) -> list[int]:
+    """Structural heap scan fallback for paired (client, server) BattlePokemonCon structs.
+
+    Used when COL_VIEW_CORE_PTR hasn't been written yet or shifted across ROM builds:
+    locates adjacent 0xE8-byte BattlePokemonCon pairs sharing the same BattleMainModule*
+    with forServer == 0 (client) and forServer == 1 (server) and a valid BattleMon* at +0x84.
+    """
+    base = 0x02240000
+    size = 0x00140000
+    ram = nds.read_main_ram(base, size)
+    limit = size - PCON_SIZE * 2
+    for off in range(0, limit, 4):
+        if struct.unpack_from("<I", ram, off + PCON_OFF_FOR_SERVER)[0] != 0:
+            continue
+        if struct.unpack_from("<I", ram, off + PCON_SIZE + PCON_OFF_FOR_SERVER)[0] != 1:
+            continue
+        main_mod = struct.unpack_from("<I", ram, off)[0]
+        if not (0x02240000 <= main_mod < base + off and (main_mod & 3) == 0):
+            continue
+        if struct.unpack_from("<I", ram, off + PCON_SIZE)[0] != main_mod:
+            continue
+        mon0 = struct.unpack_from("<I", ram, off + PCON_OFF_MONS)[0]
+        if not _valid_ram_ptr(mon0):
+            continue
+        sp, max_hp, hp = struct.unpack("<HHH", nds.read_main_ram(mon0 + BM_OFF_SPECIES, 6))
+        lv = nds.read_main_ram(mon0 + BM_OFF_LEVEL, 1)[0]
+        if 1 <= sp <= 900 and 1 <= max_hp <= 999 and hp <= max_hp and 1 <= lv <= 100:
+            pcon = base + off
+            return [pcon, pcon + PCON_SIZE]
+    return []
+
+
 def discover_battle_pcons(nds: headless_nds.HeadlessNDS) -> tuple[int, list[int]]:
     """Locate `(view_core_ptr, [client_pcon, server_pcon])` in live DS Main RAM."""
     vc = _rd32(nds, ADDR_VIEW_CORE_PTR)
-    if not _valid_ram_ptr(vc):
-        return 0, []
-    main_mod = _rd32(nds, vc + VIEW_CORE_OFF_MAIN_MOD)
-    pcon = _rd32(nds, vc + VIEW_CORE_OFF_PCON)
-    if not _valid_ram_ptr(main_mod) or not _valid_ram_ptr(pcon):
-        return vc, []
-
-    pcons = [pcon]
-    for_srv = _rd32(nds, pcon + PCON_OFF_FOR_SERVER)
-    sibling = (pcon + PCON_SIZE) if for_srv == 0 else (pcon - PCON_SIZE)
-    if _valid_ram_ptr(sibling) and _rd32(nds, sibling) == main_mod:
-        pcons.append(sibling)
-    return vc, pcons
+    if _valid_ram_ptr(vc):
+        main_mod = _rd32(nds, vc + VIEW_CORE_OFF_MAIN_MOD)
+        pcon = _rd32(nds, vc + VIEW_CORE_OFF_PCON)
+        if _valid_ram_ptr(main_mod) and _valid_ram_ptr(pcon):
+            pcons = [pcon]
+            for_srv = _rd32(nds, pcon + PCON_OFF_FOR_SERVER)
+            sibling = (pcon + PCON_SIZE) if for_srv == 0 else (pcon - PCON_SIZE)
+            if _valid_ram_ptr(sibling) and _rd32(nds, sibling) == main_mod:
+                pcons.append(sibling)
+            return vc, pcons
+    pcons = _scan_battle_pcons_fallback(nds)
+    if pcons:
+        return 0, pcons
+    return vc if _valid_ram_ptr(vc) else 0, []
 
 
 def read_battle_mon(nds: headless_nds.HeadlessNDS, mon_ptr: int) -> dict:

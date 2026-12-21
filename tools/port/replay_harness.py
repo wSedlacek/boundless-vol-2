@@ -63,6 +63,7 @@ REPLAY_CONTROL_FILES = (
     'save.sav', 'input-script.txt', 'shots.txt', 'capture.txt', 'clock.txt',
     'remaster.txt', 'options.txt', 'settings.bin', 'telemetry.otel.jsonl',
     'telemetry_prev.otel.jsonl', 'capture.raw', 'capture.raw.trace.tsv',
+    'testbed.txt', 'testbed_ready.json',
 )
 
 VALID_SCRIPT_BUTTONS = frozenset({
@@ -561,12 +562,19 @@ def ensure_debug_cxi(target: dict) -> Path:
         if common is not None:
             try:
                 rel = cia_dir.resolve().relative_to(ROOT.resolve())
-                fallback = common / rel
-                if fallback.is_dir():
-                    cia_dir = fallback
+                for cand in (common / rel, common / rel.parent / f'{stem}-cascade'):
+                    if cand.is_dir():
+                        cia_dir = cand
+                        stem = cand.name
+                        break
             except ValueError:
                 pass
     rsf = cia_dir / f'{stem}.rsf'
+    if not rsf.is_file():
+        rsf_matches = sorted(cia_dir.glob('*.rsf'))
+        if rsf_matches:
+            rsf = rsf_matches[0]
+            stem = rsf.stem
     smdh = cia_dir / f'{stem}.smdh'
     makerom = build_cia.find_tool('makerom') or (BUILD / 'cia-tools/bin/makerom')
     for dep in (rsf, smdh, makerom):

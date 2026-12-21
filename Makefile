@@ -247,7 +247,7 @@ ci-3ds:
 		tests.port.test_save_abi_layout tests.port.test_save_image tests.port.test_save_editor_converter \
 		tests.port.test_vol2_ai_policy tests.port.test_replay_clock \
 		tests.port.test_replay_frames tests.port.test_rom_hack_recipe tests.port.test_release_safety \
-		tests.port.test_unified_testbed tests.port.test_manic_testbed
+		tests.port.test_unified_testbed tests.port.test_manic_testbed tests.port.test_testbed_remote
 	$(PORT_ENV) python3 tools/port/build_cia.py --validate-only
 
 test-ci: ci-3ds

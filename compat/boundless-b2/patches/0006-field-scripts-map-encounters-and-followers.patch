@@ -1950,10 +1950,10 @@ index 88884f6..9028554 100644
      FieldPlayer_UpdateRailMovement(controller->player, pressedKeys, heldKeys);
  }
 diff --git a/src/field/map/map_event.c b/src/field/map/map_event.c
-index ed6ecf6..6fd56fa 100644
+index ed6ecf6..a2242e3 100644
 --- a/src/field/map/map_event.c
 +++ b/src/field/map/map_event.c
-@@ -13,7 +13,14 @@
+@@ -13,7 +13,15 @@
  #include "constants/abilities.h"
  #include "constants/directions.h"
  #include "constants/flags.h"
@@ -1964,11 +1964,12 @@ index ed6ecf6..6fd56fa 100644
 +#include "bb2_overworld.h"
 +#include "bb2_collection.h"
 +#include "bb2_ow_encounters.h"
++#include "bb2_testbed.h"
 +#include "bb2_dexnav.h"
  #include "constants/pokemon.h"
  #include "entralink/entree_forest/entree_forest.h"
  #include "entralink/funfest/funfest_event_funfest.h"
-@@ -220,6 +227,40 @@ static u16 CheckFieldEnvInteraction(FieldInteractWork *work, Field *field);
+@@ -220,6 +228,40 @@ static u16 CheckFieldEnvInteraction(FieldInteractWork *work, Field *field);
  static u32 GameData_FindPartyPkmByMove(GameData *gameData, u16 move);
  static BOOL IsSurfExitPathClear(FieldInteractWork *work, Field *field, int steps);
  
@@ -2009,15 +2010,27 @@ index ed6ecf6..6fd56fa 100644
  static const SpecialTileScript SPECIAL_TILE_SCRIPTS[] = {
      { MapTile_IsPC, DIR_UP, SCRID_PC },
      { MapTile_IsUnused0xD7, PLAYER_DIRECTION_NONE, SCRIPT_ID_NONE },
-@@ -244,6 +285,7 @@ static GameEvent *FieldEventProvider_Grid_CheckForEvent(GameSystem *gsys, Field
+@@ -244,6 +286,19 @@ static GameEvent *FieldEventProvider_Grid_CheckForEvent(GameSystem *gsys, Field
      *scriptCalled = FALSE;
      *menuOpened = FALSE;
      FieldEventProvider_InitCheckData(&work, gsys, field);
++#if defined(PORT_DEBUG) && PORT_DEBUG
++    event = BB2_TestbedConsumeFieldEvent(gsys, field);
++    if (event != NULL) {
++        return event;
++    }
++#endif
 +    bb2_dexnav_on_field_check(gsys, field, work.pressed);
++#if defined(PORT_DEBUG) && PORT_DEBUG
++    event = BB2_TestbedConsumeFieldEvent(gsys, field);
++    if (event != NULL) {
++        return event;
++    }
++#endif
      event = CheckReserveEventScriptCall(&work);
      if (event != NULL) {
          *scriptCalled = TRUE;
-@@ -267,6 +309,7 @@ static GameEvent *FieldEventProvider_Grid_CheckForEvent(GameSystem *gsys, Field
+@@ -267,6 +322,7 @@ static GameEvent *FieldEventProvider_Grid_CheckForEvent(GameSystem *gsys, Field
      if (work.walking) {
          EncounterSystem_Update(Field_GetEncounterSystem(field), work.stepped, work.verticalOnly);
      }
@@ -2025,7 +2038,7 @@ index ed6ecf6..6fd56fa 100644
      if (work.stepped) {
          GameData_UpdateGlobalStepCounter(work.gameData);
      }
-@@ -302,7 +345,7 @@ static GameEvent *FieldEventProvider_Grid_CheckForEvent(GameSystem *gsys, Field
+@@ -302,7 +358,7 @@ static GameEvent *FieldEventProvider_Grid_CheckForEvent(GameSystem *gsys, Field
      if (event != NULL) {
          return event;
      }
@@ -2034,7 +2047,7 @@ index ed6ecf6..6fd56fa 100644
      if (event != NULL) {
          return event;
      }
-@@ -343,6 +386,12 @@ static GameEvent *FieldEventProvider_Grid_CheckForEvent(GameSystem *gsys, Field
+@@ -343,6 +399,12 @@ static GameEvent *FieldEventProvider_Grid_CheckForEvent(GameSystem *gsys, Field
              return EventScriptCall_Create(gsys, scriptId, NULL, work.heapId);
          }
          scriptId = CheckFieldEnvInteraction(&work, field);
@@ -2047,7 +2060,7 @@ index ed6ecf6..6fd56fa 100644
          if (scriptId != SCRIPT_ID_NONE) {
              return EventScriptCall_Create(gsys, scriptId, NULL, work.heapId);
          }
-@@ -361,6 +410,17 @@ static GameEvent *FieldEventProvider_Grid_CheckForEvent(GameSystem *gsys, Field
+@@ -361,6 +423,17 @@ static GameEvent *FieldEventProvider_Grid_CheckForEvent(GameSystem *gsys, Field
          if (event != NULL) {
              return event;
          }
@@ -2065,7 +2078,7 @@ index ed6ecf6..6fd56fa 100644
      }
      if (work.directionHeld) {
          event = CheckWallWarpEvent(&work, gsys, field);
-@@ -563,7 +623,7 @@ static GameEvent *FieldEventProvider_NoGrid_CheckForEvent(GameSystem *gsys, Fiel
+@@ -563,7 +636,7 @@ static GameEvent *FieldEventProvider_NoGrid_CheckForEvent(GameSystem *gsys, Fiel
              return event;
          }
      }
@@ -2074,7 +2087,7 @@ index ed6ecf6..6fd56fa 100644
      if (event != NULL) {
          return event;
      }
-@@ -591,6 +651,18 @@ static GameEvent *FieldEventProvider_NoGrid_CheckForEvent(GameSystem *gsys, Fiel
+@@ -591,6 +664,18 @@ static GameEvent *FieldEventProvider_NoGrid_CheckForEvent(GameSystem *gsys, Fiel
              return EventScriptCall_Create(gsys, scriptId, NULL, work.heapId);
          }
      }
@@ -2093,7 +2106,7 @@ index ed6ecf6..6fd56fa 100644
      if (work.directionHeld) {
          if (!CanMoveOnRail(Field_GetPlayer(field), &work)) {
              event = CheckRailWallWarpEvent(&work, gsys, field, &frontPosition);
-@@ -723,6 +795,9 @@ static void StopXtransceiverRinging(GameSystem *gsys, Field *field) {
+@@ -723,6 +808,9 @@ static void StopXtransceiverRinging(GameSystem *gsys, Field *field) {
  
  static void GameData_UpdateGlobalStepCounter(GameData *gameData) {
      int steps;
@@ -2103,7 +2116,7 @@ index ed6ecf6..6fd56fa 100644
  
      RecordAddOne(GameData_GetRecords(gameData), 0);
      steps = getCurrentStepTotal(gameData) + 1;
-@@ -730,6 +805,30 @@ static void GameData_UpdateGlobalStepCounter(GameData *gameData) {
+@@ -730,6 +818,30 @@ static void GameData_UpdateGlobalStepCounter(GameData *gameData) {
          steps = 0;
      }
      setCurrentStepTotal(gameData, steps);
@@ -2134,7 +2147,7 @@ index ed6ecf6..6fd56fa 100644
  }
  
  static void GameData_UpdateUserStepCounter(GameData *gameData) {
-@@ -751,6 +850,28 @@ static GameEvent *CheckReserveEventScriptCall(FieldInteractWork *work) {
+@@ -751,6 +863,28 @@ static GameEvent *CheckReserveEventScriptCall(FieldInteractWork *work) {
      if (event != NULL) {
          return event;
      }
@@ -2163,7 +2176,7 @@ index ed6ecf6..6fd56fa 100644
      return NULL;
  }
  
-@@ -774,6 +895,9 @@ static GameEvent *CheckTriggerScriptEvent(FieldInteractWork *work, u16 dir) {
+@@ -774,6 +908,9 @@ static GameEvent *CheckTriggerScriptEvent(FieldInteractWork *work, u16 dir) {
          return NULL;
      }
      scriptId = GetTriggerSCRIDAtPositionGrid(work->eventData, eventWork, &pos, dir);
@@ -2173,7 +2186,7 @@ index ed6ecf6..6fd56fa 100644
      if (scriptId != SCRIPT_ID_NONE) {
          return EventScriptCall_Create(work->gsys, scriptId, NULL, work->heapId);
      }
-@@ -1052,11 +1176,9 @@ static void hollowSet(GameData *gameData) {
+@@ -1052,11 +1189,9 @@ static void hollowSet(GameData *gameData) {
      if (steps % HIDDEN_HOLLOW_STEPS == 0) {
          for (i = 0; i < HIDDEN_HOLLOW_COUNT; i++) {
              if (!isHollowFilled(rivalData, i)) {
@@ -2188,7 +2201,7 @@ index ed6ecf6..6fd56fa 100644
              }
          }
      }
-@@ -1069,11 +1191,12 @@ static GameEvent *CheckPhenomenonEvent(Field *field, GameSystem *gsys, GameData
+@@ -1069,11 +1204,12 @@ static GameEvent *CheckPhenomenonEvent(Field *field, GameSystem *gsys, GameData
      // The original reads the save and drops it
      GameData_GetSaveControl(gameData);
      system = Field_GetEncounterSystem(field);
@@ -2203,7 +2216,7 @@ index ed6ecf6..6fd56fa 100644
      return NULL;
  }
  
-@@ -1542,6 +1665,14 @@ static u32 GameData_FindPartyPkmByMove(GameData *gameData, u16 move) {
+@@ -1542,6 +1678,14 @@ static u32 GameData_FindPartyPkmByMove(GameData *gameData, u16 move) {
              return i;
          }
      }

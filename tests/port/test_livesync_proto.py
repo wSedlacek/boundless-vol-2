@@ -233,8 +233,11 @@ int main(void)
     snap.sid = 54321;
     snap.gender = 0;
     snap.playSeconds = 7325;
+    snap.money = 98765;
     snap.difficulty = 2;
     snap.starter = 2;
+    snap.levelCap = 45;
+    snap.nuzlocke = 1;
     snap.zoneId = 14;
     snap.hasPlayerPos = 1;
     snap.playerPos.zoneId = 14;
@@ -244,6 +247,12 @@ int main(void)
     snap.playerPos.facing = 1;
     snap.season = 1;
     snap.timeOfDay = 2;
+    snap.hasLocation = 1;
+    snap.gridX = 68;
+    snap.gridY = 1;
+    snap.gridZ = 694;
+    snap.facing = 2;
+    snap.fieldWeather = 3;
     snap.unovaBadgeMask = 0xFF;
     snap.johtoBadgeMask = 0x05;
     snap.firstLeague = 1;
@@ -317,6 +326,9 @@ int main(void)
     snap.activeBattle.style = NITRO_LS_STYLE_SINGLE;
     snap.activeBattle.zoneId = 445;
     snap.activeBattle.turn = 1;
+    snap.activeBattle.weather = 2;
+    snap.activeBattle.weatherTurns = 5;
+    snap.activeBattle.fieldFlags = NITRO_LS_FIELD_TRICK_ROOM | NITRO_LS_FIELD_WAITING_CMD;
     snap.activeBattle.allyCount = 1;
     snap.activeBattle.ally[0].slot = 0;
     snap.activeBattle.ally[0].activeSlot = 0;
@@ -460,8 +472,11 @@ int main(void)
     bNext = bStart;
     assert(NitroLiveSync_BattleHasDiff(&bStart, &bNext) == 0);
 
-    /* Damage + PP drop + status + stage boost + switch produces tiny delta */
+    /* Damage + PP drop + status + stage boost + switch + field weather/effect produces tiny delta */
     bNext.turn = 2;
+    bNext.weather = 2;
+    bNext.weatherTurns = 4;
+    bNext.fieldFlags = NITRO_LS_FIELD_GRAVITY | NITRO_LS_FIELD_WAITING_CMD;
     bNext.ally[0].activeSlot = -1;
     bNext.ally[0].pp[0] = 24;
     bNext.ally[1].activeSlot = 0;
@@ -670,11 +685,25 @@ int main(void)
                 parsed[tag] = json.loads(body)
 
         self.assertEqual(parsed['HELLO']['type'], 'hello')
-        self.assertEqual(parsed['HELLO']['protocol'], 2)
+        self.assertEqual(parsed['HELLO']['protocol'], 3)
+        self.assertEqual(parsed['HELLO']['platform'], '3ds')
         self.assertEqual(parsed['HELLO']['boxCount'], 40)
+        self.assertEqual(
+            parsed['HELLO']['capabilities'],
+            [
+                'snapshot', 'events', 'location', 'battle_live', 'battle_field',
+                'boxes', 'save_export', 'otel', 'linkroom', 'time_sync', 'player_position',
+            ],
+        )
+        for forbidden_cap in ('rpc', 'state_mutate', 'world_control', 'mock_battle', 'clock_override', 'rng_control'):
+            self.assertNotIn(forbidden_cap, parsed['HELLO']['capabilities'])
 
         snap = parsed['SNAP']
         self.assertEqual(snap['trainer']['name'], 'Nate "Ace"')
+        self.assertEqual(snap['trainer']['money'], 98765)
+        self.assertEqual(snap['levelCap'], 45)
+        self.assertTrue(snap['nuzlocke'])
+        self.assertEqual(snap['location'], {'zoneId': 14, 'gridX': 68, 'gridY': 1, 'gridZ': 694, 'facing': 2, 'weather': 3})
         self.assertEqual(snap['difficulty'], 'challenge')
         self.assertEqual(snap['starter'], 'oshawott')
         self.assertEqual(snap['season'], 1)
@@ -731,9 +760,13 @@ int main(void)
         self.assertEqual(snap['boxesMeta']['total'], 40)
         self.assertEqual(snap['boxesMeta']['names'][0], 'Shinies')
 
-        # Active wild battle in snapshot includes full wild & ally details
+        # Active wild battle in snapshot includes full wild & ally details + v3 field state
         ab = snap['activeBattle']
         self.assertEqual(ab['kind'], 'wild')
+        self.assertEqual(ab['weather'], 2)
+        self.assertEqual(ab['weatherTurns'], 5)
+        self.assertEqual(ab['fieldFlags'], (1 << 0) | (1 << 4))
+        self.assertTrue(ab['waitingForCommand'])
         self.assertNotIn('trainers', ab)  # omitted when empty
         self.assertEqual(len(ab['ally']), 1)
         self.assertEqual(len(ab['foe']), 1)
@@ -765,10 +798,14 @@ int main(void)
 
         # Delta update is tiny and sends only changed fields
         bupdate_raw = next(line.split(':', 1)[1] for line in self.output if line.startswith('BUPDATE:'))
-        self.assertLess(len(bupdate_raw), 240)
+        self.assertLess(len(bupdate_raw), 320)
         bupdate = parsed['BUPDATE']
         self.assertEqual(bupdate['type'], 'battle_update')
         self.assertEqual(bupdate['turn'], 2)
+        self.assertEqual(bupdate['weather'], 2)
+        self.assertEqual(bupdate['weatherTurns'], 4)
+        self.assertEqual(bupdate['fieldFlags'], (1 << 1) | (1 << 4))
+        self.assertTrue(bupdate['waitingForCommand'])
         self.assertEqual(bupdate['a'], [
             {'i': 0, 'p': -1, 'pp': [24]},
             {'i': 1, 'p': 0, 'sg': [2, 0, 0, 0, 0, 0, 0]},

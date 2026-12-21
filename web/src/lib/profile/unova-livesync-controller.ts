@@ -41,7 +41,13 @@ import {
   liveSyncReconnectSchedule,
 } from './livesync-service';
 import { buildQrCropPasses, createCameraSessionController } from './qr-scanner';
-import { applyLiveBattleUpdate, formatGenderSuffix, normalizeLiveBattle, normalizeWireMon } from './battle-wire';
+import {
+  applyLiveBattleUpdate,
+  formatGenderSuffix,
+  normalizeLiveBattle,
+  normalizeLiveSyncCapabilities,
+  normalizeWireMon,
+} from './battle-wire';
 import { trainerIdFromFlag } from './save-parser';
 import type { LiveBattleOpponent, LiveBattleState, ParsedMon, StoredBox } from './save-parser';
 import {
@@ -227,6 +233,8 @@ export function createUnovaLiveSyncController(ctx: ProfileRuntimeCtx): UnovaLive
   let _wsSharedFollower = false;
   let _passiveProbeInFlight = false;
   let _lastPassiveProbeAt = 0;
+  let _wsProtocol = 2;
+  let _wsCapabilities = new Set<string>();
   const _wsReconnect = createReconnectController(() => {
     lsConnect(_wsHost);
   }, liveSyncReconnectSchedule);
@@ -751,6 +759,13 @@ export function createUnovaLiveSyncController(ctx: ProfileRuntimeCtx): UnovaLive
     const sync = PF_DATA.sync || {};
     switch (msg.type) {
       case 'hello': {
+        _wsProtocol = Number(msg.protocol ?? 2) || 2;
+        _wsCapabilities = normalizeLiveSyncCapabilities(msg.capabilities);
+        const lsCard = getEl('pf-ls-card');
+        if (lsCard) {
+          lsCard.dataset['lsProtocol'] = String(_wsProtocol);
+          lsCard.dataset['lsCapabilities'] = Array.from(_wsCapabilities).join(',');
+        }
         const prefix = WS_MODE_PREFIX[_wsMode] || 'Connected to ';
         const sharedPrefix = _wsSharedFollower ? 'Shared tab · ' : '';
         setLiveSessionMeta({
@@ -761,6 +776,18 @@ export function createUnovaLiveSyncController(ctx: ProfileRuntimeCtx): UnovaLive
           'live',
           `${sharedPrefix}${prefix}${msg.hostname || '3DS'} (${msg.game || 'boundless-b2'}, ${msg.boxCount || 40} boxes)`,
         );
+        break;
+      }
+      case 'capabilities': {
+        if (msg.protocol !== undefined) {
+          _wsProtocol = Number(msg.protocol) || _wsProtocol;
+        }
+        _wsCapabilities = normalizeLiveSyncCapabilities(msg.capabilities);
+        const lsCard = getEl('pf-ls-card');
+        if (lsCard) {
+          lsCard.dataset['lsProtocol'] = String(_wsProtocol);
+          lsCard.dataset['lsCapabilities'] = Array.from(_wsCapabilities).join(',');
+        }
         break;
       }
       case 'snapshot': {

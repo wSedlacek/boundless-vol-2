@@ -1661,17 +1661,19 @@ index 0000000..d3e0d8e
 +#endif /* SDK_PORT_3DS */
 diff --git a/src/system/livesync_game.c b/src/system/livesync_game.c
 new file mode 100644
-index 0000000..ca2828c
+index 0000000..d945fc5
 --- /dev/null
 +++ b/src/system/livesync_game.c
-@@ -0,0 +1,2522 @@
+@@ -0,0 +1,2618 @@
 +#include "types.h"
 +#if defined(SDK_PORT_3DS)
 +
 +#include <string.h>
 +
 +#include "battle/battle_action.h"
++#include "battle/battle_field.h"
 +#include "battle/battle_main.h"
++#include "battle/server/server.h"
 +#include "battle/battle_pokemon_param.h"
 +#include "battle/battle_result.h"
 +#include "battle/server/server_command.h"
@@ -1758,6 +1760,30 @@ index 0000000..ca2828c
 +
 +__attribute__((weak)) void LiveSyncExt_DiffWorks(void) {
 +}
++
++#if defined(PORT_DEBUG) && PORT_DEBUG
++/* Weak debug-only testbed hooks overridden by compat/boundless-b2/src/bb2_testbed.c. */
++__attribute__((weak)) void BB2_TestbedOnGameInit(GameSystem *gsys) { (void)gsys; }
++__attribute__((weak)) void BB2_TestbedOnFrame(GameSystem *gsys) { (void)gsys; }
++__attribute__((weak)) void BB2_TestbedOnZoneChanged(u16 zoneId) { (void)zoneId; }
++__attribute__((weak)) void BB2_TestbedOnBattleStart(const BattleSetup *setup) { (void)setup; }
++__attribute__((weak)) void BB2_TestbedOnBattleReady(BattleMainModule *mainModule) { (void)mainModule; }
++__attribute__((weak)) void BB2_TestbedOnBattleTick(BattleMainModule *mainModule) { (void)mainModule; }
++__attribute__((weak)) void BB2_TestbedOnBattleEnd(const BattleSetup *setup) { (void)setup; }
++__attribute__((weak)) void BB2_TestbedOnBattleTurnStart(void) {}
++__attribute__((weak)) void BB2_TestbedOnBattleCommand(u16 cmd, const u32 *args, u16 monSpecies, u16 monHp, u16 monMaxHp, u8 monLevel) {
++    (void)cmd; (void)args; (void)monSpecies; (void)monHp; (void)monMaxHp; (void)monLevel;
++}
++__attribute__((weak)) void BB2_TestbedOnBattleMoveStart(u16 moveId, u8 attackerPos, u8 targetPos, u8 variant) {
++    (void)moveId; (void)attackerPos; (void)targetPos; (void)variant;
++}
++__attribute__((weak)) void BB2_TestbedOnBattleMoveEnd(void) {}
++__attribute__((weak)) void BB2_TestbedOnBattleEffectStart(u16 effectId) { (void)effectId; }
++__attribute__((weak)) void BB2_TestbedOnBattleEffectEnd(void) {}
++__attribute__((weak)) void BB2_TestbedOnProcChange(s32 overlayId, BOOL starting) { (void)overlayId; (void)starting; }
++__attribute__((weak)) void BB2_TestbedOnScriptStarted(u16 zoneId, u16 scriptId) { (void)zoneId; (void)scriptId; }
++__attribute__((weak)) void BB2_TestbedOnFlagChanged(u16 flagId, BOOL value) { (void)flagId; (void)value; }
++#endif
 +
 +/* ---- Internal state ---- */
 +
@@ -2292,13 +2318,20 @@ index 0000000..ca2828c
 +    out->zoneId = ps != NULL ? PlayerState_GetZoneID(ps) : 0;
 +    if (ps != NULL) {
 +        VecFx32 *wpos = PlayerState_GetWPosition(ps);
++        uint8_t facing = (uint8_t)PlayerState_CalculationDirection(ps);
++        out->hasLocation = 1u;
++        out->facing = facing;
++        out->fieldWeather = (uint8_t)GetNowWeather(gd);
 +        if (wpos != NULL) {
 +            out->hasPlayerPos = 1u;
 +            out->playerPos.zoneId = out->zoneId;
 +            out->playerPos.x = (int32_t)wpos->x;
 +            out->playerPos.y = (int32_t)wpos->y;
 +            out->playerPos.z = (int32_t)wpos->z;
-+            out->playerPos.facing = (uint8_t)PlayerState_CalculationDirection(ps);
++            out->playerPos.facing = facing;
++            out->gridX = (int16_t)(wpos->x >> 16);
++            out->gridY = (int16_t)(wpos->y >> 16);
++            out->gridZ = (int16_t)(wpos->z >> 16);
 +        }
 +    }
 +    out->season = GameData_GetSeason(gd);
@@ -2307,6 +2340,7 @@ index 0000000..ca2828c
 +    tgi = getTrainerGameInfoAddress(save);
 +    if (tgi != NULL) {
 +        out->unovaBadgeMask = (uint8_t)(tgi->badges & 0xFFu);
++        out->money = tgi->cash;
 +    }
 +    out->johtoBadgeMask = LiveSyncExt_GetJohtoBadgeMask();
 +    out->johtoLeague = LiveSyncExt_GetJohtoLeague();
@@ -2832,22 +2866,37 @@ index 0000000..ca2828c
 +}
 +
 +void LiveSyncGame_OnBattleMoveStart(u16 moveId, u8 attackerPos, u8 targetPos, u8 variant) {
++#if defined(PORT_DEBUG) && PORT_DEBUG
++    BB2_TestbedOnBattleMoveStart(moveId, attackerPos, targetPos, variant);
++#endif
 +    NitroPort_OtelBattleMoveStart(moveId, attackerPos, targetPos, variant);
 +}
 +
 +void LiveSyncGame_OnBattleMoveEnd(void) {
++#if defined(PORT_DEBUG) && PORT_DEBUG
++    BB2_TestbedOnBattleMoveEnd();
++#endif
 +    NitroPort_OtelBattleMoveEnd();
 +}
 +
 +void LiveSyncGame_OnBattleEffectStart(u16 effectId) {
++#if defined(PORT_DEBUG) && PORT_DEBUG
++    BB2_TestbedOnBattleEffectStart(effectId);
++#endif
 +    NitroPort_OtelBattleEffectSet(effectId);
 +}
 +
 +void LiveSyncGame_OnBattleEffectEnd(void) {
++#if defined(PORT_DEBUG) && PORT_DEBUG
++    BB2_TestbedOnBattleEffectEnd();
++#endif
 +    NitroPort_OtelBattleEffectSet(0u);
 +}
 +
 +void LiveSyncGame_OnBattleTurnStart(void) {
++#if defined(PORT_DEBUG) && PORT_DEBUG
++    BB2_TestbedOnBattleTurnStart();
++#endif
 +    sBattleTurnCount++;
 +    NitroPort_OtelBattleTurnStart(sBattleTurnCount);
 +}
@@ -2909,6 +2958,9 @@ index 0000000..ca2828c
 +
 +void LiveSyncGame_OnBattleCommand(u16 cmd, const u32 *args, u16 monSpecies, u16 monHp, u16 monMaxHp, u8 monLevel,
 +                                  u16 monAbility, u16 monItem) {
++#if defined(PORT_DEBUG) && PORT_DEBUG
++    BB2_TestbedOnBattleCommand(cmd, args, monSpecies, monHp, monMaxHp, monLevel);
++#endif
 +    NitroOtelAttr attrs[7];
 +    uint8_t n = 0;
 +    uint16_t sp = monSpecies ? LiveSyncExt_NormalizeSpecies(monSpecies) : 0u;
@@ -3235,6 +3287,9 @@ index 0000000..ca2828c
 +}
 +
 +void LiveSyncGame_OnGameInit(GameSystem *gsys) {
++#if defined(PORT_DEBUG) && PORT_DEBUG
++    BB2_TestbedOnGameInit(gsys);
++#endif
 +    GameData *gd;
 +    SaveControl *save;
 +    BOOL isNewGame;
@@ -3285,6 +3340,9 @@ index 0000000..ca2828c
 +}
 +
 +void LiveSyncGame_OnFrame(GameSystem *gsys) {
++#if defined(PORT_DEBUG) && PORT_DEBUG
++    BB2_TestbedOnFrame(gsys);
++#endif
 +    NitroPort_LiveSyncPollGame();
 +    if (gsys != NULL && NitroPort_OtelIsVerbose()) {
 +        GameData *gdPos = GSYS_GetGameData(gsys);
@@ -3523,6 +3581,9 @@ index 0000000..ca2828c
 +}
 +
 +void LiveSyncGame_OnZoneChanged(u16 zoneId) {
++#if defined(PORT_DEBUG) && PORT_DEBUG
++    BB2_TestbedOnZoneChanged(zoneId);
++#endif
 +    if (zoneId != sLastZone) {
 +        u16 prev = sLastZone == 0xFFFFu ? zoneId : sLastZone;
 +        sLastZone = zoneId;
@@ -3566,7 +3627,21 @@ index 0000000..ca2828c
 +    }
 +    ls_fill_battle_header(setup, info);
 +    if (mainModule->server != NULL) {
++        u8 ff = 0u;
 +        info->turn = (uint16_t)GetServerTurnCount(mainModule);
++        info->weather = (uint8_t)GetFieldWeather();
++        info->weatherTurns = (uint8_t)FieldStatusGetWeatherTurns();
++        if (IsFieldEffectActive(FIELD_CONDITION_TRICK_ROOM)) ff |= NITRO_LS_FIELD_TRICK_ROOM;
++        if (IsFieldEffectActive(FIELD_CONDITION_GRAVITY)) ff |= NITRO_LS_FIELD_GRAVITY;
++        if (IsFieldEffectActive(FIELD_CONDITION_WONDER_ROOM)) ff |= NITRO_LS_FIELD_WONDER_ROOM;
++        if (IsFieldEffectActive(FIELD_CONDITION_MAGIC_ROOM)) ff |= NITRO_LS_FIELD_MAGIC_ROOM;
++        if (mainModule->server->proc == BattleServer_ProcSelectAction ||
++            mainModule->server->proc == BattleServer_ProcChangePokemonEndTurn ||
++            mainModule->server->proc == BattleServer_ProcChangePokemonMidTurn ||
++            mainModule->server->proc == BattleServer_ProcAskEscape) {
++            ff |= NITRO_LS_FIELD_WAITING_CMD;
++        }
++        info->fieldFlags = ff;
 +    }
 +
 +    for (k = 0; k < 24u; k++) {
@@ -3620,6 +3695,9 @@ index 0000000..ca2828c
 +}
 +
 +void LiveSyncGame_OnBattleStart(const BattleSetup *setup) {
++#if defined(PORT_DEBUG) && PORT_DEBUG
++    BB2_TestbedOnBattleStart(setup);
++#endif
 +    NitroLiveSyncBattleInfo info;
 +    uint16_t leadSp = 0u;
 +    int pIdx, i;
@@ -3668,6 +3746,9 @@ index 0000000..ca2828c
 +}
 +
 +void LiveSyncGame_OnBattleReady(BattleMainModule *mainModule) {
++#if defined(PORT_DEBUG) && PORT_DEBUG
++    BB2_TestbedOnBattleReady(mainModule);
++#endif
 +    NitroLiveSyncBattleInfo info;
 +
 +    if (mainModule == NULL || mainModule->setup == NULL) {
@@ -3682,6 +3763,9 @@ index 0000000..ca2828c
 +}
 +
 +void LiveSyncGame_OnBattleTick(BattleMainModule *mainModule) {
++#if defined(PORT_DEBUG) && PORT_DEBUG
++    BB2_TestbedOnBattleTick(mainModule);
++#endif
 +    NitroLiveSyncBattleInfo cur;
 +
 +    if (!sInBattle || mainModule == NULL || mainModule->setup == NULL) {
@@ -3699,6 +3783,9 @@ index 0000000..ca2828c
 +}
 +
 +void LiveSyncGame_OnBattleEnd(const BattleSetup *setup) {
++#if defined(PORT_DEBUG) && PORT_DEBUG
++    BB2_TestbedOnBattleEnd(setup);
++#endif
 +    uint8_t res = NITRO_LS_RESULT_DRAW;
 +    const char *resName = "draw";
 +
@@ -3942,6 +4029,9 @@ index 0000000..ca2828c
 +}
 +
 +void LiveSyncGame_OnProcChange(s32 overlayId, BOOL starting) {
++#if defined(PORT_DEBUG) && PORT_DEBUG
++    BB2_TestbedOnProcChange(overlayId, starting);
++#endif
 +    NitroOtelAttr attrs[2];
 +    NitroOtel_AttrInt(&attrs[0], "game.proc.overlay_id", (int64_t)overlayId);
 +    NitroOtel_AttrStr(&attrs[1], "game.proc.phase", starting ? "start" : "end");
@@ -3993,6 +4083,9 @@ index 0000000..ca2828c
 +}
 +
 +void LiveSyncGame_OnFlagChanged(u16 flagId, BOOL value) {
++#if defined(PORT_DEBUG) && PORT_DEBUG
++    BB2_TestbedOnFlagChanged(flagId, value);
++#endif
 +    NitroOtelAttr attrs[2];
 +    if (flagId == 0 || (flagId >= EVENT_FLAG_TEMP_0 && flagId < EVENT_FLAG_TEMP_0 + EVENT_FLAG_TEMP_COUNT)) {
 +        return;
@@ -4075,6 +4168,9 @@ index 0000000..ca2828c
 +}
 +
 +void LiveSyncGame_OnScriptStarted(u16 zoneId, u16 scriptId) {
++#if defined(PORT_DEBUG) && PORT_DEBUG
++    BB2_TestbedOnScriptStarted(zoneId, scriptId);
++#endif
 +    NitroOtelAttr attrs[2];
 +    sLastScriptId = scriptId;
 +    NitroPort_LiveSyncEmitScript(zoneId, scriptId);
