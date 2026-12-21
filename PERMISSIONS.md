@@ -7,8 +7,8 @@ hash match does not establish permission.
 
 **Confirmed** records the maintainer’s report of creator approval for this
 project. It does not establish permission for forks, relicensing or material
-owned by other contributors. The maintainer reported these confirmations on
-2026-12-20.
+owned by other contributors. Unless otherwise dated, the maintainer reported these
+confirmations on 2026-12-20.
 
 Use the exact versions and hashes in the [patch manifest](patches/nds/manifest.json).
 Check each grant again when its source, version or intended use changes.
@@ -17,7 +17,7 @@ Check each grant again when its source, version or intended use changes.
 | --- | --- | --- |
 | magickappy · `boundless_black2` | Base hack and community projects | **Confirmed for community work** · magickappy provides a community-made section on Discord. He has not endorsed this project. Specific redistribution terms and contributor permissions remain undocumented. |
 | Background_Border_33 · `overworld_encounters` | Confirm authorship, BPS hosting, extracted AL[6] and AL[7], relocation, modifications, ports and editable source | Open · [sharing post](https://www.reddit.com/r/PkmnBoundlessBlack2/comments/1y8s7gt/romhack_author_gave_me_the_ok_to_share_the/) |
-| mymicrowaveisdry-web · `bb2_patch_collection` | Adapted hooks, combined patches, ports, editable source and retained icons | Open |
+| mymicrowaveisdry-web · `bb2_patch_collection` | Adapted hooks, combined patches, ports, editable source | [**Confirmed** · 2026-12-21](#mymicrowaveisdry-web-sign-off) |
 | Background_Border_33 and rep0mancer · `bb2_definitive_edition` | Vol. II moves, handlers, animations, learnsets, TMs and source | Open |
 | teezgo · `bb2_ost_patch` | Integration, repacking and clips, plus track-level composition, arrangement and recording rights | Open |
 | CharizardMT · Deluxe Edition | [Catalog](shared/jukebox_catalog.h), [dialogue](data/nds/deluxe_dialogue_polish.json) and [text fixes](tools/nds/build_patch.py) | **Confirmed** by the maintainer |
@@ -28,3 +28,14 @@ terms for downstream users, credit, exclusions and public evidence or a private
 reference. Publish correspondence only with permission. See the
 [maintainer checklist](docs/operations/licensing-review.md)
 and [software notices](NOTICE.md).
+
+## mymicrowaveisdry-web sign-off
+
+On 2026-12-21, the maintainer confirmed mymicrowaveisdry-web’s approval for
+this project’s use of the
+[Extra Patch Collection v1.1.0-r30.1](https://github.com/mymicrowaveisdry-web/boundless-black2-patch-collection/tree/0f1ea5c2a2ec7818b96575887de6c7d0e53ce6b0).
+Vol. I and Vol. II integrate changes from the collection into the overhaul.
+Players should not apply the collection separately.
+
+Track Skeli’s CFRU type icons separately. First verify whether the overhaul
+retains them and who can authorize their use.

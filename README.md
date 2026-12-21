@@ -21,6 +21,9 @@ extensions out of Git.
 
 ## Two-Layer Modular Architecture
 
+> [!WARNING]
+> **Do not apply other Boundless Black 2 (BB2) patches before or after this overhaul.** They can overwrite changes to the same game files. Use only the patches shown below. The [web patcher](https://boundless.pokebw.dev/) takes a clean Pokémon Black 2 ROM and the BB2 v1.1.0 base patch.
+
 ```text
 Clean Pokémon Black 2 (USA, Europe)
   └── Boundless Black 2 v1.1.0 (base hack)
