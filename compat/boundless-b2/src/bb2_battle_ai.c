@@ -1279,7 +1279,7 @@ BOOL bb2_ai_op104_grounded_terrain(VM *vm, void *work) {
     return ai->commandReturn;
 }
 
-static int setup_danger(BattleServerFlow *sf, BattleMon *atk, unsigned curMove) {
+static int setup_danger(BattleServerFlow *sf, BattleMon *atk, unsigned curMove, unsigned gains) {
 
     uint8_t atkByte = GetMonID(atk);
     uint32_t pos = BattleServerFlow_GetMonBattlePosition(sf, atkByte);
@@ -1298,12 +1298,15 @@ static int setup_danger(BattleServerFlow *sf, BattleMon *atk, unsigned curMove) 
     uint32_t ability = CheckCondition(atk, 0x10) ? 0 : GetBattleMonStat(atk, 0x11);
     uint32_t atkID = GetMonID(atk);
 
+    unsigned defenses = 0;
     for (uint32_t i = 0; i < oppCount; i++) {
         BattleMon *opp = GetBattleMon(sf, oppIDs[i]);
         uint32_t moveCnt = GetBattleMonMoveCount(opp);
         int32_t oppSpeed = BattleServerFlow_CalculationSpeed(sf, opp, 0);
         uint32_t oppID = GetMonID(opp);
         int hits[3] = {0, 0, 0};
+        unsigned last = GetPreviousMoveUsed(opp);
+        BaiDefenseTargets targets = {0};
         for (uint32_t m = 0; m < moveCnt; m++) {
             uint32_t mid = MoveGetID(opp, m);
             if (!ai_opp_move_is_known(sf, opp, m, mid) || !PML_MoveIsDamaging(mid)) continue;
@@ -1315,7 +1318,7 @@ static int setup_danger(BattleServerFlow *sf, BattleMon *atk, unsigned curMove) 
             if (BattleServerFlow_IsTargetOutOfRange(sf, oppID, atkID, mid)) continue;
             int32_t damage = (int32_t)bb2_ai_calc_damage(sf, oppID, atkID, mid, 1, 0);
             if (!damage) continue;
-            int special = PML_MoveGetParam(mid, 2) == 2 && mid != 473 && mid != 540 && mid != 548;
+            int special = bai_record_defense(&targets, mid, PML_MoveGetParam(mid, 2), last);
             int delta = bai_defense_delta(curMove, special, ability, item);
             int projected = damage;
             /* Fixed damage ignores Defense and Special Defense. */
@@ -1330,10 +1333,11 @@ static int setup_danger(BattleServerFlow *sf, BattleMon *atk, unsigned curMove) 
             int alone = chip > 0 ? next : surviving_hit(sf, opp, atk, mid, next);
             bai_project_pair(hits, now, next, alone, GetMovePP(opp, m));
         }
+        defenses |= targets.recent ? targets.recent : targets.known;
         total += hits[2]; /* each reachable foe gets one action per turn */
     }
     if (chip > 0) total += chip;
-    return myHP <= total;
+    return myHP <= total || !bai_setup_relevant(gains, defenses);
 }
 
 static int is_powder_move(u16 moveId) {
@@ -1478,13 +1482,13 @@ static int can_finish(BattleServerFlow *sf, BattleMon *atk, BattleMon *def, cons
 static int setup_score(BattleServerFlow *sf, BattleMon *atk, BattleMon *def, unsigned move, unsigned mask, const int* initial) {
     unsigned ability = GetBattleMonStat(atk, 17);
     int unaware = GetBattleMonStat(def, 17) == 109 && !has_mold_breaker(atk);
-    int useful = 0;
+    unsigned useful = 0;
     for (unsigned i = 1; i <= 5; ++i) {
         if (!(mask & (1u << i))) continue;
         int stage = GetBattleMonStat(atk, i);
-        if (bai_stage_after(stage, 1, ability) > stage && (!unaware || i == 5)) useful = 1;
+        if (bai_stage_after(stage, 1, ability) > stage && (!unaware || i == 5)) useful |= 1u << i;
     }
-    if (!useful || setup_danger(sf, atk, move)) return -8;
+    if (!useful || setup_danger(sf, atk, move, useful)) return -8;
     for (unsigned i = 0; i < GetBattleMonMoveCount(def); ++i) {
         unsigned m = MoveGetID(def, i);
         if (!ai_opp_move_is_known(sf, def, i, m)) continue;
