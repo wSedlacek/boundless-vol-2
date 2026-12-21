@@ -1429,28 +1429,6 @@
         </div>
       </div>
 
-      <!-- Flush Fight Log Band -->
-      <div class="calc-log-band">
-        <div class="calc-log-hdr flex justify-between items-center gap-2 mb-1">
-          <span
-            class="calc-log-title font-mono text-[9.5px] font-bold uppercase tracking-[0.12em] text-muted-foreground"
-          >
-            Fight Log
-          </span>
-          <Button
-            variant="outline"
-            size="xs"
-            type="button"
-            onclick={() => {
-              api.calcClearFightLog?.();
-            }}
-          >
-            Clear
-          </Button>
-        </div>
-        <div class="calc-fight-log" id="calc-fight-log"></div>
-      </div>
-
       <!-- 3-Column Swiss Hairline Workbench: Attacker | Battlefield | Defender -->
       <div class="calc-workbench">
         <div class="calc-side" id="calc-side-a"></div>
@@ -1634,6 +1612,28 @@
       <!-- Flush Collapsible Gen 5 B2W2 Post-KO Switch Estimate Drawer -->
       <div class="calc-ai-drawer" id="calc-ai-drawer" hidden>
         <div id="calc-ai-panel"></div>
+      </div>
+
+      <!-- Flush Fight Log Band -->
+      <div class="calc-log-band">
+        <div class="calc-log-hdr flex justify-between items-center gap-2 mb-1">
+          <span
+            class="calc-log-title font-mono text-[9.5px] font-bold uppercase tracking-[0.12em] text-muted-foreground"
+          >
+            Fight Log
+          </span>
+          <Button
+            variant="outline"
+            size="xs"
+            type="button"
+            onclick={() => {
+              api.calcClearFightLog?.();
+            }}
+          >
+            Clear
+          </Button>
+        </div>
+        <div class="calc-fight-log" id="calc-fight-log"></div>
       </div>
     </Card>
   </ToolRoute>

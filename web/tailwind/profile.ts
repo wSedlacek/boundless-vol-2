@@ -1289,8 +1289,8 @@ export default [
     '[border-left:2px_solid_var(--destructive)] [background:color-mix(in_oklch,_var(--destructive)_10%,_var(--surface-elevated))] text-[var(--destructive)] font-bold',
   ],
 
-  // Flush Fight Log Band
-  ['.calc-log-band', 'm-0 px-4 py-2 border-b border-border bg-background'],
+  // Flush Fight Log Band (anchored at bottom to avoid shifting the workbench)
+  ['.calc-log-band', 'm-0 px-4 py-2 border-t border-border bg-background rounded-b-[5px]'],
   [
     '.calc-fight-log',
     'flex flex-col max-h-[140px] overflow-y-auto [font-family:var(--font-mono)] text-[11px] tabular-nums',
@@ -1337,9 +1337,6 @@ export default [
     'rounded-none border-0 py-3 px-3.5 bg-card text-foreground flex flex-col gap-2.5 min-w-0 [box-shadow:inset_0_2px_0_var(--border)]',
   ],
   ['.calc-side.is-attacking', '[box-shadow:inset_0_2px_0_var(--primary)]'],
-  ['.calc-workbench > .calc-side:first-child', 'rounded-bl-[5px]'],
-  ['.calc-workbench > .calc-side:last-child', 'rounded-br-[5px]'],
-  ['.calc-workbench:has(+ .calc-ai-drawer:not([hidden])) > .calc-side', 'rounded-none'],
   [
     '.calc-side-spr',
     'w-[58px] h-[58px] object-contain [image-rendering:pixelated] shrink-0 rounded-[4px] bg-background border border-border p-0.5',
@@ -1501,7 +1498,7 @@ export default [
   ['.calc-st-sel:focus', 'border-primary outline-none'],
 
   // Flush Bottom AI Switch Queue (Swiss 2-Column Hairline Grid)
-  ['.pf-calc-card .calc-ai-drawer', 'mt-0! pt-0! border-t border-border bg-background rounded-b-[5px] overflow-hidden'],
+  ['.pf-calc-card .calc-ai-drawer', 'mt-0! pt-0! border-t border-border bg-background overflow-hidden'],
   ['.pf-calc-card .calc-ai-empty', 'py-3 px-4 text-[11.5px] text-muted-foreground bg-background'],
   [
     '.pf-calc-card .calc-ai-hdr',
@@ -1610,9 +1607,6 @@ export default [
     '@media (max-width: 1040px)',
     [
       ['.calc-workbench', 'grid-cols-[1fr]'],
-      ['.calc-workbench > .calc-side:first-child', 'rounded-none'],
-      ['.calc-workbench > .calc-side:last-child', 'rounded-b-[5px]'],
-      ['.calc-workbench:has(+ .calc-ai-drawer:not([hidden])) > .calc-side:last-child', 'rounded-none'],
       ['.calc-field-rail', 'order-[-1]'],
       ['.calc-rail-selects', 'grid grid-cols-[repeat(2,_minmax(0,_1fr))] gap-2'],
       [
