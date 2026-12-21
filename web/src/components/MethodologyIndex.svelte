@@ -2,19 +2,19 @@
   import { required } from '../lib/required';
 
   const chapters = [
-    ['goals', 'Goals & loop', 'icon-[lucide--compass]'],
-    ['compare', 'Game comparison', 'icon-[lucide--chart-scatter]'],
+    ['goals', 'Inside a Gym battle', 'icon-[lucide--compass]'],
     ['campaign', 'Campaign & modes', 'icon-[lucide--trending-up]'],
     ['pokemon', 'Pokémon & moves', 'icon-[lucide--dna]'],
     ['habitats', 'Curated habitats', 'icon-[lucide--trees]'],
     ['teams', 'Milestone design', 'icon-[lucide--swords]'],
     ['odds', 'Simulations & odds', 'icon-[lucide--dices]'],
     ['battle-ai', 'Battle AI', 'icon-[lucide--brain-circuit]'],
+    ['compare', 'Game comparison', 'icon-[lucide--chart-scatter]'],
     ['laws', 'The 23 laws', 'icon-[lucide--book-open]'],
     ['testing', 'Audits & guide', 'icon-[lucide--shield-check]'],
     ['review', 'Review & sources', 'icon-[lucide--library]'],
   ] as const;
-  const groups: Record<number, string> = { 0: 'Goals & scope', 2: 'Sandbox & craft', 6: 'Codified proof' };
+  const groups: Record<number, string> = { 0: 'The campaign', 5: 'Testing the design', 8: 'Evidence' };
   let current = $state(0);
 
   const href = (i: number) => '/methodology#methodology-' + required(chapters[i])[0];

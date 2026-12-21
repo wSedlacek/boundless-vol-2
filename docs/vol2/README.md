@@ -1,6 +1,8 @@
 # Boundless Black 2 Vol. II — Player Reference Hub
 
-**Layer 2 — Boundless Black 2 Vol. II** (`build/release/boundless-black2-vol2.xdelta`) is a full-sandbox balance and progression overhaul that stacks cleanly onto **Layer 1 Vol. I** (which already includes the built-in opt-in Nuzlocke Challenge at New Game).
+**Since when is Drilbur that fast?** In Driftveil Gym, Worker Pasqual’s Baltoy whips up a sandstorm. Suddenly his Drilbur has twice the Speed. When Clay sends out Hippowdon and the sand starts blowing again, you’ve got a decision to make. Clear the weather with Rain Dance, save Aqua Jet for Excadrill or predict a switch to Seismitoad and go for Giga Drain? [Explore other ways to beat each Leader](MILESTONES_AND_BOSSES.md).
+
+**Vol. II** (`build/release/boundless-black2-vol2.xdelta`) builds on **Vol. I**, including its optional Nuzlocke rules. Across 16 badges, look for hints in the teams you face, check [shops and field rewards](ITEMS_AND_MARTS.md) and build a plan around your favorite catches. On Normal and Challenge, the level cap rises from 62 at Iris to 95 at Red. Five Johto Gyms scale with your badges so you can choose their order. Easy leaves you free to level up without a cap.
 
 > **Starting a New Save (Required for Vol. II):** Always start a **fresh save file** for Vol. II. Gen 5 saves store each caught Pokémon's ability ID directly, so loading a pre-Vol. II save leaves older party Pokémon with outdated abilities and movesets.
 
@@ -40,7 +42,7 @@ Detailed mode rules, Edge EXP vs. soft/hard caps & prep checklist: **[LEVEL_CAPS
 
 ## Detailed Player Guides
 - **[Interactive Official Strategy Guide, National Pokédex & Client-Side Patcher (boundless.pokebw.dev)](https://boundless.pokebw.dev/)** — Unified Svelte 5 + Vite offline PWA with lossless WebP 3D maps/sprites, genuine in-game B2ST pixel-art animations, lazy chapter chunks, National Pokédex, Trainer Profile LiveSync suite & client-side 3DS CIA / NDS ROM VCDIFF patcher
-- **[Features page (`#vol-features`)](https://boundless.pokebw.dev/#vol-features)** — Player-facing catalog: Enhanced, Vol. II-specific, and New 3DS presentation (widescreen, 60 FPS, stereo 3D, CIA)
+- **[Features page (`/features`)](https://boundless.pokebw.dev/features)** — Player-facing catalog comparing Base Boundless Black 2 `v1.1.0`, Vol. I, Vol. II, and New 3DS presentation (widescreen, 60 FPS, stereo 3D, CIA)
 - [POKEMON_CHANGES.md](POKEMON_CHANGES.md) — Retypes, outlier trims, smoothed evolutions, and all 1080 species/forms
 - [MOVE_AND_LEARNSET_CHANGES.md](MOVE_AND_LEARNSET_CHANGES.md) — All 301 move changes, 916 learnsets, TM01–TM199 & 171 retyped egg-move lines
 - [WILD_ENCOUNTERS.md](WILD_ENCOUNTERS.md) — All 219 locations with exact rates, seasonal ecology, and distinct phenomenon pools

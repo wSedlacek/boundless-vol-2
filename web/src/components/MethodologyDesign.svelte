@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { story } from '$lib/campaign-story';
   import { GYM_BADGES } from '$lib/assets';
   import { Button } from '$lib/components/ui/button';
   import { cheren, guideCopy as copy, regions } from '$lib/methodology';
@@ -61,18 +62,14 @@
 </script>
 
 <section id="methodology-pokemon">
-  <h2>Full-sandbox Pokémon & purposeful movesets</h2>
-  <p class="max-w-3xl">
-    Veteran muscle memory is explicitly a non-goal for Vol. II. Across {data.species.toLocaleString('en-US')} species and
-    form records, we reshape stats, retype underperformers when theme and kit agree, eliminate dead regular-ability pairs
-    and audit every level-up move so catching a favorite feels rewarding from the moment you find it.
-  </p>
+  <h2>{story('favorite')}</h2>
+  <p class="max-w-3xl">{story('arbok')}</p>
 
   <figure class="overflow-hidden p-0!">
     <div
       class="flex flex-wrap items-center justify-between gap-2 border-b border-border bg-[var(--surface-elevated)] px-4 py-2.5 sm:px-5"
     >
-      <h3>Base stat shift across {data.editedBaseTotal} edited base species</h3>
+      <h3>How the six base stats changed for {data.editedBaseTotal} species</h3>
       <div class="v2-stat-legend"><span>Before (Vanilla baseline)</span><span>After (Vol. II)</span></div>
     </div>
     <div class="overflow-x-auto p-4 sm:p-5">
@@ -168,8 +165,9 @@
       </svg>
     </div>
     <figcaption class="m-0! border-t border-border bg-[var(--background)]/55 px-4 py-2.5 sm:px-5">
-      Underperforming evolutions leave the 440–479 basement (111 down to 39) and cluster into the 520–559 viable band
-      (90 up to 216), while 600+ stays untouched at 36 with zero runaway power creep.
+      Add a Pokémon’s six base stats to find its total. Before the changes, 111 species in this group scored between 440
+      and 479. Now 39 do. The group between 520 and 559 grew from 90 to 216, while the number at 600 or above stayed at
+      36. The chart shows how much strength each species has overall. The examples below show where those points went.
     </figcaption>
   </figure>
 
@@ -298,12 +296,12 @@
 
   <div class="layout">
     <div class="grid content-start gap-3">
-      <h3>Every level-up move earns its slot (Law 6c)</h3>
+      <h3>When is a weaker attack worth keeping?</h3>
       <p>
-        Across {data.moves} rebalanced moves, {data.learn[0]} custom learnsets and {data.evolutions} evolution adjustments,
-        Law 6c audits every compiled level-up pool across each legal form and ability slot, including Mega Evolutions. An
-        earlier weaker STAB stays because it carries the early curve; a later duplicate with no distinct secondary, priority
-        or ability interaction (such as Technician or Strong Jaw) leaves the pool.
+        An attack with low power may be your best option for several Gyms. Later on, it might still let you move first
+        or take advantage of Technician, an ability that boosts weaker attacks. We look for cases where a Pokémon learns
+        an attack that offers no advantage over one it already knows. That review covers {data.moves} revised moves, {data
+          .learn[0]} custom lists of moves and {data.evolutions} changes to evolution.
       </p>
       <div
         class="overflow-hidden rounded-[8px] border border-border bg-[var(--surface-elevated)] divide-y divide-border text-sm"
@@ -326,12 +324,11 @@
       </div>
     </div>
     <div class="grid content-start gap-3">
-      <h3>No broken kits or conflicting combos</h3>
+      <h3>How many ways can a fully evolved Pokémon attack?</h3>
       <p>
-        Law 6b guarantees every conventional fully evolved Pokémon meets a 435 effective BST floor, at least 12 distinct
-        moves, a 75+ power STAB attack and 65+ coverage in three types. Meanwhile Law 15b bans contradictory ability and
-        item pairs (such as Sturdy with Focus Sash, Levitate with Air Balloon or No Guard with Wide Lens) across all
-        trainers and all 7,136 Battle Subway and PWT sets.
+        For most fully evolved Pokémon, we require at least 435 points in effective base stats and 12 usable moves. We
+        look for an attack with at least 75 power that matches the Pokémon’s type, plus attacks with at least 65 power
+        in three other types. That gives you options when an opponent resists your strongest move.
       </p>
       <div
         class="grid grid-cols-2 gap-px overflow-hidden rounded-[8px] border border-solid border-border bg-border tabular-nums"
@@ -347,17 +344,16 @@
 </section>
 
 <section id="methodology-habitats">
-  <h2>Curated habitats instead of route soup</h2>
+  <h2>Which Pokémon can you catch before each Gym?</h2>
   <p class="max-w-3xl">
-    A 1,000-species Pokédex collapses if every route dumps 21 random Pokémon into the grass or lets a 600-BST monster
-    appear mid-game. Across all {data.locations} encounter tables, we cap species density, enforce strict split power ceilings,
-    match snow and volcanic specialists to real climates (Law 10a) and guarantee every non-legendary base stage is catchable
-    without postgame breeding (Law 11b).
+    A level limit only restricts training. A wild Pokémon with unusually high base stats could still overpower an early
+    Gym at the same level as your starter. We limit the strength of wild encounters at each stage and check which
+    species you can find as the seasons change.
   </p>
 
   <figure class="overflow-hidden p-0!">
     <div class="border-b border-border bg-[var(--surface-elevated)] px-4 py-2.5 sm:px-5">
-      <h3>Wild power ceilings vs. plugged base-game leaks (Splits 0–7)</h3>
+      <h3>The strongest wild Pokémon available before each badge</h3>
     </div>
     <div class="overflow-x-auto p-4 sm:p-5">
       <svg
@@ -418,7 +414,9 @@
               stroke-width="1.5"
               stroke-dasharray="4 3"
             >
-              <title>Plugged leak: {s.leak.species} ({s.leak.bst} BST, +{s.leak.bst - s.ceiling} over cap)</title>
+              <title>
+                Available earlier in Base · {s.leak.species} ({s.leak.bst} BST, +{s.leak.bst - s.ceiling} over cap)
+              </title>
             </rect>
             <text x={cx} y={yLeak - 18} text-anchor="middle" fill="#e11d48" font-size="10.5" font-weight="700">
               {s.leak.species}
@@ -504,14 +502,14 @@
             stroke-width="1.5"
             stroke-dasharray="3 2"
           />
-          <text x="416" y="0" fill="var(--foreground)">Base Boundless leak plugged</text>
+          <text x="416" y="0" fill="var(--foreground)">Available earlier in Base</text>
         </g>
       </svg>
     </div>
     <figcaption class="m-0! border-t border-border bg-[var(--background)]/55 px-4 py-2.5 sm:px-5">
-      Each blue bar shows the strongest wild land Pokémon available before that Gym in Vol. II; every split stays at or
-      below its dashed gold Law 9a ceiling, cutting off early stat-stick leaks like Split 0 Miltank (+80 over cap),
-      Split 2 Excadrill (+48) and mid-game 600-BST pseudo-legendaries.
+      Blue shows the highest base stat total you can find on land before each Gym. The dashed gold line marks the limit
+      for that stage. For example, Miltank’s total of 490 exceeds the first limit by 80 points. You can still catch
+      Miltank later, when opposing teams are better equipped to face it.
     </figcaption>
   </figure>
 
@@ -573,66 +571,66 @@
         {/each}
       </div>
       <figcaption class="m-0! border-t border-border bg-[var(--background)]/55 px-4 py-2.5">
-        Each bar runs from 0 to 30%. Gold marks a seasonal visitor. The 12 slots add to 100%, with zero ordinary 1%–4%
-        grinds.
+        Gold marks Pokémon that visit in this season. Each bar shows the chance of meeting that Pokémon in a single
+        encounter. The 12 entries add up to 100%, and each gives you at least a 5% chance.
       </figcaption>
     </figure>
     <div class="grid gap-3">
-      <h3>Choose a habitat, then verify the season</h3>
+      <h3>What changes when you revisit a route?</h3>
       <p>
-        We start with climate and neighbors: which families belong here, and what can they do before the next Gym? Under
-        Law 10a, snow-native lines like Snom or Alolan Vulpix appear only in winter outdoors or frozen areas, while
-        common counters stay available year-round so no milestone ever locks behind a season.
+        We choose Pokémon that suit the local climate and keep a group of residents on the route throughout the year. In
+        winter, for example, Alolan Sandshrew and Alolan Vulpix appear on Route 6. Each has a 5% chance of appearing
+        when you encounter a wild Pokémon.
       </p>
       <p>
-        We also audit all {data.trades} trades and {data.shops} shops alongside wild catches, Hidden Grottos and gifts. Grass,
-        a gift and a fishing spot inside one named location still share a single first encounter under Nuzlocke rules, so
-        we group them before checking odds, and in Johto we check both Act II branches independently.
+        We also check {data.trades} trades and {data.shops} shops. If you need a particular item to evolve a new catch, we
+        want to know where you can get it and whether you can afford it before the next battle.
       </p>
     </div>
   </div>
 </section>
 
 <section id="methodology-teams">
-  <h2>Milestone design: building backward from the boss</h2>
+  <h2>How a Gym builds up to its Leader</h2>
   <p class="max-w-3xl">
-    We engineered all 62 major fights in reverse order. First we write down the turn that defines the boss, then we work
-    backward through the preceding gym trainers, route lessons, wild catches and affordable Tier 1–2 tools that equip
-    the player to solve it.
+    For each of the 62 major battles, we start with a decision you will face. Then we look at the trainers you meet
+    along the way. Their Pokémon can show you what makes a strategy dangerous while you still have time to try out a
+    response.
   </p>
 
   <div class="layout">
     <div class="grid gap-3">
-      <h3>Start with the turn that matters</h3>
+      <h3>The sandstorm at Driftveil Gym</h3>
       <p>
-        For Clay, the question is whether you can keep Excadrill from attacking freely in sand. We work backward from
-        that turn: what sets the weather, what punishes the obvious counter, and where can the player break the plan?
+        One trainer pairs Sandstorm with a Drilbur that moves faster in sand. Another sends out a Hippopotas that starts
+        a sandstorm simply by entering battle. Clay puts those two effects together. Here is how his Challenge team can
+        respond when you try to stop it.
       </p>
       <ol class="m-0 grid gap-3 pl-5 marker:font-bold">
         <li>
-          <b>Open the fight.</b> Challenge <Asset kind="pokemon" name="Hippowdon" size={24} /> brings sand with <Asset
-            kind="ability"
-            name="Sand Stream"
-            size={24}
-          />. <Asset kind="item" name="Smooth Rock" size={24} /> extends it. <Asset
-            kind="move"
-            name="Stealth Rock"
-            size={24}
-          /> taxes switching, but setting it hands you a turn to attack.
+          <b>How the storm starts.</b> On Challenge, <Asset kind="pokemon" name="Hippowdon" size={24} /> starts a sandstorm
+          with <Asset kind="ability" name="Sand Stream" size={24} />. <Asset kind="item" name="Smooth Rock" size={24} /> keeps
+          the storm going for eight turns. <Asset kind="move" name="Stealth Rock" size={24} /> damages your Pokémon each time
+          they enter the battle. If Hippowdon spends a turn placing the rocks, you can attack it without taking a direct hit
+          that turn.
         </li>
         <li>
-          <b>Cover the weak point.</b>
-          <Asset kind="pokemon" name="Seismitoad" size={24} /> absorbs Water with <Asset
+          <b>Why a Water attack can backfire.</b>
+          <Asset kind="pokemon" name="Seismitoad" size={24} /> recovers health when a Water attack triggers <Asset
             kind="ability"
             name="Water Absorb"
             size={24}
-          /> and holds a <Asset kind="item" name="Rindo Berry" size={24} /> to survive one Grass hit, not two.
+          /> and holds a <Asset kind="item" name="Rindo Berry" size={24} />
+          {story('rindo')}
         </li>
         <li>
-          <b>Give the ace a choice.</b>
-          <Asset kind="pokemon" name="Excadrill" size={24} /> brings <Asset kind="ability" name="Sand Rush" size={24} />
-          before Mega Evolution. Attacking immediately and setting <Asset kind="move" name="Swords Dance" size={24} />
-          carry different risks, and changing the weather flips turn order.
+          <b>When rain helps.</b>
+          <Asset kind="pokemon" name="Excadrill" size={24} /> doubles its Speed in sand with <Asset
+            kind="ability"
+            name="Sand Rush"
+            size={24}
+          />
+          {story('mega')}
         </li>
       </ol>
     </div>
@@ -674,8 +672,9 @@
         {/each}
       </div>
       <figcaption class="m-0! border-t border-border bg-[var(--background)]/55 px-4 py-2.5">
-        Boundless Black 2 jumps to six Pokémon by Burgh in both modes. Vol. II Challenge reaches six at Elesa and Vol.
-        II Normal at Marlon, keeping early pacing tight and escalating through moves, items and synergy.
+        In Base, Burgh already has six Pokémon on both difficulties shown. In Vol. II, the first Leader with six is
+        Elesa on Challenge and Marlon on Normal. Even with fewer teammates, a Leader can use a single turn to change the
+        weather or slow down your entire party.
       </figcaption>
     </figure>
   </div>

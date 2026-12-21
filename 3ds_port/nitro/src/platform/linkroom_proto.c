@@ -173,6 +173,33 @@ static size_t append_lit(char *buf, size_t cap, size_t pos, const char *lit)
     return pos;
 }
 
+static size_t append_follower_json(char *buf, size_t cap, size_t pos, const NitroLinkRoomLocalState *st)
+{
+    int n = snprintf(buf + pos, cap - pos,
+                     ",\"follower\":{\"species\":%u,\"form\":%u,\"shiny\":%s",
+                     (unsigned)st->followerSpecies, (unsigned)st->followerForm,
+                     st->followerShiny ? "true" : "false");
+    if (n > 0) {
+        pos += (size_t)n < (cap - pos) ? (size_t)n : (cap - pos - 1);
+    }
+    if (st->followerHasPose) {
+        n = snprintf(buf + pos, cap - pos,
+                     ",\"x\":%ld,\"y\":%ld,\"z\":%ld,\"dir\":%u,\"moving\":%s",
+                     (long)st->followerX, (long)st->followerY, (long)st->followerZ,
+                     (unsigned)(st->followerDir & 3u), st->followerMoving ? "true" : "false");
+        if (n > 0) {
+            pos += (size_t)n < (cap - pos) ? (size_t)n : (cap - pos - 1);
+        }
+        if (st->followerJumpY != 0) {
+            n = snprintf(buf + pos, cap - pos, ",\"jumpY\":%ld", (long)st->followerJumpY);
+            if (n > 0) {
+                pos += (size_t)n < (cap - pos) ? (size_t)n : (cap - pos - 1);
+            }
+        }
+    }
+    return append_lit(buf, cap, pos, "}");
+}
+
 size_t NitroLinkRoom_FormatJoinJson(char *buf, size_t cap, const NitroLinkRoomLocalState *st)
 {
     size_t pos = 0;
@@ -192,14 +219,14 @@ size_t NitroLinkRoom_FormatJoinJson(char *buf, size_t cap, const NitroLinkRoomLo
     if (n > 0) {
         pos += (size_t)n < (cap - pos) ? (size_t)n : (cap - pos - 1);
     }
-    if (st->hasFollower && st->followerSpecies != 0) {
-        n = snprintf(buf + pos, cap - pos,
-                     ",\"follower\":{\"species\":%u,\"form\":%u,\"shiny\":%s}",
-                     (unsigned)st->followerSpecies, (unsigned)st->followerForm,
-                     st->followerShiny ? "true" : "false");
+    if (st->tsMs != 0u) {
+        n = snprintf(buf + pos, cap - pos, ",\"ts\":%lu", (unsigned long)st->tsMs);
         if (n > 0) {
             pos += (size_t)n < (cap - pos) ? (size_t)n : (cap - pos - 1);
         }
+    }
+    if (st->hasFollower && st->followerSpecies != 0) {
+        pos = append_follower_json(buf, cap, pos, st);
     }
     pos = append_lit(buf, cap, pos, "}");
     return pos;
@@ -220,14 +247,14 @@ size_t NitroLinkRoom_FormatPosJson(char *buf, size_t cap, const NitroLinkRoomLoc
     if (n > 0) {
         pos = (size_t)n < cap ? (size_t)n : cap - 1;
     }
-    if (st->hasFollower && st->followerSpecies != 0) {
-        n = snprintf(buf + pos, cap - pos,
-                     ",\"follower\":{\"species\":%u,\"form\":%u,\"shiny\":%s}",
-                     (unsigned)st->followerSpecies, (unsigned)st->followerForm,
-                     st->followerShiny ? "true" : "false");
+    if (st->tsMs != 0u) {
+        n = snprintf(buf + pos, cap - pos, ",\"ts\":%lu", (unsigned long)st->tsMs);
         if (n > 0) {
             pos += (size_t)n < (cap - pos) ? (size_t)n : (cap - pos - 1);
         }
+    }
+    if (st->hasFollower && st->followerSpecies != 0) {
+        pos = append_follower_json(buf, cap, pos, st);
     } else {
         pos = append_lit(buf, cap, pos, ",\"follower\":null");
     }
@@ -454,8 +481,8 @@ static void parse_follower_field(const char *objStart, const char *objEnd, Nitro
 {
     const char *fe = NULL;
     const char *fs = find_key(objStart, objEnd, "follower", &fe);
-    int32_t sp = 0, fm = 0;
-    uint8_t sh = 0;
+    int32_t sp = 0, fm = 0, fx = 0, fy = 0, fz = 0, fdir = 0, fjump = 0;
+    uint8_t sh = 0, mv = 0;
 
     if (fs == NULL) {
         return;
@@ -465,6 +492,13 @@ static void parse_follower_field(const char *objStart, const char *objEnd, Nitro
         peer->followerSpecies = 0;
         peer->followerForm = 0;
         peer->followerShiny = 0;
+        peer->followerHasPose = 0;
+        peer->followerDir = 0;
+        peer->followerMoving = 0;
+        peer->followerX = 0;
+        peer->followerY = 0;
+        peer->followerZ = 0;
+        peer->followerJumpY = 0;
         return;
     }
     if (read_json_i32(fs, fe, "species", &sp) && sp > 0) {
@@ -472,9 +506,22 @@ static void parse_follower_field(const char *objStart, const char *objEnd, Nitro
         peer->followerSpecies = (uint16_t)sp;
         peer->followerForm = read_json_i32(fs, fe, "form", &fm) ? (uint8_t)fm : 0;
         peer->followerShiny = read_json_bool(fs, fe, "shiny", &sh) ? sh : 0;
+        if (read_json_i32(fs, fe, "x", &fx) && read_json_i32(fs, fe, "z", &fz)) {
+            peer->followerHasPose = 1;
+            peer->followerX = fx;
+            peer->followerY = read_json_i32(fs, fe, "y", &fy) ? fy : peer->y;
+            peer->followerZ = fz;
+            peer->followerDir = read_json_i32(fs, fe, "dir", &fdir) ? (uint8_t)(fdir & 3) : peer->dir;
+            peer->followerMoving = read_json_bool(fs, fe, "moving", &mv) ? mv : 0;
+            peer->followerJumpY = read_json_i32(fs, fe, "jumpY", &fjump) ? fjump : 0;
+        } else {
+            peer->followerHasPose = 0;
+            peer->followerJumpY = 0;
+        }
     } else {
         peer->hasFollower = 0;
         peer->followerSpecies = 0;
+        peer->followerHasPose = 0;
     }
 }
 
@@ -520,6 +567,7 @@ static void parse_peer_obj(const char *s, const char *e, NitroLinkRoomPeer peers
     if (read_json_i32(s, e, "z", &v)) p->z = v;
     if (read_json_i32(s, e, "dir", &v)) p->dir = (uint8_t)v;
     if (read_json_i32(s, e, "drawStatus", &v)) p->drawStatus = (uint16_t)v;
+    if (read_json_i32(s, e, "ts", &v) && v >= 0) p->tsMs = (uint32_t)v;
     parse_follower_field(s, e, p);
     p->updateSeq++;
 }

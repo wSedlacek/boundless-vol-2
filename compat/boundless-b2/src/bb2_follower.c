@@ -320,6 +320,14 @@ typedef struct {
 static Bb2FollowerState sFollower;
 static FieldActorSceneNodeVTable sFollowerSceneNodeVTable;
 static BOOL sFollowerVTableReady;
+static fx32 sRemoteFollowerJumpY[8];
+
+static fx32 follower_get_remote_jump_y(const FieldActor *actor) {
+    if (actor != NULL && actor->uid >= 0x00E8u && actor->uid < 0x00F0u) {
+        return sRemoteFollowerJumpY[actor->uid - 0x00E8u];
+    }
+    return 0;
+}
 
 static void bb2_follower_scene_node_update(FieldActor *actor);
 
@@ -1156,7 +1164,7 @@ static void follower_sync_billboard_pos(FieldActor *actor) {
         BillboardActorSystem_SetActorAnim(bbSys, work->index, dir);
     }
 
-    isEmoteCmd = (actor->nextActionCommand == 0x4Bu && (actor->movementFlags & 0x400u) == 0u);
+    isEmoteCmd = (actor == sFollower.actor && actor->nextActionCommand == 0x4Bu && (actor->movementFlags & 0x400u) == 0u);
     isPaused = (actor->flags & 0x10u) != 0u;
     frame = work->frame;
     face = (u16)((dir << 1) + (frame >= 10u ? 1u : 0u));
@@ -1176,8 +1184,9 @@ static void follower_sync_billboard_pos(FieldActor *actor) {
             offset = sFollower.emoteOffset;
         }
     } else if (!isPaused) {
-        if (sFollower.jumpArcOffsetY > 0) {
-            offset.y = sFollower.jumpArcOffsetY;
+        fx32 jumpY = (actor == sFollower.actor) ? sFollower.jumpArcOffsetY : follower_get_remote_jump_y(actor);
+        if (jumpY > 0) {
+            offset.y = jumpY;
         } else if ((frame >= 5u && frame <= 9u) || frame >= 15u) {
             offset.y = -0x2000;
         }
@@ -1213,8 +1222,15 @@ static void follower_sync_billboard_pos(FieldActor *actor) {
             }
         }
     }
-    if (sFollower.activeObjCode == BB2_FOLLOWER_OBJ_LARGE) {
-        bias += 10;
+    if (actor == sFollower.actor) {
+        if (sFollower.activeObjCode == BB2_FOLLOWER_OBJ_LARGE) {
+            bias += 10;
+        }
+    } else if ((actor->modelId & 0xF000u) == 0xE000u) {
+        u32 idx = (u32)((actor->modelId >> 1) & 0x7FFu);
+        if (((bb2_follower_get_sprite_flags(idx) >> 7) & 1u) != 0u) {
+            bias += 10;
+        }
     }
     if (bias != 0) {
         offset.x += sFollower.camDir.x * bias;
@@ -1267,7 +1283,7 @@ static void bb2_follower_scene_node_update(FieldActor *actor) {
         BOOL wasAnimating = handle->animate;
         BillboardActorSystem_SetActorAnimating(bbSys, work->index, FALSE);
 
-        isEmoteCmd = (actor->nextActionCommand == 0x4Bu && (actor->movementFlags & 0x400u) == 0u);
+        isEmoteCmd = (actor == sFollower.actor && actor->nextActionCommand == 0x4Bu && (actor->movementFlags & 0x400u) == 0u);
         isPaused = (actor->flags & 0x10u) != 0u;
 
         if (isEmoteCmd) {
@@ -2361,4 +2377,54 @@ BOOL bb2_follower_handle_mark_wait_excl(FieldActor *actor) {
 
     FieldActor_NextActionCommandState(actor);
     return TRUE;
+}
+
+BOOL bb2_follower_get_local_pose(s32 *outX, s32 *outY, s32 *outZ, u8 *outDir, u8 *outMoving, s32 *outJumpY) {
+    if (sFollower.actor == NULL) {
+        return FALSE;
+    }
+    if (outX != NULL) *outX = (s32)sFollower.actor->wPosition.x;
+    if (outY != NULL) *outY = (s32)sFollower.actor->wPosition.y;
+    if (outZ != NULL) *outZ = (s32)sFollower.actor->wPosition.z;
+    if (outDir != NULL) *outDir = (u8)(GetActorFaceDirection(sFollower.actor) & 3u);
+    if (outMoving != NULL) *outMoving = sFollower.isMoving ? 1u : 0u;
+    if (outJumpY != NULL) *outJumpY = (s32)sFollower.jumpArcOffsetY;
+    return TRUE;
+}
+
+void bb2_follower_sync_remote_actor(Field *field, FieldActor *actor, fx32 jumpY) {
+    FieldBillboardActor *fba;
+    BillboardActorSystem *bbSys;
+    u16 bbIdx;
+    u32 tileFlags, shadowGroup, i;
+
+    if (actor == NULL) {
+        return;
+    }
+    follower_ensure_init();
+    if (actor->sceneNodeVTable != &sFollowerSceneNodeVTable) {
+        actor->sceneNodeVTable = &sFollowerSceneNodeVTable;
+    }
+    actor->flags &= ~0x10u;
+    if (actor->uid >= 0x00E8u && actor->uid < 0x00F0u) {
+        sRemoteFollowerJumpY[actor->uid - 0x00E8u] = jumpY;
+    }
+    if (sFollower.actor == NULL && field != NULL) {
+        follower_update_cam_dir(field);
+    }
+
+    tileFlags = GetTileFlags(GetCachedTileUnderActor(actor));
+    FieldActor_SetShadowGroup(actor, (tileFlags >> 8) & 1u);
+
+    fba = FieldActor_GetFieldBillboardActor(actor);
+    if (fba == NULL) return;
+    bbSys = FieldBillboardActor_GetBillboardActorSystem(fba);
+    if (bbSys == NULL) return;
+    bbIdx = (u16)FieldActor_GetBillboardActorIdx(actor, 0);
+    if (bbIdx == 0xFFFFu) return;
+
+    shadowGroup = FieldActor_GetShadowGroup(actor);
+    for (i = 0; i < 4u; i++) {
+        BillboardActorSystem_SetActorLight(bbSys, bbIdx, (i == (shadowGroup ? 3u : 0u)) ? TRUE : FALSE, i);
+    }
 }

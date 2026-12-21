@@ -168,7 +168,7 @@ def verify_docs() -> list[str]:
             '881` active seasonal pools',
             '629` active zone-method pairs',
             '133/133` Unova Town-Map tables',
-            'Built-in Nuzlocke Challenge (Layer 1)',
+            'Built-in Nuzlocke Challenge (Vol. I)',
             f'**`{n_tm125_cheap}`** Split 0–8 Mart TMs `<= ₽10,000` incl. `{n_tm95_cheap}/95` TM01–TM95',
             f'**{n_prices}** `a/0/2/4` price updates',
             f'**{n_egg}** retyped breedable egg-move lines',

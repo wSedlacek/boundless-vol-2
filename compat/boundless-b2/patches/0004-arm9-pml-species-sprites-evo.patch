@@ -1077,9 +1077,9 @@ index 2beaea4..78f9f38 100644
 +            }
 +        }
 +        if (capLv != 0) {
-+            u32 capExp = (capLv < MAX_LEVEL)
++            u32 capExp = (capLv >= MAX_LEVEL) ? maxExp : bb2_is_vol2()
 +                ? (PML_UtilGetPkmLvExp(blockA->species, blockB->form, (u16)(capLv + 1u)) - 1u)
-+                : maxExp;
++                : PML_UtilGetPkmLvExp(blockA->species, blockB->form, (u16)capLv);
 +            u32 effMax = (blockA->exp >= capExp) ? blockA->exp : capExp;
 +            if (maxExp > effMax) {
 +                maxExp = effMax;

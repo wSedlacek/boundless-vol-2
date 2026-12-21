@@ -23,7 +23,7 @@
 
 <div class="rounded-[8px] border border-solid border-border bg-card shadow-none min-w-0 overflow-hidden">
   <div class="border-b border-border bg-[var(--surface-elevated)] px-4 py-2.5 sm:px-5">
-    <h3>Where does each game put the pressure?</h3>
+    <h3>Where do you face larger, better equipped teams?</h3>
   </div>
   <div class="p-3 sm:p-5">
     <p class="text-sm text-muted-foreground">
@@ -123,19 +123,20 @@
       {/each}
     </div>
     <p class="pt-3 text-sm">
-      <b>Vol. II and Boundless Black 2.</b> Both Vol. II modes land in the upper left on team pressure. Boundless Black 2
-      has larger parties on average both on routes and at milestones. Vol. II Challenge gives a higher share of milestone
-      Pokémon held items and pivot moves, but its smaller parties still score lower overall.
+      <b>Reading the two editions.</b> Base has larger teams on routes and in major battles. On Vol. II Challenge, more of
+      the Pokémon in major battles carry items or know moves that let them attack and switch out in one turn. The extra team
+      members in Base still contribute more points to the score.
     </p>
     <footer class="mt-3 grid gap-2 border-t border-border pt-3">
       <p>
-        <strong>How we calculate pressure.</strong> Each opposing Pokémon scores one point, plus one each for a held item,
-        a priority move and a pivot move. We average the total per fight using the rounded figures below. Protect counts as
-        priority. A Berry and a Life Orb each count once.
+        <strong>How we calculate the score.</strong> Each Pokémon earns one point. It earns another point for each of three
+        things it has, a held item, a move that takes priority or a move that switches the user out. We average the points
+        per battle using the rounded values below. Protect counts as a priority move, and a Berry counts as much as a Life
+        Orb.
       </p>
       <p>
-        The score cannot predict losses. It leaves out levels, AI, move strength, available encounters, healing and
-        which battles you can skip.
+        A higher score does not tell you how likely you are to lose. Levels, move strength, trainer decisions, healing
+        and the Pokémon available to you all affect the outcome.
       </p>
       <p>
         Each external mode with both samples counts once toward the medians. We exclude Vol. II, Boundless Black 2 and

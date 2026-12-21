@@ -107,17 +107,16 @@
       <MethodologyIndex />
       <div class="chapters">
         <MethodologyGoals />
-        <MethodologyCompare />
         <MethodologyCampaign />
         <MethodologyDesign />
         <MethodologyProof />
+        <MethodologyCompare />
 
         <section id="methodology-laws" class="scroll-mt-[calc(var(--topbar-h)+16px)]">
-          <h2>The {laws.length} codified laws of Vol. II</h2>
+          <h2>The {laws.length} rules behind Vol. II</h2>
           <p class="max-w-3xl pt-2">
-            Every promise on this page backs onto an executable rule in our validator. Whenever we uncover a new design
-            gap (from climate habitats to redundant level-up moves to over-cap guide recommendations), we codify the
-            rule first, prove every violation across the ROM, fix them all and keep the gate permanently active.
+            Each rule covers a decision you make as you play. Open one to see an example, how we check it and which
+            changes would call for another look.
           </p>
           <div class="law-search">
             <label>
@@ -125,15 +124,15 @@
               <input
                 type="search"
                 placeholder="Number or keyword"
-                aria-label="Search design laws"
+                aria-label="Search design rules"
                 bind:value={lawQuery}
               />
             </label>
-            <span aria-live="polite">{matchingLaws.length} of {laws.length} laws</span>
+            <span aria-live="polite">{matchingLaws.length} of {laws.length} rules</span>
           </div>
           {#if !matchingLaws.length}
             <p class="text-sm text-muted-foreground">
-              No matching laws.
+              No matching rules.
               <Button
                 variant="link"
                 size="sm"
@@ -211,7 +210,7 @@
         </section>
 
         <section id="methodology-testing" class="grid scroll-mt-[calc(var(--topbar-h)+16px)] gap-5">
-          <h2>Automated audits & Strategy Guide honesty gates</h2>
+          <h2>What we check in the finished game</h2>
           <p class="max-w-3xl">{doctrine.intro}</p>
           <div
             class="grid gap-px overflow-hidden rounded-[8px] border border-solid border-border bg-border sm:grid-cols-3"
@@ -244,7 +243,7 @@
 
           <div class="overflow-hidden rounded-[8px] border border-solid border-border bg-card">
             <div class="border-b border-border bg-[var(--background)]/60 px-4 py-3 sm:px-5">
-              <h3 class="text-foreground">Keeping the Strategy Guide honest</h3>
+              <h3 class="text-foreground">Can you follow the Guide with the team you have?</h3>
             </div>
             <div class="grid gap-px bg-border md:grid-cols-3">
               {#each guideHonestyChecks as [title, body] (title)}
@@ -324,39 +323,37 @@
         </section>
 
         <section id="methodology-review" class="grid scroll-mt-[calc(var(--topbar-h)+16px)] gap-5 lg:grid-cols-2">
-          <h2>Multi-model adversarial review & open evidence</h2>
+          <h2>How we reviewed the recommendations</h2>
           <div class="flex min-w-0 flex-col gap-3">
+            <p><strong>What we learned from more than 50 rounds of review</strong></p>
             <p>
-              <strong>50+ rounds of parallel AI review</strong>
-            </p>
-            <p>
-              We used GPT 6.1 Sol, GPT 6.3 Astra, Claude and Gemini Neon 4 in parallel read-only passes to attack our
-              balance data, compiled ROM hooks and even our own goals. The sharpest question was concrete: if a player
-              misses a rare catch, spends an evolution stone or loses a teammate, which answers still hold?
+              We asked GPT 6.1 Sol, GPT 6.3 Astra, Claude and Gemini Neon 4 to look independently for mistakes in the
+              game data and battle rules. A common problem was that a recommendation worked in isolation but depended on
+              an item you might already have used. Here is how we investigated those reports.
             </p>
             <ol
               class="m-0 list-decimal space-y-3 pl-5 marker:font-black marker:text-amber-700 dark:marker:text-amber-400"
             >
               <li>
-                <b>Question a claim.</b> Take a suggested counter and try to break it. Does the move arrive one level too
-                late? Does the encounter disappear in winter?
+                <b>Identify the assumption.</b> If a plan requires an evolution stone, find out how many copies you can obtain
+                before the fight.
               </li>
               <li>
-                <b>Reconstruct the player’s options.</b> Apply edits to the base game tables in memory. Check encounter method,
-                season, level cap, evolution, move compatibility and wallet together.
+                <b>Retrace the journey.</b> Check the routes you can reach, the rewards you have earned and the items you
+                have already spent.
               </li>
               <li>
-                <b>Decide what needs fixing.</b> Change the ROM when a real gap exists, refine the validator when an assumption
-                misses earlier progress, or record an intentional exception.
+                <b>Find the cause.</b> Sometimes the game needs another source for the stone. In other cases, the calculation
+                missed a shop that already sells it.
               </li>
               <li>
-                <b>Mutation-test the guardrail.</b> Deliberately break a test copy (such as giving Roselia a fictional attack
-                or putting Focus Sash on Sturdy Garganacl) to prove the check still fires.
+                <b>Test the correction.</b> Remove the last available stone from a test copy. The check should now flag the
+                evolution as impossible before that battle.
               </li>
             </ol>
             <p>
-              Model feedback surfaced leads; automated audits proved whether the pieces fit. Neither replaces real human
-              playtesting for whether a clue feels intuitive in the moment.
+              These checks can establish whether you can obtain an item in time. We still need players to tell us
+              whether they noticed the clues that would lead them to it.
             </p>
           </div>
 
@@ -364,7 +361,8 @@
             <div class="border-b border-border bg-[var(--surface-elevated)] px-4 py-2.5">
               <h3>Where the first {totalFindings.toLocaleString('en-US')} findings came from</h3>
               <p class="pt-0.5 text-xs text-muted-foreground">
-                Proportional share of first-pass audit findings · resolved to 0 open violations
+                The chart groups the issues we found in the first review. We resolved or documented each one before
+                repeating the checks.
               </p>
             </div>
             <div class="grid gap-3 p-4">
@@ -400,30 +398,30 @@
               </ul>
             </div>
             <figcaption class="border-t border-border bg-[var(--background)]/55 px-4 py-2.5">
-              Nearly seven in ten findings concerned finding or training a Pokémon. The audit now tracks 216 verified
-              answers across 62 milestones, and its regression gate requires zero unresolved findings.
+              Nearly seven in ten issues involved catching or training a Pokémon. We now check 216 recommendations
+              across 62 major battles and investigate any new problems before accepting a change.
             </figcaption>
           </figure>
 
           <div class="col-span-full overflow-hidden rounded-[8px] border border-solid border-border bg-card">
             <div class="border-b border-border bg-[var(--background)]/60 px-4 py-3 sm:px-5">
-              <h3 class="text-foreground">Three decisions behind those numbers</h3>
+              <h3 class="text-foreground">What changed after the review?</h3>
             </div>
             <div class="grid gap-px bg-border md:grid-cols-3">
               <p class="bg-card p-4 text-[13.5px] leading-relaxed text-muted-foreground sm:p-5">
-                <strong class="block pb-1.5 text-foreground">Change the game.</strong> We raised 99 catch-rate entries to
-                60, redistributed rare encounters and added Protector and Whipped Dream in Driftveil so evolutions arrive
-                on time.
+                <strong class="block pb-1.5 text-foreground">Making a catch easier</strong> We raised 99 catch rates to 60
+                and made rare encounters easier to find. We also added the Protector and Whipped Dream to Driftveil so you
+                can evolve Rhydon and Swirlix earlier.
               </p>
               <p class="bg-card p-4 text-[13.5px] leading-relaxed text-muted-foreground sm:p-5">
-                <strong class="block pb-1.5 text-foreground">Change the calculation.</strong> A Gabite you trained for several
-                badges does not start from scratch outside the next Gym. For 24 answers we carried earned levels forward,
-                respecting each cap along the way.
+                <strong class="block pb-1.5 text-foreground">Counting experience you already earned</strong> A Gabite you
+                trained for several badges arrives at the next Gym with that experience. We corrected 24 recommendations that
+                counted some of those levels twice when estimating how much training you would need.
               </p>
               <p class="bg-card p-4 text-[13.5px] leading-relaxed text-muted-foreground sm:p-5">
-                <strong class="block pb-1.5 text-foreground">Keep the exception.</strong> A cave with only one Pokémon family
-                usually deserves another look. At the Ruins of Alph, filling out the table would spoil the Unown puzzle, so
-                we kept it pure and documented why.
+                <strong class="block pb-1.5 text-foreground">Keeping the Ruins of Alph intact</strong> We usually investigate
+                areas where every encounter belongs to one family. At the Ruins of Alph, discovering the different forms of
+                Unown is part of the puzzle, so we left those encounters alone.
               </p>
             </div>
           </div>

@@ -10,13 +10,14 @@ export default [
   ['.cred-meta-dot', 'text-border'],
 
   // Attribution Sections: Obsidian v2 hairline outer plates + semantic accent tokens
-  ['.cred-section', '[--cred-accent:var(--milestone-fg)] [border-top:2px_solid_var(--cred-accent)]'],
-  ['.cred-section.tone-amber', '[--cred-accent:var(--milestone-fg)]'],
-  ['.cred-section.tone-teal', '[--cred-accent:var(--teal-fg)]'],
-  ['.cred-section.tone-sky', '[--cred-accent:var(--info-fg)]'],
-  ['.cred-section.tone-emerald', '[--cred-accent:var(--success-fg)]'],
-  ['.cred-section.tone-violet', '[--cred-accent:var(--violet-fg)]'],
-  ['.cred-section.tone-rose', '[--cred-accent:var(--destructive)]'],
+  ['.cred-group-section, .cred-section', '[--cred-accent:var(--milestone-fg)]'],
+  ['.cred-section', '[border-top:2px_solid_var(--cred-accent)]'],
+  ['.cred-group-section.tone-amber, .cred-section.tone-amber', '[--cred-accent:var(--milestone-fg)]'],
+  ['.cred-group-section.tone-teal, .cred-section.tone-teal', '[--cred-accent:var(--teal-fg)]'],
+  ['.cred-group-section.tone-sky, .cred-section.tone-sky', '[--cred-accent:var(--info-fg)]'],
+  ['.cred-group-section.tone-emerald, .cred-section.tone-emerald', '[--cred-accent:var(--success-fg)]'],
+  ['.cred-group-section.tone-violet, .cred-section.tone-violet', '[--cred-accent:var(--violet-fg)]'],
+  ['.cred-group-section.tone-rose, .cred-section.tone-rose', '[--cred-accent:var(--destructive)]'],
 
   ['.cred-sec-icon', 'text-[var(--cred-accent)]'],
   ['.cred-sec-kicker', 'text-[var(--cred-accent)]'],

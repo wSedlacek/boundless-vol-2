@@ -27,433 +27,414 @@ export const laws = [
   // Domain I: Progression, pacing & difficulty (Laws 1-4)
   {
     domain: 'Progression & difficulty',
-    title: 'Build backward from every milestone',
+    title: 'What can you do before the next major battle?',
     summary:
-      'Give the boss a clear battle plan and signature ace first, then work backward to the preceding town, routes, encounters and trainers that prepare the player for it.',
+      'We choose the opponent’s strategy first. We then check which towns, routes and shops you can visit before the fight and whether they give you a practical way to respond.',
     example:
-      'Clay’s sand team starts with one turn: stopping Excadrill from sweeping in sand. Instead of inflating levels, changing the weather gives you a concrete tactical lever before Excadrill even enters.',
+      'Clay’s Excadrill is faster in sand until it Mega Evolves. Palpitoad can replace sand with rain, but that also makes Water attacks more tempting. Clay has a Seismitoad that heals when a Water attack hits it.',
     check:
-      'We pin all 62 major fights with trainer ID, split, cap and verified counterplay paths, and synchronize every Unova and Johto level cap across C, TypeScript and JSON (Law 1a).',
+      'For each of the 62 battles, we compare the team you actually face with the advice in the Guide. We repeat the check for different starters and for battles that involve partners or multiple phases.',
     tests: [
-      'We give each checkpoint a trainer ID and a place in the story. We check every starter branch, partner, opponent and phase against the actual party.',
-      'We record four levels separately (cap, suggested level, verification level and ace level) and assert C-vs-JSON parity for Unova (13 to 62), Johto Act I/III (66 to 95) and dynamic Act II scaling (72 to 80).',
+      'Each fight has a trainer ID that identifies the opponent and a point in the story that determines which routes you can reach.',
+      'Your level limit, the recommended level, the level we test and the opposing ace’s level can all differ. We compare the game and the Guide across Unova (13–62) and Johto (66–95), including the section where badge order changes your limit (72–80).',
     ],
   },
   {
     domain: 'Progression & difficulty',
-    title: 'Keep the campaign curve on the badge ladder',
+    title: 'How much training does the next badge require?',
     summary:
-      'Model Gen 5 scaled experience across Weak, On-Par and Strong playstyles so Unova climbs smoothly to Lv 62 and leaves 33 real postgame levels for Johto through Red at Lv 95.',
+      'We compare players who follow the shortest route with those who fight optional trainers. The next Gym should be within reach even if you skip a few battles.',
     example:
-      'Skip optional trainers and you should stay behind On-Par without hitting a sudden wall. Clear every route and you should approach the cap without trivializing it.',
+      'Clearing a route gives you more experience than walking past its trainers. On Normal, the level limit prevents that advantage from growing until one Pokémon can outlevel the next Leader.',
     check:
-      'We simulate a growing mixed-growth-curve party across all 10 Unova campaign windows under both Classic and Global EXP Share, while checking Johto’s Olivine-first ordering and Act III trainer supply (Laws 2a and 2b).',
+      'We follow a growing party through ten stages of Unova with both experience sharing settings. Some species need more experience per level, so we include several growth rates.',
     tests: [
-      'Every newly reachable Unova trainer meets or exceeds the previous Normal cap; post-badge openers rise 1 to 3 levels, and Gym trainers stay 1 to 2 levels below their Leader.',
-      'Simulate Weak (mandatory fights only), On-Par (optionals plus walking wilds) and Strong (light grinding) to verify monotonic ordering, keep Johto Act III trainers at Lv 78+ and price Edge-capped Rare Candies at ₽1,200.',
+      'After a badge, the next opponents start one to three levels higher. Trainers inside a Gym stay one or two levels below their Leader.',
+      'We compare players who take only required fights, players who explore and players who train extra. In Johto we also check the route through Olivine, the level 78 minimum for late trainers and the ₽1,200 cost of Rare Candies.',
     ],
   },
   {
     domain: 'Progression & difficulty',
-    title: 'Separate Easy, Normal and Challenge strictly',
+    title: 'What changes when you switch difficulty?',
     summary:
-      'Scale IVs, EVs, natures and battle rules strictly across Easy, Normal and Challenge on every active trainer via the compiled TR3D table.',
+      'Each mode changes what opponents can do and how much help you can use in battle. We check the teams and training values that the game actually loads for each setting.',
     example:
-      'Easy keeps Level Caps off, allows Shift and Bag items and stays light on stats. Normal climbs organically and reserves 31 IV / 508 EV strictly for six Pinnacle Aces. Challenge builds competitive spreads (including 0 Speed IVs for Trick Room).',
+      'On Easy, you can use a Potion from your Bag. On Normal and Challenge, you need to give your Pokémon a healing item before the battle if you want it to recover that way.',
     check:
-      'Every active trainer must satisfy Easy < Normal < Challenge on effective IVs and EVs, and all 18 paired Challenge bosses must escalate strictly in items, stats and roster identity (Laws 3a to 3e).',
+      'We compare each trainer on all three settings and look closely at the 18 major opponents with separate Challenge teams.',
     tests: [
-      'Compare every trainer across all three modes to verify strict monotonicity, story-modest Bianca spreads and zero non-pinnacle perfects on Normal.',
-      'Enforce role-matched natures (never anti-stat) and full 508 EV competitive builds on Challenge from Split 7 onward, with at least 10 of 18 paired bosses fielding larger parties.',
+      'The points that determine an opponent’s stats should rise with difficulty. On Normal, we reserve perfect values for the toughest trainers.',
+      'At least ten of the 18 opponents bring more Pokémon on Challenge. Late in the story we also check that they use all 508 useful training points and have Natures suited to their attacks.',
     ],
   },
   {
     domain: 'Progression & difficulty',
-    title: 'Give Challenge mode distinct teams',
+    title: 'How does a Challenge team change your next move?',
     summary:
-      'Change actual moves, held items or roster threats in Challenge mode without changing which trainer you meet on the map.',
+      'A different team should give you a reason to reconsider a familiar plan. Rearranging the same four moves does not count as a new strategy.',
     example:
-      'Molly’s Cottonee stalls for a turn with Protect on Challenge, so we removed its Oran Berry to ensure a clean hit sticks.',
-    check:
-      'All 60 Challenge route variants keep the trainer’s identity while changing real moves or items. Reordering moves or bumping IVs alone fails validation.',
+      'Molly’s Cottonee can use Protect on Challenge to block an attack for a turn. We removed its Oran Berry so the damage you deal when Protect ends will last.',
+    check: 'We compare all 60 alternate route teams with the teams you meet on the same maps on Easy and Normal.',
     tests: [
-      'Read the party selection bytes across Easy, Normal and Challenge and reject occupied archive slots.',
-      'Compare decoded moves and held items across records 871–930 and verify full move legality and ability synergy on both sets.',
+      'We check that the game selects the intended team for each difficulty and that adding a team does not replace another trainer.',
+      'For trainer records 871–930 we compare moves and items, then verify that the Pokémon can learn those moves and use them with their abilities.',
     ],
   },
 
   // Domain II: Pokémon, movesets & Megas (Laws 5-8)
   {
     domain: 'Pokémon, movesets & Megas',
-    title: 'Overhaul every evolution line as a cohesive kit',
+    title: 'When does a new type become useful?',
     summary:
-      'Re-engineer stats, 3-pillar retypings, modern abilities, moves, TMs, egg moves and evolution timing together across 1,080 species and forms. Veteran muscle memory is explicitly a non-goal.',
+      'Changing a Pokémon’s type also changes the attacks it resists and the moves that get a same-type damage bonus. We review its abilities, stats and moves together at each evolution.',
     example:
-      'Retyping Charizard to Fire/Dragon only pays off if stats, abilities and Dragon attacks arrive together during the story rather than after the League.',
+      'Charizard gains the Dragon type. A Dragon attack it learns before the League lets you take advantage of that change during the story.',
     check:
-      'We trace all 532 evolution edges, all 102 stone and item evolutions, all 128 Megas and every alternate form so nothing regresses on evolution or drops legal moves (Laws 5a to 5h).',
+      'We trace 532 evolutions, including 102 that use stones or other items. We also check 128 Mega Evolutions and the other forms a species can take.',
     tests: [
-      'Enforce evolution stat non-regression, type consistency, anatomy-safe family move and TM inheritance within ARM9’s 25-move cap and retyped STAB coverage.',
-      'Verify all 102 stone/item evolutions learn at least 8 moves above Lv 1 with zero slower shared moves, sync all 128 Megas and non-Mega alternate forms and enforce DS textbox and glyph safety.',
+      'We compare stats before and after evolution and check that moves still fit the new form. The DS can store only 25 entries in each level-up list.',
+      'A Pokémon that evolves with an item must learn at least eight moves after level 1. Evolving it should never delay a move both forms learn. We also check that the names fit the DS text boxes.',
     ],
   },
   {
     domain: 'Pokémon, movesets & Megas',
-    title: 'Guarantee a viable kit floor and purposeful level-up moves',
+    title: 'Which moves are worth learning?',
     summary:
-      'Eliminate dead regular-ability pairs, enforce a universal viability floor across all 570 conventional fully evolved species and audit every compiled level-up move so each slot earns its place.',
+      'A weaker move can be useful if you get it several badges before a stronger one. When a similar move comes later, we check whether it adds an effect or works with a different ability.',
     example:
-      'An earlier weaker STAB stays because it carries the early curve; a later duplicate with no distinct secondary effect, priority or ability synergy (such as Technician or Strong Jaw) leaves the level-up pool.',
+      'Technician makes certain low-power moves stronger. A move that looks redundant on paper may be the better choice for a Pokémon with that ability.',
     check:
-      'Every non-gimmick fully evolved species meets strict BST, STAB, coverage and movepool floors, and every legal (form, ability) scenario is checked for redundant level-up filler (Laws 6a to 6d).',
+      'We compare what each form can learn with what its abilities actually do. A move that works only after Mega Evolution still counts when we assess that form.',
     tests: [
-      'Block double filler-ability pairs under 540 BST and enforce 435+ effective BST, 12+ moves, 75+ BP STAB, 65+ BP in three types and no sole Truant, Slow Start or Defeatist lock under 600 BST.',
-      'Audit every compiled level-up learnset across every legal form and ability slot (including Megas and in-battle forms) and ensure every non-exempt move in the ROM has a legal learner.',
+      'The usual minimum is 435 effective stat points and 12 moves. We require one attack of at least 75 power matching the user’s type and attacks of at least 65 power in three other types.',
+      'We check that each move intended for players has a Pokémon that can learn it. Below 600 base stat points, a species with Truant, Slow Start or Defeatist also needs another ability to choose from.',
     ],
   },
   {
     domain: 'Pokémon, movesets & Megas',
-    title: 'Guard signature moves and abilities with clear tiers',
+    title: 'Which moves and abilities stay exclusive?',
     summary:
-      'Keep build-defining options generous for underdogs while locking cosmic, canonical and archetype signature moves and abilities behind explicit registry tiers.',
+      'Some moves are closely tied to a particular species. We check every way another Pokémon might learn them, including breeding and TMs, before approving an exception.',
     example:
-      'Box-art cosmic attacks like Dragon Ascent or Spacial Rend stay locked to their canonical owners, while cross-hack underdog favorites are explicitly registered so accidental leaks fail validation.',
+      'Dragon Ascent belongs to Rayquaza. Giving other Flying types better attacks should still leave Rayquaza with a reason to use its signature move.',
     check:
-      'Automated registries govern 140 signature moves and 154 signature abilities across Sacred, Canonical and Archetype tiers with zero unauthorized leaks (Laws 7a and 7b).',
+      'We keep a list of which Pokémon can have each of 140 signature moves and 154 signature abilities. Some belong to one species, while others belong to a group with a shared trait.',
     tests: [
-      'Verify zero unauthorized signature move leaks across all 1,547 compiled learnsets and 1,139 trainers, owner acquisition by Lv 52/65 and a 90%+ accuracy floor on damaging Tier 1 and Tier 2 signatures.',
-      'Verify zero unauthorized signature ability leaks across all 1,547 personal entries, all 128 Mega records and all 1,139 curated trainers.',
+      'We check 1,547 move lists and 1,139 trainer teams. Depending on the group, the intended user must learn its move by level 52 or 65. Damaging moves in the first two groups need at least 90% accuracy.',
+      'We check abilities separately across 1,547 Pokémon records, 128 Mega Evolutions and all 1,139 trainer teams.',
     ],
   },
   {
     domain: 'Pokémon, movesets & Megas',
-    title: 'Connect Mega bosses to reachable Mega Stone rewards',
+    title: 'Can you use the Mega Stone you just earned?',
     summary:
-      'Treat Gigantamax forms as balanced +100 BST Megas, remove BP stone locks, introduce Burgh’s Mega Scizor before Route 4’s Key Stone, and pair every Mega boss with its matching stone reward.',
+      'When an opponent awards a Mega Stone, we check how early you can obtain a Pokémon in the matching evolutionary family and what it takes to reach the right form.',
     example:
-      'Finding Garchompite starts a timeline: when can you catch Gible, evolve it and Mega Evolve it? Checking that window ensures a story stone pays off while it matters.',
+      'Garchompite only works on Garchomp. The Guide needs to tell you where to find Gible and how to evolve it through Gabite, even if you earn the stone first.',
     check:
-      'All 17 Mega-evolving reward bosses hold and award matching stones, and all 45 story Mega Stones have reachable evolutionary lines at or before that split (Laws 8a and 8b).',
+      'We compare the stone held in battle with the prize you receive from each of the 17 opponents. We also check when you can find a compatible Pokémon for all 45 story stones.',
     tests: [
-      'Verify 100% Mega-Boss to Mega-Stone reward parity across all 17 reward bosses, 9 reward scripts and restored Cameo bosses.',
-      'Trace every story Mega Stone back to an obtainable evolutionary line at or before that split across wild tables, Hidden Grottos, trades and gifts.',
+      'We inspect the nine scripts that award stones, including the rewards from returning guest trainers.',
+      'A catch, Hidden Grotto, trade or gift must offer a member of the right family by the time you earn the stone. You may still need to evolve it.',
     ],
   },
 
   // Domain III: Curated habitats & fair economy (Laws 9-12)
   {
     domain: 'Habitats & economy',
-    title: 'Cap wild power, levels and encounter odds by split',
+    title: 'How strong can a wild catch be?',
     summary:
-      'Keep wild locations lean (15 curated species max), enforce strict split BST ceilings, keep standard odds at 5%+ and clamp wild levels to their story act.',
+      'We check the level and total base stats of wild Pokémon available between major battles. A low encounter level alone can disguise how powerful an early catch will become.',
     example:
-      'Plugging Base Boundless leaks like Split 0 Miltank (490 BST) and Split 6 Goodra (600 BST) keeps every story split strictly inside its rising BST ceiling from 410 to 555.',
+      'Miltank has 490 total base stats. The limit before Cheren is 410, so even a low-level Miltank would give you more raw strength than we allow at that stage.',
     check:
-      'Zero 2% to 4% twilight odds exist anywhere in the ROM, and Gen 5’s native 1% slot is reserved strictly for 16 curated ultra-rare species with 5%+ phenomenon rescue (Laws 9a to 9c).',
+      'We limit each location to 15 species. The highest permitted base stat total rises from 410 before the first badge to 555 before the eighth.',
     tests: [
-      'Enforce <= 15 species per location, split wild BST ceilings (410 to 555 across Splits 0–7) and wild level ceilings (52 story, 56 Split 8, 58 postgame/grottos, 65 Victory Road, 70 Mt. Silver).',
-      'Combine duplicate slots by species and form, enforce a 5% standard floor, reject all 2% to 4% entries and restrict 1% strictly to the 16 ultra-rare base species.',
+      'We check levels separately. The usual story limit is 52, rising to 56 after eight badges. Other limits include 58 for Hidden Grottos, 65 for Victory Road and 70 for Mt. Silver.',
+      'We combine repeated entries for the same form. The usual minimum chance is 5%. Only 16 exceptionally rare species can appear at 1%, and none appears at 2–4%.',
     ],
   },
   {
     domain: 'Habitats & economy',
-    title: 'Match species to real biomes, climates and seasons',
+    title: 'What changes with the seasons?',
     summary:
-      'Keep aquatic, terrestrial, snow and volcanic species in believable habitats, make every special encounter method distinct and sync the in-game Pokédex habitat tables.',
+      'A change of season should give you new Pokémon to look for while leaving enough familiar options to prepare for the next Gym. We check every habitat in all four seasons.',
     example:
-      'On Route 6, Alolan Vulpix and Alolan Sandshrew each hold a 5% winter slot, giving winter its own discoveries while common Gym counters stay available year-round.',
+      'In winter, Alolan Vulpix and Alolan Sandshrew each have a 5% encounter rate on Route 6. Other Pokémon remain available throughout the year.',
     check:
-      'All 881 active seasonal pools pass biome and climate rules, multi-floor dungeons never copy identical land pools, and all 20 Hidden Grottos and 27 Starters follow zero-grind pacing (Laws 10a to 10d).',
+      'We check 881 seasonal encounter tables, including the way you encounter each Pokémon. An appropriate climate alone would still leave a fish out of place in tall grass.',
     tests: [
-      'Reject fish on land, grounded mammals in Surf, birds on rods, Ice specialists in volcanic/desert zones, out-of-climate snow natives and identical multi-floor dungeon land pools.',
-      'Ensure all 324 phenomenon pools carry exclusive finds, pace all 27 4-season wild Starters (0 in Splits 0–3, 1 per split in Splits 4–8) and sync all 58 Habitat List and 133 Area Map tables.',
+      'We check land, fishing and Surf encounters separately. Neighboring floors of a dungeon should give you different Pokémon to look for.',
+      'We review 324 special encounter tables, all 27 starters and 20 Hidden Grottos. We compare the results with the 58 Habitat List tables and 133 Area Map tables you use to find them.',
     ],
   },
   {
     domain: 'Habitats & economy',
-    title: 'Keep the full Pokédex catchable without breeding',
+    title: 'Can you finish the Pokédex on your own?',
     summary:
-      'Preserve 100% of wild families and regional forms, make every non-legendary evolving base stage directly catchable and prevent route monoculture.',
+      'We trace each species back to a catch, gift, trade or evolution you can obtain in the game. You should never have to breed an evolved Pokémon just to register its first form.',
     example:
-      'Multi-floor caves collapse into one logical area before counting species spread, preventing staples like Gyarados or Basculin from flooding every water route.',
+      'Finding several floors of the same cave in the Habitat List can make a species look widespread. We count that cave once when checking how many distinct locations offer a catch.',
     check:
-      'Every non-legendary base stage (354/354) is wild-catchable without postgame breeding, governed families span at least 2 areas, no species exceeds 8 areas and 100% of pre-evolutions stay visible (Laws 11a to 11c).',
+      'We check that you can catch all 354 nonlegendary first stages in the wild. We group 212 encounter tables into 109 areas so that separate floors of one cave count together.',
     tests: [
-      'Verify 100% preservation of wild families (421/421), base forms (418/418) and non-cosmetic regional/alternate forms (55/55), plus 438/438 pre-evolution visibility in every mode.',
-      'Group 212 reachable encounter tables into 109 logical areas to enforce 354/354 base-stage catchability, >= 2 areas per governed family and <= 8 areas per species.',
+      'We check that all 421 families, 418 base forms and 55 distinct alternate or regional forms remain available. We also check that the Pokédex shows all 438 earlier evolutions in each mode.',
+      'Families covered by the backup rule must appear in at least two areas. To keep routes distinct, a single species can appear in at most eight.',
     ],
   },
   {
     domain: 'Habitats & economy',
-    title: 'Preserve item access, lean marts and fair trades and gifts',
+    title: 'When can you afford to change your team?',
     summary:
-      'Keep every unique item obtainable, keep standard PokéMarts lean, unlock competitive teambuilding tools before Challenge peaks and tune every trade, gift and static encounter.',
+      'We check shop stock, prices and field items together. If a battle plan depends on an expensive item, we look at how much money a player could have earned by then.',
     example:
-      'Castelia unlocks Nature Mints, Ability Capsules and Edge-capped Rare Candies at Split 2, and Driftveil unlocks Power Items, Vitamins and EV Berries at Split 4 before Drayden hits 508 EVs.',
+      'Castelia sells Ability Capsules so you can change a regular ability without catching another Pokémon. Driftveil later sells Berries that let you redistribute training points.',
     check:
-      'Every named item traces to a real player source, zero placeholder or arbitrage prices survive, all 35 trades carry useful builds and scripted gifts never break evolution levels (Laws 12a to 12c).',
+      'We trace each item in the review to a place you can obtain it. We compare trade offers with the Pokémon you receive and check the levels of gifts.',
     tests: [
-      'Trace every named item to a source, cap standard marts at 12 early / 20 late additions, verify 238 item prices and stock 140 affordable story TMs (<= ₽10,000).',
-      'Verify all 35 in-game trades for dialogue parity and milestone gear, clamp level-evolving gifts strictly below evolution level and act-cap all 122 static encounters with zero Self-KO traps.',
+      'We review 238 prices and check that 140 story TMs cost at most ₽10,000 each. Standard shops can add up to 12 products early on and 20 later.',
+      'We check all 35 trades. Gifts that evolve by leveling up should arrive before that level. We also check 122 fixed encounters for excessive levels and moves that could make the Pokémon knock itself out.',
     ],
   },
 
   // Domain IV: Milestones, routes & fair battles (Laws 13-19)
   {
     domain: 'Milestones, routes & fairness',
-    title: 'Teach, equip, then test every major fight',
+    title: 'How do you recognize a Leader’s strategy?',
     summary:
-      'Preview a boss tactic through preceding trainers or dialogue, seed at least three independent low-investment answers before the fight and keep every guide claim honest.',
+      'Earlier battles or dialogue introduce a tactic you will face again. We also check that you can obtain several different responses before you need them.',
     example:
-      'Before Cheren, a Gym trainer’s Litleo demonstrates Work Up and Buneary previews Fake Out while the stakes are low, giving you concrete cues before entering the Gym.',
+      'A trainer’s Litleo uses Work Up in the first Gym. By the time Cheren’s Lillipup uses the same move, you have seen why letting it raise its Attack can make the next hit dangerous.',
     check:
-      'All 62 mandatory major fights verify preview trainers, reachable Tier 1–2 answers in every season, Gym Guide briefings and compiled Strategy Guide accuracy (Laws 13a to 13c).',
+      'We look for an earlier opponent or a conversation that introduces the strategy in each of the 62 major fights. We then check your options separately in every season.',
     tests: [
-      'Verify preview trainers share a relevant move within 15 levels (or explicit dialogue teaches it), and assemble three distinct accessible families per season with legal moves, items and evolutions at the cap.',
-      'Enforce at least two independent named areas per Unova Gym in every season, verify Johto access order and fail builds on any mismatch between guide claims and compiled ROM data.',
+      'A trainer demonstrating the tactic should use a relevant move within 15 levels of the main battle. At least three different families must offer a response with moves, items and evolutions available in time.',
+      'We require at least two separate locations for each Unova Gym, check which Johto routes you can reach in each order and compare the Guide with the teams in the game.',
     ],
   },
   {
     domain: 'Milestones, routes & fairness',
-    title: 'Eliminate RNG robbery without banning player tools',
+    title: 'Which risks can you plan around?',
     summary:
-      'Strip OHKO moves, evasion spam and luck-proc items from every enemy trainer and all 7,136 Battle Subway and PWT sets without imposing Hardcore player-only bans.',
+      'We remove certain moves and items from opposing teams when their main effect is to overturn a good decision by chance. Players can still use the tools they find.',
     example:
-      'A resist Berry saving an ace teaches you to chip it first next attempt; a random Quick Claw proc overturns the exact same Speed calculation by pure luck.',
+      'A Berry that weakens a super effective attack works once. You can use a weaker attack to consume it before committing to a stronger one. Quick Claw can change who moves first without giving you a comparable way to prepare.',
     check:
-      'We screen all opposing trainer and battle facility sets for banned items and moves while leaving Protect, weather, setup and obtainable player finds unrestricted.',
+      'We check the items and moves used by opposing trainers, including opponents in the Battle Subway and the Pokémon World Tournament. These restrictions apply to their teams. You can still use the items you find.',
     tests: [
-      'Exclude Double Team, Minimize, Swagger, Acupressure, Metronome, OHKO moves, No Guard + DynamicPunch and Serene Grace flinch locks from opposing rosters.',
-      'Exclude BrightPowder, Lax Incense, Quick Claw, King’s Rock and Razor Fang across all trainers and all 6 Battle Subway and World Tournament archives.',
+      'We exclude moves such as Double Team, Minimize and one-hit knockout attacks. We also check combinations such as No Guard with Dynamic Punch, which removes the risk of missing a move that causes confusion.',
+      'We search all six facility files for Bright Powder, Lax Incense, Quick Claw, King’s Rock and Razor Fang. These items can change the outcome through an unexpected miss, flinch or change in turn order.',
     ],
   },
   {
     domain: 'Milestones, routes & fairness',
-    title: 'Win through survival, coverage and legal early power',
+    title: 'Do the opponent’s moves and items work together?',
     summary:
-      'Create challenge with survival items, coverage and coherent sets instead of stat inflation, ban contradictory combos and enforce strict early-game move legality and power ceilings.',
+      'We look for combinations that waste an item or leave a Pokémon unable to carry out its intended role. We also check the earliest fights separately because a small stat difference matters more at low levels.',
     example:
-      'Light Clay on a Pokémon with no screens, or Focus Sash on Sturdy Garganacl, wastes a slot. Similarly, Lv 5 opening duels stay mirror-symmetric at 40 BP max.',
+      'Light Clay extends the duration of Reflect and Light Screen. If a Pokémon knows neither move, it needs a different item.',
     check:
-      'Every trainer and facility slot passes combat hygiene, ability/item synergy checks and stepped early-game BP and learn-level ceilings through Lv 24 (Laws 15a to 15c).',
+      'We check every trainer team and 7,136 facility sets for repeated moves, incompatible abilities and items that would have no effect.',
     tests: [
-      'Reject duplicate moves, unavailable ability slots and contradictory pairs (Sturdy + Focus Sash, Levitate + Air Balloon, No Guard + Wide Lens, unused Light Clay) across trainers and all 7,136 facility sets.',
-      'Enforce mirror-symmetric Lv 5 opening duels (BP <= 40), natural level-up moves on early routes (stepped ceilings 45 to 85 BP) and early boss BP ceilings (65/75, 75/80, 85/95 across Splits 0–2).',
+      'Sturdy and Focus Sash both let a Pokémon at full health survive a single knockout blow with one hit point. Giving both to the same Pokémon wastes its item.',
+      'The first level 5 battle limits attacks to 40 power on both sides. Early route trainers use attacks their Pokémon learn naturally, with limits rising from 45 to 85 power.',
     ],
   },
   {
     domain: 'Milestones, routes & fairness',
-    title: 'Save the climax for the signature ace',
+    title: 'What makes the Leader’s strongest Pokémon dangerous?',
     summary:
-      'Keep each iconic boss’s canonical ace in the final slot with an active +1 level edge above the player cap, a BST spotlight and one fair anti-counter twist.',
+      'We compare the levels and roles of each team member. Earlier Pokémon can slow you down or wear you out, leaving the Leader’s strongest attacker in a better position.',
     example:
-      'Cheren’s Normal team runs Patrat (11), Stufful (12) and Lillipup (14) under a player cap of 13, ensuring the final-Pokémon theme lands on a genuine climax.',
-    check: 'We verify final-slot placement, level hierarchy and cap alignment across Unova and Johto milestone teams.',
+      'On Normal, Cheren has a level 11 Patrat, a level 12 Stufful and a level 14 Lillipup. Your limit is 13, so it helps to keep a healthy teammate ready for Lillipup.',
+    check:
+      'We compare the final Pokémon on each major opponent’s team with the rest of the party and with your current level limit.',
     tests: [
-      'Give signature aces a +1 level edge above the cap, a 15–30 BST spotlight and last-slot placement aligned with BW2’s final-Pokémon music.',
-      'Verify every Unova Gym ace is at least tied for highest level on the team while earlier teammates stay within support caps.',
+      'The usual target for the ace is one level above your limit and 15–30 more base stat points than its teammates. Its position also determines when the final Pokémon music plays.',
+      'At each Unova Gym, the ace must at least tie for the highest level on the team. We check the earlier teammates separately so that they can support the ace without overshadowing it.',
     ],
   },
   {
     domain: 'Milestones, routes & fairness',
-    title: 'Keep regular routes brisk and in-character',
+    title: 'How long does a route take to cross?',
     summary:
-      'Average 2.2 to 2.8 Pokémon per regular route trainer, cap held items at 15% of slots, ban 6-mon route grinds and express trainer-class micro-themes.',
+      'We check the number of opponents between places where you can heal, the size of their teams and how many carry items that might prolong a fight.',
     example:
-      'Route 6 has eight mapped trainers with 16 Pokémon total and zero held items, keeping exploration snappy between real boss exams.',
+      'The eight trainers on Route 6 have 16 Pokémon between them. None holds an item, so you can estimate how many attacks it will take to win without allowing for a surprise healing Berry.',
     check:
-      'We verify Unova (740 trainers) and Johto (251 trainers) independently so neither region hides route bloat behind the global average.',
+      'We measure Unova’s 740 trainers and Johto’s 251 separately. Otherwise a stretch of lengthy battles in one region could disappear in the average for both.',
     tests: [
-      'Keep active regular trainers between 2.2 and 2.8 average Pokémon, <= 15% held items and zero 6-Pokémon teams independently in Unova and Johto.',
-      'Require valid region tags on every active route trainer and audit stretches between heals for fatiguing status or recovery clusters.',
+      'In each region we aim for 2.2 to 2.8 Pokémon per regular team. At most 15% of those Pokémon may hold items. No ordinary route trainer brings six.',
+      'We check the distance between chances to heal. Several opponents in a row that inflict status conditions or repeatedly restore health can make a short route take much longer.',
     ],
   },
   {
     domain: 'Milestones, routes & fairness',
-    title: 'Hold route checkpoints, tactics and consecutive fights to budget',
+    title: 'How do consecutive battles affect your team?',
     summary:
-      'Give route checkpoints clear lessons and fair prizes, verify Challenge route tactics by slot and budget back-to-back fights so detours never ambush depleted teams.',
+      'We examine tougher route trainers in the order you can meet them. Several battles that look reasonable in isolation can exhaust the same teammate before you reach a Pokémon Center.',
     example:
-      'On Route 47, Altaria sets Tailwind for Steelix; because Vol. II Altaria is Fairy/Dragon, Steelix uses High Horsepower instead of Earthquake so the plan stays intact.',
+      'On Route 47, Altaria uses Tailwind to help Steelix move first. Steelix uses High Horsepower so it can target your Pokémon without also hitting its partner with Earthquake.',
     check:
-      'We audit all 60 marked Challenge route teams, cap minibosses at 2 per split and 2 tough teams per area, and carry HP across consecutive scripted battles (Laws 18a to 18c).',
+      'We review the 60 alternate Challenge teams in the order you meet them. We allow at most two minibosses per stage and two tough teams in one area.',
     tests: [
-      'Verify every checkpoint’s tactic, party order, <= 3 opening Pokémon, equal starter-branch prizes and reviewed Challenge tactics across 50–90 visible specialists with zero repeated central tactics per window.',
-      'Separate optional detours from mandatory milestones, count Johto by destination and flag consecutive paired fights that wipe over two thirds of samples after healing.',
+      'We compare the opening Pokémon, the order of the team and its main tactic. We check that different starter choices lead to equal prizes and avoid repeating a strategy in the same stretch.',
+      'We separate optional fights from required ones and account for damage carried into the second battle. We investigate pairs of battles where more than two thirds of the simulated teams lose even with healing.',
     ],
   },
   {
     domain: 'Milestones, routes & fairness',
-    title: 'Show the prize and teach multi-battle formats cleanly',
+    title: 'How do you learn to fight with a partner?',
     summary:
-      'Document every tough trainer’s tactic, responses and victory prize in the guide before the fight, and introduce Doubles, Triples and Rotation with teams built for extra positions.',
+      'In Double, Triple and Rotation Battles, positioning changes which moves are safe. The Guide explains the opponent’s plan and lists the reward separately from the items you see in battle.',
     example:
-      'The Route 4 twins teach coordinated targeting in Doubles and award a Pecha Berry you can save for Roxie, separately from Cleffa’s held Oran Berry.',
+      'The Route 4 twins can target one Pokémon together. Their Cleffa holds an Oran Berry, but the prize you take away is a Pecha Berry that cures poison.',
     check:
-      'We match every marked trainer to its overworld map, read header prizes separately from held items and verify compiled battle formats against team size (Laws 19a and 19b).',
+      'We compare the trainer you see on the map with the battle that starts when you approach. We check the prize in the game separately from the opponent’s held items.',
     tests: [
-      'Match every tough trainer to an overworld map and chapter, preserve inherited prizes and read trainer-header victory rewards separately from held items.',
-      'Read battle formats from compiled trainer headers, count ready partners and preserve original map triggers.',
+      'Each tough trainer should appear in the correct chapter of the Guide with the reward you actually receive.',
+      'We check the format of each battle, the number of partners ready to fight and the place on the map where the battle starts.',
     ],
   },
 
   // Domain V: Encounter odds, simulation & AI proof (Laws 20-23)
   {
     domain: 'Odds, simulation & AI proof',
-    title: 'Guarantee independent early encounters and backup sources',
+    title: 'How many chances do you have to find a counter?',
     summary:
-      'Count one ordinary grass encounter per named location in every season, guarantee enough distinct early areas and verify at least two independent sources against every miniboss lead.',
+      'Under first-encounter rules, you get one chance to catch a Pokémon in each named area. We count distinct locations so that a second patch of grass on the same route cannot inflate the odds.',
     example:
-      'Both Virbank Complex yards share one named location under Nuzlocke rules, and adding Budew in Pledge Grove gave players a second independent area before Lt. Surge.',
+      'Virbank Complex has two yards. Catching a Pokémon in one uses your opportunity in both. Floccesy Ranch is a separate location, so an encounter there still counts.',
     check:
-      'We require at least 4 named grass areas before Cheren, 5 before Roxie and 8 before Burgh in every season, plus >= 2 independent named sources per miniboss lead (Laws 20a and 20b).',
+      'In every season, you need at least four named areas with grass before Cheren, five before Roxie and eight before Burgh.',
     tests: [
-      'Count each named area once (merging multi-floor caves), verify seasonal grass access at or below cap and exclude unverified gifts, Eggs or fishing from baseline counts.',
-      'Group verified direct-damage answers by named area per season and report how many backup sources remain after losing any single location.',
+      'We count only areas you can reach within the level limit. A gift, Egg or fishing encounter cannot stand in for an area with grass.',
+      'Before each miniboss we look for at least two areas with a Pokémon that can damage the opponent’s first choice. We remove one area to see what remains.',
     ],
   },
   {
     domain: 'Odds, simulation & AI proof',
-    title: 'Verify campaign-wide counter reliability across seasons',
+    title: 'What if you miss the most useful encounter?',
     summary:
-      'Carry first-encounter rolls forward across Gyms, enforce exact full and post-loss probability floors in every season and verify unfamiliar battle mechanics in Battle Lab.',
+      'We calculate your chances in each season, then remove the most useful area and calculate them again. This shows how much a single missed encounter changes your options.',
     example:
-      'Even if you lose Virbank Complex before Roxie, Floccesy Ranch Psyduck and Route 20 Lechonk still hold a 26.9% ordinary-grass floor alongside guaranteed gifts and trades.',
+      'Without Virbank Complex, you can still meet Psyduck at Floccesy Ranch or Lechonk on Route 20. Together those first encounters give you a 26.9% chance of meeting at least one of them.',
     check:
-      'Every Unova Gym enforces both a full-access probability floor and an after-worst-loss floor per season in progression_policy.json.',
+      'For each Unova Gym, we set separate minimum odds for players who can visit every area and players who have already lost their best opportunity.',
     tests: [
-      'Compute exact seasonal first-encounter probabilities using slot weights and equally likely regular ability slots, failing the build if any Gym drops below its full or post-loss floor.',
-      'Keep first-encounter odds separate from battle simulations and verify unfamiliar ability or move interactions in Battle Lab before relying on them.',
+      'We use each species’ encounter rate and treat its regular abilities as equally likely. We repeat the calculation in all four seasons and flag any result below the required minimum.',
+      'These percentages describe the Pokémon you might meet. We test how their moves and abilities work in battle separately.',
     ],
   },
   {
     domain: 'Odds, simulation & AI proof',
-    title: 'Stress-test the opening stretch before changing teams',
+    title: 'Does your starter change the difficulty of the first Gym?',
     summary:
-      'Compare matched first-catch draws across all three starters and difficulties before shipping opening balance tweaks, flagging abnormal wipes or starter gaps.',
+      'We replay the opening with the same encounter choices for each starter. Matching the runs helps us distinguish a change in difficulty from a lucky series of catches.',
     example:
-      'Moving Wooloo’s Double Kick to Lv 13 and Purrloin’s Snarl to Lv 11 cut modeled Challenge wipes from 1,759 to 1,680 across 3,000 matched runs while lifting Normal deathless clears to 2,464.',
+      'Changing the levels at which Wooloo learns Double Kick and Purrloin learns Snarl changes which attacks you can bring to Cheren. We compare the number of teams that lose before and after the change.',
     check:
-      'We replay 30,000 opening runs plus 96 matched draws per Challenge route variant, tracking worst-quartile losses and treating outputs as stress tests rather than player win rates.',
+      'We simulate 30,000 runs through the opening battles. For each alternate Challenge route team we also repeat 96 comparisons using the same first encounters.',
     tests: [
-      'Use each starter’s actual Shauna branch, enforce a 10-point starter gap ceiling and flag wipes above two thirds, swings over 12.5 percentage points or abnormal knockout drops.',
-      'Model multi-hit counts, entry-turn rules (First Impression), abilities (Skill Link, Sturdy, Friend Guard) and held-item or berry consumption accurately.',
+      'We use the version of Shauna’s team that matches your starter. We investigate differences over ten percentage points between starters, losses in more than two thirds of runs or changes over 12.5 percentage points between versions.',
+      'The simulation tracks how often a move hits, which attacks work only on the first turn and whether a Berry has already been eaten. Abilities such as Skill Link, Sturdy and Friend Guard can change those results.',
     ],
   },
   {
     domain: 'Odds, simulation & AI proof',
-    title: 'Design every set around what the battle AI actually plays',
+    title: 'Can the opponent use the strategy we gave it?',
     summary:
-      'Build Singles pivots, setup and items and Doubles ally combos around real Boundless AI scoring, rejecting unusable partner moves and unsafe spread attacks.',
+      'We test how opponents choose attacks and replacements. In Double Battles we also check whether an attack could knock out the user’s partner.',
     example:
-      'Helping Hand wastes a turn in Singles, and Earthquake on Steelix would hit Fairy/Dragon Altaria in Doubles, so every set is checked against battle format and AI flags.',
+      'Helping Hand strengthens a partner’s attack. A Pokémon fighting alone has no partner to help, so we flag that move on an opposing Singles team.',
     check:
-      'We validate both tactical AI scoring cases and compiled Doubles AI flags, partner-move legality and ally spread-move safety (Laws 23a and 23b).',
+      'We change one detail of a battle at a time and check whether the trainer reconsiders its move. We repeat these tests in Singles and Doubles.',
     tests: [
-      'Test AI move scoring under single-variable changes (immunities, weather, reserve health, Fake Out re-entry, hazard layers) across Singles and Doubles.',
-      'Reject partner-only moves in Singles, verify Doubles AI flags on Doubles teams and confirm partner effects like Friend Guard in Battle Lab.',
+      'We test changes to weather, immunities and the health of teammates waiting to switch in. We also check that Fake Out becomes available again when its user returns to battle.',
+      'We check that opponents in Doubles use the rules for two partners. We test abilities such as Friend Guard, which reduces the damage a partner takes, in the battle simulator.',
     ],
   },
 ];
 
 export const projectGoals = [
-  {
-    icon: 'icon-[lucide--dna]',
-    title: 'Min-maxed Gen 5 full sandbox',
-    body: 'Curate every Pokémon, move and habitat across Gens 1–9 for real tactical depth, even when diverging from canon with retypes, new abilities and sharper stat shapes.',
-  },
-  {
-    icon: 'icon-[lucide--swords]',
-    title: 'Milestones worth solving',
-    body: 'Center the entire game around 62 distinct boss exams. Preceding routes teach the mechanic in miniature, and every fight stays challenging without RNG robbery or route slogs.',
-  },
-  {
-    icon: 'icon-[lucide--shield-check]',
-    title: 'Codified game design at scale',
-    body: 'Replace guesswork with 23 executable laws, 14 AI laws and 30,000-run simulations so every Pokémon is catchable, every item is reachable and every boss has verified answers.',
-  },
-  {
-    icon: 'icon-[lucide--book-open]',
-    title: 'An integrated, ROM-compiled guide',
-    body: 'Compile stats, effective Speed, cap-legal boss counters and encounter odds straight from the patched ROM, backed by build-time honesty gates so the guide can never drift.',
-  },
-  {
-    icon: 'icon-[lucide--layers]',
-    title: 'One 16-badge arc, three real modes',
-    body: 'Easy (Classic Rules), Normal and Challenge scale teams, EVs and AI knowledge across Unova and dynamically scaled Act II Johto, switchable anytime and Nuzlocke-ready.',
-  },
+  { art: 15, tint: '#e5a342', title: 'team', body: 'teamBody', section: 'pokemon' },
+  { art: 'deerling', tint: '#65bd86', title: 'world', body: 'worldBody', section: 'habitats' },
+  { art: 'excadrill', tint: '#7a9ef0', title: 'boss', body: 'bossBody', section: 'laws' },
+  { art: 'lucario', tint: '#a18bff', title: 'fair', body: 'fairBody', section: 'campaign' },
+  { art: 'cinccino', tint: '#f2bc40', title: 'time', body: 'timeBody', section: 'habitats' },
+  { art: 'mew', tint: '#ef87ae', title: 'access', body: 'accessBody', section: 'testing' },
 ] as const;
 
 export const nonGoals = [
   [
-    'Not vanilla muscle memory',
-    'Types, abilities and learnsets change whenever it makes a Pokémon more fun and cohesive.',
+    'Choosing a different role',
+    'When a familiar Pokémon gains a new type, check its resistances first. A teammate you used to send out only to attack may now be able to protect the rest of your party.',
   ],
   [
-    'Not Kaizo route exhaustion',
-    'Regular route trainers average 2.55 Pokémon with under 15% held items, with no 6-mon route grinds.',
+    'Time spent on the road',
+    'Regular route trainers average 2.55 Pokémon per team. Fewer than 15% of their Pokémon hold items, and none of those trainers carries a full team of six.',
   ],
   [
-    'Not 600-BST power creep',
-    'Underdogs rise into a 500–559 sweet spot while the 600+ ceiling stays flat and split caps stay tight.',
+    'How we compare raw strength',
+    'Adding a Pokémon’s six base stats gives a rough measure of its strength. More species now fall between 520 and 559 points, while the number with at least 600 stays at 36.',
   ],
 ] as const;
 
 export const pipelineStages = [
   {
     step: '01',
-    title: 'Empirical study',
+    title: 'Compare teams',
     detail: '21 hacks · 15,576 trainers',
   },
   {
     step: '02',
-    title: 'Codified laws',
+    title: 'Set the rules',
     detail: '23 Vol. II + 14 AI laws',
   },
   {
     step: '03',
-    title: 'Compiled ROM',
-    detail: '29 NARCs · 1,080 forms',
+    title: 'Build the game',
+    detail: '1,080 forms',
   },
   {
     step: '04',
-    title: 'Sim & AI audits',
-    detail: '30k runs · 50+ rounds',
+    title: 'Test battles',
+    detail: '30,000 simulations',
   },
   {
     step: '05',
-    title: '1:1 Strategy Guide',
-    detail: 'Cap & honesty gates',
+    title: 'Check the Guide',
+    detail: 'Verify each plan',
   },
 ] as const;
 
 export const aiMatrix = [
   {
     capability: 'Move knowledge',
-    easy: 'Revealed player moves only',
-    normal: 'Revealed + visible STAB threats',
-    challenge: 'Full active player moveset',
+    easy: 'Only moves you have already used',
+    normal: 'Moves you have used and attacks that match your Pokémon’s type',
+    challenge: 'All moves your active Pokémon knows',
   },
   {
-    capability: 'Survival items (61 Sash · 69 Sturdy)',
-    easy: 'Aware of intact survival & hazards',
-    normal: 'Aware of intact survival & hazards',
-    challenge: 'Full survival + priority & residual checks',
+    capability: 'Surviving a hit at full HP',
+    easy: 'Checks whether entry damage will break Focus Sash or Sturdy',
+    normal: 'Checks whether entry damage will break Focus Sash or Sturdy',
+    challenge: 'Also checks attacks that go first and damage at the end of the turn',
   },
   {
-    capability: 'Safe setup & pivoting',
-    easy: 'Respects Unaware, immunities & live reserves',
-    normal: 'Weighs KO risk before boosting or pivoting',
-    challenge: 'Optimizes setup windows, pivots & Trick Room',
+    capability: 'When to raise stats or switch',
+    easy: 'Checks whether a boost will work and who can switch in',
+    normal: 'Estimates whether it can survive a hit before raising stats or switching',
+    challenge: 'Also considers how Trick Room reverses the usual order of attacks',
   },
   {
     capability: 'Doubles coordination',
-    easy: 'Avoids friendly-fire spread KOs',
-    normal: 'Avoids friendly fire & respects partner abilities',
-    challenge: 'Coordinates partner synergy & spread safety',
+    easy: 'Avoids attacks that would knock out its partner',
+    normal: 'Checks whether the partner’s ability protects it from the attack',
+    challenge: 'Considers how each partner can help the other and who a move will hit',
   },
   {
-    capability: 'Input reading (cheating)',
+    capability: 'Can it see the move you just selected?',
     easy: 'Never',
     normal: 'Never',
     challenge: 'Never',
@@ -462,16 +443,16 @@ export const aiMatrix = [
 
 export const guideHonestyChecks = [
   [
-    'Zero over-cap evolutions',
-    'A build-time check (validate_strategy_card_caps) rejects any boss strategy card that recommends an evolution unavailable at that Gym’s level cap.',
+    'Can you evolve in time?',
+    'If a Pokémon evolves at level 30 and your limit is 28, the Guide cannot recommend the evolved form for that Gym unless there is another way to obtain it.',
   ],
   [
-    'Compiled straight from the ROM',
-    'Every Pokédex stat, learnset, effective Speed, item price, trainer team and encounter slot is extracted directly from the compiled Vol. II NARCs.',
+    'Where the numbers come from',
+    'We read the finished game’s Pokémon stats, moves, shop prices, teams and encounter tables. If a move changes in Vol. II, the Guide should show the version you will use in battle.',
   ],
   [
-    'Damage calculator synced to OV 167',
-    'The interactive battle workbench mirrors Vol. II’s exact custom ability rules and move edits so your in-browser calc matches what happens on hardware.',
+    'Which damage rules apply?',
+    'The calculator uses Vol. II’s changes to moves and abilities. For example, it treats Cut as a Grass attack when it checks whether your target is weak to the move.',
   ],
 ] as const;
 
@@ -481,13 +462,13 @@ export const cheren = [
     mode: 'Normal',
     id: 156,
     takeaway:
-      'Patrat can open with Work Up, and Stufful can pick off a weakened teammate with Mach Punch. Finish Stufful with someone who can pressure Lillipup right away. Give it a free turn and it can boost with Work Up, then heal with its Oran Berry.',
+      'Patrat can raise its Attack with Work Up. Stufful’s Mach Punch usually goes first, so keep a weakened Pokémon out of its way. When Lillipup comes in, try to have a teammate ready to attack immediately. Otherwise Lillipup can use the turn you spend switching to raise its Attack.',
   },
   {
     mode: 'Challenge',
     id: 764,
     takeaway:
-      'Patrat still has Work Up, but now Aipom’s Fake Out can chip away at your team before Stufful arrives. Finish Stufful with someone who can survive Lillipup’s Retaliate. It hits twice as hard on the turn after a teammate faints.',
+      'On Challenge, Aipom can use Fake Out on its first turn to make your Pokémon flinch. The bigger risk comes after you knock out Stufful. Lillipup’s Retaliate has twice its usual power on the turn after a teammate faints, so choose carefully who finishes that fight.',
   },
 ] as const;
 
@@ -597,41 +578,46 @@ export function firstEncounterChance(odds: number[]) {
 
 export const guideCopy = {
   primer:
-    'A milestone is a fight we build toward. The stretch before it is where you learn the trick and find tools to deal with it. An answer can be as small as buying one safe turn for a teammate.',
-  vocabulary: 'A lead can slow a foe with a utility move. An ace can use a setup move to power up its next attack.',
-  research: 'How we counted the teams',
-  roster: 'Same Gym, different decisions',
+    'We call a battle a milestone when the preceding part of the adventure prepares you for it. Preparation might mean finding a Pokémon that can take the first hit, buying a Berry that cures poison or seeing a trainer use a move that the next Leader also knows.',
+  vocabulary:
+    'A trainer’s lead is the Pokémon they send out first. Their ace is the Pokémon the team is built around. For example, a lead can slow down your team so the ace can attack before you do.',
+  research: 'Which battles are included in the comparison?',
+  roster: 'How Cheren’s team changes on Challenge',
   preview:
-    'The Gym trainers give you a preview. Litleo can use Work Up, then attack with Ember or Tackle. Buneary can open with Fake Out. Compare the two versions of Cheren below to see which lessons carry over.',
-  odds: 'Six suggestions, three places to look',
+    'Two trainers in the Gym give you a chance to see moves Cheren uses. Litleo can strengthen Ember and Tackle with Work Up. Buneary can interrupt your first move with Fake Out. Compare the teams below to see which of those moves to expect on each difficulty.',
+  odds: 'Where you can find help against Roxie',
   story:
-    'Roxie uses Toxic Spikes to set up Venoshock. Four of our six suggested Pokémon share one encounter at Virbank Complex. You may already have caught Psyduck at Floccesy Ranch or Lechonk on Route 20.',
-  prompt: 'Select the areas where you still have a first encounter. Turn off Virbank Complex to try the toughest loss.',
-  chance: 'Chance of meeting at least one recommended Pokémon',
-  all: 'These odds count the species you encounter before checking its ability. For example, Koffing needs Neutralizing Gas to clear Toxic Spikes.',
-  two: 'Multiply the chances of missing at each remaining location, then subtract that result from 100%. Each location gives you one independent roll.',
-  one: 'With one area left, only that area’s odds count. Several eligible species in the same grass still share one encounter.',
-  none: 'All three encounters are spent. Check your party and boxes for a catch that can help against Roxie.',
+    'Roxie’s Toxic Spikes poison susceptible Pokémon when they enter battle. Her Venoshock then deals twice its usual damage to a poisoned target. Four of the six Pokémon we recommend share one chance to catch something at Virbank Complex. Psyduck at Floccesy Ranch and Lechonk on Route 20 give you two more chances.',
+  prompt:
+    'Leave an area selected if you can still catch your first Pokémon there. Deselect Virbank Complex to see how much your chances depend on that one location.',
+  chance: 'Chance that at least one first encounter is a recommended species',
+  all: 'This result counts species only. Koffing counts even if it has Levitate, although it needs to touch the ground to remove Toxic Spikes. The ability comparison below shows how that changes the odds.',
+  two: 'To find the chance of missing both opportunities, multiply the chance of a miss in one area by the chance of a miss in the other. The remaining percentage is your chance of meeting at least one recommended species.',
+  one: 'Only the selected area still gives you a chance to catch something. The calculator adds the encounter rates of the recommended species that appear there.',
+  none: 'You have used your first encounter in all three areas. Check the Pokémon you already caught for a move or ability that can help against Roxie.',
   limit:
-    'This estimate assumes independent first rolls in ordinary grass. It leaves out failed catches, duplicate rerolls, gifts and earlier losses. It cannot predict your chance of beating Roxie.',
-  cases: 'How the same test changes from Gym to Gym',
-  coverage: 'How many answers did we find?',
-  distribution: 'Each bar counts milestones with that many suggested builds. Some Pokémon appear in several fights.',
+    'We assume one independent encounter in ordinary grass per named area. A failed catch, a gift, a duplicate you are allowed to skip or a Pokémon you lost earlier can change the team you actually bring to the Gym.',
+  cases: 'How a different opponent changes your preparation',
+  coverage: 'How many ways can you prepare for each major battle?',
+  distribution:
+    'Each bar groups battles by the number of different plans in the Guide. The same Pokémon can help with more than one battle.',
   unit: 'answers',
   meaning:
-    'We wrote down 216 builds for 62 milestones. A build includes a Pokémon, a place to get it and moves it can use in time. Three entries on paper still need to work together without competing for the same limited item.',
-  mode: 'What can a trainer predict?',
+    'The Guide lists 216 ways to prepare for 62 major battles. Each recommendation names a Pokémon, where to obtain it and moves it can learn in time. When you combine recommendations, check that two teammates do not both need your only copy of an item.',
+  mode: 'What does the opposing trainer know?',
   distinction:
-    'The models we consulted during development have no role in your battle. The game uses its own rules to rank attacks and switches. Here is what those rules can consider when estimating a threat.',
+    'The game ranks moves and possible replacements using the battle state. The difficulty setting determines which of your Pokémon’s attacks it considers when estimating the danger of a switch.',
   prediction:
-    'All three modes ignore moves with no uses left. The opponent cannot read the button you just pressed. Showing Ice Beam can change which teammate it considers safe to switch in next turn.',
-  speed: 'Why a Speed boost can save a whole turn',
-  slow: 'Turn one · 100 against 120',
-  first: 'The faster opponent hits first. Aqua Step lands and raises its user’s Speed by half.',
-  fast: 'Turn two · 150 against 120',
-  second: 'Now the Aqua Step user moves first. If it can finish the fight, it takes only one hit across both turns.',
+    'Suppose your Normal-type Pokémon knows Ice Beam. On Normal, the opponent can start allowing for that attack after seeing it once. On Challenge, it can consider the move immediately. Neither mode lets it read your choice for the current turn, and a move with no uses left no longer counts.',
+  speed: 'How Aqua Step can prevent a second hit',
+  slow: 'First turn',
+  first:
+    'Your Pokémon has 100 Speed and its opponent has 120, so the opponent attacks first. Your Pokémon then uses Aqua Step, raising its Speed by half to 150.',
+  fast: 'Second turn',
+  second:
+    'Your Pokémon now moves first. If its next attack knocks out the opponent, it has taken just one hit over those two turns.',
   priority:
-    'Try the same forecast against Ice Shard. Its priority lets it move ahead of a regular attack even at 120 Speed. The faster Pokémon may still take a second hit.',
+    'An opponent with Ice Shard can still move first because that move has priority over ordinary attacks. When choosing whether to stay in, check the opponent’s moves as well as its Speed.',
   review: 'Inside a review pass',
   example: 'In battle',
   check: 'What we checked',

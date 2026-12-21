@@ -227,7 +227,7 @@ Comparing Base `bb2_v10_definitive` wild encounter BSTs per Unova split (`resear
 
 ## 8. Designing FOR Our Enemy AI Policy & Ability Research
 
-Layer 1 uses **Boundless-owned AI policy hooks** on native Boundless/BW2 scripts
+Vol. I uses **Boundless-owned AI policy hooks** on native Boundless/BW2 scripts
 (`nds/payload/battle_ai.c`, `shared/battle_ai_policy.c`), not imported third-party AI bytecode. Vol. II teams are
 designed around what that policy actually does: difficulty-gated move
 knowledge, hazard-aware reserves, absorber/immunity penalties, and modern
@@ -279,7 +279,7 @@ Empirical audit across `2,323` milestone bosses (`≥3` mons) in `research/romha
 ### The Five Rules of an Unforgettable Signature Pokémon
 1. **Preserve Iconic Canonical Aces — Elevate, Don't Replace:**
    - `Cascade White 2` preserves 100% of Unova's canonical aces (`Herdier`, `Whirlipede`, `Leavanny`, `Zebstrika`, `Excadrill`, `Swanna`, `Haxorus`, `Jellicent`, `Hydreigon`, `Iris's Haxorus`). Base BB2 displaced `Leavanny`, `Zebstrika`, and `Swanna` with Megas, flattening `BSTDelta` to `-1.7`.
-   - **Rule:** If the canonical Ace has a Mega (`Clay -> Mega Excadrill`, `Roxie rematch -> Mega Scolipede`, `Shauntal -> Mega Chandelure`, `Jasmine -> Mega Steelix`), Mega-evolve the canonical Ace. If it does **not**, **elevate the canonical Ace** via our Layer 2 species buffs + signature item and place any supporting Mega (like Burgh's `Mega Scizor`, Elesa's `Mega Eelektross`, or Skyla's `Mega Altaria`) in a supporting slot so both the canonical Ace and the Mega-Stone reward showcase shine.
+   - **Rule:** If the canonical Ace has a Mega (`Clay -> Mega Excadrill`, `Roxie rematch -> Mega Scolipede`, `Shauntal -> Mega Chandelure`, `Jasmine -> Mega Steelix`), Mega-evolve the canonical Ace. If it does **not**, **elevate the canonical Ace** via our Vol. II species buffs + signature item and place any supporting Mega (like Burgh's `Mega Scizor`, Elesa's `Mega Eelektross`, or Skyla's `Mega Altaria`) in a supporting slot so both the canonical Ace and the Mega-Stone reward showcase shine.
 2. **Level & Power Spotlight (`+1` Level, `+15–30` BST Over Teammates):**
    - Gives the Ace a tangible threshold advantage matching `Legacy` (`+28.1` BST) and `Drayano` (`+1.16` Lv) so the final phase of the fight feels like a real crescendo.
 3. **One Anti-Counter Twist (No Free 1-Turn Delete):**

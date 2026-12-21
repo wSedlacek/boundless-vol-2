@@ -60,14 +60,13 @@
 </script>
 
 <section id="methodology-compare" class="grid gap-4 scroll-mt-[calc(var(--topbar-h)+16px)]">
-  <h2>Where Vol. II sits vs. other ROM hacks</h2>
+  <h2>How Vol. II compares with other Pokémon games</h2>
   <p class="max-w-3xl">
-    Before tuning a single team, we ingested 21 ROM hacks across eight generations into one database (covering 15,576
-    trainer records, 3,213 milestone battles, 19,439 encounter tables and 301,472 movepool entries) alongside creator
-    intent from the Legacy series, Pokémon Unbound and Heartfelt Gold. Here, Boundless Black 2 means the base edition
-    without Vol. II. On Challenge, average route parties drop from {data.vol1.routes[1]} Pokémon in Boundless Black 2 to
-    {data.routes[1]!.values[1]} in Vol. II, while milestone held-item coverage climbs from {data.vol1.modes.Challenge
-      .bosses[1]}% to {data.bosses[1]!.values[1]}%.
+    We compared 21 ROM hacks across eight generations to see which games put their longest fights on routes and which
+    saved them for major opponents. On Challenge, the average route team falls from {data.vol1.routes[1]} Pokémon in Base
+    to {data.routes[1]!.values[1]} in Vol. II. At major battles, the share of opposing Pokémon holding an item rises from
+    {data.vol1.modes.Challenge.bosses[1]}% to {data.bosses[1]!.values[1]}%. A Berry that lets a Leader survive your
+    strongest attack can change your next move even when the team is small.
   </p>
   <div
     class="grid grid-cols-2 gap-px overflow-hidden rounded-[8px] border border-solid border-border bg-border tabular-nums sm:grid-cols-4"
@@ -195,7 +194,7 @@
     </p>
     <footer class="mx-4 grid gap-3 border-t border-border pt-3 pb-4 sm:grid-cols-2">
       <p>
-        <b>Matched samples.</b> We read Boundless Black 2 parties from the Layer 1 ROM using the same {data.vol1
+        <b>Matched samples.</b> We read Boundless Black 2 parties from the Vol. I ROM using the same {data.vol1
           .routes[0]} route records and 62 milestone fights as Vol. II. Both Boundless Black 2 modes share route parties.
         The Unova Gyms and League use separate Challenge records.
       </p>

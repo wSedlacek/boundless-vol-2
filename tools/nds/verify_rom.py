@@ -215,20 +215,21 @@ def main():
                 if ost4[j] != bb4[j]:
                     expected_al4[j] = ost4[j]
             expected_al4.extend(ost4[len(bb4):])
-            rel = OW_AL4_HOOK_ADDR - addr
-            touched_w = set()
-            for j in range(len(bb4)):
-                if rel <= j < rel + 4:
-                    continue
-                if def4[j] != bb4[j]:
-                    expected_al4[j] = def4[j]
-                    touched_w.add(j & ~3)
-            for woff in sorted(touched_w):
-                if woff + 4 <= len(bb4):
-                    v = struct.unpack_from('<I', expected_al4, woff)[0]
-                    a = v & ~1
-                    if DEF_CUSTOM_RAM_LO <= a < DEF_CUSTOM_RAM_HI:
-                        struct.pack_into('<I', expected_al4, woff, remap_def_move_addr(a, def_moves_base=def_moves_base) | (v & 1))
+            if with_vol2:
+                rel = OW_AL4_HOOK_ADDR - addr
+                touched_w = set()
+                for j in range(len(bb4)):
+                    if rel <= j < rel + 4:
+                        continue
+                    if def4[j] != bb4[j]:
+                        expected_al4[j] = def4[j]
+                        touched_w.add(j & ~3)
+                for woff in sorted(touched_w):
+                    if woff + 4 <= len(bb4):
+                        v = struct.unpack_from('<I', expected_al4, woff)[0]
+                        a = v & ~1
+                        if DEF_CUSTOM_RAM_LO <= a < DEF_CUSTOM_RAM_HI:
+                            struct.pack_into('<I', expected_al4, woff, remap_def_move_addr(a, def_moves_base=def_moves_base) | (v & 1))
             for h_addr, h_sym, _ in hooks['al4_entry']:
                 h_rel = h_addr - addr
                 expected_al4[h_rel : h_rel + 16] = encode_thumb_safe_jump(h_addr, syms[h_sym])
@@ -246,25 +247,26 @@ def main():
             assert data == expected_al4, 'Autoload segment 4 mismatch!'
         elif i == 5:
             expected_al5 = bytearray(c_data)
-            bb5, def5 = segs_bb_list[5][1], segs_def_list[5][1]
-            touched5 = set()
-            for j in range(len(bb5)):
-                if def5[j] != bb5[j]:
-                    expected_al5[j] = def5[j]
-                    touched5.add(j)
-            for woff in sorted({j & ~3 for j in touched5}):
-                if woff + 4 <= len(bb5):
-                    v = struct.unpack_from('<I', expected_al5, woff)[0]
-                    a = v & ~1
-                    if DEF_CUSTOM_RAM_LO <= a < DEF_CUSTOM_RAM_HI:
-                        struct.pack_into('<I', expected_al5, woff, remap_def_move_addr(a, def_moves_base=def_moves_base) | (v & 1))
-            for hoff in sorted({j & ~1 for j in touched5}):
-                if hoff + 4 <= len(bb5):
-                    h1, h2 = struct.unpack_from('<HH', def5, hoff)
-                    if (h1 & 0xF800) == 0xF000 and (h2 & 0xF800) == 0xF800:
-                        old_t = decode_thumb_bl(addr + hoff, bytes(def5[hoff:hoff + 4]))
-                        if DEF_CUSTOM_RAM_LO <= old_t < DEF_CUSTOM_RAM_HI:
-                            expected_al5[hoff:hoff + 4] = encode_thumb_bl(addr + hoff, remap_def_move_addr(old_t, def_moves_base=def_moves_base))
+            if with_vol2:
+                bb5, def5 = segs_bb_list[5][1], segs_def_list[5][1]
+                touched5 = set()
+                for j in range(len(bb5)):
+                    if def5[j] != bb5[j]:
+                        expected_al5[j] = def5[j]
+                        touched5.add(j)
+                for woff in sorted({j & ~3 for j in touched5}):
+                    if woff + 4 <= len(bb5):
+                        v = struct.unpack_from('<I', expected_al5, woff)[0]
+                        a = v & ~1
+                        if DEF_CUSTOM_RAM_LO <= a < DEF_CUSTOM_RAM_HI:
+                            struct.pack_into('<I', expected_al5, woff, remap_def_move_addr(a, def_moves_base=def_moves_base) | (v & 1))
+                for hoff in sorted({j & ~1 for j in touched5}):
+                    if hoff + 4 <= len(bb5):
+                        h1, h2 = struct.unpack_from('<HH', def5, hoff)
+                        if (h1 & 0xF800) == 0xF000 and (h2 & 0xF800) == 0xF800:
+                            old_t = decode_thumb_bl(addr + hoff, bytes(def5[hoff:hoff + 4]))
+                            if DEF_CUSTOM_RAM_LO <= old_t < DEF_CUSTOM_RAM_HI:
+                                expected_al5[hoff:hoff + 4] = encode_thumb_bl(addr + hoff, remap_def_move_addr(old_t, def_moves_base=def_moves_base))
             assert data == expected_al5, 'Autoload segment 5 (ITCM) mismatch!'
         elif i == 6:
             expected_al6 = bytearray(c_data)
@@ -312,7 +314,10 @@ def main():
     assert bytes(al7_data[al7_ow6_off : al7_ow6_off + len(expected_ow_al6)]) == expected_ow_al6
     assert bytes(al7_data[al7_ow7_off : al7_ow7_off + len(expected_ow_al7)]) == expected_ow_al7
     assert al8_addr == DEF_MOVES_BASE and len(al8_data) == DEF_MOVES_TOTAL_SIZE and al8_bss == DEF_MOVES_BSS_SIZE
-    assert bytes(al8_data) == bytes(expected_def_moves)
+    if with_vol2:
+        assert bytes(al8_data) == bytes(expected_def_moves), 'Vol. II Autoload[8] Definitive Moves mismatch!'
+    else:
+        assert bytes(al8_data) == bytes(DEF_MOVES_TOTAL_SIZE), 'Vol. I Autoload[8] slot must be zero-filled!'
 
     expected_arena = (JUKEBOX_ADDR + JUKEBOX_MAX_SIZE + 0xFF) & ~0xFF
     expected_h1 = NDS_HEAP1_NEW_SIZE
@@ -428,7 +433,7 @@ def main():
                 for j in range(len(d_bb36)):
                     if d_ost36[j] != d_bb36[j]:
                         d_col[j] = d_ost36[j]
-            if oid == 167:
+            if oid == 167 and with_vol2:
                 _, _, _, _, _, _, fid_b, cf_b = struct.unpack_from('<8I', tbl_bb, off)
                 _, _, _, _, _, _, fid_d, cf_d = struct.unpack_from('<8I', tbl_def, off)
                 d_bb167 = blz_decompress(bytes(r_bb.files[fid_b])) if ((cf_b >> 24) & 1) else bytes(r_bb.files[fid_b])
@@ -533,10 +538,10 @@ def main():
     assert set(f_enh.keys()) == set(f_col.keys()) == set(f_bb.keys()) == set(f_def.keys())
     changed_vs_col = [fn for fn in sorted(f_enh) if r_enh.files[f_enh[fn]] != r_col.files[f_col[fn]]]
     expected_changed = [
-        'a/0/0/2', 'a/0/0/3', 'a/0/1/1', 'a/0/1/6', 'a/0/1/8', 'a/0/2/1', 'a/0/2/4', 'a/0/2/5',
-        'a/0/3/0', 'a/0/3/9', 'a/0/5/6', 'a/0/6/5', 'a/0/9/2', 'a/1/1/6', 'a/1/2/4', 'a/1/3/2',
+        'a/0/0/2', 'a/0/0/3', 'a/0/1/1',
+        'a/0/3/0', 'a/0/3/9', 'a/0/5/6', 'a/0/6/5', 'a/0/9/2', 'a/1/1/6', 'a/1/3/2',
         'a/1/5/1', 'a/1/5/7', 'a/1/6/8', 'a/2/4/7',
-        'a/2/8/2', 'a/2/8/3', 'a/2/9/6', 'swan_sound_data.sdat',
+        'a/2/9/6', 'swan_sound_data.sdat',
     ]
     if bg_mode == 'definitive':
         expected_changed = sorted(set(expected_changed) | {'a/0/1/4'})
@@ -544,7 +549,9 @@ def main():
         expected_changed = [fn for fn in expected_changed if fn not in ('a/0/1/1', 'a/1/5/1')]
     if with_vol2:
         expected_changed = sorted(set(expected_changed) | {
-            'a/0/1/2', 'a/0/1/9', 'a/0/8/9', 'a/0/9/0', 'a/0/9/1', 'a/1/2/7', 'a/1/6/3', 'a/1/7/6', 'a/2/7/3',
+            'a/0/1/2', 'a/0/1/6', 'a/0/1/8', 'a/0/1/9', 'a/0/2/1', 'a/0/2/4', 'a/0/2/5',
+            'a/0/8/9', 'a/0/9/0', 'a/0/9/1', 'a/1/2/4', 'a/1/2/7', 'a/1/6/3', 'a/1/7/6',
+            'a/2/7/3', 'a/2/8/2', 'a/2/8/3',
             'a/2/1/1', 'a/2/5/0', 'a/2/5/3', 'a/2/5/6', 'a/2/5/7', 'a/2/6/1',
         })
     assert changed_vs_col == expected_changed, f'Unexpected changed files vs Collection: {changed_vs_col}'
@@ -668,7 +675,7 @@ def main():
             if idx not in (1244, 856, FAST_POKECENTER_SCRIPT_IDX, GOLDENROD_RADIO_TOWER_SCRIPT_IDX):
                 assert bytes(n056_enh.files[idx]) == bytes(n056_col.files[idx]), f'Unintended a/0/5/6[{idx}] change!'
 
-    # Verify Definitive Edition moves/TM NARCs & confirm non-move entries (e.g. a/0/0/2[32, 178]) are untouched
+    # Verify a/0/0/2 text banks (Vol. I has zero Definitive move/TM edits; Vol. II merges Definitive moves + Vol. II text)
     n002_enh = ndspy.narc.NARC(r_enh.files[f_enh['a/0/0/2']])
     n002_col = ndspy.narc.NARC(r_col.files[f_col['a/0/0/2']])
     n002_def = ndspy.narc.NARC(r_def.files[f_def['a/0/0/2']])
@@ -677,7 +684,7 @@ def main():
     for idx in range(len(n002_enh.files)):
         if idx == 2:
             assert bytes(n002_enh.files[idx]) == patch_gen5_text_table(bytes(n002_col.files[idx]), {0x6C: "That's not your Pokémon!"})
-        elif idx == 16:
+        elif with_vol2 and idx == 16:
             assert bytes(n002_enh.files[16]) == expected_16, 'a/0/0/2[16] missing battle move-use strings mismatch!'
             _verify_gen5_forward_key(bytes(n002_enh.files[16]), [99, 560 * 3, 657 * 3, 918 * 3], 'a/0/0/2[16]')
         elif idx == 54:
@@ -706,9 +713,6 @@ def main():
             elif idx == 402:
                 _verify_gen5_forward_key(bytes(n002_enh.files[402]), [1, 473, 664], 'a/0/0/2[402]')
             continue
-        elif idx == 402:
-            expected_402 = patch_gen5_text_table(bytes(n002_def.files[402]), MOVE_DESC_TYPO_UPDATES)
-            assert bytes(n002_enh.files[402]) == expected_402, 'a/0/0/2[402] move description typo fix mismatch!'
         elif idx == 442:
             expected_442 = patch_gen5_text_table(bytes(n002_col.files[442]), POKEDEX_TRUNCATED_ENTRY_FIXES)
             assert bytes(n002_enh.files[442]) == expected_442, 'a/0/0/2[442] truncated Pokédex entry fix mismatch!'
@@ -716,12 +720,11 @@ def main():
             expected_pol = patch_gen5_text_table(bytes(n002_col.files[idx]), deluxe_polish['a/0/0/2'][idx])
             assert bytes(n002_enh.files[idx]) == expected_pol, f'a/0/0/2[{idx}] Deluxe prose polish mismatch!'
             _verify_gen5_forward_key(bytes(n002_enh.files[idx]), list(deluxe_polish['a/0/0/2'][idx].keys()), f'a/0/0/2[{idx}]')
-        elif idx in DEF_002_MOVE_INDICES:
+        elif with_vol2 and idx in DEF_002_MOVE_INDICES:
             assert bytes(n002_enh.files[idx]) == bytes(n002_def.files[idx])
         else:
             assert bytes(n002_enh.files[idx]) == bytes(n002_col.files[idx]), f'Unintended a/0/0/2[{idx}] change!'
 
-    vol2_override_narcs = {'a/0/1/6', 'a/0/1/8', 'a/0/2/1', 'a/0/2/4', 'a/0/2/5', 'a/0/6/5', 'a/0/9/1', 'a/0/9/2', 'a/1/2/4', 'a/2/8/2', 'a/2/8/3'} if with_vol2 else set()
     base_016_raw, _, base_016_restored = merge_tm_compat_union(
         ndspy.narc.NARC(r_bb.files[f_bb['a/0/1/6']]),
         ndspy.narc.NARC(r_def.files[f_def['a/0/1/6']]),
@@ -731,46 +734,24 @@ def main():
         ndspy.narc.NARC(r_def.files[f_def['a/0/1/8']])
     )
     assert base_018_fixed_sp == 10 and base_018_fixed_mv == 10, (
-        f'Expected 10 restored Layer 1 learnsets / 10 moves, got {base_018_fixed_sp} / {base_018_fixed_mv}'
+        f'Expected 10 restored Definitive learnsets / 10 moves, got {base_018_fixed_sp} / {base_018_fixed_mv}'
     )
-    if 'a/0/1/6' not in vol2_override_narcs:
-        assert bytes(r_enh.files[f_enh['a/0/1/6']]) == base_016_raw, 'Merged a/0/1/6 TM union mismatch!'
-    if 'a/0/1/8' not in vol2_override_narcs:
-        assert bytes(r_enh.files[f_enh['a/0/1/8']]) == base_018_raw, 'Merged a/0/1/8 restored learnsets mismatch!'
-    for fn in ('a/0/2/1', 'a/1/2/4'):
-        if fn in vol2_override_narcs:
-            continue
-        assert bytes(r_enh.files[f_enh[fn]]) == bytes(r_def.files[f_def[fn]]), f'Definitive {fn} mismatch!'
-    if 'a/0/9/1' not in vol2_override_narcs:
-        assert bytes(r_enh.files[f_enh['a/0/9/1']]) == bytes(r_bb.files[f_bb['a/0/9/1']]), 'Clean BB2 a/0/9/1 restore mismatch!'
-    if 'a/0/9/2' not in vol2_override_narcs:
+    n024_def = ndspy.narc.NARC(r_def.files[f_def['a/0/2/4']])
+    if not with_vol2:
+        # Vol. I must preserve Base BB2 v1.1.0 moves, TMs, learnsets, egg moves, TM compat & PokéMarts byte-for-byte!
+        for fn in ('a/0/1/6', 'a/0/1/8', 'a/0/2/1', 'a/0/2/4', 'a/0/2/5', 'a/0/9/1', 'a/1/2/4', 'a/2/8/2', 'a/2/8/3'):
+            assert bytes(r_enh.files[f_enh[fn]]) == bytes(r_bb.files[f_bb[fn]]), f'Vol. I {fn} deviated from Base BB2 v1.1.0!'
         n092_e = ndspy.narc.NARC(r_enh.files[f_enh['a/0/9/2']])
         n092_b = ndspy.narc.NARC(r_bb.files[f_bb['a/0/9/2']])
-        assert len(n092_e.files) == len(n092_b.files) + 1 == 1330, f'Expected 1330 files in Base a/0/9/2, got {len(n092_e.files)}'
+        assert len(n092_e.files) == len(n092_b.files) + 1 == 1330, f'Expected 1330 files in Vol. I a/0/9/2, got {len(n092_e.files)}'
         for _i92 in range(len(n092_b.files)):
             assert bytes(n092_e.files[_i92]) == bytes(n092_b.files[_i92]), f'Clean BB2 a/0/9/2[{_i92}] restore mismatch!'
-        assert bytes(n092_e.files[1329]) == struct.pack('<4sHHII', b'TR3D', 1, 0, 288, 0), 'Base a/0/9/2[1329] TR3D stub mismatch!'
-
-    n024_enh = ndspy.narc.NARC(r_enh.files[f_enh['a/0/2/4']])
-    n024_col = ndspy.narc.NARC(r_col.files[f_col['a/0/2/4']])
-    n024_def = ndspy.narc.NARC(r_def.files[f_def['a/0/2/4']])
-    if 'a/0/2/4' not in vol2_override_narcs:
-        for idx in range(len(n024_enh.files)):
-            expected_entry = n024_def.files[idx] if idx in DEF_024_TM_INDICES else n024_col.files[idx]
-            assert bytes(n024_enh.files[idx]) == bytes(expected_entry), f'a/0/2/4[{idx}] mismatch!'
-
-    for fn, target_indices in (('a/0/2/5', {1687}), ('a/0/6/5', {1016, 1018}), ('a/2/8/2', {26, 103}), ('a/2/8/3', {0})):
-        if fn in vol2_override_narcs:
-            continue
-        ne = ndspy.narc.NARC(r_enh.files[f_enh[fn]])
-        nc = ndspy.narc.NARC(r_col.files[f_col[fn]])
-        nd = ndspy.narc.NARC(r_def.files[f_def[fn]])
-        for idx in range(len(ne.files)):
-            if fn == 'a/0/6/5' and idx == 1017:
-                expected_entry = patch_mega_evolve_button(bytes(nc.files[idx]))
-            else:
-                expected_entry = nd.files[idx] if idx in target_indices else nc.files[idx]
-            assert bytes(ne.files[idx]) == bytes(expected_entry), f'{fn}[{idx}] mismatch!'
+        assert bytes(n092_e.files[1329]) == struct.pack('<4sHHII', b'TR3D', 1, 0, 288, 0), 'Vol. I a/0/9/2[1329] TR3D stub mismatch!'
+        ne065 = ndspy.narc.NARC(r_enh.files[f_enh['a/0/6/5']])
+        nc065 = ndspy.narc.NARC(r_col.files[f_col['a/0/6/5']])
+        for idx in range(len(ne065.files)):
+            expected_entry = patch_mega_evolve_button(bytes(nc065.files[idx])) if idx == 1017 else nc065.files[idx]
+            assert bytes(ne065.files[idx]) == bytes(expected_entry), f'Vol. I a/0/6/5[{idx}] mismatch!'
 
     if with_vol2:
         from tools.vol2.vol2_lib import (
@@ -1458,14 +1439,15 @@ def main():
     assert tml_raw[:4] == b'TML1'
     tml_entries, tml_stride = struct.unpack_from('<HH', tml_raw, 4)
     assert 151 < tml_entries and (151 >> 3) < tml_stride
-    # Verify Mew (species=151) learns all 101 standard TMs/HMs + 104 extended TMs (tid 101..204) + HM07 (tid 254) = 206!
-    mew_ext_tids = list(range(101, 205)) + [254]
+    # Verify Mew (species=151) learns all 101 standard TMs/HMs + extended TMs (Vol. I: TM96-194 + HM07 = 100; Vol. II: TM96-199 + HM07 = 105)!
+    mew_ext_tids = (list(range(101, 205)) if with_vol2 else list(range(101, 200))) + [254]
+    exp_mew_ext = 105 if with_vol2 else 100
     mew_ext = sum(1 for tid in mew_ext_tids if (tml_raw[8 + (tid - 101) * tml_stride + (151 >> 3)] >> (151 & 7)) & 1)
     mew_hm7 = (tml_raw[8 + (254 - 101) * tml_stride + (151 >> 3)] >> (151 & 7)) & 1
-    assert mew_std == 101 and mew_ext == 105 and mew_hm7 == 1, (
-        f'Unexpected Mew TM/HM compat: std={mew_std} ext={mew_ext} hm7={mew_hm7}'
+    assert mew_std == 101 and mew_ext == exp_mew_ext and mew_hm7 == 1, (
+        f'Unexpected Mew TM/HM compat: std={mew_std} ext={mew_ext} (expected {exp_mew_ext}) hm7={mew_hm7}'
     )
-    print(f'[PASS] Pokédex live data invariants verified (50-entry Egg-form table matches a/2/9/6[58], SCN1 Mega table valid, Mew {mew_std}+{mew_ext}=206 TMs/HMs <= MAX_TM_MOVES=224)!')
+    print(f'[PASS] Pokédex live data invariants verified (50-entry Egg-form table matches a/2/9/6[58], SCN1 Mega table valid, Mew {mew_std}+{mew_ext}={mew_std+mew_ext} TMs/HMs <= MAX_TM_MOVES=224)!')
 
     assert bytes(r_enh.files[f_enh['a/2/4/7']]) == build_ost_pwt(ost_c)
     sdat_enh = bytes(r_enh.files[f_enh['swan_sound_data.sdat']])

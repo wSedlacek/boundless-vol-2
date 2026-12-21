@@ -1,17 +1,19 @@
 #include "bw2_addrs.h"
 
 // ============================================================================
-// Feature: Difficulty-Driven Rules, Edge EXP Level Caps, TR3D Trainer Overrides
+// Feature: Difficulty-Driven Rules, Vol. II Edge EXP Level Caps, TR3D Trainer Overrides
 //          & Collection Options Flags Override
 //   - Easy Mode (0):      Level caps OFF; Shift/Set choice (defaults to Set via
 //                         Config_Init ARM9 patch); battle items ON.
-//   - Normal Mode (1):    Full-game Edge EXP level caps ON (Unova -> Johto -> Red;
-//                         major boss Aces sit +1 above the cap); Forced Set;
-//                         no Battle Bag items in Trainer battles.
-//   - Challenge Mode (2): Shares the exact same Edge EXP level cap table as Normal
-//                         so B2W2's native +1..+4 zone bonus levels stay active
-//                         above the player's cap (+1..+4 on boss Aces); Forced Set;
-//                         no Battle Bag items in Trainer battles.
+//   - Normal Mode (1):    Vol. I keeps Base BB2 v1.1.0 level caps (Unova 15..74,
+//                         no Johto cap override, no Edge EXP); Vol. II enables
+//                         full-game Edge EXP level caps (Unova -> Johto -> Red,
+//                         major boss Aces +1 above cap); Forced Set; no Battle
+//                         Bag items in Trainer battles.
+//   - Challenge Mode (2): Shares the same cap rules as Normal (Base caps without
+//                         Edge EXP in Vol. I; full-game Edge EXP caps in Vol. II
+//                         so native +1..+4 zone bonus levels sit above the cap);
+//                         Forced Set; no Battle Bag items in Trainer battles.
 //   - TR3D Overrides:     a/0/9/2[1329] 3-difficulty Nature/IV/EV/Shiny overrides +
 //                         dynamic nonlinear Act II Johto Gym scaling & Black Tower clamp.
 // ============================================================================
@@ -58,10 +60,13 @@ __attribute__((used))
 uint32_t c_hook_get_difficulty_level_cap(void) {
     uint32_t diff = bb2_get_difficulty_mode();
     if (diff == 0u) return 0u; // Easy Mode: level caps OFF
-    uint32_t is_vol2 = bb2_is_vol2_layer();
+    if (!bb2_is_vol2_layer()) {
+        // Vol. I keeps Base Boundless Black 2 v1.1.0 level caps verbatim (no Johto cap override).
+        return B2_GetActiveLevelCap();
+    }
     void* sd = B2_SAVEDATA_GLOBAL_PTR;
     void* ev = sd ? B2_SaveData_GetEventWork(sd) : (void*)0;
-    // Flag 0x0960 = Unova Hall of Fame (Post-Unova Champion); keeps Level Caps ON through Johto & Mt. Silver!
+    // Flag 0x0960 = Unova Hall of Fame (Post-Unova Champion); keeps Vol. II Level Caps ON through Johto & Mt. Silver!
     if (ev && B2_EventWork_CheckFlag(ev, 0x0960u)) {
         // Flag 0x0AFA = Mt. Silver Red defeated -> Lv 100 post-final-boss cap
         if (B2_EventWork_CheckFlag(ev, 0x0AFAu)) return 100u;
@@ -69,32 +74,26 @@ uint32_t c_hook_get_difficulty_level_cap(void) {
         if (B2_EventWork_CheckFlag(ev, 0x352Bu)) return 95u;
         uint32_t jb = count_johto_badges(ev);
         // Normal & Challenge share the exact same player cap (66..80, VR 87, Lance 90) so Challenge +4 enemy bonus levels stay above the cap!
-        if (is_vol2) {
-            uint32_t jcap = (uint32_t)kJohtoVol2Caps[jb];
-            // Work 0x5182 >= 1 = Johto Victory Road Silver #3 (tr_1260, Ace Lv 88) defeated -> Indigo Plateau cap 90!
-            if (jb >= 8u) {
-                uint16_t* vr_done = B2_EventWork_GetWorkPtr(ev, 0x5182u);
-                if (!vr_done || *vr_done == 0u) jcap = 87u;
-            }
-            return jcap;
+        uint32_t jcap = (uint32_t)kJohtoVol2Caps[jb];
+        // Work 0x5182 >= 1 = Johto Victory Road Silver #3 (tr_1260, Ace Lv 88) defeated -> Indigo Plateau cap 90!
+        if (jb >= 8u) {
+            uint16_t* vr_done = B2_EventWork_GetWorkPtr(ev, 0x5182u);
+            if (!vr_done || *vr_done == 0u) jcap = 87u;
         }
-        return (jb < 8u) ? (76u + (jb << 1)) : 95u;
+        return jcap;
     }
 
     uint32_t cap = B2_GetActiveLevelCap();
-    if (is_vol2) {
-        static const uint8_t kUnovaBase[8]  = { 15u, 21u, 28u, 34u, 38u, 45u, 53u, 58u };
-        static const uint8_t kUnovaVol2[8] = { 13u, 18u, 24u, 30u, 35u, 41u, 47u, 52u };
-        for (uint32_t i = 0u; i < 8u; ++i) {
-            if (cap == (uint32_t)kUnovaBase[i]) {
-                // Normal & Challenge share kUnovaVol2[i] so Challenge +1..+4 native zone offsets sit above the player's cap!
-                return (uint32_t)kUnovaVol2[i];
-            }
+    static const uint8_t kUnovaBase[8]  = { 15u, 21u, 28u, 34u, 38u, 45u, 53u, 58u };
+    static const uint8_t kUnovaVol2[8] = { 13u, 18u, 24u, 30u, 35u, 41u, 47u, 52u };
+    for (uint32_t i = 0u; i < 8u; ++i) {
+        if (cap == (uint32_t)kUnovaBase[i]) {
+            // Normal & Challenge share kUnovaVol2[i] so Challenge +1..+4 native zone offsets sit above the player's cap!
+            return (uint32_t)kUnovaVol2[i];
         }
-        // Flag 0x0375 = Ghetsis defeated: Lv 57 for Colress/Ghetsis -> Lv 62 for E4/Iris (shared Normal & Challenge)
-        return (cap == 74u && ev && !B2_EventWork_CheckFlag(ev, 0x0375u)) ? 57u : 62u;
     }
-    return cap ? cap : 74u;
+    // Flag 0x0375 = Ghetsis defeated: Lv 57 for Colress/Ghetsis -> Lv 62 for E4/Iris (shared Normal & Challenge)
+    return (cap == 74u && ev && !B2_EventWork_CheckFlag(ev, 0x0375u)) ? 57u : 62u;
 }
 
 __attribute__((used))
@@ -104,17 +103,18 @@ uint32_t c_hook_clamp_battle_exp_edge(uint8_t* btlMon, uint32_t paramId, uint32_
     if (cap == 0u || cap >= 100u) {
         return level;
     }
-    if (level > cap) {
+    uint32_t edge = bb2_is_vol2_layer();
+    if (level >= cap + edge) {
         return 100u;
     }
     uint16_t species = *(uint16_t*)(btlMon + 0x0Cu);
     uint8_t  form    = *(uint8_t*)(btlMon + 0x141u);
-    uint32_t edgeExp = B2_PML_UtilGetPkmLvExp(species, form, cap + 1u) - 1u;
+    uint32_t capExp  = B2_PML_UtilGetPkmLvExp(species, form, cap + edge) - edge;
     uint32_t curExp  = *(uint32_t*)(btlMon + 0x08u);
-    if (curExp >= edgeExp) {
+    if (curExp >= capExp) {
         return 100u;
     }
-    uint32_t maxGain = edgeExp - curExp;
+    uint32_t maxGain = capExp - curExp;
     if (*expGainPtr > maxGain) {
         *expGainPtr = maxGain;
     }
@@ -128,9 +128,10 @@ uint32_t c_hook_clamp_exp_at_level_edge(uint32_t species, uint32_t form, uint32_
     if (cap == 0u || cap >= 100u) {
         return targetExp;
     }
-    uint32_t edgeExp = B2_PML_UtilGetPkmLvExp(species, form, cap + 1u) - 1u;
+    uint32_t edge = bb2_is_vol2_layer();
+    uint32_t capExp = B2_PML_UtilGetPkmLvExp(species, form, cap + edge) - edge;
     uint32_t curExp = *(uint32_t*)(pkm + 0x08u);
-    uint32_t ceilExp = (curExp > edgeExp) ? curExp : edgeExp;
+    uint32_t ceilExp = (curExp > capExp) ? curExp : capExp;
     return (targetExp > ceilExp) ? ceilExp : targetExp;
 }
 

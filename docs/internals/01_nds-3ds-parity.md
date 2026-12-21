@@ -19,7 +19,7 @@ A follow-up, "deferred", "later", "separate PR", or "3DS sync later" is **never*
 
 Leaving a platform out requires an explicit reason in the PR's **Surfaces** section, and only these qualify:
 
-- **NDS-only:** ARM5TE assembly trampolines, BLZ/overlay relocation, `tools/nds/build_patch.py` ROM injection mechanics, 35 KB Layer 1 payload packing, or melonDS-specific testbed plumbing.
+- **NDS-only:** ARM5TE assembly trampolines, BLZ/overlay relocation, `tools/nds/build_patch.py` ROM injection mechanics, 35 KB Vol. I payload packing, or melonDS-specific testbed plumbing.
 - **3DS-only:** Widescreen (`400×240` / `320×240`) layout, stereoscopic 3D, pre-xBRZ `texcache.bin`, 60 FPS HD intro FMVs, CIA packaging / 3D Kyurem banner, 3DS `settings.bin` hardware options, LiveSync networking, or Azahar/Core-0 threading & GPU capture fixes.
 - **Missing feature:** A bug fix to a feature that the other platform genuinely does not have (name the feature and entry point). A *new* gameplay or player-facing feature never uses this reason.
 

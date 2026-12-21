@@ -48,8 +48,8 @@ void bb2_battle_reset_ngas(void);
 void bb2_battle_on_turn_start(void);
 
 /* Difficulty gates: Easy (0) = caps OFF, Switch/Bag ON; Normal (1) & Challenge (2) =
- * full-game Edge EXP caps ON, forced Set, Trainer Battle Bag OFF (Challenge adds native
- * Vol. II zone offsets +1..+4). */
+ * forced Set, Trainer Battle Bag OFF, Base hard caps (no Edge EXP) in Vol. I, and
+ * full-game Edge EXP caps in Vol. II (Challenge adds native Vol. II zone offsets +1..+4). */
 u32 bb2_battle_get_difficulty_mode(void);
 BOOL bb2_battle_is_easy_difficulty(void);
 BOOL bb2_battle_check_event_flag(u16 flagId);

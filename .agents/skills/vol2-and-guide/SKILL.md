@@ -1,16 +1,16 @@
 ---
 name: vol2-and-guide
 description: >-
-  Author, validate, and test Layer 2 Vol. II data specs (data/vol2/*.json,
+  Author, validate, and test Vol. II data specs (data/vol2/*.json,
   23-Law Doctrine validator, test_vol2_gates.py) and build/preview the Svelte 5
   Interactive Strategy Guide & Client-Side CIA/ROM Patcher PWA (web/). Use when
   modifying Pokémon stats/learnsets/encounters/trainers/marts or editing the web
   companion app.
 ---
 
-# Layer 2 Vol. II Authoring & Strategy Guide PWA (`bw2-boundless`)
+# Vol. II Authoring & Strategy Guide PWA (`bw2-boundless`)
 
-## 1. Layer 2 Vol. II Validation & Build
+## 1. Vol. II Validation & Build
 
 All Vol. II balance, species, learnsets, evolutions, encounters, grottos, marts, items, trainers, and briefings are pure data specs under `data/vol2/*.json` compiled into 29 NARCs (plus the Vol. II-only `OV 167` ability hooks):
 
@@ -25,7 +25,7 @@ make refresh-progression
 # Run the Vol. II unit/gate test suite
 make test-vol2
 
-# Compile Layer 2 Vol. II ROM + verify all 29 NARCs + refresh handoff.json
+# Compile Vol. II ROM + verify all 29 NARCs + refresh handoff.json
 make vol2 verify-vol2 handoff
 
 # Regenerate player-facing Markdown guides in docs/vol2/ and verify docs

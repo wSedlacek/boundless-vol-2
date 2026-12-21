@@ -20,7 +20,25 @@ import urllib.request
 ROOT = Path(__file__).resolve().parents[2]
 INC = ROOT / '3ds_port/nitro/include'
 PROTO_C = ROOT / '3ds_port/nitro/src/platform/linkroom_proto.c'
+LINKROOM_PATCH = ROOT / 'patches/pokebw2/0014-livesync-and-linkroom.patch'
 DEV_RELAY = ROOT / 'relay/dev_relay.py'
+
+
+def _extract_new_file_from_patch(patch_path: Path, rel_path: str) -> str:
+    text = patch_path.read_text(encoding='utf-8')
+    marker = f'diff --git a/{rel_path} b/{rel_path}\n'
+    idx = text.index(marker)
+    end = text.find('\ndiff --git ', idx + len(marker))
+    block = text[idx:] if end == -1 else text[idx:end]
+    hunk_idx = block.index('\n@@ ')
+    lines = block[hunk_idx + 1:].splitlines()
+    out: list[str] = []
+    for line in lines[1:]:
+        if line.startswith('+'):
+            out.append(line[1:])
+        elif line.startswith('\\'):
+            continue
+    return '\n'.join(out) + '\n'
 
 
 def _ws_connect(host: str, port: int, path: str) -> tuple[socket.socket, bytes]:
@@ -141,6 +159,14 @@ int main(void)
     st.followerSpecies = 25;
     st.followerForm = 0;
     st.followerShiny = 1;
+    st.followerHasPose = 1;
+    st.followerX = 983040;
+    st.followerY = 65536;
+    st.followerZ = 2097152;
+    st.followerDir = 2;
+    st.followerMoving = 1;
+    st.followerJumpY = 12288;
+    st.tsMs = 12345;
 
     char buf[512];
     size_t n = NitroLinkRoom_FormatJoinJson(buf, sizeof(buf), &st);
@@ -171,12 +197,21 @@ int main(void)
     const char *welcome =
         "{\"t\":\"welcome\",\"protocol\":1,\"peerId\":2,\"code\":\"K7M4\",\"game\":\"boundless-b2\","
         "\"peers\":[{\"id\":1,\"name\":\"Rosa\",\"gender\":1,\"modelId\":2,\"zoneId\":495,"
-        "\"x\":65536,\"y\":0,\"z\":131072,\"dir\":1,\"drawStatus\":0,"
-        "\"follower\":{\"species\":495,\"form\":0,\"shiny\":true}}]}";
+        "\"x\":65536,\"y\":0,\"z\":131072,\"dir\":1,\"drawStatus\":0,\"ts\":4200,"
+        "\"follower\":{\"species\":495,\"form\":0,\"shiny\":true,"
+        "\"x\":65536,\"y\":4096,\"z\":65536,\"dir\":1,\"moving\":true,\"jumpY\":8192}}]}";
     assert(NitroLinkRoom_ParseServerMessage(welcome, strlen(welcome), peers, &myId, roomCode, err, on_direct, NULL) == 1);
     assert(myId == 2 && strcmp(roomCode, "K7M4") == 0);
     assert(peers[0].active == 1 && peers[0].id == 1 && strcmp(peers[0].name, "Rosa") == 0);
-    assert(peers[0].zoneId == 495 && peers[0].hasFollower == 1 && peers[0].followerSpecies == 495 && peers[0].followerShiny == 1);
+    assert(peers[0].zoneId == 495 && peers[0].tsMs == 4200 && peers[0].hasFollower == 1 && peers[0].followerSpecies == 495 && peers[0].followerShiny == 1);
+    assert(peers[0].followerHasPose == 1 && peers[0].followerX == 65536 && peers[0].followerY == 4096 && peers[0].followerZ == 65536);
+    assert(peers[0].followerDir == 1 && peers[0].followerMoving == 1 && peers[0].followerJumpY == 8192);
+
+    const char *legacyPosMsg =
+        "{\"t\":\"peer_pos\",\"id\":1,\"zoneId\":495,\"x\":98304,\"y\":4096,\"z\":131072,"
+        "\"dir\":3,\"drawStatus\":1,\"modelId\":2,\"follower\":{\"species\":495,\"form\":0,\"shiny\":false}}";
+    assert(NitroLinkRoom_ParseServerMessage(legacyPosMsg, strlen(legacyPosMsg), peers, &myId, roomCode, err, on_direct, NULL) == 2);
+    assert(peers[0].hasFollower == 1 && peers[0].followerHasPose == 0);
 
     const char *posMsg =
         "{\"t\":\"peer_pos\",\"id\":1,\"zoneId\":495,\"x\":98304,\"y\":4096,\"z\":131072,"
@@ -210,12 +245,229 @@ int main(void)
             j = json.loads(parsed['JOIN'])
             self.assertEqual(j['t'], 'join')
             self.assertEqual(j['name'], 'Nate "Pro"')
-            self.assertEqual(j['follower'], {'species': 25, 'form': 0, 'shiny': True})
+            self.assertEqual(
+                j['follower'],
+                {
+                    'species': 25,
+                    'form': 0,
+                    'shiny': True,
+                    'x': 983040,
+                    'y': 65536,
+                    'z': 2097152,
+                    'dir': 2,
+                    'moving': True,
+                    'jumpY': 12288,
+                },
+            )
+            self.assertEqual(j['ts'], 12345)
             p = json.loads(parsed['POS'])
             self.assertEqual(p['t'], 'pos')
             self.assertEqual(p['zoneId'], 495)
+            self.assertEqual(p['ts'], 12345)
             d = json.loads(parsed['DIRECT'])
             self.assertEqual(d, {'t': 'direct', 'to': 3, 'kind': 'trade_offer', 'payload': {'slot': 2}})
+
+    def test_remote_follower_tile_queue_and_pushback(self):
+        src = _extract_new_file_from_patch(LINKROOM_PATCH, 'src/system/linkroom_game.c')
+        with tempfile.TemporaryDirectory() as td:
+            tmp = Path(td)
+            (tmp / 'types.h').write_text('#include <stdint.h>\n', encoding='utf-8')
+            (tmp / 'linkroom_game.c').write_text(src, encoding='utf-8')
+            harness = tmp / 'follower_harness.c'
+            harness.write_text(r'''
+#include <assert.h>
+#include <stdint.h>
+#include <stdio.h>
+#include "linkroom_game.c"
+
+static int32_t tile_center(int tile) {
+    return (tile << 16) + LR_FOL_HALF_TILE_FX;
+}
+
+int main(void) {
+    LrFollowerState f;
+    memset(&f, 0, sizeof(f));
+
+    /* 1. Initial spawn 1 tile behind player facing RIGHT (dir=3) */
+    int32_t px = tile_center(10), pz = tile_center(5);
+    lr_fol_update(&f, px, 0, pz, 3u, 0u, 0, 0u);
+    assert(f.initialized == 1u);
+    assert(f.folGridX == 9 && f.folGridZ == 5);
+    assert(f.baseX == tile_center(9) && f.baseZ == tile_center(5));
+    assert(f.dir == 3u && f.drawStatus == 0u);
+
+    /* 2. Straight walk EAST 3 tiles (8 frames/tile = 0x2000/frame) */
+    int32_t prevFolX = f.baseX;
+    for (int step = 0; step < 24; step++) {
+        px += 0x2000;
+        lr_fol_update(&f, px, 0, pz, 3u, 1u, 1, 0u);
+        assert(f.baseZ == tile_center(5));
+        assert(f.baseX >= prevFolX);
+        assert(px - f.baseX >= 0xC000 && px - f.baseX <= 0x14000);
+        assert(f.dir == 3u);
+        assert(f.drawStatus == 1u);
+        prevFolX = f.baseX;
+    }
+    /* Settle idle at (13, 5) -> follower arrives cleanly at (12, 5) facing RIGHT */
+    for (int i = 0; i < 12; i++) {
+        lr_fol_update(&f, px, 0, pz, 3u, 0u, 0, 0u);
+    }
+    assert(f.folGridX == 12 && f.folGridZ == 5);
+    assert(f.baseX == tile_center(12) && f.baseZ == tile_center(5));
+    assert(f.dir == 3u && f.drawStatus == 0u);
+
+    /* 3. 90-degree corner turn: EAST (13,5)->(14,5), then SOUTH (14,5)->(14,7) */
+    int sawEastCorner = 0, sawSouthAfterCorner = 0;
+    for (int step = 0; step < 8; step++) {
+        px += 0x2000;
+        lr_fol_update(&f, px, 0, pz, 3u, 1u, 1, 0u);
+        assert(f.baseZ == tile_center(5));
+    }
+    for (int step = 0; step < 16; step++) {
+        pz += 0x2000;
+        lr_fol_update(&f, px, 0, pz, 1u, 1u, 1, 0u);
+        /* Never cut diagonally across the corner! */
+        assert(f.baseZ == tile_center(5) || f.baseX == tile_center(14));
+        if (f.baseZ == tile_center(5) && f.baseX < tile_center(14)) {
+            assert(f.dir == 3u);
+            sawEastCorner = 1;
+        } else if (f.baseX == tile_center(14) && f.baseZ > tile_center(5)) {
+            assert(f.dir == 1u);
+            sawSouthAfterCorner = 1;
+        }
+    }
+    for (int i = 0; i < 12; i++) {
+        lr_fol_update(&f, px, 0, pz, 1u, 0u, 0, 0u);
+    }
+    assert(sawEastCorner && sawSouthAfterCorner);
+    assert(f.folGridX == 14 && f.folGridZ == 6);
+    assert(f.baseX == tile_center(14) && f.baseZ == tile_center(6));
+    assert(f.dir == 1u && f.drawStatus == 0u);
+
+    /* 4. 180-degree reversal: player at (14,7), follower at (14,6) -> player walks NORTH to (14,5) */
+    int sawSwapSouth = 0, sawFollowNorth = 0;
+    for (int step = 0; step < 8; step++) {
+        pz -= 0x2000;
+        lr_fol_update(&f, px, 0, pz, 0u, 1u, 1, 0u);
+        assert(f.baseX == tile_center(14));
+        /* On first reversed tile, follower steps SOUTH into vacated (14,7) facing DOWN, then faces UP once arrived */
+        if (f.stepping && f.baseZ > tile_center(6)) {
+            assert(f.dir == 1u);
+            sawSwapSouth = 1;
+        } else if (!f.stepping && f.baseZ == tile_center(7)) {
+            assert(f.dir == 0u);
+        }
+    }
+    for (int step = 0; step < 8; step++) {
+        pz -= 0x2000;
+        lr_fol_update(&f, px, 0, pz, 0u, 1u, 1, 0u);
+        assert(f.baseX == tile_center(14));
+        if (f.dir == 0u) {
+            sawFollowNorth = 1;
+        }
+    }
+    for (int i = 0; i < 12; i++) {
+        lr_fol_update(&f, px, 0, pz, 0u, 0u, 0, 0u);
+    }
+    assert(sawSwapSouth && sawFollowNorth);
+    assert(f.folGridX == 14 && f.folGridZ == 6);
+    assert(f.baseX == tile_center(14) && f.baseZ == tile_center(6));
+    assert(f.dir == 0u && f.drawStatus == 0u);
+
+    /* 5. Large-sprite pushback matches bb2_follower.c formula */
+    lr_fol_update(&f, px, 0, pz, 0u, 0u, 0, 6u);
+    assert(f.renderX == f.baseX);
+    assert(f.renderZ == f.baseZ + ((LR_FOL_TILE_FX >> 4) * 6));
+
+    /* 6. Teleport reset snaps cleanly 1 tile behind new position */
+    px = tile_center(25);
+    pz = tile_center(20);
+    lr_fol_update(&f, px, 0, pz, 2u, 0u, 0, 0u);
+    assert(f.folGridX == 26 && f.folGridZ == 20);
+    assert(f.baseX == tile_center(26) && f.baseZ == tile_center(20));
+    assert(f.dir == 2u && f.stepping == 0u && f.qCount == 0u);
+
+    /* 7. Timestamped snapshot ring buffer eliminates +/-25ms Wi-Fi arrival jitter */
+    {
+        LrSnapBuf sb;
+        LrFollowerState fb;
+        memset(&sb, 0, sizeof(sb));
+        memset(&fb, 0, sizeof(fb));
+        /* Remote peer runs east at exact 0x4000 (1/4 tile) per 30 Hz tick (33.333ms).
+         * Packets are sent every 2 ticks (66.667ms) but delivered with heavy irregular
+         * arrival jitter: delays of {0, 1, 0, 2, 0, 1, 2, 0} ticks! */
+        const int jitterTicks[12] = { 0, 1, 0, 2, 0, 1, 2, 0, 1, 0, 1, 0 };
+        int32_t prevPx = 0, prevFx = 0, prevFbX = 0;
+        int steadyFrames = 0;
+
+        for (int tick = 0; tick < 36; tick++) {
+            /* Deliver any packets whose (sendTick + jitter) == tick */
+            for (int pkt = 0; pkt < 12; pkt++) {
+                int sendTick = pkt * 2;
+                if (sendTick + jitterTicks[pkt] == tick) {
+                    LrSnapshot s;
+                    memset(&s, 0, sizeof(s));
+                    s.tsMs = 1000u + (uint32_t)((sendTick * 100) / 3);
+                    s.px = tile_center(10) + sendTick * 0x4000;
+                    s.pz = tile_center(5);
+                    s.pdir = 3u;
+                    s.pdraw = 1u;
+                    s.hasFolPose = 1u;
+                    s.fx = s.px - LR_FOL_TILE_FX;
+                    s.fz = s.pz;
+                    s.fdir = 3u;
+                    s.fmoving = 1u;
+                    lr_snap_push(&sb, &s);
+                }
+            }
+            LrSampledPose pose;
+            lr_snap_step_and_sample(&sb, &pose);
+            lr_fol_update(&fb, pose.px, pose.py, pose.pz, pose.pdir, pose.pdraw, pose.pMoving, 6u);
+            if (tick >= 6 && tick <= 22) {
+                int32_t dpx = pose.px - prevPx;
+                int32_t dfx = pose.fx - prevFx;
+                int32_t dfbx = fb.renderX - prevFbX;
+                /* Exact constant 0x4000/tick velocity within < 1/128 tile despite +/-67ms arrival jitter! */
+                assert(lr_iabs32(dpx - 0x4000) <= 0x200);
+                assert(lr_iabs32(dfx - 0x4000) <= 0x200);
+                assert(lr_iabs32(dfbx - 0x4000) <= 0x400);
+                assert(pose.pMoving == 1 && pose.fmoving == 1u);
+                /* Protagonists (Hilbert/Hilda/Nate/Rosa) moving at >= 0x3000/tick auto-select DRAW_STATUS_ANIM_10 (running!) */
+                assert(lr_select_trainer_anim(240u, &pose) == 10u);
+                assert(lr_select_trainer_anim(4u, &pose) == 10u);
+                assert(lr_select_trainer_anim(231u, &pose) == 10u);
+                assert(lr_select_trainer_anim(1u, &pose) == 10u);
+                steadyFrames++;
+            }
+            prevPx = pose.px;
+            prevFx = pose.fx;
+            prevFbX = fb.renderX;
+        }
+        assert(steadyFrames == 17);
+    }
+
+    /* Turn just past a tile center, then resume a full-speed run. */
+    lr_fol_reset(&f, px, 0, tile_center(20), 1u, 6u);
+    lr_fol_update(&f, px, 0, tile_center(20) + 0x400, 1u, 10u, 1, 6u);
+    for (int i = 1; i <= 16; ++i) {
+        pz = tile_center(20) + 0x400 - i * 0x4000;
+        lr_fol_update(&f, px, 0, pz, 0u, 10u, 1, 6u);
+        assert(lr_iabs32(f.baseZ - pz) <= LR_FOL_TILE_FX);
+        if (i >= 5) assert(f.renderZ - pz == LR_FOL_TILE_FX + 6 * 0x1000);
+    }
+
+    printf("FOLLOWER_OK\n");
+    return 0;
+}
+''')
+            binary = tmp / 'follower_harness'
+            subprocess.run(
+                ['cc', '-std=c99', '-O2', '-Wall', '-Wextra', '-Werror',
+                 '-DLR_FOLLOWER_HOST_TEST', f'-I{tmp}', str(harness), '-o', str(binary)],
+                check=True,
+            )
+            out = subprocess.run([str(binary)], capture_output=True, text=True, check=True).stdout.strip()
+            self.assertEqual(out, 'FOLLOWER_OK')
 
     def test_dev_relay_two_peers_roundtrip(self):
         # Pick an ephemeral free port

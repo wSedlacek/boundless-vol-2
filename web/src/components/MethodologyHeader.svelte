@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { story } from '$lib/campaign-story';
   import data from '../../../research/snapshots/methodology_snapshot.json';
   import { required } from '../lib/required';
   import Asset from './MethodologyAsset.svelte';
@@ -28,12 +29,11 @@
       </div>
       <h1>Vol. II Methodology</h1>
       <p class="meth-cover-sub">
-        Gen 5’s full sandbox rebuilt for harder, fairer milestones: codified into 23 executable laws, stress-tested with
-        30,000 simulated runs, and paired with a Strategy Guide compiled straight from the ROM.
+        {story('method')}
       </p>
       <div class="meth-cover-facts">
-        <a class="meth-cstat" href="/methodology#methodology-teams"><b>62</b><span>milestones</span></a>
-        <a class="meth-cstat" href="/methodology#methodology-laws"><b>23</b><span>codified laws</span></a>
+        <a class="meth-cstat" href="/methodology#methodology-teams"><b>62</b><span>major battles</span></a>
+        <a class="meth-cstat" href="/methodology#methodology-laws"><b>23</b><span>design rules</span></a>
         <a class="meth-cstat" href="/methodology#methodology-compare"><b>21</b><span>ROM hacks studied</span></a>
         <a class="meth-cstat" href="/methodology#methodology-odds"><b>30,000</b><span>runs simulated</span></a>
       </div>

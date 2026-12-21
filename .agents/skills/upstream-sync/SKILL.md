@@ -58,7 +58,7 @@ This updates all three NDS submodules (`bb2-patch-collection`, `bb2-ost-patch`, 
 3. If Collection's `AL[6]` size, `ArenaLo`, Heap 1 size, or hooks shifted, `tools/nds/build_patch.py` fails fast with an assertion printing the new values:
    - Update `COL_AL6_*`, `COL_ARENALO_ORIG`, `COL_VIEW_CORE_PTR`, `COL_WILD_BATTLE_HOOK`, `NUZ_*`, and `NDS_HEAP1_COL_SIZE` in `tools/nds/patch_features.py` (and `B2_COL_*` in `nds/include/bw2_addrs.h` if `s_view_core` / `s_overlay` moved).
    - If `COL_AL6_ADDR + COL_AL6_SIZE + COL_AL6_BSS_SIZE` grew past `PAYLOAD_ADDR`, shift `PAYLOAD_ADDR` (and `.bss` / `.text` assertions) in `nds/payload/linker.ld`, `nds/overlays/vol2_abilities.ld`, and `tools/nds/patch_features.py`, plus `OW_NEW_AL6_BASE`, `OW_NEW_AL7_BASE`, `OW_NEW_BSS_BASE`, and `DEF_MOVES_BASE`, keeping `ArenaLo + 0x6000 + NDS_HEAP1_NEW_SIZE <= 0x023DE000`.
-   - Check for new features that overlap or interact with Layer 1 hooks in `tools/nds/patch_features.py` and `tools/nds/verify_rom.py`.
+   - Check for new features that overlap or interact with Vol. I hooks in `tools/nds/patch_features.py` and `tools/nds/verify_rom.py`.
 
 #### B. Complete OST Patch (`bb2-ost-patch` submodule)
 1. Inspect `index.html` diffs for changes to the embedded JSON payload (`const C=...`), compression (`deflate` / `sharedAudio()`), or post-patch steps (e.g. added trainer/legendary SSEQs or removed STRMs).
@@ -86,7 +86,7 @@ This updates all three NDS submodules (`bb2-patch-collection`, `bb2-ost-patch`, 
 ```sh
 PYTHONPATH=. python3 tools/nds/update_patches.py --update-manifest
 make check-patches
-make dev             # builds & verifies Layer 1 Vol. I + Layer 2 Vol. II + emits build/handoff.json
+make dev             # builds & verifies Vol. I + Vol. II + emits build/handoff.json
 make ci-nds          # C syntax checks + NDS unit tests
 make test-nds        # headless melonDS verification (see headless-nds-testing skill)
 make boundless-sync  # syncs refreshed NDS ROM into 3DS CIA/RomFS (or make boundless-full)
@@ -174,7 +174,7 @@ Run all gates matching what you updated (run **all** of them when pulling both t
    ```
 3. **NDS ROM build & verification (if NDS touched):**
    ```sh
-   make dev             # Layer 1 Vol. I + Layer 2 Vol. II + verify-vol2 + handoff.json
+   make dev             # Vol. I + Vol. II + verify-vol2 + handoff.json
    ```
 4. **All three 3DS ELF targets (if 3DS touched, so resident `0007..0010` and classic `0006` are both compile-verified):**
    ```sh
