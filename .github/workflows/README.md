@@ -4,10 +4,14 @@ Actions are pinned to release commits. Dependabot groups GitHub Actions updates 
 
 ## Pull requests to main
 
-**Boundless quality** requires three parallel jobs to pass. One runs NDS checks, static
-checks and localization unit tests. Another runs the web tests. The third builds
-the decoder and guide, checks translations and runs browser audits. **3DS quality** runs independently. CI and Pages
-skip the base xdelta and submodules. New commits cancel older runs on the same
+Four checks protect main directly. **NDS and guide checks** and **3DS quality**
+run alongside the production build. **Guide and patcher tests** and **Guide builds
+and browser audits** each require that build and download the same Pages artifact.
+They split navigation by viewport (320/869 and 390/1440). Locally, run
+`cd web && bun run audit:navigation` after building to exercise all widths, or
+set `NAVIGATION_SHARD=1` or `2` to reproduce a single runner.
+
+CI skips the base xdelta and submodules. New commits cancel older runs on the same
 PR. The same checks run on pushes to main, merge queue entries and manual runs.
 
 - Ruff checks Python for syntax errors, undefined names and invalid control flow.
@@ -20,7 +24,7 @@ PR. The same checks run on pushes to main, merge queue entries and manual runs.
   decoder and guide builds must complete without warnings. CI also checks
   Progress Tracker contrast in both themes and navigation across routes.
 
-CI and Pages use proto to install Python, Node.js and Bun from the root [tool pins](../../.prototools). Local checks also need Ruff 0.17.7, Clang and xdelta3.
+CI uses proto to install Python, Node.js and Bun from the root [tool pins](../../.prototools). Local checks also need Ruff 0.17.7, Clang and xdelta3.
 
 ```sh
 proto install
@@ -34,8 +38,9 @@ make audit-contrast
 
 ## Deployment and ROM verification
 
-`pages.yml` builds and deploys the guide on relevant pushes to `main` or manual
-dispatch. Keep proprietary ROMs, saves, private extensions and emulator runs local.
+After all checks pass on relevant pushes to `main`, CI calls `pages.yml` to
+deploy the tested artifact. For manual deployment, run CI on `main` with the
+deploy option enabled. Keep proprietary ROMs, saves, private extensions and emulator runs local.
 
 ## Local Pre-Merge Verification
 

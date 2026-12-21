@@ -7,6 +7,8 @@ runs:
       with:
         proto-version: '0.63.2'
         auto-install: true
+        cache: true
+        cache-version: ${{ hashFiles('.prototools') }}
     # A fresh proto install exposes a python shim, while python3 can still
     # resolve to Ubuntu's system interpreter. Expose both installed aliases.
     - name: Add the pinned Python executables to PATH
