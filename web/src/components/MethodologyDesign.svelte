@@ -300,8 +300,8 @@
       <p>
         An attack with low power may be your best option for several Gyms. Later on, it might still let you move first
         or take advantage of Technician, an ability that boosts weaker attacks. We look for cases where a Pokémon learns
-        an attack that offers no advantage over one it already knows. That review covers {data.moves} revised moves, {data
-          .learn[0]} custom lists of moves and {data.evolutions} changes to evolution.
+        an attack that offers no advantage over one it already knows. That review covers <span>{data.moves}</span>
+        revised moves, <span>{data.learn[0]}</span> custom lists of moves and <span>{data.evolutions}</span> changes to evolution.
       </p>
       <div
         class="overflow-hidden rounded-[8px] border border-border bg-[var(--surface-elevated)] divide-y divide-border text-sm"
@@ -583,8 +583,8 @@
         when you encounter a wild Pokémon.
       </p>
       <p>
-        We also check {data.trades} trades and {data.shops} shops. If you need a particular item to evolve a new catch, we
-        want to know where you can get it and whether you can afford it before the next battle.
+        We also check <span>{data.trades}</span> trades and <span>{data.shops}</span> shops. If you need a particular item
+        to evolve a new catch, we want to know where you can get it and whether you can afford it before the next battle.
       </p>
     </div>
   </div>

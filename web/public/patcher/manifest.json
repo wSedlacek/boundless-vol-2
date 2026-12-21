@@ -1,6 +1,235 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-15T00:00:00Z",
+  "updatedAt": "2026-12-21T06:37:32Z",
   "baseUrl": "",
-  "releases": []
+  "releases": [
+    {
+      "id": "boundless-b2-vol2-nds",
+      "volume": 2,
+      "title": "Boundless Black 2 Vol. II",
+      "subtitle": "Standard 3D",
+      "version": "1.1.0-vol2",
+      "platform": "nds-rom",
+      "featured": false,
+      "has3dBackgrounds": true,
+      "companionPatch": {
+        "mode": "chain",
+        "id": "boundless-black-2-v1.1.0",
+        "title": "Boundless Black 2 v1.1.0 Patch",
+        "filename": "boundless-black-2-v1.1.0.xdelta",
+        "size": 76218083,
+        "sha256": "f5114662588c1c8862e413168b35009b1ee5835ee36e0a6254e30b060523d516",
+        "stage1OutputSize": 536870912,
+        "stage1OutputSha256": "de9de7d5d0bb6acd1e6fd7275b88ee84957cb1e9b2f87acb7f5b4c5813864949",
+        "stage1OutputLabel": "Boundless Black 2 v1.1.0",
+        "downloadUrl": "https://magickappy.github.io/boundless-black-2/download/",
+        "downloadLabel": "Boundless Black 2 Download"
+      },
+      "builtAt": "2026-12-21T06:34:04Z",
+      "outputFilename": "bb2_vol2.nds",
+      "outputSize": 528925696,
+      "outputSha256": "c91bf2f9b3e8bc769ceaf9a4f6fcdfe53fa1fb32509c3eead29b00297ecb6bf8",
+      "expectedInputTitle": "Pokémon Black 2 (USA, Europe).nds",
+      "expectedInputGameCode": "IREO",
+      "expectedInputSize": 536870912,
+      "expectedInputSha256": "2e6b2415354aa41471bc7617068dce059a59931bf5c4348a264f8043f297683a",
+      "patchSize": 28135685,
+      "patchUncompressedSize": 31296900,
+      "patchSha256": "23c984b656cfe72b09c0981b91f02ffd67a898c34c06d0d46756ac9481171566",
+      "parts": [
+        {
+          "url": "/patcher/standard/73090c59ec72632446b93f0e067bea3bc10963b58609e72dba894718c9917056.bin",
+          "size": 16777216,
+          "sha256": "73090c59ec72632446b93f0e067bea3bc10963b58609e72dba894718c9917056"
+        },
+        {
+          "url": "/patcher/standard/8b28dc0a41ebf2af07010b9dfcf5440d4b5104570ca34a6a639661c53213e286.bin",
+          "size": 11358469,
+          "sha256": "8b28dc0a41ebf2af07010b9dfcf5440d4b5104570ca34a6a639661c53213e286"
+        }
+      ]
+    },
+    {
+      "id": "boundless-b2-vol2-cia",
+      "volume": 2,
+      "title": "Boundless Black 2 Vol. II",
+      "subtitle": "Standard 3D",
+      "version": "1.1.0-vol2",
+      "platform": "3ds-cia",
+      "featured": true,
+      "has3dBackgrounds": true,
+      "companionPatch": {
+        "mode": "chain",
+        "id": "boundless-black-2-v1.1.0",
+        "title": "Boundless Black 2 v1.1.0 Patch",
+        "filename": "boundless-black-2-v1.1.0.xdelta",
+        "size": 76218083,
+        "sha256": "f5114662588c1c8862e413168b35009b1ee5835ee36e0a6254e30b060523d516",
+        "stage1OutputSize": 536870912,
+        "stage1OutputSha256": "de9de7d5d0bb6acd1e6fd7275b88ee84957cb1e9b2f87acb7f5b4c5813864949",
+        "stage1OutputLabel": "Boundless Black 2 v1.1.0",
+        "downloadUrl": "https://magickappy.github.io/boundless-black-2/download/",
+        "downloadLabel": "Boundless Black 2 Download"
+      },
+      "builtAt": "2026-12-21T06:36:21Z",
+      "outputFilename": "bb2_vol2.cia",
+      "outputSize": 603902912,
+      "outputSha256": "58f6e3d3c289c7f5c039f52a9811cf08ebd31f4ad500d9b5a3de6c7826d2906c",
+      "expectedInputTitle": "Pokémon Black 2 (USA, Europe).nds",
+      "expectedInputGameCode": "IREO",
+      "expectedInputSize": 536870912,
+      "expectedInputSha256": "2e6b2415354aa41471bc7617068dce059a59931bf5c4348a264f8043f297683a",
+      "patchSize": 94117703,
+      "patchUncompressedSize": 104178135,
+      "patchSha256": "ad41a09b8c78920f93e313bcfad6466d2e734aad3073ca3e298a4dbfc7855298",
+      "parts": [
+        {
+          "url": "/patcher/standard/c56d4af4b4c6d946d3cd3c74bb6fac74581e759c075685e2af22f475bd7c4b5b.bin",
+          "size": 16777216,
+          "sha256": "c56d4af4b4c6d946d3cd3c74bb6fac74581e759c075685e2af22f475bd7c4b5b"
+        },
+        {
+          "url": "/patcher/standard/c9387ca165e33cfadf8ed8fb5879570b16431e5587ef813d4befa6d1bcf0140f.bin",
+          "size": 16777216,
+          "sha256": "c9387ca165e33cfadf8ed8fb5879570b16431e5587ef813d4befa6d1bcf0140f"
+        },
+        {
+          "url": "/patcher/standard/712a8b88e5df8ad084c202cab470b1db587bee6f6a547c9e0b4079a398c47d95.bin",
+          "size": 16777216,
+          "sha256": "712a8b88e5df8ad084c202cab470b1db587bee6f6a547c9e0b4079a398c47d95"
+        },
+        {
+          "url": "/patcher/standard/1fc88fb9b86430197276d2648d77210239bffad4ebc26fd037c99466c6023a4b.bin",
+          "size": 16777216,
+          "sha256": "1fc88fb9b86430197276d2648d77210239bffad4ebc26fd037c99466c6023a4b"
+        },
+        {
+          "url": "/patcher/standard/f01baffd4b5ccb1006d7f65cb3f79b2da7dbd33e311a7a5d9499d81bc98ccfc9.bin",
+          "size": 16777216,
+          "sha256": "f01baffd4b5ccb1006d7f65cb3f79b2da7dbd33e311a7a5d9499d81bc98ccfc9"
+        },
+        {
+          "url": "/patcher/standard/6195ef3007e8a971bffa47d618e3e26916d1de76f2878fd2eb027ba17d76069c.bin",
+          "size": 10231623,
+          "sha256": "6195ef3007e8a971bffa47d618e3e26916d1de76f2878fd2eb027ba17d76069c"
+        }
+      ],
+      "savePath": "sdmc:/3ds/pokebw-3ds/boundless-b2/save.sav",
+      "titleId": "000400000B2D6100"
+    },
+    {
+      "id": "boundless-b2-vol1-nds",
+      "volume": 1,
+      "title": "Boundless Black 2 Vol. I",
+      "subtitle": "Standard 3D",
+      "version": "1.1.0-vol1",
+      "platform": "nds-rom",
+      "featured": false,
+      "has3dBackgrounds": true,
+      "companionPatch": {
+        "mode": "chain",
+        "id": "boundless-black-2-v1.1.0",
+        "title": "Boundless Black 2 v1.1.0 Patch",
+        "filename": "boundless-black-2-v1.1.0.xdelta",
+        "size": 76218083,
+        "sha256": "f5114662588c1c8862e413168b35009b1ee5835ee36e0a6254e30b060523d516",
+        "stage1OutputSize": 536870912,
+        "stage1OutputSha256": "de9de7d5d0bb6acd1e6fd7275b88ee84957cb1e9b2f87acb7f5b4c5813864949",
+        "stage1OutputLabel": "Boundless Black 2 v1.1.0",
+        "downloadUrl": "https://magickappy.github.io/boundless-black-2/download/",
+        "downloadLabel": "Boundless Black 2 Download"
+      },
+      "builtAt": "2026-12-21T06:33:12Z",
+      "outputFilename": "bb2_vol1.nds",
+      "outputSize": 528925696,
+      "outputSha256": "a42f9fe4ed31edbecec5392a5ee7657be50d3a03ad0765869bc88da2d9f0f105",
+      "expectedInputTitle": "Pokémon Black 2 (USA, Europe).nds",
+      "expectedInputGameCode": "IREO",
+      "expectedInputSize": 536870912,
+      "expectedInputSha256": "2e6b2415354aa41471bc7617068dce059a59931bf5c4348a264f8043f297683a",
+      "patchSize": 27654258,
+      "patchUncompressedSize": 30739511,
+      "patchSha256": "7ebc03056ffc5ea013f0d43e71fed2fe40b84332a4f87ccfd22903e58cae6ce2",
+      "parts": [
+        {
+          "url": "/patcher/standard/6cf5d3d11633d93d49172e0477d4e71569ae0fc24cd53410e672e586c88b8bca.bin",
+          "size": 16777216,
+          "sha256": "6cf5d3d11633d93d49172e0477d4e71569ae0fc24cd53410e672e586c88b8bca"
+        },
+        {
+          "url": "/patcher/standard/d9e806d0714c8c800b72933e1aec5a5fc21602fa352007dc55a1907312c0d897.bin",
+          "size": 10877042,
+          "sha256": "d9e806d0714c8c800b72933e1aec5a5fc21602fa352007dc55a1907312c0d897"
+        }
+      ]
+    },
+    {
+      "id": "boundless-b2-vol1-cia",
+      "volume": 1,
+      "title": "Boundless Black 2 Vol. I",
+      "subtitle": "Standard 3D",
+      "version": "1.1.0-vol1",
+      "platform": "3ds-cia",
+      "featured": false,
+      "has3dBackgrounds": true,
+      "companionPatch": {
+        "mode": "chain",
+        "id": "boundless-black-2-v1.1.0",
+        "title": "Boundless Black 2 v1.1.0 Patch",
+        "filename": "boundless-black-2-v1.1.0.xdelta",
+        "size": 76218083,
+        "sha256": "f5114662588c1c8862e413168b35009b1ee5835ee36e0a6254e30b060523d516",
+        "stage1OutputSize": 536870912,
+        "stage1OutputSha256": "de9de7d5d0bb6acd1e6fd7275b88ee84957cb1e9b2f87acb7f5b4c5813864949",
+        "stage1OutputLabel": "Boundless Black 2 v1.1.0",
+        "downloadUrl": "https://magickappy.github.io/boundless-black-2/download/",
+        "downloadLabel": "Boundless Black 2 Download"
+      },
+      "builtAt": "2026-12-21T06:37:32Z",
+      "outputFilename": "bb2_vol1.cia",
+      "outputSize": 603374528,
+      "outputSha256": "db10a376f431504a61edb6fb265a208603193e53d64eed272fdf04e790a1cd24",
+      "expectedInputTitle": "Pokémon Black 2 (USA, Europe).nds",
+      "expectedInputGameCode": "IREO",
+      "expectedInputSize": 536870912,
+      "expectedInputSha256": "2e6b2415354aa41471bc7617068dce059a59931bf5c4348a264f8043f297683a",
+      "patchSize": 93606192,
+      "patchUncompressedSize": 103591203,
+      "patchSha256": "75f8a0a0d9cffdd118961e3af921855bf5fdc91415f4231338a2cd1c63b81804",
+      "parts": [
+        {
+          "url": "/patcher/standard/b0a91c7fd3417d5e315f14ab325634ececfe9af7e5d7ac91688ee340d17999c6.bin",
+          "size": 16777216,
+          "sha256": "b0a91c7fd3417d5e315f14ab325634ececfe9af7e5d7ac91688ee340d17999c6"
+        },
+        {
+          "url": "/patcher/standard/db02bd9e766dd2ecbc8a8c684a37e145c20a15653077725b806b8d0dfda7cd03.bin",
+          "size": 16777216,
+          "sha256": "db02bd9e766dd2ecbc8a8c684a37e145c20a15653077725b806b8d0dfda7cd03"
+        },
+        {
+          "url": "/patcher/standard/452745c9f00043e5f0f908fdb3f0579971299373d3b583ab77a12dca5d57a18e.bin",
+          "size": 16777216,
+          "sha256": "452745c9f00043e5f0f908fdb3f0579971299373d3b583ab77a12dca5d57a18e"
+        },
+        {
+          "url": "/patcher/standard/b60e9c5453bc3b340b7b6be9ab9f9dfaaa8b18d47099708729556a384d3817cb.bin",
+          "size": 16777216,
+          "sha256": "b60e9c5453bc3b340b7b6be9ab9f9dfaaa8b18d47099708729556a384d3817cb"
+        },
+        {
+          "url": "/patcher/standard/c7484590f7e667efc436e2b8954974d3056a24adbbee161668e0cf438d0d4dc0.bin",
+          "size": 16777216,
+          "sha256": "c7484590f7e667efc436e2b8954974d3056a24adbbee161668e0cf438d0d4dc0"
+        },
+        {
+          "url": "/patcher/standard/e7d1ba464abd97f2acb81fdc75469dcebb61ecc0b79eabd9c33c99ec7b0b176a.bin",
+          "size": 9720112,
+          "sha256": "e7d1ba464abd97f2acb81fdc75469dcebb61ecc0b79eabd9c33c99ec7b0b176a"
+        }
+      ],
+      "savePath": "sdmc:/3ds/pokebw-3ds/boundless-b2/save.sav",
+      "titleId": "000400000B2D6100"
+    }
+  ]
 }

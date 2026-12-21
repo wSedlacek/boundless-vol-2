@@ -38,28 +38,18 @@ export type OutputPlatform = 'nds-rom' | '3ds-cia';
 export interface PatcherFormState {
   source: BuildSource;
   platform: OutputPlatform;
-  use3dBackgrounds: boolean;
+  volume: 1 | 2;
 }
 
 /**
- * Finds the manifest release matching the chosen output format and 3D background option.
+ * Finds the manifest release matching the chosen output format and volume.
  */
 export function resolvePatcherRelease(
   releases: ReadonlyArray<PatchReleaseEntry> | null | undefined,
   platform: OutputPlatform,
-  use3dBackgrounds: boolean,
+  volume: 1 | 2,
 ): PatchReleaseEntry | null {
-  if (!releases || releases.length === 0) {
-    return null;
-  }
-
-  const exact = releases.find((r) => r.platform === platform && Boolean(r.has3dBackgrounds) === use3dBackgrounds);
-
-  if (exact) {
-    return exact;
-  }
-
-  return null;
+  return releases?.find((r) => r.platform === platform && r.volume === volume && r.has3dBackgrounds) ?? null;
 }
 
 /**
@@ -67,10 +57,11 @@ export function resolvePatcherRelease(
  */
 export function pickInitialFormState(releases: ReadonlyArray<PatchReleaseEntry> | null | undefined): PatcherFormState {
   if (!releases?.[0]) {
-    return { source: 'hosted', platform: 'nds-rom', use3dBackgrounds: false };
+    return { source: 'hosted', platform: '3ds-cia', volume: 2 };
   }
 
   const preferred =
+    releases.find((r) => r.platform === '3ds-cia' && r.volume === 2 && r.parts.length > 0) ||
     releases.find((r) => r.featured && r.parts.length > 0) ||
     releases.find((r) => r.parts.length > 0) ||
     releases.find((r) => r.featured) ||
@@ -79,6 +70,6 @@ export function pickInitialFormState(releases: ReadonlyArray<PatchReleaseEntry> 
   return {
     source: 'hosted',
     platform: preferred.platform,
-    use3dBackgrounds: Boolean(preferred.has3dBackgrounds),
+    volume: preferred.volume ?? 2,
   };
 }

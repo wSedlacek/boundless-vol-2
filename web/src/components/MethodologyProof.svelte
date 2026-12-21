@@ -130,11 +130,10 @@
       </svg>
     </div>
     <figcaption class="border-t border-border bg-[var(--background)]/55 px-4 py-2.5">
-      With the two attacks available earlier, {sim.totalBefore - sim.totalAfter} fewer teams lost every Pokémon across the
-      3,000 Challenge comparisons. All three starters benefited. On Normal, the number of teams that finished without losing
-      a Pokémon rose from {sim.normalDeathlessBefore.toLocaleString('en-US')} to {sim.normalDeathlessAfter.toLocaleString(
-        'en-US',
-      )}. No Normal team lost all its Pokémon.
+      With the two attacks available earlier, <span>{sim.totalBefore - sim.totalAfter}</span> fewer teams lost every
+      Pokémon across the 3,000 Challenge comparisons. All three starters benefited. On Normal, the number of teams that
+      finished without losing a Pokémon rose from
+      <span>{sim.normalDeathlessBefore} to {sim.normalDeathlessAfter}</span>. No Normal team lost all its Pokémon.
     </figcaption>
   </figure>
 

@@ -2,7 +2,7 @@
 
 ## Canonical `Makefile` surface
 
-Default targets always build the clean public configuration (native 2D backgrounds, resident 3DS runtime, animated 3D banner, HD intro FMVs, pre-xBRZ `texcache.bin`). Pass `LOCAL_3D_BGS=1` **only** for local NDS/3DS dev & hardware install targets.
+Default targets always build the clean public configuration (standard 3D backgrounds off by default, resident 3DS runtime, animated 3D banner, HD intro FMVs, pre-xBRZ `texcache.bin`). Pass `LOCAL_3D_BGS=1` **only** for local NDS/3DS dev & hardware install targets.
 
 | Category | Targets | Notes |
 | --- | --- | --- |

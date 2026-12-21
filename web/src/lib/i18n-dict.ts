@@ -7,6 +7,12 @@ export type LangRow = Record<Exclude<GuideLang, 'en'>, string>;
  * Keep the original casing of protected identifiers for the translation inventory.
  */
 export const PHRASE_DICT: Record<string, LangRow> = {
+  'upstream patches': {
+    fr: 'Patchs d’origine',
+    it: 'Patch originali',
+    es: 'Parches de origen',
+    ja: '配布元のパッチ',
+  },
   // Topbar & Navigation
   reference: { fr: 'Référence', it: 'Riferimento', es: 'Referencia', ja: 'データ' },
   ref: { fr: 'Réf', it: 'Rif', es: 'Ref', ja: '資料' },
@@ -1323,6 +1329,39 @@ export function translatePattern(raw: string, lang: NonEnGuideLang): string | nu
   }
 
   let m: RegExpMatchArray | null;
+
+  if ((m = /^(\d+) to (\d+)$/.exec(s))) {
+    const [, start, end] = m;
+
+    return {
+      fr: `${start} à ${end}`,
+      it: `${start} a ${end}`,
+      es: `${start} a ${end}`,
+      ja: `${start}から${end}`,
+    }[lang];
+  }
+
+  if ((m = /^How the six base stats changed for (\d+) species$/.exec(s))) {
+    const count = m[1];
+
+    return {
+      fr: `Évolution des six stats de base de ${count} espèces`,
+      it: `Variazione delle sei statistiche di base di ${count} specie`,
+      es: `Cambios en las seis estadísticas de base de ${count} especies`,
+      ja: `${count}種のポケモンの六つの種族値の変化`,
+    }[lang];
+  }
+
+  if ((m = /^The (\d+) rules behind Vol\. II$/.exec(s))) {
+    const count = m[1];
+
+    return {
+      fr: `Les ${count} règles du Vol. II`,
+      it: `Le ${count} regole del Vol. II`,
+      es: `Las ${count} reglas del Vol. II`,
+      ja: `Vol. IIの設計を支える${count}のルール`,
+    }[lang];
+  }
 
   // "Chapter N" or "Chapter N · ..."
   if ((m = /^Chapter\s+(\d+)$/i.exec(s))) {

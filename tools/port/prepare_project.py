@@ -171,6 +171,7 @@ def load_compat_manifest(compat_name):
         'id': compat_name,
         'game': data.get('game'),
         'version': data.get('version'),
+        'content_versions': tuple(data.get('content_versions', [data.get('version')])),
         'manifest_path': str(manifest_path.relative_to(ROOT)),
         'patches': tuple(patches),
         'files': files,

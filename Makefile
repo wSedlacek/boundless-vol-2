@@ -23,17 +23,21 @@ BB2_ROM               := $(shell for p in "roms/boundless_black2.nds" "$(MAIN_RE
 BB2_ROM_OUT           := roms/boundless_black2.nds
 LOCAL_3D_BGS          ?= 0
 ifeq ($(LOCAL_3D_BGS),1)
-NDS_EXT_ENV           := BOUNDLESS_LOCAL_EXTENSION=patches/local/battle_bg_3d_ext.py
+rom payload verify verify-vol2: export BOUNDLESS_LOCAL_EXTENSION := patches/local/battle_bg_3d_ext.py
 PORT_3D_FLAG          := --local-3d-bgs
 VOL1_ROM              := build/nds/bb2_vol1_3d.nds
 VOL2_ROM              := build/nds/bb2_vol2_3d.nds
-CIA_OUT               := build/cia-variants/boundless-b2-3d/bb2_vol2_3d.cia
+CIA_BG_SUFFIX         := -3d
 else
-NDS_EXT_ENV           :=
 PORT_3D_FLAG          :=
 VOL1_ROM              := build/nds/bb2_vol1.nds
 VOL2_ROM              := build/nds/bb2_vol2.nds
-CIA_OUT               := build/cia-variants/boundless-b2/bb2_vol2.cia
+CIA_BG_SUFFIX         :=
+endif
+ifeq ($(BOUNDLESS_VARIANT),vol1)
+CIA_OUT               := build/cia-variants/boundless-b2-vol1$(CIA_BG_SUFFIX)/$(notdir $(VOL1_ROM:.nds=.cia))
+else
+CIA_OUT               := build/cia-variants/boundless-b2$(CIA_BG_SUFFIX)/$(notdir $(VOL2_ROM:.nds=.cia))
 endif
 OUT_BB2_XDELTA        := build/release/boundless-black-2-v1.1.0-vol1.xdelta
 OUT_B2_XDELTA         := build/release/boundless-black-2-v1.1.0-vol1-from-black2.xdelta
@@ -94,10 +98,9 @@ base-roms:
 	@test -f "$(BLACK2_ROM)" || (echo "ERROR: Clean Black 2 ROM not found." && exit 1)
 	$(XDELTA3) -f -d -B 536870912 -s "$(BLACK2_ROM)" "$(BB2_PATCH)" "$(BB2_ROM_OUT)"
 
-rom:
+rom: payload
 	@test -n "$(BB2_ROM)" && test -f "$(BB2_ROM)" || (echo "ERROR: Missing base ROM roms/boundless_black2.nds. Run 'make base-roms' first." && exit 1)
-	$(NDS_EXT_ENV) $(MAKE) payload
-	$(NDS_EXT_ENV) LLVM_NM="$(LLVM_NM)" PYTHONPATH=. $(PYTHON) tools/nds/build_patch.py --out "$(VOL1_ROM)"
+	LLVM_NM="$(LLVM_NM)" PYTHONPATH=. $(PYTHON) tools/nds/build_patch.py --out "$(VOL1_ROM)"
 
 vol2: vol2-abilities
 	@test -f "$(VOL1_ROM)" || (echo "ERROR: $(VOL1_ROM) not found. Run 'make rom' first." && exit 1)
@@ -117,12 +120,12 @@ release:
 handoff:
 	PYTHONPATH=. $(PYTHON) tools/nds/emit_handoff.py
 
-verify:
-	$(NDS_EXT_ENV) LLVM_NM="$(LLVM_NM)" PYTHONPATH=. $(PYTHON) tools/nds/verify_rom.py --rom "$(VOL1_ROM)"
+verify: payload
+	LLVM_NM="$(LLVM_NM)" PYTHONPATH=. $(PYTHON) tools/nds/verify_rom.py --rom "$(VOL1_ROM)"
 
-verify-vol2: vol2-abilities
+verify-vol2: payload vol2-abilities
 	@test -f "$(VOL2_ROM)" || (echo "ERROR: $(VOL2_ROM) not found. Run 'make vol2' first." && exit 1)
-	$(NDS_EXT_ENV) LLVM_NM="$(LLVM_NM)" PYTHONPATH=. $(PYTHON) tools/nds/verify_rom.py --rom "$(VOL2_ROM)" --with-vol2
+	LLVM_NM="$(LLVM_NM)" PYTHONPATH=. $(PYTHON) tools/nds/verify_rom.py --rom "$(VOL2_ROM)" --with-vol2
 
 validate-vol2:
 	PYTHONPATH=. $(PYTHON) tools/vol2/validate_vol2.py
@@ -152,6 +155,7 @@ xdelta:
 	@cmp -s "$(VOL1_ROM)" build/nds/_verify_bb2.nds || (echo "ERROR: BB2 xdelta mismatch!" && rm -f build/nds/_verify_bb2.nds && exit 1)
 	@rm -f build/nds/_verify_bb2.nds
 	@if [ -f "$(BLACK2_ROM)" ]; then \
+		set -e; \
 		$(XDELTA3) -f -e -9 -B 536870912 -s "$(BLACK2_ROM)" "$(VOL1_ROM)" "$(OUT_B2_XDELTA)"; \
 		$(XDELTA3) -f -d -B 536870912 -s "$(BLACK2_ROM)" "$(OUT_B2_XDELTA)" build/nds/_verify_b2.nds; \
 		cmp -s "$(VOL1_ROM)" build/nds/_verify_b2.nds || (echo "ERROR: Black 2 xdelta mismatch!" && rm -f build/nds/_verify_b2.nds && exit 1); \
@@ -196,7 +200,7 @@ boundless-clean:
 	$(PORT_ENV) python3 tools/port/build_sdk.py --compat boundless-b2 --clean $(PORT_3D_FLAG)
 
 boundless-status:
-	$(PORT_ENV) $(PYTHON) tools/port/boundless_bridge.py status $(if $(BOUNDLESS_VARIANT),--variant "$(BOUNDLESS_VARIANT)")
+	$(PORT_ENV) $(PYTHON) tools/port/boundless_bridge.py status $(PORT_3D_FLAG) $(if $(BOUNDLESS_VARIANT),--variant "$(BOUNDLESS_VARIANT)")
 
 3ds-cia:
 	$(PORT_ENV) $(PYTHON) tools/port/boundless_bridge.py sync --rebuild-elf $(PORT_3D_FLAG) $(if $(BOUNDLESS_VARIANT),--variant "$(BOUNDLESS_VARIANT)") $(SYNC_FLAGS)

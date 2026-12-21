@@ -14,9 +14,11 @@ The New Nintendo 3DS port compiles natively to ARM11 (`resident` is the sole can
 
 - **Never edit imported upstream files directly.** Always author changes in the owning patch stack and verify `make import-check` stays clean.
 - **Zero patch overlap.** Keep `patches/port/`, `patches/pokebw2/`, and `compat/boundless-b2/patches/` cleanly separated so upstream syncs (`upstream-sync` skill) rebase without conflict. Put Boundless-only gameplay/AI/overworld logic in `compat/boundless-b2/src/`, not in generic `patches/pokebw2/`.
-- **Local 3D battle backgrounds stay untracked.** Tracked `compat/boundless-b2/src/bb2_battle_ext.c` must remain stubbed (`bb2_battle_has_3d_backdrops() { return FALSE; }`). Passing `--local-3d-bgs` (`LOCAL_3D_BGS=1`) overlays gitignored `patches/local/bb2_battle_bg_3d.c` strictly inside `build/workspaces/` and records `"local_3d_bgs": true` in `build/project/black2-boundless-b2/resident/report.json`.
+- **Enhanced backgrounds stay untracked.** Standard 3D backgrounds ship in both volumes and default to off. Passing `--local-3d-bgs` (`LOCAL_3D_BGS=1`) overlays gitignored `patches/local/bb2_battle_bg_3d.c` strictly inside `build/workspaces/` and records `"local_3d_bgs": true` in `build/project/black2-boundless-b2/resident/report.json`.
 - **Single-source options.** Every new 3DS `NITRO_OPT_*` option in `patches/port/0002-nitro-platform-fs-os-options.patch` is auto-discovered by `tools/port/settings_registry.py` and testable via `save_factory.py` (`--set key=val`).
 - **CIA packaging always uses `build_cia.py`.** Never invoke raw `makerom`; `tools/port/build_cia.py` verifies `report.json`, compat RomFS version, animated 3D Kyurem banner fingerprint, 60 FPS HD intro FMVs, and `texcache.bin`.
+
+The native compatibility package serves both volumes. Its `version` must match the ELF and RomFS. The recipe identifies the game volume separately through `content_version`, which must appear in the manifest’s `content_versions` list.
 
 ## Deep references
 
