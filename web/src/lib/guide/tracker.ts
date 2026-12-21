@@ -200,3 +200,109 @@ export function pulseJustChecked(el: HTMLElement | null | undefined, ms = 360): 
   }, ms);
   justCheckedTimers.set(el, timer);
 }
+
+interface TrackerLookup {
+  readonly isTracked: (key: string) => boolean;
+  readonly isEmpty: () => boolean;
+}
+
+let trackerLookup: TrackerLookup = {
+  isTracked: () => false,
+  isEmpty: () => false,
+};
+
+export function registerTrackerLookup(lookup: TrackerLookup): void {
+  trackerLookup = lookup;
+}
+
+export function isTrackerKeyDone(key: string): boolean {
+  return trackerLookup.isTracked(key);
+}
+
+export function isTrackerStoreEmpty(): boolean {
+  return trackerLookup.isEmpty();
+}
+
+export interface TrackerCheckboxLike {
+  readonly dataset: Readonly<Record<string, string | undefined>>;
+  readonly checked: boolean;
+  closest?: (selector: string) => Element | null;
+}
+
+export interface TrackerTemplateLike {
+  readonly content?: TrackerCompletionScope | null;
+}
+
+export interface TrackerCompletionScope {
+  querySelectorAll(selector: string): {
+    forEach(cb: (el: TrackerCheckboxLike | TrackerTemplateLike) => void): void;
+  };
+}
+
+type TrackerNodeCandidate = Element | TrackerCheckboxLike | TrackerTemplateLike;
+
+function isTrackerCheckboxLike(el: TrackerNodeCandidate): el is TrackerCheckboxLike {
+  return 'checked' in el && 'dataset' in el;
+}
+
+function isTrackerTemplateLike(el: TrackerNodeCandidate): el is TrackerTemplateLike {
+  return 'content' in el;
+}
+
+export function countTrackerCompletion(
+  root: ParentNode | TrackerCompletionScope,
+  opts?: {
+    readonly syncRowClasses?: boolean;
+    readonly isTracked?: (key: string) => boolean;
+  },
+): { done: number; total: number } {
+  const seen = new Map<string, boolean>();
+  const syncRows = Boolean(opts?.syncRowClasses);
+  const checkTracked = opts?.isTracked ?? trackerLookup.isTracked;
+
+  root.querySelectorAll('input.trk-cb[data-trk]').forEach((node) => {
+    if (!isTrackerCheckboxLike(node)) {
+      return;
+    }
+    const key = node.dataset['trk']?.trim();
+    const checked = node.checked;
+    if (key) {
+      seen.set(key, Boolean(seen.get(key)) || checked);
+    }
+    if (syncRows && typeof node.closest === 'function') {
+      const row = node.closest('.ak-row, .enc-chip, .rt-card');
+      if (row) {
+        row.classList.toggle('done', checked);
+        row.classList.toggle('is-done', checked);
+      }
+    }
+  });
+
+  root.querySelectorAll('template.st-tpl, template.rt-tpl').forEach((node) => {
+    if (!isTrackerTemplateLike(node)) {
+      return;
+    }
+    const content = node.content;
+    if (!content || typeof content.querySelectorAll !== 'function') {
+      return;
+    }
+    content.querySelectorAll('input.trk-cb[data-trk]').forEach((cb) => {
+      if (!isTrackerCheckboxLike(cb)) {
+        return;
+      }
+      const key = cb.dataset['trk']?.trim();
+      if (!key || seen.has(key)) {
+        return;
+      }
+      seen.set(key, cb.checked || checkTracked(key));
+    });
+  });
+
+  let done = 0;
+  for (const checked of seen.values()) {
+    if (checked) {
+      done += 1;
+    }
+  }
+  return { done, total: seen.size };
+}

@@ -1211,6 +1211,7 @@ export function createVirtualizerController(ctx: GuideEngineContext): Virtualize
     prepareQueue.delete(el);
     const fragment = prepared?.html === htmlStr ? prepared.fragment : parseCard(htmlStr);
     _prehydrateFragment(fragment);
+    ctx.tracker.syncTrkRoot(fragment);
     const arriving =
       rectBefore &&
       rectBefore.bottom > anchorCutoff &&

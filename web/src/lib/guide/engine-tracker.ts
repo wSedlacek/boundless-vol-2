@@ -4,13 +4,24 @@ import { GYM_BADGES, TRK_TOTALS_INIT, esc } from '../assets';
 import { DEX_IDX, dexIdxReady, ensureCoreLoaded, ensureDexLoaded } from '../data';
 import { TRK, saveTrk, isTrk, appState, showGuideToast } from '../state.svelte';
 import { saveTrkPct, getSavedTrkPct } from '../boot-sync';
-import { computeGroupState, computeTrackerStats, parseTrackerImportJson, pulseJustChecked } from './index';
-import { refreshRouteHeaderProgress } from './editorial';
+import {
+  computeGroupState,
+  computeTrackerStats,
+  parseTrackerImportJson,
+  pulseJustChecked,
+  registerTrackerLookup,
+} from './tracker';
+import { refreshRouteHeaderProgress, syncChapterTransitRailsV2, syncChecklistProgressV2 } from './editorial';
 import { syncGuideTrackerSet, writeGuidePrefSync } from './services';
 import type { TrackerCategoryKey, TrackerTotals } from './index';
 import { GIFT_CHOICE_KEY, isStarter } from './engine-context';
 import type { GuideDomRoot, GuideEngineContext, TrackerController } from './engine-context';
 import { _renderBkRow, _trkUiIc } from './engine-renderers';
+
+registerTrackerLookup({
+  isTracked: isTrk,
+  isEmpty: () => Object.keys(TRK).length === 0,
+});
 
 export function syncActionPillLabel(lbl: Element, on: boolean, partialText?: string): void {
   if (!isHtmlElement(lbl) || !lbl.classList.contains('trk-action-pill')) {
@@ -116,10 +127,34 @@ export function cancelResetAllTrk(): void {
 
 export function syncTrkKey(key: string): void {
   const on = isTrk(key);
+  const touchedSpreads = new Set<HTMLElement>();
+  const touchedChecklists = new Set<HTMLElement>();
+  const touchedChapters = new Set<HTMLElement>();
   document.querySelectorAll(`.trk-cb[data-trk="${CSS.escape(key)}"]`).forEach((cb) => {
     if (isHtmlInputElement(cb)) {
       applyTrkToEl(cb, on);
+      const spread = cb.closest<HTMLElement>('.route-spread');
+      if (spread) {
+        touchedSpreads.add(spread);
+      }
+      const box = cb.closest<HTMLElement>('.ch-obj-box, .sidebar-box.obj-box, .ch-pickups, .sidebar-box.item-box');
+      if (box) {
+        touchedChecklists.add(box);
+      }
+      const ch = cb.closest<HTMLElement>('section.chapter');
+      if (ch) {
+        touchedChapters.add(ch);
+      }
     }
+  });
+  touchedSpreads.forEach((spread) => {
+    refreshRouteHeaderProgress(spread);
+  });
+  touchedChecklists.forEach((box) => {
+    syncChecklistProgressV2(box);
+  });
+  touchedChapters.forEach((ch) => {
+    syncChapterTransitRailsV2(ch);
   });
 }
 
@@ -188,6 +223,9 @@ export function _syncTrkRoot(root: GuideDomRoot | null | undefined): void {
   if (typeof syncTrkGroups === 'function') {
     syncTrkGroups(root);
   }
+  refreshRouteHeaderProgress(root);
+  syncChecklistProgressV2(root);
+  syncChapterTransitRailsV2(root);
 }
 
 export function resetAllTrk(): void {
@@ -704,6 +742,8 @@ export function createTrackerController(ctx: GuideEngineContext): TrackerControl
     syncTrkGroups(document);
     updateTrackerBtn();
     refreshRouteHeaderProgress(document);
+    syncChecklistProgressV2(document);
+    syncChapterTransitRailsV2(document);
   }
 
   function boot(): void {
@@ -769,6 +809,7 @@ export function createTrackerController(ctx: GuideEngineContext): TrackerControl
       saveTrk();
       updateTrackerBtn(on ? { userCheck: true } : undefined);
       refreshRouteHeaderProgress(document);
+      syncChecklistProgressV2(document);
       if (touchedMon) {
         ensureCoreLoaded().catch(() => {});
         ensureDexLoaded()

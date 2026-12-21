@@ -26,6 +26,8 @@ import {
   resolveDexEditorialArt,
 } from '../src/lib/guide';
 import type { EditorialScoutingContext, TrackerTotals } from '../src/lib/guide';
+import { countTrackerCompletion } from '../src/lib/guide/tracker';
+import type { TrackerCheckboxLike, TrackerCompletionScope } from '../src/lib/guide/tracker';
 import { TYPE_NAMES } from '../src/lib/profile';
 import type { DexEntry, TrainerMon, TrainerRec } from '../src/lib/types';
 
@@ -141,6 +143,51 @@ test('computeGroupState reports unchecked, indeterminate, and checked accurately
     done: 3,
     total: 3,
   });
+});
+
+function makeMockTrackerCb(trk: string, checked: boolean): TrackerCheckboxLike {
+  return {
+    dataset: { trk },
+    checked,
+    closest: () => null,
+  };
+}
+
+test('countTrackerCompletion deduplicates repeated data-trk keys and includes unhydrated templates', () => {
+  const liveCbs = [
+    makeMockTrackerCb('mp:445:8', true),
+    makeMockTrackerCb('tr:181', true),
+    makeMockTrackerCb('tr:181', true), // duplicate in Atlas Key + Route Trainer card
+    makeMockTrackerCb('mon:179', false),
+    makeMockTrackerCb('mon:179', false), // duplicate in Outer + Inner grass
+  ];
+  const tplCbs = [
+    makeMockTrackerCb('mon:179', false), // already live (unchecked live must stay unchecked even if isTracked says true)
+    makeMockTrackerCb('mon:194', false), // seasonal-only key inside unhydrated <template class="st-tpl">
+    makeMockTrackerCb('mon:585', false), // seasonal-only key, not tracked
+  ];
+  const fakeRoot: TrackerCompletionScope = {
+    querySelectorAll(selector: string) {
+      if (selector === 'input.trk-cb[data-trk]') {
+        return liveCbs;
+      }
+      if (selector === 'template.st-tpl, template.rt-tpl') {
+        return [
+          {
+            content: {
+              querySelectorAll: () => tplCbs,
+            },
+          },
+        ];
+      }
+      return [];
+    },
+  };
+
+  const tracked = new Set(['mon:179', 'mon:194']);
+  const counts = countTrackerCompletion(fakeRoot, { isTracked: (k) => tracked.has(k) });
+  // Unique keys: mp:445:8 (done), tr:181 (done), mon:179 (unchecked live), mon:194 (done via template), mon:585 (unchecked)
+  expect(counts).toEqual({ done: 3, total: 5 });
 });
 
 // 2. Debounced filter engine
