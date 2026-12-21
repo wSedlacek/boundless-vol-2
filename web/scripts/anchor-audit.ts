@@ -185,18 +185,20 @@ async function auditJourneyJump(page: Page): Promise<void> {
       const deadline = performance.now() + 10_000;
       while (true) {
         await new Promise<number>(requestAnimationFrame);
+        // Chapters are separate routes, so the landed page decides the milestone.
+        // The clicked milestone may light up while the next page is still loading.
         const current = document.querySelector('.j-step.current');
-        const expected = scrollY === 0 ? intro : chapter;
-        if (current !== expected) {
-          errors.add('wrong milestone at ' + scrollY);
+        const expected = location.pathname.endsWith('/ch-9') ? chapter : intro;
+        if (current !== expected && current !== target) {
+          errors.add('wrong milestone at ' + location.pathname);
         }
-        const dotEl = expected.querySelector('.j-dot');
+        const dotEl = (current === target ? target : expected).querySelector('.j-dot');
         if (!dotEl) {
           throw new Error('Missing journey dot');
         }
         const dot = dotEl.getBoundingClientRect();
         if (Math.abs(fill.getBoundingClientRect().right - dot.left - dot.width / 2) > 1) {
-          errors.add('fill out of sync at ' + scrollY);
+          errors.add('fill out of sync at ' + location.pathname);
         }
         if (
           journeyInner.getAnimations({ subtree: true }).some((a) => {
@@ -210,7 +212,7 @@ async function auditJourneyJump(page: Page): Promise<void> {
         ) {
           errors.add('dot still transitioning after jump');
         }
-        if (target === expected) {
+        if (target === expected && current === target) {
           break;
         }
         if (performance.now() > deadline) {

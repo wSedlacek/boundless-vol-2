@@ -873,7 +873,8 @@
     {#if appState.view === 'vol3' && CampaignDirectory}
       <CampaignDirectory />
     {:else if appState.view === 'vol3'}
-      <div class="mx-auto mt-5 w-full max-w-[1120px] px-5">
+      <!-- Reserve the directory's height so the footer starts below the fold. -->
+      <div class="mx-auto mt-5 min-h-[82rem] w-full max-w-[1120px] px-5">
         {#if viewErrors.vol3}
           <ViewLoadError stale={viewErrors.vol3.stale} onRetry={() => retryView('vol3')} />
         {:else}

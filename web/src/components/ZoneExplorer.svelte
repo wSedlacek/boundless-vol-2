@@ -182,4 +182,6 @@
       </ProgressList>
     {/if}
   </ProgressExplorer>
+{:else}
+  <div class="pf-skel mx-3 min-h-[60vh] rounded-md bg-muted sm:mx-4" aria-busy="true"></div>
 {/if}

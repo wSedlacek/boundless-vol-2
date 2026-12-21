@@ -484,6 +484,16 @@ export function initProfileEngine(deps: ProfileEngineDeps): void {
         break;
       }
       case 'zones': {
+        // Catch details lengthen every missing row, so wait for them before the first paint.
+        if (!catchDetails) {
+          void import('./profile/catch-details').then(({ catchDetails: load }) => {
+            catchDetails = load;
+            pfMarkDirty('zones');
+            pfFlushDirtyPanels();
+          });
+          break;
+        }
+        const describe = catchDetails;
         const visited = new Set((PF.visitedZones ?? []).flatMap((id) => PF_DATA.zones?.[String(id)]?.[1] ?? []));
         zoneExplorer.plan = ctx.trainerDex.renderZonePlan;
         zoneExplorer.snapshot = {
@@ -491,20 +501,11 @@ export function initProfileEngine(deps: ProfileEngineDeps): void {
           caught: ctx.team.pfGetMergedCaughtSet(),
           names: DEX_BASE_BY_ID,
           visited,
-          ...(catchDetails && {
-            describe: (zoneId: number, season: number, dexId: number) => {
-              const entry = DEX_BASE_BY_ID.get(dexId);
-              return entry ? (catchDetails?.(zoneId, season, entry) ?? '') : '';
-            },
-          }),
+          describe: (zoneId: number, season: number, dexId: number) => {
+            const entry = DEX_BASE_BY_ID.get(dexId);
+            return entry ? describe(zoneId, season, entry) : '';
+          },
         };
-        if (!catchDetails) {
-          void import('./profile/catch-details').then(({ catchDetails: load }) => {
-            catchDetails = load;
-            pfMarkDirty('zones');
-            pfFlushDirtyPanels();
-          });
-        }
         break;
       }
       case 'trainers': {
