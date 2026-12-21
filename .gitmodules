@@ -1,9 +1,12 @@
 [submodule "patches/upstream/bb2-patch-collection"]
 	path = patches/nds/upstream/bb2-patch-collection
 	url = https://github.com/mymicrowaveisdry-web/boundless-black2-patch-collection.git
+	shallow = true
 [submodule "patches/upstream/bb2-ost-patch"]
 	path = patches/nds/upstream/bb2-ost-patch
 	url = https://github.com/teezgo/Boundless-Black-2-OST-Patch-Trainers-Legendary.git
+	shallow = true
 [submodule "patches/upstream/bb2-definitive-edition"]
 	path = patches/nds/upstream/bb2-definitive-edition
 	url = https://github.com/rep0mancer/boundless-black-2-graf-keks-definitive-edition.git
+	shallow = true

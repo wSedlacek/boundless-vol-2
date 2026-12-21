@@ -53,6 +53,12 @@ async function measure({
   }
   let first = true;
   let readyAt: number | undefined;
+  let lastChange = start;
+  const changes = new MutationObserver(() => {
+    lastChange = performance.now();
+  });
+  changes.observe(document.body, { childList: true, subtree: true, characterData: true });
+  let settled = false;
   let samples = 0;
   do {
     await new Promise<number>(requestAnimationFrame);
@@ -109,17 +115,22 @@ async function measure({
       const rect = n.getBoundingClientRect();
       return rect.width && rect.top < innerHeight && rect.bottom > 0;
     });
-    if (location.pathname === path && !loading && root.innerText.trim()) {
+    if (location.pathname === path && !loading && document.fonts.status === 'loaded' && root.innerText.trim()) {
       readyAt ??= performance.now();
     } else {
       readyAt = undefined;
     }
-    if (readyAt && performance.now() - readyAt >= 600) {
+    // Direct loads include delayed boot work. Warm routes can finish after a
+    // quiet render window, with the original observation period as a fallback.
+    const now = performance.now();
+    if (readyAt && (now - readyAt >= 600 || (!direct && now - Math.max(readyAt, lastChange) >= 300 && samples >= 6))) {
+      settled = true;
       break;
     }
   } while (performance.now() - start < 15_000);
   observer.disconnect();
-  if (!readyAt || performance.now() - readyAt < 600) {
+  changes.disconnect();
+  if (!settled) {
     issues.add('did not settle at ' + path + ' (at ' + location.pathname + ')');
   }
   return [...issues].slice(0, 5);
@@ -150,7 +161,11 @@ const splitHeader: Plugin = {
 
 const runAudit = async (browser: Browser, baseURL: string): Promise<void> => {
   const failures: string[] = [];
-  const queue = [320, 390, 869, 1440];
+  const shard = process.env['NAVIGATION_SHARD'];
+  if (shard !== undefined && shard !== '1' && shard !== '2') {
+    throw new Error('NAVIGATION_SHARD must be 1 or 2');
+  }
+  const queue = [320, 390, 869, 1440].filter((_, i) => !shard || (i % 2) + 1 === Number(shard));
   // Avoid starving 2-vCPU CI runners with 4 simultaneous Chromium renderers.
   const workers = Math.min(queue.length, Math.max(2, Math.floor(availableParallelism() / 2)));
   const runViewport = async (width: number): Promise<void> => {

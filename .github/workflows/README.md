@@ -4,8 +4,17 @@ Actions are pinned to release commits. Dependabot groups GitHub Actions updates 
 
 ## Pull requests to main
 
-`ci.yml` reports one **Boundless quality** check for every PR. New commits cancel
-older runs on the same PR. The same checks run on pushes to main, merge queue entries and manual runs.
+Four required checks can start together. **NDS and guide checks** runs static
+checks and localization unit tests. **3DS quality** runs the native host checks.
+**Guide and patcher tests** and **Guide builds and browser audits** each build
+the guide locally. The latter also builds the decoder, generates the translation
+inventory for the icon audit and uploads its verified build for Pages when needed.
+They split navigation by viewport (320/869 and 390/1440). Locally, run
+`cd web && bun run audit:navigation` after building to exercise all widths, or
+set `NAVIGATION_SHARD=1` or `2` to reproduce a single runner.
+
+CI skips the base xdelta and submodules. New commits cancel older runs on the same
+PR. The same checks run on pushes to main, merge queue entries and manual runs.
 
 - Ruff checks Python for syntax errors, undefined names and invalid control flow.
 - Clang checks ARM C sources with the project flags. Unit tests exercise the native
@@ -15,14 +24,15 @@ older runs on the same PR. The same checks run on pushes to main, merge queue en
 - Every run checks application, test and Svelte types, formatting and lint diagnostics.
   Node runs the custom rule tests. Bun and Vite+ run the guide suite. Both the
   decoder and guide builds must complete without warnings. CI also checks
-  Progress Tracker contrast in both themes.
+  Progress Tracker contrast in both themes and navigation across routes.
 
-CI and Pages use proto to install Python, Node.js and Bun from the root [tool pins](../../.prototools). Local checks also need Ruff 0.17.7, Clang and xdelta3.
+CI uses proto to install Python, Node.js and Bun from the root [tool pins](../../.prototools). Local checks also need Ruff 0.17.7, Clang and xdelta3.
 
 ```sh
 proto install
 ruff check --select E9,F63,F7,F82 tools tests research
-make ci-core SHELL=/bin/bash PYTHON=python3 ARM_CC=clang
+make ci-nds SHELL=/bin/bash PYTHON=python3 ARM_CC=clang
+make ci-3ds SHELL=/bin/bash
 python3 tools/guide/export_web_data.py --unpack --web web
 (cd web && bun install --frozen-lockfile && bun run i18n:test && bun run i18n:check && bun run verify)
 make audit-contrast
@@ -30,8 +40,9 @@ make audit-contrast
 
 ## Deployment and ROM verification
 
-`pages.yml` builds and deploys the guide on relevant pushes to `main` or manual
-dispatch. Keep proprietary ROMs, saves, private extensions and emulator runs local.
+After all checks pass on relevant pushes to `main`, CI calls `pages.yml` to
+deploy the tested artifact. For manual deployment, run CI on `main` with the
+deploy option enabled. Keep proprietary ROMs, saves, private extensions and emulator runs local.
 
 ## Local Pre-Merge Verification
 

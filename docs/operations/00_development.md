@@ -2,6 +2,16 @@
 
 ## First checkout
 
+The [quick start](../../README.md#quick-start) clones the three patch submodules in parallel and fetches historical file contents on demand. Guide development and ROM-free CI can skip submodules.
+
+To check out the pinned patches in an existing clone or new worktree, run
+
+```sh
+git submodule update --init --recursive --jobs 3 --filter=blob:none
+```
+
+New submodules default to shallow history. Existing full histories stay intact. For full offline submodule history, replace `--filter=blob:none` with `--no-recommend-shallow` on first initialization. `make update-upstream` fetches missing commit history before merging.
+
 Install Python 3, LLVM (`clang`, `ld.lld`, `llvm-objcopy`, `llvm-nm`), `xdelta3`, Bun (for `web/`), and devkitPro/devkitARM (for native 3DS builds). From the repository root:
 
 ```sh
