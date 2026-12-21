@@ -102,7 +102,7 @@
       <div class="prov-head">
         <span aria-hidden="true" class="icon-[lucide--shield-check] size-4 text-[var(--success-fg)] shrink-0"></span>
         <span class="font-mono text-[10px] font-bold tracking-[0.12em] uppercase text-[var(--success-fg)]">
-          Verified Clean-Room Provenance
+          Clean-Room Provenance Verified
         </span>
       </div>
       <dl class="prov-list m-0">
