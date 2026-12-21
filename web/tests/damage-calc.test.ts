@@ -100,6 +100,49 @@ describe('Gen 5 Damage Calculator engine', () => {
     expect(stats).toEqual([184, 182, 115, 90, 105, 169]);
   });
 
+  it('accounts for a single healing berry without changing damage rolls or reviving a fainted target', () => {
+    const field = makeField();
+    const hit = (item: string, ab = '', lv = 80) =>
+      calculateDamage(
+        GARCHOMP,
+        makeSide({ lv, ab }),
+        HAXORUS,
+        makeSide({ item }),
+        { id: 69, name: 'Seismic Toss', cat: 1, type: TYPE_ID.Fighting, bp: 1 },
+        field,
+      );
+    const plain = hit('');
+    expect(plain.maxHp).toBe(151);
+    expect(plain.koTier).toBe('2hko');
+    for (const [key, restored] of [
+      ['oranberry', 10],
+      ['sitrusberry', 37],
+    ] as const) {
+      const res = hit(key);
+      expect(res.rolls).toEqual(plain.rolls);
+      expect(res.remMinPct).toBe(Number((((71 + restored) * 100) / 151).toFixed(1)));
+      expect(res.koTier).toBe('3hko');
+      expect(hit(key, 'Unnerve').remMinPct).toBe(plain.remMinPct);
+      expect(hit(key, '', 151).remMaxPct).toBe(0);
+      expect(hit(key, '', 75).remMaxPct).toBe(hit('', '', 75).remMaxPct);
+    }
+  });
+  it('checks intermediate rolls that cross the Sitrus threshold', () => {
+    const result = calculateDamage(
+      GARCHOMP,
+      makeSide(),
+      HAXORUS,
+      makeSide({ item: 'sitrusberry' }),
+      { id: 38, name: 'Double-Edge', cat: 1, type: TYPE_ID.Normal, bp: 130 },
+      makeField(),
+    );
+    const remaining = result.rolls.map((d) => 151 - d + (d >= 76 ? 37 : 0));
+    expect(result.lo).toBeLessThan(76);
+    expect(result.hi).toBeGreaterThan(76);
+    expect(result.remMinPct).toBe(Number(((Math.min(...remaining) * 100) / 151).toFixed(1)));
+    expect(result.remMaxPct).toBe(Number(((Math.max(...remaining) * 100) / 151).toFixed(1)));
+    expect(result.koVerdict).toBe('Possible 2HKO');
+  });
   it('calculates STAB super-effective OHKO and 16 rolls cleanly', () => {
     const res = calculateDamage(
       GARCHOMP,
@@ -262,7 +305,8 @@ describe('Gen 5 Damage Calculator engine', () => {
     expect(mapItemNameToCalcKey('Dragon Gem')).toBe(`gem:${TYPE_ID.Dragon}`);
     expect(mapItemNameToCalcKey('Miracle Seed')).toBe(`typeboost:${TYPE_ID.Grass}`);
     expect(mapItemNameToCalcKey('Focus Sash')).toBe('focussash');
-    expect(mapItemNameToCalcKey('Oran Berry')).toBe('other');
+    expect(mapItemNameToCalcKey('Oran Berry')).toBe('oranberry');
+    expect(mapItemNameToCalcKey('Sitrus Berry')).toBe('sitrusberry');
     expect(mapItemNameToCalcKey('Booster Energy')).toBe('boosterenergy');
     expect(mapItemNameToCalcKey('Wide Lens')).toBe('widelens');
     expect(mapItemNameToCalcKey('Scizorite')).toBe('megastone');

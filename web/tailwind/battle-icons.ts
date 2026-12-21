@@ -56,7 +56,7 @@ const compactDescendant =
 
 // Unified condensed micro type pills (icon + mono code) across encounters, modals, trainer weaknesses & learnsets
 const unifiedMicroTypePills =
-  '.enc-chip .t-img-xs, .enc-chip .t-img-sm, .enc-types .t-img-xs, .enc-types .t-img-sm, .v2-enc-cell .t-img-xs, .v2-enc-cell .t-img-sm, .gp-ls-tbl .t-img-sm, .gp-moves .t-img-sm, .gp-ls-wrap .ls-tbl .t-img-sm, .ls-tbl .t-img-sm, .encounter-moves .trm-mv .t-img, .encounter-moves .trm-mv .t-img-sm, .trm-mv .t-img, .mcb-mv-top .t-img-sm, .gm-mon-tile-sub .t-img, .gm-mon-tile-sub .t-img-sm, .gm-comp-card .t-img-sm, .trm-wk-chip .t-img, .trm-wk-chip .t-img-sm, .us-types-inline .t-img-sm';
+  '.enc-chip .t-img-xs, .enc-chip .t-img-sm, .enc-types .t-img-xs, .enc-types .t-img-sm, .v2-enc-cell .t-img-xs, .v2-enc-cell .t-img-sm, .gp-ls-tbl .t-img-sm, .gp-moves .t-img-sm, .gp-ls-wrap .ls-tbl .t-img-sm, .ls-tbl .t-img-sm, .encounter-moves .trm-mv .t-img, .encounter-moves .trm-mv .t-img-sm, .trm-mv .t-img, .mcb-mv-top .t-img-sm, .gm-mon-tile-sub .t-img, .gm-mon-tile-sub .t-img-sm, .gm-comp-card .t-img-sm, .us-types-inline .t-img-sm';
 
 // Unified condensed PHY/SPC/STA move category micro-tags across gift movesets, learnsets, trainer rows & search
 const unifiedMicroCatPills =

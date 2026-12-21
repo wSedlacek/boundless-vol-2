@@ -77,7 +77,12 @@
         var path = (location.pathname || '/').replace(/\/+$/, '') || '/';
         var pathHead = path.split('/').filter(Boolean)[0] || '';
         var h = (location.hash || '').slice(1);
-        if (path === '/tools/sync' || (path === '/' && (h === 'vol-sync' || h === 'tool-sync'))) {
+        var chapterRoute = /^\/guide\/(vol[23])\/([^/]+)$/.exec(path);
+        if (chapterRoute) {
+          document.documentElement.dataset.edition = chapterRoute[1];
+          document.documentElement.dataset.bootSection = chapterRoute[2].replace(/^bw1-/, 'v3-ch-');
+        }
+        if (path === '/tools/sync') {
           document.documentElement.dataset.syncBoot = '1';
           try {
             var profile = JSON.parse(localStorage.getItem('bb2_vol2_profile_v1') || 'null');
@@ -95,37 +100,12 @@
           pathHead === 'map' ||
           pathHead === 'methodology' ||
           pathHead === 'credits' ||
-          pathHead === 'features'
+          pathHead === 'features' ||
+          pathHead === 'vol3'
         ) {
           document.documentElement.dataset.ssrSkip = '1';
           document.documentElement.dataset.view = pathHead === 'tools' ? 'profile' : pathHead;
-        } else if (
-          h === 'vol2-dex' ||
-          h === 'view-dex' ||
-          h === 'vol-profile' ||
-          h === 'view-profile' ||
-          h === 'vol-sync' ||
-          h === 'vol-tools' ||
-          h === 'vol-patcher' ||
-          h === 'view-patcher' ||
-          h === 'vol-methodology' ||
-          h === 'vol-credits' ||
-          h === 'view-methodology' ||
-          h === 'view-credits' ||
-          h === 'vol-features' ||
-          h === 'view-features' ||
-          h === 'vol-ref' ||
-          h === 'view-ref' ||
-          h === 'controls-options' ||
-          h === 'type-chart-sec' ||
-          h === 'trainers-school' ||
-          /^(?:app|tool|pf|mart|grotto|leg|trade|ki|tm|hm|mv|wh|tutor|fac|note-ki|note-mech|methodology|credits|features)-/.test(
-            h,
-          )
-        ) {
-          // Legacy hash hubs still skip SSR until main.ts migrates them to pathnames
-          document.documentElement.dataset.ssrSkip = '1';
-        } else if (h && h !== 'top' && h !== 'view-guide') {
+        } else if (chapterRoute || (h && h !== 'top' && h !== 'view-guide')) {
           document.documentElement.dataset.ssrHash = '1';
           // The saved pixel offset belongs to a different set of mounted blocks.
           history.scrollRestoration = 'manual';
@@ -1088,10 +1068,9 @@
     <script>
       (() => {
         if (!document.documentElement.dataset.ssrHash) return;
-        const anchor = location.hash.slice(1);
-        const groups = /* chapter-anchor-data */ null;
-        const section = Object.keys(groups || {}).find((key) => groups[key].includes(' ' + anchor + ' ')) || anchor;
-        document.documentElement.dataset.bootSection = section;
+        const section = document.documentElement.dataset.bootSection;
+        if (!section) return;
+        const anchor = location.hash.slice(1) || section;
         // A nested anchor can sit between two dots. Reuse the measured fill
         // for this tab while the chapter's blocks are still absent.
         let saved;

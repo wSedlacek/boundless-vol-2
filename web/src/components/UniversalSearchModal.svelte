@@ -1,4 +1,9 @@
 <script lang="ts">
+  import CategoryIcon from '$lib/components/guide/CategoryIcon.svelte';
+  import TypeIcon from '$lib/components/guide/TypeIcon.svelte';
+  import { campaignTrainers } from '$lib/guide/battle-records';
+  import { nuvemaStarter } from '$lib/vol3-starters';
+  import UiIcon from '$lib/components/layout/UiIcon.svelte';
   import * as InputGroup from '$lib/components/ui/input-group';
   import * as Dialog from '$lib/components/ui/dialog';
   import * as RadioGroup from '$lib/components/ui/radio-group';
@@ -71,6 +76,9 @@
 
   let inputEl: HTMLInputElement | null = $state(null);
   let _builtIndex = $state.raw<Array<SearchEntry>>([]);
+  const starter = $derived(nuvemaStarter(appState.giftChoices));
+  const campaign = $derived(appState.edition === 'vol3' ? `vol3-${starter}` : 'vol2');
+  let indexedCampaign = '';
   let indexedDexList: typeof DEX | null = null;
   let indexedMap: ReturnType<typeof getWorldMapSync> = null;
   let indexedTutors: ReturnType<typeof getTutorsSync> = null;
@@ -149,12 +157,6 @@
     section: 'search.cat.section',
   };
 
-  const MOVE_CAT_ICON: Record<number, string> = {
-    0: 'icon-[lucide--activity]',
-    1: 'icon-[lucide--hand-fist]',
-    2: 'icon-[lucide--wand-sparkles]',
-  };
-
   function moveTypeSlug(item: SearchEntry | RecentSearchRecord): string | null {
     const ti = item.typeIds?.[0];
     const nm = ti !== null && ti !== undefined ? TYPES[ti] : undefined;
@@ -189,7 +191,7 @@
     const nextTutors = getTutorsSync();
     const dexList = DEX.length > 0 ? DEX : DEX_IDX;
 
-    if (_builtIndex.length > 0 && indexedDexList === dexList) {
+    if (_builtIndex.length > 0 && indexedCampaign === campaign && indexedDexList === dexList) {
       if (indexedMap !== nextMap || indexedTutors !== nextTutors) {
         _builtIndex = enrichUniversalSearchIndex(_builtIndex, {
           tutors: indexedTutors !== nextTutors ? nextTutors : null,
@@ -202,6 +204,7 @@
       return;
     }
 
+    indexedCampaign = campaign;
     indexedDexList = dexList;
     indexedMap = nextMap;
     indexedTutors = nextTutors;
@@ -210,9 +213,10 @@
       moves: MOVES,
       tmStd: TM_STD,
       tmExt: TM_EXT,
+      edition: appState.edition,
       itemsDb: ITEMS_DB,
       abilitiesDb: ABILITIES_DB,
-      trainers: getTrainers(),
+      trainers: campaignTrainers(getTrainers(), appState.edition, starter),
       mapsMeta: MAPS_META,
       types: TYPES,
       catLabels: CAT_LBL,
@@ -227,13 +231,19 @@
   const prepareIndex = Effect.suspend(() => {
     const needsCore = !coreReady || (!dexIdxReady && !dexReady);
     loading = needsCore;
-    if (!needsCore && _builtIndex.length && indexedMap && indexedTutors) {
+    if (indexedCampaign === campaign && !needsCore && _builtIndex.length && indexedMap && indexedTutors) {
       return Effect.void;
     }
 
     return searchUpdates(() => {
       loading = false;
-      if (needsCore || !_builtIndex.length || indexedMap !== getWorldMapSync() || indexedTutors !== getTutorsSync()) {
+      if (
+        indexedCampaign !== campaign ||
+        needsCore ||
+        !_builtIndex.length ||
+        indexedMap !== getWorldMapSync() ||
+        indexedTutors !== getTutorsSync()
+      ) {
         rebuildIndex();
       }
     });
@@ -664,7 +674,7 @@
         {#if openingDetail}
           <Spinner class="size-[17px]" />
         {:else}
-          <span aria-hidden="true" class="ui-ic icon-[lucide--search]"></span>
+          <UiIcon icon="icon-[lucide--search]" />
         {/if}
       </span>
       <InputGroup.Input
@@ -786,9 +796,6 @@
           <div class="loading-preview us-state-ttl text-sm font-extrabold text-foreground">
             <Spinner class="inline-block align-middle" /> Loading guide index…
           </div>
-          <div class="us-state-sub">
-            Indexing 1,372 Pokémon, 919 moves, 715 items, 326 abilities, 867 trainers &amp; 215 maps
-          </div>
         </Empty.Root>
       {:else if parsed.tokens.length > 0}
         {#if searchResult.items.length === 0}
@@ -890,21 +897,7 @@
                         decoding="async"
                       />
                     {:else if item.cat === 'move' && moveSlug}
-                      <i
-                        class="us-mv-thumb t-bg-{moveSlug}"
-                        role="img"
-                        aria-label={mCat !== null && CAT_LBL[mCat]
-                          ? `${TYPES[item.typeIds?.[0] ?? 0]} · ${CAT_LBL[mCat]}`
-                          : TYPES[item.typeIds?.[0] ?? 0]}
-                        title={mCat !== null && CAT_LBL[mCat]
-                          ? `${TYPES[item.typeIds?.[0] ?? 0]} · ${CAT_LBL[mCat]}`
-                          : TYPES[item.typeIds?.[0] ?? 0]}
-                      >
-                        <span
-                          class={[MOVE_CAT_ICON[mCat ?? 1] || 'icon-[lucide--sparkles]', 'size-3.5 text-white']}
-                          aria-hidden="true"
-                        ></span>
-                      </i>
+                      <TypeIcon name={TYPES[item.typeIds?.[0] ?? 0]} size="thumbnail" category={mCat} />
                     {:else}
                       <svg class="ui-ic size-4 text-current!" aria-hidden="true">
                         <use href="#ic-{item.iconId || 'book'}" />
@@ -930,22 +923,12 @@
                         <span class="us-types-inline inline-flex items-center gap-[3px] shrink-0">
                           {#each item.typeIds as ti (ti)}
                             {#if TYPES[ti]}
-                              <i
-                                class="t-img-sm t-bg-{TYPES[ti]?.toLowerCase()}"
-                                role="img"
-                                aria-label={TYPES[ti]}
-                                title={TYPES[ti]}
-                              ></i>
+                              <TypeIcon name={TYPES[ti]} size="small" />
                             {/if}
                           {/each}
                         </span>
                       {:else if item.cat === 'move' && item.moveCat != null && CAT_LBL[item.moveCat]}
-                        <i
-                          class="cat-img-sm cat-bg-{item.moveCat}"
-                          role="img"
-                          aria-label={CAT_LBL[item.moveCat]}
-                          title={CAT_LBL[item.moveCat]}
-                        ></i>
+                        <CategoryIcon category={item.moveCat} small />
                       {/if}
                     </div>
                     <div class="us-sub">
@@ -959,12 +942,7 @@
 
                   <div class="us-right">
                     {#if item.cat === 'move' && moveSlug}
-                      <i
-                        class="t-img t-bg-{moveSlug}"
-                        role="img"
-                        aria-label={TYPES[item.typeIds?.[0] ?? 0]}
-                        title={TYPES[item.typeIds?.[0] ?? 0]}
-                      ></i>
+                      <TypeIcon name={TYPES[item.typeIds?.[0] ?? 0]} />
                     {/if}
                     {#if item.badge && !moveBadgeIsType(item)}
                       <Badge
@@ -1072,21 +1050,7 @@
                       decoding="async"
                     />
                   {:else if item.cat === 'move' && moveSlug}
-                    <i
-                      class="us-mv-thumb t-bg-{moveSlug}"
-                      role="img"
-                      aria-label={mCat !== null && CAT_LBL[mCat]
-                        ? `${TYPES[item.typeIds?.[0] ?? 0]} · ${CAT_LBL[mCat]}`
-                        : TYPES[item.typeIds?.[0] ?? 0]}
-                      title={mCat !== null && CAT_LBL[mCat]
-                        ? `${TYPES[item.typeIds?.[0] ?? 0]} · ${CAT_LBL[mCat]}`
-                        : TYPES[item.typeIds?.[0] ?? 0]}
-                    >
-                      <span
-                        class={[MOVE_CAT_ICON[mCat ?? 1] || 'icon-[lucide--sparkles]', 'size-3.5 text-white']}
-                        aria-hidden="true"
-                      ></span>
-                    </i>
+                    <TypeIcon name={TYPES[item.typeIds?.[0] ?? 0]} size="thumbnail" category={mCat} />
                   {:else}
                     <svg class="ui-ic size-4 text-current!" aria-hidden="true">
                       <use href="#ic-{item.iconId || 'book'}" />
@@ -1101,20 +1065,14 @@
                       {item.title}
                     </span>
                     {#if item.cat === 'move' && mCat !== null && CAT_LBL[mCat]}
-                      <i class="cat-img-sm cat-bg-{mCat}" role="img" aria-label={CAT_LBL[mCat]} title={CAT_LBL[mCat]}
-                      ></i>
+                      <CategoryIcon category={mCat} small />
                     {/if}
                   </div>
                   <div class="us-sub">{item.subtitle}</div>
                 </div>
                 <div class="us-right">
                   {#if item.cat === 'move' && moveSlug}
-                    <i
-                      class="t-img t-bg-{moveSlug}"
-                      role="img"
-                      aria-label={TYPES[item.typeIds?.[0] ?? 0]}
-                      title={TYPES[item.typeIds?.[0] ?? 0]}
-                    ></i>
+                    <TypeIcon name={TYPES[item.typeIds?.[0] ?? 0]} />
                   {/if}
                   {#if item.badge && !moveBadgeIsType(item)}
                     <Badge

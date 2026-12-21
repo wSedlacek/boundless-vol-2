@@ -5,6 +5,7 @@ export {
   NAT_NAMES,
   PK5_PERMS,
   RAW_SAVE_SIZE,
+  VOL3_SAVE_SIZE,
   SaveParseError,
   TYPE_NAMES,
   crc16,
@@ -13,6 +14,7 @@ export {
   normWireSpecies,
   parseBb2Save,
   parseBb2SaveEffect,
+  parseVol3Metadata,
   readAscii,
   readU16Str,
   stripDesmumeFooter,
@@ -26,6 +28,7 @@ export type {
   ParsedSave,
   SaveParseOptions,
   StoredBox,
+  Vol3SaveSummary,
 } from './save-parser';
 export {
   BATTLE_MON_FLAGS,

@@ -1,0 +1,1998 @@
+--- a/port/game/resident/main_3ds.c
++++ b/port/game/resident/main_3ds.c
+@@ -671,7 +671,34 @@
+             }
+         }
+         {
+-            extern bool bb2_compat_verify_romfs(const char *compat_version_txt, char *err_buf, size_t err_buf_len);
++            extern void vol3_save_init(void);
++            extern void vol3_campaign_set_boot_era_override(uint8_t era);
++            extern bool vol3_bw1_heights_load(const uint8_t *buf, size_t len);
++            extern bool vol3_compat_verify_romfs(const char *compat_version_txt, char *err_buf, size_t err_buf_len);
++            vol3_save_init();
++            {
++                FILE *hf = fopen("romfs:/vol3_bw1_heights.bin", "rb");
++                if (hf != NULL) {
++                    static uint8_t sV3HeightsBuf[8192];
++                    size_t hlen = fread(sV3HeightsBuf, 1, sizeof(sV3HeightsBuf), hf);
++                    fclose(hf);
++                    (void)vol3_bw1_heights_load(sV3HeightsBuf, hlen);
++                }
++                char v3path[320];
++                snprintf(v3path, sizeof(v3path), "%s/start_era.txt", sRuntimeDir);
++                FILE *ef = fopen(v3path, "rb");
++                if (ef != NULL) {
++                    char line[32];
++                    if (fgets(line, sizeof(line), ef) != NULL) {
++                        if (strncmp(line, "bw1", 3) == 0 || strncmp(line, "BW1", 3) == 0) {
++                            vol3_campaign_set_boot_era_override(1u);
++                        } else if (strncmp(line, "bw2", 3) == 0 || strncmp(line, "BW2", 3) == 0) {
++                            vol3_campaign_set_boot_era_override(0u);
++                        }
++                    }
++                    fclose(ef);
++                }
++            }
+             char ver_buf[128];
+             ver_buf[0] = '\0';
+             FILE *vf = fopen("romfs:/compat_version.txt", "rb");
+@@ -682,9 +708,9 @@
+                 fclose(vf);
+             }
+             sCompatRomfsErr[0] = '\0';
+-            if (!bb2_compat_verify_romfs(ver_buf[0] ? ver_buf : NULL, sCompatRomfsErr, sizeof(sCompatRomfsErr))) {
++            if (!vol3_compat_verify_romfs(ver_buf[0] ? ver_buf : NULL, sCompatRomfsErr, sizeof(sCompatRomfsErr))) {
+                 if (sCompatRomfsErr[0] == '\0') {
+-                    snprintf(sCompatRomfsErr, sizeof(sCompatRomfsErr), "Boundless RomFS compatibility mismatch");
++                    snprintf(sCompatRomfsErr, sizeof(sCompatRomfsErr), "Boundless Vol. 3 RomFS compatibility mismatch");
+                 }
+             }
+         }
+--- a/src/app/pokemon_select/pokemon_select.c
++++ b/src/app/pokemon_select/pokemon_select.c
+@@ -1,5 +1,6 @@
+ // The ROM names this file psel.c.
+ #include "types.h"
++#include "vol3_save_timeskip.h"
+ #include "app/pokemon_select/pokemon_select.h"
+ #include "app/pokemon_select/pokemon_select_graphic.h"
+ #include "constants/arc.h"
+@@ -80,6 +81,13 @@
+     POKEMON_SELECT_ARC_BALL_NSBMD = 39,
+     POKEMON_SELECT_ARC_BALL_ANIM_1 = 40,
+     POKEMON_SELECT_ARC_BALL_ANIM_2 = 41,
++    /* Vol. 3 BW1 original Gift Box 3D assets (appended from BW1 a/2/0/5[34..39]). */
++    VOL3_BW1_PSEL_ARC_BOX_NSBMD = 42,
++    VOL3_BW1_PSEL_ARC_BOX_ANIM = 43,
++    VOL3_BW1_PSEL_ARC_CAMERA_CURVE = 44,
++    VOL3_BW1_PSEL_ARC_BALL_NSBMD = 45,
++    VOL3_BW1_PSEL_ARC_BALL_ANIM_1 = 46,
++    VOL3_BW1_PSEL_ARC_BALL_ANIM_2 = 47,
+ };
+ 
+ // The sequences of the process, which sPokemonSelectSequenceFuncs runs
+@@ -409,8 +417,50 @@
+     NELEMS(sPokemonSelectSceneResources),
+     sPokemonSelectSceneActors,
+     NELEMS(sPokemonSelectSceneActors),
++};
++
++static const G3DSceneAnimationSetup sVol3Bw1PokemonSelectBoxAnimations[] = { { 1, 0 } };
++static const G3DSceneAnimationSetup sVol3Bw1PokemonSelectBallAnimations[] = { { 3, 0 }, { 4, 0 } };
++static const G3DSceneResourceSetup sVol3Bw1PokemonSelectSceneResources[] = {
++    { ARCID_PSEL, VOL3_BW1_PSEL_ARC_BOX_NSBMD, 0, G3D_SCENE_RESOURCE_ARCSYS },
++    { ARCID_PSEL, VOL3_BW1_PSEL_ARC_BOX_ANIM, 0, G3D_SCENE_RESOURCE_ARCSYS },
++    { ARCID_PSEL, VOL3_BW1_PSEL_ARC_BALL_NSBMD, 0, G3D_SCENE_RESOURCE_ARCSYS },
++    { ARCID_PSEL, VOL3_BW1_PSEL_ARC_BALL_ANIM_1, 0, G3D_SCENE_RESOURCE_ARCSYS },
++    { ARCID_PSEL, VOL3_BW1_PSEL_ARC_BALL_ANIM_2, 0, G3D_SCENE_RESOURCE_ARCSYS },
++};
++static const G3DSceneActorSetup sVol3Bw1PokemonSelectSceneActors[] = {
++    { 0, 0, 0, 0, sVol3Bw1PokemonSelectBoxAnimations, NELEMS(sVol3Bw1PokemonSelectBoxAnimations) },
++    { 2, 0, 2, 0, sVol3Bw1PokemonSelectBallAnimations, NELEMS(sVol3Bw1PokemonSelectBallAnimations) },
++    { 2, 0, 2, 0, sVol3Bw1PokemonSelectBallAnimations, NELEMS(sVol3Bw1PokemonSelectBallAnimations) },
++    { 2, 0, 2, 0, sVol3Bw1PokemonSelectBallAnimations, NELEMS(sVol3Bw1PokemonSelectBallAnimations) },
++};
++static const G3DSceneSetup sVol3Bw1PokemonSelectScene = {
++    sVol3Bw1PokemonSelectSceneResources,
++    NELEMS(sVol3Bw1PokemonSelectSceneResources),
++    sVol3Bw1PokemonSelectSceneActors,
++    NELEMS(sVol3Bw1PokemonSelectSceneActors),
++};
++
++static const TouchRect sVol3Bw1PokemonSelectTouchRects[] = {
++    { TOUCH_RECT_CIRCLE, 66, 96, 32 },
++    { TOUCH_RECT_CIRCLE, 128, 66, 26 },
++    { TOUCH_RECT_CIRCLE, 189, 96, 32 },
++    { 168, 191, 72, 183 },
++    { TOUCH_RECT_END, 0, 0, 0 },
+ };
+ 
++static const PokemonSelectCameraFrames sVol3Bw1PokemonSelectCameraFrames[POKEMON_SELECT_POKEMON_COUNT] = {
++    { { 80, 98 }, 140, 258, 200 },
++    { { 100, 118 }, 260, 378, 320 },
++    { { 120, 138 }, 380, 498, 440 },
++};
++
++static const VecFx32 sVol3Bw1PokemonSelectBallPositions[POKEMON_SELECT_POKEMON_COUNT] = {
++    { FX32_CONST(-12.5), FX32_CONST(29.0), FX32_CONST(3.6) },
++    { 0, FX32_CONST(29.0), FX32_CONST(-7.0) },
++    { FX32_CONST(12.5), FX32_CONST(29.0), FX32_CONST(3.6) },
++};
++
+ // The three balls, and the button that confirms the choice
+ #define POKEMON_SELECT_TOUCH_BUTTON 3
+ // clang-format off
+@@ -443,6 +493,18 @@
+     { FX32_CONST(4.4), FX32_CONST(28.3), FX32_CONST(13.6) },
+ };
+ 
++static inline const PokemonSelectCameraFrames *PokemonSelect_GetCameraFrames(void) {
++    return vol3_is_bw1_era() ? sVol3Bw1PokemonSelectCameraFrames : sPokemonSelectCameraFrames;
++}
++
++static inline const TouchRect *PokemonSelect_GetTouchRects(void) {
++    return vol3_is_bw1_era() ? sVol3Bw1PokemonSelectTouchRects : sPokemonSelectTouchRects;
++}
++
++static inline u16 PokemonSelect_GetIntroFrames(void) {
++    return vol3_is_bw1_era() ? 80u : POKEMON_SELECT_INTRO_FRAMES;
++}
++
+ static const PokemonSelectSequenceFunction sPokemonSelectSequenceFuncs[] = {
+     PokemonSelectSequence_Start,  PokemonSelectSequence_Init, PokemonSelectSequence_Load,
+     PokemonSelectSequence_FadeIn, PokemonSelectSequence_Main, PokemonSelectSequence_FadeOut,
+@@ -611,7 +673,8 @@
+     u16 count;
+     G3DCamera *camera;
+ 
+-    work->scene = GFL_G3DManagerNewScene(work->g3dManager, &sPokemonSelectScene);
++    work->scene = GFL_G3DManagerNewScene(
++        work->g3dManager, vol3_is_bw1_era() ? &sVol3Bw1PokemonSelectScene : &sPokemonSelectScene);
+     work->objCount = POKEMON_SELECT_OBJ_COUNT;
+     work->objs = PokemonSelectObj_AllocAll(work->heapId, work->objCount);
+     idx = 0;
+@@ -625,7 +688,9 @@
+         obj->draw = TRUE;
+         // The balls are hidden until the box opens. The casts give the original's signed compares
+         if ((s32)i >= POKEMON_SELECT_OBJ_BALL_1 && (s32)i <= POKEMON_SELECT_OBJ_BALL_3) {
+-            obj->status.translation = sPokemonSelectBallPositions[i - POKEMON_SELECT_OBJ_BALL_1];
++            const VecFx32 *ballPos =
++                vol3_is_bw1_era() ? sVol3Bw1PokemonSelectBallPositions : sPokemonSelectBallPositions;
++            obj->status.translation = ballPos[i - POKEMON_SELECT_OBJ_BALL_1];
+             obj->draw = FALSE;
+         }
+         idx++;
+@@ -635,12 +700,20 @@
+     for (i = 0; i < count; i++) {
+         GFL_G3DActorBindAnim(actor, i);
+     }
+-    work->cameraCurve = GFL_G3DCurveLoadFileStream(work->heapId, ARCID_PSEL, POKEMON_SELECT_ARC_CAMERA_CURVE, 10);
++    work->cameraCurve = GFL_G3DCurveLoadFileStream(
++        work->heapId, ARCID_PSEL,
++        vol3_is_bw1_era() ? VOL3_BW1_PSEL_ARC_CAMERA_CURVE : POKEMON_SELECT_ARC_CAMERA_CURVE, 10);
+     GFL_G3DCurveApplyCamera(PokemonSelectGraphic_GetCamera(work->graphic), work->cameraCurve);
+-    // The cosine and sine of 4 degrees, half the field of view
++    // BW2 uses a 4-degree half-FOV telephoto lens for Bianca's tray; BW1's Gift Box uses a 19-degree half-FOV
++    // matching ov223's triangle ball positions and touch circles (66, 128, 189).
+     camera = PokemonSelectGraphic_GetCamera(work->graphic);
+-    GFL_G3DCameraPerspectiveSetFOVCos(camera, FX_SinIdx(DEG_TO_IDX(86)));
+-    GFL_G3DCameraPerspectiveSetFOVSin(camera, FX_CosIdx(DEG_TO_IDX(86)));
++    if (vol3_is_bw1_era()) {
++        GFL_G3DCameraPerspectiveSetFOVCos(camera, FX_SinIdx(DEG_TO_IDX(71)));
++        GFL_G3DCameraPerspectiveSetFOVSin(camera, FX_CosIdx(DEG_TO_IDX(71)));
++    } else {
++        GFL_G3DCameraPerspectiveSetFOVCos(camera, FX_SinIdx(DEG_TO_IDX(86)));
++        GFL_G3DCameraPerspectiveSetFOVSin(camera, FX_CosIdx(DEG_TO_IDX(86)));
++    }
+     work->introFrame = 0;
+ }
+ 
+@@ -670,7 +743,7 @@
+ 
+ // Puts the camera at the start of its zoom on a ball, or at its end to play it backwards
+ static void PokemonSelectCamera_StartZoom(PokemonSelectWork *work, s32 ball, BOOL reverse) {
+-    u16 frame = sPokemonSelectCameraFrames[ball].zoom[reverse ? 1 : 0];
++    u16 frame = PokemonSelect_GetCameraFrames()[ball].zoom[reverse ? 1 : 0];
+ 
+     PokemonSelectCurve_SetFrame(work->cameraCurve, FX32_CONST(frame));
+     GFL_G3DCurveApplyCamera(PokemonSelectGraphic_GetCamera(work->graphic), work->cameraCurve);
+@@ -685,7 +758,7 @@
+     if (!work->cameraReverse) {
+         end = 1;
+     }
+-    if (work->cameraFrame == sPokemonSelectCameraFrames[work->cameraBall].zoom[end]) {
++    if (work->cameraFrame == PokemonSelect_GetCameraFrames()[work->cameraBall].zoom[end]) {
+         return TRUE;
+     }
+     return FALSE;
+@@ -698,7 +771,7 @@
+     if (!work->cameraReverse) {
+         endIdx = 1;
+     }
+-    end = sPokemonSelectCameraFrames[work->cameraBall].zoom[endIdx];
++    end = PokemonSelect_GetCameraFrames()[work->cameraBall].zoom[endIdx];
+     if (work->cameraFrame != end) {
+         GFL_G3DCurveFrameStepLoop(work->cameraCurve,
+                                   work->cameraReverse ? -POKEMON_SELECT_ANIM_SPEED : POKEMON_SELECT_ANIM_SPEED);
+@@ -710,14 +783,14 @@
+         }
+         // Back at the view of the three balls, the end of the intro
+         if (work->cameraFrame == end && work->cameraReverse) {
+-            PokemonSelectCurve_SetFrame(work->cameraCurve, POKEMON_SELECT_INTRO_FRAMES * FX32_ONE);
++            PokemonSelectCurve_SetFrame(work->cameraCurve, PokemonSelect_GetIntroFrames() * FX32_ONE);
+             GFL_G3DCurveApplyCamera(PokemonSelectGraphic_GetCamera(work->graphic), work->cameraCurve);
+         }
+     }
+ }
+ 
+ static void PokemonSelectCamera_StartDecide(PokemonSelectWork *work, s32 ball) {
+-    u16 frame = sPokemonSelectCameraFrames[ball].decideStart;
++    u16 frame = PokemonSelect_GetCameraFrames()[ball].decideStart;
+ 
+     PokemonSelectCurve_SetFrame(work->cameraCurve, FX32_CONST(frame));
+     GFL_G3DCurveApplyCamera(PokemonSelectGraphic_GetCamera(work->graphic), work->cameraCurve);
+@@ -727,7 +800,7 @@
+ }
+ 
+ static void PokemonSelectCamera_UpdateDecide(PokemonSelectWork *work) {
+-    if (work->cameraFrame != sPokemonSelectCameraFrames[work->cameraBall].decideEnd) {
++    if (work->cameraFrame != PokemonSelect_GetCameraFrames()[work->cameraBall].decideEnd) {
+         GFL_G3DCurveFrameStepLoop(work->cameraCurve, POKEMON_SELECT_ANIM_SPEED);
+         GFL_G3DCurveApplyCamera(PokemonSelectGraphic_GetCamera(work->graphic), work->cameraCurve);
+         work->cameraFrame++;
+@@ -1833,25 +1906,32 @@
+     PokemonSelectPokemon_UpdateFadeIn(work);
+     PokemonSelectPalette_Update(work);
+     switch (*step) {
+-    case POKEMON_SELECT_MAIN_STEP_INTRO:
++    case POKEMON_SELECT_MAIN_STEP_INTRO: {
++        const u16 revealFrame = vol3_is_bw1_era() ? 40u : POKEMON_SELECT_INTRO_REVEAL_FRAME;
++        const u16 ballsFrame = vol3_is_bw1_era() ? 42u : POKEMON_SELECT_INTRO_BALLS_FRAME;
++        const u16 seFrame = vol3_is_bw1_era() ? 56u : POKEMON_SELECT_INTRO_SE_FRAME;
++        const u16 introFrames = PokemonSelect_GetIntroFrames();
+         PokemonSelect3D_UpdateIntro(work);
+-        if (work->introFrame == POKEMON_SELECT_INTRO_REVEAL_FRAME) {
++        if (work->introFrame == revealFrame ||
++            (vol3_is_bw1_era() && work->introFrame > revealFrame && !work->objs[1].draw)) {
+             GFL_SoundSEPlay(SEQ_SE_SW_BELLBOX_01);
+             GFL_SoundSEPlay(SEQ_SE_SW_BELLBOX_02);
+             GFL_FadeSet(FADE_ENGINE_B_BLACK, 16, 0, 2);
+-        } else if (work->introFrame == POKEMON_SELECT_INTRO_SE_FRAME) {
++        } else if (work->introFrame == seFrame) {
+             GFL_SoundSEPlay(SEQ_SE_SW_BELLBOX_03);
+         }
+-        if (work->introFrame == POKEMON_SELECT_INTRO_BALLS_FRAME) {
++        if (work->introFrame >= ballsFrame && !work->objs[1].draw) {
+             s32 i;
+ 
+             for (i = 1; i <= 3; i++) {
+                 work->objs[i].draw = TRUE;
+             }
+-        } else if (work->introFrame == POKEMON_SELECT_INTRO_FRAMES) {
++        }
++        if (work->introFrame >= introFrames) {
+             *step = POKEMON_SELECT_MAIN_STEP_INTRO_FADE;
+         }
+         break;
++    }
+     case POKEMON_SELECT_MAIN_STEP_INTRO_FADE:
+         if (GFL_FadeIsRunning() == TRUE) {
+             return POKEMON_SELECT_SEQUENCE_MAIN;
+@@ -1917,7 +1997,7 @@
+                     changed = TRUE;
+                 }
+             } else if (GFL_HIDIsTouchPressed()) {
+-                s32 hit = GFL_HIDGetTouchPressedRect(sPokemonSelectTouchRects);
++                s32 hit = GFL_HIDGetTouchPressedRect(PokemonSelect_GetTouchRects());
+ 
+                 if (hit >= 0 && hit <= 2) {
+                     if (work->choice != hit) {
+@@ -1938,7 +2018,7 @@
+                 work->touchMode = FALSE;
+                 *step = POKEMON_SELECT_MAIN_STEP_START_CHOICE;
+             } else if (GFL_HIDIsTouchPressed()) {
+-                s32 hit = GFL_HIDGetTouchPressedRect(sPokemonSelectTouchRects);
++                s32 hit = GFL_HIDGetTouchPressedRect(PokemonSelect_GetTouchRects());
+ 
+                 if (hit >= 0 && hit <= 2) {
+                     GFL_SoundSEPlay(SEQ_SE_SELECT1);
+@@ -1970,7 +2050,7 @@
+                 *step = POKEMON_SELECT_MAIN_STEP_START_CHOICE;
+             }
+         } else if (GFL_HIDIsTouchPressed()) {
+-            s32 hit = GFL_HIDGetTouchPressedRect(sPokemonSelectTouchRects);
++            s32 hit = GFL_HIDGetTouchPressedRect(PokemonSelect_GetTouchRects());
+ 
+             if (hit == POKEMON_SELECT_TOUCH_BUTTON) {
+                 GFL_SoundSEPlay(SEQ_SE_DECIDE1);
+@@ -2046,7 +2126,7 @@
+         break;
+     case POKEMON_SELECT_MAIN_STEP_DECIDE_WAIT:
+         PokemonSelectCamera_UpdateDecide(work);
+-        if (work->cameraFrame == sPokemonSelectCameraFrames[work->cameraBall].fadeOut - 2) {
++        if (work->cameraFrame == PokemonSelect_GetCameraFrames()[work->cameraBall].fadeOut - 2) {
+             *step = POKEMON_SELECT_MAIN_STEP_END;
+         }
+         break;
+--- a/src/app/town_map/town_map.c
++++ b/src/app/town_map/town_map.c
+@@ -3,6 +3,7 @@
+ #include "app/town_map/town_map.h"
+ #include "app/town_map/town_map_data.h"
+ #include "app/town_map/town_map_util.h"
++#include "vol3_campaign.h"
+ #include "app/ui/ui_scene.h"
+ #include "app/ui/ui_touch_bar.h"
+ #include "constants/arc.h"
+@@ -624,7 +625,8 @@
+                 if (ringed != NULL && ringed == hit && TownMapCursor_IsDecided(&work->cursor) &&
+                     TownMapPlace_GetParam(ringed, TOWNMAP_PARAM_FLY)) {
+                     work->param->result = TOWNMAP_RESULT_FLY;
+-                    work->param->zoneId = TownMapPlace_GetParam(ringed, TOWNMAP_PARAM_ZONE);
++                    work->param->zoneId =
++                        vol3_relocate_bw1_zone_if_needed(TownMapPlace_GetParam(ringed, TOWNMAP_PARAM_ZONE));
+                     work->param->warpX = TownMapPlace_GetParam(ringed, TOWNMAP_PARAM_WARP_X);
+                     work->param->warpZ = TownMapPlace_GetParam(ringed, TOWNMAP_PARAM_WARP_Z);
+                     // Join Avenue is flown to from Route 4; Boundless Johto redirect 0x4c3 -> 0x49b
+--- a/src/app/town_map/town_map_util.c
++++ b/src/app/town_map/town_map_util.c
+@@ -12,12 +12,18 @@
+ #include "system/save_data/save_data_unity_tower.h"
+ #include "system/ui/ui_key_info.h"
+ #include "system/zone/zone_data.h"
++#include "vol3_bw1_offsets.h"
++#include "vol3_save_timeskip.h"
+ 
+ // The Union Room, the Plasma Frigate, the Hidden Grottoes and the Black Tower or White Treehollow with Black City's or
+ // White Forest's gates show on the map where the player entered them, or where the game state puts them
+ u16 TownMap_GetMapZone(GameData *gameData, u16 zoneId) {
+     u16 parent = GetZoneParentZone(zoneId);
+ 
++    if (VOL3_IS_BW1_ZONE(parent)) {
++        return (u16)(parent - VOL3_BW1_ZONE_BASE);
++    }
++
+     if (parent == ZONE_UNION_ROOM) {
+         return GetZoneParentZone(GameData_GetNextZone(gameData)->zoneId);
+     }
+@@ -76,5 +82,8 @@
+         }
+         return FALSE;
+     }
++    if (vol3_is_bw1_era() && flag < VOL3_BW1_FLAG_COUNT) {
++        return EventWork_FlagGet(eventWork, (u16)(VOL3_BW1_FLAG_BASE + flag));
++    }
+     return EventWork_FlagGet(eventWork, flag);
+ }
+--- a/src/demo/title/title_game_start.c
++++ b/src/demo/title/title_game_start.c
+@@ -8,6 +8,8 @@
+ #include "demo/intro/intro.h"
+ #include "demo/title/title_background_save.h"
+ #include "demo/title/title_game_start.h"
++#include "vol3_campaign.h"
++#include "vol3_save_timeskip.h"
+ #include "gfl/archive/archive_arc_util.h"
+ #include "gfl/gfl_gf_standard.h"
+ #include "gfl/gfl_graphics.h"
+@@ -222,9 +224,15 @@
+     u32 pokemonVoice;
+ 
+     work->saveTask = SaveControlInterrupt_Create(HEAPID_USER, save);
+-    NewGame_EraseOutsideKeys(save);
+-    SaveControl_InitNewGame(save);
++    if (!vol3_save_is_bw2_intro_pending()) {
++        vol3_campaign_select_new_game_era(vol3_campaign_get_pending_new_game_era());
++        NewGame_EraseOutsideKeys(save);
++        SaveControl_InitNewGame(save);
++    }
+     work->save = save;
+     work->newPlayerInfo = PlayerInfo_Create(HEAPID_USER);
+     work->newConfig = Config_Create(HEAPID_USER);
++    if (vol3_save_is_bw2_intro_pending()) {
++        initConfig((const Config *)getTrainerDataBlkAddress(save), work->newConfig);
++    }
+     MI_CpuFill8(work->rivalName, 0, sizeof(work->rivalName));
+@@ -252,7 +262,8 @@
+     work->preloadedSeqs = GFL_SoundBGMStack_Preload(seqs, nameEntryCount + introCount);
+ 
+     // The intro's Pokémon
+-    pokemonVoice = PokemonVoice_Load(SPECIES_CINCCINO, 0, 64, 0, 0, 0, 0, 0);
++    pokemonVoice =
++        PokemonVoice_Load(vol3_is_bw1_era() ? SPECIES_MINCCINO : SPECIES_CINCCINO, 0, 64, 0, 0, 0, 0, 0);
+     work->pokemonVoice = pokemonVoice;
+     work->introParam.playerInfo = work->newPlayerInfo;
+     work->introParam.config = work->newConfig;
+@@ -309,6 +320,14 @@
+     case NEW_GAME_AFTER_PLAYER_NAMED:
+         if (work->introParam.result == INTRO_RESULT_ENTER_RIVAL_NAME) {
+             *state = NEW_GAME_RIVAL_NAME_ENTRY;
++        } else if (work->introParam.result == INTRO_RESULT_DONE) {
++            /* BW1 intro skips naming BW2's rival Hugh; seed default "Hugh" for post-timeskip BW2. */
++            messageData = GFL_MessageSystemLoadData(FALSE, ARCID_SYSTEM_MESSAGE, TEXT_BANK_GAME_START, HEAPID_USER);
++            name = GFL_MessageDataLoadStringBufferNew(messageData, 25);
++            GFL_StringBufStoreString(name, work->rivalName, NELEMS(work->rivalName));
++            GFL_StringBufFree(name);
++            GFL_MessageDataFree(messageData);
++            *state = NEW_GAME_END;
+         } else {
+             *state = NEW_GAME_NAME_ENTRY;
+         }
+@@ -371,9 +390,14 @@
+     FreeGameProcManager(work->procManager);
+-    NewGame_ImportOutsideData(save);
+-    bb2_nuzlocke_intro_commit(save);
++    if (vol3_save_is_bw2_intro_pending()) {
++        vol3_save_clear_bw2_intro_pending();
++    } else {
++        NewGame_ImportOutsideData(save);
++        bb2_nuzlocke_intro_commit(save);
++    }
++    vol3_campaign_apply_era_protagonist();
+     procData = GameSystem_CreateProcData(GAME_ENTRYPOINT_OPENING, 0, &spawnPosition, 0);
+     NameEntryParam_Free(work->nameEntryParam);
+     GFL_ProcReleaseSubsystem(proc);
+     GCTX_ProcManagerReplaceProc(OVERLAY_NONE, &GAMESYSTEM_PROC_FUNCTIONS, procData);
+     return TRUE;
+ }
+@@ -429,5 +456,10 @@
+     gameInfoValues[0] = TrainerGameInfo_GetStartMenuFlags(work->gameInfo);
+     gameInfoValues[1] = TrainerGameInfo_GetKeyNotice(work->gameInfo);
+     SaveControl_Reload(save);
++    if (vol3_save_is_bw2_intro_pending()) {
++        GFL_ProcReleaseSubsystem(proc);
++        GameStart_NewGame();
++        return TRUE;
++    }
+     Config_ApplyMessageLanguage((Config *)getTrainerDataBlkAddress(save));
+     SaveControl_GetPlayerLocation(save, &location);
+--- a/src/demo/title/title_start_menu.c
++++ b/src/demo/title/title_start_menu.c
+@@ -11,6 +11,7 @@
+ #include "demo/title/title.h"
+ #include "demo/title/title_game_start.h"
+ #include "demo/title/title_start_menu.h"
++#include "vol3_campaign.h"
+ #if defined(SDK_PORT_3DS)
+ #include "port_wide_layout.h"
+ #include "nitro_port_options.h"
+@@ -206,12 +207,17 @@
+     CONTINUE_ASK_CGEAR_OFF,
+ };
+ 
+-// The new-game warning, when a save already exists.
++// The new-game warning (when a save already exists) and Vol. 3 Era Picker.
+ enum {
+     NEW_GAME_CHECK_SAVE = 0,
+     NEW_GAME_WAIT_WARNING,
+     NEW_GAME_WAIT_INPUT,
++    NEW_GAME_OPEN_ERA_PICKER,
++    NEW_GAME_WAIT_ERA_PRINT,
++    NEW_GAME_WAIT_ERA_INPUT,
+ };
++
++static u8 sVol3EraCursor = 0;
+ 
+ // The key notice refreshes the list after its message is read.
+ enum {
+@@ -359,6 +365,8 @@
+ static void StartMenu_DrawFrame(u8 x, u8 y, u8 width, u8 height, u8 bg);
+ static void StartMenu_ClearFrame(u8 x, u8 y, u8 width, u8 height, u8 bg);
+ static void StartMenu_OpenNewGameWarning(StartMenuWork *work);
++static void StartMenu_OpenEraPicker(StartMenuWork *work);
++static void StartMenu_RedrawEraPicker(StartMenuWork *work);
+ static void StartMenu_CloseNotice(StartMenuWork *work, BOOL leaving);
+ static void StartMenu_OpenCGearWarning(StartMenuWork *work);
+ static void StartMenu_CloseCGearWarning(StartMenuWork *work);
+@@ -807,14 +815,15 @@
+     return STATE_CONTINUE;
+ }
+ 
+-// Warns that a new game cannot be saved over the saved one
++// Warns that a new game cannot be saved over the saved one, then opens the Vol. 3 Era Picker
+ static u32 StartMenu_NewGame(StartMenuWork *work) {
++    u32 keys;
++
+     switch (work->seq) {
+     case NEW_GAME_CHECK_SAVE:
+         if (work->items[0] == ITEM_NEW_GAME) {
+-            work->selection = ITEM_NEW_GAME;
+-            work->seq = FREE_BEGIN;
+-            return StartMenu_WipeOut(work, STATE_FREE);
++            work->seq = NEW_GAME_OPEN_ERA_PICKER;
++            break;
+         }
+         StartMenu_OpenNewGameWarning(work);
+         work->seq++;
+@@ -827,12 +836,47 @@
+     case NEW_GAME_WAIT_INPUT:
+         if (GCTX_HIDGetPressedKeys() & PAD_BUTTON_A) {
+             GFL_SoundSEPlay(SEQ_SE_DECIDE1);
++            StartMenu_CloseNotice(work, FALSE);
++            work->seq = NEW_GAME_OPEN_ERA_PICKER;
++            break;
++        }
++        if (GCTX_HIDGetPressedKeys() & PAD_BUTTON_B) {
++            GFL_SoundSEPlay(SEQ_SE_CANCEL1);
++            StartMenu_CloseNotice(work, FALSE);
++            StartMenu_SetItemPalette(work, work->items[work->cursor], StartMenu_GetScreenRow(work, work->cursorRow),
++                                     ITEM_PALETTE_SELECTED);
++            work->seq = 0;
++            return STATE_SELECT;
++        }
++        break;
++    case NEW_GAME_OPEN_ERA_PICKER:
++        sVol3EraCursor = (vol3_campaign_get_pending_new_game_era() == VOL3_ERA_BW2) ? 1 : 0;
++        StartMenu_OpenEraPicker(work);
++        work->seq = NEW_GAME_WAIT_ERA_PRINT;
++        break;
++    case NEW_GAME_WAIT_ERA_PRINT:
++        if (PrintQueue_IsEmpty(work->printQueue) == TRUE) {
++            work->seq = NEW_GAME_WAIT_ERA_INPUT;
++        }
++        break;
++    case NEW_GAME_WAIT_ERA_INPUT:
++        keys = GCTX_HIDGetPressedKeys();
++        if (keys & (PAD_KEY_UP | PAD_KEY_DOWN)) {
++            sVol3EraCursor ^= 1u;
++            GFL_SoundSEPlay(SEQ_SE_SELECT1);
++            StartMenu_RedrawEraPicker(work);
++            work->seq = NEW_GAME_WAIT_ERA_PRINT;
++            break;
++        }
++        if (keys & PAD_BUTTON_A) {
++            GFL_SoundSEPlay(SEQ_SE_DECIDE1);
++            vol3_campaign_set_pending_new_game_era(sVol3EraCursor == 0 ? VOL3_ERA_BW1 : VOL3_ERA_BW2);
+             StartMenu_CloseNotice(work, TRUE);
+             work->selection = ITEM_NEW_GAME;
+             work->seq = FREE_BEGIN;
+             return StartMenu_WipeOut(work, STATE_FREE);
+         }
+-        if (GCTX_HIDGetPressedKeys() & PAD_BUTTON_B) {
++        if (keys & PAD_BUTTON_B) {
+             GFL_SoundSEPlay(SEQ_SE_CANCEL1);
+             StartMenu_CloseNotice(work, FALSE);
+             StartMenu_SetItemPalette(work, work->items[work->cursor], StartMenu_GetScreenRow(work, work->cursorRow),
+@@ -1827,8 +1871,62 @@
+     str = GFL_MessageDataLoadStringBufferNew(work->messageData, StartMenu_Text_BButtonReturnMenu);
+     PrintWindow_Print(&work->notice, work->printQueue, 0, 144, str, work->font, PRINT_COLOR(1, 2, 0));
+     GFL_StringBufFree(str);
++    BmpWindow_FlushMap(work->notice.window);
++    GFL_BGSystemQueueScriptLoad(0);
++    StartMenu_DrawFrame(32, 1, 32, 22, 2);
++    GFL_BGSystemMoveBGRequest(1, BG_MOVE_SET_X, 256);
++    GFL_BGSystemMoveBGRequest(1, BG_MOVE_SET_Y, 0);
++    GFL_BGSystemMoveBGRequest(2, BG_MOVE_SET_X, 256);
++    GFL_BGSystemMoveBGRequest(2, BG_MOVE_SET_Y, 0);
++    StartMenu_SetItemActorsVisible(work, FALSE);
++}
++
++static void StartMenu_PrintAsciiNotice(StartMenuWork *work, u32 x, u32 y, const char *text, u32 color) {
++    u16 utf16[192];
++    u32 n = 0;
++    StringBuf *str;
++
++    while (text[n] != '\0' && n < 191u) {
++        utf16[n] = (text[n] == '\n') ? 0xFFFEu : (u16)(u8)text[n];
++        n++;
++    }
++    utf16[n] = 0xFFFFu;
++    str = GFL_StringBufCreate(n + 2u, HEAPID_START_MENU);
++    GFL_StringBufLoadString(str, utf16);
++    PrintWindow_Print(&work->notice, work->printQueue, x, y, str, work->font, color);
++    GFL_StringBufFree(str);
++}
++
++static void StartMenu_RedrawEraPicker(StartMenuWork *work) {
++    u32 colBw1 = (sVol3EraCursor == 0) ? PRINT_COLOR(5, 6, 0) : PRINT_COLOR(1, 2, 0);
++    u32 colBw2 = (sVol3EraCursor == 1) ? PRINT_COLOR(5, 6, 0) : PRINT_COLOR(1, 2, 0);
++
++    GFL_BitmapFill(BmpWindow_GetBitmap(work->notice.window), 0);
++    StartMenu_PrintAsciiNotice(work, 0, 0, "BOUNDLESS VOL. 3 - CHOOSE STARTING ERA", PRINT_COLOR(5, 6, 0));
++    StartMenu_PrintAsciiNotice(
++        work, 0, 24,
++        (sVol3EraCursor == 0) ? "> POKEMON BLACK PROLOGUE (2 YRS EARLIER)"
++                              : "  POKEMON BLACK PROLOGUE (2 YRS EARLIER)",
++        colBw1);
++    StartMenu_PrintAsciiNotice(work, 10, 40,
++                               "Begin in Nuvema Town as Hilbert/Hilda.\nPlay BW1, then timeskip into Black 2.",
++                               PRINT_COLOR(1, 2, 0));
++    StartMenu_PrintAsciiNotice(
++        work, 0, 84,
++        (sVol3EraCursor == 1) ? "> POKEMON BLACK 2 STORY (2 YRS LATER)"
++                              : "  POKEMON BLACK 2 STORY (2 YRS LATER)",
++        colBw2);
++    StartMenu_PrintAsciiNotice(work, 10, 100,
++                               "Begin directly in Aspertia City as\nNate/Rosa (Boundless Redux campaign).",
++                               PRINT_COLOR(1, 2, 0));
++    StartMenu_PrintAsciiNotice(work, 0, 142, "Up/Down: Choose   A: Start   B: Back", PRINT_COLOR(1, 2, 0));
+     BmpWindow_FlushMap(work->notice.window);
+     GFL_BGSystemQueueScriptLoad(0);
++}
++
++static void StartMenu_OpenEraPicker(StartMenuWork *work) {
++    work->notice.window = BmpWindow_CreateDynamic(0, 2, 2, 30, 20, 5, 1);
++    StartMenu_RedrawEraPicker(work);
+     StartMenu_DrawFrame(32, 1, 32, 22, 2);
+     GFL_BGSystemMoveBGRequest(1, BG_MOVE_SET_X, 256);
+     GFL_BGSystemMoveBGRequest(1, BG_MOVE_SET_Y, 0);
+--- a/src/field/actor/actor.c
++++ b/src/field/actor/actor.c
+@@ -1847,7 +1847,7 @@
+     s32 i;
+     u32 index;
+     FieldActor *actor;
+-    u16 offset;
++    u32 offset;
+     u16 *cache = actorSystem->actorConfigCache;
+     u16 count = cache[0];
+ 
+--- a/src/field/actor/actor_action_command.c
++++ b/src/field/actor/actor_action_command.c
+@@ -5,6 +5,7 @@
+ // their parallel-decomp branch
+ 
+ #include "types.h"
++#include "vol3_save_timeskip.h"
+ #include "constants/directions.h"
+ #include "constants/obj_codes.h"
+ #include "constants/sound.h"
+@@ -1523,14 +1524,15 @@
+ static BOOL FieldActionCommandTCB_AnimWaitEndStop(FieldActor *actor) {
+     u16 cmd;
+     u32 index;
++    u32 *work = FieldActor_GetMoveCommandWork(actor);
+ 
+-    FieldActor_GetMoveCommandWork(actor);
+     index = FieldActor_GetBillboardActorIdx(actor, 0);
+     if (index != BILLBOARD_ACTOR_NONE) {
+         if (BillboardActorSystem_GetActorLastCommand(
+                 FieldBillboardActor_GetBillboardActorSystem(
+                     FieldActorSystem_GetFieldBillboardActor(GetActorMModelSystem(actor))),
+-                (u16)index, &cmd) == TRUE) {
++                (u16)index, &cmd) == TRUE ||
++            (vol3_is_bw1_era() && ++work[0] >= 32u)) {
+             FieldActor_SetDrawStatus(actor, DRAW_STATUS_STOP);
+             FieldActor_NextActionCommandState(actor);
+             return TRUE;
+@@ -1542,14 +1544,15 @@
+ static BOOL FieldActionCommandTCB_AnimWaitEnd(FieldActor *actor) {
+     u16 cmd;
+     u32 index;
++    u32 *work = FieldActor_GetMoveCommandWork(actor);
+ 
+-    FieldActor_GetMoveCommandWork(actor);
+     index = FieldActor_GetBillboardActorIdx(actor, 0);
+     if (index != BILLBOARD_ACTOR_NONE) {
+         if (BillboardActorSystem_GetActorLastCommand(
+                 FieldBillboardActor_GetBillboardActorSystem(
+                     FieldActorSystem_GetFieldBillboardActor(GetActorMModelSystem(actor))),
+-                (u16)index, &cmd) == TRUE) {
++                (u16)index, &cmd) == TRUE ||
++            (vol3_is_bw1_era() && ++work[0] >= 32u)) {
+             FieldActor_NextActionCommandState(actor);
+             return TRUE;
+         }
+--- a/src/field/encounter/encounter_respawn_zone.c
++++ b/src/field/encounter/encounter_respawn_zone.c
+@@ -4,6 +4,8 @@
+ #include "system/game/game_event_work.h"
+ #include "system/zone/zone_data.h"
+ #include "bb2_overworld.h"
++#include "vol3_campaign.h"
++#include "vol3_save_timeskip.h"
+ 
+ const RespawnZoneInfo RESPAWN_ZONE_INFO[82] = {
+     { EVENT_FLAG_ARRIVED_NUVEMA_TOWN, 0, 1, 0, 390, 6, 8, 389, 782, 748, 389, 782, 748 },
+@@ -102,7 +104,7 @@
+     if (bb2_respawn_find_extra(index, NULL, NULL, NULL, &mainZone)) {
+         return mainZone;
+     }
+-    return RESPAWN_ZONE_INFO[GetActualRespawnZoneIdx(index)].mainZoneId;
++    return vol3_relocate_bw1_zone_if_needed(RESPAWN_ZONE_INFO[GetActualRespawnZoneIdx(index)].mainZoneId);
+ }
+ 
+ void SetupTeleportZoneChange(u16 index, ZoneSpawnInfo *spawn) {
+@@ -114,16 +116,18 @@
+     u32 actualIndex = GetActualRespawnZoneIdx(index);
+     const RespawnZoneInfo *info = &RESPAWN_ZONE_INFO[actualIndex];
+ 
+-    CreateRespawnZoneChangeData(spawn, RESPAWN_ZONE_INFO[actualIndex].zoneId, 0, info->x, info->z);
++    CreateRespawnZoneChangeData(spawn, vol3_relocate_bw1_zone_if_needed(RESPAWN_ZONE_INFO[actualIndex].zoneId), 0,
++                                info->x, info->z);
+ }
+ 
+ u32 GetRespawnLocationIndexForRespawnZone(s32 zoneId) {
+     u32 i;
++    s32 lookupZone = VOL3_IS_BW1_ZONE(zoneId) ? (s32)((u32)zoneId - VOL3_BW1_ZONE_BASE) : zoneId;
+ 
+     for (i = 0; i < 0x52; i++) {
+         const RespawnZoneInfo *info = &RESPAWN_ZONE_INFO[i];
+ 
+-        if (zoneId == info->zoneId && info->canReturnHere) {
++        if (lookupZone == info->zoneId && info->canReturnHere) {
+             return i + 1;
+         }
+     }
+@@ -136,12 +140,15 @@
+ void SetTeleportZoneDiscover(GameData *gameData, s32 respawnZoneId) {
+     u32 i;
+     u16 extraFlag = 0;
++    BOOL isBw1 = VOL3_IS_BW1_ZONE(respawnZoneId);
++    s32 lookupZone = isBw1 ? (s32)((u32)respawnZoneId - VOL3_BW1_ZONE_BASE) : respawnZoneId;
+ 
+     for (i = 0; i < 0x52; i++) {
+         const RespawnZoneInfo *info = &RESPAWN_ZONE_INFO[i];
+ 
+-        if (respawnZoneId == info->mainZoneId && info->discoverOnVisit) {
+-            EventWork_FlagSet(GameData_GetEventWork(gameData), info->discoveryFlagId);
++        if (lookupZone == info->mainZoneId && info->discoverOnVisit) {
++            u16 flagId = isBw1 ? (u16)(VOL3_BW1_FLAG_BASE + info->discoveryFlagId) : info->discoveryFlagId;
++            EventWork_FlagSet(GameData_GetEventWork(gameData), flagId);
+             return;
+         }
+     }
+--- a/src/field/event/event_game_clear.c
++++ b/src/field/event/event_game_clear.c
+@@ -28,6 +28,8 @@
+ #include "system/player/player_medal_box.h"
+ #include "system/save_data/save_data_save_control.h"
+ #include "system/sound/sound_system.h"
++#include "vol3_campaign.h"
++#include "vol3_save_timeskip.h"
+ 
+ // Where the player returns to after the credits, in each version
+ static const VecFx32 sEndingPositionA = { 31 * 16 * FX32_ONE, 47 * 16 * FX32_ONE, 16 * FX32_ONE };
+@@ -95,6 +97,15 @@
+         EventGameClear_NextState(work, state);
+         break;
+     case GAME_CLEAR_STATE_POST_HOF_SETUP:
++        if (vol3_is_bw1_era()) {
++            /* Opt-In Timeskip: mark BW1 complete & open BW1 Postgame; Nuvema Bedroom bed triggers 2 Years Later. */
++            vol3_campaign_on_bw1_hof_clear(gameData);
++            FieldScript_CallPlayerPostHOFSetup(gsys, 4);
++            EventGameClear_NextState(work, state);
++            break;
++        }
++        /* Act II Champion Iris beaten: unlock Hilbert/Hilda's vaulted BW1 PC + Mega Stones for Johto! */
++        vol3_campaign_unlock_vault_after_iris(gameData);
+         FieldScript_CallPlayerPostHOFSetup(gsys, 4);
+         EventGameClear_NextState(work, state);
+         break;
+@@ -259,7 +267,7 @@
+ void SetGameClearStaffRollParam(GameClearWork *work) {
+     u32 value;
+ 
+-    work->staffRollParam.skippable = work->repeat == TRUE;
++    work->staffRollParam.skippable = (work->repeat == TRUE) || vol3_is_bw1_era();
+     work->staffRollParam.playerInfo = GetGameDataPlayerInfo(work->gameData);
+     value = Config_GetKanji((Config *)getTrainerDataBlkAddress(GameData_GetSaveControl(work->gameData)));
+     work->staffRollParam.kanji = value;
+@@ -269,6 +277,31 @@
+ void SetGameClearStatusSequence(GameClearWork *work) {
+     unsigned int index = 0;
+ 
++    if (vol3_is_bw1_era()) {
++        static const u8 kBw1TimeskipStates[16] = {
++            GAME_CLEAR_STATE_START,
++            GAME_CLEAR_STATE_END_COMM,
++            GAME_CLEAR_STATE_WAIT_COMM,
++            GAME_CLEAR_STATE_CLOSE_FIELD,
++            GAME_CLEAR_STATE_HALL_OF_FAME,
++            GAME_CLEAR_STATE_WAIT_HALL_OF_FAME,
++            GAME_CLEAR_STATE_POST_HOF_SETUP,
++            GAME_CLEAR_STATE_SAVE,
++            GAME_CLEAR_STATE_WAIT,
++            GAME_CLEAR_STATE_STOP_BGM,
++            GAME_CLEAR_STATE_STAFF_ROLL,
++            GAME_CLEAR_STATE_WAIT_STAFF_ROLL,
++            GAME_CLEAR_STATE_FADE_OUT_BGM,
++            GAME_CLEAR_STATE_WAIT_BGM,
++            GAME_CLEAR_STATE_THE_END,
++            GAME_CLEAR_STATE_END,
++        };
++        for (index = 0; index < 16; index++) {
++            work->states[index] = kBw1TimeskipStates[index];
++        }
++        work->current = work->states[0];
++        return;
++    }
+     work->states[1] = GAME_CLEAR_STATE_END_COMM;
+     work->states[2] = GAME_CLEAR_STATE_WAIT_COMM;
+     work->states[3] = GAME_CLEAR_STATE_CLOSE_FIELD;
+--- a/src/field/event/event_map_change.c
++++ b/src/field/event/event_map_change.c
+@@ -16,6 +16,8 @@
+ #include "field/event/event_data.h"
+ #include "field/event/event_map_change.h"
+ #include "bb2_overworld.h"
++#include "vol3_campaign.h"
++#include "vol3_save_timeskip.h"
+ 
+ static GameEventReturnCode BB2_InstantDoneEvent_Callback(GameEvent *event, u32 *state, void *data) {
+     (void)event;
+@@ -43,6 +45,7 @@
+ #include "gfl/archive/archive_arc_tool.h"
+ #include "gfl/gfl_gf_standard.h"
+ #include "gfl/gfl_graphics.h"
++#include "gfl/graphics/graphics_bg_system.h"
+ #include "gfl/gfl_rtc_cache.h"
+ #include "gfl/heap/heap.h"
+ #include "gfl/net/net_gfl_net.h"
+@@ -225,7 +228,13 @@
+         (*state)++;
+         break;
+     case OPENING_PLAY_DEMO:
+-        GameEvent_ChainNext(event, Event3DDemo_Create(gsys, event, 5, 0, 1));
++        if (!vol3_is_bw1_era()) {
++            GameEvent_ChainNext(event, Event3DDemo_Create(gsys, event, 5, 0, 1));
++        } else {
++            ClearLCDCVram();
++            GX_SetVisiblePlane(0);
++            GXS_SetVisiblePlane(0);
++        }
+         (*state)++;
+         break;
+     case OPENING_START_FIELD:
+@@ -273,6 +282,10 @@
+     case FIRST_LOAD_ZONE:
+         FieldScript_CallPlayerInitSetup(gsys, 1);
+         FieldMapControl_LoadZone(gsys, work->spawn.zoneId);
++        if (vol3_is_bw1_era()) {
++            ZoneChange_OnGameStart(gameData, work->spawn.zoneId);
++            UpdateWeatherToDefault(gameData, work->spawn.zoneId);
++        }
+         FieldMapControl_InitSpawn(gsys, &work->spawn);
+         GameBeacon_SetZone(work->spawn.zoneId, gameData);
+         (*state)++;
+@@ -289,8 +302,13 @@
+         (*state)++;
+         break;
+     case FIRST_RUN_OPEN_SCRIPT:
+-        SetActorFlag(FieldPlayer_GetActor(Field_GetPlayer(GSYS_GetField(gsys))), 4);
+-        EventScriptCall_Start(event, 0x1d, NULL, 0, HEAPID_USER);
++        if (!vol3_is_bw1_era()) {
++            SetActorFlag(FieldPlayer_GetActor(Field_GetPlayer(GSYS_GetField(gsys))), 4);
++            EventScriptCall_Start(event, 0x1d, NULL, 0, HEAPID_USER);
++        } else {
++            GFL_BGSystemSetBGEnabled(2, FALSE);
++            GFL_BGSystemSetBGEnabled(3, FALSE);
++        }
+         (*state)++;
+         break;
+     case FIRST_FADE_IN:
+@@ -305,10 +323,12 @@
+ #if defined(SDK_PORT_3DS)
+         {
+             extern void NitroPort_SpeedHold(unsigned bit, int on);
+             NitroPort_SpeedHold(128u, 0);
+         }
+ #endif
+-        EventScriptCall_Start(event, 0x1e, NULL, 0, HEAPID_USER);
++        if (!vol3_is_bw1_era()) {
++            EventScriptCall_Start(event, 0x1e, NULL, 0, HEAPID_USER);
++        }
+         (*state)++;
+         break;
+     case FIRST_DONE:
+@@ -372,6 +392,7 @@
+             s32 cacheIdx;
+             MMSystem *mmSystem;
+ 
++            vol3_campaign_apply_era_protagonist();
+             FieldMapControl_LoadZone(gsys, work->zoneId);
+             GameData_UpdatePartyForTimeOfDay(gameData);
+             EvTime_Update(gameData);
+--- a/src/field/map/map_chunk_height.c
++++ b/src/field/map/map_chunk_height.c
+@@ -3,6 +3,8 @@
+ #include "field/map/map_attribute.h"
+ #include "field/map/map_g3d_map.h"
+ #include "nitro/fx.h"
++#include "vol3_campaign.h"
++#include "vol3_save_timeskip.h"
+ 
+ // The height and tile type of a position in a chunk's terrain. The ROM doesn't name the file; the name is a guess.
+ // GetTerrainCore's name is swan's (https://github.com/ds-pokemon-hacking/swan, GPL-3.0); the types are ours
+@@ -493,7 +495,12 @@
+                                        fx32 size, fx32 baseY) {
+     fx32 offset;
+     const fx16 *slopes = MAP_HEIGHT_SLOPE_TABLE;
++    const fx32 *offsets = MAP_HEIGHT_OFFSET_TABLE;
+     fx32 half = size / 2;
++    if (vol3_is_bw1_era() && vol3_bw1_heights_ready()) {
++        slopes = vol3_bw1_get_slope_table(NULL);
++        offsets = vol3_bw1_get_offset_table(NULL);
++    }
+     fx32 z = pos->z + half;
+     fx32 x = pos->x + half;
+     fx32 tileX = x % FIELD_GRID_SIZE;
+@@ -509,7 +516,7 @@
+         u16 offsetId = tile->offset;
+ 
+         VEC_Fx16Set(&out->layers[layer].normal, slopes[slope], slopes[slope + 1], -slopes[slope + 2]);
+-        offset = MAP_HEIGHT_OFFSET_TABLE[offsetId];
++        offset = offsets[offsetId];
+     } else if (shape == TILE_SHAPE_SPLIT) {
+         MapHeightSplit *split = (MapHeightSplit *)&data->tiles[data->width * data->height] + tile->offset;
+         unsigned int slope;
+@@ -533,7 +540,7 @@
+             }
+         }
+         VEC_Fx16Set(&out->layers[layer].normal, slopes[slope], slopes[slope + 1], -slopes[slope + 2]);
+-        offset = MAP_HEIGHT_OFFSET_TABLE[offsetId];
++        offset = offsets[offsetId];
+     } else {
+         VEC_Fx16Set(&out->layers[layer].normal, 0, FX16_ONE, 0);
+         offset = 0;
+--- a/src/field/script/script_command_game_state.c
++++ b/src/field/script/script_command_game_state.c
+@@ -35,9 +35,15 @@
+ #include "system/save_data/save_data_pokedex.h"
+ #include "system/save_data/save_data_save_control.h"
+ #include "system/zone/zone_data.h"
++#include "vol3_campaign.h"
++#include "vol3_save_timeskip.h"
+ 
+ BOOL ScriptCommand_GameState_GameGetVersion(VM *vm, FieldScriptEnv *env) {
+     u16 *value = ScriptReadVar(vm, env);
++    if (vol3_is_bw1_era()) {
++        *value = VERSION_BLACK;
++        return FALSE;
++    }
+ #if defined(BLACK2)
+     *value = VERSION_BLACK2;
+ #else
+@@ -174,6 +180,10 @@
+ 
+     value = ScriptReadVar(vm, env);
+     badgeId = ScriptReadAny(vm, env);
++    if (vol3_is_bw1_era()) {
++        *value = vol3_bw1_badge_get((u8)badgeId) ? TRUE : FALSE;
++        return FALSE;
++    }
+     gameData = FieldScriptEnv_GetGameData(env);
+     card = getTrainerCardDataBlkAddress(gameData);
+     *value = isBadgeObtained(card, badgeId);
+@@ -188,6 +198,11 @@
+     void *timeSig;
+ 
+     badgeId = ScriptReadAny(vm, env);
++    if (vol3_is_bw1_era()) {
++        vol3_bw1_badge_set((u8)badgeId);
++        vol3_campaign_on_bw1_badge_awarded(FieldScriptEnv_GetGameData(env), (u8)badgeId);
++        return FALSE;
++    }
+     gameData = FieldScriptEnv_GetGameData(env);
+     card = getTrainerCardDataBlkAddress(gameData);
+     addBadge(card, badgeId);
+@@ -203,6 +218,10 @@
+     TrainerCardSave *card;
+ 
+     value = ScriptReadVar(vm, env);
++    if (vol3_is_bw1_era()) {
++        *value = vol3_bw1_badge_count();
++        return FALSE;
++    }
+     gameData = FieldScriptEnv_GetGameData(env);
+     card = getTrainerCardDataBlkAddress(gameData);
+     *value = getBadgeCount(card);
+@@ -230,7 +249,8 @@
+ 
+ BOOL ScriptCommand_GameState_RTGetZoneID(VM *vm, FieldScriptEnv *env) {
+     u16 *value = ScriptReadVar(vm, env);
+-    *value = GetScriptEnvZoneID(env);
++    u16 zoneId = GetScriptEnvZoneID(env);
++    *value = VOL3_IS_BW1_ZONE(zoneId) ? (u16)(zoneId - VOL3_BW1_ZONE_BASE) : zoneId;
+     return FALSE;
+ }
+ 
+@@ -258,7 +278,7 @@
+ 
+ BOOL ScriptCommand_GameState_FieldSetNextZone(VM *vm, FieldScriptEnv *env) {
+     GameData *gameData = FieldScriptEnv_GetGameData(env);
+-    u16 zone = ScriptReadAny(vm, env);
++    u16 zone = vol3_relocate_bw1_zone_if_needed(ScriptReadAny(vm, env));
+     u16 direction = ScriptReadAny(vm, env);
+     u16 x = ScriptReadAny(vm, env);
+     u16 y = ScriptReadAny(vm, env);
+@@ -564,21 +584,21 @@
+ 
+ BOOL ScriptCommand_GameState_TrainerFlagSet(VM *vm, FieldScriptEnv *env) {
+     EventWork *eventWork = GameData_GetEventWork(FieldScriptEnv_GetGameData(env));
+-    u16 trainerId = ScriptReadAny(vm, env);
++    u16 trainerId = vol3_relocate_bw1_trainer_if_needed(ScriptReadAny(vm, env));
+     setTrainerBattleFlag(eventWork, trainerId);
+     return FALSE;
+ }
+ 
+ BOOL ScriptCommand_GameState_TrainerFlagReset(VM *vm, FieldScriptEnv *env) {
+     EventWork *eventWork = GameData_GetEventWork(FieldScriptEnv_GetGameData(env));
+-    u16 trainerId = ScriptReadAny(vm, env);
++    u16 trainerId = vol3_relocate_bw1_trainer_if_needed(ScriptReadAny(vm, env));
+     clearTrainerBattleFlag(eventWork, trainerId);
+     return FALSE;
+ }
+ 
+ BOOL ScriptCommand_GameState_TrainerFlagGet(VM *vm, FieldScriptEnv *env) {
+     EventWork *eventWork = GameData_GetEventWork(FieldScriptEnv_GetGameData(env));
+-    u16 trainerId = ScriptReadAny(vm, env);
++    u16 trainerId = vol3_relocate_bw1_trainer_if_needed(ScriptReadAny(vm, env));
+     u16 *result = ScriptReadVar(vm, env);
+     *result = TrainerFlagGet(eventWork, trainerId);
+     return FALSE;
+--- a/src/field/script/script_command_map_change.c
++++ b/src/field/script/script_command_map_change.c
+@@ -18,6 +18,7 @@
+ #include "system/game/game_system.h"
+ #include "system/game/game_vm.h"
+ #include "system/zone/zone_data.h"
++#include "vol3_campaign.h"
+ 
+ // The world position of a tile
+ 
+@@ -25,7 +26,7 @@
+     VecFx32 pos;
+     GameSystem *gsys = ScriptWork_GetGameSystem(FieldScriptEnv_GetScriptWork(env));
+     Field *field = GSYS_GetField(gsys);
+-    u16 zoneId = VM_Read16(vm);
++    u16 zoneId = vol3_relocate_bw1_zone_if_needed(VM_Read16(vm));
+     u16 x = VM_Read16(vm);
+     u16 z = VM_Read16(vm);
+     u16 dir = VM_Read16(vm);
+@@ -43,7 +44,7 @@
+     VecFx32 pos;
+     GameSystem *gsys = ScriptWork_GetGameSystem(FieldScriptEnv_GetScriptWork(env));
+     Field *field = GSYS_GetField(gsys);
+-    u16 zoneId = VM_Read16(vm);
++    u16 zoneId = vol3_relocate_bw1_zone_if_needed(VM_Read16(vm));
+     u16 x = VM_Read16(vm);
+     u16 z = VM_Read16(vm);
+     u16 dir = VM_Read16(vm);
+@@ -70,7 +71,7 @@
+     FieldActor *actor;
+     GameSystem *gsys = ScriptWork_GetGameSystem(FieldScriptEnv_GetScriptWork(env));
+     Field *field = GSYS_GetField(gsys);
+-    u16 zoneId = VM_Read16(vm);
++    u16 zoneId = vol3_relocate_bw1_zone_if_needed(VM_Read16(vm));
+     u16 x = VM_Read16(vm);
+     u16 z = VM_Read16(vm);
+ 
+@@ -96,7 +97,7 @@
+     VecFx32 pos;
+     GameSystem *gsys = ScriptWork_GetGameSystem(FieldScriptEnv_GetScriptWork(env));
+     Field *field = GSYS_GetField(gsys);
+-    u16 zoneId = VM_Read16(vm);
++    u16 zoneId = vol3_relocate_bw1_zone_if_needed(VM_Read16(vm));
+     u16 x = VM_Read16(vm);
+     u16 z = VM_Read16(vm);
+     u16 dir = VM_Read16(vm);
+@@ -123,7 +124,7 @@
+     VecFx32 pos;
+     GameSystem *gsys = ScriptWork_GetGameSystem(FieldScriptEnv_GetScriptWork(env));
+     Field *field = GSYS_GetField(gsys);
+-    u16 zoneId = VM_Read16(vm);
++    u16 zoneId = vol3_relocate_bw1_zone_if_needed(VM_Read16(vm));
+     u16 x = VM_Read16(vm);
+     u16 y = VM_Read16(vm);
+     u16 z = VM_Read16(vm);
+@@ -143,7 +144,7 @@
+     RailPosition pos;
+     GameSystem *gsys = ScriptWork_GetGameSystem(FieldScriptEnv_GetScriptWork(env));
+     Field *field = GSYS_GetField(gsys);
+-    u16 zoneId = VM_Read16(vm);
++    u16 zoneId = vol3_relocate_bw1_zone_if_needed(VM_Read16(vm));
+     u16 componentId = VM_Read16(vm);
+     u16 front = VM_Read16(vm);
+     u16 side = VM_Read16(vm);
+@@ -160,7 +161,7 @@
+     RailPosition pos;
+     GameSystem *gsys = ScriptWork_GetGameSystem(FieldScriptEnv_GetScriptWork(env));
+     Field *field = GSYS_GetField(gsys);
+-    u16 zoneId = VM_Read16(vm);
++    u16 zoneId = vol3_relocate_bw1_zone_if_needed(VM_Read16(vm));
+     u16 componentId = VM_Read16(vm);
+     u16 front = VM_Read16(vm);
+     u16 side = VM_Read16(vm);
+@@ -179,7 +180,7 @@
+     GameEvent *event;
+     GameSystem *gsys = ScriptWork_GetGameSystem(FieldScriptEnv_GetScriptWork(env));
+     Field *field = GSYS_GetField(gsys);
+-    u16 zoneId = VM_Read16(vm);
++    u16 zoneId = vol3_relocate_bw1_zone_if_needed(VM_Read16(vm));
+     u16 dir = VM_Read16(vm);
+ 
+     LoadZoneSpawnInfoCheckRail(&spawn, zoneId);
+--- a/src/field/script/script_command_proc_field.c
++++ b/src/field/script/script_command_proc_field.c
+@@ -30,6 +30,10 @@
+ #include "system/save_data/save_data_pokedex.h"
+ #include "system/save_data/save_data_save_control.h"
+ #include "system/zone/zone_data.h"
++#include "constants/flags.h"
++#include "system/game/game_event_work.h"
++#include "vol3_campaign.h"
++#include "vol3_save_timeskip.h"
+ 
+ // What the PC Box's callback stores its result from
+ typedef struct {
+@@ -89,6 +93,10 @@
+     param->gameData = gameData;
+     param->boxes = GameData_GetBoxSaveAccessor(gameData);
+     param->party = GameData_GetParty(gameData);
++    /* Milestone 3: Post-Game Legacy Box retrieval into PC after BW2 Champion is cleared. */
++    if (!vol3_is_bw1_era() && EventWork_FlagGet(GameData_GetEventWork(gameData), EVENT_FLAG_GAME_CLEARED)) {
++        (void)vol3_campaign_deposit_legacy_box_to_pc(gameData, param->boxes);
++    }
+     param->bag = GameData_GetBag(gameData);
+     param->playerInfo = GetGameDataPlayerInfo(gameData);
+     param->trainerData = getTrainerDataBlkAddress(save);
+--- a/src/field/script/script_command_sound.c
++++ b/src/field/script/script_command_sound.c
+@@ -14,6 +14,7 @@
+ #include "system/sound/sound_event_sound.h"
+ #include "system/sound/sound_field_sound.h"
+ #include "system/sound/sound_system.h"
++#include "vol3_campaign.h"
+ 
+ // The players of the sound effects that ScriptWork_GetSEBitMask tracks
+ #define SE_PLAYER_COUNT 5
+@@ -42,7 +43,7 @@
+     GameSystem *gsys = FieldScriptEnv_GetGameSystem(env);
+     ScriptWork *work = FieldScriptEnv_GetScriptWork(env);
+ 
+-    ScriptWork_CallEvent(work, EventBGMPlay_Create(gsys, VM_Read16(vm)));
++    ScriptWork_CallEvent(work, EventBGMPlay_Create(gsys, vol3_remap_bw1_bgm_if_needed(VM_Read16(vm))));
+     FieldSound_StopAmbienceAll(GameData_GetFieldSoundSystem(GSYS_GetGameData(gsys)),
+                                FIELD_SOUND_AMBIENCE_STOP_SCRIPT_BGM);
+     FieldScriptSubEvent_Register(SCRIPT_SUB_EVENT_BGM_PLAY);
+@@ -52,7 +53,7 @@
+ BOOL ScriptCommand_Sound_BGMPlayEx(VM *vm, FieldScriptEnv *env) {
+     GameSystem *gsys = FieldScriptEnv_GetGameSystem(env);
+     ScriptWork *work = FieldScriptEnv_GetScriptWork(env);
+-    u16 bgm = VM_Read16(vm);
++    u16 bgm = vol3_remap_bw1_bgm_if_needed(VM_Read16(vm));
+     u16 fadeOutFrames = VM_Read16(vm);
+ 
+     ScriptWork_CallEvent(work, EventBGMPlayEx_Create(gsys, bgm, fadeOutFrames));
+@@ -190,7 +191,7 @@
+     GSYS_GetGameData(gsys);
+     GSYS_GetField(gsys);
+     ScriptWork *work = FieldScriptEnv_GetScriptWork(env);
+-    u16 bgm = ScriptReadAny(vm, env);
++    u16 bgm = vol3_remap_bw1_bgm_if_needed(ScriptReadAny(vm, env));
+ 
+     ScriptWork_CallEvent(work, EventBGMPlayPush_Create(gsys, bgm));
+     return TRUE;
+@@ -200,7 +201,7 @@
+     GameSystem *gsys = FieldScriptEnv_GetGameSystem(env);
+     ScriptWork *work = FieldScriptEnv_GetScriptWork(env);
+ 
+-    ScriptWork_CallEvent(work, EventBGMPushWait_Create(gsys, ScriptReadAny(vm, env)));
++    ScriptWork_CallEvent(work, EventBGMPushWait_Create(gsys, vol3_remap_bw1_bgm_if_needed(ScriptReadAny(vm, env))));
+     FieldScriptSubEvent_Register(SCRIPT_SUB_EVENT_BGM_PUSH);
+     return TRUE;
+ }
+--- a/src/field/script/script_command_trainer.c
++++ b/src/field/script/script_command_trainer.c
+@@ -18,6 +18,7 @@
+ #include "system/game/game_vm.h"
+ #include "system/sound/sound_event_sound.h"
+ #include "system/zone/zone_data.h"
++#include "vol3_campaign.h"
+ 
+ static void RecordNimbasaStadiumBattle(FieldScriptEnv *env);
+ 
+@@ -96,8 +97,8 @@
+ BOOL ScriptCommand_Trainer_CallTrainerBattle(VM *vm, FieldScriptEnv *env) {
+     ScriptWork *work = FieldScriptEnv_GetScriptWork(env);
+     ScriptWork_GetSCRID(work);
+-    u16 trainer1 = ScriptReadAny(vm, env);
+-    u16 trainer2 = ScriptReadAny(vm, env);
++    u16 trainer1 = vol3_relocate_bw1_trainer_if_needed(ScriptReadAny(vm, env));
++    u16 trainer2 = vol3_relocate_bw1_trainer_if_needed(ScriptReadAny(vm, env));
+     u16 flags = ScriptReadAny(vm, env);
+     u8 battleType = getBattleType(trainer1);
+     GameSystem *gsys;
+@@ -117,9 +118,9 @@
+ BOOL ScriptCommand_Trainer_CallTrainerMultiBattle(VM *vm, FieldScriptEnv *env) {
+     ScriptWork *work = FieldScriptEnv_GetScriptWork(env);
+     ScriptWork_GetSCRID(work);
+-    u16 partner = ScriptReadAny(vm, env);
+-    u16 trainer1 = ScriptReadAny(vm, env);
+-    u16 trainer2 = ScriptReadAny(vm, env);
++    u16 partner = vol3_relocate_bw1_trainer_if_needed(ScriptReadAny(vm, env));
++    u16 trainer1 = vol3_relocate_bw1_trainer_if_needed(ScriptReadAny(vm, env));
++    u16 trainer2 = vol3_relocate_bw1_trainer_if_needed(ScriptReadAny(vm, env));
+     u16 flags = ScriptReadAny(vm, env);
+     GameSystem *gsys = ScriptWork_GetGameSystem(work);
+     ScriptFieldWork *fieldWork = ScriptWork_GetFieldWork(work);
+@@ -161,7 +162,7 @@
+ }
+ 
+ BOOL ScriptCommand_Trainer_TrainerGetBattleType(VM *vm, FieldScriptEnv *env) {
+-    u16 trainerId = ScriptReadAny(vm, env);
++    u16 trainerId = vol3_relocate_bw1_trainer_if_needed(ScriptReadAny(vm, env));
+     u16 *result = ScriptReadVar(vm, env);
+ 
+     *result = getBattleType(trainerId);
+@@ -172,7 +173,7 @@
+     GameSystem *gsys = FieldScriptEnv_GetGameSystem(env);
+     FieldScriptEnv_GetGameData(env);
+     ScriptWork *work = FieldScriptEnv_GetScriptWork(env);
+-    u16 trainerId = ScriptReadAny(vm, env);
++    u16 trainerId = vol3_relocate_bw1_trainer_if_needed(ScriptReadAny(vm, env));
+ 
+     ScriptWork_CallEvent(
+         work,
+@@ -194,7 +195,7 @@
+     GameSystem *gsys = FieldScriptEnv_GetGameSystem(env);
+     FieldScriptEnv_GetGameData(env);
+     ScriptWork *work = FieldScriptEnv_GetScriptWork(env);
+-    u16 trainerId = ScriptReadAny(vm, env);
++    u16 trainerId = vol3_relocate_bw1_trainer_if_needed(ScriptReadAny(vm, env));
+ 
+     ScriptWork_CallEvent(
+         work, EventBGMPlay_Create(gsys, GetTrainerClassEyeBGMID(TrainerData_GetParam(trainerId, TRAINER_PARAM_CLASS))));
+@@ -213,7 +214,7 @@
+ // Whether the Trainer's battle needs healing first (1), or gives an item (2)
+ BOOL ScriptCommand_Trainer_TrainerGetFieldAction(VM *vm, FieldScriptEnv *env) {
+     u16 action;
+-    u16 trainerId = ScriptReadAny(vm, env);
++    u16 trainerId = vol3_relocate_bw1_trainer_if_needed(ScriptReadAny(vm, env));
+     u16 *result = ScriptReadVar(vm, env);
+ 
+     if (TrainerData_GetParam(trainerId, TRAINER_PARAM_HEALS)) {
+@@ -228,7 +229,7 @@
+ }
+ 
+ BOOL ScriptCommand_Trainer_TrainerGetPrizeItem(VM *vm, FieldScriptEnv *env) {
+-    u16 trainerId = ScriptReadAny(vm, env);
++    u16 trainerId = vol3_relocate_bw1_trainer_if_needed(ScriptReadAny(vm, env));
+     u16 *result = ScriptReadVar(vm, env);
+ 
+     *result = TrainerData_GetParam(trainerId, TRAINER_PARAM_REWARD_ITEM);
+@@ -238,8 +239,8 @@
+ BOOL ScriptCommand_Trainer_CallTradedPokemonBattle(VM *vm, FieldScriptEnv *env) {
+     ScriptWork *work = FieldScriptEnv_GetScriptWork(env);
+     ScriptWork_GetSCRID(work);
+-    u16 trainer1 = ScriptReadAny(vm, env);
+-    u16 trainer2 = ScriptReadAny(vm, env);
++    u16 trainer1 = vol3_relocate_bw1_trainer_if_needed(ScriptReadAny(vm, env));
++    u16 trainer2 = vol3_relocate_bw1_trainer_if_needed(ScriptReadAny(vm, env));
+     u16 flags = ScriptReadAny(vm, env);
+     u16 index = ScriptReadAny(vm, env);
+     u8 battleType = getBattleType(trainer1);
+--- a/src/field/script/script_system.c
++++ b/src/field/script/script_system.c
+@@ -10,6 +10,9 @@
+ #include "field/event/event_data.h"
+ #include "field/player/player_state.h"
+ #include "field/script/script.h"
++#include "vol3_bw1_offsets.h"
++#include "vol3_bw1_scrcmd.h"
++#include "vol3_save_timeskip.h"
+ #include "field/script/script_event.h"
+ #include "field/script/script_plugin.h"
+ #include "field/script/script_supervisor.h"
+@@ -566,8 +569,13 @@
+     param.stackSize = 0x100;
+     workSize = 0x40;
+     param.workSize = workSize;
+-    param.commands = (const VMCommand *)EVCMD_TABLE;
+-    param.commandCount = EVCMD_MAX;
++    if (VOL3_IS_BW1_ZONE(zoneId) || vol3_is_bw1_era()) {
++        param.commands = vol3_bw1_get_command_table();
++        param.commandCount = VOL3_BW1_EVCMD_MAX;
++    } else {
++        param.commands = (const VMCommand *)EVCMD_TABLE;
++        param.commandCount = EVCMD_MAX;
++    }
+     param.extraCommands = (const VMCommand *)GetCurrentScriptPluginTable(gameData);
+     param.extraCommandCount = GetCurrentScriptPluginCommandCount(gameData);
+     param.extraCommandStart = 1000;
+@@ -582,7 +590,9 @@
+     VM_LoadScript(vm, (void *)vm->scriptData);
+     vm->pc += scriptOffset * 4;
+     vm->pc += VM_Read32(vm);
+-    FieldScript_AttachOpcodeGuard(vm);
++    if (!VOL3_IS_BW1_ZONE(zoneId) && !vol3_is_bw1_era()) {
++        FieldScript_AttachOpcodeGuard(vm);
++    }
+     return vm;
+ }
+ 
+@@ -596,6 +606,9 @@
+ }
+ 
+ u32 FieldScript_ResolveSCRID(u32 zoneId, u16 scriptId, u16 *fileId, u16 *messageArcId, u16 *messageFileNumber) {
++    if (VOL3_IS_BW1_ZONE(zoneId) || vol3_is_bw1_era()) {
++        return vol3_bw1_resolve_scrid(zoneId, scriptId, fileId, messageArcId, messageFileNumber);
++    }
+     u32 i;
+     u16 zoneScriptFile;
+     u16 zoneTextFile;
+--- a/src/field/script/script_trainer_script.c
++++ b/src/field/script/script_trainer_script.c
+@@ -5,7 +5,15 @@
+ #include "pml/pml_trainer_tool.h"
+ #include "system/game/game_event_work.h"
+ #include "bb2_overworld.h"
++#include "vol3_bw1_offsets.h"
+ 
++static inline u16 vol3_trainer_flag_id(u16 trainerId) {
++    if (VOL3_IS_BW1_TRAINER(trainerId)) {
++        return (u16)(VOL3_BW1_FLAG_BASE + 0x05F0u + (trainerId - VOL3_BW1_TRAINER_BASE));
++    }
++    return bb2_trainer_flag_id(trainerId);
++}
++
+ // The Trainers whose battles resetRebattleTrainers resets, by Trainer ID less 0x5f0
+ enum { REBATTLE_TRAINER_COUNT_VALUE = 12 };
+ const int REBATTLE_TRAINER_COUNT = REBATTLE_TRAINER_COUNT_VALUE;
+@@ -48,15 +56,15 @@
+ }
+ 
+ BOOL TrainerFlagGet(EventWork *eventWork, u16 trainerId) {
+-    return EventWork_FlagGet(eventWork, bb2_trainer_flag_id(trainerId));
++    return EventWork_FlagGet(eventWork, vol3_trainer_flag_id(trainerId));
+ }
+ 
+ void setTrainerBattleFlag(EventWork *eventWork, u16 trainerId) {
+-    EventWork_FlagSet(eventWork, bb2_trainer_flag_id(trainerId));
++    EventWork_FlagSet(eventWork, vol3_trainer_flag_id(trainerId));
+ }
+ 
+ void clearTrainerBattleFlag(EventWork *eventWork, u16 trainerId) {
+-    EventWork_FlagReset(eventWork, bb2_trainer_flag_id(trainerId));
++    EventWork_FlagReset(eventWork, vol3_trainer_flag_id(trainerId));
+ }
+ 
+ void resetRebattleTrainers(EventWork *eventWork) {
+--- a/src/gfl/save/save_backup_system.c
++++ b/src/gfl/save/save_backup_system.c
+@@ -8,6 +8,7 @@
+ #include "gfl/save/save_data.h"
+ #include "nitro/math.h"
+ #include "bb2_ext_save.h"
++#include "vol3_save_timeskip.h"
+ 
+ // The copies of a save, as SaveData_GetCopyOffset takes them
+ #define SAVE_COPY_MAIN 1
+@@ -284,6 +285,7 @@
+     for (i = 0; i < sv->saveArea_size; i += 0x1000) {
+         writeFlashWaitSuccess(i + sv->mainOffset, buffer, 0x1000, svsys->writeErrorCallback);
+     }
++    (void)vol3_save_erase_from_flash(bb2_host_flash_write);
+ #if defined(SDK_PORT_3DS)
+     (void)NitroPort_CardEndBatch();
+ #endif
+@@ -306,6 +308,8 @@
+             Bb2SaveCtx bctx;
+             bb2_make_save_ctx(sv, &bctx);
+             result = bb2_on_save_load(&bctx, result);
++            vol3_save_set_flash_io(bb2_host_flash_read, bb2_host_flash_write);
++            (void)vol3_save_load_from_flash(bb2_host_flash_read);
+         }
+     } else {
+         result = SaveData_LoadSingle(sv, FALSE, 0);
+@@ -806,6 +809,8 @@
+ #if defined(SDK_PORT_3DS)
+     NitroPort_CardBeginBatch();
+ #endif
++    vol3_save_set_flash_io(bb2_host_flash_read, bb2_host_flash_write);
++    (void)vol3_save_write_to_flash(bb2_host_flash_write);
+ }
+ 
+ static void SaveData_CompareWithCard(SaveData *sv, u32 *changed, u32 *total) {
+--- a/src/pml/pml_trainer_tool.c
++++ b/src/pml/pml_trainer_tool.c
+@@ -24,6 +24,7 @@
+ #include "system/game/game_data.h"
+ #include "system/save_data/save_data_save_control.h"
+ #include "bb2_pml.h"
++#include "vol3_bw1_offsets.h"
+ 
+ static inline u16 bb2_decode_trainer_class(const TrainerData *data) {
+     const u8 *raw = (const u8 *)data;
+@@ -514,7 +515,7 @@
+ }
+ 
+ static void TrainerData_ReadTrainerData(int trainerId, TrainerData *data) {
+-    if (trainerId < TRAINER_ID_BATTLE_INST_START) {
++    if (TrainerUtil_IsIDBattleInst(trainerId) == FALSE) {
+         GFL_ArcSystemRead(data, ARCID_TRDATA, trainerId);
+     } else {
+         int id = trainerId - TRAINER_ID_BATTLE_INST_START;
+@@ -917,5 +918,8 @@
+ }
+ 
+ static u8 TrainerUtil_IsIDBattleInst(int trainerId) {
++    if (VOL3_IS_BW1_TRAINER(trainerId)) {
++        return FALSE;
++    }
+     return trainerId >= TRAINER_ID_BATTLE_INST_START;
+ }
+--- a/src/system/game/game_event_work.c
++++ b/src/system/game/game_event_work.c
+@@ -4,6 +4,7 @@
+ #include "gfl/gfl_gf_standard.h"
+ #include "system/game/game_event_work.h"
+ #include "bb2_ext_save.h"
++#include "vol3_save_timeskip.h"
+ 
+ // The event work save block: the work values and the flags of the scripts. The temporary flags, from
+ // EVENT_FLAG_TEMP_0, are not saved.
+@@ -26,6 +27,9 @@
+ BOOL EventWork_FlagGet(EventWork *eventWork, u16 flag) {
+     u8 *byte = EventWork_GetFlagBytePtr(eventWork, flag);
+ 
++    if (vol3_static_is_flag_suppressed(flag, vol3_is_bw1_era())) {
++        return TRUE;
++    }
+     if (byte != NULL && (*byte & (1 << (flag % 8)))) {
+         return TRUE;
+     }
+@@ -35,6 +40,7 @@
+ void EventWork_FlagSet(EventWork *eventWork, u16 flag) {
+     u8 *byte = EventWork_GetFlagBytePtr(eventWork, flag);
+ 
++    vol3_static_on_flag_set(flag, vol3_is_bw1_era());
+     if (byte != NULL) {
+         u8 mask = (u8)(1u << (flag % 8));
+         if (!(*byte & mask)) {
+@@ -51,6 +57,10 @@
+ void EventWork_FlagReset(EventWork *eventWork, u16 flag) {
+     u8 *byte = EventWork_GetFlagBytePtr(eventWork, flag);
+ 
++    if (!vol3_is_bw1_era() && flag == 0x029Bu &&
++        EventWork_FlagGet(eventWork, 0x01E0u)) {
++        return;
++    }
+     if (byte != NULL) {
+         u8 mask = (u8)(1u << (flag % 8));
+         if (*byte & mask) {
+@@ -79,6 +89,10 @@
+     if (flag == 0) {
+         return NULL;
+     }
++    ext = vol3_event_work_get_flag_byte(flag, NULL);
++    if (ext != NULL) {
++        return ext;
++    }
+     ext = bb2_event_work_get_flag_byte(flag);
+     if (ext != NULL) {
+         return ext;
+@@ -96,6 +110,10 @@
+ }
+ 
+ u16 *EventWork_GetWorkPtr(EventWork *eventWork, u16 work) {
++    u16 *v3 = vol3_event_work_get_work_ptr(work);
++    if (v3 != NULL) {
++        return v3;
++    }
+     u16 *ext = bb2_event_work_get_work_ptr(work);
+     if (ext != NULL) {
+         return ext;
+--- a/src/system/save_data/save_data_field_actor.c
++++ b/src/system/save_data/save_data_field_actor.c
+@@ -4,6 +4,7 @@
+ #include "field/field_grid.h"
+ #include "gfl/gfl_gf_standard.h"
+ #include "system/save_data/save_data_field_actor.h"
++#include "vol3_bw1_offsets.h"
+ 
+ // The save block of the field's actors, and the index of an object code's record, which the actors' system reads its
+ // configs with. The ROM has no string for the file, so the name is descriptive. Block 0x29.
+@@ -185,5 +186,8 @@
+     if (objCode >= 0x2000 && objCode < 0x228e) {
+         return (u16)(objCode - 0x2000 + 0x3e5);
+     }
++    if (objCode >= VOL3_BW1_OBJ_CODE_BASE && objCode < VOL3_BW1_OBJ_CODE_BASE + VOL3_BW1_ACTOR_COUNT_MAX) {
++        return (u32)VOL3_BW1_ACTOR_TABLE_BASE + (u32)(objCode - VOL3_BW1_OBJ_CODE_BASE);
++    }
+     return 10;
+ }
+--- a/src/system/zone/zone_area_data.c
++++ b/src/system/zone/zone_area_data.c
+@@ -5,11 +5,12 @@
+ #include "gfl/heap/heap.h"
+ #include "system/game/game_file_util.h"
+ #include "bb2_pml.h"
++#include "vol3_bw1_offsets.h"
+ 
+ // An area's record, which names the graphics its zones share. The ROM doesn't name the file; the name is a guess.
+ // Function names from swan (https://github.com/ds-pokemon-hacking/swan, GPL-3.0)
+ 
+-#define AREA_COUNT 0x37e
++#define AREA_COUNT 0x500
+ 
+ AreaData *AreaData_Create(HeapID heapId, u16 areaId, u32 variant) {
+     u16 id = areaId + (u16)variant;
+@@ -67,6 +68,9 @@
+ }
+ 
+ BOOL AreaData_HasSeasons(u16 areaId) {
++    if (areaId >= (VOL3_BW1_AREA_BASE + 2u) && areaId < (VOL3_BW1_AREA_BASE + 210u)) {
++        return TRUE;
++    }
+     return bb2_area_has_seasons(areaId) ? TRUE : FALSE;
+ }
+ 
+--- a/src/system/zone/zone_data.c
++++ b/src/system/zone/zone_data.c
+@@ -15,7 +15,8 @@
+ #include "gfl/heap/heap.h"
+ #include "system/game/game_data.h"
+ #include "system/zone/zone_data.h"
+ #include "system/zone/zone_season.h"
+ #include "bb2_jukebox.h"
++#include "vol3_campaign.h"
+ 
+ // The zone headers and the tables of the zones that the code treats specially. One header is loaded at a time, from
+@@ -285,6 +286,7 @@
+ static u16 GetVersionedMapChangeZoneNumber(u16 zoneId) {
+     int i;
+ 
++    zoneId = vol3_relocate_bw1_zone_if_needed(zoneId);
+     for (i = 0; i < VERSION_SPECIFIC_COUNT; i++) {
+         if (g_ZoneDataSystem->allowVersionSpecificZone[i] && zoneId == VERSION_SPECIFIC_ZONES[i].from) {
+             return VERSION_SPECIFIC_ZONES[i].to;
+--- a/src/system/zone/zone_spawn.c
++++ b/src/system/zone/zone_spawn.c
+@@ -3,6 +3,7 @@
+ #include "constants/zones.h"
+ #include "nitro/fx.h"
+ #include "system/zone/zone_data.h"
++#include "vol3_campaign.h"
+ 
+ // The spawn info of a zone change: where the player arrives, by warp or by position, on the grid or on a rail.
+ // The file's name is a guess, from what it does: the ROM has no string for it. The functions' names are swan's
+@@ -118,6 +119,9 @@
+ 
+ // Where a new game starts
+ void LoadAspertiaCitySpawnInfo(ZoneSpawnInfo *spawn) {
++    if (vol3_campaign_load_new_game_spawn(spawn)) {
++        return;
++    }
+     LoadZoneSpawnInfoCheckRail(spawn, ZONE_ASPERTIA_CITY);
+ }
+ 
+--- a/src/field/map/map_replace.c
++++ b/src/field/map/map_replace.c
+@@ -10,6 +10,15 @@
+ #include "system/game/game_system.h"
+ #include "system/zone/zone_data.h"
+ #include "system/zone/zone_season.h"
++#include "vol3_bw1_offsets.h"
++#include "vol3_save_timeskip.h"
++
++static u16 vol3_map_replace_work_id(u16 workId) {
++    if (vol3_is_bw1_era() && workId >= 0x4020u && workId <= 0x41FFu) {
++        return (u16)(VOL3_BW1_WORK_BASE + (workId - 0x4000u));
++    }
++    return workId;
++}
+ 
+ // The events that change the map, which a MapReplaceEntry's condition picks: an event happened when its work has the
+ // value
+@@ -118,7 +127,7 @@
+         variables->versionSeason = season + 1;
+     }
+     for (i = 0; i < 10; i++) {
+-        u16 value = *EventWork_GetWorkPtr(eventWork, EVENT_MAP_REPLACE_TABLE[i].workId);
++        u16 value = *EventWork_GetWorkPtr(eventWork, vol3_map_replace_work_id(EVENT_MAP_REPLACE_TABLE[i].workId));
+ 
+         if (value == EVENT_MAP_REPLACE_TABLE[i].expectedValue) {
+             variables->events[i] = 1;
+@@ -146,7 +155,7 @@
+     u16 *work;
+ 
+     if (event != NULL) {
+-        work = EventWork_GetWorkPtr(GameData_GetEventWork(gameData), event->workId);
++        work = EventWork_GetWorkPtr(GameData_GetEventWork(gameData), vol3_map_replace_work_id(event->workId));
+         if (set != 0) {
+             *work = event->expectedValue;
+         } else {
+@@ -159,7 +168,7 @@
+     const MapReplaceEvent *event = MapReplace_GetEventByUID(gameData, uid);
+ 
+     if (event != NULL) {
+-        if (event->expectedValue == *EventWork_GetWorkPtr(GameData_GetEventWork(gameData), event->workId)) {
++        if (event->expectedValue == *EventWork_GetWorkPtr(GameData_GetEventWork(gameData), vol3_map_replace_work_id(event->workId))) {
+             return TRUE;
+         }
+         return FALSE;
+--- a/src/pml/pml_pokemon_tool.c
++++ b/src/pml/pml_pokemon_tool.c
+@@ -28,6 +28,7 @@
+ #include "system/save_data/save_data_trainer_game_info.h"
+ #include "system/ui/ui_string_tool.h"
+ #include "text/system/species_names.h"
++#include "vol3_campaign.h"
+ #include "bb2_ext_save.h"
+ #include "bb2_pml.h"
+ 
+@@ -2533,7 +2534,7 @@
+         u32 capLv = 0;
+         if (g_GameSystem != NULL && GSYS_GetGameData(g_GameSystem) != NULL) {
+             TrainerCardSave *card = getTrainerCardDataBlkAddress(GSYS_GetGameData(g_GameSystem));
+-            capLv = bb2_get_level_cap(card != NULL ? card->badges : 0u);
++            capLv = vol3_get_effective_level_cap(card != NULL ? card->badges : 0u);
+         } else {
+             u16 over = bb2_get_level_cap_override();
+             if (over >= 1u && over <= 99u) {
+--- a/src/battle/server/server_flow.c
++++ b/src/battle/server/server_flow.c
+@@ -4,6 +4,7 @@
+ #include "bb2_battle_moves.h"
+ #include "bb2_mega.h"
+ #include "bb2_battle_ext.h"
++#include "vol3_campaign.h"
+ #include "battle/battle_action.h"
+ #include "battle/battle_action_order.h"
+ #include "battle/battle_display.h"
+@@ -5761,7 +5762,7 @@
+         if (entries[i].exp != 0) {
+             BattleMon *mon = BattleParty_GetMon(party, i);
+             u32 exp = entry->exp;
+-            if ((s32)bb2_apply_level_cap_and_get_level(mon, &exp) < 100 && exp != 0) {
++            if ((s32)vol3_apply_level_cap_and_get_level(mon, &exp) < 100 && exp != 0) {
+                 if (entry->boosted) {
+                     message = 0x2b;
+                 } else {
+--- a/src/app/party_list/party_list_status_recover.c
++++ b/src/app/party_list/party_list_status_recover.c
+@@ -1,5 +1,6 @@
+ #include "app/party_list/party_list.h"
+ #include "bb2_ui.h"
++#include "vol3_campaign.h"
+ #include "constants/battle.h"
+ #include "constants/pokemon.h"
+ #include "constants/species.h"
+@@ -85,7 +86,7 @@
+     }
+ 
+     if (PML_ItemGetParam(data, ITEM_PARAM_LEVEL_UP) != 0 && PokemonParty_GetParam(pkm, PKM_PARAM_LEVEL, NULL) < 100 &&
+-        !bb2_party_is_level_capped_for_candy(pkm)) {
++        !vol3_party_is_level_capped_for_candy(pkm)) {
+         GFL_HeapFree(data);
+         return TRUE;
+     }
+--- a/src/field/script/script_command_proc.c
++++ b/src/field/script/script_command_proc.c
+@@ -18,6 +18,7 @@
+ #include "field/script/script.h"
+ #include "field/script/script_command_proc.h"
+ #include "gfl/gfl_gf_standard.h"
++#include "vol3_campaign.h"
+ #include "gfl/heap/heap.h"
+ #include "gfl/task/task_gf_overlay.h"
+ #include "pml/pml_move_reminder.h"
+@@ -276,6 +277,9 @@
+     gsys = FieldScriptEnv_GetGameSystem(env);
+     demoId = ScriptReadAny(vm, env);
+     param = ScriptReadAny(vm, env);
++    if (!vol3_remap_bw1_demo3d_if_needed(&demoId)) {
++        return FALSE;
++    }
+     parent = ScriptWork_GetEvent(work);
+     event = Event3DDemo_Create(gsys, parent, demoId, param, 0);
+     ScriptWork_CallEvent(work, event);
+--- a/src/system/save_data/save_data_trainer_game_info.c
++++ b/src/system/save_data/save_data_trainer_game_info.c
+@@ -13,6 +13,7 @@
+ #include "system/save_data/save_data_save_control.h"
+ #include "system/save_data/save_data_trainer_game_info.h"
+ #include "text/script/castelia_city_13.h"
++#include "vol3_save_timeskip.h"
+ 
+ // The save block of the trainer's game info: the money, the badges, the favorite Pokémon, the greeting and thanks,
+ // the survey's answers, the Gym parties and the table of the gifts given once. The ROM has no string for the file,
+@@ -150,6 +151,9 @@
+ }
+ 
+ BOOL isBadgeObtained(TrainerCardSave *trainerCard, u32 badgeId) {
++    if (vol3_is_bw1_era()) {
++        return vol3_bw1_badge_get((uint8_t)badgeId) ? TRUE : FALSE;
++    }
+     if (trainerCard->badges & (1 << badgeId)) {
+         return TRUE;
+     }
+@@ -157,10 +161,17 @@
+ }
+ 
+ void addBadge(TrainerCardSave *trainerCard, u32 badgeId) {
++    if (vol3_is_bw1_era()) {
++        vol3_bw1_badge_set((uint8_t)badgeId);
++        return;
++    }
+     trainerCard->badges |= 1 << badgeId;
+ }
+ 
+ u32 getBadgeCount(TrainerGameInfoSave *info) {
++    if (vol3_is_bw1_era()) {
++        return (u32)vol3_bw1_badge_count();
++    }
+     u32 count = 0;
+     u32 badges;
+ 
+--- a/src/field/gimmick/gimmick.c
++++ b/src/field/gimmick/gimmick.c
+@@ -47,6 +47,7 @@
+ #include "system/game/game_system.h"
+ #include "system/save_data/save_data_gimmick.h"
+ #include "tournament/world_tournament/world_tournament_stadium_gimmick.h"
++#include "vol3_bw1_gyms.h"
+ 
+ typedef struct GimmickInfo {
+     u32 overlayId;
+@@ -151,6 +152,7 @@
+     if (id != -1 && GIMMICK_OVERLAY_INFO[id].update != NULL) {
+         GIMMICK_OVERLAY_INFO[id].update(field);
+     }
++    vol3_bw1_gyms_tick(field);
+ }
+ 
+ BOOL Field_CheckGimmickID(Field *field, u32 id) {
+--- a/src/demo/intro/intro_script.c
++++ b/src/demo/intro/intro_script.c
+@@ -10,6 +10,7 @@
+ #include "gfl/graphics/graphics_fade.h"
+ #include "nitro/fx.h"
+ #include "text/system/game_start.h"
++#include "vol3_save_timeskip.h"
+ 
+ // The intro's scripts. The messages are those of the system message file 54, and the professor's sprite changes frames
+ // while she talks. Word 0 is the player's name and word 1 the rival's.
+@@ -280,12 +281,78 @@
+     [INTRO_SCRIPT_NUZLOCKE_RULES] = sScriptNuzlockeRules,
+ };
+ 
++static const IntroCommandEntry sScriptGreetingBw1[] = {
++    { INTRO_COMMAND_ADD_SPRITE, { INTRO_SPRITE_PROFESSOR, SPECIES_NONE, 0, FX32_CONST(5.628) }, TRUE },
++    { INTRO_COMMAND_ADD_SPRITE, { INTRO_SPRITE_POKEMON, SPECIES_MINCCINO, FX32_CONST(-5), FX32_CONST(-0.5) }, TRUE },
++    { INTRO_COMMAND_SET_SPRITE_VISIBLE, { INTRO_SPRITE_POKEMON, FALSE } },
++    { INTRO_COMMAND_SAVE_START },
++    { INTRO_COMMAND_CLEAR_MESSAGE },
++    { INTRO_COMMAND_FADE, { FADE_ENGINE_A_BLACK | FADE_ENGINE_B_BLACK, 16, 0, 2 } },
++    { INTRO_COMMAND_BGM_PLAY, { SEQ_BGM_STARTING2 }, TRUE },
++    { INTRO_COMMAND_BGM_FADE_IN, { 90 }, TRUE },
++    { INTRO_COMMAND_WAIT, { 90 } },
++    { INTRO_COMMAND_TALK, { GameStart_Text_HiThereWelcomeWorld, INTRO_SPRITE_PROFESSOR, TRUE } },
++    { INTRO_COMMAND_TALK, { GameStart_Text_NameProfessorJuniperEveryone, INTRO_SPRITE_PROFESSOR, TRUE } },
++    { INTRO_COMMAND_GOTO, { INTRO_SCRIPT_POKEMON } },
++};
++
++static const IntroCommandEntry sScriptPokemonBw1[] = {
++    { INTRO_COMMAND_CLEAR_MESSAGE },
++    { INTRO_COMMAND_CLEAR_SPRITE_ANIMATION_ENDED, { INTRO_SPRITE_PROFESSOR } },
++    { INTRO_COMMAND_MOVE_SPRITE_X, { INTRO_SPRITE_PROFESSOR, FX32_CONST(0.2), FX32_CONST(8) } },
++    { INTRO_COMMAND_WAIT_SPRITE_ANIMATION, { INTRO_SPRITE_PROFESSOR } },
++    { INTRO_COMMAND_SET_SPRITE_ANIMATION, { INTRO_SPRITE_PROFESSOR, 2, TRUE } },
++    { INTRO_COMMAND_WAIT, { 52 } },
++    { INTRO_COMMAND_SE_PLAY, { SEQ_SE_NAGERU } },
++    { INTRO_COMMAND_WAIT, { 60 } },
++    { INTRO_COMMAND_SE_PLAY, { SEQ_SE_KON } },
++    { INTRO_COMMAND_WAIT, { 26 } },
++    { INTRO_COMMAND_SET_SPRITE_ANIMATION, { INTRO_SPRITE_PROFESSOR, 1, FALSE } },
++    { INTRO_COMMAND_SE_PLAY, { SEQ_SE_BOWA2 }, TRUE },
++    { INTRO_COMMAND_SET_SPRITE_VISIBLE, { INTRO_SPRITE_POKEMON, TRUE }, TRUE },
++    { INTRO_COMMAND_PARTICLES, { FX32_CONST(-0.4), FX32_CONST(0.5) }, TRUE },
++    { INTRO_COMMAND_FADE, { FADE_ENGINE_A_BLACK | FADE_ENGINE_B_BLACK, -16, 0, 6 } },
++    { INTRO_COMMAND_POKEMON_APPEAR, { SPECIES_MINCCINO } },
++    { INTRO_COMMAND_TALK, { GameStart_Text_ThatsRightWorldWidely, INTRO_SPRITE_PROFESSOR, TRUE } },
++    { INTRO_COMMAND_TALK, { GameStart_Text_PokemonHaveMysteriousPowers, INTRO_SPRITE_PROFESSOR, TRUE } },
++    { INTRO_COMMAND_GOTO, { INTRO_SCRIPT_ABOUT_YOU } },
++};
++
++static const IntroCommandEntry sScriptBw1Farewell[] = {
++    { INTRO_COMMAND_SET_RESULT, { INTRO_RESULT_DONE } },
++    { INTRO_COMMAND_TALK, { GameStart_Text_NamesWhatWonderfulName, INTRO_SPRITE_PROFESSOR, TRUE } },
++    { INTRO_COMMAND_SAVE_NOP },
++    { INTRO_COMMAND_SAVE_WAIT },
++    { INTRO_COMMAND_SET_WORD, { INTRO_WORD_PLAYER_NAME, 0 }, TRUE },
++    { INTRO_COMMAND_TALK, { GameStart_Text_ImGoingEntrustPokemon, INTRO_SPRITE_PROFESSOR, TRUE } },
++    { INTRO_COMMAND_TALK, { GameStart_Text_MomentChoosePokemonWill, INTRO_SPRITE_PROFESSOR, TRUE } },
++    { INTRO_COMMAND_FADE_SPRITE, { INTRO_SPRITE_PROFESSOR, FALSE } },
++    { INTRO_COMMAND_GOTO, { INTRO_SCRIPT_FINISH } },
++};
++
+ const IntroCommandEntry *IntroScript_Get(u32 script) {
+     if (script == INTRO_SCRIPT_STYLE && GFL_ArcSystemGetDataMax(ARCID_INTRO) <= 36u) {
+         return sScripts[INTRO_SCRIPT_APPEARANCE];
+     }
+     if (script == INTRO_SCRIPT_NUZLOCKE_ASK && !bb2_nuzlocke_is_supported()) {
+         return sScripts[INTRO_SCRIPT_ASK_NAME];
+     }
++    if (vol3_is_bw1_era()) {
++        if (script == INTRO_SCRIPT_GREETING) {
++            return sScriptGreetingBw1;
++        }
++        if (script == INTRO_SCRIPT_POKEMON) {
++            return sScriptPokemonBw1;
++        }
++        if (script == INTRO_SCRIPT_STYLE) {
++            return bb2_nuzlocke_is_supported() ? sScripts[INTRO_SCRIPT_NUZLOCKE_ASK] : sScripts[INTRO_SCRIPT_ASK_NAME];
++        }
++        if (script == INTRO_SCRIPT_ASK_RIVAL_NAME) {
++            return sScriptBw1Farewell;
++        }
++    } else if (vol3_save_is_bw2_intro_pending() && script == INTRO_SCRIPT_STYLE) {
++        /* Post-BW1 Timeskip: lock protagonist to Nate/Rosa (no Hilbert/Hilda picker) and keep Nuzlocke config. */
++        return sScripts[INTRO_SCRIPT_ASK_NAME];
++    }
+     return sScripts[script];
+ }
+--- a/src/system/game/game_system.c
++++ b/src/system/game/game_system.c
+@@ -1,6 +1,7 @@
+ #include "types.h"
+ #include "dsprot/dsprot.h"
+ #include "entralink/entralink_intrude_work.h"
++#include "demo/title/title_game_start.h"
+ #include "field/event/event_game_clear.h"
+ #include "field/map/map.h"
+ #include "field/player/player_state.h"
+@@ -26,7 +27,9 @@
+ #include "system/sound/interactive_sound/interactive_sound_system.h"
+ #include "system/sound/sound_field_sound.h"
++#include "system/sound/sound_system.h"
+ #include "system/system_aeabi.h"
+ #include "system/system_link_festival.h"
+ #include "system/zone/zone_data.h"
++#include "vol3_save_timeskip.h"
+ 
+ // The game system: the process that runs the game from the title screen's choice on, and the accessors of what it
+@@ -210,9 +213,14 @@
+ #if defined(SDK_PORT_3DS)
+     {
+         extern void NitroPort_SpeedHold(unsigned bit, int on);
+         NitroPort_SpeedHold(128u, 1);
+     }
+ #endif
++    if (vol3_save_is_bw2_intro_pending()) {
++        GFL_SoundBGMStopImmediate();
++        GameStart_NewGame();
++        return TRUE;
++    }
+     OS_ResetSystem(0);
+     return TRUE;
+ }
+--- a/port/nitro/src/port_card.c
++++ b/port/nitro/src/port_card.c
+@@ -18,9 +18,11 @@
+ #include <string.h>
+ #include <unistd.h>
+ 
+-#define SAVE_BYTES (1024u * 1024u)
++#define SAVE_BYTES (2048u * 1024u)
+ #define BB2_FLASH_8MBITS_EX ((CARDBackupType)0x00ff1402u)
+ #define BB2_FLASH_8MBITS    ((CARDBackupType)0x00001402u)
++#define VOL3_FLASH_16MBITS_EX ((CARDBackupType)0x00ff1502u)
++#define VOL3_FLASH_16MBITS    ((CARDBackupType)0x00001502u)
+ #define ERASE_SECTOR_BYTES (64u * 1024u)
+ #define ERASE_SUBSECTOR_BYTES 4096u
+ #define ERASE_PAGE_BYTES 256u
+@@ -695,12 +697,16 @@
+     if (request == CARD_REQ_IDENTIFY) {
+         /* Boundless Black 2 uses the 8 Mbit (1 MiB) flash chip (0x00ff1402). */
+         BOOL type_ok = (cmd->type == BB2_FLASH_8MBITS_EX ||
+-                        cmd->type == BB2_FLASH_8MBITS);
++                        cmd->type == BB2_FLASH_8MBITS ||
++                        cmd->type == VOL3_FLASH_16MBITS_EX ||
++                        cmd->type == VOL3_FLASH_16MBITS);
+         return type_ok && open_save()
+                    ? CARD_RESULT_SUCCESS : CARD_RESULT_UNSUPPORTED;
+     }
+     if (cmd->type != BB2_FLASH_8MBITS_EX &&
+-        cmd->type != BB2_FLASH_8MBITS)
++        cmd->type != BB2_FLASH_8MBITS &&
++        cmd->type != VOL3_FLASH_16MBITS_EX &&
++        cmd->type != VOL3_FLASH_16MBITS)
+         return CARD_RESULT_UNSUPPORTED;
+ 
+     switch (request) {
+--- a/src/gfl/save/save_backup_card.c
++++ b/src/gfl/save/save_backup_card.c
+@@ -18,7 +18,7 @@
+ 
+     GFL_ASSERT(lock_id != OS_LOCK_ID_ERROR);
+     CARD_LockBackup(lock_id);
+-    type = (CARDBackupType)0x00ff1402u; /* CARD_BACKUP_TYPE_FLASH_8MBITS_EX (1 MiB) */
++    type = (CARDBackupType)0x00ff1502u; /* CARD_BACKUP_TYPE_FLASH_16MBITS_EX (2 MiB Vol. 3 native format) */
+     if (!CARD_IdentifyBackup(type)) {
+         type = 0;
+     }
+--- a/src/field/event/event_battle.c
++++ b/src/field/event/event_battle.c
+@@ -18,6 +18,8 @@
+ #include "field/beacon/beacon_game_beacon_set.h"
+ #include "field/encounter/encounter.h"
+ #include "field/encounter/encounter_event_wild_battle.h"
++#include "vol3_campaign.h"
++#include "vol3_save_timeskip.h"
+ #include "field/encounter/encounter_pokemon_set.h"
+ #include "field/event/event_battle.h"
+ #include "field/event/event_battle_lose.h"
+@@ -194,6 +196,9 @@
+ 
+         EventBattleCall_Setup(battleWork, gsys, work->setup);
+         battleWork->callerReturns = TRUE;
++        if (work->callerReturns == 1u && work->encounterMode == ENCOUNTER_MODE_NORMAL) {
++            battleWork->flags |= 0x8000u;
++        }
+         pkm = PokemonParty_GetPkm(BattleSetup_GetParty(work->setup, 1), 0);
+         species = PokemonParty_GetParam(pkm, PKM_PARAM_SPECIES, NULL);
+         form = PokemonParty_GetParam(pkm, PKM_PARAM_FORM, NULL);
+@@ -691,12 +696,22 @@
+         } else if (setup->result == BATTLE_RESULT_FLEE_FOE) {
+             EventBattleCall_BroadcastWildBattle(setup, BATTLE_BEACON_FOE_FLED);
+         } else if (setup->result == BATTLE_RESULT_VICTORY) {
+             EventBattleCall_BroadcastWildBattle(setup, BATTLE_BEACON_WIN);
++        } else if (setup->result == BATTLE_RESULT_CAPTURE) {
++            PartyPkm *wildPkm = PokemonParty_GetPkm(BattleSetup_GetParty(setup, 1), 0);
++            if (wildPkm != NULL) {
++                u16 capSpecies = (u16)PokemonParty_GetParam(wildPkm, PKM_PARAM_SPECIES, NULL);
++                u8 capForm = (u8)PokemonParty_GetParam(wildPkm, PKM_PARAM_FORM, NULL);
++                bool isStatic = ((data->flags & 0x8000u) != 0u) ||
++                                BattleSetup_CheckFlag(setup, BATTLE_SETUP_FLAG_LEGENDARY);
++                vol3_static_on_species_captured(capSpecies, capForm, isStatic);
++            }
+         }
+         break;
+     case BTL_TYPE_TRAINER:
+         if (setup->result == BATTLE_RESULT_VICTORY && !(data->flags & 4)) {
+             EventBattleCall_BroadcastTrainerBattle(setup->trainers[1]->trainerId, BATTLE_BEACON_WIN);
++            vol3_campaign_on_bw1_trainer_defeated(GSYS_GetGameData(data->gsys), setup->trainers[1]->trainerId);
+         }
+         break;
+     }
+--- a/src/field/script/script_command_download_data.c
++++ b/src/field/script/script_command_download_data.c
+@@ -12,6 +12,7 @@
+ #include "system/save_data/save_data_musical.h"
+ #include "system/save_data/save_data_save_control.h"
+ #include "system/ui/ui_word_set.h"
++#include "vol3_campaign.h"
+ 
+ BOOL ScriptCommand_DownloadData_MemoryLinkCheckFlag(VM *vm, FieldScriptEnv *env) {
+     ScriptWork *work = FieldScriptEnv_GetScriptWork(env);
+@@ -20,7 +21,7 @@
+     u16 index = ScriptReadAny(vm, env);
+     u16 *result = ScriptReadVar(vm, env);
+ 
+-    *result = MemoryLinkSave_IsMemoryFlagSet(data, index);
++    *result = vol3_memory_link_is_active() ? TRUE : MemoryLinkSave_IsMemoryFlagSet(data, index);
+     return FALSE;
+ }
+ 
+@@ -31,7 +32,7 @@
+     u16 index = ScriptReadAny(vm, env);
+     u16 *result = ScriptReadVar(vm, env);
+ 
+-    *result = MemoryLinkSave_GetVar(data, index);
++    *result = vol3_memory_link_is_active() ? vol3_memory_link_get_var(index) : MemoryLinkSave_GetVar(data, index);
+     return FALSE;
+ }
+ 
+@@ -42,7 +43,7 @@
+     u16 index = ScriptReadAny(vm, env);
+     u16 *result = ScriptReadVar(vm, env);
+ 
+-    *result = MemoryLinkSave_IsPlayerLinked(data, index);
++    *result = vol3_memory_link_is_active() ? TRUE : MemoryLinkSave_IsPlayerLinked(data, index);
+     return FALSE;
+ }
+ 
+@@ -55,8 +56,8 @@
+     HeapID heapId = FieldScriptEnv_GetHeapID(env);
+     u16 index = ScriptReadAny(vm, env);
+     u16 bufIndex = ScriptReadAny(vm, env);
+-    u8 value = MemoryLinkSave_GetPlayerGender(data, index);
+-    const u16 *name = MemoryLinkSave_GetPlayerName(data, index);
++    u8 value = vol3_memory_link_is_active() ? vol3_memory_link_get_gender() : MemoryLinkSave_GetPlayerGender(data, index);
++    const u16 *name = vol3_memory_link_is_active() ? vol3_memory_link_get_player_name() : MemoryLinkSave_GetPlayerName(data, index);
+     StringBuf *stringBuffer = GFL_StringBufCreate(64, HEAPID_TAIL(heapId));
+ 
+     GFL_StringBufLoadFixedString(stringBuffer, name, 8);

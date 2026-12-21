@@ -12,9 +12,7 @@ import {
   PROFILE_TABS,
   isProfileTabPage,
   DEFAULT_REF_PAGE_ID,
-  hashForToolPage,
   pathForToolPage,
-  isToolAnchor,
   resolveRefPageId,
   resolveToolPageId,
 } from '../src/lib/page-routes';
@@ -64,10 +62,7 @@ describe('page-routes: separate appendices and tool pages', () => {
       expect(resolveRefPageId(id)).toBe(id);
     }
 
-    // Legacy hub hashes open the first appendix  -  no All Appendices hub page
     expect(DEFAULT_REF_PAGE_ID).toBe('controls-options');
-    expect(resolveRefPageId('vol-ref')).toBe('controls-options');
-    expect(resolveRefPageId('view-ref')).toBe('controls-options');
     expect(resolveRefPageId('')).toBe('controls-options');
     expect(resolveRefPageId('grotto-5')).toBe('app-grottos');
     expect(resolveRefPageId('leg-reshiram')).toBe('app-legends');
@@ -75,48 +70,26 @@ describe('page-routes: separate appendices and tool pages', () => {
     expect(resolveRefPageId('custom-move', { 'custom-move': 'app-moves:0' })).toBe('app-moves');
   });
 
-  test('maps Sync and every companion tool to its own unique path (and legacy hash) route', () => {
-    const hashes = new Set<string>();
-    const paths = new Set<string>();
-
+  test('each tool has one canonical id and path', () => {
+    expect(new Set(TOOL_PAGES.map((page) => page.path)).size).toBe(TOOL_PAGES.length);
     for (const page of TOOL_PAGES) {
-      expect(hashes.has(page.hash)).toBe(false);
-
-      hashes.add(page.hash);
-
-      expect(paths.has(page.path)).toBe(false);
-
-      paths.add(page.path);
-
-      expect(page.path).toBe(`/tools/${page.id}`);
-      expect(isToolAnchor(page.hash)).toBe(true);
-      expect(resolveToolPageId(page.hash)).toBe(page.id);
-      expect(hashForToolPage(page.id)).toBe(page.hash);
-      expect(pathForToolPage(page.id)).toBe(page.path);
+      expect(resolveToolPageId(page.id)).toBe(page.id);
+      expect(pathForToolPage(page.id)).toBe('/tools/' + page.id);
     }
-
-    expect(resolveToolPageId('vol-profile')).toBe('profile');
-    expect(resolveToolPageId('overview')).toBe('profile');
-    expect(resolveToolPageId('vol-sync')).toBe('sync');
-    expect(resolveToolPageId('tool-completion')).toBe('completion');
-    // Tools hub aliases land on the All Tools directory (/tools)
-    expect(resolveToolPageId('vol-tools')).toBe('all');
-    expect(resolveToolPageId('hub')).toBe('all');
+    for (const alias of [
+      'vol-profile',
+      'overview',
+      'vol-sync',
+      'tool-trainers',
+      'trainer-dex',
+      'tool-calc',
+      'constructor',
+    ]) {
+      expect(resolveToolPageId(alias)).toBe('all');
+    }
     expect(pathForToolPage('all')).toBe('/tools');
-    expect(hashForToolPage('all')).toBe('vol-tools');
-    expect(resolveToolPageId('tool-trainers')).toBe('trainers');
-    expect(resolveToolPageId('trainer-dex')).toBe('trainers');
-    expect(hashForToolPage('sync')).toBe('vol-sync');
-    expect(hashForToolPage('profile')).toBe('vol-profile');
-    expect(hashForToolPage('trainers')).toBe('tool-trainers');
-    expect(pathForToolPage('sync')).toBe('/tools/sync');
-    expect(pathForToolPage('profile')).toBe('/tools/profile');
-    expect(pathForToolPage('trainers')).toBe('/tools/trainers');
     expect(TOOL_PAGES.some((p) => p.id === 'trainers' && p.title.includes('Trainer'))).toBe(true);
     expect(TOOL_PAGES.some((p) => p.id === 'zones' && p.title === 'Zone Explorer')).toBe(true);
-    expect(isToolAnchor('vol-tools')).toBe(true);
-    expect(isToolAnchor('tool-trainers')).toBe(true);
-    expect(isToolAnchor('ch-1')).toBe(false);
   });
 
   test('enforces zero-CLS mobile difficulty grid stack and mobile search iOS viewport lock', () => {
@@ -161,7 +134,6 @@ describe('page-routes: separate appendices and tool pages', () => {
     expect(profHtml).not.toContain('class="pf-subtabs"');
     expect(profHtml).not.toContain('data-pftab=');
     expect(profHtml).not.toContain('pf-tab-btn');
-    // Shell must not reuse vol-profile  -  each ToolRoute owns its legacy hash id.
     expect(profHtml).not.toMatch(/<section[^>]*id="vol-profile"/);
 
     for (const pane of [
@@ -184,14 +156,13 @@ describe('page-routes: separate appendices and tool pages', () => {
 
     const toolRoute = readFileSync(resolve(import.meta.dirname, '../src/components/tool-route.svelte'), 'utf8');
 
-    expect(toolRoute).toContain('hashForToolPage');
+    expect(toolRoute).toContain('data-pfpane={page}');
     expect(toolRoute).toContain('hidden={!active}');
 
     const topbar = readFileSync(resolve(import.meta.dirname, '../src/components/TopbarExtras.svelte'), 'utf8');
 
     expect(topbar).toContain('href={item.path}');
     expect(topbar).toContain('href={`/ref/${page.id}`}');
-    expect(topbar).not.toContain('href="#{page.hash}"');
     // Header Tools menu lists playthrough pages; Completion is a deep link to the tracker modal, never a tab
     expect(TOOL_PAGES.filter((p) => p.group === 'sync' && !p.menuHidden).map((p) => p.id)).toEqual([
       'sync',
@@ -205,7 +176,6 @@ describe('page-routes: separate appendices and tool pages', () => {
     expect(PROFILE_TABS.map((t) => t.id)).toEqual(['profile', 'team', 'boxes']);
     expect(isProfileTabPage('completion')).toBe(true);
     expect(TOOL_PAGES.filter((p) => p.group === 'utilities').map((p) => p.id)).toContain('calc');
-    expect(hashForToolPage('calc')).toBe('tool-calc');
     expect(pathForToolPage('calc')).toBe('/tools/calc');
     expect(profHtml).toContain('pf-tc-open');
     expect(profHtml).toMatch(/api\.setGuideView\?\.\('profile',\s*'profile'\)/);

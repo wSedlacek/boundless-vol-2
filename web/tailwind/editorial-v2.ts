@@ -62,6 +62,10 @@ export default [
     '.v2-plate',
     '[container-type:inline-size] bg-background text-foreground border border-border [border-top:3px_solid_var(--gym,_var(--milestone-border))]! rounded-[8px] overflow-clip relative [font-family:var(--font-sans)]',
   ],
+  [':is(.v2-plate,.v2-rival) .card-stk-hdr', 'sticky! top-[calc(var(--topbar-h,_96px)_-_1px)]! z-45!'],
+  [':is(.v2-plate,.v2-rival) .card-stk-hdr .stk-swap', 'order-1! flex-[1_1_auto]! min-w-0!'],
+  [':is(.v2-plate,.v2-rival) .card-stk-hdr .stk-kicker', 'flex-wrap min-w-0 [overflow-wrap:anywhere]'],
+  [':is(.v2-plate,.v2-rival) .card-stk-hdr :is(.v2-ctrls,.v2-rv-ctrls)', 'order-2'],
   [
     '.v2-folio-bar',
     'flex items-center justify-between gap-2 py-2 px-3.5 border-b border-border bg-card relative z-5 flex-wrap',
@@ -486,12 +490,15 @@ export default [
   ],
   ['html[data-theme="dark"] .v2-mc-wk-4x', 'text-rose-300'],
   ['.v2-mc-wk-none', '[font-family:var(--font-mono)] text-[8.5px] text-muted-foreground'],
-  ['.v2-mc-wk-more', '[font-family:var(--font-mono)] text-[8.5px] font-bold text-muted-foreground tabular-nums'],
 
-  ['.v2-mc-moves', 'flex flex-col self-start w-full'],
+  ['.v2-mc-moves', 'flex flex-col self-start w-full text-[11px]'],
   [
     '.v2-mv',
-    'grid grid-cols-[3px_minmax(0,_1fr)_auto_26px] items-center gap-1.5 py-[4px] px-0 [border-bottom:1px_solid_color-mix(in_oklch,_var(--border)_65%,_transparent)] text-[11px]',
+    'grid grid-cols-[3px_minmax(0,_1fr)_auto_26px] items-center gap-1.5 py-[4px] px-0 [border-bottom:1px_solid_color-mix(in_oklch,_var(--border)_65%,_transparent)] [font-size:inherit]',
+  ],
+  [
+    '.v2-mv-btn',
+    'w-full text-left border-t-0 border-r-0 border-l-0 bg-transparent focus-visible:outline-2 focus-visible:outline-ring focus-visible:outline-offset-[-2px]',
   ],
   ['.v2-mv:last-child', 'border-b-0'],
   ['.v2-mv-bar', 'w-[3px] h-[11px] rounded-[1px] shrink-0'],
@@ -527,7 +534,8 @@ export default [
       ['.v2-mon-cell > .v2-mc-grid .v2-mc-media', 'w-[52px]! h-[52px]!'],
       ['.v2-mon-cell > .v2-mc-grid .v2-mc-media img', 'w-[46px]! h-[46px]!'],
       ['.v2-mon-cell > .v2-mc-grid .v2-mc-name', 'text-[14.5px]!'],
-      ['.v2-mon-cell > .v2-mc-grid .v2-mv', 'py-[5px]! text-[11.5px]!'],
+      ['.v2-mon-cell > .v2-mc-grid .v2-mc-moves', 'text-[11.5px]'],
+      ['.v2-mon-cell > .v2-mc-grid .v2-mv', 'py-[5px]!'],
     ],
   ],
 
@@ -702,39 +710,6 @@ export default [
     'no-underline! [border-bottom:0]! hover:no-underline!',
   ],
 
-  // Cohesive Swiss Hairline Obsidian Badge Unlock Strip (replaces legacy green badge card)
-  [
-    '.v2-plate > .badge-obtain-bar, .badge-obtain-bar',
-    'm-0! rounded-none! border-0! border-t! border-border! bg-card! bg-none! shadow-none! py-2.5! px-3.5! grid! grid-cols-[36px_minmax(0,_1fr)_auto]! items-center! gap-3! [contain:layout_style] [box-shadow:inset_3px_0_0_var(--gym,_var(--gb-accent,_var(--primary)))]!',
-  ],
-  [
-    'html[data-theme="dark"] .v2-plate > .badge-obtain-bar, html[data-theme="dark"] .badge-obtain-bar',
-    'bg-card! bg-none! border-border!',
-  ],
-  [
-    '.v2-plate > .badge-obtain-bar.is-earned, .badge-obtain-bar.is-earned',
-    '[background:color-mix(in_oklch,_var(--success-border)_8%,_var(--card))]! [box-shadow:inset_3px_0_0_var(--success-border)]!',
-  ],
-  [
-    '.badge-obtain-bar .bo-art-slot',
-    'w-9! h-9! rounded-[5px]! border! border-border! bg-background! grid place-items-center shrink-0',
-  ],
-  [
-    '.badge-obtain-bar .bo-kicker',
-    '[font-family:var(--font-mono)]! text-[8.5px]! font-bold! tracking-[0.12em]! uppercase! text-muted-foreground!',
-  ],
-  ['.badge-obtain-bar.is-earned .bo-kicker', 'text-success!'],
-  [
-    '.badge-obtain-bar .bo-title',
-    '[font-family:var(--font-display)]! text-[14px]! font-bold! text-foreground! leading-tight! my-0.5!',
-  ],
-  ['.badge-obtain-bar .bo-sub', 'text-[10.5px]! text-muted-foreground! leading-snug!'],
-  [
-    '.badge-obtain-bar .bo-claim-btn',
-    'appearance-none border! border-border! bg-[var(--surface-elevated)]! text-foreground! [font-family:var(--font-mono)]! text-[9.5px]! font-bold! tracking-[0.06em]! uppercase! h-7! py-0! px-3! rounded-[5px]! cursor-pointer whitespace-nowrap transition-colors hover:border-primary',
-  ],
-  ['.badge-obtain-bar.is-earned .bo-claim-btn', 'bg-success-bg! border-success-border! text-success!'],
-
   // 2A. V2 Unified Chapter Frontispiece (02-chapter-legendary-v2)
   [
     '.v2-ch-plate, .ch-banner.v2-ch-plate, html[data-theme="light"] .ch-banner.v2-ch-plate, html[data-theme="dark"] .ch-banner.v2-ch-plate',
@@ -798,16 +773,6 @@ export default [
     '.v2-stoutland-art, .v2-ch-art',
     'float-right w-[196px] h-[186px] object-contain [margin:-20px_-8px_0_12px] [shape-margin:12px] [filter:drop-shadow(0_14px_20px_rgba(0,0,0,.52))] pointer-events-none select-none',
   ],
-  ['.v2-ch-boss-strip', 'relative z-2 mt-3 pt-2.5 border-t border-border/80 flex flex-wrap items-center gap-2'],
-  ['.v2-ch-plate .v2-ch-boss-chip', 'w-auto! py-1! px-2.5! gap-2!'],
-  [
-    '.v2-ch-plate .v2-ch-boss-chip .ch-boss-spr',
-    'w-7! h-7! object-contain [image-rendering:pixelated] shrink-0 bg-transparent! border-0! rounded-none! p-0!',
-  ],
-  [
-    '.v2-ch-plate .v2-ch-boss-chip .ch-boss-sub',
-    'inline-flex! items-center! gap-1.5! [font-family:var(--font-mono)]! text-[10px]! tabular-nums!',
-  ],
   [
     '@container (max-width: 640px)',
     [
@@ -828,11 +793,9 @@ export default [
         '.v2-stoutland-art, .v2-ch-art',
         'float-none! [shape-outside:none]! block mx-auto mt-1 mb-2.5 w-[160px]! h-[160px]! object-contain!',
       ],
-      ['.v2-ch-boss-strip', 'grid! grid-cols-[repeat(auto-fit,_minmax(122px,_1fr))]! gap-1.5! mt-2.5 pt-2.5'],
-      ['.v2-ch-boss-strip .v2-ch-boss-chip', 'w-full! min-w-0!'],
       [
         '.v2-transit-rail',
-        'flex! flex-nowrap! items-start! gap-4! overflow-x-auto! [-webkit-overflow-scrolling:touch] [scrollbar-width:none] pt-3 px-4 pb-2.5',
+        'flex! flex-nowrap! items-start! gap-0! overflow-x-auto! [-webkit-overflow-scrolling:touch] [scrollbar-width:none] pt-3 px-4 pb-2.5',
       ],
       ['.v2-transit-rail::-webkit-scrollbar', 'hidden'],
       ['.v2-stop', 'shrink-0 min-w-max'],
@@ -859,26 +822,21 @@ export default [
         '.v2-stoutland-art, .v2-ch-art',
         'float-none! [shape-outside:none]! block mx-auto mt-1 mb-2.5 w-[160px]! h-[160px]! object-contain!',
       ],
-      ['.v2-ch-boss-strip', 'grid! grid-cols-[repeat(auto-fit,_minmax(122px,_1fr))]! gap-1.5! mt-2.5 pt-2.5'],
-      ['.v2-ch-boss-strip .v2-ch-boss-chip', 'w-full! min-w-0!'],
       [
         '.v2-transit-rail',
-        'flex! flex-nowrap! items-start! gap-4! overflow-x-auto! [-webkit-overflow-scrolling:touch] [scrollbar-width:none] pt-3! px-4! pb-2.5!',
+        'flex! flex-nowrap! items-start! gap-0! overflow-x-auto! [-webkit-overflow-scrolling:touch] [scrollbar-width:none] pt-3! px-4! pb-2.5!',
       ],
       ['.v2-transit-rail::-webkit-scrollbar', 'hidden'],
       ['.v2-stop', 'shrink-0! min-w-max!'],
-      ['.v2-plate > .badge-obtain-bar, .badge-obtain-bar', 'grid-cols-[36px_minmax(0,_1fr)]!'],
     ],
   ],
   [
     '.v2-transit-rail',
-    'border-t border-border bg-card pt-3 px-[18px] pb-[11px] grid grid-cols-[repeat(auto-fit,_minmax(74px,_1fr))] gap-2 relative [contain:layout_style]',
+    'border-t border-border bg-card pt-3 px-[18px] pb-[11px] grid grid-cols-[repeat(auto-fit,_minmax(74px,_1fr))] gap-0 relative [contain:layout_style]',
   ],
-  [
-    '.v2-transit-rail::before',
-    'content-[""] absolute left-[26px] right-[26px] top-[18px] h-px bg-border pointer-events-none',
-  ],
-  ['.v2-stop', 'relative z-1 flex flex-col items-start gap-1 no-underline text-foreground min-w-0'],
+  ['.v2-transit-rail.is-long', 'flex items-start overflow-x-auto [scrollbar-width:thin]'],
+  ['.v2-transit-rail.is-long .v2-stop', 'grow shrink-0 min-w-max pr-4'],
+  ['.v2-stop', 'relative z-1 flex flex-col items-start gap-1 no-underline text-foreground min-w-0 pr-2'],
   ['.v2-stop-dot', 'w-[11px] h-[11px] rounded-full bg-background border-2 border-muted-foreground'],
   ['.v2-stop.is-boss .v2-stop-dot', 'bg-primary border-primary'],
   [
@@ -1032,13 +990,15 @@ export default [
   ],
 
   // 3. V2 Route Cartographic Folio (03-route-folio-v2)
+  // Keep the sticky header inside the full route, including sibling trainer and encounter sections.
+  ['.v2-route-folio > .rs-main-sec:not([id])', 'contents'],
   [
     '.v2-route-folio',
     '[container-type:inline-size] bg-background! text-foreground! border! border-border! rounded-[8px]! overflow-clip! relative [font-family:var(--font-sans)] shadow-none!',
   ],
   [
     '.v2-route-folio .rs-hdr, .v2-route-folio .v2-rf-hdr, .v2-route-folio .v2-rf-head',
-    'relative! top-0! z-auto! m-0! flex! items-center! justify-between! gap-2.5! py-2.5! px-4! bg-card! bg-none! border-b! border-border! flex-wrap! shadow-none!',
+    'sticky! top-[calc(var(--topbar-h,_96px)_-_1px)]! z-45! m-0! flex! items-center! justify-between! gap-2.5! py-2.5! px-4! bg-card! bg-none! border-b! border-border! flex-wrap! shadow-none!',
   ],
   [
     '.v2-rf-prog-line',
@@ -1056,7 +1016,7 @@ export default [
     '.v2-rf-title',
     'm-0! flex-initial! w-auto! [font-family:var(--font-display)] [font-variation-settings:"opsz"_48,_"wght"_750,_"SOFT"_0,_"WONK"_0] text-[22px]! font-bold! leading-[1.08]! tracking-[-0.025em] text-foreground!',
   ],
-  ['.v2-rf-ctrls', 'flex items-center gap-1.5 flex-wrap'],
+  ['.v2-rf-ctrls', 'flex self-start! items-center gap-1.5 flex-wrap'],
   [
     '.v2-rf-prog',
     'inline-flex items-center h-6 [font-family:var(--font-mono)] text-[9.5px] font-bold py-0 px-2 rounded-[4px] bg-success-bg border border-success-border/40 text-success whitespace-nowrap tabular-nums leading-none',
@@ -1084,12 +1044,12 @@ export default [
     'border-r-0! border-b! border-border! min-h-0! justify-center!',
   ],
   [
-    '.v2-route-folio .atlas-viewport',
+    '.v2-route-folio :is(.atlas-viewport, [data-atlas-layout])',
     'inline-block! relative! w-[min(100%,_var(--mw,_100%),_calc(580px_*_var(--mar,_1.3333)))]! max-w-full! mx-auto! rounded-none! border-0! bg-[#050507]! overflow-visible! m-0!',
   ],
   ['.v2-route-folio .atlas-img', 'block! w-full! h-auto! [image-rendering:pixelated]'],
   [
-    '.v2-route-folio .rs-body-port .atlas-viewport',
+    '.v2-route-folio .rs-body-port :is(.atlas-viewport, [data-atlas-layout])',
     'inline-block! relative! w-[min(100%,_var(--mw,_100%),_calc(620px_*_var(--mar,_1)))]! max-w-full! mx-auto!',
   ],
   [
@@ -1097,7 +1057,7 @@ export default [
     'block! w-full! max-w-full! h-auto! max-h-[620px]! mx-auto! [image-rendering:pixelated]',
   ],
   [
-    '.v2-route-folio .rs-body-wide .atlas-viewport, .v2-route-folio .rs-body-land.v2-rf-stacked .atlas-viewport',
+    '.v2-route-folio .rs-body-wide :is(.atlas-viewport, [data-atlas-layout]), .v2-route-folio .rs-body-land.v2-rf-stacked :is(.atlas-viewport, [data-atlas-layout])',
     'block! relative! w-[min(100%,_calc(520px_*_var(--mar,_2)))]! max-w-full! mx-auto!',
   ],
   [
@@ -1105,7 +1065,7 @@ export default [
     'block! w-full! h-auto! max-h-none! [image-rendering:pixelated]',
   ],
   [
-    '.v2-route-folio .rs-body-pano .atlas-viewport',
+    '.v2-route-folio .rs-body-pano :is(.atlas-viewport, [data-atlas-layout])',
     'inline-block! relative! w-[max(100%,_calc(290px_*_var(--mar,_3.5)))]! min-w-full! max-w-none! m-0!',
   ],
   [
@@ -1157,7 +1117,7 @@ export default [
   ['.v2-map-stage img', '[image-rendering:pixelated] block'],
   [
     '.v2-map-stamp',
-    'absolute top-2.5 left-2.5 z-10 [background:rgba(9,9,11,.88)] [border:1px_solid_rgba(255,255,255,.16)] text-[#fafafa] py-[3px] px-[7px] [font-family:var(--font-mono)] text-[8.5px] font-bold tracking-[0.12em] uppercase [backdrop-filter:blur(6px)] pointer-events-none',
+    'self-start mb-2 [background:rgba(9,9,11,.88)] [border:1px_solid_rgba(255,255,255,.16)] text-[#fafafa] py-[3px] px-[7px] [font-family:var(--font-mono)] text-[8.5px] font-bold tracking-[0.12em] uppercase [backdrop-filter:blur(6px)] pointer-events-none',
   ],
 
   // Sleek Obsidian Ringed Map Pins (1:1 match 03-route-folio-v2)
@@ -1548,12 +1508,6 @@ export default [
     'inline-flex! items-center! justify-center! text-[8px]! font-bold! tracking-[0.06em]! uppercase! py-[2px]! px-[4px]! rounded-[3px]! text-white! leading-none! whitespace-nowrap',
   ],
   ['.v2-rt-item, .rt-ab [data-item-link]', 'text-milestone-fg! font-semibold! whitespace-nowrap'],
-  ['.v2-rt-weak', 'flex! items-center! gap-1.5! mt-1.5! min-w-0! flex-wrap!'],
-  [
-    '.v2-rt-weak-lbl, .v2-rt-wk-lbl',
-    '[font-family:var(--font-mono)]! text-[8px]! font-bold! tracking-[0.1em]! uppercase! text-muted-foreground! shrink-0!',
-  ],
-  ['.v2-rt-weak-pills, .v2-rt-wk-pills', 'flex! items-center! flex-wrap! gap-1! min-w-0!'],
   [
     '.v2-tr-mvs',
     'grid! grid-cols-1! sm:grid-cols-2! gap-px! bg-[var(--border)]! border! border-border! rounded-[4px]! overflow-hidden! mt-1.5! w-full!',
@@ -1561,35 +1515,6 @@ export default [
   [
     'html:not([data-diff="challenge"]) .route-challenge.v2-tr-mvs, html[data-diff="normal"] .route-challenge.v2-tr-mvs, html[data-diff="easy"] .route-challenge.v2-tr-mvs, html[data-diff="challenge"] .route-standard.v2-tr-mvs',
     'hidden!',
-  ],
-  [
-    '.v2-tr-mv',
-    'grid! grid-cols-[3px_minmax(0,_1fr)_auto_24px]! items-center! gap-1.5! py-[5px]! px-2.5! rounded-none! border-0! bg-background! text-[11px]! font-semibold! [color:var(--body-ink)]! leading-tight! min-w-0! transition-colors hover:bg-[var(--surface-elevated)]!',
-  ],
-  ['.v2-tr-mv:not(:has(> :nth-child(3)))', 'grid-cols-[3px_minmax(0,_1fr)]!'],
-  ['.v2-tr-mv > :not(.v2-tr-bar)', 'truncate min-w-0'],
-  ['.v2-tr-mv :is(.clk-inline, [data-move-link])', 'no-underline! [border-bottom:0]! hover:text-milestone-fg!'],
-  ['.v2-tr-bar', 'w-[3px] h-[11px] rounded-[1px] shrink-0 bg-border'],
-  [
-    '.v2-tr-mv-nm, .v2-tr-mv-name',
-    '[font-family:var(--font-sans)] [font-stretch:86%] [font-variation-settings:"wdth"_86] font-semibold text-foreground whitespace-nowrap overflow-hidden text-ellipsis min-w-0',
-  ],
-  [
-    '.v2-tr-mv-nm.stab::after, .v2-tr-mv-name.stab::after',
-    'content-["_★"] [color:var(--gym-ink,_var(--milestone-fg))] text-[9px]',
-  ],
-  [
-    '.v2-tr-mv-cat',
-    '[font-family:var(--font-mono)] text-[8px] font-bold tracking-[0.06em] uppercase text-muted-foreground leading-none shrink-0',
-  ],
-  ['.v2-tr-mv-cat.is-phy', 'text-rose-700'],
-  ['html[data-theme="dark"] .v2-tr-mv-cat.is-phy', 'text-rose-400'],
-  ['.v2-tr-mv-cat.is-spc', 'text-sky-700'],
-  ['html[data-theme="dark"] .v2-tr-mv-cat.is-spc', 'text-sky-400'],
-  ['.v2-tr-mv-cat.is-sta', 'text-muted-foreground'],
-  [
-    '.v2-tr-mv-bp, .v2-tr-mv-pw',
-    'text-right [font-family:var(--font-mono)] text-[9.5px] font-semibold text-muted-foreground tabular-nums',
   ],
   [
     '.rt-pin-code, .rt-pin',
@@ -1672,7 +1597,7 @@ export default [
   // 4. V2 Rival Showdown Confrontation Spread (04-rival-confrontation-v2)
   [
     '.v2-rival',
-    '[container-type:inline-size] [--v2-starter:#c2410c] [--v2-counter:#1d4ed8] bg-background text-foreground border border-border rounded-[8px] overflow-hidden relative [font-family:var(--font-sans)]',
+    '[container-type:inline-size] [--v2-starter:#c2410c] [--v2-counter:#1d4ed8] bg-background text-foreground border border-border rounded-[8px] overflow-clip! relative [font-family:var(--font-sans)]',
   ],
   ['html[data-theme="dark"] .v2-rival', '[--v2-starter:#fb923c] [--v2-counter:#60a5fa]'],
   [
@@ -2259,11 +2184,7 @@ export default [
   ['.v2-rt-mvs-col .v2-rt-mv-hdr', 'flex!'],
   [
     '.v2-rt-mvs-col .v2-tr-mvs',
-    'flex! flex-col! gap-0! bg-transparent! border-0! rounded-none! overflow-visible! mt-0! w-full!',
-  ],
-  [
-    '.v2-rt-mvs-col .v2-tr-mv',
-    'grid! grid-cols-[3px_minmax(0,_1fr)_auto_26px]! items-center! gap-1.5! py-[4.5px]! px-0! mx-0! rounded-[3px]! border-0! [border-bottom:1px_solid_color-mix(in_oklch,_var(--border)_65%,_transparent)]! last:border-b-0! bg-transparent! hover:bg-[var(--surface-elevated)]! text-[11.5px]!',
+    'flex! flex-col! gap-0! bg-transparent! border-0! rounded-none! overflow-visible! mt-0! w-full! text-[11.5px]',
   ],
   [
     '.trainer-warning',
@@ -2306,9 +2227,6 @@ export default [
       ],
     ],
   ],
-  // Omit Compatible TMs band inside Gift/Static/Trade specimen plates
-  ['.gift-page .gp-tm-block, #view-guide .gift-page .gp-tm-block', 'hidden!'],
-
   // In-Game Trade Specimen Plate Redesign (.v2-trade-plate)
   [
     ':is(#view-guide, #view-ref) .gift-page.v2-trade-plate, .v2-trade-plate',
@@ -2426,21 +2344,10 @@ export default [
     'm-0! mt-1.5! pt-2! border-t! border-border! text-[10.5px]! text-muted-foreground! leading-snug!',
   ],
 
-  // Universal Swiss Hairline TM Ledger (.tm-bag & .tm-chip across Pokédex Modals)
-  [
-    '#view-guide .gift-page .gp-tm-block.v2-tm-band, .gift-page .gp-tm-block.v2-tm-band, .gp-tm-block',
-    'col-span-full! m-0! p-0! border-0! border-t! border-border! bg-background! rounded-none!',
-  ],
-  ['#view-guide .gift-page .gp-grid > .gp-tm-block.v2-tm-band', 'border-t-0!'],
-  [
-    '.gp-tm-block > .gp-subhdr',
-    'm-0! py-2! px-4! bg-card! border-0! border-b! border-border! flex! items-center! justify-between! gap-2! [font-family:var(--font-mono)]! text-[9.5px]! font-bold! tracking-[0.12em]! uppercase! text-foreground!',
-  ],
   [
     '.tm-bag, html[data-theme="dark"] .tm-bag',
     'grid! grid-cols-[repeat(auto-fill,_minmax(min(100%,_180px),_1fr))]! gap-0! p-0! bg-card! border! border-border! rounded-none! overflow-x-hidden! max-h-[320px] overflow-y-auto [scrollbar-width:thin] overscroll-none',
   ],
-  ['.gp-tm-block .tm-bag, html[data-theme="dark"] .gp-tm-block .tm-bag', 'border-0!'],
   [
     '.tm-chip, .tm-bag .tm-chip.tm-chip, .tm-chip.tm-chip[style], .tm-chip.clk-inline',
     'relative! flex! items-center! gap-2! rounded-none! border-0! border-r! border-b! border-border! bg-card! hover:bg-[var(--surface-elevated)]! py-2! px-3! [font-family:var(--font-sans)]! text-[11.5px]! font-semibold! leading-[1.25]! text-foreground! shadow-none! min-w-0! no-underline! cursor-pointer! [transition:background-color_.14s_ease]',
@@ -2688,7 +2595,7 @@ export default [
     'details.wii-box .wii-item, html[data-theme="dark"] details.wii-box .wii-item',
     'rounded-[6px]! border! border-border! bg-[var(--background)]! py-2! px-3! text-[11.5px]! text-muted-foreground!',
   ],
-  ['#view-guide > section:last-of-type', '[border-bottom:0]!'],
+  ['#view-guide > section:last-child', '[border-bottom:0]!'],
 
   // 7. V2 Zero-Layout-Shift Invariant System (05-invariant-system-v2)
   ['.v2-inv-card', 'bg-card border border-border grid [grid-row:span_4] [grid-template-rows:subgrid] [contain:layout]'],
@@ -2773,13 +2680,6 @@ export default [
     '[background:linear-gradient(135deg,_#0f172a_0%,_#1e293b_100%)]! [background-color:#0f172a]!',
   ],
   ['html[data-theme="dark"] .ch-banner:not(.v2-ch-plate)', '[background-color:#0c0c0f]!'],
-  [
-    '.ch-boss-chip, .v2-ch-boss-chip',
-    'inline-flex! items-center! gap-2! rounded-[6px]! bg-[var(--card)]! hover:bg-[var(--surface-elevated)]! border! border-border! hover:border-primary/60! px-2.5! py-1.5! text-foreground! no-underline! shadow-none! backdrop-blur-none! transition-colors',
-  ],
-  ['.ch-boss-chip .ch-boss-meta b, .v2-ch-boss-chip .ch-boss-meta b', 'text-foreground! text-[12px]! font-bold!'],
-  ['.ch-boss-chip .ch-boss-sub, .v2-ch-boss-chip .ch-boss-sub', 'text-muted-foreground!'],
-  ['.ch-boss-chip .ch-boss-arr, .v2-ch-boss-chip .ch-boss-arr', 'text-muted-foreground!'],
   ['.ch-banner h2 .ui-ic', 'text-amber-300!'],
   ['html body .gp-topbar.card-stk-hdr.is-stuck', '[background:#111114]! [background-color:#111114]!'],
   ['.gp-topbar .gp-kicker, .gp-banner .gp-kicker', 'text-amber-100!'],

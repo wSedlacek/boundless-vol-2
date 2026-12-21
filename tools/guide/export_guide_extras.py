@@ -129,30 +129,30 @@ def _node(
 
 
 UNOVA_NODES = [
-    _node("aspertia", "Aspertia City", 5.47, 91.07, "city", [427], ["Aspertia City"]),
+    _node("aspertia", "Aspertia City", 5.47, 91.07, "city", [427, 489], ["Aspertia City"]),
     _node("r19", "Route 19", 5.47, 83.33, "route", [437], ["Route 19"]),
     _node("floccesy", "Floccesy Town", 12.89, 75.6, "city", [439], ["Floccesy Town", "Pledge Grove"]),
-    _node("r20", "Route 20", 19.92, 75.6, "route", [445], ["Route 20"]),
-    _node("floccesy-ranch", "Floccesy Ranch", 16.02, 70.24, "dungeon", [446], ["Floccesy Ranch"]),
-    _node("virbank", "Virbank City", 26.95, 75.6, "city", [448], ["Virbank City"]),
+    _node("r20", "Route 20", 19.92, 75.6, "route", [446], ["Route 20"]),
+    _node("floccesy-ranch", "Floccesy Ranch", 16.02, 70.24, "dungeon", [445], ["Floccesy Ranch"]),
+    _node("virbank", "Virbank City", 26.95, 75.6, "city", [448, 502], ["Virbank City"]),
     _node("virbank-complex", "Virbank Complex", 28.91, 86.31, "dungeon", [456, 457], ["Virbank Complex"]),
-    _node("castelia", "Castelia City", 51.56, 77.38, "city", [62, 64, 66, 77], ["Castelia City"]),
-    _node("castelia-sewers", "Castelia Sewers", 45.7, 72.62, "dungeon", [461, 462, 463], ["Castelia Sewers", "Relic Passage"]),
-    _node("r4", "Route 4", 51.56, 69.64, "route", [345], ["Route 4"]),
-    _node("desert-resort", "Desert Resort & Relic Castle", 44.92, 61.9, "dungeon", [346, 348, 350], ["Desert Resort", "Relic Castle"]),
-    _node("join-avenue", "Join Avenue", 51.56, 61.9, "landmark", [508], ["Join Avenue"]),
-    _node("nimbasa", "Nimbasa City", 51.56, 54.17, "city", [96], ["Nimbasa City", "Anville Town"]),
-    _node("r16", "Route 16 & Lostlorn Forest", 57.03, 50.0, "route", [387, 389], ["Route 16", "Lostlorn Forest"]),
-    _node("r5", "Route 5", 34.38, 54.17, "route", [350], ["Route 5"]),
-    _node("driftveil-bridge", "Driftveil Drawbridge", 40.62, 53.57, "route", [243], ["Driftveil Drawbridge"]),
-    _node("driftveil", "Driftveil City & PWT", 28.91, 54.17, "city", [123, 500], ["Driftveil City", "World Tournament", "Clay Tunnel"]),
-    _node("r6", "Route 6 & Mistralton Cave", 25.0, 42.26, "route", [357, 358], ["Route 6", "Mistralton Cave"]),
-    _node("chargestone", "Chargestone Cave", 16.41, 47.62, "dungeon", [209], ["Chargestone Cave"]),
-    _node("mistralton", "Mistralton City", 15.62, 39.88, "city", [146], ["Mistralton City"]),
-    _node("r7", "Route 7 & Celestial Tower", 21.09, 29.76, "route", [365, 368], ["Route 7", "Celestial Tower"]),
-    _node("twist-mountain", "Twist Mountain", 28.12, 32.14, "dungeon", [218], ["Twist Mountain"]),
-    _node("icirrus", "Icirrus City & Dragonspiral", 28.91, 25.6, "city", [163, 224], ["Icirrus City", "Dragonspiral Tower"]),
-    _node("r8", "Route 8 & Moor of Icirrus", 34.38, 21.43, "route", [370], ["Route 8", "Moor of Icirrus"]),
+    _node("castelia", "Castelia City", 51.56, 77.38, "city", [500, 29], ["Castelia City", "Castelia Park", "Castelia Gym", "Battle Company"]),
+    _node("castelia-sewers", "Castelia Sewers", 45.7, 72.62, "dungeon", [495], ["Castelia Sewers", "Relic Passage"]),
+    _node("r4", "Route 4", 51.56, 69.64, "route", [32601, 326], ["Route 4"]),
+    _node("desert-resort", "Desert Resort & Relic Castle", 44.92, 61.9, "dungeon", [157], ["Desert Resort", "Relic Castle"]),
+    _node("join-avenue", "Join Avenue", 51.56, 61.9, "landmark", [490], ["Join Avenue"]),
+    _node("nimbasa", "Nimbasa City", 51.56, 54.17, "city", [62, 64, 66, 77, 63], ["Nimbasa City", "Anville Town"]),
+    _node("r16", "Route 16 & Lostlorn Forest", 57.03, 50.0, "route", [383, 385], ["Route 16", "Lostlorn Forest"]),
+    _node("r5", "Route 5", 34.38, 54.17, "route", [329], ["Route 5"]),
+    _node("driftveil-bridge", "Driftveil Drawbridge", 40.62, 53.57, "route", [253], ["Driftveil Drawbridge"]),
+    _node("driftveil", "Driftveil City & PWT", 28.91, 54.17, "city", [96, 191, 97], ["Driftveil City", "World Tournament", "Clay Tunnel"]),
+    _node("r6", "Route 6 & Mistralton Cave", 25.0, 42.26, "route", [331], ["Route 6", "Mistralton Cave"]),
+    _node("chargestone", "Chargestone Cave", 16.41, 47.62, "dungeon", [195], ["Chargestone Cave"]),
+    _node("mistralton", "Mistralton City", 15.62, 39.88, "city", [107, 108], ["Mistralton City"]),
+    _node("r7", "Route 7 & Celestial Tower", 21.09, 29.76, "route", [337], ["Route 7", "Celestial Tower"]),
+    _node("twist-mountain", "Twist Mountain", 28.12, 32.14, "dungeon", [199], ["Twist Mountain"]),
+    _node("icirrus", "Icirrus City & Dragonspiral", 28.91, 25.6, "city", [113], ["Icirrus City", "Dragonspiral Tower"]),
+    _node("r8", "Route 8 & Moor of Icirrus", 34.38, 21.43, "route", [345, 346], ["Route 8", "Moor of Icirrus"]),
     # No Tubeline Bridge route card — Opelucid is the east end of the crossing.
     _node(
         "tubeline",
@@ -160,21 +160,21 @@ UNOVA_NODES = [
         40.62,
         25.0,
         "route",
-        [250],
+        [],
         ["Tubeline Bridge"],
         guide_anchor="zone-120",
     ),
-    _node("r9", "Route 9", 46.88, 25.6, "route", [374], ["Route 9"]),
-    _node("opelucid", "Opelucid City", 51.56, 25.6, "city", [174], ["Opelucid City"]),
-    _node("r11", "Route 11", 57.03, 25.6, "route", [376], ["Route 11"]),
-    _node("village-bridge", "Village Bridge", 62.5, 25.0, "route", [253], ["Village Bridge"]),
-    _node("r12", "Route 12", 68.75, 25.6, "route", [378], ["Route 12"]),
-    _node("lacunosa", "Lacunosa Town", 74.22, 25.6, "city", [266], ["Lacunosa Town"]),
-    _node("r13", "Route 13 & Giant Chasm", 80.86, 32.74, "dungeon", [381, 256], ["Route 13", "Giant Chasm"]),
-    _node("lentimas", "Lentimas Town & Strange House", 73.05, 39.88, "city", [474, 475], ["Lentimas Town", "Strange House"]),
-    _node("reversal-mtn", "Reversal Mountain", 80.47, 39.88, "dungeon", [465], ["Reversal Mountain"]),
-    _node("undella", "Undella Town & Bay", 87.5, 39.88, "city", [275, 278], ["Undella Town", "Undella Bay", "Abyssal Ruins"]),
-    _node("r14", "Route 14 & Abundant Shrine", 76.95, 45.83, "route", [383, 261], ["Route 14", "Abundant Shrine"]),
+    _node("r9", "Route 9", 46.88, 25.6, "route", [348, 350], ["Route 9"]),
+    _node("opelucid", "Opelucid City", 51.56, 25.6, "city", [120, 121], ["Opelucid City"]),
+    _node("r11", "Route 11", 57.03, 25.6, "route", [365], ["Route 11"]),
+    _node("village-bridge", "Village Bridge", 62.5, 25.0, "route", [255], ["Village Bridge"]),
+    _node("r12", "Route 12", 68.75, 25.6, "route", [368], ["Route 12"]),
+    _node("lacunosa", "Lacunosa Town", 74.22, 25.6, "city", [406], ["Lacunosa Town"]),
+    _node("r13", "Route 13 & Giant Chasm", 80.86, 32.74, "dungeon", [370, 231], ["Route 13", "Giant Chasm"]),
+    _node("lentimas", "Lentimas Town & Strange House", 73.05, 39.88, "city", [458, 462], ["Lentimas Town", "Strange House"]),
+    _node("reversal-mtn", "Reversal Mountain", 80.47, 39.88, "dungeon", [461], ["Reversal Mountain"]),
+    _node("undella", "Undella Town & Bay", 87.5, 39.88, "city", [412, 240], ["Undella Town", "Undella Bay", "Abyssal Ruins"]),
+    _node("r14", "Route 14 & Abundant Shrine", 76.95, 45.83, "route", [374, 376], ["Route 14", "Abundant Shrine"]),
     # Black City / Tower maps are not in MAPS_META; Benga’s dossier covers the climb.
     _node(
         "black-city",
@@ -182,17 +182,17 @@ UNOVA_NODES = [
         74.22,
         54.17,
         "city",
-        [283, 284],
+        [],
         ["Black City", "White Forest", "Black Tower", "White Treehollow"],
         guide_anchor="sd-tr-201",
     ),
-    _node("r15", "Route 15 & Marvelous Bridge", 64.45, 54.17, "route", [385], ["Route 15", "Marvelous Bridge"]),
-    _node("r21", "Route 21 & Seaside Cave", 91.8, 31.55, "dungeon", [495], ["Route 21", "Seaside Cave"]),
-    _node("humilau", "Humilau City", 91.8, 21.43, "city", [503], ["Humilau City"]),
-    _node("r22", "Route 22", 81.25, 21.43, "route", [504], ["Route 22"]),
-    _node("r23", "Route 23", 76.56, 15.48, "route", [505], ["Route 23"]),
-    _node("victory-road", "Victory Road & Pokémon League", 66.41, 8.93, "landmark", [515, 516, 517], ["Victory Road", "Pokémon League"]),
-    _node("striaton", "Striaton / Nacrene / Nuvema (East Unova)", 89.06, 70.24, "city", [6, 20, 32, 46], ["Striaton City", "Nacrene City", "Nuvema Town", "Accumula", "Pinwheel Forest", "Dreamyard", "Route 1", "Route 2", "Route 3", "Route 17", "Route 18", "P2 Laboratory"]),
+    _node("r15", "Route 15 & Marvelous Bridge", 64.45, 54.17, "route", [378, 263], ["Route 15", "Marvelous Bridge"]),
+    _node("r21", "Route 21 & Seaside Cave", 91.8, 31.55, "dungeon", [463, 515], ["Route 21", "Seaside Cave"]),
+    _node("humilau", "Humilau City", 91.8, 21.43, "city", [465, 473], ["Humilau City"]),
+    _node("r22", "Route 22", 81.25, 21.43, "route", [474], ["Route 22"]),
+    _node("r23", "Route 23", 76.56, 15.48, "route", [475], ["Route 23"]),
+    _node("victory-road", "Victory Road & Pokémon League", 66.41, 8.93, "landmark", [573, 137], ["Victory Road", "Pokémon League"]),
+    _node("striaton", "Striaton / Nacrene / Nuvema (East Unova)", 89.06, 70.24, "city", [6, 16, 389, 397], ["Striaton City", "Nacrene City", "Nuvema Town", "Accumula", "Pinwheel Forest", "Dreamyard", "Route 1", "Route 2", "Route 3", "Route 17", "Route 18", "P2 Laboratory"]),
 ]
 
 # Which in-game Town Map marker each Unova node sits on (sizes the selection cursor).
@@ -1164,6 +1164,7 @@ def derive_world_map_edges(
 
 def build_world_map_json(pf_data: dict, core: dict) -> dict:
     zone_dex = pf_data.get("zoneDex", [])
+    anchors = load_latest_json("web/public/data/id_map.*.json")
     maps_meta = core.get("MAPS_META", {})
     trainers = core.get("trainers", {})
     tm_std = core.get("TM_STD", {})
@@ -1173,6 +1174,8 @@ def build_world_map_json(pf_data: dict, core: dict) -> dict:
         out = []
         for nd in raw_nodes:
             pats = [p.lower() for p in nd.get("match", [nd["name"]])]
+            # A Route 4 search must not collect Johto Routes 40 through 49.
+            pattern = re.compile("|".join(re.escape(p) + (r"(?!\d)" if p[-1:].isdigit() else "") for p in pats))
             zids = list(nd.get("zids", []))
             enc_ids = []
             wild_species: set[int] = set()
@@ -1181,7 +1184,7 @@ def build_world_map_json(pf_data: dict, core: dict) -> dict:
             explicit = region == "johto" and bool(zids)
             # Prefer a curated walkthrough id when the ROM map has no guide card.
             anchor = str(nd.get("guide_anchor") or "")
-            if not anchor and explicit:
+            if not anchor and zids:
                 anchor = f"zone-{zids[0]}"
             # Match zoneDex entries
             for zd in zone_dex:
@@ -1189,7 +1192,7 @@ def build_world_map_json(pf_data: dict, core: dict) -> dict:
                 zl = znm.lower()
                 if nd["id"] == "bell-tower" and zanc == "zone-1218":
                     continue  # This article is Tohjo Falls, not a Bell Tower floor.
-                if any(p in zl for p in pats):
+                if pattern.search(zl) and not (region == "unova" and "johto" in zl):
                     enc_ids.append(eid)
                     if not anchor and (zanc.startswith("zone-") or region == "johto"):
                         anchor = zanc
@@ -1201,8 +1204,10 @@ def build_world_map_json(pf_data: dict, core: dict) -> dict:
             tr_keys = []
             rendered_zids = {int(mk) for mk in maps_meta if mk.isdigit()}
             for mk, mm in maps_meta.items():
-                mt = str(mm.get("t", "")).lower()
-                if (mk.isdigit() and int(mk) in zids) or (not explicit and any(p in mt for p in pats)):
+                mt = str(mm.get("t", "")).lower().split(" — ")[0]
+                if region == "unova" and ("johto" in mt or f"zone-{mk}" not in anchors):
+                    continue
+                if (mk.isdigit() and int(mk) in zids) or (not explicit and pattern.search(mt)):
                     map_keys.append(mk)
                     if not anchor and mk.isdigit() and int(mk) < 10000:
                         anchor = f"zone-{mk}"
@@ -1217,7 +1222,7 @@ def build_world_map_json(pf_data: dict, core: dict) -> dict:
             tr_ids = set(tr_keys)
             for tid, tr in trainers.items():
                 loc = str(tr.get("loc", "")).lower()
-                if loc and any(p in loc for p in pats):
+                if loc and pattern.search(loc):
                     tr_ids.add(str(tid))
                     if not anchor and tr.get("a"):
                         anchor = str(tr["a"])
@@ -1227,7 +1232,7 @@ def build_world_map_json(pf_data: dict, core: dict) -> dict:
                 for tk, tv in tbl.items():
                     if isinstance(tv, list) and len(tv) >= 3:
                         tloc = str(tv[2]).lower()
-                        if any(p in tloc for p in pats):
+                        if pattern.search(tloc):
                             tms.append(f"{tv[0]} {tv[1]}")
 
             # Only invent zone-{zid} when that map actually has a walkthrough card.
@@ -1251,7 +1256,7 @@ def build_world_map_json(pf_data: dict, core: dict) -> dict:
                 "trIds": sorted(tr_ids, key=lambda s: int(s) if s.isdigit() else 999999),
                 "itemKeys": sorted(set(item_keys)),
                 "tms": sorted(set(tms))[:12],
-                "mapKeys": list(map(str, zids)) if explicit else sorted(set(map_keys))[:4],
+                "mapKeys": list(map(str, zids)) if explicit else list(dict.fromkeys([*map(str, zids), *map_keys])),
             })
         return out
 

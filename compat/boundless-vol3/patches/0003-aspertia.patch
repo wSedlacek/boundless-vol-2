@@ -1,0 +1,41 @@
+--- a/src/app/pokemon_select/pokemon_select.c
++++ b/src/app/pokemon_select/pokemon_select.c
+@@ -379,6 +379,11 @@
+ static const u16 sPokemonSelectSpecies[POKEMON_SELECT_POKEMON_COUNT] = { SPECIES_SNIVY, SPECIES_TEPIG,
+                                                                          SPECIES_OSHAWOTT };
+ 
++static u16 Vol3PartnerSpecies(u32 slot) {
++    static const u16 aspertia[] = { SPECIES_CHIKORITA, SPECIES_TORCHIC, 710 };
++    return vol3_is_bw1_era() ? sPokemonSelectSpecies[slot] : aspertia[slot];
++}
++
+ static const G3DSceneAnimationSetup sPokemonSelectBallAnimations[] = { { 5, 0 }, { 6, 0 } };
+ 
+ static const u32 sPokemonSelectTypeMessages[POKEMON_SELECT_POKEMON_COUNT] = {
+@@ -852,7 +857,7 @@
+ 
+     pokemonArc = MakePokemonGraphicArcHandle(work->heapId);
+     for (i = 0; i < POKEMON_SELECT_POKEMON_COUNT; i++) {
+-        u32 species = sPokemonSelectSpecies[i];
++        u32 species = Vol3PartnerSpecies(i);
+ 
+         work->pokemon[i].res[0].chars =
+             PokemonGraphic_LoadCellActorChars(pokemonArc, species, 0, 0, FALSE, 0, FALSE, 0, 1, work->heapId);
+@@ -1507,7 +1512,7 @@
+     wordSet = GFL_WordSetSystemCreateDefault(work->heapId);
+     src = GFL_MessageDataLoadStringBufferNew(work->messageData, sPokemonSelectTypeMessages[ball]);
+     str = GFL_StringBufCreate(64, work->heapId);
+-    WordSet_LoadSpeciesName(wordSet, 1, sPokemonSelectSpecies[ball]);
++    WordSet_LoadSpeciesName(wordSet, 1, Vol3PartnerSpecies(ball));
+     GFL_WordSetFormatStringBuffer(wordSet, str, src);
+     GFL_StringBufFree(src);
+     GFL_WordSetSystemFree(wordSet);
+@@ -2142,7 +2147,7 @@
+     } else if (work->pokemonArrived) {
+         work->bgRequest |= POKEMON_SELECT_BG_REQUEST_SUB_ON;
+         PokemonSelectText_PrintType(work, work->choice);
+-        PokemonVoice_Play(sPokemonSelectSpecies[work->choice], 0, 64, FALSE, 0, 0, FALSE, NULL);
++        PokemonVoice_Play(Vol3PartnerSpecies(work->choice), 0, 64, FALSE, 0, 0, FALSE, NULL);
+     }
+     work->pokemonArrived = FALSE;
+     work->frame++;

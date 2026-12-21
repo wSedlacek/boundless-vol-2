@@ -1527,12 +1527,6 @@ export default [
   ['html[data-theme="dark"] .trm-mv-acc.is-risky', 'text-amber-300'],
   ['html[data-theme="dark"] .trm-mv-acc.is-dash', 'text-zinc-600'],
   ['html[data-theme="dark"] .trm-card-wk', '[border-top-color:var(--border)]'],
-  ['html[data-theme="dark"] .trm-wk-k', 'text-[#f87171]'],
-  [
-    'html[data-theme="dark"] .trm-wk-chip.is-4x',
-    '[background:rgba(244,63,94,.16)] [border-color:rgba(251,113,133,.36)] text-[#fda4af]',
-  ],
-  ['html[data-theme="dark"] .trm-wk-none', 'text-emerald-400'],
   ['html[data-theme="dark"] .trm-foot-kbd', 'text-zinc-500'],
   [
     'html[data-theme="dark"] .trm-foot-kbd kbd',
@@ -1808,7 +1802,6 @@ export default [
     '.trk-pill-lbl.trk-action-pill .trk-pill-txt',
     'relative z-1 inline-flex items-center whitespace-nowrap leading-none',
   ],
-  ['.bo-claim-btn', 'min-w-[100px] justify-center text-center'],
   ['.ak-hide-btn', 'min-w-[78px] justify-center text-center'],
   [
     'html[data-theme="dark"] .trk-pill-lbl.trk-action-pill:not(.trk-done)',
@@ -2103,14 +2096,6 @@ export default [
     '[background:radial-gradient(circle,_rgba(56,189,248,.26)_0%,_rgba(9,9,11,.92)_74%)] [border-color:rgba(56,189,248,.35)]',
   ],
   ['html[data-theme="dark"] .stvar-pick-rival', 'text-zinc-400'],
-  [
-    'html[data-theme="dark"] .ch-boss-chip, html[data-theme="dark"] .v2-ch-boss-chip',
-    'bg-[var(--card)] border-[var(--border)] rounded-[6px] shadow-none text-foreground',
-  ],
-  [
-    'html[data-theme="dark"] .ch-boss-chip:hover, html[data-theme="dark"] .v2-ch-boss-chip:hover',
-    'bg-[var(--surface-elevated)] border-primary/60 text-foreground',
-  ],
   ['html[data-theme="dark"] .var-sw-bar', 'bg-[var(--background)] border-[var(--border)]'],
   ['html[data-theme="dark"] .var-sw-lbl', 'text-zinc-300'],
   [
@@ -2136,22 +2121,4 @@ export default [
     'html[data-theme="dark"] .ed-legendary-crest',
     '[box-shadow:0_8px_28px_rgba(0,0,0,.65),_0_0_0_1px_rgba(168,85,247,.18)_inset]',
   ],
-  ['.trk-cat-grid', 'grid grid-cols-[repeat(6,_minmax(0,_1fr))] gap-1.5 mb-0'],
-  ['.trk-cat-grid > .trk-cat-card', '[grid-column:span_2]'],
-  ['.trk-cat-grid > .trk-cat-card:nth-child(10):last-child', '[grid-column:span_6]'],
-  [
-    '.trk-cat-grid > .trk-cat-card:nth-child(13):nth-last-child(2), .trk-cat-grid > .trk-cat-card:nth-child(14):last-child',
-    '[grid-column:span_3]',
-  ],
-  [
-    '@media (max-width: 820px)',
-    [
-      ['.trk-cat-grid', 'grid-cols-[repeat(2,_minmax(0,_1fr))]'],
-      [
-        '.trk-cat-grid > .trk-cat-card, .trk-cat-grid > .trk-cat-card:nth-child(10):last-child, .trk-cat-grid > .trk-cat-card:nth-child(13):nth-last-child(2), .trk-cat-grid > .trk-cat-card:nth-child(14):last-child',
-        '[grid-column:auto]',
-      ],
-    ],
-  ],
-  ['@media (max-width: 560px)', [['.trk-cat-grid', 'grid-cols-[1fr]']]],
 ] satisfies CssRuleList;

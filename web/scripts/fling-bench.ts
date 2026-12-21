@@ -139,7 +139,7 @@ async function checkReversal(browser: Browser, url: string): Promise<void> {
       await route.continue();
     });
     const requested = page.waitForRequest(chapterUrl);
-    await page.goto(url + '#ch-5');
+    await page.goto(url + 'guide/vol2/ch-5');
     await page.waitForFunction(
       () =>
         scrollY > 0 &&
@@ -242,7 +242,7 @@ try {
             }
             const errors: string[] = [];
             page.on('pageerror', (e) => errors.push(e.message));
-            await page.goto(baseURL + (ordinary ? '#ch-8' : burst ? '#ch-3' : '#ch-5'));
+            await page.goto(baseURL + (ordinary ? 'guide/vol2/ch-8' : burst ? 'guide/vol2/ch-3' : 'guide/vol2/ch-5'));
             await page.waitForFunction(
               () =>
                 typeof (window as Window & { _refreshJourneyBar?: unknown })._refreshJourneyBar === 'function' &&
@@ -420,7 +420,7 @@ try {
               for (const [id, offset] of burstTargets) {
                 if (paged) {
                   await page.locator('.j-step[data-sec="' + id + '"]').click();
-                  await page.waitForFunction((targetId: string) => location.hash === '#' + targetId, id);
+                  await page.waitForFunction((targetId: string) => location.pathname === '/guide/vol2/' + targetId, id);
                 }
                 const distance = await page.evaluate(
                   ([targetId, targetOffset]: readonly [string, number]) => {

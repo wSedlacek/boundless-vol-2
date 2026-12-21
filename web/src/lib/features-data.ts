@@ -1257,6 +1257,20 @@ export const FEATURE_GROUPS: ReadonlyArray<FeatureGroup> = [
             guideLabel: 'Open LiveSync',
             tags: ['LiveSync', 'Direct LAN', 'TLS'],
           },
+          {
+            id: 'n3ds-vol3-trilogy',
+            name: 'Boundless Vol. 3: 3-Act Trilogy',
+            layer: '3ds',
+            category: 'n3ds-hardware',
+            badge: 'New 3DS only',
+            blurb:
+              'Begin as Hilbert or Rosa. The two meet after Rosa defeats Iris. If you started with Rosa, relive Hilbert’s memories before heading to Johto together.',
+            details:
+              'Ships alongside Vol. 2 as a standalone New 3DS CIA with its own native 2 MiB save format (dual-bank V3BW metadata + V3PC 1,208-mon PC Vault). Features 112 rebalanced Act 1 encounter tables, 24 cross-era deduplicated legendary shrines, 56 handcrafted Act 1 boss & rival rosters with zero-overlap Mega Aces, and full 1,025/1,025 Gen 1-9 trilogy obtainability.',
+            tags: ['Vol. 3', 'Act 1 + Act 2 + Johto', '2 MiB Save'],
+            guideHref: 'vol3',
+            guideLabel: 'Explore Vol. 3 Trilogy',
+          },
         ],
       },
     ],

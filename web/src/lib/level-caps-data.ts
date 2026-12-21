@@ -1,3 +1,5 @@
+import type { GuideEdition } from './state.svelte';
+import type { Vol3SaveSummary } from './profile/save-parser';
 /**
  * Vol. II Edge EXP caps mirroring `src/difficulty_rules.c` (`kUnovaVol2`, `kJohtoVol2Caps`).
  * Easy has caps OFF; Normal/Challenge share the player cap (Lv 100 after Red).
@@ -6,13 +8,99 @@ export type CapDifficulty = 'easy' | 'normal' | 'challenge';
 
 export interface LevelCapRow {
   id: string;
-  region: 'Unova' | 'Johto' | 'Postgame';
+  region: 'Act 1 Unova' | 'Unova' | 'Johto' | 'Postgame';
   label: string;
   normal: number;
   challenge: number;
   normalAce: number;
   challengeAce: number;
 }
+
+/** Vol. 3 Act I (BW1 Prologue) Edge EXP caps mirroring `vol3_campaign.c` (`kBw1BadgeCaps`). */
+export const VOL3_BW1_LEVEL_CAP_ROWS: ReadonlyArray<LevelCapRow> = [
+  {
+    id: 'bw1-striaton',
+    region: 'Act 1 Unova',
+    label: 'Striaton Trio',
+    normal: 15,
+    challenge: 15,
+    normalAce: 15,
+    challengeAce: 16,
+  },
+  {
+    id: 'bw1-lenora',
+    region: 'Act 1 Unova',
+    label: 'Lenora',
+    normal: 21,
+    challenge: 21,
+    normalAce: 21,
+    challengeAce: 22,
+  },
+  {
+    id: 'bw1-burgh',
+    region: 'Act 1 Unova',
+    label: 'Burgh',
+    normal: 25,
+    challenge: 25,
+    normalAce: 26,
+    challengeAce: 27,
+  },
+  {
+    id: 'bw1-elesa',
+    region: 'Act 1 Unova',
+    label: 'Elesa',
+    normal: 30,
+    challenge: 30,
+    normalAce: 31,
+    challengeAce: 32,
+  },
+  { id: 'bw1-clay', region: 'Act 1 Unova', label: 'Clay', normal: 35, challenge: 35, normalAce: 36, challengeAce: 38 },
+  {
+    id: 'bw1-skyla',
+    region: 'Act 1 Unova',
+    label: 'Skyla',
+    normal: 40,
+    challenge: 40,
+    normalAce: 41,
+    challengeAce: 43,
+  },
+  {
+    id: 'bw1-brycen',
+    region: 'Act 1 Unova',
+    label: 'Brycen',
+    normal: 44,
+    challenge: 44,
+    normalAce: 45,
+    challengeAce: 47,
+  },
+  {
+    id: 'bw1-drayden',
+    region: 'Act 1 Unova',
+    label: 'Drayden / Iris',
+    normal: 48,
+    challenge: 48,
+    normalAce: 49,
+    challengeAce: 51,
+  },
+  {
+    id: 'bw1-e4',
+    region: 'Act 1 Unova',
+    label: 'Act 1 Elite Four',
+    normal: 55,
+    challenge: 55,
+    normalAce: 56,
+    challengeAce: 58,
+  },
+  {
+    id: 'bw1-climax',
+    region: 'Act 1 Unova',
+    label: 'King N & Ghetsis',
+    normal: 58,
+    challenge: 58,
+    normalAce: 59,
+    challengeAce: 61,
+  },
+];
 
 export const LEVEL_CAP_ROWS: ReadonlyArray<LevelCapRow> = [
   { id: 'u-cheren', region: 'Unova', label: 'Cheren', normal: 13, challenge: 13, normalAce: 14, challengeAce: 14 },
@@ -88,6 +176,31 @@ export function capFor(row: LevelCapRow, diff: CapDifficulty): number | null {
 }
 
 /** Index of the active cap row given badge masks + league flags, or -1 once Red is beaten. */
+const trilogyCaps = [...VOL3_BW1_LEVEL_CAP_ROWS, ...LEVEL_CAP_ROWS];
+
+export function campaignCaps(
+  edition: GuideEdition,
+  save: Pick<Vol3SaveSummary, 'era' | 'bw1Completed' | 'bw1E4Cleared' | 'irisCleared'> | null | undefined,
+  firstBadges: number,
+  laterIndex: number,
+) {
+  if (edition === 'vol2') {
+    return { rows: LEVEL_CAP_ROWS, index: laterIndex };
+  }
+  if (save?.era === 'bw1' && save.bw1Completed) {
+    const first = save.irisCleared ? 'j-0' : 'u-cheren';
+    return { rows: trilogyCaps, index: trilogyCaps.findIndex((row) => row.id === first) };
+  }
+  if (save?.era === 'bw2' && save.irisCleared && !save.bw1Completed) {
+    return { rows: trilogyCaps, index: 0 };
+  }
+  if (save?.era === 'bw2' || (!save && laterIndex !== 0)) {
+    return { rows: trilogyCaps, index: laterIndex < 0 ? -1 : VOL3_BW1_LEVEL_CAP_ROWS.length + laterIndex };
+  }
+  const index = firstBadges < 8 ? firstBadges : save?.bw1E4Cleared ? 9 : 8;
+  return { rows: trilogyCaps, index };
+}
+
 export function activeCapIndex(p: {
   unovaBadgeMask: number;
   johtoBadgeMask: number;

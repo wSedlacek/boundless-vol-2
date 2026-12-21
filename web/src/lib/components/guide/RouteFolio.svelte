@@ -1,0 +1,390 @@
+<script lang="ts">
+  import { registerChapterMap } from '$lib/where-map';
+  import { trainerProgressEntry } from '$lib/guide/battle-records';
+  import { floorLabel } from '$lib/vol3-layers';
+  import { backtrackAnchor, routeAnchorId } from '$lib/vol3-lookup';
+  import { routeProgress } from '$lib/components/guide/route-progress';
+  import { actOneArea } from '$lib/guide/act-one-area';
+  import { actOnePinKey } from '$lib/guide/campaign-progress';
+  import AtlasKeySection from '$lib/components/guide/AtlasKeySection.svelte';
+  import type { AtlasKeyEntry } from '$lib/guide/atlas-key';
+  import { tick } from 'svelte';
+  import { prepareAtlasChange } from '$lib/guide/atlas-options';
+  import LocationHeading from './LocationHeading.svelte';
+  import { stackAtlasKey, layoutRouteDetails } from '$lib/components/guide/atlas-frame';
+  import AtlasStage from '$lib/components/guide/AtlasStage.svelte';
+  import AreaEncounters from '$lib/components/guide/AreaEncounters.svelte';
+  import BacktrackingLink from '$lib/components/guide/BacktrackingLink.svelte';
+  import RouteTrainerGroup from '$lib/components/guide/RouteTrainerGroup.svelte';
+  import { BASE } from '$lib/assets';
+  import AtlasLayerSwitch from '$lib/components/guide/AtlasLayerSwitch.svelte';
+  import AtlasPins from '$lib/components/guide/AtlasPins.svelte';
+  import type { GuideMapPin, AtlasController } from '$lib/guide/engine-context';
+
+  import { t } from '$lib/i18n';
+  import { appState } from '$lib/state.svelte';
+  import type { Vol3LandmarkMap } from '$lib/vol3-editorial';
+  import {
+    VOL3_WORLD_TRAINERS,
+    act1TrainerId,
+    vol3AdjustedLevel,
+    routeVisit,
+    buildVol3BacktrackingData,
+  } from '$lib/vol3-walkthrough';
+  import type { Vol3Bw1Route, Vol3MapPin } from '$lib/vol3-walkthrough';
+
+  interface Props {
+    route?: Vol3Bw1Route;
+    landmark?: Vol3LandmarkMap;
+    anchorId: string;
+    folioNum: string;
+    visit?: ReturnType<typeof routeVisit>;
+    chapterIdx?: number;
+    chapterCap?: number;
+  }
+
+  let { route: initialRoute, visit, landmark, anchorId, folioNum, chapterIdx = 8, chapterCap = 75 }: Props = $props();
+
+  const route = $derived(visit?.route ?? initialRoute);
+  let stage = $state<AtlasStage>();
+  let hoveredCode = $state<string | null>(null);
+  const diff = $derived(appState.diff);
+
+  const { rawItems, rawHidden, trainers, available, displayName, allPins, layers, methodEntries, rows, trainerCode } =
+    $derived(actOneArea(route, landmark, chapterIdx, chapterCap, visit));
+  const returns = $derived(
+    route && !visit ? buildVol3BacktrackingData('surf').filter((v) => v.route.name === route.name) : [],
+  );
+  const trainerAnchor = $derived(visit ? 'vol3-bt-' + visit.phase : anchorId);
+
+  const visibleTrainerTids = $derived(new Set(trainers.map((tr) => tr.tid)));
+  let selectedMap = $state('');
+  const targetFloor = $derived(
+    visit && trainers.length
+      ? allPins.find((pin) => pin.k === 'trainer' && pin.tid !== undefined && visibleTrainerTids.has(pin.tid))?.map
+      : undefined,
+  );
+  const rawMapId = $derived(
+    layers.find((layer) => layer === selectedMap) ?? targetFloor ?? layers[0] ?? route?.mapZid ?? landmark?.mapId ?? '',
+  );
+  function registerGiftMaps(open: () => void) {
+    if (visit) {
+      return;
+    }
+    const releases = allPins.flatMap((pin) => {
+      const layer = pin.map;
+      if (!layer || (pin.k !== 'gift' && pin.k !== 'trade')) {
+        return [];
+      }
+      return [
+        registerChapterMap(Number(layer), () => {
+          selectFloor(layer);
+          void tick().then(open);
+        }),
+      ];
+    });
+    return () => {
+      for (const release of releases) {
+        release();
+      }
+    };
+  }
+
+  function selectFloor(layer: string) {
+    if (layer === rawMapId) {
+      return;
+    }
+    const finish = prepareAtlasChange(document.getElementById(anchorId));
+    selectedMap = layer;
+    if (finish) {
+      void tick().then(finish);
+    }
+    hoveredCode = null;
+  }
+  function onFloor(code: string) {
+    const pins = allPins.filter(
+      (pin) => pin.c === code && (pin.k === 'item' || pin.k === 'hidden' || pin.k === 'trainer'),
+    );
+    return pins.length
+      ? pins.some((pin) => !pin.map || pin.map === rawMapId)
+      : rawMapId === layers[0] || layers.length === 0;
+  }
+  const allItems = $derived(rows.filter((entry) => entry.tone === 'item'));
+  const allHidden = $derived(rows.filter((entry) => entry.tone === 'hidden'));
+  const items = $derived(allItems.filter((entry) => onFloor(entry.code)));
+  const hidden = $derived(allHidden.filter((entry) => onFloor(entry.code)));
+  const indexedTrainers = $derived(trainers.filter((tr) => onFloor(trainerCode(tr))));
+  function describePin(pin: Vol3MapPin): Vol3MapPin & GuideMapPin {
+    if (pin.k === 'trainer') {
+      const trainer = trainers.find((tr) => tr.tid === pin.tid);
+      if (trainer) {
+        return {
+          ...pin,
+          id: act1TrainerId(trainer.tid),
+          l: trainer.className + ' ' + trainer.name,
+          a: vol3AdjustedLevel(trainer.maxLv, diff),
+          f: trainer.isDouble ? 'DOUBLE' : 'SINGLE',
+          t: trainer.party.map((mon) => mon.species).join(' · '),
+        };
+      }
+    }
+    if (pin.targetMap && layers.includes(pin.targetMap) && !pin.iz) {
+      return { ...pin, l: pin.l + ' · ' + floorLabel(pin.targetMap, layers.indexOf(pin.targetMap)) };
+    }
+    if (pin.itemKey) {
+      return { ...pin, it: pin.itemKey };
+    }
+    return pin;
+  }
+  const mapPins = $derived.by(() => {
+    return allPins
+      .filter((pin) => {
+        if (pin.map && pin.map !== rawMapId) {
+          return false;
+        }
+        if ((pin.k === 'item' || pin.k === 'hidden') && !available.some((p) => p.code === pin.c)) {
+          return false;
+        }
+        if (pin.k === 'trainer' && pin.tid !== undefined && !visibleTrainerTids.has(pin.tid)) {
+          return false;
+        }
+        return true;
+      })
+      .map(describePin);
+  });
+
+  const frame = $derived(VOL3_WORLD_TRAINERS.frames[rawMapId]);
+  const mapUrl = $derived(frame ? `${BASE}maps/${frame.asset}.webp` : '');
+
+  const progressKeys = $derived(rows.flatMap((entry) => (entry.track ? [entry.track] : [])));
+  const subtitle = $derived(visit?.activity ?? landmark?.subtitle ?? '');
+  const hasDeferredContent = $derived(returns.length > 0);
+  const warpPins = $derived(
+    allPins.filter((p) => (!p.map || p.map === rawMapId) && (p.k === 'warp' || p.k === 'interior')),
+  );
+  function openTrainer(tid: number) {
+    (window as Window & Partial<AtlasController>).scrollToMapTrainer?.(rawMapId, act1TrainerId(tid));
+  }
+  const trainerEntries = $derived(
+    indexedTrainers.map((tr): AtlasKeyEntry => ({
+      key: trainerCode(tr),
+      code: trainerCode(tr),
+      label: tr.className + ' ' + tr.name,
+      tone: tr.isHealer ? 'heal' : 'trainer',
+      track: trainerProgressEntry(act1TrainerId(tr.tid)).key,
+      activate: () => openTrainer(tr.tid),
+      detail: [
+        tr.isDouble ? 'DOUBLE' : 'SINGLE',
+        tr.party.map((mon) => `${mon.species} Lv${vol3AdjustedLevel(mon.level, diff)}`).join(', '),
+        tr.isHealer ? 'Heals' : '',
+      ]
+        .filter(Boolean)
+        .join(' · '),
+    })),
+  );
+  const warpEntries = $derived(
+    warpPins.map((pin): AtlasKeyEntry => ({
+      key: pinHoverKey(pin),
+      code: pin.c,
+      label: pin.l.replace(/^[↑↓←→]\s*/u, ''),
+      tone: pin.k === 'interior' ? 'building' : 'warp',
+      detail:
+        pin.k === 'interior'
+          ? 'Interior map'
+          : pin.targetMap && layers.includes(pin.targetMap) && !pin.iz
+            ? floorLabel(pin.targetMap, layers.indexOf(pin.targetMap))
+            : undefined,
+      activate:
+        pin.th || pin.iz || (pin.targetMap && layers.includes(pin.targetMap))
+          ? (event) => handlePinClick(event, pin)
+          : undefined,
+    })),
+  );
+  const buildings = $derived(warpEntries.filter((entry) => entry.tone === 'building'));
+  const giftEntries = $derived(
+    mapPins
+      .filter((pin) => pin.k === 'gift' || pin.k === 'trade')
+      .map((pin): AtlasKeyEntry => ({
+        key: pin.c,
+        code: pin.c,
+        tone: 'note',
+        label: pin.l,
+        activate: (event) => handlePinClick(event, pin),
+      })),
+  );
+  const hasEncounters = $derived(methodEntries.length > 0);
+  const hasTrainers = $derived(trainers.length > 0);
+  const sections = $derived(
+    [
+      {
+        title: 'Area briefing & services',
+        entries: (landmark?.notes ?? []).map((label, idx) => ({
+          key: 'E' + (idx + 1),
+          tone: 'note' as const,
+          code: 'E' + (idx + 1),
+          label,
+        })),
+      },
+      { title: 'Gifts & Trades', entries: giftEntries },
+      { title: 'Item pickups & TMs', entries: items },
+      { title: 'Hidden items', entries: hidden },
+      { title: 'Trainer roster index', entries: trainerEntries },
+      { title: 'Buildings & Interiors', entries: buildings },
+      { title: 'Exits & Connections', entries: warpEntries.filter((entry) => entry.tone === 'warp') },
+    ].filter((section) => section.entries.length),
+  );
+  const keyRowCount = $derived(sections.reduce((count, section) => count + section.entries.length, 0));
+  const hasKeyColumn = $derived(keyRowCount > 0);
+
+  const shouldStackLegend = $derived(
+    !hasKeyColumn ||
+      !mapUrl ||
+      stackAtlasKey(frame ? frame.width / frame.height : null, frame?.classes ?? '', keyRowCount),
+  );
+
+  function pinHoverKey(pin: Vol3MapPin): string {
+    return pin.k === 'warp' ? `w:${pin.ax}:${pin.ay}` : pin.c;
+  }
+
+  function handlePinClick(ev: MouseEvent, pin: Vol3MapPin): void {
+    if (pin.itemKey) {
+      return;
+    }
+    ev.stopPropagation();
+    if (pin.k === 'trainer' && pin.tid !== undefined) {
+      openTrainer(pin.tid);
+    } else if (pin.targetMap && layers.includes(pin.targetMap)) {
+      selectFloor(pin.targetMap);
+    } else if (pin.th) {
+      stage?.closeViewer();
+      // The destination can belong to an unmounted chapter. Resolve its floor after navigation.
+      const target = pin.targetMap ? pin.th + '-floor-' + pin.targetMap : pin.th;
+      (window as Window & Partial<AtlasController>).scrollToMapTarget?.(target);
+    } else if (pin.iz) {
+      stage?.closeViewer();
+      stage?.openRoom(pin.l, `${BASE}maps/bw1_room_${pin.iz}.webp`);
+    }
+  }
+</script>
+
+{#snippet layerTabs()}
+  <AtlasLayerSwitch label={displayName} {layers} active={rawMapId} format={floorLabel} onSelect={selectFloor} />
+{/snippet}
+
+{#snippet pins()}
+  <AtlasPins
+    zid={rawMapId}
+    pins={mapPins}
+    trackerKey={(pin) => actOnePinKey(pin, displayName, rawItems, rawHidden)}
+    {pinHoverKey}
+    bind:hoveredCode
+    onActivate={handlePinClick}
+  />
+{/snippet}
+
+<article
+  {@attach routeProgress(progressKeys)}
+  id={anchorId}
+  class="route-spread v2-route-folio route-folio"
+  data-ed-v2-route="1"
+>
+  <div class="rs-main-sec">
+    <div class="rs-hdr v2-rf-hdr">
+      <LocationHeading title={displayName} {subtitle} region="UNOVA" folio={folioNum}>
+        <span class="rs-chips">
+          {#if visit}<a
+              class="bt-orig-link"
+              data-guide-jump={routeAnchorId(visit.route.name)}
+              href={'#' + routeAnchorId(visit.route.name)}
+            >
+              {t('vol3.firstVisit')}
+            </a>{/if}
+          {#if buildings.length}
+            <span class="mt-c mt-bd" title="Buildings with interior maps">
+              <svg class="ui-ic ui-ic-amber" aria-hidden="true"><use href="#ic-home" /></svg>{buildings.length}
+            </span>
+          {/if}
+          {#if items.length > 0}
+            <span class="mt-c mt-it" title="Ground items and TMs">{`●${items.length}`}</span>
+          {/if}
+          {#if hidden.length > 0}
+            <span class="mt-c mt-hi" title="Hidden Dowsing items">{`✦${hidden.length}`}</span>
+          {/if}
+          {#if indexedTrainers.length > 0}
+            <span class="mt-c mt-tr" title="Trainers in this area">{`⚔${indexedTrainers.length}`}</span>
+          {/if}
+        </span>
+      </LocationHeading>
+    </div>
+
+    <div class={[frame?.classes ?? 'rs-body', 'v2-rf-top', { 'v2-rf-stacked': shouldStackLegend }]}>
+      {#if mapUrl}
+        <AtlasStage
+          bind:this={stage}
+          registerViewer={registerGiftMaps}
+          {mapUrl}
+          mapKey={rawMapId}
+          {frame}
+          {displayName}
+          {subtitle}
+          {folioNum}
+          {pins}
+          {layerTabs}
+          hasPins={mapPins.length > 0}
+        />
+      {/if}
+
+      {#if hasKeyColumn}
+        <div class="atlas-key v2-key-col">
+          {#each sections as section (section.title)}
+            <AtlasKeySection {...section} bind:hovered={hoveredCode} />
+          {/each}
+        </div>
+      {/if}
+    </div>
+
+    {#if hasEncounters || hasTrainers || hasDeferredContent}
+      <div
+        class="v2-rf-bot"
+        {@attach (node) => layoutRouteDetails(node, hasEncounters || hasDeferredContent, hasTrainers)}
+      >
+        {#if hasEncounters || hasDeferredContent}
+          <div class="rs-enc-wrap v2-bot-col">
+            {#if hasEncounters}
+              <AreaEncounters
+                {methodEntries}
+                anchor={(method) => (visit ? backtrackAnchor(visit.phase, visit.route.name, method) : undefined)}
+              />
+            {/if}
+            {#each returns as next (next.phase)}
+              {@const destination = backtrackAnchor(next.phase, next.route.name)}
+              <BacktrackingLink
+                activity={next.activity}
+                when={next.phase === 'surf' ? 'Ch. 7' : 'Ch. 9'}
+                {destination}
+              />
+            {/each}
+          </div>
+        {/if}
+
+        {#if hasTrainers}
+          <div class="rs-tr-wrap v2-bot-col">
+            <RouteTrainerGroup
+              anchorId={trainerAnchor}
+              {trainers}
+              {trainerCode}
+              title={`${landmark?.name.includes('Gym') ? 'Gym Trainers' : 'Route Trainers'} · ${displayName}`}
+            />
+          </div>
+        {/if}
+      </div>
+    {/if}
+  </div>
+</article>
+
+<style>
+  .route-folio {
+    scroll-margin-top: var(--hdr-offset, 112px);
+    margin: 14px 0 18px;
+  }
+</style>

@@ -461,9 +461,12 @@ int main(void)
 
             # 11. Shareable Profile & Token-Protected Cloud Save Backup
             prof_p = _http_json(f'{base}/api/v1/profile/publish', {
-                'game': 'boundless-b2', 'profile': {'trainerName': 'Nate', 'badges': 8},
+                'game': 'boundless-b2', 'profile': {'trainerName': 'Nate', 'stats': {'badges': 19, 'badgeTotal': 24}},
             })
             self.assertTrue(prof_p['ok'])
+            ranks = _http_json(f'{base}/api/v1/leaderboards')
+            row = next(row for row in ranks['entries'] if row['id'] == prof_p['id'])
+            self.assertEqual((row['badges'], row['badgeTotal']), (19, 24))
             prof_g = _http_json(f'{base}/api/v1/profile/{prof_p["id"]}')
             self.assertEqual(prof_g['profile']['trainerName'], 'Nate')
             bk_p = _http_json(f'{base}/api/v1/backups/upload', {

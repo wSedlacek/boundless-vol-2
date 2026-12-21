@@ -2,13 +2,10 @@ import { describe, expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import {
-  isGuideScrollAnchor,
-  isNonGuidePath,
   isProgrammaticNav,
   parseLocation,
   pathForRoute,
   registerNavigator,
-  routeFromLegacyHash,
   routeFromViewTarget,
   routeToViewTarget,
   writeRoute,
@@ -17,9 +14,34 @@ import { DEFAULT_REF_PAGE_ID, pathForToolPage, TOOL_PAGES } from '../src/lib/pag
 import { readGuideEngineSource } from './fixtures';
 
 describe('router: pathname routes', () => {
+  test('chapter URLs preserve their edition and nested destinations', () => {
+    for (const edition of ['vol2', 'vol3'] as const) {
+      const ids = [
+        'toc',
+        'boss-red',
+        'boss-shauntal',
+        'unova-backtracking',
+        ...Array.from({ length: 13 }, (_, i) => 'ch-' + (i + 1)),
+      ];
+      if (edition === 'vol3') {
+        expect(parseLocation({ pathname: '/guide/vol3/bw1-9', hash: '', search: '' })).toEqual({
+          view: 'guide',
+          anchor: undefined,
+        });
+        ids.push(...Array.from({ length: 8 }, (_, i) => 'v3-ch-' + (i + 1)));
+      }
+      for (const anchor of ids) {
+        const route = { view: 'guide', edition, anchor } as const;
+        const pathname = pathForRoute(route);
+        expect(parseLocation({ pathname, hash: '', search: '' })).toEqual(route);
+        expect(pathForRoute(parseLocation({ pathname, hash: '#zone-437', search: '' }))).toBe(pathname + '#zone-437');
+      }
+    }
+  });
+
   test('pathForRoute maps each view to a stable pathname', () => {
     expect(pathForRoute({ view: 'guide' })).toBe('/');
-    expect(pathForRoute({ view: 'guide', anchor: 'ch-1' })).toBe('/#ch-1');
+    expect(pathForRoute({ view: 'guide', anchor: 'ch-1' })).toBe('/guide/vol2/ch-1');
     expect(pathForRoute({ view: 'dex' })).toBe('/dex');
     expect(pathForRoute({ view: 'patcher' })).toBe('/patcher');
     expect(pathForRoute({ view: 'methodology' })).toBe('/methodology');
@@ -39,6 +61,29 @@ describe('router: pathname routes', () => {
 
     for (const pathname of ['/tools/unknown', '/tools/sync/other', '/tools/constructor']) {
       expect(parseLocation({ pathname, hash: '', search: '' })).toEqual({ view: 'profile', tool: 'all' });
+    }
+  });
+
+  test('chapter links round-trip with an explicit edition and an in-page target', () => {
+    for (const volume of ['vol2', 'vol3']) {
+      const pages = [
+        'toc',
+        'unova-backtracking',
+        'boss-shauntal',
+        'boss-red',
+        ...Array.from({ length: 13 }, (_, i) => 'ch-' + (i + 1)),
+      ];
+      if (volume === 'vol3') {
+        pages.push(...Array.from({ length: 8 }, (_, i) => 'bw1-' + (i + 1)));
+      }
+      for (const page of pages) {
+        const pathname = '/guide/' + volume + '/' + page;
+        for (const hash of ['', '#zone-64']) {
+          const route = parseLocation({ pathname, hash, search: '' });
+          expect(route).toMatchObject({ view: 'guide', edition: volume });
+          expect(pathForRoute(route)).toBe(pathname + hash);
+        }
+      }
     }
   });
 
@@ -95,35 +140,18 @@ describe('router: pathname routes', () => {
     });
   });
 
-  test('legacy hash hubs map to pathname routes', () => {
-    expect(routeFromLegacyHash('vol2-dex')).toEqual({ view: 'dex' });
-    expect(routeFromLegacyHash('vol-patcher')).toEqual({ view: 'patcher' });
-    expect(routeFromLegacyHash('vol-methodology')).toEqual({ view: 'methodology' });
-    expect(routeFromLegacyHash('vol-credits')).toEqual({ view: 'credits' });
-    expect(routeFromLegacyHash('methodology-laws')).toEqual({ view: 'methodology', anchor: 'methodology-laws' });
-    expect(routeFromLegacyHash('credits-team')).toEqual({ view: 'credits', anchor: 'credits-team' });
-    expect(routeFromLegacyHash('vol-features')).toEqual({ view: 'features' });
-    expect(routeFromLegacyHash('vol-sync')).toEqual({ view: 'profile', tool: 'sync' });
-    expect(routeFromLegacyHash('vol-profile')).toEqual({ view: 'profile', tool: 'profile' });
-    expect(routeFromLegacyHash('tool-calc')).toEqual({ view: 'profile', tool: 'calc' });
-    expect(routeFromLegacyHash('vol-tools')).toEqual({ view: 'profile', tool: 'all' });
-    expect(routeFromLegacyHash('vol-ref')).toEqual({
-      view: 'ref',
-      page: DEFAULT_REF_PAGE_ID,
-    });
-    expect(routeFromLegacyHash('app-tms')).toEqual({ view: 'ref', page: 'app-tms' });
-    expect(routeFromLegacyHash('grotto-5')).toEqual({
-      view: 'ref',
-      page: 'app-grottos',
-      anchor: 'grotto-5',
-    });
-    expect(routeFromLegacyHash('ch-1')).toEqual({ view: 'guide', anchor: 'ch-1' });
+  test('page hashes cannot override the pathname', () => {
+    for (const hash of ['#vol2-dex', '#vol-sync', '#tool-calc', '#vol-ref', '#view-map']) {
+      expect(parseLocation({ pathname: '/', hash, search: '' }).view).toBe('guide');
+      expect(parseLocation({ pathname: '/tools/team', hash, search: '' })).toEqual({ view: 'profile', tool: 'team' });
+    }
+    expect(pathForRoute(routeFromViewTarget('ref', 'grotto-5'))).toBe('/ref/app-grottos#grotto-5');
   });
 
   test('routeFromViewTarget accepts tool page ids without hash prefixes', () => {
     expect(routeFromViewTarget('profile', 'calc')).toEqual({ view: 'profile', tool: 'calc' });
-    expect(routeFromViewTarget('profile', 'tool-calc')).toEqual({ view: 'profile', tool: 'calc' });
-    expect(routeFromViewTarget('profile', 'vol-profile')).toEqual({
+    expect(routeFromViewTarget('profile', 'sync')).toEqual({ view: 'profile', tool: 'sync' });
+    expect(routeFromViewTarget('profile', 'profile')).toEqual({
       view: 'profile',
       tool: 'profile',
     });
@@ -147,15 +175,16 @@ describe('router: pathname routes', () => {
     });
   });
 
-  test('isGuideScrollAnchor / isNonGuidePath helpers', () => {
-    expect(isGuideScrollAnchor('ch-1')).toBe(true);
-    expect(isGuideScrollAnchor('zone-12')).toBe(true);
-    expect(isGuideScrollAnchor('tool-calc')).toBe(false);
-    expect(isGuideScrollAnchor('vol-sync')).toBe(false);
-    expect(isNonGuidePath('/tools/calc')).toBe(true);
-    expect(isNonGuidePath('/dex')).toBe(true);
-    expect(isNonGuidePath('/')).toBe(false);
-    expect(isNonGuidePath('/guide')).toBe(false);
+  test('reference and tool paths take precedence over unrelated fragments', () => {
+    for (const [pathname, view] of [
+      ['/tools/calc', 'profile'],
+      ['/dex', 'dex'],
+      ['/ref/app-tms', 'ref'],
+      ['/', 'guide'],
+      ['/guide', 'guide'],
+    ] as const) {
+      expect(parseLocation({ pathname, hash: '#zone-326', search: '' }).view).toBe(view);
+    }
   });
 
   test('mobile World Map is a routed page at /map', () => {
@@ -163,67 +192,40 @@ describe('router: pathname routes', () => {
     expect(parseLocation({ pathname: '/map', hash: '', search: '' })).toEqual({ view: 'map' });
     expect(routeToViewTarget({ view: 'map' })).toEqual({ view: 'map', targetId: '' });
     expect(routeFromViewTarget('map')).toEqual({ view: 'map' });
-    expect(routeFromLegacyHash('world-map')).toEqual({ view: 'map' });
-    expect(isNonGuidePath('/map')).toBe(true);
   });
 
-  test('overlapping writeRoute calls keep isProgrammaticNav true until all finish', async () => {
+  test('only suppresses echoes of pending writes and releases them without a frame', async () => {
     const origLocation = Object.getOwnPropertyDescriptor(globalThis, 'location');
-    const origRaf = globalThis.requestAnimationFrame;
     const resolvers: (() => void)[] = [];
-    const frames: FrameRequestCallback[] = [];
-
     Object.defineProperty(globalThis, 'location', {
       configurable: true,
-      value: { pathname: '/', search: '', hash: '' },
+      value: { origin: 'https://guide.test', pathname: '/', search: '', hash: '' },
     });
-    globalThis.requestAnimationFrame = (cb: FrameRequestCallback) => {
-      frames.push(cb);
-      return frames.length;
-    };
-
-    const fakeNavigate: Parameters<typeof registerNavigator>[0] = () =>
-      new Promise((resolve) => {
-        resolvers.push(() => {
-          resolve(new Error('nav'));
-        });
-      });
-    registerNavigator(fakeNavigate);
-
+    registerNavigator(
+      () =>
+        new Promise((resolve) => {
+          resolvers.push(() => resolve(new Error('nav')));
+        }),
+    );
     try {
-      expect(isProgrammaticNav()).toBe(false);
-
       writeRoute({ view: 'dex' });
-      expect(isProgrammaticNav()).toBe(true);
-
       writeRoute({ view: 'patcher' });
-      expect(isProgrammaticNav()).toBe(true);
-      expect(resolvers).toHaveLength(2);
-
-      // Complete the first navigation and its deferred animation frame while the second is still in flight.
+      expect(isProgrammaticNav('/dex')).toBe(true);
+      expect(isProgrammaticNav('/patcher')).toBe(true);
+      expect(isProgrammaticNav('/guide/vol3/bw1-5')).toBe(false);
       resolvers[0]?.();
       await Promise.resolve();
-      await Promise.resolve();
-      expect(frames).toHaveLength(1);
-      frames.shift()?.(0);
-      expect(isProgrammaticNav()).toBe(true);
-
-      // Complete the second navigation; flag remains true until its animation frame drains.
+      expect(isProgrammaticNav('/dex')).toBe(false);
+      expect(isProgrammaticNav('/patcher')).toBe(true);
       resolvers[1]?.();
       await Promise.resolve();
-      await Promise.resolve();
-      expect(frames).toHaveLength(1);
-      expect(isProgrammaticNav()).toBe(true);
-
-      frames.shift()?.(0);
-      expect(isProgrammaticNav()).toBe(false);
+      expect(isProgrammaticNav('/patcher')).toBe(false);
     } finally {
       if (origLocation) {
         Object.defineProperty(globalThis, 'location', origLocation);
       } else {
         Reflect.deleteProperty(globalThis, 'location');
       }
-      globalThis.requestAnimationFrame = origRaf;
     }
   });
 });

@@ -23,7 +23,7 @@ await withPreviewBrowser(async (browser, baseURL) => {
     viewport: { width: 390, height: 900 },
     serviceWorkers: 'block',
   });
-  await page.goto('/#sd-tr-161');
+  await page.goto('/guide/vol2/ch-1#sd-tr-161');
   const storySelector = '#sd-tr-161 :is(.v2-you-copy, .sd-story)';
   const card = page.locator(storySelector).first();
   await card.locator('svg').waitFor({ state: 'attached' });

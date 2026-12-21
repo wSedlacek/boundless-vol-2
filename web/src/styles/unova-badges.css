@@ -1,0 +1,44 @@
+/* Final row of the 233 × 477 Pokémon Global Link badge sheet, in 50px cells.
+   https://web.archive.org/web/20130626012921im_/http://en.pokemon-gl.com/profile/assets/images/badges.png */
+.gb-art.gb-bg-trio,
+.gb-art.gb-bg-freeze {
+  background-image: url('../assets/unova-badges.png');
+  background-size: 466% 954%;
+  background-position-y: calc(425 / 427 * 100%);
+}
+.gb-art.gb-bg-trio {
+  background-position-x: calc(-7 / 183 * 100%);
+  clip-path: polygon(
+    50% 8%,
+    65% 34%,
+    58% 43%,
+    65% 52%,
+    58% 60%,
+    65% 68%,
+    50% 96%,
+    35% 68%,
+    42% 60%,
+    35% 52%,
+    42% 43%,
+    35% 34%
+  );
+}
+.gb-art.gb-bg-freeze {
+  background-position-x: calc(157 / 183 * 100%);
+  clip-path: polygon(
+    50% 1%,
+    66% 19%,
+    74% 36%,
+    72% 50%,
+    63% 74%,
+    58% 65%,
+    56% 91%,
+    50% 99%,
+    44% 91%,
+    42% 65%,
+    37% 74%,
+    26% 50%,
+    26% 36%,
+    34% 19%
+  );
+}

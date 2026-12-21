@@ -1,0 +1,78 @@
+"""Act I input adapter for the strategy guide's gift, choice and trade renderers."""
+import json
+from pathlib import Path
+
+import ndspy.narc
+import ndspy.rom
+
+from tools.workspace import find_vanilla_black1
+
+ROOT = Path(__file__).resolve().parents[2]
+
+
+def export_cards(lut, decode_trade, render_trade, render_gift, render_choice, starters):
+    source = find_vanilla_black1()
+    if not source:
+        raise FileNotFoundError('The Pokémon Black ROM is required to read Act I trades')
+    records = ndspy.narc.NARC(ndspy.rom.NintendoDSRom.fromFile(str(source)).getFileByName('a/1/6/5')).files
+    chapters = json.loads((ROOT / 'data/vol3/bw1_gifts.json').read_text())
+    cards = {}
+    for gifts in chapters.values():
+        for gift in gifts:
+            anchor = gift['id']
+            if anchor == 'v3-gf-starter':
+                if [lut.species_names[g['species_id']] for g in starters] != gift['species']:
+                    raise ValueError('The two Unova starter pools disagree')
+                options = [
+                    dict(g, chapter_zone=gift['zone'], giver=gift['location'], level=gift['level'],
+                         matchups='vol3.starter.' + species.lower())
+                    for g, species in zip(starters, gift['species'])
+                ]
+                cards[anchor] = render_choice(anchor, options, starter_location=gift['location'],
+                                              hint=gift['detail'], anchor=anchor)
+                continue
+            if gift['kind'] == 'trade':
+                index = gift['tradeIndex']
+                trade = decode_trade(records[index], index, {
+                    'category': 'bw1', 'location': gift['location'],
+                    'milestone': gift['milestone'], 'note': gift['detail'],
+                })
+                if (trade['want'], trade['species'], trade['level']) != (
+                    gift['giveSpecies'], gift['species'][0], gift['level']
+                ):
+                    raise ValueError(f'BW1 trade {index} disagrees with {anchor}')
+                trade['chapter_zone'] = gift['zone']
+                trade['track'] = 'ev:' + anchor
+                cards[anchor] = render_trade({'trade': trade, 'anchor': anchor})
+                continue
+            parts = []
+            for name in gift['species']:
+                build = gift['builds'][name]
+                parts.append({
+                    'chapter_zone': gift['zone'],
+                    'track': 'ev:' + anchor if len(gift['species']) == 1 else None,
+                    'anchor': anchor, 'species_id': lut.species_id(name), 'form': 0,
+                    'evo_sid': build['evolution'], 'level': gift['level'], 'giver': gift['location'],
+                    'headline': gift['title'], 'badge': 'Gift Pokémon · ' + gift['location'],
+                    'when': gift['when'], 'summary': gift['detail'], 'nature': build['nature'],
+                    'ability_tip': build['ability_tip'], 'matchups': build['matchups'],
+                })
+            if len(parts) > 1:
+                cards[anchor] = render_choice(anchor, parts, title=gift['title'], hint=gift['detail'], anchor=anchor)
+            else:
+                cards[anchor] = render_gift(parts[0])
+    from tools.vol3.aspertia import PARTNERS
+    options = []
+    for name, sid, final, nature, strategy, matchup in PARTNERS:
+        if lut.species_id(name) != sid:
+            raise ValueError(f'Unexpected starter ID for {name}')
+        options.append(dict(chapter_zone=427, species_id=sid, level=5, form=0,
+                            evo_sid=lut.species_id(final), giver='Bianca · Aspertia Lookout',
+                            headline=name, badge='Starter', when='Aspertia Lookout', summary=strategy,
+                            nature=nature, ability_tip=strategy, matchups=matchup))
+    cards['v3-aspertia'] = render_choice('v3-aspertia', options, starter_location='Aspertia Lookout',
+        title='Choose Your Partner at Aspertia Lookout', anchor='gift-choice-unova-starter',
+        hint='Bianca brings three partners from Johto, Hoenn and Kalos. The Pokédex belonged to her friend, so you’ll find some pages already filled in.')
+    target = ROOT / 'web/src/lib/vol3-gifts.json'
+    target.write_text(json.dumps(cards, ensure_ascii=False, indent=2) + '\n')
+    print(f'Wrote {len(cards)} cards to {target}')

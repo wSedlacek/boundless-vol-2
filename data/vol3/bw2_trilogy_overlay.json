@@ -1,0 +1,1473 @@
+{
+  "schema": 3,
+  "description": "Boundless Vol. 3 Act II (BW2) 2-Year Ecological Succession Overlay (13 shared mid-game routes across grass & dark grass, strictly obeying Law 9a BST ceilings and preserving Graveler & 100% standalone BW2 Dex).",
+  "routes": [
+    {
+      "bw2_encounter_id": 104,
+      "bw1_encounter_id": 82,
+      "split": 3,
+      "name": "Route 4 (BW2 \u2014 2 Years Later: Paved Highway)",
+      "succession_note": "Sandile & Darumaka dip from BW1 construction highs; BW1 pioneer Silicobra blooms to 20% alongside newcomer Litleo, Bramblin, and Cacnea.",
+      "grass_slots": [
+        {
+          "slot": 0,
+          "species": 794,
+          "name": "Silicobra",
+          "min_lv": 18,
+          "max_lv": 21
+        },
+        {
+          "slot": 1,
+          "species": 801,
+          "name": "Litleo",
+          "min_lv": 18,
+          "max_lv": 21
+        },
+        {
+          "slot": 2,
+          "species": 551,
+          "name": "Sandile",
+          "min_lv": 18,
+          "max_lv": 21
+        },
+        {
+          "slot": 3,
+          "species": 554,
+          "name": "Darumaka",
+          "min_lv": 18,
+          "max_lv": 21
+        },
+        {
+          "slot": 4,
+          "species": 328,
+          "name": "Trapinch",
+          "min_lv": 18,
+          "max_lv": 21
+        },
+        {
+          "slot": 5,
+          "species": 559,
+          "name": "Scraggy",
+          "min_lv": 18,
+          "max_lv": 21
+        },
+        {
+          "slot": 6,
+          "species": 881,
+          "name": "Bramblin",
+          "min_lv": 19,
+          "max_lv": 21
+        },
+        {
+          "slot": 7,
+          "species": 331,
+          "name": "Cacnea",
+          "min_lv": 19,
+          "max_lv": 21
+        },
+        {
+          "slot": 8,
+          "species": 812,
+          "name": "Fennekin",
+          "min_lv": 19,
+          "max_lv": 21
+        },
+        {
+          "slot": 9,
+          "species": 812,
+          "name": "Fennekin",
+          "min_lv": 19,
+          "max_lv": 21
+        },
+        {
+          "slot": 10,
+          "species": 881,
+          "name": "Bramblin",
+          "min_lv": 19,
+          "max_lv": 21
+        },
+        {
+          "slot": 11,
+          "species": 331,
+          "name": "Cacnea",
+          "min_lv": 19,
+          "max_lv": 21
+        }
+      ],
+      "dark_grass_slots": [
+        {
+          "slot": 0,
+          "species": 794,
+          "name": "Silicobra",
+          "min_lv": 19,
+          "max_lv": 22
+        },
+        {
+          "slot": 1,
+          "species": 801,
+          "name": "Litleo",
+          "min_lv": 19,
+          "max_lv": 22
+        },
+        {
+          "slot": 2,
+          "species": 557,
+          "name": "Dwebble",
+          "min_lv": 19,
+          "max_lv": 22
+        },
+        {
+          "slot": 3,
+          "species": 551,
+          "name": "Sandile",
+          "min_lv": 19,
+          "max_lv": 22
+        },
+        {
+          "slot": 4,
+          "species": 881,
+          "name": "Bramblin",
+          "min_lv": 19,
+          "max_lv": 22
+        },
+        {
+          "slot": 5,
+          "species": 331,
+          "name": "Cacnea",
+          "min_lv": 19,
+          "max_lv": 22
+        },
+        {
+          "slot": 6,
+          "species": 559,
+          "name": "Scraggy",
+          "min_lv": 19,
+          "max_lv": 22
+        },
+        {
+          "slot": 7,
+          "species": 803,
+          "name": "Helioptile",
+          "min_lv": 19,
+          "max_lv": 22
+        },
+        {
+          "slot": 8,
+          "species": 559,
+          "name": "Scraggy",
+          "min_lv": 19,
+          "max_lv": 22
+        },
+        {
+          "slot": 9,
+          "species": 803,
+          "name": "Helioptile",
+          "min_lv": 19,
+          "max_lv": 22
+        },
+        {
+          "slot": 10,
+          "species": 881,
+          "name": "Bramblin",
+          "min_lv": 19,
+          "max_lv": 22
+        },
+        {
+          "slot": 11,
+          "species": 331,
+          "name": "Cacnea",
+          "min_lv": 19,
+          "max_lv": 22
+        }
+      ]
+    },
+    {
+      "bw2_encounter_id": 10,
+      "bw1_encounter_id": 7,
+      "split": 3,
+      "name": "Desert Resort Outer (BW2 \u2014 2 Years Later)",
+      "succession_note": "Darumaka, Dwebble & Hippopotas hold as desert anchors while Klawf, Flittle, Gligar, and Orthworm colonize the dunes.",
+      "grass_slots": [
+        {
+          "slot": 0,
+          "species": 817,
+          "name": "Klawf",
+          "min_lv": 20,
+          "max_lv": 22
+        },
+        {
+          "slot": 1,
+          "species": 891,
+          "name": "Flittle",
+          "min_lv": 20,
+          "max_lv": 22
+        },
+        {
+          "slot": 2,
+          "species": 554,
+          "name": "Darumaka",
+          "min_lv": 20,
+          "max_lv": 22
+        },
+        {
+          "slot": 3,
+          "species": 449,
+          "name": "Hippopotas",
+          "min_lv": 20,
+          "max_lv": 22
+        },
+        {
+          "slot": 4,
+          "species": 557,
+          "name": "Dwebble",
+          "min_lv": 20,
+          "max_lv": 22
+        },
+        {
+          "slot": 5,
+          "species": 28,
+          "name": "Sandslash",
+          "min_lv": 20,
+          "max_lv": 22
+        },
+        {
+          "slot": 6,
+          "species": 207,
+          "name": "Gligar",
+          "min_lv": 21,
+          "max_lv": 22
+        },
+        {
+          "slot": 7,
+          "species": 878,
+          "name": "Orthworm",
+          "min_lv": 21,
+          "max_lv": 22
+        },
+        {
+          "slot": 8,
+          "species": 50,
+          "name": "Diglett",
+          "min_lv": 20,
+          "max_lv": 22
+        },
+        {
+          "slot": 9,
+          "species": 50,
+          "name": "Diglett",
+          "min_lv": 20,
+          "max_lv": 22
+        },
+        {
+          "slot": 10,
+          "species": 207,
+          "name": "Gligar",
+          "min_lv": 21,
+          "max_lv": 22
+        },
+        {
+          "slot": 11,
+          "species": 878,
+          "name": "Orthworm",
+          "min_lv": 21,
+          "max_lv": 22
+        }
+      ]
+    },
+    {
+      "bw2_encounter_id": 12,
+      "bw1_encounter_id": 9,
+      "split": 3,
+      "name": "Relic Castle 1F (BW2 \u2014 2 Years Later)",
+      "succession_note": "Yamask, Baltoy, Honedge & Sandile endure inside the buried ruins while Helioptile, Cubone, and Bronzor move into the upper chambers.",
+      "grass_slots": [
+        {
+          "slot": 0,
+          "species": 803,
+          "name": "Helioptile",
+          "min_lv": 21,
+          "max_lv": 23
+        },
+        {
+          "slot": 1,
+          "species": 562,
+          "name": "Yamask",
+          "min_lv": 21,
+          "max_lv": 23
+        },
+        {
+          "slot": 2,
+          "species": 343,
+          "name": "Baltoy",
+          "min_lv": 21,
+          "max_lv": 23
+        },
+        {
+          "slot": 3,
+          "species": 901,
+          "name": "Honedge",
+          "min_lv": 21,
+          "max_lv": 23
+        },
+        {
+          "slot": 4,
+          "species": 551,
+          "name": "Sandile",
+          "min_lv": 21,
+          "max_lv": 23
+        },
+        {
+          "slot": 5,
+          "species": 104,
+          "name": "Cubone",
+          "min_lv": 21,
+          "max_lv": 23
+        },
+        {
+          "slot": 6,
+          "species": 436,
+          "name": "Bronzor",
+          "min_lv": 22,
+          "max_lv": 23
+        },
+        {
+          "slot": 7,
+          "species": 328,
+          "name": "Trapinch",
+          "min_lv": 22,
+          "max_lv": 23
+        },
+        {
+          "slot": 8,
+          "species": 636,
+          "name": "Larvesta",
+          "min_lv": 22,
+          "max_lv": 23
+        },
+        {
+          "slot": 9,
+          "species": 636,
+          "name": "Larvesta",
+          "min_lv": 22,
+          "max_lv": 23
+        },
+        {
+          "slot": 10,
+          "species": 436,
+          "name": "Bronzor",
+          "min_lv": 22,
+          "max_lv": 23
+        },
+        {
+          "slot": 11,
+          "species": 328,
+          "name": "Trapinch",
+          "min_lv": 22,
+          "max_lv": 23
+        }
+      ]
+    },
+    {
+      "bw2_encounter_id": 106,
+      "bw1_encounter_id": 83,
+      "split": 4,
+      "name": "Route 5 (BW2 \u2014 2 Years Later: Urban Promenade)",
+      "succession_note": "Minccino & Solosis stay anchored on Nimbasa's west avenue while Bunnelby, Squawkabilly, Cyclizar, and Bulbasaur move in as Trubbish retreats.",
+      "grass_slots": [
+        {
+          "slot": 0,
+          "species": 769,
+          "name": "Bunnelby",
+          "min_lv": 22,
+          "max_lv": 25
+        },
+        {
+          "slot": 1,
+          "species": 930,
+          "name": "Squawkbily",
+          "min_lv": 22,
+          "max_lv": 25
+        },
+        {
+          "slot": 2,
+          "species": 572,
+          "name": "Minccino",
+          "min_lv": 22,
+          "max_lv": 25
+        },
+        {
+          "slot": 3,
+          "species": 577,
+          "name": "Solosis",
+          "min_lv": 22,
+          "max_lv": 25
+        },
+        {
+          "slot": 4,
+          "species": 441,
+          "name": "Chatot",
+          "min_lv": 22,
+          "max_lv": 25
+        },
+        {
+          "slot": 5,
+          "species": 893,
+          "name": "Cyclizar",
+          "min_lv": 23,
+          "max_lv": 25
+        },
+        {
+          "slot": 6,
+          "species": 60,
+          "name": "Poliwag",
+          "min_lv": 23,
+          "max_lv": 25
+        },
+        {
+          "slot": 7,
+          "species": 1,
+          "name": "Bulbasaur",
+          "min_lv": 23,
+          "max_lv": 25
+        },
+        {
+          "slot": 8,
+          "species": 252,
+          "name": "Treecko",
+          "min_lv": 23,
+          "max_lv": 25
+        },
+        {
+          "slot": 9,
+          "species": 252,
+          "name": "Treecko",
+          "min_lv": 23,
+          "max_lv": 25
+        },
+        {
+          "slot": 10,
+          "species": 60,
+          "name": "Poliwag",
+          "min_lv": 23,
+          "max_lv": 25
+        },
+        {
+          "slot": 11,
+          "species": 1,
+          "name": "Bulbasaur",
+          "min_lv": 23,
+          "max_lv": 25
+        }
+      ],
+      "dark_grass_slots": [
+        {
+          "slot": 0,
+          "species": 930,
+          "name": "Squawkbily",
+          "min_lv": 23,
+          "max_lv": 26
+        },
+        {
+          "slot": 1,
+          "species": 572,
+          "name": "Minccino",
+          "min_lv": 23,
+          "max_lv": 26
+        },
+        {
+          "slot": 2,
+          "species": 577,
+          "name": "Solosis",
+          "min_lv": 23,
+          "max_lv": 26
+        },
+        {
+          "slot": 3,
+          "species": 893,
+          "name": "Cyclizar",
+          "min_lv": 23,
+          "max_lv": 26
+        },
+        {
+          "slot": 4,
+          "species": 597,
+          "name": "Ferroseed",
+          "min_lv": 23,
+          "max_lv": 26
+        },
+        {
+          "slot": 5,
+          "species": 441,
+          "name": "Chatot",
+          "min_lv": 23,
+          "max_lv": 26
+        },
+        {
+          "slot": 6,
+          "species": 769,
+          "name": "Bunnelby",
+          "min_lv": 23,
+          "max_lv": 26
+        },
+        {
+          "slot": 7,
+          "species": 1,
+          "name": "Bulbasaur",
+          "min_lv": 23,
+          "max_lv": 26
+        },
+        {
+          "slot": 8,
+          "species": 769,
+          "name": "Bunnelby",
+          "min_lv": 23,
+          "max_lv": 26
+        },
+        {
+          "slot": 9,
+          "species": 1,
+          "name": "Bulbasaur",
+          "min_lv": 23,
+          "max_lv": 26
+        },
+        {
+          "slot": 10,
+          "species": 597,
+          "name": "Ferroseed",
+          "min_lv": 23,
+          "max_lv": 26
+        },
+        {
+          "slot": 11,
+          "species": 441,
+          "name": "Chatot",
+          "min_lv": 23,
+          "max_lv": 26
+        }
+      ]
+    },
+    {
+      "bw2_encounter_id": 125,
+      "bw1_encounter_id": 107,
+      "split": 3,
+      "name": "Route 16 (BW2 \u2014 2 Years Later)",
+      "succession_note": "Emolga & Electrike persist from BW1 while Capsakid, Ponyta, Mienfoo, and Tadbulb settle Nimbasa's eastern avenue.",
+      "grass_slots": [
+        {
+          "slot": 0,
+          "species": 920,
+          "name": "Capsakid",
+          "min_lv": 22,
+          "max_lv": 25
+        },
+        {
+          "slot": 1,
+          "species": 77,
+          "name": "Ponyta",
+          "min_lv": 22,
+          "max_lv": 25
+        },
+        {
+          "slot": 2,
+          "species": 587,
+          "name": "Emolga",
+          "min_lv": 22,
+          "max_lv": 25
+        },
+        {
+          "slot": 3,
+          "species": 309,
+          "name": "Electrike",
+          "min_lv": 22,
+          "max_lv": 25
+        },
+        {
+          "slot": 4,
+          "species": 619,
+          "name": "Mienfoo",
+          "min_lv": 22,
+          "max_lv": 25
+        },
+        {
+          "slot": 5,
+          "species": 546,
+          "name": "Cottonee",
+          "min_lv": 22,
+          "max_lv": 25
+        },
+        {
+          "slot": 6,
+          "species": 548,
+          "name": "Petilil",
+          "min_lv": 22,
+          "max_lv": 25
+        },
+        {
+          "slot": 7,
+          "species": 747,
+          "name": "Tadbulb",
+          "min_lv": 23,
+          "max_lv": 25
+        },
+        {
+          "slot": 8,
+          "species": 543,
+          "name": "Venipede",
+          "min_lv": 23,
+          "max_lv": 25
+        },
+        {
+          "slot": 9,
+          "species": 543,
+          "name": "Venipede",
+          "min_lv": 23,
+          "max_lv": 25
+        },
+        {
+          "slot": 10,
+          "species": 548,
+          "name": "Petilil",
+          "min_lv": 22,
+          "max_lv": 25
+        },
+        {
+          "slot": 11,
+          "species": 747,
+          "name": "Tadbulb",
+          "min_lv": 23,
+          "max_lv": 25
+        }
+      ]
+    },
+    {
+      "bw2_encounter_id": 126,
+      "bw1_encounter_id": 108,
+      "split": 3,
+      "name": "Lostlorn Forest (BW2 \u2014 2 Years Later)",
+      "succession_note": "Roselia, Karrablast & Shelmet remain deep in the grove while Combee, Impidimp, Foongus, and Venonat expand after Zoroark's departure.",
+      "grass_slots": [
+        {
+          "slot": 0,
+          "species": 415,
+          "name": "Combee",
+          "min_lv": 20,
+          "max_lv": 24
+        },
+        {
+          "slot": 1,
+          "species": 315,
+          "name": "Roselia",
+          "min_lv": 21,
+          "max_lv": 25
+        },
+        {
+          "slot": 2,
+          "species": 588,
+          "name": "Karrablast",
+          "min_lv": 21,
+          "max_lv": 25
+        },
+        {
+          "slot": 3,
+          "species": 616,
+          "name": "Shelmet",
+          "min_lv": 21,
+          "max_lv": 25
+        },
+        {
+          "slot": 4,
+          "species": 854,
+          "name": "Impidimp",
+          "min_lv": 21,
+          "max_lv": 25
+        },
+        {
+          "slot": 5,
+          "species": 590,
+          "name": "Foongus",
+          "min_lv": 21,
+          "max_lv": 25
+        },
+        {
+          "slot": 6,
+          "species": 48,
+          "name": "Venonat",
+          "min_lv": 22,
+          "max_lv": 25
+        },
+        {
+          "slot": 7,
+          "species": 10,
+          "name": "Caterpie",
+          "min_lv": 20,
+          "max_lv": 24
+        },
+        {
+          "slot": 8,
+          "species": 13,
+          "name": "Weedle",
+          "min_lv": 20,
+          "max_lv": 24
+        },
+        {
+          "slot": 9,
+          "species": 13,
+          "name": "Weedle",
+          "min_lv": 20,
+          "max_lv": 24
+        },
+        {
+          "slot": 10,
+          "species": 48,
+          "name": "Venonat",
+          "min_lv": 22,
+          "max_lv": 25
+        },
+        {
+          "slot": 11,
+          "species": 10,
+          "name": "Caterpie",
+          "min_lv": 20,
+          "max_lv": 24
+        }
+      ]
+    },
+    {
+      "bw2_encounter_id": 107,
+      "bw1_encounter_id": 84,
+      "split": 5,
+      "name": "Route 6 (BW2 \u2014 2 Years Later: Research Valley)",
+      "succession_note": "Yanma & Deerling endure by the Weather Institute while Toedscool, Steenee, Shellos, and Kangaskhan flourish along the creek.",
+      "grass_slots": [
+        {
+          "slot": 0,
+          "species": 858,
+          "name": "Toedscool",
+          "min_lv": 26,
+          "max_lv": 31
+        },
+        {
+          "slot": 1,
+          "species": 899,
+          "name": "Steenee",
+          "min_lv": 26,
+          "max_lv": 31
+        },
+        {
+          "slot": 2,
+          "species": 193,
+          "name": "Yanma",
+          "min_lv": 27,
+          "max_lv": 32
+        },
+        {
+          "slot": 3,
+          "species": 585,
+          "name": "Deerling",
+          "min_lv": 27,
+          "max_lv": 31
+        },
+        {
+          "slot": 4,
+          "species": 422,
+          "name": "Shellos",
+          "min_lv": 27,
+          "max_lv": 32
+        },
+        {
+          "slot": 5,
+          "species": 69,
+          "name": "Bellsprout",
+          "min_lv": 27,
+          "max_lv": 31
+        },
+        {
+          "slot": 6,
+          "species": 115,
+          "name": "Kangaskhan",
+          "min_lv": 28,
+          "max_lv": 32
+        },
+        {
+          "slot": 7,
+          "species": 838,
+          "name": "Fomantis",
+          "min_lv": 27,
+          "max_lv": 31
+        },
+        {
+          "slot": 8,
+          "species": 158,
+          "name": "Totodile",
+          "min_lv": 27,
+          "max_lv": 31
+        },
+        {
+          "slot": 9,
+          "species": 158,
+          "name": "Totodile",
+          "min_lv": 27,
+          "max_lv": 31
+        },
+        {
+          "slot": 10,
+          "species": 115,
+          "name": "Kangaskhan",
+          "min_lv": 28,
+          "max_lv": 32
+        },
+        {
+          "slot": 11,
+          "species": 838,
+          "name": "Fomantis",
+          "min_lv": 27,
+          "max_lv": 31
+        }
+      ]
+    },
+    {
+      "bw2_encounter_id": 20,
+      "bw1_encounter_id": 41,
+      "split": 5,
+      "name": "Chargestone Cave 1F (BW2 \u2014 2 Years Later: Colress Flux)",
+      "succession_note": "Klang & Tinkatink surge from 2 years of magnetic flux; Togedemaru, Graveler & Rotom arrive while BW1 Boldore retreats.",
+      "grass_slots": [
+        {
+          "slot": 0,
+          "species": 600,
+          "name": "Klang",
+          "min_lv": 28,
+          "max_lv": 31
+        },
+        {
+          "slot": 1,
+          "species": 834,
+          "name": "Tinkatink",
+          "min_lv": 28,
+          "max_lv": 31
+        },
+        {
+          "slot": 2,
+          "species": 848,
+          "name": "Togedemaru",
+          "min_lv": 28,
+          "max_lv": 31
+        },
+        {
+          "slot": 3,
+          "species": 602,
+          "name": "Tynamo",
+          "min_lv": 28,
+          "max_lv": 31
+        },
+        {
+          "slot": 4,
+          "species": 75,
+          "name": "Graveler",
+          "min_lv": 28,
+          "max_lv": 31
+        },
+        {
+          "slot": 5,
+          "species": 610,
+          "name": "Axew",
+          "min_lv": 29,
+          "max_lv": 31
+        },
+        {
+          "slot": 6,
+          "species": 303,
+          "name": "Mawile",
+          "min_lv": 29,
+          "max_lv": 31
+        },
+        {
+          "slot": 7,
+          "species": 299,
+          "name": "Nosepass",
+          "min_lv": 29,
+          "max_lv": 31
+        },
+        {
+          "slot": 8,
+          "species": 479,
+          "name": "Rotom",
+          "min_lv": 29,
+          "max_lv": 31
+        },
+        {
+          "slot": 9,
+          "species": 479,
+          "name": "Rotom",
+          "min_lv": 29,
+          "max_lv": 31
+        },
+        {
+          "slot": 10,
+          "species": 303,
+          "name": "Mawile",
+          "min_lv": 29,
+          "max_lv": 31
+        },
+        {
+          "slot": 11,
+          "species": 299,
+          "name": "Nosepass",
+          "min_lv": 29,
+          "max_lv": 31
+        }
+      ]
+    },
+    {
+      "bw2_encounter_id": 21,
+      "bw1_encounter_id": 42,
+      "split": 5,
+      "name": "Chargestone Cave B1F (BW2 \u2014 2 Years Later)",
+      "succession_note": "BW1 pioneer Grubbin & Joltik evolved into Charjabug & Galvantula alongside Tinkatink, Cufant, Sneasel, and Mudkip.",
+      "grass_slots": [
+        {
+          "slot": 0,
+          "species": 792,
+          "name": "Charjabug",
+          "min_lv": 29,
+          "max_lv": 32
+        },
+        {
+          "slot": 1,
+          "species": 596,
+          "name": "Galvantula",
+          "min_lv": 29,
+          "max_lv": 32
+        },
+        {
+          "slot": 2,
+          "species": 600,
+          "name": "Klang",
+          "min_lv": 29,
+          "max_lv": 32
+        },
+        {
+          "slot": 3,
+          "species": 834,
+          "name": "Tinkatink",
+          "min_lv": 29,
+          "max_lv": 32
+        },
+        {
+          "slot": 4,
+          "species": 827,
+          "name": "Cufant",
+          "min_lv": 29,
+          "max_lv": 32
+        },
+        {
+          "slot": 5,
+          "species": 221,
+          "name": "Piloswine",
+          "min_lv": 29,
+          "max_lv": 32
+        },
+        {
+          "slot": 6,
+          "species": 215,
+          "name": "Sneasel",
+          "min_lv": 29,
+          "max_lv": 32
+        },
+        {
+          "slot": 7,
+          "species": 610,
+          "name": "Axew",
+          "min_lv": 30,
+          "max_lv": 32
+        },
+        {
+          "slot": 8,
+          "species": 258,
+          "name": "Mudkip",
+          "min_lv": 30,
+          "max_lv": 32
+        },
+        {
+          "slot": 9,
+          "species": 258,
+          "name": "Mudkip",
+          "min_lv": 30,
+          "max_lv": 32
+        },
+        {
+          "slot": 10,
+          "species": 215,
+          "name": "Sneasel",
+          "min_lv": 29,
+          "max_lv": 32
+        },
+        {
+          "slot": 11,
+          "species": 610,
+          "name": "Axew",
+          "min_lv": 30,
+          "max_lv": 32
+        }
+      ]
+    },
+    {
+      "bw2_encounter_id": 108,
+      "bw1_encounter_id": 85,
+      "split": 5,
+      "name": "Mistralton Cave 1F (BW2 \u2014 2 Years Later)",
+      "succession_note": "Boldore, Aron, Woobat & Noibat anchor Cobalion's former den while Galvantula, Nincada, and Naclstack move in.",
+      "grass_slots": [
+        {
+          "slot": 0,
+          "species": 799,
+          "name": "Naclstack",
+          "min_lv": 31,
+          "max_lv": 35
+        },
+        {
+          "slot": 1,
+          "species": 304,
+          "name": "Aron",
+          "min_lv": 31,
+          "max_lv": 35
+        },
+        {
+          "slot": 2,
+          "species": 525,
+          "name": "Boldore",
+          "min_lv": 31,
+          "max_lv": 35
+        },
+        {
+          "slot": 3,
+          "species": 843,
+          "name": "Noibat",
+          "min_lv": 31,
+          "max_lv": 35
+        },
+        {
+          "slot": 4,
+          "species": 527,
+          "name": "Woobat",
+          "min_lv": 31,
+          "max_lv": 35
+        },
+        {
+          "slot": 5,
+          "species": 596,
+          "name": "Galvantula",
+          "min_lv": 32,
+          "max_lv": 36
+        },
+        {
+          "slot": 6,
+          "species": 290,
+          "name": "Nincada",
+          "min_lv": 32,
+          "max_lv": 35
+        },
+        {
+          "slot": 7,
+          "species": 302,
+          "name": "Sableye",
+          "min_lv": 32,
+          "max_lv": 36
+        },
+        {
+          "slot": 8,
+          "species": 610,
+          "name": "Axew",
+          "min_lv": 32,
+          "max_lv": 36
+        },
+        {
+          "slot": 9,
+          "species": 610,
+          "name": "Axew",
+          "min_lv": 32,
+          "max_lv": 36
+        },
+        {
+          "slot": 10,
+          "species": 290,
+          "name": "Nincada",
+          "min_lv": 32,
+          "max_lv": 35
+        },
+        {
+          "slot": 11,
+          "species": 302,
+          "name": "Sableye",
+          "min_lv": 32,
+          "max_lv": 36
+        }
+      ]
+    },
+    {
+      "bw2_encounter_id": 111,
+      "bw1_encounter_id": 88,
+      "split": 5,
+      "name": "Route 7 (BW2 \u2014 2 Years Later: Elevated Walkways)",
+      "succession_note": "Deerling/Sawsbuck, Foongus & Swablu anchor the misty highlands while Fletchinder, Girafarig, Kirlia, and Corvisquire colonize the boardwalks.",
+      "grass_slots": [
+        {
+          "slot": 0,
+          "species": 714,
+          "name": "Fletchindr",
+          "min_lv": 32,
+          "max_lv": 36
+        },
+        {
+          "slot": 1,
+          "species": 586,
+          "name": "Sawsbuck",
+          "min_lv": 32,
+          "max_lv": 36
+        },
+        {
+          "slot": 2,
+          "species": 585,
+          "name": "Deerling",
+          "min_lv": 32,
+          "max_lv": 35
+        },
+        {
+          "slot": 3,
+          "species": 590,
+          "name": "Foongus",
+          "min_lv": 32,
+          "max_lv": 36
+        },
+        {
+          "slot": 4,
+          "species": 333,
+          "name": "Swablu",
+          "min_lv": 32,
+          "max_lv": 36
+        },
+        {
+          "slot": 5,
+          "species": 203,
+          "name": "Girafarig",
+          "min_lv": 33,
+          "max_lv": 36
+        },
+        {
+          "slot": 6,
+          "species": 281,
+          "name": "Kirlia",
+          "min_lv": 33,
+          "max_lv": 36
+        },
+        {
+          "slot": 7,
+          "species": 756,
+          "name": "Corvsquire",
+          "min_lv": 33,
+          "max_lv": 36
+        },
+        {
+          "slot": 8,
+          "species": 288,
+          "name": "Vigoroth",
+          "min_lv": 33,
+          "max_lv": 36
+        },
+        {
+          "slot": 9,
+          "species": 288,
+          "name": "Vigoroth",
+          "min_lv": 33,
+          "max_lv": 36
+        },
+        {
+          "slot": 10,
+          "species": 281,
+          "name": "Kirlia",
+          "min_lv": 33,
+          "max_lv": 36
+        },
+        {
+          "slot": 11,
+          "species": 756,
+          "name": "Corvsquire",
+          "min_lv": 33,
+          "max_lv": 36
+        }
+      ]
+    },
+    {
+      "bw2_encounter_id": 112,
+      "bw1_encounter_id": 89,
+      "split": 5,
+      "name": "Celestial Tower 2F (BW2 \u2014 2 Years Later)",
+      "succession_note": "Litwick, Duskull & Yamask remain the tower's spirits while Sinistea, Gimmighoul & Poltchageist slip inside alongside Abra & Magneton.",
+      "grass_slots": [
+        {
+          "slot": 0,
+          "species": 896,
+          "name": "Sinistea",
+          "min_lv": 31,
+          "max_lv": 35
+        },
+        {
+          "slot": 1,
+          "species": 904,
+          "name": "Gimmighoul",
+          "min_lv": 31,
+          "max_lv": 35
+        },
+        {
+          "slot": 2,
+          "species": 607,
+          "name": "Litwick",
+          "min_lv": 31,
+          "max_lv": 36
+        },
+        {
+          "slot": 3,
+          "species": 355,
+          "name": "Duskull",
+          "min_lv": 31,
+          "max_lv": 36
+        },
+        {
+          "slot": 4,
+          "species": 562,
+          "name": "Yamask",
+          "min_lv": 31,
+          "max_lv": 36
+        },
+        {
+          "slot": 5,
+          "species": 1050,
+          "name": "Poltchageist",
+          "min_lv": 31,
+          "max_lv": 35
+        },
+        {
+          "slot": 6,
+          "species": 63,
+          "name": "Abra",
+          "min_lv": 32,
+          "max_lv": 36
+        },
+        {
+          "slot": 7,
+          "species": 82,
+          "name": "Magneton",
+          "min_lv": 32,
+          "max_lv": 36
+        },
+        {
+          "slot": 8,
+          "species": 112,
+          "name": "Rhydon",
+          "min_lv": 33,
+          "max_lv": 36
+        },
+        {
+          "slot": 9,
+          "species": 112,
+          "name": "Rhydon",
+          "min_lv": 33,
+          "max_lv": 36
+        },
+        {
+          "slot": 10,
+          "species": 63,
+          "name": "Abra",
+          "min_lv": 32,
+          "max_lv": 36
+        },
+        {
+          "slot": 11,
+          "species": 82,
+          "name": "Magneton",
+          "min_lv": 32,
+          "max_lv": 36
+        }
+      ]
+    },
+    {
+      "bw2_encounter_id": 118,
+      "bw1_encounter_id": 95,
+      "split": 7,
+      "name": "Route 9 (BW2 \u2014 2 Years Later: Shopping Mall Nine)",
+      "succession_note": "BW1's Pawniard packs matured into Bisharp alongside Garbodor & Liepard while Falinks, Morpeko, Meowstic, and Porygon2 patrol the highway.",
+      "grass_slots": [
+        {
+          "slot": 0,
+          "species": 625,
+          "name": "Bisharp",
+          "min_lv": 42,
+          "max_lv": 43
+        },
+        {
+          "slot": 1,
+          "species": 864,
+          "name": "Falinks",
+          "min_lv": 42,
+          "max_lv": 43
+        },
+        {
+          "slot": 2,
+          "species": 569,
+          "name": "Garbodor",
+          "min_lv": 42,
+          "max_lv": 43
+        },
+        {
+          "slot": 3,
+          "species": 510,
+          "name": "Liepard",
+          "min_lv": 42,
+          "max_lv": 43
+        },
+        {
+          "slot": 4,
+          "species": 868,
+          "name": "Meowstic",
+          "min_lv": 42,
+          "max_lv": 43
+        },
+        {
+          "slot": 5,
+          "species": 890,
+          "name": "Morpeko",
+          "min_lv": 42,
+          "max_lv": 43
+        },
+        {
+          "slot": 6,
+          "species": 233,
+          "name": "Porygon2",
+          "min_lv": 42,
+          "max_lv": 43
+        },
+        {
+          "slot": 7,
+          "species": 560,
+          "name": "Scrafty",
+          "min_lv": 42,
+          "max_lv": 43
+        },
+        {
+          "slot": 8,
+          "species": 101,
+          "name": "Electrode",
+          "min_lv": 42,
+          "max_lv": 43
+        },
+        {
+          "slot": 9,
+          "species": 101,
+          "name": "Electrode",
+          "min_lv": 42,
+          "max_lv": 43
+        },
+        {
+          "slot": 10,
+          "species": 233,
+          "name": "Porygon2",
+          "min_lv": 42,
+          "max_lv": 43
+        },
+        {
+          "slot": 11,
+          "species": 560,
+          "name": "Scrafty",
+          "min_lv": 42,
+          "max_lv": 43
+        }
+      ],
+      "dark_grass_slots": [
+        {
+          "slot": 0,
+          "species": 625,
+          "name": "Bisharp",
+          "min_lv": 43,
+          "max_lv": 45
+        },
+        {
+          "slot": 1,
+          "species": 864,
+          "name": "Falinks",
+          "min_lv": 43,
+          "max_lv": 45
+        },
+        {
+          "slot": 2,
+          "species": 930,
+          "name": "Squawkbily",
+          "min_lv": 43,
+          "max_lv": 45
+        },
+        {
+          "slot": 3,
+          "species": 868,
+          "name": "Meowstic",
+          "min_lv": 43,
+          "max_lv": 45
+        },
+        {
+          "slot": 4,
+          "species": 890,
+          "name": "Morpeko",
+          "min_lv": 43,
+          "max_lv": 45
+        },
+        {
+          "slot": 5,
+          "species": 233,
+          "name": "Porygon2",
+          "min_lv": 43,
+          "max_lv": 45
+        },
+        {
+          "slot": 6,
+          "species": 560,
+          "name": "Scrafty",
+          "min_lv": 43,
+          "max_lv": 45
+        },
+        {
+          "slot": 7,
+          "species": 510,
+          "name": "Liepard",
+          "min_lv": 43,
+          "max_lv": 45
+        },
+        {
+          "slot": 8,
+          "species": 560,
+          "name": "Scrafty",
+          "min_lv": 43,
+          "max_lv": 45
+        },
+        {
+          "slot": 9,
+          "species": 510,
+          "name": "Liepard",
+          "min_lv": 43,
+          "max_lv": 45
+        },
+        {
+          "slot": 10,
+          "species": 890,
+          "name": "Morpeko",
+          "min_lv": 43,
+          "max_lv": 45
+        },
+        {
+          "slot": 11,
+          "species": 233,
+          "name": "Porygon2",
+          "min_lv": 43,
+          "max_lv": 45
+        }
+      ]
+    }
+  ]
+}

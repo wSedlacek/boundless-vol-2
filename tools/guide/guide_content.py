@@ -645,7 +645,7 @@ CHAPTER_GIFT_PAGES: dict[str, list[dict]] = {
             'giver': 'Bianca · Aspertia Lookout',
             'when': 'Start of Chapter 1',
             'headline': 'Snivy → Serperior',
-            'summary': 'Serperior gains Dragon as a second type in Vol. II. With Contrary, its two strongest attacks also set up the next hit.',
+            'summary': 'Serperior gains Dragon as a second type. With Contrary, its two strongest attacks also set up the next hit.',
             'nature': 'Timid (+Spe / -Atk) or Modest (+SpA / -Atk)',
             'ability_tip': (
                 'Leaf Storm and Draco Meteor usually lower Special Attack. Contrary raises it by two stages instead. Overgrow '
@@ -664,7 +664,7 @@ CHAPTER_GIFT_PAGES: dict[str, list[dict]] = {
             'giver': 'Bianca · Aspertia Lookout',
             'when': 'Start of Chapter 1',
             'headline': 'Tepig → Emboar',
-            'summary': 'Emboar and Mega Emboar are Fire/Ground in Vol. II. Earthquake and Headlong Rush get the same type bonus as Flare Blitz.',
+            'summary': 'Emboar and Mega Emboar are Fire/Ground. Earthquake and Headlong Rush get the same type bonus as Flare Blitz.',
             'nature': 'Adamant (+Atk / -SpA) or Jolly (+Spe / -SpA)',
             'ability_tip': 'Reckless boosts Flare Blitz, Wild Charge and Head Smash. Keep an eye on your HP if you’re using several recoil moves in a row.',
             'matchups': (
@@ -1321,7 +1321,7 @@ def build_trainers_school_html(cat_logo_fn, item_img_fn, status_icon_fn=None) ->
       A <b>Shiny Pokémon</b> is a rare alternate-colored variant of any species, Regional Form, or Mega Evolution (such as <b>Red Gyarados</b> or black <b>Mega Charizard / Rayquaza</b>).
       When a Shiny Pokémon enters battle, it plays a <b>star animation and chime</b> and shows a <b>red star (★)</b> icon on its Summary screen.
       <b>Shininess is purely visual:</b> Shiny Pokémon have the same Base Stats, Types, Abilities, and movepools as standard Pokémon.
-      <em>(You can compare Normal and ✨ Shiny DS sprites side-by-side in <a href="#vol2-dex" style="color:#b45309;font-weight:800">Volume 2: National Pokédex</a>.)</em>
+      <em>(You can compare Normal and ✨ Shiny DS sprites side-by-side in <a href="/dex" style="color:#b45309;font-weight:800">Volume 2: National Pokédex</a>.)</em>
     </p>
     <div class="ts-2col">
       <div class="ts-subcard" style="background:#fffbeb;border-color:#fcd34d">

@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { setTimeout as delay } from 'node:timers/promises';
-import type { Browser } from 'playwright-core';
+import type { Browser, Page } from 'playwright-core';
+import { actOneTrainerDestinations } from '../src/lib/vol3-timeline';
 import {
   auditColoredHeader,
   auditFastScroll,
@@ -9,7 +10,6 @@ import {
   auditPageSwitch,
   auditTrackLanding,
   auditWorldMapEntrance,
-  checkSearchPress,
   labelOffset,
   mapConnectorError,
   nimbasaPoint,
@@ -42,7 +42,7 @@ async function runAudit(browser: Browser, baseURL: string): Promise<void> {
     await delay(180);
     await route.continue();
   });
-  await journey.goto('/#ch-7');
+  await journey.goto('/guide/vol2/ch-7');
   await journey.waitForFunction(sectionInView, 'ch-7');
   // Keep a destination pack in flight across the idle eviction timer.
   await journey.route('**/chunks/ch-9.p2.*', async (route) => {
@@ -64,7 +64,8 @@ async function runAudit(browser: Browser, baseURL: string): Promise<void> {
   assert.ok(delayedChunk, 'Expected a cold chapter request');
   for (const mode of ['no-preference', 'reduce'] as const) {
     await journey.emulateMedia({ reducedMotion: mode });
-    await journey.locator('#tb-patch-btn').hover();
+    await journey.locator('#tb-tools-btn').click();
+    await journey.locator('#tb-tools-pop [data-tool=patcher]').hover();
     await journey.evaluate(auditPageSwitch, 'patcher');
     await journey.evaluate(auditPageSwitch, 'guide');
   }
@@ -134,9 +135,13 @@ async function runAudit(browser: Browser, baseURL: string): Promise<void> {
         }, view);
       }
       await page.waitForFunction((next: string) => document.documentElement.dataset['view'] === next, view);
-      for (const selector of ['#tracker-btn', '#journey-dock']) {
-        assert.equal(await page.locator(selector).isVisible(), view === 'guide', `${width}px ${view} ${selector}`);
-      }
+      // Completion is global. The desktop journey rail sits inside a zero-height dock.
+      assert.ok(await page.locator('#tracker-btn').isVisible(), `${width}px ${view} tracker`);
+      assert.equal(
+        await page.locator('#journey-bar .j-step').first().isVisible(),
+        width > 760 && view === 'guide',
+        `${width}px ${view} journey`,
+      );
     }
     await page.locator('#tracker-btn').click();
     await page.locator('.guide-modal.is-open').waitFor();
@@ -152,21 +157,26 @@ async function runAudit(browser: Browser, baseURL: string): Promise<void> {
 
     page.setDefaultTimeout(8000);
     await auditCoverBoot(page);
-    await page.locator('#app .cover a[href="#ch-1"]').waitFor();
-    await page.locator('#tb-search-btn').waitFor();
+    await page.locator('#app .cover a[data-guide-page="ch-1"]').waitFor();
+    const search = page.locator(width <= 760 ? '#mob-bnav-search' : '#tb-search-btn');
+    await search.waitFor();
     if (width === 390 || width === 1280) {
       const orbit = page.locator('#app .cover-compass [data-orbit]');
-      const angle = async () => orbit.evaluate((node) => node.getAttribute('transform'));
+      const angle = async () => orbit.evaluate((node) => getComputedStyle(node).transform);
       const title = page.locator('#app .cover h1');
       await page.evaluate(async () => {
         await document.fonts.ready;
       });
       const before = await title.boundingBox();
       const start = await angle();
-      await page.waitForFunction(
-        (initial) => document.querySelector('#app .cover-compass [data-orbit]')?.getAttribute('transform') !== initial,
-        start,
-      );
+      await page.waitForFunction((initial) => {
+        const ring = document.querySelector('#app .cover-compass [data-orbit]');
+        if (!ring) {
+          return false;
+        }
+        const transform = getComputedStyle(ring).transform;
+        return transform !== 'none' && transform !== initial;
+      }, start);
       assert.deepEqual(await title.boundingBox(), before, 'Compass motion moved the hero title');
       const drift = await orbit.evaluate((node: SVGGraphicsElement) => {
         const dial = node.ownerSVGElement?.getScreenCTM();
@@ -184,7 +194,27 @@ async function runAudit(browser: Browser, baseURL: string): Promise<void> {
       assert.equal(await angle(), paused, 'Compass continued under reduced motion');
       await page.emulateMedia({ reducedMotion: 'no-preference' });
     }
-    await page.evaluate(checkSearchPress);
+    await page.evaluate(async () => {
+      await document.fonts.ready;
+    });
+    await search.hover();
+    const resting = await search.boundingBox();
+    const shadow = await search.evaluate((node) => getComputedStyle(node).boxShadow);
+    await page.mouse.down();
+    try {
+      const pressed = await search.evaluate(async (node) => {
+        await Promise.all(node.getAnimations().map((animation) => animation.finished));
+        const style = getComputedStyle(node);
+        return { shadow: style.boxShadow, opacity: style.opacity };
+      });
+      assert.deepEqual(await search.boundingBox(), resting, 'Search moved on press');
+      assert.notEqual(pressed.shadow, shadow);
+      assert.match(pressed.shadow, /inset/u);
+      assert.equal(pressed.opacity, '1');
+    } finally {
+      await page.mouse.move(0, 0);
+      await page.mouse.up();
+    }
 
     // Verify the compiled style. Duplicate prefixed utilities can strip the
     // standard property during minification even when the source looks right.
@@ -226,37 +256,39 @@ async function runAudit(browser: Browser, baseURL: string): Promise<void> {
       await session.detach();
     }
 
-    const spacing = await page.locator('#journey-dock').evaluate((dock) => {
-      const step = dock.querySelector('.j-step.current');
-      const dotEl = step?.querySelector('.j-dot');
-      const lineEl = dock.querySelector('.journey-track');
-      if (!step || !dotEl || !lineEl) {
-        throw new Error('Missing journey dock elements');
-      }
-      const chip = step.getBoundingClientRect();
-      const dot = dotEl.getBoundingClientRect();
-      const line = lineEl.getBoundingClientRect();
-      return {
-        above: chip.top - dock.getBoundingClientRect().top,
-        below: dock.getBoundingClientRect().bottom - chip.bottom - 1,
-        drift: Math.abs(dot.top + dot.height / 2 - line.top - line.height / 2),
-      };
-    });
-    assert.ok(spacing.above >= 4 && spacing.below >= 3, `${width}px journey chip touches divider`);
-    assert.ok(spacing.drift < 0.5, `${width}px journey rail does not bisect dots`);
-
+    if (width <= 760) {
+      await page.locator('#tb-mob-ch-btn').waitFor();
+    } else {
+      const spacing = await page.locator('#journey-sc').evaluate((dock) => {
+        const step = dock.querySelector('.j-step.current');
+        const dotEl = step?.querySelector('.j-dot');
+        const lineEl = dock.querySelector('.journey-track');
+        if (!step || !dotEl || !lineEl) {
+          throw new Error('Missing journey dock elements');
+        }
+        const chip = step.getBoundingClientRect();
+        const dot = dotEl.getBoundingClientRect();
+        const line = lineEl.getBoundingClientRect();
+        return {
+          above: chip.top - dock.getBoundingClientRect().top,
+          below: dock.getBoundingClientRect().bottom - chip.bottom - 1,
+          drift: Math.abs(dot.top + dot.height / 2 - line.top - line.height / 2),
+        };
+      });
+      assert.ok(spacing.above >= 4 && spacing.below >= 3, `${width}px journey chip touches divider`);
+      assert.ok(spacing.drift < 0.5, `${width}px journey rail does not bisect dots`);
+    }
     const overflow = await page
       .locator('.diff-card, .cover > *, .topbar-left')
       .evaluateAll((nodes) => nodes.flatMap((el) => (el.scrollWidth > el.clientWidth + 1 ? [el.className] : [])));
 
     assert.deepEqual(overflow, [], `${width}px  -  clipped controls`);
 
-    const accent = await page
+    const accents = await page
       .locator('.diff-card.active')
-      .first()
-      .evaluate((el) => getComputedStyle(el).borderTopWidth);
-
-    assert.equal(accent, '4px', `${width}px  -  difficulty accent`);
+      .evaluateAll((cards) => cards.map((el) => getComputedStyle(el).borderTopWidth));
+    const accent = width <= 720 ? '2px' : '3px';
+    assert.deepEqual(accents, [accent, accent], `${width}px edition and difficulty accents`);
 
     if (width <= 720) {
       const label = await page
@@ -271,7 +303,7 @@ async function runAudit(browser: Browser, baseURL: string): Promise<void> {
       assert.deepEqual(label, ['10.5px', '800'], `${width}px  -  bottom navigation typography`);
     }
 
-    await page.locator('.tb-search-btn:visible').first().click();
+    await search.click();
     const close = page.locator('.us-esc-btn');
     await close.waitFor();
 
@@ -301,13 +333,13 @@ async function runAudit(browser: Browser, baseURL: string): Promise<void> {
     // Direct links used to render a fixed sidebar across the left edge of the page.
     for (const id of ['toc', 'ch-1']) {
       await page.goto('about:blank');
-      await page.goto(`/#${id}`);
+      await page.goto(`/guide/vol2/${id}`);
       await page.waitForFunction(sectionInView, id);
     }
 
     // Long route titles must wrap on phones instead of one cramped edge-to-edge line.
     if (width <= 720) {
-      await page.goto('/#zone-44602');
+      await page.goto('/guide/vol2/ch-2#zone-44602');
       await page.locator('#zone-44602 .rs-title').waitFor();
       const title = await page.locator('#zone-44602 .rs-title').evaluate((el) => {
         const box = el.getBoundingClientRect();
@@ -359,7 +391,9 @@ async function runAudit(browser: Browser, baseURL: string): Promise<void> {
         await page.setViewportSize({ width, height: 360 });
       }
 
-      const map = page.locator('.atlas-viewport img[data-map]').first();
+      await page.goto('/guide/vol2/ch-1#zone-427');
+      const map = page.locator('#zone-427 .atlas-viewport img[data-map]').first();
+      await map.waitFor();
       const zone = await map.getAttribute('data-map');
       assert.ok(zone, 'Missing data-map attribute');
       const inlineError = await map.locator('..').evaluate(mapConnectorError);
@@ -396,8 +430,10 @@ async function runAudit(browser: Browser, baseURL: string): Promise<void> {
       }
     }
 
+    await page.goto('/guide/vol2/ch-1#gift-choice-unova-starter');
+    await auditStarter(page, '#gift-choice-unova-starter');
     await page.locator('#ch-1 .atlas-layer-btn').first().evaluate(auditMapHeader);
-    await page.goto('/#zone-437');
+    await page.goto('/guide/vol2/ch-1#zone-437');
     // Route 19 used to absorb a whole gesture for just a few pixels of legend overflow.
     const legend = page.locator('#zone-437 .atlas-key').first();
     await legend.waitFor();
@@ -408,8 +444,8 @@ async function runAudit(browser: Browser, baseURL: string): Promise<void> {
       `${width}px Route 19 legend traps vertical scrolling`,
     );
 
-    await page.goto('/#sd-tr-342');
-    await page.locator('#sd-tr-342 .sd-topbar').evaluate(auditColoredHeader);
+    await page.goto('/guide/vol2/ch-3#sd-tr-342');
+    await page.locator('#sd-tr-342 .card-stk-hdr').evaluate(auditColoredHeader);
     await page.goto('/map');
     const frame = page.locator('.wm-map-frame');
     await frame.waitFor();
@@ -565,6 +601,176 @@ async function runAudit(browser: Browser, baseURL: string): Promise<void> {
   console.log('Trainer Profile overlay passed');
   await profile.close();
   await auditControls(browser, baseURL);
+  await auditActOneTeams(browser, baseURL);
+  await auditTrainerCalculator(browser, baseURL);
+}
+
+async function auditTrainerCalculator(browser: Browser, baseURL: string) {
+  const page = await newCleanPage(browser, { baseURL, viewport: { width: 320, height: 820 } });
+  await page.addInitScript(() => localStorage.setItem('bb2_guide_edition_v1', 'vol3'));
+  await page.goto('/tools/trainers');
+  await page.locator('.pf-zrec-row[data-trainer-link="1351"]').press('Enter');
+  // Joey's first two slots are both Patrat. Species alone cannot identify the selected slot.
+  await page.locator('#guide-modal[open] .trm-calc-btn').nth(1).click();
+  const active = page.locator('.calc-ai-row.is-active');
+  await active.waitFor();
+  assert.equal(await active.getAttribute('data-slot-index'), '1');
+  const rows = page.locator('.calc-ai-row');
+  assert.equal(await rows.count(), 3);
+  await active.getByRole('button', { name: 'KO', exact: true }).click();
+  await page.locator('#calc-ai-toggle').filter({ hasText: '2/3' }).waitFor();
+  await page.getByRole('button', { name: 'Reset KOs' }).click();
+  await page.locator('#calc-ai-toggle').filter({ hasText: '3/3' }).waitFor();
+  const input = page.locator('#calc-boss-combo-b input');
+  await input.fill('Joyce');
+  const list = page.locator('#calc-boss-combo-b [role=listbox]');
+  const option = list.getByRole('option').filter({ hasText: 'Alomomola' }).filter({ hasText: 'Act I' });
+  await option.waitFor();
+  assert.ok(
+    await list.evaluate((node) => {
+      const rect = node.getBoundingClientRect();
+      return (
+        rect.left >= 0 &&
+        rect.right <= innerWidth &&
+        [...node.querySelectorAll('b,small')].every((label) => label.scrollWidth <= label.clientWidth + 1)
+      );
+    }),
+  );
+  await option.click();
+  await page.locator('#calc-ai-toggle').filter({ hasText: '1/1' }).waitFor();
+  assert.equal(await rows.count(), 1);
+  assert.equal(await page.locator('#calc-side-b .calc-side-spr').getAttribute('alt'), 'Alomomola');
+  assert.equal(await page.locator('#calc-ai-drawer').isHidden(), true);
+  await page.close();
+  console.log('Trainer calculator slots, switch estimates and mobile results passed');
+}
+
+async function auditStarter(page: Page, selector: string) {
+  const card = page.locator(selector);
+  const pane = card.locator('.gp-choice-pane.active');
+  await pane.locator('.gp-hero[data-dex]').waitFor();
+  assert.equal(await card.locator('.gp-tm-block').count(), 0);
+  assert.equal(await card.locator('.gp-choice-opt').count(), 3);
+  assert.equal(await card.locator('.gp-claim-btn').count(), 3);
+  for (const section of ['.gp-ls-wrap', '.gp-tips']) {
+    const visible = await pane
+      .locator(section)
+      .evaluate((node) => node.clientHeight > 0 && node.scrollWidth <= node.clientWidth + 1);
+    assert.ok(visible, selector + ' missing or overflowing ' + section);
+  }
+}
+
+async function auditActOneTeams(browser: Browser, baseURL: string) {
+  const page = await newCleanPage(browser, { baseURL, viewport: { width: 320, height: 820 } });
+  await page.addInitScript(() => localStorage.setItem('bb2_guide_edition_v1', 'vol3'));
+  await page.goto('/');
+  await page.locator('#v3-ch-9').waitFor({ state: 'attached' });
+  await page.goto('/guide/vol3/bw1-1');
+  await auditStarter(page, '#v3-gf-starter');
+  const targets = [...actOneTrainerDestinations()];
+  assert.ok(targets.length >= 361);
+  const misplaced = await page.evaluate(
+    (entries) =>
+      entries.filter(([tid, { anchor, map }]) => {
+        const card = document.getElementById(anchor);
+        if (!card) {
+          return true;
+        }
+        return map
+          ? !document.getElementById(map)?.contains(card) || Number(card.dataset['tid']) !== tid
+          : !card.querySelector('.boss-spread, .sd-card');
+      }),
+    targets,
+  );
+  assert.deepEqual(misplaced, []);
+  const cards = page.locator('.v2-rt-mon-card[data-mon-types]');
+  const counts = await cards.evaluateAll((mons) => {
+    const rows = mons.flatMap((mon) => [...mon.querySelectorAll('.v2-mv')]);
+    const incomplete = mons.filter(
+      (mon) =>
+        !mon.querySelector('.v2-rt-types-slot .t-img') ||
+        !mon.querySelector('.v2-mc-weak') ||
+        !mon.querySelector('.v2-mc-stats') ||
+        mon.scrollWidth > mon.clientWidth + 1,
+    );
+    return {
+      mons: mons.length,
+      incomplete: incomplete.map((mon) => mon.getAttribute('data-trmon')),
+      moves: rows.length,
+      missing: rows.filter(
+        (row) =>
+          !row.matches('button[data-move-link]') || !row.querySelector('.cat-img') || !row.querySelector('.v2-mv-pw'),
+      ).length,
+      priorities: rows.filter((row) => row.querySelector('.v2-mv-nm small')).length,
+    };
+  });
+  assert.ok(counts.mons >= 582 && counts.moves >= 2298, JSON.stringify(counts));
+  assert.deepEqual(counts.incomplete, []);
+  assert.equal(counts.missing, 0);
+  assert.ok(counts.priorities > 0);
+  const first = cards.first();
+  const move = first.locator('button[data-move-link]').first();
+  const name = await move.getAttribute('data-mv-name');
+  assert.ok(name);
+  await move.press('Enter');
+  const modal = page.locator('#guide-modal[open]');
+  await modal.locator('#gm-title').filter({ hasText: name }).waitFor();
+  await page.keyboard.press('Escape');
+  await modal.waitFor({ state: 'hidden' });
+  const coverage = await page.locator('.v3-folio').evaluateAll(async (folios) => {
+    const missing: string[] = [];
+    const teams = new Set<string>();
+    for (const folio of folios) {
+      const cards = folio.querySelectorAll<HTMLInputElement>('.rt-card input[data-trk^="v3tr:"]');
+      const progress = () => folio.querySelector('[data-ed-route-prog]')?.textContent;
+      const initial = progress();
+      const keys = new Set<string>();
+      const floors = [...folio.querySelectorAll<HTMLButtonElement>('.atlas-var-bar button[data-layer]')];
+      const pins = new Set<string>();
+      const rows = new Set<string>();
+      for (const floor of floors.length ? floors : [null]) {
+        if (floor) {
+          floor.click();
+          await new Promise<void>((resolve) => {
+            requestAnimationFrame(() => resolve());
+          });
+        }
+        if (initial !== progress()) {
+          missing.push(folio.id + '/unstable-progress');
+        }
+        for (const cb of folio.querySelectorAll<HTMLInputElement>('input.trk-cb[data-trk]')) {
+          const key = cb.dataset['trk'];
+          if (key) {
+            keys.add(key);
+          }
+        }
+        for (const pin of folio.querySelectorAll<HTMLElement>('.atlas-pin[data-pin-track]')) {
+          pins.add(pin.dataset['pinTrack'] ?? '');
+        }
+        for (const row of folio.querySelectorAll<HTMLElement>('.ak-row:has(input[data-trk^="v3tr:"])')) {
+          const track = row.querySelector<HTMLInputElement>('input')?.dataset['trk'];
+          if (track && row.querySelector('button[aria-haspopup="dialog"]') && row.scrollWidth <= row.clientWidth + 1) {
+            rows.add(track);
+          }
+        }
+      }
+      if (keys.size !== Number(initial?.match(/\/\s*(\d+)/u)?.[1] ?? 0)) {
+        missing.push(folio.id + '/progress-total');
+      }
+      for (const card of cards) {
+        const key = card.dataset['trk'] ?? '';
+        teams.add(key);
+        if (!pins.has(key) || !rows.has(key)) {
+          missing.push(folio.id + '/' + key);
+        }
+      }
+    }
+    return { total: teams.size, missing };
+  });
+  assert.ok(coverage.total >= 290);
+  assert.deepEqual(coverage.missing, []);
+  await page.close();
+  console.log('Vol. III route teams passed');
 }
 
 const explicitUrl = process.argv[2];
@@ -591,6 +797,8 @@ async function auditControls(browser: Browser, baseURL: string): Promise<void> {
   await page.locator('#tb-search-btn:focus').waitFor();
   assert.equal(await page.locator('.j-step[tabindex="0"]').count(), 1);
   await page.locator('.j-step').first().press('ArrowRight');
+  await page.locator('.j-step[data-sec="toc"]:focus').waitFor();
+  await page.keyboard.press('ArrowRight');
   await page.keyboard.press('Enter');
   await page.locator('#ch-1:focus').waitFor();
   await page.locator('.j-step.current[data-sec="ch-1"][aria-current=step]').waitFor();
@@ -615,13 +823,14 @@ async function auditControls(browser: Browser, baseURL: string): Promise<void> {
   await page.locator('#tb-dex-link').click();
   const details = page.locator('.dex-card [aria-haspopup=dialog]').first();
   await details.press('Enter');
-  await page.locator('#guide-modal:modal').waitFor();
+  await page.locator('#guide-modal[open][aria-modal="true"]').waitFor();
   await page.keyboard.press('Tab');
   assert.equal(await page.locator('#guide-modal :focus').count(), 1);
   await page.keyboard.press('Escape');
   await page.locator('.dex-card [aria-haspopup=dialog]:focus').waitFor();
   await page.locator('#tb-guide-tab').click();
-  await page.locator('.cover a[href="#ch-1"]').click();
+  await page.locator('.j-step').first().click();
+  await page.locator('.cover a[data-guide-page="ch-1"]').click();
   await page.waitForFunction(() => (document.querySelector('#ch-1')?.textContent?.length ?? 0) > 1000);
   await page.waitForFunction(auditFastScroll, 170, { timeout: 20_000 });
   await auditTutorDirectory(page);
@@ -644,21 +853,26 @@ async function auditControls(browser: Browser, baseURL: string): Promise<void> {
   controls.on('pageerror', (error) => errors.push(error.message));
   await controls.goto('/');
 
-  const mobileMenus: ReadonlyArray<readonly [string, string]> = [
-    ['#tb-menu-btn', '.qx-mob-pop'],
-    ['#tb-team-btn', '.qx-mob-team-pop'],
+  const touchMenus: ReadonlyArray<readonly [number, string, string]> = [
+    [869, '#tb-team-btn', '.qx-mob-team-pop'],
+    [320, '#tb-menu-btn', '.qx-mob-fullscreen'],
   ];
-  for (const [trigger, panel] of mobileMenus) {
+  for (const [width, trigger, panel] of touchMenus) {
+    await controls.setViewportSize({ width, height: 740 });
     await controls.locator(trigger).click();
     const popup = controls.locator(panel);
     await popup.waitFor();
     await controls.waitForFunction((selector: string) => {
       const bounds = document.querySelector(selector)?.getBoundingClientRect();
+      if (selector === '.qx-mob-fullscreen' && bounds) {
+        return bounds.left === 0 && bounds.top === 0 && bounds.right === innerWidth && bounds.bottom === innerHeight;
+      }
 
       return Boolean(bounds && bounds.left >= 7 && bounds.right <= innerWidth - 7 && bounds.bottom <= innerHeight);
     }, panel);
 
     if (trigger === '#tb-menu-btn') {
+      await popup.getByRole('button', { name: 'Team', exact: true }).waitFor();
       await controls.getByRole('radio', { name: 'Dark', exact: true }).click();
       assert.equal(await controls.locator('html').getAttribute('data-theme'), 'dark');
     }

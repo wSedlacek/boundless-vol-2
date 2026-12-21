@@ -149,4 +149,4 @@ PYTHONPATH=. .venv/bin/python3 tools/vol2/generate_vol2_docs.py
 - **CharizardMT** — *Boundless Black 2 Deluxe Edition* patch. We adapted his [242-track jukebox catalog](shared/jukebox_catalog.h) and its 11 categories for DS and New 3DS. His patch also supplied [130 dialogue and tournament text edits](data/nds/deluxe_dialogue_polish.json) and fixes for truncated Pokédex entries.
 - **Overworld Encounters** ([shared by Background_Border_33](https://www.reddit.com/r/PkmnBoundlessBlack2/comments/1y8s7gt/romhack_author_gave_me_the_ok_to_share_the/)) — *Boundless Black 2 Overworld Encounters*
 
-See the full recursive attribution list (base-hack artists, native 3DS engine upstreams, research sources, tooling, and AI disclosures) on the [Strategy Guide Credits page](https://boundless.pokebw.dev/#vol-credits).
+See the full recursive attribution list (base-hack artists, native 3DS engine upstreams, research sources, tooling, and AI disclosures) on the [Strategy Guide Credits page](https://boundless.pokebw.dev/credits).

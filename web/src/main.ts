@@ -1,3 +1,4 @@
+import { setGuideEdition } from './lib/state.svelte';
 import { t } from './lib/i18n';
 import { prefetch } from './lib/tasks';
 import { mount } from 'svelte';
@@ -12,11 +13,13 @@ import {
 } from './lib/data';
 import { previewChapterCards } from './lib/boot-sync';
 import { META, ensureSpritePackLoaded, ensureMapLqipLoaded } from './lib/assets';
-import { registerNavigator, isGuideScrollAnchor, isNonGuidePath, migrateLegacyHashIfNeeded } from './lib/router';
+import { registerNavigator, currentRoute } from './lib/router';
 
-// Rewrite legacy page-hub hashes (#tool-calc, #vol-profile, …) to pathname routes before mount.
 registerNavigator(navigate);
-const bootRoute = migrateLegacyHashIfNeeded();
+const bootRoute = currentRoute();
+if (bootRoute.view === 'guide' && bootRoute.edition) {
+  setGuideEdition(bootRoute.edition);
+}
 
 // Fetch only the visible route’s data during mount.
 if (bootRoute.view === 'guide') {
@@ -27,42 +30,9 @@ if (bootRoute.view === 'guide') {
   prefetch(ensureDexIndexLoaded, ensureSpritePackLoaded);
 }
 
-const bootAnchor = bootRoute.view === 'guide' || bootRoute.view === 'ref' ? bootRoute.anchor || '' : '';
-
-const NON_DEEP_HASHES = new Set([
-  '',
-  'top',
-  'view-guide',
-  'vol2-dex',
-  'view-dex',
-  'vol-profile',
-  'view-profile',
-  'vol-sync',
-  'vol-tools',
-  'vol-patcher',
-  'view-patcher',
-  'vol-methodology',
-  'vol-credits',
-  'view-methodology',
-  'view-credits',
-  'vol-features',
-  'view-features',
-  'vol-ref',
-  'view-ref',
-]);
-
-const isDeepGuideBoot =
-  bootRoute.view === 'guide' &&
-  Boolean(bootAnchor) &&
-  !NON_DEEP_HASHES.has(bootAnchor) &&
-  !bootAnchor.startsWith('pf-') &&
-  !bootAnchor.startsWith('tool-') &&
-  !bootAnchor.startsWith('methodology-') &&
-  !bootAnchor.startsWith('credits-') &&
-  !bootAnchor.startsWith('features-') &&
-  (isGuideScrollAnchor(bootAnchor) || !isNonGuidePath(location.pathname));
-
-if (isDeepGuideBoot && bootAnchor) {
+const bootAnchor = bootRoute.view === 'guide' ? bootRoute.anchor : undefined;
+const isDeepGuideBoot = bootAnchor && bootAnchor !== 'top' && bootAnchor !== 'view-guide';
+if (isDeepGuideBoot) {
   document.documentElement.dataset['bootHash'] = '1';
   document.documentElement.classList.add('no-trans');
   const allSections = [...(META.guideSections || []), ...(META.refSections || [])];

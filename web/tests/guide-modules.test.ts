@@ -11,7 +11,6 @@ import {
   GuideTrackerStoreLive,
   TrackerImportError,
   buildBossScoutingInnerHtml,
-  buildDexEditorialArtPanelHtml,
   buildDexEditorialArtToggleHtml,
   computeGroupState,
   computeTrackerStats,
@@ -26,7 +25,7 @@ import {
   resolveDexEditorialArt,
 } from '../src/lib/guide';
 import type { EditorialScoutingContext, TrackerTotals } from '../src/lib/guide';
-import { countTrackerCompletion } from '../src/lib/guide/tracker';
+import { countTrackerCompletion, trackerBackup } from '../src/lib/guide/tracker';
 import type { TrackerCheckboxLike, TrackerCompletionScope } from '../src/lib/guide/tracker';
 import { loadCore, loadDex, loadProfileData } from './fixtures';
 import { planOwnedEntries } from '../src/lib/profile/dex-planner';
@@ -90,6 +89,19 @@ test('isSafeTrackerKey blocks prototype-pollution keys and empty strings', () =>
   expect(isSafeTrackerKey('')).toBe(false);
   expect(isSafeTrackerKey('boss:cheren')).toBe(true);
   expect(isSafeTrackerKey('mon:495')).toBe(true);
+});
+
+test('tracker backups retain the edition and keep the two starter choices independent', () => {
+  for (const edition of ['vol2', 'vol3'] as const) {
+    const items = { 'boss:bw1_gym1_striaton': 1, 'tm:83': 1 } as const;
+    const giftChoices = { 'v3-gf-starter': 'tepig' };
+    const backup = trackerBackup(edition, items, giftChoices, 'snivy');
+    expect(backup.filename).toBe(`bb2-${edition}-guide-progress.json`);
+    expect(parseTrackerImportJson(backup.txt)).toEqual({ edition, items, giftChoices, starter: 'snivy' });
+  }
+  expect(parseTrackerImportJson('{"tm:83":1}').edition).toBeNull();
+  expect(() => parseTrackerImportJson('{"v":2,"items":null}')).toThrow();
+  expect(() => parseTrackerImportJson('{"edition":"unknown","items":{}}')).toThrow();
 });
 
 test('parseTrackerImportJson strips forbidden keys and preserves valid v2 backup fields', () => {
@@ -336,7 +348,7 @@ test('editorial helpers resolve dex art, render scouting bars, and inject traine
 
   const lucario = resolveDexEditorialArt({ d: 448 });
   expect(buildDexEditorialArtToggleHtml(lucario)).toContain('data-ed-art-toggle="1"');
-  expect(buildDexEditorialArtPanelHtml(lucario)).toContain('art/lucario.webp');
+  expect(buildDexEditorialArtToggleHtml(lucario)).toContain('art/lucario.webp');
   expect(buildDexEditorialArtToggleHtml(undefined)).toBe('');
 
   const mons = [

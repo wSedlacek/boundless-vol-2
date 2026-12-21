@@ -130,7 +130,7 @@ export default [
   // Matte Build Pipeline Strip (no green-bordered callout box)
   [
     '.patch-pipeline-note',
-    '[background:color-mix(in_oklch,_var(--surface-elevated)_50%,_var(--card))] px-4 py-3 flex flex-col gap-2',
+    '[background:color-mix(in_oklch,_var(--surface-elevated)_50%,_var(--card))] mt-3 px-4 py-3 flex flex-col gap-2',
   ],
   [
     '.pl2-node',

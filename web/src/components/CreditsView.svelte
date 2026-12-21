@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { viewForGuideLink } from '$lib/router';
   import { REPOSITORY, REPOSITORY_URL } from '$lib/repository';
   import CreditsHeader from './CreditsHeader.svelte';
   import { scrollBehavior } from '$lib/guide-motion';
@@ -70,17 +71,8 @@
 
   function followGuideLink(href: string) {
     const id = href.replace(/^#/, '');
-    if (typeof w().jumpToGuideAnchor === 'function') {
-      w().jumpToGuideAnchor?.(id);
-    } else if (typeof w().setGuideView === 'function') {
-      if (id === 'vol-features' || id.startsWith('features-')) {
-        w().setGuideView?.('features', id.startsWith('features-') ? id : '');
-      } else if (id === 'vol-methodology') {
-        w().setGuideView?.('methodology');
-      } else {
-        w().setGuideView?.('guide', id);
-      }
-    }
+    const view = viewForGuideLink(id);
+    w().setGuideView?.(view, id.startsWith('vol-') ? '' : id);
   }
 
   onMount(() => {

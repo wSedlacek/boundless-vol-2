@@ -1,4 +1,5 @@
 <script lang="ts">
+  import UiIcon from '$lib/components/layout/UiIcon.svelte';
   import type { ToolPageId } from '$lib/page-routes';
   import { Button } from '$lib/components/ui/button';
   import { PROFILE_TABS, TOOL_PAGE_BY_ID, TOOLS_INDEX, isProfileTabPage } from '$lib/page-routes';
@@ -38,7 +39,7 @@
         aria-label="Export Trainer Card PNG"
         title="Export Trainer Card PNG"
       >
-        <span aria-hidden="true" class="ui-ic ui-ic-violet icon-[lucide--camera]"></span>
+        <UiIcon icon="icon-[lucide--camera]" tone="ui-ic-violet" />
         <span class="pf-export-label">Card PNG</span>
       </Button>
     {/if}

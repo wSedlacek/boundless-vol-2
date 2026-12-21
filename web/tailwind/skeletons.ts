@@ -8,7 +8,7 @@ const previewPattern = 'bg-[url(./guide-placeholder.svg)] [background-size:100%_
 export default [
   // Preserve the anchor registry while excluding inactive pages from layout and paint.
   [
-    '#view-guide[data-milestone] > .chapter:not([data-page-active]), #view-guide[data-milestone]:not([data-milestone="view-guide"]) > :is(.cover,.guide-intro), #view-guide[data-milestone]:not([data-page-battles]) > .chapter > [data-page-tail], #view-guide[data-page-battles] > .chapter:not(.lazy-sec) > :not([data-page-tail])',
+    '#view-guide[data-milestone] > .chapter:not([data-page-active]), #view-guide[data-milestone]:not([data-milestone="view-guide"]) > :is(.cover,.guide-intro,.edition-sec), #view-guide > [data-page-owner][hidden], #view-guide[data-milestone]:not([data-page-battles]) > .chapter > [data-page-tail], #view-guide[data-page-battles] > .chapter:not(.lazy-sec) > :not([data-page-tail])',
     'hidden!',
   ],
   // Paginated pages sit flush below the sticky header; align top spacing to STICKY_SCROLL_GAP (12px)
@@ -26,8 +26,6 @@ export default [
   // whole scrolling surface makes Chromium substitute solid tiles on a miss.
   [':where(#view-guide > *)', 'bg-background'],
   ['#view-guide', 'pb-0'],
-  ['#view-guide::after', "content-[''] block shrink-0 h-10 bg-background"],
-  ['@media (max-width: 760px)', [['#view-guide::after', 'hidden']]],
   ['html.is-fast-scrolling #view-guide .vblock[data-vb-skel="1"] > .gs-card', 'invisible'],
   // Keep WebKit's composited surfaces local to the live virtual window.
   // Clip horizontal overflow at the viewport instead of the full-height shell.

@@ -2,6 +2,7 @@ import { render } from 'svelte/server';
 import Footer from '../components/Footer.svelte';
 import PatcherHeader from '../components/PatcherHeader.svelte';
 import Topbar from '../components/Topbar.svelte';
+import WalkthroughEditionSelector from '../components/WalkthroughEditionSelector.svelte';
 import WalkthroughCover from '../components/WalkthroughCover.svelte';
 import { META } from './assets';
 import { prepareBootIntroHtml } from './boot-sync';
@@ -28,7 +29,7 @@ export function renderBootShell(): RenderedBootShell {
 
   return {
     siteHeaderHtml: topbar.body,
-    coverHtml: cover.body,
+    coverHtml: cover.body + render(WalkthroughEditionSelector).body,
     introBody: bootIntroHtml,
     patcherHeaderHtml: patcherHeader.body,
     footerHtml: footer.body,

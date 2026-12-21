@@ -1,11 +1,12 @@
-import { decodeImage } from './image-effects';
+import { CAT_LBL, battleIcon, categoryIconClass, typeIconHtml } from './components/guide/battle-icons';
+export { CAT_LBL, typeIconHtml, esc };
+import { decodeImage, spriteOffset } from './image-effects';
 import { Effect } from 'effect';
 import { t } from './i18n';
 import { originalText } from './i18n-content';
 import { asLoader, guideClient, resource, installDataset, boundedResources } from './guide-query';
-import { GUIDE_TO_REF_SECTION_IDS } from './page-routes';
 import { binary, json } from './requests';
-import { normalizeKey } from './text-utils';
+import { normalizeKey, esc } from './text-utils';
 import { isElement, isTextNode } from './dom-guards';
 import rawMeta from '../generated/meta.json';
 import abilitycapsule from '../assets/items/abilitycapsule.svg';
@@ -75,7 +76,7 @@ export const TCOL: Array<string> = TYPES.map(
 );
 
 export const TYPE_EFF: Array<number>[] = META.typeEff;
-export const CAT_LBL = ['Status', 'Physical', 'Special'] as const;
+
 export const GYM_BADGES = META.gymBadges;
 export const TRK_TOTALS_INIT = META.trkTotalsInit;
 export const TR_TID_TO_KEY = META.trTidToKey;
@@ -83,8 +84,6 @@ export const TR_TID_TO_KEY = META.trTidToKey;
 const MAP_KEY_SET = new Set([...META.mapKeys, '97', '1111']);
 const SHINY_KEY_SET = new Set(META.shinyKeys);
 const ANI_KEY_SET = new Set(META.aniKeys || []);
-
-export const REF_SEC_SET = new Set([...META.refSecIds, ...GUIDE_TO_REF_SECTION_IDS]);
 
 // Single-request binary sprite pack loader (2,039 mon/tr/item WebPs in 1.29 MB -> 0 HTTP requests & 0 pop-in!)
 interface PackGroup {
@@ -328,7 +327,27 @@ const STATIC_ITEM_ICONS: Readonly<Record<string, string>> = {
 };
 
 export const MON_IMG = makeSetProxy(META.monKeys, 'mon/', 'm', _CORE_SPR_VER);
-export const TR_SPR_IMG = makeSetProxy(META.trSprKeys, 'tr/', 't', _CORE_SPR_VER);
+// Reserve a separate namespace so Act I never replaces a sequel trainer in the sprite pack.
+export const BW1_SPRITE_IDS = {
+  elesa: 10_021,
+  cheren: 10_037,
+  bianca: 10_038,
+  plasmagrunt: 10_039,
+  n: 10_040,
+  iris: 10_055,
+  plasmagruntf: 10_077,
+  ghetsis: 10_082,
+};
+const originalSprites: Record<string, string> = Object.fromEntries(
+  Object.entries(BW1_SPRITE_IDS).map(([slug, id]) => [id, BASE + 'art/trainers/bw1/' + slug + '.png']),
+);
+export const TR_SPR_IMG = makeSetProxy(
+  [...META.trSprKeys, ...Object.keys(originalSprites)],
+  'tr/',
+  't',
+  _CORE_SPR_VER,
+  originalSprites,
+);
 export const ITEM_ICONS = makeSetProxy(
   [...META.itemKeys, ...Object.keys(STATIC_ITEM_ICONS)],
   'items/',
@@ -341,6 +360,9 @@ export const ITEM_ICONS = makeSetProxy(
 export function getSpriteNetworkUrl(grp: 'mon' | 'shiny' | 'tr' | 'items', key: string): string {
   const s = String(key || '');
 
+  if (grp === 'tr' && originalSprites[s]) {
+    return originalSprites[s];
+  }
   if (grp === 'items' && s && STATIC_ITEM_ICONS[s]) {
     return STATIC_ITEM_ICONS[s];
   }
@@ -642,7 +664,7 @@ export async function loadRomAnimation(monKey: string): Promise<RomSpriteAnim | 
     .catch(() => null);
 }
 
-export async function resolveAnimatedSpriteUrl(name: string, isShiny: boolean): Promise<string | null> {
+export async function resolveAnimatedSprite(name: string, isShiny: boolean) {
   // Authentic Gen 5 DS pixel-art animations only (NEVER fall back to 3D `ani/` models!)
   const slug = toShowdownSpriteSlug(name);
 
@@ -657,8 +679,8 @@ export async function resolveAnimatedSpriteUrl(name: string, isShiny: boolean): 
     resource(
       'sprite-url',
       gen5Url,
-      decodeImage(gen5Url).pipe(
-        Effect.as(gen5Url),
+      decodeImage(gen5Url, true).pipe(
+        Effect.map((image) => ({ url: gen5Url, offset: spriteOffset(image) })),
         Effect.orElseSucceed(() => null),
       ),
     ),
@@ -671,25 +693,8 @@ export function trkKeyForTid(tid: string | number): string {
   return TR_TID_TO_KEY[s] || `tr:${s}`;
 }
 
-export function esc(s: string | number | boolean | null | undefined): string {
-  const text = String(s ?? '');
-  if (!/[&<>"']/.test(text)) {
-    return text;
-  }
-  return text
-    .replaceAll('&', '&amp;')
-    .replaceAll('<', '&lt;')
-    .replaceAll('>', '&gt;')
-    .replaceAll('"', '&quot;')
-    .replaceAll("'", '&#39;');
-}
-
-function battleIcon(classes: string, label: string): string {
-  return `<i class="${classes}" role="img" aria-label="${esc(label)}" title="${esc(label)}"></i>`;
-}
-
-const typeIcons = TYPES.map((name) => (name ? battleIcon(`t-img t-bg-${name.toLowerCase()}`, name) : ''));
-const categoryIcons = CAT_LBL.map((name, i) => battleIcon(`cat-img cat-bg-${i}`, name));
+const typeIcons = TYPES.map((name) => (name ? typeIconHtml(name) : ''));
+const categoryIcons = CAT_LBL.map((name, i) => battleIcon(categoryIconClass(i), name));
 export function tpill(ti: number): string {
   return typeIcons[ti] ?? '';
 }

@@ -16,7 +16,7 @@
 @source "../lib/guide-skeletons.ts";
 @source "../lib/sync-shell.ts";
 @source "../lib/cover-html.ts";
-@source "../lib/components/ui";
+@source "../lib/components";
 @source "../App.svelte";
 @source "../lib/profile-enhancements.ts";
 @source "../lib/profile-engine.ts";
@@ -386,6 +386,18 @@ html[data-theme='dark'] {
   }
 }
 
+.rs-main-sec > .rs-hdr.v2-rf-hdr {
+  min-height: 45px;
+}
+
+@layer base {
+  @media (max-width: 520px) {
+    .rs-main-sec .v2-rf-id > .v2-rf-title {
+      flex-basis: 100% !important;
+    }
+  }
+}
+
 @supports (container-type: scroll-state) {
   .card-stk-hdr,
   .route-spread > .rs-hdr,
@@ -399,12 +411,6 @@ html[data-theme='dark'] {
     .rs-title,
     .area-title {
       text-shadow: 0 1px 0 color-mix(in srgb, var(--background) 35%, transparent);
-    }
-
-    html[data-theme='dark'] .stk-swap,
-    html[data-theme='dark'] .rs-title,
-    html[data-theme='dark'] .area-title {
-      box-shadow: 0 1px 0 color-mix(in srgb, var(--border) 65%, transparent);
     }
   }
 }
@@ -482,7 +488,7 @@ html[data-diff='challenge'] .route-standard {
   line-height: 1.25;
   font-weight: 800;
 }
-.pf-trdex-row :is(.lesson-badge, .tough-badge) {
+.pf-zrec-row :is(.lesson-badge, .tough-badge) {
   flex-shrink: 0;
   padding: 1px 4px;
   font-size: 10px;
@@ -558,3 +564,4 @@ html[data-diff='challenge'] .route-standard {
 }
 
 @import './editorial-shell.css';
+@import './unova-badges.css';

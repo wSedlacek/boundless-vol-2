@@ -1,8 +1,10 @@
+import { firstJourney } from './legendary-encounters';
 /**
  * Static and legendary encounters per World Map node, resolved from Pokédex `lc` entries
  * (excluding off-map areas like Distortion World and Ultra Space).
  */
 import { DEX } from './data';
+import type { Vol3StaticItem } from './vol3-walkthrough';
 import type { WorldMapNode } from './extras-data';
 
 export interface MapStatic {
@@ -16,6 +18,8 @@ export interface MapStatic {
   /** The specific place within the node (e.g. "Nature Preserve" near Mistralton) */
   place: string;
   legendary: boolean;
+  source?: Vol3StaticItem;
+  anchor?: string;
 }
 
 /** Legendary, mythical and Ultra Beast species (national dex numbers) */
@@ -79,13 +83,17 @@ function nameParts(name: string): Array<string> {
     .filter(Boolean);
 }
 
-const cache = new WeakMap<Array<WorldMapNode>, { dexLen: number; byNode: Map<string, Array<MapStatic>> }>();
+const cache = new WeakMap<
+  Array<WorldMapNode>,
+  { trilogy: boolean; dexLen: number; byNode: Map<string, Array<MapStatic>> }
+>();
 
 /** Node id → static encounters there (legendaries first). Empty until the full dex is loaded. */
 export function staticsByNode(nodes: Array<WorldMapNode>): Map<string, Array<MapStatic>> {
   const cached = cache.get(nodes);
 
-  if (cached?.dexLen === DEX.length) {
+  const trilogy = typeof document !== 'undefined' && document.documentElement.dataset['edition'] === 'vol3';
+  if (cached?.dexLen === DEX.length && cached.trilogy === trilogy) {
     return cached.byNode;
   }
 
@@ -108,6 +116,9 @@ export function staticsByNode(nodes: Array<WorldMapNode>): Map<string, Array<Map
   const byNode = new Map<string, Array<MapStatic>>();
 
   for (const p of DEX as Array<any>) {
+    if (trilogy && firstJourney.has(p.i)) {
+      continue;
+    }
     for (const raw of (p.lc as Array<string> | undefined) || []) {
       const head = (String(raw).split('||')[0] ?? '').trim();
       const m = STATIC_RE.exec(head);
@@ -146,7 +157,7 @@ export function staticsByNode(nodes: Array<WorldMapNode>): Map<string, Array<Map
     list.sort((a, b) => Number(b.legendary) - Number(a.legendary) || a.d - b.d);
   }
 
-  cache.set(nodes, { dexLen: DEX.length, byNode });
+  cache.set(nodes, { trilogy, dexLen: DEX.length, byNode });
 
   return byNode;
 }

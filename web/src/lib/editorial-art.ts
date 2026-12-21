@@ -929,6 +929,12 @@ export const DEX_EDITORIAL_ART: Readonly<Record<number, EditorialArtEntry>> = {
 };
 
 export type TrainerArtSlug =
+  | 'iris-bw1'
+  | 'n-bw1'
+  | 'ghetsis-bw1'
+  | 'cheren-bw1'
+  | 'bianca-bw1'
+  | 'elesa-bw1'
   | 'cheren'
   | 'roxie'
   | 'burgh'
@@ -1067,6 +1073,11 @@ export interface TrainerArtEntry {
   readonly height: number;
 }
 
+export function actOnePortrait(slug: string): string {
+  const original = slug + '-bw1';
+  return hasTrainerPortrait(original) ? original : slug;
+}
+
 export function getTrainerArtUrl(slug: string): string {
   return `${getAssetBaseUrl()}art/trainers/${slug}.webp`;
 }
@@ -1084,6 +1095,12 @@ function trainerEntry(
 }
 
 export const TRAINER_PORTRAIT_ART: Readonly<Record<string, TrainerArtEntry>> = {
+  'elesa-bw1': trainerEntry('elesa-bw1', 'Elesa', 'Nimbasa City Gym Leader', 'Unova', '#eab308', 208, 360),
+  'bianca-bw1': trainerEntry('bianca-bw1', 'Bianca', 'Unova Rival', 'Unova', '#f59e0b', 116, 360),
+  'cheren-bw1': trainerEntry('cheren-bw1', 'Cheren', 'Unova Rival', 'Unova', '#64748b', 120, 360),
+  'ghetsis-bw1': trainerEntry('ghetsis-bw1', 'Ghetsis', 'Team Plasma Leader', 'Unova', '#15803d', 194, 360),
+  'n-bw1': trainerEntry('n-bw1', 'N', 'Team Plasma King', 'Unova', '#10b981', 234, 360),
+  'iris-bw1': trainerEntry('iris-bw1', 'Iris', 'Opelucid City Gym Leader', 'Unova', '#d946ef', 360, 331),
   cheren: trainerEntry('cheren', 'Cheren', 'Aspertia City Gym Leader', 'Unova', '#64748b', 141, 360),
   roxie: trainerEntry('roxie', 'Roxie', 'Virbank City Gym Leader', 'Unova', '#9333ea', 318, 360),
   burgh: trainerEntry('burgh', 'Burgh', 'Castelia City Gym Leader', 'Unova', '#65a30d', 227, 360),

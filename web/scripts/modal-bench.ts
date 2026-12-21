@@ -91,7 +91,7 @@ async function encounters(browser: Browser, baseURL: string): Promise<EncounterS
     serviceWorkers: 'block',
   });
   try {
-    await page.goto('/#ch-13');
+    await page.goto('/guide/vol2/ch-13');
     await page.waitForFunction(
       () =>
         !document.documentElement.dataset['bootHash'] &&

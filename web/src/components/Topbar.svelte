@@ -1,4 +1,9 @@
 <script lang="ts">
+  import { chapterPath } from '$lib/chapter-path';
+  import TopbarShortcut from '$lib/components/layout/TopbarShortcut.svelte';
+  import CloseButton from '$lib/components/ui/button/close-button.svelte';
+  import EditionSwitch from '$lib/components/layout/EditionSwitch.svelte';
+  import UiIcon from '$lib/components/layout/UiIcon.svelte';
   import { MediaQuery } from 'svelte/reactivity';
   import { Toolbar } from 'bits-ui';
   import { Button } from '$lib/components/ui/button';
@@ -6,119 +11,58 @@
   import * as Popover from '$lib/components/ui/popover';
   import { onMount } from 'svelte';
   import TopbarExtras from './TopbarExtras.svelte';
-  import { META } from '../lib/assets';
-  import { extractBootTopbarParts } from '../lib/boot-sync';
   import { MAPS_META, ensureCoreLoaded, ensureIdMapLoaded } from '../lib/data';
   import { preloadLangPacks, t } from '../lib/i18n';
-  import { appState } from '../lib/state.svelte';
+  import { appState, setGuideEdition, TRK } from '../lib/state.svelte';
+  import type { GuideEdition } from '../lib/state.svelte';
   import { applyPwaUpdate, promptPwaInstall } from '../lib/pwa';
+  import { VOL3_ACT1_CHAPTERS } from '../lib/vol3-walkthrough';
 
-  interface ParsedMilestone {
-    hash: string;
-    className: string;
-    sec: string | undefined;
-    fallbackSec: string | undefined;
-    boss: string | undefined;
-    color: string | undefined;
-    title: string | undefined;
-    label: string;
-    tip: string;
-  }
+  import { buildChapterTimeline, chapterStops } from '../lib/vol3-timeline';
+  import { staticAnchorId } from '../lib/vol3-lookup';
 
-  function decodeHtmlAttr(raw: string): string {
-    return raw
-      .replaceAll('&amp;', '&')
-      .replaceAll('&quot;', '"')
-      .replaceAll('&#39;', "'")
-      .replaceAll('&lt;', '<')
-      .replaceAll('&gt;', '>')
-      .replaceAll('&nbsp;', '\u00a0');
-  }
+  import { journeySteps } from '../lib/guide/journey-steps';
+  const activeMilestones = $derived(journeySteps(appState.edition));
 
-  function parseJourneyBar(html: string): { fillTransform: string; steps: ParsedMilestone[] } {
-    const fillMatch = /id="journey-fill"[^>]*style="[^"]*transform:\s*([^;"]+)/iu.exec(html);
-    const steps: ParsedMilestone[] = [];
-    const stepRe = /<a\b([^>]*\bclass="[^"]*\bj-step\b[^"]*"[^>]*)>([\s\S]*?)<\/a>/giu;
-    let m: RegExpExecArray | null;
-    while ((m = stepRe.exec(html)) !== null) {
-      const attrs = m[1] || '';
-      const inner = m[2] || '';
-      const attr = (name: string): string | undefined => {
-        const am = new RegExp(`\\b${name}="([^"]*)"`, 'iu').exec(attrs);
-        return am?.[1] !== undefined ? decodeHtmlAttr(am[1]) : undefined;
-      };
-      const stripTags = (s: string): string => decodeHtmlAttr(s.replaceAll(/<[^>]*>/gu, '')).trim();
-      const lblMatch = /<span\b[^>]*class="[^"]*\bj-lbl\b[^"]*"[^>]*>([\s\S]*?)<\/span>/iu.exec(inner);
-      const tipMatch = /<span\b[^>]*class="[^"]*\bj-tip\b[^"]*"[^>]*>([\s\S]*?)<\/span>/iu.exec(inner);
-      const href = attr('href') || '';
-      const hash = href.startsWith('#') ? href : href ? `#${href.replace(/^.*#/, '')}` : '';
-      steps.push({
-        hash,
-        className: attr('class') || 'j-step',
-        sec: attr('data-sec'),
-        fallbackSec: attr('data-fallback-sec'),
-        boss: attr('data-boss'),
-        color: attr('data-color'),
-        title: attr('data-title'),
-        label: lblMatch?.[1] ? stripTags(lblMatch[1]) : '',
-        tip: tipMatch?.[1] ? stripTags(tipMatch[1]) : '',
-      });
-    }
-    return { fillTransform: fillMatch?.[1]?.trim() || '', steps };
-  }
-
-  const parts = extractBootTopbarParts(META.topbarHtml);
-  const topbarReady = Boolean(parts.ready || (parts.leftHtml && parts.refHtml && parts.dexHtml && parts.diffHtml));
-  const parsedJourney = parseJourneyBar(parts.journeyHtml);
-  const milestones = parsedJourney.steps;
+  const bootSection = typeof document === 'undefined' ? undefined : document.documentElement.dataset['bootSection'];
+  const bootIndex = $derived(
+    Math.max(
+      0,
+      activeMilestones.findIndex((step) => step.sec === bootSection),
+    ),
+  );
+  const bootFill = $derived(bootIndex / Math.max(1, activeMilestones.length - 1));
 
   const isMac =
     typeof navigator !== 'undefined' && /Mac|iPhone|iPad|iPod/i.test(navigator.platform || navigator.userAgent || '');
 
   const w = () => window as any;
 
-  function formatChapterTabLabel(id: string, fallback: string): string {
-    const match = /^ch-(\d+)$/.exec(id);
-    if (match?.[1]) {
-      return `Ch. ${match[1]}`;
-    }
-    return fallback;
-  }
+  import { chapterChip, chapterNumber } from '../lib/guide/chapter-names';
 
-  const CHAPTER_LIST = milestones.flatMap((step) => {
-    const id = (step.sec || step.hash || '').replace(/^#/, '');
-    if (!id.startsWith('ch-')) {
-      return [];
-    }
-    return [
-      {
-        id,
-        label: formatChapterTabLabel(id, step.label),
-        title: step.title || step.tip,
-      },
-    ];
-  });
+  const activeChapterList = $derived(
+    activeMilestones.flatMap((step) => {
+      const id = step.sec;
+      if (!id || !chapterNumber(id)) {
+        return [];
+      }
+      return [{ id, label: formatChapterChip(id), title: step.title || step.tip }];
+    }),
+  );
 
   function resolveInitialChapter(): string {
     if (typeof document !== 'undefined') {
-      const bootSec = document.documentElement.dataset['bootSection'];
-      if (bootSec && CHAPTER_LIST.some((c) => c.id === bootSec)) {
-        return bootSec;
-      }
-      const hash = (location.hash || '').replace(/^#/, '');
-      if (hash && CHAPTER_LIST.some((c) => c.id === hash)) {
-        return hash;
+      for (const id of [document.documentElement.dataset['bootSection'], location.hash.slice(1)]) {
+        if (id && activeChapterList.some((chapter) => chapter.id === id)) {
+          return id;
+        }
       }
     }
-    return CHAPTER_LIST[0]?.id || 'ch-1';
+    return activeChapterList[0]?.id ?? 'ch-1';
   }
 
   function formatChapterChip(id: string): string {
-    const match = /^ch-(\d+)$/.exec(id);
-    if (match?.[1]) {
-      return `Ch. ${match[1].padStart(2, '0')}`;
-    }
-    return 'Index';
+    return chapterChip(id, appState.edition === 'vol3');
   }
 
   const isMobileScreen = new MediaQuery('(max-width: 760px)');
@@ -158,22 +102,37 @@
   }
 
   let activeChapterItems = $derived.by((): ZoneIndexItem[] => {
+    const v3Ch = VOL3_ACT1_CHAPTERS.find((c) => c.id === selectedChapterId);
+    if (v3Ch) {
+      const items = chapterStops(buildChapterTimeline(v3Ch)).map<ZoneIndexItem>(({ id, label, isBoss }, order) => ({
+        id,
+        label,
+        kind: isBoss ? 'boss' : 'zone',
+        order,
+      }));
+      for (const st of v3Ch.statics) {
+        items.push({
+          id: staticAnchorId(st.species),
+          kind: 'boss',
+          label: `★ ${st.species} · Lv ${st.level}`,
+          order: items.length,
+        });
+      }
+      return items;
+    }
     if (!idMapData) {
       return [];
     }
     const prefix = `${selectedChapterId}:`;
     const items: ZoneIndexItem[] = [];
-    const seen = new Set<string>();
     for (const [anchor, loc] of Object.entries(idMapData)) {
       if (typeof loc !== 'string' || !loc.startsWith(prefix)) {
         continue;
       }
       const order = Number(loc.slice(prefix.length)) || 0;
-      if (anchor.startsWith('boss-') && !seen.has(anchor)) {
-        seen.add(anchor);
+      if (anchor.startsWith('boss-')) {
         items.push({ id: anchor, kind: 'boss', label: formatSlugLabel(anchor), order });
-      } else if (anchor.startsWith('zone-') && !seen.has(anchor)) {
-        seen.add(anchor);
+      } else if (anchor.startsWith('zone-')) {
         const mapId = anchor.slice(5);
         const name = (coreDataLoaded && MAPS_META[mapId]?.t) || `Zone #${mapId}`;
         items.push({ id: anchor, kind: 'zone', label: name, order });
@@ -185,21 +144,21 @@
   let activeBossItems = $derived(activeChapterItems.filter((i) => i.kind === 'boss'));
   let activeZoneItems = $derived(activeChapterItems.filter((i) => i.kind === 'zone'));
   let selectedChapterMeta = $derived(
-    CHAPTER_LIST.find((c) => c.id === selectedChapterId) ??
-      CHAPTER_LIST[0] ?? { id: 'ch-1', label: 'Ch. 1', title: 'Chapter 1' },
+    activeChapterList.find((c) => c.id === selectedChapterId) ??
+      activeChapterList[0] ?? { id: 'ch-1', label: 'Ch. 1', title: 'Chapter 1' },
   );
 
   function detectActiveChapter(): string {
     const curDot = document.querySelector<HTMLElement>('#journey-bar .j-step.current');
     const curSec = curDot?.dataset['sec'] || curDot?.dataset['fallbackSec'];
-    if (curSec && CHAPTER_LIST.some((c) => c.id === curSec)) {
+    if (curSec && activeChapterList.some((c) => c.id === curSec)) {
       return curSec;
     }
     const active = document.querySelector<HTMLElement>('#view-guide > .chapter[data-page-active]');
-    if (active?.id && CHAPTER_LIST.some((c) => c.id === active.id)) {
+    if (active?.id && activeChapterList.some((c) => c.id === active.id)) {
       return active.id;
     }
-    return activeChapterId || CHAPTER_LIST[0]?.id || 'ch-1';
+    return activeChapterId || activeChapterList[0]?.id || 'ch-1';
   }
 
   async function ensureZoneIndexData() {
@@ -239,28 +198,37 @@
   function jumpToAnchor(anchorId: string) {
     zoneIndexOpen = false;
     w().closeAllTopMenus?.();
-    if (CHAPTER_LIST.some((c) => c.id === anchorId)) {
+    if (activeChapterList.some((c) => c.id === anchorId)) {
       activeChapterId = anchorId;
     }
-    if (appState.view !== 'guide' && typeof w().setGuideView === 'function') {
-      w().setGuideView('guide', anchorId);
-    } else if (typeof w().scrollToAnchor === 'function') {
-      w().scrollToAnchor(anchorId);
-    } else {
-      location.hash = `#${anchorId}`;
+    w().jumpToGuideAnchor?.(anchorId);
+  }
+
+  function selectEdition(next: GuideEdition) {
+    if (appState.edition === next) {
+      return;
+    }
+    setGuideEdition(next);
+    if (next === 'vol3' && appState.view === 'guide') {
+      activeChapterId = 'v3-ch-1';
+      selectedChapterId = activeChapterId;
+    } else if (next === 'vol2' && activeChapterId.startsWith('v3-')) {
+      activeChapterId = 'ch-1';
+      selectedChapterId = activeChapterId;
     }
   }
 
   function goGuideTop(e: MouseEvent) {
-    e.preventDefault();
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) {
+      return;
+    }
     zoneIndexOpen = false;
     appState.mobTeamOpen = false;
     appState.mobMoreOpen = false;
     w().closeAllTopMenus?.();
     if (typeof w().setGuideView === 'function') {
+      e.preventDefault();
       w().setGuideView('guide', 'top');
-    } else {
-      globalThis.scrollTo({ top: 0, behavior: 'smooth' });
     }
   }
 
@@ -348,174 +316,225 @@
   }
 </script>
 
+{#snippet chapterTabs(full: boolean)}
+  <div class={['zi-chapters', full && 'zi-fs-chapters']} role="tablist" aria-label="Chapters">
+    {#each activeChapterList as ch (ch.id)}
+      <button
+        type="button"
+        role="tab"
+        aria-selected={selectedChapterId === ch.id}
+        class={['zi-ch-tab', { active: selectedChapterId === ch.id }]}
+        title={ch.title}
+        onclick={() => {
+          selectedChapterId = ch.id;
+        }}
+      >
+        {ch.label}
+      </button>
+    {/each}
+  </div>
+{/snippet}
+
+{#snippet destinationList(items: ZoneIndexItem[], boss: boolean, full: boolean)}
+  {#if items.length}
+    <div class="zi-sec">
+      <div class="zi-sec-hdr">{boss ? 'Bosses' : 'Zones & Routes'} ({items.length})</div>
+      <div class={[boss ? 'zi-boss-grid' : 'zi-zone-grid', full && 'zi-fs-grid']}>
+        {#each items as item (item.id)}
+          <button type="button" class={['zi-item', boss && 'is-boss']} onclick={() => jumpToAnchor(item.id)}>
+            {#if boss}<span aria-hidden="true" class={['icon-[lucide--swords] shrink-0', full ? 'size-3.5' : 'size-3']}
+              ></span>{/if}
+            <span class={['truncate', full && 'flex-1']}>{item.label}</span>
+            {#if full}<span aria-hidden="true" class="icon-[lucide--chevron-right] size-3.5 shrink-0 opacity-60"
+              ></span>{/if}
+          </button>
+        {/each}
+      </div>
+    </div>
+  {/if}
+{/snippet}
+
+{#snippet chapterDestinations(full: boolean)}
+  {#if zoneIndexLoading}
+    <div class={['text-muted-foreground', full ? 'p-5 text-sm' : 'p-3 text-xs']}>
+      Loading chapter zones &amp; bosses…
+    </div>
+  {:else}
+    <div class={['zi-body', full && 'zi-fs-body']}>
+      {@render destinationList(activeBossItems, true, full)}
+      {@render destinationList(activeZoneItems, false, full)}
+      {#if !activeChapterItems.length}
+        <div class="p-3 text-xs text-muted-foreground">
+          Select Top of {selectedChapterMeta.label} to jump directly to this chapter.
+        </div>
+      {/if}
+    </div>
+  {/if}
+{/snippet}
+
 <svelte:window onkeydown={onGlobalKeydown} />
 
 <header class="site-header" id="site-header">
-  {#if topbarReady}
-    <nav class="topbar" id="guide-topbar" aria-label="Guide shortcuts">
-      <div class="topbar-row1">
-        <div class="topbar-left">
-          <a
-            href="#view-guide"
-            class="topbar-brand masthead-wordmark"
-            data-no-press
-            title="Boundless Black 2 Vol. II · Back to Top of Strategy Guide"
-            onclick={goGuideTop}
-          >
-            <svg class="wm-emblem" width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-              <path
-                d="M12 1.75L22.25 12L12 22.25L1.75 12Z"
-                fill="var(--wm-accent)"
-                fill-opacity="0.1"
-                stroke="currentColor"
-                stroke-width="1.6"
-                stroke-linejoin="miter"
-              />
-              <path
-                d="M12 4.6L19.4 12L12 19.4L4.6 12Z"
-                stroke="var(--wm-accent)"
-                stroke-opacity="0.45"
-                stroke-width="0.9"
-              />
-              <path d="M2.2 12H5.6M18.4 12H21.8" stroke="currentColor" stroke-width="1.4" stroke-linecap="square" />
-              <path
-                d="M8.5 8.5H15.5M8.5 15.5H15.5M10.1 8.5V15.5M13.9 8.5V15.5"
-                stroke="var(--wm-accent)"
-                stroke-width="1.75"
-                stroke-linecap="square"
-              />
-            </svg>
-            <span class="wm-serif">Boundless</span>
-            <span class="wm-vol">VOL.II</span>
-          </a>
+  <nav class="topbar" id="guide-topbar" aria-label="Guide shortcuts">
+    <div class="topbar-row1">
+      <div class="topbar-left">
+        <a
+          href="/"
+          class="topbar-brand masthead-wordmark"
+          data-no-press
+          title={appState.edition === 'vol3'
+            ? 'Boundless Black 2 Vol. III Trilogy · Back to Top of Strategy Guide'
+            : 'Boundless Black 2 Vol. II · Back to Top of Strategy Guide'}
+          onclick={goGuideTop}
+        >
+          <svg class="wm-emblem" width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path
+              d="M12 1.75L22.25 12L12 22.25L1.75 12Z"
+              fill="var(--wm-accent)"
+              fill-opacity="0.1"
+              stroke="currentColor"
+              stroke-width="1.6"
+              stroke-linejoin="miter"
+            />
+            <path
+              d="M12 4.6L19.4 12L12 19.4L4.6 12Z"
+              stroke="var(--wm-accent)"
+              stroke-opacity="0.45"
+              stroke-width="0.9"
+            />
+            <path d="M2.2 12H5.6M18.4 12H21.8" stroke="currentColor" stroke-width="1.4" stroke-linecap="square" />
+            <path
+              d="M8.5 8.5H15.5M8.5 15.5H15.5M10.1 8.5V15.5M13.9 8.5V15.5"
+              stroke="var(--wm-accent)"
+              stroke-width="1.75"
+              stroke-linecap="square"
+            />
+          </svg>
+          <span class="wm-serif">Boundless</span>
+        </a>
 
-          <!-- Mobile-only Chapter & Zone Index trigger (replaces 17-dot horizontal scrollbar below 760px) -->
-          <button
+        <EditionSwitch onSelect={selectEdition} />
+
+        <!-- Mobile-only Chapter & Zone Index trigger (replaces 17-dot horizontal scrollbar below 760px) -->
+        <button
+          type="button"
+          id="tb-mob-ch-btn"
+          class={['tb-mob-ch-btn', { 'is-on': zoneIndexOpen }]}
+          aria-expanded={zoneIndexOpen}
+          aria-haspopup="dialog"
+          aria-label="Open chapter and zone index"
+          onclick={(e) => {
+            e.stopPropagation();
+            toggleZoneIndex('#tb-mob-ch-btn');
+          }}
+        >
+          <span class="tb-mob-ch-lbl">{mobileChapterLabel}</span>
+          <span aria-hidden="true" class="tb-mob-ch-chev ui-ic icon-[lucide--chevron-down] size-3 opacity-65"></span>
+        </button>
+
+        <span class="topbar-now" id="hdr-now" title="Current Section in Guide">
+          <span class="topbar-now-dot" id="hdr-now-dot"></span>
+          <span class="topbar-now-txt" id="hdr-now-txt">Map &amp; Contents</span>
+        </span>
+      </div>
+
+      <Button
+        variant="ghost"
+        size="auto"
+        type="button"
+        class="tb-search-btn"
+        id="tb-search-btn"
+        onclick={openSearch}
+        aria-label={t('nav.search', 'Search')}
+        title="Universal Search  -  Pokémon, moves, TMs, trainers, routes, items, abilities &amp; guide (⌘K / Ctrl+K / /)"
+      >
+        <UiIcon icon="icon-[lucide--search]" />
+        <span class="tb-search-wide">
+          {t('nav.searchWide', 'Search Pokémon, moves, TMs, trainers, routes…')}
+        </span>
+        <span class="tb-search-txt">{t('nav.searchHint', 'Search Pokémon, moves, TMs…')}</span>
+        <span class="tb-search-short">{t('nav.search', 'Search')}</span>
+        <span class="tb-search-kbds" aria-hidden="true">
+          <Kbd class="tb-search-kbd">{isMac ? '⌘K' : 'Ctrl K'}</Kbd>
+          <Kbd class="tb-search-kbd tb-search-kbd-slash">/</Kbd>
+        </span>
+      </Button>
+
+      <div class="topbar-util">
+        <Button
+          variant="ghost"
+          size="auto"
+          type="button"
+          class={['tb-link tb-team-btn', { 'is-on': appState.mobTeamOpen, 'has-cnt': appState.partyCount > 0 }]}
+          id="tb-team-btn"
+          aria-expanded={appState.mobTeamOpen}
+          aria-haspopup="dialog"
+          title="Quick-peek active Party without leaving the page"
+          onclick={toggleTeam}
+        >
+          <UiIcon icon="icon-[lucide--zap]" tone="ui-ic-gold" />
+          <span class="tb-team-lbl">{t('nav.team')}</span>
+          {#if appState.partyCount > 0}
+            <span
+              class="tb-team-cnt inline-flex items-center justify-center min-w-[15px] h-[15px] py-0 px-1 rounded-full [background:rgba(217,119,6,.14)] text-amber-800 text-[9.5px] font-black tabular-nums leading-[1]"
+            >
+              {appState.partyCount}
+            </span>
+          {/if}
+        </Button>
+
+        <!-- Persistent across ALL routes (/dex, /ref/*, /tools/*, /patcher, /methodology, /map) -->
+        <div id="tb-trk-btn" class="tb-tracker-persistent inline-flex items-center">
+          <Button
+            variant="ghost"
+            size="auto"
             type="button"
-            id="tb-mob-ch-btn"
-            class={['tb-mob-ch-btn', { 'is-on': zoneIndexOpen }]}
-            aria-expanded={zoneIndexOpen}
-            aria-haspopup="dialog"
-            aria-label="Open chapter and zone index"
-            onclick={(e) => {
-              e.stopPropagation();
-              toggleZoneIndex('#tb-mob-ch-btn');
-            }}
+            class="tracker-btn"
+            id="tracker-btn"
+            style={`--trk-pct: ${appState.trackerPct || 0}%`}
+            onclick={() => w().openTrackerModal?.()}
+            aria-label={`Completion tracker, ${appState.trackerPct || '0'}% complete`}
+            title="Open Completion &amp; Catch Checklist Tracker"
           >
-            <span class="tb-mob-ch-lbl">{mobileChapterLabel}</span>
-            <span aria-hidden="true" class="tb-mob-ch-chev ui-ic icon-[lucide--chevron-down] size-3 opacity-65"></span>
-          </button>
-
-          <span class="topbar-now" id="hdr-now" title="Current Section in Guide">
-            <span class="topbar-now-dot" id="hdr-now-dot"></span>
-            <span class="topbar-now-txt" id="hdr-now-txt">Map &amp; Contents</span>
-          </span>
+            <span class="ui-ic icon-[lucide--check]" aria-hidden="true"></span>
+            <span class="trk-pct-lbl">{appState.trackerPct || '0'}%</span>
+          </Button>
         </div>
+
+        <TopbarShortcut target="sync" onclick={() => w().toggleProfileView?.()} />
 
         <Button
           variant="ghost"
           size="auto"
           type="button"
-          class="tb-search-btn"
-          id="tb-search-btn"
-          onclick={openSearch}
-          aria-label={t('nav.search', 'Search')}
-          title="Universal Search  -  Pokémon, moves, TMs, trainers, routes, items, abilities &amp; guide (⌘K / Ctrl+K / /)"
+          class={['tb-link tb-menu-btn', { 'is-on': appState.mobMoreOpen }]}
+          id="tb-menu-btn"
+          aria-expanded={appState.mobMoreOpen}
+          aria-haspopup="dialog"
+          aria-label="Menu, theme &amp; language"
+          title="Theme, Language &amp; Preferences"
+          onclick={toggleMenu}
         >
-          <span aria-hidden="true" class="ui-ic icon-[lucide--search]"></span>
-          <span class="tb-search-wide">
-            {t('nav.searchWide', 'Search Pokémon, moves, TMs, trainers, routes…')}
-          </span>
-          <span class="tb-search-txt">{t('nav.searchHint', 'Search Pokémon, moves, TMs…')}</span>
-          <span class="tb-search-short">{t('nav.search', 'Search')}</span>
-          <span class="tb-search-kbds" aria-hidden="true">
-            <Kbd class="tb-search-kbd">{isMac ? '⌘K' : 'Ctrl K'}</Kbd>
-            <Kbd class="tb-search-kbd tb-search-kbd-slash">/</Kbd>
-          </span>
+          <span aria-hidden="true" class="tb-ico-svg tb-ico-desk icon-[lucide--ellipsis]"></span>
+          <span aria-hidden="true" class="tb-ico-svg tb-ico-mob icon-[lucide--menu]"></span>
+          {#if appState.translating || appState.view === 'patcher'}
+            <span
+              class={[
+                'tb-menu-dot absolute top-[3px] right-[3px] w-1.5 h-1.5 rounded-full bg-amber-500 pointer-events-none',
+                {
+                  'is-busy': appState.translating,
+                  'is-patcher-only': appState.view === 'patcher' && !appState.translating,
+                },
+              ]}
+              aria-hidden="true"
+            ></span>
+          {/if}
         </Button>
-
-        <div class="topbar-util">
-          <Button
-            variant="ghost"
-            size="auto"
-            type="button"
-            class={['tb-link tb-team-btn', { 'is-on': appState.mobTeamOpen, 'has-cnt': appState.partyCount > 0 }]}
-            id="tb-team-btn"
-            aria-expanded={appState.mobTeamOpen}
-            aria-haspopup="dialog"
-            title="Quick-peek active Party without leaving the page"
-            onclick={toggleTeam}
-          >
-            <span aria-hidden="true" class="ui-ic ui-ic-gold icon-[lucide--zap]"></span>
-            <span class="tb-team-lbl">{t('nav.team')}</span>
-            {#if appState.partyCount > 0}
-              <span
-                class="tb-team-cnt inline-flex items-center justify-center min-w-[15px] h-[15px] py-0 px-1 rounded-full [background:rgba(217,119,6,.14)] text-amber-800 text-[9.5px] font-black tabular-nums leading-[1]"
-              >
-                {appState.partyCount}
-              </span>
-            {/if}
-          </Button>
-
-          <!-- Persistent across ALL routes (/dex, /ref/*, /tools/*, /patcher, /methodology, /map) -->
-          {#if parts.trackerHtml}
-            <div id="tb-trk-btn" class="tb-tracker-persistent inline-flex items-center">
-              <button
-                type="button"
-                class="tracker-btn"
-                id="tracker-btn"
-                style:--trk-pct={`${appState.trackerPct || 0}%`}
-                onclick={() => w().openTrackerModal?.()}
-                aria-label={`Completion tracker, ${appState.trackerPct || '0'}% complete`}
-                title="Open Completion &amp; Catch Checklist Tracker"
-              >
-                <span class="ui-ic icon-[lucide--check]" aria-hidden="true"></span>
-                <span class="trk-pct-lbl">{appState.trackerPct || '0'}%</span>
-              </button>
-            </div>
-          {/if}
-
-          {#if parts.profHtml}
-            {@html parts.profHtml}
-          {/if}
-
-          <Button
-            variant="ghost"
-            size="auto"
-            type="button"
-            class={['tb-link tb-menu-btn', { 'is-on': appState.mobMoreOpen }]}
-            id="tb-menu-btn"
-            aria-expanded={appState.mobMoreOpen}
-            aria-haspopup="dialog"
-            aria-label="Menu, theme &amp; language"
-            title="Theme, Language &amp; Preferences"
-            onclick={toggleMenu}
-          >
-            <span aria-hidden="true" class="tb-ico-svg tb-ico-desk icon-[lucide--ellipsis]"></span>
-            <span aria-hidden="true" class="tb-ico-svg tb-ico-mob icon-[lucide--menu]"></span>
-            {#if appState.translating || appState.view === 'patcher'}
-              <span
-                class={[
-                  'tb-menu-dot absolute top-[3px] right-[3px] w-1.5 h-1.5 rounded-full bg-amber-500 pointer-events-none',
-                  {
-                    'is-busy': appState.translating,
-                    'is-patcher-only': appState.view === 'patcher' && !appState.translating,
-                  },
-                ]}
-                aria-hidden="true"
-              ></span>
-            {/if}
-          </Button>
-        </div>
       </div>
-    </nav>
-  {:else}
-    <div class="contents">
-      {@html parts.navHtml}
     </div>
-  {/if}
-  <TopbarExtras {parts} />
-  {#if parts.journeyHtml}
+  </nav>
+  <TopbarExtras />
+  {#if activeMilestones.length}
     <div class="journey-dock" id="journey-dock">
       <div class="sc-shell sc-shell-flush journey-sc" id="journey-sc">
         <button
@@ -532,17 +551,25 @@
         </button>
         <Toolbar.Root class="journey-bar" id="journey-bar" aria-label="Walkthrough chapters" loop={false}>
           <div class="journey-inner" id="journey-inner">
-            <div class={['journey-track', { 'is-ready': Boolean(parsedJourney.fillTransform) }]}>
+            <div class={['journey-track', { 'is-ready': Boolean(bootSection) }]}>
               <div
                 class="journey-fill"
                 id="journey-fill"
-                style:transform={parsedJourney.fillTransform || undefined}
+                style:transform={bootSection ? `scaleX(${bootFill})` : undefined}
               ></div>
             </div>
-            {#each milestones as step (step.hash)}
+            {#each activeMilestones as step, index (step.sec)}
               <Toolbar.Link
-                href={step.hash}
-                class={step.className}
+                href={chapterPath(step.sec, appState.edition)}
+                data-guide-page={step.sec}
+                class={[
+                  step.className.replace(/\bcurrent\b/gu, ''),
+                  {
+                    current: index === bootIndex,
+                    passed: index < bootIndex,
+                    cleared: step.boss && TRK['boss:' + step.boss],
+                  },
+                ]}
                 draggable={false}
                 data-fallback-sec={step.fallbackSec}
                 data-sec={step.sec}
@@ -580,35 +607,11 @@
             {selectedChapterMeta.title}
           </div>
         </div>
-        <Button
-          variant="outline"
-          size="icon-sm"
-          type="button"
-          class="shrink-0"
-          aria-label="Close chapter and zone index"
-          onclick={() => (zoneIndexOpen = false)}
-        >
-          <span aria-hidden="true" class="icon-[lucide--x] size-4"></span>
-        </Button>
+        <CloseButton aria-label="Close chapter and zone index" onclick={() => (zoneIndexOpen = false)} />
       </div>
 
       <div class="zi-fs-chapters-band">
-        <div class="zi-chapters zi-fs-chapters" role="tablist" aria-label="Chapters">
-          {#each CHAPTER_LIST as ch (ch.id)}
-            <button
-              type="button"
-              role="tab"
-              aria-selected={selectedChapterId === ch.id}
-              class={['zi-ch-tab', { active: selectedChapterId === ch.id }]}
-              title={ch.title}
-              onclick={() => {
-                selectedChapterId = ch.id;
-              }}
-            >
-              {ch.label}
-            </button>
-          {/each}
-        </div>
+        {@render chapterTabs(true)}
         <Button
           variant="outline"
           size="sm"
@@ -621,43 +624,7 @@
         </Button>
       </div>
 
-      {#if zoneIndexLoading}
-        <div class="p-5 text-sm text-muted-foreground">Loading chapter zones &amp; bosses…</div>
-      {:else}
-        <div class="zi-body zi-fs-body">
-          {#if activeBossItems.length > 0}
-            <div class="zi-sec">
-              <div class="zi-sec-hdr">Bosses ({activeBossItems.length})</div>
-              <div class="zi-boss-grid zi-fs-grid">
-                {#each activeBossItems as item (item.id)}
-                  <button type="button" class="zi-item is-boss" onclick={() => jumpToAnchor(item.id)}>
-                    <span aria-hidden="true" class="icon-[lucide--swords] size-3.5 shrink-0"></span>
-                    <span class="truncate flex-1">{item.label}</span>
-                    <span aria-hidden="true" class="icon-[lucide--chevron-right] size-3.5 shrink-0 opacity-60"></span>
-                  </button>
-                {/each}
-              </div>
-            </div>
-          {/if}
-          {#if activeZoneItems.length > 0}
-            <div class="zi-sec">
-              <div class="zi-sec-hdr">Zones &amp; Routes ({activeZoneItems.length})</div>
-              <div class="zi-zone-grid zi-fs-grid">
-                {#each activeZoneItems as item (item.id)}
-                  <button type="button" class="zi-item" onclick={() => jumpToAnchor(item.id)}>
-                    <span class="truncate flex-1">{item.label}</span>
-                    <span aria-hidden="true" class="icon-[lucide--chevron-right] size-3.5 shrink-0 opacity-50"></span>
-                  </button>
-                {/each}
-              </div>
-            </div>
-          {:else if activeBossItems.length === 0}
-            <div class="p-3 text-xs text-muted-foreground">
-              Select Top of {selectedChapterMeta.label} to jump directly to this chapter.
-            </div>
-          {/if}
-        </div>
-      {/if}
+      {@render chapterDestinations(true)}
     </div>
   {/if}
 {:else}
@@ -689,58 +656,9 @@
           <span aria-hidden="true" class="icon-[lucide--chevron-right] size-3 shrink-0"></span>
         </button>
       </div>
-      <div class="zi-chapters" role="tablist" aria-label="Chapters">
-        {#each CHAPTER_LIST as ch (ch.id)}
-          <button
-            type="button"
-            role="tab"
-            aria-selected={selectedChapterId === ch.id}
-            class={['zi-ch-tab', { active: selectedChapterId === ch.id }]}
-            title={ch.title}
-            onclick={() => {
-              selectedChapterId = ch.id;
-            }}
-          >
-            {ch.label}
-          </button>
-        {/each}
-      </div>
+      {@render chapterTabs(false)}
       <div class="zi-ch-title">{selectedChapterMeta.title}</div>
-      {#if zoneIndexLoading}
-        <div class="p-3 text-xs text-muted-foreground">Loading chapter zones &amp; bosses…</div>
-      {:else}
-        <div class="zi-body">
-          {#if activeBossItems.length > 0}
-            <div class="zi-sec">
-              <div class="zi-sec-hdr">Bosses ({activeBossItems.length})</div>
-              <div class="zi-boss-grid">
-                {#each activeBossItems as item (item.id)}
-                  <button type="button" class="zi-item is-boss" onclick={() => jumpToAnchor(item.id)}>
-                    <span aria-hidden="true" class="icon-[lucide--swords] size-3 shrink-0"></span>
-                    <span class="truncate">{item.label}</span>
-                  </button>
-                {/each}
-              </div>
-            </div>
-          {/if}
-          {#if activeZoneItems.length > 0}
-            <div class="zi-sec">
-              <div class="zi-sec-hdr">Zones &amp; Routes ({activeZoneItems.length})</div>
-              <div class="zi-zone-grid">
-                {#each activeZoneItems as item (item.id)}
-                  <button type="button" class="zi-item" onclick={() => jumpToAnchor(item.id)}>
-                    <span class="truncate">{item.label}</span>
-                  </button>
-                {/each}
-              </div>
-            </div>
-          {:else if activeBossItems.length === 0}
-            <div class="p-2 text-xs text-muted-foreground">
-              Select Top of {selectedChapterMeta.label} to jump directly to this chapter.
-            </div>
-          {/if}
-        </div>
-      {/if}
+      {@render chapterDestinations(false)}
     </Popover.Content>
   </Popover.Root>
 {/if}
@@ -759,7 +677,7 @@
         title="Install Strategy Guide as an offline App (PWA)"
         onclick={() => promptPwaInstall()}
       >
-        <span aria-hidden="true" class="ui-ic icon-[lucide--download]"></span>
+        <UiIcon icon="icon-[lucide--download]" />
         Install
       </Button>
     {/if}
@@ -773,7 +691,7 @@
         title="New guide version ready  -  click to refresh"
         onclick={() => applyPwaUpdate()}
       >
-        <span aria-hidden="true" class="ui-ic icon-[lucide--refresh-cw]"></span>
+        <UiIcon icon="icon-[lucide--refresh-cw]" />
         Update ready
       </Button>
     {/if}

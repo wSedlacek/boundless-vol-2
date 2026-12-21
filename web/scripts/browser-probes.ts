@@ -55,40 +55,6 @@ export const labelOffset = (button: HTMLElement): number => {
   );
 };
 
-export const checkSearchPress = async (): Promise<void> => {
-  await document.fonts.ready;
-  const button = document.querySelector('#tb-search-btn');
-
-  if (!button || button.nodeType !== 1) {
-    throw new TypeError('Missing search trigger');
-  }
-
-  const before = button.getBoundingClientRect();
-  const pointer = { isPrimary: true, pointerId: 1, bubbles: true };
-  button.dispatchEvent(new PointerEvent('pointerdown', pointer));
-
-  try {
-    await button.getAnimations().at(-1)?.finished;
-    const after = button.getBoundingClientRect();
-    const style = getComputedStyle(button);
-
-    if (
-      before.x !== after.x ||
-      before.y !== after.y ||
-      before.width !== after.width ||
-      before.height !== after.height
-    ) {
-      throw new Error('Search moved on press');
-    }
-
-    if (!style.boxShadow.includes('inset') || style.opacity !== '1') {
-      throw new Error('Expected a press tint with stable label opacity');
-    }
-  } finally {
-    button.dispatchEvent(new PointerEvent('pointercancel', pointer));
-  }
-};
-
 // Advance on every frame so a renderer which waits for scroll settle cannot pass.
 export const auditFastScroll = (frames: number): boolean => {
   const stats = document.body.dataset;
@@ -103,7 +69,14 @@ export const auditFastScroll = (frames: number): boolean => {
   }
 
   stats['frame'] = String(frame + 1);
-  window.scrollBy({ top: frame < frames / 2 ? 640 : -640, behavior: 'instant' });
+  const end = document.documentElement.scrollHeight - innerHeight;
+  if (scrollY >= end - 1) {
+    stats['up'] = '1';
+  }
+  if (scrollY <= 1) {
+    stats['up'] = '0';
+  }
+  window.scrollBy({ top: stats['up'] === '1' ? -640 : 640, behavior: 'instant' });
 
   return frame === frames;
 };
@@ -221,7 +194,7 @@ export const auditMapMotion = async (zone: string): Promise<void> => {
       if (style.transform !== 'none' && alpha > 0 && alpha < 1) {
         moved = true;
       }
-      const glass = Number(getComputedStyle(dialog, '::backdrop').opacity);
+      const glass = Number(getComputedStyle(dialog, dialog.matches(':modal') ? '::backdrop' : null).opacity);
       const current = [panel.offsetTop, panel.offsetLeft, panel.offsetWidth, panel.offsetHeight];
       if (current.some((value, index) => value !== box[index]) || panel.style.viewTransitionName) {
         throw new Error('Map layout moved during transition');
@@ -265,9 +238,10 @@ export const auditTrackLanding = ({ from, to }: { readonly from: string; readonl
   if (!state['arrivedAt'] && hit?.closest(`#${from}`)) {
     return false;
   }
-  const block = hit?.closest<HTMLElement>(`#${to} .vblock[data-vb-mounted="1"]`);
-  if (!block || block.nodeType !== 1) {
-    throw new Error('Journey click exposed an intermediate chapter or placeholder');
+  const target = hit?.closest<HTMLElement>(`#${to}[data-page-active]`);
+  const block = target?.querySelector<HTMLElement>('.vblock:not([data-page-tail])');
+  if (!block?.matches('[data-vb-mounted="1"]')) {
+    throw new Error('Journey click exposed an intermediate page or an unmounted opening block');
   }
   const top = block.getBoundingClientRect().top;
   if (!state['arrivedAt']) {
@@ -289,12 +263,12 @@ export const auditTrackLanding = ({ from, to }: { readonly from: string; readonl
 
 export const auditPageSwitch = async (view: string): Promise<void> => {
   const home = view === 'guide';
-  const button = home ? '#tb-guide-tab' : '#tb-patch-btn';
+  const button = home ? '#tb-guide-tab' : '#tb-tools-btn';
   const targets = home
     ? ['.cover', '.diff-card']
     : ['.patch-top-hdr', '.pform-choice', '.patch-pipeline-note', '.patch-card:nth-child(2)'];
   const root = document.querySelector<HTMLElement>(`#view-${view}`);
-  const trigger = document.querySelector<HTMLElement>(home ? '.topbar-brand' : button);
+  const trigger = document.querySelector<HTMLElement>(home ? '.topbar-brand' : '#tb-tools-pop [data-tool=patcher]');
   if (!root || !trigger) {
     throw new Error(`Missing view or trigger for ${view}`);
   }
@@ -415,6 +389,21 @@ export const auditMapHeader = async (button: Element): Promise<void> => {
   const height = header.getBoundingClientRect().height;
   if (!button.contains(await place(height + 32))) {
     throw new Error('Map layers control is obstructed');
+  }
+  const pin = button.parentElement?.querySelector<HTMLElement>('.atlas-pin.ap-warp');
+  const trigger = button.closest('button');
+  if (pin && trigger) {
+    trigger.click();
+    const filter = document.querySelector<HTMLInputElement>('#map-layer-pop .mlp-warp input');
+    if (!filter || button.getAttribute('aria-expanded') !== 'true' || document.querySelector('#atlas-modal.is-open')) {
+      throw new Error('Map layers must open without zooming the map');
+    }
+    filter.click();
+    if (Boolean(pin.offsetWidth) !== filter.checked) {
+      throw new Error('Exit visibility disagrees with the layer filter');
+    }
+    filter.click();
+    trigger.click();
   }
   if (!header.contains(await place(height / 2))) {
     throw new Error('Map layers control overlaps the sticky route header');

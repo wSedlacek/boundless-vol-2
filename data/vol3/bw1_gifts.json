@@ -1,0 +1,218 @@
+{
+  "v3-ch-1": [
+    {
+      "id": "v3-gf-starter",
+      "kind": "gift",
+      "title": "Professor Juniper's Unova Starter Gift",
+      "location": "Nuvema Town · Player Bedroom 2F",
+      "species": [
+        "Snivy",
+        "Tepig",
+        "Oshawott"
+      ],
+      "level": 5,
+      "detail": "Open the green ribbon box on your bedroom table to choose Snivy, Tepig, or Oshawott. Bianca picks the type weak to yours and Cheren picks the type strong against yours.",
+      "zone": 391,
+      "script": 9
+    },
+    {
+      "id": "v3-gf-dreamyard-monkey",
+      "kind": "gift",
+      "title": "Striaton Counter Elemental Monkey",
+      "location": "Dreamyard · Western Entrance NPC",
+      "species": [
+        "Pansage",
+        "Pansear",
+        "Panpour"
+      ],
+      "level": 10,
+      "detail": "Speak to the girl inside the Dreamyard before entering Striaton Gym: she gifts Panpour (for Snivy), Pansage (for Tepig), or Pansear (for Oshawott) to counter your Gym #1 leader.",
+      "when": "Before Striaton Gym",
+      "builds": {
+        "Pansage": {
+          "evolution": 512,
+          "nature": "Jolly",
+          "ability_tip": "Keep a Grass attack for Cress. Check the level-up table before using a Leaf Stone.",
+          "matchups": "Against Cress, switch in after Lillipup falls so Pansage arrives at full health for Panpour."
+        },
+        "Pansear": {
+          "evolution": 514,
+          "nature": "Timid",
+          "ability_tip": "Keep a Fire attack for Cilan. Check the level-up table before using a Fire Stone.",
+          "matchups": "Save Pansear for Pansage. Let your starter handle Lillipup first."
+        },
+        "Panpour": {
+          "evolution": 516,
+          "nature": "Timid",
+          "ability_tip": "Keep a Water attack for Chili. Check the level-up table before using a Water Stone.",
+          "matchups": "Bring Panpour in against Pansear. Keep Snivy out of range of Fire attacks."
+        }
+      },
+      "zone": 152,
+      "script": 1
+    }
+  ],
+  "v3-ch-2": [
+    {
+      "id": "v3-tr-nacrene-petilil",
+      "kind": "trade",
+      "title": "Nacrene Warehouse Petilil Trade",
+      "location": "Nacrene City · Eastern House",
+      "giveSpecies": "Cottonee",
+      "species": [
+        "Petilil"
+      ],
+      "level": 15,
+      "detail": "Bring a Cottonee to the eastern house. Use a Sun Stone to evolve Petilil into Lilligant.",
+      "tradeIndex": 0,
+      "milestone": "Pinwheel Forest and Clay",
+      "zone": 23,
+      "script": 1
+    }
+  ],
+  "v3-ch-4": [
+    {
+      "id": "v3-gf-relic-fossil",
+      "kind": "gift",
+      "title": "Relic Castle Ancient Fossil Choice",
+      "location": "Relic Castle 1F · Backpacker NPC",
+      "species": [
+        "Tirtouga",
+        "Archen"
+      ],
+      "level": 25,
+      "detail": "Speak to the Backpacker inside Relic Castle 1F to claim either the Cover Fossil (Tirtouga) or Plume Fossil (Archen), then revive it at Nacrene Museum’s front counter.",
+      "when": "Revive the fossil at Nacrene Museum",
+      "builds": {
+        "Tirtouga": {
+          "evolution": 565,
+          "nature": "Adamant",
+          "ability_tip": "A Defense boost buys time against physical attackers. Watch for Grass coverage before setting up.",
+          "matchups": "Water attacks cover Clay’s Ground types. Leave Tirtouga out of the Elesa fight."
+        },
+        "Archen": {
+          "evolution": 567,
+          "nature": "Jolly",
+          "ability_tip": "Use a Flying attack against Grass or Fighting types. A Rock attack covers opposing Flying types.",
+          "matchups": "Bring Archen against Skyla. Switch out if you see Water or Electric coverage."
+        }
+      },
+      "zone": 160,
+      "script": 3
+    }
+  ],
+  "v3-ch-5": [
+    {
+      "id": "v3-tr-driftveil-basculin",
+      "kind": "trade",
+      "title": "Driftveil Harbor Basculin Trade",
+      "location": "Driftveil City · Trade House",
+      "giveSpecies": "Minccino",
+      "species": [
+        "Basculin"
+      ],
+      "level": 25,
+      "detail": "Catch Minccino on Route 5. The blue-striped Basculin gives you a Water attacker for Clay.",
+      "tradeIndex": 3,
+      "milestone": "Driftveil Gym",
+      "zone": 101,
+      "script": 2
+    }
+  ],
+  "v3-ch-6": [
+    {
+      "id": "v3-tr-route7-emolga",
+      "kind": "trade",
+      "title": "Route 7 Cabin Emolga Trade",
+      "location": "Route 7 · West Trail House",
+      "giveSpecies": "Boldore",
+      "species": [
+        "Emolga"
+      ],
+      "level": 30,
+      "detail": "Bring a Boldore from Chargestone Cave. Use Electric attacks against Skyla’s Flying types.",
+      "tradeIndex": 4,
+      "milestone": "Mistralton Gym",
+      "zone": 343,
+      "script": 1
+    }
+  ],
+  "v3-ch-9": [
+    {
+      "id": "v3-gf-route18-larvesta",
+      "kind": "gift",
+      "title": "Route 18 Ranger Larvesta Egg",
+      "location": "Route 18 · Island Rest Cabin",
+      "species": [
+        "Larvesta"
+      ],
+      "level": 1,
+      "detail": "Surf west from Route 1 onto Routes 17 and 18 and speak to the Ranger inside the island cabin with an open party slot to receive the free Larvesta Egg.",
+      "when": "After learning Surf, with a free party slot",
+      "builds": {
+        "Larvesta": {
+          "evolution": 637,
+          "nature": "Timid",
+          "ability_tip": "Larvesta and Volcarona favor different attacking stats. Recheck the moveset when Larvesta evolves.",
+          "matchups": "Watch for Rock attacks. Clear Stealth Rock before switching Volcarona into a long battle."
+        }
+      },
+      "zone": 388,
+      "script": 1
+    },
+    {
+      "id": "v3-tr-route15-rotom",
+      "kind": "trade",
+      "title": "Route 15 Trailer Rotom Trade",
+      "location": "Route 15 · Camper Trailer",
+      "giveSpecies": "Ditto",
+      "species": [
+        "Rotom"
+      ],
+      "level": 60,
+      "detail": "Bring Ditto from Giant Chasm. Change Rotom’s form in the Shopping Mall Nine storeroom.",
+      "tradeIndex": 6,
+      "milestone": "Postgame",
+      "zone": 382,
+      "script": 1
+    },
+    {
+      "id": "v3-tr-undella-munchlax",
+      "kind": "trade",
+      "title": "Undella Summer Munchlax Trade",
+      "location": "Undella Town · Trade House (Summer)",
+      "giveSpecies": "Cinccino",
+      "species": [
+        "Munchlax"
+      ],
+      "level": 60,
+      "detail": "Visit Undella in summer with Cinccino. Raise Munchlax’s friendship to evolve it into Snorlax.",
+      "tradeIndex": 5,
+      "milestone": "Postgame",
+      "zone": 415,
+      "script": 4
+    },
+    {
+      "id": "v3-gf-marvelous-magikarp",
+      "kind": "gift",
+      "title": "Marvelous Bridge Magikarp Salesman",
+      "location": "Marvelous Bridge · West Span",
+      "species": [
+        "Magikarp"
+      ],
+      "level": 5,
+      "detail": "Look for the salesman on the west span of Marvelous Bridge. He sells Magikarp for ₽500.",
+      "when": "After crossing onto Marvelous Bridge",
+      "builds": {
+        "Magikarp": {
+          "evolution": 130,
+          "nature": "Adamant",
+          "ability_tip": "Train Magikarp to evolution before asking it to lead. Keep a physical Water attack for Gyarados.",
+          "matchups": "Switch into Ground attacks and keep an answer to Electric types in reserve."
+        }
+      },
+      "zone": 263,
+      "script": 4
+    }
+  ]
+}

@@ -154,6 +154,16 @@ describe('Boundless Black 2 1 MiB Living Dex Organizer', () => {
     expect(() => exportLivingDexSave(changed, plan)).toThrow();
   });
 
+  test('Vol. III banks and vault survive a Living Dex export without a DSV trailer', () => {
+    const save = new Uint8Array(2 ** 21);
+    save.set(makeSyntheticBb2Save());
+    save.fill(0x45, 0x0f_c0_00);
+    const expected = save.slice(0x0f_c0_00);
+    const plan = planLivingDexSort(save, (sp) => sp);
+    expect(plan.hasDsvTrailer).toBe(false);
+    const out = exportLivingDexSave(save, plan);
+    expect(out.slice(0x0f_c0_00)).toEqual(expected);
+  });
   test('preserves DeSmuME .dsv footer verbatim on export', () => {
     const raw = makeSyntheticBb2Save();
     const trailer = new TextEncoder().encode('|-DESMUME SAVE FILE-|');

@@ -1,23 +1,31 @@
+import { syncActionPillLabel } from '../components/guide/action-pill';
+import { downloadBlob } from '../download';
+import { modalTabs, trackerAction } from '../components/guide/modal-controls';
+import { badgeCaseHtml, badgeProgress, setBadgeEarned } from '../components/guide/badges';
+import { ACT_ONE_KEYS, addCampaignTotals } from './campaign-progress';
 import { t } from '../i18n';
 import { isHtmlElement, isHtmlInputElement } from '../dom-guards';
 import johtoPickups from '../profile/johto-pickups.json';
-import { GYM_BADGES, TRK_TOTALS_INIT, esc } from '../assets';
+import { TRK_TOTALS_INIT, esc } from '../assets';
 import { DEX_IDX, MAPS_META, dexIdxReady, ensureCoreLoaded, ensureDexLoaded } from '../data';
-import { TRK, saveTrk, isTrk, appState, showGuideToast } from '../state.svelte';
+import { TRK, saveTrk, isTrk, appState, setGuideEdition, showGuideToast } from '../state.svelte';
 import { saveTrkPct, getSavedTrkPct } from '../boot-sync';
 import {
   computeGroupState,
   computeTrackerStats,
   parseTrackerImportJson,
+  trackerBackup,
   pulseJustChecked,
   registerTrackerLookup,
 } from './tracker';
 import { refreshRouteHeaderProgress, syncChapterTransitRailsV2, syncChecklistProgressV2 } from './editorial';
-import { syncGuideTrackerSet, writeGuidePrefSync } from './services';
+import { writeGuidePrefSync } from './services';
 import type { TrackerCategoryKey, TrackerTotals } from './index';
-import { GIFT_CHOICE_KEY, isStarter } from './engine-context';
+import { isStarter } from './engine-context';
 import type { GuideDomRoot, GuideEngineContext, TrackerController } from './engine-context';
-import { _renderBkRow, _trkUiIc } from './engine-renderers';
+import type { TrackerCard } from '../components/guide/progress';
+import { trackerCard, progressList } from '../components/guide/progress';
+import { _trkUiIc } from './engine-renderers';
 import { isPinTrackerDone, resolveMapPinTracker } from './pin-tracker';
 
 registerTrackerLookup({
@@ -25,25 +33,10 @@ registerTrackerLookup({
   isEmpty: () => Object.keys(TRK).length === 0,
 });
 
-export function syncActionPillLabel(lbl: Element, on: boolean, partialText?: string): void {
-  if (!isHtmlElement(lbl) || !lbl.classList.contains('trk-action-pill')) {
-    return;
-  }
-  const done = lbl.dataset['trkVerbDone'] || 'Done';
-  const rawIdle = lbl.dataset['trkVerbIdle'] || done;
-  const idle = rawIdle.replace(/^Mark\s+/i, '') || done;
-  const txtEl = lbl.querySelector('.trk-pill-txt');
-  if (txtEl) {
-    txtEl.setAttribute('data-trk-idle', idle);
-    txtEl.setAttribute('data-trk-done', done);
-    txtEl.textContent = partialText ?? (on ? done : idle);
-  }
-  lbl.setAttribute('aria-label', on ? `${done}: click to unmark` : `Mark ${idle}`);
-  if (lbl.querySelector('.trk-kbd')) {
-    lbl.title = on ? `${done}: click to unmark (D)` : `Mark ${idle} (D)`;
-  } else {
-    lbl.title = on ? `${done}: click to unmark` : `Mark ${idle}`;
-  }
+function pulseTrackerControl(cb: HTMLInputElement): void {
+  pulseJustChecked(cb, 300);
+  pulseJustChecked(cb.closest<HTMLElement>('label.trk-action-pill'), 300);
+  pulseJustChecked(cb.closest<HTMLElement>('.dex-card'), 300);
 }
 
 export function applyTrkToEl(cb: HTMLInputElement, on: boolean): void {
@@ -80,16 +73,7 @@ export function syncBadgeBars(): void {
       return;
     }
     const on = Boolean(TRK['boss:' + (bar.dataset['badgeBoss'] || '')]);
-    bar.classList.toggle('is-earned', on);
-    const btn = bar.querySelector('.bo-claim-btn');
-    if (btn) {
-      const nextHtml = on
-        ? '<span class="ui-ic icon-[lucide--check]" aria-hidden="true"></span><span>Obtained</span>'
-        : '<span>Obtained</span>';
-      if (btn.innerHTML !== nextHtml) {
-        btn.innerHTML = nextHtml;
-      }
-    }
+    setBadgeEarned(bar, on);
   });
 }
 
@@ -145,7 +129,7 @@ export function syncAtlasPinsInRoot(root: GuideDomRoot | null | undefined): void
     const host = modalBody ? document.querySelector('#atlas-modal') : vp.closest('.route-spread');
     const activeVk = host?.querySelector<HTMLElement>('.atlas-var-btn.active')?.dataset['vk'];
     const pins = (activeVk && meta.vp?.[activeVk]) || meta.p || [];
-    vp.querySelectorAll<HTMLElement>(':scope > .atlas-pin[data-pi]').forEach((pinEl) => {
+    vp.querySelectorAll<HTMLElement>(':scope > .atlas-pin[data-pi]:not([data-pin-track])').forEach((pinEl) => {
       const pi = Number(pinEl.dataset['pi']);
       const binding = resolveMapPinTracker(zid, pi, pins[pi]);
       if (binding) {
@@ -265,6 +249,15 @@ export function resetAllTrk(): void {
   askResetAllTrk();
 }
 
+function exportTrkJson(): void {
+  const rawStarter = document.documentElement.dataset['starter'];
+  const starter = isStarter(rawStarter) && rawStarter !== 'none' ? rawStarter : '';
+  const { filename, txt } = trackerBackup(appState.edition, TRK, appState.giftChoices, starter);
+  const blob = new Blob([txt], { type: 'application/json' });
+  downloadBlob(blob, filename);
+  showGuideToast(`Progress backup exported (${filename}).`, 'ok');
+}
+
 export function createTrackerController(ctx: GuideEngineContext): TrackerController {
   const TRK_STORE_KEY = 'bb2_vol2_tracker_v1';
   const TRK_HIDE_KEY = 'bb2_vol2_tracker_hide_v1';
@@ -288,6 +281,7 @@ export function createTrackerController(ctx: GuideEngineContext): TrackerControl
   function computeTrkTotals(): void {
     Object.assign(TRK_TOTALS, TRK_TOTALS_INIT);
     TRK_TOTALS.mp += Object.keys(johtoPickups).length;
+    addCampaignTotals(TRK_TOTALS, appState.edition);
     for (const entry of DEX_IDX) {
       if (!entry.m && !entry.nt) {
         trackedSpecies.set(entry.i, entry.d);
@@ -304,7 +298,10 @@ export function createTrackerController(ctx: GuideEngineContext): TrackerControl
     guideDone: number;
     guideTotal: number;
   } {
-    return computeTrackerStats(TRK, TRK_TOTALS, trackedSpecies);
+    return computeTrackerStats(TRK, TRK_TOTALS, trackedSpecies, {
+      keys: ACT_ONE_KEYS,
+      active: appState.edition === 'vol3',
+    });
   }
 
   let _lastTrackerRatio: number | null = null;
@@ -323,11 +320,7 @@ export function createTrackerController(ctx: GuideEngineContext): TrackerControl
     if (earned) {
       document.querySelectorAll(`.trk-cb[data-trk="${CSS.escape(key)}"]`).forEach((cb) => {
         if (isHtmlInputElement(cb)) {
-          pulseJustChecked(cb, 300);
-          const pill = cb.closest('label.trk-action-pill');
-          if (isHtmlElement(pill)) {
-            pulseJustChecked(pill, 300);
-          }
+          pulseTrackerControl(cb);
         }
       });
     }
@@ -427,9 +420,13 @@ export function createTrackerController(ctx: GuideEngineContext): TrackerControl
       pb && pb.seenCount > 0
         ? `${pb.seenCount.toLocaleString()} species seen · ${st.caughtForms.toLocaleString()}/${TRK_TOTALS.dexForms.toLocaleString()} Forms · Auto-synced`
         : `${st.caughtForms.toLocaleString()}/${TRK_TOTALS.dexForms.toLocaleString()} Forms tracked · Auto-synced w/ Wild &amp; Legendaries`;
-    const cats: Array<[string, number, number, string, string, string]> = [
+    const trilogy = appState.edition === 'vol3';
+    const start = trilogy ? 'v3-ch-1' : 'ch-1';
+    const goToStart = `closeGuideModal({ animate: false });scrollToMapTarget('${start}')`;
+    const cats: TrackerCard[] = [
       [
-        '📖 National Pokédex Caught',
+        'pokeball',
+        'National Pokédex Caught',
         st.caughtSpecies,
         TRK_TOTALS.dexSpecies,
         dexSub,
@@ -437,23 +434,26 @@ export function createTrackerController(ctx: GuideEngineContext): TrackerControl
         '',
       ],
       [
-        '🗺 Overworld Map Pickups &amp; Hidden',
+        'map',
+        'Overworld Map Pickups &amp; Hidden',
         st.done.mp,
         TRK_TOTALS.mp,
         'Map items, Dowsing spots, HM pickups, Static &amp; Grottos',
-        "closeGuideModal({ animate: false });scrollToMapTarget('ch-1')",
+        goToStart,
         '',
       ],
       [
-        '🎒 Key Treasures &amp; Mega Stones',
+        'bag',
+        'Key Treasures &amp; Mega Stones',
         st.done.ki,
         TRK_TOTALS.ki,
         'Highlighted chapter checklist pickups &amp; Mega Stones',
-        "closeGuideModal({ animate: false });scrollToMapTarget('ch-1')",
+        goToStart,
         '',
       ],
       [
-        '💿 TMs Collected (TM01–TM199)',
+        'tm',
+        'TMs Collected (TM01–TM199)',
         st.done.tm,
         TRK_TOTALS.tm,
         'All 199 reusable Technical Machines across Unova &amp; Johto',
@@ -461,7 +461,8 @@ export function createTrackerController(ctx: GuideEngineContext): TrackerControl
         '',
       ],
       [
-        '🌿 Hidden Grottos Discovered',
+        'grotto',
+        'Hidden Grottos Discovered',
         st.done.gr,
         TRK_TOTALS.gr,
         'All 20 Unova Hidden Grottos (Hidden Abilities)',
@@ -469,23 +470,26 @@ export function createTrackerController(ctx: GuideEngineContext): TrackerControl
         '',
       ],
       [
-        '🎁 Spotlight Gift Pokémon',
+        'gift',
+        'Spotlight Gift Pokémon',
         st.done.gift,
         TRK_TOTALS.gift,
         'Major story &amp; postgame Gift Pokémon spotlights',
-        "closeGuideModal({ animate: false });scrollToMapTarget('ch-1')",
+        goToStart,
         '',
       ],
       [
-        '🤝 In-Game Trades Completed',
+        'trade',
+        'In-Game Trades Completed',
         st.done.trade,
         TRK_TOTALS.trade,
-        '11 Overworld Milestone + 24 Xtransceiver Trades',
+        trilogy ? 'Act 1, Unova, Johto &amp; Xtransceiver trades' : '11 Overworld Milestone + 24 Xtransceiver Trades',
         "closeGuideModal({ animate: false });scrollToMapTarget('app-trades')",
         '',
       ],
       [
-        '⭐ Static Legendaries &amp; Gifts',
+        'legend',
+        'Static Legendaries &amp; Gifts',
         st.done.leg,
         TRK_TOTALS.leg,
         'Unova, Ultra Space, Johto, Mt. Silver &amp; Gift Eggs',
@@ -493,26 +497,40 @@ export function createTrackerController(ctx: GuideEngineContext): TrackerControl
         '',
       ],
       [
-        '🏆 Milestone Bosses Defeated',
+        'trophy',
+        'Milestone Bosses Defeated',
         st.done.boss,
         TRK_TOTALS.boss,
-        '16 Gym Leaders, 8 Elite Four, Champions &amp; Red',
-        "closeGuideModal({ animate: false });scrollToMapTarget('ch-1')",
+        trilogy
+          ? '24 Gym Leaders, rivals, Elite Four, Champions &amp; Red'
+          : '16 Gym Leaders, 8 Elite Four, Champions &amp; Red',
+        goToStart,
         '',
       ],
       [
-        '🧭 Chapter Walkthrough Objectives',
+        'compass',
+        'Chapter Walkthrough Objectives',
         st.done.obj,
         TRK_TOTALS.obj,
-        'Story progression milestones across Chapters 1–9',
-        "closeGuideModal({ animate: false });scrollToMapTarget('ch-1')",
+        trilogy ? 'Story objectives across all three acts' : 'Story progression milestones across Chapters 1–9',
+        goToStart,
         '',
       ],
     ];
+    cats.push([
+      'swords',
+      'Trainers Defeated',
+      pb?.trainersDone ?? st.done.tr + st.done.boss,
+      pb?.trainersTotal ?? TRK_TOTALS.tr + TRK_TOTALS.boss,
+      'All route, gym, story &amp; boss trainers (manual + 3DS LiveSync / .sav)',
+      "closeGuideModal();setGuideView('profile','trainers')",
+      'is-blue',
+    ]);
     if (pb) {
       cats.push(
         [
-          '✨ Shiny Pokémon',
+          'sparkle',
+          'Shiny Pokémon',
           pb.shinyCount,
           pb.shinyTotal,
           'Dex shiny-seen + Party &amp; 40 PC Boxes · Click for Shiny Hunt',
@@ -520,7 +538,8 @@ export function createTrackerController(ctx: GuideEngineContext): TrackerControl
           'is-gold',
         ],
         [
-          '🔄 Alternate Forms',
+          'dna',
+          'Alternate Forms',
           pb.altFormsCount,
           pb.altFormsTotal,
           'Regional variants, Mega/G-Max Stones &amp; tracked forms',
@@ -528,15 +547,8 @@ export function createTrackerController(ctx: GuideEngineContext): TrackerControl
           'is-purple',
         ],
         [
-          '⚔ Trainers Defeated',
-          pb.trainersDone,
-          pb.trainersTotal,
-          'All route, gym, story &amp; boss trainers (manual + 3DS LiveSync / .sav)',
-          "closeGuideModal({ animate: false });scrollToMapTarget('ch-1')",
-          'is-blue',
-        ],
-        [
-          '🌍 Wild Zones Completed',
+          'globe',
+          'Wild Zones Completed',
           pb.zonesDone,
           pb.zonesTotal,
           'All local wild species caught · Click for Best Missing Zones',
@@ -545,61 +557,21 @@ export function createTrackerController(ctx: GuideEngineContext): TrackerControl
         ],
       );
     }
-    const cardsHtml = cats
-      .map(([lbl, d, tot, sub, onclk, cls]) => {
-        const p = tot > 0 ? Math.min(100, Math.round((d / tot) * 1000) / 10) : 0;
-        return (
-          `<div role="button" tabindex="0" data-keyboard-action class="trk-cat-card" onclick="${onclk}">` +
-          `<div class="trk-cat-top"><span>${lbl}</span><span class="trk-cat-cnt">${d.toLocaleString()} / ${tot.toLocaleString()} (${p}%)</span></div>` +
-          `<div class="trk-cat-bar"><div class="trk-cat-fill${cls ? ` ${cls}` : ''}" style="width:${p}%"></div></div>` +
-          `<div class="trk-cat-sub">${sub}</div></div>`
-        );
-      })
-      .join('');
-    const unovaBadges = GYM_BADGES.filter((b) => b.region === 'Unova');
-    const johtoBadges = GYM_BADGES.filter((b) => b.region === 'Johto');
-    const _isBadgeEarned = (b: (typeof GYM_BADGES)[number], idx: number): boolean => {
-      if (TRK[`boss:${b.boss}`]) {
-        return true;
-      }
-      if (!pb) {
-        return false;
-      }
-      return b.region === 'Unova' ? Boolean(pb.unovaBadgeMask & (1 << idx)) : Boolean(pb.johtoBadgeMask & (1 << idx));
-    };
-    const earnedBadges =
-      unovaBadges.filter((b, i) => _isBadgeEarned(b, i)).length +
-      johtoBadges.filter((b, i) => _isBadgeEarned(b, i)).length;
-    const _renderBadgeSlot = (b: (typeof GYM_BADGES)[number], idx: number): string => {
-      const earned = _isBadgeEarned(b, idx);
-      const gymName = 'gym' in b && typeof b.gym === 'string' ? b.gym : '';
-      return (
-        `<button type="button" class="tbc-slot${earned ? ' earned' : ''}" onclick="closeGuideModal({ animate: false });scrollToMapTarget('boss-${b.boss}')" title="${esc(b.name)}  -  ${esc(b.leader)}${gymName ? ` (${esc(gymName)})` : ''}${earned ? ' · Obtained' : ' · Click to jump'}">` +
-        `<i class="gb-art gb-art-case gb-bg-${b.slug}" role="img" aria-label="${esc(b.name)}"></i>` +
-        `<span class="tbc-nm">${esc(b.name.replace(' Badge', ''))}</span>` +
-        `<span class="tbc-ldr">${esc(b.leader)}</span>` +
-        `</button>`
-      );
-    };
-    const badgeCaseHtml =
-      `<div class="trk-badge-case">` +
-      `<div class="tbc-hdr"><b>🏅 16-Badge Case</b><span>${earnedBadges} / 16 Obtained</span></div>` +
-      `<div class="tbc-reg-lbl">Unova League Badges (8)</div><div class="tbc-grid">${unovaBadges.map(_renderBadgeSlot).join('')}</div>` +
-      `<div class="tbc-reg-lbl">Johto League Badges (8)</div><div class="tbc-grid">${johtoBadges.map(_renderBadgeSlot).join('')}</div>` +
-      `</div>`;
+    const cardsHtml = cats.map(trackerCard).join('');
+    const badgeCase = badgeCaseHtml(badgeProgress(appState.edition, TRK, pb));
     const breakdownHtml = pb
       ? `<div class="trk-dex-break">` +
         `<div class="trk-bk-card">` +
         `<div class="trk-bk-hdr"><b>🌍 Pokédex by Gen</b>` +
         `<button type="button" class="gm-walk-btn is-sm is-sec" onclick="closeGuideModal();setGuideView('dex')"><svg class="ui-ic" aria-hidden="true"><use href="#ic-pokeball"/></svg><span>Pokédex</span></button></div>` +
-        `<div class="trk-bk-list">${pb.gens.map((g: { lbl: string; got: number; tot: number }) => _renderBkRow(g.lbl, g.got, g.tot, '')).join('')}</div>` +
+        progressList(pb.gens) +
         `</div>` +
         `<div class="trk-bk-card">` +
         `<div class="trk-bk-hdr"><b>✨ Special Forms</b>` +
         `<span class="trk-bk-pill">${pb.altFormsCount} / ${pb.altFormsTotal} Forms</span></div>` +
-        `<div class="trk-bk-list">${pb.special.map((s: { lbl: string; got: number; tot: number; cls?: string }) => _renderBkRow(s.lbl, s.got, s.tot, s.cls)).join('')}</div>` +
+        progressList(pb.special) +
         `<div class="trk-bk-subhdr">Alternate Forms (Regional · Mega &amp; G-Max Stones · Other)</div>` +
-        `<div class="trk-bk-list">${pb.altCats.map((a: { lbl: string; got: number; tot: number }) => _renderBkRow(a.lbl, a.got, a.tot, 'is-purple')).join('')}</div>` +
+        progressList(pb.altCats, 'is-purple') +
         `<div class="trk-bk-foot"><span>🎒 Unique Items Owned: <b>${pb.uniqueItemsOwned.toLocaleString()}</b></span><span>👁 Species Seen: <b>${pb.seenCount.toLocaleString()}</b></span></div>` +
         `</div>` +
         `</div>`
@@ -619,28 +591,33 @@ export function createTrackerController(ctx: GuideEngineContext): TrackerControl
       `<div class="trk-dash-pct">${pct}% <span class="trk-dash-pct-sub">(${st.guideDone.toLocaleString()} / ${st.guideTotal.toLocaleString()})</span></div></div>` +
       `<div class="trk-bar"><div class="trk-bar-fill" style="width:${pct}%"></div></div></div>`;
     const navHtml = breakdownHtml
-      ? `<div class="gm-seg-bar" role="tablist" aria-label="Progress Views">` +
-        `<button type="button" class="gm-seg-btn active" role="tab" aria-selected="true" onclick="_gmSwitchTrkTab(this,'overview')">Overview</button>` +
-        `<button type="button" class="gm-seg-btn" role="tab" aria-selected="false" onclick="_gmSwitchTrkTab(this,'dex')">Dex Breakdown</button>` +
-        `</div>`
+      ? modalTabs(
+          'Progress Views',
+          'overview',
+          [
+            ['overview', 'Overview'],
+            ['dex', 'Dex Breakdown'],
+          ],
+          '_gmSwitchTrkTab',
+        )
       : '';
     const body =
       `${topBannerHtml}<div class="trk-tab-pane active" data-trk-pane="overview">${
-        badgeCaseHtml
+        badgeCase
       }<div class="trk-cat-grid">${cardsHtml}</div>` +
       `</div>${breakdownHtml ? `<div class="trk-tab-pane" data-trk-pane="dex">${breakdownHtml}</div>` : ''}`;
     const footHtml =
       `<div class="trk-actions" id="trk-actions-bar">` +
       `<button type="button" class="trk-act-btn trk-hide-btn${hideOn ? ' active' : ''}" aria-pressed="${hideOn ? 'true' : 'false'}" onclick="setTrkHideDone(!document.documentElement.classList.contains('trk-hide-done'), true)">${_trkHideBtnHtml(hideOn)}</button>` +
       `<div class="trk-actions-grp trk-actions-main">` +
-      `<button type="button" class="trk-act-btn" onclick="exportTrkJson()">Export JSON</button>` +
-      `<button type="button" class="trk-act-btn" onclick="importTrkJson()">Import JSON</button>` +
-      `<button type="button" class="trk-act-btn danger" id="trk-reset-ask-btn" onclick="askResetAllTrk()">Reset</button>` +
+      trackerAction('Export JSON', 'exportTrkJson') +
+      trackerAction('Import JSON', 'importTrkJson') +
+      trackerAction('Reset', 'askResetAllTrk') +
       `</div>` +
       `<div class="trk-actions-grp trk-actions-confirm" id="trk-reset-confirm" role="alertdialog" aria-label="Confirm reset all progress">` +
       `<span class="trk-confirm-txt">${_trkUiIc('warn', 'ui-ic-amber')} Reset all progress?</span>` +
-      `<button type="button" class="trk-act-btn danger" onclick="confirmResetAllTrk()">Yes, Reset Everything</button>` +
-      `<button type="button" class="trk-act-btn" onclick="cancelResetAllTrk()">Cancel</button>` +
+      trackerAction('Yes, Reset Everything', 'confirmResetAllTrk') +
+      trackerAction('Cancel', 'cancelResetAllTrk') +
       `</div></div>`;
     if (!preserveScroll) {
       ctx.modalState.gmHistory.length = 0;
@@ -667,28 +644,6 @@ export function createTrackerController(ctx: GuideEngineContext): TrackerControl
     }
   }
 
-  function exportTrkJson(): void {
-    const rawStarter = document.documentElement.dataset['starter'];
-    const starter = isStarter(rawStarter) && rawStarter !== 'none' ? rawStarter : '';
-    const txt = JSON.stringify(
-      { v: 2, savedAt: new Date().toISOString(), items: TRK, giftChoices: ctx.prefsState.giftChoices, starter },
-      null,
-      2,
-    );
-    const blob = new Blob([txt], { type: 'application/json' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = 'bb2-vol2-guide-progress.json';
-    document.body.append(a);
-    a.click();
-    a.remove();
-    setTimeout(() => {
-      URL.revokeObjectURL(url);
-    }, 1000);
-    showGuideToast('Progress backup exported (bb2-vol2-guide-progress.json).', 'ok');
-  }
-
   function importTrkJson(): void {
     const inp = document.createElement('input');
     inp.type = 'file';
@@ -706,11 +661,14 @@ export function createTrackerController(ctx: GuideEngineContext): TrackerControl
             delete TRK[k];
           }
           Object.assign(TRK, imported.items);
-          for (const k of Object.keys(ctx.prefsState.giftChoices)) {
-            delete ctx.prefsState.giftChoices[k];
+          for (const k of Object.keys(appState.giftChoices)) {
+            delete appState.giftChoices[k];
           }
-          Object.assign(ctx.prefsState.giftChoices, imported.giftChoices);
+          Object.assign(appState.giftChoices, imported.giftChoices);
           ctx.preferences.saveGiftChoices();
+          if (imported.edition) {
+            setGuideEdition(imported.edition);
+          }
           saveTrk();
           if (imported.starter !== null) {
             ctx.preferences.setStarter(imported.starter || 'none', null, true);
@@ -736,29 +694,19 @@ export function createTrackerController(ctx: GuideEngineContext): TrackerControl
     for (const k of Object.keys(TRK)) {
       delete TRK[k];
     }
-    for (const k of Object.keys(ctx.prefsState.giftChoices)) {
-      delete ctx.prefsState.giftChoices[k];
-    }
-    ctx.preferences.saveGiftChoices();
+    ctx.preferences.resetGiftChoices();
     saveTrk();
     try {
       localStorage.removeItem(TRK_STORE_KEY);
-      localStorage.removeItem(GIFT_CHOICE_KEY);
     } catch {
       // Ignore storage access errors.
     }
     if (window.BB2Profile && typeof window.BB2Profile.clearSyncedData === 'function') {
       window.BB2Profile.clearSyncedData({ silent: true, onlyIfSynced: true });
     }
-    ctx.preferences.setStarter('none', null, true);
     hydrateAllTrk();
     document.querySelectorAll('.atlas-pin.collected').forEach((p) => {
       p.classList.remove('collected');
-    });
-    document.querySelectorAll('.gift-choice-card').forEach((c) => {
-      if (isHtmlElement(c)) {
-        ctx.preferences.renderGiftChoiceState(c, '');
-      }
     });
     if (typeof ctx.win.pfRenderAll === 'function') {
       ctx.win.pfRenderAll();
@@ -782,6 +730,10 @@ export function createTrackerController(ctx: GuideEngineContext): TrackerControl
   }
 
   function boot(): void {
+    window.addEventListener('bb2:edition-change', () => {
+      computeTrkTotals();
+      updateTrackerBtn();
+    });
     ctx.win.syncTrkGroups = syncTrkGroups;
 
     document.addEventListener('change', (e) => {
@@ -799,7 +751,6 @@ export function createTrackerController(ctx: GuideEngineContext): TrackerControl
       } else {
         delete TRK[key];
       }
-      syncGuideTrackerSet(key, on);
       let touchedMon = key.startsWith('mon:');
       if (cb.dataset['trkGroup']) {
         cb.dataset['trkGroup']
@@ -831,15 +782,7 @@ export function createTrackerController(ctx: GuideEngineContext): TrackerControl
       syncTrkKey(key);
       syncTrkGroups(document);
       if (on) {
-        pulseJustChecked(cb, 300);
-        const pill = cb.closest('label.trk-action-pill');
-        if (isHtmlElement(pill)) {
-          pulseJustChecked(pill, 300);
-        }
-        const dexCard = cb.closest('.dex-card');
-        if (isHtmlElement(dexCard)) {
-          pulseJustChecked(dexCard, 300);
-        }
+        pulseTrackerControl(cb);
       }
       saveTrk();
       updateTrackerBtn(on ? { userCheck: true } : undefined);

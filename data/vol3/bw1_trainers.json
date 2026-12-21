@@ -1,0 +1,6025 @@
+{
+  "schema": 3,
+  "description": "Boundless Vol. 3 Act I (BW1) 56 Handcrafted Boss & Rival Rosters (100% deterministic ROM-verified ability_slots, zero-overlap Mega Aces, aligned caps incl. BW1 Postgame E4 Rematches/Alder/Cynthia/Morimoto) + Global Upgrade Policy for all 616 BW1 trainers + 1,960-trainer TR3D EV/Nature extension.",
+  "bw1_level_caps": [
+    15,
+    21,
+    25,
+    30,
+    35,
+    40,
+    44,
+    48,
+    55
+  ],
+  "bw1_climax_cap": 58,
+  "bw1_postgame_cap": 75,
+  "global_bw1_trainer_policy": {
+    "min_ai_flags": 7,
+    "tr3d_total_trainers": 1960,
+    "route_level_curve_deltas": [
+      {
+        "min_lv": 1,
+        "max_lv": 20,
+        "delta": 1
+      },
+      {
+        "min_lv": 21,
+        "max_lv": 40,
+        "delta": 2
+      },
+      {
+        "min_lv": 41,
+        "max_lv": 55,
+        "delta": 3
+      },
+      {
+        "min_lv": 56,
+        "max_lv": 100,
+        "delta": 4
+      }
+    ],
+    "ace_held_items": {
+      "mid": "Sitrus Berry",
+      "late": "Muscle Band / Wise Glasses / Leftovers",
+      "postgame": "Life Orb / Focus Sash / Leftovers"
+    }
+  },
+  "boss_overrides": [
+    {
+      "bw1_trainer_id": 11,
+      "name": "Leader Chili",
+      "ai_flags": 7,
+      "tier": "boss_early",
+      "lesson": "Type-triangle tempo & Passho Berry pivot (Pansear Ace)",
+      "roster": [
+        {
+          "species": 506,
+          "species_name": "Lillipup",
+          "level": 13,
+          "item": 155,
+          "item_name": "Oran Berry",
+          "moves": [
+            526,
+            36,
+            44,
+            608
+          ],
+          "move_names": [
+            "Work Up",
+            "Take Down",
+            "Bite",
+            "Baby-Doll Eyes"
+          ],
+          "iv_byte": 120,
+          "ability_slot": 1
+        },
+        {
+          "species": 58,
+          "species_name": "Growlithe",
+          "level": 14,
+          "item": 0,
+          "item_name": "None",
+          "moves": [
+            488,
+            44,
+            270,
+            98
+          ],
+          "move_names": [
+            "Flame Charge",
+            "Bite",
+            "Helping Hand",
+            "Quick Attack"
+          ],
+          "iv_byte": 130,
+          "ability_slot": 1
+        },
+        {
+          "species": 513,
+          "species_name": "Pansear",
+          "level": 15,
+          "item": 185,
+          "item_name": "Passho Berry",
+          "moves": [
+            526,
+            510,
+            512,
+            122
+          ],
+          "move_names": [
+            "Work Up",
+            "Incinerate",
+            "Acrobatics",
+            "Lick"
+          ],
+          "iv_byte": 150,
+          "ability_slot": 3
+        }
+      ]
+    },
+    {
+      "bw1_trainer_id": 12,
+      "name": "Leader Cilan",
+      "ai_flags": 7,
+      "tier": "boss_early",
+      "lesson": "Type-triangle tempo & Occa Berry pivot (Pansage Ace)",
+      "roster": [
+        {
+          "species": 506,
+          "species_name": "Lillipup",
+          "level": 13,
+          "item": 155,
+          "item_name": "Oran Berry",
+          "moves": [
+            526,
+            36,
+            44,
+            608
+          ],
+          "move_names": [
+            "Work Up",
+            "Take Down",
+            "Bite",
+            "Baby-Doll Eyes"
+          ],
+          "iv_byte": 120,
+          "ability_slot": 1
+        },
+        {
+          "species": 540,
+          "species_name": "Sewaddle",
+          "level": 14,
+          "item": 0,
+          "item_name": "None",
+          "moves": [
+            450,
+            75,
+            81,
+            182
+          ],
+          "move_names": [
+            "Bug Bite",
+            "Razor Leaf",
+            "String Shot",
+            "Protect"
+          ],
+          "iv_byte": 130,
+          "ability_slot": 2
+        },
+        {
+          "species": 511,
+          "species_name": "Pansage",
+          "level": 15,
+          "item": 184,
+          "item_name": "Occa Berry",
+          "moves": [
+            526,
+            22,
+            44,
+            512
+          ],
+          "move_names": [
+            "Work Up",
+            "Vine Whip",
+            "Bite",
+            "Acrobatics"
+          ],
+          "iv_byte": 150,
+          "ability_slot": 3
+        }
+      ]
+    },
+    {
+      "bw1_trainer_id": 13,
+      "name": "Leader Cress",
+      "ai_flags": 7,
+      "tier": "boss_early",
+      "lesson": "Type-triangle tempo & Rindo Berry pivot (Panpour Ace)",
+      "roster": [
+        {
+          "species": 506,
+          "species_name": "Lillipup",
+          "level": 13,
+          "item": 155,
+          "item_name": "Oran Berry",
+          "moves": [
+            526,
+            36,
+            44,
+            608
+          ],
+          "move_names": [
+            "Work Up",
+            "Take Down",
+            "Bite",
+            "Baby-Doll Eyes"
+          ],
+          "iv_byte": 120,
+          "ability_slot": 1
+        },
+        {
+          "species": 535,
+          "species_name": "Tympole",
+          "level": 14,
+          "item": 0,
+          "item_name": "None",
+          "moves": [
+            61,
+            341,
+            48,
+            496
+          ],
+          "move_names": [
+            "BubbleBeam",
+            "Mud Shot",
+            "Supersonic",
+            "Round"
+          ],
+          "iv_byte": 130,
+          "ability_slot": 1
+        },
+        {
+          "species": 515,
+          "species_name": "Panpour",
+          "level": 15,
+          "item": 187,
+          "item_name": "Rindo Berry",
+          "moves": [
+            526,
+            55,
+            512,
+            44
+          ],
+          "move_names": [
+            "Work Up",
+            "Water Gun",
+            "Acrobatics",
+            "Bite"
+          ],
+          "iv_byte": 150,
+          "ability_slot": 3
+        }
+      ]
+    },
+    {
+      "bw1_trainer_id": 21,
+      "name": "Leader Lenora",
+      "ai_flags": 7,
+      "tier": "boss_early",
+      "lesson": "Retaliate revenge-kill & Hypnosis sleep control",
+      "roster": [
+        {
+          "species": 507,
+          "species_name": "Herdier",
+          "level": 19,
+          "item": 155,
+          "item_name": "Oran Berry",
+          "moves": [
+            36,
+            44,
+            526,
+            43
+          ],
+          "move_names": [
+            "Take Down",
+            "Bite",
+            "Work Up",
+            "Leer"
+          ],
+          "iv_byte": 140,
+          "ability_slot": 1
+        },
+        {
+          "species": 531,
+          "species_name": "Audino",
+          "level": 20,
+          "item": 158,
+          "item_name": "Sitrus Berry",
+          "moves": [
+            290,
+            574,
+            86,
+            270
+          ],
+          "move_names": [
+            "Secret Power",
+            "Disarming Voice",
+            "Thunder Wave",
+            "Helping Hand"
+          ],
+          "iv_byte": 150,
+          "ability_slot": 2
+        },
+        {
+          "species": 505,
+          "species_name": "Watchog",
+          "level": 21,
+          "item": 189,
+          "item_name": "Chople Berry",
+          "moves": [
+            514,
+            95,
+            242,
+            109
+          ],
+          "move_names": [
+            "Retaliate",
+            "Hypnosis",
+            "Crunch",
+            "Confuse Ray"
+          ],
+          "iv_byte": 170,
+          "ability_slot": 3
+        }
+      ]
+    },
+    {
+      "bw1_trainer_id": 22,
+      "name": "Leader Burgh",
+      "ai_flags": 7,
+      "tier": "boss_mid",
+      "lesson": "Sticky Web / Speed Boost escalation (Mega Scolipede Ace)",
+      "roster": [
+        {
+          "species": 557,
+          "species_name": "Dwebble",
+          "level": 23,
+          "item": 43,
+          "item_name": "Berry Juice",
+          "moves": [
+            446,
+            350,
+            450,
+            522
+          ],
+          "move_names": [
+            "Stealth Rock",
+            "Rock Blast",
+            "Bug Bite",
+            "Struggle Bug"
+          ],
+          "iv_byte": 170,
+          "ability_slot": 1
+        },
+        {
+          "species": 541,
+          "species_name": "Swadloon",
+          "level": 24,
+          "item": 538,
+          "item_name": "Eviolite",
+          "moves": [
+            81,
+            75,
+            522,
+            182
+          ],
+          "move_names": [
+            "String Shot",
+            "Razor Leaf",
+            "Struggle Bug",
+            "Protect"
+          ],
+          "iv_byte": 170,
+          "ability_slot": 3
+        },
+        {
+          "species": 542,
+          "species_name": "Leavanny",
+          "level": 24,
+          "item": 184,
+          "item_name": "Occa Berry",
+          "moves": [
+            75,
+            522,
+            332,
+            14
+          ],
+          "move_names": [
+            "Razor Leaf",
+            "Struggle Bug",
+            "Aerial Ace",
+            "Swords Dance"
+          ],
+          "iv_byte": 185,
+          "ability_slot": 2
+        },
+        {
+          "species": 545,
+          "species_name": "Scolipede",
+          "level": 26,
+          "item": 698,
+          "item_name": "Scolipite",
+          "moves": [
+            450,
+            474,
+            523,
+            182
+          ],
+          "move_names": [
+            "Bug Bite",
+            "Venoshock",
+            "Bulldoze",
+            "Protect"
+          ],
+          "iv_byte": 200,
+          "ability_slot": 3
+        }
+      ]
+    },
+    {
+      "bw1_trainer_id": 23,
+      "name": "Leader Elesa",
+      "ai_flags": 7,
+      "tier": "boss_mid",
+      "lesson": "Volt Switch momentum & Intimidate cycling (Mega Manectric Ace)",
+      "roster": [
+        {
+          "species": 587,
+          "species_name": "Emolga",
+          "level": 28,
+          "item": 195,
+          "item_name": "Charti Berry",
+          "moves": [
+            521,
+            512,
+            227,
+            113
+          ],
+          "move_names": [
+            "Volt Switch",
+            "Acrobatics",
+            "Encore",
+            "Light Screen"
+          ],
+          "iv_byte": 185,
+          "ability_slot": 3
+        },
+        {
+          "species": 479,
+          "species_name": "Rotom",
+          "level": 29,
+          "item": 158,
+          "item_name": "Sitrus Berry",
+          "moves": [
+            521,
+            506,
+            261,
+            109
+          ],
+          "move_names": [
+            "Volt Switch",
+            "Hex",
+            "Will-O-Wisp",
+            "Confuse Ray"
+          ],
+          "iv_byte": 195,
+          "ability_slot": 1
+        },
+        {
+          "species": 523,
+          "species_name": "Zebstrika",
+          "level": 29,
+          "item": 191,
+          "item_name": "Shuca Berry",
+          "moves": [
+            521,
+            488,
+            209,
+            98
+          ],
+          "move_names": [
+            "Volt Switch",
+            "Flame Charge",
+            "Spark",
+            "Quick Attack"
+          ],
+          "iv_byte": 195,
+          "ability_slot": 1
+        },
+        {
+          "species": 310,
+          "species_name": "Manectric",
+          "level": 31,
+          "item": 665,
+          "item_name": "Manectite",
+          "moves": [
+            521,
+            85,
+            53,
+            555
+          ],
+          "move_names": [
+            "Volt Switch",
+            "Thunderbolt",
+            "Flamethrower",
+            "Snarl"
+          ],
+          "iv_byte": 215,
+          "ability_slot": 2
+        }
+      ]
+    },
+    {
+      "bw1_trainer_id": 24,
+      "name": "Leader Clay",
+      "ai_flags": 7,
+      "tier": "boss_mid",
+      "lesson": "Sandstorm hazard & Trick Room Ground wallbreaking (Mega Camerupt Ace)",
+      "roster": [
+        {
+          "species": 552,
+          "species_name": "Krokorok",
+          "level": 33,
+          "item": 275,
+          "item_name": "Focus Sash",
+          "moves": [
+            201,
+            242,
+            523,
+            317
+          ],
+          "move_names": [
+            "Sandstorm",
+            "Crunch",
+            "Bulldoze",
+            "Rock Tomb"
+          ],
+          "iv_byte": 200,
+          "ability_slot": 1
+        },
+        {
+          "species": 536,
+          "species_name": "Palpitoad",
+          "level": 34,
+          "item": 187,
+          "item_name": "Rindo Berry",
+          "moves": [
+            503,
+            414,
+            482,
+            182
+          ],
+          "move_names": [
+            "Scald",
+            "Earth Power",
+            "Sludge Wave",
+            "Protect"
+          ],
+          "iv_byte": 200,
+          "ability_slot": 3
+        },
+        {
+          "species": 344,
+          "species_name": "Claydol",
+          "level": 34,
+          "item": 269,
+          "item_name": "Light Clay",
+          "moves": [
+            433,
+            414,
+            473,
+            115
+          ],
+          "move_names": [
+            "Trick Room",
+            "Earth Power",
+            "Psyshock",
+            "Reflect"
+          ],
+          "iv_byte": 205,
+          "ability_slot": 1
+        },
+        {
+          "species": 530,
+          "species_name": "Excadrill",
+          "level": 35,
+          "item": 237,
+          "item_name": "Soft Sand",
+          "moves": [
+            529,
+            442,
+            157,
+            14
+          ],
+          "move_names": [
+            "Drill Run",
+            "Iron Head",
+            "Rock Slide",
+            "Swords Dance"
+          ],
+          "iv_byte": 215,
+          "ability_slot": 1
+        },
+        {
+          "species": 323,
+          "species_name": "Camerupt",
+          "level": 36,
+          "item": 682,
+          "item_name": "Cameruptite",
+          "moves": [
+            414,
+            436,
+            430,
+            246
+          ],
+          "move_names": [
+            "Earth Power",
+            "Lava Plume",
+            "Flash Cannon",
+            "AncientPower"
+          ],
+          "iv_byte": 225,
+          "ability_slot": 2
+        }
+      ]
+    },
+    {
+      "bw1_trainer_id": 25,
+      "name": "Leader Skyla",
+      "ai_flags": 7,
+      "tier": "boss_mid",
+      "lesson": "Tailwind speed control & Flying hyper-offense (Mega Aerodactyl Ace)",
+      "roster": [
+        {
+          "species": 528,
+          "species_name": "Swoobat",
+          "level": 38,
+          "item": 275,
+          "item_name": "Focus Sash",
+          "moves": [
+            366,
+            403,
+            94,
+            347
+          ],
+          "move_names": [
+            "Tailwind",
+            "Air Slash",
+            "Psychic",
+            "Calm Mind"
+          ],
+          "iv_byte": 205,
+          "ability_slot": 3
+        },
+        {
+          "species": 581,
+          "species_name": "Swanna",
+          "level": 39,
+          "item": 186,
+          "item_name": "Wacan Berry",
+          "moves": [
+            503,
+            542,
+            58,
+            355
+          ],
+          "move_names": [
+            "Scald",
+            "Hurricane",
+            "Ice Beam",
+            "Roost"
+          ],
+          "iv_byte": 210,
+          "ability_slot": 3
+        },
+        {
+          "species": 567,
+          "species_name": "Archeops",
+          "level": 39,
+          "item": 556,
+          "item_name": "Flying Gem",
+          "moves": [
+            512,
+            157,
+            369,
+            242
+          ],
+          "move_names": [
+            "Acrobatics",
+            "Rock Slide",
+            "U-turn",
+            "Crunch"
+          ],
+          "iv_byte": 215,
+          "ability_slot": 1
+        },
+        {
+          "species": 227,
+          "species_name": "Skarmory",
+          "level": 40,
+          "item": 540,
+          "item_name": "Rocky Helmet",
+          "moves": [
+            191,
+            413,
+            442,
+            355
+          ],
+          "move_names": [
+            "Spikes",
+            "Brave Bird",
+            "Iron Head",
+            "Roost"
+          ],
+          "iv_byte": 215,
+          "ability_slot": 2
+        },
+        {
+          "species": 142,
+          "species_name": "Aerodactyl",
+          "level": 41,
+          "item": 655,
+          "item_name": "Aerodactylite",
+          "moves": [
+            444,
+            332,
+            242,
+            424
+          ],
+          "move_names": [
+            "Stone Edge",
+            "Aerial Ace",
+            "Crunch",
+            "Fire Fang"
+          ],
+          "iv_byte": 230,
+          "ability_slot": 1
+        }
+      ]
+    },
+    {
+      "bw1_trainer_id": 131,
+      "name": "Leader Brycen",
+      "ai_flags": 7,
+      "tier": "boss_late",
+      "lesson": "Hail/Snow Aurora Veil & Blizzard speed traps (Mega Froslass Ace)",
+      "roster": [
+        {
+          "species": 584,
+          "species_name": "Vanilluxe",
+          "level": 42,
+          "item": 282,
+          "item_name": "Icy Rock",
+          "moves": [
+            59,
+            573,
+            430,
+            243
+          ],
+          "move_names": [
+            "Blizzard",
+            "Freeze-Dry",
+            "Flash Cannon",
+            "Mirror Coat"
+          ],
+          "iv_byte": 215,
+          "ability_slot": 2
+        },
+        {
+          "species": 615,
+          "species_name": "Cryogonal",
+          "level": 43,
+          "item": 269,
+          "item_name": "Light Clay",
+          "moves": [
+            573,
+            430,
+            115,
+            105
+          ],
+          "move_names": [
+            "Freeze-Dry",
+            "Flash Cannon",
+            "Reflect",
+            "Recover"
+          ],
+          "iv_byte": 220,
+          "ability_slot": 1
+        },
+        {
+          "species": 461,
+          "species_name": "Weavile",
+          "level": 43,
+          "item": 275,
+          "item_name": "Focus Sash",
+          "moves": [
+            556,
+            400,
+            420,
+            67
+          ],
+          "move_names": [
+            "Icicle Crash",
+            "Night Slash",
+            "Ice Shard",
+            "Low Kick"
+          ],
+          "iv_byte": 225,
+          "ability_slot": 1
+        },
+        {
+          "species": 614,
+          "species_name": "Beartic",
+          "level": 44,
+          "item": 158,
+          "item_name": "Sitrus Berry",
+          "moves": [
+            556,
+            276,
+            453,
+            14
+          ],
+          "move_names": [
+            "Icicle Crash",
+            "Superpower",
+            "Aqua Jet",
+            "Swords Dance"
+          ],
+          "iv_byte": 225,
+          "ability_slot": 2
+        },
+        {
+          "species": 478,
+          "species_name": "Froslass",
+          "level": 45,
+          "item": 693,
+          "item_name": "Froslassite",
+          "moves": [
+            59,
+            247,
+            85,
+            194
+          ],
+          "move_names": [
+            "Blizzard",
+            "Shadow Ball",
+            "Thunderbolt",
+            "Destiny Bond"
+          ],
+          "iv_byte": 235,
+          "ability_slot": 3
+        }
+      ]
+    },
+    {
+      "bw1_trainer_id": 133,
+      "name": "Leader Drayden",
+      "ai_flags": 7,
+      "tier": "boss_late",
+      "lesson": "Dragon Dance setup pressure & Steel/Fairy coverage checks (Mega Ampharos Ace)",
+      "roster": [
+        {
+          "species": 621,
+          "species_name": "Druddigon",
+          "level": 46,
+          "item": 540,
+          "item_name": "Rocky Helmet",
+          "moves": [
+            446,
+            337,
+            389,
+            137
+          ],
+          "move_names": [
+            "Stealth Rock",
+            "Dragon Claw",
+            "Sucker Punch",
+            "Glare"
+          ],
+          "iv_byte": 225,
+          "ability_slot": 1
+        },
+        {
+          "species": 330,
+          "species_name": "Flygon",
+          "level": 47,
+          "item": 188,
+          "item_name": "Yache Berry",
+          "moves": [
+            89,
+            337,
+            369,
+            157
+          ],
+          "move_names": [
+            "Earthquake",
+            "Dragon Claw",
+            "U-turn",
+            "Rock Slide"
+          ],
+          "iv_byte": 225,
+          "ability_slot": 1
+        },
+        {
+          "species": 230,
+          "species_name": "Kingdra",
+          "level": 47,
+          "item": 232,
+          "item_name": "Scope Lens",
+          "moves": [
+            57,
+            406,
+            58,
+            116
+          ],
+          "move_names": [
+            "Surf",
+            "Dragon Pulse",
+            "Ice Beam",
+            "Focus Energy"
+          ],
+          "iv_byte": 230,
+          "ability_slot": 2
+        },
+        {
+          "species": 635,
+          "species_name": "Hydreigon",
+          "level": 48,
+          "item": 197,
+          "item_name": "Haban Berry",
+          "moves": [
+            399,
+            406,
+            53,
+            430
+          ],
+          "move_names": [
+            "Dark Pulse",
+            "Dragon Pulse",
+            "Flamethrower",
+            "Flash Cannon"
+          ],
+          "iv_byte": 235,
+          "ability_slot": 1
+        },
+        {
+          "species": 612,
+          "species_name": "Haxorus",
+          "level": 48,
+          "item": 157,
+          "item_name": "Lum Berry",
+          "moves": [
+            349,
+            200,
+            89,
+            398
+          ],
+          "move_names": [
+            "Dragon Dance",
+            "Outrage",
+            "Earthquake",
+            "Poison Jab"
+          ],
+          "iv_byte": 235,
+          "ability_slot": 2
+        },
+        {
+          "species": 181,
+          "species_name": "Ampharos",
+          "level": 49,
+          "item": 641,
+          "item_name": "Ampharosite",
+          "moves": [
+            406,
+            85,
+            408,
+            411
+          ],
+          "move_names": [
+            "Dragon Pulse",
+            "Thunderbolt",
+            "Power Gem",
+            "Focus Blast"
+          ],
+          "iv_byte": 245,
+          "ability_slot": 1
+        }
+      ]
+    },
+    {
+      "bw1_trainer_id": 132,
+      "name": "Leader Iris",
+      "ai_flags": 7,
+      "tier": "boss_late",
+      "lesson": "Dragon Dance setup pressure & agility (Mega Ampharos Ace)",
+      "roster": [
+        {
+          "species": 621,
+          "species_name": "Druddigon",
+          "level": 46,
+          "item": 540,
+          "item_name": "Rocky Helmet",
+          "moves": [
+            446,
+            337,
+            389,
+            137
+          ],
+          "move_names": [
+            "Stealth Rock",
+            "Dragon Claw",
+            "Sucker Punch",
+            "Glare"
+          ],
+          "iv_byte": 225,
+          "ability_slot": 1
+        },
+        {
+          "species": 334,
+          "species_name": "Altaria",
+          "level": 47,
+          "item": 188,
+          "item_name": "Yache Berry",
+          "moves": [
+            406,
+            585,
+            53,
+            355
+          ],
+          "move_names": [
+            "Dragon Pulse",
+            "Moonblast",
+            "Flamethrower",
+            "Roost"
+          ],
+          "iv_byte": 225,
+          "ability_slot": 1
+        },
+        {
+          "species": 330,
+          "species_name": "Flygon",
+          "level": 47,
+          "item": 270,
+          "item_name": "Life Orb",
+          "moves": [
+            89,
+            337,
+            369,
+            157
+          ],
+          "move_names": [
+            "Earthquake",
+            "Dragon Claw",
+            "U-turn",
+            "Rock Slide"
+          ],
+          "iv_byte": 230,
+          "ability_slot": 1
+        },
+        {
+          "species": 635,
+          "species_name": "Hydreigon",
+          "level": 48,
+          "item": 197,
+          "item_name": "Haban Berry",
+          "moves": [
+            399,
+            406,
+            53,
+            430
+          ],
+          "move_names": [
+            "Dark Pulse",
+            "Dragon Pulse",
+            "Flamethrower",
+            "Flash Cannon"
+          ],
+          "iv_byte": 235,
+          "ability_slot": 1
+        },
+        {
+          "species": 612,
+          "species_name": "Haxorus",
+          "level": 48,
+          "item": 157,
+          "item_name": "Lum Berry",
+          "moves": [
+            349,
+            200,
+            89,
+            398
+          ],
+          "move_names": [
+            "Dragon Dance",
+            "Outrage",
+            "Earthquake",
+            "Poison Jab"
+          ],
+          "iv_byte": 235,
+          "ability_slot": 2
+        },
+        {
+          "species": 181,
+          "species_name": "Ampharos",
+          "level": 49,
+          "item": 641,
+          "item_name": "Ampharosite",
+          "moves": [
+            406,
+            85,
+            408,
+            411
+          ],
+          "move_names": [
+            "Dragon Pulse",
+            "Thunderbolt",
+            "Power Gem",
+            "Focus Blast"
+          ],
+          "iv_byte": 245,
+          "ability_slot": 1
+        }
+      ]
+    },
+    {
+      "bw1_trainer_id": 228,
+      "name": "Elite Four Shauntal",
+      "ai_flags": 7,
+      "tier": "e4",
+      "lesson": "Burn attrition & Ghost/Ground wallbreaking (Mega Golurk Ace)",
+      "roster": [
+        {
+          "species": 563,
+          "species_name": "Cofagrigus",
+          "level": 54,
+          "item": 234,
+          "item_name": "Leftovers",
+          "moves": [
+            261,
+            506,
+            776,
+            182
+          ],
+          "move_names": [
+            "Will-O-Wisp",
+            "Hex",
+            "Body Press",
+            "Protect"
+          ],
+          "iv_byte": 240,
+          "ability_slot": 1
+        },
+        {
+          "species": 593,
+          "species_name": "Jellicent",
+          "level": 54,
+          "item": 158,
+          "item_name": "Sitrus Berry",
+          "moves": [
+            503,
+            247,
+            58,
+            105
+          ],
+          "move_names": [
+            "Scald",
+            "Shadow Ball",
+            "Ice Beam",
+            "Recover"
+          ],
+          "iv_byte": 240,
+          "ability_slot": 1
+        },
+        {
+          "species": 426,
+          "species_name": "Drifblim",
+          "level": 55,
+          "item": 158,
+          "item_name": "Sitrus Berry",
+          "moves": [
+            347,
+            247,
+            403,
+            261
+          ],
+          "move_names": [
+            "Calm Mind",
+            "Shadow Ball",
+            "Air Slash",
+            "Will-O-Wisp"
+          ],
+          "iv_byte": 240,
+          "ability_slot": 2
+        },
+        {
+          "species": 609,
+          "species_name": "Chandelure",
+          "level": 55,
+          "item": 287,
+          "item_name": "Choice Scarf",
+          "moves": [
+            247,
+            126,
+            412,
+            271
+          ],
+          "move_names": [
+            "Shadow Ball",
+            "Fire Blast",
+            "Energy Ball",
+            "Trick"
+          ],
+          "iv_byte": 245,
+          "ability_slot": 1
+        },
+        {
+          "species": 623,
+          "species_name": "Golurk",
+          "level": 56,
+          "item": 722,
+          "item_name": "Golurkite",
+          "moves": [
+            809,
+            89,
+            8,
+            409
+          ],
+          "move_names": [
+            "Poltergeist",
+            "Earthquake",
+            "Ice Punch",
+            "Drain Punch"
+          ],
+          "iv_byte": 250,
+          "ability_slot": 1
+        }
+      ]
+    },
+    {
+      "bw1_trainer_id": 230,
+      "name": "Elite Four Grimsley",
+      "ai_flags": 7,
+      "tier": "e4",
+      "lesson": "Priority disruption & Speed Boost Dark hyper-offense (Mega Sharpedo Ace)",
+      "roster": [
+        {
+          "species": 510,
+          "species_name": "Liepard",
+          "level": 54,
+          "item": 275,
+          "item_name": "Focus Sash",
+          "moves": [
+            252,
+            492,
+            86,
+            369
+          ],
+          "move_names": [
+            "Fake Out",
+            "Foul Play",
+            "Thunder Wave",
+            "U-turn"
+          ],
+          "iv_byte": 240,
+          "ability_slot": 3
+        },
+        {
+          "species": 560,
+          "species_name": "Scrafty",
+          "level": 54,
+          "item": 157,
+          "item_name": "Lum Berry",
+          "moves": [
+            349,
+            409,
+            242,
+            8
+          ],
+          "move_names": [
+            "Dragon Dance",
+            "Drain Punch",
+            "Crunch",
+            "Ice Punch"
+          ],
+          "iv_byte": 240,
+          "ability_slot": 3
+        },
+        {
+          "species": 553,
+          "species_name": "Krookodile",
+          "level": 55,
+          "item": 287,
+          "item_name": "Choice Scarf",
+          "moves": [
+            89,
+            242,
+            444,
+            370
+          ],
+          "move_names": [
+            "Earthquake",
+            "Crunch",
+            "Stone Edge",
+            "Close Combat"
+          ],
+          "iv_byte": 245,
+          "ability_slot": 1
+        },
+        {
+          "species": 625,
+          "species_name": "Bisharp",
+          "level": 55,
+          "item": 270,
+          "item_name": "Life Orb",
+          "moves": [
+            14,
+            389,
+            442,
+            67
+          ],
+          "move_names": [
+            "Swords Dance",
+            "Sucker Punch",
+            "Iron Head",
+            "Low Kick"
+          ],
+          "iv_byte": 245,
+          "ability_slot": 1
+        },
+        {
+          "species": 319,
+          "species_name": "Sharpedo",
+          "level": 56,
+          "item": 676,
+          "item_name": "Sharpedonite",
+          "moves": [
+            182,
+            127,
+            242,
+            423
+          ],
+          "move_names": [
+            "Protect",
+            "Waterfall",
+            "Crunch",
+            "Ice Fang"
+          ],
+          "iv_byte": 250,
+          "ability_slot": 3
+        }
+      ]
+    },
+    {
+      "bw1_trainer_id": 229,
+      "name": "Elite Four Marshal",
+      "ai_flags": 7,
+      "tier": "e4",
+      "lesson": "Guts wallbreaking & Sharpness Fighting sweeper (Mega Gallade Ace)",
+      "roster": [
+        {
+          "species": 538,
+          "species_name": "Throh",
+          "level": 54,
+          "item": 234,
+          "item_name": "Leftovers",
+          "moves": [
+            339,
+            480,
+            282,
+            444
+          ],
+          "move_names": [
+            "Bulk Up",
+            "Storm Throw",
+            "Knock Off",
+            "Stone Edge"
+          ],
+          "iv_byte": 240,
+          "ability_slot": 1
+        },
+        {
+          "species": 539,
+          "species_name": "Sawk",
+          "level": 54,
+          "item": 275,
+          "item_name": "Focus Sash",
+          "moves": [
+            370,
+            444,
+            398,
+            282
+          ],
+          "move_names": [
+            "Close Combat",
+            "Stone Edge",
+            "Poison Jab",
+            "Knock Off"
+          ],
+          "iv_byte": 240,
+          "ability_slot": 1
+        },
+        {
+          "species": 620,
+          "species_name": "Mienshao",
+          "level": 55,
+          "item": 270,
+          "item_name": "Life Orb",
+          "moves": [
+            252,
+            136,
+            369,
+            444
+          ],
+          "move_names": [
+            "Fake Out",
+            "Hi Jump Kick",
+            "U-turn",
+            "Stone Edge"
+          ],
+          "iv_byte": 245,
+          "ability_slot": 2
+        },
+        {
+          "species": 534,
+          "species_name": "Conkeldurr",
+          "level": 55,
+          "item": 273,
+          "item_name": "Flame Orb",
+          "moves": [
+            409,
+            183,
+            282,
+            8
+          ],
+          "move_names": [
+            "Drain Punch",
+            "Mach Punch",
+            "Knock Off",
+            "Ice Punch"
+          ],
+          "iv_byte": 245,
+          "ability_slot": 1
+        },
+        {
+          "species": 475,
+          "species_name": "Gallade",
+          "level": 56,
+          "item": 673,
+          "item_name": "Galladite",
+          "moves": [
+            14,
+            370,
+            427,
+            425
+          ],
+          "move_names": [
+            "Swords Dance",
+            "Close Combat",
+            "Psycho Cut",
+            "Shadow Sneak"
+          ],
+          "iv_byte": 250,
+          "ability_slot": 3
+        }
+      ]
+    },
+    {
+      "bw1_trainer_id": 231,
+      "name": "Elite Four Caitlin",
+      "ai_flags": 7,
+      "tier": "e4",
+      "lesson": "Calm Mind stall-breaking & Psychic/Fairy cleric core (Mega Audino Ace)",
+      "roster": [
+        {
+          "species": 518,
+          "species_name": "Musharna",
+          "level": 54,
+          "item": 234,
+          "item_name": "Leftovers",
+          "moves": [
+            347,
+            473,
+            585,
+            236
+          ],
+          "move_names": [
+            "Calm Mind",
+            "Psyshock",
+            "Moonblast",
+            "Moonlight"
+          ],
+          "iv_byte": 240,
+          "ability_slot": 2
+        },
+        {
+          "species": 579,
+          "species_name": "Reuniclus",
+          "level": 54,
+          "item": 270,
+          "item_name": "Life Orb",
+          "moves": [
+            94,
+            411,
+            247,
+            105
+          ],
+          "move_names": [
+            "Psychic",
+            "Focus Blast",
+            "Shadow Ball",
+            "Recover"
+          ],
+          "iv_byte": 240,
+          "ability_slot": 2
+        },
+        {
+          "species": 561,
+          "species_name": "Sigilyph",
+          "level": 55,
+          "item": 273,
+          "item_name": "Flame Orb",
+          "moves": [
+            322,
+            500,
+            403,
+            355
+          ],
+          "move_names": [
+            "Cosmic Power",
+            "Stored Power",
+            "Air Slash",
+            "Roost"
+          ],
+          "iv_byte": 245,
+          "ability_slot": 2
+        },
+        {
+          "species": 576,
+          "species_name": "Gothitelle",
+          "level": 55,
+          "item": 297,
+          "item_name": "Choice Specs",
+          "moves": [
+            94,
+            85,
+            412,
+            247
+          ],
+          "move_names": [
+            "Psychic",
+            "Thunderbolt",
+            "Energy Ball",
+            "Shadow Ball"
+          ],
+          "iv_byte": 245,
+          "ability_slot": 2
+        },
+        {
+          "species": 531,
+          "species_name": "Audino",
+          "level": 56,
+          "item": 674,
+          "item_name": "Audinite",
+          "moves": [
+            347,
+            605,
+            53,
+            273
+          ],
+          "move_names": [
+            "Calm Mind",
+            "Dazzling Gleam",
+            "Flamethrower",
+            "Wish"
+          ],
+          "iv_byte": 250,
+          "ability_slot": 2
+        }
+      ]
+    },
+    {
+      "bw1_trainer_id": 586,
+      "name": "Team Plasma King N (Black)",
+      "ai_flags": 7,
+      "tier": "climax",
+      "lesson": "Legendary ideals duel & full-spectrum Unova team synergy",
+      "roster": [
+        {
+          "species": 565,
+          "species_name": "Carracosta",
+          "level": 56,
+          "item": 275,
+          "item_name": "Focus Sash",
+          "moves": [
+            504,
+            127,
+            444,
+            453
+          ],
+          "move_names": [
+            "Shell Smash",
+            "Waterfall",
+            "Stone Edge",
+            "Aqua Jet"
+          ],
+          "iv_byte": 250,
+          "ability_slot": 2
+        },
+        {
+          "species": 567,
+          "species_name": "Archeops",
+          "level": 56,
+          "item": 556,
+          "item_name": "Flying Gem",
+          "moves": [
+            512,
+            444,
+            89,
+            369
+          ],
+          "move_names": [
+            "Acrobatics",
+            "Stone Edge",
+            "Earthquake",
+            "U-turn"
+          ],
+          "iv_byte": 250,
+          "ability_slot": 1
+        },
+        {
+          "species": 584,
+          "species_name": "Vanilluxe",
+          "level": 56,
+          "item": 297,
+          "item_name": "Choice Specs",
+          "moves": [
+            59,
+            573,
+            430,
+            324
+          ],
+          "move_names": [
+            "Blizzard",
+            "Freeze-Dry",
+            "Flash Cannon",
+            "Signal Beam"
+          ],
+          "iv_byte": 250,
+          "ability_slot": 2
+        },
+        {
+          "species": 601,
+          "species_name": "Klinklang",
+          "level": 57,
+          "item": 541,
+          "item_name": "Air Balloon",
+          "moves": [
+            508,
+            544,
+            528,
+            216
+          ],
+          "move_names": [
+            "Shift Gear",
+            "Gear Grind",
+            "Wild Charge",
+            "Return"
+          ],
+          "iv_byte": 250,
+          "ability_slot": 3
+        },
+        {
+          "species": 571,
+          "species_name": "Zoroark",
+          "level": 57,
+          "item": 270,
+          "item_name": "Life Orb",
+          "moves": [
+            417,
+            539,
+            53,
+            411
+          ],
+          "move_names": [
+            "Nasty Plot",
+            "Night Daze",
+            "Flamethrower",
+            "Focus Blast"
+          ],
+          "iv_byte": 255,
+          "ability_slot": 1
+        },
+        {
+          "species": 644,
+          "species_name": "Zekrom",
+          "level": 58,
+          "item": 242,
+          "item_name": "Magnet",
+          "moves": [
+            559,
+            337,
+            242,
+            428
+          ],
+          "move_names": [
+            "Fusion Bolt",
+            "Dragon Claw",
+            "Crunch",
+            "Zen Headbutt"
+          ],
+          "iv_byte": 255,
+          "ability_slot": 1
+        }
+      ]
+    },
+    {
+      "bw1_trainer_id": 587,
+      "name": "Team Plasma King N (White)",
+      "ai_flags": 7,
+      "tier": "climax",
+      "lesson": "Legendary truth duel & full-spectrum Unova team synergy",
+      "roster": [
+        {
+          "species": 565,
+          "species_name": "Carracosta",
+          "level": 56,
+          "item": 275,
+          "item_name": "Focus Sash",
+          "moves": [
+            504,
+            127,
+            444,
+            453
+          ],
+          "move_names": [
+            "Shell Smash",
+            "Waterfall",
+            "Stone Edge",
+            "Aqua Jet"
+          ],
+          "iv_byte": 250,
+          "ability_slot": 2
+        },
+        {
+          "species": 567,
+          "species_name": "Archeops",
+          "level": 56,
+          "item": 556,
+          "item_name": "Flying Gem",
+          "moves": [
+            512,
+            444,
+            89,
+            369
+          ],
+          "move_names": [
+            "Acrobatics",
+            "Stone Edge",
+            "Earthquake",
+            "U-turn"
+          ],
+          "iv_byte": 250,
+          "ability_slot": 1
+        },
+        {
+          "species": 584,
+          "species_name": "Vanilluxe",
+          "level": 56,
+          "item": 297,
+          "item_name": "Choice Specs",
+          "moves": [
+            59,
+            573,
+            430,
+            324
+          ],
+          "move_names": [
+            "Blizzard",
+            "Freeze-Dry",
+            "Flash Cannon",
+            "Signal Beam"
+          ],
+          "iv_byte": 250,
+          "ability_slot": 2
+        },
+        {
+          "species": 601,
+          "species_name": "Klinklang",
+          "level": 57,
+          "item": 541,
+          "item_name": "Air Balloon",
+          "moves": [
+            508,
+            544,
+            528,
+            216
+          ],
+          "move_names": [
+            "Shift Gear",
+            "Gear Grind",
+            "Wild Charge",
+            "Return"
+          ],
+          "iv_byte": 250,
+          "ability_slot": 3
+        },
+        {
+          "species": 571,
+          "species_name": "Zoroark",
+          "level": 57,
+          "item": 270,
+          "item_name": "Life Orb",
+          "moves": [
+            417,
+            539,
+            53,
+            411
+          ],
+          "move_names": [
+            "Nasty Plot",
+            "Night Daze",
+            "Flamethrower",
+            "Focus Blast"
+          ],
+          "iv_byte": 255,
+          "ability_slot": 1
+        },
+        {
+          "species": 643,
+          "species_name": "Reshiram",
+          "level": 58,
+          "item": 249,
+          "item_name": "Charcoal",
+          "moves": [
+            558,
+            406,
+            326,
+            414
+          ],
+          "move_names": [
+            "Fusion Flare",
+            "Dragon Pulse",
+            "Extrasensory",
+            "Earth Power"
+          ],
+          "iv_byte": 255,
+          "ability_slot": 1
+        }
+      ]
+    },
+    {
+      "bw1_trainer_id": 232,
+      "name": "Team Plasma Ghetsis",
+      "ai_flags": 7,
+      "tier": "climax",
+      "lesson": "Act I Final Exam: Sandstorm disruption + Hydreigon + Mega Tyranitar Ace",
+      "roster": [
+        {
+          "species": 563,
+          "species_name": "Cofagrigus",
+          "level": 57,
+          "item": 234,
+          "item_name": "Leftovers",
+          "moves": [
+            92,
+            506,
+            182,
+            776
+          ],
+          "move_names": [
+            "Toxic",
+            "Hex",
+            "Protect",
+            "Body Press"
+          ],
+          "iv_byte": 255,
+          "ability_slot": 1
+        },
+        {
+          "species": 626,
+          "species_name": "Bouffalant",
+          "level": 57,
+          "item": 220,
+          "item_name": "Choice Band",
+          "moves": [
+            543,
+            89,
+            528,
+            224
+          ],
+          "move_names": [
+            "Head Charge",
+            "Earthquake",
+            "Wild Charge",
+            "Megahorn"
+          ],
+          "iv_byte": 255,
+          "ability_slot": 1
+        },
+        {
+          "species": 537,
+          "species_name": "Seismitoad",
+          "level": 57,
+          "item": 158,
+          "item_name": "Sitrus Berry",
+          "moves": [
+            446,
+            503,
+            414,
+            482
+          ],
+          "move_names": [
+            "Stealth Rock",
+            "Scald",
+            "Earth Power",
+            "Sludge Wave"
+          ],
+          "iv_byte": 255,
+          "ability_slot": 3
+        },
+        {
+          "species": 625,
+          "species_name": "Bisharp",
+          "level": 58,
+          "item": 275,
+          "item_name": "Focus Sash",
+          "moves": [
+            14,
+            389,
+            442,
+            67
+          ],
+          "move_names": [
+            "Swords Dance",
+            "Sucker Punch",
+            "Iron Head",
+            "Low Kick"
+          ],
+          "iv_byte": 255,
+          "ability_slot": 1
+        },
+        {
+          "species": 604,
+          "species_name": "Eelektross",
+          "level": 58,
+          "item": 268,
+          "item_name": "Expert Belt",
+          "moves": [
+            85,
+            53,
+            202,
+            409
+          ],
+          "move_names": [
+            "Thunderbolt",
+            "Flamethrower",
+            "Giga Drain",
+            "Drain Punch"
+          ],
+          "iv_byte": 255,
+          "ability_slot": 1
+        },
+        {
+          "species": 248,
+          "species_name": "Tyranitar",
+          "level": 59,
+          "item": 652,
+          "item_name": "Tyranitarite",
+          "moves": [
+            349,
+            242,
+            444,
+            89
+          ],
+          "move_names": [
+            "Dragon Dance",
+            "Crunch",
+            "Stone Edge",
+            "Earthquake"
+          ],
+          "iv_byte": 255,
+          "ability_slot": 1
+        }
+      ]
+    },
+    {
+      "bw1_trainer_id": 563,
+      "name": "Elite Four Shauntal (Rematch)",
+      "ai_flags": 7,
+      "tier": "postgame_boss",
+      "lesson": "Postgame Burn/Hex + Ghost/Ground Mega Golurk rematch (Cap 75)",
+      "roster": [
+        {
+          "species": 563,
+          "species_name": "Cofagrigus",
+          "level": 72,
+          "item": 234,
+          "item_name": "Leftovers",
+          "moves": [
+            261,
+            506,
+            776,
+            220
+          ],
+          "move_names": [
+            "Will-O-Wisp",
+            "Hex",
+            "Body Press",
+            "Pain Split"
+          ],
+          "iv_byte": 255,
+          "ability_slot": 1
+        },
+        {
+          "species": 593,
+          "species_name": "Jellicent",
+          "level": 72,
+          "item": 158,
+          "item_name": "Sitrus Berry",
+          "moves": [
+            503,
+            247,
+            58,
+            105
+          ],
+          "move_names": [
+            "Scald",
+            "Shadow Ball",
+            "Ice Beam",
+            "Recover"
+          ],
+          "iv_byte": 255,
+          "ability_slot": 1
+        },
+        {
+          "species": 478,
+          "species_name": "Froslass",
+          "level": 73,
+          "item": 275,
+          "item_name": "Focus Sash",
+          "moves": [
+            59,
+            247,
+            85,
+            191
+          ],
+          "move_names": [
+            "Blizzard",
+            "Shadow Ball",
+            "Thunderbolt",
+            "Spikes"
+          ],
+          "iv_byte": 255,
+          "ability_slot": 3
+        },
+        {
+          "species": 426,
+          "species_name": "Drifblim",
+          "level": 73,
+          "item": 158,
+          "item_name": "Sitrus Berry",
+          "moves": [
+            347,
+            247,
+            403,
+            261
+          ],
+          "move_names": [
+            "Calm Mind",
+            "Shadow Ball",
+            "Air Slash",
+            "Will-O-Wisp"
+          ],
+          "iv_byte": 255,
+          "ability_slot": 2
+        },
+        {
+          "species": 609,
+          "species_name": "Chandelure",
+          "level": 73,
+          "item": 287,
+          "item_name": "Choice Scarf",
+          "moves": [
+            247,
+            126,
+            412,
+            271
+          ],
+          "move_names": [
+            "Shadow Ball",
+            "Fire Blast",
+            "Energy Ball",
+            "Trick"
+          ],
+          "iv_byte": 255,
+          "ability_slot": 1
+        },
+        {
+          "species": 623,
+          "species_name": "Golurk",
+          "level": 74,
+          "item": 722,
+          "item_name": "Golurkite",
+          "moves": [
+            809,
+            89,
+            8,
+            409
+          ],
+          "move_names": [
+            "Poltergeist",
+            "Earthquake",
+            "Ice Punch",
+            "Drain Punch"
+          ],
+          "iv_byte": 255,
+          "ability_slot": 1
+        }
+      ]
+    },
+    {
+      "bw1_trainer_id": 564,
+      "name": "Elite Four Marshal (Rematch)",
+      "ai_flags": 7,
+      "tier": "postgame_boss",
+      "lesson": "Postgame Fighting hyper-offense & Mega Gallade rematch (Cap 75)",
+      "roster": [
+        {
+          "species": 286,
+          "species_name": "Breloom",
+          "level": 72,
+          "item": 275,
+          "item_name": "Focus Sash",
+          "moves": [
+            147,
+            331,
+            183,
+            317
+          ],
+          "move_names": [
+            "Spore",
+            "Bullet Seed",
+            "Mach Punch",
+            "Rock Tomb"
+          ],
+          "iv_byte": 255,
+          "ability_slot": 3
+        },
+        {
+          "species": 538,
+          "species_name": "Throh",
+          "level": 72,
+          "item": 234,
+          "item_name": "Leftovers",
+          "moves": [
+            339,
+            480,
+            282,
+            444
+          ],
+          "move_names": [
+            "Bulk Up",
+            "Storm Throw",
+            "Knock Off",
+            "Stone Edge"
+          ],
+          "iv_byte": 255,
+          "ability_slot": 1
+        },
+        {
+          "species": 539,
+          "species_name": "Sawk",
+          "level": 73,
+          "item": 220,
+          "item_name": "Choice Band",
+          "moves": [
+            370,
+            444,
+            398,
+            282
+          ],
+          "move_names": [
+            "Close Combat",
+            "Stone Edge",
+            "Poison Jab",
+            "Knock Off"
+          ],
+          "iv_byte": 255,
+          "ability_slot": 1
+        },
+        {
+          "species": 454,
+          "species_name": "Toxicroak",
+          "level": 73,
+          "item": 270,
+          "item_name": "Life Orb",
+          "moves": [
+            14,
+            409,
+            441,
+            389
+          ],
+          "move_names": [
+            "Swords Dance",
+            "Drain Punch",
+            "Gunk Shot",
+            "Sucker Punch"
+          ],
+          "iv_byte": 255,
+          "ability_slot": 2
+        },
+        {
+          "species": 534,
+          "species_name": "Conkeldurr",
+          "level": 73,
+          "item": 273,
+          "item_name": "Flame Orb",
+          "moves": [
+            409,
+            183,
+            282,
+            8
+          ],
+          "move_names": [
+            "Drain Punch",
+            "Mach Punch",
+            "Knock Off",
+            "Ice Punch"
+          ],
+          "iv_byte": 255,
+          "ability_slot": 1
+        },
+        {
+          "species": 475,
+          "species_name": "Gallade",
+          "level": 74,
+          "item": 673,
+          "item_name": "Galladite",
+          "moves": [
+            14,
+            370,
+            427,
+            425
+          ],
+          "move_names": [
+            "Swords Dance",
+            "Close Combat",
+            "Psycho Cut",
+            "Shadow Sneak"
+          ],
+          "iv_byte": 255,
+          "ability_slot": 3
+        }
+      ]
+    },
+    {
+      "bw1_trainer_id": 565,
+      "name": "Elite Four Grimsley (Rematch)",
+      "ai_flags": 7,
+      "tier": "postgame_boss",
+      "lesson": "Postgame Dark pivot pressure & Mega Sharpedo rematch (Cap 75)",
+      "roster": [
+        {
+          "species": 510,
+          "species_name": "Liepard",
+          "level": 72,
+          "item": 275,
+          "item_name": "Focus Sash",
+          "moves": [
+            252,
+            492,
+            86,
+            369
+          ],
+          "move_names": [
+            "Fake Out",
+            "Foul Play",
+            "Thunder Wave",
+            "U-turn"
+          ],
+          "iv_byte": 255,
+          "ability_slot": 3
+        },
+        {
+          "species": 560,
+          "species_name": "Scrafty",
+          "level": 72,
+          "item": 157,
+          "item_name": "Lum Berry",
+          "moves": [
+            349,
+            409,
+            242,
+            8
+          ],
+          "move_names": [
+            "Dragon Dance",
+            "Drain Punch",
+            "Crunch",
+            "Ice Punch"
+          ],
+          "iv_byte": 255,
+          "ability_slot": 3
+        },
+        {
+          "species": 452,
+          "species_name": "Drapion",
+          "level": 73,
+          "item": 232,
+          "item_name": "Scope Lens",
+          "moves": [
+            440,
+            400,
+            89,
+            14
+          ],
+          "move_names": [
+            "Cross Poison",
+            "Night Slash",
+            "Earthquake",
+            "Swords Dance"
+          ],
+          "iv_byte": 255,
+          "ability_slot": 2
+        },
+        {
+          "species": 553,
+          "species_name": "Krookodile",
+          "level": 73,
+          "item": 287,
+          "item_name": "Choice Scarf",
+          "moves": [
+            89,
+            242,
+            444,
+            370
+          ],
+          "move_names": [
+            "Earthquake",
+            "Crunch",
+            "Stone Edge",
+            "Close Combat"
+          ],
+          "iv_byte": 255,
+          "ability_slot": 1
+        },
+        {
+          "species": 625,
+          "species_name": "Bisharp",
+          "level": 73,
+          "item": 270,
+          "item_name": "Life Orb",
+          "moves": [
+            14,
+            389,
+            442,
+            67
+          ],
+          "move_names": [
+            "Swords Dance",
+            "Sucker Punch",
+            "Iron Head",
+            "Low Kick"
+          ],
+          "iv_byte": 255,
+          "ability_slot": 1
+        },
+        {
+          "species": 319,
+          "species_name": "Sharpedo",
+          "level": 74,
+          "item": 676,
+          "item_name": "Sharpedonite",
+          "moves": [
+            182,
+            127,
+            242,
+            423
+          ],
+          "move_names": [
+            "Protect",
+            "Waterfall",
+            "Crunch",
+            "Ice Fang"
+          ],
+          "iv_byte": 255,
+          "ability_slot": 3
+        }
+      ]
+    },
+    {
+      "bw1_trainer_id": 566,
+      "name": "Elite Four Caitlin (Rematch)",
+      "ai_flags": 7,
+      "tier": "postgame_boss",
+      "lesson": "Postgame Psychic/Steel control & Mega Audino rematch (Cap 75)",
+      "roster": [
+        {
+          "species": 518,
+          "species_name": "Musharna",
+          "level": 72,
+          "item": 234,
+          "item_name": "Leftovers",
+          "moves": [
+            347,
+            473,
+            585,
+            236
+          ],
+          "move_names": [
+            "Calm Mind",
+            "Psyshock",
+            "Moonblast",
+            "Moonlight"
+          ],
+          "iv_byte": 255,
+          "ability_slot": 2
+        },
+        {
+          "species": 561,
+          "species_name": "Sigilyph",
+          "level": 72,
+          "item": 273,
+          "item_name": "Flame Orb",
+          "moves": [
+            322,
+            500,
+            403,
+            355
+          ],
+          "move_names": [
+            "Cosmic Power",
+            "Stored Power",
+            "Air Slash",
+            "Roost"
+          ],
+          "iv_byte": 255,
+          "ability_slot": 2
+        },
+        {
+          "species": 437,
+          "species_name": "Bronzong",
+          "level": 73,
+          "item": 269,
+          "item_name": "Light Clay",
+          "moves": [
+            446,
+            360,
+            89,
+            95
+          ],
+          "move_names": [
+            "Stealth Rock",
+            "Gyro Ball",
+            "Earthquake",
+            "Hypnosis"
+          ],
+          "iv_byte": 255,
+          "ability_slot": 1
+        },
+        {
+          "species": 579,
+          "species_name": "Reuniclus",
+          "level": 73,
+          "item": 270,
+          "item_name": "Life Orb",
+          "moves": [
+            94,
+            411,
+            247,
+            105
+          ],
+          "move_names": [
+            "Psychic",
+            "Focus Blast",
+            "Shadow Ball",
+            "Recover"
+          ],
+          "iv_byte": 255,
+          "ability_slot": 2
+        },
+        {
+          "species": 376,
+          "species_name": "Metagross",
+          "level": 73,
+          "item": 813,
+          "item_name": "Assault Vest",
+          "moves": [
+            309,
+            428,
+            89,
+            418
+          ],
+          "move_names": [
+            "Meteor Mash",
+            "Zen Headbutt",
+            "Earthquake",
+            "Bullet Punch"
+          ],
+          "iv_byte": 255,
+          "ability_slot": 1
+        },
+        {
+          "species": 531,
+          "species_name": "Audino",
+          "level": 74,
+          "item": 674,
+          "item_name": "Audinite",
+          "moves": [
+            347,
+            605,
+            53,
+            273
+          ],
+          "move_names": [
+            "Calm Mind",
+            "Dazzling Gleam",
+            "Flamethrower",
+            "Wish"
+          ],
+          "iv_byte": 255,
+          "ability_slot": 2
+        }
+      ]
+    },
+    {
+      "bw1_trainer_id": 407,
+      "name": "Champion Alder (BW1 Postgame)",
+      "ai_flags": 7,
+      "tier": "postgame_boss",
+      "lesson": "Act I Postgame Champion Capstone: Bug/Dragon/Quiver Dance Volcarona (Cap 75)",
+      "roster": [
+        {
+          "species": 617,
+          "species_name": "Accelgor",
+          "level": 74,
+          "item": 275,
+          "item_name": "Focus Sash",
+          "moves": [
+            405,
+            411,
+            412,
+            227
+          ],
+          "move_names": [
+            "Bug Buzz",
+            "Focus Blast",
+            "Energy Ball",
+            "Encore"
+          ],
+          "iv_byte": 255,
+          "ability_slot": 3
+        },
+        {
+          "species": 626,
+          "species_name": "Bouffalant",
+          "level": 74,
+          "item": 220,
+          "item_name": "Choice Band",
+          "moves": [
+            543,
+            89,
+            528,
+            224
+          ],
+          "move_names": [
+            "Head Charge",
+            "Earthquake",
+            "Wild Charge",
+            "Megahorn"
+          ],
+          "iv_byte": 255,
+          "ability_slot": 1
+        },
+        {
+          "species": 621,
+          "species_name": "Druddigon",
+          "level": 75,
+          "item": 540,
+          "item_name": "Rocky Helmet",
+          "moves": [
+            200,
+            89,
+            389,
+            137
+          ],
+          "move_names": [
+            "Outrage",
+            "Earthquake",
+            "Sucker Punch",
+            "Glare"
+          ],
+          "iv_byte": 255,
+          "ability_slot": 1
+        },
+        {
+          "species": 584,
+          "species_name": "Vanilluxe",
+          "level": 75,
+          "item": 297,
+          "item_name": "Choice Specs",
+          "moves": [
+            59,
+            573,
+            430,
+            324
+          ],
+          "move_names": [
+            "Blizzard",
+            "Freeze-Dry",
+            "Flash Cannon",
+            "Signal Beam"
+          ],
+          "iv_byte": 255,
+          "ability_slot": 2
+        },
+        {
+          "species": 589,
+          "species_name": "Escavalier",
+          "level": 75,
+          "item": 813,
+          "item_name": "Assault Vest",
+          "moves": [
+            224,
+            442,
+            529,
+            282
+          ],
+          "move_names": [
+            "Megahorn",
+            "Iron Head",
+            "Drill Run",
+            "Knock Off"
+          ],
+          "iv_byte": 255,
+          "ability_slot": 3
+        },
+        {
+          "species": 637,
+          "species_name": "Volcarona",
+          "level": 76,
+          "item": 157,
+          "item_name": "Lum Berry",
+          "moves": [
+            483,
+            552,
+            405,
+            202
+          ],
+          "move_names": [
+            "Quiver Dance",
+            "Fiery Dance",
+            "Bug Buzz",
+            "Giga Drain"
+          ],
+          "iv_byte": 255,
+          "ability_slot": 1
+        }
+      ]
+    },
+    {
+      "bw1_trainer_id": 567,
+      "name": "Champion Cynthia (BW1 Undella)",
+      "ai_flags": 7,
+      "tier": "postgame_boss",
+      "lesson": "Act I Postgame Superboss: Sinnoh Champion Garchomp & balanced core (Cap 75)",
+      "roster": [
+        {
+          "species": 442,
+          "species_name": "Spiritomb",
+          "level": 74,
+          "item": 234,
+          "item_name": "Leftovers",
+          "moves": [
+            261,
+            247,
+            399,
+            389
+          ],
+          "move_names": [
+            "Will-O-Wisp",
+            "Shadow Ball",
+            "Dark Pulse",
+            "Sucker Punch"
+          ],
+          "iv_byte": 255,
+          "ability_slot": 1
+        },
+        {
+          "species": 604,
+          "species_name": "Eelektross",
+          "level": 74,
+          "item": 813,
+          "item_name": "Assault Vest",
+          "moves": [
+            85,
+            53,
+            202,
+            409
+          ],
+          "move_names": [
+            "Thunderbolt",
+            "Flamethrower",
+            "Giga Drain",
+            "Drain Punch"
+          ],
+          "iv_byte": 255,
+          "ability_slot": 1
+        },
+        {
+          "species": 350,
+          "species_name": "Milotic",
+          "level": 75,
+          "item": 273,
+          "item_name": "Flame Orb",
+          "moves": [
+            503,
+            58,
+            105,
+            525
+          ],
+          "move_names": [
+            "Scald",
+            "Ice Beam",
+            "Recover",
+            "Dragon Tail"
+          ],
+          "iv_byte": 255,
+          "ability_slot": 1
+        },
+        {
+          "species": 628,
+          "species_name": "Braviary",
+          "level": 75,
+          "item": 287,
+          "item_name": "Choice Scarf",
+          "moves": [
+            413,
+            370,
+            369,
+            157
+          ],
+          "move_names": [
+            "Brave Bird",
+            "Close Combat",
+            "U-turn",
+            "Rock Slide"
+          ],
+          "iv_byte": 255,
+          "ability_slot": 2
+        },
+        {
+          "species": 448,
+          "species_name": "Lucario",
+          "level": 75,
+          "item": 270,
+          "item_name": "Life Orb",
+          "moves": [
+            370,
+            430,
+            245,
+            8
+          ],
+          "move_names": [
+            "Close Combat",
+            "Flash Cannon",
+            "ExtremeSpeed",
+            "Ice Punch"
+          ],
+          "iv_byte": 255,
+          "ability_slot": 2
+        },
+        {
+          "species": 445,
+          "species_name": "Garchomp",
+          "level": 76,
+          "item": 188,
+          "item_name": "Yache Berry",
+          "moves": [
+            14,
+            89,
+            337,
+            444
+          ],
+          "move_names": [
+            "Swords Dance",
+            "Earthquake",
+            "Dragon Claw",
+            "Stone Edge"
+          ],
+          "iv_byte": 255,
+          "ability_slot": 3
+        }
+      ]
+    },
+    {
+      "bw1_trainer_id": 542,
+      "name": "Game Freak Morimoto (BW1 Postgame)",
+      "ai_flags": 7,
+      "tier": "postgame_boss",
+      "lesson": "Act I Postgame Developer Challenge: Unova elemental triad & speed (Cap 75)",
+      "roster": [
+        {
+          "species": 510,
+          "species_name": "Liepard",
+          "level": 74,
+          "item": 275,
+          "item_name": "Focus Sash",
+          "moves": [
+            252,
+            492,
+            227,
+            86
+          ],
+          "move_names": [
+            "Fake Out",
+            "Foul Play",
+            "Encore",
+            "Thunder Wave"
+          ],
+          "iv_byte": 255,
+          "ability_slot": 3
+        },
+        {
+          "species": 516,
+          "species_name": "Simipour",
+          "level": 74,
+          "item": 270,
+          "item_name": "Life Orb",
+          "moves": [
+            56,
+            58,
+            411,
+            417
+          ],
+          "move_names": [
+            "Hydro Pump",
+            "Ice Beam",
+            "Focus Blast",
+            "Nasty Plot"
+          ],
+          "iv_byte": 255,
+          "ability_slot": 3
+        },
+        {
+          "species": 514,
+          "species_name": "Simisear",
+          "level": 75,
+          "item": 297,
+          "item_name": "Choice Specs",
+          "moves": [
+            126,
+            411,
+            447,
+            417
+          ],
+          "move_names": [
+            "Fire Blast",
+            "Focus Blast",
+            "Grass Knot",
+            "Nasty Plot"
+          ],
+          "iv_byte": 255,
+          "ability_slot": 3
+        },
+        {
+          "species": 512,
+          "species_name": "Simisage",
+          "level": 75,
+          "item": 275,
+          "item_name": "Focus Sash",
+          "moves": [
+            437,
+            276,
+            157,
+            512
+          ],
+          "move_names": [
+            "Leaf Storm",
+            "Superpower",
+            "Rock Slide",
+            "Acrobatics"
+          ],
+          "iv_byte": 255,
+          "ability_slot": 3
+        },
+        {
+          "species": 528,
+          "species_name": "Swoobat",
+          "level": 75,
+          "item": 158,
+          "item_name": "Sitrus Berry",
+          "moves": [
+            347,
+            500,
+            403,
+            202
+          ],
+          "move_names": [
+            "Calm Mind",
+            "Stored Power",
+            "Air Slash",
+            "Giga Drain"
+          ],
+          "iv_byte": 255,
+          "ability_slot": 3
+        },
+        {
+          "species": 523,
+          "species_name": "Zebstrika",
+          "level": 76,
+          "item": 268,
+          "item_name": "Expert Belt",
+          "moves": [
+            85,
+            315,
+            521,
+            237
+          ],
+          "move_names": [
+            "Thunderbolt",
+            "Overheat",
+            "Volt Switch",
+            "Hidden Power"
+          ],
+          "iv_byte": 255,
+          "ability_slot": 1
+        }
+      ]
+    },
+    {
+      "bw1_trainer_id": 64,
+      "name": "N (Accumula)",
+      "ai_flags": 7,
+      "tier": "rival_early",
+      "roster": [
+        {
+          "species": 509,
+          "species_name": "Purrloin",
+          "level": 7,
+          "item": 155,
+          "item_name": "Oran Berry",
+          "moves": [
+            10,
+            45,
+            274,
+            28
+          ],
+          "move_names": [
+            "Scratch",
+            "Growl",
+            "Assist",
+            "Sand-Attack"
+          ],
+          "iv_byte": 110,
+          "ability_slot": 3
+        }
+      ]
+    },
+    {
+      "bw1_trainer_id": 65,
+      "name": "N (Nacrene)",
+      "ai_flags": 7,
+      "tier": "rival_early",
+      "roster": [
+        {
+          "species": 519,
+          "species_name": "Pidove",
+          "level": 15,
+          "item": 0,
+          "item_name": "None",
+          "moves": [
+            98,
+            16,
+            526,
+            45
+          ],
+          "move_names": [
+            "Quick Attack",
+            "Gust",
+            "Work Up",
+            "Growl"
+          ],
+          "iv_byte": 130,
+          "ability_slot": 2
+        },
+        {
+          "species": 535,
+          "species_name": "Tympole",
+          "level": 15,
+          "item": 155,
+          "item_name": "Oran Berry",
+          "moves": [
+            61,
+            341,
+            48,
+            496
+          ],
+          "move_names": [
+            "BubbleBeam",
+            "Mud Shot",
+            "Supersonic",
+            "Round"
+          ],
+          "iv_byte": 135,
+          "ability_slot": 1
+        },
+        {
+          "species": 532,
+          "species_name": "Timburr",
+          "level": 16,
+          "item": 155,
+          "item_name": "Oran Berry",
+          "moves": [
+            67,
+            88,
+            358,
+            339
+          ],
+          "move_names": [
+            "Low Kick",
+            "Rock Throw",
+            "Wake-Up Slap",
+            "Bulk Up"
+          ],
+          "iv_byte": 145,
+          "ability_slot": 1
+        }
+      ]
+    },
+    {
+      "bw1_trainer_id": 89,
+      "name": "N (Nimbasa)",
+      "ai_flags": 7,
+      "tier": "rival_mid",
+      "roster": [
+        {
+          "species": 551,
+          "species_name": "Sandile",
+          "level": 24,
+          "item": 237,
+          "item_name": "Soft Sand",
+          "moves": [
+            242,
+            523,
+            317,
+            207
+          ],
+          "move_names": [
+            "Crunch",
+            "Bulldoze",
+            "Rock Tomb",
+            "Swagger"
+          ],
+          "iv_byte": 185,
+          "ability_slot": 1
+        },
+        {
+          "species": 554,
+          "species_name": "Darumaka",
+          "level": 24,
+          "item": 249,
+          "item_name": "Charcoal",
+          "moves": [
+            424,
+            29,
+            263,
+            526
+          ],
+          "move_names": [
+            "Fire Fang",
+            "Headbutt",
+            "Facade",
+            "Work Up"
+          ],
+          "iv_byte": 185,
+          "ability_slot": 1
+        },
+        {
+          "species": 559,
+          "species_name": "Scraggy",
+          "level": 24,
+          "item": 538,
+          "item_name": "Eviolite",
+          "moves": [
+            280,
+            371,
+            29,
+            339
+          ],
+          "move_names": [
+            "Brick Break",
+            "Payback",
+            "Headbutt",
+            "Bulk Up"
+          ],
+          "iv_byte": 185,
+          "ability_slot": 3
+        },
+        {
+          "species": 561,
+          "species_name": "Sigilyph",
+          "level": 25,
+          "item": 158,
+          "item_name": "Sitrus Berry",
+          "moves": [
+            60,
+            314,
+            366,
+            115
+          ],
+          "move_names": [
+            "Psybeam",
+            "Air Cutter",
+            "Tailwind",
+            "Reflect"
+          ],
+          "iv_byte": 195,
+          "ability_slot": 2
+        }
+      ]
+    },
+    {
+      "bw1_trainer_id": 218,
+      "name": "N (Chargestone)",
+      "ai_flags": 7,
+      "tier": "rival_mid",
+      "roster": [
+        {
+          "species": 525,
+          "species_name": "Boldore",
+          "level": 30,
+          "item": 538,
+          "item_name": "Eviolite",
+          "moves": [
+            446,
+            157,
+            523,
+            334
+          ],
+          "move_names": [
+            "Stealth Rock",
+            "Rock Slide",
+            "Bulldoze",
+            "Iron Defense"
+          ],
+          "iv_byte": 200,
+          "ability_slot": 1
+        },
+        {
+          "species": 595,
+          "species_name": "Joltik",
+          "level": 30,
+          "item": 275,
+          "item_name": "Focus Sash",
+          "moves": [
+            527,
+            324,
+            412,
+            521
+          ],
+          "move_names": [
+            "Electroweb",
+            "Signal Beam",
+            "Energy Ball",
+            "Volt Switch"
+          ],
+          "iv_byte": 200,
+          "ability_slot": 1
+        },
+        {
+          "species": 597,
+          "species_name": "Ferroseed",
+          "level": 30,
+          "item": 540,
+          "item_name": "Rocky Helmet",
+          "moves": [
+            360,
+            402,
+            73,
+            86
+          ],
+          "move_names": [
+            "Gyro Ball",
+            "Seed Bomb",
+            "Leech Seed",
+            "Thunder Wave"
+          ],
+          "iv_byte": 200,
+          "ability_slot": 1
+        },
+        {
+          "species": 600,
+          "species_name": "Klang",
+          "level": 31,
+          "item": 158,
+          "item_name": "Sitrus Berry",
+          "moves": [
+            508,
+            544,
+            521,
+            216
+          ],
+          "move_names": [
+            "Shift Gear",
+            "Gear Grind",
+            "Volt Switch",
+            "Return"
+          ],
+          "iv_byte": 210,
+          "ability_slot": 3
+        }
+      ]
+    },
+    {
+      "bw1_trainer_id": 403,
+      "name": "Cheren (Route 4 - Pignite)",
+      "ai_flags": 7,
+      "tier": "rival_mid",
+      "roster": [
+        {
+          "species": 519,
+          "species_name": "Pidove",
+          "level": 20,
+          "item": 0,
+          "item_name": "None",
+          "moves": [
+            98,
+            314,
+            526,
+            355
+          ],
+          "move_names": [
+            "Quick Attack",
+            "Air Cutter",
+            "Work Up",
+            "Roost"
+          ],
+          "iv_byte": 155,
+          "ability_slot": 2
+        },
+        {
+          "species": 510,
+          "species_name": "Liepard",
+          "level": 20,
+          "item": 155,
+          "item_name": "Oran Berry",
+          "moves": [
+            252,
+            228,
+            154,
+            28
+          ],
+          "move_names": [
+            "Fake Out",
+            "Pursuit",
+            "Fury Swipes",
+            "Sand-Attack"
+          ],
+          "iv_byte": 165,
+          "ability_slot": 3
+        },
+        {
+          "species": 511,
+          "species_name": "Pansage",
+          "level": 20,
+          "item": 155,
+          "item_name": "Oran Berry",
+          "moves": [
+            22,
+            44,
+            526,
+            512
+          ],
+          "move_names": [
+            "Vine Whip",
+            "Bite",
+            "Work Up",
+            "Acrobatics"
+          ],
+          "iv_byte": 165,
+          "ability_slot": 3
+        },
+        {
+          "species": 499,
+          "species_name": "Pignite",
+          "level": 22,
+          "item": 158,
+          "item_name": "Sitrus Berry",
+          "moves": [
+            488,
+            292,
+            205,
+            526
+          ],
+          "move_names": [
+            "Flame Charge",
+            "Arm Thrust",
+            "Rollout",
+            "Work Up"
+          ],
+          "iv_byte": 185,
+          "ability_slot": 1
+        }
+      ]
+    },
+    {
+      "bw1_trainer_id": 404,
+      "name": "Cheren (Route 4 - Dewott)",
+      "ai_flags": 7,
+      "tier": "rival_mid",
+      "roster": [
+        {
+          "species": 519,
+          "species_name": "Pidove",
+          "level": 20,
+          "item": 0,
+          "item_name": "None",
+          "moves": [
+            98,
+            314,
+            526,
+            355
+          ],
+          "move_names": [
+            "Quick Attack",
+            "Air Cutter",
+            "Work Up",
+            "Roost"
+          ],
+          "iv_byte": 155,
+          "ability_slot": 2
+        },
+        {
+          "species": 510,
+          "species_name": "Liepard",
+          "level": 20,
+          "item": 155,
+          "item_name": "Oran Berry",
+          "moves": [
+            252,
+            228,
+            154,
+            28
+          ],
+          "move_names": [
+            "Fake Out",
+            "Pursuit",
+            "Fury Swipes",
+            "Sand-Attack"
+          ],
+          "iv_byte": 165,
+          "ability_slot": 3
+        },
+        {
+          "species": 513,
+          "species_name": "Pansear",
+          "level": 20,
+          "item": 155,
+          "item_name": "Oran Berry",
+          "moves": [
+            510,
+            44,
+            526,
+            512
+          ],
+          "move_names": [
+            "Incinerate",
+            "Bite",
+            "Work Up",
+            "Acrobatics"
+          ],
+          "iv_byte": 165,
+          "ability_slot": 3
+        },
+        {
+          "species": 502,
+          "species_name": "Dewott",
+          "level": 22,
+          "item": 158,
+          "item_name": "Sitrus Berry",
+          "moves": [
+            534,
+            279,
+            210,
+            453
+          ],
+          "move_names": [
+            "Razor Shell",
+            "Revenge",
+            "Fury Cutter",
+            "Aqua Jet"
+          ],
+          "iv_byte": 185,
+          "ability_slot": 1
+        }
+      ]
+    },
+    {
+      "bw1_trainer_id": 405,
+      "name": "Cheren (Route 4 - Servine)",
+      "ai_flags": 7,
+      "tier": "rival_mid",
+      "roster": [
+        {
+          "species": 519,
+          "species_name": "Pidove",
+          "level": 20,
+          "item": 0,
+          "item_name": "None",
+          "moves": [
+            98,
+            314,
+            526,
+            355
+          ],
+          "move_names": [
+            "Quick Attack",
+            "Air Cutter",
+            "Work Up",
+            "Roost"
+          ],
+          "iv_byte": 155,
+          "ability_slot": 2
+        },
+        {
+          "species": 510,
+          "species_name": "Liepard",
+          "level": 20,
+          "item": 155,
+          "item_name": "Oran Berry",
+          "moves": [
+            252,
+            228,
+            154,
+            28
+          ],
+          "move_names": [
+            "Fake Out",
+            "Pursuit",
+            "Fury Swipes",
+            "Sand-Attack"
+          ],
+          "iv_byte": 165,
+          "ability_slot": 3
+        },
+        {
+          "species": 515,
+          "species_name": "Panpour",
+          "level": 20,
+          "item": 155,
+          "item_name": "Oran Berry",
+          "moves": [
+            352,
+            44,
+            526,
+            512
+          ],
+          "move_names": [
+            "Water Pulse",
+            "Bite",
+            "Work Up",
+            "Acrobatics"
+          ],
+          "iv_byte": 165,
+          "ability_slot": 3
+        },
+        {
+          "species": 496,
+          "species_name": "Servine",
+          "level": 22,
+          "item": 158,
+          "item_name": "Sitrus Berry",
+          "moves": [
+            536,
+            73,
+            489,
+            21
+          ],
+          "move_names": [
+            "Leaf Tornado",
+            "Leech Seed",
+            "Coil",
+            "Slam"
+          ],
+          "iv_byte": 185,
+          "ability_slot": 3
+        }
+      ]
+    },
+    {
+      "bw1_trainer_id": 90,
+      "name": "Cheren (Route 5 - Pignite)",
+      "ai_flags": 7,
+      "tier": "rival_mid",
+      "roster": [
+        {
+          "species": 510,
+          "species_name": "Liepard",
+          "level": 26,
+          "item": 189,
+          "item_name": "Chople Berry",
+          "moves": [
+            252,
+            400,
+            332,
+            86
+          ],
+          "move_names": [
+            "Fake Out",
+            "Night Slash",
+            "Aerial Ace",
+            "Thunder Wave"
+          ],
+          "iv_byte": 185,
+          "ability_slot": 3
+        },
+        {
+          "species": 520,
+          "species_name": "Tranquill",
+          "level": 26,
+          "item": 0,
+          "item_name": "None",
+          "moves": [
+            314,
+            98,
+            526,
+            355
+          ],
+          "move_names": [
+            "Air Cutter",
+            "Quick Attack",
+            "Work Up",
+            "Roost"
+          ],
+          "iv_byte": 185,
+          "ability_slot": 2
+        },
+        {
+          "species": 507,
+          "species_name": "Herdier",
+          "level": 27,
+          "item": 158,
+          "item_name": "Sitrus Berry",
+          "moves": [
+            36,
+            242,
+            422,
+            526
+          ],
+          "move_names": [
+            "Take Down",
+            "Crunch",
+            "Thunder Fang",
+            "Work Up"
+          ],
+          "iv_byte": 190,
+          "ability_slot": 1
+        },
+        {
+          "species": 499,
+          "species_name": "Pignite",
+          "level": 28,
+          "item": 268,
+          "item_name": "Expert Belt",
+          "moves": [
+            535,
+            280,
+            528,
+            523
+          ],
+          "move_names": [
+            "Heat Crash",
+            "Brick Break",
+            "Wild Charge",
+            "Bulldoze"
+          ],
+          "iv_byte": 200,
+          "ability_slot": 1
+        }
+      ]
+    },
+    {
+      "bw1_trainer_id": 91,
+      "name": "Cheren (Route 5 - Dewott)",
+      "ai_flags": 7,
+      "tier": "rival_mid",
+      "roster": [
+        {
+          "species": 510,
+          "species_name": "Liepard",
+          "level": 26,
+          "item": 189,
+          "item_name": "Chople Berry",
+          "moves": [
+            252,
+            400,
+            332,
+            86
+          ],
+          "move_names": [
+            "Fake Out",
+            "Night Slash",
+            "Aerial Ace",
+            "Thunder Wave"
+          ],
+          "iv_byte": 185,
+          "ability_slot": 3
+        },
+        {
+          "species": 520,
+          "species_name": "Tranquill",
+          "level": 26,
+          "item": 0,
+          "item_name": "None",
+          "moves": [
+            314,
+            98,
+            526,
+            355
+          ],
+          "move_names": [
+            "Air Cutter",
+            "Quick Attack",
+            "Work Up",
+            "Roost"
+          ],
+          "iv_byte": 185,
+          "ability_slot": 2
+        },
+        {
+          "species": 507,
+          "species_name": "Herdier",
+          "level": 27,
+          "item": 158,
+          "item_name": "Sitrus Berry",
+          "moves": [
+            36,
+            242,
+            422,
+            526
+          ],
+          "move_names": [
+            "Take Down",
+            "Crunch",
+            "Thunder Fang",
+            "Work Up"
+          ],
+          "iv_byte": 190,
+          "ability_slot": 1
+        },
+        {
+          "species": 502,
+          "species_name": "Dewott",
+          "level": 28,
+          "item": 268,
+          "item_name": "Expert Belt",
+          "moves": [
+            534,
+            58,
+            404,
+            453
+          ],
+          "move_names": [
+            "Razor Shell",
+            "Ice Beam",
+            "X-Scissor",
+            "Aqua Jet"
+          ],
+          "iv_byte": 200,
+          "ability_slot": 1
+        }
+      ]
+    },
+    {
+      "bw1_trainer_id": 92,
+      "name": "Cheren (Route 5 - Servine)",
+      "ai_flags": 7,
+      "tier": "rival_mid",
+      "roster": [
+        {
+          "species": 510,
+          "species_name": "Liepard",
+          "level": 26,
+          "item": 189,
+          "item_name": "Chople Berry",
+          "moves": [
+            252,
+            400,
+            332,
+            86
+          ],
+          "move_names": [
+            "Fake Out",
+            "Night Slash",
+            "Aerial Ace",
+            "Thunder Wave"
+          ],
+          "iv_byte": 185,
+          "ability_slot": 3
+        },
+        {
+          "species": 520,
+          "species_name": "Tranquill",
+          "level": 26,
+          "item": 0,
+          "item_name": "None",
+          "moves": [
+            314,
+            98,
+            526,
+            355
+          ],
+          "move_names": [
+            "Air Cutter",
+            "Quick Attack",
+            "Work Up",
+            "Roost"
+          ],
+          "iv_byte": 185,
+          "ability_slot": 2
+        },
+        {
+          "species": 507,
+          "species_name": "Herdier",
+          "level": 27,
+          "item": 158,
+          "item_name": "Sitrus Berry",
+          "moves": [
+            36,
+            242,
+            422,
+            526
+          ],
+          "move_names": [
+            "Take Down",
+            "Crunch",
+            "Thunder Fang",
+            "Work Up"
+          ],
+          "iv_byte": 190,
+          "ability_slot": 1
+        },
+        {
+          "species": 496,
+          "species_name": "Servine",
+          "level": 28,
+          "item": 268,
+          "item_name": "Expert Belt",
+          "moves": [
+            348,
+            406,
+            202,
+            489
+          ],
+          "move_names": [
+            "Leaf Blade",
+            "Dragon Pulse",
+            "Giga Drain",
+            "Coil"
+          ],
+          "iv_byte": 200,
+          "ability_slot": 3
+        }
+      ]
+    },
+    {
+      "bw1_trainer_id": 539,
+      "name": "Cheren (Twist Mtn - Emboar)",
+      "ai_flags": 7,
+      "tier": "rival_late",
+      "roster": [
+        {
+          "species": 521,
+          "species_name": "Unfezant",
+          "level": 36,
+          "item": 232,
+          "item_name": "Scope Lens",
+          "moves": [
+            403,
+            98,
+            369,
+            366
+          ],
+          "move_names": [
+            "Air Slash",
+            "Quick Attack",
+            "U-turn",
+            "Tailwind"
+          ],
+          "iv_byte": 205,
+          "ability_slot": 2
+        },
+        {
+          "species": 510,
+          "species_name": "Liepard",
+          "level": 36,
+          "item": 275,
+          "item_name": "Focus Sash",
+          "moves": [
+            252,
+            400,
+            583,
+            86
+          ],
+          "move_names": [
+            "Fake Out",
+            "Night Slash",
+            "Play Rough",
+            "Thunder Wave"
+          ],
+          "iv_byte": 210,
+          "ability_slot": 3
+        },
+        {
+          "species": 612,
+          "species_name": "Haxorus",
+          "level": 37,
+          "item": 188,
+          "item_name": "Yache Berry",
+          "moves": [
+            337,
+            280,
+            157,
+            349
+          ],
+          "move_names": [
+            "Dragon Claw",
+            "Brick Break",
+            "Rock Slide",
+            "Dragon Dance"
+          ],
+          "iv_byte": 215,
+          "ability_slot": 2
+        },
+        {
+          "species": 500,
+          "species_name": "Emboar",
+          "level": 38,
+          "item": 158,
+          "item_name": "Sitrus Berry",
+          "moves": [
+            394,
+            276,
+            528,
+            457
+          ],
+          "move_names": [
+            "Flare Blitz",
+            "Superpower",
+            "Wild Charge",
+            "Head Smash"
+          ],
+          "iv_byte": 220,
+          "ability_slot": 3
+        }
+      ]
+    },
+    {
+      "bw1_trainer_id": 540,
+      "name": "Cheren (Twist Mtn - Samurott)",
+      "ai_flags": 7,
+      "tier": "rival_late",
+      "roster": [
+        {
+          "species": 521,
+          "species_name": "Unfezant",
+          "level": 36,
+          "item": 232,
+          "item_name": "Scope Lens",
+          "moves": [
+            403,
+            98,
+            369,
+            366
+          ],
+          "move_names": [
+            "Air Slash",
+            "Quick Attack",
+            "U-turn",
+            "Tailwind"
+          ],
+          "iv_byte": 205,
+          "ability_slot": 2
+        },
+        {
+          "species": 510,
+          "species_name": "Liepard",
+          "level": 36,
+          "item": 275,
+          "item_name": "Focus Sash",
+          "moves": [
+            252,
+            400,
+            583,
+            86
+          ],
+          "move_names": [
+            "Fake Out",
+            "Night Slash",
+            "Play Rough",
+            "Thunder Wave"
+          ],
+          "iv_byte": 210,
+          "ability_slot": 3
+        },
+        {
+          "species": 612,
+          "species_name": "Haxorus",
+          "level": 37,
+          "item": 188,
+          "item_name": "Yache Berry",
+          "moves": [
+            337,
+            280,
+            157,
+            349
+          ],
+          "move_names": [
+            "Dragon Claw",
+            "Brick Break",
+            "Rock Slide",
+            "Dragon Dance"
+          ],
+          "iv_byte": 215,
+          "ability_slot": 2
+        },
+        {
+          "species": 503,
+          "species_name": "Samurott",
+          "level": 38,
+          "item": 158,
+          "item_name": "Sitrus Berry",
+          "moves": [
+            534,
+            58,
+            224,
+            453
+          ],
+          "move_names": [
+            "Razor Shell",
+            "Ice Beam",
+            "Megahorn",
+            "Aqua Jet"
+          ],
+          "iv_byte": 220,
+          "ability_slot": 3
+        }
+      ]
+    },
+    {
+      "bw1_trainer_id": 541,
+      "name": "Cheren (Twist Mtn - Serperior)",
+      "ai_flags": 7,
+      "tier": "rival_late",
+      "roster": [
+        {
+          "species": 521,
+          "species_name": "Unfezant",
+          "level": 36,
+          "item": 232,
+          "item_name": "Scope Lens",
+          "moves": [
+            403,
+            98,
+            369,
+            366
+          ],
+          "move_names": [
+            "Air Slash",
+            "Quick Attack",
+            "U-turn",
+            "Tailwind"
+          ],
+          "iv_byte": 205,
+          "ability_slot": 2
+        },
+        {
+          "species": 510,
+          "species_name": "Liepard",
+          "level": 36,
+          "item": 275,
+          "item_name": "Focus Sash",
+          "moves": [
+            252,
+            400,
+            583,
+            86
+          ],
+          "move_names": [
+            "Fake Out",
+            "Night Slash",
+            "Play Rough",
+            "Thunder Wave"
+          ],
+          "iv_byte": 210,
+          "ability_slot": 3
+        },
+        {
+          "species": 612,
+          "species_name": "Haxorus",
+          "level": 37,
+          "item": 188,
+          "item_name": "Yache Berry",
+          "moves": [
+            337,
+            280,
+            157,
+            349
+          ],
+          "move_names": [
+            "Dragon Claw",
+            "Brick Break",
+            "Rock Slide",
+            "Dragon Dance"
+          ],
+          "iv_byte": 215,
+          "ability_slot": 2
+        },
+        {
+          "species": 497,
+          "species_name": "Serperior",
+          "level": 38,
+          "item": 158,
+          "item_name": "Sitrus Berry",
+          "moves": [
+            437,
+            406,
+            202,
+            137
+          ],
+          "move_names": [
+            "Leaf Storm",
+            "Dragon Pulse",
+            "Giga Drain",
+            "Glare"
+          ],
+          "iv_byte": 220,
+          "ability_slot": 3
+        }
+      ]
+    },
+    {
+      "bw1_trainer_id": 588,
+      "name": "Cheren (Route 10 - Emboar)",
+      "ai_flags": 7,
+      "tier": "rival_late",
+      "roster": [
+        {
+          "species": 521,
+          "species_name": "Unfezant",
+          "level": 45,
+          "item": 232,
+          "item_name": "Scope Lens",
+          "moves": [
+            143,
+            400,
+            369,
+            366
+          ],
+          "move_names": [
+            "Sky Attack",
+            "Night Slash",
+            "U-turn",
+            "Tailwind"
+          ],
+          "iv_byte": 225,
+          "ability_slot": 2
+        },
+        {
+          "species": 510,
+          "species_name": "Liepard",
+          "level": 45,
+          "item": 275,
+          "item_name": "Focus Sash",
+          "moves": [
+            252,
+            492,
+            227,
+            86
+          ],
+          "move_names": [
+            "Fake Out",
+            "Foul Play",
+            "Encore",
+            "Thunder Wave"
+          ],
+          "iv_byte": 225,
+          "ability_slot": 3
+        },
+        {
+          "species": 612,
+          "species_name": "Haxorus",
+          "level": 46,
+          "item": 157,
+          "item_name": "Lum Berry",
+          "moves": [
+            349,
+            337,
+            89,
+            398
+          ],
+          "move_names": [
+            "Dragon Dance",
+            "Dragon Claw",
+            "Earthquake",
+            "Poison Jab"
+          ],
+          "iv_byte": 235,
+          "ability_slot": 2
+        },
+        {
+          "species": 526,
+          "species_name": "Gigalith",
+          "level": 46,
+          "item": 210,
+          "item_name": "Custap Berry",
+          "moves": [
+            446,
+            444,
+            89,
+            153
+          ],
+          "move_names": [
+            "Stealth Rock",
+            "Stone Edge",
+            "Earthquake",
+            "Explosion"
+          ],
+          "iv_byte": 230,
+          "ability_slot": 1
+        },
+        {
+          "species": 500,
+          "species_name": "Emboar",
+          "level": 47,
+          "item": 270,
+          "item_name": "Life Orb",
+          "moves": [
+            394,
+            276,
+            528,
+            389
+          ],
+          "move_names": [
+            "Flare Blitz",
+            "Superpower",
+            "Wild Charge",
+            "Sucker Punch"
+          ],
+          "iv_byte": 240,
+          "ability_slot": 3
+        }
+      ]
+    },
+    {
+      "bw1_trainer_id": 589,
+      "name": "Cheren (Route 10 - Samurott)",
+      "ai_flags": 7,
+      "tier": "rival_late",
+      "roster": [
+        {
+          "species": 521,
+          "species_name": "Unfezant",
+          "level": 45,
+          "item": 232,
+          "item_name": "Scope Lens",
+          "moves": [
+            143,
+            400,
+            369,
+            366
+          ],
+          "move_names": [
+            "Sky Attack",
+            "Night Slash",
+            "U-turn",
+            "Tailwind"
+          ],
+          "iv_byte": 225,
+          "ability_slot": 2
+        },
+        {
+          "species": 510,
+          "species_name": "Liepard",
+          "level": 45,
+          "item": 275,
+          "item_name": "Focus Sash",
+          "moves": [
+            252,
+            492,
+            227,
+            86
+          ],
+          "move_names": [
+            "Fake Out",
+            "Foul Play",
+            "Encore",
+            "Thunder Wave"
+          ],
+          "iv_byte": 225,
+          "ability_slot": 3
+        },
+        {
+          "species": 612,
+          "species_name": "Haxorus",
+          "level": 46,
+          "item": 157,
+          "item_name": "Lum Berry",
+          "moves": [
+            349,
+            337,
+            89,
+            398
+          ],
+          "move_names": [
+            "Dragon Dance",
+            "Dragon Claw",
+            "Earthquake",
+            "Poison Jab"
+          ],
+          "iv_byte": 235,
+          "ability_slot": 2
+        },
+        {
+          "species": 526,
+          "species_name": "Gigalith",
+          "level": 46,
+          "item": 210,
+          "item_name": "Custap Berry",
+          "moves": [
+            446,
+            444,
+            89,
+            153
+          ],
+          "move_names": [
+            "Stealth Rock",
+            "Stone Edge",
+            "Earthquake",
+            "Explosion"
+          ],
+          "iv_byte": 230,
+          "ability_slot": 1
+        },
+        {
+          "species": 503,
+          "species_name": "Samurott",
+          "level": 47,
+          "item": 270,
+          "item_name": "Life Orb",
+          "moves": [
+            56,
+            58,
+            224,
+            453
+          ],
+          "move_names": [
+            "Hydro Pump",
+            "Ice Beam",
+            "Megahorn",
+            "Aqua Jet"
+          ],
+          "iv_byte": 240,
+          "ability_slot": 3
+        }
+      ]
+    },
+    {
+      "bw1_trainer_id": 590,
+      "name": "Cheren (Route 10 - Serperior)",
+      "ai_flags": 7,
+      "tier": "rival_late",
+      "roster": [
+        {
+          "species": 521,
+          "species_name": "Unfezant",
+          "level": 45,
+          "item": 232,
+          "item_name": "Scope Lens",
+          "moves": [
+            143,
+            400,
+            369,
+            366
+          ],
+          "move_names": [
+            "Sky Attack",
+            "Night Slash",
+            "U-turn",
+            "Tailwind"
+          ],
+          "iv_byte": 225,
+          "ability_slot": 2
+        },
+        {
+          "species": 510,
+          "species_name": "Liepard",
+          "level": 45,
+          "item": 275,
+          "item_name": "Focus Sash",
+          "moves": [
+            252,
+            492,
+            227,
+            86
+          ],
+          "move_names": [
+            "Fake Out",
+            "Foul Play",
+            "Encore",
+            "Thunder Wave"
+          ],
+          "iv_byte": 225,
+          "ability_slot": 3
+        },
+        {
+          "species": 612,
+          "species_name": "Haxorus",
+          "level": 46,
+          "item": 157,
+          "item_name": "Lum Berry",
+          "moves": [
+            349,
+            337,
+            89,
+            398
+          ],
+          "move_names": [
+            "Dragon Dance",
+            "Dragon Claw",
+            "Earthquake",
+            "Poison Jab"
+          ],
+          "iv_byte": 235,
+          "ability_slot": 2
+        },
+        {
+          "species": 526,
+          "species_name": "Gigalith",
+          "level": 46,
+          "item": 210,
+          "item_name": "Custap Berry",
+          "moves": [
+            446,
+            444,
+            89,
+            153
+          ],
+          "move_names": [
+            "Stealth Rock",
+            "Stone Edge",
+            "Earthquake",
+            "Explosion"
+          ],
+          "iv_byte": 230,
+          "ability_slot": 1
+        },
+        {
+          "species": 497,
+          "species_name": "Serperior",
+          "level": 47,
+          "item": 270,
+          "item_name": "Life Orb",
+          "moves": [
+            437,
+            406,
+            237,
+            137
+          ],
+          "move_names": [
+            "Leaf Storm",
+            "Dragon Pulse",
+            "Hidden Power",
+            "Glare"
+          ],
+          "iv_byte": 240,
+          "ability_slot": 3
+        }
+      ]
+    },
+    {
+      "bw1_trainer_id": 591,
+      "name": "Cheren (Victory Road Postgame - Emboar)",
+      "ai_flags": 7,
+      "tier": "postgame_boss",
+      "roster": [
+        {
+          "species": 510,
+          "species_name": "Liepard",
+          "level": 66,
+          "item": 275,
+          "item_name": "Focus Sash",
+          "moves": [
+            252,
+            492,
+            227,
+            86
+          ],
+          "move_names": [
+            "Fake Out",
+            "Foul Play",
+            "Encore",
+            "Thunder Wave"
+          ],
+          "iv_byte": 250,
+          "ability_slot": 3
+        },
+        {
+          "species": 512,
+          "species_name": "Simisage",
+          "level": 66,
+          "item": 268,
+          "item_name": "Expert Belt",
+          "moves": [
+            437,
+            276,
+            157,
+            512
+          ],
+          "move_names": [
+            "Leaf Storm",
+            "Superpower",
+            "Rock Slide",
+            "Acrobatics"
+          ],
+          "iv_byte": 250,
+          "ability_slot": 3
+        },
+        {
+          "species": 521,
+          "species_name": "Unfezant",
+          "level": 66,
+          "item": 232,
+          "item_name": "Scope Lens",
+          "moves": [
+            143,
+            400,
+            369,
+            366
+          ],
+          "move_names": [
+            "Sky Attack",
+            "Night Slash",
+            "U-turn",
+            "Tailwind"
+          ],
+          "iv_byte": 250,
+          "ability_slot": 2
+        },
+        {
+          "species": 526,
+          "species_name": "Gigalith",
+          "level": 67,
+          "item": 210,
+          "item_name": "Custap Berry",
+          "moves": [
+            446,
+            444,
+            89,
+            153
+          ],
+          "move_names": [
+            "Stealth Rock",
+            "Stone Edge",
+            "Earthquake",
+            "Explosion"
+          ],
+          "iv_byte": 250,
+          "ability_slot": 1
+        },
+        {
+          "species": 612,
+          "species_name": "Haxorus",
+          "level": 67,
+          "item": 157,
+          "item_name": "Lum Berry",
+          "moves": [
+            349,
+            200,
+            89,
+            398
+          ],
+          "move_names": [
+            "Dragon Dance",
+            "Outrage",
+            "Earthquake",
+            "Poison Jab"
+          ],
+          "iv_byte": 255,
+          "ability_slot": 2
+        },
+        {
+          "species": 500,
+          "species_name": "Emboar",
+          "level": 68,
+          "item": 270,
+          "item_name": "Life Orb",
+          "moves": [
+            394,
+            276,
+            528,
+            389
+          ],
+          "move_names": [
+            "Flare Blitz",
+            "Superpower",
+            "Wild Charge",
+            "Sucker Punch"
+          ],
+          "iv_byte": 255,
+          "ability_slot": 3
+        }
+      ]
+    },
+    {
+      "bw1_trainer_id": 592,
+      "name": "Cheren (Victory Road Postgame - Samurott)",
+      "ai_flags": 7,
+      "tier": "postgame_boss",
+      "roster": [
+        {
+          "species": 510,
+          "species_name": "Liepard",
+          "level": 66,
+          "item": 275,
+          "item_name": "Focus Sash",
+          "moves": [
+            252,
+            492,
+            227,
+            86
+          ],
+          "move_names": [
+            "Fake Out",
+            "Foul Play",
+            "Encore",
+            "Thunder Wave"
+          ],
+          "iv_byte": 250,
+          "ability_slot": 3
+        },
+        {
+          "species": 514,
+          "species_name": "Simisear",
+          "level": 66,
+          "item": 268,
+          "item_name": "Expert Belt",
+          "moves": [
+            126,
+            411,
+            447,
+            417
+          ],
+          "move_names": [
+            "Fire Blast",
+            "Focus Blast",
+            "Grass Knot",
+            "Nasty Plot"
+          ],
+          "iv_byte": 250,
+          "ability_slot": 3
+        },
+        {
+          "species": 521,
+          "species_name": "Unfezant",
+          "level": 66,
+          "item": 232,
+          "item_name": "Scope Lens",
+          "moves": [
+            143,
+            400,
+            369,
+            366
+          ],
+          "move_names": [
+            "Sky Attack",
+            "Night Slash",
+            "U-turn",
+            "Tailwind"
+          ],
+          "iv_byte": 250,
+          "ability_slot": 2
+        },
+        {
+          "species": 526,
+          "species_name": "Gigalith",
+          "level": 67,
+          "item": 210,
+          "item_name": "Custap Berry",
+          "moves": [
+            446,
+            444,
+            89,
+            153
+          ],
+          "move_names": [
+            "Stealth Rock",
+            "Stone Edge",
+            "Earthquake",
+            "Explosion"
+          ],
+          "iv_byte": 250,
+          "ability_slot": 1
+        },
+        {
+          "species": 612,
+          "species_name": "Haxorus",
+          "level": 67,
+          "item": 157,
+          "item_name": "Lum Berry",
+          "moves": [
+            349,
+            200,
+            89,
+            398
+          ],
+          "move_names": [
+            "Dragon Dance",
+            "Outrage",
+            "Earthquake",
+            "Poison Jab"
+          ],
+          "iv_byte": 255,
+          "ability_slot": 2
+        },
+        {
+          "species": 503,
+          "species_name": "Samurott",
+          "level": 68,
+          "item": 270,
+          "item_name": "Life Orb",
+          "moves": [
+            56,
+            58,
+            224,
+            453
+          ],
+          "move_names": [
+            "Hydro Pump",
+            "Ice Beam",
+            "Megahorn",
+            "Aqua Jet"
+          ],
+          "iv_byte": 255,
+          "ability_slot": 3
+        }
+      ]
+    },
+    {
+      "bw1_trainer_id": 593,
+      "name": "Cheren (Victory Road Postgame - Serperior)",
+      "ai_flags": 7,
+      "tier": "postgame_boss",
+      "roster": [
+        {
+          "species": 510,
+          "species_name": "Liepard",
+          "level": 66,
+          "item": 275,
+          "item_name": "Focus Sash",
+          "moves": [
+            252,
+            492,
+            227,
+            86
+          ],
+          "move_names": [
+            "Fake Out",
+            "Foul Play",
+            "Encore",
+            "Thunder Wave"
+          ],
+          "iv_byte": 250,
+          "ability_slot": 3
+        },
+        {
+          "species": 516,
+          "species_name": "Simipour",
+          "level": 66,
+          "item": 268,
+          "item_name": "Expert Belt",
+          "moves": [
+            56,
+            58,
+            411,
+            417
+          ],
+          "move_names": [
+            "Hydro Pump",
+            "Ice Beam",
+            "Focus Blast",
+            "Nasty Plot"
+          ],
+          "iv_byte": 250,
+          "ability_slot": 3
+        },
+        {
+          "species": 521,
+          "species_name": "Unfezant",
+          "level": 66,
+          "item": 232,
+          "item_name": "Scope Lens",
+          "moves": [
+            143,
+            400,
+            369,
+            366
+          ],
+          "move_names": [
+            "Sky Attack",
+            "Night Slash",
+            "U-turn",
+            "Tailwind"
+          ],
+          "iv_byte": 250,
+          "ability_slot": 2
+        },
+        {
+          "species": 526,
+          "species_name": "Gigalith",
+          "level": 67,
+          "item": 210,
+          "item_name": "Custap Berry",
+          "moves": [
+            446,
+            444,
+            89,
+            153
+          ],
+          "move_names": [
+            "Stealth Rock",
+            "Stone Edge",
+            "Earthquake",
+            "Explosion"
+          ],
+          "iv_byte": 250,
+          "ability_slot": 1
+        },
+        {
+          "species": 612,
+          "species_name": "Haxorus",
+          "level": 67,
+          "item": 157,
+          "item_name": "Lum Berry",
+          "moves": [
+            349,
+            200,
+            89,
+            398
+          ],
+          "move_names": [
+            "Dragon Dance",
+            "Outrage",
+            "Earthquake",
+            "Poison Jab"
+          ],
+          "iv_byte": 255,
+          "ability_slot": 2
+        },
+        {
+          "species": 497,
+          "species_name": "Serperior",
+          "level": 68,
+          "item": 270,
+          "item_name": "Life Orb",
+          "moves": [
+            437,
+            406,
+            237,
+            137
+          ],
+          "move_names": [
+            "Leaf Storm",
+            "Dragon Pulse",
+            "Hidden Power",
+            "Glare"
+          ],
+          "iv_byte": 255,
+          "ability_slot": 3
+        }
+      ]
+    },
+    {
+      "bw1_trainer_id": 507,
+      "name": "Bianca (Route 4 - Dewott)",
+      "ai_flags": 7,
+      "tier": "rival_mid",
+      "roster": [
+        {
+          "species": 507,
+          "species_name": "Herdier",
+          "level": 18,
+          "item": 155,
+          "item_name": "Oran Berry",
+          "moves": [
+            36,
+            44,
+            526,
+            270
+          ],
+          "move_names": [
+            "Take Down",
+            "Bite",
+            "Work Up",
+            "Helping Hand"
+          ],
+          "iv_byte": 140,
+          "ability_slot": 1
+        },
+        {
+          "species": 517,
+          "species_name": "Munna",
+          "level": 19,
+          "item": 158,
+          "item_name": "Sitrus Berry",
+          "moves": [
+            60,
+            281,
+            236,
+            347
+          ],
+          "move_names": [
+            "Psybeam",
+            "Yawn",
+            "Moonlight",
+            "Calm Mind"
+          ],
+          "iv_byte": 150,
+          "ability_slot": 2
+        },
+        {
+          "species": 502,
+          "species_name": "Dewott",
+          "level": 20,
+          "item": 155,
+          "item_name": "Oran Berry",
+          "moves": [
+            352,
+            279,
+            453,
+            116
+          ],
+          "move_names": [
+            "Water Pulse",
+            "Revenge",
+            "Aqua Jet",
+            "Focus Energy"
+          ],
+          "iv_byte": 160,
+          "ability_slot": 1
+        }
+      ]
+    },
+    {
+      "bw1_trainer_id": 508,
+      "name": "Bianca (Route 4 - Servine)",
+      "ai_flags": 7,
+      "tier": "rival_mid",
+      "roster": [
+        {
+          "species": 507,
+          "species_name": "Herdier",
+          "level": 18,
+          "item": 155,
+          "item_name": "Oran Berry",
+          "moves": [
+            36,
+            44,
+            526,
+            270
+          ],
+          "move_names": [
+            "Take Down",
+            "Bite",
+            "Work Up",
+            "Helping Hand"
+          ],
+          "iv_byte": 140,
+          "ability_slot": 1
+        },
+        {
+          "species": 517,
+          "species_name": "Munna",
+          "level": 19,
+          "item": 158,
+          "item_name": "Sitrus Berry",
+          "moves": [
+            60,
+            281,
+            236,
+            347
+          ],
+          "move_names": [
+            "Psybeam",
+            "Yawn",
+            "Moonlight",
+            "Calm Mind"
+          ],
+          "iv_byte": 150,
+          "ability_slot": 2
+        },
+        {
+          "species": 496,
+          "species_name": "Servine",
+          "level": 20,
+          "item": 155,
+          "item_name": "Oran Berry",
+          "moves": [
+            536,
+            72,
+            73,
+            489
+          ],
+          "move_names": [
+            "Leaf Tornado",
+            "Mega Drain",
+            "Leech Seed",
+            "Coil"
+          ],
+          "iv_byte": 160,
+          "ability_slot": 3
+        }
+      ]
+    },
+    {
+      "bw1_trainer_id": 509,
+      "name": "Bianca (Route 4 - Pignite)",
+      "ai_flags": 7,
+      "tier": "rival_mid",
+      "roster": [
+        {
+          "species": 507,
+          "species_name": "Herdier",
+          "level": 18,
+          "item": 155,
+          "item_name": "Oran Berry",
+          "moves": [
+            36,
+            44,
+            526,
+            270
+          ],
+          "move_names": [
+            "Take Down",
+            "Bite",
+            "Work Up",
+            "Helping Hand"
+          ],
+          "iv_byte": 140,
+          "ability_slot": 1
+        },
+        {
+          "species": 517,
+          "species_name": "Munna",
+          "level": 19,
+          "item": 158,
+          "item_name": "Sitrus Berry",
+          "moves": [
+            60,
+            281,
+            236,
+            347
+          ],
+          "move_names": [
+            "Psybeam",
+            "Yawn",
+            "Moonlight",
+            "Calm Mind"
+          ],
+          "iv_byte": 150,
+          "ability_slot": 2
+        },
+        {
+          "species": 499,
+          "species_name": "Pignite",
+          "level": 20,
+          "item": 155,
+          "item_name": "Oran Berry",
+          "moves": [
+            488,
+            292,
+            111,
+            205
+          ],
+          "move_names": [
+            "Flame Charge",
+            "Arm Thrust",
+            "Defense Curl",
+            "Rollout"
+          ],
+          "iv_byte": 160,
+          "ability_slot": 1
+        }
+      ]
+    },
+    {
+      "bw1_trainer_id": 491,
+      "name": "Bianca (Driftveil - Dewott)",
+      "ai_flags": 7,
+      "tier": "rival_mid",
+      "roster": [
+        {
+          "species": 507,
+          "species_name": "Herdier",
+          "level": 28,
+          "item": 158,
+          "item_name": "Sitrus Berry",
+          "moves": [
+            514,
+            242,
+            583,
+            526
+          ],
+          "move_names": [
+            "Retaliate",
+            "Crunch",
+            "Play Rough",
+            "Work Up"
+          ],
+          "iv_byte": 180,
+          "ability_slot": 1
+        },
+        {
+          "species": 518,
+          "species_name": "Musharna",
+          "level": 29,
+          "item": 234,
+          "item_name": "Leftovers",
+          "moves": [
+            94,
+            281,
+            347,
+            236
+          ],
+          "move_names": [
+            "Psychic",
+            "Yawn",
+            "Calm Mind",
+            "Moonlight"
+          ],
+          "iv_byte": 190,
+          "ability_slot": 2
+        },
+        {
+          "species": 620,
+          "species_name": "Mienshao",
+          "level": 29,
+          "item": 268,
+          "item_name": "Expert Belt",
+          "moves": [
+            252,
+            409,
+            512,
+            369
+          ],
+          "move_names": [
+            "Fake Out",
+            "Drain Punch",
+            "Acrobatics",
+            "U-turn"
+          ],
+          "iv_byte": 190,
+          "ability_slot": 2
+        },
+        {
+          "species": 502,
+          "species_name": "Dewott",
+          "level": 30,
+          "item": 158,
+          "item_name": "Sitrus Berry",
+          "moves": [
+            503,
+            58,
+            279,
+            453
+          ],
+          "move_names": [
+            "Scald",
+            "Ice Beam",
+            "Revenge",
+            "Aqua Jet"
+          ],
+          "iv_byte": 195,
+          "ability_slot": 1
+        }
+      ]
+    },
+    {
+      "bw1_trainer_id": 492,
+      "name": "Bianca (Driftveil - Servine)",
+      "ai_flags": 7,
+      "tier": "rival_mid",
+      "roster": [
+        {
+          "species": 507,
+          "species_name": "Herdier",
+          "level": 28,
+          "item": 158,
+          "item_name": "Sitrus Berry",
+          "moves": [
+            514,
+            242,
+            583,
+            526
+          ],
+          "move_names": [
+            "Retaliate",
+            "Crunch",
+            "Play Rough",
+            "Work Up"
+          ],
+          "iv_byte": 180,
+          "ability_slot": 1
+        },
+        {
+          "species": 518,
+          "species_name": "Musharna",
+          "level": 29,
+          "item": 234,
+          "item_name": "Leftovers",
+          "moves": [
+            94,
+            281,
+            347,
+            236
+          ],
+          "move_names": [
+            "Psychic",
+            "Yawn",
+            "Calm Mind",
+            "Moonlight"
+          ],
+          "iv_byte": 190,
+          "ability_slot": 2
+        },
+        {
+          "species": 620,
+          "species_name": "Mienshao",
+          "level": 29,
+          "item": 268,
+          "item_name": "Expert Belt",
+          "moves": [
+            252,
+            409,
+            512,
+            369
+          ],
+          "move_names": [
+            "Fake Out",
+            "Drain Punch",
+            "Acrobatics",
+            "U-turn"
+          ],
+          "iv_byte": 190,
+          "ability_slot": 2
+        },
+        {
+          "species": 496,
+          "species_name": "Servine",
+          "level": 30,
+          "item": 158,
+          "item_name": "Sitrus Berry",
+          "moves": [
+            202,
+            348,
+            73,
+            137
+          ],
+          "move_names": [
+            "Giga Drain",
+            "Leaf Blade",
+            "Leech Seed",
+            "Glare"
+          ],
+          "iv_byte": 195,
+          "ability_slot": 3
+        }
+      ]
+    },
+    {
+      "bw1_trainer_id": 493,
+      "name": "Bianca (Driftveil - Pignite)",
+      "ai_flags": 7,
+      "tier": "rival_mid",
+      "roster": [
+        {
+          "species": 507,
+          "species_name": "Herdier",
+          "level": 28,
+          "item": 158,
+          "item_name": "Sitrus Berry",
+          "moves": [
+            514,
+            242,
+            583,
+            526
+          ],
+          "move_names": [
+            "Retaliate",
+            "Crunch",
+            "Play Rough",
+            "Work Up"
+          ],
+          "iv_byte": 180,
+          "ability_slot": 1
+        },
+        {
+          "species": 518,
+          "species_name": "Musharna",
+          "level": 29,
+          "item": 234,
+          "item_name": "Leftovers",
+          "moves": [
+            94,
+            281,
+            347,
+            236
+          ],
+          "move_names": [
+            "Psychic",
+            "Yawn",
+            "Calm Mind",
+            "Moonlight"
+          ],
+          "iv_byte": 190,
+          "ability_slot": 2
+        },
+        {
+          "species": 620,
+          "species_name": "Mienshao",
+          "level": 29,
+          "item": 268,
+          "item_name": "Expert Belt",
+          "moves": [
+            252,
+            409,
+            512,
+            369
+          ],
+          "move_names": [
+            "Fake Out",
+            "Drain Punch",
+            "Acrobatics",
+            "U-turn"
+          ],
+          "iv_byte": 190,
+          "ability_slot": 2
+        },
+        {
+          "species": 499,
+          "species_name": "Pignite",
+          "level": 30,
+          "item": 158,
+          "item_name": "Sitrus Berry",
+          "moves": [
+            53,
+            280,
+            503,
+            526
+          ],
+          "move_names": [
+            "Flamethrower",
+            "Brick Break",
+            "Scald",
+            "Work Up"
+          ],
+          "iv_byte": 195,
+          "ability_slot": 1
+        }
+      ]
+    },
+    {
+      "bw1_trainer_id": 494,
+      "name": "Bianca (Route 8 - Samurott)",
+      "ai_flags": 7,
+      "tier": "rival_late",
+      "roster": [
+        {
+          "species": 508,
+          "species_name": "Stoutland",
+          "level": 39,
+          "item": 234,
+          "item_name": "Leftovers",
+          "moves": [
+            216,
+            242,
+            583,
+            86
+          ],
+          "move_names": [
+            "Return",
+            "Crunch",
+            "Play Rough",
+            "Thunder Wave"
+          ],
+          "iv_byte": 210,
+          "ability_slot": 1
+        },
+        {
+          "species": 518,
+          "species_name": "Musharna",
+          "level": 39,
+          "item": 158,
+          "item_name": "Sitrus Berry",
+          "moves": [
+            473,
+            585,
+            347,
+            236
+          ],
+          "move_names": [
+            "Psyshock",
+            "Moonblast",
+            "Calm Mind",
+            "Moonlight"
+          ],
+          "iv_byte": 215,
+          "ability_slot": 2
+        },
+        {
+          "species": 609,
+          "species_name": "Chandelure",
+          "level": 40,
+          "item": 268,
+          "item_name": "Expert Belt",
+          "moves": [
+            247,
+            53,
+            412,
+            261
+          ],
+          "move_names": [
+            "Shadow Ball",
+            "Flamethrower",
+            "Energy Ball",
+            "Will-O-Wisp"
+          ],
+          "iv_byte": 220,
+          "ability_slot": 1
+        },
+        {
+          "species": 620,
+          "species_name": "Mienshao",
+          "level": 40,
+          "item": 270,
+          "item_name": "Life Orb",
+          "moves": [
+            252,
+            136,
+            369,
+            157
+          ],
+          "move_names": [
+            "Fake Out",
+            "Hi Jump Kick",
+            "U-turn",
+            "Rock Slide"
+          ],
+          "iv_byte": 220,
+          "ability_slot": 2
+        },
+        {
+          "species": 503,
+          "species_name": "Samurott",
+          "level": 41,
+          "item": 157,
+          "item_name": "Lum Berry",
+          "moves": [
+            57,
+            58,
+            533,
+            453
+          ],
+          "move_names": [
+            "Surf",
+            "Ice Beam",
+            "Sacred Sword",
+            "Aqua Jet"
+          ],
+          "iv_byte": 225,
+          "ability_slot": 3
+        }
+      ]
+    },
+    {
+      "bw1_trainer_id": 495,
+      "name": "Bianca (Route 8 - Serperior)",
+      "ai_flags": 7,
+      "tier": "rival_late",
+      "roster": [
+        {
+          "species": 508,
+          "species_name": "Stoutland",
+          "level": 39,
+          "item": 234,
+          "item_name": "Leftovers",
+          "moves": [
+            216,
+            242,
+            583,
+            86
+          ],
+          "move_names": [
+            "Return",
+            "Crunch",
+            "Play Rough",
+            "Thunder Wave"
+          ],
+          "iv_byte": 210,
+          "ability_slot": 1
+        },
+        {
+          "species": 518,
+          "species_name": "Musharna",
+          "level": 39,
+          "item": 158,
+          "item_name": "Sitrus Berry",
+          "moves": [
+            473,
+            585,
+            347,
+            236
+          ],
+          "move_names": [
+            "Psyshock",
+            "Moonblast",
+            "Calm Mind",
+            "Moonlight"
+          ],
+          "iv_byte": 215,
+          "ability_slot": 2
+        },
+        {
+          "species": 609,
+          "species_name": "Chandelure",
+          "level": 40,
+          "item": 268,
+          "item_name": "Expert Belt",
+          "moves": [
+            247,
+            53,
+            412,
+            261
+          ],
+          "move_names": [
+            "Shadow Ball",
+            "Flamethrower",
+            "Energy Ball",
+            "Will-O-Wisp"
+          ],
+          "iv_byte": 220,
+          "ability_slot": 1
+        },
+        {
+          "species": 620,
+          "species_name": "Mienshao",
+          "level": 40,
+          "item": 270,
+          "item_name": "Life Orb",
+          "moves": [
+            252,
+            136,
+            369,
+            157
+          ],
+          "move_names": [
+            "Fake Out",
+            "Hi Jump Kick",
+            "U-turn",
+            "Rock Slide"
+          ],
+          "iv_byte": 220,
+          "ability_slot": 2
+        },
+        {
+          "species": 497,
+          "species_name": "Serperior",
+          "level": 41,
+          "item": 157,
+          "item_name": "Lum Berry",
+          "moves": [
+            437,
+            406,
+            202,
+            73
+          ],
+          "move_names": [
+            "Leaf Storm",
+            "Dragon Pulse",
+            "Giga Drain",
+            "Leech Seed"
+          ],
+          "iv_byte": 225,
+          "ability_slot": 3
+        }
+      ]
+    },
+    {
+      "bw1_trainer_id": 496,
+      "name": "Bianca (Route 8 - Emboar)",
+      "ai_flags": 7,
+      "tier": "rival_late",
+      "roster": [
+        {
+          "species": 508,
+          "species_name": "Stoutland",
+          "level": 39,
+          "item": 234,
+          "item_name": "Leftovers",
+          "moves": [
+            216,
+            242,
+            583,
+            86
+          ],
+          "move_names": [
+            "Return",
+            "Crunch",
+            "Play Rough",
+            "Thunder Wave"
+          ],
+          "iv_byte": 210,
+          "ability_slot": 1
+        },
+        {
+          "species": 518,
+          "species_name": "Musharna",
+          "level": 39,
+          "item": 158,
+          "item_name": "Sitrus Berry",
+          "moves": [
+            473,
+            585,
+            347,
+            236
+          ],
+          "move_names": [
+            "Psyshock",
+            "Moonblast",
+            "Calm Mind",
+            "Moonlight"
+          ],
+          "iv_byte": 215,
+          "ability_slot": 2
+        },
+        {
+          "species": 609,
+          "species_name": "Chandelure",
+          "level": 40,
+          "item": 268,
+          "item_name": "Expert Belt",
+          "moves": [
+            247,
+            53,
+            412,
+            261
+          ],
+          "move_names": [
+            "Shadow Ball",
+            "Flamethrower",
+            "Energy Ball",
+            "Will-O-Wisp"
+          ],
+          "iv_byte": 220,
+          "ability_slot": 1
+        },
+        {
+          "species": 620,
+          "species_name": "Mienshao",
+          "level": 40,
+          "item": 270,
+          "item_name": "Life Orb",
+          "moves": [
+            252,
+            136,
+            369,
+            157
+          ],
+          "move_names": [
+            "Fake Out",
+            "Hi Jump Kick",
+            "U-turn",
+            "Rock Slide"
+          ],
+          "iv_byte": 220,
+          "ability_slot": 2
+        },
+        {
+          "species": 500,
+          "species_name": "Emboar",
+          "level": 41,
+          "item": 157,
+          "item_name": "Lum Berry",
+          "moves": [
+            394,
+            409,
+            528,
+            339
+          ],
+          "move_names": [
+            "Flare Blitz",
+            "Drain Punch",
+            "Wild Charge",
+            "Bulk Up"
+          ],
+          "iv_byte": 225,
+          "ability_slot": 3
+        }
+      ]
+    },
+    {
+      "bw1_trainer_id": 594,
+      "name": "Bianca (Nuvema Lab Postgame - Samurott)",
+      "ai_flags": 7,
+      "tier": "postgame_boss",
+      "roster": [
+        {
+          "species": 508,
+          "species_name": "Stoutland",
+          "level": 64,
+          "item": 234,
+          "item_name": "Leftovers",
+          "moves": [
+            216,
+            242,
+            583,
+            86
+          ],
+          "move_names": [
+            "Return",
+            "Crunch",
+            "Play Rough",
+            "Thunder Wave"
+          ],
+          "iv_byte": 245,
+          "ability_slot": 1
+        },
+        {
+          "species": 514,
+          "species_name": "Simisear",
+          "level": 64,
+          "item": 158,
+          "item_name": "Sitrus Berry",
+          "moves": [
+            126,
+            411,
+            447,
+            417
+          ],
+          "move_names": [
+            "Fire Blast",
+            "Focus Blast",
+            "Grass Knot",
+            "Nasty Plot"
+          ],
+          "iv_byte": 245,
+          "ability_slot": 3
+        },
+        {
+          "species": 518,
+          "species_name": "Musharna",
+          "level": 64,
+          "item": 234,
+          "item_name": "Leftovers",
+          "moves": [
+            473,
+            585,
+            347,
+            236
+          ],
+          "move_names": [
+            "Psyshock",
+            "Moonblast",
+            "Calm Mind",
+            "Moonlight"
+          ],
+          "iv_byte": 245,
+          "ability_slot": 2
+        },
+        {
+          "species": 620,
+          "species_name": "Mienshao",
+          "level": 65,
+          "item": 270,
+          "item_name": "Life Orb",
+          "moves": [
+            252,
+            136,
+            369,
+            157
+          ],
+          "move_names": [
+            "Fake Out",
+            "Hi Jump Kick",
+            "U-turn",
+            "Rock Slide"
+          ],
+          "iv_byte": 250,
+          "ability_slot": 2
+        },
+        {
+          "species": 609,
+          "species_name": "Chandelure",
+          "level": 65,
+          "item": 287,
+          "item_name": "Choice Scarf",
+          "moves": [
+            247,
+            126,
+            412,
+            271
+          ],
+          "move_names": [
+            "Shadow Ball",
+            "Fire Blast",
+            "Energy Ball",
+            "Trick"
+          ],
+          "iv_byte": 250,
+          "ability_slot": 1
+        },
+        {
+          "species": 503,
+          "species_name": "Samurott",
+          "level": 66,
+          "item": 157,
+          "item_name": "Lum Berry",
+          "moves": [
+            56,
+            58,
+            533,
+            453
+          ],
+          "move_names": [
+            "Hydro Pump",
+            "Ice Beam",
+            "Sacred Sword",
+            "Aqua Jet"
+          ],
+          "iv_byte": 250,
+          "ability_slot": 3
+        }
+      ]
+    },
+    {
+      "bw1_trainer_id": 595,
+      "name": "Bianca (Nuvema Lab Postgame - Serperior)",
+      "ai_flags": 7,
+      "tier": "postgame_boss",
+      "roster": [
+        {
+          "species": 508,
+          "species_name": "Stoutland",
+          "level": 64,
+          "item": 234,
+          "item_name": "Leftovers",
+          "moves": [
+            216,
+            242,
+            583,
+            86
+          ],
+          "move_names": [
+            "Return",
+            "Crunch",
+            "Play Rough",
+            "Thunder Wave"
+          ],
+          "iv_byte": 245,
+          "ability_slot": 1
+        },
+        {
+          "species": 516,
+          "species_name": "Simipour",
+          "level": 64,
+          "item": 158,
+          "item_name": "Sitrus Berry",
+          "moves": [
+            56,
+            58,
+            411,
+            417
+          ],
+          "move_names": [
+            "Hydro Pump",
+            "Ice Beam",
+            "Focus Blast",
+            "Nasty Plot"
+          ],
+          "iv_byte": 245,
+          "ability_slot": 3
+        },
+        {
+          "species": 518,
+          "species_name": "Musharna",
+          "level": 64,
+          "item": 234,
+          "item_name": "Leftovers",
+          "moves": [
+            473,
+            585,
+            347,
+            236
+          ],
+          "move_names": [
+            "Psyshock",
+            "Moonblast",
+            "Calm Mind",
+            "Moonlight"
+          ],
+          "iv_byte": 245,
+          "ability_slot": 2
+        },
+        {
+          "species": 620,
+          "species_name": "Mienshao",
+          "level": 65,
+          "item": 270,
+          "item_name": "Life Orb",
+          "moves": [
+            252,
+            136,
+            369,
+            157
+          ],
+          "move_names": [
+            "Fake Out",
+            "Hi Jump Kick",
+            "U-turn",
+            "Rock Slide"
+          ],
+          "iv_byte": 250,
+          "ability_slot": 2
+        },
+        {
+          "species": 609,
+          "species_name": "Chandelure",
+          "level": 65,
+          "item": 287,
+          "item_name": "Choice Scarf",
+          "moves": [
+            247,
+            126,
+            412,
+            271
+          ],
+          "move_names": [
+            "Shadow Ball",
+            "Fire Blast",
+            "Energy Ball",
+            "Trick"
+          ],
+          "iv_byte": 250,
+          "ability_slot": 1
+        },
+        {
+          "species": 497,
+          "species_name": "Serperior",
+          "level": 66,
+          "item": 157,
+          "item_name": "Lum Berry",
+          "moves": [
+            437,
+            406,
+            202,
+            73
+          ],
+          "move_names": [
+            "Leaf Storm",
+            "Dragon Pulse",
+            "Giga Drain",
+            "Leech Seed"
+          ],
+          "iv_byte": 250,
+          "ability_slot": 3
+        }
+      ]
+    },
+    {
+      "bw1_trainer_id": 596,
+      "name": "Bianca (Nuvema Lab Postgame - Emboar)",
+      "ai_flags": 7,
+      "tier": "postgame_boss",
+      "roster": [
+        {
+          "species": 508,
+          "species_name": "Stoutland",
+          "level": 64,
+          "item": 234,
+          "item_name": "Leftovers",
+          "moves": [
+            216,
+            242,
+            583,
+            86
+          ],
+          "move_names": [
+            "Return",
+            "Crunch",
+            "Play Rough",
+            "Thunder Wave"
+          ],
+          "iv_byte": 245,
+          "ability_slot": 1
+        },
+        {
+          "species": 512,
+          "species_name": "Simisage",
+          "level": 64,
+          "item": 158,
+          "item_name": "Sitrus Berry",
+          "moves": [
+            437,
+            276,
+            157,
+            512
+          ],
+          "move_names": [
+            "Leaf Storm",
+            "Superpower",
+            "Rock Slide",
+            "Acrobatics"
+          ],
+          "iv_byte": 245,
+          "ability_slot": 3
+        },
+        {
+          "species": 518,
+          "species_name": "Musharna",
+          "level": 64,
+          "item": 234,
+          "item_name": "Leftovers",
+          "moves": [
+            473,
+            585,
+            347,
+            236
+          ],
+          "move_names": [
+            "Psyshock",
+            "Moonblast",
+            "Calm Mind",
+            "Moonlight"
+          ],
+          "iv_byte": 245,
+          "ability_slot": 2
+        },
+        {
+          "species": 620,
+          "species_name": "Mienshao",
+          "level": 65,
+          "item": 270,
+          "item_name": "Life Orb",
+          "moves": [
+            252,
+            136,
+            369,
+            157
+          ],
+          "move_names": [
+            "Fake Out",
+            "Hi Jump Kick",
+            "U-turn",
+            "Rock Slide"
+          ],
+          "iv_byte": 250,
+          "ability_slot": 2
+        },
+        {
+          "species": 609,
+          "species_name": "Chandelure",
+          "level": 65,
+          "item": 287,
+          "item_name": "Choice Scarf",
+          "moves": [
+            247,
+            126,
+            412,
+            271
+          ],
+          "move_names": [
+            "Shadow Ball",
+            "Fire Blast",
+            "Energy Ball",
+            "Trick"
+          ],
+          "iv_byte": 250,
+          "ability_slot": 1
+        },
+        {
+          "species": 500,
+          "species_name": "Emboar",
+          "level": 66,
+          "item": 157,
+          "item_name": "Lum Berry",
+          "moves": [
+            394,
+            409,
+            528,
+            339
+          ],
+          "move_names": [
+            "Flare Blitz",
+            "Drain Punch",
+            "Wild Charge",
+            "Bulk Up"
+          ],
+          "iv_byte": 250,
+          "ability_slot": 3
+        }
+      ]
+    }
+  ]
+}

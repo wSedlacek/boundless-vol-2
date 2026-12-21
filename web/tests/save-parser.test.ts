@@ -14,6 +14,7 @@ import {
   NAT_NAMES,
   PK5_PERMS,
   RAW_SAVE_SIZE,
+  VOL3_SAVE_SIZE,
   SaveParseError,
   TYPE_NAMES,
   acquireCameraStream,
@@ -348,6 +349,7 @@ test('readU16Str, species normalizers, and trainerIdFromFlag decode Gen 5 fields
 test('parseBb2Save decodes a synthetic 1 MiB Gen 5 save including party and boxed PK5 mons', async () => {
   const save = buildSyntheticBb2Save();
   const parsed = parseBb2Save(save);
+  expect(parsed.vol3).toBeNull();
 
   expect(parsed.source).toBe('save');
   expect(parsed.trainer).toBe('Hilbert');
@@ -404,6 +406,77 @@ test('stripDesmumeFooter and parseBb2Save accept 1 MiB + 122B .dsv saves', () =>
   const parsed = parseBb2Save(dsv);
   expect(parsed.trainer).toBe('Hilbert');
   expect(parsed.party[0]?.species).toBe(448);
+});
+
+test('parseBb2Save decodes native 2 MiB Boundless Vol. 3 saves with dual-bank V3BW and V3PC metadata', () => {
+  const base1M = buildSyntheticBb2Save();
+  const vol3 = new Uint8Array(VOL3_SAVE_SIZE);
+  vol3.set(base1M, 0);
+  const dv = new DataView(vol3.buffer);
+
+  // Older committed Slot A at 0x0FC000 (gen=2, BW1 era with 5 badges)
+  writeAscii(vol3, 0x0f_c0_00, 'V3BW');
+  dv.setUint16(0x0f_c0_04, 3, true);
+  dv.setUint32(0x0f_c0_08, 2, true);
+  vol3[0x0f_c0_10] = 1; // BW1 era
+  vol3[0x0f_c0_14] = 0x1f; // 5 BW1 badges
+  writeAscii(vol3, 0x0f_c0_00 + 0x1f_f0, 'VOL3-COMMIT-v3!!');
+
+  // Uncommitted higher-gen Slot B at 0x0FE000 (missing commit marker -> must roll back to Slot A!)
+  writeAscii(vol3, 0x0f_e0_00, 'V3BW');
+  dv.setUint16(0x0f_e0_04, 3, true); // version 3
+  dv.setUint16(0x0f_e0_06, 0x03, true); // E4 cleared + Liberty Pass claimed
+  dv.setUint32(0x0f_e0_08, 5, true); // generation 5
+  vol3[0x0f_e0_10] = 0; // active_era = BW2
+  vol3[0x0f_e0_11] = 1; // bw1_started
+  vol3[0x0f_e0_12] = 1; // bw1_completed
+  vol3[0x0f_e0_14] = 0xff; // 8 BW1 badges
+  vol3[0x0f_e0_17] = 1; // bw1_mega_ring_claimed
+  const bw1Name = 'Hilda';
+  for (let i = 0; i < bw1Name.length; i++) {
+    dv.setUint16(0x0f_e0_18 + i * 2, bw1Name.charCodeAt(i), true);
+  }
+  dv.setUint16(0x0f_e0_18 + bw1Name.length * 2, 0xff_ff, true);
+  dv.setUint32(0x0f_e0_38, 1, true); // memory_link_flags
+  vol3[0x0f_e0_48] = 11; // bw1_mega_stone_count
+  vol3[0x0f_e0_49] = 1; // vault_unlocked
+  dv.setUint16(0x0f_e0_4a, 64, true); // vault_mon_count
+  dv.setUint16(0x0f_e0_00 + 1530, 12, true); // vault_claimed_count
+
+  const rolledBack = parseBb2Save(vol3);
+  expect(rolledBack.vol3?.generation).toBe(2);
+  expect(rolledBack.vol3?.era).toBe('bw1');
+  expect(rolledBack.starter).toBeNull();
+  expect(rolledBack.unovaBadgeMask).toBe(0x1f);
+
+  // Now write Slot B's commit marker & committed V3PC Vault Slot A
+  writeAscii(vol3, 0x0f_e0_00 + 0x1f_f0, 'VOL3-COMMIT-v3!!');
+  writeAscii(vol3, 0x10_00_00, 'V3PC');
+  dv.setUint16(0x10_00_04, 1, true);
+  dv.setUint16(0x10_00_06, 64, true);
+  dv.setUint32(0x10_00_10, 3, true);
+  writeAscii(vol3, 0x10_00_00 + 0x3_ff_f0, 'V3PC-COMMIT-v1!!');
+
+  const parsed = parseBb2Save(vol3);
+  expect(parsed.memoryLink).toBe(true);
+  expect(parsed.vol3).toEqual({
+    version: 3,
+    generation: 5,
+    era: 'bw2',
+    bw1Started: true,
+    bw1Completed: true,
+    irisCleared: false,
+    bw1BadgeMask: 0xff,
+    bw1MegaRingClaimed: true,
+    bw1LibertyPassClaimed: true,
+    bw1E4Cleared: true,
+    bw1MegaStoneCount: 11,
+    bw1PlayerName: 'Hilda',
+    memoryLinkActive: true,
+    vaultUnlocked: true,
+    vaultMonCount: 64,
+    vaultClaimedCount: 12,
+  });
 });
 
 test('parseBb2Save and decodePk5 reject invalid sizes, missing B2DEXEXT, and corrupt checksums', async () => {

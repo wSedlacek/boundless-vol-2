@@ -1,5 +1,17 @@
 import type { CssRuleList } from './types.ts';
 
+export const guideOverlay = 'dialog:is(.guide-modal,.atlas-modal)[aria-modal="true"][open]';
+const glassSurfaces = [
+  guideOverlay,
+  'dialog.guide-modal::backdrop',
+  'dialog.atlas-modal::backdrop',
+  'dialog.qr-modal::backdrop',
+  '.dialog-glass.us-backdrop',
+  '.dialog-glass.wm-backdrop',
+];
+const dialogGlass = glassSurfaces.join(', ');
+const darkDialogGlass = glassSurfaces.map((selector) => `html[data-theme="dark"] ${selector}`).join(', ');
+
 export default [
   [
     ':root',
@@ -88,38 +100,21 @@ export default [
     // (fallback 100dvh) so iOS Safari's fixed-body ICB shrink never shifts modals.
     'm-0 w-full h-[var(--modal-vh,_100dvh)] bottom-auto max-w-none max-h-none border-0 bg-transparent text-inherit open:flex [padding:max(1.5rem,_env(safe-area-inset-top))_max(1.5rem,_env(safe-area-inset-right))_max(1.5rem,_env(safe-area-inset-bottom))_max(1.5rem,_env(safe-area-inset-left))]',
   ],
-  [
-    'dialog.guide-modal[aria-modal="true"][open], dialog.guide-modal::backdrop, dialog.atlas-modal::backdrop, dialog.qr-modal::backdrop, .dialog-glass.us-backdrop, .dialog-glass.wm-backdrop',
-    '[background:rgba(9,9,11,0.58)] [backdrop-filter:blur(8px)]',
-  ],
-  [
-    'html[data-theme="dark"] dialog.guide-modal[aria-modal="true"][open], html[data-theme="dark"] dialog.guide-modal::backdrop, html[data-theme="dark"] dialog.atlas-modal::backdrop, html[data-theme="dark"] dialog.qr-modal::backdrop, html[data-theme="dark"] .dialog-glass.us-backdrop, html[data-theme="dark"] .dialog-glass.wm-backdrop',
-    '[background:rgba(4,4,6,0.82)] [backdrop-filter:blur(14px)]',
-  ],
+  [dialogGlass, '[background:rgba(9,9,11,0.58)] [backdrop-filter:blur(8px)]'],
+  [darkDialogGlass, '[background:rgba(4,4,6,0.82)] [backdrop-filter:blur(14px)]'],
+  [guideOverlay, '[backdrop-filter:blur(4px)]!'],
   [
     '@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)))',
     [
-      [
-        'dialog.guide-modal[aria-modal="true"][open], dialog.guide-modal::backdrop, dialog.atlas-modal::backdrop, dialog.qr-modal::backdrop, .dialog-glass.us-backdrop, .dialog-glass.wm-backdrop',
-        '[background:rgba(9,9,11,0.68)]',
-      ],
-      [
-        'html[data-theme="dark"] dialog.guide-modal[aria-modal="true"][open], html[data-theme="dark"] dialog.guide-modal::backdrop, html[data-theme="dark"] dialog.atlas-modal::backdrop, html[data-theme="dark"] dialog.qr-modal::backdrop, html[data-theme="dark"] .dialog-glass.us-backdrop, html[data-theme="dark"] .dialog-glass.wm-backdrop',
-        '[background:rgba(4,4,6,0.88)]',
-      ],
+      [dialogGlass, '[background:rgba(9,9,11,0.68)]'],
+      [darkDialogGlass, '[background:rgba(4,4,6,0.88)]'],
     ],
   ],
   [
     '@media (prefers-reduced-motion: reduce)',
     [
-      [
-        'dialog.guide-modal[aria-modal="true"][open], dialog.guide-modal::backdrop, dialog.atlas-modal::backdrop, dialog.qr-modal::backdrop, .dialog-glass.us-backdrop, .dialog-glass.wm-backdrop',
-        '[backdrop-filter:none] [background:rgba(9,9,11,0.68)]',
-      ],
-      [
-        'html[data-theme="dark"] dialog.guide-modal[aria-modal="true"][open], html[data-theme="dark"] dialog.guide-modal::backdrop, html[data-theme="dark"] dialog.atlas-modal::backdrop, html[data-theme="dark"] dialog.qr-modal::backdrop, html[data-theme="dark"] .dialog-glass.us-backdrop, html[data-theme="dark"] .dialog-glass.wm-backdrop',
-        '[backdrop-filter:none] [background:rgba(4,4,6,0.88)]',
-      ],
+      [dialogGlass, '[backdrop-filter:none] [background:rgba(9,9,11,0.68)]'],
+      [darkDialogGlass, '[backdrop-filter:none] [background:rgba(4,4,6,0.88)]'],
     ],
   ],
   // Scroll locking is handled via html.modal-open (avoid root :has() invalidation).
@@ -840,16 +835,6 @@ export default [
     'inline-flex items-center justify-center h-4 px-1 py-0 text-[9px] font-bold leading-none rounded-[3px] border border-border bg-card text-muted-foreground',
   ],
   ['#site-header #tb-zone-index-btn > span:last-child', 'size-3! shrink-0 opacity-65'],
-
-  // Keep 5-chip chapter banners (Ch. 9) stacked identically before and after V2 boss-chip hydration on wide viewports.
-  [
-    '@media (min-width: 1024px)',
-    [
-      ['.ch-banner-body:has(.ch-banner-bosses[data-bcnt="5"])', 'flex-col items-stretch'],
-      ['.ch-banner-body:has(.ch-banner-bosses[data-bcnt="5"]) .ch-banner-main', 'flex-[0_0_auto]'],
-      ['.ch-banner-body:has(.ch-banner-bosses[data-bcnt="5"]) .ch-banner-bosses', 'justify-start'],
-    ],
-  ],
 
   // Full-span trigger-area warp badges (all ROM warps, borders & route gates) scale with --warp-w / --warp-h.
   [

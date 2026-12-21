@@ -1,3 +1,4 @@
+import { guideDefinesPlugin } from '../guide-defines';
 import path from 'node:path';
 import { svelte } from '@sveltejs/vite-plugin-svelte';
 import tailwindcss from '@tailwindcss/vite';
@@ -27,6 +28,7 @@ const config: StorybookConfig = {
         },
       },
       plugins: [
+        guideDefinesPlugin(),
         tailwindcss(),
         svelte({
           configFile: false,

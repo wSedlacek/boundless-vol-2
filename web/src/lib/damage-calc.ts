@@ -96,6 +96,8 @@ export const CALC_ITEMS: ReadonlyArray<[string, string]> = [
   ['heavydutyboots', 'Heavy-Duty Boots'],
   ['focussash', 'Focus Sash (Survives OHKO)'],
   ['leftovers', 'Leftovers (1/16 Recov.)'],
+  ['oranberry', 'Oran Berry (+10 HP)'],
+  ['sitrusberry', 'Sitrus Berry (+¼ HP)'],
   ['loadeddice', 'Loaded Dice (~4-Hit)'],
   ['punchingglove', 'Punching Glove (1.1× Punch)'],
   ['metronome', 'Metronome (Consecutive)'],
@@ -310,8 +312,8 @@ export function mapItemNameToCalcKey(itemName: string | null | undefined): strin
   if (k === 'airballoon' || k === 'heavydutyboots') {
     return k;
   }
-  if (k === 'focussash') {
-    return 'focussash';
+  if (k === 'focussash' || k === 'oranberry' || k === 'sitrusberry') {
+    return k;
   }
   if (k === 'leftovers' || k === 'blacksludge') {
     return 'leftovers';
@@ -1136,6 +1138,71 @@ const SHEER_FORCE_MOVES = new Set([
   'zingzap',
 ]);
 
+function berryRecovery(item: string, maxHp: number, attacker: string, defender: string) {
+  if (attacker === 'unnerve' || defender === 'klutz') {
+    return 0;
+  }
+  if (item !== 'oranberry' && item !== 'sitrusberry') {
+    return 0;
+  }
+  const amount = item === 'oranberry' ? 10 : Math.floor(maxHp / 4);
+  return defender === 'ripen' ? amount * 2 : amount;
+}
+
+function projectHits(
+  rolls: readonly number[],
+  hp: number,
+  maxHp: number,
+  heal: number,
+  survival: boolean,
+  knockOff: boolean,
+) {
+  const lo = required(rolls[0]);
+  const hi = required(rolls.at(-1));
+  if (!heal) {
+    const floor = survival ? 1 : 0;
+    return {
+      remMinPct: Number(((Math.max(floor, hp - hi) / maxHp) * 100).toFixed(1)),
+      remMaxPct: Number(((Math.max(floor, hp - lo) / maxHp) * 100).toFixed(1)),
+      minHits: Math.max(1 + floor, Math.ceil(hp / hi)),
+      maxHits: Math.max(1 + floor, Math.ceil(hp / lo)),
+      recovered: false,
+    };
+  }
+  // A stronger first roll can trigger healing and leave more HP.
+  let minRemaining = maxHp;
+  let maxRemaining = 0;
+  let minHits = Infinity;
+  let maxHits = 0;
+  let recovered = false;
+  for (const damage of rolls) {
+    const remaining = Math.max(survival ? 1 : 0, hp - damage);
+    const used = heal > 0 && remaining > 0 && remaining * 2 <= maxHp;
+    const after = used ? Math.min(maxHp, remaining + heal) : remaining;
+    recovered ||= used;
+    minRemaining = Math.min(minRemaining, after);
+    maxRemaining = Math.max(maxRemaining, after);
+    const pending = used || knockOff ? 0 : heal;
+    function hitsLeft(hit: number) {
+      if (hit >= after || !pending) {
+        return Math.ceil(after / hit);
+      }
+      const untilTrigger = Math.ceil((after - Math.floor(maxHp / 2)) / hit);
+      const beforeHeal = after - untilTrigger * hit;
+      return untilTrigger + (beforeHeal > 0 ? Math.ceil(Math.min(maxHp, beforeHeal + pending) / hit) : 0);
+    }
+    minHits = Math.min(minHits, 1 + hitsLeft(hi));
+    maxHits = Math.max(maxHits, 1 + hitsLeft(lo));
+  }
+  return {
+    remMinPct: Number(((minRemaining / maxHp) * 100).toFixed(1)),
+    remMaxPct: Number(((maxRemaining / maxHp) * 100).toFixed(1)),
+    minHits,
+    maxHits,
+    recovered,
+  };
+}
+
 export function calculateDamage(
   atkMon: CalcMonSpec,
   atkSide: CalcSideState,
@@ -1414,6 +1481,9 @@ export function calculateDamage(
   const atkStats = computeAllRawStats(atkMon, atkSide);
 
   // Fixed-damage moves (Seismic Toss, Night Shade, Super Fang, Nature's Madness, Ruination, Final Gambit)
+  const heal = berryRecovery(defSide.item, maxHp, abA, abB);
+  const berryLabel = defSide.item === 'oranberry' ? 'Oran Berry' : 'Sitrus Berry';
+  const recoveryNote = `${berryLabel} (+${heal} HP at half HP or less)`;
   if (isFixedDmg) {
     let fixed = atkSide.lv;
     if (mvKey === 'superfang' || mvKey === 'naturesmadness' || mvKey === 'ruination') {
@@ -1432,9 +1502,7 @@ export function calculateDamage(
             : ''
         : '';
     const pct = Number(((fixed / maxHp) * 100).toFixed(1));
-    const remPct = survival
-      ? Number((100 / maxHp).toFixed(1))
-      : Math.max(0, Number((((curHp - fixed) / maxHp) * 100).toFixed(1)));
+    const projection = projectHits([fixed], curHp, maxHp, heal, Boolean(survival), false);
     const ohko = !survival && fixed >= curHp;
     return {
       isStatus: false,
@@ -1449,14 +1517,18 @@ export function calculateDamage(
       hiPct: pct,
       maxHp,
       curHp,
-      remMinPct: remPct,
-      remMaxPct: remPct,
+      remMinPct: projection.remMinPct,
+      remMaxPct: projection.remMaxPct,
       koVerdict: survival ? `${survival} prevents a one-hit KO` : ohko ? 'Guaranteed OHKO' : `${pct}% fixed damage`,
-      koTier: ohko ? 'ohko' : fixed * 2 >= curHp ? '2hko' : fixed * 3 >= curHp ? '3hko' : 'chip',
+      koTier: ohko ? 'ohko' : projection.minHits === 2 ? '2hko' : projection.minHits === 3 ? '3hko' : 'chip',
       ohkoChance: ohko ? 100 : 0,
       survival,
       effectiveBp: fixed,
-      modifiers: [`${move.name} (Fixed)`, ...(survival ? [survival] : [])],
+      modifiers: [
+        `${move.name} (Fixed)`,
+        ...(survival ? [survival] : []),
+        ...(projection.recovered ? [recoveryNote] : []),
+      ],
       summary: `Lv ${atkSide.lv} ${atkMon.name} ${move.name} vs. Lv ${defSide.lv} ${defMon.name}: ${fixed} HP (${pct}%)`,
     };
   }
@@ -2341,9 +2413,17 @@ export function calculateDamage(
   const hi = required(rolls[15]);
   const loPct = Number(((lo / maxHp) * 100).toFixed(1));
   const hiPct = Number(((hi / maxHp) * 100).toFixed(1));
-  const floorPct = survival ? Number((100 / maxHp).toFixed(1)) : 0;
-  const remMinPct = Math.max(floorPct, Number((((curHp - hi) / maxHp) * 100).toFixed(1)));
-  const remMaxPct = Math.max(floorPct, Number((((curHp - lo) / maxHp) * 100).toFixed(1)));
+  const { remMinPct, remMaxPct, minHits, maxHits, recovered } = projectHits(
+    rolls,
+    curHp,
+    maxHp,
+    heal,
+    Boolean(survival),
+    mvKey === 'knockoff' && activeDefAb !== 'stickyhold',
+  );
+  if (recovered) {
+    modifiers.push(recoveryNote);
+  }
 
   const ohkoCount = survival ? 0 : rolls.filter((d) => d >= curHp).length;
   const ohkoChance = Number(((ohkoCount / 16) * 100).toFixed(1));
@@ -2357,28 +2437,26 @@ export function calculateDamage(
   if (survival) {
     koVerdict = `${survival} prevents a one-hit KO (1 HP on lethal rolls)`;
     modifiers.push(survival);
-    koTier = lo * 2 >= curHp ? '2hko' : 'chip';
+    koTier = maxHits <= 2 ? '2hko' : 'chip';
   } else if (ohkoCount === 16) {
     koVerdict = 'Guaranteed OHKO';
     koTier = 'ohko';
   } else if (ohkoCount > 0) {
     koVerdict = `${Math.round(ohkoChance)}% chance to OHKO`;
     koTier = 'ohko';
-  } else if (lo * 2 >= curHp) {
+  } else if (maxHits <= 2) {
     koVerdict = 'Guaranteed 2HKO';
     koTier = '2hko';
-  } else if (hi * 2 >= curHp) {
+  } else if (minHits <= 2) {
     koVerdict = 'Possible 2HKO';
     koTier = '2hko';
-  } else if (lo * 3 >= curHp) {
+  } else if (maxHits <= 3) {
     koVerdict = 'Guaranteed 3HKO';
     koTier = '3hko';
-  } else if (hi * 3 >= curHp) {
+  } else if (minHits <= 3) {
     koVerdict = 'Possible 3HKO';
     koTier = '3hko';
   } else {
-    const minHits = Math.ceil(curHp / Math.max(1, hi));
-    const maxHits = Math.ceil(curHp / Math.max(1, lo));
     koVerdict = minHits === maxHits ? `Guaranteed ${minHits}HKO` : `${minHits}–${maxHits}HKO`;
     koTier = 'chip';
   }

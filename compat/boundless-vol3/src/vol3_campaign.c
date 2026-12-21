@@ -1,0 +1,678 @@
+#include "vol3_campaign.h"
+#include "vol3_save_timeskip.h"
+#include "vol3_ui_events.h"
+#include "constants/sound.h"
+#include "bb2_battle.h"
+#include "bb2_compat.h"
+#include "bb2_ext_save.h"
+#include "bb2_nuzlocke.h"
+#include "bb2_pml.h"
+#include "bb2_ui.h"
+#include "battle/battle_pokemon_param.h"
+#include "constants/pokemon.h"
+#include "constants/vars.h"
+#include "demo/title/title_game_start.h"
+#include "gfl/save/save_backup_system.h"
+#include "nitro/mi.h"
+#include "pml/pml_pokemon_party.h"
+#include "pml/pml_pokemon_personal.h"
+#include "system/game/game_data.h"
+#include "system/game/game_event.h"
+#include "system/game/game_event_work.h"
+#include "system/game/game_field_event.h"
+#include "system/game/game_system.h"
+#include "system/net/net_game_comm.h"
+#include "system/player/player_my_status.h"
+#include "system/save_data/save_data_bag.h"
+#include "system/save_data/save_data_box.h"
+#include "system/save_data/save_data_save_control.h"
+#include "system/save_data/save_data_trainer_game_info.h"
+#include "system/save_data/save_data_trainer_data.h"
+#include "system/sound/sound_system.h"
+
+#include <string.h>
+
+#ifdef SDK_PORT_3DS
+extern void NitroPort_Log(const char *fmt, ...);
+#else
+static void NitroPort_Log(const char *fmt, ...) { (void)fmt; }
+#endif
+
+static uint8_t sVol3PendingNewGameEra = VOL3_ERA_BW1;
+
+void vol3_campaign_set_boot_era_override(uint8_t era)
+{
+    vol3_campaign_set_pending_new_game_era(era);
+}
+
+void vol3_campaign_set_pending_new_game_era(uint8_t era)
+{
+    if (era == VOL3_ERA_BW1 || era == VOL3_ERA_BW2) {
+        sVol3PendingNewGameEra = era;
+    }
+}
+
+uint8_t vol3_campaign_get_pending_new_game_era(void)
+{
+    return sVol3PendingNewGameEra;
+}
+
+void vol3_campaign_select_new_game_era(uint8_t era)
+{
+    vol3_save_start_campaign();
+    vol3_set_active_era(era);
+    NitroPort_Log("[vol3] New Game era selected: %s (start_zone=%u)\n",
+                  era == VOL3_ERA_BW1 ? "BW1 Prologue" : "BW2 Story",
+                  era == VOL3_ERA_BW1 ? (unsigned)VOL3_BW1_START_ZONE : 0u);
+}
+
+void vol3_campaign_apply_era_protagonist(void)
+{
+    bb2_set_alt_style(vol3_is_bw1_era() ? 2u : 0u);
+}
+
+bool vol3_campaign_load_new_game_spawn(ZoneSpawnInfo *spawn)
+{
+    if (!vol3_is_bw1_era()) {
+        return false;
+    }
+    LoadZoneSpawnInfoCheckRail(spawn, (u16)VOL3_BW1_START_ZONE);
+    NitroPort_Log("[vol3] Spawning New Game in BW1 Nuvema Bedroom (zone=%u)\n",
+                  (unsigned)VOL3_BW1_START_ZONE);
+    return true;
+}
+
+u16 vol3_relocate_bw1_zone_if_needed(u16 zoneId)
+{
+    if (vol3_is_bw1_era() && zoneId < VOL3_BW1_ZONE_COUNT) {
+        return (u16)(zoneId + VOL3_BW1_ZONE_BASE);
+    }
+    return zoneId;
+}
+
+u16 vol3_relocate_bw1_trainer_if_needed(u16 trainerId)
+{
+    if (vol3_is_bw1_era() && trainerId > 0u && trainerId < VOL3_BW1_TRAINER_COUNT) {
+        return (u16)(trainerId + VOL3_BW1_TRAINER_BASE);
+    }
+    return trainerId;
+}
+
+u16 vol3_remap_bw1_bgm_if_needed(u16 bgmId)
+{
+    if (!vol3_is_bw1_era()) {
+        return bgmId;
+    }
+    /* Exact BW1 -> Vol. 3 SDAT BGM ID remaps (27 BW1-only tracks imported at 3003..3029). */
+    switch (bgmId) {
+    case 0x0406u: return 3003u;   /* SEQ_BGM_C_05 (BW1 Driftveil City) */
+    case 0x0427u: return 3004u;   /* SEQ_BGM_GYM_C05 */
+    case 0x042Fu: return 3005u;   /* SEQ_BGM_PALACE2 */
+    case 0x0430u: return 0x042Fu; /* SEQ_BGM_UNITED_NATIONS */
+    case 0x0431u: return 0x0430u; /* SEQ_BGM_POKEMON_LEAGUE */
+    case 0x0432u: return 0x0431u; /* SEQ_BGM_POKEMON_LEAGUE2 */
+    case 0x0433u: return 3006u;   /* SEQ_BGM_N_CASTLE_BRIDGE */
+    case 0x0434u: return 3007u;   /* SEQ_BGM_N_CASTLE */
+    case 0x0435u: return 0x0433u; /* SEQ_BGM_D_01 */
+    case 0x0436u: return 0x0434u; /* SEQ_BGM_D_02 */
+    case 0x0437u: return 0x0435u; /* SEQ_BGM_D_03 */
+    case 0x0438u: return 0x0436u; /* SEQ_BGM_D_04 */
+    case 0x0439u: return 0x0437u; /* SEQ_BGM_D_05 */
+    case 0x043Au: return 0x0438u; /* SEQ_BGM_D_06 */
+    case 0x043Bu: return 3008u;   /* SEQ_BGM_D_07 */
+    case 0x043Cu: return 0x0439u; /* SEQ_BGM_D_CHAMPROAD */
+    case 0x043Du: return 3009u;   /* SEQ_BGM_E_TSURETEKE1 */
+    case 0x043Fu: return 3010u;   /* SEQ_BGM_E_RIVAL (BW1 Cheren) */
+    case 0x0440u: return 3011u;   /* SEQ_BGM_E_SUPPORT (BW1 Bianca) */
+    case 0x0443u: return 0x04F2u; /* SEQ_BGM_E_PLASMA */
+    case 0x0444u: return 3012u;   /* SEQ_BGM_E_N */
+    case 0x0445u: return 0x0444u; /* SEQ_BGM_E_SAGE */
+    case 0x0446u: return 3013u;   /* SEQ_BGM_E_G_CIS */
+    case 0x0447u: return 3014u;   /* SEQ_BGM_E_GL_UNION */
+    case 0x0448u: return 0x0446u; /* SEQ_BGM_E_INISHIE */
+    case 0x0449u: return 0x0447u; /* SEQ_BGM_E_EMOTION */
+    case 0x044Au: return 3015u;   /* SEQ_BGM_E_TROUBLE */
+    case 0x044Bu: return 3016u;   /* SEQ_BGM_E_LAST */
+    case 0x044Cu: return 3017u;   /* SEQ_BGM_E_HANDSOME */
+    case 0x044Eu: return 3018u;   /* SEQ_BGM_E_OPENING */
+    case 0x0450u: return 3019u;   /* SEQ_BGM_E_N_CASTLE */
+    case 0x0451u: return 0x048Eu; /* SEQ_BGM_E_LEGEND_BORN_B */
+    case 0x0452u: return 0x048Fu; /* SEQ_BGM_E_LEGEND_BORN_W */
+    case 0x0467u: return 3020u;   /* SEQ_BGM_EYE_PLASMA */
+    case 0x046Eu: return 3021u;   /* SEQ_BGM_VS_PLASMA */
+    case 0x0471u: return 3022u;   /* SEQ_BGM_VS_N */
+    case 0x0472u: return 3023u;   /* SEQ_BGM_VS_N_2 (Final N Battle) */
+    case 0x0473u: return 3024u;   /* SEQ_BGM_VS_G_CIS (BW1 Ghetsis!) */
+    case 0x0489u: return 3025u;   /* SEQ_BGM_E_FRIEND (Cheren & Bianca) */
+    case 0x048Au: return 3026u;   /* SEQ_BGM_E_SOUND_DESIGNER */
+    case 0x048Eu: return 3027u;   /* SEQ_BGM_E_LEGEND_COME_B */
+    case 0x048Fu: return 3028u;   /* SEQ_BGM_E_LEGEND_COME_W */
+    case 0x0492u: return 3029u;   /* SEQ_BGM_N_ROOM */
+    default: return bgmId;
+    }
+}
+
+bool vol3_remap_bw1_demo3d_if_needed(u16 *demoIdInOut)
+{
+    if (!vol3_is_bw1_era() || demoIdInOut == NULL) {
+        return true;
+    }
+    switch (*demoIdInOut) {
+    case 1u: /* Royal Unova Cruise */
+    case 2u: /* Liberty Pier Boat */
+    case 3u: /* Nimbasa Ferris Wheel */
+    case 4u: /* Castelia Ferry */
+        return true;
+    case 8u: /* N departing on Reshiram/Zekrom -> BW2 retained BW1 Epilogue at 6 */
+        *demoIdInOut = 6u;
+        return true;
+    case 9u:
+    case 11u:
+    case 14u: /* Reshiram awakening -> BW2 retained BW1 Legend Born B at 8 */
+        *demoIdInOut = 8u;
+        return true;
+    case 10u:
+    case 12u:
+    case 13u: /* Zekrom awakening -> BW2 retained BW1 Legend Born W at 9 */
+        *demoIdInOut = 9u;
+        return true;
+    default:
+        /* Skip removed BW1-only demos so BW2 cutscenes (e.g. Plasma Frigate) never play in BW1. */
+        return false;
+    }
+}
+
+static fx16 sVol3Bw1Slopes[VOL3_BW1_SLOPE_TABLE_COUNT * 3u];
+static fx32 sVol3Bw1Offsets[VOL3_BW1_OFFSET_TABLE_COUNT];
+static u32 sVol3Bw1SlopeCount = 0u;
+static u32 sVol3Bw1OffsetCount = 0u;
+static bool sVol3Bw1HeightsReady = false;
+
+bool vol3_bw1_heights_load(const uint8_t *buf, size_t len)
+{
+    if (buf == NULL || len < 12u) {
+        return false;
+    }
+    if (buf[0] != 'V' || buf[1] != '3' || buf[2] != 'H' || buf[3] != 'T') {
+        return false;
+    }
+    u32 sc = (u32)buf[4] | ((u32)buf[5] << 8) | ((u32)buf[6] << 16) | ((u32)buf[7] << 24);
+    u32 oc = (u32)buf[8] | ((u32)buf[9] << 8) | ((u32)buf[10] << 16) | ((u32)buf[11] << 24);
+    if (sc == 0u || oc == 0u || sc > VOL3_BW1_SLOPE_TABLE_COUNT || oc > VOL3_BW1_OFFSET_TABLE_COUNT) {
+        return false;
+    }
+    size_t slope_bytes = (size_t)sc * 6u;
+    size_t offset_bytes = (size_t)oc * 4u;
+    if (len < 12u + slope_bytes + offset_bytes) {
+        return false;
+    }
+    memcpy(sVol3Bw1Slopes, buf + 12u, slope_bytes);
+    memcpy(sVol3Bw1Offsets, buf + 12u + slope_bytes, offset_bytes);
+    sVol3Bw1SlopeCount = sc;
+    sVol3Bw1OffsetCount = oc;
+    sVol3Bw1HeightsReady = true;
+    NitroPort_Log("[vol3] loaded BW1 terrain height tables: %u slopes, %u offsets\n",
+                  (unsigned)sc, (unsigned)oc);
+    return true;
+}
+
+bool vol3_bw1_heights_ready(void)
+{
+    return sVol3Bw1HeightsReady;
+}
+
+const fx16 *vol3_bw1_get_slope_table(u32 *out_count)
+{
+    if (out_count != NULL) {
+        *out_count = sVol3Bw1SlopeCount;
+    }
+    return sVol3Bw1Slopes;
+}
+
+const fx32 *vol3_bw1_get_offset_table(u32 *out_count)
+{
+    if (out_count != NULL) {
+        *out_count = sVol3Bw1OffsetCount;
+    }
+    return sVol3Bw1Offsets;
+}
+
+bool vol3_compat_verify_romfs(const char *compat_version_txt, char *err_buf, size_t err_buf_len)
+{
+    if (compat_version_txt != NULL && compat_version_txt[0] != '\0') {
+        size_t len = strlen(compat_version_txt);
+        while (len > 0u &&
+               (compat_version_txt[len - 1u] == '\n' || compat_version_txt[len - 1u] == '\r' ||
+                compat_version_txt[len - 1u] == ' ' || compat_version_txt[len - 1u] == '\t')) {
+            len--;
+        }
+        const size_t v3_len = sizeof(VOL3_COMPAT_VERSION_STAMP) - 1u;
+        if (len == v3_len && memcmp(compat_version_txt, VOL3_COMPAT_VERSION_STAMP, v3_len) == 0) {
+            /* Delegate AL4/AL6/AL8 checks to Vol. 2 verifier with its expected stamp. */
+            return bb2_compat_verify_romfs(BB2_COMPAT_VERSION_STAMP, err_buf, err_buf_len);
+        }
+    }
+    return bb2_compat_verify_romfs(compat_version_txt, err_buf, err_buf_len);
+}
+
+void vol3_campaign_on_bw1_hof_clear(GameData *gameData)
+{
+    if (gameData == NULL || !vol3_is_bw1_era()) {
+        return;
+    }
+    PlayerInfo *playerInfo = GetGameDataPlayerInfo(gameData);
+    u8 gender = (playerInfo != NULL) ? (u8)getTrainerGender(playerInfo) : 0u;
+    const u16 *bw1Name = (playerInfo != NULL) ? GetPlayerName(playerInfo) : NULL;
+    EventWork *eventWork = GameData_GetEventWork(gameData);
+    u16 *starterPtr = (eventWork != NULL) ? EventWork_GetWorkPtr(eventWork, EVENT_WORK_STARTER) : NULL;
+    u8 starter = (starterPtr != NULL) ? (u8)(*starterPtr) : 0u;
+
+    vol3_save_mark_bw1_completed(gender, starter, bw1Name);
+}
+
+static bool archive_team(SaveControl *save, BoxSaveAccessor *boxes)
+{
+    PokemonParty *party = SaveControl_GetBlockPtr(save, SAVE_BLOCK_PARTY);
+    u8 count = (party != NULL) ? (u8)PokemonParty_GetPkmCount(party) : 0u;
+    if (count > VOL3_LEGACY_BOX_MAX_MONS) {
+        count = VOL3_LEGACY_BOX_MAX_MONS;
+    }
+    uint8_t raw_mons[VOL3_LEGACY_BOX_MAX_MONS][VOL3_PARTY_MON_RAW_BYTES];
+    memset(raw_mons, 0, sizeof(raw_mons));
+    u32 raw_size = PokemonParty_GetPkmRawSize();
+    if (raw_size > VOL3_PARTY_MON_RAW_BYTES) {
+        raw_size = VOL3_PARTY_MON_RAW_BYTES;
+    }
+    for (u8 i = 0u; i < count; i++) {
+        PartyPkm *pkm = PokemonParty_GetPkm(party, i);
+        if (pkm != NULL) {
+            memcpy(raw_mons[i], pkm, raw_size);
+        }
+    }
+    PlayerInfo *playerInfo = SaveControl_GetPlayerInfo(save);
+    const u16 *bw1Name = GetPlayerName(playerInfo);
+    u8 starter = vol3_save_get_state()->bw1_starter;
+
+    /* Keep the ending save intact until the incoming character saves. */
+    uint16_t vaulted_total = 0u;
+    Vol3FlashWriteFn wr = vol3_save_get_flash_write();
+    DayCareSave *dayCare = (save != NULL) ? getDaycareBlockAddress(save) : NULL;
+    if (!boxes || !party || !save || !vol3_vault_write_begin(wr)) return false;
+    for (u8 i = 0; i < count; ++i) {
+        if (!vol3_vault_write_mon(wr, raw_mons[i])) return false;
+    }
+    if (dayCare) {
+        for (int slot = 0; slot < 2; ++slot) {
+            if (!DayCareSave_GetPkmStatus(dayCare, slot)) continue;
+            PartyPkm *pkm = DayCareSave_GetPkm(dayCare, slot);
+            if (!pkm || !vol3_vault_write_mon(wr, (const uint8_t *)pkm)) return false;
+        }
+    }
+    for (u32 tray = 0; tray < BB2_BOX_MAX_TRAY; ++tray) {
+        for (u32 slot = 0; slot < BOX_MAX_POSITION; ++slot) {
+            if (!BoxSaveAccessor_GetPkmParam(boxes, tray, slot, PKM_PARAM_SPECIES, NULL)) continue;
+            BoxPkm *pkm = BoxSaveAccessor_GetPkm(boxes, tray, slot);
+            if (!pkm || !vol3_vault_write_mon(wr, (const uint8_t *)pkm)) return false;
+        }
+    }
+    if (!vol3_vault_write_commit(wr)) return false;
+    vaulted_total = vol3_save_get_state()->vault_mon_count;
+    vol3_timeskip_archive_bw1_team(&raw_mons[0][0], count, 0, starter, bw1Name);
+    vol3_save_set_vault_claimed_count(0u);
+    NitroPort_Log("[vol3] archived %u Pokemon on Continue\n", (unsigned)vaulted_total);
+    return true;
+}
+
+bool vol3_campaign_prepare_continue(SaveControl *save)
+{
+    const Vol3SaveState *st = vol3_save_get_state();
+    if (!vol3_is_bw1_era() || !st->bw1_completed) return true;
+    BoxSaveAccessor *boxes = BoxSaveAccessor_Create(HEAPID_USER, save);
+    if (!boxes) return false;
+    bool ok = archive_team(save, boxes);
+    BoxSaveAccessor_Free(boxes);
+    return ok;
+}
+
+static bool sRedSavePending;
+static bool sReturnToTitle;
+
+void vol3_campaign_red_defeated(void)
+{
+    if (!vol3_is_bw1_era() && vol3_save_get_state()->bw1_completed && (vol3_save_get_state()->header_flags & VOL3_HDR_FLAG_IRIS_CLEARED))
+        sRedSavePending = true;
+}
+
+bool vol3_campaign_return_to_title(void)
+{
+    bool ending = sReturnToTitle || vol3_save_is_bw2_intro_pending();
+    sReturnToTitle = false;
+    return ending;
+}
+
+static GameEventReturnCode final_save(GameEvent *event, u32 *state, void *data)
+{
+    GameSystem *gsys = GameEvent_GetGameSystem(event);
+    GameData *gameData = GSYS_GetGameData(gsys);
+    (void)data;
+    if (*state == 0) {
+        GameData_StartSave(gameData);
+        *state = 1;
+        return GAMEEVENT_CONTINUE;
+    }
+    if (*state == 1) {
+        int result = GameData_UpdateSave(gameData);
+        if (result == SAVE_RESULT_NG) {
+            vol3_ui_queue_announcement(SEQ_ME_KEYITEM, "Save failed.", "Please save again.");
+            return GAMEEVENT_DONE;
+        }
+        if (result != SAVE_RESULT_OK) return GAMEEVENT_CONTINUE;
+        sReturnToTitle = true;
+        GFL_SoundBGMFadeOut(30);
+        GameEvent_ChainNext(event, CallFieldMapEntranceOutTransitionDefault(
+            gsys, GSYS_GetField(gsys), FIELD_TRANSITION_FADE_BLACK, 0));
+        *state = 2;
+        return GAMEEVENT_CONTINUE;
+    }
+    if (*state == 2) {
+        GameEvent_ChainNext(event, EventFieldCloseKeepSound_Create(gsys, GSYS_GetField(gsys)));
+        *state = 3;
+        return GAMEEVENT_CONTINUE;
+    }
+    return GAMEEVENT_DONE;
+}
+
+void vol3_campaign_check_final_save(GameSystem *gsys, GameData *gameData)
+{
+    if (!sRedSavePending || !gameData || GSYS_CheckNowEvent(gsys) ||
+        SaveControl_IsNewGameOverSave(GameData_GetSaveControl(gameData))) return;
+    GameEvent *ev = GameEvent_Create(gsys, NULL, final_save, 0);
+    if (ev) {
+        sRedSavePending = false;
+        GSYS_SetNowEvent(gsys, ev);
+    }
+}
+
+u16 vol3_campaign_deposit_legacy_box_to_pc(GameData *gameData, BoxSaveAccessor *boxes)
+{
+    if (gameData == NULL || boxes == NULL || vol3_is_bw1_era() || !vol3_legacy_box_has_unclaimed_team()) {
+        return 0u;
+    }
+    u16 deposited = 0u;
+    bool all_claimed = true;
+    Vol3FlashReadFn rd = vol3_save_get_flash_read();
+    uint16_t vcount = (rd != NULL) ? vol3_vault_read_begin(rd) : 0u;
+    uint16_t start_idx = vol3_save_get_vault_claimed_count();
+
+    if (vcount != vol3_save_get_state()->vault_mon_count) return 0u;
+    if (vcount > 0u) {
+        uint16_t i = start_idx;
+        for (; i < vcount; i++) {
+            uint8_t raw136[VOL3_BOX_MON_RAW_BYTES];
+            if (!vol3_vault_read_mon(rd, i, raw136)) {
+                all_claimed = false;
+                break;
+            } else {
+                BoxPkm boxCopy;
+                memcpy(&boxCopy, raw136, sizeof(BoxPkm));
+                if (BoxSaveAccessor_InsertPkm(boxes, &boxCopy)) {
+                    deposited++;
+                } else {
+                    /* PC boxes full: preserve remaining vaulted Pokemon safely for next claim! */
+                    all_claimed = false;
+                    break;
+                }
+            }
+        }
+        vol3_save_set_vault_claimed_count(i);
+    } else {
+        const Vol3SaveState *st = vol3_save_get_state();
+        uint16_t i = start_idx;
+        for (; i < st->legacy_box_count && i < VOL3_LEGACY_BOX_MAX_MONS; i++) {
+            BoxPkm boxCopy;
+            memcpy(&boxCopy, st->legacy_box_mons[i], sizeof(BoxPkm));
+            if (BoxSaveAccessor_InsertPkm(boxes, &boxCopy)) {
+                deposited++;
+            } else {
+                all_claimed = false;
+                break;
+            }
+        }
+        vol3_save_set_vault_claimed_count(i);
+    }
+
+    /* Merge all vaulted Act I BW1 Mega Stones into Rosa's Bag on Reunion. */
+    BagSave *bag = GameData_GetBag(gameData);
+    if (bag != NULL) {
+        uint8_t mcount = vol3_save_get_bw1_mega_stone_count();
+        for (uint8_t i = 0u; i < mcount; i++) {
+            uint16_t stone = vol3_save_get_bw1_mega_stone(i);
+            if (stone != 0u && BagSave_GetExistingItemCount(bag, stone) == 0u) {
+                (void)BagSave_AddItem(bag, stone, 1u, HEAPID_USER);
+            }
+        }
+    }
+
+    if (all_claimed && (deposited > 0u || vol3_save_get_bw1_mega_stone_count() > 0u)) {
+        vol3_legacy_box_mark_claimed();
+        vol3_ui_queue_announcement(
+            SEQ_ME_KEYITEM,
+            "The two Trainers open the\nvault together.",
+            "Check the PC for your team\nand the Bag for Mega Stones!");
+        NitroPort_Log("[vol3] Legacy PC Vault Reunion: restored %u BW1 Pokemon + %u Mega Stones\n",
+                      (unsigned)deposited, (unsigned)vol3_save_get_bw1_mega_stone_count());
+    } else if (!all_claimed) {
+        vol3_ui_queue_announcement(
+            SEQ_ME_ITEM,
+            "Your PC Boxes filled up during\nthe Legacy Vault transfer!",
+            "The other Pokemon stay safe\nin the Vault until space opens.");
+        NitroPort_Log("[vol3] Legacy PC Vault partial deposit: %u restored, more remain safely in V3PC\n",
+                      (unsigned)deposited);
+    }
+    return deposited;
+}
+
+void vol3_campaign_on_bw1_trainer_defeated(GameData *gameData, u16 trainerId)
+{
+    if (gameData == NULL || !vol3_is_bw1_era()) {
+        return;
+    }
+    u16 rawTid = trainerId;
+    if (VOL3_IS_BW1_TRAINER(trainerId)) {
+        rawTid = (u16)(trainerId - VOL3_BW1_TRAINER_BASE);
+    }
+    uint16_t stone = 0u;
+    const char *msg = NULL;
+    switch (rawTid) {
+    case 228u: /* Shauntal (BW1 tr_228) */
+        vol3_save_mark_bw1_e4_member_defeated(VOL3_HDR_FLAG_E4_SHAUNTAL);
+        stone = 722u; /* Golurkite */
+        msg = "Shauntal bestowed Golurkite upon\nyou for conquering her chamber!";
+        break;
+    case 230u: /* Grimsley (BW1 tr_230) */
+        vol3_save_mark_bw1_e4_member_defeated(VOL3_HDR_FLAG_E4_GRIMSLEY);
+        stone = 676u; /* Sharpedonite */
+        msg = "Grimsley tossed you Sharpedonite\nin honor of your bold gamble!";
+        break;
+    case 229u: /* Marshal (BW1 tr_229) */
+        vol3_save_mark_bw1_e4_member_defeated(VOL3_HDR_FLAG_E4_MARSHAL);
+        stone = 673u; /* Galladite */
+        msg = "Marshal entrusted you with Galladite\nfor matching his fighting spirit!";
+        break;
+    case 231u: /* Caitlin (BW1 tr_231) */
+        vol3_save_mark_bw1_e4_member_defeated(VOL3_HDR_FLAG_E4_CAITLIN);
+        stone = 674u; /* Audinite */
+        msg = "Caitlin gifted you Audinite for\nweathering her psychic calm!";
+        break;
+    case 232u: /* Ghetsis (BW1 tr_232) */
+        stone = 652u; /* Tyranitarite */
+        msg = "You claimed Ghetsis's Tyranitarite\namid the ruins of N's Castle!";
+        break;
+    default:
+        return;
+    }
+    if (stone != 0u) {
+        vol3_save_record_bw1_mega_stone(stone);
+        BagSave *bag = GameData_GetBag(gameData);
+        if (bag != NULL && BagSave_GetExistingItemCount(bag, stone) == 0u) {
+            (void)BagSave_AddItem(bag, stone, 1u, HEAPID_USER);
+            if (msg != NULL) {
+                vol3_ui_queue_announcement(SEQ_ME_ITEM, msg, NULL);
+            }
+        }
+    }
+}
+
+bool vol3_memory_link_is_active(void)
+{
+    const Vol3SaveState *st = vol3_save_get_state();
+    return (!vol3_is_bw1_era()) && (st != NULL) && (st->bw1_completed != 0u) && (st->memory_link_flags != 0u);
+}
+
+u8 vol3_memory_link_get_gender(void)
+{
+    const Vol3SaveState *st = vol3_save_get_state();
+    return (st != NULL) ? st->bw1_gender : 0u;
+}
+
+u8 vol3_memory_link_get_starter(void)
+{
+    const Vol3SaveState *st = vol3_save_get_state();
+    return (st != NULL) ? st->bw1_starter : 0u;
+}
+
+u16 vol3_memory_link_get_var(u16 index)
+{
+    const Vol3SaveState *st = vol3_save_get_state();
+    if (st == NULL) {
+        return 0u;
+    }
+    /* Exact BW1 -> BW2 wb_save_convert.c sEventVars[3]: 0=0x4030 starter, 1=0x408E, 2=0x40BC. */
+    switch (index) {
+    case 0u: return (u16)st->bw1_starter;
+    case 1u: return st->bw1_works[0x008Eu];
+    case 2u: return st->bw1_works[0x00BCu];
+    default: return 0u;
+    }
+}
+
+const u16 *vol3_memory_link_get_player_name(void)
+{
+    const Vol3SaveState *st = vol3_save_get_state();
+    return (st != NULL) ? st->bw1_player_name : NULL;
+}
+
+void vol3_campaign_on_bw1_badge_awarded(GameData *gameData, u8 badge_idx)
+{
+    /* Fixed Point 3: Unique zero-overlap BW1 Gym Mega Stone rewards (Badges 2..7). */
+    static const uint16_t kBw1BadgeMegaStone[8] = {
+        0u,   /* Badge 0: Striaton Trio */
+        0u,   /* Badge 1: Lenora */
+        698u, /* Badge 2: Burgh   -> Scolipite */
+        665u, /* Badge 3: Elesa   -> Manectite */
+        682u, /* Badge 4: Clay    -> Cameruptite */
+        655u, /* Badge 5: Skyla   -> Aerodactylite */
+        693u, /* Badge 6: Brycen  -> Froslassite */
+        641u, /* Badge 7: Drayden -> Ampharosite */
+    };
+    static const char *const kBw1BadgeMegaMsg[8] = {
+        NULL,
+        NULL,
+        "Burgh entrusted you with Scolipite!\nSeek the Ancient Key Stone in the desert!",
+        "Elesa entrusted you with Manectite\nin honor of your Volt Badge victory!",
+        "Clay entrusted you with Cameruptite\nin honor of your Quake Badge victory!",
+        "Skyla entrusted you with Aerodactylite\nin honor of your Jet Badge victory!",
+        "Brycen entrusted you with Froslassite\nin honor of your Freeze Badge victory!",
+        "Drayden entrusted you with Ampharosite\nin honor of your Legend Badge victory!",
+    };
+    if (badge_idx >= 8u || kBw1BadgeMegaStone[badge_idx] == 0u) {
+        return;
+    }
+    uint16_t stone = kBw1BadgeMegaStone[badge_idx];
+    vol3_save_record_bw1_mega_stone(stone);
+    if (gameData != NULL) {
+        BagSave *bag = GameData_GetBag(gameData);
+        if (bag != NULL && BagSave_GetExistingItemCount(bag, stone) == 0u) {
+            (void)BagSave_AddItem(bag, stone, 1u, HEAPID_USER);
+        }
+    }
+    if (kBw1BadgeMegaMsg[badge_idx] != NULL) {
+        vol3_ui_queue_announcement(SEQ_ME_ITEM, kBw1BadgeMegaMsg[badge_idx], NULL);
+    }
+    NitroPort_Log("[vol3] BW1 Badge %u awarded unique Mega Stone item %u\n",
+                  (unsigned)badge_idx, (unsigned)stone);
+}
+
+u32 vol3_get_effective_level_cap(u32 bw2_badge_mask)
+{
+    if (!vol3_is_bw1_era()) {
+        return bb2_get_level_cap(bw2_badge_mask);
+    }
+    if (bb2_battle_get_difficulty_mode() == 0u) {
+        return 0u; /* Easy Mode disables level caps in both eras */
+    }
+    u16 over = bb2_get_level_cap_override();
+    if (over > 99u) {
+        return 0u;
+    }
+    /* Fixed Point 1: BW1 Act I level cap ladder (0..7 badges -> 15..48; 8 badges E4 -> 55; N/Ghetsis -> 58; Postgame -> 75). */
+    static const uint8_t kBw1BadgeCaps[9] = { 15, 21, 25, 30, 35, 40, 44, 48, 55 };
+    uint8_t badges = vol3_bw1_badge_count();
+    if (badges > 8u) {
+        badges = 8u;
+    }
+    u32 cap = kBw1BadgeCaps[badges];
+    if (badges >= 8u) {
+        if (vol3_save_get_state()->bw1_completed != 0u) {
+            cap = 75u; /* BW1 Postgame (East Unova / Alder / Cynthia / E4 Rematches) */
+        } else if (vol3_save_is_bw1_e4_cleared()) {
+            cap = 58u; /* N's Castle (King N & Ghetsis Climax) */
+        }
+    }
+    if (over > cap) {
+        cap = over;
+    }
+    return cap;
+}
+
+u32 vol3_apply_level_cap_and_get_level(BattleMon *mon, u32 *expInOut)
+{
+    if (!vol3_is_bw1_era()) {
+        return bb2_apply_level_cap_and_get_level(mon, expInOut);
+    }
+    u32 lvl = GetBattleMonStat(mon, BATTLEMON_LEVEL);
+    u32 cap = vol3_get_effective_level_cap(0u);
+    if (cap != 0u && cap < 100u) {
+        if (lvl > cap) {
+            return 100u;
+        }
+        extern u32 PML_UtilGetPkmLvExp(u16 species, u16 form, u16 level);
+        u32 edgeExp = PML_UtilGetPkmLvExp(mon->core.species, mon->form, (u16)(cap + 1u)) - 1u;
+        if (mon->core.exp >= edgeExp) {
+            return 100u;
+        }
+        if (expInOut != NULL) {
+            u32 maxGain = edgeExp - mon->core.exp;
+            if (*expInOut > maxGain) {
+                *expInOut = maxGain;
+            }
+        }
+    }
+    return lvl;
+}
+
+BOOL vol3_party_is_level_capped_for_candy(PartyPkm *pkm)
+{
+    if (!vol3_is_bw1_era()) {
+        return bb2_party_is_level_capped_for_candy(pkm);
+    }
+    if (pkm == NULL) {
+        return FALSE;
+    }
+    u32 cap = vol3_get_effective_level_cap(0u);
+    if (cap == 0u || cap >= 100u) {
+        return FALSE;
+    }
+    u32 lvl = PokemonParty_GetParam(pkm, PKM_PARAM_LEVEL, NULL);
+    return (lvl >= cap) ? TRUE : FALSE;
+}

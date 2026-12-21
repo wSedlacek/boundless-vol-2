@@ -1,0 +1,11 @@
+import type { Meta, StoryObj } from '@storybook/svelte-vite';
+import CampaignShowcase from './CampaignShowcase.svelte';
+const meta = { title: 'Guide/Campaign', component: CampaignShowcase } satisfies Meta<typeof CampaignShowcase>;
+export default meta;
+type Story = StoryObj<typeof meta>;
+export const Location: Story = { args: { example: 'location' } };
+export const Gym: Story = { args: { example: 'gym' } };
+export const Rival: Story = { args: { example: 'rival' } };
+export const Event: Story = { args: { example: 'event' } };
+export const Gift: Story = { args: { example: 'gift' } };
+export const Legendary: Story = { args: { example: 'legendary' } };

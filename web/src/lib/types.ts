@@ -1,4 +1,14 @@
-export type ViewId = 'guide' | 'ref' | 'dex' | 'profile' | 'patcher' | 'methodology' | 'credits' | 'features' | 'map';
+export type ViewId =
+  | 'guide'
+  | 'ref'
+  | 'dex'
+  | 'profile'
+  | 'patcher'
+  | 'methodology'
+  | 'credits'
+  | 'features'
+  | 'vol3'
+  | 'map';
 
 export type Difficulty = 'easy' | 'normal' | 'challenge';
 
@@ -186,6 +196,9 @@ export interface SectionMeta {
 }
 
 export interface GymBadgeMeta {
+  gym?: string;
+  num?: number;
+  ch?: string;
   slug: string;
   boss: string;
   name: string;

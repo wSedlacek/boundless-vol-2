@@ -39,7 +39,7 @@ async function audit(): Promise<void> {
         await page.locator('.us-input').fill('eevee');
         await page.locator('.us-row').filter({ hasText: /eevee/iu }).first().waitFor();
         await page.keyboard.press('Escape');
-        await page.locator('.cover a[href="#ch-1"]').click();
+        await page.locator('.cover a[data-guide-page="ch-1"]').click();
         await page.waitForFunction(() => (document.querySelector('#ch-1')?.textContent?.length ?? 0) > 1000);
         assert.deepEqual(errors, []);
         console.log('Initial load, search, and chapter loading passed.');

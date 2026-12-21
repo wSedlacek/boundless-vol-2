@@ -1,7 +1,7 @@
 import johtoPickups from './johto-pickups.json';
 import { MAPS_META } from '../data';
 import { t } from '../i18n';
-import { trainerTrackKey } from './dom-helpers';
+import { trkKeyForTid } from '../assets';
 import type { ProfileRuntimeCtx } from './dom-helpers';
 
 export function completionGroups(ctx: ProfileRuntimeCtx, caught: Set<number>) {
@@ -48,7 +48,7 @@ export function completionGroups(ctx: ProfileRuntimeCtx, caught: Set<number>) {
     if (boss && leaders.has(boss[0])) {
       continue;
     }
-    const key = trainerTrackKey(Number(id));
+    const key = trkKeyForTid(Number(id));
     const area = MAPS_META[String(tr.z)]?.t || data.zones?.[String(tr.z)]?.[0] || tr.loc || t('search.cat.trainer');
     add(
       area,

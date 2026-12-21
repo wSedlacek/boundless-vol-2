@@ -1,4 +1,5 @@
 <script lang="ts">
+  import PageHeader from '$lib/components/layout/PageHeader.svelte';
   import type { Component } from 'svelte';
   import { META, TCOL, TYPE_EFF, TYPES, observeGuideIcons, replaceUiEmojis } from '../lib/assets';
   import { upgradeAppendixTradeCards } from '../lib/guide/editorial-extras';
@@ -501,23 +502,15 @@
       hidden={!appState.activeRefPage || activeSectionId !== sec.id}
     >
       {#if sec.masthead}
-        <header class="sec-hdr ed-app-masthead border-b border-border pb-3.5 mb-4">
-          <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
-            <div
-              class="sec-eyebrow font-mono text-[10.5px] font-bold tracking-[0.14em] uppercase text-milestone-fg m-0"
-            >
-              {sec.masthead.eyebrow}
-            </div>
-            {#if sec.masthead.countBadge}
-              <span
-                class="ed-app-badge inline-flex items-center rounded-[4px] border border-border bg-[var(--surface-elevated)] px-2 py-0.5 font-mono text-[10.5px] font-bold uppercase tracking-[0.1em] text-muted-foreground tabular-nums"
-              >
-                {sec.masthead.countBadge}
-              </span>
-            {/if}
-          </div>
-          <h2 class="ed-app-title m-0 text-foreground">{@html sec.masthead.title}</h2>
-        </header>
+        {@const masthead = sec.masthead}
+        <PageHeader
+          class="sec-hdr ed-app-masthead"
+          prefix="ed-app"
+          eyebrow={masthead.eyebrow}
+          badge={masthead.countBadge}
+        >
+          {#snippet title()}{@html masthead.title}{/snippet}
+        </PageHeader>
       {:else}
         {@html sec.headerHtml}
       {/if}
@@ -552,12 +545,6 @@
     background: transparent !important;
   }
 
-  /* Publication Appendix Masthead across every chunked & parity Reference section */
-  .ed-app-masthead {
-    display: block !important;
-  }
-
-  .ed-app-title,
   :global(#view-ref > section > h2),
   :global(#view-ref .rp-hdr h3) {
     font-family: var(--font-display) !important;

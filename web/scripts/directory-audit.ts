@@ -83,36 +83,57 @@ export const auditTutorWidth = async (page: Page): Promise<void> => {
 
 export const auditFacilityRoster = async (page: Page): Promise<void> => {
   await page.goto('/ref/app-facilities#fac-pwt');
-  await page.locator('.fac-rt-card').nth(54).waitFor({ state: 'attached' });
+  await page.locator('.fac-rt-card').nth(59).waitFor({ state: 'attached' });
   const query = page.locator('#app-facilities input[type=search]');
   await query.fill('leftovers');
-  await page.locator('.fac-banner').getByText('23 Trainers').waitFor();
+  await page.locator('.fac-banner').getByText('27 Trainers').waitFor();
+  const member = page.locator('.fac-mon-card').filter({ hasText: 'Leftovers' }).first();
+  const dialog = page.locator('#guide-modal[open]');
+  for (const [control, label] of [
+    ['.v2-mc-hdr', '.v2-mc-name'],
+    ['[data-move-link]', '.v2-mv-nm'],
+    ['[data-item-link]', '[data-item-link]'],
+  ] as const) {
+    const name = await member
+      .locator(label)
+      .first()
+      .evaluate((el) => {
+        const copy = el.cloneNode(true) as HTMLElement;
+        copy.querySelector('small')?.remove();
+        return copy.textContent?.trim();
+      });
+    assert.ok(name);
+    await member.locator(control).first().press('Enter');
+    await dialog.locator('#gm-title').filter({ hasText: name }).waitFor({ timeout: 5000 });
+    await page.keyboard.press('Escape');
+    await dialog.waitFor({ state: 'hidden' });
+  }
   await query.clear();
-  await page.locator('.fac-banner').getByText('55 Trainers').waitFor();
+  await page.locator('.fac-banner').getByText('60 Trainers').waitFor();
 };
 
 export const auditStaticEncounter = async (page: Page): Promise<void> => {
-  await page.goto('/#zone-326');
+  await page.goto('/guide/vol2/ch-4#zone-326');
   const route = page.locator('#zone-326');
   // Playwright's press() can dispatch before the deep link is visible.
-  const marker = route.locator('.ak-row button').filter({ hasText: 'Mandibuzz' });
+  const marker = route.locator('.ak-row a.ak-link').filter({ hasText: 'Mandibuzz' });
   await marker.waitFor({ state: 'visible' });
   await marker.press('Enter');
   const encounter = page.locator('#static-630-0');
   await encounter.filter({ hasText: /Mandibuzz.*Lv\s*25/su }).waitFor();
   await encounter
-    .getByText(/Base Stats/u)
-    .first()
+    .locator('.gp-bst-line')
+    .filter({ hasText: /BST.*525/su })
     .waitFor();
   await page.waitForFunction(() => {
     const top = document.querySelector('#static-630-0')?.getBoundingClientRect().top;
     return top !== undefined && top >= 0 && top < innerHeight;
   });
   await encounter.locator('.gp-hero[data-encounter-level]').first().click();
-  const jump = page.locator('#gm-foot [data-guide-jump="static-630-0"]');
+  const jump = page.locator('#guide-modal button.gm-walk-btn[data-guide-jump="static-630-0"]');
   await jump.waitFor();
   await page.waitForFunction(() => {
-    const button = document.querySelector('#gm-foot [data-guide-jump="static-630-0"]');
+    const button = document.querySelector('#guide-modal button.gm-walk-btn[data-guide-jump="static-630-0"]');
     const rect = button?.getBoundingClientRect();
     return Boolean(rect && rect.top >= 0 && rect.bottom <= innerHeight);
   });
@@ -123,13 +144,13 @@ export const auditStaticEncounter = async (page: Page): Promise<void> => {
 
 // Check the actual encounter moves, including gifts with fewer than four moves.
 export const auditEncounterMoves = async (page: Page): Promise<void> => {
-  const cases: ReadonlyArray<readonly [string, string]> = [
-    ['static-1006-0', '416,878,200,370'],
-    ['gift-443-0', '33,44'],
-    ['trade-24', '235,345,78,577'],
+  const cases: ReadonlyArray<readonly [string, string, string]> = [
+    ['ch-13', 'static-1006-0', '878,200,370,394'],
+    ['ch-10', 'gift-443-0', '33,44'],
+    ['ch-4', 'gift-trade-24', '235,345,78,577'],
   ];
-  for (const [anchor, expected] of cases) {
-    await page.goto(`/#${anchor}`);
+  for (const [chapter, anchor, expected] of cases) {
+    await page.goto(`/guide/vol2/${chapter}#${anchor}`);
     const card = page.locator(`#${anchor}`);
     const rows = card.locator('.encounter-moves [data-move-link]');
     await rows.first().waitFor();
@@ -162,7 +183,7 @@ const checkHistory = async (profile: Page): Promise<void> => {
   await profile.locator('#tb-prof-btn').click();
   await profile.locator('[data-pfpane="sync"]:not([inert])').waitFor();
   await assertNoLeak(profile);
-  await profile.locator('#pf-trainer-card').press('Enter');
+  await profile.getByRole('button', { name: 'Open Trainer Profile', exact: true }).press('Enter');
   await profile.locator('.pf-dash-kpi').first().waitFor();
   await assertNoLeak(profile);
   await profile.goBack();
@@ -253,6 +274,12 @@ export const auditProfileRoutes = async (profile: Page): Promise<Locator> => {
 const syncGeometry = (): number[] =>
   ['#site-header', '.pf-page-hdr', '.pf-tc', '.pf-tc-meta', '.pf-sync-card', '.pf-sav-card'].flatMap((selector) => {
     const element = [...document.querySelectorAll(selector)].find((node) => node.getClientRects().length);
+    if (selector === '.pf-tc-meta' && !document.documentElement.hasAttribute('data-has-trainer')) {
+      if (element || !document.querySelector(selector)) {
+        throw new Error('Expected hidden trainer stats before save import');
+      }
+      return [0, 0, 0, 0];
+    }
     const box = element?.getBoundingClientRect();
     if (!box?.width || !box.height) {
       throw new Error(`Missing LiveSync surface ${selector}`);
@@ -280,10 +307,10 @@ export async function auditCoverBoot(page: Page): Promise<void> {
   const release = await holdEntry(page);
   const geometry = async () =>
     page.evaluate(() => {
-      const badge = document.querySelector('.cover-badge');
+      const badge = document.querySelector('.cover-kicker');
       const title = document.querySelector('.cover h1');
       if (!badge || !title) {
-        throw new Error('Missing cover badge or title');
+        throw new Error('Missing cover kicker or title');
       }
       const gap = title.getBoundingClientRect().top - badge.getBoundingClientRect().bottom;
       if (Math.abs(gap - Number.parseFloat(getComputedStyle(badge).marginBottom)) > 0.1) {
@@ -291,7 +318,7 @@ export async function auditCoverBoot(page: Page): Promise<void> {
       }
       return [
         ...document.querySelectorAll(
-          '.cover-badge, .cover h1, .cover-sub, .cover nav a, .cover-stats, #difficulty-select h2',
+          '.cover-kicker, .cover h1, .cover-sub, .cover nav a, #edition-select h2, #difficulty-select h2',
         ),
       ].map((el) => {
         const { x, y, width, height } = el.getBoundingClientRect();
@@ -299,14 +326,14 @@ export async function auditCoverBoot(page: Page): Promise<void> {
       });
     });
   await page.goto('/', { waitUntil: 'commit' });
-  await page.locator('#ssr-shell .cover-stats').waitFor();
+  await page.locator('#ssr-shell #edition-select h2').waitFor();
   await page.evaluate(async () => {
     await document.fonts.ready;
   });
   const boot = await geometry();
   release();
   await page.locator('#ssr-shell').waitFor({ state: 'detached' });
-  await page.locator('#app .cover-stats').waitFor();
+  await page.locator('#app #edition-select h2').waitFor();
   assert.deepEqual(await geometry(), boot, 'Cover moved during startup');
 }
 
@@ -320,7 +347,7 @@ export const auditSyncBoot = async (page: Page): Promise<void> => {
   await page.locator('#ssr-shell .sync-loading').waitFor();
   const boot = await page.evaluate(syncGeometry);
   start();
-  await page.locator('#view-profile .sync-loading').waitFor();
+  await page.locator('#view-profile .sync-loading-body').waitFor();
   const pending = await page.evaluate(syncGeometry);
   await release();
   await page.locator('#pf-ls-card').waitFor();
@@ -333,7 +360,7 @@ export const auditSyncBoot = async (page: Page): Promise<void> => {
 };
 
 export async function auditCasteliaDoors(page: Page): Promise<void> {
-  await page.goto('/#zone-32');
+  await page.goto('/guide/vol2/ch-3#zone-32');
   const canvas = page.locator('#zone-32 .cm-canvas');
   const zoom = page.locator('#zone-32 .cm-zoom');
   await canvas.waitFor();
@@ -342,7 +369,10 @@ export async function auditCasteliaDoors(page: Page): Promise<void> {
   const bounds = await legend.boundingBox();
   assert.ok(original && bounds, 'Missing Castelia canvas or legend bounds');
   assert.ok(bounds.y >= original.y + original.height - 1, 'Castelia legend must sit below the map');
-  assert.ok(Math.abs(bounds.width - original.width) <= 1, 'Castelia map must fill the card');
+  const stamp = await page.locator('#zone-32 .cm-stage > .v2-map-stamp').boundingBox();
+  const inset = original.x - bounds.x;
+  assert.ok(stamp && inset > 0 && Math.abs(stamp.x - original.x) <= 1, 'Inset the atlas label with the map');
+  assert.ok(Math.abs(bounds.width - original.width - 2 * inset) <= 1, 'Center the map with equal gutters');
   assert.ok(
     await legend.evaluate((el) => el.scrollWidth <= el.clientWidth + 1 && el.scrollHeight <= el.clientHeight + 1),
     'Castelia legend should scroll with the guide',
@@ -382,10 +412,14 @@ export async function auditCasteliaDoors(page: Page): Promise<void> {
   };
   for (const [code, zone] of Object.entries(doors)) {
     const marker = page.locator(`#zone-32 .cm-node[data-cid="${code}"]`);
-    const key = page.locator(`#zone-32 .ak-row[onclick="openInteriorMap(${zone})"]`);
+    const gate = code === 'SKY' || code === 'N3';
+    const action = gate ? `jumpToRouteGate(32,${zone},event)` : `openInteriorMap(${zone})`;
+    const key = page.locator(`#zone-32 .ak-row[onclick$="${action}"]`);
     await marker.waitFor();
     assert.equal(await key.count(), 1, code);
-    if (code === 'N3') {
+    if (gate) {
+      await marker.click({ modifiers: ['Shift'] });
+    } else if (code === 'N1') {
       await marker.press('Enter');
     } else {
       await marker.click();
@@ -469,14 +503,14 @@ export async function auditCasteliaDoors(page: Page): Promise<void> {
     await page.keyboard.press('Escape');
     await page.locator('#atlas-modal').waitFor({ state: 'hidden' });
   }
-  await page.locator('#zone-32 .ak-row[onclick="openInteriorMap(252)"]').click();
+  await page.locator('#zone-32 .ak-row[onclick$="jumpToRouteGate(32,252,event)"]').click({ modifiers: ['Shift'] });
   await page.locator('#atlas-modal.is-open #atlas-modal-body[data-zid="252"]').waitFor();
   await page.keyboard.press('Escape');
   await page.locator('#atlas-modal').waitFor({ state: 'hidden' });
   await page.locator('#zone-32 .cm-node[data-cid="B1"]').click();
   const gym = page.locator('#zone-29');
   await gym.waitFor();
-  await page.waitForURL('**/#zone-29');
+  await page.waitForURL('**/guide/vol2/ch-3#zone-29');
   assert.equal(await page.locator('#atlas-modal.is-open').count(), 0);
   const route = gym.locator('[data-cocoon-route]');
   assert.equal(await route.locator('li').count(), 6);
@@ -493,7 +527,7 @@ export async function auditCasteliaDoors(page: Page): Promise<void> {
     await Promise.all(images.map(async (image) => image.decode()));
   });
   await route.locator('a[href="#boss-burgh"]').click();
-  await page.waitForURL('**/#boss-burgh');
+  await page.waitForURL('**/guide/vol2/ch-3#boss-burgh');
 }
 
 // Overlay scrollbars do not reduce clientWidth. Measure the actual text edge.

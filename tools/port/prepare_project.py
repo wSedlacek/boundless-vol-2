@@ -24,8 +24,12 @@ def resolve_local_3d_bgs(compat: str | None, *, local_3d_bgs: bool | None = None
         local_3d_bgs if local_3d_bgs is not None
         else os.environ.get('BOUNDLESS_LOCAL_3D_BGS') == '1'
     )
-    if not enabled or compat != 'boundless-b2':
+    if not enabled or not compat:
         return None
+    if compat != 'boundless-b2':
+        spec = load_compat_manifest(compat)
+        if 'boundless-b2' not in spec.get('lineage', ()):
+            return None
     path = find_local_patch_file('bb2_battle_bg_3d.c')
     if path is None:
         raise FileNotFoundError(
@@ -136,23 +140,50 @@ def apply_patch(source, patch, include=None):
     subprocess.run(command, cwd=source, env=env, check=True)
 
 
-def load_compat_manifest(compat_name):
-    """Load and validate an isolated compatibility package under compat/<name>/."""
+def load_compat_manifest(compat_name, _seen=None):
+    """Load and validate an isolated compatibility package under compat/<name>/.
+
+    Supports optional `"extends": "<parent-id>"` inheritance so 3DS-exclusive
+    variants (such as `boundless-vol3`) can layer cleanly on top of
+    `boundless-b2` without duplicating patches or C sources.
+    """
     if not compat_name or '/' in compat_name or '\\' in compat_name or compat_name in ('.', '..'):
         raise ValueError(f'Invalid compat package name: {compat_name!r}')
+    seen = set() if _seen is None else set(_seen)
+    if compat_name in seen:
+        raise ValueError(f'Circular compat extends chain at {compat_name!r}')
+    seen.add(compat_name)
     compat_root = (ROOT / 'compat' / compat_name).resolve()
     manifest_path = compat_root / 'manifest.json'
     if not manifest_path.is_file():
         raise ValueError(f'Missing compat manifest: {manifest_path}')
     data = json.loads(manifest_path.read_text(encoding='utf-8'))
-    patches = []
+
+    parent_spec = None
+    parent_id = data.get('extends')
+    if parent_id is not None:
+        parent_spec = load_compat_manifest(parent_id, _seen=seen)
+
+    patches = list(parent_spec['patches']) if parent_spec is not None else []
     for rel in data.get('patches', []):
         p = (compat_root / rel).resolve()
         if not p.is_relative_to(compat_root) or not p.is_file():
             raise ValueError(f'Invalid compat patch path: {rel!r}')
         patches.append(str(p.relative_to(ROOT)))
+
+    post_patches = list(parent_spec.get('post_patches', ())) if parent_spec is not None else []
+    for rel in data.get('post_patches', []):
+        p = (compat_root / rel).resolve()
+        if not p.is_relative_to(compat_root) or not p.is_file():
+            raise ValueError(f'Invalid compat post_patch path: {rel!r}')
+        post_patches.append(str(p.relative_to(ROOT)))
+
     shared_root = (ROOT / 'shared').resolve()
-    files = {}
+    # Map dst -> src so a child compat can cleanly override a parent's destination file if needed.
+    dst_to_src = {}
+    if parent_spec is not None:
+        for orig, dst in parent_spec['files'].items():
+            dst_to_src[dst] = orig
     for entry in data.get('files', []):
         rel_src = entry['src']
         if isinstance(rel_src, str) and rel_src.startswith('shared/'):
@@ -166,14 +197,31 @@ def load_compat_manifest(compat_name):
         dst = entry['dst']
         if not isinstance(dst, str) or not dst or dst.startswith('/') or '..' in Path(dst).parts:
             raise ValueError(f'Invalid compat destination path: {dst!r}')
-        files[str(src.relative_to(ROOT))] = dst
+        dst_to_src[dst] = str(src.relative_to(ROOT))
+    files = {src: dst for dst, src in dst_to_src.items()}
+
+    rel_manifest = str(manifest_path.relative_to(ROOT))
+    manifest_paths = (
+        (*parent_spec['manifest_paths'], rel_manifest)
+        if parent_spec is not None
+        else (rel_manifest,)
+    )
+    lineage = (
+        (*parent_spec['lineage'], compat_name)
+        if parent_spec is not None
+        else (compat_name,)
+    )
     return {
         'id': compat_name,
-        'game': data.get('game'),
+        'extends': parent_id,
+        'lineage': lineage,
+        'game': data.get('game') or (parent_spec.get('game') if parent_spec else None),
         'version': data.get('version'),
         'content_versions': tuple(data.get('content_versions', [data.get('version')])),
-        'manifest_path': str(manifest_path.relative_to(ROOT)),
+        'manifest_path': rel_manifest,
+        'manifest_paths': manifest_paths,
         'patches': tuple(patches),
+        'post_patches': tuple(post_patches),
         'files': files,
     }
 
@@ -233,6 +281,8 @@ def prepare(source, compat=None, *, include_res=True, local_3d_bgs=False):
             target = source / destination
             target.parent.mkdir(parents=True, exist_ok=True)
             shutil.copy2(src_path, target)
+        for patch in compat_spec.get('post_patches', ()):
+            apply_patch(source, ROOT / patch)
     return lock
 
 
@@ -274,9 +324,10 @@ def _compute_prepare_fingerprints(
         base_h.update(p.encode())
         base_h.update(_sha256_path(ROOT / p).encode())
     if compat_spec is not None:
-        base_h.update(compat_spec['manifest_path'].encode())
-        base_h.update(_sha256_path(ROOT / compat_spec['manifest_path']).encode())
-        for p in compat_spec['patches']:
+        for mp in compat_spec.get('manifest_paths', (compat_spec['manifest_path'],)):
+            base_h.update(mp.encode())
+            base_h.update(_sha256_path(ROOT / mp).encode())
+        for p in (*compat_spec['patches'], *compat_spec.get('post_patches', ())):
             base_h.update(p.encode())
             base_h.update(_sha256_path(ROOT / p).encode())
 
@@ -288,6 +339,14 @@ def _compute_prepare_fingerprints(
         files_h.update(dest.encode())
         files_h.update(digest.encode())
 
+    # Restaging is required if an overlay is itself input to a post-patch.
+    if compat_spec and compat_spec.get('post_patches'):
+        for patch in compat_spec['post_patches']:
+            for line in (ROOT / patch).read_text(encoding='utf-8').splitlines():
+                if line.startswith('--- a/'):
+                    dest = line[6:].split('\t')[0]
+                    if dest in per_dest:
+                        base_h.update(per_dest[dest].encode())
     return base_h.hexdigest(), files_h.hexdigest(), per_dest
 
 

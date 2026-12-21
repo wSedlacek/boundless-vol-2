@@ -1,15 +1,19 @@
 <script lang="ts">
+  import { TRK } from '$lib/state.svelte';
   import { onDestroy } from 'svelte';
   import { Checkbox } from '$lib/components/ui/checkbox/index.js';
   import { cn } from '$lib/utils.js';
 
   interface Props {
+    readonly track?: string;
+    readonly mapPin?: string | undefined;
     readonly variant?: 'completion' | 'filter' | undefined;
     readonly size?: 'sm' | 'md' | undefined;
     checked?: boolean | undefined;
     indeterminate?: boolean | undefined;
     readonly disabled?: boolean | undefined;
     readonly label?: string | undefined;
+    readonly title?: string;
     readonly ariaLabel?: string | undefined;
     readonly id?: string | undefined;
     readonly stopPropagation?: boolean | undefined;
@@ -18,12 +22,15 @@
   }
 
   let {
+    track,
+    mapPin,
     variant = 'completion',
     size = 'md',
     checked = $bindable(false),
     indeterminate = $bindable(false),
     disabled = false,
     label,
+    title,
     ariaLabel,
     id,
     stopPropagation = false,
@@ -76,14 +83,43 @@
       'data-[state=checked]:border-[#10b981] data-[state=checked]:bg-[#10b981] data-[state=checked]:text-white',
       'data-[state=indeterminate]:border-[#10b981] data-[state=indeterminate]:bg-[#10b981]/20 data-[state=indeterminate]:text-success',
       'before:content-[""] before:absolute before:-inset-[11px]',
-      variant === 'completion' ? 'rounded-full' : 'rounded-[4px]',
+      variant === 'completion' ? 'rounded-[50%]!' : 'rounded-[4px]',
       size === 'sm' ? 'size-4' : 'size-4.5',
       justChecked && 'is-just-checked',
     ),
   );
 </script>
 
-{#if label}
+{#snippet checkbox()}
+  <Checkbox
+    {title}
+    id={controlId}
+    bind:checked
+    bind:indeterminate
+    {disabled}
+    aria-label={resolvedAriaLabel}
+    data-tracker-variant={variant}
+    data-tracker-size={size}
+    onclick={handleCheckboxClick}
+    onCheckedChange={handleCheckedChange}
+    class={boxClass}
+  />
+{/snippet}
+
+{#if track}
+  <input
+    type="checkbox"
+    class={cn('trk-cb', className)}
+    data-trk={track}
+    data-mp={mapPin}
+    checked={!!TRK[track]}
+    {disabled}
+    title={resolvedAriaLabel}
+    aria-label={resolvedAriaLabel}
+    onclick={handleCheckboxClick}
+    onchange={(event) => handleCheckedChange(event.currentTarget.checked)}
+  />
+{:else if label}
   <label
     for={controlId}
     data-slot="tracker-checkbox-field"
@@ -95,18 +131,7 @@
       className,
     )}
   >
-    <Checkbox
-      id={controlId}
-      bind:checked
-      bind:indeterminate
-      {disabled}
-      aria-label={resolvedAriaLabel}
-      data-tracker-variant={variant}
-      data-tracker-size={size}
-      onclick={handleCheckboxClick}
-      onCheckedChange={handleCheckedChange}
-      class={boxClass}
-    />
+    {@render checkbox()}
     <span class="min-w-0 leading-snug">{label}</span>
   </label>
 {:else}
@@ -116,18 +141,7 @@
     data-tracker-size={size}
     class={cn('ed-trk-wrap inline-flex size-5 shrink-0 items-center justify-center', className)}
   >
-    <Checkbox
-      id={controlId}
-      bind:checked
-      bind:indeterminate
-      {disabled}
-      aria-label={resolvedAriaLabel}
-      data-tracker-variant={variant}
-      data-tracker-size={size}
-      onclick={handleCheckboxClick}
-      onCheckedChange={handleCheckedChange}
-      class={boxClass}
-    />
+    {@render checkbox()}
   </span>
 {/if}
 

@@ -38,10 +38,10 @@ describe('cover-html', () => {
     expect(COVER_KICKER).toBeTruthy();
     expect(COVER_TITLE_PREFIX).toContain('Boundless Black');
     expect(COVER_SUB).toContain('Aspertia City');
-    expect(coverSrc).toContain('href="#ch-1"');
+    expect(coverSrc).toContain('data-guide-page="ch-1"');
     expect(coverSrc).toContain('href="/patcher"');
-    expect(coverSrc).toContain('href="#vol-features"');
-    expect(coverSrc).toContain('href="#vol2-dex"');
+    expect(coverSrc).toContain('href="/features"');
+    expect(coverSrc).toContain('href="/dex"');
     // Mobile hero stays a single 2-button row (Start Walkthrough + 3DS Patcher)
     expect(coverShortcuts.start.class).not.toContain('max-[560px]:hidden');
     expect(coverShortcuts.patcher.class).not.toContain('max-[560px]:hidden');

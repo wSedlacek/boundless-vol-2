@@ -58,14 +58,18 @@ describe('shared dialog motion', () => {
   });
 
   test('Escape follows the same exit as backdrop dismissal', () => {
-    const engine = readGuideEngineSource();
-    const cancel = engine.slice(
-      engine.indexOf("dlg.addEventListener('cancel'"),
-      engine.indexOf("dlg.addEventListener('close'"),
-    );
-    expect(cancel).toContain('event.preventDefault()');
-    expect(cancel).toContain('closeGuideModal()');
-    expect(cancel).toContain('closeAtlasZoom()');
+    const shell = readFileSync(resolve(import.meta.dirname, '../src/lib/components/layout/DialogShell.svelte'), 'utf8');
+    expect(shell).toMatch(/oncancel=[^>]*>\s*\{\s*event.preventDefault\(\);\s*onDismiss\(\);/);
+    expect(shell).toMatch(/event.target === event.currentTarget\)\s*\{\s*onDismiss\(\);/);
+    for (const [component, handler] of [
+      ['GuideModal', 'closeGuideModal'],
+      ['AtlasModal', 'closeAtlasZoom'],
+    ] as const) {
+      const viewer = readFileSync(resolve(import.meta.dirname, `../src/components/${component}.svelte`), 'utf8');
+      expect(viewer).toMatch(/<DialogShell\s+onDismiss=\{dismiss\}/);
+      expect(viewer).toContain('onclick={dismiss}');
+      expect(viewer).toContain(`.${handler}?.()`);
+    }
   });
 
   test('reopening invalidates pending cleanup and duplicate dismissals finish once', async () => {

@@ -1,5 +1,7 @@
 <script lang="ts">
   import { story } from '$lib/campaign-story';
+  import DividedGrid from '$lib/components/layout/DividedGrid.svelte';
+  import SegmentedControl from '$lib/components/layout/SegmentedControl.svelte';
   import data from '../../../research/snapshots/methodology_snapshot.json';
 
   const tabs = [
@@ -17,7 +19,7 @@
     },
   ] as const;
 
-  let activeTab = $state<0 | 1>(0);
+  let activeTab = $state(0);
 
   const stops = data.campaign;
   const chartW = 760;
@@ -80,23 +82,7 @@
       class="flex flex-wrap items-center justify-between gap-3 border-b border-border bg-[var(--surface-elevated)] px-4 py-2.5 sm:px-5"
     >
       <h3>Campaign progression from Aspertia to Mt. Silver</h3>
-      <div class="inline-flex flex-wrap gap-0.5 rounded-[6px] border border-border bg-[var(--background)] p-0.5">
-        {#each tabs as tab, i (tab.key)}
-          <button
-            type="button"
-            aria-pressed={activeTab === i}
-            class={[
-              'cursor-pointer rounded-[4px] border px-2.5 py-1 font-mono text-[11px] font-bold transition-colors',
-              activeTab === i
-                ? 'border-[color-mix(in_oklch,var(--primary)_52%,var(--border))] bg-[var(--surface-elevated)] text-foreground'
-                : 'border-transparent bg-transparent text-muted-foreground hover:text-foreground',
-            ]}
-            onclick={() => (activeTab = i as 0 | 1)}
-          >
-            {tab.label}
-          </button>
-        {/each}
-      </div>
+      <SegmentedControl label="Campaign progression" options={tabs.map((tab) => tab.label)} bind:selected={activeTab} />
     </div>
 
     <div class="overflow-x-auto p-4 sm:p-5">
@@ -349,7 +335,7 @@
     </figcaption>
   </figure>
 
-  <div class="grid gap-px overflow-hidden rounded-[8px] border border-solid border-border bg-border md:grid-cols-3">
+  <DividedGrid class="md:grid-cols-3">
     {#each modes as mode, i (mode.name)}
       <div class="flex flex-col gap-2 bg-card p-4 sm:p-5">
         <div class="flex items-center justify-between gap-2">
@@ -362,5 +348,5 @@
         <p class="text-[13.5px] leading-relaxed text-muted-foreground">{mode.rules}</p>
       </div>
     {/each}
-  </div>
+  </DividedGrid>
 </section>

@@ -1,0 +1,197 @@
+#include "vol3_ui_events.h"
+
+#include "constants/sound.h"
+#include "field/map/map.h"
+#include "field/menu/menu_message_bg.h"
+#include "gfl/heap/heap.h"
+#include "gfl/input/input_key.h"
+#include "gfl/input/input_touch_panel.h"
+#include "gfl/text/text_string_buffer.h"
+#include "system/game/game_event.h"
+#include "system/game/game_system.h"
+#include "system/sound/sound_event_sound.h"
+#include "system/sound/sound_system.h"
+
+#include <string.h>
+
+#define VOL3_UI_MAX_PAGE_LEN 160u
+#define VOL3_UI_MAX_PAGES    2u
+
+typedef struct {
+    u8   pending;
+    u32  meId;
+    u8   pageCount;
+    char pages[VOL3_UI_MAX_PAGES][VOL3_UI_MAX_PAGE_LEN];
+} Vol3QueuedAnnouncement;
+
+typedef struct {
+    GameSystem         *gsys;
+    Field              *field;
+    FieldMessageBG     *msgBG;
+    FieldMessageWindow *win;
+    StringBuf          *sb;
+    u32                 meId;
+    u8                  playedMe;
+    u8                  page;
+    u8                  pageCount;
+    u8                  waitFrames;
+    char                pages[VOL3_UI_MAX_PAGES][VOL3_UI_MAX_PAGE_LEN];
+} Vol3AnnouncementEventWork;
+
+static Vol3QueuedAnnouncement sQueued;
+
+enum {
+    VOL3_ANN_STEP_OPEN = 0,
+    VOL3_ANN_STEP_PRINT = 1,
+    VOL3_ANN_STEP_WAIT_CONFIRM = 2,
+    VOL3_ANN_STEP_CLOSE = 3,
+};
+
+static void vol3_fill_strbuf_ascii(StringBuf *sb, const char *text)
+{
+    GFL_StringBufClear(sb);
+    if (text == NULL) {
+        return;
+    }
+    for (const char *p = text; *p != '\0'; p++) {
+        if (*p == '\n') {
+            GFL_StringBufAppend(sb, CHAR_NEWLINE);
+        } else {
+            GFL_StringBufAppend(sb, (u16)(u8)(*p));
+        }
+    }
+}
+
+static void vol3_copy_cstr(char *dst, size_t dstSize, const char *src)
+{
+    if (dst == NULL || dstSize == 0u) {
+        return;
+    }
+    if (src == NULL) {
+        dst[0] = '\0';
+        return;
+    }
+    size_t n = strlen(src);
+    if (n >= dstSize) {
+        n = dstSize - 1u;
+    }
+    memcpy(dst, src, n);
+    dst[n] = '\0';
+}
+
+void vol3_ui_queue_announcement(u32 meId, const char *page1, const char *page2)
+{
+    if (page1 == NULL || page1[0] == '\0') {
+        return;
+    }
+    memset(&sQueued, 0, sizeof(sQueued));
+    sQueued.pending = 1u;
+    sQueued.meId = meId;
+    vol3_copy_cstr(sQueued.pages[0], sizeof(sQueued.pages[0]), page1);
+    sQueued.pageCount = 1u;
+    if (page2 != NULL && page2[0] != '\0') {
+        vol3_copy_cstr(sQueued.pages[1], sizeof(sQueued.pages[1]), page2);
+        sQueued.pageCount = 2u;
+    }
+}
+
+static GameEventReturnCode vol3_announcement_event_main(GameEvent *event, u32 *state, void *data)
+{
+    Vol3AnnouncementEventWork *work = (Vol3AnnouncementEventWork *)data;
+
+    switch (*state) {
+    case VOL3_ANN_STEP_OPEN:
+        work->msgBG = Field_GetMessageBGSystem(work->field);
+        if (work->msgBG == NULL) {
+            return GAMEEVENT_DONE;
+        }
+        work->win = MessageBGPrinter_CreateBottomSystemWindow(work->msgBG, NULL);
+        work->sb = GFL_StringBufCreate(256u, HEAPID_USER);
+        if (work->win == NULL || work->sb == NULL) {
+            *state = VOL3_ANN_STEP_CLOSE;
+            break;
+        }
+        vol3_fill_strbuf_ascii(work->sb, work->pages[0]);
+        MessageBGPrinter_SystemWindowPrintString(work->win, 0u, 0u, work->sb);
+        work->page = 0u;
+        work->playedMe = 0u;
+        work->waitFrames = 0u;
+        *state = VOL3_ANN_STEP_PRINT;
+        break;
+
+    case VOL3_ANN_STEP_PRINT:
+        if (MessageBGPrinter_SystemWindowMain(work->win) == TRUE) {
+            if (!work->playedMe && work->meId != 0u) {
+                work->playedMe = 1u;
+                GameEvent_ChainNext(event, EventMEPlay_Create(work->gsys, work->meId));
+            }
+            work->waitFrames = 6u;
+            *state = VOL3_ANN_STEP_WAIT_CONFIRM;
+        }
+        break;
+
+    case VOL3_ANN_STEP_WAIT_CONFIRM:
+        MessageBGPrinter_SystemWindowDrawCursor(work->win);
+        if (work->waitFrames > 0u) {
+            work->waitFrames--;
+            break;
+        }
+        if (((GCTX_HIDGetPressedKeys() & (PAD_BUTTON_A | PAD_BUTTON_B)) != 0u) ||
+            GFL_HIDIsTouchPressed() == TRUE) {
+            GFL_SoundSEPlay(SEQ_SE_MESSAGE);
+            if ((u32)(work->page + 1u) < (u32)work->pageCount) {
+                work->page++;
+                MessageBGPrinter_ClearSystemWindow(work->win);
+                vol3_fill_strbuf_ascii(work->sb, work->pages[work->page]);
+                MessageBGPrinter_SystemWindowPrintString(work->win, 0u, 0u, work->sb);
+                *state = VOL3_ANN_STEP_PRINT;
+            } else {
+                *state = VOL3_ANN_STEP_CLOSE;
+            }
+        }
+        break;
+
+    case VOL3_ANN_STEP_CLOSE:
+        if (work->win != NULL) {
+            MessageBGPrinter_DeleteSystemWindow(work->win);
+            work->win = NULL;
+        }
+        if (work->sb != NULL) {
+            GFL_StringBufFree(work->sb);
+            work->sb = NULL;
+        }
+        return GAMEEVENT_DONE;
+    }
+
+    return GAMEEVENT_CONTINUE;
+}
+
+void vol3_ui_events_tick(Field *field)
+{
+    if (field == NULL || !sQueued.pending) {
+        return;
+    }
+    extern GameSystem *GSYS_GetActive(void);
+    GameSystem *gsys = GSYS_GetActive();
+    if (gsys == NULL || GSYS_CheckNowEvent(gsys) == TRUE) {
+        return;
+    }
+    if (Field_GetMessageBGSystem(field) == NULL) {
+        return;
+    }
+
+    GameEvent *ev = GameEvent_Create(gsys, NULL, vol3_announcement_event_main,
+                                     sizeof(Vol3AnnouncementEventWork));
+    if (ev == NULL) {
+        return;
+    }
+    Vol3AnnouncementEventWork *work = (Vol3AnnouncementEventWork *)GameEvent_GetData(ev);
+    memset(work, 0, sizeof(*work));
+    work->gsys = gsys;
+    work->field = field;
+    work->meId = sQueued.meId;
+    work->pageCount = sQueued.pageCount;
+    memcpy(work->pages, sQueued.pages, sizeof(work->pages));
+    sQueued.pending = 0u;
+    GSYS_SetNowEvent(gsys, ev);
+}

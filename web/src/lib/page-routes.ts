@@ -208,35 +208,39 @@ export const REF_PAGES: ReadonlyArray<RefPageDef> = [
 
 export const REF_PAGE_BY_ID: Readonly<Record<string, RefPageDef>> = Object.fromEntries(REF_PAGES.map((p) => [p.id, p]));
 
-export function isRefSubAnchor(anchorId: string): boolean {
-  const clean = (anchorId || '').replace(/^#/, '');
+const REF_PREFIXES: Readonly<Record<string, string>> = {
+  mart: 'app-econ',
+  grotto: 'app-grottos',
+  leg: 'app-legends',
+  trade: 'app-trades',
+  ki: 'app-megastones',
+  tm: 'app-tms',
+  hm: 'app-tms',
+  mv: 'app-moves',
+  wh: 'app-wild-held',
+  tutor: 'app-tutors',
+  fac: 'app-facilities',
+};
 
-  return (
-    clean.startsWith('mart-') ||
-    clean.startsWith('grotto-') ||
-    clean.startsWith('leg-') ||
-    clean.startsWith('trade-') ||
-    clean.startsWith('ki-') ||
-    clean.startsWith('tm-') ||
-    clean.startsWith('hm-') ||
-    clean.startsWith('mv-') ||
-    clean.startsWith('wh-') ||
-    clean.startsWith('tutor-') ||
-    clean.startsWith('fac-')
-  );
+function refOwner(id: string) {
+  const prefix = id.slice(0, id.indexOf('-'));
+  return id.includes('-') && Object.hasOwn(REF_PREFIXES, prefix) ? REF_PREFIXES[prefix] : undefined;
 }
 
-/** Legacy hub hashes  -  Reference pages are header-nav only, no All Appendices hub. */
+export function isRefSubAnchor(anchorId: string): boolean {
+  return Boolean(refOwner(anchorId.replace(/^#/, '')));
+}
+
 export const DEFAULT_REF_PAGE_ID = REF_PAGES[0]?.id || 'controls-options';
 
 export function resolveRefPageId(anchorId: string, idMap?: Record<string, string> | null): string {
   const clean = (anchorId || '').replace(/^#/, '');
 
-  if (!clean || clean === 'vol-ref' || clean === 'view-ref') {
+  if (!clean) {
     return DEFAULT_REF_PAGE_ID;
   }
 
-  if (REF_PAGE_BY_ID[clean]) {
+  if (Object.hasOwn(REF_PAGE_BY_ID, clean)) {
     return clean;
   }
 
@@ -244,44 +248,9 @@ export function resolveRefPageId(anchorId: string, idMap?: Record<string, string
     return 'app-wild-held';
   }
 
-  if (clean.startsWith('mart-')) {
-    return 'app-econ';
-  }
-
-  if (clean.startsWith('grotto-')) {
-    return 'app-grottos';
-  }
-
-  if (clean.startsWith('leg-')) {
-    return 'app-legends';
-  }
-
-  if (clean.startsWith('trade-')) {
-    return 'app-trades';
-  }
-
-  if (clean.startsWith('ki-')) {
-    return 'app-megastones';
-  }
-
-  if (clean.startsWith('tm-') || clean.startsWith('hm-')) {
-    return 'app-tms';
-  }
-
-  if (clean.startsWith('mv-')) {
-    return 'app-moves';
-  }
-
-  if (clean.startsWith('wh-')) {
-    return 'app-wild-held';
-  }
-
-  if (clean.startsWith('tutor-')) {
-    return 'app-tutors';
-  }
-
-  if (clean.startsWith('fac-')) {
-    return 'app-facilities';
+  const owner = refOwner(clean);
+  if (owner) {
+    return owner;
   }
 
   const mapped = idMap?.[clean];
@@ -328,11 +297,8 @@ export type ToolGroupId = 'sync' | 'utilities';
 
 export interface ToolPageDef {
   id: ToolPageId;
-  /** Legacy hash fragment (`#vol-sync`, `#tool-calc`)  -  kept for redirects / resolve aliases. */
-  hash: string;
   /** Pathname for History API routing (`/tools/sync`, `/tools/calc`). */
   path: string;
-  paneId: ToolPageId;
   group: ToolGroupId;
   title: string;
   shortTitle: string;
@@ -351,12 +317,11 @@ export interface ToolPageDef {
 export const PROFILE_TABS: ReadonlyArray<{
   id: Extract<ToolPageId, 'profile' | 'team' | 'boxes'>;
   label: string;
-  hash: string;
   path: string;
 }> = [
-  { id: 'profile', label: 'Overview', hash: 'vol-profile', path: '/tools/profile' },
-  { id: 'team', label: 'Team', hash: 'tool-team', path: '/tools/team' },
-  { id: 'boxes', label: 'Boxes', hash: 'tool-boxes', path: '/tools/boxes' },
+  { id: 'profile', label: 'Overview', path: '/tools/profile' },
+  { id: 'team', label: 'Team', path: '/tools/team' },
+  { id: 'boxes', label: 'Boxes', path: '/tools/boxes' },
 ];
 
 /** Pages that render inside the Trainer Profile shell  -  the tabs plus the `/tools/completion` deep link. */
@@ -368,9 +333,7 @@ export function isProfileTabPage(pageId: string | null | undefined): boolean {
 
 export const SYNC_PAGE = {
   id: 'sync',
-  hash: 'vol-sync',
   path: '/tools/sync',
-  paneId: 'sync',
   group: 'sync',
   title: '3DS LiveSync & Save Import',
   shortTitle: 'LiveSync',
@@ -385,9 +348,7 @@ export const TOOL_PAGES: ReadonlyArray<ToolPageDef> = [
   SYNC_PAGE,
   {
     id: 'profile',
-    hash: 'vol-profile',
     path: '/tools/profile',
-    paneId: 'profile',
     group: 'sync',
     title: 'Trainer Profile',
     shortTitle: 'Trainer Profile',
@@ -399,9 +360,7 @@ export const TOOL_PAGES: ReadonlyArray<ToolPageDef> = [
   },
   {
     id: 'team',
-    hash: 'tool-team',
     path: '/tools/team',
-    paneId: 'team',
     group: 'sync',
     title: 'Team Builder & Type Coverage',
     shortTitle: 'Team & Coverage',
@@ -413,9 +372,7 @@ export const TOOL_PAGES: ReadonlyArray<ToolPageDef> = [
   },
   {
     id: 'boxes',
-    hash: 'tool-boxes',
     path: '/tools/boxes',
-    paneId: 'boxes',
     group: 'sync',
     title: 'PC Boxes & Living Dex (40 Boxes)',
     shortTitle: 'PC Boxes (40)',
@@ -426,9 +383,7 @@ export const TOOL_PAGES: ReadonlyArray<ToolPageDef> = [
   },
   {
     id: 'completion',
-    hash: 'tool-completion',
     path: '/tools/completion',
-    paneId: 'completion',
     group: 'sync',
     title: 'Completion Tracker',
     shortTitle: 'Completion Tracker',
@@ -440,9 +395,7 @@ export const TOOL_PAGES: ReadonlyArray<ToolPageDef> = [
   },
   {
     id: 'unova',
-    hash: 'tool-unova',
     path: '/tools/unova',
-    paneId: 'unova',
     group: 'sync',
     title: 'Unova Connect',
     shortTitle: 'Unova Connect',
@@ -454,9 +407,7 @@ export const TOOL_PAGES: ReadonlyArray<ToolPageDef> = [
   },
   {
     id: 'calc',
-    hash: 'tool-calc',
     path: '/tools/calc',
-    paneId: 'calc',
     group: 'utilities',
     title: 'Gen 5 Damage Calculator & Switch Estimate',
     shortTitle: 'Damage Calc',
@@ -468,9 +419,7 @@ export const TOOL_PAGES: ReadonlyArray<ToolPageDef> = [
   },
   {
     id: 'shiny',
-    hash: 'tool-shiny',
     path: '/tools/shiny',
-    paneId: 'shiny',
     group: 'utilities',
     title: 'Shiny Hunt Counter & Odds Tracker',
     shortTitle: 'Shiny Hunt',
@@ -482,9 +431,7 @@ export const TOOL_PAGES: ReadonlyArray<ToolPageDef> = [
   },
   {
     id: 'compare',
-    hash: 'tool-compare',
     path: '/tools/compare',
-    paneId: 'compare',
     group: 'utilities',
     title: 'Pokémon Comparator',
     shortTitle: 'Comparator',
@@ -496,9 +443,7 @@ export const TOOL_PAGES: ReadonlyArray<ToolPageDef> = [
   },
   {
     id: 'zones',
-    hash: 'tool-zones',
     path: '/tools/zones',
-    paneId: 'zones',
     group: 'utilities',
     title: 'Zone Explorer',
     shortTitle: 'Zone Explorer',
@@ -509,9 +454,7 @@ export const TOOL_PAGES: ReadonlyArray<ToolPageDef> = [
   },
   {
     id: 'trainers',
-    hash: 'tool-trainers',
     path: '/tools/trainers',
-    paneId: 'trainers',
     group: 'utilities',
     title: 'Trainer Battle Pokédex',
     shortTitle: 'Trainer Dex',
@@ -522,9 +465,7 @@ export const TOOL_PAGES: ReadonlyArray<ToolPageDef> = [
   },
   {
     id: 'journal',
-    hash: 'tool-journal',
     path: '/tools/journal',
-    paneId: 'journal',
     group: 'utilities',
     title: 'Session Journal',
     shortTitle: 'Session Journal',
@@ -536,9 +477,7 @@ export const TOOL_PAGES: ReadonlyArray<ToolPageDef> = [
   },
   {
     id: 'vault',
-    hash: 'tool-vault',
     path: '/tools/vault',
-    paneId: 'vault',
     group: 'utilities',
     title: 'Save Backup Vault & Memory Link',
     shortTitle: 'Save Vault & Link',
@@ -552,7 +491,6 @@ export const TOOL_PAGES: ReadonlyArray<ToolPageDef> = [
 /** "All Tools" directory (`/tools`)  -  lists every tool page; not itself in TOOL_PAGES. */
 export const TOOLS_INDEX = {
   id: 'all' as const,
-  hash: 'vol-tools',
   path: '/tools',
   title: 'All Tools',
   eyebrow: 'Trainer Profile · Companion Tools',
@@ -563,64 +501,11 @@ export const TOOL_PAGE_BY_ID: Readonly<Record<string, ToolPageDef>> = Object.fro
   TOOL_PAGES.map((p) => [p.id, p]),
 );
 
-const TOOL_HASH_ALIASES: Readonly<Record<string, ToolPageId>> = {
-  // Tools hub → All Tools directory
-  'vol-tools': 'all',
-  tools: 'all',
-  hub: 'all',
-  all: 'all',
-  'vol-sync': 'sync',
-  'vol-profile': 'profile',
-  'view-profile': 'profile',
-  overview: 'profile',
-  profile: 'profile',
-  'tool-profile': 'profile',
-  sync: 'sync',
-  'tool-sync': 'sync',
-  livesync: 'sync',
-  'tool-team': 'team',
-  team: 'team',
-  'tool-boxes': 'boxes',
-  boxes: 'boxes',
-  'tool-completion': 'completion',
-  completion: 'completion',
-  tracker: 'completion',
-  'tool-calc': 'calc',
-  calc: 'calc',
-  'tool-shiny': 'shiny',
-  shiny: 'shiny',
-  'tool-unova': 'unova',
-  unova: 'unova',
-  'tool-zones': 'zones',
-  zones: 'zones',
-  'tool-trainers': 'trainers',
-  trainers: 'trainers',
-  'trainer-dex': 'trainers',
-  trainerdex: 'trainers',
-  'tool-journal': 'journal',
-  journal: 'journal',
-  'tool-compare': 'compare',
-  compare: 'compare',
-  'tool-vault': 'vault',
-  vault: 'vault',
-};
-
-export function resolveToolPageId(raw?: string | null): ToolPageId {
-  const clean = (raw || '').replace(/^#/, '').toLowerCase();
-
-  if (!clean) {
+export function resolveToolPageId(id?: string | null): ToolPageId {
+  if (!id) {
     return 'profile';
   }
-
-  return Object.hasOwn(TOOL_HASH_ALIASES, clean) ? (TOOL_HASH_ALIASES[clean] ?? 'all') : 'all';
-}
-
-export function hashForToolPage(pageId: ToolPageId): string {
-  if (pageId === 'all') {
-    return TOOLS_INDEX.hash;
-  }
-
-  return TOOL_PAGE_BY_ID[pageId]?.hash || TOOLS_INDEX.hash;
+  return Object.hasOwn(TOOL_PAGE_BY_ID, id) ? (TOOL_PAGE_BY_ID[id]?.id ?? 'all') : 'all';
 }
 
 /** Pathname for a companion tool page (`/tools/:id`). */
@@ -630,17 +515,4 @@ export function pathForToolPage(pageId: ToolPageId): string {
   }
 
   return TOOL_PAGE_BY_ID[pageId]?.path || TOOLS_INDEX.path;
-}
-
-export function isToolAnchor(anchorId: string): boolean {
-  const clean = (anchorId || '').replace(/^#/, '').toLowerCase();
-
-  return (
-    clean === 'vol-sync' ||
-    clean === 'vol-tools' ||
-    clean === 'vol-profile' ||
-    clean === 'view-profile' ||
-    clean.startsWith('tool-') ||
-    clean.startsWith('pf-')
-  );
 }

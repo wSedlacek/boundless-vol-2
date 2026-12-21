@@ -1,12 +1,13 @@
 import { Sha256 } from './sha256';
+import { RAW_SAVE_SIZE, VOL3_SAVE_SIZE } from './profile/save-format';
 import { t } from './i18n';
 import { required } from './required';
 /**
- * Boundless Black 2 (1 MiB) Living Dex PC Box organizer & exporter.
+ * Boundless Black 2 Living Dex PC Box organizer & exporter.
  * Validates all 90 CRC16 blocks, conserves 136-byte PK5 multiset and DeSmuME footer, and leaves Party untouched.
  */
 
-export const BB2_RAW_SAVE_SIZE = 0x10_00_00; // 1 MiB
+export const BB2_RAW_SAVE_SIZE = RAW_SAVE_SIZE;
 const COPY_BASES = [0x0_00_00, 0xc_50_00] as const;
 const TABLE_OFF = 0x3_62_00;
 const COUNTER_OFF = 0x3_62_b4;
@@ -210,7 +211,7 @@ export function detectActiveBb2Copy(bytes: Uint8Array): { base: number; counter:
     throw new Error(`Save file too small (${bytes.length} bytes). Expected 1 MiB Boundless Black 2 save.`);
   }
 
-  const hasDsvTrailer = bytes.length > BB2_RAW_SAVE_SIZE;
+  const hasDsvTrailer = bytes.length > BB2_RAW_SAVE_SIZE && bytes.length < VOL3_SAVE_SIZE;
   const checks = COPY_BASES.flatMap((base) => {
     const check = { base, ...validateBb2Copy(bytes, base) };
     return check.valid ? [check] : [];

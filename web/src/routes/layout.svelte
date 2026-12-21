@@ -1,4 +1,5 @@
 <script lang="ts">
+  import type { GuideMap } from '$lib/guide/act-map';
   import {
     importProfile,
     importPatcher,
@@ -6,6 +7,7 @@
     importCredits,
     importWorldMap,
     importFeatures,
+    importCampaignDirectory,
     importUniversalSearch,
     importMilestoneConfetti,
     importPokedex,
@@ -48,9 +50,9 @@
   import { classifyDroppedFiles, extractDroppedFiles, isFileDragEvent } from '$lib/drop-router';
   import { unregisterRouteHandler } from '$lib/route-bridge';
 
-  let { children }: LayoutProps = $props();
+  let { children, route }: LayoutProps = $props();
 
-  type LazyViewKey = 'dex' | 'profile' | 'patcher' | 'methodology' | 'credits' | 'map' | 'features';
+  type LazyViewKey = 'dex' | 'profile' | 'patcher' | 'methodology' | 'credits' | 'map' | 'features' | 'vol3';
   type ViewLoadErrorState = { readonly stale: boolean } | null;
 
   let viewErrors = $state<Record<LazyViewKey, ViewLoadErrorState>>({
@@ -61,6 +63,7 @@
     credits: null,
     map: null,
     features: null,
+    vol3: null,
   });
 
   function setViewError(view: LazyViewKey, stale: boolean): void {
@@ -173,7 +176,7 @@
 
   let WorldMapComp = $state.raw<Component<{ mode?: 'modal' | 'page' }> | null>(null);
   let worldMapModalLoaded = $state(false);
-  let pendingMapOpen: { region: 'unova' | 'johto' | undefined } | null = null;
+  let pendingMapOpen: { region: GuideMap | undefined } | null = null;
   const worldMapModule = resilientLazyModule(
     importWorldMap,
     (module) => {
@@ -215,6 +218,25 @@
     },
   );
   const loadFeaturesSuite = () => featuresModule.load();
+
+  let CampaignDirectory = $state.raw<Component | null>(null);
+  const vol3Module = resilientLazyModule(
+    importCampaignDirectory,
+    (module) => {
+      viewErrors.vol3 = null;
+      CampaignDirectory = module.default;
+    },
+    {
+      isActive: () => appState.view === 'vol3',
+      onStart: () => {
+        viewErrors.vol3 = null;
+      },
+      onError: (stale) => {
+        setViewError('vol3', stale);
+      },
+    },
+  );
+  const loadVol3Suite = () => vol3Module.load();
 
   let UniversalSearchModal = $state.raw<Component<any> | null>(null);
   let universalSearchLoaded = $state(false);
@@ -279,6 +301,10 @@
 
   if (appState.view === 'features') {
     void loadFeaturesSuite();
+  }
+
+  if (appState.view === 'vol3') {
+    void loadVol3Suite();
   }
 
   function loadProfileSuite(): Promise<void> {
@@ -354,6 +380,10 @@
         void loadFeaturesSuite();
         break;
       }
+      case 'vol3': {
+        void loadVol3Suite();
+        break;
+      }
     }
   }
 
@@ -376,6 +406,8 @@
       untrack(() => void loadWorldMapSuite());
     } else if (active === 'features' && !FeaturesComp && !viewErrors.features) {
       untrack(() => void loadFeaturesSuite());
+    } else if (active === 'vol3' && !CampaignDirectory && !viewErrors.vol3) {
+      untrack(() => void loadVol3Suite());
     }
   });
 
@@ -393,7 +425,8 @@
       active === 'methodology' ||
       active === 'credits' ||
       active === 'map' ||
-      active === 'features'
+      active === 'features' ||
+      active === 'vol3'
     ) {
       if (viewErrors[active]) {
         retryView(active);
@@ -518,7 +551,7 @@
     }
   };
 
-  const openWorldMapStub = (initialRegion?: 'unova' | 'johto') => {
+  const openWorldMapStub = (initialRegion?: GuideMap) => {
     const w = window as any;
 
     if (appState.view === 'map') {
@@ -662,26 +695,16 @@
 
     w.__bb2HandleDroppedFiles = handleDroppedFiles;
 
-    // Pre-warm Profile & Patcher bundles on hover/touch so opening feels instantaneous!
-    const dexBtn = document.querySelector('#tb-dex-link');
-
-    if (dexBtn) {
-      dexBtn.addEventListener('mouseenter', prewarmDex, { once: true, passive: true });
-      dexBtn.addEventListener('touchstart', prewarmDex, { once: true, passive: true });
-    }
-
-    const profBtn = document.querySelector('#tb-prof-btn');
-
-    if (profBtn) {
-      profBtn.addEventListener('mouseenter', prewarm, { once: true, passive: true });
-      profBtn.addEventListener('touchstart', prewarm, { once: true, passive: true });
-    }
-
-    const patchBtn = document.querySelector('#tb-patch-btn');
-
-    if (patchBtn) {
-      patchBtn.addEventListener('mouseenter', prewarmPatch, { once: true, passive: true });
-      patchBtn.addEventListener('touchstart', prewarmPatch, { once: true, passive: true });
+    const shortcuts = new AbortController();
+    for (const [selector, load] of [
+      ['#tb-dex-link', prewarmDex],
+      ['#tb-prof-btn', prewarm],
+      ['#tb-patch-btn', prewarmPatch],
+    ] as const) {
+      const button = document.querySelector(selector);
+      for (const event of ['mouseenter', 'touchstart', 'focus']) {
+        button?.addEventListener(event, load, { once: true, passive: true, signal: shortcuts.signal });
+      }
     }
 
     return () => {
@@ -711,12 +734,7 @@
         delete w.toggleUniversalSearch;
       }
 
-      dexBtn?.removeEventListener('mouseenter', prewarmDex);
-      dexBtn?.removeEventListener('touchstart', prewarmDex);
-      profBtn?.removeEventListener('mouseenter', prewarm);
-      profBtn?.removeEventListener('touchstart', prewarm);
-      patchBtn?.removeEventListener('mouseenter', prewarmPatch);
-      patchBtn?.removeEventListener('touchstart', prewarmPatch);
+      shortcuts.abort();
     };
   });
 </script>
@@ -752,7 +770,7 @@
 <MobileBottomNav />
 
 <main id="main-content" class="page-shell" tabindex="-1" aria-label="Guide content">
-  <WalkthroughView />
+  <WalkthroughView {route} />
   <ReferenceView />
   <div id="view-dex" hidden={appState.view !== 'dex'}>
     {#if PokedexComp}
@@ -847,6 +865,19 @@
           <ViewLoadError stale={viewErrors.features.stale} onRetry={() => retryView('features')} />
         {:else}
           <DirectorySkeleton label="Loading features" cards />
+        {/if}
+      </div>
+    {/if}
+  </div>
+  <div id="view-vol3" hidden={appState.view !== 'vol3'}>
+    {#if appState.view === 'vol3' && CampaignDirectory}
+      <CampaignDirectory />
+    {:else if appState.view === 'vol3'}
+      <div class="mx-auto mt-5 w-full max-w-[1120px] px-5">
+        {#if viewErrors.vol3}
+          <ViewLoadError stale={viewErrors.vol3.stale} onRetry={() => retryView('vol3')} />
+        {:else}
+          <DirectorySkeleton label="Loading Vol. 3 Trilogy" cards />
         {/if}
       </div>
     {/if}

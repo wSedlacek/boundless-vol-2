@@ -1,3 +1,4 @@
+import { guideOverlay } from './base-topbar.ts';
 import type { CssRuleList } from './types.ts';
 
 // Animate small surfaces and accents  -  never a scrolling chapter body or a full results grid.
@@ -152,20 +153,20 @@ export const motion = [
       // Native <dialog> modals (GuideModal, AtlasModal, QR Modal): GPU-composited keyframes
       // on enter (reliable in Mobile Safari without @starting-style quirks) + transitions on exit.
       [
-        'dialog.guide-modal[aria-modal="true"][open][data-present], dialog[open][data-present]::backdrop',
-        '[animation:modal-backdrop-in_180ms_cubic-bezier(.16,1,.3,1)_both]',
+        `${guideOverlay}[data-present], dialog[open][data-present]::backdrop`,
+        '[animation:modal-backdrop-in_180ms_cubic-bezier(.16,1,.3,1)_backwards]',
       ],
       [
         'dialog[open][data-present] > :is(.atlas-modal-inner,.gm-shell,.qr-modal-card)',
-        '[animation:modal-panel-in_210ms_cubic-bezier(.16,1,.3,1)_both]',
+        '[animation:modal-panel-in_210ms_cubic-bezier(.16,1,.3,1)_backwards]',
       ],
-      ['dialog.guide-modal[aria-modal="true"][open], dialog[open]::backdrop', '[transition:opacity_150ms_ease-out]'],
+      [`${guideOverlay}, dialog[open]::backdrop`, '[transition:opacity_150ms_cubic-bezier(.4,0,1,1)]'],
       [
         'dialog[open] > :is(.atlas-modal-inner,.gm-shell,.qr-modal-card)',
         '[transition:opacity_150ms_cubic-bezier(.4,0,1,1),transform_150ms_cubic-bezier(.4,0,1,1)]',
       ],
       [
-        'dialog.guide-modal[aria-modal="true"][open]:not([data-present]), dialog[open]:not([data-present])::backdrop',
+        `${guideOverlay}:not([data-present]), dialog[open]:not([data-present])::backdrop`,
         'animate-none opacity-0 pointer-events-none',
       ],
       [
@@ -178,7 +179,7 @@ export const motion = [
       ['.dialog-panel[data-state=open]', '[animation:dialog-panel-in_210ms_cubic-bezier(.16,1,.3,1)_both]'],
       ['.dialog-panel[data-state=closed]', '[animation:dialog-panel-out_150ms_cubic-bezier(.4,0,1,1)_both]'],
 
-      // Bits UI Collapsible panels (StrategyPlaybook dossier, etc.)
+      // Bits UI Collapsible panels
       [
         '[data-slot="collapsible-content"][data-state="open"]',
         '[animation:collapsible-down_220ms_cubic-bezier(.22,1,.36,1)_both]',
@@ -211,7 +212,7 @@ export const motion = [
         [
           // display:none restarts CSS animations on return to a cached route.
           // Reserve entrances for transient UI and feedback for selected controls.
-          ['.dex-card.is-just-checked .dex-spr', pop('320ms')],
+          ['.dex-card:has(.is-just-checked) .dex-spr', pop('320ms')],
           ['.us-state', enter('160ms')],
           [
             ':is(input[type="checkbox"], [data-slot="checkbox"]).is-just-checked, .is-just-checked > :is(input[type="checkbox"], [data-slot="checkbox"]), .is-just-checked > :is(.trk-pill-lbl, .trk-obj-lbl) > :is(input[type="checkbox"], [data-slot="checkbox"])',

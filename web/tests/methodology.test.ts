@@ -12,11 +12,10 @@ import {
   virbankYards,
   schools,
 } from '../src/lib/methodology';
-import { parseLocation, routeFromViewTarget, routeToViewTarget, isNonGuidePath } from '../src/lib/router';
+import { parseLocation, routeFromViewTarget, routeToViewTarget } from '../src/lib/router';
 
 test('methodology deep links survive navigation in both directions', () => {
   const route = parseLocation({ pathname: '/methodology', hash: '#methodology-laws', search: '' });
-  expect(isNonGuidePath('/methodology')).toBe(true);
   expect(route).toEqual({ view: 'methodology', anchor: 'methodology-laws' });
   const { view, targetId } = routeToViewTarget(route);
   expect(routeFromViewTarget(view, targetId)).toEqual(route);

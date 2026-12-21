@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { pathForGuideLink, viewForGuideLink } from '$lib/router';
   import { REPOSITORY_URL } from '$lib/repository';
   import WaterStoneExample from './WaterStoneExample.svelte';
   import * as Card from '$lib/components/ui/card';
@@ -98,27 +99,8 @@
 
   function followGuideLink(href: string) {
     const id = href.replace(/^#/, '');
-    if (typeof w().jumpToGuideAnchor === 'function') {
-      w().jumpToGuideAnchor?.(id);
-    } else if (typeof w().setGuideView === 'function') {
-      if (id === 'view-guide' || id === 'top') {
-        w().setGuideView?.('guide', 'top');
-      } else if (id === 'vol-patcher' || id === 'view-patcher') {
-        w().setGuideView?.('patcher');
-      } else if (id === 'vol-credits' || id === 'view-credits' || id.startsWith('credits-')) {
-        w().setGuideView?.('credits', id.startsWith('credits-') ? id : '');
-      } else if (id === 'vol-methodology' || id === 'view-methodology') {
-        w().setGuideView?.('methodology');
-      } else if (id === 'vol-features' || id === 'view-features' || id.startsWith('features-')) {
-        w().setGuideView?.('features', id.startsWith('features-') ? id : '');
-      } else if (id === 'vol-sync' || id === 'vol-profile' || id.startsWith('tool-')) {
-        w().setGuideView?.('profile', id);
-      } else if (id === 'vol-ref' || id === 'controls-options' || id === 'trainers-school' || id.startsWith('app-')) {
-        w().setGuideView?.('ref', id === 'vol-ref' ? '' : id);
-      } else {
-        w().setGuideView?.('guide', id);
-      }
-    }
+    const view = viewForGuideLink(id);
+    w().setGuideView?.(view, id.startsWith('vol-') ? '' : id);
   }
 
   function openCredit(creditId: string) {
@@ -209,7 +191,7 @@
           {#if entry.guideHref}
             <a
               class="group inline-flex items-center gap-1 h-5 font-mono text-[10.5px] font-semibold tracking-[0.02em] text-muted-foreground hover:text-foreground transition-colors whitespace-nowrap no-underline shrink-0 ml-auto"
-              href={`#${entry.guideHref.replace(/^#/, '')}`}
+              href={pathForGuideLink(entry.guideHref)}
               onclick={(e) => {
                 e.preventDefault();
                 followGuideLink(entry.guideHref!);

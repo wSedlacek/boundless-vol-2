@@ -11,24 +11,10 @@ import zipfile
 from ndspy.narc import NARC
 from ndspy.rom import NintendoDSRom
 
+from tools.vol2.planner_windows import WINDOWS
 from tools.vol2.vol2_checkpoints import area_roll
 from tools.vol2.vol2_lib import get_personal_entry_idx, read_levelup_moves
 from tools.vol2.vol2_preparation import SEASONS, capture_moves
-
-# One representative grass table per location. Optional detours are included.
-# The two Johto branches share the same Act II access assumptions as Law 13b.
-WINDOWS = [
-    (156, [128, 129, 135, 45]), (157, [46]), (154, [1, 37, 81]),
-    (153, [104, 10, 12, 125, 126]), (158, [106]),
-    (155, [107, 108, 20, 111, 112]), (159, [48, 61, 121, 120, 97, 119]),
-    (160, [118, 130]),
-    (1059, [33, 93, 131, 71, 6, 8, 23, 27, 99, 100, 101, 102, 116, 117,
-            124, 127, 136, 159, 160, 171]),
-    (1061, []), (1070, []),
-    (1086, [148,149,150,152,153,154,155,156,157,161,162,163,164,166,173,175,
-            178,179,181,182,183,184,201,204,208]),
-    (1108, []), (1141, []), (1153, []), (1213, []),
-]
 
 
 def advance(states, roll):

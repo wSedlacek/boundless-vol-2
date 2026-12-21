@@ -4,7 +4,7 @@ import type { Page } from 'playwright-core';
 // position cannot disappear before Playwright starts watching the destination.
 function watchLanding(): void {
   const w = window as Window & { anchorIssues?: string[] };
-  const id = location.hash.slice(1);
+  const id = location.hash.slice(1) || location.pathname.split('/').at(-1) || '';
   const issues = new Set<string>();
   let first: { left: number; top: number; time: number } | undefined;
   let preview: DOMRect | undefined;
@@ -123,10 +123,16 @@ export async function auditAnchors(page: Page): Promise<void> {
     },
     { times: 1 },
   );
-  for (const path of ['/#ch-9', 'reload', '/#zone-326', '/#boss-elesa', 'reload']) {
+  for (const path of [
+    '/guide/vol2/ch-9',
+    'reload',
+    '/guide/vol2/ch-4#zone-326',
+    '/guide/vol2/ch-4#boss-elesa',
+    'reload',
+  ]) {
     // Split both a chapter reload and a cold nested landing before the
     // header initialization script. Neither may paint the default marker.
-    if ((path === 'reload' && page.url().endsWith('#ch-9')) || path === '/#boss-elesa') {
+    if ((path === 'reload' && page.url().endsWith('/ch-9')) || path === '/guide/vol2/ch-4#boss-elesa') {
       await page.setExtraHTTPHeaders({ 'x-audit-split-header': '1' });
       try {
         if (path === 'reload') {
@@ -141,7 +147,7 @@ export async function auditAnchors(page: Page): Promise<void> {
     } else if (path === 'reload') {
       await page.reload();
     } else {
-      if (path !== '/#ch-9') {
+      if (path !== '/guide/vol2/ch-9') {
         await page.goto('about:blank');
       }
       await page.goto(path);

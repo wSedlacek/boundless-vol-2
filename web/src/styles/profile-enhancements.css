@@ -11,7 +11,7 @@
   padding-top: 8px;
 }
 
-.pf-adv-list > summary {
+.pf-adv-list > button {
   cursor: pointer;
   font-size: 12px;
   font-weight: 800;

@@ -1,3 +1,7 @@
+import { downloadBytes } from '../download';
+import { stripDesmumeFooter } from './save-parser';
+import { campaignBadgeCounts, badgeScore } from './campaign-badges';
+import { profileButton } from '../components/ui/button/profile-button';
 import { Effect, Option, Schema } from 'effect';
 import { t } from '../i18n';
 import { confirmation, profileChecks } from '../profile-controls.svelte';
@@ -5,7 +9,7 @@ import { mountShinyCounter } from '../profile-popups';
 import { deleteSnapshot, listSnapshots, readSnapshot, saveSnapshot, togglePin, vaultArchive } from '../save-vault';
 import { crc16 } from './save-parser';
 import type { LiveBattleOpponent } from './save-parser';
-import { SH_STORE_KEY, getButtonEl, getDocumentPiP, getEl, getSelectEl, popcount, trainerKey } from './dom-helpers';
+import { SH_STORE_KEY, getButtonEl, getDocumentPiP, getEl, getSelectEl, trainerKey } from './dom-helpers';
 import type { ComboHandle, ProfileRuntimeCtx, ShinyHuntState, ShinyVaultController } from './dom-helpers';
 
 const SH_ODDS: ReadonlyArray<readonly [number, number]> = [
@@ -226,7 +230,7 @@ export function createShinyVaultController(ctx: ProfileRuntimeCtx): ShinyVaultCo
                 return (
                   `<div class="pf-journal-item sh-log-item">` +
                   `<span class="sh-log-l inline-flex items-center gap-2 min-w-0">${hSpr ? `<img class="sh-log-spr" src="${hSpr}" alt="">` : '✨'}<span><b>${esc(h.name)}</b> · <b>${Number(h.count || 0).toLocaleString()}</b> enc${h.method ? ` <small class="pf-muted">(${esc(h.method)})</small>` : ''}</span></span>` +
-                  `<span class="pf-row"><span class="pf-muted">${esc(h.date)}</span><button type="button" class="pf-btn pf-btn-sm pf-danger" onclick="shDeleteHistory(${idx})" title="Remove log entry" aria-label="Remove log entry">✕</button></span>` +
+                  `<span class="pf-row"><span class="pf-muted">${esc(h.date)}</span>${profileButton('shDeleteHistory', '×', [idx], { tone: 'danger', title: 'Remove log entry', ariaLabel: 'Remove log entry' })}</span>` +
                   `</div>`
                 );
               })
@@ -453,6 +457,7 @@ export function createShinyVaultController(ctx: ProfileRuntimeCtx): ShinyVaultCo
     try {
       const parsed = ctx.parseBb2Save(bytes);
       const owner = trainerKey(parsed);
+      const { badges, badgeTotal } = campaignBadgeCounts(parsed);
       const inserted = await Effect.runPromise(
         saveSnapshot({
           label,
@@ -460,7 +465,8 @@ export function createShinyVaultController(ctx: ProfileRuntimeCtx): ShinyVaultCo
           trainer: parsed.trainer || 'Trainer',
           tid: parsed.tid,
           caught: parsed.caughtIds.length,
-          badges: popcount(parsed.unovaBadgeMask) + popcount(parsed.johtoBadgeMask),
+          badges,
+          badgeTotal,
           data: bytes,
         }),
       );
@@ -514,15 +520,27 @@ export function createShinyVaultController(ctx: ProfileRuntimeCtx): ShinyVaultCo
           b.id - a.id,
       );
       el.innerHTML =
-        '<button type="button" class="pf-btn pf-btn-sm" onclick="pfExportVault()">↓ ZIP</button>' +
+        profileButton('pfExportVault', '↓ ZIP') +
         items
           .map(
             (it) =>
-              `<div class="pf-journal-item"><span><b>${esc(it.trainer)}</b> ${it.tid ?? ''} ${it.caught === undefined ? '' : `· ${it.caught}/1025`} · <span class="font-mono tabular-nums">${it.badges}/16</span> Badges · <span class="pf-muted">${new Date(it.ts).toLocaleString()}</span></span>` +
+              `<div class="pf-journal-item"><span><b>${esc(it.trainer)}</b> ${it.tid ?? ''} ${it.caught === undefined ? '' : `· ${it.caught}/1025`} · <span class="font-mono tabular-nums">${badgeScore(it)}</span> Badges · <span class="pf-muted">${new Date(it.ts).toLocaleString()}</span></span>` +
               `<span class="pf-row">` +
-              `<button type="button" class="pf-btn pf-btn-sm" aria-label="Pin" aria-pressed="${Boolean(it.pinned)}" onclick="pfPinBackup(${it.id})">${it.pinned ? '★' : '☆'}</button><button type="button" class="pf-btn pf-btn-sm" onclick="pfLoadBackup(${it.id})" title="Load this snapshot into the viewer">Load</button>` +
-              `<button type="button" class="pf-btn pf-btn-sm" onclick="pfDownloadBackup(${it.id})" title="Download .sav file" aria-label="Download .sav file"><span class="ui-ic icon-[lucide--download]" aria-hidden="true"></span></button>` +
-              `<button type="button" class="pf-btn pf-btn-sm pf-danger" onclick="pfDeleteBackup(${it.id})" title="Delete snapshot" aria-label="Delete snapshot">×</button>` +
+              profileButton('pfPinBackup', it.pinned ? '★' : '☆', [it.id], {
+                ariaLabel: 'Pin',
+                pressed: Boolean(it.pinned),
+              }) +
+              profileButton('pfLoadBackup', 'Load', [it.id], { title: 'Load this snapshot into the viewer' }) +
+              profileButton('pfDownloadBackup', '', [it.id], {
+                title: 'Download .sav file',
+                ariaLabel: 'Download .sav file',
+                icon: 'download',
+              }) +
+              profileButton('pfDeleteBackup', '×', [it.id], {
+                tone: 'danger',
+                title: 'Delete snapshot',
+                ariaLabel: 'Delete snapshot',
+              }) +
               `</span></div>`,
           )
           .join('');
@@ -566,13 +584,7 @@ export function createShinyVaultController(ctx: ProfileRuntimeCtx): ShinyVaultCo
       ctx.pfToast(t('error.indexedDb'), 'warn');
       return;
     }
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(new Blob([new Uint8Array(it.data)], { type: 'application/octet-stream' }));
-    a.download = it.label || 'bb2-backup.sav';
-    a.click();
-    setTimeout(() => {
-      URL.revokeObjectURL(a.href);
-    }, 5000);
+    downloadBytes(it.data, it.label || 'bb2-backup.sav');
   };
 
   window.pfDeleteBackup = async function pfDeleteBackup(id: number): Promise<void> {
@@ -631,7 +643,7 @@ export function createShinyVaultController(ctx: ProfileRuntimeCtx): ShinyVaultCo
     const sentWireless = ctx.liveSync.sendWsJson({ type: 'unlock_memory_link' });
     let stagedSave = false;
     const lastBytes = ctx.getLastRawSaveBytes();
-    if (!_mlBytes && lastBytes && (lastBytes.length === 0x10_00_00 || lastBytes.length === 0x10_00_00 + 122)) {
+    if (!_mlBytes && lastBytes && stripDesmumeFooter(lastBytes)) {
       const dv = new DataView(lastBytes.buffer, lastBytes.byteOffset, lastBytes.byteLength);
       const alreadyOnSave =
         lastBytes[0x7_f0_00] !== 0 &&
@@ -688,13 +700,13 @@ export function createShinyVaultController(ctx: ProfileRuntimeCtx): ShinyVaultCo
     if (inp) {
       inp.value = '';
     }
-    if (bytes.length !== 0x10_00_00 && bytes.length !== 0x10_00_00 + 122) {
+    if (!stripDesmumeFooter(bytes)) {
       if (pill) {
         pill.className = 'pf-pill is-err';
         pill.textContent = 'Unsupported';
       }
       if (msg) {
-        msg.textContent = 'Use a 1 MiB Boundless Black 2 .sav or DeSmuME .dsv file.';
+        msg.textContent = 'Use a 1 MiB (Vol. 2) or 2 MiB (Vol. 3) Boundless .sav or DeSmuME .dsv file.';
       }
       if (btn) {
         btn.hidden = true;
@@ -754,13 +766,7 @@ export function createShinyVaultController(ctx: ProfileRuntimeCtx): ShinyVaultCo
     out[0x7_f0_01] = 0xff;
     out[0x7_f0_02] = 0xff;
     dv.setUint16(0x7_f0_1e, crc16(out, 0x7_f0_00, 0x1c), true);
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(new Blob([out], { type: 'application/octet-stream' }));
-    a.download = _mlName;
-    a.click();
-    setTimeout(() => {
-      URL.revokeObjectURL(a.href);
-    }, 5000);
+    downloadBytes(out, _mlName);
     PF.memoryLink = true;
     ctx.savePfState({ immediate: true });
     pfSyncMemoryLinkUi();

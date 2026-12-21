@@ -1,0 +1,35 @@
+"""Aspertia Lookout in the trilogy. Keep the grass/fire/water branch indices."""
+import struct
+
+from tools.vol2.vol2_lib import patch_gen5_dialogue_table
+
+PARTNERS = (
+    ('Chikorita', 152, 'Meganium', 'Bold', 'Use Reflect to soften physical hits and Synthesis to stay healthy.', 'Hugh brings Tepig. Catch a Water type before you face him again.'),
+    ('Torchic', 255, 'Blaziken', 'Adamant', 'Raise Attack to make the most of Blaziken’s physical Fire and Fighting moves.', 'Hugh brings Oshawott. Look for a Grass partner on the way to Floccesy.'),
+    ('Froakie', 710, 'Greninja', 'Timid', 'Use Greninja’s Speed to strike first. Ice Beam covers Grass types.', 'Hugh brings Snivy. A Flying partner can cover that matchup.'),
+)
+
+
+def lookout_script(raw: bytes) -> bytes:
+    script = bytes(raw)
+    for original, (_, species, *_) in zip((495, 498, 501), PARTNERS, strict=True):
+        def grant(sid: int) -> bytes:
+            return struct.pack('<HHHHBHHBH', 40, 0x8025, sid, 87, 1, sid, 87, 2, sid)
+        pattern = grant(original)
+        if script.count(pattern) != 1:
+            raise ValueError(f'Unexpected Aspertia starter branch for {original}')
+        script = script.replace(pattern, grant(species))
+        # Later conversations name the player's partner in slot 2 and Hugh's in slot 3.
+        player_name = struct.pack('<HBH', 87, 2, original)
+        if script.count(player_name) != 3:
+            raise ValueError(f'Unexpected Aspertia dialogue branches for {original}')
+        script = script.replace(player_name, struct.pack('<HBH', 87, 2, species))
+    return script
+
+
+def lookout_dialogue(raw: bytes) -> bytes:
+    return patch_gen5_dialogue_table(raw, {
+        48: "Bianca: And here's your Pokédex!\\nIt used to belong to a friend of mine.[PAGE]"
+            "We traveled all over Unova together.\\nThat's why some pages are filled in![PAGE]"
+            "I wonder what you'll add to it!",
+    })

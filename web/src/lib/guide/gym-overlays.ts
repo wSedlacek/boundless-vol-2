@@ -30,7 +30,7 @@ export interface GymOverlayEdge {
 }
 
 export interface GymOverlaySpec {
-  readonly zid: number;
+  readonly zid: number | string;
   readonly badge: string;
   readonly summary: string;
   readonly nodes: ReadonlyArray<GymOverlayNode>;
@@ -70,7 +70,127 @@ export const GYM_ANCHOR_ZONE: Readonly<Record<number, number>> = {
 
 const _TONE_LIST: readonly GymRouteTone[] = ['gold', 'cyan', 'emerald', 'rose', 'violet'];
 
-export const GYM_OVERLAYS: Readonly<Record<number, GymOverlaySpec>> = {
+export const GYM_OVERLAYS: Readonly<Record<string, GymOverlaySpec>> = {
+  bw1_nimbasa_gym: {
+    zid: 'bw1_nimbasa_gym',
+    badge: 'Coaster route',
+    summary: 'Follow rides 1–4 to Elesa. Select a ride to highlight its path. The dashed line takes you back.',
+    edges: [
+      {
+        id: 'blue',
+        group: '1',
+        label: 'Ride 1',
+        detail: 'Board on the right at the entrance. Ride to the middle platform.',
+        tone: 'cyan',
+        points: [
+          [23.7, 81.3],
+          [36.7, 81.3],
+        ],
+        curved: -16,
+      },
+      {
+        id: 'blue-switch',
+        group: '2',
+        label: 'Ride 2',
+        detail: 'Press the blue switch. Board again at the same gate to reach the left platform.',
+        tone: 'cyan',
+        points: [
+          [36.7, 81.3],
+          [26.6, 55.9],
+        ],
+        curved: 18,
+      },
+      {
+        id: 'yellow',
+        group: '3',
+        label: 'Ride 3',
+        detail: 'Walk north, press the yellow switch and take the upper car to the bottom right.',
+        tone: 'gold',
+        points: [
+          [26.6, 30.8],
+          [67.8, 83.4],
+        ],
+        curved: -24,
+      },
+      {
+        id: 'purple',
+        group: '4',
+        label: 'Ride 4',
+        detail: 'Press the purple switch. Take the right car up to Elesa.',
+        tone: 'violet',
+        points: [
+          [80.7, 83.4],
+          [56.2, 16.2],
+        ],
+        curved: 42,
+      },
+      {
+        id: 'return',
+        group: 'R',
+        label: 'Return',
+        detail: 'Press the red switch to Elesa’s left and ride back to the entrance.',
+        tone: 'rose',
+        points: [
+          [36.7, 16.2],
+          [9, 81.3],
+        ],
+        curved: 96,
+        dashed: true,
+      },
+    ],
+    nodes: [
+      {
+        id: 'start',
+        label: '1',
+        x: 23.7,
+        y: 81.3,
+        kind: 'start',
+        tone: 'cyan',
+        group: '1',
+        title: 'Ride 1 · Right entrance gate',
+      },
+      {
+        id: 'middle',
+        label: '2',
+        x: 36.7,
+        y: 81.3,
+        kind: 'dock',
+        tone: 'cyan',
+        group: '2',
+        title: 'Ride 2 · Board again here after the blue switch',
+      },
+      {
+        id: 'upper',
+        label: '3',
+        x: 34.3,
+        y: 37.5,
+        kind: 'dock',
+        tone: 'gold',
+        group: '3',
+        title: 'Ride 3 · Upper gate on the left platform',
+      },
+      {
+        id: 'east',
+        label: '4',
+        x: 81.4,
+        y: 67,
+        kind: 'dock',
+        tone: 'violet',
+        group: '4',
+        title: 'Ride 4 · Far right gate',
+      },
+      {
+        id: 'exit',
+        label: 'R',
+        x: 36.7,
+        y: 16.2,
+        kind: 'dock',
+        tone: 'rose',
+        group: 'R',
+        title: 'Optional return · Left gate by Elesa',
+      },
+    ],
+  },
   // Old Nimbasa Gym (zid=585, 600x542): 9 coaster docks, 4 switches, 2 trainers
   585: {
     zid: 585,
@@ -1251,7 +1371,7 @@ export const GYM_OVERLAYS: Readonly<Record<number, GymOverlaySpec>> = {
 };
 
 export function hasGymOverlay(zid: number | string): boolean {
-  return Object.hasOwn(GYM_OVERLAYS, Number(zid));
+  return Object.hasOwn(GYM_OVERLAYS, zid);
 }
 
 function _trainerPinFromRec(
@@ -1568,12 +1688,12 @@ function _buildMidChevron(edge: GymOverlayEdge, w: number, h: number): string {
  * Render an exact-aspect-ratio SVG connection layer placed inside `.atlas-viewport`
  * between `img.atlas-img` and `.atlas-pin` markers.
  */
-export function buildGymOverlaySvgHtml(zid: number | string, width: number, height: number): string {
-  const spec = GYM_OVERLAYS[Number(zid)];
+export function buildGymOverlaySvgHtml(zid: number | string, width: number, height: number, instance = ''): string {
+  const spec = hasGymOverlay(zid) ? GYM_OVERLAYS[zid] : undefined;
   if (!spec || width <= 0 || height <= 0) {
     return '';
   }
-  const uid = `go-${spec.zid}`;
+  const uid = `go-${spec.zid}${esc(instance)}`;
   const minDim = Math.min(width, height);
   const strokeFg = +Math.max(2.3, Math.min(3.6, minDim * 0.0085)).toFixed(2);
   const strokeBg = +(strokeFg + 2.4).toFixed(2);
@@ -1621,6 +1741,7 @@ export function buildGymOverlaySvgHtml(zid: number | string, width: number, heig
     const hex = TONE_HEX[node.tone];
     const fg = TONE_TEXT[node.tone];
     const wide = node.label.length >= 3;
+    const single = node.label.length === 1;
     const monoFont = "var(--font-mono),'JetBrains Mono',ui-monospace,monospace";
     let bodySvg: string;
     if (node.kind === 'switch') {
@@ -1635,10 +1756,10 @@ export function buildGymOverlaySvgHtml(zid: number | string, width: number, heig
         `<rect x="${+(nx - bw / 2).toFixed(1)}" y="${+(ny - bh / 2).toFixed(1)}" width="${bw}" height="${bh}" rx="3" fill="#09090b" stroke="${hex}" stroke-width="1.5"/>` +
         `<text x="${nx}" y="${+(ny + fontSize * 0.34).toFixed(1)}" text-anchor="middle" fill="${fg}" font-size="${+(fontSize * 0.88).toFixed(1)}" font-weight="800" font-family="${monoFont}">${esc(node.label)}</text>`;
     } else {
-      const s = +(nodeR * 1.85).toFixed(1);
+      const s = +(nodeR * (single ? 2.3 : 1.85)).toFixed(1);
       bodySvg =
         `<rect x="${+(nx - s / 2).toFixed(1)}" y="${+(ny - s / 2).toFixed(1)}" width="${s}" height="${s}" rx="3" fill="#09090b" stroke="${hex}" stroke-width="1.5"/>` +
-        `<text x="${nx}" y="${+(ny + fontSize * 0.35).toFixed(1)}" text-anchor="middle" fill="${fg}" font-size="${fontSize}" font-weight="800" font-family="${monoFont}">${esc(node.label)}</text>`;
+        `<text x="${nx}" y="${+(ny + fontSize * (single ? 0.56 : 0.35)).toFixed(1)}" text-anchor="middle" fill="${fg}" font-size="${single ? fontSize * 1.6 : fontSize}" font-weight="800" font-family="${monoFont}">${esc(node.label)}</text>`;
     }
     nodeParts.push(
       `<g class="gym-node gym-node-${node.kind}" data-gid="${esc(node.group)}" tabindex="0" role="img" aria-label="${esc(node.title)}">` +
@@ -1659,7 +1780,7 @@ export function buildGymOverlaySvgHtml(zid: number | string, width: number, heig
  * Compact inline Track / Connection Legend strip rendered directly below the Gym map.
  */
 export function buildGymLegendHtml(zid: number | string): string {
-  const spec = GYM_OVERLAYS[Number(zid)];
+  const spec = hasGymOverlay(zid) ? GYM_OVERLAYS[zid] : undefined;
   if (!spec) {
     return '';
   }
@@ -1703,6 +1824,7 @@ function _setHighlight(scope: HTMLElement | null, gid: string | null): void {
   }
   const svgs = scope.querySelectorAll<SVGSVGElement>('.gym-conn-svg');
   const rows = scope.querySelectorAll<HTMLElement>('.gym-leg-row[data-gid]');
+  gid ??= scope.querySelector<HTMLElement>('.gym-leg-row.is-pinned')?.dataset['gid'] ?? null;
   const active = Boolean(gid);
   for (const svg of svgs) {
     svg.classList.toggle('has-hi', active);

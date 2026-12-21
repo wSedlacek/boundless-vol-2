@@ -1,3 +1,5 @@
+import { upgradeTrackerActionPill } from '../components/guide/action-pill';
+import { battleTabs, difficultySwitch } from '../components/guide/battle-header';
 import { esc } from '../assets';
 import { ITEMS_DB, MOVES } from '../data';
 import { isElement } from '../dom-guards';
@@ -15,13 +17,12 @@ import type { DossierMonInput, TeamScoutingSummary } from '../trainer-dossier';
 import type { Difficulty, TrainerRec } from '../types';
 import {
   activateEditorialPlaybookTab,
-  normalizeTypeSlug,
   refreshBossSpreadV2,
   setPlaybookPlanExpanded,
   toggleEditorialPlaybookPlan,
   upgradeBossSpreadV2,
 } from './editorial-bosses';
-import { jumpToChapterBossAnchor, syncChapterTransitRailsV2, upgradeChapterPlateV2 } from './editorial-chapters';
+import { syncChapterTransitRailsV2, upgradeChapterPlateV2 } from './editorial-chapters';
 import {
   refreshMiniBossPlatesV2,
   syncChecklistProgressV2,
@@ -29,8 +30,9 @@ import {
   upgradeWalkthroughExtrasV2,
 } from './editorial-extras';
 import { upgradeLegendarySpreadsV2 } from './editorial-legendaries';
-import { syncRivalStarterV2, upgradeRivalSpreadV2 } from './editorial-rivals';
-import { syncRouteFolioProgressV2, upgradeRouteFolioV2 } from './editorial-routes';
+import { refreshRivalSpreadV2, syncRivalStarterV2, upgradeRivalSpreadV2 } from './editorial-rivals';
+import { syncRouteFolioProgressV2 } from '../components/guide/route-progress';
+import { upgradeRouteFolioV2 } from './editorial-routes';
 import { countTrackerCompletion } from './tracker';
 import { scoutBossTeamSync } from './services';
 import type { BossScoutingReport } from './services';
@@ -77,22 +79,6 @@ export function buildDexEditorialArtToggleHtml(art: EditorialArtEntry | undefine
     `<button type="button" class="dex-art-swap-btn shrink-0" data-ed-art-toggle="1" ` +
     `data-ed-art-src="${esc(getEditorialArtUrl(art.slug))}" data-ed-art-alt="${esc(art.alt)}" data-ed-art-name="${esc(art.name)}" ` +
     `aria-pressed="false" title="Swap between pixel sprite and official Ken Sugimori artwork"><span>Artwork</span></button>`
-  );
-}
-
-// Retained for backwards compatibility with callers/tests; Pokédex modal uses in-place pedestal swap (0px shift).
-export function buildDexEditorialArtPanelHtml(art: EditorialArtEntry | undefined): string {
-  if (!art) {
-    return '';
-  }
-  return (
-    '<div class="dex-ed-art-panel [grid-column:1_/_-1] items-center gap-3 pt-2 mt-1 [border-top:1px_solid_var(--border)]" data-ed-art-panel="1" hidden>' +
-    `<img class="w-24 h-24 object-contain shrink-0 rounded-[10px] [filter:drop-shadow(0_6px_14px_rgba(9,9,11,.18))]" src="${getEditorialArtUrl(art.slug)}" alt="${esc(art.alt)}" width="96" height="96" loading="lazy" decoding="async">` +
-    '<div class="min-w-0 flex flex-col gap-0.5">' +
-    '<span class="text-[10px] font-black uppercase tracking-[.07em] text-muted-foreground">Official Illustration</span>' +
-    `<strong class="text-[13px] font-extrabold text-foreground">${esc(art.name)}</strong>` +
-    '<span class="text-[11px] text-muted-foreground">Ken Sugimori archival artwork</span>' +
-    '</div></div>'
   );
 }
 
@@ -272,12 +258,7 @@ export function buildBossScoutingInnerHtml(
     }
   }
 
-  const diffBtns =
-    '<div class="trm-diff-seg inline-flex items-stretch h-7 p-0.5 gap-0.5 rounded-[6px] bg-[var(--background)] border border-border" role="radiogroup" aria-label="Boss difficulty">' +
-    `<button type="button" class="trm-diff-btn is-easy${activeDiff === 'easy' ? ' active' : ''}" data-ed-diff="easy" role="radio" aria-checked="${activeDiff === 'easy'}">Easy</button>` +
-    `<button type="button" class="trm-diff-btn is-normal${activeDiff === 'normal' ? ' active' : ''}" data-ed-diff="normal" role="radio" aria-checked="${activeDiff === 'normal'}">Normal</button>` +
-    `<button type="button" class="trm-diff-btn is-challenge${activeDiff === 'challenge' ? ' active' : ''}" data-ed-diff="challenge" role="radio" aria-checked="${activeDiff === 'challenge'}">Challenge</button>` +
-    '</div>';
+  const diffBtns = difficultySwitch(activeDiff, 'scouting');
   const dossierBtn = `<button type="button" class="gm-walk-btn is-sm is-sec" data-trainer-link="${esc(tidStr)}" title="Open full trainer scouting dossier"><span>Dossier</span></button>`;
 
   return (
@@ -292,6 +273,9 @@ export function refreshBossScoutingBars(root: GuideDomScope, ctx: EditorialScout
     refreshBossSpreadV2(spread, ctx);
   });
   refreshMiniBossPlatesV2(root, ctx);
+  collectMatching<HTMLElement>(root, '.sd-card[data-ed-v2-rival="1"]').forEach((card) => {
+    refreshRivalSpreadV2(card, ctx);
+  });
   // Refresh item links on rewards once ITEMS_DB has loaded
   linkifyRewardItemsInDom(root);
   if (!ctx.dataReady) {
@@ -524,15 +508,9 @@ export function upgradeBossDoublePageSpread(spread: HTMLElement, ctx?: Editorial
     rightCol.append(dossierPane);
   }
 
-  // Mobile 3-tab strip: Team | Playbook | Scouting
-  const mobileTabs = doc.createElement('div');
-  mobileTabs.className = 'ed-boss-tabs is-mobile-only';
-  mobileTabs.setAttribute('role', 'tablist');
-  mobileTabs.setAttribute('aria-label', 'Boss Spread Sections');
-  mobileTabs.innerHTML =
-    '<button type="button" class="ed-boss-tab active" role="tab" aria-selected="true" data-active="true" data-ed-boss-tab="team">Team</button>' +
-    '<button type="button" class="ed-boss-tab" role="tab" aria-selected="false" data-active="false" data-ed-boss-tab="playbook">Playbook</button>' +
-    '<button type="button" class="ed-boss-tab" role="tab" aria-selected="false" data-active="false" data-ed-boss-tab="scouting">Scouting</button>';
+  const template = doc.createElement('template');
+  template.innerHTML = battleTabs;
+  const mobileTabs = template.content;
 
   const pedestal = spread.querySelector<HTMLElement>('.mp-pedestal[data-trainer-link]');
   const primaryTid =
@@ -647,156 +625,13 @@ export interface EditorialUpgradeResult {
 }
 
 function upgradeHeroActionPills(root: GuideDomScope): void {
-  const specs: ReadonlyArray<{
-    readonly selector: string;
-    readonly idle: string;
-    readonly done: string;
-  }> = [
-    { selector: '.boss-spread > .mp-topbar > label.trk-pill-lbl', idle: 'Defeated', done: 'Defeated' },
-    { selector: '.sd-card > .sd-topbar > label.trk-pill-lbl', idle: 'Defeated', done: 'Defeated' },
-    { selector: '.mb-card > .mb-topbar > label.trk-pill-lbl', idle: 'Defeated', done: 'Defeated' },
-    { selector: '.ev-beat-card > .ev-beat-top .ev-beat-acts > label.trk-pill-lbl', idle: 'Done', done: 'Done' },
-  ];
-
-  for (const { selector, idle, done } of specs) {
-    root.querySelectorAll<HTMLLabelElement>(selector).forEach((lbl) => {
-      if (lbl.classList.contains('trk-action-pill')) {
-        return;
-      }
-      const cb = lbl.querySelector<HTMLInputElement>('input.trk-cb[data-trk]');
-      if (!cb) {
-        return;
-      }
-      lbl.classList.remove('trk-cb-only', 'trk-pill-sm');
-      lbl.classList.add('trk-action-pill');
-      lbl.dataset['trkVerbIdle'] = idle;
-      lbl.dataset['trkVerbDone'] = done;
-
-      const isDone = cb.checked;
-      lbl.classList.toggle('trk-done', isDone);
-      const span = lbl.ownerDocument.createElement('span');
-      span.className = 'trk-pill-txt';
-      span.dataset['trkIdle'] = idle;
-      span.dataset['trkDone'] = done;
-      span.textContent = isDone ? done : idle;
-      lbl.append(span);
-      lbl.setAttribute('aria-label', isDone ? `${done}: click to unmark` : idle);
-    });
+  const battles = '.boss-spread > .mp-topbar, .sd-card > .sd-topbar, .mb-card > .mb-topbar';
+  for (const [selector, verb] of [
+    [`:is(${battles}) > label.trk-pill-lbl`, 'Defeated'],
+    ['.ev-beat-card > .ev-beat-top .ev-beat-acts > label.trk-pill-lbl', 'Done'],
+  ] as const) {
+    root.querySelectorAll<HTMLLabelElement>(selector).forEach((lbl) => upgradeTrackerActionPill(lbl, verb));
   }
-}
-
-function extractChipTypeName(icon: Element): string {
-  const aria = icon.getAttribute('aria-label') || icon.getAttribute('title') || '';
-  if (aria.trim()) {
-    return aria.trim();
-  }
-  for (const cls of icon.classList) {
-    if (cls.startsWith('t-bg-')) {
-      const slug = cls.slice(5);
-      return slug ? slug.charAt(0).toUpperCase() + slug.slice(1) : 'Normal';
-    }
-  }
-  return 'Normal';
-}
-
-const BOSS_CHIP_CHEVRON_RIGHT_SVG =
-  '<svg class="size-3.5 shrink-0" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 3.5 4.5 4.5L6 12.5"/></svg>';
-const BOSS_CHIP_CHEVRON_DOWN_SVG =
-  '<svg class="size-3.5 shrink-0" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3.5 6 4.5 4.5L12.5 6"/></svg>';
-
-function resolveBossChipTargetId(chip: HTMLElement): string {
-  const rawHref = (chip.getAttribute('href') || chip.dataset['v2BossJump'] || '').trim();
-  if (rawHref.startsWith('#') && rawHref.length > 1) {
-    return rawHref.slice(1).trim();
-  }
-  if (rawHref && !rawHref.includes('/')) {
-    return rawHref;
-  }
-  const bossName = chip.querySelector('.ch-boss-meta b')?.textContent?.trim() || '';
-  if (bossName) {
-    const slug = bossName
-      .toLowerCase()
-      .replaceAll(/[^a-z0-9]+/g, '-')
-      .replaceAll(/^-|-$/g, '');
-    if (slug) {
-      return `boss-${slug}`;
-    }
-  }
-  return '';
-}
-
-function bindBossChipJumpClick(chip: HTMLElement, targetId: string): void {
-  if (!targetId || chip.dataset['v2BossJumpBound'] === '1') {
-    return;
-  }
-  chip.dataset['v2BossJumpBound'] = '1';
-  chip.dataset['v2BossJump'] = targetId;
-  if (chip.tagName === 'A') {
-    chip.setAttribute('href', `#${targetId}`);
-  }
-  chip.addEventListener('click', (ev) => {
-    if (ev.defaultPrevented || ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey || ev.button !== 0) {
-      return;
-    }
-    ev.preventDefault();
-    ev.stopPropagation();
-    jumpToChapterBossAnchor(targetId, chip);
-  });
-}
-
-function upgradeChapterBossChips(root: GuideDomScope): void {
-  collectMatching<HTMLElement>(root, '.ch-banner .ch-boss-chip').forEach((chip) => {
-    const targetId = resolveBossChipTargetId(chip);
-    bindBossChipJumpClick(chip, targetId);
-
-    if (chip.dataset['edV2BossChip'] === '1') {
-      return;
-    }
-    chip.dataset['edV2BossChip'] = '1';
-    chip.classList.add(
-      'v2-ch-boss-chip',
-      'rounded-[6px]',
-      'border',
-      'border-border',
-      'bg-[var(--card)]',
-      'px-2.5',
-      'py-1.5',
-      'gap-2',
-      'shadow-none',
-      'backdrop-blur-none',
-      'transition-colors',
-      'hover:bg-[var(--surface-elevated)]',
-      'hover:border-primary/60',
-    );
-
-    const spr = chip.querySelector<HTMLImageElement>('img.ch-boss-spr');
-    if (spr) {
-      spr.classList.add('ed-pixel-sprite', 'w-8', 'h-8', 'rounded-none', 'bg-transparent', 'border-0', 'p-0');
-    }
-
-    const arr = chip.querySelector<HTMLElement>('.ch-boss-arr');
-    if (arr) {
-      arr.innerHTML = BOSS_CHIP_CHEVRON_RIGHT_SVG;
-    } else if (chip.classList.contains('ch-boss-more')) {
-      const cleanLabel = (chip.textContent || '')
-        .replaceAll(/[\u2190-\u2199\u21c4\u21d0-\u21d4\u2794\u279c-\u27a4]/gu, '')
-        .trim();
-      chip.innerHTML = `<span>${esc(cleanLabel || 'More')}</span>${BOSS_CHIP_CHEVRON_DOWN_SVG}`;
-    }
-
-    const sub = chip.querySelector<HTMLElement>('.ch-boss-sub');
-    if (sub) {
-      sub.classList.add('inline-flex', 'items-center', 'gap-1.5', 'font-mono', 'text-[10px]', 'tabular-nums');
-      sub.querySelectorAll('i[class*="t-bg-"]').forEach((icon) => {
-        const typeName = extractChipTypeName(icon);
-        const slug = normalizeTypeSlug(typeName);
-        icon.className = `t-img t-bg-${slug}`;
-        icon.setAttribute('role', 'img');
-        icon.setAttribute('aria-label', typeName);
-        icon.setAttribute('title', typeName);
-      });
-    }
-  });
 }
 
 const RAW_ARROW_ANY_RE = /[\u2190\u2192\u2197\u2794\u279c\u27f6]|(?<!-)->(?!>)|(?<!<)<-(?!-)/u;
@@ -1005,10 +840,8 @@ export function upgradeEditorialSpreads(
   collectMatching<HTMLElement>(root, 'section.chapter').forEach((ch) => {
     upgradeChapterPlateV2(ch);
   });
-  upgradeChapterBossChips(root);
 
   // B. Milestone Boss Spreads (.boss-spread.milestone-page): Full 1:1 v2 2-Page Magazine Spread
-  const hasPendingScout = !ctx.dataReady;
   let upgradedBossSpreads = 0;
   let injectedTrainerPortraits = 0;
 
@@ -1057,7 +890,7 @@ export function upgradeEditorialSpreads(
   sanitizeRawArrowsInDom(root);
 
   return {
-    hasPendingScout,
+    hasPendingScout: !ctx.dataReady && !!root.querySelector('[data-ed-scout-pending="1"]'),
     upgradedBossSpreads,
     injectedTrainerPortraits,
     upgradedRouteFolios,

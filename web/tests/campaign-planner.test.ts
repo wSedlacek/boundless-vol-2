@@ -1,7 +1,12 @@
+import { getVol3SpeciesMeta, displaySpeciesName } from '../src/lib/vol3-walkthrough';
+import { campaignStory } from '../src/lib/campaign-milestones';
+import { plannerGyms, plannerGymIndex } from '../src/lib/planner-gyms';
 import { LEVEL_CAP_ROWS, capFor } from '../src/lib/level-caps-data';
 import { expect, test } from 'bun:test';
 import { openingAdvice, remainingChance, remainingPrizes } from '../src/lib/campaign-planner';
 import campaign from '../../research/snapshots/campaign_snapshot.json';
+
+const next = (rows: ReturnType<typeof campaignStory>) => rows.find((r) => !r.done)?.anchor;
 
 test('one catch per area, including previously used locations', () => {
   expect(campaign.gyms).toHaveLength(16);
@@ -44,4 +49,76 @@ test('inherited rewards survive name collisions and track individual wins', () =
   expect(prizes).toHaveLength(campaign.prizes.length - 2);
   expect(prizes.some((r) => !r.location)).toBe(true);
   expect(remainingPrizes((id) => id === 1)).toEqual(prizes.filter((r) => r.id !== 1));
+});
+
+test('trilogy encounter plans split the two Unova journeys and follow the selected starter', () => {
+  const gyms = plannerGyms('vol3', 'snivy');
+  expect(gyms).toHaveLength(24);
+  expect(gyms.slice(0, 8).every((g) => g.answers.length > 0 && g.anchor && g.reward)).toBe(true);
+  expect(gyms[0]!.answers.filter((a) => a.method.startsWith('Gift')).map((a) => a.species)).toEqual(['Panpour']);
+  expect(gyms[0]!.seasons[0]).toEqual({ 'Route 1': 0.2, 'Route 2': 0.2 });
+  expect(gyms[2]!.answers.some((a) => a.area === 'Route 4')).toBe(false);
+  expect(gyms[3]!.answers.some((a) => a.recruit === 'Sandile' && a.area === 'Route 4')).toBe(true);
+  expect(gyms[11]!.answers.some((a) => a.recruit === 'Sandile' && a.area === 'Desert Resort')).toBe(false);
+  expect(gyms[11]!.answers.some((a) => a.recruit === 'Sandile' && a.area === 'Route 4')).toBe(true);
+  expect(gyms[11]!.seasons[0]!['Route 4']).toBeCloseTo(0.105);
+  expect(plannerGyms('vol2', 'none')).toEqual(campaign.gyms);
+  expect(plannerGymIndex('vol3', 0)).toBe(0);
+  expect(plannerGymIndex('vol3', 10)).toBe(8);
+  expect(plannerGymIndex('vol3', 20)).toBe(16);
+  expect(plannerGymIndex('vol2', 11)).toBe(9);
+  for (const gym of gyms) {
+    expect(gym.seasons).toHaveLength(4);
+    for (const rolls of gym.seasons) {
+      expect(Object.values(rolls).every((p) => p > 0 && p <= 1)).toBe(true);
+    }
+  }
+});
+
+test('story objectives follow the active campaign through the opt-in timeskip', () => {
+  const ctx = {
+    unovaBadgeMask: 0,
+    johtoBadgeMask: 0,
+    firstLeague: false,
+    johtoLeague: false,
+    activeFlags: new Set<number>(),
+    workVars: {},
+    rematchComplete: false,
+  };
+  const before = { era: 'bw1', bw1Completed: false } as const;
+  expect(next(campaignStory(ctx, 'vol2', [], null, {}))).toBe('ch-1');
+  const rosa = { era: 'bw2', bw1Completed: false } as const;
+  expect(next(campaignStory(ctx, 'vol3', [], rosa, {}))).toBe('ch-1');
+  expect(next(campaignStory(ctx, 'vol3', [], { ...rosa, irisCleared: true }, {}))).toBe('v3-ch-1');
+  const both = campaignStory(ctx, 'vol3', [], { ...rosa, irisCleared: true, bw1Completed: true }, {});
+  expect(next(both)).toBe('ch-11');
+  expect(both.slice(-3).map((m) => m.anchor)).toEqual(['boss-red', 'ch-10', 'ch-10']);
+  expect(next(campaignStory(ctx, 'vol3', [], null, {}))).toBe('v3-ch-1');
+  expect(next(campaignStory(ctx, 'vol3', [{ earned: true }], before, {}))).toBe('v3-ch-2');
+  expect(
+    next(
+      campaignStory(
+        ctx,
+        'vol3',
+        Array.from({ length: 8 }, () => ({ earned: true })),
+        before,
+        {},
+      ),
+    ),
+  ).toBe('v3-ch-8');
+  expect(next(campaignStory(ctx, 'vol3', [], before, { 'boss:bw1_climax_ghetsis': true }))).toBe('ch-1');
+  expect(next(campaignStory(ctx, 'vol3', [], { era: 'bw2', bw1Completed: true }, {}))).toBe('ch-1');
+});
+
+test('all planner recruits link to their own Pokédex form', () => {
+  for (const edition of ['vol2', 'vol3'] as const) {
+    const names = new Set(
+      plannerGyms(edition, 'none').flatMap((gym) => gym.answers.flatMap((answer) => [answer.species, answer.recruit])),
+    );
+    for (const name of names) {
+      expect(getVol3SpeciesMeta(name)?.i).toBeGreaterThan(0);
+    }
+  }
+  expect(displaySpeciesName("Farfetch'd:1")).toBe("Galarian Farfetch'd");
+  expect(getVol3SpeciesMeta("Farfetch'd:1")?.i).toBe(1276);
 });

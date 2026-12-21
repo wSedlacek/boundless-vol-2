@@ -1,3 +1,6 @@
+import { flushSync } from 'svelte';
+import { actOneChapterForAnchor } from '../vol3-timeline';
+import { revealTrainer } from './filters';
 import { Effect } from 'effect';
 import { resolveAnchorScrollBehavior, scrollBehavior } from '../guide-motion';
 import { optional } from '../tasks';
@@ -26,13 +29,14 @@ import { appState } from '../state.svelte';
 import { addGrottoLinks } from '../where-map';
 import { resolveRefPageId, resolveToolPageId } from '../page-routes';
 import { writeRoute } from '../router';
-import { resolveTmAnchor } from '../specific-anchors';
+import { syncMachineDirectory } from '../components/guide/machine-directory';
 import { buildSectionSkeletonHtml } from '../guide-skeletons';
 import { STICKY_SCROLL_GAP as _STICKY_SCROLL_GAP, STK_CARD_HDR_SEL as _STK_CARD_HDR_SEL } from '../sticky-scroll';
 import { setPlaybookPlanExpanded } from './editorial-bosses';
 import {
   ANCHOR_HOLD_MS,
   BLOCK_MARGIN,
+  READING_MARGIN,
   SECTION_MARGIN,
   VIEW_ROOT_ID,
   isHtmlDetailsElement,
@@ -258,7 +262,15 @@ export function createScrollController(ctx: GuideEngineContext): ScrollControlle
     const dt = now - state.lastScrollTs;
     const prevDir = state.scrollDir;
     const wasFast = state.isFastScrolling;
-    if (dy > 2 && state.activeAnchor?.isBoot && !state.isBootHydrating && !state.isAnchorScrolling) {
+    // A browser hash jump can scroll to the top while its new block is still loading.
+    // Only cancel the boot landing if it still owns the current navigation.
+    if (
+      dy > 2 &&
+      state.activeAnchor?.isBoot &&
+      state.activeAnchor.token === state.anchorJumpToken &&
+      !state.isBootHydrating &&
+      !state.isAnchorScrolling
+    ) {
       _cancelAnchorAdjust();
     }
     if (dySigned > 2) {
@@ -367,10 +379,14 @@ export function createScrollController(ctx: GuideEngineContext): ScrollControlle
     let list = _stkHdrCache.get(sec);
     if (!list) {
       list = [...sec.querySelectorAll<HTMLElement>(_STK_CARD_HDR_SEL)].map((hdr) => {
-        const card = hdr.parentElement;
+        const card = hdr.classList.contains('rs-hdr')
+          ? (hdr.closest<HTMLElement>('.route-spread') ?? hdr.parentElement)
+          : hdr.parentElement;
         const bigTtl =
           card && hdr.classList.contains('card-stk-hdr')
-            ? card.querySelector('.mp-title, .mb-title, .sd-hdr h3, .gp-banner h3')
+            ? card.querySelector(
+                '.mp-title, .mb-title, .sd-hdr h3, .gp-banner h3, .v2-reg-title, .v2-rival-title, .v2-faction-feature h2',
+              )
             : null;
         return { hdr, card, bigTtl, isCardStk: hdr.classList.contains('card-stk-hdr') };
       });
@@ -762,16 +778,7 @@ export function createScrollController(ctx: GuideEngineContext): ScrollControlle
       initTypeChart();
     }
     if (sec.id === 'app-tms') {
-      sec.querySelectorAll<HTMLElement>('#tm-tbl tbody tr').forEach((tr) => {
-        if (tr.id) {
-          return;
-        }
-        const tmCell = tr.querySelector<HTMLElement>('[data-item-link]');
-        const anc = resolveTmAnchor(tmCell?.dataset['itemLink'] || tr.dataset['q'] || tr.textContent || '');
-        if (anc) {
-          tr.id = anc;
-        }
-      });
+      syncMachineDirectory(sec, appState.edition);
     } else if (sec.id === 'app-moves') {
       sec.querySelectorAll<HTMLElement>('#mv-tbl tbody tr').forEach((tr) => {
         if (tr.id) {
@@ -1176,7 +1183,11 @@ export function createScrollController(ctx: GuideEngineContext): ScrollControlle
     if (!id) {
       return null;
     }
-    let el = document.getElementById(id);
+    const floor = /^(vol3-(?:route|bt)-.+|v3-lm-.+)-floor-([a-z0-9_]+)$/i.exec(id);
+    let el = document.getElementById(floor?.[1] ?? id);
+    if (el && floor) {
+      el.querySelector<HTMLButtonElement>(`[data-layer="${floor[2]}"]`)?.click();
+    }
     if (el) {
       if (el.classList?.contains('lazy-sec') && !(milestone && el.dataset['chunk'])) {
         hydrateSection(el).catch(() => {});
@@ -1249,8 +1260,8 @@ export function createScrollController(ctx: GuideEngineContext): ScrollControlle
       const top = y - window.scrollY;
       const bottom = top + window.innerHeight;
       const visibleTop = top + getTopbarHeight();
-      // Only block the jump on visible content. The observer/scheduler
-      // handles overscan after the destination has been committed.
+      // Mount the reading window above a seek first. Measured heights replace
+      // the estimate when the virtualizer starts overscan after a long seek.
       const pending: HTMLElement[] = [];
       const nearby: HTMLElement[] = [];
       for (const section of root.querySelectorAll<HTMLElement>('section.chapter, section.lazy-sec, section.appendix')) {
@@ -1270,7 +1281,7 @@ export function createScrollController(ctx: GuideEngineContext): ScrollControlle
             continue;
           }
           const box = block.getBoundingClientRect();
-          if (box.height && box.bottom > visibleTop && box.top < bottom) {
+          if (box.height && box.bottom > top - READING_MARGIN && box.top < bottom) {
             pending.push(block);
           }
         }
@@ -1648,17 +1659,16 @@ export function createScrollController(ctx: GuideEngineContext): ScrollControlle
           ? _getCurrentGuideChapterIndex(_getGuideChapters())
           : null;
     const nextOpts: ScrollAnchorOpts = o.originChapterIndex !== undefined ? o : { ...o, originChapterIndex };
-    const targetView = typeof viewForAnchor === 'function' ? viewForAnchor(id) : id === 'vol2-dex' ? 'dex' : 'guide';
+    const targetView = viewForAnchor(id);
     if (targetView === 'dex') {
       ctx.journey.setGuideView('dex');
       return true;
     }
     if (targetView === 'ref') {
       const targetRefPage = resolveRefPageId(id, getIdMapSync());
-      const needsRefSwitch =
-        curView !== 'ref' || appState.activeRefPage !== targetRefPage || id === 'vol-ref' || id === 'view-ref';
+      const needsRefSwitch = curView !== 'ref' || appState.activeRefPage !== targetRefPage;
       if (needsRefSwitch) {
-        ctx.journey.setGuideView('ref', id === 'vol-ref' || id === 'view-ref' ? '' : id);
+        ctx.journey.setGuideView('ref', id);
         return true;
       }
       if (id === targetRefPage) {
@@ -1697,7 +1707,7 @@ export function createScrollController(ctx: GuideEngineContext): ScrollControlle
       return true;
     }
     if (targetView !== curView) {
-      const topTarget = id === 'view-guide' || id === 'top' ? 'top' : id === 'vol-ref' || id === 'view-ref' ? '' : id;
+      const topTarget = id === 'view-guide' || id === 'top' ? 'top' : id;
       ctx.journey.setGuideView(targetView, topTarget);
       return true;
     }
@@ -1705,7 +1715,7 @@ export function createScrollController(ctx: GuideEngineContext): ScrollControlle
     if (curView === 'guide' && (id === 'top' || id === 'view-guide' || id === 'guide-end')) {
       topEndPageSwitched = selectGuidePage(id);
     }
-    if (id === 'view-guide' || id === 'view-ref' || id === 'vol-ref' || id === 'top') {
+    if (id === 'view-guide' || id === 'top') {
       const token = ++state.anchorJumpToken;
       state.scrollDir = 0;
       const curTopY = window.scrollY || window.pageYOffset || 0;
@@ -1722,11 +1732,7 @@ export function createScrollController(ctx: GuideEngineContext): ScrollControlle
       state.lastScrollTs = performance.now();
       if (o.updateHash && id) {
         try {
-          if (id === 'view-guide' || id === 'top') {
-            writeRoute({ view: 'guide' }, { replace: false });
-          } else {
-            writeRoute({ view: 'guide', anchor: id }, { replace: false });
-          }
+          writeRoute({ view: 'guide' });
         } catch {
           // History writes can fail in restricted contexts.
         }
@@ -1793,7 +1799,8 @@ export function createScrollController(ctx: GuideEngineContext): ScrollControlle
       state.lastScrollTs = performance.now();
       if (o.updateHash) {
         try {
-          writeRoute({ view: 'guide', anchor: 'guide-end' }, { replace: false });
+          const page = state.guidePages?.pageFor(id);
+          writeRoute({ view: 'guide', ...(page ? { page } : null), anchor: id });
         } catch {
           // History writes can fail in restricted contexts.
         }
@@ -1823,6 +1830,13 @@ export function createScrollController(ctx: GuideEngineContext): ScrollControlle
       return true;
     }
     const isBoot = Boolean(o.isBoot || state.isBootHydrating);
+    // Only navigation may mount a chapter. Probing an anchor must never unmount the visible page.
+    const owner = curView === 'guide' && state.guidePages && !o.landingReady ? actOneChapterForAnchor(id) : undefined;
+    const section = owner ? document.getElementById(owner) : null;
+    const switchedActChapter = section ? selectGuidePage(section.id, section, nextOpts) : false;
+    if (section) {
+      flushSync();
+    }
     const token = ++state.anchorJumpToken;
     const navToken = ++_pageNavToken;
     const isCurrentNav = (): boolean =>
@@ -1832,6 +1846,9 @@ export function createScrollController(ctx: GuideEngineContext): ScrollControlle
     try {
       // The forced path below owns lazy chapter loading and backward reservation.
       el = typeof targetOrId === 'string' ? ensureTargetHydrated(id, o.milestone) : targetOrId;
+      if (!el && section && section.id !== id) {
+        return scrollToAnchor(section, nextOpts);
+      }
       if (!el && typeof targetOrId === 'string' && id) {
         ensureTargetHydratedAsync(id, token)
           .then((found) => {
@@ -1918,10 +1935,11 @@ export function createScrollController(ctx: GuideEngineContext): ScrollControlle
         }
       }
       // Keep the outgoing page visible until the destination chapter has loaded.
-      let pageSwitched = false;
-      if (curView === 'guide' && state.guidePages && !o.landingReady) {
+      let pageSwitched = switchedActChapter;
+      if (!section && curView === 'guide' && state.guidePages && !o.landingReady) {
         pageSwitched = selectGuidePage(id, el, nextOpts);
       }
+      revealTrainer(el);
       // Open any enclosing <details> (e.g., route trainers or collapsed sections)
       let p = el.parentElement;
       while (p) {
@@ -2040,7 +2058,13 @@ export function createScrollController(ctx: GuideEngineContext): ScrollControlle
             { replace: false, viewTransition: false },
           );
         } else {
-          writeRoute({ view: 'guide', anchor: id }, { replace: false, viewTransition: false });
+          const page = el.closest('#view-guide > .chapter')
+            ? document.getElementById('view-guide')?.dataset['milestone']
+            : undefined;
+          writeRoute(
+            { view: 'guide', anchor: id, ...(page ? { page } : null) },
+            { replace: false, viewTransition: false },
+          );
         }
       } catch {
         // History writes can fail in restricted contexts.

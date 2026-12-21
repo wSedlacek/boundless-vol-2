@@ -1,9 +1,12 @@
+import { campaignItems, pickupDestination, pickupLabel, hiddenMachine } from './guide/item-records';
+import type { GuideEdition } from './state.svelte';
 import { required } from './required';
 import { isSet } from './dom-guards';
 import type { AbilityRow, DexEntry, GuideMeta, ItemRow, MapMeta, MoveRow, TmRow, TrainerRec } from './types';
 import type { TutorsDataset, WorldMapDataset } from './extras-data';
 import { cleanTrainerName, cleanTrainerRole } from './trainer-dossier';
 import { isLangPackLoaded, lookupInstantTranslation } from './i18n-content';
+import { buildVol3SearchRecords } from './vol3-lookup';
 
 export type SearchCategory = 'all' | 'pokemon' | 'move' | 'item' | 'ability' | 'trainer' | 'location' | 'section';
 
@@ -12,7 +15,7 @@ export type ConcreteSearchCategory = Exclude<SearchCategory, 'all'>;
 export interface SearchItemAction {
   kind: 'dex' | 'move' | 'item' | 'ability' | 'trainer' | 'anchor' | 'view' | 'worldmap' | 'tracker';
   id?: string | number;
-  view?: 'guide' | 'ref' | 'dex' | 'profile' | 'patcher' | 'map' | 'methodology' | 'credits' | 'features';
+  view?: 'guide' | 'ref' | 'dex' | 'profile' | 'patcher' | 'map' | 'methodology' | 'credits' | 'features' | 'vol3';
   profileTab?: string;
   anchor?: string | undefined;
   mapZid?: string | undefined;
@@ -54,6 +57,7 @@ export interface SearchEntry {
 }
 
 export interface SearchBuildInput {
+  edition?: GuideEdition;
   dexList: Array<DexEntry>;
   moves: Record<string, MoveRow>;
   tmStd: Record<string, TmRow>;
@@ -621,6 +625,33 @@ function buildStaticGuideEntries(
     action: { kind: 'view', view: 'features' },
   });
   pushSection({
+    uid: 'sec:vol3',
+    title: 'Boundless Vol. 3: 3-Act Trilogy Walkthrough (Act 1 + Act 2 + Johto)',
+    subtitle: 'Full 9-chapter Act 1 walkthrough, 2-year ecological succession, and Act 3 Johto Vault Reunion',
+    badge: 'Vol. 3',
+    badgeTone: 'emerald',
+    keywords:
+      'vol3 volume 3 trilogy bw1 black 1 hilbert hilda timeskip legacy vault pc boxes desert resort ancient key stone scolipite ecological succession route diffs burgh elesa clay skyla brycen drayden ghetsis reshiram 3ds exclusive',
+    codes: ['vol3', 'bw1', 'trilogy'],
+    iconId: 'sparkle',
+    boost: 23,
+    action: { kind: 'view', view: 'guide', anchor: 'v3-ch-1' },
+  });
+  for (const v3 of buildVol3SearchRecords()) {
+    pushSection({
+      uid: v3.uid,
+      title: v3.title,
+      subtitle: v3.subtitle,
+      badge: 'Vol. 3',
+      badgeTone: 'emerald',
+      keywords: v3.keywords,
+      codes: [...v3.codes],
+      iconId: 'sparkle',
+      boost: v3.boost,
+      action: { kind: 'view', view: 'guide', anchor: v3.anchor },
+    });
+  }
+  pushSection({
     uid: 'sec:methodology',
     title: 'Vol. II Methodology',
     subtitle: 'How routes prepare you for Gym battles, how teams are built and how we check for fair answers',
@@ -969,16 +1000,27 @@ export function buildUniversalSearchIndex(input: SearchBuildInput): Array<Search
   }
 
   // Build TM/HM location lookups from ITEMS_DB (and MAPS_META pins as fallback) so TM search results always show exact pickup/mart/gym sources.
+  const { items, locations } = campaignItems(input.itemsDb || {}, input.edition ?? 'vol2');
+  function itemSources(key: string, row: ItemRow) {
+    const base = Array.isArray(row[4]) ? row[4].map(String) : [];
+    const pickups = locations.get(key);
+    return pickups
+      ? [
+          ...pickups.map((p) => (/^[th]m[0-9]+$/.test(key) ? pickupDestination(p) : pickupLabel(p) + ' · ' + p.detail)),
+          ...base,
+        ]
+      : base;
+  }
   const tmCodeToLocation = new Map<string, string>();
   const moveToTmLocation = new Map<number, string>();
 
-  for (const [ik, it] of Object.entries(input.itemsDb || {})) {
+  for (const [ik, it] of Object.entries(items)) {
     if (!Array.isArray(it) || !it[0]) {
       continue;
     }
     const nameStr = String(it[0]);
     const tmMatch = /^(TM|HM)0?(\d{1,3})\b/i.exec(nameStr);
-    const srcs: Array<string> = Array.isArray(it[4]) ? it[4].map(String) : [];
+    const srcs: Array<string> = itemSources(ik, it);
     const tmMid = Number(it[5] || 0);
     const firstLoc = srcs.length > 0 ? cleanSrcLabel(srcs[0] || '') : '';
     if (firstLoc) {
@@ -1118,7 +1160,9 @@ export function buildUniversalSearchIndex(input: SearchBuildInput): Array<Search
 
     const mid = Number(midStr);
     const [nm, tp, cat, bp, acc, pp, desc, rxNote, tmField] = mv;
-    const tmCode = String(tmField || moveToTm.get(mid) || '').trim();
+    const tmCode = String(
+      tmField || (input.edition === 'vol3' && hiddenMachine(mid)) || moveToTm.get(mid) || '',
+    ).trim();
     const tutor = moveToTutor.get(mid);
     const typeName = types[tp] || 'Normal';
     const catName = catLabels[cat] || 'Status';
@@ -1181,14 +1225,14 @@ export function buildUniversalSearchIndex(input: SearchBuildInput): Array<Search
   }
 
   // 4. Items & TMs (ITEMS_DB)
-  for (const [ik, it] of Object.entries(input.itemsDb || {})) {
+  for (const [ik, it] of Object.entries(items)) {
     if (!Array.isArray(it) || !it[0]) {
       continue;
     }
 
-    const [nm, prRx, , desc, srcs, tmMid, megaPidx] = it;
+    const [nm, prRx, , desc, , tmMid, megaPidx] = it;
     const nameStr = String(nm);
-    const srcList: Array<string> = Array.isArray(srcs) ? srcs.map(String) : [];
+    const srcList: Array<string> = itemSources(ik, it);
 
     const firstSrcRaw = srcList[0] ? cleanSrcLabel(srcList[0]) : '';
     const tmMatchEarly = /^(TM|HM)0?(\d{1,3})\b/i.exec(nameStr);
@@ -1212,7 +1256,7 @@ export function buildUniversalSearchIndex(input: SearchBuildInput): Array<Search
 
     const subParts: Array<string> = [];
 
-    if (tmMoveName) {
+    if (tmMoveName && !isTm) {
       subParts.push(tmMoveName);
     }
 
@@ -1251,9 +1295,7 @@ export function buildUniversalSearchIndex(input: SearchBuildInput): Array<Search
       codes,
       titleNorm: normalizeSearchText(tmMoveName && isTm ? `${nameStr} ${tmMoveName}` : nameStr),
       titleCompact: compactSearchText(nameStr),
-      metaNorm: normalizeSearchText(
-        `${tmMoveName} ${isMegaStone ? 'mega stone' : ''} ${srcList.slice(0, 6).join(' ')}`,
-      ),
+      metaNorm: normalizeSearchText(`${tmMoveName} ${isMegaStone ? 'mega stone' : ''} ${srcList.join(' ')}`),
       descNorm: normalizeSearchText(desc || ''),
       boost: isMegaStone ? 12 : isTm ? 10 : 8,
       itemIcon: ik,

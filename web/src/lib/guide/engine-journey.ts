@@ -18,10 +18,10 @@ import {
   prefetchSectionChunk,
 } from '../data';
 import { ensureTutorsLoaded, ensureWildHeldLoaded } from '../extras-data';
-import { appState } from '../state.svelte';
+import { appState, setGuideEdition } from '../state.svelte';
 import { REF_PAGE_BY_ID, TOOL_PAGE_BY_ID, resolveRefPageId, resolveToolPageId } from '../page-routes';
 import { registerRouteHandler } from '../route-bridge';
-import { migrateLegacyHashIfNeeded, routeFromViewTarget, routeToViewTarget, writeRoute } from '../router';
+import { isVol3WalkthroughAnchor, currentRoute, routeFromViewTarget, routeToViewTarget, writeRoute } from '../router';
 import type { GuideRoute } from '../router';
 import { resolveGrottoAnchor } from '../specific-anchors';
 import { computeStickyHeaderOffset } from '../sticky-scroll';
@@ -136,7 +136,6 @@ export function createJourneyController(ctx: GuideEngineContext): JourneyControl
     const fill = document.querySelector('#journey-fill');
     const nowTxt = document.querySelector('#hdr-now-txt');
     const nowDot = document.querySelector('#hdr-now-dot');
-    const dexLink = document.querySelector('#tb-dex-link');
     const typesLink = document.querySelector('#tb-types-link');
     const refBtn = document.querySelector('#tb-ref-btn');
     // Scope the live collection to the track so scrolling never rescans mounted chapters.
@@ -144,20 +143,27 @@ export function createJourneyController(ctx: GuideEngineContext): JourneyControl
     const stepNodes = jBar?.getElementsByClassName('j-step');
     const liveSteps = (): HTMLElement[] => Array.from(stepNodes ?? []).filter(isHtmlElement);
     let steps = liveSteps();
-    if (steps.length === 0 || !isHtmlElement(fill)) {
-      return;
-    }
-
-    const fillEl = fill;
     const guide = document.getElementById('view-guide');
-    if (document.documentElement.dataset['safari'] === '1' && guide) {
-      sstate.guidePages = createGuidePages(guide, steps);
+    if (guide) {
+      const route = currentRoute();
+      const requested =
+        route.view === 'guide' && route.edition === appState.edition
+          ? (route.page ?? route.anchor)
+          : appState.edition === 'vol2' && guide.dataset['milestone']?.startsWith('v3-ch-')
+            ? 'ch-1'
+            : undefined;
+      sstate.guidePages = createGuidePages(guide, appState.edition, requested);
       const initialActive = guide.querySelector<HTMLElement>(':scope > .chapter[data-page-active]');
       if (initialActive?.classList.contains('lazy-sec') && initialActive.dataset['chunk']) {
         void ctx.scroll.hydrateSection(initialActive, { force: true, skipAnchor: true }).catch(() => {});
       }
     }
 
+    if (steps.length === 0 || !isHtmlElement(fill)) {
+      return;
+    }
+
+    const fillEl = fill;
     const extraAnchors = [{ id: 'toc', title: 'Map & Table of Contents', color: '#fbbf24', area: 'intro' }];
     let stepTargets: Array<{
       el: HTMLElement;
@@ -609,8 +615,18 @@ export function createJourneyController(ctx: GuideEngineContext): JourneyControl
             return;
           }
           const step = isElement(e.target) ? e.target.closest?.('.j-step') : null;
-          if (!isHtmlElement(step)) {
+          // The padded milestone buttons touch at tablet widths. Keep the line between dots seekable.
+          const dot = step?.querySelector('.j-dot')?.getBoundingClientRect();
+          const betweenDots =
+            e.detail &&
+            dot &&
+            Math.abs(e.clientY - dot.top - dot.height / 2) <= 2 &&
+            (e.clientX < dot.left || e.clientX > dot.right);
+          if (!isHtmlElement(step) || betweenDots) {
             if (e.detail) {
+              e.preventDefault();
+              e.stopPropagation();
+              cancelIntent();
               void seek(contentX(e.clientX));
             }
             return;
@@ -788,9 +804,6 @@ export function createJourneyController(ctx: GuideEngineContext): JourneyControl
           }
         }
       }
-      if (dexLink) {
-        dexLink.classList.toggle('active', document.documentElement.dataset['view'] === 'dex');
-      }
       // One page = one highlighted ctx.nav item: scrolling the Walkthrough never lights Reference / Types
       if (typesLink) {
         typesLink.classList.remove('active');
@@ -896,7 +909,9 @@ export function createJourneyController(ctx: GuideEngineContext): JourneyControl
       return;
     }
     try {
-      writeRoute(routeFromViewTarget(view, targetId, getIdMapSync()), {
+      const route = routeFromViewTarget(view, targetId, getIdMapSync());
+      const page = view === 'guide' && targetId ? sstate.guidePages?.pageFor(targetId) : undefined;
+      writeRoute(route.view === 'guide' && page ? { ...route, page } : route, {
         replace: navigationId === 1,
         viewTransition: false,
       });
@@ -1033,7 +1048,8 @@ export function createJourneyController(ctx: GuideEngineContext): JourneyControl
       view === 'map' ||
       view === 'methodology' ||
       view === 'credits' ||
-      view === 'features'
+      view === 'features' ||
+      view === 'vol3'
         ? view
         : 'guide';
     const prev = document.documentElement.dataset['view'] || 'guide';
@@ -1045,9 +1061,8 @@ export function createJourneyController(ctx: GuideEngineContext): JourneyControl
     const vMethod = document.querySelector('#view-methodology');
     const vCred = document.querySelector('#view-credits');
     const vFeat = document.querySelector('#view-features');
+    const vVol3 = document.querySelector('#view-vol3');
     const vMap = document.querySelector('#view-map');
-    const dexBtn = document.querySelector('#tb-dex-link');
-    const profBtn = document.querySelector('#tb-prof-btn');
     const patchBtn = document.querySelector('#tb-patch-btn');
     const nowTxt = document.querySelector('#hdr-now-txt');
     const nowDot = document.querySelector('#hdr-now-dot');
@@ -1102,6 +1117,9 @@ export function createJourneyController(ctx: GuideEngineContext): JourneyControl
     if (isHtmlElement(vFeat)) {
       vFeat.hidden = next !== 'features';
     }
+    if (isHtmlElement(vVol3)) {
+      vVol3.hidden = next !== 'vol3';
+    }
     if (isHtmlElement(vMap)) {
       vMap.hidden = next !== 'map';
     }
@@ -1115,20 +1133,6 @@ export function createJourneyController(ctx: GuideEngineContext): JourneyControl
     ctx.scroll.syncHeaderOffsetVar();
     ctx.scroll.scheduleHeaderOffsetSync();
 
-    if (isHtmlElement(dexBtn)) {
-      const inDex = next === 'dex';
-      dexBtn.classList.toggle('active', inDex);
-      dexBtn.setAttribute('aria-pressed', inDex ? 'true' : 'false');
-      dexBtn.title = inDex
-        ? 'Viewing Volume 2 National Pokédex (click to return to Walkthrough)'
-        : 'Switch to Volume 2 National Pokédex (1372 Entries)';
-    }
-    if (profBtn) {
-      // Sync icon is LiveSync-only  -  other tools highlight via the header Tools control.
-      const inSync = next === 'profile' && appState.activeToolPage === 'sync';
-      profBtn.classList.toggle('active', inSync);
-      profBtn.setAttribute('aria-pressed', inSync ? 'true' : 'false');
-    }
     if (patchBtn) {
       const inPatch = next === 'patcher';
       patchBtn.classList.toggle('active', inPatch);
@@ -1161,6 +1165,29 @@ export function createJourneyController(ctx: GuideEngineContext): JourneyControl
         ctx.scroll.finishBootHashReveal();
       }
       _writeViewUrl('features', featSubTarget || '');
+    } else if (next === 'vol3') {
+      if (typesLink) {
+        typesLink.classList.remove('active');
+      }
+      if (refBtn) {
+        refBtn.classList.remove('active');
+      }
+      if (nowTxt && isHtmlElement(nowDot)) {
+        nowTxt.textContent = 'Vol. 3 Trilogy';
+        nowDot.style.background = '#10b981';
+        nowDot.style.boxShadow = '0 0 8px #10b981';
+      }
+      const vol3Target = targetId?.startsWith('vol3-') ? targetId : '';
+      window.scrollTo({ top: 0, behavior: 'instant' });
+      if (sstate.isBootHydrating) {
+        ctx.scroll.finishBootHashReveal();
+      }
+      _writeViewUrl('vol3', vol3Target);
+      if (vol3Target) {
+        requestAnimationFrame(() => {
+          window.dispatchEvent(new CustomEvent('bb2:vol3-target', { detail: { target: vol3Target } }));
+        });
+      }
     } else if (next === 'credits' || next === 'methodology') {
       if (typesLink) {
         typesLink.classList.remove('active');
@@ -1404,19 +1431,32 @@ export function createJourneyController(ctx: GuideEngineContext): JourneyControl
             ctx.scroll.finishBootHashReveal();
           }
         } else if (targetId) {
+          const isVol3WalkthroughTarget = isVol3WalkthroughAnchor(targetId);
+          const needsEditionFlip = isVol3WalkthroughTarget && appState.edition !== 'vol3';
+          if (needsEditionFlip) {
+            setGuideEdition('vol3');
+          }
           const isBlock =
             targetId.startsWith('zone-') ||
             targetId.startsWith('ch-') ||
+            isVol3WalkthroughTarget ||
             targetId.startsWith('app-') ||
             targetId.startsWith('boss-') ||
             targetId.startsWith('enc-card-') ||
             targetId.startsWith('gift-') ||
             targetId === 'join-avenue';
-          ctx.scroll.scrollToAnchor(targetId, {
-            behavior: 'instant',
-            centerIfSmall: !isBlock,
-            isBoot: sstate.isBootHydrating,
-          });
+          const doScroll = (): void => {
+            ctx.scroll.scrollToAnchor(targetId, {
+              behavior: 'instant',
+              centerIfSmall: !isBlock,
+              isBoot: sstate.isBootHydrating,
+            });
+          };
+          if (needsEditionFlip) {
+            requestAnimationFrame(() => requestAnimationFrame(doScroll));
+          } else {
+            doScroll();
+          }
         } else {
           window.scrollTo({ top: _savedGuideScrollY, behavior: 'instant' });
           if (sstate.isBootHydrating) {
@@ -1460,6 +1500,47 @@ export function createJourneyController(ctx: GuideEngineContext): JourneyControl
   }
 
   function _applyRoute(route: GuideRoute, { fromPop = false }: { fromPop?: boolean } = {}): void {
+    if (route.view === 'guide' && route.edition && route.edition !== appState.edition) {
+      const href = location.href;
+      setGuideEdition(route.edition);
+      requestAnimationFrame(() => {
+        if (location.href === href && appState.edition === route.edition) {
+          _applyRoute(route, { fromPop });
+        }
+      });
+      return;
+    }
+    if (route.view === 'guide' && route.page && route.anchor && sstate.guidePages) {
+      const { page, anchor } = route;
+      const owner = sstate.guidePages.pageFor(anchor);
+      if (owner !== page) {
+        const href = location.href;
+        const fallback = () => {
+          if (location.href !== href) {
+            return;
+          }
+          const chapter = { ...route, anchor: page };
+          writeRoute(chapter, { replace: true });
+          _applyRoute(chapter, { fromPop: true });
+        };
+        if (owner || viewForAnchor(anchor) !== 'guide') {
+          fallback();
+        } else {
+          // A later chapter's virtualized cards may have no DOM owner until hydrated.
+          void ctx.scroll.ensureTargetHydratedAsync(anchor).then((target) => {
+            if (location.href !== href) {
+              return;
+            }
+            if (target && sstate.guidePages?.pageFor(anchor) === page) {
+              _applyRoute(route, { fromPop });
+            } else {
+              fallback();
+            }
+          }, fallback);
+        }
+        return;
+      }
+    }
     ctx.modalShell.closeAllModals({ animate: false });
     const { view, targetId } = routeToViewTarget(route);
     const curView = document.documentElement.dataset['view'] || 'guide';
@@ -1469,7 +1550,12 @@ export function createJourneyController(ctx: GuideEngineContext): JourneyControl
     try {
       if (sstate.guidePages && view === 'guide' && !targetId && fromPop) {
         setGuideView('guide', 'top');
-      } else if (view === 'guide' && targetId && curView === 'guide') {
+      } else if (
+        view === 'guide' &&
+        targetId &&
+        curView === 'guide' &&
+        !(isVol3WalkthroughAnchor(targetId) && appState.edition !== 'vol3')
+      ) {
         ctx.scroll.scrollToAnchor(targetId, { behavior: 'instant', updateHash: false });
       } else if (
         route.view === 'ref' &&
@@ -1493,87 +1579,39 @@ export function createJourneyController(ctx: GuideEngineContext): JourneyControl
       return;
     }
     toc.dataset['tocBound'] = '1';
-    // Expand button on the TOC map → full interactive World Map modal
-    const mapHdr = toc.querySelector('.map-card > .map-hdr');
-    if (mapHdr && !mapHdr.querySelector('.map-expand-btn')) {
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = 'map-expand-btn';
-      btn.title = 'Open the full interactive World Map';
-      btn.setAttribute('aria-label', 'Open the full interactive World Map');
-      btn.innerHTML =
-        '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 2.5h4v4M13.5 2.5 9 7M6.5 13.5h-4v-4M2.5 13.5 7 9"/></svg>';
-      mapHdr.append(btn);
-    }
-    mapHdr?.querySelector('.map-expand-btn')?.addEventListener('click', (e) => {
-      e.preventDefault();
-      ctx.modalState.wmSavedScrollY = window.scrollY || window.pageYOffset || 0;
-      if (typeof ctx.win.openWorldMapModal === 'function') {
-        ctx.win.openWorldMapModal('unova');
+    toc.addEventListener('click', (event) => {
+      const control = isElement(event.target)
+        ? event.target.closest<HTMLElement>('.map-expand-btn, .map-trails')
+        : null;
+      if (control) {
+        ctx.modalState.wmSavedScrollY = window.scrollY;
+        const region = control.dataset['region'];
+        const bounds = control.getBoundingClientRect();
+        appState.mapPoint =
+          region && event.detail && control.classList.contains('map-trails')
+            ? {
+                region,
+                x: (event.clientX - bounds.left) / bounds.width,
+                y: (event.clientY - bounds.top) / bounds.height,
+              }
+            : null;
+        ctx.win.openWorldMapModal?.(region);
       }
     });
-    toc.querySelector('.map-spotlight')?.remove();
-    toc.querySelector('.cap-ladder-wrap')?.remove();
-    const mapStage = toc.querySelector<HTMLElement>('.map-stage');
-    const clampPinLabel = (pinEl: HTMLElement): void => {
-      const lbl = pinEl.querySelector<HTMLElement>('.pin-lbl');
-      if (!mapStage || !lbl) {
-        return;
-      }
-      lbl.style.setProperty('--pin-shift-x', '0px');
-      lbl.classList.remove('is-below');
-      const stageRect = mapStage.getBoundingClientRect();
-      if (stageRect.width <= 0 || stageRect.height <= 0) {
-        return;
-      }
-      const pad = 6;
-      const firstRect = lbl.getBoundingClientRect();
-      if (firstRect.top < stageRect.top + pad) {
-        lbl.classList.add('is-below');
-      }
-      const rect = lbl.getBoundingClientRect();
-      let dx = 0;
-      if (rect.right > stageRect.right - pad) {
-        dx = stageRect.right - pad - rect.right;
-      } else if (rect.left < stageRect.left + pad) {
-        dx = stageRect.left + pad - rect.left;
-      }
-      if (dx !== 0) {
-        lbl.style.setProperty('--pin-shift-x', `${Math.round(dx)}px`);
-      }
-    };
-    const setActivePin = (pin: string): void => {
-      toc.querySelectorAll('[data-pin].is-hi').forEach((el) => {
-        el.classList.remove('is-hi');
-      });
+    const highlight = (event: Event) => {
+      const link = isElement(event.target) ? event.target.closest<HTMLElement>('[data-pin]') : null;
+      const pin = link?.dataset['pin'];
       if (!pin) {
         return;
       }
-      toc.querySelectorAll(`[data-pin="${CSS.escape(pin)}"]`).forEach((el) => {
-        el.classList.add('is-hi');
-        if (isHtmlElement(el) && el.classList.contains('map-pin')) {
-          clampPinLabel(el);
-        }
-      });
-    };
-    toc.querySelectorAll('[data-pin]').forEach((el) => {
-      if (!isHtmlElement(el)) {
-        return;
+      const active = event.type === 'mouseover' || event.type === 'focusin';
+      for (const el of toc.querySelectorAll(`[data-pin="${CSS.escape(pin)}"]`)) {
+        el.classList.toggle('is-hi', active);
       }
-      const p = el.dataset['pin'] || '';
-      el.addEventListener('mouseenter', () => {
-        setActivePin(p);
-      });
-      el.addEventListener('focus', () => {
-        setActivePin(p);
-      });
-      el.addEventListener('mouseleave', () => {
-        setActivePin('');
-      });
-      el.addEventListener('blur', () => {
-        setActivePin('');
-      });
-    });
+    };
+    for (const type of ['mouseover', 'mouseout', 'focusin', 'focusout']) {
+      toc.addEventListener(type, highlight);
+    }
   }
 
   function boot(): void {
@@ -1598,6 +1636,20 @@ export function createJourneyController(ctx: GuideEngineContext): JourneyControl
     });
 
     document.addEventListener('guide:header-mounted', initJourneyScrollSpy);
+    window.addEventListener('bb2:edition-change', () =>
+      requestAnimationFrame(() => {
+        initJourneyScrollSpy();
+        const page = document.getElementById('view-guide')?.dataset['milestone'];
+        if (
+          appState.view === 'guide' &&
+          page &&
+          location.pathname.startsWith('/guide/') &&
+          !location.pathname.startsWith('/guide/' + appState.edition + '/')
+        ) {
+          writeRoute({ view: 'guide', anchor: page, edition: appState.edition }, { replace: true });
+        }
+      }),
+    );
     document.addEventListener('guide:header-mounted', ctx.scroll.attachHdrObserver);
     initJourneyScrollSpy();
 
@@ -1605,11 +1657,11 @@ export function createJourneyController(ctx: GuideEngineContext): JourneyControl
       if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) {
         return;
       }
-      const a = isElement(e.target) ? e.target.closest('a[href^="#"]') : null;
+      const a = isElement(e.target) ? e.target.closest('a[href^="#"],a[data-guide-page]') : null;
       if (!a) {
         return;
       }
-      let id = (a.getAttribute('href') || '').slice(1);
+      let id = a.getAttribute('data-guide-page') || (a.getAttribute('href') || '').slice(1);
       if (!id) {
         return;
       }
@@ -1638,8 +1690,6 @@ export function createJourneyController(ctx: GuideEngineContext): JourneyControl
       } else if (targetView === curView) {
         const isBlock =
           id === 'view-guide' ||
-          id === 'vol-ref' ||
-          id === 'view-ref' ||
           id.startsWith('zone-') ||
           id.startsWith('ch-') ||
           id.startsWith('app-') ||
@@ -1655,24 +1705,16 @@ export function createJourneyController(ctx: GuideEngineContext): JourneyControl
         let nextTgt = id;
         if (id === 'view-guide' || id === 'top') {
           nextTgt = 'top';
-        } else if (id === 'vol-ref' || id === 'view-ref') {
-          nextTgt = '';
         }
         setGuideView(targetView, nextTgt);
       }
     });
 
-    const appliedPendingRoute = registerRouteHandler(_applyRoute);
-
-    {
-      // main.ts already rewrote legacy hashes; re-read and apply the boot URL.
-      const _bootRoute = migrateLegacyHashIfNeeded();
-      if (!appliedPendingRoute) {
-        _applyRoute(_bootRoute, { fromPop: false });
-      }
-      if (_bootRoute.view === 'guide') {
-        startGuideData('guide');
-      }
+    registerRouteHandler(_applyRoute);
+    const route = currentRoute();
+    _applyRoute(route, { fromPop: true });
+    if (route.view === 'guide') {
+      startGuideData('guide');
     }
 
     initTocMapSync();

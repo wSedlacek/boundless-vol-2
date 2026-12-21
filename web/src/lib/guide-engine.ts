@@ -1,3 +1,4 @@
+import { battleMon } from './guide/battle-records';
 import { Effect } from 'effect';
 import { parallel, prefetch } from './tasks';
 import { openWhereMapTarget, parseWhereMapAttr, upgradeWhereMapLinks } from './where-map';
@@ -79,7 +80,7 @@ import {
   switchLocalVar,
 } from './guide/engine-preferences';
 import { registerRouteHandler } from './route-bridge';
-import type { RouteHandler } from './route-bridge';
+import { currentRoute } from './router';
 import { closeAllTopMenus, createJourneyController, toggleRefMenu } from './guide/engine-journey';
 
 let _profileLoader: () => Promise<void> = async () => {};
@@ -115,11 +116,19 @@ async function ensureCreditsLoaded(): Promise<void> {
 }
 
 let _engineMounted = false;
-let _routeApplicator: RouteHandler | null = null;
+let mountedJourney: ReturnType<typeof createJourneyController> | undefined;
+
+export function restoreWalkthrough() {
+  if (mountedJourney) {
+    mountedJourney.initJourneyScrollSpy();
+    mountedJourney.initTocMapSync();
+    mountedJourney.applyRoute(currentRoute(), { fromPop: true });
+  }
+}
 export function mountGuideEngine(): void {
   if (_engineMounted) {
-    if (_routeApplicator) {
-      registerRouteHandler(_routeApplicator);
+    if (mountedJourney) {
+      registerRouteHandler(mountedJourney.applyRoute);
     }
     return;
   }
@@ -287,13 +296,13 @@ export function mountGuideEngine(): void {
       );
       return;
     }
-    const trEl = tgt.closest('[data-trmon]');
+    const trEl = tgt.closest('[data-trmon], [data-dex]');
     if (isHtmlElement(trEl) && trEl.dataset['trmon']) {
       if (!trMonsReady) {
         modalDex.openDexModal(0, trEl.dataset['trmon']);
         return;
       }
-      const tm = getTrainerMons()[trEl.dataset['trmon']];
+      const tm = battleMon(trEl.dataset['trmon']);
       if (tm) {
         e.stopPropagation();
         modalDex.openDexModal(tm.i, trEl.dataset['trmon'], undefined, undefined, false, trEl.dataset['cardMode']);
@@ -337,6 +346,9 @@ export function mountGuideEngine(): void {
         guideGift: gift,
         shiny: Boolean(hero.querySelector('[data-mon-shiny]')),
       };
+      if (page?.id) {
+        heroOpts.anchor = page.id;
+      }
       if (zoneTxt) {
         heroOpts.zone = zoneTxt;
       }
@@ -437,7 +449,7 @@ export function mountGuideEngine(): void {
   tracker.boot();
   preferences.boot();
   journey.boot();
-  _routeApplicator = journey.applyRoute;
+  mountedJourney = journey;
 
   win.filterWildHeld = filterWildHeld;
   win.selectNatureCell = selectNatureCell;
@@ -530,6 +542,7 @@ export function mountGuideEngine(): void {
     routeGateTooltipHtml,
     getActiveMapPins: atlas.getActiveMapPins,
     layoutAtlasViewport: atlas.layoutAtlasViewport,
+    unobserveViewport: atlas.unobserveViewport,
     setAtlasVariant: atlas.setAtlasVariant,
     toggleAtlasLabels: atlas.toggleAtlasLabels,
     toggleAtlasLayer: atlas.toggleAtlasLayer,
@@ -544,6 +557,7 @@ export function mountGuideEngine(): void {
     fitAtlasZoom: atlas.fitAtlasZoom,
     toggleModalAtlasLabels: atlas.toggleModalAtlasLabels,
     openAtlasZoomByZid: atlas.openAtlasZoomByZid,
+    openAtlasScene: atlas.openAtlasScene,
     closeAtlasZoom: atlas.closeAtlasZoom,
     openInteriorMap: atlas.openInteriorMap,
     exitInteriorMap: atlas.exitInteriorMap,
@@ -559,7 +573,6 @@ export function mountGuideEngine(): void {
     applyGuideSeason: preferences.applyGuideSeason,
     switchLocalVar,
     switchGiftEvo,
-    filterRT: preferences.filterRT,
     filterTable: preferences.filterTable,
     setMartCat: preferences.setMartCat,
     filterMarts: preferences.filterMarts,
@@ -614,8 +627,15 @@ export function mountGuideEngine(): void {
     setStarter: preferences.setStarter,
     syncStarterBtns: preferences.syncStarterBtns,
     previewGiftChoice,
+    selectGift: preferences.selectGift,
     claimGiftChoice: preferences.claimGiftChoice,
     hydrateGiftChoices: preferences.hydrateGiftChoices,
+    mountGuideCard(root: HTMLElement) {
+      atlas.upgradeAtlasChrome(root);
+      tracker.syncTrkRoot(root);
+      virtualizer.observeLazyImgs(root);
+      preferences.hydrateGiftChoices();
+    },
     closeAllTopMenus,
     toggleTopMenu: journey.toggleTopMenu,
     toggleRefMenu,

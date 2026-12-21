@@ -1,4 +1,5 @@
 import { Effect, Fiber } from 'effect';
+import { isVol3WalkthroughAnchor } from '../router';
 import { scrollBehavior } from '../guide-motion';
 import { optional, parallel } from '../tasks';
 import { isElement, isHtmlInputElement } from '../dom-guards';
@@ -15,7 +16,6 @@ import {
 } from '../data';
 import { ensureTutorsLoaded, ensureWildHeldLoaded, loadTutors, loadWildHeld } from '../extras-data';
 import { isTrk, appState, showGuideToast } from '../state.svelte';
-import { lockBodyScroll, unlockBodyScroll } from '../modal-scroll';
 import { showGuideDialog } from '../guide-dialog';
 import { dismissDialog, presentDialog } from '../native-dialog';
 import { isHtmlDialogElement, isModalOpen } from './engine-context';
@@ -117,7 +117,7 @@ export function createModalShellController(ctx: GuideEngineContext): ModalShellC
     }
     const { dialog } = mstate.preparedEncounter;
     mstate.preparedEncounter = undefined;
-    delete dialog.dataset['ctx.scrollState.preparing'];
+    delete dialog.dataset['preparing'];
     if (!dialog.open) {
       dialog.querySelector('#gm-body')?.replaceChildren();
       const footEl = dialog.querySelector('#gm-foot');
@@ -173,7 +173,7 @@ export function createModalShellController(ctx: GuideEngineContext): ModalShellC
           footer.innerHTML = replaceUiEmojis(foot || '');
           footer.classList.toggle('has-foot', Boolean(foot));
         }
-        dialog.dataset['ctx.scrollState.preparing'] = '';
+        dialog.dataset['preparing'] = '';
         // Size the move list and bind its scroll edges once, while hidden.
         ctx.modalDex.balanceDexSheetCols();
         mstate.preparedEncounter = {
@@ -194,7 +194,7 @@ export function createModalShellController(ctx: GuideEngineContext): ModalShellC
     mstate.encounterTimer = timer;
   }
 
-  let releaseGuideFocus: (() => void) | undefined;
+  let dismissGuide: (() => void) | undefined;
   function _showGuideModal(
     kicker: string,
     title: string,
@@ -207,7 +207,7 @@ export function createModalShellController(ctx: GuideEngineContext): ModalShellC
   ): boolean {
     cancelPendingModal();
     const gm = document.querySelector<HTMLElement>('#guide-modal');
-    const gmNav = document.querySelector('#gm-ctx.nav');
+    const gmNav = document.querySelector('#gm-nav');
     const gmMain = document.querySelector('#gm-main');
     const gmBody = document.querySelector('#gm-body');
     const gmFoot = document.querySelector('#gm-foot');
@@ -264,7 +264,7 @@ export function createModalShellController(ctx: GuideEngineContext): ModalShellC
     if (gmNav) {
       const nh = replaceUiEmojis(navHtml || '');
       gmNav.innerHTML = nh;
-      gmNav.classList.toggle('has-ctx.nav', Boolean(nh));
+      gmNav.classList.toggle('has-nav', Boolean(nh));
     }
     if (gmBody && !reuse) {
       gmBody.innerHTML = replaceUiEmojis(bodyHtml || '');
@@ -284,13 +284,12 @@ export function createModalShellController(ctx: GuideEngineContext): ModalShellC
     const targetTop = restoreScroll ?? (sameForms ? formTop : 0);
     gm.dataset['mtype'] = mtype || pushEntry?.t || 'tracker';
     if (!wasOpen) {
-      lockBodyScroll();
       gm.classList.add('is-open');
       if (isHtmlDialogElement(gm)) {
-        releaseGuideFocus = showGuideDialog(gm);
+        dismissGuide = showGuideDialog(gm);
       }
       if (reuse) {
-        delete gm.dataset['ctx.scrollState.preparing'];
+        delete gm.dataset['preparing'];
       }
     }
     presentDialog(gm);
@@ -366,30 +365,26 @@ export function createModalShellController(ctx: GuideEngineContext): ModalShellC
     ctx.modalDex.stopDexRomAnim();
     mstate.trmLockedShellH = 0;
     const gm = document.querySelector<HTMLElement>('#guide-modal');
-    const gmNav = document.querySelector('#gm-ctx.nav');
+    const gmNav = document.querySelector('#gm-nav');
     const gmBody = document.querySelector('#gm-body');
     const gmFoot = document.querySelector('#gm-foot');
     const finishGuideClose = () => {
-      if (gm && isModalOpen(gm)) {
+      if (gm && (isModalOpen(gm) || dismissGuide)) {
         // Hide CSS shell before leaving the top layer  -  Esc can clear [open]/::backdrop
         // while .is-open alone keeps the modal painted.
         gm.classList.remove('is-open');
-        if (isHtmlDialogElement(gm)) {
-          gm.close();
-          releaseGuideFocus?.();
-          releaseGuideFocus = undefined;
-        }
+        dismissGuide?.();
+        dismissGuide = undefined;
         const sh = gm.querySelector<HTMLElement>('.gm-shell');
         if (sh) {
           sh.style.height = '';
         }
-        unlockBodyScroll();
       }
       mstate.gmHistory.length = 0;
       mstate.dexActiveTab = 'ls';
       if (gmNav) {
         gmNav.innerHTML = '';
-        gmNav.classList.remove('has-ctx.nav');
+        gmNav.classList.remove('has-nav');
       }
       if (gmBody) {
         gmBody.innerHTML = '';
@@ -429,20 +424,11 @@ export function createModalShellController(ctx: GuideEngineContext): ModalShellC
     ctx.atlas.closeMapLayerMenu(false);
     ctx.journey.closeAllTopMenus();
   }
-  // Backdrop click + Esc dismissal for both fixed overlay modals
   ['atlas-modal', 'guide-modal'].forEach((id) => {
     const dlg = document.getElementById(id);
     if (!dlg) {
       return;
     }
-    dlg.addEventListener('cancel', (event) => {
-      event.preventDefault();
-      if (id === 'atlas-modal') {
-        ctx.atlas.closeAtlasZoom();
-      } else {
-        closeGuideModal();
-      }
-    });
     dlg.addEventListener('close', () => {
       // Safety net if the dialog left the top layer without our CSS teardown.
       if ((isHtmlDialogElement(dlg) && dlg.open) || !dlg.classList.contains('is-open')) {
@@ -452,16 +438,6 @@ export function createModalShellController(ctx: GuideEngineContext): ModalShellC
         ctx.atlas.closeAtlasZoom({ animate: false });
       } else {
         closeGuideModal({ animate: false });
-      }
-    });
-    dlg.addEventListener('click', (e) => {
-      if (e.target !== dlg) {
-        return;
-      }
-      if (id === 'atlas-modal') {
-        ctx.atlas.closeAtlasZoom();
-      } else {
-        closeGuideModal();
       }
     });
   });
@@ -722,20 +698,21 @@ export function createModalShellController(ctx: GuideEngineContext): ModalShellC
       }
     }
     const curView = document.documentElement.dataset['view'] || 'guide';
-    const targetView = typeof viewForAnchor === 'function' ? viewForAnchor(anchorId) : 'guide';
-    if (targetView !== curView) {
-      ctx.journey.setGuideView(targetView, anchorId === 'vol-ref' || anchorId === 'view-ref' ? '' : anchorId);
+    const targetView = viewForAnchor(anchorId);
+    const trilogy = isVol3WalkthroughAnchor(anchorId);
+    if (targetView !== curView || (trilogy && appState.edition !== 'vol3')) {
+      ctx.journey.setGuideView(targetView, anchorId);
       return;
     }
     const isBlock =
+      trilogy ||
       anchorId.startsWith('zone-') ||
       anchorId.startsWith('ch-') ||
       anchorId.startsWith('app-') ||
       anchorId.startsWith('boss-') ||
       anchorId.startsWith('enc-card-') ||
       anchorId.startsWith('static-') ||
-      anchorId.startsWith('gift-') ||
-      anchorId === 'vol-ref';
+      anchorId.startsWith('gift-');
     ctx.scroll.scrollToAnchor(anchorId, {
       behavior: scrollBehavior(),
       centerIfSmall: !isBlock,

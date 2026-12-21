@@ -55,6 +55,7 @@ include nds/Makefile
 	base-roms rom vol2 nds dev release handoff verify verify-vol2 \
 	xdelta vol2-xdelta validate-vol2 audit-vol2 audit-items audit-design audit-progression refresh-progression \
 	baseline sdk core game resident resident-debug 3ds 3ds-elf 3ds-debug 3ds-cia install-3ds \
+	3ds-vol3 3ds-vol3-pak 3ds-vol3-elf 3ds-vol3-debug 3ds-vol3-clean 3ds-vol3-cia install-3ds-vol3 \
 	boundless boundless-debug boundless-clean boundless-cia \
 	boundless-status boundless-sync boundless-full resident-test cia-tools game-cia game-cia-validate repackage \
 	ci-nds ci-3ds ci-core test-ci test test-3ds-host test-fast test-nds test-3ds test-manic test-parity test-battles test-vol2 test-banner test-web audit-contrast verify-docs \
@@ -216,6 +217,27 @@ boundless-full: 3ds
 install-3ds: 3ds
 	python3 .agents/skills/install-to-3ds/scripts/nsa_tool.py install "$(CIA_OUT)" --host "$(NSA_HOST)"
 
+# ---- Boundless Vol. 3 (3DS-Exclusive Dual-Era: BW1 Prologue + BW2 + Post-Game) ----
+3ds-vol3-pak:
+	PYTHONPATH=. $(PYTHON) tools/vol3/build_vol3_pak.py
+
+3ds-vol3-elf:
+	$(PORT_ENV) python3 tools/port/build_sdk.py --compat boundless-vol3 $(PORT_3D_FLAG)
+
+3ds-vol3-debug:
+	$(PORT_ENV) python3 tools/port/build_sdk.py --compat boundless-vol3 --debug $(PORT_3D_FLAG)
+
+3ds-vol3-clean:
+	$(PORT_ENV) python3 tools/port/build_sdk.py --compat boundless-vol3 --clean $(PORT_3D_FLAG)
+
+3ds-vol3-cia: 3ds-vol3-pak 3ds-vol3-elf
+	$(PORT_ENV) python3 tools/vol3/build_vol3_cia.py $(PORT_3D_FLAG)
+
+3ds-vol3: 3ds-vol3-cia
+
+install-3ds-vol3: 3ds-vol3-cia
+	python3 .agents/skills/install-to-3ds/scripts/nsa_tool.py install build/cia-variants/boundless-vol3/boundless-vol3.cia --host "$(NSA_HOST)"
+
 resident-test:
 	$(PORT_ENV) python3 tools/port/build_resident_test.py
 
@@ -252,7 +274,7 @@ ci-3ds:
 		tests.port.test_save_abi_layout tests.port.test_save_image tests.port.test_save_editor_converter \
 		tests.port.test_vol2_ai_policy tests.port.test_replay_clock \
 		tests.port.test_replay_frames tests.port.test_rom_hack_recipe tests.port.test_release_safety \
-		tests.port.test_unified_testbed tests.port.test_manic_testbed tests.port.test_testbed_remote
+		tests.port.test_unified_testbed tests.port.test_manic_testbed tests.port.test_testbed_remote tests.port.test_vol3_compat
 	$(PORT_ENV) python3 tools/port/build_cia.py --validate-only
 
 test-ci: ci-3ds

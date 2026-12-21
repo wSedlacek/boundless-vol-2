@@ -1,9 +1,9 @@
 <script lang="ts">
+  import SearchField from '$lib/components/layout/SearchField.svelte';
   import { createVirtualizer } from '@tanstack/svelte-virtual';
   import { untrack, tick } from 'svelte';
   import { fromStore } from 'svelte/store';
   import { Button } from '$lib/components/ui/button';
-  import { Input } from '$lib/components/ui/input';
   import { DEX_BY_I } from '$lib/data';
   import { MON_IMG, BLANK_GIF } from '$lib/assets';
   import type { TutorMoveEntry } from '$lib/extras-data';
@@ -92,10 +92,9 @@
       aria-hidden="true"
       class="icon-[lucide--search] absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground"
     ></span>
-    <Input
-      type="search"
+    <SearchField
       class="h-10 w-full pl-9"
-      aria-label={`Search Pokémon that learn ${move.name}`}
+      label={`Search Pokémon that learn ${move.name}`}
       placeholder="Find Pokémon…"
       value={query}
       oninput={(event) => filter(event.currentTarget.value)}

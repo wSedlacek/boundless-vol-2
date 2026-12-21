@@ -1,0 +1,19 @@
+--- a/port/game/src/bb2_battle.c
++++ b/port/game/src/bb2_battle.c
+@@ -4,6 +4,7 @@
+ #include "bb2_ext_save.h"
+ #include "bb2_mega.h"
+ #include "bb2_pml.h"
++#include "vol3_campaign.h"
+ 
+ #include "battle/battle_action.h"
+ #include "battle/battle_event.h"
+@@ -1626,7 +1627,7 @@
+             }
+         }
+     }
+-    return bb2_get_level_cap(badgeMask);
++    return vol3_get_effective_level_cap(badgeMask);
+ }
+ 
+ u32 bb2_apply_level_cap_and_get_level(BattleMon *mon, u32 *expInOut) {

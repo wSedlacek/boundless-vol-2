@@ -56,12 +56,23 @@ describe('native dialog helpers', () => {
   test('profile overlays are native dialogs with glass ::backdrop styling', () => {
     const tools = readFileSync(resolve(import.meta.dirname, '../src/components/ProfileTools.svelte'), 'utf8');
 
-    expect(tools).toContain('<dialog');
+    const dialog = readFileSync(
+      resolve(import.meta.dirname, '../src/lib/components/layout/ActionDialog.svelte'),
+      'utf8',
+    );
+    expect(tools.match(/<ActionDialog\b/g)).toHaveLength(4);
+    expect(dialog).toContain('<DialogShell');
+    expect(dialog).toContain('{onDismiss}');
+    const shell = readFileSync(resolve(import.meta.dirname, '../src/lib/components/layout/DialogShell.svelte'), 'utf8');
+    expect(shell).toContain('<dialog');
+    expect(shell).toContain('oncancel=');
+    expect(shell).toContain('event.target === event.currentTarget');
     expect(tools).toContain('id="pf-share-modal"');
     expect(tools).toContain('id="uc-cfg-modal"');
     expect(tools).toContain('id="uc-profile-modal"');
     expect(tools).toContain('id="ls-qr-modal"');
-    expect(tools).toContain('class="qr-modal"');
+    expect(dialog).toContain('class="qr-modal"');
+    expect(dialog).not.toContain('qr-modal-backdrop');
     expect(tools).not.toContain('qr-modal-backdrop');
 
     const base = readFileSync(resolve(import.meta.dirname, '../tailwind/base-topbar.ts'), 'utf8');

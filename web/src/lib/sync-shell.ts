@@ -10,7 +10,7 @@ const stats = ['Trainer ID', 'Play Time', 'Money', 'Difficulty / Starter', 'Curr
 
 const cardHeading = (title: string, subtitle: string, status: string) => `
   <div class="pf-sc-head flex items-center justify-between gap-2.5">
-    <div class="pf-sc-id"><span class="pf-sk size-9.5 shrink-0"></span>
+    <div class="pf-sc-id"><span class="pf-sk size-9 shrink-0"></span>
       <div class="pf-sc-titles min-w-0"><h3>${title}</h3>
         <div class="pf-sc-sub text-xs text-muted-foreground mt-px truncate">${subtitle}</div>
       </div>
@@ -38,7 +38,7 @@ export const syncBody = `  <div class="pf-host" inert>
           <div class="pf-card pf-sync-card">
             ${cardHeading('3DS LiveSync', 'Tap C-Gear, then ONLINE on your 3DS', 'Offline')}
             <div class="pf-sk"><div class="pf-qr-hero invisible">
-              <span class="w-9.5 h-9.5 shrink-0"></span>
+              <span class="w-9 h-9 shrink-0"></span>
               <span class="pf-qr-copy"><b>Scan 3DS QR Code</b><span>Instant wireless connect via camera</span></span>
               <span class="icon-[lucide--chevron-right] size-4 shrink-0 text-muted-foreground" aria-hidden="true"></span>
             </div></div>
@@ -48,7 +48,7 @@ export const syncBody = `  <div class="pf-host" inert>
                 <span class="pf-toggle-lbl min-w-0"><b>Auto-Follow Battles &amp; Zones</b><span>Auto-scrolls guide &amp; checks off progress live</span></span>
                 <span class="w-8 shrink-0"></span>
               </div>
-            </div><div class="pf-sk h-11"></div>
+            </div><div class="pf-sk pf-ls-peers"></div><div class="pf-sk h-11"></div>
           </div>
           <div class="pf-card pf-sav-card">
             ${cardHeading('Local Save File', 'melonDS · DeSmuME · TwilightMenu++ · RetroArch', 'No File')}
@@ -56,11 +56,11 @@ export const syncBody = `  <div class="pf-host" inert>
               <div class="invisible flex flex-col items-center gap-2.5 border py-4.5 px-4 text-center leading-none font-medium">
                 <span class="size-10"></span><div class="pf-sav-drop-copy flex flex-col gap-1 items-center">
                   <b>Drop your save file here</b><span>Supports <code>.sav</code> <code>.dsv</code> <code>.srm</code> · Click to browse</span>
-                </div><span class="h-7.5 mt-0.5"></span>
+                </div><span class="h-7 mt-0.5"></span>
               </div>
             </div>
-            <div class="pf-sk pf-sav-foot">
-              <div class="pf-sav-priv-txt invisible pl-[35px] pr-3 border py-1.5 min-h-11">
+            <div class="pf-sk pf-sav-foot min-h-11">
+              <div class="pf-sav-priv-txt invisible pl-[35px] pr-3 py-1.5">
                 <b>100% Local in Browser</b><span>Never uploaded · Imports Party, 40 PC Boxes &amp; Dex</span>
               </div>
             </div>

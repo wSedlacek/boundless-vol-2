@@ -5,9 +5,26 @@ import { evaluateUnovaRematch, readCustomBoxNames, readHallOfFameCount, readShad
 import type { RematchStatus, ShadowSnapshot } from '../save-flags';
 import type { Difficulty, Starter } from '../types';
 
-export const RAW_SAVE_SIZE = 0x10_00_00;
-export const DESMUME_FOOTER_SIZE = 122;
-export const DESMUME_FOOTER_MAGIC = '|-DESMUME SAVE-|';
+import { RAW_SAVE_SIZE, VOL3_SAVE_SIZE, DESMUME_FOOTER_SIZE, DESMUME_FOOTER_MAGIC } from './save-format';
+export { RAW_SAVE_SIZE, VOL3_SAVE_SIZE, DESMUME_FOOTER_SIZE, DESMUME_FOOTER_MAGIC } from './save-format';
+export interface Vol3SaveSummary {
+  readonly version: number;
+  readonly generation: number;
+  readonly era: 'bw1' | 'bw2';
+  readonly bw1Started: boolean;
+  readonly bw1Completed: boolean;
+  readonly irisCleared?: boolean;
+  readonly bw1BadgeMask: number;
+  readonly bw1MegaRingClaimed: boolean;
+  readonly bw1LibertyPassClaimed: boolean;
+  readonly bw1E4Cleared: boolean;
+  readonly bw1MegaStoneCount: number;
+  readonly bw1PlayerName: string;
+  readonly memoryLinkActive: boolean;
+  readonly vaultUnlocked: boolean;
+  readonly vaultMonCount: number;
+  readonly vaultClaimedCount: number;
+}
 
 export const NAT_NAMES: ReadonlyArray<string> = NATURE_LIST;
 
@@ -139,6 +156,7 @@ export interface ParsedSave {
   battle?: LiveBattleState | null;
   bagItems?: Array<number>;
   memoryLink?: boolean;
+  vol3?: Vol3SaveSummary | null;
 }
 
 export interface SaveParseOptions {
@@ -247,7 +265,7 @@ export function stripDesmumeFooter(buf: ArrayBuffer | Uint8Array): Uint8Array | 
   const bytes = ArrayBuffer.isView(buf)
     ? new Uint8Array(buf.buffer, buf.byteOffset, buf.byteLength)
     : new Uint8Array(buf);
-  if (bytes.length === RAW_SAVE_SIZE) {
+  if (bytes.length === RAW_SAVE_SIZE || bytes.length === VOL3_SAVE_SIZE) {
     return bytes;
   }
   if (
@@ -257,6 +275,82 @@ export function stripDesmumeFooter(buf: ArrayBuffer | Uint8Array): Uint8Array | 
     return bytes.subarray(0, RAW_SAVE_SIZE);
   }
   return null;
+}
+
+export function parseVol3Metadata(a: Uint8Array, v: DataView): Vol3SaveSummary | null {
+  if (a.length < VOL3_SAVE_SIZE) {
+    return null;
+  }
+  let bestOff = -1;
+  let bestGen = -1n;
+  for (const off of [0x0f_c0_00, 0x0f_e0_00]) {
+    if (readAscii(a, off, 4) !== 'V3BW') {
+      continue;
+    }
+    if (readAscii(a, off + 0x1f_f0, 16) !== 'VOL3-COMMIT-v3!!') {
+      continue;
+    }
+    const ver = v.getUint16(off + 4, true);
+    if (ver < 1 || ver > 16) {
+      continue;
+    }
+    const gen = BigInt(v.getUint32(off + 8, true)) | (BigInt(v.getUint32(off + 12, true)) << 32n);
+    if (gen > bestGen) {
+      bestGen = gen;
+      bestOff = off;
+    }
+  }
+  if (bestOff < 0) {
+    return null;
+  }
+  const version = v.getUint16(bestOff + 4, true);
+  const headerFlags = v.getUint16(bestOff + 6, true);
+  const activeEra = a[bestOff + 16] ?? 0;
+  const bw1Started = Boolean(a[bestOff + 17]);
+  const bw1Completed = Boolean(a[bestOff + 18]);
+  const bw1BadgeMask = a[bestOff + 20] ?? 0;
+  const bw1MegaRingClaimed = Boolean(a[bestOff + 23]);
+  const bw1PlayerName = readU16Str(v, bestOff + 24, 16);
+  const memoryLinkFlags = v.getUint32(bestOff + 56, true);
+  const bw1MegaStoneCount = a[bestOff + 72] ?? 0;
+  const vaultUnlocked = Boolean(a[bestOff + 73]);
+  let vaultMonCount = v.getUint16(bestOff + 74, true);
+  const vaultClaimedCount = v.getUint16(bestOff + 1530, true);
+
+  // Cross-check active committed V3PC vault slot (0x100000 / 0x140000) for authoritative count if present
+  let bestVaultGen = -1n;
+  for (const vOff of [0x10_00_00, 0x14_00_00]) {
+    if (readAscii(a, vOff, 4) !== 'V3PC') {
+      continue;
+    }
+    if (readAscii(a, vOff + 0x3_ff_f0, 16) !== 'V3PC-COMMIT-v1!!') {
+      continue;
+    }
+    const vGen = BigInt(v.getUint32(vOff + 16, true)) | (BigInt(v.getUint32(vOff + 20, true)) << 32n);
+    if (vGen > bestVaultGen) {
+      bestVaultGen = vGen;
+      vaultMonCount = v.getUint16(vOff + 6, true);
+    }
+  }
+
+  return {
+    version,
+    generation: Number(bestGen),
+    era: activeEra === 1 ? 'bw1' : 'bw2',
+    bw1Started,
+    bw1Completed,
+    irisCleared: Boolean(headerFlags & 128),
+    bw1BadgeMask,
+    bw1MegaRingClaimed,
+    bw1LibertyPassClaimed: Boolean(headerFlags & (1 << 1)),
+    bw1E4Cleared: Boolean(headerFlags & (1 << 0)),
+    bw1MegaStoneCount,
+    bw1PlayerName,
+    memoryLinkActive: activeEra === 0 && bw1Completed && memoryLinkFlags !== 0,
+    vaultUnlocked,
+    vaultMonCount,
+    vaultClaimedCount,
+  };
 }
 
 export function decodePk5(
@@ -421,7 +515,9 @@ export function parseBb2Save(buf: ArrayBuffer | Uint8Array, options: SaveParseOp
   if (!a) {
     throw new SaveParseError({
       reason: 'size',
-      message: options.saveSizeError ?? 'Expected a 1 MiB Boundless Black 2 save file (.sav / .dsv / .srm).',
+      message:
+        options.saveSizeError ??
+        'Expected a 1 MiB (Vol. 2) or 2 MiB (Vol. 3) Boundless save file (.sav / .dsv / .srm).',
     });
   }
   const sidToNat = options.sidToNat;
@@ -837,7 +933,10 @@ export function parseBb2Save(buf: ArrayBuffer | Uint8Array, options: SaveParseOp
   const shadowPpUp = activeFlags.has(0x05_2b);
   const schoolComplete = activeFlags.has(0x30_90);
 
-  return {
+  const vol3 = parseVol3Metadata(a, v);
+  const effectiveUnovaBadgeMask = vol3 && vol3.era === 'bw1' ? vol3.bw1BadgeMask : unovaBadgeMask;
+
+  const parsed: ParsedSave = {
     source: 'save',
     tower,
     trainer,
@@ -847,10 +946,11 @@ export function parseBb2Save(buf: ArrayBuffer | Uint8Array, options: SaveParseOp
     playSeconds,
     money,
     difficulty: null,
-    starter,
+    starter: vol3?.era === 'bw1' ? null : starter,
+    vol3,
     zoneId,
     season: null,
-    unovaBadgeMask,
+    unovaBadgeMask: effectiveUnovaBadgeMask,
     johtoBadgeMask,
     firstLeague,
     johtoLeague,
@@ -876,6 +976,10 @@ export function parseBb2Save(buf: ArrayBuffer | Uint8Array, options: SaveParseOp
     boxes,
     boxesTotal: 40,
   };
+  if (vol3) {
+    parsed.memoryLink = vol3.memoryLinkActive;
+  }
+  return parsed;
 }
 
 export const parseBb2SaveEffect = (

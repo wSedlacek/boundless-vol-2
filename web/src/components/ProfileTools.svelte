@@ -1,7 +1,17 @@
 <script lang="ts">
+  import LevelCaps from '$lib/components/guide/LevelCaps.svelte';
+  import StoryProgress from './StoryProgress.svelte';
+  import CampaignPlanner from './CampaignPlanner.svelte';
+  import SpeciesComparison from './SpeciesComparison.svelte';
+  import { t } from '$lib/i18n';
+  import SwitchEstimate from '$lib/components/guide/SwitchEstimate.svelte';
+  import TrainerExplorer from './TrainerExplorer.svelte';
+  import ZoneExplorer from './ZoneExplorer.svelte';
+  import SearchField from '$lib/components/layout/SearchField.svelte';
+  import CheckChip from '$lib/components/layout/CheckChip.svelte';
+  import UiIcon from '$lib/components/layout/UiIcon.svelte';
+  import ActionDialog from '$lib/components/layout/ActionDialog.svelte';
   import type { Component } from 'svelte';
-  import { getLang, t } from '$lib/i18n';
-  import { lookupInstantTranslation } from '$lib/i18n-content';
   import { untrack } from 'svelte';
   import type { ProfileActions } from '$lib/profile-controls.svelte';
   import { resilientLazyModule } from '$lib/tasks';
@@ -9,7 +19,6 @@
   import ViewLoadError from './ViewLoadError.svelte';
   import LiveSyncNetworkDiagram from './LiveSyncNetworkDiagram.svelte';
   import * as Field from '$lib/components/ui/field';
-  import * as InputGroup from '$lib/components/ui/input-group';
   import * as RadioGroup from '$lib/components/ui/radio-group';
   import { Card, CardHeader } from '$lib/components/ui/card';
   import { Badge } from '$lib/components/ui/badge';
@@ -26,11 +35,12 @@
   import { BLANK_GIF } from '../lib/assets';
   import { livePeers } from '../lib/live-location';
   import {
-    dexPlanOptions,
+    switchEstimate,
+    planner,
     profileChecks,
     profileTabs,
+    zoneExplorer,
     confirmation,
-    setCompletionFilter,
   } from '$lib/profile-controls.svelte';
 
   // The lazy engine installs these handlers after the profile data is ready.
@@ -47,9 +57,10 @@
   let peerHostInput = $state('');
   let peerLabelInput = $state('');
 
-  function plannerLabel(label: 'Breeding ·' | 'Events') {
-    const lang = getLang();
-    return lang === 'en' ? label : (lookupInstantTranslation(label, lang) ?? label);
+  // Editing a field condition stops following the live battle.
+  function runManualCalc() {
+    api.calcFollow?.(false);
+    api.calcRun?.();
   }
 
   function handleAddPeer() {
@@ -148,10 +159,6 @@
   }
 </script>
 
-{#snippet missingDexLabel()}
-  <span>Missing Dex</span>
-{/snippet}
-
 <section class="pf-shell w-full max-w-[1200px] min-w-0 box-border [margin:12px_auto_28px] py-0 px-4.5">
   <!-- PAGE: 3DS LIVESYNC & SAVE IMPORT (settings only; profile opens from the card) -->
   <ToolRoute page="sync">
@@ -169,7 +176,7 @@
       >
         <div class="pf-tc-id">
           <div class="pf-tc-ava" id="pf-tc-ava">
-            <span aria-hidden="true" class="ui-ic ui-ic-red icon-[lucide--user]"></span>
+            <UiIcon icon="icon-[lucide--user]" tone="ui-ic-red" />
           </div>
           <div>
             <div class="pf-tc-name">
@@ -214,11 +221,9 @@
       <div
         class="pf-tc-meta pointer-events-none relative z-[1] grid grid-cols-[repeat(5,_minmax(0,_1fr))] gap-px bg-[var(--border)] border-t border-border"
       >
-        <div class="pf-tc-kv"><span>Trainer ID</span><b id="pf-kv-tid"> - </b></div>
-        <div class="pf-tc-kv"><span>Play Time</span><b id="pf-kv-time"> - </b></div>
-        <div class="pf-tc-kv"><span>Money</span><b id="pf-kv-money"> - </b></div>
-        <div class="pf-tc-kv"><span>Difficulty / Starter</span><b id="pf-kv-mode">Normal</b></div>
-        <div class="pf-tc-kv"><span>Current Location</span><b id="pf-kv-loc"> - </b></div>
+        {#each [['pf-kv-tid', 'Trainer ID'], ['pf-kv-time', 'Play Time'], ['pf-kv-money', 'Money'], ['pf-kv-mode', 'Difficulty / Starter'], ['pf-kv-loc', 'Current Location']] as [id, label] (id)}
+          <div class="pf-tc-kv"><span>{label}</span><b {id}>{id === 'pf-kv-mode' ? 'Normal' : ' - '}</b></div>
+        {/each}
       </div>
     </div>
 
@@ -297,11 +302,7 @@
           <span class="pf-qr-arr icon-[lucide--chevron-right] size-4 shrink-0" aria-hidden="true"></span>
         </Button>
 
-        <div
-          class="pf-or-div flex items-center gap-2.5 font-mono text-[10px] font-bold uppercase tracking-[0.1em] text-muted-foreground -my-0.5"
-        >
-          or enter your 3DS LAN IP
-        </div>
+        <div class="pf-or-div">or enter your 3DS LAN IP</div>
 
         <div
           class="pf-conn-bar flex items-center gap-1.5 p-1 rounded-[6px] border border-border bg-[var(--background)] transition-colors"
@@ -350,7 +351,7 @@
               api.lsRequestSnapshot?.();
             }}
           >
-            <span aria-hidden="true" class="ui-ic icon-[lucide--refresh-cw]"></span> Refresh
+            <UiIcon icon="icon-[lucide--refresh-cw]" /> Refresh
           </Button>
           <Button
             variant="outline"
@@ -363,7 +364,7 @@
               api.lsFetchBoxes?.();
             }}
           >
-            <span aria-hidden="true" class="ui-ic ui-ic-amber icon-[lucide--box]"></span> 40 Boxes
+            <UiIcon icon="icon-[lucide--box]" tone="ui-ic-amber" /> 40 Boxes
           </Button>
           <Button
             variant="outline"
@@ -376,7 +377,7 @@
               api.lsDownload3dsSave?.();
             }}
           >
-            <span aria-hidden="true" class="ui-ic ui-ic-sky icon-[lucide--save]"></span> Backup .sav
+            <UiIcon icon="icon-[lucide--save]" tone="ui-ic-sky" /> Backup .sav
           </Button>
         </div>
 
@@ -583,7 +584,7 @@
           class="pf-sav-foot flex items-center justify-between gap-2.5 min-h-11 box-border py-1.5 px-3 rounded-[6px] bg-[var(--surface-elevated)] border border-border"
         >
           <div class="pf-sav-privacy flex items-center gap-2 min-w-0 flex-1">
-            <span aria-hidden="true" class="ui-ic ui-ic-emerald icon-[lucide--shield]"></span>
+            <UiIcon icon="icon-[lucide--shield]" tone="ui-ic-emerald" />
             <div class="pf-sav-priv-txt min-w-0">
               <b>100% Local in Browser</b>
               <span id="sav-msg">Never uploaded · Imports Party, 40 PC Boxes &amp; Dex</span>
@@ -600,7 +601,7 @@
               api.pfToggleFileAutoSync?.();
             }}
           >
-            <span aria-hidden="true" class="ui-ic ui-ic-sky icon-[lucide--arrow-right-left]"></span>
+            <UiIcon icon="icon-[lucide--arrow-right-left]" tone="ui-ic-sky" />
             <span>Auto-Sync</span>
           </Button>
         </div>
@@ -612,7 +613,17 @@
 
   <!-- PAGE: TRAINER PROFILE OVERVIEW (dashboard) -->
   <ToolRoute page="profile">
-    <div id="pf-dashboard-root"></div>
+    <div id="pf-dashboard-root" class="pf-workbench rounded-[8px] border border-border bg-card overflow-hidden">
+      {#if planner.story}<StoryProgress snapshot={planner.story} />{/if}
+      <div id="pf-dashboard-summary" class="contents"></div>
+      {#if planner.snapshot}
+        <LevelCaps snapshot={planner.snapshot} />
+        {#key planner.snapshot.edition + planner.snapshot.profile}
+          <CampaignPlanner snapshot={planner.snapshot} />
+        {/key}
+      {/if}
+      <div id="pf-dashboard-collection" class="contents"></div>
+    </div>
   </ToolRoute>
 
   <!-- PAGE: COMPLETION TRACKER (opens shared tracker modal; pane is the fallback shell) -->
@@ -620,7 +631,7 @@
     <Card size="sm" class="gap-0 pf-card pf-completion-card">
       <CardHeader class="flex pf-card-hdr pf-tool-hdr">
         <h3>
-          <span aria-hidden="true" class="ui-ic ui-ic-emerald icon-[lucide--trophy]"></span> Completion Tracker
+          <UiIcon icon="icon-[lucide--trophy]" tone="ui-ic-emerald" /> Completion Tracker
         </h3>
       </CardHeader>
       <p class="pf-muted m-0 mb-3!">
@@ -636,7 +647,7 @@
             api.openTrackerModal?.();
           }}
         >
-          <span aria-hidden="true" class="ui-ic icon-[lucide--trophy]"></span> Reopen Completion Dashboard
+          <UiIcon icon="icon-[lucide--trophy]" /> Reopen Completion Dashboard
         </Button>
         <Button
           variant="outline"
@@ -646,7 +657,7 @@
             api.setGuideView?.('profile', 'profile');
           }}
         >
-          <span aria-hidden="true" class="ui-ic icon-[lucide--chevron-left]"></span> Profile Overview
+          <UiIcon icon="icon-[lucide--chevron-left]" /> Profile Overview
         </Button>
         <Button
           variant="outline"
@@ -721,7 +732,7 @@
               }}
               title="Configure Sync Key or custom Unova Link server"
             >
-              <span aria-hidden="true" class="ui-ic icon-[lucide--settings]"></span> Sync Key
+              <UiIcon icon="icon-[lucide--settings]" /> Sync Key
             </Button>
             <Button
               variant="outline"
@@ -733,7 +744,7 @@
               title="Refresh Unova Connect"
               aria-label="Refresh Unova Connect"
             >
-              <span aria-hidden="true" class="ui-ic icon-[lucide--refresh-cw]"></span>
+              <UiIcon icon="icon-[lucide--refresh-cw]" />
             </Button>
           </div>
         </div>
@@ -742,13 +753,13 @@
       <Tabs.Root class="contents" value={profileTabs.connect} onValueChange={(v) => api.ucSetSubTab?.(v)}>
         <Tabs.List variant="guide" class="uc-subtabs" aria-label="Unova Connect Sections">
           <Tabs.Trigger class="uc-stab active" data-uctab="lb" value="lb">
-            <span aria-hidden="true" class="ui-ic text-muted-foreground icon-[lucide--trophy]"></span> Leaderboards
+            <UiIcon icon="icon-[lucide--trophy]" tone="text-muted-foreground" /> Leaderboards
           </Tabs.Trigger>
           <Tabs.Trigger class="uc-stab" data-uctab="saves" value="saves">
-            <span aria-hidden="true" class="ui-ic text-muted-foreground icon-[lucide--cloud]"></span> Cloud Saves
+            <UiIcon icon="icon-[lucide--cloud]" tone="text-muted-foreground" /> Cloud Saves
           </Tabs.Trigger>
           <Tabs.Trigger class="uc-stab" data-uctab="gifts" value="gifts">
-            <span aria-hidden="true" class="ui-ic text-muted-foreground icon-[lucide--gift]"></span> Mystery Gifts
+            <UiIcon icon="icon-[lucide--gift]" tone="text-muted-foreground" /> Mystery Gifts
             <span
               class="uc-cnt inline-flex items-center justify-center whitespace-nowrap h-4 leading-none px-1.5 rounded-[3px] font-mono text-[10px] font-bold bg-[var(--surface-elevated)] text-success border border-border box-border"
               id="uc-gifts-cnt"
@@ -758,7 +769,7 @@
             </span>
           </Tabs.Trigger>
           <Tabs.Trigger class="uc-stab" data-uctab="gts" value="gts">
-            <span aria-hidden="true" class="ui-ic text-muted-foreground icon-[lucide--globe]"></span> GTS
+            <UiIcon icon="icon-[lucide--globe]" tone="text-muted-foreground" /> GTS
             <span
               class="uc-cnt inline-flex items-center justify-center whitespace-nowrap h-4 leading-none px-1.5 rounded-[3px] font-mono text-[10px] font-bold bg-[var(--surface-elevated)] text-success border border-border box-border"
               id="uc-gts-cnt"
@@ -816,7 +827,7 @@
               api.ucPublishProfile?.();
             }}
           >
-            <span aria-hidden="true" class="ui-ic icon-[lucide--cloud]"></span> Publish My Profile
+            <UiIcon icon="icon-[lucide--cloud]" /> Publish My Profile
           </Button>
         </div>
         <div id="uc-lb-list" class="uc-lb-list">
@@ -831,7 +842,7 @@
             <b
               class="text-xs font-mono uppercase tracking-[0.1em] text-muted-foreground inline-flex items-center gap-1.5"
             >
-              <span aria-hidden="true" class="ui-ic ui-ic-sky icon-[lucide--cloud]"></span> Upload 1 MiB Cloud Save
+              <UiIcon icon="icon-[lucide--cloud]" tone="ui-ic-sky" /> Upload Cloud Save
             </b>
             <Badge variant="outline" class="pf-pill" id="uc-cs-tok-pill">No Sync Key Yet</Badge>
           </div>
@@ -852,7 +863,7 @@
                 api.ucUploadCurrentSave?.();
               }}
             >
-              <span aria-hidden="true" class="ui-ic icon-[lucide--upload]"></span> Upload Active Save
+              <UiIcon icon="icon-[lucide--upload]" /> Upload Active Save
             </Button>
             <Label
               class={[
@@ -860,7 +871,7 @@
                 'relative has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring has-[:focus-visible]:ring-offset-1',
               ]}
             >
-              <span aria-hidden="true" class="ui-ic ui-ic-amber icon-[lucide--box]"></span> Upload .sav File
+              <UiIcon icon="icon-[lucide--box]" tone="ui-ic-amber" /> Upload .sav File
               <Input
                 type="file"
                 id="uc-cs-file-in"
@@ -873,7 +884,7 @@
             </Label>
           </div>
           <div class="pf-muted text-xs!" id="uc-cs-msg">
-            Supports full 1 MiB Boundless Black 2 saves. First upload automatically creates your Sync Key.
+            Supports 1 MiB and 2 MiB saves. Your first upload creates your Sync Key.
           </div>
         </div>
         <div id="uc-cs-list" class="uc-cs-list">
@@ -913,11 +924,10 @@
               </RadioGroup.Item>
             </RadioGroup.Root>
           </div>
-          <Input
-            type="search"
+          <SearchField
             class="pf-input w-full! sm:flex-1! sm:min-w-[180px]!"
             id="uc-gift-q"
-            aria-label="Search Mystery Gifts, Pokémon, or events"
+            label="Search Mystery Gifts, Pokémon, or events"
             placeholder="Search gifts, Pokémon, events…"
             oninput={() => {
               api.ucRenderGifts?.();
@@ -951,21 +961,19 @@
       <!-- SUB-PANE 4: GTS BROWSER -->
       <div class="uc-pane" data-ucpane="gts">
         <div class="uc-toolbar flex items-center gap-2 flex-wrap px-3 py-2.5 sm:px-4 border-b border-border bg-card">
-          <Input
-            type="search"
+          <SearchField
             class="pf-input flex-1! min-w-[160px]!"
             id="uc-gts-offer-q"
-            aria-label="Offered Pokémon"
+            label="Offered Pokémon"
             placeholder="Offered Pokémon..."
             oninput={() => {
               api.ucRenderGts?.();
             }}
           />
-          <Input
-            type="search"
+          <SearchField
             class="pf-input flex-1! min-w-[160px]!"
             id="uc-gts-want-q"
-            aria-label="Wanted Pokémon"
+            label="Wanted Pokémon"
             placeholder="Wanted Pokémon..."
             oninput={() => {
               api.ucRenderGts?.();
@@ -991,7 +999,7 @@
               api.ucLoadGts?.();
             }}
           >
-            <span aria-hidden="true" class="ui-ic icon-[lucide--refresh-cw]"></span> Refresh GTS
+            <UiIcon icon="icon-[lucide--refresh-cw]" /> Refresh GTS
           </Button>
         </div>
         <div id="uc-gts-grid" class="uc-gts-grid p-3 sm:p-4">
@@ -1007,7 +1015,7 @@
       <CardHeader class="flex pf-card-hdr pf-tool-hdr">
         <div class="pf-tool-hdr-l flex items-center gap-2 flex-wrap min-w-0 max-w-full">
           <h3>
-            <span aria-hidden="true" class="ui-ic ui-ic-gold icon-[lucide--zap]"></span> Active Team &amp; Planner
+            <UiIcon icon="icon-[lucide--zap]" tone="ui-ic-gold" /> Active Team &amp; Planner
           </h3>
           <Tabs.Root class="contents" value={profileTabs.party} onValueChange={(v) => api.pfSetTeamMode?.(v)}>
             <Tabs.List variant="guide" class="pf-seg-ctrl" id="pf-team-mode-bar" aria-label="Team Source">
@@ -1045,7 +1053,7 @@
             }}
             title="Copy your live synced party into the editable Team Planner"
           >
-            <span aria-hidden="true" class="ui-ic ui-ic-sky icon-[lucide--clipboard]"></span> Clone Synced
+            <UiIcon icon="icon-[lucide--clipboard]" tone="ui-ic-sky" /> Clone Synced
           </Button>
           <div class="relative inline-flex">
             <Button
@@ -1058,7 +1066,7 @@
                 obsMenuOpen = !obsMenuOpen;
               }}
             >
-              <span aria-hidden="true" class="ui-ic icon-[lucide--camera]"></span> OBS Overlay
+              <UiIcon icon="icon-[lucide--camera]" /> OBS Overlay
               <span aria-hidden="true" class="ui-ic icon-[lucide--chevron-down] opacity-70"></span>
             </Button>
             <div
@@ -1068,9 +1076,15 @@
               role="dialog"
               aria-label="OBS Overlay settings"
             >
-              <label class="flex items-center justify-between gap-2 text-xs font-semibold text-foreground">
+              <label
+                for="pf-obs-layout"
+                class="flex items-center justify-between gap-2 text-xs font-semibold text-foreground"
+              >
                 <span>Layout</span>
-                <select
+                <NativeSelect.Root
+                  id="pf-obs-layout"
+                  inline
+                  size="sm"
                   class="pf-select pf-select-sm"
                   aria-label="OBS overlay layout"
                   value={obsLayout}
@@ -1083,11 +1097,17 @@
                   <option value="both">Team + Badges</option>
                   <option value="team">Team only</option>
                   <option value="badges">Badges only</option>
-                </select>
+                </NativeSelect.Root>
               </label>
-              <label class="flex items-center justify-between gap-2 text-xs font-semibold text-foreground">
+              <label
+                for="pf-obs-direction"
+                class="flex items-center justify-between gap-2 text-xs font-semibold text-foreground"
+              >
                 <span>Direction</span>
-                <select
+                <NativeSelect.Root
+                  id="pf-obs-direction"
+                  inline
+                  size="sm"
                   class="pf-select pf-select-sm"
                   aria-label="OBS overlay direction"
                   value={obsDir}
@@ -1099,7 +1119,7 @@
                 >
                   <option value="row">Row</option>
                   <option value="col">Column</option>
-                </select>
+                </NativeSelect.Root>
               </label>
               <div class="flex items-center gap-1.5 pt-1 border-t border-border">
                 <Button
@@ -1122,7 +1142,7 @@
                     api.pfCopyObsOverlayUrl?.();
                   }}
                 >
-                  <span aria-hidden="true" class="ui-ic icon-[lucide--clipboard]"></span> Copy URL
+                  <UiIcon icon="icon-[lucide--clipboard]" /> Copy URL
                 </Button>
               </div>
             </div>
@@ -1136,7 +1156,7 @@
       <CardHeader class="flex pf-card-hdr pf-tool-hdr">
         <div class="pf-tool-hdr-l flex items-center gap-2 flex-wrap min-w-0 max-w-full">
           <h3>
-            <span aria-hidden="true" class="ui-ic ui-ic-sky icon-[lucide--shield]"></span> Type Coverage Matrix
+            <UiIcon icon="icon-[lucide--shield]" tone="ui-ic-sky" /> Type Coverage Matrix
           </h3>
           <Badge variant="outline" class="pf-pill" id="pf-cov-summary">Add or sync Pokémon to analyze</Badge>
         </div>
@@ -1172,7 +1192,7 @@
       <CardHeader class="flex pf-card-hdr pf-tool-hdr">
         <div class="pf-tool-hdr-l flex items-center gap-2 flex-wrap min-w-0 max-w-full">
           <h3>
-            <span aria-hidden="true" class="ui-ic ui-ic-amber icon-[lucide--box]"></span> PC Storage Inspector
+            <UiIcon icon="icon-[lucide--box]" tone="ui-ic-amber" /> PC Storage Inspector
           </h3>
           <Badge variant="outline" class="pf-pill" id="pf-box-summary">0 Stored Pokémon</Badge>
         </div>
@@ -1189,9 +1209,11 @@
             title="Previous Box"
             aria-label="Previous Box"
           >
-            <span aria-hidden="true" class="ui-ic icon-[lucide--chevron-left]"></span>
+            <UiIcon icon="icon-[lucide--chevron-left]" />
           </Button>
-          <select
+          <NativeSelect.Root
+            inline
+            size="sm"
             class="pf-select pf-select-sm"
             id="pf-box-sel"
             aria-label="PC box"
@@ -1200,7 +1222,7 @@
             }}
           >
             <option value="all">All Boxes</option>
-          </select>
+          </NativeSelect.Root>
           <Button
             variant="outline"
             size="icon-sm"
@@ -1213,7 +1235,7 @@
             title="Next Box"
             aria-label="Next Box"
           >
-            <span aria-hidden="true" class="ui-ic icon-[lucide--chevron-right]"></span>
+            <UiIcon icon="icon-[lucide--chevron-right]" />
           </Button>
           <Button
             variant="outline"
@@ -1225,7 +1247,7 @@
             }}
             aria-expanded="false"
           >
-            <span aria-hidden="true" class="ui-ic ui-ic-amber icon-[lucide--box]"></span> 40-Box Map
+            <UiIcon icon="icon-[lucide--box]" tone="ui-ic-amber" /> 40-Box Map
           </Button>
         </div>
       </CardHeader>
@@ -1237,19 +1259,16 @@
       <div
         class="pf-box-toolbar flex items-center gap-1.5 flex-wrap py-1.5 px-2 mb-2 rounded-lg bg-muted border border-border"
       >
-        <InputGroup.Root inset class="pf-search-wrap">
-          <span aria-hidden="true" class="ui-ic pf-search-ic icon-[lucide--search]"></span>
-          <InputGroup.Input
-            type="search"
-            class="pf-input"
-            id="pf-box-q"
-            aria-label="Search stored Pokémon"
-            placeholder="Search stored Pokémon…"
-            oninput={() => {
-              api.pfRenderBoxes?.(true);
-            }}
-          />
-        </InputGroup.Root>
+        <SearchField
+          insetClass="pf-search-wrap"
+          class="pf-input"
+          id="pf-box-q"
+          label="Search stored Pokémon"
+          placeholder="Search stored Pokémon…"
+          oninput={() => {
+            api.pfRenderBoxes?.(true);
+          }}
+        />
         <NativeSelect.Root
           inline
           class="pf-select pf-select-sm"
@@ -1304,7 +1323,7 @@
                 api.pfRenderBoxes?.(true);
               }}
             />
-            <span aria-hidden="true" class="ui-ic ui-ic-gold icon-[lucide--sparkles]"></span> Shiny
+            <UiIcon icon="icon-[lucide--sparkles]" tone="ui-ic-gold" /> Shiny
           </Label>
           <Label
             class="pf-chip-toggle inline-flex items-center gap-1.5 box-border h-7 py-0 px-2 rounded-md border border-border bg-muted text-muted-foreground text-xs font-bold cursor-pointer select-none whitespace-nowrap transition-colors"
@@ -1317,7 +1336,7 @@
                 api.pfRenderBoxes?.(true);
               }}
             />
-            <span aria-hidden="true" class="ui-ic ui-ic-sky icon-[lucide--backpack]"></span> Holding Item
+            <UiIcon icon="icon-[lucide--backpack]" tone="ui-ic-sky" /> Holding Item
           </Label>
           <Label
             class="pf-chip-toggle inline-flex items-center gap-1.5 box-border h-7 py-0 px-2 rounded-md border border-border bg-muted text-muted-foreground text-xs font-bold cursor-pointer select-none whitespace-nowrap transition-colors"
@@ -1363,7 +1382,7 @@
       <CardHeader class="flex pf-card-hdr pf-tool-hdr pf-calc-hdr">
         <div class="pf-tool-hdr-l flex items-center gap-2.5 flex-wrap min-w-0 max-w-full">
           <h3>
-            <span aria-hidden="true" class="ui-ic text-muted-foreground icon-[lucide--swords]"></span> Gen 5 Damage Calc
+            <UiIcon icon="icon-[lucide--swords]" tone="text-muted-foreground" /> Gen 5 Damage Calc
           </h3>
           <Badge variant="outline" class="pf-pill calc-speed-tag" id="calc-speed-pill">-</Badge>
         </div>
@@ -1381,12 +1400,15 @@
             type="button"
             id="calc-ai-toggle"
             onclick={() => {
-              api.calcToggleAiDrawer?.();
+              switchEstimate.open = !switchEstimate.open;
             }}
-            aria-expanded="false"
+            aria-expanded={switchEstimate.open}
+            aria-controls="calc-ai-drawer"
             title="Estimate the next switch from move power and typing"
           >
-            <span aria-hidden="true" class="ui-ic text-muted-foreground icon-[lucide--target]"></span> Switch estimate
+            <UiIcon icon="icon-[lucide--target]" tone="text-muted-foreground" />
+            {t('calc.switchEstimate')}{#if switchEstimate.rows.length}
+              ({switchEstimate.remaining}){/if}
           </Button>
           <Button
             variant="outline"
@@ -1397,7 +1419,7 @@
             }}
             title="Copy matchup readout to clipboard"
           >
-            <span aria-hidden="true" class="ui-ic text-muted-foreground icon-[lucide--clipboard]"></span> Copy
+            <UiIcon icon="icon-[lucide--clipboard]" tone="text-muted-foreground" /> Copy
           </Button>
         </div>
       </CardHeader>
@@ -1516,119 +1538,38 @@
             </Label>
           </div>
           <div class="calc-rail-toggles">
-            <Label class="pf-chip-toggle calc-toggle-row">
-              <Checkbox
-                id="calc-crit"
-                checked={profileChecks['calc-crit']}
-                onCheckedChange={(checked) => {
-                  profileChecks['calc-crit'] = checked;
-                  api.calcFollow?.(false);
-                  api.calcRun?.();
-                }}
-              /> Critical Hit
-            </Label>
-            <Label class="pf-chip-toggle calc-toggle-row">
-              <Checkbox
-                id="calc-reflect"
-                checked={profileChecks['calc-reflect']}
-                onCheckedChange={(checked) => {
-                  profileChecks['calc-reflect'] = checked;
-                  api.calcFollow?.(false);
-                  api.calcRun?.();
-                }}
-              /> Reflect
-            </Label>
-            <Label class="pf-chip-toggle calc-toggle-row">
-              <Checkbox
-                id="calc-lightscreen"
-                checked={profileChecks['calc-lightscreen']}
-                onCheckedChange={(checked) => {
-                  profileChecks['calc-lightscreen'] = checked;
-                  api.calcFollow?.(false);
-                  api.calcRun?.();
-                }}
-              /> Light Screen
-            </Label>
-            <Label class="pf-chip-toggle calc-toggle-row">
-              <Checkbox
-                id="calc-doubles"
-                checked={profileChecks['calc-doubles']}
-                onCheckedChange={(checked) => {
-                  profileChecks['calc-doubles'] = checked;
-                  api.calcFollow?.(false);
-                  api.calcRun?.();
-                }}
-              />
+            <CheckChip id="calc-crit" bind:checked={profileChecks['calc-crit']} onChange={runManualCalc}>
+              Critical Hit
+            </CheckChip>
+            <CheckChip id="calc-reflect" bind:checked={profileChecks['calc-reflect']} onChange={runManualCalc}>
+              Reflect
+            </CheckChip>
+            <CheckChip id="calc-lightscreen" bind:checked={profileChecks['calc-lightscreen']} onChange={runManualCalc}>
+              Light Screen
+            </CheckChip>
+            <CheckChip id="calc-doubles" bind:checked={profileChecks['calc-doubles']} onChange={runManualCalc}>
               <span class="calc-lbl-wide whitespace-nowrap text-[11px]">Spread / Doubles (0.75×)</span>
               <span class="calc-lbl-narrow">Doubles</span>
-            </Label>
-            <Label class="pf-chip-toggle calc-toggle-row">
-              <Checkbox
-                id="calc-helpinghand"
-                checked={profileChecks['calc-helpinghand']}
-                onCheckedChange={(checked) => {
-                  profileChecks['calc-helpinghand'] = checked;
-                  api.calcFollow?.(false);
-                  api.calcRun?.();
-                }}
-              /> Helping Hand
-            </Label>
-            <Label class="pf-chip-toggle calc-toggle-row">
-              <Checkbox
-                id="calc-gravity"
-                checked={profileChecks['calc-gravity']}
-                onCheckedChange={(checked) => {
-                  profileChecks['calc-gravity'] = checked;
-                  api.calcFollow?.(false);
-                  api.calcRun?.();
-                }}
-              /> Gravity
-            </Label>
-            <Label class="pf-chip-toggle calc-toggle-row">
-              <Checkbox
-                id="calc-tr"
-                checked={profileChecks['calc-tr']}
-                onCheckedChange={(checked) => {
-                  profileChecks['calc-tr'] = checked;
-                  api.calcFollow?.(false);
-                  api.calcRun?.();
-                }}
-              /> Trick Room
-            </Label>
-            <Label class="pf-chip-toggle calc-toggle-row">
-              <Checkbox
-                id="calc-sr"
-                checked={profileChecks['calc-sr']}
-                onCheckedChange={(checked) => {
-                  profileChecks['calc-sr'] = checked;
-                  api.calcFollow?.(false);
-                  api.calcRun?.();
-                }}
-              /> Stealth Rock
-            </Label>
+            </CheckChip>
+            <CheckChip id="calc-helpinghand" bind:checked={profileChecks['calc-helpinghand']} onChange={runManualCalc}>
+              Helping Hand
+            </CheckChip>
+            <CheckChip id="calc-gravity" bind:checked={profileChecks['calc-gravity']} onChange={runManualCalc}>
+              Gravity
+            </CheckChip>
+            <CheckChip id="calc-tr" bind:checked={profileChecks['calc-tr']} onChange={runManualCalc}>
+              Trick Room
+            </CheckChip>
+            <CheckChip id="calc-sr" bind:checked={profileChecks['calc-sr']} onChange={runManualCalc}>
+              Stealth Rock
+            </CheckChip>
             <div class="calc-rail-tw-row">
-              <Label class="pf-chip-toggle calc-toggle-row">
-                <Checkbox
-                  id="calc-twa"
-                  checked={profileChecks['calc-twa']}
-                  onCheckedChange={(checked) => {
-                    profileChecks['calc-twa'] = checked;
-                    api.calcFollow?.(false);
-                    api.calcRun?.();
-                  }}
-                /> Tailwind (Atk)
-              </Label>
-              <Label class="pf-chip-toggle calc-toggle-row">
-                <Checkbox
-                  id="calc-twb"
-                  checked={profileChecks['calc-twb']}
-                  onCheckedChange={(checked) => {
-                    profileChecks['calc-twb'] = checked;
-                    api.calcFollow?.(false);
-                    api.calcRun?.();
-                  }}
-                /> Tailwind (Def)
-              </Label>
+              <CheckChip id="calc-twa" bind:checked={profileChecks['calc-twa']} onChange={runManualCalc}>
+                Tailwind (Atk)
+              </CheckChip>
+              <CheckChip id="calc-twb" bind:checked={profileChecks['calc-twb']} onChange={runManualCalc}>
+                Tailwind (Def)
+              </CheckChip>
             </div>
           </div>
           <Button
@@ -1640,18 +1581,14 @@
               api.calcSwapSides?.();
             }}
           >
-            <span aria-hidden="true" class="ui-ic text-muted-foreground icon-[lucide--arrow-right-left]"></span> Swap Sides
+            <UiIcon icon="icon-[lucide--arrow-right-left]" tone="text-muted-foreground" /> Swap Sides
           </Button>
         </aside>
 
         <div class="calc-side" id="calc-side-b"></div>
       </div>
 
-      <!-- Flush Collapsible Gen 5 B2W2 Post-KO Switch Estimate Drawer -->
-      <div class="calc-ai-drawer" id="calc-ai-drawer" hidden>
-        <div id="calc-ai-panel"></div>
-      </div>
-
+      <SwitchEstimate />
       <!-- Flush Fight Log Band -->
       <div class="calc-log-band">
         <div class="calc-log-hdr flex justify-between items-center gap-2 mb-1">
@@ -1730,7 +1667,7 @@
             <span aria-hidden="true" class="ui-ic text-muted-foreground icon-[lucide--camera] shrink-0"></span>
             <span class="truncate">Pop-Out</span>
           </Button>
-          <Button variant="outline" size="sm" class="min-w-0 no-underline" href="#app-shiny-rates">
+          <Button variant="outline" size="sm" class="min-w-0 no-underline" href="/ref/app-shiny-rates">
             <span aria-hidden="true" class="ui-ic text-muted-foreground icon-[lucide--chart-column] shrink-0"></span>
             <span class="truncate">Odds Table</span>
           </Button>
@@ -1907,205 +1844,12 @@
 
   <!-- PAGE: ZONE EXPLORER -->
   <ToolRoute page="zones">
-    <Card size="sm" class="gap-0 pf-card">
-      <CardHeader class="flex pf-card-hdr pf-hdr-inline">
-        <h3>
-          <span aria-hidden="true" class="ui-ic ui-ic-sky icon-[lucide--map]"></span> Zone Explorer
-        </h3>
-        <NativeSelect.Root
-          inline
-          class="pf-select pf-select-sm"
-          id="zrec-season"
-          aria-label="Filter zones by season"
-          onchange={() => {
-            api.pfRenderZoneRecs?.();
-          }}
-        >
-          <NativeSelect.Option value="-1">All Seasons</NativeSelect.Option>
-          <NativeSelect.Option value="0">Spring</NativeSelect.Option>
-          <NativeSelect.Option value="1">Summer</NativeSelect.Option>
-          <NativeSelect.Option value="2">Autumn</NativeSelect.Option>
-          <NativeSelect.Option value="3">Winter</NativeSelect.Option>
-        </NativeSelect.Root>
-      </CardHeader>
-      <Tabs.Root class="contents" value={profileTabs.zones} onValueChange={(v) => api.pfSetZoneMode?.(v)}>
-        <Tabs.List variant="guide" class="pf-seg-ctrl flex flex-wrap" aria-label="Zone mode">
-          <Tabs.Trigger class="pf-seg-btn pf-zmode active" data-zmode="missing" value="missing">
-            {@render missingDexLabel()}
-          </Tabs.Trigger>
-          <Tabs.Trigger class="pf-seg-btn pf-zmode" data-zmode="one" value="one">
-            {@render missingDexLabel()} <span>= 1</span>
-          </Tabs.Trigger>
-          <Tabs.Trigger class="pf-seg-btn pf-zmode" data-zmode="owned" value="owned">
-            <span aria-hidden="true" class="icon-[lucide--egg] size-4"></span>
-            <span data-i18n="pf.partyAndPC">{t('pf.partyAndPC')}</span>
-          </Tabs.Trigger>
-          {#each ['tracker', 'last'] as mode (mode)}
-            <Tabs.Trigger class="pf-seg-btn pf-zmode" data-zmode={mode} value={mode}>
-              <span data-i18n="nav.tracker">{t('nav.tracker')}</span>
-              {#if mode === 'last'}<span>= 1</span>{/if}
-            </Tabs.Trigger>
-          {/each}
-          <Tabs.Trigger class="pf-seg-btn pf-zmode" data-zmode="all" value="all">All Zones</Tabs.Trigger>
-        </Tabs.List>
-      </Tabs.Root>
-      {#if profileTabs.zones === 'owned'}
-        <div class="flex flex-wrap items-center gap-2 py-2">
-          <Label class="pf-chip-toggle">
-            <Checkbox
-              checked={dexPlanOptions.breeding}
-              onCheckedChange={(on) => {
-                dexPlanOptions.breeding = on;
-                api.pfRenderZoneRecs?.();
-              }}
-            /><span>{plannerLabel('Breeding ·')}</span> 🥚
-          </Label>
-          {#each ['protectMarked', 'protectEvent'] as const as option (option)}
-            <Label class="pf-chip-toggle">
-              <Checkbox
-                checked={dexPlanOptions[option]}
-                onCheckedChange={(on) => {
-                  dexPlanOptions[option] = on;
-                  api.pfRenderZoneRecs?.();
-                }}
-              /><span class="icon-[lucide--shield-check] size-4" aria-hidden="true"></span>{option === 'protectMarked'
-                ? '● ▲ ■ ♥ ★ ◆'
-                : '🎁'}{#if option === 'protectEvent'}<span>{plannerLabel('Events')}</span>{/if}
-            </Label>
-          {/each}
-          {#each ['living', 'pcOnly', 'fiveLevels', 'itemsOnHand', 'noItems'] as const as option (option)}
-            <Label
-              class="inline-flex cursor-pointer items-center gap-1.5 rounded-md border border-border bg-muted px-2 py-1 text-xs"
-            >
-              <Checkbox
-                checked={dexPlanOptions[option]}
-                onCheckedChange={(checked) => {
-                  dexPlanOptions[option] = checked;
-                  if (checked && option === 'itemsOnHand') {
-                    dexPlanOptions.noItems = false;
-                  }
-                  if (checked && option === 'noItems') {
-                    dexPlanOptions.itemsOnHand = false;
-                  }
-                  api.pfRenderZoneRecs?.();
-                }}
-              />
-              {#if option === 'living'}
-                <span aria-hidden="true" class="icon-[lucide--shield-check] size-4"></span>
-                <span data-i18n="pf.livingDex">{t('pf.livingDex')}</span>
-              {:else if option === 'pcOnly'}
-                <span aria-hidden="true" class="icon-[lucide--shield-check] size-4"></span>
-                <span data-i18n="nav.team">{t('nav.team')}</span>
-              {:else if option === 'fiveLevels'}
-                <span class="icon-[lucide--trending-up] size-4" aria-hidden="true"></span>
-                (+1–5)
-              {:else}
-                <span data-i18n="map.itemsShort">{t('map.itemsShort')}</span>
-                {#if option === 'noItems'}= 0{:else}🎒 ✓{/if}
-              {/if}
-            </Label>
-          {/each}
-        </div>
-      {/if}
-      {#if ['missing', 'one', 'all'].includes(profileTabs.zones)}
-        <Label class="pf-chip-toggle">
-          <Checkbox
-            checked={dexPlanOptions.visited}
-            onCheckedChange={(on) => {
-              dexPlanOptions.visited = on;
-              api.pfRenderZoneRecs?.();
-            }}
-          /><span data-i18n="search.cat.location">{t('search.cat.location')}</span> ✓
-        </Label>
-      {/if}
-      <div class="pf-zx-stats grid grid-cols-3 gap-2 my-2.5 mx-0" id="pf-zrec-stats"></div>
-      <InputGroup.Root inset class="pf-search-wrap pf-tool-subsearch">
-        <span aria-hidden="true" class="ui-ic pf-search-ic icon-[lucide--search]"></span>
-        <InputGroup.Input
-          type="search"
-          class="pf-input"
-          id="zrec-q"
-          aria-label="Filter by zone or missing Pokémon"
-          placeholder="Filter by zone or missing Pokémon…"
-          oninput={() => {
-            api.pfRenderZoneRecs?.();
-          }}
-        />
-      </InputGroup.Root>
-      <div class="pf-chip-toggles inline-flex items-center gap-1.5 flex-wrap" id="zrec-hide-wrap" hidden>
-        <Label
-          class="pf-chip-toggle inline-flex items-center gap-1.5 box-border h-7 py-0 px-2 rounded-md border border-border bg-muted text-muted-foreground text-xs font-bold cursor-pointer select-none whitespace-nowrap transition-colors"
-        >
-          <Checkbox
-            id="zrec-hide-done"
-            checked={profileChecks['zrec-hide-done']}
-            onCheckedChange={(checked) => {
-              setCompletionFilter('zrec-hide-done', checked);
-              api.pfRenderZoneRecs?.();
-            }}
-          /> Hide completed
-        </Label>
-      </div>
-      <div class="pf-zrec-list" id="pf-zrec-list"></div>
-    </Card>
+    <ZoneExplorer snapshot={zoneExplorer.snapshot} />
   </ToolRoute>
 
   <!-- PAGE: TRAINER BATTLE POKEDEX -->
   <ToolRoute page="trainers">
-    <div class="pf-trdex-card pf-trdex-workbench rounded-[8px] border border-border bg-card overflow-hidden">
-      <div id="pf-trdex-kpis"></div>
-      <div
-        class="pf-trdex-toolbar flex flex-col sm:flex-row sm:items-center gap-2 px-3 py-2.5 sm:px-4 border-b border-border bg-card"
-      >
-        <InputGroup.Root inset class="pf-search-wrap w-full sm:flex-[1_1_220px]">
-          <span aria-hidden="true" class="ui-ic pf-search-ic left-3! icon-[lucide--search]"></span>
-          <InputGroup.Input
-            type="search"
-            class="pf-input pl-9!"
-            id="trdex-q"
-            aria-label="Search trainers or areas"
-            placeholder="Search trainers or areas…"
-            oninput={() => {
-              api.pfRenderTrainerDex?.();
-            }}
-          />
-        </InputGroup.Root>
-        <div class="pf-chip-toggles pf-trdex-filters flex items-center gap-2 w-full sm:w-auto">
-          <Label
-            class="pf-chip-toggle inline-flex items-center gap-1.5 box-border h-8 py-0 px-2.5 rounded-[6px] border border-border bg-[var(--surface-elevated)] text-muted-foreground text-xs font-semibold cursor-pointer select-none whitespace-nowrap transition-colors shrink-0"
-          >
-            <Checkbox
-              id="trdex-hide-done"
-              checked={profileChecks['trdex-hide-done']}
-              onCheckedChange={(checked) => {
-                setCompletionFilter('trdex-hide-done', checked);
-                api.pfRenderTrainerDex?.();
-              }}
-            /> Hide defeated
-          </Label>
-          <NativeSelect.Root
-            inline
-            class="pf-select pf-select-sm pf-trdex-tier min-w-0 flex-1 sm:flex-none max-w-none!"
-            aria-label="Trainer tier"
-            value={profileTabs.trainers}
-            onchange={(event) => {
-              profileTabs.trainers = event.currentTarget.value;
-              api.pfRenderTrainerDex?.();
-            }}
-          >
-            <NativeSelect.Option value="all">All trainers</NativeSelect.Option>
-            <NativeSelect.Option value="boss">Bosses only</NativeSelect.Option>
-            <NativeSelect.Option value="marked">Tough trainers and minibosses</NativeSelect.Option>
-            <NativeSelect.Option value="miniboss">Minibosses only</NativeSelect.Option>
-            <NativeSelect.Option value="tough">Tough trainers only</NativeSelect.Option>
-            <NativeSelect.Option value="specialist">Specialists only</NativeSelect.Option>
-            <NativeSelect.Option value="regular">Regular trainers only</NativeSelect.Option>
-          </NativeSelect.Root>
-        </div>
-      </div>
-      <div id="pf-tower"></div>
-      <div class="pf-trdex-ledger" id="pf-trdex-list"></div>
-    </div>
+    <TrainerExplorer />
     <div class="mt-3 flex justify-end px-1">
       <Button
         variant="link"
@@ -2188,7 +1932,7 @@
       <CardHeader class="flex pf-card-hdr pf-tool-hdr">
         <div class="pf-tool-hdr-l flex items-center gap-2 flex-wrap min-w-0 max-w-full">
           <h3>
-            <span aria-hidden="true" class="ui-ic icon-[lucide--shield]"></span> Pokémon Comparator
+            <UiIcon icon="icon-[lucide--shield]" /> Pokémon Comparator
           </h3>
           <Badge variant="outline" class="pf-pill">Stat Winners Highlighted</Badge>
         </div>
@@ -2201,15 +1945,10 @@
           }}
           title="Load Slot 1 vs Slot 2 directly into the Damage Calculator"
         >
-          <span aria-hidden="true" class="ui-ic ui-ic-red icon-[lucide--swords]"></span> Calc 1 vs 2
+          <UiIcon icon="icon-[lucide--swords]" tone="ui-ic-red" /> Calc 1 vs 2
         </Button>
       </CardHeader>
-      <div class="pf-cmp-sels grid grid-cols-[repeat(3,_minmax(0,_1fr))] gap-2 mb-2.5">
-        <div class="pf-combo" id="cmp-combo-0" data-placeholder="Slot 1 Pokémon…"></div>
-        <div class="pf-combo" id="cmp-combo-1" data-placeholder="Slot 2 Pokémon…"></div>
-        <div class="pf-combo" id="cmp-combo-2" data-placeholder="Slot 3 Pokémon (optional)…"></div>
-      </div>
-      <div class="pf-cmp-grid" id="pf-cmp-grid"></div>
+      <SpeciesComparison />
     </Card>
   </ToolRoute>
 
@@ -2223,7 +1962,7 @@
           <h3
             class="m-0 inline-flex items-center gap-1.5 font-mono text-[10.5px] font-bold uppercase tracking-[0.12em] text-foreground"
           >
-            <span aria-hidden="true" class="ui-ic text-muted-foreground icon-[lucide--save]"></span> Save Backup Vault
+            <UiIcon icon="icon-[lucide--save]" tone="text-muted-foreground" /> Save Backup Vault
           </h3>
           <Button
             variant="outline"
@@ -2257,7 +1996,7 @@
           <h3
             class="m-0 inline-flex items-center gap-1.5 font-mono text-[10.5px] font-bold uppercase tracking-[0.12em] text-foreground"
           >
-            <span aria-hidden="true" class="ui-ic ui-ic-sky icon-[lucide--link]"></span> Memory Link
+            <UiIcon icon="icon-[lucide--link]" tone="ui-ic-sky" /> Memory Link
           </h3>
           <Badge variant="outline" class="pf-pill" id="ml-status-pill">Ready</Badge>
         </div>
@@ -2290,7 +2029,7 @@
               api.pfUnlockMemoryLinkDirect?.();
             }}
           >
-            <span aria-hidden="true" class="ui-ic icon-[lucide--link]"></span> Unlock Memory Link
+            <UiIcon icon="icon-[lucide--link]" /> Unlock Memory Link
           </Button>
           <Label
             class={[
@@ -2299,7 +2038,7 @@
             ]}
             title="Optional: select a .sav or .dsv file to generate a patched copy"
           >
-            <span aria-hidden="true" class="ui-ic ui-ic-amber icon-[lucide--box]"></span> Patch .sav Copy…
+            <UiIcon icon="icon-[lucide--box]" tone="ui-ic-amber" /> Patch .sav Copy…
             <Input
               type="file"
               id="ml-file-in"
@@ -2320,7 +2059,7 @@
               api.pfDownloadMemoryLinkCopy?.();
             }}
           >
-            <span aria-hidden="true" class="ui-ic icon-[lucide--download]"></span> Download Patched Copy
+            <UiIcon icon="icon-[lucide--download]" /> Download Patched Copy
           </Button>
         </div>
       </section>
@@ -2328,281 +2067,197 @@
   </ToolRoute>
 </section>
 
-<dialog
+<ActionDialog
   id="pf-share-modal"
-  class="qr-modal"
-  aria-labelledby="pf-share-title"
-  onclick={(event) => {
-    if (event.target === event.currentTarget) api.pfCloseShareModal?.();
-  }}
-  oncancel={(event) => {
-    event.preventDefault();
-    api.pfCloseShareModal?.();
-  }}
+  titleId="pf-share-title"
+  closeLabel="Close Trainer Card export"
+  cardClass="max-w-[560px]!"
+  onDismiss={() => api.pfCloseShareModal?.()}
 >
-  <div class="qr-modal-card max-w-[560px]!">
-    <div class="qr-modal-hdr">
-      <h3 id="pf-share-title">
-        <span aria-hidden="true" class="ui-ic ui-ic-violet icon-[lucide--camera]"></span> Export Trainer Card
-      </h3>
-      <Button
-        variant="outline"
-        size="icon-sm"
-        type="button"
-        class="qr-close-btn text-base leading-none"
-        onclick={() => {
-          api.pfCloseShareModal?.();
-        }}
-        aria-label="Close Trainer Card export"
-      >
-        ×
-      </Button>
-    </div>
-    <div class="qr-modal-body" id="pf-share-body"></div>
-  </div>
-</dialog>
+  {#snippet title()}
+    <UiIcon icon="icon-[lucide--camera]" tone="ui-ic-violet" /> Export Trainer Card
+  {/snippet}
+  <div class="qr-modal-body" id="pf-share-body"></div>
+</ActionDialog>
 
-<dialog
+<ActionDialog
   id="uc-cfg-modal"
-  class="qr-modal"
-  aria-labelledby="uc-cfg-title"
-  onclick={(event) => {
-    if (event.target === event.currentTarget) api.ucCloseSettings?.();
-  }}
-  oncancel={(event) => {
-    event.preventDefault();
-    api.ucCloseSettings?.();
-  }}
+  titleId="uc-cfg-title"
+  closeLabel="Close Sync Key settings"
+  cardClass="max-w-[520px]!"
+  onDismiss={() => api.ucCloseSettings?.()}
 >
-  <div class="qr-modal-card max-w-[520px]!">
-    <div class="qr-modal-hdr">
-      <h3 id="uc-cfg-title">
-        <span aria-hidden="true" class="ui-ic icon-[lucide--settings]"></span> Sync Key &amp; Server Settings
-      </h3>
-      <Button
-        variant="outline"
-        size="icon-sm"
-        type="button"
-        class="qr-close-btn text-base leading-none"
-        onclick={() => {
-          api.ucCloseSettings?.();
-        }}
-        aria-label="Close Sync Key settings"
-      >
-        ×
-      </Button>
-    </div>
-    <div class="qr-modal-body uc-cfg-modal-body">
-      <Field.Field class="uc-cfg-field flex flex-col gap-1.5">
-        <Field.Label for="uc-synckey-input">Cross-Device Sync Key</Field.Label>
-        <div class="pf-row">
-          <Input
-            type="text"
-            class="pf-input flex-1!"
-            id="uc-synckey-input"
-            placeholder="Paste UC1:… Sync Key from another device"
-          />
-          <Button
-            variant="default"
-            size="sm"
-            type="button"
-            onclick={() => {
-              api.ucApplySyncKey?.();
-            }}
-          >
-            Link Key
-          </Button>
-          <Button
-            variant="outline"
-            size="sm"
-            type="button"
-            onclick={() => {
-              api.ucCopySyncKey?.();
-            }}
-          >
-            <span aria-hidden="true" class="ui-ic icon-[lucide--clipboard]"></span> Copy Key
-          </Button>
-        </div>
-        <Field.Description class="pf-muted text-xs! mt-1!">
-          Links your private Cloud Saves &amp; Profile token across phone and desktop - zero account or password needed.
-        </Field.Description>
-      </Field.Field>
-      <Field.Field class="uc-cfg-field flex flex-col gap-1.5">
-        <Field.Label for="uc-url-input">Unova Connect Relay Server</Field.Label>
-        <div class="pf-row">
-          <Input
-            type="text"
-            class="pf-input flex-1!"
-            id="uc-url-input"
-            placeholder="https://unova-link.arcanus-studio.workers.dev"
-          />
-          <Button
-            variant="default"
-            size="sm"
-            type="button"
-            onclick={() => {
-              api.ucSaveUrl?.();
-            }}
-          >
-            Save Server
-          </Button>
-        </div>
-      </Field.Field>
-    </div>
-  </div>
-</dialog>
-
-<dialog
-  id="uc-profile-modal"
-  class="qr-modal"
-  aria-labelledby="uc-pm-title"
-  onclick={(event) => {
-    if (event.target === event.currentTarget) api.ucCloseProfileModal?.();
-  }}
-  oncancel={(event) => {
-    event.preventDefault();
-    api.ucCloseProfileModal?.();
-  }}
->
-  <div class="qr-modal-card max-w-[520px]!">
-    <div class="qr-modal-hdr">
-      <h3 id="uc-pm-title">
-        <span aria-hidden="true" class="ui-ic ui-ic-sky icon-[lucide--user]"></span> Unova Connect Profile
-      </h3>
-      <Button
-        variant="outline"
-        size="icon-sm"
-        type="button"
-        class="qr-close-btn text-base leading-none"
-        onclick={() => {
-          api.ucCloseProfileModal?.();
-        }}
-        aria-label="Close profile"
-      >
-        ×
-      </Button>
-    </div>
-    <div class="qr-modal-body">
-      <div id="uc-pm-body"></div>
-    </div>
-  </div>
-</dialog>
-
-<dialog
-  id="ls-qr-modal"
-  class="qr-modal"
-  aria-labelledby="ls-qr-title"
-  onclick={(event) => {
-    if (event.target === event.currentTarget) api.lsCloseQrScanner?.();
-  }}
-  oncancel={(event) => {
-    event.preventDefault();
-    api.lsCloseQrScanner?.();
-  }}
->
-  <div class="qr-modal-card">
-    <div class="qr-modal-hdr">
-      <h3 id="ls-qr-title">
-        <span aria-hidden="true" class="ui-ic ui-ic-sky icon-[lucide--camera]"></span> Scan 3DS LiveSync QR
-      </h3>
-      <Button
-        variant="outline"
-        size="icon-sm"
-        type="button"
-        class="qr-close-btn text-base leading-none"
-        onclick={() => {
-          api.lsCloseQrScanner?.();
-        }}
-        aria-label="Close QR scanner"
-      >
-        ×
-      </Button>
-    </div>
-    <div class="qr-modal-body">
-      <div
-        id="ls-qr-video-wrap"
-        class="qr-video-wrap relative w-full aspect-[4/3] rounded-xl overflow-hidden bg-background mb-2.5 border border-emerald-500/45"
-        hidden
-      >
-        <video id="ls-qr-video" playsinline muted autoplay></video>
-        <div
-          class="qr-reticle absolute inset-[16%] rounded-xl pointer-events-none shadow-[0_0_0_9999px_rgba(2,6,23,.42)] border-2 border-emerald-400/90"
+  {#snippet title()}
+    <UiIcon icon="icon-[lucide--settings]" /> Sync Key &amp; Server Settings
+  {/snippet}
+  <div class="qr-modal-body uc-cfg-modal-body">
+    <Field.Field class="uc-cfg-field flex flex-col gap-1.5">
+      <Field.Label for="uc-synckey-input">Cross-Device Sync Key</Field.Label>
+      <div class="pf-row">
+        <Input
+          type="text"
+          class="pf-input flex-1!"
+          id="uc-synckey-input"
+          placeholder="Paste UC1:… Sync Key from another device"
+        />
+        <Button
+          variant="default"
+          size="sm"
+          type="button"
+          onclick={() => {
+            api.ucApplySyncKey?.();
+          }}
         >
-          <div
-            class="qr-scanline absolute left-[6%] right-[6%] h-0.5 top-[6%] [background:linear-gradient(90deg,_transparent,_#34d399,_transparent)] [box-shadow:0_0_8px_#34d399] [animation:qrBeam_2.1s_ease-in-out_infinite]"
-          ></div>
-        </div>
-      </div>
-      <div id="ls-qr-cam-bar" class="qr-cam-bar flex gap-2 mb-2.5" hidden>
+          Link Key
+        </Button>
         <Button
           variant="outline"
           size="sm"
           type="button"
-          class="flex-1"
-          id="ls-qr-flip-btn"
           onclick={() => {
-            api.lsQrSwitchCamera?.();
+            api.ucCopySyncKey?.();
           }}
         >
-          <span aria-hidden="true" class="ui-ic ui-ic-sky icon-[lucide--arrow-right-left]"></span> Switch Camera
+          <UiIcon icon="icon-[lucide--clipboard]" /> Copy Key
         </Button>
+      </div>
+      <Field.Description class="pf-muted text-xs! mt-1!">
+        Links your private Cloud Saves &amp; Profile token across phone and desktop - zero account or password needed.
+      </Field.Description>
+    </Field.Field>
+    <Field.Field class="uc-cfg-field flex flex-col gap-1.5">
+      <Field.Label for="uc-url-input">Unova Connect Relay Server</Field.Label>
+      <div class="pf-row">
+        <Input
+          type="text"
+          class="pf-input flex-1!"
+          id="uc-url-input"
+          placeholder="https://unova-link.arcanus-studio.workers.dev"
+        />
         <Button
-          variant="destructive"
+          variant="default"
           size="sm"
           type="button"
-          class="flex-1"
           onclick={() => {
-            api.lsCloseQrScanner?.();
+            api.ucSaveUrl?.();
           }}
         >
-          Stop Camera
+          Save Server
         </Button>
       </div>
-      <div id="ls-qr-status" class="qr-status">Point your camera at the C-Gear ONLINE QR code on your 3DS.</div>
-      <div class="qr-photo-actions grid grid-cols-[repeat(2,_minmax(0,_1fr))] gap-2">
-        <Label
-          class={[
-            buttonVariants({ variant: 'default', size: 'default' }),
-            'relative w-full has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring has-[:focus-visible]:ring-offset-1',
-          ]}
-        >
-          <span aria-hidden="true" class="ui-ic icon-[lucide--camera]"></span> Snap QR Photo
-          <Input
-            type="file"
-            id="ls-qr-cam-input"
-            accept="image/*"
-            capture="environment"
-            class="sr-only"
-            onchange={(event) => {
-              api.lsHandleQrFile?.(event.currentTarget);
-            }}
-          />
-        </Label>
-        <Label
-          class={[
-            buttonVariants({ variant: 'outline', size: 'default' }),
-            'relative w-full has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring has-[:focus-visible]:ring-offset-1',
-          ]}
-        >
-          <span aria-hidden="true" class="ui-ic ui-ic-violet icon-[lucide--camera]"></span> Pick QR Image
-          <Input
-            type="file"
-            id="ls-qr-file-input"
-            accept="image/*"
-            class="sr-only"
-            onchange={(event) => {
-              api.lsHandleQrFile?.(event.currentTarget);
-            }}
-          />
-        </Label>
-      </div>
-      <div class="pf-muted mt-2! text-xs! leading-snug!">
-        100% local in your browser. Works with live camera (HTTPS/localhost) and native phone camera photo capture on
-        local Wi-Fi (<code>http://</code>).
+    </Field.Field>
+  </div>
+</ActionDialog>
+
+<ActionDialog
+  id="uc-profile-modal"
+  titleId="uc-pm-title"
+  closeLabel="Close profile"
+  cardClass="max-w-[520px]!"
+  onDismiss={() => api.ucCloseProfileModal?.()}
+>
+  {#snippet title()}
+    <UiIcon icon="icon-[lucide--user]" tone="ui-ic-sky" /> Unova Connect Profile
+  {/snippet}
+  <div class="qr-modal-body">
+    <div id="uc-pm-body"></div>
+  </div>
+</ActionDialog>
+
+<ActionDialog
+  id="ls-qr-modal"
+  titleId="ls-qr-title"
+  closeLabel="Close QR scanner"
+  cardClass=""
+  onDismiss={() => api.lsCloseQrScanner?.()}
+>
+  {#snippet title()}
+    <UiIcon icon="icon-[lucide--camera]" tone="ui-ic-sky" /> Scan 3DS LiveSync QR
+  {/snippet}
+  <div class="qr-modal-body">
+    <div
+      id="ls-qr-video-wrap"
+      class="qr-video-wrap relative w-full aspect-[4/3] rounded-xl overflow-hidden bg-background mb-2.5 border border-emerald-500/45"
+      hidden
+    >
+      <video id="ls-qr-video" playsinline muted autoplay></video>
+      <div
+        class="qr-reticle absolute inset-[16%] rounded-xl pointer-events-none shadow-[0_0_0_9999px_rgba(2,6,23,.42)] border-2 border-emerald-400/90"
+      >
+        <div
+          class="qr-scanline absolute left-[6%] right-[6%] h-0.5 top-[6%] [background:linear-gradient(90deg,_transparent,_#34d399,_transparent)] [box-shadow:0_0_8px_#34d399] [animation:qrBeam_2.1s_ease-in-out_infinite]"
+        ></div>
       </div>
     </div>
+    <div id="ls-qr-cam-bar" class="qr-cam-bar flex gap-2 mb-2.5" hidden>
+      <Button
+        variant="outline"
+        size="sm"
+        type="button"
+        class="flex-1"
+        id="ls-qr-flip-btn"
+        onclick={() => {
+          api.lsQrSwitchCamera?.();
+        }}
+      >
+        <UiIcon icon="icon-[lucide--arrow-right-left]" tone="ui-ic-sky" /> Switch Camera
+      </Button>
+      <Button
+        variant="destructive"
+        size="sm"
+        type="button"
+        class="flex-1"
+        onclick={() => {
+          api.lsCloseQrScanner?.();
+        }}
+      >
+        Stop Camera
+      </Button>
+    </div>
+    <div id="ls-qr-status" class="qr-status">Point your camera at the C-Gear ONLINE QR code on your 3DS.</div>
+    <div class="qr-photo-actions grid grid-cols-[repeat(2,_minmax(0,_1fr))] gap-2">
+      <Label
+        class={[
+          buttonVariants({ variant: 'default', size: 'default' }),
+          'relative w-full has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring has-[:focus-visible]:ring-offset-1',
+        ]}
+      >
+        <UiIcon icon="icon-[lucide--camera]" /> Snap QR Photo
+        <Input
+          type="file"
+          id="ls-qr-cam-input"
+          accept="image/*"
+          capture="environment"
+          class="sr-only"
+          onchange={(event) => {
+            api.lsHandleQrFile?.(event.currentTarget);
+          }}
+        />
+      </Label>
+      <Label
+        class={[
+          buttonVariants({ variant: 'outline', size: 'default' }),
+          'relative w-full has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring has-[:focus-visible]:ring-offset-1',
+        ]}
+      >
+        <UiIcon icon="icon-[lucide--camera]" tone="ui-ic-violet" /> Pick QR Image
+        <Input
+          type="file"
+          id="ls-qr-file-input"
+          accept="image/*"
+          class="sr-only"
+          onchange={(event) => {
+            api.lsHandleQrFile?.(event.currentTarget);
+          }}
+        />
+      </Label>
+    </div>
+    <div class="pf-muted mt-2! text-xs! leading-snug!">
+      100% local in your browser. Works with live camera (HTTPS/localhost) and native phone camera photo capture on
+      local Wi-Fi (<code>http://</code>).
+    </div>
   </div>
-</dialog>
+</ActionDialog>
 
 <ConfirmDeleteDialog
   bind:open={

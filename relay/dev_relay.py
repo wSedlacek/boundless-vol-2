@@ -1074,6 +1074,7 @@ class RelayServer:
                     'trainerName': pr.get('trainerName') or pr.get('name') or p['id'],
                     'trainerId': int(pr.get('trainerId') or 0),
                     'badges': int(st.get('badges') or pr.get('badges') or 0),
+                    'badgeTotal': 24 if st.get('badgeTotal') == 24 else 16,
                     'dexCaught': int(st.get('dexCaught') or pr.get('dexCaught') or 0),
                     'dexSeen': int(st.get('dexSeen') or pr.get('dexSeen') or 0),
                     'shinies': int(st.get('shinies') or pr.get('shinies') or 0),

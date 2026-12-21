@@ -1,4 +1,5 @@
 <script lang="ts">
+  import UiIcon from '$lib/components/layout/UiIcon.svelte';
   import { Button } from '$lib/components/ui/button';
   import { t } from '../lib/i18n';
   import { appState } from '../lib/state.svelte';
@@ -51,7 +52,7 @@
     aria-current={appState.view === 'guide' ? 'page' : undefined}
     onclick={() => go('guide')}
   >
-    <span aria-hidden="true" class="ui-ic icon-[lucide--book-open]"></span>
+    <UiIcon icon="icon-[lucide--book-open]" />
     <span>{t('search.cat.section', 'Guide')}</span>
   </Button>
   <Button
@@ -72,7 +73,7 @@
     aria-label={t('nav.search', 'Search')}
     onclick={openSearch}
   >
-    <span aria-hidden="true" class="ui-ic icon-[lucide--search]"></span>
+    <UiIcon icon="icon-[lucide--search]" />
     <span>{t('nav.search', 'Search')}</span>
   </Button>
   <Button
@@ -82,7 +83,7 @@
     aria-current={appState.view === 'map' ? 'page' : undefined}
     onclick={openMap}
   >
-    <span aria-hidden="true" class="ui-ic icon-[lucide--map]"></span>
+    <UiIcon icon="icon-[lucide--map]" />
     <span>{t('map.short', 'Map')}</span>
   </Button>
   <Button
@@ -92,7 +93,7 @@
     aria-current={toolsActive ? 'page' : undefined}
     onclick={() => go('tools')}
   >
-    <span aria-hidden="true" class="ui-ic icon-[lucide--wrench]"></span>
+    <UiIcon icon="icon-[lucide--wrench]" />
     <span>Tools</span>
   </Button>
 </nav>

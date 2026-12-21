@@ -1,3 +1,5 @@
+import { isHtmlElement } from './dom-guards';
+
 /**
  * Topmost-modal shortcuts: J activates `.gm-walk-btn`; D toggles a single tracker checkbox.
  * D is disabled on multi-checkbox modals (Tracker, map drawer) to prevent accidental toggles.
@@ -159,9 +161,9 @@ function scheduleRefresh(): void {
 }
 
 function isTyping(t: EventTarget | null): boolean {
-  const el = t as HTMLElement | null;
+  const el = isHtmlElement(t) ? t : null;
 
-  if (!el) {
+  if (!el || el.matches('input.trk-cb[type="checkbox"]')) {
     return false;
   }
 

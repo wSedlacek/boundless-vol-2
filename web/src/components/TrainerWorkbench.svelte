@@ -1,4 +1,8 @@
 <script lang="ts">
+  import { Input } from '$lib/components/ui/input';
+  import { Label } from '$lib/components/ui/label';
+  import * as NativeSelect from '$lib/components/ui/native-select';
+  import SegmentedControl from '$lib/components/layout/SegmentedControl.svelte';
   import { Button } from '$lib/components/ui/button';
   import { CopyButton } from '$lib/components/ui-extras/copy-button/index.js';
   import { DEX, ITEMS_DB, MOVES, ensureCoreLoaded, ensureDexLoaded } from '$lib/data';
@@ -267,8 +271,10 @@
   <p class="my-2 text-sm">Draft a route battle, test its damage and share the team. Changes stay on this device.</p>
   {#if loading}<p>Loading teams…</p>{:else if proposal && route && mon}
     <div class="flex flex-wrap items-center gap-2">
-      <label>
-        Trainer<select
+      <Label class="grid gap-1 min-w-0 max-w-full text-sm">
+        Trainer<NativeSelect.Root
+          inline
+          class="w-full max-w-full"
           value={route.id}
           onchange={(e) => {
             const t = routes.find((r) => r.id === Number(e.currentTarget.value));
@@ -278,13 +284,13 @@
           {#each routes as t (t.id)}<option value={t.id}>
               {t.name} · #{t.id}{t.challenge ? ' · ' + t.challenge.tier : t.lesson ? ' · specialist' : ''}
             </option>{/each}
-        </select>
-      </label>
-      <label>
-        Format<select bind:value={format}>
+        </NativeSelect.Root>
+      </Label>
+      <Label class="grid gap-1 min-w-0 max-w-full text-sm">
+        Format<NativeSelect.Root inline class="w-full max-w-full" bind:value={format}>
           {#each ['Single', 'Double', 'Triple', 'Rotation'] as name (name)}<option>{name}</option>{/each}
-        </select>
-      </label>
+        </NativeSelect.Root>
+      </Label>
       {#if route.challenge}<Button variant="outline" size="sm" onclick={() => route && select(route, !proposal?.mode)}>
           Load {proposal.mode ? 'standard' : 'Challenge'} team
         </Button>{/if}
@@ -301,14 +307,11 @@
         {route.challenge.responses.join(' ')}
       </p>{/if}
     <div class="my-3 flex flex-wrap gap-2">
-      {#each proposal.pokemon as member, i (i)}<Button
-          variant={i === slot ? 'default' : 'outline'}
-          size="sm"
-          aria-pressed={i === slot}
-          onclick={() => (slot = i)}
-        >
-          {i + 1} · {member.species}
-        </Button>{/each}
+      <SegmentedControl
+        label="Team"
+        options={proposal.pokemon.map((member, i) => `${i + 1} · ${member.species}`)}
+        bind:selected={slot}
+      />
       {#if !route.challenge}
         <Button
           variant="outline"
@@ -337,8 +340,10 @@
       {/if}
     </div>
     <div class="grid gap-3 sm:grid-cols-2">
-      <label>
-        Species<select
+      <Label class="grid gap-1 min-w-0 max-w-full text-sm">
+        Species<NativeSelect.Root
+          inline
+          class="w-full max-w-full"
           disabled={!!route.challenge}
           value={entry?.i}
           onchange={(e) => {
@@ -347,18 +352,23 @@
           }}
         >
           {#each nonMegaDex as p (p.i)}<option value={p.i}>{p.n}</option>{/each}
-        </select>
-      </label>
-      <label>
-        Base level<input disabled={!!route.challenge} type="number" min="1" max="100" bind:value={mon.level} />
-      </label>
-      <label>
-        Ability<select disabled={!!route.challenge} bind:value={mon.ability}>
+        </NativeSelect.Root>
+      </Label>
+      <Label class="grid gap-1 min-w-0 max-w-full text-sm">
+        Base level<Input disabled={!!route.challenge} type="number" min="1" max="100" bind:value={mon.level} />
+      </Label>
+      <Label class="grid gap-1 min-w-0 max-w-full text-sm">
+        Ability<NativeSelect.Root
+          inline
+          class="w-full max-w-full"
+          disabled={!!route.challenge}
+          bind:value={mon.ability}
+        >
           {#each [...new Set([mon.ability, ...(entry?.ab ?? [])])] as a (a)}<option>{a}</option>{/each}
-        </select>
-      </label>
-      <label>
-        Held item<input
+        </NativeSelect.Root>
+      </Label>
+      <Label class="grid gap-1 min-w-0 max-w-full text-sm">
+        Held item<Input
           list="route-items"
           value={mon.item ?? ''}
           oninput={(e) => {
@@ -368,10 +378,10 @@
             }
           }}
         />
-      </label>
+      </Label>
       {#each [0, 1, 2, 3] as i (i)}
-        <label>
-          Move {i + 1}<input
+        <Label class="grid gap-1 min-w-0 max-w-full text-sm">
+          Move {i + 1}<Input
             list="route-moves"
             value={mon.moves[i] ?? ''}
             disabled={i > mon.moves.length}
@@ -383,7 +393,7 @@
               }
             }}
           />
-        </label>
+        </Label>
       {/each}
     </div>
     <datalist id="route-moves">
@@ -393,11 +403,11 @@
       {#each itemOptions as [id, name] (id)}<option value={name}></option>{/each}
     </datalist>
     <div class="my-4 rounded-[6px] border border-border bg-[var(--surface-elevated)] p-3 text-sm">
-      <label>
-        Compare against<select bind:value={targetId}>
+      <Label class="grid gap-1 min-w-0 max-w-full text-sm">
+        Compare against<NativeSelect.Root inline class="w-full max-w-full" bind:value={targetId}>
           {#each DEX as p (p.i)}<option value={p.i}>{p.n}</option>{/each}
-        </select>
-      </label>
+        </NativeSelect.Root>
+      </Label>
       {#if damage && target}<p class="my-2">HP / Atk / Def / SpA / SpD / Spe · {damage.stats}</p>
         <strong>{damage.rolls.join(' · ') || 'No fixed-power attack selected'}</strong>
         <p>
@@ -447,7 +457,12 @@
           Download JSON
         </Button>{/if}
     </div>
-    <label>Import proposal<textarea rows="3" bind:value={paste}></textarea></label>
+    <Label class="grid gap-1 min-w-0 max-w-full text-sm">
+      Import proposal<textarea
+        class="min-w-0 w-full p-2 rounded-lg border border-input bg-background text-sm"
+        rows="3"
+        bind:value={paste}></textarea>
+    </Label>
     <Button variant="outline" size="sm" class="mt-2" onclick={() => restore(paste)}>Load JSON</Button>
     <p class="mt-2 text-xs text-muted-foreground">
       Run tools/validate_vol2.py --check-route FILE to check learnsets and progression before submitting.
@@ -455,26 +470,3 @@
   {/if}
   <p role="status" class="mt-2 text-xs text-muted-foreground">{status}</p>
 </details>
-
-<style>
-  label {
-    display: grid;
-    gap: 0.25rem;
-    min-width: 0;
-    font-size: 0.875rem;
-  }
-  select,
-  input,
-  textarea {
-    border: 1px solid var(--border);
-    border-radius: 6px;
-    padding: 0.5rem;
-    background: var(--background);
-    color: inherit;
-    min-width: 0;
-    max-width: 100%;
-  }
-  :disabled {
-    opacity: 0.65;
-  }
-</style>

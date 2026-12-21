@@ -8,8 +8,7 @@ import type { Plugin, ViteDevServer } from 'vite-plus';
 import { enhancedImages } from '@sveltejs/enhanced-img';
 import { svelte } from '@sveltejs/vite-plugin-svelte';
 import { router } from 'sv-router/vite-plugin';
-import { movesAtLevel } from './src/lib/static-encounters';
-import { assembleSectionHtml, collectTrainerGuideOrder, overlayPackedBlocks } from './src/lib/trainer-guide-order';
+import { guideDefinesPlugin } from './guide-defines';
 import { buildUnifiedChapterCardHtml } from './src/lib/guide/editorial-chapters';
 import type { RenderedBootShell } from './src/lib/ssr-boot-shell';
 import { syncShell } from './src/lib/sync-shell';
@@ -93,10 +92,10 @@ const townMapSources: Plugin = {
 function inlineBootShellPlugin(): Plugin {
   // Measure the header before the parser reaches the page. A streamed response
   // can paint the profile or walkthrough before the final inline script runs.
-  const ssrHeaderScript = `<script>(function(){try{var r=document.getElementById('ssr-shell');if(!r)return;var tpl=r.querySelector('#boot-header');tpl.replaceWith(tpl.content);var ds=document.documentElement.dataset;if(ds.view==='patcher'){r.querySelector('.qx-tab.active')?.classList.remove('active');r.querySelector('#tb-tools-btn')?.classList.add('active');}if(ds.syncBoot){r.querySelector('.qx-tab')?.classList.remove('active');r.querySelector('#tb-prof-btn')?.classList.add('active');}var mH=function(el){return el?Math.floor(el.getBoundingClientRect().height):0;};var sh=r.querySelector('#site-header');var nav=r.querySelector('.topbar');var qx=r.querySelector('.qx-ribbon');var jd=r.querySelector('#journey-dock');var nh=mH(nav);if(nh>20){var qh=qx?mH(qx):40;var jh=jd?mH(jd):0;var shH=mH(sh);var th=shH>20?shH:(nh+qh+jh);document.documentElement.style.setProperty('--nav-h',nh+'px');document.documentElement.style.setProperty('--qx-h',qh+'px');document.documentElement.style.setProperty('--journey-h',jh+'px');document.documentElement.style.setProperty('--topbar-h',th+'px');document.documentElement.style.setProperty('--hdr-offset',(th+12)+'px');if(ds.ssrHash)ds.headerMeasured='1';}var trkWrapBtn=r.querySelector('#tracker-btn');var trkBtn=r.querySelector('#tracker-btn .trk-pct-lbl')||r.querySelector('#tracker-btn span:last-child');try{var pct=localStorage.getItem('bb2_trk_pct_v1');if(pct&&/^\\d+(?:\\.\\d+)?$/.test(pct)){if(trkBtn)trkBtn.textContent=pct+'%';if(trkWrapBtn)trkWrapBtn.style.setProperty('--trk-pct',pct+'%');}var trk=JSON.parse(localStorage.getItem('bb2_vol2_tracker_v1')||'{}');if(trk){var js=r.querySelectorAll('.j-step[data-boss]');for(var j=0;j<js.length;j++){if(trk['boss:'+js[j].dataset.boss])js[j].classList.add('cleared');}}}catch(e){}var jSteps=r.querySelectorAll('#journey-bar .j-step');var jFill=r.querySelector('#journey-fill');var jBar=r.querySelector('#journey-bar');var jSc=r.querySelector('#journey-sc');if(jSteps.length>1&&jFill){var h=ds.bootSection||(location.hash||'').slice(1);var ci=0;if(h){for(var k=0;k<jSteps.length;k++){if(jSteps[k].dataset.sec===h){ci=k;break;}}}for(var k=0;k<jSteps.length;k++){jSteps[k].classList.toggle('current',k===ci);jSteps[k].classList.toggle('passed',k<ci);}var trkEl=jFill.parentElement;if(trkEl){var c0=jSteps[0].offsetLeft+jSteps[0].offsetWidth/2;var cN=jSteps[jSteps.length-1].offsetLeft+jSteps[jSteps.length-1].offsetWidth/2;var cI=jSteps[ci].offsetLeft+jSteps[ci].offsetWidth/2;if(cN>c0){trkEl.classList.add('is-ready');trkEl.style.left=c0.toFixed(1)+'px';trkEl.style.right='auto';trkEl.style.width=(cN-c0).toFixed(1)+'px';jFill.style.transform='scaleX('+(ds.bootFill||Math.max(0,Math.min(1,(cI-c0)/(cN-c0))).toFixed(4))+')';}else{trkEl.classList.add('is-ready');trkEl.style.left='0px';jFill.style.transform='scaleX('+(ds.bootFill||(ci/(jSteps.length-1)).toFixed(4))+')';delete ds.pendingProgress;}}if(jBar&&jBar.scrollWidth>jBar.clientWidth+2){var tl=jSteps[ci].offsetLeft-(jBar.clientWidth/2)+(jSteps[ci].offsetWidth/2);if(tl>36)jBar.scrollLeft=Math.max(0,tl);if(jSc){jSc.dataset.sfL=jBar.scrollLeft>3?'1':'0';jSc.dataset.sfR=(jBar.scrollWidth-jBar.clientWidth-jBar.scrollLeft)>3?'1':'0';}}}}catch(e){}})();</script>`;
+  const ssrHeaderScript = `<script>(function(){try{var r=document.getElementById('ssr-shell');if(!r)return;var tpl=r.querySelector('#boot-header');tpl.replaceWith(tpl.content);var ds=document.documentElement.dataset;var edition=ds.edition||'vol2';try{if(!ds.edition&&(ds.view==='vol3'||localStorage.getItem('bb2_guide_edition_v1')==='vol3'))edition='vol3'}catch{}ds.edition=edition;r.querySelectorAll('#tb-edition-switch [data-edition]').forEach(function(btn){var active=btn.dataset.edition===edition;btn.classList.toggle('active',active);btn.setAttribute('aria-pressed',String(active))});if(ds.view==='patcher'){r.querySelector('.qx-tab.active')?.classList.remove('active');r.querySelector('#tb-tools-btn')?.classList.add('active');}if(ds.syncBoot){r.querySelector('.qx-tab')?.classList.remove('active');r.querySelector('#tb-prof-btn')?.classList.add('active');}var mH=function(el){return el?Math.floor(el.getBoundingClientRect().height):0;};var sh=r.querySelector('#site-header');var nav=r.querySelector('.topbar');var qx=r.querySelector('.qx-ribbon');var jd=r.querySelector('#journey-dock');var nh=mH(nav);if(nh>20){var qh=qx?mH(qx):40;var jh=jd?mH(jd):0;var shH=mH(sh);var th=shH>20?shH:(nh+qh+jh);document.documentElement.style.setProperty('--nav-h',nh+'px');document.documentElement.style.setProperty('--qx-h',qh+'px');document.documentElement.style.setProperty('--journey-h',jh+'px');document.documentElement.style.setProperty('--topbar-h',th+'px');document.documentElement.style.setProperty('--hdr-offset',(th+12)+'px');if(ds.ssrHash)ds.headerMeasured='1';}var trkWrapBtn=r.querySelector('#tracker-btn');var trkBtn=r.querySelector('#tracker-btn .trk-pct-lbl')||r.querySelector('#tracker-btn span:last-child');try{var pct=localStorage.getItem(edition==='vol3'?'bb2_trk_pct_vol3_v1':'bb2_trk_pct_v1');if(pct&&/^\\d+(?:\\.\\d+)?$/.test(pct)){if(trkBtn)trkBtn.textContent=pct+'%';if(trkWrapBtn)trkWrapBtn.style.setProperty('--trk-pct',pct+'%');}var trk=JSON.parse(localStorage.getItem('bb2_vol2_tracker_v1')||'{}');if(trk){var js=r.querySelectorAll('.j-step[data-boss]');for(var j=0;j<js.length;j++){if(trk['boss:'+js[j].dataset.boss])js[j].classList.add('cleared');}}}catch(e){}var jSteps=r.querySelectorAll('#journey-bar .j-step');var jFill=r.querySelector('#journey-fill');var jBar=r.querySelector('#journey-bar');var jSc=r.querySelector('#journey-sc');if(jSteps.length>1&&jFill){var h=ds.bootSection||(location.hash||'').slice(1);var ci=0;if(h){for(var k=0;k<jSteps.length;k++){if(jSteps[k].dataset.sec===h){ci=k;break;}}}for(var k=0;k<jSteps.length;k++){jSteps[k].classList.toggle('current',k===ci);jSteps[k].classList.toggle('passed',k<ci);}var trkEl=jFill.parentElement;if(trkEl){var c0=jSteps[0].offsetLeft+jSteps[0].offsetWidth/2;var cN=jSteps[jSteps.length-1].offsetLeft+jSteps[jSteps.length-1].offsetWidth/2;var cI=jSteps[ci].offsetLeft+jSteps[ci].offsetWidth/2;if(cN>c0){trkEl.classList.add('is-ready');trkEl.style.left=c0.toFixed(1)+'px';trkEl.style.right='auto';trkEl.style.width=(cN-c0).toFixed(1)+'px';jFill.style.transform='scaleX('+(ds.bootFill||Math.max(0,Math.min(1,(cI-c0)/(cN-c0))).toFixed(4))+')';}else{trkEl.classList.add('is-ready');trkEl.style.left='0px';jFill.style.transform='scaleX('+(ds.bootFill||(ci/(jSteps.length-1)).toFixed(4))+')';delete ds.pendingProgress;}}if(jBar&&jBar.scrollWidth>jBar.clientWidth+2){var tl=jSteps[ci].offsetLeft-(jBar.clientWidth/2)+(jSteps[ci].offsetWidth/2);if(tl>36)jBar.scrollLeft=Math.max(0,tl);if(jSc){jSc.dataset.sfL=jBar.scrollLeft>3?'1':'0';jSc.dataset.sfR=(jBar.scrollWidth-jBar.clientWidth-jBar.scrollLeft)>3?'1':'0';}}}}catch(e){}})();</script>`;
   // Sync difficulty state off-DOM inside #boot-page before unwrapping it into
   // #ssr-shell so a streamed response can never paint a half-parsed .diff-cards grid.
-  const ssrDifficultyScript = `<script>(function(){var r=document.getElementById('ssr-shell');var tpl=r&&r.querySelector('#boot-page');try{if(!r)return;var root=tpl?tpl.content:r;var ds=document.documentElement.dataset;var d=(ds.diff==='easy'||ds.diff==='challenge')?ds.diff:'normal';var isMob=!!(window.matchMedia&&window.matchMedia('(max-width: 720px)').matches);var cards=root.querySelectorAll('.diff-card[data-diff-card]');var panesHtml='';for(var i=0;i<cards.length;i++){var c=cards[i],cm=c.dataset.diffCard||'normal',on=cm===d;c.classList.toggle('active',on);c.setAttribute('aria-checked',on?'true':'false');var cta=c.querySelector('.dc-cta');if(cta){var lbl=cta.querySelector('.dc-cta-lbl');if(!lbl){var idle=cta.dataset.ctaIdle||cta.textContent.trim()||'Select';if(!cta.dataset.ctaIdle)cta.dataset.ctaIdle=idle;cta.innerHTML='<svg class="ui-ic dc-cta-check" aria-hidden="true"><use href="#ic-check"/></svg><span class="dc-cta-lbl"></span>';lbl=cta.querySelector('.dc-cta-lbl');}if(lbl)lbl.textContent=on?(isMob?'Active':'Active Difficulty'):(isMob?'Select':(cta.dataset.ctaIdle||'Select'));}panesHtml+='<div class="diff-mob-pane'+(on?' active':'')+'" data-diff-pane="'+cm+'" aria-hidden="'+(on?'false':'true')+'">'+(c.querySelector('.dc-pitch')?.outerHTML||'')+(c.querySelector('.dc-specs')?.outerHTML||'')+(c.querySelector('.dc-who')?.outerHTML||'')+'</div>';}var md=root.querySelector('#diff-mob-detail');if(md&&panesHtml){md.dataset.diffCard=d;md.innerHTML=panesHtml;}}catch(e){}finally{if(tpl)tpl.replaceWith(tpl.content);}})();</script>`;
+  const ssrDifficultyScript = `<script>(function(){var r=document.getElementById('ssr-shell');var tpl=r&&r.querySelector('#boot-page');try{if(!r)return;var root=tpl?tpl.content:r;var ds=document.documentElement.dataset;var ed=root.querySelector('.edition-card.active .dc-cta-lbl')?.textContent;root.querySelectorAll('[data-edition-card]').forEach(function(card){var active=card.dataset.editionCard===ds.edition;card.classList.toggle('active',active);card.setAttribute('aria-checked',String(active));var label=card.querySelector('.dc-cta-lbl');if(label)label.textContent=active?ed:card.querySelector('.dc-cta').dataset.ctaIdle});var d=(ds.diff==='easy'||ds.diff==='challenge')?ds.diff:'normal';var isMob=!!(window.matchMedia&&window.matchMedia('(max-width: 720px)').matches);var cards=root.querySelectorAll('.diff-card[data-diff-card]');var panesHtml='';for(var i=0;i<cards.length;i++){var c=cards[i],cm=c.dataset.diffCard||'normal',on=cm===d;c.classList.toggle('active',on);c.setAttribute('aria-checked',on?'true':'false');var cta=c.querySelector('.dc-cta');if(cta){var lbl=cta.querySelector('.dc-cta-lbl');if(!lbl){var idle=cta.dataset.ctaIdle||cta.textContent.trim()||'Select';if(!cta.dataset.ctaIdle)cta.dataset.ctaIdle=idle;cta.innerHTML='<svg class="ui-ic dc-cta-check" aria-hidden="true"><use href="#ic-check"/></svg><span class="dc-cta-lbl"></span>';lbl=cta.querySelector('.dc-cta-lbl');}if(lbl)lbl.textContent=on?(isMob?'Active':'Active Difficulty'):(isMob?'Select':(cta.dataset.ctaIdle||'Select'));}panesHtml+='<div class="diff-mob-pane'+(on?' active':'')+'" data-diff-pane="'+cm+'" aria-hidden="'+(on?'false':'true')+'">'+(c.querySelector('.dc-pitch')?.outerHTML||'')+(c.querySelector('.dc-specs')?.outerHTML||'')+(c.querySelector('.dc-who')?.outerHTML||'')+'</div>';}var md=root.querySelector('#diff-mob-detail');if(md&&panesHtml){md.dataset.diffCard=d;md.innerHTML=panesHtml;}}catch(e){}finally{if(tpl)tpl.replaceWith(tpl.content);}})();</script>`;
 
   let devServer: ViteDevServer | undefined;
 
@@ -109,6 +108,8 @@ function inlineBootShellPlugin(): Plugin {
     const ssrServer = await createServer({
       configFile: false,
       root: __dirname,
+      // Builds can run alongside HMR. The shell's optimizer must never replace the live client chunks.
+      cacheDir: 'node_modules/.vite/boot-shell',
       resolve: {
         alias: {
           $lib: path.resolve(__dirname, 'src/lib'),
@@ -160,25 +161,11 @@ function inlineBootShellPlugin(): Plugin {
         const chunk = JSON.parse(fs.readFileSync(path.join(__dirname, 'public', section.chunkUrl), 'utf8'));
         const lead = /^<p class="lead-prose"[^>]*>.*?<\/p>/s.exec(chunk.shell)?.[0] ?? '';
         chapters[section.id] = [
-          section.chunkUrl,
+          '/' + section.chunkUrl,
           buildUnifiedChapterCardHtml(section.id, section.headerHtml, lead, { eagerArt: true }),
         ];
       }
-      // A milestone's data-boss tracks completion of the previous chapter.
-      // Resolve nested destinations by their owning chapter before painting the dock.
-      const locations: Record<string, string> = JSON.parse(
-        fs.readFileSync(path.join(__dirname, 'public', meta.data.idMap), 'utf8'),
-      );
-      const anchors: Record<string, string> = {};
-      for (const [id, location] of Object.entries(locations)) {
-        const section = location.split(':')[0];
-        if (!section || !chapters[section] || id === 'boss-red' || id === section) {
-          continue;
-        }
-        anchors[section] = (anchors[section] ?? ' ') + id + ' ';
-      }
       return html
-        .replace('/* chapter-anchor-data */ null', JSON.stringify(anchors).replaceAll('<', String.raw`\u003c`))
         .replace('/* chapter-preview-data */ null', JSON.stringify(chapters).replaceAll('<', String.raw`\u003c`))
         .replace('<div id="app"></div>', `<div id="app">${shell}</div>`);
     },
@@ -198,140 +185,8 @@ function spaFallbackPlugin(): Plugin {
   };
 }
 
-type JsonReader = (file: string) => any;
-
-// Ship just the moves shown on walkthrough cards. Loading the full Dex after
-// mounting each chapter would change its measured height during navigation.
-function encounterIndex(read: JsonReader) {
-  const { data } = read('src/generated/meta.json');
-  const dex: { i: number; ls: number[][]; t: number[] }[] = read(`public/${data.dex}`);
-  const byId = new Map(dex.map((p) => [p.i, p]));
-  const { MOVES } = read(`public/${data.core}`);
-  const cards = new Map();
-  const moves = new Map();
-  for (const file of fs.readdirSync(path.resolve(__dirname, 'public/chunks'))) {
-    if (!/^(?:ch-\d+|app-trades)\./u.test(file)) {
-      continue;
-    }
-    const blocks = read(`public/chunks/${file}`);
-    for (const html of Array.isArray(blocks) ? blocks : [blocks.shell, ...blocks.blocks]) {
-      if (typeof html !== 'string') {
-        continue;
-      }
-      for (const part of html
-        .split(/<div class="(?:gp-hero clk-card|trc-recv clk-link|tr-side tr-get clk-link)" /u)
-        .slice(1)) {
-        const id = Number(/data-dex="(\d+)"/u.exec(part)?.[1]);
-        const level = Number(/class="gp-lv-pill">[^0-9<]*(\d+)/u.exec(part)?.[1]);
-        if (!level) {
-          continue;
-        }
-        const mon = byId.get(id);
-        if (!mon) {
-          throw new Error(`Missing encounter species ${id} in ${file}`);
-        }
-        const ids = movesAtLevel(mon.ls, level);
-        cards.set(`${id}:${level}`, { ids, types: mon.t });
-        for (const mid of ids) {
-          moves.set(mid, MOVES[mid].slice(0, 6));
-        }
-      }
-    }
-  }
-  return { cards: Object.fromEntries(cards), moves: Object.fromEntries(moves) };
-}
-
-// Discover artwork dependencies without fetching or parsing card HTML during a fling.
-function guideArtIndex(read: JsonReader) {
-  const { guideSections } = read('src/generated/meta.json');
-  const order: Record<string, number[]> = {};
-  const maps: Record<string, string[][]> = {};
-  const sprites: Record<string, string[][]> = {};
-  for (const { id, chunkUrl, vblockCount } of guideSections) {
-    if (!vblockCount) {
-      continue;
-    }
-    const { blocks, packs, shell } = read('public/' + chunkUrl);
-    const fullBlocks = [...blocks];
-    // Summary and grid slots are often numbered after the route cards.
-    order[id] = Array.from(String(shell).matchAll(/data-vb="(\d+)"/gu), (match) => Number(match[1]));
-    for (const pack of packs) {
-      for (const [index, html] of read('public/' + pack.url).entries()) {
-        fullBlocks[pack.start + index] = html;
-      }
-    }
-    maps[id] = fullBlocks.map((html: string) => {
-      const keys = new Set<string>();
-      for (const match of html.matchAll(/data-(?:map|gym-layout)="([^"]+)"/gu)) {
-        if (match[1]) {
-          keys.add(match[1]);
-        }
-      }
-      return [...keys];
-    });
-    sprites[id] = fullBlocks.map((html: string) => [
-      ...new Set(
-        Array.from(
-          html.matchAll(/data-(mon|item|trspr)="([^"]+)"/gu),
-          ([, kind, key]) => kind?.charAt(0) + String(key),
-        ),
-      ),
-    ]);
-  }
-  return { maps, sprites, order };
-}
-
-function trainerGuideOrder(read: JsonReader): number[] {
-  const meta = read('src/generated/meta.json');
-  const trainers = read('public/' + meta.data.core).trainers;
-  const sections = meta.guideSections.map((sec: { chunkUrl: string; vblockCount?: number }) => {
-    const chunk = read('public/' + sec.chunkUrl);
-    const blocks = overlayPackedBlocks(
-      [...(chunk.blocks || [])],
-      (chunk.packs || []).map((pack: { start: number; url: string }) => ({
-        start: pack.start,
-        html: read('public/' + pack.url),
-      })),
-    );
-    return {
-      html: assembleSectionHtml(String(chunk.shell || ''), blocks, sec.vblockCount || 0),
-    };
-  });
-  return collectTrainerGuideOrder(sections, trainers, meta.trTidToKey || {});
-}
-
-// Compute guide build-time defines lazily during dev/build only, avoiding ~57 MB of
-// synchronous disk reads on every `vp lint`, `vp fmt`, or `vp test` invocation.
-function guideDefinesPlugin(): Plugin {
-  return {
-    name: 'bb2-guide-defines',
-    config(_cfg, { command, mode }) {
-      if ((command !== 'serve' && command !== 'build') || mode === 'test') {
-        return undefined;
-      }
-      const cache = new Map<string, unknown>();
-      const readJson: JsonReader = (file) => {
-        const abs = path.resolve(__dirname, file);
-        if (!cache.has(abs)) {
-          cache.set(abs, JSON.parse(fs.readFileSync(abs, 'utf8')));
-        }
-        return cache.get(abs);
-      };
-      const guideArt = guideArtIndex(readJson);
-      return {
-        define: {
-          __GUIDE_MAPS__: JSON.stringify(guideArt.maps),
-          __GUIDE_ORDER__: JSON.stringify(guideArt.order),
-          __GUIDE_SPRITES__: JSON.stringify(guideArt.sprites),
-          __GUIDE_ENCOUNTERS__: JSON.stringify(encounterIndex(readJson)),
-          __TRAINER_GUIDE_ORDER__: JSON.stringify(trainerGuideOrder(readJson)),
-        },
-      };
-    },
-  };
-}
-
 export default defineConfig({
+  cacheDir: 'node_modules/.vite/guide',
   base: '/',
   test: {
     // Keep the cold search-index budget independent of concurrent worker startup on CI.
@@ -633,52 +488,82 @@ export default defineConfig({
       input: { index: path.resolve(__dirname, 'index.html'), overlay: path.resolve(__dirname, 'overlay.html') },
       output: {
         // Keep shared UI dependencies out of the lazy profile bundle.
-        manualChunks(id) {
-          if (
-            id.endsWith('/guide-skeletons.ts') ||
-            id.includes('/node_modules/svelte-sonner/') ||
-            id.includes('/node_modules/focus-trap/') ||
-            id.includes('/node_modules/tabbable/')
-          ) {
-            return 'guide-ui';
-          }
+        codeSplitting: {
+          includeDependenciesRecursively: false,
+          groups: [
+            {
+              name(id) {
+                if (
+                  id.endsWith('/guide-skeletons.ts') ||
+                  id.includes('/node_modules/svelte-sonner/') ||
+                  id.includes('/node_modules/focus-trap/') ||
+                  id.includes('/node_modules/tabbable/')
+                ) {
+                  return 'guide-ui';
+                }
 
-          if (id.endsWith('/i18n.ts') || id.endsWith('/i18n-content.ts')) {
-            return 'i18n';
-          }
+                if (id.endsWith('/i18n.ts') || id.endsWith('/i18n-content.ts')) {
+                  return 'i18n';
+                }
 
-          if (id.includes('/node_modules/effect/')) {
-            return 'effect';
-          }
+                if (id.includes('/node_modules/effect/')) {
+                  return 'effect';
+                }
 
-          if (id.endsWith('/generated/meta.json')) {
-            return 'guide-data';
-          }
+                if (id.endsWith('/generated/meta.json')) {
+                  return 'guide-data';
+                }
 
-          if (id.endsWith('/editorial-art-contours.ts')) {
-            return 'guide-art-contours';
-          }
+                if (id.endsWith('/vol3-data.json')) {
+                  return 'vol3-data';
+                }
 
-          if (id.endsWith('/living-dex.ts')) {
-            return 'living-dex';
-          }
+                if (id.endsWith('/living-dex.ts')) {
+                  return 'living-dex';
+                }
 
-          if (id.endsWith('/damage-calc.ts')) {
-            return 'damage-calc';
-          }
+                if (id.endsWith('/damage-calc.ts')) {
+                  return 'damage-calc';
+                }
 
-          if (id.includes('/src/lib/guide/editorial') || id.endsWith('/editorial-art.ts')) {
-            return 'guide-editorial';
-          }
+                if (id.endsWith('/vol3-trainers.json')) {
+                  return 'vol3-trainers';
+                }
 
-          if (id.endsWith('/guide-engine.ts') || id.includes('/src/lib/guide/engine-')) {
-            return 'walkthrough';
-          }
+                if (
+                  id.endsWith('/bw1_gifts.json') ||
+                  id.endsWith('/vol3-editorial.ts') ||
+                  id.endsWith('/vol3-guide-data.ts') ||
+                  id.endsWith('/guide/chapter-names.ts') ||
+                  id.endsWith('/vol3-lookup.ts') ||
+                  id.endsWith('/vol3-walkthrough.ts')
+                ) {
+                  return 'vol3-editorial';
+                }
 
-          if (id.includes('/node_modules/jsqr/')) {
-            return 'jsqr';
-          }
-          return undefined;
+                if (id.endsWith('/editorial-art-contours.ts')) {
+                  return 'guide-art-contours';
+                }
+
+                if (id.endsWith('/damage-calc.ts')) {
+                  return 'damage-calc';
+                }
+
+                if (id.includes('/src/lib/guide/editorial') || id.endsWith('/editorial-art.ts')) {
+                  return 'guide-editorial';
+                }
+
+                if (id.endsWith('/guide-engine.ts') || id.includes('/src/lib/guide/engine-')) {
+                  return 'walkthrough';
+                }
+
+                if (id.includes('/node_modules/jsqr/')) {
+                  return 'jsqr';
+                }
+                return undefined;
+              },
+            },
+          ],
         },
       },
     },

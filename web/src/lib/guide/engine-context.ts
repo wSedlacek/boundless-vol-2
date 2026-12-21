@@ -5,17 +5,7 @@ import type { loadRomAnimation } from '../assets';
 import type { RouteGateMapEntry } from '../route-gates';
 import type { GuideRoute } from '../router';
 import type { getFormatMeta } from '../trainer-dossier';
-import type {
-  DexEntry,
-  Difficulty,
-  MapMeta,
-  MapPin,
-  MoveRow,
-  Starter,
-  ThemeMode,
-  TrainerMon,
-  TrainerRec,
-} from '../types';
+import type { DexEntry, MapMeta, MapPin, MoveRow, Starter, ThemeMode, TrainerMon, TrainerRec } from '../types';
 import { isHtmlElement } from '../dom-guards';
 import { MAPS_META } from '../data';
 import guideHeights from '../guide-heights.json';
@@ -115,6 +105,7 @@ export interface ScaledTrainerMon extends TrainerMon {
   n?: string;
   cardMode?: string;
   guideGift?: boolean;
+  encounterAnchor?: string;
   dist?: string;
   extra?: string;
   note?: string;
@@ -357,12 +348,14 @@ export interface GuideWindow extends Window {
   closeWorldMapModal?: (opts?: { animate?: boolean }) => void;
   filterWildHeld?: (inp?: HTMLInputElement | string | null) => void;
   hydrateGiftChoices?: () => void;
+  selectGift?: PreferencesController['selectGift'];
+  mountGuideCard?: (root: HTMLElement) => void;
   hydrateImgsNow?: (root: GuideDomRoot) => void;
   observeLazyImgs?: (root: GuideDomRoot) => void;
   openWorldMapModal?: (opts?: string | Record<string, string | number | boolean | undefined>) => void;
   pfOpenPartyMonDetails?: (idx: number) => void;
   pfRenderAll?: () => void;
-  pfRenderZoneRecs?: () => void;
+  jumpToGuideAnchor?: (anchorId: string) => void;
   scrollToAnchor?: (targetOrId: string | Element | null, opts?: ScrollAnchorOpts) => void;
   scrollToMapTarget?: (targetId: string) => void;
   selectNatureCell?: (td: HTMLElement, name: string, eff: string) => void;
@@ -390,28 +383,18 @@ export function isHtmlDetailsElement(value: EventTarget | Node | null | undefine
   return isHtmlElement(value) && value.tagName === 'DETAILS';
 }
 
-export function isDifficulty(value: string | undefined): value is Difficulty {
-  return value === 'easy' || value === 'normal' || value === 'challenge';
-}
-
+export { isDifficulty, DIFF_INDEX, trainerProgress } from './trainer-scaling';
 export function isStarter(value: string | undefined): value is Starter {
   return value === 'none' || value === 'snivy' || value === 'tepig' || value === 'oshawott';
 }
 
-export function enableKeyboardAction(element: HTMLElement): void {
-  if (!element.hasAttribute('tabindex')) {
-    element.setAttribute('tabindex', '0');
-  }
-}
-
+export { enableKeyboardAction } from '../keyboard-action';
 export function isModalOpen(el: Element | null | undefined): boolean {
   return Boolean(el && (el.classList.contains('open') || (isHtmlDialogElement(el) && el.open)));
 }
 
-export const DIFF_INDEX: Record<Difficulty, number> = { easy: 0, normal: 1, challenge: 2 };
 export const routeGateMaps = MAPS_META as Readonly<Record<string, RouteGateMapEntry | undefined>>;
 export const encounterIndex = __GUIDE_ENCOUNTERS__;
-export const trainerProgress = new Map<number, string>();
 
 export const VIEW_ROOT_ID: Record<string, string> = {
   guide: '#view-guide',
@@ -445,6 +428,7 @@ export function getGuideOrderGlobal(): Record<string, number[]> {
 export const ANCHOR_HOLD_MS = 1400;
 export const ANCHOR_PIN_EPS = 12;
 export const ANCHOR_CORRECT_EPS = 48;
+export const READING_MARGIN = 3400;
 export const BLOCK_MARGIN = 5600;
 export const SECTION_MARGIN = 6400;
 export const GIFT_CHOICE_KEY = 'bb2_guide_gift_choices_v1';
@@ -506,7 +490,6 @@ export interface GuidePrefsState {
   legCat: string;
   trCat: string;
   kiCat: string;
-  giftChoices: Record<string, string>;
 }
 
 export interface GuideLoaders {
@@ -613,6 +596,11 @@ export interface AtlasController {
   setAtlasZoomPct: (s: number) => void;
   fitAtlasZoom: () => void;
   toggleModalAtlasLabels: () => void;
+  openAtlasScene: (
+    title: string,
+    subtitle: string,
+    render: (body: HTMLElement, variants: HTMLElement) => () => void,
+  ) => void;
   openAtlasZoomByZid: (zid: number | string, chId?: string, grottoId?: number) => void;
   closeAtlasZoom: (opts?: { animate?: boolean }) => void;
   openInteriorMap: (zid: number | string) => void;
@@ -726,7 +714,6 @@ export interface TrackerController {
 export interface PreferencesController {
   switchSeason: (btn: HTMLElement | null | undefined, panelId: string) => void;
   applyGuideSeason: (root?: GuideDomRoot | null) => void;
-  filterRT: (el: Element | null | undefined) => void;
   filterTable: (inp: HTMLInputElement | null | undefined, tblId: string, immediate?: boolean) => void;
   setMartCat: (btn: HTMLElement, cat: string) => void;
   filterMarts: (immediate?: boolean) => void;
@@ -745,7 +732,8 @@ export interface PreferencesController {
   syncStarterBtns: () => void;
   setStarter: (st: string, anchorEl?: Element | null, fromGiftChoice?: boolean) => void;
   saveGiftChoices: () => void;
-  renderGiftChoiceState: (card: HTMLElement, chosenVal: string) => void;
+  resetGiftChoices: () => void;
+  selectGift: (group: string, value: string, options: Readonly<Record<string, string>>) => void;
   applyGiftChoice: (card: HTMLElement | null, nextVal: string, fromStarterSync?: boolean) => void;
   claimGiftChoice: (card: HTMLElement | null, val: string) => void;
   hydrateGiftChoices: () => void;
@@ -873,7 +861,6 @@ export function createEngineContext(loaders: GuideLoaders): {
     legCat: 'all',
     trCat: 'all',
     kiCat: 'all',
-    giftChoices: {},
   };
 
   const ctx: GuideEngineContext = {

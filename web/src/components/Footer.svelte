@@ -1,4 +1,5 @@
 <script lang="ts">
+  import UiIcon from '$lib/components/layout/UiIcon.svelte';
   import { Button } from '$lib/components/ui/button';
   import { Separator } from '$lib/components/ui/separator';
   import { Link } from '$lib/components/ui-extras/link/index.js';
@@ -42,7 +43,7 @@
             <svg class="ui-ic" aria-hidden="true"><use href="#ic-brand" /></svg>
           </span>
           <div class="ft-brand-titles">
-            <span class="ft-kicker">Pokémon Boundless Black 2 Vol. II</span>
+            <span class="ft-kicker">Pokémon Boundless Black 2 Vol. {appState.edition === 'vol3' ? 'III' : 'II'}</span>
             <strong class="ft-title">{t('footer.title')}</strong>
           </div>
         </div>
@@ -70,7 +71,7 @@
     </div>
 
     <div class="ft-disclaimer" role="note" aria-label="Fan Project Disclaimer">
-      <span aria-hidden="true" class="ui-ic icon-[lucide--shield]"></span>
+      <UiIcon icon="icon-[lucide--shield]" />
       <p>
         {t('footer.disclaimer')}
       </p>

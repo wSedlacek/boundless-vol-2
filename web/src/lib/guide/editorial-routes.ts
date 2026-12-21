@@ -1,4 +1,11 @@
-import { TCOL, TYPE_EFF, TYPES } from '../assets';
+import { routeMetadata, weaknessList } from '../components/guide/battle-details';
+import { MOVE_CAT_INDEX, battleMoveContent, moveButtonClass, moveHeading } from '../components/guide/battle-moves';
+import { resolveFolioIndex, atlasStamp, stackAtlasKey, layoutRouteDetails } from '../components/guide/atlas-frame';
+import { enableKeyboardAction } from '../keyboard-action';
+import { battleMon } from './battle-records';
+import { getScaledMon } from './trainer-scaling';
+import { renderBattleStats } from '../components/guide/stats';
+import { TYPE_EFF, TYPES, typeIconHtml } from '../assets';
 import {
   DEX,
   DEX_BY_DEXNUM,
@@ -15,7 +22,7 @@ import {
 import { isElement, isHtmlElement } from '../dom-guards';
 import { formatGenderBadgeHtml } from '../profile/battle-wire';
 import { computeMonDefense } from '../trainer-dossier';
-import { countTrackerCompletion } from './tracker';
+import { syncRouteFolioProgressV2 } from '../components/guide/route-progress';
 import { resolveEventAnchorTracker } from './pin-tracker';
 
 export interface AtlasKeyNodeLike {
@@ -81,7 +88,7 @@ type MoveEntryLike =
 
 interface ResolvedMoveMeta {
   readonly typeIdx: number | null;
-  readonly color: string | null;
+  readonly priority: number;
   readonly cat: number | null;
   readonly bp: number | null;
 }
@@ -222,10 +229,10 @@ function resolveMoveMeta(
   if (typeIdx === null) {
     typeIdx = extractMoveTypeIndex(entry);
   }
-  const color = typeIdx !== null ? (TCOL[typeIdx] ?? null) : null;
+
   return {
     typeIdx,
-    color,
+    priority: Array.isArray(entry) ? Number(entry[9] ?? 0) : 0,
     cat: extractMoveCat(entry),
     bp: extractMoveBp(entry),
   };
@@ -302,8 +309,6 @@ function resolveMonTypes(
   return hit?.t && hit.t.length > 0 ? hit.t : [];
 }
 
-const RT_STAT_LABELS = ['HP', 'ATK', 'DEF', 'SPA', 'SPD', 'SPE'] as const;
-
 interface MonStatSummary {
   readonly computed: boolean;
   readonly stats: readonly [number, number, number, number, number, number];
@@ -314,8 +319,8 @@ interface MonStatSummary {
 function resolveMonStatSummary(mon: HTMLElement, deps: RuntimeProfileDepsLike | undefined): MonStatSummary | null {
   const trMonKey = mon.dataset['trmon'] || '';
   if (trMonKey) {
-    const trMons = getTrainerMons();
-    const rec = Object.hasOwn(trMons, trMonKey) ? trMons[trMonKey] : undefined;
+    const raw = battleMon(trMonKey);
+    const rec = raw ? getScaledMon(raw) : undefined;
     const st = rec?.st;
     if (st && st.length >= 6 && st.every((v) => typeof v === 'number' && Number.isFinite(v) && v > 0)) {
       return {
@@ -344,6 +349,16 @@ function resolveMonStatSummary(mon: HTMLElement, deps: RuntimeProfileDepsLike | 
 }
 
 function injectMonStatStrip(mon: HTMLElement, doc: Document, deps: RuntimeProfileDepsLike | undefined): boolean {
+  const species = mon.querySelector<HTMLElement>('.rt-mon-top > b');
+  if (species && !species.hasAttribute('data-keyboard-action')) {
+    const id = Number(species.dataset['dex']) || battleMon(mon.dataset['trmon'] ?? '')?.i;
+    if (id) {
+      species.dataset['dex'] = String(id);
+      species.title = 'Open ' + species.textContent + ' Pokédex entry';
+      species.setAttribute('aria-haspopup', 'dialog');
+      enableKeyboardAction(species);
+    }
+  }
   const summary = resolveMonStatSummary(mon, deps);
   if (!summary) {
     return false;
@@ -362,40 +377,7 @@ function injectMonStatStrip(mon: HTMLElement, doc: Document, deps: RuntimeProfil
     strip.dataset['stTmk'] = trMonKey;
   }
 
-  let maxThreatStat = 0;
-  for (let si = 1; si < 6; si += 1) {
-    const sv = summary.stats[si] ?? 0;
-    if (sv > maxThreatStat) {
-      maxThreatStat = sv;
-    }
-  }
-
-  const frag = doc.createDocumentFragment();
-  for (let i = 0; i < 6; i += 1) {
-    const lbl = RT_STAT_LABELS[i] ?? 'HP';
-    const val = summary.stats[i] ?? 0;
-    const isUp = summary.computed && i > 0 && summary.pi === i;
-    const isDn = summary.computed && i > 0 && summary.mi === i && summary.mi !== summary.pi;
-    const isPeak = i > 0 && maxThreatStat > 0 && val >= maxThreatStat;
-    const cell = doc.createElement('div');
-    const modCls = isUp ? ' up' : isDn ? ' dn' : '';
-    const peakCls = isPeak
-      ? modCls
-        ? ' border-t-2 border-t-primary/70'
-        : ' border-t-2 border-t-primary/70 bg-surface-elevated/60'
-      : ' border-t-2 border-t-transparent';
-    cell.className = `v2-st${modCls}${peakCls}`;
-    if (isPeak) {
-      cell.title = `${lbl} ${val} (${summary.computed ? 'primary stat' : 'base stat'})`;
-    }
-    const lblEl = doc.createElement('span');
-    lblEl.textContent = lbl;
-    const valEl = doc.createElement('strong');
-    valEl.textContent = val > 0 ? String(val) : '-';
-    cell.append(lblEl, valEl);
-    frag.append(cell);
-  }
-  strip.replaceChildren(frag);
+  renderBattleStats(strip, summary.stats, summary.pi, summary.mi, summary.computed);
 
   if (!existing) {
     const weakEl = mon.querySelector<HTMLElement>('.v2-rt-weak');
@@ -437,29 +419,6 @@ function scheduleDeferredTrainerRefresh(): void {
     .catch(() => {});
 }
 
-function resolveRegionLabel(spread: HTMLElement): string {
-  const secId = spread.closest<HTMLElement>('section.chapter')?.id || '';
-  const match = /^ch-(\d+)$/.exec(secId);
-  if (match?.[1]) {
-    const num = Number.parseInt(match[1], 10);
-    return num >= 11 ? 'JOHTO' : 'UNOVA';
-  }
-  return 'ATLAS';
-}
-
-function resolveFolioIndex(spread: HTMLElement): string {
-  const parent = spread.closest<HTMLElement>('section.chapter, section.appendix');
-  if (parent) {
-    const spreads = [...parent.querySelectorAll<HTMLElement>('.route-spread')];
-    const idx = spreads.indexOf(spread);
-    if (idx >= 0) {
-      return String(idx + 1).padStart(2, '0');
-    }
-  }
-  const zid = spread.dataset['zid'];
-  return zid ? zid.slice(-2).padStart(2, '0') : '01';
-}
-
 function parseEncounterRatePercent(text: string | null | undefined): number {
   const m = /(\d+(?:\.\d+)?)\s*%/.exec(text || '');
   if (!m?.[1]) {
@@ -470,10 +429,6 @@ function parseEncounterRatePercent(text: string | null | undefined): number {
     return 12;
   }
   return Math.max(12, Math.min(100, Math.round(rate * 2)));
-}
-
-function syncRowCompletionState(spread: HTMLElement): { done: number; total: number } {
-  return countTrackerCompletion(spread, { syncRowClasses: true });
 }
 
 const HEADER_EXITS_ARROW_SVG =
@@ -874,6 +829,15 @@ function observeAtlasGateUpgrades(atlasKey: HTMLElement): void {
 }
 
 function resolveMonTypesForEl(mon: HTMLElement, deps: RuntimeProfileDepsLike | undefined): ReadonlyArray<number> {
+  const names =
+    mon.dataset['monTypes']?.split(' ') ??
+    Array.from(mon.querySelectorAll('.rt-types > .rt-type'), (pill) => pill.textContent?.trim() ?? '');
+  if (names?.length) {
+    const ids = names.map((name) => TYPE_INDEX_BY_SLUG[name.toLowerCase()]);
+    if (ids.every((id) => typeof id === 'number')) {
+      return ids;
+    }
+  }
   const sprKey = mon.querySelector<HTMLElement>('img.rt-spr')?.dataset['mon'] || '';
   const monTop = mon.querySelector<HTMLElement>('.rt-mon-top');
   const monName = monTop?.querySelector('b')?.textContent?.trim() || '';
@@ -883,54 +847,22 @@ function resolveMonTypesForEl(mon: HTMLElement, deps: RuntimeProfileDepsLike | u
   return resolveMonTypes(sprKey, monName, deps);
 }
 
-function injectMonTypePills(
-  mon: HTMLElement,
-  doc: Document,
-  deps: RuntimeProfileDepsLike | undefined,
-  prefetchedTypes?: ReadonlyArray<number>,
-): boolean {
-  if (mon.querySelector('.v2-rt-types, .rt-types')) {
+function injectMonTypePills(mon: HTMLElement, typeIds: readonly number[]): boolean {
+  if (mon.querySelector('.v2-rt-types')) {
     return true;
   }
-  const monTop = mon.querySelector<HTMLElement>('.rt-mon-top');
-  const typesSlot = mon.querySelector<HTMLElement>('.v2-rt-types-slot');
-  if (!monTop && !typesSlot) {
+  const target = mon.querySelector('.v2-rt-types-slot, .rt-mon-top');
+  if (!target) {
     return true;
   }
-  const typeIds = prefetchedTypes ?? resolveMonTypesForEl(mon, deps);
-  if (typeIds.length === 0) {
+  if (!typeIds.length) {
     return false;
   }
-  const pillWrap = doc.createElement('span');
-  pillWrap.className = 'v2-rt-types rt-types';
-  for (const ti of typeIds) {
-    const tName = TYPES[ti];
-    if (!tName) {
-      continue;
-    }
-    const pill = doc.createElement('i');
-    pill.className = `t-img t-bg-${tName.toLowerCase()}`;
-    pill.setAttribute('role', 'img');
-    pill.setAttribute('aria-label', tName);
-    pill.title = tName;
-    pillWrap.append(pill);
-  }
-  if (pillWrap.childElementCount > 0) {
-    if (typesSlot) {
-      typesSlot.append(pillWrap);
-    } else if (monTop) {
-      const lvEl = monTop.querySelector('.rt-lv');
-      if (lvEl) {
-        lvEl.after(pillWrap);
-      } else {
-        const abEl = monTop.querySelector('.rt-ab');
-        if (abEl) {
-          abEl.before(pillWrap);
-        } else {
-          monTop.append(pillWrap);
-        }
-      }
-    }
+  const pills = mon.querySelector('.rt-types') ?? mon.ownerDocument.createElement('span');
+  pills.classList.add('v2-rt-types', 'rt-types');
+  pills.innerHTML = typeIds.map((id) => (TYPES[id] ? typeIconHtml(TYPES[id]) : '')).join('');
+  if (!pills.parentElement) {
+    target.append(pills);
   }
   return true;
 }
@@ -955,38 +887,9 @@ function injectMonWeakRow(mon: HTMLElement, doc: Document, typeIds: ReadonlyArra
     [...TYPES],
     TYPE_EFF.map((row) => [...row]),
   );
-  if (def.weakAll.length === 0) {
-    return true;
-  }
-  const sorted = [...def.weakAll].sort((a, b) => b.mult - a.mult);
   const weakRow = doc.createElement('div');
-  weakRow.className = 'v2-rt-weak';
-  const lbl = doc.createElement('span');
-  lbl.className = 'v2-rt-wk-lbl v2-mono';
-  lbl.textContent = 'WEAK';
-  weakRow.append(lbl);
-  for (const w of sorted) {
-    const tName = TYPES[w.ti];
-    if (!tName) {
-      continue;
-    }
-    const is4x = w.mult >= 3.5;
-    const chip = doc.createElement('span');
-    chip.className = is4x ? 'v2-rt-wk-chip is-4x' : 'v2-rt-wk-chip';
-    chip.title = `${tName}: ${w.mult}× damage taken`;
-    const pill = doc.createElement('i');
-    pill.className = `t-img t-bg-${tName.toLowerCase()}`;
-    pill.setAttribute('role', 'img');
-    pill.setAttribute('aria-label', tName);
-    chip.append(pill);
-    if (is4x) {
-      const multEl = doc.createElement('b');
-      multEl.className = 'v2-rt-wk-4x v2-mono';
-      multEl.textContent = '4×';
-      chip.append(multEl);
-    }
-    weakRow.append(chip);
-  }
+  weakRow.className = 'v2-rt-weak v2-mc-weak';
+  weakRow.innerHTML = weaknessList(def.weakAll);
   const idCol = mon.querySelector<HTMLElement>('.v2-rt-id-col');
   if (idCol) {
     idCol.append(weakRow);
@@ -996,49 +899,30 @@ function injectMonWeakRow(mon: HTMLElement, doc: Document, typeIds: ReadonlyArra
   return true;
 }
 
-const CAT_TITLE: ReadonlyArray<string> = ['Status', 'Physical', 'Special'];
-
-function paintMoveRowBar(
-  row: HTMLElement,
-  monTypeIds: ReadonlyArray<number>,
-  deps: RuntimeProfileDepsLike | undefined,
-): boolean {
-  const bar = row.querySelector<HTMLElement>(':scope > .v2-tr-bar');
-  if (!bar) {
-    return true;
+function renderRouteMove(row: HTMLElement, types: readonly number[], deps: RuntimeProfileDepsLike | undefined) {
+  const { moveLink, mvName, mvType, mvCategory, mvPower } = row.dataset;
+  if (!mvName) {
+    return false;
   }
-  const mvEl = row.querySelector<HTMLElement>('[data-move-link], .rt-mv-chip, .v2-tr-mv-name');
-  const moveId = mvEl?.dataset['moveLink'] || '';
-  const mvType = mvEl?.dataset['mvType'] || '';
-  const moveName = mvEl?.textContent?.trim() || row.textContent?.trim() || '';
-  const meta = resolveMoveMeta(moveId, moveName, mvType, deps);
-  if (meta.color && !bar.style.background && !bar.style.backgroundColor) {
-    bar.style.background = meta.color;
+  const meta = resolveMoveMeta(moveLink ?? '', mvName, mvType ?? '', deps);
+  const category =
+    mvCategory === 'PHY' || mvCategory === 'SPC' || mvCategory === 'STA' ? MOVE_CAT_INDEX[mvCategory] : meta.cat;
+  const power = mvPower === undefined ? meta.bp : Number(mvPower);
+  const type = meta.typeIdx === null ? '' : (TYPES[meta.typeIdx] ?? '');
+  const stab = category !== null && category !== 0 && meta.typeIdx !== null && types.includes(meta.typeIdx);
+  const priority = Number(row.dataset['mvPriority'] ?? meta.priority);
+  const { content, title } = battleMoveContent({ name: mvName, type, category, power, stab, priority });
+  if (
+    row.title !== title ||
+    row.classList.contains('is-stab') !== stab ||
+    row.dataset['priority'] !== String(priority)
+  ) {
+    row.title = title;
+    row.classList.toggle('is-stab', stab);
+    row.dataset['priority'] = String(priority);
+    row.innerHTML = content;
   }
-  const doc = row.ownerDocument;
-  const isStab = meta.cat !== null && meta.cat !== 0 && meta.typeIdx !== null && monTypeIds.includes(meta.typeIdx);
-  if (mvEl) {
-    mvEl.classList.toggle('is-stab', isStab);
-    if (isStab && !mvEl.title) {
-      mvEl.title = '1.5× Same-Type Attack Bonus';
-    }
-  }
-  if (meta.cat !== null && !row.querySelector(':scope > .cat-img, :scope > .v2-mv-cat')) {
-    const catTitle = CAT_TITLE[meta.cat];
-    if (catTitle) {
-      const catEl = doc.createElement('i');
-      catEl.className = `cat-img cat-bg-${meta.cat}`;
-      catEl.setAttribute('role', 'img');
-      catEl.setAttribute('aria-label', catTitle);
-      catEl.title = catTitle;
-      row.append(catEl);
-    }
-    const pwEl = doc.createElement('span');
-    pwEl.className = 'v2-mv-pw';
-    pwEl.textContent = meta.bp !== null && meta.bp > 1 ? String(meta.bp) : meta.bp === 1 ? 'Var' : '-';
-    row.append(pwEl);
-  }
-  return Boolean(meta.color && meta.cat !== null);
+  return Boolean(type && category !== null);
 }
 
 function upgradeMoveListContainer(
@@ -1050,7 +934,7 @@ function upgradeMoveListContainer(
   if (container.dataset['v2Mvs'] === '1') {
     let allPainted = true;
     container.querySelectorAll<HTMLElement>(':scope > .v2-tr-mv').forEach((row) => {
-      if (!paintMoveRowBar(row, monTypeIds, deps)) {
+      if (!renderRouteMove(row, monTypeIds, deps)) {
         allPainted = false;
       }
     });
@@ -1069,69 +953,41 @@ function upgradeMoveListContainer(
     return allPainted;
   }
 
-  const moveSpans = [...container.querySelectorAll<HTMLElement>(':scope > [data-move-link], :scope > .rt-mv-chip')];
-  if (moveSpans.length > 0) {
-    container.dataset['v2Mvs'] = '1';
-    container.classList.add('v2-tr-mvs');
-    const frag = doc.createDocumentFragment();
-    let allPainted = true;
-    for (const mvSpan of moveSpans) {
-      const row = doc.createElement('div');
-      row.className = 'v2-tr-mv';
-      const bar = doc.createElement('span');
-      bar.className = 'v2-tr-bar';
-      bar.setAttribute('aria-hidden', 'true');
-      row.append(bar, mvSpan);
-      if (!paintMoveRowBar(row, monTypeIds, deps)) {
-        allPainted = false;
-      }
-      frag.append(row);
-    }
-    container.replaceChildren(frag);
-    return allPainted;
-  }
-
-  const rawText = (container.textContent || '').trim();
-  if (!rawText) {
-    return true;
-  }
-  const parts: Array<string> = [];
-  for (const rawPart of rawText.split(/\s*\/\s*/)) {
-    const trimmed = rawPart.trim();
-    if (trimmed) {
-      parts.push(trimmed);
-    }
-  }
-  if (parts.length === 0) {
-    return true;
-  }
-  container.dataset['v2Mvs'] = '1';
-  container.classList.add('v2-tr-mvs');
+  const chips = [...container.querySelectorAll<HTMLElement>(':scope > [data-move-link], :scope > .rt-mv-chip')];
+  const moves = chips.length
+    ? chips.map((chip) => ({ name: chip.textContent?.trim() ?? '', data: chip.dataset }))
+    : (container.textContent ?? '').split('/').map((name) => ({ name: name.trim(), data: undefined }));
   const frag = doc.createDocumentFragment();
   let allPainted = true;
-  for (const moveName of parts) {
-    const row = doc.createElement('div');
-    row.className = 'v2-tr-mv';
-    const bar = doc.createElement('span');
-    bar.className = 'v2-tr-bar';
-    bar.setAttribute('aria-hidden', 'true');
-    const nameSpan = doc.createElement('span');
-    nameSpan.className = 'v2-tr-mv-name';
-    nameSpan.textContent = moveName;
-    row.append(bar, nameSpan);
-    if (!paintMoveRowBar(row, monTypeIds, deps)) {
+  for (const { name, data } of moves) {
+    if (!name) {
+      continue;
+    }
+    const linked = Number(data?.['moveLink']) > 0;
+    const row = doc.createElement(linked ? 'button' : 'div');
+    row.className = 'v2-tr-mv v2-mv';
+    if (linked) {
+      row.setAttribute('type', 'button');
+      row.setAttribute('aria-haspopup', 'dialog');
+      row.className += ' ' + moveButtonClass;
+    }
+    for (const key of ['moveLink', 'mvType', 'mvCategory', 'mvPower', 'mvPriority']) {
+      if (data?.[key]) {
+        row.dataset[key] = data[key];
+      }
+    }
+    row.dataset['mvName'] = name;
+    if (!renderRouteMove(row, monTypeIds, deps)) {
       allPainted = false;
     }
     frag.append(row);
   }
+  container.dataset['v2Mvs'] = '1';
+  container.classList.add('v2-tr-mvs');
   container.replaceChildren(frag);
   return allPainted;
 }
 
-/**
- * Paints unpainted `.v2-tr-bar` move type bars and injects missing `.v2-rt-types`, `.v2-rt-weak`,
- * STAB stars, and move category/power badges on route and gym trainers once registries load.
- */
 function ensureRouteMonGenderBadge(mon: HTMLElement, doc: Document): void {
   const mediaSlot = mon.querySelector<HTMLElement>('.v2-rt-media');
   if (mediaSlot) {
@@ -1196,102 +1052,12 @@ export function refreshRouteTrainerMovesV2(
     stripAbilityBrackets(mon);
     ensureRouteMonGenderBadge(mon, doc);
     const monTypeIds = resolveMonTypesForEl(mon, deps);
-    injectMonTypePills(mon, doc, deps, monTypeIds);
+    injectMonTypePills(mon, monTypeIds);
     injectMonStatStrip(mon, doc, deps);
     injectMonWeakRow(mon, doc, monTypeIds);
     mon.querySelectorAll<HTMLElement>('.v2-tr-mv').forEach((row) => {
-      paintMoveRowBar(row, monTypeIds, deps);
+      renderRouteMove(row, monTypeIds, deps);
     });
-  }
-}
-
-/**
- * Synchronizes a V2 Route Cartographic Folio's header progress badge,
- * embedded 2px emerald progress bar, hide-done toggle state, row completion classes,
- * and deferred trainer move colors/type pills.
- */
-export function syncRouteFolioProgressV2(spread: HTMLElement): void {
-  const { done, total } = syncRowCompletionState(spread);
-  const pct = total > 0 ? Math.round((done / total) * 100) : 0;
-
-  const hdr = spread.querySelector<HTMLElement>(':scope > .rs-main-sec > .rs-hdr, :scope > .rs-hdr');
-  if (!hdr) {
-    return;
-  }
-
-  const badge = hdr.querySelector<HTMLElement>('[data-ed-route-prog]');
-  if (badge) {
-    badge.textContent = `${done} / ${total} DONE`;
-    badge.classList.toggle('is-complete', total > 0 && done === total);
-    badge.title = `${done} of ${total} checklist items completed in this route`;
-  }
-
-  const progLine = hdr.querySelector<HTMLElement>('[data-v2-rf-prog-line]');
-  if (progLine) {
-    progLine.style.width = `${pct}%`;
-  }
-
-  const hideBtn = hdr.querySelector<HTMLElement>('[data-ed-hide-done]');
-  if (hideBtn) {
-    hideBtn.remove();
-  }
-}
-
-function upgradeFolioHeader(spread: HTMLElement, mainSec: HTMLElement, folioNum: string, region: string): void {
-  const hdr = mainSec.querySelector<HTMLElement>(':scope > .rs-hdr');
-  if (!hdr) {
-    return;
-  }
-  const doc = spread.ownerDocument;
-  hdr.classList.add('v2-rf-hdr');
-
-  const hdrLeft = hdr.querySelector<HTMLElement>('.rs-hdr-left');
-  const titleEl = hdr.querySelector<HTMLElement>('.rs-title');
-  if (titleEl) {
-    titleEl.classList.add('v2-rf-title');
-  }
-  if (hdrLeft) {
-    hdrLeft.classList.add('v2-rf-id');
-    const existingNum = hdrLeft.querySelector<HTMLElement>('.v2-rf-num');
-    if (existingNum) {
-      existingNum.remove();
-    }
-    const numSpan = doc.createElement('span');
-    numSpan.className = 'v2-rf-num v2-mono';
-    numSpan.textContent = `${region} · #${folioNum}`;
-    if (titleEl && titleEl.parentElement === hdrLeft) {
-      titleEl.after(numSpan);
-    } else {
-      hdrLeft.append(numSpan);
-    }
-  }
-
-  const hasChecklistItems = countTrackerCompletion(spread).total > 0;
-  let controls = hdr.querySelector<HTMLElement>('.ed-route-hdr-acts');
-  if (!controls && hasChecklistItems) {
-    controls = doc.createElement('div');
-    controls.className = 'ed-route-hdr-acts v2-rf-ctrls inline-flex items-center gap-1.5 ml-auto shrink-0';
-
-    const prog = doc.createElement('span');
-    prog.className = 'ed-route-prog v2-rf-prog v2-mono';
-    prog.dataset['edRouteProg'] = '1';
-
-    controls.append(prog);
-    hdr.append(controls);
-    hdr.dataset['edRouteHdr'] = '1';
-  } else if (controls) {
-    controls.classList.add('v2-rf-ctrls');
-    controls.querySelector('[data-ed-route-prog]')?.classList.add('v2-rf-prog', 'v2-mono');
-    controls.querySelector('[data-ed-hide-done]')?.remove();
-  }
-
-  if (!hdr.querySelector('[data-v2-rf-prog-line]')) {
-    const progLine = doc.createElement('div');
-    progLine.className = 'v2-rf-prog-line';
-    progLine.dataset['v2RfProgLine'] = '1';
-    progLine.style.width = '0%';
-    progLine.setAttribute('aria-hidden', 'true');
-    hdr.append(progLine);
   }
 }
 
@@ -1328,14 +1094,6 @@ function getMapAspectRatio(rsBody: HTMLElement): number | null {
     }
   }
   return null;
-}
-
-function isTallPortraitMap(rsBody: HTMLElement): boolean {
-  const aspect = getMapAspectRatio(rsBody);
-  if (aspect !== null) {
-    return aspect < 0.72;
-  }
-  return rsBody.classList.contains('rs-body-port');
 }
 
 function sanitizeJoinAvenueArrows(root: HTMLElement | null): void {
@@ -1505,7 +1263,6 @@ function upgradeTopCartographicBand(mainSec: HTMLElement, folioNum: string): voi
   if (!rsBody) {
     return;
   }
-  const doc = mainSec.ownerDocument;
   rsBody.classList.add('v2-rf-top');
   hoistJoinAvenueDirectory(mainSec, rsBody);
 
@@ -1518,11 +1275,7 @@ function upgradeTopCartographicBand(mainSec: HTMLElement, folioNum: string): voi
     const staleStamp = mapStage.querySelector('.atlas-viewport > .v2-map-stamp');
     staleStamp?.remove();
     if (!mapStage.querySelector(':scope > .v2-map-stamp')) {
-      const stamp = doc.createElement('span');
-      stamp.className = 'v2-map-stamp v2-mono';
-      stamp.setAttribute('aria-hidden', 'true');
-      stamp.textContent = `SECTOR ${folioNum} · PIXEL ATLAS`;
-      mapStage.prepend(stamp);
+      atlasStamp(mapStage, folioNum);
     }
   }
 
@@ -1530,17 +1283,7 @@ function upgradeTopCartographicBand(mainSec: HTMLElement, folioNum: string): voi
   const activeVarPane = atlasKey?.querySelector<HTMLElement>(':scope > .ak-var-pane.active');
   const keyRowCount = (activeVarPane ?? atlasKey)?.querySelectorAll('.ak-row').length ?? 0;
   const aspect = getMapAspectRatio(rsBody);
-  const isNarrowPortrait = isTallPortraitMap(rsBody);
-  const isNearSquarePortrait =
-    !isNarrowPortrait && (rsBody.classList.contains('rs-body-port') || (aspect !== null && aspect < 0.95));
-  // Truly narrow tall portrait maps (aspect < 0.72: Plasma Frigate, Join Avenue, vertical gyms)
-  // ALWAYS stay side-by-side. Near-square portrait maps (e.g. Castelia Sewers) stack underneath
-  // into a multi-column grid once the legend has 12+ rows.
-  const shouldStack =
-    !isNarrowPortrait &&
-    (isNearSquarePortrait
-      ? keyRowCount >= 12
-      : rsBody.classList.contains('rs-body-wide') || rsBody.classList.contains('rs-body-pano') || keyRowCount >= 7);
+  const shouldStack = stackAtlasKey(aspect, rsBody.className, keyRowCount);
   rsBody.classList.toggle('v2-rf-stacked', shouldStack);
 
   if (atlasKey) {
@@ -1564,18 +1307,30 @@ function upgradeTopCartographicBand(mainSec: HTMLElement, folioNum: string): voi
   }
 }
 
+const encounterColors: Readonly<Record<string, string>> = {
+  GRASS: '#15803d',
+  'DARK GRASS': '#166534',
+  SHIMMER: '#a16207',
+  'RUSTLING / DUST': '#a16207',
+  SURF: '#0369a1',
+  'RIPPLE SURF': '#1d4ed8',
+  'SUPER ROD': '#0f766e',
+  'RIPPLE ROD': '#4338ca',
+};
+
 export function upgradeEncounterContainerV2(encWrap: HTMLElement): void {
   collapseIdenticalSeasonCards(encWrap);
   const doc = encWrap.ownerDocument;
   encWrap.querySelectorAll<HTMLElement>('.enc-mhdr').forEach((mhdr) => {
-    const borderCol = mhdr.style.borderLeftColor;
+    const badge = mhdr.querySelector<HTMLElement>('.enc-badge');
+    const label = badge?.textContent?.trim().toUpperCase() ?? '';
+    const borderCol = mhdr.style.borderLeftColor || encounterColors[label];
     if (borderCol) {
       mhdr.style.setProperty('--v2-enc-acc', borderCol);
     }
     mhdr.style.removeProperty('background');
     mhdr.style.removeProperty('border-left');
     mhdr.classList.add('v2-enc-mhdr', 'v2-band-hdr', 'v2-mono');
-    const badge = mhdr.querySelector<HTMLElement>('.enc-badge');
     if (badge) {
       badge.style.removeProperty('background');
       badge.style.removeProperty('border-color');
@@ -1674,7 +1429,7 @@ function styleRouteTrainerMonCellV2(mon: HTMLElement, doc: Document): void {
   mon.style.setProperty('border-bottom', '0', 'important');
   mon.style.setProperty('min-width', '0', 'important');
 
-  const spr = mon.querySelector<HTMLElement>('img.rt-spr');
+  const spr = mon.querySelector<HTMLImageElement>('img.rt-spr');
   if (spr) {
     spr.classList.add('ed-pixel-sprite', 'shrink-0');
     spr.style.setProperty('width', '52px', 'important');
@@ -1707,6 +1462,12 @@ function styleRouteTrainerMonCellV2(mon: HTMLElement, doc: Document): void {
     const sprSlot = doc.createElement('div');
     sprSlot.className = 'v2-rt-media relative w-[52px] h-[52px] grid place-items-center shrink-0';
     sprSlot.append(spr);
+    if (mon.dataset['trmon']) {
+      enableKeyboardAction(sprSlot);
+      sprSlot.setAttribute('aria-haspopup', 'dialog');
+      const label = monTop?.querySelector('b')?.textContent ?? spr.alt;
+      sprSlot.setAttribute('aria-label', label);
+    }
     const existingG = monTop?.querySelector<HTMLElement>('.pf-g-badge');
     if (existingG) {
       existingG.classList.add('absolute', 'bottom-[1px]', 'right-[2px]', 'text-[9px]!', 'pointer-events-none');
@@ -1734,55 +1495,10 @@ function styleRouteTrainerMonCellV2(mon: HTMLElement, doc: Document): void {
   hdrRow.append(metaStack);
   idCol.append(hdrRow);
 
-  // Dedicated ABILITY + ITEM hairline bar matching Boss .v2-mc-meta 1:1
   const metaBar = doc.createElement('div');
   metaBar.className = 'v2-rt-meta v2-mc-meta';
-
-  const abGroup = doc.createElement('div');
-  abGroup.className = 'inline-flex items-center gap-1 min-w-0';
-  const abKicker = doc.createElement('span');
-  abKicker.className =
-    'font-mono text-[8.5px] font-bold uppercase tracking-[0.08em] text-muted-foreground mr-0.5 shrink-0';
-  abKicker.textContent = 'ABILITY';
-  abGroup.append(abKicker);
-
-  const itemNodes = abEl ? extractRouteItemNodes(abEl) : [];
-
-  if (abEl && (abEl.textContent?.trim() || abEl.childElementCount > 0)) {
-    abEl.classList.add(
-      'inline-flex',
-      'items-center',
-      'gap-1',
-      'text-[11px]',
-      'font-semibold',
-      '[color:var(--body-ink)]',
-      'min-w-0',
-      'truncate',
-    );
-    abGroup.append(abEl);
-  } else {
-    const dash = doc.createElement('span');
-    dash.className = 'text-[11px] text-muted-foreground';
-    dash.textContent = '-';
-    abGroup.append(dash);
-  }
-  metaBar.append(abGroup);
-
-  if (itemNodes.length > 0) {
-    const itemGroup = doc.createElement('div');
-    itemGroup.className = 'v2-rt-item-group inline-flex items-center gap-1 min-w-0 shrink-0 max-w-[52%]';
-    const itemKicker = doc.createElement('span');
-    itemKicker.className =
-      'font-mono text-[8.5px] font-bold uppercase tracking-[0.08em] text-muted-foreground mr-0.5 shrink-0';
-    itemKicker.textContent = 'ITEM';
-    itemGroup.append(itemKicker);
-    for (const itemNode of itemNodes) {
-      itemNode.classList.add('v2-mc-item', 'text-[11px]', 'font-semibold', 'truncate');
-      itemGroup.append(itemNode);
-    }
-    metaBar.append(itemGroup);
-  }
-
+  routeMetadata(metaBar, abEl, abEl ? extractRouteItemNodes(abEl) : []);
+  metaBar.querySelectorAll<HTMLElement>('[data-ab-link], [data-item-link]').forEach(enableKeyboardAction);
   idCol.append(metaBar);
 
   if (weakEl) {
@@ -1799,11 +1515,7 @@ function styleRouteTrainerMonCellV2(mon: HTMLElement, doc: Document): void {
     const mvHdr = doc.createElement('div');
     mvHdr.className =
       'v2-mc-mv-hdr v2-rt-mv-hdr flex items-center justify-between gap-2 pb-1 mb-0.5 border-b border-border';
-    const mvHdrL = doc.createElement('span');
-    mvHdrL.textContent = 'MOVESET';
-    const mvHdrR = doc.createElement('span');
-    mvHdrR.textContent = 'CAT · BP';
-    mvHdr.append(mvHdrL, mvHdrR);
+    mvHdr.innerHTML = moveHeading;
     mvsCol.append(mvHdr);
     mvsEl.style.setProperty('margin-top', '0', 'important');
     mvsEl.querySelectorAll<HTMLElement>(':scope > .v2-tr-mvs').forEach((pane) => {
@@ -1836,6 +1548,10 @@ export function upgradeRouteTrainerCardV2(card: HTMLElement): void {
   const hdr = card.querySelector<HTMLElement>('.rt-hdr');
   hdr?.classList.add('v2-tr-top');
   const rtNameEl = card.querySelector<HTMLElement>('.rt-name');
+  if (hdr?.dataset['trainerLink']) {
+    enableKeyboardAction(rtNameEl ?? hdr);
+    (rtNameEl ?? hdr).setAttribute('aria-haspopup', 'dialog');
+  }
   if (rtNameEl) {
     rtNameEl.classList.add('v2-tr-who');
     if (rtNameEl.textContent && /[\u246d\u246e]/.test(rtNameEl.textContent)) {
@@ -1989,7 +1705,7 @@ export function upgradeRouteTrainerCardV2(card: HTMLElement): void {
   mons.forEach((mon) => {
     stripAbilityBrackets(mon);
     const monTypeIds = resolveMonTypesForEl(mon, deps);
-    if (!injectMonTypePills(mon, doc, deps, monTypeIds)) {
+    if (!injectMonTypePills(mon, monTypeIds)) {
       needsDeferredRefresh = true;
     }
     styleRouteTrainerMonCellV2(mon, doc);
@@ -2049,9 +1765,6 @@ function upgradeBottomSplit(mainSec: HTMLElement): void {
     upgradeRouteTrainerColumn(trWrap);
   }
 
-  const isSingle = !(encWrap && trWrap);
-  const isStacked = !isSingle;
-
   let rfBot = mainSec.querySelector<HTMLElement>(':scope > .v2-rf-bot');
   if (!rfBot) {
     rfBot = mainSec.ownerDocument.createElement('div');
@@ -2067,14 +1780,7 @@ function upgradeBottomSplit(mainSec: HTMLElement): void {
     }
   }
 
-  rfBot.classList.toggle('is-single', isSingle);
-  rfBot.classList.toggle('is-stacked', isStacked);
-  if (isSingle || isStacked) {
-    rfBot.style.gridTemplateColumns = 'minmax(0, 1fr)';
-  } else {
-    rfBot.style.removeProperty('grid-template-columns');
-  }
-
+  layoutRouteDetails(rfBot, !!encWrap, !!trWrap);
   if (encWrap && encWrap.parentElement !== rfBot) {
     rfBot.append(encWrap);
   }
@@ -2154,9 +1860,8 @@ export function upgradeRouteFolioV2(spread: HTMLElement): void {
 
   const mainSec = spread.querySelector<HTMLElement>(':scope > .rs-main-sec') ?? spread;
   const folioNum = resolveFolioIndex(spread);
-  const region = resolveRegionLabel(spread);
-
-  upgradeFolioHeader(spread, mainSec, folioNum, region);
+  const header = mainSec.querySelector<HTMLElement>(':scope > .rs-hdr');
+  header?.classList.add('v2-rf-hdr');
   upgradeTopCartographicBand(mainSec, folioNum);
   upgradeBottomSplit(mainSec);
 

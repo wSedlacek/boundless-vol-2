@@ -1,0 +1,70 @@
+{
+  "id": "boundless-vol3",
+  "extends": "boundless-b2",
+  "version": "3.0.0-alpha1",
+  "game": "black2",
+  "description": "3DS-exclusive Boundless Vol. 3 compatibility package (BW1 Optional Prologue + BW2 Redux + Post-Game, layered on boundless-b2)",
+  "patches": [
+    "patches/0001-vol3-core-hooks.patch"
+  ],
+  "post_patches": [
+    "patches/0002-vol3-bb2-hooks.patch",
+    "patches/0003-aspertia.patch",
+    "patches/0004-protagonist-journeys.patch",
+    "patches/0005-act-endings.patch"
+  ],
+  "files": [
+    {
+      "src": "src/vol3_bw1_offsets.h",
+      "dst": "include/vol3_bw1_offsets.h"
+    },
+    {
+      "src": "src/vol3_save_timeskip.h",
+      "dst": "include/vol3_save_timeskip.h"
+    },
+    {
+      "src": "src/vol3_save_timeskip.c",
+      "dst": "port/game/src/vol3_save_timeskip.c"
+    },
+    {
+      "src": "src/vol3_bw1_scrcmd.h",
+      "dst": "include/vol3_bw1_scrcmd.h"
+    },
+    {
+      "src": "src/vol3_bw1_scrcmd.c",
+      "dst": "port/game/src/vol3_bw1_scrcmd.c"
+    },
+    {
+      "src": "src/vol3_bw1_gyms.h",
+      "dst": "include/vol3_bw1_gyms.h"
+    },
+    {
+      "src": "src/vol3_bw1_gyms.c",
+      "dst": "port/game/src/vol3_bw1_gyms.c"
+    },
+    {
+      "src": "src/vol3_bw1_statics.h",
+      "dst": "include/vol3_bw1_statics.h"
+    },
+    {
+      "src": "src/vol3_bw1_statics.c",
+      "dst": "port/game/src/vol3_bw1_statics.c"
+    },
+    {
+      "src": "src/vol3_campaign.h",
+      "dst": "include/vol3_campaign.h"
+    },
+    {
+      "src": "src/vol3_campaign.c",
+      "dst": "port/game/src/vol3_campaign.c"
+    },
+    {
+      "src": "src/vol3_ui_events.h",
+      "dst": "include/vol3_ui_events.h"
+    },
+    {
+      "src": "src/vol3_ui_events.c",
+      "dst": "port/game/src/vol3_ui_events.c"
+    }
+  ]
+}

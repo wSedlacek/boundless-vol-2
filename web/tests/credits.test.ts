@@ -1,3 +1,4 @@
+import { pathForRoute, parseLocation } from '../src/lib/router';
 import { utilityList } from './tailwind';
 import baseRules from '../tailwind/base-topbar.ts';
 import mobRules from '../tailwind/mobile.ts';
@@ -278,17 +279,15 @@ describe('Credits & Attributions completeness', () => {
     expect(layoutSvelte).toContain('setCreditsLoader(loadCreditsSuite)');
     expect(footerSvelte).toContain("goView('credits')");
     expect(footerSvelte).toContain("t('footer.disclaimer')");
-    expect(guideEngine).toContain("id === 'vol-credits'");
+    expect(guideEngine).toContain("id.startsWith('credits-')");
     expect(guideEngine).toContain("next === 'credits'");
-    expect(guideEngine).toContain('migrateLegacyHashIfNeeded');
-    expect(indexHtml).toContain("h === 'vol-credits'");
+    expect(guideEngine).toContain('currentRoute()');
+    expect(indexHtml).not.toContain("h === 'vol-credits'");
     expect(indexHtml).toContain("pathHead === 'credits'");
-    expect(mainTs).toContain('migrateLegacyHashIfNeeded');
+    expect(mainTs).toContain('currentRoute()');
+    expect(pathForRoute({ view: 'credits' })).toBe('/credits');
+    expect(parseLocation({ pathname: '/credits', hash: '', search: '' }).view).toBe('credits');
 
-    const routerTs = fs.readFileSync(path.join(WEB_ROOT, 'src/lib/router.ts'), 'utf8');
-
-    expect(routerTs).toContain("case 'credits'");
-    expect(routerTs).toContain("'/credits'");
     expect(baseCss).toContain('html[data-view="credits"]');
     expect(baseCss).toContain('#view-credits');
     expect(mobCss).toContain('html:not([data-view="guide"])');
