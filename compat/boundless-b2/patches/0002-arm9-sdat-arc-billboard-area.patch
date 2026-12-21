@@ -745,7 +745,7 @@ index 2a10e87..ce53926 100644
      BGMStackEntry *entry = &sBGMStackEntries[sBGMStack.depth];
      BGMStackPreload *preload;
 diff --git a/src/system/sound/sound_system.c b/src/system/sound/sound_system.c
-index 3079a41..36f7d94 100644
+index 3079a41..cd20c3b 100644
 --- a/src/system/sound/sound_system.c
 +++ b/src/system/sound/sound_system.c
 @@ -3,6 +3,7 @@
@@ -780,16 +780,13 @@ index 3079a41..36f7d94 100644
  }
  
  void GFL_SoundDestroyHeap(void) {
-@@ -245,7 +263,39 @@ static BOOL GFL_SoundBGMPlayCore(u32 seq, u32 channelMask) {
+@@ -245,7 +263,36 @@ static BOOL GFL_SoundBGMPlayCore(u32 seq, u32 channelMask) {
  }
  
  void GFL_SoundBGMPlay(u32 bgm, u32 channelMask) {
 +    u16 jbTrack;
      ResetBGMChange();
 +    jbTrack = bb2_jukebox_get_track();
-+    if (bgm != jbTrack) {
-+        bb2_jukebox_note_zone_bgm((u16)bgm);
-+    }
 +    if (jbTrack != 0) {
 +        s32 jbDepth = GFL_SoundBGMStack_FindSeq(jbTrack);
 +        if (jbDepth >= 0) {
@@ -820,7 +817,7 @@ index 3079a41..36f7d94 100644
      GFL_SoundBGMPlayCore(bgm, channelMask);
  }
  
-@@ -277,7 +327,13 @@ void GFL_SoundBGMFadeIn(u16 frames) {
+@@ -277,7 +324,13 @@ void GFL_SoundBGMFadeIn(u16 frames) {
  }
  
  static void GFL_SoundBGMFadeInEx(u16 frames, s32 volume) {
@@ -834,7 +831,7 @@ index 3079a41..36f7d94 100644
      NNS_SndPlayerMoveVolume(GFL_SoundBGMStack_GetHandle(), 0, 0);
      NNS_SndPlayerMoveVolume(GFL_SoundBGMStack_GetHandle(), volume, frames);
      sFadeFrames = frames;
-@@ -297,10 +353,17 @@ BOOL GFL_SoundBGMIsFading(void) {
+@@ -297,10 +350,17 @@ BOOL GFL_SoundBGMIsFading(void) {
  }
  
  void GFL_SoundBGMPush(void) {

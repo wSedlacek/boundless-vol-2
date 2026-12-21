@@ -107,6 +107,20 @@ int main(void) {
     assert(bgm == 0x04EDu);
     assert(bb2_jukebox_get_restore_bgm(0x04EDu) == 0x03FBu);
 
+    /* Battle entry pushes the field song and sends PLAY with a different battle theme. */
+    cmd = 3;
+    bgm = 0u;
+    assert(!bb2_jukebox_filter_field_request(&cmd, &bgm, &fade));
+    cmd = 7;
+    bgm = kBb2JukeboxTrackIds[kBb2JukeboxCatBounds[7]];
+    assert(bgm != 0x04EDu);
+    assert(!bb2_jukebox_filter_field_request(&cmd, &bgm, &fade));
+    assert(bgm == 0x04EDu);
+    cmd = 4;
+    bgm = 0u;
+    assert(!bb2_jukebox_filter_field_request(&cmd, &bgm, &fade));
+    assert(bb2_jukebox_get_restore_bgm(0x04EDu) == 0x03FBu);
+
     puts("jukebox-host-ok");
     return 0;
 }

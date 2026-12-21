@@ -34,6 +34,11 @@ static inline int bb2_jukebox_is_overridable_bgm(uint16_t seq_id) {
     return 1;
 }
 
+/* CHANGE and PREPARE carry field music. PLAY also carries temporary battle themes. */
+static inline int bb2_jukebox_should_remember_field_bgm(uint32_t cmd, uint16_t bgm, uint16_t track) {
+    return (cmd == 5u || cmd == 6u) && bgm != track;
+}
+
 /* Returns 1 if seq_id is a selectable Jukebox track (includes Title/Theme/Ending; excludes NULL/system IDs). */
 static inline int bb2_jukebox_is_selectable_bgm(uint16_t seq_id) {
     int in_range = (seq_id >= 0x03E7u && seq_id <= 0x050Cu) ||

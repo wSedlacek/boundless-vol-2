@@ -138,7 +138,7 @@ void JB_Hook_FieldSoundSend(void* fs, uint32_t* req) {
     uint32_t cmd = req[0];
     if (cmd >= 5u && cmd <= 7u) {
         uint16_t orig = (uint16_t)req[1];
-        if (orig != track) jb_note_zone_bgm(orig);
+        if (bb2_jukebox_should_remember_field_bgm(cmd, orig, track)) jb_note_zone_bgm(orig);
         if (track != 0u && jb_is_overridable(orig)) {
             req[1] = (uint32_t)track;
         }
@@ -159,7 +159,6 @@ uint32_t JB_Hook_BGMPlayCore(uint32_t seq, uint32_t channelMask) {
     Bb2BgmStackEntry* e = (Bb2BgmStackEntry*)0;
     uint16_t track = 0u;
     int32_t jb_depth = jb_find_stack_slot(&e, &track);
-    if (seq != track) jb_note_zone_bgm((uint16_t)seq);
     if (jb_depth >= 0) {
         if (seq == track || jb_is_overridable((uint16_t)seq)) {
             if (jb_is_in_field_or_battle()) {
