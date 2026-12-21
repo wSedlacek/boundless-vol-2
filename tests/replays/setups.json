@@ -1,0 +1,413 @@
+{
+  "schema": 1,
+  "scope": "Reusable pre-recorded setup scripts for the bw2-boundless live testbed (NDS libretro melonDS DS and New 3DS hidden Azahar). All setups run at 4x speed by default (`fast_forward: true`, `zl: true`).",
+  "setups": {
+    "new-game-starter": {
+      "description": "Start a brand-new game from a blank 1 MiB save, complete Prof. Juniper's intro, Mom + Key System unlocks, Hugh's intro, walk to Bianca on Aspertia Lookout, and pick Snivy, Tepig, or Oshawott.",
+      "aliases": ["new-game", "starter"],
+      "platforms": ["nds", "3ds"],
+      "tags": ["new-game", "starter", "organic", "overworld"],
+      "save": "blank",
+      "boot": "none",
+      "fast_forward": true,
+      "params": {
+        "starter": {
+          "default": "oshawott",
+          "choices": ["snivy", "tepig", "oshawott"],
+          "description": "Starter Pokémon to pick from Bianca's gift box"
+        }
+      },
+      "steps_by_platform": {
+        "nds": [
+          {"wait": 900},
+          {"tap": "A", "frames": 6, "gap": 120, "repeat": 2},
+          {"tap": "START", "frames": 6, "gap": 180},
+          {"tap": "A", "frames": 6, "gap": 180},
+          {"tap": "A", "frames": 6, "gap": 35, "repeat": 45},
+          {"tap": "A", "frames": 6, "gap": 45, "repeat": 10},
+          {"tap": "DOWN", "frames": 6, "gap": 25},
+          {"tap": "A", "frames": 6, "gap": 45, "repeat": 3},
+          {"tap": "A", "frames": 6, "gap": 20},
+          {"touch": [212, 108], "frames": 6, "gap": 60},
+          {"tap": "A", "frames": 6, "gap": 35, "repeat": 14},
+          {"tap": "A", "frames": 6, "gap": 20},
+          {"touch": [212, 108], "frames": 6, "gap": 60},
+          {"tap": "A", "frames": 6, "gap": 25, "repeat": 215},
+          {"hold": "DOWN", "frames": 90},
+          {"hold": "LEFT", "frames": 65},
+          {"tap": "A", "frames": 6, "gap": 26, "repeat": 145},
+          {"hold": "LEFT", "frames": 60},
+          {"hold": "DOWN", "frames": 45},
+          {"wait": 150},
+          {"hold": "DOWN", "frames": 32},
+          {"hold": "LEFT", "frames": 56},
+          {"hold": "UP", "frames": 32},
+          {"tap": "B", "frames": 6, "gap": 22, "repeat": 58},
+          {"hold": "UP", "frames": 90},
+          {"hold": "LEFT", "frames": 95},
+          {"hold": "UP", "frames": 195},
+          {"tap": "B", "frames": 6, "gap": 20, "repeat": 12},
+          {"hold": "RIGHT", "frames": 260},
+          {"hold": "UP", "frames": 170},
+          {"hold": "LEFT", "frames": 80},
+          {"hold": "UP", "frames": 90},
+          {"hold": "DOWN", "frames": 20},
+          {"hold": "LEFT", "frames": 100},
+          {"hold": "DOWN", "frames": 48},
+          {"hold": "UP", "frames": 18},
+          {"hold": "LEFT", "frames": 260},
+          {"hold": "UP", "frames": 140},
+          {"tap": "B", "frames": 6, "gap": 22, "repeat": 18},
+          {"hold": "UP", "frames": 260},
+          {"hold": "RIGHT", "frames": 60},
+          {"hold": "UP", "frames": 100},
+          {"hold": "LEFT", "frames": 90, "gap": 15},
+          {"tap": "A", "frames": 6, "gap": 30},
+          {"tap": "A", "frames": 6, "gap": 25, "repeat": 28},
+          {"tap": "A", "frames": 6, "gap": 30, "repeat": 11},
+          {"wait": 200},
+          {"tap": "A", "frames": 6, "gap": 200},
+          {
+            "switch": "starter",
+            "cases": {
+              "snivy": [
+                {"tap": "LEFT", "frames": 8, "gap": 35, "repeat": 2}
+              ],
+              "tepig": [
+                {"tap": "DOWN", "frames": 8, "gap": 35}
+              ],
+              "oshawott": [
+                {"tap": "RIGHT", "frames": 8, "gap": 35, "repeat": 2}
+              ]
+            }
+          },
+          {"tap": "A", "frames": 6, "gap": 90, "repeat": 2},
+          {"tap": "B", "frames": 6, "gap": 24, "repeat": 60}
+        ],
+        "3ds": [
+          {"wait": 300},
+          {"tap": "A", "frames": 8, "gap": 120, "repeat": 5},
+          {"tap": "A", "frames": 8, "gap": 35, "repeat": 42},
+          {"tap": "A", "frames": 8, "gap": 45, "repeat": 10},
+          {"tap": "DOWN", "frames": 8, "gap": 25},
+          {"tap": "A", "frames": 8, "gap": 45, "repeat": 3},
+          {"tap": "A", "frames": 8, "gap": 20},
+          {"touch": [212, 108], "frames": 8, "gap": 60},
+          {"tap": "A", "frames": 8, "gap": 35, "repeat": 14},
+          {"tap": "A", "frames": 8, "gap": 20},
+          {"touch": [212, 108], "frames": 8, "gap": 60},
+          {"advance_until": {"in_overworld": true, "has_active_event": false}, "tap": "A", "frames": 8, "gap": 24, "repeat": 6, "max_rounds": 70, "timeout": 150},
+          {"wait": 30},
+          {"hold": "DOWN", "frames": 90},
+          {"hold": "LEFT", "frames": 65},
+          {"wait": 30},
+          {"advance_until": {"in_overworld": true, "has_active_event": false}, "tap": "A", "frames": 8, "gap": 26, "repeat": 6, "max_rounds": 45, "timeout": 90},
+          {"hold": "LEFT", "frames": 60},
+          {"hold": "DOWN", "frames": 45},
+          {"wait": 150},
+          {"hold": "DOWN", "frames": 32},
+          {"hold": "LEFT", "frames": 56},
+          {"hold": "UP", "frames": 32},
+          {"wait": 30},
+          {"advance_until": {"in_overworld": true, "has_active_event": false}, "tap": "B", "frames": 8, "gap": 22, "repeat": 6, "max_rounds": 25, "timeout": 60},
+          {"hold": "UP", "frames": 95},
+          {"hold": "LEFT", "frames": 135},
+          {"hold": "UP", "frames": 175},
+          {"wait": 20},
+          {"advance_until": {"in_overworld": true, "has_active_event": false}, "tap": "B", "frames": 8, "gap": 20, "repeat": 4, "max_rounds": 20, "timeout": 45},
+          {"hold": "RIGHT", "frames": 320},
+          {"hold": "UP", "frames": 220},
+          {"hold": "LEFT", "frames": 100},
+          {"hold": "UP", "frames": 110},
+          {"hold": "DOWN", "frames": 22},
+          {"hold": "LEFT", "frames": 120},
+          {"hold": "DOWN", "frames": 60},
+          {"hold": "UP", "frames": 22},
+          {"hold": "LEFT", "frames": 310},
+          {"hold": "UP", "frames": 170},
+          {"wait": 20},
+          {"advance_until": {"in_overworld": true, "has_active_event": false}, "tap": "B", "frames": 8, "gap": 22, "repeat": 4, "max_rounds": 20, "timeout": 45},
+          {"hold": "UP", "frames": 300},
+          {"hold": "RIGHT", "frames": 80},
+          {"hold": "UP", "frames": 120},
+          {"hold": "LEFT", "frames": 110, "gap": 15},
+          {"tap": "A", "frames": 8, "gap": 30},
+          {"advance_until": {"in_overworld": false}, "tap": "A", "frames": 8, "gap": 24, "repeat": 1, "max_rounds": 60, "timeout": 60},
+          {"wait": 240},
+          {"tap": "A", "frames": 8, "gap": 220},
+          {
+            "switch": "starter",
+            "cases": {
+              "snivy": [
+                {"tap": "LEFT", "frames": 8, "gap": 35, "repeat": 2}
+              ],
+              "tepig": [
+                {"tap": "DOWN", "frames": 8, "gap": 35}
+              ],
+              "oshawott": [
+                {"tap": "RIGHT", "frames": 8, "gap": 35, "repeat": 2}
+              ]
+            }
+          },
+          {"tap": "A", "frames": 8, "gap": 90, "repeat": 2},
+          {"advance_until": {"in_overworld": true, "has_active_event": false, "min_party_count": 1}, "tap": "B", "frames": 8, "gap": 24, "repeat": 6, "max_rounds": 25, "timeout": 60}
+        ]
+      },
+      "expect": {
+        "in_overworld": true,
+        "min_party_count": 1
+      }
+    },
+
+    "route19-overworld": {
+      "description": "Fast boot into Route 19 overworld with starter in party, ready for menu/bag/warp/overworld testing.",
+      "aliases": ["overworld"],
+      "platforms": ["nds", "3ds"],
+      "tags": ["overworld", "smoke"],
+      "save": "boundless-route19-starter",
+      "boot": "continue",
+      "fast_forward": true,
+      "steps": [
+        {"wait_until": "in_overworld", "timeout": 25},
+        {"wait": 30}
+      ],
+      "expect": {
+        "in_overworld": true,
+        "min_party_count": 1
+      }
+    },
+
+    "route19-wild-battle": {
+      "description": "Walk from Route 19 spawn straight west into the tall grass patch and loop until an organic wild encounter reaches Turn-1 command prompt.",
+      "aliases": ["wild-battle", "organic-wild"],
+      "platforms": ["nds", "3ds"],
+      "tags": ["battle", "wild", "organic"],
+      "save": "boundless-route19-starter",
+      "boot": "continue",
+      "fast_forward": true,
+      "steps_by_platform": {
+        "nds": [
+          {"hold": "LEFT", "frames": 48},
+          {
+            "advance_until": "in_battle",
+            "steps": [
+              {"hold": "LEFT", "frames": 24},
+              {"hold": "RIGHT", "frames": 24}
+            ],
+            "max_rounds": 40,
+            "timeout": 45
+          },
+          {"tap": "B", "frames": 6, "gap": 24, "repeat": 30},
+          {"advance_until": "battle_command_ready", "tap": "B", "frames": 6, "gap": 24, "repeat": 3, "max_rounds": 30, "timeout": 35}
+        ],
+        "3ds": [
+          {"wait_until": "in_overworld", "timeout": 25},
+          {"wait": 45},
+          {"hold": "LEFT", "frames": 72},
+          {
+            "advance_until": "in_battle",
+            "steps": [
+              {"hold": "DOWN", "frames": 24},
+              {"tap": "A", "frames": 6, "gap": 12},
+              {"hold": "LEFT", "frames": 48},
+              {"tap": "A", "frames": 6, "gap": 12},
+              {"hold": "UP", "frames": 48},
+              {"tap": "A", "frames": 6, "gap": 12},
+              {"hold": "RIGHT", "frames": 48},
+              {"tap": "A", "frames": 6, "gap": 12}
+            ],
+            "max_rounds": 20,
+            "timeout": 45
+          },
+          {"advance_until": "battle_command_ready", "tap": "B", "frames": 8, "gap": 24, "repeat": 3, "max_rounds": 40, "timeout": 45}
+        ]
+      },
+      "expect": {
+        "in_battle": true,
+        "waiting_for_command": true,
+        "min_foes": 1
+      }
+    },
+
+    "castelia-double-battle": {
+      "description": "Boot the Castelia Sewers double-battle save, walk north into the Team Plasma encounter, and advance to Turn-1 command prompt.",
+      "aliases": ["double-battle", "plasma-double"],
+      "platforms": ["nds", "3ds"],
+      "tags": ["battle", "double", "organic", "smoke"],
+      "save": "boundless-castelia-double",
+      "boot": "cgear_no",
+      "fast_forward": true,
+      "steps_by_platform": {
+        "nds": [
+          {"hold": "UP", "frames": 90, "gap": 25},
+          {"tap": "A", "frames": 6, "gap": 28, "repeat": 45},
+          {"tap": "B", "frames": 6, "gap": 28, "repeat": 55},
+          {"advance_until": "battle_command_ready", "tap": "B", "frames": 6, "gap": 24, "repeat": 2, "max_rounds": 20, "timeout": 30}
+        ],
+        "3ds": [
+          {"wait_until": "in_overworld", "timeout": 25},
+          {"hold": "UP", "frames": 90},
+          {"tap": "A", "frames": 8, "gap": 34, "repeat": 32},
+          {"advance_until": "battle_command_ready", "tap": "B", "frames": 8, "gap": 24, "repeat": 3, "max_rounds": 45, "timeout": 45}
+        ]
+      },
+      "expect": {
+        "in_battle": true,
+        "waiting_for_command": true,
+        "min_foes": 2
+      },
+      "expect_by_platform": {
+        "3ds": {
+          "battle_style": "double"
+        }
+      }
+    },
+
+    "aspertia-kalos-battle": {
+      "description": "Boot the Trevor & Tierno Aspertia save, walk up to trigger the Kalos rivals battle, and advance to Turn-1 command prompt.",
+      "aliases": ["kalos-battle", "trevor-tierno"],
+      "platforms": ["nds", "3ds"],
+      "tags": ["battle", "trainer", "organic"],
+      "save": "boundless-trevor-tierno",
+      "boot": "continue",
+      "fast_forward": true,
+      "steps": [
+        {"wait_until": "in_overworld", "timeout": 25},
+        {"hold": "UP", "frames": 90},
+        {"hold": "LEFT", "frames": 16},
+        {"hold": "UP", "frames": 32},
+        {"advance_until": "battle_command_ready", "tap": "A", "frames": 6, "gap": 24, "repeat": 6, "max_rounds": 60, "timeout": 60}
+      ],
+      "expect": {
+        "in_battle": true,
+        "waiting_for_command": true,
+        "min_foes": 1
+      }
+    },
+
+    "castelia-gym-overworld": {
+      "description": "Boot straight inside Burgh's Castelia Gym floor for gym/trainer/puzzle testing.",
+      "aliases": ["castelia-gym"],
+      "platforms": ["nds", "3ds"],
+      "tags": ["overworld", "gym"],
+      "save": "boundless-castelia-gym",
+      "boot": "continue",
+      "fast_forward": true,
+      "steps": [
+        {"wait_until": "in_overworld", "timeout": 25},
+        {"wait": 30}
+      ],
+      "expect": {
+        "in_overworld": true,
+        "min_party_count": 1
+      }
+    },
+
+    "mock-wild-battle": {
+      "description": "Fast deterministic mock wild battle via debug hooks (Lv.50 Garchomp + Master Balls vs configurable wild species/level/weather) stopped at Turn-1 command prompt.",
+      "aliases": ["mock-wild"],
+      "platforms": ["nds", "3ds"],
+      "tags": ["battle", "wild", "mock", "smoke"],
+      "save": "boundless-route19-starter",
+      "boot": "continue",
+      "fast_forward": true,
+      "params": {
+        "species": {"default": 448, "description": "Wild foe NatDex species ID (default: 448 Lucario)"},
+        "level": {"default": 50, "description": "Wild foe level"},
+        "weather": {"default": 0, "description": "Initial battle weather (0=none, 1=sun, 2=rain, 3=sand, 4=hail)"}
+      },
+      "steps": [
+        {"wait_until": "in_overworld", "timeout": 25},
+        {"rpc": "party.set", "require_capability": "state_mutate", "params": {"slot": 0, "species": 445, "level": 50, "moves": [89, 337, 242, 157]}},
+        {"rpc": "bag.give", "require_capability": "state_mutate", "params": {"item_id": 1, "count": 10, "pocket": "items"}},
+        {
+          "rpc": "battle.trigger",
+          "require_capability": "mock_battle",
+          "params": {
+            "mode": "wild",
+            "species": "{species}",
+            "level": "{level}",
+            "weather": "{weather}",
+            "moves": [396, 245, 370, 418]
+          }
+        },
+        {"wait_until": "battle_command_ready", "timeout": 45}
+      ],
+      "expect": {
+        "in_battle": true,
+        "waiting_for_command": true,
+        "min_foes": 1
+      }
+    },
+
+    "mock-double-battle": {
+      "description": "Fast deterministic mock Lv.55 double trainer battle (Garchomp + Lucario vs Metagross + Hydreigon in configurable weather) stopped at Turn-1 command prompt.",
+      "aliases": ["mock-double"],
+      "platforms": ["nds", "3ds"],
+      "tags": ["battle", "double", "mock", "smoke"],
+      "save": "boundless-route19-starter",
+      "boot": "continue",
+      "fast_forward": true,
+      "params": {
+        "weather": {"default": 2, "description": "Initial battle weather (0=none, 1=sun, 2=rain, 3=sand, 4=hail)"}
+      },
+      "steps": [
+        {"wait_until": "in_overworld", "timeout": 25},
+        {
+          "rpc": "battle.trigger",
+          "require_capability": "mock_battle",
+          "params": {
+            "mode": "custom",
+            "style": "double",
+            "as_trainer": true,
+            "trainer_id": 1,
+            "no_blackout": true,
+            "weather": "{weather}",
+            "player_party": [
+              {"species": 445, "level": 55, "moves": [89, 337, 242, 157]},
+              {"species": 448, "level": 55, "moves": [396, 245, 370, 418]}
+            ],
+            "foe_party": [
+              {"species": 376, "level": 55, "moves": [309, 428, 89, 418]},
+              {"species": 635, "level": 55, "moves": [434, 399, 53, 57]}
+            ]
+          }
+        },
+        {"wait_until": "battle_command_ready", "timeout": 45}
+      ],
+      "expect": {
+        "in_battle": true,
+        "waiting_for_command": true,
+        "min_foes": 2
+      },
+      "expect_by_platform": {
+        "3ds": {
+          "battle_style": "double"
+        }
+      }
+    },
+
+    "postgame-sandbox": {
+      "description": "Postgame champion save pre-stocked with max money, full party heal, Master Balls, Full Restores, and Rare Candies for late-game feature testing.",
+      "aliases": ["sandbox", "postgame"],
+      "platforms": ["nds", "3ds"],
+      "tags": ["overworld", "sandbox", "postgame"],
+      "save": "milestone-postgame-champion",
+      "boot": "continue",
+      "fast_forward": true,
+      "steps": [
+        {"wait_until": "in_overworld", "timeout": 25},
+        {"rpc": "money.set", "require_capability": "state_mutate", "params": {"amount": 999999}},
+        {"rpc": "party.heal", "require_capability": "state_mutate", "params": {}},
+        {"rpc": "bag.give", "require_capability": "state_mutate", "params": {"item_id": 1, "count": 20, "pocket": "items"}},
+        {"rpc": "bag.give", "require_capability": "state_mutate", "params": {"item_id": 23, "count": 20, "pocket": "medicine"}},
+        {"rpc": "bag.give", "require_capability": "state_mutate", "params": {"item_id": 50, "count": 50, "pocket": "medicine"}}
+      ],
+      "expect": {
+        "in_overworld": true,
+        "min_party_count": 1,
+        "min_money": 999999
+      }
+    }
+  }
+}

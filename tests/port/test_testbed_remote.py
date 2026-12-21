@@ -18,6 +18,7 @@ for _p in (str(ROOT), str(ROOT / "tools"), str(ROOT / "tools" / "port"), str(ROO
 
 import nds_testbed_server  # noqa: E402
 import testbed_client  # noqa: E402
+import testbed_setups  # noqa: E402
 
 PROTO_C = ROOT / "3ds_port" / "nitro" / "src" / "platform" / "testbed_proto.c"
 TESTBED_H_DIR = ROOT / "3ds_port" / "nitro" / "include"
@@ -289,7 +290,7 @@ class TestbedWsLoopbackTests(unittest.TestCase):
                 self.assertNotIn(livesync_only, caps)
 
     def test_cli_help_for_live_and_battle_subcommands(self):
-        for subcmd in (("live", "--help"), ("battle", "--help")):
+        for subcmd in (("live", "--help"), ("battle", "--help"), ("setup", "--help"), ("setup", "list")):
             proc = subprocess.run(
                 [sys.executable, str(ROOT / "tools" / "testbed.py"), *subcmd],
                 cwd=ROOT,
@@ -298,6 +299,123 @@ class TestbedWsLoopbackTests(unittest.TestCase):
                 check=False,
             )
             self.assertEqual(proc.returncode, 0, proc.stderr)
+
+    def test_setups_catalog_schema_and_4x_speed_default(self):
+        doc = testbed_setups.load_setups_doc()
+        errors = testbed_setups.validate_setups_doc(doc)
+        self.assertEqual(errors, [], f"setups.json schema errors: {errors}")
+        setups = doc["setups"]
+        for expected_id in (
+            "new-game-starter",
+            "route19-overworld",
+            "route19-wild-battle",
+            "castelia-double-battle",
+            "aspertia-kalos-battle",
+            "mock-wild-battle",
+            "mock-double-battle",
+            "postgame-sandbox",
+        ):
+            self.assertIn(expected_id, setups)
+            self.assertTrue(
+                setups[expected_id].get("fast_forward", True),
+                f"setup {expected_id!r} must default to 4x fast-forward",
+            )
+        # Alias resolution & param coercion/validation
+        canon, spec = testbed_setups.get_setup("double-battle")
+        self.assertEqual(canon, "castelia-double-battle")
+        canon_ng, spec_ng = testbed_setups.get_setup("starter")
+        self.assertEqual(canon_ng, "new-game-starter")
+        self.assertEqual(testbed_setups.resolve_setup_params(spec_ng, {"starter": "snivy"})["starter"], "snivy")
+        with self.assertRaises(ValueError):
+            testbed_setups.resolve_setup_params(spec_ng, {"starter": "pikachu"})
+
+    def test_run_setup_executes_4x_prerecorded_inputs_switch_advance_until_and_rpcs(self):
+        class FakeClient:
+            def __init__(self):
+                self.platform = "3ds"
+                self.capabilities = {
+                    "snapshot", "events", "location", "battle_live", "battle_field",
+                    "rpc", "input", "frame_control", "state_mutate", "mock_battle", "screenshot",
+                }
+                self.speed_calls: list[bool] = []
+                self.queued: list[dict] = []
+                self.rpcs: list[tuple[str, dict]] = []
+                self.polls = 0
+
+            def has_capability(self, cap: str) -> bool:
+                return cap in self.capabilities
+
+            def require_capability(self, cap: str) -> None:
+                if cap not in self.capabilities:
+                    raise testbed_client.TestbedError(f"missing {cap}")
+
+            def set_speed(self, *, fast_forward: bool) -> dict:
+                self.speed_calls.append(fast_forward)
+                return {"fast_forward": fast_forward}
+
+            def input_queue(self, steps: list[dict], *, wait_done: bool = True, timeout: float = 60.0) -> dict:
+                self.queued.extend(steps)
+                return {"queued": len(steps)}
+
+            def input_macro(self, keys: str, *, zl: bool = False, wait_done: bool = True, timeout: float = 60.0) -> dict:
+                self.queued.append({"macro": keys, "zl": zl})
+                return {"queued": 1}
+
+            def rpc(self, method: str, params: dict | None = None) -> dict:
+                self.rpcs.append((method, dict(params or {})))
+                return {"ok": True}
+
+            def state(self, **kwargs) -> dict:
+                self.polls += 1
+                ready = self.polls >= 3
+                return {
+                    "frame": 100 + self.polls * 10,
+                    "in_overworld": not ready,
+                    "in_battle": ready,
+                    "party": [{"species": 501, "level": 5}],
+                    "trainer": {"money": 3000},
+                    "battle": {
+                        "in_battle": ready,
+                        "style": "double" if ready else "single",
+                        "waiting_for_command": ready,
+                        "foes": [{"species": 509}, {"species": 568}] if ready else [],
+                    },
+                }
+
+        fake = FakeClient()
+        custom_setup = {
+            "name": "unit-demo",
+            "platforms": ["3ds"],
+            "save": "boundless-castelia-double",
+            "params": {"starter": {"default": "oshawott", "choices": ["snivy", "oshawott"]}},
+            "steps": [
+                {"hold": "UP", "frames": 30},
+                {
+                    "switch": "starter",
+                    "cases": {
+                        "snivy": [{"tap": "LEFT", "frames": 6, "gap": 10}],
+                        "oshawott": [{"tap": "RIGHT", "frames": 6, "gap": 10, "repeat": 2}],
+                    },
+                },
+                {"advance_until": "battle_command_ready", "tap": "A", "frames": 6, "gap": 15, "max_rounds": 10},
+                {"rpc": "bag.give", "require_capability": "state_mutate", "params": {"item_id": 1, "count": 5}},
+            ],
+            "expect": {
+                "in_battle": True,
+                "waiting_for_command": True,
+                "battle_style": "double",
+                "min_foes": 2,
+                "party_slot0_species": 501,
+            },
+        }
+        rep = testbed_setups.run_setup(fake, custom_setup, params={"starter": "oshawott"})
+        self.assertTrue(rep["passed"], rep["failures"])
+        self.assertEqual(fake.speed_calls, [True])
+        # Every pre-recorded input step must default to zl=True (4x speed)!
+        self.assertTrue(all(step.get("zl") is True for step in fake.queued), fake.queued)
+        self.assertEqual(fake.queued[0]["buttons"], "UP")
+        self.assertEqual([s["buttons"] for s in fake.queued[1:3]], ["RIGHT", "RIGHT"])
+        self.assertEqual(fake.rpcs, [("bag.give", {"item_id": 1, "count": 5})])
 
 
 if __name__ == "__main__":

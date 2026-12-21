@@ -813,14 +813,38 @@ def build_parser() -> argparse.ArgumentParser:
 
     p_lsrv = sub_live.add_parser("serve", help="Boot an isolated NDS or 3DS instance exposing ws://127.0.0.1:<port>/ws/debug")
     p_lsrv.add_argument("--platform", choices=PLATFORMS, required=True)
-    p_lsrv.add_argument("--save", required=True, help="Save catalog ID or .sav path")
+    p_lsrv.add_argument("--save", default=None, help="Save catalog ID, .sav path, or 'blank' (optional when --setup is set)")
+    p_lsrv.add_argument("--setup", default=None, help="Run a pre-recorded setup from tests/replays/setups.json before serving")
+    p_lsrv.add_argument("--param", action="append", default=[], help="Setup parameter override as key=value (repeatable)")
     p_lsrv.add_argument("--port", type=int, default=18765)
-    p_lsrv.add_argument("--boot", choices=("continue", "cgear_no", "none"), default="continue")
+    p_lsrv.add_argument("--boot", choices=("continue", "cgear_no", "none"), default=None)
     p_lsrv.add_argument("--variant", default="vol2")
     p_lsrv.add_argument("--rom", default=None)
     p_lsrv.add_argument("--target", choices=sorted(replay_harness.TARGETS.keys()), default="boundless-b2-debug")
     p_lsrv.add_argument("--no-fast-forward", action="store_true")
     p_lsrv.add_argument("--window-mode", choices=run_azahar_test.WINDOW_MODES, default="hidden")
+
+    # Pre-recorded setup recipes (tests/replays/setups.json)
+    p_set = sub.add_parser("setup", help="List or run pre-recorded testbed setup scripts (NDS, 3DS, or both)")
+    sub_set = p_set.add_subparsers(dest="setup_cmd", required=True)
+
+    p_setl = sub_set.add_parser("list", help="List available pre-recorded setup scripts")
+    p_setl.add_argument("--platform", choices=PLATFORM_CHOICES, default=None)
+    p_setl.add_argument("--tag", default=None)
+
+    p_setr = sub_set.add_parser("run", help="Run a pre-recorded setup script on nds, 3ds, or both")
+    p_setr.add_argument("name", help="Setup ID or alias from tests/replays/setups.json")
+    p_setr.add_argument("--platform", choices=PLATFORM_CHOICES, default="3ds")
+    p_setr.add_argument("--param", action="append", default=[], help="Setup parameter override as key=value (repeatable)")
+    p_setr.add_argument("--save", default=None, help="Override setup save (catalog ID, .sav path, or 'blank')")
+    p_setr.add_argument("--variant", default="vol2")
+    p_setr.add_argument("--rom", default=None)
+    p_setr.add_argument("--target", choices=sorted(replay_harness.TARGETS.keys()), default="boundless-b2-debug")
+    p_setr.add_argument("--out", type=Path, default=None, help="Output directory for screenshots and setup_report.json")
+    p_setr.add_argument("--port", type=int, default=None, help="Optional fixed WebSocket port (useful with --keep-open)")
+    p_setr.add_argument("--keep-open", action="store_true", help="Keep the live WebSocket server running after setup completes")
+    p_setr.add_argument("--no-fast-forward", action="store_true")
+    p_setr.add_argument("--window-mode", choices=run_azahar_test.WINDOW_MODES, default="hidden")
 
     p_lrpc = sub_live.add_parser("rpc", help="Send a JSON-RPC command to a running testbed WebSocket server")
     p_lrpc.add_argument("method", help="RPC method, e.g. state, battle.trigger, warp, bag.give, party.set")
@@ -1047,24 +1071,57 @@ def main(argv: list[str] | None = None) -> int:
                 print(json.dumps(info, indent=2))
             return 0
         if args.live_cmd == "serve":
+            import testbed_setups  # type: ignore
+
+            setup_spec = None
+            setup_canonical = None
+            setup_params = testbed_setups.parse_param_overrides(args.param)
+            if args.setup:
+                setup_canonical, setup_spec = testbed_setups.get_setup(args.setup)
+            save_ref = args.save or (str(setup_spec["save"]) if setup_spec else None)
+            if not save_ref:
+                raise SystemExit("error: specify --save or --setup")
+            if args.boot is not None:
+                boot_mode = args.boot
+            elif setup_spec is not None:
+                boot_by_plat = setup_spec.get("boot_by_platform") or {}
+                boot_mode = str(boot_by_plat.get(args.platform, setup_spec.get("boot", "continue")))
+            else:
+                boot_mode = "continue"
+
             sess = testbed_client.TestbedSession(
                 platform=args.platform,
-                save=args.save,
+                save=save_ref,
                 variant=args.variant,
                 rom=args.rom,
                 target=args.target,
                 port=args.port,
-                boot=args.boot,
+                boot=boot_mode,
                 fast_forward=not args.no_fast_forward,
                 window_mode=args.window_mode,
             )
             cl = sess.start()
-            print(
-                f"[live:{args.platform}] ready at http://127.0.0.1:{sess.port} "
-                f"(ws://127.0.0.1:{sess.port}/ws/debug); Ctrl+C to stop",
-                flush=True,
-            )
             try:
+                if setup_canonical is not None:
+                    rep = testbed_setups.run_setup(
+                        cl,
+                        setup_canonical,
+                        params=setup_params,
+                        fast_forward=not args.no_fast_forward,
+                    )
+                    status = "PASS" if rep["passed"] else "FAIL"
+                    print(
+                        f"[setup:{setup_canonical}:{args.platform}] {status} in {rep['elapsed_sec']}s "
+                        f"(in_overworld={rep['in_overworld']}, in_battle={rep['in_battle']}, party={rep['party_count']})",
+                        flush=True,
+                    )
+                    for fail in rep["failures"]:
+                        print(f"  FAIL: {fail}", flush=True)
+                print(
+                    f"[live:{args.platform}] ready at http://127.0.0.1:{sess.port} "
+                    f"(ws://127.0.0.1:{sess.port}/ws/debug); Ctrl+C to stop",
+                    flush=True,
+                )
                 while True:
                     cl.poll_events(wait_s=0.5)
             except KeyboardInterrupt:
@@ -1072,6 +1129,85 @@ def main(argv: list[str] | None = None) -> int:
             finally:
                 sess.stop()
             return 0
+
+    if args.cmd == "setup":
+        import testbed_client  # type: ignore
+        import testbed_setups  # type: ignore
+
+        if args.setup_cmd == "list":
+            setups = testbed_setups.list_setups(platform=args.platform, tag=args.tag)
+            print(f"{'SETUP':26s} {'PLATFORMS':10s} {'SAVE':26s} {'TAGS':24s} DESCRIPTION")
+            for name, spec in setups.items():
+                plats = ",".join(spec.get("platforms", ("nds", "3ds")))
+                tags = ",".join(spec.get("tags", ()))
+                print(f"{name:26s} {plats:10s} {str(spec.get('save', '-')):26s} {tags:24s} {spec.get('description', '')}")
+            return 0
+
+        if args.setup_cmd == "run":
+            canonical, spec = testbed_setups.get_setup(args.name)
+            params = testbed_setups.parse_param_overrides(args.param)
+            if args.keep_open and args.platform == "both":
+                raise SystemExit("error: --keep-open requires --platform nds or --platform 3ds")
+
+            plats = list(PLATFORMS) if args.platform == "both" else [args.platform]
+            out_root = allocate_run_dir(BUILD / "replays" / "setups", canonical, out_dir=args.out)
+            summary: dict = {"setup": canonical, "params": params, "results": {}}
+            all_passed = True
+
+            for plat in plats:
+                plat_dir = out_root / plat if len(plats) > 1 else out_root
+                boot_by_plat = spec.get("boot_by_platform") or {}
+                boot_mode = str(boot_by_plat.get(plat, spec.get("boot", "continue")))
+                save_ref = args.save or str(spec["save"])
+                sess = testbed_client.TestbedSession(
+                    platform=plat,
+                    save=save_ref,
+                    variant=args.variant,
+                    rom=args.rom,
+                    target=args.target,
+                    port=args.port,
+                    boot=boot_mode,
+                    fast_forward=not args.no_fast_forward,
+                    window_mode=args.window_mode,
+                )
+                cl = sess.start()
+                try:
+                    rep = testbed_setups.run_setup(
+                        cl,
+                        canonical,
+                        params=params,
+                        out_dir=plat_dir,
+                        fast_forward=not args.no_fast_forward,
+                    )
+                    summary["results"][plat] = rep
+                    status = "PASS" if rep["passed"] else "FAIL"
+                    if not rep["passed"]:
+                        all_passed = False
+                    print(
+                        f"[{status}] setup={canonical} ({plat}, {rep['elapsed_sec']}s) "
+                        f"in_overworld={rep['in_overworld']} in_battle={rep['in_battle']} "
+                        f"party={rep['party_count']} sheet={rep.get('sheet')}"
+                    )
+                    for fail in rep["failures"]:
+                        print(f"  FAIL: {fail}")
+                    if args.keep_open:
+                        print(
+                            f"[live:{plat}] setup ready at http://127.0.0.1:{sess.port} "
+                            f"(ws://127.0.0.1:{sess.port}/ws/debug); Ctrl+C to stop",
+                            flush=True,
+                        )
+                        try:
+                            while True:
+                                cl.poll_events(wait_s=0.5)
+                        except KeyboardInterrupt:
+                            pass
+                finally:
+                    sess.stop()
+
+            report_path = out_root / "setup_report.json"
+            report_path.write_text(json.dumps(summary, indent=2) + "\n", encoding="utf-8")
+            print(f"[setup] report: {report_path}")
+            return 0 if all_passed else 1
 
     if args.cmd == "battle":
         import testbed_client  # type: ignore

@@ -354,7 +354,46 @@ class TestbedClient:
     def input_clear(self) -> dict:
         return self.rpc("input.clear")
 
-    def input_macro(self, keys_spec: str, *, zl: bool = False, wait_done: bool = True, timeout: float = 20.0) -> dict:
+    def wait_input_idle(self, *, timeout: float = 60.0, poll_interval: float = 0.04) -> dict:
+        """Block until the server's live input queue has drained completely."""
+        deadline = time.monotonic() + timeout
+        last: dict = {}
+        while time.monotonic() < deadline:
+            last = self.rpc("input.status")
+            if int(last.get("queued_steps", 0)) == 0:
+                return last
+            time.sleep(poll_interval)
+        raise TimeoutError(
+            f"Timed out after {timeout:.1f}s waiting for input queue to drain "
+            f"(remaining={last.get('queued_steps')})"
+        )
+
+    def input_queue(
+        self,
+        steps: list[dict],
+        *,
+        wait_done: bool = True,
+        timeout: float = 60.0,
+        chunk_size: int | None = None,
+    ) -> dict:
+        """Send a list of structured input steps, chunking safely for 3DS queue/payload limits."""
+        if not steps:
+            return {"queued": 0}
+        total_queued = 0
+        last_res: dict = {"queued": 0}
+        # 3DS uses a fixed 256-slot C ring buffer & 4 KB request cap; NDS uses a Python deque
+        # so sending all steps atomically avoids inter-chunk idle-frame drift.
+        eff_chunk = chunk_size if chunk_size is not None else (24 if self.platform == "3ds" else 4096)
+        batch = max(1, int(eff_chunk))
+        for i in range(0, len(steps), batch):
+            chunk = steps[i : i + batch]
+            last_res = self.rpc("input.queue", {"steps": chunk})
+            total_queued += int(last_res.get("queued", len(chunk)))
+            if wait_done or (i + batch) < len(steps):
+                self.wait_input_idle(timeout=timeout)
+        return {"queued": total_queued, "frame": last_res.get("frame")}
+
+    def input_macro(self, keys_spec: str, *, zl: bool = False, wait_done: bool = True, timeout: float = 60.0) -> dict:
         """Execute a `tools/testbed.py` macro string live over WebSocket."""
         raw_steps = testbed.parse_adhoc_keys(keys_spec, zl=zl)
         qsteps: list[dict] = []
@@ -384,15 +423,7 @@ class TestbedClient:
                     "gap": int(st.get("gap", 0)),
                     "zl": bool(st.get("zl", zl)),
                 })
-        res = self.rpc("input.queue", {"steps": qsteps})
-        if wait_done and qsteps:
-            deadline = time.monotonic() + timeout
-            while time.monotonic() < deadline:
-                st = self.rpc("input.status")
-                if int(st.get("queued_steps", 0)) == 0:
-                    break
-                time.sleep(0.05)
-        return res
+        return self.input_queue(qsteps, wait_done=wait_done, timeout=timeout)
 
     def pause(self) -> dict:
         return self.rpc("frame.pause")
@@ -679,13 +710,33 @@ class TestbedSession:
             return self._start_nds()
         return self._start_3ds()
 
+    def _resolve_session_save(self, tmpdir: Path) -> tuple[Path, dict]:
+        """Resolve a catalog save, filesystem path, or synthetic `'blank'` 1 MiB new-game save."""
+        if self.save in ("blank", "new-game"):
+            blank_size = replay_harness.SAVE_SIZE_BOUNDLESS
+            if self.platform == "3ds":
+                tcfg = replay_harness.TARGETS.get(self.target, {})
+                blank_size = int(tcfg.get("expected_save_size", replay_harness.SAVE_SIZE_BOUNDLESS))
+            blank_path = tmpdir / "blank-new-game.sav"
+            blank_path.write_bytes(b"\xFF" * blank_size)
+            return blank_path, {
+                "id": "blank",
+                "file": blank_path.name,
+                "size_bytes": blank_size,
+                "blank": True,
+                "zone_name": "NEW_GAME",
+            }
+        return replay_harness.resolve_save(self.save)
+
     def _start_nds(self) -> TestbedClient:
         self._tmpdir = tempfile.TemporaryDirectory(prefix="bw2-nds-sess-")
-        ready_file = Path(self._tmpdir.name) / "testbed_ready.json"
+        tmp = Path(self._tmpdir.name)
+        save_path, _ = self._resolve_session_save(tmp)
+        ready_file = tmp / "testbed_ready.json"
         cmd = [
             sys.executable,
             str(ROOT / "tools" / "nds" / "nds_testbed_server.py"),
-            "--save", self.save,
+            "--save", str(save_path),
             "--variant", self.variant,
             "--port", str(self.port),
             "--boot", self.boot,
@@ -710,9 +761,10 @@ class TestbedSession:
         return self.client
 
     def _start_3ds(self) -> TestbedClient:
+        self._tmpdir = tempfile.TemporaryDirectory(prefix="bw2-3ds-sess-")
         tcfg = replay_harness.TARGETS[self.target]
         cxi = replay_harness.ensure_debug_cxi(tcfg) if tcfg["kind"] == "debug-cxi" else tcfg["binary"]
-        save_path, save_entry = replay_harness.resolve_save(self.save)
+        save_path, save_entry = self._resolve_session_save(Path(self._tmpdir.name))
         profile_rel = str(tcfg["profile_rel"])
         self._sandbox_ctx = run_azahar_test.azahar_sandbox(
             profile_rel=profile_rel,
@@ -763,6 +815,8 @@ class TestbedSession:
             try:
                 st = self.client.state(include_bag=False, include_party=False, include_battle=False)
                 if st.get("in_overworld"):
+                    # Let the overworld screen finish fading in (~0.35s at 4x speed) before returning control.
+                    self.client.input_queue([{"frames": 90, "zl": True}], wait_done=True)
                     break
             except TestbedError as exc:
                 msg = str(exc)

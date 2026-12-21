@@ -506,6 +506,13 @@ class NdsTestbedServer:
         include_battle = bool(params.get("include_battle", True))
         battle = battle_lab.snapshot_battle(self.nds) if include_battle else {"in_battle": False}
         in_battle = bool(battle.get("in_battle"))
+        if in_battle and "foes" not in battle:
+            mons_map = battle.get("mons") or {}
+            active = list(battle.get("active_ids") or sorted(mons_map.keys()))
+            split = 2 if len(active) >= 4 else 1
+            battle["allies"] = [mons_map[i] for i in active[:split] if i in mons_map]
+            battle["foes"] = [mons_map[i] for i in active[split:] if i in mons_map]
+            battle.setdefault("style", "double" if len(active) >= 4 else "single")
         loc = self.ram.read_location(base)
         trainer = self.ram.read_trainer(base)
         res: dict[str, Any] = {
