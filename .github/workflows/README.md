@@ -4,8 +4,11 @@ Actions are pinned to release commits. Dependabot groups GitHub Actions updates 
 
 ## Pull requests to main
 
-`ci.yml` reports one **Boundless quality** check for every PR. New commits cancel
-older runs on the same PR. The same checks run on pushes to main, merge queue entries and manual runs.
+**Boundless quality** requires three parallel jobs to pass. One runs NDS checks, static
+checks and localization unit tests. Another runs the web tests. The third builds
+the decoder and guide, checks translations and runs browser audits. **3DS quality** runs independently. CI and Pages
+skip the base xdelta and submodules. New commits cancel older runs on the same
+PR. The same checks run on pushes to main, merge queue entries and manual runs.
 
 - Ruff checks Python for syntax errors, undefined names and invalid control flow.
 - Clang checks ARM C sources with the project flags. Unit tests exercise the native
@@ -15,14 +18,15 @@ older runs on the same PR. The same checks run on pushes to main, merge queue en
 - Every run checks application, test and Svelte types, formatting and lint diagnostics.
   Node runs the custom rule tests. Bun and Vite+ run the guide suite. Both the
   decoder and guide builds must complete without warnings. CI also checks
-  Progress Tracker contrast in both themes.
+  Progress Tracker contrast in both themes and navigation across routes.
 
 CI and Pages use proto to install Python, Node.js and Bun from the root [tool pins](../../.prototools). Local checks also need Ruff 0.17.7, Clang and xdelta3.
 
 ```sh
 proto install
 ruff check --select E9,F63,F7,F82 tools tests research
-make ci-core SHELL=/bin/bash PYTHON=python3 ARM_CC=clang
+make ci-nds SHELL=/bin/bash PYTHON=python3 ARM_CC=clang
+make ci-3ds SHELL=/bin/bash
 python3 tools/guide/export_web_data.py --unpack --web web
 (cd web && bun install --frozen-lockfile && bun run i18n:test && bun run i18n:check && bun run verify)
 make audit-contrast

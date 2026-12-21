@@ -16,14 +16,19 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  quality:
-    name: Boundless quality
+  checks:
+    name: NDS and guide checks
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - &checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/patches/nds/upstream/*.xdelta
 
       - uses: ./.github/actions/setup-proto
 
@@ -37,12 +42,31 @@ jobs:
       - name: Check ARM sources, JSON and ROM-free NDS/Vol. II tests
         run: make ci-nds SHELL=/bin/bash PYTHON=python3 ARM_CC=clang
 
-      - name: Prepare guide data and dependencies
+      - &prepare
+        name: Prepare guide data and dependencies
         id: prepare
         run: |
           python3 tools/guide/export_web_data.py --unpack --web web
           cd web
           bun install --frozen-lockfile
+
+      - name: Check types, lint and formatting
+        working-directory: web
+        run: bun run check
+
+      - name: Test localization tooling
+        if: "!cancelled() && steps.prepare.outcome == 'success'"
+        working-directory: web
+        run: bun run i18n:test
+
+  tests:
+    name: Guide and patcher tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - *checkout
+      - uses: ./.github/actions/setup-proto
+      - *prepare
 
       - name: Install xdelta3 for VCDIFF tests
         run: |
@@ -51,36 +75,58 @@ jobs:
             sudo apt-get install -y --no-install-recommends xdelta3
           fi
 
-      - name: Check types, lint, formatting, tests and both production builds
+      - name: Run rule, Bun and Vitest suites
         working-directory: web
-        run: bun run verify
+        run: bun run verify:tests
+
+  build:
+    name: Guide builds and browser audits
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - *checkout
+      - uses: ./.github/actions/setup-proto
+      - *prepare
+
+      - name: Build decoder and guide
+        working-directory: web
+        run: bun run verify:build
 
       - name: Smoke-test guide contrast
         working-directory: web
         run: |
-          bunx playwright-core install --with-deps chromium
+          bunx playwright-core install --with-deps --only-shell chromium
           bun run audit:contrast -- --only modal:tracker --themes dark,light
 
       - name: Check navigation stability across guide routes
         working-directory: web
         run: bun run audit:navigation
 
-      - name: Check guide and application translations
+      - name: Check translations and rendered guide icons
         if: "!cancelled() && steps.prepare.outcome == 'success'"
         working-directory: web
         run: |
-          bun run i18n:test
           bun run i18n:check
           bun scripts/icon-translation-audit.ts
+
+  quality:
+    name: Boundless quality
+    needs: [checks, tests, build]
+    if: always()
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Require all NDS and guide jobs to pass
+        run: |
+          test "${{ needs.checks.result }}" = success
+          test "${{ needs.tests.result }}" = success
+          test "${{ needs.build.result }}" = success
 
   quality-3ds:
     name: 3DS quality
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
+      - *checkout
 
       - name: Lint 3DS Python
         uses: astral-sh/ruff-action@278981a28ce3188b1e39527901f38254bf3aac89 # v4.1.0

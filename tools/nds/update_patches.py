@@ -162,7 +162,7 @@ def cmd_check(manifest: dict, check_remote: bool = True) -> int:
         if entry['tracking'] == 'submodule':
             sub = entry['submodule_path']
             if not os.path.isdir(sub) or not os.listdir(sub):
-                print(f'  [MISS] Submodule {sub} is not initialized! Run: git submodule update --init --recursive')
+                print(f'  [MISS] Submodule {sub} is not initialized! Run: git submodule update --init --recursive --jobs 3 --filter=blob:none')
                 ok = False
                 continue
             cur_commit = git_rev_parse(sub)
@@ -287,7 +287,16 @@ def cmd_check(manifest: dict, check_remote: bool = True) -> int:
 
 def cmd_pull(manifest: dict) -> int:
     print('=== Updating Upstream Git Submodules ===')
-    subprocess.run(['git', 'submodule', 'update', '--init', '--remote', '--merge'], check=True)
+    # A shallow pin and a newer branch tip can lack a local merge base.
+    subprocess.run(
+        ['git', 'submodule', 'foreach',
+         'if test "$(git rev-parse --is-shallow-repository)" = true; then git fetch --unshallow; fi'],
+        check=True,
+    )
+    subprocess.run(
+        ['git', 'submodule', 'update', '--init', '--no-recommend-shallow', '--jobs', '3', '--remote', '--merge'],
+        check=True,
+    )
     changed = False
     for entry in manifest['patches']:
         if entry['tracking'] != 'submodule':
