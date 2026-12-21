@@ -862,10 +862,10 @@ index deccff0..f955508 100644
 +    return out;
 +}
 diff --git a/port/nitro/src/platform/host.c b/port/nitro/src/platform/host.c
-index 96be387..4c5faa9 100644
+index 96be387..25a2839 100644
 --- a/port/nitro/src/platform/host.c
 +++ b/port/nitro/src/platform/host.c
-@@ -171,3 +171,194 @@ void NitroPort_ThreadCensus(const char *why)
+@@ -171,3 +171,195 @@ void NitroPort_ThreadCensus(const char *why)
  {
      (void)why;
  }
@@ -919,6 +919,7 @@ index 96be387..4c5faa9 100644
 +void NitroPort_LiveSyncEmitNpcTrade(uint8_t t, uint16_t sp, uint8_t fm, uint8_t g, uint8_t sh, uint16_t z) { (void)t; (void)sp; (void)fm; (void)g; (void)sh; (void)z; }
 +void NitroPort_LiveSyncNotifyPartyDirty(void) {}
 +void NitroPort_LiveSyncNotifyBoxDirty(uint8_t b) { (void)b; }
++void NitroPort_LiveSyncUpdatePlayerPos(uint16_t z, int32_t x, int32_t y, int32_t zz, uint8_t f) { (void)z; (void)x; (void)y; (void)zz; (void)f; }
 +
 +/* LinkRoom host stubs. */
 +#include <nitro_port_linkroom.h>

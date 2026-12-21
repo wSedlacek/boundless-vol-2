@@ -21,6 +21,7 @@
   import { Checkbox } from '$lib/components/ui/checkbox';
   import * as NativeSelect from '$lib/components/ui/native-select';
   import { BLANK_GIF } from '../lib/assets';
+  import { livePeers } from '../lib/live-location';
   import { profileChecks, profileTabs, confirmation } from '$lib/profile-controls.svelte';
 
   // The lazy engine installs these handlers after the profile data is ready.
@@ -33,6 +34,16 @@
   let obsMenuOpen = $state(false);
   let obsLayout = $state<'both' | 'team' | 'badges'>('both');
   let obsDir = $state<'row' | 'col'>('row');
+  let peerHostInput = $state('');
+  let peerLabelInput = $state('');
+
+  function handleAddPeer() {
+    const ok = api.lsAddPeer?.(peerHostInput, peerLabelInput);
+    if (ok) {
+      peerHostInput = '';
+      peerLabelInput = '';
+    }
+  }
 
   try {
     const raw = typeof localStorage === 'undefined' ? null : localStorage.getItem('bb2_obs_layout_v1');
@@ -368,6 +379,98 @@
             }}
           />
         </Label>
+
+        <div class="pf-ls-peers">
+          <div class="pf-ls-peers-hdr">
+            <span class="pf-ls-peers-title">Watch Other 3DS Sessions (Map)</span>
+            {#if $livePeers.length > 0}
+              <span class="pf-ls-peers-cnt">{$livePeers.length}/6</span>
+            {/if}
+          </div>
+          <div class="pf-ls-peers-form">
+            <Input
+              type="text"
+              class="flex-1 min-w-0 h-7 min-h-7 border-0 bg-transparent dark:bg-transparent shadow-none ring-0 focus-visible:ring-0 focus-visible:border-transparent rounded-[4px] px-2 py-0 font-mono text-[11.5px]"
+              aria-label="Additional 3DS IP, hostname, or cloud token"
+              placeholder="Friend IP or pokebw-xxxxxxxx"
+              bind:value={peerHostInput}
+              autocomplete="off"
+              autocorrect="off"
+              autocapitalize="off"
+              spellcheck="false"
+              onkeydown={(event) => {
+                if (event.key === 'Enter') {
+                  event.preventDefault();
+                  handleAddPeer();
+                }
+              }}
+            />
+            <Input
+              type="text"
+              class="w-24 shrink-0 h-7 min-h-7 border-0 border-l border-border bg-transparent dark:bg-transparent shadow-none ring-0 focus-visible:ring-0 focus-visible:border-transparent rounded-none px-2 py-0 text-[11.5px]"
+              aria-label="Optional session name"
+              placeholder="Name"
+              bind:value={peerLabelInput}
+              autocomplete="off"
+              spellcheck="false"
+              onkeydown={(event) => {
+                if (event.key === 'Enter') {
+                  event.preventDefault();
+                  handleAddPeer();
+                }
+              }}
+            />
+            <Button
+              variant="outline"
+              size="sm"
+              type="button"
+              class="shrink-0 h-7 px-2.5 text-[11px]"
+              onclick={handleAddPeer}
+            >
+              Add
+            </Button>
+          </div>
+          {#if $livePeers.length > 0}
+            <div class="pf-ls-peer-list">
+              {#each $livePeers as peer (peer.id)}
+                <div class="pf-ls-peer-row">
+                  <span
+                    class={['pf-ls-peer-dot', { 'is-live': peer.connected }]}
+                    style:background={peer.color}
+                    aria-hidden="true"
+                  ></span>
+                  <span class="pf-ls-peer-name" title="{peer.label} ({peer.host})">{peer.label}</span>
+                  <span class="pf-ls-peer-loc">
+                    {peer.zoneName ||
+                      (peer.status === 'live' ? 'Connected' : peer.status === 'connecting' ? 'Connecting…' : 'Offline')}
+                  </span>
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    type="button"
+                    class="h-6 px-1.5 text-[10.5px] shrink-0"
+                    disabled={peer.zoneId === null}
+                    onclick={() => api.lsFocusPeerOnMap?.(peer.id)}
+                    title="Show {peer.label} on map"
+                  >
+                    Map
+                  </Button>
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    type="button"
+                    class="h-6 w-6 p-0 text-[12px] shrink-0 text-muted-foreground hover:text-destructive"
+                    aria-label="Remove {peer.label}"
+                    title="Stop watching {peer.label}"
+                    onclick={() => api.lsRemovePeer?.(peer.id)}
+                  >
+                    ×
+                  </Button>
+                </div>
+              {/each}
+            </div>
+          {/if}
+        </div>
 
         <div class="pf-ls-foot" id="pf-ls-foot">
           <span class="pf-ls-dot size-2 rounded-full shrink-0 bg-muted-foreground/60" aria-hidden="true"></span>
@@ -2435,5 +2538,99 @@
   :global(.calc-side .calc-st-inp:focus) {
     outline: none;
     border-color: var(--primary);
+  }
+
+  .pf-ls-peers {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 8px 10px;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    background: var(--surface-elevated);
+  }
+
+  .pf-ls-peers-hdr {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .pf-ls-peers-title {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted-foreground);
+  }
+
+  .pf-ls-peers-cnt {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    font-weight: 700;
+    color: var(--muted-foreground);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .pf-ls-peers-form {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding: 3px;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    background: var(--background);
+  }
+
+  .pf-ls-peer-list {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .pf-ls-peer-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 6px;
+    border-radius: 5px;
+    background: var(--background);
+    border: 1px solid var(--border);
+    min-width: 0;
+  }
+
+  .pf-ls-peer-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 999px;
+    flex-shrink: 0;
+    opacity: 0.55;
+  }
+
+  .pf-ls-peer-dot.is-live {
+    opacity: 1;
+    box-shadow: 0 0 0 2px color-mix(in srgb, currentColor 25%, transparent);
+  }
+
+  .pf-ls-peer-name {
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--foreground);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 110px;
+  }
+
+  .pf-ls-peer-loc {
+    flex: 1 1 auto;
+    min-width: 0;
+    font-size: 11px;
+    color: var(--muted-foreground);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
 </style>

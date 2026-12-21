@@ -7,6 +7,7 @@ import { appState } from './state.svelte';
 import { closeNativeDialog, openNativeDialog } from './native-dialog';
 import { extractMdnsHost, isLanTlsHost, isRfc1918Ipv4 } from './livesync-url';
 import { TYPE_CHART } from './damage-calc';
+import { updateLiveZone } from './live-location';
 import { compareTrainerGuideRanks } from './trainer-guide-order';
 import { initProfileEnhancements } from './profile-enhancements';
 import {
@@ -350,6 +351,16 @@ export function initProfileEngine(deps: ProfileEngineDeps): void {
       Effect.runSync(Effect.logWarning('[BB2Profile] Failed to load saved profile state', error));
     }
     pfRebuildIndexSets();
+    if (PF.zoneId !== null && PF.zoneId !== undefined) {
+      const zEntry = (PF_DATA.zones || {})[String(PF.zoneId)];
+      updateLiveZone({
+        zoneId: PF.zoneId,
+        zoneName: zEntry?.[0] || `Zone #${PF.zoneId}`,
+        zoneAnchor: zEntry?.[1] || '',
+        source: PF.source === 'livesync' ? 'livesync' : 'save',
+        connected: false,
+      });
+    }
   }
 
   function _writePfStateNow(): void {

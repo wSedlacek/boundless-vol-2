@@ -1,6 +1,7 @@
 import { scrollBehavior } from '../guide-motion';
 import { profileChecks } from '../profile-controls.svelte';
 import { advanceShadowTracker, evaluateSpecialRules } from '../save-flags';
+import { updateLiveZone } from '../live-location';
 import type { LiveBattleState } from './save-parser';
 import { ALL_PANELS, JOHTO_BADGES, LS_AF_KEY, UNOVA_BADGES, getEl, popcount } from './dom-helpers';
 import type { ProfileRuntimeCtx, SaveSyncController, SyncedProfileInput } from './dom-helpers';
@@ -377,6 +378,16 @@ export function createSaveSyncController(ctx: ProfileRuntimeCtx): SaveSyncContro
           : Boolean(next.schoolComplete),
     });
     ctx.pfRebuildIndexSets();
+    if (PF.zoneId !== null && PF.zoneId !== undefined) {
+      const zEntry = (PF_DATA.zones || {})[String(PF.zoneId)];
+      updateLiveZone({
+        zoneId: PF.zoneId,
+        zoneName: zEntry?.[0] || `Zone #${PF.zoneId}`,
+        zoneAnchor: zEntry?.[1] || '',
+        source: next.source === 'livesync' ? 'livesync' : 'save',
+        keepPosIfSameZone: true,
+      });
+    }
 
     // Advance persistent Icirrus Shadow Triad 3-fight chain tracker
     if (next.shadowSnapshot || next.shadowPpUp) {

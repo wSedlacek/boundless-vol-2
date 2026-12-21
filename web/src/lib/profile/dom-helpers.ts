@@ -495,6 +495,9 @@ declare global {
     setProfileTab?: (tab: string) => void;
     refreshToolPage?: (page?: string) => void;
     lsToggleConnect?: () => void;
+    lsAddPeer?: (host: string, label?: string) => boolean;
+    lsRemovePeer?: (id: string) => void;
+    lsFocusPeerOnMap?: (id: string) => void;
     lsRequestSnapshot?: () => void;
     lsFetchBoxes?: () => void;
     lsDownload3dsSave?: () => Promise<void>;
@@ -528,6 +531,7 @@ declare global {
     ucLoadGts?: () => Promise<void>;
     ucRenderGts?: () => void;
     pfJumpLiveZone?: () => void;
+    pfOpenLiveMap?: () => void;
     pfOpenLiveBattleModal?: () => void;
     pfOpenLiveBattle?: () => void;
     pfHandleSaveInput?: (input: HTMLInputElement) => Promise<void>;
@@ -606,6 +610,7 @@ declare global {
 export const PF_STORE_KEY = 'bb2_vol2_profile_v1';
 export const SH_STORE_KEY = 'bb2_vol2_shinyhunt_v1';
 export const LS_HOST_KEY = 'bb2_vol2_livesync_host';
+export const LS_PEERS_KEY = 'bb2_vol2_livesync_peers_v1';
 export const LS_AF_KEY = 'bb2_vol2_ls_autofollow_v1';
 
 export const UNOVA_BADGES: ReadonlyArray<readonly [string, string, string]> = [

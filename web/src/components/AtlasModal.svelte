@@ -1,6 +1,7 @@
 <script lang="ts">
   import { Toggle } from '$lib/components/ui/toggle';
   import { appState } from '$lib/state.svelte';
+  import { liveLocation } from '$lib/live-location';
   import { ButtonGroup } from '$lib/components/ui/button-group';
   import { Button } from '$lib/components/ui/button';
   import type { Attachment } from 'svelte/attachments';
@@ -192,6 +193,21 @@
           </svg>
           <span>Labels</span>
         </Toggle>
+        {#if $liveLocation.zoneId !== null}
+          <Button
+            variant="ghost"
+            size="auto"
+            type="button"
+            class={['az-live-btn', { 'is-live': $liveLocation.connected }]}
+            onclick={() => w().centerAtlasOnLivePlayer?.()}
+            title={$liveLocation.zoneName
+              ? `Locate yourself: ${$liveLocation.zoneName}${$liveLocation.pos ? ` (${$liveLocation.pos.x >> 16}, ${$liveLocation.pos.z >> 16})` : ''}`
+              : 'Locate yourself on the map'}
+          >
+            <span class="az-live-dot" aria-hidden="true"></span>
+            <span>Locate</span>
+          </Button>
+        {/if}
       </div>
       <div class="atlas-modal-vars" id="atlas-modal-vars" role="group" aria-label="Map variant" hidden></div>
     </div>
@@ -339,6 +355,46 @@
     border-color: var(--primary) !important;
     color: var(--milestone-fg) !important;
     background: var(--milestone-bg) !important;
+  }
+
+  :global(#atlas-modal .az-live-btn) {
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 5px !important;
+    height: 28px !important;
+    padding: 0 9px !important;
+    border-radius: var(--radius-control, 6px) !important;
+    border: 1px solid rgba(56, 189, 248, 0.5) !important;
+    background: rgba(56, 189, 248, 0.1) !important;
+    color: var(--foreground) !important;
+    font-family: var(--font-mono) !important;
+    font-size: 10.5px !important;
+    font-weight: 700 !important;
+    box-shadow: none !important;
+    flex-shrink: 0 !important;
+  }
+
+  :global(#atlas-modal .az-live-btn.is-live) {
+    border-color: rgba(16, 185, 129, 0.58) !important;
+    background: rgba(16, 185, 129, 0.12) !important;
+  }
+
+  :global(#atlas-modal .az-live-btn:hover) {
+    border-color: #34d399 !important;
+    background: rgba(16, 185, 129, 0.2) !important;
+  }
+
+  :global(#atlas-modal .az-live-dot) {
+    width: 7px;
+    height: 7px;
+    border-radius: 999px;
+    background: #38bdf8;
+    flex-shrink: 0;
+  }
+
+  :global(#atlas-modal .az-live-btn.is-live .az-live-dot) {
+    background: #10b981;
+    box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.35);
   }
 
   /* Flush 30px Obsidian Swiss Hairline Floor / Variant Tabs */

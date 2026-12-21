@@ -39,7 +39,7 @@
       return;
     }
     const key = event.key.toUpperCase();
-    if (!/^[AZBP1-6]$/.test(key)) {
+    if (!/^[AZBMP1-6]$/.test(key)) {
       return;
     }
     const dialog = document.querySelector(
@@ -74,6 +74,10 @@
     }
     if (key === 'Z') {
       w().pfJumpLiveZone?.();
+      return;
+    }
+    if (key === 'M') {
+      w().pfOpenLiveMap?.();
       return;
     }
     if (key === 'P') {
@@ -266,6 +270,21 @@
       <span class="mobile" id="ls-zone-name">Connected</span>
     </Button>
 
+    <Button
+      variant="ghost"
+      size="auto"
+      type="button"
+      class="ls-live-btn ls-util-btn ls-map-btn"
+      id="ls-live-map-btn"
+      aria-keyshortcuts="M"
+      aria-label="Show your location on map"
+      title="Show your exact location on map (M)"
+      onclick={() => w().pfOpenLiveMap?.()}
+    >
+      <span aria-hidden="true" class="ui-ic ui-ic-emerald icon-[lucide--map-pin]"></span>
+      <span class="desktop ls-idle-only">Map</span>
+    </Button>
+
     {#if $liveBattleHud.active && $liveBattleHud.activeAllies.length > 0}
       {#each $liveBattleHud.activeAllies.slice(0, 2) as ally (ally.slot)}
         <Button
@@ -357,6 +376,7 @@
     box-sizing: border-box;
     display: inline-flex;
     align-items: center;
+    gap: 5px;
   }
 
   .ls-meta-group {
@@ -684,6 +704,7 @@
       background: transparent;
       padding: 0 3px;
       font-size: 11px;
+      gap: 4px;
       flex: none;
     }
 
@@ -705,7 +726,8 @@
       display: inline;
     }
 
-    #ls-live-bar :global(button[aria-keyshortcuts='P']) {
+    #ls-live-bar :global(button[aria-keyshortcuts='P']),
+    #ls-live-bar :global(button[aria-keyshortcuts='M']) {
       width: 36px;
       flex: none;
     }

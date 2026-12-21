@@ -231,6 +231,14 @@ typedef struct NitroLiveSyncBagEntry {
     uint16_t count;
 } NitroLiveSyncBagEntry;
 
+typedef struct NitroLiveSyncPlayerPos {
+    uint16_t zoneId;
+    int32_t x;      /* World fx32 (worldX = x / 4096.0, tileX = x >> 16) */
+    int32_t y;      /* World fx32 (worldY = y / 4096.0) */
+    int32_t z;      /* World fx32 (worldZ = z / 4096.0, tileZ = z >> 16) */
+    uint8_t facing; /* 0=N/up, 1=S/down, 2=W/left, 3=E/right */
+} NitroLiveSyncPlayerPos;
+
 typedef struct NitroLiveSyncSnapshot {
     uint8_t inGame;
     char game[20]; /* "black2", "white2", "boundless-b2" */
@@ -244,6 +252,8 @@ typedef struct NitroLiveSyncSnapshot {
     uint8_t difficulty; /* 0=easy, 1=normal, 2=challenge */
     int8_t starter;     /* -1=none, 0=snivy, 1=tepig, 2=oshawott */
     uint16_t zoneId;
+    uint8_t hasPlayerPos;
+    NitroLiveSyncPlayerPos playerPos;
     uint8_t season;
     uint8_t timeOfDay;
 
@@ -482,6 +492,7 @@ void NitroPort_LiveSyncEmitNpcTrade(uint8_t tradeId, uint16_t species, uint8_t f
                                     uint16_t zoneId);
 void NitroPort_LiveSyncNotifyPartyDirty(void);
 void NitroPort_LiveSyncNotifyBoxDirty(uint8_t boxIndex);
+void NitroPort_LiveSyncUpdatePlayerPos(uint16_t zoneId, int32_t x, int32_t y, int32_t z, uint8_t facing);
 
 /* ---- Portable protocol helpers (livesync_proto.c, host-testable) ---- */
 int NitroLiveSync_WsAcceptKey(const char *clientKey, char outAccept[32]);
@@ -512,6 +523,8 @@ int NitroLiveSync_WritePartyJson(NitroLiveSyncWriteFn writeFn, void *ctx, uint32
                                  const NitroLiveSyncMon *party, uint8_t count);
 int NitroLiveSync_WriteBoxJson(NitroLiveSyncWriteFn writeFn, void *ctx, uint32_t seq, const char *session,
                                const char *msgType, const NitroLiveSyncBox *box);
+int NitroLiveSync_WritePlayerPosJson(NitroLiveSyncWriteFn writeFn, void *ctx, uint32_t seq, const char *session,
+                                     const NitroLiveSyncPlayerPos *pos);
 int NitroLiveSync_WriteSnapshotJson(NitroLiveSyncWriteFn writeFn, void *ctx, uint32_t seq, const char *session,
                                     const NitroLiveSyncSnapshot *snap);
 

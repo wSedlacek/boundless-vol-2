@@ -1147,6 +1147,20 @@ int NitroLiveSync_WriteBoxJson(NitroLiveSyncWriteFn writeFn, void *ctx, uint32_t
     return j.err;
 }
 
+int NitroLiveSync_WritePlayerPosJson(NitroLiveSyncWriteFn writeFn, void *ctx, uint32_t seq, const char *session,
+                                     const NitroLiveSyncPlayerPos *pos)
+{
+    JsonOut j = { writeFn, ctx, 0 };
+
+    if (pos == NULL) {
+        return -1;
+    }
+    j_envelope(&j, seq, session, "player_position");
+    j_fmt(&j, ",\"zoneId\":%u,\"x\":%ld,\"y\":%ld,\"z\":%ld,\"facing\":%u}",
+          (unsigned)pos->zoneId, (long)pos->x, (long)pos->y, (long)pos->z, (unsigned)pos->facing);
+    return j.err;
+}
+
 int NitroLiveSync_WriteEventJson(NitroLiveSyncWriteFn writeFn, void *ctx, uint32_t seq, const char *session,
                                  const NitroLiveSyncEvent *ev)
 {
@@ -1447,6 +1461,11 @@ int NitroLiveSync_WriteSnapshotJson(NitroLiveSyncWriteFn writeFn, void *ctx, uin
     }
     j_fmt(&j, ",\"zoneId\":%u,\"season\":%u,\"seasonName\":\"%s\",\"timeOfDay\":%u",
           (unsigned)s->zoneId, (unsigned)s->season, season_name(s->season), (unsigned)s->timeOfDay);
+    if (s->hasPlayerPos) {
+        j_fmt(&j, ",\"playerPos\":{\"zoneId\":%u,\"x\":%ld,\"y\":%ld,\"z\":%ld,\"facing\":%u}",
+              (unsigned)s->playerPos.zoneId, (long)s->playerPos.x, (long)s->playerPos.y,
+              (long)s->playerPos.z, (unsigned)s->playerPos.facing);
+    }
 
     /* Badges & leagues */
     j_fmt(&j, ",\"badges\":{\"unovaMask\":%u,\"johtoMask\":%u,\"firstLeague\":%s,\"johtoLeague\":%s}",

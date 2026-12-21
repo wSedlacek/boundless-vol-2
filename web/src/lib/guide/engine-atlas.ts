@@ -34,6 +34,30 @@ import {
   getTrainers,
 } from '../data';
 import { TRK, appState } from '../state.svelte';
+import { ensureMapBoundsLoaded, getMapBoundsSync } from '../extras-data';
+import {
+  TRAIL_BREAK_JUMP_FX,
+  TRAIL_LIFETIME_MS,
+  appendTrailPoint,
+  buildOrthogonalCorner,
+  facingAngleDeg,
+  findLiveAtlasMatches,
+  getLiveLocationSnapshot,
+  getLivePeersSnapshot,
+  liveLocation,
+  livePeers,
+  pickPrimaryAtlasMapKey,
+  projectLiveTrailForMap,
+  pruneTrailPoints,
+  sampleOrthogonalPath,
+} from '../live-location';
+import type {
+  LiveLocationState,
+  LivePeerSession,
+  LiveTrailPoint,
+  LiveWorldPosition,
+  ProjectedTrailPoint,
+} from '../live-location';
 import { resolveGrottoAnchor } from '../specific-anchors';
 import { canModalScrollInDirection, lockBodyScroll, unlockBodyScroll } from '../modal-scroll';
 import { dismissDialog, presentDialog } from '../native-dialog';
@@ -839,6 +863,336 @@ function upgradeRouteGatePinToArrow(
   pin.innerHTML = renderGateArrowHtml(ax, ay, warpSpan, mapMeta);
 }
 
+function _viewportMapKey(vp: HTMLElement): string {
+  return (
+    vp.dataset['zid'] ||
+    vp.querySelector<HTMLElement>('img[data-map]')?.dataset['map'] ||
+    vp.closest<HTMLElement>('#atlas-modal-body')?.dataset['zid'] ||
+    ''
+  );
+}
+
+interface TrailEdgeRender {
+  readonly x1: string;
+  readonly y1: string;
+  readonly x2: string;
+  readonly y2: string;
+  readonly haloOp: string;
+  readonly coreOp: string;
+}
+
+const SVG_NS = 'http://www.w3.org/2000/svg';
+
+function _collectTrailEdges(
+  segments: ReadonlyArray<ReadonlyArray<ProjectedTrailPoint>>,
+  wallNow: number,
+): Array<TrailEdgeRender> {
+  const edges: Array<TrailEdgeRender> = [];
+  for (const seg of segments) {
+    for (let i = 1; i < seg.length; i++) {
+      const a = seg[i - 1];
+      const b = seg[i];
+      if (!a || !b) {
+        continue;
+      }
+      const ageMs = Math.max(0, wallNow - (a.at + b.at) * 0.5);
+      const life = Math.max(0, 1 - ageMs / TRAIL_LIFETIME_MS);
+      if (life <= 0.01) {
+        continue;
+      }
+      const fade = life ** 1.35;
+      edges.push({
+        x1: a.x.toFixed(2),
+        y1: a.y.toFixed(2),
+        x2: b.x.toFixed(2),
+        y2: b.y.toFixed(2),
+        haloOp: (0.58 * fade).toFixed(3),
+        coreOp: (0.94 * fade).toFixed(3),
+      });
+    }
+  }
+  return edges;
+}
+
+function _syncTrailGroup(group: SVGGElement, edges: ReadonlyArray<TrailEdgeRender>, isCore: boolean): void {
+  while (group.childElementCount > edges.length) {
+    group.lastElementChild?.remove();
+  }
+  for (let i = 0; i < edges.length; i++) {
+    const e = edges[i];
+    if (!e) {
+      continue;
+    }
+    let line = group.children[i] as SVGLineElement | undefined;
+    if (!line) {
+      line = document.createElementNS(SVG_NS, 'line');
+      line.setAttribute('vector-effect', 'non-scaling-stroke');
+      group.append(line);
+    }
+    line.setAttribute('x1', e.x1);
+    line.setAttribute('y1', e.y1);
+    line.setAttribute('x2', e.x2);
+    line.setAttribute('y2', e.y2);
+    line.setAttribute('opacity', isCore ? e.coreOp : e.haloOp);
+  }
+}
+
+function _updateViewportTrail(
+  vp: HTMLElement,
+  sid: string,
+  segments: ReadonlyArray<ReadonlyArray<ProjectedTrailPoint>>,
+  isLive: boolean,
+  isCurrentZone: boolean,
+  wallNow: number,
+  color?: string,
+): void {
+  const existing = [...vp.querySelectorAll<SVGSVGElement>(':scope > svg.atlas-player-trail')].find(
+    (el) => (el.dataset['sid'] || 'self') === sid,
+  );
+  if (segments.length === 0) {
+    existing?.remove();
+    return;
+  }
+  const edges = _collectTrailEdges(segments, wallNow);
+  if (edges.length === 0) {
+    existing?.remove();
+    return;
+  }
+  let svg = existing;
+  if (!svg) {
+    svg = document.createElementNS(SVG_NS, 'svg');
+    svg.setAttribute('class', 'atlas-player-trail');
+    svg.dataset['sid'] = sid;
+    svg.setAttribute('viewBox', '0 0 100 100');
+    svg.setAttribute('preserveAspectRatio', 'none');
+    svg.setAttribute('aria-hidden', 'true');
+    const halo = document.createElementNS(SVG_NS, 'g');
+    halo.setAttribute('class', 'apt-halo');
+    const core = document.createElementNS(SVG_NS, 'g');
+    core.setAttribute('class', 'apt-core');
+    svg.append(halo, core);
+    vp.append(svg);
+  }
+  svg.classList.toggle('is-live', isLive);
+  svg.classList.toggle('is-past', !isCurrentZone);
+  svg.classList.toggle('is-peer', sid !== 'self');
+  if (color) {
+    svg.style.setProperty('--pin-color', color);
+  } else {
+    svg.style.removeProperty('--pin-color');
+  }
+  const haloGroup = svg.querySelector<SVGGElement>(':scope > g.apt-halo');
+  const coreGroup = svg.querySelector<SVGGElement>(':scope > g.apt-core');
+  if (haloGroup && coreGroup) {
+    _syncTrailGroup(haloGroup, edges, false);
+    _syncTrailGroup(coreGroup, edges, true);
+  }
+}
+
+interface SessionAnim {
+  zoneId: number | null;
+  from: LiveWorldPosition | null;
+  corner: { readonly x: number; readonly y: number; readonly z: number } | null;
+  cornerCommitted: boolean;
+  to: LiveWorldPosition | null;
+  cur: LiveWorldPosition | null;
+  startPerfMs: number;
+  durationMs: number;
+  lastPacketPerfMs: number;
+  active: boolean;
+  visualTrail: Readonly<Record<string, ReadonlyArray<LiveTrailPoint>>>;
+}
+
+function _createSessionAnim(): SessionAnim {
+  return {
+    zoneId: null,
+    from: null,
+    corner: null,
+    cornerCommitted: false,
+    to: null,
+    cur: null,
+    startPerfMs: 0,
+    durationMs: 0,
+    lastPacketPerfMs: 0,
+    active: false,
+    visualTrail: {},
+  };
+}
+
+function _pruneSessionTrail(anim: SessionAnim, wallNow: number): boolean {
+  let any = false;
+  const next: Record<string, ReadonlyArray<LiveTrailPoint>> = {};
+  for (const [zid, pts] of Object.entries(anim.visualTrail)) {
+    const fresh = pruneTrailPoints(pts, wallNow);
+    if (fresh.length > 0) {
+      next[zid] = fresh;
+      any = true;
+    }
+  }
+  anim.visualTrail = next;
+  return any;
+}
+
+function _syncSessionAnimTarget(
+  anim: SessionAnim,
+  zoneId: number | null,
+  pos: LiveWorldPosition | null,
+  storeTrail: Readonly<Record<string, ReadonlyArray<LiveTrailPoint>>>,
+  wallNow: number,
+  perfNow: number,
+): void {
+  if (zoneId === null || !pos) {
+    anim.zoneId = zoneId;
+    anim.from = null;
+    anim.corner = null;
+    anim.cornerCommitted = false;
+    anim.to = null;
+    anim.cur = null;
+    anim.active = false;
+    if (Object.keys(storeTrail).length === 0) {
+      anim.visualTrail = {};
+    }
+    return;
+  }
+
+  const sameZone = anim.zoneId === zoneId && anim.cur !== null;
+  const sameTarget =
+    sameZone &&
+    anim.to !== null &&
+    anim.to.x === pos.x &&
+    anim.to.y === pos.y &&
+    anim.to.z === pos.z &&
+    anim.to.facing === pos.facing;
+
+  if (!sameZone) {
+    anim.zoneId = zoneId;
+    anim.from = pos;
+    anim.corner = null;
+    anim.cornerCommitted = false;
+    anim.to = pos;
+    anim.cur = pos;
+    anim.active = false;
+    anim.startPerfMs = perfNow;
+    anim.durationMs = 0;
+    anim.lastPacketPerfMs = perfNow;
+    const seeded = pruneTrailPoints(storeTrail[String(zoneId)] ?? [], wallNow);
+    if (seeded.length > 0) {
+      anim.visualTrail = { ...anim.visualTrail, [String(zoneId)]: seeded };
+    } else {
+      anim.visualTrail = appendTrailPoint(anim.visualTrail, zoneId, pos, wallNow, true);
+    }
+    return;
+  }
+
+  if (sameTarget || !anim.cur) {
+    return;
+  }
+
+  if (anim.active && anim.from && anim.to) {
+    const u = anim.durationMs > 0 ? Math.min(1, (perfNow - anim.startPerfMs) / anim.durationMs) : 1;
+    const sampled = sampleOrthogonalPath(anim.from, anim.corner, anim.to, u);
+    anim.cur = sampled.pos;
+    if (sampled.passedCorner && anim.corner && !anim.cornerCommitted) {
+      anim.cornerCommitted = true;
+      anim.visualTrail = appendTrailPoint(
+        anim.visualTrail,
+        zoneId,
+        { ...anim.corner, facing: anim.to.facing },
+        wallNow,
+      );
+    }
+  }
+
+  const isBurst = perfNow - anim.lastPacketPerfMs < 2;
+  const startPos = isBurst && anim.to ? anim.to : anim.cur;
+  anim.lastPacketPerfMs = perfNow;
+  const distXZ = Math.hypot(pos.x - startPos.x, pos.z - startPos.z);
+  const isWarp = distXZ > TRAIL_BREAK_JUMP_FX;
+  const onlyTurned = distXZ === 0 && pos.y === startPos.y;
+
+  if (isBurst || isWarp || onlyTurned || _prefersReducedMotion()) {
+    if (isBurst && anim.to) {
+      anim.visualTrail = appendTrailPoint(anim.visualTrail, zoneId, anim.to, wallNow);
+    }
+    anim.from = pos;
+    anim.corner = null;
+    anim.cornerCommitted = false;
+    anim.to = pos;
+    anim.cur = pos;
+    anim.active = false;
+    anim.durationMs = 0;
+    if (!onlyTurned) {
+      anim.visualTrail = appendTrailPoint(anim.visualTrail, zoneId, pos, wallNow, isWarp);
+    }
+    return;
+  }
+
+  anim.visualTrail = appendTrailPoint(anim.visualTrail, zoneId, startPos, wallNow);
+  anim.from = startPos;
+  anim.corner = buildOrthogonalCorner(startPos, pos, pos.facing);
+  anim.cornerCommitted = false;
+  anim.to = pos;
+  anim.cur = { ...startPos, facing: pos.facing };
+  anim.startPerfMs = perfNow;
+  anim.durationMs = 85;
+  anim.active = true;
+}
+
+function _stepSessionAnim(anim: SessionAnim, perfNow: number, wallNow: number): boolean {
+  if (!anim.active || !anim.from || !anim.to || anim.zoneId === null) {
+    return false;
+  }
+  const u = anim.durationMs > 0 ? Math.min(1, (perfNow - anim.startPerfMs) / anim.durationMs) : 1;
+  const sampled = sampleOrthogonalPath(anim.from, anim.corner, anim.to, u);
+  anim.cur = sampled.pos;
+  if (sampled.passedCorner && anim.corner && !anim.cornerCommitted) {
+    anim.cornerCommitted = true;
+    anim.visualTrail = appendTrailPoint(
+      anim.visualTrail,
+      anim.zoneId,
+      { ...anim.corner, facing: anim.to.facing },
+      wallNow,
+    );
+  }
+  if (u >= 1) {
+    anim.active = false;
+    anim.cur = anim.to;
+    anim.from = anim.to;
+    anim.corner = null;
+    anim.visualTrail = appendTrailPoint(anim.visualTrail, anim.zoneId, anim.to, wallNow);
+  }
+  return true;
+}
+
+function _prefersReducedMotion(): boolean {
+  return typeof window !== 'undefined' && Boolean(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches);
+}
+
+function _centerModalOnPlayerPin(): void {
+  const mb = document.querySelector<HTMLElement>('#atlas-modal-body');
+  const pin = mb?.querySelector<HTMLElement>('.atlas-player-pin');
+  if (!mb || !pin) {
+    return;
+  }
+  const mbRect = mb.getBoundingClientRect();
+  const pinRect = pin.getBoundingClientRect();
+  const targetLeft = mb.scrollLeft + (pinRect.left + pinRect.width / 2) - (mbRect.left + mb.clientWidth / 2);
+  const targetTop = mb.scrollTop + (pinRect.top + pinRect.height / 2) - (mbRect.top + mb.clientHeight / 2);
+  mb.scrollTo({
+    left: Math.max(0, targetLeft),
+    top: Math.max(0, targetTop),
+    behavior: scrollBehavior(),
+  });
+}
+
+function _readAutoFollow(): boolean {
+  try {
+    return localStorage.getItem('bb2_vol2_ls_autofollow_v1') !== '0';
+  } catch {
+    return true;
+  }
+}
+
 export function createAtlasController(ctx: GuideEngineContext): AtlasController {
   let atlasTip: HTMLElement | null = null;
   let _atlasTipW = 0;
@@ -1466,7 +1820,7 @@ export function createAtlasController(ctx: GuideEngineContext): AtlasController 
     const gymOverlay = buildGymOverlaySvgHtml(zid, m.w, m.h);
     const size = inline ? ` style="--mw:${m.w}px;--mar:${m.w / m.h}"` : '';
     return (
-      `<div class="atlas-viewport"${size}>` +
+      `<div class="atlas-viewport" data-zid="${esc(String(zid))}"${size}>` +
       `<img class="atlas-img" ${inline ? `data-map="${zid}"` : 'fetchpriority="high"'} style="aspect-ratio:${m.w}/${m.h}" src="${src}" alt="${esc(m.t)}" width="${m.w}" height="${m.h}">${gymOverlay}${pinsLayer}</div>`
     );
   }
@@ -2211,6 +2565,314 @@ export function createAtlasController(ctx: GuideEngineContext): AtlasController 
       atlasObserver.observe(vp);
     });
     _syncGymOverlaysInRoot(root);
+    _syncLivePlayerPins();
+  }
+
+  let _boundsFetchStarted = false;
+  let _lastFollowedAtlasKey = '';
+  let _liveUnsub: (() => void) | null = null;
+  let _peersUnsub: (() => void) | null = null;
+
+  /**
+   * Per-session frame-locked pin & trail animation registry (`'self'` + each peer session ID).
+   * Every session's dot and trail tip render from the exact same rAF coordinate so trails never
+   * lead ahead of indicators and turns follow 90° corners.
+   */
+  const _sessionAnims = new Map<string, SessionAnim>([['self', _createSessionAnim()]]);
+  let _liveRafId = 0;
+  let _lastFadePaintMs = 0;
+
+  interface RenderSessionDesc {
+    readonly sid: string;
+    readonly zoneId: number | null;
+    readonly zoneName: string;
+    readonly label: string;
+    readonly color?: string;
+    readonly connected: boolean;
+    readonly pos: LiveWorldPosition | null;
+  }
+
+  function _getRenderSessions(loc: LiveLocationState, peers: ReadonlyArray<LivePeerSession>): Array<RenderSessionDesc> {
+    const out: Array<RenderSessionDesc> = [
+      {
+        sid: 'self',
+        zoneId: loc.zoneId,
+        zoneName: loc.zoneName,
+        label: loc.label || 'You',
+        connected: loc.connected,
+        pos: loc.pos,
+      },
+    ];
+    for (const peer of peers) {
+      out.push({
+        sid: peer.id,
+        zoneId: peer.zoneId,
+        zoneName: peer.zoneName,
+        label: peer.label || peer.host,
+        color: peer.color,
+        connected: peer.connected,
+        pos: peer.pos,
+      });
+    }
+    return out;
+  }
+
+  function _renderLivePinsFrame(loc: LiveLocationState, peers: ReadonlyArray<LivePeerSession>, wallNow: number): void {
+    const bounds = getMapBoundsSync();
+    if (!bounds) {
+      return;
+    }
+
+    const sessions = _getRenderSessions(loc, peers);
+    const activeSids = new Set(sessions.map((s) => s.sid));
+
+    const pinDataBySid = new Map<
+      string,
+      {
+        desc: RenderSessionDesc;
+        byKey: Map<string, ReturnType<typeof findLiveAtlasMatches>[number]['point']>;
+        angle: number | null;
+        trailByKey: Map<string, { segments: Array<Array<ProjectedTrailPoint>>; isCurrentZone: boolean }>;
+      }
+    >();
+
+    for (const desc of sessions) {
+      const anim = _sessionAnims.get(desc.sid);
+      const displayPos = anim && anim.zoneId === desc.zoneId ? anim.cur : desc.pos;
+      const matches = findLiveAtlasMatches(desc.zoneId, displayPos, bounds);
+      const byKey = new Map(matches.map((m) => [m.mapKey, m.point] as const));
+      const angle = facingAngleDeg(displayPos?.facing);
+      const trailByKey = new Map<string, { segments: Array<Array<ProjectedTrailPoint>>; isCurrentZone: boolean }>();
+
+      if (anim) {
+        for (const [zidStr, trailPts] of Object.entries(anim.visualTrail)) {
+          if (!trailPts || trailPts.length === 0) {
+            continue;
+          }
+          const mapKeys = bounds.byZone[zidStr];
+          if (!mapKeys || mapKeys.length === 0) {
+            continue;
+          }
+          const isCurrentZone = desc.zoneId !== null && String(desc.zoneId) === zidStr;
+          const tipPos = isCurrentZone ? displayPos : null;
+          for (const mapKey of mapKeys) {
+            const b = bounds.maps[mapKey];
+            if (!b) {
+              continue;
+            }
+            const segments = projectLiveTrailForMap(b, trailPts, tipPos, wallNow);
+            if (segments.length > 0) {
+              trailByKey.set(mapKey, { segments, isCurrentZone });
+            }
+          }
+        }
+      }
+
+      pinDataBySid.set(desc.sid, { desc, byKey, angle, trailByKey });
+    }
+
+    document.querySelectorAll<HTMLElement>('.atlas-viewport').forEach((vp) => {
+      const key = _viewportMapKey(vp);
+      // Remove pins & trails belonging to removed peer sessions
+      vp.querySelectorAll<HTMLElement>(':scope > .atlas-player-pin').forEach((el) => {
+        const sid = el.dataset['sid'] || 'self';
+        if (!activeSids.has(sid)) {
+          el.remove();
+        }
+      });
+      vp.querySelectorAll<SVGSVGElement>(':scope > svg.atlas-player-trail').forEach((el) => {
+        const sid = el.dataset['sid'] || 'self';
+        if (!activeSids.has(sid)) {
+          el.remove();
+        }
+      });
+
+      for (const [sid, data] of pinDataBySid) {
+        const trailEntry = key ? data.trailByKey.get(key) : undefined;
+        _updateViewportTrail(
+          vp,
+          sid,
+          trailEntry?.segments ?? [],
+          data.desc.connected,
+          trailEntry?.isCurrentZone ?? false,
+          wallNow,
+          data.desc.color,
+        );
+
+        const pt = key ? data.byKey.get(key) : undefined;
+        let pin = [...vp.querySelectorAll<HTMLElement>(':scope > .atlas-player-pin')].find(
+          (el) => (el.dataset['sid'] || 'self') === sid,
+        );
+        if (!pt || !pt.inBounds) {
+          pin?.remove();
+          continue;
+        }
+        if (!pin) {
+          pin = document.createElement('div');
+          pin.className = sid === 'self' ? 'atlas-player-pin' : 'atlas-player-pin is-peer';
+          pin.dataset['sid'] = sid;
+          pin.setAttribute('role', 'img');
+          pin.innerHTML =
+            '<span class="app-pulse" aria-hidden="true"></span>' +
+            '<span class="app-dot" aria-hidden="true"></span>' +
+            '<span class="app-dir" aria-hidden="true"></span>' +
+            (sid !== 'self' ? '<span class="app-tag" aria-hidden="true"></span>' : '');
+          vp.append(pin);
+        }
+        pin.classList.toggle('is-live', data.desc.connected);
+        if (data.desc.color) {
+          pin.style.setProperty('--pin-color', data.desc.color);
+        } else {
+          pin.style.removeProperty('--pin-color');
+        }
+        pin.style.left = `${pt.clampedX.toFixed(3)}%`;
+        pin.style.top = `${pt.clampedY.toFixed(3)}%`;
+        const dirEl = pin.querySelector<HTMLElement>('.app-dir');
+        if (dirEl) {
+          if (data.angle !== null) {
+            dirEl.hidden = false;
+            dirEl.style.transform = `translate(-50%, -50%) rotate(${data.angle}deg)`;
+          } else {
+            dirEl.hidden = true;
+          }
+        }
+        const tagEl = pin.querySelector<HTMLElement>('.app-tag');
+        if (tagEl && tagEl.textContent !== data.desc.label) {
+          tagEl.textContent = data.desc.label;
+        }
+        const zLbl =
+          data.desc.zoneName || MAPS_META[key]?.t || (data.desc.zoneId !== null ? `Zone #${data.desc.zoneId}` : 'Zone');
+        const prefix =
+          sid === 'self'
+            ? data.desc.connected
+              ? 'You are here (Live)'
+              : 'Saved location'
+            : `${data.desc.label} (${data.desc.connected ? 'Live' : 'Offline'})`;
+        const tip = `${prefix} · ${zLbl} (${pt.tileX}, ${pt.tileZ})`;
+        pin.title = tip;
+        pin.setAttribute('aria-label', tip);
+      }
+    });
+  }
+
+  function _stepLiveAnim(perfNow: number): void {
+    _liveRafId = 0;
+    const loc = getLiveLocationSnapshot();
+    const peers = getLivePeersSnapshot();
+    const wallNow = Date.now();
+
+    let anyMoving = false;
+    let anyTrail = false;
+    for (const anim of _sessionAnims.values()) {
+      if (_stepSessionAnim(anim, perfNow, wallNow)) {
+        anyMoving = true;
+      }
+      if (_pruneSessionTrail(anim, wallNow)) {
+        anyTrail = true;
+      }
+    }
+
+    if (anyMoving || perfNow - _lastFadePaintMs >= 50 || !anyTrail) {
+      _renderLivePinsFrame(loc, peers, wallNow);
+      _lastFadePaintMs = perfNow;
+    }
+
+    if (anyMoving || anyTrail) {
+      _scheduleLiveAnim();
+    }
+  }
+
+  function _scheduleLiveAnim(): void {
+    if (_liveRafId || typeof requestAnimationFrame !== 'function') {
+      return;
+    }
+    _liveRafId = requestAnimationFrame(_stepLiveAnim);
+  }
+
+  function _syncLivePlayerPins(
+    loc: LiveLocationState = getLiveLocationSnapshot(),
+    peers: ReadonlyArray<LivePeerSession> = getLivePeersSnapshot(),
+  ): void {
+    if (typeof document === 'undefined') {
+      return;
+    }
+    const wallNow = Date.now();
+    const perfNow = typeof performance !== 'undefined' ? performance.now() : wallNow;
+
+    const validSids = new Set<string>(['self']);
+    const selfAnim = _sessionAnims.get('self') ?? _createSessionAnim();
+    _sessionAnims.set('self', selfAnim);
+    _syncSessionAnimTarget(selfAnim, loc.zoneId, loc.pos, loc.trailByZone, wallNow, perfNow);
+
+    for (const peer of peers) {
+      validSids.add(peer.id);
+      let anim = _sessionAnims.get(peer.id);
+      if (!anim) {
+        anim = _createSessionAnim();
+        _sessionAnims.set(peer.id, anim);
+      }
+      _syncSessionAnimTarget(anim, peer.zoneId, peer.pos, peer.trailByZone, wallNow, perfNow);
+    }
+    for (const sid of _sessionAnims.keys()) {
+      if (!validSids.has(sid)) {
+        _sessionAnims.delete(sid);
+      }
+    }
+
+    let anyActive = false;
+    let anyTrail = Object.keys(loc.trailByZone).length > 0;
+    for (const anim of _sessionAnims.values()) {
+      if (anim.active) {
+        anyActive = true;
+      }
+      if (_pruneSessionTrail(anim, wallNow)) {
+        anyTrail = true;
+      }
+    }
+    const anyPos = Boolean(loc.pos) || peers.some((p) => Boolean(p.pos));
+
+    const bounds = getMapBoundsSync();
+    if ((anyPos || anyTrail) && !bounds) {
+      if (!_boundsFetchStarted) {
+        _boundsFetchStarted = true;
+        void ensureMapBoundsLoaded()
+          .then(() => {
+            _syncLivePlayerPins();
+          })
+          .catch(() => {
+            _boundsFetchStarted = false;
+          });
+      }
+      return;
+    }
+
+    _renderLivePinsFrame(loc, peers, wallNow);
+    _lastFadePaintMs = perfNow;
+    if (anyActive || anyTrail) {
+      _scheduleLiveAnim();
+    }
+
+    // Follow primary player across zones / interiors while AtlasModal is open and Auto-Follow is ON.
+    const modal = document.getElementById('atlas-modal');
+    const mb = document.querySelector<HTMLElement>('#atlas-modal-body');
+    if (isModalOpen(modal) && mb && loc.connected && loc.zoneId !== null) {
+      const currentModalKey = mb.dataset['zid'] || '';
+      const primaryKey = pickPrimaryAtlasMapKey(loc.zoneId, loc.pos, bounds, MAPS_META);
+      const autoFollow = _readAutoFollow();
+      if (primaryKey) {
+        if (primaryKey === currentModalKey) {
+          _lastFollowedAtlasKey = primaryKey;
+        } else if (autoFollow && _lastFollowedAtlasKey && _lastFollowedAtlasKey === currentModalKey) {
+          _lastFollowedAtlasKey = primaryKey;
+          const meta = MAPS_META[primaryKey];
+          if (meta?.int) {
+            openInteriorMap(Number(primaryKey));
+          } else if (meta) {
+            openAtlasZoomByZid(Number(primaryKey), '');
+          }
+        }
+      }
+    }
   }
 
   let _azBaseW = 900;
@@ -2368,6 +3030,12 @@ export function createAtlasController(ctx: GuideEngineContext): AtlasController 
     fitAtlasZoom();
     pin?.focus({ preventScroll: true });
     presentDialog(modal);
+    const liveSnap = getLiveLocationSnapshot();
+    const livePrimary = pickPrimaryAtlasMapKey(liveSnap.zoneId, liveSnap.pos, getMapBoundsSync(), MAPS_META);
+    if (livePrimary && livePrimary === String(zid)) {
+      _lastFollowedAtlasKey = livePrimary;
+    }
+    _syncLivePlayerPins(liveSnap);
   }
 
   // Interactive drag-to-pan, wheel zoom & keyboard shortcuts inside full-screen map viewer
@@ -2780,6 +3448,12 @@ export function createAtlasController(ctx: GuideEngineContext): AtlasController 
     mb.scrollLeft = 0;
     fitAtlasZoom();
     presentDialog(modal);
+    const liveSnap = getLiveLocationSnapshot();
+    const livePrimary = pickPrimaryAtlasMapKey(liveSnap.zoneId, liveSnap.pos, getMapBoundsSync(), MAPS_META);
+    if (livePrimary && livePrimary === String(zid)) {
+      _lastFollowedAtlasKey = livePrimary;
+    }
+    _syncLivePlayerPins(liveSnap);
   }
 
   function exitInteriorMap(zid: number | string): void {
@@ -3036,6 +3710,58 @@ export function createAtlasController(ctx: GuideEngineContext): AtlasController 
       dlg.addEventListener('wheel', guardBgScroll, { passive: false });
       dlg.addEventListener('touchmove', guardBgScroll, { passive: false });
     });
+    const disposeLivePins = () => {
+      if (_liveUnsub) {
+        _liveUnsub();
+        _liveUnsub = null;
+      }
+      if (_peersUnsub) {
+        _peersUnsub();
+        _peersUnsub = null;
+      }
+      if (_liveRafId && typeof cancelAnimationFrame === 'function') {
+        cancelAnimationFrame(_liveRafId);
+        _liveRafId = 0;
+      }
+      for (const anim of _sessionAnims.values()) {
+        anim.active = false;
+      }
+    };
+    const wAny = window as Window & { __bb2DisposeLiveAtlasPins?: () => void };
+    wAny.__bb2DisposeLiveAtlasPins?.();
+    wAny.__bb2DisposeLiveAtlasPins = disposeLivePins;
+    const hot = (import.meta as ImportMeta & { hot?: { dispose?: (cb: () => void) => void } }).hot;
+    hot?.dispose?.(disposeLivePins);
+
+    _liveUnsub = liveLocation.subscribe((loc) => {
+      _syncLivePlayerPins(loc, getLivePeersSnapshot());
+    });
+    _peersUnsub = livePeers.subscribe((peers) => {
+      _syncLivePlayerPins(getLiveLocationSnapshot(), peers);
+    });
+    (window as any).centerAtlasOnLivePlayer = () => {
+      const loc = getLiveLocationSnapshot();
+      const mb = document.querySelector<HTMLElement>('#atlas-modal-body');
+      const primaryKey = pickPrimaryAtlasMapKey(loc.zoneId, loc.pos, getMapBoundsSync(), MAPS_META);
+      if (!primaryKey) {
+        (window as any).openWorldMapModal?.();
+        return;
+      }
+      if (mb?.dataset['zid'] === primaryKey) {
+        _lastFollowedAtlasKey = primaryKey;
+        _syncLivePlayerPins(loc);
+        _centerModalOnPlayerPin();
+        return;
+      }
+      _lastFollowedAtlasKey = primaryKey;
+      const meta = MAPS_META[primaryKey];
+      if (meta?.int) {
+        openInteriorMap(Number(primaryKey));
+      } else if (meta) {
+        openAtlasZoomByZid(Number(primaryKey), '');
+      }
+      requestAnimationFrame(_centerModalOnPlayerPin);
+    };
   }
 
   return {
