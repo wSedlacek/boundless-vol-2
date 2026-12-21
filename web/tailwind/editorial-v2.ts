@@ -1402,7 +1402,7 @@ export default [
   ['.v2-rf-bot.is-stacked, .v2-rf-bot.is-single', 'grid-cols-1!'],
   [
     '.v2-rf-bot.is-stacked .v2-tr-rows, .v2-rf-bot.is-single .v2-tr-rows',
-    'block! [column-count:1]! lg:[column-count:2]! [column-gap:12px]! [orphans:1]! [widows:1]! [padding:12px_12px_0_12px]! bg-background!',
+    'block! [column-count:1]! lg:[column-count:2]! [column-gap:12px]! [orphans:1]! [widows:1]! [padding:12px]! bg-background!',
   ],
   [
     '.v2-rf-bot.is-stacked .v2-tr-rows:not(:has(> .rt-card:nth-child(2))), .v2-rf-bot.is-single .v2-tr-rows:not(:has(> .rt-card:nth-child(2)))',
@@ -1415,7 +1415,7 @@ export default [
   ],
   [
     '.v2-rf-bot.is-stacked .v2-tr-rows > .rt-card, .v2-rf-bot.is-single .v2-tr-rows > .rt-card',
-    'flex! flex-col! w-full! [margin:0_0_12px_0]! [break-inside:avoid]! [-webkit-column-break-inside:avoid]!',
+    'flex! flex-col! w-full! [margin:12px_0_0]! first:mt-0! [break-inside:avoid]! [-webkit-column-break-inside:avoid]!',
   ],
   [
     '@container (min-width: 760px)',
@@ -2131,7 +2131,7 @@ export default [
   ],
   [
     '.gym-lead-card > .rs-tr-grid, .gym-tr-box > .rs-tr-grid',
-    'block! [column-count:1]! lg:[column-count:2]! [column-gap:12px]! [orphans:1]! [widows:1]! [padding:12px_12px_0_12px]! bg-background! m-0!',
+    'block! [column-count:1]! lg:[column-count:2]! [column-gap:12px]! [orphans:1]! [widows:1]! [padding:12px]! bg-background! m-0!',
   ],
   [
     '.gym-lead-card > .rs-tr-grid:not(:has(> .rt-card:nth-child(2))), .gym-tr-box > .rs-tr-grid:not(:has(> .rt-card:nth-child(2)))',
@@ -2139,7 +2139,7 @@ export default [
   ],
   [
     '.gym-lead-card > .rs-tr-grid > .rt-card, .gym-tr-box > .rs-tr-grid > .rt-card',
-    'flex! flex-col! w-full! [margin:0_0_12px_0]! [break-inside:avoid]! [-webkit-column-break-inside:avoid]! border! [border-color:color-mix(in_oklch,_var(--border)_78%,_var(--foreground)_22%)]! rounded-[8px]! bg-card! overflow-hidden!',
+    'flex! flex-col! w-full! [margin:12px_0_0]! first:mt-0! [break-inside:avoid]! [-webkit-column-break-inside:avoid]! border! [border-color:color-mix(in_oklch,_var(--border)_78%,_var(--foreground)_22%)]! rounded-[8px]! bg-card! overflow-hidden!',
   ],
   [
     '.rs-tr-wrap:not(.v2-bot-col)',
@@ -2152,13 +2152,13 @@ export default [
   ['.rs-tr-wrap:not(.v2-bot-col) > .rs-tr-hdr', 'border-t-0!'],
   [
     '.rs-tr-wrap > .rs-tr-grid',
-    'block! [column-count:1]! lg:[column-count:2]! [column-gap:12px]! [orphans:1]! [widows:1]! [padding:12px_12px_0_12px]! bg-background! m-0!',
+    'block! [column-count:1]! lg:[column-count:2]! [column-gap:12px]! [orphans:1]! [widows:1]! [padding:12px]! bg-background! m-0!',
   ],
   ['.rs-tr-wrap > .rs-tr-grid:not(:has(> .rt-card:nth-child(2)))', 'lg:[column-count:1]!'],
   ['.wm-reuse .rs-tr-wrap > .rs-tr-grid', '[column-count:1]! lg:[column-count:1]! [padding:0]!'],
   [
     '.rs-tr-wrap > .rs-tr-grid > .rt-card',
-    'flex! flex-col! w-full! [margin:0_0_12px_0]! [break-inside:avoid]! [-webkit-column-break-inside:avoid]!',
+    'flex! flex-col! w-full! [margin:12px_0_0]! first:mt-0! [break-inside:avoid]! [-webkit-column-break-inside:avoid]!',
   ],
   [
     '.rt-card, .rt-card.v2-tr-entry',
