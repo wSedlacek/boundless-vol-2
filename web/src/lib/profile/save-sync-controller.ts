@@ -193,6 +193,10 @@ export function createSaveSyncController(ctx: ProfileRuntimeCtx): SaveSyncContro
         pfMarkTrk(trk, title, newlyAdded, newlyLabels);
       }
     }
+    const curZone = PF.zoneId === null || PF.zoneId === undefined ? null : Number(PF.zoneId);
+    if (!TRK['ev:490:E1'] && (curZone === 490 || ctx.indexSets.visitedZones.has(490) || Boolean(uMask & 8))) {
+      pfMarkTrk('ev:490:E1', 'Join Avenue Grand Opening', newlyAdded, newlyLabels);
+    }
   }
 
   function pfSyncAutoFollowUi(): void {

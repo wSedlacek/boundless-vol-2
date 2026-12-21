@@ -1,7 +1,7 @@
 import { t } from '../i18n';
 import { isHtmlElement, isHtmlInputElement } from '../dom-guards';
 import { GYM_BADGES, TRK_TOTALS_INIT, esc } from '../assets';
-import { DEX_IDX, dexIdxReady, ensureCoreLoaded, ensureDexLoaded } from '../data';
+import { DEX_IDX, MAPS_META, dexIdxReady, ensureCoreLoaded, ensureDexLoaded } from '../data';
 import { TRK, saveTrk, isTrk, appState, showGuideToast } from '../state.svelte';
 import { saveTrkPct, getSavedTrkPct } from '../boot-sync';
 import {
@@ -17,6 +17,7 @@ import type { TrackerCategoryKey, TrackerTotals } from './index';
 import { GIFT_CHOICE_KEY, isStarter } from './engine-context';
 import type { GuideDomRoot, GuideEngineContext, TrackerController } from './engine-context';
 import { _renderBkRow, _trkUiIc } from './engine-renderers';
+import { isPinTrackerDone, resolveMapPinTracker } from './pin-tracker';
 
 registerTrackerLookup({
   isTracked: isTrk,
@@ -125,6 +126,34 @@ export function cancelResetAllTrk(): void {
   }
 }
 
+export function syncAtlasPinsInRoot(root: GuideDomRoot | null | undefined): void {
+  if (!root || typeof root.querySelectorAll !== 'function') {
+    return;
+  }
+  root.querySelectorAll<HTMLElement>('.atlas-viewport').forEach((vp) => {
+    const modalBody = vp.closest<HTMLElement>('#atlas-modal-body');
+    const zid =
+      modalBody?.dataset['zid'] ||
+      vp.closest<HTMLElement>('[data-zid]')?.dataset['zid'] ||
+      vp.querySelector<HTMLElement>('img[data-map]')?.dataset['map'] ||
+      '';
+    const meta = zid ? MAPS_META[zid] : undefined;
+    if (!meta) {
+      return;
+    }
+    const host = modalBody ? document.querySelector('#atlas-modal') : vp.closest('.route-spread');
+    const activeVk = host?.querySelector<HTMLElement>('.atlas-var-btn.active')?.dataset['vk'];
+    const pins = (activeVk && meta.vp?.[activeVk]) || meta.p || [];
+    vp.querySelectorAll<HTMLElement>(':scope > .atlas-pin[data-pi]').forEach((pinEl) => {
+      const pi = Number(pinEl.dataset['pi']);
+      const binding = resolveMapPinTracker(zid, pi, pins[pi]);
+      if (binding) {
+        pinEl.classList.toggle('collected', isPinTrackerDone(binding, TRK));
+      }
+    });
+  });
+}
+
 export function syncTrkKey(key: string): void {
   const on = isTrk(key);
   const touchedSpreads = new Set<HTMLElement>();
@@ -156,6 +185,7 @@ export function syncTrkKey(key: string): void {
   touchedChapters.forEach((ch) => {
     syncChapterTransitRailsV2(ch);
   });
+  syncAtlasPinsInRoot(document);
 }
 
 export function _trackerBtnHtml(pct: number | string): string {
@@ -208,6 +238,7 @@ export function syncTrkGroups(root?: GuideDomRoot): void {
   });
   if (dirty) {
     saveTrk();
+    syncAtlasPinsInRoot(scope);
   }
 }
 
@@ -223,6 +254,7 @@ export function _syncTrkRoot(root: GuideDomRoot | null | undefined): void {
   if (typeof syncTrkGroups === 'function') {
     syncTrkGroups(root);
   }
+  syncAtlasPinsInRoot(root);
   refreshRouteHeaderProgress(root);
   syncChecklistProgressV2(root);
   syncChapterTransitRailsV2(root);
@@ -740,6 +772,7 @@ export function createTrackerController(ctx: GuideEngineContext): TrackerControl
       }
     });
     syncTrkGroups(document);
+    syncAtlasPinsInRoot(document);
     updateTrackerBtn();
     refreshRouteHeaderProgress(document);
     syncChecklistProgressV2(document);
