@@ -491,7 +491,7 @@ export function createModalCatalogController(ctx: GuideEngineContext): ModalCata
 
     const watch = tr.tough;
     const advice = watch
-      ? `<div class="trainer-advice"><span class="tough-badge">${esc(watch.label)}</span> ${activeDiff === 'challenge' ? `<strong>${esc(watch.title)}</strong> ${esc(watch.plan)} ${esc(watch.responses.join(' '))}` : esc(watch.tip)}<div class="mt-1 font-bold">Prize · ${esc(watch.prize)}</div><div>${esc(watch.access)} · ${esc(watch.rest)}</div>${watch.recovery ? 'Two tough teams here. Heal before taking on the second.' : ''}</div>`
+      ? `<div class="trainer-advice"><span class="tough-badge">${esc(watch.label)}</span> ${activeDiff === 'challenge' ? `<strong>${esc(watch.title)}</strong> ${esc(watch.plan)} ${esc(watch.responses.join(' '))}` : esc(watch.tip)}<div class="mt-1 font-bold">Prize · ${esc(watch.prize)}</div><div>${esc(watch.access)} · ${esc(watch.rest)}</div>${watch.recovery ? 'Two tough trainers are in this area. Heal between fights.' : ''}</div>`
       : tr.lesson
         ? `<div class="trainer-advice"><span class="lesson-badge">Specialist</span> ${esc(tr.lesson)}</div>`
         : '';

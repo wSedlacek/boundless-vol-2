@@ -1819,23 +1819,54 @@ def main() -> None:
         terms = (term for mon in party for term in
                  (mon.get('species'), mon.get('ability'), mon.get('item'), *mon.get('moves', [])) if term)
         trainer_terms[trainer['id']] = ' '.join(dict.fromkeys(terms))
+    _SPECIALIST_NOTE_TEMPLATES = {
+        'Intimidate': '{user} lowers your Attack on switch-in with Intimidate.',
+        'Will-O-Wisp': 'Watch for {user}’s Will-O-Wisp burning physical attackers.',
+        'Sucker Punch': 'Watch for {user}’s Sucker Punch punishing direct attacks with priority.',
+        'Stealth Rock': 'Watch for {user} setting Stealth Rock entry hazards.',
+        'Toxic': 'Watch for {user}’s Toxic wearing down bulky Pokémon.',
+        'Yawn': 'Watch for {user}’s Yawn forcing switches or sleep.',
+        'Rapid Spin': '{user} can clear entry hazards and boost Speed with Rapid Spin.',
+        'Knock Off': 'Watch for {user}’s Knock Off removing held items.',
+        'Fake Out': 'Watch for {user} opening with a turn-1 Fake Out flinch.',
+        'FirstImpression': 'Watch for {user}’s turn-1 First Impression priority hit.',
+        'Stun Spore': 'Watch for {user}’s Stun Spore inflicting paralysis.',
+        'Reflect': 'Watch for {user} setting Reflect to halve physical damage.',
+        'Swords Dance': 'Don’t let {user} set up Swords Dance uncontested.',
+        'U-turn': 'Watch for {user} pivoting out with U-turn.',
+        'Volt Switch': 'Watch for {user} pivoting out with Volt Switch.',
+        'Toxic Spikes': 'Watch for {user} laying Toxic Spikes — a grounded Poison type absorbs them.',
+        'Roost': 'Keep pressure on {user} so it can’t stall with Roost.',
+        'Protect': 'Expect {user} to scout or stall turns with Protect.',
+        'Dragon Dance': 'Don’t let {user} boost Attack and Speed with Dragon Dance.',
+        'Icy Wind': 'Watch for {user}’s Icy Wind lowering your Speed.',
+        'Rock Tomb': 'Watch for {user}’s Rock Tomb lowering your Speed.',
+        'Thunder Wave': 'Watch for {user}’s Thunder Wave — bring a Ground type or Cheri Berry.',
+        'Sunny Day': 'Watch for {user} setting harsh sunlight with Sunny Day.',
+    }
     tough_trainers, specialist_lessons = {}, {}
     areas = Counter(t['victory_location'] for t in tr_routes if t.get('challenge'))
     for trainer in tr_routes:
         tid = trainer['id']
         if lesson := trainer.get('lesson'):
             user = trainer['pokemon'][lesson['slot']]['species']
-            specialist_lessons[tid] = f"{lesson['lesson']} · {user} uses {lesson['mechanic']}"
+            mech = lesson['mechanic']
+            tmpl = _SPECIALIST_NOTE_TEMPLATES.get(mech)
+            specialist_lessons[tid] = (
+                tmpl.format(user=user)
+                if tmpl
+                else f"Watch for {user}’s {mech.replace('FirstImpression', 'First Impression')}."
+            )
         if plan := trainer.get('challenge'):
             route = route_plans['route_access'][str(tid)]
             tough_trainers[tid] = {
-                'access': route['access'].title() + ' by design',
-                'rest': 'Prepare at ' + route['prepare'] + '.',
+                'access': route['access'].title() + ' battle',
+                'rest': 'Heal up at ' + route['prepare'],
                 'label': ('Miniboss' if tid in minibosses else
                           'Challenge miniboss' if plan['tier'] == 'miniboss' else 'Tough in Challenge'),
                 'tier': plan['tier'], 'window': plan['window'], 'prize': trainer['victory_item'],
                 'recovery': areas[trainer['victory_location']] > 1,
-                'tip': minibosses.get(tid, 'Switch to Challenge to see this trainer’s alternate moves and items.'),
+                'tip': minibosses.get(tid, 'Switch to Challenge Mode to view this trainer’s upgraded moveset and held items.'),
                 'title': plan['title'], 'plan': plan['plan'], 'responses': plan['responses'],
             }
     curr_cfg = json.load(open(REPO / 'data/vol2/curriculum.json'))['milestones']
@@ -6983,7 +7014,7 @@ def main() -> None:
                        f'<span class="route-challenge">{html.escape(watch["title"])}</span></div>')
             warning += f'<div class="rt-mvs">{html.escape(watch["access"])} · {html.escape(watch["rest"])}</div>'
             if watch['recovery']:
-                warning += '<div class="rt-mvs">Two tough teams here. Heal before taking on the second.</div>'
+                warning += '<div class="rt-mvs">Two tough trainers are in this area. Heal between fights.</div>'
             if tid in minibosses:
                 tactics = f'<div class="route-standard rt-mvs">{html.escape(watch["tip"])}</div>'
         if plan := tr.get('challenge'):
