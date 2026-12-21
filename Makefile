@@ -112,6 +112,7 @@ endif
 release:
 	@test "$(LOCAL_3D_BGS)" != "1" || (echo "ERROR: Public 'make release' must never use LOCAL_3D_BGS=1." && exit 1)
 	@$(MAKE) LOCAL_3D_BGS=0 rom verify xdelta vol2-xdelta handoff
+	$(PYTHON) tools/release_notices.py build/release
 
 handoff:
 	PYTHONPATH=. $(PYTHON) tools/nds/emit_handoff.py

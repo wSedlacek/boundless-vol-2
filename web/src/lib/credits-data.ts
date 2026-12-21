@@ -22,6 +22,7 @@ export interface CreditEntry {
   urlLabel?: string;
   secondaryUrl?: string;
   secondaryUrlLabel?: string;
+  /** Additional terms for the credits filter. */
   tags?: Array<string>;
   /** Optional grouped contributor rosters for recursive upstream credits. */
   roster?: Array<CreditRosterRow>;
@@ -49,7 +50,7 @@ export const FAN_PROJECT_NOTICE = {
   trademarks:
     'Pokémon, Nintendo DS, Nintendo 3DS, and all related game titles, characters, sprites, music, and trademarks are the property of Nintendo, Game Freak, Creatures Inc., and The Pokémon Company.',
   noRoms:
-    'Zero proprietary ROMs, save files, or copyrighted game binaries are hosted or distributed by this site or its repositories. Players must supply their own legally dumped copies of Pokémon Black 2 (and optional White 2 / Black); all client-side patching executes locally inside your browser.',
+    'Please support the official release. The Guide includes game artwork, text and animations. Supply your own legally dumped copy of Pokémon Black 2 to use the patcher. Patching runs locally in your browser.',
   maintainer: 'William Sedlacek (wSedlacek)',
   repos: [
     {
@@ -62,6 +63,9 @@ export const FAN_PROJECT_NOTICE = {
       url: PORT_URL,
       note: 'Native New 3DS Port',
     },
+    ...(import.meta.env.PROD
+      ? [{ label: 'Licenses', url: '/licenses.txt', note: 'Software licenses and source revision' }]
+      : []),
   ],
 } as const;
 
@@ -73,7 +77,7 @@ export const CREDIT_GROUPS: ReadonlyArray<CreditGroup> = [
     kicker: 'Base & Vol. I · ROM Foundation',
     title: 'Upstream Patch Sources',
     intro:
-      'Every community ROM patch and feature suite integrated into Boundless Black 2 Vol. I & Vol. II, pinned and verified by SHA-256 in patches/nds/manifest.json.',
+      'These community patches contributed to Vol. I and Vol. II. The build verifies five patch files against patches/nds/manifest.json. We incorporated the Deluxe Edition catalog and text directly.',
     iconId: 'install',
     tone: 'amber',
     entries: [
@@ -90,6 +94,17 @@ export const CREDIT_GROUPS: ReadonlyArray<CreditGroup> = [
         secondaryUrl: 'https://magickappy.github.io/boundless-black-2/credits/',
         secondaryUrlLabel: 'Base Credits',
         tags: ['Base Hack', '1,025 Pokémon', '758 Moves', 'Johto'],
+      },
+      {
+        id: 'overworld-encounters',
+        name: 'BB2 Overworld Encounters',
+        author: 'Via Background_Border_33',
+        url: 'https://www.reddit.com/r/PkmnBoundlessBlack2/comments/1y8s7gt/romhack_author_gave_me_the_ok_to_share_the/',
+        version: 'v1.0.9 BPS',
+        role: 'Roaming Tall-Grass Overworld Pokémon',
+        details:
+          'Spawns roaming wild Pokémon sprites in tall grass, relocated and cleanly chained into Extra Collection r30.1’s wild-battle & Nuzlocke hooks with an in-game OVERWORLD ENC. toggle, 7-tier Wild Pokémon Temperaments, and save-safe transient actor exclusion.',
+        tags: ['Overworld', 'Wild Spawns', 'Temperaments'],
       },
       {
         id: 'bb2-patch-collection',
@@ -119,7 +134,7 @@ export const CREDIT_GROUPS: ReadonlyArray<CreditGroup> = [
         version: 'v1.1.0.5 (Moves & TMs)',
         role: 'Vol. II · 63 Extra Moves & TM195–199',
         details:
-          'Background_Border_33 and rep0mancer supplied 63 extra unique moves (64 filled slots beyond Base v1.1.0’s 758 moves, bringing the total to 822) with battle handlers and animations (a/0/6/5), learnset & egg-move expansions, and TM195–TM199 / TML1, integrated exclusively into Vol. II so Vol. I keeps Base v1.1.0 moves and compatibility untouched (excluding the Pokémon Center stylist, 3D backdrops toggle, and EV/IV editor).',
+          'Background_Border_33 and rep0mancer contributed 63 moves with battle effects and animations, expanded learnsets and egg moves, and added TM195–TM199 to Vol. II.',
         url: 'https://github.com/rep0mancer/boundless-black-2-graf-keks-definitive-edition',
         urlLabel: 'GitHub',
         secondaryUrl: 'https://rep0mancer.github.io/boundless-black-2-graf-keks-definitive-edition/',
@@ -153,14 +168,17 @@ export const CREDIT_GROUPS: ReadonlyArray<CreditGroup> = [
         tags: ['Audio', 'SDAT', 'V26 Themes'],
       },
       {
-        id: 'overworld-encounters',
-        name: 'BB2 Overworld Encounters',
-        author: 'r/PkmnBoundlessBlack2',
-        version: 'v1.0.9 BPS',
-        role: 'Roaming Tall-Grass Overworld Pokémon',
+        id: 'bb2-deluxe-jukebox',
+        name: 'BB2 Deluxe Edition',
+        author: 'CharizardMT',
+        role: 'In-Game Jukebox Catalog and Dialogue',
         details:
-          'Spawns roaming wild Pokémon sprites in tall grass, relocated and cleanly chained into Extra Collection r30.1’s wild-battle & Nuzlocke hooks with an in-game OVERWORLD ENC. toggle, 7-tier Wild Pokémon Temperaments, and save-safe transient actor exclusion.',
-        tags: ['Overworld', 'Wild Spawns', 'Temperaments'],
+          'CharizardMT created the jukebox catalog for his Boundless Black 2 Deluxe Edition patch. We adapted its 242 tracks and 11 categories for DS and New 3DS. His patch also supplied 130 dialogue and tournament text edits and restored missing text in three Pokédex entries.',
+        url: `${REPOSITORY_URL}/blob/main/shared/jukebox_catalog.h`,
+        secondaryUrl: `${REPOSITORY_URL}/blob/main/data/nds/deluxe_dialogue_polish.json`,
+        urlLabel: 'Jukebox',
+        secondaryUrlLabel: 'Dialogue',
+        tags: ['Jukebox', '242 Tracks', 'Dialogue', 'Pokédex'],
       },
     ],
   },
@@ -301,6 +319,32 @@ export const CREDIT_GROUPS: ReadonlyArray<CreditGroup> = [
         ],
       },
       {
+        id: '3ds-cia-banners-toolchain',
+        name: '3DS CIA Toolchain',
+        author: 'devkitPro & 3DSGuy',
+        license: 'Zlib / MIT / OFL',
+        role: 'Compiler, CIA & 3D Banners',
+        details:
+          'Everything that compiles, packages, and gives standalone 3DS CIA builds their HOME Menu icon, chime, and rotating 3D Kyurem banner directly from the user’s ROM.',
+        url: 'https://devkitpro.org/',
+        urlLabel: 'devkitPro',
+        secondaryUrl: 'https://github.com/3DSGuy/Project_CTR',
+        secondaryUrlLabel: 'Project_CTR',
+        tags: ['devkitARM', 'makerom', 'bannertool', 'pycgfx'],
+        roster: [
+          {
+            label: '3DS SDK & Homebrew Runtime',
+            names:
+              'devkitPro (devkitARM, libctru [zlib], citro3d [zlib], 3dstools, general-tools), Luma3DS Team (custom firmware & chainloader), Steveice10 (FBI CIA installer)',
+          },
+          {
+            label: 'CIA & 3D Banner Tools',
+            names:
+              '3DSGuy (Project_CTR / makerom v0.18.4, MIT + mbedtls [Apache-2.0], libyaml [MIT], blz [GPL]), diasurgical & Steveice10 / carstene1ns (bannertool 1.2.0, MIT), Floogle / skyfloogle (pycgfx, MIT), daaaaavia (CBC-for-YANBF, MIT HOME Menu CGFX fixes), scurest (Apicula, 0BSD NSBMD/NSBCA format docs), Black Ops One font (SIL OFL fallback generator)',
+          },
+        ],
+      },
+      {
         id: 'ezequiel-bw2-3ds',
         name: 'Black-And-White-2-3DS',
         author: 'Ezequiel Luppino',
@@ -363,44 +407,6 @@ export const CREDIT_GROUPS: ReadonlyArray<CreditGroup> = [
         ],
       },
       {
-        id: 'frigate',
-        name: 'Frigate',
-        author: 'CallanCampos',
-        license: 'GPL-3.0',
-        role: 'SDK Audit & Save Validation',
-        details:
-          'Provided the audit map of Black 2’s hardware-facing SDK files along with replay/oracle tooling and save-integrity validation techniques.',
-        url: 'https://github.com/CallanCampos/Frigate',
-        urlLabel: 'GitHub',
-        tags: ['SDK Audit', 'Validation'],
-      },
-      {
-        id: '3ds-cia-banners-toolchain',
-        name: '3DS CIA Toolchain',
-        author: 'devkitPro & 3DSGuy',
-        license: 'Zlib / MIT / OFL',
-        role: 'Compiler, CIA & 3D Banners',
-        details:
-          'Everything that compiles, packages, and gives standalone 3DS CIA builds their HOME Menu icon, chime, and rotating 3D Kyurem banner directly from the user’s ROM.',
-        url: 'https://devkitpro.org/',
-        urlLabel: 'devkitPro',
-        secondaryUrl: 'https://github.com/3DSGuy/Project_CTR',
-        secondaryUrlLabel: 'Project_CTR',
-        tags: ['devkitARM', 'makerom', 'bannertool', 'pycgfx'],
-        roster: [
-          {
-            label: '3DS SDK & Homebrew Runtime',
-            names:
-              'devkitPro (devkitARM, libctru [zlib], citro3d [zlib], 3dstools, general-tools), Luma3DS Team (custom firmware & chainloader), Steveice10 (FBI CIA installer)',
-          },
-          {
-            label: 'CIA & 3D Banner Tools',
-            names:
-              '3DSGuy (Project_CTR / makerom v0.18.4, MIT + mbedtls [Apache-2.0], libyaml [MIT], blz [GPL]), diasurgical & Steveice10 / carstene1ns (bannertool 1.2.0, MIT), Floogle / skyfloogle (pycgfx, MIT), daaaaavia (CBC-for-YANBF, MIT HOME Menu CGFX fixes), scurest (Apicula, 0BSD NSBMD/NSBCA format docs), Black Ops One font (SIL OFL fallback generator)',
-          },
-        ],
-      },
-      {
         id: '3ds-embedded-libs-relay',
         name: 'Graphics & Relay',
         author: 'Zenju & Sean Barrett',
@@ -424,6 +430,18 @@ export const CREDIT_GROUPS: ReadonlyArray<CreditGroup> = [
             names: 'Cloudflare workers-rs (worker), serde, serde_json, p256, sha2, base64, getrandom, rand_core',
           },
         ],
+      },
+      {
+        id: 'frigate',
+        name: 'Frigate',
+        author: 'CallanCampos',
+        license: 'GPL-3.0',
+        role: 'SDK Audit & Save Validation',
+        details:
+          'Provided the audit map of Black 2’s hardware-facing SDK files along with replay/oracle tooling and save-integrity validation techniques.',
+        url: 'https://github.com/CallanCampos/Frigate',
+        urlLabel: 'GitHub',
+        tags: ['SDK Audit', 'Validation'],
       },
     ],
   },
@@ -491,6 +509,20 @@ export const CREDIT_GROUPS: ReadonlyArray<CreditGroup> = [
         ],
       },
       {
+        id: 'community-romhacks',
+        name: 'Reference Hacks',
+        author: 'soupercell & dekzeh',
+        role: 'Cross-Generation Comparative Analysis',
+        details:
+          'Radical Red 4.1 (soupercell & JwowSquared): Gen 1–9 kit buffs, signature co-ownership precedent, boss synergy. Run & Bun (dekzeh): pivot/bait Challenge composition. Emerald Imperium, Elite Redux, Sterling Silver, Luminescent Platinum, Vintage White+, Emerald Kaizo: difficulty anatomy, ecology ceilings, and unfair-vs-fair matrices. Adapted into Laws 3/4/8/9/11, signature move/ability registries, lean marts, and facility sanitization.',
+        url: 'https://github.com/JwowSquared/Radical-Red-Pokedex',
+        urlLabel: 'Radical Red Dex',
+        secondaryUrl: 'https://github.com/Skeli789/Dynamic-Pokemon-Expansion',
+        secondaryUrlLabel: 'Dynamic Expansion',
+        tags: ['Move Balance', 'Boss Synergy', 'Difficulty Anatomy'],
+        wide: true,
+      },
+      {
         id: 'buffel-saft',
         name: 'Buffel Saft Hacks',
         author: 'Buffel Saft',
@@ -530,29 +562,6 @@ export const CREDIT_GROUPS: ReadonlyArray<CreditGroup> = [
         tags: ['Field effects', 'Trainer teams', 'Difficulty'],
       },
       {
-        id: 'community-romhacks',
-        name: 'Reference Hacks',
-        author: 'soupercell & dekzeh',
-        role: 'Cross-Generation Comparative Analysis',
-        details:
-          'Radical Red 4.1 (soupercell & JwowSquared): Gen 1–9 kit buffs, signature co-ownership precedent, boss synergy. Run & Bun (dekzeh): pivot/bait Challenge composition. Emerald Imperium, Elite Redux, Sterling Silver, Luminescent Platinum, Vintage White+, Emerald Kaizo: difficulty anatomy, ecology ceilings, and unfair-vs-fair matrices. Adapted into Laws 3/4/8/9/11, signature move/ability registries, lean marts, and facility sanitization.',
-        url: 'https://github.com/JwowSquared/Radical-Red-Pokedex',
-        urlLabel: 'Radical Red Dex',
-        secondaryUrl: 'https://github.com/Skeli789/Dynamic-Pokemon-Expansion',
-        secondaryUrlLabel: 'Dynamic Expansion',
-        tags: ['Move Balance', 'Boss Synergy', 'Difficulty Anatomy'],
-        wide: true,
-      },
-      {
-        id: 'bb2-deluxe-jukebox',
-        name: 'BB2 Deluxe Edition',
-        author: 'CharizardMT',
-        role: 'In-Game Jukebox Catalog',
-        details:
-          'Originated the 242-track, 11-category In-Game Jukebox track catalog adapted into Vol. I’s resident AL[9] and native New 3DS Jukebox engines, audited against OST V26 so every track ID resolves to a live SSEQ or STRM.',
-        tags: ['Jukebox', '242 Tracks', 'Audio'],
-      },
-      {
         id: 'competitive-docs',
         name: 'Research Communities',
         author: 'Showdown & Smogon',
@@ -582,7 +591,7 @@ export const CREDIT_GROUPS: ReadonlyArray<CreditGroup> = [
       {
         id: 'b4ya-community-guide',
         name: 'B4Ya Community Guide',
-        author: 'B4Ya & contributors',
+        author: 'B4Ya',
         role: 'Trainer Profile docs · Content & Features',
         details:
           'Explicit credit: https://b4yaa.github.io/boundless-black-2/docs/profile/  -  B4Ya’s Boundless Black 2 Community Guide Trainer Profile & Progress Tracker page, multilingual community wiki (https://b4yaa.github.io/boundless-black-2/), and Android/iOS docs apps inspired and informed this guide’s Trainer Profile & save-flag tracking (16-badge shelf, automatic trainer & item detection, Hall of Fame rematch & Icirrus Shadow Triad checks, story objectives, Living Dex PC box organizer), Zone Explorer / interactive World Map, Damage Calculator, Move Tutors, Shiny Rates & Shiny Hunt counter, OBS streamer overlay, ROM-backed reference catalogs, and 5-language support (EN/FR/IT/ES/JA).',
@@ -594,11 +603,6 @@ export const CREDIT_GROUPS: ReadonlyArray<CreditGroup> = [
         wide: true,
         roster: [
           {
-            label: 'Guide & Translations',
-            names:
-              'B4Ya (community wiki at b4yaa.github.io/boundless-black-2/, Trainer Profile docs at b4yaa.github.io/boundless-black-2/docs/profile/, Android/iOS apps, FR/ES translation & adaptation with ChatGPT assistance), Low Priority (ROM data extraction, catalog comparisons, Damage Calculator & Gen 5 switch-in AI, IT translation & integration), Dowflamingow (interactive Unova/Johto map, Team tab, OBS overlay), めたもん / metamon (@976wp, JA translation & adaptation)',
-          },
-          {
             label: 'Upstream Save & Docs Refs',
             names:
               'magickappy (original Boundless Black 2 documentation), Landeel (BB2-Standalone-Save-Editor  -  1 MiB save layout & CRC integrity reference for Living Dex box sorting)',
@@ -608,7 +612,7 @@ export const CREDIT_GROUPS: ReadonlyArray<CreditGroup> = [
       {
         id: 'b4ya-livesync-tech',
         name: 'BB2 Live Sync Tech',
-        author: 'B4Ya & contributors',
+        author: 'B4Ya',
         role: 'C-Gear Auto-Sync · Live Sync stack',
         details:
           'Explicit credit for Live Sync technology: https://b4yaa.github.io/boundless-black-2/ and https://github.com/B4Yaa/BB2-LiveSync  -  B4Ya’s community Boundless Black 2 site and BB2-LiveSync companion (melonDS & DeSmuME memory sync, C-Gear / Wi-Fi Auto-Sync, QR connect) inspired and informed this guide’s 3DS LiveSync & local save import stack, party/PC auto-follow, and Live Sync UX.',
@@ -618,13 +622,6 @@ export const CREDIT_GROUPS: ReadonlyArray<CreditGroup> = [
         secondaryUrlLabel: 'BB2-LiveSync repo',
         tags: ['Live Sync', 'Auto-Sync', 'C-Gear', 'BB2-LiveSync', 'QR Connect'],
         wide: true,
-        roster: [
-          {
-            label: 'Live Sync Tech',
-            names:
-              'B4Ya (BB2-LiveSync / Auto-Sync companion, C-Gear Wi-Fi sync design, community guide Live Sync docs at b4yaa.github.io/boundless-black-2/), Low Priority (ROM data & catalog support feeding Live Sync surfaces), Dowflamingow (Team tab & OBS overlay tied to synced playthroughs)',
-          },
-        ],
       },
       {
         id: 'rom-toolchain',

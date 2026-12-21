@@ -562,11 +562,10 @@ def ensure_debug_cxi(target: dict) -> Path:
         if common is not None:
             try:
                 rel = cia_dir.resolve().relative_to(ROOT.resolve())
-                for cand in (common / rel, common / rel.parent / f'{stem}-cascade'):
-                    if cand.is_dir():
-                        cia_dir = cand
-                        stem = cand.name
-                        break
+                shared_dir = common / rel
+                if shared_dir.is_dir():
+                    cia_dir = shared_dir
+                    stem = shared_dir.name
             except ValueError:
                 pass
     rsf = cia_dir / f'{stem}.rsf'
@@ -1077,7 +1076,7 @@ def cmd_saves(args: argparse.Namespace) -> int:
             tmp_sav.write_bytes(out_bytes)
             tags = [t.strip() for t in (args.tags or 'synthetic,factory').split(',') if t.strip()]
             desc = args.desc or f"Factory save from {args.base_save}: {', '.join(summary['applied'][:6])}"
-            variant = args.variant or ('boundless-b2-debug' if summary['schema'] == 'bw2-boundless-1m' else 'black2-debug')
+            variant = args.variant or ('boundless-b2-debug' if summary['schema'] == 'boundless-1m' else 'black2-debug')
             entry = add_save_to_collection(
                 tmp_sav,
                 args.id,

@@ -65,7 +65,7 @@ Every PR that touches gameplay, engine code, data, save layout, or UI fills in a
 - **NDS:** `done` (or why platform-bound exception applies)
 - **3DS:** `done` (or why platform-bound exception applies)
 - **Shared C (`shared/`):** what moved/changed, or why platform-specific adapters only
-- **Save ABI (`bw2-boundless-1m`):** `unchanged` or exact synchronized update across NDS, 3DS, and `web/`
+- **Save ABI (`boundless-1m`):** `unchanged` or exact synchronized update across NDS, 3DS, and `web/`
 - **Web / Strategy Guide:** `done` / `unchanged` (with i18n/doc status)
 
 "N/A", "deferred", or "follow-up PR" is not a valid parity reason.

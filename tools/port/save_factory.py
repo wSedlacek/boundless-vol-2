@@ -829,7 +829,7 @@ def apply_conditions(raw_save: bytes, conditions: dict) -> tuple[bytes, dict]:
     settings_bin = settings_registry.encode_settings_bin(port_settings) if port_settings else None
     options_text = settings_registry.encode_options_text_overlay(port_settings) if port_settings else None
     summary = {
-        "schema": "bw2-boundless-1m" if is_boundless else "bw2-vanilla-512k",
+        "schema": "boundless-1m" if is_boundless else "bw2-vanilla-512k",
         "size_bytes": len(out_bytes),
         "sha256": hashlib.sha256(out_bytes).hexdigest(),
         "modified_blocks": sorted(modified_blocks),
@@ -1005,7 +1005,7 @@ def main() -> int:
             tmp_path.write_bytes(out_bytes)
         desc = args.description or f"Factory save from {args.base_save}: {', '.join(summary['applied'][:6])}"
         tags = [t.strip() for t in args.tags.split(",") if t.strip()]
-        variant = "boundless-b2-debug" if summary["schema"] == "bw2-boundless-1m" else "black2-debug"
+        variant = "boundless-b2-debug" if summary["schema"] == "boundless-1m" else "black2-debug"
         replay_harness.cmd_saves_add_programmatic(
             slug=args.register,
             src_path=tmp_path,

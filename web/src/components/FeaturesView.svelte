@@ -411,8 +411,7 @@
               class="feat-project-bar flex items-center justify-between gap-3 flex-wrap border-t border-border bg-[var(--background)]/45 px-4 py-2.5"
             >
               <span class="font-mono text-[10.5px] text-muted-foreground">
-                Save format: <strong class="text-foreground">1 MiB bw2-boundless-1m</strong> across DS, melonDS &amp; New
-                3DS
+                Save format: <strong class="text-foreground">1 MiB boundless-1m</strong> across DS, melonDS &amp; New 3DS
               </span>
               <div class="flex flex-wrap items-center gap-2">
                 <Button

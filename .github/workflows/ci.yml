@@ -42,7 +42,7 @@ jobs:
         with:
           version: '0.17.7'
           args: check --select E9,F63,F7,F82
-          src: tools/nds tools/vol2 tools/guide tools/workspace.py tools/doctor.py tools/testbed.py tools/parity_test.py tools/release_cia.py tests/nds research/scripts
+          src: tools/nds tools/vol2 tools/guide tools/workspace.py tools/doctor.py tools/testbed.py tools/parity_test.py tools/release_cia.py tools/release_notices.py tests/nds research/scripts
 
       - name: Check ARM sources, JSON and ROM-free NDS/Vol. II tests
         run: make ci-nds SHELL=/bin/bash PYTHON=python3 ARM_CC=clang
@@ -126,7 +126,7 @@ jobs:
           gh api "repos/$GITHUB_REPOSITORY/compare/$BEFORE...$GITHUB_SHA" |
             jq -r '.files | length >= 300 or any(.[];
               .filename, .previous_filename // empty |
-              test("^([.]prototools$|[.]github/(actions/setup-proto/|workflows/(pages|ci)[.]yml$)|data/guide/(guide_assets[.]zip|rom_ani[.]bin)$|tools/guide/export_web_data[.]py$|web/)")
+              test("^([.]prototools$|[.]github/(actions/setup-proto/|workflows/(pages|ci)[.]yml$)|data/guide/(guide_assets[.]zip|rom_ani[.]bin)$|tools/(guide/export_web_data|release_notices)[.]py$|LICENSE$|LICENSES/|NOTICE[.]md$|PERMISSIONS[.]md$|web/)")
             ) | "deploy=\(.)"' >> "$GITHUB_OUTPUT"
 
       - name: Build decoder and guide
@@ -141,6 +141,7 @@ jobs:
           test -f web/dist/CNAME
           test -f web/dist/manifest.webmanifest
           test -f web/dist/sw.js
+          test -s web/dist/licenses.txt
           test -f web/dist/icons/icon-192.png
           test -f web/dist/icons/icon-512.png
           test -f web/dist/icons/apple-touch-icon.png

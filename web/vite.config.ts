@@ -622,6 +622,7 @@ export default defineConfig({
     target: 'es2020',
     cssTarget: ['chrome111', 'safari16.4', 'firefox121'],
     outDir: 'dist',
+    license: { fileName: 'dependencies.json' },
     assetsDir: 'assets',
     cssMinify: true,
     minify: 'oxc',

@@ -140,7 +140,7 @@ class TestSaveFactory(unittest.TestCase):
                 "items": ["items:1:50"],
             },
         )
-        self.assertEqual(summary["schema"], "bw2-boundless-1m")
+        self.assertEqual(summary["schema"], "boundless-1m")
         self.assertEqual(summary["banks_sealed"], 2)
         self.assertEqual(summary["dexext_slots_resigned"], 1)
 

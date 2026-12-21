@@ -1,4 +1,4 @@
-const CACHE_VERSION = 'v55';
+const CACHE_VERSION = 'v56';
 const CACHE_NAME = `bb2-vol2-guide-${CACHE_VERSION}`;
 const DATA_CACHE_NAME = `bb2-vol2-guide-data-${CACHE_VERSION}`;
 const ASSET_CACHE_NAME = `bb2-vol2-guide-assets-${CACHE_VERSION}`;
@@ -81,7 +81,12 @@ self.addEventListener('install', (event) => {
   event.waitUntil(
     caches
       .open(CACHE_NAME)
-      .then(async (cache) => cache.addAll(['/index.html', '/manifest.webmanifest']).catch(() => {}))
+      .then(async (cache) =>
+        Promise.all([
+          cache.addAll(['/index.html', '/manifest.webmanifest']).catch(() => {}),
+          cache.addAll(['/licenses.txt']).catch(() => {}),
+        ]),
+      )
       .then(async () => self.skipWaiting()),
   );
 });

@@ -5,7 +5,7 @@
   "content_version": "1.1.0-vol2",
   "save": {
     "dir": "sdmc:/3ds/pokebw-3ds/boundless-b2",
-    "schema": "bw2-boundless-1m",
+    "schema": "boundless-1m",
     "size_bytes": 1048576
   },
   "presentation": {

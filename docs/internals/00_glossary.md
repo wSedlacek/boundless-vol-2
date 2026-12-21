@@ -29,7 +29,7 @@ Shared vocabulary across `boundless-vol-2`. Cross-surface rules belong in [NDS â
 
 | Term | Meaning |
 | --- | --- |
-| `bw2-boundless-1m` | Shared 1 MiB save layout (512 KiB standard BW2 dual-bank save + 512 KiB `B2DEXEXT` extended data with SHA-256 footers). Identical across NDS, 3DS, and Web LiveSync. |
+| `boundless-1m` | Shared 1 MiB save layout (512 KiB standard BW2 dual-bank save + 512 KiB `B2DEXEXT` extended data with SHA-256 footers). Identical across NDS, 3DS, and Web LiveSync. |
 | Unified testbed | `tools/testbed.py` + `tests/replays/scenarios.json`: shared scenario runner, step DSL, save conditioning (`save_factory.py`), contact sheets, and `report.json` schema for both NDS (libretro melonDS DS) and 3DS (hidden Azahar). |
 | Battle Lab | `tools/nds/battle_lab.py`: parallel in-process NDS runner that injects `BattleMon` structs and `OV 167` ability/item handlers directly into Main RAM. |
 | LiveSync | Real-time save synchronization between the 3DS port and the Strategy Guide PWA (`web/`) over direct LAN TLS (`*.lan.pokebw.dev`). |

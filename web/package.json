@@ -7,7 +7,7 @@
     "postinstall": "sv-router --path src/routes",
     "dev": "vp dev",
     "build:sw": "bun build --no-bundle src/sw.ts --outfile public/sw.js --target browser && vp fmt public/sw.js",
-    "build": "bun scripts/build.ts build",
+    "build": "bun scripts/build.ts build && python3 ../tools/release_notices.py --guide dist",
     "preview": "vp preview",
     "check": "bun run check:ts && bun run check:sw && bun run check:svelte && bun run check:tests && bun run check:tools && bun run lint:budget && bun run fmt:check",
     "check:ts": "effect-tsgo tsrs -p tsconfig.json --noEmit",

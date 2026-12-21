@@ -2525,7 +2525,7 @@ index 510162d..235b51d 100644
      BmpWindow_FlushChar(window);
      BmpWindow_FlushMap(window);
 diff --git a/src/demo/intro/intro_script.c b/src/demo/intro/intro_script.c
-index a5dc2ab..4386a6d 100644
+index a5dc2ab..0e695e2 100644
 --- a/src/demo/intro/intro_script.c
 +++ b/src/demo/intro/intro_script.c
 @@ -4,6 +4,9 @@

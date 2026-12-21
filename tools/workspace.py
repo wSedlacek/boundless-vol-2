@@ -127,7 +127,7 @@ def require_bw2_3ds(explicit: str | Path | None = None) -> Path:
     return found
 
 
-def find_bw2_boundless(explicit: str | Path | None = None) -> Path | None:
+def find_boundless_repo(explicit: str | Path | None = None) -> Path | None:
     """Return the unified monorepo root (or an explicit override)."""
     if explicit:
         p = Path(explicit).expanduser().resolve()
@@ -137,8 +137,8 @@ def find_bw2_boundless(explicit: str | Path | None = None) -> Path | None:
     return ROOT
 
 
-def require_bw2_boundless(explicit: str | Path | None = None) -> Path:
-    found = find_bw2_boundless(explicit)
+def require_boundless_repo(explicit: str | Path | None = None) -> Path:
+    found = find_boundless_repo(explicit)
     if found is None:
         raise FileNotFoundError(f"Invalid Boundless repository override: {explicit!r}")
     return found
