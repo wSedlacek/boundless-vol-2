@@ -46,7 +46,15 @@ import {
 } from '../data';
 import { getWildHeldSync } from '../extras-data';
 import { isRefSubAnchor, isToolAnchor } from '../page-routes';
-import { STAT_LABELS, getFormatMeta, formatNatureHint, computeTeamScouting, speedNotes } from '../trainer-dossier';
+import {
+  STAT_LABELS,
+  getFormatMeta,
+  formatNatureHint,
+  computeTeamScouting,
+  speedNotes,
+  dexKicker,
+  sanitizeTrainerLabel,
+} from '../trainer-dossier';
 import type { DossierMonInput } from '../trainer-dossier';
 import { computeStickyHeaderOffset } from '../sticky-scroll';
 import { buildBossScoutingInnerHtml, refreshBossScoutingBars } from './index';
@@ -64,11 +72,7 @@ import type {
   TradeMonFields,
 } from './engine-context';
 
-export function sanitizeTrainerLabel(s: string | undefined): string {
-  return String(s || '')
-    .replaceAll('\u246d', '♂')
-    .replaceAll('\u246e', '♀');
-}
+export { dexKicker, sanitizeTrainerLabel };
 
 export function _trkUiIc(name: string, cls?: string): string {
   return `<svg class="ui-ic${cls ? ` ${cls}` : ''}" aria-hidden="true"><use href="#ic-${name}"/></svg>`;
@@ -960,31 +964,6 @@ export function renderStaticCard(
   return renderTeamCards(team, computeTeamScouting([scoutingInput], TYPES, TYPE_EFF, false), {
     fmtMeta: getFormatMeta('', false),
   });
-}
-
-export function dexKicker(
-  tm:
-    | Readonly<{ kind?: string; isEgg?: boolean; cat?: string; title?: string; tr: string; md: string; nat?: string }>
-    | null
-    | undefined,
-  category?: string,
-): string {
-  if (!tm) {
-    return category?.toUpperCase() || 'POKÉDEX';
-  }
-  if (tm.kind === 'gift') {
-    return tm.isEgg ? 'MYSTERY GIFT EGG' : 'MYSTERY GIFT';
-  }
-  if (tm.kind === 'static') {
-    return String(tm.cat || tm.title || 'STATIC ENCOUNTER').toUpperCase();
-  }
-  if (tm.kind === 'trade') {
-    return `IN-GAME TRADE · ${String(tm.nat || 'HARDY').toUpperCase()}`;
-  }
-  if (tm.kind === 'party') {
-    return `${sanitizeTrainerLabel(tm.tr || 'ACTIVE PARTY').toUpperCase()} · ${String(tm.nat || 'HARDY').toUpperCase()}`;
-  }
-  return `${sanitizeTrainerLabel(tm.tr).toUpperCase()} · ${tm.md.toUpperCase()}`;
 }
 
 export function tradeIvsToDisplay(raw: ReadonlyArray<number | string> | null | undefined): number[] {

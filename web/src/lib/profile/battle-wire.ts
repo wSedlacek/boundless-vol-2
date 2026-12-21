@@ -1,3 +1,6 @@
+import { G5_NAT_DISP, NATURE_LIST } from '../damage-calc';
+import type { ScaledTrainerMon } from '../guide/engine-context';
+import type { DexEntry, MoveRow } from '../types';
 import type { ParsedMon } from './save-parser';
 
 export const BATTLE_MON_FLAGS = {
@@ -486,4 +489,138 @@ export function applyLiveBattleUpdate(
     next.turn = Number(delta.turn) || 0;
   }
   return next;
+}
+
+export interface BattleMonPayloadDeps {
+  itemsById?: Readonly<Record<string, ReadonlyArray<string>>>;
+  abilities?: ReadonlyArray<string>;
+  moves: Readonly<Record<number, MoveRow | undefined>>;
+}
+
+export interface BattleMonPayloadOpts {
+  kind?: string | undefined;
+  tid?: number | undefined;
+  slotKey?: string | undefined;
+  partyIdx?: number | undefined;
+  md?: string | undefined;
+  mg?: number | undefined;
+  fallbackAb?: string | undefined;
+  fallbackMvs?: ReadonlyArray<number> | undefined;
+}
+
+export function buildBattleMonPayload(
+  bm: LiveBattleMon,
+  p: DexEntry,
+  label: string,
+  deps: BattleMonPayloadDeps,
+  opts?: BattleMonPayloadOpts,
+): Partial<ScaledTrainerMon> {
+  const itemsById = deps.itemsById || {};
+  const abilities = deps.abilities || [];
+  const itemInfo = bm.heldItem ? itemsById[String(bm.heldItem)] : null;
+  const rawAb = bm.ability !== null && bm.ability !== undefined && bm.ability > 0 ? abilities[bm.ability] || '' : '';
+  const abNm = (rawAb && rawAb !== '--' ? rawAb : '') || opts?.fallbackAb || p.ab?.[0] || '';
+  const mvIds: number[] = [];
+  const livePp: number[] = [];
+  const liveMaxPp: number[] = [];
+  for (let idx = 0; idx < (bm.moves || []).length && mvIds.length < 4; idx++) {
+    const mid = bm.moves[idx] ?? 0;
+    if (mid > 0 && Boolean(deps.moves[mid])) {
+      mvIds.push(mid);
+      const ppVal = bm.pp[idx];
+      if (ppVal !== undefined) {
+        livePp.push(ppVal);
+      }
+      const maxPpVal = bm.maxPp[idx];
+      if (maxPpVal !== undefined) {
+        liveMaxPp.push(maxPpVal);
+      }
+    }
+  }
+  if (mvIds.length === 0 && opts?.fallbackMvs?.length) {
+    for (const mid of opts.fallbackMvs) {
+      if (mid > 0 && Boolean(deps.moves[mid]) && mvIds.length < 4) {
+        mvIds.push(mid);
+      }
+    }
+  }
+  const lv = bm.level || 50;
+  const natId = bm.nature ?? 0;
+  const natNm = NATURE_LIST[natId] || 'Hardy';
+  const pRaw = Math.floor(natId / 5);
+  const mRaw = natId % 5;
+  const pi = pRaw === mRaw ? -1 : (G5_NAT_DISP[pRaw] ?? -1);
+  const mi = pRaw === mRaw ? -1 : (G5_NAT_DISP[mRaw] ?? -1);
+  const ivs = bm.ivs.length === 6 ? bm.ivs : [0, 0, 0, 0, 0, 0];
+  const evs = bm.evs.length === 6 ? bm.evs : [0, 0, 0, 0, 0, 0];
+  const bs = (p.st || [50, 50, 50, 50, 50, 50]).slice(0, 6);
+  const computedStats = bs.map((b, i) => {
+    if (i === 0) {
+      if (bm.maxHp > 0) {
+        return bm.maxHp;
+      }
+      if (b === 1) {
+        return 1;
+      }
+      return Math.floor(((2 * b + (ivs[0] ?? 0) + Math.floor((evs[0] ?? 0) / 4)) * lv) / 100) + lv + 10;
+    }
+    const raw = Math.floor(((2 * b + (ivs[i] ?? 0) + Math.floor((evs[i] ?? 0) / 4)) * lv) / 100) + 5;
+    if (i === pi) {
+      return Math.floor(raw * 1.1);
+    }
+    if (i === mi) {
+      return Math.floor(raw * 0.9);
+    }
+    return raw;
+  });
+  const liveStats =
+    bm.stats.length >= 5 && bm.stats.some((v) => v > 0)
+      ? [bm.maxHp > 0 ? bm.maxHp : (computedStats[0] ?? 1), ...bm.stats.slice(0, 5)]
+      : computedStats;
+  const slotKey = opts?.slotKey || '';
+  const payload: Partial<ScaledTrainerMon> = {
+    i: p.i,
+    n: p.n,
+    tr: label,
+    md: opts?.md || 'Live Battle',
+    nick: bm.nickname || '',
+    lv,
+    ab: abNm,
+    it: itemInfo?.[0] || '',
+    itKey: itemInfo?.[1] || '',
+    mvs: mvIds,
+    st: liveStats,
+    bs,
+    nat: natNm,
+    pi,
+    mi,
+    iv: ivs,
+    ev: evs,
+    sh: bm.shiny ? 1 : 0,
+    gender: bm.gender,
+    hp: bm.hp,
+    maxHp: bm.maxHp,
+    battleStatus: bm.status,
+    stages: bm.stages,
+    livePp,
+    liveMaxPp,
+    liveBattle: true,
+  };
+  if (opts?.kind) {
+    payload.kind = opts.kind;
+  }
+  if (opts?.tid !== undefined) {
+    payload.tid = opts.tid;
+  }
+  if (opts?.mg) {
+    payload.mg = opts.mg;
+  }
+  if (slotKey) {
+    payload._tmk = slotKey;
+    payload._slot = slotKey.split(':')[1] || '';
+  }
+  if (opts?.partyIdx !== undefined) {
+    payload.partyIdx = opts.partyIdx;
+  }
+  return payload;
 }
