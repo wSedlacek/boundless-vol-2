@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Bridge connecting the NDS ROM build and 3DS CIA packaging in bw2-boundless.
+"""Bridge connecting the NDS ROM build and 3DS CIA packaging in boundless-vol-2.
 
 Supports both the default clean native-background build and local-only 3D battle
 background builds (`--local-3d-bgs` / `LOCAL_3D_BGS=1`):
@@ -145,7 +145,7 @@ def build_recipe_from_handoff(
         "presentation": {
             "title_short": "Boundless Black 2",
             "title_long": variant_spec["title_long"],
-            "publisher": "bw2-3ds",
+            "publisher": "boundless-vol-2",
             "banner_mode": banner_mode,
             "kyurem": "black",
         },
@@ -190,9 +190,9 @@ def _find_staged_cia_report(variant_id: str = "boundless-b2") -> tuple[Path | No
 def cmd_status(args: argparse.Namespace) -> int:
     repo = find_bw2_boundless(args.boundless_repo)
     if repo is None:
-        print("bw2-boundless repo: NOT FOUND (set BW2_BOUNDLESS_DIR or pass --boundless-repo)")
+        print("boundless-vol-2 repo: NOT FOUND (pass --boundless-repo)")
         return 1
-    print(f"bw2-boundless repo: {repo}")
+    print(f"boundless-vol-2 repo: {repo}")
     handoff = load_handoff(repo, refresh=args.refresh)
     v = select_variant(handoff, args.variant)
     git_info = handoff.get("git", {})

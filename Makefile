@@ -1,4 +1,4 @@
-# bw2-boundless — Unified NDS Vol. I + Vol. II, Native New 3DS Port & Strategy Guide
+# boundless-vol-2 — Unified NDS Vol. I + Vol. II, Native New 3DS Port & Strategy Guide
 SHELL := /bin/zsh
 .DEFAULT_GOAL := help
 
@@ -57,7 +57,7 @@ include nds/Makefile
 	guide-maps guide guide-pages serve-pages web-dev release-web release-web-local research-charts research-stats
 
 help:
-	@echo "bw2-boundless (NDS Vol. I + Vol. II · Native New 3DS · Strategy Guide)"
+	@echo "boundless-vol-2 (NDS Vol. I + Vol. II · Native New 3DS · Strategy Guide)"
 	@echo "  Default Builds:  nds | 3ds | 3ds-cia | install-3ds   (add LOCAL_3D_BGS=1 for local 3D battle backgrounds)"
 	@echo "  Health & Setup:  doctor | setup | bootstrap | import-check | check-patches | clean"
 	@echo "  NDS & Vol. II:     base-roms | payload | rom | vol2 | nds | release | verify | verify-vol2 | validate-vol2 | audit-vol2"

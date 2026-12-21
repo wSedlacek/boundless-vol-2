@@ -49,6 +49,9 @@ describe('Credits & Attributions completeness', () => {
   });
 
   it('includes 3DS builds, recursive upstream sources, research inspirations, tooling, and AI attributions', () => {
+    const repo = 'https://github.com/wSedlacek/boundless-vol-2';
+    expect(FAN_PROJECT_NOTICE.repos.map(({ url }) => url)).toEqual([repo, `${repo}/tree/main/3ds_port`]);
+
     const ids = new Set(CREDIT_GROUPS.map((g) => g.id));
 
     expect(ids.has('patches')).toBe(true);

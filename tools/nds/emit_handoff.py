@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Emit `build/handoff.json` — the formal NDS-to-3DS build contract in bw2-boundless.
+"""Emit `build/handoff.json` — the formal NDS-to-3DS build contract in boundless-vol-2.
 
 Records every built clean NDS ROM variant (`vol1`, `vol2`),
 its SHA-256/SHA-1, any generated `.xdelta` patch chain, and exact ARM9 + modified
@@ -372,7 +372,7 @@ def build_handoff(vanilla_rom: Path | None = None) -> dict:
     default_variant = "vol2" if "vol2" in variants else ("vol1" if "vol1" in variants else None)
     return {
         "schema_version": HANDOFF_SCHEMA,
-        "producer": "bw2-boundless",
+        "producer": "boundless-vol-2",
         "repo_root": str(ROOT.resolve()),
         "generated_at": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "git": _git_info(),

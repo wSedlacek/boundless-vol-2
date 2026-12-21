@@ -2,16 +2,16 @@
 name: headless-nds-testing
 description: >-
   Run 100% headless, worktree-isolated Nintendo DS emulator tests for
-  bw2-boundless using the declarative NDS harness (tools/nds/nds_harness.py) or
+  boundless-vol-2 using the declarative NDS harness (tools/nds/nds_harness.py) or
   low-level libretro melonDS DS runner (tools/nds/headless_nds.py). Supports shared
-  1 MiB saves from bw2-3ds, ROM-SHA-cached ~3s boot states, labeled contact
+  1 MiB saves from the native 3DS port, ROM-SHA-cached ~3s boot states, labeled contact
   sheets, exact DS touch input, and Main RAM inspection without opening GUI
   windows or stealing focus.
 ---
 
 # Headless NDS Testing (`tools/nds/nds_harness.py` & `tools/nds/headless_nds.py`)
 
-All automated NDS testing in `bw2-boundless` runs **100% in-process** via `melondsds_libretro.dylib` with zero GUI windows, zero focus stealing, per-PID private temp directories (`build/headless_tmp/`), and read-only `.sav` fixtures. **Never** launch GUI `melonDS.app` or inject macOS `CGEvent` keyboard/mouse events.
+All automated NDS testing in `boundless-vol-2` runs **100% in-process** via `melondsds_libretro.dylib` with zero GUI windows, zero focus stealing, per-PID private temp directories (`build/headless_tmp/`), and read-only `.sav` fixtures. **Never** launch GUI `melonDS.app` or inject macOS `CGEvent` keyboard/mouse events.
 
 ## 1. Declarative Scenario & Macro Harness (`tools/testbed.py` / `tools/nds/nds_harness.py`)
 

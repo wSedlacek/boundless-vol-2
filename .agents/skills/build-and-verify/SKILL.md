@@ -1,21 +1,21 @@
 ---
 name: build-and-verify
 description: >-
-  Build and verify bw2-boundless (formerly boundless-black2-enhanced) NDS ROMs
+  Build and verify boundless-vol-2 NDS ROMs
   (Vol. I incl. built-in Nuzlocke Challenge, Vol. II), emit the
-  build/handoff.json build contract for bw2-3ds, sync updates directly into
-  bw2-3ds CIAs, and run environment diagnostics (make doctor). Use whenever
+  build/handoff.json build contract for the native 3DS port, sync updates directly into
+  3DS CIAs, and run environment diagnostics (make doctor). Use whenever
   compiling ARM9 C payloads, rebuilding NDS ROMs/xdeltas, or syncing to 3DS.
 ---
 
-# Building & Verifying `bw2-boundless`
+# Building & Verifying `boundless-vol-2`
 
-`bw2-boundless` builds a modular ROM hack on top of Pokémon Black 2 (`v1.1.0`) — with the opt-in Nuzlocke Challenge built directly into Vol. I — and emits **`build/handoff.json`** — the formal build contract consumed by sibling `bw2-3ds` for zero-manual-edit 3DS CIA packaging.
+`boundless-vol-2` builds a modular ROM hack on top of Pokémon Black 2 (`v1.1.0`) — with the opt-in Nuzlocke Challenge built directly into Vol. I — and emits **`build/handoff.json`** — the formal build contract consumed by the native 3DS port for zero-manual-edit 3DS CIA packaging.
 
 ## Quick Health Check
 
 ```sh
-# Check .venv, LLVM/clang, xdelta3, vanilla ROMs, libretro core, handoff.json & sibling bw2-3ds
+# Check .venv, LLVM/clang, xdelta3, vanilla ROMs, libretro core, handoff.json & the native 3DS toolchain
 make doctor
 ```
 

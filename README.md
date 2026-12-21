@@ -1,4 +1,4 @@
-# `bw2-boundless` — Boundless Black 2 Vol. I, Vol. II & Native New 3DS Port
+# `boundless-vol-2` — Boundless Black 2 Vol. I, Vol. II & Native New 3DS Port
 
 A unified monorepo combining:
 - **NDS Vol. I & Vol. II (`nds/`, `data/vol2/`, `patches/nds/`, `tools/nds/`, `tools/vol2/`):** Reproducible modular ARM9/overlay/NARC build pipeline on top of **Pokémon Boundless Black 2 `v1.1.0`** with zero memory, overlay, or NitroFS conflicts, emitting round-trip-verified `.xdelta` patches under `build/release/` and `build/handoff.json`.
@@ -63,8 +63,8 @@ Clean Pokémon Black 2 (USA, Europe)
 ```bash
 # 1. Fetch the three pinned submodules in parallel and defer historical file contents
 git clone --filter=blob:none --also-filter-submodules --recurse-submodules --jobs 3 \
-  git@github.com:wSedlacek/boundless-vol-2.git bw2-boundless
-cd bw2-boundless
+  git@github.com:wSedlacek/boundless-vol-2.git
+cd boundless-vol-2
 
 # 2. Set up Python venv (.venv), bootstrap pinned 3DS upstreams, and check environment
 make setup

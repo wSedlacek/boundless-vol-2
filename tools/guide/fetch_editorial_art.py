@@ -293,7 +293,7 @@ def download_png(art_id: int, timeout: float = 30.0) -> bytes:
     url = BASE_ARTWORK_URL.format(art_id=art_id)
     request = urllib.request.Request(
         url,
-        headers={"User-Agent": "bw2-boundless-editorial-art-fetcher/1.0"},
+        headers={"User-Agent": "boundless-vol-2-editorial-art-fetcher/1.0"},
     )
     last_error: Exception | None = None
     for _ in range(3):

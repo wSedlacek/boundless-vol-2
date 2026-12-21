@@ -2,7 +2,7 @@
 name: install-to-3ds
 description: >-
   Package standalone 3DS HOME Menu .cia files (directly from sibling
-  bw2-boundless build/handoff.json or vanilla ROMs), fast-repackage existing
+  boundless-vol-2 build/handoff.json or vanilla ROMs), fast-repackage existing
   CIAs after ELF changes, install CIAs wirelessly to a real 3DS via NSA
   (Network SD Access), pull hardware logs or saves over NSA, and deploy .3dsx
   builds to local Azahar SDMC. Use when the user asks to install to 3DS, pull
@@ -11,7 +11,7 @@ description: >-
 
 # Installing to 3DS, Packaging CIAs, & Pulling NSA Logs
 
-This skill covers packaging `.cia` builds (for both **Boundless Black 2** synced from `bw2-boundless` and vanilla Black 2 / White 2), installing wirelessly onto a real 3DS running **NSA (Network SD Access)**, pulling hardware logs/saves over NSA, and deploying `.3dsx` builds into local Azahar SDMC.
+This skill covers packaging `.cia` builds (for both **Boundless Black 2** synced from `boundless-vol-2` and vanilla Black 2 / White 2), installing wirelessly onto a real 3DS running **NSA (Network SD Access)**, pulling hardware logs/saves over NSA, and deploying `.3dsx` builds into local Azahar SDMC.
 
 A zero-dependency CLI helper is bundled at [`scripts/nsa_tool.py`](./scripts/nsa_tool.py) for NSA queries, log/save downloads, and wireless CIA installs.
 

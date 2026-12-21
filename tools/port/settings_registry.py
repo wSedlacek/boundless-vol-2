@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Data-driven Settings Registry for bw2-3ds and bw2-boundless test harnesses.
+"""Data-driven Settings Registry for the native 3DS and NDS test harnesses.
 
 Scales automatically as new settings are added across BOTH storage layers:
 

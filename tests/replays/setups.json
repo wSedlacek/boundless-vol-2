@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "scope": "Reusable pre-recorded setup scripts for the bw2-boundless live testbed (NDS libretro melonDS DS and New 3DS hidden Azahar). All setups run at 4x speed by default (`fast_forward: true`, `zl: true`).",
+  "scope": "Reusable pre-recorded setup scripts for the boundless-vol-2 live testbed (NDS libretro melonDS DS and New 3DS hidden Azahar). All setups run at 4x speed by default (`fast_forward: true`, `zl: true`).",
   "setups": {
     "new-game-starter": {
       "description": "Start a brand-new game from a blank 1 MiB save, complete Prof. Juniper's intro, Mom + Key System unlocks, Hugh's intro, walk to Bianca on Aspertia Lookout, and pick Snivy, Tepig, or Oshawott.",

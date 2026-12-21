@@ -727,7 +727,7 @@ int main(void) {
         self.assertIn("draw_mega_dna_badge", bi_c)
         self.assertIn("bb2_mega_is_mon_mega(GetMonID(mon))", bi_c)
 
-        # bw2-boundless PR #37: bottom-left Gen 5 hex twin Mega Evolve button + Rotation medallion
+        # boundless-vol-2 PR #37: bottom-left Gen 5 hex twin Mega Evolve button + Rotation medallion
         for tok in (
             "sMegaPalOff",
             "sMegaPalOn",

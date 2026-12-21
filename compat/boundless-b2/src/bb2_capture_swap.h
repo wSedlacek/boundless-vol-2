@@ -18,7 +18,7 @@ enum {
 };
 
 /* ============================================================================
- * Post-Capture Full-Party Swap (bw2-boundless Layer 1 Vol. I #23)
+ * Post-Capture Full-Party Swap (boundless-vol-2 Layer 1 Vol. I #23)
  * ============================================================================ */
 
 /* Called at the start of EventBattleReturn_Main / EventBattleCall_Callback to clear state. */

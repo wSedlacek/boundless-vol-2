@@ -1516,7 +1516,7 @@ u32 bb2_battle_get_post_unova_cap(bool is_vol2) {
         return 0u;
     }
     /* Post-Unova Champion: keep Vol. II Level Caps ON continuously through Johto Gyms,
-     * Johto League & Mt. Silver Red (matches bw2-boundless difficulty_rules.c). */
+     * Johto League & Mt. Silver Red (matches nds/payload/difficulty_rules.c). */
     if (EventWork_FlagGet(ew, 0x0AFAu)) {
         return 100u; /* Mt. Silver Red defeated -> Lv 100 cap */
     }

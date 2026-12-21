@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Unified environment health check for bw2-boundless (NDS + Native 3DS + Strategy Guide)."""
+"""Unified environment health check for boundless-vol-2 (NDS + Native 3DS + Strategy Guide)."""
 from __future__ import annotations
 
 import json
@@ -53,7 +53,7 @@ def main() -> int:
         mark = "OK  " if ok else ("WARN" if optional else "MISS")
         print(f"[{mark}] {label:26s} {detail}")
 
-    print("=== bw2-boundless doctor (NDS + 3DS + Web) ===")
+    print("=== boundless-vol-2 doctor (NDS + 3DS + Web) ===")
 
     # Python & deps (check current worktree or main checkout venv)
     venv_py = next((base / ".venv" / "bin" / "python3" for base in search_roots() if (base / ".venv" / "bin" / "python3").is_file()), None)

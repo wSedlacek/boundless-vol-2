@@ -91,7 +91,7 @@ def validate_calendar(gifts: list[dict]) -> list[str]:
 def upload_calendar(base_url: str, gifts: list[dict], token: str, replace: bool) -> dict:
     url = base_url.rstrip('/') + '/api/v1/gifts/bulk'
     payload = json.dumps({'gifts': gifts, 'replaceCalendar': replace}).encode('utf-8')
-    headers = {'Content-Type': 'application/json', 'User-Agent': 'bw2-3ds-seed/1.0'}
+    headers = {'Content-Type': 'application/json', 'User-Agent': 'boundless-vol-2-seed/1.0'}
     if token:
         headers['Authorization'] = f'Bearer {token}'
     req = urllib.request.Request(url, data=payload, headers=headers, method='POST')

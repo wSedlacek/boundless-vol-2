@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Headless NDS testbed backend for bw2-boundless (in-process libretro melonDS DS).
+"""Headless NDS testbed backend for boundless-vol-2 (in-process libretro melonDS DS).
 
 Shares the unified scenario catalog (`tests/replays/scenarios.json`), step DSL,
 save collection/conditioning (`tools/port/save_factory.py`), contact-sheet

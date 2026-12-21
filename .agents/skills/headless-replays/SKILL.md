@@ -3,7 +3,7 @@ name: headless-replays
 description: >-
   Run hidden, zero-keyboard Azahar 3DS replays, manage the shared save collection,
   capture pixel-exact 3DS framebuffer screenshots, and inspect FPS/capture
-  telemetry for bw2-3ds. Use whenever verifying 3DS gameplay, UI, widescreen
+  telemetry for the native 3DS port. Use whenever verifying 3DS gameplay, UI, widescreen
   layouts, battle effects, options, or performance in emulator without touching
   host keyboard or window focus. (For side-by-side NDS + 3DS verification, see
   the cross-platform-testing skill.)
@@ -28,7 +28,7 @@ All automated 3DS emulator verification runs through **`tools/testbed.py --platf
 
 ## Save Collection Management
 
-Saves live under ignored `build/save-collection/` indexed by `catalog.json` (automatically shared across linked git worktrees and auto-discovered by sibling `bw2-boundless` for NDS testing). Vanilla saves are `512 KiB`; Boundless Black 2 saves are `1 MiB`.
+Saves live under ignored `build/save-collection/` indexed by `catalog.json` (automatically shared across linked git worktrees and auto-discovered by the NDS harness for NDS testing). Vanilla saves are `512 KiB`; Boundless Black 2 saves are `1 MiB`.
 
 ```sh
 # List cataloged saves
