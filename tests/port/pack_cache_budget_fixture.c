@@ -107,6 +107,32 @@ int main(int argc, char **argv)
         read_check(pak, 512 * 1024, sizeof(output));
         assert(pak->scratch != NULL && pak->scratch_size == keep_scratch);
     }
+    /* A foreground read wins one slot while a speculative read is in flight. */
+    {
+        uint64_t start;
+        PakCacheStats stats;
+        unsigned char batch[32768];
+        uint32_t pos = 1536 * 1024 - (uint32_t)absolute;
+        before = live;
+        assert(!pak_prefetch_plan(pak, 7, size, sizeof(batch), &start));
+        assert(pak_prefetch_plan(pak, 7, pos, sizeof(batch), &start) == sizeof(batch));
+        assert(start == absolute + pos);
+        assert(fseek(pak->file, (long)start, SEEK_SET) == 0);
+        assert(fread(batch, 1, sizeof(batch), pak->file) == sizeof(batch));
+        read_check(pak, pos, 8);
+        pak_prefetch_publish(pak, start, batch, sizeof(batch));
+        pak_prefetch_publish(pak, start, batch, sizeof(batch));
+        pak_stats(pak, &reads, NULL);
+        read_check(pak, pos, sizeof(batch));
+        read_check(pak, pos, sizeof(batch));
+        pak_stats(pak, &after, NULL);
+        pak_cache_stats(pak, &stats);
+        assert(reads == after && stats.prefetched == 3 && stats.used == 3);
+        assert(live <= before);
+        read_check(pak, pos + sizeof(batch) - 16, 48);
+        pak_cache_stats(pak, &stats);
+        assert(stats.miss_offset == 16 && stats.miss_bytes == 32);
+    }
     pak_close(pak);
     assert(live == 0);
     return 0;

@@ -1,5 +1,5 @@
 diff --git a/port/game/resident/port_compose_pica.c b/port/game/resident/port_compose_pica.c
-index 7bf3559..14d3c38 100644
+index 7bf3559..80b7337 100644
 --- a/port/game/resident/port_compose_pica.c
 +++ b/port/game/resident/port_compose_pica.c
 @@ -47,14 +47,25 @@
@@ -551,7 +551,7 @@ index 7bf3559..14d3c38 100644
          for (s = 0; s < 2; s++) {
              sScreens[s].npending = 0;
          }
-@@ -597,10 +863,127 @@ void NitroPort_ComposeHold(int on)
+@@ -597,10 +863,128 @@ void NitroPort_ComposeHold(int on)
      LightLock_Unlock(&sPresentLock);
  }
  
@@ -582,6 +582,7 @@ index 7bf3559..14d3c38 100644
 +    }
 +    LightLock_Lock(&sPresentLock);
 +    for (s = 0; s < 2; s++) {
++        memset(&sLcdPacing[s], 0, sizeof(sLcdPacing[s]));
 +        sScreens[s].npending = 0;
 +        sScreens[s].onLcd = -1;
 +        sScreens[s].lastLcd = -1;
@@ -679,7 +680,7 @@ index 7bf3559..14d3c38 100644
  
      if (!sReady || sHeld) {
          return;
-@@ -610,6 +993,7 @@ void NitroPort_ComposeVBlank(void)
+@@ -610,6 +994,7 @@ void NitroPort_ComposeVBlank(void)
          LightLock_Unlock(&sPresentLock);
          return;
      }
@@ -687,7 +688,7 @@ index 7bf3559..14d3c38 100644
      for (s = 0; s < 2; s++) {
          Screen *scr = &sScreens[s];
  
-@@ -627,13 +1011,234 @@ void NitroPort_ComposeVBlank(void)
+@@ -627,13 +1012,234 @@ void NitroPort_ComposeVBlank(void)
              }
          }
          if (newest >= 0) {
@@ -922,7 +923,7 @@ index 7bf3559..14d3c38 100644
  
  u32 NitroPort_ComposeVBlanks(void)
  {
-@@ -662,14 +1267,27 @@ void NitroPort_Compose2DHanded(u32 stamp)
+@@ -662,14 +1268,27 @@ void NitroPort_Compose2DHanded(u32 stamp)
  
  void NitroPort_Compose2DDone(u32 stamp)
  {
@@ -952,7 +953,7 @@ index 7bf3559..14d3c38 100644
  }
  
  /* Whether a new scene can be drawn yet: the DS shows it with the 2D of the
-@@ -705,12 +1323,18 @@ static int paired_2d_ready(u32 sceneStamp)
+@@ -705,12 +1324,18 @@ static int paired_2d_ready(u32 sceneStamp)
      if ((int32_t)(done - want) >= 0) {
          return 1;   /* done with that frame (or a later one) */
      }
@@ -974,7 +975,7 @@ index 7bf3559..14d3c38 100644
      if ((int32_t)(offered - want) >= 0) {
          return 1;   /* that frame was offered, and left out (the drawer was busy) */
      }
-@@ -722,15 +1346,28 @@ static int paired_2d_ready(u32 sceneStamp)
+@@ -722,15 +1347,28 @@ static int paired_2d_ready(u32 sceneStamp)
  }
  
  /* The scene the 3D's screen is waiting to draw (paired_2d_ready), if any
@@ -1005,7 +1006,7 @@ index 7bf3559..14d3c38 100644
  static void make_texture(C3D_Tex *tex, void *data, GPU_TEXCOLOR fmt, int w, int h, int linear,
                           GPU_TEXTURE_WRAP_PARAM wrap)
  {
-@@ -843,6 +1480,10 @@ static int slices_ready(void)
+@@ -843,6 +1481,10 @@ static int slices_ready(void)
      return sSliceState > 0;
  }
  
@@ -1016,7 +1017,7 @@ index 7bf3559..14d3c38 100644
  static void free_all(void)
  {
      int s, i, k;
-@@ -855,13 +1496,21 @@ static void free_all(void)
+@@ -855,13 +1497,21 @@ static void free_all(void)
              }
          }
          for (i = 0; i < LCD_BUFS; i++) {
@@ -1039,7 +1040,7 @@ index 7bf3559..14d3c38 100644
          free_sets(&sScreens[s]);
      }
      sBgsAvailable = 0;
-@@ -888,10 +1537,12 @@ static void free_all(void)
+@@ -888,10 +1538,12 @@ static void free_all(void)
      for (i = 0; i < 4; i++) {
          sEdgeDepth[i] = NULL;
      }
@@ -1052,7 +1053,7 @@ index 7bf3559..14d3c38 100644
      if (sSmoothColor) {
          vramFree(sSmoothColor);
          sSmoothColor = NULL;
-@@ -907,7 +1558,19 @@ static void free_all(void)
+@@ -907,7 +1559,19 @@ static void free_all(void)
          sQuadsAll = NULL;
          sQuads = NULL;
      }
@@ -1072,7 +1073,7 @@ index 7bf3559..14d3c38 100644
      if (sGxReady) {
          /* (the GPU done with both: flight_finish) */
          gxCmdQueueStop(&sGxQueue[0]);
-@@ -920,6 +1583,7 @@ static void free_all(void)
+@@ -920,6 +1584,7 @@ static void free_all(void)
          memset(&sGxQueue[i], 0, sizeof(sGxQueue[i]));
      }
      NitroPort_PicaFramesFree();
@@ -1080,7 +1081,7 @@ index 7bf3559..14d3c38 100644
      sReady = 0;
  }
  
-@@ -968,6 +1632,24 @@ void NitroPort_ComposeSetSmooth3d(int smooth3d)
+@@ -968,6 +1633,24 @@ void NitroPort_ComposeSetSmooth3d(int smooth3d)
      __atomic_store_n(&sSmooth3d, smooth3d, __ATOMIC_RELEASE);
  }
  
@@ -1105,7 +1106,7 @@ index 7bf3559..14d3c38 100644
  /* Linear memory the 3D's textures want left once the display is set up
   * (port_gx3d_pica.c's cache: up to 8 MB, older ones let go when there's
   * no memory; the field's in a few MB). 3 MB: with 4 the New 3DS's display
-@@ -986,11 +1668,18 @@ static int compose_init(const ComposeConfig *config, int small);
+@@ -986,11 +1669,18 @@ static int compose_init(const ComposeConfig *config, int small);
   * (frames waiting for their V-blank: fewer, and 60 frames a second holds
   * less well). Each kept only if it leaves room for the 3D's textures,
   * the last whatever it leaves. */
@@ -1124,7 +1125,7 @@ index 7bf3559..14d3c38 100644
      NitroPort_Log("[compose] linear memory: %lu KB free", (unsigned long)(linearSpaceFree() / 1024u));
      for (small = 0; small <= 2; small++) {
          if (!compose_init(config, small)) {
-@@ -1006,6 +1695,7 @@ int NitroPort_ComposeInit(const ComposeConfig *config)
+@@ -1006,6 +1696,7 @@ int NitroPort_ComposeInit(const ComposeConfig *config)
              NitroPort_Log("[compose] the display made smaller for the memory (%lu KB left): %s",
                            (unsigned long)(linearSpaceFree() / 1024u), how[small]);
          }
@@ -1132,7 +1133,7 @@ index 7bf3559..14d3c38 100644
          return 1;
      }
      return 0;
-@@ -1014,10 +1704,16 @@ int NitroPort_ComposeInit(const ComposeConfig *config)
+@@ -1014,10 +1705,16 @@ int NitroPort_ComposeInit(const ComposeConfig *config)
  static int compose_init(const ComposeConfig *config, int small)
  {
      static const char *const filters[] = { "sharp (the pixels as they are, 2x then bilinear)", "nearest",
@@ -1150,7 +1151,7 @@ index 7bf3559..14d3c38 100644
      /* (GPU timings: the GSP's interrupts, recorded on profiled frames only) */
      gspSetEventCallback(GSPGPU_EVENT_P3D, prof_event, (void *)(uintptr_t)PROF_LIST, false);
      gspSetEventCallback(GSPGPU_EVENT_PSC0, prof_event, (void *)(uintptr_t)PROF_FILL, false);
-@@ -1031,20 +1727,28 @@ static int compose_init(const ComposeConfig *config, int small)
+@@ -1031,20 +1728,28 @@ static int compose_init(const ComposeConfig *config, int small)
                         config->sunAzimuth);
      memset(sScreens, 0, sizeof(sScreens));
      LightLock_Init(&sSetLock);
@@ -1180,7 +1181,7 @@ index 7bf3559..14d3c38 100644
      }
      for (c = 0; c <= 16; c++) {
          sAlpha16[c] = (uint8_t)(c >= 16 ? 255 : c * 255 / 16);
-@@ -1058,7 +1762,8 @@ static int compose_init(const ComposeConfig *config, int small)
+@@ -1058,7 +1763,8 @@ static int compose_init(const ComposeConfig *config, int small)
      for (s = 0; s < 2; s++) {
          Screen *scr = &sScreens[s];
          int canvasW = s == 0 && config->wide ? CANVAS_MAX : DS_W;
@@ -1190,7 +1191,7 @@ index 7bf3559..14d3c38 100644
          /* (the lower screen on the wider field: the Underground at the DS's
           * pixel size, 320 x 240, a texel a pixel. At 2 texels a pixel the
           * DS's 256 make the textures 512 wide already; at 1 they were 256,
-@@ -1072,19 +1777,42 @@ static int compose_init(const ComposeConfig *config, int small)
+@@ -1072,19 +1778,42 @@ static int compose_init(const ComposeConfig *config, int small)
          scr->lastLcd = -1;
          scr->nlcd = small >= 2 ? LCD_BUFS_LEAST : s == 0 ? LCD_BUFS : LCD_BUFS_LOWER;
          for (i = 0; i < (s == 0 && config->stereo ? 2 : 1); i++) {
@@ -1239,7 +1240,7 @@ index 7bf3559..14d3c38 100644
                          NitroPort_Log("[compose] linear memory for %d LCD framebuffers of the %s screen's, not %d",
                                        k, s ? "lower" : "upper", scr->nlcd);
                          scr->nlcd = k;
-@@ -1094,7 +1822,7 @@ static int compose_init(const ComposeConfig *config, int small)
+@@ -1094,7 +1823,7 @@ static int compose_init(const ComposeConfig *config, int small)
                                    (unsigned long)(linearSpaceFree() / 1024u));
                      goto fail;
                  }
@@ -1248,7 +1249,7 @@ index 7bf3559..14d3c38 100644
              }
          }
          if (!alloc_sets(scr, canvasW, scale, leastW)) {
-@@ -1113,9 +1841,13 @@ static int compose_init(const ComposeConfig *config, int small)
+@@ -1113,9 +1842,13 @@ static int compose_init(const ComposeConfig *config, int small)
      NitroPort_PicaEdgeCopy(config->edges != 3);
      if (config->edges) {
          u32 size = C3D_CalcDepthBufSize(SCREEN_H, TOP_W, GPU_RB_DEPTH24_STENCIL8);
@@ -1263,7 +1264,7 @@ index 7bf3559..14d3c38 100644
          if (!sEdgeBlock) {
              NitroPort_Log("[compose] no VRAM for the edge marking buffers: outlines off");
              sConfig.edges = 0;
-@@ -1125,18 +1857,27 @@ static int compose_init(const ComposeConfig *config, int small)
+@@ -1125,18 +1858,27 @@ static int compose_init(const ComposeConfig *config, int small)
              }
          }
      }
@@ -1292,7 +1293,7 @@ index 7bf3559..14d3c38 100644
          }
          if (depth) {
              /* (the colour in the other VRAM bank from the depth, as
-@@ -1151,7 +1892,7 @@ static int compose_init(const ComposeConfig *config, int small)
+@@ -1151,7 +1893,7 @@ static int compose_init(const ComposeConfig *config, int small)
                                         TOP_FB_FORMAT == GPU_RB_RGB565)) {
              sSmoothReady = 1;
              sSmoothDepth = depth;
@@ -1301,7 +1302,7 @@ index 7bf3559..14d3c38 100644
          } else {
              NitroPort_Log("[compose] no VRAM for the smooth 3D (drawn 2x2): the slider's 3D drawn as it is");
              if (sSmoothColor) {
-@@ -1194,23 +1935,25 @@ static int compose_init(const ComposeConfig *config, int small)
+@@ -1194,23 +1936,25 @@ static int compose_init(const ComposeConfig *config, int small)
          NitroPort_Log("[compose] not enough memory for a second command list");
          goto fail;
      }
@@ -1343,7 +1344,7 @@ index 7bf3559..14d3c38 100644
              }
          }
      }
-@@ -1270,6 +2013,8 @@ static int compose_init(const ComposeConfig *config, int small)
+@@ -1270,6 +2014,8 @@ static int compose_init(const ComposeConfig *config, int small)
          }
          NitroPort_Log("[compose] not enough memory for the place name sign on the GPU: drawn with the 2D");
      }
@@ -1352,7 +1353,7 @@ index 7bf3559..14d3c38 100644
      NitroPort_LowerMenuSetClock(NitroPort_ComposeVBlanks);   /* (the panel's fades) */
      NitroPort_LowerMenuSetAvailable(sMenuTexData[0] != NULL);
      sGxRecording = 0;
-@@ -1280,7 +2025,7 @@ static int compose_init(const ComposeConfig *config, int small)
+@@ -1280,7 +2026,7 @@ static int compose_init(const ComposeConfig *config, int small)
      sReady = 1;
      NitroPort_Log("[compose] screens drawn by the GPU: %s, 2D %s, 3D %s%s%s%s%s",
                    config->wide ? "wide upper screen" : "the DS's width",
@@ -1361,7 +1362,7 @@ index 7bf3559..14d3c38 100644
                    config->stereo ? "with depth from the slider" : "flat",
                    !sConfig.edges        ? ", no outlines"
                    : sConfig.edges == 2  ? ", outlines on the GPU (each pass only the polygons it needs)"
-@@ -1289,6 +2034,7 @@ static int compose_init(const ComposeConfig *config, int small)
+@@ -1289,6 +2035,7 @@ static int compose_init(const ComposeConfig *config, int small)
                    !config->stereo ? ""
                    : sConfig.edges && !config->edges3d ? " (none with the slider up)" : "",
                    !sSmoothReady ? ""
@@ -1369,7 +1370,7 @@ index 7bf3559..14d3c38 100644
                    : config->smooth3d == 1 ? ", with the slider up the upper screen drawn 2x2 and scaled down"
                                            : ", the upper screen drawn 2x2 and scaled down",
                    config->flipV ? ", 2D flipped" : "");
-@@ -1311,6 +2057,8 @@ void NitroPort_ComposeExit(void)
+@@ -1311,6 +2058,8 @@ void NitroPort_ComposeExit(void)
      gspSetEventCallback(GSPGPU_EVENT_PSC0, NULL, NULL, false);
      gspSetEventCallback(GSPGPU_EVENT_PSC1, NULL, NULL, false);
      gspSetEventCallback(GSPGPU_EVENT_PPF, NULL, NULL, false);
@@ -1378,7 +1379,7 @@ index 7bf3559..14d3c38 100644
      free_all();
  }
  
-@@ -1589,7 +2337,7 @@ static int fades_changed(const NitroGx3dScene *scene)
+@@ -1589,7 +2338,7 @@ static int fades_changed(const NitroGx3dScene *scene)
      ca = circle_of(scene->swap_seq, scene->stamp, &ax, &ay, &ar, &noted);
      cb = circle_of(sLastMainSeq, sLastMainStamp, &bx, &by, &br, &noted);
      return a != b || ca != cb || (ca && (ax != bx || ay != by || ar != br)) || objs_moved(scene) || sign_moved(scene) ||
@@ -1387,7 +1388,7 @@ index 7bf3559..14d3c38 100644
  }
  
  /* A scene's frame before (as an in-between scene has it: the frame the
-@@ -1825,8 +2573,13 @@ static void publish_whole(int e, const ComposeLayers *l, Screen *scr, LayerSet *
+@@ -1825,8 +2574,13 @@ static void publish_whole(int e, const ComposeLayers *l, Screen *scr, LayerSet *
      for (i = 0; i < n; i++) {
          c16[i] = sToRgb565[l->under[i] & 0x7FFF];
      }
@@ -1402,7 +1403,7 @@ index 7bf3559..14d3c38 100644
      } else {
          NitroPort_Tile16(c16, w, h, set->under, scr->texW);
          if (texScale == 1) {
-@@ -1840,8 +2593,11 @@ static void publish_whole(int e, const ComposeLayers *l, Screen *scr, LayerSet *
+@@ -1840,8 +2594,11 @@ static void publish_whole(int e, const ComposeLayers *l, Screen *scr, LayerSet *
          uint32_t *c32 = sConverted[e];
  
          if (NitroPort_PremultiplyOver(l->over, l->overAlpha, sAlpha16, c32, 0, w * OVER_ROWS(l))) {
@@ -1415,7 +1416,7 @@ index 7bf3559..14d3c38 100644
              } else {
                  NitroPort_Tile32(c32, w, OVER_ROWS(l), set->over, scr->texW);
                  if (texScale == 1) {
-@@ -1854,23 +2610,924 @@ static void publish_whole(int e, const ComposeLayers *l, Screen *scr, LayerSet *
+@@ -1854,23 +2611,924 @@ static void publish_whole(int e, const ComposeLayers *l, Screen *scr, LayerSet *
      }
  }
  
@@ -2355,7 +2356,7 @@ index 7bf3559..14d3c38 100644
          }
      }
      return sToRgb565[px[0] & 0x7FFF];
-@@ -1896,21 +3553,37 @@ static u32 top_clear_color(int c)
+@@ -1896,21 +3554,37 @@ static u32 top_clear_color(int c)
   * (colour bit 15), and one more each side (the filter reads a texel past
   * them): the quad drawing it covers those (a text box: a quarter of the
   * screen, the GPU's time for it with it). Empty: *top >= *bottom. */
@@ -2395,7 +2396,7 @@ index 7bf3559..14d3c38 100644
              any |= row[i];
          }
          if (any & 0x80008000u) {
-@@ -1918,6 +3591,41 @@ static void over_rows(const uint16_t *over, int w, int rows, int *top, int *bott
+@@ -1918,6 +3592,41 @@ static void over_rows(const uint16_t *over, int w, int rows, int *top, int *bott
                  first = y;
              }
              last = y;
@@ -2437,7 +2438,7 @@ index 7bf3559..14d3c38 100644
          }
      }
      if (first < 0) {
-@@ -1926,13 +3634,21 @@ static void over_rows(const uint16_t *over, int w, int rows, int *top, int *bott
+@@ -1926,13 +3635,21 @@ static void over_rows(const uint16_t *over, int w, int rows, int *top, int *bott
      }
      *top = first > 0 ? first - 1 : 0;
      *bottom = last + 2 < rows ? last + 2 : rows;
@@ -2459,7 +2460,7 @@ index 7bf3559..14d3c38 100644
      return set->underColor >= 0 && !set->info.displayOff &&
             (float)canvasW * PIC_SCALE(&set->info) >= (float)scr->width - 0.5f;
  }
-@@ -1975,20 +3691,23 @@ static uint64_t atlas_key(const uint16_t *atlas, int rows)
+@@ -1975,20 +3692,23 @@ static uint64_t atlas_key(const uint16_t *atlas, int rows)
      return (((uint64_t)a << 32) | b) ^ (uint64_t)rows;
  }
  
@@ -2489,7 +2490,7 @@ index 7bf3559..14d3c38 100644
          /* (not shown: in the log, once a screen) */
          static int told[2];
  
-@@ -1997,7 +3716,7 @@ int NitroPort_ComposePublish(int engine, int screen)
+@@ -1997,7 +3717,7 @@ int NitroPort_ComposePublish(int engine, int screen)
              NitroPort_Log("[compose] a %d x %d picture too big for the %s screen's textures (%d x %d): not shown", w, h,
                            screen ? "lower" : "upper", scr->texW, scr->texH);
          }
@@ -2498,7 +2499,7 @@ index 7bf3559..14d3c38 100644
      }
      /* The oldest set not held by the compositor, not the newest, and not
       * being written. */
-@@ -2065,17 +3784,30 @@ int NitroPort_ComposePublish(int engine, int screen)
+@@ -2065,17 +3785,30 @@ int NitroPort_ComposePublish(int engine, int screen)
      }
      set->overTop = 0;
      set->overBottom = OVER_ROWS(l);
@@ -2531,7 +2532,7 @@ index 7bf3559..14d3c38 100644
      /* A BG drawn here (the field's weather): its picture, when the set
       * doesn't hold it yet (made by the drawer as it read the game's state:
       * l->gpuBgPicture). */
-@@ -2106,82 +3838,464 @@ int NitroPort_ComposePublish(int engine, int screen)
+@@ -2106,82 +3839,464 @@ int NitroPort_ComposePublish(int engine, int screen)
           * the 3D's core, 2026-11-03) */
          int rows = atlas_rows(l->gpuObj, l->gpuObjCount);
          uint64_t key = rows > 0 ? atlas_key(l->gpuObjAtlas, rows) : 0;
@@ -3042,7 +3043,7 @@ index 7bf3559..14d3c38 100644
  static u32 rgba_of(uint16_t c, u32 alpha)
  {
      return (widen5(c & 31) << 24) | (widen5((c >> 5) & 31) << 16) | (widen5((c >> 10) & 31) << 8) | alpha;
-@@ -2264,35 +4378,47 @@ void NitroPort_PicaCut(const char *part)
+@@ -2264,35 +4379,47 @@ void NitroPort_PicaCut(const char *part)
      prof_split(part, 1);
  }
  
@@ -3101,7 +3102,7 @@ index 7bf3559..14d3c38 100644
          }
          d = (double)(sProfTick[i] - prev) * ms;
          prev = sProfTick[i];
-@@ -2301,25 +4427,19 @@ static void prof_report(const ProfInfo *info)
+@@ -2301,25 +4428,19 @@ static void prof_report(const ProfInfo *info)
          } else if (sProfType[i] == PROF_TRANSFER) {
              transfers += d;
          } else if (mark < sProfMarks) {
@@ -3140,7 +3141,7 @@ index 7bf3559..14d3c38 100644
              mark++;
              lists++;
          } else {
-@@ -2327,14 +4447,18 @@ static void prof_report(const ProfInfo *info)
+@@ -2327,14 +4448,18 @@ static void prof_report(const ProfInfo *info)
              lists++;
          }
      }
@@ -3167,7 +3168,7 @@ index 7bf3559..14d3c38 100644
  }
  
  /* ------------------------------------------- the outlines with the slider up
-@@ -2415,28 +4539,41 @@ static void auto_outlines(u64 ticks, int drawn)
+@@ -2415,28 +4540,41 @@ static void auto_outlines(u64 ticks, int drawn)
   * (never drawn 2x2: their only step is to 30). In the field (2026-10-20, a 3DS): slider up, 9-11
   * ms 2x2, 14-16.5 in the busiest places; slider down (with the outlines),
   * 14-15.5 2x2, 18-20 with a text box up. */
@@ -3215,7 +3216,7 @@ index 7bf3559..14d3c38 100644
  static const char *const sDrawnName[4] = { "", "as it is", "2x1", "2x2" };
  static const char *const sSliderName[3] = { "slider down", "slider up", "the 3D on the lower screen" };
  
-@@ -2450,35 +4587,138 @@ static int fps60_state(int stereo, int aOnTop)
+@@ -2450,35 +4588,138 @@ static int fps60_state(int stereo, int aOnTop)
  /* A finished frame with 3D: its GPU time, its steps (fps60_state), how
   * its upper screen's 3D was drawn and whether it could have been drawn
   * 2x2. */
@@ -3364,7 +3365,7 @@ index 7bf3559..14d3c38 100644
              f->over = 0;
              f->under = 0;
              f->sinceDown = 0;
-@@ -2490,8 +4730,25 @@ static void auto_fps60(u64 ticks, int state, int drawn, int smoothable)
+@@ -2490,8 +4731,25 @@ static void auto_fps60(u64 ticks, int state, int drawn, int smoothable)
                                "%.1f ms drawn %s)", sSliderName[stereo], sDrawnName[f->level], ms,
                                sDrawnName[drawn]);
              } else {
@@ -3392,7 +3393,7 @@ index 7bf3559..14d3c38 100644
              }
              return;
          }
-@@ -2499,11 +4756,12 @@ static void auto_fps60(u64 ticks, int state, int drawn, int smoothable)
+@@ -2499,11 +4757,12 @@ static void auto_fps60(u64 ticks, int state, int drawn, int smoothable)
              f->backoff = 0;
          }
          if (now < top && drawn == now) {
@@ -3407,7 +3408,7 @@ index 7bf3559..14d3c38 100644
                  f->under = 0;
                  NitroPort_Log("[compose] 60 frames a second, %s: the 3D drawn %s again (%.1f ms a frame drawn %s, "
                                "about %.1f %s)", sSliderName[stereo], sDrawnName[f->level], ms,
-@@ -2513,14 +4771,57 @@ static void auto_fps60(u64 ticks, int state, int drawn, int smoothable)
+@@ -2513,14 +4772,57 @@ static void auto_fps60(u64 ticks, int state, int drawn, int smoothable)
              f->under = 0;
          }
      } else {
@@ -3466,7 +3467,7 @@ index 7bf3559..14d3c38 100644
          if (est < FPS60_UNDER_MS) {
              f->best = f->under == 0 || d < f->best ? d : f->best;
              f->under++;
-@@ -2528,9 +4829,12 @@ static void auto_fps60(u64 ticks, int state, int drawn, int smoothable)
+@@ -2528,9 +4830,12 @@ static void auto_fps60(u64 ticks, int state, int drawn, int smoothable)
              f->under = 0;
          }
          if (f->under >= (FPS60_UNDER_FRAMES << f->backoff)) {
@@ -3480,7 +3481,7 @@ index 7bf3559..14d3c38 100644
              f->sinceDown = 0;
              NitroPort_Log("[compose] 60 frames a second, %s: on again, the 3D drawn %s (frames take the GPU %.1f ms "
                            "drawn %s, about %.1f %s)", sSliderName[stereo], sDrawnName[f->level], ms,
-@@ -2547,1812 +4851,4853 @@ static int stereo_for(float slider, int aOnTop)
+@@ -2547,1812 +4852,4853 @@ static int stereo_for(float slider, int aOnTop)
  
  int NitroPort_ComposeWantsMid(float slider, int aOnTop)
  {
@@ -9817,7 +9818,7 @@ index 7bf3559..14d3c38 100644
      int has3d = info != NULL && !info->displayOff && info->has3d && scene != NULL;
      /* (the field at the DS's pixel size: a pixel a pixel, its rows all
       * drawn from, the DS's line 0 at row top) */
-@@ -4382,7 +9727,7 @@ static void draw_screen(Screen *scr, int eye, const LayerSet *set, const NitroGx
+@@ -4382,7 +9728,7 @@ static void draw_screen(Screen *scr, int eye, const LayerSet *set, const NitroGx
      C3D_DepthTest(false, GPU_ALWAYS, GPU_WRITE_COLOR);
      C3D_StencilTest(false, GPU_ALWAYS, 0, 0xFF, 0xFF);
      C3D_AlphaTest(false, GPU_ALWAYS, 0);
@@ -9826,7 +9827,7 @@ index 7bf3559..14d3c38 100644
      C3D_FogGasMode(GPU_NO_FOG, GPU_PLAIN_DENSITY, false);
      if (info == NULL || info->displayOff) {
          /* Nothing published yet, or the engine is off: black. */
-@@ -4410,6 +9755,100 @@ static void draw_screen(Screen *scr, int eye, const LayerSet *set, const NitroGx
+@@ -4410,6 +9756,100 @@ static void draw_screen(Screen *scr, int eye, const LayerSet *set, const NitroGx
          NitroPort_PicaProfileMark("the 2D");
          return;
      }
@@ -9927,7 +9928,7 @@ index 7bf3559..14d3c38 100644
      /* Beside a picture narrower than the screen (the DS's width on the
       * upper screen without the wide setting): its backdrop colour. */
      if (pic.x0 > 0.5f) {
-@@ -4417,11 +9856,111 @@ static void draw_screen(Screen *scr, int eye, const LayerSet *set, const NitroGx
+@@ -4417,11 +9857,111 @@ static void draw_screen(Screen *scr, int eye, const LayerSet *set, const NitroGx
          quad(0, 0, (float)scr->width, SCREEN_H, 0.0f, 0, 0, 0, 0, rgba_of((uint16_t)info->backdrop, 255));
      }
      /* 1. The picture behind the 3D (all one colour: the clear did it). */
@@ -10044,7 +10045,7 @@ index 7bf3559..14d3c38 100644
      }
      if (scr == &sScreens[0]) {
          sSignShown = -1;   /* (the sign's BG, drawn below: step 5a) */
-@@ -4441,8 +9980,14 @@ static void draw_screen(Screen *scr, int eye, const LayerSet *set, const NitroGx
+@@ -4441,8 +9981,14 @@ static void draw_screen(Screen *scr, int eye, const LayerSet *set, const NitroGx
           * screen's height: 1.25 for the DS's 192 lines, 1 for the field's
           * 240 at the DS's pixel size) */
          float s3 = (float)SCREEN_H / (float)(scene->screen_height > DS_H ? scene->screen_height : DS_H);
@@ -10061,7 +10062,7 @@ index 7bf3559..14d3c38 100644
              /* (a battle's start on the wider field: the whole screen, as
               * the stretched picture over it) */
              base.x0 = 0.0f;
-@@ -4469,6 +10014,7 @@ static void draw_screen(Screen *scr, int eye, const LayerSet *set, const NitroGx
+@@ -4469,6 +10015,7 @@ static void draw_screen(Screen *scr, int eye, const LayerSet *set, const NitroGx
          }
          rect3d = base;
          NitroPort_PicaRearPlane(&rearColor, &rearAlpha);
@@ -10069,7 +10070,7 @@ index 7bf3559..14d3c38 100644
          view.fb = fb;
          for (eyeDir = 0; eyeDir < 4; eyeDir++) {
              view.edgeFb[eyeDir] = edges ? (C3D_FrameBuf *)scr->edgeFb[eye][eyeDir] : NULL;
-@@ -4477,8 +10023,9 @@ static void draw_screen(Screen *scr, int eye, const LayerSet *set, const NitroGx
+@@ -4477,8 +10024,9 @@ static void draw_screen(Screen *scr, int eye, const LayerSet *set, const NitroGx
          view.screenHeight = SCREEN_H;
          view.stereo = stereo;
          view.convergence = sConfig.convergence > 0.0f ? sConfig.convergence : sSceneConvergence;
@@ -10080,7 +10081,7 @@ index 7bf3559..14d3c38 100644
          view.scissor = 0;
          view.band = 0;
          view.viewWidth = 0;
-@@ -4493,16 +10040,20 @@ static void draw_screen(Screen *scr, int eye, const LayerSet *set, const NitroGx
+@@ -4493,16 +10041,20 @@ static void draw_screen(Screen *scr, int eye, const LayerSet *set, const NitroGx
          }
          sliced = info->scroll3dLines && !edges &&
                   draw_slices(scr, eye, set, &sLinesShown, &view, &pic, &base,
@@ -10103,7 +10104,7 @@ index 7bf3559..14d3c38 100644
  
              rect3d.x0 = base.x0 - (float)runs[r].scroll * sx3;
              rect3d.x1 = base.x1 - (float)runs[r].scroll * sx3;
-@@ -4535,13 +10086,39 @@ static void draw_screen(Screen *scr, int eye, const LayerSet *set, const NitroGx
+@@ -4535,13 +10087,39 @@ static void draw_screen(Screen *scr, int eye, const LayerSet *set, const NitroGx
                  view.scissorRect[3] = (u32)scr->width * sx;
                  C3D_SetScissor(GPU_SCISSOR_NORMAL, view.scissorRect[0], view.scissorRect[1], view.scissorRect[2],
                                 view.scissorRect[3]);
@@ -10146,7 +10147,7 @@ index 7bf3559..14d3c38 100644
              }
              /* 3. The polygons (their commands counted, the first run's). */
              view.rect = rect3d;
-@@ -4550,7 +10127,16 @@ static void draw_screen(Screen *scr, int eye, const LayerSet *set, const NitroGx
+@@ -4550,7 +10128,16 @@ static void draw_screen(Screen *scr, int eye, const LayerSet *set, const NitroGx
                  extern u32 gpuCmdBufSize, gpuCmdBufOffset;
                  u32 before = gpuCmdBufSize - gpuCmdBufOffset;
  
@@ -10164,7 +10165,7 @@ index 7bf3559..14d3c38 100644
                  /* (the whole scene's: a run draws only its rows' triangles) */
                  if (!view.again && !view.band && view.part == PICA_DRAW_ALL &&
                      before > gpuCmdBufSize - gpuCmdBufOffset) {
-@@ -4573,7 +10159,7 @@ static void draw_screen(Screen *scr, int eye, const LayerSet *set, const NitroGx
+@@ -4573,7 +10160,7 @@ static void draw_screen(Screen *scr, int eye, const LayerSet *set, const NitroGx
                  tint_3d(info, &rows);
              }
          }
@@ -10173,7 +10174,7 @@ index 7bf3559..14d3c38 100644
              C3D_SetScissor(GPU_SCISSOR_DISABLE, 0, 0, 0, 0);
              view.scissor = 0;
              view.band = 0;
-@@ -4583,16 +10169,28 @@ static void draw_screen(Screen *scr, int eye, const LayerSet *set, const NitroGx
+@@ -4583,16 +10170,28 @@ static void draw_screen(Screen *scr, int eye, const LayerSet *set, const NitroGx
              smooth_down(scr, eye, edges);
              fb = &target->frameBuf;
              view.fb = fb;
@@ -10204,7 +10205,7 @@ index 7bf3559..14d3c38 100644
              tint_3d(info, &rect3d);   /* (draw_slices': over its quads) */
          }
          /* 4b. A BG drawn here, in front of the 3D and behind the rest (the
-@@ -4680,13 +10278,36 @@ static void draw_screen(Screen *scr, int eye, const LayerSet *set, const NitroGx
+@@ -4680,13 +10279,36 @@ static void draw_screen(Screen *scr, int eye, const LayerSet *set, const NitroGx
                  quad(bx0, by0, bx1, by1, 0.0f, 0, 0, 0, 0, rgba_of((uint16_t)info->gpuCircleColor, 255));
              }
          }
@@ -10242,7 +10243,7 @@ index 7bf3559..14d3c38 100644
          if (!set->overEmpty && set->overTop < set->overBottom && bandR > bandY && bandRt > bandL) {
              /* (only the rows with anything in them; all of them flipped) */
              int first = sConfig.flipV ? 0 : set->overTop, bottom = sConfig.flipV ? rows : set->overBottom;
-@@ -4699,14 +10320,81 @@ static void draw_screen(Screen *scr, int eye, const LayerSet *set, const NitroGx
+@@ -4699,14 +10321,81 @@ static void draw_screen(Screen *scr, int eye, const LayerSet *set, const NitroGx
              float v0 = vTop + (vBottom - vTop) * (float)first / (float)rows;
              float v1 = vTop + (vBottom - vTop) * (float)bottom / (float)rows;
  
@@ -10329,7 +10330,7 @@ index 7bf3559..14d3c38 100644
              }
          }
          /* 5d. An H-blank effect's windows (ComposeLayers.gpuSpansOn: a
-@@ -4720,7 +10408,7 @@ static void draw_screen(Screen *scr, int eye, const LayerSet *set, const NitroGx
+@@ -4720,7 +10409,7 @@ static void draw_screen(Screen *scr, int eye, const LayerSet *set, const NitroGx
          /* (a weather's sprites behind the place name sign: drawn under it,
           * as the DS has them; 5b) */
          if (info->gpuObjsUnderSign) {
@@ -10338,7 +10339,7 @@ index 7bf3559..14d3c38 100644
          }
          /* 5a. A band of a BG drawn here, in front of the rest (the place
           * name sign: ComposeLayers.gpuSign), moved up by the BG's vertical
-@@ -4797,43 +10485,68 @@ static void draw_screen(Screen *scr, int eye, const LayerSet *set, const NitroGx
+@@ -4797,43 +10486,68 @@ static void draw_screen(Screen *scr, int eye, const LayerSet *set, const NitroGx
           * (gpuObjsUnderSign) before it, above, and behind the layer in
           * front of the 3D (gpuObjsUnder) before that layer, in 5. */
          if (!info->gpuObjsUnderSign) {
@@ -10421,7 +10422,7 @@ index 7bf3559..14d3c38 100644
          for (k = 0; k < 3; k++) {
              union {
                  float f;
-@@ -4841,59 +10554,141 @@ static float scene_convergence(const NitroGx3dScene *scene)
+@@ -4841,59 +10555,141 @@ static float scene_convergence(const NitroGx3dScene *scene)
              } w;
              int32_t bin;
  
@@ -10590,7 +10591,7 @@ index 7bf3559..14d3c38 100644
  }
  
  /* The newest set's publish order (0: none). */
-@@ -4919,7 +10714,7 @@ static uint32_t newest_seq(const Screen *scr)
+@@ -4919,7 +10715,7 @@ static uint32_t newest_seq(const Screen *scr)
   * write it). Under sSetLock. */
  static LayerSet *pick_set(Screen *scr, const NitroGx3dScene *scene, int syncTo3d, int mid)
  {
@@ -10599,7 +10600,7 @@ index 7bf3559..14d3c38 100644
      int i;
  
      for (i = 0; i < SETS; i++) {
-@@ -4931,6 +10726,9 @@ static LayerSet *pick_set(Screen *scr, const NitroGx3dScene *scene, int syncTo3d
+@@ -4931,6 +10727,9 @@ static LayerSet *pick_set(Screen *scr, const NitroGx3dScene *scene, int syncTo3d
          if (oldest == NULL || c->seq < oldest->seq) {
              oldest = c;
          }
@@ -10609,7 +10610,7 @@ index 7bf3559..14d3c38 100644
          if (syncTo3d && scene != NULL && c->info.has3d &&
              (int32_t)(c->info.stamp - (scene->stamp + (mid ? 0u : 1u))) > 0) {
              continue;   /* newer 2D than this scene goes with */
-@@ -4939,6 +10737,15 @@ static LayerSet *pick_set(Screen *scr, const NitroGx3dScene *scene, int syncTo3d
+@@ -4939,6 +10738,15 @@ static LayerSet *pick_set(Screen *scr, const NitroGx3dScene *scene, int syncTo3d
              best = c;
          }
      }
@@ -10625,7 +10626,7 @@ index 7bf3559..14d3c38 100644
      if (best == NULL) {
          best = oldest;
      }
-@@ -4969,20 +10776,29 @@ static int free_lcd_buffer(const Screen *scr)
+@@ -4969,20 +10777,29 @@ static int free_lcd_buffer(const Screen *scr)
  
  /* The smooth 3D's framebuffer cleared (a memory fill, queued): the depth,
   * and the colour when the picture behind the 3D is all one colour. */
@@ -10661,7 +10662,7 @@ index 7bf3559..14d3c38 100644
      }
  }
  
-@@ -4995,10 +10811,24 @@ static void smooth_size(int half)
+@@ -4995,10 +10812,24 @@ static void smooth_size(int half)
   * (queued after the drawing). */
  static void smooth_out(Screen *scr, int buf, int eye)
  {
@@ -10688,7 +10689,7 @@ index 7bf3559..14d3c38 100644
  }
  
  /* The upper screen's format to itself: tiled, each 2x2 (2x1) averaged,
-@@ -5025,10 +10855,11 @@ static void smooth_down(Screen *scr, int eye, int edges)
+@@ -5025,10 +10856,11 @@ static void smooth_down(Screen *scr, int eye, int edges)
      C3D_FrameBuf *fb = (C3D_FrameBuf *)sSmoothFb;
      u32 *temp = (u32 *)fb->depthBuf;
      u32 dim = GX_BUFFER_DIM(SCREEN_H, TOP_W);
@@ -10702,7 +10703,7 @@ index 7bf3559..14d3c38 100644
      GX_DisplayTransfer(temp, dim, (u32 *)scr->target[eye]->frameBuf.colorBuf, dim, SMOOTH_TILE_FLAGS);
      if (edges) {
          fill_edge_buffers(scr, sEdgeClearNow, sEdgeCopiesNow);
-@@ -5065,6 +10896,9 @@ int NitroPort_ComposeFrame(const NitroGx3dScene *scene, uint32_t sceneSerial, in
+@@ -5065,6 +10897,9 @@ int NitroPort_ComposeFrame(const NitroGx3dScene *scene, uint32_t sceneSerial, in
      int s, drawn = 0, stereoNow, need[2] = { 0, 0 }, timed = 0, edges = 0, lcdBuf[2] = { -1, -1 }, top3d = 0;
      int edgesWanted = 0, smoothable = 0, drawnAs = DRAWN_PLAIN, smooth3d;
      int underCleared[2] = { 0, 0 };
@@ -10712,7 +10713,7 @@ index 7bf3559..14d3c38 100644
      int menu[2] = { 0, 0 };            /* (the lower screen as the menu) */
      int has3dOf[2] = { 0, 0 };         /* (each screen's 3D, as decided: in the menu's panel too) */
      int keptBlack = 0;                 /* (the upper screen kept, but drawn again: black) */
-@@ -5086,6 +10920,20 @@ int NitroPort_ComposeFrame(const NitroGx3dScene *scene, uint32_t sceneSerial, in
+@@ -5086,6 +10921,20 @@ int NitroPort_ComposeFrame(const NitroGx3dScene *scene, uint32_t sceneSerial, in
      if (!sReady) {
          return 0;
      }
@@ -10733,7 +10734,7 @@ index 7bf3559..14d3c38 100644
      /* An in-between frame for the 2D's fades alone (mid 2: no in-between
       * scene, the scene's own 3D): once the scene's frame is noted, and
       * only if a fade, circle or band changed since the last scene shown;
-@@ -5141,10 +10989,52 @@ int NitroPort_ComposeFrame(const NitroGx3dScene *scene, uint32_t sceneSerial, in
+@@ -5141,10 +10990,52 @@ int NitroPort_ComposeFrame(const NitroGx3dScene *scene, uint32_t sceneSerial, in
          sSeenAt = startVBlank;
          sSeenValid = 1;
      }
@@ -10786,7 +10787,7 @@ index 7bf3559..14d3c38 100644
      LightLock_Lock(&sSetLock);
      LightLock_Lock(&sPresentLock);
      for (s = 0; s < 2; s++) {
-@@ -5270,15 +11160,71 @@ int NitroPort_ComposeFrame(const NitroGx3dScene *scene, uint32_t sceneSerial, in
+@@ -5270,15 +11161,71 @@ int NitroPort_ComposeFrame(const NitroGx3dScene *scene, uint32_t sceneSerial, in
           * for a later frame, a battle's start's scenes left out as the same:
           * main_3ds.c) */
          newFrame3d = sceneSerial != scr->shownScene || (scene != NULL && scene->swap_seq != scr->shownSwap3d);
@@ -10867,7 +10868,7 @@ index 7bf3559..14d3c38 100644
          /* (the last: a band opening, the scene shown already and nothing
           * of the screen's waiting for its V-blank, drawn again for the next
           * V-blank, its band on; queued after a frame still to show, it
-@@ -5291,17 +11237,23 @@ int NitroPort_ComposeFrame(const NitroGx3dScene *scene, uint32_t sceneSerial, in
+@@ -5291,17 +11238,23 @@ int NitroPort_ComposeFrame(const NitroGx3dScene *scene, uint32_t sceneSerial, in
           * by turns, an in-between frame left out for each new picture, 5
           * to 15 a second (a log of 2026-10-30: the people in Eterna
           * seemed to shake as the player walked). */
@@ -10898,7 +10899,7 @@ index 7bf3559..14d3c38 100644
              sSceneWaitingSerial = sceneSerial;
          }
          /* An in-between scene whose V-blank has come (its scene's turn
-@@ -5342,9 +11294,107 @@ int NitroPort_ComposeFrame(const NitroGx3dScene *scene, uint32_t sceneSerial, in
+@@ -5342,9 +11295,107 @@ int NitroPort_ComposeFrame(const NitroGx3dScene *scene, uint32_t sceneSerial, in
              top3d = has3d;
          }
      }
@@ -11006,7 +11007,7 @@ index 7bf3559..14d3c38 100644
          return drawn;   /* (nothing drawn: why, if a frame was wanted) */
      }
      /* (when it will show, as far as known now: band_ease's time) */
-@@ -5358,43 +11408,95 @@ int NitroPort_ComposeFrame(const NitroGx3dScene *scene, uint32_t sceneSerial, in
+@@ -5358,43 +11409,95 @@ int NitroPort_ComposeFrame(const NitroGx3dScene *scene, uint32_t sceneSerial, in
      }
      NitroPort_PicaTextureStats(&texBefore, &texels, &texTicksBefore);
      NitroPort_PicaDrawStats(&drawTicksBefore, &drawCallsBefore);
@@ -11129,7 +11130,7 @@ index 7bf3559..14d3c38 100644
      /* With the 3D slider up (each eye drawn: the outlines twice), only
       * with `edges3d on`. */
      /* (wanted with the slider up: for auto_outlines) */
-@@ -5403,24 +11505,103 @@ int NitroPort_ComposeFrame(const NitroGx3dScene *scene, uint32_t sceneSerial, in
+@@ -5403,24 +11506,103 @@ int NitroPort_ComposeFrame(const NitroGx3dScene *scene, uint32_t sceneSerial, in
          edges = 0;
      }
      /* The smooth 3D (sSmoothFb): on the upper screen when the 3D is
@@ -11240,7 +11241,7 @@ index 7bf3559..14d3c38 100644
      /* The left and right edge buffers copied from the screen's own
       * (NitroPort_PicaEdgeCopies): its stencil then the rear plane's ID where
       * nothing is drawn, as theirs. */
-@@ -5432,15 +11613,15 @@ int NitroPort_ComposeFrame(const NitroGx3dScene *scene, uint32_t sceneSerial, in
+@@ -5432,15 +11614,15 @@ int NitroPort_ComposeFrame(const NitroGx3dScene *scene, uint32_t sceneSerial, in
      for (s = 0; s < 2; s++) {
          int eye, screen3d = (s == 0) == (aOnTop != 0);
  
@@ -11259,7 +11260,7 @@ index 7bf3559..14d3c38 100644
              smooth_clear(sets[s], underCleared[s]);
              if (sSmoothSplit) {
                  /* (the screen's own framebuffers (an eye each): their
-@@ -5455,19 +11636,30 @@ int NitroPort_ComposeFrame(const NitroGx3dScene *scene, uint32_t sceneSerial, in
+@@ -5455,19 +11637,30 @@ int NitroPort_ComposeFrame(const NitroGx3dScene *scene, uint32_t sceneSerial, in
              }
              continue;
          }
@@ -11294,7 +11295,7 @@ index 7bf3559..14d3c38 100644
      for (s = 0; s < 2; s++) {
          Screen *scr = &sScreens[s];
          int screen3d = (s == 0) == (aOnTop != 0);
-@@ -5476,10 +11668,17 @@ int NitroPort_ComposeFrame(const NitroGx3dScene *scene, uint32_t sceneSerial, in
+@@ -5476,10 +11669,17 @@ int NitroPort_ComposeFrame(const NitroGx3dScene *scene, uint32_t sceneSerial, in
          if (!need[s]) {
              continue;
          }
@@ -11316,7 +11317,7 @@ index 7bf3559..14d3c38 100644
              if (sSmoothNow) {
                  /* The left eye scaled down into its LCD framebuffer (with
                   * outlines it's in its own framebuffer already), then the
-@@ -5496,9 +11695,9 @@ int NitroPort_ComposeFrame(const NitroGx3dScene *scene, uint32_t sceneSerial, in
+@@ -5496,9 +11696,9 @@ int NitroPort_ComposeFrame(const NitroGx3dScene *scene, uint32_t sceneSerial, in
                  prof_split("the left eye's end", 1);
                  fill_edge_buffers(scr, edgeClear, copies);
              }
@@ -11328,7 +11329,7 @@ index 7bf3559..14d3c38 100644
          } else {
              sMenuNow = menu[s];
              sMenu3dNow = has3dOf[s];
-@@ -5506,13 +11705,22 @@ int NitroPort_ComposeFrame(const NitroGx3dScene *scene, uint32_t sceneSerial, in
+@@ -5506,13 +11706,22 @@ int NitroPort_ComposeFrame(const NitroGx3dScene *scene, uint32_t sceneSerial, in
              if (!(s == 1 && menu[s] && sMenuPanel != NITRO_LOWERMENU_PANEL_MAP)) {
                  sPanelRunCount = s == 1 ? 0 : sPanelRunCount;   /* (as usual) */
              }
@@ -11352,7 +11353,7 @@ index 7bf3559..14d3c38 100644
          __atomic_store_n(&scr->shownMenu, menu[s], __ATOMIC_RELEASE);
          scr->shownMenuSerial = menuSerial;
          scr->shownMapSerial = s == 1 && menu[s] && sMenuPanel == NITRO_LOWERMENU_PANEL_MAP ? sMapTexSerial : mapSerial;
-@@ -5534,10 +11742,38 @@ int NitroPort_ComposeFrame(const NitroGx3dScene *scene, uint32_t sceneSerial, in
+@@ -5534,10 +11743,38 @@ int NitroPort_ComposeFrame(const NitroGx3dScene *scene, uint32_t sceneSerial, in
              }
          }
          scr->shownSlider = slider;
@@ -11393,7 +11394,7 @@ index 7bf3559..14d3c38 100644
      if (sSliceVertices > 0) {
          GSPGPU_FlushDataCache(sSliceVerts, (u32)(sSliceVertices * sizeof(NitroGx3dGpuVertex)));
      }
-@@ -5554,6 +11790,15 @@ int NitroPort_ComposeFrame(const NitroGx3dScene *scene, uint32_t sceneSerial, in
+@@ -5554,6 +11791,15 @@ int NitroPort_ComposeFrame(const NitroGx3dScene *scene, uint32_t sceneSerial, in
              if (!(drawn & (1 << s))) {
                  continue;
              }
@@ -11409,7 +11410,7 @@ index 7bf3559..14d3c38 100644
              for (eye = 0; eye < (s == 0 && stereoNow ? 2 : 1); eye++) {
                  if (s == 0 && sSmoothNow && !sSmoothSplit) {
                      if (!stereoNow || eye == 1) {
-@@ -5563,7 +11808,7 @@ int NitroPort_ComposeFrame(const NitroGx3dScene *scene, uint32_t sceneSerial, in
+@@ -5563,7 +11809,7 @@ int NitroPort_ComposeFrame(const NitroGx3dScene *scene, uint32_t sceneSerial, in
                  }
                  GX_DisplayTransfer((u32 *)scr->target[eye]->frameBuf.colorBuf, GX_BUFFER_DIM(SCREEN_H, scr->width),
                                     (u32 *)scr->lcd[lcdBuf[s]][eye], GX_BUFFER_DIM(SCREEN_H, scr->width),
@@ -11418,7 +11419,7 @@ index 7bf3559..14d3c38 100644
              }
          }
          gpuStart = svcGetSystemTick();
-@@ -5575,11 +11820,16 @@ int NitroPort_ComposeFrame(const NitroGx3dScene *scene, uint32_t sceneSerial, in
+@@ -5575,11 +11821,16 @@ int NitroPort_ComposeFrame(const NitroGx3dScene *scene, uint32_t sceneSerial, in
          sFlightQueue = sGxRecording;
          sFlightMark = mark;
          sFlightStereo = stereoNow;
@@ -11436,7 +11437,7 @@ index 7bf3559..14d3c38 100644
          sFlightEdgesWanted = edgesWanted;
          sFlightEdges = edges;
          if (stereoNow && edges) {
-@@ -5641,26 +11891,39 @@ int NitroPort_ComposeFrame(const NitroGx3dScene *scene, uint32_t sceneSerial, in
+@@ -5641,26 +11892,39 @@ int NitroPort_ComposeFrame(const NitroGx3dScene *scene, uint32_t sceneSerial, in
      NitroPort_PicaDrawStats(&drawTicksAfter, &drawCallsAfter);
      {
          /* A frame that took the display thread more than two V-blanks:
@@ -11486,7 +11487,7 @@ index 7bf3559..14d3c38 100644
          Screen *scr = &sScreens[s];
          int screen3d = (s == 0) == (aOnTop != 0);
          u32 target = vblanks + 1u;
-@@ -5669,18 +11932,56 @@ int NitroPort_ComposeFrame(const NitroGx3dScene *scene, uint32_t sceneSerial, in
+@@ -5669,18 +11933,56 @@ int NitroPort_ComposeFrame(const NitroGx3dScene *scene, uint32_t sceneSerial, in
          if (!(drawn & (1 << s))) {
              continue;
          }
@@ -11547,7 +11548,7 @@ index 7bf3559..14d3c38 100644
                  /* Late: it would show at its scene's V-blank (or after),
                   * and be skipped for it: a step of 30 a second. More lag
                   * from now on, as for a late scene (the scene itself, a
-@@ -5690,11 +11991,21 @@ int NitroPort_ComposeFrame(const NitroGx3dScene *scene, uint32_t sceneSerial, in
+@@ -5690,11 +11992,21 @@ int NitroPort_ComposeFrame(const NitroGx3dScene *scene, uint32_t sceneSerial, in
              }
              sMidFrames++;
              sMidBefore = 1;
@@ -11572,7 +11573,7 @@ index 7bf3559..14d3c38 100644
              int32_t slack = (int32_t)(wanted - (vblanks + 1u + gpuVBlanks));
              int midBefore = sMidBefore;
  
-@@ -5703,43 +12014,50 @@ int NitroPort_ComposeFrame(const NitroGx3dScene *scene, uint32_t sceneSerial, in
+@@ -5703,43 +12015,50 @@ int NitroPort_ComposeFrame(const NitroGx3dScene *scene, uint32_t sceneSerial, in
              if (slack < 0) {
                  /* late: more lag from now on */
                  sLate++;
@@ -11642,7 +11643,7 @@ index 7bf3559..14d3c38 100644
                      sHitchFrame = sFrames;
                      sHitchQuiet = 0;
                  } else {
-@@ -5748,14 +12066,19 @@ int NitroPort_ComposeFrame(const NitroGx3dScene *scene, uint32_t sceneSerial, in
+@@ -5748,14 +12067,19 @@ int NitroPort_ComposeFrame(const NitroGx3dScene *scene, uint32_t sceneSerial, in
              } else {
                  /* Lowered after a long while of frames with a V-blank to
                   * spare, in a row (one without resets the count); with an
@@ -11666,7 +11667,7 @@ index 7bf3559..14d3c38 100644
                      sLag--;
                      sOnTime = 0;
                      sLoweredRecently = 1;
-@@ -5763,6 +12086,16 @@ int NitroPort_ComposeFrame(const NitroGx3dScene *scene, uint32_t sceneSerial, in
+@@ -5763,6 +12087,16 @@ int NitroPort_ComposeFrame(const NitroGx3dScene *scene, uint32_t sceneSerial, in
                  }
                  target = slack > 6 ? vblanks + 1u + 6u : wanted;   /* (a stamp from before a pause) */
              }
@@ -11683,7 +11684,7 @@ index 7bf3559..14d3c38 100644
          }
          if (scr->npending >= PENDING_MAX) {
              /* (can't happen: a free buffer was found above) */
-@@ -5773,8 +12106,16 @@ int NitroPort_ComposeFrame(const NitroGx3dScene *scene, uint32_t sceneSerial, in
+@@ -5773,8 +12107,16 @@ int NitroPort_ComposeFrame(const NitroGx3dScene *scene, uint32_t sceneSerial, in
          p = &scr->pending[scr->npending++];
          p->buf = lcdBuf[s];
          p->target = target;
@@ -11701,7 +11702,7 @@ index 7bf3559..14d3c38 100644
      }
      LightLock_Unlock(&sPresentLock);
      return drawn;
-@@ -5800,4 +12141,39 @@ void NitroPort_ComposeStats(ComposeStats *stats)
+@@ -5800,4 +12142,39 @@ void NitroPort_ComposeStats(ComposeStats *stats)
      stats->midFrames = sMidFrames;
      stats->midLate = sMidLate;
  }

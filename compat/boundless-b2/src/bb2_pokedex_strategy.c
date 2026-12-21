@@ -9,6 +9,7 @@
 
 #include "bb2_pokedex_strategy.h"
 #include "bb2_ext_save.h"
+#include "bb2_pml.h"
 
 #include "types.h"
 #include "app/pokedex/pokedex_detail.h"
@@ -506,6 +507,20 @@ static void sb_fit_width(LocalStrBuf *sb, u32 max_w) {
  * Runtime Reverse Pre-Evolution Table Builder (from live a/0/1/6 & a/0/1/9)
  * ============================================================================ */
 
+static u32 read_dex_record(ArcTool *arc, Bb2ArcBatch *batch, u32 id, u8 *out, u32 limit) {
+    if (id - batch->first >= batch->count && !bb2_arc_read_batch(arc, id, batch)) {
+        u32 size = GFL_ArcToolGetDataLength(arc, id);
+        if (size > limit) size = limit;
+        if (size) GFL_ArcToolReadRange(arc, id, 0, size, out);
+        return size;
+    }
+    u32 i = id - batch->first;
+    u32 size = batch->entries[i].end - batch->entries[i].start;
+    if (size > limit) size = limit;
+    memcpy(out, batch->data + (batch->entries[i].start - batch->entries[0].start), size);
+    return size;
+}
+
 static void ensure_preevo_table(void) {
     if (s_preevo_ready || !s_dex.arc_personal || !s_dex.arc_evos) return;
     memset(s_preevo_tbl, 0, sizeof(s_preevo_tbl));
@@ -526,13 +541,13 @@ static void ensure_preevo_table(void) {
     memset(s_form_base, 0, sizeof(s_form_base));
     memset(s_form_cnt, 0, sizeof(s_form_cnt));
 
+    static Bb2ArcBatch batch;
+    batch.count = 0;
     /* Pass 1: read form_base / form_cnt and mark alt form slots */
     for (u32 sp = 1u; sp < pers_cnt; sp++) {
         if (sp >= 650u && sp <= 699u) continue;
-        u32 sz = GFL_ArcToolGetDataLength(s_dex.arc_personal, sp);
-        if (sz < 0x24u) continue;
         u8 hdr[0x24];
-        GFL_ArcToolReadRange(s_dex.arc_personal, sp, 0u, 0x24u, hdr);
+        if (read_dex_record(s_dex.arc_personal, &batch, sp, hdr, sizeof(hdr)) < sizeof(hdr)) continue;
         u16 fb = (u16)(hdr[0x1C] | ((u16)hdr[0x1D] << 8));
         u8  fc = hdr[0x20];
         s_form_base[sp] = fb;
@@ -564,16 +579,14 @@ static void ensure_preevo_table(void) {
         }
     }
 
+    batch.count = 0;
     /* Pass 3: direct reverse evolution edges from live a/0/1/9 */
     for (u32 src = 1u; src < pers_cnt && src < evo_cnt; src++) {
         u16 src_sp = s_entry_sp[src];
         if (src_sp == 0u) continue;
         u8 src_fm = s_entry_fm[src];
-        u32 sz = GFL_ArcToolGetDataLength(s_dex.arc_evos, src);
-        if (sz > 60u) sz = 60u;
-        if (sz < 6u) continue;
         u8 raw[60];
-        GFL_ArcToolReadRange(s_dex.arc_evos, src, 0u, sz, raw);
+        u32 sz = read_dex_record(s_dex.arc_evos, &batch, src, raw, sizeof(raw));
         u32 slots = sz / 6u;
         for (u32 i = 0u; i < slots; i++) {
             u16 method = (u16)(raw[i * 6u] | ((u16)raw[i * 6u + 1u] << 8));
@@ -3471,7 +3484,7 @@ void bb2_dex_info_init(HeapID heap_id,
 
     s_dex.msg_species    = GFL_MessageSystemLoadData(FALSE, ARCID_SYSTEM_MESSAGE, BANK_SPECIES_NAMES, heap_id);
     s_dex.msg_moves      = GFL_MessageSystemLoadData(FALSE, ARCID_SYSTEM_MESSAGE, BANK_MOVE_NAMES,    heap_id);
-    s_dex.msg_move_descs = GFL_MessageSystemLoadData(FALSE, ARCID_SYSTEM_MESSAGE, BANK_MOVE_DESCS,    heap_id);
+    if (s_is_moves_tab) s_dex.msg_move_descs = GFL_MessageSystemLoadData(FALSE, ARCID_SYSTEM_MESSAGE, BANK_MOVE_DESCS, heap_id);
     s_dex.msg_abils      = GFL_MessageSystemLoadData(FALSE, ARCID_SYSTEM_MESSAGE, BANK_ABILITY_NAMES, heap_id);
     s_dex.msg_items      = GFL_MessageSystemLoadData(FALSE, ARCID_SYSTEM_MESSAGE, BANK_ITEM_NAMES,    heap_id);
     s_dex.arc_personal   = GFL_ArcSystemCreateFileHandle(ARCID_PERSONAL,   heap_id);

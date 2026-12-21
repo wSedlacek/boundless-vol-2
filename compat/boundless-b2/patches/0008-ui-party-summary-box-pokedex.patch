@@ -2251,7 +2251,7 @@ index ef8f287..122b26c 100644
          work->time = 0;
          work->startTime = OS_GetTick();
 diff --git a/src/app/pokedex/pokedex_info.c b/src/app/pokedex/pokedex_info.c
-index 10bed7b..22ca3aa 100644
+index 10bed7b..6f9e69d 100644
 --- a/src/app/pokedex/pokedex_info.c
 +++ b/src/app/pokedex/pokedex_info.c
 @@ -7,6 +7,10 @@
@@ -2341,6 +2341,37 @@ index 10bed7b..22ca3aa 100644
      }
      PokedexInfo_PrintMessage(info->heapId, info->windows[POKEDEX_INFO_WINDOW_TEXT], entries, info->printQueue,
                               info->font, messageId, 2, 5, COLOR_TEXT, PRINT_ALIGN_LEFT, NULL);
+@@ -978,6 +987,11 @@ static void PokedexInfo_PrintEntry(PokedexInfo *info) {
+
+ static void PokedexInfo_PrintEntryInLanguage(PokedexInfo *info, unsigned int language) {
+     MessageData *labels = info->msgs[POKEDEX_INFO_MESSAGE_LABELS];
++    for (u32 i = POKEDEX_INFO_MESSAGE_OTHER_CATEGORIES + language;
++         i < POKEDEX_INFO_MESSAGE_COUNT; i += POKEDEX_INFO_LANGUAGE_COUNT) {
++        if (!info->msgs[i])
++            info->msgs[i] = GFL_MessageSystemLoadData(FALSE, ARCID_SYSTEM_MESSAGE, sMessageBanks[i], info->heapId);
++    }
+     MessageData *categories = info->msgs[POKEDEX_INFO_MESSAGE_OTHER_CATEGORIES + language];
+     MessageData *heights = info->msgs[POKEDEX_INFO_MESSAGE_OTHER_HEIGHTS + language];
+     MessageData *weights = info->msgs[POKEDEX_INFO_MESSAGE_OTHER_WEIGHTS + language];
+@@ -1632,6 +1646,10 @@ static void PokedexInfo_LoadResources(PokedexInfo *info) {
+     }
+
+     for (i = 0; i < POKEDEX_INFO_MESSAGE_COUNT; i++) {
++        if (i >= POKEDEX_INFO_MESSAGE_OTHER_CATEGORIES) {
++            info->msgs[i] = NULL;
++            continue;
++        }
+         switch (i) {
+         case POKEDEX_INFO_MESSAGE_CATEGORIES:
+             if (info->givenMsgs[0] != NULL) {
+@@ -1677,6 +1695,7 @@ static void PokedexInfo_FreeResources(PokedexInfo *info) {
+         PML_PersonalFree(info->personal);
+     }
+     for (i = 0; i < POKEDEX_INFO_MESSAGE_COUNT; i++) {
++        if (!info->msgs[i]) continue;
+         switch (i) {
+         case POKEDEX_INFO_MESSAGE_CATEGORIES:
+             if (info->givenMsgs[0] == NULL) {
 diff --git a/src/app/pokedex/pokedex_list.c b/src/app/pokedex/pokedex_list.c
 index 0fe5af1..407a761 100644
 --- a/src/app/pokedex/pokedex_list.c
