@@ -1449,18 +1449,14 @@ export default [
     'grid-cols-[32px_minmax(0,_1fr)]!',
   ],
   [
-    '.v2-enc-cell:hover, .v2-route-folio .enc-chip:hover, .area-card .enc-chip:hover',
-    'bg-surface-elevated! border-r! border-b! border-border! shadow-none!',
-  ],
-  [
-    '.v2-enc-cell:focus-visible, .v2-route-folio .enc-chip:focus-visible, .area-card .enc-chip:focus-visible',
+    '.enc-chip.v2-enc-cell:hover, .v2-route-folio .enc-chip:hover, .area-card .enc-chip:hover, .v2-enc-cell:focus-visible, .v2-route-folio .enc-chip:focus-visible, .area-card .enc-chip:focus-visible',
     'outline-none! [outline-offset:0]! bg-surface-elevated! border-r! border-b! border-border! [box-shadow:inset_0_0_0_2px_var(--accent)]!',
   ],
   [
-    'html[data-theme="dark"] .v2-enc-cell:focus-visible, html[data-theme="dark"] .v2-route-folio .enc-chip:focus-visible, html[data-theme="dark"] .area-card .enc-chip:focus-visible',
+    'html[data-theme="dark"] .enc-chip.v2-enc-cell:hover, html[data-theme="dark"] .v2-route-folio .enc-chip:hover, html[data-theme="dark"] .area-card .enc-chip:hover, html[data-theme="dark"] .v2-enc-cell:focus-visible, html[data-theme="dark"] .v2-route-folio .enc-chip:focus-visible, html[data-theme="dark"] .area-card .enc-chip:focus-visible',
     'outline-none! [outline-offset:0]! bg-surface-elevated! border-r! border-b! border-border! [box-shadow:inset_0_0_0_2px_var(--primary)]!',
   ],
-  ['.v2-enc-cell:focus-visible > .v2-enc-bar, .enc-chip:focus-visible > .v2-enc-bar', 'opacity-0'],
+  ['.enc-chip:hover > .v2-enc-bar, .enc-chip:focus-visible > .v2-enc-bar', 'opacity-0'],
   [
     '.v2-enc-cell img, .v2-route-folio .enc-spr, .area-card .enc-spr',
     'w-8! h-8! object-contain [image-rendering:pixelated] shrink-0',
