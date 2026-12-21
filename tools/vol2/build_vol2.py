@@ -44,14 +44,25 @@ from tools.vol2.vol2_lib import (
     patch_egg_moves, normalize_postgame_challenge_offsets,
 )
 from tools.vol2.validate_vol2 import load_json, validate_all
+from tools.vol2.vol2_definitive_moves import (
+    apply_definitive_moves_narcs,
+    install_definitive_moves_code,
+    load_clean_and_definitive_roms,
+)
 
 
 def build_vol2(base_rom_path: str = BASE_ENHANCED_ROM, out_rom_path: str = VOL2_ROM_OUT):
-    print(f'=== Step 1: Load Layer 1 Vol. I ROM ({base_rom_path}) ===')
+    print(f'=== Step 1: Load Vol. I ROM ({base_rom_path}) & install Vol. II Definitive Moves base ===')
     rom = ndspy.rom.NintendoDSRom.fromFile(base_rom_path)
+    rom_clean, rom_def = load_clean_and_definitive_roms()
+    apply_definitive_moves_narcs(rom, rom_clean=rom_clean, rom_def=rom_def)
+    install_definitive_moves_code(rom, rom_clean=rom_clean, rom_def=rom_def)
 
     print('=== Step 2: Run 23-Law Doctrine Validation Gate ===')
-    errors, stats = validate_all(ndspy.rom.NintendoDSRom.fromFile(base_rom_path))
+    rom_val = ndspy.rom.NintendoDSRom.fromFile(base_rom_path)
+    apply_definitive_moves_narcs(rom_val, rom_clean=rom_clean, rom_def=rom_def, quiet=True)
+    install_definitive_moves_code(rom_val, rom_clean=rom_clean, rom_def=rom_def, quiet=True)
+    errors, stats = validate_all(rom_val)
     if errors:
         print(f'[FAIL] Aborting build — {len(errors)} doctrine violation(s):')
         for e in errors:
@@ -441,8 +452,8 @@ def build_vol2(base_rom_path: str = BASE_ENHANCED_ROM, out_rom_path: str = VOL2_
     rom.files[fid_012] = n012.save()
     print(f'  Patched a/0/1/2 Challenge offsets: {n_z012} Unova postgame zones normalized +5 -> +4')
 
-    # Step 8: Save ROM with exact Layer 1 Base TWL/DSi region & header CRC16 preservation
-    print(f'=== Step 8: Save Layer 2 Vol. II ROM to {out_rom_path} ===')
+    # Step 8: Save ROM with exact Vol. I TWL/DSi region & header CRC16 preservation
+    print(f'=== Step 8: Save Vol. II ROM to {out_rom_path} ===')
     os.makedirs(os.path.dirname(out_rom_path), exist_ok=True)
     rom.pad200 = bytes(rom.pad200[:0x3E00])
     install_ability_rules(rom)

@@ -11,6 +11,10 @@ extern "C" {
 
 FieldActor *bb2_follower_get_actor(void);
 
+/* LinkRoom shared-overworld follower sync helpers */
+BOOL bb2_follower_get_local_pose(s32 *outX, s32 *outY, s32 *outZ, u8 *outDir, u8 *outMoving, s32 *outJumpY);
+void bb2_follower_sync_remote_actor(Field *field, FieldActor *actor, fx32 jumpY);
+
 /* Lifecycle hooks in src/field/actor/actor.c */
 void bb2_follower_on_system_free(MMSystem *system);
 void bb2_follower_on_detach_field(MMSystem *system);

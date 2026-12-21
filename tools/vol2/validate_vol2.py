@@ -108,7 +108,8 @@ def validate_all(rom: ndspy.rom.NintendoDSRom | None = None, *, balance_report: 
     stats: dict = {}
 
     if rom is None:
-        rom = ndspy.rom.NintendoDSRom.fromFile(BASE_ENHANCED_ROM)
+        from tools.vol2.vol2_definitive_moves import load_vol2_base_rom
+        rom = load_vol2_base_rom(BASE_ENHANCED_ROM)
     lut = BB2Lookup(rom)
 
     n003 = ndspy.narc.NARC(rom.files[rom.filenames.idOf('a/0/0/3')])

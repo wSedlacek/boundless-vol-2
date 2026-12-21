@@ -4,7 +4,16 @@ import mobRules from '../tailwind/mobile.ts';
 import fs from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'bun:test';
-import { ALL_FEATURES_FLAT, FEATURE_GROUPS, FEATURES_BASE_NOTE, FEATURES_START_NOTE } from '../src/lib/features-data';
+import { ALL_CREDITS_FLAT } from '../src/lib/credits-data';
+import {
+  ALL_FEATURES_FLAT,
+  ALL_MEDIA_PLACEHOLDERS,
+  FEATURE_GROUPS,
+  FEATURES_BASE_NOTE,
+  FEATURES_START_NOTE,
+  LAYER_MATRIX_ROWS,
+  MOVE_EXPANSION_STEPS,
+} from '../src/lib/features-data';
 import { SUPPORTED_LANGS, setLang, t } from '../src/lib/i18n';
 import { buildUniversalSearchIndex, queryUniversalSearch } from '../src/lib/universal-search';
 import { readGuideEngineSource } from './fixtures';
@@ -14,14 +23,28 @@ const featureNamesForLayer = (layer: string) =>
   ALL_FEATURES_FLAT.filter((entry) => entry.layer === layer).map((entry) => entry.name);
 
 describe('Features page completeness', () => {
-  it('has three sections: Vol. I, Vol. II, then New 3DS', () => {
-    expect(FEATURE_GROUPS.map((g) => g.id)).toEqual(['vol1', 'vol2', '3ds']);
-    expect(FEATURE_GROUPS[0]?.anchor).toBe('features-vol1');
-    expect(FEATURE_GROUPS[1]?.anchor).toBe('features-vol2');
-    expect(FEATURE_GROUPS[2]?.anchor).toBe('features-3ds');
-    expect(FEATURE_GROUPS[0]?.entries.every((e) => e.layer === 'vol1')).toBe(true);
-    expect(FEATURE_GROUPS[1]?.entries.every((e) => e.layer === 'vol2')).toBe(true);
-    expect(FEATURE_GROUPS[2]?.entries.every((e) => e.layer === '3ds')).toBe(true);
+  it('has four clear sections: Base BB2, Vol. I, Vol. II, then New 3DS', () => {
+    expect(FEATURE_GROUPS.map((g) => g.id)).toEqual(['base', 'vol1', 'vol2', '3ds']);
+    expect(FEATURE_GROUPS[0]?.anchor).toBe('features-base');
+    expect(FEATURE_GROUPS[1]?.anchor).toBe('features-vol1');
+    expect(FEATURE_GROUPS[2]?.anchor).toBe('features-vol2');
+    expect(FEATURE_GROUPS[3]?.anchor).toBe('features-3ds');
+
+    for (const g of FEATURE_GROUPS) {
+      expect(g.categories.length).toBeGreaterThanOrEqual(2);
+      expect(g.entries.every((e) => e.layer === g.id)).toBe(true);
+    }
+
+    const vol1 = FEATURE_GROUPS.find((g) => g.id === 'vol1');
+    expect(vol1?.categories.map((c) => c.id)).toEqual([
+      'vol1-battle',
+      'vol1-overworld',
+      'vol1-pokedex',
+      'vol1-shiny',
+      'vol1-qol',
+      'vol1-customization',
+      'vol1-challenge',
+    ]);
 
     const blob = ALL_FEATURES_FLAT.map((e) => `${e.name} ${e.blurb} ${e.details} ${(e.tags || []).join(' ')}`)
       .join('\n')
@@ -36,6 +59,12 @@ describe('Features page completeness', () => {
       'battle scan',
       'dexnav',
       'nuzlocke',
+      'jukebox',
+      'reusable',
+      'fly',
+      'poké ball changer',
+      'static re-roll',
+      'c-gear encounter counter',
       'easy',
       'normal',
       'challenge',
@@ -50,6 +79,8 @@ describe('Features page completeness', () => {
       '60 fps',
       'stereoscopic',
       'zl',
+      'linkroom',
+      'multiplayer',
       'cia',
     ]) {
       expect(blob).toContain(required);
@@ -67,50 +98,68 @@ describe('Features page completeness', () => {
       'New 3DS',
     ]);
 
-    const vol1 = FEATURE_GROUPS.find((g) => g.id === 'vol1');
     const n3ds = FEATURE_GROUPS.find((g) => g.id === '3ds');
-
-    // LiveSync is New 3DS hardware only  -  must not appear as an Vol. I feature card.
+    // LiveSync is New 3DS hardware only - must not appear as a Vol. I feature card.
     expect(vol1?.entries.some((e) => /livesync/i.test(`${e.id} ${e.name} ${(e.tags || []).join(' ')}`))).toBe(false);
     expect(n3ds?.entries.some((e) => e.id === 'n3ds-livesync')).toBe(true);
-    // Mega Evolve touch UI is Layer 1 Vol. I  -  must not be filed under New 3DS.
+    expect(n3ds?.entries.some((e) => e.id === 'n3ds-multiplayer')).toBe(true);
+    // Mega Evolve touch UI is Vol. I - must not be filed under New 3DS.
     expect(vol1?.entries.some((e) => e.id === 'mega-evolve')).toBe(true);
     expect(n3ds?.entries.some((e) => /mega/i.test(`${e.id} ${e.name}`))).toBe(false);
   });
 
-  it('lists independent features by name in the appropriate section', () => {
+  it('tracks accurate ROM-verified move/TM counts, valid credit links, and unique media placeholders', () => {
+    expect(MOVE_EXPANSION_STEPS.map((s) => s.moves)).toEqual([559, 758, 758, 822]);
+    expect(MOVE_EXPANSION_STEPS.map((s) => s.tms)).toEqual([95, 194, 194, 199]);
+    expect(LAYER_MATRIX_ROWS.length).toBeGreaterThanOrEqual(6);
+
+    const creditIds = new Set(ALL_CREDITS_FLAT.map((c) => c.id));
+    for (const entry of ALL_FEATURES_FLAT) {
+      if (entry.credit) {
+        expect(creditIds.has(entry.credit.creditId)).toBe(true);
+      }
+    }
+
+    expect(ALL_MEDIA_PLACEHOLDERS.length).toBeGreaterThanOrEqual(8);
+    const seenMedia = new Set<string>();
+    for (const slot of ALL_MEDIA_PLACEHOLDERS) {
+      expect(seenMedia.has(slot.id)).toBe(false);
+      seenMedia.add(slot.id);
+      expect(slot.title.length).toBeGreaterThan(5);
+      expect(slot.capturePrompt.length).toBeGreaterThan(20);
+      expect(slot.src).toBeDefined();
+      if (slot.src) {
+        const rel = slot.src.replace(/^\/+/, '');
+        expect(fs.existsSync(path.join(WEB_ROOT, 'public', rel))).toBe(true);
+      }
+    }
+  });
+
+  it('lists independent features cleanly in their proper layer', () => {
     const vol1 = featureNamesForLayer('vol1');
 
     for (const name of [
       'Extended SELECT Quick Menu',
       'Battle Scan',
-      'Vol. II AI',
-      'Native DexNav',
-      'Strategy Pokédex',
-      'Fast Pokémon Centers',
-      'Full-Party Capture Swap',
-      'Overworld Encounters',
-      'Complete OST',
-      'Instant UI',
-      'Fast Battles',
-      'Quick Save',
-      'Bag Auto-Sort',
+      'Boundless Enemy Battle AI',
+      'Native-BW2 DexNav Redesign',
+      'In-Game Strategy Guide Pokédex',
+      'Fast Pokémon Centers & Quick Save',
+      'Post-Capture Full-Party Swap',
+      'Overworld Encounters & Wild Temperaments',
+      'Complete Battle OST (V26)',
+      'In-Game Jukebox (242 Tracks)',
+      'Instant UI & 2× Fast Battles',
+      'Reusable Battle Held Items',
     ]) {
       expect(vol1).toContain(name);
     }
 
-    expect(vol1).not.toContain('Interactive Strategy Guide');
-    expect(featureNamesForLayer('vol2')).toContain('Interactive Strategy Guide');
-    expect(featureNamesForLayer('vol2')).toContain('Hidden Grottos');
-    expect(featureNamesForLayer('vol2')).toContain('In-Game Trades');
-    expect(featureNamesForLayer('3ds')).toContain('Sprite Style');
+    expect(vol1).not.toContain('63 Extra Moves & TM195–TM199');
+    expect(featureNamesForLayer('vol2')).toContain('63 Extra Moves & TM195–TM199');
+    expect(vol1).not.toContain('Interactive Strategy Guide & 1,372-Entry Pokédex');
+    expect(featureNamesForLayer('vol2')).toContain('Interactive Strategy Guide & 1,372-Entry Pokédex');
     expect(ALL_FEATURES_FLAT.find((entry) => entry.id === 'guide-pwa')?.guideHref).toBe('view-guide');
-
-    for (const entry of ALL_FEATURES_FLAT) {
-      expect(entry.name).not.toMatch(
-        /Boundless AI|^SELECT Quick Menu$|HOME Menu CIA from Your Dump|Trainer Profile & Save Tools/,
-      );
-    }
   });
 
   it('has unique feature IDs and features-* section anchors', () => {
@@ -119,42 +168,36 @@ describe('Features page completeness', () => {
 
     for (const g of FEATURE_GROUPS) {
       expect(seenAnchors.has(g.anchor)).toBe(false);
-
       seenAnchors.add(g.anchor);
-
       expect(g.anchor.startsWith('features-')).toBe(true);
 
       for (const e of g.entries) {
         expect(seenIds.has(e.id)).toBe(false);
-
         seenIds.add(e.id);
-
         expect(e.name.length).toBeGreaterThan(3);
         expect(e.blurb.length).toBeGreaterThan(20);
         expect(e.details.length).toBeGreaterThan(40);
       }
     }
 
-    expect(ALL_FEATURES_FLAT.length).toBeGreaterThanOrEqual(18);
+    expect(ALL_FEATURES_FLAT.length).toBeGreaterThanOrEqual(30);
   });
 
   it('exposes Features nav + title strings in all 5 languages', () => {
     for (const { code } of SUPPORTED_LANGS) {
       setLang(code);
-
       expect(t('nav.features').length).toBeGreaterThan(2);
       expect(t('features.title').length).toBeGreaterThan(5);
       expect(t('features.kicker').length).toBeGreaterThan(5);
     }
-
     setLang('en');
   });
 
-  it('wires features view routing, Footer link, CSS view guards, and Universal Search', () => {
+  it('wires features view routing, Footer link, Obsidian v2 components, CSS guards, and Universal Search', () => {
     const layoutSvelte = fs.readFileSync(path.join(WEB_ROOT, 'src/routes/layout.svelte'), 'utf8');
     const footerSvelte = fs.readFileSync(path.join(WEB_ROOT, 'src/components/Footer.svelte'), 'utf8');
     const featuresView = fs.readFileSync(path.join(WEB_ROOT, 'src/components/FeaturesView.svelte'), 'utf8');
-    const directoryHeader = fs.readFileSync(path.join(WEB_ROOT, 'src/components/DirectoryHeader.svelte'), 'utf8');
+    const featuresHeader = fs.readFileSync(path.join(WEB_ROOT, 'src/components/FeaturesHeader.svelte'), 'utf8');
     const guideEngine = readGuideEngineSource();
     const indexHtml = fs.readFileSync(path.join(WEB_ROOT, 'index.html'), 'utf8');
     const mainTs = fs.readFileSync(path.join(WEB_ROOT, 'src/main.ts'), 'utf8');
@@ -164,9 +207,11 @@ describe('Features page completeness', () => {
 
     expect(layoutSvelte).toContain('id="view-features"');
     expect(layoutSvelte).toContain('<FeaturesComp />');
-    expect(featuresView).toContain('id="features-base"');
-    expect(featuresView).toContain('FEATURES_BASE_NOTE.href');
-    expect(directoryHeader).toContain('FEATURES_BASE_NOTE.headerLead');
+    expect(featuresView).toContain('<FeaturesHeader');
+    expect(featuresView).toContain('<FeaturesCharts');
+    expect(featuresView).toContain('<FeatureMediaSlot');
+    expect(featuresHeader).toContain('FEATURES_BASE_NOTE.href');
+    expect(featuresHeader).toContain('FEATURES_BASE_NOTE.headerLead');
     expect(footerSvelte).toContain("goView('features')");
     expect(footerSvelte).toContain("t('nav.features')");
     expect(guideEngine).toContain("id === 'vol-features'");
@@ -185,7 +230,6 @@ describe('Features page completeness', () => {
     expect(mainTs).toContain('migrateLegacyHashIfNeeded');
 
     const routerTs = fs.readFileSync(path.join(WEB_ROOT, 'src/lib/router.ts'), 'utf8');
-
     expect(routerTs).toContain("case 'features'");
     expect(routerTs).toContain("'/features'");
     expect(baseCss).toContain('html[data-view="features"]');

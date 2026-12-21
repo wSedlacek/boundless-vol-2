@@ -188,9 +188,10 @@ void bb2_battle_on_turn_start(void) {
 /* ============================================================================
  * Difficulty Gate:
  *   Easy (0):      Level caps OFF; Switch & Trainer Battle Bag ON
- *   Normal (1):    Full-game Edge EXP caps ON; forced Set & Trainer Battle Bag OFF
- *   Challenge (2): Full-game Edge EXP caps ON (+1..+4 Vol. II offsets); forced Set &
- *                  Trainer Battle Bag OFF
+ *   Normal (1):    Base hard caps (no Edge EXP) in Vol. I; full-game Edge EXP
+ *                  caps in Vol. II; forced Set & Trainer Battle Bag OFF
+ *   Challenge (2): Same cap rules as Normal (+1..+4 Vol. II offsets); forced Set
+ *                  & Trainer Battle Bag OFF
  * ============================================================================ */
 
 u32 bb2_battle_get_difficulty_mode(void) {
@@ -1491,7 +1492,6 @@ BOOL bb2_is_assault_vest_blocked(BattleMon *mon, u16 move, BattleViewStringParam
 /* Vol. II Johto smooth +2 ladder: Chuck 66 -> Jasmine 68 -> Morty 70 -> Falkner 72 ->
  * Bugsy 74 -> Pryce 76 -> Whitney 78 -> Clair & Radio Tower 80 -> Act III / Lance 90 */
 static const uint8_t kJohtoVol2Caps[9] = { 66u, 68u, 70u, 72u, 74u, 76u, 78u, 80u, 90u };
-static const uint8_t kJohtoBaseCaps[9]  = { 76u, 78u, 80u, 82u, 84u, 86u, 88u, 90u, 95u };
 
 static u32 count_johto_badges(EventWork *ew) {
     u32 jb = 0u;
@@ -1504,6 +1504,9 @@ static u32 count_johto_badges(EventWork *ew) {
 }
 
 u32 bb2_battle_get_post_unova_cap(bool is_vol2) {
+    if (!is_vol2) {
+        return 0u; /* Vol. I keeps Base BB2 v1.1.0 level caps verbatim (no Johto cap override). */
+    }
     SaveControl *sc = SaveControl_GetInstance();
     if (sc == NULL) {
         return 0u;
@@ -1512,7 +1515,7 @@ u32 bb2_battle_get_post_unova_cap(bool is_vol2) {
     if (ew == NULL || !EventWork_FlagGet(ew, 0x0960u)) {
         return 0u;
     }
-    /* Post-Unova Champion: keep Level Caps ON continuously through Johto Gyms,
+    /* Post-Unova Champion: keep Vol. II Level Caps ON continuously through Johto Gyms,
      * Johto League & Mt. Silver Red (matches bw2-boundless difficulty_rules.c). */
     if (EventWork_FlagGet(ew, 0x0AFAu)) {
         return 100u; /* Mt. Silver Red defeated -> Lv 100 cap */
@@ -1522,18 +1525,15 @@ u32 bb2_battle_get_post_unova_cap(bool is_vol2) {
         return 95u;
     }
     u32 jb = count_johto_badges(ew);
-    if (is_vol2) {
-        u32 jcap = (u32)kJohtoVol2Caps[jb];
-        /* Work 0x5182 >= 1 = Johto Victory Road Silver #3 (tr_1260, Ace Lv 88) defeated -> Indigo Plateau cap 90 */
-        if (jb >= 8u) {
-            uint16_t *vr_done = bb2_event_work_get_work_ptr(0x5182u);
-            if (vr_done == NULL || *vr_done == 0u) {
-                jcap = 87u;
-            }
+    u32 jcap = (u32)kJohtoVol2Caps[jb];
+    /* Work 0x5182 >= 1 = Johto Victory Road Silver #3 (tr_1260, Ace Lv 88) defeated -> Indigo Plateau cap 90 */
+    if (jb >= 8u) {
+        uint16_t *vr_done = bb2_event_work_get_work_ptr(0x5182u);
+        if (vr_done == NULL || *vr_done == 0u) {
+            jcap = 87u;
         }
-        return jcap;
     }
-    return (u32)kJohtoBaseCaps[jb];
+    return jcap;
 }
 
 void bb2_battle_apply_tr3d_scaling(u32 trainerId, PokemonParty *party, bool is_vol2) {
@@ -1633,16 +1633,19 @@ u32 bb2_apply_level_cap_and_get_level(BattleMon *mon, u32 *expInOut) {
     u32 lvl = GetBattleMonStat(mon, BATTLEMON_LEVEL);
     u32 cap = bb2_battle_get_level_cap();
     if (cap != 0u && cap < 100u) {
-        if (lvl > cap) {
+        bool is_vol2 = bb2_is_vol2();
+        if (is_vol2 ? (lvl > cap) : (lvl >= cap)) {
             return 100u;
         }
-        /* Edge EXP cap: allow leveling up to `cap` and banking EXP up to 1 below `cap + 1`. */
-        u32 edgeExp = PML_UtilGetPkmLvExp(mon->core.species, mon->form, (u16)(cap + 1u)) - 1u;
-        if (mon->core.exp >= edgeExp) {
+        /* Vol. II: Edge EXP (bank up to 1 below cap + 1). Vol. I: Base hard cap at exact cap (no Edge EXP). */
+        u32 capExp = is_vol2
+            ? (PML_UtilGetPkmLvExp(mon->core.species, mon->form, (u16)(cap + 1u)) - 1u)
+            : PML_UtilGetPkmLvExp(mon->core.species, mon->form, (u16)cap);
+        if (mon->core.exp >= capExp) {
             return 100u;
         }
         if (expInOut != NULL) {
-            u32 maxGain = edgeExp - mon->core.exp;
+            u32 maxGain = capExp - mon->core.exp;
             if (*expInOut > maxGain) {
                 *expInOut = maxGain;
             }

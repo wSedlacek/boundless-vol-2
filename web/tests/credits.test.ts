@@ -81,8 +81,6 @@ describe('Credits & Attributions completeness', () => {
       'michroma',
       'pokesprite',
       // Native 3DS builds & recursive 3DS upstreams
-      'bw2-3ds',
-      'compat/boundless-b2',
       'pokebw2',
       'fuddlesworth',
       'ezequiel luppino',
@@ -138,6 +136,8 @@ describe('Credits & Attributions completeness', () => {
       'trinsic64',
       'jimineybillybob1',
       'pokémon unbound',
+      'charizardmt',
+      'jukebox',
       'tanstack',
       'lucide',
       'playwright',
@@ -198,8 +198,8 @@ describe('Credits & Attributions completeness', () => {
 
     const creditsView = fs.readFileSync(path.join(WEB_ROOT, 'src/components/CreditsView.svelte'), 'utf8');
 
-    expect(creditsView).toContain('<DirectoryHeader page="credits">');
-    const header = fs.readFileSync(path.join(WEB_ROOT, 'src/components/DirectoryHeader.svelte'), 'utf8');
+    expect(creditsView).toContain('<CreditsHeader');
+    const header = fs.readFileSync(path.join(WEB_ROOT, 'src/components/CreditsHeader.svelte'), 'utf8');
     expect(header).toContain('https://b4yaa.github.io/boundless-black-2/');
     expect(header).toContain('https://github.com/B4Yaa/BB2-LiveSync');
     expect(header).toContain('https://b4yaa.github.io/boundless-black-2/docs/profile/');

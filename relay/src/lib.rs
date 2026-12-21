@@ -12,12 +12,25 @@ const CODE_ALPHABET: &[u8] = b"ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
  * ============================================================================ */
 
 #[derive(Clone, Debug, Default, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
 pub struct FollowerState {
     pub species: u16,
     #[serde(default)]
     pub form: u8,
     #[serde(default)]
     pub shiny: bool,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub x: Option<i32>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub y: Option<i32>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub z: Option<i32>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub dir: Option<u8>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub moving: Option<bool>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub jump_y: Option<i32>,
 }
 
 #[derive(Clone, Debug, Default, Serialize, Deserialize)]
@@ -35,6 +48,8 @@ pub struct PeerState {
     pub z: i32,
     pub dir: u8,
     pub draw_status: u16,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub ts: Option<u32>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub follower: Option<FollowerState>,
 }
@@ -63,6 +78,8 @@ enum ClientMsg {
         #[serde(default)]
         draw_status: u16,
         #[serde(default)]
+        ts: Option<u32>,
+        #[serde(default)]
         follower: Option<FollowerState>,
     },
     #[serde(rename_all = "camelCase")]
@@ -77,6 +94,8 @@ enum ClientMsg {
         draw_status: u16,
         #[serde(default)]
         model_id: u16,
+        #[serde(default)]
+        ts: Option<u32>,
         #[serde(default)]
         follower: Option<FollowerState>,
     },
@@ -187,6 +206,8 @@ enum ServerMsg<'a> {
         dir: u8,
         draw_status: u16,
         model_id: u16,
+        #[serde(skip_serializing_if = "Option::is_none")]
+        ts: Option<u32>,
         #[serde(skip_serializing_if = "Option::is_none")]
         follower: &'a Option<FollowerState>,
     },
@@ -1959,6 +1980,7 @@ impl DurableObject for RoomDurableObject {
                 z,
                 dir,
                 draw_status,
+                ts,
                 follower,
             } => {
                 if let Some(mut existing) = Self::read_peer(&ws) {
@@ -1971,6 +1993,7 @@ impl DurableObject for RoomDurableObject {
                     existing.z = z;
                     existing.dir = dir;
                     existing.draw_status = draw_status;
+                    existing.ts = ts;
                     existing.follower = follower;
                     Self::write_peer(&ws, Some(&existing));
                     return Ok(());
@@ -2028,6 +2051,7 @@ impl DurableObject for RoomDurableObject {
                     z,
                     dir,
                     draw_status,
+                    ts,
                     follower,
                 };
                 Self::write_peer(&ws, Some(&peer));
@@ -2053,6 +2077,7 @@ impl DurableObject for RoomDurableObject {
                 dir,
                 draw_status,
                 model_id,
+                ts,
                 follower,
             } => {
                 let Some(mut peer) = Self::read_peer(&ws) else {
@@ -2067,6 +2092,7 @@ impl DurableObject for RoomDurableObject {
                 if model_id != 0 {
                     peer.model_id = model_id;
                 }
+                peer.ts = ts;
                 peer.follower = follower;
                 Self::write_peer(&ws, Some(&peer));
 
@@ -2081,6 +2107,7 @@ impl DurableObject for RoomDurableObject {
                         dir: peer.dir,
                         draw_status: peer.draw_status,
                         model_id: peer.model_id,
+                        ts: peer.ts,
                         follower: &peer.follower,
                     },
                 );
@@ -2278,6 +2305,7 @@ impl DurableObject for RoomDurableObject {
                     z: 0,
                     dir: 0,
                     draw_status: 0,
+                    ts: None,
                     follower: None,
                 };
                 Self::write_peer(&ws, Some(&peer));

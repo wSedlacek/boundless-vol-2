@@ -1457,6 +1457,8 @@ class RelayServer:
                                 'dir': int(obj.get('dir', 0)),
                                 'drawStatus': int(obj.get('drawStatus', 0)),
                             }
+                            if obj.get('ts') is not None:
+                                conn.peer['ts'] = int(obj['ts'])
                             if obj.get('follower') is not None:
                                 conn.peer['follower'] = obj['follower']
                             conn.send_json({
@@ -1478,6 +1480,8 @@ class RelayServer:
                         p['drawStatus'] = int(obj.get('drawStatus', p['drawStatus']))
                         if int(obj.get('modelId', 0)) != 0:
                             p['modelId'] = int(obj['modelId'])
+                        if obj.get('ts') is not None:
+                            p['ts'] = int(obj['ts'])
                         if 'follower' in obj:
                             if obj['follower'] is None:
                                 p.pop('follower', None)
@@ -1494,6 +1498,8 @@ class RelayServer:
                             'drawStatus': p['drawStatus'],
                             'modelId': p['modelId'],
                         }
+                        if 'ts' in p:
+                            out['ts'] = p['ts']
                         if 'follower' in p:
                             out['follower'] = p['follower']
                         self._broadcast_except(code, p['id'], out)

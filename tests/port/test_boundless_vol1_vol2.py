@@ -198,6 +198,12 @@ class BoundlessVol1Vol2Tests(unittest.TestCase):
         btl_c = (ROOT / "compat/boundless-b2/src/bb2_battle.c").read_text()
         self.assertIn("bb2_battle_get_post_unova_cap", btl_c)
         self.assertIn("kJohtoVol2Caps", btl_c)
+        self.assertNotIn("kJohtoBaseCaps", btl_c)
+        self.assertIn("if (!is_vol2) {\n        return 0u;", btl_c)
+        self.assertIn("if (is_vol2 ? (lvl > cap) : (lvl >= cap))", btl_c)
+
+        p0004 = (ROOT / "compat/boundless-b2/patches/0004-arm9-pml-species-sprites-evo.patch").read_text()
+        self.assertIn("bb2_is_vol2()", p0004)
 
     def test_intro_reload_appearance_scene_binds_open_anims_not_gender(self):
         """Regression guard: IntroG3d_ReloadAppearanceScene must bind OPEN_* and unbind GENDER_*
@@ -866,6 +872,98 @@ int main(void) {{
                 input=harness, text=True, check=True,
             )
             subprocess.run([str(bin_path)], check=True)
+
+    def test_zero_filled_al8_falls_back_to_base_al4_tm_table(self):
+        """Vol. I reserves a zero-filled AL[8] slot and keeps Base v1.1.0 TM96-TM194 + HM07 (100 entries)
+        with zero Definitive move/TM edits; Vol. II populates AL[8] with 105 entries (TM96-TM199 + HM07)."""
+        import subprocess
+        import tempfile
+
+        nds_dex = (ROOT / "nds/overlays/pokedex_strategy.c").read_text()
+        self.assertIn("#define AL4_EXT_TM_TBL                ((const ExtTmEntry*)0x0221417Au)", nds_dex)
+        self.assertIn("ext = AL4_EXT_TM_TBL;", nds_dex)
+
+        fixture = r'''
+#include <assert.h>
+#include <stdint.h>
+#include <string.h>
+#include "bb2_ext_save.h"
+
+static uint8_t sAl4Tbl[100 * 8];
+static uint8_t sAl8Tbl[105 * 8];
+
+static void write_u16(uint8_t *p, uint16_t v) {
+    p[0] = (uint8_t)(v & 0xFFu);
+    p[1] = (uint8_t)(v >> 8);
+}
+
+static void fill_table(uint8_t *buf, uint32_t count) {
+    memset(buf, 0, count * 8u);
+    for (uint32_t i = 0; i < count; i++) {
+        uint16_t item = (uint16_t)(1024u + i);
+        uint16_t move = (i == 0u) ? 581u : (uint16_t)(600u + i);
+        uint16_t num  = (i == count - 1u) ? 0u : (uint16_t)(96u + i);
+        uint16_t tml  = (i == count - 1u) ? 254u : (uint16_t)(101u + i);
+        write_u16(buf + i * 8u + 0u, item);
+        write_u16(buf + i * 8u + 2u, move);
+        write_u16(buf + i * 8u + 4u, num);
+        write_u16(buf + i * 8u + 6u, tml);
+    }
+}
+
+const uint8_t *bb2_al4_ptr(uint32_t addr, size_t len) {
+    const uint32_t base = 0x0221417Au;
+    if (addr < base || (addr - base) + len > sizeof(sAl4Tbl)) return NULL;
+    return sAl4Tbl + (addr - base);
+}
+
+uint32_t bb2_al8_base(void) { return 0x02241AC0u; }
+
+const uint8_t *bb2_al8_ptr(uint32_t addr, size_t len) {
+    const uint32_t base = 0x02241AC0u + 0x0EA0u;
+    if (addr < base || (addr - base) + len > sizeof(sAl8Tbl)) return NULL;
+    return sAl8Tbl + (addr - base);
+}
+
+int main(void) {
+    uint32_t cnt = 0;
+    fill_table(sAl4Tbl, 100u);
+    memset(sAl8Tbl, 0, sizeof(sAl8Tbl));
+
+    /* Vol. I: zero-filled AL[8] falls back cleanly to Base AL[4] (100 entries, TM96..194 + HM07) */
+    const uint8_t *t1 = bb2_extra_tmhm_table(&cnt);
+    assert(t1 == sAl4Tbl && cnt == 100u);
+    assert(bb2_extra_tmhm_find_index(1024u) == 0);
+    assert(bb2_extra_tmhm_move_id(1024u) == 581u);
+    assert(bb2_extra_tmhm_find_index(1124u) == -1);
+    assert(bb2_extra_tmhm_move_id(1124u) == 0u);
+
+    /* Vol. II: populated AL[8] exposes all 105 entries (TM96..199 + HM07) */
+    fill_table(sAl8Tbl, 105u);
+    const uint8_t *t2 = bb2_extra_tmhm_table(&cnt);
+    assert(t2 == sAl8Tbl && cnt == 105u);
+    assert(bb2_extra_tmhm_find_index(1124u) == 100);
+    assert(bb2_extra_tmhm_move_id(1124u) == 700u);
+    return 0;
+}
+'''
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            src = root / "fixture_al8.c"
+            exe = root / "fixture_al8"
+            src.write_text(fixture)
+            subprocess.run(
+                [
+                    "cc", "-std=c99", "-O2", "-Wall", "-Wextra", "-Werror",
+                    "-DBB2_HOST_TEST",
+                    "-I" + str(ROOT / "compat/boundless-b2/src"),
+                    str(ROOT / "compat/boundless-b2/src/bb2_ext_save.c"),
+                    str(ROOT / "compat/boundless-b2/src/bb2_sha256.c"),
+                    str(src), "-o", str(exe),
+                ],
+                check=True,
+            )
+            subprocess.run([str(exe)], check=True)
 
 
 if __name__ == "__main__":

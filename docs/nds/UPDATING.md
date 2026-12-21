@@ -1,8 +1,8 @@
 # Updating Upstream Patches & Save Compatibility
 
 > **Player Save Compatibility Notice:**
-> - **Layer 1 Vol. I:** Existing Layer 1 Base saves remain forward-compatible across Base updates.
-> - **Layer 2 Optional Vol. II (New Save Required):** Start a **new save file** when adopting Layer 2 Vol. II. Because Gen 5 saves store each caught Pokémon's raw ability ID (rather than slot index), continuing a mid-playthrough vanilla or Layer 1 Base save on Vol. II leaves existing Pokémon with pre-Vol. II abilities and mismatched retyped movesets.
+> - **Vol. I:** Existing Base / Vol. I saves remain forward-compatible across updates.
+> - **Vol. II (Optional — New Save Required):** Start a **new save file** when adopting Vol. II. Because Gen 5 saves store each caught Pokémon's raw ability ID (rather than slot index), continuing a mid-playthrough Base or Vol. I save on Vol. II leaves existing Pokémon with pre-Vol. II abilities and mismatched retyped movesets.
 
 This repository tracks every upstream NDS patch in `patches/nds/upstream/` and pins versions, commits, and SHA-256 hashes in [`patches/nds/manifest.json`](../../patches/nds/manifest.json).
 
@@ -18,7 +18,7 @@ Upstream: `https://github.com/mymicrowaveisdry-web/boundless-black2-patch-collec
    ```bash
    make update-upstream
    ```
-2. Check the printed list of available `BoundlessCollection-v*-all-in-one.xdelta` files. If the revision bumped (e.g. `r29.1` → `r30`):
+2. Check the printed list of available `BoundlessCollection-v*-all-in-one.xdelta` files. If the revision bumped (e.g. `r30.1` → `r31`):
    - Update `COL_XDELTA_PATH` in `tools/nds/build_patch.py`.
    - If Collection's `AL[6]` size, `ArenaLo`, or wild-battle hook moved, `tools/nds/build_patch.py` will fail fast with an assertion printing the new values:
      - Update the Collection memory-map constants and `AL[6]` hook addresses in `tools/nds/patch_features.py` (and `B2_COL_*` in `nds/include/bw2_addrs.h` if `s_view_core` / `s_overlay` shifted).
@@ -52,7 +52,7 @@ Upstream: `https://github.com/teezgo/Boundless-Black-2-OST-Patch-Trainers-Legend
 3. What `tools/nds/build_patch.py` automatically checks for you:
    - SHA-256 of OST's `v11` ARM9, `OV 36`, `a/2/4/7`, and compacted `swan_sound_data.sdat`.
    - Zero-conflict byte merge onto Collection's `AL[4]` and `OV 36`.
-   - `AL[4]` length & end address (`0x02222164` in `V25`; Overworld Encounters now live in `AL[7]` at `0x0223F780`, so OST `AL[4]` tail growth no longer collides with OW).
+   - `AL[4]` length & end address (Overworld Encounters live in `AL[7]`, so OST `AL[4]` tail growth no longer collides with OW).
    - Whether the compacted SDAT pushed packed NTR past `TWL_NEW_BASE` (`0x1F800000`).
 4. Update the version string in `patches/nds/manifest.json`, refresh hashes, and commit:
    ```bash

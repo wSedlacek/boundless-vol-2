@@ -323,7 +323,11 @@ uint32_t bb2_compute_auto_form(uint16_t species, uint32_t pid, uint32_t sex, uin
 
 bool bb2_is_vol2(void) {
     extern uint16_t PML_MoveGetBasePower(uint16_t move);
-    return PML_MoveGetBasePower(15u) == 65u && PML_MoveGetBasePower(249u) == 60u;
+    static int sVol2Detect = -1;
+    if (sVol2Detect < 0) {
+        sVol2Detect = (PML_MoveGetBasePower(15u) == 65u && PML_MoveGetBasePower(249u) == 60u) ? 1 : 0;
+    }
+    return sVol2Detect > 0;
 }
 
 uint32_t bb2_get_level_cap(uint32_t badge_mask)
@@ -331,21 +335,18 @@ uint32_t bb2_get_level_cap(uint32_t badge_mask)
     extern uint32_t bb2_battle_get_difficulty_mode(void);
     extern uint32_t bb2_battle_get_post_unova_cap(bool is_vol2);
     extern int bb2_battle_check_event_flag(uint16_t flagId);
-    extern uint16_t PML_MoveGetBasePower(uint16_t move);
     uint32_t diff = bb2_battle_get_difficulty_mode();
     if (diff == 0u) {
         return 0u; /* Easy Mode: level caps disabled */
     }
-    /* Layer 2a Vol. II EXP-calibrated level caps (auto-detected from a/0/2/1:
-     * Cut (15) == 65 BP && Rock Smash (249) == 60 BP; Layer 1 Base stays vanilla). */
-    static int sVol2CapDetect = -1;
-    if (sVol2CapDetect < 0) {
-        sVol2CapDetect = (PML_MoveGetBasePower(15u) == 65u && PML_MoveGetBasePower(249u) == 60u) ? 1 : 0;
-    }
-    bool is_vol2 = (sVol2CapDetect > 0);
-    uint32_t johto_cap = bb2_battle_get_post_unova_cap(is_vol2);
-    if (johto_cap != 0u) {
-        return johto_cap;
+    /* Layer 2 Vol. II EXP-calibrated level caps (auto-detected from a/0/2/1:
+     * Cut (15) == 65 BP && Rock Smash (249) == 60 BP; Layer 1 Vol. I keeps Base caps verbatim). */
+    bool is_vol2 = bb2_is_vol2();
+    if (is_vol2) {
+        uint32_t johto_cap = bb2_battle_get_post_unova_cap(true);
+        if (johto_cap != 0u) {
+            return johto_cap;
+        }
     }
     static const uint8_t kBadgeCaps[9] = { 15, 21, 28, 34, 38, 45, 53, 58, 74 };
     uint32_t over = bb2_get_level_cap_override();

@@ -1,9 +1,9 @@
 diff --git a/include/system/linkroom_game.h b/include/system/linkroom_game.h
 new file mode 100644
-index 0000000..79a22a4
+index 0000000..7190dbf
 --- /dev/null
 +++ b/include/system/linkroom_game.h
-@@ -0,0 +1,22 @@
+@@ -0,0 +1,27 @@
 +#ifndef POKEBW2_SYSTEM_LINKROOM_GAME_H
 +#define POKEBW2_SYSTEM_LINKROOM_GAME_H
 +
@@ -12,11 +12,16 @@ index 0000000..79a22a4
 +
 +#if defined(SDK_PORT_3DS)
 +
++void LinkRoomGame_OnPreActorUpdate(GameSystem *gsys, Field *field);
 +void LinkRoomGame_OnFieldUpdate(GameSystem *gsys, Field *field);
 +void LinkRoomGame_OnMapUnload(void);
 +
 +#else
 +
++static inline void LinkRoomGame_OnPreActorUpdate(GameSystem *gsys, Field *field) {
++    (void)gsys;
++    (void)field;
++}
 +static inline void LinkRoomGame_OnFieldUpdate(GameSystem *gsys, Field *field) {
 +    (void)gsys;
 +    (void)field;
@@ -873,7 +878,15 @@ index 7c97bb6..8b7ae03 100644
  #include "system/net/net_game_beacon.h"
  #include "system/net/net_game_comm.h"
  #include "system/player/player_medal_box.h"
-@@ -531,6 +532,7 @@ u32 FieldRoutine_Run(GameSystem *gsys, Field *field) {
+@@ -514,6 +515,7 @@ u32 FieldRoutine_Run(GameSystem *gsys, Field *field) {
+         UnionMain_Update(GSYS_GetGameCommSystem(gsys), field);
+     }
+     FieldSubscreen_Update(field->subscreen);
++    LinkRoomGame_OnPreActorUpdate(gsys, field);
+     if (field->actorSystem != NULL) {
+         MI_SetMainMemoryPriority(MI_PROCESSOR_ARM9);
+         FieldActorSystem_Update(field->actorSystem);
+@@ -531,6 +533,7 @@ u32 FieldRoutine_Run(GameSystem *gsys, Field *field) {
      }
      GFL_TCBManagerUpdate(field->tcbManager);
      FieldTaskManager_Update(field->taskManager);
@@ -1225,15 +1238,525 @@ index 1b54ab2..554098a 100644
  static BOOL GSYS_CanBootGameComm(GameSystem *gsys) {
 diff --git a/src/system/linkroom_game.c b/src/system/linkroom_game.c
 new file mode 100644
-index 0000000..d3e0d8e
+index 0000000..7ec39cd
 --- /dev/null
 +++ b/src/system/linkroom_game.c
-@@ -0,0 +1,430 @@
+@@ -0,0 +1,981 @@
 +#include "types.h"
-+#if defined(SDK_PORT_3DS)
++#if defined(SDK_PORT_3DS) || defined(LR_FOLLOWER_HOST_TEST)
 +
 +#include <stdint.h>
 +#include <string.h>
++
++#define LR_FOL_QUEUE_CAP      8u
++#define LR_FOL_TILE_FX        0x10000
++#define LR_FOL_HALF_TILE_FX   0x8000
++#define LR_FOL_DEPART_FX      0x0100
++#define LR_FOL_IDLE_STEP      0x2800
++
++#define LR_SNAP_CAP               8u
++#define LR_TICK_THIRD_MS          100u  /* exact 33.333... ms per 30 Hz logic tick */
++#define LR_SNAP_DELAY_THIRD_MS    360u  /* 120 ms jitter buffer (~2.4 packets @ 20 Hz) */
++#define LR_SNAP_DEADBAND_THIRD_MS 180   /* +/-60 ms deadband: zero clock-skew jitter */
++#define LR_SNAP_EXTRAP_THIRD_MS   180u  /* up to 60 ms gentle coast on late packet */
++#define LR_SNAP_DIST_FX           (4 * LR_FOL_TILE_FX)
++
++static const int16_t kLrCardDx[4] = { 0, 0, -1, 1 };
++static const int16_t kLrCardDz[4] = { -1, 1, 0, 0 };
++
++typedef struct LrGridTile {
++    int16_t x;
++    int16_t z;
++    int32_t y;
++} LrGridTile;
++
++typedef struct LrFollowerState {
++    uint8_t initialized;
++    uint8_t stepping;
++    uint8_t dir;
++    uint8_t pushback;
++    uint8_t qHead;
++    uint8_t qCount;
++    uint16_t drawStatus;
++    int16_t playerGridX;
++    int16_t playerGridZ;
++    int16_t folGridX;
++    int16_t folGridZ;
++    int32_t folGridY;
++    int32_t prevPlayerX;
++    int32_t prevPlayerZ;
++    LrGridTile queue[LR_FOL_QUEUE_CAP];
++    LrGridTile stepStart;
++    LrGridTile stepDest;
++    int32_t stepProgress;
++    int32_t baseX;
++    int32_t baseY;
++    int32_t baseZ;
++    int32_t renderX;
++    int32_t renderY;
++    int32_t renderZ;
++} LrFollowerState;
++
++typedef struct LrSnapshot {
++    uint32_t tsMs;
++    int32_t px;
++    int32_t py;
++    int32_t pz;
++    uint8_t pdir;
++    uint16_t pdraw;
++    uint8_t hasFolPose;
++    int32_t fx;
++    int32_t fy;
++    int32_t fz;
++    uint8_t fdir;
++    uint8_t fmoving;
++    int32_t fjumpY;
++} LrSnapshot;
++
++typedef struct LrSnapBuf {
++    uint8_t initialized;
++    uint8_t count;
++    LrSnapshot items[LR_SNAP_CAP];
++    uint64_t playheadThirdMs;
++} LrSnapBuf;
++
++typedef struct LrSampledPose {
++    int32_t px;
++    int32_t py;
++    int32_t pz;
++    uint8_t pdir;
++    uint16_t pdraw;
++    int pMoving;
++    int32_t pSpeedPerTick;
++    uint8_t hasFolPose;
++    int32_t fx;
++    int32_t fy;
++    int32_t fz;
++    uint8_t fdir;
++    uint8_t fmoving;
++    int32_t fjumpY;
++} LrSampledPose;
++
++static int32_t lr_iabs32(int32_t v) {
++    return v < 0 ? -v : v;
++}
++
++static int32_t lr_lerp32(int32_t a, int32_t b, uint64_t el, uint64_t span) {
++    if (span == 0u) return b;
++    return a + (int32_t)(((int64_t)(b - a) * (int64_t)el) / (int64_t)span);
++}
++
++static int32_t lr_clamp32(int32_t v, int32_t lo, int32_t hi) {
++    if (v < lo) return lo;
++    if (v > hi) return hi;
++    return v;
++}
++
++static uint8_t lr_dir_between(int32_t dx, int32_t dz, uint8_t fallback) {
++    if (dx == 0 && dz == 0) return fallback & 3u;
++    if (lr_iabs32(dx) >= lr_iabs32(dz)) {
++        return dx > 0 ? 3u : 2u;
++    }
++    return dz > 0 ? 1u : 0u;
++}
++
++static int lr_snap_push(LrSnapBuf *b, const LrSnapshot *s) {
++    if (!b->initialized || b->count == 0u) {
++        uint64_t t = (uint64_t)s->tsMs * 3ULL;
++        b->items[0] = *s;
++        b->count = 1u;
++        b->initialized = 1u;
++        b->playheadThirdMs = (t > LR_SNAP_DELAY_THIRD_MS) ? (t - LR_SNAP_DELAY_THIRD_MS) : 0ULL;
++        return 1;
++    }
++    {
++        LrSnapshot *last = &b->items[b->count - 1u];
++        int32_t dist = lr_iabs32(s->px - last->px) + lr_iabs32(s->pz - last->pz);
++        if (dist > LR_SNAP_DIST_FX || (s->tsMs + 500u < last->tsMs)) {
++            uint64_t t = (uint64_t)s->tsMs * 3ULL;
++            b->items[0] = *s;
++            b->count = 1u;
++            b->playheadThirdMs = (t > LR_SNAP_DELAY_THIRD_MS) ? (t - LR_SNAP_DELAY_THIRD_MS) : 0ULL;
++            return 1;
++        }
++        if (s->tsMs <= last->tsMs) {
++            *last = *s;
++            return 0;
++        }
++        if (b->count >= LR_SNAP_CAP) {
++            memmove(&b->items[0], &b->items[1], sizeof(LrSnapshot) * (LR_SNAP_CAP - 1u));
++            b->items[LR_SNAP_CAP - 1u] = *s;
++        } else {
++            b->items[b->count++] = *s;
++        }
++        return 0;
++    }
++}
++
++static void lr_snap_step_and_sample(LrSnapBuf *b, LrSampledPose *out) {
++    const LrSnapshot *newest;
++    uint64_t newestT, oldestT, targetT;
++    int64_t drift;
++
++    memset(out, 0, sizeof(*out));
++    if (!b->initialized || b->count == 0u) {
++        return;
++    }
++
++    b->playheadThirdMs += LR_TICK_THIRD_MS;
++    newest = &b->items[b->count - 1u];
++    newestT = (uint64_t)newest->tsMs * 3ULL;
++    oldestT = (uint64_t)b->items[0].tsMs * 3ULL;
++    targetT = (newestT > LR_SNAP_DELAY_THIRD_MS) ? (newestT - LR_SNAP_DELAY_THIRD_MS) : 0ULL;
++
++    drift = (int64_t)targetT - (int64_t)b->playheadThirdMs;
++    if (drift > 1200LL || drift < -1200LL) {
++        b->playheadThirdMs = targetT;
++    } else if (b->count >= 2u) {
++        if (drift > LR_SNAP_DEADBAND_THIRD_MS) {
++            b->playheadThirdMs += 1ULL;
++        } else if (drift < -LR_SNAP_DEADBAND_THIRD_MS && b->playheadThirdMs >= 1ULL) {
++            b->playheadThirdMs -= 1ULL;
++        }
++    }
++    if (b->playheadThirdMs > newestT + LR_SNAP_EXTRAP_THIRD_MS) {
++        b->playheadThirdMs = newestT + LR_SNAP_EXTRAP_THIRD_MS;
++    }
++
++    if (b->count == 1u || b->playheadThirdMs <= oldestT) {
++        const LrSnapshot *s0 = &b->items[0];
++        out->px = s0->px;
++        out->py = s0->py;
++        out->pz = s0->pz;
++        out->pdir = s0->pdir & 3u;
++        out->pdraw = 0u;
++        out->pMoving = 0;
++        out->hasFolPose = s0->hasFolPose;
++        out->fx = s0->fx;
++        out->fy = s0->fy;
++        out->fz = s0->fz;
++        out->fdir = s0->fdir & 3u;
++        out->fmoving = 0u;
++        out->fjumpY = s0->fjumpY;
++        return;
++    }
++
++    if (b->playheadThirdMs <= newestT) {
++        uint8_t k;
++        const LrSnapshot *a = &b->items[0];
++        const LrSnapshot *c = &b->items[1];
++        for (k = 0; k + 1u < b->count; k++) {
++            uint64_t tNext = (uint64_t)b->items[k + 1u].tsMs * 3ULL;
++            if (b->playheadThirdMs <= tNext) {
++                a = &b->items[k];
++                c = &b->items[k + 1u];
++                break;
++            }
++        }
++        {
++            uint64_t tA = (uint64_t)a->tsMs * 3ULL;
++            uint64_t tC = (uint64_t)c->tsMs * 3ULL;
++            uint64_t span = (tC > tA) ? (tC - tA) : 1ULL;
++            uint64_t el = (b->playheadThirdMs > tA) ? (b->playheadThirdMs - tA) : 0ULL;
++            int32_t pDisp = lr_iabs32(c->px - a->px) + lr_iabs32(c->pz - a->pz);
++
++            out->px = lr_lerp32(a->px, c->px, el, span);
++            out->py = lr_lerp32(a->py, c->py, el, span);
++            out->pz = lr_lerp32(a->pz, c->pz, el, span);
++            out->pMoving = (pDisp > 0x100) ? 1 : 0;
++            out->pSpeedPerTick = (span > 0u) ? (int32_t)(((int64_t)pDisp * (int64_t)LR_TICK_THIRD_MS) / (int64_t)span) : 0;
++            out->pdir = (el > 0u && pDisp > 0x100) ? (c->pdir & 3u) : (a->pdir & 3u);
++            out->pdraw = out->pMoving ? (c->pdraw ? c->pdraw : (a->pdraw ? a->pdraw : 3u)) : c->pdraw;
++
++            if (a->hasFolPose && c->hasFolPose) {
++                int32_t fDisp = lr_iabs32(c->fx - a->fx) + lr_iabs32(c->fz - a->fz);
++                out->hasFolPose = 1u;
++                if (fDisp > LR_SNAP_DIST_FX) {
++                    out->fx = c->fx;
++                    out->fy = c->fy;
++                    out->fz = c->fz;
++                    out->fjumpY = c->fjumpY;
++                } else {
++                    out->fx = lr_lerp32(a->fx, c->fx, el, span);
++                    out->fy = lr_lerp32(a->fy, c->fy, el, span);
++                    out->fz = lr_lerp32(a->fz, c->fz, el, span);
++                    out->fjumpY = lr_lerp32(a->fjumpY, c->fjumpY, el, span);
++                }
++                out->fmoving = (fDisp > 0x100 || c->fmoving) ? 1u : 0u;
++                out->fdir = (el > 0u && fDisp > 0x100) ? (c->fdir & 3u) : (a->fdir & 3u);
++            } else if (c->hasFolPose) {
++                out->hasFolPose = 1u;
++                out->fx = c->fx;
++                out->fy = c->fy;
++                out->fz = c->fz;
++                out->fdir = c->fdir & 3u;
++                out->fmoving = c->fmoving;
++                out->fjumpY = c->fjumpY;
++            }
++            return;
++        }
++    }
++
++    /* Slightly past newest snapshot: gently coast only while peer is actively moving */
++    {
++        const LrSnapshot *prev = &b->items[b->count - 2u];
++        uint64_t over = b->playheadThirdMs - newestT;
++        uint64_t span = ((uint64_t)newest->tsMs - (uint64_t)prev->tsMs) * 3ULL;
++        int32_t pDisp = lr_iabs32(newest->px - prev->px) + lr_iabs32(newest->pz - prev->pz);
++
++        out->px = newest->px;
++        out->py = newest->py;
++        out->pz = newest->pz;
++        out->pdir = newest->pdir & 3u;
++        out->pdraw = 0u;
++        out->pMoving = 0;
++
++        if (over <= LR_SNAP_EXTRAP_THIRD_MS && span > 0u && span <= 900u &&
++            newest->pdraw != 0u && pDisp > 0x100) {
++            int32_t ex = (int32_t)(((int64_t)(newest->px - prev->px) * (int64_t)over) / (int64_t)span);
++            int32_t ez = (int32_t)(((int64_t)(newest->pz - prev->pz) * (int64_t)over) / (int64_t)span);
++            out->px += lr_clamp32(ex, -LR_FOL_HALF_TILE_FX, LR_FOL_HALF_TILE_FX);
++            out->pz += lr_clamp32(ez, -LR_FOL_HALF_TILE_FX, LR_FOL_HALF_TILE_FX);
++            out->pdraw = newest->pdraw;
++            out->pMoving = 1;
++            out->pSpeedPerTick = (int32_t)(((int64_t)pDisp * (int64_t)LR_TICK_THIRD_MS) / (int64_t)span);
++        }
++
++        if (newest->hasFolPose) {
++            int32_t fDisp = prev->hasFolPose ? (lr_iabs32(newest->fx - prev->fx) + lr_iabs32(newest->fz - prev->fz)) : 0;
++            out->hasFolPose = 1u;
++            out->fx = newest->fx;
++            out->fy = newest->fy;
++            out->fz = newest->fz;
++            out->fdir = newest->fdir & 3u;
++            out->fmoving = 0u;
++            out->fjumpY = newest->fjumpY;
++            if (prev->hasFolPose && over <= LR_SNAP_EXTRAP_THIRD_MS && span > 0u && span <= 900u &&
++                newest->fmoving && fDisp > 0x100 && fDisp <= LR_SNAP_DIST_FX) {
++                int32_t fex = (int32_t)(((int64_t)(newest->fx - prev->fx) * (int64_t)over) / (int64_t)span);
++                int32_t fez = (int32_t)(((int64_t)(newest->fz - prev->fz) * (int64_t)over) / (int64_t)span);
++                out->fx += lr_clamp32(fex, -LR_FOL_HALF_TILE_FX, LR_FOL_HALF_TILE_FX);
++                out->fz += lr_clamp32(fez, -LR_FOL_HALF_TILE_FX, LR_FOL_HALF_TILE_FX);
++                out->fmoving = 1u;
++            }
++        }
++    }
++}
++
++static uint16_t lr_select_trainer_anim(uint16_t modelId, const LrSampledPose *pose) {
++    int canRun;
++    if (pose == NULL || !pose->pMoving) {
++        return 0u;
++    }
++    /* Hilbert (1), Hilda (4), Nate (231), Rosa (240) all share the full 4-frame running sheet at DRAW_STATUS_ANIM_10 (10). */
++    canRun = (modelId == 1u || modelId == 4u || modelId == 231u || modelId == 240u);
++    if (canRun && (pose->pdraw >= 10u || pose->pSpeedPerTick >= 0x3000)) {
++        return (pose->pdraw >= 10u && pose->pdraw <= 12u) ? pose->pdraw : 10u;
++    }
++    if (pose->pdraw != 0u && pose->pdraw < 10u) {
++        return pose->pdraw;
++    }
++    return 3u; /* DRAW_STATUS_WALK_8F */
++}
++
++static void lr_fol_apply_pushback(LrFollowerState *f, int32_t px, int32_t pz) {
++    f->renderX = f->baseX;
++    f->renderY = f->baseY;
++    f->renderZ = f->baseZ;
++    if (f->pushback != 0u) {
++        int32_t pdx = f->baseX - px;
++        int32_t pdz = f->baseZ - pz;
++        if (pdx > LR_FOL_TILE_FX) pdx = LR_FOL_TILE_FX;
++        else if (pdx < -LR_FOL_TILE_FX) pdx = -LR_FOL_TILE_FX;
++        if (pdz > LR_FOL_TILE_FX) pdz = LR_FOL_TILE_FX;
++        else if (pdz < -LR_FOL_TILE_FX) pdz = -LR_FOL_TILE_FX;
++        f->renderX += (pdx >> 4) * (int32_t)f->pushback;
++        f->renderZ += (pdz >> 4) * (int32_t)f->pushback;
++    }
++}
++
++static void lr_fol_reset(LrFollowerState *f, int32_t px, int32_t py, int32_t pz,
++                         uint8_t pdir, uint8_t pushback) {
++    int16_t pgx = (int16_t)(px >> 16);
++    int16_t pgz = (int16_t)(pz >> 16);
++    uint8_t d = pdir & 3u;
++    int16_t fgx = (int16_t)(pgx - kLrCardDx[d]);
++    int16_t fgz = (int16_t)(pgz - kLrCardDz[d]);
++
++    memset(f, 0, sizeof(*f));
++    f->initialized = 1u;
++    f->dir = d;
++    f->pushback = pushback;
++    f->playerGridX = pgx;
++    f->playerGridZ = pgz;
++    f->folGridX = fgx;
++    f->folGridZ = fgz;
++    f->folGridY = py;
++    f->prevPlayerX = px;
++    f->prevPlayerZ = pz;
++    f->baseX = ((int32_t)fgx << 16) + LR_FOL_HALF_TILE_FX;
++    f->baseY = py;
++    f->baseZ = ((int32_t)fgz << 16) + LR_FOL_HALF_TILE_FX;
++    lr_fol_apply_pushback(f, px, pz);
++}
++
++static void lr_fol_enqueue(LrFollowerState *f, int16_t tx, int16_t tz, int32_t ty) {
++    uint8_t tail;
++    if (f->qCount > 0u) {
++        uint8_t lastIdx = (uint8_t)((f->qHead + f->qCount - 1u) % LR_FOL_QUEUE_CAP);
++        if (f->queue[lastIdx].x == tx && f->queue[lastIdx].z == tz) {
++            f->queue[lastIdx].y = ty;
++            return;
++        }
++    } else if (!f->stepping && f->folGridX == tx && f->folGridZ == tz) {
++        return;
++    }
++    if (f->qCount >= LR_FOL_QUEUE_CAP) {
++        f->qHead = (uint8_t)((f->qHead + 1u) % LR_FOL_QUEUE_CAP);
++        f->qCount--;
++    }
++    tail = (uint8_t)((f->qHead + f->qCount) % LR_FOL_QUEUE_CAP);
++    f->queue[tail].x = tx;
++    f->queue[tail].z = tz;
++    f->queue[tail].y = ty;
++    f->qCount++;
++}
++
++static int lr_fol_begin_next_step(LrFollowerState *f) {
++    while (f->qCount > 0u) {
++        LrGridTile dest = f->queue[f->qHead];
++        int32_t sdx, sdz;
++        f->qHead = (uint8_t)((f->qHead + 1u) % LR_FOL_QUEUE_CAP);
++        f->qCount--;
++        if (dest.x == f->folGridX && dest.z == f->folGridZ) {
++            continue;
++        }
++        sdx = (int32_t)dest.x - (int32_t)f->folGridX;
++        sdz = (int32_t)dest.z - (int32_t)f->folGridZ;
++        f->stepStart.x = f->folGridX;
++        f->stepStart.z = f->folGridZ;
++        f->stepStart.y = f->folGridY;
++        f->stepDest = dest;
++        f->stepProgress = 0;
++        f->stepping = 1u;
++        f->dir = lr_dir_between(sdx, sdz, f->dir);
++        return 1;
++    }
++    return 0;
++}
++
++static void lr_fol_update(LrFollowerState *f, int32_t px, int32_t py, int32_t pz,
++                          uint8_t pdir, uint16_t pDrawStatus, int pMoving, uint8_t pushback) {
++    int32_t vx, vz;
++    int32_t cx, cz, dx, dz, adx, adz;
++    int guard;
++
++    f->pushback = pushback;
++    if (!f->initialized) {
++        lr_fol_reset(f, px, py, pz, pdir, pushback);
++        return;
++    }
++
++    vx = px - f->prevPlayerX;
++    vz = pz - f->prevPlayerZ;
++    f->prevPlayerX = px;
++    f->prevPlayerZ = pz;
++
++    cx = ((int32_t)f->playerGridX << 16) + LR_FOL_HALF_TILE_FX;
++    cz = ((int32_t)f->playerGridZ << 16) + LR_FOL_HALF_TILE_FX;
++    dx = px - cx;
++    dz = pz - cz;
++    if (lr_iabs32(dx) + lr_iabs32(dz) > (4 * LR_FOL_TILE_FX)) {
++        lr_fol_reset(f, px, py, pz, pdir, pushback);
++        return;
++    }
++
++    /* Advance playerGrid one cardinal tile at a time as remote player departs center. */
++    for (guard = 0; guard < 4; guard++) {
++        int stepX = 0, stepZ = 0;
++        cx = ((int32_t)f->playerGridX << 16) + LR_FOL_HALF_TILE_FX;
++        cz = ((int32_t)f->playerGridZ << 16) + LR_FOL_HALF_TILE_FX;
++        dx = px - cx;
++        dz = pz - cz;
++        adx = lr_iabs32(dx);
++        adz = lr_iabs32(dz);
++
++        if (adx >= adz) {
++            if ((dx >= LR_FOL_DEPART_FX && vx > 0) || dx >= LR_FOL_TILE_FX) stepX = 1;
++            else if ((dx <= -LR_FOL_DEPART_FX && vx < 0) || dx <= -LR_FOL_TILE_FX) stepX = -1;
++            else if ((dz >= LR_FOL_DEPART_FX && vz > 0) || dz >= LR_FOL_TILE_FX) stepZ = 1;
++            else if ((dz <= -LR_FOL_DEPART_FX && vz < 0) || dz <= -LR_FOL_TILE_FX) stepZ = -1;
++        } else {
++            if ((dz >= LR_FOL_DEPART_FX && vz > 0) || dz >= LR_FOL_TILE_FX) stepZ = 1;
++            else if ((dz <= -LR_FOL_DEPART_FX && vz < 0) || dz <= -LR_FOL_TILE_FX) stepZ = -1;
++            else if ((dx >= LR_FOL_DEPART_FX && vx > 0) || dx >= LR_FOL_TILE_FX) stepX = 1;
++            else if ((dx <= -LR_FOL_DEPART_FX && vx < 0) || dx <= -LR_FOL_TILE_FX) stepX = -1;
++        }
++
++        if (stepX == 0 && stepZ == 0) {
++            break;
++        }
++        /* A reversal before reaching the next center must not enqueue
++         * that unvisited tile. Finish the swap at the last crossed center. */
++        if (f->stepping && !f->qCount &&
++            f->playerGridX + stepX == f->stepDest.x &&
++            f->playerGridZ + stepZ == f->stepDest.z &&
++            (dx * stepX + dz * stepZ) >= LR_FOL_TILE_FX) {
++            f->stepProgress = LR_FOL_TILE_FX;
++        } else {
++            lr_fol_enqueue(f, f->playerGridX, f->playerGridZ, py);
++        }
++        f->playerGridX = (int16_t)(f->playerGridX + stepX);
++        f->playerGridZ = (int16_t)(f->playerGridZ + stepZ);
++    }
++
++    if (!f->stepping && f->qCount > 0u) {
++        lr_fol_begin_next_step(f);
++    }
++
++    /* A queued departure means the trainer already crossed the previous
++     * center. A fixed catch-up speed cannot close that gap at running pace. */
++    while (f->stepping) {
++        if (f->qCount == 0u) {
++            int32_t ox = ((int32_t)f->stepDest.x << 16) + LR_FOL_HALF_TILE_FX;
++            int32_t oz = ((int32_t)f->stepDest.z << 16) + LR_FOL_HALF_TILE_FX;
++            int32_t progress = lr_iabs32(px - ox) + lr_iabs32(pz - oz);
++            if (progress > f->stepProgress) f->stepProgress = progress;
++            if (!pMoving && !vx && !vz) f->stepProgress += LR_FOL_IDLE_STEP;
++            if (f->stepProgress < LR_FOL_TILE_FX) break;
++        }
++        f->folGridX = f->stepDest.x;
++        f->folGridZ = f->stepDest.z;
++        f->folGridY = f->stepDest.y;
++        f->stepping = 0u;
++        lr_fol_begin_next_step(f);
++    }
++
++    if (f->stepping) {
++        int32_t sx = ((int32_t)f->stepStart.x << 16) + LR_FOL_HALF_TILE_FX;
++        int32_t sz = ((int32_t)f->stepStart.z << 16) + LR_FOL_HALF_TILE_FX;
++        int32_t ex = ((int32_t)f->stepDest.x << 16) + LR_FOL_HALF_TILE_FX;
++        int32_t ez = ((int32_t)f->stepDest.z << 16) + LR_FOL_HALF_TILE_FX;
++        int32_t prog = f->stepProgress;
++        if (prog < 0) prog = 0;
++        if (prog > LR_FOL_TILE_FX) prog = LR_FOL_TILE_FX;
++        f->baseX = sx + (int32_t)(((int64_t)(ex - sx) * prog) / LR_FOL_TILE_FX);
++        f->baseY = f->stepStart.y + (int32_t)(((int64_t)(f->stepDest.y - f->stepStart.y) * prog) / LR_FOL_TILE_FX);
++        f->baseZ = sz + (int32_t)(((int64_t)(ez - sz) * prog) / LR_FOL_TILE_FX);
++        f->drawStatus = pDrawStatus ? pDrawStatus : 1u;
++    } else {
++        f->drawStatus = pMoving ? (pDrawStatus ? pDrawStatus : 1u) : 0u;
++        f->baseX = ((int32_t)f->folGridX << 16) + LR_FOL_HALF_TILE_FX;
++        f->baseY = py;
++        f->baseZ = ((int32_t)f->folGridZ << 16) + LR_FOL_HALF_TILE_FX;
++        f->dir = lr_dir_between((int32_t)f->playerGridX - (int32_t)f->folGridX,
++                                (int32_t)f->playerGridZ - (int32_t)f->folGridZ, f->dir);
++    }
++
++    lr_fol_apply_pushback(f, px, pz);
++}
++
++#if !defined(LR_FOLLOWER_HOST_TEST)
 +
 +#include <nitro_port_linkroom.h>
 +#include "constants/directions.h"
@@ -1261,6 +1784,18 @@ index 0000000..d3e0d8e
 +    return 0;
 +}
 +
++__attribute__((weak)) int LinkRoomExt_GetLocalFollowerPose(int32_t *outX, int32_t *outY, int32_t *outZ,
++                                                           uint8_t *outDir, uint8_t *outMoving,
++                                                           int32_t *outJumpY) {
++    (void)outX;
++    (void)outY;
++    (void)outZ;
++    (void)outDir;
++    (void)outMoving;
++    (void)outJumpY;
++    return 0;
++}
++
 +__attribute__((weak)) uint16_t LinkRoomExt_ResolveFollowerObjCode(uint16_t species, uint8_t form,
 +                                                                  uint8_t shiny) {
 +    (void)species;
@@ -1269,11 +1804,21 @@ index 0000000..d3e0d8e
 +    return 0;
 +}
 +
-+#define LR_REMOTE_MAX         7u
-+#define LR_REMOTE_UID_BASE    0x00E0u
-+#define LR_FOLLOWER_UID_BASE  0x00E8u
-+#define LR_INTERP_FRAMES      6u
-+#define LR_SNAP_DIST_FX       (4 * 0x10000)
++__attribute__((weak)) uint8_t LinkRoomExt_GetFollowerPushback(uint16_t species, uint8_t form) {
++    (void)species;
++    (void)form;
++    return 0u;
++}
++
++__attribute__((weak)) void LinkRoomExt_SyncRemoteFollowerActor(void *fieldPtr, void *actorPtr, int32_t jumpY) {
++    (void)fieldPtr;
++    (void)actorPtr;
++    (void)jumpY;
++}
++
++#define LR_REMOTE_MAX        7u
++#define LR_REMOTE_UID_BASE   0x00E0u
++#define LR_FOLLOWER_UID_BASE 0x00E8u
 +
 +typedef struct LrRemoteSlot {
 +    uint8_t peerId;
@@ -1282,29 +1827,15 @@ index 0000000..d3e0d8e
 +    FieldActor *actor;
 +    FieldActor *followerActor;
 +    uint32_t lastUpdateSeq;
-+    VecFx32 curPos;
-+    VecFx32 startPos;
-+    VecFx32 targetPos;
-+    uint8_t interpStep;
-+    uint8_t dir;
-+    uint16_t drawStatus;
-+    /* Follower smooth trail behind remote player */
-+    VecFx32 folCurPos;
-+    VecFx32 folTargetPos;
-+    uint8_t folDir;
++    LrSnapBuf snaps;
++    LrFollowerState fol;
 +} LrRemoteSlot;
 +
 +static LrRemoteSlot sRemote[LR_REMOTE_MAX];
 +static MMSystem *sBoundSys;
 +static u16 sBoundZone = 0xFFFFu;
 +static u8 sSendDiv;
-+
-+static const s32 kDirDxFx[4] = { 0, 0, -0x10000, 0x10000 };
-+static const s32 kDirDzFx[4] = { -0x10000, 0x10000, 0, 0 };
-+
-+static s32 lr_iabs32(s32 v) {
-+    return v < 0 ? -v : v;
-+}
++static uint64_t sGameTimeThirdMs = 3000ULL; /* starts at 1000 ms so tsMs is always non-zero */
 +
 +static void lr_copy_str(char *dst, size_t cap, const char *src) {
 +    size_t i = 0;
@@ -1420,7 +1951,7 @@ index 0000000..d3e0d8e
 +    return actor;
 +}
 +
-+static void lr_apply_actor_transform(FieldActor *actor, const VecFx32 *pos, u8 dir, u16 drawStatus) {
++static void lr_apply_actor_transform(FieldActor *actor, const VecFx32 *pos, u8 dir, u16 drawStatus, BOOL isFollower) {
 +    if (actor == NULL) return;
 +    actor->wPosition = *pos;
 +    actor->gPos.x = (s16)(pos->x >> 16);
@@ -1429,16 +1960,39 @@ index 0000000..d3e0d8e
 +    actor->initGPosition = actor->gPos;
 +    SetActorFaceDirection(actor, (u16)(dir & 3u));
 +    FieldActor_SetDrawStatus(actor, drawStatus);
++    if (isFollower) {
++        actor->movementFlags = (actor->movementFlags & ~0x460u) | (drawStatus != 0u ? 0x20u : 0x440u);
++    }
 +    FieldActor_CacheTerrainInfo(actor);
 +}
 +
-+static void lr_publish_local(GameSystem *gsys, Field *field, FieldActor *player) {
++static void lr_make_snapshot(const NitroLinkRoomPeer *p, uint32_t fallbackMs, LrSnapshot *out) {
++    memset(out, 0, sizeof(*out));
++    out->tsMs = (p->tsMs != 0u) ? p->tsMs : fallbackMs;
++    out->px = p->x;
++    out->py = p->y;
++    out->pz = p->z;
++    out->pdir = p->dir & 3u;
++    out->pdraw = p->drawStatus;
++    if (p->hasFollower && p->followerHasPose) {
++        out->hasFolPose = 1u;
++        out->fx = p->followerX;
++        out->fy = p->followerY;
++        out->fz = p->followerZ;
++        out->fdir = p->followerDir & 3u;
++        out->fmoving = p->followerMoving;
++        out->fjumpY = p->followerJumpY;
++    }
++}
++
++static void lr_publish_local(GameSystem *gsys, Field *field, FieldActor *player, uint32_t gameMs) {
 +    NitroLinkRoomLocalState st;
 +    GameData *gd = field->gameData;
 +    PlayerInfo *pinfo = gd != NULL ? GetGameDataPlayerInfo(gd) : NULL;
 +
 +    memset(&st, 0, sizeof(st));
 +    st.valid = 1;
++    st.tsMs = gameMs;
 +    lr_copy_str(st.game, sizeof(st.game), LiveSyncExt_GameId());
 +    if (pinfo != NULL) {
 +        lr_u16_to_ascii(GetPlayerName(pinfo), 8, st.name, sizeof(st.name));
@@ -1463,6 +2017,10 @@ index 0000000..d3e0d8e
 +            st.followerSpecies = fsp;
 +            st.followerForm = fform;
 +            st.followerShiny = fshiny;
++            if (LinkRoomExt_GetLocalFollowerPose(&st.followerX, &st.followerY, &st.followerZ,
++                                                 &st.followerDir, &st.followerMoving, &st.followerJumpY)) {
++                st.followerHasPose = 1;
++            }
 +        }
 +    }
 +    (void)gsys;
@@ -1474,21 +2032,21 @@ index 0000000..d3e0d8e
 +    lr_despawn_all(FALSE);
 +}
 +
-+void LinkRoomGame_OnFieldUpdate(GameSystem *gsys, Field *field) {
++/* Runs immediately BEFORE FieldActorSystem_Update so remote trainers and followers
++ * submit freshly interpolated positions in exact same-frame sync with the camera. */
++void LinkRoomGame_OnPreActorUpdate(GameSystem *gsys, Field *field) {
 +    MMSystem *sys;
-+    FieldActor *player;
 +    NitroLinkRoomPeer peers[NITRO_LINKROOM_MAX_PEERS];
 +    uint8_t peerCount;
++    uint32_t gameMs;
 +    u32 i, j;
 +
 +    if (gsys == NULL || field == NULL || field->actorSystem == NULL) {
 +        return;
 +    }
 +    sys = field->actorSystem;
-+    player = FindPlayerFieldActor(sys);
-+    if (player == NULL) {
-+        return;
-+    }
++    sGameTimeThirdMs += LR_TICK_THIRD_MS;
++    gameMs = (uint32_t)(sGameTimeThirdMs / 3ULL);
 +
 +    /* Reset cached actor pointers if map/actorSystem changed */
 +    if (sBoundSys != sys || sBoundZone != (u16)field->zoneId) {
@@ -1497,12 +2055,6 @@ index 0000000..d3e0d8e
 +        sBoundZone = (u16)field->zoneId;
 +        sSendDiv = 0;
 +    }
-+
-+    /* Publish local player pose every 3 frames (network thread rate-limits to ~11 Hz) */
-+    if (sSendDiv == 0u) {
-+        lr_publish_local(gsys, field, player);
-+    }
-+    sSendDiv = (u8)((sSendDiv + 1u) % 3u);
 +
 +    /* Pull active remote peers from Core-0 LinkRoom thread */
 +    peerCount = NitroPort_LinkRoomGetPeers(peers);
@@ -1531,13 +2083,17 @@ index 0000000..d3e0d8e
 +        }
 +    }
 +
-+    /* 2. Spawn or smoothly update every peer in our zone */
++    /* 2. Spawn or sample timestamped snapshot ring buffer for every peer in our zone */
 +    for (j = 0; j < NITRO_LINKROOM_MAX_PEERS; j++) {
 +        const NitroLinkRoomPeer *p = &peers[j];
 +        int slotIdx = -1;
 +        LrRemoteSlot *r;
++        LrSnapshot snap;
++        LrSampledPose pose;
 +        u16 wantModel;
 +        u16 wantFolObj;
++        uint8_t wantPushback;
++        VecFx32 ppos;
 +
 +        if (!p->active || p->zoneId != (uint16_t)field->zoneId) {
 +            continue;
@@ -1558,107 +2114,115 @@ index 0000000..d3e0d8e
 +        wantFolObj = p->hasFollower
 +                         ? LinkRoomExt_ResolveFollowerObjCode(p->followerSpecies, p->followerForm, p->followerShiny)
 +                         : 0u;
++        wantPushback = p->hasFollower
++                           ? LinkRoomExt_GetFollowerPushback(p->followerSpecies, p->followerForm)
++                           : 0u;
++
++        lr_make_snapshot(p, gameMs, &snap);
 +
 +        /* Respawn player actor if first time, missing, or modelId changed (Bike/Surf) */
 +        if (r->peerId != p->id ||
 +            !lr_actor_still_alive(sys, r->actor, (u16)(LR_REMOTE_UID_BASE + (u32)slotIdx)) ||
 +            r->modelId != wantModel) {
++            VecFx32 initPos = { (fx32)snap.px, (fx32)snap.py, (fx32)snap.pz };
 +            lr_despawn_slot((u32)slotIdx, TRUE);
 +            r->peerId = p->id;
 +            r->modelId = wantModel;
-+            r->curPos.x = (fx32)p->x;
-+            r->curPos.y = (fx32)p->y;
-+            r->curPos.z = (fx32)p->z;
-+            r->startPos = r->curPos;
-+            r->targetPos = r->curPos;
-+            r->dir = p->dir & 3u;
-+            r->drawStatus = p->drawStatus;
-+            r->interpStep = LR_INTERP_FRAMES;
 +            r->lastUpdateSeq = p->updateSeq;
++            lr_snap_push(&r->snaps, &snap);
 +            r->actor = lr_spawn_ghost_actor(sys, (u16)(LR_REMOTE_UID_BASE + (u32)slotIdx),
-+                                            wantModel, (u16)field->zoneId, &r->curPos, r->dir);
-+            /* Initial follower spot 1 tile behind */
-+            r->folDir = r->dir;
-+            r->folCurPos.x = r->curPos.x - kDirDxFx[r->dir];
-+            r->folCurPos.y = r->curPos.y;
-+            r->folCurPos.z = r->curPos.z - kDirDzFx[r->dir];
-+            r->folTargetPos = r->folCurPos;
++                                            wantModel, (u16)field->zoneId, &initPos, snap.pdir);
++            if (!snap.hasFolPose) {
++                lr_fol_reset(&r->fol, snap.px, snap.py, snap.pz, snap.pdir, wantPushback);
++            }
 +        } else if (p->updateSeq != r->lastUpdateSeq) {
-+            VecFx32 nextPos = { (fx32)p->x, (fx32)p->y, (fx32)p->z };
-+            s32 dist = lr_iabs32(nextPos.x - r->curPos.x) + lr_iabs32(nextPos.z - r->curPos.z);
-+            if (dist >= 0x4000) {
-+                /* Follower trails the player's previous position */
-+                r->folTargetPos.x = nextPos.x - kDirDxFx[p->dir & 3u];
-+                r->folTargetPos.y = nextPos.y;
-+                r->folTargetPos.z = nextPos.z - kDirDzFx[p->dir & 3u];
-+                r->folDir = p->dir & 3u;
-+            }
-+            if (dist > LR_SNAP_DIST_FX) {
-+                r->curPos = nextPos;
-+                r->startPos = nextPos;
-+                r->targetPos = nextPos;
-+                r->interpStep = LR_INTERP_FRAMES;
-+                r->folCurPos = r->folTargetPos;
-+            } else {
-+                r->startPos = r->curPos;
-+                r->targetPos = nextPos;
-+                r->interpStep = 0;
-+            }
-+            r->dir = p->dir & 3u;
-+            r->drawStatus = p->drawStatus;
++            int didReset = lr_snap_push(&r->snaps, &snap);
 +            r->lastUpdateSeq = p->updateSeq;
++            if (didReset && !snap.hasFolPose) {
++                lr_fol_reset(&r->fol, snap.px, snap.py, snap.pz, snap.pdir, wantPushback);
++            }
 +        }
 +
-+        /* Step smooth interpolation */
-+        if (r->interpStep < LR_INTERP_FRAMES) {
-+            r->interpStep++;
-+            r->curPos.x = r->startPos.x + (fx32)(((s64)(r->targetPos.x - r->startPos.x) * r->interpStep) / LR_INTERP_FRAMES);
-+            r->curPos.y = r->startPos.y + (fx32)(((s64)(r->targetPos.y - r->startPos.y) * r->interpStep) / LR_INTERP_FRAMES);
-+            r->curPos.z = r->startPos.z + (fx32)(((s64)(r->targetPos.z - r->startPos.z) * r->interpStep) / LR_INTERP_FRAMES);
-+        }
++        lr_snap_step_and_sample(&r->snaps, &pose);
++        ppos.x = (fx32)pose.px;
++        ppos.y = (fx32)pose.py;
++        ppos.z = (fx32)pose.pz;
 +
 +        if (r->actor != NULL) {
-+            u16 anim = (r->interpStep < LR_INTERP_FRAMES) ? (r->drawStatus ? r->drawStatus : 1u) : 0u;
-+            lr_apply_actor_transform(r->actor, &r->curPos, r->dir, anim);
++            u16 anim = lr_select_trainer_anim(r->modelId, &pose);
++            lr_apply_actor_transform(r->actor, &ppos, pose.pdir, anim, FALSE);
 +        }
 +
-+        /* Manage remote follower actor */
++        /* Manage remote follower actor: authoritative pose when sent, tile-exact grid queue fallback otherwise */
 +        if (wantFolObj == 0u) {
 +            if (lr_actor_still_alive(sys, r->followerActor, (u16)(LR_FOLLOWER_UID_BASE + (u32)slotIdx))) {
 +                DeleteActor(r->followerActor);
 +            }
 +            r->followerActor = NULL;
 +            r->followerObjCode = 0u;
++            r->fol.initialized = 0u;
 +        } else {
++            VecFx32 fpos;
++            u8 fdir;
++            u16 fdraw;
++            int32_t fjump = 0;
++
++            if (pose.hasFolPose) {
++                fpos.x = (fx32)pose.fx;
++                fpos.y = (fx32)pose.fy;
++                fpos.z = (fx32)pose.fz;
++                fdir = pose.fdir;
++                fdraw = pose.fmoving ? 1u : 0u;
++                fjump = pose.fjumpY;
++            } else {
++                lr_fol_update(&r->fol, pose.px, pose.py, pose.pz,
++                              pose.pdir, pose.pdraw, pose.pMoving, wantPushback);
++                fpos.x = (fx32)r->fol.renderX;
++                fpos.y = (fx32)r->fol.renderY;
++                fpos.z = (fx32)r->fol.renderZ;
++                fdir = r->fol.dir;
++                fdraw = r->fol.drawStatus;
++            }
++
 +            if (!lr_actor_still_alive(sys, r->followerActor, (u16)(LR_FOLLOWER_UID_BASE + (u32)slotIdx)) ||
 +                r->followerObjCode != wantFolObj) {
 +                if (lr_actor_still_alive(sys, r->followerActor, (u16)(LR_FOLLOWER_UID_BASE + (u32)slotIdx))) {
 +                    DeleteActor(r->followerActor);
 +                }
 +                r->followerActor = lr_spawn_ghost_actor(sys, (u16)(LR_FOLLOWER_UID_BASE + (u32)slotIdx),
-+                                                        wantFolObj, (u16)field->zoneId, &r->folCurPos, r->folDir);
++                                                        wantFolObj, (u16)field->zoneId, &fpos, fdir);
 +                r->followerObjCode = wantFolObj;
 +            }
 +            if (r->followerActor != NULL) {
-+                s32 fdx = r->folTargetPos.x - r->folCurPos.x;
-+                s32 fdy = r->folTargetPos.y - r->folCurPos.y;
-+                s32 fdz = r->folTargetPos.z - r->folCurPos.z;
-+                u16 folAnim = 0u;
-+                if (lr_iabs32(fdx) + lr_iabs32(fdz) > 0x400) {
-+                    r->folCurPos.x += fdx / 4;
-+                    r->folCurPos.y += fdy / 4;
-+                    r->folCurPos.z += fdz / 4;
-+                    folAnim = 1u;
-+                } else {
-+                    r->folCurPos = r->folTargetPos;
-+                }
-+                lr_apply_actor_transform(r->followerActor, &r->folCurPos, r->folDir, folAnim);
++                lr_apply_actor_transform(r->followerActor, &fpos, fdir, fdraw, TRUE);
++                LinkRoomExt_SyncRemoteFollowerActor(field, r->followerActor, fjump);
 +            }
 +        }
 +    }
 +}
 +
-+#endif /* SDK_PORT_3DS */
++/* Runs AFTER FieldActorSystem_Update + bb2_follower_update so published local player
++ * and local follower poses reflect this exact logic frame. */
++void LinkRoomGame_OnFieldUpdate(GameSystem *gsys, Field *field) {
++    FieldActor *player;
++    uint32_t gameMs;
++
++    if (gsys == NULL || field == NULL || field->actorSystem == NULL) {
++        return;
++    }
++    player = FindPlayerFieldActor(field->actorSystem);
++    if (player == NULL) {
++        return;
++    }
++    gameMs = (uint32_t)(sGameTimeThirdMs / 3ULL);
++    if (sSendDiv == 0u) {
++        lr_publish_local(gsys, field, player, gameMs);
++    }
++    sSendDiv = (u8)((sSendDiv + 1u) % 2u);
++}
++
++#endif /* !LR_FOLLOWER_HOST_TEST */
++#endif /* SDK_PORT_3DS || LR_FOLLOWER_HOST_TEST */
 diff --git a/src/system/livesync_game.c b/src/system/livesync_game.c
 new file mode 100644
 index 0000000..d945fc5

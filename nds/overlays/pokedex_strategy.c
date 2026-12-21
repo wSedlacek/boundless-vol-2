@@ -181,7 +181,9 @@ typedef uint32_t (*fn_pers_get)(void* rec, uint32_t param_id);
 
 // Resident ROM TM Move-ID tables
 #define ARM9_STD_TM_MOVE_TBL          ((const uint16_t*)0x02090C84u)
+#define AL4_EXT_TM_TBL                ((const ExtTmEntry*)0x0221417Au)
 #define AL8_EXT_TM_TBL                ((const ExtTmEntry*)0x02242960u)
+#define EXT_TM_BASE_COUNT             100u
 #define EXT_TM_MAX_COUNT              105u
 
 // NARC Archive IDs (verified in ARM9 ARC table @ 0x02099A20)
@@ -1730,15 +1732,20 @@ static uint32_t load_tm_moves(uint32_t entry_idx, TmRow* dst, uint32_t max_tms) 
         }
     }
 
-    // Extended TM96..TM199 + HM07 via bounds-checked TML1 table (a/0/2/5[1687])
+    // Extended TM96..TM194/TM199 + HM07 via bounds-checked TML1 table (a/0/2/5[1687])
     uint8_t  hm7_compat = 0u;
     uint16_t hm7_move   = 0u;
     if (s_dex.arc_tml1 && s_dex.tml1_stride > 0u && s_dex.tml1_file_sz >= 8u && entry_idx < s_dex.tml1_entries) {
         const ExtTmEntry* ext = AL8_EXT_TM_TBL;
+        uint32_t ext_max = EXT_TM_MAX_COUNT;
+        if (ext[0].item_id != 1024u || ext[0].move_id != 581u || ext[0].tm_num != 96u || ext[0].tml_idx != 101u) {
+            ext = AL4_EXT_TM_TBL;
+            ext_max = EXT_TM_BASE_COUNT;
+        }
         uint32_t byte_in_row = entry_idx >> 3;
         uint8_t  bit_mask    = (uint8_t)(1u << (entry_idx & 7u));
         if (byte_in_row < s_dex.tml1_stride) {
-            for (uint32_t i = 0u; i < EXT_TM_MAX_COUNT && cnt < max_tms; i++) {
+            for (uint32_t i = 0u; i < ext_max && cnt < max_tms; i++) {
                 uint16_t iid = ext[i].item_id;
                 uint16_t mid = ext[i].move_id;
                 uint16_t tmn = ext[i].tm_num;

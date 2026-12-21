@@ -29,10 +29,10 @@
 | **Bind** | Normal | Phys | 15 → **35** | 85 → **100** | 20 | Binding move parity with Wrap: 15/85% -> 35/100% |
 | **Blast Burn** | Fire | Spec | 150 | 90 → **100** | 5 | 3-hack consensus (CW2/RR/VW+): starter ultimate 90% -> 100% |
 | **Blaze Kick** | Fire | Phys | 85 → **95** | 90 → **95** | 10 | Reliable high-crit Fire kick |
-| **Bleakwind Storm** | Flying | Spec | 100 | 80 → **90** | 10 | Law 7a signature reliability floor (100 BP, 80% -> 90% acc) |
+| **Bleakwind Storm** | Flying | Spec | 100 | 80 → **90** | 10 | Law 8u signature reliability floor (100 BP, 80% -> 90% acc) |
 | **Blizzard** | Ice | Spec | 110 | 70 → **80** | 5 | Modest base accuracy QoL outside Snow |
-| **Blue Flare** | Fire | Spec | 130 | 85 → **90** | 5 | Law 7a signature reliability floor (130 BP, 85% -> 90% acc) |
-| **Bolt Strike** | Electric | Phys | 130 | 85 → **90** | 5 | Law 7a signature reliability floor (130 BP, 85% -> 90% acc) |
+| **Blue Flare** | Fire | Spec | 130 | 85 → **90** | 5 | Law 8u signature reliability floor (130 BP, 85% -> 90% acc) |
+| **Bolt Strike** | Electric | Phys | 130 | 85 → **90** | 5 | Law 8u signature reliability floor (130 BP, 85% -> 90% acc) |
 | **Bone Club** | Ground | Phys | 65 → **75** | 85 → **100** | 20 |  |
 | **Bone Rush** | Ground | Phys | 25 | 90 → **95** | 10 | Reliable multi-hit Ground STAB |
 | **Bonemerang** | Ground | Phys | 50 → **55** | 90 → **100** | 10 |  |
@@ -161,7 +161,7 @@
 | **Obstruct** | Dark | Status | 0 | — | 10 | Champions 2026 nerf (10->10 PP) |
 | **Octazooka** | Water | Spec | 65 → **85** | 85 → **95** | 10 |  |
 | **Ominous Wind** | Ghost | Spec | 60 → **80** | 100 | 5 |  |
-| **Origin Pulse** | Water | Spec | 110 | 85 → **90** | 10 | Law 7a signature reliability floor (110 BP, 85% -> 90% acc) |
+| **Origin Pulse** | Water | Spec | 110 | 85 → **90** | 10 | Law 8u signature reliability floor (110 BP, 85% -> 90% acc) |
 | **Overheat** | Fire | Spec | 130 | 90 → **100** | 5 | 3-hack consensus (CW2/RR/VW+): 90% -> 100% accuracy |
 | **Pay Day** | Normal | Phys | 40 → **60** | 100 | 20 | X&Y Legacy / Cascade W2: early Normal utility 40 -> 60 BP |
 | **Peck** | Flying | Phys | 35 → **45** | 100 | 35 |  |
@@ -178,7 +178,7 @@
 | **Power Gem** | Rock | Spec | 80 → **90** | 100 | 20 | Crisp special Rock STAB |
 | **Power Whip** | Grass | Phys | 120 | 85 → **90** | 10 | Viable heavy physical Grass option |
 | **Power-Up Punch** | Fighting | Phys | 40 → **50** | 100 | 20 |  |
-| **PrecipiceBlades** | Ground | Phys | 120 | 85 → **90** | 10 | Law 7a signature reliability floor (120 BP, 85% -> 90% acc) |
+| **PrecipiceBlades** | Ground | Phys | 120 | 85 → **90** | 10 | Law 8u signature reliability floor (120 BP, 85% -> 90% acc) |
 | **Protect** | Normal | Status | 0 | — | 10 | Champions 2026 nerf (10->10 PP, trims stall loops) |
 | **Psybeam** | Psychic | Spec | 65 → **75** | 100 | 20 |  |
 | **Psycho Boost** | Psychic | Spec | 140 | 90 → **100** | 5 | 3-hack consensus (CW2/RR/VW+): 95% -> 100% accuracy |
@@ -229,7 +229,7 @@
 | **Spiky Shield** | Grass | Status | 0 | — | 10 | Champions 2026 nerf (10->10 PP) |
 | **Spin Out** | Steel | Phys | 100 | 100 | 5 → **10** | Champions 2026 buff: 5 -> 10 PP |
 | **Spirit Shackle** | Ghost | Phys | 80 → **90** | 100 | 10 |  |
-| **SpringtideStorm** | Fairy | Spec | 100 | 80 → **90** | 5 | Law 7a signature reliability floor (100 BP, 80% -> 90% acc) |
+| **SpringtideStorm** | Fairy | Spec | 100 | 80 → **90** | 5 | Law 8u signature reliability floor (100 BP, 80% -> 90% acc) |
 | **Steamroller** | Bug | Phys | 65 → **85** | 100 | 20 | 3-hack consensus (CW2/BB2R/XYL): 65 -> 85 BP |
 | **Steel Beam** | Steel | Spec | 140 | 95 → **100** | 5 | Cascade W2 / RR consensus: 95% -> 100% |
 | **Steel Wing** | Steel | Phys | 70 → **90** | 90 → **100** | 25 | 6-hack consensus: 70 -> 90 BP Steel wing strike |

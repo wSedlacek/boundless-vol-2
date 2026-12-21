@@ -610,11 +610,11 @@ function buildStaticGuideEntries(
   pushSection({
     uid: 'sec:features',
     title: 'Vol. I, Vol. II & New 3DS Features',
-    subtitle: 'Vol. I UI & QoL, Vol. II balance, and native New 3DS widescreen / 60 FPS / stereo 3D',
+    subtitle: 'Compare Base, Vol. I and New 3DS features and see how Vol. II builds a 16-badge campaign',
     badge: 'Guide',
     badgeTone: 'sky',
     keywords:
-      'features vol1 vol2 vol. i vol. ii enhanced layer ui improvements qol portable pc dexnav battle scan nuzlocke difficulty easy normal challenge level cap mega evolve touch hex following pokemon ost instant ui quick save bag auto-sort themes hilbert hilda overworld encounters strategy pokedex livesync patcher 3ds cia widescreen 60fps stereo zl fast forward xbrz boundless black 2 magickappy foundation every feature',
+      'features why play johto campaign vol1 vol2 vol. i vol. ii enhanced layer ui improvements qol portable pc dexnav battle scan nuzlocke difficulty easy normal challenge level cap mega evolve touch hex following pokemon ost instant ui quick save bag auto-sort themes hilbert hilda overworld encounters strategy pokedex livesync patcher 3ds cia widescreen 60fps stereo zl fast forward xbrz boundless black 2 magickappy foundation every feature',
     codes: ['features', 'whats new', 'changelog', 'qol', '3ds'],
     iconId: 'sparkle',
     boost: 23,
@@ -623,7 +623,7 @@ function buildStaticGuideEntries(
   pushSection({
     uid: 'sec:methodology',
     title: 'Vol. II Methodology',
-    subtitle: 'Research, balance charts, the 24 laws and AI review',
+    subtitle: 'How routes prepare you for Gym battles, how teams are built and how we check for fair answers',
     badge: 'Guide',
     badgeTone: 'sky',
     keywords:
@@ -640,7 +640,7 @@ function buildStaticGuideEntries(
     badge: 'Guide',
     badgeTone: 'amber',
     keywords:
-      'credits attribution sources license fan project disclaimer nintendo pokemon ai claude openai gpt sol astra codex gemini neon grok qwen3 apple foundation models pokeapi heartfelt gold trinsic64 unbound skeli tanstack lucide playwright vitest magickappy b4ya b4yaa livesync live sync autosync auto sync profile living dex landeel low priority dowflamingow metamon community guide shiny hunt obs overlay move tutors zone explorer android ios ost definitive collection 3ds bw2-3ds pokebw2 ezequiel gabesud0 pokeplatinum unowncollectables frigate xbrz makerom bannertool pycgfx devkitpro pret cascade white drayano legacy buffel saft radical red research inspiration',
+      'credits attribution sources license fan project disclaimer nintendo pokemon ai claude openai gpt sol astra codex gemini neon grok qwen3 apple foundation models pokeapi heartfelt gold trinsic64 unbound skeli tanstack lucide playwright vitest magickappy b4ya b4yaa livesync live sync autosync auto sync profile living dex landeel low priority dowflamingow metamon community guide shiny hunt obs overlay move tutors zone explorer android ios ost definitive collection 3ds pokebw2 ezequiel gabesud0 pokeplatinum unowncollectables frigate xbrz makerom bannertool pycgfx devkitpro pret cascade white drayano legacy buffel saft radical red research inspiration',
     codes: ['credits', 'about'],
     iconId: 'ribbon',
     boost: 20,

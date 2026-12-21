@@ -119,4 +119,4 @@ python3 tools/port/deploy_resident.py --game black2 --source-save /path/to/save.
 
 ## End-to-End Boundless Vol. II Integration
 
-For a full NDS → 3DS Vol. II update in the unified monorepo, follow [build-and-verify](../build-and-verify/SKILL.md) and run `make boundless-full` (which rebuilds Layer 1/Layer 2 NDS ROMs, emits `build/handoff.json`, updates the 3DS ELF, and builds the direct-ROM CIA), or `make boundless-sync && make boundless-cia` when the NDS ROM is already built.
+For a full NDS → 3DS Vol. II update in the unified monorepo, follow [build-and-verify](../build-and-verify/SKILL.md) and run `make boundless-full` (which rebuilds Vol. I / Vol. II NDS ROMs, emits `build/handoff.json`, updates the 3DS ELF, and builds the direct-ROM CIA), or `make boundless-sync && make boundless-cia` when the NDS ROM is already built.

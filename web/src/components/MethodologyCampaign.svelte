@@ -1,18 +1,19 @@
 <script lang="ts">
+  import { story } from '$lib/campaign-story';
   import data from '../../../research/snapshots/methodology_snapshot.json';
 
   const tabs = [
     {
       key: 'levels',
-      label: '16-Badge level curve',
+      label: 'Level limits by badge',
       caption:
-        'Unova finishes at Iris (Lv 62), leaving 33 real levels for Johto (Lv 66 to Red at Lv 95). After Morty, Act II Johto’s five Gyms scale dynamically from Lv 72 to 80 in whatever order you visit them.',
+        'On Normal and Challenge, your level limit rises from 62 at Iris to 66 when you begin Johto and reaches 95 for Red. After Morty, the next five Gyms use your badge count to set the limit. Whichever you choose first starts at 72, and the last reaches 80.',
     },
     {
       key: 'difficulty',
-      label: 'Difficulty EVs & tool unlocks',
+      label: 'How opponents train',
       caption:
-        'Easy keeps enemies at 0 EVs. Normal climbs organically (56 to 312 EVs) and reserves 508 EVs strictly for Pinnacle Aces (Iris, Lance, Red). Challenge reaches 508 EVs at Drayden, right after Castelia and Driftveil unlock Mints, Ability Capsules, Power Items and Vitamins.',
+        'Effort values (EVs) are training points that raise a Pokémon’s stats. Opponents have none on Easy. On Normal, most have 56 to 312 points. Only the aces of Iris, Lance and Red get all 508. On Challenge, opponents reach 508 at Drayden. By then you can buy Vitamins and Power Items to train your own team.',
     },
   ] as const;
 
@@ -50,33 +51,29 @@
 
   const modes = [
     {
-      name: 'Easy · Classic Rules',
+      name: 'Easy',
       icon: 'icon-[lucide--feather] text-teal-600 dark:text-teal-400',
-      rules: 'Level caps OFF · Shift or Set · Bag items ON · 0 EVs & light IVs · AI tracks revealed moves only.',
+      rules:
+        'You can train past the next Leader’s level and use items from your Bag in battle. If you choose Shift, you can switch for free after a knockout. Opponents only account for attacks they have seen you use.',
     },
     {
-      name: 'Normal · Tactical Campaign',
+      name: 'Normal',
       icon: 'icon-[lucide--shield] text-info',
       rules:
-        'Edge EXP caps ON (boss Aces +1) · Forced Set · No Bag items in Trainer fights · Organic 56–312 EVs (Pinnacle Aces 508).',
+        'Your level limit rises as you progress. A Leader’s strongest Pokémon can be one level above it. During trainer battles you cannot open your Bag, and switching after a knockout costs a turn. Your Pokémon can still use held items.',
     },
     {
-      name: 'Challenge · Competitive Exam',
+      name: 'Challenge',
       icon: 'icon-[lucide--flame] text-warning',
       rules:
-        'Same shared caps (+1 to +4 enemy bonus levels) · 18 bespoke boss rosters · Full 508 EV competitive builds from Split 6 · Full-info AI.',
+        'The same limits apply to you, but opponents can be up to four levels higher. Eighteen major trainers bring different teams. They can consider every move your active Pokémon knows before you use it, so a surprise attack is harder to pull off.',
     },
   ] as const;
 </script>
 
 <section id="methodology-campaign" class="grid scroll-mt-[calc(var(--topbar-h)+16px)] gap-5">
-  <h2>Two regions, three modes, zero dead air</h2>
-  <p class="max-w-3xl">
-    A two-region hack breaks down if Unova ends at level 85 and leaves Johto as a victory lap, or if Challenge mode
-    demands competitive EVs before players can train them. We engineered all 16 badges and three difficulty tiers on one
-    synchronized timeline, and codified Law 2 to verify that Unova’s Gen 5 scaled EXP keeps Weak, On-Par and Strong
-    playstyles cleanly ordered.
-  </p>
+  <h2>{story('johto')}</h2>
+  <p class="max-w-3xl">{story('curve')}</p>
 
   <figure class="grid gap-0 overflow-hidden rounded-[8px] border border-border bg-card p-0! shadow-none">
     <div

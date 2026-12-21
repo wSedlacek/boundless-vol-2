@@ -38,7 +38,7 @@ const char *NitroPort_LinkRelayUrl(void);
 
 #define LR_THREAD_STACK     (48 * 1024)
 #define LR_THREAD_PRIO      0x32
-#define LR_POS_INTERVAL_NS  (85LL * 1000LL * 1000LL)  /* ~11.7 Hz while moving */
+#define LR_POS_INTERVAL_NS  (50LL * 1000LL * 1000LL)  /* ~20 Hz while moving */
 #define LR_PING_INTERVAL_NS (20LL * 1000LL * 1000LL * 1000LL)
 #define LR_RECV_BUF_CAP     8192
 #define LR_OUT_QUEUE_CAP    8
@@ -1056,11 +1056,16 @@ void NitroPort_LinkRoomUpdateLocal(const NitroLinkRoomLocalState *st)
     LightLock_Lock(&sLock);
     if (!sLocal.valid || sLocal.zoneId != st->zoneId || sLocal.modelId != st->modelId ||
         sLocal.hasFollower != st->hasFollower || sLocal.followerSpecies != st->followerSpecies ||
-        (sLocal.drawStatus != 0 && st->drawStatus == 0)) {
+        (sLocal.drawStatus != 0 && st->drawStatus == 0) ||
+        (sLocal.followerMoving != 0 && st->followerMoving == 0)) {
         urgent = 1;
     }
     if (urgent || sLocal.x != st->x || sLocal.y != st->y || sLocal.z != st->z ||
-        sLocal.dir != st->dir || sLocal.drawStatus != st->drawStatus) {
+        sLocal.dir != st->dir || sLocal.drawStatus != st->drawStatus ||
+        sLocal.followerHasPose != st->followerHasPose ||
+        sLocal.followerX != st->followerX || sLocal.followerY != st->followerY ||
+        sLocal.followerZ != st->followerZ || sLocal.followerDir != st->followerDir ||
+        sLocal.followerMoving != st->followerMoving || sLocal.followerJumpY != st->followerJumpY) {
         sLocal = *st;
         sLocalDirty = 1;
         if (urgent) sLocalUrgent = 1;

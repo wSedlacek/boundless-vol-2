@@ -14,7 +14,7 @@ We ship only our own code, patch diffs, data specs, and web assets. Never commit
 
 ### 2. Performance & hardware fidelity without compromise
 
-Every surface runs under real hardware constraints: a 4 MB DS memory map and strict 35 KB Layer 1 payload slot on NDS, 60 FPS native 400×240 widescreen + stereoscopic 3D + audio/cache budgets on New 3DS, and fast client-side streaming VCDIFF patching and PWA startup on web. Check payload size, frame pacing, cache budgets, and bundle budgets before shipping.
+Every surface runs under real hardware constraints: a 4 MB DS memory map and strict 35 KB Vol. I payload slot on NDS, 60 FPS native 400×240 widescreen + stereoscopic 3D + audio/cache budgets on New 3DS, and fast client-side streaming VCDIFF patching and PWA startup on web. Check payload size, frame pacing, cache budgets, and bundle budgets before shipping.
 
 ### 3. One save, every device
 
@@ -24,7 +24,7 @@ The 1 MiB `bw2-boundless-1m` save layout is shared bit-for-bit across DS hardwar
 
 `bw2-boundless` ships on **three surfaces**:
 
-- **NDS** (`nds/`, `data/vol2/`): Layer 1 Vol. I ARM5TE payload + overlays and Layer 2 Vol. II data/NARCs, running in 4 MB DS mode.
+- **NDS** (`nds/`, `data/vol2/`): Vol. I ARM5TE payload + overlays and Vol. II data/NARCs, running in 4 MB DS mode.
 - **New 3DS** (`3ds_port/`, `patches/`, `compat/boundless-b2/`): Native ARM11 resident port built from pinned upstreams + zero-overlap patch stacks, reading Boundless NitroFS/NARCs and executing native C gameplay/AI/UI hooks.
 - **Web** (`web/`): Offline-first Svelte 5 + Vite + Bun Strategy Guide, National Pokédex, 3DS LiveSync companion, and 100% client-side VCDIFF patcher.
 
@@ -37,7 +37,7 @@ Measure twice, cut once. Fight scope creep. Think of these instructions as stron
 ## Terminology
 
 - **you** = the agent reading this file. **we / us / maintainers** = the people building `bw2-boundless`. **player** = person playing Boundless Black 2 on DS, 3DS, or using the Strategy Guide.
-- Domain terms (Layer 1, Layer 2 Vol. II, `AL[4]`/`AL[6]`/`AL[7]`/`AL[8]`, compat package, resident ELF, `B2DEXEXT`, VCDIFF delta, etc.): [00_glossary.md](docs/internals/00_glossary.md).
+- Domain terms (Base BB2, Vol. I, Vol. II, `AL[4]`/`AL[6]`/`AL[7]`/`AL[8]`, compat package, resident ELF, `B2DEXEXT`, VCDIFF delta, etc.): [00_glossary.md](docs/internals/00_glossary.md).
 
 ## The four ways to hurt yourself
 
@@ -107,12 +107,12 @@ Most code changes do not need an internal documentation change. Agents can read 
 
 ## Where code lives
 
-- `nds/` — NDS Layer 1 ARM5TE C payloads (`nds/payload/`), overlays (`nds/overlays/`), headers (`nds/include/`), and linker scripts.
+- `nds/` — NDS Vol. I ARM5TE C payloads (`nds/payload/`), overlays (`nds/overlays/`), headers (`nds/include/`), and linker scripts.
 - `shared/` — Platform-neutral C headers/logic compiled by **both** NDS ARM5TE and 3DS ARM11 (put shared game/AI policy here first).
 - `compat/boundless-b2/` — Native New 3DS Boundless compatibility package: C implementations (`src/`) and patch stack (`patches/`) mirroring `nds/`.
 - `3ds_port/` — Native New 3DS engine & runtime sources (imported from pinned upstreams in `upstream.lock` and patched via `patches/port/` and `patches/pokebw2/`).
 - `patches/` — Tracked upstream NDS base patches (`patches/nds/`) and 3DS port/pokebw2 patch stacks (`patches/port/`, `patches/pokebw2/`). Local private extensions live exclusively in gitignored `patches/local/`.
-- `data/vol2/` & `data/guide/` — Layer 2 Vol. II JSON specs (29 NARCs) and unpacked Strategy Guide snapshot assets.
+- `data/vol2/` & `data/guide/` — Vol. II JSON specs (29 NARCs) and unpacked Strategy Guide snapshot assets.
 - `web/` — Svelte 5 + Vite + Bun Interactive Strategy Guide, LiveSync companion, and client-side VCDIFF patcher PWA (see also [web/AGENTS.md](web/AGENTS.md)).
 - `tools/` — Unified build, verification, release, and testbed tooling (`testbed.py`, `release_cia.py`, `workspace.py`, `doctor.py`, `nds/`, `port/`, `vol2/`, `guide/`).
 - `tests/` — Unit/host tests (`tests/nds/`, `tests/port/`, `tests/native/`) and the single unified replay scenario catalog (`tests/replays/scenarios.json`).
@@ -126,7 +126,7 @@ Read the matching doc before changing code in that area; review enforces them.
 | ---------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
 | Glossary & shared vocabulary             | [00_glossary.md](docs/internals/00_glossary.md)                                                            |
 | **NDS ↔ 3DS parity (read on every edit)** | [01_nds-3ds-parity.md](docs/internals/01_nds-3ds-parity.md)                                                |
-| NDS Layer 1 payloads & overlays          | [02_nds-architecture.md](docs/internals/02_nds-architecture.md)                                            |
+| NDS Vol. I payloads & overlays           | [02_nds-architecture.md](docs/internals/02_nds-architecture.md)                                            |
 | Native 3DS port, patches & upstream sync | [03_3ds-port-and-patches.md](docs/internals/03_3ds-port-and-patches.md)                                    |
 | Vol. II doctrine, progression & Web PWA    | [04_vol2-and-guide.md](docs/internals/04_vol2-and-guide.md), [web/AGENTS.md](web/AGENTS.md)              |
 | 1 MiB Save ABI & public web releases     | [05_save-abi-and-releases.md](docs/internals/05_save-abi-and-releases.md)                                  |

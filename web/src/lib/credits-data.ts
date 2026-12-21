@@ -43,7 +43,7 @@ export interface CreditGroup {
 export const FAN_PROJECT_NOTICE = {
   headline: 'Unofficial, Non-Commercial Fan Project',
   summary:
-    'Pokémon Boundless Black 2 Vol. II, the companion native New 3DS builds (bw2-3ds), and this Strategy Guide & Client-Side Patcher are independent fan projects created for educational and community enjoyment. They are not affiliated with, endorsed by, sponsored by, or associated with Nintendo, Game Freak, Creatures Inc., or The Pokémon Company.',
+    'Pokémon Boundless Black 2 Vol. II, its native New 3DS builds, and this Strategy Guide & Client-Side Patcher are independent fan projects created for educational and community enjoyment. They are not affiliated with, endorsed by, sponsored by, or associated with Nintendo, Game Freak, Creatures Inc., or The Pokémon Company.',
   trademarks:
     'Pokémon, Nintendo DS, Nintendo 3DS, and all related game titles, characters, sprites, music, and trademarks are the property of Nintendo, Game Freak, Creatures Inc., and The Pokémon Company.',
   noRoms:
@@ -53,12 +53,7 @@ export const FAN_PROJECT_NOTICE = {
     {
       label: 'wSedlacek/bw2-boundless',
       url: 'https://github.com/wSedlacek/bw2-boundless',
-      note: 'Layer 1 Vol. I, Layer 2 Vol. II & Strategy Guide PWA',
-    },
-    {
-      label: 'wSedlacek/bw2-3ds',
-      url: 'https://github.com/wSedlacek/bw2-3ds',
-      note: 'Companion Native New Nintendo 3DS Engine & CIA Builder',
+      note: 'Vol. I, Vol. II, Native New 3DS Port & Strategy Guide PWA',
     },
   ],
 } as const;
@@ -68,7 +63,7 @@ export const CREDIT_GROUPS: ReadonlyArray<CreditGroup> = [
     id: 'patches',
     shortTitle: 'Patches',
     anchor: 'credits-patches',
-    kicker: 'Layer 1 · ROM Foundation',
+    kicker: 'Base & Vol. I · ROM Foundation',
     title: 'Upstream Patch Sources',
     intro:
       'Every community ROM patch and feature suite integrated into Boundless Black 2 Vol. I & Vol. II, pinned and verified by SHA-256 in patches/nds/manifest.json.',
@@ -82,26 +77,26 @@ export const CREDIT_GROUPS: ReadonlyArray<CreditGroup> = [
         version: 'v1.1.0',
         role: 'Foundational Base ROM Hack',
         details:
-          'The core Gen 5 expansion adding Gens 1–9 Pokémon and Mega Evolutions, the full Johto second region, DexNav, Following Pokémon, modern items/moves/abilities, and Global EXP Share. All upstream sprite, animation, sound, and tool contributors from magickappy’s credits page are also attributed in full below.',
+          'The core Gen 5 expansion adding all 1,025 Gens 1–9 Pokémon and Mega Evolutions, 758 moves (+199 over vanilla Black 2), TM01–TM194, the full Johto second region, DexNav, Following Pokémon, modern items and abilities, and Global EXP Share. All upstream sprite, animation, sound, and tool contributors from magickappy’s credits page are also attributed in full below.',
         url: 'https://github.com/magickappy/boundless-black-2',
         urlLabel: 'GitHub',
         secondaryUrl: 'https://magickappy.github.io/boundless-black-2/credits/',
         secondaryUrlLabel: 'Base Credits',
-        tags: ['Base Hack', 'Gens 1–9', 'Johto', 'DexNav'],
+        tags: ['Base Hack', '1,025 Pokémon', '758 Moves', 'Johto'],
       },
       {
         id: 'bb2-patch-collection',
         name: 'BB2 Extra Patch Collection',
         author: 'mymicrowaveisdry-web',
-        version: 'v1.1.0 r29.1',
-        role: 'QoL, Battle Info & Nuzlocke',
+        version: 'v1.1.0 r30.1',
+        role: 'QoL, Hunting, Fly & Nuzlocke',
         details:
-          'Provides Instant UI/text/HP/EXP bars, 2×/3×/5× battle speed, Shiny Sparkle, DexNav touchscreen/ORAS shiny odds/level cap/hunting tools, Battle Info & Battle Bag catch-rate foundations, Static Re-roll, C-Gear Encounter Counter, Shiny Escape confirmation, and the built-in opt-in Nuzlocke Challenge.',
+          'Provides Instant UI/text/HP/EXP bars, 2×/3×/5× battle speed, Shiny Sparkle, DexNav touchscreen/ORAS shiny odds/level cap/hunting tools, Battle Info & Battle Bag catch-rate foundations, Static Re-roll, C-Gear Encounter Counter, Fly to 15 Landmarks, Mom’s Poké Ball Changer, Shiny Escape confirmation, and the built-in opt-in Nuzlocke Challenge.',
         url: 'https://github.com/mymicrowaveisdry-web/boundless-black2-patch-collection',
         urlLabel: 'GitHub',
         secondaryUrl: 'https://github.com/Skeli789/Complete-Fire-Red-Upgrade',
         secondaryUrlLabel: 'Skeli (CFRU)',
-        tags: ['QoL', 'Nuzlocke', 'Battle Info', 'Speed-Up'],
+        tags: ['QoL', 'Nuzlocke', 'Fly Landmarks', 'Shiny Hunting'],
         roster: [
           {
             label: 'Upstream Credits',
@@ -115,14 +110,14 @@ export const CREDIT_GROUPS: ReadonlyArray<CreditGroup> = [
         name: 'BB2 Definitive Edition',
         author: 'Definitive Edition team',
         version: 'v1.1.0.5 (Moves & TMs)',
-        role: '142 New Moves & TM195–199',
+        role: 'Vol. II · 63 Extra Moves & TM195–199',
         details:
-          'Background_Border_33 and rep0mancer supplied 142 modern moves with battle handlers and animations (a/0/6/5), expanded learnset & egg-move baselines, and TM195–TM199 / TML1 (excluding the Pokémon Center stylist and EV/IV editor).',
+          'Background_Border_33 and rep0mancer supplied 63 extra unique moves (64 filled slots beyond Base v1.1.0’s 758 moves, bringing the total to 822) with battle handlers and animations (a/0/6/5), learnset & egg-move expansions, and TM195–TM199 / TML1, integrated exclusively into Vol. II so Vol. I keeps Base v1.1.0 moves and compatibility untouched (excluding the Pokémon Center stylist, 3D backdrops toggle, and EV/IV editor).',
         url: 'https://github.com/rep0mancer/boundless-black-2-graf-keks-definitive-edition',
         urlLabel: 'GitHub',
         secondaryUrl: 'https://rep0mancer.github.io/boundless-black-2-graf-keks-definitive-edition/',
         secondaryUrlLabel: 'Project Site',
-        tags: ['142 Moves', 'Animations', 'TM195–199'],
+        tags: ['+63 Moves', 'Animations', 'TM195–199'],
         roster: [
           {
             label: 'Move & Learnset References',
@@ -140,15 +135,15 @@ export const CREDIT_GROUPS: ReadonlyArray<CreditGroup> = [
         id: 'bb2-ost-patch',
         name: 'BB2 Complete OST Patch',
         author: 'teezgo',
-        version: 'V25',
-        role: '54 Custom Battle Themes',
+        version: 'V26',
+        role: 'Custom Battle & Boss Themes',
         details:
-          'Integrates 54 custom battle themes for trainers, legendaries, mythicals, and PWT bouts via compacted swan_sound_data.sdat, PWT music table (a/2/4/7), AL[4] lookup tables, and OV 36 track selection.',
+          'Integrates 54+ custom battle themes for trainers, legendaries, mythicals, Johto, Gladion, and PWT bouts (with -9 STRM support) via compacted swan_sound_data.sdat, PWT music table (a/2/4/7), AL[4] lookup tables, and OV 36 track selection.',
         url: 'https://github.com/teezgo/Boundless-Black-2-OST-Patch-Trainers-Legendary',
         urlLabel: 'GitHub',
         secondaryUrl: 'https://teezgo.github.io/Boundless-Black-2-OST-Patch-Trainers-Legendary/',
         secondaryUrlLabel: 'OST Gallery',
-        tags: ['Audio', 'SDAT', '54 Themes'],
+        tags: ['Audio', 'SDAT', 'V26 Themes'],
       },
       {
         id: 'overworld-encounters',
@@ -157,8 +152,8 @@ export const CREDIT_GROUPS: ReadonlyArray<CreditGroup> = [
         version: 'v1.0.9 BPS',
         role: 'Roaming Tall-Grass Overworld Pokémon',
         details:
-          'Spawns roaming wild Pokémon sprites in tall grass, relocated and cleanly chained into Extra Collection r29.1’s wild-battle & Nuzlocke hooks with an in-game OVERWORLD ENC. toggle and save-safe transient actor exclusion.',
-        tags: ['Overworld', 'Wild Spawns'],
+          'Spawns roaming wild Pokémon sprites in tall grass, relocated and cleanly chained into Extra Collection r30.1’s wild-battle & Nuzlocke hooks with an in-game OVERWORLD ENC. toggle, 7-tier Wild Pokémon Temperaments, and save-safe transient actor exclusion.',
+        tags: ['Overworld', 'Wild Spawns', 'Temperaments'],
       },
     ],
   },
@@ -265,25 +260,13 @@ export const CREDIT_GROUPS: ReadonlyArray<CreditGroup> = [
     id: 'engine-3ds',
     shortTitle: '3DS Builds',
     anchor: 'credits-3ds',
-    kicker: 'Native Hardware · bw2-3ds',
+    kicker: 'Native Hardware · New 3DS',
     title: 'Native New 3DS Builds',
     intro:
-      'Every native New 3DS engine layer, decompilation upstream, CIA/3D-banner builder, upscaler, embedded C library, and recursive dependency powering standalone Pokémon Black 2, White 2, and Boundless Black 2 Vol. II 3DS builds (bw2-3ds, GPL-3.0).',
+      'Every native New 3DS engine upstream, decompilation project, CIA/3D-banner builder, upscaler, embedded C library, and recursive dependency powering standalone Pokémon Black 2, White 2, and Boundless Black 2 Vol. I & Vol. II 3DS builds (GPL-3.0).',
     iconId: 'gamepad',
     tone: 'sky',
     entries: [
-      {
-        id: 'bw2-3ds-project',
-        name: 'bw2-3ds',
-        author: 'William Sedlacek (wSedlacek)',
-        license: 'GPL-3.0',
-        role: 'Native New 3DS Engine',
-        details:
-          'Integrates the 4-core resident PICA200 display pipeline, 320×192 to 400×240 widescreen, 480×800 supersampling, HD filter_2d/filter_3d, animated 3D Kyurem HOME Menu banners, 60 FPS HD intro FMVs, C-Gear LiveSync, and the isolated compat/boundless-b2 runtime for Boundless Black 2 Vol. I & Vol. II.',
-        url: 'https://github.com/wSedlacek/bw2-3ds',
-        urlLabel: 'GitHub',
-        tags: ['New 3DS', 'PICA200', 'CIA / 3DSX', 'LiveSync'],
-      },
       {
         id: 'pokebw2',
         name: 'pokebw2 & Its Upstreams',
@@ -441,7 +424,7 @@ export const CREDIT_GROUPS: ReadonlyArray<CreditGroup> = [
     id: 'research',
     shortTitle: 'Research',
     anchor: 'credits-research',
-    kicker: 'Layer 2 · Vol. II Doctrine',
+    kicker: 'Vol. II · Balance & Design Doctrine',
     title: 'Research & Inspiration',
     intro:
       'We compared trainer teams, wild encounters and move availability across ROM hacks, then read creator notes to understand the choices behind them. These projects informed the 23 design laws of Vol. II. Their ROM code, scripts and assets stay with their authors.',
@@ -554,6 +537,15 @@ export const CREDIT_GROUPS: ReadonlyArray<CreditGroup> = [
         secondaryUrlLabel: 'Dynamic Expansion',
         tags: ['Move Balance', 'Boss Synergy', 'Difficulty Anatomy'],
         wide: true,
+      },
+      {
+        id: 'bb2-deluxe-jukebox',
+        name: 'BB2 Deluxe Edition',
+        author: 'CharizardMT',
+        role: 'In-Game Jukebox Catalog',
+        details:
+          'Originated the 242-track, 11-category In-Game Jukebox track catalog adapted into Vol. I’s resident AL[9] and native New 3DS Jukebox engines, audited against OST V26 so every track ID resolves to a live SSEQ or STRM.',
+        tags: ['Jukebox', '242 Tracks', 'Audio'],
       },
       {
         id: 'competitive-docs',
@@ -729,7 +721,7 @@ export const CREDIT_GROUPS: ReadonlyArray<CreditGroup> = [
         author: 'Anthropic',
         role: 'ARM9 C & 3DS Porting',
         details:
-          'Assisted with modular ARM9/overlay C implementations (In-Game Strategy Pokédex, Native DexNav, Battle Info HUD, Quick Throw Poké Ball, Fake RTC, Themes, Bag Auto-Sort, Capture Swap), native 3DS engine porting in bw2-3ds, Vol. II validation scripts, and Strategy Guide architecture.',
+          'Assisted with modular ARM9/overlay C implementations (In-Game Strategy Pokédex, Native DexNav, Battle Info HUD, Quick Throw Poké Ball, Fake RTC, Themes, Bag Auto-Sort, Capture Swap), native 3DS engine porting, Vol. II validation scripts, and Strategy Guide architecture.',
         url: 'https://www.anthropic.com/claude',
         urlLabel: 'Anthropic Claude',
         tags: ['Anthropic', 'Claude Opus 5.5', 'C / ARM9', '3DS'],
@@ -740,7 +732,7 @@ export const CREDIT_GROUPS: ReadonlyArray<CreditGroup> = [
         author: 'OpenAI',
         role: 'Balance & Parity Audits',
         details:
-          'Conducted deep multi-pass technical and balance audits across Layer 2 Vol. II (ecology, bio/anatomy learnsets, Johto DAG progression, Mega reward loops, Battle Subway/PWT sanitization, and Trainer 3-tier parity) as well as bw2-3ds save-ABI and DS-vs-3DS parity reviews.',
+          'Conducted deep multi-pass technical and balance audits across Vol. II (ecology, bio/anatomy learnsets, Johto DAG progression, Mega reward loops, Battle Subway/PWT sanitization, and Trainer 3-tier parity) as well as 3DS save-ABI and DS-vs-3DS parity reviews.',
         url: 'https://openai.com/',
         urlLabel: 'OpenAI',
         tags: ['OpenAI', 'GPT-6.1 Sol', 'Audits', 'Verification'],

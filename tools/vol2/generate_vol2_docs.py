@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Generate complete player-facing Markdown documentation under docs/vol2/
-directly from Layer 1 Base ROM + data/vol2/*.json (single source of truth)."""
+directly from Vol. I ROM + Definitive Moves + data/vol2/*.json (single source of truth)."""
 from __future__ import annotations
 
 import json
@@ -50,7 +50,8 @@ def fmt_type(t1: int, t2: int) -> str:
 
 def generate_all(out_dir: Path = OUT_DIR) -> None:
     out_dir.mkdir(parents=True, exist_ok=True)
-    rom = ndspy.rom.NintendoDSRom.fromFile(str(ROOT / BASE_ENHANCED_ROM))
+    from tools.vol2.vol2_definitive_moves import load_vol2_base_rom
+    rom = load_vol2_base_rom(str(ROOT / BASE_ENHANCED_ROM))
     lut = BB2Lookup(rom)
 
     n016_base = ndspy.narc.NARC(rom.files[rom.filenames.idOf('a/0/1/6')])
@@ -847,7 +848,9 @@ def generate_all(out_dir: Path = OUT_DIR) -> None:
     total_boss_cnt = len(unova_cfg['trainers']) + len(johto_cfg['trainers'])
     hub = f"""# Boundless Black 2 Vol. II — Player Reference Hub
 
-**Layer 2 — Boundless Black 2 Vol. II** (`build/release/boundless-black2-vol2.xdelta`) is a full-sandbox balance and progression overhaul that stacks cleanly onto **Layer 1 Vol. I** (which already includes the built-in opt-in Nuzlocke Challenge at New Game).
+**Since when is Drilbur that fast?** In Driftveil Gym, Worker Pasqual’s Baltoy whips up a sandstorm. Suddenly his Drilbur has twice the Speed. When Clay sends out Hippowdon and the sand starts blowing again, you’ve got a decision to make. Clear the weather with Rain Dance, save Aqua Jet for Excadrill or predict a switch to Seismitoad and go for Giga Drain? [Explore other ways to beat each Leader](MILESTONES_AND_BOSSES.md).
+
+**Vol. II** (`build/release/boundless-black2-vol2.xdelta`) builds on **Vol. I**, including its optional Nuzlocke rules. Across 16 badges, look for hints in the teams you face, check [shops and field rewards](ITEMS_AND_MARTS.md) and build a plan around your favorite catches. On Normal and Challenge, the level cap rises from 62 at Iris to 95 at Red. Five Johto Gyms scale with your badges so you can choose their order. Easy leaves you free to level up without a cap.
 
 > **Starting a New Save (Required for Vol. II):** Always start a **fresh save file** for Vol. II. Gen 5 saves store each caught Pokémon's ability ID directly, so loading a pre-Vol. II save leaves older party Pokémon with outdated abilities and movesets.
 
@@ -887,7 +890,7 @@ Detailed mode rules, Edge EXP vs. soft/hard caps & prep checklist: **[LEVEL_CAPS
 
 ## Detailed Player Guides
 - **[Interactive Official Strategy Guide, National Pokédex & Client-Side Patcher (boundless.pokebw.dev)](https://boundless.pokebw.dev/)** — Unified Svelte 5 + Vite offline PWA with lossless WebP 3D maps/sprites, genuine in-game B2ST pixel-art animations, lazy chapter chunks, National Pokédex, Trainer Profile LiveSync suite & client-side 3DS CIA / NDS ROM VCDIFF patcher
-- **[Features page (`#vol-features`)](https://boundless.pokebw.dev/#vol-features)** — Player-facing catalog: Enhanced, Vol. II-specific, and New 3DS presentation (widescreen, 60 FPS, stereo 3D, CIA)
+- **[Features page (`/features`)](https://boundless.pokebw.dev/features)** — Player-facing catalog comparing Base Boundless Black 2 `v1.1.0`, Vol. I, Vol. II, and New 3DS presentation (widescreen, 60 FPS, stereo 3D, CIA)
 - [POKEMON_CHANGES.md](POKEMON_CHANGES.md) — Retypes, outlier trims, smoothed evolutions, and all {len(sp_cfg['species'])} species/forms
 - [MOVE_AND_LEARNSET_CHANGES.md](MOVE_AND_LEARNSET_CHANGES.md) — All {len(moves_cfg['moves'])} move changes, {len(ls_cfg['learnsets'])} learnsets, TM01–TM199 & {len(egg_adds)} retyped egg-move lines
 - [WILD_ENCOUNTERS.md](WILD_ENCOUNTERS.md) — All {len(enc_cfg['locations'])} locations with exact rates, seasonal ecology, and distinct phenomenon pools

@@ -8,20 +8,21 @@ export default [
   ['.feat-sub', '[margin:2px_0_0] text-[13.5px] text-muted-foreground leading-[1.55] text-pretty'],
   ['.feat-meta-dot', 'text-border'],
 
-  // Section-scoped semantic accent tokens (both themes via semantic CSS variables)
-  ['.feat-section', '[--feat-accent:var(--info-fg)] [border-top:2px_solid_var(--feat-accent)]'],
-  ['.feat-section.tone-amber', '[--feat-accent:var(--milestone-fg)]'],
-  ['.feat-section.tone-teal', '[--feat-accent:var(--teal-fg)]'],
-  ['.feat-section.tone-sky', '[--feat-accent:var(--info-fg)]'],
-  ['.feat-section.tone-emerald', '[--feat-accent:var(--success-fg)]'],
-  ['.feat-section.tone-violet', '[--feat-accent:var(--violet-fg)]'],
-  ['.feat-section.tone-rose', '[--feat-accent:var(--destructive)]'],
+  // Layer & section-scoped semantic accent tokens (both themes via semantic CSS variables)
+  ['.feat-layer, .feat-section', '[--feat-accent:var(--info-fg)]'],
+  ['.feat-layer.tone-amber, .feat-section.tone-amber', '[--feat-accent:var(--milestone-fg)]'],
+  ['.feat-layer.tone-teal, .feat-section.tone-teal', '[--feat-accent:var(--teal-fg)]'],
+  ['.feat-layer.tone-sky, .feat-section.tone-sky', '[--feat-accent:var(--info-fg)]'],
+  ['.feat-layer.tone-emerald, .feat-section.tone-emerald', '[--feat-accent:var(--success-fg)]'],
+  ['.feat-layer.tone-violet, .feat-section.tone-violet', '[--feat-accent:var(--violet-fg)]'],
+  ['.feat-layer.tone-rose, .feat-section.tone-rose', '[--feat-accent:var(--destructive)]'],
+  ['.feat-section', '[border-top:2px_solid_var(--feat-accent)]'],
 
   ['.feat-sec-icon', 'text-[var(--feat-accent)]'],
   ['.feat-sec-kicker', 'text-[var(--feat-accent)]'],
 
   // Hairline cell hover & section-scoped accent leads/links
-  ['.feat-card', 'box-border [contain:layout_style] [transition:background-color_0.14s]'],
+  ['.feat-card', 'box-border [contain:style] [transition:background-color_0.14s]'],
   ['.feat-card:hover', '[background:color-mix(in_oklch,_var(--surface-elevated)_48%,_var(--card))]'],
   ['.feat-card-lead', 'text-[var(--feat-accent)]'],
 

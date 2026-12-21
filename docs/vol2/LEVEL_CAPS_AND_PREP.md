@@ -1,6 +1,6 @@
 # Level caps, difficulty modes & prep windows
 
-Player-facing reference for **Boundless Black 2 Layer 2 Vol. II** Edge EXP caps, how they interact with **Easy / Normal / Challenge**, and a **prep-window** checklist informed by cross-hack research. Designer detail lives in [DIFFICULTY_ANATOMY.md](DIFFICULTY_ANATOMY.md) and [VOL2_PHILOSOPHY.md](VOL2_PHILOSOPHY.md).
+Player-facing reference for **Boundless Black 2 Vol. II** Edge EXP caps, how they interact with **Easy / Normal / Challenge**, and a **prep-window** checklist informed by cross-hack research. Designer detail lives in [DIFFICULTY_ANATOMY.md](DIFFICULTY_ANATOMY.md) and [VOL2_PHILOSOPHY.md](VOL2_PHILOSOPHY.md).
 
 ---
 

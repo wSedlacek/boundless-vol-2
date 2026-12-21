@@ -23,8 +23,7 @@
       class="sec-sub ed-dir-sub m-0 mt-1.5 text-[13.5px] font-normal text-muted-foreground leading-[1.55] max-w-[74ch]"
     >
       All 60 Shard Tutor moves across Driftveil, Lentimas, Humilau, and Nacrene Cities plus 9 Special Tutor moves, with
-      exact shard costs and live Layer 2a Vol. II compatibility across all {META.dexCounts.total.toLocaleString()} Pokémon
-      &amp; forms.
+      exact shard costs and live Vol. II compatibility across all {META.dexCounts.total.toLocaleString()} Pokémon &amp; forms.
     </p>
   </header>
 {:else if page === 'app-facilities'}

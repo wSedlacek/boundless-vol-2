@@ -33,7 +33,7 @@ When working in a linked git worktree, `tools/workspace.py` automatically discov
 Default targets always build the clean public configuration (native 2D battle backgrounds, resident 3DS runtime, animated 3D Kyurem banner, 60 FPS HD intro FMVs, and pre-xBRZ `texcache.bin`):
 
 ```sh
-make nds            # Layer 1 Vol. I + Layer 2 Vol. II + verify + build/handoff.json
+make nds            # Vol. I + Vol. II + verify + build/handoff.json
 make 3ds            # End-to-end NDS -> incremental 3DS resident ELF -> 3DS CIA
 make 3ds-cia        # Incremental 3DS resident ELF + smart CIA sync/repackage (~4s if RomFS unchanged)
 make 3ds-elf        # Incremental Boundless Black 2 3DS resident ELF only

@@ -90,7 +90,8 @@ SPEC_CLASSES = ('Team Plasma', 'Scientist', 'Psychic', 'Black Belt', 'Battle Gir
 
 
 def main() -> None:
-    rom = ndspy.rom.NintendoDSRom.fromFile(BASE_ENHANCED_ROM)
+    from tools.vol2.vol2_definitive_moves import load_vol2_base_rom
+    rom = load_vol2_base_rom(BASE_ENHANCED_ROM)
     lut = BB2Lookup(rom)
 
     n016 = ndspy.narc.NARC(rom.getFileByName('a/0/1/6'))

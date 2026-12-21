@@ -8,8 +8,8 @@ Shared vocabulary across `bw2-boundless`. Cross-surface rules belong in [NDS ↔
 | --- | --- |
 | Clean Black 2 | Unmodified retail *Pokémon Black 2 (USA, Europe).nds* (`IREO`, 512 MiB, never committed). |
 | Boundless Black 2 (`BB2 v1.1.0`) | Base ROM produced by applying `patches/nds/upstream/boundless-black-2-v1.1.0.xdelta` to Clean Black 2 (`roms/boundless_black2.nds`). |
-| Layer 1 Vol. I | Our ARM5TE C payload + overlay hooks built on top of `BB2 v1.1.0` (`build/nds/bb2_vol1.nds`). Includes opt-in Nuzlocke Challenge. |
-| Layer 2 Vol. II | Our 29 data NARCs (species, learnsets, encounters, trainers, marts, moves, abilities, scripts) + Vol. II-only ability code layered onto Layer 1 (`build/nds/bb2_vol2.nds`). |
+| Vol. I | Our ARM5TE C payload + overlay hooks built on top of `BB2 v1.1.0` (`build/nds/bb2_vol1.nds`). Includes opt-in Nuzlocke Challenge. |
+| Vol. II | Our 29 data NARCs (species, learnsets, encounters, trainers, marts, moves, abilities, scripts) + Vol. II-only ability code built on top of Vol. I (`build/nds/bb2_vol2.nds`). |
 | `AL[4]`, `AL[6]`, `AL[7]`, `AL[8]` | Boundless extra ARM9 overlay/table payloads (`AL[4]` trainer/TM tables, `AL[6]` ability/item tables, `AL[7]` NDS ARM9 C payload — **not executed by 3DS**, `AL[8]` extended save/data tables). |
 | Handoff contract | `build/handoff.json` emitted by `tools/nds/emit_handoff.py`; records verified clean NDS ROM hashes, executable diffs, and xdelta chains for 3DS CIA packaging. |
 | Local extension | Untracked, private build overlay under gitignored `patches/local/` (e.g., `LOCAL_3D_BGS=1`). Never committed and never allowed in public releases. |

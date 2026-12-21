@@ -50,7 +50,8 @@ _ORIG_LOAD_JSON = vr.load_json
 class TestVol2Gates(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.rom = ndspy.rom.NintendoDSRom.fromFile(str(BASE_ROM))
+        from tools.vol2.vol2_definitive_moves import load_vol2_base_rom
+        cls.rom = load_vol2_base_rom(str(BASE_ROM))
         cls.lut = rl.BB2Lookup(cls.rom)
 
     def _validate_with_override(self, json_name: str, mut_fn, report=None) -> list[str]:
@@ -1215,7 +1216,7 @@ class TestVol2Gates(unittest.TestCase):
         def fake_read_text(self_p: Path, *args, **kwargs):
             txt = orig_read_text(self_p, *args, **kwargs)
             if self_p.resolve() == fc_p:
-                return txt.replace('Built-in Nuzlocke Challenge (Layer 1)', 'Layer 2b: Optional Nuzlocke (`boundless-black2-nuzlocke.xdelta`)')
+                return txt.replace('Built-in Nuzlocke Challenge (Vol. I)', 'Layer 2b: Optional Nuzlocke (`boundless-black2-nuzlocke.xdelta`)')
             return txt
 
         Path.read_text = fake_read_text

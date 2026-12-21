@@ -68,3 +68,27 @@ uint16_t LinkRoomExt_ResolveFollowerObjCode(uint16_t species, uint8_t form, uint
     }
     return (uint16_t)(0xE000u | ((uint16_t)idx << 1) | (shiny ? 1u : 0u));
 }
+
+uint8_t LinkRoomExt_GetFollowerPushback(uint16_t species, uint8_t form)
+{
+    int32_t idx;
+    if (species == 0) {
+        return 0u;
+    }
+    idx = bb2_follower_get_sprite_index(species, (uint32_t)form);
+    if (idx < 0 || idx >= 0x05B0) {
+        return 0u;
+    }
+    return (uint8_t)(bb2_follower_get_sprite_flags((u32)idx) & 0x1Fu);
+}
+
+int LinkRoomExt_GetLocalFollowerPose(int32_t *outX, int32_t *outY, int32_t *outZ,
+                                     uint8_t *outDir, uint8_t *outMoving, int32_t *outJumpY)
+{
+    return bb2_follower_get_local_pose(outX, outY, outZ, outDir, outMoving, outJumpY) ? 1 : 0;
+}
+
+void LinkRoomExt_SyncRemoteFollowerActor(void *fieldPtr, void *actorPtr, int32_t jumpY)
+{
+    bb2_follower_sync_remote_actor((Field *)fieldPtr, (FieldActor *)actorPtr, (fx32)jumpY);
+}

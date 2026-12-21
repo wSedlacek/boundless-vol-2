@@ -46,6 +46,7 @@ screenshots/
 *.jpg
 *.jpeg
 *.mp4
+!web/public/media/features/media-*.mp4
 
 # Local virtual environments & Python caches
 .venv

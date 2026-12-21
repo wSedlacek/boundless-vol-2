@@ -43,6 +43,9 @@ typedef struct NitroLinkRoomLocalState {
     uint8_t hasFollower;
     uint8_t followerForm;
     uint8_t followerShiny;
+    uint8_t followerHasPose;
+    uint8_t followerDir;
+    uint8_t followerMoving;
     uint16_t modelId;
     uint16_t zoneId;
     uint16_t drawStatus;
@@ -50,6 +53,11 @@ typedef struct NitroLinkRoomLocalState {
     int32_t x;
     int32_t y;
     int32_t z;
+    int32_t followerX;
+    int32_t followerY;
+    int32_t followerZ;
+    int32_t followerJumpY;
+    uint32_t tsMs;
     char game[20];
     char name[NITRO_LINKROOM_NAME_MAX];
 } NitroLinkRoomLocalState;
@@ -62,6 +70,9 @@ typedef struct NitroLinkRoomPeer {
     uint8_t hasFollower;
     uint8_t followerForm;
     uint8_t followerShiny;
+    uint8_t followerHasPose;
+    uint8_t followerDir;
+    uint8_t followerMoving;
     uint16_t modelId;
     uint16_t zoneId;
     uint16_t drawStatus;
@@ -69,6 +80,11 @@ typedef struct NitroLinkRoomPeer {
     int32_t x;
     int32_t y;
     int32_t z;
+    int32_t followerX;
+    int32_t followerY;
+    int32_t followerZ;
+    int32_t followerJumpY;
+    uint32_t tsMs;
     uint32_t updateSeq;
     char name[NITRO_LINKROOM_NAME_MAX];
 } NitroLinkRoomPeer;

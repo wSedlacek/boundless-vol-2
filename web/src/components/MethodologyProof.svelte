@@ -50,19 +50,21 @@
 {/snippet}
 
 <section id="methodology-odds" class="grid scroll-mt-[calc(var(--topbar-h)+16px)] gap-5 lg:grid-cols-2">
-  <h2>Simulating runs & proving every boss is beatable</h2>
+  <h2>What happens if you miss a catch?</h2>
   <p class="col-span-full max-w-3xl">
-    A counter listed on a wiki means nothing if a Nuzlocke player can barely roll it or if one starter wipes far more
-    often than the others. We test solvability with both exact first-encounter probability math across all four seasons
-    and 30,000-run opening simulations against the compiled ROM.
+    In a Nuzlocke run, you usually get just one chance to catch a Pokémon in each area. If the first encounter is a
+    different species than you hoped for, you need another way to prepare. We simulate the early battles and calculate
+    encounter odds separately so you can see how much each result depends on the Pokémon you find.
   </p>
 
   <!-- Opening 30,000-run simulation paired dumbbell chart -->
   <figure class="grid gap-0 overflow-hidden rounded-[8px] border border-border bg-card p-0! shadow-none">
     <div class="border-b border-border bg-[var(--surface-elevated)] px-4 py-2.5">
-      <h3>Opening 30,000-run simulation · Challenge wipes</h3>
+      <h3>How often the whole team fainted on Challenge</h3>
       <p class="pt-0.5 text-xs text-muted-foreground">
-        1,000 matched seeds per starter · Wooloo Double Kick (Lv 13) & Purrloin Snarl (Lv 11)
+        We simulated the opening 30,000 times across all modes. This comparison uses 1,000 matched pairs of Challenge
+        runs per starter. In the revised version, Wooloo learns Double Kick at level 13 and Purrloin learns Snarl at
+        level 11.
       </p>
     </div>
     <div class="overflow-x-auto p-4">
@@ -128,19 +130,21 @@
       </svg>
     </div>
     <figcaption class="border-t border-border bg-[var(--background)]/55 px-4 py-2.5">
-      Across 3,000 matched Challenge runs, moving two early attacks cut modeled wipes by {sim.totalBefore -
-        sim.totalAfter} across every starter while lifting Normal deathless clears from {sim.normalDeathlessBefore.toLocaleString(
+      With the two attacks available earlier, {sim.totalBefore - sim.totalAfter} fewer teams lost every Pokémon across the
+      3,000 Challenge comparisons. All three starters benefited. On Normal, the number of teams that finished without losing
+      a Pokémon rose from {sim.normalDeathlessBefore.toLocaleString('en-US')} to {sim.normalDeathlessAfter.toLocaleString(
         'en-US',
-      )} to {sim.normalDeathlessAfter.toLocaleString('en-US')} (with zero Normal wipes).
+      )}. No Normal team lost all its Pokémon.
     </figcaption>
   </figure>
 
   <!-- Unova Gym Reliability Range Dumbbell Chart -->
   <figure class="grid gap-0 overflow-hidden rounded-[8px] border border-border bg-card p-0! shadow-none">
     <div class="border-b border-border bg-[var(--surface-elevated)] px-4 py-2.5">
-      <h3>Unova Gym first-encounter reliability floors</h3>
+      <h3>Your chances of finding a useful first encounter before each Gym</h3>
       <p class="pt-0.5 text-xs text-muted-foreground">
-        Worst-season ordinary grass odds · Full access vs. losing your strongest area
+        For each Gym we use the season with the lowest odds. Compare your chances in ordinary grass with every area
+        available and with the most useful area removed.
       </p>
     </div>
     <div class="overflow-x-auto p-4">
@@ -209,8 +213,9 @@
       </svg>
     </div>
     <figcaption class="border-t border-border bg-[var(--background)]/55 px-4 py-2.5">
-      Every Unova Gym enforces two independent probability floors in code. Lower ordinary-grass gyms like Clay pair
-      their grass pools with guaranteed gifts, trades and TMs along the route.
+      We set a minimum chance for each of those two situations at every Unova Gym. The chart only counts grass
+      encounters. Before Clay, for instance, gifts, trades and moves you can teach with TMs give you other ways to
+      prepare.
     </figcaption>
   </figure>
 
@@ -238,7 +243,8 @@
       <strong class="text-foreground">What the odds leave out</strong>
       <p class="mt-1 text-muted-foreground">{copy.limit}</p>
       <p class="mt-2 text-muted-foreground">
-        Both Virbank yards share one encounter. Only standard Growlithe counts toward this plan.
+        Both yards count as Virbank Complex, so you can choose only one for your first encounter. For this strategy,
+        only the standard form of Growlithe has the traits we need.
       </p>
     </div>
   </div>
@@ -317,12 +323,12 @@
 </section>
 
 <section id="methodology-battle-ai" class="grid scroll-mt-[calc(var(--topbar-h)+16px)] gap-5">
-  <h2>Co-designed Battle AI (14 codified AI laws)</h2>
+  <h2>How opposing trainers choose a move</h2>
   <p class="max-w-3xl">
-    Clever teams fall flat if the battle engine does not understand how to pilot them. We cross-referenced all 1,139
-    Vol. II trainer records (3,125 Pokémon, including 61 Focus Sash and 69 Sturdy sets) directly against the battle AI
-    hooks, codifying 14 AI laws so opponents recognize survival items, safe setup, purposeful pivots and Doubles partner
-    safety without ever reading your button press.
+    A knockout can look certain until Focus Sash leaves the target with one hit point. The Sturdy ability can do the
+    same thing. Both require full health, so a trainer needs to consider any damage the target has already taken. We
+    checked 14 rules like this across 1,139 trainer teams with 3,125 Pokémon, including 61 holding Focus Sash and 69
+    with Sturdy.
   </p>
 
   <div
@@ -357,7 +363,7 @@
 
   <div class="grid gap-4 lg:grid-cols-2">
     <div class="rounded-[8px] border border-solid border-border bg-card p-4 text-[13.5px] leading-relaxed sm:p-5">
-      <h3 class="pb-2 text-foreground">Fair forecasting, zero cheating</h3>
+      <h3 class="pb-2 text-foreground">Can the opponent predict your next move?</h3>
       <p class="text-muted-foreground">{copy.distinction}</p>
       <p class="pt-2 text-muted-foreground">{copy.prediction}</p>
     </div>

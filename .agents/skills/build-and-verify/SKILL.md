@@ -2,7 +2,7 @@
 name: build-and-verify
 description: >-
   Build and verify bw2-boundless (formerly boundless-black2-enhanced) NDS ROMs
-  (Layer 1 Vol. I incl. built-in Nuzlocke Challenge, Layer 2 Vol. II), emit the
+  (Vol. I incl. built-in Nuzlocke Challenge, Vol. II), emit the
   build/handoff.json build contract for bw2-3ds, sync updates directly into
   bw2-3ds CIAs, and run environment diagnostics (make doctor). Use whenever
   compiling ARM9 C payloads, rebuilding NDS ROMs/xdeltas, or syncing to 3DS.
@@ -10,7 +10,7 @@ description: >-
 
 # Building & Verifying `bw2-boundless`
 
-`bw2-boundless` builds a 2-layer modular ROM hack on top of Pokémon Black 2 (`v1.1.0`) — with the opt-in Nuzlocke Challenge built directly into Layer 1 — and emits **`build/handoff.json`** — the formal build contract consumed by sibling `bw2-3ds` for zero-manual-edit 3DS CIA packaging.
+`bw2-boundless` builds a modular ROM hack on top of Pokémon Black 2 (`v1.1.0`) — with the opt-in Nuzlocke Challenge built directly into Vol. I — and emits **`build/handoff.json`** — the formal build contract consumed by sibling `bw2-3ds` for zero-manual-edit 3DS CIA packaging.
 
 ## Quick Health Check
 
@@ -24,7 +24,7 @@ make doctor
 ### Fast Dev Iteration (`~13–18 seconds`, skips slow `-9` xdelta compression)
 
 ```sh
-# Compile nds/payload/*.c -> build Layer 1 Vol. I -> build Layer 2 Vol. II -> verify -> emit build/handoff.json
+# Compile nds/payload/*.c -> build Vol. I -> build Vol. II -> verify -> emit build/handoff.json
 make nds
 
 # Full end-to-end 3DS build (NDS ROM + incremental 3DS resident ELF + 3DS CIA)
@@ -39,7 +39,7 @@ make install-3ds LOCAL_3D_BGS=1
 ### Full Release & Website Delta Replace (ALWAYS clean native 2D backgrounds, never local settings)
 
 ```sh
-# Full public Layer 1 + Vol. II validation + round-trip .xdelta patches + handoff.json (refuses LOCAL_3D_BGS=1)
+# Full public Vol. I + Vol. II validation + round-trip .xdelta patches + handoff.json (refuses LOCAL_3D_BGS=1)
 make release
 
 # Rebuild & replace BOTH clean public NDS + New 3DS CIA browser VCDIFF deltas + web/public/patcher/manifest.json
@@ -53,9 +53,9 @@ make release-web-local        # also replaces chunks in web/public/patcher/relea
 make setup             # Create .venv (ndspy, capstone, pillow) and verify LLVM/xdelta3
 make base-roms         # Patch local vanilla Black 2 & White 2 -> roms/boundless_black2.nds
 make payload           # Compile src/*.c + src/*.s -> build/{payload,ov140_ext,pokedex_ext,dexnav_app,dexnav_panel}.bin
-make rom               # Build Layer 1 Vol. I ROM (roms/boundless_black2_vol1.nds)
-make verify            # Exhaustive ARM9/overlay/NitroFS verification on Layer 1
-make vol2              # Compile Layer 2 Vol. II ROM (build/bb2_vol2.nds)
+make rom               # Build Vol. I ROM (roms/boundless_black2_vol1.nds)
+make verify            # Exhaustive ARM9/overlay/NitroFS verification on Vol. I
+make vol2              # Compile Vol. II ROM (build/bb2_vol2.nds)
 make verify-vol2      # Verify all 27 Vol. II NARCs + Pokédex invariants
 make validate-vol2    # Run 13-Law Doctrine validator against data/vol2/*.json
 make test-vol2        # Run pytest/unittest Vol. II gate suite (tests/test_vol2_gates.py)

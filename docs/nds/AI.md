@@ -1,6 +1,6 @@
 # Boundless Enemy AI
 
-How Layer 1 (and Vol. II, which shares Layer 1 AI) chooses moves and switches.
+How Vol. I (and Vol. II, which shares Vol. I AI) chooses moves and switches.
 Sources: `nds/payload/battle_ai.c`, `shared/battle_ai_policy.c`, native scripts `a/1/6/9`,
 feature registry in `tools/nds/patch_features.py` (`battle_ai`).
 
@@ -66,7 +66,7 @@ exercise the same C decisions as the ROM with controlled engine responses.
 
 ## Hook inventory
 
-Installed as the Layer 1 `battle_ai` feature (`tools/nds/patch_features.py`).
+Installed as the Vol. I `battle_ai` feature (`tools/nds/patch_features.py`).
 
 ### Overlay 167 (battle main) — entry hooks
 

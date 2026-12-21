@@ -307,7 +307,7 @@ native engine, embedded patched RomFS pack, unique title ID, icon/3D banner, and
 2. **Compatibility analysis:** Diffs resources and decompressed ARM9/ARM7/overlay executables against the clean base.
    - **Data-only hacks** auto-pack when executables match and resource limits pass.
    - **Code hacks** resolve to a versioned compatibility package under `compat/<hack>/` (such as
-     `compat/boundless-b2/` for **Boundless Black 2 v1.1.0 Vol. I + Vol. II & Collection r29.1**); unrecognized
+     `compat/boundless-b2/` for **Boundless Black 2 v1.1.0 Vol. I + Vol. II & Collection r30.1**); unrecognized
      executable edits fail closed with a JSON diff report.
 3. **Build & package:** Compiles the native ELF + compat package in a disposable directory under `build/` and packages a
    self-contained `.cia` with `makerom` and `bannertool`.
@@ -353,7 +353,7 @@ Makefile                 make bootstrap | make game | make boundless | make game
   pak/                   Data pack reader + LRU block cache (include/, src/, tests/)
 builder/                 ROM validation, extraction, and read-ordered pack writer (verify_rom.py, extract_rom.py, pack.py)
 compat/
-  boundless-b2/          Isolated native compatibility package for Boundless Black 2 v1.1.0 Vol. I + Vol. II & Collection r29.1
+  boundless-b2/          Isolated native compatibility package for Boundless Black 2 v1.1.0 Vol. I + Vol. II & Collection r30.1
 patches/
   pokebw2/               15 ordered game/SDK portability, save-ABI, wide-UI, themes, LiveSync/LinkRoom, and online patches
   port/                  10 ordered resident compositor, PICA200, threading, HD-rendering, and WM tunnel patches

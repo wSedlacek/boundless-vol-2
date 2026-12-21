@@ -99,7 +99,7 @@ def validate_snapshot(path, trainers, locations):
     def names(tid):
         return [p['species'] for p in trainers[tid]['pokemon']]
     levels = [p['level'] for p in trainers[870]['pokemon']]
-    required = ['/'.join(names(i)) for i in (348, 498)]
+    required = [', '.join(names(i)) for i in (348, 498)]
     required += [', '.join(names(1254)[:-1]) + ' and ' + names(1254)[-1],
                  f'Lv {min(levels)}–{max(levels)}: Hisuian Electrode',
                  'Evolve Meltan (' + wild_grass(locations, 'Meltan')[0] + ')',
@@ -123,7 +123,7 @@ def validate_snapshot(path, trainers, locations):
                    'Archeops has Tough Claws', 'Pikachu carries Grass Knot and Brick Break',
                    'Salandit can still poison it with Corrosion and Toxic',
                    'Excadrill has Sand Rush before Mega Evolution and Piercing Drill',
-                   'Venusaur can use Sunny Day itself', 'Expect Blastoise to move first', 'Pressure Poliwrath immediately with Energy Ball',
+                   'Venusaur can set Sunny Day itself', 'Expect Blastoise to move first', 'Pressure Poliwrath immediately with Energy Ball',
                    'Use Alluring Voice against Pangoro', 'Floccesy Ranch gives a separate chance at Psyduck',
                    'Stealth Rock from Druddigon on Normal or Kommo-o on Challenge',
                    'Bastiodon from Falkner, Zebstrika from Jasmine and Annihilape from Whitney'):
