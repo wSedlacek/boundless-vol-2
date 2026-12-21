@@ -24,6 +24,7 @@
 #include <string.h>
 #include <strings.h>
 #include <sys/socket.h>
+#include <time.h>
 #include <unistd.h>
 
 #include <mbedtls/ctr_drbg.h>
@@ -54,9 +55,10 @@ int NitroPort_SocEnsureReady(void);
 #define LS_WS_RX_MAX       512
 #define LS_SEND_TIMEOUT_MS 3000
 #define LS_SNAP_TIMEOUT_NS 1500000000LL /* 1.5 s */
-#define LS_TLS_CERT_CAP    8192
-#define LS_TLS_KEY_CAP     2048
-#define LS_TLS_DOMAIN      "lan.pokebw.dev"
+#define LS_TLS_CERT_CAP            8192
+#define LS_TLS_KEY_CAP             2048
+#define LS_TLS_DOMAIN              "lan.pokebw.dev"
+#define LS_TLS_RENEW_LEAD_MS       (25ULL * 24ULL * 60ULL * 60ULL * 1000ULL)
 
 typedef struct LsConn {
     int fd;
@@ -144,7 +146,6 @@ static mbedtls_pk_context sTlsKey;
 static mbedtls_entropy_context sTlsEntropy;
 static mbedtls_ctr_drbg_context sTlsDrbg;
 static uint64_t sTlsExpiresAtMs;
-static uint32_t sTlsRegisteredIp;
 static u64 sTlsNextSyncMs;
 static u64 sTlsBackoffMs = 5000;
 static char sTlsHostname[64];
@@ -152,18 +153,6 @@ static char sTlsLastError[64];
 static char sTlsRespBuf[16384];
 static char sTlsCertBuf[LS_TLS_CERT_CAP];
 static char sTlsKeyBuf[LS_TLS_KEY_CAP];
-
-/* ---- Cloud LiveSync Mirror (wss://unova-link.../livesync/<token>?role=host) ---- */
-static NitroCloudWs *sCloudWs;
-static char sCloudToken[24] = "pokebw-00000000";
-static u64 sCloudNextRetryMs;
-static u64 sCloudBackoffMs = 5000;
-static u64 sCloudLastPingMs;
-static uint8_t sCloudNeedSnap;
-static uint8_t sCloudWantAllBoxes;
-static uint8_t sCloudNextBox;
-static int8_t sCloudWantSingleBox = -1;
-static char sCloudJsonBuf[65536];
 
 /* ---- Event ring buffer (GameThread -> WS thread) ---- */
 static NitroLiveSyncEvent sRing[LS_EVENT_RING];
@@ -230,9 +219,6 @@ static void ls_new_session(void)
 {
     uint32_t r = (uint32_t)svcGetSystemTick() ^ (uint32_t)osGetTime() ^ (sSeq * 2654435761u);
     snprintf(sSession, sizeof(sSession), "%08lx", (unsigned long)r);
-    if (strcmp(sCloudToken, "pokebw-00000000") == 0) {
-        snprintf(sCloudToken, sizeof(sCloudToken), "pokebw-%08lx", (unsigned long)r);
-    }
     sSeq = 0;
 }
 
@@ -715,9 +701,28 @@ static void ls_write_text_file(const char *path, const char *data)
     fclose(f);
 }
 
+static uint64_t ls_unix_now_ms(void)
+{
+    time_t t = time(NULL);
+    /* Guard against uninitialized 3DS RTC (year 2000). */
+    if (t >= (time_t)1700000000LL) {
+        return (uint64_t)t * 1000ULL;
+    }
+    return 0ULL;
+}
+
+static void ls_tls_save_meta_to_disk(uint64_t expiresAtMs)
+{
+    char metaPath[192], metaBuf[48];
+
+    ls_tls_build_path(metaPath, sizeof(metaPath), "lan_tls_meta.txt");
+    snprintf(metaBuf, sizeof(metaBuf), "%llu\n", (unsigned long long)expiresAtMs);
+    ls_write_text_file(metaPath, metaBuf);
+}
+
 static void ls_tls_load_from_disk(void)
 {
-    char certPath[192], keyPath[192], metaPath[192], metaBuf[64];
+    char certPath[192], keyPath[192], metaPath[192], metaBuf[96];
     uint64_t expMs = 0;
 
     if (sTlsConfigured) return;
@@ -730,7 +735,10 @@ static void ls_tls_load_from_disk(void)
         return;
     }
     if (ls_read_text_file(metaPath, metaBuf, sizeof(metaBuf)) > 0) {
-        expMs = strtoull(metaBuf, NULL, 10);
+        unsigned long long parsedExp = 0;
+        if (sscanf(metaBuf, "%llu", &parsedExp) >= 1) {
+            expMs = (uint64_t)parsedExp;
+        }
     }
     if (ls_tls_apply_pem(sTlsCertBuf, sTlsKeyBuf, expMs) == 0) {
         NitroPort_Log("[livesync] loaded cached LAN TLS cert from SD");
@@ -739,26 +747,24 @@ static void ls_tls_load_from_disk(void)
 
 static void ls_tls_save_to_disk(const char *certPem, const char *keyPem, uint64_t expiresAtMs)
 {
-    char certPath[192], keyPath[192], metaPath[192], metaBuf[48];
+    char certPath[192], keyPath[192];
 
     ls_tls_build_path(certPath, sizeof(certPath), "lan_tls_cert.pem");
     ls_tls_build_path(keyPath, sizeof(keyPath), "lan_tls_key.pem");
-    ls_tls_build_path(metaPath, sizeof(metaPath), "lan_tls_meta.txt");
-    snprintf(metaBuf, sizeof(metaBuf), "%llu\n", (unsigned long long)expiresAtMs);
 
     ls_write_text_file(certPath, certPem);
     ls_write_text_file(keyPath, keyPem);
-    ls_write_text_file(metaPath, metaBuf);
+    ls_tls_save_meta_to_disk(expiresAtMs);
 }
 
 static void ls_tls_sync_step(void)
 {
     u64 now = osGetTime();
-    char reqBody[160];
-    char hostOut[64];
+    uint64_t nowUnixMs = ls_unix_now_ms();
     int status = 0;
     int certReady = 0;
     uint64_t expMs = 0;
+    int needCert;
 
     if (sIpHost == 0 || !NitroLiveSync_IsRfc1918(sIpHost)) {
         return;
@@ -766,42 +772,35 @@ static void ls_tls_sync_step(void)
     if (!NitroPort_LinkRoomHasRelayUrl()) {
         return;
     }
-    if (sTlsRegisteredIp == sIpHost && sTlsConfigured && now < sTlsNextSyncMs) {
-        return;
-    }
-    if (now < sTlsNextSyncMs && sTlsRegisteredIp == sIpHost) {
-        return;
-    }
-    if (now < sTlsNextSyncMs && sTlsBackoffMs > 5000 && sTlsRegisteredIp != sIpHost) {
-        /* Still backing off after a previous failure */
-        return;
-    }
 
-    snprintf(reqBody, sizeof(reqBody),
-             "{\"ip\":\"%u.%u.%u.%u\",\"port\":%u,\"mdns\":\"%s\",\"haveExpiresAtMs\":%llu}",
-             (unsigned)((sIpHost >> 24) & 0xFFu), (unsigned)((sIpHost >> 16) & 0xFFu),
-             (unsigned)((sIpHost >> 8) & 0xFFu), (unsigned)(sIpHost & 0xFFu),
-             (unsigned)sPort, sHostname,
-             (unsigned long long)(sTlsConfigured ? sTlsExpiresAtMs : 0ULL));
+    /*
+     * *.lan.pokebw.dev is resolved statelessly via Bunny Scriptable DNS, so the
+     * 3DS never registers its IP. It only downloads the shared wildcard cert
+     * from edge-cached GET /api/v1/lan/cert (~once every 65 days).
+     */
+    needCert = !sTlsConfigured ||
+               (nowUnixMs > 0ULL && sTlsExpiresAtMs > 0ULL &&
+                sTlsExpiresAtMs <= nowUnixMs + LS_TLS_RENEW_LEAD_MS);
+
+    if (!needCert) {
+        return;
+    }
+    if (sTlsNextSyncMs > 0ULL && now < sTlsNextSyncMs) {
+        return;
+    }
 
     {
-        int httpRc = NitroPort_RelayHttpJson("POST", "/api/v1/lan/register", reqBody,
+        int httpRc = NitroPort_RelayHttpJson("GET", "/api/v1/lan/cert", NULL,
                                              sTlsRespBuf, sizeof(sTlsRespBuf), &status);
         int parseRc = -1;
         if (httpRc == 0 && status >= 200 && status < 300) {
-            parseRc = NitroLiveSync_ParseLanRegisterJson(sTlsRespBuf, hostOut, sizeof(hostOut),
+            parseRc = NitroLiveSync_ParseLanRegisterJson(sTlsRespBuf, NULL, 0,
                                                          &certReady, &expMs,
                                                          sTlsCertBuf, sizeof(sTlsCertBuf),
                                                          sTlsKeyBuf, sizeof(sTlsKeyBuf));
         }
         if (httpRc == 0 && status >= 200 && status < 300 && parseRc == 0) {
-            sTlsRegisteredIp = sIpHost;
             sTlsBackoffMs = 5000;
-            if (hostOut[0] != '\0') {
-                LightLock_Lock(&sLock);
-                snprintf(sTlsHostname, sizeof(sTlsHostname), "%s", hostOut);
-                LightLock_Unlock(&sLock);
-            }
             if (certReady && sTlsCertBuf[0] != '\0' && sTlsKeyBuf[0] != '\0') {
                 if (ls_tls_apply_pem(sTlsCertBuf, sTlsKeyBuf, expMs) == 0) {
                     ls_tls_save_to_disk(sTlsCertBuf, sTlsKeyBuf, expMs);
@@ -809,17 +808,16 @@ static void ls_tls_sync_step(void)
                 } else {
                     snprintf(sTlsLastError, sizeof(sTlsLastError), "pem_parse_failed");
                 }
-                /* Keep same-WAN auto-discovery fresh and check for 60-day cert renewals */
-                sTlsNextSyncMs = now + 8ULL * 60ULL * 1000ULL;
+                sTlsNextSyncMs = 0ULL;
             } else if (certReady && sTlsConfigured && expMs == sTlsExpiresAtMs) {
                 sTlsLastError[0] = '\0';
-                sTlsNextSyncMs = now + 8ULL * 60ULL * 1000ULL;
+                sTlsNextSyncMs = 0ULL;
             } else {
                 snprintf(sTlsLastError, sizeof(sTlsLastError), "cert_pending");
                 sTlsNextSyncMs = now + 10000ULL;
             }
-            NitroPort_Log("[livesync] LAN DNS registered: wss://%s:%u/ws (certReady=%d)",
-                          hostOut[0] ? hostOut : sTlsHostname, (unsigned)sPort, certReady);
+            NitroPort_Log("[livesync] LAN TLS cert synced: wss://%s:%u/ws (certReady=%d)",
+                          sTlsHostname, (unsigned)sPort, certReady);
         } else {
             if (httpRc != 0) {
                 snprintf(sTlsLastError, sizeof(sTlsLastError), "relay_http_err");
@@ -828,7 +826,7 @@ static void ls_tls_sync_step(void)
             } else {
                 snprintf(sTlsLastError, sizeof(sTlsLastError), "json_parse_err");
             }
-            NitroPort_Log("[livesync] LAN register failed (%s)", sTlsLastError);
+            NitroPort_Log("[livesync] LAN TLS cert fetch failed (%s)", sTlsLastError);
             sTlsNextSyncMs = now + sTlsBackoffMs;
             if (sTlsBackoffMs < 60000) {
                 sTlsBackoffMs *= 2;
@@ -1065,7 +1063,9 @@ static int ls_request_box(uint8_t boxIdx)
     return __atomic_load_n(&sBoxReq, __ATOMIC_ACQUIRE) == 2 ? 1 : 0;
 }
 
-/* ------------------------------------------------------------------- mDNS */
+/* ---------------------------------------------------------- mDNS (CLI) */
+/* Lightweight pokebw.local responder for local CLI tools (otel_tool.py).
+ * The Strategy Guide PWA uses Direct LAN TLS (*.lan.pokebw.dev) instead. */
 
 static struct sockaddr_in mdns_group_addr(void)
 {
@@ -1867,15 +1867,8 @@ static int ls_handle_http(LsConn *conn)
     if (strcmp(path, "/api/v1/health") == 0) {
         char roomJson[256];
         char body[1024];
-        const char *wsUrl = NitroPort_LinkRoomGetRelayUrl();
-        char mirrorUrl[NITRO_LINKROOM_URL_MAX + 48];
         char lanWssUrl[96];
         ls_format_room_json(roomJson, sizeof(roomJson));
-        if (wsUrl != NULL && wsUrl[0] != '\0') {
-            snprintf(mirrorUrl, sizeof(mirrorUrl), "%s/livesync/%s", wsUrl, sCloudToken);
-        } else {
-            mirrorUrl[0] = '\0';
-        }
         if (sTlsHostname[0] != '\0') {
             snprintf(lanWssUrl, sizeof(lanWssUrl), "wss://%s:%u/ws", sTlsHostname, (unsigned)sPort);
         } else {
@@ -1885,8 +1878,7 @@ static int ls_handle_http(LsConn *conn)
                          "{\"ok\":true,\"protocol\":%u,\"hostname\":\"%s\",\"ip\":\"%u.%u.%u.%u\","
                          "\"port\":%u,\"seq\":%lu,\"clients\":%d,"
                          "\"lanTlsReady\":%s,\"lanTlsHostname\":\"%s\",\"lanWssUrl\":\"%s\","
-                         "\"lanTlsError\":\"%s\",\"cloudMirrorConnected\":%s,"
-                         "\"cloudMirrorToken\":\"%s\",\"cloudMirrorUrl\":\"%s\","
+                         "\"lanTlsError\":\"%s\","
                          "\"otel\":{\"metrics\":\"/api/v1/otel/metrics\",\"traces\":\"/api/v1/otel/traces\","
                          "\"logs\":\"/api/v1/otel/logs\",\"snapshot\":\"/api/v1/otel/snapshot\","
                          "\"export\":\"/api/v1/otel/export\",\"config\":\"/api/v1/otel/config\","
@@ -1896,7 +1888,7 @@ static int ls_handle_http(LsConn *conn)
                          (unsigned)((sIpHost >> 8) & 0xFFu), (unsigned)(sIpHost & 0xFFu),
                          (unsigned)sPort, (unsigned long)sSeq, ls_count_clients(),
                          sTlsConfigured ? "true" : "false", sTlsHostname, lanWssUrl,
-                         sTlsLastError, sCloudWs != NULL ? "true" : "false", sCloudToken, mirrorUrl, roomJson);
+                         sTlsLastError, roomJson);
         http_send_simple(conn, "200 OK", "application/json", body, (size_t)n);
         return 0;
     }
@@ -1909,7 +1901,6 @@ static int ls_handle_http(LsConn *conn)
     if (strcmp(path, "/api/v1/cloud/relay") == 0) {
         const char *wsUrl = NitroPort_LinkRoomGetRelayUrl();
         char httpUrl[NITRO_LINKROOM_URL_MAX + 8];
-        char mirrorUrl[NITRO_LINKROOM_URL_MAX + 48];
         char lanWssUrl[96];
         char resp[1024];
         int n;
@@ -1921,11 +1912,6 @@ static int ls_handle_http(LsConn *conn)
         } else {
             snprintf(httpUrl, sizeof(httpUrl), "%s", wsUrl);
         }
-        if (wsUrl[0] != '\0') {
-            snprintf(mirrorUrl, sizeof(mirrorUrl), "%s/livesync/%s", wsUrl, sCloudToken);
-        } else {
-            mirrorUrl[0] = '\0';
-        }
         if (sTlsHostname[0] != '\0') {
             snprintf(lanWssUrl, sizeof(lanWssUrl), "wss://%s:%u/ws", sTlsHostname, (unsigned)sPort);
         } else {
@@ -1934,8 +1920,6 @@ static int ls_handle_http(LsConn *conn)
         n = snprintf(resp, sizeof(resp),
                      "{\"relayUrl\":\"%s\",\"httpUrl\":\"%s\","
                      "\"lanTlsReady\":%s,\"lanTlsHostname\":\"%s\",\"lanWssUrl\":\"%s\","
-                     "\"cloudMirrorToken\":\"%s\",\"cloudMirrorUrl\":\"%s\","
-                     "\"cloudMirrorConnected\":%s,"
                      "\"endpoints\":{"
                      "\"leaderboards\":\"/api/v1/leaderboards\","
                      "\"profile\":\"/api/v1/profile/\","
@@ -1950,9 +1934,7 @@ static int ls_handle_http(LsConn *conn)
                      "\"memoryLink\":\"/api/v1/memorylink\","
                      "\"gameSync\":\"/api/v1/gamesync/queue\"}}",
                      wsUrl, httpUrl,
-                     sTlsConfigured ? "true" : "false", sTlsHostname, lanWssUrl,
-                     sCloudToken, mirrorUrl,
-                     sCloudWs != NULL ? "true" : "false");
+                     sTlsConfigured ? "true" : "false", sTlsHostname, lanWssUrl);
         http_send_simple(conn, "200 OK", "application/json", resp, (size_t)n);
         return 0;
     }
@@ -2602,173 +2584,9 @@ static void ws_service_client_requests(void)
     }
 }
 
-/* -------------------------------------------------- Cloud LiveSync Mirror */
-
-typedef struct CloudBufCtx {
-    char *buf;
-    size_t len;
-    size_t cap;
-} CloudBufCtx;
-
-static int cloud_buf_write(void *ctx, const char *data, size_t len)
-{
-    CloudBufCtx *c = (CloudBufCtx *)ctx;
-    if (c->len + len >= c->cap) {
-        len = (c->cap > c->len + 1u) ? (c->cap - c->len - 1u) : 0u;
-    }
-    if (len > 0) {
-        memcpy(c->buf + c->len, data, len);
-        c->len += len;
-        c->buf[c->len] = '\0';
-    }
-    return 0;
-}
-
-static void cloud_mirror_close(void)
-{
-    if (sCloudWs != NULL) {
-        NitroPort_CloudWsClose(sCloudWs);
-        sCloudWs = NULL;
-    }
-    sCloudNeedSnap = 0;
-    sCloudWantAllBoxes = 0;
-    sCloudWantSingleBox = -1;
-}
-
-static void cloud_mirror_send_buf(const char *data, size_t len)
-{
-    if (sCloudWs == NULL || len == 0) return;
-    if (NitroPort_CloudWsSendText(sCloudWs, data, len) != 0) {
-        NitroPort_Log("[livesync] cloud mirror disconnected on send");
-        cloud_mirror_close();
-        sCloudNextRetryMs = osGetTime() + 5000;
-    } else {
-        sEventsSent++;
-        __atomic_store_n(&sActivityFlag, 1, __ATOMIC_RELEASE);
-    }
-}
-
-static void cloud_mirror_step(void)
-{
-    u64 now = osGetTime();
-    if (!NitroPort_LinkRoomHasRelayUrl()) {
-        if (sCloudWs != NULL) cloud_mirror_close();
-        return;
-    }
-    if (sCloudWs == NULL) {
-        if (now >= sCloudNextRetryMs) {
-            char path[96];
-            snprintf(path, sizeof(path), "/livesync/%s?role=host", sCloudToken);
-            sCloudWs = NitroPort_CloudWsOpen(path);
-            if (sCloudWs != NULL) {
-                sCloudNeedSnap = 1;
-                sCloudBackoffMs = 5000;
-                sCloudLastPingMs = now;
-                NitroPort_Log("[livesync] cloud mirror connected (%s/livesync/%s)",
-                              NitroPort_LinkRoomGetRelayUrl(), sCloudToken);
-            } else {
-                sCloudNextRetryMs = now + sCloudBackoffMs;
-                if (sCloudBackoffMs < 60000) {
-                    sCloudBackoffMs *= 2;
-                    if (sCloudBackoffMs > 60000) sCloudBackoffMs = 60000;
-                }
-            }
-        }
-        return;
-    }
-
-    /* Keepalive ping every 25s so Cloudflare/NAT never drops idle cloud mirrors */
-    if (now - sCloudLastPingMs >= 25000) {
-        sCloudLastPingMs = now;
-        if (NitroPort_CloudWsSendPing(sCloudWs) != 0) {
-            NitroPort_Log("[livesync] cloud mirror disconnected on ping");
-            cloud_mirror_close();
-            sCloudNextRetryMs = now + 5000;
-            return;
-        }
-    }
-
-    /* Poll inbound viewer requests over cloud mirror */
-    {
-        char rx[512];
-        size_t rxLen = 0;
-        int rr = NitroPort_CloudWsRecvText(sCloudWs, rx, sizeof(rx), &rxLen);
-        if (rr < 0) {
-            NitroPort_Log("[livesync] cloud mirror disconnected on recv");
-            cloud_mirror_close();
-            sCloudNextRetryMs = now + 5000;
-            return;
-        }
-        if (rr > 0 && rxLen > 0) {
-            if (strstr(rx, "request_snapshot") != NULL) {
-                sCloudNeedSnap = 1;
-            } else if (strstr(rx, "get_boxes") != NULL) {
-                sCloudWantAllBoxes = 1;
-                sCloudNextBox = 0;
-            } else if (strstr(rx, "get_box") != NULL) {
-                const char *p = strstr(rx, "\"box\"");
-                if (p != NULL) {
-                    p = strchr(p, ':');
-                    if (p != NULL) {
-                        int idx = atoi(p + 1);
-                        if (idx >= 0 && idx < NITRO_LIVESYNC_MAX_BOXES) {
-                            sCloudWantSingleBox = (int8_t)idx;
-                        }
-                    }
-                }
-            } else if (strstr(rx, "room_host") != NULL) {
-                NitroPort_LinkRoomHost();
-            } else if (strstr(rx, "room_join") != NULL) {
-                char code[NITRO_LINKROOM_CODE_MAX];
-                if (ls_extract_json_str(rx, "code", code, sizeof(code))) {
-                    NitroPort_LinkRoomJoin(code);
-                }
-            } else if (strstr(rx, "room_leave") != NULL) {
-                NitroPort_LinkRoomLeave();
-            }
-        }
-    }
-
-    if (sCloudNeedSnap && ls_request_snapshot()) {
-        CloudBufCtx cb = { sCloudJsonBuf, 0, sizeof(sCloudJsonBuf) };
-        sCloudNeedSnap = 0;
-        NitroLiveSync_WriteSnapshotJson(cloud_buf_write, &cb, ++sSeq, sSession, &sSnapStage);
-        cloud_mirror_send_buf(cb.buf, cb.len);
-        if (sSnapStage.hasActiveBattle) {
-            sBattleLastSent = sSnapStage.activeBattle;
-            sBattleHasLastSent = 1;
-        }
-        return;
-    }
-    if (sCloudWs != NULL && sCloudWantSingleBox >= 0) {
-        uint8_t idx = (uint8_t)sCloudWantSingleBox;
-        sCloudWantSingleBox = -1;
-        if (ls_request_box(idx)) {
-            CloudBufCtx cb = { sCloudJsonBuf, 0, sizeof(sCloudJsonBuf) };
-            NitroLiveSync_WriteBoxJson(cloud_buf_write, &cb, ++sSeq, sSession, "box_data", &sBoxStage);
-            cloud_mirror_send_buf(cb.buf, cb.len);
-        }
-        return;
-    }
-    if (sCloudWs != NULL && sCloudWantAllBoxes) {
-        uint8_t total = sSnapStage.boxesTotal ? sSnapStage.boxesTotal : 24;
-        if (sCloudNextBox >= total) {
-            sCloudWantAllBoxes = 0;
-        } else {
-            uint8_t idx = sCloudNextBox++;
-            if (ls_request_box(idx)) {
-                CloudBufCtx cb = { sCloudJsonBuf, 0, sizeof(sCloudJsonBuf) };
-                NitroLiveSync_WriteBoxJson(cloud_buf_write, &cb, ++sSeq, sSession, "box_data", &sBoxStage);
-                cloud_mirror_send_buf(cb.buf, cb.len);
-            }
-        }
-    }
-}
-
 static void ws_broadcast_events(void)
 {
-    int clients = ls_count_clients();
-    int hasSink = (clients > 0 || sCloudWs != NULL);
+    int hasSink = (ls_count_clients() > 0);
 
     /* Coalesced battle_start / delta battle_update */
     {
@@ -2804,11 +2622,6 @@ static void ws_broadcast_events(void)
                         __atomic_store_n(&sActivityFlag, 1, __ATOMIC_RELEASE);
                     }
                 }
-                if (sCloudWs != NULL) {
-                    CloudBufCtx cb = { sCloudJsonBuf, 0, sizeof(sCloudJsonBuf) };
-                    NitroLiveSync_WriteBattleStartJson(cloud_buf_write, &cb, sSeq, sSession, &sBattleTx);
-                    cloud_mirror_send_buf(cb.buf, cb.len);
-                }
             }
             sBattleLastSent = sBattleTx;
             sBattleHasLastSent = 1;
@@ -2836,16 +2649,6 @@ static void ws_broadcast_events(void)
                             sEventsSent++;
                             __atomic_store_n(&sActivityFlag, 1, __ATOMIC_RELEASE);
                         }
-                    }
-                    if (sCloudWs != NULL) {
-                        CloudBufCtx cb = { sCloudJsonBuf, 0, sizeof(sCloudJsonBuf) };
-                        if (emitFull) {
-                            NitroLiveSync_WriteBattleStartJson(cloud_buf_write, &cb, sSeq, sSession, &sBattleTx);
-                        } else {
-                            NitroLiveSync_WriteBattleUpdateJson(cloud_buf_write, &cb, sSeq, sSession,
-                                                                &sBattleLastSent, &sBattleTx);
-                        }
-                        cloud_mirror_send_buf(cb.buf, cb.len);
                     }
                 }
                 sBattleLastSent = sBattleTx;
@@ -2882,9 +2685,6 @@ static void ws_broadcast_events(void)
                     sWs[i].needSnapshot = 1;
                 }
             }
-            if (sCloudWs != NULL) {
-                sCloudNeedSnap = 1;
-            }
         }
         if (!hasSink) {
             continue;
@@ -2904,11 +2704,6 @@ static void ws_broadcast_events(void)
                 sEventsSent++;
                 __atomic_store_n(&sActivityFlag, 1, __ATOMIC_RELEASE);
             }
-        }
-        if (sCloudWs != NULL) {
-            CloudBufCtx cb = { sCloudJsonBuf, 0, sizeof(sCloudJsonBuf) };
-            NitroLiveSync_WriteEventJson(cloud_buf_write, &cb, sSeq, sSession, &ev);
-            cloud_mirror_send_buf(cb.buf, cb.len);
         }
     }
 
@@ -2931,11 +2726,6 @@ static void ws_broadcast_events(void)
                     sEventsSent++;
                     __atomic_store_n(&sActivityFlag, 1, __ATOMIC_RELEASE);
                 }
-            }
-            if (sCloudWs != NULL) {
-                CloudBufCtx cb = { sCloudJsonBuf, 0, sizeof(sCloudJsonBuf) };
-                NitroLiveSync_WritePartyJson(cloud_buf_write, &cb, sSeq, sSession, sPartyStage, sPartyStageCount);
-                cloud_mirror_send_buf(cb.buf, cb.len);
             }
         }
         __atomic_store_n(&sPartyReady, 0, __ATOMIC_RELEASE);
@@ -2960,11 +2750,6 @@ static void ws_broadcast_events(void)
                     sEventsSent++;
                     __atomic_store_n(&sActivityFlag, 1, __ATOMIC_RELEASE);
                 }
-            }
-            if (sCloudWs != NULL) {
-                CloudBufCtx cb = { sCloudJsonBuf, 0, sizeof(sCloudJsonBuf) };
-                NitroLiveSync_WriteBoxJson(cloud_buf_write, &cb, sSeq, sSession, "box_changed", &sBoxEvtStage);
-                cloud_mirror_send_buf(cb.buf, cb.len);
             }
         }
         __atomic_store_n(&sBoxEvtReady, 0, __ATOMIC_RELEASE);
@@ -3008,11 +2793,6 @@ static void ws_broadcast_events(void)
                     __atomic_store_n(&sActivityFlag, 1, __ATOMIC_RELEASE);
                 }
             }
-            if (sCloudWs != NULL) {
-                CloudBufCtx cb = { sCloudJsonBuf, 0, sizeof(sCloudJsonBuf) };
-                NitroLiveSync_WritePlayerPosJson(cloud_buf_write, &cb, sSeq, sSession, &posTx);
-                cloud_mirror_send_buf(cb.buf, cb.len);
-            }
         }
     }
 }
@@ -3023,7 +2803,6 @@ static void ls_teardown_sockets(void)
 {
     int i;
 
-    cloud_mirror_close();
     for (i = 0; i < LS_MAX_WS_CLIENTS; i++) {
         ls_close_ws_slot(i);
     }
@@ -3040,7 +2819,6 @@ static void ls_teardown_sockets(void)
     }
     LightLock_Lock(&sLock);
     sIpHost = 0;
-    sTlsRegisteredIp = 0;
     sTlsHostname[0] = '\0';
     LightLock_Unlock(&sLock);
 }
@@ -3236,13 +3014,12 @@ static void ls_server_thread(void *arg)
 
         ws_service_client_requests();
         ls_tls_sync_step();
-        cloud_mirror_step();
         ws_broadcast_events();
         otel_ws_broadcast_all();
-        ls_update_state((ls_count_clients() > 0 || sCloudWs != NULL) ? NITRO_LIVESYNC_CONNECTED : NITRO_LIVESYNC_LISTENING);
+        ls_update_state(ls_count_clients() > 0 ? NITRO_LIVESYNC_CONNECTED : NITRO_LIVESYNC_LISTENING);
 
         {
-            int anyBoxStreaming = (sCloudNeedSnap || sCloudWantAllBoxes || sCloudWantSingleBox >= 0) ? 1 : 0, i;
+            int anyBoxStreaming = 0, i;
             for (i = 0; i < LS_MAX_WS_CLIENTS; i++) {
                 if (sWs[i].conn != NULL && (sWs[i].needHello || sWs[i].needSnapshot ||
                                             sWs[i].wantAllBoxes || sWs[i].wantSingleBox >= 0)) {
@@ -3358,7 +3135,7 @@ void NitroPort_LiveSyncPollGame(void)
         __atomic_store_n(&sBoxReq, ok ? 2 : 3, __ATOMIC_RELEASE);
         LightEvent_Signal(&sSnapDone);
     }
-    if (__atomic_load_n(&sEnabled, __ATOMIC_ACQUIRE) && (ls_count_clients() > 0 || sCloudWs != NULL)) {
+    if (__atomic_load_n(&sEnabled, __ATOMIC_ACQUIRE) && ls_count_clients() > 0) {
         if (__atomic_load_n(&sPartyDirty, __ATOMIC_ACQUIRE) &&
             !__atomic_load_n(&sPartyReady, __ATOMIC_ACQUIRE) &&
             sProvider.fill_party != NULL) {
@@ -3714,7 +3491,7 @@ void NitroPort_LiveSyncUpdatePlayerPos(uint16_t zoneId, int32_t x, int32_t y, in
     sPosStage.facing = facing;
     sPosPending = 1;
     LightLock_Unlock(&sLock);
-    if (ls_count_clients() > 0 || sCloudWs != NULL) {
+    if (ls_count_clients() > 0) {
         LightEvent_Signal(&sWake);
     }
 }

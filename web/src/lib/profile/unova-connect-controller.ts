@@ -129,6 +129,7 @@ export function createUnovaConnectController(ctx: ProfileRuntimeCtx): UnovaConne
   })();
   let _ucSubTab = 'lb';
   let _ucLoaded = { lb: false, saves: false, gifts: false, gts: false };
+  let _ucHealthChecked = false;
   let _ucGiftsCache: Array<any> = [];
   let _ucGtsCache: Array<any> = [];
 
@@ -182,6 +183,7 @@ export function createUnovaConnectController(ctx: ProfileRuntimeCtx): UnovaConne
   }
 
   async function ucCheckHealth(): Promise<any> {
+    _ucHealthChecked = true;
     const pill = getEl('uc-health-pill');
     const hero = getEl('uc-hero');
     const t0 = performance.now();
@@ -237,6 +239,7 @@ export function createUnovaConnectController(ctx: ProfileRuntimeCtx): UnovaConne
     UC.baseUrl = v;
     ucSaveCfg();
     _ucLoaded = { lb: false, saves: false, gifts: false, gts: false };
+    _ucHealthChecked = false;
     void ucCheckHealth();
     window.ucRefreshActive?.();
     closeUcSettingsDialog();
@@ -327,13 +330,13 @@ export function createUnovaConnectController(ctx: ProfileRuntimeCtx): UnovaConne
     document
       .querySelectorAll<HTMLElement>('.uc-pane')
       .forEach((p) => p.classList.toggle('active', p.dataset['ucpane'] === tab));
-    if (tab === 'lb') {
+    if (tab === 'lb' && !_ucLoaded.lb) {
       void window.ucLoadLeaderboard?.();
-    } else if (tab === 'saves') {
+    } else if (tab === 'saves' && !_ucLoaded.saves) {
       void window.ucLoadCloudSaves?.();
-    } else if (tab === 'gifts') {
+    } else if (tab === 'gifts' && !_ucLoaded.gifts) {
       void window.ucLoadGifts?.();
-    } else if (tab === 'gts') {
+    } else if (tab === 'gts' && !_ucLoaded.gts) {
       void window.ucLoadGts?.();
     }
   };
@@ -1177,14 +1180,10 @@ export function createUnovaConnectController(ctx: ProfileRuntimeCtx): UnovaConne
 
   function refreshUnovaTab(): void {
     ucSyncCfgUi();
-    void ucCheckHealth();
+    if (!_ucHealthChecked) {
+      void ucCheckHealth();
+    }
     window.ucSetSubTab?.(_ucSubTab);
-    if (!_ucLoaded.gifts) {
-      void window.ucLoadGifts?.();
-    }
-    if (!_ucLoaded.gts) {
-      void window.ucLoadGts?.();
-    }
   }
 
   return {

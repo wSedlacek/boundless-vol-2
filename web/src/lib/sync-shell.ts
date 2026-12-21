@@ -42,7 +42,7 @@ export const syncBody = `  <div class="pf-host" inert>
               <span class="pf-qr-copy"><b>Scan 3DS QR Code</b><span>Instant wireless connect via camera</span></span>
               <span class="icon-[lucide--chevron-right] size-4 shrink-0 text-muted-foreground" aria-hidden="true"></span>
             </div></div>
-            <div class="pf-or-div flex items-center gap-2.5 text-xs font-extrabold uppercase tracking-wider text-muted-foreground -my-0.5">or connect via pokebw.local / LAN IP / token</div>
+            <div class="pf-or-div flex items-center gap-2.5 text-xs font-extrabold uppercase tracking-wider text-muted-foreground -my-0.5">or enter your 3DS LAN IP</div>
             <div class="pf-sk h-[46px]"></div><div class="pf-sk">
               <div class="invisible flex items-center justify-between gap-2.5 py-2 px-3 border leading-none font-medium">
                 <span class="pf-toggle-lbl min-w-0"><b>Auto-Follow Battles &amp; Zones</b><span>Auto-scrolls guide &amp; checks off progress live</span></span>

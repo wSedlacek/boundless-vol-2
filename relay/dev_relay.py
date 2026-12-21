@@ -325,9 +325,6 @@ class RelayServer:
         self.memlinks: dict[str, dict[str, Any]] = {}
         self.gamesync_users: dict[int, dict[str, Any]] = {}
         self.gamesync_assets: dict[str, str] = {}
-        self.livesync_hosts: dict[str, list[ClientConn]] = {}
-        self.livesync_viewers: dict[str, list[ClientConn]] = {}
-        self.livesync_snapshots: dict[str, str] = {}
         self.dwc_rooms: dict[str, list[ClientConn]] = {}
 
     def _all_gifts_for(self, grp: str) -> list[dict[str, Any]]:
@@ -1535,69 +1532,6 @@ class RelayServer:
                     await writer.drain()
             finally:
                 self._detach(code, conn)
-                try:
-                    writer.close()
-                except Exception:
-                    pass
-            return
-
-        if path.startswith('/livesync/') and method == 'GET':
-            key = headers.get('sec-websocket-key')
-            if not key:
-                http_json('426 Upgrade Required', {'error': 'websocket_required'})
-                await writer.drain()
-                writer.close()
-                return
-            tok = path[len('/livesync/'):].strip('/')[:32] or 'DEFAULT'
-            is_host = qs.get('role') == 'host'
-            accept = base64.b64encode(hashlib.sha1((key + WS_GUID).encode('ascii')).digest()).decode('ascii')
-            writer.write(
-                f'HTTP/1.1 101 Switching Protocols\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Accept: {accept}\r\n\r\n'.encode('ascii')
-            )
-            await writer.drain()
-            conn = ClientConn(writer)
-            bucket = self.livesync_hosts if is_host else self.livesync_viewers
-            bucket.setdefault(tok, []).append(conn)
-            try:
-                if is_host:
-                    for v in list(self.livesync_viewers.get(tok, [])):
-                        v.send_json({'type': 'ls_host_online'})
-                        await v.writer.drain()
-                else:
-                    conn.send_json({'type': 'ls_connected', 'hostOnline': bool(self.livesync_hosts.get(tok))})
-                    if tok in self.livesync_snapshots:
-                        conn.writer.write(ws_frame(self.livesync_snapshots[tok].encode('utf-8'), 1))
-                    await writer.drain()
-                while True:
-                    msg = await ws_read_message(reader)
-                    if msg is None:
-                        break
-                    opcode, payload = msg
-                    if opcode == 0x8:
-                        break
-                    if opcode == 0x9:
-                        writer.write(ws_frame(payload, 0xA))
-                        await writer.drain()
-                        continue
-                    if opcode != 0x1:
-                        continue
-                    txt = payload.decode('utf-8', errors='replace')
-                    if is_host:
-                        if '"type":"snapshot"' in txt or '"type": "snapshot"' in txt:
-                            self.livesync_snapshots[tok] = txt
-                        for v in list(self.livesync_viewers.get(tok, [])):
-                            v.writer.write(ws_frame(txt.encode('utf-8'), 1))
-                            await v.writer.drain()
-                    else:
-                        for h in list(self.livesync_hosts.get(tok, [])):
-                            h.writer.write(ws_frame(txt.encode('utf-8'), 1))
-                            await h.writer.drain()
-            finally:
-                if conn in bucket.get(tok, []):
-                    bucket[tok].remove(conn)
-                if is_host and not self.livesync_hosts.get(tok):
-                    for v in list(self.livesync_viewers.get(tok, [])):
-                        v.send_json({'type': 'ls_host_offline'})
                 try:
                     writer.close()
                 except Exception:

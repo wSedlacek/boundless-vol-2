@@ -5,6 +5,7 @@
   import { resilientLazyModule } from '$lib/tasks';
   import ToolRoute from './tool-route.svelte';
   import ViewLoadError from './ViewLoadError.svelte';
+  import LiveSyncNetworkDiagram from './LiveSyncNetworkDiagram.svelte';
   import * as Field from '$lib/components/ui/field';
   import * as InputGroup from '$lib/components/ui/input-group';
   import * as RadioGroup from '$lib/components/ui/radio-group';
@@ -281,7 +282,7 @@
         <div
           class="pf-or-div flex items-center gap-2.5 font-mono text-[10px] font-bold uppercase tracking-[0.1em] text-muted-foreground -my-0.5"
         >
-          or connect via pokebw.local / LAN IP / token
+          or enter your 3DS LAN IP
         </div>
 
         <div
@@ -291,9 +292,9 @@
             type="text"
             class="flex-1 min-w-0 h-7 min-h-7 border-0 bg-transparent dark:bg-transparent shadow-none ring-0 focus-visible:ring-0 focus-visible:border-transparent rounded-[4px] px-2.5 py-0 font-mono text-[12.5px] font-bold"
             id="ls-host-input"
-            aria-label="3DS LiveSync host, LAN IP, or cloud token"
-            value="pokebw.local"
-            placeholder="pokebw.local, 10.0.0.46, or pokebw-xxxxxxxx"
+            aria-label="3DS LAN IP address"
+            value=""
+            placeholder="10.0.0.46 or 192.168.1.42"
             autocomplete="off"
             autocorrect="off"
             autocapitalize="off"
@@ -391,8 +392,8 @@
             <Input
               type="text"
               class="flex-1 min-w-0 h-7 min-h-7 border-0 bg-transparent dark:bg-transparent shadow-none ring-0 focus-visible:ring-0 focus-visible:border-transparent rounded-[4px] px-2 py-0 font-mono text-[11.5px]"
-              aria-label="Additional 3DS IP, hostname, or cloud token"
-              placeholder="Friend IP or pokebw-xxxxxxxx"
+              aria-label="Additional 3DS LAN IP address"
+              placeholder="10.0.0.48 or 192.168.1.48"
               bind:value={peerHostInput}
               autocomplete="off"
               autocorrect="off"
@@ -478,9 +479,7 @@
             class="pf-ls-msg text-xs font-medium text-muted-foreground leading-snug line-clamp-2 overflow-hidden"
             id="ls-msg"
           >
-            {location.protocol === 'https:'
-              ? 'Ready · Tap Connect to find pokebw.local on Wi-Fi, scan QR, or enter IP / Cloud Token'
-              : 'Ready · Ensure 3DS & browser are on the same Wi-Fi'}
+            Ready · Scan the 3DS QR code or enter your 3DS LAN IP
           </span>
         </div>
       </Card>
@@ -589,6 +588,8 @@
         </div>
       </Card>
     </div>
+
+    <LiveSyncNetworkDiagram />
   </ToolRoute>
 
   <!-- PAGE: TRAINER PROFILE OVERVIEW (dashboard) -->

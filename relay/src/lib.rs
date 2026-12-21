@@ -1336,6 +1336,18 @@ fn generate_room_code() -> Result<String> {
     Ok(out)
 }
 
+fn apply_cors(resp: Response) -> Result<Response> {
+    let h = resp.headers().clone();
+    h.set("Access-Control-Allow-Origin", "*")?;
+    h.set("Access-Control-Allow-Methods", "GET, POST, DELETE, OPTIONS")?;
+    h.set(
+        "Access-Control-Allow-Headers",
+        "Content-Type, Authorization, X-Backup-Token, X-Profile-Token, X-DreamRadar-Token",
+    )?;
+    h.set("Access-Control-Max-Age", "86400")?;
+    Ok(resp.with_headers(h))
+}
+
 fn cors_headers() -> Result<Headers> {
     let headers = Headers::new();
     headers.set("Access-Control-Allow-Origin", "*")?;
@@ -1669,7 +1681,6 @@ async fn main(req: Request, env: Env, _ctx: Context) -> Result<Response> {
                 "wm_tunnel",
                 "irc_tunnel",
                 "dwc_matchmaking",
-                "livesync_mirror",
                 "lan_tls",
                 "direct_trade",
                 "mystery_gift",
@@ -1714,16 +1725,6 @@ async fn main(req: Request, env: Env, _ctx: Context) -> Result<Response> {
         return stub.fetch_with_request(req).await;
     }
 
-    // Cloud LiveSync Mirror (HTTPS browser viewers <-> 3DS host over TLS WSS)
-    if let Some(raw_tok) = path.strip_prefix("/livesync/") {
-        let Some(tok) = sanitize_slug(raw_tok) else {
-            return Ok(Response::error("Invalid LiveSync token", 400)?.with_headers(cors_headers()?));
-        };
-        let namespace = env.durable_object("ROOMS")?;
-        let stub = namespace.id_from_name(&format!("ls:{tok}"))?.get_stub()?;
-        return stub.fetch_with_request(req).await;
-    }
-
     // Real-Time DWC Matchmaking & Wi-Fi Club Tunnel (/dwc/<bucket>)
     if let Some(raw_bucket) = path.strip_prefix("/dwc/") {
         let Some(bucket) = sanitize_slug(raw_bucket) else {
@@ -1735,6 +1736,33 @@ async fn main(req: Request, env: Env, _ctx: Context) -> Result<Response> {
     }
 
     // Route Mystery Gift, DPW GTS/Subway, GDS Videos/Musicals, PWT, Join Avenue, Memory Link, Game Sync, Profiles, Backups, and market endpoints to MarketDurableObject
+    if path == "/api/v1/lan/cert" && req.method() == Method::Get {
+        let cache = Cache::default();
+        let cache_key = url.as_str();
+        if let Ok(Some(hit)) = cache.get(cache_key, true).await {
+            return apply_cors(hit);
+        }
+        let namespace = env.durable_object("MARKET")?;
+        let stub = namespace.id_from_name("global")?.get_stub()?;
+        let mut resp = apply_cors(stub.fetch_with_request(req).await?)?;
+        let is_public = resp
+            .headers()
+            .get("Cache-Control")
+            .ok()
+            .flatten()
+            .map(|v| v.contains("public"))
+            .unwrap_or(false);
+        if is_public && resp.status_code() == 200 {
+            if let Ok(cloned) = resp.cloned() {
+                let key_owned = cache_key.to_string();
+                _ctx.wait_until(async move {
+                    let _ = Cache::default().put(&key_owned, cloned).await;
+                });
+            }
+        }
+        return Ok(resp);
+    }
+
     if path.starts_with("/api/v1/gifts")
         || path.starts_with("/api/v1/dreamradar")
         || path.starts_with("/api/v1/memorylink")
@@ -1754,7 +1782,7 @@ async fn main(req: Request, env: Env, _ctx: Context) -> Result<Response> {
         let namespace = env.durable_object("MARKET")?;
         let stub = namespace.id_from_name("global")?.get_stub()?;
         let resp = stub.fetch_with_request(req).await?;
-        return Ok(resp.with_headers(cors_headers()?));
+        return apply_cors(resp);
     }
 
     Ok(Response::error("Not found", 404)?.with_headers(cors_headers()?))
@@ -1871,27 +1899,6 @@ impl DurableObject for RoomDurableObject {
         let server = pair.server;
         let client = pair.client;
 
-        if path.starts_with("/livesync/") {
-            let role = query_param(&url, "role").unwrap_or_else(|| "viewer".to_string());
-            let tag = if role == "host" { "ls:host" } else { "ls:viewer" };
-            self.state.accept_websocket_with_tags(&server, &["mode:livesync", tag]);
-            if role == "host" {
-                let online_msg = "{\"type\":\"ls_host_online\"}";
-                for viewer in self.state.get_websockets_with_tag("ls:viewer") {
-                    let _ = viewer.send_with_str(online_msg);
-                }
-            } else {
-                let host_online = !self.state.get_websockets_with_tag("ls:host").is_empty();
-                let _ = server.send_with_str(
-                    &serde_json::json!({ "type": "ls_connected", "hostOnline": host_online }).to_string(),
-                );
-                if let Some(snap) = self.state.storage().get::<String>("ls_last_snapshot").await.ok().flatten() {
-                    let _ = server.send_with_str(&snap);
-                }
-            }
-            return Response::from_websocket(client);
-        }
-
         if let Some(raw_bucket) = path.strip_prefix("/dwc/") {
             let bucket = sanitize_slug(raw_bucket).unwrap_or_else(|| "default".to_string());
             let tag = format!("dwc:{bucket}");
@@ -1924,25 +1931,6 @@ impl DurableObject for RoomDurableObject {
                 Err(_) => return Ok(()),
             },
         };
-
-        // Cloud LiveSync Mirror mode (/livesync/<token>)
-        let tags = self.state.get_tags(&ws);
-        if tags.iter().any(|t| t == "mode:livesync") {
-            let is_host = tags.iter().any(|t| t == "ls:host");
-            if is_host {
-                if text.contains("\"type\":\"snapshot\"") && text.len() <= 192 * 1024 {
-                    let _ = self.state.storage().put("ls_last_snapshot", &text).await;
-                }
-                for viewer in self.state.get_websockets_with_tag("ls:viewer") {
-                    let _ = viewer.send_with_str(&text);
-                }
-            } else {
-                for host in self.state.get_websockets_with_tag("ls:host") {
-                    let _ = host.send_with_str(&text);
-                }
-            }
-            return Ok(());
-        }
 
         let parsed: ClientMsg = match serde_json::from_str(&text) {
             Ok(m) => m,
@@ -2362,18 +2350,6 @@ impl DurableObject for RoomDurableObject {
             }
             return Ok(());
         }
-        if tags.iter().any(|t| t == "mode:livesync") {
-            if tags.iter().any(|t| t == "ls:host") {
-                let remaining_hosts = self.state.get_websockets_with_tag("ls:host").len();
-                if remaining_hosts <= 1 {
-                    let offline_msg = "{\"type\":\"ls_host_offline\"}";
-                    for viewer in self.state.get_websockets_with_tag("ls:viewer") {
-                        let _ = viewer.send_with_str(offline_msg);
-                    }
-                }
-            }
-            return Ok(());
-        }
         self.detach_and_notify(&ws);
         Ok(())
     }
@@ -2384,18 +2360,6 @@ impl DurableObject for RoomDurableObject {
             if let Some(peer) = Self::read_peer(&ws) {
                 Self::write_peer(&ws, None);
                 self.broadcast_except(peer.id, &ServerMsg::DwcPeerLeft { aid: peer.gender });
-            }
-            return Ok(());
-        }
-        if tags.iter().any(|t| t == "mode:livesync") {
-            if tags.iter().any(|t| t == "ls:host") {
-                let remaining_hosts = self.state.get_websockets_with_tag("ls:host").len();
-                if remaining_hosts <= 1 {
-                    let offline_msg = "{\"type\":\"ls_host_offline\"}";
-                    for viewer in self.state.get_websockets_with_tag("ls:viewer") {
-                        let _ = viewer.send_with_str(offline_msg);
-                    }
-                }
             }
             return Ok(());
         }

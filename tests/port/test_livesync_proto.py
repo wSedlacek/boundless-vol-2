@@ -917,6 +917,44 @@ int main(void)
         self.assertIn('LiveSyncGame_BeginSuppressBagEvents', p14)
         self.assertIn('LiveSyncGame_EndSuppressBagEvents', p14)
 
+    def test_direct_lan_only_and_low_worker_traffic_contracts(self):
+        # 1. Cloud Mirror (/livesync/<token>) is completely removed across 3DS, Worker, and dev relay
+        ls3ds = (ROOT / '3ds_port/nitro/src/platform/livesync_3ds.c').read_text()
+        self.assertNotIn('sCloudWs', ls3ds)
+        self.assertNotIn('/livesync/', ls3ds)
+        self.assertNotIn('sCloudToken', ls3ds)
+
+        relay_lib = (ROOT / 'relay/src/lib.rs').read_text()
+        self.assertNotIn('/livesync/', relay_lib)
+        self.assertNotIn('livesync_mirror', relay_lib)
+
+        dev_relay = (ROOT / 'relay/dev_relay.py').read_text()
+        self.assertNotIn('/livesync/', dev_relay)
+
+        # 2. 3DS LiveSync caches wildcard TLS cert on SD and fetches via CDN-cached /api/v1/lan/cert
+        #    (no 8-minute polling, no /api/v1/lan/register, and no per-IP DNS registration).
+        self.assertIn('/api/v1/lan/cert', ls3ds)
+        self.assertIn('LS_TLS_RENEW_LEAD_MS', ls3ds)
+        self.assertNotIn('8ULL * 60ULL * 1000ULL', ls3ds)
+        self.assertNotIn('/api/v1/lan/register', ls3ds)
+        self.assertNotIn('NitroPort_LiveSyncRequestLanRefresh', ls3ds)
+
+        # 3. C-Gear panel has no Cloud Mirror option or LAN discovery refresh
+        p14 = (ROOT / 'patches/pokebw2/0014-livesync-and-linkroom.patch').read_text()
+        self.assertNotIn('NITRO_OPT_LIVESYNC_CLOUD_MIRROR', p14)
+        self.assertNotIn('NitroPort_LiveSyncRequestLanRefresh', p14)
+
+        # 4. Worker is strictly read-only for players (delegated stateless Bunny DNS, no /lan/discover,
+        #    no WAN IP hashing/storage, no CF A-record writes, CDN-cached /api/v1/lan/cert).
+        relay_lan = (ROOT / 'relay/src/lan_tls.rs').read_text()
+        self.assertIn('/api/v1/lan/cert', relay_lan)
+        self.assertIn('default_acme_challenge_fqdn', relay_lan)
+        self.assertNotIn('/api/v1/lan/discover', relay_lan)
+        self.assertNotIn('wan_discover_key', relay_lan)
+        self.assertNotIn('cf_dns_upsert_a', relay_lan)
+        self.assertNotIn('KEY_DNS_RECORDS', relay_lan)
+        self.assertTrue((ROOT / 'relay/bunny-dns/lan-tls.js').is_file())
+
 
 if __name__ == '__main__':
     unittest.main()

@@ -3,7 +3,6 @@ import type { CapDifficulty } from '../level-caps-data';
 import { profileTabs } from '../profile-controls.svelte';
 import { closeNativeDialog } from '../native-dialog';
 import { isElement, isHtmlElement, isHtmlInputElement, isNode } from '../dom-guards';
-import type { LanDiscoveredDevice } from '../livesync-url';
 import { trainerGuideRankMap } from '../trainer-guide-order';
 import type { initProfileEnhancements } from '../profile-enhancements';
 import type { RematchStatus, ShadowTrackerState } from '../save-flags';
@@ -364,14 +363,15 @@ export interface UnovaLiveSyncController {
   lsDefaultIdleMsg: () => string;
   lsHttpBase: () => string;
   lsWsUrl: (rawOverride?: string | null) => string;
-  lsDiscoverLanDevice: (preferredMdns?: string) => Promise<LanDiscoveredDevice | null>;
   lsFlushBurst: () => void;
   lsHandleMessage: (ev: { data: string }) => void;
   lsConnect: (hostOverride?: string | null) => void;
-  lsPassiveAutoDiscover: (preferredMdns: string, savedHost: string) => Promise<void>;
+  lsPassiveAutoDiscover: () => Promise<void>;
   lsParseQrPayload: (raw: string) => string;
   lsDecodeQrImageFile: (file: File | null | undefined) => Promise<string>;
   onVisibilityHidden: () => void;
+  onVisibilityVisible: () => void;
+  onNetworkOnline: () => void;
 }
 
 export interface ProfileIndexSets {
@@ -471,7 +471,6 @@ declare global {
       parseSave: (buf: ArrayBuffer | Uint8Array) => ParsedSave;
       importSaveBytes: (bytes: Uint8Array, fileName: string) => Promise<ParsedSave | null>;
       connectLiveSync: (hostOverride?: string | null) => void;
-      discoverLan: (preferredMdns?: string) => Promise<LanDiscoveredDevice | null>;
       resolveWsUrl: (raw?: string | null) => string;
       handleLiveMsg: (msg: string | { type?: string }) => void;
       onProfileShown: () => void;
@@ -611,6 +610,7 @@ export const PF_STORE_KEY = 'bb2_vol2_profile_v1';
 export const SH_STORE_KEY = 'bb2_vol2_shinyhunt_v1';
 export const LS_HOST_KEY = 'bb2_vol2_livesync_host';
 export const LS_PEERS_KEY = 'bb2_vol2_livesync_peers_v1';
+export const LS_RECENT_HOSTS_KEY = 'bb2_vol2_livesync_recent_hosts';
 export const LS_AF_KEY = 'bb2_vol2_ls_autofollow_v1';
 
 export const UNOVA_BADGES: ReadonlyArray<readonly [string, string, string]> = [

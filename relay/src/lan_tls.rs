@@ -1,4 +1,3 @@
-use std::collections::HashMap;
 use std::net::Ipv4Addr;
 
 use base64::engine::general_purpose::{STANDARD as B64_STD, URL_SAFE_NO_PAD as B64_URL};
@@ -18,10 +17,6 @@ const DEFAULT_ACME_DIR: &str = "https://acme-v02.api.letsencrypt.org/directory";
 const RENEW_WINDOW_MS: u64 = 30 * 24 * 60 * 60 * 1000; // Renew when < 30 days remain
 const ORDER_RETRY_COOLDOWN_MS: u64 = 60 * 1000; // Minimum 60s between failed order retries
 const ORDER_STALE_MS: u64 = 10 * 60 * 1000; // Abandon stuck orders after 10 minutes
-const MAX_CACHED_DNS_IPS: usize = 850; // Stay safely under CF Free 1,000 record zone cap
-const PRUNE_TARGET_DNS_IPS: usize = 750;
-const DISCOVER_TTL_MS: u64 = 20 * 60 * 1000; // 20-minute LAN discovery TTL
-const MAX_DEVICES_PER_WAN: usize = 8;
 const DNS_PROPAGATION_WAIT_MS: i64 = 12_000;
 const ACME_POLL_WAIT_MS: i64 = 4_000;
 const MAX_ORDER_ATTEMPTS: u32 = 20;
@@ -29,7 +24,6 @@ const MAX_ORDER_ATTEMPTS: u32 = 20;
 const KEY_ACCOUNT: &str = "lan_tls:account";
 const KEY_CERT: &str = "lan_tls:cert";
 const KEY_ORDER: &str = "lan_tls:order";
-const KEY_DNS_RECORDS: &str = "lan_tls:dns_records";
 const KEY_LAST_ERROR: &str = "lan_tls:last_error";
 
 #[derive(Clone, Debug, Serialize, Deserialize)]
@@ -66,13 +60,6 @@ struct PendingAcmeOrder {
     started_at_ms: u64,
 }
 
-#[derive(Clone, Debug, Serialize, Deserialize)]
-struct LanDnsEntry {
-    record_id: String,
-    hostname: String,
-    last_seen_ms: u64,
-}
-
 #[derive(Clone, Debug, Default, Serialize, Deserialize)]
 struct LastErrorState {
     message: String,
@@ -86,20 +73,7 @@ pub struct LanRegisterReq {
     #[serde(default)]
     pub port: Option<u16>,
     #[serde(default)]
-    pub mdns: String,
-    #[serde(default)]
     pub have_expires_at_ms: u64,
-}
-
-#[derive(Clone, Debug, Serialize, Deserialize)]
-#[serde(rename_all = "camelCase")]
-struct LanDiscoveredDevice {
-    ip: String,
-    port: u16,
-    hostname: String,
-    wss_url: String,
-    mdns: String,
-    last_seen_ms: u64,
 }
 
 #[derive(Debug, Deserialize)]
@@ -132,39 +106,21 @@ pub fn lan_hostname_for_ip(ip: Ipv4Addr, domain: &str) -> String {
     format!("{a}-{b}-{c}-{d}.{domain}")
 }
 
-fn wan_discover_key(req: &Request) -> Option<String> {
-    let raw = req
-        .headers()
-        .get("cf-connecting-ip")
-        .ok()
-        .flatten()
-        .or_else(|| req.headers().get("x-forwarded-for").ok().flatten())?;
-    let ip = raw.split(',').next()?.trim();
-    if ip.is_empty() {
-        return None;
+/// Default Cloudflare TXT target for ACME DNS-01 when `domain` (e.g. `lan.pokebw.dev`)
+/// is delegated to Bunny Scriptable DNS with `_acme-challenge.lan.pokebw.dev CNAME _acme-challenge.pokebw.dev`.
+pub fn default_acme_challenge_fqdn(domain: &str) -> String {
+    let clean = domain.trim().trim_end_matches('.');
+    if let Some((_, parent)) = clean.split_once('.') {
+        if parent.contains('.') {
+            return format!("_acme-challenge.{parent}");
+        }
     }
-    let digest = Sha256::digest(ip.as_bytes());
-    let mut hex = String::with_capacity(32);
-    for b in &digest[..16] {
-        use std::fmt::Write as _;
-        let _ = write!(&mut hex, "{b:02x}");
-    }
-    Some(format!("lan_discover:{hex}"))
+    format!("_acme-challenge.{clean}")
 }
 
-fn sanitize_mdns_name(raw: &str) -> String {
-    let cleaned: String = raw
-        .trim()
-        .to_ascii_lowercase()
-        .chars()
-        .filter(|c| c.is_ascii_alphanumeric() || *c == '-' || *c == '.')
-        .take(40)
-        .collect();
-    if cleaned.is_empty() {
-        "pokebw.local".to_string()
-    } else {
-        cleaned
-    }
+fn acme_challenge_fqdn(env: &Env, domain: &str) -> String {
+    let fallback = default_acme_challenge_fqdn(domain);
+    env_var_or(env, "LAN_ACME_CHALLENGE_NAME", &fallback)
 }
 
 fn der_len(len: usize) -> Vec<u8> {
@@ -516,91 +472,6 @@ async fn cf_resolve_zone_id(env: &Env, token: &str, domain: &str) -> Result<Stri
     Err(Error::RustError(format!(
         "CF zone lookup failed for {apex} (HTTP {})",
         resp.status
-    )))
-}
-
-async fn cf_dns_upsert_a(
-    token: &str,
-    zone_id: &str,
-    fqdn: &str,
-    ip: &str,
-) -> Result<String> {
-    let auth = format!("Bearer {token}");
-    let list_url = format!(
-        "https://api.cloudflare.com/client/v4/zones/{zone_id}/dns_records?type=A&name={fqdn}"
-    );
-    let list_resp = http_call(Method::Get, &list_url, &[("Authorization", &auth)], None).await?;
-    let list_json: serde_json::Value = serde_json::from_str(&list_resp.body)
-        .map_err(|e| Error::RustError(format!("CF DNS list parse: {e}")))?;
-    if let Some(existing) = list_json
-        .get("result")
-        .and_then(|r| r.as_array())
-        .and_then(|a| a.first())
-    {
-        let rec_id = existing.get("id").and_then(|v| v.as_str()).unwrap_or("");
-        let content = existing.get("content").and_then(|v| v.as_str()).unwrap_or("");
-        if !rec_id.is_empty() && content == ip {
-            return Ok(rec_id.to_string());
-        }
-        if !rec_id.is_empty() {
-            let put_url = format!(
-                "https://api.cloudflare.com/client/v4/zones/{zone_id}/dns_records/{rec_id}"
-            );
-            let payload = serde_json::json!({
-                "type": "A",
-                "name": fqdn,
-                "content": ip,
-                "ttl": 300,
-                "proxied": false
-            })
-            .to_string();
-            let resp = http_call(
-                Method::Put,
-                &put_url,
-                &[("Authorization", &auth), ("Content-Type", "application/json")],
-                Some(payload),
-            )
-            .await?;
-            if resp.status >= 200 && resp.status < 300 {
-                return Ok(rec_id.to_string());
-            }
-            return Err(Error::RustError(format!(
-                "CF DNS PUT A failed (HTTP {}): {}",
-                resp.status, resp.body
-            )));
-        }
-    }
-
-    let post_url = format!("https://api.cloudflare.com/client/v4/zones/{zone_id}/dns_records");
-    let payload = serde_json::json!({
-        "type": "A",
-        "name": fqdn,
-        "content": ip,
-        "ttl": 300,
-        "proxied": false
-    })
-    .to_string();
-    let resp = http_call(
-        Method::Post,
-        &post_url,
-        &[("Authorization", &auth), ("Content-Type", "application/json")],
-        Some(payload),
-    )
-    .await?;
-    let val: serde_json::Value = serde_json::from_str(&resp.body)
-        .map_err(|e| Error::RustError(format!("CF DNS POST A parse: {e}")))?;
-    if resp.status >= 200 && resp.status < 300 {
-        if let Some(id) = val
-            .get("result")
-            .and_then(|r| r.get("id"))
-            .and_then(|i| i.as_str())
-        {
-            return Ok(id.to_string());
-        }
-    }
-    Err(Error::RustError(format!(
-        "CF DNS POST A failed (HTTP {}): {}",
-        resp.status, resp.body
     )))
 }
 
@@ -959,7 +830,7 @@ pub async fn start_order_if_needed(
         .and_then(|v| v.as_str())
         .ok_or_else(|| Error::RustError("ACME dns-01 missing token".to_string()))?;
 
-    let txt_fqdn = format!("_acme-challenge.{domain}");
+    let txt_fqdn = acme_challenge_fqdn(env, &domain);
     let txt_val = dns01_txt_value(token, &acc_key);
     let dns_record_id = cf_dns_replace_acme_txt(&cf_token, &zone_id, &txt_fqdn, &txt_val).await?;
 
@@ -1159,34 +1030,6 @@ pub async fn step_pending_order(storage: &Storage, env: &Env) -> Result<serde_js
     }))
 }
 
-async fn prune_old_dns_records(
-    storage: &Storage,
-    env: &Env,
-    records: &mut HashMap<String, LanDnsEntry>,
-    domain: &str,
-) {
-    if records.len() <= MAX_CACHED_DNS_IPS {
-        return;
-    }
-    let Some(token) = env_secret_opt(env, "CF_DNS_TOKEN") else {
-        return;
-    };
-    let Ok(zone_id) = cf_resolve_zone_id(env, &token, domain).await else {
-        return;
-    };
-    let mut entries: Vec<(String, u64, String)> = records
-        .iter()
-        .map(|(ip, e)| (ip.clone(), e.last_seen_ms, e.record_id.clone()))
-        .collect();
-    entries.sort_by_key(|(_, seen, _)| *seen);
-    let remove_count = entries.len().saturating_sub(PRUNE_TARGET_DNS_IPS);
-    for (ip, _, rec_id) in entries.into_iter().take(remove_count) {
-        cf_dns_delete(&token, &zone_id, &rec_id).await;
-        records.remove(&ip);
-    }
-    let _ = storage.put(KEY_DNS_RECORDS, records).await;
-}
-
 pub async fn handle_lan_request(
     storage: &Storage,
     env: &Env,
@@ -1196,17 +1039,12 @@ pub async fn handle_lan_request(
 ) -> Result<Response> {
     let domain = env_var_or(env, "LAN_TLS_DOMAIN", DEFAULT_LAN_DOMAIN);
     let wildcard = format!("*.{domain}");
+    let acme_txt_fqdn = acme_challenge_fqdn(env, &domain);
 
     if path == "/api/v1/lan/status" && method == Method::Get {
         let cert = storage.get::<CachedWildcardCert>(KEY_CERT).await.ok().flatten();
         let order = storage.get::<PendingAcmeOrder>(KEY_ORDER).await.ok().flatten();
         let last_err = storage.get::<LastErrorState>(KEY_LAST_ERROR).await.ok().flatten();
-        let records = storage
-            .get::<HashMap<String, LanDnsEntry>>(KEY_DNS_RECORDS)
-            .await
-            .ok()
-            .flatten()
-            .unwrap_or_default();
         let now_ms = worker::Date::now().as_millis();
         let cert_valid = cert
             .as_ref()
@@ -1216,15 +1054,57 @@ pub async fn handle_lan_request(
             "ok": true,
             "domain": domain,
             "wildcard": wildcard,
+            "dnsMode": "delegated-stateless",
+            "acmeChallengeName": acme_txt_fqdn,
             "cfTokenConfigured": env_secret_opt(env, "CF_DNS_TOKEN").is_some(),
             "certReady": cert_valid,
             "issuedAtMs": cert.as_ref().map(|c| c.issued_at_ms).unwrap_or(0),
             "expiresAtMs": cert.as_ref().map(|c| c.expires_at_ms).unwrap_or(0),
             "pendingOrderState": order.as_ref().map(|o| o.state.as_str()).unwrap_or(""),
             "pendingOrderAttempts": order.as_ref().map(|o| o.attempts).unwrap_or(0),
-            "lastError": last_err.as_ref().map(|e| e.message.as_str()).unwrap_or(""),
-            "registeredIpCount": records.len()
+            "lastError": last_err.as_ref().map(|e| e.message.as_str()).unwrap_or("")
         }));
+    }
+
+    if path == "/api/v1/lan/cert" && method == Method::Get {
+        let now_ms = worker::Date::now().as_millis();
+        let cert = storage.get::<CachedWildcardCert>(KEY_CERT).await.ok().flatten();
+        if cert_needs_renewal(cert.as_ref(), &domain, now_ms) {
+            let _ = start_order_if_needed(storage, env, false).await;
+        }
+        let order = storage.get::<PendingAcmeOrder>(KEY_ORDER).await.ok().flatten();
+        let cert_valid = cert
+            .as_ref()
+            .map(|c| c.domain == domain && c.expires_at_ms > now_ms)
+            .unwrap_or(false);
+        let mut resp_obj = serde_json::json!({
+            "ok": true,
+            "domain": domain,
+            "wildcard": wildcard,
+            "certReady": cert_valid,
+            "certExpiresAtMs": cert.as_ref().map(|c| c.expires_at_ms).unwrap_or(0),
+            "certStatus": if cert_valid {
+                "ready"
+            } else if let Some(ref o) = order {
+                o.state.as_str()
+            } else {
+                "pending"
+            }
+        });
+        if cert_valid {
+            if let Some(c) = cert {
+                resp_obj["certPem"] = serde_json::Value::String(c.cert_pem);
+                resp_obj["keyPem"] = serde_json::Value::String(c.key_pem);
+            }
+        }
+        let mut resp = Response::from_json(&resp_obj)?;
+        let cache_ctrl = if cert_valid {
+            "public, max-age=3600"
+        } else {
+            "no-store"
+        };
+        let _ = resp.headers_mut().set("Cache-Control", cache_ctrl);
+        return Ok(resp);
     }
 
     if path == "/api/v1/lan/renew" && method == Method::Post {
@@ -1245,13 +1125,6 @@ pub async fn handle_lan_request(
     }
 
     if path == "/api/v1/lan/cron" && method == Method::Post {
-        let mut records = storage
-            .get::<HashMap<String, LanDnsEntry>>(KEY_DNS_RECORDS)
-            .await
-            .ok()
-            .flatten()
-            .unwrap_or_default();
-        prune_old_dns_records(storage, env, &mut records, &domain).await;
         let res = start_order_if_needed(storage, env, false).await;
         return match res {
             Ok(v) => Response::from_json(&serde_json::json!({ "ok": true, "result": v })),
@@ -1259,39 +1132,9 @@ pub async fn handle_lan_request(
         };
     }
 
-    if path == "/api/v1/lan/discover" && method == Method::Get {
-        let now_ms = worker::Date::now().as_millis();
-        let url = req.url()?;
-        let want_mdns = url
-            .query_pairs()
-            .find(|(k, _)| k == "mdns")
-            .map(|(_, v)| sanitize_mdns_name(&v));
-        let mut devices: Vec<LanDiscoveredDevice> = if let Some(dkey) = wan_discover_key(&req) {
-            storage
-                .get::<Vec<LanDiscoveredDevice>>(&dkey)
-                .await
-                .ok()
-                .flatten()
-                .unwrap_or_default()
-        } else {
-            Vec::new()
-        };
-        devices.retain(|d| now_ms.saturating_sub(d.last_seen_ms) <= DISCOVER_TTL_MS);
-        devices.sort_by(|a, b| b.last_seen_ms.cmp(&a.last_seen_ms));
-        let matched = want_mdns
-            .as_deref()
-            .and_then(|want| devices.iter().find(|d| d.mdns == want).cloned())
-            .or_else(|| devices.first().cloned());
-        return Response::from_json(&serde_json::json!({
-            "ok": true,
-            "domain": domain,
-            "devices": devices,
-            "matched": matched
-        }));
-    }
-
+    // Legacy read-only compatibility shim for older 3DS builds (zero DNS or DO writes).
+    // Current 3DS builds fetch the edge-cached cert directly via GET /api/v1/lan/cert.
     if path == "/api/v1/lan/register" && method == Method::Post {
-        let discover_key = wan_discover_key(&req);
         let body: LanRegisterReq = req.json().await?;
         let Some(ip_addr) = parse_rfc1918_ipv4(&body.ip) else {
             return Response::error("Only RFC1918 private LAN IPv4 addresses are allowed", 400);
@@ -1299,66 +1142,8 @@ pub async fn handle_lan_request(
         let ip_str = ip_addr.to_string();
         let hostname = lan_hostname_for_ip(ip_addr, &domain);
         let port = body.port.unwrap_or(8765);
-        let mdns = sanitize_mdns_name(&body.mdns);
         let wss_url = format!("wss://{hostname}:{port}/ws");
         let now_ms = worker::Date::now().as_millis();
-
-        // Record ephemeral same-WAN-IP discovery entry for zero-config browser auto-discovery
-        if let Some(dkey) = discover_key {
-            let mut list = storage
-                .get::<Vec<LanDiscoveredDevice>>(&dkey)
-                .await
-                .ok()
-                .flatten()
-                .unwrap_or_default();
-            list.retain(|d| {
-                now_ms.saturating_sub(d.last_seen_ms) <= DISCOVER_TTL_MS
-                    && !(d.ip == ip_str && d.port == port)
-            });
-            list.push(LanDiscoveredDevice {
-                ip: ip_str.clone(),
-                port,
-                hostname: hostname.clone(),
-                wss_url: wss_url.clone(),
-                mdns: mdns.clone(),
-                last_seen_ms: now_ms,
-            });
-            list.sort_by(|a, b| b.last_seen_ms.cmp(&a.last_seen_ms));
-            list.truncate(MAX_DEVICES_PER_WAN);
-            let _ = storage.put(&dkey, &list).await;
-        }
-
-        // Ensure DNS A record exists for <a-b-c-d>.lan.pokebw.dev -> a.b.c.d
-        let mut records = storage
-            .get::<HashMap<String, LanDnsEntry>>(KEY_DNS_RECORDS)
-            .await
-            .ok()
-            .flatten()
-            .unwrap_or_default();
-        let need_cf_upsert = match records.get_mut(&ip_str) {
-            Some(entry) if entry.hostname == hostname => {
-                entry.last_seen_ms = now_ms;
-                false
-            }
-            _ => true,
-        };
-        if need_cf_upsert {
-            let Some(cf_token) = env_secret_opt(env, "CF_DNS_TOKEN") else {
-                return Response::error("CF_DNS_TOKEN secret not configured", 503);
-            };
-            let zone_id = cf_resolve_zone_id(env, &cf_token, &domain).await?;
-            let rec_id = cf_dns_upsert_a(&cf_token, &zone_id, &hostname, &ip_str).await?;
-            records.insert(
-                ip_str.clone(),
-                LanDnsEntry {
-                    record_id: rec_id,
-                    hostname: hostname.clone(),
-                    last_seen_ms: now_ms,
-                },
-            );
-            prune_old_dns_records(storage, env, &mut records, &domain).await;
-        }
-        storage.put(KEY_DNS_RECORDS, &records).await?;
 
         // Kick off automated cert issuance/renewal in background if needed
         let cert = storage.get::<CachedWildcardCert>(KEY_CERT).await.ok().flatten();
@@ -1411,6 +1196,14 @@ mod tests {
         assert_eq!(
             lan_hostname_for_ip(parse_rfc1918_ipv4("192.168.1.42").unwrap(), "lan.pokebw.dev"),
             "192-168-1-42.lan.pokebw.dev"
+        );
+        assert_eq!(
+            default_acme_challenge_fqdn("lan.pokebw.dev"),
+            "_acme-challenge.pokebw.dev"
+        );
+        assert_eq!(
+            default_acme_challenge_fqdn("pokebw.dev"),
+            "_acme-challenge.pokebw.dev"
         );
         assert!(parse_rfc1918_ipv4("10.0.0.5").is_some());
         assert!(parse_rfc1918_ipv4("172.16.0.1").is_some());

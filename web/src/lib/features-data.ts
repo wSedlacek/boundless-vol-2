@@ -598,8 +598,8 @@ export const FEATURE_GROUPS: ReadonlyArray<FeatureGroup> = [
         blurb:
           'Wireless progress mirror from the New 3DS CIA to this Strategy Guide (not available on DS or emulator builds).',
         details:
-          'Toggle LiveSync from Options / Title Game Sync Settings (livesync_autostart in settings.bin). Direct LAN uses *.lan.pokebw.dev TLS so the guide talks to your 3DS on the same Wi-Fi with zero relayed game traffic; Cloud Mirror is available when LAN TLS is not. Saves stay the 1 MiB Boundless layout and remain portable with DS/emulator files.',
-        tags: ['LiveSync', 'LAN', 'Cloud'],
+          'Toggle LiveSync from Options / Title Game Sync Settings (livesync_autostart in settings.bin). Direct LAN uses *.lan.pokebw.dev TLS via stateless Bunny Scriptable DNS so the guide talks straight to your 3DS on the same Wi-Fi. Saves stay the 1 MiB Boundless layout and remain portable with DS/emulator files.',
+        tags: ['LiveSync', 'LAN', 'TLS'],
         guideHref: 'vol-sync',
         guideLabel: 'Open LiveSync',
       },

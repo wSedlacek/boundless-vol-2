@@ -3,15 +3,16 @@ import { isElement } from '../dom-guards';
 import { decodeImage, withObjectUrl } from '../image-effects';
 import {
   describeLiveSyncConnection,
-  extractMdnsHost,
   httpBaseFromWsUrl,
+  isLanTlsWsUrl,
   isLoopbackWsUrl,
-  lanDiscoverUrl,
+  normalizeSavedLanHost,
   parseLiveSyncQrPayload,
+  parseSavedLanHosts,
+  recordSavedLanHost,
   resolveLiveSyncWsUrl,
-  selectDiscoveredLanDevice,
 } from '../livesync-url';
-import type { LanDiscoveredDevice, LiveSyncConnectionMeta, LiveSyncResolveOptions } from '../livesync-url';
+import type { LiveSyncConnectionMeta, LiveSyncResolveOptions } from '../livesync-url';
 import { closeNativeDialog, isNativeDialogOpen, openNativeDialog } from '../native-dialog';
 import { deviceJson, deviceSave } from '../requests';
 import { evaluateSpecialRules } from '../save-flags';
@@ -47,6 +48,7 @@ import {
   JOHTO_BADGES,
   LS_HOST_KEY,
   LS_PEERS_KEY,
+  LS_RECENT_HOSTS_KEY,
   SEASON_LABELS,
   UNOVA_BADGES,
   __loadJsQr,
@@ -111,6 +113,28 @@ function lsFocusPeerOnMapImpl(id: string): void {
   openForPeer();
 }
 
+function lsReadRecentHosts(): Array<string> {
+  try {
+    return parseSavedLanHosts(localStorage.getItem(LS_RECENT_HOSTS_KEY), localStorage.getItem(LS_HOST_KEY));
+  } catch {
+    return [];
+  }
+}
+
+function lsRememberVerifiedHost(hostOrWsUrl: string): void {
+  const norm = normalizeSavedLanHost(hostOrWsUrl);
+  if (!norm) {
+    return;
+  }
+  try {
+    const next = recordSavedLanHost(lsReadRecentHosts(), norm);
+    localStorage.setItem(LS_RECENT_HOSTS_KEY, JSON.stringify(next));
+    localStorage.setItem(LS_HOST_KEY, norm);
+  } catch {
+    /* ignore storage error */
+  }
+}
+
 function lsQrSetStatus(msg: string, cls?: string): void {
   const el = getEl('ls-qr-status');
   if (!el) {
@@ -132,6 +156,10 @@ function lsDecodeCanvas(canvas: HTMLCanvasElement, canvasCtx: CanvasRenderingCon
   const imgData = canvasCtx.getImageData(0, 0, w, h);
   const hit = window.jsQR(imgData.data, w, h, { inversionAttempts: 'attemptBoth' });
   return hit?.data ? hit.data : '';
+}
+
+function lsDefaultIdleMsg(): string {
+  return 'Ready · Scan the 3DS QR code or enter your 3DS LAN IP';
 }
 
 export function createUnovaLiveSyncController(ctx: ProfileRuntimeCtx): UnovaLiveSyncController {
@@ -186,19 +214,19 @@ export function createUnovaLiveSyncController(ctx: ProfileRuntimeCtx): UnovaLive
   const shOnLiveShinyCaught = (speciesId: number) => ctx.shinyVault.shOnLiveShinyCaught(speciesId);
 
   const unova = createUnovaConnectController(ctx);
-  const ucBase = () => unova.ucBase();
   const ucDiscoverFromLiveSync = () => unova.ucDiscoverFromLiveSync();
 
-  // 3. 3DS C-Gear LiveSync WebSocket + HTTP Client (Direct LAN TLS / Cloud / LAN, shared across tabs)
+  // 3. 3DS C-Gear LiveSync WebSocket + HTTP Client (Direct LAN TLS / LAN, shared across tabs)
   const _lsBus = createLiveSyncBus();
   let _ws: SharedLiveSocket | null = null;
   let _wsConnSeq = 0;
-  let _wsDiscovering = false;
   let _wsHost = '';
   let _wsIntentional = false;
   let _wsMode = 'lan';
   let _wsResolvedUrl = '';
   let _wsSharedFollower = false;
+  let _passiveProbeInFlight = false;
+  let _lastPassiveProbeAt = 0;
   const _wsReconnect = createReconnectController(() => {
     lsConnect(_wsHost);
   }, liveSyncReconnectSchedule);
@@ -218,21 +246,12 @@ export function createUnovaLiveSyncController(ctx: ProfileRuntimeCtx): UnovaLive
   }
   const MAX_PEER_SESSIONS = 6;
   const _peerRuntimes = new Map<string, PeerRuntime>();
-
-  function lsRelayBase(): string {
-    return typeof ucBase === 'function' ? ucBase() : 'https://unova-link.arcanus-studio.workers.dev';
-  }
   function lsResolveOpts(): LiveSyncResolveOptions {
-    return { isHttps: lsIsHttpsPage(), relayBaseUrl: lsRelayBase() };
-  }
-  function lsDefaultIdleMsg(): string {
-    return lsIsHttpsPage()
-      ? 'Ready · Tap Connect to find pokebw.local on Wi-Fi, scan QR, or enter IP / Cloud Token'
-      : 'Ready · Ensure 3DS & browser are on the same Wi-Fi';
+    return { isHttps: lsIsHttpsPage() };
   }
   function lsHttpBase(): string {
     const wsUrl = lsWsUrl();
-    const fallback = _wsHost || getInputEl('ls-host-input')?.value || 'pokebw.local:8765';
+    const fallback = _wsHost || getInputEl('ls-host-input')?.value || '';
     return httpBaseFromWsUrl(wsUrl, fallback);
   }
   function lsWsUrl(rawOverride?: string | null): string {
@@ -249,19 +268,6 @@ export function createUnovaLiveSyncController(ctx: ProfileRuntimeCtx): UnovaLive
     ).trim();
     return resolveLiveSyncWsUrl(raw, lsResolveOpts());
   }
-  async function lsDiscoverLanDevice(preferredMdns?: string): Promise<LanDiscoveredDevice | null> {
-    try {
-      const data = await Effect.runPromise(
-        deviceJson<Parameters<typeof selectDiscoveredLanDevice>[0]>(
-          lanDiscoverUrl(preferredMdns || '', lsRelayBase()),
-          4000,
-        ),
-      );
-      return selectDiscoveredLanDevice(data, preferredMdns || '');
-    } catch {
-      return null;
-    }
-  }
   const LS_PILL_CLASSES: Record<string, string> = {
     live: 'is-ok',
     connecting: 'is-warn',
@@ -277,7 +283,7 @@ export function createUnovaLiveSyncController(ctx: ProfileRuntimeCtx): UnovaLive
     const liveTools = getEl('pf-ls-live-tools');
     const lsCard = getEl('pf-ls-card');
     const liveBar = getEl('ls-live-bar');
-    const isRetrying = state === 'error' && Boolean(_ws || _wsReconnect.isPending() || _wsDiscovering);
+    const isRetrying = state === 'error' && Boolean(_ws || _wsReconnect.isPending());
     if (pill) {
       pill.className = `pf-pill ${LS_PILL_CLASSES[state] || ''}`;
       let pillLabel = 'Offline';
@@ -726,7 +732,6 @@ export function createUnovaLiveSyncController(ctx: ProfileRuntimeCtx): UnovaLive
 
   const WS_MODE_PREFIX: Record<string, string> = {
     'lan-tls': 'Direct LAN TLS · ',
-    cloud: 'Cloud Mirror · ',
   };
   const MON_EVENT_VERBS: Record<string, string> = {
     pokemon_caught: 'Caught',
@@ -1250,20 +1255,12 @@ export function createUnovaLiveSyncController(ctx: ProfileRuntimeCtx): UnovaLive
     }
     const conn: LiveSyncConnectionMeta = describeLiveSyncConnection(url);
     const isLanTls = conn.mode === 'lan-tls';
-    const isCloud = conn.mode === 'cloud';
     const shortLbl =
       isLanTls && displayHint && displayHint !== conn.label ? `${displayHint} · ${conn.label}` : conn.label;
     _wsResolvedUrl = url;
     _wsMode = conn.mode;
     _wsSharedFollower = false;
-    lsSetUi(
-      'connecting',
-      isLanTls
-        ? `Connecting directly over LAN TLS (${shortLbl})…`
-        : isCloud
-          ? 'Connecting via Cloud Mirror (' + shortLbl + ')…'
-          : 'Connecting to ' + url + '…',
-    );
+    lsSetUi('connecting', isLanTls ? `Connecting directly over LAN TLS (${shortLbl})…` : 'Connecting to ' + url + '…');
     const shared = openSharedLiveSocket(_lsBus, url, {
       onState: (state, errDetail, role) => {
         if (seq !== _wsConnSeq || _ws !== shared) {
@@ -1274,24 +1271,16 @@ export function createUnovaLiveSyncController(ctx: ProfileRuntimeCtx): UnovaLive
         if (state === 'live') {
           _wsReconnect.reset();
           _wsMode = conn.mode;
-          lsSetUi(
-            'live',
-            isLanTls
-              ? `${sharedTag}Direct LAN TLS · ${shortLbl}`
-              : isCloud
-                ? `${sharedTag}Live via Cloud Mirror · ${shortLbl}`
-                : `${sharedTag}Connected to ${url}`,
-          );
+          if (isLanTls) {
+            lsRememberVerifiedHost(url);
+          }
+          lsSetUi('live', isLanTls ? `${sharedTag}Direct LAN TLS · ${shortLbl}` : `${sharedTag}Connected to ${url}`);
           return;
         }
         if (state === 'connecting') {
           lsSetUi(
             'connecting',
-            isLanTls
-              ? `Connecting directly over LAN TLS (${shortLbl})…`
-              : isCloud
-                ? 'Connecting via Cloud Mirror (' + shortLbl + ')…'
-                : 'Connecting to ' + url + '…',
+            isLanTls ? `Connecting directly over LAN TLS (${shortLbl})…` : 'Connecting to ' + url + '…',
           );
           return;
         }
@@ -1299,14 +1288,12 @@ export function createUnovaLiveSyncController(ctx: ProfileRuntimeCtx): UnovaLive
           lsSetUi(
             'error',
             errDetail
-              ? `WebSocket blocked or invalid URL (${errDetail}). Enter pokebw.local, a 3DS LAN IP, or Cloud Token.`
+              ? `WebSocket blocked or invalid URL (${errDetail}). Enter your 3DS LAN IP (e.g. 10.0.0.46).`
               : isLanTls
                 ? `Could not reach 3DS at ${
                     conn.lanHost || conn.label
-                  }. Check same Wi-Fi, LiveSync ON, DNS rebind, or Cloud Token.`
-                : isCloud
-                  ? 'Could not reach Cloud Mirror (' + shortLbl + '). Check 3DS Wi-Fi & C-Gear ONLINE.'
-                  : 'Could not reach ' + url + '. Make sure C-Gear is ON and both devices are on the same Wi-Fi.',
+                  }. Check same Wi-Fi, LiveSync ON, and router DNS rebind protection.`
+                : 'Could not reach ' + url + '. Make sure C-Gear is ON and both devices are on the same Wi-Fi.',
           );
         }
       },
@@ -1317,7 +1304,7 @@ export function createUnovaLiveSyncController(ctx: ProfileRuntimeCtx): UnovaLive
         if (role === 'leader') {
           shared.send(JSON.stringify({ type: 'request_snapshot' }));
         }
-        if (!isCloud && typeof ucDiscoverFromLiveSync === 'function') {
+        if (typeof ucDiscoverFromLiveSync === 'function') {
           void ucDiscoverFromLiveSync();
         }
       },
@@ -1354,17 +1341,7 @@ export function createUnovaLiveSyncController(ctx: ProfileRuntimeCtx): UnovaLive
       _wsHost = String(hostOverride).trim();
       const inp = getInputEl('ls-host-input');
       if (inp) {
-        const cloudM = /\/livesync\/([a-z0-9_-]+)\/?$/i.exec(_wsHost);
-        if (
-          cloudM?.[1] &&
-          _wsHost.toLowerCase().includes(
-            ucBase()
-              .replace(/^https?:\/\//i, '')
-              .toLowerCase(),
-          )
-        ) {
-          inp.value = cloudM[1];
-        } else if (/^ws:\/\//i.test(_wsHost)) {
+        if (/^ws:\/\//i.test(_wsHost)) {
           inp.value = _wsHost.replace(/^ws:\/\//i, '').replace(/\/ws$/i, '');
         } else {
           inp.value = _wsHost;
@@ -1372,9 +1349,6 @@ export function createUnovaLiveSyncController(ctx: ProfileRuntimeCtx): UnovaLive
       }
     } else {
       _wsHost = (getInputEl('ls-host-input')?.value || '').trim();
-      if (!_wsHost && !lsIsHttpsPage()) {
-        _wsHost = 'pokebw.local:8765';
-      }
     }
     if (_wsHost) {
       try {
@@ -1384,7 +1358,6 @@ export function createUnovaLiveSyncController(ctx: ProfileRuntimeCtx): UnovaLive
       }
     }
     _wsIntentional = false;
-    _wsDiscovering = false;
     _wsResolvedUrl = '';
     _wsReconnect.cancel();
     if (_ws) {
@@ -1396,99 +1369,97 @@ export function createUnovaLiveSyncController(ctx: ProfileRuntimeCtx): UnovaLive
       _ws = null;
     }
 
-    // On HTTPS, resolve pokebw.local / *.local or blank input via same-WAN-IP LAN auto-discovery
-    const mdnsHost = extractMdnsHost(_wsHost);
-    if (lsIsHttpsPage() && (!_wsHost || mdnsHost)) {
-      _wsDiscovering = true;
-      lsSetUi('connecting', mdnsHost ? `Discovering ${mdnsHost} on your Wi-Fi…` : 'Discovering 3DS on your Wi-Fi…');
-      void lsDiscoverLanDevice(mdnsHost).then((dev) => {
-        if (seq !== _wsConnSeq || _wsIntentional) {
-          return;
-        }
-        _wsDiscovering = false;
-        if (!dev?.wssUrl) {
-          lsSetUi(
-            'error',
-            'No 3DS found on this Wi-Fi. Turn LiveSync ON on your 3DS, scan the QR, or enter its IP / Cloud Token.',
-          );
-          return;
-        }
-        if (!_wsHost) {
-          _wsHost = dev.mdns || dev.ip;
-          const inp = getInputEl('ls-host-input');
-          if (inp) {
-            inp.value = _wsHost;
-          }
-          try {
-            localStorage.setItem(LS_HOST_KEY, _wsHost);
-          } catch {
-            /* ignore storage error */
-          }
-        }
-        lsOpenWebSocket(dev.wssUrl, seq, dev.mdns || mdnsHost || '');
-      });
-      return;
-    }
-
     const url = lsWsUrl(_wsHost);
     if (!url) {
-      lsSetUi('error', 'Enter pokebw.local, your 3DS LAN IP (e.g. 192.168.1.x), or Cloud Token (pokebw-…).');
+      lsSetUi('error', 'Scan the 3DS QR code or enter your 3DS LAN IP (e.g. 192.168.1.x).');
       return;
     }
     if (lsIsHttpsPage() && /^ws:\/\//i.test(url) && !lsIsLoopbackWs(url)) {
-      lsSetUi('error', 'HTTPS blocks ws://  -  enter pokebw.local, your 3DS LAN IP, a wss:// URL, or a Cloud Token.');
+      lsSetUi('error', 'HTTPS requires your 3DS LAN IP (e.g. 10.0.0.46) or a wss:// URL.');
       return;
     }
     lsOpenWebSocket(url, seq, '');
   }
 
-  async function lsPassiveAutoDiscover(preferredMdns: string, savedHost: string): Promise<void> {
+  // Silent parallel Direct LAN TLS probe across the last 4 verified 3DS LAN IPs.
+  async function lsPassiveAutoDiscover(): Promise<void> {
     if (!lsIsHttpsPage()) {
       return;
     }
-    if (_ws || _wsDiscovering || _wsIntentional || _wsReconnect.isPending()) {
+    if (_ws || _wsIntentional || _wsReconnect.isPending() || _passiveProbeInFlight) {
       return;
     }
-    const dev = await lsDiscoverLanDevice(preferredMdns || '');
-    if (!dev?.wssUrl) {
+    const now = Date.now();
+    if (now - _lastPassiveProbeAt < 3000) {
       return;
     }
-    if (_ws || _wsDiscovering || _wsIntentional || _wsReconnect.isPending()) {
+    const candidates = lsReadRecentHosts();
+    if (candidates.length === 0) {
       return;
     }
-    // Probe /api/v1/health directly over LAN TLS before auto-connecting so sleeping 3DSes
-    // Or routers blocking private-IP DNS never trigger false error banners on page load.
-    try {
-      const health = await Effect.runPromise(
-        deviceJson<{ ok?: boolean }>(`${httpBaseFromWsUrl(dev.wssUrl)}/api/v1/health`, 2500),
-      );
-      if (health?.ok !== true) {
-        return;
+    const opts = lsResolveOpts();
+    const probes: Array<Promise<{ host: string; wsUrl: string }>> = [];
+    for (const host of candidates) {
+      const wsUrl = resolveLiveSyncWsUrl(host, opts);
+      if (!wsUrl || !isLanTlsWsUrl(wsUrl)) {
+        continue;
       }
-    } catch {
+      const healthUrl = `${httpBaseFromWsUrl(wsUrl)}/api/v1/health`;
+      probes.push(
+        Effect.runPromise(deviceJson<{ ok?: boolean }>(healthUrl, 2000)).then((health) => {
+          if (health?.ok === true) {
+            return { host, wsUrl };
+          }
+          throw new Error();
+        }),
+      );
+    }
+    if (probes.length === 0) {
       return;
     }
-    if (_ws || _wsDiscovering || _wsIntentional || _wsReconnect.isPending()) {
+    _passiveProbeInFlight = true;
+    _lastPassiveProbeAt = now;
+    let winner: { host: string; wsUrl: string } | null = null;
+    try {
+      winner = await Promise.any(probes);
+    } catch {
+      winner = null;
+    } finally {
+      _passiveProbeInFlight = false;
+    }
+    if (!winner || _ws || _wsIntentional || _wsReconnect.isPending()) {
       return;
     }
     const seq = ++_wsConnSeq;
-    _wsHost = extractMdnsHost(savedHost) ? savedHost : dev.mdns || dev.ip;
+    _wsHost = winner.host;
     const inp = getInputEl('ls-host-input');
     if (inp) {
       inp.value = _wsHost;
     }
-    try {
-      localStorage.setItem(LS_HOST_KEY, _wsHost);
-    } catch {
-      /* ignore storage error */
+    lsOpenWebSocket(winner.wsUrl, seq, '');
+  }
+
+  function lsWakeReconnect(): void {
+    if (_wsIntentional) {
+      return;
     }
-    lsOpenWebSocket(dev.wssUrl, seq, dev.mdns || '');
+    if (_ws) {
+      return;
+    }
+    if (_wsReconnect.isPending() && _wsHost) {
+      _wsReconnect.reset();
+      lsConnect(_wsHost);
+      return;
+    }
+    if (lsIsHttpsPage()) {
+      _lastPassiveProbeAt = 0;
+      void lsPassiveAutoDiscover();
+    }
   }
 
   window.lsToggleConnect = function lsToggleConnect(): void {
-    if (_ws || _wsReconnect.isPending() || _wsDiscovering) {
+    if (_ws || _wsReconnect.isPending()) {
       _wsConnSeq++;
-      _wsDiscovering = false;
       _wsResolvedUrl = '';
       _wsIntentional = true;
       _wsReconnect.reset();
@@ -1820,13 +1791,6 @@ export function createUnovaLiveSyncController(ctx: ProfileRuntimeCtx): UnovaLive
 
   window.lsFocusPeerOnMap = lsFocusPeerOnMapImpl;
   window.lsDownload3dsSave = async function lsDownload3dsSave(): Promise<void> {
-    if (_wsMode === 'cloud') {
-      lsSetUi(
-        'live',
-        'Save backup requires Direct LAN  -  enter your 3DS LAN IP (e.g. 192.168.1.x) instead of Cloud Token.',
-      );
-      return;
-    }
     try {
       const buf = new Uint8Array(await Effect.runPromise(deviceSave(`${lsHttpBase()}/api/v1/save`)));
       ctx.setLastRawSaveBytes(buf);
@@ -1921,12 +1885,7 @@ export function createUnovaLiveSyncController(ctx: ProfileRuntimeCtx): UnovaLive
       return false;
     }
     const conn = describeLiveSyncConnection(lsWsUrl(host));
-    let displayTarget = host;
-    if (conn.mode === 'lan-tls') {
-      displayTarget = `Direct LAN TLS (${conn.label})`;
-    } else if (conn.mode === 'cloud') {
-      displayTarget = 'Cloud Mirror (' + conn.label + ')';
-    }
+    const displayTarget = conn.mode === 'lan-tls' ? `Direct LAN TLS (${conn.label})` : host;
     lsQrSetStatus(`Found 3DS LiveSync: ${displayTarget}  -  connecting…`, 'is-ok');
     window.lsCloseQrScanner?.();
     lsConnect(host);
@@ -2243,7 +2202,6 @@ export function createUnovaLiveSyncController(ctx: ProfileRuntimeCtx): UnovaLive
     lsDefaultIdleMsg,
     lsHttpBase,
     lsWsUrl,
-    lsDiscoverLanDevice,
     lsFlushBurst,
     lsHandleMessage,
     lsConnect,
@@ -2256,5 +2214,7 @@ export function createUnovaLiveSyncController(ctx: ProfileRuntimeCtx): UnovaLive
         lsQrSetStatus('Camera paused while tab was hidden  -  tap Switch Camera or reopen to scan.');
       }
     },
+    onVisibilityVisible: lsWakeReconnect,
+    onNetworkOnline: lsWakeReconnect,
   };
 }
