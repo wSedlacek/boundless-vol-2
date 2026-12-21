@@ -1,4 +1,5 @@
 // Run against the production build. Route markers keep this matrix in sync with the router.
+import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { availableParallelism } from 'node:os';
 import type { Browser, Page } from 'playwright-core';
@@ -159,6 +160,36 @@ const splitHeader: Plugin = {
   },
 };
 
+// Each stage replaces the header node, so the per-element observer cannot
+// compare them. Hold scripts until each loading state has actually rendered.
+async function auditPatcherBoot(page: Page): Promise<void> {
+  const boot = Promise.withResolvers<void>();
+  const skeleton = Promise.withResolvers<void>();
+  const scripts = '**/*.js';
+  await page.route(scripts, async (route) => {
+    await (route.request().url().includes('/PatcherView-') ? skeleton : boot).promise;
+    await route.fallback();
+  });
+  const bounds = async (parent: string) =>
+    page.locator(parent + ' .patch-top-hdr:visible').evaluate(async (header) => {
+      await document.fonts.ready;
+      const { x, y, width, height } = header.getBoundingClientRect();
+      return { x, y, width, height };
+    });
+  try {
+    await page.goto('/patcher', { waitUntil: 'commit' });
+    const initial = await bounds('.patch-boot');
+    boot.resolve();
+    assert.deepEqual(await bounds('.patch-skel'), initial);
+    skeleton.resolve();
+    assert.deepEqual(await bounds('#vol-patcher'), initial);
+  } finally {
+    boot.resolve();
+    skeleton.resolve();
+    await page.unroute(scripts);
+  }
+}
+
 const runAudit = async (browser: Browser, baseURL: string): Promise<void> => {
   const failures: string[] = [];
   const shard = process.env['NAVIGATION_SHARD'];
@@ -181,11 +212,7 @@ const runAudit = async (browser: Browser, baseURL: string): Promise<void> => {
       });
       await route.fulfill({ headers: { 'Access-Control-Allow-Origin': '*' }, json: { ok: true } });
     });
-    await page.goto('/patcher');
-    await page.locator('#vol-patcher .patch-top-hdr').waitFor();
-    await page.evaluate(async () => {
-      await document.fonts.ready;
-    });
+    await auditPatcherBoot(page);
     // Repeat the recorded journey after the profile bundle is already mounted.
     for (const path of [...routes, '/patcher', '/tools/shiny']) {
       const menu = width === 869 && path === '/tools/shiny';

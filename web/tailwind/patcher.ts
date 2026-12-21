@@ -5,7 +5,7 @@ export default [
     'html:not([data-view="patcher"]) .patch-boot, html[data-view="patcher"] #ssr-shell .page-shell > :not(.patch-boot)',
     'hidden',
   ],
-  ['.patch-wrap', 'w-full max-w-[1200px] [margin:12px_auto_28px] py-0 px-4.5 flex flex-col gap-3.5 box-border'],
+  ['.patch-wrap', 'w-full overflow-x-clip [margin:12px_auto_28px] py-0 px-4.5 flex flex-col gap-3.5 box-border'],
   // Reserve the form footprint immediately, but skip the placeholder on fast imports.
   ['.patch-skel', 'min-h-[calc(100dvh_-_var(--hdr-offset,118px))]'],
   ['#view-patcher', 'w-full max-w-full min-w-0 flex-[1_0_auto] flex flex-col'],
