@@ -45,7 +45,7 @@
     resolveCompanionSpec,
     resolvePatcherRelease,
   } from '../lib/patcher-form';
-  import type { BuildSource, OutputPlatform } from '../lib/patcher-form';
+  import type { OutputPlatform } from '../lib/patcher-form';
 
   type RomSlotKey = 'black2' | 'custom';
 
@@ -60,11 +60,6 @@
     readonly label: string;
     readonly state: 'pending' | 'active' | 'done';
   }
-
-  let buildSource = $state<BuildSource>('hosted');
-
-  // Official releases ship classic backgrounds only; keep false for manifest matching.
-  const use3dBackgrounds = false;
 
   // Remember inspected ROMs per input family so platform toggles restore without re-hashing.
   let cachedRoms = $state.raw<Partial<Record<RomSlotKey, CachedRomEntry>>>({});
@@ -158,11 +153,16 @@
     manifestRetrySeq += 1;
   }
 
+  let chosenVolume = $state<1 | 2 | null>(null);
+  const initial = $derived(pickInitialFormState(manifest?.releases));
+  const volume = $derived(chosenVolume ?? initial.volume);
+  const volumeLabel = $derived(volume === 1 ? 'Vol. I' : 'Vol. II');
+
   let chosenPlatform = $state<OutputPlatform | null>(null);
-  const outputPlatform = $derived(chosenPlatform ?? pickInitialFormState(manifest?.releases).platform);
+  const outputPlatform = $derived(chosenPlatform ?? initial.platform);
 
   const selectedRelease = $derived<PatchReleaseEntry | null>(
-    resolvePatcherRelease(manifest?.releases, outputPlatform, use3dBackgrounds),
+    resolvePatcherRelease(manifest?.releases, outputPlatform, volume),
   );
 
   // Always required: ROM + Boundless Black 2 patch are chained with our hosted delta
@@ -171,11 +171,11 @@
   const hasOfficialReleases = $derived<boolean>((manifest?.releases?.length ?? 0) > 0);
 
   const hasNdsOption = $derived<boolean>(
-    !hasOfficialReleases || (manifest?.releases ?? []).some((r) => r.platform === 'nds-rom'),
+    !hasOfficialReleases || Boolean(resolvePatcherRelease(manifest?.releases, 'nds-rom', volume)),
   );
 
   const hasCiaOption = $derived<boolean>(
-    !hasOfficialReleases || (manifest?.releases ?? []).some((r) => r.platform === '3ds-cia'),
+    !hasOfficialReleases || Boolean(resolvePatcherRelease(manifest?.releases, '3ds-cia', volume)),
   );
 
   function slotKeyForRelease(rel: PatchReleaseEntry | null): RomSlotKey {
@@ -255,12 +255,8 @@
 
   const inputsReady = $derived<boolean>(romReady && companionReady);
 
-  const outputName = $derived<string>(
-    selectedRelease?.outputFilename ||
-      `boundless-black2-vol2${use3dBackgrounds ? '-3d' : ''}${outputPlatform === '3ds-cia' ? '.cia' : '.nds'}`,
-  );
-
   const outputExt = $derived<'.nds' | '.cia'>(outputPlatform === '3ds-cia' ? '.cia' : '.nds');
+  const outputName = $derived(selectedRelease?.outputFilename || `bb2_vol${volume}${outputExt}`);
 
   const canStartPatch = $derived<boolean>(
     (() => {
@@ -319,7 +315,7 @@
       }
 
       if (!selectedRelease) {
-        return `The Vol. II ${outputPlatform === '3ds-cia' ? 'New 3DS CIA' : 'DS ROM'} patch is not published yet. Your files are verified and ready.`;
+        return `The ${volumeLabel} ${outputPlatform === '3ds-cia' ? 'New 3DS CIA' : 'DS ROM'} patch is not published yet. Your files are verified and ready.`;
       }
 
       return '';
@@ -391,12 +387,12 @@
     });
   });
 
-  function syncRomForForm(nextSource: BuildSource, nextPlatform: OutputPlatform, nextUse3d: boolean): void {
+  function syncRomForForm(): void {
     patchError = '';
     patchResult = null;
     romError = '';
 
-    const nextRel = nextSource === 'custom' ? null : resolvePatcherRelease(manifest?.releases, nextPlatform, nextUse3d);
+    const nextRel = selectedRelease;
     const nextSlot = slotKeyForRelease(nextRel);
     const cached = cachedRoms[nextSlot];
 
@@ -418,13 +414,22 @@
     }
   }
 
+  function setVolume(value: string): void {
+    const next = value === '1' ? 1 : 2;
+    if (patching || volume === next) {
+      return;
+    }
+    chosenVolume = next;
+    syncRomForForm();
+  }
+
   function setOutputPlatform(next: OutputPlatform): void {
     if (patching || outputPlatform === next) {
       return;
     }
 
     chosenPlatform = next;
-    syncRomForForm(buildSource, next, use3dBackgrounds);
+    syncRomForForm();
   }
 
   async function handleRomPicked(file: File | null | undefined): Promise<void> {
@@ -797,6 +802,40 @@
           </div>
         {/if}
 
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-border px-4 py-2.5">
+          <span
+            id="patch-volume-label"
+            class="shrink-0 whitespace-nowrap font-mono text-[10px] font-bold uppercase tracking-[0.12em] text-muted-foreground"
+          >
+            Game volume
+          </span>
+          <RadioGroup.Root
+            value={String(volume)}
+            onValueChange={setVolume}
+            aria-labelledby="patch-volume-label"
+            class="ml-auto w-fit grid-cols-2 gap-0.5 rounded-[7px] border border-border bg-background p-[3px]"
+          >
+            {#each [1, 2] as choice (choice)}
+              <RadioGroup.Item
+                value={String(choice)}
+                disabled={patching ||
+                  !manifestLoaded ||
+                  !manifest?.releases.some(
+                    (r) => r.volume === choice && r.has3dBackgrounds && r.platform === outputPlatform,
+                  )}
+                class={[
+                  'flex min-h-8 min-w-16 appearance-none items-center justify-center rounded-[4px] border-0 px-3 text-[13px] font-semibold leading-none transition-colors focus-visible:outline-2! focus-visible:outline-offset-1! focus-visible:outline-ring! focus-visible:ring-0 disabled:cursor-not-allowed pointer-coarse:min-h-10',
+                  volume === choice
+                    ? 'bg-primary text-primary-foreground'
+                    : 'bg-transparent text-muted-foreground hover:bg-surface-elevated hover:text-foreground',
+                ]}
+              >
+                {choice === 1 ? 'Vol. I' : 'Vol. II'}
+              </RadioGroup.Item>
+            {/each}
+          </RadioGroup.Root>
+        </div>
+
         <!-- Both options stay mounted before the manifest arrives for 0.000 CLS -->
         <div class="px-4 pt-3 pb-2 flex items-center justify-between gap-2">
           <div
@@ -830,7 +869,7 @@
             <ul class="pform-ch-feats">
               <li>Native DS resolution &amp; timing</li>
               <li>Clean <code>Black 2.nds</code> + BB2 <code>.xdelta</code></li>
-              <li>Chained BB2 + Vol. II patch</li>
+              <li>{volume === 1 ? 'Chained BB2 + Vol. I patch' : 'Chained BB2 + Vol. II patch'}</li>
             </ul>
           </RadioGroup.Item>
 
@@ -851,41 +890,44 @@
                 {#if manifestLoaded && !hasCiaOption}
                   <span class="text-warning font-semibold">Coming soon</span>
                 {:else}
-                  Chained BB2 + Vol. II patch
+                  {volume === 1 ? 'Chained BB2 + Vol. I patch' : 'Chained BB2 + Vol. II patch'}
                 {/if}
               </li>
             </ul>
           </RadioGroup.Item>
         </RadioGroup.Root>
 
-        <!-- Resolved Build Spec Ledger (when a published release is active) -->
-        {#if selectedRelease}
+        {#if manifestPending || selectedRelease}
           <div class="pform-summary border-b border-border px-4 py-3 flex flex-col gap-2 bg-card">
-            <div class="flex items-center justify-between gap-2">
+            <div class="flex min-h-5 items-center justify-between gap-2">
               <span class="font-mono text-[10px] font-bold uppercase tracking-[0.12em] text-muted-foreground">
                 Build Spec
               </span>
-              <span class="pform-sum-ver">v{selectedRelease.version}</span>
+              {#if selectedRelease}
+                <span class="pform-sum-ver">v{selectedRelease.version}</span>
+              {/if}
             </div>
             <dl class="pform-sum-grid m-0 flex flex-col gap-1.5">
               <div class="pform-sum-row">
                 <dt>Output</dt>
-                <dd class="is-mono">{selectedRelease.outputFilename}</dd>
+                <dd class="is-mono">{selectedRelease?.outputFilename ?? '—'}</dd>
               </div>
               <div class="pform-sum-row">
                 <dt>Base ROM</dt>
-                <dd>Pokémon Black 2 (<code>{selectedRelease.expectedInputGameCode}</code>)</dd>
+                <dd>Pokémon Black 2 (<code>{expectedInputGameCode}</code>)</dd>
               </div>
-              {#if selectedRelease.companionPatch}
+              {#if companionSpec}
                 <div class="pform-sum-row">
                   <dt>Patch</dt>
-                  <dd class="is-mono">{selectedRelease.companionPatch.filename}</dd>
+                  <dd class="is-mono">{companionSpec.filename}</dd>
                 </div>
               {/if}
               <div class="pform-sum-row">
                 <dt>Delta</dt>
                 <dd class="inline-flex items-center gap-1">
-                  {#if selectedRelease.patchSize > 0}
+                  {#if !selectedRelease}
+                    <span>—</span>
+                  {:else if selectedRelease.patchSize > 0}
                     <span>{formatBytes(selectedRelease.patchSize)}</span>
                     {#if selectedRelease.outputSize > 0}
                       <span aria-hidden="true" class="ui-ic pl2-chev icon-[lucide--chevron-right]"></span>
@@ -896,15 +938,13 @@
                   {/if}
                 </dd>
               </div>
-              {#if selectedRelease.titleId}
-                <div class="pform-sum-row">
-                  <dt>Title ID</dt>
-                  <dd class="is-mono">{selectedRelease.titleId}</dd>
-                </div>
-              {/if}
+              <div class="pform-sum-row">
+                <dt>Title ID</dt>
+                <dd class="is-mono">{selectedRelease?.titleId ?? '—'}</dd>
+              </div>
             </dl>
 
-            {#if !hasHostedParts}
+            {#if selectedRelease && !hasHostedParts}
               <div class="pform-unhosted">
                 <span aria-hidden="true" class="ui-ic ui-ic-gold icon-[lucide--triangle-alert]"></span>
                 <span>
@@ -925,13 +965,13 @@
                 <span class="pl2-sep" aria-hidden="true">+</span>
                 <span class="pl2-node">BB2 v1.1.0</span>
                 <span aria-hidden="true" class="ui-ic pl2-chev icon-[lucide--chevron-right]"></span>
-                <span class="pl2-node is-accent">Vol. II Delta</span>
+                <span class="pl2-node is-accent">{volume === 1 ? 'Vol. I Delta' : 'Vol. II Delta'}</span>
                 <span aria-hidden="true" class="ui-ic pl2-chev icon-[lucide--chevron-right]"></span>
-                <span class="pl2-node is-done">Boundless Build</span>
+                <span class="pl2-node is-done">{outputExt}</span>
               {/if}
             </div>
             <p class="m-0 text-[11.5px] leading-snug text-muted-foreground">
-              {companionSpec.description || selectedRelease?.inputHint}
+              Standard 3D backgrounds are off by default. Turn on 3D Backdrops in Options.
             </p>
           </div>
         {/if}

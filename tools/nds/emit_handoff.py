@@ -269,7 +269,7 @@ def build_handoff(vanilla_rom: Path | None = None) -> dict:
         return patch_path
 
     xdelta_base_from_b2 = _fresh_patch(
-        _find_first((f"build/release/boundless-black-2-v{base_ver}-enhanced-from-black2.xdelta",)),
+        _find_first((f"build/release/boundless-black-2-v{base_ver}-vol1-from-black2.xdelta",)),
         enh_rom,
     )
     xdelta_vol2 = _fresh_patch(_find_first(("build/release/boundless-black2-vol2.xdelta",)), enh_rom, vol2_rom)

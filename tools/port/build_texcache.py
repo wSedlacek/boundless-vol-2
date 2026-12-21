@@ -93,7 +93,7 @@ def ensure_gen_texcache() -> Path:
     if not cc:
         raise RuntimeError("No C compiler found on PATH to build gen_texcache")
 
-    with tempfile.TemporaryDirectory(prefix="texcache-cc-") as tmp:
+    with tempfile.TemporaryDirectory(prefix="texcache-cc-") as tmp, tempfile.TemporaryDirectory(dir=HOST_DIR) as out:
         stage = Path(tmp)
         port_dir = stage / "port"
         shutil.copytree(ROOT / "3ds_port" / "nitro", port_dir / "nitro")
@@ -107,7 +107,7 @@ def ensure_gen_texcache() -> Path:
             if r.returncode != 0:
                 raise RuntimeError(f"Failed applying {patch.name}: {r.stderr.strip()}")
 
-        tmp_out = bin_path.with_suffix(".tmp")
+        tmp_out = Path(out) / bin_name
         cmd = [
             cc,
             "-std=c99",
@@ -126,10 +126,6 @@ def ensure_gen_texcache() -> Path:
         subprocess.run(cmd, check=True)
         os.replace(tmp_out, bin_path)
 
-    # Clean up stale older gen_texcache-* binaries
-    for old in HOST_DIR.glob("gen_texcache-*"):
-        if old != bin_path and not old.name.endswith(".tmp"):
-            old.unlink(missing_ok=True)
     return bin_path
 
 
@@ -161,22 +157,23 @@ def build_or_stage_texcache(
     cached = CACHE_DIR / cache_name
 
     n_threads = threads or min(max(os.cpu_count() or 4, 1), 16)
-    tmp_cache = cached.with_suffix(".tmp")
-    cmd = [
-        str(gen_bin),
-        "--pak",
-        str(pack),
-        "--manifest",
-        str(manifest),
-        "--out",
-        str(tmp_cache),
-        "--threads",
-        str(n_threads),
-    ]
-    if verify:
-        cmd.append("--verify")
-    subprocess.run(cmd, check=True)
-    os.replace(tmp_cache, cached)
+    with tempfile.TemporaryDirectory(dir=CACHE_DIR) as tmp:
+        tmp_cache = Path(tmp) / cache_name
+        cmd = [
+            str(gen_bin),
+            "--pak",
+            str(pack),
+            "--manifest",
+            str(manifest),
+            "--out",
+            str(tmp_cache),
+            "--threads",
+            str(n_threads),
+        ]
+        if verify:
+            cmd.append("--verify")
+        subprocess.run(cmd, check=True)
+        os.replace(tmp_cache, cached)
     shutil.copy2(cached, dest)
     return dest
 

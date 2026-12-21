@@ -98,9 +98,9 @@ def verify_compat_recipe_version(recipe: dict) -> str | None:
             f"update the recipe and rebuild the full CIA RomFS"
         )
     content_version = recipe.get("content_version")
-    if content_version and content_version != expected_version:
+    if content_version and content_version not in manifest["content_versions"]:
         raise ValueError(
-            f"recipe content_version {content_version!r} != compat/{compat_id}/manifest.json version {expected_version!r}"
+            f"recipe content_version {content_version!r} is unsupported by compat/{compat_id} {expected_version!r}"
         )
     return expected_version
 
@@ -148,10 +148,10 @@ def verify_staged_compat_romfs(cia_dir: Path, compat_id: str | None) -> str | No
         recipe_info = rep.get("recipe")
         if isinstance(recipe_info, dict):
             staged_ver = recipe_info.get("content_version")
-            if staged_ver and staged_ver != expected_version:
+            if staged_ver and staged_ver not in manifest["content_versions"]:
                 raise ValueError(
                     f"staged CIA {cia_dir} was built for content_version {staged_ver!r}, "
-                    f"but compat/{compat_id} requires {expected_version!r}; "
+                    f"unsupported by compat/{compat_id} {expected_version!r}; "
                     f"rebuild the full CIA with an updated --recipe"
                 )
 

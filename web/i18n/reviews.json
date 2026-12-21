@@ -54717,32 +54717,6 @@
       "targetHash": "f72ed70f21fe4b2bdae4d6af97cfcc777cfbb65fccacf061d79770af70f307f7"
     }
   },
-  "text/f739f7b9c55383e3ec45de5cb0f3094b131e1feab8b3bdb1623855e36d545a83": {
-    "es": {
-      "reviewer": "Antigravity",
-      "sourceHash": "f739f7b9c55383e3ec45de5cb0f3094b131e1feab8b3bdb1623855e36d545a83",
-      "status": "approved",
-      "targetHash": "27218da30f78b3c80222f91cb0e13baeb878c49bd236104c525c7e1ec49753af"
-    },
-    "fr": {
-      "reviewer": "Antigravity",
-      "sourceHash": "f739f7b9c55383e3ec45de5cb0f3094b131e1feab8b3bdb1623855e36d545a83",
-      "status": "approved",
-      "targetHash": "d535e99181e3e8bccc79432939dfbacd2d05ef5e108e8f6379785b1ec9d71a00"
-    },
-    "it": {
-      "reviewer": "Antigravity",
-      "sourceHash": "f739f7b9c55383e3ec45de5cb0f3094b131e1feab8b3bdb1623855e36d545a83",
-      "status": "approved",
-      "targetHash": "eb14ace6946e9f1d593332e9dcf68188a78ff7d160c5830f7676caea8679bcee"
-    },
-    "ja": {
-      "reviewer": "Antigravity",
-      "sourceHash": "f739f7b9c55383e3ec45de5cb0f3094b131e1feab8b3bdb1623855e36d545a83",
-      "status": "approved",
-      "targetHash": "8d2e5917979af4a0e985b1ca83d597f0d8201604bacf227b9d4ef1c1fdff5f6f"
-    }
-  },
   "text/f77346352c9e45ed4afa39225f307208cbd842a22be3f728241ce93781d51138": {
     "es": {
       "reviewer": "Antigravity",

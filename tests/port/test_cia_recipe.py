@@ -19,6 +19,7 @@ sys.path[:0] = [str(ROOT), str(ROOT / "tools" / "port")]
 sys.path.insert(0, str(ROOT / "tools" / "port" / "banner3d"))
 
 import build_cia
+import boundless_bridge
 import home_menu_art
 from builder.pack import write_pak
 from cia_inputs import ROM_SHA1, STOCK_IDENTITIES, inspect_pack
@@ -832,10 +833,28 @@ class CiaRecipeTests(unittest.TestCase):
             self.assertEqual((stale_cia_dir / "boundless-b2.bnr").read_bytes(), legacy_bytes)
             self.assertEqual((cxi_dir / "boundless-b2.bnr").read_bytes(), fresh_bnr_bytes)
 
+    def test_boundless_install_paths_match_bridge(self):
+        for volume in ("vol1", "vol2"):
+            for local in (False, True):
+                key = volume + ("-3d" if local else "")
+                stage = boundless_bridge.stage_directory("boundless-b2", key)
+                filename = boundless_bridge.cia_filename_for_variant(key)
+                self.assertEqual(filename, "bb2_" + key.replace("-", "_") + ".cia")
+                commands = subprocess.check_output(
+                    ["make", "-n", "install-3ds", f"BOUNDLESS_VARIANT={volume}", f"LOCAL_3D_BGS={int(local)}"],
+                    cwd=ROOT, text=True,
+                )
+                self.assertIn(f'install "build/cia-variants/{stage}/{filename}"', commands)
+
     def test_compat_recipe_and_staged_romfs_version_guards(self):
         # 1. Stale compat-package recipe (1.0.10) is rejected against compat/boundless-b2 (1.1.0)
         example = json.loads((ROOT / "compat" / "boundless-b2" / "recipe.example.json").read_text(encoding="utf-8"))
         self.assertEqual(build_cia.verify_compat_recipe_version(example), "1.1.0-vol2")
+
+        vol1 = {**example, "content_version": "1.1.0-vol1"}
+        self.assertEqual(build_cia.verify_compat_recipe_version(vol1), "1.1.0-vol2")
+        with self.assertRaisesRegex(ValueError, "content_version"):
+            build_cia.verify_compat_recipe_version({**example, "content_version": "1.0.10-vol1"})
 
         stale = json.loads(json.dumps(example))
         stale["content_version"] = "1.0.10-vol2"
@@ -879,6 +898,9 @@ class CiaRecipeTests(unittest.TestCase):
 
             # Matching compat_version.txt + v1.1.0 AL4/AL6 succeeds
             (romfs / "compat_version.txt").write_text("boundless-b2 1.1.0-vol2\n", encoding="utf-8")
+            self.assertEqual(build_cia.verify_staged_compat_romfs(cia_dir, "boundless-b2"), "1.1.0-vol2")
+
+            (cia_dir / "report.json").write_text(json.dumps({"recipe": {"content_version": "1.1.0-vol1"}}))
             self.assertEqual(build_cia.verify_staged_compat_romfs(cia_dir, "boundless-b2"), "1.1.0-vol2")
 
             # Pre-stamp v1.1.0 staged RomFS (without compat_version.txt) also succeeds

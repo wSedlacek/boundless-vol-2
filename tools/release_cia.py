@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Build, verify, and stage clean public website deltas (NDS .nds + New 3DS .cia).
 
-Public website releases ALWAYS build fresh native-2D-background artifacts and
+Public website releases ALWAYS build fresh standard 3D artifacts and
 refuse/strip every local-only build setting (LOCAL_3D_BGS, BOUNDLESS_LOCAL_EXTENSION,
 BOUNDLESS_LOCAL_3D_BGS, LOCAL_FEATURES_MK). Every generated NDS ROM, 3DS ELF,
 staged CIA RomFS pack, and compressed browser VCDIFF delta is verified before
@@ -67,13 +67,11 @@ _TRUTHY_ENV_VALUES = frozenset({"1", "true", "yes", "on"})
 # - Local private 3D BGs (MUST be rejected): a/0/1/1 has 890 files and
 #   a/1/5/1[0] is 84*44 = 3696 bytes.
 NATIVE_BATTLE_BG_ARC = "a/0/1/1"
-NATIVE_BATTLE_BG_FILE_COUNT = 593
 DEFINITIVE_BATTLE_BG_FILE_COUNT = 2221
-PUBLIC_BATTLE_BG_FILE_COUNTS = frozenset({NATIVE_BATTLE_BG_FILE_COUNT, DEFINITIVE_BATTLE_BG_FILE_COUNT})
 NATIVE_BATTLE_BG_TABLE_ARC = "a/1/5/1"
 NATIVE_BATTLE_BG_TABLE_MEMBER0_BYTES = 22 * 44  # 968 bytes (22 native bgIDs * 44 bytes)
 
-CLASSIC_2D_COMPANION_PATCH = {
+COMPANION_PATCH = {
     "mode": "chain",
     "id": f"boundless-black-2-v{BB2_PATCH_VERSION}",
     "title": f"Boundless Black 2 v{BB2_PATCH_VERSION} Patch",
@@ -85,10 +83,6 @@ CLASSIC_2D_COMPANION_PATCH = {
     "stage1OutputLabel": f"Boundless Black 2 v{BB2_PATCH_VERSION}",
     "downloadUrl": BB2_DOWNLOAD_URL,
     "downloadLabel": "Boundless Black 2 Download",
-    "description": (
-        f"Stage 1 applies your {BB2_PATCH_FILENAME} onto clean Black 2 locally, then Stage 2 layers our "
-        "lightweight Vol. I + Vol. II delta on top — zero Boundless Black 2 v1.1.0 or 3D BG assets redistributed."
-    ),
 }
 
 
@@ -216,18 +210,18 @@ def _read_nds_nitrofs_files(rom_path: Path, wanted_paths: set[str]) -> dict[str,
         return result
 
 
-def _assert_native_battle_bg_narcs(bg_arc_bytes: bytes, table_arc_bytes: bytes, source_label: str) -> None:
+def _assert_standard_battle_bg_narcs(bg_arc_bytes: bytes, table_arc_bytes: bytes, source_label: str) -> None:
     """Assert that a/0/1/1 and a/1/5/1 contain only public battle backgrounds (zero local private 3D BG assets)."""
     bg_count, _ = _inspect_narc_bytes(bg_arc_bytes, f"{source_label}:{NATIVE_BATTLE_BG_ARC}")
-    if bg_count not in PUBLIC_BATTLE_BG_FILE_COUNTS:
+    if bg_count != DEFINITIVE_BATTLE_BG_FILE_COUNT:
         raise RuntimeError(
             f"Refusing public release: {source_label} {NATIVE_BATTLE_BG_ARC} has {bg_count} files "
-            f"(expected public count {sorted(PUBLIC_BATTLE_BG_FILE_COUNTS)}; local 3D battle backgrounds detected?)"
+            f"(expected public count {DEFINITIVE_BATTLE_BG_FILE_COUNT} for standard 3D backgrounds)"
         )
     tbl_count, tbl_entries = _inspect_narc_bytes(table_arc_bytes, f"{source_label}:{NATIVE_BATTLE_BG_TABLE_ARC}")
     if tbl_count < 1:
         raise RuntimeError(f"Refusing public release: {source_label} {NATIVE_BATTLE_BG_TABLE_ARC} is empty")
-    if bg_count == DEFINITIVE_BATTLE_BG_FILE_COUNT and tbl_count != 5:
+    if tbl_count != 5:
         raise RuntimeError(
             f"Refusing public release: {source_label} {NATIVE_BATTLE_BG_TABLE_ARC} has {tbl_count} files "
             f"(expected 5 for public Definitive 3D backgrounds)"
@@ -242,11 +236,11 @@ def _assert_native_battle_bg_narcs(bg_arc_bytes: bytes, table_arc_bytes: bytes, 
 
 
 def verify_clean_nds_rom(rom_path: Path) -> None:
-    """Verify an NDS ROM contains strictly native 2D battle backgrounds (never local 3D BGs)."""
+    """Verify an NDS ROM contains standard 3D battle backgrounds (never local 3D BGs)."""
     if not rom_path.is_file():
         raise FileNotFoundError(f"NDS ROM not found: {rom_path}")
     files = _read_nds_nitrofs_files(rom_path, {NATIVE_BATTLE_BG_ARC, NATIVE_BATTLE_BG_TABLE_ARC})
-    _assert_native_battle_bg_narcs(
+    _assert_standard_battle_bg_narcs(
         files[NATIVE_BATTLE_BG_ARC],
         files[NATIVE_BATTLE_BG_TABLE_ARC],
         source_label=rom_path.name,
@@ -341,7 +335,7 @@ def verify_clean_cia_stage(
     if not pak_path.is_file() or not manifest_path.is_file():
         raise FileNotFoundError(f"Missing staged RomFS pak/manifest under {stage_dir / 'romfs'}")
     pak_files = _read_pak_files_by_manifest(pak_path, manifest_path, {NATIVE_BATTLE_BG_ARC, NATIVE_BATTLE_BG_TABLE_ARC})
-    _assert_native_battle_bg_narcs(
+    _assert_standard_battle_bg_narcs(
         pak_files[NATIVE_BATTLE_BG_ARC],
         pak_files[NATIVE_BATTLE_BG_TABLE_ARC],
         source_label=pak_path.name,
@@ -461,7 +455,7 @@ def generate_recipe(
         },
         "presentation": {
             "title_short": "Boundless Black 2",
-            "title_long": "Pokemon Boundless Black 2 Vol. I Vol. II",
+            "title_long": "Pokemon Boundless Black 2 Vol. II",
             "publisher": "boundless-vol-2",
             "banner_mode": "3d",
             "kyurem": "black",
@@ -637,7 +631,7 @@ def _build_clean_public_cia(
     content_version: str,
     clean_env: dict[str, str],
 ) -> Path:
-    """Build and verify a clean native-2D 3DS CIA inside an isolated public staging directory."""
+    """Build and verify a clean standard 3D 3DS CIA inside an isolated public staging directory."""
     stage_dir = ROOT / "build" / "release" / "cia-stage" / "boundless-b2"
     recipe_path = ROOT / "build" / "release" / "cia-stage" / "recipe-boundless-b2.json"
 
@@ -650,7 +644,7 @@ def _build_clean_public_cia(
         variant_id="boundless-b2",
     )
 
-    print("Building/verifying clean native-2D 3DS resident ELF (--compat boundless-b2)...", flush=True)
+    print("Building/verifying clean standard 3D 3DS resident ELF (--compat boundless-b2)...", flush=True)
     run_cmd(
         [sys.executable, "tools/port/build_sdk.py", "--game", "black2", "--compat", "boundless-b2"],
         cwd=ROOT,
@@ -751,15 +745,15 @@ def main() -> int:
         )
     print(f"Verified Stage-1 ROM (Boundless Black 2 v{BB2_PATCH_VERSION}): {bb2_rom} ({bb2_rom_sha[:16]}…)", flush=True)
 
-    # 2. Always build fresh clean native-2D NDS ROM + verified xdelta chain in ROOT.
+    # 2. Always build fresh clean standard 3D NDS ROM + verified xdelta chain in ROOT.
     make_targets = ["nds"] if args.nds_only else ["release"]
-    print(f"Building clean native-2D NDS artifacts in {ROOT}: make {' '.join(make_targets)} LOCAL_3D_BGS=0 ...", flush=True)
+    print(f"Building clean standard 3D NDS artifacts in {ROOT}: make {' '.join(make_targets)} LOCAL_3D_BGS=0 ...", flush=True)
     run_cmd(["make", *make_targets, "LOCAL_3D_BGS=0"], cwd=ROOT, env=clean_env)
 
     clean_nds_rom = ROOT / "build" / "nds" / "bb2_vol2.nds"
     verify_clean_nds_rom(clean_nds_rom)
     clean_nds_sha = sha256_file(clean_nds_rom)
-    print(f"Verified clean native-2D NDS ROM: {clean_nds_rom} ({clean_nds_sha[:16]}…)", flush=True)
+    print(f"Verified clean standard 3D NDS ROM: {clean_nds_rom} ({clean_nds_sha[:16]}…)", flush=True)
 
     base_ver = detect_base_version()
     content_version = args.version or f"{base_ver}-vol2"
@@ -773,57 +767,9 @@ def main() -> int:
     rel_url_prefix = f"./patcher/releases/{content_version}"
 
     releases_manifest: list[dict] = []
-    label_core = "Boundless Black 2 Vol. I + Vol. II"
-    fname_core = "boundless-black2-vol2"
-
-    # 3. Emit clean public NDS ROM browser delta.
-    nds_name = f"{fname_core}.nds"
-    nds_gz = release_dir / f"{nds_name}.vcdiff.gz"
-    nds_desktop = (release_dir / f"{nds_name}.xdelta") if args.also_desktop_xdelta else None
-    n_gz, n_raw, n_sha = build_vcdiff_gz(
-        xdelta3_bin=args.xdelta3,
-        source_path=bb2_rom,
-        target_path=clean_nds_rom,
-        out_gz_path=nds_gz,
-        gzip_level=args.gzip_level,
-        also_desktop_xdelta=nds_desktop,
-    )
-    n_parts = split_into_parts(nds_gz, parts_dir, rel_url_prefix, args.chunk_mb)
-    releases_manifest.append({
-        "id": "boundless-b2-vol2-nds",
-        "title": f"{label_core} (DS ROM)",
-        "subtitle": (
-            f"Official Vol. II build with native battle backgrounds — chains your {BB2_PATCH_FILENAME} "
-            "onto clean Pokémon Black 2, then applies our lightweight delta."
-        ),
-        "badge": "NDS .ROM",
-        "version": content_version,
-        "platform": "nds-rom",
-        "featured": args.nds_only,
-        "has3dBackgrounds": False,
-        "companionPatch": CLASSIC_2D_COMPANION_PATCH,
-        "builtAt": now_iso,
-        "outputFilename": nds_name,
-        "outputSize": clean_nds_rom.stat().st_size,
-        "outputSha256": clean_nds_sha,
-        "expectedInputTitle": "Pokémon Black 2 (USA, Europe).nds",
-        "expectedInputGameCode": "IREO",
-        "expectedInputSize": CLEAN_B2_SIZE,
-        "expectedInputSha256": CLEAN_B2_SHA256,
-        "patchSize": n_gz,
-        "patchUncompressedSize": n_raw,
-        "patchSha256": n_sha,
-        "parts": n_parts,
-        "highlights": [
-            "Official public Vol. II build — native 2D battle backgrounds (zero BB2 v1.1.0 or 3D BG redistribution)",
-            "All Layer 1 engine features, Battle Scan, Native AI, DexNav, OST & 29 Vol. II NARCs",
-            f"Tiny Stage 2 delta over Boundless Black 2 v{BB2_PATCH_VERSION} ({n_gz / 1048576:.1f} MB → {clean_nds_rom.stat().st_size / 1048576:.1f} MB .nds)",
-        ],
-    })
-
-    # 4. Build and emit clean public New 3DS CIA browser delta (default unless --nds-only).
+    targets = {"nds": clean_nds_rom}
     if not args.nds_only:
-        base_xdelta = ROOT / "build" / "release" / f"boundless-black-2-v{base_ver}-enhanced-from-black2.xdelta"
+        base_xdelta = ROOT / "build" / "release" / f"boundless-black-2-v{base_ver}-vol1-from-black2.xdelta"
         vol2_xdelta = ROOT / "build" / "release" / "boundless-black2-vol2.xdelta"
         for p in (base_xdelta, vol2_xdelta):
             if not p.is_file():
@@ -838,51 +784,62 @@ def main() -> int:
             clean_env=clean_env,
         )
 
-        cia_name = f"{fname_core}.cia"
-        cia_gz = release_dir / f"{cia_name}.vcdiff.gz"
-        cia_desktop = (release_dir / f"{cia_name}.xdelta") if args.also_desktop_xdelta else None
-        c_gz, c_raw, c_sha = build_vcdiff_gz(
+        targets["cia"] = built_cia
+
+    for ext, target in targets.items():
+        filename = f"bb2_vol2.{ext}"
+        gz = release_dir / f"{filename}.vcdiff.gz"
+        size, raw_size, digest = build_vcdiff_gz(
             xdelta3_bin=args.xdelta3,
             source_path=bb2_rom,
-            target_path=built_cia,
-            out_gz_path=cia_gz,
+            target_path=target,
+            out_gz_path=gz,
             gzip_level=args.gzip_level,
-            also_desktop_xdelta=cia_desktop,
+            also_desktop_xdelta=release_dir / f"{filename}.xdelta" if args.also_desktop_xdelta else None,
         )
-        c_parts = split_into_parts(cia_gz, parts_dir, rel_url_prefix, args.chunk_mb)
-        releases_manifest.insert(0, {
-            "id": "boundless-b2-vol2-cia",
-            "title": f"{label_core} (New 3DS)",
-            "subtitle": (
-                f"Official native New 3DS widescreen build with native battle backgrounds — chains your "
-                f"{BB2_PATCH_FILENAME} onto clean Pokémon Black 2, then applies our delta."
-            ),
-            "badge": "New 3DS .CIA",
+        entry = {
+            "id": f"boundless-b2-vol2-{ext}",
+            "volume": 2,
+            "title": "Boundless Black 2 Vol. II",
+            "subtitle": "Standard 3D",
             "version": content_version,
-            "platform": "3ds-cia",
-            "featured": True,
-            "has3dBackgrounds": False,
-            "companionPatch": CLASSIC_2D_COMPANION_PATCH,
+            "platform": "nds-rom" if ext == "nds" else "3ds-cia",
+            "featured": ext == "cia",
+            "has3dBackgrounds": True,
+            "companionPatch": COMPANION_PATCH,
             "builtAt": now_iso,
-            "outputFilename": cia_name,
-            "outputSize": built_cia.stat().st_size,
-            "outputSha256": sha256_file(built_cia),
+            "outputFilename": filename,
+            "outputSize": target.stat().st_size,
+            "outputSha256": sha256_file(target),
             "expectedInputTitle": "Pokémon Black 2 (USA, Europe).nds",
             "expectedInputGameCode": "IREO",
             "expectedInputSize": CLEAN_B2_SIZE,
             "expectedInputSha256": CLEAN_B2_SHA256,
-            "patchSize": c_gz,
-            "patchUncompressedSize": c_raw,
-            "patchSha256": c_sha,
-            "parts": c_parts,
-            "highlights": [
-                f"Official public Vol. II build ({content_version}) — native 2D battle backgrounds, zero local extensions",
-                "400×240 widescreen, stereoscopic 3D, 1×–4× speed-up & LiveSync",
-                f"Streamed in {len(c_parts)} chunk(s) ({c_gz / 1048576:.1f} MB → {built_cia.stat().st_size / 1048576:.1f} MB .cia)",
-            ],
-            "savePath": "sdmc:/3ds/pokebw-3ds/boundless-b2/save.sav",
-            "titleId": "000400000B2D6100",
-        })
+            "patchSize": size,
+            "patchUncompressedSize": raw_size,
+            "patchSha256": digest,
+            "parts": split_into_parts(gz, parts_dir, rel_url_prefix, args.chunk_mb),
+        }
+        if ext == "cia":
+            entry.update(savePath="sdmc:/3ds/pokebw-3ds/boundless-b2/save.sav", titleId="000400000B2D6100")
+        releases_manifest.append(entry)
+
+    # Vol. I ships with the site and has a separate native compatibility build.
+    web_manifest = ROOT / "web" / "public" / "patcher" / "manifest.json"
+    if web_manifest.is_file():
+        for release in json.loads(web_manifest.read_text(encoding="utf-8"))["releases"]:
+            if release.get("volume") != 1:
+                continue
+            if release.get("has3dBackgrounds") is not True or not release["parts"]:
+                raise ValueError("Invalid standard Vol. I release")
+            for part in release["parts"]:
+                if not re.fullmatch(r"[a-f0-9]{64}", part["sha256"]):
+                    raise ValueError("Invalid Vol. I chunk hash")
+                name = part["sha256"] + ".bin"
+                chunk = web_manifest.parent / "standard" / name
+                if part["url"] != f"/patcher/standard/{name}" or sha256_file(chunk) != part["sha256"]:
+                    raise ValueError(f"Invalid bundled Vol. I part: {part['url']}")
+            releases_manifest.append(release)
 
     # 5. Replace web/public/patcher/manifest.json and optionally replace staged local preview chunks.
     manifest = {
@@ -896,7 +853,6 @@ def main() -> int:
     manifest_text = json.dumps(manifest, indent=2) + "\n"
     (release_dir / "manifest.json").write_text(manifest_text, encoding="utf-8")
 
-    web_manifest = ROOT / "web" / "public" / "patcher" / "manifest.json"
     web_manifest.parent.mkdir(parents=True, exist_ok=True)
     web_manifest.write_text(manifest_text, encoding="utf-8")
 

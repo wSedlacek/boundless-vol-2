@@ -16,11 +16,12 @@ const manifest = JSON.parse(
 ) as PatchManifest;
 
 describe('Public patcher releases', () => {
-  test('advertises only native-background builds with a clean Black 2 source', () => {
+  test('advertises only standard 3D builds with a clean Black 2 source', () => {
     expect(manifest.schemaVersion).toBe(1);
 
     for (const release of manifest.releases) {
-      expect(Boolean(release.has3dBackgrounds)).toBe(false);
+      expect(release.has3dBackgrounds).toBe(true);
+      expect(release.volume === 1 || release.volume === 2).toBe(true);
       expect(release.expectedInputSha256).toBe(CLEAN_B2_SHA256);
       expect(release.expectedInputSize).toBe(CLEAN_B2_SIZE);
       expect(release.expectedInputGameCode).toBe('IREO');
@@ -28,9 +29,13 @@ describe('Public patcher releases', () => {
     }
   });
 
-  test('defaults to hosted official builds even when the manifest is empty', () => {
-    expect(pickInitialFormState([])).toEqual({ source: 'hosted', platform: 'nds-rom', use3dBackgrounds: false });
-    expect(resolvePatcherRelease([], 'nds-rom', false)).toBeNull();
+  test('defaults to Vol. II CIA before and after loading the manifest', () => {
+    const expected = { source: 'hosted', platform: '3ds-cia', volume: 2 } as const;
+    expect(pickInitialFormState([])).toEqual(expected);
+    expect(pickInitialFormState(manifest.releases)).toEqual(expected);
+    const cached = manifest.releases.map((r) => ({ ...r, featured: r.platform === 'nds-rom' }));
+    expect(pickInitialFormState(cached)).toEqual(expected);
+    expect(resolvePatcherRelease([], '3ds-cia', 2)).toBeNull();
   });
 
   test('falls back to the canonical Boundless Black 2 v1.1.0 companion patch when no release is published yet', () => {
@@ -70,29 +75,25 @@ describe('Public patcher releases', () => {
     expect(resolveCompanionSpec(vanillaRelease)).toBeNull();
   });
 
-  test('resolves available platforms without selecting a private build', () => {
-    const fixture: PatchReleaseEntry = {
-      id: 'public-nds',
-      title: 'Test',
-      subtitle: 'Test',
-      version: '1.0.0',
-      platform: 'nds-rom',
-      has3dBackgrounds: false,
-      featured: true,
-      outputFilename: 'out.nds',
-      outputSize: 0,
-      outputSha256: '',
-      expectedInputTitle: 'POKEMON B2',
-      expectedInputGameCode: 'IREO',
-      expectedInputSize: 0,
-      expectedInputSha256: '',
-      patchSize: 0,
-      parts: [],
-    };
-
-    expect(resolvePatcherRelease([fixture], 'nds-rom', false)?.id).toBe('public-nds');
-    expect(resolvePatcherRelease([fixture], 'nds-rom', true)).toBeNull();
-    expect(resolvePatcherRelease([fixture], '3ds-cia', false)).toBeNull();
+  test('selects the requested volume and platform without falling back to another build', () => {
+    for (const volume of [1, 2] as const) {
+      for (const platform of ['nds-rom', '3ds-cia'] as const) {
+        const release = resolvePatcherRelease(manifest.releases, platform, volume);
+        expect(release?.outputFilename.endsWith(platform === 'nds-rom' ? '.nds' : '.cia')).toBe(true);
+        if (!release) {
+          throw new Error('Missing release');
+        }
+        expect(release.parts.length).toBeGreaterThan(0);
+        expect(release.parts.reduce((total, part) => total + part.size, 0)).toBe(release.patchSize);
+        expect(
+          resolvePatcherRelease(
+            manifest.releases.filter((r) => r !== release),
+            platform,
+            volume,
+          ),
+        ).toBeNull();
+      }
+    }
   });
 
   test('format radio cards keep stable copy across tab switches (0 CLS)', () => {

@@ -63,10 +63,11 @@
   <h2>How Vol. II compares with other Pokémon games</h2>
   <p class="max-w-3xl">
     We compared 21 ROM hacks across eight generations to see which games put their longest fights on routes and which
-    saved them for major opponents. On Challenge, the average route team falls from {data.vol1.routes[1]} Pokémon in Base
-    to {data.routes[1]!.values[1]} in Vol. II. At major battles, the share of opposing Pokémon holding an item rises from
-    {data.vol1.modes.Challenge.bosses[1]}% to {data.bosses[1]!.values[1]}%. A Berry that lets a Leader survive your
-    strongest attack can change your next move even when the team is small.
+    saved them for major opponents. On Challenge, the average route team falls from <span>{data.vol1.routes[1]}</span>
+    Pokémon in Base to <span>{data.routes[1]!.values[1]}</span> in Vol. II. At major battles, the share of opposing
+    Pokémon holding an item rises from
+    <span>{data.vol1.modes.Challenge.bosses[1]}</span>% to <span>{data.bosses[1]!.values[1]}</span>%. A Berry that lets
+    a Leader survive your strongest attack can change your next move even when the team is small.
   </p>
   <div
     class="grid grid-cols-2 gap-px overflow-hidden rounded-[8px] border border-solid border-border bg-border tabular-nums sm:grid-cols-4"
@@ -194,9 +195,9 @@
     </p>
     <footer class="mx-4 grid gap-3 border-t border-border pt-3 pb-4 sm:grid-cols-2">
       <p>
-        <b>Matched samples.</b> We read Boundless Black 2 parties from the Vol. I ROM using the same {data.vol1
-          .routes[0]} route records and 62 milestone fights as Vol. II. Both Boundless Black 2 modes share route parties.
-        The Unova Gyms and League use separate Challenge records.
+        <b>Matched samples.</b> We read Boundless Black 2 parties from the Vol. I ROM using the same
+        <span>{data.vol1.routes[0]}</span> route records and 62 milestone fights as Vol. II. Both Boundless Black 2 modes
+        share route parties. The Unova Gyms and League use separate Challenge records.
       </p>
       <p>
         <b>Default moves.</b> For {data.vol1.default_routes} Boundless Black 2 route parties without explicit moves, we estimate

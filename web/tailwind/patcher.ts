@@ -47,12 +47,10 @@ export default [
     '[background:color-mix(in_oklch,_var(--surface-elevated)_72%,_var(--card))] text-foreground [box-shadow:inset_0_2px_0_var(--primary)]',
   ],
   ['.patch-step-cell[data-state="done"]', 'text-foreground'],
-  ['.patch-step-num', 'tabular-nums text-[10.5px] font-bold text-muted-foreground shrink-0'],
+  ['.patch-step-num, .patch-step-check', 'inline-flex size-4 shrink-0 items-center justify-center'],
+  ['.patch-step-num', 'tabular-nums text-[10.5px] font-bold text-muted-foreground'],
   ['.patch-step-cell[data-state="active"] .patch-step-num', 'text-milestone-fg'],
-  [
-    '.patch-step-check',
-    'inline-flex items-center justify-center size-4 rounded-full bg-success-bg border border-success-border/60 text-success shrink-0',
-  ],
+  ['.patch-step-check', 'rounded-full bg-success-bg border border-success-border/60 text-success'],
   ['.patch-step-check .ui-ic', 'w-2.5 h-2.5 text-current'],
   ['.patch-step-lbl', 'truncate whitespace-nowrap'],
 

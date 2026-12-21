@@ -101,7 +101,7 @@ python3 tools/port/replay_harness.py saves pull-nsa <slug> --host <3ds-ip>:8080 
 
 ```sh
 python3 .agents/skills/install-to-3ds/scripts/nsa_tool.py install \
-  build/cia-variants/boundless-b2/boundless-b2.cia \
+  build/cia-variants/boundless-b2/bb2_vol2.cia \
   --host <3ds-ip>:8080
 ```
 

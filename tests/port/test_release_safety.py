@@ -175,22 +175,23 @@ class ReleaseSafetyTests(unittest.TestCase):
             hdr = struct.pack('<4sHHIHH', b'NARC', 0xFFFE, 0x0100, 16 + len(btaf), 16, 1)
             return hdr + bytes(btaf)
 
-        native_bg = make_narc([4] * release_cia.NATIVE_BATTLE_BG_FILE_COUNT)
+        native_bg = make_narc([4] * 593)
         native_tbl = make_narc([release_cia.NATIVE_BATTLE_BG_TABLE_MEMBER0_BYTES, 16])
-        release_cia._assert_native_battle_bg_narcs(native_bg, native_tbl, 'native.nds')
+        with self.assertRaisesRegex(RuntimeError, 'a/0/1/1 has 593 files'):
+            release_cia._assert_standard_battle_bg_narcs(native_bg, native_tbl, 'native.nds')
 
         local_3d_bg = make_narc([4] * 890)
         with self.assertRaisesRegex(RuntimeError, 'a/0/1/1 has 890 files'):
-            release_cia._assert_native_battle_bg_narcs(local_3d_bg, native_tbl, 'local3d.nds')
+            release_cia._assert_standard_battle_bg_narcs(local_3d_bg, native_tbl, 'local3d.nds')
 
-        local_3d_tbl = make_narc([84 * 44, 16])
+        definitive_bg = make_narc([8] * 2221)
+        local_3d_tbl = make_narc([84 * 44, 16, 16, 7108, 970])
         with self.assertRaisesRegex(RuntimeError, 'a/1/5/1\\[0\\] is 3696 bytes'):
-            release_cia._assert_native_battle_bg_narcs(native_bg, local_3d_tbl, 'local3d.nds')
+            release_cia._assert_standard_battle_bg_narcs(definitive_bg, local_3d_tbl, 'local3d.nds')
 
         # Public Definitive Edition 3D backgrounds (2221 files, 5-file a/1/5/1, 968-byte [0]) are allowed.
-        definitive_bg = make_narc([8] * 2221)
         definitive_tbl = make_narc([22 * 44, 16, 16, 7108, 970])
-        release_cia._assert_native_battle_bg_narcs(definitive_bg, definitive_tbl, 'definitive.nds')
+        release_cia._assert_standard_battle_bg_narcs(definitive_bg, definitive_tbl, 'definitive.nds')
 
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
@@ -240,14 +241,14 @@ class ReleaseSafetyTests(unittest.TestCase):
                         expected_nds_sha256='nds-sha-ok',
                         expected_elf_report_path=clean_elf_rep,
                     )
-                # Replace with native 2D pak -> passes!
+                # Replace with standard 3D pak -> passes!
                 with pak.open('wb') as f:
-                    write_pak(f, [(10, native_bg), (11, native_tbl)], build_id='black2-nitrofs-1', rom_sha1=ROM_SHA1['black2'])
+                    write_pak(f, [(10, definitive_bg), (11, definitive_tbl)], build_id='black2-nitrofs-1', rom_sha1=ROM_SHA1['black2'])
                 (romfs / 'manifest.json').write_text(json.dumps({
                     'rom_sha1': ROM_SHA1['black2'],
                     'files': [
-                        {'id': 10, 'size': len(native_bg), 'path': 'a/0/1/1'},
-                        {'id': 11, 'size': len(native_tbl), 'path': 'a/1/5/1'},
+                        {'id': 10, 'size': len(definitive_bg), 'path': 'a/0/1/1'},
+                        {'id': 11, 'size': len(definitive_tbl), 'path': 'a/1/5/1'},
                     ],
                 }))
                 release_cia.verify_clean_cia_stage(

@@ -29,7 +29,7 @@ export interface PatchReleaseEntry {
   version: string;
   platform: '3ds-cia' | 'nds-rom';
   featured?: boolean;
-  /** Legacy metadata for local patch manifests; public builds use native backgrounds. */
+  volume?: 1 | 2;
   has3dBackgrounds?: boolean;
   inputHint?: string;
   companionPatch?: PatchCompanionSpec;

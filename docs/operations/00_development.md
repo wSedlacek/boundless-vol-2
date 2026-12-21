@@ -30,7 +30,7 @@ When working in a linked git worktree, `tools/workspace.py` automatically discov
 
 ## Daily builds (NDS & New 3DS)
 
-Default targets always build the clean public configuration (native 2D battle backgrounds, resident 3DS runtime, animated 3D Kyurem banner, 60 FPS HD intro FMVs, and pre-xBRZ `texcache.bin`):
+Default targets always build the clean public configuration (standard 3D backgrounds off by default, resident 3DS runtime, animated 3D Kyurem banner, 60 FPS HD intro FMVs, and pre-xBRZ `texcache.bin`):
 
 ```sh
 make nds            # Vol. I + Vol. II + verify + build/handoff.json
@@ -41,7 +41,9 @@ make 3ds-debug      # Debug 3DS resident ELF (enables replay scripts, shots, OTe
 make install-3ds    # Build 3DS CIA + wireless install via NSA (default NSA_HOST=10.0.0.46:8080)
 ```
 
-### Local-only 3D battle backgrounds (`LOCAL_3D_BGS=1`)
+Vol. II is the default. For Vol. I, use `make 3ds BOUNDLESS_VARIANT=vol1` and the same selector on `make 3ds-cia`, `make boundless-status`, or `make install-3ds`. Add `LOCAL_3D_BGS=1` for enhanced backgrounds. Each combination has a separate directory under `build/cia-variants/`. All four share a HOME Menu title ID and save path, so installing one replaces the previous game.
+
+### Local-only enhanced 3D battle backgrounds (`LOCAL_3D_BGS=1`)
 
 Private 3D battle background extensions live strictly in gitignored `patches/local/` (`battle_bg_3d_ext.py` and `bb2_battle_bg_3d.c`). Pass `LOCAL_3D_BGS=1` for local personal builds:
 
@@ -76,9 +78,11 @@ make guide          # regenerate ROM-derived maps/sprites/extras from built Vol.
 make test-web       # svelte-check, TypeScript, lint, format, Bun/Vitest tests, lib + prod build
 ```
 
-## Public releases & website delta replace
+## Public releases and website deltas
 
-Public releases **never** use local settings (`LOCAL_3D_BGS=1`, `BOUNDLESS_LOCAL_EXTENSION`, `BOUNDLESS_LOCAL_3D_BGS`, `LOCAL_FEATURES_MK`). Both `Makefile` and `tools/release_cia.py` refuse active local env vars, sanitize subprocess environments, build in isolated public staging directories (`build/release/cia-stage/boundless-b2`), and verify native-2D NARC counts (`a/0/1/1` = 593 files, `a/1/5/1[0]` = 968 bytes) and clean ELF provenance (`local_3d_bgs == false`) before emitting deltas:
+The patcher bundles Vol. I and Vol. II NDS and CIA deltas under `web/public/patcher/standard/`. Each filename is the SHA-256 of the compressed chunk. These files are fetched only when patching. The release commands refresh Vol. II and retain the bundled Vol. I entries, which require their own matching Vol. I native build. Keep the manifest and its chunks together.
+
+Public releases **never** use local settings (`LOCAL_3D_BGS=1`, `BOUNDLESS_LOCAL_EXTENSION`, `BOUNDLESS_LOCAL_3D_BGS`, `LOCAL_FEATURES_MK`). Both `Makefile` and `tools/release_cia.py` refuse active local env vars, sanitize subprocess environments, build in isolated public staging directories (`build/release/cia-stage/boundless-b2`), and verify standard 3D NARC counts (`a/0/1/1` = 2221 files, `a/1/5/1` = 5 files, `a/1/5/1[0]` = 968 bytes) and clean ELF provenance (`local_3d_bgs == false`) before emitting deltas:
 
 ```sh
 # Public NDS ROM + round-trip-verified desktop .xdelta patches + handoff.json

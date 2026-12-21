@@ -565,7 +565,6 @@ def ensure_debug_cxi(target: dict) -> Path:
                 shared_dir = common / rel
                 if shared_dir.is_dir():
                     cia_dir = shared_dir
-                    stem = shared_dir.name
             except ValueError:
                 pass
     rsf = cia_dir / f'{stem}.rsf'
