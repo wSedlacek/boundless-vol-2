@@ -5,7 +5,7 @@ import { Effect } from 'effect';
 import { t } from './i18n';
 import { appState } from './state.svelte';
 import { closeNativeDialog, openNativeDialog } from './native-dialog';
-import { extractMdnsHost, isLanTlsHost, isRfc1918Ipv4 } from './livesync-url';
+import { parseSavedLanHosts } from './livesync-url';
 import { TYPE_CHART } from './damage-calc';
 import { updateLiveZone } from './live-location';
 import { compareTrainerGuideRanks } from './trainer-guide-order';
@@ -21,6 +21,7 @@ import {
   ALL_PANELS,
   LS_AF_KEY,
   LS_HOST_KEY,
+  LS_RECENT_HOSTS_KEY,
   PAGE_PANELS,
   PF_STORE_KEY,
   TRAINER_GUIDE_RANKS,
@@ -695,8 +696,12 @@ export function initProfileEngine(deps: ProfileEngineDeps): void {
       ctx.liveSync.lsFlushBurst();
       flushPfState();
     } else {
+      ctx.liveSync.onVisibilityVisible();
       ctx.shinyVault.onVisibilityVisible();
     }
+  });
+  window.addEventListener('online', () => {
+    ctx.liveSync.onNetworkOnline();
   });
 
   // Navigation belongs to the guide router. Only refresh the selected tool here.
@@ -791,7 +796,11 @@ export function initProfileEngine(deps: ProfileEngineDeps): void {
     // Restore saved LiveSync host & auto-connect if injected by 3DS, URL params, or same-Wi-Fi LAN discovery
     const savedHost = (() => {
       try {
-        return localStorage.getItem(LS_HOST_KEY) || '';
+        const direct = localStorage.getItem(LS_HOST_KEY) || '';
+        if (direct) {
+          return direct;
+        }
+        return parseSavedLanHosts(localStorage.getItem(LS_RECENT_HOSTS_KEY))[0] || '';
       } catch {
         return '';
       }
@@ -805,46 +814,32 @@ export function initProfileEngine(deps: ProfileEngineDeps): void {
       if (savedHost) {
         inp.value = savedHost;
       } else if (ctx.liveSync.lsIsHttpsPage()) {
-        inp.value = 'pokebw.local';
+        inp.value = '';
       }
     }
     const spLs = new URLSearchParams(location.search);
     const hashStr = location.hash || '';
     const hLanTls = /(?:lanWssUrl|lanWss|wss)=([^&]+)/i.exec(hashStr);
-    const hCloud = /(?:cloudWs|cloud|token)=([^&]+)/i.exec(hashStr);
     const hLan = /(?:livesync|sync|host)=([^&]+)/i.exec(hashStr);
     const qsLanTls =
       spLs.get('lanWssUrl') ||
       spLs.get('lanWss') ||
       spLs.get('wss') ||
       (hLanTls?.[1] ? safeDecodeURIComponent(hLanTls[1]) : '');
-    const qsCloud =
-      spLs.get('cloudWs') ||
-      spLs.get('cloud') ||
-      spLs.get('token') ||
-      (hCloud?.[1] ? safeDecodeURIComponent(hCloud[1]) : '');
     const qsLan =
       spLs.get('livesync') ||
       spLs.get('sync') ||
       spLs.get('host') ||
       (hLan?.[1] ? safeDecodeURIComponent(hLan[1]) : '');
-    const qsLs = ctx.liveSync.lsIsHttpsPage() ? qsLanTls || qsCloud || qsLan : qsLan || qsLanTls || qsCloud;
+    const qsLs = ctx.liveSync.lsIsHttpsPage() ? qsLanTls || qsLan : qsLan || qsLanTls;
     if (window.POKEBW_LIVESYNC_WS) {
       ctx.liveSync.lsConnect(window.POKEBW_LIVESYNC_WS);
     } else if (qsLs) {
       const parsed = ctx.liveSync.lsParseQrPayload(qsLs) || qsLs;
       ctx.liveSync.lsConnect(parsed);
     } else if (ctx.liveSync.lsIsHttpsPage()) {
-      const savedMdns = extractMdnsHost(savedHost);
-      const savedCleanHost = savedHost
-        .replace(/^[a-z]+:\/\//i, '')
-        .replace(/\/.*$/, '')
-        .replace(/:\d+$/, '');
-      const allowPassiveDiscover =
-        !savedHost || Boolean(savedMdns) || isRfc1918Ipv4(savedCleanHost) || isLanTlsHost(savedCleanHost);
-      if (allowPassiveDiscover) {
-        void ctx.liveSync.lsPassiveAutoDiscover(savedMdns || 'pokebw.local', savedHost || 'pokebw.local');
-      }
+      // Silently probe up to 4 remembered 3DS LAN IPs in parallel directly over Wi-Fi.
+      void ctx.liveSync.lsPassiveAutoDiscover();
     }
 
     if (
@@ -922,7 +917,6 @@ export function initProfileEngine(deps: ProfileEngineDeps): void {
     parseSave: parseBb2Save,
     importSaveBytes: (bytes, fileName) => ctx.team.pfImportSaveBytes(bytes, fileName),
     connectLiveSync: (hostOverride) => ctx.liveSync.lsConnect(hostOverride),
-    discoverLan: (preferredMdns) => ctx.liveSync.lsDiscoverLanDevice(preferredMdns),
     resolveWsUrl: (raw) => ctx.liveSync.lsWsUrl(raw),
     handleLiveMsg: (msg) => {
       ctx.liveSync.lsHandleMessage({ data: typeof msg === 'string' ? msg : JSON.stringify(msg) });

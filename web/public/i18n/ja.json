@@ -32701,5 +32701,22 @@
   "Watch for Kecleon setting Stealth Rock entry hazards.": "KecleonがStealth Rockを撒いてくる点に注意。",
   "Watch for Venomoth laying Toxic Spikes — a grounded Poison type absorbs them.": "VenomothのToxic Spikesに注意。接地しているどくタイプで回収できます。",
   "Optional battle · Heal up at Lacunosa Town": "任意のバトル · Lacunosa Townで回復しておこう",
-  "Optional battle · Heal up at Icirrus City": "任意のバトル · Icirrus Cityで回復しておこう"
+  "Optional battle · Heal up at Icirrus City": "任意のバトル · Icirrus Cityで回復しておこう",
+  "10.0.0.46 or 192.168.1.42": "10.0.0.46 または 192.168.1.42",
+  "10.0.0.48 or 192.168.1.48": "10.0.0.48 または 192.168.1.48",
+  "3DS LAN IP address": "3DS の LAN IP アドレス",
+  "3DS LiveSync host or LAN IP": "3DS LiveSync ホストまたは LAN IP",
+  "Additional 3DS LAN IP address": "追加の 3DS LAN IP アドレス",
+  "Direct local Wi-Fi streaming over encrypted LAN TLS or offline mDNS": "暗号化LAN TLSまたはオフラインmDNSによる直接ローカルWi-Fiストリーミング",
+  "Direct local Wi-Fi streaming over encrypted LAN TLS with stateless DNS": "ステートレス DNS と暗号化 LAN TLS による直接ローカル Wi-Fi ストリーミング",
+  "High-level 3DS LiveSync network architecture diagram showing Direct LAN TLS over home Wi-Fi, offline mDNS, read-only Cloudflare Worker wildcard cert cache, stateless Bunny Scriptable DNS, and Let's Encrypt": "家庭内Wi-Fiでの直接LAN TLS、オフラインmDNS、読み取り専用のCloudflare Workerワイルドカード証明書キャッシュ、ステートレスなBunny Scriptable DNS、およびLet's Encryptを示す3DS LiveSyncネットワーク構成図",
+  "High-level 3DS LiveSync network architecture diagram showing Direct LAN TLS over home Wi-Fi, read-only Cloudflare Worker wildcard cert cache, stateless Bunny Scriptable DNS, and Let's Encrypt": "自宅 Wi-Fi 上の直接 LAN TLS、読み取り専用 Cloudflare Worker ワイルドカード証明書キャッシュ、ステートレス Bunny Scriptable DNS、Let's Encrypt を示す 3DS LiveSync ネットワーク構成図",
+  "Highlight LiveSync connection path": "LiveSyncの接続経路を強調表示",
+  "How 3DS LiveSync Connects": "3DS LiveSyncの接続仕組み",
+  "Ready · Scan the 3DS QR code or enter your 3DS LAN IP": "準備完了 · 3DSのQRコードをスキャンするか、3DSのLAN IPを入力してください",
+  "Your public IP address is never saved, and no local IP records are stored in DNS. Bunny Scriptable DNS resolves your local IP directly from the hostname so your browser can connect with a trusted certificate.": "パブリックIPアドレスが保存されることはなく、ローカルIPレコードもDNSに保存されません。Bunny Scriptable DNSがホスト名からローカルIPを直接解決するため、ブラウザは信頼された証明書で接続できます。",
+  "or connect via pokebw.local or LAN IP": "または pokebw.local や LAN IP で接続",
+  "or enter your 3DS LAN IP": "または 3DS の LAN IP を入力",
+  "pokebw.local or 10.0.0.46": "pokebw.local または 10.0.0.46",
+  "wss://<a-b-c-d>.lan.pokebw.dev:8765/ws": "wss://<a-b-c-d>.lan.pokebw.dev:8765/ws"
 }

@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import argparse
 import base64
+from concurrent.futures import ThreadPoolExecutor
 import hashlib
 import json
 import os
@@ -784,6 +785,9 @@ def _ws_recv_message(sock: socket.socket) -> str | None:
                 return b''.join(parts).decode('utf-8', errors='replace')
 
 
+MDNS_CLI_NAMES = ('pokebw.local', 'pokebw-2.local', 'pokebw-3.local')
+
+
 def _parse_host_port(spec: str, default_port: int = 8765) -> tuple[str, int]:
     spec = spec.removeprefix('http://').removeprefix('https://').removeprefix('ws://').removeprefix('wss://')
     spec = spec.split('/', 1)[0]
@@ -791,6 +795,71 @@ def _parse_host_port(spec: str, default_port: int = 8765) -> tuple[str, int]:
         h, p = spec.rsplit(':', 1)
         return h, int(p)
     return spec, default_port
+
+
+def _resolve_mdns_one(name: str, port: int) -> tuple[str, str, int] | None:
+    try:
+        infos = socket.getaddrinfo(name, port, socket.AF_INET, socket.SOCK_STREAM)
+    except OSError:
+        return None
+    for info in infos:
+        return (name, str(info[4][0]), port)
+    return None
+
+
+def _discover_mdns_hosts(port: int = 8765, *, first_only: bool = False) -> list[tuple[str, str, int]]:
+    """Resolve 3DS mDNS hostnames (pokebw.local .. pokebw-3.local) for CLI tooling."""
+    found: list[tuple[str, str, int]] = []
+    seen_ips: set[str] = set()
+    if first_only:
+        for name in MDNS_CLI_NAMES:
+            hit = _resolve_mdns_one(name, port)
+            if hit is not None:
+                return [hit]
+        return []
+    with ThreadPoolExecutor(max_workers=len(MDNS_CLI_NAMES)) as pool:
+        for hit in pool.map(lambda n: _resolve_mdns_one(n, port), MDNS_CLI_NAMES):
+            if hit is not None and hit[1] not in seen_ips:
+                seen_ips.add(hit[1])
+                found.append(hit)
+    return found
+
+
+def _resolve_cli_host_port(spec: str | None, default_port: int = 8765) -> tuple[str, int]:
+    if spec:
+        return _parse_host_port(spec, default_port)
+    found = _discover_mdns_hosts(default_port, first_only=True)
+    if found:
+        name, ip, port = found[0]
+        print(f'[mDNS] Resolved {name} -> {ip}:{port}', file=sys.stderr)
+        return ip, port
+    raise SystemExit(
+        'Could not resolve pokebw.local via mDNS. Ensure 3DS LiveSync is ON on the same Wi-Fi, '
+        'or pass --host <3ds-lan-ip>:8765.'
+    )
+
+
+def cmd_discover(args: argparse.Namespace) -> int:
+    found = _discover_mdns_hosts(args.port)
+    if not found:
+        print('No 3DS LiveSync device found via mDNS (pokebw.local).', file=sys.stderr)
+        return 1
+    results = []
+    for name, ip, port in found:
+        entry: dict[str, object] = {'mdns': name, 'ip': ip, 'port': port}
+        try:
+            with urllib.request.urlopen(f'http://{ip}:{port}/api/v1/health', timeout=2) as resp:
+                entry['health'] = json.loads(resp.read().decode('utf-8', errors='replace'))
+        except Exception:
+            entry['health'] = None
+        results.append(entry)
+    if args.json:
+        print(json.dumps(results, indent=2))
+    else:
+        for r in results:
+            ok = bool((r.get('health') or {}).get('ok'))
+            print(f'{r["mdns"]:16s}  {r["ip"]}:{r["port"]}  health={"ok" if ok else "unreachable"}')
+    return 0
 
 
 def cmd_summary(args: argparse.Namespace) -> int:
@@ -844,7 +913,7 @@ def cmd_dips(args: argparse.Namespace) -> int:
 
 
 def cmd_pull(args: argparse.Namespace) -> int:
-    host, port = _parse_host_port(args.host)
+    host, port = _resolve_cli_host_port(args.host)
     url = f'http://{host}:{port}/api/v1/otel/export'
     out = Path(args.out)
     out.parent.mkdir(parents=True, exist_ok=True)
@@ -872,7 +941,7 @@ def cmd_forward(args: argparse.Namespace) -> int:
 
 
 def cmd_live(args: argparse.Namespace) -> int:
-    host, port = _parse_host_port(args.host)
+    host, port = _resolve_cli_host_port(args.host)
     sock = _ws_connect(host, port, '/ws/otel')
     sock.settimeout(None)
     save_fp = Path(args.save).open('a', encoding='utf-8') if args.save else None
@@ -968,8 +1037,13 @@ def build_parser() -> argparse.ArgumentParser:
     pd.add_argument('--json', action='store_true')
     pd.set_defaults(func=cmd_dips)
 
+    pdisc = sub.add_parser('discover', help='Find 3DS LiveSync devices on local Wi-Fi via mDNS (pokebw.local)')
+    pdisc.add_argument('--port', type=int, default=8765)
+    pdisc.add_argument('--json', action='store_true')
+    pdisc.set_defaults(func=cmd_discover)
+
     pp = sub.add_parser('pull', help='Download telemetry.otel.jsonl from 3DS LiveSync server')
-    pp.add_argument('--host', required=True, help='3DS LiveSync host[:port], e.g. 10.0.0.46:8765')
+    pp.add_argument('--host', default=None, help='3DS host[:port] (defaults to mDNS pokebw.local:8765)')
     pp.add_argument('--out', default='telemetry.otel.jsonl')
     pp.set_defaults(func=cmd_pull)
 
@@ -979,7 +1053,7 @@ def build_parser() -> argparse.ArgumentParser:
     pf.set_defaults(func=cmd_forward)
 
     pl = sub.add_parser('live', help='Stream live OTel metrics/traces/logs over LiveSync /ws/otel')
-    pl.add_argument('--host', required=True, help='3DS LiveSync host[:port], e.g. 10.0.0.46:8765')
+    pl.add_argument('--host', default=None, help='3DS host[:port] (defaults to mDNS pokebw.local:8765)')
     pl.add_argument('--save', help='Optionally append raw OTLP/JSON lines to file')
     pl.add_argument('--otlp-forward', help='Optionally forward live OTLP/JSON to OTLP/HTTP collector')
     pl.add_argument('--trace-sample', type=int, help='Set frame trace sampling cadence on 3DS')

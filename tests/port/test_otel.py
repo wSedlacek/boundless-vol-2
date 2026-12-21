@@ -886,6 +886,45 @@ int main(void)
         self.assertIn('NitroPort_OtelSetVerbose(', ls)
         self.assertIn('sdatCappedEnd', p0002)
 
+    def test_cli_mdns_discovery_and_optional_host(self):
+        parser = otel_tool.build_parser()
+        disc_args = parser.parse_args(['discover', '--json'])
+        self.assertEqual(disc_args.cmd, 'discover')
+        self.assertEqual(disc_args.port, 8765)
+        self.assertTrue(disc_args.json)
+
+        pull_args = parser.parse_args(['pull'])
+        self.assertIsNone(pull_args.host)
+        live_args = parser.parse_args(['live'])
+        self.assertIsNone(live_args.host)
+
+        self.assertEqual(otel_tool._parse_host_port('10.0.0.46'), ('10.0.0.46', 8765))
+        self.assertEqual(otel_tool._parse_host_port('https://10-0-0-46.lan.pokebw.dev:8765/ws'), ('10-0-0-46.lan.pokebw.dev', 8765))
+
+        from unittest.mock import patch
+
+        calls: list[str] = []
+
+        def fake_resolve(name: str, port: int):
+            calls.append(name)
+            if name == 'pokebw.local':
+                return (name, '10.0.0.46', port)
+            return None
+
+        with patch.object(otel_tool, '_resolve_mdns_one', side_effect=fake_resolve):
+            self.assertEqual(otel_tool._resolve_cli_host_port(None), ('10.0.0.46', 8765))
+            # first_only short-circuits after pokebw.local resolves
+            self.assertEqual(calls, ['pokebw.local'])
+
+            calls.clear()
+            found = otel_tool._discover_mdns_hosts(8765)
+            self.assertEqual(found, [('pokebw.local', '10.0.0.46', 8765)])
+            self.assertEqual(set(calls), set(otel_tool.MDNS_CLI_NAMES))
+
+        with patch.object(otel_tool, '_resolve_mdns_one', return_value=None):
+            with self.assertRaises(SystemExit):
+                otel_tool._resolve_cli_host_port(None)
+
 
 if __name__ == '__main__':
     unittest.main()

@@ -312,34 +312,6 @@ int main(void)
             finally:
                 d1.close()
                 d2.close()
-
-            # Cloud LiveSync Mirror (/livesync/<token>) host -> late-joining viewer + live event
-            h1, he1 = _ws_connect('127.0.0.1', port, '/livesync/pokebw-test99?role=host')
-            hb1 = bytearray(he1)
-            v1 = None
-            try:
-                _ws_send(h1, {'type': 'snapshot', 'seq': 1, 'inGame': True, 'zoneId': 495})
-                time.sleep(0.05)
-                v1, ve1 = _ws_connect('127.0.0.1', port, '/livesync/pokebw-test99?role=viewer')
-                vb1 = bytearray(ve1)
-                conn_msg = _ws_recv(v1, vb1)
-                self.assertEqual(conn_msg['type'], 'ls_connected')
-                self.assertTrue(conn_msg['hostOnline'])
-                snap = _ws_recv(v1, vb1)
-                self.assertEqual(snap['type'], 'snapshot')
-                self.assertEqual(snap['zoneId'], 495)
-                _ws_send(h1, {'type': 'zone_changed', 'seq': 2, 'zoneId': 500})
-                ev = _ws_recv(v1, vb1)
-                self.assertEqual(ev['type'], 'zone_changed')
-                self.assertEqual(ev['zoneId'], 500)
-                # Viewer -> host request forwarding
-                _ws_send(v1, {'type': 'request_snapshot'})
-                req_msg = _ws_recv(h1, hb1)
-                self.assertEqual(req_msg['type'], 'request_snapshot')
-            finally:
-                h1.close()
-                if v1:
-                    v1.close()
         finally:
             proc.terminate()
             proc.wait(timeout=3.0)

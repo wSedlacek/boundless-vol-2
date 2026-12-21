@@ -32681,5 +32681,22 @@
   "Watch for Kecleon setting Stealth Rock entry hazards.": "Cuidado con Kecleon colocando trampas de entrada Stealth Rock.",
   "Watch for Venomoth laying Toxic Spikes — a grounded Poison type absorbs them.": "Cuidado con Venomoth colocando Toxic Spikes: un tipo Veneno en tierra las absorbe.",
   "Optional battle · Heal up at Lacunosa Town": "Combate opcional · Cúrate en Lacunosa Town",
-  "Optional battle · Heal up at Icirrus City": "Combate opcional · Cúrate en Icirrus City"
+  "Optional battle · Heal up at Icirrus City": "Combate opcional · Cúrate en Icirrus City",
+  "10.0.0.46 or 192.168.1.42": "10.0.0.46 o 192.168.1.42",
+  "10.0.0.48 or 192.168.1.48": "10.0.0.48 o 192.168.1.48",
+  "3DS LAN IP address": "Dirección IP LAN de la 3DS",
+  "3DS LiveSync host or LAN IP": "Host de LiveSync 3DS o IP LAN",
+  "Additional 3DS LAN IP address": "Dirección IP LAN de 3DS adicional",
+  "Direct local Wi-Fi streaming over encrypted LAN TLS or offline mDNS": "Transmisión Wi-Fi local directa mediante TLS LAN cifrado o mDNS sin conexión",
+  "Direct local Wi-Fi streaming over encrypted LAN TLS with stateless DNS": "Transmisión Wi-Fi local directa por LAN TLS cifrado con DNS sin estado",
+  "High-level 3DS LiveSync network architecture diagram showing Direct LAN TLS over home Wi-Fi, offline mDNS, read-only Cloudflare Worker wildcard cert cache, stateless Bunny Scriptable DNS, and Let's Encrypt": "Diagrama de arquitectura de red de LiveSync 3DS que muestra TLS LAN directo en el Wi-Fi doméstico, mDNS sin conexión, caché del certificado comodín en Cloudflare Worker de solo lectura, Bunny Scriptable DNS sin estado y Let's Encrypt",
+  "High-level 3DS LiveSync network architecture diagram showing Direct LAN TLS over home Wi-Fi, read-only Cloudflare Worker wildcard cert cache, stateless Bunny Scriptable DNS, and Let's Encrypt": "Diagrama de arquitectura de red de 3DS LiveSync que muestra LAN TLS directo por Wi-Fi doméstico, caché de certificado comodín de Cloudflare Worker de solo lectura, Bunny Scriptable DNS sin estado y Let's Encrypt",
+  "Highlight LiveSync connection path": "Resaltar ruta de conexión de LiveSync",
+  "How 3DS LiveSync Connects": "Cómo se conecta 3DS LiveSync",
+  "Ready · Scan the 3DS QR code or enter your 3DS LAN IP": "Listo · Escanea el código QR de la 3DS o introduce la IP LAN de tu 3DS",
+  "Your public IP address is never saved, and no local IP records are stored in DNS. Bunny Scriptable DNS resolves your local IP directly from the hostname so your browser can connect with a trusted certificate.": "Tu dirección IP pública nunca se guarda y no se almacena ningún registro de IP local en DNS. Bunny Scriptable DNS resuelve tu IP local directamente desde el nombre de host para que tu navegador se conecte con un certificado de confianza.",
+  "or connect via pokebw.local or LAN IP": "o conéctate mediante pokebw.local o IP LAN",
+  "or enter your 3DS LAN IP": "o introduce la IP LAN de tu 3DS",
+  "pokebw.local or 10.0.0.46": "pokebw.local o 10.0.0.46",
+  "wss://<a-b-c-d>.lan.pokebw.dev:8765/ws": "wss://<a-b-c-d>.lan.pokebw.dev:8765/ws"
 }

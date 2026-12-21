@@ -186,7 +186,7 @@ index 055a649..79464dc 100644
          CGearSw_TryLampPattern(work, 0, 6, slow, pattern, lamp);
          if (!(busy & 4)) {
 diff --git a/src/app/config/config_panel.c b/src/app/config/config_panel.c
-index 1575688..2879be6 100644
+index 1575688..6a99274 100644
 --- a/src/app/config/config_panel.c
 +++ b/src/app/config/config_panel.c
 @@ -325,6 +325,13 @@ typedef struct {
@@ -263,7 +263,7 @@ index 1575688..2879be6 100644
  }
  
  static BmpWindow *ConfigPanelBg_GetWindow(ConfigPanelBg *bg, u32 index) {
-@@ -1049,6 +1081,97 @@ static void ConfigPanelBg_UpdateAccentLabel(ConfigPanelBg *bg, u8 theme) {
+@@ -1049,6 +1081,102 @@ static void ConfigPanelBg_UpdateAccentLabel(ConfigPanelBg *bg, u8 theme) {
      GFL_StringBufFree(str);
      GFL_FontFree(font);
  }
@@ -327,14 +327,19 @@ index 1575688..2879be6 100644
 +    graphic->bg.lsShowingMsg = 1;
 +    buf[0] = '\0';
 +    if (isOn) {
-+        const char *m = st.mdnsUrl[0] ? st.mdnsUrl : "http://pokebw.local:8765";
-+        for (p = "LiveSync ON: "; *p && pos + 1 < sizeof(buf); p++) buf[pos++] = *p;
-+        for (p = m; *p && pos + 1 < sizeof(buf); p++) buf[pos++] = *p;
-+        if (st.url[0]) {
-+            for (p = "\nIP: "; *p && pos + 1 < sizeof(buf); p++) buf[pos++] = *p;
-+            for (p = st.url; *p && pos + 1 < sizeof(buf); p++) buf[pos++] = *p;
++        const char *primary = (st.tlsReady && st.tlsHostname[0]) ? st.tlsHostname
++                              : (st.url[0] ? st.url : NULL);
++        if (primary != NULL) {
++            for (p = "LiveSync ON: "; *p && pos + 1 < sizeof(buf); p++) buf[pos++] = *p;
++            for (p = primary; *p && pos + 1 < sizeof(buf); p++) buf[pos++] = *p;
++            if (st.tlsReady && st.tlsHostname[0] && st.url[0]) {
++                for (p = "\nIP: "; *p && pos + 1 < sizeof(buf); p++) buf[pos++] = *p;
++                for (p = st.url; *p && pos + 1 < sizeof(buf); p++) buf[pos++] = *p;
++            }
 +        } else {
-+            for (p = "\nStarting server (L: toggle)."; *p && pos + 1 < sizeof(buf); p++) buf[pos++] = *p;
++            for (p = "LiveSync ON.\nStarting server (L: toggle)."; *p && pos + 1 < sizeof(buf); p++) {
++                buf[pos++] = *p;
++            }
 +        }
 +    } else {
 +        for (p = "LiveSync OFF. Press L to enable.\nSync your guide anytime without C-Gear.";
@@ -361,7 +366,7 @@ index 1575688..2879be6 100644
  #endif
  
  static void ConfigPanelBg_VBlank(ConfigPanelBg *bg) {
-@@ -1203,7 +1326,12 @@ static void ConfigPanelUi_Main(ConfigPanelUi *ui) {
+@@ -1203,7 +1331,12 @@ static void ConfigPanelUi_Main(ConfigPanelUi *ui) {
  
      pressed = GCTX_HIDGetPressedKeys();
      held = GCTX_HIDGetHeldKeys();
@@ -374,7 +379,7 @@ index 1575688..2879be6 100644
          GCTX_HIDSetUsingTouch(FALSE);
          ui->input = INPUT_KEY_MODE;
          GFL_SoundSEPlay(SEQ_SE_SELECT1);
-@@ -1640,6 +1768,20 @@ static void ConfigPanelScroll_Main(ConfigPanelScroll *scroll, ConfigPanelUi *ui,
+@@ -1640,6 +1773,20 @@ static void ConfigPanelScroll_Main(ConfigPanelScroll *scroll, ConfigPanelUi *ui,
      ConfigPanelPoint point;
  
      GFL_BGSystemGetBGOffsetY(scroll->rowsBg);
@@ -395,7 +400,7 @@ index 1575688..2879be6 100644
      switch (input) {
      case INPUT_KEY_MODE:
          scroll->cursor = MATH_CLAMP(scroll->cursor, 0, CURSOR_MAX);
-@@ -1715,6 +1857,12 @@ static void ConfigPanelScroll_Main(ConfigPanelScroll *scroll, ConfigPanelUi *ui,
+@@ -1715,6 +1862,12 @@ static void ConfigPanelScroll_Main(ConfigPanelScroll *scroll, ConfigPanelUi *ui,
                  GCTX_HIDSetUsingTouch(TRUE);
              }
          }
@@ -408,7 +413,7 @@ index 1575688..2879be6 100644
          break;
      case INPUT_RIGHT:
          if (scroll->cursor < OPTION_COUNT) {
-@@ -1768,6 +1916,9 @@ static void ConfigPanelScroll_Main(ConfigPanelScroll *scroll, ConfigPanelUi *ui,
+@@ -1768,6 +1921,9 @@ static void ConfigPanelScroll_Main(ConfigPanelScroll *scroll, ConfigPanelUi *ui,
      }
  
      if (scroll->update) {
@@ -451,7 +456,7 @@ index aa715fe..bdfe1a5 100644
          break;
      case STEP_CHECK_EVOLUTIONS:
 diff --git a/src/battle/battle_main.c b/src/battle/battle_main.c
-index 1b33caf..ef7ea67 100644
+index b5d608d..e1e6e26 100644
 --- a/src/battle/battle_main.c
 +++ b/src/battle/battle_main.c
 @@ -200,6 +200,12 @@ BOOL BattleMain_ProcInit(GameProc *proc, u32 *state, void *param, void *work) {
@@ -1171,7 +1176,7 @@ index 0fa595c..825f1ea 100644
  }
  
 diff --git a/src/system/game/game_system.c b/src/system/game/game_system.c
-index 35c3b57..58f8efa 100644
+index 1b54ab2..554098a 100644
 --- a/src/system/game/game_system.c
 +++ b/src/system/game/game_system.c
 @@ -170,6 +170,12 @@ static BOOL GameSystem_Init(GameProc *proc, u32 *state, void *param, void *work)
@@ -1205,7 +1210,7 @@ index 35c3b57..58f8efa 100644
      if (GSYS_Update(work)) {
          return TRUE;
      }
-@@ -385,6 +401,12 @@ u32 GSYS_IsCGearOn(GameSystem *gsys) {
+@@ -391,6 +407,12 @@ u32 GSYS_IsCGearOn(GameSystem *gsys) {
  
  void GSYS_SetCGearOn(GameSystem *gsys, u32 value) {
      GameData_SetCGearOn(gsys->gameData, value);
@@ -4448,7 +4453,7 @@ index dd5809f..8adec2d 100644
  
  u32 GetGameDifficulty(KeyInfoSave *keyInfo) {
 diff --git a/src/wifi/game_sync/game_sync_menu.c b/src/wifi/game_sync/game_sync_menu.c
-index 9a05a6d..d0dc81e 100644
+index 9a05a6d..65c9c6d 100644
 --- a/src/wifi/game_sync/game_sync_menu.c
 +++ b/src/wifi/game_sync/game_sync_menu.c
 @@ -357,7 +357,7 @@ static void GameSyncMenu_StateFadeOut(GameSyncMenuWork *work) {
@@ -4514,7 +4519,7 @@ index 9a05a6d..d0dc81e 100644
          work->result = GAME_SYNC_RESULT_NONE;
          done = TRUE;
          Wipe_SetScreenCovered(0, WIPE_COLOR_BLACK);
-@@ -1013,3 +1035,346 @@ const GameProcFunctions GAME_SYNC_MENU_PROC_FUNCTIONS = {
+@@ -1013,3 +1035,341 @@ const GameProcFunctions GAME_SYNC_MENU_PROC_FUNCTIONS = {
      GameSyncMenu_ProcMain,
      GameSyncMenu_ProcExit,
  };
@@ -4665,10 +4670,8 @@ index 9a05a6d..d0dc81e 100644
 +        pos = gsm_put_str(text, sizeof(text), pos, st.tlsReady ? ") TLS\n" : ")\n");
 +        if (st.tlsReady && st.wssUrl[0] != '\0') {
 +            pos = gsm_put_str(text, sizeof(text), pos, st.wssUrl);
-+        } else {
-+            pos = gsm_put_str(text, sizeof(text), pos, st.mdnsUrl[0] ? st.mdnsUrl : "pokebw.local");
++            pos = gsm_put_str(text, sizeof(text), pos, "\n");
 +        }
-+        pos = gsm_put_str(text, sizeof(text), pos, "\n");
 +        pos = gsm_put_str(text, sizeof(text), pos, st.url[0] ? st.url : "(no IP yet)");
 +        pos = gsm_put_str(text, sizeof(text), pos, "\nRoom: ");
 +        if (rs.state == NITRO_LINKROOM_JOINED && rs.code[0]) {
@@ -4683,11 +4686,8 @@ index 9a05a6d..d0dc81e 100644
 +        if (sLiveSyncQrMode == 0u && httpsUrl[0] != '\0') {
 +            qrUrl = httpsUrl;
 +            qrModeLabel = "HTTPS";
-+        } else if (sLiveSyncQrMode == 2u) {
-+            qrUrl = st.mdnsUrl[0] ? st.mdnsUrl : "http://pokebw.local:8765";
-+            qrModeLabel = ".local";
 +        } else {
-+            qrUrl = st.url[0] ? st.url : st.mdnsUrl;
++            qrUrl = st.url;
 +            qrModeLabel = "IP";
 +        }
 +
@@ -4811,7 +4811,7 @@ index 9a05a6d..d0dc81e 100644
 +    }
 +    if (keys & PAD_BUTTON_X) {
 +        GFL_SoundSEPlay(SEQ_SE_SYS_69);
-+        sLiveSyncQrMode = (u8)((sLiveSyncQrMode + 1u) % 3u);
++        sLiveSyncQrMode ^= 1u;
 +        GameSyncMenu_DrawLiveSyncPanel(work);
 +        return;
 +    }

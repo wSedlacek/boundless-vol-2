@@ -754,6 +754,7 @@ export function mountGuideEngine(): void {
       try {
         return Boolean(
           localStorage.getItem('bb2_vol2_livesync_host') ||
+          localStorage.getItem('bb2_vol2_livesync_recent_hosts') ||
           localStorage.getItem('bb2_ls_host_v1') ||
           (appState.view !== 'patcher' &&
             (localStorage.getItem('bb2_vol2_profile_v1') || localStorage.getItem('bb2_pf_v1'))),
@@ -763,7 +764,7 @@ export function mountGuideEngine(): void {
       }
     })();
     const hasLiveParam =
-      /(?:lanWssUrl|lanWss|wss|cloudWs|cloud|token|livesync|sync|host)=/i.test(location.search + location.hash) ||
+      /(?:lanWssUrl|lanWss|wss|livesync|sync|host)=/i.test(location.search + location.hash) ||
       Boolean(win.POKEBW_LIVESYNC_WS);
     if (hasSavedProfile || hasLiveParam) {
       ensureProfileLoaded().catch(() => {});

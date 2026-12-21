@@ -18,7 +18,7 @@ Every surface runs under real hardware constraints: a 4 MB DS memory map and str
 
 ### 3. One save, every device
 
-The 1 MiB `bw2-boundless-1m` save layout is shared bit-for-bit across DS hardware/melonDS, native New 3DS (`sdmc:/3ds/pokebw-3ds/boundless-b2/save.sav`), and the Strategy Guide's LiveSync (LAN TLS + Cloud Mirror). Save schema, block checksums, and `B2DEXEXT` footers must never silently drift between surfaces.
+The 1 MiB `bw2-boundless-1m` save layout is shared bit-for-bit across DS hardware/melonDS, native New 3DS (`sdmc:/3ds/pokebw-3ds/boundless-b2/save.sav`), and the Strategy Guide's LiveSync (Direct LAN TLS). Save schema, block checksums, and `B2DEXEXT` footers must never silently drift between surfaces.
 
 ### 4. Multi-surface: NDS, New 3DS, and Web
 

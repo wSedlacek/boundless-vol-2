@@ -1,15 +1,14 @@
-// Pure URL, RFC 1918 LAN TLS (*.lan.pokebw.dev), Cloud Mirror, and QR payload
+// Pure URL, RFC 1918 LAN TLS (*.lan.pokebw.dev), and QR payload
 // Helpers for 3DS C-Gear LiveSync.
 
 export const LS_DEFAULT_PORT = '8765';
 export const LS_LAN_TLS_DOMAIN = 'lan.pokebw.dev';
-export const LS_DEFAULT_RELAY_URL = 'https://unova-link.arcanus-studio.workers.dev';
+export const LS_RECENT_HOSTS_MAX = 4;
 
-export type LiveSyncMode = 'lan-tls' | 'cloud' | 'lan';
+export type LiveSyncMode = 'lan-tls' | 'lan';
 
 export interface LiveSyncResolveOptions {
   isHttps?: boolean;
-  relayBaseUrl?: string;
 }
 
 export interface LiveSyncConnectionMeta {
@@ -18,17 +17,7 @@ export interface LiveSyncConnectionMeta {
   label: string;
   lanIp: string;
   lanHost: string;
-  cloudToken: string;
   httpBase: string;
-}
-
-export interface LanDiscoveredDevice {
-  ip: string;
-  port: number;
-  hostname: string;
-  wssUrl: string;
-  mdns: string;
-  lastSeenMs: number;
 }
 
 export function isRfc1918Ipv4(host: string): boolean {
@@ -100,129 +89,6 @@ export function isLanTlsHost(hostname: string, domain = LS_LAN_TLS_DOMAIN): bool
   return /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/.test(label);
 }
 
-export function extractMdnsHost(hostOrUrl: string): string {
-  let host = String(hostOrUrl || '').trim();
-
-  if (!host) {
-    return '';
-  }
-
-  if (/^[a-z][a-z0-9+.-]*:\/\//i.test(host)) {
-    try {
-      host = new URL(host).hostname;
-    } catch {
-      return '';
-    }
-  } else {
-    host = host.replace(/\/.*$/, '').replace(/:\d{1,5}$/, '');
-  }
-
-  const clean = host.toLowerCase().replace(/\.$/, '');
-
-  return /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.local$/.test(clean) ? clean : '';
-}
-
-export function lanDiscoverUrl(mdnsHost = '', relayBaseUrl = LS_DEFAULT_RELAY_URL): string {
-  const base = String(relayBaseUrl || LS_DEFAULT_RELAY_URL).replace(/\/+$/, '');
-  const mdns = extractMdnsHost(mdnsHost);
-
-  return `${base}/api/v1/lan/discover${mdns ? '?mdns=' + encodeURIComponent(mdns) : ''}`;
-}
-
-export interface RawLanDiscoveredDevice {
-  readonly ip?: string | null;
-  readonly port?: number | string | null;
-  readonly hostname?: string | null;
-  readonly wssUrl?: string | null;
-  readonly mdns?: string | null;
-  readonly lastSeenMs?: number | string | null;
-}
-
-export interface LanDiscoverPayload {
-  readonly ok?: boolean | null;
-  readonly devices?: ReadonlyArray<RawLanDiscoveredDevice | null | undefined> | null;
-  readonly matched?: RawLanDiscoveredDevice | null;
-}
-
-function normalizeDiscoveredDevice(raw: RawLanDiscoveredDevice | null | undefined): LanDiscoveredDevice | null {
-  if (!raw || typeof raw !== 'object') {
-    return null;
-  }
-
-  const ip = typeof raw.ip === 'string' && isRfc1918Ipv4(raw.ip) ? raw.ip.trim() : '';
-  const portNum = Number(raw.port) || Number(LS_DEFAULT_PORT);
-  const port = Number.isInteger(portNum) && portNum > 0 && portNum <= 65_535 ? portNum : 8765;
-
-  const hostname =
-    typeof raw.hostname === 'string' && isLanTlsHost(raw.hostname)
-      ? raw.hostname.trim().toLowerCase()
-      : ip
-        ? formatLanTlsHost(ip)
-        : '';
-
-  const rawWss = typeof raw.wssUrl === 'string' ? raw.wssUrl.trim() : '';
-
-  const wssUrl = rawWss
-    ? resolveLiveSyncWsUrl(rawWss, { isHttps: true })
-    : hostname
-      ? `wss://${hostname}:${port}/ws`
-      : '';
-
-  if (!wssUrl || !isLanTlsWsUrl(wssUrl)) {
-    return null;
-  }
-
-  const mdns = typeof raw.mdns === 'string' ? extractMdnsHost(raw.mdns) || raw.mdns.trim().toLowerCase() : '';
-  const lastSeenMs = Number(raw.lastSeenMs) || 0;
-
-  return {
-    ip: ip || parseLanTlsIp(wssUrl),
-    port,
-    hostname: hostname || new URL(wssUrl).hostname,
-    wssUrl,
-    mdns,
-    lastSeenMs,
-  };
-}
-
-export function selectDiscoveredLanDevice(
-  payload: LanDiscoverPayload | null | undefined,
-  preferredMdns = '',
-): LanDiscoveredDevice | null {
-  if (!payload || typeof payload !== 'object') {
-    return null;
-  }
-
-  if (payload.ok === false) {
-    return null;
-  }
-
-  const want = extractMdnsHost(preferredMdns);
-
-  const list = Array.isArray(payload.devices)
-    ? payload.devices.flatMap((entry) => {
-        const device = normalizeDiscoveredDevice(entry);
-        return device ? [device] : [];
-      })
-    : [];
-
-  if (want) {
-    const exact = list.find((d) => d.mdns === want);
-
-    if (exact) {
-      return exact;
-    }
-  }
-
-  const matched = normalizeDiscoveredDevice(payload.matched);
-
-  if (matched) {
-    return matched;
-  }
-
-  return list[0] || null;
-}
-
 export function parseLanTlsIp(hostOrUrl: string, domain = LS_LAN_TLS_DOMAIN): string {
   let host = String(hostOrUrl || '').trim();
 
@@ -251,36 +117,8 @@ export function parseLanTlsIp(hostOrUrl: string, domain = LS_LAN_TLS_DOMAIN): st
   return isRfc1918Ipv4(ip) ? ip : '';
 }
 
-export function extractCloudToken(str: string): string {
-  const s = String(str || '').trim();
-
-  if (/^pokebw-[a-z0-9_-]{4,64}$/i.test(s)) {
-    return s;
-  }
-
-  const m = /^\/?livesync\/([a-z0-9_-]{4,64})\/?$/i.exec(s);
-
-  return m ? (m[1] ?? '') : '';
-}
-
-export function cloudWsForToken(rawTok: string, relayBaseUrl = LS_DEFAULT_RELAY_URL): string {
-  const tok = String(rawTok || '')
-    .trim()
-    .replace(/^\/?livesync\//i, '')
-    .replace(/\/+$/, '');
-
-  const relay = String(relayBaseUrl || LS_DEFAULT_RELAY_URL).replace(/\/+$/, '');
-  const wsBase = relay.replace(/^https:/i, 'wss:').replace(/^http:/i, 'ws:');
-
-  return `${wsBase}/livesync/${encodeURIComponent(tok)}`;
-}
-
 export function isLoopbackWsUrl(url: string): boolean {
   return /^ws:\/\/(?:localhost|127\.0\.0\.1|\[::1\])(?::\d+)?(?:\/|$)/i.test(String(url || ''));
-}
-
-export function isCloudMirrorWsUrl(url: string): boolean {
-  return /^wss?:\/\/[^/]+\/livesync\/[a-z0-9_-]+(?:\/|\?|$)/i.test(String(url || ''));
 }
 
 export function isLanTlsWsUrl(url: string, domain = LS_LAN_TLS_DOMAIN): boolean {
@@ -303,10 +141,9 @@ function buildLanTlsWsUrl(host: string, port?: string, pathAndSearch?: string): 
 export function resolveLiveSyncWsUrl(rawInput: string, opts: LiveSyncResolveOptions = {}): string {
   const raw = String(rawInput || '').trim();
   const isHttps = Boolean(opts.isHttps);
-  const relay = opts.relayBaseUrl || LS_DEFAULT_RELAY_URL;
 
   if (!raw) {
-    return isHttps ? '' : `ws://pokebw.local:${LS_DEFAULT_PORT}/ws`;
+    return '';
   }
 
   // 1. Full URL with explicit scheme
@@ -327,17 +164,16 @@ export function resolveLiveSyncWsUrl(rawInput: string, opts: LiveSyncResolveOpti
       }
 
       if (u.protocol === 'https:') {
-        if (/\/livesync\/|\/ws(?:$|\?)/i.test(u.pathname)) {
+        if (/\/ws(?:$|\?)/i.test(u.pathname)) {
           return `wss://${u.host}${u.pathname}${u.search}`;
         }
 
         return `wss://${u.host}/ws`;
       }
 
-      // http:// on non-HTTPS page or non-RFC1918 host (e.g. localhost / pokebw.local)
+      // http:// on non-HTTPS page or loopback
       const needsDefaultPort =
-        !u.port &&
-        (/^(?:\d{1,3}\.){3}\d{1,3}$/.test(u.hostname) || /^(?:localhost|[a-z0-9-]+\.local)$/i.test(u.hostname));
+        !u.port && (/^(?:\d{1,3}\.){3}\d{1,3}$/.test(u.hostname) || /^localhost$/i.test(u.hostname));
 
       const hostPort = needsDefaultPort ? `${u.hostname}:${LS_DEFAULT_PORT}` : u.host;
 
@@ -347,18 +183,7 @@ export function resolveLiveSyncWsUrl(rawInput: string, opts: LiveSyncResolveOpti
     }
   }
 
-  // 2. Cloud Mirror token (pokebw-xxxxxxxx) or host/livesync/<token>
-  const tok = extractCloudToken(raw);
-
-  if (tok) {
-    return cloudWsForToken(tok, relay);
-  }
-
-  if (/^[a-z0-9.-]+(?::\d{2,5})?\/livesync\/[a-z0-9_-]+$/i.test(raw)) {
-    return `wss://${raw.replace(/^\/+/, '')}`;
-  }
-
-  // 3. Bare host / IP[:port][/path]
+  // 2. Bare host / IP[:port][/path]
   let clean = raw
     .replace(/^https?:\/\//i, '')
     .replace(/^wss?:\/\//i, '')
@@ -379,17 +204,14 @@ export function resolveLiveSyncWsUrl(rawInput: string, opts: LiveSyncResolveOpti
     }
   }
 
-  if (
-    !/:\d{2,5}$/.test(clean) &&
-    (/^(?:\d{1,3}\.){3}\d{1,3}$/.test(clean) || /^(?:localhost|[a-z0-9-]+\.local)$/i.test(clean))
-  ) {
+  if (!/:\d{2,5}$/.test(clean) && (/^(?:\d{1,3}\.){3}\d{1,3}$/.test(clean) || /^localhost$/i.test(clean))) {
     clean += `:${LS_DEFAULT_PORT}`;
   }
 
   return `ws://${clean}/ws`;
 }
 
-export function httpBaseFromWsUrl(wsUrl: string, fallbackHost = `pokebw.local:${LS_DEFAULT_PORT}`): string {
+export function httpBaseFromWsUrl(wsUrl: string, fallbackHost = ''): string {
   const url = String(wsUrl || '').trim();
 
   if (/^wss:\/\//i.test(url)) {
@@ -412,31 +234,17 @@ export function httpBaseFromWsUrl(wsUrl: string, fallbackHost = `pokebw.local:${
     }
   }
 
-  const h = String(fallbackHost || `pokebw.local:${LS_DEFAULT_PORT}`)
+  const h = String(fallbackHost || '')
     .trim()
     .replace(/^https?:\/\//i, '')
     .replace(/^wss?:\/\//i, '')
     .replace(/\/.*$/, '');
 
-  return `http://${h}`;
+  return h ? `http://${h}` : '';
 }
 
 export function describeLiveSyncConnection(wsUrl: string): LiveSyncConnectionMeta {
   const url = String(wsUrl || '').trim();
-
-  if (isCloudMirrorWsUrl(url)) {
-    const cloudToken = (/\/livesync\/([^/?#]+)/i.exec(url) || [])[1] || '';
-
-    return {
-      url,
-      mode: 'cloud',
-      label: cloudToken || url,
-      lanIp: '',
-      lanHost: '',
-      cloudToken,
-      httpBase: httpBaseFromWsUrl(url),
-    };
-  }
 
   if (isLanTlsWsUrl(url)) {
     try {
@@ -449,7 +257,6 @@ export function describeLiveSyncConnection(wsUrl: string): LiveSyncConnectionMet
         label: lanIp || u.hostname,
         lanIp,
         lanHost: u.host,
-        cloudToken: '',
         httpBase: httpBaseFromWsUrl(url),
       };
     } catch {
@@ -463,7 +270,6 @@ export function describeLiveSyncConnection(wsUrl: string): LiveSyncConnectionMet
     label: url,
     lanIp: '',
     lanHost: '',
-    cloudToken: '',
     httpBase: httpBaseFromWsUrl(url),
   };
 }
@@ -476,7 +282,6 @@ export function parseLiveSyncQrPayload(raw: string, opts: LiveSyncResolveOptions
   }
 
   const isHttps = Boolean(opts.isHttps);
-  const relay = opts.relayBaseUrl || LS_DEFAULT_RELAY_URL;
 
   // 1. JSON payload (supports direct LAN TLS fields from /api/v1/health & /api/v1/cloud/relay)
   if (txt.startsWith('{') && txt.endsWith('}')) {
@@ -491,20 +296,9 @@ export function parseLiveSyncQrPayload(raw: string, opts: LiveSyncResolveOptions
           ? buildLanTlsWsUrl(String(obj.lanTlsHostname), obj.port ? String(obj.port) : '')
           : '');
 
-      const tok = obj.token || obj.cloudMirrorToken || '';
-
-      const cloudCand =
-        obj.cloudWs ||
-        obj.cloudMirrorUrl ||
-        obj.cloud ||
-        obj.mirror ||
-        (tok ? cloudWsForToken(String(tok), relay) : '');
-
       const lanCand = obj.ws || obj.url || obj.livesync || obj.host || obj.ip || '';
 
-      const first = isHttps
-        ? lanTlsCand || (obj.lanTlsReady === true ? lanCand : '') || cloudCand || lanCand
-        : lanCand || lanTlsCand || cloudCand;
+      const first = isHttps ? lanTlsCand || lanCand : lanCand || lanTlsCand;
 
       if (first) {
         return parseLiveSyncQrPayload(String(first), opts);
@@ -519,18 +313,16 @@ export function parseLiveSyncQrPayload(raw: string, opts: LiveSyncResolveOptions
     try {
       const u = new URL(txt);
       const qLanTls = u.searchParams.get('lanWssUrl') || u.searchParams.get('lanWss') || u.searchParams.get('wss');
-      const qCloud = u.searchParams.get('cloudWs') || u.searchParams.get('cloud') || u.searchParams.get('token');
       const qLan = u.searchParams.get('livesync') || u.searchParams.get('sync') || u.searchParams.get('host');
-      const qp = isHttps ? qLanTls || qCloud || qLan : qLan || qLanTls || qCloud;
+      const qp = isHttps ? qLanTls || qLan : qLan || qLanTls;
 
       if (qp) {
         return parseLiveSyncQrPayload(qp, opts);
       }
 
       const hLanTls = /(?:lanWssUrl|lanWss|wss)=([^&]+)/i.exec(u.hash || '');
-      const hCloud = /(?:cloudWs|cloud|token)=([^&]+)/i.exec(u.hash || '');
       const hLan = /(?:livesync|sync|host)=([^&]+)/i.exec(u.hash || '');
-      const hm = isHttps ? hLanTls || hCloud || hLan : hLan || hLanTls || hCloud;
+      const hm = isHttps ? hLanTls || hLan : hLan || hLanTls;
 
       if (hm) {
         return parseLiveSyncQrPayload(decodeURIComponent(hm[1] ?? ''), opts);
@@ -542,10 +334,6 @@ export function parseLiveSyncQrPayload(raw: string, opts: LiveSyncResolveOptions
 
       if (/^wss:/i.test(txt)) {
         return txt;
-      }
-
-      if (/^https:/i.test(txt) && /\/livesync\/[a-z0-9_-]+/i.test(u.pathname)) {
-        return `wss://${u.host}${u.pathname}${u.search}`;
       }
 
       if (isHttps && isRfc1918Ipv4(u.hostname)) {
@@ -560,18 +348,7 @@ export function parseLiveSyncQrPayload(raw: string, opts: LiveSyncResolveOptions
     }
   }
 
-  // 3. Bare Cloud Mirror token (e.g. pokebw-6cb9fe22) or host/livesync/<token>
-  const tok = extractCloudToken(txt);
-
-  if (tok) {
-    return cloudWsForToken(tok, relay);
-  }
-
-  if (/^[a-z0-9.-]+(?::\d{2,5})?\/livesync\/[a-z0-9_-]+$/i.test(txt)) {
-    return `wss://${txt.replace(/^\/+/, '')}`;
-  }
-
-  // 4. Bare host/IP[:port][/path]
+  // 3. Bare host/IP[:port][/path]
   const bare = txt.replace(/\/.*$/, '').trim();
   const hp = /^([^:]+?)(?::(\d{1,5}))?$/.exec(bare);
 
@@ -592,9 +369,98 @@ export function parseLiveSyncQrPayload(raw: string, opts: LiveSyncResolveOptions
     return bare;
   }
 
-  if (/^(?:\d{1,3}\.){3}\d{1,3}$/.test(bare) || /^[a-z0-9-]+\.local$/i.test(bare)) {
+  if (/^(?:\d{1,3}\.){3}\d{1,3}$/.test(bare)) {
     return `${bare}:${LS_DEFAULT_PORT}`;
   }
 
   return '';
+}
+
+export function normalizeSavedLanHost(raw: string): string {
+  const input = String(raw || '').trim();
+
+  if (!input) {
+    return '';
+  }
+
+  const wsUrl = resolveLiveSyncWsUrl(input, { isHttps: true });
+
+  if (!isLanTlsWsUrl(wsUrl)) {
+    return '';
+  }
+
+  try {
+    const u = new URL(wsUrl);
+    const ip = parseLanTlsIp(u.hostname);
+
+    if (!ip) {
+      return '';
+    }
+
+    const port = u.port && u.port !== LS_DEFAULT_PORT ? `:${u.port}` : '';
+
+    return `${ip}${port}`;
+  } catch {
+    return '';
+  }
+}
+
+export function parseSavedLanHosts(
+  rawJson: string | null | undefined,
+  legacySingleHost?: string | null,
+  max = LS_RECENT_HOSTS_MAX,
+): Array<string> {
+  const out: Array<string> = [];
+  const pushUnique = (cand: string): void => {
+    const norm = normalizeSavedLanHost(cand);
+
+    if (norm && !out.includes(norm) && out.length < max) {
+      out.push(norm);
+    }
+  };
+
+  if (rawJson) {
+    try {
+      const parsed: unknown = JSON.parse(rawJson);
+
+      if (Array.isArray(parsed)) {
+        for (const item of parsed) {
+          if (typeof item === 'string') {
+            pushUnique(item);
+          }
+        }
+      }
+    } catch {
+      // Ignore malformed stored JSON
+    }
+  }
+
+  if (legacySingleHost) {
+    pushUnique(legacySingleHost);
+  }
+
+  return out;
+}
+
+export function recordSavedLanHost(
+  existing: ReadonlyArray<string>,
+  newHost: string,
+  max = LS_RECENT_HOSTS_MAX,
+): Array<string> {
+  const norm = normalizeSavedLanHost(newHost);
+  const next: Array<string> = [];
+
+  if (norm) {
+    next.push(norm);
+  }
+
+  for (const item of existing) {
+    const clean = normalizeSavedLanHost(item);
+
+    if (clean && !next.includes(clean) && next.length < max) {
+      next.push(clean);
+    }
+  }
+
+  return next;
 }
