@@ -1597,123 +1597,6 @@ static AI_VM int residual(void* sf, void* mon) {
     return loss;
 }
 
-// op 46 (0x2E): Jump if any active opponent outspeeds user and can KO target
-__attribute__((used, section(".ai_vm")))
-uint32_t Hook_AI_Op46_OppOutspeedsAndKOs(void* vm, uint8_t* ai) {
-    uint32_t targetArg = B2_VM_Read32(vm);
-    uint32_t targetMonID = B2_AIGetTargetMonID(ai, targetArg);
-    void* targetMon = B2_AIGetPokeParam(ai, targetMonID);
-    int32_t jumpOff = (int32_t)B2_VM_Read32(vm);
-
-    void* sf = *(void**)(ai + 0xB4);
-    void* atk = *(void**)(ai + 0xBC);
-    uint8_t tMonByte = B2_GetMonID(targetMon);
-    uint32_t pos = B2_GetMonPos(sf, tMonByte);
-    uint8_t oppIDs[6];
-    uint32_t oppCount = B2_ExpandOpponents(sf, (int32_t)(pos | 0x600u), oppIDs);
-
-    int32_t targetHP = B2_GetBattleMonStat(targetMon, 0x0D);
-    int combined = 0;
-    int32_t mySpeed = B2_CalculateSpeed(sf, atk, 1);
-    uint32_t selected = *(uint16_t*)(ai + 2);
-    int ownPriority = selected ? (int)B2_MovePriority(sf, selected, atk) : 7;
-    uint32_t ability = B2_CheckCondition(targetMon, 0x10) ? 0 : B2_GetBattleMonStat(targetMon, 0x11);
-
-    for (uint32_t i = 0; i < oppCount; i++) {
-        void* opp = B2_GetBattleMon(sf, oppIDs[i]);
-        uint32_t moveCnt = B2_GetBattleMonMoveCount(opp);
-        int32_t oppSpeed = B2_CalculateSpeed(sf, opp, 1);
-        uint32_t oppID = B2_GetMonID(opp);
-        uint32_t tgtID = B2_GetMonID(targetMon);
-        int strongest = 0;
-
-        for (uint32_t m = 0; m < moveCnt; m++) {
-            uint32_t mid = B2_MoveGetID(opp, m);
-            if (!ai_opp_move_is_known(sf, opp, m, mid)) continue;
-            if (!B2_PML_MoveIsDamaging(mid)) continue;
-            int priority = (int)B2_MovePriority(sf, mid, opp);
-            if (priority > 7 && B2_AL4_GetTerrain() == 4u && grounded_mon(targetMon, active_item(sf, targetMon))) continue;
-            if (bai_priority_blocked(priority - 7, ability) && !has_mold_breaker(opp)) continue;
-            // This turn's native speeds already include Trick Room.
-            if (bai_moves_first(priority - ownPriority, oppSpeed, mySpeed, 0)) {
-                if (B2_OutOfRange(sf, oppID, tgtID, mid)) continue;
-                int32_t dmg = (int32_t)Hook_AI_CalcDamage(sf, oppID, tgtID, mid, 1, 0);
-                dmg = surviving_hit(sf, opp, targetMon, mid, dmg);
-                if (dmg > strongest) strongest = dmg;
-            }
-        }
-        combined += strongest;
-    }
-    B2_AIConditionalJump(vm, 6 /* LE */, targetHP, combined, jumpOff);
-    return *(uint32_t*)(ai + 0xC4);
-}
-
-// op 66 (0x42): Jump if target has NO move dealing >= 1/4 of user's Max HP
-__attribute__((used, section(".ai_vm")))
-uint32_t Hook_AI_Op66_TargetWeakDmg(void* vm, uint8_t* ai) {
-    void* sf  = *(void**)(ai + 0xB4);
-    void* atk = *(void**)(ai + 0xBC);
-    void* def = *(void**)(ai + 0xC0);
-
-    uint32_t moveCnt = B2_GetBattleMonMoveCount(def);
-    int32_t quarterHP = B2_DivideMaxHPZeroCheck(atk, 4);
-    int32_t jumpOff = (int32_t)B2_VM_Read32(vm);
-
-    uint32_t defID = B2_GetMonID(def);
-    uint32_t atkID = B2_GetMonID(atk);
-
-    for (uint32_t m = 0; m < moveCnt; m++) {
-        uint32_t mid = B2_MoveGetID(def, m);
-        if (!ai_opp_move_is_known(sf, def, m, mid)) continue;
-        int32_t dmg = (int32_t)Hook_AI_CalcDamage(sf, defID, atkID, mid, 1, 0);
-        if (dmg >= quarterHP) {
-            return *(uint32_t*)(ai + 0xC4);
-        }
-    }
-
-    B2_AIConditionalJump(vm, 6 /* LE */, 1, 1, jumpOff);
-    return *(uint32_t*)(ai + 0xC4);
-}
-
-// op 68 (0x44): Jump if user is asleep and will remain asleep next turn
-__attribute__((used, section(".ai_vm")))
-uint32_t Hook_AI_Op68_SleepTurnsRemain(void* vm, uint8_t* ai) {
-    void* atk = *(void**)(ai + 0xBC);
-    int32_t jumpOff = (int32_t)B2_VM_Read32(vm);
-
-    if (B2_CheckCondition(atk, 2)) {
-        int32_t curTurns = (int32_t)B2_ConditionElapsed(atk, 2) + 1;
-        int32_t maxTurns = (int32_t)B2_ConditionTurns(B2_GetConditionData(atk, 2));
-        B2_AIConditionalJump(vm, 0 /* LT */, curTurns, maxTurns, jumpOff);
-    }
-    return *(uint32_t*)(ai + 0xC4);
-}
-
-// op 89 (0x59): Jump if ALL active opponents have speed >= user's speed
-__attribute__((used, section(".ai_vm")))
-uint32_t Hook_AI_Op89_AllOppsFasterOrTied(void* vm, uint8_t* ai) {
-    int32_t jumpOff = (int32_t)B2_VM_Read32(vm);
-    void* sf  = *(void**)(ai + 0xB4);
-    void* atk = *(void**)(ai + 0xBC);
-
-    uint8_t atkByte = B2_GetMonID(atk);
-    uint32_t pos = B2_GetMonPos(sf, atkByte);
-    uint8_t oppIDs[6];
-    uint32_t oppCount = B2_ExpandOpponents(sf, (int32_t)(pos | 0x100u), oppIDs);
-
-    int32_t mySpeed = B2_CalculateSpeed(sf, atk, 1);
-    for (uint32_t i = 0; i < oppCount; i++) {
-        void* opp = B2_GetBattleMon(sf, oppIDs[i]);
-        int32_t oppSpeed = B2_CalculateSpeed(sf, opp, 1);
-        if (oppSpeed < mySpeed) {
-            return *(uint32_t*)(ai + 0xC4);
-        }
-    }
-
-    B2_AIConditionalJump(vm, 0 /* LT */, 1, 2, jumpOff);
-    return *(uint32_t*)(ai + 0xC4);
-}
-
 // op 94 (0x5E): Store target's dominant attacking category (1=Phys, 2=Spec) in ai->result
 __attribute__((used, section(".ai_vm")))
 uint32_t Hook_AI_Op94_TargetAttackerCat(void* vm, uint8_t* ai) {
@@ -1724,57 +1607,24 @@ uint32_t Hook_AI_Op94_TargetAttackerCat(void* vm, uint8_t* ai) {
     return *(uint32_t*)(ai + 0xC4);
 }
 
-// op 96 (0x60): Jump if AI's selected move KOs target (atk -> def vs defHP)
-__attribute__((used, section(".ai_vm")))
-uint32_t Hook_AI_Op96_MoveKOsCheck(void* vm, uint8_t* ai) {
+// ops 117-119 (0x75..0x77): Fix vanilla CompareOffensiveStats (which compared pos vs SpA)
+static __attribute__((section(".ai_vm"), noinline))
+uint32_t compare_offensive_stats(void* vm, uint8_t* ai, uint32_t cmp) {
+    uint32_t side = B2_VM_Read32(vm);
     int32_t jumpOff = (int32_t)B2_VM_Read32(vm);
-    void* sf  = *(void**)(ai + 0xB4);
-    void* atk = *(void**)(ai + 0xBC);
-    void* def = *(void**)(ai + 0xC0);
-    uint16_t moveId = *(uint16_t*)(ai + 2);
-
-    uint32_t atkID = B2_GetMonID(atk);
-    uint32_t defID = B2_GetMonID(def);
-    int32_t dmg = (int32_t)Hook_AI_CalcDamage(sf, atkID, defID, moveId, 1, 0);
-    int32_t defHP = B2_GetBattleMonStat(def, 0x0D);
-
-    dmg = surviving_hit(sf, atk, def, moveId, dmg);
-    B2_AIConditionalJump(vm, 6 /* LE */, defHP, dmg, jumpOff);
+    void* mon = B2_AIGetPokeParam(ai, B2_AIGetTargetMonID(ai, side));
+    B2_AIConditionalJump(vm, cmp, B2_GetBattleMonStat(mon, 8), B2_GetBattleMonStat(mon, 10), jumpOff);
     return *(uint32_t*)(ai + 0xC4);
 }
 
-// op 100 (0x64): Jump if NO active opponent has a move dealing >= 1/3 of user's Max HP
 __attribute__((used, section(".ai_vm")))
-uint32_t Hook_AI_Op100_NoOppDealsThirdHP(void* vm, uint8_t* ai) {
-    void* sf  = *(void**)(ai + 0xB4);
-    void* atk = *(void**)(ai + 0xBC);
+uint32_t Hook_AI_Op117_AtkLtSpA(void* vm, uint8_t* ai) { return compare_offensive_stats(vm, ai, 0); }
 
-    uint8_t atkByte = B2_GetMonID(atk);
-    uint32_t pos = B2_GetMonPos(sf, atkByte);
-    uint8_t oppIDs[6];
-    uint32_t oppCount = B2_ExpandOpponents(sf, (int32_t)(pos | 0x100u), oppIDs);
-    int32_t jumpOff = (int32_t)B2_VM_Read32(vm);
+__attribute__((used, section(".ai_vm")))
+uint32_t Hook_AI_Op118_AtkGtSpA(void* vm, uint8_t* ai) { return compare_offensive_stats(vm, ai, 1); }
 
-    int32_t thirdHP = B2_DivideMaxHPZeroCheck(atk, 3);
-    uint32_t atkID = B2_GetMonID(atk);
-
-    for (uint32_t i = 0; i < oppCount; i++) {
-        void* opp = B2_GetBattleMon(sf, oppIDs[i]);
-        uint32_t moveCnt = B2_GetBattleMonMoveCount(opp);
-        uint32_t oppID = B2_GetMonID(opp);
-        for (uint32_t m = 0; m < moveCnt; m++) {
-            uint32_t mid = B2_MoveGetID(opp, m);
-            if (!ai_opp_move_is_known(sf, opp, m, mid)) continue;
-            int32_t dmg = (int32_t)Hook_AI_CalcDamage(sf, oppID, atkID, mid, 1, 0);
-            if (dmg >= thirdHP) {
-                return *(uint32_t*)(ai + 0xC4);
-            }
-        }
-    }
-
-    B2_AIConditionalJump(vm, 6 /* LE */, 1, 1, jumpOff);
-    return *(uint32_t*)(ai + 0xC4);
-}
+__attribute__((used, section(".ai_vm")))
+uint32_t Hook_AI_Op119_AtkEqSpA(void* vm, uint8_t* ai) { return compare_offensive_stats(vm, ai, 2); }
 
 /* OV167 IsFieldEffectActive loads sField at 0x021D5A7C. TurnCheck reads
  * conditions at +0x28 and elapsed turns at +0x48, both indexed by effect. */
@@ -1785,14 +1635,8 @@ static int room_after_setup(uint32_t move) {
                          field[0x48 / 4 + 1], move);
 }
 
-// op 105: one setup turn, then a projected priority-zero follow-up.
-__attribute__((used, section(".ai_vm")))
-uint32_t Hook_AI_Op105_OppKOsOr2HKOs(void* vm, uint8_t* ai) {
-    int32_t jumpOff = (int32_t)B2_VM_Read32(vm);
-    void* sf  = *(void**)(ai + 0xB4);
-    void* atk = *(void**)(ai + 0xBC);
-    uint16_t curMove = *(uint16_t*)(ai + 2);
-
+// True if active foes can KO during one setup turn plus a projected priority-zero follow-up.
+static AI_VM int setup_danger(void* sf, void* atk, unsigned curMove) {
     uint8_t atkByte = B2_GetMonID(atk);
     uint32_t pos = B2_GetMonPos(sf, atkByte);
     uint8_t oppIDs[6];
@@ -1845,8 +1689,7 @@ uint32_t Hook_AI_Op105_OppKOsOr2HKOs(void* vm, uint8_t* ai) {
         total += hits[2]; /* each reachable foe gets one action per turn */
     }
     if (chip > 0) total += chip;
-    B2_AIConditionalJump(vm, 6 /* LE */, myHP, total, jumpOff);
-    return *(uint32_t*)(ai + 0xC4);
+    return myHP <= total;
 }
 
 static int is_powder_move(uint32_t moveId) {
@@ -2030,7 +1873,7 @@ static AI_VM int setup_score(void* sf, void* atk, void* def, unsigned move, unsi
         int stage = B2_GetBattleMonStat(atk, i);
         if (bai_stage_after(stage, 1, ability) > stage && (!unaware || i == 5)) useful = 1;
     }
-    if (!useful) return -8;
+    if (!useful || setup_danger(sf, atk, move)) return -8;
     for (unsigned i = 0; i < B2_GetBattleMonMoveCount(def); ++i) {
         unsigned m = B2_MoveGetID(def, i);
         if (!ai_opp_move_is_known(sf, def, i, m)) continue;
@@ -2174,6 +2017,9 @@ uint32_t Hook_AI_Op81_IfTargetIsAlly(void* vm, uint8_t* ai) {
                 : B2_GetSideConditionCount(sf, side, (uint32_t)effect);
             blocked = bai_side_full((uint32_t)effect, layers);
             if (effect >= 6) delta = hazardous_side(sf, atk, effect, blocked);
+        } else if (atk && moveId == 116u /* Focus Energy */ && slot < 4) {
+            // Focus Energy fails when condition flag 9 is already set on the user.
+            blocked = (B2_GetAdditionalConditionFlag(atk, 9u) != 0u);
         } else if (atk && def && moveId && slot < 4 &&
                    is_opponent_targeting_move(moveId)) {
             int isDamaging = (B2_PML_MoveIsDamaging(moveId) != 0);
@@ -2230,7 +2076,7 @@ uint32_t Hook_AI_Op81_IfTargetIsAlly(void* vm, uint8_t* ai) {
         // and leave selectable moves at score 100, which passes OV170's `< 100` ally filter.
         uint32_t moveId = (uint32_t)(*(uint16_t*)(ai + 2));
         uint32_t slot = (uint32_t)ai[1];
-        if (slot < 4 && moveId && is_opponent_targeting_move(moveId)) {
+        if (slot < 4 && moveId && bai_unflagged_ally_penalize_target(B2_PML_MoveGetParam(moveId, 27))) {
             int32_t* scorePtr = (int32_t*)(ai + 4 + slot * 4);
             const int32_t* initial = (const int32_t*)(ai + 0x14);
             if (initial[slot] > 0 && *scorePtr > 0) {

@@ -143,20 +143,18 @@ index 0493166..3b59356 100644
 -    AIIfTypeEffectiveness,
 +    bb2_ai_op44_if_type_eff,
      AIIfStatusInParty,
--    AIIfStatusNotInParty,
-+    bb2_ai_op46_opp_outspeeds_and_kos,
+     AIIfStatusNotInParty,
      AIGetWeather,
      AIHasMoveID,
      AIDoesNotHaveMoveID,
 @@ -335,9 +294,9 @@ static const VMCommand sTrainerAICommands[] = {
-     AINop63,
+-    AINop63,
++    bb2_ai_op63_move_param_or_flag,
      AIGetHeldItem,
      AIGetItemEffect,
--    AIGetGender,
-+    bb2_ai_op66_target_weak_dmg,
+     AIGetGender,
      AIIsFakeOutActive,
--    AIGetStockpileCount,
-+    bb2_ai_op68_sleep_turns_remain,
+     AIGetStockpileCount,
      AIGetBattleStyle,
      AIGetBattleType,
      AIGetConsumedItem,
@@ -173,8 +171,7 @@ index 0493166..3b59356 100644
      AIIfFieldEffect,
      AIGetSideEffect,
      AIIfPartyMemberDamaged,
--    AIIfPartyMemberUsedPP,
-+    bb2_ai_op89_all_opps_faster_or_tied,
+     AIIfPartyMemberUsedPP,
      AIGetFlingPower,
      AIGetMovePP,
      AIIfCanUseLastJoinAvenue,
@@ -182,19 +179,17 @@ index 0493166..3b59356 100644
 -    AIGetLastMoveCategory,
 +    bb2_ai_op94_target_attacker_cat,
      AIGetOrderInTurn,
--    AIGetTurnsOnField,
-+    bb2_ai_op96_move_kos_check,
+     AIGetTurnsOnField,
      AIIfPartyMemberDealsMoreDamage,
      AIIfHasSuperEffectiveMove,
      AIIfLastMoveDealsMoreDamage,
--    AIGetPositiveStatStageTotal,
-+    bb2_ai_op100_no_opp_deals_third_hp,
+     AIGetPositiveStatStageTotal,
      AIGetStatStageDifference,
      AINop102,
      AINop103,
-     AINop104,
--    AIGetHighestDamagingMoveWithPartners,
-+    bb2_ai_op105_opp_kos_or_2hkos,
+-    AINop104,
++    bb2_ai_op104_grounded_terrain,
+     AIGetHighestDamagingMoveWithPartners,
      AIIsFainted,
      AIIsNotFainted,
      AIGetAbility,
@@ -240,7 +235,21 @@ index 0493166..3b59356 100644
      VM_Jump(vm, vm->pc + offset);
      return work->commandReturn;
  }
-@@ -2277,45 +2244,12 @@ u8 TrainerAI_GetTargetPosition(TrainerAIContext *work, u32 side) {
+@@ -2158,10 +2125,11 @@ BOOL AIIsAtkEqualToSpecialAtk(VM *vm, void *data) {
+ // The original compares the position with the special attack, and discards the attack
+ void CompareOffensiveStats(VM *vm, TrainerAIContext *work, u32 op) {
+     u32 side = VM_Read32(vm);
+     s32 offset = VM_Read32(vm);
+     u8 pos = TrainerAI_GetTargetPosition(work, side);
++    BattleMon *mon = TrainerAI_GetBattleMon(work, pos);
+ 
+-    GetBattleMonStat(TrainerAI_GetBattleMon(work, pos), BATTLEMON_ATTACK);
+-    AIConditionalJump(vm, op, pos, GetBattleMonStat(TrainerAI_GetBattleMon(work, pos), BATTLEMON_SP_ATTACK), offset);
++    AIConditionalJump(vm, op, GetBattleMonStat(mon, BATTLEMON_ATTACK),
++                      GetBattleMonStat(mon, BATTLEMON_SP_ATTACK), offset);
+ }
+ 
+@@ -2277,45 +2245,12 @@ u8 TrainerAI_GetTargetPosition(TrainerAIContext *work, u32 side) {
  // trapping abilities, and otherwise guesses one of the species' abilities
  u32 GuessAbility(TrainerAIContext *work, u32 side, u8 pos) {
      BattleMon *mon = TrainerAI_GetBattleMon(work, pos);
@@ -1039,7 +1048,7 @@ index c80c670..cd2947d 100644
      }
      if (DoesMonHaveType(mon, TYPE_FLYING)) {
          return FALSE;
-@@ -3784,34 +3841,16 @@ static BOOL ShouldSwitchIfNoEffectiveMoves(BattleClient *client, BattleMon *mon,
+@@ -3784,34 +3841,20 @@ static BOOL ShouldSwitchIfNoEffectiveMoves(BattleClient *client, BattleMon *mon,
      return FALSE;
  }
  
@@ -1049,6 +1058,10 @@ index c80c670..cd2947d 100644
 +
 +BOOL bb2_client_check_mon_to_switch_with_se_move(BattleClient *client, BattleMon *target, s32 minEffectiveness) {
 +    return CheckIfMonToSwitchToWithSEMove(client, target, minEffectiveness);
++}
++
++BOOL bb2_client_is_unselectable_move(BattleClient *client, BattleMon *mon, u16 move) {
++    return IsUnselectableMove(client, mon, move, NULL);
 +}
 +
  static BOOL ShouldSwitchIfChoicedIntoIneffectiveMove(BattleClient *client, BattleMon *mon, BattleMon *target) {
