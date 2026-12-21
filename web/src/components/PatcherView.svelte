@@ -1456,10 +1456,3 @@
     </div>
   </div>
 </section>
-
-<style>
-  .patch-wrap {
-    overflow-x: clip;
-    max-width: 100%;
-  }
-</style>
