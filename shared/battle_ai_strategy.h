@@ -8,7 +8,7 @@ static inline unsigned bai_setup_mask(unsigned move) {
     case 14: case 187: case 336: case 468: return 2; /* Swords Dance, Belly Drum, Howl, Hone Claws */
     case 151: case 334: case 538: return 4; /* Acid Armor, Iron Defense, Cotton Guard */
     case 417: case 294: return 8; /* Nasty Plot, Tail Glow */
-    case 133: return 16; /* Amnesia */
+    case 133: case 268: return 16; /* Amnesia, Charge */
     case 97: case 397: case 475: return 32; /* Agility, Rock Polish, Autotomize */
     case 339: case 489: return 6; /* Bulk Up, Coil */
     case 347: return 24; /* Calm Mind */
@@ -50,11 +50,30 @@ static inline int bai_stage_scale(int value, int from, int to) {
     return (int)(((unsigned)value * scale + 1024u) >> 11);
 }
 
+typedef struct {
+    unsigned known, recent;
+} BaiDefenseTargets;
+
+static inline int bai_record_defense(BaiDefenseTargets *targets, unsigned move, unsigned category, unsigned last) {
+    /* Psyshock, Psystrike and Secret Sword target Defense. */
+    int special = category == 2 && move != 473 && move != 540 && move != 548;
+    unsigned defense = special ? 16u : 4u;
+    targets->known |= defense;
+    if (move == last) targets->recent = defense;
+    return special;
+}
+
+static inline int bai_setup_relevant(unsigned gains, unsigned defenses) {
+    /* With no known damage, keep both defenses in consideration. */
+    return !defenses || (gains & ~(4u | 16u)) || (gains & defenses);
+}
+
 static inline int bai_defense_delta(unsigned move, int special, unsigned ability, unsigned item) {
     switch (move) {
     case 504: /* Shell Smash */
         return ability == 126 ? -1 : (item == 214 ? 0 : -1); /* Contrary, White Herb */
     case 339: case 489: case 837: return !special; /* Bulk Up, Coil, Victory Dance */
+    case 268: /* Charge */
     case 347: case 483: return special; /* Calm Mind, Quiver Dance */
     case 334: case 151: return special ? 0 : 2; /* Iron Defense, Acid Armor */
     case 538: return special ? 0 : 3; /* Cotton Guard */

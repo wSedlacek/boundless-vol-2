@@ -7,6 +7,7 @@
 typedef struct {
     unsigned id, hp, max, ability, item, stage, speed, move, pp, last, type;
     int damage, status, blocked, inactive;
+    unsigned coverage;
 } Mon;
 static Mon fixture_mons[6];
 static int foes, allies, reserves, mode, turn, disabled, fixture_room, decision;
@@ -28,12 +29,13 @@ static unsigned stat(Mon* m, unsigned i) {
 #define B2_GetMonID(m) M(m)->id
 #define B2_GetMonPos(sf,id) (id)
 #define B2_GetBattleMon(sf,id) (&fixture_mons[id])
-#define B2_GetBattleMonMoveCount(m) 1
+#define B2_GetBattleMonMoveCount(m) (M(m)->coverage ? 2u : 1u)
 #define B2_GetMovePP(m,i) M(m)->pp
 #define B2_GetPreviousMoveUsed(m) M(m)->last
-#define B2_MoveGetID(m,i) M(m)->move
-#define B2_PML_MoveIsDamaging(m) ((m)!=14 && (m)!=114 && (m)!=349 && (m)!=182)
-#define B2_PML_MoveGetParam(m,i) ((i)==27 ? ((m)==435 ? 4 : 0) : (i)==4 ? 100 : (i)==8 ? ((m)==24 ? 2 : 0) : (i)==2 ? 1 : 0)
+#define B2_MoveGetID(m,i) ((i) ? M(m)->coverage : M(m)->move)
+#define B2_PML_MoveIsDamaging(m) (!bai_setup_mask(m) && (m)!=114 && (m)!=182)
+#define B2_PML_MoveGetParam(m,i) ((i)==27 ? ((m)==435 ? 4 : 0) : (i)==4 ? 100 : \
+    (i)==8 ? ((m)==24 ? 2 : 0) : (i)==2 ? ((m)==55 || (m)==473 ? 2 : 1) : 0)
 #define B2_DoesMonHaveType(m,t) (M(m)->type==(t))
 #define B2_GetPokeType(m) (M(m)->type*257)
 #define B2_PokeTypePair_GetType1(p) ((p)>>8)
@@ -83,7 +85,7 @@ static void reset(void) {
 }
 
 static int danger(unsigned move) {
-    return setup_danger(fixture_mons, &fixture_mons[1], move);
+    return setup_danger(fixture_mons, &fixture_mons[1], move, bai_setup_mask(move));
 }
 static int score(unsigned move) {
     int initial[4]={100};
@@ -154,6 +156,23 @@ int main(void) {
     mode=BAI_DIFF_CHALLENGE; fixture_mons[1].damage=40; fixture_mons[0].speed=80; fixture_mons[0].damage=80;
     assert(danger(504)); fixture_mons[1].item=214; assert(!danger(504));
     fixture_mons[0].damage=120; assert(!danger(334));
+    reset();
+    /* Repeated Tackle outweighs known Water Gun coverage. */
+    fixture_mons[0].coverage=55;
+    assert(score(133)==0);
+    fixture_mons[0].last=33;
+    for (turn=2; turn<=4; ++turn) {
+        assert(score(268)<0 && score(133)<0);
+        assert(score(334)==0 && score(322)==0);
+    }
+    assert(score(347)==0); /* Calm Mind still raises Special Attack. */
+    fixture_mons[0].coverage=0;
+    fixture_mons[0].last=fixture_mons[0].move=473;
+    assert(score(133)<0 && score(334)==0);
+    fixture_mons[0].last=fixture_mons[0].move=55;
+    assert(score(133)==0 && score(268)==0 && score(334)<0);
+    foes=2; fixture_mons[2].damage=5;
+    assert(score(133)==0 && score(334)==0);
     reset();
     /* AI-10. A repeated query is not a switch. Progress breaks a loop. */
     assert(!bai_switch_loop(1,1,1,1,0,100));

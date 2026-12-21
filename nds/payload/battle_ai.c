@@ -1635,8 +1635,7 @@ static int room_after_setup(uint32_t move) {
                          field[0x48 / 4 + 1], move);
 }
 
-// True if active foes can KO during one setup turn plus a projected priority-zero follow-up.
-static AI_VM int setup_danger(void* sf, void* atk, unsigned curMove) {
+static AI_VM int setup_danger(void* sf, void* atk, unsigned curMove, unsigned gains) {
     uint8_t atkByte = B2_GetMonID(atk);
     uint32_t pos = B2_GetMonPos(sf, atkByte);
     uint8_t oppIDs[6];
@@ -1654,12 +1653,15 @@ static AI_VM int setup_danger(void* sf, void* atk, unsigned curMove) {
     uint32_t ability = B2_CheckCondition(atk, 0x10) ? 0 : B2_GetBattleMonStat(atk, 0x11);
     uint32_t atkID = B2_GetMonID(atk);
 
+    unsigned defenses = 0;
     for (uint32_t i = 0; i < oppCount; i++) {
         void* opp = B2_GetBattleMon(sf, oppIDs[i]);
         uint32_t moveCnt = B2_GetBattleMonMoveCount(opp);
         int32_t oppSpeed = B2_CalculateSpeed(sf, opp, 0);
         uint32_t oppID = B2_GetMonID(opp);
         int32_t hits[3] = {0, 0, 0};
+        unsigned last = B2_GetPreviousMoveUsed(opp);
+        BaiDefenseTargets targets = {0};
         for (uint32_t m = 0; m < moveCnt; m++) {
             uint32_t mid = B2_MoveGetID(opp, m);
             if (!ai_opp_move_is_known(sf, opp, m, mid) || !B2_PML_MoveIsDamaging(mid)) continue;
@@ -1671,7 +1673,7 @@ static AI_VM int setup_danger(void* sf, void* atk, unsigned curMove) {
             if (B2_OutOfRange(sf, oppID, atkID, mid)) continue;
             int32_t damage = (int32_t)Hook_AI_CalcDamage(sf, oppID, atkID, mid, 1, 0);
             if (!damage) continue;
-            int special = B2_PML_MoveGetParam(mid, 2) == 2 && mid != 473 && mid != 540 && mid != 548;
+            int special = bai_record_defense(&targets, mid, B2_PML_MoveGetParam(mid, 2), last);
             int delta = bai_defense_delta(curMove, special, ability, item);
             int projected = damage;
             /* Fixed damage ignores Defense and Special Defense. */
@@ -1686,10 +1688,11 @@ static AI_VM int setup_danger(void* sf, void* atk, unsigned curMove) {
             int alone = chip > 0 ? next : surviving_hit(sf, opp, atk, mid, next);
             bai_project_pair(hits, now, next, alone, B2_GetMovePP(opp, m));
         }
+        defenses |= targets.recent ? targets.recent : targets.known;
         total += hits[2]; /* each reachable foe gets one action per turn */
     }
     if (chip > 0) total += chip;
-    return myHP <= total;
+    return myHP <= total || !bai_setup_relevant(gains, defenses);
 }
 
 static int is_powder_move(uint32_t moveId) {
@@ -1867,13 +1870,13 @@ static AI_VM int can_finish(void* sf, void* atk, void* def, const int* initial) 
 static AI_VM int setup_score(void* sf, void* atk, void* def, unsigned move, unsigned mask, const int* initial) {
     unsigned ability = B2_GetBattleMonStat(atk, 17);
     int unaware = B2_GetBattleMonStat(def, 17) == 109 && !has_mold_breaker(atk);
-    int useful = 0;
+    unsigned useful = 0;
     for (unsigned i = 1; i <= 5; ++i) {
         if (!(mask & (1u << i))) continue;
         int stage = B2_GetBattleMonStat(atk, i);
-        if (bai_stage_after(stage, 1, ability) > stage && (!unaware || i == 5)) useful = 1;
+        if (bai_stage_after(stage, 1, ability) > stage && (!unaware || i == 5)) useful |= 1u << i;
     }
-    if (!useful || setup_danger(sf, atk, move)) return -8;
+    if (!useful || setup_danger(sf, atk, move, useful)) return -8;
     for (unsigned i = 0; i < B2_GetBattleMonMoveCount(def); ++i) {
         unsigned m = B2_MoveGetID(def, i);
         if (!ai_opp_move_is_known(sf, def, i, m)) continue;
