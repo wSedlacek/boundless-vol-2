@@ -528,6 +528,8 @@ def validate_all(rom: ndspy.rom.NintendoDSRom | None = None, *, balance_report: 
                 break
         for idx_m, m in enumerate(mons):
             mvs_nk = [norm_key(mv) for mv in m.get('moves', []) if mv]
+            if 'splash' in mvs_nk:
+                errors.append(f"[Law 15a Hygiene] {label} {m['species']} has Splash")
             if is_singles and 'helpinghand' in mvs_nk:
                 errors.append(f"[Law 15a Hygiene] {label} {m['species']} has Helping Hand in Singles")
             if 'steelroller' in mvs_nk:
