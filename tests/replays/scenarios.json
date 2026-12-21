@@ -273,7 +273,7 @@
       "assert": {
         "no_fatal": true,
         "must_contain": [
-          "[capture] the clean wide GPU capture copied for an effect (320x192)"
+          "[capture] the clean wide GPU capture copied for an effect (400x240)"
         ],
         "min_overlays": {"ov147": 1, "ov167": 1},
         "min_game_fps_max": 180,
