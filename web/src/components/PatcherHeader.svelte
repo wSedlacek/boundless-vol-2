@@ -6,6 +6,9 @@
       Pick your output format, supply your clean Pokémon Black 2 ROM and <strong>Boundless Black 2 v1.1.0</strong>
       patch, and build locally in your browser.
     </p>
+    <p class="patch-sub m-0 max-w-[64ch]">
+      <strong>This is a full overhaul. Do not apply any other BB2 patches before or after it.</strong>
+    </p>
   </div>
   <div
     class="patch-spec-strip inline-flex items-stretch border border-border rounded-[6px] divide-x divide-border bg-card overflow-hidden"
