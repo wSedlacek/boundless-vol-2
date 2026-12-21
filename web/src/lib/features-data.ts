@@ -852,7 +852,7 @@ export const FEATURE_GROUPS: ReadonlyArray<FeatureGroup> = [
             credit: { label: 'CharizardMT + Vol. I', creditId: 'bb2-deluxe-jukebox', kind: 'extended' },
             blurb: 'Play any of 242 audited BGM tracks across the overworld and battles with save persistence.',
             details:
-              'Catalog originated from Boundless Black 2 Deluxe Edition and audited against OST V26 so every track resolves to a live SSEQ or STRM. Persists bit-for-bit across NDS, New 3DS, and LiveSync while pausing cleanly for fanfares and saves.',
+              'CharizardMT created the jukebox catalog for his Deluxe Edition patch. We adapted it for DS and New 3DS and checked each track against teezgo’s OST V26. Your selection carries over between systems.',
             tags: ['242 Tracks', 'Persistent BGM'],
           },
         ],

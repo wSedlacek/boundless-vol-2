@@ -301,7 +301,9 @@ describe('sw.js service worker caching and routing', () => {
     const shellCache = await sw.caches.open(CACHE_NAME);
     const keys = await shellCache.keys();
 
-    expect(keys).toEqual(['/index.html', '/manifest.webmanifest']);
+    expect(keys).toEqual(['/index.html', '/manifest.webmanifest', '/licenses.txt']);
+    const notices = await sw.dispatchFetch(`${ORIGIN}/licenses.txt`, 'GET', 'navigate');
+    expect(await notices.response?.text()).toBe('precached:/licenses.txt');
     expect(sw.getSkipWaitingCount()).toBe(1);
   });
 

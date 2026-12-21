@@ -35,9 +35,9 @@ if str(TOOLS_DIR) not in sys.path:
 
 from tools.workspace import (  # noqa: E402
     common_repo_root,
-    find_bw2_boundless,
+    find_boundless_repo,
     find_vanilla_black2,
-    require_bw2_boundless,
+    require_boundless_repo,
 )
 
 
@@ -188,7 +188,7 @@ def _find_staged_cia_report(variant_id: str = "boundless-b2") -> tuple[Path | No
 
 
 def cmd_status(args: argparse.Namespace) -> int:
-    repo = find_bw2_boundless(args.boundless_repo)
+    repo = find_boundless_repo(args.boundless_repo)
     if repo is None:
         print("boundless-vol-2 repo: NOT FOUND (pass --boundless-repo)")
         return 1
@@ -220,7 +220,7 @@ def cmd_status(args: argparse.Namespace) -> int:
 
 
 def cmd_recipe(args: argparse.Namespace) -> int:
-    repo = require_bw2_boundless(args.boundless_repo)
+    repo = require_boundless_repo(args.boundless_repo)
     handoff = load_handoff(repo, refresh=args.refresh)
     v = select_variant(handoff, args.variant)
     recipe = build_recipe_from_handoff(handoff, v, banner_mode=args.banner, use_xdelta=args.xdelta)
@@ -259,7 +259,7 @@ def _build_local_3d_handoff_and_variant(repo: Path, vanilla_rom: Path) -> tuple[
             "title_id": "000400000B2D6100",
             "product_code": "CTR-H-BB2C",
             "save_dir": "sdmc:/3ds/pokebw-3ds/boundless-b2",
-            "save_schema": "bw2-boundless-1m",
+            "save_schema": "boundless-1m",
             "save_size_bytes": 1048576,
             "max_nitrofs_files": 512,
         },
@@ -280,7 +280,7 @@ def _build_local_3d_handoff_and_variant(repo: Path, vanilla_rom: Path) -> tuple[
 
 
 def cmd_sync(args: argparse.Namespace) -> int:
-    repo = require_bw2_boundless(args.boundless_repo)
+    repo = require_boundless_repo(args.boundless_repo)
     local_3d = bool(args.local_3d_bgs)
 
     if args.build_nds:

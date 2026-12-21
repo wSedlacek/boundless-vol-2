@@ -18,7 +18,7 @@ Every surface runs under real hardware constraints: a 4 MB DS memory map and str
 
 ### 3. One save, every device
 
-The 1 MiB `bw2-boundless-1m` save layout is shared bit-for-bit across DS hardware/melonDS, native New 3DS (`sdmc:/3ds/pokebw-3ds/boundless-b2/save.sav`), and the Strategy Guide's LiveSync (Direct LAN TLS). Save schema, block checksums, and `B2DEXEXT` footers must never silently drift between surfaces.
+The 1 MiB `boundless-1m` save layout is shared bit-for-bit across DS hardware/melonDS, native New 3DS (`sdmc:/3ds/pokebw-3ds/boundless-b2/save.sav`), and the Strategy Guide's LiveSync (Direct LAN TLS). Save schema, block checksums, and `B2DEXEXT` footers must never silently drift between surfaces.
 
 ### 4. Multi-surface: NDS, New 3DS, and Web
 
@@ -53,7 +53,7 @@ The most common defect in this repo is a feature or bug fix that lands on NDS an
 - **NDS and 3DS parity (mandatory, same PR).** Every gameplay mechanic, battle rule, AI rule, level cap, overworld encounter behavior, save field, or shared UI change ships on **both** NDS (`nds/` + `shared/`) and New 3DS (`compat/boundless-b2/` + `shared/`) in the same PR. A follow-up, "deferred", or "separate PR" is never a reason to skip one platform—only the platform-bound exceptions in [01_nds-3ds-parity.md](docs/internals/01_nds-3ds-parity.md) qualify.
 - **Shared C logic (`shared/`).** Pure rules that apply to both NDS ARM5TE and 3DS ARM11 (such as AI strategy policy in `shared/battle_ai_strategy.h`) belong in `shared/`, not duplicated between `nds/payload/` and `compat/boundless-b2/src/`. Before fixing a rule on one side, search the other side and `shared/` for every copy and fix or unify them.
 - **Data vs code boundary.** Pure Vol. II data changes (`data/vol2/*.json` compiled into Vol. II NARCs) flow into 3DS when rebuilding NDS + `make 3ds`, provided no new engine hook is required. Any ARM9/overlay code change in `nds/payload/` or `nds/overlays/` requires the matching native C hook in `compat/boundless-b2/`.
-- **1 MiB Save ABI (`bw2-boundless-1m`).** Any save struct, offset, flag, or `B2DEXEXT` change stays bit-for-bit identical across NDS (`nds/`), 3DS (`compat/boundless-b2/src/bb2_ext_save.*`, `tools/port/save_factory.py`), and `web/` save parsing.
+- **1 MiB Save ABI (`boundless-1m`).** Any save struct, offset, flag, or `B2DEXEXT` change stays bit-for-bit identical across NDS (`nds/`), 3DS (`compat/boundless-b2/src/bb2_ext_save.*`, `tools/port/save_factory.py`), and `web/` save parsing.
 - **Options & settings.** New user options work end-to-end across in-game menus, save/`settings.bin` persistence, and `tools/port/settings_registry.py`, with clean default/off states.
 - **Vol. II doctrine & Strategy Guide (`web/`).** Apply the campaign progression rules across every region, form, and difficulty (`make validate-vol2`, `make verify-docs`). Never weaken reviewed coverage floors to clear a failure. Translate new `web/` user-facing copy (`bun run i18n:check`).
 - **Website patcher deltas.** Public web releases (`make release-web` / `make release-web-local`) always emit clean native-2D NDS + 3DS CIA deltas and refuse local toggles.

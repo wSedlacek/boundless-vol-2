@@ -6,7 +6,7 @@ in git) with:
   1. `fetch`: Downloads verified public BW2 `.sav`/`.dsv` files from curated
      direct-download sources (or a user-supplied `--url`), verifies CRC/format,
      optionally converts vanilla 512 KiB saves into verified 1 MiB
-     `bw2-boundless-1m` saves (`--also-boundless`), and registers them in
+     `boundless-1m` saves (`--also-boundless`), and registers them in
      `catalog.json`.
   2. `import`: Imports a local `.sav`/`.dsv` file, verifies it, optionally
      converts it to `boundless-1m` or `vanilla-512k`, and registers it.
@@ -290,7 +290,7 @@ def fetch_and_register(
                 slug=bb2_slug,
                 data=bb2_bytes,
                 source=f"converted:{slug}",
-                description=f"{description} (converted to 1 MiB bw2-boundless-1m)",
+                description=f"{description} (converted to 1 MiB boundless-1m)",
                 tags=[t for t in tags if t != "vanilla"] + ["boundless", "converted"],
                 force=force,
             )

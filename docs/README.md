@@ -6,7 +6,7 @@
   - [02_nds-architecture.md](internals/02_nds-architecture.md) — Vol. I payload budget, Vol. II, and local extensions
   - [03_3ds-port-and-patches.md](internals/03_3ds-port-and-patches.md) — Resident 3DS runtime, pinned upstreams, and zero-overlap patch stacks
   - [04_vol2-and-guide.md](internals/04_vol2-and-guide.md) — Vol. II doctrine, progression checks, and Strategy Guide (`web/`)
-  - [05_save-abi-and-releases.md](internals/05_save-abi-and-releases.md) — 1 MiB Save ABI (`bw2-boundless-1m`) & clean public web delta releases
+  - [05_save-abi-and-releases.md](internals/05_save-abi-and-releases.md) — 1 MiB Save ABI (`boundless-1m`) & clean public web delta releases
   - [06_testing.md](internals/06_testing.md) — Test keep bar, CI checks, and unified NDS + 3DS testbed (`tools/testbed.py`)
   - [07_scripts-and-targets.md](internals/07_scripts-and-targets.md) — Canonical Make targets and Python tool conventions
 - **[`docs/operations/`](operations/):** Maintainer setup, builds, hardware installs, and release runbooks.

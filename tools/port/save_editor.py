@@ -761,7 +761,7 @@ def inspect_save(data: bytes, *, rom_path: Path | None = None) -> dict[str, Any]
 
     return {
         "verification": ver,
-        "schema": "bw2-boundless-1m" if is_bb2 else "bw2-vanilla-512k",
+        "schema": "boundless-1m" if is_bb2 else "bw2-vanilla-512k",
         "trainer": {"name": trainer_name, "tid": tid, "sid": sid},
         "location": {
             "zone_id": zone_id,

@@ -92,6 +92,22 @@ make release-web BASE_URL=https://your-cdn.example.com
 make release-web-local && make serve-pages
 ```
 
+## Checks before publication
+
+Review the [creator permissions](../../PERMISSIONS.md) and [release checklist](licensing-review.md).
+Distribute `licenses.txt` alongside the desktop xdeltas and sync it with the
+website chunks. Production Guide builds also generate `web/dist/licenses.txt`
+and link it from Credits. Keep the full dependency inventory in the build output.
+
+Build from a clean, committed revision. The notice generator links to that Git
+revision using the GitHub Actions repository or the local project default.
+Set `BOUNDLESS_SOURCE_URL` to a public, revision-specific source location when
+using a separate mirror. The value is published verbatim. Never include a token.
+Verify access while signed out, including pinned dependencies, editable source
+and build scripts. If the repository is private or incomplete, arrange matching
+source delivery before distributing GPL-covered binaries. Generating a notice
+does not publish source or clear third-party material.
+
 ## Checks
 
 - `make import-check` — verify byte-exact 3DS upstream imports against `upstream.lock`.

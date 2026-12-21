@@ -37,42 +37,19 @@
 
   const totalCredits = CREDIT_GROUPS.reduce((sum, g) => sum + g.entries.length, 0);
 
-  function computeCardSpans(entries: ReadonlyArray<{ wide?: boolean }>): Array<boolean> {
-    const spans = entries.map((e) => Boolean(e.wide));
-    let col = 0;
-    for (let i = 0; i < spans.length; i++) {
-      if (spans[i]) {
-        if (col === 1 && i > 0) {
-          spans[i - 1] = true;
-        }
-        col = 0;
-      } else {
-        col = col === 0 ? 1 : 0;
-      }
-    }
-    if (col === 1 && spans.length > 0) {
-      spans[spans.length - 1] = true;
-    }
-    return spans;
-  }
-
   const filteredGroups = $derived.by(() => {
     const q = query.trim().toLowerCase();
-    if (!q) {
-      return CREDIT_GROUPS.map((g) => ({
-        group: g,
-        entries: g.entries,
-        spans: computeCardSpans(g.entries),
-      }));
-    }
     return CREDIT_GROUPS.map((g) => {
+      if (!q) {
+        return { group: g, entries: g.entries };
+      }
       const entries = g.entries.filter((e) => {
         const rosterTxt = (e.roster || []).map((r) => `${r.label} ${r.names}`).join(' ');
         return `${e.name} ${e.author} ${e.role} ${e.version || ''} ${e.license || ''} ${e.details} ${(e.tags || []).join(' ')} ${rosterTxt}`
           .toLowerCase()
           .includes(q);
       });
-      return { group: g, entries, spans: computeCardSpans(entries) };
+      return { group: g, entries };
     }).filter((item) => item.entries.length > 0);
   });
 
@@ -290,7 +267,7 @@
             No attribution entries match <strong class="text-foreground">“{query}”</strong>.
           </div>
         {:else}
-          {#each filteredGroups as { group, entries, spans } (group.id)}
+          {#each filteredGroups as { group, entries } (group.id)}
             <section
               id={group.anchor}
               class={`cred-chapter cred-group-section tone-${group.tone}`}
@@ -325,116 +302,87 @@
                 </p>
               </header>
 
-              <div
-                class={`cred-section tone-${group.tone} rounded-[8px] border border-border bg-[var(--card)] overflow-hidden shadow-none`}
-              >
-                <div class="cred-grid grid grid-cols-1 md:grid-cols-2 gap-px bg-[var(--border)]">
-                  {#each entries as entry, idx (entry.id)}
-                    <article
-                      id={`credits-entry-${entry.id}`}
-                      class={[
-                        'cred-card bg-[var(--card)] p-4 min-w-0 rounded-none border-0 shadow-none scroll-mt-[calc(var(--topbar-h)+24px)]',
-                        { 'is-wide md:col-span-2': spans[idx] },
-                      ]}
-                      data-credit-id={entry.id}
-                    >
-                      <div class="flex flex-col flex-1 min-w-0">
-                        <div class="cred-card-top">
-                          <div class="min-w-0 flex-auto">
-                            <h3
-                              class="cred-card-name m-0 text-[14.5px] font-bold text-foreground leading-snug tracking-tight text-balance"
-                            >
-                              {entry.name}
-                            </h3>
-                            <div
-                              class="cred-card-author mt-0.5 text-xs text-muted-foreground leading-snug text-balance"
-                            >
-                              by <strong class="font-semibold text-foreground/90">{entry.author}</strong>
-                            </div>
+              <div class={`cred-section tone-${group.tone} flex flex-wrap gap-3`}>
+                {#each entries as entry (entry.id)}
+                  <article
+                    id={`credits-entry-${entry.id}`}
+                    class={[
+                      'cred-card grow rounded-lg border border-border bg-[var(--card)] p-4 scroll-mt-[calc(var(--topbar-h)+24px)]',
+                      entry.wide ? 'basis-full' : 'basis-[min(100%,22rem)]',
+                    ]}
+                    data-credit-id={entry.id}
+                  >
+                    <div class="flex flex-col flex-1 min-w-0">
+                      <div class="cred-card-top">
+                        <div class="min-w-0 flex-auto">
+                          <h3
+                            class="cred-card-name m-0 text-[14.5px] font-bold text-foreground leading-snug tracking-tight text-balance"
+                          >
+                            {entry.name}
+                          </h3>
+                          <div class="cred-card-author mt-0.5 text-xs text-muted-foreground leading-snug text-balance">
+                            <strong class="font-semibold text-foreground/90">{entry.author}</strong>
                           </div>
-                          {#if entry.version || entry.license}
-                            <div class="cred-card-badges">
-                              {#if entry.version}
-                                <span class="cred-pill is-ver">{entry.version}</span>
-                              {/if}
-                              {#if entry.license}
-                                <span class="cred-pill is-lic">{entry.license}</span>
-                              {/if}
-                            </div>
-                          {/if}
                         </div>
-
-                        <div
-                          class="cred-card-role mt-2 inline-flex self-start items-center px-1.5 py-0.5 rounded-[4px] bg-[var(--surface-elevated)] border border-border font-mono text-[10.5px] font-semibold tracking-tight leading-snug text-balance"
-                        >
-                          {entry.role}
-                        </div>
-                        <p class="mt-2 mb-0 text-xs leading-relaxed text-muted-foreground text-pretty">
-                          {entry.details}
-                        </p>
-
-                        {#if entry.roster && entry.roster.length > 0}
-                          <dl class="cred-roster">
-                            {#each entry.roster as row (row.label)}
-                              <div class="cred-roster-row flex flex-col gap-0.5">
-                                <dt>{row.label}</dt>
-                                <dd>{row.names}</dd>
-                              </div>
-                            {/each}
-                          </dl>
+                        {#if entry.version || entry.license}
+                          <div class="cred-card-badges">
+                            {#if entry.version}
+                              <span class="cred-pill is-ver">{entry.version}</span>
+                            {/if}
+                            {#if entry.license}
+                              <span class="cred-pill is-lic">{entry.license}</span>
+                            {/if}
+                          </div>
                         {/if}
                       </div>
 
-                      {#if (entry.tags && entry.tags.length > 0) || entry.url || entry.secondaryUrl}
-                        <footer class="cred-card-foot">
-                          {#if entry.tags && entry.tags.length > 0}
-                            <div class="flex flex-wrap gap-1.5">
-                              {#each entry.tags as tag (tag)}
-                                <span class="cred-tag">{tag}</span>
-                              {/each}
+                      <div class="cred-card-role mt-2 text-xs font-semibold leading-snug text-pretty">
+                        {entry.role}
+                      </div>
+                      <p
+                        class="mt-1 mb-0 text-[13px] leading-relaxed text-muted-foreground text-pretty [overflow-wrap:anywhere]"
+                      >
+                        {entry.details}
+                      </p>
+
+                      {#if entry.roster && entry.roster.length > 0}
+                        <dl class="cred-roster">
+                          {#each entry.roster as row (row.label)}
+                            <div class="cred-roster-row flex flex-col gap-0.5">
+                              <dt>{row.label}</dt>
+                              <dd>{row.names}</dd>
                             </div>
-                          {/if}
-                          {#if entry.url || entry.secondaryUrl}
-                            <div class="flex flex-wrap gap-2">
-                              {#if entry.url}
-                                <Button
-                                  variant="outline"
-                                  size="sm"
-                                  class="no-underline"
-                                  href={entry.url}
-                                  target="_blank"
-                                  rel="noopener noreferrer"
-                                >
-                                  <span
-                                    aria-hidden="true"
-                                    class="icon-[lucide--external-link] size-3.5 shrink-0 text-muted-foreground"
-                                  ></span>
-                                  <span>{entry.urlLabel || 'Source'}</span>
-                                </Button>
-                              {/if}
-                              {#if entry.secondaryUrl}
-                                <Button
-                                  variant="outline"
-                                  size="sm"
-                                  class="no-underline"
-                                  href={entry.secondaryUrl}
-                                  target="_blank"
-                                  rel="noopener noreferrer"
-                                >
-                                  <span
-                                    aria-hidden="true"
-                                    class="icon-[lucide--external-link] size-3.5 shrink-0 text-muted-foreground"
-                                  ></span>
-                                  <span>{entry.secondaryUrlLabel || 'More'}</span>
-                                </Button>
-                              {/if}
-                            </div>
-                          {/if}
-                        </footer>
+                          {/each}
+                        </dl>
                       {/if}
-                    </article>
-                  {/each}
-                </div>
+                    </div>
+
+                    {#if entry.url || entry.secondaryUrl}
+                      <footer class="cred-card-foot">
+                        {#each [entry.url, entry.secondaryUrl] as url, index (url)}
+                          {#if url}
+                            <Button
+                              variant="outline"
+                              size="sm"
+                              class="no-underline max-w-full min-h-8 h-auto whitespace-normal text-left [overflow-wrap:anywhere]"
+                              href={url}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                            >
+                              <span
+                                aria-hidden="true"
+                                class="icon-[lucide--external-link] size-3.5 shrink-0 text-muted-foreground"
+                              ></span>
+                              <span>
+                                {index === 0 ? entry.urlLabel || 'Source' : entry.secondaryUrlLabel || 'More'}
+                              </span>
+                            </Button>
+                          {/if}
+                        {/each}
+                      </footer>
+                    {/if}
+                  </article>
+                {/each}
               </div>
             </section>
           {/each}

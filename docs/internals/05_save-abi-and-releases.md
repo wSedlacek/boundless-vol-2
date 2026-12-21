@@ -1,6 +1,6 @@
 # 1 MiB Save ABI & public web releases
 
-## Shared 1 MiB Save ABI (`bw2-boundless-1m`)
+## Shared 1 MiB Save ABI (`boundless-1m`)
 
 DS hardware/emulators, native New 3DS (`sdmc:/3ds/pokebw-3ds/boundless-b2/save.sav`), and the Strategy Guide (`web/` LiveSync & tracker) all read and write the exact same 1 MiB save image:
 

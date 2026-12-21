@@ -390,7 +390,7 @@ def build_handoff(vanilla_rom: Path | None = None) -> dict:
             "title_id": "000400000B2D6100",
             "product_code": "CTR-H-BB2C",
             "save_dir": "sdmc:/3ds/pokebw-3ds/boundless-b2",
-            "save_schema": "bw2-boundless-1m",
+            "save_schema": "boundless-1m",
             "save_size_bytes": 1048576,
             "max_nitrofs_files": 512,
         },

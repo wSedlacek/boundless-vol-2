@@ -9,9 +9,8 @@ export default [
   ['.cred-inline-link:hover', 'text-info'],
   ['.cred-meta-dot', 'text-border'],
 
-  // Attribution Sections: Obsidian v2 hairline outer plates + semantic accent tokens
+  // Section accents
   ['.cred-group-section, .cred-section', '[--cred-accent:var(--milestone-fg)]'],
-  ['.cred-section', '[border-top:2px_solid_var(--cred-accent)]'],
   ['.cred-group-section.tone-amber, .cred-section.tone-amber', '[--cred-accent:var(--milestone-fg)]'],
   ['.cred-group-section.tone-teal, .cred-section.tone-teal', '[--cred-accent:var(--teal-fg)]'],
   ['.cred-group-section.tone-sky, .cred-section.tone-sky', '[--cred-accent:var(--info-fg)]'],
@@ -22,10 +21,10 @@ export default [
   ['.cred-sec-icon', 'text-[var(--cred-accent)]'],
   ['.cred-sec-kicker', 'text-[var(--cred-accent)]'],
 
-  // Contributor Hairline Cells
+  // Contributor cards
   [
     '.cred-card',
-    'flex flex-col gap-0 min-w-0 w-full box-border [contain:layout_style] [transition:background-color_0.14s]',
+    'flex flex-col min-w-0 box-border [border-top:2px_solid_var(--cred-accent)] [contain:layout_style] [transition:background-color_0.14s]',
   ],
   ['.cred-card:hover', '[background:color-mix(in_oklch,_var(--surface-elevated)_48%,_var(--card))]'],
   ['.cred-card-top', 'flex flex-wrap items-start justify-between gap-y-2 gap-x-3'],
@@ -47,12 +46,7 @@ export default [
   ['.cred-roster-row dt', 'font-mono text-[9.5px] font-bold tracking-[0.08em] uppercase text-muted-foreground'],
   ['.cred-roster-row dd', 'm-0 text-xs leading-relaxed text-[var(--body-ink)] [overflow-wrap:anywhere] text-pretty'],
 
-  // Footer: tags row, then actions row; explicit mt-3.5 keeps the rule clear of roster borders.
-  ['.cred-card-foot', 'flex flex-col items-stretch gap-2.5 mt-3.5 pt-3 border-t border-border/75'],
-  [
-    '.cred-tag',
-    'inline-flex items-center h-5 py-0 px-1.5 rounded-[4px] bg-[var(--surface-elevated)] border border-border text-muted-foreground font-mono text-[10px] font-medium whitespace-nowrap',
-  ],
+  ['.cred-card-foot', 'flex flex-wrap items-center gap-2 mt-3.5 pt-3 border-t border-border/75'],
 
   // Closing Note
   ['.cred-closing-note a', 'text-foreground font-semibold underline [text-underline-offset:2px]'],
@@ -73,7 +67,7 @@ export default [
       ['.cred-card-top', 'flex-col items-stretch gap-2'],
       ['.cred-card-badges', 'justify-start flex-wrap'],
       ['.cred-card-name, .cred-card-author', 'text-balance'],
-      ['.cred-card-foot', 'gap-2 pt-3'],
+
       ['.cred-closing-note', 'px-4 py-3'],
     ],
   ],

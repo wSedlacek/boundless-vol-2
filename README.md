@@ -5,7 +5,17 @@ A unified monorepo combining:
 - **Native New 3DS Port (`3ds_port/`, `compat/boundless-b2/`, `builder/`, `patches/{pokebw2,port}/`, `tools/port/`, `wideart/`, `relay/`):** Standalone 60 FPS widescreen New 3DS builds and animated 3D-banner CIAs for Black 2, White 2, and Boundless Black 2 Vol. I/Vol. II, sharing pure C AI policy logic in `shared/`.
 - **Interactive Strategy Guide & Client-Side Patcher PWA (`web/`, `data/guide/`, `tools/guide/`):** Offline-first Svelte 5 + Vite + Bun guide, National Pokédex, LiveSync, and browser VCDIFF patcher.
 
-> **Important:** This repository tracks **only** source code, data specs, build/verification tooling, documentation, and allowed upstream patches/submodules. **No proprietary ROMs (`.nds`, `.3ds`, `.cia`, `.pak`), save files (`.sav`), or private extensions (`patches/local/`) are committed.**
+## Licensing
+
+Boundless Black 2 is an unofficial, noncommercial fan project. **Please support the official release.**
+
+Original project software is licensed under [GNU GPL version 3](LICENSE). See
+[notices and exceptions](NOTICE.md) and the [creator permissions register](PERMISSIONS.md)
+before reusing third-party patches, game content or Guide assets.
+
+This checkout includes community patches, extracted patch code and Guide assets.
+Players supply their own game dumps. Keep ROMs, CIAs, save files and private
+extensions out of Git.
 
 ---
 
@@ -129,11 +139,11 @@ PYTHONPATH=. .venv/bin/python3 tools/vol2/generate_vol2_docs.py
 ## Credits
 
 - **magickappy** — *Pokémon Boundless Black 2*
-- **B4Ya & contributors** (*Low Priority*, *Dowflamingow*, *めたもん / metamon*, with save-format reference from *Landeel’s BB2-Standalone-Save-Editor*) — Boundless Black 2 Community Guide ([https://b4yaa.github.io/boundless-black-2/](https://b4yaa.github.io/boundless-black-2/)) for **Live Sync tech** via [`B4Yaa/BB2-LiveSync`](https://github.com/B4Yaa/BB2-LiveSync) (C-Gear / Auto-Sync, melonDS & DeSmuME memory sync, QR connect), plus **Trainer Profile docs** ([https://b4yaa.github.io/boundless-black-2/docs/profile/](https://b4yaa.github.io/boundless-black-2/docs/profile/)) and [`B4Yaa/boundless-black-2`](https://github.com/B4Yaa/boundless-black-2) for Trainer Profile & save-flag tracking, Zone Explorer / World Map, Damage Calc, Move Tutors, Shiny Hunt & OBS overlay, Living Dex box sorting, Android/iOS docs apps, multilingual support, and community guide content & features
+- **B4Ya** — [Community Guide](https://b4yaa.github.io/boundless-black-2/), [Trainer Profile documentation](https://b4yaa.github.io/boundless-black-2/docs/profile/) and [BB2-LiveSync](https://github.com/B4Yaa/BB2-LiveSync). See the [feature catalog](docs/nds/FEATURE_CATALOG.md#strategy-guide-live-sync--companion-inspiration) for the features they inspired.
 - **mymicrowaveisdry-web** — *Boundless Black 2 Extra Patch Collection*
 - **Background_Border_33 & rep0mancer** — *Boundless Black 2 Definitive Edition* (63 extra moves over Base `v1.1.0`, learnsets & TM195–TM199)
 - **teezgo** — *Boundless Black 2 Complete OST Patch (Trainers & Legendaries)* (`V26`)
-- **CharizardMT** — *Boundless Black 2 Deluxe Edition* (In-Game Jukebox 242-track catalog origin)
-- **Overworld Encounters patch author** — *Boundless Black 2 Overworld Encounters*
+- **CharizardMT** — *Boundless Black 2 Deluxe Edition* patch. We adapted his [242-track jukebox catalog](shared/jukebox_catalog.h) and its 11 categories for DS and New 3DS. His patch also supplied [130 dialogue and tournament text edits](data/nds/deluxe_dialogue_polish.json) and fixes for truncated Pokédex entries.
+- **Overworld Encounters** ([shared by Background_Border_33](https://www.reddit.com/r/PkmnBoundlessBlack2/comments/1y8s7gt/romhack_author_gave_me_the_ok_to_share_the/)) — *Boundless Black 2 Overworld Encounters*
 
 See the full recursive attribution list (base-hack artists, native 3DS engine upstreams, research sources, tooling, and AI disclosures) on the [Strategy Guide Credits page](https://boundless.pokebw.dev/#vol-credits).

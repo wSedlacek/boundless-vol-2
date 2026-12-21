@@ -501,7 +501,7 @@ def _vanilla_to_boundless_1m(raw_512k: bytes) -> tuple[bytes, list[str]]:
         ext_generation=1,
     )
     notes.append(
-        f"Converted 512 KiB vanilla BW2 -> 1 MiB bw2-boundless-1m (save_count={newest_count}, initialized B2DEXEXT slot 0)"
+        f"Converted 512 KiB vanilla BW2 -> 1 MiB boundless-1m (save_count={newest_count}, initialized B2DEXEXT slot 0)"
     )
     return bytes(out), notes
 
@@ -568,7 +568,7 @@ def _boundless_1m_to_vanilla(raw_1m: bytes) -> tuple[bytes, list[str]]:
         )
 
     notes.append(
-        f"Converted 1 MiB bw2-boundless-1m -> 512 KiB vanilla BW2 (save_count={active['save_count']})"
+        f"Converted 1 MiB boundless-1m -> 512 KiB vanilla BW2 (save_count={active['save_count']})"
     )
     return bytes(out), notes
 

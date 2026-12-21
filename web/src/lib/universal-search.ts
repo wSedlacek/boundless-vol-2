@@ -640,7 +640,7 @@ function buildStaticGuideEntries(
     badge: 'Guide',
     badgeTone: 'amber',
     keywords:
-      'credits attribution sources license fan project disclaimer nintendo pokemon ai claude openai gpt sol astra codex gemini neon grok qwen3 apple foundation models pokeapi heartfelt gold trinsic64 unbound skeli tanstack lucide playwright vitest magickappy b4ya b4yaa livesync live sync autosync auto sync profile living dex landeel low priority dowflamingow metamon community guide shiny hunt obs overlay move tutors zone explorer android ios ost definitive collection 3ds boundless-vol-2 3ds_port pokebw2 ezequiel gabesud0 pokeplatinum unowncollectables frigate xbrz makerom bannertool pycgfx devkitpro pret cascade white drayano legacy buffel saft radical red research inspiration',
+      'credits attribution sources license fan project disclaimer nintendo pokemon ai claude openai gpt sol astra codex gemini neon grok qwen3 apple foundation models pokeapi heartfelt gold trinsic64 unbound skeli tanstack lucide playwright vitest magickappy b4ya b4yaa livesync live sync autosync auto sync profile living dex landeel community guide shiny hunt obs overlay move tutors zone explorer android ios ost definitive collection charizardmt deluxe edition jukebox dialogue 3ds boundless-vol-2 3ds_port pokebw2 ezequiel gabesud0 pokeplatinum unowncollectables frigate xbrz makerom bannertool pycgfx devkitpro pret cascade white drayano legacy buffel saft radical red research inspiration',
     codes: ['credits', 'about'],
     iconId: 'ribbon',
     boost: 20,

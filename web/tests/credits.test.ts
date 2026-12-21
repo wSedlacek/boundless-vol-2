@@ -45,7 +45,11 @@ describe('Credits & Attributions completeness', () => {
 
     // Also verify Overworld Encounters (no upstream repo) is explicitly present
     expect(patchesGroup?.entries.some((e) => e.id === 'overworld-encounters')).toBe(true);
-    expect(patchesGroup?.entries.length).toBe(manifest.patches.length);
+    const deluxe = patchesGroup?.entries.find((entry) => entry.id === 'bb2-deluxe-jukebox');
+    expect(deluxe?.author).toBe('CharizardMT');
+    expect(deluxe?.details).toContain('242 tracks');
+    expect(deluxe?.details).toContain('130 dialogue and tournament text edits');
+    expect(patchesGroup?.entries.filter((entry) => entry !== deluxe)).toHaveLength(manifest.patches.length);
   });
 
   it('includes 3DS builds, recursive upstream sources, research inspirations, tooling, and AI attributions', () => {
@@ -120,9 +124,6 @@ describe('Credits & Attributions completeness', () => {
       'b4ya',
       'bb2-livesync',
       'auto-sync',
-      'low priority',
-      'dowflamingow',
-      'metamon',
       'landeel',
       'living dex',
       'obs overlay',
@@ -176,6 +177,7 @@ describe('Credits & Attributions completeness', () => {
   it('has valid external URLs and unique credit IDs & section anchors', () => {
     const b4yaGuide = ALL_CREDITS_FLAT.find((e) => e.id === 'b4ya-community-guide');
 
+    expect(b4yaGuide?.author).toBe('B4Ya');
     expect(b4yaGuide?.name).toBe('B4Ya Community Guide');
     expect(b4yaGuide?.url).toBe('https://b4yaa.github.io/boundless-black-2/docs/profile/');
     expect(b4yaGuide?.urlLabel?.toLowerCase()).toContain('b4yaa.github.io');
@@ -184,6 +186,7 @@ describe('Credits & Attributions completeness', () => {
 
     const b4yaLiveSync = ALL_CREDITS_FLAT.find((e) => e.id === 'b4ya-livesync-tech');
 
+    expect(b4yaLiveSync?.author).toBe('B4Ya');
     expect(b4yaLiveSync?.name).toBe('BB2 Live Sync Tech');
     expect(b4yaLiveSync?.url).toBe('https://b4yaa.github.io/boundless-black-2/');
     expect(b4yaLiveSync?.secondaryUrl).toBe('https://github.com/B4Yaa/BB2-LiveSync');

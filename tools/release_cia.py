@@ -32,6 +32,7 @@ if str(ROOT / "tools") not in sys.path:
 if str(ROOT / "tools" / "port") not in sys.path:
     sys.path.insert(0, str(ROOT / "tools" / "port"))
 
+from tools.release_notices import write_notices  # noqa: E402
 from workspace import (  # noqa: E402
     BB2_DOWNLOAD_URL,
     BB2_PATCH_FILENAME,
@@ -455,7 +456,7 @@ def generate_recipe(
         "content_version": content_version,
         "save": {
             "dir": "sdmc:/3ds/pokebw-3ds/boundless-b2",
-            "schema": "bw2-boundless-1m",
+            "schema": "boundless-1m",
             "size_bytes": 1048576,
         },
         "presentation": {
@@ -890,6 +891,8 @@ def main() -> int:
         "baseUrl": args.base_url.rstrip("/") if args.base_url else "",
         "releases": releases_manifest,
     }
+    write_notices(release_dir)
+    shutil.copyfile(release_dir / "licenses.txt", parts_dir / "licenses.txt")
     manifest_text = json.dumps(manifest, indent=2) + "\n"
     (release_dir / "manifest.json").write_text(manifest_text, encoding="utf-8")
 
