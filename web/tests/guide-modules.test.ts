@@ -28,6 +28,9 @@ import {
 import type { EditorialScoutingContext, TrackerTotals } from '../src/lib/guide';
 import { countTrackerCompletion } from '../src/lib/guide/tracker';
 import type { TrackerCheckboxLike, TrackerCompletionScope } from '../src/lib/guide/tracker';
+import { loadCore, loadDex, loadProfileData } from './fixtures';
+import { planOwnedEntries } from '../src/lib/profile/dex-planner';
+import { normalizeWireMon } from '../src/lib/profile/battle-wire';
 import { TYPE_NAMES } from '../src/lib/profile';
 import type { DexEntry, TrainerMon, TrainerRec } from '../src/lib/types';
 
@@ -375,4 +378,114 @@ test('editorial helpers resolve dex art, render scouting bars, and inject traine
   expect(inserted[0]).toContain('class="ed-trainer-art"');
   expect(inserted[0]).toContain('art/trainers/cheren.webp');
   expect(inserted[0]).toContain('onerror="this.hidden=true"');
+});
+
+test('Living Dex keeps a protected copy and ignores duplicate transfer snapshots', () => {
+  const base = makeMockDex(1, 'Bulbasaur', [11, 3]);
+  const evolved = makeMockDex(2, 'Ivysaur', [11, 3]);
+  const mon = normalizeWireMon({ species: 1, level: 15, pid: 'abcd1234', markings: 0, fateful: false }, (id) => id);
+  function plan(other: typeof mon) {
+    return planOwnedEntries(
+      [mon, other],
+      {},
+      new Set(),
+      new Map([['1-0', base]]),
+      { 1: base, 2: evolved },
+      { 1: [[2, 'Lv 16', '', 0]] },
+      {},
+      new Set(),
+      { living: true, protectMarked: true, protectEvent: true },
+    ).suggestions;
+  }
+  expect(plan({ ...mon, slot: 1, pid: 'ABCD1234' })).toHaveLength(0);
+  for (const protectedMon of [{ markings: 1 }, { fateful: true }, { shiny: true }]) {
+    const rows = plan({ ...mon, slot: 1, pid: 'abcdef01', ...protectedMon });
+    expect(rows).toHaveLength(1);
+    expect(rows[0]?.location).toContain('#1');
+    expect(rows[0]?.gap).toBe(1);
+  }
+});
+
+test('planner checks overworld weather and day periods and leaves unknown conditions unresolved', () => {
+  const dex = loadDex();
+  const forms = new Map(dex.map((p) => [p.d + '-' + p.f, p]));
+  const byIndex = Object.fromEntries(dex.map((p) => [p.i, p]));
+  const core = loadCore();
+  function available(species: number, timeOfDay?: number, form = 0, move = 33, fieldWeather?: number) {
+    const mon = normalizeWireMon(
+      { species, form, level: species === 705 ? 49 : 24, friendship: 220, moves: [move] },
+      (id) => id,
+    );
+    return planOwnedEntries(
+      [mon],
+      {},
+      new Set(),
+      forms,
+      byIndex,
+      core.EVO_EDGES,
+      {},
+      new Set(),
+      { fiveLevels: true, timeOfDay, fieldWeather },
+      core.MOVES,
+    ).suggestions.map((r) => r.target.i);
+  }
+  for (const period of [0, 1, 2]) {
+    expect(available(133, period)).toEqual([196]);
+  }
+  for (const period of [3, 4]) {
+    expect(available(133, period)).toEqual([197]);
+  }
+  expect(available(133)).toEqual([]);
+  expect(available(133, 5)).toEqual([]);
+  expect(available(705, 1)).toEqual([]);
+  for (const weather of [2, 6]) {
+    expect(available(705, undefined, 0, 33, weather)).toEqual([876]);
+  }
+  for (const weather of [0, 1, 7]) {
+    expect(available(705, 1, 0, 33, weather)).toEqual([]);
+  }
+  expect(available(133, 1, 0, 204)).toEqual([923]);
+  expect(available(744, 2)).toEqual([724]);
+  expect(available(744, 2, 1)).toEqual([1417]);
+  expect(available(744, 1, 1)).toEqual([724]);
+  expect(available(744, 3, 1)).toEqual([1416]);
+});
+
+test('planner respects regional inheritance, split families and live companion requirements', () => {
+  const dex = loadDex();
+  const forms = new Map(dex.map((p) => [p.d + '-' + p.f, p]));
+  const byIndex = Object.fromEntries(dex.map((p) => [p.i, p]));
+  const core = loadCore();
+  const data = loadProfileData();
+  function plan(species: number, fields: Record<string, number> = {}) {
+    const parent = normalizeWireMon({ species, gender: 1, level: 29, ...fields }, (id) => id);
+    const ditto = normalizeWireMon({ species: 132, slot: 1, gender: 2 }, (id) => id);
+    return planOwnedEntries(
+      [parent, ditto],
+      {},
+      new Set(),
+      forms,
+      byIndex,
+      core.EVO_EDGES,
+      data.itemsById,
+      new Set(),
+      {},
+      core.MOVES,
+      new Set(),
+    );
+  }
+  const regional = plan(19, { form: 1, heldItem: 229 }).breeding;
+  expect(regional.find((r) => r.target.f === 1)?.item).toBe('Everstone');
+  expect(regional.find((r) => !r.target.f)?.removeItem).toBe(true);
+  expect(plan(862).breeding[0]?.target).toMatchObject({ d: 263, f: 1 });
+  expect(
+    plan(314)
+      .breeding.filter((r) => r.split)
+      .map((r) => r.target.d),
+  ).toEqual([313, 314]);
+  expect(plan(922, { companionSteps: 999 }).suggestions[0]?.effort).toBeGreaterThan(
+    plan(922, { companionSteps: 1000 }).suggestions[0]?.effort ?? 0,
+  );
+  expect(plan(848, { nature: 0 }).suggestions.map((r) => r.target.f)).toEqual([0]);
+  expect(plan(848, { nature: 1 }).suggestions.map((r) => r.target.f)).toEqual([1]);
 });

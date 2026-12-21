@@ -4,8 +4,9 @@
 
 DS hardware/emulators, native New 3DS (`sdmc:/3ds/pokebw-3ds/boundless-b2/save.sav`), and the Strategy Guide (`web/` LiveSync & tracker) all read and write the exact same 1 MiB save image:
 
-- **Lower 512 KiB (`0x000000..0x07FFFF`):** Standard BW2 dual-bank save (CRC16-sealed blocks; inspected/migrated by `tools/port/save_image.py`).
-- **Upper 512 KiB (`0x080000..0x0FFFFF`):** Boundless `B2DEXEXT` extended slots (expanded TM/HM pockets, DexNav data, Boundless flags/settings) sealed with SHA-256 footers.
+The Boundless main and backup banks span both halves of the image. Each committed `B2DEXEXT` slot identifies its bank by save counter and SHA-256 digest. Even a box rename changes that digest. A save can pass every block CRC and still fail to load.
+
+When editing a bank, verify the original slot and its binding first. Recompute the bank CRCs, then the main digest, then the matching slot digest. Preserve unrelated generations. Follow [the native implementation](../../compat/boundless-b2/src/bb2_ext_save.c) and [the guide exporter](../../web/src/lib/living-dex.ts).
 
 Any save layout or offset change MUST stay bit-for-bit identical across:
 1. NDS (`nds/payload/ext_save.c`, `nds/payload/bag_*.c`)

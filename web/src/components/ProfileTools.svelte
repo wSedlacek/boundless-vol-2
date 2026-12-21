@@ -1,5 +1,7 @@
 <script lang="ts">
   import type { Component } from 'svelte';
+  import { getLang, t } from '$lib/i18n';
+  import { lookupInstantTranslation } from '$lib/i18n-content';
   import { untrack } from 'svelte';
   import type { ProfileActions } from '$lib/profile-controls.svelte';
   import { resilientLazyModule } from '$lib/tasks';
@@ -23,9 +25,16 @@
   import * as NativeSelect from '$lib/components/ui/native-select';
   import { BLANK_GIF } from '../lib/assets';
   import { livePeers } from '../lib/live-location';
-  import { profileChecks, profileTabs, confirmation } from '$lib/profile-controls.svelte';
+  import {
+    dexPlanOptions,
+    profileChecks,
+    profileTabs,
+    confirmation,
+    setCompletionFilter,
+  } from '$lib/profile-controls.svelte';
 
   // The lazy engine installs these handlers after the profile data is ready.
+  const liveLabel = 'LiveSync';
   const api: Window &
     Partial<ProfileActions> & {
       pfSetObsLayout?: (key: 'layout' | 'dir', val: string) => void;
@@ -37,6 +46,11 @@
   let obsDir = $state<'row' | 'col'>('row');
   let peerHostInput = $state('');
   let peerLabelInput = $state('');
+
+  function plannerLabel(label: 'Breeding ·' | 'Events') {
+    const lang = getLang();
+    return lang === 'en' ? label : (lookupInstantTranslation(label, lang) ?? label);
+  }
 
   function handleAddPeer() {
     const ok = api.lsAddPeer?.(peerHostInput, peerLabelInput);
@@ -133,6 +147,10 @@
     return () => obs.disconnect();
   }
 </script>
+
+{#snippet missingDexLabel()}
+  <span>Missing Dex</span>
+{/snippet}
 
 <section class="pf-shell w-full max-w-[1200px] min-w-0 box-border [margin:12px_auto_28px] py-0 px-4.5">
   <!-- PAGE: 3DS LIVESYNC & SAVE IMPORT (settings only; profile opens from the card) -->
@@ -1350,6 +1368,13 @@
           <Badge variant="outline" class="pf-pill calc-speed-tag" id="calc-speed-pill">-</Badge>
         </div>
         <div class="pf-row">
+          <Label class="pf-chip-toggle">
+            <Checkbox
+              id="calc-follow"
+              checked={profileChecks['calc-follow']}
+              onCheckedChange={(on) => api.calcFollow?.(on)}
+            />{liveLabel}
+          </Label>
           <Button
             variant="outline"
             size="sm"
@@ -1377,6 +1402,7 @@
         </div>
       </CardHeader>
 
+      <div id="calc-live-advice" class="pf-row"></div>
       <!-- Flush Damage Result Band -->
       <div class="calc-res-banner" id="calc-res-banner">
         <div class="calc-verdict-row flex items-center justify-between gap-3.5 flex-wrap">
@@ -1459,6 +1485,7 @@
                 class="pf-select pf-select-sm calc-ctrl-sel"
                 id="calc-weather"
                 onchange={() => {
+                  api.calcFollow?.(false);
                   api.calcRun?.();
                 }}
               >
@@ -1476,6 +1503,7 @@
                 class="pf-select pf-select-sm calc-ctrl-sel"
                 id="calc-terrain"
                 onchange={() => {
+                  api.calcFollow?.(false);
                   api.calcRun?.();
                 }}
               >
@@ -1494,6 +1522,7 @@
                 checked={profileChecks['calc-crit']}
                 onCheckedChange={(checked) => {
                   profileChecks['calc-crit'] = checked;
+                  api.calcFollow?.(false);
                   api.calcRun?.();
                 }}
               /> Critical Hit
@@ -1504,6 +1533,7 @@
                 checked={profileChecks['calc-reflect']}
                 onCheckedChange={(checked) => {
                   profileChecks['calc-reflect'] = checked;
+                  api.calcFollow?.(false);
                   api.calcRun?.();
                 }}
               /> Reflect
@@ -1514,6 +1544,7 @@
                 checked={profileChecks['calc-lightscreen']}
                 onCheckedChange={(checked) => {
                   profileChecks['calc-lightscreen'] = checked;
+                  api.calcFollow?.(false);
                   api.calcRun?.();
                 }}
               /> Light Screen
@@ -1524,6 +1555,7 @@
                 checked={profileChecks['calc-doubles']}
                 onCheckedChange={(checked) => {
                   profileChecks['calc-doubles'] = checked;
+                  api.calcFollow?.(false);
                   api.calcRun?.();
                 }}
               />
@@ -1536,6 +1568,7 @@
                 checked={profileChecks['calc-helpinghand']}
                 onCheckedChange={(checked) => {
                   profileChecks['calc-helpinghand'] = checked;
+                  api.calcFollow?.(false);
                   api.calcRun?.();
                 }}
               /> Helping Hand
@@ -1546,6 +1579,7 @@
                 checked={profileChecks['calc-gravity']}
                 onCheckedChange={(checked) => {
                   profileChecks['calc-gravity'] = checked;
+                  api.calcFollow?.(false);
                   api.calcRun?.();
                 }}
               /> Gravity
@@ -1556,6 +1590,7 @@
                 checked={profileChecks['calc-tr']}
                 onCheckedChange={(checked) => {
                   profileChecks['calc-tr'] = checked;
+                  api.calcFollow?.(false);
                   api.calcRun?.();
                 }}
               /> Trick Room
@@ -1566,6 +1601,7 @@
                 checked={profileChecks['calc-sr']}
                 onCheckedChange={(checked) => {
                   profileChecks['calc-sr'] = checked;
+                  api.calcFollow?.(false);
                   api.calcRun?.();
                 }}
               /> Stealth Rock
@@ -1577,6 +1613,7 @@
                   checked={profileChecks['calc-twa']}
                   onCheckedChange={(checked) => {
                     profileChecks['calc-twa'] = checked;
+                    api.calcFollow?.(false);
                     api.calcRun?.();
                   }}
                 /> Tailwind (Atk)
@@ -1587,6 +1624,7 @@
                   checked={profileChecks['calc-twb']}
                   onCheckedChange={(checked) => {
                     profileChecks['calc-twb'] = checked;
+                    api.calcFollow?.(false);
                     api.calcRun?.();
                   }}
                 /> Tailwind (Def)
@@ -1891,13 +1929,95 @@
         </NativeSelect.Root>
       </CardHeader>
       <Tabs.Root class="contents" value={profileTabs.zones} onValueChange={(v) => api.pfSetZoneMode?.(v)}>
-        <Tabs.List variant="guide" class="pf-seg-ctrl" aria-label="Zone mode">
+        <Tabs.List variant="guide" class="pf-seg-ctrl flex flex-wrap" aria-label="Zone mode">
           <Tabs.Trigger class="pf-seg-btn pf-zmode active" data-zmode="missing" value="missing">
-            Missing Dex
+            {@render missingDexLabel()}
           </Tabs.Trigger>
+          <Tabs.Trigger class="pf-seg-btn pf-zmode" data-zmode="one" value="one">
+            {@render missingDexLabel()} <span>= 1</span>
+          </Tabs.Trigger>
+          <Tabs.Trigger class="pf-seg-btn pf-zmode" data-zmode="owned" value="owned">
+            <span aria-hidden="true" class="icon-[lucide--egg] size-4"></span>
+            <span data-i18n="pf.partyAndPC">{t('pf.partyAndPC')}</span>
+          </Tabs.Trigger>
+          {#each ['tracker', 'last'] as mode (mode)}
+            <Tabs.Trigger class="pf-seg-btn pf-zmode" data-zmode={mode} value={mode}>
+              <span data-i18n="nav.tracker">{t('nav.tracker')}</span>
+              {#if mode === 'last'}<span>= 1</span>{/if}
+            </Tabs.Trigger>
+          {/each}
           <Tabs.Trigger class="pf-seg-btn pf-zmode" data-zmode="all" value="all">All Zones</Tabs.Trigger>
         </Tabs.List>
       </Tabs.Root>
+      {#if profileTabs.zones === 'owned'}
+        <div class="flex flex-wrap items-center gap-2 py-2">
+          <Label class="pf-chip-toggle">
+            <Checkbox
+              checked={dexPlanOptions.breeding}
+              onCheckedChange={(on) => {
+                dexPlanOptions.breeding = on;
+                api.pfRenderZoneRecs?.();
+              }}
+            /><span>{plannerLabel('Breeding ·')}</span> 🥚
+          </Label>
+          {#each ['protectMarked', 'protectEvent'] as const as option (option)}
+            <Label class="pf-chip-toggle">
+              <Checkbox
+                checked={dexPlanOptions[option]}
+                onCheckedChange={(on) => {
+                  dexPlanOptions[option] = on;
+                  api.pfRenderZoneRecs?.();
+                }}
+              /><span class="icon-[lucide--shield-check] size-4" aria-hidden="true"></span>{option === 'protectMarked'
+                ? '● ▲ ■ ♥ ★ ◆'
+                : '🎁'}{#if option === 'protectEvent'}<span>{plannerLabel('Events')}</span>{/if}
+            </Label>
+          {/each}
+          {#each ['living', 'pcOnly', 'fiveLevels', 'itemsOnHand', 'noItems'] as const as option (option)}
+            <Label
+              class="inline-flex cursor-pointer items-center gap-1.5 rounded-md border border-border bg-muted px-2 py-1 text-xs"
+            >
+              <Checkbox
+                checked={dexPlanOptions[option]}
+                onCheckedChange={(checked) => {
+                  dexPlanOptions[option] = checked;
+                  if (checked && option === 'itemsOnHand') {
+                    dexPlanOptions.noItems = false;
+                  }
+                  if (checked && option === 'noItems') {
+                    dexPlanOptions.itemsOnHand = false;
+                  }
+                  api.pfRenderZoneRecs?.();
+                }}
+              />
+              {#if option === 'living'}
+                <span aria-hidden="true" class="icon-[lucide--shield-check] size-4"></span>
+                <span data-i18n="pf.livingDex">{t('pf.livingDex')}</span>
+              {:else if option === 'pcOnly'}
+                <span aria-hidden="true" class="icon-[lucide--shield-check] size-4"></span>
+                <span data-i18n="nav.team">{t('nav.team')}</span>
+              {:else if option === 'fiveLevels'}
+                <span class="icon-[lucide--trending-up] size-4" aria-hidden="true"></span>
+                (+1–5)
+              {:else}
+                <span data-i18n="map.itemsShort">{t('map.itemsShort')}</span>
+                {#if option === 'noItems'}= 0{:else}🎒 ✓{/if}
+              {/if}
+            </Label>
+          {/each}
+        </div>
+      {/if}
+      {#if ['missing', 'one', 'all'].includes(profileTabs.zones)}
+        <Label class="pf-chip-toggle">
+          <Checkbox
+            checked={dexPlanOptions.visited}
+            onCheckedChange={(on) => {
+              dexPlanOptions.visited = on;
+              api.pfRenderZoneRecs?.();
+            }}
+          /><span data-i18n="search.cat.location">{t('search.cat.location')}</span> ✓
+        </Label>
+      {/if}
       <div class="pf-zx-stats grid grid-cols-3 gap-2 my-2.5 mx-0" id="pf-zrec-stats"></div>
       <InputGroup.Root inset class="pf-search-wrap pf-tool-subsearch">
         <span aria-hidden="true" class="ui-ic pf-search-ic icon-[lucide--search]"></span>
@@ -1920,7 +2040,7 @@
             id="zrec-hide-done"
             checked={profileChecks['zrec-hide-done']}
             onCheckedChange={(checked) => {
-              profileChecks['zrec-hide-done'] = checked;
+              setCompletionFilter('zrec-hide-done', checked);
               api.pfRenderZoneRecs?.();
             }}
           /> Hide completed
@@ -1958,7 +2078,7 @@
               id="trdex-hide-done"
               checked={profileChecks['trdex-hide-done']}
               onCheckedChange={(checked) => {
-                profileChecks['trdex-hide-done'] = checked;
+                setCompletionFilter('trdex-hide-done', checked);
                 api.pfRenderTrainerDex?.();
               }}
             /> Hide defeated
@@ -1983,6 +2103,7 @@
           </NativeSelect.Root>
         </div>
       </div>
+      <div id="pf-tower"></div>
       <div class="pf-trdex-ledger" id="pf-trdex-list"></div>
     </div>
     <div class="mt-3 flex justify-end px-1">

@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { required } from '../src/lib/required';
 import { describe, expect, test } from 'bun:test';
 import fs from 'node:fs';
@@ -9,14 +10,52 @@ import {
   detectActiveBb2Copy,
   planLivingDexSort,
   exportLivingDexSave,
+  boxNameOffset,
   boxDataOffset,
 } from '../src/lib/living-dex';
 
-function makeSyntheticBb2Save(): Uint8Array {
+const slotBase = 0xa_00_00;
+const payloadSize = 0x44_e0;
+
+function mainHash(raw: Uint8Array) {
+  const hash = createHash('sha256').update('B2DEX-native-v2\0');
+  for (const [index, [offset, size]] of BB2_BLOCKS.entries()) {
+    const meta = Buffer.alloc(8);
+    meta.writeUInt32LE(index);
+    meta.writeUInt32LE(size, 4);
+    hash.update(meta).update(raw.subarray(offset, offset + size));
+  }
+  return hash.update(raw.subarray(0x3_62_00, 0x3_62_c4)).digest();
+}
+
+function slotHash(raw: Uint8Array) {
+  const block = raw.slice(slotBase, slotBase + 128 + payloadSize);
+  block.fill(0, 84, 116);
+  return createHash('sha256').update(block).digest();
+}
+
+function addDexSlot(raw: Uint8Array) {
+  const slot = Buffer.from(raw.buffer, raw.byteOffset + slotBase, 0x2_00_00);
+  slot.write('B2DEXEXT');
+  slot.writeUInt16LE(1, 8);
+  slot.writeUInt16LE(128, 10);
+  slot.writeUInt32LE(payloadSize, 12);
+  slot.writeUInt32LE(4096, 16);
+  slot.writeUInt32LE(7, 20);
+  slot.write('9331c9a0cdb746259048c48a276ce1af', 36, 'hex');
+  slot.fill(255, 128 + payloadSize, 0x1_ff_f0);
+  slot.write('B2DEX-COMMIT-v1!', 0x1_ff_f0);
+  slot.set(mainHash(raw), 52);
+  slot.set(slotHash(raw), 84);
+}
+
+function makeSyntheticBb2Save(seedBoxes?: (buf: Uint8Array) => void): Uint8Array {
   const buf = new Uint8Array(BB2_RAW_SAVE_SIZE);
   const dv = new DataView(buf.buffer);
   const base = 0;
 
+  buf[0x3_dd] = 8;
+  seedBoxes?.(buf);
   // Write valid CRCs for all 90 blocks + checksum table
   for (let i = 0; i < BB2_BLOCKS.length; i++) {
     const [bo, bl] = required(BB2_BLOCKS[i]);
@@ -28,6 +67,9 @@ function makeSyntheticBb2Save(): Uint8Array {
   dv.setUint32(base + 0x3_62_b4, 7, true);
   dv.setUint16(base + 0x3_62_c2, crc16Ccitt(buf, base + 0x3_62_00, 0xb4), true);
 
+  dv.setUint32(base + 0x3_62_b8, 0x3_62_c4, true);
+  dv.setUint32(base + 0x3_62_bc, 0x31_05_35_27, true);
+  addDexSlot(buf);
   return buf;
 }
 
@@ -41,15 +83,75 @@ describe('Boundless Black 2 1 MiB Living Dex Organizer', () => {
     const plan = planLivingDexSort(raw, (sp) => sp);
 
     expect(plan.totalMonsAndEggs).toBe(0);
-    expect(plan.boxNames[0]).toBe('001-030');
+    expect(plan.boxNames[0]).toBe('1|001-030');
     expect(plan.boxes.length).toBe(40);
 
     const exported = exportLivingDexSave(raw, plan);
 
     expect(exported.length).toBe(raw.length);
+    for (const [index, name] of plan.boxNames.entries()) {
+      expect(name.startsWith(`${index + 1}|`)).toBe(true);
+      expect(name.length).toBeLessThanOrEqual(14);
+      const start = boxNameOffset(0, index);
+      expect(new TextDecoder('utf-16le').decode(exported.slice(start, start + 2 * name.length))).toBe(name);
+    }
     expect(validateBb2Copy(exported, 0).valid).toBe(true);
     // Original buffer untouched
     expect(exported).not.toBe(raw);
+  });
+
+  test('keeps encoded empty slots empty and preserves unfamiliar records exactly', () => {
+    const raw = makeSyntheticBb2Save((bytes) => {
+      const view = new DataView(bytes.buffer);
+      const start = boxDataOffset(0, 0);
+      let seed = 0;
+      for (let i = 8; i < 136; i += 2) {
+        seed = (Math.imul(seed, 0x41_c6_4e_6d) + 0x60_73) >>> 0;
+        view.setUint16(start + i, seed >>> 16, true);
+      }
+      bytes[start + 136 + 12] = 7;
+      bytes[start + 272 + 12] = 8;
+    });
+    const plan = planLivingDexSort(raw, (sp) => sp);
+    expect(plan.totalMonsAndEggs).toBe(2);
+    const sorted = exportLivingDexSave(raw, plan);
+    expect(sorted[0x3_dd]).toBe(40);
+    expect(raw[0x3_dd]).toBe(8);
+    expect(sorted.slice(0x4_00, 0x4_88)).toEqual(raw.slice(0x4_00, 0x4_88));
+    const firstExtra = boxDataOffset(0, 34) + 5 * 136;
+    expect(sorted.slice(firstExtra, firstExtra + 272)).toEqual(raw.slice(0x4_88, 0x4_88 + 272));
+    plan.placed[1026] = required(plan.placed[1025]);
+    expect(() => exportLivingDexSave(raw, plan)).toThrow();
+  });
+
+  test('binds the updated bank to its committed extension and preserves the older slot', () => {
+    const raw = makeSyntheticBb2Save();
+    raw.copyWithin(0x8_00_00, slotBase, slotBase + 0x2_00_00);
+    raw[0x8_00_00 + 20] = 6;
+    const sorted = exportLivingDexSave(
+      raw,
+      planLivingDexSort(raw, (sp) => sp),
+    );
+    expect(sorted.slice(slotBase + 52, slotBase + 84)).toEqual(new Uint8Array(mainHash(sorted)));
+    expect(sorted.slice(slotBase + 84, slotBase + 116)).toEqual(new Uint8Array(slotHash(sorted)));
+    expect(sorted.subarray(0x8_00_00, slotBase)).toEqual(raw.subarray(0x8_00_00, slotBase));
+    expect(sorted.subarray(slotBase + 128)).toEqual(raw.subarray(slotBase + 128));
+  });
+
+  test('rejects a damaged or uncommitted extension before exporting', () => {
+    for (const index of [52, 84, 128, 0x1_ff_f0]) {
+      const raw = makeSyntheticBb2Save();
+      raw[slotBase + index] = required(raw[slotBase + index]) ^ 1;
+      const plan = planLivingDexSort(raw, (sp) => sp);
+      expect(() => exportLivingDexSave(raw, plan)).toThrow();
+    }
+  });
+
+  test('rejects a stale plan even when both saves have the same counter', () => {
+    const original = makeSyntheticBb2Save();
+    const plan = planLivingDexSort(original, (sp) => sp);
+    const changed = exportLivingDexSave(original, plan);
+    expect(() => exportLivingDexSave(changed, plan)).toThrow();
   });
 
   test('preserves DeSmuME .dsv footer verbatim on export', () => {

@@ -39,6 +39,16 @@ static int NitroPort_LowerMenuTouch(int down, int x, int y, int *ox, int *oy) {
 static void ScriptLoad(void) { assert(!"already loaded"); }
 static void CaptureStep(void) {}
 static void ShotStep(int isDone) { (void)isDone; }
+#include "../../3ds_port/nitro/include/nitro_port_testbed.h"
+void NitroPort_TestbedSetGameFrame(uint32_t frame) { assert(frame == sGameFrames); }
+void NitroPort_TestbedWaitFrameGate(void) {}
+void NitroPort_TestbedMaybeCaptureAnimFrame(void) {}
+int NitroPort_TestbedIsActive(void) { return 0; }
+int NitroPort_TestbedApplyInput(uint16_t *buttonsOut, uint8_t *touch, uint8_t *tx, uint8_t *ty, int *zl) {
+    (void)buttonsOut; (void)touch; (void)tx; (void)ty; (void)zl;
+    assert(!"remote testbed is inactive");
+    return 0;
+}
 #include "resident_input.inc"
 
 int main(void) {

@@ -1,4 +1,7 @@
 import { expect, test } from 'bun:test';
+import { required } from '../src/lib/required';
+import { planOwnedEntries } from '../src/lib/profile/dex-planner';
+import type { DexEntry } from '../src/lib/types';
 import { Effect } from 'effect';
 import {
   CameraMediaProvider,
@@ -73,6 +76,11 @@ function encodeSyntheticPk5(spec: SyntheticMonSpec): Uint8Array {
   d.setUint32(0x08, spec.exp, true);
   plain[0x0c] = 70;
   plain[0x0d] = spec.ability & 0xff;
+  if (spec.species === 448) {
+    d.setUint16(0x18, 1000, true);
+    plain[0x0e] = 5;
+    plain[0x38] = 1;
+  }
   plain[0x39] = spec.nature;
   for (let i = 0; i < 4; i++) {
     d.setUint16(0x20 + i * 2, spec.moves[i] ?? 0, true);
@@ -171,6 +179,12 @@ function buildSyntheticBb2Save(): Uint8Array {
   const jlBit = 0x35_2b - 0x34_00;
   buf[rgnfOff + 8 + (jlBit >>> 3)] = (buf[rgnfOff + 8 + (jlBit >>> 3)] ?? 0) | (1 << (jlBit & 7));
 
+  const bag = 0x1_84_00;
+  dv.setUint16(bag, 83, true);
+  dv.setUint16(bag + 2, 1, true);
+  dv.setUint16(bag + 4, 85, true);
+  dv.setUint16(bag + 0x9_ee, crc16(buf, bag, 0x9_ec), true);
+
   // Trainer info block (0x19400, size 0xB0)
   const pOff = 0x1_94_00;
   writeU16Str(dv, pOff + 4, 'Hilbert');
@@ -253,6 +267,55 @@ function buildSyntheticBb2Save(): Uint8Array {
 }
 
 // 1. CRC-16 CCITT-FALSE & static tables
+test('extended bag includes late TMs and HM07 without reading usage bits as items', () => {
+  const save = buildSyntheticBb2Save();
+  const tm = 0x8_00_00 + 0x80 + 0x47_00;
+  writeAscii(save, tm, 'TMHM');
+  new DataView(save.buffer).setUint16(tm + 6, 0x40, true);
+  for (const id of [1099, 1127, 1178, 1280]) {
+    const off = tm + 8 + ((id - 1024) >>> 3);
+    save[off] = (save[off] ?? 0) | (1 << (id & 7));
+  }
+  const ids = parseBb2Save(save).ownedItemIds;
+  for (const id of [1099, 1127, 1178]) {
+    expect(ids).toContain(id);
+  }
+  expect(ids).not.toContain(1280);
+});
+
+test('Mt. Mortar records Kiyo before the party has space for Tyrogue', () => {
+  const save = buildSyntheticBb2Save();
+  const flag = 0x8_00_00 + 0x80 + 0x45_00 + 8 + ((0x35_0d - 0x34_00) >>> 3);
+  save[flag] = (save[flag] ?? 0) | (1 << 5);
+  const parsed = parseBb2Save(save);
+  expect(parsed.trainerWins).toContain(1259);
+  expect(parsed.activeFlags).not.toContain(0x35_0c);
+  expect(trainerIdFromFlag(0x35_0c)).toBe(0);
+  for (const id of [
+    1028, 1029, 1030, 1031, 1045, 1046, 1047, 1048, 1049, 1050, 1051, 1052, 1053, 1054, 1267, 1268, 1269, 1270, 1271,
+  ]) {
+    expect(trainerIdFromFlag(0x44_00 + id - 1000)).toBe(id);
+  }
+});
+
+test('Tower and Treehollow progress use the newest valid key block and isolate current run wins', () => {
+  const save = buildSyntheticBb2Save();
+  const view = new DataView(save.buffer);
+  const key = 0x2_58_00;
+  save.set([1, 18, 2, 4, 9], key + 28);
+  view.setUint32(key + 4, 0x80_00_00_01, true);
+  view.setUint16(key + 0x62, crc16(save, key, 0x60), true);
+  expect(parseBb2Save(save).tower).toEqual({
+    black: 9,
+    white: 4,
+    run: { floor: 18, room: 2, flags: [0x80_00_00_01, 0, 0, 0, 0] },
+  });
+  save[key + 28] = 0;
+  expect(parseBb2Save(save).tower).toBeNull();
+  view.setUint16(key + 0x62, crc16(save, key, 0x60), true);
+  expect(parseBb2Save(save).tower?.run).toBeNull();
+});
+
 test('crc16 matches standard CCITT-FALSE vectors and constants are complete', () => {
   const vec = new TextEncoder().encode('123456789');
   expect(crc16(vec, 0, vec.length)).toBe(0x29_b1);
@@ -304,9 +367,14 @@ test('parseBb2Save decodes a synthetic 1 MiB Gen 5 save including party and boxe
   expect(parsed.trainerWins).toContain(1);
   expect(parsed.grottoVisitedMask).toBe(1 << 2);
 
+  expect(parsed.bagItems).toEqual([83]);
+  expect(parsed.ownedItemIds).toContain(270);
   expect(parsed.party.length).toBe(1);
   const lead = parsed.party[0];
   expect(lead?.species).toBe(448);
+  expect(lead?.companionSteps).toBe(1000);
+  expect(lead?.markings).toBe(5);
+  expect(lead?.fateful).toBe(true);
   expect(lead?.shiny).toBe(true);
   expect(lead?.nickname).toBe('Aura');
   expect(lead?.otName).toBe('Hilbert');
@@ -461,4 +529,59 @@ test('createBurstCoalescer schedules once, flushes synchronously, and cancels cl
   coalescer.cancel();
   expect(coalescer.isPending()).toBe(false);
   expect(flushes).toBe(1);
+});
+
+const entry = (id: number): DexEntry => ({ i: id, d: id, n: String(id), s: '', t: [], bs: [], ab: [] });
+
+test('Living Dex reserves a real copy across party and PC transfers and stops at the first missing stage', () => {
+  const save = parseBb2Save(buildSyntheticBb2Save());
+  const snivy = required(save.boxes?.[0]?.mons[0]);
+  const plan = (pid: string, living: boolean) =>
+    planOwnedEntries(
+      [{ ...snivy, pid, shiny: true }],
+      save.boxes ?? {},
+      new Set([495, 496]),
+      new Map([['495-0', entry(495)]]),
+      { 496: entry(496), 497: entry(497) },
+      { 495: [[496, 'Lv 17', '', 0]], 496: [[497, 'Lv 36', '', 0]] },
+      {},
+      new Set(),
+      { living },
+    ).suggestions;
+  expect(plan(required(snivy.pid), true)).toHaveLength(0);
+  const spare = plan('12345679', true);
+  expect(spare.map((row) => row.target.d)).toEqual([496]);
+  expect(spare[0]?.location).toBe('PC 1 · #1');
+  expect(spare[0]?.gap).toBe(1);
+  expect(plan(required(snivy.pid), false)[0]?.steps.map((step) => step.target.d)).toEqual([496, 497]);
+});
+
+test('Day Care checks both Egg groups and separates the Incense baby from the ordinary hatch', () => {
+  const save = parseBb2Save(buildSyntheticBb2Save());
+  const mother = { ...required(save.party[0]), species: 184, form: 0, gender: 1, heldItem: 254 };
+  const father = { ...required(save.boxes?.[0]?.mons[0]), species: 25, form: 0, gender: 0, slot: 29 };
+  const azumarill = entry(184);
+  azumarill.bi = [0, 0, 0, 0, 0, 0, 127, 0, 2, 6, '', []];
+  const pikachu = entry(25);
+  pikachu.bi = [0, 0, 0, 0, 0, 0, 127, 0, 5, 6, '', []];
+  const dex = [azumarill, pikachu, entry(183), entry(298)];
+  const pairs = (egg: boolean, noItems: boolean) =>
+    planOwnedEntries(
+      [mother],
+      { 39: { name: 'PC', mons: [{ ...father, egg }] } },
+      new Set([184, 25]),
+      new Map(dex.map((p) => [p.d + '-0', p])),
+      Object.fromEntries(dex.map((p) => [p.i, p])),
+      { 298: [[183, 'High Friendship', '', 0]], 183: [[184, 'Lv 18', '', 0]] },
+      { 254: ['Sea Incense', 'seaincense'] },
+      new Set(),
+      { noItems },
+    ).breeding;
+  const result = pairs(false, false);
+  expect(result.map((row) => row.target.d)).toEqual([298, 183]);
+  expect(result[0]?.partner?.location).toBe('PC 40 · #30');
+  expect(result[0]?.itemLocation).toBe(result[0]?.parent.location);
+  expect(result[1]?.removeItem).toBe(true);
+  expect(pairs(false, true).map((row) => row.target.d)).toEqual([183]);
+  expect(pairs(true, false)[0]?.partner).toBeUndefined();
 });

@@ -37,7 +37,8 @@
       },
       "assert_by_platform": {
         "nds": {
-          "no_black": true
+          "no_black": true,
+          "distinct_shots": true
         },
         "3ds": {
           "no_fatal": true,
@@ -64,7 +65,12 @@
           {"tap": "B", "frames": 6, "gap": 28, "repeat": 55},
           {"shot": "01_command"},
           {"touch": [128, 96], "frames": 6, "gap": 60},
-          {"shot": "02_move_select"}
+          {"shot": "02_move_select"},
+          {"touch": [64, 56], "frames": 6, "gap": 60},
+          {"shot": "03_target_rollout"},
+          {"touch": [216, 166], "frames": 6, "gap": 60},
+          {"touch": [192, 104], "frames": 6, "gap": 60},
+          {"shot": "04_target_bodyslam"}
         ],
         "3ds": [
           {"boot": "cgear_no"},
@@ -87,7 +93,8 @@
       "assert_by_platform": {
         "nds": {
           "no_black": true,
-          "min_shots": 2
+          "min_shots": 4,
+          "distinct_shots": true
         },
         "3ds": {
           "no_fatal": true,

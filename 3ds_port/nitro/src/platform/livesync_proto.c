@@ -787,6 +787,8 @@ static void j_mon(JsonOut *j, const NitroLiveSyncMon *m, int includeHp)
     if (m->shiny) {
         j_lit(j, ",\"shiny\":true");
     }
+    j_fmt(j, ",\"companionSteps\":%u", (unsigned)m->companionSteps);
+    j_fmt(j, ",\"markings\":%u,\"fateful\":%s", (unsigned)m->markings, m->fateful ? "true" : "false");
     if (m->egg) {
         j_lit(j, ",\"egg\":true");
     }
@@ -962,6 +964,9 @@ static void j_battle_info_fields(JsonOut *j, const NitroLiveSyncBattleInfo *b)
     if (b->weather != 0 || b->weatherTurns != 0) {
         j_fmt(j, ",\"weather\":%u,\"weatherTurns\":%u",
               (unsigned)b->weather, (unsigned)b->weatherTurns);
+    }
+    if (b->fieldState != 0) {
+        j_fmt(j, ",\"fieldState\":%u", (unsigned)b->fieldState);
     }
     if (b->fieldFlags != 0) {
         j_fmt(j, ",\"fieldFlags\":%u", (unsigned)b->fieldFlags);
@@ -1462,7 +1467,7 @@ int NitroLiveSync_BattleHasDiff(const NitroLiveSyncBattleInfo *prev, const Nitro
     }
     if (prev->turn != curr->turn || prev->allyCount != curr->allyCount || prev->foeCount != curr->foeCount ||
         prev->weather != curr->weather || prev->weatherTurns != curr->weatherTurns ||
-        prev->fieldFlags != curr->fieldFlags) {
+        prev->fieldState != curr->fieldState || prev->fieldFlags != curr->fieldFlags) {
         return 1;
     }
     for (i = 0; i < curr->allyCount && i < NITRO_LIVESYNC_MAX_BATTLE_ALLY; i++) {
@@ -1500,6 +1505,9 @@ int NitroLiveSync_WriteBattleUpdateJson(NitroLiveSyncWriteFn writeFn, void *ctx,
     if (prev->weather != curr->weather || prev->weatherTurns != curr->weatherTurns) {
         j_fmt(&j, ",\"weather\":%u,\"weatherTurns\":%u",
               (unsigned)curr->weather, (unsigned)curr->weatherTurns);
+    }
+    if (prev->fieldState != curr->fieldState) {
+        j_fmt(&j, ",\"fieldState\":%u", (unsigned)curr->fieldState);
     }
     if (prev->fieldFlags != curr->fieldFlags) {
         j_fmt(&j, ",\"fieldFlags\":%u,\"waitingForCommand\":%s",
@@ -1603,6 +1611,20 @@ int NitroLiveSync_WriteSnapshotJson(NitroLiveSyncWriteFn writeFn, void *ctx, uin
         j_fmt(&j, ",\"location\":{\"zoneId\":%u,\"gridX\":%d,\"gridY\":%d,\"gridZ\":%d,\"facing\":%u,\"weather\":%u}",
               (unsigned)s->zoneId, (int)s->gridX, (int)s->gridY, (int)s->gridZ,
               (unsigned)s->facing, (unsigned)s->fieldWeather);
+    }
+
+    if (s->hasTower) {
+        j_fmt(&j, ",\"tower\":{\"black\":%u,\"white\":%u,\"run\":", (unsigned)s->towerBlack, (unsigned)s->towerWhite);
+        if (s->towerRunning) {
+            j_fmt(&j, "{\"floor\":%u,\"room\":%u,\"flags\":[", (unsigned)s->towerFloor, (unsigned)s->towerRoom);
+            for (i = 0; i < 5; ++i) {
+                j_fmt(&j, "%s%lu", i ? "," : "", (unsigned long)s->towerFlags[i]);
+            }
+            j_lit(&j, "]}");
+        } else {
+            j_lit(&j, "null");
+        }
+        j_lit(&j, "}");
     }
 
     /* Badges & leagues */

@@ -5,6 +5,32 @@ import { appState, showGuideToast } from './state.svelte';
 let _deferredPrompt: any = null;
 let _waitingSw: ServiceWorker | null = null;
 
+// Requests started before clients.claim() bypass the worker, including those
+// still in flight at controllerchange. Reuse the HTTP cache for that first visit.
+function cacheInitialResources(signal: AbortSignal) {
+  const claimedAt = performance.now();
+  const seen = new Set<string>();
+  const observer = new PerformanceObserver((list) => {
+    for (const entry of list.getEntries()) {
+      if (entry.startTime >= claimedAt || seen.has(entry.name)) {
+        continue;
+      }
+      const url = new URL(entry.name);
+      if (url.origin !== location.origin) {
+        continue;
+      }
+      seen.add(entry.name);
+      if (/^\/assets\/.+\.(js|css|woff2)$/.test(url.pathname) || /^\/(data|chunks|i18n)\//.test(url.pathname)) {
+        void fetch(url, { cache: 'force-cache' }).catch(() => {});
+      } else if (/^\/(mon|ui)\/.+\.webp$/.test(url.pathname)) {
+        void fetch(url, { cache: 'only-if-cached', mode: 'same-origin' }).catch(() => {});
+      }
+    }
+  });
+  observer.observe({ type: 'resource', buffered: true });
+  signal.addEventListener('abort', () => observer.disconnect(), { once: true });
+}
+
 // SER keeps this subscription alive for the app lifetime. Its abort signal
 // Removes every listener together, including on component disposal during HMR.
 export const observePwa = Effect.callback<never>((_resume, signal) => {
@@ -47,6 +73,8 @@ export const observePwa = Effect.callback<never>((_resume, signal) => {
 
         if (hadController) {
           appState.pwaUpdateReady = true;
+        } else {
+          cacheInitialResources(signal);
         }
       },
       { signal },

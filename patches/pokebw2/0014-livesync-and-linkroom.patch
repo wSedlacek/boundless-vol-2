@@ -2228,7 +2228,7 @@ new file mode 100644
 index 0000000..d945fc5
 --- /dev/null
 +++ b/src/system/livesync_game.c
-@@ -0,0 +1,2618 @@
+@@ -0,0 +1,2640 @@
 +#include "types.h"
 +#if defined(SDK_PORT_3DS)
 +
@@ -2266,6 +2266,7 @@ index 0000000..d945fc5
 +#include "system/player/player_my_status.h"
 +#include "system/save_data/save_data_bag.h"
 +#include "system/save_data/save_data_box.h"
++#include "system/save_data/save_data_key_data.h"
 +#include "system/save_data/save_data_hollow_rival.h"
 +#include "system/save_data/save_data_misc.h"
 +#include "system/save_data/save_data_pokedex.h"
@@ -2436,6 +2437,10 @@ index 0000000..d945fc5
 +    out->exp = PML_PkmGetParam(bp, PKM_PARAM_EXP, NULL);
 +    out->pid = PML_PkmGetParam(bp, PKM_PARAM_PID, NULL);
 +    out->shiny = PML_PkmIsRare(bp) ? 1u : 0u;
++    out->companionSteps = (uint16_t)((PML_PkmGetParam(bp, PKM_PARAM_CONTEST_SMART, NULL) << 8) |
++                                      PML_PkmGetParam(bp, PKM_PARAM_CONTEST_CUTE, NULL));
++    out->markings = (uint8_t)PML_PkmGetParam(bp, PKM_PARAM_MARKINGS, NULL);
++    out->fateful = PML_PkmGetParam(bp, PKM_PARAM_FATEFUL_ENCOUNTER, NULL) ? 1u : 0u;
 +    out->egg = PML_PkmGetParam(bp, PKM_PARAM_IS_EGG, NULL) ? 1u : 0u;
 +    out->hiddenAbility = PML_PkmGetParam(bp, PKM_PARAM_HIDDEN_ABILITY, NULL) ? 1u : 0u;
 +    out->friendship = (uint8_t)PML_PkmGetParam(bp, PKM_PARAM_HAPPINESS, NULL);
@@ -2908,6 +2913,18 @@ index 0000000..d945fc5
 +    }
 +    out->johtoBadgeMask = LiveSyncExt_GetJohtoBadgeMask();
 +    out->johtoLeague = LiveSyncExt_GetJohtoLeague();
++    {
++        KeyDataSave *key = getKeyDataBlkAddress(save);
++        if (key != NULL) {
++            out->hasTower = 1;
++            out->towerBlack = key->progress;
++            out->towerWhite = key->progressOther;
++            out->towerRunning = key->inChallenge;
++            out->towerFloor = key->floor;
++            out->towerRoom = key->room;
++            memcpy(out->towerFlags, key->trainerFlags, sizeof(out->towerFlags));
++        }
++    }
 +
 +    /* Party */
 +    ls_provider_fill_party(out->party, &out->partyCount);
@@ -4175,6 +4192,8 @@ index 0000000..d945fc5
 +    }
 +}
 +
++extern u32 BB2_LiveFieldState(BattleServerFlow *flow, u8 side) __attribute__((weak));
++
 +static void ls_capture_battle_from_module(BattleMainModule *mainModule, NitroLiveSyncBattleInfo *info) {
 +    static const uint8_t kClientFirstMonId[4] = { 0u, 12u, 6u, 18u };
 +    const BattleSetup *setup = mainModule->setup;
@@ -4206,6 +4225,9 @@ index 0000000..d945fc5
 +            ff |= NITRO_LS_FIELD_WAITING_CMD;
 +        }
 +        info->fieldFlags = ff;
++        if (BB2_LiveFieldState && mainModule->server->flow != NULL) {
++            info->fieldState = BB2_LiveFieldState(mainModule->server->flow, mainModule->playerClientId & 1u);
++        }
 +    }
 +
 +    for (k = 0; k < 24u; k++) {

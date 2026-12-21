@@ -10,6 +10,7 @@ import tempfile
 import threading
 import unittest
 from pathlib import Path
+from unittest.mock import Mock
 
 ROOT = Path(__file__).resolve().parents[2]
 for _p in (str(ROOT), str(ROOT / "tools"), str(ROOT / "tools" / "port"), str(ROOT / "tools" / "nds")):
@@ -288,6 +289,26 @@ class TestbedWsLoopbackTests(unittest.TestCase):
             # Testbed 3DS port must NOT falsely advertise LiveSync-only companion services
             for livesync_only in ("boxes", "save_export", "otel", "linkroom", "time_sync", "player_position", "lan_tls"):
                 self.assertNotIn(livesync_only, caps)
+
+    def test_fight_script_stops_at_faint_or_replacement(self):
+        start = {"in_battle": True, "phase": "select_action", "waiting_for_command": True, "turn": 0}
+        for phase in ("ending", "switch_end_turn", "switch_mid_turn", "ask_escape"):
+            with self.subTest(phase=phase):
+                elapsed = 2 if phase == "switch_end_turn" else 1
+                end = {**start, "phase": phase, "waiting_for_command": phase != "ending", "turn": elapsed}
+                client = Mock(platform="3ds")
+                client.battle_state.side_effect = [start, start, end, end, end]
+                states = iter([start, end])
+
+                def wait_until(predicate, **kwargs):
+                    self.assertTrue(predicate({"in_battle": True, "battle": next(states)}))
+
+                client.wait_until.side_effect = wait_until
+                report = testbed_client.simulate_battle(client, {}, max_turns=3)
+                client.input_macro.assert_called_once()
+                self.assertEqual(len(report["turns"]), 1)
+                self.assertEqual(report["turns"][0]["elapsed_turns"], elapsed)
+                self.assertEqual(report["final_battle"], end)
 
     def test_cli_help_for_live_and_battle_subcommands(self):
         for subcmd in (("live", "--help"), ("battle", "--help"), ("setup", "--help"), ("setup", "list")):

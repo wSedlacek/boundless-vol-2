@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import argparse
 import json
 import subprocess
 import sys
@@ -61,6 +62,12 @@ class UnifiedTestbedTests(unittest.TestCase):
             testbed.select_scenarios(scenarios, name="castelia-double-battle", platform="both"),
             ["boundless-target-select-info"],
         )
+
+    def test_replay_clock_is_a_real_ds_calendar_time(self):
+        self.assertEqual(testbed.parse_replay_clock("2028-02-29-23-59"), "2028-02-29-23-59")
+        for invalid in ("2026-02-29-12-00", "2100-01-01-00-00", "2026-01-01-24-00", "2026-1-1-0-0"):
+            with self.assertRaises(argparse.ArgumentTypeError):
+                testbed.parse_replay_clock(invalid)
 
     def test_unified_dsl_boot_and_touch_work_on_3ds_and_nds_parser(self):
         steps = [

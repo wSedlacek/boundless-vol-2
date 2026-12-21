@@ -263,6 +263,9 @@ int main(void)
     snap.party[0].form = 0;
     snap.party[0].level = 15;
     snap.party[0].shiny = 1;
+    snap.party[0].markings = 5;
+    snap.party[0].fateful = 1;
+    snap.party[0].companionSteps = 1000;
     snap.party[0].heldItem = 656;
     snap.party[0].hp = 42;
     snap.party[0].maxHp = 45;
@@ -328,6 +331,13 @@ int main(void)
     snap.activeBattle.turn = 1;
     snap.activeBattle.weather = 2;
     snap.activeBattle.weatherTurns = 5;
+    snap.hasTower = 1;
+    snap.towerBlack = 8;
+    snap.towerWhite = 2;
+    snap.towerRunning = 1;
+    snap.towerFloor = 12;
+    snap.towerFlags[1] = 0x80000001u;
+    snap.activeBattle.fieldState = (1u << 24) | (7u << 14) | 2u;
     snap.activeBattle.fieldFlags = NITRO_LS_FIELD_TRICK_ROOM | NITRO_LS_FIELD_WAITING_CMD;
     snap.activeBattle.allyCount = 1;
     snap.activeBattle.ally[0].slot = 0;
@@ -476,6 +486,7 @@ int main(void)
     bNext.turn = 2;
     bNext.weather = 2;
     bNext.weatherTurns = 4;
+    bNext.fieldState = (1u << 24);
     bNext.fieldFlags = NITRO_LS_FIELD_GRAVITY | NITRO_LS_FIELD_WAITING_CMD;
     bNext.ally[0].activeSlot = -1;
     bNext.ally[0].pp[0] = 24;
@@ -731,6 +742,9 @@ int main(void)
         self.assertFalse(snap['badges']['johtoLeague'])
         self.assertEqual(snap['party'][0]['heldItem'], 656)
         self.assertTrue(snap['party'][0]['shiny'])
+        self.assertTrue(snap['party'][0]['fateful'])
+        self.assertEqual(snap['party'][0]['markings'], 5)
+        self.assertEqual(snap['party'][0]['companionSteps'], 1000)
         self.assertEqual(snap['dex']['extended']['forms'][0], {'species': 718, 'normalMask': 3, 'shinyMask': 1})
         self.assertEqual(snap['ownedSummary']['pcHeldItems'], [661])
         self.assertTrue(snap['works']['standardHex'].startswith('3412'))
@@ -761,10 +775,12 @@ int main(void)
         self.assertEqual(snap['boxesMeta']['names'][0], 'Shinies')
 
         # Active wild battle in snapshot includes full wild & ally details + v3 field state
+        self.assertEqual(snap['tower'], {'black': 8, 'white': 2, 'run': {'floor': 12, 'room': 0, 'flags': [0, 0x80000001, 0, 0, 0]}})
         ab = snap['activeBattle']
         self.assertEqual(ab['kind'], 'wild')
         self.assertEqual(ab['weather'], 2)
         self.assertEqual(ab['weatherTurns'], 5)
+        self.assertEqual(ab['fieldState'], (1 << 24) | (7 << 14) | 2)
         self.assertEqual(ab['fieldFlags'], (1 << 0) | (1 << 4))
         self.assertTrue(ab['waitingForCommand'])
         self.assertNotIn('trainers', ab)  # omitted when empty
@@ -804,6 +820,7 @@ int main(void)
         self.assertEqual(bupdate['turn'], 2)
         self.assertEqual(bupdate['weather'], 2)
         self.assertEqual(bupdate['weatherTurns'], 4)
+        self.assertEqual(bupdate['fieldState'], 1 << 24)
         self.assertEqual(bupdate['fieldFlags'], (1 << 1) | (1 << 4))
         self.assertTrue(bupdate['waitingForCommand'])
         self.assertEqual(bupdate['a'], [

@@ -659,6 +659,10 @@ export default defineConfig({
             return 'guide-art-contours';
           }
 
+          if (id.endsWith('/living-dex.ts')) {
+            return 'living-dex';
+          }
+
           if (id.endsWith('/damage-calc.ts')) {
             return 'damage-calc';
           }

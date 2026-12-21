@@ -7,6 +7,20 @@ export type Starter = 'none' | 'snivy' | 'tepig' | 'oshawott';
 export type ThemeMode = 'system' | 'light' | 'dark';
 
 export interface DexEntry {
+  bi?: [
+    number,
+    number,
+    number,
+    number,
+    number,
+    number,
+    number,
+    number,
+    number,
+    number,
+    string,
+    Array<[string, string, string]>,
+  ];
   rx?: string;
   wildSplit?: number | null;
   f?: number;

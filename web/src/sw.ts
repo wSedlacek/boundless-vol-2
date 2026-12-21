@@ -259,7 +259,9 @@ self.addEventListener('fetch', (event) => {
   }
 
   event.respondWith(
-    caches.match(req).then(async (cached) => {
+    // The same immutable bundle is requested with and without Origin on
+    // module preload and first-install cache fill (Vary: Origin).
+    caches.match(req, { ignoreVary: url.pathname.startsWith('/assets/') }).then(async (cached) => {
       if (cached) {
         return cached;
       }

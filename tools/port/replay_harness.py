@@ -884,6 +884,7 @@ def run_script_scenario(
     report = {
         'schema': 2,
         'platform': '3ds',
+        'clock': scenario.get('clock'),
         'scenario': name,
         'name': name,
         'target': target_name,

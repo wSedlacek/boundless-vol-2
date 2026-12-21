@@ -1,8 +1,15 @@
+import setupMoves from './setup-moves.json';
+import spreadMoves from './spread-moves.json';
 import { profileChecks } from '../profile-controls.svelte';
 import {
   CALC_ITEMS,
+  normKey,
+  MOLD_BREAKER_ABS,
+  STAT_LABELS,
+  switchEntry,
   NATURE_LIST,
   calculateDamage,
+  projectedDamage,
   compareSpeeds,
   computeAllRawStats,
   computeEffectiveSpeed,
@@ -13,18 +20,32 @@ import {
 } from '../damage-calc';
 import type { CalcDamageResult, CalcFieldState, CalcMonSpec, CalcMoveInfo, CalcSideState } from '../damage-calc';
 import type { DexEntry } from '../types';
+import type { LiveBattleMon } from './battle-wire';
 import { formatGenderSuffix } from './battle-wire';
 import type { ParsedMon } from './save-parser';
 import { getButtonEl, getEl, getSelectEl, toStatTuple, toggleCalcRollsDrawer } from './dom-helpers';
 import type { CalcController, CalcEnemySlot, ManualPartyMon, ProfileRuntimeCtx } from './dom-helpers';
 
-function _calcSpec(p: DexEntry): CalcMonSpec {
+const setupMasks: Readonly<Record<number, number>> = setupMoves;
+const living = (m: LiveBattleMon) => m.activeSlot >= 0 && m.hp > 0;
+
+function _calcSpec(p: DexEntry, side?: CalcSideState): CalcMonSpec {
   return {
     id: p.d,
     name: p.n,
-    types: p.t || [0],
+    types: side?.liveTypes || p.t || [0],
     baseStats: (p.st || [50, 50, 50, 50, 50, 50]).slice(0, 6),
     abilities: p.ab || [],
+  };
+}
+
+function entryField(field: CalcFieldState, mask: number): CalcFieldState {
+  return {
+    ...field,
+    stealthRock: Boolean(mask & 8),
+    stickyWeb: Boolean(mask & 32),
+    spikes: (mask >>> 6) & 3,
+    toxicSpikes: (mask >>> 8) & 3,
   };
 }
 
@@ -162,6 +183,338 @@ export function createCalcController(ctx: ProfileRuntimeCtx): CalcController {
     activeSide: 'a', // 'a' = Attacker -> Defender, 'b' = Defender Counter -> Attacker
   };
   let _calcDefaultApplied = false;
+  function pauseLive(): void {
+    if (!profileChecks['calc-follow']) {
+      return;
+    }
+    profileChecks['calc-follow'] = false;
+    for (const side of [CALC.a, CALC.b]) {
+      delete side.liveStats;
+      delete side.liveHp;
+      delete side.liveTypes;
+      side.hpPct = Math.ceil(side.hpPct);
+      side.sourceLabel = '';
+    }
+    getEl('calc-live-advice')?.replaceChildren();
+  }
+
+  const targets: Readonly<Record<number, number>> = spreadMoves;
+  const position = { a: 0, b: 0 };
+  function fieldFor(side: 'a' | 'b', moveId = CALC[side].moveId): CalcFieldState {
+    const field = _calcReadField();
+    if (!profileChecks['calc-follow']) {
+      return field;
+    }
+    const battle = ctx.getActiveBattle();
+    const packed = battle?.fieldState ?? 0;
+    const target = targets[moveId];
+    const allies = battle?.ally?.filter(living).length ?? 0;
+    const foes = battle?.foe?.filter(living).length ?? 0;
+    const hits = target === 5 ? (side === 'a' ? foes : allies) : allies + foes - 1;
+    const defending = packed >>> (side === 'a' ? 14 : 4);
+    return {
+      ...field,
+      doubles: battle?.style === 'double',
+      spread: battle?.style === 'double' && Boolean(target) && hits > 1,
+      reflect: Boolean(defending & 1),
+      lightScreen: Boolean(defending & 2),
+      auroraVeil: Boolean(defending & 16),
+      tailwindA: side === 'a' ? field.tailwindA : field.tailwindB,
+      tailwindB: side === 'a' ? field.tailwindB : field.tailwindA,
+    };
+  }
+
+  function liveSide(m: LiveBattleMon, previous?: CalcSideState): CalcSideState | null {
+    const p = dexLookup(m.species, m.form);
+    if (!p || m.hp <= 0 || m.maxHp <= 0 || m.egg) {
+      return null;
+    }
+    const moves = m.moves.filter((id, i) => MOVES[id] && m.pp[i] !== 0);
+    if (!moves.length && m.moves.some((id) => id > 0) && m.moves.every((id, i) => !id || m.pp[i] === 0)) {
+      moves.push(165);
+    }
+    const status: Array<CalcSideState['status']> = ['', 'par', 'slp', 'frz', 'brn', 'psn', 'tox'];
+    const side: CalcSideState = {
+      pidx: p.i,
+      lv: m.level,
+      nat: m.nature ?? 0,
+      item: ctx.getActiveBattle()?.magicRoom ? '' : mapItemNameToCalcKey(PF_DATA.itemsById?.[m.heldItem]?.[0] ?? ''),
+      ab: m.ability === null ? '' : (PF_DATA.abilities?.[m.ability] ?? ''),
+      status: status[m.status] ?? '',
+      ivs: toStatTuple(m.ivs, 31),
+      evs: toStatTuple(m.evs, 0),
+      stages: toStatTuple([0, ...m.stages.slice(0, 5)], 0),
+      moves,
+      moveId:
+        previous?.pidx === p.i && moves.includes(previous.moveId)
+          ? previous.moveId
+          : (moves.find((id) => (MOVES[id]?.[3] ?? 0) > 0) ?? moves[0] ?? 0),
+      hpPct: (100 * m.hp) / m.maxHp,
+      liveHp: m.hp,
+      sourceLabel: 'LiveSync · ' + m.hp + '/' + m.maxHp + ' HP · ' + m.pp.join('/') + ' PP',
+    };
+    if (m.stats.length === 5 && m.stats.every((n) => n > 0)) {
+      side.liveStats = toStatTuple([m.maxHp, ...m.stats], 0);
+      if (ctx.getActiveBattle()?.wonderRoom) {
+        [side.liveStats[2], side.liveStats[4]] = [side.liveStats[4], side.liveStats[2]];
+      }
+    }
+    if (m.types.length) {
+      side.liveTypes = m.types;
+    }
+    return side;
+  }
+
+  window.calcFollow = (on) => {
+    if (!on) {
+      pauseLive();
+      calcRenderBoth();
+      return;
+    }
+    profileChecks['calc-follow'] = true;
+    syncBattle();
+  };
+
+  function effects(label: string, mask: number) {
+    const values = [115, 113, 366, 446, 694, 564, 191, 390].flatMap((id, i) => {
+      const layers = i < 6 ? (mask >>> i) & 1 : (mask >>> (i === 6 ? 6 : 8)) & 3;
+      return layers ? [(MOVES[id]?.[0] ?? '#' + id) + (layers > 1 ? ' ×' + layers : '')] : [];
+    });
+    return values.length ? label + ' · ' + values.join(', ') : '';
+  }
+
+  function syncBattle(): boolean {
+    if (!profileChecks['calc-follow']) {
+      return false;
+    }
+    const battle = ctx.getActiveBattle();
+    const advice = getEl('calc-live-advice');
+    if (!advice) {
+      return false;
+    }
+    const allies = battle?.ally?.filter((m) => living(m) && !m.isPartner) ?? [];
+    const foes = battle?.foe?.filter(living) ?? [];
+    const ally = allies.find((m) => m.activeSlot === position.a) ?? allies[0];
+    const foe = foes.find((m) => m.activeSlot === position.b) ?? foes[0];
+    const a = ally && liveSide(ally, CALC.a);
+    const b = foe && liveSide(foe, CALC.b);
+    if (!battle || !a || !b || !ally || !foe) {
+      if (CALC.a.liveHp !== undefined) {
+        pauseLive();
+        calcRenderBoth();
+        profileChecks['calc-follow'] = true;
+      }
+      advice.textContent = 'LiveSync · …';
+      return false;
+    }
+    CALC.a = a;
+    CALC.b = b;
+    const packed = battle.fieldState ?? 0;
+    const weather = getSelectEl('calc-weather');
+    const terrain = getSelectEl('calc-terrain');
+    if (weather) {
+      weather.value = ['', 'sun', 'rain', 'hail', 'sand'][battle.weather ?? 0] ?? '';
+    }
+    if (terrain) {
+      terrain.value = ['', 'electric', 'grassy', 'misty', 'psychic'][packed & 15] ?? '';
+    }
+    Object.assign(profileChecks, {
+      'calc-tr': Boolean(battle.trickRoom),
+      'calc-gravity': Boolean(battle.gravity),
+      'calc-reflect': Boolean(packed & (1 << 14)),
+      'calc-lightscreen': Boolean(packed & (2 << 14)),
+      'calc-twa': Boolean(packed & (4 << 4)),
+      'calc-twb': Boolean(packed & (4 << 14)),
+      'calc-sr': false,
+      'calc-crit': false,
+      'calc-doubles': false,
+      'calc-helpinghand': false,
+    });
+    if (!CALC[CALC.activeSide].moveId) {
+      CALC.activeSide = a.moveId ? 'a' : 'b';
+    }
+    calcRenderBoth();
+    advice.textContent = [
+      battle.style,
+      packed ? effects('A', packed >>> 4) : 'Terrain / Screens / Hazards ?',
+      packed ? effects('B', packed >>> 14) : '',
+      battle.magicRoom ? 'Magic Room' : '',
+      battle.wonderRoom ? 'Wonder Room' : '',
+    ]
+      .filter(Boolean)
+      .join(' · ');
+    for (const key of ['a', 'b'] as const) {
+      const active = key === 'a' ? allies : foes;
+      if (active.length < 2) {
+        continue;
+      }
+      for (const mon of active) {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'pf-btn pf-btn-sm';
+        button.textContent = key.toUpperCase() + ' · ' + (dexLookup(mon.species, mon.form)?.n ?? '#' + mon.species);
+        button.disabled = mon === (key === 'a' ? ally : foe);
+        button.onclick = () => {
+          position[key] = mon.activeSlot;
+          syncBattle();
+        };
+        advice.append(button);
+      }
+    }
+    if (battle.style === 'single') {
+      renderBench(advice, battle.ally ?? [], a, b, packed);
+      const player = DEX_BY_I[a.pidx];
+      if (packed && player) {
+        const reserves = (battle.foe ?? []).flatMap((m) => {
+          if (m.activeSlot >= 0 || !m.hasFullDetails) {
+            return [];
+          }
+          const side = liveSide(m);
+          const p = side && DEX_BY_I[side.pidx];
+          if (!side || !p || !side.moves.length) {
+            return [];
+          }
+          const moves = side.moves.flatMap((id) => _calcMoveInfo(id) ?? []);
+          return [{ side, mon: _calcSpec(p, side), moves, pidx: p.i }];
+        });
+        if (reserves.length) {
+          const enemyField = fieldFor('b');
+          const ranks = rankGen5SwitchIn(
+            _calcSpec(player, a),
+            a,
+            reserves,
+            entryField(
+              { ...enemyField, tailwindA: enemyField.tailwindB, tailwindB: enemyField.tailwindA },
+              packed >>> 14,
+            ),
+          );
+          advice.append(' · B ≈ ' + ranks.map((r) => r.name + ' (' + r.rankScore + ')').join(' · '));
+        }
+      }
+    }
+    return true;
+  }
+  function hits(atk: CalcSideState, def: CalcSideState, key: 'a' | 'b') {
+    const attacker = DEX_BY_I[atk.pidx];
+    const defender = DEX_BY_I[def.pidx];
+    if (!attacker || !defender) {
+      return [];
+    }
+    return atk.moves
+      .flatMap((id) => {
+        const move = _calcMoveInfo(id);
+        if (!move || move.cat === 0) {
+          return [];
+        }
+        const result = calculateDamage(
+          _calcSpec(attacker, atk),
+          atk,
+          _calcSpec(defender, def),
+          def,
+          move,
+          fieldFor(key, id),
+        );
+        const { lo, hi } = projectedDamage(result);
+        const range = lo === hi ? String(lo) : lo + '–' + hi;
+        const label = [move.name, range + ' HP', result.survival].filter(Boolean).join(' ');
+        return [{ name: move.name, label, priority: Number(MOVES[id]?.[9]) > 0, lo, hi }];
+      })
+      .sort((x, y) => y.hi - x.hi);
+  }
+
+  window.calcBench = (slot) => {
+    const m = ctx.getActiveBattle()?.ally?.find((x) => x.slot === slot && x.activeSlot < 0 && !x.isPartner);
+    const side = m && liveSide(m);
+    if (side) {
+      CALC.a = side;
+      pauseLive();
+      calcRenderBoth();
+    }
+  };
+
+  function renderBench(
+    el: HTMLElement,
+    party: Array<LiveBattleMon>,
+    a: CalcSideState,
+    b: CalcSideState,
+    packed: number,
+  ) {
+    const threats = hits(b, a, 'b');
+    const shown = threats.filter((hit, i) => i === 0 || hit.priority || hit.hi >= (a.liveHp ?? 1));
+    el.append(
+      shown
+        .map((h) => [h.label, h.priority ? '↑' : '', h.hi >= (a.liveHp ?? 1) ? 'KO?' : ''].filter(Boolean).join(' '))
+        .join(' · '),
+    );
+    const response = hits(a, b, 'a')[0];
+    if (response) {
+      el.append(' · A · ' + response.label);
+    }
+    // The stream lacks the AI's revealed-move memory. Show useful boosts without assigning probabilities.
+    const ability = normKey(b.ab);
+    const unaware = normKey(a.ab) === 'unaware' && !MOLD_BREAKER_ABS.has(ability);
+    if (ability !== 'contrary' && !threats.some((h) => h.lo >= (a.liveHp ?? Infinity))) {
+      for (const id of b.moves) {
+        const mask = setupMasks[id];
+        if (!mask) {
+          continue;
+        }
+        const useful = STAT_LABELS.filter((_, i) => mask & (1 << i) && (b.stages[i] ?? 0) < 6 && (!unaware || i === 5));
+        if (useful.length) {
+          el.append(' · B · ' + MOVES[id]?.[0] + ' ? · +' + useful.join(' / +'));
+        }
+      }
+    }
+    if (!packed || !threats.length) {
+      return;
+    }
+    const mask = packed >>> 4;
+    const rows = party.flatMap((m) => {
+      if (m.activeSlot >= 0 || m.isPartner) {
+        return [];
+      }
+      const side = liveSide(m);
+      if (!side) {
+        return [];
+      }
+      const candidate = DEX_BY_I[side.pidx];
+      const enemy = DEX_BY_I[b.pidx];
+      if (!candidate || !enemy) {
+        return [];
+      }
+      const spec = _calcSpec(candidate, side);
+      const { chip, remaining: afterEntry, next } = switchEntry(spec, side, entryField(fieldFor('a'), mask));
+      if (afterEntry <= 0) {
+        return [];
+      }
+      Object.assign(side, next);
+      const hit = hits(b, side, 'b')[0];
+      if (!hit) {
+        return [];
+      }
+      const remaining = afterEntry - hit.hi;
+      const best = hits(side, b, 'a')[0];
+      const speeds = compareSpeeds(spec, side, _calcSpec(enemy, b), b, fieldFor('a'));
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'pf-btn pf-btn-sm';
+      button.onclick = () => window.calcBench?.(m.slot);
+      button.textContent = [
+        spec.name,
+        m.hp + ' − ' + chip + ' − ' + hit.hi + ' = ' + remaining + ' HP',
+        hit.name,
+        'Spe ' + speeds.speA + '/' + speeds.speB,
+        best?.label ?? '',
+      ]
+        .filter(Boolean)
+        .join(' · ');
+      return [{ button, score: remaining / m.maxHp }];
+    });
+    for (const row of rows.sort((x, y) => y.score - x.score)) {
+      el.append(row.button);
+    }
+  }
+
   const _calcStatsOpen: { a: boolean | null; b: boolean | null } = { a: null, b: null };
 
   function _isStatsOpen(sideKey: 'a' | 'b'): boolean {
@@ -299,7 +652,7 @@ export function createCalcController(ctx: ProfileRuntimeCtx): CalcController {
           `<img src="${spr}" alt="" width="34" height="34">` +
           `<div class="calc-ai-info flex-1 min-w-0">` +
           `<div class="calc-ai-nm"><b>${esc(r.name)}</b> <span class="calc-ai-lv">Lv ${r.level}</span> ${badge}</div>` +
-          `<div class="calc-ai-sub">AI <b>${r.aiScore}</b> · <b>${esc(r.bestMoveName)}</b> (${r.bestMoveEff}× · ${r.loPct}–${r.hiPct}% · ${esc(r.koVerdict)}) · ${speTag}</div>` +
+          `<div class="calc-ai-sub">AI <b>${r.rankScore}</b> · <b>${esc(r.bestMoveName)}</b> (${r.bestMoveEff}× · ${r.loPct}–${r.hiPct}% · ${esc(r.koVerdict)}) · ${speTag}</div>` +
           `</div>` +
           `<div class="pf-row shrink-0! gap-1!">` +
           `<button type="button" class="pf-btn pf-btn-sm calc-ai-btn" onclick="calcSelectEnemySlot(${r.slotIndex})">Target</button>` +
@@ -318,6 +671,7 @@ export function createCalcController(ctx: ProfileRuntimeCtx): CalcController {
   }
 
   function calcLoadEnemyTeam(label: string, slots: Array<CalcEnemySlot>, selectIdx?: number): void {
+    pauseLive();
     _calcEnemyLabel = label || 'Enemy Roster';
     _calcEnemyTeam = (slots || []).map((s) => Object.assign({ fainted: false }, s));
     _calcActiveEnemyIdx = Math.max(0, Math.min(_calcEnemyTeam.length - 1, selectIdx || 0));
@@ -374,6 +728,7 @@ export function createCalcController(ctx: ProfileRuntimeCtx): CalcController {
     }
   };
   window.calcSelectEnemySlot = function calcSelectEnemySlot(idx: number): void {
+    pauseLive();
     const s = _calcEnemyTeam[idx];
     if (!s) {
       return;
@@ -492,11 +847,17 @@ export function createCalcController(ctx: ProfileRuntimeCtx): CalcController {
 
     const spr = MON_IMG[p.s] || '';
     const isA = sideKey === 'a';
-    const field = _calcReadField();
-    const mySpec = _calcSpec(p);
-    const oppSpec = _calcSpec(po);
+    const field = fieldFor(sideKey);
+    const mySpec = _calcSpec(p, st);
+    const oppSpec = _calcSpec(po, otherSt);
     const rawStats = computeAllRawStats(mySpec, st);
-    const effSpe = computeEffectiveSpeed(mySpec, st, field.weather, isA ? field.tailwindA : field.tailwindB);
+    const effSpe = computeEffectiveSpeed(
+      mySpec,
+      st,
+      field.weather,
+      isA || profileChecks['calc-follow'] ? field.tailwindA : field.tailwindB,
+      field.terrain,
+    );
     const nm = getNatureMultipliers(st.nat);
     const evSum = st.evs.reduce((a, b) => a + (Number(b) || 0), 0);
 
@@ -535,7 +896,7 @@ export function createCalcController(ctx: ProfileRuntimeCtx): CalcController {
         if (!mInfo) {
           return '';
         }
-        const res = calculateDamage(mySpec, st, oppSpec, otherSt, mInfo, field);
+        const res = calculateDamage(mySpec, st, oppSpec, otherSt, mInfo, fieldFor(sideKey, mid));
         const isSelected = CALC.activeSide === sideKey && Number(st.moveId) === Number(mid);
         const pctTxt = res.immune ? '0%' : res.isStatus ? 'Status' : `${res.loPct}–${res.hiPct}%`;
         const tierCls =
@@ -632,7 +993,7 @@ export function createCalcController(ctx: ProfileRuntimeCtx): CalcController {
       `</div>` +
       `<div class="calc-build-grid">` +
       `<div class="calc-field is-sm"><label>Lv</label><input type="number" class="pf-input" min="1" max="100" value="${st.lv}" onchange="CALC_SET('${sideKey}','lv',Math.max(1,Math.min(100,Number(this.value)||50)))"></div>` +
-      `<div class="calc-field is-sm"><label>HP%</label><input type="number" class="pf-input" min="1" max="100" value="${st.hpPct ?? 100}" onchange="CALC_SET('${sideKey}','hpPct',Math.max(1,Math.min(100,Number(this.value)||100)))"></div>` +
+      `<div class="calc-field is-sm"><label>HP%</label><input type="number" class="pf-input" min="1" max="100" value="${Math.ceil(st.hpPct ?? 100)}" onchange="CALC_SET('${sideKey}','hpPct',Math.max(1,Math.min(100,Number(this.value)||100)))"></div>` +
       `<div class="calc-field is-wide"><label>Nature</label><select class="pf-select" onchange="CALC_SET('${sideKey}','nat',Number(this.value))">${natOpts}</select></div>` +
       `<div class="calc-field is-med"><label>Ability</label><select class="pf-select" onchange="CALC_SET('${sideKey}','ab',this.value)">${abOpts}</select></div>` +
       `<div class="calc-field is-med"><label>Held Item</label><select class="pf-select" onchange="CALC_SET('${sideKey}','item',this.value)">${(() => {
@@ -657,7 +1018,7 @@ export function createCalcController(ctx: ProfileRuntimeCtx): CalcController {
           CALC_ITEMS.map(([k, l]) => `<option value="${k}"${k === st.item ? ' selected' : ''}>${l}</option>`).join('')
         );
       })()}</select></div>` +
-      `<div class="calc-field is-st"><label>Status</label><select class="pf-select" onchange="CALC_SET('${sideKey}','status',this.value)"><option value=""${st.status === '' ? ' selected' : ''}>OK</option><option value="brn"${st.status === 'brn' ? ' selected' : ''}>BRN</option><option value="par"${st.status === 'par' ? ' selected' : ''}>PAR</option><option value="psn"${st.status === 'psn' ? ' selected' : ''}>PSN</option></select></div>` +
+      `<div class="calc-field is-st"><label>Status</label><select class="pf-select" onchange="CALC_SET('${sideKey}','status',this.value)"><option value=""${st.status === '' ? ' selected' : ''}>OK</option><option value="brn"${st.status === 'brn' ? ' selected' : ''}>BRN</option><option value="par"${st.status === 'par' ? ' selected' : ''}>PAR</option><option value="psn"${st.status === 'psn' ? ' selected' : ''}>PSN</option>${['slp', 'frz', 'tox'].map((v) => `<option value="${v}"${st.status === v ? ' selected' : ''}>${v.toUpperCase()}</option>`).join('')}</select></div>` +
       `</div>` +
       `<details class="calc-stats-box"${statsOpen ? ' open' : ''}>` +
       `<summary class="calc-stats-summary">` +
@@ -746,6 +1107,7 @@ export function createCalcController(ctx: ProfileRuntimeCtx): CalcController {
   };
 
   window.CALC_SET = function CALC_SET(side: 'a' | 'b', key: string, val: string | number): void {
+    pauseLive();
     if (side === 'a') {
       _calcDefaultApplied = true;
     }
@@ -773,7 +1135,7 @@ export function createCalcController(ctx: ProfileRuntimeCtx): CalcController {
       }
       case 'status': {
         const s = String(val);
-        target.status = s === 'brn' || s === 'par' || s === 'psn' ? s : '';
+        target.status = s === 'brn' || s === 'par' || s === 'psn' || s === 'tox' || s === 'frz' || s === 'slp' ? s : '';
         break;
       }
       case 'moveId': {
@@ -799,6 +1161,7 @@ export function createCalcController(ctx: ProfileRuntimeCtx): CalcController {
     idx: number,
     val: string | number,
   ): void {
+    pauseLive();
     const cap = CALC_ARR_CAP[arrKey];
     const min = arrKey === 'stages' ? -6 : 0;
     CALC[side][arrKey][idx] = Math.max(min, Math.min(cap, Number(val) || 0));
@@ -806,6 +1169,7 @@ export function createCalcController(ctx: ProfileRuntimeCtx): CalcController {
   };
 
   window.calcApplyEvPreset = function calcApplyEvPreset(side: 'a' | 'b', preset: string): void {
+    pauseLive();
     const map: Record<string, [number, number, number, number, number, number]> = {
       atk: [4, 252, 0, 0, 0, 252],
       spa: [4, 0, 0, 252, 0, 252],
@@ -821,6 +1185,7 @@ export function createCalcController(ctx: ProfileRuntimeCtx): CalcController {
   };
 
   window.calcSetMon = function calcSetMon(side: 'a' | 'b', pidx: string | number): void {
+    pauseLive();
     const p = DEX_BY_I[Number(pidx)];
     if (!p) {
       return;
@@ -834,6 +1199,7 @@ export function createCalcController(ctx: ProfileRuntimeCtx): CalcController {
   };
 
   window.calcSwapSides = function calcSwapSides(): void {
+    pauseLive();
     const ta = structuredClone(CALC.a);
     const tb = structuredClone(CALC.b);
     CALC.a = tb;
@@ -843,6 +1209,7 @@ export function createCalcController(ctx: ProfileRuntimeCtx): CalcController {
   };
 
   function calcLoadMonObjTo(side: 'a' | 'b', m: ParsedMon | ManualPartyMon, srcLabel?: string): void {
+    pauseLive();
     if (side === 'a') {
       _calcDefaultApplied = true;
     }
@@ -907,6 +1274,7 @@ export function createCalcController(ctx: ProfileRuntimeCtx): CalcController {
   };
 
   function calcLoadTrainerMonToSide(trMonKey: string, sideKey: 'a' | 'b'): void {
+    pauseLive();
     const [key = '', stage] = trMonKey.split('@');
     const raw = getTrainerMons()[key];
     if (!raw) {
@@ -1003,6 +1371,7 @@ export function createCalcController(ctx: ProfileRuntimeCtx): CalcController {
   window.calcToggleRolls = toggleCalcRollsDrawer;
 
   window.calcResetField = function calcResetField(): void {
+    pauseLive();
     const w = getSelectEl('calc-weather');
     const tr = getSelectEl('calc-terrain');
     if (w) {
@@ -1053,14 +1422,30 @@ export function createCalcController(ctx: ProfileRuntimeCtx): CalcController {
     const pb = DEX_BY_I[defSt.pidx];
     const mInfo = _calcMoveInfo(atkSt.moveId);
     if (!pa || !pb || !mInfo) {
+      _lastCalcSummary = '';
+      for (const node of [mainEl, rollsEl, dirEl, koEl, hpLbl, hpRemTxt, modRow, spePill]) {
+        if (node) {
+          node.textContent = '';
+        }
+      }
+      for (const node of [hpRemMax, hpRemMin]) {
+        if (node) {
+          node.style.width = '0%';
+        }
+      }
       return;
     }
 
-    const field = _calcReadField();
+    const field = fieldFor(atkKey);
+    if (profileChecks['calc-follow']) {
+      profileChecks['calc-doubles'] = field.spread;
+      profileChecks['calc-reflect'] = field.reflect;
+      profileChecks['calc-lightscreen'] = field.lightScreen;
+    }
     const specA = _calcSpec(DEX_BY_I[CALC.a.pidx] || pa);
     const specB = _calcSpec(DEX_BY_I[CALC.b.pidx] || pb);
-    const res = calculateDamage(_calcSpec(pa), atkSt, _calcSpec(pb), defSt, mInfo, field);
-    const speCmp = compareSpeeds(specA, CALC.a, specB, CALC.b, field);
+    const res = calculateDamage(_calcSpec(pa, atkSt), atkSt, _calcSpec(pb, defSt), defSt, mInfo, field);
+    const speCmp = compareSpeeds(specA, CALC.a, specB, CALC.b, fieldFor('a'));
 
     _lastCalcSummary = `${res.summary} | Rolls: (${res.rolls.join(', ')})`;
 
@@ -1153,8 +1538,8 @@ export function createCalcController(ctx: ProfileRuntimeCtx): CalcController {
       if (!sMon || !oMon) {
         return;
       }
-      const sSpec = _calcSpec(sMon);
-      const oSpec = _calcSpec(oMon);
+      const sSpec = _calcSpec(sMon, CALC[sk]);
+      const oSpec = _calcSpec(oMon, CALC[ok]);
       const speEl = sideEl.querySelector('.calc-spe-chip b');
       if (speEl) {
         speEl.textContent = String(
@@ -1166,7 +1551,7 @@ export function createCalcController(ctx: ProfileRuntimeCtx): CalcController {
         if (!mi) {
           return;
         }
-        const r = calculateDamage(sSpec, CALC[sk], oSpec, CALC[ok], mi, field);
+        const r = calculateDamage(sSpec, CALC[sk], oSpec, CALC[ok], mi, fieldFor(sk, mi.id));
         const pEl = btn.querySelector('.calc-mv-pct');
         if (pEl) {
           pEl.textContent = r.immune ? '0%' : r.isStatus ? 'Status' : `${r.loPct}–${r.hiPct}%`;
@@ -1177,11 +1562,14 @@ export function createCalcController(ctx: ProfileRuntimeCtx): CalcController {
         btn.title = r.summary;
       });
     });
-    calcAppendFightLog(pa, pb, mInfo, res);
+    if (!profileChecks['calc-follow']) {
+      calcAppendFightLog(pa, pb, mInfo, res);
+    }
     calcRenderAiSwitchIn();
   };
 
   return {
+    syncBattle,
     applySmartDefaultCalcAttacker: _applySmartDefaultCalcAttacker,
     calcLoadEnemyTeam,
     calcRenderBoth,

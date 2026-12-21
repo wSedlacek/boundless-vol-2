@@ -199,7 +199,7 @@ self.addEventListener('fetch', (event) => {
     return;
   }
   event.respondWith(
-    caches.match(req).then(async (cached) => {
+    caches.match(req, { ignoreVary: url.pathname.startsWith('/assets/') }).then(async (cached) => {
       if (cached) {
         return cached;
       }

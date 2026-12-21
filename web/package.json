@@ -66,6 +66,7 @@
     "@tanstack/query-core": "^5.108.8",
     "@tanstack/svelte-virtual": "^3.14.3",
     "effect": "^4.2.1",
+    "fflate": "0.8.4",
     "focus-trap": "^8.2.6",
     "jsqr": "^1.4.0",
     "sv-router": "^0.20.0",

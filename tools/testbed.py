@@ -152,6 +152,16 @@ def format_touch_token(x: int, y: int) -> str:
     return f"T{ix}_{iy}"
 
 
+def parse_replay_clock(value: str) -> str:
+    try:
+        clock = dt.datetime.strptime(value, "%Y-%m-%d-%H-%M")
+    except ValueError as exc:
+        raise argparse.ArgumentTypeError("Expected a valid YYYY-MM-DD-HH-MM clock") from exc
+    if not 2000 <= clock.year <= 2099 or value != clock.strftime("%Y-%m-%d-%H-%M"):
+        raise argparse.ArgumentTypeError("Use YYYY-MM-DD-HH-MM with a year from 2000 to 2099")
+    return value
+
+
 def parse_adhoc_keys(spec: str, *, zl: bool = False) -> list[dict]:
     """Parse concise CLI macro shared across NDS & 3DS.
 
@@ -782,6 +792,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_ad = sub.add_parser("adhoc", help="Run a one-off macro on nds, 3ds, or both")
     p_ad.add_argument("--platform", choices=PLATFORM_CHOICES, required=True)
     p_ad.add_argument("--save", required=True, help="Save catalog ID or .sav path")
+    p_ad.add_argument("--clock", type=parse_replay_clock, help="Initial emulated local time (YYYY-MM-DD-HH-MM)")
     p_ad.add_argument("--name", default="adhoc")
     p_ad.add_argument("--keys", required=True, help='Macro e.g. "X,wait:45,touch:120:96,shot:menu"')
     p_ad.add_argument("--boot", choices=("continue", "cgear_no", "none"), default="continue")
@@ -999,6 +1010,8 @@ def main(argv: list[str] | None = None) -> int:
             "steps": steps,
             "assert": {"no_black": True, "no_fatal": True},
         }
+        if args.clock:
+            spec["clock"] = args.clock
         if args.remaster:
             spec["remaster_text"] = args.remaster.replace("\\n", "\n").rstrip("\n") + "\n"
         if cond:
@@ -1261,7 +1274,10 @@ def main(argv: list[str] | None = None) -> int:
         report_path.write_text(json.dumps(summary, indent=2) + "\n", encoding="utf-8")
         print(f"[battle-sim] report: {report_path}")
         for plat, res in summary["results"].items():
-            print(f"  {plat.upper():3s}: {len(res['turns'])} turn(s) in {res['elapsed_sec']}s | sheet={res.get('sheet')}")
+            actions = res["turns"]
+            gaps = sum((step["elapsed_turns"] or 0) > 1 for step in actions)
+            detail = f" ({gaps} multi-turn)" if gaps else ""
+            print(f"  {plat.upper():3s}: {len(actions)} action(s){detail} in {res['elapsed_sec']}s | sheet={res.get('sheet')}")
         return 0
 
     return 2

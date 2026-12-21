@@ -1,3 +1,4 @@
+import johtoPickups from './profile/johto-pickups.json';
 import { asLoader, boundedResources, guideClient, guideKey, installDataset, resource } from './guide-query';
 import { Data, Effect, Schema } from 'effect';
 import { request } from './requests';
@@ -356,6 +357,35 @@ export const loadPfData = Effect.suspend(() => {
   const path = META.data.pf;
 
   return installDataset(path, fetchGuideJson<PfData>(path), (d) => {
+    // Earlier offline packs tied Kiyo's battle flag to the later gift in script 1731.
+    const flags = d?.sync?.flagToTrk;
+    if (flags?.['13581']?.some(([key]) => key.startsWith('gift:236_0_'))) {
+      flags['13581'] = flags['13581'].filter(([key]) => !key.startsWith('gift:236_0_'));
+    }
+    if (flags?.['14388']) {
+      flags['14388'] = flags['14388'].map((pair) => (pair[0] === 'tm:18' ? ['tm:171', 'TM171'] : pair));
+    }
+    if (flags) {
+      for (const [flag, pickup] of Object.entries(johtoPickups)) {
+        const [zone, item] = pickup;
+        const label = d.itemsById?.[String(item)]?.[0];
+        if (!label) {
+          continue;
+        }
+        const pairs = (flags[flag] ??= []);
+        const key = 'mp:pickup:' + flag;
+        const zoneItems = d.sync?.zoneItemToTrk;
+        if (zoneItems) {
+          const locations = (zoneItems[zone + ':' + item] ??= []);
+          if (!locations.some(([k]) => k === key)) {
+            locations.push([key, label]);
+          }
+        }
+        if (!pairs.some(([k]) => k === key)) {
+          pairs.push([key, label + ' (' + (d.zones?.[String(zone)]?.[0] ?? zone) + ')']);
+        }
+      }
+    }
     Object.assign(PF_DATA, d || {});
     pfReady = true;
   });

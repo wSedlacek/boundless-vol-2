@@ -2,6 +2,7 @@ import { describe, expect, it } from 'bun:test';
 import {
   TYPE_ID,
   calculateDamage,
+  projectedDamage,
   compareSpeeds,
   computeAllRawStats,
   computeEffectiveSpeed,
@@ -9,6 +10,7 @@ import {
   getNatureMultipliers,
   mapItemNameToCalcKey,
   rankGen5SwitchIn,
+  switchEntry,
 } from '../src/lib/damage-calc';
 import type { CalcFieldState, CalcMonSpec, CalcSideState } from '../src/lib/damage-calc';
 
@@ -316,6 +318,7 @@ describe('Gen 5 Damage Calculator engine', () => {
     expect(ranks[0]?.name).toBe('Azumarill');
     expect(ranks[0]?.aiScore).toBe(270); // 90 BP * 2x SE * 1.5x STAB Fairy vs Dragon
     expect(ranks[1]?.name).toBe('Bronzong');
+    expect(ranks[1]?.rankScore).toBe(118); // 135 × 7/8 for the Ground weakness
     expect(ranks[1]?.aiScore).toBe(135); // 90 BP * 1x * 1.5x STAB Psychic
   });
 });
@@ -343,10 +346,16 @@ describe('Vol. II boss mechanics', () => {
     expect(hit().koVerdict).toContain('Sturdy');
     expect(hit().ohkoChance).toBe(0);
     expect(hit().remMinPct).toBeGreaterThan(0);
+    const protectedHit = hit();
+    expect(protectedHit.lo).toBeGreaterThanOrEqual(protectedHit.curHp);
+    expect(projectedDamage(protectedHit)).toEqual({ lo: protectedHit.curHp - 1, hi: protectedHit.curHp - 1 });
+    const bypass = hit('Mold Breaker');
+    expect(projectedDamage(bypass).hi).toBe(bypass.hi);
     expect(hit('Mold Breaker').ohkoChance).toBe(100);
     side.item = 'focussash';
     expect(hit('Mold Breaker').ohkoChance).toBe(0);
     expect(hit('Mold Breaker').koTier).not.toBe('ohko');
+    expect(projectedDamage(hit('Mold Breaker')).hi).toBe(protectedHit.curHp - 1);
     expect(hit('', makeField({ stealthRock: true })).ohkoChance).toBe(100);
     side.hpPct = 80;
     expect(hit().ohkoChance).toBe(100);
@@ -787,6 +796,7 @@ describe('Vol. II boss mechanics', () => {
       makeField(),
     );
     expect(ic.koVerdict).not.toContain('Focus Sash');
+    expect(projectedDamage(ic).hi).toBe(ic.hi);
     expect(ic.ohkoChance).toBe(100);
 
     // Population Bomb scales 9x with Wide Lens vs 6x raw
@@ -1572,4 +1582,21 @@ describe('Vol. II boss mechanics', () => {
     expect(eqGrassy.modifiers).toContain('Grassy Terrain 0.5×');
     expect(eqGrassy.hi).toBeLessThan(Math.floor(eqClear.hi * 0.6));
   });
+});
+
+it('matches Boundless two-layer Spikes rounding and keeps lethal entry below support', () => {
+  const side = makeSide({ liveHp: 43, liveStats: [256, 100, 100, 100, 100, 100] });
+  const field = makeField({ spikes: 2 });
+  expect(switchEntry(HAXORUS, side, field).chip).toBe(43);
+  expect(switchEntry(HAXORUS, { ...side, item: 'heavydutyboots' }, field).chip).toBe(0);
+  const ranks = rankGen5SwitchIn(
+    GARCHOMP,
+    makeSide(),
+    [
+      { mon: HAXORUS, side, pidx: 612, moves: [{ id: 200, name: 'Outrage', type: TYPE_ID.Dragon, cat: 1, bp: 120 }] },
+      { mon: BRONZONG, side: makeSide(), pidx: 437, moves: [] },
+    ],
+    field,
+  );
+  expect(ranks.map((r) => r.rankScore)).toEqual([2, 1]);
 });

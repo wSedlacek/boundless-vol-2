@@ -3,6 +3,8 @@ import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, test } from 'bun:test';
 import { BASE, esc, getSpriteNetworkUrl, ITEM_ICONS, replaceUiEmojis } from '../src/lib/assets';
+import pickups from '../src/lib/profile/johto-pickups.json';
+import { loadProfileData } from './fixtures';
 import { normalizeKey } from '../src/lib/text-utils';
 
 describe('normalizeKey', () => {
@@ -134,6 +136,16 @@ describe('ITEM_ICONS', () => {
     expect(iconUrl).toBeTruthy();
     expect(iconUrl.startsWith(`${BASE}items/`)).toBe(false);
     expect(getSpriteNetworkUrl('items', 'linkingcord')).toBe(iconUrl);
+  });
+
+  test('all mapped and supplemental pickup IDs have a registered icon', () => {
+    const data = loadProfileData();
+    const ids = new Set(Object.keys(data.sync?.zoneItemToTrk ?? {}).map((key) => key.split(':')[1]));
+    for (const [, id] of Object.values(pickups)) {
+      ids.add(String(id));
+    }
+    const missing = [...ids].filter((id) => !id || !ITEM_ICONS[data.itemsById?.[id]?.[1] ?? '']);
+    expect(missing).toEqual([]);
   });
 
   test('every exposed ITEM_ICONS key maps to an existing public sprite or bundled asset', () => {

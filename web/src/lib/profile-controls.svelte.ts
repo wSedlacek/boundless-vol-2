@@ -1,3 +1,22 @@
+type CompletionFilter = 'zrec-hide-done' | 'trdex-hide-done';
+
+function readCompletionFilter(key: CompletionFilter): boolean {
+  try {
+    return localStorage.getItem(`bb2_${key}_v1`) === '1';
+  } catch {
+    return false;
+  }
+}
+
+export function setCompletionFilter(key: CompletionFilter, checked: boolean): void {
+  profileChecks[key] = checked;
+  try {
+    localStorage.setItem(`bb2_${key}_v1`, checked ? '1' : '0');
+  } catch {
+    // Keep the filter usable when browser storage is blocked.
+  }
+}
+
 // The calculator, box filters and LiveSync can also update these controls programmatically.
 export const profileChecks = $state({
   'ls-autofollow-cb': true,
@@ -6,6 +25,7 @@ export const profileChecks = $state({
   'pf-box-shiny': false,
   'pf-box-item': false,
   'pf-box-hideeggs': false,
+  'calc-follow': false,
   'calc-crit': false,
   'calc-reflect': false,
   'calc-lightscreen': false,
@@ -17,8 +37,20 @@ export const profileChecks = $state({
   'calc-twa': false,
   'calc-twb': false,
   'sh-charm-cb': false,
-  'zrec-hide-done': false,
-  'trdex-hide-done': false,
+  'zrec-hide-done': readCompletionFilter('zrec-hide-done'),
+  'trdex-hide-done': readCompletionFilter('trdex-hide-done'),
+});
+
+export const dexPlanOptions = $state({
+  protectMarked: false,
+  protectEvent: false,
+  breeding: true,
+  visited: false,
+  living: false,
+  pcOnly: false,
+  fiveLevels: false,
+  itemsOnHand: false,
+  noItems: false,
 });
 
 export const profileTabs = $state({
@@ -44,6 +76,7 @@ export interface ProfileActions {
   calcClearFightLog(): void;
   calcCopySummary(): void;
   calcResetField(): void;
+  calcFollow(on: boolean): void;
   calcRun(): void;
   calcSwapSides(): void;
   calcToggleAiDrawer(): void;

@@ -2057,6 +2057,16 @@ def load_payload_symbols() -> dict[str, int]:
     syms['Hook_OW_FieldTick']     = OW_NEW_AL6_BASE + (0x0221F470 - OW_OLD_AL6_BASE)
     syms['Hook_OW_FieldInit']     = OW_NEW_AL6_BASE + (0x0221FD1C - OW_OLD_AL6_BASE)
     syms['Hook_OW_WildEncounter'] = OW_NEW_AL6_BASE + (0x0221FDA4 - OW_OLD_AL6_BASE)
+    for name, target in (
+        ('BB2_OW_FIELD_TICK_SYM', syms['Hook_OW_FieldTick']),
+        ('BB2_OW_DESPAWN_SLOT_SYM', OW_NEW_AL6_BASE + 0x804),
+        ('BB2_OW_WILD_ENCOUNTER_SYM', syms['Hook_OW_WildEncounter']),
+        ('BB2_OW_GET_SLOT_ACTOR_SYM', OW_NEW_AL6_BASE + 0x820),
+        ('BB2_OW_MAP_CTX_INIT_SYM', OW_NEW_AL6_BASE + 0xC3C),
+        ('BB2_OW_SPACING_SYM', OW_NEW_AL6_BASE + 0xC90),
+    ):
+        if syms.get(name) != target | 1:
+            raise ValueError(f'{name} must point to relocated OW AL6 Thumb entry {target | 1:#010x}')
     return syms
 
 

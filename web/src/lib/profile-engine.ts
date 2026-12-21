@@ -1,3 +1,4 @@
+import { profileChecks } from './profile-controls.svelte';
 // Trainer Profile, 3DS C-Gear LiveSync, Save Reader, Team Coverage, 40-Box PC,
 // Gen 5 Damage Calculator, Shiny Hunt Tracker & Companion Suite coordinator.
 // Loaded lazily when Trainer Profile / LiveSync is opened; domain logic lives under ./profile/.
@@ -24,6 +25,7 @@ import {
   LS_RECENT_HOSTS_KEY,
   PAGE_PANELS,
   PF_STORE_KEY,
+  recordJournal,
   TRAINER_GUIDE_RANKS,
   createComboBoxFactory,
   getButtonEl,
@@ -246,6 +248,7 @@ export function initProfileEngine(deps: ProfileEngineDeps): void {
   let _lastRawSaveBytes: Uint8Array | null = null;
   let _lastRawSaveName = '';
   let _activeBattle: LiveBattleState | null = null;
+  let pendingCalcFrame: number | null = null;
   let _lsSessionSynced = 0;
   let _lsAutoFollow = (() => {
     try {
@@ -548,12 +551,7 @@ export function initProfileEngine(deps: ProfileEngineDeps): void {
   }
 
   function addJournal(icon: string, text: string): void {
-    const now = new Date();
-    const ts = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
-    PF.journal.unshift({ ts, icon, text });
-    if (PF.journal.length > 80) {
-      PF.journal.length = 80;
-    }
+    recordJournal(PF, icon, text);
     savePfState();
     pfMarkDirty('journal');
     pfFlushDirtyPanels();
@@ -624,6 +622,12 @@ export function initProfileEngine(deps: ProfileEngineDeps): void {
     getActiveBattle: () => _activeBattle,
     setActiveBattle: (battle) => {
       _activeBattle = battle;
+      if (profileChecks['calc-follow'] && pendingCalcFrame === null) {
+        pendingCalcFrame = requestAnimationFrame(() => {
+          pendingCalcFrame = null;
+          calcCtrl?.syncBattle();
+        });
+      }
     },
     getLsSessionSynced: () => _lsSessionSynced,
     addLsSessionSynced: (delta) => {
@@ -729,7 +733,9 @@ export function initProfileEngine(deps: ProfileEngineDeps): void {
       ctx.liveSync.unova.refreshUnovaTab();
     } else if (page === 'calc') {
       ctx.calc.applySmartDefaultCalcAttacker();
-      ctx.calc.calcRenderBoth();
+      if (!ctx.calc.syncBattle()) {
+        ctx.calc.calcRenderBoth();
+      }
     } else if (page === 'shiny') {
       ctx.shinyVault.shRender();
       if (_enh) {

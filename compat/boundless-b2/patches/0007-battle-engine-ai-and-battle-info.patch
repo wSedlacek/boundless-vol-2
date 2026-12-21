@@ -3761,11 +3761,18 @@ index f3aa87f6e3..7bc1b206b3 100644
                      kind = BATTLE_BAG_BALL_BLOCKED;
                  }
                  break;
-@@ -2000,3 +2006,22 @@ void BattleViewCore_StartTypeIconAnim(BattleViewCore *core, u32 index) {
+@@ -2000,3 +2006,29 @@ void BattleViewCore_StartTypeIconAnim(BattleViewCore *core, u32 index) {
          BattleViewLowerScreen_StartTypeIconAnim(core->lowerScreen, index);
      }
  }
 +
++#if defined(PORT_DEBUG) && PORT_DEBUG
++extern BOOL BB2_TestbedLowerCommandReady(BattleViewLowerScreen *screen);
++BOOL BB2_TestbedCommandReady(BattleViewCore *core) {
++    return core != NULL && core->mainProc == BattleViewCore_ProcCommandSelect &&
++           BB2_TestbedLowerCommandReady(core->lowerScreen);
++}
++#endif
 +BOOL BB2_BattleViewCore_IsTypeIconActive(BattleViewCore *core) {
 +    if (core == NULL) {
 +        return FALSE;
@@ -4059,6 +4066,19 @@ index 3dce8b9649..658c1017a0 100644
      BattleViewInput_SetScreen(lowerScreen->input, BATTLE_VIEW_INPUT_SCREEN_TARGET, &param);
  }
  
+@@ -1419,3 +1424,12 @@
+ void BattleViewLowerScreen_StartTypeIconAnim(BattleViewLowerScreen *lowerScreen, int index) {
+     BattleViewInput_StartTypeIconAnim(lowerScreen->input, index);
+ }
++
++#if defined(PORT_DEBUG) && PORT_DEBUG
++BOOL BB2_TestbedLowerCommandReady(BattleViewLowerScreen *screen) {
++    return screen != NULL && screen->input != NULL && screen->numberProcs != 0 &&
++           screen->procs[screen->numberProcs - 1].main == BattleViewLowerScreen_CommandMain &&
++           BattleViewInput_GetScreen(screen->input) == BATTLE_VIEW_INPUT_SCREEN_COMMAND &&
++           !BattleViewInput_IsBusy(screen->input);
++}
++#endif
 diff --git a/src/move_effect/move_effect_battle_view_effect.c b/src/move_effect/move_effect_battle_view_effect.c
 index 96c5134169..dd7e55ba97 100644
 --- a/src/move_effect/move_effect_battle_view_effect.c
