@@ -1,4 +1,3 @@
-import { Effect } from 'effect';
 import { createGuidePages } from '../guide-pages';
 import { scrollBehavior } from '../guide-motion';
 import { prefetch } from '../tasks';
@@ -25,7 +24,6 @@ import { registerRouteHandler } from '../route-bridge';
 import { isVol3WalkthroughAnchor, currentRoute, routeFromViewTarget, routeToViewTarget, writeRoute } from '../router';
 import type { GuideRoute } from '../router';
 import { resolveGrottoAnchor } from '../specific-anchors';
-import { computeStickyHeaderOffset } from '../sticky-scroll';
 import { computeTopMenuPosition } from '../topbar-dropdown';
 import { loadGiftCards } from '../vol3-gifts';
 import { warmChapterArt } from './chapter-art';
@@ -36,8 +34,6 @@ import {
   _getWindowScrollY,
   _prewarmDexAssets,
   _prewarmDexPage1Sprites,
-  getStickyHeaderOffset,
-  getTopbarHeight,
   viewForAnchor,
 } from './engine-renderers';
 
@@ -188,35 +184,14 @@ export function createJourneyController(ctx: GuideEngineContext): JourneyControl
     }
 
     const fillEl = fill;
-    const extraAnchors = [{ id: 'toc', title: 'Map & Table of Contents', color: '#fbbf24', area: 'intro' }];
-    let stepTargets: Array<{
-      el: HTMLElement;
-      secEl: HTMLElement | null;
-      bossEl: HTMLElement | null;
-      title: string;
-      color: string;
-    }> = [];
-    let allLocs: Array<{ el: HTMLElement | null; title: string; color: string; area: string; idx: number }> = [];
+    let stepTargets: Array<{ title: string; color: string }> = [];
 
     const rebuildStepTargets = (): void => {
       steps = liveSteps();
       stepTargets = steps.map((el) => ({
-        el,
-        secEl: el.dataset['sec'] ? document.getElementById(el.dataset['sec']) : null,
-        bossEl: el.dataset['boss'] ? document.getElementById(`boss-${el.dataset['boss']}`) : null,
         title: el.dataset['title'] || '',
         color: el.dataset['color'] || '#fbbf24',
       }));
-      allLocs = [
-        ...stepTargets.map((s, idx) => ({ el: s.secEl, title: s.title, color: s.color, area: 'step', idx })),
-        ...extraAnchors.map((a) => ({
-          el: document.getElementById(a.id),
-          title: a.title,
-          color: a.color,
-          area: a.area,
-          idx: -1,
-        })),
-      ].filter((x) => x.el);
     };
     rebuildStepTargets();
 
@@ -227,8 +202,6 @@ export function createJourneyController(ctx: GuideEngineContext): JourneyControl
     let lastDotColor = '';
     let cachedDocH = -1;
     let cachedWinW = -1;
-    let cachedYs: number[] = [];
-    let cachedLocTops: number[] = [];
 
     let cachedTrackLeft = 16;
     let cachedTrackW = 1;
@@ -254,48 +227,13 @@ export function createJourneyController(ctx: GuideEngineContext): JourneyControl
       }
       if (
         !force &&
-        cachedYs.length === stepTargets.length &&
+        cachedCenters.length === stepTargets.length &&
         (isResizing || (docH === cachedDocH && winW === cachedWinW))
       ) {
         return;
       }
       cachedDocH = docH;
       cachedWinW = winW;
-      const sy = _getWindowScrollY();
-      cachedYs = stepTargets.map((s, idx) => {
-        if (idx === 0) {
-          return 0;
-        }
-        // RED (and any future battle-only stop) uses data-sec="boss-…"  -  prefer that block over the chapter shell
-        const secId = s.el.dataset['sec'];
-        if (secId && String(secId).startsWith('boss-')) {
-          if (!s.bossEl || !s.bossEl.isConnected) {
-            s.bossEl =
-              document.getElementById(secId) ||
-              (s.el.dataset['boss'] ? document.getElementById(`boss-${s.el.dataset['boss']}`) : null);
-          }
-          if (s.bossEl && s.bossEl.isConnected) {
-            return Math.max(0, s.bossEl.getBoundingClientRect().top + sy);
-          }
-        }
-        if ((!s.secEl || !s.secEl.isConnected) && secId) {
-          s.secEl = document.getElementById(secId);
-        }
-        if (s.secEl && s.secEl.isConnected) {
-          return Math.max(0, s.secEl.getBoundingClientRect().top + sy);
-        }
-        const fbId = s.el.dataset['fallbackSec'];
-        const fbEl = fbId ? document.getElementById(fbId) : null;
-        if (fbEl && fbEl.isConnected) {
-          const r = fbEl.getBoundingClientRect();
-          return Math.max(0, r.top + sy + r.height * 0.65);
-        }
-        return Infinity;
-      });
-      cachedLocTops = allLocs.map((loc) =>
-        loc.el && loc.el.isConnected ? loc.el.getBoundingClientRect().top + sy : Infinity,
-      );
-
       const track = fillEl.parentElement;
       if (track && steps.length > 1) {
         // Phase 1: pure layout reads before writing track styles.
@@ -319,80 +257,35 @@ export function createJourneyController(ctx: GuideEngineContext): JourneyControl
       }
     }
 
-    // Click or tap the guide track: inverse of update()'s fill mapping.
-    function trackXToScrollY(x: number): number | null {
+    const seek = (x: number): void => {
       measure(false);
-      const n = cachedYs.length;
-      if (n < 2 || cachedCenters.length !== n) {
-        return null;
+      const closest = cachedCenters.reduce(
+        (best, center, i) => (Math.abs(center - x) < Math.abs((cachedCenters[best] ?? 0) - x) ? i : best),
+        0,
+      );
+      const secTarget = steps[closest]?.dataset['sec'];
+      if (secTarget) {
+        ctx.scroll.scrollToAnchor(secTarget, { milestone: true, behavior: 'instant', updateHash: true });
       }
-      const ys = cachedYs;
-      const hdrOff = getStickyHeaderOffset();
-      const maxScrollY = Math.max(0, (document.documentElement.scrollHeight || 0) - (window.innerHeight || 900));
-      const c = cachedCenters;
-      if (x <= (c[0] ?? 0)) {
-        return 0;
-      }
-      // Last milestone is Trainer Red  -  selecting it lands on the battle, not the page footer
-      const lastCenter = c[n - 1] ?? 0;
-      const lastY = ys[n - 1] ?? Infinity;
-      if (x >= lastCenter) {
-        if (!Number.isFinite(lastY)) {
-          return maxScrollY;
-        }
-        return Math.max(0, Math.min(maxScrollY, Math.round(lastY - hdrOff)));
-      }
-      let i = 0;
-      while (i < n - 2 && x > (c[i + 1] ?? 0)) {
-        i++;
-      }
-      const ci = c[i] ?? 0;
-      const ciNext = c[i + 1] ?? ci;
-      const f = Math.max(0, Math.min(1, (x - ci) / Math.max(1, ciNext - ci)));
-      let sy: number;
-      if (i === 0) {
-        sy = f * Math.max(1, (ys[1] ?? 0) - hdrOff);
-      } else {
-        const yi = ys[i] ?? Infinity;
-        const yiNext = ys[i + 1] ?? Infinity;
-        if (!Number.isFinite(yi) || !Number.isFinite(yiNext)) {
-          return null;
-        }
-        sy = yi + f * (yiNext - yi) - hdrOff;
-      }
-      return Math.max(0, Math.min(maxScrollY, Math.round(sy)));
-    }
-
-    let pendingSeek = 0;
-    let seekX = 0;
-    const paintSeek = (x: number): void => {
-      if (!isHtmlElement(fill) || cachedCenters.length < 2 || cachedTrackW <= 1) {
+    };
+    const warmMilestone = (event: Event): void => {
+      const step = isElement(event.target) ? event.target.closest('.j-step') : null;
+      const { relatedTarget: related, pointerType } = event as Partial<PointerEvent>;
+      if (
+        !isHtmlElement(step) ||
+        (isNode(related) && step.contains(related)) ||
+        pointerType === 'touch' ||
+        appState.view !== 'guide' ||
+        ctx.nav.connection?.saveData
+      ) {
         return;
       }
-      const px = Math.max(0, Math.min(cachedTrackW, x - cachedTrackLeft));
-      fill.style.transform = `scaleX(${(px / cachedTrackW).toFixed(4)})`;
-      let best = 0;
-      for (let i = 0; i < cachedCenters.length; i++) {
-        if ((cachedCenters[i] ?? Infinity) <= x + 0.5) {
-          best = i;
-        }
-      }
-      if (lastStep !== best) {
-        lastStep = best;
-        steps.forEach((step, index) => {
-          if (index === best) {
-            step.setAttribute('aria-current', 'step');
-          } else {
-            step.removeAttribute('aria-current');
-          }
-          step.classList.toggle('current', index === best);
-          step.classList.toggle('passed', index < best);
-        });
+      const chunk = document.getElementById(step.dataset['sec'] ?? '')?.dataset['chunk'];
+      if (chunk) {
+        prefetchSectionChunk(chunk);
       }
     };
-    const cancelSeek = (): void => {
-      pendingSeek = 0;
-    };
+
     (function bindTrackClicks(): void {
       const bar = document.querySelector('#journey-bar');
       const inner = document.querySelector('#journey-inner') || bar;
@@ -402,205 +295,9 @@ export function createJourneyController(ctx: GuideEngineContext): JourneyControl
 
       // Viewport→content: getBoundingClientRect already reflects bar.scrollLeft.
       const contentX = (clientX: number): number => clientX - inner.getBoundingClientRect().left;
-      const seek = async (x: number): Promise<void> => {
-        seekX = x;
-        measure(false);
-        if (sstate.guidePages) {
-          const closest = cachedCenters.reduce(
-            (best, center, i) => (Math.abs(center - x) < Math.abs((cachedCenters[best] ?? 0) - x) ? i : best),
-            0,
-          );
-          const secTarget = steps[closest]?.dataset['sec'];
-          if (secTarget) {
-            ctx.scroll.scrollToAnchor(secTarget, { milestone: true, behavior: 'instant', updateHash: true });
-          }
-          return;
-        }
-        const next = cachedCenters.findIndex((center) => center > x);
-        const section = stepTargets[next < 0 ? stepTargets.length - 1 : Math.max(0, next - 1)]?.secEl;
-        if (section?.dataset['chunk']) {
-          prefetchSectionChunk(section.dataset['chunk']);
-        }
-        paintSeek(x);
-        const token = ++sstate.anchorJumpToken;
-        pendingSeek = token;
-        const current = (): boolean => !signal.aborted && token === sstate.anchorJumpToken && appState.view === 'guide';
-        // A seek prepares content far outside the current viewport. Protect it
-        // from the same eviction pass that chapter links already defer.
-        sstate.pendingLandingToken = token;
-        let y: number | null;
-        try {
-          y = await Effect.runPromise(ctx.scroll.prepareGuideLanding(() => trackXToScrollY(x), current));
-        } finally {
-          if (sstate.pendingLandingToken === token) {
-            sstate.pendingLandingToken = null;
-          }
-          if (pendingSeek === token) {
-            pendingSeek = 0;
-          }
-        }
-        if (!current() || y === null) {
-          return;
-        }
-        sstate.scrollDir = 0;
-        sstate.scrollVelocity = 0;
-        ctx.scroll.setFastScrolling(false);
-        window.scrollTo({ top: y, behavior: 'instant' });
-        sstate.lastScrollY = _getWindowScrollY();
-        sstate.lastScrollTs = performance.now();
-        ctx.scroll.syncStickyCardTitles();
-        ctx.virtualizer.scheduleFlushVisibleLazy();
-        ctx.virtualizer.scheduleMountDrain();
-        update(true, true);
-      };
-      // Keep an earlier chapter at its original height until the click. If
-      // the pointer leaves, restore normal flow and preserve the reader's spot.
-      let intentTimer: ReturnType<typeof setTimeout> | undefined;
-      let intentId = 0;
-      const staged = new Map<HTMLElement, { height: string; overflow: string }>();
-      const cancelIntent = (): void => {
-        clearTimeout(intentTimer);
-        intentId++;
-        for (const [chapter, style] of staged) {
-          const before = chapter.getBoundingClientRect();
-          Object.assign(chapter.style, style);
-          if (before.height && before.bottom <= 0) {
-            // The browser may already have anchored the viewport. Correct
-            // only the remaining displacement, not the full height change.
-            const delta = chapter.getBoundingClientRect().bottom - before.bottom;
-            if (Math.abs(delta) > 1) {
-              window.scrollBy({ top: delta, behavior: 'instant' });
-              sstate.lastScrollY = window.scrollY;
-              sstate.lastScrollTs = performance.now();
-            }
-          }
-        }
-        staged.clear();
-      };
-      const warmMilestone = (event: Event): void => {
-        const step = isElement(event.target) ? event.target.closest('.j-step') : null;
-        const relRaw =
-          'relatedTarget' in event ? (event as { relatedTarget?: EventTarget | null }).relatedTarget : null;
-        const related = isNode(relRaw) ? relRaw : null;
-        const pointerType = 'pointerType' in event && typeof event.pointerType === 'string' ? event.pointerType : '';
-        if (
-          !isHtmlElement(step) ||
-          (related && step.contains(related)) ||
-          pointerType === 'touch' ||
-          appState.view !== 'guide'
-        ) {
-          return;
-        }
-        const secId = step.dataset['sec'];
-        const chapter = secId ? document.getElementById(secId) : null;
-        if (sstate.guidePages) {
-          if (chapter?.dataset['chunk'] && !ctx.nav.connection?.saveData) {
-            prefetchSectionChunk(chapter.dataset['chunk']);
-          }
-          return;
-        }
-        if (!chapter?.matches('section.chapter') || ctx.nav.connection?.saveData) {
-          return;
-        }
-        if (staged.has(chapter)) {
-          return;
-        }
-        cancelIntent();
-        const intent = intentId;
-        const current = (): boolean => {
-          if (intent !== intentId || appState.view !== 'guide' || !chapter.isConnected || sstate.isFastScrolling) {
-            return false;
-          }
-          const rect = chapter.getBoundingClientRect();
-          return rect.top >= innerHeight || rect.bottom <= 0;
-        };
-        const prepare = async (): Promise<void> => {
-          if (!current()) {
-            return;
-          }
-          const url = chapter.dataset['chunk'];
-          if (url) {
-            // A speculative failure must never show the route's retry UI.
-            await fetchSectionChunk(url);
-            if (!current() || chapter.dataset['chunk'] !== url) {
-              return;
-            }
-            ctx.scroll.reserveChapter(chapter, staged);
-            await ctx.scroll.hydrateSection(chapter, { intent: true });
-          }
-          if (!current()) {
-            return;
-          }
-          // Tall windows can include the first route map. Prepare that one
-          // block only when it will be visible under the sticky header.
-          const first = chapter.querySelector('.vblock');
-          const top = _computeAnchorY(chapter, {}) - window.scrollY;
-          if (
-            isHtmlElement(first) &&
-            !first.dataset['vbMounted'] &&
-            first.getBoundingClientRect().top < top + innerHeight
-          ) {
-            ctx.scroll.reserveChapter(chapter, staged);
-            await ctx.virtualizer.mountVBlock(first, { intent: true, skipAnchor: staged.has(chapter) });
-          }
-          if (!current()) {
-            return;
-          }
-          const bottom = _computeAnchorY(chapter, {}) - window.scrollY + innerHeight;
-          const images = [...chapter.querySelectorAll('img')].filter((img) => {
-            const box = img.getBoundingClientRect();
-            return box.height && box.top < bottom;
-          });
-          for (const img of images) {
-            if (img.matches('[data-map],[data-mon],[data-trspr],[data-item]')) {
-              ctx.virtualizer.hydrateImgEl(img);
-            }
-            if (img.getAttribute('src') && !img.complete) {
-              img.loading = 'eager';
-              img.decode().catch(() => {});
-            }
-          }
-        };
-        const warm = (): void => {
-          void prepare().catch(() => {});
-        };
-        if (event.type === 'pointerdown') {
-          const pe = event as PointerEvent;
-          if (pe.button === 0 && pe.isPrimary) {
-            warm();
-          }
-        } else {
-          intentTimer = setTimeout(warm, 120);
-        }
-      };
       bar.addEventListener('pointerover', warmMilestone, { signal });
       bar.addEventListener('focusin', warmMilestone, { signal });
       bar.addEventListener('pointerdown', warmMilestone, { signal });
-      bar.addEventListener(
-        'pointerout',
-        (event) => {
-          const pe = event as PointerEvent;
-          const rel = isNode(pe.relatedTarget) ? pe.relatedTarget : null;
-          if (!isElement(pe.target) || !pe.target.closest('.j-step')?.contains(rel)) {
-            cancelIntent();
-          }
-        },
-        { signal },
-      );
-      window.addEventListener('wheel', cancelIntent, { passive: true, signal });
-      window.addEventListener('resize', cancelIntent, { signal });
-      window.addEventListener(
-        'keydown',
-        (event) => {
-          if (event.key !== 'Enter') {
-            cancelIntent();
-          }
-        },
-        { signal },
-      );
-      window.addEventListener('touchstart', cancelIntent, { passive: true, signal });
-      bar.addEventListener('focusout', cancelIntent, { signal });
-      signal.addEventListener('abort', cancelIntent, { once: true });
       // A native touch pan cancels the pointer. A mouse drag can still produce
       // a click on the common ancestor of its endpoints. Ignore that click.
       let press: { x: number; y: number } | null = null;
@@ -618,7 +315,6 @@ export function createJourneyController(ctx: GuideEngineContext): JourneyControl
         'pointercancel',
         () => {
           press = null;
-          cancelIntent();
         },
         { passive: true, signal },
       );
@@ -650,8 +346,7 @@ export function createJourneyController(ctx: GuideEngineContext): JourneyControl
             if (e.detail) {
               e.preventDefault();
               e.stopPropagation();
-              cancelIntent();
-              void seek(contentX(e.clientX));
+              seek(contentX(e.clientX));
             }
             return;
           }
@@ -662,12 +357,6 @@ export function createJourneyController(ctx: GuideEngineContext): JourneyControl
           }
           e.preventDefault();
           e.stopPropagation();
-          const chapter = document.getElementById(id);
-          if (chapter && staged.has(chapter)) {
-            Object.assign(chapter.style, staged.get(chapter));
-            staged.delete(chapter);
-          }
-          cancelIntent();
           if (typeof ctx.scroll.scrollToAnchor === 'function') {
             ctx.scroll.scrollToAnchor(id, {
               milestone: true,
@@ -679,10 +368,6 @@ export function createJourneyController(ctx: GuideEngineContext): JourneyControl
         },
         { signal },
       );
-      globalThis.addEventListener('wheel', cancelSeek, { passive: true, signal });
-      globalThis.addEventListener('keydown', cancelSeek, { signal });
-      signal.addEventListener('abort', cancelSeek, { once: true });
-      globalThis.addEventListener('pointerdown', cancelSeek, { passive: true, signal });
     })();
 
     function update(forceMeasure: boolean, instantScroll: boolean): void {
@@ -696,53 +381,19 @@ export function createJourneyController(ctx: GuideEngineContext): JourneyControl
         btt.classList.toggle('show', sy > 560);
       }
       const curView = document.documentElement.dataset['view'] || 'guide';
-      if (curView !== 'guide') {
+      const pages = sstate.guidePages;
+      if (curView !== 'guide' || !pages) {
         lastDotColor = '';
         return;
       }
       measure(Boolean(forceMeasure));
-      const headerHeight = sstate.lastTopbarH > 0 ? sstate.lastTopbarH : getTopbarHeight();
-      const hdrOff = computeStickyHeaderOffset(headerHeight);
-      // Chapters dock via scroll-margin ≈ topbar−14; spy used topbar+12 and needed a wide slop.
-      // Match the chapter land offset so a chip jump isn't stuck on the previous step.
-      const spySlop = Math.max(24, Math.round(hdrOff - headerHeight + 18));
-      const y = sy <= 2 ? 0 : sy + hdrOff;
-      const ys = cachedYs;
-      const n = ys.length;
-
-      // Continuous smooth yellow progress fill from pixel 0 (Intro) through every milestone dot to End
+      const n = steps.length;
+      const curIdx = pages.index;
       const maxScrollY = Math.max(
         1,
         (document.documentElement.scrollHeight || document.body.scrollHeight || 0) - (window.innerHeight || 900),
       );
-      const atBottom = sy >= maxScrollY - 6;
-      let prog: number;
-      let curIdx = 0;
-      if (sstate.guidePages && curView === 'guide') {
-        curIdx = sstate.guidePages.index;
-      } else if (atBottom) {
-        curIdx = n - 1;
-      } else {
-        for (let i = 0; i < n; i++) {
-          if (y + spySlop >= (ys[i] ?? Infinity)) {
-            curIdx = i;
-          }
-        }
-      }
-      if (sstate.guidePages && curView === 'guide') {
-        prog = curIdx + (curIdx < n - 1 ? Math.min(1, Math.max(0, sy / Math.max(1, maxScrollY))) : 0);
-      } else if (curIdx >= n - 1) {
-        prog = n - 1;
-      } else if (curIdx === 0) {
-        const seg = Math.max(1, (ys[1] ?? 0) - hdrOff);
-        const frac = Math.max(0, Math.min(1, sy / seg));
-        prog = frac;
-      } else {
-        const curY = ys[curIdx] ?? 0;
-        const seg = Math.max(1, (ys[curIdx + 1] ?? curY) - curY);
-        const frac = Math.max(0, Math.min(1, (y - curY) / seg));
-        prog = curIdx + frac;
-      }
+      const prog = curIdx + (curIdx < n - 1 ? Math.min(1, Math.max(0, sy / maxScrollY)) : 0);
 
       let fillRatio: number;
       if (cachedHasSpan && cachedCenters.length === n && cachedTrackW > 1 && n > 1) {
@@ -756,43 +407,22 @@ export function createJourneyController(ctx: GuideEngineContext): JourneyControl
       } else {
         fillRatio = n > 1 ? Math.max(0, Math.min(1, prog / (n - 1))) : 0;
       }
-      // Keep the clicked position visible until its destination is ready.
-      if (pendingSeek !== sstate.anchorJumpToken) {
-        pendingSeek = 0;
-      }
       if (isHtmlElement(fill)) {
-        if (pendingSeek !== 0) {
-          const px = Math.max(0, Math.min(cachedTrackW, seekX - cachedTrackLeft));
-          fill.style.transform = `scaleX(${(cachedTrackW > 1 ? px / cachedTrackW : fillRatio).toFixed(4)})`;
-        } else if (!cachedHasSpan) {
-          fill.style.width = '';
-          fill.style.transform = `scaleX(${fillRatio.toFixed(4)})`;
-        } else if (sstate.guidePages) {
+        if (cachedHasSpan) {
           // The dock is hidden in other views. Use the painted width on Safari
           // so returning to Intro cannot reuse a previously scaled fill layer.
           fill.style.transform = 'none';
           fill.style.width = (fillRatio * 100).toFixed(2) + '%';
         } else {
+          fill.style.width = '';
           fill.style.transform = `scaleX(${fillRatio.toFixed(4)})`;
         }
       }
 
-      // Highlight current location across chapters + appendices + Pokédex
-      let best: { title: string; color: string } | null | undefined = null;
-      let bestTop = -Infinity;
-      for (let i = 0; i < allLocs.length; i++) {
-        const top = cachedLocTops[i] ?? Infinity;
-        if (top <= sy + hdrOff + 6 && top >= bestTop) {
-          bestTop = top;
-          best = allLocs[i];
-        }
-      }
-      if (sstate.guidePages && curView === 'guide') {
-        best = stepTargets[curIdx];
-      }
+      const current = stepTargets[curIdx];
       const curStepEl = steps[curIdx];
       const stepChanged = lastStep !== curIdx;
-      if (!pendingSeek && stepChanged) {
+      if (stepChanged) {
         lastStep = curIdx;
         steps.forEach((step, index) => {
           if (index === curIdx) {
@@ -807,7 +437,6 @@ export function createJourneyController(ctx: GuideEngineContext): JourneyControl
       // Preserve manual horizontal scrolling across hydration and layout refreshes.
       if (
         stepChanged &&
-        !pendingSeek &&
         jBar &&
         curStepEl &&
         !jBar.querySelector('.j-step:focus-visible') &&
@@ -835,16 +464,11 @@ export function createJourneyController(ctx: GuideEngineContext): JourneyControl
       if (refBtn) {
         refBtn.classList.remove('active');
       }
-      if (best && nowTxt && nowDot) {
-        if (nowTxt.textContent !== best.title) {
-          nowTxt.textContent = best.title;
+      if (current && nowTxt) {
+        if (nowTxt.textContent !== current.title) {
+          nowTxt.textContent = current.title;
         }
-        setNowDotColor(best.color);
-      } else if (nowTxt && nowDot && sy < 400) {
-        if (nowTxt.textContent !== 'Map & Contents') {
-          nowTxt.textContent = 'Map & Contents';
-        }
-        setNowDotColor('#fbbf24');
+        setNowDotColor(current.color);
       }
     }
     function sched(): void {
@@ -856,7 +480,6 @@ export function createJourneyController(ctx: GuideEngineContext): JourneyControl
     }
     ctx.win._refreshJourneyBar = (instant?: boolean, resetSelection = false): void => {
       if (resetSelection) {
-        pendingSeek = 0;
         lastStep = -1;
       }
       lastDotColor = '';
@@ -1002,39 +625,6 @@ export function createJourneyController(ctx: GuideEngineContext): JourneyControl
     // Share the query cache with ctx.modalShell.prepareModal so input can join an in-flight
     // read. Finish those four requests before filling distant text packs.
     await Promise.allSettled([ensureDexLoaded(), ensureTutorsLoaded(), ensureWildHeldLoaded(), ensureTrMonsLoaded()]);
-    // Phones can warm the detail dialogs without retaining the whole book.
-    if (sstate.guidePages || innerWidth <= 760) {
-      return;
-    }
-    const chapters = [...document.querySelectorAll('#view-guide > .chapter')].filter(
-      (el): el is HTMLElement => isHtmlElement(el) && Boolean(sstate.guideMaps?.[el.id]),
-    );
-    const packs: string[] = [];
-    async function readNext(): Promise<void> {
-      while (appState.view === 'guide' && !document.hidden) {
-        const chapter = chapters.shift();
-        const url = chapter?.dataset['chunk'];
-        try {
-          if (chapter) {
-            const entries = url ? (await fetchSectionChunk(url)).packs : sstate.sectionPacks[chapter.id];
-            for (const pack of entries ?? []) {
-              packs.push(pack.url);
-            }
-          } else {
-            const nextPack = packs.shift();
-            if (nextPack) {
-              await fetchBlockPack(nextPack);
-            } else {
-              return;
-            }
-          }
-        } catch {
-          // Visible requests own retries and error UI.
-        }
-      }
-    }
-    void readNext();
-    void readNext();
   }
   // Reference pages can use individual sprite URLs. Reserve the atlas and
   // map previews for the walkthrough, even when entered from a reference.

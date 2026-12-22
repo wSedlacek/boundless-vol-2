@@ -1,5 +1,4 @@
 import { STORAGE_KEYS } from '../storage';
-import type { Effect } from 'effect';
 import type { createGuidePages } from '../guide-pages';
 import type { VBlockCardSpec } from '../guide-skeletons';
 import type { loadRomAnimation } from '../assets';
@@ -157,7 +156,6 @@ export interface ScrollAnchorOpts {
   isBoot?: boolean;
   openingReady?: boolean;
   landingReady?: boolean;
-  originChapterIndex?: number | null;
   flashClass?: string;
   flash?: boolean;
   noFlash?: boolean;
@@ -184,7 +182,6 @@ export interface HydrateOpts {
   viewport?: boolean;
   current?: () => boolean;
   fromDrain?: boolean;
-  intent?: boolean;
 }
 
 export interface VBlockMountOpts {
@@ -194,7 +191,6 @@ export interface VBlockMountOpts {
   sync?: boolean;
   viewport?: boolean;
   current?: () => boolean;
-  intent?: boolean;
 }
 
 export interface VBlockPack {
@@ -554,15 +550,9 @@ export interface ScrollController {
   cancelAnchorAdjust: () => void;
   jumpToPageEnd: () => void;
   hydrateSection: (sec: HTMLElement | null | undefined, opts?: HydrateOpts) => Promise<boolean>;
-  reserveChapter: (
-    sec: HTMLElement | null | undefined,
-    reservations?: Map<HTMLElement, { height: string; overflow: string }>,
-  ) => void;
-  releaseChapters: () => void;
-  ensureTargetHydratedAsync: (id: string, jumpToken?: number) => Promise<HTMLElement | null>;
+  ensureTargetHydratedAsync: (id: string) => Promise<HTMLElement | null>;
   hydrateDetails: (det: Element | null | undefined) => boolean;
   ensureTargetHydrated: (id: string, milestone?: boolean) => HTMLElement | null;
-  prepareGuideLanding: (resolveY: () => number | null, current: () => boolean) => Effect.Effect<number | null>;
   selectGuidePage: (id: string, target?: Element | null, opts?: ScrollAnchorOpts) => boolean;
   scrollToAnchor: (targetOrId: string | Element | null | undefined, opts?: ScrollAnchorOpts) => boolean;
   boot: () => void;

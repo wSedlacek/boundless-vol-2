@@ -7,8 +7,14 @@
 
   let { section }: { section: GuideSection } = $props();
   let attempt = $state(0);
+  let visits = $state(0);
   const request = $derived({ attempt, chapter: loadActOne().then(actOneChapter) });
   const Loaded = $derived(section.actOne ? actOneChapter() : undefined);
+
+  function attachSection(node: HTMLElement) {
+    node.addEventListener('guideleave', () => visits++, { once: true });
+    return attachGuideSections(node, section.trilogy);
+  }
 </script>
 
 {#snippet intro(ch: ActOneIntro)}
@@ -27,16 +33,19 @@
     </section>
   {/await}
 {:else}
-  <section
-    id={section.id}
-    class={section.className}
-    style={section.style || undefined}
-    data-chunk={section.chunkUrl || undefined}
-    {@attach (node) => attachGuideSections(node, section.trilogy)}
-  >
-    {@html section.headerHtml}
-    <div class="sec-skel" aria-busy="true" aria-label="Loading section"></div>
-  </section>
+  <!-- The engine fills this element. Leaving the chapter swaps in a fresh, empty one. -->
+  {#key visits}
+    <section
+      id={section.id}
+      class={section.className}
+      style={section.style || undefined}
+      data-chunk={section.chunkUrl || undefined}
+      {@attach attachSection}
+    >
+      {@html section.headerHtml}
+      <div class="sec-skel" aria-busy="true" aria-label="Loading section"></div>
+    </section>
+  {/key}
 {/if}
 
 <style>
