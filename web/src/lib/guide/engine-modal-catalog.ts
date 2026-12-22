@@ -908,7 +908,7 @@ export function createModalCatalogController(ctx: GuideEngineContext): ModalCata
     );
     const body =
       `<div class="gm-comp-card gm-item-hero">${ic}<div class="gm-item-info flex-1 min-w-0 flex flex-col gap-1.5"><p class="gm-effect-txt">${esc(desc || 'In-game item.')}</p>` +
-      `<div class="gm-price-row">${machineAction(ik)}${prPill}${count ? `<span class="gm-meta-pill">${count} ${count === 1 ? 'Location' : 'Locations'}</span>` : ''}</div>` +
+      `<div class="gm-price-row">${prPill}${count ? `<span class="gm-meta-pill">${count} ${count === 1 ? 'Location' : 'Locations'}</span>` : ''}</div>` +
       `</div></div>${extraHtml}${srcSecHtml}`;
     const itemFootHtml = locationFooter(
       primaryItemAnc,
@@ -923,14 +923,9 @@ export function createModalCatalogController(ctx: GuideEngineContext): ModalCata
       { t: 'item', k: ik },
       'item',
       restoreScroll,
-      '',
+      machineAction(ik),
       itemFootHtml,
     );
-    const gmNav = document.querySelector('#guide-modal #gm-nav');
-    if (isHtmlElement(gmNav)) {
-      gmNav.innerHTML = '';
-      gmNav.classList.remove('has-nav');
-    }
     const gmShell = document.querySelector<HTMLElement>('#guide-modal .gm-shell');
     if (gmShell && document.activeElement && document.activeElement !== gmShell) {
       gmShell.focus({ preventScroll: true });
@@ -1038,7 +1033,7 @@ export function createModalCatalogController(ctx: GuideEngineContext): ModalCata
     const body =
       `<div class="gm-comp-card gm-mv-hero">` +
       `<div class="gm-mv-head flex items-center justify-between gap-3 flex-wrap px-5 py-3 bg-[var(--card)] border-b border-border">` +
-      `<div class="gm-mv-badges inline-flex items-center gap-1.5 flex-wrap">${tpill(tp)}${catImg(cat)}${tmBadge}${machineAction(tmLblStr)}</div>` +
+      `<div class="gm-mv-badges inline-flex items-center gap-1.5 flex-wrap">${tpill(tp)}${catImg(cat)}${tmBadge}</div>` +
       `<div class="gm-mv-stats-inline">` +
       `<span class="gm-stat-chip"><span>Power</span><b>${bpStr}</b></span>` +
       `<span class="gm-stat-chip"><span>Acc</span><b>${accStr}</b></span>` +
@@ -1061,14 +1056,9 @@ export function createModalCatalogController(ctx: GuideEngineContext): ModalCata
       { t: 'move', m: Number(mid) },
       'move',
       restoreScroll,
-      '',
+      machineAction(tmLblStr),
       mvFootHtml,
     );
-    const gmNav = document.querySelector('#guide-modal #gm-nav');
-    if (isHtmlElement(gmNav)) {
-      gmNav.innerHTML = '';
-      gmNav.classList.remove('has-nav');
-    }
     const gmShell = document.querySelector<HTMLElement>('#guide-modal .gm-shell');
     if (gmShell && document.activeElement && document.activeElement !== gmShell) {
       gmShell.focus({ preventScroll: true });
