@@ -77,8 +77,9 @@ static inline uint32_t is_ow_encounters_enabled(void) {
 // BSS+0xBB8 counts field ticks (one per 2 vsync). Directions: 0 up, 1 down, 2 left, 3 right.
 //
 // Bold enough spawns (see ow_reaction) notice a nearby player even outside their
-// terrain (turning to watch with '...'), then chase or flee once the player steps onto
+// terrain (turning to watch with '...'), then chase once the player steps onto
 // that terrain and start the battle once they stand next to the player or follower.
+// Fearful/repelled spawns flee across their terrain even while the player is outside it.
 // Chase speed and pursuit tenacity scale with species Base Speed and temperament
 // (normal mons are outrunnable at 5..9 field ticks/tile; elite fast/ferocious mons
 // sprint at 2..3 ticks/tile, faster than player running at 4).
@@ -194,6 +195,7 @@ static struct {
     OwPursuit pursuit[OW_SLOT_COUNT];
     OwCombatant wild[OW_SLOT_COUNT]; // sized up once per spawn
     uint32_t leadLevel;
+    uint8_t  runTimer;
 } s_ow_aggro;
 
 __attribute__((noinline))
@@ -222,12 +224,12 @@ static uint8_t ow_move_pace(uint32_t tier, uint32_t baseSpe, uint32_t h, uint32_
         { 135u, 20u, 2u }, { 118u, 20u, 0u }, { 104u, 16u, 5u },
         {  82u, 16u, 6u }, {  58u, 16u, 7u }, {  38u, 12u, 8u },
     };
-    static const uint8_t kFlee[3][3] = {
-        { 105u, 16u, 5u }, { 75u, 16u, 6u }, { 45u, 16u, 7u },
+    static const uint8_t kFlee[4][3] = {
+        { 125u, 16u, 4u }, { 105u, 16u, 5u }, { 75u, 16u, 6u }, { 45u, 16u, 7u },
     };
     int32_t eff = (int32_t)baseSpe + (int32_t)s_ow_tier_spe_bias[tier] + ((int32_t)((h >> 12) & 7u) - 3);
     const uint8_t (*tbl)[3] = chasing ? kChase : kFlee;
-    uint32_t n = chasing ? 6u : 3u;
+    uint32_t n = chasing ? 6u : 4u;
     uint8_t wk = 12u, wait = 9u;
     for (uint32_t k = 0u; k < n; ++k) {
         if (eff >= (int32_t)tbl[k][0]) {
@@ -444,13 +446,15 @@ static uint32_t ow_flee_dir(uint8_t* slot, const uint8_t* actor, void* mmdlSys, 
     return bestDir;
 }
 
-// Terrain behavior under the player's current grid tile (the tile it is stepping onto).
+// Terrain behavior under the player only when both grid destination and world position match.
 static uint32_t ow_player_behavior(const uint32_t* ctx, const uint8_t* pm) {
     uint32_t vec[3];
     vec[0] = ((uint32_t)(int32_t)*(const int16_t*)(pm + 0x3Cu) << 16) + 0x8000u;
     vec[1] = *(const uint32_t*)(pm + 0x48u);
     vec[2] = ((uint32_t)(int32_t)*(const int16_t*)(pm + 0x40u) << 16) + 0x8000u;
-    return B2_MapAttr_GetBehavior(B2_Map_GetAttr((void*)ctx[0], vec), 0u);
+    uint32_t gBeh = B2_MapAttr_GetBehavior(B2_Map_GetAttr((void*)ctx[0], vec), 0u);
+    uint32_t wBeh = B2_MapAttr_GetBehavior(B2_Map_GetAttr((void*)ctx[0], (void*)(pm + 0x44u)), 0u);
+    return gBeh == wBeh ? gBeh : 0xFFFFu;
 }
 
 // Reset per-slot aggro state and cached mark pointers (called on map change or pounce).
@@ -574,7 +578,7 @@ static void ow_aggro_tick(uint32_t gameSys, uint32_t fieldMap) {
     int32_t pz = *(const int16_t*)(pm + 0x40u);
     uint32_t frame = *OW_FRAME_PTR;
 
-    // Notice applies across terrain boundaries; chasing, fleeing, and pouncing require matching terrain.
+    // Notice and fleeing apply across terrain boundaries; chasing and pouncing require matching terrain.
     uint32_t ctx[5];
     BB2_OW_MAP_CTX_INIT_FN(ctx, (void*)fieldMap, pm);
     if (ctx[0] == 0u) return;
@@ -585,6 +589,7 @@ static void ow_aggro_tick(uint32_t gameSys, uint32_t fieldMap) {
     OwCombatant lead;
     ow_size_up(leadMon, leadLevel, &lead);
     uint32_t repelActive = ow_is_repel_active((void*)gameSys);
+    uint32_t running = ow_run_noise_step(*(const uint16_t*)(pm + 0x26u), &s_ow_aggro.runTimer);
     const uint8_t* follower = ow_follower(pm);
 
     for (uint32_t i = 0u; i < OW_SLOT_COUNT; ++i) {
@@ -633,19 +638,23 @@ static void ow_aggro_tick(uint32_t gameSys, uint32_t fieldMap) {
 
         int32_t mx = *(const int16_t*)((const uint8_t*)actor + 0x3Cu);
         int32_t mz = *(const int16_t*)((const uint8_t*)actor + 0x40u);
-        int32_t adx = ow_abs(px - mx), adz = ow_abs(pz - mz);
+        int32_t dx = px - mx, dz = pz - mz;
+        int32_t adx = ow_abs(dx), adz = ow_abs(dz);
+        uint32_t faceDir = *(const uint16_t*)((const uint8_t*)actor + 0x18u);
         uint32_t sameLayer = (*(const uint16_t*)((const uint8_t*)actor + 0x3Eu) == py) ? 1u : 0u;
         uint32_t onTerrain = (playerBehavior == *(const uint16_t*)(slot + 0x16u)) ? 1u : 0u;
         uint32_t wildLevel = *(const uint16_t*)(slot + 0x14u);
         int32_t react = ow_reaction(tier, h, ow_threat_gap(OW_TYPE_CHART, wildLevel, &s_ow_aggro.wild[i], &lead),
-                                    repelActive != 0u && wildLevel < leadLevel);
-        uint32_t pursued = ow_pursuit_step(pursuit, px, pz, mx, mz, sameLayer && onTerrain);
-        uint32_t noticeWait = ow_notice_ticks(tier, react, repelActive, h);
+                                    repelActive != 0u && wildLevel < leadLevel, running);
+        uint32_t aware = (st != OW_AGGRO_IDLE && st != OW_AGGRO_SEARCHING) ? 1u : 0u;
+        uint32_t sensed = (aware != 0u || ow_can_detect(dx, dz, faceDir, 4, running) != 0u) ? 1u : 0u;
+        uint32_t pursued = ow_pursuit_step(pursuit, px, pz, mx, mz, sameLayer && sensed && (onTerrain || react < 0));
+        uint32_t noticeWait = ow_notice_ticks(tier, react, repelActive, h, running);
         uint32_t searchWait = s_ow_tier_search_min[tier] + (((h >> 9) & 7u) * 7u);
         uint8_t nextSt = (uint8_t)st;
         uint8_t mark = OW_MARK_CLEAR;
         uint32_t act = ow_threat_step(pursued, tier, pursuit->nature,
-                                      react, sameLayer, adx, adz, onTerrain,
+                                      react, sameLayer, dx, dz, faceDir, running, onTerrain,
                                       s_ow_tier_give_up[tier], noticeWait, searchWait,
                                       &nextSt, &s_ow_aggro.wait[i], &mark);
         s_ow_aggro.state[i] = (uint8_t)(tagBits | (nextSt & 7u));
@@ -692,7 +701,8 @@ static void ow_aggro_tick(uint32_t gameSys, uint32_t fieldMap) {
 
         uint32_t chasing = (act == OW_REACT_ACT_CHASE) ? 1u : 0u;
         uint32_t walkKind = 16u;
-        uint8_t stepWait = ow_move_pace(tier, s_ow_aggro.baseSpe[i] + pursued * OW_PURSUIT_SPEED_BONUS,
+        uint8_t stepWait = ow_move_pace(tier,
+                                        s_ow_aggro.baseSpe[i] + pursued * OW_PURSUIT_SPEED_BONUS + running * OW_RUN_SPEED_BONUS,
                                         h, frame, chasing, &walkKind);
         uint32_t dir = chasing
             ? ow_path_dir(slot, (const uint8_t*)actor, mmdlSys, ctx, pm, follower)

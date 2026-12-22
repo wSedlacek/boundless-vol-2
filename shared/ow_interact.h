@@ -168,16 +168,69 @@ static inline uint32_t ow_wander_interval(uint32_t speed, uint32_t seed) {
 #define OW_SPAWN_GRACE_TICKS 4u
 /* After a battle, the next adjacent wild Pokémon waits this long before pouncing (~1.5 s). */
 #define OW_POUNCE_COOLDOWN_TICKS 45u
+/* Field ticks a player's running/biking noise lingers after a fast step (~0.27 s). */
+#define OW_RUN_NOISE_TICKS 8u
+#define OW_RUN_SPEED_BONUS 30u
 
-static inline uint32_t ow_notice_ticks(uint32_t tier, int32_t react, uint32_t repel, uint32_t hash) {
+/* True when the player's action command is running (DASH/DASH_UPHILL) or biking (WALK_2F). */
+static inline uint32_t ow_acmd_is_fast(uint16_t acmd) {
+    return ((acmd >= 0x14u && acmd <= 0x17u) ||
+            (acmd >= 0x58u && acmd <= 0x5Bu) ||
+            (acmd >= 0xA3u && acmd <= 0xA6u)) ? 1u : 0u;
+}
+
+/* Advance player running/biking noise timer once per field tick; returns 1 while noisy/running. */
+static inline uint32_t ow_run_noise_step(uint16_t playerAcmd, uint8_t *ioRunTimer) {
+    if (ow_acmd_is_fast(playerAcmd)) {
+        *ioRunTimer = (uint8_t)OW_RUN_NOISE_TICKS;
+    } else if (*ioRunTimer != 0u) {
+        (*ioRunTimer)--;
+    }
+    return *ioRunTimer != 0u ? 1u : 0u;
+}
+
+/*
+ * Whether an unaware wild Pokémon facing `faceDir` detects a player at offset
+ * `(dx, dz) = (player - wild)`. Walking/standing is only detected inside the
+ * forward vision cone (`fwd > 0 && side <= fwd + 1`) within `sight` tiles so
+ * players can sneak up from behind or the side. Running/biking breaks stealth
+ * (audible in all directions within `sight`, and visible 1 tile farther ahead).
+ */
+static inline uint32_t ow_can_detect(int32_t dx, int32_t dz, uint32_t faceDir,
+                                     int32_t sight, uint32_t running) {
+    int32_t adx = dx < 0 ? -dx : dx;
+    int32_t adz = dz < 0 ? -dz : dz;
+    int32_t fwd, side;
+    switch (faceDir & 3u) {
+    case 0u: fwd = -dz; side = adx; break; /* UP */
+    case 1u: fwd =  dz; side = adx; break; /* DOWN */
+    case 2u: fwd = -dx; side = adz; break; /* LEFT */
+    default: fwd =  dx; side = adz; break; /* RIGHT */
+    }
+    if (running != 0u && adx <= sight && adz <= sight) {
+        return 1u;
+    }
+    int32_t visRange = sight + (running != 0u ? 1 : 0);
+    return (fwd > 0 && side <= fwd + 1 && adx <= visRange && adz <= visRange) ? 1u : 0u;
+}
+
+static inline uint32_t ow_notice_ticks(uint32_t tier, int32_t react, uint32_t repel,
+                                       uint32_t hash, uint32_t running) {
     static const uint8_t base[7] = { 5, 8, 10, 14, 18, 13, 9 };
+    uint32_t ticks;
     if (react > 0) {
         /* Territorial, aggressive and ferocious chasers pause 8, 6 and 4 ticks. */
-        return 8u - 2u * (tier - OW_TEMP_TERRITORIAL) + ((hash >> 6) & 3u);
+        ticks = 8u - 2u * (tier - OW_TEMP_TERRITORIAL) + ((hash >> 6) & 3u);
+    } else {
+        ticks = base[tier];
+        if (react < 0 && repel && ticks > 8u) ticks = 8u;
+        ticks += ((hash >> 6) & 7u);
     }
-    uint32_t ticks = base[tier];
-    if (react < 0 && repel && ticks > 8u) ticks = 8u;
-    return ticks + ((hash >> 6) & 7u);
+    if (running != 0u) {
+        ticks = (ticks + 1u) >> 1;
+        if (ticks < 2u) ticks = 2u;
+    }
+    return ticks;
 }
 
 /* Gen V nature order. Skittish individuals startle a little sooner. */
@@ -242,7 +295,8 @@ static inline int32_t ow_threat_gap(const uint8_t *chart, uint32_t wildLevel,
  * Aggressive and ferocious spawns past their window still chase with a chance out of 256 that
  * halves every 16 levels toward a small floor, so a few always pick a hopeless fight.
  */
-static inline int32_t ow_reaction(uint32_t tier, uint32_t hash, int32_t gap, uint32_t repelled) {
+static inline int32_t ow_reaction(uint32_t tier, uint32_t hash, int32_t gap,
+                                  uint32_t repelled, uint32_t running) {
     static const uint8_t kSight[7]  = { 5, 4, 3, 3, 3, 4, 5 };
     static const int8_t  kChase[3]  = { -3, -7, -15 };
     static const int8_t  kFlee[6]   = { -5, 1, 5, 0, 12, 20 };
@@ -255,28 +309,34 @@ static inline int32_t ow_reaction(uint32_t tier, uint32_t hash, int32_t gap, uin
     if (repelled) return -sight;
 
     gap += (int32_t)((hash & 3u) + ((hash >> 2) & 3u)) - 3;
-    if (tier >= OW_TEMP_TERRITORIAL && gap >= kChase[tier - OW_TEMP_TERRITORIAL]) return sight;
+    int32_t chaseGap = gap + (running ? 3 : 0);
+    if (tier >= OW_TEMP_TERRITORIAL && chaseGap >= kChase[tier - OW_TEMP_TERRITORIAL]) return sight;
     if (tier >= OW_TEMP_AGGRESSIVE) {
-        uint32_t excess = (uint32_t)(kChase[tier - OW_TEMP_TERRITORIAL] - gap);
+        uint32_t excess = (uint32_t)(kChase[tier - OW_TEMP_TERRITORIAL] - chaseGap);
         uint32_t span = kSpan[tier - OW_TEMP_AGGRESSIVE];
         uint32_t q = excess >> 4;
         uint32_t hi = q < 8u ? span >> q : 0u;
         uint32_t chance = kFloor[tier - OW_TEMP_AGGRESSIVE] + hi - (((hi - (hi >> 1)) * (excess & 15u)) >> 4);
         if ((hash >> 24) < chance) return sight;
     }
-    return tier != OW_TEMP_FEROCIOUS && -gap >= kFlee[tier] ? -sight : 0;
+    int32_t fleeGap = gap - (running ? 5 : 0);
+    return tier != OW_TEMP_FEROCIOUS && -fleeGap >= kFlee[tier] ? -sight : 0;
 }
 
 /*
  * Advance an overworld wild Pokémon's reaction state by one field tick.
- * Wild Pokémon notice a nearby player even before the player steps onto their
- * terrain (turning to watch with '...'), but only chase, flee, or pounce once
- * the player is on the spawn's terrain (e.g. grass or water).
+ * Unaware wild Pokémon only detect a walking player inside their forward vision
+ * cone (allowing stealth approach from behind/side), while running/biking is
+ * audible in all directions and visible 1 tile farther ahead. Fearful/repelled
+ * Pokémon (react < 0) flee even when the player is outside their terrain, while
+ * aggressive Pokémon (react > 0) only chase or pounce on matching terrain.
  */
 static inline uint32_t ow_react_step(int32_t react,
                                      uint32_t sameLayer,
-                                     int32_t adx,
-                                     int32_t adz,
+                                     int32_t dx,
+                                     int32_t dz,
+                                     uint32_t faceDir,
+                                     uint32_t running,
                                      uint32_t onTerrain,
                                      uint32_t giveUp,
                                      uint32_t noticeWait,
@@ -294,10 +354,20 @@ static inline uint32_t ow_react_step(int32_t react,
         return OW_REACT_ACT_IDLE;
     }
 
+    uint32_t canAct = (react < 0 || onTerrain != 0u) ? 1u : 0u;
     int32_t sight = react < 0 ? -react : react;
     uint32_t active = (st != OW_AGGRO_IDLE && st != OW_AGGRO_SEARCHING) ? 1u : 0u;
-    int32_t range = sight + ((onTerrain != 0u && active != 0u) ? (int32_t)giveUp : 0);
-    uint32_t inSight = (sameLayer != 0u && adx <= range && adz <= range) ? 1u : 0u;
+    uint32_t inSight = 0u;
+    if (sameLayer != 0u) {
+        if (active != 0u) {
+            int32_t adx = dx < 0 ? -dx : dx;
+            int32_t adz = dz < 0 ? -dz : dz;
+            int32_t range = sight + (canAct != 0u ? (int32_t)giveUp : 0);
+            inSight = (adx <= range && adz <= range) ? 1u : 0u;
+        } else {
+            inSight = ow_can_detect(dx, dz, faceDir, sight, running);
+        }
+    }
 
     if (inSight == 0u) {
         if (st == OW_AGGRO_IDLE) {
@@ -324,12 +394,13 @@ static inline uint32_t ow_react_step(int32_t react,
     uint32_t notice = react < 0 ? OW_AGGRO_SPOOKED : OW_AGGRO_NOTICE;
     uint32_t moving = react < 0 ? OW_AGGRO_FLEEING : OW_AGGRO_CHASING;
     if (st == OW_AGGRO_SETTLED) {
-        if (!onTerrain) {
+        if (!canAct) {
             *outMark = OW_MARK_CLEAR;
             return OW_REACT_ACT_IDLE;
         }
+        if (react > 0 && *ioWait < 2u) *ioWait = 2u;
     } else if (st == moving || (react > 0 && st == OW_AGGRO_SEARCHING)) {
-        if (!onTerrain || st == OW_AGGRO_SEARCHING) *ioWait = 0;
+        if (st == OW_AGGRO_SEARCHING) *ioWait = 0;
     } else {
         if (st != notice) {
             *ioState = (uint8_t)notice;
@@ -341,7 +412,7 @@ static inline uint32_t ow_react_step(int32_t react,
         }
     }
 
-    if (!onTerrain) {
+    if (!canAct) {
         /* Release the wander timer once, without noticing the same player again. */
         *ioState = OW_AGGRO_SETTLED;
         *outMark = OW_MARK_CLEAR;
@@ -353,7 +424,8 @@ static inline uint32_t ow_react_step(int32_t react,
 }
 
 static inline uint32_t ow_threat_step(uint32_t pursued, uint32_t tier, uint32_t nature,
-                                      int32_t react, uint32_t sameLayer, int32_t adx, int32_t adz,
+                                      int32_t react, uint32_t sameLayer, int32_t dx, int32_t dz,
+                                      uint32_t faceDir, uint32_t running,
                                       uint32_t onTerrain, uint32_t giveUp, uint32_t noticeWait,
                                       uint32_t searchWait, uint8_t *state, uint8_t *wait, uint8_t *mark) {
     int32_t delay = ow_startle_delay(nature);
@@ -367,12 +439,16 @@ static inline uint32_t ow_threat_step(uint32_t pursued, uint32_t tier, uint32_t 
         }
         if (!react) react = tier >= OW_TEMP_TERRITORIAL ? 4 : -4;
         noticeWait = react > 0 ? 3u + OW_TEMP_FEROCIOUS - tier : 3u + tier;
-        if ((*state == OW_AGGRO_NOTICE || *state == OW_AGGRO_SPOOKED) &&
-            *wait > noticeWait + delay)
-            *wait = (uint8_t)(noticeWait + delay);
     }
-    return ow_react_step(react, sameLayer, adx, adz, onTerrain, giveUp,
-                         noticeWait + delay, searchWait, state, wait, mark);
+    int32_t effNotice = (int32_t)noticeWait + delay;
+    if (effNotice < 1) effNotice = 1;
+    if ((pursued || running) &&
+        (*state == OW_AGGRO_NOTICE || *state == OW_AGGRO_SPOOKED) &&
+        *wait > (uint32_t)effNotice) {
+        *wait = (uint8_t)effNotice;
+    }
+    return ow_react_step(react, sameLayer, dx, dz, faceDir, running, onTerrain, giveUp,
+                         (uint32_t)effNotice, searchWait, state, wait, mark);
 }
 
 #define OW_PURSUIT_SPEED_BONUS 25u
