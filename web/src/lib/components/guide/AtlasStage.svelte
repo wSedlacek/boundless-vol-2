@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { routeOneShore } from '$lib/guide/route-one-shore';
   import type { Snippet } from 'svelte';
   import { mount, unmount, onDestroy } from 'svelte';
   import SnippetHost from '$lib/components/layout/SnippetHost.svelte';
@@ -132,6 +133,9 @@
   <div class="floor-controls">{@render layerTabs()}</div>
 </div>
 {#snippet routes(mode: string)}
+  {#if mapKey === '317'}
+    <canvas class="route-shore" width="321" height="366" aria-hidden="true" {@attach routeOneShore}></canvas>
+  {/if}
   {#if showRoutes && frame}
     {@html buildGymOverlaySvgHtml(mapKey, frame.width, frame.height, uid + mode)}
   {/if}
@@ -149,6 +153,15 @@
 {/snippet}
 
 <style>
+  .route-shore {
+    position: absolute;
+    inset: 0 auto auto 0;
+    width: calc(100% * 321 / 630);
+    height: calc(100% * 366 / 960);
+    image-rendering: pixelated;
+    pointer-events: none;
+  }
+
   .floor-controls {
     max-width: 100%;
   }

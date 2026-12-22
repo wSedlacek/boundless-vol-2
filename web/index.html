@@ -34,6 +34,31 @@
     <link rel="stylesheet" href="/src/styles/theme.css" />
     <script>
       (function () {
+        // The static controls can paint before the app module arrives. Keep the last intent across replacement.
+        let pending;
+        function rememberControl(event) {
+          const button = event.target.closest?.('#ssr-shell button');
+          if (!button) return;
+          // The static difficulty cards still have inline handlers that need the guide engine.
+          event.stopPropagation();
+          if (button.id) pending = '#' + CSS.escape(button.id);
+          else {
+            for (const attr of ['data-edition', 'data-edition-card', 'data-diff-card']) {
+              if (button.hasAttribute(attr))
+                pending = 'button[' + attr + '="' + CSS.escape(button.getAttribute(attr)) + '"]';
+            }
+          }
+        }
+        document.addEventListener('click', rememberControl, true);
+        document.addEventListener(
+          'guide:header-mounted',
+          function () {
+            document.removeEventListener('click', rememberControl, true);
+            if (pending) queueMicrotask(() => document.querySelector('#app ' + pending)?.click());
+          },
+          { once: true },
+        );
+
         function _rPref(k) {
           try {
             var v = localStorage.getItem(k);
