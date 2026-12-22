@@ -4,15 +4,15 @@
 Verifies all 10 Fixed Points across data/vol3/*.json and compat/boundless-vol3/src/*.c:
   1. 3-Act Level Cap Sync (level_curve.json == bw1_trainers.json == vol3_campaign.c, incl. Cap 55/58/75)
   2. Zero-Overlap Boss Mega Aces & Mega Stone Rewards across BW1, BW2, and Johto
-  3. Complete 42 Handcrafted BW1 Boss & Rival Rosters (4 moves, valid levels, ai_flags=7, deterministic ability_slot in {1,2,3})
+  3. Complete 56 Handcrafted BW1 Boss & Rival Rosters (4 moves, valid levels, ai_flags=7, deterministic ability_slot in {1,2,3})
      + Global 616-Trainer Policy & 1,960-Trainer TR3D coverage
   4. Cross-Era Static Deduplication Parity (statics.json == vol3_save_timeskip.c)
   5. Complete 112-Table BW1 Ecology (<=10 species/route, >=5% floor, 0 Climate Law 10a violations, 9 BW1 Starters, >=50 unique areas)
   6. Act II BW2 Ecological Succession Overlay (13 routes across grass & dark grass, Graveler preserved, >=5% floor)
   7. Act III Johto Trilogy Retabling (24 routes incl. Perrserker & Cursola) + 24 Vault Reunion Boss Escalations
   8. 24 Shared BW1 <-> BW2 Unova Ecological Succession Routes (familiar anchors + migrated out + newcomers)
-  9. ROM-Free 100% Gen 1-5 Trilogy Obtainability (649/649)
- 10. ROM-Free 100% Gen 6-9 & Full National Trilogy Obtainability (376/376 Gen 6-9 = 1,025/1,025 Total!)
+  9. Gen 1-5 family and static source coverage (649/649)
+ 10. Gen 6-9 and National manifest coverage (376/376 Gen 6-9 = 1,025/1,025 Total!)
 """
 from __future__ import annotations
 
@@ -39,6 +39,57 @@ COLD_ZONES = {
 }
 
 
+def check_milestones(milestones, routes, bosses, teams):
+    errors = []
+    later = json.loads((ROOT / "data/vol2/curriculum.json").read_text())["milestones"]
+    by_id = {row["trainer_ids"]["Normal"]: row for row in later}
+    campaign = json.loads((ROOT / "research/snapshots/campaign_snapshot.json").read_text())
+    story = {156, 157, 154, 153, 158, 155, 159, 160, 344, 345, 38, 39, 40, 41, 341}
+    reserved = {a["species"] for tid in story for a in by_id[tid]["intended_solutions"]}
+    tactics = {}
+    for tid in story:
+        for peer in by_id[tid]["trainer_ids"].values():
+            team = teams.get(str(peer), {})
+            for mode in ("pokemon", "challenge"):
+                if mode in team:
+                    tactics[peer, mode] = {mv for p in team[mode] for mv in p["moves"]}
+    reserved.update(a["recruit"] for g in campaign["gyms"][:8] for a in g["answers"])
+    sources = {r["bw1_encounter_id"]: r for r in routes}
+    signatures = set()
+    if len(milestones) != 14 or len({m["id"] for m in milestones}) != 14:
+        errors.append("Expected 14 distinct Act I milestones")
+    for m in milestones:
+        key = m["id"]
+        signature = m["signature"]
+        moves = frozenset(signature["moves"])
+        if len(moves) < 2 or moves in signatures:
+            errors.append(f"{key}: missing or repeated tactical signature")
+        signatures.add(moves)
+        for (peer, mode), attacks in tactics.items():
+            if moves <= attacks:
+                errors.append(f"{key}: repeats the move combination of Act II trainer {peer} ({mode})")
+        answers = m["intended_solutions"]
+        names = {a["species"] for a in answers}
+        if len(names) < 3 or len(names) != len(answers) or names & reserved:
+            errors.append(f"{key}: need three distinct Act I answers, reused {sorted(names & reserved)}")
+        for a in answers:
+            route = sources.get(a["enc_id"], {})
+            first = max(route.get("split", 99), {3: 1, 4: 1, 81: 6, 82: 3, 84: 5}.get(a["enc_id"], 0))
+            if (first > m["split"] or "Postgame" in route.get("name", "") or
+                    not any(s["name"] == a["species"] and s["min_lv"] <= m["cap"]
+                            for s in route.get("grass_slots", [])) or len(set(a["moves"])) < 2):
+                errors.append(f"{key}: invalid pre-battle answer {a['species']} at {a['enc_id']}")
+        for tid in m["bw1_trainer_ids"]:
+            roster = bosses.get(tid, {}).get("roster", [])
+            if not any(p["species_name"] == signature["species"] and moves <= set(p["move_names"]) for p in roster):
+                errors.append(f"{key}: trainer {tid} no longer teaches {sorted(moves)}")
+            for peer in by_id[m["act2_trainer"]]["trainer_ids"].values():
+                party = teams.get(str(peer), {}).get("pokemon", [])
+                if not party or not roster or roster[-1]["species_name"] == party[-1]["species"]:
+                    errors.append(f"{key}: missing or shared ace with trainer {peer}")
+    return errors
+
+
 def validate_all() -> list[str]:
     errors: list[str] = []
 
@@ -52,6 +103,7 @@ def validate_all() -> list[str]:
     tr = json.loads((VOL3_DATA / "bw1_trainers.json").read_text(encoding="utf-8"))
 
     teams = json.loads((VOL3_DATA / "trainer_teams.json").read_text())
+    milestone_teams = teams.copy()
     for region in ("unova", "johto", "routes"):
         base = json.loads((ROOT / f"data/vol2/trainers_{region}.json").read_text())
         for trainer in base["trainers"]:
@@ -103,6 +155,19 @@ def validate_all() -> list[str]:
 
     # 3. Complete 56 Handcrafted BW1 Boss/Rival Rosters (0 ability_slot==0, 4 moves, ai_flags==7)
     tr_by_id = {int(b["bw1_trainer_id"]): b for b in tr["boss_overrides"]}
+    for window in act1["windows"]:
+        for tid in window["trainer_ids"]:
+            boss = tr_by_id.get(tid, {})
+            roster = boss.get("roster", [])
+            extra = boss.get("challenge_addition")
+            count = len(roster)
+            if not count or count != window["party_size_normal"] or count > 6:
+                errors.append(f"Act I trainer {tid} has an invalid Normal roster")
+            if count + bool(extra) != window["party_size_challenge"] or count + bool(extra) != min(count + 1, 6):
+                errors.append(f"Act I trainer {tid} has an invalid Challenge roster")
+            if extra and (extra["species"] in {m["species"] for m in roster}
+                          or not 1 <= extra["level"] <= window["cap"]):
+                errors.append(f"Act I trainer {tid} has a duplicate or overlevelled Challenge addition")
     if len(tr_by_id) < 56:
         errors.append(f"Expected >=56 handcrafted BW1 boss/rival rosters, got {len(tr_by_id)}")
     for b in tr["boss_overrides"]:
@@ -113,13 +178,14 @@ def validate_all() -> list[str]:
             continue
         if b.get("ai_flags") != 7:
             errors.append(f"Trainer {tid} ai_flags != 7")
-        for p in roster:
+        for p in roster + ([b["challenge_addition"]] if "challenge_addition" in b else []):
             if len(p.get("moves", [])) != 4 or any(mv == 0 for mv in p["moves"]):
                 errors.append(f"Trainer {tid} {p.get('species_name')} has incomplete moveset")
             ab_slot = int(p.get("ability_slot", 0))
             if ab_slot not in (1, 2, 3):
                 errors.append(f"Trainer {tid} {p.get('species_name')} has non-deterministic ability_slot={ab_slot}")
 
+    errors.extend(check_milestones(cur["milestones"], enc["routes"], tr_by_id, milestone_teams))
     for milestone in cur["milestones"]:
         m_stone = milestone.get("mega_stone_item")
         for tid in milestone["bw1_trainer_ids"]:
@@ -246,6 +312,23 @@ def validate_all() -> list[str]:
                 if pct < 5:
                     errors.append(f"BW1 eid {r['bw1_encounter_id']} {key} {nm} below 5% floor ({pct}%)")
 
+    # The Super Rod arrives after the League. Surf unlocks after the sixth gym.
+    partners = {
+        "Scolipede": "Venipede", "Manectric": "Electrike", "Camerupt": "Camerupt",
+        "Aerodactyl": "Aerodactyl", "Froslass": "Froslass", "Ampharos": "Mareep",
+        "Golurk": "Golett", "Sharpedo": "Carvanha", "Gallade": "Ralts",
+        "Audino": "Audino", "Tyranitar": "Larvitar",
+    }
+    for reward in ms["bw1_boss_mega_rewards"]:
+        badge = reward["bw1_badge_idx"]
+        partner = partners.get(reward["species"])
+        methods = ["grass_slots", "dark_grass_slots", "rustling_slots"]
+        if badge >= 6:
+            methods.extend(["surf_slots", "rippling_surf_slots"])
+        if not any(slot["name"] == partner for route in routes if route["split"] <= badge
+                   and "Postgame" not in route["name"] for method in methods for slot in route.get(method, [])):
+            errors.append(f"No pre-reward recruit for {reward['item_name']}")
+
     expected_starters = set(enc.get("bw1_starters", []))
     missing_starters = expected_starters - all_bw1_species
     if missing_starters:
@@ -313,7 +396,11 @@ def validate_all() -> list[str]:
         if not row.get("newcomers"):
             errors.append(f"Shared route {loc} has zero 2-year BW2 newcomers")
 
-    # 9 & 10. ROM-Free 100% Gen 1-5 (649/649) + Gen 6-9 (376/376) = 1,025/1,025 National Trilogy Obtainability!
+    # 9 & 10. Family coverage and unique species names. This does not simulate evolution or quest access.
+    east = {m["name"] for r in routes if r["bw1_encounter_id"] in (3, 4, 77, 78)
+            for key in ("grass_slots", "dark_grass_slots", "rustling_slots") for m in r.get(key, [])}
+    west = set()
+    future = set()
     trilogy_wild_names = set(all_bw1_species) | jh_species
     for loc in v2_enc["locations"]:
         eid = int(loc["enc_id"])
@@ -327,7 +414,21 @@ def validate_all() -> list[str]:
             else:
                 eff = slots
             for s in eff:
-                trilogy_wild_names.add(str(s.get("name") or s["species"]))
+                name = str(s.get("name") or s["species"])
+                future.add(name)
+                trilogy_wild_names.add(name)
+                if eid in (128, 129) and m_key in ("grass", "dark_grass", "shimmering_grass"):
+                    west.add(name)
+
+    if not east or not west or east & west:
+        errors.append(f"Opening grass pools must be distinct: {sorted(east & west)}")
+    route_one = next((r for r in routes if r["bw1_encounter_id"] == 77), {})
+    if "Buneary" not in {m["name"] for m in route_one.get("rustling_slots", [])} or {"Buneary", "Lopunny"} & (future | jh_species):
+        errors.append("Preserve the Route 1 Buneary family as an Act I exclusive")
+    if len(east - future - jh_species) < 20:
+        errors.append("Keep at least 20 Act I wild exclusives in the eastern opening areas")
+    if len(all_bw1_species - future - jh_species) < 80:
+        errors.append("Act I needs at least 80 distinct wild exclusives")
 
     covered_g15 = 0
     for fam in dex_manifest.get("non_legendary_families", []):
@@ -340,9 +441,20 @@ def validate_all() -> list[str]:
     exclusive = st["era_exclusive_statics"]
     first = {entry["species"]: entry["species_id"] for entry in exclusive["bw1_exclusive"]}
     expected_first = {row["species"]: row["species_id"] for row in st["linked_statics"]
-                      if row["species"] not in ("Musharna", "Volcarona")}
+                      if row["stage"] != "bw2_postgame" and row["species"] not in ("Musharna", "Volcarona")}
     if first != expected_first or len(first) != len(exclusive["bw1_exclusive"]):
         errors.append("Act I legend ownership disagrees with the static encounter table")
+    rosa = {row["species"]: row for row in exclusive["bw2_exclusive"]}
+    battles = json.loads((ROOT / "data/vol2/trades_gifts.json").read_text())["static_patches"]
+    for row in st["linked_statics"]:
+        if not row["requires_bw1_clear"] or row.get("native_bw1_event", True):
+            continue
+        name = row["species"]
+        target = rosa.get(name, {})
+        if (row["stage"] != "bw2_postgame" or name in first or
+                any(target.get(k) != row[k] for k in ("species_id", "bw2_flag", "bw2_zone")) or
+                not any(b["species"] == name and b["opcode"] == 372 for b in battles)):
+            errors.append(f"No inherited static battle for {name}")
     for name, act in leg_g15.items():
         if act not in ("Act I", "Act II", "Act III") or (act == "Act I") != (name in first):
             errors.append(f"Ambiguous or inconsistent legendary encounter for {name}: {act}")
@@ -360,6 +472,10 @@ def validate_all() -> list[str]:
             errors.append(f"Unobtainable Gen 6-9 family in Trilogy wild tables: {fam}")
 
     leg_g69 = dex_manifest.get("gen6_to_9_legendary_shrines", {})
+    names = [name for k in ("non_legendary_families", "gen6_to_9_non_legendary_families")
+             for family in dex_manifest[k] for name in family] + list(leg_g15) + list(leg_g69)
+    if len(set(names)) != 1025:
+        errors.append("Expected 1,025 unique species across the trilogy manifest")
     total_g69 = covered_g69 + len(leg_g69)
     if total_g69 != 376:
         errors.append(f"Trilogy Gen 6-9 obtainability {total_g69}/376 != 376")
@@ -378,7 +494,7 @@ def main() -> int:
         return 1
     print(
         "[PASS] Boundless Vol. 3 Trilogy Doctrine validated "
-        "(10/10 Fixed Points green: 1,025/1,025 Gen 1-9 obtainable, 42 deterministic boss rosters, "
+        "(10/10 Fixed Points green: 1,025 unique species catalogued, 56 boss rosters, "
         "112 BW1 + 13 BW2 + 24 Johto routes, 24 Johto bosses)."
     )
     return 0

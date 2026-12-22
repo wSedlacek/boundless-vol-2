@@ -161,6 +161,7 @@ export interface Vol3BossMon {
 }
 
 export interface Vol3BossRoster {
+  readonly challengeAddition?: Vol3BossMon;
   readonly aceSlot?: number;
   readonly tid?: number;
   readonly trainerName: string;
@@ -383,8 +384,13 @@ export function vol3AdjustedLevel(baseLevel: number, diff: Difficulty): number {
 }
 
 export function buildVol3RosterMons(roster: Vol3BossRoster, diff: Difficulty): ReadonlyArray<V2RosterMon> {
-  const total = roster.mons.length;
-  return roster.mons.map((mon, idx) => {
+  const mons = [...roster.mons];
+  if (diff === 'challenge' && roster.challengeAddition) {
+    mons.splice(-1, 0, roster.challengeAddition);
+  }
+  const total = mons.length;
+  return mons.map((mon, idx) => {
+    const keySlot = mon === roster.challengeAddition ? roster.mons.length : roster.mons.indexOf(mon);
     const meta = getVol3SpeciesMeta(mon.species);
     const lv = vol3AdjustedLevel(mon.level, diff);
     const types = meta?.t ?? ['Normal'];
@@ -405,7 +411,7 @@ export function buildVol3RosterMons(roster: Vol3BossRoster, diff: Difficulty): R
     });
     const abKey = (mon.ability ?? '').toLowerCase().replaceAll(/[^a-z0-9]/g, '');
     return {
-      trMonKey: roster.tid === undefined ? '' : `${act1TrainerId(roster.tid)}:${idx}`,
+      trMonKey: roster.tid === undefined ? '' : `${act1TrainerId(roster.tid)}:${keySlot}`,
       slotIdx: idx,
       dexId: meta?.i ?? 0,
       monKey: meta?.s ?? '',
@@ -496,12 +502,12 @@ export const VOL3_HILBERT_ARCHIVE: ReadonlyArray<Vol3Act1ChapterSpec> = [
     objectives: [
       'Choose Snivy, Tepig, or Oshawott in Nuvema Town and clear both opening bedroom rival battles.',
       'Defeat N (Lv 7 Purrloin) in Accumula Town plaza after Ghetsis’s Team Plasma speech.',
-      'Scout Route 1, Route 2, and Dreamyard grass for early coverage and claim the free Lv 10 elemental monkey gift.',
+      'Scout Routes 1 and 2 for early coverage and claim the free Lv 10 elemental monkey gift.',
       'Defeat Chili, Cilan, or Cress (Cap Lv 15) in Striaton Gym for the Trio Badge, TM83 Work Up, and HM01 Cut.',
     ],
     highlights: [
-      'Look for new partners on the roads out of Nuvema Town (Rookidee, Pawmi, Fidough, Maschiff, Gossifleur, Hatenna) plus wild starters across the region.',
-      'Each Striaton brother holds a type-resist Berry on his Lv 15 ace (Passho, Occa, or Rindo), so chip Lillipup and use Work Up or your Dreamyard monkey.',
+      'Look for new partners on the roads out of Nuvema Town (Taillow, Pawmi, Buneary, Maschiff, Gossifleur, Hatenna) plus wild starters across the region.',
+      'Each Striaton brother holds a type-resist Berry on his Lv 15 ace (Passho, Occa, or Rindo), so switch out after Yawn and save your Dreamyard gift for the ace.',
       'Clear Dreamyard’s Cut tree immediately after Badge 1 to rescue Munna from Team Plasma and unlock the C-Gear.',
     ],
     routes: pickRoutes(['Route 1 (BW1)', 'Route 2 (BW1)', 'Striaton City (Waters)', 'Dreamyard (BW1)']),
@@ -530,12 +536,12 @@ export const VOL3_HILBERT_ARCHIVE: ReadonlyArray<Vol3Act1ChapterSpec> = [
       'Follow Route 3 past the Day Care to drive Team Plasma out of Wellspring Cave alongside Cheren, then detour into Pinwheel Forest Outer for Fighting and Steel recruits before stepping into Nacrene City. N ambushes you outside the Museum with a three-Pokemon team, and Lenora’s basement library hides a tough trio of opponents. Prepare for Intimidate Herdier, Sitrus Berry Audino, and Chople Berry Watchog.',
     objectives: [
       'Team up with Cheren to stop Team Plasma’s theft inside Wellspring Cave 1F.',
-      'Recruit Fighting, Rock, or Steel checks in Wellspring Cave and Pinwheel Forest Outer (Timburr, Throh, Sawk, Riolu, Roggenrola, Tinkatink).',
+      'Recruit Fighting, Rock, or Steel checks in Wellspring Cave and Pinwheel Forest Outer (Mankey, Aron, Onix).',
       'Defeat N (Lv 15-16) in front of Nacrene Museum before entering the library.',
       'Solve the bookshelf puzzle, defeat Leader Lenora (Cap Lv 21) for the Basic Badge and TM67 Retaliate, then pursue Team Plasma for the Dragon Skull.',
     ],
     highlights: [
-      'Lenora’s Chople Berry Watchog punishes reckless KOs with doubled Retaliate; pivot into Roggenrola or Tinkatink on the revenge turn.',
+      'Lenora’s Chople Berry Watchog punishes reckless KOs with doubled Retaliate; pivot into Onix or Aron on the revenge turn.',
       'Pick up TM94 Rock Smash from the girl in Pinwheel Forest Outer and rest at Route 3’s preschool between training sweeps.',
     ],
     routes: pickRoutes([
@@ -597,7 +603,7 @@ export const VOL3_HILBERT_ARCHIVE: ReadonlyArray<Vol3Act1ChapterSpec> = [
     ],
     highlights: [
       'Your Mega Stones stay in the vault while Rosa travels through Unova.',
-      'Ground-types like Krokorok, Palpitoad, and Hippopotas cancel Elesa’s Volt Switch chains and punish Mega Manectric.',
+      'Baltoy can hit Emolga with AncientPower. Avoid setting up into Encore.',
     ],
     routes: pickRoutes([
       'Desert Resort Outer (BW1)',
@@ -632,10 +638,11 @@ export const VOL3_HILBERT_ARCHIVE: ReadonlyArray<Vol3Act1ChapterSpec> = [
     ],
     highlights: [
       'Clay later builds the Pokémon World Tournament on the site of Cold Storage. Explore the freezer while you can.',
-      'Clay pairs Soft Sand Excadrill with 4x-Water-weak Mega Camerupt; Seismitoad, Azumarill, and Cold Storage Squirtle tear his mine apart.',
+      'Clay pairs Soft Sand Excadrill with 4x-Water-weak Mega Camerupt; Palpitoad, Spheal, and Cold Storage Squirtle tear his mine apart.',
     ],
     routes: pickRoutes([
       'Route 5 (BW1 Nimbasa West)',
+      'Driftveil Drawbridge (BW1)',
       'Cold Storage (BW1 Exclusive)',
       'Driftveil City (Harbor Waters)',
       'Route 6 (BW1 Seasonal Corridor)',
@@ -664,7 +671,7 @@ export const VOL3_HILBERT_ARCHIVE: ReadonlyArray<Vol3Act1ChapterSpec> = [
       'After Badge 6, return for Zapdos (Lv 44, Chargestone B2F) and Spectrier (Lv 45, Celestial Tower 1F).',
     ],
     highlights: [
-      'Chargestone Cave gives you Magnezone, Galvantula, Gigalith, and Ferroseed right before Skyla’s Flying Gem Archeops and Mega Aerodactyl.',
+      'Catch Nosepass and Klang in Chargestone Cave for Skyla. Save Power Gem for Archeops.',
       'Fly to Mistralton City between shrine visits to heal before heading north to Celestial Tower.',
     ],
     routes: pickRoutes([
@@ -700,7 +707,7 @@ export const VOL3_HILBERT_ARCHIVE: ReadonlyArray<Vol3Act1ChapterSpec> = [
     ],
     highlights: [
       'Brycen closes the Gym when he leaves for Pokéstar Studios.',
-      'Brycen’s Mega Froslass blocks pure Fighting sweeps with Ghost immunity; Fire and Steel breakers like Chandelure, Darmanitan, and Excadrill shred his entire rink.',
+      'Mawile can use Iron Defense to wait out Destiny Bond before finishing Froslass with Iron Head.',
     ],
     routes: pickRoutes([
       'Mistralton Cave (BW1 Cobalion Den)',

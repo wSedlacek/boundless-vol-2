@@ -26,7 +26,7 @@ extern "C" {
  *   0x0FE000..0x0FFFFF : V3BW Metadata Slot B (8 KiB, SHA-256 + commit marker)
  *   0x100000..0x13FFFF : V3PC Full Legacy PC Vault Slot A (256 KiB, up to 1208 BoxPkm)
  *   0x140000..0x17FFFF : V3PC Full Legacy PC Vault Slot B (256 KiB)
- *   0x180000..0x1FFFFF : Rosa’s checkpoint while playing Hilbert’s memories (SHA-256 at end)
+ *   0x180000..0x1FFFFF : Rosa during memories (digest at 0x1FFFE0)
  */
 #define VOL3_SAVE_TOTAL_BYTES       0x200000u
 #define VOL3_SAVE_FORMAT_VERSION    3u
@@ -50,6 +50,8 @@ extern "C" {
 #define VOL3_HDR_FLAG_E4_GRIMSLEY       (1u << 3)
 #define VOL3_HDR_FLAG_E4_MARSHAL        (1u << 4)
 #define VOL3_HDR_FLAG_E4_CAITLIN        (1u << 5)
+#define VOL3_HDR_FLAG_PARTNER (1u << 8)
+#define VOL3_HDR_FLAG_HILBERT (1u << 9)
 #define VOL3_RED_DEFEATED 0x0AFAu
 #define VOL3_HDR_FLAG_IRIS_CLEARED (1u << 7)
 
@@ -95,7 +97,15 @@ typedef struct {
     uint8_t  legacy_box_unlocked;                               /* Mirrors vault_unlocked */
     uint8_t  legacy_box_count;                                  /* 0..6 HoF party showcase mons */
     uint16_t vault_claimed_count;                               /* Incremental V3PC deposit progress (0..1208) */
-    uint8_t  legacy_box_mons[VOL3_LEGACY_BOX_MAX_MONS][VOL3_PARTY_MON_RAW_BYTES];
+    /* Full V3PC archives free the legacy party mirror for the inactive trainer and event state. */
+    union {
+        uint8_t legacy_box_mons[VOL3_LEGACY_BOX_MAX_MONS][VOL3_PARTY_MON_RAW_BYTES];
+        struct {
+            uint8_t partner[32];
+            uint8_t other_events[1246];
+            uint8_t return_cap;
+        };
+    };
     uint8_t  sha256[32];
 } Vol3SaveState;
 
@@ -122,8 +132,8 @@ bool vol3_save_deserialize(const uint8_t *buf, size_t len);
 size_t vol3_save_serialize(uint8_t *out_buf, size_t max_len);
 
 /* Native dual-bank flash persistence inside 2 MiB save.sav (0x0FC000..0x17FFFF). */
-bool vol3_save_load_from_flash(Vol3FlashReadFn flash_read);
-bool vol3_save_write_to_flash(Vol3FlashWriteFn flash_write);
+bool vol3_save_load_from_flash(Vol3FlashReadFn flash_read, const uint8_t binding[32], uint64_t generation);
+bool vol3_save_write_to_flash(Vol3FlashWriteFn flash_write, const uint8_t binding[32]);
 bool vol3_save_erase_from_flash(Vol3FlashWriteFn flash_write);
 
 /* Streaming Full BW1 PC + Party Vault I/O (zero large RAM buffers). */
@@ -172,6 +182,14 @@ void vol3_bw1_badge_set(uint8_t idx);
 uint8_t vol3_bw1_badge_count(void);
 
 const Vol3SaveState *vol3_save_get_state(void);
+bool vol3_reunited(void);
+bool vol3_playing_hilbert(void);
+void vol3_set_partner(const void *info);
+void vol3_swap_partner(void *info);
+void vol3_store_events(const void *events);
+void vol3_cross_time(void *events, uint8_t cap);
+bool vol3_map_is_past(void);
+bool vol3_time_map_open(void);
 
 void vol3_timeskip_archive_bw1_team(const uint8_t *raw_mons, uint8_t count,
                                     uint8_t gender, uint8_t starter,

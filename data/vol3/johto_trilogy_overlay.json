@@ -188,8 +188,8 @@
       "grass_slots": [
         {
           "slot": 0,
-          "species": 428,
-          "name": "Lopunny",
+          "species": 542,
+          "name": "Leavanny",
           "min_lv": 56,
           "max_lv": 60
         },
@@ -1504,29 +1504,29 @@
         },
         {
           "slot": 8,
+          "species": 521,
+          "name": "Unfezant",
+          "min_lv": 62,
+          "max_lv": 65
+        },
+        {
+          "slot": 9,
+          "species": 521,
+          "name": "Unfezant",
+          "min_lv": 62,
+          "max_lv": 65
+        },
+        {
+          "slot": 10,
           "species": 164,
           "name": "Noctowl",
           "min_lv": 62,
           "max_lv": 65
         },
         {
-          "slot": 9,
+          "slot": 11,
           "species": 925,
           "name": "Flamigo",
-          "min_lv": 62,
-          "max_lv": 65
-        },
-        {
-          "slot": 10,
-          "species": 241,
-          "name": "Miltank",
-          "min_lv": 62,
-          "max_lv": 65
-        },
-        {
-          "slot": 11,
-          "species": 132,
-          "name": "Ditto",
           "min_lv": 62,
           "max_lv": 65
         }

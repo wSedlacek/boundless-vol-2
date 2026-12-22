@@ -234,6 +234,8 @@ def export_guide_data() -> dict:
         nm = _clean_copy(r["name"])
         if nm not in grouped:
             world = pickups_map.get(r["name"]) or pickups_map.get(nm) or {}
+            if nm == "Driftveil Drawbridge (BW1)":
+                world = landmarks_raw["v3-lm-driftveil-bridge"]
             grouped[nm] = {
                 "name": nm,
                 "split": int(r["split"]),
@@ -340,7 +342,9 @@ def export_guide_data() -> dict:
             seasons.append(sorted(species | retained))
         zone_seasons[eid] = seasons
 
-    def trainer_profiles(members: list[tuple[int, int, list[int]]], *, johto: bool, is_boss: bool = True, fair: bool = False) -> list[dict]:
+    move_categories = {int(mid): int(row[2]) for mid, row in moves_by_name.values()}
+
+    def trainer_profiles(members: list[tuple[int, int, list[int]]], *, johto: bool, is_boss: bool = True, fair: bool = False, sets=None) -> list[dict]:
         # TR3D uses cartridge stat order and one shared IV for all six stats.
         stats = {}
         party = []
@@ -351,7 +355,8 @@ def export_guide_data() -> dict:
         if fair:
             block = fair_tr3d_block(len(party))
         else:
-            block = build_tr3d_trainer_block(stats, party, is_boss=is_boss, is_johto_boss=johto)
+            categories = [{move_categories[mid] for mid in moves} for moves in sets] if sets else None
+            block = build_tr3d_trainer_block(stats, party, is_boss=is_boss, is_johto_boss=johto, categories=categories)
         result = []
         for slot in range(len(party)):
             profiles = {}
@@ -374,7 +379,10 @@ def export_guide_data() -> dict:
             # The pack chooses EVs before Mega Evolution. Displayed stats use the battle form.
             base = base_forms[dex_by_index[mon["i"]]["d"]]
             members.append((base["i"], mon["lv"], base["st"]))
-        profiles = trainer_profiles(members, johto=True)
+        profiles = trainer_profiles(members, johto=True, sets=[m["mvs"] for m in team])
+        challenge = trainer_profiles(members, johto=True, sets=[m.get("challenge", m)["mvs"] for m in team])
+        for profile, alternate in zip(profiles, challenge, strict=True):
+            profile["challenge"] = alternate["challenge"]
         indexed = {str(mon["i"]): profile for mon, profile in zip(team, profiles, strict=True)}
         if not team or len(indexed) != len(team):
             raise ValueError(f"Missing or ambiguous reunion trainer slots for {tid}")
@@ -398,7 +406,10 @@ def export_guide_data() -> dict:
 
     def _serialize_roster(b: dict) -> dict:
         mons_out = []
-        for p in b["roster"]:
+        roster = b["roster"]
+        if extra := b.get("challenge_addition"):
+            roster = [*roster[:-1], extra, roster[-1]]
+        for p in roster:
             base = _register_species(p["species_name"])
             mega = (base, p["item"]) in mega_pairs
             sp = _register_species("Mega " + base) if mega else base
@@ -420,18 +431,32 @@ def export_guide_data() -> dict:
             )
         members = [
             (int(source["species"]), member["level"], species_meta[_register_species(source["species_name"])]["st"])
-            for member, source in zip(mons_out, b["roster"], strict=True)
+            for member, source in zip(mons_out, roster, strict=True)
         ]
-        for member, profile in zip(mons_out, trainer_profiles(members, johto=False), strict=True):
+        for member, profile in zip(mons_out, trainer_profiles(members, johto=False, sets=[m["moves"] for m in roster]), strict=True):
             member["training"] = profile
+        addition = mons_out.pop(-2) if extra else None
         return {
             "tid": int(b["bw1_trainer_id"]),
             "trainerName": _clean_copy(b["name"]),
             "mons": mons_out,
+            **({"challengeAddition": addition} if addition else {}),
         }
 
     bosses = []
+    sources = {r["bw1_encounter_id"]: r for r in enc["routes"]}
     for m in cur["milestones"]:
+        picks = []
+        for answer in m["intended_solutions"]:
+            route = sources[answer["enc_id"]]
+            name = _register_species(answer["species"])
+            level = min(s["min_lv"] for s in route["grass_slots"] if s["name"] == answer["species"])
+            picks.append({
+                "species": name, "ability": "",
+                "location": f"{route['name'].replace(' (BW1)', '')} · Lv {level}",
+                "moves": [_register_move(mv) for mv in answer["moves"]],
+                "role": answer["role"],
+            })
         rosters = []
         for tid in m["bw1_trainer_ids"]:
             b = tr_by_id.get(int(tid))
@@ -445,6 +470,9 @@ def export_guide_data() -> dict:
                 "split": int(m["split"]),
                 "cap": int(m["cap"]),
                 "bw1Lesson": _clean_copy(m["lesson"]),
+                "plan": {"title": m["title"], "tag": f"{len(picks)} PICKS",
+                         "prep": f"Catch these partners in grass at the listed levels. Keep the moves shown as you train to Lv {m['cap']}.",
+                         "gameplan": m["lesson"], "counters": picks},
                 "bw2Contrast": _clean_copy(m["bw2_contrast"]),
                 "megaAce": m.get("mega_ace"),
                 "megaStone": stone_by_milestone.get(m["id"]),
@@ -576,6 +604,7 @@ def export_guide_data() -> dict:
 
     # Also pre-register common Act I counterpick species & moves used in editorial playbooks
     editorial_extra_species = [
+        "Machop", "Wartortle", "Spheal",
         "Pansage", "Pansear", "Panpour", "Lillipup", "Herdier", "Stoutland", "Roggenrola", "Boldore", "Gigalith",
         "Timburr", "Gurdurr", "Conkeldurr", "Riolu", "Lucario", "Throh", "Sawk", "Tinkatink", "Tinkatuff", "Tinkaton",
         "Pidove", "Tranquill", "Unfezant", "Darumaka", "Darmanitan", "Sandile", "Krokorok", "Krookodile",
@@ -594,6 +623,7 @@ def export_guide_data() -> dict:
         _register_species(sp)
 
     editorial_extra_moves = [
+        "Karate Chop", "Shock Wave",
         "Low Kick", "Rock Smash", "Brick Break", "Close Combat", "Drain Punch", "Mach Punch", "High Jump Kick",
         "Bite", "Crunch", "Knock Off", "Sucker Punch", "Dark Pulse", "Night Slash", "Foul Play",
         "Flame Charge", "Fire Fang", "Flamethrower", "Flare Blitz", "Will-O-Wisp", "Incinerate",
@@ -819,6 +849,12 @@ def export_guide_data() -> dict:
         "bw2Routes": bw2_routes,
         "zoneSeasons": zone_seasons,
         "plannerAliases": planner_aliases,
+        "plannerSources": [
+            {"gym": m["trainer_ids"]["Normal"], "species": a["species"], "encId": a["source_enc_id"],
+             "location": locations[a["source_enc_id"]]["name"]}
+            for m in json.loads((ROOT / "data/vol2/curriculum.json").read_text())["milestones"]
+            if m.get("category") == "gym" for a in m["intended_solutions"]
+        ],
         "plannerAreas": [
             {"encId": eid, "name": locations[eid]["name"].split(" (")[0], "gym": tid}
             for tid, sources in WINDOWS for eid in sources if eid in zone_seasons

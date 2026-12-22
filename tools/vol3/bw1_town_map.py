@@ -26,7 +26,7 @@ PLACES = {
     "Route 16": ("383", [(132, 91), (150, 91)]),
     "Lostlorn Forest": ("385", (146, 84)),
     "Route 5": ("329", [(74, 91), (95, 91)]),
-    "Driftveil Drawbridge": ("v3-lm-driftveil-bridge", [(95, 91), (96, 89), (112, 89), (114, 91), (132, 91)]),
+    "Driftveil Drawbridge": ("v3-lm-driftveil-bridge 253", [(95, 91), (96, 89), (112, 89), (114, 91), (132, 91)]),
     "Driftveil City": ("96 v3-lm-driftveil-gym", (74, 91)),
     "Cold Storage": ("bw1_cold_storage v3-lm-cold-freezer", (74, 103)),
     "Route 6": ("331", ROUTES["r6"][0]),

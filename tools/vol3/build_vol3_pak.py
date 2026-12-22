@@ -522,8 +522,6 @@ BW1_ONLY_HABITAT_ICONS = {
     73: 3,  # Trial Chamber
     74: 3,  # Guidance Chamber
 }
-# The save has 70 habitat slots and Black 2 uses 57; BW1-only areas take the rest.
-BW1_HABITAT_SPARE_SLOTS = range(57, 70)
 BW1_HABITAT_MAX_SPECIES = 30
 BW1_HABITAT_ENTRY = struct.Struct("<HBBB3x")  # zone, file, bw2 file (0xFF if none), save slot
 
@@ -629,9 +627,7 @@ def build_bw1_habitats(n296: list[bytes], zd_b1: bytes, enc_out: list[bytes]) ->
     """Append Act I's habitat table and files to a/2/9/6.
 
     Each BW1 place with wild encounters gets a habitat file built from its imported encounter
-    tables; a place with more species than a habitat page holds is split by zone. The first area
-    of a place Black 2 also has shares that place's save slot (the runtime resolves it from the
-    Black 2 file id: the slot is the place's index in pokedex_common.c's table).
+    tables; a place with more species than a habitat page holds is split by zone.
     """
     from tools.vol2.vol2_lib import HABITAT_ENC_MAP, build_habitat_file
 
@@ -645,7 +641,6 @@ def build_bw1_habitats(n296: list[bytes], zd_b1: bytes, enc_out: list[bytes]) ->
             places.setdefault(vals[14] & 0x3FF, []).append((VOL3_BW1_ZONE_BASE + i, VOL3_BW1_ENCOUNTER_BASE + enc))
     bw2_by_place = {pid: hidx for hidx, (pid, _name, _eids) in HABITAT_ENC_MAP.items()}
     encounters = SimpleNamespace(files=enc_out)
-    spare = iter(BW1_HABITAT_SPARE_SLOTS)
 
     def habitat(zone_encs: list[tuple[int, int]], icon: int) -> tuple[bytes, int]:
         blob = build_habitat_file(sorted({e for _z, e in zone_encs}), encounters, icon)
@@ -653,7 +648,7 @@ def build_bw1_habitats(n296: list[bytes], zd_b1: bytes, enc_out: list[bytes]) ->
 
     entries = bytearray()
     zones = bytearray()
-    files = list(n296) + [b""]
+    files = list(n296) + [b""] * 7
     for pid, zone_encs in sorted(places.items()):
         bw2_file = bw2_by_place.get(pid)
         if bw2_file is not None:
@@ -662,25 +657,26 @@ def build_bw1_habitats(n296: list[bytes], zd_b1: bytes, enc_out: list[bytes]) ->
             icon = BW1_ONLY_HABITAT_ICONS[pid]
         else:
             raise ValueError(f"BW1 place {pid} has encounters but no habitat icon")
-        areas: list[list[tuple[int, int]]] = [[]]
+        # Preserve visit and Nuzlocke flag indices on existing saves, even when
+        # a rebalanced dungeon would now fit on fewer pages.
+        areas = [[]]
         for zone_enc in zone_encs:
-            if areas[-1] and habitat(areas[-1] + [zone_enc], icon)[1] > BW1_HABITAT_MAX_SPECIES:
+            if areas[-1] and zone_enc[0] - VOL3_BW1_ZONE_BASE in (155, 226, 232, 354):
                 areas.append([])
             areas[-1].append(zone_enc)
-        for n, area in enumerate(areas):
+        for area in areas:
             blob, count = habitat(area, icon)
             if count > BW1_HABITAT_MAX_SPECIES:
-                raise ValueError(f"BW1 zone {area[0][0]} alone has {count} habitat species (max {BW1_HABITAT_MAX_SPECIES})")
-            shared = bw2_file is not None and n == 0
-            slot = 0xFF if shared else next(spare, None)
-            if slot is None:
-                raise ValueError("Act I habitats need more save slots than the save's spare 13")
+                raise ValueError(f"BW1 area {area[0][0]} has {count} habitat species (max {BW1_HABITAT_MAX_SPECIES})")
+            slot = 70 + len(entries) // BW1_HABITAT_ENTRY.size
+            if slot >= 121:
+                raise ValueError("Act I habitat stamp capacity exceeded")
             file_id = len(files)
             if file_id > 0xFF:
                 raise ValueError("Act I habitat files exceed the u8 file id")
             files.append(blob)
             rep_zone = area[0][0]
-            entries.extend(BW1_HABITAT_ENTRY.pack(rep_zone, file_id, bw2_file if shared else 0xFF, slot))
+            entries.extend(BW1_HABITAT_ENTRY.pack(rep_zone, file_id, 0xFF, slot))
             for zone, _enc in area:
                 zones.extend(struct.pack("<HH", zone, rep_zone))
     n_areas = len(entries) // BW1_HABITAT_ENTRY.size
@@ -881,6 +877,58 @@ def extract_bw1_global_script_table(bw1_rom: ndspy.rom.NintendoDSRom) -> list[di
     return rows
 
 
+
+def check_milestone_sources(rom, base, final):
+    from tools.vol2.vol2_lib import BB2Lookup
+    lookup = BB2Lookup(rom)
+    # The later campaigns inherit named sources, including unevolved recruits.
+    # Follow evolution edges backwards so a replacement on another route cannot mask a loss.
+    parents = {}
+    for sid, raw in enumerate(ndspy.narc.NARC(rom.getFileByName("a/0/1/9")).files):
+        for method, _, target in struct.iter_unpack("<HHH", raw):
+            if method:
+                parents.setdefault(target & 2047, set()).add(sid)
+    later = json.loads((ROOT / "data/vol2/curriculum.json").read_text())["milestones"]
+    for milestone in later:
+        for answer in milestone["intended_solutions"]:
+            eid = answer["source_enc_id"]
+            if eid is None or base[eid] == final[eid]:
+                continue
+            target = lookup.species_id(answer["species"].split(":")[0])
+            family = {target}
+            pending = [target]
+            while pending:
+                for parent in parents.get(pending.pop(), set()) - family:
+                    family.add(parent)
+                    pending.append(parent)
+            for offset in range(0, len(base[eid]), 232):
+                old, new = ({sp & 2047 for method in range(3) if bank[eid][offset + method]
+                             for sp, _, _ in struct.iter_unpack("<HBB", bank[eid][offset+8+48*method:offset+56+48*method])}
+                            for bank in (base, final))
+                lost = (old - new) & family
+                if lost:
+                    raise ValueError(f"{milestone['name']}: lost {answer['species']} source {lost} at {eid}")
+    learnsets = ndspy.narc.NARC(rom.getFileByName("a/0/1/8")).files
+    data = ROOT / "data/vol3"
+    routes = {r["bw1_encounter_id"]: r for r in json.loads((data / "bw1_encounters.json").read_text())["routes"]}
+    for m in json.loads((data / "curriculum.json").read_text())["milestones"]:
+        for answer in m["intended_solutions"]:
+            name = answer["species"]
+            slots = routes[answer["enc_id"]]["grass_slots"]
+            level = min(s["min_lv"] for s in slots if s["name"] == name)
+            sid = lookup.species_id(name)
+            learned = [(move, lv) for move, lv in struct.iter_unpack("<HH", learnsets[sid]) if lv <= m["cap"]]
+            known = [move for move, lv in learned if lv <= level][-4:]
+            known.extend(move for move, lv in learned if lv > level)
+            for move in answer["moves"]:
+                if lookup.move_id(move) not in known:
+                    raise ValueError(f"{m['id']}: {name} cannot retain or learn {move} by Lv {m['cap']}")
+    for boss in json.loads((data / "bw1_trainers.json").read_text())["boss_overrides"]:
+        for mon in boss["roster"] + ([boss["challenge_addition"]] if "challenge_addition" in boss else []):
+            if [lookup.move_id(move) for move in mon["move_names"]] != mon["moves"]:
+                raise ValueError(f"Trainer {boss['bw1_trainer_id']} move IDs disagree with the guide")
+
+
 def build_vol3_pak(
     vol2_rom_path: Path,
     bw1_rom_path: Path,
@@ -888,6 +936,9 @@ def build_vol3_pak(
     *,
     local_3d_bgs: bool,
 ) -> dict:
+    from tools.vol3.validate_vol3_trilogy import validate_all
+    if errors := validate_all():
+        raise ValueError("Trilogy validation failed: " + "; ".join(errors))
     t0 = time.monotonic()
     out_dir.mkdir(parents=True, exist_ok=True)
 
@@ -1041,8 +1092,18 @@ def build_vol3_pak(
     bw1_statics_injected = 0
     if statics_spec_path.is_file():
         statics_spec = json.loads(statics_spec_path.read_text(encoding="utf-8"))
+        all_patches = []
         shrines_by_ent: dict[int, list[dict]] = {}
         for st in statics_spec.get("linked_statics", []):
+            if st["stage"] == "bw2_postgame":
+                if not all_patches:
+                    all_patches = json.loads((ROOT / "data/vol2/trades_gifts.json").read_text())["static_patches"]
+                patch = next(row for row in all_patches if row["species"] == st["species"])
+                script = scr_v2[patch["scr_id"]]
+                battle = struct.unpack_from("<HHH", script, patch["offset"])
+                if battle != (372, st["species_id"], patch["new_level"]) or struct.pack("<H", int(st["bw2_flag"], 16)) not in script:
+                    raise ValueError(f"Missing inherited encounter for {st['species']}")
+                continue
             if st.get("native_bw1_event", True):
                 continue
             b1_zone = int(st["bw1_zone"]) - VOL3_BW1_ZONE_BASE
@@ -1133,6 +1194,7 @@ def build_vol3_pak(
         for ov in tr_spec.get("boss_overrides", []):
             bw1_trainer_overrides[int(ov["bw1_trainer_id"])] = ov
 
+    moves = load_narc(vol2, "a/0/2/1")
     sp_stats = personal_stats(load_narc(vol2, "a/0/1/6"))
 
     # First pass: inspect BW1 route trainer max levels so trdata + trpoke stay 100% format-synced
@@ -1142,7 +1204,7 @@ def build_vol3_pak(
     route_levels, _ = act_one_teams()
     fair_rivals = {int(t) for t in bw1_global_policy.get("fair_opening_rival_tids", [])}
 
-    def remap_and_upgrade_bw1_trainer(tid: int, trdata_blob: bytes, trpoke_blob: bytes) -> tuple[bytes, bytes, list[tuple[int, int]]]:
+    def remap_and_upgrade_bw1_trainer(tid: int, trdata_blob: bytes, trpoke_blob: bytes, *, challenge=False) -> tuple[bytes, bytes, list[tuple[int, int]]]:
         nonlocal bw1_upgraded_route_count
         if len(trdata_blob) < 16:
             return trdata_blob, trpoke_blob, []
@@ -1157,12 +1219,15 @@ def build_vol3_pak(
         ov = bw1_trainer_overrides.get(tid)
         if ov and ov.get("roster"):
             out_d[0] = 0x03  # Gen 5 Format 3: custom moves + held items
-            out_d[3] = len(ov["roster"])
+            roster = ov["roster"]
+            if challenge:
+                roster = [*roster[:-1], ov["challenge_addition"], roster[-1]]
+            out_d[3] = len(roster)
             if "ai_flags" in ov:
                 struct.pack_into("<I", out_d, 12, cur_ai | int(ov["ai_flags"]))
             out_p = bytearray()
             mons: list[tuple[int, int]] = []
-            for m in ov["roster"]:
+            for m in roster:
                 iv = max(0, min(255, int(m.get("iv_byte", 200))))
                 ab = int(m.get("ability_slot", 1)) << 4
                 lv = max(1, min(100, int(m["level"])))
@@ -1202,16 +1267,6 @@ def build_vol3_pak(
     guest_records = encode_guests(vol2, GUESTS, trd_v2)
     for tid, (header, _) in guest_records.items():
         trd_out[tid] = header
-    stats["a/0/9/1"] = {
-        "base": VOL3_BW1_TRAINER_BASE,
-        "added": len(trd_b1),
-        "bw1_handcrafted_bosses": len(bw1_trainer_overrides),
-        "bw1_upgraded_route_trainers": bw1_upgraded_route_count,
-        "johto_escalated_bosses": len(reunion_bosses()),
-        "total": len(trd_out),
-        "bytes": save_narc(vol2, "a/0/9/1", trd_out),
-    }
-
     # TRPOKE (a/0/9/2 <- BW1 a/0/9/3) + Full 1,960-trainer x 3-difficulty TR3D table
     trp_out = pad_and_extend_narc(trp_v2_body, VOL3_BW1_TRAINER_BASE, trp_b1, pad_blob=trp_v2_body[0])
     tr3d_total_trainers = VOL3_BW1_TRAINER_BASE + len(trp_b1)  # 1344 + 616 = 1960
@@ -1221,6 +1276,8 @@ def build_vol3_pak(
     # The rebuilt bank includes all Challenge source IDs and their new slot spreads.
     tr3d_buf[16:len(tr3d_footer)] = tr3d_footer[16:]
 
+    # Native TrainerUtil accepts alternate parties in 871..999. Vol. II uses 871..949.
+    source = 950
     # Populate ALL 616 BW1 trainers (1344..1959) in TR3D across Easy/Normal/Challenge
     for b1_tid, mons in enumerate(bw1_mons_by_tid):
         abs_tid = VOL3_BW1_TRAINER_BASE + b1_tid
@@ -1228,7 +1285,21 @@ def build_vol3_pak(
         if b1_tid in fair_rivals:
             blk = fair_tr3d_block(len(mons))
         else:
-            blk = build_tr3d_trainer_block(sp_stats, mons, is_boss=(b1_tid in bw1_trainer_overrides))
+            roster = bw1_trainer_overrides.get(b1_tid, {}).get("roster", [])
+            categories = [{moves[mid][2] for mid in mon["moves"]} for mon in roster]
+            blk = build_tr3d_trainer_block(sp_stats, mons, is_boss=bool(roster), categories=categories or None)
+            if extra := bw1_trainer_overrides.get(b1_tid, {}).get("challenge_addition"):
+                if source > 999 or any(trd_out[source]) or any(trp_out[source]) or source in guest_records:
+                    raise ValueError(f"Occupied Challenge party {source}")
+                header, party, expanded = remap_and_upgrade_bw1_trainer(
+                    b1_tid, trd_b1_raw[b1_tid], trp_b1_raw[b1_tid], challenge=True)
+                trd_out[source], trp_out[source] = header, party
+                categories.insert(-1, {moves[mid][2] for mid in extra["moves"]})
+                alternate = build_tr3d_trainer_block(sp_stats, expanded, is_boss=True, categories=categories)
+                blk = bytearray(blk)
+                blk[192:] = alternate[192:]
+                struct.pack_into("<H", blk, 206, source)
+                source += 1
         tr3d_buf[base_off : base_off + 288] = blk
 
     for tid, (_, party) in guest_records.items():
@@ -1241,6 +1312,16 @@ def build_vol3_pak(
         offset = 16 + tid * 288
         tr3d_buf[offset:offset + 288] = build_tr3d_trainer_block(sp_stats, members, is_boss=False)
     trp_out.append(bytes(tr3d_buf))
+    stats["a/0/9/1"] = {
+        "base": VOL3_BW1_TRAINER_BASE,
+        "added": len(trd_b1),
+        "bw1_handcrafted_bosses": len(bw1_trainer_overrides),
+        "bw1_upgraded_route_trainers": bw1_upgraded_route_count,
+        "johto_escalated_bosses": len(reunion_bosses()),
+        "total": len(trd_out),
+        "bytes": save_narc(vol2, "a/0/9/1", trd_out),
+    }
+
     stats["a/0/9/2"] = {
         "base": VOL3_BW1_TRAINER_BASE,
         "added": len(trp_b1),
@@ -1249,6 +1330,18 @@ def build_vol3_pak(
         "total": len(trp_out),
         "bytes": save_narc(vol2, "a/0/9/2", trp_out),
     }
+
+    packed_headers = load_narc(vol2, "a/0/9/1")
+    packed_parties = load_narc(vol2, "a/0/9/2")
+    for tid, boss in bw1_trainer_overrides.items():
+        if not boss.get("challenge_addition"):
+            continue
+        mapped = VOL3_BW1_TRAINER_BASE + tid
+        alternate = struct.unpack_from("<H", packed_parties[-1], 16 + mapped * 288 + 206)[0]
+        size = len(boss["roster"]) + 1
+        if (not 950 <= alternate <= 999 or size > 6 or packed_headers[alternate][3] != size
+                or len(packed_parties[alternate]) != size * 18):
+            raise ValueError(f"Invalid packed Challenge roster for Act I trainer {tid}")
 
     # 10b. Merge BW1 Trainer Names (a/0/0/2[190] -> BB2[382]) and Trainer Battle Dialogue
     # (a/0/0/2[189] -> BB2[381], TRTBL a/0/9/0 -> a/0/8/9, TRTBLOFS a/0/9/1 -> a/0/9/0).
@@ -1295,6 +1388,26 @@ def build_vol3_pak(
 
     sys_txt_v2 = load_narc(vol2, "a/0/0/2")
     sys_txt_b1 = load_narc(bw1, "a/0/0/2")
+
+    # FieldTradeInput_Create selects this suffix in Act I. The offer's two
+    # message indices are relative to BW1's own nickname and OT bank.
+    trades = load_narc(vol2, "a/1/6/3")
+    past_trades = load_narc(bw1, "a/1/6/5")
+    if (len(trades), len(past_trades)) != (35, 13):
+        raise ValueError("Unexpected field trade archive sizes")
+    names = parse_gen5_text_entries(sys_txt_v2[37])
+    past_names = parse_gen5_text_entries(sys_txt_b1[35])
+    for record in past_trades:
+        offer = bytearray(record)
+        nickname, trainer = struct.unpack_from("<II", offer, 100)
+        if len(offer) != 108 or max(nickname, trainer) >= len(past_names):
+            raise ValueError("Invalid BW1 field trade")
+        struct.pack_into("<II", offer, 100, len(names) + nickname, len(names) + trainer)
+        trades.append(bytes(offer))
+    for idx, (words, flag) in enumerate(past_names):
+        names.append((rekey_gen5_words(words, idx, len(names)), flag))
+    sys_txt_v2[37] = pack_gen5_text_bank(names)
+    save_narc(vol2, "a/1/6/3", trades)
 
     # Trainer names: BB2[382] + pad to VOL3_BW1_TRAINER_BASE + BW1[190]
     v2_names = parse_gen5_text_entries(sys_txt_v2[382])
@@ -1421,6 +1534,7 @@ def build_vol3_pak(
 
     # 11. Wild Encounters (a/1/2/7 <- BW1 a/1/2/6) + Vol. 3 Trilogy Ecological Rebalance
     enc_v2 = list(load_narc(vol2, "a/1/2/7"))
+    original_encounters = enc_v2.copy()
     enc_b1 = list(load_narc(bw1, "a/1/2/6"))
 
     ENC_METHOD_LAYOUT = (
@@ -1557,12 +1671,21 @@ def build_vol3_pak(
         "bytes": save_narc(vol2, "a/0/1/2", [bytes(zd_out)]),
     }
 
-    # 12b. Act I Pokédex Habitat List (a/2/9/6 [62] table + one file per BW1 place with encounters)
-    stats["a/2/9/6"] = build_bw1_habitats(load_narc(vol2, "a/2/9/6"), zd_b1, enc_out)
-    save_narc(vol2, "a/2/9/6", stats["a/2/9/6"].pop("files"))
-
-    # 12c. Act I Pokédex area maps (a/1/7/6), drawn on BW1's town map
-    area = load_narc(vol2, "a/1/7/6")
+    # Derive all dex pages after the last encounter overlay, including the original Unova map.
+    from tools.vol3.habitats import compile_habitats, check_ecology
+    from tools.vol2.vol2_lib import rebuild_pokedex_area_narc
+    final_enc = ndspy.narc.NARC(vol2.getFileByName("a/1/2/7"))
+    check_milestone_sources(vol2, original_encounters, final_enc.files)
+    stats["ecology"] = check_ecology(final_enc.files, enc_spec["routes"])
+    habitats = compile_habitats(load_narc(vol2, "a/2/9/6"), zd_v2, zd_b1, final_enc,
+                                ZONE_STRUCT, build_bw1_habitats)
+    packed = habitats.pop("files")
+    save_narc(vol2, "a/2/9/6", packed)
+    if load_narc(vol2, "a/2/9/6") != packed:
+        raise ValueError("Habitat archive readback failed")
+    stats["a/2/9/6"] = habitats
+    area = rebuild_pokedex_area_narc(final_enc, *(ndspy.narc.NARC(vol2.getFileByName(path))
+                                        for path in ("a/0/1/2", "a/0/8/5", "a/1/7/6")))[0].files
     area_b1 = build_bw1_area_maps(area, load_narc(bw1, "a/0/8/6")[0], zd_b1, enc_out)
     stats["a/1/7/6"] = {"base": VOL3_BW1_AREA_FILE_BASE, "added": len(area_b1), "bytes": save_narc(vol2, "a/1/7/6", area + area_b1)}
 

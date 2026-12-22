@@ -40,7 +40,7 @@ const mapGroups: Record<string, readonly string[]> = {
   nimbasa: ['v3-lm-nimbasa', 'v3-lm-nimbasa-park', 'v3-lm-nimbasa-gym'],
   r16: ['383', '385'],
   r5: ['329'],
-  'driftveil-bridge': ['v3-lm-driftveil-bridge'],
+  'driftveil-bridge': ['v3-lm-driftveil-bridge', '253'],
   driftveil: ['96', 'bw1_cold_storage', 'v3-lm-cold-freezer', 'v3-lm-driftveil-gym'],
   r6: ['331', '333'],
   chargestone: ['195', '196', '197'],

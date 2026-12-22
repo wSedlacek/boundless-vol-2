@@ -2,12 +2,47 @@ diff --git a/port/game/src/bb2_ext_save.c b/port/game/src/bb2_ext_save.c
 index 49beecf..94b32f4 100644
 --- a/port/game/src/bb2_ext_save.c
 +++ b/port/game/src/bb2_ext_save.c
-@@ -1942,3 +1942,33 @@ const uint8_t *bb2_ext_get_hvar_buf(uint16_t *out_len)
+@@ -1,4 +1,5 @@
+ #include "bb2_ext_save.h"
++#include "vol3_save_timeskip.h"
+ #include "bb2_compat.h"
+ #include "bb2_sha256.h"
+ #if !defined(BB2_HOST_TEST)
+@@ -763,3 +764,5 @@
++    if (!vol3_save_load_from_flash(ctx->flash_read, hdrs[slot].slot_sha256, hdrs[slot].ext_generation))
++        return false;
+     sActiveHdr = hdrs[slot];
+     sExt.active_slot = slot;
+     sExt.payload_size = psz;
+@@ -966,7 +969,10 @@
+         return BB2_SAVE_LOAD_OK;
+     }
+     if (stock_load_result == BB2_SAVE_LOAD_OK_PARTIAL) {
+-        (void)load_ext_from_flash(ctx);
++        if (!load_ext_from_flash(ctx)) {
++            sExt.faulted = 1;
++            return BB2_SAVE_LOAD_BROKEN;
++        }
+ #if !defined(BB2_HOST_TEST)
+         if (ctx->data != NULL && ctx->get_block_offset != NULL) {
+             bb2_col_sync_themes_from_cfg(ctx->data + ctx->get_block_offset(ctx->sv, 0x1Bu));
+@@ -1308,6 +1314,12 @@
+             sExt.save_phase = 0;
+             return BB2_SAVE_STEP_NG;
+         }
++        /* Stage before stock writes. An interrupted save still selects the old binding. */
++        if (!vol3_save_write_to_flash(ctx->flash_write, sPendingHdr.slot_sha256)) {
++            sExt.faulted = 1;
++            sExt.save_phase = 0;
++            return BB2_SAVE_STEP_NG;
++        }
+         sExt.save_phase = 2u;
+         /* Fall through into phase 2 */
+     }
+@@ -1942,3 +1954,31 @@ const uint8_t *bb2_ext_get_hvar_buf(uint16_t *out_len)
      if (out_len != NULL) *out_len = (uint16_t)sizeof(sHvarBuf);
      return sHvarBuf;
  }
-+
-+#include "vol3_save_timeskip.h"
 +
 +bool vol3_checkpoint_campaign(void *data, uint32_t size, bool restore)
 +{

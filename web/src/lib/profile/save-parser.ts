@@ -1,3 +1,5 @@
+import { mainDigest, slotDigest } from './bank-digest';
+import { campaignSlots, matchesCampaign } from './vol3-binding';
 import { Data, Effect } from 'effect';
 import type { BoxEntry } from '../box-utils';
 import { NATURE_LIST } from '../damage-calc';
@@ -277,21 +279,14 @@ export function stripDesmumeFooter(buf: ArrayBuffer | Uint8Array): Uint8Array | 
   return null;
 }
 
-export function parseVol3Metadata(a: Uint8Array, v: DataView): Vol3SaveSummary | null {
+export function parseVol3Metadata(a: Uint8Array, v: DataView, slot: number): Vol3SaveSummary | null {
   if (a.length < VOL3_SAVE_SIZE) {
     return null;
   }
   let bestOff = -1;
   let bestGen = -1n;
-  for (const off of [0x0f_c0_00, 0x0f_e0_00]) {
-    if (readAscii(a, off, 4) !== 'V3BW') {
-      continue;
-    }
-    if (readAscii(a, off + 0x1f_f0, 16) !== 'VOL3-COMMIT-v3!!') {
-      continue;
-    }
-    const ver = v.getUint16(off + 4, true);
-    if (ver < 1 || ver > 16) {
+  for (const off of campaignSlots) {
+    if (!matchesCampaign(a, off, slot)) {
       continue;
     }
     const gen = BigInt(v.getUint32(off + 8, true)) | (BigInt(v.getUint32(off + 12, true)) << 32n);
@@ -314,24 +309,8 @@ export function parseVol3Metadata(a: Uint8Array, v: DataView): Vol3SaveSummary |
   const memoryLinkFlags = v.getUint32(bestOff + 56, true);
   const bw1MegaStoneCount = a[bestOff + 72] ?? 0;
   const vaultUnlocked = Boolean(a[bestOff + 73]);
-  let vaultMonCount = v.getUint16(bestOff + 74, true);
+  const vaultMonCount = v.getUint16(bestOff + 74, true);
   const vaultClaimedCount = v.getUint16(bestOff + 1530, true);
-
-  // Cross-check active committed V3PC vault slot (0x100000 / 0x140000) for authoritative count if present
-  let bestVaultGen = -1n;
-  for (const vOff of [0x10_00_00, 0x14_00_00]) {
-    if (readAscii(a, vOff, 4) !== 'V3PC') {
-      continue;
-    }
-    if (readAscii(a, vOff + 0x3_ff_f0, 16) !== 'V3PC-COMMIT-v1!!') {
-      continue;
-    }
-    const vGen = BigInt(v.getUint32(vOff + 16, true)) | (BigInt(v.getUint32(vOff + 20, true)) << 32n);
-    if (vGen > bestVaultGen) {
-      bestVaultGen = vGen;
-      vaultMonCount = v.getUint16(vOff + 6, true);
-    }
-  }
 
   return {
     version,
@@ -535,6 +514,18 @@ export function parseBb2Save(buf: ArrayBuffer | Uint8Array, options: SaveParseOp
     if (length < 5 * 512 || length > 0x2_00_00 - 0x80) {
       continue;
     }
+    if (a.length === VOL3_SAVE_SIZE) {
+      const matchesBank = [0, 0xc_50_00].some(
+        (base) => u32(base + 0x3_62_b4) === u32(o + 20) && mainDigest(a, base).every((b, i) => a[o + 52 + i] === b),
+      );
+      if (
+        !matchesBank ||
+        readAscii(a, o + 0x1_ff_f0, 16) !== 'B2DEX-COMMIT-v1!' ||
+        !slotDigest(a.subarray(o), length).every((b, i) => a[o + 84 + i] === b)
+      ) {
+        continue;
+      }
+    }
     const caught: Array<number> = [];
     const seen: Array<number> = [];
     const shinyDex: Array<number> = [];
@@ -568,7 +559,13 @@ export function parseBb2Save(buf: ArrayBuffer | Uint8Array, options: SaveParseOp
       message: options.dexBlockError ?? 'No valid B2DEXEXT extended save block found.',
     });
   }
-  slots.sort((x, y) => (y.seq - x.seq) | 0);
+  slots.sort(
+    (x, y) =>
+      (y.seq - x.seq) | 0 ||
+      (a.length === VOL3_SAVE_SIZE
+        ? Number(v.getBigUint64(y.offset + 28, true) - v.getBigUint64(x.offset + 28, true))
+        : 0),
+  );
   const slot = slots[0];
   if (!slot) {
     throw new SaveParseError({
@@ -933,7 +930,13 @@ export function parseBb2Save(buf: ArrayBuffer | Uint8Array, options: SaveParseOp
   const shadowPpUp = activeFlags.has(0x05_2b);
   const schoolComplete = activeFlags.has(0x30_90);
 
-  const vol3 = parseVol3Metadata(a, v);
+  const vol3 = parseVol3Metadata(a, v, slot.offset);
+  if (a.length === VOL3_SAVE_SIZE && !vol3) {
+    throw new SaveParseError({
+      reason: 'dex-block',
+      message: options.dexBlockError ?? 'No matching campaign metadata.',
+    });
+  }
   const effectiveUnovaBadgeMask = vol3 && vol3.era === 'bw1' ? vol3.bw1BadgeMask : unovaBadgeMask;
 
   const parsed: ParsedSave = {

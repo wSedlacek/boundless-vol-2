@@ -1,3 +1,4 @@
+import { guideData } from './vol3-guide-data';
 import campaign from '../../../research/snapshots/campaign_snapshot.json';
 import type { GuideEdition } from './state.svelte';
 import type { Starter } from './types';
@@ -88,6 +89,10 @@ function openingGyms(starter: Starter) {
       }
       for (const route of routes) {
         const area = cleanVol3DisplayName(route.name);
+        // Fennel gives Cut after the first badge. The monkey gift is outside the ruins.
+        if (chapterIndex === 0 && area === 'Dreamyard') {
+          continue;
+        }
         for (const [method, entries] of Object.entries(route.methods)) {
           if (vol3MethodUnlockPhase(method, chapterIndex) !== 'now') {
             continue;
@@ -166,7 +171,17 @@ function laterGyms() {
         active.set(area.name, methods);
       }
     }
-    const answers = gym.answers.filter((a) => !active.get(a.area)?.[methodsByName[a.method] ?? '']);
+    // Several floors share a display name. An overlay only replaces its own table.
+    const answers = gym.answers.flatMap((a) => {
+      const source = guideData.plannerSources.find((s) => s.gym === gym.id && s.species === a.species);
+      if (!source) {
+        return [a];
+      }
+      if (trilogyMethods.get(source.encId)?.[methodsByName[a.method] ?? '']) {
+        return [];
+      }
+      return [active.has(a.area) ? { ...a, area: source.location } : a];
+    });
     for (const [area, methods] of active) {
       for (const [method, entries] of Object.entries(methods)) {
         for (const slot of entries) {
@@ -189,7 +204,9 @@ function laterGyms() {
         if (p) {
           result[name] = p;
         } else {
-          delete result[name];
+          if (!answers.some((answer) => answer.area === name && answer.method === 'grass')) {
+            delete result[name];
+          }
         }
       }
       return result;

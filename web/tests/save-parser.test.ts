@@ -1,3 +1,5 @@
+import { mainDigest, slotDigest } from '../src/lib/profile/bank-digest';
+import { Sha256 } from '../src/lib/sha256';
 import { expect, test } from 'bun:test';
 import { required } from '../src/lib/required';
 import { planOwnedEntries } from '../src/lib/profile/dex-planner';
@@ -414,6 +416,12 @@ test('parseBb2Save decodes native 2 MiB Boundless Vol. 3 saves with dual-bank V3
   vol3.set(base1M, 0);
   const dv = new DataView(vol3.buffer);
 
+  dv.setBigUint64(0x8_00_00 + 28, 2n, true);
+  dv.setUint32(0x3_62_b4, 9, true);
+  vol3.set(mainDigest(vol3, 0), 0x8_00_00 + 52);
+  vol3.set(slotDigest(vol3.subarray(0x8_00_00), 0x60_00), 0x8_00_00 + 84);
+  writeAscii(vol3, 0x9_ff_f0, 'B2DEX-COMMIT-v1!');
+  const seal = (off: number) => vol3.set(new Sha256().update(vol3.subarray(off, off + 2948)).digestBytes(), off + 2948);
   // Older committed Slot A at 0x0FC000 (gen=2, BW1 era with 5 badges)
   writeAscii(vol3, 0x0f_c0_00, 'V3BW');
   dv.setUint16(0x0f_c0_04, 3, true);
@@ -443,6 +451,7 @@ test('parseBb2Save decodes native 2 MiB Boundless Vol. 3 saves with dual-bank V3
   dv.setUint16(0x0f_e0_4a, 64, true); // vault_mon_count
   dv.setUint16(0x0f_e0_00 + 1530, 12, true); // vault_claimed_count
 
+  seal(0xf_c0_00);
   const rolledBack = parseBb2Save(vol3);
   expect(rolledBack.vol3?.generation).toBe(2);
   expect(rolledBack.vol3?.era).toBe('bw1');
@@ -450,7 +459,15 @@ test('parseBb2Save decodes native 2 MiB Boundless Vol. 3 saves with dual-bank V3
   expect(rolledBack.unovaBadgeMask).toBe(0x1f);
 
   // Now write Slot B's commit marker & committed V3PC Vault Slot A
-  writeAscii(vol3, 0x0f_e0_00 + 0x1f_f0, 'VOL3-COMMIT-v3!!');
+  seal(0xf_e0_00);
+  vol3.set(
+    new Sha256()
+      .update(vol3.subarray(0x8_00_00 + 84, 0x8_00_00 + 116))
+      .update(vol3.subarray(0xf_e0_00 + 2948, 0xf_e0_00 + 2980))
+      .digestBytes()
+      .subarray(0, 16),
+    0xf_ff_f0,
+  );
   writeAscii(vol3, 0x10_00_00, 'V3PC');
   dv.setUint16(0x10_00_04, 1, true);
   dv.setUint16(0x10_00_06, 64, true);

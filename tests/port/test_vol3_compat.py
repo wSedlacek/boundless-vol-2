@@ -100,6 +100,8 @@ class TestVol3Compat(unittest.TestCase):
 #include "vol3_save_timeskip.h"
 #include "vol3_bw1_offsets.h"
 
+static uint8_t binding[32];
+static bool failBody;
 static uint8_t sMockFlash[VOL3_SAVE_TOTAL_BYTES];
 
 static bool mock_flash_read(uint32_t addr, void *dst, uint32_t len) {
@@ -110,6 +112,7 @@ static bool mock_flash_read(uint32_t addr, void *dst, uint32_t len) {
 
 static bool mock_flash_write(uint32_t addr, const void *src, uint32_t len) {
     if (addr + len > sizeof(sMockFlash)) return false;
+    if (failBody && len == sizeof(Vol3SaveState)) return false;
     memcpy(sMockFlash + addr, src, len);
     return true;
 }
@@ -134,11 +137,12 @@ int main(int argc, char **argv) {
 
     assert(argc == 2);
     (void)argv[1];
+    vol3_save_set_flash_io(mock_flash_read, mock_flash_write);
     memset(sMockFlash, 0xFF, sizeof(sMockFlash));
 
     vol3_save_reset_all();
     assert(!vol3_is_bw1_era());
-    assert(!vol3_save_load_from_flash(mock_flash_read));
+    assert(!vol3_save_load_from_flash(mock_flash_read, binding, 0));
 
     /* In BW2 era, raw BW2 flags (0x0100) do NOT route into Vol3 BW1 buffer */
     assert(vol3_event_work_get_flag_byte(0x0100u, NULL) == NULL);
@@ -226,7 +230,8 @@ int main(int argc, char **argv) {
     assert(vol3_save_get_state()->bw1_completed == 1u);
     assert(vol3_is_bw1_era()); /* The outgoing team must still be available for the vault. */
     assert(vol3_static_is_flag_suppressed(0x6B18u, true)); /* Archived eastern Unova shrine. */
-    vol3_static_on_flag_set(0x0B18u, true);
+    /* INHERITED_BATTLES */
+    vol3_static_on_species_captured(967u, 0u, true);
     assert(vol3_static_is_flag_suppressed(0x31A0u, false)); /* BW2 Victory Road Diancie suppressed! */
 
     /* Reshiram (bit 32): catching Reshiram (643) in BW1 N's Castle sets bit 32 without matching flag 0x0000 in BW2 */
@@ -248,7 +253,17 @@ int main(int argc, char **argv) {
 
     /* Badges + First native flash write (Slot B, gen=1) */
     assert(vol3_bw1_badge_count() == 8);
-    assert(vol3_save_write_to_flash(mock_flash_write));
+    assert(vol3_save_write_to_flash(mock_flash_write, binding));
+
+    failBody = true;
+    for (int retry = 0; retry < 2; retry++)
+        assert(!vol3_save_write_to_flash(mock_flash_write, binding));
+    failBody = false;
+    assert(vol3_save_load_from_flash(mock_flash_read, binding, 0));
+    assert(vol3_save_get_state()->generation == 1);
+    binding[0] = 1;
+    assert(!vol3_save_load_from_flash(mock_flash_read, binding, 0));
+    assert(vol3_bw1_badge_count() == 8);
 
     /* Full PC + Party Legacy Vault streaming write (60 mons = 6 party + 54 PC mons) */
     assert(vol3_vault_write_begin(mock_flash_write));
@@ -280,18 +295,25 @@ int main(int argc, char **argv) {
     vol3_save_set_vault_claimed_count(0u);
 
     /* Second native flash write (Slot A, gen=2) */
-    assert(vol3_save_write_to_flash(mock_flash_write));
+    assert(vol3_save_write_to_flash(mock_flash_write, binding));
 
     /* Reset RAM and reload directly from native 2 MiB save.sav flash image */
     vol3_save_reset_all();
     assert(vol3_save_get_state()->bw1_completed == 0u);
-    assert(vol3_save_load_from_flash(mock_flash_read));
+    assert(vol3_save_load_from_flash(mock_flash_read, binding, 0));
     assert(vol3_save_get_state()->bw1_completed == 1u);
     assert(vol3_save_is_bw2_intro_pending());
     assert(vol3_save_is_bw1_mega_ring_claimed());
     assert(vol3_save_get_bw1_mega_stone_count() == 2u);
     assert(vol3_save_get_bw1_mega_stone(1u) == 665u);
     assert(vol3_static_is_flag_suppressed(0x0322u, false));
+
+    /* An interrupted newer archive with the same count must not replace this team. */
+    assert(vol3_vault_write_begin(mock_flash_write));
+    uint8_t other[VOL3_BOX_MON_RAW_BYTES] = {99};
+    for (unsigned i = 0; i < 60; i++) assert(vol3_vault_write_mon(mock_flash_write, other));
+    assert(vol3_vault_write_commit(mock_flash_write));
+    assert(vol3_save_load_from_flash(mock_flash_read, binding, 0));
 
     /* Stream all 60 vaulted BW1 PC+Party mons back out and verify byte-exact fidelity */
     uint16_t vc = vol3_vault_read_begin(mock_flash_read);
@@ -304,37 +326,39 @@ int main(int argc, char **argv) {
         assert(got[135] == (uint8_t)((i * 7u) & 0xFFu));
     }
 
-    /* Power-loss rollback test: corrupt newest metadata slot -> recover prior committed slot */
+    /* Only the matching main bank may recover its previous campaign. */
     sMockFlash[VOL3_FLASH_SLOT_A_OFFSET + 16] ^= 0xFFu;
     vol3_save_reset_all();
-    assert(vol3_save_load_from_flash(mock_flash_read));
+    assert(!vol3_save_load_from_flash(mock_flash_read, binding, 0));
+    binding[0] = 0;
+    assert(vol3_save_load_from_flash(mock_flash_read, binding, 0));
     assert(vol3_is_bw1_era());
     assert(vol3_bw1_badge_count() == 8);
 
     /* Erase wipes both metadata slots AND Full PC Vault cleanly */
     assert(vol3_save_erase_from_flash(mock_flash_write));
-    assert(!vol3_save_load_from_flash(mock_flash_read));
+    assert(!vol3_save_load_from_flash(mock_flash_read, binding, 0));
     assert(vol3_vault_read_begin(mock_flash_read) == 0u);
 
     vol3_save_set_flash_io(mock_flash_read, mock_flash_write);
     vol3_save_after_iris();
-    assert(vol3_save_write_to_flash(mock_flash_write));
+    assert(vol3_save_write_to_flash(mock_flash_write, binding));
     vol3_save_reset_all();
-    assert(vol3_save_load_from_flash(mock_flash_read));
+    assert(vol3_save_load_from_flash(mock_flash_read, binding, 0));
     assert(vol3_save_get_state()->bw2_intro_pending == VOL3_SCENE_MEMORIES);
     uint8_t blocks[4097] = {42}, extra[3] = {1, 2, 3};
     blocks[4096] = 73;
     assert(vol3_rosa_checkpoint(blocks, sizeof(blocks), extra, sizeof(extra), false));
     vol3_save_clear_bw2_intro_pending();
     vol3_set_active_era(VOL3_ERA_BW1);
-    assert(vol3_save_write_to_flash(mock_flash_write));
+    assert(vol3_save_write_to_flash(mock_flash_write, binding));
     vol3_save_reset_all();
-    assert(vol3_save_load_from_flash(mock_flash_read));
+    assert(vol3_save_load_from_flash(mock_flash_read, binding, 0));
     assert(vol3_is_bw1_era());
     vol3_save_mark_bw1_completed(0, 1, name);
-    assert(vol3_save_write_to_flash(mock_flash_write));
+    assert(vol3_save_write_to_flash(mock_flash_write, binding));
     vol3_save_reset_all();
-    assert(vol3_save_load_from_flash(mock_flash_read));
+    assert(vol3_save_load_from_flash(mock_flash_read, binding, 0));
     assert(vol3_is_bw1_era() && vol3_save_get_state()->bw2_intro_pending == VOL3_SCENE_RETURN);
     vol3_timeskip_archive_bw1_team(fake_mons, 2u, 0u, 1u, name);
     assert(vol3_save_get_state()->bw2_intro_pending == VOL3_SCENE_RETURN);
@@ -353,21 +377,44 @@ int main(int argc, char **argv) {
     vol3_save_start_campaign();
     vol3_set_active_era(VOL3_ERA_BW1);
     vol3_save_mark_bw1_completed(0, 1, name);
-    assert(vol3_save_write_to_flash(mock_flash_write));
+    assert(vol3_save_write_to_flash(mock_flash_write, binding));
     vol3_save_reset_all();
-    assert(vol3_save_load_from_flash(mock_flash_read));
+    assert(vol3_save_load_from_flash(mock_flash_read, binding, 0));
     assert(vol3_is_bw1_era() && vol3_save_get_state()->bw2_intro_pending == VOL3_SCENE_TWO_YEARS_LATER);
     vol3_timeskip_archive_bw1_team(fake_mons, 2u, 0u, 1u, name);
     assert(vol3_save_get_state()->bw2_intro_pending == VOL3_SCENE_TWO_YEARS_LATER);
     vol3_save_clear_bw2_intro_pending();
     vol3_save_after_iris();
-    assert(vol3_save_write_to_flash(mock_flash_write));
+    assert(vol3_save_write_to_flash(mock_flash_write, binding));
     vol3_save_reset_all();
-    assert(vol3_save_load_from_flash(mock_flash_read));
+    assert(vol3_save_load_from_flash(mock_flash_read, binding, 0));
     assert(vol3_save_get_state()->bw2_intro_pending == VOL3_SCENE_MEETING);
     vol3_save_clear_bw2_intro_pending();
     assert(vol3_save_take_reunion());
     assert(!vol3_save_take_reunion());
+    assert(vol3_reunited() && !vol3_playing_hilbert());
+    uint8_t rosa[32] = {1}, hilbert[32] = {2};
+    vol3_set_partner(hilbert);
+    vol3_swap_partner(rosa);
+    assert(rosa[0] == 2 && vol3_playing_hilbert());
+    uint8_t events[1246] = {11};
+    vol3_store_events(events);
+    events[0] = 22;
+    uint64_t before = vol3_save_get_state()->generation;
+    vol3_cross_time(events, 66);
+    assert(vol3_is_bw1_era() && events[0] == 11 && vol3_save_get_state()->return_cap == 66);
+    assert(vol3_save_get_state()->generation == before);
+    events[0] = 33;
+    assert(vol3_save_write_to_flash(mock_flash_write, binding));
+    vol3_save_reset_all();
+    assert(vol3_save_load_from_flash(mock_flash_read, binding, 0));
+    assert(vol3_is_bw1_era() && vol3_playing_hilbert());
+    vol3_swap_partner(rosa);
+    assert(rosa[0] == 1 && !vol3_playing_hilbert());
+    vol3_cross_time(events, 0);
+    assert(!vol3_is_bw1_era() && events[0] == 22);
+    vol3_cross_time(events, 68);
+    assert(vol3_is_bw1_era() && events[0] == 33 && vol3_save_get_state()->return_cap == 68);
     return 0;
 }
 """
@@ -376,7 +423,14 @@ int main(int argc, char **argv) {
             main_c = tdir / "test_vol3.c"
             bin_path = tdir / "test_vol3"
             save_path = tdir / "vol3_ext.bin"
-            main_c.write_text(harness, encoding="utf-8")
+            linked = json.loads((ROOT / "data/vol3/statics.json").read_text())["linked_statics"]
+            inherited = [row for row in linked if row["stage"] == "bw2_postgame"]
+            self.assertEqual(len(inherited), 18)
+            checks = "\n".join(
+                f'assert(!vol3_static_is_flag_suppressed({row["bw2_flag"]}u, false));'
+                for row in inherited
+            )
+            main_c.write_text(harness.replace("/* INHERITED_BATTLES */", checks), encoding="utf-8")
             cmd = [
                 "cc",
                 "-std=c11",
@@ -393,6 +447,17 @@ int main(int argc, char **argv) {
             ]
             subprocess.run(cmd, check=True)
             subprocess.run([str(bin_path), str(save_path)], check=True)
+
+    def test_boss_training_follows_damaging_moves(self):
+        salamence = (95, 135, 80, 100, 110, 80)
+        lucario = (70, 110, 70, 90, 115, 70)
+        choose = trainer_profiles.choose_nature_and_evs
+        nature, evs = choose(salamence, 508, {0, 2})
+        self.assertEqual((nature, evs[1], evs[4]), (10, 0, 252))
+        nature, evs = choose(lucario, 508, {1})
+        self.assertEqual((nature, evs[1], evs[4]), (13, 252, 0))
+        for categories in ({0}, {1, 2}):
+            self.assertEqual(choose(salamence, 508, categories), choose(salamence, 508))
 
     def test_route_party_upgrade_uses_team_level_and_preserves_moves_and_items(self):
         policy = json.loads((ROOT / "data/vol3/bw1_trainers.json").read_text())["global_bw1_trainer_policy"]
@@ -413,6 +478,25 @@ int main(int argc, char **argv) {
             bytes([2, 0, 0, 1]), ace + struct.pack("<H", 158), stats, policy,
         )
         self.assertEqual(struct.unpack_from("<H", original, 8)[0], 158)
+
+    def test_act_one_milestones_reject_late_recruits_and_recycled_tactics(self):
+        from tools.vol3.validate_vol3_trilogy import check_milestones
+
+        def load(name):
+            return json.loads((ROOT / "data/vol3" / f"{name}.json").read_text())
+
+        milestones = load("curriculum")["milestones"]
+        routes = load("bw1_encounters")["routes"]
+        bosses = {b["bw1_trainer_id"]: b for b in load("bw1_trainers")["boss_overrides"]}
+        teams = load("trainer_teams")
+        opening = milestones[0]
+        opening["intended_solutions"][0].update(species="Munna", enc_id=3)
+        opening["intended_solutions"][1].update(species="Mareep", enc_id=78)
+        teams["764"]["pokemon"][0]["moves"] = opening["signature"]["moves"]
+        errors = check_milestones(milestones, routes, bosses, teams)
+        self.assertTrue(any("pre-battle answer Munna" in e for e in errors))
+        self.assertTrue(any("reused" in e and "Mareep" in e for e in errors))
+        self.assertTrue(any("Act II trainer 764" in e for e in errors))
 
     def test_vol3_redux_balance_specs(self):
         from tools.vol3 import validate_vol3_trilogy

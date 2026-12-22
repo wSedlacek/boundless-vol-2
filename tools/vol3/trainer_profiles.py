@@ -4,14 +4,17 @@ import struct
 Stats = tuple[int, int, int, int, int, int]
 
 
-def choose_nature_and_evs(stats: Stats, ev_budget: int) -> tuple[int, tuple[int, int, int, int, int, int]]:
+def choose_nature_and_evs(stats: Stats, ev_budget: int, categories: set[int] | None = None) -> tuple[int, tuple[int, int, int, int, int, int]]:
     # Gen 5 Nature IDs: 3=Adamant(+Atk-SpA), 13=Jolly(+Spe-SpA), 15=Modest(+SpA-Atk),
     # 10=Timid(+Spe-Atk), 5=Bold(+Def-Atk), 8=Impish(+Def-SpA), 20=Calm(+SpD-Atk), 23=Careful(+SpD-SpA)
     hp, atk, dfn, spe, spa, spd = stats
+    # Mixed sets retain the base-stat preference. Status moves never select a damage stat.
+    attacks = (categories or set()) & {1, 2}
+    physical = attacks == {1} if len(attacks) == 1 else atk >= spa
     half = min(252, ev_budget // 2)
     rem = min(252, max(0, ev_budget - half * 2))
     if max(atk, spa) >= max(dfn, spd):
-        if atk >= spa:
+        if physical:
             nat = 13 if spe >= 85 else 3
             evs = (rem, half, 0, half, 0, 0) if spe >= 65 else (half, half, rem, 0, 0, 0)
         else:
@@ -19,15 +22,15 @@ def choose_nature_and_evs(stats: Stats, ev_budget: int) -> tuple[int, tuple[int,
             evs = (rem, 0, 0, half, half, 0) if spe >= 65 else (half, 0, 0, 0, half, rem)
     else:
         if dfn >= spd:
-            nat = 8 if atk >= spa else 5
+            nat = 8 if physical else 5
             evs = (half, 0, half, 0, 0, rem)
         else:
-            nat = 23 if atk >= spa else 20
+            nat = 23 if physical else 20
             evs = (half, 0, rem, 0, 0, half)
     return nat, evs
 
 
-def build_tr3d_trainer_block(sp_stats: dict[int, Stats], mons: list[tuple[int, int]], is_boss: bool, is_johto_boss: bool = False) -> bytes:
+def build_tr3d_trainer_block(sp_stats: dict[int, Stats], mons: list[tuple[int, int]], is_boss: bool, is_johto_boss: bool = False, *, categories: list[set[int]] | None = None) -> bytes:
     # 3 diffs (0=Easy, 1=Normal, 2=Challenge) x 6 slots x 16 bytes = 288 bytes
     max_lv = max((lv for _, lv in mons), default=10)
     out = bytearray(288)
@@ -56,7 +59,7 @@ def build_tr3d_trainer_block(sp_stats: dict[int, Stats], mons: list[tuple[int, i
                 iv_val = (8, 14, 20)[diff]
                 ev_bud = (0, 40, 100)[diff]
         for s_idx, (sp, _lv) in enumerate(mons[:6]):
-            nat, evs = choose_nature_and_evs(sp_stats.get(sp, (70, 70, 70, 70, 70, 70)), ev_bud)
+            nat, evs = choose_nature_and_evs(sp_stats.get(sp, (70, 70, 70, 70, 70, 70)), ev_bud, categories[s_idx] if categories else None)
             flags = 0x07 if ev_bud > 0 else 0x03
             off = diff * 96 + s_idx * 16
             struct.pack_into(

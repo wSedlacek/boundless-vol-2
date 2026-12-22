@@ -1,0 +1,66 @@
+diff --git a/include/app/box/box_bmp.h b/include/app/box/box_bmp.h
+--- a/include/app/box/box_bmp.h
++++ b/include/app/box/box_bmp.h
+@@ -19,4 +19,5 @@
+     BOX_RELEASE_MESSAGE_LAST_POKEMON,
+     BOX_RELEASE_MESSAGE_FUSED_KYUREM,
++    BOX_RELEASE_MESSAGE_CELEBI,
+     BOX_RELEASE_MESSAGE_NONE = 0xffff,
+ };
+diff --git a/src/app/box/box_bmp.c b/src/app/box/box_bmp.c
+--- a/src/app/box/box_bmp.c
++++ b/src/app/box/box_bmp.c
+@@ -647,4 +647,17 @@
+         messageId = BoxWindows_Text_CantReleaseEgg;
+         break;
++    case BOX_RELEASE_MESSAGE_CELEBI: {
++        static const u16 message[] = {
++            'C','e','l','e','b','i',' ','c','a','n','n','o','t',' ','b','e',' ',
++            'r','e','l','e','a','s','e','d','.',0xffff
++        };
++        Box2AppWork *app = syswk->app;
++        DrawMessageWindowFrame(syswk, app->windows[index].window);
++        GFL_StringBufLoadString(app->expandBuf, message);
++        PrintWindow_Print(&app->windows[index], app->printQueue, 0, 0, app->expandBuf, app->font, BOX_COLOR_MESSAGE);
++        PushWindowScreen(&app->windows[index]);
++        Box2Obj_HideButtons(syswk);
++        return;
++    }
+     case BOX_RELEASE_MESSAGE_FUSED_KYUREM:
+         messageId = BoxWindows_Text_CantReleaseFusedKyurem;
+diff --git a/src/app/box/box_sequence.c b/src/app/box/box_sequence.c
+--- a/src/app/box/box_sequence.c
++++ b/src/app/box/box_sequence.c
+@@ -10,4 +10,5 @@
+ #include "constants/arc.h"
+ #include "constants/pokemon.h"
++#include "constants/species.h"
+ #include "constants/sound.h"
+ #include "gfl/archive/archive_arc_tool.h"
+@@ -6024,4 +6025,6 @@
+         if (PML_PkmGetParam(pkm, PKM_PARAM_IS_EGG, NULL) != 0) {
+             msg = BOX_RELEASE_MESSAGE_EGG;
++        } else if (species == SPECIES_CELEBI) {
++            msg = BOX_RELEASE_MESSAGE_CELEBI;
+         } else if (isKyuremTransformed(species, form)) {
+             msg = BOX_RELEASE_MESSAGE_FUSED_KYUREM;
+diff --git a/src/app/party_list/party_list_system.c b/src/app/party_list/party_list_system.c
+--- a/src/app/party_list/party_list_system.c
++++ b/src/app/party_list/party_list_system.c
+@@ -1486,5 +1486,6 @@
+     if (items[0] == PARTY_LIST_MENU_SUMMARY && items[1] == PARTY_LIST_MENU_FIELD_MOVES &&
+         bb2_nuzlocke_is_pkm_dead(work->pkm)) {
+-        if (PokemonParty_GetPkmCount(work->param->party) > 1) {
++        if (PokemonParty_GetPkmCount(work->param->party) > 1 &&
++            PokemonParty_GetParam(work->pkm, PKM_PARAM_SPECIES, NULL) != SPECIES_CELEBI) {
+             items[0] = PARTY_LIST_MENU_SELECT;
+             items[1] = PARTY_LIST_MENU_BACK;
+@@ -2415,4 +2416,8 @@
+         u16 held;
+         bb2_nuzlocke_set_dead_menu(false);
++        if (PokemonParty_GetParam(work->pkm, PKM_PARAM_SPECIES, NULL) == SPECIES_CELEBI) {
++            work->state = PARTY_LIST_STATE_EXIT_WAIT_BUTTON;
++            return;
++        }
+         held = (u16)PokemonParty_GetParam(work->pkm, PKM_PARAM_ITEM, NULL);
+         if (held != 0) {

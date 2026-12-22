@@ -2,6 +2,12 @@
 #include "vol3_save_timeskip.h"
 #include "vol3_ui_events.h"
 #include "constants/arc.h"
+#include "constants/flags.h"
+#include "field/map/map.h"
+#include "field/field_grid.h"
+#include "field/player/player.h"
+#include "gfl/heap/heap.h"
+#include "system/save_data/save_data_player.h"
 #include "constants/sound.h"
 #include "constants/text_banks.h"
 #include "bb2_battle.h"
@@ -73,7 +79,7 @@ void vol3_campaign_select_new_game_era(uint8_t era)
 
 void vol3_campaign_apply_era_protagonist(void)
 {
-    bb2_set_alt_style(vol3_is_bw1_era() ? 2u : 0u);
+    bb2_set_alt_style(vol3_playing_hilbert() ? 2u : 0u);
 }
 
 static uint8_t sVol3NewGameDifficulty = GAME_DIFFICULTY_NORMAL;
@@ -108,7 +114,7 @@ bool vol3_campaign_load_new_game_spawn(ZoneSpawnInfo *spawn)
 
 u16 vol3_relocate_bw1_zone_if_needed(u16 zoneId)
 {
-    if (vol3_is_bw1_era() && zoneId < VOL3_BW1_ZONE_COUNT) {
+    if (vol3_map_is_past() && zoneId < VOL3_BW1_ZONE_COUNT) {
         return (u16)(zoneId + VOL3_BW1_ZONE_BASE);
     }
     return zoneId;
@@ -316,7 +322,7 @@ bool vol3_compat_verify_romfs(const char *compat_version_txt, char *err_buf, siz
 
 void vol3_campaign_on_bw1_hof_clear(GameData *gameData)
 {
-    if (gameData == NULL || !vol3_is_bw1_era()) {
+    if (gameData == NULL || !vol3_is_bw1_era() || vol3_reunited()) {
         return;
     }
     PlayerInfo *playerInfo = GetGameDataPlayerInfo(gameData);
@@ -327,6 +333,79 @@ void vol3_campaign_on_bw1_hof_clear(GameData *gameData)
     u8 starter = (starterPtr != NULL) ? (u8)(*starterPtr) : 0u;
 
     vol3_save_mark_bw1_completed(gender, starter, bw1Name);
+}
+
+_Static_assert(sizeof(PlayerInfo) == 32, "Vol III partner record");
+_Static_assert(sizeof(EventWork) == sizeof(((Vol3SaveState *)0)->other_events), "Vol III event block");
+extern void Vol3_SetPlayerSex(FieldPlayer *player, u32 sex);
+
+enum { MAP_NORMAL, MAP_FLY_WITH_CELEBI, MAP_TRAVEL_HERE, MAP_TRAVEL_OTHER };
+static u8 sMapMode;
+bool vol3_time_map_open(void) { return sMapMode >= MAP_TRAVEL_HERE; }
+bool vol3_map_can_toggle(void) { return sMapMode != MAP_NORMAL; }
+bool vol3_map_is_past(void) { return vol3_is_bw1_era() != (sMapMode == MAP_TRAVEL_OTHER); }
+void vol3_enable_map_toggle(void) { sMapMode = MAP_FLY_WITH_CELEBI; }
+void vol3_open_time_map(void) { sMapMode = MAP_TRAVEL_OTHER; }
+void vol3_toggle_time_map(void) { sMapMode = sMapMode == MAP_TRAVEL_OTHER ? MAP_TRAVEL_HERE : MAP_TRAVEL_OTHER; }
+void vol3_close_time_map(void) { sMapMode = MAP_NORMAL; }
+
+void vol3_travel_to_era(GameData *gd, u16 zone)
+{
+    if (!vol3_reunited() || vol3_is_bw1_era() == VOL3_IS_BW1_ZONE(zone)) return;
+    EventWork *ew = GameData_GetEventWork(gd);
+    vol3_cross_time(ew, vol3_is_bw1_era() ? 0 : bb2_get_level_cap(0xffu));
+    if (vol3_is_bw1_era()) {
+        EventWork_FlagSet(ew, EVENT_FLAG_GAME_CLEARED);
+        EventWork_FlagSet(ew, EVENT_FLAG_FIELD_MENU_HAS_POKEMON);
+        EventWork_FlagSet(ew, EVENT_FLAG_FIELD_MENU_HAS_POKEDEX);
+    }
+}
+
+bool vol3_can_travel(GameData *gd)
+{
+    if (!gd || !vol3_reunited() || !(vol3_save_get_state()->header_flags & VOL3_HDR_FLAG_PARTNER)) return false;
+    /* Leave the way home open even if Celebi was boxed. */
+    if (vol3_is_bw1_era()) return true;
+    PokemonParty *party = GameData_GetParty(gd);
+    for (int i = 0; i < PokemonParty_GetPkmCount(party); ++i) {
+        PartyPkm *mon = PokemonParty_GetPkm(party, i);
+        if (PokemonParty_GetParam(mon, PKM_PARAM_SPECIES, NULL) == 251 &&
+            !PokemonParty_GetParam(mon, PKM_PARAM_EGG_OR_BAD_EGG, NULL)) return true;
+    }
+    return false;
+}
+
+bool vol3_prepare_partner(GameData *gd)
+{
+    if (!gd || !vol3_reunited()) return false;
+    const Vol3SaveState *st = vol3_save_get_state();
+    if (st->header_flags & VOL3_HDR_FLAG_PARTNER) return true;
+    if (!st->vault_mon_count && vol3_legacy_box_has_unclaimed_team()) {
+        vol3_ui_queue_announcement(SEQ_ME_ITEM, "Open the PC first.", "Claim the original team.");
+        return false;
+    }
+    /* Older reunion saves retained Hilbert's name and isolated flags but not
+     * his original ID. Never interpret an old party mirror as EventWork. */
+    PlayerInfo partner = *GetGameDataPlayerInfo(gd);
+    copyTrainerName(&partner, st->bw1_player_name);
+    setTrainerGender(&partner, 0);
+    vol3_set_partner(&partner);
+    EventWork empty = {0};
+    vol3_store_events(&empty);
+    return true;
+}
+
+void vol3_switch_trainer(GameSystem *gsys)
+{
+    if (!gsys) return;
+    GameData *gd = GSYS_GetGameData(gsys);
+    if (!vol3_prepare_partner(gd)) return;
+    Field *field = GSYS_GetField(gsys);
+    PlayerInfo *info = GetGameDataPlayerInfo(gd);
+    vol3_swap_partner(info);
+    *SaveControl_GetPlayerInfo(GameData_GetSaveControl(gd)) = *info;
+    vol3_campaign_apply_era_protagonist();
+    Vol3_SetPlayerSex(Field_GetPlayer(field), getTrainerGender(info));
 }
 
 static bool archive_team(SaveControl *save, BoxSaveAccessor *boxes)
@@ -377,6 +456,9 @@ static bool archive_team(SaveControl *save, BoxSaveAccessor *boxes)
     if (!vol3_vault_write_commit(wr)) return false;
     vaulted_total = vol3_save_get_state()->vault_mon_count;
     vol3_timeskip_archive_bw1_team(&raw_mons[0][0], count, 0, starter, bw1Name);
+    if (!vaulted_total) return false;
+    vol3_store_events(SaveControl_GetBlockPtr(save, SAVE_BLOCK_EVENT_WORK));
+    vol3_set_partner(playerInfo);
     vol3_save_set_vault_claimed_count(0u);
     NitroPort_Log("[vol3] archived %u Pokemon on Continue\n", (unsigned)vaulted_total);
     return true;
@@ -385,7 +467,7 @@ static bool archive_team(SaveControl *save, BoxSaveAccessor *boxes)
 bool vol3_campaign_prepare_continue(SaveControl *save)
 {
     const Vol3SaveState *st = vol3_save_get_state();
-    if (!vol3_is_bw1_era() || !st->bw1_completed) return true;
+    if (vol3_reunited() || !vol3_is_bw1_era() || !st->bw1_completed) return true;
     BoxSaveAccessor *boxes = BoxSaveAccessor_Create(HEAPID_USER, save);
     if (!boxes) return false;
     bool ok = archive_team(save, boxes);
@@ -502,17 +584,21 @@ u16 vol3_campaign_deposit_legacy_box_to_pc(GameData *gameData, BoxSaveAccessor *
 
     /* Merge all vaulted Act I BW1 Mega Stones into Rosa's Bag on Reunion. */
     BagSave *bag = GameData_GetBag(gameData);
+    bool stones_pending = bag == NULL && vol3_save_get_bw1_mega_stone_count() != 0u;
     if (bag != NULL) {
         uint8_t mcount = vol3_save_get_bw1_mega_stone_count();
         for (uint8_t i = 0u; i < mcount; i++) {
             uint16_t stone = vol3_save_get_bw1_mega_stone(i);
             if (stone != 0u && BagSave_GetExistingItemCount(bag, stone) == 0u) {
-                (void)BagSave_AddItem(bag, stone, 1u, HEAPID_USER);
+                if (!BagSave_AddItem(bag, stone, 1u, HEAPID_USER)) stones_pending = true;
             }
         }
     }
 
-    if (all_claimed && (deposited > 0u || vol3_save_get_bw1_mega_stone_count() > 0u)) {
+    if (stones_pending) {
+        vol3_ui_queue_announcement(SEQ_ME_ITEM, "Mega Stones remain in the vault.",
+                                   "Make room in your Bag and reopen the PC.");
+    } else if (all_claimed && (deposited > 0u || vol3_save_get_bw1_mega_stone_count() > 0u)) {
         vol3_legacy_box_mark_claimed();
         vol3_ui_queue_announcement(
             SEQ_ME_KEYITEM,
@@ -623,7 +709,7 @@ const u16 *vol3_memory_link_get_player_name(void)
 
 u32 vol3_bw1_remap_arc_file(u32 arcId, u32 fileId)
 {
-    if (!vol3_is_bw1_era()) {
+    if (!vol3_map_is_past()) {
         return fileId;
     }
     switch (arcId) {
@@ -762,7 +848,8 @@ u32 vol3_get_effective_level_cap(u32 bw2_badge_mask)
     u32 cap = kBw1BadgeCaps[badges];
     if (badges >= 8u) {
         if (vol3_save_get_state()->bw1_completed != 0u) {
-            cap = 75u; /* BW1 Postgame (East Unova / Alder / Cynthia / E4 Rematches) */
+            u8 current = vol3_save_get_state()->return_cap;
+            cap = current && current < 75u ? current : 75u; /* BW1 Postgame (East Unova / Alder / Cynthia / E4 Rematches) */
         } else if (vol3_save_is_bw1_e4_cleared()) {
             cap = 58u; /* N's Castle (King N & Ghetsis Climax) */
         }

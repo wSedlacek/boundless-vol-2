@@ -613,6 +613,16 @@ def _reseal_boundless_1m(buf: bytearray) -> dict:
         slot_sha = hashlib.sha256(
             bytes(hdr) + bytes(buf[slot_base + BB2_DEXEXT_HEADER_SIZE : slot_base + BB2_DEXEXT_HEADER_SIZE + payload_size])
         ).digest()
+        if len(buf) == 0x200000:
+            # Keep each V3BW commit bound to the same B2DEXEXT slot across conditioning.
+            old_slot = bytes(buf[slot_base + 84:slot_base + 116])
+            for off in (0xFC000, 0xFE000):
+                digest = bytes(buf[off + 2948:off + 2980])
+                marker = off + 0x1FF0
+                if buf[marker:marker + 16] == hashlib.sha256(old_slot + digest).digest()[:16]:
+                    if hashlib.sha256(buf[off:off + 2948]).digest() != digest:
+                        raise ValueError("Invalid Vol. III campaign digest")
+                    buf[marker:marker + 16] = hashlib.sha256(slot_sha + digest).digest()[:16]
         hdr[0x54:0x74] = slot_sha
         buf[slot_base : slot_base + BB2_DEXEXT_HEADER_SIZE] = hdr
         updated_slots += 1
@@ -846,7 +856,7 @@ def apply_conditions(raw_save: bytes, conditions: dict) -> tuple[bytes, dict]:
     settings_bin = settings_registry.encode_settings_bin(port_settings) if port_settings else None
     options_text = settings_registry.encode_options_text_overlay(port_settings) if port_settings else None
     summary = {
-        "schema": "boundless-1m" if is_boundless else "bw2-vanilla-512k",
+        "schema": "boundless-vol3" if size == save_size_vol3 else "boundless-1m" if is_boundless else "bw2-vanilla-512k",
         "size_bytes": len(out_bytes),
         "sha256": hashlib.sha256(out_bytes).hexdigest(),
         "modified_blocks": sorted(modified_blocks),

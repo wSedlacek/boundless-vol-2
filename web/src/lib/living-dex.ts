@@ -1,4 +1,6 @@
-import { Sha256 } from './sha256';
+import { campaignSlots, campaignMarker, matchesCampaign } from './profile/vol3-binding';
+import { BB2_BLOCKS, TABLE_OFF, mainDigest, slotDigest } from './profile/bank-digest';
+export { BB2_BLOCKS } from './profile/bank-digest';
 import { RAW_SAVE_SIZE, VOL3_SAVE_SIZE } from './profile/save-format';
 import { t } from './i18n';
 import { required } from './required';
@@ -9,69 +11,12 @@ import { required } from './required';
 
 export const BB2_RAW_SAVE_SIZE = RAW_SAVE_SIZE;
 const COPY_BASES = [0x0_00_00, 0xc_50_00] as const;
-const TABLE_OFF = 0x3_62_00;
 const COUNTER_OFF = 0x3_62_b4;
 const TABLE_CRC_OFF = 0x3_62_c2;
 const PK5_BOX_SIZE = 136;
 const SLOTS_PER_BOX = 30;
 const TOTAL_BOXES = 40;
 const TOTAL_SLOTS = TOTAL_BOXES * SLOTS_PER_BOX; // 1200
-
-// Exact 90-block BB2 1 MiB save layout (verified 90/90 on real BB2 saves)
-export const BB2_BLOCKS: ReadonlyArray<readonly [number, number]> = [
-  [0x0_00_00, 0x3_e0],
-  ...Array.from({ length: 24 }, (_, i) => [0x4_00 + i * 0x10_00, 0xf_f0] as const),
-  [0x1_84_00, 0x9_ec],
-  [0x1_8e_00, 0x5_34],
-  [0x1_94_00, 0xb0],
-  [0x1_95_00, 0xa8],
-  [0x1_96_00, 0x13_38],
-  [0x1_aa_00, 0x7_c4],
-  [0x1_b2_00, 0xd_54],
-  [0x1_c0_00, 0x94],
-  [0x1_c1_00, 0x6_58],
-  [0x1_c8_00, 0xa_94],
-  [0x1_d3_00, 0x1_ac],
-  [0x1_d5_00, 0x3_ec],
-  [0x1_d9_00, 0x5c],
-  [0x1_da_00, 0x1_e0],
-  [0x1_dc_00, 0xa8],
-  [0x1_dd_00, 0x4_60],
-  [0x1_e2_00, 0x14_00],
-  [0x1_f7_00, 0x2_a4],
-  [0x1_fa_00, 0xe0],
-  [0x1_fb_00, 0x3_4c],
-  [0x1_ff_00, 0x4_e0],
-  [0x2_04_00, 0xf8],
-  [0x2_05_00, 0x2_fc],
-  [0x2_08_00, 0x94],
-  [0x2_09_00, 0x3_5c],
-  [0x2_0d_00, 0x1_d4],
-  [0x2_0f_00, 0x1_e0],
-  [0x2_11_00, 0xf0],
-  [0x2_12_00, 0x1_b4],
-  [0x2_14_00, 0x4_dc],
-  [0x2_19_00, 0x34],
-  [0x2_1a_00, 0x3c],
-  [0x2_1b_00, 0x1_ac],
-  [0x2_1d_00, 0xb_90],
-  [0x2_29_00, 0xac],
-  [0x2_2a_00, 0x8_50],
-  [0x2_33_00, 0x2_84],
-  [0x2_36_00, 0x10],
-  [0x2_37_00, 0xa8],
-  [0x2_38_00, 0x1_6c],
-  [0x2_3a_00, 0x80],
-  [0x2_3b_00, 0xfc],
-  [0x2_3c_00, 0x16_a8],
-  [0x2_53_00, 0x4_98],
-  [0x2_58_00, 0x60],
-  [0x2_59_00, 0xfc],
-  [0x2_5a_00, 0x3_e4],
-  [0x2_5e_00, 0xf0],
-  ...Array.from({ length: 16 }, (_, i) => [0x2_5f_00 + i * 0x10_00, 0xf_f0] as const),
-  [0x3_5f_00, 0x2_90],
-];
 
 const CRC_TABLE = (() => {
   const tbl = new Uint16Array(256);
@@ -637,27 +582,6 @@ export function planLivingDexSort(
   };
 }
 
-// Match compute_main_save_sha256 in bb2_ext_save.c, including the NUL and little-endian block metadata.
-function mainDigest(bytes: Uint8Array, base: number) {
-  const hash = new Sha256().update(new TextEncoder().encode('B2DEX-native-v2\0'));
-  const metadata = new Uint8Array(8);
-  const view = new DataView(metadata.buffer);
-  for (const [index, [offset, size]] of BB2_BLOCKS.entries()) {
-    view.setUint32(0, index, true);
-    view.setUint32(4, size, true);
-    hash.update(metadata).update(bytes.subarray(base + offset, base + offset + size));
-  }
-  return hash.update(bytes.subarray(base + TABLE_OFF, base + TABLE_OFF + 0xc4)).digestBytes();
-}
-
-function slotDigest(slot: Uint8Array, size: number) {
-  return new Sha256()
-    .update(slot.subarray(0, 0x54))
-    .update(new Uint8Array(32))
-    .update(slot.subarray(0x74, 0x80 + size))
-    .digestBytes();
-}
-
 function resealDexSlots(original: Uint8Array, out: Uint8Array, plan: LivingDexPlan) {
   const base = plan.activeBase;
   const oldHash = mainDigest(original, base);
@@ -669,6 +593,7 @@ function resealDexSlots(original: Uint8Array, out: Uint8Array, plan: LivingDexPl
   const schema = [0x93, 0x31, 0xc9, 0xa0, 0xcd, 0xb7, 0x46, 0x25, 0x90, 0x48, 0xc4, 0x8a, 0x27, 0x6c, 0xe1, 0xaf];
   const decoder = new TextDecoder();
   let matched = false;
+  let campaignBound = original.length !== VOL3_SAVE_SIZE;
   for (const offset of [0x8_00_00, 0xa_00_00]) {
     const slot = out.subarray(offset, offset + 0x2_00_00);
     const view = new DataView(slot.buffer, slot.byteOffset, slot.byteLength);
@@ -694,9 +619,16 @@ function resealDexSlots(original: Uint8Array, out: Uint8Array, plan: LivingDexPl
     }
     slot.set(newHash, 0x34);
     slot.set(slotDigest(slot, size), 0x54);
+    if (original.length === VOL3_SAVE_SIZE) {
+      const campaign = campaignSlots.find((off) => matchesCampaign(original, off, offset));
+      if (campaign !== undefined) {
+        out.set(required(campaignMarker(out, campaign, offset)), campaign + 0x1f_f0);
+        campaignBound = true;
+      }
+    }
     matched = true;
   }
-  if (!matched) {
+  if (!matched || !campaignBound) {
     throw new Error(t('error.dexBlock'));
   }
 }

@@ -62,7 +62,7 @@ diff --git a/src/app/pokedex/pokedex_common.c b/src/app/pokedex/pokedex_common.c
                  area->conditionsMet[2] = conditions.conditions[2];
                  PokedexCommon_GetHabitatStates(area->states, &file, pokedex);
 -                slot = habitatIndex;
-+                slot = vol3_habitat_active() ? vol3_habitat_slot(habitatIndex, sPokedexHabitats, POKEDEX_HABITAT_COUNT)
++                slot = vol3_habitat_active() ? vol3_habitat_slot(habitatIndex)
 +                                             : habitatIndex;
                  for (j = 0; j < 3; j++) {
                      u8 done = PokedexHabitatSave_GetHabitatField(habitatSave, slot, j);
@@ -106,7 +106,7 @@ diff --git a/src/app/pokedex/pokedex_habitat.c b/src/app/pokedex/pokedex_habitat
  
 +    if (vol3_habitat_active()) {
 +        i = vol3_habitat_index_for_zone(zone);
-+        return i < 0 ? 0 : vol3_habitat_slot(i, sPokedexHabitatAreas, NELEMS(sPokedexHabitatAreas));
++        return i < 0 ? 0 : vol3_habitat_slot(i);
 +    }
      // POKEDEX_HABITAT_COUNT areas; save/pokedex_habitat_savedata.h defines that name again, as the save's 70 slots
      for (i = 0; i < (int)NELEMS(sPokedexHabitatAreas); i++) {

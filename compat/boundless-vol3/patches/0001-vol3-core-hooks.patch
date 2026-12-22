@@ -1373,21 +1373,19 @@
  #if defined(SDK_PORT_3DS)
      (void)NitroPort_CardEndBatch();
  #endif
-@@ -306,6 +308,8 @@
+@@ -306,6 +308,7 @@
              Bb2SaveCtx bctx;
              bb2_make_save_ctx(sv, &bctx);
              result = bb2_on_save_load(&bctx, result);
 +            vol3_save_set_flash_io(bb2_host_flash_read, bb2_host_flash_write);
-+            (void)vol3_save_load_from_flash(bb2_host_flash_read);
          }
      } else {
          result = SaveData_LoadSingle(sv, FALSE, 0);
-@@ -806,6 +809,8 @@
+@@ -806,6 +808,7 @@
  #if defined(SDK_PORT_3DS)
      NitroPort_CardBeginBatch();
  #endif
 +    vol3_save_set_flash_io(bb2_host_flash_read, bb2_host_flash_write);
-+    (void)vol3_save_write_to_flash(bb2_host_flash_write);
  }
  
  static void SaveData_CompareWithCard(SaveData *sv, u32 *changed, u32 *total) {

@@ -1,3 +1,4 @@
+import { guideData } from './vol3-guide-data';
 import gifts from '../../../data/vol3/bw1_gifts.json';
 import type { EditorialArtSlug } from './editorial-art';
 
@@ -112,7 +113,7 @@ export const VOL3_CHAPTER_EDITORIAL: Readonly<Record<string, Vol3ChapterEditoria
         location: 'Route 1 & Accumula Town',
         tag: 'PLASMA DEBUT',
         title: 'Catching Tutorial, Route 1 Scouting & Accumula Plaza',
-        body: 'Watch Juniper demonstrate catching on Route 1 to get 5 Poke Balls. Early grass already mixes Unova staples (Lillipup, Purrloin, Sewaddle) with Gen 8-9 newcomers like Rookidee, Pawmi, Fidough, and Maschiff, plus Eevee in the rustling spots. Enter Accumula Town, heal at Juniper’s Pokemon Center tour, and step into the plaza for Ghetsis’s liberation speech and your first clash with N (Lv 7 Purrloin).',
+        body: 'Watch Juniper demonstrate catching on Route 1 to get 5 Poke Balls. Look for Spearow, Taillow and Poochyena in the grass. Check shaking patches for Buneary, whose family is exclusive to the first journey. Enter Accumula Town, heal at Juniper’s Pokemon Center tour, and step into the plaza for Ghetsis’s liberation speech and your first clash with N (Lv 7 Purrloin).',
         reward: '5x Poke Ball, Potion (Route 1 Clerk)',
       },
       {
@@ -251,7 +252,7 @@ export const VOL3_CHAPTER_EDITORIAL: Readonly<Record<string, Vol3ChapterEditoria
         location: 'Pinwheel Forest Outer',
         tag: 'RECRUIT DETOUR',
         title: 'Scout Pinwheel Outer for Lenora Counters',
-        body: 'Do not walk straight into Nacrene Gym underprepared. Walk west from Nacrene City into Pinwheel Forest Outer first: the tall grass holds Timburr, Throh, Sawk, Riolu, Croagunk, Machop, Pancham, and Shroomish, while Route 3 also carries Tinkatink and Magnemite. Pick up the Cheri Berry / Chesto Berry from the Gym Guide or stock Awakening cures for Watchog’s Hypnosis.',
+        body: 'Do not walk straight into Nacrene Gym underprepared. Walk west from Nacrene City into Pinwheel Forest Outer first: the tall grass holds Timburr, Croagunk, Machop, Pancham, and Shroomish. Look for Mankey here or catch Aron and Onix in Wellspring Cave. Pick up the Cheri Berry / Chesto Berry from the Gym Guide or stock Awakening cures for Watchog’s Hypnosis.',
         reward: 'Rock Smash (TM94) from Pinwheel Outer Girl',
       },
       {
@@ -358,7 +359,7 @@ export const VOL3_CHAPTER_EDITORIAL: Readonly<Record<string, Vol3ChapterEditoria
         location: 'Castelia Gym',
         tag: 'GYM #3 · MEGA',
         title: "Break Through Burgh's Honey Walls & Mega Scolipede",
-        body: 'Push through the honey-screen partitions and toggle switches to reach Burgh’s studio. Burgh’s Cap Lv 25 team introduces your first opposing Mega Evolution: Lv 26 Mega Scolipede carrying Speed Boost and Venoshock/Steamroller pressure. Bring Flying, Fire, or Rock checks to claim the Insect Badge, TM76 Struggle Bug, and Scolipite.',
+        body: 'Push through the honey-screen partitions and toggle switches to reach Burgh’s studio. Burgh’s Cap Lv 25 team introduces your first opposing Mega Evolution: Lv 26 Mega Scolipede carrying Speed Boost and Venoshock and Bulldoze. Bring Flying, Fire, or Rock checks to claim the Insect Badge, TM76 Struggle Bug, and Scolipite.',
         reward: 'Insect Badge, TM76 Struggle Bug, Scolipite',
       },
       {
@@ -482,8 +483,8 @@ export const VOL3_CHAPTER_EDITORIAL: Readonly<Record<string, Vol3ChapterEditoria
         machine: { key: 'tm72', area: 'Nimbasa Gym' },
         location: 'Nimbasa Roller Coaster Gym',
         tag: 'GYM #4 · MEGA',
-        title: "Stop Elesa's Volt Switch Pivot Chain & Mega Manectric",
-        body: 'Ride the roller-coaster tracks and flip floor switches to reach Elesa. Her Cap Lv 30 roster chains Volt Switch from Emolga and Rotom into Shuca Berry Zebstrika and Lv 31 Mega Manectric (Intimidate). Ground-types shut down Volt Switch momentum immediately, earning the Bolt Badge, TM72 Volt Switch, and Manectite.',
+        title: 'Break Elesa’s Encore trap',
+        body: 'Ride the roller coaster and flip switches to reach Elesa. Attack Emolga immediately and switch out if Rotom burns you.',
         reward: 'Bolt Badge, TM72 Volt Switch, Manectite',
       },
       {
@@ -586,7 +587,7 @@ export const VOL3_CHAPTER_EDITORIAL: Readonly<Record<string, Vol3ChapterEditoria
         location: 'Driftveil Lift Gym',
         tag: 'GYM #5 · MEGA',
         title: "Survive Clay's Hazards, Excadrill, and Mega Camerupt",
-        body: 'Descend Driftveil’s industrial elevators to face Clay’s Cap Lv 35 Ground juggernaut. Focus Sash Krokorok sets pressure, Claydol sets screens with Light Clay, Soft Sand Excadrill hits brutal speeds, and Lv 36 Mega Camerupt nukes slow checks with Sheer Force Earth Power and Flamethrower. Water, Grass, and Ice breakers earn the Quake Badge and Cameruptite.',
+        body: 'Descend Driftveil’s industrial elevators to face Clay’s Cap Lv 35 Ground juggernaut. Focus Sash Krokorok sets pressure, Claydol sets Reflect and Trick Room, Soft Sand Excadrill hits brutal speeds, and Lv 36 Mega Camerupt nukes slow checks with Sheer Force Earth Power and Flamethrower. Water, Grass, and Ice breakers earn the Quake Badge and Cameruptite. Look for Camerupt in shaking grass on Route 6.',
         reward: 'Quake Badge, Cameruptite',
       },
       {
@@ -690,7 +691,7 @@ export const VOL3_CHAPTER_EDITORIAL: Readonly<Record<string, Vol3ChapterEditoria
         location: 'Mistralton Cannon Gym',
         tag: 'GYM #6 · MEGA',
         title: "Weather Skyla's Speed Tiers & Mega Aerodactyl",
-        body: 'Launch through Mistralton Gym’s human cannons to reach Skyla’s runway. Her Cap Lv 40 team plays blistering Flying offense: Focus Sash Swoobat, Wacan Berry Swanna, Flying Gem Archeops, Rocky Helmet Skarmory, and Lv 41 Mega Aerodactyl (Tough Claws). Electric, Rock, and Ice attackers with sturdy physical bulk win you the Jet Badge, TM62 Acrobatics, and Aerodactylite.',
+        body: 'Catch Zebstrika in the grass on Route 7 before the battle. Launch through Mistralton Gym’s human cannons to reach Skyla’s runway. Her Cap Lv 40 team plays blistering Flying offense: Focus Sash Swoobat, Wacan Berry Swanna, Flying Gem Archeops, Rocky Helmet Skarmory, and Lv 41 Mega Aerodactyl (Tough Claws). Electric, Rock, and Ice attackers with sturdy physical bulk win you the Jet Badge, TM62 Acrobatics, and Aerodactylite.',
         reward: 'Jet Badge, TM62 Acrobatics, Aerodactylite',
       },
       {
@@ -784,7 +785,7 @@ export const VOL3_CHAPTER_EDITORIAL: Readonly<Record<string, Vol3ChapterEditoria
         location: 'Icirrus City & Ice-Slide Gym',
         tag: 'GYM #7 · MEGA',
         title: "Shatter Brycen's Hail & Mega Froslass",
-        body: 'Explore Icirrus City’s wetlands and speak to Cedric Juniper outside the Pokemon Center before entering Brycen’s skating-rink Gym. Slide between curved bumpers to reach his stage. Brycen’s Cap Lv 44 team stacks Icy Rock Vanilluxe Hail, Light Clay Cryogonal Aurora Veil/Screens, Focus Sash Weavile, Sitrus Berry Beartic, and Lv 45 Mega Froslass. Fire, Fighting, Steel, and Rock leads win the Freeze Badge, TM79 Frost Breath, and Froslassite.',
+        body: 'Look for Gurdurr on the upper floors of Twist Mountain. Explore Icirrus City’s wetlands and speak to Cedric Juniper outside the Pokemon Center before entering Brycen’s skating-rink Gym. Slide between curved bumpers to reach his stage. Brycen’s Cap Lv 44 team stacks Icy Rock Vanilluxe Hail, Light Clay Cryogonal with Reflect, Focus Sash Weavile, Sitrus Berry Beartic, and Lv 45 Mega Froslass. Fire, Fighting, Steel, and Rock leads win the Freeze Badge, TM79 Frost Breath, and Froslassite.',
         reward: 'Freeze Badge, TM79 Frost Breath, Froslassite',
       },
       {
@@ -938,7 +939,7 @@ export const VOL3_CHAPTER_EDITORIAL: Readonly<Record<string, Vol3ChapterEditoria
         location: "Unova League & N's Castle",
         tag: 'ACT I CLIMAX',
         title: 'Clear the Elite Four (Cap 55), Awaken Reshiram, and Topple N & Ghetsis (Cap 58)',
-        body: 'Defeat Shauntal (Golurkite), Grimsley (Sharpedonite), Marshal (Galladite), and Caitlin (Audinite) in any order at Cap Lv 55. Step into the Champion’s chamber to watch N’s Castle burst from beneath the League! Inside the castle, the Six Sages stand down against Unova’s Gym Leaders; heal at the Plasma Grunt nurse, catch Lv 50 Reshiram in the Throne Room, defeat King N (Cap Lv 58), and immediately face Ghetsis’s Lv 59 Mega Tyranitar (Tyranitarite).',
+        body: 'Surf on Route 6 for Carvanha and evolve it at Lv 30 to use Sharpedonite. Defeat Shauntal (Golurkite), Grimsley (Sharpedonite), Marshal (Galladite), and Caitlin (Audinite) in any order at Cap Lv 55. Step into the Champion’s chamber to watch N’s Castle burst from beneath the League! Inside the castle, the Six Sages stand down against Unova’s Gym Leaders; heal at the Plasma Grunt nurse, catch Lv 50 Reshiram in the Throne Room, defeat King N (Cap Lv 58), and immediately face Ghetsis’s Lv 59 Mega Tyranitar (Tyranitarite).',
         reward: 'Golurkite, Sharpedonite, Galladite, Audinite, Reshiram (Lv 50), Tyranitarite',
       },
     ],
@@ -1179,6 +1180,14 @@ export const VOL3_CHAPTER_EDITORIAL: Readonly<Record<string, Vol3ChapterEditoria
   },
 };
 
+function milestonePlan(id: string): Vol3PlaybookPlan {
+  const boss = guideData.bosses.find((entry) => entry.id === id);
+  if (!boss) {
+    throw new Error('Missing milestone ' + id);
+  }
+  return boss.plan;
+}
+
 export const VOL3_BOSS_EDITORIAL: Readonly<Record<string, Vol3BossEditorial>> = {
   bw1_gym1_striaton: {
     id: 'bw1_gym1_striaton',
@@ -1197,7 +1206,7 @@ export const VOL3_BOSS_EDITORIAL: Readonly<Record<string, Vol3BossEditorial>> = 
     arenaBrief:
       'Step on the floor switches matching the type that beats the curtain emblem to open all three dining rooms.',
     dossierLore:
-      'Cilan, Chili and Cress choose the brother who has the advantage over your starter. His Lv 15 partner carries a Passho, Occa or Rindo Berry. Weaken it first or use Work Up before committing your strongest attack.',
+      'Cilan, Chili and Cress choose the brother who has the advantage over your starter. His Lv 15 partner carries a Passho, Occa or Rindo Berry. Weaken it first with a neutral hit before committing your strongest attack.',
     gymPuzzleNote:
       'Read each curtain symbol (Fire, Grass, Water) and step on the winning floor button: Water beats Fire, Fire beats Grass, Grass beats Water.',
     plans: [
@@ -1206,54 +1215,32 @@ export const VOL3_BOSS_EDITORIAL: Readonly<Record<string, Vol3BossEditorial>> = 
         tag: '3 PICKS',
         prep: 'Pick up the free Lv 10 elemental monkey in the Dreamyard ruins first and train it to Lv 14-15. Lead with a neutral physical attacker or starter against Lillipup so your monkey stays healthy for the ace.',
         gameplan:
-          'Burn through Lillipup’s Oran Berry without letting it stack Work Up. Switch your Dreamyard monkey onto the Lv 14 second slot to grab momentum, then expect the ace’s resist Berry (Passho/Occa/Rindo) to absorb the first super-effective hit and finish on turn two.',
+          'Burn through Lillipup’s Oran Berry and switch out if it uses Yawn. Switch your Dreamyard monkey onto the Lv 14 second slot to grab momentum, then expect the ace’s resist Berry (Passho/Occa/Rindo) to absorb the first super-effective hit and finish on turn two.',
         counters: [
           {
             species: 'Panpour',
             ability: 'Gluttony',
             location: 'Dreamyard Gift (for Snivy) · Lv 10',
-            moves: ['Water Pulse', 'Bite', 'Work Up'],
-            role: 'Walls Chili’s Growlithe and Pansear; two-shots through Passho Berry.',
+            moves: ['Water Pulse', 'Lick', 'Fury Swipes'],
+            role: 'Save Water Pulse for Growlithe and Pansear. Expect Passho Berry to soften the first hit.',
           },
           {
             species: 'Pansear',
             ability: 'Gluttony',
             location: 'Dreamyard Gift (for Oshawott) · Lv 10',
-            moves: ['Incinerate', 'Bite', 'Work Up'],
+            moves: ['Incinerate', 'Lick', 'Fury Swipes'],
             role: 'Burns Cilan’s Sewaddle and consumes Pansage’s Occa Berry with Incinerate.',
           },
           {
             species: 'Pansage',
             ability: 'Gluttony',
             location: 'Dreamyard Gift (for Tepig) · Lv 10',
-            moves: ['Razor Leaf', 'Bite', 'Work Up'],
+            moves: ['Mega Drain', 'Lick', 'Fury Swipes'],
             role: 'Crushes Cress’s Tympole and trades cleanly into Rindo Berry Panpour.',
           },
         ],
       },
-      {
-        title: 'Early Route 1 & Dreamyard Neutral Bully',
-        tag: '2 PICKS',
-        prep: 'If you prefer skipping the gift monkey, scout Route 1 and Dreamyard for high-stat neutral hitters that ignore the starter triangle.',
-        gameplan:
-          'Use Bite or Special Psychic/Fairy chip to punish low early-game defenses, and keep Oran Berries equipped so a crit Bite from Lillipup cannot snow-ball.',
-        counters: [
-          {
-            species: 'Munna',
-            ability: 'Synchronize',
-            location: 'Dreamyard Grass · Lv 8-10',
-            moves: ['Psyshock', 'Moonblast'],
-            role: 'High early HP shrugs off Work Up neutral hits while chipping every slot.',
-          },
-          {
-            species: 'Lillipup',
-            ability: 'Vital Spirit',
-            location: 'Route 1 / Route 2 Grass · Lv 2-7',
-            moves: ['Bite', 'Work Up'],
-            role: 'Matches opposing Lillipup blow-for-blow and punishes mid-slot bugs/monkeys.',
-          },
-        ],
-      },
+      milestonePlan('bw1_gym1_striaton'),
     ],
   },
   bw1_gym2_lenora: {
@@ -1275,61 +1262,7 @@ export const VOL3_BOSS_EDITORIAL: Readonly<Record<string, Vol3BossEditorial>> = 
       'Lenora gives Watchog a Chople Berry to soften the first Fighting move it takes. Keep a second attacker ready for Retaliate.',
     gymPuzzleNote:
       'Inspect the open book on the central desk, then follow each shelf clue until the Scientist reveals the switch behind the far-right bookcase.',
-    plans: [
-      {
-        title: 'Rock/Steel Pivot + Fighting Finisher',
-        tag: '3 PICKS',
-        prep: 'Visit Pinwheel Forest Outer and Wellspring Cave before the Gym. Equip Pecha or Chesto Berries if you have them to blunt Hypnosis.',
-        gameplan:
-          'Knock out Herdier and Audino with a Fighting lead, then immediately switch to Roggenrola or Tinkatink on the exact turn Watchog enters. They resist doubled Retaliate for minimal damage, letting you break Watchog’s Chople Berry and finish safely.',
-        counters: [
-          {
-            species: 'Roggenrola',
-            ability: 'Sturdy',
-            location: 'Wellspring Cave 1F · Lv 10-13',
-            moves: ['Rock Tomb', 'Stealth Rock'],
-            role: 'Resists Normal STAB, shrugs off doubled Retaliate, and drops Watchog’s Speed with Rock Tomb.',
-          },
-          {
-            species: 'Timburr',
-            ability: 'Guts',
-            location: 'Pinwheel Forest Outer · Lv 12-15',
-            moves: ['Low Kick', 'Rock Smash', 'Bulk Up'],
-            role: 'Hits Herdier and Audino super-effectively; Guts even turns status into extra wallbreaking.',
-          },
-          {
-            species: 'Tinkatink',
-            ability: 'Mold Breaker',
-            location: 'Route 3 Grass · Lv 10-13',
-            moves: ['Rock Smash', 'Fake Out', 'Draining Kiss'],
-            role: 'Steel/Fairy typing resists Normal Retaliate and Dark Crunch from Herdier and Watchog.',
-          },
-        ],
-      },
-      {
-        title: 'Bulk Up / Fighting Core Tempo',
-        tag: '2 PICKS',
-        prep: 'Catch Sawk, Throh, or Riolu in Pinwheel Forest Outer and bring Awakening/Chesto Berry cures for Hypnosis.',
-        gameplan:
-          'Avoid dropping to low HP before Watchog enters. Use Bulk Up or Fake Out chip to clear Audino cleanly, then tank one hit and close with two Fighting hits through Chople Berry.',
-        counters: [
-          {
-            species: 'Throh',
-            ability: 'Guts',
-            location: 'Pinwheel Forest Outer · Lv 12-15',
-            moves: ['Brick Break', 'Bulk Up', 'Rock Tomb'],
-            role: 'Massive early-game HP/Def absorbs Watchog’s Retaliate even at full power.',
-          },
-          {
-            species: 'Riolu',
-            ability: 'Inner Focus',
-            location: 'Pinwheel Forest Outer · Lv 12-15',
-            moves: ['Force Palm', 'Quick Attack', 'Bite'],
-            role: 'Inner Focus blocks Flinch tricks; evolves via friendship into Steel/Fighting Lucario early if raised.',
-          },
-        ],
-      },
-    ],
+    plans: [milestonePlan('bw1_gym2_lenora')],
   },
   bw1_gym3_burgh: {
     id: 'bw1_gym3_burgh',
@@ -1350,61 +1283,7 @@ export const VOL3_BOSS_EDITORIAL: Readonly<Record<string, Vol3BossEditorial>> = 
       'Burgh wears your team down with entry hazards before he sends out Mega Scolipede. He gives you Scolipite when you win.',
     gymPuzzleNote:
       'Every honey curtain yields when you walk directly into it; clear both side gates to lower the barriers guarding Burgh.',
-    plans: [
-      {
-        title: 'Fire & Flying Wallbreakers',
-        tag: '3 PICKS',
-        prep: 'Check Route 3/Pinwheel/Castelia for Fire or Flying attackers, and remove Dwebble’s Sturdy/Berry Juice cleanly before letting Mega Scolipede snowball.',
-        gameplan:
-          'Lead a Water or Fighting check into Dwebble so your Fire/Flying sweeper never takes a Rock Blast. Once Swadloon and Leavanny drop, hit Mega Scolipede immediately with Fire or Flying STAB before it racks up two Speed Boosts.',
-        counters: [
-          {
-            species: 'Growlithe',
-            ability: 'Intimidate',
-            location: 'Route 3 Grass · Lv 10-13 (Fire Stone in Castelia)',
-            moves: ['Flame Charge', 'Bite', 'Fire Fang'],
-            role: 'Intimidate blunts Dwebble and Mega Scolipede while quad-resisting Grass/Bug coverage.',
-          },
-          {
-            species: 'Tranquill',
-            ability: 'Super Luck',
-            location: 'Route 3 / Pinwheel Outer (Pidove) · Lv 10-15',
-            moves: ['Aerial Ace', 'Roost'],
-            role: 'Resists Bug and Grass cleanly and threatens Leavanny and Scolipede with Flying STAB.',
-          },
-          {
-            species: 'Darumaka',
-            ability: 'Hustle',
-            location: 'Route 4 / Desert Access (or Pansear Gift)',
-            moves: ['Fire Fang', 'Incinerate', 'Rock Tomb'],
-            role: 'Melts Swadloon and powers straight through Leavanny’s Occa Berry.',
-          },
-        ],
-      },
-      {
-        title: 'Steel/Rock Defensive Anchor vs Mega Scolipede',
-        tag: '2 PICKS',
-        prep: 'Evolve Roggenrola into Boldore (Lv 25) or bring Magnemite/Drilbur to resist Bug and Poison STAB.',
-        gameplan:
-          'Use Rock Tomb or Thunder Wave to strip away Mega Scolipede’s Speed Boost turns so even slower teammates outspeed and finish it.',
-        counters: [
-          {
-            species: 'Boldore',
-            ability: 'Sturdy',
-            location: 'Wellspring Cave 1F (Roggenrola) · Lv 10-13',
-            moves: ['Rock Tomb', 'Rock Slide'],
-            role: 'Resists Poison STAB, takes Bug moves comfortably, and hammers Scolipede with Rock STAB.',
-          },
-          {
-            species: 'Magnemite',
-            ability: 'Sturdy',
-            location: 'Route 3 Grass · Lv 10-13',
-            moves: ['Thunder Wave', 'Volt Switch', 'Flash Cannon'],
-            role: 'Immune to Poison and resists Bug/Grass; cripples Mega Scolipede with paralysis.',
-          },
-        ],
-      },
-    ],
+    plans: [milestonePlan('bw1_gym3_burgh')],
   },
   bw1_gym4_elesa: {
     id: 'bw1_gym4_elesa',
@@ -1416,70 +1295,16 @@ export const VOL3_BOSS_EDITORIAL: Readonly<Record<string, Vol3BossEditorial>> = 
     gymAccent: 'electric',
     trainerSlug: 'elesa',
     rewardText: 'Bolt Badge · TM72 Volt Switch · Manectite · Cap Lv 35',
-    quote: 'Your eyes are going to dazzle! Try keeping pace when my Volt Switch circuit never stops moving.',
+    quote: 'One more time! Let’s see what you can do with an encore.',
     storyDeck:
-      'Elesa changes Pokémon almost as often as her roller coaster changes tracks. Charti Berry Emolga and Sitrus Berry Rotom bounce in and out with Volt Switch, Shuca Berry Zebstrika catches Ground leads with Flame Charge, and Lv 31 Mega Manectric drops Intimidate while blasting Thunderbolt and Flamethrower.',
+      'Emolga can lock you into a harmless move with Encore. Rotom follows up with Will-O-Wisp and Hex. Keep a healthy Ground type ready for Mega Manectric.',
     arenaBrief:
       'Board the colored coaster cars and toggle track switches at each platform to route your train into Elesa’s stage.',
     dossierLore:
-      'Elesa relies on Volt Switch to keep her team moving. Switch a Ground type into it to hold her in place. Save a Rock move for Emolga and a special attacker for Mega Manectric’s Intimidate.',
+      'Ground types can block Thunder Wave. Emolga flies and Rotom has Levitate, so bring a second attack for those two.',
     gymPuzzleNote:
       'Remember to grab the Ancient Key Stone in Desert Resort right before Nimbasa so you can Mega Evolve Scolipede (or bring Ground answers from Desert Resort).',
-    plans: [
-      {
-        title: 'Ground Circuit-Breakers + Rock Coverage',
-        tag: '3 PICKS',
-        prep: 'Catch Sandile, Hippopotas, or Drilbur in Desert Resort / Wellspring Cave and teach TM39 Rock Tomb (found in Desert Resort Inner).',
-        gameplan:
-          'Ground immunity cancels Volt Switch outright, stranding Rotom and Mega Manectric on the field. Watch for Emolga’s Flying immunity (hit it with Rock Tomb) and Zebstrika’s Shuca Berry (break it first, then finish on turn two).',
-        counters: [
-          {
-            species: 'Krokorok',
-            ability: 'Intimidate',
-            location: 'Route 4 / Desert Resort (Sandile) · Lv 16-22',
-            moves: ['Dig', 'Crunch', 'Rock Tomb'],
-            role: 'Blocks Volt Switch, crushes Rotom with Crunch, and hits Emolga with Rock Tomb.',
-          },
-          {
-            species: 'Palpitoad',
-            ability: 'Water Absorb',
-            location: 'Route 3 / Pinwheel Forest (Tympole) · Lv 12-16',
-            moves: ['Bulldoze', 'Scald', 'Rock Tomb'],
-            role: 'Immune to Electric while resisting Zebstrika and Mega Manectric’s Fire coverage!',
-          },
-          {
-            species: 'Hippopotas',
-            ability: 'Sand Stream',
-            location: 'Desert Resort Inner · Lv 19-22',
-            moves: ['Dig', 'Rock Tomb', 'Crunch'],
-            role: 'Bulky Ground wall that chips Sash/Berries with Sandstorm and absorbs physical hits.',
-          },
-        ],
-      },
-      {
-        title: 'Special Tanking Through Mega Manectric Intimidate',
-        tag: '2 PICKS',
-        prep: 'Mega Manectric triggers Intimidate on Mega Evolution, softening physical Ground leads; pair your Ground anchor with a Special attacker or bulky resist.',
-        gameplan:
-          'Save your freshest special check for Mega Manectric so Intimidate does zero harm, or bring Victini from Liberty Garden to nuke Emolga and Zebstrika.',
-        counters: [
-          {
-            species: 'Victini',
-            ability: 'Victory Star',
-            location: 'Liberty Garden (Badge 3 Liberty Pass) · Lv 25',
-            moves: ['Psyshock', 'Flame Charge', 'Incinerate'],
-            role: '100 across-the-board base stats overwhelm Emolga and Rotom while resisting Electric/Fire.',
-          },
-          {
-            species: 'Gligar',
-            ability: 'Hyper Cutter',
-            location: 'Desert Resort Inner · Lv 19-22',
-            moves: ['Dig', 'Acrobatics', 'Rock Tomb'],
-            role: 'Hyper Cutter ignores Mega Manectric’s Intimidate and Ground/Flying laughs at Volt Switch.',
-          },
-        ],
-      },
-    ],
+    plans: [milestonePlan('bw1_gym4_elesa')],
   },
   bw1_gym5_clay: {
     id: 'bw1_gym5_clay',
@@ -1493,68 +1318,14 @@ export const VOL3_BOSS_EDITORIAL: Readonly<Record<string, Vol3BossEditorial>> = 
     rewardText: 'Quake Badge · Cameruptite · Cap Lv 40',
     quote: "If ya can't weather a tunnel collapse, ya got no business challengin' Driftveil!",
     storyDeck:
-      'Clay runs a five-Pokemon Cap Lv 35 pressure gauntlet. Focus Sash Krokorok disrupts your lead, Rindo Berry Palpitoad baits Grass moves, Light Clay Claydol tries to raise Reflect and Light Screen, Soft Sand Excadrill punishes anything slower, and Lv 36 Mega Camerupt hits like a freight train.',
+      'Clay runs a five-Pokemon Cap Lv 35 pressure gauntlet. Focus Sash Krokorok disrupts your lead, Rindo Berry Palpitoad baits Grass moves, Light Clay Claydol sets Reflect and Trick Room, Soft Sand Excadrill punishes anything slower, and Lv 36 Mega Camerupt hits like a freight train.',
     arenaBrief:
       'Ride the underground mining platforms down through five levels of workers until the deepest lift opens into Clay’s cavern.',
     dossierLore:
       'Clay pairs the speed of Excadrill with Mega Camerupt’s special attacks. Pick up TM55 Scald outside Cold Storage before heading into the mine. Clay hands over Cameruptite when you win.',
     gymPuzzleNote:
       'Do not skip Cold Storage: aside from unlocking the Gym, its outer grass gives you Squirtle, Swinub, and Vanillite, and the worker hands over TM55 Scald.',
-    plans: [
-      {
-        title: 'Water & Grass Dual-Core + Screen Denial',
-        tag: '3 PICKS',
-        prep: 'Teach TM55 Scald (Cold Storage) to your Water carry and bring a Grass or Brick Break user for Claydol’s screens and Palpitoad.',
-        gameplan:
-          'Pressure Krokorok and Claydol before screens go up. Watch Palpitoad’s Rindo Berry on your Grass attacker, then switch your healthiest Water type straight into Mega Camerupt (4x weak to Water!) to OHKO it before Sheer Force Earth Power fires.',
-        counters: [
-          {
-            species: 'Seismitoad',
-            ability: 'Water Absorb',
-            location: 'Route 3 / Route 6 (Tympole/Palpitoad) · Lv 12-26',
-            moves: ['Scald', 'Bulldoze', 'Drain Punch'],
-            role: 'Dominates Krokorok, Excadrill, and 4x-weak Mega Camerupt while taking neutral Ground hits well.',
-          },
-          {
-            species: 'Lilligant',
-            ability: 'Own Tempo',
-            location: 'Route 3 / Lostlorn (Petilil + Sun Stone) · Lv 10-24',
-            moves: ['Giga Drain', 'Quiver Dance', 'Sleep Powder'],
-            role: 'Sets up on Claydol or Palpitoad and heals back chip damage with Giga Drain.',
-          },
-          {
-            species: 'Azumarill',
-            ability: 'Huge Power',
-            location: 'Route 1 / Route 6 Waters (Marill) · Lv 15-26',
-            moves: ['Waterfall', 'Aqua Jet', 'Play Rough'],
-            role: 'Priority Aqua Jet picks off Focus Sash Krokorok and annihilates Mega Camerupt and Excadrill.',
-          },
-        ],
-      },
-      {
-        title: 'Cold Storage Ice & Fighting Breakers',
-        tag: '2 PICKS',
-        prep: 'Recruit Sneasel, Swinub, or Squirtle outside Cold Storage to double up on Excadrill and Claydol weaknesses.',
-        gameplan:
-          'Keep Excadrill out of free setup turns; a Fighting or Water priority hit stops Soft Sand Bulldoze/Drill Run cleanly.',
-        counters: [
-          {
-            species: 'Blastoise',
-            ability: 'Torrent',
-            location: 'Cold Storage Outer (Squirtle) · Lv 22-25',
-            moves: ['Scald', 'Ice Beam', 'Protect'],
-            role: 'Natural physical bulk tanks Excadrill’s hits and splashes Mega Camerupt cleanly.',
-          },
-          {
-            species: 'Sneasel',
-            ability: 'Inner Focus',
-            location: 'Cold Storage Outer · Lv 22-25',
-            moves: ['Ice Punch', 'Knock Off', 'Low Kick'],
-            role: 'Outspeeds Krokorok, Claydol, and Excadrill while knocking off Claydol’s Light Clay.',
-          },
-        ],
-      },
-    ],
+    plans: [milestonePlan('bw1_gym5_clay')],
   },
   bw1_gym6_skyla: {
     id: 'bw1_gym6_skyla',
@@ -1568,68 +1339,14 @@ export const VOL3_BOSS_EDITORIAL: Readonly<Record<string, Vol3BossEditorial>> = 
     rewardText: 'Jet Badge · TM62 Acrobatics · Aerodactylite · Cap Lv 44',
     quote: 'Clear the tarmac! Once my Ace goes Mega, nobody in Unova flies faster.',
     storyDeck:
-      'Skyla brings pure Speed control at Cap Lv 40. Focus Sash Swoobat threatens Calm Mind/Air Slash, Wacan Berry Swanna baits Electric attacks, Flying Gem Archeops launches an opening nuke, Rocky Helmet Skarmory walls frail physical sweepers, and Lv 41 Mega Aerodactyl outruns nearly the entire Pokedex.',
+      'Skyla punishes switching at Cap Lv 40. Focus Sash Swoobat opens with Knock Off and Taunt, Wacan Berry Swanna baits Electric attacks, Flying Gem Archeops launches an opening nuke, Rocky Helmet Skarmory walls frail physical sweepers, and Lv 41 Mega Aerodactyl outruns nearly the entire Pokedex.',
     arenaBrief:
       'Step into the directional cannons around the hangar to launch yourself across platforms onto Skyla’s cockpit runway.',
     dossierLore:
       'Skyla saves Mega Aerodactyl for last. Look for Steel and Electric types in Chargestone Cave before you take her cannons up to the runway. She awards Aerodactylite.',
     gymPuzzleNote:
       'If a cannon points the wrong direction, step inside from its side angle to fire diagonally instead of straight ahead.',
-    plans: [
-      {
-        title: 'Chargestone Steel/Electric Wall + Priority Check',
-        tag: '3 PICKS',
-        prep: 'Scout Chargestone Cave before entering the Gym: Magnemite, Ferroseed, Boldore, Joltik, and Rotom all sit steps away from Mistralton.',
-        gameplan:
-          'Lead with a sturdy Electric or Steel anchor against Swoobat and Archeops; Flying Gem Acrobatics bounces right off Magneton and Boldore. Respect Mega Aerodactyl’s Tough Claws Crunch/Earthquake coverage by keeping a bulky Water, Steel, or Ice Shard user healthy for the finish.',
-        counters: [
-          {
-            species: 'Magnezone',
-            ability: 'Sturdy',
-            location: 'Chargestone Cave 1F (Magnemite) · Lv 25-28',
-            moves: ['Thunderbolt', 'Flash Cannon', 'Volt Switch'],
-            role: 'Quad-resists Flying Gem Archeops, fries Skarmory and Swanna, and tanks Mega Aerodactyl’s Flying STAB.',
-          },
-          {
-            species: 'Galvantula',
-            ability: 'Compound Eyes',
-            location: 'Chargestone Cave 1F (Joltik) · Lv 25-28',
-            moves: ['Thunderbolt', 'Bug Buzz', 'Volt Switch'],
-            role: 'Outspeeds Swoobat, Swanna, and Skarmory with accurate Electric STAB and pivots safely.',
-          },
-          {
-            species: 'Gigalith',
-            ability: 'Sturdy',
-            location: 'Chargestone Cave 1F (Boldore) · Lv 25-28',
-            moves: ['Rock Slide', 'Stealth Rock', 'Iron Head'],
-            role: 'Sturdy guarantees Stealth Rock or an OHKO onto Archeops and Mega Aerodactyl.',
-          },
-        ],
-      },
-      {
-        title: 'Ice Shard & Bulky Water Counterplay',
-        tag: '2 PICKS',
-        prep: 'Bring Articuno (Cold Storage Badge 5 Shrine) or Piloswine/Mamoswine to ignore Mega Aerodactyl’s 150 Base Speed.',
-        gameplan:
-          'Set Stealth Rock early to strip Swoobat’s Focus Sash and chunk Archeops below Defeatist range immediately upon entry.',
-        counters: [
-          {
-            species: 'Piloswine',
-            ability: 'Thick Fat',
-            location: 'Cold Storage (Swinub) · Lv 22-25',
-            moves: ['Ice Shard', 'Rock Slide', 'Earthquake'],
-            role: 'Priority Ice Shard finishes weakened Archeops and Mega Aerodactyl without winning a speed tie.',
-          },
-          {
-            species: 'Jellicent',
-            ability: 'Water Absorb',
-            location: 'Driftveil Harbor Waters (Frillish) · Lv 20-26',
-            moves: ['Scald', 'Ice Beam', 'Will-O-Wisp'],
-            role: 'Walls Swanna and burns Mega Aerodactyl or Skarmory with Scald/Will-O-Wisp.',
-          },
-        ],
-      },
-    ],
+    plans: [milestonePlan('bw1_gym6_skyla')],
   },
   bw1_gym7_brycen: {
     id: 'bw1_gym7_brycen',
@@ -1643,68 +1360,14 @@ export const VOL3_BOSS_EDITORIAL: Readonly<Record<string, Vol3BossEditorial>> = 
     rewardText: 'Freeze Badge · TM79 Frost Breath · Froslassite · Cap Lv 48',
     quote: 'Cold air strips away hesitation. Endure the blizzard, or shatter before my final act.',
     storyDeck:
-      'Brycen uses screens to buy time while hail wears down your team. Icy Rock Vanilluxe starts the storm, Light Clay Cryogonal sets screens, Focus Sash Weavile threatens fast dark/ice sweeps, Sitrus Berry Beartic powers up in Hail, and Lv 45 Mega Froslass punishes careless Fighting attacks with Ghost immunity.',
+      'Brycen uses Reflect to buy time while hail wears down your team. Icy Rock Vanilluxe starts the storm, Light Clay Cryogonal sets Reflect, Focus Sash Weavile threatens fast dark/ice sweeps, Sitrus Berry Beartic powers up in Hail, and Lv 45 Mega Froslass punishes careless Fighting attacks with Ghost immunity.',
     arenaBrief:
       'Slide across frozen corridors and hit angled ice switches to redirect your momentum toward Brycen’s stage.',
     dossierLore:
-      'Brycen awards the Freeze Badge and Froslassite before he leaves for Pokéstar Studios. Change the weather or bring Brick Break to tear down Cryogonal’s screens.',
+      'Brycen awards the Freeze Badge and Froslassite before he leaves for Pokéstar Studios. Change the weather or bring Brick Break to break through Reflect.',
     gymPuzzleNote:
       'Watch for the curved ice bumpers; stepping on floor buttons flips which direction the bumpers deflect you.',
-    plans: [
-      {
-        title: 'Fire & Steel Breakers (Bypassing Mega Froslass Ghost Immunity)',
-        tag: '3 PICKS',
-        prep: 'Recruit Litwick/Chandelure (Celestial Tower), Excadrill (Twist Mountain), or Metang (Twist Mountain) before challenging the rink.',
-        gameplan:
-          'Do not over-rely on pure Fighting moves because Mega Froslass is immune! Fire and Steel attackers smash Vanilluxe, Cryogonal, Weavile, Beartic, and Mega Froslass alike. Bring Brick Break or Taunt to stop Cryogonal’s Light Clay screens.',
-        counters: [
-          {
-            species: 'Chandelure',
-            ability: 'Flash Fire',
-            location: 'Celestial Tower 2F-3F (Litwick + Dusk Stone) · Lv 26-30',
-            moves: ['Flamethrower', 'Shadow Ball', 'Energy Ball'],
-            role: 'Resists Ice STAB and OHKOs Vanilluxe, Cryogonal, Beartic, and Mega Froslass with Fire/Ghost STAB.',
-          },
-          {
-            species: 'Excadrill',
-            ability: 'Sand Rush',
-            location: 'Twist Mountain / Chargestone (Drilbur) · Lv 25-35',
-            moves: ['Iron Head', 'Rock Slide', 'Earthquake'],
-            role: 'Steel STAB shreds all five Ice-types, and Rock Slide checks Froslass safely.',
-          },
-          {
-            species: 'Darmanitan',
-            ability: 'Sheer Force',
-            location: 'Desert Resort (Darumaka) · Lv 19-22',
-            moves: ['Flare Blitz', 'Brick Break', 'Rock Slide'],
-            role: 'Shatters Cryogonal’s screens with Brick Break and vaporizes everything in one hit.',
-          },
-        ],
-      },
-      {
-        title: 'Fighting/Dark Pivot Core vs Weavile & Froslass',
-        tag: '2 PICKS',
-        prep: 'Bring a Dark or Steel switch-in for Mega Froslass’s Shadow Ball and Priority Mach Punch/Bullet Punch for Focus Sash Weavile.',
-        gameplan:
-          'Break Weavile’s Focus Sash with Fake Out, stealth hazards, or priority so it never gets a free Swords Dance.',
-        counters: [
-          {
-            species: 'Scrafty',
-            ability: 'Intimidate',
-            location: 'Route 4 / Desert Resort (Scraggy) · Lv 16-22',
-            moves: ['Drain Punch', 'Crunch', 'Brick Break'],
-            role: 'Intimidate weakens Weavile/Beartic, Drain Punch heals Hail chip, and Crunch drops Mega Froslass.',
-          },
-          {
-            species: 'Lucario',
-            ability: 'Inner Focus',
-            location: 'Pinwheel Outer (Riolu) · Lv 12-15',
-            moves: ['Bullet Punch', 'Aura Sphere', 'Shadow Claw'],
-            role: 'Resists Ice and Dark; Bullet Punch clips Focus Sash Weavile and dents Mega Froslass.',
-          },
-        ],
-      },
-    ],
+    plans: [milestonePlan('bw1_gym7_brycen')],
   },
   bw1_gym8_drayden: {
     id: 'bw1_gym8_drayden',
@@ -1719,68 +1382,14 @@ export const VOL3_BOSS_EDITORIAL: Readonly<Record<string, Vol3BossEditorial>> = 
     rewardText: 'Legend Badge · TM82 Dragon Tail · Ampharosite · Cap Lv 55',
     quote: 'Show me the strength of a Trainer worthy of the Legendary Dragon of Truth!',
     storyDeck:
-      'Opelucid Gym pushes you to your first full six-Pokemon Cap Lv 48 battle. Rocky Helmet Druddigon punishes contact moves, Yache Berry Altaria/Flygon shrugs off your first Ice move, Life Orb Flygon / Scope Lens Kingdra pressures speed tiers, Haban Berry Hydreigon punishes Dragon mirrors, Lum Berry Haxorus threatens Dragon Dance sweeps, and Lv 49 Mega Ampharos flips the script with Mold Breaker Electric/Dragon bulk.',
+      'Opelucid Gym pushes you to your first full six-Pokemon Cap Lv 48 battle. Rocky Helmet Druddigon punishes contact moves, Yache Berry Altaria/Flygon shrugs off your first Ice move, Life Orb Flygon / Scope Lens Kingdra pressures speed tiers, Haban Berry Hydreigon punishes Dragon mirrors, Lum Berry Haxorus uses Dragon Tail to force switches through Stealth Rock, and Lv 49 Mega Ampharos flips the script with Mold Breaker Electric/Dragon bulk.',
     arenaBrief:
       'Ride the two colossal dragon statues up and down the arena, stepping onto their jaws and tail switches to rotate bridges.',
     dossierLore:
-      'Drayden and Iris guard the Legend Badge with the same six dragons. The winner takes home Ampharosite and TM82 Dragon Tail. Two years later, Iris holds the Champion’s title.',
+      'Drayden and Iris guard the Legend Badge with different teams built around Druddigon and Haxorus. The winner takes home Ampharosite and TM82 Dragon Tail. Two years later, Iris holds the Champion’s title.',
     gymPuzzleNote:
       'After beating Drayden/Iris, Professor Juniper meets you outside Opelucid Gym and gifts you the Master Ball before Route 10.',
-    plans: [
-      {
-        title: 'Fairy & Ice Core + Mega Ampharos Ground Check',
-        tag: '3 PICKS',
-        prep: 'Bring at least one Fairy-type (immune to Outrage/Dragon Tail!) and a Ground or Ice attacker to handle Mega Ampharos and Yache Berry.',
-        gameplan:
-          'Lock Haxorus or Hydreigon into Outrage, then pivot to a Fairy wall for free turns. Expect Yache Berry on Flygon/Altaria and Haban Berry on Hydreigon, and keep a Ground attacker ready for Lv 49 Mega Ampharos (Dragon/Electric resists Water and Flying).',
-        counters: [
-          {
-            species: 'Mamoswine',
-            ability: 'Thick Fat',
-            location: 'Cold Storage / Twist Mtn (Swinub/Piloswine) · Lv 22-35',
-            moves: ['Ice Shard', 'Icicle Crash', 'Earthquake'],
-            role: 'Smears Flygon, Altaria, and Hydreigon with Ice STAB while OHKOing Mega Ampharos with Earthquake.',
-          },
-          {
-            species: 'Tinkaton',
-            ability: 'Mold Breaker',
-            location: 'Route 3 / Chargestone (Tinkatink/Tinkatuff) · Lv 10-30',
-            moves: ['Play Rough', 'Gigaton Hammer', 'Fake Out'],
-            role: 'Steel/Fairy completely walls Outrage/Dragon Claw and crushes Hydreigon and Haxorus.',
-          },
-          {
-            species: 'Weavile',
-            ability: 'Pressure',
-            location: 'Cold Storage / Twist Mtn (Sneasel) · Lv 22-35',
-            moves: ['Ice Punch', 'Ice Shard', 'Night Slash'],
-            role: 'Outspeeds every Dragon on the team including Flygon, Hydreigon, and Haxorus.',
-          },
-        ],
-      },
-      {
-        title: 'Keldeo / Articuno Shrine Power Core',
-        tag: '2 PICKS',
-        prep: 'Pair Badge 5 Articuno or Badge 7 Keldeo (Moor of Icirrus) with a bulky Steel anchor like Excadrill or Ferrothorn.',
-        gameplan:
-          'Use Will-O-Wisp or Intimidate to neutralize Lum Berry Haxorus after burning its Lum Berry on turn one.',
-        counters: [
-          {
-            species: 'Keldeo',
-            ability: 'Justified',
-            location: 'Moor of Icirrus (Badge 7 Shrine) · Lv 46',
-            moves: ['Secret Sword', 'Scald', 'Icy Wind'],
-            role: 'Hits Hydreigon 2x with Secret Sword, slows Haxorus with Icy Wind, and resists Kingdra.',
-          },
-          {
-            species: 'Excadrill',
-            ability: 'Mold Breaker',
-            location: 'Twist Mountain / Chargestone · Lv 25-35',
-            moves: ['Earthquake', 'Iron Head', 'Rock Slide'],
-            role: 'Shuts down Mega Ampharos immediately and resists Druddigon/Haxorus Dragon STAB.',
-          },
-        ],
-      },
-    ],
+    plans: [milestonePlan('bw1_gym8_drayden')],
   },
   bw1_e4_shauntal: {
     id: 'bw1_e4_shauntal',
@@ -1801,38 +1410,7 @@ export const VOL3_BOSS_EDITORIAL: Readonly<Record<string, Vol3BossEditorial>> = 
       'Shauntal gives you Golurkite when you win. Her biggest trap is Choice Scarf Chandelure outspeeding frail Dark attackers after a KO.',
     gymPuzzleNote:
       'Equip a Rawst/Lum Berry on your physical Dark lead so Cofagrigus’s Will-O-Wisp cannot cripple your sweep.',
-    plans: [
-      {
-        title: 'Dark Wallbreakers + Scarf Chandelure Answer',
-        tag: '3 PICKS',
-        prep: 'Bring a Dark attacker (Krookodile, Bisharp, Weavile, or Hydreigon) plus a Water/Ground check that absorbs Choice Scarf Fire Blast/Shadow Ball.',
-        gameplan:
-          'Scout Chandelure’s locked move on entry: if it locks Shadow Ball, switch in a Normal/Dark sponge; if it locks Fire move, bring in Water/Dragon to force it out. Mega Golurk hates Water, Grass, Ice, and Dark hits equally.',
-        counters: [
-          {
-            species: 'Krookodile',
-            ability: 'Moxie',
-            location: 'Desert Resort (Sandile) · Lv 19-22',
-            moves: ['Crunch', 'Earthquake', 'Rock Slide'],
-            role: 'Snowballs through Cofagrigus, Jellicent, and Golurk with Moxie Crunch while resisting Ghost.',
-          },
-          {
-            species: 'Bisharp',
-            ability: 'Defiant',
-            location: 'Route 9 / Victory Road (Pawniard/Bisharp) · Lv 38-46',
-            moves: ['Sucker Punch', 'Iron Head', 'Swords Dance'],
-            role: 'Sucker Punch bypasses Choice Scarf Chandelure’s speed completely.',
-          },
-          {
-            species: 'Hydreigon',
-            ability: 'Levitate',
-            location: 'Victory Road (Deino/Zweilous) · Lv 42-48',
-            moves: ['Dark Pulse', 'Surf', 'Dragon Pulse'],
-            role: 'Special Dark attacker ignores Cofagrigus’s Mummy/Burn and resists Fire, Water, and Ghost!',
-          },
-        ],
-      },
-    ],
+    plans: [milestonePlan('bw1_e4_shauntal')],
   },
   bw1_e4_grimsley: {
     id: 'bw1_e4_grimsley',
@@ -1846,44 +1424,13 @@ export const VOL3_BOSS_EDITORIAL: Readonly<Record<string, Vol3BossEditorial>> = 
     rewardText: 'Sharpedonite · 1/4 League Seal',
     quote: 'Life is a serious battle, and you have to use the tools you are given. Let us see your hand.',
     storyDeck:
-      'Grimsley plays high-risk offense at Cap Lv 55. Focus Sash Liepard disrupts leads, Lum Berry Scrafty sets up Bulk Up/Dragon Dance, Choice Scarf Krookodile looks for Moxie chains, Life Orb Bisharp threatens Sucker Punch, and Lv 56 Mega Sharpedo shreds frail teams with Speed Boost into Strong Jaw Crunch.',
+      'Grimsley plays high-risk offense at Cap Lv 55. Focus Sash Liepard disrupts leads, Lum Berry Scrafty sets up Dragon Dance, Choice Scarf Krookodile looks for Moxie chains, Life Orb Bisharp threatens Sucker Punch, and Lv 56 Mega Sharpedo shreds frail teams with Speed Boost into Strong Jaw Crunch.',
     arenaBrief: 'Step onto the velvet stairs to enter Grimsley’s casino hall.',
     dossierLore:
       'Grimsley awards Sharpedonite. Never let Mega Sharpedo Protect for a free Speed Boost without a bulky Fighting or Fairy answer ready to take a boosted Crunch.',
     gymPuzzleNote:
       'Watch Bisharp’s Defiant: avoid dropping its stats with Intimidate unless you can KO it immediately with a 4x Fighting move.',
-    plans: [
-      {
-        title: 'Fighting & Fairy Priority Core',
-        tag: '3 PICKS',
-        prep: 'Pack Mach Punch, Vacuum Wave, or a bulky Fairy wall to stop both Life Orb Bisharp and Mega Sharpedo cleanly.',
-        gameplan:
-          'Lead Fighting into Liepard (break Focus Sash without giving up momentum), keep Intimidate off the field against Bisharp, and hold a Mach Punch or Fairy check in reserve for Mega Sharpedo.',
-        counters: [
-          {
-            species: 'Conkeldurr',
-            ability: 'Guts',
-            location: 'Pinwheel Outer / Twist Mtn (Timburr/Gurdurr) · Lv 12-35',
-            moves: ['Drain Punch', 'Mach Punch', 'Stone Edge'],
-            role: 'Priority Mach Punch deletes Bisharp and Mega Sharpedo while Drain Punch outheals Scrafty.',
-          },
-          {
-            species: 'Mienshao',
-            ability: 'Regenerator',
-            location: 'Dragonspiral Tower / Victory Road (Mienfoo) · Lv 38-46',
-            moves: ['Fake Out', 'High Jump Kick', 'U-turn'],
-            role: 'Fake Out strips Liepard’s Focus Sash for free and U-turn pivots cleanly off threats.',
-          },
-          {
-            species: 'Ogerpon',
-            ability: 'Defiant',
-            location: 'Route 10 (Badge 8 Shrine) · Lv 48',
-            moves: ['Horn Leech', 'Brick Break', 'Play Rough'],
-            role: 'Punishes Krookodile and Mega Sharpedo with Grass STAB and breaks Scrafty with Play Rough.',
-          },
-        ],
-      },
-    ],
+    plans: [milestonePlan('bw1_e4_grimsley')],
   },
   bw1_e4_marshal: {
     id: 'bw1_e4_marshal',
@@ -1900,41 +1447,10 @@ export const VOL3_BOSS_EDITORIAL: Readonly<Record<string, Vol3BossEditorial>> = 
       'Marshal opens with Throh and Sawk. Life Orb Mienshao pivots with U-turn/High Jump Kick, Flame Orb Guts Conkeldurr hits astronomical Attack, and Lv 56 Mega Gallade blends Fighting and Psychic coverage at 110 Speed.',
     arenaBrief: 'Climb the stone dojo steps to face Alder’s senior apprentice.',
     dossierLore:
-      'Marshal rewards Galladite. Every single member carries Rock Slide or Stone Edge coverage, so Flying sweepers must be fast or backed by Ghost/Fairy pivots.',
+      'Marshal rewards Galladite. Throh, Sawk and Mienshao carry Stone Edge, so Flying sweepers must be fast or backed by Ghost/Fairy pivots.',
     gymPuzzleNote:
       'Watch for Focus Sash Sawk and Flame Orb Conkeldurr; Psychic, Fairy, and Ghost attackers punish his low Special Defense.',
-    plans: [
-      {
-        title: 'Psychic, Ghost & Fairy Wallbreakers',
-        tag: '3 PICKS',
-        prep: 'Bring a Psychic or Ghost lead with high Special Attack and a Flying/Fairy switch-in that does not fold to Rock Slide.',
-        gameplan:
-          'Chip Sawk with hazards or multi-hit/Fake Out to clear its Sash/Sturdy. Never leave a slow normal/steel mon in front of Flame Orb Conkeldurr; nuke it immediately with Psychic or Moonblast, then check Mega Gallade with Ghost or Flying STAB.',
-        counters: [
-          {
-            species: 'Chandelure',
-            ability: 'Flash Fire',
-            location: 'Celestial Tower (Litwick) · Lv 26-30',
-            moves: ['Shadow Ball', 'Psychic', 'Flamethrower'],
-            role: 'Immune to Fighting STAB and OHKOs Mega Gallade and Conkeldurr with massive Special Attack.',
-          },
-          {
-            species: 'Reuniclus',
-            ability: 'Magic Guard',
-            location: 'Route 9 (Duosion) · Lv 38-41',
-            moves: ['Psychic', 'Shadow Ball', 'Recover'],
-            role: 'Bulky Psychic wall shrugs off Fighting moves and sweeps Throh, Sawk, and Conkeldurr.',
-          },
-          {
-            species: 'Tapu Lele',
-            ability: 'Psychic Surge',
-            location: 'Lostlorn Forest (Badge 4 Shrine) · Lv 35',
-            moves: ['Psychic', 'Moonblast', 'Shadow Ball'],
-            role: 'Psychic Terrain disables Mach Punch and boosts Psychic to clean one-shots across Marshal’s entire ring.',
-          },
-        ],
-      },
-    ],
+    plans: [milestonePlan('bw1_e4_marshal')],
   },
   bw1_e4_caitlin: {
     id: 'bw1_e4_caitlin',
@@ -1948,44 +1464,13 @@ export const VOL3_BOSS_EDITORIAL: Readonly<Record<string, Vol3BossEditorial>> = 
     rewardText: 'Audinite · 1/4 League Seal',
     quote: 'Do not bore me with clumsy tactics. Show me elegance worthy of waking me from sleep.',
     storyDeck:
-      'Caitlin runs bulky Special offense at Cap Lv 55: Leftovers Musharna, Life Orb Magic Guard Reuniclus, Flame Orb Sigilyph, Choice Specs Gothitelle (Shadow Tag trap!), and Lv 56 Mega Audino (Normal/Fairy wall with Calm Mind and Dazzling Gleam).',
+      'Caitlin runs bulky Special offense at Cap Lv 55: Leftovers Musharna, Life Orb Magic Guard Reuniclus, Flame Orb Sigilyph, Choice Specs Gothitelle (Shadow Tag trap!), and Lv 56 Mega Audino (Normal/Fairy wall with Wish and Protect).',
     arenaBrief: 'Step onto the floating bedchamber dais to wake Caitlin for battle.',
     dossierLore:
       'Caitlin awards Audinite. Her biggest danger is Choice Specs Gothitelle trapping a weakened Fighting/Poison mon, followed by Mega Audino walling pure Dark sweepers.',
     gymPuzzleNote:
       'Pair your Dark/Ghost sweeper with a Steel or Poison attacker so Mega Audino’s Fairy typing cannot stall you out.',
-    plans: [
-      {
-        title: 'Dark/Ghost Sweeper + Steel Anchor for Mega Audino',
-        tag: '3 PICKS',
-        prep: 'Bring a Dark or Bug attacker for Musharna/Reuniclus/Gothitelle and a Steel attacker specifically for Mega Audino.',
-        gameplan:
-          'Never stay in with a mon trapped by Gothitelle unless you can threaten a 2HKO with Crunch/Shadow Ball/U-turn (U-turn escapes Shadow Tag!). Once Mega Audino drops in, switch straight to Excadrill, Bisharp, or Magnezone and blast it with Steel STAB.',
-        counters: [
-          {
-            species: 'Bisharp',
-            ability: 'Defiant',
-            location: 'Route 9 / Victory Road · Lv 38-46',
-            moves: ['Iron Head', 'Night Slash', 'Sucker Punch'],
-            role: 'Immune to Psychic STAB and hits both Caitlin’s Psychics AND Fairy-type Mega Audino super-effectively!',
-          },
-          {
-            species: 'Volcarona',
-            ability: 'Flame Body',
-            location: 'Relic Castle Mid/Deep (Larvesta) · Lv 30+',
-            moves: ['Quiver Dance', 'Bug Buzz', 'Flamethrower'],
-            role: 'Sets up Quiver Dance on Musharna and sweeps every Psychic on her squad.',
-          },
-          {
-            species: 'Weavile',
-            ability: 'Pressure',
-            location: 'Twist Mountain / Cold Storage (Sneasel) · Lv 22-35',
-            moves: ['Night Slash', 'Ice Punch', 'Knock Off'],
-            role: 'Outspeeds Sigilyph and Gothitelle and strips Leftovers/Choice Specs with Knock Off.',
-          },
-        ],
-      },
-    ],
+    plans: [milestonePlan('bw1_e4_caitlin')],
   },
   bw1_climax_n: {
     id: 'bw1_climax_n',
@@ -2006,38 +1491,7 @@ export const VOL3_BOSS_EDITORIAL: Readonly<Record<string, Vol3BossEditorial>> = 
       'Reshiram joins you in the throne room. N heals your party after the battle, so you can face Ghetsis at full strength. You can still meet Zekrom at Dragonspiral Tower.',
     gymPuzzleNote:
       'Watch N’s team order: Zoroark enters disguised as his last healthy slot (often Klinklang or Zekrom), so test suspicious entries with Fighting or Bug moves!',
-    plans: [
-      {
-        title: 'Ground/Fighting Core + Illusion Check',
-        tag: '3 PICKS',
-        prep: 'You can add newly caught Lv 50 Reshiram directly to your party or stick with your Cap Lv 58 squad. Bring Ground and Fighting coverage.',
-        gameplan:
-          'Break Carracosta’s Focus Sash with Grass/Fighting, knock Archeops out before Acrobatics lands, and crush Vanilluxe and Air Balloon Klinklang with Fighting/Fire moves. Keep a bulky Ground or Fairy check healthy to absorb Lv 58 Zekrom’s Fusion Bolt.',
-        counters: [
-          {
-            species: 'Excadrill',
-            ability: 'Mold Breaker',
-            location: 'Chargestone / Twist Mtn / Victory Road · Lv 25-46',
-            moves: ['Earthquake', 'Rock Slide', 'Iron Head'],
-            role: 'Resists Electric/Dragon from Zekrom, pops Klinklang after its Balloon breaks, and drops Vanilluxe and Archeops.',
-          },
-          {
-            species: 'Conkeldurr',
-            ability: 'Guts',
-            location: 'Twist Mountain / Pinwheel · Lv 12-35',
-            moves: ['Drain Punch', 'Mach Punch', 'Stone Edge'],
-            role: 'Destroys Carracosta, Vanilluxe, Klinklang, and disguised Zoroark.',
-          },
-          {
-            species: 'Reshiram',
-            ability: 'Turboblaze',
-            location: "N's Castle Throne Room Story Capture · Lv 50",
-            moves: ['Fusion Flare', 'Dragon Breath', 'Extrasensory'],
-            role: 'Your story-bound Dragon melts Klinklang and Vanilluxe and goes toe-to-toe with Zekrom.',
-          },
-        ],
-      },
-    ],
+    plans: [milestonePlan('bw1_climax_n')],
   },
   bw1_climax_ghetsis: {
     id: 'bw1_climax_ghetsis',
@@ -2051,45 +1505,14 @@ export const VOL3_BOSS_EDITORIAL: Readonly<Record<string, Vol3BossEditorial>> = 
     rewardText: 'Tyranitarite · Credits · Level Cap 75',
     quote: 'You meddling child! I am perfection! I alone will rule Unova with absolute power!',
     storyDeck:
-      'Ghetsis steps over N immediately after the Throne Room clash (N heals you first) with one of the toughest final-boss teams in the trilogy. Leftovers Cofagrigus burns physical leads, Choice Band Bouffalant nukes switches, Sitrus Berry Seismitoad checks Fire/Electric, Focus Sash Bisharp threatens Sucker Punch, Expert Belt Eelektross carries zero weaknesses, and Lv 59 Mega Tyranitar unleashes Sand Stream devastation.',
+      'Ghetsis steps over N immediately after the Throne Room clash (N heals you first) with one of the toughest final-boss teams in the trilogy. Leftovers Cofagrigus poisons leads, Choice Band Bouffalant nukes switches, Sitrus Berry Seismitoad checks Fire/Electric, Focus Sash Bisharp threatens Sucker Punch, Expert Belt Eelektross carries zero weaknesses, and Lv 59 Mega Tyranitar unleashes Sand Stream devastation.',
     arenaBrief:
       'No trip back to the Pokemon Center between N and Ghetsis, though N restores your HP and PP completely right before Ghetsis attacks.',
     dossierLore:
       'Ghetsis saves Lv 59 Mega Tyranitar for last. Beat him to earn Tyranitarite and raise the level cap to 75. You can explore eastern Unova until you choose to rest at home in Nuvema Town.',
     gymPuzzleNote:
-      'Mega Tyranitar is 4x weak to Fighting! Keep your Fighting breaker healthy and unburned past Cofagrigus so you can one-shot Mega Tyranitar before Dragon Dance or Sand boosts get rolling.',
-    plans: [
-      {
-        title: 'Preserve Your Fighting Breaker for Mega Tyranitar',
-        tag: '3 PICKS',
-        prep: 'Do NOT lead your Fighting attacker into Cofagrigus (Will-O-Wisp + Protect + Toxic stalls physical leads). Lead a Special attacker instead.',
-        gameplan:
-          'Dispatch Cofagrigus with Dark/Ghost Special attacks, lure Bouffalant into a Steel/Ghost resist, nuke Seismitoad with a 4x Grass move, and bring your fresh Fighting ace cleanly onto Bisharp and Lv 59 Mega Tyranitar for decisive 4x KOs.',
-        counters: [
-          {
-            species: 'Mienshao',
-            ability: 'Regenerator',
-            location: 'Dragonspiral Tower / Victory Road · Lv 38-46',
-            moves: ['Fake Out', 'Drain Punch', 'U-turn'],
-            role: 'Strips Bisharp’s Focus Sash with Fake Out and obliterates both Bisharp and Mega Tyranitar with 4x Fighting STAB.',
-          },
-          {
-            species: 'Hydreigon',
-            ability: 'Levitate',
-            location: 'Victory Road (Deino/Zweilous) · Lv 42-48',
-            moves: ['Dark Pulse', 'Dragon Pulse', 'Surf'],
-            role: 'Smears Cofagrigus without fearing Mummy/Burn and hits Eelektross hard with neutral Dragon STAB.',
-          },
-          {
-            species: 'Ogerpon',
-            ability: 'Defiant',
-            location: 'Route 10 (Badge 8 Shrine) · Lv 48',
-            moves: ['Horn Leech', 'Brick Break', 'Play Rough'],
-            role: 'OHKOs 4x-weak Seismitoad, heals back chip damage, and punishes Mega Tyranitar with Grass/Fighting coverage.',
-          },
-        ],
-      },
-    ],
+      'Mega Tyranitar is 4x weak to Fighting! Keep your Fighting breaker healthy past Cofagrigus so you can one-shot Mega Tyranitar before Dragon Dance or Sand boosts get rolling.',
+    plans: [milestonePlan('bw1_climax_ghetsis')],
   },
 };
 
