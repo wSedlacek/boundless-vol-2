@@ -29,7 +29,7 @@ Shared cross-layer entrypoints (`workspace.py`, `doctor.py`, `testbed.py`, `pari
 
 - `test_pack.py`: Compile both the imported and patched portable C pack reader with `-Werror` and cross-check against
   synthetic Python-generated `.pak` fixtures (`make test-3ds-host`).
-- `check_wide_layout.py PREPARED_SOURCE`: Compile production `PartRuns` against all 108 widescreen layout tables and
+- `check_wide_layout.py PREPARED_SOURCE`: Compile production `PartRuns` against all 109 widescreen layout tables and
   verify canonical column preservation across visible and scrolling rows.
 - `check_boundless_animations.py`: Audit Boundless Vol. I/Vol. II move animation coverage directly from an NDS ROM or
   staged `.pak`.
