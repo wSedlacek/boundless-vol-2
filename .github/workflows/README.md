@@ -33,7 +33,7 @@ PR. The same checks run on pushes to main, merge queue entries and manual runs.
   decoder and guide builds must complete without warnings. CI also checks
   Progress Tracker contrast in both themes and navigation across routes.
 
-CI uses proto to install Python, Node.js and Bun from the root [tool pins](../../.prototools). Local checks also need Clang and xdelta3. `make setup` installs the pinned Ruff.
+CI uses proto to install Python, uv, Node.js and Bun from the root [tool pins](../../.prototools). Local checks also need Clang and xdelta3. `make setup` installs the pinned Ruff.
 
 ```sh
 proto install

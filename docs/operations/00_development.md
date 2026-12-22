@@ -12,9 +12,10 @@ git submodule update --init --recursive --jobs 3 --filter=blob:none
 
 New submodules default to shallow history. Existing full histories stay intact. For full offline submodule history, replace `--filter=blob:none` with `--no-recommend-shallow` on first initialization. `make update-upstream` fetches missing commit history before merging.
 
-Install Python 3, LLVM (`clang`, `ld.lld`, `llvm-objcopy`, `llvm-nm`), `xdelta3`, Bun (for `web/`), and devkitPro/devkitARM (for native 3DS builds). From the repository root:
+Install [proto](https://moonrepo.dev/proto) (for the pinned Python, `uv`, Node.js, and Bun versions in `.prototools`), LLVM (`clang`, `ld.lld`, `llvm-objcopy`, `llvm-nm`), `xdelta3`, and devkitPro/devkitARM (for native 3DS builds). From the repository root:
 
 ```sh
+proto install       # install pinned Python, uv, Node.js, and Bun from .prototools
 make setup          # create .venv with the Python dependencies
 make bootstrap      # clone pinned 3DS upstreams into build/upstream/ (optional if NDS-only)
 make doctor         # verify toolchains, base ROMs, libretro core, and handoff state

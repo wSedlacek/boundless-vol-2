@@ -6,7 +6,8 @@ SHELL := /bin/zsh
 
 MAIN_REPO := $(shell d=$$(git rev-parse --git-common-dir 2>/dev/null); if [ "$$d" = ".git" ]; then pwd; elif [ -n "$$d" ]; then dirname "$$d"; fi)
 export PYTHONPYCACHEPREFIX ?= $(or $(BW2_CACHE_DIR),$(HOME)/.cache/boundless-vol-2)/pycache
-PYTHON  ?= $(shell if [ -x .venv/bin/python3 ]; then echo .venv/bin/python3; elif [ -n "$(MAIN_REPO)" ] && [ -x "$(MAIN_REPO)/.venv/bin/python3" ]; then echo "$(MAIN_REPO)/.venv/bin/python3"; else echo python3; fi)
+BASE_PYTHON = $(shell if command -v proto >/dev/null 2>&1 && p=$$(proto -r text bin python 2>/dev/null) && [ -x "$$p" ]; then echo "$$p"; elif [ -x "$(HOME)/.proto/shims/python" ]; then echo "$(HOME)/.proto/shims/python"; else echo python3; fi)
+PYTHON  ?= $(shell if [ -x .venv/bin/python3 ]; then echo .venv/bin/python3; elif [ -n "$(MAIN_REPO)" ] && [ -x "$(MAIN_REPO)/.venv/bin/python3" ]; then echo "$(MAIN_REPO)/.venv/bin/python3"; elif [ -x "$(HOME)/.proto/shims/python" ]; then echo "$(HOME)/.proto/shims/python"; else echo python3; fi)
 XDELTA3 ?= xdelta3
 ARM_CC  ?= $(shell [ -x /usr/bin/clang ] && echo /usr/bin/clang || echo clang)
 LLVM_SEARCH := $(shell for d in "" "$(HOME)/.swiftly/bin/" "/opt/homebrew/opt/llvm/bin/" "/usr/local/opt/llvm/bin/" "$(HOME)/Library/Developer/Toolchains/swift-latest.xctoolchain/usr/bin/"; do \
@@ -66,10 +67,12 @@ doctor: ## Check the NDS, 3DS and web environment
 	$(PYTHON) tools/doctor.py
 
 setup: ## Create .venv with the Python dependencies
-	@if command -v uv >/dev/null 2>&1; then \
-		uv venv .venv && uv pip install --python .venv/bin/python3 -r requirements.txt; \
+	@base_py="$(BASE_PYTHON)"; \
+	uv_bin=$$(command -v uv 2>/dev/null || ([ -x "$(HOME)/.proto/shims/uv" ] && echo "$(HOME)/.proto/shims/uv") || true); \
+	if [ -n "$$uv_bin" ]; then \
+		"$$uv_bin" venv --python "$$base_py" .venv && "$$uv_bin" pip install --python .venv/bin/python3 -r requirements.txt; \
 	else \
-		python3 -m venv .venv && .venv/bin/pip install --upgrade pip -r requirements.txt; \
+		"$$base_py" -m venv .venv && .venv/bin/python3 -m pip install --upgrade pip -r requirements.txt; \
 	fi
 
 bootstrap: ## Fetch the pinned 3DS upstreams
