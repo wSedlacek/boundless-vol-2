@@ -28,7 +28,6 @@
   const preview = $derived(examples.find((entry) => entry.id === example));
   const pages = [
     { path: '/', title: 'Walkthrough' },
-    { path: '/vol3', title: 'Vol. III' },
     { path: '/dex', title: 'Pokédex' },
     { path: '/map', title: 'Map' },
     { path: '/ref', title: 'Reference' },

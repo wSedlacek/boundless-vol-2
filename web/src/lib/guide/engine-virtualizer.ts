@@ -1275,7 +1275,12 @@ export function createVirtualizerController(ctx: GuideEngineContext): Virtualize
       hydrateImgsNow(fragment);
     }
     el.replaceChildren(fragment);
-    el.style.minHeight = '';
+    // Roster stats and moves attach after mount. Releasing the measured height
+    // earlier lets WebKit clamp scrollY against a temporarily shorter page.
+    const holdHeight = strictlyAbove && el.dataset['vbEvicted'] && Boolean(el.querySelector('[data-battle-roster]'));
+    if (!holdHeight) {
+      el.style.minHeight = '';
+    }
     el.dataset['vbMounted'] = '1';
     delete el.dataset['vbEvicted'];
     delete el.dataset['vbLoading'];
@@ -1343,6 +1348,9 @@ export function createVirtualizerController(ctx: GuideEngineContext): Virtualize
     requestAnimationFrame(() => {
       if (!el.dataset['vbMounted']) {
         return;
+      }
+      if (holdHeight) {
+        el.style.minHeight = '';
       }
       ctx.tracker.syncTrkRoot(el);
       if (typeof ctx.preferences.hydrateGiftChoices === 'function' && el.querySelector('.gift-choice-card')) {

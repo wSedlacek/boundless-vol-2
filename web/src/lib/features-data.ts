@@ -1,7 +1,7 @@
 import { story } from './campaign-story';
 
 /**
- * Player-facing Features catalog for Boundless Black 2 (Base v1.1.0), Vol. I, Vol. II, and New 3DS.
+ * Player-facing Features catalog for Boundless Black 2 (Base v1.1.0), Vol. I–III and New 3DS.
  * Organized by player-facing categories within each layer, with explicit external credits and
  * media placeholder specs for clips & screenshots.
  * Rendered by FeaturesView.svelte and verified by web/tests/features.test.ts.
@@ -9,7 +9,7 @@ import { story } from './campaign-story';
 
 export type FeatureTone = 'amber' | 'sky' | 'emerald' | 'violet' | 'rose' | 'teal';
 
-export type FeatureLayer = 'base' | 'vol1' | 'vol2' | '3ds';
+export type FeatureLayer = 'base' | 'vol1' | 'vol2' | 'vol3' | '3ds';
 
 export type CreditKind = 'external' | 'extended' | 'inspired';
 
@@ -90,6 +90,7 @@ export interface LayerMatrixRow {
   base: string;
   vol1: string;
   vol2: string;
+  vol3: string;
   n3ds: string;
 }
 
@@ -133,6 +134,12 @@ export const FEATURES_BASE_NOTE = {
       anchor: 'features-vol2',
     },
     {
+      id: 'vol3',
+      name: 'Vol. III',
+      hint: '24 Badges · New 3DS Exclusive',
+      anchor: 'features-vol3',
+    },
+    {
       id: '3ds',
       name: 'New 3DS',
       hint: 'Widescreen, 60 FPS, stereo 3D, Multiplayer & LiveSync',
@@ -145,8 +152,7 @@ export const FEATURES_START_NOTE = {
   headline: 'Start a fresh save for Vol. II',
   summary:
     'Vol. II rewrites abilities, learnsets, and trainer data. Gen 5 stores each Pokémon’s ability ID directly in the save, so loading a pre-Vol. II file leaves old party members with outdated kits. Always begin a new adventure on the Vol. II patch.',
-  layers:
-    'Every Vol. II build includes Base Boundless Black 2 and Vol. I. Play Vol. I alone for UI polish, battle tools, Overworld Temperaments, Jukebox, and opt-in Nuzlocke on the vanilla Boundless curve (using the in-game Strategy Pokédex), or stack Vol. II for Easy / Normal / Challenge, curated wilds, modernized marts, rebuilt trainers, and this full Interactive Strategy Guide PWA. The native New 3DS CIA runs either Vol. I or Vol. II with widescreen, 60 FPS presentation, stereoscopic 3D, and LiveSync without changing game rules or 1 MiB save compatibility.',
+  layers: 'Vol. I and II share saves with DS and melonDS. Vol. III uses a separate 2 MiB save.',
 } as const;
 
 export const MOVE_EXPANSION_STEPS: ReadonlyArray<MoveExpansionStep> = [
@@ -200,6 +206,7 @@ export const LAYER_MATRIX_ROWS: ReadonlyArray<LayerMatrixRow> = [
     get vol2() {
       return story('aiMatrix');
     },
+    vol3: '24 badges across three acts',
     n3ds: 'Shared C AI policy & identical battle math',
   },
   {
@@ -209,6 +216,7 @@ export const LAYER_MATRIX_ROWS: ReadonlyArray<LayerMatrixRow> = [
     get vol2() {
       return story('wildMatrix');
     },
+    vol3: 'Changing habitats',
     n3ds: 'Identical encounters, marts, and level caps',
   },
   {
@@ -218,13 +226,15 @@ export const LAYER_MATRIX_ROWS: ReadonlyArray<LayerMatrixRow> = [
     get vol2() {
       return story('roleMatrix');
     },
-    n3ds: 'Identical game data (runs Vol. I or Vol. II)',
+    vol3: 'Unova × 2 · Johto · 1,025 Pokémon',
+    n3ds: 'Vol. I · Vol. II · Vol. III',
   },
   {
     area: 'Moves & TMs',
     base: '758 moves (+199) · TM01–TM194',
     vol1: 'Unchanged from Base (758 moves · TM01–TM194 · vanilla compat)',
     vol2: 'Vol. II adds 63 moves and five TMs. For example, Cut becomes a Grass attack you can use against Water types.',
+    vol3: 'Vol. II · TM01–TM199',
     n3ds: 'Full B2MA move animations at wide aspect',
   },
   {
@@ -234,6 +244,7 @@ export const LAYER_MATRIX_ROWS: ReadonlyArray<LayerMatrixRow> = [
     get vol2() {
       return story('tempoMatrix');
     },
+    vol3: 'Act 1 · Xtransceiver',
     n3ds: 'LinkRoom Co-Op & Online GTS · Hold ZL 4× fast-forward · C-Gear LiveSync (Direct LAN)',
   },
   {
@@ -241,6 +252,7 @@ export const LAYER_MATRIX_ROWS: ReadonlyArray<LayerMatrixRow> = [
     base: 'DS 256×192 · Gen 6–9 sprites & cries',
     vol1: 'UI/Color Themes · Hilbert & Hilda · Complete OST V26 · 242-track Jukebox',
     vol2: 'You keep the menu themes, sprites and 242-track Jukebox from Vol. I.',
+    vol3: 'New 3DS · 400×240 · 60 FPS',
     n3ds: '400×240 widescreen · 60 FPS field · Stereo 3D · HD xBRZ filters · 3D Kyurem CIA banner',
   },
   {
@@ -250,6 +262,7 @@ export const LAYER_MATRIX_ROWS: ReadonlyArray<LayerMatrixRow> = [
     get vol2() {
       return story('guideMatrix');
     },
+    vol3: '21 Chapters · Two journeys through Unova and one through Johto',
     n3ds: 'Wireless C-Gear LiveSync (Direct LAN TLS) into the Guide',
   },
   {
@@ -257,7 +270,8 @@ export const LAYER_MATRIX_ROWS: ReadonlyArray<LayerMatrixRow> = [
     base: '1 MiB Boundless save',
     vol1: 'Forward-compatible with Base v1.1.0 saves',
     vol2: 'Start a new save so your Pokémon receive the correct abilities.',
-    n3ds: 'Bit-for-bit identical 1 MiB save portable with DS & melonDS',
+    vol3: 'Vol. III uses a separate 2 MiB save.',
+    n3ds: 'Vol. I / II · 1 MiB (DS, melonDS) · Vol. III · 2 MiB',
   },
 ];
 
@@ -1087,18 +1101,82 @@ export const FEATURE_GROUPS: ReadonlyArray<FeatureGroup> = [
   }),
 
   buildGroup({
+    id: 'vol3',
+    shortTitle: 'Vol. III',
+    anchor: 'features-vol3',
+    kicker: '24 Badges · New 3DS Exclusive',
+    title: 'Vol. III · The Complete Trilogy',
+    tagline: 'Two journeys through Unova, two years apart.',
+    intro: 'Choose who goes first, then finish both stories to open the way to Johto.',
+    saveNote: 'Vol. III uses a separate 2 MiB save.',
+    icon: 'icon-[lucide--layers]',
+    tone: 'teal',
+    categories: [
+      {
+        id: 'vol3-journeys',
+        label: 'Two starting towns',
+        icon: 'icon-[lucide--signpost]',
+        summary: 'Your choice changes when you play the original Unova story.',
+        entries: [
+          {
+            id: 'vol3-hilbert',
+            name: 'Hilbert in Nuvema Town',
+            layer: 'vol3',
+            category: 'vol3-journeys',
+            blurb: 'Play the events of Black first.',
+            details: 'After Hilbert’s journey, pick a new starter with Rosa in Aspertia City.',
+            guideHref: 'v3-ch-1',
+            guideLabel: 'Act 1 walkthrough',
+          },
+          {
+            id: 'vol3-rosa',
+            name: 'Rosa in Aspertia City',
+            layer: 'vol3',
+            category: 'vol3-journeys',
+            blurb: 'Start with the events of Black 2.',
+            details: 'Defeat Iris to play through Hilbert’s memories and discover what happened two years earlier.',
+          },
+        ],
+      },
+      {
+        id: 'vol3-reunion',
+        label: 'Across both eras',
+        icon: 'icon-[lucide--history]',
+        summary: 'The routes change between journeys. Your first team can still join you in Johto.',
+        entries: [
+          {
+            id: 'vol3-encounters',
+            name: 'Changing habitats',
+            layer: 'vol3',
+            category: 'vol3-reunion',
+            blurb: 'Look for different Pokémon on familiar routes.',
+            details:
+              'Revisit Unova two years later to see which Pokémon stayed, evolved or moved away, and which species arrived.',
+          },
+          {
+            id: 'vol3-vault',
+            name: 'PC Vault',
+            layer: 'vol3',
+            category: 'vol3-reunion',
+            blurb: 'Bring both teams to Johto.',
+            details:
+              'Recover Hilbert’s Pokémon and Mega Stones after both journeys. Build a team for the final eight badges and Red on Mt. Silver.',
+          },
+        ],
+      },
+    ],
+  }),
+
+  buildGroup({
     id: '3ds',
     shortTitle: 'New 3DS',
     anchor: 'features-3ds',
     kicker: 'Native Hardware Presentation · New 3DS',
     title: 'Native New 3DS Port Enhancements',
-    tagline:
-      'An orthogonal native ARM11 + PICA200 presentation layer that runs either Vol. I or Vol. II with zero gameplay or save drift.',
-    intro:
-      'Built on matching Gen 5 decompilation (pokebw2) and native 3DS port upstreams, the standalone HOME Menu CIA renders your patched Boundless ROM in widescreen 60 FPS with stereoscopic 3D, HD filters, ZL fast-forward, LinkRoom co-op multiplayer and built-in online GTS, and wireless C-Gear LiveSync while sharing the exact 1 MiB save with DS and melonDS.',
+    tagline: 'Vol. I and II share saves with DS and melonDS. Vol. III uses a separate 2 MiB save.',
+    intro: 'Play in widescreen at 60 FPS with stereoscopic 3D, ZL fast-forward and C-Gear LiveSync.',
     icon: 'icon-[lucide--gamepad-2]',
     tone: 'violet',
-    saveNote: 'Shares the exact 1 MiB save (sdmc:/3ds/pokebw-3ds/boundless-b2/save.sav) with DS & melonDS.',
     categories: [
       {
         id: 'n3ds-display',
@@ -1256,20 +1334,6 @@ export const FEATURE_GROUPS: ReadonlyArray<FeatureGroup> = [
             guideHref: 'vol-sync',
             guideLabel: 'Open LiveSync',
             tags: ['LiveSync', 'Direct LAN', 'TLS'],
-          },
-          {
-            id: 'n3ds-vol3-trilogy',
-            name: 'Boundless Vol. 3: 3-Act Trilogy',
-            layer: '3ds',
-            category: 'n3ds-hardware',
-            badge: 'New 3DS only',
-            blurb:
-              'Begin as Hilbert or Rosa. The two meet after Rosa defeats Iris. If you started with Rosa, relive Hilbert’s memories before heading to Johto together.',
-            details:
-              'Ships alongside Vol. 2 as a standalone New 3DS CIA with its own native 2 MiB save format (dual-bank V3BW metadata + V3PC 1,208-mon PC Vault). Features 112 rebalanced Act 1 encounter tables, 24 cross-era deduplicated legendary shrines, 56 handcrafted Act 1 boss & rival rosters with zero-overlap Mega Aces, and full 1,025/1,025 Gen 1-9 trilogy obtainability.',
-            tags: ['Vol. 3', 'Act 1 + Act 2 + Johto', '2 MiB Save'],
-            guideHref: 'vol3',
-            guideLabel: 'Explore Vol. 3 Trilogy',
           },
         ],
       },

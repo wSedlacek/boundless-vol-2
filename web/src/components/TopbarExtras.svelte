@@ -237,13 +237,6 @@
       tone: 'bg-amber-500/15 text-amber-800 dark:text-amber-400',
     },
     {
-      view: 'vol3',
-      key: 'nav.vol3',
-      label: 'Vol. 3 Trilogy',
-      icon: 'icon-[lucide--layers]',
-      tone: 'bg-emerald-500/15 text-emerald-800 dark:text-emerald-400',
-    },
-    {
       view: 'methodology',
       key: 'nav.methodology',
       label: 'Methodology',
@@ -262,10 +255,6 @@
   function openInfoPage(view: (typeof aboutPages)[number]['view']) {
     closePopovers();
     w().closeAllTopMenus?.();
-    if (view === 'vol3') {
-      setGuideEdition('vol3');
-    }
-
     if (typeof w().setGuideView === 'function') {
       w().setGuideView(view);
     }
@@ -275,9 +264,6 @@
     closePopovers();
     w().closeAllTopMenus?.();
     setGuideEdition(ed);
-    if (appState.view === 'vol3' && typeof w().setGuideView === 'function') {
-      w().setGuideView('guide', ed === 'vol3' ? 'v3-ch-1' : 'top');
-    }
   }
 
   function openPatcher() {

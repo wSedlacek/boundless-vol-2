@@ -17,7 +17,7 @@
 
   const lang = $derived(getLang());
   let activeAnchor = $state<string>('features-compare');
-  const comparisonLayers = ['Base BB2', 'Vol. I', 'Vol. II', 'New 3DS'] as const;
+  const comparisonLayers = ['Base BB2', 'Vol. I', 'Vol. II', 'Vol. III', 'New 3DS'] as const;
   let comparisonLayer = $state('Vol. II');
   let vol1Filter = $state<string>('all');
 
@@ -112,32 +112,24 @@
       const el = document.getElementById(item.anchor);
       return el ? [el] : [];
     });
-    const visible: Record<string, number> = {};
-
+    // Prefer the next heading when the previous chapter still peeks out above it.
+    targets.reverse();
+    const visible: Record<string, boolean> = {};
     const io = new IntersectionObserver(
       (entries) => {
-        for (const e of entries) {
-          if (e.isIntersecting) {
-            visible[e.target.id] = e.boundingClientRect.top;
-          } else {
-            delete visible[e.target.id];
-          }
+        for (const entry of entries) {
+          visible[entry.target.id] = entry.isIntersecting;
         }
-        let best = '';
-        let bestTop = Infinity;
-        for (const [id, top] of Object.entries(visible)) {
-          if (top < bestTop) {
-            bestTop = top;
-            best = id;
-          }
-        }
-        if (best) {
-          activeAnchor = best;
+        const chapter = targets.find((target) => visible[target.id]);
+        if (chapter) {
+          activeAnchor = chapter.id;
         }
       },
-      { rootMargin: '-120px 0px -55% 0px', threshold: 0 },
+      { rootMargin: '-120px 0px -65% 0px', threshold: 0 },
     );
 
+    const initialTarget = targets.find((el) => '#' + el.id === location.hash);
+    initialTarget?.scrollIntoView({ block: 'start', behavior: 'instant' });
     targets.forEach((el) => io.observe(el));
     return () => io.disconnect();
   });
@@ -295,7 +287,7 @@
         <section id="features-compare" class="feat-chapter" aria-labelledby="feat-compare-heading">
           <div class="feat-chapter-head">
             <div class="font-mono text-[10px] font-bold tracking-[0.14em] uppercase text-[var(--milestone-fg)]">
-              Overview · Base vs. Vol. I vs. Vol. II vs. New 3DS
+              Base BB2 · Vol. I · Vol. II · Vol. III · New 3DS
             </div>
             <h2 id="feat-compare-heading" class="feat-chapter-title">What each layer changes</h2>
           </div>
@@ -337,6 +329,11 @@
                       + Vol. II
                     </th>
                     <th
+                      class="px-3.5 py-2.5 font-mono text-[10px] font-bold uppercase tracking-[0.1em] text-[var(--teal-fg)]"
+                    >
+                      Vol. III
+                    </th>
+                    <th
                       class="px-3.5 py-2.5 font-mono text-[10px] font-bold uppercase tracking-[0.1em] text-[var(--violet-fg)]"
                     >
                       New 3DS Port
@@ -356,6 +353,7 @@
                       >
                         {row.vol2}
                       </td>
+                      <td class="px-3.5 py-2.5 text-foreground/90 align-top leading-snug">{row.vol3}</td>
                       <td class="px-3.5 py-2.5 text-muted-foreground align-top leading-snug">{row.n3ds}</td>
                     </tr>
                   {/each}
@@ -428,7 +426,7 @@
           <FeaturesCharts />
         </section>
 
-        <!-- Chapters 02–05: Base, Vol. I, Vol. II, New 3DS (Open Magazine Spreads) -->
+        <!-- Chapters 02–06: Base, Vol. I, Vol. II, Vol. III, New 3DS (Open Magazine Spreads) -->
         {#each FEATURE_GROUPS as group (group.id)}
           {@const visibleCategories =
             group.id === 'vol1' && vol1Filter !== 'all'
@@ -706,7 +704,7 @@
   @media (max-width: 880px) {
     .matrix-controls {
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
+      grid-template-columns: repeat(5, minmax(0, 1fr));
       gap: 3px;
       padding: 5px;
       background: var(--background);
@@ -739,7 +737,8 @@
     .feat-matrix[data-layer='Base BB2'] tr > :nth-child(2),
     .feat-matrix[data-layer='Vol. I'] tr > :nth-child(3),
     .feat-matrix[data-layer='Vol. II'] tr > :nth-child(4),
-    .feat-matrix[data-layer='New 3DS'] tr > :nth-child(5) {
+    .feat-matrix[data-layer='Vol. III'] tr > :nth-child(5),
+    .feat-matrix[data-layer='New 3DS'] tr > :nth-child(6) {
       display: table-cell;
     }
   }

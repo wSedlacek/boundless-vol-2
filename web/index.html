@@ -100,6 +100,10 @@
           document.documentElement.lang = lg;
         }
         var path = (location.pathname || '/').replace(/\/+$/, '') || '/';
+        if (path === '/vol3') {
+          path = '/features';
+          history.replaceState(history.state, '', path + location.search + '#features-vol3');
+        }
         var pathHead = path.split('/').filter(Boolean)[0] || '';
         var h = (location.hash || '').slice(1);
         var chapterRoute = /^\/guide\/(vol[23])\/([^/]+)$/.exec(path);
@@ -125,8 +129,7 @@
           pathHead === 'map' ||
           pathHead === 'methodology' ||
           pathHead === 'credits' ||
-          pathHead === 'features' ||
-          pathHead === 'vol3'
+          pathHead === 'features'
         ) {
           document.documentElement.dataset.ssrSkip = '1';
           document.documentElement.dataset.view = pathHead === 'tools' ? 'profile' : pathHead;

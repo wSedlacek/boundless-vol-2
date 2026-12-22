@@ -15,7 +15,7 @@ export type ConcreteSearchCategory = Exclude<SearchCategory, 'all'>;
 export interface SearchItemAction {
   kind: 'dex' | 'move' | 'item' | 'ability' | 'trainer' | 'anchor' | 'view' | 'worldmap' | 'tracker';
   id?: string | number;
-  view?: 'guide' | 'ref' | 'dex' | 'profile' | 'patcher' | 'map' | 'methodology' | 'credits' | 'features' | 'vol3';
+  view?: 'guide' | 'ref' | 'dex' | 'profile' | 'patcher' | 'map' | 'methodology' | 'credits' | 'features';
   profileTab?: string;
   anchor?: string | undefined;
   mapZid?: string | undefined;
@@ -613,12 +613,12 @@ function buildStaticGuideEntries(
   });
   pushSection({
     uid: 'sec:features',
-    title: 'Vol. I, Vol. II & New 3DS Features',
-    subtitle: 'Compare Base, Vol. I and New 3DS features and see how Vol. II builds a 16-badge campaign',
+    title: 'Vol. I, Vol. II, Vol. III & New 3DS Features',
+    subtitle: 'Compare the 16 badges of Vol. II with the 24 badges of the Vol. III trilogy',
     badge: 'Guide',
     badgeTone: 'sky',
     keywords:
-      'features why play johto campaign vol1 vol2 vol. i vol. ii enhanced layer ui improvements qol portable pc dexnav battle scan nuzlocke difficulty easy normal challenge level cap mega evolve touch hex following pokemon ost instant ui quick save bag auto-sort themes hilbert hilda overworld encounters strategy pokedex livesync patcher 3ds cia widescreen 60fps stereo zl fast forward xbrz boundless black 2 magickappy foundation every feature',
+      'features why play johto campaign vol1 vol2 vol3 trilogy vol. iii vol. i vol. ii enhanced layer ui improvements qol portable pc dexnav battle scan nuzlocke difficulty easy normal challenge level cap mega evolve touch hex following pokemon ost instant ui quick save bag auto-sort themes hilbert hilda overworld encounters strategy pokedex livesync patcher 3ds cia widescreen 60fps stereo zl fast forward xbrz boundless black 2 magickappy foundation every feature',
     codes: ['features', 'whats new', 'changelog', 'qol', '3ds'],
     iconId: 'sparkle',
     boost: 23,

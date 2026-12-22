@@ -1789,7 +1789,10 @@ export default [
     '@media (max-width: 720px)',
     [
       ['.v2-folio-bar', 'flex! flex-wrap! items-center! justify-between! gap-x-2! gap-y-2! py-2! px-3!'],
-      ['.v2-folio-id', 'order-1! flex-[1_1_0%]! min-w-0! flex-wrap! gap-x-1.5! gap-y-0.5!'],
+      ['.v2-plate .v2-folio-bar.card-stk-hdr .stk-swap', 'basis-0!'],
+      ['.v2-folio-bar .v2-folio-id', 'flex-nowrap! gap-x-1.5!'],
+      ['.v2-folio-id strong', 'truncate'],
+      ['.v2-folio-id > span:last-child', 'flex-1 truncate'],
       ['.v2-ctrls', 'contents!'],
       ['.v2-folio-bar .v2-dossier-btn', 'order-2! shrink-0!'],
       ['.v2-folio-bar .trk-action-pill, .v2-folio-bar label.trk-pill-lbl', 'order-3! shrink-0!'],

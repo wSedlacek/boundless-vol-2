@@ -17,9 +17,6 @@ export function importWorldMap() {
 export function importFeatures() {
   return import('../components/FeaturesView.svelte');
 }
-export function importCampaignDirectory() {
-  return import('./components/guide/CampaignDirectory.svelte');
-}
 export function importUniversalSearch() {
   return import('../components/UniversalSearchModal.svelte');
 }
