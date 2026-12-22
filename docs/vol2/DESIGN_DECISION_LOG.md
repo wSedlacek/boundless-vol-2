@@ -39,7 +39,7 @@ Explicit **adopted / rejected / deferred** design decisions grounded in cross-ha
 | **Zero-retype dogma** | Do **not** adopt Legacy’s **0% retype** constraint literally | Vol. II is explicitly a holistic tactical sandbox | 187 3-pillar audited base retypes in Vol. II; Vol. I stays vanilla-faithful |
 | **Era-fake mechanics as default** | Do **not** pretend BW2 is Gen 6/9 native | Hides real engine boundaries | Modern moves and abilities integrated cleanly under documented rules |
 | **Inverse battles without HUD+AI parity** | Do **not** ship Inverse (or similar type-chart gimmicks) unless Battle Scan and Boundless AI share the same chart | Opaque type-chart mismatch feels unfair | Weather, Terrain, and Trick Room fully supported; Inverse deferred |
-| **Second Center cap NPC** | Do **not** add a Center cap-override NPC while Easy already lifts caps | Creates two conflicting sources of truth for caps | Switch to Easy anytime via Key System ([LEVEL_CAPS_AND_PREP.md](LEVEL_CAPS_AND_PREP.md)) |
+| **Second Center cap NPC** | Do **not** add a Center cap-override NPC while Easy already lifts caps | Creates two conflicting sources of truth for caps | Choose Easy at New Game ([LEVEL_CAPS_AND_PREP.md](LEVEL_CAPS_AND_PREP.md)) |
 
 ---
 
@@ -48,8 +48,9 @@ Explicit **adopted / rejected / deferred** design decisions grounded in cross-ha
 | Topic | Options | Notes |
 | --- | --- | --- |
 | **Normal Mode Set + no bag** | Keep Normal on Forced Set + no bag vs. soften toward Legacy “classic Normal” | Easy already provides Shift + Bag + no caps ([VOL2_VS_LEGACY_COMPARISON.md](../../research/notes/legacy/VOL2_VS_LEGACY_COMPARISON.md) §3.3) |
-| **Center cap override NPC** | Keep Key System Easy as sole cap-off path | Avoids dual cap state |
-| **Downgrade-only difficulty at Centers** | Not needed — Key System already allows bidirectional switching anytime | [LEVEL_CAPS_AND_PREP.md](LEVEL_CAPS_AND_PREP.md) |
+| **Center cap override NPC** | Keep Easy (chosen on New Game) as sole cap-off path | Avoids dual cap state |
+| **Mid-run difficulty switching** | Disallowed — difficulty is chosen on New Game and locked to the save | Unova Link / Key System & Memory Link settings removed; Memory Link is always on |
+| **Black City / White Forest toggle (TODO)** | Explore how to handle switching between Black City / Black Tower and White Forest / White Treehollow now that Key System is removed | Left as an open gap to revisit after removing Key System |
 | **Extreme “Insane” tier** | Keep three-tier Easy/Normal/Challenge vs. add a fourth mode | If ever added, fair rules and parity remain mandatory ([creator_callouts/README.md](../../research/notes/creator_callouts/README.md)) |
 | **In-game mission-log / collectible UX** | Rely on Strategy Guide PWA checklists vs. build a new overworld log | Guide PWA already tracks chapters, dex, and LiveSync |
 

@@ -1,8 +1,8 @@
 diff --git a/src/demo/title/title_game_start.c b/src/demo/title/title_game_start.c
-index c250fe7..3f61580 100644
+index 505cbfc..363a006 100644
 --- a/src/demo/title/title_game_start.c
 +++ b/src/demo/title/title_game_start.c
-@@ -9,6 +9,7 @@
+@@ -10,6 +10,7 @@
  #include "demo/title/title_background_save.h"
  #include "demo/title/title_game_start.h"
  #include "vol3_campaign.h"
@@ -10,20 +10,22 @@ index c250fe7..3f61580 100644
  #include "constants/pokemon.h"
  #include "gfl/save/save_backup_system.h"
  #include "system/save_data/save_data_pokedex.h"
-@@ -240,7 +241,11 @@ static BOOL NewGame_Init(GameProc *proc, u32 *state, void *param, void *data) {
+@@ -242,7 +243,13 @@ static BOOL NewGame_Init(GameProc *proc, u32 *state, void *param, void *data) {
      if (vol3_save_is_bw2_intro_pending()) {
          initConfig((const Config *)getTrainerDataBlkAddress(save), work->newConfig);
          const u8 scene = vol3_save_get_state()->bw2_intro_pending;
 -        if (scene == VOL3_SCENE_MEMORIES || scene == VOL3_SCENE_RETURN) {
 +        if (scene == VOL3_SCENE_TWO_YEARS_LATER) {
 +            PokemonDexSave dex = *getPokedexSaveAddress(save);
++            u32 savedDiff = GetGameDifficulty(getKeyInfoSaveBlk(save));
 +            initSaveBlkCallbacks(save->sv);
++            SetGameDifficulty(getKeyInfoSaveBlk(save), savedDiff);
 +            *getPokedexSaveAddress(save) = dex;
 +        } else if (scene == VOL3_SCENE_MEMORIES || scene == VOL3_SCENE_RETURN) {
              u32 size;
              void *blocks = SaveData_GetData(save->sv, &size);
              PokemonDexSave dex = *getPokedexSaveAddress(save);
-@@ -480,7 +485,13 @@ static BOOL Continue_Exit(GameProc *proc, u32 *state, void *param, void *data) {
+@@ -498,7 +505,13 @@ static BOOL Continue_Exit(GameProc *proc, u32 *state, void *param, void *data) {
  
      gameInfoValues[0] = TrainerGameInfo_GetStartMenuFlags(work->gameInfo);
      gameInfoValues[1] = TrainerGameInfo_GetKeyNotice(work->gameInfo);
@@ -69,7 +71,7 @@ index 908349f..7dc41ab 100644
      }
      location = EncounterSave_GetSwarmLocation(SaveControl_GetEncounterSave(save));
 diff --git a/src/field/event/event_game_clear.c b/src/field/event/event_game_clear.c
-index 0ba4fbd..edcf9f2 100644
+index 2f6961a..0d2e529 100644
 --- a/src/field/event/event_game_clear.c
 +++ b/src/field/event/event_game_clear.c
 @@ -97,16 +97,12 @@ GameEventReturnCode EventGameClear_Callback(GameEvent *event, u32 *state, void *
@@ -92,7 +94,7 @@ index 0ba4fbd..edcf9f2 100644
          EventGameClear_NextState(work, state);
          break;
      case GAME_CLEAR_STATE_UNOVA_LINK:
-@@ -271,8 +267,8 @@ void SetGameClearStaffRollParam(GameClearWork *work) {
+@@ -269,8 +265,8 @@ void SetGameClearStaffRollParam(GameClearWork *work) {
  void SetGameClearStatusSequence(GameClearWork *work) {
      unsigned int index = 0;
  
@@ -103,7 +105,7 @@ index 0ba4fbd..edcf9f2 100644
              GAME_CLEAR_STATE_START,
              GAME_CLEAR_STATE_END_COMM,
              GAME_CLEAR_STATE_WAIT_COMM,
-@@ -282,16 +278,10 @@ void SetGameClearStatusSequence(GameClearWork *work) {
+@@ -280,16 +276,10 @@ void SetGameClearStatusSequence(GameClearWork *work) {
              GAME_CLEAR_STATE_POST_HOF_SETUP,
              GAME_CLEAR_STATE_SAVE,
              GAME_CLEAR_STATE_WAIT,
@@ -123,7 +125,7 @@ index 0ba4fbd..edcf9f2 100644
          work->current = work->states[0];
          return;
 diff --git a/src/field/script/script_command_vm.c b/src/field/script/script_command_vm.c
-index a844182..6ef7bc2 100644
+index 54fe0e7..fdaff91 100644
 --- a/src/field/script/script_command_vm.c
 +++ b/src/field/script/script_command_vm.c
 @@ -6,6 +6,9 @@
@@ -136,7 +138,7 @@ index a844182..6ef7bc2 100644
  #include "constants/field_script.h"
  #include "entralink/entralink_entree_scripts.h"
  #include "entralink/entralink_pdw_postman.h"
-@@ -1137,11 +1140,21 @@ BOOL ScriptCommand_Vm_VMStackDiv(VM *vm, FieldScriptEnv *env) {
+@@ -1129,11 +1132,21 @@ BOOL ScriptCommand_Vm_VMStackDiv(VM *vm, FieldScriptEnv *env) {
      return FALSE;
  }
  
@@ -159,7 +161,7 @@ index a844182..6ef7bc2 100644
      return FALSE;
  }
  
-@@ -1309,7 +1322,7 @@ BOOL ScriptCommand_Vm_FlagGet(VM *vm, FieldScriptEnv *env) {
+@@ -1301,7 +1314,7 @@ BOOL ScriptCommand_Vm_FlagGet(VM *vm, FieldScriptEnv *env) {
      u16 flag = ScriptReadAny(vm, env);
      u16 *value = ScriptReadVar(vm, env);
  
@@ -197,7 +199,7 @@ index 02b72a7..2146c94 100644
  }
  
 diff --git a/src/system/game/game_system.c b/src/system/game/game_system.c
-index 52080cf..1697d77 100644
+index 52080cf..3410c38 100644
 --- a/src/system/game/game_system.c
 +++ b/src/system/game/game_system.c
 @@ -29,7 +29,8 @@

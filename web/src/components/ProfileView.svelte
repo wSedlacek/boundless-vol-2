@@ -92,7 +92,7 @@
           iconTone: 'ui-ic-gold',
           isLucide: true,
         },
-        cardFromTool('vault', 'Save Vault & Memory Link'),
+        cardFromTool('vault', 'Save Backup Vault'),
         cardFromTool('unova', 'Unova Connect'),
         cardFromTool('journal', 'Session Journal'),
       ].filter((x): x is DirectoryCard => Boolean(x)),

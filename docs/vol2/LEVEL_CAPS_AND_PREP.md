@@ -14,9 +14,9 @@ On **Normal** and **Challenge**, Vol. II replaces vanilla BW2 badge caps with a 
 | **Normal** | **ON** (Shared Edge EXP Cap) | **Forced Set** | **OFF** | Major boss Aces sit `+1` above cap; balanced `TR3D` spreads; smart AI |
 | **Challenge** | **ON** (Same Edge EXP Cap as Normal) | **Forced Set** | **OFF** | Native `+1..+4` enemy bonus levels above cap; 18 bespoke Unova boss pairs + 19 inline Challenge boss rosters (`tr_931..949`) + 60 Challenge route sets (`tr_871..930`); competitive spreads & full-moveset AI |
 
-### Edge EXP vs. soft/hard caps & cap-toggle safety
+### Edge EXP vs. soft/hard caps
 
-Unlike a Radical Red–style soft cap (which drips 1 EXP per KO past the limit) or a flat hard wall that stops at exact `Lv N` with zero progress toward `N + 1`, **Edge EXP** lets every Pokémon below the ceiling earn full battle and Rare Candy EXP right up to `exp(cap + 1) - 1` (1 EXP shy of the next level) and clamps DexNav spawns to `cap - 1`, so beating the milestone unlocks the next level cleanly without wasting catch-up EXP. **Easy Mode** (`Unova Link → Key System → Difficulty`) is the sole cap-off path: stepping down to Easy immediately lifts the cap (`0`) with no sticky lock or save-flag penalty, and stepping back up to Normal or Challenge safely pauses EXP on any over-capped party members without lowering their levels until the next milestone raises the cap above them.
+Unlike a Radical Red–style soft cap (which drips 1 EXP per KO past the limit) or a flat hard wall that stops at exact `Lv N` with zero progress toward `N + 1`, **Edge EXP** lets every Pokémon below the ceiling earn full battle and Rare Candy EXP right up to `exp(cap + 1) - 1` (1 EXP shy of the next level) and clamps DexNav spawns to `cap - 1`, so beating the milestone unlocks the next level cleanly without wasting catch-up EXP. **Difficulty is chosen when starting a New Game** and stays locked to that save file (starting a New Game without saving never modifies an existing save's difficulty): pick **Easy** at New Game if you want caps off (`0`), Shift/Set choice, and Bag items in Trainer battles.
 
 ---
 
@@ -71,7 +71,7 @@ See [DESIGN_DECISION_LOG.md](DESIGN_DECISION_LOG.md) for explicit **adopted / re
 
 ## In-game tools that pair with caps
 
-- **Key System → Difficulty** — change mode anytime; see [AT_CAP_TEAM_STRENGTH.md](AT_CAP_TEAM_STRENGTH.md) for milestone cap-vs-ace expectations.
+- **Difficulty (chosen on New Game)** — Easy, Normal, or Challenge is selected when starting a New Game and locked to that save; see [AT_CAP_TEAM_STRENGTH.md](AT_CAP_TEAM_STRENGTH.md) for milestone cap-vs-ace expectations.
 - **Battle Scan / Battle Info HUD** — read enemy kits under Set + no-bag rules; see [BATTLE_AI_PLAYER_FAQ.md](BATTLE_AI_PLAYER_FAQ.md) for exact AI knowledge rules by mode.
 - **Strategy Guide Pokédex** (in ROM) and [boundless.pokebw.dev](https://boundless.pokebw.dev/) — boss dossiers, encounters, and items.
 - **Optional research charts** (documentary): [unbound_heartfelt_caps.html](../../research/notes/other_hacks/unbound_heartfelt_caps.html), [unbound_heartfelt_bb2_comparison.html](../../research/notes/other_hacks/unbound_heartfelt_bb2_comparison.html), [unbound_heartfelt_team_synergy.html](../../research/notes/other_hacks/unbound_heartfelt_team_synergy.html).

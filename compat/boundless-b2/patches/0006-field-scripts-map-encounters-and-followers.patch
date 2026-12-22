@@ -25,7 +25,7 @@ index 5565969..5979e99 100644
  };
  
 diff --git a/src/field/actor/actor.c b/src/field/actor/actor.c
-index ae1d27c..70752d5 100644
+index ae1d27c..bd81631 100644
 --- a/src/field/actor/actor.c
 +++ b/src/field/actor/actor.c
 @@ -3,6 +3,8 @@
@@ -85,7 +85,7 @@ index ae1d27c..70752d5 100644
  }
  
  static void FieldActor_Update(FieldActor *actor) {
-@@ -1603,12 +1611,16 @@ FieldActor *FindActorByMoveCode(MMSystem *mmSystem, u16 code) {
+@@ -1603,13 +1611,17 @@ FieldActor *FindActorByMoveCode(MMSystem *mmSystem, u16 code) {
  FieldActor *FindFieldActor(MMSystem *mmSystem, u16 id) {
      u32 index = 0;
      FieldActor *actor;
@@ -104,6 +104,7 @@ index ae1d27c..70752d5 100644
 +    return follower;
  }
  
+ FieldActor *FindPlayerFieldActor(MMSystem *mmSystem) {
 @@ -1631,6 +1643,10 @@ static FieldActor *GetPtrToFirstFreeActorSlot(MMSystem *system) {
      return NULL;
  }
@@ -675,7 +676,7 @@ index e7bd11f..2f58e90 100644
      if (event != NULL) {
          ScriptWork_CallEvent(work, event);
 diff --git a/src/field/encounter/encounter.c b/src/field/encounter/encounter.c
-index 1599737..3c7c5f0 100644
+index 1599737..036dc7d 100644
 --- a/src/field/encounter/encounter.c
 +++ b/src/field/encounter/encounter.c
 @@ -29,6 +29,11 @@
@@ -1283,10 +1284,21 @@ index 7b97bf5..d0bbd54 100644
  
  static u32 validateSpeciesAndGetOffspring(u32 species) {
 diff --git a/src/field/event/event_game_clear.c b/src/field/event/event_game_clear.c
-index 2eee82a..7a3253b 100644
+index 2eee82a..eeb0fc0 100644
 --- a/src/field/event/event_game_clear.c
 +++ b/src/field/event/event_game_clear.c
-@@ -212,6 +212,32 @@ GameEvent *EventGameClear_Create(GameSystem *gsys, u32 repeat) {
+@@ -99,9 +99,7 @@ GameEventReturnCode EventGameClear_Callback(GameEvent *event, u32 *state, void *
+         EventGameClear_NextState(work, state);
+         break;
+     case GAME_CLEAR_STATE_UNOVA_LINK:
+-        if (!KeyInfo_IsKeyUnlocked(getKeyInfoSaveBlk(save), work->unovaLinkParam.key)) {
+-            GSYS_QueueProcAsEvent(event, OVERLAY_ID(332), &UNOVA_LINK_PROC_FUNCTIONS, &work->unovaLinkParam);
+-        }
++        (void)save;
+         EventGameClear_NextState(work, state);
+         break;
+     case GAME_CLEAR_STATE_SAVE:
+@@ -212,6 +210,32 @@ GameEvent *EventGameClear_Create(GameSystem *gsys, u32 repeat) {
      work->unovaLinkParam.key = KEY_SYSTEM_KEY_EASY;
  #endif
      SetGameClearStatusSequence(work);
@@ -1371,7 +1383,7 @@ index 38fabb8..be4ebd6 100644
  }
  
 diff --git a/src/field/event/event_map_change.c b/src/field/event/event_map_change.c
-index 2aaf15a..08f152b 100644
+index ade624e..12f25fe 100644
 --- a/src/field/event/event_map_change.c
 +++ b/src/field/event/event_map_change.c
 @@ -15,6 +15,21 @@
@@ -1396,7 +1408,7 @@ index 2aaf15a..08f152b 100644
  #include "field/event/event_one_time_gifts.h"
  #include "field/event/event_season_banner.h"
  #include "field/event/event_shaymin_form.h"
-@@ -793,7 +808,11 @@ GameEventReturnCode EventMapChangeQuicksand_Callback(GameEvent *event, u32 *stat
+@@ -811,7 +826,11 @@ GameEventReturnCode EventMapChangeQuicksand_Callback(GameEvent *event, u32 *stat
          (*state)++;
          break;
      case QUICKSAND_DRAW_IN:
@@ -1409,7 +1421,7 @@ index 2aaf15a..08f152b 100644
          (*state)++;
          break;
      case QUICKSAND_SET_BGM:
-@@ -1406,7 +1425,8 @@ GameEvent *EventMapChangeWarp_CreateFromEntity(GameSystem *gsys, Field *field, Z
+@@ -1424,7 +1443,8 @@ GameEvent *EventMapChangeWarp_CreateFromEntity(GameSystem *gsys, Field *field, Z
  
      // Remember the exit when going from the overworld into a building or cave
      remember = GetOutboundWarpRememberSpawnInfo(gameData);
@@ -1419,7 +1431,7 @@ index 2aaf15a..08f152b 100644
          GameData_SetEscapeRopeZone(gameData, remember);
      }
      GameData_UpdateEscapeRopeZone(gameData, &work->spawn);
-@@ -1956,13 +1976,13 @@ void GameData_UpdatePartyForTimeOfDay(GameData *gameData) {
+@@ -1974,13 +1994,13 @@ void GameData_UpdatePartyForTimeOfDay(GameData *gameData) {
  
  // DS Protect tamper responses, which leak memory
  void *EventMapChange_DSProtTamper1(void *arg0, void *arg1) {
@@ -1437,7 +1449,7 @@ index 2aaf15a..08f152b 100644
  
  void *EventMapChange_DSProtNop(void *arg0, void *arg1) {
 diff --git a/src/field/event/event_proc_link.c b/src/field/event/event_proc_link.c
-index b468409..6ac83fb 100644
+index f5fe138..4781c9d 100644
 --- a/src/field/event/event_proc_link.c
 +++ b/src/field/event/event_proc_link.c
 @@ -40,6 +40,110 @@
@@ -1569,7 +1581,7 @@ index b468409..6ac83fb 100644
  };
  
  // clang-format on
-@@ -573,13 +679,34 @@ void *FieldAppCall_CreatePokemonStatusParam(FieldAppCallWork *work, s32 appParam
+@@ -577,13 +683,34 @@ void *FieldAppCall_CreatePokemonStatusParam(FieldAppCallWork *work, s32 appParam
          } else {
              param->page = PSTATUS_PAGE_INFO;
          }
@@ -1605,7 +1617,7 @@ index b468409..6ac83fb 100644
      switch (param->result) {
      case PSTATUS_RESULT_FORGET:
      case PSTATUS_RESULT_BACK:
-@@ -702,6 +829,9 @@ u32 FieldAppCall_GetBagResult(FieldAppCallWork *work, void *data) {
+@@ -706,6 +833,9 @@ u32 FieldAppCall_GetBagResult(FieldAppCallWork *work, void *data) {
      case 20:
          work->input->eventId = FIELD_COMMON_EVENT_DOWSING;
          return FIELD_APP_RESULT_COMMON_EVENT;
@@ -1615,7 +1627,7 @@ index b468409..6ac83fb 100644
      case 2:
          if (PML_ItemIsMail(param->item) == TRUE) {
              work->subMode = 0;
-@@ -760,6 +890,9 @@ void *FieldAppCall_CreateTownMapParam(FieldAppCallWork *work, s32 appParam, s32
+@@ -764,6 +894,9 @@ void *FieldAppCall_CreateTownMapParam(FieldAppCallWork *work, s32 appParam, s32
      param->escapeZoneId = GameData_GetEscapeRopeZone(gameData)->zoneId;
      if (work->input->appId == FIELD_APP_PARTY_LIST) {
          param->mode = TOWNMAP_MODE_FLY;
@@ -1625,7 +1637,7 @@ index b468409..6ac83fb 100644
      } else {
          param->mode = TOWNMAP_MODE_VIEW;
      }
-@@ -769,6 +902,17 @@ void *FieldAppCall_CreateTownMapParam(FieldAppCallWork *work, s32 appParam, s32
+@@ -773,6 +906,17 @@ void *FieldAppCall_CreateTownMapParam(FieldAppCallWork *work, s32 appParam, s32
  u32 FieldAppCall_GetTownMapResult(FieldAppCallWork *work, void *data) {
      TownMapParam *param = data;
  
@@ -1644,10 +1656,10 @@ index b468409..6ac83fb 100644
          switch (param->result) {
          case TOWNMAP_RESULT_RETURN:
 diff --git a/src/field/event/event_shortcut_menu.c b/src/field/event/event_shortcut_menu.c
-index ec56363..b7afa64 100644
+index 9904730..a53eb02 100644
 --- a/src/field/event/event_shortcut_menu.c
 +++ b/src/field/event/event_shortcut_menu.c
-@@ -495,6 +495,9 @@ u32 ShortcutMenu_SetKeyItemID(FieldAppCallInput *input, u32 item) {
+@@ -498,6 +498,9 @@ u32 ShortcutMenu_SetKeyItemID(FieldAppCallInput *input, u32 item) {
          input->appId = FIELD_APP_PARTY_LIST;
          input->appParam = ITEM_REVEAL_GLASS;
          return SHORTCUT_CALL_APP;
@@ -1761,7 +1773,7 @@ index dc2e914..3707508 100644
  
  const u8 *InfinityDungeon_GetTrainerClassShares(u16 rank, u8 version) {
 diff --git a/src/field/map/map.c b/src/field/map/map.c
-index 8b7ae03..19062bb 100644
+index fca9f08..959cec1 100644
 --- a/src/field/map/map.c
 +++ b/src/field/map/map.c
 @@ -91,6 +91,12 @@
@@ -1812,7 +1824,7 @@ index 8b7ae03..19062bb 100644
          GameCommSystem_FieldCreate(GSYS_GetGameCommSystem(gsys), field);
          field->asyncProcManager = FieldAsyncProcManager_Create(field, field->heapId, 0x20);
          field->particleSystem = FieldParticle_Create(HEAPID_FIELD_PARTICLE);
-@@ -522,6 +540,7 @@ u32 FieldRoutine_Run(GameSystem *gsys, Field *field) {
+@@ -523,6 +541,7 @@ u32 FieldRoutine_Run(GameSystem *gsys, Field *field) {
          MI_SetMainMemoryPriority(MI_PROCESSOR_ARM7);
      }
      Field_UpdateGimmick(field);
@@ -1820,7 +1832,7 @@ index 8b7ae03..19062bb 100644
      FieldEffects_Update(field->fieldEffects);
      if (field->unionEffect != NULL) {
          UnionEffect_Update(field->unionEffect);
-@@ -582,6 +601,7 @@ u32 FieldRoutine_MapUnload(GameSystem *gsys, Field *field) {
+@@ -583,6 +602,7 @@ u32 FieldRoutine_MapUnload(GameSystem *gsys, Field *field) {
      GameData *gameData;
  
      FunfestGimmick_DeleteSparkles(field->funfestGimmick);
@@ -1828,7 +1840,7 @@ index 8b7ae03..19062bb 100644
      EncounterEffect_Free(field->encounterEffect);
      Field3DCutin_Free(field->g3dCutin);
      FieldParticle_Free(field->particleSystem);
-@@ -600,6 +620,7 @@ u32 FieldRoutine_MapUnload(GameSystem *gsys, Field *field) {
+@@ -601,6 +621,7 @@ u32 FieldRoutine_MapUnload(GameSystem *gsys, Field *field) {
      Field_TerminateGimmick(field);
      FieldLensFlare_Free(field->lensFlare);
      FieldExpObj_Free(field->expObjSystem);
@@ -1836,7 +1848,7 @@ index 8b7ae03..19062bb 100644
      EncounterSystem_Free(field->encounterSystem);
      gameData = GSYS_GetGameData(gsys);
      GameData_SetLastSubscreen(gameData, FieldSubscreen_Free(field->subscreen));
-@@ -627,6 +648,10 @@ u32 FieldRoutine_MapUnload(GameSystem *gsys, Field *field) {
+@@ -628,6 +649,10 @@ u32 FieldRoutine_MapUnload(GameSystem *gsys, Field *field) {
      if (field->moneyWindow != NULL) {
          MessageBGPrinter_DeleteMessageWindow(field->moneyWindow);
      }
@@ -1847,7 +1859,7 @@ index 8b7ae03..19062bb 100644
      if (field->messageBGSystem != NULL) {
          MessageBGPrinter_Delete(field->messageBGSystem);
      }
-@@ -1058,7 +1083,7 @@ void Field_InitActorSystem(Field *field) {
+@@ -1059,7 +1084,7 @@ void Field_InitActorSystem(Field *field) {
      field->actorSystem = actorSystem;
      FieldActorSystem_AttachField(actorSystem, field->heapId, gameData, field, field->g3DMapper, field->noGridMapper,
                                   &field->colorPostFX);
@@ -1856,7 +1868,7 @@ index 8b7ae03..19062bb 100644
      FieldActorSystem_LoadCachedBillboardActor(field->actorSystem);
      FieldActorSystem_LoadStaticBillboardActor(
          actorSystem,
-@@ -1364,6 +1389,19 @@ void *Field_GetGimmickWorkBlock(Field *field, u32 password) {
+@@ -1365,6 +1390,19 @@ void *Field_GetGimmickWorkBlock(Field *field, u32 password) {
  }
  
  void FieldRenderPhase1_FieldMap(Field *field) {
@@ -1876,7 +1888,7 @@ index 8b7ae03..19062bb 100644
      FieldFog_Flush(field->fog);
      FieldLight_Flush(field->lightSystem, FALSE);
      GFL_G3DCameraFlush(field->g3dCamera);
-@@ -1387,8 +1425,26 @@ void FieldRenderPhase2_FieldMap(Field *field) {
+@@ -1388,8 +1426,26 @@ void FieldRenderPhase2_FieldMap(Field *field) {
      NNS_G3dGlbFlushP();
      NNS_G3dGeFlushBuffer();
      FieldEffects_Draw(field->fieldEffects);
@@ -2721,6 +2733,33 @@ index 99d6eee..329eab8 100644
          if (PML_ItemIsTM(item) && BagSave_CheckAmount(bag, item, 1, heapId)) {
              count++;
          }
+diff --git a/src/field/script/script_command_key_system.c b/src/field/script/script_command_key_system.c
+index 9b1304c..94dc7fb 100644
+--- a/src/field/script/script_command_key_system.c
++++ b/src/field/script/script_command_key_system.c
+@@ -55,19 +55,7 @@ static void FreeUnovaLinkKeyParam(void *param) {
+ }
+ 
+ BOOL ScriptCommand_Keysystem_CallUnovaLinkKeyUnlock(VM *vm, FieldScriptEnv *env) {
+-    ScriptWork *work = FieldScriptEnv_GetScriptWork(env);
+-    GameSystem *gsys = FieldScriptEnv_GetGameSystem(env);
+-    Field *field = GSYS_GetField(gsys);
+-    GameData *gameData = GSYS_GetGameData(gsys);
+-    u16 key = ScriptReadAny(vm, env);
+-    UnovaLinkParam *param =
+-        GFL_HeapAllocate(HEAPID_GAME_EVENT, sizeof(UnovaLinkParam), TRUE, "scrcmd_keysystem.c", 140);
+-
+-    param->gameData = gameData;
+-    param->mode = UNOVA_LINK_MODE_GAME_CLEAR;
+-    param->key = key;
+-    ScriptWork_CallEvent(work, EventFieldSubprocessTransition_CreateWithCallback(gsys, field, OVERLAY_ID(332),
+-                                                                                 &UNOVA_LINK_PROC_FUNCTIONS, param,
+-                                                                                 FreeUnovaLinkKeyParam, param));
+-    return TRUE;
++    (void)FreeUnovaLinkKeyParam;
++    (void)ScriptReadAny(vm, env);
++    return FALSE;
+ }
 diff --git a/src/field/script/script_command_leaves.c b/src/field/script/script_command_leaves.c
 index 966bed2..6d3a5cd 100644
 --- a/src/field/script/script_command_leaves.c
@@ -2880,7 +2919,7 @@ index 06b4589..ac56e41 100644
  
          for (slot = 0; slot < BOX_MAX_POSITION; slot++) {
 diff --git a/src/field/script/script_command_shop.c b/src/field/script/script_command_shop.c
-index b62e766..eb9abd8 100644
+index d0a9416..9701163 100644
 --- a/src/field/script/script_command_shop.c
 +++ b/src/field/script/script_command_shop.c
 @@ -34,6 +34,7 @@
@@ -2891,7 +2930,7 @@ index b62e766..eb9abd8 100644
  #include "pml/pml_pokemon_party.h"
  #include "system/game/game_data.h"
  #include "system/game/game_event.h"
-@@ -1164,7 +1165,8 @@ static void ShopUI_AppendOption(ShopUIWork *work, u32 index, u8 mode, u32 item,
+@@ -1174,7 +1175,8 @@ static void ShopUI_AppendOption(ShopUIWork *work, u32 index, u8 mode, u32 item,
          GFL_WordSetFormatStringBuffer(work->wordSet, work->message, work->moveLabelFormat);
          ListMenuCore_AppendStringBufOption(&work->options[index], work->message, index, work->heapId);
      } else if (mode == SHOP_LIST_TMS) {
@@ -2901,7 +2940,7 @@ index b62e766..eb9abd8 100644
          loadMoveNameToStringBuffer(work->wordSet, 1, PML_ItemGetTMMoveID(item));
          GFL_WordSetFormatStringBuffer(work->wordSet, work->message, work->moveLabelFormat);
          ListMenuCore_AppendStringBufOption(&work->options[index], work->message, index, work->heapId);
-@@ -1199,7 +1201,11 @@ static void ShopUI_LoadPokemonMartItems(ShopUIWork *work, u32 shopId, u32 fileId
+@@ -1209,7 +1211,11 @@ static void ShopUI_LoadPokemonMartItems(ShopUIWork *work, u32 shopId, u32 fileId
  
          ShopUI_AppendOption(work, i, work->listMode, item, messageData);
          work->entries[i].item = item;
@@ -2914,7 +2953,7 @@ index b62e766..eb9abd8 100644
      }
      work->entryCount = i;
      ShopUI_CheckSellingTMHM(work->entries, work->entryCount);
-@@ -1218,6 +1224,14 @@ static void ShopUI_LoadBPShopItems(ShopUIWork *work, u32 index) {
+@@ -1228,6 +1234,14 @@ static void ShopUI_LoadBPShopItems(ShopUIWork *work, u32 index) {
      const ShopItem *items = BP_SHOP_ITEMS[index];
  
      count = BP_SHOP_ITEM_COUNTS[index];
@@ -2929,7 +2968,7 @@ index b62e766..eb9abd8 100644
      work->options = ListMenuCore_CreateOptionList(count + 1, work->heapId);
      for (; i < count; i++) {
          ShopUI_AppendOption(work, i, work->listMode, items[i].item, messageData);
-@@ -1364,7 +1378,7 @@ static void ShopUI_LoadItemSprite(ShopUIWork *work, u16 item) {
+@@ -1374,7 +1388,7 @@ static void ShopUI_LoadItemSprite(ShopUIWork *work, u16 item) {
      void *nclr;
      void *ncgr;
  
@@ -2938,7 +2977,7 @@ index b62e766..eb9abd8 100644
          nclr = GFL_G2DIOReadNCLRArc(work->iconArc, GetItemGraphicsDataID(item, ITEM_FILE_ICON_PLTT), &palette,
                                      work->heapId);
          ncgr = GFL_G2DIOReadOBJNCGRArc(work->iconArc, GetItemGraphicsDataID(item, ITEM_FILE_ICON_CHAR), FALSE,
-@@ -1534,7 +1548,7 @@ static void ShopUI_PrintDescription(ShopUIWork *work, u16 item) {
+@@ -1544,7 +1558,7 @@ static void ShopUI_PrintDescription(ShopUIWork *work, u16 item) {
      GFLBitmap *bitmap = BmpWindow_GetBitmap(work->windows[5]);
  
      GFL_BitmapFill(bitmap, 0);
@@ -2947,7 +2986,7 @@ index b62e766..eb9abd8 100644
          StringBuf *stringBuffer;
  
          if (work->listMode == SHOP_LIST_MOVES) {
-@@ -1635,7 +1649,7 @@ static void ShopUI_PrintPrice(BmpMenuList *list, s32 value, u8 y) {
+@@ -1645,7 +1659,7 @@ static void ShopUI_PrintPrice(BmpMenuList *list, s32 value, u8 y) {
      if (value == BMP_MENU_LIST_CANCEL) {
          return;
      }
@@ -2956,7 +2995,7 @@ index b62e766..eb9abd8 100644
      GFL_WordSetFormatStringBuffer(work->wordSet, work->message, work->priceFormat);
      width = GFL_FontGetBlockWidth(work->message, work->font, 0);
      windowWidth = GFL_BitmapGetWidth(BmpWindow_GetBitmap(work->windows[2]));
-@@ -1767,8 +1781,9 @@ static void ShopUI_PrintItemBuyMessage(ShopUIWork *work, u32 messageId, u16 item
+@@ -1777,8 +1791,9 @@ static void ShopUI_PrintItemBuyMessage(ShopUIWork *work, u32 messageId, u16 item
  
  // Asks whether to buy a TM
  static void ShopUI_PrintTMBuyMessage(ShopUIWork *work, u32 messageId, u16 item, u32 price) {
@@ -2968,10 +3007,10 @@ index b62e766..eb9abd8 100644
      WordSetNumber(work->wordSet, 2, price, 5, NUMBER_PAD_NONE, 1);
      ShopUI_PrintMessageInFrame(work, messageId);
 diff --git a/src/field/script/script_command_vm.c b/src/field/script/script_command_vm.c
-index b476cac..a844182 100644
+index b476cac..54fe0e7 100644
 --- a/src/field/script/script_command_vm.c
 +++ b/src/field/script/script_command_vm.c
-@@ -72,6 +72,110 @@
+@@ -72,6 +72,102 @@
  #include "system/sound/sound_event_sound.h"
  #include "system/sound/sound_field_sound.h"
  #include "system/zone/zone_field_status.h"
@@ -3056,20 +3095,12 @@ index b476cac..a844182 100644
 +}
 +
 +static BOOL BB2_EvCmd_SetGameDifficulty(VM *vm, FieldScriptEnv *env) {
-+    u16 diff = ScriptReadAny(vm, env);
-+    if (diff <= 2) {
-+        SaveControl *save = GameData_GetSaveControl(GSYS_GetGameData(FieldScriptEnv_GetGameSystem(env)));
-+        SetGameDifficulty(getKeyInfoSaveBlk(save), diff);
-+    }
++    (void)ScriptReadAny(vm, env);
 +    return FALSE;
 +}
 +
 +static BOOL BB2_EvCmd_KeyInfoEnableKey(VM *vm, FieldScriptEnv *env) {
-+    u16 key = ScriptReadAny(vm, env);
-+    if (key <= 4) {
-+        SaveControl *save = GameData_GetSaveControl(GSYS_GetGameData(FieldScriptEnv_GetGameSystem(env)));
-+        KeyInfo_EnableKey(getKeyInfoSaveBlk(save), key);
-+    }
++    (void)ScriptReadAny(vm, env);
 +    return FALSE;
 +}
 +
@@ -3082,7 +3113,7 @@ index b476cac..a844182 100644
  
  // Whether a comparison's result meets each condition of the conditional jumps and calls, by VMCmp's result (less,
  // equal, greater)
-@@ -469,13 +573,13 @@ const FieldScriptCommand EVCMD_TABLE[] = {
+@@ -469,13 +565,13 @@ const FieldScriptCommand EVCMD_TABLE[] = {
      ScriptCommand_Musical_MusicalAddProp,                          // 0x168
      ScriptCommand_Musical_MusicalClearAudienceGift,                // 0x169
      ScriptCommand_Musical_MusicalSelectPokemon,                    // 0x16a
@@ -3101,7 +3132,7 @@ index b476cac..a844182 100644
      ScriptCommand_Funfest_IsFunfestMissionAvailable,               // 0x172
      NULL,                                                          // 0x173
      ScriptCommand_Encounter_CallWildBattle,                        // 0x174
-@@ -494,11 +598,11 @@ const FieldScriptCommand EVCMD_TABLE[] = {
+@@ -494,11 +590,11 @@ const FieldScriptCommand EVCMD_TABLE[] = {
      NULL,                                                          // 0x181
      NULL,                                                          // 0x182
      NULL,                                                          // 0x183

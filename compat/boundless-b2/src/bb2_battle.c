@@ -39,6 +39,7 @@
 #include "system/game/game_system.h"
 #include "system/save_data/save_data_save_control.h"
 #include "system/ui/ui_key_info.h"
+#include "difficulty_picker.h"
 
 extern GameSystem *g_GameSystem;
 
@@ -215,6 +216,32 @@ u32 bb2_battle_get_difficulty_mode(void) {
 
 BOOL bb2_battle_is_easy_difficulty(void) {
     return bb2_battle_get_difficulty_mode() == GAME_DIFFICULTY_EASY;
+}
+
+static uint8_t s_bb2NewGameDifficulty = GAME_DIFFICULTY_NORMAL;
+
+void bb2_set_new_game_difficulty(uint8_t difficulty) {
+    if (difficulty <= GAME_DIFFICULTY_CHALLENGE) {
+        s_bb2NewGameDifficulty = difficulty;
+    }
+}
+
+uint8_t bb2_get_new_game_difficulty(void) {
+    return s_bb2NewGameDifficulty;
+}
+
+void bb2_apply_new_game_difficulty(SaveControl *save) {
+    if (save == NULL) {
+        return;
+    }
+    KeyInfoSave *ki = getKeyInfoSaveBlk(save);
+    if (ki != NULL) {
+        SetGameDifficulty(ki, s_bb2NewGameDifficulty);
+    }
+}
+
+const u16 *bb2_default_memory_link_player_name(void) {
+    return kBb2DefaultMemoryLinkName;
 }
 
 BOOL bb2_battle_check_event_flag(u16 flagId) {

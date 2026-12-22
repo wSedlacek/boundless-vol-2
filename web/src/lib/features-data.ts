@@ -909,14 +909,14 @@ export const FEATURE_GROUPS: ReadonlyArray<FeatureGroup> = [
         label: 'Difficulty & Campaign Pacing',
         icon: 'icon-[lucide--trending-up]',
         summary:
-          'You can change difficulty during your adventure. Your choice affects how far you can train before each battle, which Pokémon your opponents bring and how much they know about your team.',
+          'You choose your difficulty when starting a New Game, and it stays locked to that save. Your choice affects how far you can train before each battle, which Pokémon your opponents bring and how much they know about your team.',
         entries: [
           {
             id: 'diff-modes',
             name: 'Easy, Normal & Challenge Modes',
             layer: 'vol2',
             category: 'vol2-difficulty',
-            badge: 'Key System',
+            badge: 'New Game',
             blurb: 'Choose how far you can train and when you can switch Pokémon or use your Bag.',
             details:
               'Easy lets you train freely, heal from your Bag and switch after a knockout. Normal and Challenge enforce level caps and remove free switches and Bag use in trainer battles. On Challenge, 18 major Unova teams change and opponents can be one to four levels higher.',

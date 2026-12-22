@@ -120,7 +120,7 @@ def verify_docs() -> list[str]:
             'a/1/2/4',
             'a/1/6/3',
             'Starting a New Save (Required for Vol. II)',
-            'Choosing & Switching Difficulty',
+            'Choosing Difficulty (New Game)',
             'Law 5f',
             'Law 12b',
             'Law 7a',
