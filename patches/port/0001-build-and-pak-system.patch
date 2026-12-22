@@ -750,6 +750,19 @@ index ba9b1ad725..0f5f7a7283 100644
      if (pak->file != NULL) fclose(pak->file);
      free(pak->scratch);
      free(pak->slot_of);
+diff --git a/port/pak/tests/test_pak.c b/port/pak/tests/test_pak.c
+index a6fca69702..8977d3792d 100644
+--- a/port/pak/tests/test_pak.c
++++ b/port/pak/tests/test_pak.c
+@@ -94,7 +94,7 @@ static int test_c_fixtures(void)
+     FILE *f;
+     const unsigned char bad = 1;
+     const struct { size_t at; uint32_t value; PakResult error; } corruptions[] = {
+-        {8, 2, PAK_ERR_VERSION}, {64, 4, PAK_ERR_FORMAT},
++        {8, 3, PAK_ERR_VERSION}, {64, 4, PAK_ERR_FORMAT},
+         {72, 0xfffffff0u, PAK_ERR_FORMAT}, {76, 0xffffffffu, PAK_ERR_FORMAT},
+         {80, 1, PAK_ERR_FORMAT}, {80, 2, PAK_ERR_FORMAT},
+         {84, 92, PAK_ERR_FORMAT}, {72, 93, PAK_ERR_FORMAT}
 diff --git a/port/tools/gen_headers.py b/port/tools/gen_headers.py
 index bc7413c47b..56f7ac8c74 100644
 --- a/port/tools/gen_headers.py

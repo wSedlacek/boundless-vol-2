@@ -10,9 +10,8 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[3]
-_TOOLS = str(ROOT / "tools")
-if _TOOLS not in sys.path:
-    sys.path.append(_TOOLS)
+if str(ROOT) not in sys.path:
+    sys.path.append(str(ROOT))
 
 from tools.workspace import main_repo_root  # noqa: E402
 
