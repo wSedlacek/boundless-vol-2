@@ -47,7 +47,7 @@ export default [
     'mt-2 py-[7px] px-2.5 rounded-[6px] bg-[var(--surface-elevated)] border border-border [border-left:2px_solid_var(--primary)] text-[11.5px] [color:var(--body-ink)] leading-[1.45]',
   ],
   ['.ts-tip-note b', 'text-foreground'],
-  ['.nat-shell', '[border:1px_solid_#cbd5e1] rounded-[8px] overflow-hidden bg-white'],
+  ['.nat-shell', '[border:1px_solid_var(--color-slate-300)] rounded-[8px] overflow-hidden bg-white'],
   ['.ts-card > .nat-shell', '[padding:0]! [margin:0_16px_16px]'],
   ['.nat-matrix', 'grid grid-cols-[minmax(98px,_0.92fr)_repeat(5,_minmax(0,_1fr))] gap-px bg-slate-200 text-[12px]'],
   ['.nat-lbl-s', 'hidden'],
@@ -59,7 +59,7 @@ export default [
   ['.nat-ax-dn', 'text-blue-600'],
   [
     '.nat-col-h',
-    'bg-slate-50 text-blue-700 font-black text-[11.5px] py-[9px] px-1.5 flex items-center justify-center text-center [border-top:3px_solid_#3b82f6]',
+    'bg-slate-50 text-blue-700 font-black text-[11.5px] py-[9px] px-1.5 flex items-center justify-center text-center [border-top:3px_solid_var(--color-blue-500)]',
   ],
   [
     '.nat-row-h',
@@ -82,13 +82,13 @@ export default [
   ['.nat-tr-dot', 'text-amber-600 text-[9px] leading-[1]'],
   [
     '.nat-cell.is-neu',
-    '[background:repeating-linear-gradient(-45deg,_#f8fafc,_#f8fafc_6px,_#f1f5f9_6px,_#f1f5f9_12px)] text-slate-500',
+    '[background:repeating-linear-gradient(-45deg,_var(--color-slate-50),_#f8fafc_6px,_#f1f5f9_6px,_#f1f5f9_12px)] text-slate-500',
   ],
   ['.nat-cell.is-neu .nat-nm', 'font-bold text-[11.5px]'],
   ['.nat-tag', 'text-[9px] font-extrabold uppercase tracking-[.05em] opacity-75'],
   [
     '.nat-legend',
-    'flex flex-wrap gap-y-2 gap-x-4.5 items-center py-[9px] px-3 bg-slate-50 [border-top:1px_solid_#e2e8f0] text-[11px] text-slate-600',
+    'flex flex-wrap gap-y-2 gap-x-4.5 items-center py-[9px] px-3 bg-slate-50 [border-top:1px_solid_var(--color-slate-200)] text-[11px] text-slate-600',
   ],
   ['.nat-leg-item', 'inline-flex items-center gap-1.5 leading-[1.35]'],
   ['.nat-leg-item b', 'text-slate-900'],
@@ -97,8 +97,8 @@ export default [
     'inline-flex items-center justify-center shrink-0 w-4.5 h-4.5 rounded-[5px] [font-style:normal] text-[10px] font-black',
   ],
   ['.nat-leg-swatch.leg-best', 'bg-[#dcfce7] text-emerald-600 [border:1px_solid_#86efac]'],
-  ['.nat-leg-swatch.leg-tr', 'bg-amber-100 text-amber-600 [border:1px_solid_#fcd34d]'],
-  ['.nat-leg-swatch.leg-neu', 'bg-slate-200 text-slate-500 [border:1px_solid_#cbd5e1]'],
+  ['.nat-leg-swatch.leg-tr', 'bg-amber-100 text-amber-600 [border:1px_solid_var(--color-amber-300)]'],
+  ['.nat-leg-swatch.leg-neu', 'bg-slate-200 text-slate-500 [border:1px_solid_var(--color-slate-300)]'],
   [
     '@media (max-width: 640px)',
     [
@@ -120,7 +120,7 @@ export default [
   ['.stage-grid', 'grid grid-cols-[repeat(9,_minmax(0,_1fr))] gap-[5px]'],
   [
     '.stage-cell',
-    'flex flex-col items-center py-1.5 px-1 rounded-[7px] [border:1px_solid_#cbd5e1] bg-slate-50 text-center',
+    'flex flex-col items-center py-1.5 px-1 rounded-[7px] [border:1px_solid_var(--color-slate-300)] bg-slate-50 text-center',
   ],
   ['.stage-cell span', 'text-[10px] font-black text-slate-500'],
   ['.stage-cell b', 'text-[12px] font-black text-slate-900 tabular-nums'],
@@ -136,7 +136,7 @@ export default [
   ['@media (max-width: 640px)', [['.st-grid', 'grid-cols-[minmax(0,_1fr)] gap-[9px]']]],
   [
     '.st-card',
-    '[--st-bg:#4a4a4a] [--st-hi:#838383] [--st-tint:#f8fafc] [--st-eff:#1e293b] flex flex-col min-w-0 bg-white [border:1px_solid_#e2e8f0] [border-top:3px_solid_var(--st-hi)] rounded-[8px] overflow-hidden',
+    '[--st-bg:#4a4a4a] [--st-hi:#838383] [--st-tint:#f8fafc] [--st-eff:#1e293b] flex flex-col min-w-0 bg-white [border:1px_solid_var(--color-slate-200)] [border-top:3px_solid_var(--st-hi)] rounded-[8px] overflow-hidden',
   ],
   ['.st-card.st-brn', '[--st-bg:#b40000] [--st-hi:#e65a4a] [--st-tint:#fef2f2] [--st-eff:#991b1b]'],
   ['.st-card.st-par', '[--st-bg:#ac6a00] [--st-hi:#eeac00] [--st-tint:#fefce8] [--st-eff:#854d0e]'],
@@ -146,7 +146,7 @@ export default [
   ['.st-card.st-frz', '[--st-bg:#005a8b] [--st-hi:#208bf6] [--st-tint:#f0f9ff] [--st-eff:#075985]'],
   [
     '.st-card-hdr',
-    'flex items-center justify-between gap-2.5 flex-nowrap py-[9px] px-3 [background:var(--st-tint)] [border-bottom:1px_solid_#e2e8f0]',
+    'flex items-center justify-between gap-2.5 flex-nowrap py-[9px] px-3 [background:var(--st-tint)] [border-bottom:1px_solid_var(--color-slate-200)]',
   ],
   [
     '.st-card-ttl',
@@ -161,12 +161,12 @@ export default [
   ['.st-tip', 'm-0 text-[11.5px] text-slate-600 leading-[1.46]'],
   [
     '.st-imm',
-    'mt-auto py-[7px] px-3 text-[11px] text-slate-600 leading-[1.38] bg-slate-50 [border-top:1px_solid_#e2e8f0]',
+    'mt-auto py-[7px] px-3 text-[11px] text-slate-600 leading-[1.38] bg-slate-50 [border-top:1px_solid_var(--color-slate-200)]',
   ],
   ['.st-imm b', 'text-slate-900'],
   [
     '.ts-stage-split',
-    'grid grid-cols-[minmax(0,_1.05fr)_minmax(0,_1fr)] gap-4 items-stretch pt-3.5 [border-top:1px_solid_#e2e8f0]',
+    'grid grid-cols-[minmax(0,_1.05fr)_minmax(0,_1fr)] gap-4 items-stretch pt-3.5 [border-top:1px_solid_var(--color-slate-200)]',
   ],
   ['@media (max-width: 900px)', [['.ts-stage-split', 'grid-cols-[minmax(0,_1fr)] gap-3']]],
   ['html[data-theme="dark"] .st-card', 'bg-[var(--card)] border-[var(--border)] [border-top-color:var(--st-hi)]'],
@@ -176,12 +176,12 @@ export default [
   ['html[data-theme="dark"] .st-card.st-tox', '[--st-tint:rgba(57,_16,_65,_.42)] [--st-eff:#e879f9]'],
   ['html[data-theme="dark"] .st-card.st-slp', '[--st-tint:rgba(148,_163,_184,_.11)] [--st-eff:#e2e8f0]'],
   ['html[data-theme="dark"] .st-card.st-frz', '[--st-tint:rgba(0,_90,_139,_.22)] [--st-eff:#7dd3fc]'],
-  ['html[data-theme="dark"] .st-card-hdr', '[border-bottom-color:#27272a]'],
+  ['html[data-theme="dark"] .st-card-hdr', '[border-bottom-color:var(--color-zinc-800)]'],
   ['html[data-theme="dark"] .st-card-ttl', 'text-zinc-50'],
   ['html[data-theme="dark"] .st-tip', 'text-zinc-400'],
   ['html[data-theme="dark"] .st-imm', 'bg-[var(--surface-elevated)] [border-top-color:var(--border)] text-zinc-400'],
   ['html[data-theme="dark"] .st-imm b', 'text-zinc-200'],
-  ['html[data-theme="dark"] .ts-stage-split', '[border-top-color:#27272a]'],
+  ['html[data-theme="dark"] .ts-stage-split', '[border-top-color:var(--color-zinc-800)]'],
   [
     '.atlas-tip',
     'fixed z-tooltip pointer-events-none w-[max-content] max-w-[min(420px,_calc(100vw_-_24px))] bg-popover border border-border rounded-[6px] py-2 px-3 text-popover-foreground [font-family:var(--font-sans)] text-[11.5px] leading-[1.42] text-pretty [box-shadow:var(--shadow-popover)] hidden',
@@ -189,7 +189,7 @@ export default [
   ['.atlas-tip b', 'text-foreground font-bold'],
   [
     '.atlas-key',
-    'bg-slate-50 text-slate-900 [border:1px_solid_#cbd5e1] rounded-[8px] py-2.5 px-3 max-h-[500px] overflow-y-auto',
+    'bg-slate-50 text-slate-900 [border:1px_solid_var(--color-slate-300)] rounded-[8px] py-2.5 px-3 max-h-[500px] overflow-y-auto',
   ],
   ['.ak-var-pane', 'hidden'],
   ['.ak-var-pane.active', 'block'],
@@ -197,7 +197,7 @@ export default [
   ['.ak-sec:last-child', 'mb-0'],
   [
     '.ak-hdr',
-    'text-[10.5px] font-black uppercase tracking-[.06em] text-slate-600 mb-[5px] [border-bottom:1px_solid_#e2e8f0] pb-[3px]',
+    'text-[10.5px] font-black uppercase tracking-[.06em] text-slate-600 mb-[5px] [border-bottom:1px_solid_var(--color-slate-200)] pb-[3px]',
   ],
   [
     '.ak-row',
@@ -228,7 +228,7 @@ export default [
     '.atlas-modal-sub',
     'text-[11px] text-slate-600 font-semibold leading-[1.25] whitespace-nowrap overflow-hidden text-ellipsis',
   ],
-  ['.atlas-modal-close', 'order-[3] bg-white text-slate-600 [border:1px_solid_#cbd5e1]'],
+  ['.atlas-modal-close', 'order-[3] bg-white text-slate-600 [border:1px_solid_var(--color-slate-300)]'],
   ['.atlas-modal-close:hover', 'bg-slate-100 border-slate-400 text-slate-900'],
   [
     '.az-seg-btn',
@@ -239,13 +239,13 @@ export default [
   ['.az-pct', 'min-w-10.5 text-center text-[11.5px] font-black text-amber-700 tabular-nums py-0 px-0.5 select-none'],
   [
     '.az-lbl-btn',
-    'inline-flex items-center gap-[5px] h-8 py-0 px-[11px] bg-white text-slate-700 [border:1px_solid_#cbd5e1] rounded-[6px] text-[11.5px] font-extrabold cursor-pointer whitespace-nowrap shrink-0 [transition:background_.14s,_border-color_.14s,_color_.14s]',
+    'inline-flex items-center gap-[5px] h-8 py-0 px-[11px] bg-white text-slate-700 [border:1px_solid_var(--color-slate-300)] rounded-[6px] text-[11.5px] font-extrabold cursor-pointer whitespace-nowrap shrink-0 [transition:background_.14s,_border-color_.14s,_color_.14s]',
   ],
   ['.az-lbl-btn:hover', 'bg-slate-100 border-slate-400 text-slate-900'],
   ['.az-lbl-btn.active', 'bg-amber-100 border-amber-500 text-amber-800'],
   [
     '.atlas-modal-vars',
-    '[grid-column:1_/_-1] order-[4] flex items-center gap-1.5 flex-wrap [margin:10px_-16px_-11px] px-4 bg-slate-100 [border-top:1px_solid_#e2e8f0] [touch-action:pan-x] overscroll-none',
+    '[grid-column:1_/_-1] order-[4] flex items-center gap-1.5 flex-wrap [margin:10px_-16px_-11px] px-4 bg-slate-100 [border-top:1px_solid_var(--color-slate-200)] [touch-action:pan-x] overscroll-none',
   ],
   ['.atlas-modal-vars[hidden]', 'hidden'],
   ['.atlas-modal-vars .atlas-var-lbl', 'inline-flex items-center gap-[5px] text-[10.5px] shrink-0'],
@@ -260,7 +260,7 @@ export default [
       ['.atlas-modal-close', 'order-[0]'],
       [
         '.atlas-zoom-tools',
-        'order-[0] w-full flex-wrap justify-center gap-1.5 py-2 px-3 [border-top:1px_solid_#e2e8f0] bg-slate-100',
+        'order-[0] w-full flex-wrap justify-center gap-1.5 py-2 px-3 [border-top:1px_solid_var(--color-slate-200)] bg-slate-100',
       ],
       [
         '.atlas-modal-vars',
@@ -277,7 +277,7 @@ export default [
   ['.atlas-modal-body .atlas-stage-shell', 'm-auto flex-none self-start flex flex-col items-center gap-2.5'],
   [
     '.atlas-modal-body .atlas-viewport',
-    'block w-auto shrink-0 max-w-none [cursor:inherit] [box-shadow:0_12px_48px_rgba(0,0,0,.7)] [border:1px_solid_#334155] rounded-[6px]',
+    'block w-auto shrink-0 max-w-none [cursor:inherit] [box-shadow:0_12px_48px_rgba(0,0,0,.7)] [border:1px_solid_var(--color-slate-700)] rounded-[6px]',
   ],
   ['.atlas-modal-body .atlas-img', 'block w-full h-auto max-h-[none] max-w-none [cursor:inherit] pointer-events-none'],
   [
@@ -395,7 +395,7 @@ export default [
   ],
   [
     '.theme-btn',
-    'inline-flex items-center justify-center gap-[5px] h-7.5 box-border leading-[1] m-0 py-0 px-2.5 rounded-[6px] [border:1px_solid_#cbd5e1] bg-slate-50 text-slate-800 text-[11.5px] font-bold cursor-pointer whitespace-nowrap shrink-0 shadow-none [transition:background_.14s,_border-color_.14s,_color_.14s]',
+    'inline-flex items-center justify-center gap-[5px] h-7.5 box-border leading-[1] m-0 py-0 px-2.5 rounded-[6px] [border:1px_solid_var(--color-slate-300)] bg-slate-50 text-slate-800 text-[11.5px] font-bold cursor-pointer whitespace-nowrap shrink-0 shadow-none [transition:background_.14s,_border-color_.14s,_color_.14s]',
   ],
   ['.theme-btn:hover', 'bg-slate-100 border-slate-400 text-slate-900'],
 ] satisfies CssRuleList;

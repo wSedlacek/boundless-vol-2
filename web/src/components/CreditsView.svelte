@@ -1,4 +1,5 @@
 <script lang="ts">
+  import '../styles/views/credits.css';
   import { REPOSITORY, REPOSITORY_URL } from '$lib/repository';
   import CreditsHeader from './CreditsHeader.svelte';
   import { followGuideLink, jumpToSection } from '$lib/page-jump';

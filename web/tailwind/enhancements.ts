@@ -1,8 +1,6 @@
 import type { CssRuleList } from './types.ts';
 
 export default [
-  // 11. Guide & Profile Companion Enhancements (Paper-Ink Light + OLED Obsidian Dark)
-
   // Primary Navigation & Playthrough Strip
   [
     '.qx-ribbon',
@@ -37,20 +35,20 @@ export default [
   // Mini-Team Quick-Peek Popover
   [
     '.qx-team-pop',
-    'absolute top-[calc(100%_+_12px)] right-0 z-menu w-[min(332px,_calc(100vw_-_20px))] rounded-[6px] bg-white [border:1px_solid_#cbd5e1] [box-shadow:var(--shadow-popover)] overflow-hidden',
+    'absolute top-[calc(100%_+_12px)] right-0 z-menu w-[min(332px,_calc(100vw_-_20px))] rounded-[6px] bg-white [border:1px_solid_var(--color-slate-300)] [box-shadow:var(--shadow-popover)] overflow-hidden',
   ],
   ['.qx-tp-ttl', 'inline-flex items-center gap-1.5 min-w-0'],
   ['.qx-tp-ttl .ui-ic', 'w-[13px] h-[13px] shrink-0'],
   ['.qx-tp-ttl b', 'text-[12px] font-extrabold text-slate-900 tracking-[-0.01em]'],
   [
     '.qx-tp-hdr-btn',
-    'inline-flex items-center h-5.5 py-0 px-2 rounded-[6px] [border:1px_solid_#cbd5e1] bg-white text-slate-700 text-[10.5px] font-bold whitespace-nowrap cursor-pointer [transition:background_0.12s,_border-color_0.12s,_color_0.12s]',
+    'inline-flex items-center h-5.5 py-0 px-2 rounded-[6px] [border:1px_solid_var(--color-slate-300)] bg-white text-slate-700 text-[10.5px] font-bold whitespace-nowrap cursor-pointer [transition:background_0.12s,_border-color_0.12s,_color_0.12s]',
   ],
   ['.qx-tp-hdr-btn:hover', 'bg-slate-100 border-slate-400 text-slate-900'],
   ['.qx-tp-body', '[padding:11px_12px_12px]'],
   [
     '.qx-tp-slot',
-    'relative flex flex-col items-center justify-center min-h-19 [padding:6px_6px_7px] rounded-[6px] [border:1px_solid_#e2e8f0] bg-slate-50 [color:inherit] cursor-pointer [transition:border-color_0.13s,_background_0.13s]',
+    'relative flex flex-col items-center justify-center min-h-19 [padding:6px_6px_7px] rounded-[6px] [border:1px_solid_var(--color-slate-200)] bg-slate-50 [color:inherit] cursor-pointer [transition:border-color_0.13s,_background_0.13s]',
   ],
   ['.qx-tp-slot:hover', 'border-slate-400 bg-white'],
   ['.qx-tp-slot.is-blank', '[border-style:dashed] bg-transparent opacity-45 cursor-default pointer-events-none'],
@@ -58,21 +56,24 @@ export default [
   ['.qx-tp-lv', 'absolute top-1 right-[5px] text-[9px] font-extrabold opacity-68 tabular-nums'],
   ['.qx-tp-hp i', 'block h-full rounded-full'],
   ['.qx-tp-empty-wrap', 'flex flex-col gap-2.5'],
-  ['.qx-tp-empty-slot', 'h-9 rounded-[8px] [border:1px_dashed_#cbd5e1] bg-slate-50 flex items-center justify-center'],
+  [
+    '.qx-tp-empty-slot',
+    'h-9 rounded-[8px] [border:1px_dashed_var(--color-slate-300)] bg-slate-50 flex items-center justify-center',
+  ],
   [
     '.qx-tp-ball::before',
     "[content:''] absolute left-[-1px] right-[-1px] top-[50%] h-[1.5px] bg-slate-300 [transform:translateY(-50%)]",
   ],
   [
     '.qx-tp-ball::after',
-    "[content:''] absolute left-[50%] top-[50%] w-1 h-1 rounded-[50%] bg-slate-50 [border:1.5px_solid_#cbd5e1] [transform:translate(-50%,_-50%)]",
+    "[content:''] absolute left-[50%] top-[50%] w-1 h-1 rounded-[50%] bg-slate-50 [border:1.5px_solid_var(--color-slate-300)] [transform:translate(-50%,_-50%)]",
   ],
   ['.qx-tp-empty-ttl', 'text-[12px] font-extrabold text-slate-900'],
   ['.qx-tp-foot', 'grid grid-cols-[repeat(2,_minmax(0,_1fr))] gap-1.5 mt-2.5'],
   ['.qx-tp-empty-wrap .qx-tp-foot', 'mt-0.5'],
   [
     '.qx-tp-act',
-    'h-7 py-0 px-2.5 rounded-[7px] [border:1px_solid_#cbd5e1] bg-slate-50 text-slate-800 text-[11px] font-bold whitespace-nowrap overflow-hidden text-ellipsis cursor-pointer [transition:background_0.12s,_border-color_0.12s,_color_0.12s]',
+    'h-7 py-0 px-2.5 rounded-[7px] [border:1px_solid_var(--color-slate-300)] bg-slate-50 text-slate-800 text-[11px] font-bold whitespace-nowrap overflow-hidden text-ellipsis cursor-pointer [transition:background_0.12s,_border-color_0.12s,_color_0.12s]',
   ],
   ['.qx-tp-act:hover', 'bg-slate-100 border-slate-400 text-slate-900'],
   ['.qx-tp-act.is-pri', 'bg-slate-900 border-slate-900 text-slate-50'],
@@ -88,20 +89,20 @@ export default [
   ['.qx-mob-team-pop', 'fixed top-10 right-2 left-auto z-menu w-[min(332px,_calc(100vw_-_16px))]'],
   [
     '.qx-mob-pop',
-    'fixed top-10 right-2 z-menu w-[min(304px,_calc(100vw_-_16px))] max-h-[calc(100dvh_-_56px)] overflow-y-auto p-[11px] rounded-[6px] bg-white [border:1px_solid_#cbd5e1] [box-shadow:var(--shadow-popover)] flex flex-col gap-2.5 [touch-action:pan-y] overscroll-none',
+    'fixed top-10 right-2 z-menu w-[min(304px,_calc(100vw_-_16px))] max-h-[calc(100dvh_-_56px)] overflow-y-auto p-[11px] rounded-[6px] bg-white [border:1px_solid_var(--color-slate-300)] [box-shadow:var(--shadow-popover)] flex flex-col gap-2.5 [touch-action:pan-y] overscroll-none',
   ],
   ['.qx-mob-sec', 'flex flex-col gap-1.5'],
   ['.qx-mob-busy', 'text-[9.5px] font-extrabold tracking-[0.02em] normal-case text-amber-600'],
   [
     '.qx-mob-item',
-    'inline-flex items-center justify-center gap-1.5 h-8.5 py-0 px-2.5 rounded-[8px] [border:1px_solid_#e2e8f0] bg-slate-50 text-slate-900 text-[11.5px] font-bold cursor-pointer whitespace-nowrap overflow-hidden text-ellipsis [transition:background_0.12s,_border-color_0.12s,_color_0.12s]',
+    'inline-flex items-center justify-center gap-1.5 h-8.5 py-0 px-2.5 rounded-[8px] [border:1px_solid_var(--color-slate-200)] bg-slate-50 text-slate-900 text-[11.5px] font-bold cursor-pointer whitespace-nowrap overflow-hidden text-ellipsis [transition:background_0.12s,_border-color_0.12s,_color_0.12s]',
   ],
   ['.qx-mob-item .ui-ic', 'w-[13px] h-[13px] shrink-0'],
   ['.qx-mob-item:hover', 'bg-amber-100 border-amber-500 text-amber-800'],
   ['.qx-mob-item.is-on', 'bg-amber-100 border-amber-500 text-amber-800'],
   [
     '.qx-mob-seg',
-    'grid grid-cols-[repeat(3,_minmax(0,_1fr))] gap-1 p-1 rounded-[6px] bg-slate-100 [border:1px_solid_#e2e8f0]',
+    'grid grid-cols-[repeat(3,_minmax(0,_1fr))] gap-1 p-1 rounded-[6px] bg-slate-100 [border:1px_solid_var(--color-slate-200)]',
   ],
   ['.qx-mob-lang-seg', 'grid-cols-[repeat(5,_minmax(0,_1fr))]'],
   [
@@ -113,114 +114,46 @@ export default [
   ['.qx-mob-seg-btn.active', 'bg-white border-slate-300 text-slate-900 [box-shadow:0_1px_2px_rgba(15,_23,_42,_0.08)]'],
   ['.qx-mob-lang-seg .qx-mob-seg-btn', 'text-[10.5px] py-0 px-[3px]'],
 
-  // Interactive World Map Modal (Fixed-Height Paper-Ink Light + OLED Obsidian Dark)
-
-  // Backdrop + shell are portal siblings (bits-ui Overlay / Content)  -  Content self-centers.
-  ['.wm-backdrop', 'fixed inset-0 z-dialog'],
-  [
-    '.wm-modal',
-    'top-1/2 left-1/2 z-[calc(var(--z-index-dialog)_+_1)] w-[min(1160px,_96vw)] h-[min(670px,_88dvh)] -translate-x-1/2 -translate-y-1/2 flex flex-col rounded-[8px] bg-card text-foreground border border-border [box-shadow:var(--shadow-modal)] overflow-hidden',
-  ],
-
   // Header = shared .gm-hdr row + a toolbar row (region tabs, search) like the Atlas variant bar
   ['.wm-hdr .gm-title', 'm-0'],
 
-  ['.wm-tab-short, .wm-kpi span.wm-kpi-short', 'hidden'],
-  [
-    '.wm-reg-btn',
-    '[border:1px_solid_transparent] bg-transparent text-slate-600 text-[11px] font-extrabold h-6 py-0 px-2.5 rounded-[6px] cursor-pointer [transition:background_0.12s,_color_0.12s,_border-color_0.12s]',
-  ],
   ['.wm-reg-btn:hover', 'text-slate-900'],
   ['.wm-reg-btn.active', 'bg-white text-amber-700 border-slate-300 [box-shadow:0_1px_2px_rgba(15,_23,_42,_0.06)]'],
-  [
-    '.wm-search',
-    'h-7 [padding:0_28px_0_10px] rounded-[7px] [border:1px_solid_#cbd5e1] bg-white text-slate-900 text-[11.5px] w-[196px] box-border',
-  ],
+
   ['.wm-search:focus', '[outline:none] border-amber-600'],
-  ['.wm-body', 'grid grid-cols-[minmax(0,_1.48fr)_minmax(340px,_0.94fr)] min-h-0 flex-1 overflow-hidden'],
-  [
-    '.wm-canvas-wrap',
-    'relative flex-1 min-h-0 p-0 flex items-center justify-center overflow-hidden bg-transparent z-1 [container-type:size]',
-  ],
-  [
-    '.wm-map-frame',
-    'relative z-1 w-[min(100cqw,_calc(100cqh_*_var(--wm-ar,_1.524)))] h-auto max-w-full max-h-[100%] shrink-0 [box-shadow:0_0_0_1px_rgba(0,_0,_0,_0.25)]',
-  ],
-  ['.wm-svg', 'w-full h-full block bg-transparent rounded-none [box-shadow:none]'],
-  ['.wm-map-bg', '[image-rendering:crisp-edges]'],
-  ['.wm-node.is-dim', 'opacity-18'],
+
   ['@keyframes wm-cursor-blink', { '0%, 49%': { opacity: '1' }, '50%, 100%': { opacity: '0.2' } }],
-  ['.wm-cursor-blink', '[animation:wm-cursor-blink_0.55s_steps(1,_end)_infinite]'],
-  ['.wm-dot-sq', 'rounded-[1px]!'],
 
   // Town Map blink cadence from the ROM (a/0/8/4 NANR #20): 45 frames shown, 15 hidden @ 60 fps
   ['@keyframes wm-sel-blink', { '0%, 74.99%': { opacity: '1' }, '75%, 100%': { opacity: '0' } }],
-  ['.wm-sel-blink', '[animation:wm-sel-blink_1s_steps(1,_end)_infinite]'],
 
   // World Map as a routed page (/map): fills the viewport under the sticky header
   ['#view-map[hidden]', 'hidden'],
-  [
-    '.wm-modal.wm-page',
-    // In-flow page  -  undo overlay centering from .wm-modal.
-    'static! top-auto left-auto z-auto translate-none! w-[min(1200px,_calc(100%_-_32px))] h-[calc(100dvh_-_var(--topbar-h,_96px)_-_24px)] min-h-0 my-3 mx-auto [backdrop-filter:none]',
-  ],
+
   [
     '@media (max-width: 760px)',
     [
-      // Between the condensed header and the bottom tab bar  -  no scrolling page behind it
-      [
-        '.wm-modal.wm-page',
-        'w-full h-[calc(100dvh_-_var(--topbar-h,_96px)_-_60px_-_env(safe-area-inset-bottom))] max-h-[none] min-h-0 m-0 [border:0] rounded-none [box-shadow:none]',
-      ],
-
-      // Page title lives in the header; keep only region tabs + search
-
       ['html[data-view="map"], html[data-view="map"] body', 'overflow-hidden overscroll-none'],
       ['html[data-view="map"] body, html[data-view="map"] main', 'pb-0'],
     ],
   ],
 
-  // Map nameplate: one fixed tag in the stage corner instead of floating pills over the art
-  [
-    '.wm-plate-kind',
-    'shrink-0 py-0.5 px-1.5 rounded-[5px] [background:rgba(255,_189,_49,_0.16)] text-[#ffbd31] text-[9.5px] font-extrabold tracking-[0.08em] uppercase',
-  ],
-  ['.wm-plate.is-sel .wm-plate-kind', '[background:rgba(255,_32,_65,_0.18)] text-[#ff6b81]'],
-
-  // Hover preview of what a click selects: steady, dimmer red
-  ['.wm-hov-art', '[opacity:0.55]'],
-  ['@media (prefers-reduced-motion: reduce)', [['.wm-sel-blink', 'animate-none']]],
-  ['.wm-node:focus', '[outline:none]'],
   ['.wm-node:focus-visible > rect:first-child', '[stroke:#ffffff] [stroke-width:2]'],
-  ['.wm-legend-dots', 'inline-flex items-center gap-[11px] flex-nowrap'],
-  ['.wm-dot', 'inline-block w-[7.5px] h-[7.5px] rounded-full mr-1 align-middle'],
 
-  // Fixed-Height Structured Right Inspector Drawer
-  ['.wm-sheet-handle', 'hidden'],
-  [
-    '.wm-dr-top',
-    'shrink-0 [padding:12px_14px_10px] bg-slate-50 [border-bottom:1px_solid_#e2e8f0] flex flex-col gap-[9px]',
-  ],
-  ['.wm-dr-title-wrap', 'min-w-0'],
   [
     '.wm-dr-hdr h3',
     '[margin:2px_0_0] whitespace-nowrap overflow-hidden text-ellipsis text-[15px] font-black leading-[1.2] tracking-[-0.015em] text-slate-900',
   ],
-  ['.wm-kpi', 'py-[5px] px-1.5 rounded-[8px] bg-white [border:1px_solid_#e2e8f0] text-center'],
+
   [
     '.wm-kpi span',
     'block text-[9px] font-bold text-slate-500 uppercase tracking-[0.04em] whitespace-nowrap overflow-hidden text-ellipsis',
   ],
   ['.wm-kpi b', 'text-[12.5px] font-extrabold text-slate-900 tabular-nums'],
-  [
-    '.wm-dr-tab',
-    'inline-flex items-center justify-center gap-[5px] h-6.5 py-0 px-1.5 [border:1px_solid_transparent] rounded-[6px] bg-transparent text-slate-600 text-[11px] font-extrabold whitespace-nowrap cursor-pointer [transition:background_0.12s,_color_0.12s,_border-color_0.12s]',
-  ],
+
   ['.wm-dr-tab span', 'overflow-hidden text-ellipsis'],
   ['.wm-dr-tab:hover', 'text-slate-900'],
   ['.wm-dr-tab.active', 'bg-white text-slate-900 border-slate-300 [box-shadow:0_1px_2px_rgba(15,_23,_42,_0.06)]'],
-  ['.wm-dr-scroll', 'flex-1 min-h-0 overflow-y-auto [padding:12px_14px_14px]'],
-  ['.wm-tab-empty, .wm-empty', 'py-5.5 px-3.5 text-center text-[12px] text-slate-500'],
 
   // Profile Dashboard: Story Objective, KPIs, 16-Badge Shelf, Smart Forms, Per-Gen Dex
   ['#pf-dashboard-root', 'flex-col gap-4 block! mt-0!'],
@@ -230,98 +163,89 @@ export default [
   ['.pf-story-copy p', 'm-0 leading-[1.45]'],
   [
     '.pf-story-up',
-    'flex items-center gap-[5px] flex-wrap [border-top:1px_solid_var(--border,_#e2e8f0)] text-[11px] [color:var(--muted,_#64748b)] mt-3! pt-2.5! border-t! border-border!',
+    'flex items-center gap-[5px] flex-wrap [border-top:1px_solid_var(--border,_var(--color-slate-200))] text-[11px] [color:var(--muted,_var(--color-slate-500))] mt-3! pt-2.5! border-t! border-border!',
   ],
 
   ['.pf-meter', 'h-[5px] rounded-full [background:rgba(148,_163,_184,_0.22)] mt-1.5 overflow-hidden'],
   ['.pf-meter i', 'block h-full rounded-full bg-sky-600'],
 
-  ['.pf-sf-grid', 'grid grid-cols-[repeat(3,_minmax(0,_1fr))] gap-px! bg-[var(--border)]!'],
-  ['.pf-sf-tile', 'py-2 px-2.5 [border:1px_solid_var(--border,_#e2e8f0)] [background:var(--bg-soft,_#f8fafc)]'],
-  ['.pf-sf-tile.is-done', '[border-color:rgba(16,_185,_129,_0.5)] [background:rgba(16,_185,_129,_0.07)]'],
-  ['.pf-sf-top span', 'text-[11px] font-extrabold tabular-nums [color:var(--muted,_#64748b)]'],
-  ['.pf-gen-bar', 'flex gap-1 mb-[9px]'],
+  [
+    '.pf-sf-tile',
+    'py-2 px-2.5 [border:1px_solid_var(--border,_var(--color-slate-200))] [background:var(--bg-soft,_var(--color-slate-50))]',
+  ],
+
+  ['.pf-sf-top span', 'text-[11px] font-extrabold tabular-nums [color:var(--muted,_var(--color-slate-500))]'],
+
   [
     '.pf-gen-btn',
-    'flex flex-col items-center justify-center min-w-0 py-1 px-0.5 [border:1px_solid_var(--border,_#cbd5e1)] [background:var(--bg-soft,_#f8fafc)] text-[11px] font-extrabold cursor-pointer whitespace-nowrap [transition:background_0.12s,_border-color_0.12s,_color_0.12s]',
+    'flex flex-col items-center justify-center min-w-0 py-1 px-0.5 [border:1px_solid_var(--border,_var(--color-slate-300))] [background:var(--bg-soft,_var(--color-slate-50))] text-[11px] font-extrabold cursor-pointer whitespace-nowrap [transition:background_0.12s,_border-color_0.12s,_color_0.12s]',
   ],
-  ['.pf-gen-btn:hover', 'border-slate-400'],
+
   ['.pf-gen-btn small', 'text-[9.5px] text-muted-foreground tabular-nums'],
 
   ['.pf-gen-btn.active small', 'text-current'],
   [
     '.pf-gd-cell',
-    'relative flex flex-col items-center py-[3px] px-0.5 rounded-[7px] [border:1px_solid_var(--border,_#e2e8f0)] bg-transparent text-[9.5px] font-bold tabular-nums cursor-pointer opacity-100! text-slate-600!',
+    'relative flex flex-col items-center py-[3px] px-0.5 rounded-[7px] [border:1px_solid_var(--border,_var(--color-slate-200))] bg-transparent text-[9.5px] font-bold tabular-nums cursor-pointer opacity-100! text-slate-600!',
   ],
-  ['.pf-gd-cell:hover', 'opacity-90 border-slate-400'],
+
   ['.pf-gd-cell img', '[image-rendering:pixelated]'],
-  ['.pf-gd-cell.is-got', 'opacity-100 [border-color:rgba(16,_185,_129,_0.45)] [background:rgba(16,_185,_129,_0.07)]'],
-  ['.pf-gd-cell.is-sh, .pf-gd-cell.is-prov', 'border-amber-600 opacity-100'],
 
   // Living Dex Organizer & Box Preview (Compact Collapsible Drawer)
   ['.pf-ld-card', '[padding:0]! overflow-hidden'],
   ['.pf-ld-sum', 'flex items-center justify-between gap-2.5 py-2 px-[13px] cursor-pointer list-none select-none'],
-  ['.pf-ld-sum::-webkit-details-marker', 'hidden'],
+
   ['.pf-ld-sum-l b', 'text-[12px] font-extrabold'],
   ['.pf-ld-sum-l span', 'text-[11px]'],
-  ['.pf-ld-ready', 'flex flex-col gap-[9px]'],
-  ['.pf-ld-kpis', 'grid grid-cols-[repeat(auto-fit,_minmax(115px,_1fr))] gap-[7px] mt-[7px]'],
+
   [
     '.pf-ld-kpis > div',
-    'py-[7px] px-[9px] rounded-[8px] [border:1px_solid_var(--border,_#e2e8f0)] [background:var(--bg-soft,_#f8fafc)]',
+    'py-[7px] px-[9px] rounded-[8px] [border:1px_solid_var(--border,_var(--color-slate-200))] [background:var(--bg-soft,_var(--color-slate-50))]',
   ],
-  ['.pf-ld-kpis span', 'block text-[10px] [color:var(--muted,_#64748b)] uppercase tracking-[0.03em]'],
+  ['.pf-ld-kpis span', 'block text-[10px] [color:var(--muted,_var(--color-slate-500))] uppercase tracking-[0.03em]'],
   ['.pf-ld-kpis b', 'text-[14px] font-black tabular-nums'],
-  ['.pf-ld-box-grid', 'grid grid-cols-[repeat(6,_minmax(0,_1fr))] gap-[5px]'],
+
   [
     '.pf-ld-slot',
-    'flex flex-col items-center justify-center min-h-11.5 rounded-[7px] [border:1px_solid_var(--border,_#e2e8f0)] text-[9.5px] font-bold tabular-nums',
+    'flex flex-col items-center justify-center min-h-11.5 rounded-[7px] [border:1px_solid_var(--border,_var(--color-slate-200))] text-[9.5px] font-bold tabular-nums',
   ],
   ['.pf-ld-slot img', '[image-rendering:pixelated]'],
-  ['.pf-ld-slot.is-empty', '[opacity:0.28]'],
-  ['.pf-ld-slot.is-sh', 'border-amber-600 [background:rgba(245,_158,_11,_0.11)]'],
-  ['.pf-ld-slot.is-ovf', '[border-style:dashed] border-[#ef4444]'],
 
   // Gen 5 Switch-In AI & Mega Pill
   [
     '.calc-mega-pill',
     'h-4.5 py-0 px-1.5 rounded-[5px] [border:1px_solid_rgba(217,119,6,.42)] [background:rgba(245,158,11,.10)] text-amber-700 [font:inherit] text-[9.5px] font-black cursor-pointer leading-[1]',
   ],
-  ['.calc-mega-pill:hover', '[background:rgba(245,158,11,.20)]'],
-  ['.calc-ai-drawer', 'mt-[9px] pt-[9px] [border-top:1px_solid_var(--border,_#e2e8f0)]'],
-  ['.calc-ai-drawer[hidden]', 'hidden!'],
+
+  ['.calc-ai-drawer', 'mt-[9px] pt-[9px] [border-top:1px_solid_var(--border,_var(--color-slate-200))]'],
+
   [
     '.calc-ai-hdr',
-    'flex items-center justify-between gap-2 flex-wrap mb-[7px] text-[11.5px] [color:var(--muted,_#64748b)]',
+    'flex items-center justify-between gap-2 flex-wrap mb-[7px] text-[11.5px] [color:var(--muted,_var(--color-slate-500))]',
   ],
-  ['.calc-ai-hdr b', '[color:var(--ink,_#0f172a)]'],
+  ['.calc-ai-hdr b', '[color:var(--ink,_var(--color-slate-900))]'],
   [
     '.calc-ai-row',
-    'flex items-center gap-2 py-1.5 px-[9px] rounded-[8px] [background:var(--bg-soft,_#f8fafc)] [border:1px_solid_var(--border,_#e2e8f0)] min-w-0',
+    'flex items-center gap-2 py-1.5 px-[9px] rounded-[8px] [background:var(--bg-soft,_var(--color-slate-50))] [border:1px_solid_var(--border,_var(--color-slate-200))] min-w-0',
   ],
-  ['.calc-ai-row.is-next', '[border-color:rgba(239,68,68,.55)] [background:rgba(239,68,68,.06)]'],
-  ['.calc-ai-row.is-fainted', 'opacity-48'],
+
   ['.calc-ai-row img', '[image-rendering:pixelated] object-contain shrink-0'],
   ['.calc-ai-nm', 'flex items-center gap-[5px] flex-wrap text-[12px]'],
 
-  // Shiny Hunt Pro (Gamepad, Hotkey, Paused Hunts)
-  ['.sh-bind-grp', 'inline-flex items-center gap-1.5 flex-wrap'],
   ['.sh-bind-grp .ui-ic', 'w-[13px] h-[13px] shrink-0'],
 
   // Favorite Shinies Picker (Share Card Modal)
   [
     '.pf-fav-tile',
-    'relative flex flex-col items-center py-[5px] px-1 rounded-[8px] [border:1px_solid_var(--border,_#cbd5e1)] [background:var(--bg-soft,_#f8fafc)] [color:inherit] text-[10px] font-bold cursor-pointer',
+    'relative flex flex-col items-center py-[5px] px-1 rounded-[8px] [border:1px_solid_var(--border,_var(--color-slate-300))] [background:var(--bg-soft,_var(--color-slate-50))] [color:inherit] text-[10px] font-bold cursor-pointer',
   ],
-  ['.pf-fav-tile:hover', 'border-slate-400'],
+
   ['.pf-fav-tile img', '[image-rendering:pixelated]'],
-  ['.pf-fav-tile.active', 'border-amber-600 [background:rgba(245,_158,_11,_0.14)]'],
+
   [
     '.pf-fav-tile i',
     'absolute top-0.5 right-[3px] [font-style:normal] bg-amber-600 text-white rounded-[5px] py-0 px-1 text-[9.5px] font-black',
   ],
-
-  // Drag-and-Drop Profile Tabs
 
   // Global Obsidian v2 Filter Bar & Pill Toggle Overrides (loads after dark.ts)
   [
@@ -479,68 +403,30 @@ export default [
     'bg-[var(--background)] text-zinc-100 border-[var(--border)] [box-shadow:0_28px_80px_rgba(0,_0,_0,_0.85),_0_0_0_1px_rgba(255,_255,_255,_0.04)_inset]',
   ],
 
-  [
-    'html[data-theme="dark"] .wm-stage-foot, html[data-theme="dark"] .wm-dr-top',
-    'bg-[var(--card)] border-[var(--border)]',
-  ],
   ['html[data-theme="dark"] .wm-dr-hdr h3, html[data-theme="dark"] .wm-kpi b', 'text-zinc-50'],
-  [
-    'html[data-theme="dark"] .wm-reg-tabs, html[data-theme="dark"] .wm-dr-tabs',
-    'bg-[var(--background)] [border:1px_solid_var(--border)]',
-  ],
+
   ['html[data-theme="dark"] .wm-reg-btn, html[data-theme="dark"] .wm-dr-tab', 'text-zinc-400'],
-  ['html[data-theme="dark"] .wm-reg-btn:hover, html[data-theme="dark"] .wm-dr-tab:hover', 'text-zinc-100'],
-  [
-    'html[data-theme="dark"] .wm-reg-btn.active, html[data-theme="dark"] .wm-dr-tab.active',
-    'bg-[var(--secondary)] text-amber-400 [border-color:rgba(251,_191,_36,_0.36)] [box-shadow:none]',
-  ],
+
   ['html[data-theme="dark"] .wm-search', 'bg-[var(--background)] border-[var(--input)] text-zinc-100'],
-  ['html[data-theme="dark"] .wm-search:focus', '[border-color:rgba(251,_191,_36,_0.55)]'],
+
   ['html[data-theme="dark"] .wm-search-cnt', 'bg-[var(--secondary)] text-zinc-300'],
-  ['html[data-theme="dark"] .wm-stage', 'bg-[#050507]'],
+
   [
     'html[data-theme="dark"] .wm-stage-foot, html[data-theme="dark"] .wm-kpi span, html[data-theme="dark"] .wm-tab-empty, html[data-theme="dark"] .wm-empty',
     'text-zinc-400',
   ],
-  ['html[data-theme="dark"] .wm-drawer', 'bg-[var(--background)] [border-left-color:var(--border)]'],
-  ['html[data-theme="dark"] .wm-dr-eyebrow', 'text-amber-400'],
-  ['html[data-theme="dark"] .wm-dr-prog', 'bg-[var(--secondary)]'],
-  ['html[data-theme="dark"] .wm-kpi', 'bg-[var(--surface-elevated)] border-[var(--border)] text-zinc-100'],
-  ['html[data-theme="dark"] .fac-banner', 'bg-[var(--card)] border-[var(--border)]'],
 
-  ['html[data-theme="dark"] .pf-story-arc', 'text-amber-400'],
-  ['html[data-theme="dark"] .pf-story-up', '[border-top-color:var(--border)]'],
+  ['html[data-theme="dark"] .fac-banner', 'bg-[var(--card)] border-[var(--border)]'],
 
   [
     'html[data-theme="dark"] .pf-sf-tile, html[data-theme="dark"] .pf-ld-kpis > div, html[data-theme="dark"] .sh-binds-bar, html[data-theme="dark"] .pf-fav-tile, html[data-theme="dark"] .tutor-mon-chip',
     'bg-[var(--surface-elevated)] border-[var(--border)]',
   ],
   ['html[data-theme="dark"] .ref-shard-box', 'bg-[var(--card)] border-[var(--border)]'],
-  [
-    'html[data-theme="dark"] .pf-sf-tile.is-done',
-    '[border-color:rgba(16,_185,_129,_0.48)] [background:rgba(16,_185,_129,_0.1)]',
-  ],
 
-  ['html[data-theme="dark"] .pf-gen-btn:hover', 'border-zinc-600 text-zinc-50'],
-
-  ['html[data-theme="dark"] .pf-gd-cell', 'border-[var(--border)]'],
-  ['html[data-theme="dark"] .pf-gd-cell.is-sh, html[data-theme="dark"] .pf-gd-cell.is-prov', 'border-amber-400'],
-  ['html[data-theme="dark"] .pf-gd-star', 'text-amber-400'],
-  ['html[data-theme="dark"] .pf-ld-body', 'border-[var(--border)]'],
-  ['html[data-theme="dark"] .pf-ld-slot', 'border-[var(--border)]'],
-  ['html[data-theme="dark"] .pf-ld-slot.is-sh', 'border-amber-400 [background:rgba(251,_191,_36,_0.11)]'],
-  [
-    'html[data-theme="dark"] .calc-mega-pill',
-    '[border-color:rgba(251,191,36,.42)] [background:rgba(251,191,36,.12)] text-amber-300',
-  ],
   ['html[data-theme="dark"] .calc-ai-drawer', 'border-[var(--border)]'],
   ['html[data-theme="dark"] .calc-ai-hdr b', 'text-zinc-100'],
-  ['html[data-theme="dark"] .calc-ai-row', 'bg-[var(--surface-elevated)] border-[var(--border)]'],
-  [
-    'html[data-theme="dark"] .calc-ai-row.is-next',
-    '[border-color:rgba(248,113,113,.55)] [background:rgba(239,68,68,.10)]',
-  ],
-  ['html[data-theme="dark"] .pf-fav-tile.active', 'border-amber-400 [background:rgba(251,_191,_36,_0.14)]'],
+
   ['html[data-theme="dark"] .pf-fav-tile i', 'bg-amber-400 text-zinc-950'],
   ['html[data-theme="dark"] .ref-shard-item span', 'text-zinc-400'],
   ['html[data-theme="dark"] .tutor-shard-pill.is-red', 'text-[#fca5a5]'],
@@ -550,217 +436,59 @@ export default [
   ['html[data-theme="dark"] .tutor-shard-pill.is-special', 'text-[#d8b4fe]'],
   ['html[data-theme="dark"] .wh-mini-chip', 'text-sky-300'],
 
-  // Universal Guide Search Modal (Spotlight / Command Palette)
-  ['.us-backdrop', 'fixed inset-0 z-search overscroll-none'],
-  [
-    '.us-modal',
-    'top-[min(10dvh,_84px)] left-1/2 z-[calc(var(--z-index-search)_+_1)] w-[min(720px,_calc(100%_-_32px))] h-[min(640px,_calc(100dvh_-_110px))] -translate-x-1/2 flex flex-col rounded-[8px] bg-card text-foreground border border-border [box-shadow:var(--shadow-modal)] overflow-hidden',
-  ],
-  // Autofocus on open must not inherit the global 3px amber outline - matte hairline focus only.
-  ['.us-input:focus, .us-input:focus-visible', 'outline-none! [outline-offset:0]! [box-shadow:none]!'],
-  ['.us-head:focus-within', '[box-shadow:none]'],
-  ['html[data-theme="dark"] .us-head:focus-within', '[box-shadow:none]'],
-  ['.us-clear-btn:hover', 'bg-secondary text-foreground'],
-  [
-    '.us-cats',
-    'flex items-center gap-1.5 py-2 px-3.5 border-b border-border bg-background overflow-x-auto [scrollbar-width:none] shrink-0',
-  ],
   ['.us-cats::-webkit-scrollbar', 'hidden'],
-  [
-    '.us-cat-pill',
-    'inline-flex items-center gap-1.5 h-6 py-0 px-2 rounded-[4px] border border-border bg-surface-elevated text-muted-foreground [font-family:var(--font-sans)] text-[11px] font-semibold whitespace-nowrap shrink-0 cursor-pointer shadow-none [transition:background_0.12s,_border-color_0.12s,_color_0.12s]',
-  ],
-  ['.us-cat-pill:hover:not(:disabled)', 'border-primary text-foreground bg-secondary'],
+
   ['.us-cat-pill.active', 'bg-secondary border-primary text-foreground'],
-  ['.us-cat-pill.is-zero', 'opacity-45'],
-  ['.us-cat-pill:disabled', 'opacity-36 cursor-default'],
-  ['.us-cat-pill.active .us-cat-cnt', 'bg-transparent text-milestone-fg'],
-  [
-    '.us-sec-hdr',
-    'flex items-center justify-between gap-2 py-2 px-3.5 border-b border-border bg-background [font-family:var(--font-mono)] text-[9.5px] font-bold uppercase tracking-[0.12em] text-muted-foreground',
-  ],
+
   [
     '.us-hdr-link',
     '[border:0] [background:none] text-muted-foreground hover:text-foreground [font-family:var(--font-sans)] text-[11px] font-semibold cursor-pointer p-0',
   ],
-  ['.us-hdr-link:hover', 'underline'],
-  [
-    '.us-row',
-    'flex items-center gap-3 py-2.5 px-3.5 rounded-none border-0 [border-bottom:1px_solid_color-mix(in_oklch,_var(--border)_65%,_transparent)] cursor-pointer touch-manipulation [-webkit-tap-highlight-color:transparent] [contain:layout_style] [transition:background_0.1s]',
-  ],
-  ['.us-row.is-active', 'bg-[var(--surface-elevated)] [box-shadow:inset_2px_0_0_var(--primary)]'],
 
-  [
-    '.us-thumb',
-    'w-8 h-8 rounded-[4px] border border-border bg-background flex items-center justify-center shrink-0 overflow-hidden text-muted-foreground',
-  ],
-  ['.us-thumb.is-icon-only', 'w-5 h-5 border-0 bg-transparent rounded-none'],
   ['.us-thumb img', '[image-rendering:pixelated] object-contain'],
-  ['.us-thumb .us-item-img', 'w-6 h-6'],
+
   ['.us-thumb .ui-ic', 'w-4 h-4 text-muted-foreground'],
   ['.us-row.is-active .us-thumb .ui-ic', 'text-foreground'],
-  ['.us-title-line', 'flex items-center gap-1.5 min-w-0'],
-  [
-    '.us-done-chk',
-    'inline-flex items-center justify-center w-[15px] h-[15px] rounded-full bg-success-bg border border-success-border text-success text-[9px] font-black shrink-0',
-  ],
-  ['.us-sub', 'text-[11.5px] font-normal text-muted-foreground whitespace-nowrap overflow-hidden text-ellipsis'],
-  ['.us-right', 'inline-flex items-center gap-1.5 shrink-0'],
+
   ['.us-sub-act:hover', 'bg-secondary border-primary text-foreground'],
-  [
-    '.us-badge',
-    'inline-flex items-center h-5 py-0 px-1.5 rounded-[3px] [font-family:var(--font-mono)] text-[9.5px] font-bold uppercase tracking-[0.06em] whitespace-nowrap bg-[var(--surface-elevated)] text-muted-foreground border border-border',
-  ],
-  ['.us-state', 'py-8 px-5 text-center flex flex-col items-center gap-[7px]'],
-  ['.us-state-sub', 'text-[12px] text-muted-foreground max-w-[420px] leading-[1.45]'],
+
   [
     '.us-state-sub code',
     'py-px px-1 rounded-[3px] bg-[var(--surface-elevated)] border border-border text-[11px] text-foreground',
   ],
-  [
-    '.us-ex-chip',
-    'h-6 py-0 px-2 rounded-[4px] border border-border bg-[var(--surface-elevated)] text-foreground [font-family:var(--font-sans)] text-[11px] font-semibold cursor-pointer shadow-none [transition:background_0.12s,_border-color_0.12s]',
-  ],
+
   ['.us-ex-chip:hover', 'bg-secondary border-primary text-foreground'],
-  ['.us-foot-keys', 'inline-flex items-center gap-2.5 flex-wrap'],
+
   ['.us-foot-keys span', 'inline-flex items-center gap-[3px]'],
   [
     '.us-foot kbd, .us-foot code',
     'inline-flex items-center justify-center min-w-[17px] h-[17px] py-0 px-1 rounded-[3px] border border-border bg-card text-muted-foreground [font-family:var(--font-mono)] text-[9.5px] font-bold',
   ],
 
-  // Universal Search - Matte Obsidian Dark Mode
-  ['html[data-theme="dark"] .us-modal', 'bg-card text-foreground border-border [box-shadow:var(--shadow-modal)]'],
-  ['html[data-theme="dark"] .us-head', 'bg-card border-b border-border'],
-  ['html[data-theme="dark"] .us-clear-btn', 'bg-[var(--surface-elevated)] text-muted-foreground'],
-  ['html[data-theme="dark"] .us-clear-btn:hover', 'bg-secondary text-foreground'],
-  ['html[data-theme="dark"] .us-cats', 'bg-background border-b border-border'],
-  ['html[data-theme="dark"] .us-cat-pill', 'bg-[var(--surface-elevated)] border-border text-muted-foreground'],
-  ['html[data-theme="dark"] .us-cat-pill:hover:not(:disabled)', 'border-primary text-foreground'],
-  ['html[data-theme="dark"] .us-cat-pill.active', 'bg-secondary border-primary text-foreground'],
-  ['html[data-theme="dark"] .us-cat-pill.active .us-cat-cnt', 'bg-transparent text-milestone-fg'],
-  ['html[data-theme="dark"] .us-sec-hdr', 'text-muted-foreground'],
   ['html[data-theme="dark"] .us-hdr-link', 'text-muted-foreground hover:text-foreground'],
-  [
-    'html[data-theme="dark"] .us-row.is-active',
-    'bg-[var(--surface-elevated)] [box-shadow:inset_2px_0_0_var(--primary)]',
-  ],
-  ['html[data-theme="dark"] .us-thumb:not(.is-icon-only)', 'bg-background border-border'],
+
   ['html[data-theme="dark"] .us-thumb .ui-ic', 'text-muted-foreground'],
   ['html[data-theme="dark"] .us-row.is-active .us-thumb .ui-ic', 'text-foreground'],
 
-  ['html[data-theme="dark"] .us-title, html[data-theme="dark"] .us-state-ttl', 'text-zinc-50'],
-  ['html[data-theme="dark"] .us-sub, html[data-theme="dark"] .us-state-sub', 'text-zinc-400'],
   ['html[data-theme="dark"] .us-state-sub code', 'bg-[var(--surface-elevated)] text-amber-200'],
-  ['html[data-theme="dark"] .us-hi', '[background:rgba(251,_191,_36,_0.28)] text-amber-100'],
-  ['html[data-theme="dark"] .us-done-chk', '[background:rgba(16,_185,_129,_0.2)] text-emerald-400'],
-  ['html[data-theme="dark"] .us-sub-act', 'bg-[var(--surface-elevated)] border-[var(--input)] text-zinc-300'],
-  [
-    'html[data-theme="dark"] .us-sub-act:hover',
-    '[background:rgba(251,_191,_36,_0.18)] [border-color:rgba(251,_191,_36,_0.52)] text-amber-100',
-  ],
-  ['html[data-theme="dark"] .us-badge', 'bg-[var(--surface-elevated)] border-[var(--input)] text-zinc-300'],
-  [
-    'html[data-theme="dark"] .us-badge.tone-gold',
-    '[background:rgba(251,_191,_36,_0.14)] text-amber-200 [border-color:rgba(251,_191,_36,_0.38)]',
-  ],
-  [
-    'html[data-theme="dark"] .us-badge.tone-amber',
-    '[background:rgba(251,_146,_60,_0.14)] text-[#fdba74] [border-color:rgba(251,_146,_60,_0.36)]',
-  ],
-  [
-    'html[data-theme="dark"] .us-badge.tone-sky',
-    '[background:rgba(56,_189,_248,_0.14)] text-sky-300 [border-color:rgba(56,_189,_248,_0.36)]',
-  ],
-  [
-    'html[data-theme="dark"] .us-badge.tone-emerald',
-    '[background:rgba(52,_211,_153,_0.14)] text-emerald-300 [border-color:rgba(52,_211,_153,_0.36)]',
-  ],
-  [
-    'html[data-theme="dark"] .us-badge.tone-violet',
-    '[background:rgba(167,_139,_250,_0.15)] text-[#ddd6fe] [border-color:rgba(167,_139,_250,_0.38)]',
-  ],
-  [
-    'html[data-theme="dark"] .us-badge.tone-red',
-    '[background:rgba(248,_113,_113,_0.15)] text-[#fca5a5] [border-color:rgba(248,_113,_113,_0.36)]',
-  ],
-  ['html[data-theme="dark"] .us-cat-tag', 'text-zinc-500'],
-  ['html[data-theme="dark"] .us-ex-chip', 'bg-[var(--surface-elevated)] border-[var(--input)] text-zinc-300'],
-  [
-    'html[data-theme="dark"] .us-ex-chip:hover',
-    '[background:rgba(251,_191,_36,_0.14)] [border-color:rgba(251,_191,_36,_0.45)] text-amber-200',
-  ],
-  [
-    'html[data-theme="dark"] .us-foot',
-    'bg-[var(--background)] [border-top-color:var(--border)] text-[var(--muted-foreground)]',
-  ],
+
   [
     'html[data-theme="dark"] .us-foot kbd, html[data-theme="dark"] .us-foot code',
     'bg-[var(--surface-elevated)] border-[var(--input)] text-zinc-300',
   ],
 
   // Responsive Mobile Tweaks
-  ['@media (max-width: 960px)', [['.pf-sf-grid', 'grid-cols-[repeat(2,_minmax(0,_1fr))]']]],
-  ['@media (max-width: 900px)', [['.calc-ai-list', 'grid-cols-[1fr]']]],
   [
     '@media (max-width: 900px)',
     [
-      ['.wm-backdrop', 'p-0'],
-      [
-        '.wm-modal',
-        'top-0 left-0 translate-none w-full h-[100dvh] max-h-[100dvh] rounded-none [border-left:0] [border-right:0]',
-      ],
-
-      ['.wm-reg-tabs', 'flex-[0_0_auto] flex'],
-      ['.wm-reg-btn', 'h-9 text-[12px] py-0 px-2.5'],
-      ['.wm-search-wrap', 'flex-auto min-w-0'],
-      ['.wm-search', 'w-full h-9 text-[16px] [padding:0_32px_0_12px]'],
-
-      // Full-screen map; details ride in a bottom sheet that peeks over it
-      ['.wm-body', 'block relative [--wm-peek:68px]'],
-      ['.wm-stage', 'absolute [inset:0_0_var(--wm-peek)_0]'],
-      [
-        '.wm-canvas-wrap',
-        'flex-auto w-full h-full p-0 flex items-start justify-start overflow-auto overscroll-contain [touch-action:pan-x_pan-y] [scrollbar-width:none] [-webkit-overflow-scrolling:touch]',
-      ],
-      ['.wm-canvas-wrap::-webkit-scrollbar', 'hidden'],
-      [
-        '.wm-map-frame',
-        'flex-none w-[calc(min(100cqw,_100cqh_*_var(--wm-ar))_*_var(--wm-zoom))] h-auto max-w-none max-h-[none] m-auto [box-shadow:none]',
-      ],
-      ['.wm-svg', 'w-full h-full rounded-none [box-shadow:none]'],
-      ['.wm-stage-foot', 'hidden'],
-      [
-        '.wm-drawer',
-        'absolute left-0 right-0 bottom-0 z-5 h-[min(78%,_640px)] [border-left:0] rounded-[8px_8px_0_0] [box-shadow:var(--shadow-modal)] [transform:translateY(calc(100%_-_var(--wm-peek)))] [transition:transform_0.28s_cubic-bezier(0.2,_0.8,_0.2,_1)]',
-      ],
-      ['.wm-drawer.is-open', '[transform:none]'],
-      [
-        '.wm-sheet-handle',
-        'flex min-h-9 flex-[0_0_36px] items-center justify-center w-full p-0 [border:0] bg-slate-50 cursor-pointer touch-manipulation',
-      ],
       ['.wm-sheet-handle i', 'w-10 h-1 rounded-full bg-slate-300'],
-      ['html[data-theme="dark"] .wm-sheet-handle', 'bg-[var(--background)]'],
+
       ['html[data-theme="dark"] .wm-sheet-handle i', 'bg-zinc-700'],
-      ['@media (prefers-reduced-motion: reduce)', [['.wm-drawer', 'transition-none']]],
-      ['.wm-dr-top', '[padding:4px_12px_8px] gap-[7px]'],
-      ['.wm-dr-hdr', 'flex-row items-center gap-2.5'],
-      ['.wm-dr-title-wrap', 'flex-auto min-w-0'],
+
       ['.wm-dr-hdr h3', 'text-[16px] leading-[1.25] whitespace-normal text-balance [overflow-wrap:anywhere]'],
-      ['.wm-dr-hdr .gm-walk-btn', 'flex-[0_0_auto]'],
-      ['.wm-dr-kpis', 'grid-cols-[repeat(2,_minmax(0,_1fr))] gap-[5px]'],
-      ['.wm-kpi', 'flex items-center justify-between gap-1.5 py-1.5 px-[9px] text-left'],
-      ['.wm-kpi span.wm-kpi-long', 'hidden'],
-      ['.wm-kpi span.wm-kpi-short', 'block'],
+
       ['.wm-kpi span', 'text-[10px] overflow-visible [text-overflow:unset]'],
       ['.wm-kpi b', 'text-[13px]'],
-      ['.wm-dr-tabs', 'gap-[3px] p-[3px]'],
-      ['.wm-dr-tab', 'h-9 text-[12px] gap-1 rounded-[7px]'],
-      ['.wm-tab-long', 'hidden'],
-      ['.wm-tab-short', 'inline'],
-      ['.wm-tab-cnt', 'text-[10px] py-px px-1.5'],
-      ['.wm-dr-scroll', '[padding:10px_12px_16px] pb-[max(16px,_env(safe-area-inset-bottom))]'],
-      ['.pf-sf-grid', 'grid-cols-[1fr]'],
     ],
   ],
   [
@@ -777,7 +505,7 @@ export default [
     [
       [
         '.qx-ribbon',
-        'block [padding:3px_10px_6px] pl-[max(10px,_env(safe-area-inset-left))] pr-[max(10px,_env(safe-area-inset-right))] bg-white [border-bottom:1px_solid_#e2e8f0]',
+        '[padding:3px_10px_6px] pl-[max(10px,_env(safe-area-inset-left))] pr-[max(10px,_env(safe-area-inset-right))] bg-white [border-bottom:1px_solid_var(--color-slate-200)]',
       ],
       ['html[data-theme="dark"] .qx-ribbon', 'bg-zinc-950 [border-bottom-color:var(--border)]'],
       ['.qx-desk-only', 'hidden'],
@@ -789,15 +517,13 @@ export default [
         'hidden',
       ],
 
-      // Profile tab
-
       // Tools dropdown to Quick Tools / All Tools (/tools) on mobile
       ['#tb-tools-wrap', 'hidden'],
       ['.qx-nav', 'gap-[5px]'],
       ['.qx-nav #tb-ref-wrap', 'order-[-1]'],
       [
         '.qx-nav > .tb-link, .qx-nav > .tb-dd > .tb-link',
-        'h-6.5 py-0 px-2 text-[10.5px] gap-1 bg-slate-50 [border:1px_solid_#cbd5e1] text-slate-800 rounded-[7px]',
+        'h-6.5 py-0 px-2 text-[10.5px] gap-1 bg-slate-50 [border:1px_solid_var(--color-slate-300)] text-slate-800 rounded-[7px]',
       ],
       [
         'html[data-theme="dark"] .qx-nav > .tb-link, html[data-theme="dark"] .qx-nav > .tb-dd > .tb-link',
@@ -816,46 +542,8 @@ export default [
         '.qx-team-pop',
         'fixed top-[calc(var(--nav-h,_38px)_+_var(--qx-h,_34px)_+_12px)] left-auto right-2 w-[min(332px,_calc(100vw_-_16px))]',
       ],
-
-      // Native touch-first mobile search sheet
-      [
-        '.us-backdrop',
-        'top-[var(--us-vv-top,_0px)] h-[var(--us-vv-h,_100dvh)] bottom-auto left-0 right-0 p-0 touch-none',
-      ],
-      [
-        '.us-modal',
-        'top-[var(--us-vv-top,_0px)] left-0 translate-none w-full h-[var(--us-vv-h,_100dvh)] max-h-[100%] rounded-none [border:0] [box-shadow:none]',
-      ],
-      ['.us-head', '[padding:max(10px,_env(safe-area-inset-top))_12px_10px] gap-2 min-h-14'],
-      ['.us-clear-btn', 'w-8.5 h-8.5 rounded-[8px] touch-manipulation'],
-      ['.us-cats', 'py-2 px-4 scroll-px-4 gap-1.5 [-webkit-overflow-scrolling:touch] [scroll-snap-type:x_proximity]'],
-      ['.us-cat-pill', 'h-8.5 py-0 px-3 text-[12px] gap-[5px] [scroll-snap-align:start] touch-manipulation'],
-      ['.us-cat-cnt', 'text-[10.5px] py-px px-[5px]'],
-      [
-        '.us-body',
-        '[padding:6px_10px_max(20px,_env(safe-area-inset-bottom))] [-webkit-overflow-scrolling:touch] [touch-action:pan-y] overscroll-contain',
-      ],
-      ['.us-sec-hdr', '[padding:8px_6px_6px] text-[11px]'],
-      ['.us-hdr-link', 'min-h-8 py-0 px-2 text-[12px]'],
-      ['.us-list', 'gap-1'],
-      ['.us-row', 'min-h-15 py-2.5 px-2.5 gap-[11px] rounded-[6px]'],
-      ['.us-thumb', 'w-10.5 h-10.5 rounded-[6px]'],
-      ['.us-title', 'text-[14px]'],
-      ['.us-sub', 'text-[12px]'],
-      ['.us-sub-act', 'h-8.5 py-0 px-[11px] rounded-[8px] text-[11.5px] touch-manipulation'],
-      ['.us-badge', 'h-6 py-0 px-2 text-[10.5px] rounded-[6px]'],
-      ['.us-ex-chip', 'h-9 py-0 px-3.5 text-[13px] touch-manipulation'],
-      ['.us-foot, .us-cat-tag', 'hidden'],
     ],
   ],
-  [
-    '@media (hover: none) and (pointer: coarse)',
-    [
-      ['.us-row.is-active', 'bg-transparent border-transparent'],
-      ['html[data-theme="dark"] .us-row.is-active', 'bg-transparent border-transparent'],
-    ],
-  ],
-  ['.pf-gen-bar > .pf-gen-btn', 'flex-[1_0_auto] px-2'],
 
   // Dedicated Separate Pages: Reference/Tools Directories & Subpage Bars
   [
@@ -915,24 +603,12 @@ export default [
     ],
   ],
 
-  // World Map drawer reuses the Walkthrough's zone markup (encounter tables, trainer cards, map-key rows)
-  ['.wm-reuse + .wm-reuse', 'mt-3.5'],
   ['.wm-reuse .rs-enc-wrap, .wm-reuse .rs-tr-wrap', 'm-0 p-0 [border:0]'],
   ['.wm-reuse .rs-enc-grid, .wm-reuse .rs-tr-grid', 'grid-cols-[minmax(0,_1fr)]'],
-  ['.wm-reuse-key', 'flex flex-col gap-2.5'],
 
-  // ── World Map: static & legendary encounters ───────────────────────────────
-  [
-    '.wm-statics-ttl',
-    'flex items-center gap-1.5 [margin:0_0_7px] text-[10px] font-black tracking-[0.07em] uppercase text-amber-700',
-  ],
-  [
-    '.wm-static',
-    'relative flex items-center gap-[7px] min-w-0 [padding:4px_8px_4px_4px] rounded-[6px] [border:1px_solid_#e2e8f0] bg-slate-50 text-slate-900 text-left cursor-pointer [transition:border-color_0.12s,_background_0.12s]',
-  ],
   ['.wm-static:hover', 'border-slate-400 bg-slate-100'],
   ['.wm-static.is-leg', 'border-amber-300 bg-amber-50'],
-  ['.wm-static.is-leg:hover', 'border-amber-500'],
+
   ['.wm-static img', 'w-10 h-10 flex-none [image-rendering:pixelated] object-contain'],
   ['.wm-static.is-caught img', '[opacity:0.55]'],
   ['.wm-static-txt b', 'text-[12px] font-extrabold whitespace-nowrap overflow-hidden text-ellipsis'],
@@ -940,23 +616,18 @@ export default [
     '.wm-static-txt small',
     'text-[10.5px] font-semibold text-slate-500 whitespace-nowrap overflow-hidden text-ellipsis',
   ],
-  ['html[data-theme="dark"] .wm-statics-ttl', 'text-amber-400'],
+
   ['html[data-theme="dark"] .wm-static', 'border-[var(--border)] bg-[var(--card)] text-zinc-50'],
-  ['html[data-theme="dark"] .wm-static:hover', 'border-zinc-600 bg-[var(--surface-elevated)]'],
-  [
-    'html[data-theme="dark"] .wm-static.is-leg',
-    '[border-color:rgba(251,_191,_36,_0.4)] [background:rgba(251,_191,_36,_0.07)]',
-  ],
-  ['html[data-theme="dark"] .wm-static.is-leg:hover', 'border-amber-400'],
+
   ['html[data-theme="dark"] .wm-static-txt small', 'text-zinc-400'],
   ['html[data-theme="dark"] .wm-static-ok', 'text-emerald-400'],
 
   // ── Phones: no footer under the tab bar; its content lives in the top-right menu's About section ──
   ['@media (max-width: 760px)', [['.footer.ft-compact', 'hidden']]],
-  ['.qx-mob-about', 'pt-2 [border-top:1px_solid_#e2e8f0]'],
+  ['.qx-mob-about', 'pt-2 [border-top:1px_solid_var(--color-slate-200)]'],
 
   ['.qx-mob-about-meta span', 'whitespace-nowrap overflow-hidden text-ellipsis'],
-  ['html[data-theme="dark"] .qx-mob-about', '[border-top-color:#27272a]'],
+  ['html[data-theme="dark"] .qx-mob-about', '[border-top-color:var(--color-zinc-800)]'],
 
   ['html[data-theme="dark"] .qx-mob-about-meta', 'text-zinc-500'],
 
@@ -964,11 +635,6 @@ export default [
   [
     '@media (max-width: 900px)',
     [
-      // Top left is the only corner clear of city and route markers in every region.
-      [
-        '.wm-zoom-ctl',
-        'absolute left-1.5 top-1.5 z-4 flex flex-col rounded-[6px] overflow-hidden [background:rgba(9,_12,_20,_0.82)] [border:1px_solid_rgba(255,_255,_255,_0.14)] [box-shadow:var(--shadow-popover)]',
-      ],
       [
         '.wm-zoom-ctl button',
         'grid place-items-center w-9 h-9 p-0 [border:0] bg-transparent text-slate-50 cursor-pointer touch-manipulation',

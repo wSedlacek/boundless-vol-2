@@ -320,8 +320,8 @@ export default [
   ['.v2-rs-prof-sec', 'flex flex-col gap-2 px-3.5 py-2.5 min-w-0'],
   ['.v2-rs-split-bar', 'flex w-full h-1.5 rounded-[2px] overflow-hidden bg-[var(--surface-elevated)] gap-[1px]'],
   ['.v2-rs-split-bar .is-phy', 'block h-full bg-[#ea580c]'],
-  ['.v2-rs-split-bar .is-spc', 'block h-full bg-[#2563eb]'],
-  ['.v2-rs-split-bar .is-sta', 'block h-full bg-[#71717a]'],
+  ['.v2-rs-split-bar .is-spc', 'block h-full bg-blue-600'],
+  ['.v2-rs-split-bar .is-sta', 'block h-full bg-zinc-500'],
   [
     '.v2-rs-split-leg',
     'flex items-center flex-wrap gap-x-3.5 gap-y-1 [font-family:var(--font-mono)] text-[10px] font-semibold text-muted-foreground tabular-nums',
@@ -330,8 +330,8 @@ export default [
   ['.v2-rs-split-it b', 'text-foreground font-bold'],
   ['.v2-rs-split-it i', 'inline-block size-2 rounded-[2px] shrink-0'],
   ['.v2-rs-split-it i.is-phy', 'bg-[#ea580c]'],
-  ['.v2-rs-split-it i.is-spc', 'bg-[#2563eb]'],
-  ['.v2-rs-split-it i.is-sta', 'bg-[#71717a]'],
+  ['.v2-rs-split-it i.is-spc', 'bg-blue-600'],
+  ['.v2-rs-split-it i.is-sta', 'bg-zinc-500'],
   ['.v2-rs-cov-grid', 'flex flex-wrap items-center gap-1.5 min-w-0'],
   [
     '.v2-rs-cov-chip',
@@ -1092,7 +1092,7 @@ export default [
   ['.v2-map-stage img', '[image-rendering:pixelated] block'],
   [
     '.v2-map-stamp',
-    'self-start mb-2 [background:rgba(9,9,11,.88)] [border:1px_solid_rgba(255,255,255,.16)] text-[#fafafa] py-[3px] px-[7px] [font-family:var(--font-mono)] text-[9px] font-bold tracking-[0.12em] uppercase [backdrop-filter:blur(6px)] pointer-events-none',
+    'self-start mb-2 [background:rgba(9,9,11,.88)] [border:1px_solid_rgba(255,255,255,.16)] text-zinc-50 py-[3px] px-[7px] [font-family:var(--font-mono)] text-[9px] font-bold tracking-[0.12em] uppercase [backdrop-filter:blur(6px)] pointer-events-none',
   ],
 
   // Sleek Obsidian Ringed Map Pins (1:1 match 03-route-folio-v2)
@@ -1100,24 +1100,24 @@ export default [
     '.v2-route-folio .atlas-pin',
     '[font-family:var(--font-mono)]! text-[9px]! font-bold! leading-none! rounded-full! min-w-[21px]! h-[21px]! py-0! px-[5px]! [background:rgba(9,9,11,.92)]! [border-width:1.5px]! [border-style:solid]! [box-shadow:0_2px_8px_rgba(0,0,0,.78)]!',
   ],
-  ['.v2-route-folio .ap-event, .v2-route-folio .ap-item', 'border-[#fbbf24]! text-[#fbbf24]!'],
+  ['.v2-route-folio .ap-event, .v2-route-folio .ap-item', 'border-amber-400! text-amber-400!'],
   ['.v2-route-folio .ap-special', 'border-[#f472b6]! text-[#fbcfe8]! [background-image:none]!'],
   ['.v2-route-folio .ap-trainer', 'border-[#fb7185]! text-[#fecaca]!'],
-  ['.v2-route-folio .ap-hidden, .v2-route-folio .ap-interior', 'border-[#38bdf8]! text-[#bae6fd]!'],
-  ['.v2-route-folio .ap-later', 'border-[#38bdf8]! [border-style:dashed]! text-[#bae6fd]!'],
+  ['.v2-route-folio .ap-hidden, .v2-route-folio .ap-interior', 'border-sky-400! text-sky-200!'],
+  ['.v2-route-folio .ap-later', 'border-sky-400! [border-style:dashed]! text-sky-200!'],
   ['.v2-route-folio .ap-grotto, .v2-route-folio .ap-postgame', 'border-[#a78bfa]! text-[#ddd6fe]!'],
   [
     '.v2-route-folio .ap-warp',
-    'w-[var(--warp-w,_22px)]! h-[var(--warp-h,_22px)]! min-w-[22px]! min-h-[22px]! p-0! grid! place-items-center! rounded-[4px]! border-[#34d399]! text-[#a7f3d0]!',
+    'w-[var(--warp-w,_22px)]! h-[var(--warp-h,_22px)]! min-w-[22px]! min-h-[22px]! p-0! grid! place-items-center! rounded-[4px]! border-emerald-400! text-emerald-200!',
   ],
 
   [
     '.v2-route-folio .atlas-layer-btn',
-    'w-7! h-7! p-0! rounded-[4px]! [border:1px_solid_#27272a]! [background:rgba(9,_9,_11,_0.92)]! text-zinc-200! shadow-none! [backdrop-filter:none]! opacity-100!',
+    'w-7! h-7! p-0! rounded-[4px]! [border:1px_solid_var(--color-zinc-800)]! [background:rgba(9,_9,_11,_0.92)]! text-zinc-200! shadow-none! [backdrop-filter:none]! opacity-100!',
   ],
   [
     '.v2-route-folio .atlas-layer-btn:hover, .v2-route-folio .atlas-layer-btn.is-on',
-    '[background:#18181b]! border-primary! text-primary!',
+    '[background:var(--color-zinc-900)]! border-primary! text-primary!',
   ],
 
   [
@@ -1232,10 +1232,13 @@ export default [
     'inline-flex! items-center! justify-center! min-w-[26px]! h-[20px]! py-0! px-1! rounded-[3px]! [font-family:var(--font-mono)]! text-[10px]! font-extrabold! leading-none! tracking-[0.02em]! tabular-nums! shrink-0! box-border!',
   ],
   ['.v2-route-folio .ak-code svg, .atlas-key .ak-code svg, .v2-code-pill svg', 'w-3! h-3! block! m-0! shrink-0!'],
-  ['.v2-code-pill', '[background:#fef3c7]! [color:#78350f]! [border:1px_solid_#d97706]!'],
+  [
+    '.v2-code-pill',
+    '[background:var(--color-amber-100)]! [color:var(--color-amber-900)]! [border:1px_solid_var(--color-amber-600)]!',
+  ],
   [
     'html[data-theme="dark"] .v2-route-folio .ak-code.v2-code-pill, html[data-theme="dark"] .v2-code-pill',
-    '[background:#1c1917]! [color:#fde68a]! [border-color:rgba(251,191,36,.45)]!',
+    '[background:#1c1917]! [color:var(--color-amber-200)]! [border-color:rgba(251,191,36,.45)]!',
   ],
 
   [
@@ -1407,7 +1410,7 @@ export default [
     '.v2-route-folio .enc-rate.enc-rate-ultra, .area-card .enc-rate.enc-rate-ultra',
     'bg-transparent! border-0! p-0! text-[#be123c]!',
   ],
-  ['html[data-theme="dark"] .enc-rate.enc-rate-ultra', 'bg-transparent! border-0! p-0! text-[#fbbf24]!'],
+  ['html[data-theme="dark"] .enc-rate.enc-rate-ultra', 'bg-transparent! border-0! p-0! text-amber-400!'],
   [
     '.v2-enc-r2, .v2-route-folio .enc-row2, .area-card .enc-row2',
     'flex! items-center! justify-between! flex-wrap! gap-x-1.5! gap-y-0.5! text-[10px]! text-muted-foreground! min-w-0!',
@@ -1589,7 +1592,7 @@ export default [
   ],
   [
     '.v2-st-seg button[data-st="oshawott"][aria-pressed="true"]',
-    '[background:rgba(59,130,246,.16)] text-[#1d4ed8] [box-shadow:inset_0_0_0_1px_rgba(29,78,216,.4)]',
+    '[background:rgba(59,130,246,.16)] text-blue-700 [box-shadow:inset_0_0_0_1px_rgba(29,78,216,.4)]',
   ],
   [
     'html[data-theme="dark"] .v2-st-seg button[data-st="snivy"][aria-pressed="true"]',
@@ -1601,7 +1604,7 @@ export default [
   ],
   [
     'html[data-theme="dark"] .v2-st-seg button[data-st="oshawott"][aria-pressed="true"]',
-    '[background:rgba(59,130,246,.22)] text-[#60a5fa] [box-shadow:inset_0_0_0_1px_rgba(96,165,250,.5)]',
+    '[background:rgba(59,130,246,.22)] text-blue-400 [box-shadow:inset_0_0_0_1px_rgba(96,165,250,.5)]',
   ],
   ['.v2-st-seg button[aria-pressed="true"]:not([data-st])', 'bg-primary text-primary-foreground'],
 
@@ -2544,7 +2547,7 @@ export default [
   ['html[data-theme="dark"] :is( .cred-roster-row dt)', 'text-zinc-400!'],
   [
     '.atlas-pin.collected',
-    'opacity-100! [filter:none]! [background:#18181b]! [border-color:#71717a]! [color:#d4d4d8]!',
+    'opacity-100! [filter:none]! [background:var(--color-zinc-900)]! [border-color:var(--color-zinc-500)]! [color:var(--color-zinc-300)]!',
   ],
   ['.atlas-pin.collected .ui-ic', 'text-current!'],
   [
@@ -2559,7 +2562,7 @@ export default [
   ['html[data-theme="light"] .atlas-note-bar a', 'text-[#3730a3]!'],
   [
     'html[data-theme="light"] .ch-banner:not(.v2-ch-plate)',
-    '[background:linear-gradient(135deg,_#0f172a_0%,_#1e293b_100%)]! [background-color:#0f172a]!',
+    '[background:linear-gradient(135deg,_#0f172a_0%,_#1e293b_100%)]! [background-color:var(--color-slate-900)]!',
   ],
   ['html[data-theme="dark"] .ch-banner:not(.v2-ch-plate)', '[background-color:#0c0c0f]!'],
   ['.ch-banner h2 .ui-ic', 'text-amber-300!'],
@@ -2567,8 +2570,14 @@ export default [
   ['.gp-topbar .gp-kicker, .gp-banner .gp-kicker', 'text-amber-100!'],
   ['.gp-topbar .stk-ttl-txt', 'text-zinc-50!'],
   ['.gp-topbar .stk-swap > :is(.stk-kicker, .stk-ttl)', '[transition:none]!'],
-  ['.toc-pin-dot, .pin-dot', '[background:color-mix(in_srgb,_var(--pin-c,_#2563eb)_55%,_#09090b)]! text-white!'],
-  ['.toc-pin-dot.toc-sweep-dot', '[background:#075985]! text-white!'],
+  [
+    '.toc-pin-dot, .pin-dot',
+    '[background:color-mix(in_srgb,_var(--pin-c,_var(--color-blue-600))_55%,_var(--color-zinc-950))]! text-white!',
+  ],
+  ['.toc-pin-dot.toc-sweep-dot', '[background:var(--color-sky-800)]! text-white!'],
   ['.toc-pin-dot .ui-ic', 'text-white!'],
-  ['.toc-mini-badge', '[background:color-mix(in_srgb,_var(--mb-c,_#334155)_58%,_#09090b)]! text-white!'],
+  [
+    '.toc-mini-badge',
+    '[background:color-mix(in_srgb,_var(--mb-c,_var(--color-slate-700))_58%,_var(--color-zinc-950))]! text-white!',
+  ],
 ] satisfies CssRuleList;

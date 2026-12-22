@@ -1,4 +1,5 @@
 <script lang="ts">
+  import '../styles/views/patcher.css';
   import * as RadioGroup from '$lib/components/ui/radio-group';
   import UiIcon from '$lib/components/layout/UiIcon.svelte';
   import PatcherHeader from './PatcherHeader.svelte';

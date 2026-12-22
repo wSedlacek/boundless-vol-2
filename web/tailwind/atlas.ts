@@ -7,12 +7,12 @@ export default [
 
   [
     '.atlas-jumpbar',
-    'flex flex-wrap items-center gap-1.5 py-2.5 px-3.5 bg-slate-50 [border:1px_solid_#cbd5e1] [border-top:0] rounded-[0_0_8px_8px] mb-3.5',
+    'flex flex-wrap items-center gap-1.5 py-2.5 px-3.5 bg-slate-50 [border:1px_solid_var(--color-slate-300)] [border-top:0] rounded-[0_0_8px_8px] mb-3.5',
   ],
   ['.aj-lbl', 'text-[11px] font-black uppercase tracking-[.06em] text-slate-600 mr-1 whitespace-nowrap shrink-0'],
   [
     '.atlas-jump',
-    'py-1 px-[9px] rounded-[7px] [border:1px_solid_#cbd5e1] bg-white text-slate-800 text-[11.5px] font-bold no-underline inline-flex items-center gap-1 [transition:background-color_.12s,_border-color_.12s,_color_.12s,_box-shadow_.12s]',
+    'py-1 px-[9px] rounded-[7px] [border:1px_solid_var(--color-slate-300)] bg-white text-slate-800 text-[11.5px] font-bold no-underline inline-flex items-center gap-1 [transition:background-color_.12s,_border-color_.12s,_color_.12s,_box-shadow_.12s]',
   ],
   ['.atlas-jump:hover', 'border-blue-600 bg-blue-50 text-blue-700'],
   ['.atlas-stack', 'flex flex-col gap-4 p-0 bg-transparent'],
@@ -23,11 +23,11 @@ export default [
   ['.vblock.enc-grid:has(+ .vblock.enc-grid), .vblock.bt-rod-grid:has(+ .vblock.bt-rod-grid)', 'mb-3'],
   [
     '.route-spread',
-    'bg-white text-slate-900 [border:1.5px_solid_#cbd5e1] rounded-[8px] overflow-clip [scroll-margin-top:var(--hdr-offset,_112px)] [box-shadow:0_4px_14px_rgba(15,23,42,.08)]',
+    'bg-white text-slate-900 [border:1.5px_solid_var(--color-slate-300)] rounded-[8px] overflow-clip [scroll-margin-top:var(--hdr-offset,_112px)] [box-shadow:0_4px_14px_rgba(15,23,42,.08)]',
   ],
   [
     '.rs-hdr',
-    'flex flex-nowrap justify-between items-center gap-2 py-[9px] px-3.5 [background:linear-gradient(90deg,_#f8fafc_0%,_#f1f5f9_100%)] [border-bottom:1px_solid_#cbd5e1]',
+    'flex flex-nowrap justify-between items-center gap-2 py-[9px] px-3.5 [background:linear-gradient(90deg,_#f8fafc_0%,_#f1f5f9_100%)] [border-bottom:1px_solid_var(--color-slate-300)]',
   ],
   ['.rs-hdr-left', 'flex flex-nowrap items-start gap-2 flex-auto min-w-0 w-full'],
   [
@@ -81,7 +81,7 @@ export default [
   ['.bt-item-row .ak-txt', 'inline-flex items-center flex-wrap gap-1 text-slate-900'],
   [
     '.pano-track',
-    'w-full max-w-full overflow-x-auto [-webkit-overflow-scrolling:touch] [border:1px_solid_#cbd5e1] rounded-[8px] bg-slate-900 pb-0',
+    'w-full max-w-full overflow-x-auto [-webkit-overflow-scrolling:touch] [border:1px_solid_var(--color-slate-300)] rounded-[8px] bg-slate-900 pb-0',
   ],
   ['html[data-theme="dark"] .pano-track', 'border-zinc-800'],
   [
@@ -96,10 +96,16 @@ export default [
       ['.rs-body-pano .atlas-img', 'h-[220px]'],
     ],
   ],
-  ['.rs-enc-wrap', '[padding:12px_14px_14px] bg-slate-50 text-slate-900 [border-top:1.5px_solid_#cbd5e1]'],
+  [
+    '.rs-enc-wrap',
+    '[padding:12px_14px_14px] bg-slate-50 text-slate-900 [border-top:1.5px_solid_var(--color-slate-300)]',
+  ],
   ['.rs-enc-hdr', 'text-[12px] font-black uppercase tracking-[.04em] text-slate-900 mb-2'],
   ['.rs-enc-grid', 'flex flex-col gap-0'],
-  ['.area-beat-stack', 'flex flex-col gap-3 p-3.5 bg-slate-100 text-slate-900 [border-top:2px_solid_#cbd5e1]'],
+  [
+    '.area-beat-stack',
+    'flex flex-col gap-3 p-3.5 bg-slate-100 text-slate-900 [border-top:2px_solid_var(--color-slate-300)]',
+  ],
   ['.area-beat-stack .gift-page, .area-beat-stack .sd-card', 'mb-0'],
   ['.ch-tail-beats', 'flex flex-col gap-3 [margin:14px_0_18px]'],
   ['.ak-ic', 'inline-block align-middle w-4 h-4 [image-rendering:pixelated] shrink-0 m-0'],
@@ -125,7 +131,7 @@ export default [
   // Keep pins and layer controls below the sticky route header as the map scrolls past.
   [
     '.atlas-viewport',
-    'relative isolate block w-[min(100%,_var(--mw,_100%),_calc(580px_*_var(--mar,_1.3333)))] max-w-full rounded-[8px] overflow-hidden [border:1.5px_solid_#cbd5e1] bg-slate-200 cursor-zoom-in leading-[0]',
+    'relative isolate block w-[min(100%,_var(--mw,_100%),_calc(580px_*_var(--mar,_1.3333)))] max-w-full rounded-[8px] overflow-hidden [border:1.5px_solid_var(--color-slate-300)] bg-slate-200 cursor-zoom-in leading-[0]',
   ],
   ['.atlas-img', 'block w-full max-w-full max-h-[580px] h-auto [aspect-ratio:var(--mar)] [image-rendering:pixelated]'],
   // All marker centers share the SVG leader's percentage coordinates.
@@ -143,10 +149,10 @@ export default [
   ],
   ['.atlas-leaders', 'absolute inset-0 w-full h-full pointer-events-none z-3'],
   ['.al-bg', '[stroke:rgba(9,9,11,.85)] [stroke-width:2.25px] [stroke-linecap:round]'],
-  ['.al-fg', '[stroke:#e4e4e7] [stroke-width:1px] [stroke-linecap:round] opacity-90'],
+  ['.al-fg', '[stroke:var(--color-zinc-200)] [stroke-width:1px] [stroke-linecap:round] opacity-90'],
   [
     '.al-dot-pin',
-    'absolute w-[5px] h-[5px] rounded-full bg-[#fafafa] [border:1.5px_solid_#09090b] [box-shadow:0_1px_2px_rgba(0,0,0,.6)] -translate-x-1/2 -translate-y-1/2 pointer-events-none z-4 [transition:scale_.12s,_background_.12s]',
+    'absolute w-[5px] h-[5px] rounded-full bg-zinc-50 [border:1.5px_solid_var(--color-zinc-950)] [box-shadow:0_1px_2px_rgba(0,0,0,.6)] -translate-x-1/2 -translate-y-1/2 pointer-events-none z-4 [transition:scale_.12s,_background_.12s]',
   ],
   ['.al-dot-pin.hi', 'bg-primary z-34'],
   ['.al-seg.hi .al-fg', '[stroke:var(--primary)] [stroke-width:1.75px] opacity-100'],
@@ -155,11 +161,11 @@ export default [
   ['.ak-bitem > img.ak-ic', 'm-0! shrink-0! align-middle!'],
   [
     '.ap-event',
-    'min-w-[21px] h-4.5 py-0 px-1 rounded-[5px] bg-amber-500 [border:2px_solid_#fffbeb] text-slate-900 text-[9.5px] font-black flex items-center justify-center [box-shadow:0_2px_6px_rgba(0,0,0,.85)] leading-[1] whitespace-nowrap z-9',
+    'min-w-[21px] h-4.5 py-0 px-1 rounded-[5px] bg-amber-500 [border:2px_solid_var(--color-amber-50)] text-slate-900 text-[9.5px] font-black flex items-center justify-center [box-shadow:0_2px_6px_rgba(0,0,0,.85)] leading-[1] whitespace-nowrap z-9',
   ],
   [
     '.ap-special',
-    'min-w-5.5 h-5 py-0 px-1 rounded-full [background:linear-gradient(135deg,_#ec4899_0%,_#9333ea_100%)] [border:2px_solid_#fef08a] text-white text-[9.5px] font-black flex items-center justify-center [box-shadow:0_0_0_1.5px_#0f172a,_0_2px_7px_rgba(0,0,0,.85)] leading-[1] whitespace-nowrap z-10',
+    'min-w-5.5 h-5 py-0 px-1 rounded-full [background:linear-gradient(135deg,_#ec4899_0%,_#9333ea_100%)] [border:2px_solid_#fef08a] text-white text-[9.5px] font-black flex items-center justify-center [box-shadow:0_0_0_1.5px_var(--color-slate-900),_0_2px_7px_rgba(0,0,0,.85)] leading-[1] whitespace-nowrap z-10',
   ],
   [
     '.ap-trainer',
@@ -171,7 +177,7 @@ export default [
   ],
   [
     '.ap-hidden',
-    'min-w-4.5 h-[17px] py-0 px-[3px] rounded-[4px] bg-sky-600 [border:1.5px_solid_#e0f2fe] text-white text-[9px] font-black flex items-center justify-center [box-shadow:0_2px_5px_rgba(0,0,0,.8)] leading-[1] whitespace-nowrap z-6',
+    'min-w-4.5 h-[17px] py-0 px-[3px] rounded-[4px] bg-sky-600 [border:1.5px_solid_var(--color-sky-100)] text-white text-[9px] font-black flex items-center justify-center [box-shadow:0_2px_5px_rgba(0,0,0,.8)] leading-[1] whitespace-nowrap z-6',
   ],
   [
     '.ap-later',
@@ -220,7 +226,7 @@ export default [
     '.cm-node[onclick]:hover, .cm-node:focus-visible, .cm-node.hi',
     '[filter:brightness(1.28)_drop-shadow(0_0_6px_#fde047)]',
   ],
-  ['.castelia-puzzles', '[border-top:2px_solid_#cbd5e1]'],
+  ['.castelia-puzzles', '[border-top:2px_solid_var(--color-slate-300)]'],
   ['.cp-box', 'text-[12.5px] leading-[1.55]'],
   [
     '.cp-clown',
@@ -247,7 +253,7 @@ export default [
   ],
   [
     '.ap-warp',
-    'grid size-6 p-0 box-border place-items-center rounded-md bg-emerald-950/95 [border:1.5px_solid_#6ee7b7] text-emerald-50 [box-shadow:0_1px_4px_rgba(0,0,0,.6),inset_0_1px_0_rgba(255,255,255,.15)]',
+    'grid size-6 p-0 box-border place-items-center rounded-md bg-emerald-950/95 [border:1.5px_solid_var(--color-emerald-300)] text-emerald-50 [box-shadow:0_1px_4px_rgba(0,0,0,.6),inset_0_1px_0_rgba(255,255,255,.15)]',
   ],
   [
     '.v2-route-folio .ap-warp:is(.is-span-warp,.is-wide-warp,.is-tall-warp), .ap-warp:is(.is-span-warp,.is-wide-warp,.is-tall-warp)',
@@ -255,7 +261,7 @@ export default [
   ],
   [
     '.ap-tag',
-    'hidden absolute left-[50%] top-[-4px] [transform:translate(-50%,_-100%)] [background:rgba(15,23,42,.92)] text-slate-50 [border:1px_solid_#64748b] rounded-[4px] py-px px-[5px] text-[9px] font-bold whitespace-nowrap pointer-events-none leading-[1.2] max-w-[130px] overflow-hidden text-ellipsis',
+    'hidden absolute left-[50%] top-[-4px] [transform:translate(-50%,_-100%)] [background:rgba(15,23,42,.92)] text-slate-50 [border:1px_solid_var(--color-slate-500)] rounded-[4px] py-px px-[5px] text-[9px] font-bold whitespace-nowrap pointer-events-none leading-[1.2] max-w-[130px] overflow-hidden text-ellipsis',
   ],
   [
     '.atlas-box.show-labels .ap-event .ap-tag, .atlas-box.show-labels .ap-special .ap-tag, .atlas-box.show-labels .ap-item .ap-tag, .atlas-box.show-labels .ap-hidden .ap-tag, .atlas-box.show-labels .ap-later .ap-tag, .atlas-box.show-labels .ap-postgame .ap-tag, .atlas-modal.show-labels .ap-event .ap-tag, .atlas-modal.show-labels .ap-special .ap-tag, .atlas-modal.show-labels .ap-item .ap-tag, .atlas-modal.show-labels .ap-hidden .ap-tag, .atlas-modal.show-labels .ap-later .ap-tag, .atlas-modal.show-labels .ap-postgame .ap-tag',
@@ -271,20 +277,23 @@ export default [
   ],
 
   // Full Official-Guide Story Walkthroughs
-  ['.wt-stage', '[border:1px_solid_#cbd5e1]'],
+  ['.wt-stage', '[border:1px_solid_var(--color-slate-300)]'],
   ['.wt-stage-hdr', 'flex items-center gap-2 flex-nowrap min-w-0 mb-[5px]'],
-  ['.wt-num', '[border:1px_solid_#bfdbfe]'],
+  ['.wt-num', '[border:1px_solid_var(--color-blue-200)]'],
   ['.wt-loc', 'min-w-0 whitespace-nowrap overflow-hidden text-ellipsis'],
-  ['.wt-tag', 'ml-auto [border:1px_solid_#f59e0b]'],
+  ['.wt-tag', 'ml-auto [border:1px_solid_var(--color-amber-500)]'],
 
   ['.wt-stage p', 'm-0'],
-  ['.wt-secrets', '[background:linear-gradient(180deg,_#fffbeb_0%,_#ffffff_100%)] [border:1px_solid_#fcd34d]'],
+  [
+    '.wt-secrets',
+    '[background:linear-gradient(180deg,_#fffbeb_0%,_#ffffff_100%)] [border:1px_solid_var(--color-amber-300)]',
+  ],
   [
     '.wt-sec-hdr',
-    'text-[12px] font-black uppercase tracking-[.05em] text-amber-800 [margin:0_-14px_8px] [padding:10px_14px_7px] bg-amber-50 [border-bottom:1px_solid_#fde68a] whitespace-nowrap overflow-hidden text-ellipsis sticky top-[calc(var(--topbar-h,_96px)_-_1px)] z-18 [transition:box-shadow_.16s_ease]',
+    'text-[12px] font-black uppercase tracking-[.05em] text-amber-800 [margin:0_-14px_8px] [padding:10px_14px_7px] bg-amber-50 [border-bottom:1px_solid_var(--color-amber-200)] whitespace-nowrap overflow-hidden text-ellipsis sticky top-[calc(var(--topbar-h,_96px)_-_1px)] z-18 [transition:box-shadow_.16s_ease]',
   ],
   ['.wt-sec-grid', 'items-stretch'],
-  ['.wt-sec-card', '[border:1px_solid_#fde68a]'],
+  ['.wt-sec-card', '[border:1px_solid_var(--color-amber-200)]'],
   ['.wt-sec-grid:has(> .wt-sec-card:nth-child(4):last-child) > .wt-sec-card', '[flex-basis:calc(50%_-_10px)]'],
   ['.wt-sec-grid:has(> .wt-sec-card:nth-child(7):last-child) > .wt-sec-card', '[flex-basis:250px]'],
   ['.wt-sec-card b', 'block text-[12px] whitespace-nowrap overflow-hidden text-ellipsis'],
@@ -338,7 +347,10 @@ export default [
   ['.gp-col-left > :last-child', 'mb-0'],
   ['.gp-col-right', 'flex flex-col min-w-0 min-h-0'],
   ['.gp-ls-shell', 'relative flex-[1_1_0] min-h-[240px]'],
-  ['.gp-ls-frame', 'absolute inset-0 flex flex-col [border:1px_solid_#cbd5e1] rounded-[7px] bg-white overflow-hidden'],
+  [
+    '.gp-ls-frame',
+    'absolute inset-0 flex flex-col [border:1px_solid_var(--color-slate-300)] rounded-[7px] bg-white overflow-hidden',
+  ],
   ['html[data-theme="dark"] .gp-ls-frame', 'border-[var(--border)] bg-[var(--background)]'],
   ['.gp-ls-sc', 'flex-[1_1_0] min-h-0 flex flex-col'],
   [
@@ -355,25 +367,28 @@ export default [
       ['.gp-ls-sc', 'flex-initial min-h-0'],
       ['.gp-ls-wrap', 'flex-initial min-h-0 max-h-[286px]!'],
       ['.gp-tip-grid', 'grid-cols-[1fr]!'],
-      ['.gp-tip-col + .gp-tip-col', '[border-left:0]! pl-[0]! [border-top:1px_solid_#bfdbfe] pt-2'],
-      ['html[data-theme="dark"] .gp-tip-col + .gp-tip-col', '[border-top-color:#27272a]'],
+      ['.gp-tip-col + .gp-tip-col', '[border-left:0]! pl-[0]! [border-top:1px_solid_var(--color-blue-200)] pt-2'],
+      ['html[data-theme="dark"] .gp-tip-col + .gp-tip-col', '[border-top-color:var(--color-zinc-800)]'],
     ],
   ],
-  ['.gp-hero', 'flex gap-3 items-center bg-slate-50 [border:1px_solid_#e2e8f0] rounded-[8px] py-2.5 px-3 mb-2.5'],
+  [
+    '.gp-hero',
+    'flex gap-3 items-center bg-slate-50 [border:1px_solid_var(--color-slate-200)] rounded-[8px] py-2.5 px-3 mb-2.5',
+  ],
   [
     '.gp-hero-spr',
-    'w-22 h-22 object-contain [image-rendering:pixelated] shrink-0 bg-white [border:1px_solid_#cbd5e1] rounded-[8px] p-1',
+    'w-22 h-22 object-contain [image-rendering:pixelated] shrink-0 bg-white [border:1px_solid_var(--color-slate-300)] rounded-[8px] p-1',
   ],
   ['.gp-hero-nm', 'text-[17px] font-black text-slate-900 flex items-center gap-1.5 flex-wrap'],
 
-  ['.gp-sbox', 'bg-white [border:1px_solid_#e2e8f0] rounded-[8px] py-2 px-2.5 mb-2.5'],
+  ['.gp-sbox', 'bg-white [border:1px_solid_var(--color-slate-200)] rounded-[8px] py-2 px-2.5 mb-2.5'],
   ['.gp-srow', 'grid grid-cols-[34px_34px_minmax(0,1fr)] items-center gap-2.5 text-[11px] mb-1.5'],
   ['.gp-srow:last-child', 'mb-0'],
   ['.gp-strack', 'overflow-hidden'],
 
   [
     '.gp-subhdr',
-    'flex items-center justify-between gap-2 flex-nowrap min-w-0 text-[11px] font-black uppercase tracking-[.04em] text-slate-900 [border-bottom:2px_solid_#e2e8f0] pb-[5px] mb-[7px]',
+    'flex items-center justify-between gap-2 flex-nowrap min-w-0 text-[11px] font-black uppercase tracking-[.04em] text-slate-900 [border-bottom:2px_solid_var(--color-slate-200)] pb-[5px] mb-[7px]',
   ],
   ['.gp-subhdr-t', 'min-w-0 whitespace-nowrap overflow-hidden text-ellipsis'],
   ['.gp-subhdr-meta', 'shrink-0 whitespace-nowrap text-[10px] font-extrabold text-slate-600 tracking-[.02em]'],
@@ -405,12 +420,12 @@ export default [
   ],
   ['.gp-choice-status.claimed', 'bg-emerald-500 border-emerald-300 text-[#052e16]'],
   ['.gp-choice-status.claimed .ui-ic', 'text-current'],
-  ['.gp-choice-bar-wrap', '[padding:12px_18px_14px] bg-slate-50 [border-bottom:1.5px_solid_#e2e8f0]'],
+  ['.gp-choice-bar-wrap', '[padding:12px_18px_14px] bg-slate-50 [border-bottom:1.5px_solid_var(--color-slate-200)]'],
   ['.gp-choice-hint', 'text-[11px] font-bold text-slate-600 mb-[9px]'],
   ['.gp-choice-bar', 'grid grid-cols-[repeat(var(--gp-ch-n,_3),_minmax(0,_1fr))] gap-2.5'],
   [
     '.gp-choice-opt',
-    'flex flex-col gap-[9px] py-2.5 px-[11px] bg-white [border:1.5px_solid_#cbd5e1] rounded-[6px] cursor-pointer [transition:border-color_.15s,_box-shadow_.15s,_transform_.12s,_opacity_.15s,_background_.15s]',
+    'flex flex-col gap-[9px] py-2.5 px-[11px] bg-white [border:1.5px_solid_var(--color-slate-300)] rounded-[6px] cursor-pointer [transition:border-color_.15s,_box-shadow_.15s,_transform_.12s,_opacity_.15s,_background_.15s]',
   ],
   ['.gp-choice-opt:hover', 'border-[#0f766e] [box-shadow:0_4px_12px_rgba(15,118,110,.12)]'],
   ['.gp-choice-opt.previewing', 'border-[#0f766e] [box-shadow:0_0_0_2px_rgba(15,118,110,.22)] bg-[#f0fdfa]'],
@@ -421,19 +436,19 @@ export default [
   ['.gp-ch-top', 'flex items-center gap-[9px] min-w-0'],
   [
     '.gp-ch-spr',
-    'w-13.5 h-13.5 object-contain [image-rendering:pixelated] shrink-0 bg-slate-50 [border:1px_solid_#e2e8f0] rounded-[8px] p-0.5',
+    'w-13.5 h-13.5 object-contain [image-rendering:pixelated] shrink-0 bg-slate-50 [border:1px_solid_var(--color-slate-200)] rounded-[8px] p-0.5',
   ],
   ['.gp-ch-meta', 'min-w-0 flex-1'],
   ['.gp-ch-nm', 'flex items-center gap-[5px] text-[13.5px] text-slate-900 flex-nowrap'],
   ['.gp-ch-evo', 'text-[10.5px] font-bold text-slate-600 mt-px whitespace-nowrap overflow-hidden text-ellipsis'],
   [
     '.gp-ch-mega',
-    'inline-block text-[9.5px] font-black text-amber-900 bg-amber-100 [border:1px_solid_#fcd34d] rounded-full py-0 px-[5px] ml-[3px]',
+    'inline-block text-[9.5px] font-black text-amber-900 bg-amber-100 [border:1px_solid_var(--color-amber-300)] rounded-full py-0 px-[5px] ml-[3px]',
   ],
   ['.gp-ch-mega .ui-ic', 'text-current!'],
   [
     '.gp-claim-btn',
-    'w-full inline-flex items-center justify-center gap-[5px] py-1.5 px-2.5 rounded-[7px] [border:1.5px_solid_#cbd5e1] bg-white text-slate-900 text-[11.5px] font-extrabold cursor-pointer [transition:background_.14s,_border-color_.14s,_color_.14s]',
+    'w-full inline-flex items-center justify-center gap-[5px] py-1.5 px-2.5 rounded-[7px] [border:1.5px_solid_var(--color-slate-300)] bg-white text-slate-900 text-[11.5px] font-extrabold cursor-pointer [transition:background_.14s,_border-color_.14s,_color_.14s]',
   ],
   ['.gp-claim-btn:hover', 'border-emerald-500 bg-emerald-50 text-emerald-800'],
   ['.gp-choice-opt.claimed .gp-claim-btn', 'bg-emerald-100 border-emerald-700 text-emerald-900'],
@@ -459,7 +474,7 @@ export default [
   ['.gp-bst-line', 'text-[11.5px] mt-0.5'],
   [
     '.gp-mega-banner',
-    'flex gap-2.5 items-center [background:linear-gradient(90deg,_#fffbeb_0%,_#fef3c7_100%)] [border:1.5px_solid_#f59e0b] rounded-[8px] py-2 px-2.5 mb-2.5',
+    'flex gap-2.5 items-center [background:linear-gradient(90deg,_#fffbeb_0%,_#fef3c7_100%)] [border:1.5px_solid_var(--color-amber-500)] rounded-[8px] py-2 px-2.5 mb-2.5',
   ],
   ['.gp-mega-spr', 'w-14 h-14 object-contain [image-rendering:pixelated] shrink-0'],
   ['.gp-mega-body', 'flex-auto min-w-0 flex flex-col gap-[3px]'],
@@ -470,21 +485,21 @@ export default [
   ],
   [
     '.gp-mega-stone',
-    'flex-initial min-w-0 ml-auto text-[10.5px] font-extrabold py-0.5 px-[7px] rounded-full [border:1px_solid_#f59e0b] bg-[#fff7ed] text-amber-800 whitespace-nowrap overflow-hidden text-ellipsis',
+    'flex-initial min-w-0 ml-auto text-[10.5px] font-extrabold py-0.5 px-[7px] rounded-full [border:1px_solid_var(--color-amber-500)] bg-[#fff7ed] text-amber-800 whitespace-nowrap overflow-hidden text-ellipsis',
   ],
   ['.gp-mega-row', 'flex items-center gap-1.5 min-w-0 flex-nowrap'],
   ['.gp-mega-row img, .gp-mega-row .t-img', 'shrink-0'],
   ['.gp-mega-ab', 'min-w-0 text-[11px] font-extrabold text-amber-900 whitespace-nowrap overflow-hidden text-ellipsis'],
   ['.gp-mega-bst', 'text-[11px] text-amber-950 whitespace-nowrap overflow-hidden text-ellipsis'],
-  ['.gp-tips', '[border:1px_solid_#bfdbfe] [border-left:4px_solid_#2563eb]'],
+  ['.gp-tips', '[border:1px_solid_var(--color-blue-200)] [border-left:4px_solid_var(--color-blue-600)]'],
   ['.gp-tips-wide', '[grid-column:1_/_-1]'],
   ['.gp-tips-sum', '[margin:0_0_8px] text-[12px] leading-[1.5]'],
   [
     '.gp-tip-grid',
-    'grid grid-cols-[repeat(3,_minmax(0,_1fr))] gap-y-2.5 gap-x-3.5 pt-[9px] [border-top:1px_solid_#bfdbfe]',
+    'grid grid-cols-[repeat(3,_minmax(0,_1fr))] gap-y-2.5 gap-x-3.5 pt-[9px] [border-top:1px_solid_var(--color-blue-200)]',
   ],
   ['.gp-tip-col', 'min-w-0'],
-  ['.gp-tip-col + .gp-tip-col', '[border-left:1px_solid_#bfdbfe] pl-3.5'],
+  ['.gp-tip-col + .gp-tip-col', '[border-left:1px_solid_var(--color-blue-200)] pl-3.5'],
   ['.gp-tip-lbl', 'block mb-[3px]'],
   ['.gp-tip-col p', 'm-0 text-[12px] leading-[1.48]'],
   ['.gp-tip-ul', 'm-0 pl-4 text-[12px] leading-[1.5]'],
@@ -499,7 +514,7 @@ export default [
   // Story Beats, Faction Dossiers & Iconic Character Battle Spreads
   [
     '.sd-card',
-    'bg-white [border:2px_solid_#1e293b] rounded-lg overflow-clip mb-4 [box-shadow:0_6px_18px_rgba(15,23,42,.08)] [page-break-inside:avoid]',
+    'bg-white [border:2px_solid_var(--color-slate-800)] rounded-lg overflow-clip mb-4 [box-shadow:0_6px_18px_rgba(15,23,42,.08)] [page-break-inside:avoid]',
   ],
   ['.sd-hdr', 'text-white [padding:9px_16px_13px] flex flex-col gap-[9px]'],
   [
@@ -566,7 +581,7 @@ export default [
   // Woven Chronological Story Event Beat Cards (1:1 linked to Map E# Pins)
   [
     '.ev-beat-card',
-    '[background:linear-gradient(180deg,_#fffbeb_0%,_#ffffff_100%)] [border:1px_solid_#fcd34d] [border-left:4px_solid_#f59e0b] rounded-[8px] [padding:11px_15px_12px] flex flex-col gap-1.5 [box-shadow:0_2px_8px_rgba(15,23,42,.05)]',
+    '[background:linear-gradient(180deg,_#fffbeb_0%,_#ffffff_100%)] [border:1px_solid_var(--color-amber-300)] [border-left:4px_solid_var(--color-amber-500)] rounded-[8px] [padding:11px_15px_12px] flex flex-col gap-1.5 [box-shadow:0_2px_8px_rgba(15,23,42,.05)]',
   ],
   ['.ev-beat-top', 'flex items-center gap-2 flex-nowrap min-w-0'],
   [
@@ -588,12 +603,12 @@ export default [
   ['.ev-beat-body', 'm-0 text-[12.5px] leading-[1.56] text-slate-700'],
   [
     '.ev-beat-rew',
-    'self-start text-[11px] font-extrabold text-amber-800 bg-amber-100 [border:1px_solid_#fde68a] rounded-full py-0.5 px-2.5',
+    'self-start text-[11px] font-extrabold text-amber-800 bg-amber-100 [border:1px_solid_var(--color-amber-200)] rounded-full py-0.5 px-2.5',
   ],
   ['.ev-beat-trs', 'mt-1'],
   [
     'html[data-theme="dark"] .ev-beat-card',
-    '[background:linear-gradient(180deg,_#1b170d_0%,_#111114_100%)] border-[#423210] [border-left-color:#f59e0b] [box-shadow:0_3px_12px_rgba(0,0,0,.45)]',
+    '[background:linear-gradient(180deg,_#1b170d_0%,_#111114_100%)] border-[#423210] [border-left-color:var(--color-amber-500)] [box-shadow:0_3px_12px_rgba(0,0,0,.45)]',
   ],
   ['html[data-theme="dark"] .ev-beat-badge', 'text-amber-400'],
   ['html[data-theme="dark"] .ev-beat-title', 'text-zinc-50'],
@@ -695,13 +710,13 @@ export default [
   ],
   [
     '.atlas-layer-btn',
-    'absolute top-2 right-2 z-40 grid place-items-center w-7! h-7! p-0! rounded-[4px]! [border:1px_solid_#27272a]! [background:rgba(9,_9,_11,_0.92)]! text-zinc-200! shadow-none! [backdrop-filter:none]! cursor-pointer opacity-100! [transition:background_0.12s,_border-color_0.12s,_color_0.12s] touch-manipulation',
+    'absolute top-2 right-2 z-40 grid place-items-center w-7! h-7! p-0! rounded-[4px]! [border:1px_solid_var(--color-zinc-800)]! [background:rgba(9,_9,_11,_0.92)]! text-zinc-200! shadow-none! [backdrop-filter:none]! cursor-pointer opacity-100! [transition:background_0.12s,_border-color_0.12s,_color_0.12s] touch-manipulation',
   ],
   ['.atlas-layer-btn .ui-ic', 'w-3.5! h-3.5! text-current!'],
   ['.atlas-viewport:hover .atlas-layer-btn, .atlas-layer-btn:focus-visible', 'opacity-100!'],
   [
     '.atlas-layer-btn:hover, .atlas-layer-btn.is-on',
-    'opacity-100! [background:#18181b]! border-primary! text-primary!',
+    'opacity-100! [background:var(--color-zinc-900)]! border-primary! text-primary!',
   ],
 
   // Dot shows when any layer is hidden, so a filtered map never looks "empty" by surprise
@@ -829,11 +844,11 @@ export default [
   ],
   ['.gym-leg-row:has(.gym-leg-swatch.is-dashed):last-child', 'col-span-full'],
   ['.gym-leg-row:hover, .gym-leg-row.is-hi', 'bg-[var(--surface-elevated)] [box-shadow:inset_2px_0_0_var(--primary)]'],
-  ['.gym-leg-swatch', 'w-4 h-[3px] rounded-full shrink-0 [background:var(--gl-col,#fbbf24)]'],
-  ['.gym-leg-swatch.is-dashed', 'bg-transparent [border-top:2.5px_dashed_var(--gl-col,#38bdf8)] h-0'],
+  ['.gym-leg-swatch', 'w-4 h-[3px] rounded-full shrink-0 [background:var(--gl-col,var(--color-amber-400))]'],
+  ['.gym-leg-swatch.is-dashed', 'bg-transparent [border-top:2.5px_dashed_var(--gl-col,var(--color-sky-400))] h-0'],
   [
     '.gym-leg-swatch.is-dot',
-    'w-2.5 h-2.5 rounded-[3px] bg-[#09090b] [border:1.5px_solid_var(--gl-col,#34d399)] shrink-0',
+    'w-2.5 h-2.5 rounded-[3px] bg-zinc-950 [border:1.5px_solid_var(--gl-col,var(--color-emerald-400))] shrink-0',
   ],
   [
     '.gym-leg-lbl',

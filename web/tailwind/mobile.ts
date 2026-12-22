@@ -19,7 +19,7 @@ export default [
   // Subtle Floating Back-to-Top Button  -  default OFF the bottom edge so iOS Safari keeps its Liquid Glass URL bar. Fine-pointer desktops re-enable bottom docking.
   [
     '.btt-btn',
-    'fixed right-[max(16px,_env(safe-area-inset-right))] top-[calc(var(--topbar-h,_128px)_+_10px)] bottom-auto z-to-top hidden items-center justify-center gap-[5px] h-8.5 py-0 px-[13px] rounded-full leading-[1] [-webkit-appearance:none] appearance-none box-border [background:rgba(255,255,255,.95)] text-slate-900 [border:1.5px_solid_#cbd5e1] text-[12px] font-black cursor-pointer [backdrop-filter:blur(8px)] [box-shadow:0_6px_18px_rgba(15,23,42,.14)] opacity-0 invisible pointer-events-none [transform:translateY(-10px)] [transition:opacity_.2s_ease,_transform_.2s_ease,_visibility_.2s_ease,_background_.15s_ease,_color_.15s_ease]',
+    'fixed right-[max(16px,_env(safe-area-inset-right))] top-[calc(var(--topbar-h,_128px)_+_10px)] bottom-auto z-to-top hidden items-center justify-center gap-[5px] h-8.5 py-0 px-[13px] rounded-full leading-[1] [-webkit-appearance:none] appearance-none box-border [background:rgba(255,255,255,.95)] text-slate-900 [border:1.5px_solid_var(--color-slate-300)] text-[12px] font-black cursor-pointer [backdrop-filter:blur(8px)] [box-shadow:0_6px_18px_rgba(15,23,42,.14)] opacity-0 invisible pointer-events-none [transform:translateY(-10px)] [transition:opacity_.2s_ease,_transform_.2s_ease,_visibility_.2s_ease,_background_.15s_ease,_color_.15s_ease]',
   ],
   ['.btt-btn svg', 'block shrink-0'],
   ['.btt-btn.show', 'visible pointer-events-auto [transform:translateY(0)] opacity-100! [transition:none]!'],
@@ -66,7 +66,7 @@ export default [
       ],
       ['html[data-theme="dark"]', '[--page-bg:#09090b]'],
       ['html[data-theme="dark"] body', 'bg-zinc-950'],
-      ['.page-shell', '[box-shadow:none] [border-left:0] [border-right:0]'],
+      ['.page-shell', '[box-shadow:none] [border-left:0]! [border-right:0]!'],
       ['.cover', 'px-3.5 pt-5 pb-[18px]'],
       ['.cover-badge', 'px-2.5 py-1 text-[9.5px] tracking-[.06em]'],
       ['.cover h1', 'text-[clamp(19.5px,5.2vw,28px)] leading-[1.16]'],
@@ -166,7 +166,7 @@ export default [
       ],
 
       // Sections & Cover
-      ['.page-shell', '[border-left:0]! [border-right:0]!'],
+
       ['.toc-section, .diff-sec, .ctl-sec, .handbook, .ts-section, .chapter, .appendix', '[padding:18px_10px_22px]'],
       ['.toc-section h2, .diff-sec h2, .ctl-sec h2, .handbook h2, .appendix h2', 'text-[20px]!'],
       ['.diff-sec-hdr', 'flex-col! items-stretch! gap-2.5! w-full! max-w-none!'],
@@ -255,33 +255,33 @@ export default [
       ['.atlas-key', 'max-h-[340px] py-[9px] px-2.5'],
       ['.rs-enc-wrap, .rs-tr-wrap, .area-beat-stack, .castelia-puzzles', '[padding:10px_8px_12px]'],
       ['.rs-enc-wrap .area-card', '[border:0]! rounded-none [background:transparent]! [box-shadow:none] p-0 m-0'],
-      ['.rs-enc-wrap .area-card + .area-card', 'mt-3 pt-2.5 [border-top:1px_solid_#cbd5e1]!'],
-      ['html[data-theme="dark"] .rs-enc-wrap .area-card + .area-card', '[border-top-color:#27272a]!'],
+      ['.rs-enc-wrap .area-card + .area-card', 'mt-3 pt-2.5 [border-top:1px_solid_var(--color-slate-300)]!'],
+      ['html[data-theme="dark"] .rs-enc-wrap .area-card + .area-card', '[border-top-color:var(--color-zinc-800)]!'],
       ['.rs-enc-wrap .area-hdr', '[margin:0_0_6px] [padding:0_0_6px] [border-bottom:0] [background:transparent]!'],
       ['.rt-card', 'py-2 px-2.5'],
       ['.rs-tr-wrap .rt-card', '[border:0]! [background:transparent]! py-2.5 px-0'],
       ['.rs-tr-wrap .rt-hdr', '[border-bottom:0] pb-0 mb-1'],
       ['.rs-tr-grid', 'gap-0'],
-      ['.rs-tr-wrap .rt-card + .rt-card', 'pt-2.5 [border-top:1px_solid_#e2e8f0]!'],
+      ['.rs-tr-wrap .rt-card + .rt-card', 'pt-2.5 [border-top:1px_solid_var(--color-slate-200)]!'],
       ['html[data-theme="dark"] .rs-tr-wrap .rt-card + .rt-card', '[border-top-color:var(--border)]!'],
-      ['.rs-tr-wrap .rt-card.trk-done', '[border-left:3px_solid_#10b981]! pl-2.5'],
+      ['.rs-tr-wrap .rt-card.trk-done', '[border-left:3px_solid_var(--color-emerald-500)]! pl-2.5'],
       [
         '.rs-tr-wrap .rt-card.trk-done + .rt-card, .rs-tr-wrap .rt-card + .rt-card.trk-done',
-        '[border-top:1px_solid_#e2e8f0]!',
+        '[border-top:1px_solid_var(--color-slate-200)]!',
       ],
       [
         'html[data-theme="dark"] .rs-tr-wrap .rt-card.trk-done + .rt-card, html[data-theme="dark"] .rs-tr-wrap .rt-card + .rt-card.trk-done',
         '[border-top-color:var(--border)]!',
       ],
 
-      ['.rt-mon', '[border:0]! [border-top:1px_solid_#e2e8f0]! [background:transparent]!'],
+      ['.rt-mon', '[border:0]! [border-top:1px_solid_var(--color-slate-200)]! [background:transparent]!'],
       ['html[data-theme="dark"] .rt-mon', '[border-top-color:var(--border)]!'],
       ['.area-beat-stack', 'gap-2.5'],
       [
         '.area-beat-stack .wt-stage',
-        '[border:0]! [border-left:3px_solid_#d97706]! rounded-none [background:transparent]! [padding:4px_0_4px_10px] [box-shadow:none]',
+        '[border:0]! [border-left:3px_solid_var(--color-amber-600)]! rounded-none [background:transparent]! [padding:4px_0_4px_10px] [box-shadow:none]',
       ],
-      ['html[data-theme="dark"] .area-beat-stack .wt-stage', '[border-left-color:#fbbf24]!'],
+      ['html[data-theme="dark"] .area-beat-stack .wt-stage', '[border-left-color:var(--color-amber-400)]!'],
       ['.atlas-var-bar', 'overflow-x-auto [-webkit-overflow-scrolling:touch] [scrollbar-width:none] py-[7px] px-2.5'],
       ['.atlas-var-bar::-webkit-scrollbar', 'hidden'],
       ['.atlas-note-bar', 'py-2 px-[11px] text-[11.5px]'],
@@ -495,7 +495,7 @@ export default [
       ['#tm-tbl tbody, #mv-tbl tbody', 'flex flex-col gap-2'],
       [
         '#tm-tbl tbody tr, #mv-tbl tbody tr',
-        'grid items-center gap-y-2 gap-x-1.5 py-[9px] px-[11px] [border:1px_solid_#cbd5e1] rounded-[8px] bg-white',
+        'grid items-center gap-y-2 gap-x-1.5 py-[9px] px-[11px] [border:1px_solid_var(--color-slate-300)] rounded-[8px] bg-white',
       ],
       [
         'html[data-theme="dark"] #tm-tbl tbody tr, html[data-theme="dark"] #mv-tbl tbody tr',
@@ -520,9 +520,9 @@ export default [
       ['#tm-tbl td:nth-child(8)::before', '[content:"PP_"] opacity-62 font-bold'],
       [
         '#tm-tbl td:nth-child(10)',
-        'order-4 col-span-full text-[11.5px] pt-[5px] mt-px [border-top:1px_dashed_#cbd5e1]',
+        'order-4 col-span-full text-[11.5px] pt-[5px] mt-px [border-top:1px_dashed_var(--color-slate-300)]',
       ],
-      ['html[data-theme="dark"] #tm-tbl td:nth-child(10)', '[border-top-color:#27272a]'],
+      ['html[data-theme="dark"] #tm-tbl td:nth-child(10)', '[border-top-color:var(--color-zinc-800)]'],
       ['#mv-tbl tbody tr', 'grid-cols-[minmax(0,1fr)_max-content_max-content_auto_auto_auto]'],
       ['#mv-tbl td:first-child', 'min-w-0 text-[13px] [overflow-wrap:anywhere]'],
       ['#mv-tbl td:nth-child(n+4):nth-child(-n+6)', 'text-[11px] tabular-nums'],
@@ -537,8 +537,11 @@ export default [
       ['#mv-tbl td:nth-child(4)::before', '[content:"BP_"] opacity-62 font-bold'],
       ['#mv-tbl td:nth-child(5)::before', '[content:"Acc_"] opacity-62 font-bold'],
       ['#mv-tbl td:nth-child(6)::before', '[content:"PP_"] opacity-62 font-bold'],
-      ['#mv-tbl td:nth-child(7)', 'col-span-full text-[11.5px] pt-[5px] mt-px [border-top:1px_dashed_#cbd5e1]'],
-      ['html[data-theme="dark"] #mv-tbl td:nth-child(7)', '[border-top-color:#27272a]'],
+      [
+        '#mv-tbl td:nth-child(7)',
+        'col-span-full text-[11.5px] pt-[5px] mt-px [border-top:1px_dashed_var(--color-slate-300)]',
+      ],
+      ['html[data-theme="dark"] #mv-tbl td:nth-child(7)', '[border-top-color:var(--color-zinc-800)]'],
       ['.mart-dir-card', 'py-2.5 px-2.5 gap-2'],
       ['.mart-dir-hdr', 'flex-nowrap items-center gap-1.5'],
       ['.mart-dir-hdr-l', 'flex-col gap-[5px]'],

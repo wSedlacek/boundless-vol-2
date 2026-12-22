@@ -1,6 +1,6 @@
 import { utilityList } from './tailwind';
 import walkRules from '../tailwind/walkthrough-dex.ts';
-import enhRules from '../tailwind/enhancements.ts';
+import { rules as searchRules } from '../tailwind/views/search.ts';
 import { describe, expect, test } from 'bun:test';
 import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
@@ -94,7 +94,7 @@ describe('page-routes: separate appendices and tool pages', () => {
 
   test('enforces zero-CLS mobile difficulty grid stack and mobile search iOS viewport lock', () => {
     const walkCss = utilityList(walkRules);
-    const enhCss = utilityList(enhRules);
+    const searchCss = utilityList(searchRules);
 
     const searchSvelte = readFileSync(
       resolve(import.meta.dirname, '../src/components/UniversalSearchModal.svelte'),
@@ -117,9 +117,9 @@ describe('page-routes: separate appendices and tool pages', () => {
     expect(searchSvelte).toContain('unlockMobileViewport');
     expect(searchSvelte).toContain('window.visualViewport');
     expect(searchSvelte).toContain('preventScroll: true');
-    expect(enhCss).toContain('top-[var(--us-vv-top,_0px)]');
-    expect(enhCss).toContain('h-[var(--us-vv-h,_100dvh)]');
-    expect(enhCss).toContain('animate-none');
+    expect(searchCss).toContain('top-[var(--us-vv-top,_0px)]');
+    expect(searchCss).toContain('h-[var(--us-vv-h,_100dvh)]');
+    expect(searchCss).toContain('translate-none');
 
     // Walkthrough excludes moved reference sections; ReferenceView hosts them on individual pages
     expect(walkSvelte).toContain('GUIDE_TO_REF_SET');

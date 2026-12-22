@@ -2,7 +2,7 @@ import { pathForRoute, parseLocation } from '../src/lib/router';
 import { utilityList } from './tailwind';
 import baseRules from '../tailwind/base-topbar.ts';
 import mobRules from '../tailwind/mobile.ts';
-import cssRules from '../tailwind/credits.ts';
+import { rules as cssRules } from '../tailwind/views/credits.ts';
 import fs from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'bun:test';

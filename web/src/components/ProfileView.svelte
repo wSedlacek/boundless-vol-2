@@ -1,4 +1,5 @@
 <script lang="ts">
+  import '../styles/views/profile.css';
   import { guideWindow } from '$lib/guide/guide-window';
   import EffectTask from './EffectTask.svelte';
   import { Cause, Effect, Exit } from 'effect';

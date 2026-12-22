@@ -7,7 +7,7 @@
 
 .pf-adv-list {
   margin-top: 10px;
-  border-top: 1px solid var(--border, #e2e8f0);
+  border-top: 1px solid var(--border, var(--color-slate-200));
   padding-top: 8px;
 }
 
@@ -15,7 +15,7 @@
   cursor: pointer;
   font-size: 12px;
   font-weight: 800;
-  color: var(--muted, #64748b);
+  color: var(--muted, var(--color-slate-500));
 }
 
 .pf-adv-rows {
@@ -31,7 +31,7 @@
   gap: 8px;
   padding: 6px 8px;
   border-radius: 10px;
-  border: 1px solid var(--border, #e2e8f0);
+  border: 1px solid var(--border, var(--color-slate-200));
   font-size: 12px;
 }
 
@@ -39,7 +39,7 @@
   width: 18px;
   text-align: center;
   font-weight: 900;
-  color: var(--muted, #94a3b8);
+  color: var(--muted, var(--color-slate-400));
 }
 
 .pf-adv-row .pf-adv-txt {
@@ -53,7 +53,7 @@
   font-weight: 800;
   letter-spacing: 0.05em;
   text-transform: uppercase;
-  color: var(--muted, #64748b);
+  color: var(--muted, var(--color-slate-500));
 }
 
 .pf-adv-row.is-done {
@@ -61,16 +61,16 @@
 }
 
 .pf-adv-row.is-done .pf-adv-mark {
-  color: #10b981;
+  color: var(--color-emerald-500);
 }
 
 .pf-adv-row.is-current {
-  border-color: #0ea5e9;
-  box-shadow: 0 0 0 1px #0ea5e9 inset;
+  border-color: var(--color-sky-500);
+  box-shadow: 0 0 0 1px var(--color-sky-500) inset;
 }
 
 .pf-adv-row.is-current .pf-adv-mark {
-  color: #0ea5e9;
+  color: var(--color-sky-500);
 }
 
 .pf-adv-pin {
@@ -80,11 +80,11 @@
   font-size: 14px;
   line-height: 1;
   padding: 2px 4px;
-  color: var(--muted, #94a3b8);
+  color: var(--muted, var(--color-slate-400));
 }
 
 .pf-adv-pin.is-on {
-  color: #f59e0b;
+  color: var(--color-amber-500);
 }
 
 .pf-cap-tbl {
@@ -98,14 +98,14 @@
 .pf-cap-tbl td {
   padding: 4px 6px;
   text-align: left;
-  border-bottom: 1px solid var(--border, #e2e8f0);
+  border-bottom: 1px solid var(--border, var(--color-slate-200));
 }
 
 .pf-cap-tbl th {
   font-size: 10.5px;
   text-transform: uppercase;
   letter-spacing: 0.04em;
-  color: var(--muted, #64748b);
+  color: var(--muted, var(--color-slate-500));
 }
 
 .pf-cap-tbl td.num,
@@ -126,7 +126,7 @@
   font-weight: 800;
   text-transform: uppercase;
   letter-spacing: 0.05em;
-  color: var(--muted, #64748b);
+  color: var(--muted, var(--color-slate-500));
   padding-top: 8px;
 }
 
@@ -140,7 +140,7 @@
 .pf-obs-ctl label {
   font-size: 11px;
   font-weight: 700;
-  color: var(--muted, #64748b);
+  color: var(--muted, var(--color-slate-500));
   display: inline-flex;
   align-items: center;
   gap: 4px;

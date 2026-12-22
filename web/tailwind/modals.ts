@@ -6,10 +6,13 @@ export default [
   // Global Clickable Guide Links & Unified Interactive Encyclopedia Modal
   ['.clk-link, .clk-card, .clk-row, .clk-inline', 'cursor-pointer'],
   ['.clk-inline[data-ab-link]', 'whitespace-nowrap'],
-  ['.clk-link:hover', 'border-blue-600! [background:#eff6ff]!'],
+  ['.clk-link:hover', 'border-blue-600! [background:var(--color-blue-50)]!'],
   ['.clk-card:not(.rt-mon):hover', 'border-blue-600! [box-shadow:0_3px_10px_rgba(37,99,235,.14)]'],
-  ['.clk-row:hover', '[background:#eff6ff]!'],
-  ['li.clk-row:hover, .mv-row.clk-row:hover, .mcb-mv.clk-row:hover', 'border-blue-300! [background:#eff6ff]!'],
+  ['.clk-row:hover', '[background:var(--color-blue-50)]!'],
+  [
+    'li.clk-row:hover, .mv-row.clk-row:hover, .mcb-mv.clk-row:hover',
+    'border-blue-300! [background:var(--color-blue-50)]!',
+  ],
   [
     '@media (hover: hover)',
     [
@@ -214,11 +217,11 @@ export default [
   ['.gm-loc-badge .ui-ic', 'w-[10.5px] h-[10.5px]'],
   [
     '.gm-loc-badge.is-mart',
-    'bg-[var(--surface-elevated)]! border-border! [border-left:2px_solid_#10b981]! text-muted-foreground!',
+    'bg-[var(--surface-elevated)]! border-border! [border-left:2px_solid_var(--color-emerald-500)]! text-muted-foreground!',
   ],
   [
     '.gm-loc-badge.is-pickup',
-    'bg-[var(--surface-elevated)]! border-border! [border-left:2px_solid_#38bdf8]! text-muted-foreground!',
+    'bg-[var(--surface-elevated)]! border-border! [border-left:2px_solid_var(--color-sky-400)]! text-muted-foreground!',
   ],
   [
     '.gm-loc-badge.is-hidden',
@@ -230,11 +233,11 @@ export default [
   ],
   [
     '.gm-loc-badge.is-special',
-    'bg-[var(--surface-elevated)]! border-border! [border-left:2px_solid_#f59e0b]! text-muted-foreground!',
+    'bg-[var(--surface-elevated)]! border-border! [border-left:2px_solid_var(--color-amber-500)]! text-muted-foreground!',
   ],
   [
     '.gm-loc-badge.is-world',
-    'bg-[var(--surface-elevated)]! border-border! [border-left:2px_solid_#71717a]! text-muted-foreground!',
+    'bg-[var(--surface-elevated)]! border-border! [border-left:2px_solid_var(--color-zinc-500)]! text-muted-foreground!',
   ],
   [
     '.gm-loc-name',
@@ -316,12 +319,12 @@ export default [
   // Appendix G & H  -  Secrets, Ultra Warp Ride, Battle Venues & Wii Utilities
   ['.sec-grid', 'flex flex-wrap gap-2.5 mb-4.5 items-stretch'],
   ['.sec-grid > *', 'flex-[1_1_340px] min-w-0'],
-  ['.sec-card', 'bg-slate-50 [border:1.5px_solid_#cbd5e1] rounded-[8px] py-2.5 px-3 cursor-pointer'],
+  ['.sec-card', 'bg-slate-50 [border:1.5px_solid_var(--color-slate-300)] rounded-[8px] py-2.5 px-3 cursor-pointer'],
   ['.sec-card:hover', 'border-amber-500'],
   ['.sec-card-top', 'flex items-start gap-2.5'],
   [
     '.sec-spr',
-    'w-14 h-14 object-contain [image-rendering:pixelated] [background:linear-gradient(135deg,_#fffbeb_0%,_#fef3c7_100%)] [border:1px_solid_#fcd34d] rounded-[8px] shrink-0',
+    'w-14 h-14 object-contain [image-rendering:pixelated] [background:linear-gradient(135deg,_#fffbeb_0%,_#fef3c7_100%)] [border:1px_solid_var(--color-amber-300)] rounded-[8px] shrink-0',
   ],
   ['.sec-card-meta', 'flex-auto min-w-0'],
   ['.sec-card-hdr', 'flex items-start gap-1.5 flex-wrap min-w-0 mb-[3px] text-[13.5px] text-slate-900'],
@@ -332,16 +335,19 @@ export default [
   ['@media (max-width: 480px)', [['.sec-spr', 'w-[56px] h-[56px]']]],
   [
     '.sec-needs',
-    'text-[10px] font-extrabold py-px px-[7px] rounded-full bg-amber-100 text-amber-800 [border:1px_solid_#fcd34d] whitespace-nowrap shrink-0',
+    'text-[10px] font-extrabold py-px px-[7px] rounded-full bg-amber-100 text-amber-800 [border:1px_solid_var(--color-amber-300)] whitespace-nowrap shrink-0',
   ],
   ['.sec-needs.sec-story', 'bg-blue-100 text-blue-700 border-blue-300'],
   ['.sec-where', 'text-[12px] font-bold text-sky-700 mb-0.5'],
   ['.sec-trig', 'text-[11.5px] text-slate-700 leading-[1.4]'],
   ['.wr-grid', 'grid grid-cols-[repeat(auto-fit,_minmax(min(100%,_420px),_1fr))] gap-3 mb-4.5'],
-  ['.wr-card', 'bg-slate-50 [border:1px_solid_#cbd5e1] rounded-[8px] [padding:0_14px_12px] overflow-clip'],
+  [
+    '.wr-card',
+    'bg-slate-50 [border:1px_solid_var(--color-slate-300)] rounded-[8px] [padding:0_14px_12px] overflow-clip',
+  ],
   [
     '.wr-hdr',
-    'flex justify-between items-center gap-2 flex-nowrap [margin:0_-14px_8px] [padding:10px_14px_7px] text-[14px] bg-slate-50 [border-bottom:1px_solid_#e2e8f0] sticky top-[calc(var(--topbar-h,_96px)_-_1px)] z-18 [transition:box-shadow_.16s_ease]',
+    'flex justify-between items-center gap-2 flex-nowrap [margin:0_-14px_8px] [padding:10px_14px_7px] text-[14px] bg-slate-50 [border-bottom:1px_solid_var(--color-slate-200)] sticky top-[calc(var(--topbar-h,_96px)_-_1px)] z-18 [transition:box-shadow_.16s_ease]',
   ],
   ['.wr-hdr b', 'shrink-0 whitespace-nowrap'],
   ['.wr-hdr span', 'text-[11.5px] font-bold text-slate-500 min-w-0 whitespace-nowrap overflow-hidden text-ellipsis'],
@@ -350,13 +356,13 @@ export default [
   ['.wr-chips', 'flex flex-wrap gap-[5px]'],
   [
     '.wr-chip',
-    'inline-flex items-center gap-1 bg-white [border:1px_solid_#cbd5e1] rounded-[6px] [padding:2px_7px_2px_3px] text-[11px] font-bold text-slate-900',
+    'inline-flex items-center gap-1 bg-white [border:1px_solid_var(--color-slate-300)] rounded-[6px] [padding:2px_7px_2px_3px] text-[11px] font-bold text-slate-900',
   ],
   ['.wr-chip img', 'w-5.5 h-5.5 object-contain [image-rendering:pixelated]'],
   ['.ven-grid', 'flex flex-wrap gap-2.5 mb-4 items-stretch'],
   [
     '.ven-card',
-    'flex-[1_1_265px] min-w-0 bg-slate-50 [border:1px_solid_#cbd5e1] [border-left:4px_solid_#2563eb] rounded-[8px] py-2.5 px-3',
+    'flex-[1_1_265px] min-w-0 bg-slate-50 [border:1px_solid_var(--color-slate-300)] [border-left:4px_solid_var(--color-blue-600)] rounded-[8px] py-2.5 px-3',
   ],
   ['.ven-hdr', 'flex justify-between items-center gap-2 flex-nowrap text-[13.5px] text-slate-900 mb-[3px]'],
   ['.ven-hdr b', 'flex-auto min-w-0 whitespace-nowrap overflow-hidden text-ellipsis'],
@@ -366,12 +372,12 @@ export default [
   ],
   ['.ven-when', 'text-[11px] font-extrabold text-amber-700 mb-1'],
   ['.ven-desc', 'm-0 text-[12px] text-slate-700 leading-[1.45]'],
-  ['.wii-box', 'bg-slate-50 [border:1px_solid_#cbd5e1] rounded-[8px] py-2.5 px-3.5'],
+  ['.wii-box', 'bg-slate-50 [border:1px_solid_var(--color-slate-300)] rounded-[8px] py-2.5 px-3.5'],
   ['.wii-box summary', 'list-none text-[13px] font-black text-slate-900 cursor-pointer'],
   ['.wii-grid', 'grid grid-cols-[repeat(auto-fit,_minmax(min(100%,_260px),_1fr))] gap-2 mt-2.5'],
   [
     '.wii-item',
-    'bg-white [border:1px_solid_#e2e8f0] rounded-[6px] py-[7px] px-2.5 text-[11.5px] text-slate-700 flex flex-col gap-0.5',
+    'bg-white [border:1px_solid_var(--color-slate-200)] rounded-[6px] py-[7px] px-2.5 text-[11.5px] text-slate-700 flex flex-col gap-0.5',
   ],
   ['.wii-item b', 'text-slate-900 text-[12px]'],
   [
@@ -405,7 +411,7 @@ export default [
     '.gm-body',
     '[padding:18px_20px_22px] overflow-y-auto overflow-x-hidden overscroll-none flex-auto min-h-0 text-slate-900',
   ],
-  ['.gm-foot', 'hidden shrink-0 [border-top:1px_solid_#cbd5e1] bg-slate-50 touch-none overscroll-none'],
+  ['.gm-foot', 'hidden shrink-0 [border-top:1px_solid_var(--color-slate-300)] bg-slate-50 touch-none overscroll-none'],
   ['.gm-foot.has-foot', 'block'],
   ['.gm-foot .bp-infobox', '[border:0] rounded-none'],
   ['.gm-foot .bp-cell', 'py-[7px] px-3.5'],
@@ -436,7 +442,7 @@ export default [
 
   [
     '.gm-mon-chip',
-    'inline-flex items-center gap-[5px] bg-white [border:1px_solid_#cbd5e1] rounded-[6px] [padding:3px_8px_3px_4px] text-[11.5px] font-bold cursor-pointer max-w-full box-border overflow-hidden',
+    'inline-flex items-center gap-[5px] bg-white [border:1px_solid_var(--color-slate-300)] rounded-[6px] [padding:3px_8px_3px_4px] text-[11.5px] font-bold cursor-pointer max-w-full box-border overflow-hidden',
   ],
   ['.gm-mon-chip:hover', 'border-blue-600 bg-blue-50'],
   ['.gm-mon-chip img', 'w-6.5 h-6.5 object-contain [image-rendering:pixelated] shrink-0'],
@@ -708,7 +714,7 @@ export default [
   ['.trm-foot-hint .ui-ic', 'w-[13px] h-[13px] shrink-0'],
   [
     '.trm-foot-kbd kbd',
-    'inline-flex items-center justify-center min-w-6 h-[19px] py-0 px-[5px] rounded-[5px] bg-white [border:1px_solid_#cbd5e1] text-slate-700 [font:inherit] text-[9.5px] font-extrabold [box-shadow:0_1px_0_#cbd5e1]',
+    'inline-flex items-center justify-center min-w-6 h-[19px] py-0 px-[5px] rounded-[5px] bg-white [border:1px_solid_var(--color-slate-300)] text-slate-700 [font:inherit] text-[9.5px] font-extrabold [box-shadow:0_1px_0_var(--color-slate-300)]',
   ],
   [
     '@media (max-width: 760px), (max-height: 600px)',
@@ -733,7 +739,7 @@ export default [
   ],
   [
     '.gm-loc-chip',
-    'inline-flex items-center flex-wrap gap-y-1 gap-x-[5px] max-w-full bg-white [border:1px_solid_#cbd5e1] rounded-[6px] py-[3px] px-2 text-[11px] leading-[1.32] text-slate-900 [transition:border-color_.14s,_background_.14s,_transform_.12s]',
+    'inline-flex items-center flex-wrap gap-y-1 gap-x-[5px] max-w-full bg-white [border:1px_solid_var(--color-slate-300)] rounded-[6px] py-[3px] px-2 text-[11px] leading-[1.32] text-slate-900 [transition:border-color_.14s,_background_.14s,_transform_.12s]',
   ],
   ['.gm-loc-chip.gm-loc-link', 'cursor-pointer'],
   ['.gm-loc-chip.gm-loc-link:hover', 'border-blue-600 bg-blue-50'],
@@ -749,8 +755,8 @@ export default [
   ],
   ['.sbar-fill, .gp-sfill, .mcb-fill', 'h-full! rounded-[1px]! block'],
   ['.sbar-fill.tier-lo, .gp-sfill.tier-lo, .mcb-fill.tier-lo', '[background:#e11d48]!'],
-  ['.sbar-fill.tier-md, .gp-sfill.tier-md, .mcb-fill.tier-md', '[background:#d97706]!'],
-  ['.sbar-fill.tier-hi, .gp-sfill.tier-hi, .mcb-fill.tier-hi', '[background:#10b981]!'],
+  ['.sbar-fill.tier-md, .gp-sfill.tier-md, .mcb-fill.tier-md', '[background:var(--color-amber-600)]!'],
+  ['.sbar-fill.tier-hi, .gp-sfill.tier-hi, .mcb-fill.tier-hi', '[background:var(--color-emerald-500)]!'],
   ['.sbar-fill.tier-god, .gp-sfill.tier-god, .mcb-fill.tier-god', '[background:var(--primary)]!'],
   [
     ':is(.sbar-fill, .gp-sfill, .mcb-fill):is([style*="#dc2626" i], [style*="#ef4444" i], [style*="rgb(220, 38, 38)"], [style*="rgb(239, 68, 68)"])',
@@ -758,11 +764,11 @@ export default [
   ],
   [
     ':is(.sbar-fill, .gp-sfill, .mcb-fill):is([style*="#ea580c" i], [style*="#f97316" i], [style*="#ca8a04" i], [style*="#eab308" i], [style*="rgb(234, 88, 12)"], [style*="rgb(249, 115, 22)"], [style*="rgb(202, 138, 4)"], [style*="rgb(234, 179, 8)"])',
-    '[background:#d97706]!',
+    '[background:var(--color-amber-600)]!',
   ],
   [
     ':is(.sbar-fill, .gp-sfill, .mcb-fill):is([style*="#16a34a" i], [style*="#22c55e" i], [style*="rgb(22, 163, 74)"], [style*="rgb(34, 197, 94)"])',
-    '[background:#10b981]!',
+    '[background:var(--color-emerald-500)]!',
   ],
   [
     ':is(.sbar-fill, .gp-sfill, .mcb-fill):is([style*="#059669" i], [style*="#14b8a6" i], [style*="#38bdf8" i], [style*="rgb(5, 150, 105)"], [style*="rgb(20, 184, 166)"], [style*="rgb(56, 189, 248)"])',
@@ -833,10 +839,13 @@ export default [
   ['.ls-tbl.ls-tbl-mvs th:nth-child(4), .ls-tbl.ls-tbl-mvs td:nth-child(4)', 'w-9.5 text-right tabular-nums'],
   ['.ls-tbl.ls-tbl-mvs th:nth-child(5), .ls-tbl.ls-tbl-mvs td:nth-child(5)', 'w-12 text-right tabular-nums'],
   ['.ls-tbl.ls-tbl-mvs th:nth-child(6), .ls-tbl.ls-tbl-mvs td:nth-child(6)', 'w-8.5 text-right tabular-nums'],
-  ['.ls-wrap', 'max-h-[290px] overflow-y-auto overflow-x-hidden [border:1px_solid_#e2e8f0] rounded-[6px]'],
+  [
+    '.ls-wrap',
+    'max-h-[290px] overflow-y-auto overflow-x-hidden [border:1px_solid_var(--color-slate-200)] rounded-[6px]',
+  ],
   ['.ls-tbl thead, .ls-tbl th', 'bg-slate-100 text-slate-900'],
   ['.ls-tbl th', 'py-[5px] px-1.5 text-[10px] text-left'],
-  ['.ls-tbl td', 'py-1 px-1.5 [border-bottom:1px_solid_#f1f5f9]'],
+  ['.ls-tbl td', 'py-1 px-1.5 [border-bottom:1px_solid_var(--color-slate-100)]'],
   ['.ls-tbl td.dex-mv-empty', 'whitespace-normal text-center py-6.5 px-3.5'],
   ['.ls-tbl tr:last-child td', '[border-bottom:0]'],
   ['.ls-new', 'bg-[#fefce8]'],

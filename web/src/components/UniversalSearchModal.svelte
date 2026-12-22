@@ -1,4 +1,5 @@
 <script lang="ts">
+  import '../styles/views/search.css';
   import { guideWindow } from '$lib/guide/guide-window';
   import CategoryIcon from '$lib/components/guide/CategoryIcon.svelte';
   import TypeIcon from '$lib/components/guide/TypeIcon.svelte';

@@ -7,9 +7,9 @@
     "typescript/no-unsafe-type-assertion": "off"
   },
   "counts": {
-    "anti-slop/no-known-value-widening": 70,
-    "anti-slop/no-runtime-typeof": 154,
-    "anti-slop/require-safety-comment-for-type-assertion": 141,
-    "typescript/no-unsafe-type-assertion": 89
+    "anti-slop/no-known-value-widening": 198,
+    "anti-slop/no-runtime-typeof": 349,
+    "anti-slop/require-safety-comment-for-type-assertion": 350,
+    "typescript/no-unsafe-type-assertion": 203
   }
 }

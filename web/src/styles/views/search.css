@@ -1,0 +1,2 @@
+@reference '../theme.css';
+@plugin '../../../tailwind/views/search.ts';

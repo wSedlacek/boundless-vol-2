@@ -1,4 +1,5 @@
 <script lang="ts">
+  import '../styles/views/features.css';
   import { pathForGuideLink } from '$lib/router';
   import { REPOSITORY_URL } from '$lib/repository';
   import WaterStoneExample from './WaterStoneExample.svelte';

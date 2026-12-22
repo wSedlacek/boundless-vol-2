@@ -214,7 +214,7 @@ describe('modal-scroll boundary & overscroll guard', () => {
     expect(css).toContain('.gm-main flex-auto min-h-0 flex flex-col overflow-hidden overscroll-none');
     expect(css).toContain('.gm-body [padding:18px_20px_22px] overflow-y-auto overflow-x-hidden overscroll-none');
     expect(css).toContain(
-      '.gm-foot hidden shrink-0 [border-top:1px_solid_#cbd5e1] bg-slate-50 touch-none overscroll-none',
+      '.gm-foot hidden shrink-0 [border-top:1px_solid_var(--color-slate-300)] bg-slate-50 touch-none overscroll-none',
     );
     expect(css).toContain(
       '.guide-modal[data-mtype="dex"] .gm-main block overflow-y-auto overflow-x-hidden overscroll-none',

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import '../styles/views/map.css';
   import { guideWindow } from '$lib/guide/guide-window';
   import CloseButton from '$lib/components/ui/button/close-button.svelte';
   import MapStaticList from '$lib/components/guide/MapStaticList.svelte';

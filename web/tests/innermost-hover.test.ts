@@ -92,9 +92,9 @@ describe('compact trainer row feedback', () => {
     const walkthrough = readFileSync(resolve(import.meta.dirname, '../tailwind/walkthrough-dex.ts'), 'utf8');
     const mobile = readFileSync(resolve(import.meta.dirname, '../tailwind/mobile.ts'), 'utf8');
     expect(mobile).toContain('[background:transparent]!');
-    expect(walkthrough).toContain("['.rt-mon.clk-card:hover', '[background:#f8fafc]!']");
+    expect(walkthrough).toContain("['.rt-mon.clk-card:hover', '[background:var(--color-slate-50)]!']");
     expect(walkthrough).toContain("['html[data-theme=\"dark\"] .rt-mon.clk-card:hover', '[background:#141418]!']");
-    expect(walkthrough).toContain("['.rt-mon.clk-card:active', '[background:#f8fafc]!']");
+    expect(walkthrough).toContain("['.rt-mon.clk-card:active', '[background:var(--color-slate-50)]!']");
     expect(walkthrough).toContain("['html[data-theme=\"dark\"] .rt-mon.clk-card:active', '[background:#141418]!']");
   });
 });

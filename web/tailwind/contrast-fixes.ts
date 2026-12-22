@@ -55,9 +55,9 @@ export default [
 
   // Opaque fallback fills for gradient heroes so contrast audits never read transparent
   ['html[data-theme="light"] .cover', '[background-color:#fcfcfa]!'],
-  ['html[data-theme="dark"] .cover', '[background-color:#09090b]!'],
-  ['html[data-theme="light"] :is(.gp-banner, .gp-topbar)', '[background-color:#0f172a]!'],
-  ['html[data-theme="dark"] :is(.gp-banner, .gp-topbar)', '[background-color:#09090b]!'],
+  ['html[data-theme="dark"] .cover', '[background-color:var(--color-zinc-950)]!'],
+  ['html[data-theme="light"] :is(.gp-banner, .gp-topbar)', '[background-color:var(--color-slate-900)]!'],
+  ['html[data-theme="dark"] :is(.gp-banner, .gp-topbar)', '[background-color:var(--color-zinc-950)]!'],
 
   // WCAG AA icon and text contrast guarantees across Light and Dark surfaces
   ['html[data-theme="light"] .ui-ic-gold', 'text-amber-700!'],
