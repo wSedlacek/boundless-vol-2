@@ -3759,32 +3759,33 @@ html[data-theme='dark'] #view-guide .map-hdr b {
     box-shadow: 0 1px 2px rgba(0, 0, 0, 0.5) !important;
   }
 
+  /* Pin borders keep literal colors: the build mixes literals, browsers mix variables and pick another hue. */
   :is(#view-guide, #atlas-modal) .atlas-pin.ap-trainer {
-    border-color: color-mix(in oklch, #e11d48 72%, var(--color-zinc-700)) !important;
+    border-color: color-mix(in oklch, #e11d48 72%, #3f3f46) !important;
     color: #fecdd3 !important;
   }
 
   :is(#view-guide, #atlas-modal) .atlas-pin.ap-event,
   :is(#view-guide, #atlas-modal) .atlas-pin.ap-item {
-    border-color: color-mix(in oklch, var(--color-amber-600) 72%, var(--color-zinc-700)) !important;
+    border-color: color-mix(in oklch, #d97706 72%, #3f3f46) !important;
     color: var(--color-amber-200) !important;
   }
 
   :is(#view-guide, #atlas-modal) .atlas-pin.ap-hidden,
   :is(#view-guide, #atlas-modal) .atlas-pin.ap-interior,
   :is(#view-guide, #atlas-modal) .atlas-pin.ap-later {
-    border-color: color-mix(in oklch, var(--color-sky-600) 72%, var(--color-zinc-700)) !important;
+    border-color: color-mix(in oklch, #0284c7 72%, #3f3f46) !important;
     color: var(--color-sky-200) !important;
   }
 
   :is(#view-guide, #atlas-modal) .atlas-pin.ap-special {
-    border-color: color-mix(in oklch, #db2777 72%, var(--color-zinc-700)) !important;
+    border-color: color-mix(in oklch, #db2777 72%, #3f3f46) !important;
     color: #fbcfe8 !important;
   }
 
   :is(#view-guide, #atlas-modal) .atlas-pin.ap-grotto,
   :is(#view-guide, #atlas-modal) .atlas-pin.ap-postgame {
-    border-color: color-mix(in oklch, #8b5cf6 72%, var(--color-zinc-700)) !important;
+    border-color: color-mix(in oklch, #8b5cf6 72%, #3f3f46) !important;
     color: #ddd6fe !important;
   }
 
