@@ -1400,7 +1400,7 @@
  #include "system/game/game_data.h"
  #include "system/save_data/save_data_save_control.h"
  #include "bb2_pml.h"
-+#include "vol3_bw1_offsets.h"
++#include "vol3_save_timeskip.h"
  
  static inline u16 bb2_decode_trainer_class(const TrainerData *data) {
      const u8 *raw = (const u8 *)data;
@@ -1413,7 +1413,24 @@
          GFL_ArcSystemRead(data, ARCID_TRDATA, trainerId);
      } else {
          int id = trainerId - TRAINER_ID_BATTLE_INST_START;
-@@ -917,5 +918,8 @@
+@@ -546,5 +547,16 @@
+         return TrainerClass_GetSex(trainerClass) == 1 ? TRAINER_BACK_SPRITE_PKMN_TRAINER_NATE
+                                                       : TRAINER_BACK_SPRITE_PKMN_TRAINER_ROSA;
+     }
++    if (vol3_is_bw1_era()) {
++        switch (trainerClass) {
++        case TRAINER_CLASS_PKMN_TRAINER_CHEREN: return VOL3_BW1_FRONT_SPRITE_BASE;
++        case TRAINER_CLASS_PKMN_TRAINER_BIANCA: return VOL3_BW1_FRONT_SPRITE_BASE + 1;
++        case TRAINER_CLASS_LEADER_ELESA: return VOL3_BW1_FRONT_SPRITE_BASE + 2;
++        case TRAINER_CLASS_LEADER_ROXIE: return VOL3_BW1_FRONT_SPRITE_BASE + 3; // Iris
++        case TRAINER_CLASS_TEAM_PLASMA_GRUNT_M: return VOL3_BW1_FRONT_SPRITE_BASE + 4;
++        case TRAINER_CLASS_TEAM_PLASMA_GRUNT_F: return VOL3_BW1_FRONT_SPRITE_BASE + 5;
++        case TRAINER_CLASS_TEAM_PLASMA_GHETSIS: return VOL3_BW1_FRONT_SPRITE_BASE + 6;
++        }
++    }
+     return bb2_trainer_class_get_front_sprite((u16)trainerClass);
+ }
+@@ -917,5 +929,8 @@
  }
  
  static u8 TrainerUtil_IsIDBattleInst(int trainerId) {

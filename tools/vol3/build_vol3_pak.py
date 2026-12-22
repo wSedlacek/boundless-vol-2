@@ -51,6 +51,7 @@ from tools.vol3.vol3_layout import (  # noqa: E402
     VOL3_BW1_ACTOR_COUNT_MAX,
     VOL3_BW1_ACTOR_TABLE_BASE,
     VOL3_BW1_AREA_BASE,
+    VOL3_BW1_FRONT_SPRITE_BASE,
     VOL3_BW1_ENCOUNTER_BASE,
     VOL3_BW1_ENTITY_BASE,
     VOL3_BW1_EXT_PROP_BASE,
@@ -1163,6 +1164,18 @@ def build_vol3_pak(
     }
 
     # 10. Trainers (a/0/9/1 <- BW1 a/0/9/2, a/0/9/2 <- BW1 a/0/9/3)
+    # Keep each eight-file animation together, in GetTrainerSpriteBaseDataID order.
+    front_base = VOL3_BW1_FRONT_SPRITE_BASE * 8
+    bw1_fronts = load_narc(bw1, "a/0/7/2")
+    # Cheren, Bianca, Elesa, Iris, Plasma grunts (M/F), Ghetsis
+    sprites = (37, 38, 21, 54, 39, 76, 81)
+    extra = [bw1_fronts[slot * 8 + part] for slot in sprites for part in range(8)]
+    fronts = pad_and_extend_narc(load_narc(vol2, "a/0/7/1"), front_base, extra)
+    stats["a/0/7/1"] = {
+        "base": front_base, "added": len(extra), "total": len(fronts),
+        "bytes": save_narc(vol2, "a/0/7/1", fronts),
+    }
+
     # Remap BW1 trainer classes whose slots were reassigned in BW2 / Boundless Black 2.
     BW1_TO_BB2_TRAINER_CLASS = {
         20: 113,  # Leader Burgh -> TRAINER_CLASS_LEADER_BURGH
@@ -1172,6 +1185,7 @@ def build_vol3_pak(
         37: 197,  # PKMN Trainer Cheren -> TRAINER_CLASS_PKMN_TRAINER_CHEREN
         39: 187,  # Team Plasma Grunt M -> TRAINER_CLASS_TEAM_PLASMA_GRUNT_M
         47: 40,   # Team Plasma N -> TRAINER_CLASS_PKMN_TRAINER_N
+        55: 116,  # Iris uses Roxie’s vacant Act I Leader class. Class 55 belongs to guest Korrina.
         56: 118,  # Leader Drayden -> TRAINER_CLASS_LEADER_DRAYDEN
         77: 188,  # Team Plasma Grunt F -> TRAINER_CLASS_TEAM_PLASMA_GRUNT_F
         82: 189,  # Team Plasma Ghetsis -> TRAINER_CLASS_TEAM_PLASMA_GHETSIS
