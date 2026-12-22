@@ -704,11 +704,6 @@ def patch_mega_evolve_button(raw_1017: bytes) -> bytes:
 # Updated in-game ability descriptions in a/0/0/2[375] matching modernized OV 167 hooks
 ABILITY_DESC_UPDATES = {}
 
-INTRO_BW1_TEXT_UPDATES: dict[int, list[int]] = {
-    49: [ord(ch) for ch in 'Which Trainer would you like to be?'] + [0xF000, 0xBE01, 0x0000],
-    50: [ord(ch) for ch in 'You want to play as this Trainer?'] + [0xF000, 0xBE01, 0x0000],
-}
-
 
 def _gen5_dialogue(text: str) -> list[int]:
     """Encode dialogue with \\n (next line), [SCROLL] (BE00), [PAGE] (BE01), and [VAR:TAG[:ARGS]] into Gen 5 codewords (no terminator)."""
@@ -728,6 +723,17 @@ def _gen5_dialogue(text: str) -> list[int]:
         else:
             codes += [0xFFFE if ch == '\n' else ord(ch) for ch in part]
     return codes
+
+
+def patch_intro_text(raw: bytes, volume: str) -> bytes:
+    return patch_gen5_text_table(raw, {
+        6: _gen5_dialogue(
+            f"Hi there! Welcome to\nBoundless Black Vol. {volume}![PAGE]\n"
+            "wSedlacek created this expansion of\nmagickappy's Boundless Black 2![PAGE]"
+        ),
+        49: _gen5_dialogue('Which Trainer would you like to be?[PAGE]'),
+        50: _gen5_dialogue('You want to play as this Trainer?[PAGE]'),
+    })
 
 
 # Key System unlock messages (a/0/0/2[67]): explain what Easy / Challenge Mode actually do
@@ -2721,7 +2727,7 @@ def merge_narcs(rom_bb: ndspy.rom.NintendoDSRom, rom_clean: ndspy.rom.NintendoDS
     n002_bb = ndspy.narc.NARC(rom_bb.files[fid_002_bb])
     n002_bb.files[2] = patch_gen5_text_table(bytes(n002_bb.files[2]), {0x6C: "That's not your Pokémon!"})
     n002_bb.files[442] = patch_gen5_text_table(bytes(n002_bb.files[442]), POKEDEX_TRUNCATED_ENTRY_FIXES)
-    n002_bb.files[54] = patch_gen5_text_table(bytes(n002_bb.files[54]), INTRO_BW1_TEXT_UPDATES)
+    n002_bb.files[54] = patch_intro_text(bytes(n002_bb.files[54]), 'I')
     n002_bb.files[375] = patch_gen5_text_table(bytes(n002_bb.files[375]), ABILITY_DESC_UPDATES)
     n002_bb.files[67] = patch_gen5_text_table(bytes(n002_bb.files[67]), KEY_SYSTEM_UNLOCK_TEXT_UPDATES)
     n002_bb.files[371] = patch_gen5_text_table(bytes(n002_bb.files[371]), START_MENU_TEXT_UPDATES)
