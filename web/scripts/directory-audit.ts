@@ -318,20 +318,27 @@ export async function auditCoverBoot(page: Page): Promise<void> {
       }
       return [
         ...document.querySelectorAll(
-          '.cover-kicker, .cover h1, .cover-sub, .cover nav a, #edition-select h2, #difficulty-select h2',
+          '.tb-mob-ch-lbl, .cover-kicker, .cover h1, .cover-sub, .cover nav a, #edition-select h2, #difficulty-select h2, .mob-bnav',
         ),
       ].map((el) => {
         const { x, y, width, height } = el.getBoundingClientRect();
-        return [el.tagName, ...[x, y, width, height].map((value) => Math.round(value * devicePixelRatio))];
+        return [
+          el.tagName,
+          el.textContent?.trim(),
+          ...[x, y, width, height].map((value) => Math.round(value * devicePixelRatio)),
+        ];
       });
     });
-  await page.goto('/', { waitUntil: 'commit' });
-  await page.locator('#ssr-shell #edition-select h2').waitFor();
-  await page.evaluate(async () => {
-    await document.fonts.ready;
-  });
-  const boot = await geometry();
-  release();
+  let boot;
+  try {
+    await page.goto('/', { waitUntil: 'commit' });
+    await page.locator('#ssr-shell #edition-select h2').waitFor();
+    // WebKit can defer fonts.ready until the blocked entry script runs.
+    await page.waitForFunction(() => document.fonts.status === 'loaded');
+    boot = await geometry();
+  } finally {
+    release();
+  }
   await page.locator('#ssr-shell').waitFor({ state: 'detached' });
   await page.locator('#app #edition-select h2').waitFor();
   assert.deepEqual(await geometry(), boot, 'Cover moved during startup');
