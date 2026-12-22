@@ -190,6 +190,38 @@ async function auditPatcherBoot(page: Page): Promise<void> {
   }
 }
 
+// Taps on the static shell wait for the app. A link must not reload the document,
+// and a setting tapped before it must still apply.
+async function auditEarlyTaps(page: Page): Promise<void> {
+  const boot = Promise.withResolvers<void>();
+  const scripts = '**/*.js';
+  let documents = 0;
+  const countDocument = (request: { isNavigationRequest(): boolean }) => {
+    documents += Number(request.isNavigationRequest());
+  };
+  await page.route(scripts, async (route) => {
+    await boot.promise;
+    await route.fallback();
+  });
+  page.on('request', countDocument);
+  try {
+    await page.goto('/', { waitUntil: 'commit' });
+    await page.locator('#ssr-shell button[data-diff-card="challenge"]').dispatchEvent('click');
+    await page.locator('#ssr-shell .cover-actions a[href="/patcher"]').dispatchEvent('click');
+    await page.locator('#ssr-shell .cover-actions a[data-guide-page="ch-1"]').dispatchEvent('click');
+    boot.resolve();
+    await page.waitForURL('**/ch-1');
+    await page.locator('#ch-1:not(.lazy-sec)').waitFor();
+    assert.equal(await page.locator('html').getAttribute('data-diff'), 'challenge');
+    assert.equal(documents, 1);
+  } finally {
+    boot.resolve();
+    page.off('request', countDocument);
+    await page.unroute(scripts);
+    await page.evaluate(() => localStorage.removeItem('bb2_guide_diff'));
+  }
+}
+
 const runAudit = async (browser: Browser, baseURL: string): Promise<void> => {
   const failures: string[] = [];
   const shard = process.env['NAVIGATION_SHARD'];
@@ -213,6 +245,7 @@ const runAudit = async (browser: Browser, baseURL: string): Promise<void> => {
       await route.fulfill({ headers: { 'Access-Control-Allow-Origin': '*' }, json: { ok: true } });
     });
     await auditPatcherBoot(page);
+    await auditEarlyTaps(page);
     // Repeat the recorded journey after the profile bundle is already mounted.
     for (const path of [...routes, '/patcher', '/tools/shiny']) {
       const menu = width === 869 && path === '/tools/shiny';

@@ -34,27 +34,59 @@
     <link rel="stylesheet" href="/src/styles/theme.css" />
     <script>
       (function () {
-        // The static controls can paint before the app module arrives. Keep the last intent across replacement.
-        let pending;
-        function rememberControl(event) {
-          const button = event.target.closest?.('#ssr-shell button');
-          if (!button) return;
+        // The static controls can paint before the app module arrives. Hold taps on them, then
+        // repeat them on the mounted app. Every button counts, but only the last link does.
+        const taps = [];
+        let fallback;
+        function holdTap(event) {
+          const control = event.target.closest?.('#ssr-shell :is(a[href], button)');
+          if (!control || event.button) return;
+          const link = control.localName === 'a';
+          if (link) {
+            if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+            if (control.target || control.hasAttribute('download') || control.origin !== location.origin) return;
+            event.preventDefault();
+          }
           // The static difficulty cards still have inline handlers that need the guide engine.
           event.stopPropagation();
-          if (button.id) pending = '#' + CSS.escape(button.id);
-          else {
-            for (const attr of ['data-edition', 'data-edition-card', 'data-diff-card']) {
-              if (button.hasAttribute(attr))
-                pending = 'button[' + attr + '="' + CSS.escape(button.getAttribute(attr)) + '"]';
-            }
+          // Generated ids can differ between the shell and the app, so an id is the last choice.
+          const name = ['data-guide-page', 'href', 'data-edition', 'data-edition-card', 'data-diff-card', 'id'].find(
+            (attr) => control.getAttribute(attr),
+          );
+          if (!name) return;
+          const selector = control.localName + '[' + name + '="' + CSS.escape(control.getAttribute(name)) + '"]';
+          const repeated = taps.findIndex((tap) => (link ? tap.href : tap.selector === selector));
+          if (repeated >= 0) taps.splice(repeated, 1)[0].control.removeAttribute('data-tap-held');
+          taps.push({ control, selector, href: link && control.href });
+          control.setAttribute('data-tap-held', '');
+          if (link) {
+            clearTimeout(fallback);
+            fallback = setTimeout(followLink, 10000);
           }
         }
-        document.addEventListener('click', rememberControl, true);
+        // Without the app, a held link still has to work.
+        function followLink() {
+          const link = taps.find((tap) => tap.href);
+          if (link) location.assign(link.href);
+        }
+        function onScriptError(event) {
+          if (event.target.localName !== 'script') return;
+          document.removeEventListener('click', holdTap, true);
+          followLink();
+        }
+        document.addEventListener('click', holdTap, true);
+        window.addEventListener('error', onScriptError, true);
         document.addEventListener(
-          'guide:header-mounted',
+          'guide:interactive',
           function () {
-            document.removeEventListener('click', rememberControl, true);
-            if (pending) queueMicrotask(() => document.querySelector('#app ' + pending)?.click());
+            clearTimeout(fallback);
+            document.removeEventListener('click', holdTap, true);
+            window.removeEventListener('error', onScriptError, true);
+            for (const { selector, href } of taps) {
+              const control = document.querySelector('#app ' + selector);
+              if (control) control.click();
+              else if (href) location.assign(href);
+            }
           },
           { once: true },
         );
@@ -139,6 +171,24 @@
           history.scrollRestoration = 'manual';
         }
         if (!document.documentElement.dataset.ssrSkip) document.documentElement.dataset.view = 'guide';
+      })();
+    </script>
+    <script>
+      // The build places stylesheets after this script. Requests made here do not wait for them.
+      (() => {
+        const chapter = /^\/guide\/vol[23]\/([^/]+)/.exec(location.pathname)?.[1];
+        const [art, chunk] = /* chapter-assets */ {}[chapter] || [];
+        const preload = (href, as) => {
+          const link = document.createElement('link');
+          link.rel = 'preload';
+          link.as = as;
+          if (as === 'fetch') link.crossOrigin = 'anonymous';
+          link.fetchPriority = 'high';
+          link.href = href;
+          document.head.append(link);
+        };
+        if (art) preload(art, 'image');
+        if (chunk) preload(chunk, 'fetch');
       })();
     </script>
   </head>
@@ -1121,12 +1171,6 @@
         const chapters = /* chapter-preview-data */ null;
         const chapter = chapters?.[section];
         if (!chapter) return;
-        const preload = document.createElement('link');
-        preload.rel = 'preload';
-        preload.as = 'fetch';
-        preload.crossOrigin = 'anonymous';
-        preload.href = chapter[0];
-        document.head.append(preload);
         if (section !== anchor) return;
         try {
           if ((localStorage.getItem('bb2_guide_lang_v1') || 'en') !== 'en') return;
@@ -1135,7 +1179,7 @@
         const preview = document.createElement('div');
         preview.className = 'chapter';
         preview.inert = true;
-        preview.innerHTML = chapter[1];
+        preview.innerHTML = chapter;
         loader.replaceChildren(loader.firstElementChild, preview);
         loader.classList.add('page-shell');
       })();

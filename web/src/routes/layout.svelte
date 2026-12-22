@@ -689,7 +689,11 @@
       }
     }
 
+    // Links and buttons all have their handlers after this task. index.html repeats early taps then.
+    const ready = setTimeout(() => document.dispatchEvent(new Event('guide:interactive')));
+
     return () => {
+      clearTimeout(ready);
       unregisterRouteHandler();
 
       if (w.__bb2HandleDroppedFiles === handleDroppedFiles) {

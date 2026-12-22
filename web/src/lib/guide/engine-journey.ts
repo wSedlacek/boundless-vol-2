@@ -26,6 +26,7 @@ import type { GuideRoute } from '../router';
 import { resolveGrottoAnchor } from '../specific-anchors';
 import { computeStickyHeaderOffset } from '../sticky-scroll';
 import { computeTopMenuPosition } from '../topbar-dropdown';
+import { warmChapterArt } from './chapter-art';
 import { isHtmlImageElement } from './engine-context';
 import type { GuideEngineContext, JourneyController } from './engine-context';
 import {
@@ -37,6 +38,16 @@ import {
   getTopbarHeight,
   viewForAnchor,
 } from './engine-renderers';
+
+function warmChapterPage(id: string | undefined): void {
+  const chunk = id && document.getElementById(id)?.dataset['chunk'];
+  if (chunk) {
+    prefetchSectionChunk(chunk);
+  }
+  if (id) {
+    warmChapterArt(id);
+  }
+}
 
 export function positionTopMenu(w: Element | null): void {
   if (!w?.classList.contains('open')) {
@@ -924,7 +935,23 @@ export function createJourneyController(ctx: GuideEngineContext): JourneyControl
   let guideStarted = false;
   // Keep the serialized guide separate from the much smaller DOM window.
   // Two background reads at a time leave connection slots for visible assets.
+  // The cover's start buttons and the pager's next chapter are the likely next taps.
+  function warmLinkedChapters(): void {
+    if (!sstate.guidePages || !canWarmGuideText()) {
+      return;
+    }
+    const links = sstate.guidePages.index === 0 ? '.cover-actions a[data-guide-page]' : 'a.chapter-link.next';
+    for (const link of document.querySelectorAll<HTMLElement>(links)) {
+      // Checking the attribute avoids forcing a layout of the page that just opened.
+      if (!link.closest('[hidden]')) {
+        warmChapterPage(link.dataset['guidePage']);
+      }
+    }
+  }
   async function warmPageText(chapter: Element, index: number): Promise<void> {
+    if (sstate.guidePages?.index === index) {
+      warmLinkedChapters();
+    }
     if (innerWidth <= 768 || !canWarmGuideText()) {
       return;
     }
@@ -950,6 +977,12 @@ export function createJourneyController(ctx: GuideEngineContext): JourneyControl
   }
   async function warmGuideText(): Promise<void> {
     if (!canWarmGuideText() || document.hidden || appState.view !== 'guide') {
+      return;
+    }
+    // Artwork on the page comes before data for dialogs nobody has opened.
+    await ensureSpritePackLoaded();
+    warmLinkedChapters();
+    if (document.hidden || appState.view !== 'guide') {
       return;
     }
     // The same resources are used by cold clicks, touch and keyboard opens.
@@ -1625,6 +1658,17 @@ export function createJourneyController(ctx: GuideEngineContext): JourneyControl
     document.addEventListener('guide:header-mounted', ctx.scroll.attachHdrObserver);
     initJourneyScrollSpy();
 
+    // A finger rests for about 100 ms before the click. Use it to start the request.
+    document.addEventListener(
+      'pointerdown',
+      (e) => {
+        const link = isElement(e.target) ? e.target.closest<HTMLElement>('a[data-guide-page]') : null;
+        if (link && sstate.guidePages && !ctx.nav.connection?.saveData) {
+          warmChapterPage(link.dataset['guidePage']);
+        }
+      },
+      { passive: true },
+    );
     document.addEventListener('click', (e) => {
       if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) {
         return;

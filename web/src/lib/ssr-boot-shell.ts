@@ -9,6 +9,8 @@ import WalkthroughEditionSelector from '../components/WalkthroughEditionSelector
 import WalkthroughCover from '../components/WalkthroughCover.svelte';
 import { META } from './assets';
 import { prepareBootIntroHtml } from './boot-sync';
+import { getEditorialArtUrl } from './editorial-art';
+import { VOL3_HILBERT_CHAPTERS } from './vol3-walkthrough';
 
 export interface RenderedBootShell {
   vol2: ReturnType<typeof renderEdition>;
@@ -18,6 +20,8 @@ export interface RenderedBootShell {
   introBody: string;
   patcherHeaderHtml: string;
   footerHtml: string;
+  /** Hero artwork for each Act I chapter, keyed by its route segment. */
+  actOneArt: Record<string, string[]>;
 }
 
 function renderEdition(edition: GuideEdition) {
@@ -48,5 +52,11 @@ export function renderBootShell(): RenderedBootShell {
     introBody: bootIntroHtml,
     patcherHeaderHtml: patcherHeader.body,
     footerHtml: footer.body,
+    actOneArt: Object.fromEntries(
+      VOL3_HILBERT_CHAPTERS.map(({ id, editorial }) => [
+        id.replace('v3-ch-', 'bw1-'),
+        [getEditorialArtUrl(editorial.artSlug)],
+      ]),
+    ),
   };
 }
