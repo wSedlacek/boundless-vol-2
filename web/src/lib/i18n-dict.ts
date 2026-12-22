@@ -7,12 +7,6 @@ export type LangRow = Record<Exclude<GuideLang, 'en'>, string>;
  * Keep the original casing of protected identifiers for the translation inventory.
  */
 export const PHRASE_DICT: Record<string, LangRow> = {
-  'pokémon changes': {
-    fr: 'Modifications des Pokémon',
-    it: 'Modifiche ai Pokémon',
-    es: 'Cambios en los Pokémon',
-    ja: 'ポケモンの変更点',
-  },
   'virbank sound boost (preview) ×1.2': {
     fr: 'Son à Ondes-sur-Mer (aperçu) ×1.2',
     it: 'Suono a Zondopoli (anteprima) ×1.2',

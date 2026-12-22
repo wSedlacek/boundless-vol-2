@@ -153,10 +153,6 @@ function renderDexFlavor(formRaw: DexEntry): string {
   return catLine + descLine;
 }
 
-const abilityNames = (names: string[]) =>
-  [...new Set(names.filter((a) => a && !/^[\p{Dash_Punctuation}]+$/u.test(a)))].map(esc).join(' / ');
-const levelLabel = (level: number) => (level ? `Lv ${level}` : 'Evo');
-
 export function createModalDexController(ctx: GuideEngineContext): ModalDexController {
   const mstate = ctx.modalState;
   const EGG_GROUPS = [
@@ -975,46 +971,6 @@ export function createModalDexController(ctx: GuideEngineContext): ModalDexContr
       `<div class="dex-mv-pane dex-find-pane${effTab === 'find' ? ' active' : ''}" data-mv-pane="find">` +
       `${orderedFindHtml}${wildHeldHtml}${trAppHtml}</div>`;
 
-    const changes: string[] = [];
-    const statChanges = p.obs?.flatMap((old, i) => {
-      const current = p.st?.[i];
-      return current === undefined || old === current ? [] : [`${snames[i]} ${old} ${bstArrowHtml} ${current}`];
-    });
-    if (statChanges?.length) {
-      changes.push(statChanges.join(' · '));
-    }
-    if (p.r && p.ot) {
-      changes.push(`${p.ot.map(tpill).join('')} ${bstArrowHtml} ${p.t.map(tpill).join('')}`);
-    }
-    if (p.oab && abilityNames(p.oab) !== abilityNames(p.ab)) {
-      changes.push(`${abilityNames(p.oab)} ${bstArrowHtml} ${abilityNames(p.ab)}`);
-    }
-    if (p.evoBefore && p.evoAfter) {
-      const removed = p.evoBefore.filter((entry) => !p.evoAfter?.includes(entry));
-      const added = p.evoAfter.filter((entry) => !p.evoBefore?.includes(entry));
-      changes.push(...removed.map((entry) => `− ${esc(entry)}`), ...added.map((entry) => `+ ${esc(entry)}`));
-    }
-    const levelChanges = lsList.flatMap(([lv, mid, added, old]) => {
-      if (!added && old === undefined) {
-        return [];
-      }
-      const move = MOVES[mid ?? 0];
-      if (!move) {
-        return [];
-      }
-      return [
-        `<button type="button" class="clk-inline" data-move-link="${mid}">${esc(move[0])} ${added ? '★' : `${levelLabel(old ?? 0)} ${bstArrowHtml}`} ${levelLabel(lv ?? 0)}</button>`,
-      ];
-    });
-    const baseline = p.d <= 649 && !p.f ? 'Black 2' : 'Vol. I';
-    if (levelChanges.length) {
-      changes.push(`<b>${baseline}</b> · ${levelChanges.join(' · ')}`);
-    }
-    const comparison =
-      !tm && changes.length
-        ? `<details class="text-xs max-h-40 overflow-y-auto"><summary class="cursor-pointer font-semibold"><span>Pokémon Changes</span></summary>${changes.map((line) => `<div class="py-1">${line}</div>`).join('')}</details>`
-        : '';
-
     const dexEdArt = resolveDexEditorialArt(p);
     const dexEdArtBtnHtml = buildDexEditorialArtToggleHtml(dexEdArt);
     const dexShinyBtnHtml = `<button type="button" class="dex-view-btn dex-shiny-btn${initShiny ? ' is-active' : ''}" data-dex-shiny-toggle="1" onclick="toggleDexModalShiny(this)" aria-pressed="${initShiny ? 'true' : 'false'}" title="Toggle Shiny / Normal sprite"><span id="dex-hero-spr-lbl">${initShiny ? '✨ Shiny' : 'Shiny'}</span></button>`;
@@ -1036,7 +992,6 @@ export function createModalDexController(ctx: GuideEngineContext): ModalDexContr
           <div class="dex-hero-lead"><div class="dex-hero-types inline-flex items-center gap-1 shrink-0">${p.t.map(tpill).join('')}</div><div class="dex-hero-abs">${abLinks}${msLink}${wildHeldMini}</div></div>
           ${dexHeroActsHtml}
         </div>
-        ${comparison}
         <div class="dex-flavor-block">${formSlot(forms.map(flavor), 'flex flex-col gap-0.5')}</div>
       </div>
     </div>

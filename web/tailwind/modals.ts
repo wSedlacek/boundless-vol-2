@@ -1,5 +1,7 @@
 import type { CssRuleList } from './types.ts';
 
+const compactModal = '#guide-modal:is([data-mtype="dex"], [data-mtype="tr"], :has(.gm-nav .trk-action-pill))';
+
 export default [
   // Global Clickable Guide Links & Unified Interactive Encyclopedia Modal
   ['.clk-link, .clk-card, .clk-row, .clk-inline', 'cursor-pointer'],
@@ -137,25 +139,13 @@ export default [
       ],
       ['.guide-modal[data-mtype="tracker"] .gm-shell', 'h-[min(640px,_100%)] max-h-[100%]'],
       ['.gm-search-inp', 'w-full text-[16px]'],
-      // Compact single-row mobile modal headers (Pokédex & Trainer: title + status pill + Close on one row)
+      // Keep detail trackers beside Close, even when the title truncates.
       ['#guide-modal .gm-hdr', 'py-2.5! px-3.5! gap-2!'],
-      [
-        '#guide-modal:is([data-mtype="dex"], [data-mtype="tr"]) .gm-hdr',
-        'flex-nowrap! items-center! justify-between! gap-2!',
-      ],
-      [
-        '#guide-modal:is([data-mtype="dex"], [data-mtype="tr"]) .gm-nav.has-nav',
-        'order-none! flex-[0_0_auto]! w-auto! max-w-none! justify-end!',
-      ],
-      [
-        '#guide-modal:is([data-mtype="dex"], [data-mtype="tr"]) :is(.dex-hero-chk, .trm-hero-cb)',
-        'h-7! min-h-7! py-0! px-2.5! text-[11px]! gap-1.5!',
-      ],
-      ['#guide-modal:is([data-mtype="dex"], [data-mtype="tr"]) .gm-close.modal-x-btn', 'w-7! h-7! min-w-7! min-h-7!'],
-      [
-        '#guide-modal:is([data-mtype="dex"], [data-mtype="tr"]) .gm-back',
-        'h-7! min-h-7! [padding:0_8px_0_6px]! text-[11px]!',
-      ],
+      [`${compactModal} .gm-hdr`, 'flex-nowrap! items-center! justify-between! gap-2!'],
+      [`${compactModal} .gm-nav.has-nav`, 'order-none! flex-[0_0_auto]! w-auto! max-w-none! justify-end!'],
+      ['#guide-modal .gm-nav .trk-action-pill', 'h-7! min-h-7! py-0! px-2.5! text-[11px]! gap-1.5!'],
+      [`${compactModal} .gm-close.modal-x-btn`, 'w-7! h-7! min-w-7! min-h-7!'],
+      [`${compactModal} .gm-back`, 'h-7! min-h-7! [padding:0_8px_0_6px]! text-[11px]!'],
       // Hide desktop-only keyboard shortcut keycaps ([D], [J]) on mobile viewports
       ['.trk-kbd, .kbd', 'hidden!'],
       ['.gm-walk-btn[data-kbd]::after, [data-kbd]::after', 'hidden! [content:none]!'],
