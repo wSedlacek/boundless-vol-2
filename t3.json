@@ -1,0 +1,11 @@
+{
+  "$schema": "https://t3.codes/schema/t3.json",
+  "scripts": [
+    {
+      "name": "Clean settled worktree builds",
+      "command": "python3 tools/clean_worktree.py",
+      "icon": "build",
+      "runOnSettle": true
+    }
+  ]
+}
