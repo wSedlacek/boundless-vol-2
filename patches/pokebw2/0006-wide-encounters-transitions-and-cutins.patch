@@ -24,21 +24,22 @@ index 78636f3..6c42700 100644
      EncounterEffect_UnloadAllSubOverlays(encounterEffect);
      GFL_HeapFree(encounterEffect);
 diff --git a/src/field/effect/effect_transition.c b/src/field/effect/effect_transition.c
-index aca7f37..11704fb 100644
+index aca7f37..8cc9e6a 100644
 --- a/src/field/effect/effect_transition.c
 +++ b/src/field/effect/effect_transition.c
-@@ -13,6 +13,10 @@
+@@ -13,6 +13,11 @@
  #include "gfl/graphics/graphics_fade.h"
  #include "gfl/graphics/graphics_gx_layers.h"
  #include "nitro/gx.h"
 +
 +#if defined(SDK_PORT_3DS)
 +extern void NitroPort_SetFieldEffect(int on);
++extern void NitroPort_HoldBuildingCapture(void);
 +#endif
  #include "nitro/mi.h"
  #include "nitro/os.h"
  #include "system/game/game_event.h"
-@@ -453,6 +457,12 @@ GameEventReturnCode setupScreenForEnterBuilding(GameEvent *event, u32 *state, vo
+@@ -453,6 +458,13 @@ GameEventReturnCode setupScreenForEnterBuilding(GameEvent *event, u32 *state, vo
          reg_GX_DISPCAPCNT = 0x80330010;
          OS_WaitVBlankIntr();
          OS_WaitVBlankIntr();
@@ -47,11 +48,12 @@ index aca7f37..11704fb 100644
 +         * the wide GPU capture snaps, so door entries display 1:1 wide 400x240
 +         * captures without popping the 3D interior 25% horizontally. */
 +        NitroPort_SetFieldEffect(2);
++        NitroPort_HoldBuildingCapture();
 +#endif
          config = gEnterBuildingLCDConfig;
          GFL_BGSystemSetLCDConfig(&config);
          reg_G2_BG2CNT = (reg_G2_BG2CNT & 0x43) | 0x4084;
-@@ -504,6 +514,9 @@ GameEventReturnCode EventGameTransition_RunDefaultFadeIn(GameEvent *event, u32 *
+@@ -504,6 +516,9 @@ GameEventReturnCode EventGameTransition_RunDefaultFadeIn(GameEvent *event, u32 *
          GX_SetBankForLCDC(8);
          MIi_CpuClearFast(0, (void *)0x6800000, 0x20000);
          GX_DisableBankForLCDC();
