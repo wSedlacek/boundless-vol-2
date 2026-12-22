@@ -16,7 +16,10 @@
 {#if members.length}
   <div
     class={route
-      ? ['v2-tr-party-grid grid grid-cols-1 gap-px bg-[var(--border)]', { '@[680px]:grid-cols-2': members.length > 1 }]
+      ? [
+          'v2-tr-party-grid flex flex-col gap-px bg-[var(--border)]',
+          { '@[680px]:grid @[680px]:grid-cols-2': members.length > 1 },
+        ]
       : 'v2-ledger-grid'}
     {@attach appendSummary}
   >

@@ -779,7 +779,7 @@ export function createVirtualizerController(ctx: GuideEngineContext): Virtualize
     }
     // A prepared jump already has its visible blocks. Let the browser paint
     // before mounting offscreen maps. New user input clears the anchor.
-    if (state.activeAnchor?.painting) {
+    if (state.activeAnchor?.painting || state.restoringCards) {
       _scheduleMountDrain();
       return;
     }
