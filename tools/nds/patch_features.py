@@ -344,10 +344,14 @@ LAYER1_FEATURES: tuple[FeaturePatch, ...] = (
         name='Stability Fixes, Overflow Learnsets, VBlank-Safe GX DMA & melonDS JIT Free Touch',
         source='nds/payload/stability_fixes.c + nds/payload/trampolines.s',
         arm9_bl_hooks=(
-            (0x0207613A, 'Hook_GX_BeginLoadTex',     0x02076CA0),
-            (0x0207629A, 'Hook_GX_EndLoadTex',       0x02076860),
-            (0x020762B6, 'Hook_GX_BeginLoadTexPltt', 0x02076CB0),
-            (0x02076356, 'Hook_GX_EndLoadTexPltt',   0x0207695C),
+            (0x02075E16, 'Hook_GX_BeginLoadBGExtPltt',  0x02076C60),
+            (0x02075F0A, 'Hook_GX_EndLoadBGExtPltt',    0x02076758),
+            (0x02075F32, 'Hook_GXS_BeginLoadBGExtPltt', 0x02076C80),
+            (0x02075FE2, 'Hook_GXS_EndLoadBGExtPltt',   0x020767F4),
+            (0x0207613A, 'Hook_GX_BeginLoadTex',        0x02076CA0),
+            (0x0207629A, 'Hook_GX_EndLoadTex',          0x02076860),
+            (0x020762B6, 'Hook_GX_BeginLoadTexPltt',    0x02076CB0),
+            (0x02076356, 'Hook_GX_EndLoadTexPltt',      0x0207695C),
         ),
         arm9_blx_to_bl_hooks=(
             (0x02076172, 'Hook_GX_LoadTex',          b'\x83\xb0\x0b\x1c'),

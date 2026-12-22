@@ -261,64 +261,7 @@ static void accent_recolor_palette(uint16_t* colors, uint32_t count, uint32_t ba
     }
 }
 
-// --- Open ArcTool* -> arcId tracker (32 slots) ---
-#define ARC_MAP_SLOTS 32u
-typedef struct {
-    void*    arc;
-    uint16_t arcId;
-    uint16_t pad;
-} ArcMapEntry;
-
-static ArcMapEntry s_arc_map[ARC_MAP_SLOTS];
-
-static void arc_map_put(void* arc, uint32_t arcId) {
-    uint32_t freeSlot = ARC_MAP_SLOTS;
-    for (uint32_t i = 0u; i < ARC_MAP_SLOTS; ++i) {
-        if (s_arc_map[i].arc == arc) {
-            s_arc_map[i].arcId = (uint16_t)arcId;
-            return;
-        }
-        if (s_arc_map[i].arc == (void*)0 && freeSlot == ARC_MAP_SLOTS) {
-            freeSlot = i;
-        }
-    }
-    if (freeSlot < ARC_MAP_SLOTS) {
-        s_arc_map[freeSlot].arc = arc;
-        s_arc_map[freeSlot].arcId = (uint16_t)arcId;
-    }
-}
-
-static uint32_t arc_map_get(void* arc) {
-    for (uint32_t i = 0u; i < ARC_MAP_SLOTS; ++i) {
-        if (s_arc_map[i].arc == arc) {
-            return (uint32_t)s_arc_map[i].arcId;
-        }
-    }
-    return 0xFFFFu;
-}
-
-static void arc_map_del(void* arc) {
-    for (uint32_t i = 0u; i < ARC_MAP_SLOTS; ++i) {
-        if (s_arc_map[i].arc == arc) {
-            s_arc_map[i].arc = (void*)0;
-            return;
-        }
-    }
-}
-
-__attribute__((used))
-void c_hook_arc_track_create(void* arc, uint32_t arcId) {
-    B2_BB2_InitArcHandle(arc, arcId);
-    arc_map_put(arc, arcId);
-}
-
-__attribute__((used))
-void c_hook_arc_track_free(void* arc) {
-    arc_map_del(arc);
-    B2_GFL_HeapFree(arc);
-}
-
-// --- Central NCLR / ReadNCLR / CellActor palette remapper (UI THEME + COLOR THEME) ---
+// --- Open ArcTool* -> arcId tracker (only the 13 theme/accent-relevant archives) ---
 #define ARCID_BTLV           11u
 #define ARCID_FIELD_MENU     70u
 #define ARCID_P_STATUS       77u
@@ -332,6 +275,92 @@ void c_hook_arc_track_free(void* arc) {
 #define ARCID_FIELD_SAVEANIM 197u
 #define ARCID_C_GEAR         287u
 #define ARCID_GIMMICK        303u
+
+#define ARC_MAP_SLOTS 16u
+typedef struct {
+    void*    arc;
+    uint16_t arcId;
+    uint16_t pad;
+} ArcMapEntry;
+
+static ArcMapEntry s_arc_map[ARC_MAP_SLOTS];
+static uint32_t    s_arc_map_count;
+
+static uint32_t is_theme_tracked_arc(uint32_t arcId) {
+    if (arcId >= 320u) return 0u;
+    static const uint32_t kTrackedMask[10] = {
+        /*   0.. 31 */ (1u << ARCID_BTLV),
+        /*  32.. 63 */ 0u,
+        /*  64.. 95 */ (1u << (ARCID_FIELD_MENU - 64u)) | (1u << (ARCID_P_STATUS - 64u)) | (1u << (ARCID_ITEMMENU - 64u)),
+        /*  96..127 */ (1u << (ARCID_B_BAG - 96u)) | (1u << (ARCID_B_PLIST - 96u)),
+        /* 128..159 */ (1u << (ARCID_POKEDEX_GRA - 128u)),
+        /* 160..191 */ (1u << (ARCID_INTRO - 160u)) | (1u << (ARCID_TVT - 160u)),
+        /* 192..223 */ (1u << (ARCID_REPORT - 192u)) | (1u << (ARCID_FIELD_SAVEANIM - 192u)),
+        /* 224..255 */ 0u,
+        /* 256..287 */ (1u << (ARCID_C_GEAR - 256u)),
+        /* 288..319 */ (1u << (ARCID_GIMMICK - 288u)),
+    };
+    return (kTrackedMask[arcId >> 5] >> (arcId & 31u)) & 1u;
+}
+
+static void arc_map_del(void* arc) {
+    uint32_t n = s_arc_map_count;
+    for (uint32_t i = 0u; i < n; ++i) {
+        if (s_arc_map[i].arc == arc) {
+            s_arc_map[i] = s_arc_map[n - 1u];
+            s_arc_map_count = n - 1u;
+            return;
+        }
+    }
+}
+
+static void arc_map_put(void* arc, uint32_t arcId) {
+    if (!is_theme_tracked_arc(arcId)) {
+        // Evict stale pointer if a heap was destroyed without GFL_ArcToolFree.
+        if (s_arc_map_count != 0u) {
+            arc_map_del(arc);
+        }
+        return;
+    }
+    uint32_t n = s_arc_map_count;
+    for (uint32_t i = 0u; i < n; ++i) {
+        if (s_arc_map[i].arc == arc) {
+            s_arc_map[i].arcId = (uint16_t)arcId;
+            return;
+        }
+    }
+    if (n < ARC_MAP_SLOTS) {
+        s_arc_map[n].arc = arc;
+        s_arc_map[n].arcId = (uint16_t)arcId;
+        s_arc_map_count = n + 1u;
+    }
+}
+
+static uint32_t arc_map_get(void* arc) {
+    uint32_t n = s_arc_map_count;
+    for (uint32_t i = 0u; i < n; ++i) {
+        if (s_arc_map[i].arc == arc) {
+            return (uint32_t)s_arc_map[i].arcId;
+        }
+    }
+    return 0xFFFFu;
+}
+
+__attribute__((used))
+void c_hook_arc_track_create(void* arc, uint32_t arcId) {
+    B2_BB2_InitArcHandle(arc, arcId);
+    arc_map_put(arc, arcId);
+}
+
+__attribute__((used))
+void c_hook_arc_track_free(void* arc) {
+    if (s_arc_map_count != 0u) {
+        arc_map_del(arc);
+    }
+    B2_GFL_HeapFree(arc);
+}
+
+// --- Central NCLR / ReadNCLR / CellActor palette remapper (UI THEME + COLOR THEME) ---
 
 static uint8_t  s_pending_nclr_accent = 0u;
 static uint8_t  s_pending_nclr_base   = 0u;
@@ -461,6 +490,11 @@ static uint32_t resolve_nclr_accent(uint32_t arcId, uint32_t fileId, uint32_t* o
 
 __attribute__((used))
 void* c_hook_nclr_read_by_id(uint32_t arcId, uint32_t fileId, uint32_t comp, uint32_t heapId) {
+    if (!is_theme_tracked_arc(arcId)) {
+        s_pending_nclr_accent = 0u;
+        s_pending_nclr_req_sz = 0u;
+        return B2_GFL_G2DIOReadFileById(arcId, fileId, comp, heapId);
+    }
     fileId = remap_ui_theme_nclr(arcId, fileId);
     uint32_t baseMode, target, reqSz;
     fileId = resolve_nclr_accent(arcId, fileId, &baseMode, &target, &reqSz);
@@ -473,6 +507,11 @@ void* c_hook_nclr_read_by_id(uint32_t arcId, uint32_t fileId, uint32_t comp, uin
 __attribute__((used))
 void* c_hook_nclr_read_by_arc(void* arc, uint32_t fileId, uint32_t comp, uint32_t heapId) {
     uint32_t arcId = arc_map_get(arc);
+    if (arcId == 0xFFFFu) {
+        s_pending_nclr_accent = 0u;
+        s_pending_nclr_req_sz = 0u;
+        return B2_GFL_G2DIOReadFileByArc(arc, fileId, comp, heapId);
+    }
     fileId = remap_ui_theme_nclr(arcId, fileId);
     uint32_t baseMode, target, reqSz;
     fileId = resolve_nclr_accent(arcId, fileId, &baseMode, &target, &reqSz);
@@ -511,9 +550,12 @@ void* c_hook_g2dio_read_nclr_by_id(uint32_t arcId, uint32_t fileId, uint32_t com
 __attribute__((used))
 void* c_hook_g2dio_read_nclr_arc(void* arc, uint32_t fileId, NnsPlttData** outPltt, uint32_t heapId) {
     uint32_t arcId = arc_map_get(arc);
-    fileId = remap_ui_theme_nclr(arcId, fileId);
-    uint32_t baseMode, target;
-    fileId = resolve_nclr_accent(arcId, fileId, &baseMode, &target, (uint32_t*)0);
+    uint32_t baseMode = ACCENT_BASE_BLUE;
+    uint32_t target = ACCENT_DEFAULT;
+    if (arcId != 0xFFFFu) {
+        fileId = remap_ui_theme_nclr(arcId, fileId);
+        fileId = resolve_nclr_accent(arcId, fileId, &baseMode, &target, (uint32_t*)0);
+    }
     void* buf = B2_GFL_G2DIOReadFileByArc(arc, fileId, 0u, heapId);
     if (!buf) return (void*)0;
     uint32_t ok = B2_GetUnpackedPaletteData(buf, outPltt);
@@ -538,6 +580,10 @@ void* c_hook_g2dio_read_nclr_arc(void* arc, uint32_t fileId, NnsPlttData** outPl
 __attribute__((used))
 void* c_hook_clact_load_pltt_data(void* arc, uint32_t fileId, uint32_t heapId, uint32_t arg3) {
     uint32_t arcId = arc_map_get(arc);
+    if (arcId == 0xFFFFu) {
+        s_pending_pltt_accent = 0u;
+        return B2_CLACT_LoadPlttDataFromArc(arc, fileId, heapId, arg3);
+    }
     uint32_t baseMode, target;
     fileId = resolve_nclr_accent(arcId, fileId, &baseMode, &target, (uint32_t*)0);
     s_pending_pltt_base = (uint8_t)baseMode;
@@ -564,6 +610,10 @@ void c_hook_clact_setup_pltt_range(void* mgr, uint32_t idx, void* rawFile, uint3
                 sz = (count << 5);
             }
             accent_recolor_palette((uint16_t*)ptr, sz >> 1, baseMode, target);
+            B2_DC_FlushRange(ptr, sz);
+            // NNS_G2dUnpackNCL mutates pRawData from relative offset to absolute pointer in place;
+            // restore the relative offset so B2_CLACT_ResSetupPlttRange unpacks cleanly.
+            pltt->pRawData = (void*)((uintptr_t)pltt->pRawData - (uintptr_t)pltt);
         }
     }
     B2_CLACT_ResSetupPlttRange(mgr, idx, rawFile, vramType, offset, start, count);
