@@ -2853,6 +2853,10 @@ html[data-theme='dark'] #view-guide .map-hdr b {
     grid-row: -2 / -1;
   }
 
+  #view-guide [data-choice-group='v3-aspertia'] .gp-tips-wide p {
+    text-wrap: balance;
+  }
+
   :is(#view-guide, #view-ref)
     .gift-page
     .gp-choice-pane
@@ -3268,6 +3272,10 @@ html[data-theme='dark'] #view-guide .map-hdr b {
   }
 
   @media (max-width: 560px) {
+    #view-guide [data-choice-group='v3-aspertia'] .gp-tips-wide p {
+      max-inline-size: 32em;
+    }
+
     #view-guide .gift-page .gp-evo-tabs:has(> :nth-child(5)),
     #view-guide .gift-page .gp-cosplay-tabs:has(> :nth-child(5)) {
       grid-template-columns: repeat(2, minmax(0, 1fr)) !important;

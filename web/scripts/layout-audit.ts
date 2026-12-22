@@ -663,7 +663,7 @@ async function auditStarter(page: Page, selector: string) {
 async function auditActOneTeams(browser: Browser, baseURL: string) {
   const page = await newCleanPage(browser, { baseURL, viewport: { width: 320, height: 820 } });
   await page.addInitScript(() => localStorage.setItem('bb2_guide_edition_v1', 'vol3'));
-  await page.goto('/');
+  await auditCoverBoot(page);
   await page.locator('#v3-ch-9').waitFor({ state: 'attached' });
   await page.goto('/guide/vol3/bw1-1');
   await auditStarter(page, '#v3-gf-starter');

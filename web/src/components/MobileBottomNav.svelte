@@ -46,6 +46,7 @@
 
 <nav class="mob-bnav mob-bnav-5 hidden" aria-label="Primary">
   <Button
+    id="mob-bnav-guide"
     variant="ghost"
     size="auto"
     class={['mob-bnav-btn', { active: appState.view === 'guide' }]}
@@ -56,6 +57,7 @@
     <span>{t('search.cat.section', 'Guide')}</span>
   </Button>
   <Button
+    id="mob-bnav-dex"
     variant="ghost"
     size="auto"
     class={['mob-bnav-btn', { active: appState.view === 'dex' }]}
@@ -81,6 +83,7 @@
     size="auto"
     class={['mob-bnav-btn', { active: appState.view === 'map' }]}
     aria-current={appState.view === 'map' ? 'page' : undefined}
+    id="mob-bnav-map"
     onclick={openMap}
   >
     <UiIcon icon="icon-[lucide--map]" />
@@ -91,6 +94,7 @@
     size="auto"
     class={['mob-bnav-btn', { active: toolsActive }]}
     aria-current={toolsActive ? 'page' : undefined}
+    id="mob-bnav-tools"
     onclick={() => go('tools')}
   >
     <UiIcon icon="icon-[lucide--wrench]" />

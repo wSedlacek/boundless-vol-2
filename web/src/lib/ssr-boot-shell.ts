@@ -1,4 +1,7 @@
 import { render } from 'svelte/server';
+import type { GuideEdition } from './state.svelte';
+import { appState } from './state.svelte';
+import MobileBottomNav from '../components/MobileBottomNav.svelte';
 import Footer from '../components/Footer.svelte';
 import PatcherHeader from '../components/PatcherHeader.svelte';
 import Topbar from '../components/Topbar.svelte';
@@ -8,11 +11,23 @@ import { META } from './assets';
 import { prepareBootIntroHtml } from './boot-sync';
 
 export interface RenderedBootShell {
-  siteHeaderHtml: string;
-  coverHtml: string;
+  vol2: ReturnType<typeof renderEdition>;
+  vol3: ReturnType<typeof renderEdition>;
+  selectorHtml: string;
+  mobileNavHtml: string;
   introBody: string;
   patcherHeaderHtml: string;
   footerHtml: string;
+}
+
+function renderEdition(edition: GuideEdition) {
+  const previous = appState.edition;
+  try {
+    appState.edition = edition;
+    return { header: render(Topbar).body, cover: render(WalkthroughCover).body };
+  } finally {
+    appState.edition = previous;
+  }
 }
 
 /**
@@ -21,15 +36,15 @@ export interface RenderedBootShell {
  * without maintaining duplicated HTML templates in vite.config.ts.
  */
 export function renderBootShell(): RenderedBootShell {
-  const topbar = render(Topbar);
-  const cover = render(WalkthroughCover);
   const patcherHeader = render(PatcherHeader);
   const footer = render(Footer);
   const { bootIntroHtml } = prepareBootIntroHtml(META.introHtml);
 
   return {
-    siteHeaderHtml: topbar.body,
-    coverHtml: cover.body + render(WalkthroughEditionSelector).body,
+    vol2: renderEdition('vol2'),
+    vol3: renderEdition('vol3'),
+    selectorHtml: render(WalkthroughEditionSelector).body,
+    mobileNavHtml: render(MobileBottomNav).body,
     introBody: bootIntroHtml,
     patcherHeaderHtml: patcherHeader.body,
     footerHtml: footer.body,

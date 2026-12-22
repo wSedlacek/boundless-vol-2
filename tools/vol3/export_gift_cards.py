@@ -63,13 +63,13 @@ def export_cards(lut, decode_trade, render_trade, render_gift, render_choice, st
                 cards[anchor] = render_gift(parts[0])
     from tools.vol3.aspertia import PARTNERS
     options = []
-    for name, sid, final, nature, strategy, matchup in PARTNERS:
+    for name, sid, final, nature, strategy, synergy, matchup in PARTNERS:
         if lut.species_id(name) != sid:
             raise ValueError(f'Unexpected starter ID for {name}')
         options.append(dict(chapter_zone=427, species_id=sid, level=5, form=0,
                             evo_sid=lut.species_id(final), giver='Bianca · Aspertia Lookout',
                             headline=name, badge='Starter', when='Aspertia Lookout', summary=strategy,
-                            nature=nature, ability_tip=strategy, matchups=matchup))
+                            nature=nature, ability_tip=synergy, matchups=matchup))
     cards['v3-aspertia'] = render_choice('v3-aspertia', options, starter_location='Aspertia Lookout',
         title='Choose Your Partner at Aspertia Lookout', anchor='gift-choice-unova-starter',
         hint='Bianca brings three partners from Johto, Hoenn and Kalos. The Pokédex belonged to her friend, so you’ll find some pages already filled in.')

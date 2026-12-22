@@ -4,9 +4,18 @@ import struct
 from tools.vol2.vol2_lib import patch_gen5_dialogue_table
 
 PARTNERS = (
-    ('Chikorita', 152, 'Meganium', 'Bold', 'Use Reflect to soften physical hits and Synthesis to stay healthy.', 'Hugh brings Tepig. Catch a Water type before you face him again.'),
-    ('Torchic', 255, 'Blaziken', 'Adamant', 'Raise Attack to make the most of Blaziken’s physical Fire and Fighting moves.', 'Hugh brings Oshawott. Look for a Grass partner on the way to Floccesy.'),
-    ('Froakie', 710, 'Greninja', 'Timid', 'Use Greninja’s Speed to strike first. Ice Beam covers Grass types.', 'Hugh brings Snivy. A Flying partner can cover that matchup.'),
+    ('Chikorita', 152, 'Meganium', 'Bold',
+     'Set up Reflect to soften physical hits, then heal Meganium with Synthesis.',
+     'Triage gives Giga Drain priority. Add Big Root to recover more HP with each hit.',
+     'Hugh brings Tepig. A Water type resists its Fire moves and can hit back hard.'),
+    ('Torchic', 255, 'Blaziken', 'Adamant',
+     'Raise Blaziken’s Attack with Bulk Up, then strike with Blaze Kick or Close Combat.',
+     'With Speed Boost, use Detect to gain Speed safely. Charcoal powers up Blaze Kick.',
+     'Hugh brings Oshawott. Look for a Grass type on the way to Floccesy to counter it.'),
+    ('Froakie', 710, 'Greninja', 'Timid',
+     'Use Greninja’s Speed to strike first with Scald or catch Grass types with Ice Beam.',
+     'Protean gives Ice Beam a same-type bonus. NeverMeltIce boosts its power further.',
+     'Hugh brings Snivy. A Flying type can resist its Grass moves and hit back with Peck.'),
 )
 
 
