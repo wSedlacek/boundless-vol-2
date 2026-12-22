@@ -5,7 +5,7 @@
 #include "battle_ai_strategy.h"
 
 typedef struct {
-    unsigned id, hp, max, ability, item, stage, speed, move, pp, last, type;
+    unsigned id, hp, max, ability, item, stage, accuracy, speed, move, pp, last, type;
     int damage, status, blocked, inactive;
     unsigned coverage;
 } Mon;
@@ -19,6 +19,7 @@ static unsigned expand(unsigned code, uint8_t* out) {
     return foes;
 }
 static unsigned stat(Mon* m, unsigned i) {
+    if (i == 6) return m->accuracy;
     if (i == 13) return m->hp;
     if (i == 14) return m->max;
     if (i == 17) return m->ability;
@@ -78,7 +79,7 @@ static unsigned stat(Mon* m, unsigned i) {
 static void reset(void) {
     ai_reset_revealed_moves();
     for (unsigned i=0; i<6; ++i)
-        fixture_mons[i]=(Mon){.id=i,.hp=100,.max=100,.stage=6,.speed=100,.move=33,.pp=5,.damage=40,.inactive=i>=4};
+        fixture_mons[i]=(Mon){.id=i,.hp=100,.max=100,.stage=6,.accuracy=6,.speed=100,.move=33,.pp=5,.damage=40,.inactive=i>=4};
     for (int i=0; i<9; ++i) layer[i]=0;
     foes=1; allies=0; turn=1; reserves=1; mode=BAI_DIFF_CHALLENGE; disabled=fixture_room=0;
     fixture_terrain=0;
@@ -142,6 +143,17 @@ int main(void) {
     assert(score(355)<0 && score(105)>0);
     fixture_mons[0].move=33; fixture_mons[0].damage=55; fixture_mons[1].hp=70;
     assert(score(105)<0); fixture_mons[0].status=5; assert(score(105)>0);
+    reset();
+    /* Accuracy drops follow the target, even across different moves. */
+    fixture_mons[1].last=28;
+    assert(score(28)==0);
+    fixture_mons[0].accuracy=5;
+    assert(score(28)==-2 && score(108)==-2);
+    fixture_mons[0].accuracy=4;
+    assert(score(28)==-5 && score(134)==-5 && score(148)==-5);
+    assert(score(189)==0); /* Mud-Slap still deals damage. */
+    fixture_mons[0].accuracy=0;
+    assert(score(28)==-20);
     reset();
     /* AI-08/09. Setup must achieve something and respect known counters. */
     fixture_mons[1].stage=12; assert(score(14)<0);

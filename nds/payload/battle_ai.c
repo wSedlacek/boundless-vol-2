@@ -1955,6 +1955,8 @@ static AI_VM int strategy_score(void* sf, void* atk, void* def, unsigned move, c
         if (B2_GetBattleMonStat(atk, 13) < B2_GetBattleMonStat(atk, 14)) return recovery(sf, atk, move);
         return 0; /* Full HP: still valuable as a physical Attack drop */
     }
+    if (bai_lowers_accuracy_only(move))
+        return bai_accuracy_drop_score(B2_GetBattleMonStat(def, 6));
     unsigned mask = bai_setup_mask(move);
     if (mask) return setup_score(sf, atk, def, move, mask, initial);
     if (((move == 229 || move == 866) && B2_GetMoveTypeEff(sf, B2_GetMonID(atk), B2_GetMonID(def), move)) ||
