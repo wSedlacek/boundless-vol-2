@@ -25,58 +25,6 @@
       "targetHash": "d828f23b78e0408ca896db023e2d9a79d27b9f6586fd3def4ed17138fd001c00"
     }
   },
-  "dict/features.kicker": {
-    "es": {
-      "reviewer": "Antigravity",
-      "sourceHash": "e810ea766d4d2774b7826f17d95df8736ec5804ee39ea14f1b426ddade144c9f",
-      "status": "approved",
-      "targetHash": "f7ea29ffbc4400256d37b42a394bcd04a427ebcca8deb3be321ea5760865cdff"
-    },
-    "fr": {
-      "reviewer": "Antigravity",
-      "sourceHash": "e810ea766d4d2774b7826f17d95df8736ec5804ee39ea14f1b426ddade144c9f",
-      "status": "approved",
-      "targetHash": "9f498df8c6c5d8af057e84bba045013cceb35949e6857bc40209e08392c7fce8"
-    },
-    "it": {
-      "reviewer": "Antigravity",
-      "sourceHash": "e810ea766d4d2774b7826f17d95df8736ec5804ee39ea14f1b426ddade144c9f",
-      "status": "approved",
-      "targetHash": "d12b673c9059e8b85ac673a632b5fdd3eac4eeae6e529bed0cd9f5fb23955a26"
-    },
-    "ja": {
-      "reviewer": "Antigravity",
-      "sourceHash": "e810ea766d4d2774b7826f17d95df8736ec5804ee39ea14f1b426ddade144c9f",
-      "status": "approved",
-      "targetHash": "5d8cc525966d8572d403a1e01e97d41e54f4d1c5b79a9fc1e4fbd03eb7493f34"
-    }
-  },
-  "dict/features.title": {
-    "es": {
-      "reviewer": "Antigravity",
-      "sourceHash": "43b6e41e17af882bdb616e69b2f991813e68b7e7c1f342fb17a9b8900670283a",
-      "status": "approved",
-      "targetHash": "a66985a4e1f2b9ca1313d6d1c1647b54f4535f7154bece12f0dc672c656c9f64"
-    },
-    "fr": {
-      "reviewer": "Antigravity",
-      "sourceHash": "43b6e41e17af882bdb616e69b2f991813e68b7e7c1f342fb17a9b8900670283a",
-      "status": "approved",
-      "targetHash": "d6fa4cde6810fce91359e6bfaf284fcb557141e643ffbd5876960af8f9206ce9"
-    },
-    "it": {
-      "reviewer": "Antigravity",
-      "sourceHash": "43b6e41e17af882bdb616e69b2f991813e68b7e7c1f342fb17a9b8900670283a",
-      "status": "approved",
-      "targetHash": "f874b0083da23936732c1936b7bf6bd633bb56c44a97a56de601b4e9b884337d"
-    },
-    "ja": {
-      "reviewer": "Antigravity",
-      "sourceHash": "43b6e41e17af882bdb616e69b2f991813e68b7e7c1f342fb17a9b8900670283a",
-      "status": "approved",
-      "targetHash": "8a7d709d8f1e9350139cdf6d5b3ef2e2e2107b2ff18cbcddcea09a02ab1d33ce"
-    }
-  },
   "dict/map.search": {
     "es": {
       "reviewer": "Antigravity",

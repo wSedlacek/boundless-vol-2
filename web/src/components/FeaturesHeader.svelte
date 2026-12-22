@@ -15,6 +15,7 @@
   const baseCount = FEATURE_GROUPS.find((g) => g.id === 'base')?.entries.length ?? 0;
   const vol1Count = FEATURE_GROUPS.find((g) => g.id === 'vol1')?.entries.length ?? 0;
   const vol2Count = FEATURE_GROUPS.find((g) => g.id === 'vol2')?.entries.length ?? 0;
+  const vol3Count = FEATURE_GROUPS.find((g) => g.id === 'vol3')?.entries.length ?? 0;
   const n3dsCount = FEATURE_GROUPS.find((g) => g.id === '3ds')?.entries.length ?? 0;
 
   const stackLayers = [
@@ -45,6 +46,15 @@
       summary:
         'Gym Leaders build their teams around a strategy. Defeat a Leader who uses Mega Evolution to earn the same stone for your own Pokémon.',
       tone: 'emerald',
+    },
+    {
+      step: '04',
+      id: 'vol3',
+      anchor: 'features-vol3',
+      name: 'Vol. III',
+      version: '24 Badges · New 3DS Exclusive',
+      summary: 'Choose who goes first, then finish both stories to open the way to Johto.',
+      tone: 'teal',
     },
   ] as const;
 </script>
@@ -138,6 +148,17 @@
         </a>
         <a
           class="feat-cstat"
+          href="#features-vol3"
+          onclick={(e) => {
+            e.preventDefault();
+            onJump('features-vol3');
+          }}
+        >
+          <b>{vol3Count}</b>
+          <span>Vol. III Trilogy</span>
+        </a>
+        <a
+          class="feat-cstat"
           href="#features-3ds"
           onclick={(e) => {
             e.preventDefault();
@@ -155,7 +176,7 @@
             onJump('features-badges');
           }}
         >
-          <b>16</b><span>Badges</span>
+          <b>16</b><span>Vol. II · Badges</span>
         </a>
       </div>
     </div>
@@ -187,9 +208,7 @@
         <button type="button" class="stack-3ds" onclick={() => onJump('features-3ds')}>
           <span class="stack-3ds-kicker">Orthogonal Hardware Layer</span>
           <span class="stack-3ds-title">Native New 3DS CIA</span>
-          <span class="stack-3ds-meta">
-            Runs Vol. I or Vol. II · 400×240 · 60 FPS · Stereo 3D · Co-Op Multiplayer · 1 MiB Save Parity
-          </span>
+          <span class="stack-3ds-meta"> Vol. I · Vol. II · Vol. III · 400×240 · 60 FPS · Stereo 3D </span>
         </button>
       </div>
     </aside>
@@ -415,6 +434,9 @@
   }
   .stack-card.tone-emerald {
     border-left-color: var(--success-fg);
+  }
+  .stack-card.tone-teal {
+    border-left-color: var(--teal-fg);
   }
   .stack-card-top {
     display: flex;

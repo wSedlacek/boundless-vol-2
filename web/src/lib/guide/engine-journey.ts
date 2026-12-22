@@ -1048,8 +1048,7 @@ export function createJourneyController(ctx: GuideEngineContext): JourneyControl
       view === 'map' ||
       view === 'methodology' ||
       view === 'credits' ||
-      view === 'features' ||
-      view === 'vol3'
+      view === 'features'
         ? view
         : 'guide';
     const prev = document.documentElement.dataset['view'] || 'guide';
@@ -1061,7 +1060,6 @@ export function createJourneyController(ctx: GuideEngineContext): JourneyControl
     const vMethod = document.querySelector('#view-methodology');
     const vCred = document.querySelector('#view-credits');
     const vFeat = document.querySelector('#view-features');
-    const vVol3 = document.querySelector('#view-vol3');
     const vMap = document.querySelector('#view-map');
     const patchBtn = document.querySelector('#tb-patch-btn');
     const nowTxt = document.querySelector('#hdr-now-txt');
@@ -1117,9 +1115,6 @@ export function createJourneyController(ctx: GuideEngineContext): JourneyControl
     if (isHtmlElement(vFeat)) {
       vFeat.hidden = next !== 'features';
     }
-    if (isHtmlElement(vVol3)) {
-      vVol3.hidden = next !== 'vol3';
-    }
     if (isHtmlElement(vMap)) {
       vMap.hidden = next !== 'map';
     }
@@ -1147,7 +1142,7 @@ export function createJourneyController(ctx: GuideEngineContext): JourneyControl
         refBtn.classList.remove('active');
       }
       if (nowTxt && isHtmlElement(nowDot)) {
-        nowTxt.textContent = 'Features & Vol. II';
+        nowTxt.textContent = 'Features';
         nowDot.style.background = '#38bdf8';
         nowDot.style.boxShadow = '0 0 8px #38bdf8';
       }
@@ -1165,29 +1160,6 @@ export function createJourneyController(ctx: GuideEngineContext): JourneyControl
         ctx.scroll.finishBootHashReveal();
       }
       _writeViewUrl('features', featSubTarget || '');
-    } else if (next === 'vol3') {
-      if (typesLink) {
-        typesLink.classList.remove('active');
-      }
-      if (refBtn) {
-        refBtn.classList.remove('active');
-      }
-      if (nowTxt && isHtmlElement(nowDot)) {
-        nowTxt.textContent = 'Vol. 3 Trilogy';
-        nowDot.style.background = '#10b981';
-        nowDot.style.boxShadow = '0 0 8px #10b981';
-      }
-      const vol3Target = targetId?.startsWith('vol3-') ? targetId : '';
-      window.scrollTo({ top: 0, behavior: 'instant' });
-      if (sstate.isBootHydrating) {
-        ctx.scroll.finishBootHashReveal();
-      }
-      _writeViewUrl('vol3', vol3Target);
-      if (vol3Target) {
-        requestAnimationFrame(() => {
-          window.dispatchEvent(new CustomEvent('bb2:vol3-target', { detail: { target: vol3Target } }));
-        });
-      }
     } else if (next === 'credits' || next === 'methodology') {
       if (typesLink) {
         typesLink.classList.remove('active');

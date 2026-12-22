@@ -916,9 +916,6 @@ export function viewForAnchor(id: string | null | undefined): ViewId {
   if (isVol3WalkthroughAnchor(id)) {
     return 'guide';
   }
-  if (id.startsWith('vol3-')) {
-    return 'vol3';
-  }
   if (resolveRefPageId(id, getIdMapSync())) {
     return 'ref';
   }
@@ -944,9 +941,6 @@ export function viewForAnchor(id: string | null | undefined): ViewId {
     }
     if (el.closest('#view-features')) {
       return 'features';
-    }
-    if (el.closest('#view-vol3')) {
-      return 'vol3';
     }
   }
   return 'guide';

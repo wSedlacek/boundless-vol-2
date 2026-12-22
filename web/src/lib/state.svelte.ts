@@ -15,7 +15,7 @@ function loadEdition(route: GuideRoute): GuideEdition {
   if (route.view === 'guide' && route.edition) {
     return route.edition;
   }
-  if (route.view === 'vol3' || (route.view === 'guide' && route.anchor && isVol3WalkthroughAnchor(route.anchor))) {
+  if (route.view === 'guide' && route.anchor && isVol3WalkthroughAnchor(route.anchor)) {
     return 'vol3';
   }
   try {

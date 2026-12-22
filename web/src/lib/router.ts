@@ -27,8 +27,7 @@ export type GuideRoute =
   | { view: 'map' }
   | { view: 'methodology'; anchor?: string | undefined }
   | { view: 'credits'; anchor?: string | undefined }
-  | { view: 'features'; anchor?: string | undefined }
-  | { view: 'vol3'; anchor?: string | undefined };
+  | { view: 'features'; anchor?: string | undefined };
 
 export interface NavigateOpts {
   replace?: boolean;
@@ -107,10 +106,13 @@ export function parseLocation(
   }
 
   const view = parts[0];
+  if (view === 'vol3') {
+    return { view: 'features', anchor: 'features-vol3' };
+  }
   if (view === 'dex' || view === 'patcher' || view === 'map') {
     return { view };
   }
-  if (view === 'methodology' || view === 'credits' || view === 'features' || view === 'vol3') {
+  if (view === 'methodology' || view === 'credits' || view === 'features') {
     return { view, anchor: hash || undefined };
   }
 
@@ -142,7 +144,6 @@ export function pathForRoute(route: GuideRoute): string {
     case 'methodology':
     case 'credits':
     case 'features':
-    case 'vol3':
       return '/' + route.view + (route.anchor ? '#' + route.anchor : '');
 
     case 'profile': {
@@ -189,7 +190,6 @@ export function routeToViewTarget(route: GuideRoute): { view: ViewId; targetId: 
     case 'methodology':
     case 'credits':
     case 'features':
-    case 'vol3':
       return { view: route.view, targetId: route.anchor || '' };
     case 'profile': {
       return { view: 'profile', targetId: route.tool || 'profile' };
@@ -222,7 +222,7 @@ export function routeFromViewTarget(
   if (view === 'dex' || view === 'patcher' || view === 'map') {
     return { view };
   }
-  if (view === 'methodology' || view === 'credits' || view === 'features' || view === 'vol3') {
+  if (view === 'methodology' || view === 'credits' || view === 'features') {
     return { view, anchor: tgt.startsWith(view + '-') ? tgt : undefined };
   }
 
@@ -251,9 +251,6 @@ export function routeFromViewTarget(
 /** Map a guide link id (Features/Credits cross-links) to the view that owns it. */
 export function viewForGuideLink(target: string): ViewId {
   const id = cleanHash(target);
-  if (id === 'vol3') {
-    return 'vol3';
-  }
   if (id === 'vol-patcher') {
     return 'patcher';
   }

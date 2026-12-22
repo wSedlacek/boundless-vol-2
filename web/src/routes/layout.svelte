@@ -7,7 +7,6 @@
     importCredits,
     importWorldMap,
     importFeatures,
-    importCampaignDirectory,
     importUniversalSearch,
     importMilestoneConfetti,
     importPokedex,
@@ -52,7 +51,7 @@
 
   let { children, route }: LayoutProps = $props();
 
-  type LazyViewKey = 'dex' | 'profile' | 'patcher' | 'methodology' | 'credits' | 'map' | 'features' | 'vol3';
+  type LazyViewKey = 'dex' | 'profile' | 'patcher' | 'methodology' | 'credits' | 'map' | 'features';
   type ViewLoadErrorState = { readonly stale: boolean } | null;
 
   let viewErrors = $state<Record<LazyViewKey, ViewLoadErrorState>>({
@@ -63,7 +62,6 @@
     credits: null,
     map: null,
     features: null,
-    vol3: null,
   });
 
   function setViewError(view: LazyViewKey, stale: boolean): void {
@@ -219,25 +217,6 @@
   );
   const loadFeaturesSuite = () => featuresModule.load();
 
-  let CampaignDirectory = $state.raw<Component | null>(null);
-  const vol3Module = resilientLazyModule(
-    importCampaignDirectory,
-    (module) => {
-      viewErrors.vol3 = null;
-      CampaignDirectory = module.default;
-    },
-    {
-      isActive: () => appState.view === 'vol3',
-      onStart: () => {
-        viewErrors.vol3 = null;
-      },
-      onError: (stale) => {
-        setViewError('vol3', stale);
-      },
-    },
-  );
-  const loadVol3Suite = () => vol3Module.load();
-
   let UniversalSearchModal = $state.raw<Component<any> | null>(null);
   let universalSearchLoaded = $state(false);
   let pendingSearchOpen: { query: string | undefined } | null = null;
@@ -301,10 +280,6 @@
 
   if (appState.view === 'features') {
     void loadFeaturesSuite();
-  }
-
-  if (appState.view === 'vol3') {
-    void loadVol3Suite();
   }
 
   function loadProfileSuite(): Promise<void> {
@@ -380,10 +355,6 @@
         void loadFeaturesSuite();
         break;
       }
-      case 'vol3': {
-        void loadVol3Suite();
-        break;
-      }
     }
   }
 
@@ -406,8 +377,6 @@
       untrack(() => void loadWorldMapSuite());
     } else if (active === 'features' && !FeaturesComp && !viewErrors.features) {
       untrack(() => void loadFeaturesSuite());
-    } else if (active === 'vol3' && !CampaignDirectory && !viewErrors.vol3) {
-      untrack(() => void loadVol3Suite());
     }
   });
 
@@ -425,8 +394,7 @@
       active === 'methodology' ||
       active === 'credits' ||
       active === 'map' ||
-      active === 'features' ||
-      active === 'vol3'
+      active === 'features'
     ) {
       if (viewErrors[active]) {
         retryView(active);
@@ -865,20 +833,6 @@
           <ViewLoadError stale={viewErrors.features.stale} onRetry={() => retryView('features')} />
         {:else}
           <DirectorySkeleton label="Loading features" cards />
-        {/if}
-      </div>
-    {/if}
-  </div>
-  <div id="view-vol3" hidden={appState.view !== 'vol3'}>
-    {#if appState.view === 'vol3' && CampaignDirectory}
-      <CampaignDirectory />
-    {:else if appState.view === 'vol3'}
-      <!-- Reserve the directory's height so the footer starts below the fold. -->
-      <div class="mx-auto mt-5 min-h-[82rem] w-full max-w-[1120px] px-5">
-        {#if viewErrors.vol3}
-          <ViewLoadError stale={viewErrors.vol3.stale} onRetry={() => retryView('vol3')} />
-        {:else}
-          <DirectorySkeleton label="Loading Vol. 3 Trilogy" cards />
         {/if}
       </div>
     {/if}
