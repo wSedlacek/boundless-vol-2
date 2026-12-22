@@ -8,6 +8,7 @@ import type { Plugin, ViteDevServer } from 'vite-plus';
 import { enhancedImages } from '@sveltejs/enhanced-img';
 import { svelte } from '@sveltejs/vite-plugin-svelte';
 import { router } from 'sv-router/vite-plugin';
+import { inlineBootScript } from './boot-scripts';
 import { guideDefinesPlugin } from './guide-defines';
 import { stampBuiltServiceWorker } from './sw-stamp';
 import { buildUnifiedChapterCardHtml } from './src/lib/guide/editorial-chapters';
@@ -92,13 +93,6 @@ const townMapSources: Plugin = {
 };
 
 function inlineBootShellPlugin(): Plugin {
-  // Measure the header before the parser reaches the page. A streamed response
-  // can paint the profile or walkthrough before the final inline script runs.
-  const ssrHeaderScript = `<script>(function(){try{var r=document.getElementById('ssr-shell');if(!r)return;var ds=document.documentElement.dataset;var edition=ds.edition||'vol2';try{if(!ds.edition&&(ds.view==='vol3'||localStorage.getItem('bb2_guide_edition_v1')==='vol3'))edition='vol3'}catch{}ds.edition=edition;var header=r.querySelector('#boot-header-'+edition);header.replaceWith(header.content);var navTpl=r.querySelector('#boot-mobile-nav');if(ds.view==='guide')navTpl.replaceWith(navTpl.content);if(ds.view==='patcher'){r.querySelector('.qx-tab.active')?.classList.remove('active');r.querySelector('#tb-tools-btn')?.classList.add('active');}if(ds.syncBoot){r.querySelector('.qx-tab')?.classList.remove('active');r.querySelector('#tb-prof-btn')?.classList.add('active');}var mH=function(el){return el?Math.floor(el.getBoundingClientRect().height):0;};var sh=r.querySelector('#site-header');var nav=r.querySelector('.topbar');var qx=r.querySelector('.qx-ribbon');var jd=r.querySelector('#journey-dock');var nh=mH(nav);if(nh>20){var qh=qx?mH(qx):40;var jh=jd?mH(jd):0;var shH=mH(sh);var th=shH>20?shH:(nh+qh+jh);document.documentElement.style.setProperty('--nav-h',nh+'px');document.documentElement.style.setProperty('--qx-h',qh+'px');document.documentElement.style.setProperty('--journey-h',jh+'px');document.documentElement.style.setProperty('--topbar-h',th+'px');document.documentElement.style.setProperty('--hdr-offset',(th+12)+'px');if(ds.ssrHash)ds.headerMeasured='1';}var trkWrapBtn=r.querySelector('#tracker-btn');var trkBtn=r.querySelector('#tracker-btn .trk-pct-lbl')||r.querySelector('#tracker-btn span:last-child');try{var pct=localStorage.getItem(edition==='vol3'?'bb2_trk_pct_vol3_v1':'bb2_trk_pct_v1');if(pct&&/^\\d+(?:\\.\\d+)?$/.test(pct)){if(trkBtn)trkBtn.textContent=pct+'%';if(trkWrapBtn)trkWrapBtn.style.setProperty('--trk-pct',pct+'%');}var trk=JSON.parse(localStorage.getItem('bb2_vol2_tracker_v1')||'{}');if(trk){var js=r.querySelectorAll('.j-step[data-boss]');for(var j=0;j<js.length;j++){if(trk['boss:'+js[j].dataset.boss])js[j].classList.add('cleared');}}}catch(e){}var jSteps=r.querySelectorAll('#journey-bar .j-step');var jFill=r.querySelector('#journey-fill');var jBar=r.querySelector('#journey-bar');var jSc=r.querySelector('#journey-sc');if(jSteps.length>1&&jFill){var h=ds.bootSection||(location.hash||'').slice(1);var ci=0;if(h){for(var k=0;k<jSteps.length;k++){if(jSteps[k].dataset.sec===h){ci=k;break;}}}for(var k=0;k<jSteps.length;k++){jSteps[k].classList.toggle('current',k===ci);jSteps[k].classList.toggle('passed',k<ci);}var trkEl=jFill.parentElement;if(trkEl){var c0=jSteps[0].offsetLeft+jSteps[0].offsetWidth/2;var cN=jSteps[jSteps.length-1].offsetLeft+jSteps[jSteps.length-1].offsetWidth/2;var cI=jSteps[ci].offsetLeft+jSteps[ci].offsetWidth/2;if(cN>c0){trkEl.classList.add('is-ready');trkEl.style.left=c0.toFixed(1)+'px';trkEl.style.right='auto';trkEl.style.width=(cN-c0).toFixed(1)+'px';jFill.style.transform='scaleX('+(ds.bootFill||Math.max(0,Math.min(1,(cI-c0)/(cN-c0))).toFixed(4))+')';}else{trkEl.classList.add('is-ready');trkEl.style.left='0px';jFill.style.transform='scaleX('+(ds.bootFill||(ci/(jSteps.length-1)).toFixed(4))+')';delete ds.pendingProgress;}}if(jBar&&jBar.scrollWidth>jBar.clientWidth+2){var tl=jSteps[ci].offsetLeft-(jBar.clientWidth/2)+(jSteps[ci].offsetWidth/2);if(tl>36)jBar.scrollLeft=Math.max(0,tl);if(jSc){jSc.dataset.sfL=jBar.scrollLeft>3?'1':'0';jSc.dataset.sfR=(jBar.scrollWidth-jBar.clientWidth-jBar.scrollLeft)>3?'1':'0';}}}}catch(e){}})();</script>`;
-  // Sync difficulty state off-DOM inside #boot-page before unwrapping it into
-  // #ssr-shell so a streamed response can never paint a half-parsed .diff-cards grid.
-  const ssrDifficultyScript = `<script>(function(){var r=document.getElementById('ssr-shell');var tpl=r&&r.querySelector('#boot-page');try{if(!r)return;var root=tpl?tpl.content:r;var ds=document.documentElement.dataset;var cover=root.querySelector('#boot-cover-'+ds.edition);cover.replaceWith(cover.content);var ed=root.querySelector('.edition-card.active .dc-cta-lbl')?.textContent;root.querySelectorAll('[data-edition-card]').forEach(function(card){var active=card.dataset.editionCard===ds.edition;card.classList.toggle('active',active);card.setAttribute('aria-checked',String(active));var label=card.querySelector('.dc-cta-lbl');if(label)label.textContent=active?ed:card.querySelector('.dc-cta').dataset.ctaIdle});var d=(ds.diff==='easy'||ds.diff==='challenge')?ds.diff:'normal';var isMob=!!(window.matchMedia&&window.matchMedia('(max-width: 720px)').matches);var cards=root.querySelectorAll('.diff-card[data-diff-card]');var panesHtml='';for(var i=0;i<cards.length;i++){var c=cards[i],cm=c.dataset.diffCard||'normal',on=cm===d;c.classList.toggle('active',on);c.setAttribute('aria-checked',on?'true':'false');var cta=c.querySelector('.dc-cta');if(cta){var lbl=cta.querySelector('.dc-cta-lbl');if(!lbl){var idle=cta.dataset.ctaIdle||cta.textContent.trim()||'Select';if(!cta.dataset.ctaIdle)cta.dataset.ctaIdle=idle;cta.innerHTML='<svg class="ui-ic dc-cta-check" aria-hidden="true"><use href="#ic-check"/></svg><span class="dc-cta-lbl"></span>';lbl=cta.querySelector('.dc-cta-lbl');}if(lbl)lbl.textContent=on?(isMob?'Active':'Active Difficulty'):(isMob?'Select':(cta.dataset.ctaIdle||'Select'));}panesHtml+='<div class="diff-mob-pane'+(on?' active':'')+'" data-diff-pane="'+cm+'" aria-hidden="'+(on?'false':'true')+'">'+(c.querySelector('.dc-pitch')?.outerHTML||'')+(c.querySelector('.dc-specs')?.outerHTML||'')+(c.querySelector('.dc-who')?.outerHTML||'')+'</div>';}var md=root.querySelector('#diff-mob-detail');if(md&&panesHtml){md.dataset.diffCard=d;md.innerHTML=panesHtml;}}catch(e){}finally{if(tpl)tpl.replaceWith(tpl.content);}})();</script>`;
-
   let devServer: ViteDevServer | undefined;
 
   async function renderSvelteBootShell(): Promise<RenderedBootShell> {
@@ -152,7 +146,12 @@ function inlineBootShellPlugin(): Plugin {
       const meta = JSON.parse(fs.readFileSync(metaPath, 'utf8'));
       const { vol2, vol3, actOneArt, selectorHtml, mobileNavHtml, introBody, patcherHeaderHtml, footerHtml } =
         await renderSvelteBootShell();
-      const shell = `<div id="ssr-shell"><template id="boot-header-vol2">${vol2.header}</template><template id="boot-header-vol3">${vol3.header}</template><template id="boot-mobile-nav">${mobileNavHtml}</template>${ssrHeaderScript}<template id="boot-page"><div class="page-shell"><div class="patch-wrap patch-boot">${patcherHeaderHtml}</div><div id="view-guide"><template id="boot-cover-vol2">${vol2.cover}</template><template id="boot-cover-vol3">${vol3.cover}</template>${selectorHtml}<div class="guide-intro">${introBody}</div></div>${syncShell}${footerHtml}</div></template>${ssrDifficultyScript}</div>`;
+      const [head, header, page] = await Promise.all([
+        inlineBootScript('head'),
+        inlineBootScript('header'),
+        inlineBootScript('page'),
+      ]);
+      const shell = `<div id="ssr-shell"><template id="boot-header-vol2">${vol2.header}</template><template id="boot-header-vol3">${vol3.header}</template><template id="boot-mobile-nav">${mobileNavHtml}</template>${header}<template id="boot-page"><div class="page-shell"><div class="patch-wrap patch-boot">${patcherHeaderHtml}</div><div id="view-guide"><template id="boot-cover-vol2">${vol2.cover}</template><template id="boot-cover-vol3">${vol3.cover}</template>${selectorHtml}<div class="guide-intro">${introBody}</div></div>${syncShell}${footerHtml}</div></template>${page}</div>`;
 
       // Only the requested chapter enters the DOM. Build the exact same unified
       // Obsidian V2 chapter card used on live mount so SSR reveal has 0.00px delta.
@@ -169,10 +168,16 @@ function inlineBootShellPlugin(): Plugin {
         chapters[section.id] = card;
         chapterAssets[section.id] = [art, '/' + section.chunkUrl];
       }
+      const [preload, preview] = await Promise.all([
+        inlineBootScript('chapter-preload', { __CHAPTER_ASSETS__: chapterAssets }),
+        inlineBootScript('chapter-preview', { __CHAPTER_PREVIEWS__: chapters }),
+      ]);
+      // Function replacements keep any "$" in the generated code literal.
       return html
-        .replace('/* chapter-assets */ {}', JSON.stringify(chapterAssets))
-        .replace('/* chapter-preview-data */ null', JSON.stringify(chapters).replaceAll('<', String.raw`\u003c`))
-        .replace('<div id="app"></div>', `<div id="app">${shell}</div>`);
+        .replace('<!-- boot:head -->', () => head)
+        .replace('<!-- boot:chapter-preload -->', () => preload)
+        .replace('<!-- boot:chapter-preview -->', () => preview)
+        .replace('<div id="app"></div>', () => `<div id="app">${shell}</div>`);
     },
   };
 }
@@ -459,14 +464,14 @@ export default defineConfig({
                 .filter(
                   (file) =>
                     file.endsWith('.woff2') &&
-                    (file.includes('fraunces-latin-full-normal') ||
+                    (file.includes('fraunces-latin-opsz-normal') ||
                       file.includes('fraunces-latin-full-italic') ||
                       file.includes('instrument-sans-latin-wdth-normal') ||
                       file.includes('jetbrains-mono-latin-wght-normal')),
                 )
                 .map((file) => `/${file}`)
             : [
-                '/node_modules/@fontsource-variable/fraunces/files/fraunces-latin-full-normal.woff2',
+                '/node_modules/@fontsource-variable/fraunces/files/fraunces-latin-opsz-normal.woff2',
                 '/node_modules/@fontsource-variable/fraunces/files/fraunces-latin-full-italic.woff2',
                 '/node_modules/@fontsource-variable/instrument-sans/files/instrument-sans-latin-wdth-normal.woff2',
                 '/node_modules/@fontsource-variable/jetbrains-mono/files/jetbrains-mono-latin-wght-normal.woff2',
