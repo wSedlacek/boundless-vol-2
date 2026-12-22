@@ -24,6 +24,7 @@
     pins,
     layerTabs,
     hasPins,
+    swapped = false,
     registerViewer,
   }: {
     frame: AtlasFrame | undefined;
@@ -35,15 +36,35 @@
     pins: Snippet;
     layerTabs: Snippet;
     hasPins: boolean;
+    swapped?: boolean;
     registerViewer?: (open: () => void) => void | (() => void);
   } = $props();
   const uid = $props.id();
   const showRoutes = $derived(hasGymOverlay(mapKey));
   const atlas = window as Window & Partial<AtlasController>;
   let ownsViewer = false;
+  let stageEl: HTMLElement | undefined;
+  function mountStage(stage: HTMLElement) {
+    stageEl = stage;
+    const stop = atlasStamp(stage, folioNum);
+    return () => {
+      stageEl = undefined;
+      stop();
+    };
+  }
   export function closeViewer() {
     if (ownsViewer) {
       atlas.closeAtlasZoom?.({ animate: false });
+    }
+  }
+  export function layoutNow() {
+    const vp = stageEl?.querySelector<HTMLElement>('[data-atlas-layout]');
+    if (!vp) {
+      return;
+    }
+    atlas.layoutAtlasViewport?.(vp);
+    if (showRoutes) {
+      bindGymOverlayInteractions(vp);
     }
   }
   onDestroy(closeViewer);
@@ -94,12 +115,12 @@
 
 <div
   class="atlas-stage-col v2-map-stage"
-  {@attach (stage) => atlasStamp(stage, folioNum)}
+  {@attach mountStage}
   {@attach () => registerViewer?.(() => openMapZoom(zoomMap))}
 >
   {#key mapUrl}
     <div
-      class="v3-atlas-vp"
+      class={['v3-atlas-vp', { 'is-layer-swap': swapped }]}
       data-atlas-layout
       style:--mw={frame ? frame.width + 'px' : undefined}
       style:--mar={frame ? frame.width / frame.height : undefined}
@@ -120,7 +141,7 @@
           src={mapUrl}
           alt={`${displayName} 3D overworld map`}
           loading="lazy"
-          decoding="async"
+          decoding={swapped ? 'sync' : 'async'}
         />
       </button>
       {@render routes('inline')}
@@ -130,7 +151,6 @@
       {@html buildGymLegendHtml(mapKey)}
     {/if}
   {/key}
-  <div class="floor-controls">{@render layerTabs()}</div>
 </div>
 {#snippet routes(mode: string)}
   {#if mapKey === '317'}
@@ -162,22 +182,27 @@
     pointer-events: none;
   }
 
-  .floor-controls {
-    max-width: 100%;
-  }
-  .floor-controls:has(:global(.atlas-var-bar)) {
-    margin-top: 0.75rem;
-  }
-  .floor-controls:not(:has(:global(.atlas-var-bar))) {
-    display: none;
-  }
-
   .v3-atlas-vp {
     position: relative;
     display: inline-block;
     max-width: 100%;
     line-height: 0;
     margin: 0 auto;
+  }
+
+  @keyframes atlas-layer-in {
+    from {
+      opacity: 0.72;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .v3-atlas-vp.is-layer-swap {
+      animation: atlas-layer-in 150ms cubic-bezier(0.22, 0.7, 0.2, 1);
+    }
   }
 
   .v3-atlas-img-btn {

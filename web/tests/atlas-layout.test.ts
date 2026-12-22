@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'bun:test';
 import { placeMarkers } from '../src/lib/atlas-layout';
+import { resolveFolioLayout } from '../src/lib/components/guide/atlas-frame';
 
 const warp = { x: 40, y: 50, width: 24, height: 24, warp: true };
 const event = { x: 50, y: 50, width: 22, height: 18, warp: false };
@@ -68,5 +69,55 @@ describe('atlas marker placement', () => {
         expect(overlapX && overlapY).toBe(false);
       }
     }
+  });
+});
+
+describe('multi-floor folio layout stability', () => {
+  it('keeps stacked layout consistent when floors mix row counts and near-square ratios (Dreamyard 1F/B1F)', () => {
+    const layout = resolveFolioLayout([
+      { frame: { width: 926, height: 960, classes: 'rs-body rs-body-port' }, rows: 13 },
+      { frame: { width: 856, height: 960, classes: 'rs-body rs-body-port' }, rows: 10 },
+    ]);
+    expect(layout).toEqual({
+      classes: 'rs-body rs-body-port',
+      stacked: true,
+      hasAnyKey: true,
+    });
+  });
+
+  it('keeps wide class and stacked layout when a multi-floor folio mixes wide and portrait floors', () => {
+    const layout = resolveFolioLayout([
+      { frame: { width: 960, height: 413, classes: 'rs-body rs-body-wide' }, rows: 14 },
+      { frame: { width: 960, height: 960, classes: 'rs-body rs-body-port' }, rows: 5 },
+    ]);
+    expect(layout).toEqual({
+      classes: 'rs-body rs-body-wide',
+      stacked: true,
+      hasAnyKey: true,
+    });
+  });
+
+  it('keeps one stable side-by-side column ratio when floors mix portrait and landscape without stacking', () => {
+    const layout = resolveFolioLayout([
+      { frame: { width: 458, height: 960, classes: 'rs-body rs-body-port' }, rows: 17 },
+      { frame: { width: 960, height: 692, classes: 'rs-body rs-body-land' }, rows: 6 },
+      { frame: { width: 960, height: 908, classes: 'rs-body rs-body-port' }, rows: 2 },
+    ]);
+    expect(layout).toEqual({
+      classes: 'rs-body rs-body-land',
+      stacked: false,
+      hasAnyKey: true,
+    });
+  });
+
+  it('preserves single-floor side-by-side layout when no floor triggers stacking', () => {
+    const layout = resolveFolioLayout([
+      { frame: { width: 744, height: 960, classes: 'rs-body rs-body-port' }, rows: 7 },
+    ]);
+    expect(layout).toEqual({
+      classes: 'rs-body rs-body-port',
+      stacked: false,
+      hasAnyKey: true,
+    });
   });
 });

@@ -35,6 +35,27 @@ export function syncAtlasOptions(root: Element, key: string) {
 }
 
 const transitions = new WeakMap<HTMLElement, Animation>();
+const decodedImages = new Set<string>();
+
+export function prefetchAtlasImage(url: string) {
+  if (!url || decodedImages.has(url)) {
+    return;
+  }
+  decodedImages.add(url);
+  const image = new Image();
+  image.src = url;
+  void image.decode().catch(() => {});
+}
+
+export async function decodeAtlasImage(url: string) {
+  if (!url) {
+    return;
+  }
+  decodedImages.add(url);
+  const image = new Image();
+  image.src = url;
+  await image.decode().catch(() => {});
+}
 
 export function prepareAtlasChange(card: HTMLElement | null) {
   const panel = card?.querySelector<HTMLElement>('.rs-body');
@@ -48,12 +69,15 @@ export function prepareAtlasChange(card: HTMLElement | null) {
       return;
     }
     const end = panel.getBoundingClientRect().height;
+    if (Math.abs(end - start) < 2) {
+      return;
+    }
     const animation = panel.animate(
       [
         { height: start + 'px', overflow: 'clip' },
         { height: end + 'px', overflow: 'clip' },
       ],
-      { duration: 240, easing: 'cubic-bezier(.22,.7,.2,1)' },
+      { duration: 220, easing: 'cubic-bezier(.22,.7,.2,1)' },
     );
     transitions.set(panel, animation);
   };
