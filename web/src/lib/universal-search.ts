@@ -1,3 +1,4 @@
+import { STORAGE_KEYS, readStored, removeStored, writeStored } from './storage';
 import { campaignItems, pickupDestination, pickupLabel, hiddenMachine } from './guide/item-records';
 import type { GuideEdition } from './state.svelte';
 import { required } from './required';
@@ -77,12 +78,12 @@ export interface SearchBuildInput {
   speciesAliases?: (enName: string) => Array<string>;
 }
 
-export interface SearchResultItem {
+interface SearchResultItem {
   entry: SearchEntry;
   score: number;
 }
 
-export interface SearchQueryResult {
+interface SearchQueryResult {
   items: Array<SearchResultItem>;
   counts: Record<SearchCategory, number>;
   totalMatches: number;
@@ -117,7 +118,7 @@ export const SEARCH_CATEGORIES: ReadonlyArray<{ id: SearchCategory; labelKey: st
 
 const CAT_LABELS_DEFAULT = ['Status', 'Physical', 'Special'] as const;
 
-const RECENT_STORAGE_KEY = 'bb2_universal_search_recent_v1';
+const RECENT_STORAGE_KEY = STORAGE_KEYS.recentSearches;
 const MAX_RECENT = 6;
 
 const CATEGORY_PREFIXES: Record<string, ConcreteSearchCategory> = {
@@ -338,7 +339,7 @@ function hasFuzzyWordMatch(haystack: string, tok: string): boolean {
 const ALIAS_LANGS = ['fr', 'it', 'es', 'ja'] as const;
 
 /** Localized species names from any already-loaded FR/IT/ES/JA content pack (no extra fetches). */
-export function loadedSpeciesAliases(enName: string): Array<string> {
+function loadedSpeciesAliases(enName: string): Array<string> {
   const out: Array<string> = [];
 
   for (const lang of ALIAS_LANGS) {
@@ -1605,7 +1606,7 @@ export function enrichUniversalSearchIndex(
 }
 
 /** Score a single entry against parsed query tokens; returns 0 if it does not match. */
-export function scoreSearchEntry(
+function scoreSearchEntry(
   entry: SearchEntry,
   normQuery: string,
   compactQuery: string,
@@ -1780,7 +1781,7 @@ export function queryUniversalSearch(
 }
 
 let lastHighlight: { tokens: Array<string>; re: RegExp | null } | undefined;
-function highlightPattern(tokens: Array<string>) {
+function highlightPattern(tokens: ReadonlyArray<string>) {
   const cleanTokens = tokens
     .flatMap((t) => {
       const clean = t.replace(/^#/, '').trim();
@@ -1796,7 +1797,7 @@ function highlightPattern(tokens: Array<string>) {
   return new RegExp(`(${escaped.join('|')})`, 'gi');
 }
 /** Split text into highlighted/unhighlighted segments for safe Svelte rendering (zero innerHTML). */
-export function highlightSegments(text: string, tokens: Array<string>): Array<{ text: string; hit: boolean }> {
+export function highlightSegments(text: string, tokens: ReadonlyArray<string>): Array<{ text: string; hit: boolean }> {
   if (!text) {
     return [];
   }
@@ -1866,7 +1867,7 @@ export function loadRecentSearches(): Array<RecentSearchRecord> {
       return [];
     }
 
-    const raw = localStorage.getItem(RECENT_STORAGE_KEY);
+    const raw = readStored(RECENT_STORAGE_KEY);
 
     if (!raw) {
       return [];
@@ -1904,23 +1905,11 @@ export function pushRecentSearch(entry: SearchEntry | RecentSearchRecord): Array
 
   const next = [rec, ...loadRecentSearches().filter((x) => x.uid !== rec.uid)].slice(0, MAX_RECENT);
 
-  try {
-    if (typeof localStorage !== 'undefined') {
-      localStorage.setItem(RECENT_STORAGE_KEY, JSON.stringify(next));
-    }
-  } catch {
-    /* ignore storage error */
-  }
+  writeStored(RECENT_STORAGE_KEY, JSON.stringify(next));
 
   return next;
 }
 
 export function clearRecentSearches(): void {
-  try {
-    if (typeof localStorage !== 'undefined') {
-      localStorage.removeItem(RECENT_STORAGE_KEY);
-    }
-  } catch {
-    /* ignore storage error */
-  }
+  removeStored(RECENT_STORAGE_KEY);
 }

@@ -1,6 +1,6 @@
 /** Cross-tab BroadcastChannel coordinator so 3+ open tabs share one 3DS WebSocket (LS_MAX_WS_CLIENTS = 2). */
 
-export const LIVESYNC_BUS_CHANNEL = 'bb2-livesync-v1';
+const LIVESYNC_BUS_CHANNEL = 'bb2-livesync-v1';
 
 export type LiveSyncBusState = 'off' | 'connecting' | 'live' | 'error';
 

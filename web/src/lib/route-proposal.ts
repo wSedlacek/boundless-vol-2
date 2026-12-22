@@ -5,7 +5,7 @@ import type { CalcSideState } from './damage-calc';
 import { calculateDamage, computeAllRawStats } from './damage-calc';
 import type { DexEntry } from './types';
 
-export type TacticRequirement = { species: string; moves: string[]; ability?: string; item?: string };
+type TacticRequirement = { species: string; moves: string[]; ability?: string; item?: string };
 export const routeTactics: Readonly<Record<string, TacticRequirement[]>> = rules;
 const tactics = routeTactics;
 const fixed: Record<string, number> = hits.fixed;

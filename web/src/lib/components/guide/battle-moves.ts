@@ -14,7 +14,7 @@ export function formatMovePower(raw: string | number | null | undefined) {
   return /^\d+$/.test(value) && Number(value) > 0 ? value : '-';
 }
 
-export function movePriority(priority: number) {
+function movePriority(priority: number) {
   const rank = priority > 0 ? '+' + priority : String(priority);
   const badge =
     priority && Number.isFinite(priority)

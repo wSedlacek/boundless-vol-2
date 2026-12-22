@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { STORAGE_KEYS, readStored } from '../lib/storage';
   import LevelCaps from '$lib/components/guide/LevelCaps.svelte';
   import StoryProgress from './StoryProgress.svelte';
   import CampaignPlanner from './CampaignPlanner.svelte';
@@ -16,7 +17,7 @@
   import { untrack } from 'svelte';
   import type { ProfileActions } from '$lib/profile-controls.svelte';
   import { resilientLazyModule } from '$lib/tasks';
-  import ToolRoute from './tool-route.svelte';
+  import ToolRoute from './ToolRoute.svelte';
   import ViewLoadError from './ViewLoadError.svelte';
   import LiveSyncNetworkDiagram from './LiveSyncNetworkDiagram.svelte';
   import * as Field from '$lib/components/ui/field';
@@ -73,7 +74,7 @@
   }
 
   try {
-    const raw = typeof localStorage === 'undefined' ? null : localStorage.getItem('bb2_obs_layout_v1');
+    const raw = readStored(STORAGE_KEYS.obsLayout);
     if (raw) {
       const parsed = JSON.parse(raw);
       if (parsed?.layout === 'team' || parsed?.layout === 'badges' || parsed?.layout === 'both') {

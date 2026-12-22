@@ -1,6 +1,6 @@
 import { Data, Effect } from 'effect';
 
-export class ImageFailure extends Data.TaggedError('ImageFailure')<{ readonly cause: unknown }> {}
+class ImageFailure extends Data.TaggedError('ImageFailure')<{ readonly cause: unknown }> {}
 
 export const decodeImage = (url: string, readPixels = false) =>
   Effect.tryPromise({

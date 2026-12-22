@@ -1,7 +1,7 @@
 import { trkKeyForTid } from '../assets';
 import type { GuideMapPin } from './engine-context';
 
-export interface PinTrackerBinding {
+interface PinTrackerBinding {
   readonly key: string;
   readonly group?: ReadonlyArray<string>;
 }

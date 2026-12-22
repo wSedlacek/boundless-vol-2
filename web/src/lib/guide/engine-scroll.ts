@@ -1,5 +1,5 @@
 import { flushSync } from 'svelte';
-import { actOneTargetForAnchor } from '../vol3-timeline';
+import { actOneTargetForAnchor } from '../act-one-index';
 import { revealTrainer } from './filters';
 import { Effect } from 'effect';
 import { resolveAnchorScrollBehavior, scrollBehavior } from '../guide-motion';

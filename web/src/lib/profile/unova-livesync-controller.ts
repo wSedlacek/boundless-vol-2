@@ -1,3 +1,4 @@
+import { readStored, writeStored } from '../storage';
 import { downloadBytes } from '../download';
 import { setNuvemaStarter } from '../vol3-starters';
 import { badgeAtBit } from '../components/guide/badges';
@@ -23,7 +24,6 @@ import { evaluateSpecialRules } from '../save-flags';
 import {
   getLivePeersSnapshot,
   pickPeerColor,
-  pickPrimaryAtlasMapKey,
   removeLivePeer,
   setLiveSessionMeta,
   setLiveSyncConnected,
@@ -36,8 +36,7 @@ import {
 import { createLiveSyncBus } from '../livesync-bus';
 import { openSharedLiveSocket } from '../livesync-shared-socket';
 import type { SharedLiveSocket } from '../livesync-shared-socket';
-import { MAPS_META, ensureCoreLoaded } from '../data';
-import { ensureMapBoundsLoaded, getMapBoundsSync } from '../extras-data';
+import { openMapAt } from '../open-map-at';
 import {
   LIVESYNC_BURST_MS,
   createBurstCoalescer,
@@ -92,39 +91,12 @@ function lsIsLoopbackWs(url: string): boolean {
 
 function lsFocusPeerOnMapImpl(id: string): void {
   const peer = getLivePeersSnapshot().find((p) => p.id === id);
-  if (!peer || peer.zoneId === null) {
-    (window as any).openWorldMapModal?.();
-    return;
-  }
-  const openForPeer = () => {
-    const mapKey = pickPrimaryAtlasMapKey(peer.zoneId, peer.pos, getMapBoundsSync(), MAPS_META);
-    const meta = mapKey ? MAPS_META[mapKey] : undefined;
-    if (mapKey && meta) {
-      if (meta.int && typeof (window as any).openInteriorMap === 'function') {
-        (window as any).openInteriorMap(Number(mapKey));
-        return;
-      }
-      if (typeof (window as any).openAtlasZoomByZid === 'function') {
-        (window as any).openAtlasZoomByZid(Number(mapKey), '');
-        return;
-      }
-    }
-    (window as any).openWorldMapModal?.();
-  };
-  if (!getMapBoundsSync() || !Object.keys(MAPS_META).length) {
-    void Promise.all([ensureCoreLoaded(), ensureMapBoundsLoaded()])
-      .then(openForPeer)
-      .catch(() => {
-        (window as any).openWorldMapModal?.();
-      });
-    return;
-  }
-  openForPeer();
+  openMapAt(peer?.zoneId, peer?.pos ?? null);
 }
 
 function lsReadRecentHosts(): Array<string> {
   try {
-    return parseSavedLanHosts(localStorage.getItem(LS_RECENT_HOSTS_KEY), localStorage.getItem(LS_HOST_KEY));
+    return parseSavedLanHosts(readStored(LS_RECENT_HOSTS_KEY), readStored(LS_HOST_KEY));
   } catch {
     return [];
   }
@@ -137,8 +109,8 @@ function lsRememberVerifiedHost(hostOrWsUrl: string): void {
   }
   try {
     const next = recordSavedLanHost(lsReadRecentHosts(), norm);
-    localStorage.setItem(LS_RECENT_HOSTS_KEY, JSON.stringify(next));
-    localStorage.setItem(LS_HOST_KEY, norm);
+    writeStored(LS_RECENT_HOSTS_KEY, JSON.stringify(next));
+    writeStored(LS_HOST_KEY, norm);
   } catch {
     /* ignore storage error */
   }
@@ -1447,11 +1419,7 @@ export function createUnovaLiveSyncController(ctx: ProfileRuntimeCtx): UnovaLive
       _wsHost = (getInputEl('ls-host-input')?.value || '').trim();
     }
     if (_wsHost) {
-      try {
-        localStorage.setItem(LS_HOST_KEY, _wsHost);
-      } catch {
-        /* ignore storage error */
-      }
+      writeStored(LS_HOST_KEY, _wsHost);
     }
     _wsIntentional = false;
     _wsResolvedUrl = '';
@@ -1590,7 +1558,7 @@ export function createUnovaLiveSyncController(ctx: ProfileRuntimeCtx): UnovaLive
   // Multi-session peer helpers (map-only overlays for additional 3DS consoles)
   function _readStoredPeers(): Array<StoredPeer> {
     try {
-      const raw = localStorage.getItem(LS_PEERS_KEY);
+      const raw = readStored(LS_PEERS_KEY);
       if (!raw) {
         return [];
       }
@@ -1616,11 +1584,7 @@ export function createUnovaLiveSyncController(ctx: ProfileRuntimeCtx): UnovaLive
   }
 
   function _saveStoredPeers(peers: ReadonlyArray<StoredPeer>): void {
-    try {
-      localStorage.setItem(LS_PEERS_KEY, JSON.stringify(peers));
-    } catch {
-      /* ignore storage error */
-    }
+    writeStored(LS_PEERS_KEY, JSON.stringify(peers));
   }
 
   function _handlePeerMessage(peerId: string, raw: string): void {

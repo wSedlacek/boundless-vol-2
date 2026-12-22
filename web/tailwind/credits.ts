@@ -4,10 +4,8 @@ export default [
   ['#view-credits', 'w-full max-w-full min-w-0 flex-[1_0_auto] flex flex-col'],
 
   // Header
-  ['.cred-kicker', 'font-mono text-[10px] font-bold tracking-[0.12em] uppercase text-[var(--milestone-fg)]'],
-  ['.cred-sub', '[margin:2px_0_0] text-[13.5px] text-muted-foreground leading-[1.55] text-pretty'],
+
   ['.cred-inline-link:hover', 'text-info'],
-  ['.cred-meta-dot', 'text-border'],
 
   // Section accents
   ['.cred-group-section, .cred-section', '[--cred-accent:var(--milestone-fg)]'],
@@ -18,7 +16,6 @@ export default [
   ['.cred-group-section.tone-violet, .cred-section.tone-violet', '[--cred-accent:var(--violet-fg)]'],
   ['.cred-group-section.tone-rose, .cred-section.tone-rose', '[--cred-accent:var(--destructive)]'],
 
-  ['.cred-sec-icon', 'text-[var(--cred-accent)]'],
   ['.cred-sec-kicker', 'text-[var(--cred-accent)]'],
 
   // Contributor cards
@@ -57,8 +54,7 @@ export default [
     '@media (max-width: 720px)',
     [
       ['.cred-wrap', '[margin:10px_auto_16px] py-0 px-3 gap-3.5'],
-      ['.cred-sub', 'text-[12.2px]'],
-      ['.cred-sec-hdr', 'px-4 py-3'],
+
       ['.cred-legal-head', 'px-4 py-3'],
       ['.cred-project-bar', 'px-4 py-2.5'],
       ['.cred-card', 'p-3.5'],

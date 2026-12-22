@@ -132,11 +132,11 @@ export default [
   ['.ja-intro', 'p-4 border-t border-border bg-card'],
   ['.ja-intro p', 'm-0 text-[12.5px] leading-[1.58] [color:var(--body-ink)]'],
   [
-    '.ja-grid, .ja-side-col .ja-grid, .ja-shops',
+    '.ja-grid, .ja-side-col .ja-grid',
     'grid! grid-cols-1! sm:grid-cols-2! gap-px! bg-[var(--border)]! border-t! border-border! rounded-none! overflow-hidden! p-0! m-0!',
   ],
   [
-    '.v2-route-folio > .ja-body .ja-grid, .v2-route-folio > .ja-body .ja-shops, .ja-rs-body > .ja-body .ja-grid, .ja-rs-body > .ja-body .ja-shops',
+    '.v2-route-folio > .ja-body .ja-grid, .ja-rs-body > .ja-body .ja-grid',
     'grid! grid-cols-1! sm:grid-cols-2! lg:grid-cols-4! gap-px! bg-[var(--border)]! border-t! border-border! rounded-none! overflow-hidden! p-0! m-0!',
   ],
   [
@@ -191,7 +191,7 @@ export default [
       ['.v2-plate > .badge-obtain-bar, .badge-obtain-bar', 'grid-cols-[36px_minmax(0,_1fr)]!'],
       ['.bo-claim-btn', '[grid-column:1_/_-1] w-full text-center'],
       [
-        '.ja-grid, .ja-side-col .ja-grid, .ja-shops, .v2-route-folio > .ja-body .ja-grid, .v2-route-folio > .ja-body .ja-shops, .ja-rs-body > .ja-body .ja-grid, .ja-rs-body > .ja-body .ja-shops, .ja-tips',
+        '.ja-grid, .ja-side-col .ja-grid, .v2-route-folio > .ja-body .ja-grid, .ja-rs-body > .ja-body .ja-grid, .ja-tips',
         'grid-cols-1!',
       ],
       ['.ja-body, .ja-side-col > .ja-body, .ja-tips-wrap', 'p-0!'],

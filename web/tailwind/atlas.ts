@@ -72,10 +72,9 @@ export default [
   ['.rs-body-wide .atlas-key', 'py-2.5 px-3'],
   ['.rs-body-wide .ak-sec', 'mb-0'],
   ['.ak-cols', 'grid grid-cols-[repeat(var(--ak-cols,_3),_minmax(0,_1fr))] gap-y-2.5 gap-x-3.5 [align-items:start]'],
-  ['.ak-cols.ak-cols-1', 'grid-cols-[1fr]'],
   ['.ak-col', 'flex flex-col gap-2.5 min-w-0'],
   ['.ak-col .ak-sec', 'mb-0'],
-  ['.ak-cols-1 .ak-rows', 'grid grid-cols-[repeat(auto-fit,_minmax(min(100%,_240px),_1fr))] gap-y-[3px] gap-x-2.5'],
+
   ['@media (max-width: 820px)', [['.ak-cols', 'grid-cols-[1fr] gap-2.5']]],
   [
     '.rs-body-wide .bt-items-list',
@@ -278,7 +277,7 @@ export default [
     'hidden!',
   ],
   [
-    '.ak-code, .ak-pin, .ak-badge',
+    '.ak-code',
     'inline-grid! place-items-center! min-w-[26px]! h-[20px]! py-0! px-1! rounded-[3px]! [font-family:var(--font-mono)]! text-[10px]! font-extrabold! leading-none! tracking-[0.02em]! tabular-nums! shrink-0! mt-px!',
   ],
 
@@ -578,7 +577,7 @@ export default [
     'flex items-center justify-between gap-2 flex-nowrap min-w-0 [padding:9px_16px_8px] text-white [border-bottom:1px_solid_rgba(255,255,255,.14)]',
   ],
   ['.sd-id-row', 'grid grid-cols-[auto_minmax(0,_1fr)] items-center gap-3.5'],
-  ['.sd-id-row.sd-no-ports', 'grid-cols-[1fr]'],
+
   ['.sd-id-text', 'min-w-0'],
   ['.sd-ports', 'flex shrink-0 items-center'],
   [
@@ -628,7 +627,7 @@ export default [
   ['.sd-story', 'text-[13px] leading-[1.62] text-slate-800 [margin:0_0_10px]'],
   ['.sd-bul', '[margin:0_0_12px] pl-4.5 text-[12.2px] leading-[1.55] text-slate-700'],
   ['.sd-bul li', 'mb-1'],
-  ['.sd-tnote', 'text-[11px] text-slate-500 italic mb-2'],
+
   [
     '.sd-tip',
     'bg-[#fefce8] [border:1px_solid_#fde047] [border-left:4px_solid_#ca8a04] rounded-[0_7px_7px_0] py-2 px-3 text-[12px] text-[#713f12] mt-2.5 flex flex-wrap items-start gap-y-1 gap-x-1.5',
@@ -650,11 +649,11 @@ export default [
   ],
   ['.ev-beat-acts', 'ml-auto inline-flex items-center gap-[9px] shrink-0'],
   [
-    '.ev-map-jump, .map-back-btn',
+    '.ev-map-jump',
     'inline-flex! items-center! gap-1! py-1! px-2! rounded-[4px]! border! border-border! bg-surface-elevated! text-muted-foreground! [font-family:var(--font-mono)]! text-[10px]! font-bold! leading-none! no-underline! whitespace-nowrap! cursor-pointer! [transition:background_.12s,_border-color_.12s,_color_.12s]',
   ],
-  ['.ev-map-jump .ui-ic, .map-back-btn .ui-ic', 'w-3 h-3 text-current shrink-0'],
-  ['.ev-map-jump:hover, .map-back-btn:hover', 'border-primary! text-foreground! bg-surface-elevated!'],
+  ['.ev-map-jump .ui-ic', 'w-3 h-3 text-current shrink-0'],
+  ['.ev-map-jump:hover', 'border-primary! text-foreground! bg-surface-elevated!'],
   [
     '.ev-beat-title',
     'm-0 text-[14px] font-black text-slate-900 leading-[1.3] whitespace-normal text-balance [overflow-wrap:anywhere]',
@@ -872,10 +871,7 @@ export default [
   ],
   ['.ak-gate-btn:hover, .ak-interior-btn:hover', 'border-primary! text-milestone-fg! bg-surface-elevated!'],
   ['.ak-gate-btn:focus-visible, .ak-interior-btn:focus-visible', 'outline-2 outline-offset-1 outline-primary'],
-  [
-    '.ak-gate-cnt',
-    'inline-flex items-center justify-center min-w-[16px] h-[16px] px-1 rounded-[3px] [font-family:var(--font-mono)] text-[9px] font-bold leading-none tabular-nums [background:color-mix(in_oklch,_var(--primary)_18%,_var(--background))] [color:var(--milestone-fg)]',
-  ],
+
   // Interactive Gym Puzzle Connection Overlay (SVG tracks, docks, switches & inline legend)
   ['.gym-conn-svg', 'absolute inset-0 w-full h-full pointer-events-none z-2 select-none'],
   ['.gym-path', '[transition:opacity_.15s_ease]'],

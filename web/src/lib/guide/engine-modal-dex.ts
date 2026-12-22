@@ -4,7 +4,8 @@ import { trainerJump } from '../components/guide/modal-controls';
 import { moveTables, moveTabs } from '../components/guide/move-tables';
 import { battleMon, trainerDetails } from './battle-records';
 import { normalizeKey } from '../text-utils';
-import { getVol3SpeciesSummary, staticAnchorId, keepBaseLocation } from '../vol3-lookup';
+import { actOne } from '../act-one';
+import { staticAnchorId } from '../vol3-anchors';
 import { appState } from '../state.svelte';
 import { encounterHint } from '../atlas-statics';
 import {
@@ -57,7 +58,7 @@ import { isTrk } from '../state.svelte';
 import { getTutorsSync, getWildHeldSync } from '../extras-data';
 import { resolveDexSpecialAnchor } from '../specific-anchors';
 import { formatNatureHint } from '../trainer-dossier';
-import { findNatureId, getNatureMultipliers } from '../damage-calc';
+import { findNatureId, getNatureMultipliers } from '../stat-math';
 import { formatGenderBadgeHtml, formatGenderLabel } from '../profile/battle-wire';
 import { buildDexEditorialArtToggleHtml, resolveDexEditorialArt } from './index';
 import { isModalOpen } from './engine-context';
@@ -108,7 +109,7 @@ function findSection(title: string, count: number, content: string) {
 }
 
 function trilogyLocations(name: string): string[] {
-  const info = getVol3SpeciesSummary(name);
+  const info = actOne()?.getVol3SpeciesSummary(name);
   if (!info) {
     return [];
   }
@@ -439,7 +440,7 @@ export function createModalDexController(ctx: GuideEngineContext): ModalDexContr
     const baseLocations = p.lc ?? [];
     const lcList = isTrilogy
       ? baseLocations
-          .filter(keepBaseLocation)
+          .filter((line) => actOne()?.keepBaseLocation(line) ?? true)
           .map((line) =>
             line
               .replace('Reshiram (Dragonspiral Tower)', 'Reshiram (N’s Castle)')

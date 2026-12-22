@@ -1,3 +1,5 @@
+import { formatHours } from '../text-utils';
+import { STORAGE_KEYS } from '../storage';
 import { comboOption, positionComboList } from '../components/guide/profile-combobox';
 import { appState } from '../state.svelte';
 import { battleMon, campaignTrainers } from '../guide/battle-records';
@@ -9,21 +11,21 @@ import { closeNativeDialog } from '../native-dialog';
 import { isElement, isHtmlElement, isHtmlInputElement, isNode } from '../dom-guards';
 import { trainerGuideRankMap } from '../trainer-guide-order';
 import type { initProfileEnhancements } from '../profile-enhancements';
-import type { RematchStatus, ShadowTrackerState } from '../save-flags';
+import type { ShadowTrackerState } from '../save-flags';
 import type {
   LiveBattleOpponent,
   LiveBattleState,
   ParsedMon,
   ParsedSave,
+  SaveProgress,
   StoredBox,
-  Vol3SaveSummary,
 } from './save-parser';
 import type { DexEntry, Difficulty, ItemRow, MoveRow, PfData, Starter, TrainerMon, TrainerRec } from '../types';
 
 declare const __TRAINER_GUIDE_ORDER__: ReadonlyArray<number> | undefined;
 
-export type JsQrResult = { data: string } | null;
-export type JsQrFn = (
+type JsQrResult = { data: string } | null;
+type JsQrFn = (
   data: Uint8ClampedArray,
   width: number,
   height: number,
@@ -34,7 +36,7 @@ export interface BarcodeDetectorInstance {
   detect(source: ImageBitmapSource): Promise<Array<{ rawValue?: string }>>;
 }
 
-export interface BarcodeDetectorCtor {
+interface BarcodeDetectorCtor {
   new (options?: { formats?: Array<string> }): BarcodeDetectorInstance;
   getSupportedFormats?: () => Promise<Array<string>>;
 }
@@ -44,7 +46,7 @@ export interface FileSystemFileHandleLike {
   getFile(): Promise<File>;
 }
 
-export interface DocumentPictureInPictureLike {
+interface DocumentPictureInPictureLike {
   requestWindow(options?: { width?: number; height?: number }): Promise<Window>;
 }
 
@@ -93,44 +95,12 @@ export interface JournalEntry {
   text: string;
 }
 
-export interface ProfileState {
-  tower?: ParsedSave['tower'];
+export interface ProfileState extends SaveProgress {
   source: 'save' | 'livesync' | null;
-  trainer: string | null;
-  tid: number | null;
-  sid: number | null;
-  gender: number;
-  playSeconds: number;
-  money: number | null;
-  difficulty: Difficulty | null;
-  starter: Starter | null;
-  zoneId: number | null;
-  season: number | null;
-  unovaBadgeMask: number;
-  johtoBadgeMask: number;
-  firstLeague: boolean;
-  johtoLeague: boolean;
-  hallCount?: number | null;
-  rematchStatus?: RematchStatus | null;
   shadowTracker?: ShadowTrackerState | null;
-  schoolComplete?: boolean;
   specialMatchedIds?: Array<string>;
-  memoryLink?: boolean;
-  vol3?: Vol3SaveSummary | null;
-  caughtIds: Array<number>;
-  seenIds: Array<number>;
-  shinySpeciesIds: Array<number>;
   shinyIds?: Array<number>;
-  ownedForms: Array<string>;
-  ownedItemIds: Array<number>;
-  bagItems?: Array<number>;
-  trainerWins: Array<number>;
-  activeFlags: Array<number>;
-  workVars: Record<number, number>;
-  grottoVisitedMask: number;
-  completedTradeIds: Array<number>;
   visitedZones: Array<number>;
-  party: Array<ParsedMon>;
   boxes: Record<number, StoredBox>;
   boxesTotal: number;
   manualParty: Array<ManualPartyMon>;
@@ -272,7 +242,7 @@ export type PfNumberArrayKey =
 
 export type PfStringArrayKey = 'ownedForms';
 
-export interface ProgressBreakdown {
+interface ProgressBreakdown {
   source: ProfileState['source'];
   trainer: string;
   caughtCount: number;
@@ -408,7 +378,7 @@ export interface UnovaLiveSyncController {
   onNetworkOnline: () => void;
 }
 
-export interface ProfileIndexSets {
+interface ProfileIndexSets {
   readonly flags: Set<number>;
   readonly trainerWins: Set<number>;
   readonly ownedItems: Set<number>;
@@ -633,12 +603,12 @@ declare global {
   }
 }
 
-export const PF_STORE_KEY = 'bb2_vol2_profile_v1';
-export const SH_STORE_KEY = 'bb2_vol2_shinyhunt_v1';
-export const LS_HOST_KEY = 'bb2_vol2_livesync_host';
-export const LS_PEERS_KEY = 'bb2_vol2_livesync_peers_v1';
-export const LS_RECENT_HOSTS_KEY = 'bb2_vol2_livesync_recent_hosts';
-export const LS_AF_KEY = 'bb2_vol2_ls_autofollow_v1';
+export const PF_STORE_KEY = STORAGE_KEYS.profile;
+export const SH_STORE_KEY = STORAGE_KEYS.shinyHunt;
+export const LS_HOST_KEY = STORAGE_KEYS.liveHost;
+export const LS_PEERS_KEY = STORAGE_KEYS.livePeers;
+export const LS_RECENT_HOSTS_KEY = STORAGE_KEYS.liveRecentHosts;
+export const LS_AF_KEY = STORAGE_KEYS.liveAutoFollow;
 
 export const GEN_RANGES: ReadonlyArray<readonly [string, number, number]> = [
   ['Gen 1 · Kanto', 1, 151],
@@ -729,16 +699,6 @@ export function cleanAbilityName(s: string | undefined): string {
   return s && s !== '--' ? s : '';
 }
 
-export function genderSymbol(g: number | undefined): string {
-  if (g === 1) {
-    return '♂';
-  }
-  if (g === 2) {
-    return '♀';
-  }
-  return '';
-}
-
 export function closeUcSettingsDialog(): void {
   closeNativeDialog(getDialogEl('uc-cfg-modal'));
 }
@@ -757,12 +717,7 @@ export function defaultLeaderboardMetric(e: any): [string | number, string] {
 }
 
 export function fmtPlayHours(sec: number): string {
-  if (!sec) {
-    return ' - ';
-  }
-  const h = Math.floor(sec / 3600);
-  const m = Math.floor((sec % 3600) / 60);
-  return `${h}h ${String(m).padStart(2, '0')}m`;
+  return sec ? formatHours(sec) : ' - ';
 }
 
 export function setTextById(id: string, value: string): void {
@@ -860,7 +815,7 @@ export function wireSaveDrop(el: Element | null, onFile: (file: File) => Promise
   });
 }
 
-export function readTrainerGuideOrder(): Array<number> {
+function readTrainerGuideOrder(): Array<number> {
   try {
     return Array.isArray(__TRAINER_GUIDE_ORDER__) ? [...__TRAINER_GUIDE_ORDER__] : [];
   } catch {

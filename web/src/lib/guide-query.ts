@@ -1,15 +1,15 @@
 import { HttpTransport } from './requests';
 import { Cause, Data, Effect, Exit, Fiber } from 'effect';
 
-export type GuideQueryKey = ReadonlyArray<unknown>;
+type GuideQueryKey = ReadonlyArray<unknown>;
 
-export interface GuideResource<T, E = unknown> {
+interface GuideResource<T, E = unknown> {
   readonly queryKey: GuideQueryKey;
   readonly queryFn: (ctx: { readonly signal: AbortSignal }) => Promise<T>;
   readonly effect?: Effect.Effect<T, E>;
 }
 
-export interface GuideQueryCacheEvent {
+interface GuideQueryCacheEvent {
   readonly type: 'updated' | 'removed';
   readonly query: {
     readonly queryKey: GuideQueryKey;
@@ -21,7 +21,7 @@ export interface GuideQueryCacheEvent {
   };
 }
 
-export type GuideQueryCacheListener = (event: GuideQueryCacheEvent) => void;
+type GuideQueryCacheListener = (event: GuideQueryCacheEvent) => void;
 
 interface CacheEntry {
   readonly queryKey: GuideQueryKey;
@@ -55,7 +55,7 @@ function matchesKeyPrefix(candidate: GuideQueryKey, target: GuideQueryKey, exact
   return true;
 }
 
-export class QueryFailure extends Data.TaggedError('QueryFailure')<{
+class QueryFailure extends Data.TaggedError('QueryFailure')<{
   readonly group: string;
   readonly path: string;
   readonly cause: unknown;
@@ -65,11 +65,11 @@ export class QueryFailure extends Data.TaggedError('QueryFailure')<{
   }
 }
 
-export interface EffectQueryCache {
+interface EffectQueryCache {
   readonly subscribe: (listener: GuideQueryCacheListener) => () => void;
 }
 
-export interface EffectQueryClient {
+interface EffectQueryClient {
   readonly getQueryData: <T>(queryKey: GuideQueryKey) => T | undefined;
   readonly fetchQuery: <T, E = unknown>(opts: GuideResource<T, E>) => Promise<T>;
   readonly prefetchQuery: <T, E = unknown>(opts: GuideResource<T, E>) => Promise<void>;

@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
 import { Effect, Layer } from 'effect';
-import { TYPE_CHART } from '../src/lib/damage-calc';
+import { TYPE_CHART } from '../src/lib/stat-math';
 import {
   GuidePrefStore,
   GuidePrefStoreLive,

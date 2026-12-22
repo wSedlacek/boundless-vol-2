@@ -13,7 +13,7 @@ const SHINY_COUNTER_CSS = [
   '.sh-btn:active{transform:translateY(1px)}',
 ].join('');
 
-export interface ShinyCounterElements {
+interface ShinyCounterElements {
   img: HTMLImageElement;
   name: HTMLDivElement;
   count: HTMLDivElement;

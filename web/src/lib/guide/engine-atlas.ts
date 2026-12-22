@@ -1,3 +1,4 @@
+import { STORAGE_KEYS, readStored, writeStored } from '../storage';
 import { aspertiaText } from './aspertia';
 import { firstJourneyEncounter } from '../legendary-encounters';
 import { prepareAtlasChange } from './atlas-options';
@@ -101,7 +102,7 @@ import {
 } from './engine-renderers';
 import { isPinTrackerDone, resolveMapPinTracker } from './pin-tracker';
 
-export function _writeAtlasViewport(job: AtlasViewportJob): void {
+function _writeAtlasViewport(job: AtlasViewportJob): void {
   const { vp, W, H, pins, markers, controls } = job;
   const positions = placeMarkers(markers, W, H, controls);
   const NS = 'http://www.w3.org/2000/svg';
@@ -225,7 +226,7 @@ function resolveViewportZid(vp: Element): string {
   );
 }
 
-export function _resolveRowZoneId(row: Element): string | null {
+function _resolveRowZoneId(row: Element): string | null {
   const zidHost = row.closest<HTMLElement>('[data-zid]');
   if (zidHost?.dataset['zid']) {
     return zidHost.dataset['zid'];
@@ -248,7 +249,7 @@ export function _resolveRowZoneId(row: Element): string | null {
   return null;
 }
 
-export function _upgradeRouteGateRow(
+function _upgradeRouteGateRow(
   row: Element,
   currentZid: number | string,
   gate: NonNullable<ReturnType<typeof resolveRouteGate>>,
@@ -356,7 +357,7 @@ export function hiCastelia(cid: string, on: boolean): void {
   document.querySelectorAll(`.cm-node[data-cid="${cid}"]`).forEach((el) => el.classList.toggle('hi', on));
 }
 
-export function _setAtlasInteriorMode(on: boolean): void {
+function _setAtlasInteriorMode(on: boolean): void {
   const inner = document.querySelector('#atlas-modal .atlas-modal-inner');
   if (inner) {
     inner.classList.toggle('is-interior', !!on);
@@ -377,7 +378,7 @@ export function _setAtlasInteriorMode(on: boolean): void {
   }
 }
 
-export function _interiorPoiSummary(pins: ReadonlyArray<GuideMapPin>): string {
+function _interiorPoiSummary(pins: ReadonlyArray<GuideMapPin>): string {
   const n = (k: string | string[]) => pins.filter((p) => (Array.isArray(k) ? k.includes(p.k) : p.k === k)).length;
   const t = n('trainer');
   const i = n(['item', 'hidden', 'later', 'postgame']);
@@ -407,7 +408,7 @@ export function _mapAlreadyInlineInGuide(zid: number | string): boolean {
   return Boolean(MAPS_META[String(zid)]?.ba);
 }
 
-export function _interiorFooterHtml(zid: number | string, m: MapMeta): string {
+function _interiorFooterHtml(zid: number | string, m: MapMeta): string {
   const acts: string[] = [];
   if (m.pz && MAPS_META[String(m.pz)]) {
     acts.push(
@@ -1205,11 +1206,7 @@ function _centerModalOnPlayerPin(): void {
 }
 
 function _readAutoFollow(): boolean {
-  try {
-    return localStorage.getItem('bb2_vol2_ls_autofollow_v1') !== '0';
-  } catch {
-    return true;
-  }
+  return readStored(STORAGE_KEYS.liveAutoFollow) !== '0';
 }
 
 export const atlasPinRecords = new WeakMap<HTMLElement, GuideMapPin>();
@@ -1896,7 +1893,7 @@ export function createAtlasController(ctx: GuideEngineContext): AtlasController 
     );
   }
 
-  const MAP_LAYER_KEY = 'bb2-map-layers';
+  const MAP_LAYER_KEY = STORAGE_KEYS.mapLayers;
   const MAP_LAYERS: ReadonlyArray<[string, string]> = [
     ['event', 'Events'],
     ['special', 'Static'],
@@ -1911,7 +1908,7 @@ export function createAtlasController(ctx: GuideEngineContext): AtlasController 
   ];
   function _readMapLayers(): { hidden: string[]; labels: boolean } {
     try {
-      const v = JSON.parse(localStorage.getItem(MAP_LAYER_KEY) || '{}') as { hidden?: unknown; labels?: unknown };
+      const v = JSON.parse(readStored(MAP_LAYER_KEY) || '{}') as { hidden?: unknown; labels?: unknown };
       return {
         hidden: Array.isArray(v.hidden) ? v.hidden.filter((x): x is string => typeof x === 'string') : [],
         labels: Boolean(v.labels),
@@ -1935,11 +1932,7 @@ export function createAtlasController(ctx: GuideEngineContext): AtlasController 
     } else {
       st.hidden = on ? st.hidden.filter((k) => k !== kind) : [...new Set([...st.hidden, kind])];
     }
-    try {
-      localStorage.setItem(MAP_LAYER_KEY, JSON.stringify(st));
-    } catch {
-      // Storage writes can fail in private browsing.
-    }
+    writeStored(MAP_LAYER_KEY, JSON.stringify(st));
     _applyMapLayers(st);
     if (kind !== 'labels') {
       _flushAtlasViewports(document.querySelectorAll<HTMLElement>('.atlas-viewport, [data-atlas-layout]'), true);

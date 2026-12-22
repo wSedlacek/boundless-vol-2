@@ -4,18 +4,12 @@
  * open `openAtlasZoomByZid`.
  */
 
+import { normalizePlace } from './text-utils';
 import { MAPS_META, ensureCoreLoaded } from './data';
 import { t } from './i18n';
 import { ZONE_TO_GROTTO_IDS } from './specific-anchors';
 
-export type WhereMapTarget = Readonly<{ mode: 'interior' | 'atlas' | 'chapter'; zid: number }>;
-
-const norm = (s: string): string =>
-  String(s || '')
-    .toLowerCase()
-    .replaceAll(/[’‘]/g, "'")
-    .replaceAll(/\s+/g, ' ')
-    .trim();
+type WhereMapTarget = Readonly<{ mode: 'interior' | 'atlas' | 'chapter'; zid: number }>;
 
 /** Curated overworld NPC trade buildings  -  prefer interior when the guide has one. */
 export const TRADE_WHERE_MAP: Readonly<Record<string, WhereMapTarget>> = {
@@ -33,14 +27,14 @@ export const TRADE_WHERE_MAP: Readonly<Record<string, WhereMapTarget>> = {
 };
 
 const detailTokens = (detail: string): Array<string> =>
-  norm(detail)
+  normalizePlace(detail)
     .replaceAll(/[·•]/g, ' ')
     .replaceAll(/[^a-z0-9#\s]/g, ' ')
     .split(/\s+/)
     .filter((t) => t.length >= 2 && !['the', 'and', 'for', 'w2', 'variant'].includes(t));
 
 const scoreInterior = (title: string, detail: string): number => {
-  const t = norm(title);
+  const t = normalizePlace(title);
   const tokens = detailTokens(detail);
 
   if (!tokens.length) {
@@ -85,7 +79,7 @@ function indexAtlas() {
     if (!Number.isFinite(zid)) {
       continue;
     }
-    const title = norm(meta.t);
+    const title = normalizePlace(meta.t);
     if (meta.pz !== null && meta.pz !== undefined) {
       const parent = Number(meta.pz);
       const children = interiors.get(parent) ?? [];
@@ -112,7 +106,7 @@ const ensureAtlas = (): ReturnType<typeof indexAtlas> | null => {
 
 /** Prefer exact / qualified top-level atlas title matches (e.g. "Relic Passage (Driftveil)" -> 504) before stripping "(...)". */
 const findQualifiedAtlasZid = (fullLabel: string): number | null => {
-  const want = norm(fullLabel);
+  const want = normalizePlace(fullLabel);
   if (!want) {
     return null;
   }
@@ -150,7 +144,7 @@ const findQualifiedAtlasZid = (fullLabel: string): number | null => {
 };
 
 const findParentZid = (parentLabel: string): number | null => {
-  const want = norm(parentLabel);
+  const want = normalizePlace(parentLabel);
 
   if (!want) {
     return null;
@@ -204,7 +198,7 @@ export const resolveWhereMapTarget = (locText: string): WhereMapTarget | null =>
     return null;
   }
 
-  const key = norm(raw);
+  const key = normalizePlace(raw);
 
   if (!key || key.startsWith('xtransceiver')) {
     return null;

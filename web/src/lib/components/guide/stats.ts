@@ -2,7 +2,7 @@ import { esc } from '../../text-utils';
 import type { BattleCard } from '../../types';
 export const STAT_LABELS = ['HP', 'ATK', 'DEF', 'SPA', 'SPD', 'SPE'] as const;
 
-export function battleStatCells(stats: readonly number[], up = -1, down = -1, computed = true) {
+function battleStatCells(stats: readonly number[], up = -1, down = -1, computed = true) {
   const peak = Math.max(0, ...stats.slice(1, 6));
   return STAT_LABELS.map((label, i) => {
     const value = Number(stats[i]) || 0;

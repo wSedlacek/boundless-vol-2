@@ -10,11 +10,11 @@ import {
   ALL_FEATURES_FLAT,
   ALL_MEDIA_PLACEHOLDERS,
   FEATURE_GROUPS,
-  FEATURES_BASE_NOTE,
   FEATURES_START_NOTE,
   LAYER_MATRIX_ROWS,
   MOVE_EXPANSION_STEPS,
 } from '../src/lib/features-data';
+import { FEATURES_BASE_NOTE } from '../src/lib/features-note';
 import { SUPPORTED_LANGS, setLang, t } from '../src/lib/i18n';
 import { buildUniversalSearchIndex, queryUniversalSearch } from '../src/lib/universal-search';
 import { readGuideEngineSource } from './fixtures';
@@ -218,7 +218,7 @@ describe('Features page completeness', () => {
     const typesTs = fs.readFileSync(path.join(WEB_ROOT, 'src/lib/types.ts'), 'utf8');
 
     expect(layoutSvelte).toContain('id="view-features"');
-    expect(layoutSvelte).toContain('<FeaturesComp />');
+    expect(layoutSvelte).toContain('new LazyView(importFeatures');
     expect(featuresView).toContain('<FeaturesHeader');
     expect(featuresView).toContain('<FeaturesCharts');
     expect(featuresView).toContain('<FeatureMediaSlot');

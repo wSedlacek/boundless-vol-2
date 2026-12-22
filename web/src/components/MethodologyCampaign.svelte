@@ -95,6 +95,29 @@
   ] as const;
 </script>
 
+{#snippet gridlines(ticks: number[], y: (value: number) => number)}
+  {#each ticks as tick (tick)}
+    <line
+      x1={padL}
+      y1={y(tick)}
+      x2={chartW - padR}
+      y2={y(tick)}
+      stroke="var(--border)"
+      stroke-dasharray={tick === 0 ? undefined : '3 3'}
+    />
+    <text
+      x={padL - 8}
+      y={y(tick) + 4}
+      text-anchor="end"
+      fill="var(--muted-foreground)"
+      font-size="11"
+      font-family="var(--font-mono)"
+    >
+      {tick}
+    </text>
+  {/each}
+{/snippet}
+
 <section id="methodology-campaign" class="grid scroll-mt-[calc(var(--topbar-h)+16px)] gap-5">
   <h2>{story('johto')}</h2>
   <p class="max-w-3xl">{story('curve')}</p>
@@ -116,26 +139,7 @@
           aria-label="Edge EXP level cap curve across 19 major Unova and Johto stops from Cheren at level 13 to Iris at level 62, dynamic Act II Johto Gyms from 72 to 80, Lance at 90 and Red at 95."
         >
           <!-- Horizontal gridlines -->
-          {#each [0, 20, 40, 60, 80, 100] as tick (tick)}
-            <line
-              x1={padL}
-              y1={yLevel(tick)}
-              x2={chartW - padR}
-              y2={yLevel(tick)}
-              stroke="var(--border)"
-              stroke-dasharray={tick === 0 ? undefined : '3 3'}
-            />
-            <text
-              x={padL - 8}
-              y={yLevel(tick) + 4}
-              text-anchor="end"
-              fill="var(--muted-foreground)"
-              font-size="11"
-              font-family="var(--font-mono)"
-            >
-              {tick}
-            </text>
-          {/each}
+          {@render gridlines([0, 20, 40, 60, 80, 100], yLevel)}
 
           <!-- Dynamic Act II Johto band -->
           <rect
@@ -247,26 +251,7 @@
           role="img"
           aria-label="Enemy team EV escalation across Easy (0 EV), Normal (56 to 312 EV with 508 EV on Pinnacle Aces Iris, Lance and Red) and Challenge (96 to 508 EV from Drayden onward), with Castelia and Driftveil player tool unlocks marked before Challenge peaks."
         >
-          {#each [0, 128, 256, 384, 508] as tick (tick)}
-            <line
-              x1={padL}
-              y1={yEv(tick)}
-              x2={chartW - padR}
-              y2={yEv(tick)}
-              stroke="var(--border)"
-              stroke-dasharray={tick === 0 ? undefined : '3 3'}
-            />
-            <text
-              x={padL - 8}
-              y={yEv(tick) + 4}
-              text-anchor="end"
-              fill="var(--muted-foreground)"
-              font-size="11"
-              font-family="var(--font-mono)"
-            >
-              {tick}
-            </text>
-          {/each}
+          {@render gridlines([0, 128, 256, 384, 508], yEv)}
 
           <!-- Player Tool Unlock pins -->
           {#each stops as s, i (s.name)}
@@ -352,26 +337,7 @@
           role="img"
           aria-label="Vol. III 24-badge three-act level cap curve: Act I Black 1 Unova from Striaton at level 15 to N and Ghetsis at 58, Legacy Vault timeskip reset, Act II Black 2 Unova from Cheren at 13 to Iris at 62, and Act III Johto from Chuck at 66 to Red at 95."
         >
-          {#each [0, 20, 40, 60, 80, 100] as tick (tick)}
-            <line
-              x1={padL}
-              y1={yLevel(tick)}
-              x2={chartW - padR}
-              y2={yLevel(tick)}
-              stroke="var(--border)"
-              stroke-dasharray={tick === 0 ? undefined : '3 3'}
-            />
-            <text
-              x={padL - 8}
-              y={yLevel(tick) + 4}
-              text-anchor="end"
-              fill="var(--muted-foreground)"
-              font-size="11"
-              font-family="var(--font-mono)"
-            >
-              {tick}
-            </text>
-          {/each}
+          {@render gridlines([0, 20, 40, 60, 80, 100], yLevel)}
 
           <!-- Dynamic Johto band -->
           <rect

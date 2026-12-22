@@ -1,12 +1,12 @@
 import { lockBodyScroll, unlockBodyScroll } from './modal-scroll';
 import { isHtmlElement } from './dom-guards';
 
-export interface DialogAnimationLike {
+interface DialogAnimationLike {
   readonly transitionProperty?: string;
   readonly finished: Promise<unknown>;
 }
 
-export interface DialogSurface {
+interface DialogSurface {
   getAnimations?: () => ReadonlyArray<DialogAnimationLike>;
   querySelector?: (selector: string) => DialogSurface | null;
   removeAttribute: (name: string) => void;
@@ -14,7 +14,7 @@ export interface DialogSurface {
   hasAttribute?: (name: string) => boolean;
 }
 
-export interface NativeDialogLike extends DialogSurface {
+interface NativeDialogLike extends DialogSurface {
   open?: boolean;
   hidden?: boolean | string;
   showModal?: () => void;

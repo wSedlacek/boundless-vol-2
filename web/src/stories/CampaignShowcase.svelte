@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { chapterContent } from '$lib/guide/sections';
+  import { chapterContent } from '$lib/guide/act-one-chapter';
   import { VOL3_HILBERT_CHAPTERS } from '$lib/vol3-walkthrough';
   import { ensureCoreLoaded, ensureDexIndexLoaded, ensureTrMonsLoaded } from '$lib/data';
   import BattleSpread from '$lib/components/guide/BattleSpread.svelte';

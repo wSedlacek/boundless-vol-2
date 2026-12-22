@@ -154,7 +154,7 @@ describe('page-routes: separate appendices and tool pages', () => {
       expect(profHtml).toContain(`<ToolRoute page="${pane}"`);
     }
 
-    const toolRoute = readFileSync(resolve(import.meta.dirname, '../src/components/tool-route.svelte'), 'utf8');
+    const toolRoute = readFileSync(resolve(import.meta.dirname, '../src/components/ToolRoute.svelte'), 'utf8');
 
     expect(toolRoute).toContain('data-pfpane={page}');
     expect(toolRoute).toContain('hidden={!active}');

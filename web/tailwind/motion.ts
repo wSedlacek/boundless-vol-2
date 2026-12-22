@@ -221,9 +221,9 @@ export const motion = [
         ],
       ],
 
-      ['.patch-bar-fill, .pf-bar-fill', 'relative overflow-hidden'],
+      ['.pf-bar-fill', 'relative overflow-hidden'],
       [
-        '.patch-bar-fill::after, .pf-bar-fill::after',
+        '.pf-bar-fill::after',
         [
           'content-[""]',
           'absolute inset-0',
@@ -246,7 +246,7 @@ export const motion = [
 
       //  -  -  Confirm / active accents  -  -
       [
-        '.ps-step.is-done .ps-dot, .badge-obtain-bar.is-earned .bo-art-slot, .pform-choice.active .pform-pill, .qx-nav .active > .ui-ic, .qx-nav .active > .tb-ico-svg, .tb-link.active .tb-ico-svg',
+        '.badge-obtain-bar.is-earned .bo-art-slot, .pform-choice.active .pform-pill, .qx-nav .active > .ui-ic, .qx-nav .active > .tb-ico-svg, .tb-link.active .tb-ico-svg',
         '[animation:guide-confirm_220ms_ease-out]',
       ],
       ['.j-step.cleared .j-dot', '[animation:guide-glow_480ms_ease-out]'],

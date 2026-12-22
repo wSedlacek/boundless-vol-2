@@ -1,3 +1,4 @@
+import { STORAGE_KEYS, readStored, removeStored, writeStored } from '../storage';
 import { aspertia, aspertiaSlot } from './aspertia';
 import { syncMachineDirectory } from '../components/guide/machine-directory';
 import { zoneExplorer } from '../profile-controls.svelte';
@@ -27,7 +28,7 @@ import {
 } from './engine-renderers';
 import { syncTrkKey } from './engine-tracker';
 
-export function _findViewportAnchor(selector: string): Element | null {
+function _findViewportAnchor(selector: string): Element | null {
   const vh = window.innerHeight || 800;
   const readingLine = 96;
   const groups = selector
@@ -63,7 +64,7 @@ export function _findViewportAnchor(selector: string): Element | null {
   return null;
 }
 
-export function _withZeroScrollShift(anchorEl: Element | null, fn: () => void): void {
+function _withZeroScrollShift(anchorEl: Element | null, fn: () => void): void {
   const prevTop = anchorEl ? anchorEl.getBoundingClientRect().top : null;
   fn();
   if (anchorEl && prevTop !== null) {
@@ -123,7 +124,7 @@ export function switchGiftEvo(btn: Element, idx: number): void {
   });
 }
 
-export function syncThemeBtn(): void {
+function syncThemeBtn(): void {
   const btn = document.querySelector('#theme-btn');
   if (!isHtmlElement(btn)) {
     return;
@@ -224,14 +225,10 @@ function renderGiftChoiceState(card: HTMLElement, chosenVal: string): void {
 }
 
 function saveGiftChoices(): void {
-  try {
-    if (Object.keys(appState.giftChoices).length) {
-      localStorage.setItem(GIFT_CHOICE_KEY, JSON.stringify(appState.giftChoices));
-    } else {
-      localStorage.removeItem(GIFT_CHOICE_KEY);
-    }
-  } catch {
-    // Ignore storage write errors.
+  if (Object.keys(appState.giftChoices).length) {
+    writeStored(GIFT_CHOICE_KEY, JSON.stringify(appState.giftChoices));
+  } else {
+    removeStored(GIFT_CHOICE_KEY);
   }
 }
 
@@ -696,8 +693,8 @@ export function createPreferencesController(ctx: GuideEngineContext): Preference
     _withZeroScrollShift(anchor, () => {
       document.documentElement.dataset['diff'] = d;
       appState.diff = d;
-      savePref('bb2_guide_diff', d);
-      writeGuidePrefSync('bb2_guide_diff', d);
+      savePref(STORAGE_KEYS.difficulty, d);
+      writeGuidePrefSync(STORAGE_KEYS.difficulty, d);
       // Paint card active/CTA transitions first  -  defer the page-wide level rewrite
       // so switching modes doesn't flash the whole guide behind the picker.
       syncDiffBtns();
@@ -898,7 +895,7 @@ export function createPreferencesController(ctx: GuideEngineContext): Preference
           saveGiftChoices();
         } else if (!curStarter && val) {
           document.documentElement.dataset['starter'] = val;
-          savePref('bb2_guide_starter', val);
+          savePref(STORAGE_KEYS.starter, val);
           syncStarterBtns();
           syncStarterConfrontationBanners(document, val);
           syncMiniBossStarterV2(document, val);
@@ -962,12 +959,12 @@ export function createPreferencesController(ctx: GuideEngineContext): Preference
     } else {
       next = osDark ? 'dark' : 'system';
     }
-    savePref('bb2_guide_theme', next);
+    savePref(STORAGE_KEYS.theme, next);
     _applyThemeMode(next);
   }
   function setThemeMode(mode: string): void {
     const next: ThemeMode = mode === 'dark' || mode === 'light' ? mode : 'system';
-    savePref('bb2_guide_theme', next);
+    savePref(STORAGE_KEYS.theme, next);
     _applyThemeMode(next);
   }
 
@@ -985,8 +982,8 @@ export function createPreferencesController(ctx: GuideEngineContext): Preference
   function saveVol2Starter(starter: Starter): void {
     vol2Starter = starter;
     const value = starter === 'none' ? '' : starter;
-    savePref('bb2_guide_starter', value);
-    writeGuidePrefSync('bb2_guide_starter', value);
+    savePref(STORAGE_KEYS.starter, value);
+    writeGuidePrefSync(STORAGE_KEYS.starter, value);
   }
 
   function resetGiftChoices(): void {
@@ -1039,8 +1036,7 @@ export function createPreferencesController(ctx: GuideEngineContext): Preference
     }
 
     try {
-      appState.giftChoices =
-        (JSON.parse(localStorage.getItem(GIFT_CHOICE_KEY) || '{}') as Record<string, string>) || {};
+      appState.giftChoices = (JSON.parse(readStored(GIFT_CHOICE_KEY) || '{}') as Record<string, string>) || {};
     } catch {
       appState.giftChoices = {};
     }

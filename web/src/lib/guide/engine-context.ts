@@ -1,3 +1,4 @@
+import { STORAGE_KEYS } from '../storage';
 import type { Effect } from 'effect';
 import type { createGuidePages } from '../guide-pages';
 import type { VBlockCardSpec } from '../guide-skeletons';
@@ -17,12 +18,12 @@ declare global {
   }
 }
 
-export interface EncounterCardEntry {
+interface EncounterCardEntry {
   ids: number[];
   types: number[];
 }
 
-export interface GuideEncountersIndex {
+interface GuideEncountersIndex {
   cards: Record<string, EncounterCardEntry>;
   moves: Record<string, MoveRow>;
 }
@@ -209,7 +210,7 @@ export interface StickyCardHeader {
   isCardStk: boolean;
 }
 
-export interface ActiveAnchorState {
+interface ActiveAnchorState {
   el: Element;
   opts: ScrollAnchorOpts;
   token: number;
@@ -308,7 +309,7 @@ export interface DexSheetResult {
   renderRows: Record<string, () => string>;
 }
 
-export interface PreparedEncounter {
+interface PreparedEncounter {
   dialog: HTMLDialogElement;
   chip: HTMLElement;
   body: string;
@@ -350,8 +351,12 @@ export interface GuideWindow extends Window {
   hydrateGiftChoices?: () => void;
   selectGift?: PreferencesController['selectGift'];
   mountGuideCard?: (root: HTMLElement) => void;
+  setGuideView?: (view: string, targetId?: string) => void;
+  __bb2UpgradeRouteGates?: (root: GuideDomRoot | null | undefined) => void;
   hydrateImgsNow?: (root: GuideDomRoot) => void;
   observeLazyImgs?: (root: GuideDomRoot) => void;
+  openInteriorMap?: (zid: number) => void;
+  openAtlasZoomByZid?: (zid: number, chapterId?: string) => void;
   openWorldMapModal?: (opts?: string | Record<string, string | number | boolean | undefined>) => void;
   pfOpenPartyMonDetails?: (idx: number) => void;
   pfRenderAll?: () => void;
@@ -401,7 +406,7 @@ export const VIEW_ROOT_ID: Record<string, string> = {
   ref: '#view-ref',
 };
 
-export const guideHeightsMap = guideHeights as Record<string, number[][]>;
+const guideHeightsMap = guideHeights as Record<string, number[][]>;
 
 export function lookupGuideHeights(sec: HTMLElement): number[][] | undefined {
   const id = sec.id;
@@ -417,11 +422,11 @@ export function lookupGuideHeights(sec: HTMLElement): number[][] | undefined {
   return key ? guideHeightsMap[key] : undefined;
 }
 
-export function getGuideMapsGlobal(): Record<string, string[][]> {
+function getGuideMapsGlobal(): Record<string, string[][]> {
   return __GUIDE_MAPS__ ?? {};
 }
 
-export function getGuideOrderGlobal(): Record<string, number[]> {
+function getGuideOrderGlobal(): Record<string, number[]> {
   return __GUIDE_ORDER__ ?? {};
 }
 
@@ -431,9 +436,9 @@ export const ANCHOR_CORRECT_EPS = 48;
 export const READING_MARGIN = 3400;
 export const BLOCK_MARGIN = 5600;
 export const SECTION_MARGIN = 6400;
-export const GIFT_CHOICE_KEY = 'bb2_guide_gift_choices_v1';
+export const GIFT_CHOICE_KEY = STORAGE_KEYS.giftChoices;
 
-export interface GuideScrollState {
+interface GuideScrollState {
   guidePages: ReturnType<typeof createGuidePages> | null;
   anchorJumpToken: number;
   pendingLandingToken: number | null;
@@ -473,7 +478,7 @@ export interface GuideScrollState {
   readonly vbRetryTimers: WeakMap<HTMLElement, number>;
 }
 
-export interface GuideModalState {
+interface GuideModalState {
   readonly gmHistory: ModalHistoryEntry[];
   dexActiveTab: string;
   preparedEncounter: PreparedEncounter | undefined;
@@ -483,7 +488,7 @@ export interface GuideModalState {
   wmClosingForJump: boolean;
 }
 
-export interface GuidePrefsState {
+interface GuidePrefsState {
   guideSeason: number | null;
   martCat: string;
   mvCat: string;
@@ -492,7 +497,7 @@ export interface GuidePrefsState {
   kiCat: string;
 }
 
-export interface GuideLoaders {
+interface GuideLoaders {
   ensureProfileLoaded: () => Promise<void>;
   ensurePatcherLoaded: () => Promise<void>;
   ensureMethodologyLoaded: () => Promise<void>;
@@ -761,7 +766,7 @@ export interface JourneyController {
   boot: () => void;
 }
 
-export interface GuideControllers {
+interface GuideControllers {
   readonly virtualizer: VirtualizerController;
   readonly scroll: ScrollController;
   readonly atlas: AtlasController;

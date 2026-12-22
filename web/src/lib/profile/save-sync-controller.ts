@@ -1,3 +1,4 @@
+import { writeStored } from '../storage';
 import { campaignBadgeCounts, badgeBreakdown } from './campaign-badges';
 import { badgeProgress, campaignBadgeMasks } from '../components/guide/badges';
 import { trainerProgressEntry, trainerDetails } from '../guide/battle-records';
@@ -225,11 +226,7 @@ export function createSaveSyncController(ctx: ProfileRuntimeCtx): SaveSyncContro
   window.lsSetAutoFollow = function lsSetAutoFollow(on: boolean): void {
     const nextOn = Boolean(on);
     ctx.setLsAutoFollow(nextOn);
-    try {
-      localStorage.setItem(LS_AF_KEY, nextOn ? '1' : '0');
-    } catch {
-      /* ignore storage error */
-    }
+    writeStored(LS_AF_KEY, nextOn ? '1' : '0');
     pfSyncAutoFollowUi();
   };
 

@@ -1,4 +1,5 @@
-import { setGuideEdition } from './lib/state.svelte';
+import { appState, setGuideEdition } from './lib/state.svelte';
+import { loadActOne } from './lib/act-one';
 import { t } from './lib/i18n';
 import { prefetch } from './lib/tasks';
 import { mount } from 'svelte';
@@ -18,7 +19,7 @@ import { registerNavigator, currentRoute } from './lib/router';
 registerNavigator(navigate);
 const bootRoute = currentRoute();
 if (bootRoute.view === 'guide' && bootRoute.edition) {
-  setGuideEdition(bootRoute.edition);
+  void setGuideEdition(bootRoute.edition);
 }
 
 // Fetch only the visible route’s data during mount.
@@ -73,11 +74,6 @@ if (isDeepGuideBoot) {
   }, 30_000);
 }
 
-const appRoot = document.querySelector('#app');
-
-if (!appRoot) {
-  throw new Error(t('error.guideRoot'));
-}
 // Save only a visible, aligned destination. A stale hash after manual
 // scrolling must not give a different chapter's progress to the next load.
 function rememberJourneyFill() {
@@ -114,49 +110,66 @@ function rememberJourneyFill() {
 window.addEventListener('pagehide', rememberJourneyFill);
 import.meta.hot?.dispose(() => window.removeEventListener('pagehide', rememberJourneyFill));
 
-const bootTrack = appRoot.querySelector<HTMLElement>('.journey-track.is-ready')?.style.cssText;
-const bootFill = appRoot.querySelector<HTMLElement>('#journey-fill')?.style.transform;
-const bootScroll = appRoot.querySelector('#journey-bar')?.scrollLeft;
-// Carry a slow LiveSync boot through the SSR handoff without replaying the delay.
-const syncReveal = appRoot.querySelector('.sync-loading-body')?.getAnimations()[0]?.currentTime;
-appRoot.textContent = '';
+function start(appRoot: Element) {
+  const bootTrack = appRoot.querySelector<HTMLElement>('.journey-track.is-ready')?.style.cssText;
+  const bootFill = appRoot.querySelector<HTMLElement>('#journey-fill')?.style.transform;
+  const bootScroll = appRoot.querySelector('#journey-bar')?.scrollLeft;
+  // Carry a slow LiveSync boot through the SSR handoff without replaying the delay.
+  const syncReveal = appRoot.querySelector('.sync-loading-body')?.getAnimations()[0]?.currentTime;
+  appRoot.textContent = '';
 
-delete document.documentElement.dataset['ssrSkip'];
-delete document.documentElement.dataset['syncBoot'];
+  delete document.documentElement.dataset['ssrSkip'];
+  delete document.documentElement.dataset['syncBoot'];
 
-delete document.documentElement.dataset['ssrHash'];
-delete document.documentElement.dataset['headerMeasured'];
+  delete document.documentElement.dataset['ssrHash'];
+  delete document.documentElement.dataset['headerMeasured'];
 
-// Keep the measured endpoints through the shell handoff, before the first scroll event.
-if (bootTrack && isDeepGuideBoot) {
-  document.addEventListener(
-    'guide:header-mounted',
-    () => {
-      const track = appRoot.querySelector<HTMLElement>('.journey-track');
-      const bar = appRoot.querySelector('#journey-bar');
-      if (track) {
-        track.style.cssText = bootTrack;
-        track.classList.add('is-ready');
-      }
-      const fill = appRoot.querySelector<HTMLElement>('#journey-fill');
-      if (fill && bootFill) {
-        fill.style.transform = bootFill;
-      }
-      if (bar && bootScroll) {
-        bar.scrollLeft = bootScroll;
-      }
-    },
-    { once: true },
-  );
+  // Keep the measured endpoints through the shell handoff, before the first scroll event.
+  if (bootTrack && isDeepGuideBoot) {
+    document.addEventListener(
+      'guide:header-mounted',
+      () => {
+        const track = appRoot.querySelector<HTMLElement>('.journey-track');
+        const bar = appRoot.querySelector('#journey-bar');
+        if (track) {
+          track.style.cssText = bootTrack;
+          track.classList.add('is-ready');
+        }
+        const fill = appRoot.querySelector<HTMLElement>('#journey-fill');
+        if (fill && bootFill) {
+          fill.style.transform = bootFill;
+        }
+        if (bar && bootScroll) {
+          bar.scrollLeft = bootScroll;
+        }
+      },
+      { once: true },
+    );
+  }
+
+  mount(App, {
+    target: appRoot,
+  });
+
+  if (typeof syncReveal === 'number') {
+    const reveal = appRoot.querySelector('.sync-loading-body')?.getAnimations()[0];
+    if (reveal) {
+      reveal.currentTime = syncReveal;
+    }
+  }
 }
 
-mount(App, {
-  target: appRoot,
-});
+const root = document.querySelector('#app');
 
-if (typeof syncReveal === 'number') {
-  const reveal = appRoot.querySelector('.sync-loading-body')?.getAnimations()[0];
-  if (reveal) {
-    reveal.currentTime = syncReveal;
-  }
+if (!root) {
+  throw new Error(t('error.guideRoot'));
+}
+
+// The static shell stays on screen while a Vol. III reader's chapters load.
+if (appState.edition === 'vol3') {
+  void loadActOne()
+    .catch(() => {})
+    .then(() => start(root));
+} else {
+  start(root);
 }

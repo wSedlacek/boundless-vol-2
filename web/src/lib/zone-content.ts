@@ -53,7 +53,7 @@ async function blockHtml(sectionId: string, idx?: number): Promise<string | null
 }
 
 /** Fetch (cached) the `<article id="zone-<zid>">` from the walkthrough chunks */
-export async function loadZoneArticle(zid: string): Promise<HTMLElement | null> {
+async function loadZoneArticle(zid: string): Promise<HTMLElement | null> {
   const key = String(zid);
   let p = _articleCache.get(key);
 

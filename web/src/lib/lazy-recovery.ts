@@ -4,7 +4,7 @@
 export const STALE_RELOAD_STORAGE_KEY = 'bb2_stale_chunk_reload_ts';
 export const STALE_RELOAD_COOLDOWN_MS = 30_000;
 export const CHUNK_FETCH_TIMEOUT_MS = 15_000;
-export const SCROLL_FLUSH_DISTANCE_PX = 400;
+const SCROLL_FLUSH_DISTANCE_PX = 400;
 
 /** px/s  -  enter frame-budgeted fling mode. */
 export const FAST_SCROLL_ENTER_PX_S = 5600;
@@ -27,7 +27,7 @@ export const VIEW_IMPORT_RETRY_DELAY_MS = 400;
 const DYNAMIC_IMPORT_ERROR_RE =
   /failed to fetch dynamically imported module|importing a module script failed|error loading dynamically imported module|unable to preload css|failed to load module script|outdated optimize dep|loading(?: css)? chunk|chunkloaderror/iu;
 
-export interface LazyErrorLike {
+interface LazyErrorLike {
   readonly name?: string;
   readonly message?: string;
   readonly isStaleAsset?: boolean;

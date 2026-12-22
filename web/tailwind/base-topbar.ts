@@ -83,11 +83,11 @@ export default [
   ],
   // Flush hairline grid cells live inside overflow-hidden containers; draw a full 4-sided inset ring inside the padding box.
   [
-    '.tbc-slot:focus-visible, .trk-cat-card:focus-visible, .gr-mon:focus-visible, .ki-card:focus-visible, .wm-static:focus-visible, .wm-boss-link:focus-visible, .v2-cat-cell:focus-visible, .v2-mon:focus-visible, .v2-tr-entry:focus-visible, .wt-sec-card:focus-visible, .trc-give:focus-visible, .trc-recv:focus-visible, .rt-mon:focus-visible, .nat-cell:focus-visible',
+    '.tbc-slot:focus-visible, .trk-cat-card:focus-visible, .gr-mon:focus-visible, .ki-card:focus-visible, .wm-static:focus-visible, .wm-boss-link:focus-visible, .v2-tr-entry:focus-visible, .wt-sec-card:focus-visible, .trc-give:focus-visible, .trc-recv:focus-visible, .rt-mon:focus-visible, .nat-cell:focus-visible',
     'outline-none! [outline-offset:0]! [box-shadow:inset_0_0_0_2px_#0284c7]! scroll-my-1',
   ],
   [
-    'html[data-theme="dark"] .tbc-slot:focus-visible, html[data-theme="dark"] .trk-cat-card:focus-visible, html[data-theme="dark"] .gr-mon:focus-visible, html[data-theme="dark"] .ki-card:focus-visible, html[data-theme="dark"] .wm-static:focus-visible, html[data-theme="dark"] .wm-boss-link:focus-visible, html[data-theme="dark"] .v2-cat-cell:focus-visible, html[data-theme="dark"] .v2-mon:focus-visible, html[data-theme="dark"] .v2-tr-entry:focus-visible, html[data-theme="dark"] .wt-sec-card:focus-visible, html[data-theme="dark"] .trc-give:focus-visible, html[data-theme="dark"] .trc-recv:focus-visible, html[data-theme="dark"] .rt-mon:focus-visible, html[data-theme="dark"] .nat-cell:focus-visible',
+    'html[data-theme="dark"] .tbc-slot:focus-visible, html[data-theme="dark"] .trk-cat-card:focus-visible, html[data-theme="dark"] .gr-mon:focus-visible, html[data-theme="dark"] .ki-card:focus-visible, html[data-theme="dark"] .wm-static:focus-visible, html[data-theme="dark"] .wm-boss-link:focus-visible, html[data-theme="dark"] .v2-tr-entry:focus-visible, html[data-theme="dark"] .wt-sec-card:focus-visible, html[data-theme="dark"] .trc-give:focus-visible, html[data-theme="dark"] .trc-recv:focus-visible, html[data-theme="dark"] .rt-mon:focus-visible, html[data-theme="dark"] .nat-cell:focus-visible',
     'outline-none! [outline-offset:0]! [box-shadow:inset_0_0_0_2px_#fbbf24]!',
   ],
   [
@@ -318,9 +318,7 @@ export default [
   ['.tb-search-kbd-slash', 'hidden'],
   ['@media (min-width: 1120px)', [['.tb-search-kbd-slash', 'inline-flex']]],
   ['.topbar-util', 'flex items-center gap-1.5 shrink-0 [justify-self:end]'],
-  ['.tb-desk-only', 'inline-flex items-center'],
-  ['.tb-ref-slot', 'hidden'],
-  ['.tb-tracker-wrap', 'inline-flex items-center'],
+
   ['.tb-team-btn', 'gap-[5px] py-0 px-[9px]'],
   ['.tb-team-btn .ui-ic', 'w-[13px] h-[13px] shrink-0'],
   ['.tb-menu-btn', 'relative w-7.5 min-w-7.5 p-0 gap-0 justify-center'],
@@ -387,11 +385,7 @@ export default [
   ['.tb-opt[data-diff-opt="easy"].active', 'bg-emerald-50 border-emerald-500'],
   ['.tb-opt[data-diff-opt="normal"].active', 'bg-blue-50 border-blue-600'],
   ['.tb-opt[data-diff-opt="challenge"].active', 'bg-[#fef2f2] border-[#dc2626]'],
-  [
-    '.tb-opt-spr',
-    'w-8 h-8 rounded-[6px] shrink-0 inline-flex items-center justify-center bg-card [border:1px_solid_var(--border)]',
-  ],
-  ['.tb-st-spr', 'w-7.5 h-7.5 object-contain [image-rendering:pixelated]'],
+
   ['.tb-opt-badge', 'w-7.5 h-7.5 rounded-[6px] shrink-0 inline-flex items-center justify-center text-[14px]'],
   ['.tb-opt-badge-easy', 'bg-[#dcfce7] [border:1px_solid_#86efac]'],
   ['.tb-opt-badge-norm', 'bg-blue-100 [border:1px_solid_#93c5fd]'],
@@ -401,11 +395,7 @@ export default [
   ['.tb-opt-main small', 'text-[10px] text-muted-foreground whitespace-nowrap overflow-hidden text-ellipsis'],
   ['.tb-opt-chk', 'text-[13px] font-black text-amber-600 opacity-0 shrink-0'],
   ['.tb-opt.active .tb-opt-chk', 'opacity-100'],
-  [
-    '.tb-opt-reset',
-    'hidden w-full mt-2 py-1.5 px-2 rounded-[8px] [border:1px_dashed_var(--border)] bg-transparent text-muted-foreground text-[10.5px] font-bold cursor-pointer text-center [transition:color_.12s,_border-color_.12s,_background_.12s]',
-  ],
-  ['.tb-opt-reset:hover', 'text-amber-800 border-amber-500 bg-amber-50'],
+
   ['.tb-dd-btn', 'gap-[5px]'],
   ['.tb-diff-btn', 'min-w-[98px] justify-between'],
   ['html[data-diff="easy"] .tb-diff-btn', 'border-emerald-500 text-emerald-800 bg-emerald-50'],
@@ -607,7 +597,7 @@ export default [
     'html[data-theme="dark"] .ls-live-bar',
     '[background:color-mix(in_srgb,_var(--card)_96%,_transparent)] text-zinc-50 [border-color:rgba(16,185,129,.5)] [box-shadow:0_10px_28px_rgba(0,0,0,.6)]',
   ],
-  ['html[data-theme="dark"] .ls-live-tag', 'text-emerald-300'],
+
   ['html[data-theme="dark"] .ls-live-btn', 'border-[var(--border)] bg-[var(--surface-elevated)] text-zinc-100'],
   [
     'html[data-theme="dark"] .ls-live-btn:hover',
@@ -776,23 +766,7 @@ export default [
   ['.dseg', 'whitespace-nowrap'],
 
   // Editorial Strategy Guide Layout Primitives
-  [
-    '.ed-hero-art',
-    'float-right [shape-outside:margin-box] [shape-margin:14px] w-[clamp(112px,_18vw,_176px)] aspect-square object-contain [margin:2px_0_12px_18px] rounded-[8px] [filter:drop-shadow(0_8px_18px_rgba(9,9,11,.16))] pointer-events-none select-none',
-  ],
-  [
-    '@media (max-width: 640px)',
-    [
-      ['.ed-hero-art', 'float-none [shape-outside:none] block w-[min(148px,_48vw)] [margin:0_auto_12px]'],
-      // Prevent post-hydration CLS on mobile chapter openers (0.0px vertical shift vs SSR preview)
-      ['.ch-banner .ed-hero-art', 'hidden!'],
-    ],
-  ],
-  ['.ed-dropcap', 'leading-[1.68]'],
-  [
-    '.ed-milestone-badge',
-    'inline-flex items-center gap-1.5 py-0.5 px-2.5 rounded-full [border:1px_solid_var(--milestone-border)] [background:var(--milestone-bg)] [color:var(--milestone-fg)] text-[10.5px] font-black tracking-[.05em] uppercase whitespace-nowrap leading-[1.35]',
-  ],
+
   [
     '.ed-scouting-bar',
     'flex items-center justify-between gap-2.5 flex-wrap py-2 px-3 mb-3 rounded-[10px] [background:var(--surface-elevated)] [border:1px_solid_var(--border)] text-[11.5px] leading-[1.35]',
@@ -808,14 +782,6 @@ export default [
     'inline-flex items-center gap-1 py-0.5 px-2 rounded-full [border:1px_solid_var(--milestone-border)] [background:var(--milestone-bg)] [color:var(--milestone-fg)] text-[11px] font-black tabular-nums whitespace-nowrap',
   ],
   ['.ed-scout-diff', 'inline-flex items-center gap-1 ml-auto shrink-0'],
-  [
-    '.ed-legendary-crest',
-    'relative rounded-[8px] py-3 px-4 [background:var(--legendary-bg)] [border:1px_solid_var(--legendary-border)] [border-top:2px_solid_var(--legendary-border)] [color:var(--legendary-fg)] [box-shadow:0_4px_16px_rgba(124,58,237,.10)]',
-  ],
-  [
-    '.ed-legendary-crest-kicker',
-    'text-[10px] font-black uppercase tracking-[.08em] [color:var(--legendary-fg)] mb-0.5',
-  ],
 
   // Compact Row 2 Zone Index button (overrides legacy monospace pill sizing and mouse-click focus ring)
   [

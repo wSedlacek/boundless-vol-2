@@ -1,3 +1,4 @@
+import { STORAGE_KEYS, readStored, writeStored } from './storage';
 import { downloadBytes, downloadUrl } from './download';
 import { profileButton } from './components/ui/button/profile-button';
 import { nuvemaStarter } from './vol3-starters';
@@ -11,7 +12,7 @@ import { campaignZones, completedZones } from './zone-progress';
  * Profile Hub enhancements: badge shelf, Living Dex organizer/exporter, Gen 5 Damage Calc UI,
  * Shiny Hunt Pro controls, shareable Trainer Card PNG export, and OBS overlay URL builder.
  */
-import { findNatureId } from './damage-calc';
+import { findNatureId } from './stat-math';
 import { Option, Schema } from 'effect';
 import { planLivingDexSort, exportLivingDexSave } from './living-dex';
 import type { LivingDexPlan } from './living-dex';
@@ -30,9 +31,9 @@ import { formatGenderBadgeHtml, formatGenderChar, normalizeMonGender } from './p
 import type { DexEntry, MoveRow, TrainerMon, TrainerRec } from './types';
 import '../styles/profile-enhancements.css';
 
-const FAV_SHINIES_KEY = 'bb2_pf_fav_shinies_v1';
-const SH_PRO_KEY = 'bb2_sh_pro_v1';
-const OBS_LAYOUT_KEY = 'bb2_obs_layout_v1';
+const FAV_SHINIES_KEY = STORAGE_KEYS.favoriteShinies;
+const SH_PRO_KEY = STORAGE_KEYS.shinyPro;
+const OBS_LAYOUT_KEY = STORAGE_KEYS.obsLayout;
 
 type ObsLayout = 'both' | 'team' | 'badges';
 
@@ -40,7 +41,7 @@ type ObsDir = 'row' | 'col';
 
 function readObsLayout(): { layout: ObsLayout; dir: ObsDir } {
   try {
-    const raw = JSON.parse(localStorage.getItem(OBS_LAYOUT_KEY) || '{}');
+    const raw = JSON.parse(readStored(OBS_LAYOUT_KEY) || '{}');
     const layout: ObsLayout = raw.layout === 'team' || raw.layout === 'badges' ? raw.layout : 'both';
     const dir: ObsDir = raw.dir === 'col' ? 'col' : 'row';
 
@@ -103,7 +104,7 @@ const SILVALLY_MEMORIES = [
   'Fairy Memory',
 ];
 
-export interface ProfileEnhCtx {
+interface ProfileEnhCtx {
   getPF: () => any;
   getSH: () => any;
   saveSH: () => void;
@@ -968,7 +969,7 @@ export function initProfileEnhancements(ctx: ProfileEnhCtx): {
   const decodeShinyProState = Schema.decodeUnknownOption(Schema.fromJsonString(ShinyProStateSchema));
 
   try {
-    const raw = localStorage.getItem(SH_PRO_KEY);
+    const raw = readStored(SH_PRO_KEY);
 
     if (raw) {
       const decoded = decodeShinyProState(raw);
@@ -993,11 +994,7 @@ export function initProfileEnhancements(ctx: ProfileEnhCtx): {
   }
 
   const saveShPro = () => {
-    try {
-      localStorage.setItem(SH_PRO_KEY, JSON.stringify(shPro));
-    } catch {
-      /* ignore storage error */
-    }
+    writeStored(SH_PRO_KEY, JSON.stringify(shPro));
   };
 
   let shCaptureMode: '' | 'key' | 'pad' = '';
@@ -1350,11 +1347,7 @@ export function initProfileEnhancements(ctx: ProfileEnhCtx): {
   w.pfSetObsLayout = (key: 'layout' | 'dir', value: string) => {
     const next = { ...readObsLayout(), [key]: value };
 
-    try {
-      localStorage.setItem(OBS_LAYOUT_KEY, JSON.stringify(next));
-    } catch {
-      /* ignore storage error */
-    }
+    writeStored(OBS_LAYOUT_KEY, JSON.stringify(next));
   };
 
   injectObsLayoutControls();
@@ -1363,7 +1356,7 @@ export function initProfileEnhancements(ctx: ProfileEnhCtx): {
   let favShinies: Array<string> = []; // Array of `${species}-${form}`
 
   try {
-    const raw = localStorage.getItem(FAV_SHINIES_KEY);
+    const raw = readStored(FAV_SHINIES_KEY);
 
     if (raw) {
       favShinies = JSON.parse(raw);
@@ -1492,11 +1485,7 @@ export function initProfileEnhancements(ctx: ProfileEnhCtx): {
   w.pfShareClearFavs = () => {
     favShinies = [];
 
-    try {
-      localStorage.setItem(FAV_SHINIES_KEY, '[]');
-    } catch {
-      /* ignore storage error */
-    }
+    writeStored(FAV_SHINIES_KEY, '[]');
 
     renderShareCardModal();
   };
@@ -1510,11 +1499,7 @@ export function initProfileEnhancements(ctx: ProfileEnhCtx): {
       favShinies.push(key);
     }
 
-    try {
-      localStorage.setItem(FAV_SHINIES_KEY, JSON.stringify(favShinies));
-    } catch {
-      /* ignore storage error */
-    }
+    writeStored(FAV_SHINIES_KEY, JSON.stringify(favShinies));
 
     renderShareCardModal();
   };

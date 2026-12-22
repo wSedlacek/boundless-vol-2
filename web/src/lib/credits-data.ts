@@ -5,7 +5,7 @@ import { PORT_URL, REPOSITORY, REPOSITORY_URL } from './repository';
  * Rendered by CreditsView.svelte and verified by web/tests/credits.test.ts.
  */
 
-export interface CreditRosterRow {
+interface CreditRosterRow {
   label: string;
   names: string;
 }
@@ -30,7 +30,7 @@ export interface CreditEntry {
   wide?: boolean;
 }
 
-export interface CreditGroup {
+interface CreditGroup {
   id: string;
   anchor: string;
   kicker: string;

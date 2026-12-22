@@ -85,7 +85,7 @@ export function createBurstCoalescer(onFlush: () => void, windowMs = LIVESYNC_BU
   };
 }
 
-export interface ReconnectController {
+interface ReconnectController {
   readonly scheduleNext: () => number;
   readonly reset: () => void;
   readonly cancel: () => void;

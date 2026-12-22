@@ -2,7 +2,7 @@ import { mainDigest, slotDigest } from './bank-digest';
 import { campaignSlots, matchesCampaign } from './vol3-binding';
 import { Data, Effect } from 'effect';
 import type { BoxEntry } from '../box-utils';
-import { NATURE_LIST } from '../damage-calc';
+import { NATURE_LIST } from '../stat-math';
 import { evaluateUnovaRematch, readCustomBoxNames, readHallOfFameCount, readShadowSnapshot } from '../save-flags';
 import type { RematchStatus, ShadowSnapshot } from '../save-flags';
 import type { Difficulty, Starter } from '../types';
@@ -117,9 +117,9 @@ export interface TowerProgress {
   run: { floor: number; room: number; flags: Array<number> } | null;
 }
 
-export interface ParsedSave {
+/** What a save, a live console and the stored profile all describe. */
+export interface SaveProgress {
   tower?: TowerProgress | null;
-  source: 'save' | 'livesync';
   trainer: string | null;
   tid: number | null;
   sid: number | null;
@@ -136,29 +136,33 @@ export interface ParsedSave {
   johtoLeague: boolean;
   hallCount?: number | null;
   rematchStatus?: RematchStatus | null;
-  shadowSnapshot?: ShadowSnapshot | null;
-  shadowIdentity?: string | null;
-  shadowPpUp?: boolean;
   schoolComplete?: boolean;
-  sequence?: number | null;
+  memoryLink?: boolean;
+  vol3?: Vol3SaveSummary | null;
   caughtIds: Array<number>;
   seenIds: Array<number>;
   shinySpeciesIds: Array<number>;
   ownedForms: Array<string>;
   ownedItemIds: Array<number>;
+  bagItems?: Array<number>;
   trainerWins: Array<number>;
   activeFlags: Array<number>;
   workVars: Record<number, number>;
   grottoVisitedMask: number;
   completedTradeIds: Array<number>;
-  visitedZones?: Array<number>;
   party: Array<ParsedMon>;
+}
+
+export interface ParsedSave extends SaveProgress {
+  source: 'save' | 'livesync';
+  shadowSnapshot?: ShadowSnapshot | null;
+  shadowIdentity?: string | null;
+  shadowPpUp?: boolean;
+  sequence?: number | null;
+  visitedZones?: Array<number>;
   boxes?: Record<number, StoredBox>;
   boxesTotal?: number;
   battle?: LiveBattleState | null;
-  bagItems?: Array<number>;
-  memoryLink?: boolean;
-  vol3?: Vol3SaveSummary | null;
 }
 
 export interface SaveParseOptions {

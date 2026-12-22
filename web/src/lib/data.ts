@@ -481,8 +481,7 @@ const sectionPayload = Schema.Struct({
   blocks: blockList,
   packs: Schema.optionalKey(Schema.mutable(Schema.Array(packMeta))),
 });
-export type BlockPackMeta = typeof packMeta.Type;
-export type SectionChunkPayload = typeof sectionPayload.Type;
+type SectionChunkPayload = typeof sectionPayload.Type;
 
 let _onPackEvict: ((url: string) => void) | null = null;
 let _cachedMaxPacks: number | null = null;

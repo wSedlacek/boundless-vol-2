@@ -3,7 +3,7 @@ import { PF_DATA } from '../../data';
 import type { PfData } from '../../types';
 import { GYM_BADGES, esc } from '../../assets';
 import type { GuideEdition } from '../../state.svelte';
-import { ACT_ONE_BADGES } from '../../guide/campaign-progress';
+import { ACT_ONE_BADGES } from '../../act-one-index';
 import type { GymBadgeMeta } from '../../types';
 
 type Badge = GymBadgeMeta & { anchor?: string };

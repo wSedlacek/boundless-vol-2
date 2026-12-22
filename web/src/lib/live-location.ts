@@ -1,9 +1,10 @@
+import { normalizePlace } from './text-utils';
 import { get, writable } from 'svelte/store';
 import type { Writable } from 'svelte/store';
 import type { MapBoundsDataset, MapBoundsTuple, WorldMapDataset, WorldMapNode } from './extras-data';
 import type { MapMeta } from './types';
 
-export type LiveLocationSource = 'livesync' | 'save' | null;
+type LiveLocationSource = 'livesync' | 'save' | null;
 
 export interface LiveWorldPosition {
   /** World fx32 coordinate (worldX = x / 4096, tileX = x >> 16). */
@@ -39,7 +40,7 @@ export interface LiveLocationState {
   readonly updatedAt: number;
 }
 
-export type LivePeerStatus = 'connecting' | 'live' | 'error' | 'off';
+type LivePeerStatus = 'connecting' | 'live' | 'error' | 'off';
 
 export interface LivePeerSession {
   readonly id: string;
@@ -56,7 +57,7 @@ export interface LivePeerSession {
   readonly updatedAt: number;
 }
 
-export const PEER_COLORS: ReadonlyArray<string> = ['#f59e0b', '#a855f7', '#f43f5e', '#06b6d4', '#fb923c', '#ec4899'];
+const PEER_COLORS: ReadonlyArray<string> = ['#f59e0b', '#a855f7', '#f43f5e', '#06b6d4', '#fb923c', '#ec4899'];
 
 export function pickPeerColor(index: number): string {
   const safe = Math.abs(Math.floor(index)) % PEER_COLORS.length;
@@ -74,7 +75,7 @@ const TRAIL_CORNER_EPS_FX = 0x10_00;
 /** Jumps larger than 6 tiles break the trail so warps/flies never draw lines across walls. */
 export const TRAIL_BREAK_JUMP_FX = 6 * 0x1_00_00;
 
-export const EMPTY_LIVE_LOCATION: LiveLocationState = {
+const EMPTY_LIVE_LOCATION: LiveLocationState = {
   connected: false,
   source: null,
   sessionId: '',
@@ -564,22 +565,7 @@ export function facingAngleDeg(facing: number | null | undefined): number | null
   }
 }
 
-export function facingLabel(facing: number | null | undefined): string {
-  switch (facing) {
-    case 0:
-      return 'N';
-    case 1:
-      return 'S';
-    case 2:
-      return 'W';
-    case 3:
-      return 'E';
-    default:
-      return '';
-  }
-}
-
-export interface ProjectedMapPoint {
+interface ProjectedMapPoint {
   readonly xPct: number;
   readonly yPct: number;
   readonly clampedX: number;
@@ -702,7 +688,7 @@ export function projectLiveTrailForMap(
   return segments;
 }
 
-export interface LiveAtlasMatch {
+interface LiveAtlasMatch {
   readonly mapKey: string;
   readonly point: ProjectedMapPoint;
 }
@@ -920,14 +906,6 @@ const WORLD_NODE_NAME_RULES: ReadonlyArray<readonly [nodeId: string, patterns: R
 
 const ROUTE_NUM_RE = /^route\s+(\d+)$/;
 
-function normPlace(s: string): string {
-  return String(s || '')
-    .toLowerCase()
-    .replaceAll(/[’‘]/g, "'")
-    .replaceAll(/\s+/g, ' ')
-    .trim();
-}
-
 function patternMatchesTitle(title: string, pattern: string): boolean {
   const m = ROUTE_NUM_RE.exec(pattern);
   if (m) {
@@ -939,7 +917,7 @@ function patternMatchesTitle(title: string, pattern: string): boolean {
 }
 
 function matchNodeIdByName(rawName: string): string | null {
-  const title = normPlace(rawName);
+  const title = normalizePlace(rawName);
   if (!title) {
     return null;
   }
@@ -960,7 +938,7 @@ function matchNodeIdByName(rawName: string): string | null {
   return bestId;
 }
 
-export interface LiveWorldMapTarget {
+interface LiveWorldMapTarget {
   readonly region: 'unova' | 'johto';
   readonly node: WorldMapNode;
 }

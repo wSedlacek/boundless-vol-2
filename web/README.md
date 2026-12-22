@@ -18,7 +18,7 @@ Use `bun add` and `bun remove` for dependency changes. Commit `bun.lockb` with t
 
 - `bun run verify` runs the same checks, tests and production builds as CI and Pages. Use Node 24 and install xdelta3 for the decoder tests.
 - `bun run check` checks the application, Svelte components, tests, build configuration and tooling. It also enforces formatting and zero lint diagnostics. Use `bun run fmt` to format sources.
-- `bun run test` runs Vitest. `bun run test:bun` runs the same suite with Bun. `bun run test:rules` runs custom lint rule tests with Node (upstream `oxlint/plugins-dev` `RuleTester` throws on Bun).
+- `bun run test` runs Vitest. `bun run test:bun` runs the same suite with Bun for a faster local check. CI runs Vitest only. `bun run test:rules` runs custom lint rule tests with Node (upstream `oxlint/plugins-dev` `RuleTester` throws on Bun).
 - `bun run build` writes the app to `dist/`. `bun run build:lib` produces the decoder and declarations in `dist-lib/`. Both commands fail on build warnings. For a separate plugin timing report, run `GUIDE_PROFILE_BUILD=1 bun run vp build`.
 - `bun run staged` checks staged web source files on demand. It does not install a repository-wide Git hook.
 - `bun run vp --help` lists the local CLI commands. Localization has its own [review and verification process](i18n/README.md).
@@ -40,7 +40,7 @@ The guide stays a static PWA. [Svelte Effect Runtime](https://github.com/artisan
 The adapter uses SER's top-level `yield*`. The Vite plugin compiles it, and the Svelte check and localization scanner use the same transform. Standalone Oxlint and Oxfmt cannot parse that syntax, so the adapter alone is excluded. The programs and their call sites remain checked.
 
 - Compose the lazy `loadCore`, `loadDex` and related programs directly in a view. Use `asLoader` only where an existing browser or guide callback requires a Promise. Keep optional failures local to the feature that can recover.
-- `src/lib/guide-query.ts` gives TanStack Query ownership of each shared request. Interrupting a view detaches its waiter. Cancelling a query interrupts the underlying transport. Validate incoming chapter data before caching and install shared registries once per dataset.
+- `src/lib/guide-query.ts` owns each shared request as an Effect fiber. Interrupting a view detaches its waiter. Cancelling a query interrupts the underlying transport. Validate incoming chapter data before caching and install shared registries once per dataset.
 - `src/lib/requests.ts` keeps the request deadline active through body consumption. LiveSync bypasses the cache and never retries writes. Supply `HttpTransport` with `Effect.provideService` to test a program in isolation.
 - `src/lib/patch-stream.ts` reads parts in order at the consumer’s pace. A checksum failure stops the stream before the next part opens. The patch worker acknowledges cancellation after cleaning up partial output.
 - `src/lib/save-vault.ts` scopes each database connection to one transaction. Queue IndexedDB requests synchronously and report success only after commit. In tests, supply `VaultStorage` or `PatchWorker` to isolate browser services.

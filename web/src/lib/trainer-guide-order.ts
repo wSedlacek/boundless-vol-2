@@ -1,12 +1,12 @@
 /** Walkthrough appearance order for Trainer Dex rows. */
 
-export interface TrainerGuideRec {
+interface TrainerGuideRec {
   n?: string;
   a?: string;
   ch?: string;
 }
 
-export interface GuideSectionHtml {
+interface GuideSectionHtml {
   html: string;
 }
 
@@ -70,7 +70,7 @@ function addGroup(groups: Map<number, Set<number>>, tids: ReadonlyArray<number>)
   }
 }
 
-export function trainerGuideGroups(
+function trainerGuideGroups(
   trainers: Record<string, TrainerGuideRec>,
   trTidToKey: Record<string, string>,
 ): Map<number, number[]> {

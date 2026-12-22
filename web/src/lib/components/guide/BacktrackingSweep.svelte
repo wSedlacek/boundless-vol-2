@@ -1,7 +1,7 @@
 <script lang="ts">
   import PageHeader from '$lib/components/layout/PageHeader.svelte';
   import { t } from '$lib/i18n';
-  import { backtrackAnchor } from '$lib/vol3-lookup';
+  import { backtrackAnchor } from '$lib/vol3-anchors';
   import { buildVol3BacktrackingData } from '$lib/vol3-walkthrough';
   import type { ReturnPhase } from '$lib/vol3-walkthrough';
   import RouteFolio from './RouteFolio.svelte';

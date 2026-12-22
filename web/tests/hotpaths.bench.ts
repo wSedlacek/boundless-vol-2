@@ -5,7 +5,7 @@ import { buildSectionSkeletonHtml, buildVBlockSkeletonHtml } from '../src/lib/gu
 import { placeMarkers } from '../src/lib/atlas-layout';
 import { MAPS_META, DEX_IDX, getDexQuickBlobs } from '../src/lib/data';
 import { resolveWhereMapTarget } from '../src/lib/where-map';
-import { findNatureId, NATURE_LIST } from '../src/lib/damage-calc';
+import { findNatureId, NATURE_LIST } from '../src/lib/stat-math';
 import { buildLivingDexCatalog, crc16Ccitt } from '../src/lib/living-dex';
 import { filterAndSortBoxMons } from '../src/lib/box-utils';
 import { lookupInstantTranslation, registerStaticLangPack } from '../src/lib/i18n-content';

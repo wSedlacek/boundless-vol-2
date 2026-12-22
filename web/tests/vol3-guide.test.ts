@@ -1,5 +1,4 @@
 import curriculum from '../../data/vol3/curriculum.json';
-import { firstJourney } from '../src/lib/legendary-encounters';
 import zones from '../../data/vol3/field_events.json';
 import { guideData } from '../src/lib/vol3-guide-data';
 import { actOneMapEncounters } from '../src/lib/guide/act-one-encounters';
@@ -14,14 +13,9 @@ import { readFileSync } from 'node:fs';
 
 import { actOneMapLinks, actOneRegion } from '../src/lib/guide/act-one-map';
 import worldMap from '../public/extras/world_map.json';
-import {
-  ACT_ONE_KEYS,
-  machineProgressKey,
-  ACT_ONE_BADGES,
-  actOnePinKey,
-  addCampaignTotals,
-  trainerProgressSummary,
-} from '../src/lib/guide/campaign-progress';
+import { machineProgressKey, addCampaignTotals, trainerProgressSummary } from '../src/lib/guide/campaign-progress';
+import { ACT_ONE_KEYS, ACT_ONE_BADGES, FIRST_JOURNEY } from '../src/lib/act-one-index';
+import { actOnePinKey } from '../src/lib/guide/act-one-progress';
 import { badgeProgress, campaignBadgeMasks } from '../src/lib/components/guide/badges';
 import { computeTrackerStats } from '../src/lib/guide/tracker';
 import { battleMon, battleTrainer, campaignTrainers, trainerProgressEntry } from '../src/lib/guide/battle-records';
@@ -62,49 +56,50 @@ import {
   getVol3BossEditorial,
   getVol3ExtraBossMeta,
   getVol3LandmarkWorld,
-  vol3AdjustedLevel,
   vol3ChapterForBoss,
   vol3ChapterForRoute,
   vol3ChapterForStatic,
   vol3MethodUnlockPhase,
 } from '../src/lib/vol3-walkthrough';
+import { vol3AdjustedLevel } from '../src/lib/level-caps-data';
 
 import { journeySteps } from '../src/lib/guide/journey-steps';
 import { VOL3_BOSS_EDITORIAL, VOL3_CHAPTER_EDITORIAL, VOL3_EXTRA_BOSS_META } from '../src/lib/vol3-editorial';
-import {
-  actOneChapterForAnchor,
-  actOneTargetForAnchor,
-  actOneTrainerDestinations,
-  buildChapterTimeline,
-  chapterStops,
-} from '../src/lib/vol3-timeline';
+import { actOneTrainerDestinations, buildChapterTimeline, chapterStops } from '../src/lib/vol3-timeline';
+import { actOneChapterForAnchor, actOneTargetForAnchor } from '../src/lib/act-one-index';
 import cards from '../src/lib/vol3-gifts.json';
+import actOneIndex from '../src/lib/act-one-index.json';
+import { loadActOneData } from '../src/lib/act-one';
+import { buildActOneIndex } from '../scripts/lib/act-one-index';
 import { isVol3WalkthroughAnchor } from '../src/lib/router';
 import {
-  bossAnchorId,
-  routeAnchorId,
-  staticAnchorId,
-  backtrackAnchor,
   buildVol3SearchRecords,
   getVol3SpeciesSummary,
   trilogyMethods,
   keepBaseLocation,
 } from '../src/lib/vol3-lookup';
+import { bossAnchorId, routeAnchorId, staticAnchorId, backtrackAnchor } from '../src/lib/vol3-anchors';
 
 const PUBLIC_DIR = fileURLToPath(new URL('../public', import.meta.url));
 
 const retainsEncounter = (method: string, id = 106) =>
   keepBaseLocation(`Route (Main) ${String.fromCharCode(0x20_14)} ${method} 5% · Lv 24–27||||#enc-card-${id}`);
 
+await loadActOneData();
+
+test('the eager Act 1 index matches the full data (run bun run build:act-one)', () => {
+  expect(actOneIndex as unknown).toEqual(buildActOneIndex());
+});
+
 describe('Vol. 3 Trilogy guide lookup', () => {
   test('keeps first journey captures out of the later encounter lists', () => {
-    expect(firstJourney.size).toBe(13);
+    expect(FIRST_JOURNEY.size).toBe(13);
     expect(keepBaseLocation('Victory Road||||#static-967-0')).toBe(true);
-    for (const id of firstJourney.keys()) {
+    for (const id of FIRST_JOURNEY.keys()) {
       expect(keepBaseLocation('Location||||#leg-' + id + '-0')).toBe(false);
       expect(keepBaseLocation('Location||||#static-' + id + '-0')).toBe(false);
     }
-    expect(firstJourney.get(643)?.level).toBe(50);
+    expect(FIRST_JOURNEY.get(643)?.level).toBe(50);
     expect(keepBaseLocation('Dragonspiral Tower||||#static-644-0')).toBe(true);
     expect(keepBaseLocation('Johto||||#leg-144-1')).toBe(true);
   });
@@ -995,7 +990,7 @@ test('Campaign narrative keeps internal era names and navigation labels out of t
     ...guideData.successionRoutes.map((route) => route.note),
     ...guideData.bosses.flatMap((boss) => [boss.bw1Lesson, boss.bw2Contrast]),
     ...guideData.extraBosses.map((boss) => boss.note),
-    ...VOL3_HILBERT_CHAPTERS.flatMap((ch) => [ch.leadProse, ...ch.objectives]),
+    ...VOL3_HILBERT_CHAPTERS.flatMap((ch) => [ch.guidance, ch.leadProse, ...ch.objectives]),
   ];
   for (const text of narrative) {
     expect(text).not.toMatch(/\b(?:BW[12]|Act (?:I{1,3}|[123]))\b/i);

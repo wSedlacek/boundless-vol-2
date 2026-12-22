@@ -1,6 +1,8 @@
+import { readStored, writeStored } from '../storage';
+
 export function loadStoredList(key: string): string[] {
   try {
-    const saved: unknown = JSON.parse(localStorage.getItem(key) ?? '[]');
+    const saved: unknown = JSON.parse(readStored(key) ?? '[]');
     if (Array.isArray(saved)) {
       return saved.filter((value): value is string => typeof value === 'string');
     }
@@ -11,9 +13,5 @@ export function loadStoredList(key: string): string[] {
 }
 
 export function saveStoredList(key: string, values: Iterable<string>) {
-  try {
-    localStorage.setItem(key, JSON.stringify([...values]));
-  } catch {
-    /*Session only.*/
-  }
+  writeStored(key, JSON.stringify([...values]));
 }

@@ -1,5 +1,5 @@
 import type { GuideWindow } from './guide/engine-context';
-import { getVol3SpeciesMeta } from './vol3-walkthrough';
+import { STARTER_FORMS } from './act-one-index';
 import type { Starter } from './types';
 import type { Vol3BossRoster, Vol3ExtraBoss, Vol3GymBoss } from './vol3-walkthrough';
 
@@ -68,8 +68,8 @@ export function rivalBranches(boss: Vol3GymBoss | Vol3ExtraBoss): Record<PickedS
 
 export function setNuvemaStarter(starter: Starter) {
   (window as GuideWindow).selectGift?.(NUVEMA_STARTER, starter, {
-    snivy: String(getVol3SpeciesMeta('Snivy')?.i ?? ''),
-    tepig: String(getVol3SpeciesMeta('Tepig')?.i ?? ''),
-    oshawott: String(getVol3SpeciesMeta('Oshawott')?.i ?? ''),
+    snivy: String(STARTER_FORMS.snivy),
+    tepig: String(STARTER_FORMS.tepig),
+    oshawott: String(STARTER_FORMS.oshawott),
   });
 }

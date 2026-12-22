@@ -1,6 +1,6 @@
 import { chapterNames } from './guide/chapter-names';
 import type { AtlasFrame } from './components/guide/atlas-frame';
-import { calcRawStat, getNatureMultipliers, NATURE_LIST } from './damage-calc';
+import { calcRawStat, getNatureMultipliers, NATURE_LIST } from './stat-math';
 import { STAT_LABELS } from './components/guide/stats';
 import { guideData as rawData } from './vol3-guide-data';
 import rawTrainers from './vol3-trainers.json';
@@ -8,8 +8,9 @@ import { VOL3_BOSS_EDITORIAL, VOL3_CHAPTER_EDITORIAL, VOL3_EXTRA_BOSS_META } fro
 import type { Vol3BossEditorial, Vol3ChapterEditorial } from './vol3-editorial';
 import type { V2MoveCategory, V2RosterMon, V2StatEntry } from './guide/editorial-bosses';
 import type { Difficulty } from './types';
+import { vol3AdjustedLevel } from './level-caps-data';
 
-export interface Vol3SpeciesMeta {
+interface Vol3SpeciesMeta {
   readonly d: number;
   readonly abilities: ReadonlyArray<string>;
   readonly i: number;
@@ -19,7 +20,7 @@ export interface Vol3SpeciesMeta {
   readonly st: ReadonlyArray<number>;
 }
 
-export interface Vol3MoveMeta {
+interface Vol3MoveMeta {
   readonly id: string;
   readonly t: string;
   readonly c: V2MoveCategory;
@@ -42,7 +43,7 @@ export interface Vol3HiddenItem {
   readonly itemKey: string;
 }
 
-export interface Vol3WorldTrainerMon extends Vol3BossMon {
+interface Vol3WorldTrainerMon extends Vol3BossMon {
   readonly ability: string;
 }
 
@@ -83,7 +84,7 @@ export interface Vol3AreaMapPins {
   readonly pins: ReadonlyArray<Vol3MapPin>;
 }
 
-export interface Vol3LandmarkWorldData {
+interface Vol3LandmarkWorldData {
   readonly layers?: ReadonlyArray<string>;
   readonly items: ReadonlyArray<Vol3PickupItem>;
   readonly hidden: ReadonlyArray<Vol3HiddenItem>;
@@ -118,7 +119,7 @@ export function getVol3LandmarkWorld(landmarkId: string): Vol3LandmarkWorldData 
 
 export const VOL3_WORLD_TRAINERS = trainersDataset;
 
-export interface Vol3RouteTrainer {
+interface Vol3RouteTrainer {
   readonly tid: number;
   readonly className: string;
   readonly name: string;
@@ -200,7 +201,7 @@ export interface Vol3StaticItem {
   readonly note: string;
 }
 
-export interface Vol3SuccessionRoute {
+interface Vol3SuccessionRoute {
   readonly location: string;
   readonly anchors: ReadonlyArray<string>;
   readonly migratedOut: ReadonlyArray<string>;
@@ -215,13 +216,13 @@ export interface Vol3Bw2Route {
   readonly methods: Readonly<Record<string, readonly Vol3EncounterEntry[]>>;
 }
 
-export interface Vol3JohtoRoute {
+interface Vol3JohtoRoute {
   readonly name: string;
   readonly encId: number;
   readonly entries: ReadonlyArray<Vol3EncounterEntry>;
 }
 
-export interface Vol3JohtoBoss {
+interface Vol3JohtoBoss {
   readonly training: Readonly<Record<string, TrainingProfiles>>;
   readonly tid: number;
   readonly name: string;
@@ -285,6 +286,8 @@ export interface Vol3Act1ChapterSpec {
   readonly capLabel: string;
   readonly accent: string;
   readonly badgeBossKey: string;
+  /** One line for the objective card. The chapter page shows leadProse. */
+  readonly guidance: string;
   readonly leadProse: string;
   readonly objectives: ReadonlyArray<string>;
   readonly highlights: ReadonlyArray<string>;
@@ -371,16 +374,6 @@ export function trainerStats(base: readonly number[], level: number, profile: re
 
 export function act1TrainerId(tid: number) {
   return tid >= trainersDataset.guestBase ? tid : trainersDataset.trainerBase + tid;
-}
-
-export function vol3AdjustedLevel(baseLevel: number, diff: Difficulty): number {
-  if (diff === 'easy') {
-    return Math.max(5, baseLevel - 2);
-  }
-  if (diff === 'challenge') {
-    return Math.min(100, baseLevel + (baseLevel >= 48 ? 2 : 1));
-  }
-  return baseLevel;
 }
 
 export function buildVol3RosterMons(roster: Vol3BossRoster, diff: Difficulty): ReadonlyArray<V2RosterMon> {
@@ -497,6 +490,7 @@ export const VOL3_HILBERT_CHAPTERS: ReadonlyArray<Vol3Act1ChapterSpec> = [
     capLabel: 'Cap Lv 15',
     accent: '#10b981',
     badgeBossKey: 'bw1_gym1_striaton',
+    guidance: 'Choose your first partner, battle N in Accumula Town, and earn your first Badge in Striaton City.',
     leadProse:
       'Two years before Aspertia City, you join Hilbert in Nuvema Town. Open Professor Juniper’s gift box with Cheren and Bianca, battle through your wrecked bedroom, and travel north past Route 1 into Accumula Town where Ghetsis makes Team Plasma’s first speech and N tests your partner. Claim your elemental monkey counter in the Dreamyard before challenging Cilan, Chili, or Cress in Striaton Gym.',
     objectives: [
@@ -532,6 +526,7 @@ export const VOL3_HILBERT_CHAPTERS: ReadonlyArray<Vol3Act1ChapterSpec> = [
     capLabel: 'Cap Lv 21',
     accent: '#8b5cf6',
     badgeBossKey: 'bw1_gym2_lenora',
+    guidance: 'Clear Wellspring Cave with Cheren, battle N in Nacrene City, and earn the Basic Badge.',
     leadProse:
       'Follow Route 3 past the Day Care to drive Team Plasma out of Wellspring Cave alongside Cheren, then detour into Pinwheel Forest Outer for Fighting and Steel recruits before stepping into Nacrene City. N ambushes you outside the Museum with a three-Pokemon team, and Lenora’s basement library hides a tough trio of opponents. Prepare for Intimidate Herdier, Sitrus Berry Audino, and Chople Berry Watchog.',
     objectives: [
@@ -565,6 +560,7 @@ export const VOL3_HILBERT_CHAPTERS: ReadonlyArray<Vol3Act1ChapterSpec> = [
     capLabel: 'Cap Lv 25',
     accent: '#16a34a',
     badgeBossKey: 'bw1_gym3_burgh',
+    guidance: 'Recover the Dragon Skull, cross Skyarrow Bridge, and earn the Insect Badge.',
     leadProse:
       'Track Team Plasma through Pinwheel Forest Inner to recover the Dragon Skull, then cross Skyarrow Bridge into Unova’s metropolis. Rescue Bianca’s Munna on Castelia Street, face Burgh’s Mega Scolipede inside the honey-wall Gym to earn Scolipite, and sail from Castelia Liberty Pier right after Badge 3 to encounter Lv 25 Victini before clearing Bianca and Cheren on Route 4.',
     objectives: [
@@ -593,6 +589,7 @@ export const VOL3_HILBERT_CHAPTERS: ReadonlyArray<Vol3Act1ChapterSpec> = [
     capLabel: 'Cap Lv 30',
     accent: '#eab308',
     badgeBossKey: 'bw1_gym4_elesa',
+    guidance: 'Collect the Key Stone in the Desert Resort, battle N in Nimbasa City, and earn the Bolt Badge.',
     leadProse:
       'Lenora and Professor Juniper have made a discovery near Relic Castle. Meet them in the Desert Resort for the Ancient Key Stone and Scolipite, then pick a Cover or Plume Fossil. In Nimbasa, ride the Ferris wheel with N before you face Elesa and her Mega Manectric. Once you have the Bolt Badge, look for Lv 35 Tapu Lele in Lostlorn Forest.',
     objectives: [
@@ -628,6 +625,7 @@ export const VOL3_HILBERT_CHAPTERS: ReadonlyArray<Vol3Act1ChapterSpec> = [
     capLabel: 'Cap Lv 35',
     accent: '#b45309',
     badgeBossKey: 'bw1_gym5_clay',
+    guidance: 'Defeat Cheren on Route 5, find Team Plasma in Driftveil City, and earn the Quake Badge.',
     leadProse:
       'Beat Cheren on Route 5 so Elesa lowers Driftveil Drawbridge, then investigate the Cold Storage warehouses south of Driftveil. Flush Zinzolin out of the freezer, grab TM55 Scald outside, conquer Clay’s Excadrill and Mega Camerupt (Cameruptite), and step back into the freezer at Badge 5+ to challenge Lv 40 Articuno before heading onto Route 6.',
     objectives: [
@@ -662,6 +660,7 @@ export const VOL3_HILBERT_CHAPTERS: ReadonlyArray<Vol3Act1ChapterSpec> = [
     capLabel: 'Cap Lv 40',
     accent: '#0284c7',
     badgeBossKey: 'bw1_gym6_skyla',
+    guidance: 'Cross Chargestone Cave, ring the bell in Celestial Tower, and earn the Jet Badge.',
     leadProse:
       'Collect the Lucky Egg from Professor Juniper at Chargestone Cave’s entrance, push magnetic stones past Team Plasma and N (B2F), and emerge into Mistralton City. Scale Celestial Tower on Route 7 to ring the bell for Skyla, weather Mega Aerodactyl inside Mistralton’s cannon Gym to earn Aerodactylite, and unlock both the Zapdos shrine in Chargestone Cave B2F and Spectrier in Celestial Tower 1F.',
     objectives: [
@@ -697,6 +696,7 @@ export const VOL3_HILBERT_CHAPTERS: ReadonlyArray<Vol3Act1ChapterSpec> = [
     capLabel: 'Cap Lv 44',
     accent: '#06b6d4',
     badgeBossKey: 'bw1_gym7_brycen',
+    guidance: 'Cross Twist Mountain, defeat Brycen in Icirrus City, and climb Dragonspiral Tower.',
     leadProse:
       'Meet Cheren at Twist Mountain’s archway (earning HM03 Surf from Alder right after), wind through the mine shafts into Icirrus City, and slide across Brycen’s Hail & Mega Froslass ice Gym. Claim Keldeo in Moor of Icirrus, climb Dragonspiral Tower as N awakens the Legendary Dragon, and race back to Relic Castle for the counterpart stone.',
     objectives: [
@@ -735,6 +735,7 @@ export const VOL3_HILBERT_CHAPTERS: ReadonlyArray<Vol3Act1ChapterSpec> = [
     capLabel: 'Cap Lv 48 / 55 / 58',
     accent: '#6366f1',
     badgeBossKey: 'bw1_climax_ghetsis',
+    guidance: 'Earn the Legend Badge, defeat the Elite Four, and stop Ghetsis at N’s Castle.',
     leadProse:
       'Defeat Bianca on Route 8 and cross Tubeline Bridge past Shopping Mall Nine into Opelucid City. Topple Drayden or Iris’s six-Pokemon Dragon squad and Mega Ampharos (Ampharosite), march down Route 10 (home to Ogerpon and Cheren’s final main-story duel), climb Victory Road, sweep the Elite Four at Cap 55, awaken Reshiram inside N’s Castle, and defeat King N and Ghetsis (Mega Tyranitar, Tyranitarite) at Cap 58.',
     objectives: [
@@ -775,6 +776,7 @@ export const VOL3_HILBERT_CHAPTERS: ReadonlyArray<Vol3Act1ChapterSpec> = [
     capLabel: 'Cap Lv 75',
     accent: '#a855f7',
     badgeBossKey: 'bw1_post_alder',
+    guidance: 'Travel back with Celebi, explore eastern Unova, and challenge Alder.',
     leadProse:
       'After Hilbert and Rosa meet, Celebi can take you back to the days after Ghetsis fell. The road east of Opelucid City is open at last. Visit Looker for the Super Rod, travel Routes 11–15, then take on the League and Alder. You can go to Johto first and come back whenever you like.',
     objectives: [
@@ -823,7 +825,6 @@ export function reunionTraining(tid: number, species: number, difficulty: Diffic
 }
 export const VOL3_STARTER_NAMES: ReadonlySet<string> = new Set(dataset.summary.bw1Starters);
 export const VOL3_SUMMARY = dataset.summary;
-export const VOL3_MEGA_ORIGIN = dataset.megaOrigin;
 
 export function vol3ChapterForRoute(routeName: string): string | null {
   for (const ch of VOL3_HILBERT_CHAPTERS) {
@@ -843,10 +844,10 @@ export function vol3ChapterForBoss(bossName: string): string | null {
   return null;
 }
 
-export const VOL3_SURF_UNLOCK_CHAPTER_IDX = 6; // Ch. 7: Alder gives HM03 Surf at Twist Mountain Gate
+const VOL3_SURF_UNLOCK_CHAPTER_IDX = 6; // Ch. 7: Alder gives HM03 Surf at Twist Mountain Gate
 export const VOL3_ROD_UNLOCK_CHAPTER_IDX = 8; // Ch. 9: Looker gives the Super Rod after the reunion
 
-export type Vol3UnlockPhase = 'now' | 'surf' | 'rod' | 'postgame';
+type Vol3UnlockPhase = 'now' | 'surf' | 'rod' | 'postgame';
 
 const SURF_METHODS: ReadonlySet<string> = new Set(['Surf', 'Rippling Surf']);
 const ROD_METHODS: ReadonlySet<string> = new Set(['Super Rod', 'Rippling Rod']);
@@ -862,11 +863,7 @@ export function vol3MethodUnlockPhase(method: string, chapterIdx: number): Vol3U
   return 'now';
 }
 
-export function vol3TrainerUnlockPhase(
-  trainer: Vol3WorldTrainer,
-  chapterIdx: number,
-  chapterCap: number,
-): Vol3UnlockPhase {
+function vol3TrainerUnlockPhase(trainer: Vol3WorldTrainer, chapterIdx: number, chapterCap: number): Vol3UnlockPhase {
   if (chapterIdx < VOL3_ROD_UNLOCK_CHAPTER_IDX && trainer.minLv >= 55 && chapterCap < 55) {
     return 'postgame';
   }
@@ -876,7 +873,7 @@ export function vol3TrainerUnlockPhase(
   return 'now';
 }
 
-export function vol3AreaItemsNeedSurf(areaName: string, chapterIdx: number): boolean {
+function vol3AreaItemsNeedSurf(areaName: string, chapterIdx: number): boolean {
   return chapterIdx < VOL3_SURF_UNLOCK_CHAPTER_IDX && SURF_ONLY_ITEM_AREAS.has(areaName);
 }
 

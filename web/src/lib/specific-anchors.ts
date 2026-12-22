@@ -4,7 +4,7 @@
  * Reference & Appendix pages so no link ever dumps the user at a generic page top.
  */
 
-export function normItemAnchorKey(raw: string): string {
+function normItemAnchorKey(raw: string): string {
   return String(raw || '')
     .toLowerCase()
     .normalize('NFKD')
@@ -523,7 +523,7 @@ export function resolveDexSpecialAnchor(rawAnchor: string, locText: string, full
   return anc;
 }
 
-export interface TrainerAnchorEntry {
+interface TrainerAnchorEntry {
   readonly n?: string | undefined;
   readonly loc?: string | undefined;
   readonly a?: string | undefined;

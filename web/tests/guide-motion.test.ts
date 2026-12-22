@@ -115,7 +115,7 @@ describe('guide motion system', () => {
       '../src/components/PokedexView.svelte',
       '../src/components/CreditsView.svelte',
       '../src/components/FeaturesView.svelte',
-      '../src/components/tool-route.svelte',
+      '../src/components/ToolRoute.svelte',
     ];
 
     for (const file of files) {

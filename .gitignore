@@ -45,6 +45,7 @@ screenshots/
 !web/public/extras/*.png
 !web/public/art/trainers/bw1/*.png
 !web/src/assets/unova-badges.png
+!web/public/social-card.png
 *.jpg
 *.jpeg
 *.mp4

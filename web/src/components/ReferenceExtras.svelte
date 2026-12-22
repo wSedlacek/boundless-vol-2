@@ -2,7 +2,7 @@
   import CategoryIcon from '$lib/components/guide/CategoryIcon.svelte';
   import TypeIcon from '$lib/components/guide/TypeIcon.svelte';
   import TeamMemberCard from '$lib/components/guide/TeamMemberCard.svelte';
-  import { calcRawStat, findNatureId, getNatureMultipliers } from '$lib/damage-calc';
+  import { calcRawStat, findNatureId, getNatureMultipliers } from '$lib/stat-math';
   import * as Collapsible from '$lib/components/ui/collapsible';
   import { trainerExplorer } from '$lib/profile-controls.svelte';
   import { popcount } from '$lib/profile/campaign-badges';
@@ -41,7 +41,7 @@
   let FacilityRosterComp = $state.raw<Component<any> | null>(null);
   let rosterError = $state<{ readonly stale: boolean } | null>(null);
   const facilityRosterModule = resilientLazyModule(
-    () => import('./facility-roster.svelte'),
+    () => import('./FacilityRoster.svelte'),
     (mod) => {
       rosterError = null;
       FacilityRosterComp = mod.default;

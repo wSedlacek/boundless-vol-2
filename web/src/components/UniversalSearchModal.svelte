@@ -624,6 +624,95 @@
   });
 </script>
 
+{#snippet resultContent(
+  item: SearchEntry | RecentSearchRecord,
+  isActive: boolean,
+  tokens: readonly string[] = [],
+  done = false,
+)}
+  {@const moveSlug = moveTypeSlug(item)}
+  {@const mCat = resolveMoveCat(item)}
+  <div
+    class={[
+      'us-thumb flex shrink-0 items-center justify-center overflow-hidden text-muted-foreground transition-colors',
+      (item.monSprite && MON_IMG[item.monSprite]) ||
+      (item.trSprite && TR_SPR_IMG[item.trSprite]) ||
+      (item.itemIcon && ITEM_ICONS[item.itemIcon]) ||
+      (item.cat === 'move' && moveSlug)
+        ? 'size-8 rounded-[4px] border border-border bg-background'
+        : 'is-icon-only size-5 border-0 bg-transparent rounded-none',
+      isActive && 'text-foreground!',
+    ]}
+  >
+    {#if item.monSprite && MON_IMG[item.monSprite]}
+      <img src={MON_IMG[item.monSprite]} alt="" width="34" height="34" decoding="async" />
+    {:else if item.trSprite && TR_SPR_IMG[item.trSprite]}
+      <img src={TR_SPR_IMG[item.trSprite]} alt="" width="32" height="32" decoding="async" />
+    {:else if item.itemIcon && ITEM_ICONS[item.itemIcon]}
+      <img src={ITEM_ICONS[item.itemIcon]} alt="" width="24" height="24" class="us-item-img" decoding="async" />
+    {:else if item.cat === 'move' && moveSlug}
+      <TypeIcon name={TYPES[item.typeIds?.[0] ?? 0]} size="thumbnail" category={mCat} />
+    {:else}
+      <svg class="ui-ic size-4 text-current!" aria-hidden="true">
+        <use href="#ic-{item.iconId || 'book'}" />
+      </svg>
+    {/if}
+  </div>
+
+  <div class="us-main flex-auto min-w-0 flex flex-col gap-0.5">
+    <div class="us-title-line">
+      <span class="us-title text-sm font-extrabold text-foreground whitespace-nowrap overflow-hidden text-ellipsis">
+        {#each highlightSegments(item.title, tokens) as seg, segmentIndex (`${segmentIndex}-${seg.text}`)}
+          {#if seg.hit}<mark class="us-hi bg-primary/25 text-inherit rounded-sm py-0 px-px">
+              {seg.text}
+            </mark>{:else}{seg.text}{/if}
+        {/each}
+      </span>
+      {#if done}
+        <span class="us-done-chk" title="Completed / Caught">✓</span>
+      {/if}
+      {#if item.cat === 'pokemon' && item.typeIds?.length}
+        <span class="us-types-inline inline-flex items-center gap-[3px] shrink-0">
+          {#each item.typeIds as ti (ti)}
+            {#if TYPES[ti]}
+              <TypeIcon name={TYPES[ti]} size="small" />
+            {/if}
+          {/each}
+        </span>
+      {:else if item.cat === 'move' && mCat !== null && CAT_LBL[mCat]}
+        <CategoryIcon category={mCat} small />
+      {/if}
+    </div>
+    <div class="us-sub">
+      {#each highlightSegments(item.subtitle, tokens) as seg, segmentIndex (`${segmentIndex}-${seg.text}`)}
+        {#if seg.hit}<mark class="us-hi bg-primary/25 text-inherit rounded-sm py-0 px-px">
+            {seg.text}
+          </mark>{:else}{seg.text}{/if}
+      {/each}
+    </div>
+  </div>
+
+  <div class="us-right">
+    {#if item.cat === 'move' && moveSlug}
+      <TypeIcon name={TYPES[item.typeIds?.[0] ?? 0]} />
+    {/if}
+    {#if item.badge && !moveBadgeIsType(item)}
+      <Badge
+        variant="outline"
+        class={[
+          'us-badge inline-flex h-5 items-center rounded-[4px] border border-border bg-[var(--surface-elevated)] px-1.5 font-mono text-[9.5px] font-bold uppercase tracking-[0.04em] whitespace-nowrap text-muted-foreground',
+          isActive && 'border-primary/40! text-foreground!',
+        ]}
+      >
+        {item.badge}
+      </Badge>
+    {/if}
+    <span class="us-cat-tag text-2xs font-extrabold uppercase tracking-wider text-muted-foreground min-w-12 text-right">
+      {catLabel(item.cat)}
+    </span>
+  </div>
+{/snippet}
+
 <svelte:window onkeydown={handleWindowKeydown} />
 
 {#if open}
@@ -845,8 +934,6 @@
               {@const item = res.entry}
               {@const isActive = idx === activeIdx}
               {@const done = isEntryDone(item)}
-              {@const moveSlug = moveTypeSlug(item)}
-              {@const mCat = resolveMoveCat(item)}
               <div class={['us-row', isActive && 'is-active bg-[var(--surface-elevated)]!']} role="presentation">
                 <!-- svelte-ignore a11y_click_events_have_key_events -->
                 <div
@@ -861,96 +948,7 @@
                   }}
                   onclick={() => executeItem(item)}
                 >
-                  <div
-                    class={[
-                      'us-thumb flex shrink-0 items-center justify-center overflow-hidden text-muted-foreground transition-colors',
-                      (item.monSprite && MON_IMG[item.monSprite]) ||
-                      (item.trSprite && TR_SPR_IMG[item.trSprite]) ||
-                      (item.itemIcon && ITEM_ICONS[item.itemIcon]) ||
-                      (item.cat === 'move' && moveSlug)
-                        ? 'size-8 rounded-[4px] border border-border bg-background'
-                        : 'is-icon-only size-5 border-0 bg-transparent rounded-none',
-                      isActive && 'text-foreground!',
-                    ]}
-                  >
-                    {#if item.monSprite && MON_IMG[item.monSprite]}
-                      <img src={MON_IMG[item.monSprite]} alt="" width="34" height="34" decoding="async" />
-                    {:else if item.trSprite && TR_SPR_IMG[item.trSprite]}
-                      <img src={TR_SPR_IMG[item.trSprite]} alt="" width="32" height="32" decoding="async" />
-                    {:else if item.itemIcon && ITEM_ICONS[item.itemIcon]}
-                      <img
-                        src={ITEM_ICONS[item.itemIcon]}
-                        alt=""
-                        width="24"
-                        height="24"
-                        class="us-item-img"
-                        decoding="async"
-                      />
-                    {:else if item.cat === 'move' && moveSlug}
-                      <TypeIcon name={TYPES[item.typeIds?.[0] ?? 0]} size="thumbnail" category={mCat} />
-                    {:else}
-                      <svg class="ui-ic size-4 text-current!" aria-hidden="true">
-                        <use href="#ic-{item.iconId || 'book'}" />
-                      </svg>
-                    {/if}
-                  </div>
-
-                  <div class="us-main flex-auto min-w-0 flex flex-col gap-0.5">
-                    <div class="us-title-line">
-                      <span
-                        class="us-title text-sm font-extrabold text-foreground whitespace-nowrap overflow-hidden text-ellipsis"
-                      >
-                        {#each highlightSegments(item.title, searchResult.tokens) as seg, segmentIndex (`${segmentIndex}-${seg.text}`)}
-                          {#if seg.hit}<mark class="us-hi bg-primary/25 text-inherit rounded-sm py-0 px-px">
-                              {seg.text}
-                            </mark>{:else}{seg.text}{/if}
-                        {/each}
-                      </span>
-                      {#if done}
-                        <span class="us-done-chk" title="Completed / Caught">✓</span>
-                      {/if}
-                      {#if item.cat === 'pokemon' && item.typeIds?.length}
-                        <span class="us-types-inline inline-flex items-center gap-[3px] shrink-0">
-                          {#each item.typeIds as ti (ti)}
-                            {#if TYPES[ti]}
-                              <TypeIcon name={TYPES[ti]} size="small" />
-                            {/if}
-                          {/each}
-                        </span>
-                      {:else if item.cat === 'move' && item.moveCat != null && CAT_LBL[item.moveCat]}
-                        <CategoryIcon category={item.moveCat} small />
-                      {/if}
-                    </div>
-                    <div class="us-sub">
-                      {#each highlightSegments(item.subtitle, searchResult.tokens) as seg, segmentIndex (`${segmentIndex}-${seg.text}`)}
-                        {#if seg.hit}<mark class="us-hi bg-primary/25 text-inherit rounded-sm py-0 px-px">
-                            {seg.text}
-                          </mark>{:else}{seg.text}{/if}
-                      {/each}
-                    </div>
-                  </div>
-
-                  <div class="us-right">
-                    {#if item.cat === 'move' && moveSlug}
-                      <TypeIcon name={TYPES[item.typeIds?.[0] ?? 0]} />
-                    {/if}
-                    {#if item.badge && !moveBadgeIsType(item)}
-                      <Badge
-                        variant="outline"
-                        class={[
-                          'us-badge inline-flex h-5 items-center rounded-[4px] border border-border bg-[var(--surface-elevated)] px-1.5 font-mono text-[9.5px] font-bold uppercase tracking-[0.04em] whitespace-nowrap text-muted-foreground',
-                          isActive && 'border-primary/40! text-foreground!',
-                        ]}
-                      >
-                        {item.badge}
-                      </Badge>
-                    {/if}
-                    <span
-                      class="us-cat-tag text-2xs font-extrabold uppercase tracking-wider text-muted-foreground min-w-12 text-right"
-                    >
-                      {catLabel(item.cat)}
-                    </span>
-                  </div>
+                  {@render resultContent(item, isActive, searchResult.tokens, done)}
                 </div>
                 {#if item.mapZid}
                   <Button
@@ -999,8 +997,6 @@
           {#if recent.length > 0}
             {#each recent as item, idx (item.uid)}
               {@const isActive = idx === activeIdx}
-              {@const moveSlug = moveTypeSlug(item)}
-              {@const mCat = resolveMoveCat(item)}
               <!-- svelte-ignore a11y_click_events_have_key_events -->
               <div
                 role="option"
@@ -1014,73 +1010,7 @@
                 }}
                 onclick={() => executeItem(item)}
               >
-                <div
-                  class={[
-                    'us-thumb flex shrink-0 items-center justify-center overflow-hidden text-muted-foreground transition-colors',
-                    (item.monSprite && MON_IMG[item.monSprite]) ||
-                    (item.trSprite && TR_SPR_IMG[item.trSprite]) ||
-                    (item.itemIcon && ITEM_ICONS[item.itemIcon]) ||
-                    (item.cat === 'move' && moveSlug)
-                      ? 'size-8 rounded-[4px] border border-border bg-background'
-                      : 'is-icon-only size-5 border-0 bg-transparent rounded-none',
-                    isActive && 'text-foreground!',
-                  ]}
-                >
-                  {#if item.monSprite && MON_IMG[item.monSprite]}
-                    <img src={MON_IMG[item.monSprite]} alt="" width="34" height="34" decoding="async" />
-                  {:else if item.trSprite && TR_SPR_IMG[item.trSprite]}
-                    <img src={TR_SPR_IMG[item.trSprite]} alt="" width="32" height="32" decoding="async" />
-                  {:else if item.itemIcon && ITEM_ICONS[item.itemIcon]}
-                    <img
-                      src={ITEM_ICONS[item.itemIcon]}
-                      alt=""
-                      width="24"
-                      height="24"
-                      class="us-item-img"
-                      decoding="async"
-                    />
-                  {:else if item.cat === 'move' && moveSlug}
-                    <TypeIcon name={TYPES[item.typeIds?.[0] ?? 0]} size="thumbnail" category={mCat} />
-                  {:else}
-                    <svg class="ui-ic size-4 text-current!" aria-hidden="true">
-                      <use href="#ic-{item.iconId || 'book'}" />
-                    </svg>
-                  {/if}
-                </div>
-                <div class="us-main flex-auto min-w-0 flex flex-col gap-0.5">
-                  <div class="us-title-line">
-                    <span
-                      class="us-title text-sm font-extrabold text-foreground whitespace-nowrap overflow-hidden text-ellipsis"
-                    >
-                      {item.title}
-                    </span>
-                    {#if item.cat === 'move' && mCat !== null && CAT_LBL[mCat]}
-                      <CategoryIcon category={mCat} small />
-                    {/if}
-                  </div>
-                  <div class="us-sub">{item.subtitle}</div>
-                </div>
-                <div class="us-right">
-                  {#if item.cat === 'move' && moveSlug}
-                    <TypeIcon name={TYPES[item.typeIds?.[0] ?? 0]} />
-                  {/if}
-                  {#if item.badge && !moveBadgeIsType(item)}
-                    <Badge
-                      variant="outline"
-                      class={[
-                        'us-badge inline-flex h-5 items-center rounded-[4px] border border-border bg-[var(--surface-elevated)] px-1.5 font-mono text-[9.5px] font-bold uppercase tracking-[0.04em] whitespace-nowrap text-muted-foreground',
-                        isActive && 'border-primary/40! text-foreground!',
-                      ]}
-                    >
-                      {item.badge}
-                    </Badge>
-                  {/if}
-                  <span
-                    class="us-cat-tag text-[9.5px] font-extrabold uppercase tracking-[0.04em] text-muted-foreground min-w-12 text-right"
-                  >
-                    {catLabel(item.cat)}
-                  </span>
-                </div>
+                {@render resultContent(item, isActive)}
               </div>
             {/each}
           {/if}

@@ -81,7 +81,7 @@ export function shouldSkipText(trimmed: string): boolean {
   return false;
 }
 
-export function normalizeKey(s: string): string {
+function normalizePhrase(s: string): string {
   return s
     .trim()
     .replaceAll(/[\u201c\u201d]/g, '"')
@@ -124,7 +124,7 @@ function indexKey(pack: LoadedPack, key: string): void {
   if (typeof value !== 'string' || !value) {
     return;
   }
-  const normalized = normalizeKey(key);
+  const normalized = normalizePhrase(key);
   if (!pack.lower.has(normalized)) {
     pack.lower.set(normalized, value);
   }
@@ -360,17 +360,17 @@ export function onTranslationDataChange(fn: () => void): () => void {
 }
 
 export function registerPhraseDict(mod: PhraseDictModule): void {
-  phrases = new Map(Object.entries(mod.PHRASE_DICT).map(([key, row]) => [normalizeKey(key), row]));
+  phrases = new Map(Object.entries(mod.PHRASE_DICT).map(([key, row]) => [normalizePhrase(key), row]));
   patternTranslator = mod.translatePattern;
   translations.clear();
   notifyTranslationDataChange();
 }
 
-export function isPhraseDictLoaded(): boolean {
+function isPhraseDictLoaded(): boolean {
   return phrases !== null && patternTranslator !== null;
 }
 
-export function ensureDictLoaded(): Promise<void> {
+function ensureDictLoaded(): Promise<void> {
   if (isPhraseDictLoaded()) {
     return Promise.resolve();
   }
@@ -412,7 +412,7 @@ if (typeof document === 'undefined' && !import.meta.env?.PROD) {
 }
 
 export function lookupSingleTerm(collapsed: string, lang: Exclude<GuideLang, 'en'>): string | null {
-  const norm = normalizeKey(collapsed);
+  const norm = normalizePhrase(collapsed);
 
   // 1. Hand-crafted UI chrome dictionary takes precedence for crisp game terminology
   const exact = phrases?.get(norm);

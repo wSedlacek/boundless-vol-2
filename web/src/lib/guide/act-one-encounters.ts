@@ -1,7 +1,7 @@
 import town from '../vol3-town-map.json';
 import { isLegendaryDex } from '../map-statics';
 import type { MapStatic } from '../map-statics';
-import { bossAnchorId, staticAnchorId } from '../vol3-lookup';
+import { bossAnchorId, staticAnchorId } from '../vol3-anchors';
 import { buildChapterTimeline } from '../vol3-timeline';
 import {
   VOL3_HILBERT_CHAPTERS,

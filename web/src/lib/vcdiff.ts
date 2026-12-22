@@ -53,7 +53,7 @@ export class MemorySource implements RandomAccessSource {
   }
 }
 
-export type BlockReaderFn = (offset: number, length: number) => Uint8Array;
+type BlockReaderFn = (offset: number, length: number) => Uint8Array;
 
 export class LruBlockSource implements RandomAccessSource {
   readonly size: number;
@@ -573,7 +573,7 @@ export async function maybeGunzipStream(
   return { stream: replay, isGzip: false };
 }
 
-export interface VcdiffDecodeOptions {
+interface VcdiffDecodeOptions {
   stream: ReadableStream<Uint8Array>;
   source: RandomAccessSource;
   /** Optional random-access reader for previously written target bytes (only needed if VCD_TARGET windows appear). */
@@ -588,7 +588,7 @@ export interface VcdiffDecodeOptions {
   signal?: AbortSignal;
 }
 
-export interface VcdiffDecodeResult {
+interface VcdiffDecodeResult {
   windows: number;
   outputBytes: number;
   patchBytesRead: number;

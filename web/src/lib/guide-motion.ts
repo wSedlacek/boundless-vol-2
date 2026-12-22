@@ -48,7 +48,7 @@ export const scrollBehavior = (): ScrollBehavior => {
   return 'smooth';
 };
 
-export interface AnchorScrollPolicyInput {
+interface AnchorScrollPolicyInput {
   readonly requestedBehavior?: ScrollBehavior | undefined;
   readonly reducedMotion?: boolean;
   readonly isSafari: boolean;

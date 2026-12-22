@@ -23,7 +23,6 @@ describe('shared guide header', () => {
 
     // Strict symmetric 3-column desktop grid keeps Universal Search dead-center (0 CLS)
     expect(baseCss).toContain('grid-cols-[minmax(0,_1fr)_minmax(280px,_460px)_minmax(0,_1fr)]');
-    expect(mobileCss).toContain('.tb-desk-only hidden');
     expect(mobileCss).toContain('.tb-search-wide, .tb-search-txt, .tb-search-short, .tb-search-kbd hidden');
     expect(mobileCss).toContain('#journey-dock hidden!');
     expect(enhCss).toContain('.qx-mob-pop');

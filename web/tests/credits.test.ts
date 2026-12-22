@@ -276,7 +276,7 @@ describe('Credits & Attributions completeness', () => {
     const viteConfig = fs.readFileSync(path.join(WEB_ROOT, 'vite.config.ts'), 'utf8');
 
     expect(layoutSvelte).toContain('id="view-credits"');
-    expect(layoutSvelte).toContain('setCreditsLoader(loadCreditsSuite)');
+    expect(layoutSvelte).toContain('setCreditsLoader(credits.load)');
     expect(footerSvelte).toContain("goView('credits')");
     expect(footerSvelte).toContain("t('footer.disclaimer')");
     expect(guideEngine).toContain("id.startsWith('credits-')");

@@ -3,7 +3,14 @@ import { atlasStampLabel, resolveFolioIndex, resolveRegionLabel } from '../compo
 import { releaseRosters } from './editorial-bosses';
 import { chapterAct, isPostgame } from './chapter-names';
 import RouteParty from '../components/guide/RouteParty.svelte';
-import { ensureCoreLoaded, ensureDexIndexLoaded, ensureTrMonsLoaded, getTrainerMons, getTrainers } from '../data';
+import {
+  coreReady,
+  ensureCoreLoaded,
+  ensureDexIndexLoaded,
+  ensureTrMonsLoaded,
+  getTrainerMons,
+  getTrainers,
+} from '../data';
 import WalkthroughStage from '../components/guide/WalkthroughStage.svelte';
 import ChapterList from '../components/guide/ChapterList.svelte';
 import EventCard from '../components/guide/EventCard.svelte';
@@ -20,7 +27,7 @@ import { mount, unmount } from 'svelte';
 import { isHtmlElement, isTextNode } from '../dom-guards';
 import EncounterMethod from '../components/guide/EncounterMethod.svelte';
 import { originalText } from '../i18n-content';
-import { trilogyMethods } from '../vol3-lookup';
+import { actOne } from '../act-one';
 import { _syncTrkRoot } from './engine-tracker';
 
 // Preserve the exact form, sprite and types supplied by the compiled chapter.
@@ -91,7 +98,7 @@ export function attachGuideSections(section: HTMLElement, trilogy: boolean) {
       return;
     }
     const id = encounterId(method);
-    const methods = trilogy && id ? trilogyMethods.get(id) : undefined;
+    const methods = trilogy && id ? actOne()?.trilogyMethods.get(id) : undefined;
     const text = method.querySelector('.enc-badge')?.firstChild;
     const badge = isTextNode(text) ? originalText(text).trim().toUpperCase() : '';
     if (!badge) {
@@ -323,6 +330,21 @@ export function attachGuideSections(section: HTMLElement, trilogy: boolean) {
       return;
     }
     if (host.matches(buildingRow)) {
+      // Gate rows are recognized from the map data. A component mounted first would hide them from that upgrade.
+      if (!coreReady) {
+        void ensureCoreLoaded().then(
+          () => {
+            if (!disposed && section.contains(host)) {
+              (window as GuideWindow).__bb2UpgradeRouteGates?.(section);
+              if (host.matches(buildingRow)) {
+                attachBlock(host);
+              }
+            }
+          },
+          () => {},
+        );
+        return;
+      }
       const interior = /openInteriorMap\((\d+)\)/u.exec(host.getAttribute('onclick') ?? '')?.[1];
       const [, zone, index] = /hiZonePin\((\d+),\s*(\d+)/u.exec(host.getAttribute('onmouseenter') ?? '') ?? [];
       const code = host.querySelector('.ak-code')?.textContent?.trim();

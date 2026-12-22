@@ -1,3 +1,4 @@
+import { normalizeKey } from '../text-utils';
 import setupMoves from './setup-moves.json';
 import spreadMoves from './spread-moves.json';
 import { t } from '../i18n';
@@ -7,21 +8,17 @@ import { battleMon, battleTrainer } from '../guide/battle-records';
 import { profileChecks, switchEstimate } from '../profile-controls.svelte';
 import {
   CALC_ITEMS,
-  normKey,
   MOLD_BREAKER_ABS,
-  STAT_LABELS,
   switchEntry,
-  NATURE_LIST,
   calculateDamage,
   projectedDamage,
   compareSpeeds,
   computeAllRawStats,
   computeEffectiveSpeed,
-  findNatureId,
-  getNatureMultipliers,
   mapItemNameToCalcKey,
   rankGen5SwitchIn,
 } from '../damage-calc';
+import { STAT_LABELS, NATURE_LIST, findNatureId, getNatureMultipliers } from '../stat-math';
 import type { CalcDamageResult, CalcFieldState, CalcMonSpec, CalcMoveInfo, CalcSideState } from '../damage-calc';
 import type { DexEntry, TrainerMon } from '../types';
 import type { LiveBattleMon } from './battle-wire';
@@ -445,8 +442,8 @@ export function createCalcController(ctx: ProfileRuntimeCtx): CalcController {
       el.append(' · A · ' + response.label);
     }
     // The stream lacks the AI's revealed-move memory. Show useful boosts without assigning probabilities.
-    const ability = normKey(b.ab);
-    const unaware = normKey(a.ab) === 'unaware' && !MOLD_BREAKER_ABS.has(ability);
+    const ability = normalizeKey(b.ab);
+    const unaware = normalizeKey(a.ab) === 'unaware' && !MOLD_BREAKER_ABS.has(ability);
     if (ability !== 'contrary' && !threats.some((h) => h.lo >= (a.liveHp ?? Infinity))) {
       for (const id of b.moves) {
         const mask = setupMasks[id];

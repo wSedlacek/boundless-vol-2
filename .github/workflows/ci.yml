@@ -76,7 +76,7 @@ jobs:
             sudo apt-get install -y --no-install-recommends xdelta3
           fi
 
-      - name: Run rule, Bun and Vitest suites
+      - name: Run rule and Vitest suites
         working-directory: web
         run: bun run verify:tests
 

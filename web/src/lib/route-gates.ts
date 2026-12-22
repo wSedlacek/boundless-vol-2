@@ -1,6 +1,6 @@
 import { warpLabel } from './warp-label';
 
-export interface RouteGatePin {
+interface RouteGatePin {
   k?: string;
   iz?: number;
   tz?: number;
@@ -15,7 +15,7 @@ export interface RouteGateMapEntry {
   p?: readonly RouteGatePin[];
 }
 
-export interface RouteGateTarget {
+interface RouteGateTarget {
   gateZid: number;
   gateTitle: string;
   nextAnchor: string;
@@ -25,7 +25,7 @@ export interface RouteGateTarget {
   contentsSummary: string;
 }
 
-export interface GateModifierEvent {
+interface GateModifierEvent {
   altKey?: boolean;
   shiftKey?: boolean;
 }

@@ -46,15 +46,11 @@ export default [
     '[font-family:var(--font-mono)] [font-variant-numeric:tabular-nums_slashed-zero] [font-feature-settings:"tnum"_1,_"zero"_1,_"ss01"_1]',
   ],
   ['.v2-cond', '[font-family:var(--font-sans)] [font-stretch:86%] [font-variation-settings:"wdth"_86]'],
-  ['@supports (text-box-trim: trim-both)', [['.v2-trim', '[text-box-trim:trim-both] [text-box-edge:cap_alphabetic]']]],
   [
     '.v2-plate::after, .v2-ch-plate::after, .v2-leg-plate::after, .v2-rival::after',
     `content-[""] absolute inset-0 z-40 pointer-events-none opacity-[0.04] mix-blend-overlay ${PAPER_GRAIN_BG}`,
   ],
-  [
-    '.v2-tp',
-    'inline-flex items-center justify-center text-[8px] font-bold tracking-[0.06em] uppercase py-[2px] px-[4px] rounded-[3px] text-white leading-none whitespace-nowrap',
-  ],
+
   ...typeColorRules,
 
   // 1. V2 Gym Boss Magazine Spread (01-gym-spread-v2)
@@ -350,7 +346,7 @@ export default [
   ],
   ['.v2-rs-gear-chip.is-item', 'text-milestone-fg'],
   ['.v2-rs-wk-sec', 'flex flex-col gap-2 px-3.5 py-2.5 flex-1 min-w-0'],
-  ['.v2-rs-block', 'flex flex-col gap-1.5 min-w-0'],
+
   [
     '.v2-rs-k',
     '[font-family:var(--font-mono)] text-[8.5px] font-bold tracking-[0.12em] uppercase text-muted-foreground leading-none',
@@ -403,7 +399,7 @@ export default [
     '.v2-rs-target-tag',
     '[font-family:var(--font-mono)] text-[9.5px] font-semibold leading-[1.25] truncate [color:var(--gym-ink,_var(--milestone-fg))]',
   ],
-  ['.v2-rs-val', 'text-[12px] font-bold text-foreground leading-[1.35] break-words'],
+
   ['.v2-rs-sub', '[font-family:var(--font-mono)] text-[10px] text-muted-foreground leading-[1.35] break-words'],
   ['@container (max-width: 440px)', [['.v2-ledger-grid', 'grid-cols-1']]],
   [
@@ -411,7 +407,7 @@ export default [
     '[background:linear-gradient(180deg,_var(--gym-wash,_color-mix(in_oklch,_var(--primary)_14%,_var(--background))),_var(--card)_48%)] [box-shadow:inset_0_2px_0_var(--gym,_var(--primary))]',
   ],
   ['.v2-mc-hdr', 'grid grid-cols-[44px_minmax(0,_1fr)] items-center gap-2 min-h-[44px]'],
-  ['#view-guide .ed-calc-btn', 'hidden!'],
+
   [
     '.v2-mc-hdr.is-interactive:not(:has(.ed-calc-btn:hover, [data-ed-calc]:hover, button:hover)):hover .v2-mc-media',
     'border-primary/60 bg-surface-elevated',
@@ -430,7 +426,7 @@ export default [
   ['.v2-mc-name-row', 'flex items-center gap-1 min-w-0'],
   ['.v2-mc-name', 'text-[13.5px] font-bold text-foreground whitespace-nowrap truncate leading-tight'],
   ['.v2-mc-types', 'flex gap-[3px] mt-[3px] flex-wrap'],
-  ['.v2-mc-right', 'flex flex-col items-end gap-[3px] shrink-0'],
+
   [
     '.v2-role',
     '[font-family:var(--font-mono)] text-[7.5px] font-bold tracking-[0.06em] uppercase py-[1.5px] px-1 rounded-[2px] leading-none',
@@ -452,7 +448,7 @@ export default [
     '.v2-btn-sm:hover, .v2-calc-btn:hover, .v2-dossier-btn:hover',
     '[border-color:var(--gym,_var(--primary))]! [color:var(--gym-ink,_var(--milestone-fg))]!',
   ],
-  ['.v2-mc-right .v2-calc-btn', 'h-5! min-h-[20px]! text-[8.5px]! py-0! px-1.5! rounded-[3px]!'],
+
   ['.v2-lv-tag', '[font-family:var(--font-mono)] text-[9.5px] text-muted-foreground whitespace-nowrap tabular-nums'],
 
   [
@@ -600,26 +596,12 @@ export default [
     '@media (prefers-reduced-motion: reduce)',
     [
       [
-        '.v2-pb-panel, .v2-pb-body, .v2-pb-plan > .v2-pb-trigger::after, .v2-pb-plan > summary::after, .v2-rival-roster::details-content, .v2-rival-chev',
+        '.v2-pb-panel, .v2-pb-body, .v2-pb-plan > .v2-pb-trigger::after, .v2-pb-plan > summary::after, .v2-rival-chev',
         'transition-none!',
       ],
     ],
   ],
   ['.v2-pb-exec, .v2-pb-need', 'm-0'],
-  ['.v2-prep-row', 'flex flex-wrap gap-1.5'],
-  [
-    '.v2-prep-chk',
-    'inline-flex items-center gap-[5px] py-[3px] px-2 border border-border rounded-[4px] bg-card text-[10px] font-semibold text-foreground cursor-pointer select-none transition-colors',
-  ],
-  ['.v2-prep-chk input', '[accent-color:var(--success-border)] m-0'],
-  ['.v2-prep-chk.done', 'border-success-border text-success bg-success-bg'],
-  ['.v2-counter-row', 'flex flex-wrap gap-1.5 pt-1'],
-  [
-    '.v2-counter-chip',
-    'appearance-none inline-flex items-center gap-1.5 py-1 px-2 rounded-[4px] border border-border bg-card text-foreground text-[10.5px] font-semibold cursor-pointer transition-colors hover:border-primary hover:text-milestone-fg',
-  ],
-  ['.v2-counter-chip small', 'text-muted-foreground text-[9.5px] font-normal'],
-  ['.v2-counter-chip img', 'w-[22px] h-[22px] object-contain [image-rendering:pixelated] shrink-0'],
 
   // Full-width Boss & Mini-Boss Playbook Band, Counter Matrix, and Clean Inline Prose
   [
@@ -697,10 +679,8 @@ export default [
   ['.v2-cc-mv-bar', 'w-[3px] h-[10px] rounded-[1px] shrink-0'],
   ['.v2-cc-mv-bar:not([class*="tp-"])', 'bg-primary'],
   ['.v2-cc-mv-lbl', 'leading-none'],
-  ['.v2-cc-role, .v2-cc-note', 'm-0 text-[11.5px] leading-[1.5] [color:var(--body-ink)]'],
-  ['.v2-counter-card-body', 'min-w-0 flex-1 flex flex-col gap-0.5'],
-  ['.v2-counter-card-name', 'text-[11.5px] font-bold text-foreground leading-snug truncate'],
-  ['.v2-counter-card-role', 'text-[10.5px] text-muted-foreground leading-[1.4]'],
+  ['.v2-cc-role', 'm-0 text-[11.5px] leading-[1.5] [color:var(--body-ink)]'],
+
   ['.v2-clean-prose', '[color:var(--body-ink)]'],
   [
     '.v2-clean-prose :is(a, .clk-inline, [data-dex], [data-move-link], [data-item-link], [data-ab-link])',
@@ -739,12 +719,12 @@ export default [
     'pointer-events-none absolute top-0 right-0 w-[250px] h-[210px] text-primary opacity-[0.18] [background-image:radial-gradient(circle,_currentColor_1.2px,_transparent_1.3px)] [background-size:6px_6px] [-webkit-mask-image:linear-gradient(225deg,_black_10%,_transparent_72%)] [mask-image:linear-gradient(225deg,_black_10%,_transparent_72%)]',
   ],
   ['.v2-ch-meta-bar', 'flex items-center justify-between gap-x-3 gap-y-1.5 mb-2.5 relative z-2 flex-nowrap'],
-  ['.v2-ch-kicker-group', 'inline-flex items-center gap-2 flex-1 min-w-0 flex-wrap'],
+  ['.v2-ch-kicker-group', 'inline-flex items-center gap-2 flex-1 min-w-0'],
   ['.v2-ch-kicker-group .ch-kicker-badges', 'inline-flex items-center gap-1 shrink-0'],
   ['.v2-ch-meta-right', 'inline-flex items-center gap-2 shrink-0 ml-auto justify-end'],
   [
     '.v2-ch-kicker',
-    '[font-family:var(--font-mono)] text-[9.5px] font-bold tracking-[0.14em] uppercase text-milestone-fg leading-snug',
+    '[font-family:var(--font-mono)] text-[9.5px] font-bold tracking-[0.14em] uppercase text-milestone-fg leading-snug min-w-0 text-balance',
   ],
   [
     '.v2-ch-cap-tag',
@@ -771,7 +751,7 @@ export default [
     '[font-family:var(--font-display)] [font-variation-settings:"opsz"_72,_"wght"_800,_"SOFT"_0,_"WONK"_0] text-[32px] font-extrabold leading-[0.78] float-left pt-[3px] pr-1 pb-0 pl-0 text-milestone-fg',
   ],
   [
-    '.v2-stoutland-art, .v2-ch-art',
+    '.v2-ch-art',
     'float-right w-[196px] h-[186px] object-contain [margin:-20px_-8px_0_12px] [shape-margin:12px] [filter:drop-shadow(0_14px_20px_rgba(0,0,0,.52))] pointer-events-none select-none',
   ],
   [
@@ -791,7 +771,7 @@ export default [
       ['.v2-ch-title, .ch-banner.v2-ch-plate h2.v2-ch-title', 'text-[clamp(1.45rem,_6vw,_1.95rem)]! mb-1.5!'],
       ['.v2-ch-subtitle', 'text-[12.5px] mb-2'],
       [
-        '.v2-stoutland-art, .v2-ch-art',
+        '.v2-ch-art',
         'float-none! [shape-outside:none]! block mx-auto mt-1 mb-2.5 w-[160px]! h-[160px]! object-contain!',
       ],
       [
@@ -800,6 +780,8 @@ export default [
       ],
       ['.v2-transit-rail::-webkit-scrollbar', 'hidden'],
       ['.v2-stop', 'shrink-0 min-w-max'],
+      ['.v2-stop:not(:last-child)', 'grow'],
+      ['.v2-stop:last-child', 'pr-0'],
     ],
   ],
   [
@@ -820,7 +802,7 @@ export default [
       ['.v2-ch-title, .ch-banner.v2-ch-plate h2.v2-ch-title', 'text-[clamp(1.45rem,_6vw,_1.95rem)]! mb-1.5!'],
       ['.v2-ch-subtitle', 'text-[12.5px]! mb-2!'],
       [
-        '.v2-stoutland-art, .v2-ch-art',
+        '.v2-ch-art',
         'float-none! [shape-outside:none]! block mx-auto mt-1 mb-2.5 w-[160px]! h-[160px]! object-contain!',
       ],
       [
@@ -829,6 +811,8 @@ export default [
       ],
       ['.v2-transit-rail::-webkit-scrollbar', 'hidden'],
       ['.v2-stop', 'shrink-0! min-w-max!'],
+      ['.v2-stop:not(:last-child)', 'grow'],
+      ['.v2-stop:last-child', 'pr-0'],
     ],
   ],
   [
@@ -998,7 +982,7 @@ export default [
     '[container-type:inline-size] bg-background! text-foreground! border! border-border! rounded-[8px]! overflow-clip! relative [font-family:var(--font-sans)] shadow-none!',
   ],
   [
-    '.v2-route-folio .rs-hdr, .v2-route-folio .v2-rf-hdr, .v2-route-folio .v2-rf-head',
+    '.v2-route-folio .rs-hdr, .v2-route-folio .v2-rf-hdr',
     'sticky! top-[calc(var(--topbar-h,_96px)_-_1px)]! z-45! m-0! flex! items-center! justify-between! gap-2.5! py-2.5! px-4! bg-card! bg-none! border-b! border-border! flex-wrap! shadow-none!',
   ],
   [
@@ -1022,12 +1006,6 @@ export default [
     '.v2-rf-prog',
     'inline-flex items-center h-6 [font-family:var(--font-mono)] text-[9.5px] font-bold py-0 px-2 rounded-[4px] bg-success-bg border border-success-border/40 text-success whitespace-nowrap tabular-nums leading-none',
   ],
-  [
-    '.v2-rf-btn',
-    'appearance-none inline-flex items-center justify-center h-6 border border-border bg-[var(--surface-elevated)] text-muted-foreground [font-family:var(--font-sans)] text-[11px] font-semibold leading-none py-0 px-2.5 rounded-[4px] cursor-pointer whitespace-nowrap shadow-none transition-colors',
-  ],
-  ['.v2-rf-btn:hover', 'border-primary text-foreground bg-secondary'],
-  ['.v2-rf-btn[aria-pressed="true"]', 'border-success-border text-success bg-success-bg'],
 
   [
     '.v2-route-folio .rs-body.v2-rf-top, .v2-route-folio .rs-body-port.v2-rf-top, .v2-route-folio .rs-body-land.v2-rf-top, .v2-route-folio .rs-body-wide.v2-rf-top',
@@ -1114,7 +1092,7 @@ export default [
       ],
     ],
   ],
-  ['.v2-map-img', 'w-full h-full [aspect-ratio:820/505] object-cover block [image-rendering:pixelated]'],
+
   ['.v2-map-stage img', '[image-rendering:pixelated] block'],
   [
     '.v2-map-stamp',
@@ -1158,11 +1136,11 @@ export default [
     'flex! flex-col! bg-background! min-w-0! p-0! m-0! gap-0! rounded-none! border-0!',
   ],
   [
-    '.v2-key-pane > *, .v2-key-col > *, .v2-route-folio .atlas-key > *, .v2-route-folio .ak-sec, .v2-route-folio .ak-sec-hdr, .v2-route-folio .ak-hdr, .v2-route-folio .ak-var-pane, .v2-route-folio .ak-empty',
+    '.v2-key-col > *, .v2-route-folio .atlas-key > *, .v2-route-folio .ak-sec, .v2-route-folio .ak-hdr, .v2-route-folio .ak-var-pane, .v2-route-folio .ak-empty',
     'rounded-none!',
   ],
   [
-    '.v2-route-folio .ak-cols, .v2-route-folio .ak-col, .v2-route-folio .ak-rows, .v2-route-folio .bt-items-list, .v2-route-folio .ak-cols-1 .ak-rows, .v2-route-folio .rs-body-wide .bt-items-list, .v2-route-folio .rs-body:not(.rs-body-wide) :is(.ak-rows, .bt-items-list)',
+    '.v2-route-folio .ak-cols, .v2-route-folio .ak-col, .v2-route-folio .ak-rows, .v2-route-folio .bt-items-list, .v2-route-folio .rs-body-wide .bt-items-list, .v2-route-folio .rs-body:not(.rs-body-wide) :is(.ak-rows, .bt-items-list)',
     'flex! flex-col! items-stretch! gap-0! p-0! m-0! w-full!',
   ],
   ['.v2-route-folio .ak-sec', 'm-0! p-0! border-0! rounded-none! bg-transparent! w-full!'],
@@ -1245,7 +1223,7 @@ export default [
       ['.v2-route-folio .rs-body.v2-rf-stacked .ak-sec', 'overflow-hidden!'],
       ['.v2-route-folio .rs-body.v2-rf-stacked .ak-sec + .ak-sec', 'border-t! border-border!'],
       [
-        '.v2-route-folio .ak-cols-4 .ak-rows, .v2-route-folio .rs-body.v2-rf-stacked > .atlas-key .ak-rows, .v2-route-folio .rs-body.v2-rf-stacked > .atlas-key .bt-items-list',
+        '.v2-route-folio .rs-body.v2-rf-stacked > .atlas-key .ak-rows, .v2-route-folio .rs-body.v2-rf-stacked > .atlas-key .bt-items-list',
         'grid! grid-cols-[repeat(auto-fit,_minmax(min(100%,_340px),_1fr))]! bg-background! gap-0! -mr-px! -mb-px! items-stretch!',
       ],
       [
@@ -1262,9 +1240,9 @@ export default [
       ],
     ],
   ],
-  ['.v2-gl-top', 'flex items-center justify-between gap-1.5 text-[11.5px] font-bold text-foreground'],
+
   [
-    '.v2-code-pill, .v2-route-folio .ak-code, .v2-route-folio .ak-pin, .v2-route-folio .ak-badge, .atlas-key .ak-code, .atlas-key .ak-pin, .atlas-key .ak-badge',
+    '.v2-code-pill, .v2-route-folio .ak-code, .atlas-key .ak-code',
     'inline-flex! items-center! justify-center! min-w-[26px]! h-[20px]! py-0! px-1! rounded-[3px]! [font-family:var(--font-mono)]! text-[10px]! font-extrabold! leading-none! tracking-[0.02em]! tabular-nums! shrink-0! box-border!',
   ],
   ['.v2-route-folio .ak-code svg, .atlas-key .ak-code svg, .v2-code-pill svg', 'w-3! h-3! block! m-0! shrink-0!'],
@@ -1273,17 +1251,17 @@ export default [
     'html[data-theme="dark"] .v2-route-folio .ak-code.v2-code-pill, html[data-theme="dark"] .v2-code-pill',
     '[background:#1c1917]! [color:#fde68a]! [border-color:rgba(251,191,36,.45)]!',
   ],
-  ['.v2-gl-jump', '[font-family:var(--font-mono)] text-[10px] text-milestone-fg whitespace-nowrap'],
+
   [
     '.v2-gl-inside, .v2-route-folio .ak-gate-btn, .v2-route-folio .ak-interior-btn',
     'appearance-none! w-auto! inline-flex! items-center! justify-center! gap-1.5! self-center! shrink-0! h-6! min-h-[24px]! py-0! px-2! rounded-[4px]! border! border-border! bg-surface-elevated! text-foreground! [font-family:var(--font-mono)]! text-[10px]! font-bold! leading-none! whitespace-nowrap! cursor-pointer! shadow-none! transition-colors! hover:border-primary! hover:text-milestone-fg!',
   ],
   [
-    '.ev-map-jump, .map-back-btn',
+    '.ev-map-jump',
     'inline-flex! items-center! justify-center! gap-1.5! h-7! py-0! px-2.5! rounded-[6px]! border! border-border! bg-[var(--surface-elevated)]! text-foreground! [font-family:var(--font-sans)]! text-[11.5px]! font-bold! leading-none! tracking-[.01em]! no-underline! whitespace-nowrap! cursor-pointer! shadow-none! transition-colors! hover:border-primary! hover:text-milestone-fg!',
   ],
-  ['.ev-map-jump .ui-ic, .map-back-btn .ui-ic', 'size-3.5! text-muted-foreground! shrink-0!'],
-  ['.ev-map-jump:hover .ui-ic, .map-back-btn:hover .ui-ic', 'text-milestone-fg!'],
+  ['.ev-map-jump .ui-ic', 'size-3.5! text-muted-foreground! shrink-0!'],
+  ['.ev-map-jump:hover .ui-ic', 'text-milestone-fg!'],
   [
     '.v2-route-folio .ak-row:not(.v2-item-row):not(.v2-gate-row):not(.bt-item-row):not(.v2-hm-row):not(:has(> .ak-gate-btn)):not(:has(> .ak-interior-btn)):not(:has(> .v2-gate-in-btn))',
     'grid! grid-cols-[auto_minmax(0,_1fr)]! items-center! gap-2.5! py-2! px-3! min-w-0! text-[11.5px] hover:bg-card',
@@ -1329,11 +1307,7 @@ export default [
     '.v2-route-folio .ak-row:focus-visible, .v2-route-folio .ak-row :is(a, button):focus-visible, .v2-item-row:focus-visible, .v2-item-row :is(a, button):focus-visible',
     'outline-none! [box-shadow:inset_0_0_0_1.5px_var(--primary)]! rounded-[2px]',
   ],
-  [
-    '.v2-cb',
-    'w-[17px] h-[17px] rounded-full [border:1.5px_solid_var(--muted-foreground)] grid place-items-center text-[10px] font-black text-transparent [transition:background_180ms,_border-color_180ms] shrink-0',
-  ],
-  ['.done .v2-cb, .v2-cb.checked', 'bg-success-border border-success-border text-white'],
+
   [
     '.v2-ir-name',
     'font-semibold text-foreground min-w-0 max-w-full overflow-hidden [overflow-wrap:anywhere] leading-[1.35]',
@@ -1345,10 +1319,7 @@ export default [
     'block mt-0.5 [font-family:var(--font-sans)] text-[10.5px] leading-[1.35] text-muted-foreground whitespace-normal! break-words! overflow-visible! [text-overflow:clip]!',
   ],
   ['.v2-route-folio .rs-enc-wrap, .v2-route-folio .rs-tr-wrap', 'p-0! border-0! bg-background!'],
-  [
-    '.v2-route-folio .rs-enc-grid, .rs-enc-wrap > .rs-enc-grid, .v2-route-folio .rs-enc-wrap .area-grid, .v2-route-folio .rs-enc-wrap .enc-areas, .v2-route-folio .rs-enc-wrap > .area-cards',
-    'grid! grid-cols-1! gap-0! p-0! m-0! w-full!',
-  ],
+  ['.v2-route-folio .rs-enc-grid, .rs-enc-wrap > .rs-enc-grid', 'grid! grid-cols-1! gap-0! p-0! m-0! w-full!'],
   [
     '.enc-defer-bar, html[data-theme="dark"] .enc-defer-bar',
     'bg-card! border-0! border-t! border-border! rounded-none! py-2! px-3! m-0! flex! items-center! justify-between! gap-3! flex-wrap! sm:flex-nowrap! text-[11px]! leading-[1.35]! text-muted-foreground!',
@@ -1390,7 +1361,7 @@ export default [
     'rounded-none! border-0! border-b! border-border! last:border-b-0! m-0! p-0! bg-background! shadow-none!',
   ],
   [
-    '.v2-route-folio .enc-method, .area-card .enc-method, .v2-route-folio .enc-pool, .area-card .enc-pool',
+    '.v2-route-folio .enc-method, .area-card .enc-method',
     'rounded-none! border-0! border-b! border-border! last:border-b-0! m-0! p-0! bg-background! overflow-hidden!',
   ],
   [
@@ -1463,10 +1434,7 @@ export default [
     '.tag-season',
     'bg-transparent! border! border-border! rounded-[3px]! text-muted-foreground! [font-family:var(--font-mono)]! text-[8.5px]! font-bold! tracking-[0.1em]! uppercase! py-0.5! px-1.5!',
   ],
-  [
-    '.st-bar, .season-tabs, .enc-seasons',
-    'flex! items-stretch! gap-0! p-0! m-0! border-0! border-b! border-border! bg-card! rounded-none!',
-  ],
+  ['.st-bar', 'flex! items-stretch! gap-0! p-0! m-0! border-0! border-b! border-border! bg-card! rounded-none!'],
   [
     '.st-btn, .s-tab, .season-tab, .enc-season-btn, html[data-theme="dark"] .st-btn',
     'flex-1! h-[34px]! min-h-[34px]! py-0! px-2! rounded-none! border-0! border-r! border-border! last:border-r-0! border-b-2! border-b-transparent! bg-transparent! text-muted-foreground! [font-family:var(--font-mono)]! text-[10px]! font-bold! uppercase! tracking-[0.1em]! cursor-pointer! shadow-none! transition-colors',
@@ -1518,33 +1486,21 @@ export default [
     'hidden!',
   ],
   [
-    '.rt-pin-code, .rt-pin',
+    '.rt-pin-code',
     'inline-flex! items-center! justify-center! rounded-[3px]! border! [background:color-mix(in_oklch,_#ef4444_12%,_var(--surface-elevated))]! [border-color:color-mix(in_oklch,_#ef4444_45%,_var(--border))]! text-rose-800! [font-family:var(--font-mono)]! text-[10px]! font-bold! leading-none! py-0.5! px-1.5! mr-1.5! align-middle! tabular-nums! shrink-0!',
   ],
   [
-    'html[data-theme="dark"] .rt-pin-code, html[data-theme="dark"] .rt-pin',
+    'html[data-theme="dark"] .rt-pin-code',
     '[background:color-mix(in_oklch,_#ef4444_14%,_var(--surface-elevated))]! [border-color:color-mix(in_oklch,_#ef4444_45%,_var(--border))]! text-rose-300!',
   ],
+  ['.rt-details', 'rounded-[4px]! border! border-border! bg-card! shadow-none! overflow-hidden! my-3! mx-0!'],
+  ['.v2-route-folio .rs-tr-wrap > .rt-details', 'rounded-none! border-0! m-0!'],
   [
-    '.rt-details, .sports-tr-box, details.rs-tr-collapse',
-    'rounded-[4px]! border! border-border! bg-card! shadow-none! overflow-hidden! my-3! mx-0!',
-  ],
-  [
-    '.v2-route-folio .rs-tr-wrap > .rt-details, .v2-route-folio .rs-tr-wrap > details.rs-tr-collapse',
-    'rounded-none! border-0! m-0!',
-  ],
-  [
-    '.rt-summary, .sports-tr-box > summary, details.rs-tr-collapse > summary',
+    '.rt-summary',
     'list-none! py-2! px-3! bg-surface-elevated! text-foreground! border-0! border-b! border-transparent! [font-family:var(--font-sans)]! text-[12.5px]! font-bold! flex! items-center! justify-between! gap-2! flex-nowrap! min-w-0! cursor-pointer! select-none! transition-colors! hover:bg-card!',
   ],
-  [
-    '.rt-details[open] > .rt-summary, .sports-tr-box[open] > summary, details.rs-tr-collapse[open] > summary',
-    'border-b-border!',
-  ],
-  [
-    '.rt-summary::-webkit-details-marker, .sports-tr-box > summary::-webkit-details-marker, details.rs-tr-collapse > summary::-webkit-details-marker',
-    'hidden!',
-  ],
+  ['.rt-details[open] > .rt-summary', 'border-b-border!'],
+  ['.rt-summary::-webkit-details-marker', 'hidden!'],
   ['.rt-summary > .rt-sum-title', 'inline-flex! items-center! gap-1.5! min-w-0! flex-1! overflow-hidden!'],
   ['.rt-summary > .rt-sum-title .ui-ic', 'shrink-0!'],
   ['.rt-summary > .rt-sum-title[data-short-title] > .rt-sum-title-full', 'hidden!'],
@@ -1561,10 +1517,7 @@ export default [
   ],
   ['.rt-sum-chev', 'text-muted-foreground! transition-transform! duration-150! shrink-0!'],
   ['.rt-details[open] > .rt-summary .rt-sum-chev', 'rotate-180!'],
-  [
-    '@media (max-width: 640px)',
-    [['.rt-summary, .sports-tr-box > summary, details.rs-tr-collapse > summary', 'px-2.5! text-[12px]!']],
-  ],
+  ['@media (max-width: 640px)', [['.rt-summary', 'px-2.5! text-[12px]!']]],
   [
     '.rt-controls',
     'flex! items-center! gap-2! py-2! px-3! bg-background! border-0! border-b! border-border! flex-wrap!',
@@ -1583,7 +1536,7 @@ export default [
     'flex! flex-col! w-full! m-0! border! [border-color:color-mix(in_oklch,_var(--border)_78%,_var(--foreground)_22%)]! rounded-[8px]! bg-card! overflow-hidden!',
   ],
   [
-    '.tough-badge, .rt-chal-tag, .rt-warn-pill, .chal-warn-pill, .mb-warn-pill',
+    '.tough-badge, .rt-chal-tag, .rt-warn-pill, .chal-warn-pill',
     'inline-flex! items-center! gap-1! py-0.5! px-1.5! rounded-[3px]! [font-family:var(--font-mono)]! text-[9.5px]! font-bold! leading-[1.2]! uppercase! tracking-[0.06em]! bg-[var(--surface-elevated)]! border! border-border! [border-left:2px_solid_var(--primary)]! text-foreground! whitespace-nowrap',
   ],
   [
@@ -1725,7 +1678,7 @@ export default [
   ],
   ['.v2-tag-ally-art.is-sprite-fallback', 'w-[clamp(76px,_10cqi,_96px)] h-[clamp(76px,_10cqi,_96px)] mb-1.5'],
   ['.v2-tag-ally-mon', 'w-[clamp(66px,_9.4cqi,_96px)] h-[clamp(66px,_9.4cqi,_96px)] mb-1.5 object-contain shrink-0'],
-  ['.v2-corner-you .v2-mon-cut, .v2-corner-you .v2-tag-lead-art', '[transform:scaleX(-1)]'],
+  ['.v2-corner-you .v2-mon-cut', '[transform:scaleX(-1)]'],
   [
     '.v2-match-pill',
     '[font-family:var(--font-mono)] text-[9px] font-bold tracking-[0.08em] uppercase py-1 px-2 rounded-[4px] bg-card/92 border border-border text-foreground whitespace-nowrap shrink-0',
@@ -1879,12 +1832,7 @@ export default [
   ['.v2-dl-sub', 'text-[10px] text-muted-foreground mt-0.5'],
 
   // Rival Expandable Tactical Roster & Duo Art
-  ['.v2-rival-roster', 'border-t border-border bg-background overflow-hidden'],
-  [
-    '.v2-rival-roster::details-content',
-    '[block-size:0] opacity-0 overflow-hidden [transition:block-size_220ms_cubic-bezier(0.22,1,0.36,1),opacity_200ms_cubic-bezier(0.22,1,0.36,1),content-visibility_220ms_allow-discrete]',
-  ],
-  ['.v2-rival-roster[open]::details-content', '[block-size:auto] opacity-100'],
+
   [
     '.v2-rival-roster-sum',
     'flex items-center justify-between gap-3 py-2.5 px-4 bg-card [font-family:var(--font-mono)] text-[10px] font-bold tracking-[0.12em] uppercase text-muted-foreground hover:text-foreground cursor-pointer list-none select-none transition-colors',
@@ -1896,8 +1844,7 @@ export default [
     '.v2-rival-chev',
     'inline-flex items-center justify-center w-3.5 h-3.5 text-muted-foreground [transition:transform_150ms_ease,_color_150ms_ease]',
   ],
-  ['.v2-rival-roster[open] > .v2-rival-roster-sum .v2-rival-chev', 'rotate-90 text-foreground'],
-  ['.v2-rival-roster[open] > .v2-rival-roster-sum', 'border-b border-border text-foreground'],
+
   ['.v2-rival-roster-body', 'bg-background'],
   ['.v2-hugh-art.is-sprite-fallback', 'h-[clamp(92px,_13cqi,_128px)] w-[clamp(92px,_13cqi,_128px)] mb-2 mr-1'],
 
@@ -2005,7 +1952,7 @@ export default [
     ],
   ],
   ['.v2-mb-rosters', 'flex flex-col flex-1 min-h-0 bg-background'],
-  ['.v2-mb-roster-group, .v2-mb-roster-block', 'flex flex-col flex-1 min-h-0'],
+  ['.v2-mb-roster-group', 'flex flex-col flex-1 min-h-0'],
   ['.v2-mb-plate .v2-ledger-grid', 'flex-1!'],
   ['.v2-mb-roster-title', 'inline-flex items-center gap-2 min-w-0 flex-wrap'],
   [
@@ -2352,24 +2299,7 @@ export default [
     '.tm-bag, html[data-theme="dark"] .tm-bag',
     'grid! grid-cols-[repeat(auto-fill,_minmax(min(100%,_180px),_1fr))]! gap-0! p-0! bg-card! border! border-border! rounded-none! overflow-x-hidden! max-h-[320px] overflow-y-auto [scrollbar-width:thin] overscroll-none',
   ],
-  [
-    '.tm-chip, .tm-bag .tm-chip.tm-chip, .tm-chip.tm-chip[style], .tm-chip.clk-inline',
-    'relative! flex! items-center! gap-2! rounded-none! border-0! border-r! border-b! border-border! bg-card! hover:bg-[var(--surface-elevated)]! py-2! px-3! [font-family:var(--font-sans)]! text-[11.5px]! font-semibold! leading-[1.25]! text-foreground! shadow-none! min-w-0! no-underline! cursor-pointer! [transition:background-color_.14s_ease]',
-  ],
-  [
-    '.tm-chip.clk-inline:hover, .tm-bag .tm-chip.clk-inline:hover',
-    'bg-[var(--surface-elevated)]! border-border! [filter:none]!',
-  ],
-  [
-    '.tm-chip::before, .tm-bag .tm-chip::before',
-    'content-[""] w-[3px] h-3 rounded-[1px] [background:var(--tm-type-col,_var(--primary))] shrink-0',
-  ],
-  [
-    '.tm-chip .tm-code',
-    '[font-family:var(--font-mono)] text-[10px] font-bold text-muted-foreground tabular-nums shrink-0 leading-none',
-  ],
-  ['.tm-chip .tm-mv', 'truncate text-foreground font-semibold min-w-0'],
-  ['.tm-chip:hover .tm-mv', 'text-milestone-fg'],
+
   ['.ed-specimen-plate .gp-sbox', 'bg-card! border-border! rounded-none!'],
   [
     '.ed-specimen-plate .gp-srow',
@@ -2396,19 +2326,16 @@ export default [
     'bg-background! bg-none! border-0! border-t! border-border! rounded-none! shadow-none! py-3! px-4! m-0!',
   ],
   [
-    '.gp-evo-tabs, .gp-cosplay-tabs',
+    '.gp-evo-tabs',
     'flex! items-stretch! flex-wrap! gap-0! p-0! m-0! mb-2.5! border-b! border-border! bg-card! rounded-none!',
   ],
   [
-    '.gp-evo-tab, .gp-cosplay-tab, html[data-theme="dark"] .gp-evo-tab, html[data-theme="dark"] .gp-cosplay-tab',
+    '.gp-evo-tab, html[data-theme="dark"] .gp-evo-tab',
     'flex! flex-[1_0_auto]! items-center! justify-center! gap-1.5! h-[34px]! py-0! px-3! rounded-none! border-0! border-r! border-border! last:border-r-0! border-b-2! border-b-transparent! bg-transparent! text-muted-foreground! [font-family:var(--font-mono)]! text-[10px]! font-bold! uppercase! tracking-[0.08em]! cursor-pointer! shadow-none! transition-colors',
   ],
+  ['.gp-evo-tab:hover, html[data-theme="dark"] .gp-evo-tab:hover', 'bg-[var(--surface-elevated)]! text-foreground!'],
   [
-    '.gp-evo-tab:hover, .gp-cosplay-tab:hover, html[data-theme="dark"] .gp-evo-tab:hover, html[data-theme="dark"] .gp-cosplay-tab:hover',
-    'bg-[var(--surface-elevated)]! text-foreground!',
-  ],
-  [
-    '.gp-evo-tab.active, .gp-cosplay-tab.active, html[data-theme="dark"] .gp-evo-tab.active, html[data-theme="dark"] .gp-cosplay-tab.active',
+    '.gp-evo-tab.active, html[data-theme="dark"] .gp-evo-tab.active',
     'bg-[var(--surface-elevated)]! text-foreground! border-b-2! [border-bottom-color:var(--primary)]! shadow-none!',
   ],
   ['.gp-evo-spr', 'bg-card! border-border! rounded-[4px]!'],
@@ -2506,7 +2433,7 @@ export default [
   ],
   // Castelia Clown Hunt & Castelia Gym Maze Obsidian v2 Plates
   [
-    '.castelia-puzzles, .cp-grid, html[data-theme="dark"] .castelia-puzzles, html[data-theme="dark"] .cp-grid',
+    '.castelia-puzzles, html[data-theme="dark"] .castelia-puzzles',
     'grid! grid-cols-[repeat(auto-fit,_minmax(min(100%,_320px),_1fr))]! gap-3! p-3.5! bg-background! border-0! border-t! border-border! m-0!',
   ],
   [
@@ -2529,7 +2456,7 @@ export default [
   ['.cp-steps li', '[color:var(--body-ink)]! leading-[1.55]!'],
   ['.cp-steps b, .cp-steps strong', 'text-foreground! font-semibold!'],
   [
-    '.cp-pin, .cp-steps code, .cp-hdr code, html[data-theme="dark"] .cp-pin, html[data-theme="dark"] .cp-steps code, html[data-theme="dark"] .cp-hdr code',
+    '.cp-steps code, .cp-hdr code, html[data-theme="dark"] .cp-steps code, html[data-theme="dark"] .cp-hdr code',
     'inline-flex! items-center! gap-1! rounded-[3px]! bg-background! border! border-border! text-milestone-fg! [font-family:var(--font-mono)]! text-[10px]! font-bold! leading-none! px-1.5! py-0.5! align-baseline!',
   ],
 
@@ -2602,15 +2529,7 @@ export default [
   ['#view-guide > section:last-child', '[border-bottom:0]!'],
 
   // 7. V2 Zero-Layout-Shift Invariant System (05-invariant-system-v2)
-  ['.v2-inv-card', 'bg-card border border-border grid [grid-row:span_4] [grid-template-rows:subgrid] [contain:layout]'],
-  [
-    '.v2-inv-r1',
-    'py-[9px] px-2.5 border-b border-border grid grid-cols-[48px_minmax(0,_1fr)_22px] items-center gap-2 [min-block-size:4.1rem]',
-  ],
-  ['.v2-inv-media', 'w-12 h-12 border border-border bg-background grid place-items-center'],
-  ['.v2-inv-media img', 'w-[42px] h-[42px] object-contain'],
-  ['.v2-inv-media img.px', '[image-rendering:pixelated]'],
-  ['.v2-sbar', 'grid grid-cols-[30px_28px_minmax(0,_1fr)] items-center gap-[7px] text-[10px]'],
+
   [
     '.v2-sbar-track',
     'h-1.5 bg-[var(--surface-elevated)] relative [background-image:linear-gradient(90deg,_transparent_31.2%,_var(--border)_31.2%,_var(--border)_31.8%,_transparent_31.8%,_transparent_62.5%,_var(--border)_62.5%,_var(--border)_63.1%,_transparent_63.1%)]',
@@ -2620,18 +2539,6 @@ export default [
   ['.v2-tier-md', 'bg-primary'],
   ['.v2-tier-hi', 'bg-success-border'],
   ['.v2-tier-god', 'bg-accent'],
-  ['.v2-cat-ledger', 'grid grid-cols-3 bg-[var(--border)] gap-px border border-border'],
-  ['@container (max-width: 540px)', [['.v2-cat-ledger', 'grid-cols-1']]],
-  [
-    '.v2-cat-cell',
-    'bg-card py-2 px-2.5 grid grid-cols-[20px_36px_minmax(0,_1fr)] items-center gap-2 [min-block-size:3.4rem]',
-  ],
-  ['.v2-cat-cell img', 'w-[34px] h-[34px] object-contain [image-rendering:pixelated]'],
-  [
-    '.v2-mega-glyph',
-    'w-[18px] h-[18px] [border:1px_solid_color-mix(in_oklch,_var(--legendary-border)_55%,_var(--border))] [background:color-mix(in_oklch,_var(--legendary-border)_15%,_var(--background))] text-legendary-fg rotate-45 grid place-items-center text-[8.5px] font-extrabold shrink-0',
-  ],
-  ['.v2-mega-glyph span', '-rotate-45'],
 
   // Keep inline Row 2 Journey Bar dots and track synced on narrow desktop / tablet (761px..1020px),
   // overriding legacy base-topbar @media (max-width: 960px) inside the same Tailwind cascade layer.
@@ -2658,8 +2565,7 @@ export default [
   ],
 
   // Final-cascade WCAG AA contrast guarantees across Light and Dark themes
-  ['.rom-status.is-idle', 'opacity-100!'],
-  ['html[data-theme="light"] .cred-jump-rail [aria-current="location"]', 'text-milestone-fg!'],
+
   [
     'html[data-theme="dark"] :is(.cred-meta, .cred-meta-lbl, .cred-roster-row dt, .feat-meta, .feat-meta-lbl, .feat-base-step-hint, .feat-roster-row dt)',
     'text-zinc-400!',

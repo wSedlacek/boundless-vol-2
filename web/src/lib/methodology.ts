@@ -483,29 +483,6 @@ export const cheren = [
   },
 ] as const;
 
-export const researchNotes: [string, string, string][] = [
-  [
-    'What counts as one battle?',
-    'We marked major fights such as Gym Leaders, rivals and League opponents as milestones. A trainer record describes one team. A rematch or a separate difficulty team can give the same character another record. The study contains 47,204 Pokémon in 15,576 trainer records. Neither number counts playthroughs.',
-    'For the chart we selected projects in four comparison groups and kept milestone teams with at least three Pokémon. That left 2,140 of the 3,213 milestone records. A two-Pokémon rival battle might teach a great lesson, but it has no middle slot between the opener and the finisher.',
-  ],
-  [
-    'How did we turn a moveset into a percentage?',
-    'Take two opening Pokémon. The first knows Reflect and U-turn. The second knows four ordinary attacks. Reflect protects the team and U-turn lets its user switch out. Both appear on our list of useful opening moves, so the first Pokémon qualifies once. The second contributes zero. One of two leads qualifies, or 50%.',
-    'We repeated that count within each group. A game with more qualifying teams contributes more battles. For example, 51.2% for Tactical / Modern and 33.9% for Legacy differ by 17.3 percentage points. That gap describes the teams we sampled. It says nothing about which game players enjoyed more.',
-  ],
-  [
-    'How did we compare games from different generations?',
-    'We kept the source game alongside each record. A move’s power or a species’ typing can change between generations. To identify a deliberate edit we compared each entry with its own starting game. The study recorded 8,411 species differences and 6,000 move differences.',
-    'For access we linked 2,299 evolution steps to the ways a Pokémon learns moves. A damage calculator can show that an attack works. To recommend it, we also need to know where the tutor stands, what the lesson costs and whether you can get there yet. An unknown source leaves that question open.',
-  ],
-  [
-    'Which ideas made it into Vol. II?',
-    'From the Legacy games we took the rhythm of short routes and Gyms built around one idea. Drayano’s teams showed how much a small level edge or a Berry can do for a signature Pokémon. Buffel Saft’s teams gave us examples of leads that change the conditions for everyone who follows.',
-    'Consider a rain team. One Pokémon spends its turn starting rain. Another uses the weather to attack. You can interrupt the first, replace the weather or defend until it ends. We liked how one visible change gave several different teams a reason to play differently.',
-  ],
-];
-
 export const fieldNotes: [string, string, string][] = [
   [
     'Roxie · Why the ability matters',
@@ -549,18 +526,6 @@ export const reviewNotes: [string, string, string][] = [
     'What does a clean report actually tell us?',
     'The audit covers 864 combinations of encounter method and season, 5,101 species and form entries, and 82 battle variants and phases. One milestone can include more than one fight. A warning can repeat across seasons, so 1,040 findings never meant 1,040 different bugs.',
     'We can verify that a move exists, a shop is open and a Pokémon can learn the move by the deadline. We cannot infer that you noticed the shop, survived the switch or enjoyed the rematch. A useful playtest report gives us the mode, season, team and turn where the plan broke.',
-  ],
-];
-
-export const forecast = [
-  ['Easy', 'Only moves you have already shown. A surprise Ice Beam stays a surprise until you use it.'],
-  [
-    'Normal',
-    'Revealed moves plus moves that match your Pokémon’s type. Ice Beam on a Water-only Pokémon stays hidden until you show it.',
-  ],
-  [
-    'Challenge',
-    'All moves in your current set. An opponent can weigh Ice Beam before you reveal it, even on a Water-only Pokémon.',
   ],
 ];
 

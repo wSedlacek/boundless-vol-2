@@ -1,3 +1,4 @@
+import { readStored } from './storage';
 import { optionHtml } from './components/ui/native-select/control';
 import { profileChecks, zoneExplorer, trainerExplorer } from './profile-controls.svelte';
 import { campaignZones } from './zone-progress';
@@ -10,7 +11,7 @@ import { t } from './i18n';
 import { appState } from './state.svelte';
 import { closeNativeDialog, openNativeDialog } from './native-dialog';
 import { parseSavedLanHosts } from './livesync-url';
-import { TYPE_CHART } from './damage-calc';
+import { TYPE_CHART } from './stat-math';
 import { updateLiveZone } from './live-location';
 import { compareTrainerGuideRanks } from './trainer-guide-order';
 import { initProfileEnhancements } from './profile-enhancements';
@@ -255,12 +256,8 @@ export function initProfileEngine(deps: ProfileEngineDeps): void {
   let catchDetails: typeof CatchDetails | undefined;
   let _lsSessionSynced = 0;
   let _lsAutoFollow = (() => {
-    try {
-      const v = localStorage.getItem(LS_AF_KEY);
-      return v === null ? true : v === '1';
-    } catch {
-      return true;
-    }
+    const v = readStored(LS_AF_KEY);
+    return v === null || v === '1';
   })();
   let _enh: ProfileEnhApi | null = null;
 
@@ -346,7 +343,7 @@ export function initProfileEngine(deps: ProfileEngineDeps): void {
 
   function loadPfState(): void {
     try {
-      const s = localStorage.getItem(PF_STORE_KEY);
+      const s = readStored(PF_STORE_KEY);
       if (s) {
         const parsed = JSON.parse(s);
         if (parsed && typeof parsed === 'object') {
@@ -827,11 +824,11 @@ export function initProfileEngine(deps: ProfileEngineDeps): void {
     // Restore saved LiveSync host & auto-connect if injected by 3DS, URL params, or same-Wi-Fi LAN discovery
     const savedHost = (() => {
       try {
-        const direct = localStorage.getItem(LS_HOST_KEY) || '';
+        const direct = readStored(LS_HOST_KEY) || '';
         if (direct) {
           return direct;
         }
-        return parseSavedLanHosts(localStorage.getItem(LS_RECENT_HOSTS_KEY))[0] || '';
+        return parseSavedLanHosts(readStored(LS_RECENT_HOSTS_KEY))[0] || '';
       } catch {
         return '';
       }

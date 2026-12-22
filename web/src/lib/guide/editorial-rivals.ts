@@ -26,7 +26,7 @@ import {
 import type { EditorialHydrationContext, V2RosterMon } from './editorial-bosses';
 import type { Difficulty } from '../types';
 
-export type RivalStarterChoice = 'snivy' | 'tepig' | 'oshawott';
+type RivalStarterChoice = 'snivy' | 'tepig' | 'oshawott';
 
 interface StarterPalette {
   readonly starterColor: string;

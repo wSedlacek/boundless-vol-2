@@ -29,7 +29,7 @@ export type GuideRoute =
   | { view: 'credits'; anchor?: string | undefined }
   | { view: 'features'; anchor?: string | undefined };
 
-export interface NavigateOpts {
+interface NavigateOpts {
   replace?: boolean;
   /** Preserve location.search (LiveSync params, etc.). Default true. */
   keepSearch?: boolean;

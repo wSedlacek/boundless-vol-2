@@ -1,4 +1,4 @@
-import { firstJourney } from './legendary-encounters';
+import { FIRST_JOURNEY } from './act-one-index';
 /**
  * Static and legendary encounters per World Map node, resolved from Pokédex `lc` entries
  * (excluding off-map areas like Distortion World and Ultra Space).
@@ -116,7 +116,7 @@ export function staticsByNode(nodes: Array<WorldMapNode>): Map<string, Array<Map
   const byNode = new Map<string, Array<MapStatic>>();
 
   for (const p of DEX as Array<any>) {
-    if (trilogy && firstJourney.has(p.i)) {
+    if (trilogy && FIRST_JOURNEY.has(p.i)) {
       continue;
     }
     for (const raw of (p.lc as Array<string> | undefined) || []) {

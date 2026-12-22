@@ -261,7 +261,7 @@ export interface TrackerCheckboxLike {
   closest?: (selector: string) => Element | null;
 }
 
-export interface TrackerTemplateLike {
+interface TrackerTemplateLike {
   readonly content?: TrackerCompletionScope | null;
 }
 

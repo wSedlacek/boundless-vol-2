@@ -1032,7 +1032,7 @@ function ensureRouteMonGenderBadge(mon: HTMLElement, doc: Document): void {
   }
 }
 
-export function refreshRouteTrainerMovesV2(
+function refreshRouteTrainerMovesV2(
   root: ParentNode | null | undefined = typeof document !== 'undefined' ? document : undefined,
 ): void {
   if (!root || typeof root.querySelectorAll !== 'function') {
@@ -1125,7 +1125,7 @@ function sanitizeJoinAvenueArrows(root: HTMLElement | null): void {
   }
 }
 
-export function hoistJoinAvenueDirectory(mainSec: HTMLElement, rsBody: HTMLElement): void {
+function hoistJoinAvenueDirectory(mainSec: HTMLElement, rsBody: HTMLElement): void {
   const jaBody =
     rsBody.querySelector<HTMLElement>(':scope > .ja-side-col > .ja-body, :scope > .ja-body') ??
     mainSec.querySelector<HTMLElement>(':scope > .ja-body');
@@ -1176,7 +1176,7 @@ function extractSeasonPanelSignature(panel: HTMLElement): string {
   return (root.textContent || '').replaceAll(/\s+/g, ' ').trim();
 }
 
-export function collapseIdenticalSeasonCards(root: HTMLElement): void {
+function collapseIdenticalSeasonCards(root: HTMLElement): void {
   const candidates: Array<HTMLElement> = [];
   if (root.matches('.area-card')) {
     candidates.push(root);

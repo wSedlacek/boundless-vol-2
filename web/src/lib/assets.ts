@@ -79,7 +79,7 @@ export const TYPE_EFF: Array<number>[] = META.typeEff;
 
 export const GYM_BADGES = META.gymBadges;
 export const TRK_TOTALS_INIT = META.trkTotalsInit;
-export const TR_TID_TO_KEY = META.trTidToKey;
+const TR_TID_TO_KEY = META.trTidToKey;
 
 const MAP_KEY_SET = new Set([...META.mapKeys, '97', '1111']);
 const SHINY_KEY_SET = new Set(META.shinyKeys);
@@ -585,7 +585,7 @@ function toShowdownSpriteSlug(name: string): string {
 }
 
 // Genuine in-game Boundless Black 2 Vol. II B2ST animated sprite decoder (.b2a)
-export interface RomSpriteAnim {
+interface RomSpriteAnim {
   w: number;
   h: number;
   palN: Uint8Array;

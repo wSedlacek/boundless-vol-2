@@ -1,3 +1,4 @@
+import { STORAGE_KEYS } from '../storage';
 import { Context, Data, Duration, Effect, Fiber, Layer, ManagedRuntime, Ref } from 'effect';
 import { computeTeamScouting } from '../trainer-dossier';
 import type { DossierMonInput, TeamScoutingSummary } from '../trainer-dossier';
@@ -162,7 +163,7 @@ export const makeGuideTrackerStore = Effect.fn('guide.trackerStore.make')(functi
   options: GuideTrackerStoreOptions = {},
 ) {
   const storage = yield* GuideStorageBackend;
-  const storageKey = options.storageKey ?? 'bb2_vol2_tracker_v1';
+  const storageKey = options.storageKey ?? STORAGE_KEYS.tracker;
   const debounceMs = options.persistDebounceMs ?? 40;
 
   const seed: Record<string, 1> = {};
@@ -452,9 +453,9 @@ export const makeGuideScoutingService: Effect.Effect<GuideScoutingServiceApi> = 
 export const GuideScoutingServiceLive = Layer.effect(GuideScoutingService, makeGuideScoutingService);
 
 // 4. Shared GuideAppRuntime composing all production Effect-TS guide services.
-export type GuideAppServices = GuidePrefStore | GuideTrackerStore | GuideScoutingService;
+type GuideAppServices = GuidePrefStore | GuideTrackerStore | GuideScoutingService;
 
-export function createGuideAppLayer(
+function createGuideAppLayer(
   options: {
     readonly storage?: KeyValueStorage | null;
     readonly tracker?: GuideTrackerStoreOptions;
@@ -467,7 +468,7 @@ export function createGuideAppLayer(
   return base;
 }
 
-export const GuideAppLayer: Layer.Layer<GuideAppServices> = createGuideAppLayer();
+const GuideAppLayer: Layer.Layer<GuideAppServices> = createGuideAppLayer();
 
 export const GuideAppRuntime = ManagedRuntime.make(GuideAppLayer);
 

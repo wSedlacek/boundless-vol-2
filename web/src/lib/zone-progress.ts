@@ -1,6 +1,6 @@
 import type { GuideEdition } from './state.svelte';
 import type { PfData } from './types';
-import { routeAnchorId, backtrackAnchor } from './vol3-lookup';
+import { routeAnchorId, backtrackAnchor } from './vol3-anchors';
 import type { Vol3EncounterEntry } from './vol3-walkthrough';
 import {
   routeVisit,

@@ -130,7 +130,6 @@ export default [
   ['.stage-cell.stage-pos span, .stage-cell.stage-pos b', 'text-[#15803d]'],
   ['.stage-cell.stage-max', 'bg-[#dcfce7] border-[#4ade80]'],
   ['.stage-cell.stage-max b', 'text-emerald-700'],
-  ['.st-badge', 'inline-block text-white text-[9.5px] font-black py-px px-[5px] rounded-[4px] mr-[3px]'],
   ['.st-ico-img', 'block h-[10px] w-6 object-contain [image-rendering:pixelated] shrink-0'],
   ['.st-grid', 'grid grid-cols-[repeat(3,_minmax(0,_1fr))] gap-2.5 items-stretch mb-4'],
   ['@media (max-width: 960px)', [['.st-grid', 'grid-cols-[repeat(2,_minmax(0,_1fr))]']]],
@@ -343,7 +342,7 @@ export default [
 
   // Universal No-Wrap Guard: Short Pills, Badges, Tags & Chips must NEVER split mid-pill across lines
   [
-    '.pill, .gp-lv-pill, .fmt-pill, .tpill, .tag-season, .tm-chip, .wt-tag, .wt-num, .st-badge, .mt-c, .mb-kind-pill, .mp-pill-reg, .mp-spec-all',
+    '.pill, .gp-lv-pill, .fmt-pill, .tpill, .tag-season, .wt-tag, .wt-num, .mt-c, .mb-kind-pill, .mp-pill-reg',
     'inline-block whitespace-nowrap shrink-0 align-middle',
   ],
   ['.tr-ms', 'inline-block max-w-full whitespace-normal leading-[1.3] align-middle'],

@@ -1,6 +1,6 @@
-export type DroppedFileKind = 'save' | 'rom' | 'patch' | 'unknown';
+type DroppedFileKind = 'save' | 'rom' | 'patch' | 'unknown';
 
-export interface ClassifiedDrop<T extends { name?: string }> {
+interface ClassifiedDrop<T extends { name?: string }> {
   saveFile: T | null;
   romFile: T | null;
   patchFile: T | null;

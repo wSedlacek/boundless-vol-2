@@ -9,8 +9,7 @@ export default [
     'relative z-2 w-full py-2.5 px-4 [border-bottom:1px_solid_color-mix(in_srgb,_#e2e8f0_80%,_transparent)] text-[11.5px]',
   ],
   ['.qx-ribbon-inner', 'w-full max-w-[1228px] my-0 mx-auto flex items-center justify-between gap-2 flex-nowrap'],
-  ['.qx-nav, .qx-run', 'flex items-center gap-2 flex-nowrap min-w-0'],
-  ['.qx-run', 'gap-1.5 shrink-0'],
+  ['.qx-nav', 'flex items-center gap-2 flex-nowrap min-w-0'],
   [
     '.qx-tab, .qx-nav > .tb-link, .qx-nav > .tb-dd > .tb-link',
     'inline-flex items-center justify-center gap-[5px] h-6.5 m-0 py-0 px-[9px] box-border rounded-[7px] [border:1px_solid_transparent] bg-transparent text-slate-600 [font-family:inherit] text-[11.5px] font-bold leading-[1] whitespace-nowrap shrink-0 cursor-pointer [box-shadow:none] transition-none!',
@@ -25,7 +24,7 @@ export default [
     '.qx-tab.active, .qx-nav > .tb-link.active, .qx-nav > .tb-dd > .tb-link.active, .qx-nav > .tb-dd.open > .tb-link',
     'bg-amber-100 border-amber-500 text-amber-800',
   ],
-  ['.qx-run .tb-link', 'h-6.5 py-0 px-[9px] text-[11px] rounded-[7px]'],
+
   ['.qx-tab-short', 'hidden'],
   ['.qx-desk-only', 'inline-flex'],
   ['.qx-mob-sec.qx-mob-only-sec', 'hidden'],
@@ -117,9 +116,6 @@ export default [
   ['.qx-mob-seg-btn:hover', 'text-slate-900'],
   ['.qx-mob-seg-btn.active', 'bg-white border-slate-300 text-slate-900 [box-shadow:0_1px_2px_rgba(15,_23,_42,_0.08)]'],
   ['.qx-mob-lang-seg .qx-mob-seg-btn', 'text-[10.5px] py-0 px-[3px]'],
-  ['.qx-mob-diff-seg .qx-mob-seg-btn.is-easy.active', 'bg-[#f0fdf4] border-[#22c55e] text-[#166534]'],
-  ['.qx-mob-diff-seg .qx-mob-seg-btn.is-challenge.active', 'bg-[#fff7ed] border-[#f97316] text-[#9a3412]'],
-  ['.qx-mob-diff-seg .qx-mob-seg-btn.is-normal.active', 'bg-blue-50 border-blue-500 text-blue-700'],
 
   // Interactive World Map Modal (Fixed-Height Paper-Ink Light + OLED Obsidian Dark)
 
@@ -132,10 +128,7 @@ export default [
 
   // Header = shared .gm-hdr row + a toolbar row (region tabs, search) like the Atlas variant bar
   ['.wm-hdr .gm-title', 'm-0'],
-  [
-    '.wm-hdr-controls',
-    'flex items-center flex-wrap justify-between gap-2.5 min-w-0 py-2 px-4.5 bg-white [border-bottom:1px_solid_#e2e8f0]',
-  ],
+
   ['.wm-tab-short, .wm-kpi span.wm-kpi-short', 'hidden'],
   [
     '.wm-reg-btn',
@@ -185,7 +178,7 @@ export default [
       ],
 
       // Page title lives in the header; keep only region tabs + search
-      ['.wm-page .wm-hdr-top', 'hidden'],
+
       ['html[data-view="map"], html[data-view="map"] body', 'overflow-hidden overscroll-none'],
       ['html[data-view="map"] body, html[data-view="map"] main', 'pb-0'],
     ],
@@ -416,10 +409,6 @@ export default [
   ['.tutor-mon-chip:hover', 'border-primary bg-[var(--surface-elevated)]'],
   ['.tutor-mon-chip img', '[image-rendering:pixelated]'],
   ['.fac-tr-grid', 'grid! grid-cols-1! lg:grid-cols-2! gap-3! items-start!'],
-  ['.fac-rt-sub', 'text-[10.5px] font-medium text-muted-foreground leading-[1.25]'],
-  ['.fac-calc-pill:hover', 'bg-[var(--secondary)] border-primary text-foreground'],
-  ['.fac-calc-pill .ui-ic', 'w-[12px] h-[12px] shrink-0'],
-  ['.fac-inline-btn', 'inline [border:0] p-0 m-0 [background:none] [font:inherit] [color:inherit] cursor-pointer'],
 
   // Appendix L: v1.1.0 Key Items, Charms & Mechanics Notes
   ['.wh-mini-chip', 'text-sky-600 font-extrabold'],
@@ -493,25 +482,13 @@ export default [
     'html[data-theme="dark"] .qx-mob-seg-btn.active',
     'bg-[var(--secondary)] [border-color:rgba(251,_191,_36,_0.45)] text-amber-200 [box-shadow:0_1px_3px_rgba(0,_0,_0,_0.45)]',
   ],
-  [
-    'html[data-theme="dark"] .qx-mob-diff-seg .qx-mob-seg-btn.is-easy.active',
-    '[background:rgba(34,_197,_94,_0.16)] [border-color:rgba(74,_222,_128,_0.5)] text-[#bbf7d0]',
-  ],
-  [
-    'html[data-theme="dark"] .qx-mob-diff-seg .qx-mob-seg-btn.is-challenge.active',
-    '[background:rgba(249,_115,_22,_0.16)] [border-color:rgba(251,_146,_60,_0.5)] text-[#fed7aa]',
-  ],
-  [
-    'html[data-theme="dark"] .qx-mob-diff-seg .qx-mob-seg-btn.is-normal.active',
-    '[background:rgba(59,_130,_246,_0.16)] [border-color:rgba(96,_165,_250,_0.5)] text-blue-200',
-  ],
 
   // World Map Modal  -  OLED Obsidian Dark Mode
   [
     'html[data-theme="dark"] .wm-modal',
     'bg-[var(--background)] text-zinc-100 border-[var(--border)] [box-shadow:0_28px_80px_rgba(0,_0,_0,_0.85),_0_0_0_1px_rgba(255,_255,_255,_0.04)_inset]',
   ],
-  ['html[data-theme="dark"] .wm-hdr-controls', 'bg-[var(--background)] [border-bottom-color:var(--border)]'],
+
   [
     'html[data-theme="dark"] .wm-stage-foot, html[data-theme="dark"] .wm-dr-top',
     'bg-[var(--card)] border-[var(--border)]',
@@ -540,9 +517,7 @@ export default [
   ['html[data-theme="dark"] .wm-dr-prog', 'bg-[var(--secondary)]'],
   ['html[data-theme="dark"] .wm-kpi', 'bg-[var(--surface-elevated)] border-[var(--border)] text-zinc-100'],
   ['html[data-theme="dark"] .fac-banner', 'bg-[var(--card)] border-[var(--border)]'],
-  ['html[data-theme="dark"] .fac-rt-sub', 'text-muted-foreground'],
-  ['html[data-theme="dark"] .fac-calc-pill', 'bg-[var(--surface-elevated)] border-border text-foreground'],
-  ['html[data-theme="dark"] .fac-calc-pill:hover', 'bg-[var(--secondary)] border-primary text-foreground'],
+
   ['html[data-theme="dark"] .pf-story-arc', 'text-amber-400'],
   ['html[data-theme="dark"] .pf-story-up', '[border-top-color:var(--border)]'],
   ['html[data-theme="dark"] .pf-story-chip', 'bg-[var(--surface-elevated)] border-[var(--border)] text-zinc-300'],
@@ -753,7 +728,7 @@ export default [
         '.wm-modal',
         'top-0 left-0 translate-none w-full h-[100dvh] max-h-[100dvh] rounded-none [border-left:0] [border-right:0]',
       ],
-      ['.wm-hdr-controls', 'flex-row flex-nowrap items-center gap-1.5 py-2 px-3'],
+
       ['.wm-reg-tabs', 'flex-[0_0_auto] flex'],
       ['.wm-reg-btn', 'h-9 text-[12px] py-0 px-2.5'],
       ['.wm-search-wrap', 'flex-auto min-w-0'],
@@ -854,8 +829,7 @@ export default [
         'html[data-theme="dark"] .qx-nav > .tb-link.active, html[data-theme="dark"] .qx-nav > .tb-dd > .tb-link.active, html[data-theme="dark"] .qx-nav > .tb-dd.open > .tb-link',
         '[background:rgba(251,_191,_36,_0.16)] [border-color:rgba(251,_191,_36,_0.52)] text-amber-200',
       ],
-      ['.qx-run', 'gap-[5px]'],
-      ['.qx-run .tb-link', 'h-6.5 py-0 px-[7px] text-[10.5px] gap-[3px]'],
+
       [
         '.qx-team-pop',
         'fixed top-[calc(var(--nav-h,_38px)_+_var(--qx-h,_34px)_+_12px)] left-auto right-2 w-[min(332px,_calc(100vw_-_16px))]',
@@ -912,9 +886,6 @@ export default [
     'html[data-theme="dark"] .tb-ref-item.is-cur',
     '[background:rgba(59,_130,_246,_0.18)] [border-color:rgba(96,_165,_250,_0.55)] text-blue-200',
   ],
-  ['.ref-hub', 'flex flex-col gap-5'],
-  ['.subpage-bar', 'flex items-center gap-2 flex-nowrap py-2.5 px-6 bg-slate-50 [border-bottom:1px_solid_#e2e8f0]'],
-  ['html[data-theme="dark"] .subpage-bar', 'bg-[var(--background)] [border-bottom-color:var(--border)]'],
 
   // Match .pf-shell horizontal gutter so header + hub tabs align with cards
   ['.pf-page-hdr', 'flex flex-nowrap items-start justify-between gap-y-2.5 gap-x-3.5 [padding:14px_0_10px]'],
@@ -949,7 +920,6 @@ export default [
   [
     '@media (max-width: 720px)',
     [
-      ['.subpage-bar', 'py-2 px-2.5 gap-1.5'],
       ['.pf-page-chrome', 'py-0 px-2.5'],
       ['.pf-page-hdr', '[padding:12px_0_8px] gap-2'],
       ['.pf-page-hdr .pf-top-sub', 'hidden'],
@@ -998,12 +968,10 @@ export default [
   // ── Phones: no footer under the tab bar; its content lives in the top-right menu's About section ──
   ['@media (max-width: 760px)', [['.footer.ft-compact', 'hidden']]],
   ['.qx-mob-about', 'pt-2 [border-top:1px_solid_#e2e8f0]'],
-  ['.qx-mob-about-note .ui-ic', 'w-[13px] h-[13px] flex-none mt-px text-amber-600'],
-  ['.qx-mob-about-note p', 'm-0 text-[10.5px] leading-[1.45] text-slate-500'],
+
   ['.qx-mob-about-meta span', 'whitespace-nowrap overflow-hidden text-ellipsis'],
   ['html[data-theme="dark"] .qx-mob-about', '[border-top-color:#27272a]'],
-  ['html[data-theme="dark"] .qx-mob-about-note', 'bg-[var(--card)] border-[var(--border)]'],
-  ['html[data-theme="dark"] .qx-mob-about-note p', 'text-zinc-400'],
+
   ['html[data-theme="dark"] .qx-mob-about-meta', 'text-zinc-500'],
 
   // ── World Map zoom controls (mobile only; desktop always shows the whole region) ──
